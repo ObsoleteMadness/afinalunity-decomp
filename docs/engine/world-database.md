@@ -1,0 +1,137 @@
+# The world database
+
+The game world is a tree: **worlds** contain **screens**, and screens contain **objects**. Everything is keyed by the object id `0xWWSSNN` ([README](README.md#object-ids)). Static data comes from the files below. Changes made during play are kept as "diffs" in the save game ([save-games.md](save-games.md)).
+
+## Worlds
+
+`worlname.bst` lists the world ids. Each world has the per-world files `slWW.scr`, `w_WWscrn.bst`, `w_WWcon.bst`, `w_WWstrt.bst` and `wWWa000.dat`.
+
+| Id | World |
+|---|---|
+| 0x02 | Allanor (Brinus Zeta II, "Admin World") |
+| 0x03 | Morassia (Euterpe Epsilon II, "Zoo World") |
+| 0x04 | Mertens Orbital Station (Cymkoe IV, "Lab") |
+| 0x05 / 0x08 | Frigis (Shonoisho Epsilon VI) and its second part |
+| 0x06 | Unity Device |
+| 0x07 | Horst III |
+| 0x10 | Combat world: one screen per battle ([space-combat.md](space-combat.md)) |
+| 0x5f | USS Enterprise |
+
+`w_WWscrn.bst` and `w_WWcon.bst` use the same list layout: `{u16 id; u16 id again; u16 0; char comment[21]}` repeated. They give a name to each screen and each conversation number [data, `World.worldList`].
+
+## Screens
+
+`slWW.scr` starts with `u16 n`, then `n × {u32 screen_id; u32 offset}`, then `u32 0xFF` and `u32 eof`. At each offset [data, `World.worldSlScr`]:
+
+```
+u8 len; char background[len]     ; e.g. "sb0401.scr"
+u8 len; char polygons[len]       ; e.g. "st0401.scr"
+u8 n_entrances
+n × { u8 entrance_id; u8 unknown (1); 4 × {u16 x, u16 y} }   ; quad the actor walks in through
+```
+
+One known data quirk: in world 2, screen 11, the "unknown" byte is 0x8d and is not there; the reader must step back one byte.
+
+### Walk polygons
+
+`stWWSS.scr` holds the regions of a screen: `u16 n`, then `n × {u32 id; u32 offset}`, `u32 0xFF`, `u32 eof`, then `u8 n; u16[n]` of unknown values. Each region is:
+
+```
+u8 type             ; 0 inactive tile, 1 tile, 3 unknown, 4 scene
+u16 0
+u8 n_vertices
+n × { u16 x; u16 y; u16 distance }   ; distance drives the actor's depth scale
+u8 n; n × {u8, u8}                   ; neighbour links (unconfirmed)
+u16 0
+```
+
+Objects refer to a region by `region_id`. Region states can change at run time and are saved in the "screen regions" save block.
+
+### Screen startup records
+
+`w_WWstrt.bst` has one 45-byte record per screen, in screen order. It is run when the screen is entered [data, `World.worldStrt`; scummvm `startupScreen`]:
+
+| Offset | Field |
+|---|---|
+| 0x00 | u16 advice id |
+| 0x02 | u16 advice timer |
+| 0x04 | u8, u8 unknown |
+| 0x06 | u16 screen id (equals the record index) |
+| 0x08 | object id (4 bytes): target |
+| 0x0c | u8 action type: index into USE, GET, LOOK, GET, WALK, TALK, USE |
+| 0x0d | object id: who |
+| 0x11 | object id: other |
+| 0x15 | u16 0xffff, u16 0xffff |
+| 0x19 | u8 0xff / 0 / 1 |
+| 0x1a | u8 0, u16 0, 16 × u8 0 |
+
+If the target is set, entering the screen performs that action on it, as if the player had done so. Objects that deactivate themselves in that list therefore run only once.
+
+## Objects
+
+Each `o_WWSSNN.bst` starts with an OBJECT header record (tag 0x1100, length 0x128). Then come the object's lists: descriptions, USE, GET, LOOK and TIMER entries. Offsets below are from the end of the 4-byte tag/length [scummvm `Object::loadObject`, offsets computed from it]:
+
+| Offset | Size | Field |
+|---|---|---|
+| 0x00 | 4 | id: index, screen, world, unused |
+| 0x04 | 1 | current screen (objects can move between screens) |
+| 0x05 | 1 | unknown |
+| 0x06 | 2+2 | width, height (hotspot size) |
+| 0x0a | 3×2 | x, y, z on the screen |
+| 0x10 | 3×2 | universe x, y, z (galaxy position, for ships, planets and triggers) |
+| 0x16 | 2 | y adjust (draw-order bias) |
+| 0x18 | 2 | animation index |
+| 0x1a | 2 | sprite id (0xffff / 0xfffe: none) |
+| 0x1c | 4 | region id |
+| 0x20 | 1 | flags: 0x01 WALK, 0x02 USE, 0x04 TALK, 0x08 GET, 0x10 LOOK, 0x20 ACTIVE, 0x40 INVENTORY, 0x80 STUNNED |
+| 0x21 | 1 | state (tested by conditions, set by ALTER) |
+| 0x22 | 3 | number of USE, GET, LOOK entries |
+| 0x25 | 1 | 0 |
+| 0x26 | 1 | walk type |
+| 0x27 | 1 | number of descriptions |
+| 0x28 | 20 | name |
+| 0x3c | 24 | five list pointers (unused on disk); the transition object id sits in the first |
+| 0x54 | 2 | skills (4 hex digits, one per skill; see [script-vm.md](script-vm.md#3-conditions)) |
+| 0x56 | 2 | timer in seconds (0 or 0xffff: none) |
+| 0x58 | 100 | talk string ([conversations.md](conversations.md#5-talk-strings)) |
+| 0xbc | 8 | 0, 0, 0, unknown |
+| 0xc4 | 4+4+2 | voice id, voice group, voice subgroup |
+| 0xce | 1+1 | cursor id, cursor flag |
+| 0xd0 | 2 | unknown |
+| 0xd2 | 2+84 | zero padding to 0x128 |
+
+Only **active** objects (flag 0x20) are visible, can be clicked, run timers, or spawn in battles. Story scripts show and hide things by setting and clearing that flag with ALTER.
+
+The **transition** id makes the object an exit: walking into it moves the away team to the target screen and entrance.
+
+`wWWSSobj.bst` repeats, per screen, `{u16 index; object id; char name[30]; char description[260]}`. It is used for display names; the logic uses the `.bst` header [data].
+
+## Advice
+
+`wWWa000.dat` holds the crew's hint lines for a world, indexed by advice id and by crew member. A screen's startup record gives the advice id; the talk string `!N` asks for advice at level N ([conversations.md](conversations.md#5-talk-strings)). If there is none, the game falls back to bridge conversation `@95,34,42` [dec `talk_0afd5f`]. discully `World.adviceDat` parses the text format.
+
+## Triggers
+
+`trigger.dat` is the global table of triggers. It is loaded into the trigger list (head at `0x2115a4`) at startup [dec `result_0a6972`]. Records are packed back to back; their size depends on the type:
+
+| Offset | Field |
+|---|---|
+| 0x00 | u32 id |
+| 0x04 | u8 payload size: 0 for every static trigger. Non-zero marks a dynamic trigger created at run time. |
+| 0x05 | u8 dirty: set when the state changes, so the save game stores it |
+| 0x06 | u8 on mission: 1 = ticks only during away missions, 0 = only aboard the ship |
+| 0x07 | u8 unused |
+| 0x08 | u32 type: 0 NORMAL (0x18 bytes), 1 TIMER (0x20), 2 PROXIMITY (0x28), 3 (0x1c) |
+| 0x0c | object id: target, whose USE list runs when the trigger fires |
+| 0x10 | u8 enabled |
+| 0x11 | u8 type-specific (0xff or 5) |
+| 0x12 | type-specific (below) |
+
+| Type | Fields from 0x12 |
+|---|---|
+| NORMAL | u16 0xffff, u32 |
+| TIMER | u16 0xffff, +0x14 u32 period in seconds, +0x18 u32 last fired, +0x1c u32 next fire time (clock units) |
+| PROXIMITY | +0x12 3 × u16 fixed universe point, +0x18 u16 radius, +0x1a u16 0xffff, +0x1c object id `from`, +0x20 object id `to` (or -1: use the fixed point), +0x24 u8 "inside" flag, +0x25 u8, u16 0xffff |
+| 3 | u16 0xffff, u32, u32 0 |
+
+The run-time rules are in [script-vm.md § Triggers](script-vm.md#6-triggers). Scripts switch triggers on and off with the TRIGGER result.

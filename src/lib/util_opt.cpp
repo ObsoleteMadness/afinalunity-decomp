@@ -1,0 +1,233 @@
+/** @file util_opt.cpp
+ *  @brief Optimised heap diagnostics, C++ allocation operators, and tracked string duplication.
+ *  @note [asm] DOS STTNG.OVL 0x2774c..0x27a53.
+ */
+
+#pragma inline_depth(0)
+
+#define NOPROTO__ncalloc
+#define NOPROTO_sprite_mem_check_ok
+#define NOPROTO_dbgmenu_tools_memory_usage
+#define NOPROTO_util_278a4
+#define NOPROTO_util_278a8
+#define NOPROTO_dbgmenu_tools_memory_sanity_check
+#define NOPROTO_dbgmenu_tools_memory_avail
+#define NOPROTO_util_check_heap_block
+#define NOPROTO_dbgmenu_tools_memory_dump
+
+#include "platform.h"
+#include "types.h"
+#include <string.h>
+#ifdef PLATFORM_DOS
+#include <i86.h>
+#endif
+#include "classes.h"
+#include "globals.h"
+#include "protos_loose.h"
+
+extern "C" {
+void *runtime_b6df2(size_t bytes);
+void runtime_b2ba2(void *ptr);
+}
+
+void dbgmenu_tools_memory_usage(void);
+void util_278a4(void);
+void util_278a8(void);
+void dbgmenu_tools_memory_sanity_check(void);
+int util_28130(int attr);
+int dbgmenu_tools_memory_avail(void);
+void util_check_heap_block(unsigned int block_index, int block_ptr);
+int sprite_mem_check_ok(void);
+
+/** Tracked heap allocation record linked from g_mem_alloc_list (DOS 0x20fa4c). */
+struct MemAllocBlock {
+  MemAllocBlock *next;   /**< +0x00 next tracked allocation in list */
+  unsigned int pad_04;   /**< +0x04 */
+  char tag[20];          /**< +0x08 caller allocation tag / source label */
+  int size;              /**< +0x1c requested payload size in bytes */
+  void *payload;         /**< +0x20 pointer returned to caller */
+};
+
+extern MemAllocBlock *DAT_0020fa4c;
+#define g_mem_alloc_list DAT_0020fa4c
+
+/** @brief Release-build stub for heap sanity check; always reports OK (1).
+ *  @note [asm] DOS VA 0x276e4, 6 bytes. */
+int sprite_mem_check_ok(void)
+{
+  return 1;
+}
+
+/** @brief Allocate zero-initialized heap memory (release build ignores debug tag/file/line args).
+ *  @note [asm] DOS VA 0x276ec, 40 bytes. */
+void *_ncalloc(size_t size, const char *tag, const char *file, int line)
+{
+  void *block = runtime_b6df2(size);
+  if (block != 0) {
+    memset(block, 0, size);
+  }
+  return block;
+}
+
+/** @brief Free a tracked heap allocation after pumping sound state.
+ *  @note [asm] DOS VA 0x27714, 24 bytes. */
+undefined1 sprite_free(undefined4 ptr, undefined4 file, undefined4 line)
+{
+  sounds_sound_confused();
+  runtime_b2ba2((void *)ptr);
+  return 1;
+}
+
+/** @brief Look up an allocation pointer in the tracked allocation list and return its byte size, or -1.
+ *  @note [asm] DOS VA 0x2772c, 39 bytes. */
+int sprite_find_alloc_size(void *payload)
+{
+  MemAllocBlock *block = g_mem_alloc_list;
+  while (block != 0) {
+    if (payload == block->payload) {
+      return block->size;
+    }
+    block = block->next;
+  }
+  return -1;
+}
+
+/** @brief Disabled memory dump command in the release build.
+ *  @note [asm] DOS VA 0x2774c, 1 byte. */
+void dbgmenu_tools_memory_dump(void)
+{
+}
+
+/** @brief Print current, minimum, and maximum tracked heap usage to the monochrome monitor.
+ *  @note [asm] DOS VA 0x27754, 63 bytes. */
+void dbgmenu_tools_memory_usage(void)
+{
+  mono_print("Current memory usage:  %ld\n", DAT_0020fa50);
+  mono_print("Minimum memory usage:  %ld\n", DAT_0020fa54);
+  mono_print("Maximum memory usage:  %ld\n", DAT_0020fa58);
+}
+
+/** @brief Query DPMI free memory information (INT 31h AX=0500h) and log statistics to mono output.
+ *  @note [asm] DOS VA 0x27794, 272 bytes. */
+int dbgmenu_tools_memory_avail(void)
+{
+#ifdef PLATFORM_DOS
+  REGS regs;
+  SREGS sregs;
+
+  regs.x.eax = 0x500;
+  memset(&sregs, 0, sizeof(sregs));
+  sregs.es = FP_SEG((void __far *)&DAT_0020fa1c);
+  regs.x.edi = FP_OFF(&DAT_0020fa1c);
+  int386x(0x31, &regs, &regs, &sregs);
+#endif
+  mono_print("Largest available block (in bytes):     %lu\n", DAT_0020fa1c);
+  mono_print("Maximum unlocked page allocation:       %lu\n", DAT_0020fa20);
+  mono_print("Pages that can be allocated and locked: %lu\n", DAT_0020fa24);
+  mono_print("Total linear address space:             %lu\n", DAT_0020fa28);
+  mono_print("Number of free pages available:         %lu\n", DAT_0020fa2c);
+  mono_print("Number of physical pages not in use:    %lu\n", DAT_0020fa30);
+  mono_print("Total physical pages managed by host:   %lu\n", DAT_0020fa34);
+  mono_print("Free linear address space (pages):      %lu\n", DAT_0020fa38);
+  mono_print("Size of paging/file partition (pages):  %lu\n", DAT_0020fa3c);
+  return DAT_0020fa20 << 2;
+}
+
+/** @brief No-op heap debug hook in release builds.
+ *  @note [asm] DOS VA 0x278a4, 1 byte. */
+void util_278a4(void)
+{
+}
+
+/** @brief Print the column banner for the debug heap block listing on the monochrome monitor.
+ *  @note [asm] DOS VA 0x278a8, 34 bytes. */
+void util_278a8(void)
+{
+  util_28130(0x7f);
+  mono_print("\n    BLOCK    LOCATION        SIZE          TIME     COOKIES     NAME      \n");
+  util_28130(7);
+}
+
+enum {
+  HEAP_GUARD_HEAD   = 0x44414548, /**< 'HEAD' (little-endian) */
+  HEAP_GUARD_TAIL   = 0x4c494154, /**< 'TAIL' (little-endian) */
+  MONO_ATTR_ALERT   = 0x87,       /**< blinking white on mono monitor */
+  MONO_ATTR_NORMAL  = 7,          /**< normal mono text attribute */
+  DEFAULT_PAGE_ROWS = 0x17        /**< 23 lines when no mono window is open */
+};
+
+/** @brief Validate HEAD and TAIL guard dwords of a tracked heap block and paginate mono output.
+ *  @note [asm] DOS VA 0x278cc, 217 bytes. */
+void util_check_heap_block(unsigned int block_index, int block_ptr)
+{
+  int *tail_guard = (int *)(block_ptr + 0x34 + *(int *)(block_ptr + 0x1c));
+  if (*(int *)(block_ptr + 0x24) == HEAP_GUARD_HEAD &&
+      *(int *)(block_ptr + 0x28) == HEAP_GUARD_HEAD &&
+      *(int *)(block_ptr + 0x2c) == HEAP_GUARD_HEAD &&
+      *(int *)(block_ptr + 0x30) == HEAP_GUARD_HEAD &&
+      *tail_guard == HEAP_GUARD_TAIL) {
+    mono_print("PASSED    ");
+  } else {
+    util_28130(MONO_ATTR_ALERT);
+    mono_print("FAILED    ");
+    util_28130(MONO_ATTR_NORMAL);
+  }
+  mono_print("%s \n", (char *)(block_ptr + 8));
+  if (g_mono_print_window != 0) {
+    if (block_index % (unsigned int)(*(int *)(g_mono_print_window + 0xc) - 2) == 0) {
+      util_28130(MONO_ATTR_ALERT);
+      mono_print("Press any key to continue!");
+      util_278a8();
+    }
+  } else if (block_index % DEFAULT_PAGE_ROWS == 0) {
+    util_28130(MONO_ATTR_ALERT);
+    mono_print("Press any key to continue!");
+    util_278a8();
+  }
+}
+
+/** @brief Disabled heap sanity check command in the release build.
+ *  @note [asm] DOS VA 0x279a4, 1 byte. */
+void dbgmenu_tools_memory_sanity_check(void)
+{
+}
+
+/** @brief Allocate zero-initialized memory for scalar C++ `new(__FILE__, __LINE__)`.
+ *  @note [asm] DOS VA 0x279a8, 40 bytes. */
+void *util_alloc_zeroed(size_t bytes, undefined4 file, undefined4 line)
+{
+  void *ptr = runtime_b6df2(bytes);
+  if (ptr != 0) {
+    memset(ptr, 0, bytes);
+  }
+  return ptr;
+}
+
+/** @brief Free memory for C++ `operator delete`.
+ *  @note [asm] DOS VA 0x279d0, 14 bytes. */
+void util_free(Menu *ptr)
+{
+  runtime_b2ba2(ptr);
+}
+
+/** @brief Allocate zero-initialized memory for array C++ `new[](__FILE__, __LINE__)`.
+ *  @note [asm] DOS VA 0x279e0, 40 bytes. */
+void *util_alloc_zeroed_b(size_t bytes, undefined4 file, undefined4 line)
+{
+  void *ptr = runtime_b6df2(bytes);
+  if (ptr != 0) {
+    memset(ptr, 0, bytes);
+  }
+  return ptr;
+}
+
+/** @brief Duplicate a NUL-terminated string into a newly allocated tracked heap block.
+ *  @note [asm] DOS VA 0x27a08, 75 bytes. */
+char *util_27a08(char *str)
+{
+  size_t len = strlen(str);
+  char *copy = (char *)_ncalloc(len + 1, "strdup", "_STR_", 0);
+  strcpy(copy, str);
+  return copy;
+}
+

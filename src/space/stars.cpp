@@ -1,0 +1,157 @@
+/** @file stars.cpp
+ *  @brief space\stars.cpp: the star field of the space-combat view, and two small helpers of the space code.
+ *
+ *  DOS STTNG.OVL 0x85057-0x853ab.  The star field is 0x5dc (1500) stars of three dwords each (a brightness class below 12 and two
+ *  coordinates in 0..0x76f minus the camera offset), kept in one 18,000-byte block.  Compiled with Watcom 10.0a `-3s -od -d2 -s`,
+ *  compared by tools/src/verify_trek.py.  Logic identical on DOS and Mac, no platform code. */
+
+#include "platform.h"
+#include "types.h"
+#include <string.h>
+#include "trace.h"
+
+extern "C" {
+char *itoa(int value, char *buf, int radix);          /* 0xb70af */
+void  srand(unsigned seed);                           /* 0xb1b79 */
+}
+int   runtime_b0d1e(const char *name, const char *mode);   /* fopen */
+unsigned runtime_b1123(void *ptr, unsigned size, unsigned count, int f);   /* fwrite */
+int   runtime_b0f7e(int f);                           /* fclose */
+void  message_2de29(...);
+void stars_randomize(void);
+void  sound_cue_play(int cue, unsigned char flag);
+void  space_7865d(void);
+void  stars_858a6(void *saved);
+void  stars_853ab(void *stars);
+void *util_alloc_zeroed_b(int size, const char *file, int line);
+void  util_free(void *p);
+unsigned util_random_below(unsigned n);
+undefined4 config_error_exit_code(void);
+void  sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
+
+struct Unit { char pad[0x34]; int f34; char pad2[0x9c - 0x38]; };   /* 0x9c bytes */
+struct ShipUnits { int pad[8]; Unit *units; int count; };   /* +0x20 array of 0x9c-byte units, +0x24 count */
+struct CombatTarget { char pad[0x18]; unsigned char shipClass; };
+struct Combat { int pad; CombatTarget *target; };
+struct Camera { char data[0x2c]; };
+
+extern ShipUnits *g_ship_units;     /**< 0x1896a8: the Enterprise's engineering systems */
+extern Combat    *g_combat;         /**< 0x211380 */
+extern Camera    *g_camera;         /**< 0x211344 */
+extern char       g_cue_flag;       /**< 0x167f90 */
+extern char       g_stars_busy;     /**< 0x210d54 */
+extern int        g_stars_disabled; /**< 0x210e48 */
+extern unsigned  *g_stars;          /**< 0x210e4c: the star block */
+extern Camera     g_camera_saved;   /**< 0x210e1c: camera at the last star update */
+extern float      g_star_offset_x;  /**< 0x167748 */
+extern float      g_star_offset_y;  /**< 0x16774c */
+
+/** @brief Writes `level<N>.dat`, the first dword of every engineering unit (a debug dump).  [dec] 0x85057 */
+void stars_save_level_file(undefined4 level)
+{
+  int f;
+  char name[16];
+  int i;
+  ShipUnits *units;
+  char digits[4];
+
+  itoa(level, digits, 10);
+  strcpy(name, "level");
+  strcat(name, digits);
+  strcat(name, ".dat");
+  f = runtime_b0d1e(name, "wb");
+  if (f == 0) {
+    message_2de29("Couldn't create file.");
+  } else {
+    units = g_ship_units;
+    for (i = 0; i < units->count; i++) {
+      runtime_b1123(&units->units[i].f34, 4, 1, f);
+    }
+    runtime_b0f7e(f);
+  }
+  return;
+}
+
+/** @brief Plays the sound cue for the combat target's ship class, then clears the busy flag.  [dec] 0x8512e
+ *  Classes 0, 1, 3, 5, 7 and 9 have a cue; the others are silent. */
+void stars_class_cue(void)
+{
+  switch (g_combat->target->shipClass) {
+  case 7:
+    sound_cue_play(0x75, 0);
+    break;
+  case 1:
+    sound_cue_play(0x72, 0);
+    break;
+  case 0:
+    if (g_cue_flag != '\0') {
+      sound_cue_play(0x76, 0);
+    }
+    break;
+  case 5:
+    sound_cue_play(0x73, 0);
+    break;
+  case 3:
+  case 9:
+    sound_cue_play(0x74, 0);
+    break;
+  }
+  g_stars_busy = 0;
+  space_7865d();
+  return;
+}
+
+/** @brief Allocates and fills the star field; fatal if there is no memory.  [dec] 0x85210 */
+void stars_enough_memory_star(void)
+{
+  g_stars = (unsigned *)util_alloc_zeroed_b(18000, "..\\space\\stars.cpp", 0x8c);
+  srand(0x4bc);
+  if (g_stars == 0) {
+    trace("%s\n", "Not enough memory for star field.\n");
+    trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\stars.cpp", 0x91);
+    sttng_fatal_error(0, "Not enough memory for star field.\n", config_error_exit_code());
+  }
+  stars_randomize();
+  return;
+}
+
+/** @brief Frees the star field.  [dec] 0x8529c */
+void stars_free(void)
+{
+  util_free(g_stars);
+  return;
+}
+
+/** One star: brightness class and a position relative to the camera offset.  [dec] */
+struct Star { unsigned cls; float x, y; };
+
+/** @brief Fills the star field with random stars.  [dec] 0x852bb */
+void stars_randomize(void)
+{
+  unsigned i;
+  Star *s;
+  int rangeX;
+  int rangeY;
+
+  s = (Star *)g_stars;
+  rangeX = 0x770;
+  rangeY = 0x770;
+  for (i = 0; i < 0x5dc; i++, s++) {
+    s->cls = util_random_below(0xc);
+    s->x = (float)(int)util_random_below(rangeX) - g_star_offset_x;
+    s->y = (float)(int)util_random_below(rangeY) - g_star_offset_y;
+  }
+}
+
+/** @brief Re-seeds the star positions when the camera has moved (copy of the camera kept for the next call).  [dec] 0x85356 */
+void stars_update(void)
+{
+  if (g_stars_disabled == 0) {
+    if (g_camera != 0) {
+      stars_858a6(&g_camera_saved);
+      stars_853ab(g_stars);
+      memcpy(&g_camera_saved, g_camera, 0x2c);
+    }
+  }
+  return;
+}

@@ -1,0 +1,537 @@
+/** @file movie.cpp
+ *  @brief Unified module lib/movie.cpp (merged from movie_exact.cpp, movie_near.cpp in DOS address order).
+ */
+
+
+#include "platform.h"
+#include "types.h"
+#include <ctype.h>
+#include <math.h>
+#include "classes.h"
+#include "globals.h"
+#include "fvf_video.h"
+#define NOPROTO_movie_19ccd
+#define NOPROTO_movie_1a808
+#define NOPROTO_movie_movie_map
+#define NOPROTO_awayteam_35498
+#define NOPROTO_awayteam_354b3
+#include "protos_loose.h"
+#include "draft_compat.h"
+void movie_19ccd(void);
+
+struct MovieEntry {
+  int id;
+  char *filename;
+  char *title;
+  signed char seen;
+  char pad[3];
+};
+
+struct MovieMenuItem {
+  char *title;
+  int id;
+};
+
+#define g_movie_count   (*(int *)&DAT_0018a62c)
+#define g_movie_entries (*(MovieEntry **)&g_movie_table)
+#define g_movie_inited  (*(int *)&DAT_00102f10)
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+extern "C" {
+int runtime_b2f51(...);
+int runtime_b30c0(...);
+int runtime_b58b5(...);
+}
+void movie_movie_map(void);
+void movie_1a808(void);
+
+#define g_movie_mode    (*(signed char *)&DAT_0018955b)
+
+/** @brief Load and parse movie.map into the global movie table.
+ *  @note [asm] DOS VA 0x19998, 821 bytes. */
+void movie_movie_map(void)
+{
+  int file_size;
+  int total_size;
+  char *buf;
+  char *line;
+  char *end;
+  int i;
+  char *str_ptr;
+
+  total_size = 0;
+  buf = (char *)resmgr_2160c("movie.map", (SCRIPT *)&file_size);
+  end = buf + file_size;
+  line = buf;
+  g_movie_count = 0;
+  do {
+    if (*line != '#') {
+      total_size += sizeof(MovieEntry);
+      char *p = line;
+      for (; (bool)isspace(*p); ++p);
+      for (; !(bool)isspace(*p); ++p);
+      for (; (bool)isspace(*p); ++p);
+      for (; !(bool)isspace(*p); p++)
+        total_size++;
+      total_size++;
+      for (; (bool)isspace(*p); ++p);
+      for (; *p != '\r' && *p != '\n'; p++)
+        total_size++;
+      total_size++;
+      g_movie_count++;
+    }
+    line = strchr(line, '\n');
+    if (line == 0) break;
+    line++;
+    if (*(signed char *)line == 0x1a) break;
+  } while (line < end);
+
+  g_movie_entries = (MovieEntry *)_ncalloc(total_size, "readmovie", "..\\lib\\movie.cpp", 0x77);
+  if (g_movie_entries == 0) {
+    sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
+  }
+  str_ptr = (char *)(g_movie_entries + g_movie_count);
+  line = buf;
+  i = 0;
+  while (i < g_movie_count) {
+    if (*line != '#') {
+      g_movie_entries[i].seen = (g_movie_mode == '~') ? 1 : 0;
+      char *p = line;
+      for (; (bool)isspace(*p); ++p);
+      g_movie_entries[i].id = atoi(p);
+      for (; !(bool)isspace(*p); ++p);
+      for (; (bool)isspace(*p); ++p);
+      g_movie_entries[i].filename = str_ptr;
+      while (!(bool)isspace(*p)) {
+        *str_ptr++ = *p++;
+      }
+      *str_ptr++ = '\0';
+      for (; (bool)isspace(*p); ++p);
+      g_movie_entries[i].title = str_ptr;
+      while (*p != '\r' && *p != '\n') {
+        *str_ptr++ = *p++;
+      }
+      *str_ptr++ = '\0';
+      i++;
+    }
+    line = strchr(line, '\n') + 1;
+  }
+  resmgr_free(buf);
+}
+
+/** @brief Free the loaded movie table.
+ *  @note [asm] DOS VA 0x19ccd, 61 bytes. */
+void movie_19ccd(void)
+{
+  if (g_movie_entries != 0) {
+    sprite_free(g_movie_entries,"..\\lib\\movie.cpp",0x9e);
+    g_movie_entries = 0;
+  }
+}
+
+/** @brief Save or load the per-movie seen flags in a savegame stream.
+ *  @note [asm] DOS VA 0x19d0a, 183 bytes. */
+undefined4 saveio_videos(FILE *fp, int count)
+{
+  int i;
+
+  if (count != 0) {
+    if (count != g_movie_count) {
+      sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+    }
+    for (i = 0; i < g_movie_count; ++i) {
+      g_movie_entries[i].seen = fgetc(fp);
+    }
+  }
+  else {
+    for (i = 0; i < g_movie_count; ++i) {
+      fputc(g_movie_entries[i].seen, fp);
+    }
+  }
+  return 0;
+}
+
+/** @brief Look up a movie filename by numeric ID (falling back to entry 0).
+ *  @note [asm] DOS VA 0x19dc1, 115 bytes. */
+void movie_19dc1(int movie_id, char *out_filename)
+{
+  int i;
+
+  for (i = 0; i < g_movie_count; ++i) {
+    if (g_movie_entries[i].id == movie_id) {
+      strcpy(out_filename, g_movie_entries[i].filename);
+      return;
+    }
+  }
+  strcpy(out_filename, g_movie_entries[0].filename);
+}
+
+/** @brief Collect titles and IDs of all movies marked as seen.
+ *  @note [asm] DOS VA 0x19e34, 141 bytes. */
+void movie_19e34(int *out_count, undefined4 *out_items, int max_count)
+{
+  int i;
+
+  *out_count = 0;
+  for (i = 0; i < g_movie_count && max_count > *out_count; ++i) {
+    if (g_movie_entries[i].seen) {
+      out_items[1] = g_movie_entries[i].id;
+      out_items[0] = (undefined4)g_movie_entries[i].title;
+      ((MovieMenuItem *&)out_items)++;
+      (*out_count)++;
+    }
+  }
+}
+
+/** @brief Play a movie by its numeric ID if found in the movie table.
+ *  @note [asm] DOS VA 0x19ec1, 92 bytes. */
+void movie_19ec1(int movie_id)
+{
+  int i;
+
+  for (i = 0; i < g_movie_count; ++i) {
+    if (g_movie_entries[i].id == movie_id) {
+      movie_play((undefined4)g_movie_entries[i].filename);
+      return;
+    }
+  }
+}
+
+/** @brief Mark a movie as seen by case-insensitive filename match.
+ *  @note [asm] DOS VA 0x19f1d, 97 bytes. */
+void movie_mark_seen(undefined4 filename)
+{
+  int i;
+
+  for (i = 0; i < g_movie_count; ++i) {
+    if (stricmp(g_movie_entries[i].filename, (const char *)filename) == 0) {
+      g_movie_entries[i].seen = 1;
+      return;
+    }
+  }
+}
+
+#define g_saved_audio_flag (*(signed char *)&DAT_00189559)
+#define g_teaser_prompted  (*(signed char *)&DAT_0018a5fc)
+#define g_clock            (*(int *)&g_game_clock)
+
+class MoviePromptWindow {
+public:
+  MoviePromptWindow(int x, int y, char *msg, char **buttons);  /**< DOS 0x206df */
+  ~MoviePromptWindow();                                     /**< DOS 0x20c2d */
+  void *operator new(size_t size, const char *file, int line) { return util_alloc_zeroed(size, file, line); }
+  void operator delete(void *p) { util_free(p); }
+  byte data[0x88];
+};
+
+/** @brief Ensure the CD-ROM containing a cinematic file is inserted, prompting the user if needed.
+ *  @note [asm] DOS VA 0x19f7e, 584 bytes. */
+undefined1 movie_play_cinematic_sequence(undefined4 filename)
+{
+  char *buttons[3];
+  int handle;
+  int saved_flag;
+  int choice;
+  char *prompt;
+  int size;
+  MoviePromptWindow *win;
+
+  handle = resmgr_21699(filename, &size);
+  if (handle >= 0) {
+    resmgr_2173a(handle);
+    return 1;
+  }
+  if (stricmp("teaser.fvf", (const char *)filename) == 0 && !g_teaser_prompted) {
+    g_teaser_prompted = 1;
+    return 0;
+  }
+  prompt = "To play the cinematic sequence, please insert the other CD-ROM and then press OK.";
+  buttons[0] = "OK";
+  buttons[1] = "Skip cinematic sequence";
+  buttons[2] = 0;
+  saved_flag = g_saved_audio_flag;
+  g_saved_audio_flag = 0;
+  cpputils_148f8();
+  while (1) {
+    win = new("..\\lib\\movie.cpp", 0x11f) MoviePromptWindow(320, 200, prompt, buttons);
+    cpputils_14c28();
+    choice = (short)newwins_run_window_events(win, 6);
+    delete win;
+    if (choice == 1) {
+      handle = resmgr_21699(filename, &size);
+      if (handle >= 0) {
+        resmgr_2173a(handle);
+      }
+      cpputils_14bf0();
+      g_saved_audio_flag = saved_flag;
+      return 0;
+    }
+    handle = resmgr_21699(filename, &size);
+    if (handle < 0) {
+      int wait_until = g_clock + 140;
+      while (wait_until > g_clock) {
+        newwins_run_window_events(&DAT_0018aa44, 0);
+        sprite_2769f();
+      }
+    }
+    else {
+      resmgr_2173a(handle);
+      cpputils_14bf0();
+      handle = resmgr_21699(filename, &size);
+      if (handle >= 0) {
+        resmgr_2173a(handle);
+        g_saved_audio_flag = saved_flag;
+        return 1;
+      }
+      int wait_until = g_clock + 140;
+      while (wait_until > g_clock) {
+        newwins_run_window_events(&DAT_0018aa44, 0);
+        sprite_2769f();
+      }
+    }
+  }
+}
+
+#define g_fvf_params      (*(FvfVideoParams *)&DAT_0018a600)
+#define g_video_mode      (*(int *)&DAT_00102ab8)
+#define g_use_vbe_blit    (*(int *)&DAT_00189748)
+#define g_vbe_enabled     (*(signed char *)&DAT_00189680)
+#define g_audio_volume    (*(signed char *)&DAT_00189558)
+#define g_screen_width    (*(unsigned short *)&DAT_00105340)
+#define g_screen_height   (*(unsigned short *)&DAT_00105344)
+
+void awayteam_35498(unsigned short min_x, unsigned short max_x);
+void awayteam_354b3(unsigned short min_y, unsigned short max_y);
+
+struct MovieMouseState {
+  byte visible;
+  byte pad[47];
+};
+
+union FvfStatus {
+  int raw;
+  short code;
+};
+
+/** @brief Play an FVF cinematic movie file with VESA/VGA mode setup and audio.
+ *  @note [asm] DOS VA 0x1a1c6, 1590 bytes. */
+void movie_play(undefined4 filename)
+{
+  int buf_size;
+  int bpp_arg;
+  int pitch;
+  void *blit_buf;
+  int y_offset;
+  FvfStatus status;
+
+  movie_mark_seen(filename);
+  sounds_237a0(0x7fff);
+  g_use_vbe_blit = 0;
+  if (!g_movie_mode) {
+    return;
+  }
+  if (key_read() == 0x1b) {
+    return;
+  }
+  sounds_22ce4(0);
+  byte mouse_state[48];
+  mouse_poll(mouse_state);
+  mouse_hide();
+  switch (g_video_mode) {
+    case 0:
+    case 6:
+    case 7:
+      g_fvf_params.mode = 2;
+      g_fvf_params.x = 0;
+      g_fvf_params.y = 0;
+      g_fvf_params.width = 320;
+      g_fvf_params.height = 200;
+      g_fvf_params.bpp = 8;
+      break;
+    case 1:
+      g_fvf_params.mode = 4;
+      if (g_vbe_enabled) {
+        g_use_vbe_blit = 1;
+        g_fvf_params.x = 0;
+        g_fvf_params.y = 0;
+        g_fvf_params.stride = 320;
+        y_offset = 40;
+      }
+      else {
+        g_fvf_params.x = 160;
+        g_fvf_params.y = 140;
+      }
+      g_fvf_params.width = 640;
+      g_fvf_params.height = 480;
+      g_fvf_params.bpp = 8;
+      break;
+    case 2:
+      g_fvf_params.mode = 10;
+      g_fvf_params.x = 0;
+      g_fvf_params.y = 0;
+      g_fvf_params.width = 320;
+      g_fvf_params.height = 200;
+      g_fvf_params.bpp = 15;
+      break;
+    case 3:
+      g_fvf_params.mode = 12;
+      if (g_vbe_enabled) {
+        g_use_vbe_blit = 1;
+        g_fvf_params.x = 0;
+        g_fvf_params.y = 0;
+        g_fvf_params.stride = 640;
+        y_offset = 40;
+      }
+      else {
+        g_fvf_params.x = 160;
+        g_fvf_params.y = 140;
+      }
+      g_fvf_params.width = 640;
+      g_fvf_params.height = 480;
+      g_fvf_params.bpp = 15;
+      break;
+    case 4:
+      g_fvf_params.mode = 16;
+      g_fvf_params.x = 0;
+      g_fvf_params.y = 0;
+      g_fvf_params.width = 320;
+      g_fvf_params.height = 200;
+      g_fvf_params.bpp = 16;
+      break;
+    case 5:
+      g_fvf_params.mode = 18;
+      if (g_vbe_enabled) {
+        g_use_vbe_blit = 1;
+        g_fvf_params.x = 0;
+        g_fvf_params.y = 0;
+        g_fvf_params.stride = 640;
+        y_offset = 40;
+      }
+      else {
+        g_fvf_params.x = 160;
+        g_fvf_params.y = 140;
+      }
+    g_fvf_params.width = 640;
+    g_fvf_params.height = 480;
+    g_fvf_params.bpp = 16;
+    break;
+    }
+  g_fvf_params.option_flags = 0;
+  g_fvf_params.frame_delay_override = 0;
+  g_fvf_params.field_0e = 7;
+  pitch = awayteam_34320(g_video_mode);
+  if (pitch == 0) {
+    g_use_vbe_blit = 0;
+    g_fvf_params.mode = 2;
+    g_fvf_params.x = 0;
+    g_fvf_params.y = 0;
+    g_fvf_params.width = 320;
+    g_fvf_params.height = 200;
+    g_fvf_params.stride = 320;
+    g_fvf_params.bpp = 8;
+    pitch = 320;
+  }
+  if (g_use_vbe_blit == 0) {
+    g_fvf_params.blit_callback = 0;
+    g_fvf_params.stride = pitch;
+  }
+  else {
+    g_fvf_params.blit_callback = (void *)awayteam_36304;
+    bpp_arg = g_fvf_params.bpp;
+    int line_bytes = g_fvf_params.width;
+    if (g_fvf_params.bpp > 8) {
+      line_bytes <<= 1;
+    }
+    if (pitch != line_bytes) {
+      bpp_arg = -bpp_arg;
+    }
+    if (g_fvf_params.bpp > 8) {
+      buf_size = 0x20a00;
+    }
+    else {
+      buf_size = 0x10500;
+    }
+    blit_buf = _ncalloc(buf_size, "video", "..\\lib\\movie.cpp", 0x201);
+    if (blit_buf == 0) {
+      buf_size = 0;
+      if (PTR_DAT_0010534c != 0) {
+        blit_buf = PTR_DAT_0010534c;
+      }
+      else {
+        g_use_vbe_blit = 0;
+      }
+    }
+    else {
+      awayteam_359be(blit_buf, buf_size);
+    }
+    if (g_use_vbe_blit != 0) {
+      if (awayteam_367c0(bpp_arg, y_offset, DAT_00151350, blit_buf) != 0) goto done_blit_setup;
+      g_use_vbe_blit = 0;
+    }
+    g_fvf_params.blit_callback = 0;
+    g_fvf_params.x = (g_fvf_params.width - 320) >> 1;
+    g_fvf_params.y = (g_fvf_params.height - 200) >> 1;
+    g_fvf_params.stride = pitch;
+    if (buf_size != 0) {
+      awayteam_dpmi_int31(blit_buf, buf_size);
+      sprite_free(blit_buf, "..\\lib\\movie.cpp", 0x221);
+    }
+  }
+done_blit_setup:
+  g_fvf_params.buffer_chunks = 8;
+  g_fvf_params.palette_entries = 15;
+  g_fvf_params.palette_data = &DAT_00102ed8;
+  g_fvf_params.audio_irq = DAT_00102ab4;
+  g_fvf_params.audio_dma = DAT_00102ab0;
+  g_fvf_params.audio_port = DAT_00102aac;
+  g_fvf_params.field_26 = 2;
+  g_fvf_params.audio_vol = g_audio_volume;
+  runtime_b2f51();
+  status.raw = fvfaudio_16e58(&g_fvf_params);
+  if (status.code) {
+    sttng_fatal_error(5, "FVF_Video_Params", status.code);
+  }
+  status.raw = fvf_open((char *)filename, &g_fvf_params);
+  if (status.code && status.code != -1) {
+    sttng_fatal_error(5, "INIT_FVF_PLAY", status.code);
+  }
+  if (!status.code) {
+    fvfaudio_172bc();
+  }
+  while (!status.code) {
+    if (key_read() == 0x1b) break;
+    status.raw = fvf_pump_frame();
+  }
+  fvfaudio_172e8();
+  runtime_b30c0();
+  awayteam_343e7();
+  if (g_use_vbe_blit != 0) {
+    awayteam_3687b();
+    if (buf_size != 0) {
+      awayteam_dpmi_int31(blit_buf, buf_size);
+      sprite_free(blit_buf, "..\\lib\\movie.cpp", 0x2fe);
+    }
+  }
+  awayteam_35498(0, g_screen_width - 1);
+  awayteam_354b3(0, g_screen_height - 1);
+  mouse_state[0] = 1;
+  util_27e1f(mouse_state);
+  mouse_poll(mouse_state);
+  sounds_22ce4(1);
+}
+
+/** @brief Static initializer for the full-screen movie window and exit handler.
+ *  @note [asm] DOS VA 0x1a808, 84 bytes. */
+void movie_1a808(void)
+{
+  void *tmp;
+  void *win;
+
+  runtime_b58b5(&DAT_00102f08);
+  tmp = (void *)newwins_1ae45(&DAT_0018aa44,0,0,0,0x27f,0x1df,0);
+  win = tmp;
+  g_movie_inited = 1;
+}

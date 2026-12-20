@@ -1,0 +1,1431 @@
+/** @file bridge.cpp
+ *  @brief Bridge screen, its callbacks, and crew and viewscreen sprites.
+ *  The DOS reconstruction is verified with Watcom 10.0a. Mac addresses identify reference routines.
+ *  Check changes with tools/src/verify_trek.py bridge.cpp --strict. */
+
+#include "platform.h"
+#include "types.h"
+#include <ctype.h>
+#include <math.h>
+#include "classes.h"
+#include "globals.h"
+#include "sprite.h"
+#include "newwins.h"
+#include "resmgr.h"
+#include "choice_window.h"
+#define NOPROTO_bridge_5f33c
+#define NOPROTO_bridge_5f459
+#define NOPROTO_bridge_5f5b1
+#define NOPROTO_bridge_5fcf2
+#define NOPROTO_bridge_room_empty
+#define NOPROTO_bridge_60823
+#define NOPROTO_bridge_608f1
+#define NOPROTO_bridge_60ac3
+#define NOPROTO_bridge_previous_conversation
+#define NOPROTO_bridge_60fac
+#define NOPROTO_bridge_616d9
+#define NOPROTO_bridge_61ae7
+#define NOPROTO_bridge_brdgworf_spr
+#define NOPROTO_converse_replay_text
+#define NOPROTO_bridge_5f3fc
+#define NOPROTO_bridge_60725
+#define NOPROTO_bridge_6076d
+#define NOPROTO_bridge_607c8
+#include "protos_loose.h"
+#include "draft_compat.h"
+int crt_rand(...);
+int runtime_b0b03(...);
+void bridge_5f33c(void);
+void bridge_5f3fc(void);
+uint bridge_60725(void);
+undefined4 bridge_6076d(void);
+undefined4 bridge_607c8(void);
+undefined4 bridge_5f459(undefined4 unusedWindow,int event);
+undefined4 bridge_5f5b1(int button,char *event,int transition);
+void bridge_5fcf2(void);
+int bridge_room_empty(undefined4 unusedWindow,int event);
+undefined4 bridge_60823(undefined4 unusedWindow,int event);
+undefined4 bridge_608f1(int rowWindow,int event);
+undefined4 bridge_60ac3(int statusWindow);
+void bridge_previous_conversation(void);
+uint bridge_60fac(undefined4 unusedWindow,char *event,int *eventKey);
+undefined4 bridge_616d9(void);
+uint bridge_61ae7(undefined4 unusedWindow,undefined4 unusedEvent,int *idleMode);
+void bridge_brdgworf_spr(void);
+undefined4 *sound_play_sample(undefined4 id, char *name, char loop, undefined4 flags, undefined4 volume);
+int resmgr_entry_ptr(int archive, short entry);
+unsigned object_perform_action(Object *object, char action, int who, int other, int x, int y);
+undefined4 bridge_viewscreen_session(signed char mode, undefined4 target);
+
+// Module-local names for the generated DOS globals used by the bridge.
+#define g_bridge_samples DAT_00210924
+#define g_bridge_beep DAT_00210930
+#define g_bridge_scroll_sample DAT_0021092c
+#define g_bridge_tactical_sample DAT_00210934
+#define g_bridge_right_door DAT_00210940
+#define g_bridge_left_door DAT_00210944
+#define g_bridge_advice_sprite DAT_00210948
+#define g_bridge_transporter_resources DAT_0021094c
+#define g_bridge_panel_resources DAT_00210950
+#define g_bridge_viewscreen_frame DAT_00210954
+#define g_bridge_viewscan_sprite DAT_00210958
+#define g_bridge_viewscreen_image DAT_0021095c
+#define g_bridge_title_sprite DAT_00210960
+#define g_bridge_window DAT_00210970
+#define g_bridge_view_button DAT_00210920
+#define g_bridge_course_up_button DAT_00210918
+#define g_bridge_course_down_button DAT_0021091c
+#define g_bridge_course_list DAT_002109b8
+#define g_bridge_course_scroll DAT_002109bc
+#define g_bridge_view_animation DAT_00160cb0
+#define g_bridge_current_sector DAT_002108fc
+#define g_bridge_sector_cue DAT_0021096c
+
+/** @brief Load the bridge button and tactical sound samples.
+ *  @note [dec] DOS STTNG.OVL 0x5f33c.
+ *  @note Mac TrekGame.ppc reference 0x176fa4.
+ */
+void bridge_5f33c(void)
+{
+  g_bridge_samples = (undefined4)(sound_load_sample("beep14.mac",0,0));
+  g_bridge_scroll_sample = (undefined4)(sound_load_sample("softbop.mac",0,0));
+  *(undefined4 *)&DAT_00210928 = (undefined4)sound_load_sample("beep11.mac",0,0);
+  g_bridge_beep = (undefined4)(sound_load_sample("beep7.mac",0,0));
+  g_bridge_tactical_sample = (undefined4)(sound_load_sample("tactical.mac",0,0));
+  DAT_00210938 = (undefined4)(sound_load_sample("level21.mac",0,0));
+  DAT_0021093c = (undefined4)(sound_load_sample("beep1.mac",0,0));
+  return;
+}
+
+/** @brief Release the seven cached bridge sound samples.
+ *  @note [dec] DOS STTNG.OVL 0x5f3fc.
+ *  @note Mac TrekGame.ppc reference 0x177074.
+ */
+void bridge_5f3fc(void)
+{
+  int sampleIndex;
+
+  for (sampleIndex = 0; sampleIndex < 7; sampleIndex++) {
+    if ((&g_bridge_samples)[sampleIndex] != 0) {
+      sound_free_sample((Menu *)(&g_bridge_samples)[sampleIndex]);
+      (&g_bridge_samples)[sampleIndex] = 0;
+    }
+  }
+  return;
+}
+
+/** One bridge hotspot table entry, also passed as the argument to its window handlers. */
+struct BridgeHotspot {
+  char *label;
+  unsigned objectId;
+  int x;
+  int y;
+  int width;
+  int height;
+  unsigned action;
+  NewwinsWindow *window;
+  unsigned priority;
+};
+
+/** @brief Draw the label under the pointer and select its bridge cursor.
+ *  @note [dec] DOS STTNG.OVL 0x5f459.
+ *  @note Mac TrekGame.ppc reference 0x1770e4.
+ */
+undefined4 bridge_5f459(undefined4 unusedWindow,int event)
+{
+  BridgeHotspot *hotspot;
+
+  awayteam_save_draw_state();
+  awayteam_select_font(2);
+  cpputils_fill_rect(0x1ec,0x188,0x251,0x197,0x80);
+  hotspot = *(BridgeHotspot **)(event + 0xc);
+  if (hotspot != 0) {
+    int textWidth = awayteam_33d30((Menu *)hotspot->label,strlen(hotspot->label));
+    awayteam_33e06(0x21f - (int)textWidth / 2,0x188,(Menu *)hotspot->label);
+    switch (hotspot->action) {
+    case 0x32:
+    case 0x33:
+    case 0x34:
+    case 0x35:
+    case 0x36:
+      awaycurs_3d691(2,1);
+      break;
+    default:
+      awaycurs_3d691(3,1);
+      break;
+    }
+  }
+  else {
+    awaycurs_3d691(0xffffffff,0);
+  }
+  awayteam_update_span_bounds(0x1ec,0x188,0x251,0x197);
+  awayteam_restore_draw_state();
+  return 0xffffffff;
+}
+
+/** @brief Enable or disable the ten interactive bridge hotspots.
+ *  @note [dec] DOS STTNG.OVL 0x5f566.
+ *  @note Mac TrekGame.ppc reference 0x177210.
+ */
+void bridge_5f566(int disabled)
+{
+  uint hotspotIndex;
+
+  for (hotspotIndex = 0; hotspotIndex < 10; hotspotIndex = hotspotIndex + 1) {
+    if (disabled != 0) {
+      *(byte *)(*(int *)(&DAT_00160ab0 + hotspotIndex * 0x24) + 0x15) |= 0x10;
+    }
+    else {
+      *(byte *)(*(int *)(&DAT_00160ab0 + hotspotIndex * 0x24) + 0x15) &= 0xef;
+    }
+  }
+  return;
+}
+
+/** @brief Toggle between the bridge and the full viewscreen display.
+ *  @note [dec] DOS STTNG.OVL 0x5f5b1.
+ *  @note Mac TrekGame.ppc reference 0x17727c.
+ */
+undefined4 bridge_5f5b1(int button,char *event,int transition)
+{
+  int row;
+  int viewButton;
+  int releasedImage;
+  int pressedImage;
+  int viewAnimation;
+
+  viewButton = button;
+  if (*event == '\x03') {
+    sounds_play_sample(g_bridge_beep,adminmnu_get_dat_102ac4());
+    while (sound_is_playing(g_bridge_beep)) {
+      sounds_sound_confused();
+    }
+    sounds_set_channel_mode(2,3);
+  }
+  memset(PTR_DAT_0010534c,0x80,0x38e00);
+  awayteam_update_span_bounds(0,0,DAT_00105340 + -1,0x16b);
+  sprite_2769f();
+  if (((g_bridge_viewscreen_frame != 0) && ((sttng_142c8(g_bridge_viewscreen_frame) & 1) != 0))) {
+    sprite_24090(g_bridge_viewscreen_frame);
+    sprite_24090(g_bridge_viewscan_sprite);
+    sprite_24090(g_bridge_viewscreen_image);
+    for (row = 0; row < 4; row = row + 1) {
+      *(byte *)((&DAT_00210908)[row] + 0x14) |= 4;
+    }
+    cpputils_1499c("bridge.rm", (transition != 0 ? 0x40 : 0) | 0x23);
+    bridge_brdgworf_spr();
+    newwins_20d30(g_bridge_right_door);
+    newwins_20d30(g_bridge_left_door);
+    newwins_20d30(g_bridge_advice_sprite);
+    releasedImage = resmgr_entry_ptr(g_bridge_panel_resources,3);
+    pressedImage = resmgr_entry_ptr(g_bridge_panel_resources,2);
+    newwins_1ca5d(viewButton,&releasedImage,&pressedImage,0);
+    *(byte *)(viewButton + 0x14) |= 4;
+    bridge_5f566(0);
+    awayteam_update_span_bounds(0,0,DAT_00105340 + -1,DAT_00105344 + -1);
+  }
+  else {
+    if (g_bridge_title_sprite != 0) {
+      delete (Sprite *)g_bridge_title_sprite;
+      g_bridge_title_sprite = 0;
+    }
+    byte *palette;
+    if (*(signed char *)(g_ast_stat + 0xc) != (signed char)'\0') {
+      if (*(int *)(g_ast_stat + 0x23b) >> 0x18 == 0) {
+        viewAnimation = 0x30b;
+      }
+      else {
+        viewAnimation = 0x30f;
+      }
+    }
+    else {
+      int *ship = object_find(0x5f0100);
+      if (ship != 0) {
+        viewAnimation = *(int *)((char *)ship + 10) >> 0x10;
+        if (viewAnimation == -1) {
+          int system;
+          astro_5028f(&system, &palette);
+          if (system == -1) {
+            viewAnimation = 0x30f;
+          }
+          else {
+            viewAnimation = 0;
+          }
+        }
+      }
+    }
+    if (g_bridge_viewscreen_frame == 0) {
+      sprite_24090(g_bridge_right_door);
+      sprite_24090(g_bridge_left_door);
+      *(Sprite **)&g_bridge_viewscreen_frame = new ("..\\bridge\\bridge.cpp", 0x1a8) Sprite("viewscr.spr", 0);
+      adminmnu_124b8(g_bridge_viewscreen_frame, 0xfffffa24);
+      newwins_20d30(g_bridge_viewscreen_frame);
+      *(Sprite **)&g_bridge_viewscan_sprite = new ("..\\bridge\\bridge.cpp", 0x1ac) Sprite("viewscan.spr", 0);
+      adminmnu_124b8(g_bridge_viewscan_sprite, 0xfffffa23);
+      newwins_20d30(g_bridge_viewscan_sprite);
+    }
+    if (viewAnimation != g_bridge_view_animation) {
+      if (g_bridge_viewscreen_image != 0) {
+        delete (Sprite *)g_bridge_viewscreen_image;
+        g_bridge_viewscreen_image = (undefined4)((int *)0x0);
+      }
+      if (viewAnimation == 0) {
+        // Build the view palette from two randomly chosen triplets in the current system palette.
+        int animation = ((int)crt_rand() >> 3 & 1) + 0x336;
+        *(Sprite **)&g_bridge_viewscreen_image = new ("..\\bridge\\bridge.cpp", 0x1bb) Sprite(sprite_24e12(&DAT_0020fa10, animation, 0), 0);
+        byte *colors = (byte *)bridge_62b7c(g_bridge_viewscreen_image);
+        colors += 0x5c;
+        int divisor = 2;
+        int index = 0;
+        int entries[2];
+        entries[0] = ((int)crt_rand() >> 3 & 0x7f) * 3;
+        entries[1] = ((int)crt_rand() >> 3 & 0x7f) * 3;
+        if (palette[entries[0]] + palette[entries[0] + 1] + palette[entries[0] + 2] <
+            palette[entries[1]] + palette[entries[1] + 1] + palette[entries[1] + 2]) {
+          int first = entries[0];
+          entries[0] = entries[1];
+          entries[1] = first;
+        }
+        for (int i = 0; i < 15; ++i) {
+          *colors++ = palette[entries[index]] / divisor;
+          *colors++ = palette[entries[index] + 1] / divisor;
+          *colors++ = palette[entries[index] + 2] / divisor;
+          divisor++;
+          index = (index + 1) % 2;
+        }
+      }
+      else {
+        *(Sprite **)&g_bridge_viewscreen_image = new ("..\\bridge\\bridge.cpp", 0x1dd) Sprite(sprite_24e12(&DAT_0020fa10, viewAnimation, 0), 0);
+      }
+      adminmnu_124b8(g_bridge_viewscreen_image,0xfffffa23);
+      g_bridge_view_animation = viewAnimation;
+    }
+    else {
+      bridge_62bbc(g_bridge_viewscreen_image);
+      sprite_24492(g_bridge_viewscreen_image,0);
+    }
+    bridge_6231d(2);
+    sprite_24090(g_bridge_right_door);
+    sprite_24090(g_bridge_left_door);
+    newwins_20d30(g_bridge_advice_sprite);
+    releasedImage = resmgr_entry_ptr(g_bridge_panel_resources,1);
+    pressedImage = resmgr_entry_ptr(g_bridge_panel_resources,0);
+    newwins_1ca5d(viewButton,&releasedImage,&pressedImage,0);
+    bridge_5f566(1);
+    newwins_20d30(g_bridge_viewscreen_frame);
+    newwins_20d30(g_bridge_viewscan_sprite);
+    newwins_20d30(g_bridge_viewscreen_image);
+    cpputils_148f8();
+  }
+  if (transition != 0) {
+    newwins_run_window_events(g_bridge_viewscreen_frame,0);
+  }
+  sounds_237a0(0x7fff);
+  return 0xfffffffb;
+}
+
+/** @brief Refresh the viewscreen image after the Enterprise sprite changes.
+ *  @note [dec] DOS STTNG.OVL 0x5fcf2.
+ *  @note Mac TrekGame.ppc reference 0x177ae4.
+ */
+void bridge_5fcf2(void)
+{
+  int animation;
+  int *object;
+
+  if (g_bridge_viewscreen_frame != 0 && (sttng_142c8(g_bridge_viewscreen_frame) & 1)) {
+    object = object_find(0x5f0100);
+    if (!object) {
+      return;
+    }
+    animation = *(int *)((char *)object + 10) >> 0x10;
+    if (animation == -1) {
+      animation = 0x30f;
+    }
+    if (animation != g_bridge_view_animation) {
+      if (g_bridge_viewscreen_image != 0) {
+        delete (Sprite *)g_bridge_viewscreen_image;
+        g_bridge_viewscreen_image = 0;
+      }
+      g_bridge_viewscreen_image = (undefined4)new("..\\bridge\\bridge.cpp",0x215) Sprite(sprite_24e12(&DAT_0020fa10,animation,0),0);
+      adminmnu_124b8(g_bridge_viewscreen_image,0xfffffa23);
+      sprite_24492(g_bridge_viewscreen_image,0);
+      g_bridge_view_animation = animation;
+    }
+  }
+  return;
+}
+
+struct ReplayMenuItem {
+  char *text;
+  int id;
+};
+
+/** A menu of labeled actions, used for hails, turbolift stops, and conversation history. */
+class ReplayMenu {
+public:
+  ReplayMenu(int x, int y, ReplayMenuItem *items, int count);  /**< DOS 0x1da38 */
+  ~ReplayMenu();                                              /**< DOS 0x1dece */
+  void *operator new(size_t size, const char *file, int line) { return util_alloc_zeroed(size, file, line); }
+  void operator delete(void *p) { util_free(p); }
+  byte data[0x90];
+};
+
+int object_unload(...);
+/** @brief Select a hail target from the objects in a room.
+ *  @note [dec] DOS STTNG.OVL 0x5fe31.
+ *  @note Mac TrekGame.ppc reference 0x177c04.
+ *  The Mac selector calls the world-table loader and builds the same ten-entry menu.
+ */
+undefined4 bridge_5fe31(undefined4 world, int room, undefined4 action, undefined4 emptyMessage,
+                        undefined4 x, undefined4 y, int filter, undefined4 voice,
+                        undefined4 speaker, undefined4 flags)
+{
+  // Declaration order preserves the original Watcom stack offsets.
+  Menu *unload[10];
+  int selectable;
+  int i;
+  int *roomData;
+  signed char loaded;
+  int count;
+  ReplayMenuItem items[10];
+  Menu *object;
+  Menu *rooms;
+  Menu *node;
+  undefined4 result;
+
+  count = 0;
+  rooms = (Menu *)screen_load_world_tables(world);
+  for (node = rooms; node != 0; node = *(Menu **)((char *)node + 8)) {
+    roomData = *(int **)node;
+    if (*roomData == room) {
+      for (i = 0; i < roomData[1]; i++) {
+        object = (Menu *)object_find_loaded(roomData[i + 11]);
+        if (object != 0) {
+          loaded = 0;
+        }
+        else {
+          loaded = 1;
+          object = (Menu *)object_load(roomData[i + 11]);
+        }
+        if (*(int *)((char *)object + 4) & 0x20) {
+          selectable = 1;
+        }
+        else {
+          selectable = 0;
+        }
+        if (selectable) {
+          if (filter == 0 || ((int)object->field7_0xc >> 16) != -1 || ((int)object->field7_0xc >> 16) == -2) {
+            if (count < 10) {
+              items[count].text = (char *)&object->field26_0x48;
+              items[count].id = *(int *)object;
+              unload[count] = loaded ? object : 0;
+              count++;
+            }
+            else if (loaded) {
+              object_unload(object);
+            }
+          }
+          else if (loaded) {
+            object_unload(object);
+          }
+        }
+        else if (loaded) {
+          object_unload(object);
+        }
+      }
+      if (count == 0) {
+        talk_string(0x5f, (Object *)0, 4, emptyMessage, voice, (int)(short)speaker, flags);
+        result = 0xfffffffe;
+      }
+      else {
+        ReplayMenu *menu;
+        int choice;
+        // Give this object priority when it appears in the hail menu.
+        char found = 0;
+        for (i = 0; i < count; ++i) {
+          if (items[i].id == 0x5f0401) {
+            found = 1;
+            break;
+          }
+        }
+        if (found) {
+          ReplayMenuItem first;
+          first = items[0];
+          items[0] = items[i];
+          items[i] = first;
+        }
+        menu = new ("..\\bridge\\bridge.cpp", 0x268) ReplayMenu(x, y, items, count);
+        choice = newwins_run_window_events(menu, 1);
+        delete menu;
+        for (i = 0; i < count; ++i) {
+          if (unload[i] != 0) {
+            object_unload(unload[i]);
+          }
+        }
+        if (choice != -3) {
+          g_hail_target = choice;
+          result = action;
+        }
+        else {
+          result = 0xfffffffe;
+        }
+      }
+      break;
+    }
+  }
+  if (rooms != 0) {
+    lists_for_each(rooms, sprite_free);
+  }
+  return result;
+}
+
+extern char *PTR_s_Transporter_00160c98;
+
+/** @brief Dispatch bridge hotspot actions, including hailing and turbolift menus.
+ *  @note [dec] DOS STTNG.OVL 0x601a9.
+ *  @note Mac TrekGame.ppc reference 0x177f7c.
+ */
+int bridge_room_empty(undefined4 unusedWindow, int event)
+{
+  BridgeHotspot *hotspot;
+  int result;
+
+  hotspot = *(BridgeHotspot **)(event + 0xc);
+  result = hotspot->action;
+  switch ((unsigned)hotspot->action) {
+    case 7:
+      sounds_play_sample(g_bridge_tactical_sample, adminmnu_get_dat_102ac4());
+      break;
+    case 4:
+      sounds_play_sample(g_bridge_beep, adminmnu_get_dat_102ac4());
+      break;
+    case 5:
+      sounds_play_sample(g_bridge_beep, adminmnu_get_dat_102ac4());
+      break;
+    case 2:
+      sounds_play_sample(g_bridge_beep, adminmnu_get_dat_102ac4());
+      result = bridge_5fe31(0x5f, 1, 2, "There is no response to our hail", 300, 0x96, 1, 0xfe, 2, 0xa8);
+      object_save_all_diffs();
+      break;
+    case 0x30: {
+      Menu *openSound = (Menu *)sound_load_sample("dooropen.rac", 0, 0);
+      if (openSound != 0) {
+        sounds_play_sample(openSound, adminmnu_get_dat_102ac4());
+      }
+      Menu *closeSound = (Menu *)sound_load_sample("doorclos.mac", 0, 0);
+      sprite_24492(g_bridge_left_door, 1);
+      sprite_27589(&DAT_0020fa10, g_bridge_left_door);
+      result = bridge_5fe31(0x5f, 4, 0x30, "The room is empty.", 10, 100, 0, 0xfe, 0, 0xa4);
+      if (result == 0x30) {
+        Object *object = (Object *)object_find(g_hail_target);
+        if (object != 0) {
+          g_vmstate->world = 0x5f;
+          g_vmstate->selectedId = 0;
+          g_vmstate->selected = (Object *)object_find(0);
+          object_perform_action(object, 6, 0, -1, -1, -1);
+        }
+      }
+      sprite_24492(g_bridge_left_door, 3);
+      if (closeSound != 0) {
+        sounds_play_sample(closeSound, adminmnu_get_dat_102ac4());
+        do {
+          newwins_run_window_events(&DAT_0018aa44, 0);
+          sprite_2769f();
+        } while (sound_is_playing(closeSound) || !(sttng_142c8(g_bridge_right_door) & 4));
+      }
+      else {
+        do {
+          newwins_run_window_events(&DAT_0018aa44, 0);
+          sprite_2769f();
+        } while (!(sttng_142c8(g_bridge_right_door) & 4));
+      }
+      if (openSound != 0) {
+        sound_free_sample(openSound);
+      }
+      if (closeSound != 0) {
+        sound_free_sample(closeSound);
+      }
+      result = -2;
+      object_save_all_diffs();
+      break;
+    }
+    case 0x33:
+    case 0x34:
+    case 0x35:
+    case 0x36: {
+      Object *object = (Object *)object_find(hotspot->objectId);
+      if (object != 0) {
+        g_vmstate->world = 0x5f;
+        g_vmstate->selectedId = 0;
+        g_vmstate->selected = (Object *)object_find(0);
+        object_perform_action(object, 6, 0, -1, -1, -1);
+        object_save_all_diffs();
+      }
+      result = -2;
+      break;
+    }
+    case 0x32: {
+      Menu *sample = (Menu *)sound_load_sample("advice.mac", 0, 0);
+      if (sample != 0) {
+        sounds_play_sample(sample, adminmnu_get_dat_102ac4());
+      }
+      bridge_previous_conversation();
+      if (sample != 0) {
+        sound_free_sample(sample);
+      }
+      result = -2;
+      break;
+    }
+    case 0x31: {
+      Menu *openSound = (Menu *)sound_load_sample("dooropen.rac", 0, 0);
+      if (openSound != 0) {
+        sounds_play_sample(openSound, adminmnu_get_dat_102ac4());
+      }
+      Menu *closeSound = (Menu *)sound_load_sample("doorclos.mac", 0, 0);
+      sprite_24492(g_bridge_right_door, 1);
+      sprite_27589(&DAT_0020fa10, g_bridge_right_door);
+      ReplayMenu *menu = new ("..\\bridge\\bridge.cpp", 0x312) ReplayMenu(0x1bf, 0x55, (ReplayMenuItem *)&PTR_s_Transporter_00160c98, 3);
+      result = newwins_run_window_events(menu, 1);
+      delete menu;
+      if (result == -3) {
+        result = -2;
+      }
+      sprite_24492(g_bridge_right_door, 3);
+      if (closeSound != 0) {
+        sounds_play_sample(closeSound, adminmnu_get_dat_102ac4());
+        do {
+          newwins_run_window_events(&DAT_0018aa44, 0);
+          sprite_2769f();
+        } while (sound_is_playing(closeSound) || !(sttng_142c8(g_bridge_right_door) & 4));
+      }
+      else {
+        do {
+          newwins_run_window_events(&DAT_0018aa44, 0);
+          sprite_2769f();
+        } while (!(sttng_142c8(g_bridge_right_door) & 4));
+      }
+      if (openSound != 0) {
+        sound_free_sample(openSound);
+      }
+      if (closeSound != 0) {
+        sound_free_sample(closeSound);
+      }
+      break;
+    }
+    default:
+      result = -2;
+      break;
+  }
+  return result;
+}
+
+/** @brief Open the administration menu when the current bridge state permits it.
+ *  @note [dec] DOS STTNG.OVL 0x60725.
+ *  @note Mac TrekGame.ppc reference 0x178500.
+ */
+uint bridge_60725(void)
+{
+  uint nextScreen;
+
+  if (DAT_00210350 == 0) {
+    nextScreen = adminmnu_title(1);
+    if (nextScreen == 0) {
+      nextScreen = 0xfffffffe;
+    }
+  }
+  else {
+    nextScreen = 0xffffffff;
+  }
+  return nextScreen;
+}
+
+/** @brief Scroll the bridge course list up by one row.
+ *  @note [dec] DOS STTNG.OVL 0x6076d.
+ *  @note Mac TrekGame.ppc reference 0x17855c.
+ */
+undefined4 bridge_6076d(void)
+{
+  int row;
+
+  sounds_play_sample(g_bridge_scroll_sample,adminmnu_get_dat_102ac4());
+  g_bridge_course_scroll = g_bridge_course_scroll + -1;
+  for (row = 0; row < 3; row = row + 1) {
+    *(byte *)((&DAT_00210908)[row] + 0x14) |= 4;
+  }
+  return 0xfffffffe;
+}
+
+/** @brief Scroll the bridge course list down by one row.
+ *  @note [dec] DOS STTNG.OVL 0x607c8.
+ *  @note Mac TrekGame.ppc reference 0x1785e0.
+ */
+undefined4 bridge_607c8(void)
+{
+  int row;
+
+  sounds_play_sample(g_bridge_scroll_sample,adminmnu_get_dat_102ac4());
+  g_bridge_course_scroll = g_bridge_course_scroll + 1;
+  for (row = 0; row < 3; row = row + 1) {
+    *(byte *)((&DAT_00210908)[row] + 0x14) |= 4;
+  }
+  return 0xfffffffe;
+}
+
+/** @brief Copy the selected destination into the pending course record.
+ *  @note [dec] DOS STTNG.OVL 0x60823.
+ *  @note Mac TrekGame.ppc reference 0x178664.
+ */
+undefined4 bridge_60823(undefined4 unusedWindow,int event)
+{
+  int *entry;
+
+  sounds_play_sample(g_bridge_beep,adminmnu_get_dat_102ac4());
+  if ((int)(*(int *)(event + 0xc) + g_bridge_course_scroll) < (int)lists_2b6da(g_bridge_course_list)) {
+    entry = (int *)lists_nth(g_bridge_course_list,*(int *)(event + 0xc) + g_bridge_course_scroll);
+    int destinationRecord = *entry;
+    if (DAT_00210350 == 0) {
+      (*(undefined2 *)((char *)&DAT_00210342 + 2)) = *(undefined2 *)(destinationRecord + 0x1c);
+      DAT_00210346 = *(undefined2 *)(destinationRecord + 0x1e);
+      (*(undefined2 *)((char *)&DAT_00210348 + 0)) = *(undefined2 *)(destinationRecord + 0x20);
+      (*(undefined2 *)((char *)&DAT_00210348 + 2)) = *(undefined2 *)(destinationRecord + 0x22);
+      DAT_0021034c = *(undefined2 *)(destinationRecord + 0x24);
+    }
+    return 0x104;
+  }
+  return 0xfffffffe;
+}
+
+/** @brief Draw one course-list row and refresh the scroll buttons.
+ *  @note [dec] DOS STTNG.OVL 0x608f1.
+ *  @note Mac TrekGame.ppc reference 0x178754.
+ */
+undefined4 bridge_608f1(int rowWindow,int event)
+{
+  signed char displayText [256];
+  undefined4 *entry;
+
+  if (g_bridge_course_list != 0) {
+    cpputils_fill_rect(*(int *)(rowWindow + 0x1e) >> 0x10,*(int *)(rowWindow + 0x20) >> 0x10, *(int *)(rowWindow + 0x22) >> 0x10,*(int *)(rowWindow + 0x24) >> 0x10,0x80);
+    awayteam_save_draw_state();
+    awayteam_select_font(2);
+    switch (*(uint *)(event + 0xc)) {
+    case 0:
+      if (g_bridge_course_scroll == 0) {
+        *(ushort *)(g_bridge_course_up_button + 0x14) |= 0x1004;
+      }
+      else {
+        *(byte *)(g_bridge_course_up_button + 0x14) |= 4;
+        *(byte *)(g_bridge_course_up_button + 0x15) &= 0xef;
+      }
+      break;
+    case 1:
+      break;
+    case 2:
+      if (lists_nth(g_bridge_course_list,g_bridge_course_scroll + 3) == 0) {
+        *(ushort *)(g_bridge_course_down_button + 0x14) |= 0x1004;
+      }
+      else {
+        *(byte *)(g_bridge_course_down_button + 0x14) |= 4;
+        *(byte *)(g_bridge_course_down_button + 0x15) &= 0xef;
+      }
+      break;
+    }
+    entry = (undefined4 *)lists_nth(g_bridge_course_list,g_bridge_course_scroll + *(int *)(event + 0xc));
+    if (entry != (undefined4 *)0x0) {
+      undefined4 *destinationRecord = (undefined4 *)*entry;
+      strcpy(displayText,(char *)*destinationRecord);
+      fvfaudio_16824((Menu *)displayText,0x122);
+      awayteam_33e06(*(int *)(rowWindow + 0x1e) >> 0x10,*(int *)(rowWindow + 0x20) >> 0x10, (Menu *)displayText);
+    }
+    awayteam_update_span_bounds (*(int *)(rowWindow + 0x1e) >> 0x10,*(int *)(rowWindow + 0x20) >> 0x10, *(int *)(rowWindow + 0x22) >> 0x10,*(int *)(rowWindow + 0x24) >> 0x10);
+    awayteam_restore_draw_state();
+  }
+  else {
+    *(ushort *)(g_bridge_course_up_button + 0x14) |= 0x1004;
+    *(ushort *)(g_bridge_course_down_button + 0x14) |= 0x1004;
+  }
+  return 0xffffffff;
+}
+
+/** @brief Draw the sector, speed or distance, and destination readouts.
+ *  @note [dec] DOS STTNG.OVL 0x60ac3.
+ *  @note Mac TrekGame.ppc reference 0x17892c.
+ */
+undefined4 bridge_60ac3(int statusWindow)
+{
+  signed char statusText [64];
+
+  if ((!(DAT_0021096a)) && (*(signed char *)(g_ast_stat + 0xc) != (signed char)'\0')) {
+    DAT_0021096a = '\x01';
+  }
+  awayteam_save_draw_state();
+  awayteam_select_font(2);
+  cpputils_fill_rect(5,0x187,0xa1,0x19a,0x80);
+  cpputils_fill_rect(0xa4,0x187,0xf8,0x19a,0x80);
+  cpputils_fill_rect(0xfb,0x187,0x1d2,0x19a,0x80);
+  strcpy(statusText,"SECTOR: ");
+  strcat(statusText,astro_48ec6(g_bridge_current_sector));
+  awayteam_33e06(9,0x18b,(Menu *)statusText);
+  if ((unsigned short)DAT_00210902 != (unsigned short)0) {
+    runtime_b0b03(statusText,"LY:%5.1f", (double)((float)*(int *)(g_ast_stat + 0x240) * (1.0 - *(float *)(g_ast_stat + 8))));
+  }
+  else {
+    if (*(int *)(g_ast_stat + 0x23b) >> 0x18 == 0) {
+      runtime_b0b03(statusText,"WARP: %.1f",(double)*(int *)(g_ast_stat + 0x10) / (*(double *)&DAT_000f6a41));
+    }
+    else {
+      runtime_b0b03(statusText,"IMPL: %.1f",(double)*(int *)(g_ast_stat + 0x10) / (*(double *)&DAT_000f6a54));
+    }
+  }
+  awayteam_33e06(0xa8,0x18b,(Menu *)statusText);
+  if (!!(DAT_0021096a)) {
+    if (*(signed char *)(g_ast_stat + 0xc) != (signed char)'\0') {
+      strcpy(statusText,"DEST: ");
+    }
+    else {
+      strcpy(statusText,"ARR: ");
+    }
+    strcat(statusText,(char *)(g_ast_stat + 0x7c));
+    fvfaudio_16824((Menu *)statusText,0xd0);
+    if (*(signed char *)(g_ast_stat + 0x7c) != (signed char)'\0') {
+      awayteam_33e06(0xff,0x18b,(Menu *)statusText);
+    }
+  }
+  awayteam_update_span_bounds (*(int *)(statusWindow + 0x1e) >> 0x10,*(int *)(statusWindow + 0x20) >> 0x10, *(int *)(statusWindow + 0x22) >> 0x10,*(int *)(statusWindow + 0x24) >> 0x10);
+  awayteam_restore_draw_state();
+  return 0xffffffff;
+}
+
+char *converse_replay_text(int index);
+
+/** @brief Choose a recorded conversation and display its transcript.
+ *  @note [dec] DOS STTNG.OVL 0x60d19.
+ *  @note Mac TrekGame.ppc reference 0x178c18.
+ */
+void bridge_previous_conversation(void)
+{
+  int count = lists_2b6da(DAT_002114f0);
+  if (count != 0) {
+    char text[10][30];
+    ReplayMenuItem items[10];
+    ReplayMenu *menu;
+    int index;
+    int choice;
+    items[0].text = text[0];
+    items[0].id = 0;
+    strcpy(text[0], "Previous conversation");
+    for (index = 1; index < count; ++index) {
+      runtime_b0b03(text[index], "Conversation %d", index);
+      items[index].text = text[index];
+      items[index].id = index;
+    }
+    menu = new ("..\\bridge\\bridge.cpp", 0x447) ReplayMenu(10, 10, items, count);
+    choice = newwins_run_window_events(menu, 1);
+    delete menu;
+    if (choice >= 0) {
+      char *transcript = converse_replay_text(choice);
+      if (transcript != 0) {
+        char *lines[2];
+        lines[0] = transcript;
+        lines[1] = 0;
+        ChoiceWindow *window = new ("..\\bridge\\bridge.cpp", 0x455) ChoiceWindow(320, 200, lines, 1);
+        newwins_run_window_events(window, 1);
+        delete window;
+        sprite_free(transcript, "..\\bridge\\bridge.cpp", 0x459);
+      }
+    }
+  }
+  else {
+    speeches_talk_string_wrapper((undefined4)"No records", 0x60, 0x189, 4);
+  }
+}
+
+/** @brief Handle the bridge keyboard shortcuts for replay and administration.
+ *  @note [dec] DOS STTNG.OVL 0x60fac.
+ *  @note Mac TrekGame.ppc reference 0x178df4.
+ */
+uint bridge_60fac(undefined4 unusedWindow,char *event,int *eventKey)
+{
+  int code;
+  uint result = 0xfffffffe;
+
+  if (*event == '\x05') {
+    int *key = eventKey;
+    code = *key;
+    if (code == 8) {
+      converse_replay_last_voices();
+    } else if (code == 0x1b) {
+      result = adminmnu_title(1);
+      if (result == 0) {
+        result = 0xfffffffe;
+      }
+    }
+  }
+  return result;
+}
+
+/** @brief Create the bridge hotspots, buttons, and status windows.
+ *  @note [dec] DOS STTNG.OVL 0x61012.
+ *  @note Mac TrekGame.ppc reference 0x178e88.
+ */
+void bridge_61012(undefined4 bridgeWindow)
+{
+  unsigned hotspotIndex;
+  WinHandler handler;
+  void *window;
+
+  handler.event = 5;
+  handler.arg = 0x0;
+  handler.callback = (void *)(bridge_60fac);
+  newwins_1c63a(bridgeWindow,&handler);
+  for (hotspotIndex = 0; hotspotIndex < 0xb; ++hotspotIndex) {
+    window = new ("..\\bridge\\bridge.cpp", 0x48e) NewwinsWindow(
+        (void *)bridgeWindow,
+        *(undefined4 *)(&DAT_00160a9c + hotspotIndex * 0x24),
+        *(undefined4 *)(&DAT_00160aa0 + hotspotIndex * 0x24),
+        *(int *)(&DAT_00160a9c + hotspotIndex * 0x24) + *(int *)(&DAT_00160aa4 + hotspotIndex * 0x24) - 1,
+        *(int *)(&DAT_00160aa0 + hotspotIndex * 0x24) + *(int *)(&DAT_00160aa8 + hotspotIndex * 0x24) - 1,
+        0);
+    *(NewwinsWindow **)(&DAT_00160ab0 + hotspotIndex * 0x24) = (NewwinsWindow *)window;
+    adminmnu_124b8(*(undefined4 *)(&DAT_00160ab0 + hotspotIndex * 0x24), *(undefined4 *)(&DAT_00160ab4 + hotspotIndex * 0x24));
+    handler.event = 6;
+    handler.arg = (long)&((BridgeHotspot *)&g_bridge_hotspots)[hotspotIndex];
+    handler.callback = (void *)(bridge_5f459);
+    newwins_1c63a(window,&handler);
+    handler.event = 3;
+    handler.arg = (long)&((BridgeHotspot *)&g_bridge_hotspots)[hotspotIndex];
+    handler.callback = (void *)(bridge_room_empty);
+    newwins_1c63a(window,&handler);
+    handler.event = 7;
+    handler.arg = 0x0;
+    handler.callback = (void *)(bridge_5f459);
+    newwins_1c63a(window,&handler);
+  }
+  window = new ("..\\bridge\\bridge.cpp", 0x497) NewwinsButton((void *)bridgeWindow, 3, 0x1a5, 0x30, 0x1df,
+      resmgr_entry_ptr(g_bridge_transporter_resources, 0x12), resmgr_entry_ptr(g_bridge_transporter_resources, 0x13), 0, (void *)bridge_60725);
+  *(NewwinsButton **)&g_bridge_view_button = new ("..\\bridge\\bridge.cpp", 0x4a2) NewwinsButton((void *)bridgeWindow, 0x1e4, 0x1aa, 0x25c, 0x1d3,
+      resmgr_entry_ptr(g_bridge_panel_resources, 3), resmgr_entry_ptr(g_bridge_panel_resources, 2), 0, (void *)bridge_5f5b1);
+  *(NewwinsButton **)&g_bridge_course_up_button = new ("..\\bridge\\bridge.cpp", 0x4ad) NewwinsButton((void *)bridgeWindow, 0x75, 0x1aa, 0xa4, 0x1c1,
+      resmgr_entry_ptr(g_bridge_transporter_resources, 0), resmgr_entry_ptr(g_bridge_transporter_resources, 1), resmgr_entry_ptr(g_bridge_transporter_resources, 2), (void *)bridge_6076d);
+  *(NewwinsButton **)&g_bridge_course_down_button = new ("..\\bridge\\bridge.cpp", 0x4b8) NewwinsButton((void *)bridgeWindow, 0x75, 0x1c2, 0xa4, 0x1d9,
+      resmgr_entry_ptr(g_bridge_transporter_resources, 3), resmgr_entry_ptr(g_bridge_transporter_resources, 4), resmgr_entry_ptr(g_bridge_transporter_resources, 5), (void *)bridge_607c8);
+  if (g_bridge_advice_sprite == 0) {
+    *(Sprite **)&g_bridge_advice_sprite = new("..\\bridge\\bridge.cpp",0x4c3) Sprite("advice.spr",1);
+  }
+  else {
+    newwins_20d30(g_bridge_advice_sprite);
+  }
+  adminmnu_124b8(g_bridge_advice_sprite,1000);
+  *(NewwinsWindow **)&DAT_00210908 = new("..\\bridge\\bridge.cpp",0x4c9) NewwinsWindow((void *)bridgeWindow,0xab,0x1a7,0x1d1,0x1b6,0);
+  handler.event = 8;
+  handler.arg = 0x0;
+  handler.callback = (void *)(bridge_608f1);
+  newwins_1c63a(DAT_00210908,&handler);
+  handler.event = 3;
+  handler.arg = 0x0;
+  handler.callback = (void *)(bridge_60823);
+  newwins_1c63a(DAT_00210908,&handler);
+  *(NewwinsWindow **)&DAT_0021090c = new("..\\bridge\\bridge.cpp",0x4cd) NewwinsWindow((void *)bridgeWindow,0xab,0x1bb,0x1d1,0x1ca,0);
+  handler.event = 8;
+  handler.arg = 0x1;
+  handler.callback = (void *)(bridge_608f1);
+  newwins_1c63a(DAT_0021090c,&handler);
+  handler.event = 3;
+  handler.arg = 0x1;
+  handler.callback = (void *)(bridge_60823);
+  newwins_1c63a(DAT_0021090c,&handler);
+  *(NewwinsWindow **)&DAT_00210910 = new("..\\bridge\\bridge.cpp",0x4d1) NewwinsWindow((void *)bridgeWindow,0xab,0x1cf,0x1d1,0x1de,0);
+  handler.event = 8;
+  handler.arg = 0x2;
+  handler.callback = (void *)(bridge_608f1);
+  newwins_1c63a(DAT_00210910,&handler);
+  handler.event = 3;
+  handler.arg = 0x2;
+  handler.callback = (void *)(bridge_60823);
+  newwins_1c63a(DAT_00210910,&handler);
+  *(NewwinsWindow **)&DAT_00210914 = new("..\\bridge\\bridge.cpp",0x4d5) NewwinsWindow((void *)bridgeWindow,3,0x183,0x1d2,0x1a0,0);
+  handler.event = 8;
+  handler.arg = 0x3;
+  handler.callback = (void *)(bridge_60ac3);
+  newwins_1c63a(DAT_00210914,&handler);
+  return;
+}
+
+/** @brief Dispatch queued conversations and bridge screen transitions.
+ *  @note [dec] DOS STTNG.OVL 0x616d9.
+ *  @note Mac TrekGame.ppc reference 0x17951c.
+ *  The Mac idle handler calls 0x17951c, where the dispatcher checks the same event byte and pending conversation ID.
+ */
+undefined4 bridge_616d9(void)
+{
+  char event[20];
+  char message[20];
+  Object *speaker;
+
+  if ((short)DAT_00211580 != -1) {
+    switch (DAT_00211584) {
+      case 4:
+        if (g_bridge_window == 0) {
+          return 0;
+        }
+        event[0] = 10;
+        if (g_bridge_viewscreen_frame != 0 && (sttng_142c8(g_bridge_viewscreen_frame) & 1)) {
+          bridge_5f5b1(g_bridge_view_button, event, 0);
+        }
+        runtime_b0b03(message, "@%d,%d,%d", 0x5f, (int)(short)DAT_00211580, *(int *)&DAT_00211580 >> 16);
+        *(short *)&DAT_00211580 = -1;
+        DAT_00211584 = 0xff;
+        speaker = DAT_0021157c != -1 ? (Object *)object_find(DAT_0021157c) : 0;
+        talk_string(0x5f, speaker, 0, message, 0xffffffff, 0xffffffff, 0xffffffff);
+        break;
+      case 5:
+        if (g_bridge_window == 0) {
+          return 0;
+        }
+        event[0] = 10;
+        if (g_bridge_viewscreen_frame == 0 || !(sttng_142c8(g_bridge_viewscreen_frame) & 1)) {
+          bridge_5f5b1(g_bridge_view_button, event, 0);
+        }
+        runtime_b0b03(message, "@%d,%d,%d", 0x5f, (int)(short)DAT_00211580, *(int *)&DAT_00211580 >> 16);
+        *(short *)&DAT_00211580 = -1;
+        DAT_00211584 = 0xff;
+        speaker = DAT_0021157c != -1 ? (Object *)object_find(DAT_0021157c) : 0;
+        talk_string(0x5f, speaker, 0, message, 0xffffffff, 0xffffffff, 0xffffffff);
+        break;
+      case 7:
+        if ((short)DAT_00211580 == 99) {
+          *(short *)&DAT_00211580 = -1;
+          g_hail_target = DAT_0021157c;
+          return 2;
+        }
+        return 0x102;
+      case 8:
+        if (g_vmstate->world == -1) {
+          g_vmstate->world = 0x5f;
+        }
+        runtime_b0b03(message, "@%d,%d,%d", 0x5f, (int)(short)DAT_00211580, *(int *)&DAT_00211580 >> 16);
+        *(short *)&DAT_00211580 = -1;
+        DAT_00211584 = 0xff;
+        speaker = DAT_0021157c != -1 ? (Object *)object_find(DAT_0021157c) : 0;
+        talk_string(0x5f, speaker, 0, message, 0xffffffff, 0xffffffff, 0xffffffff);
+        break;
+      case 9:
+        DAT_00211584 = 0xff;
+        *(short *)&DAT_00211580 = -1;
+        return 1;
+      case 10:
+      case 16:
+        DAT_00167f8c = (short)DAT_00211580;
+        DAT_00211584 = 0xff;
+        *(short *)&DAT_00211580 = -1;
+        return 7;
+      case 11:
+      case 17:
+        DAT_00167f8c = (short)DAT_00211580;
+        DAT_00211584 = 0xff;
+        *(short *)&DAT_00211580 = -1;
+        break;
+    }
+  }
+  else {
+    switch (DAT_00211584) {
+      case 10:
+      case 16:
+        DAT_00167f8c = (short)DAT_00211580;
+        DAT_00211584 = 0xff;
+        *(short *)&DAT_00211580 = -1;
+        return 7;
+      case 11:
+      case 17:
+        DAT_00167f8c = (short)DAT_00211580;
+        DAT_00211584 = 0xff;
+        *(short *)&DAT_00211580 = -1;
+        break;
+    }
+  }
+  if (DAT_001896a8 != 0) {
+    gl_update_ship_power(DAT_001896a8);
+  }
+  return 0xffffffff;
+}
+
+/** @brief Advance bridge time and dispatch pending screen changes.
+ *  @note [dec] DOS STTNG.OVL 0x61ae7.
+ *  @note Mac TrekGame.ppc reference 0x1798bc.
+ */
+uint bridge_61ae7(undefined4 unusedWindow,undefined4 unusedEvent,int *idleMode)
+{
+  uint result;
+  int mode = *idleMode;
+  dbgmenu_tools_memory_sanity_check();
+  result = bridge_616d9();
+  if (result != 0xffffffff) {
+    return result;
+  }
+  if (DAT_002108d8 == 0) {
+    DAT_002108d8 = 1;
+    if (DAT_00160a90 != DAT_002109c0) {
+      for (int i = 0; i < 3; ++i) {
+        *(byte *)((&DAT_00210908)[i] + 0x14) |= 4;
+      }
+      DAT_00160a90 = DAT_002109c0;
+    }
+    if (mode != 1) {
+      bridge_625c7(&DAT_00160a8c);
+      viewscr_638c7();
+    }
+    ++DAT_00160a8c;
+    // Galaxy movement and trigger polling run every 25 bridge ticks.
+    if ((int)DAT_00160a8c % 0x19 == 0) {
+      if (mode != 1) {
+        object_move_in_galaxy();
+      }
+      if (DAT_00210350 != 0) {
+        result = 0x104;
+      }
+      else {
+        if (DAT_00160a8c == 0) {
+          trigger_tick(0);
+        }
+        trigger_tick(0);
+        if (g_vmstate->screen == 0xfe) {
+          result = g_vmstate->f_28 << 8 | 0xfe;
+        }
+        else {
+          result = 0xffffffff;
+        }
+      }
+    }
+    DAT_002108d8 = 0;
+  }
+  return result;
+}
+
+struct BridgeCrewSprite {
+  unsigned objectId;
+  char *filename;
+  unsigned unknown08;
+  unsigned unknown0c;
+  unsigned animation;
+  Sprite *sprite;
+};
+
+#define g_bridge_crew_sprites ((BridgeCrewSprite *)&DAT_00160c20)
+
+/** @brief Create or restart the five bridge crew sprites.
+ *  @note [dec] DOS STTNG.OVL 0x61c20.
+ *  @note Mac TrekGame.ppc reference 0x179aa8.
+ */
+void bridge_brdgworf_spr(void)
+{
+  unsigned i;
+  BridgeCrewSprite *crew;
+  Sprite *sprite;
+  int *object;
+  for (i = 0; i < 5; ++i) {
+    crew = &g_bridge_crew_sprites[i];
+    if (crew->sprite == 0) {
+      crew->sprite = new ("..\\bridge\\bridge.cpp", 0x598) Sprite(crew->filename, 1);
+      bridge_62b9c(crew->sprite, object_find(crew->objectId));
+      *(int *)(newwins_20cec(crew->sprite) + 0xec) = 1;
+    }
+    sprite = crew->sprite;
+    sprite_24492(sprite, 0);
+    if ((crt_rand() & 3) == 3 && i == 1) {
+      sprite_24492(sprite, 5);
+    }
+    adminmnu_124b8(sprite, crew->animation);
+    newwins_20d30(sprite);
+    object = object_find(crew->objectId);
+    if (object != 0) {
+      object[0x3a] = (int)sprite;
+    }
+  }
+  newwins_run_window_events(&DAT_0018aa44, 5);
+}
+
+/** @brief Run the bridge screen and return the next screen code.
+ *  @note [dec] DOS STTNG.OVL 0x61d75.
+ *  @note Mac TrekGame.ppc reference 0x179c04.
+ */
+uint bridge_loop(int toggleViewOnEntry, Object *initialObject)
+{
+  // Watcom places both locals and constructor temporaries according to declaration order.
+  uint result;
+
+  result = 0xfffffffe;
+  DAT_00210904 = 0;
+  util_278a4();
+  undefined4 handlerId;
+  *(NewwinsWindow **)&g_bridge_window = new ("..\\bridge\\bridge.cpp", 0x5c1) NewwinsWindow(&DAT_0018aa44, 0, 0, 1, 1, 0);
+  *(MrgFile **)&g_bridge_transporter_resources = new ("..\\bridge\\bridge.cpp", 0x5c4) MrgFile("transp.mrg");
+  *(MrgFile **)&g_bridge_panel_resources = new ("..\\bridge\\bridge.cpp", 0x5c5) MrgFile("sensor.mrg");
+  cpputils_1499c("bridge.rm", 0x23);
+  awayteam_update_span_bounds(0, 0, DAT_00105340 - 1, DAT_00105344 - 1);
+  *(Sprite **)&g_bridge_right_door = new ("..\\bridge\\bridge.cpp", 0x5cb) Sprite("brdgdoor.spr", 0);
+  *(Sprite **)&g_bridge_left_door = new ("..\\bridge\\bridge.cpp", 0x5cc) Sprite("brdgldor.spr", 0);
+  undefined4 navigationResult;
+  awayteam_set_dat_1041b0(0xd);
+  bridge_61012(g_bridge_window);
+  newwins_1df4a(0x53, 0x1da, g_bridge_advice_sprite);
+  bridge_brdgworf_spr();
+  sounds_load_ambient_track("bridgamb.rac", 1, 0, 0x3fff);
+  WinHandler handler;
+  bridge_625c7(&navigationResult);
+  astro_4fe29();
+  g_vmstate->screen = -1;
+  handler.event = 10;
+  handler.arg = 0;
+  handler.callback = (void *)bridge_61ae7;
+  handlerId = newwins_1c63a(g_bridge_window, &handler);
+  if (g_bridge_title_sprite != 0) {
+    if (sounds_21bab("savegame.idx")) {
+      newwins_run_window_events(g_bridge_window, 0);
+      newwins_run_window_events(g_bridge_window, 0);
+      result = adminmnu_title(1);
+      if (result == 0) {
+        result = 0xfffffffe;
+      }
+    }
+  }
+  if (initialObject != 0) {
+    object_perform_action(initialObject, 0, 0, -1, -1, -1);
+  }
+  if (toggleViewOnEntry != 0) {
+    *(byte *)(g_bridge_view_button + 0x14) |= 4;
+    bridge_5f5b1(g_bridge_view_button, (char *)&handler, 0);
+  }
+  if ((int)result < 0) {
+    handler.event = 8;
+    result = newwins_run_window_events(g_bridge_window, 2);
+  }
+  newwins_1c6fc(g_bridge_window, handlerId);
+  // The main window stays open until any viewscreen session returns.
+  delete (Sprite *)g_bridge_right_door;
+  delete (Sprite *)g_bridge_left_door;
+  if (g_bridge_title_sprite != 0) {
+    delete (Sprite *)g_bridge_title_sprite;
+    g_bridge_title_sprite = 0;
+  }
+  do {
+  } while (awaycurs_3d791(0) != 0);
+  awaycurs_3d691(0xffffffff, 0);
+  if (result == 2 || result == 0x102) {
+    bridge_6231d(0);
+    for (;;) {
+      NewwinsWindow *window = (NewwinsWindow *)newwins_20d98(g_bridge_window);
+      if (window == 0) {
+        break;
+      }
+      delete window;
+    }
+    if (g_bridge_advice_sprite != 0) {
+      sprite_24090(g_bridge_advice_sprite);
+    }
+    result = bridge_viewscreen_session(result == 2 ? (signed char)0 : (signed char)1, g_hail_target);
+  }
+  sounds_22ce4(0);
+  delete (MrgFile *)g_bridge_transporter_resources;
+  delete (MrgFile *)g_bridge_panel_resources;
+  bridge_6231d(0);
+  newwins_1df4a(0xffffffff, 0xffffffff, 0);
+  do {
+  } while (awaycurs_3d791(0) != 0);
+  awaycurs_3d691(0xffffffff, 0);
+  delete (NewwinsWindow *)g_bridge_window;
+  g_bridge_window = 0;
+  util_278a4();
+  return result;
+}
+
+/** @brief Hide or destroy bridge sprites according to the cleanup mode.
+ *  @note [dec] DOS STTNG.OVL 0x6231d.
+ *  @note Mac TrekGame.ppc reference 0x17a088.
+ */
+void bridge_6231d(short cleanupMode)
+{
+  int *crewObject;
+  uint crewIndex;
+
+  // Mode 1 releases the objects. Mode 0 also clears the root window when hiding them.
+  if ((short)cleanupMode == 1) {
+    for (crewIndex = 0; crewIndex < 5; crewIndex = crewIndex + 1) {
+      if (g_bridge_crew_sprites[crewIndex].sprite != 0) {
+        crewObject = object_find(g_bridge_crew_sprites[crewIndex].objectId);
+        if ((crewObject != (int *)0x0) && ((Sprite *)crewObject[0x3a] == g_bridge_crew_sprites[crewIndex].sprite)) {
+          crewObject[0x3a] = 0;
+          crewObject[0x3b] = -1;
+        }
+        delete (Sprite *)g_bridge_crew_sprites[crewIndex].sprite;
+        g_bridge_crew_sprites[crewIndex].sprite = 0;
+      }
+    }
+    if (g_bridge_viewscreen_frame != 0) {
+      delete (Sprite *)g_bridge_viewscreen_frame;
+      g_bridge_viewscreen_frame = 0;
+    }
+    if (g_bridge_viewscan_sprite != 0) {
+      delete (Sprite *)g_bridge_viewscan_sprite;
+      g_bridge_viewscan_sprite = 0;
+    }
+    if (g_bridge_viewscreen_image != 0) {
+      delete (Sprite *)g_bridge_viewscreen_image;
+      g_bridge_viewscreen_image = 0;
+    }
+    if (g_bridge_advice_sprite != 0) {
+      delete (Sprite *)g_bridge_advice_sprite;
+      g_bridge_advice_sprite = 0;
+    }
+    g_bridge_view_animation = 0xffffffff;
+  }
+  else {
+    for (crewIndex = 0; crewIndex < 5; crewIndex = crewIndex + 1) {
+      if (g_bridge_crew_sprites[crewIndex].sprite != 0) {
+        sprite_24090(g_bridge_crew_sprites[crewIndex].sprite);
+      }
+    }
+    if (g_bridge_viewscreen_frame != 0) {
+      sprite_24090(g_bridge_viewscreen_frame);
+      sprite_24090(g_bridge_viewscan_sprite);
+      sprite_24090(g_bridge_viewscreen_image);
+    }
+    if (g_bridge_advice_sprite != 0) {
+      sprite_24090(g_bridge_advice_sprite);
+    }
+    if ((short)cleanupMode == 0) {
+      newwins_1bdea(&DAT_0018aa44);
+    }
+  }
+  if (g_bridge_sector_cue != 0) {
+    sound_free_sample(g_bridge_sector_cue);
+    g_bridge_sector_cue = (undefined4)((Menu *)0x0);
+  }
+  return;
+}
+
+extern char * PTR_s_fe090078_vac_00159e2c;
+/** @brief Refresh navigation state, sector audio, and the viewscreen on arrival.
+ *  @note [dec] DOS STTNG.OVL 0x625c7.
+ *  @note Mac TrekGame.ppc reference 0x17a2c4.
+ */
+void bridge_625c7(undefined4 *nextEvent)
+{
+  int speedSetting;
+  int sector;
+  char event[20];
+
+  sector = ((int *)g_ast_stat)[5] / 20 + ((int *)g_ast_stat)[6] / 20 * 8 + ((int *)g_ast_stat)[7] / 20 * 64;
+  if (sector != g_bridge_current_sector) {
+    g_bridge_current_sector = sector;
+    universe_5e078(g_bridge_current_sector);
+    *(byte *)(DAT_00210914 + 0x14) |= 4;
+    int music = universe_5e59c((int)(short)sector);
+    if ((short)music != *(short *)((char *)&DAT_00210966 + 2) || (short)music == 1) {
+      astro_5036d((int)(short)music, (int)DAT_00210966 >> 16);
+    }
+    if ((short)music != *(short *)((char *)&DAT_00210966 + 2)) {
+      *(short *)((char *)&DAT_00210966 + 2) = (short)music;
+      if (g_bridge_sector_cue != 0) {
+        sound_free_sample(g_bridge_sector_cue);
+        g_bridge_sector_cue = 0;
+      }
+      if (*(signed char *)(g_ast_stat + 0x23c) == (signed char)'\0') {
+        g_bridge_sector_cue = (undefined4)sound_play_sample(0, (&PTR_s_fe090078_vac_00159e2c)[(short)music], (char)0, 0, DAT_00102ac4);
+        if (g_bridge_sector_cue != 0) {
+          while (sound_is_playing(g_bridge_sector_cue)) {
+            newwins_run_window_events(&DAT_0018aa44, 0);
+            sprite_2769f();
+          }
+          sound_free_sample(g_bridge_sector_cue);
+          g_bridge_sector_cue = 0;
+        }
+      }
+    }
+    if (*(signed char *)(g_ast_stat + 0x23c) != (signed char)'\0') {
+      *(char *)(g_ast_stat + 0x23c) = 0;
+    }
+  }
+  speedSetting = ((int *)g_ast_stat)[4];
+  if ((*(int *)((char *)&g_bridge_current_sector + 2) >> 16) != speedSetting) {
+    *(short *)&DAT_00210900 = (short)speedSetting;
+    *(byte *)(DAT_00210914 + 0x14) |= 4;
+  }
+  if (*(signed char *)(g_ast_stat + 0xc) != (signed char)'\0') {
+    if (DAT_002108dc == 0) {
+      int *ship = object_find(0x5f0100);
+      if (ship != 0) {
+        *(short *)(ship + 3) = -1;
+      }
+      DAT_00167f8c = 0xffffffff;
+    }
+    DAT_002108dc = 1;
+    if ((int)DAT_00210904 < (int)g_game_clock) {
+      *(byte *)(DAT_00210914 + 0x14) |= 4;
+      DAT_00210904 = g_game_clock + 0x246;
+      DAT_00210902 = (unsigned short)DAT_00210902 == (unsigned short)0;
+      astro_4fe29();
+    }
+  }
+  else if (DAT_002108dc != 0) {
+    DAT_002108dc = 0;
+    DAT_00210902 = 0;
+    for (int i = 0; i < 4; i++) {
+      *(byte *)((&DAT_00210908)[i] + 0x14) |= 4;
+    }
+    if (DAT_00210334 != 0) {
+      sprite_free(DAT_00210334, "..\\bridge\\bridge.cpp", 0x6e2);
+      DAT_00210334 = 0;
+    }
+    if (g_bridge_viewscreen_frame != 0 && (sttng_142c8(g_bridge_viewscreen_frame) & 1) != 0) {
+      event[0] = 3;
+      bridge_5f5b1(g_bridge_view_button, event, 0);
+      *nextEvent = 0xffffffff;
+    }
+  }
+}
+
+/** @brief Wait for a time interval while pumping window and sprite updates.
+ *  @note [dec] DOS STTNG.OVL 0x628e0.
+ *  @note Mac TrekGame.ppc reference 0x17a674.
+ */
+void bridge_628e0(int seconds)
+{
+  int ticks;
+  int deadline;
+
+  ticks = seconds * 0x123;
+  deadline = (int)g_game_clock + ticks;
+  while ((int)g_game_clock < deadline) {
+    newwins_run_window_events(&DAT_0018aa44,0);
+    sprite_2769f();
+  }
+  return;
+}
+
+/** @brief Read the sprite data pointer stored at offset 0x40.
+ *  @note [dec] DOS STTNG.OVL 0x62b7c.
+ */
+undefined4 bridge_62b7c(int sprite)
+{
+  return *(undefined4 *)(sprite + 0x40);
+}
+
+/** @brief Attach an object to the sprite at offset 0xa4.
+ *  @note [dec] DOS STTNG.OVL 0x62b9c.
+ */
+void bridge_62b9c(int sprite,Object *object)
+{
+  *(Object **)(sprite + 0xa4) = object;
+  return;
+}
+
+/** @brief Reset the sprite field at offset 0x8c to the engine sentinel.
+ *  @note [dec] DOS STTNG.OVL 0x62bbc.
+ */
+void bridge_62bbc(int sprite)
+{
+  *(undefined4 *)(sprite + 0x8c) = 0xffffffff;
+  return;
+}
+

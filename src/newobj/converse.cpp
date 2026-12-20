@@ -1,0 +1,1337 @@
+/** @file converse.cpp
+ *  @brief Conversations: loads the situations of a conversation file (wWWcNNN.bst), offers the responses, speaks the replies, applies
+ *  change-acts and keeps the replay history.
+ *
+ *  Original source file `..\newobj\converse.cpp` (its allocation and fatal-error line numbers survive in the DOS build).  DOS STTNG.OVL
+ *  0x9ac1c-0x9e294, the functions in the original's link order.  Built without optimisation, so the code follows the original statement
+ *  for statement; like the original it declares many locals in the middle of a block (C++ style), which decides their stack slots.
+ *
+ *  State that lives for the whole game is kept in three growing tables, saved by `saveio_conversations`:
+ *  - the conversations seen so far (`Conversation`, 12 bytes each),
+ *  - their situations (`ConvSituation`, 12 bytes each), once a conversation has been unloaded,
+ *  - the response states (one byte per response: 1 SET, 2 ENABLED, 3 DISABLED, 4 LOCKED).
+ *  A loaded situation also has its responses (`Response`), built from the file and freed again by `converse_free_situation`.
+ *  See docs/engine/conversations.md. */
+#include "platform.h"
+#include "lists.h"
+#include "loader.h"
+#include "object.h"
+#include "results.h"
+#include "sprite.h"
+#include "choice_window.h"
+#include "trace.h"
+#include <ctype.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+/* ---- what this file needs from the rest of the engine ---- */
+class SCRIPT;
+undefined4 resmgr_2160c(undefined4 name, SCRIPT *info);              /**< DOS 0x2160c: loads a resource, returns its data and length */
+void  resmgr_free(void *data);                                       /**< DOS 0x21655 */
+char  resmgr_215b4(char *name);                                      /**< DOS 0x215b4: tests whether a resource exists [inf] */
+void *util_alloc_zeroed_b(unsigned size, const char *file, int line); /**< DOS 0x279e0, the same allocator for another module */
+void *sprite_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
+void  sprite_free(void *p, const char *file, int line);              /**< DOS 0x27714 */
+void  cpputils_14ae8(void *buffer, int *capacity, int needed, int item_size, const char *tag);   /**< DOS 0x14ae8: grows a buffer */
+void *loader_read_entry_list(char **cursor);
+void  result_free_entry_list(void *entries);                          /**< DOS 0xa50f3 */                         /**< DOS 0x9e983 */
+unsigned result_run_entries(CTX *ctx, void *entries);                /**< DOS 0xa26ec */
+short newwins_run_window_events(void *window, int mode);                         /**< DOS 0x1be4d: runs or updates a window */
+void *newwins_20cec(void *sprite);                                   /**< DOS 0x20cec: the sprite's object record [inf] */
+int   newwins_20d10(void *sprite);                                   /**< DOS 0x20d10: the sprite's state flags [inf] */
+void  sprite_24492(void *sprite, int animation);
+int   sprite_275d0(void *sprite);
+void  sprite_2769f();
+void  sprite_update_all(void *table, int mode);
+int   sttng_142c8(void *sprite);                                     /**< DOS 0x142c8: the sprite's state flags */
+void  sounds_226b0(int channel, int pan);                            /**< DOS 0x226b0: sets the stereo pan of the next voice [inf] */
+void *sound_play_sample(int id, char *name, char loop, int pan, int volume);   /**< DOS 0x22708 */
+char  sound_is_playing(void *sample);                                /**< DOS 0x225b8 */
+void  sound_free_sample(void *sample);                               /**< DOS 0x221b8 */
+int   key_read();                                                    /**< DOS 0x283d0 */
+void *talk_b04fb(int type, int speaker, int group, int subgroup, int id);   /**< DOS 0xb04fb: the voice file name of a line */
+extern Object *g_action_object;                                      /**< DOS 0x2115c0 the object of the outermost action */
+extern byte g_main_window[];                                         /**< DOS 0x18aa44 */
+extern int g_sound_volume;                                           /**< DOS 0x102ac4 */
+
+#if defined(PLATFORM_MAC)
+void mac_fatal_error(int code, char *message);
+#define converse_fatal(message, line) mac_fatal_error(1, (message))
+#else
+undefined4 config_error_exit_code();
+void sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
+#define converse_fatal(message, line) \
+    trace("%s\n", (message)); \
+    trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\newobj\\converse.cpp", (line)); \
+    sttng_fatal_error(0, (message), config_error_exit_code())
+#endif
+#define CONVERSE_FILE "..\\newobj\\converse.cpp"
+
+/** Reads the next short of a byte cursor and advances it (as loader.cpp; the Mac build swaps the bytes). */
+#if defined(PLATFORM_MAC)
+#define LE16(v) ((short)((((v) & 0xff) << 8) | (((v) >> 8) & 0xff)))
+#else
+#define LE16(v) (v)
+#endif
+#define NEXT_SHORT(p) LE16(*(*(short **)&(p))++)
+
+/** Record tags of a conversation file. */
+enum {
+    CONV_END = 0x1125, CONV_RESPONSE = 0x1128, CONV_WHOCANSAY = 0x1129,
+    CONV_DISABLE = 0x1130, CONV_SET = 0x1131, CONV_ENABLE = 0x1132, CONV_LOCK = 0x1133,
+    CONV_TEXT = 0x1134, CONV_RESULT = 0x1135
+};
+
+/** Response states (one byte per response). */
+enum { RESPONSE_SET = 1, RESPONSE_ENABLED = 2, RESPONSE_DISABLED = 3, RESPONSE_LOCKED = 4 };
+
+/** Voice groups with a special meaning in a response. */
+enum { VOICE_TURN_RIGHT = 0xfb, VOICE_TURN_LEFT = 0xfc, VOICE_ESCAPE = 0xfd, VOICE_CONVERSATION = 0xfe };
+
+/** Speaker values: 0x10 is anyone; 0x20-0x30 is a crew member anywhere, 0x30-0x40 one on the away team. */
+enum { SPEAKER_ANY = 0x10, RESPONDER_CREW = 0x20, RESPONDER_AWAY_CREW = 0x30, RESPONDER_END = 0x40 };
+
+/** The voice of a line: `.vac` id, group and subgroup. */
+struct ConvVoice {
+    int id;                      /**< +0x00 */
+    int group;                   /**< +0x04 */
+    short subgroup;              /**< +0x08 */
+};
+
+/** A change-act of a response: sets the state of another response of the same conversation. */
+struct ChangeAct {
+    short situation;             /**< +0x00 */
+    short response;              /**< +0x02 */
+    ChangeAct *next;             /**< +0x04 */
+};
+
+/** One possible reply (TEXT block). */
+struct ConvText {
+    char *text;                  /**< +0x00 */
+    ConvVoice voice;             /**< +0x04 */
+    short reserved_0e;
+    ConvText *next;              /**< +0x10 */
+};
+
+/** A response of a loaded situation. */
+struct Response {
+    int id;                      /**< +0x00 response number in the situation, index of its state */
+    char *text;                  /**< +0x04 the choice-list line; empty or " " for an automatic response */
+    ConvVoice voice;             /**< +0x08 voice of the choice line */
+    short reserved_12;
+    dword who;                   /**< +0x14 WHOCANSAY bits of the speakers; -1 anyone */
+    int field_18;                /**< +0x18 */
+    int next_situation;          /**< +0x1c -1 ends the conversation */
+    ChangeAct *disables;         /**< +0x20 CHANGEACT 0x1130: state 3 */
+    ChangeAct *sets;             /**< +0x24 CHANGEACT 0x1131: state 1 */
+    ChangeAct *enables;          /**< +0x28 CHANGEACT 0x1132: state 2 */
+    ChangeAct *locks;            /**< +0x2c CHANGEACT 0x1133: state 4 */
+    void *results;               /**< +0x30 RESULT entry list */
+    int responder;               /**< +0x34 who answers (object id, 0x10 the selected crew member, 0x20/0x30 + crew id) */
+    int field_38;                /**< +0x38 */
+    ConvText *texts;             /**< +0x3c */
+    Response *next;              /**< +0x40 */
+};
+
+/** A situation: its response states and, while loaded, its responses. */
+struct ConvSituation {
+    short response_count;        /**< +0x00 */
+    short state_offset;          /**< +0x02 index of the states in g_response_states, once unloaded */
+    signed char *states;         /**< +0x04 */
+    Response *responses;         /**< +0x08 */
+};
+
+/** A conversation seen in this game. */
+struct Conversation {
+    signed char world;           /**< +0x00 */
+    signed char id;              /**< +0x01 */
+    short situation_count;       /**< +0x02 */
+    short first_situation;       /**< +0x04 index in g_situations, -1 while the situations are its own allocation */
+    short reserved_06;
+    ConvSituation *situations;   /**< +0x08 */
+};
+
+/** RESPONSE record (tag 0x1128) after its situation number. */
+struct ResponseRecord {
+    short id;                    /**< +0x000 */
+    char text[0xff];             /**< +0x002 */
+    signed char state;           /**< +0x101 initial state */
+    byte reserved_102[4];
+    short field_106;             /**< +0x106 */
+    short next_situation;        /**< +0x108 */
+    byte reserved_10a[0x14];
+    int responder;               /**< +0x11e */
+    short field_122;             /**< +0x122 */
+    byte reserved_124[8];
+    ConvVoice voice;             /**< +0x12c */
+};
+
+/** TEXT record (tag 0x1134). */
+struct TextRecord {
+    char text[0x103];            /**< +0x000 */
+    ConvVoice voice;             /**< +0x103 */
+};
+
+/** The speech bubble. */
+class SpeechWindow {
+public:
+    ~SpeechWindow();                                     /**< DOS 0x1ebda */
+    void operator delete(void *p) { util_free(p); }
+    SpeechWindow(int x, int y, char *text, int speaker, void *voice, int talk_animation, int idle_animation);   /**< DOS 0x1e3d0 */
+    void *operator new(unsigned size, const char *file, int line) { return util_alloc_zeroed(size, file, line); }
+    byte unknown_00[0x158];
+};
+
+/* ---- the conversation tables (saved) ---- */
+extern int g_state_capacity;               /**< DOS 0x211520 */
+extern int g_state_count;                  /**< DOS 0x211524 */
+extern signed char *g_response_states;     /**< DOS 0x211528 */
+extern int g_situation_capacity;           /**< DOS 0x21152c */
+extern int g_situation_count;              /**< DOS 0x211530 */
+extern ConvSituation *g_situations;        /**< DOS 0x211534 */
+extern int g_conversation_capacity;        /**< DOS 0x211538 */
+extern int g_conversation_count;           /**< DOS 0x21153c */
+extern Conversation *g_conversations;      /**< DOS 0x211540 */
+
+/* ---- the conversation in progress and the replay history ---- */
+extern int g_converse_active;              /**< DOS 0x2114d8 set while a conversation runs */
+extern void *g_turned_sprite;              /**< DOS 0x2114dc the speaker's sprite while it faces the responder */
+extern int g_turned_idle;                  /**< DOS 0x2114e0 animation to restore afterwards, -1 none */
+extern int g_talk_animation;               /**< DOS 0x1683ac */
+extern int g_idle_animation;               /**< DOS 0x1683b0 */
+extern int g_replay_capacity;              /**< DOS 0x2114e4 */
+extern int g_replay_used;                  /**< DOS 0x2114e8 */
+extern byte *g_replay_record;              /**< DOS 0x2114ec the record being written: length dword, then the lines */
+extern void *g_replay_list;                /**< DOS 0x2114f0 the nine newest records, newest first */
+extern char *g_last_voices[3];             /**< DOS 0x1683b4 the last three voice files, replayed by Backspace */
+extern int g_replay_recording;             /**< DOS 0x1683c0 */
+
+/* ---- the globals block (saveio_globals) ---- */
+extern int g_choice_position;              /**< DOS 0x102f14 */
+extern int g_bubble_position;              /**< DOS 0x102f18 */
+extern byte g_globals_211568[0x20];        /**< DOS 0x211568 */
+extern int g_astro_updated;                /**< DOS 0x210350 */
+extern byte g_warp_video_state;            /**< DOS 0x159ebc */
+extern int g_phaser_setting;               /**< DOS 0x20fdc8 */
+
+Conversation *converse_run(int world, int conversation, int situation, int speaker, char record, char *ran);
+void converse_load_situation(Conversation *conv, int first);
+void converse_free_situation(Conversation *conv);
+void converse_apply_change_act(int world, int conversation, int situation, int response, int state);
+void converse_replay_close();
+void converse_replay_begin(int unused);
+void converse_copy_response_text(char *text, char **buffer, int *used, int *capacity);
+
+/** Points a conversation whose situations were moved to the shared tables at them again (they move when the tables grow). */
+#define CONV_LINK(conv, situation) \
+    if ((conv)->first_situation != -1) { \
+        (conv)->situations = g_situations + (conv)->first_situation; \
+        (conv)->situations[situation].states = g_response_states + (conv)->situations[situation].state_offset; \
+    }
+
+/** Strips the trailing `@…@` voice codes from a choice line and marks the cut with 0x7f. */
+#define STRIP_VOICE_CODES(text, pos, p) \
+    pos = 0xfd; \
+    p = (text) + pos; \
+    if (*p == '@' && strlen(text) - 1 == pos) { \
+        do p += -1; while (*p != '@'); \
+        p--; \
+        while (*p == ' ') p--; \
+        p[1] = 0; \
+        p[2] = 0x7f; \
+    }
+
+/** @brief Offers the responses of a situation, lets the player choose, speaks the reply and runs its change-acts and results.
+ *  @param conv_ref the conversation; it is re-fetched after anything that may grow the conversation table.
+ *  @param first nonzero the first time the conversation is entered: SET responses become ENABLED.  Cleared on return.
+ *  @return the next situation, or -1 when the conversation ends (also when nothing can be said).
+ *  @note [asm] DOS 0x9ac1c, Mac 0x15c4b0. */
+int converse_run_situation(Conversation **conv_ref, int situation, int speaker, int *first)
+{
+    int count;
+    Response *response;
+    int voice_group;
+    int voice_subgroup;
+    int voice_id;
+    ChangeAct *act;
+    byte *line;
+    signed char on_team;
+
+    count = 0;
+    if (g_vmstate->flag0)
+        return -1;
+    if ((*conv_ref)->situation_count <= situation) {
+        converse_fatal("Situation not found", 0x77);
+    }
+    {
+    dword mask;
+    if (speaker >= SPEAKER_ANY || speaker == -1)
+        mask = 0x10000;
+    else
+        mask = 1 << speaker;
+    CONV_LINK(*conv_ref, situation);
+    response = (*conv_ref)->situations[situation].responses;
+    Object *speaker_object;
+    if (speaker >= 0) {
+        speaker_object = object_find(speaker);
+        on_team = lists_find_node(g_vmstate->awayTeam, speaker_object) != 0 ? (char)1 : (char)0;
+    } else {
+        speaker_object = 0;
+        on_team = 1;
+    }
+    int id;
+    Object *responder;
+    int pos;
+    char *p;
+    char *texts[100];
+    Response *responses[100];
+    while (response != 0) {
+        if ((response->who == (dword)-1 && (*response->text == ' ' || *(signed char *)response->text == 0))
+            || ((response->who & mask) != 0
+                && (g_vmstate->world == 0 || g_vmstate->world == 0x5f || (speaker <= SPEAKER_ANY ? on_team : 1) != 0))) {
+            if ((*conv_ref)->situations[situation].states[response->id] == RESPONSE_SET && *first != 0)
+                (*conv_ref)->situations[situation].states[response->id] = RESPONSE_ENABLED;
+            if (response->responder != -1) {
+                id = response->responder != SPEAKER_ANY ? response->responder : g_vmstate->selectedId;
+                if (id >= RESPONDER_AWAY_CREW && id <= RESPONDER_END) {
+                    id += -RESPONDER_AWAY_CREW;
+                    responder = object_find(id);
+                    if (lists_find_node(g_vmstate->awayTeam, responder) == 0 && ((*conv_ref)->world > 0 && (*conv_ref)->world < 0x10))
+                        responder = 0;
+                } else {
+                    if (id >= RESPONDER_CREW && id <= RESPONDER_AWAY_CREW)
+                        id += -RESPONDER_CREW;
+                    responder = object_find(id);
+                    if (id < 0x10 && response->responder < 0x10) {
+                        if (lists_find_node(g_vmstate->awayTeam, responder) == 0 && ((*conv_ref)->world > 0 && (*conv_ref)->world < 0x10)) {
+                            response = response->next;
+                            continue;
+                        }
+                    }
+                }
+            } else {
+                responder = 0;
+            }
+            if ((*conv_ref)->situations[situation].states[response->id] == RESPONSE_ENABLED
+                && (responder == 0 || ((responder->flags.packed & 0x20) ? 1 : 0) != 0)) {
+                STRIP_VOICE_CODES(response->text, pos, p);
+                texts[count] = response->text;
+                responses[count++] = response;
+            }
+        }
+        response = response->next;
+    }
+    if (count == 0)
+        return -1;
+    int animation;
+    if (speaker_object != 0) {
+     if (g_turned_sprite == 0) {
+        if (count > 1 || *texts[0]) {
+            if ((*conv_ref)->world > 0 && (*conv_ref)->world < 0x10) {
+                if (responder != 0 && responder->screen == g_vmstate->screen) {
+                    g_turned_sprite = speaker_object->sprite;
+                    if (g_turned_sprite != 0 && (sttng_142c8(g_turned_sprite) & 1)) {
+                        if (((Object *)newwins_20cec(g_turned_sprite))->y >= responder->y - 3) {
+                            if (((Object *)newwins_20cec(g_turned_sprite))->x < responder->x) {
+                                animation = 0x29;
+                                g_turned_idle = 0x21;
+                                g_talk_animation = 0x25;
+                                g_idle_animation = 0x24;
+                            } else {
+                                animation = 0x2a;
+                                g_turned_idle = 0x1b;
+                                g_talk_animation = 0x2f;
+                                g_idle_animation = 0x2e;
+                            }
+                            sprite_24492(g_turned_sprite, animation);
+                            while (sprite_275d0(g_turned_sprite) == animation) {
+                                newwins_run_window_events(g_turned_sprite, 8);
+                                sprite_2769f();
+                            }
+                        } else {
+                            g_turned_idle = 0x4d;
+                            g_talk_animation = 0x1e;
+                            g_idle_animation = 0x20;
+                        }
+                    }
+                }
+            } else {
+                g_turned_idle = 0;
+                g_talk_animation = 2;
+                g_idle_animation = 1;
+            }
+        } else if (count == 1 && *texts[0]) {
+            response = responses[0];
+        }
+     }
+    }
+    int choice;
+    if (count > 1) {
+        ChoiceWindow *window = new (CONVERSE_FILE, 0x122) ChoiceWindow(0x140, 200, texts, count);
+        choice = newwins_run_window_events(window, 6);
+        delete window;
+        response = responses[choice];
+    } else {
+        choice = 0;
+        response = responses[0];
+    }
+    switch (response->voice.group) {
+    case VOICE_TURN_LEFT:
+        animation = 0x2a;
+        g_turned_idle = 0x1b;
+        g_talk_animation = 0x2f;
+        g_idle_animation = 0x2e;
+        if (g_turned_sprite == 0)
+            g_turned_sprite = speaker_object->sprite;
+        sprite_24492(g_turned_sprite, animation);
+        while (sprite_275d0(g_turned_sprite) == animation) {
+            newwins_run_window_events(g_turned_sprite, 8);
+            sprite_2769f();
+        }
+        break;
+    case VOICE_TURN_RIGHT:
+        animation = 0x29;
+        g_turned_idle = 0x21;
+        g_talk_animation = 0x25;
+        g_idle_animation = 0x24;
+        if (g_turned_sprite == 0)
+            g_turned_sprite = speaker_object->sprite;
+        sprite_24492(g_turned_sprite, animation);
+        if (g_turned_sprite != 0 && (sttng_142c8(g_turned_sprite) & 1)) {
+            while (sprite_275d0(g_turned_sprite) == animation) {
+                newwins_run_window_events(g_turned_sprite, 8);
+                sprite_2769f();
+            }
+        }
+        break;
+    case VOICE_ESCAPE: {
+        voice_group = -1;
+        voice_subgroup = -1;
+        voice_id = -1;
+        int escape = 0xfd;
+        p = texts[choice] + escape;
+        if (*p == '@' && ((signed char *)p)[1] == 0) {
+            if ((bool)isdigit(p[-4])) { /* as bool: the original tests the table byte directly */
+                do {
+                    if (((signed char *)p)[-4] == speaker + '0')
+                        break;
+                    p += -4;
+                } while (p[-1] != '@');
+                if (p[-1] != '@') {
+                    voice_group = VOICE_CONVERSATION;
+                    sscanf(p - 3, "%1x%02x", &voice_subgroup, &voice_id);
+                }
+            }
+        } else {
+            trace("Invalid escape code for converse string\n");
+        }
+        break;
+    }
+    default:
+        voice_group = response->voice.group;
+        voice_subgroup = response->voice.subgroup;
+        voice_id = response->voice.id;
+        break;
+    }
+    if (*texts[choice]) {
+        if (speaker_object != 0)
+            sounds_226b0(0, (speaker_object->x - 0x140) * 0x4c + 0x8000);
+        newwins_run_window_events(g_main_window, 8);
+        SpeechWindow *bubble = new (CONVERSE_FILE, 0x17e) SpeechWindow(0x140, 200, texts[choice], speaker,
+            talk_b04fb(0, speaker, voice_group, voice_subgroup, voice_id), g_talk_animation, g_idle_animation);
+        newwins_run_window_events(bubble, 6);
+        delete bubble;
+    }
+    cpputils_14ae8(&g_replay_record, &g_replay_capacity, g_replay_used + 6, 1, "replay");
+    byte *entry;
+    if ((g_replay_recording != 0 && *texts[choice]) || (response->texts != 0 && *response->texts->text)) {
+        line = g_replay_record + g_replay_used;
+        entry = line + 2;
+        line[0] = (*conv_ref)->world;
+        line[1] = (*conv_ref)->id;
+        entry[0] = situation;
+        entry[1] = response->id;
+        entry[2] = speaker >= 0x10 ? 0xff : speaker;
+        entry[3] = 0;
+        g_replay_used += 6;
+    }
+    if (response->texts != 0) {
+        int text_count = 0;
+        ConvText *text;
+        text = response->texts;
+        while (text != 0) {
+            text_count++;
+            text = text->next;
+        }
+        text = response->texts;
+        char reply[0x200];
+        strcpy(reply, response->texts->text);
+        text_count--;
+        int length = strlen(response->texts->text);
+        if (length < 0xfd || response->texts->text[0xfd] != '>') {
+            if (text_count) {
+                int pick = (rand() >> 3) % (text_count + 1);
+                while (pick--)
+                    text = text->next;
+                strcpy(reply, response->texts->text);
+            }
+            if (g_replay_recording != 0 && *reply)
+                entry[3] = text_count;
+        } else {
+            strcpy(reply + strlen(reply) - 1, response->texts->next->text);
+        }
+        if (*reply) {
+            int who = response->responder;
+            if (who >= RESPONDER_CREW && who <= RESPONDER_AWAY_CREW)
+                who += -RESPONDER_CREW;
+            if (who >= RESPONDER_AWAY_CREW && who <= RESPONDER_END) {
+                who += -RESPONDER_AWAY_CREW;
+                responder = object_find(who);
+                if (lists_find_node(g_vmstate->awayTeam, responder) == 0 && ((*conv_ref)->world > 0 && (*conv_ref)->world < 0x10))
+                    responder = 0;
+            } else {
+                responder = object_find(who);
+            }
+            if (who == -1) {
+                trace("Responder for ACTIONID %x is EMPTY!!!!!\n", response->id);
+            } else if (responder != 0) {
+                int talk = -1;
+                int idle = -1;
+                if (responder->sprite != 0 && responder->spriteKind == 1) {
+                    talk = 2;
+                    idle = 0;
+                    int state = newwins_20d10(responder->sprite);
+                    if (state & 2) {
+                        idle = 3;
+                    } else if (state & 4) {
+                        idle = 1;
+                    } else if (state & 0x10) {
+                        int current = sprite_275d0(responder->sprite);
+                        talk = -1;
+                        idle = -1;
+                        if (current > 0xc || (current > 3 && current < 9)) {
+                            if (g_turned_sprite == 0 || responder->id != *(int *)newwins_20cec(g_turned_sprite)) {
+                                talk = 0x1e;
+                                idle = 0x20;
+                            }
+                        }
+                    }
+                }
+                if (responder != 0)
+                    sounds_226b0(0, (responder->x - 0x140) * 0x4c + 0x8000);
+                newwins_run_window_events(g_main_window, 8);
+                SpeechWindow *bubble = new (CONVERSE_FILE, 0x1fa) SpeechWindow(0x140, 200, reply, who,
+                    talk_b04fb(0, who, text->voice.group, text->voice.subgroup, text->voice.id), talk, idle);
+                newwins_run_window_events(bubble, 6);
+                delete bubble;
+            }
+        }
+    }
+    int index;
+    for (index = 0; index < g_conversation_capacity; ++index) {
+        if (g_conversations[index].world == (*conv_ref)->world && g_conversations[index].id == (*conv_ref)->id)
+            break;
+    }
+    act = response->disables;
+    while (act != 0) {
+        converse_apply_change_act((*conv_ref)->world, (*conv_ref)->id, act->situation, act->response, RESPONSE_DISABLED);
+        *conv_ref = &g_conversations[index];
+        act = act->next;
+        CONV_LINK(*conv_ref, situation);
+    }
+    act = response->sets;
+    while (act != 0) {
+        converse_apply_change_act((*conv_ref)->world, (*conv_ref)->id, act->situation, act->response, RESPONSE_SET);
+        *conv_ref = &g_conversations[index];
+        act = act->next;
+        CONV_LINK(*conv_ref, situation);
+    }
+    act = response->enables;
+    while (act != 0) {
+        converse_apply_change_act((*conv_ref)->world, (*conv_ref)->id, act->situation, act->response, RESPONSE_ENABLED);
+        *conv_ref = &g_conversations[index];
+        act = act->next;
+        CONV_LINK(*conv_ref, situation);
+    }
+    act = response->locks;
+    while (act != 0) {
+        converse_apply_change_act((*conv_ref)->world, (*conv_ref)->id, act->situation, act->response, RESPONSE_LOCKED);
+        *conv_ref = &g_conversations[index];
+        act = act->next;
+        CONV_LINK(*conv_ref, situation);
+    }
+    CTX ctx;
+    ctx.my = g_action_object != 0 ? g_action_object : speaker_object;
+    ctx.action = 0;
+    ctx.other = -1;
+    ctx.who = speaker;
+    ctx.x = -1;
+    ctx.y = -1;
+    if (response->results != 0) {
+        result_run_entries(&ctx, response->results);
+        *conv_ref = &g_conversations[index];
+        CONV_LINK(*conv_ref, situation);
+    }
+    newwins_run_window_events(g_main_window, 8);
+    sprite_2769f();
+    *first = 0;
+    return response->next_situation;
+    }
+}
+
+/** @brief Loads one conversation file into a conversation: its responses, their texts, who can say them, change-acts and results.
+ *  @param first nonzero when the conversation is new: the response states take the file's initial states.
+ *  @note [asm] DOS 0x9c05f, Mac 0x15d818. */
+void converse_load_situation(Conversation *conv, int first)
+{
+    int more;
+    char name[256];
+    char *data;
+    char *end;
+    char *p;
+    int unused;
+    int size;
+    unsigned long length;
+    ConvSituation *sit;
+
+    unused = 0;
+    sprintf(name, "w%03xc%03d.bst", (int)conv->world, (int)conv->id);
+    data = (char *)resmgr_2160c((undefined4)name, (SCRIPT *)&length);
+    if (data != 0) {
+        end = data + length;
+        p = data;
+        more = 1;
+        while (more) {
+            switch ((unsigned short)NEXT_SHORT(p)) {
+                int situation;
+            case CONV_RESPONSE: {
+                situation = NEXT_SHORT(p);
+                size = sizeof(ResponseRecord);
+                ResponseRecord *record = (ResponseRecord *)p;
+                if (conv->situation_count <= situation) {
+                    sit = (ConvSituation *)util_alloc_zeroed_b((situation + 1) * sizeof(ConvSituation), CONVERSE_FILE, 0x284);
+                    for (int i = 0; i <= situation; ++i) {
+                        sit[i].response_count = 0;
+                        sit[i].states = 0;
+                        sit[i].responses = 0;
+                    }
+                    if (conv->situations != 0) {
+                        memcpy(sit, conv->situations, conv->situation_count * sizeof(ConvSituation));
+                        util_free(conv->situations);
+                    }
+                    conv->situations = sit;
+                    conv->situation_count = situation + 1;
+                }
+                sit = &conv->situations[situation];
+                if (record->id >= sit->response_count) {
+                    signed char *states = (signed char *)util_alloc_zeroed_b(record->id + 1, CONVERSE_FILE, 0x298);
+                    memset(states, 0, record->id + 1);
+                    if (sit->states != 0) {
+                        memcpy(states, sit->states, sit->response_count);
+                        util_free(sit->states);
+                    }
+                    sit->states = states;
+                    sit->response_count = record->id + 1;
+                }
+                if (first != 0)
+                    sit->states[record->id] = record->state;
+                Response *response = (Response *)util_alloc_zeroed(sizeof(Response), CONVERSE_FILE, 0x2a6);
+                response->id = record->id;
+                response->text = (char *)util_alloc_zeroed_b(strlen(record->text) + 1, CONVERSE_FILE, 0x2a8);
+                strcpy(response->text, record->text);
+                response->voice = record->voice;
+                response->who = 0;
+                response->field_18 = record->field_106;
+                response->next_situation = record->next_situation;
+                response->disables = 0;
+                response->sets = 0;
+                response->enables = 0;
+                response->locks = 0;
+                response->results = 0;
+                response->responder = record->responder;
+                response->field_38 = record->field_122;
+                response->texts = 0;
+                response->next = conv->situations[situation].responses;
+                conv->situations[situation].responses = response;
+                p += size;
+                break;
+            }
+            case CONV_WHOCANSAY:
+                for (;;) {
+                    size = NEXT_SHORT(p);
+                    int *who = (int *)p;
+                    if (*who == SPEAKER_ANY) {
+                        conv->situations[situation]; /* the original computes this index and discards it */
+                        conv->situations[situation].responses->who = (dword)-1;
+                    }
+                    else
+                        conv->situations[situation].responses->who |= 1 << *who;
+                    p += size;
+                    if (*(short *)p == CONV_END) {
+                        NEXT_SHORT(p);
+                        break;
+                    }
+                    if (NEXT_SHORT(p) != CONV_WHOCANSAY) {
+                        converse_fatal("Confused whocansay", 0x2d2);
+                    }
+                }
+                break;
+            case CONV_DISABLE:
+            case CONV_SET:
+            case CONV_ENABLE:
+            case CONV_LOCK: {
+                int kind = ((short *)p)[-1];
+                for (;;) {
+                    size = NEXT_SHORT(p);
+                    short *record = (short *)p;
+                    ChangeAct *act = (ChangeAct *)util_alloc_zeroed(sizeof(ChangeAct), CONVERSE_FILE, 0x2e4);
+                    act->situation = record[0];
+                    act->response = record[1];
+                    act->next = 0;
+                    switch (kind) {
+                    case CONV_DISABLE:
+                        act->next = conv->situations[situation].responses->disables;
+                        conv->situations[situation].responses->disables = act;
+                        break;
+                    case CONV_SET:
+                        act->next = conv->situations[situation].responses->sets;
+                        conv->situations[situation].responses->sets = act;
+                        break;
+                    case CONV_ENABLE:
+                        act->next = conv->situations[situation].responses->enables;
+                        conv->situations[situation].responses->enables = act;
+                        break;
+                    case CONV_LOCK:
+                        act->next = conv->situations[situation].responses->locks;
+                        conv->situations[situation].responses->locks = act;
+                        break;
+                    }
+                    p += size;
+                    if (*(short *)p == CONV_END) {
+                        NEXT_SHORT(p);
+                        break;
+                    }
+                    if (NEXT_SHORT(p) != kind) {
+                        converse_fatal("Confused changeact", 0x303);
+                    }
+                }
+                break;
+            }
+            case CONV_RESULT:
+                conv->situations[situation].responses->results = loader_read_entry_list(&p);
+                break;
+            case CONV_TEXT:
+                for (;;) {
+                    size = NEXT_SHORT(p);
+                    TextRecord *record = (TextRecord *)p;
+                    ConvText *text = (ConvText *)util_alloc_zeroed(sizeof(ConvText), CONVERSE_FILE, 0x315);
+                    text->text = (char *)util_alloc_zeroed_b(strlen(record->text) + 1, CONVERSE_FILE, 0x316);
+                    strcpy(text->text, record->text);
+                    text->voice = record->voice;
+                    text->next = 0;
+                    ConvText **link = &conv->situations[situation].responses->texts;
+                    while (*link != 0)
+                        link = &(*link)->next;
+                    *link = text;
+                    p += size;
+                    if (*(short *)p == CONV_END) {
+                        NEXT_SHORT(p);
+                        break;
+                    }
+                    if (NEXT_SHORT(p) != CONV_TEXT) {
+                        converse_fatal("Confused textlist", 0x328);
+                    }
+                }
+                break;
+            case CONV_END:
+                if (*(short *)p == CONV_END || p >= end)
+                    more = 0;
+                break;
+            default:
+                converse_fatal("Unknown record", 0x330);
+                break;
+            }
+        }
+        resmgr_free(data);
+    }
+}
+
+/** @brief Unloads a situation's responses.  The first time, moves the conversation's situations and response states into the shared
+ *  tables, so that they persist and are saved.
+ *  @note [asm] DOS 0x9c9fd, Mac 0x15e330. */
+void converse_free_situation(Conversation *conv)
+{
+    Response *response;
+    ConvSituation *sit;
+    int i;
+
+    if (conv->first_situation == -1) {
+        conv->first_situation = g_situation_count;
+        cpputils_14ae8(&g_situations, &g_situation_capacity, conv->situation_count + g_situation_count, sizeof(ConvSituation), "Sitbuffer");
+        memcpy(&g_situations[g_situation_count], conv->situations, conv->situation_count * sizeof(ConvSituation));
+        util_free(conv->situations);
+        conv->situations = &g_situations[g_situation_count];
+        g_situation_count += conv->situation_count;
+        for (i = 0; i < conv->situation_count; ++i) {
+            sit = &conv->situations[i];
+            sit->state_offset = g_state_count;
+            if (sit->response_count) {
+                cpputils_14ae8(&g_response_states, &g_state_capacity, sit->response_count + g_state_count, 1, "action buffer");
+                memcpy(g_response_states + g_state_count, sit->states, sit->response_count);
+                util_free(sit->states);
+                g_state_count += sit->response_count;
+            }
+            sit->states = 0;
+        }
+    }
+    for (i = 0; i < conv->situation_count; ++i) {
+        response = conv->situations[i].responses;
+        while (response != 0) {
+            ChangeAct *lists[4];
+            int k;
+            ChangeAct *act;
+
+            if (response->text != 0)
+                util_free(response->text);
+            lists[0] = response->disables;
+            lists[1] = response->sets;
+            lists[2] = response->enables;
+            lists[3] = response->locks;
+            for (k = 0; k < 4; ++k) {
+                act = lists[k];
+                while (act != 0) {
+                    ChangeAct *next_act = act->next;
+                    util_free(act);
+                    act = next_act;
+                }
+            }
+            if (response->results != 0)
+                result_free_entry_list(response->results);
+            ConvText *text = response->texts;
+            while (text != 0) {
+                if (text->text != 0)
+                    util_free(text->text);
+                ConvText *next_text = text->next;
+                util_free(text);
+                text = next_text;
+            }
+            Response *next_response = response->next;
+            util_free(response);
+            response = next_response;
+        }
+        conv->situations[i].responses = 0;
+    }
+}
+
+/** @brief Loads a situation if needed, runs the conversation from it until it ends (when @p record is set), then unloads it.
+ *  @note [asm] DOS 0x9ccb4, Mac 0x15e5ac.  With @p record clear it only makes sure the states are loaded. */
+int converse_open_situation(Conversation *conv, int situation, int speaker, char run, int *first)
+{
+    int loaded;
+    int start;
+
+    loaded = 0;
+    start = situation;
+    if (conv->situation_count > 0) {
+        if (run) {
+            if (conv->situations[situation].responses != 0) {
+                loaded = 0;
+            } else {
+                converse_load_situation(conv, 0);
+                loaded = 1;
+            }
+        }
+    } else {
+        converse_load_situation(conv, 1);
+        loaded = 1;
+    }
+    while (run) {
+        situation = converse_run_situation(&conv, situation, speaker, first);
+        if (situation < 0)
+            run = 0;
+    }
+    if (loaded)
+        converse_free_situation(conv);
+    return 1;
+}
+
+/** @brief Applies a change-act to one response of a situation.
+ *  @details Finds (or registers) the conversation, loads the situation's states without running it, and sets the response's
+ *  state.  A response in state 4 (locked) is never changed.
+ *  @note [asm] DOS 0x9cd76, Mac 0x15e698. */
+void converse_apply_change_act(int world, int conversation, int situation, int response, int state)
+{
+    char ran;
+    Conversation *conv;
+
+    conv = converse_run(world, conversation, situation, 0, 0, &ran);
+    if (conv->situation_count <= situation) {
+        converse_fatal("Situation not found", 0x3c3);
+    }
+    if (conv->situations[situation].response_count <= response || response < 0) {
+        trace("Bad ACTIONID (World %d, @%d,%d,%d\n", world, conversation, situation, response);
+    } else if (conv->situations[situation].states[response] != RESPONSE_LOCKED) {
+        conv->situations[situation].states[response] = state;
+    }
+}
+
+/** @brief Closes the replay record being written and files it in the replay list, keeping the nine newest.
+ *  @details Ends the record with 0xff 0xff and stores its length in its first dword.
+ *  @note [asm] DOS 0x9ce64. */
+void converse_replay_close()
+{
+    int *header;
+    byte *end;
+    ListNode *node;
+    void *oldest;
+
+    if (g_replay_record != 0) {
+        cpputils_14ae8(&g_replay_record, &g_replay_capacity, g_replay_used + 2, 1, "replay");
+        end = g_replay_record + g_replay_used;
+        end[0] = 0xff;
+        end[1] = 0xff;
+        g_replay_used += 2;
+        header = (int *)g_replay_record;
+        *header = g_replay_used;
+        while ((node = lists_nth(g_replay_list, 9)) != 0) {
+            oldest = node->data;
+            g_replay_list = lists_find_prev(g_replay_list, oldest);
+            sprite_free(oldest, CONVERSE_FILE, 0x3ef);
+        }
+        g_replay_list = lists_push_front(g_replay_list, g_replay_record);
+        g_replay_record = 0;
+    }
+}
+
+/** @brief Starts a new replay record: a length dword followed by the lines.
+ *  @note [asm] DOS 0x9cf54, Mac 0x15e8a0.  The argument is not used. */
+void converse_replay_begin(int)
+{
+    g_replay_capacity = 0;
+    g_replay_used = 0;
+    g_replay_record = 0;
+    cpputils_14ae8(&g_replay_record, &g_replay_capacity, g_replay_used + 4, 1, "replay");
+    g_replay_used = 4;
+}
+
+/** @brief Appends "speaker: text" to the replay record, as a 0x00 0xff marker and the string.
+ *  @details With no record open, the line becomes a record of its own.  Does nothing while replay recording is off.
+ *  @note [asm] DOS 0x9cfb2, Mac 0x15e8fc. */
+void converse_replay_add_line(Object *speaker, char *text)
+{
+    byte *line;
+    int length;
+
+    if (g_replay_recording != 0) {
+        length = strlen(speaker->name) + 4 + strlen(text) + 1;
+        if (g_replay_record == 0) {
+            converse_replay_begin(1);
+            cpputils_14ae8(&g_replay_record, &g_replay_capacity, g_replay_used + length, 1, "replay");
+            line = g_replay_record + g_replay_used;
+            line[0] = 0;
+            line[1] = 0xff;
+            sprintf((char *)g_replay_record + g_replay_used + 2, "%s: %s", speaker->name, text);
+            g_replay_used += length;
+            converse_replay_close();
+        } else {
+            cpputils_14ae8(&g_replay_record, &g_replay_capacity, g_replay_used + length, 1, "replay");
+            line = g_replay_record + g_replay_used;
+            line[0] = 0;
+            line[1] = 0xff;
+            sprintf((char *)g_replay_record + g_replay_used + 2, "%s: %s", speaker->name, text);
+            g_replay_used += length;
+        }
+    }
+}
+
+/** @brief Runs (or, with @p record clear, only finds) a conversation from a situation.
+ *  @details Registers the conversation the first time.  With @p record set and no conversation already running, the lines are
+ *  recorded for the replay list and the speaker is turned back to its idle animation afterwards.  World 0 means the bridge (0x5f).
+ *  @param ran set to 1, or to 0 when nothing was said.
+ *  @return the conversation's entry (it can move whenever the table grows).
+ *  @note [asm] DOS 0x9d0fc, Mac 0x15ea50. */
+Conversation *converse_run(int world, int conversation, int situation, int speaker, char record, char *ran)
+{
+    Conversation *conv;
+    int i;
+    int was_active;
+    int first;
+
+    first = 1;
+    if (world == 0)
+        world = 0x5f;
+    was_active = g_converse_active;
+    if (record && g_converse_active == 0) {
+        g_turned_sprite = 0;
+        g_talk_animation = -1;
+        g_idle_animation = -1;
+        g_turned_idle = -1;
+        converse_replay_begin(1);
+    }
+    g_converse_active = 1;
+    for (i = 0; i < g_conversation_capacity; ++i) {
+        if (g_conversations[i].world == world && g_conversations[i].id == conversation)
+            break;
+    }
+    if (i == g_conversation_capacity) {
+        cpputils_14ae8(&g_conversations, &g_conversation_capacity, g_conversation_count + 1, sizeof(Conversation), "conv buffer");
+        conv = &g_conversations[g_conversation_count];
+        conv->world = world;
+        conv->id = conversation;
+        conv->situation_count = 0;
+        conv->first_situation = -1;
+        conv->situations = 0;
+        g_conversation_count++;
+    } else {
+        conv = &g_conversations[i];
+        CONV_LINK(conv, situation);
+    }
+    converse_open_situation(conv, situation, speaker, record, &first);
+    g_converse_active = was_active;
+    *ran = 1;
+    if (record) {
+        if (g_converse_active == 0) {
+            if (g_replay_used == 4) {
+                sprite_free(g_replay_record, CONVERSE_FILE, 0x45a);
+                g_replay_record = 0;
+                *ran = 0;
+            } else {
+                converse_replay_close();
+            }
+            if (g_turned_sprite != 0 && g_turned_idle != -1) {
+                sprite_24492(g_turned_sprite, g_turned_idle);
+                if (g_turned_idle > 0xb) {
+                    if (g_turned_sprite != 0 && (sttng_142c8(g_turned_sprite) & 1)) {
+                        while (sprite_275d0(g_turned_sprite) == g_turned_idle) {
+                            newwins_run_window_events(g_turned_sprite, 4);
+                            sprite_2769f();
+                        }
+                    }
+                }
+                g_turned_sprite = 0;
+                g_talk_animation = -1;
+                g_idle_animation = -1;
+                g_turned_idle = -1;
+            }
+            sprite_update_all(g_game_sprites, 2);
+        }
+    }
+    for (i = 0; i < g_conversation_capacity; ++i) {
+        if (g_conversations[i].world == world && g_conversations[i].id == conversation)
+            break;
+    }
+    conv = &g_conversations[i];
+    CONV_LINK(conv, situation);
+    return conv;
+}
+
+/** @brief Frees every replay record and forgets the last voices.
+ *  @note [asm] DOS 0x9d470. */
+void converse_replay_free_all()
+{
+    converse_replay_close();
+    lists_for_each(g_replay_list, (ListRelease)sprite_free);
+    g_replay_list = 0;
+    *g_last_voices[0] = 0;
+    *g_last_voices[1] = 0;
+    *g_last_voices[2] = 0;
+}
+
+/** @brief Replays the last three voice files, newest last (Backspace).  A key press skips the rest of a line.
+ *  @note [asm] DOS 0x9d4bc. */
+void converse_replay_last_voices()
+{
+    int i;
+    void *sample;
+
+    for (i = 2; i >= 0; i -= 1) {
+        if (*g_last_voices[i]) {
+            if (resmgr_215b4(g_last_voices[i])) {
+                sample = sound_play_sample(0, g_last_voices[i], 0, 0, g_sound_volume);
+                if (sample != 0) {
+                    do {
+                        if (!sound_is_playing(sample))
+                            break;
+                        newwins_run_window_events(g_main_window, 9);
+                        sprite_2769f();
+                    } while (key_read() == 0);
+                    sound_free_sample(sample);
+                }
+            }
+        }
+    }
+}
+
+/** @brief Appends a line and a newline to a growing text buffer.
+ *  @note [asm] DOS 0x9d57c, Mac 0x15ef54. */
+void converse_copy_response_text(char *text, char **buffer, int *used, int *capacity)
+{
+    int length;
+    int unused;
+
+    unused = 0;
+    length = strlen(text);
+    cpputils_14ae8(buffer, capacity, *used + length + 6, 1, "rep buffer");
+    strcat(*buffer, text);
+    strcat(*buffer, "\n");
+    *used += length + 1;
+}
+
+/** @brief Builds the text of replay record @p index (0 is the newest): one "speaker: line" per line, the player's choice lines
+ *  and the replies, reloading each line's conversation to find its text.
+ *  @return a buffer the caller frees, or 0 when there is no such record.
+ *  @note [asm] DOS 0x9d5f6, Mac 0x15f00c.  Formerly `converse_run_chorus`: "Chorus" is the speaker name used when the choice
+ *  line was not said by a crew member. */
+char *converse_replay_text(int index)
+{
+    ListNode *node;
+    int capacity;
+    int used;
+    Response *response;
+    ConvText *text;
+    char *buffer;
+    signed char *p;
+
+    buffer = 0;
+    capacity = 0;
+    used = 0;
+    if (g_replay_list != 0) {
+        node = lists_nth(g_replay_list, index);
+        if (node == 0)
+            return 0;
+        Conversation conv;
+        conv.world = -1;
+        conv.id = -1;
+        p = (signed char *)node->data + 4;
+        while (*p != -1) {
+            if (p[1] == -1) {
+                converse_copy_response_text((char *)p + 2, &buffer, &used, &capacity);
+                p = p + 2 + strlen((char *)p + 2) + 1;
+            } else {
+                if (conv.id != p[1]) {
+                    if (conv.world != -1)
+                        converse_free_situation(&conv);
+                    conv.world = p[0];
+                    conv.id = p[1];
+                    conv.situation_count = 0;
+                    conv.situations = 0;
+                    conv.first_situation = -1;
+                    converse_load_situation(&conv, 0);
+                }
+                byte *entry = (byte *)p + 2;
+                response = conv.situations[entry[0]].responses;
+                while (response != 0) {
+                    if (entry[1] == response->id) {
+                        int pos;
+                        char *q;
+                        STRIP_VOICE_CODES(response->text, pos, q);
+                        char name[200];
+                        if (*response->text) {
+                            sprintf(name, "%s:", entry[2] < 0x10 ? object_find(entry[2])->name : "Chorus");
+                            converse_copy_response_text(name, &buffer, &used, &capacity);
+                            buffer[used - 1] = ' ';
+                            converse_copy_response_text(response->text, &buffer, &used, &capacity);
+                        }
+                        text = response->texts;
+                        int k;
+                        for (k = 0; k < entry[3]; ++k)
+                            text = text->next;
+                        if (*text->text) {
+                            int who = response->responder;
+                            if (who >= RESPONDER_CREW && who <= RESPONDER_AWAY_CREW)
+                                who += -RESPONDER_CREW;
+                            else if (who >= RESPONDER_AWAY_CREW && who <= RESPONDER_END)
+                                who += -RESPONDER_AWAY_CREW;
+                            Object *responder = object_find(who);
+                            if (responder != 0)
+                                sprintf(name, "%s:", responder->name);
+                            else
+                                name[0] = 0;
+                            converse_copy_response_text(name, &buffer, &used, &capacity);
+                            buffer[used - 1] = ' ';
+                            converse_copy_response_text(text->text, &buffer, &used, &capacity);
+                        }
+                        break;
+                    }
+                    response = response->next;
+                }
+                p += 6;
+            }
+        }
+        if (conv.world != -1)
+            converse_free_situation(&conv);
+    }
+    if (buffer) {
+        /* The original tests buffer here and branches nowhere (an empty or compiled-out statement). */
+    }
+    return buffer;
+}
+
+/** @brief Saves (mode 0) or loads the conversation tables, the replay records and the last three voice names (save block 4).
+ *  @return 0, or -1 when the block's version byte is not 0.
+ *  @note [asm] DOS 0x9d98f, Mac 0x15f394. */
+int saveio_conversations(FILE *file, int mode)
+{
+    ListNode *node;
+    int i;
+
+    if (mode != 0) {
+        if (fgetc(file))
+            return -1;
+        if (g_response_states != 0)
+            sprite_free(g_response_states, CONVERSE_FILE, 0x52e);
+        g_response_states = 0;
+        g_state_capacity = 0;
+        g_state_count = 0;
+        if (g_situations != 0)
+            sprite_free(g_situations, CONVERSE_FILE, 0x534);
+        g_situations = 0;
+        g_situation_capacity = 0;
+        g_situation_count = 0;
+        if (g_conversations != 0)
+            sprite_free(g_conversations, CONVERSE_FILE, 0x53a);
+        g_conversations = 0;
+        g_conversation_capacity = 0;
+        g_conversation_count = 0;
+        fread(&g_conversation_count, 4, 1, file);
+        fread(&g_conversation_capacity, 4, 1, file);
+        fread(&g_situation_count, 4, 1, file);
+        fread(&g_situation_capacity, 4, 1, file);
+        fread(&g_state_count, 4, 1, file);
+        fread(&g_state_capacity, 4, 1, file);
+        if (g_conversation_capacity != 0) {
+            g_conversations = (Conversation *)sprite_alloc(g_conversation_capacity * sizeof(Conversation), "convmem", CONVERSE_FILE, 0x547);
+            if (g_conversations == 0) {
+                converse_fatal("no mem", 0x548);
+            }
+            fread(g_conversations, g_conversation_count, sizeof(Conversation), file);
+            for (i = 0; i < g_conversation_count; ++i)
+                g_conversations[i].situations = g_situations + g_conversations[i].first_situation;
+        }
+        if (g_situation_capacity != 0) {
+            g_situations = (ConvSituation *)sprite_alloc(g_situation_capacity * sizeof(ConvSituation), "sitmem", CONVERSE_FILE, 0x551);
+            if (g_situations == 0) {
+                converse_fatal("no mem", 0x552);
+            }
+            fread(g_situations, g_situation_count, sizeof(ConvSituation), file);
+        }
+        if (g_state_capacity != 0) {
+            g_response_states = (signed char *)sprite_alloc(g_state_capacity, "actmem", CONVERSE_FILE, 0x557);
+            if (g_response_states == 0) {
+                converse_fatal("no mem", 0x558);
+            }
+            fread(g_response_states, g_state_count, 1, file);
+        }
+        if (g_situations != 0 && g_state_capacity != 0) {
+            for (i = 0; i < g_situation_count; ++i)
+                g_situations[i].states = g_response_states + g_situations[i].state_offset;
+        }
+        lists_for_each(g_replay_list, (ListRelease)sprite_free);
+        g_replay_list = 0;
+        fread(&i, 4, 1, file);
+        while (i--) {
+            int length;
+            void *record;
+
+            fread(&length, 4, 1, file);
+            record = sprite_alloc(length, "replay", CONVERSE_FILE, 0x56a);
+            if (record == 0) {
+                converse_fatal("no mem", 0x56b);
+            }
+            fread(record, length, 1, file);
+            g_replay_list = lists_append(g_replay_list, record);
+        }
+        for (i = 0; i < 3; ++i)
+            fread(g_last_voices[i], 0xe, 1, file);
+    } else {
+        fputc(0, file);
+        fwrite(&g_conversation_count, 4, 1, file);
+        fwrite(&g_conversation_capacity, 4, 1, file);
+        fwrite(&g_situation_count, 4, 1, file);
+        fwrite(&g_situation_capacity, 4, 1, file);
+        fwrite(&g_state_count, 4, 1, file);
+        fwrite(&g_state_capacity, 4, 1, file);
+        fwrite(g_conversations, g_conversation_count, sizeof(Conversation), file);
+        fwrite(g_situations, g_situation_count, sizeof(ConvSituation), file);
+        fwrite(g_response_states, g_state_count, 1, file);
+        i = lists_2b6da(g_replay_list);
+        fwrite(&i, 4, 1, file);
+        for (node = (ListNode *)g_replay_list; node != 0; node = node->next) {
+            int length;
+            int *record;
+
+            record = (int *)node->data;
+            length = *record;
+            fwrite(&length, 4, 1, file);
+            fwrite(node->data, length, 1, file);
+        }
+        for (i = 0; i < 3; ++i)
+            fwrite(g_last_voices[i], 0xe, 1, file);
+    }
+    return 0;
+}
+
+/** Tags of the globals save block. */
+enum {
+    GLOBAL_CHOICE_POSITION = 0, GLOBAL_BUBBLE_POSITION = 1, GLOBAL_211568 = 2, GLOBAL_ASTRO_UPDATED = 3,
+    GLOBAL_WARP_VIDEO = 4, GLOBAL_PHASER_SETTING = 5, GLOBAL_END = -1
+};
+
+/** @brief Saves (mode 0) or loads the tagged globals (save block 8): the window positions, the astrogation and warp-out video
+ *  state and the phaser setting.
+ *  @note [asm] DOS 0x9e025. */
+int saveio_globals(FILE *file, int mode)
+{
+    int tag;
+
+    if (mode != 0) {
+        for (;;) {
+            fread(&tag, 4, 1, file);
+            if (tag == GLOBAL_END)
+                break;
+            switch (tag) {
+            case GLOBAL_CHOICE_POSITION:
+                fread(&g_choice_position, 4, 1, file);
+                break;
+            case GLOBAL_BUBBLE_POSITION:
+                fread(&g_bubble_position, 4, 1, file);
+                break;
+            case GLOBAL_211568:
+                fread(g_globals_211568, 0x20, 1, file);
+                break;
+            case GLOBAL_ASTRO_UPDATED:
+                fread(&g_astro_updated, 4, 1, file);
+                break;
+            case GLOBAL_WARP_VIDEO:
+                fread(&g_warp_video_state, 1, 1, file);
+                break;
+            case GLOBAL_PHASER_SETTING:
+                fread(&g_phaser_setting, 4, 1, file);
+                break;
+            }
+        }
+    } else {
+        tag = GLOBAL_CHOICE_POSITION;
+        fwrite(&tag, 4, 1, file);
+        fwrite(&g_choice_position, 4, 1, file);
+        tag = GLOBAL_BUBBLE_POSITION;
+        fwrite(&tag, 4, 1, file);
+        fwrite(&g_bubble_position, 4, 1, file);
+        tag = GLOBAL_211568;
+        fwrite(&tag, 4, 1, file);
+        fwrite(g_globals_211568, 0x20, 1, file);
+        tag = GLOBAL_ASTRO_UPDATED;
+        fwrite(&tag, 4, 1, file);
+        fwrite(&g_astro_updated, 4, 1, file);
+        tag = GLOBAL_WARP_VIDEO;
+        fwrite(&tag, 4, 1, file);
+        fwrite(&g_warp_video_state, 1, 1, file);
+        tag = GLOBAL_PHASER_SETTING;
+        fwrite(&tag, 4, 1, file);
+        fwrite(&g_phaser_setting, 4, 1, file);
+        tag = GLOBAL_END;
+        fwrite(&tag, 4, 1, file);
+    }
+    return 0;
+}

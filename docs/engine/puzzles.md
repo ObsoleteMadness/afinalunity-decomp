@@ -333,7 +333,7 @@ Whole puzzle runs, with walking, panels and conversations, belong in walkthrough
 
 ## Open questions
 
-- How a script's COMMAND WALK of a non-crew character onto a trigger spot (the Guardian onto `060a0b`) USEs that spot. The VM's walk only emits `walk_to`, so the chain from the fleet choice to code 10 stops there in our engine [inf].
+- Resolved: COMMAND WALK to an object that has a transition object sends the walker to the transition's spot and queues a USE of it for the walker's arrival (`object_0a92ee` case 4 → `object_0aa8fa`, run by `object_0aa4bf`) [dec]. `060a0b`'s transition is itself, so the Guardian's arrival runs the bad ending. Separately, "action squares" (walk_type 3) USE themselves for any walker that ends a walk in their region (`FUN_000a9237`, `object_0a7eac`) [dec].
 - Where `060a0c 'Picard assimilation'` leads.
 - Allanor's middle section (the grille, the drone, the logic inhibitor, the charging station and the capacitor) is listed from the advice comments only. The objects were not traced step by step.
 - Frigis' Gatekeeper conversation (which answers count as "admitting ignorance") and the orchestrion pattern rule (`050443` states) were not traced.

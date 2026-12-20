@@ -1,0 +1,65 @@
+/** @file aststruc.cpp
+ *  @brief astro\aststruc.cpp: small structures of the starmap code (two-short points, zero defaults) and their static initialisation.
+ *
+ *  DOS STTNG.OVL 0x522e0-0x52454.  The Mac build has no separate copy of these: the compiler folded the zero stubs into their callers
+ *  and the static initialiser into its start-up code.  [dec] read in the DOS decompile and disassembly (the stubs are 29-byte
+ *  `xor eax,eax` frames, bytes 53 56 57 55 89 e5 81 ec 04 00 00 00 c7 45 fc 00 00 00 00 8b 45 fc ...). */
+
+#include "platform.h"
+#include "types.h"
+#include "classes.h"
+
+void  sprite_free(void *p, const char *file, int line);   /**< 0x27714 */
+short *point16_init(short *p);                            /**< 0x42e6c: zeroes a two-short point, returns it */
+
+/** @brief A two-short point; astro uses it for map coordinates (get x / get y are 0x42e30 / 0x42e10). */
+struct Point16 { short x, y; };
+
+/** @brief The point object constructed at start-up (DOS data 0x2107b0). */
+Point16 g_aststruc_point;
+
+/** @brief Frees the buffer a starmap structure owns, and returns the structure.
+ *  @param s  first word is the pointer to free; may be 0.
+ *  @note DOS VA 0x522e0, 60 bytes. The second argument is the destructor's "delete this" flag; it is unused. */
+int *aststruc_free_buffer(int *s, int /*delete_flag*/)
+{
+    if (*s != 0)
+        sprite_free((void *)*s, "..\\astro\\aststruc.cpp", 0x177);
+    return s;
+}
+
+/** @brief Identity helper returning its pointer argument unchanged.
+ *  @param ptr  pointer to return.
+ *  @note [asm] DOS VA 0x52338, 28 bytes. Referenced by astromap_near.cpp. */
+void *aststruc_identity_a(void *ptr) { return ptr; }
+
+/** @brief Second identity helper returning its pointer argument unchanged.
+ *  @param ptr  pointer to return.
+ *  @note [asm] DOS VA 0x52354, 28 bytes. Referenced by astromap_near.cpp. */
+void *aststruc_identity_b(void *ptr) { return ptr; }
+
+/** @name Zero defaults
+ *  Six functions that return 0.  51ad4 calls them as the default (x, y, z) of two triples: 0x523d0/0x523f0/0x52410 for the first and
+ *  0x52370/0x52390/0x523b0 for the second.  In the original source these were inline default-value accessors of a vector type.
+ *  @{ */
+/** @brief Zero default, second triple, component 0. @note DOS VA 0x52370, 29 bytes. */
+int aststruc_zero_b0(void) { return 0; }
+/** @brief Zero default, second triple, component 1. @note DOS VA 0x52390, 29 bytes. */
+int aststruc_zero_b1(void) { return 0; }
+/** @brief Zero default, second triple, component 2. @note DOS VA 0x523b0, 29 bytes. */
+int aststruc_zero_b2(void) { return 0; }
+/** @brief Zero default, first triple, component 0. @note DOS VA 0x523d0, 29 bytes. */
+int aststruc_zero_a0(void) { return 0; }
+/** @brief Zero default, first triple, component 1. @note DOS VA 0x523f0, 29 bytes. */
+int aststruc_zero_a1(void) { return 0; }
+/** @brief Zero default, first triple, component 2. @note DOS VA 0x52410, 29 bytes. */
+int aststruc_zero_a2(void) { return 0; }
+/** @} */
+
+/** @brief Static initialiser: constructs the global point (both coordinates 0).
+ *  @note DOS VA 0x52430, 36 bytes. Called once from the start-up table (data fixup at 0x189486). */
+void aststruc_static_init(void)
+{
+    short *self = point16_init((short *)&g_aststruc_point);   /* the original keeps the returned pointer in a local */
+    (void)self;
+}

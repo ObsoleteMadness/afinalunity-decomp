@@ -1,0 +1,595 @@
+# Where trek/ does not yet match STTNG.OVL, and why
+
+## Highest-drift routines
+
+The computer database line indexer at `0x56aa6` improved from 30.88% to
+95.76%. It builds separate heading and body line indexes and bounds each
+backward word-wrap scan to the current line.
+
+The tactical grid redraw at `0x897a2` improved from 61.32% to 97.42%.
+It uses floating-point camera offsets and retains the previous projection
+position and the depth lines needed for the next redraw.
+
+The sprite dispatch case at `0x253ac` uses the dispatcher's existing EBP
+frame. It reaches `0x26198` to unwind that frame or `0x26193` to continue at
+`0x2504a` inside the dispatcher entry at `0x25029`. Reconstructing the
+dispatcher together with its jump table preserves these shared branches.
+
+The engineering power update at `0x727c6` improved from 68.84% to 95.79%.
+It restores the paused display, power totals by unit category, and the
+life-support percentage used for the warning thresholds.
+
+The scrolling text constructor at `0x1f472` improved from 78.59% to 95.94%.
+It restores the fixed and automatic layout paths, including arrow allocation
+and paragraph measurement.
+
+The FVF PCM queue at `0x1746c` improved from 13.04% to 100% normalized
+instruction similarity in the DOS assembly module. The ring split, byte
+copy, and 16-bit expansion follow the original instruction sequence.
+
+The tactics position trigger at `0x7ff9c` improved from 31.66% to 95.27%.
+It compares the selected axis as a floating-point coordinate and restores the
+debug arguments. It also handles literal zero coordinates and invalid axes.
+
+The administration menu click handler at `0x1093f` improved from 61.17%
+to 96.36%. It restores the save-slot hit bounds and keeps the ambience
+volume preview separate from the stored effects volume.
+
+The resident sound sample loader at `0x21f54` improved from 19.10% to
+87.75%. It passes the original allocation arguments and uses the shared DOS
+sample record. Register allocation and decoder setup still differ.
+
+The away-mission ambience selector at `0x3b486` improved from 69.85%
+to 98.26%. It follows the DOS world and room dispatch tables, including
+the alternate track for the activated probe room and the fallback loop point.
+
+The popup menu constructor at `0x1da38` improved from 54.87% to 97.19%.
+It restores the DOS allocation and callback registration sequence for the
+backdrop and each menu row.
+
+The unit audio dispatcher at `0x74bb4` improved from 57.47% to 97.20%.
+It uses the same channel record as the queue processor and preserves
+the DOS playback and release order.
+
+The collision avoidance routine at `0x8b634` improved from 65.99% to 96.77%.
+It restores the DOS steering and impact branches and reads separation
+from the distance routine's floating-point return bits.
+
+The computer database heading renderer at `0x55c3e` improved from 45.13%
+to 95.13%. It restores the DOS glyph mappings, underline geometry, and
+clipping order.
+
+The tricorder text wrapper at `0x56d4e` improved from 34.41% to 95.56%.
+It wraps the heading and description separately and takes the full pixel
+width from the caller. The reconstruction bounds the temporary line array
+and prevents a long heading word from backing up past the current line.
+
+The transporter room loop at `0x696db` improved from 77.19% to 96.19%.
+It passes the briefing flag in the window event record, reads the mission
+crew table by address, and preserves the DOS resource teardown sequence.
+The sound loader reads the signed flag byte directly.
+
+The torpedo launch routine at `0x85e1a` improved from 78.72% to 95.46%.
+It writes the computed launch offsets and flight range to the torpedo pool,
+preserves the random launch jitter, and passes integer sound attenuation
+to the unit audio routine. The call sequence matches the DOS binary.
+
+The window refresh routine at `0x1b787` improved from 65.56% to 98.72%.
+It suppresses paint events for covered windows and refreshes saved
+backgrounds using the original rectangle and capture order. Newly allocated
+backgrounds start with explicit invalid prior coordinates.
+
+The ship status report at `0x75d5e` improved from 51.56% to 98.32%.
+It restores the reactor readiness ratios and the engineering indicator
+scaling. A missing combat ship follows the exit path before the timer read.
+
+The astrogation display panel at `0x46d4d` improved from 73.37% to 90.66%.
+The reconstruction restores the DOS allocation and constructor sequence for
+the filter windows. Most remaining differences concern callback storage.
+
+The route encounter scan at `0x57b80` improved from 54.08% to 89.36%.
+It reads the course endpoint and restores the closest-point calculation
+before registering proximity triggers. The destination, normalization,
+and projection helpers now match exactly.
+
+The tactical track renderer at `0x8acd7` improved from 64.69% to 96.72%.
+It restores the original numeric projection for the track points and heading
+marker. Its call sequence and global references match.
+
+The monochrome modal loop at `0x2c2ce` improved from 59.41% to 96.62%.
+It restores the DOS hit positions for window controls and uses the shared
+mouse polling record. Its call sequence and global references match.
+
+The sound-buffer loader at `0x22e70` improved from 33.85% to 54.35%.
+It uses the shared DOS sample record, saves decoder state at the loop
+boundary, and refills the next block using the remaining resource length.
+
+The themed window frame renderer at `0x1cd1d` improved from 40.87% to 96.98%.
+It uses the DOS corner and edge tile layout, and computes each loop's end
+before drawing. Its calls and global references match.
+
+The ship-destruction routine at `0x7b1c7` improved from 78.76% to 96.62%.
+It shares the debris layout with the explosion updater and preserves the
+floating-point fragment positions and the DOS shockwave distance calculation.
+
+The DOS movie opener at `0x179a0` improved from 59.34% to 63.56%.
+The playback setup shares its parameter layout with the movie player and
+passes the full palette pointer to the DOS video driver.
+
+The planet terrain shader at `0x59224` improved from 33.76% to 97.38%.
+It builds five palette bands and shades the output using byte-sized terrain
+samples at the DOS map stride. The call sequence and global references match.
+
+The away-team action handler at `0x37f93` improved from 72.04% to 98.37%.
+It reads click coordinates from the input record and stores the drag origin
+as two words. The call sequence and global references match.
+
+The combat screen loader at `0x95753` improved from 72.67% to 95.37%.
+It restores marker headings, hull scaling, and the decimal-to-hex room ID
+fallback. The rebuilt routine has the original call sequence.
+
+The combat panel initializer at `0x83436` improved from 88.47% to 96.24%.
+The panel and control records preserve their DOS sizes. The rebuilt routine
+has the original call sequence and global references.
+
+The ambient track loader at `0x22828` improved from 36.49% to 51.90%.
+It shares the DOS sample record with the playback routines and supplies the
+data selector when starting a resident sample. Its call sequence and global
+references match. Register allocation and control flow still differ.
+
+The shield-hit routine at `0x6d830` improved from 39.75% to 97.23%.
+It preserves the shield and unit record layouts, restores the damage
+calculation after penetration, and supplies the names in scanner messages.
+
+The DOS transporter effect at `0x62be4` improved from 35.07% to 54.47%.
+It uses the original direction-specific sound lookups, overlay table,
+and tile traversal. All 14 global references match. Allocation-failure
+cleanup, loop layout, and register allocation contribute to the remaining gap.
+
+The system-map image builder at `0x50f54` improved from 62.12% to 96.47%
+instruction similarity. It restores the orbital distance calculations, writes
+the projected coordinates into the planet and moon image records, and passes
+the full palette remap arguments. The remaining differences include temporary
+storage for trigonometric results and register allocation.
+
+The galaxy-bounds outline at `0x5432e` improved from 40.62% instruction
+similarity to an exact match. It projects eight corners and draws the
+selected faces using their actual screen coordinates.
+
+The engineering panel item builder at `0x6c603` improved from 49.76% to
+99.54%. Typed controls preserve the DOS item layout and activation callbacks.
+Three register choices remain in the packed hotspot address calculation.
+
+The three-plane grid renderer at `0x52454` improved from 55.62% to 98.95%.
+It lays out each pair of line endpoints in separate bands and projects
+12-byte world points into 4-byte screen points. The remaining instruction
+differences are the saved array-constructor count and the plane-mask tests.
+
+The sprite update at `0x2678a` improved from 51.40% to 98.47% instruction
+similarity. The waypoint record restores distance-based scaling, and path
+completion passes the current object to its callback. The remaining differences
+include dimension loads and branch layout.
+
+The away-team HUD builder at `0x39e0a` improved from 66.53% to 93.94%.
+It registers the complete window event record, stores full-width cursor art
+pointers, and uses the DOS scroll-window flag offset. Watcom still loads
+several constructor arguments through registers before pushing them.
+
+The sector renderer at `0x4b746` improved from 65.91% to 97.92%. It
+restores the projection frame, screen-point construction and copy, and
+signed coordinate loads for depth-sorted sprites and grid drop lines.
+
+The ship motion update at `0x8bc67` improved from 48.82% to 98.01%. It
+restores the fixed-point steering angles, rotation of the acceleration
+vector, and speed blending with the original timing and curve constants.
+
+The reactor update at `0x72df2` improved from 36.24% to 96.48%. It
+restores the two feeds' elapsed-time scaling, efficiency and condition
+calculations, damage-adjusted reserve capacity, and output gauge update.
+
+The combat tactics update at `0x77324` improved from 69.05% to 95.73%.
+It restores the distance and aim calculations, signed tick comparisons,
+and spread controls. Its call targets follow the original sequence.
+
+The engineering panel loop at `0x6ad1a` improved from 70.87% to 95.40%.
+It restores the countdown calculation and the original panel dispatch,
+including input callbacks and the transition back from the combat view.
+The call sequence matches, with two additional reads of the engineering
+environment pointer during mouse cleanup.
+
+The window event loop at `0x1be4d` improved from 59.44% to 96.92%. It
+uses the original signed event argument and separate mouse snapshots
+for motion tracking and Enter-key activation. All 36 call targets and
+97 global references match the original.
+
+The phaser beam renderer at `0x423a9` improved from 65.24% to 88.19%.
+It restores signed point reads, the original frame calculation for the
+impact sprite, and the draw-state flags. The call sequence and global
+references match, with register selection and coordinate load order
+still contributing to the difference.
+
+The combat ship loader at `0x93ac8` improved from 71.68% to 99.09%. The
+original allocator arguments, near and far model records, and field
+widths are restored. All 69 call targets match the original sequence.
+
+The transporter room controls at `0x688b0` improved from 74.61% to
+96.24%. The typed window event record keeps the callback and its argument
+inside the same object. The DOS constructor stack layout and signed
+resource indexes restore the original call sequence and global references.
+
+The ship explosion update at `0x7bd96` improved from 54.86% to 96.84%.
+It applies per-fragment spin and motion, restores the billboard update and
+cleanup sequence, and matches all 24 call targets and 25 global references.
+
+The flight-help preview at DOS address `0x98384` improved from 57.95% to 98.76%
+instruction similarity. It now has the original 0x258-byte stack frame, a shared
+mouse poll record, and the DOS rotation calculation. The remaining differences
+are load ordering, integer negation, and two flag arguments. See the ranked list
+in [MATCH.md](MATCH.md) for the next routines by original size and similarity.
+
+The flight keyboard handler at `0x8c86c` improved from 62.45% to 99.02%.
+The typed control state keeps the original field offsets. The Watcom build
+uses the original 0xec-byte frame and matches the restored double-precision
+clamps, camera rotation calculation, and command dispatch.
+
+The selected grid slices at `0x52fcc` improved from 49.85% to 99.87%.
+The point arrays use the original 12-byte world coordinates and 4-byte
+screen coordinates. The remaining difference is how Watcom pushes the saved
+count for the screen-point array constructor.
+
+## Match verification on 2026-12-16
+
+All sixteen routines in `astro/warp.cpp` match after normalization, including trip commit
+and both power-table helpers. The Watcom comparison also confirms exact matches for the
+typed planet cleanup, space backdrop loader, cloak update and cloak setter. Fifteen caller
+relocations use the same typed symbols exported by those four routines.
+
+The combat engage routine's switch table starts one byte later when the routine opens the
+translation unit. Placing its definition after `exit_reset` restores the table alignment
+and the 613-byte match.
+
+The current report excludes catalog entries identified as padding, compiler records,
+and embedded switch tables or case blocks in `tools/src/extra_funcs.tsv`. It lists those
+addresses separately so the function count tracks standalone routines.
+
+## Consolidation on 2026-12-15
+
+The active comparison is in [MATCH.md](MATCH.md). The consolidated tree retains all 2,103 previously indexed
+addresses. Five more functions match after normalization, and all prior byte matches are intact.
+
+In `lib/sounds_opt.cpp`, compiling the playback helpers together changes inlining. The call/global comparison
+sees `releaseSlot` as an out-of-line helper in `sound_free_sample` and `sounds_tried_stop_null`. Those two routines
+still differ in assembly and need runtime verification.
+
+## Warp planning on 2026-12-15
+
+The seven warp routines previously indexed under `bridge/holodeck.cpp` now live in `astro/warp.cpp`.
+That pass gained six normalized byte matches and preserved all earlier matches.
+
+The call/global checker flags the fuel routine because it classifies the original table as a string
+and the rebuilt floating-point constants as anonymous data. The rebuilt object's table relocation
+resolves to DOS address `0x160d3c`, and all ten relocated floating-point constants match the original bytes.
+
+The travel-time and power calculations subsequently moved from `bridge/viewscr.cpp` into
+`astro/warp.cpp`. The three calls from the astrogation screen now share declarations with their
+definitions, and their Watcom object symbols match. The original travel-time routine loads the warp
+table at `0x160d3c`, which the decompiler had rendered as a string. The rebuilt routine uses that table,
+and its four data relocations match the original addresses.
+
+At the end of that pass, thirteen of the sixteen warp routines matched after normalization.
+
+## Earlier measurements
+
+Historical baseline measured 2026-12-14 with `tools/src/match_report.py`. The catalog has 1,870 game functions totaling 650,691 bytes,
+excluding the Watcom runtime. [MATCH.md](MATCH.md) has the per-module results and all uncovered addresses.
+
+| | share of game-code bytes |
+|---|---|
+| Weighted similarity (the match figure) | **78.4%** |
+| Covered by trek/ (compiles, measured) | 98.6% |
+| Similarity ≥ 0.9999 | 24.3% |
+| Close (similarity ≥ 0.90) | 35.4% |
+
+The verifier measured 1,941 indexed entries at 1,855 unique addresses, with zero unchecked entries. At 86 astro addresses,
+both `astro.cpp` and an older draft are indexed. The report now uses the `MERGED.tsv` entry for those addresses. Applying
+that rule to the same verifier run raised the reported weighted similarity from 77.6% to 78.4%. The similarity cutoff
+includes `exit_engage_command` (0x97545), which has a score of 1.0000 but differs in the verifier's byte comparison.
+By count, 1,855 of the 1,870 catalog entries are covered (99.2%). The 95% function coverage threshold is 1,777 entries.
+
+The catalog includes 15 uncovered addresses totaling 9,205 bytes. The three largest are `astro_4b746` (2,900 bytes),
+`transporter_room_loop` (2,590 bytes), and `astro_4af4e` (2,040 bytes). The two astro addresses are marked missing in
+`astro/astro.cpp`. The saved draft error log lists five failed draft entries at four distinct addresses, including
+`transporter_room_loop`. The uncovered catalog also includes 0x260ac, identified below as a sprite jump table.
+The only relocation to 0x260ac loads its address into a register. The first six entries are unrelocated four-character
+tags. The catalog count still includes this entry while the surrounding split function extents remain unresolved.
+
+A targeted `semantic_check.py` run on `viewscr_near.cpp`, `viewscr_exact.cpp`, `sensor.cpp` and `audio_near.cpp` flagged
+seven of 26 checked functions. Four had fully resolved symbols in the comparison: `bridge_viewscreen_session` and
+`audio_75451` differed in globals, `sound_cue_queue` differed in reference counts, and `audio_75719` differed in call order
+and reference counts. The flags describe the static fingerprints. They need runtime evidence to establish a behavior difference.
+
+The hand-merged [energize.cpp](bridge/energize.cpp) scores 35.1% for the transporter effect at DOS 0x62be4.
+The DOS disassembly at 0x6304c–0x63064 computes the destination pixel from the row and column. The old draft lost
+that assignment. The call at 0x62d6b clears the sprite's movement path through 0x24d94. The reconstructed
+[sprite routine](lib/sprite.cpp) matches all 79 bytes after normalization. A DOSBox harness with stubbed sprite and
+sound services checked both phase orders, clipping at the bitmap end, and animation and allocation cleanup.
+
+The weighted similarity target in [README.md](README.md) is 90–95%. The breakdown below was measured at 73.8%; the
+remaining 26.2% of the bytes were lost in these places:
+
+| Where the bytes are lost | share of game code | what closes it |
+|---|---|---|
+| Instruction selection, statement order, block layout (differs even comparing mnemonics only) | 14.7% | hand merge: source structure (loops, if/else nesting, temporaries) |
+| Stack frame offsets and constant forms | 5.9% | frame layout (see "Stack frame" below); `orig_consts` for constants |
+| Other operand forms (memory vs register operands, widths) | 2.9% | types: access widths of globals and struct fields |
+| Register allocation | 2.1% | mostly the floor below (a different compiler build) |
+| Decompiles that do not compile | 1.4% | hand work; the causes are listed below |
+
+Measured by `tools/src/loss_breakdown.py`: it scores the 1,228 differing functions (575,839 bytes) four ways, each masking more of the
+operands.  Measured: 71.0%; stack offsets and immediates masked: 77.7%; registers masked too: 80.1%; mnemonics only: 83.4%.  So even an
+ideal frame and register allocator would leave these functions at about 83%: the rest of the gap is in the shape of the source, which only
+reading each function against its disassembly closes.  Generic source rewrites in `draft_trek.py` have stopped paying (the last round, five
+new rules, moved the total by less than 0.1 point).
+
+**Behaviour** (`tools/src/semantic_check.py`, README "Behaviour, not only bytes"): of the drafts that differ in bytes, 618 (213 KB) make the
+same calls in the same order and touch the same globals as the original: their difference is codegen only.  66 differ in their calls
+(missing, extra or different callee), 38 call the same functions in another order, 42 touch a different set of globals and 104 read the same
+globals a different number of times; ~90 more use a symbol with no known address yet (`?`).  Those are the drafts to read first.
+
+
+Progress, ninth pass on 2026-12-14: the astro module (`astro/astro.cpp`, 0x42f76 to 0x506a0, assembled from the drafts by
+`tools/src/assemble_module.py`): 11 to 36 of 86 byte-identical. Findings:
+- **Stack slots.** Among locals of the same size, the one declared last gets the top slot (-4). Sizes sort ascending with
+  Watcom's Shell sort (`draft_trek.watcom_sort` applied to the reversed declaration list), which is not stable. A local class
+  object adds a hidden 1-byte construction flag and a 4-byte slot for the constructor's return value. To find a declaration
+  order for a given frame, enumerate the size arrangements and invert the sort (each arrangement fixes the permutation).
+- **Array new and delete.** `new (__FILE__, __LINE__) AstroBox[n]` and `delete[]` produce the original's `__wcpp_*` array calls
+  and its type signature (0x508ec: constructor 0x51f64, destructor 0x50af0, size 0x20) only when the destructor is non-trivial:
+  `~AstroBox();` plus `inline AstroBox::~AstroBox() {}` outside the class. An empty `{}` inside the class counts as trivial,
+  which drops the destructor call and the 4-byte count cookie. The out-of-line inline destructors are emitted after the
+  module's code: 0x50af0 (AstroBox) and 0x50b0c (AstroCoordPair).
+- **Test shapes.** A byte flag test (`test byte [p+off],imm`) is `(bool)(p->flags & imm)`. A test whose value goes through a
+  0/1 temporary is `cond ? 1 : 0`. A 16-bit compare (`cmp ax,1`) is `(short)(x & 1) == (short)1`. A one-byte enum field
+  compares as `cmp byte [g],imm` (`AstroView`).
+- **Jump-table padding.** A jump table's padding depends on the module offset, so `astro_build_sector_boxes` differs only in
+  its two padding bytes until the functions before it match.
+- **Remaining gaps.** `astro_idle_tick` (0.94) negates through memory (`neg [tmp]`) where the original negates in a register,
+  in two ternaries; no source form tried reproduces it. `astro_engage` (0.94): one statement's register pair is mirrored.
+  `astro_44880` needs `AstroCoordPair` locals (three of them, with the construction flags) before it can be matched.
+
+Tenth pass, 2026-12-14: astro at 73 of 86 byte-identical, size-weighted similarity 0.931 (was 0.877). Findings:
+- **Shorts are stored with dword ops.** Watcom 10.0a writes a `short` local with `mov dword [x],imm` / `inc dword [x]` and
+  reads it with `movsx`/`cmp ax`, so a local that Ghidra types `int` and reads through `(short)` casts is a `short`. The type
+  sets its size class in the slot sort (this solved `astro_draw_space_map`).
+- **A trivial in-class destructor can be needed too.** `ScreenPoint` needs `~ScreenPoint() {}` in the class: with it Watcom keeps each
+  constructor's returned `this` in a frame temp and builds arrays through `__wcpp` array construction (0xb7100, type signature 0x42d20),
+  as the original does (`astro_draw_course_line` is now exact).
+- **Frame order.** In `{ decls; stmt; { rest } }` the function-scope locals are sorted at the top of the frame, and the inner
+  block's locals and the compiler's temps follow in the order they are met (`astro_ship_text`). A `signed char` parameter
+  puts the whole frame in first-use order. A call nested in another call's arguments that the original evaluates into a
+  local is a block-scoped local: `{ int tw = f(); g(mx - tw - 4, ...); }` (`astro_draw_distance_line`).
+- **Compare and index shapes.** `(int)s.short_field & N` loads the dword at the field's address minus 2 and gives
+  `sar 16; test al,N`. `(char)(kind & 0x90) == (char)0x80` is a byte compare. `? (signed char)1 : (signed char)0` gives a byte temp.
+  `(long)a + 0x3c > (long)g_game_clock` is signed (`jle`). An `unsigned n` index into a table of 8-byte entries gives
+  `add eax,eax; shl eax,2`; an `int` folds it to `shl 3`. `switch ((unsigned long)x)` gives `jb`/`jbe` compare chains.
+- **An original bug kept.** `astro_plot_course` passes `&station` (the address of its own local) to
+  `universe_current_status_this`, which takes an `AstroStation *` [asm 0x44e57].
+- **Remaining gaps.** `astro_plot_course` (0.968): two slots swapped (-4/-8) and an esi/edx choice in the `origin_space`
+  copy. `astro_draw_distance_line` (0.89): slot ties among its `ScreenPoint`s and their constructor temps.
+  `astro_selection_to_cursor` (0.995): jump-table padding only. `astro_engage`, `astro_build_space_boxes`, `astro_idle_tick`
+  are as above.
+
+Compiler check, 2026-12-14: Watcom 9.5 (`vendor/WATCOM95/WATCOM`) against 10.0a on astro.cpp, same flags
+(`TREK_WATCOM=<dir> verify_trek.py ...`). 10.0a: 34 of 86 exact, mean similarity 0.841. 9.5: 17 of 86, mean 0.749. 9.5 does not
+make three things the original has: a one-byte enum compared as `cmp byte [g],imm`, a short compared as `cmp ax,imm`, and 10.0a's
+local-slot order. The four functions that score higher under 9.5 still differ in the same places as under 10.0a (`astro_idle_tick`'s
+`neg [tmp]` and `movsx eax,dx`, `astro_4a1b3`'s evaluation order), so those gaps come from the source, not the compiler. Watcom 10.5 (`vendor/WATCOM10.5/INSTALL`) gives the same 34 exact, mean 0.839. It gains a little in about ten
+functions (a different zero-extend, e.g. `and eax,0xffff; cmp eax,1` where the original has `cmp ax,1`, which neither version
+produces from the current source) but compiles `sqrt` inline as `fsqrt`. The original calls the library `sqrt` at 0xb6d50 with its
+argument on the stack (`astro_engage`: 0.94 under 10.0a, 0.70 under 10.5). The game was built with 10.0a. 9.5's C++ also rejects 64-bit literals and needs `size_t`, not `unsigned`, in
+`operator new`; the headers now use `size_t`, which is the same type.
+
+Binary Ninja check, 2026-12-14 (`trekNinja/`): Binary Ninja's Pseudo C of the 86 astro functions (from `build/re/flat.elf`, made by
+`tools/src/flat_elf.py` with our function names; BN's MCP server) translated mechanically to C by `tools/src/ninja_draft.py` (one
+file per function in `trekNinja/astro/ninja_astro/`, `wcc386`, same flags) and scored with
+`TREK_ROOT=trekNinja verify_trek.py --report build/ninja/astro.tsv`. 77 of 86 compile; 9 are stubs.
+
+| astro, 86 functions | exact | mean | size-weighted |
+|---|---|---|---|
+| trekNinja (Binary Ninja) | 5 | 0.507 | 0.366 |
+| Ghidra draft (`build/w10/draft_report.tsv`) | 10 | 0.758 | 0.716 |
+| trek/ (current) | 36 | 0.856 | 0.784 |
+
+Over the 77 that compile, Binary Ninja beats the Ghidra draft on 3 functions and trek/ on 1 (`astro_4fd19` 0.658 against 0.657).
+Its five exact functions are 29–44-byte leaf functions that trek/ already matches. It does not help with any open gap, for these reasons:
+- Pseudo C does not print access widths. `*(p + n)` is a byte offset of unknown width, and a byte or word read of a global
+  prints as `*(data_X + n)`.
+- Globals and stack objects have no structure types.
+- Watcom's saved-register prologue and `[ebp-4]` return slot appear as locals (`ebp_1[-1]`, `var_10`).
+- Calls to functions it has not typed get register garbage as arguments (`sounds_play_sample(esi, edi, ...)`).
+
+The open gaps are local slot order, C++ object idioms, short/char types and evaluation order. The Ghidra-typed pipeline plus hand work is
+the better base, and trekNinja is not developed further.
+
+Progress, eighth pass on 2026-12-14: the converse module (0x9ac1c–0x9e294); two idioms that were thought to be compiler-build gaps.
+- **newobj/converse.cpp: 15 of 15 byte-identical.**  It replaces the drafts in converse_near.cpp/converse_exact.cpp.  The records are
+  typed (`Conversation`, `ConvSituation`, `Response`, `ConvText`, `ChangeAct`, `ResponseRecord`, `TextRecord`), and the speech and
+  choice windows are the classes `SpeechWindow` (0x158) and `ChoiceWindow` (0xa4) with inline `new`/`delete`.  0x9d5f6 was mislabelled
+  `converse_run_chorus`.  It is `converse_replay_text`: it builds the transcript of one replay record ("Chorus" is the name used when the
+  speaker is not a crew member).  0x9ac1c is `converse_run_situation`.
+- **`dec [n]` is `while (n--)`.**  Watcom 10.0a turns `while (n--)` (and `n-- != 0`) into `dec [n]; cmp [n],-1; je`, the original's
+  sequence; `--n != -1` gives `add [n],-1`.  This fixed `loader_read_entry_list`, `saveio_conversations` and the pick loop in
+  `converse_run_situation`.  It is not a compiler-build difference, as the third pass said.
+- **ctype macros in a condition are `(bool)`.**  `if ((bool)isdigit(c))` gives the original's `test byte [__IsTable+c+1],0x20`; a bare
+  `isdigit(c)` loads, masks and tests.  This fixed `loader_load_phaser_map` (`isspace`).
+- **Frame order of a large function.** `converse_run_situation`'s eight function-scope variables take the top slots, and all its other
+  variables and temporaries follow in the order they are met.  That only happens when the body after the first checks is a nested block.
+  In the same function scope, the variables declared mid-block are sorted together with the ones at the top.
+- **Mixed conditions.** `A && (B && C)` gives the original's jumps where `A && B && C` and nested `if`s do not (three places).  A call
+  that passes a constant as `push imm` takes an `int` parameter (`converse_apply_change_act`'s `state`; a `signed char` parameter makes
+  `mov eax,imm; push eax`).  A statement `conv->situations[situation];` reproduces a discarded `imul` in `converse_load_situation`.
+- One byte of difference in a function moves every later jump table in the module: `saveio_globals` and `converse_load_situation`
+  matched only once `converse_run_situation` and `saveio_conversations` had their exact size.
+- loader.cpp: **24 of 24** (also `int more; int size;` declaration order in `loader_load_object_file`).
+
+Progress, seventh pass on 2026-12-14: the diff module (0xabd08–0xafc61) and link order.
+- **newobj/diff.cpp: 39 of 39 byte-identical** (was 17 of 25).  The module starts at 0xabd08, not 0xac773: the diff pool
+  (`object_diff_alloc`), `Object::apply_diffs`/`record_diffs`, the chain read/write, the counter save/restore and the chain add/remove
+  moved there from object.cpp, and `diff_load` was rewritten against its disassembly.  Two functions nothing calls were added for the
+  layout: `diff_screen_move_direction` (0xad13a) and `diff_run_triggers` (0xafbf4).  A static `free_queue` wrapper that the
+  original does not have was removed (it passes `sprite_free` straight to `lists_for_each`).
+- **Link order matters.** A jump table's alignment is relative to the start of the object file, so the functions must come in the
+  original's address order, with no extra and no missing functions before the switch.  diff.cpp and object.cpp are now in address
+  order (declarations first, then a forward-declaration block, then the functions).  `diff_random` needed an `unsigned short` return.
+- **Code-segment data.** Each module's code ends with a few dwords of data (trigger.cpp, object.cpp and diff.cpp all end with
+  `1, 2, -1`, then module-specific shorts).  Their source is not identified yet; they do not affect the functions before them.
+- object.cpp keeps 36 functions (0xa7748–0xabd08), 33 byte-identical; the three that differ are listed in the sixth pass.  In address order,
+  `object_perform_action` is 3 bytes longer (its alignment filler shrinks) and `object_queue_op`'s table follows it: both differences
+  come only from the 4-byte `neg` below.  `(short)-w`, `-(long)w`, `-(unsigned)w` and `~w + 1` were also tried.
+
+Progress, sixth pass on 2026-12-14: the object module (0xa7748–0xabd08).
+- **newobj/object.cpp**: all 48 of the module's functions are in the file, and **45 are byte-identical** (it was 13 of 19).
+  New: the alert list, `object_create`, the flag tests, `object_rebuild_presence`, `object_perform_action` (the VM's USE/GET/LOOK/
+  TIMER/WALK/TALK entry point), the action queue (`object_queue_op`, `object_queue_delayed`), the phaser (`object_fire_phaser`,
+  `object_phaser_hit`, `object_crew_hit_effect`), `vmstate_create`/`vmstate_free` and the small accessors.  The three that differ:
+  - `object_perform_action` (0.997): one instruction.  The original negates in a register before it stores the TALK walk offset
+    (`neg eax; mov [t],eax`); this compiler stores and then negates the slot (`neg dword [t]`) for every spelling tried (`-w`, `0 - w`,
+    casts on the arm or the whole conditional, an `if`/`else` into a variable).  `w * -1` gives the right order but `imul`.
+  - `object_queue_op` (0.998): byte-identical code; its switch jump table sits one byte later because `object_perform_action`, just
+    before it, is one byte longer.
+  - `Object::unload` (0.97): the two `delete`s' temporaries (pointer, result) take their stack slots in the opposite order.  The same
+    `delete` pair in `object_rebuild_presence` matches; a free-function `object_unload`, a `switch` and separate variables do not help.
+- Types the module fixed: `Object::screen` and `Object::walkType` are `signed char` (loaded `mov r,[p+off-3]; sar r,24`);
+  `PhaserData::field_06`, `field_0c`, `field_0d` and `field_0e` are signed; `WorldObj::field_18` is an `int`.  result.cpp's screen check
+  now compares `(byte)` on both sides to keep its byte compare.
+- Source-shape findings: a class with a trivial inline destructor (`~ScreenPoint() {}`) makes the compiler keep each constructor's
+  return value in a slot beside the object, as `object_fire_phaser` does; a conditional whose last test jumps straight to the end is a
+  nested `if` (six places in `object_rebuild_presence`); the debug trace of an action context (`TRACE_CTX`) is a block macro with its
+  own `CTX *` copy.
+- The strings between 0xabd08 and the end of the object module name `..\newobj\diff.cpp`: `object_diff_alloc` and the counter
+  save/restore are probably diff.cpp's first functions.
+
+Progress, fifth pass on 2026-12-14: 75.3% → 75.6%; 716 functions byte-identical.
+- **newobj/screen.cpp**: 8 of 8 byte-identical (the module was 0.87).  `WorldScreen`/`ScreenStartup` are typed in include/diff.h.
+- **newobj/trigger.cpp**: 17 of 17 byte-identical.  The record is `Trigger` in include/trigger.h (a union for the timer, proximity and
+  never kinds); result.cpp uses it too.  Notes: a signed `short` field loads as `mov r,[p+off-2]; sar r,16` in this compiler; a jump
+  table's place depends on the sizes of the functions before it, so a too-short function can make the next one differ.
+
+Progress, fourth pass on 2026-12-14: 74.8% → 75.3%; 695 functions byte-identical.
+- **newobj/result.cpp** was rewritten against its disassembly: **31 of 31 byte-identical** (the module was 0.77).  The records are typed in
+  include/results.h (`Cond`, `AlterR`, `ReactR`, `ScreenR`, `PathR` …, `CTX`, `MajorOrd`).  The module starts at 0xa26ec
+  (`result_run_entries`, formerly counted in screen.cpp): its switch jump tables are aligned relative to the object's start, and only
+  matched once that function was in the file.  `result_check_condition` needed block-scoped locals (README, "Stack frame").
+- **verify_trek.py** no longer masks the FIXUPPs of COMDAT/LIDATA records (inline `operator new`/`delete`) onto _TEXT.
+
+Progress, third pass on 2026-12-14: 73.8% → 74.8%; 671 functions byte-identical.
+- **newobj/loader.cpp** was rewritten against its disassembly: 21 of 24 functions byte-identical (the module was 0.38).  The packed file
+  records (`RecordHeader`, `ConditionRecord`, `AlterRecord` … `ObjectRecord`) are now real structs.  The list comparator 0x9e294 (formerly
+  `converse_9e294`) is the module's first function, `loader_compare_results`.  The three that differed (all fixed in the eighth pass:
+  `while (n--)`, `(bool)isspace`, and the declaration order):
+  - `loader_read_entry_list` (0.99): the original has `dec [count]` where this compiler emits `add [count],-1` for `--count != -1`.
+  - `loader_load_phaser_map` (0.98): the original has `test byte [__IsTable+c],2` for `isspace(c)`, but this compiler loads, masks and tests.
+  - `loader_load_object_file` (0.97): its switch jump table sits one byte later, because the alignment filler follows the function's start.
+  Both compiler differences point to a slightly different Watcom build (10.0 vs 10.0a library macros or a patch level).
+- **Sprite fragments.** The `lib/sprite_near_opt.cpp` "functions" 0x25105…0x2619f (about 4 KB, scoring about 0.2) are the case bodies of
+  one debug-built function at 0x25029 (frame 0xa8, jump table of 4-character tags at 0x260ac).  Ghidra split it at the case labels.
+  damage 0x6f06b…0x6f0a7 is the same kind of split.  They need one hand-written function each.
+
+Progress later on 2026-12-14: 72.9% → 73.8% (73.4% after the inflate module alone); 652 functions byte-identical.  Two library modules were identified and rebuilt by hand:
+- **lib/inflate.cpp** is Mark Adler's Info-ZIP `inflate.c` (public domain), c14i or later, built optimised with 4-byte packing.
+  8 of 9 functions byte-identical; inflate_dynamic is 0.90 (register allocation in the NEEDBITS expansions, frame 0x30 vs 0x2c).
+- **lib/dounzip.cpp** is the game's archive layer (STTNG.ZIP read through its `.dir` index, loose files on CD and disk) on pieces of
+  Info-ZIP UnZip: readbuf, readbyte, flush, do_string, find_end_central_dir, get_cdir_file_hdr, the extract method switch.
+  16 of 21 byte-identical, 96.9% weighted (was ~55%).  The rest are register allocation: zip_find 0.65 and zip_add_file 0.71 (the
+  original keeps an extra pointer in edi/ebp), zip_add_entry 0.85 (growth loops rotate differently), zip_fread 0.97, zip_open 0.98.
+  Source-shape details that mattered: UnZip's LSEEK as a block with its own locals; `char sig[5]`; the empty cases of the method switch
+  as separate labels (they make the jump table); `ush` counts.
+- **Calls use the real names.** A function hand-written in trek/ (MERGED.tsv) is called by that name from the drafts (`fun_names` maps
+  the tree's `module_<hex>` placeholder; `protos_loose.h` gets its prototype).
+- **Function list.** Gaps that start with Watcom's alignment filler (`8d 40 00`, `8b c0`) now start after it (0x15951 is 0x15954; four more).
+- **verify_trek.py** ignores up to 3 bytes of alignment filler after a function when the original has the same bytes there.
+- **Next module:** `newobj/loader.cpp` (10.5 KB at 0.38) is a readable rewrite rather than the original's code (it checks the record
+  type before allocating, the original allocates first); rewriting each function against its disassembly would recover about 6 KB.
+
+Progress on 2026-12-14: 67.9% → 72.9%; coverage 91.2% → 98.6% as more decompiles compile (compile errors 58 → 5).
+- **Function list, again.** Two Ghidra "functions" are address tables (0x42d20: the code starts at 0x42d34; 0x508d0); `func_extents.py` drops
+  any start with three relocations 4 bytes apart, and finds functions after such a table by Watcom's `push ebx/esi/edi/ebp; mov ebp,esp`
+  (9 more).  ExportNew.java decompiles a seed that lies inside a dropped table.
+- **BIOS keyboard.** help_9a62c/help_9a660 are `bios_key_poll`/`bios_key_wait` (trek/platform/dos/keyboard_bios.cpp), byte-identical: the INT 16h
+  sequence is inline code (`66 89 c2` is Watcom's encoding of `mov dx,ax`), rebuilt as a `#pragma aux` byte sequence.
+- **x87 leftovers.** `NAN()`, `SUB84()`, `CONCAT44()` have compile-only stand-ins (draft_compat.h); `undefined8` locals and returns that
+  hold doubles are `double` (astro_4a017 is now byte-identical).
+- **Pointer retypes only where the line dereferences.** An integer global (`g_game_clock`) is no longer made a pointer because another global
+  on its line is indexed; `tools/src/globals.txt` types win; `(*G)(…)` makes G a code pointer.
+- **Void results.** `v = (T)mono_print(…)`: mono_print sets no EAX [asm 0x27eac-0x28006], so only the call is kept.
+- **Leftover `FUN_` names** take their tree name; `FUN_<data address>()` is a call through that pointer (`call [0x20ef2c]`, [asm 0x23795]).
+- **Byte stores.** `ram0x<G+1> = CONCAT13(v, G._1_3_)` and `*voidptr = 0` are byte stores in the original (`mov byte ptr [eax],0`).
+- **Prototype repairs.** String-aware argument splitting, function addresses passed as ints, recursive calls against the function's own list.
+- **Wrapped lines.** Ghidra's continuation lines are joined before rewriting (`join_wrapped`).
+- **x87 globals and math.** Globals read with `fld qword/dword` become `double`/`float` (`fpu_globals`); runtime `0xb774c`/`0xb775f` are `cos`/`sin`;
+  `undefined8` prototypes are `double`.
+- **Ghidra pieces.** `X._N_M_`, `CONCAT31(X._1_3_, b)` and `(longlong)` casts are lowered to byte/word accesses and 32-bit ints
+  (Watcom 10.0a has no 64-bit integers).
+- **Scratch externs.** Undeclared `_DAT_` globals get `double` in float statements, `void *` when dereferenced.
+
+Progress on 2026-12-13: 51.6% → 68.3% on the old function list (67.9% on the corrected one) from the following changes.
+- **Hand-written assembly.** 0x329b0-0x36e53 is MASM/TASM assembly (VESA, mouse, keyboard, DPMI). It is now `trek/platform/dos/lowlevel.asm`,
+  generated and verified byte-identical (162 functions). MS-DOS target only (user decision: DOS platform code matches the original).
+- **`platform/dos/` drafted.** fvfaudio and screenio are compiled C and are drafted like the rest (DOS target only).
+- **Constants Ghidra took for addresses.** `&DAT_001e8480` with no relocation in the original is the constant 2000000 (`unaddress`).
+- **Double returns.** `undefined8 f() { ... return CONCAT44(hi,lo); }` becomes a `double` function (`pair_return`).
+- **Compiler flags.** The original's debug code was compiled for `-5` (or `-4`), not `-3`. A byte local loads as `xor eax,eax; mov al,[ebp-x]`
+  (93 times in the original, never `movzx`). This also closes most of the `char`-argument gap listed before.
+- **Frame layout.** Watcom's slot order is now modelled (README, "Stack frame"), and `frame_fit()` declares a local for every slot the original uses.
+- **Branch order and compare constants.** Recovered from the original's `cmp`/`jcc` pairs.
+- **Switch case order.** Recovered from the jump tables.
+- **Metric fix.** Capstone stopped at the inline jump tables, so the original's token stream was cut short. It now decodes past them (`skipdata`).
+- **Metric fix 2.** Call/jump/leave masking used to scan raw bytes for E8/E9/C9. That corrupted operands that contain those bytes
+  (`[ebp-0x18]` encodes as `45 e8`). Masking now works per decoded instruction (`verify_trek.mask_code`), worth 1.8 points.
+- **Mistyped narrow locals.** Ghidra often types a slot `short`/`bool`/`undefined2` that the original reads only as a dword (`idiv dword ptr [ebp-0x2c]`).
+  `frame_fit()` widens those locals to `int`/`uint`, so they sort into the right place in Watcom's size-sorted frame.
+- **More decompiles compile.**
+- **Search.** `draft_trek.try_one` now searches source rewrites in stages, keeping the 3 closest texts at each stage, then toggles each
+  if/else on its own (`toggle_if`).
+- **Conditions and blocks.** De Morgan flips of compound conditions (`negate`, `flip_compound`).
+- **Temporaries.** Inlining per definition (`inline_defs`).
+- **Ghidra `char`.** Ghidra's `char` is signed, so it becomes `signed char`; Watcom's plain `char` is unsigned.
+- **Field offsets.** `*(T *)((int)p + C)` becomes `(char *)` arithmetic, so the offset folds into the address as in the original.
+- **Parameter copies.** A parameter copied into a local at entry (`T *obj = (T *)param;`) is restored.
+- **Block copies.** Dword-copy loops and split 12-byte vectors become struct assignments and by-value blocks (`rep movsd` / `movsd`).
+
+## Why compiling drafts differ (22.4%)
+`tools/src/diff_stats.py` counts the instruction runs that differ; `diff_stats.py --func NAME module.cpp` shows one function aligned.
+`build/w10/tryva.py VA low frame case+gflip ...` scores one function under a chain of rewrites. `build/w10/frames.py` tallies frame sizes.
+- **Stack frame (largest).** The metric does not mask `[ebp-x]`, so a frame that is off by one slot shifts every local access.
+  - After `frame_fit()`, 492 of 1,079 drafts have the original's frame size; 444 are larger (278 KB of original code, about 83 KB of
+    similarity lost: 12.8% of the game code), 143 smaller.  Of the larger ones, 298 are off by one or two slots.
+  - One cause, measured on `astro_49d90`: the source kept intermediate pointers in locals (`p = t->items + i * 0x44; r = p->v;`), and Ghidra
+    folds them into one expression. `spill_slots()` writes them back into the slots frame_fit declares. That fixes the layout, but the
+    match figure did not move: what remains in such functions is register choice. The original loads the index into `edx` and keeps the
+    pointer in `edx`, while Watcom 10.0a uses `eax` for the same source, whatever the types or operand order (`build/w10/ctest/sp.cpp`).
+    That points to a slightly different compiler build: 10.0a's register allocator is a floor no source rewrite can get past.
+  - The cause is Ghidra's register temporaries (`iVarN`). Under `-od` the original kept such a value in a stack slot or re-read it.
+    `inline_hoisted()`, `inline_args()` and `temps_to_slots()` cover part of it.
+  - The original also has compiler temporaries of its own: `new`, x87 conversions, structs passed by value.
+  - A `double` local that is never address-taken does not follow the sort rule (open).
+- **Ghidra restructured the control flow.** Merged conditions, `goto`s and loops it rebuilt differently need hand rewriting (example: `astro_4ddc1`).
+  Sparse switches (compare chains) keep Ghidra's case order.
+- **Structs passed by value.** Ghidra shows them as packed halves (`V._0_2_ = p->anim; V._2_2_ = p->spriteId`). Adjacent fields are joined into one
+  dword load; other shapes still differ.
+- **Optimised source files** (zlib, sounds, cpputils, parts of sprite and awayteam) compile with `-5s -oneatx -s` (`*_opt.cpp`).
+  The original optimiser's register allocation still differs: those functions average about 0.4.
+
+## Historical draft compile failures
+`build/w10/errs.py` / `errs2.py` list the errors. By bytes:
+- 64-bit and flag arithmetic Ghidra could not lower (`longlong`, `CONCAT44` of two registers, `CARRY4`, `SBORROW4`): about 3.8%.
+  10.0a has no 64-bit integer type. These are `imul`/`div` pairs and x87 sequences to rewrite by hand.
+- Untyped pointer conversions in large functions (E166/E159/E191 left after `repair()`): about 7%. Most come from one `Menu`-shaped struct
+  Ghidra used for unrelated objects.
+- DOS interrupts, port I/O and CPU registers (`swi`, `in`, `out`, `unaff_*`): 1.6%. These go to the platform layer (`#if PLATFORM_DOS`).
+- Switch-case fragments Ghidra split into separate functions (`caseD_*`): these are parts of other functions, not functions of their own.
+
+## How to measure the current tree
+```
+python tools/src/match_report.py
+```

@@ -1,0 +1,903 @@
+/** @file spcutil.cpp */
+
+#define NOPROTO_spcutil_833f1
+#define NOPROTO_spcutil_827c4
+#define NOPROTO_spcutil_82ca1
+#define NOPROTO_spcutil_84cd6
+#define NOPROTO_spcutil_84e3d
+#define NOPROTO_spcutil_84ec5
+
+#include "platform.h"
+#include "types.h"
+#include <ctype.h>
+#include <math.h>
+#include "classes.h"
+#include "globals.h"
+#include "protos_loose.h"
+#include "flight_controls.h"
+#include "draft_compat.h"
+void spcutil_833f1(void);
+
+int thunk_FUN_00033e06(...);
+
+int runtime_b0b03(...);
+int runtime_b1b79(...);
+int runtime_b81ec(...);
+int runtime_bcd34(...);
+int runtime_bdc60(...);
+undefined4 spcutil_827c4(void);
+void spcutil_82ca1(void);
+void spcutil_84cd6(void);
+void spcutil_84e3d(void);
+void spcutil_84ec5(void);
+
+undefined4 spcutil_827c4(void)
+
+{
+  int local_40;
+  int local_3c;
+  int local_38;
+  int local_34;
+  int local_30;
+  int local_2c;
+  int local_28;
+  uint local_24;
+  int local_20;
+  int local_1c;
+  uint local_18;
+  signed char local_14;
+  
+  local_24 = true;
+  if (((int)DAT_00210e18 < 0) || (5 < (int)DAT_00210e18)) {
+    DAT_00210e18 = 3;
+  }
+  DAT_00210df8 = 0;
+  DAT_00167eec = 1;
+  units_control_audio("ENTERPRI.RAC",0,8,1,shiploop_get_dat_102ac4());
+  mono_mouse_reset(DAT_001896a0 + 4);
+  util_27af4(DAT_001896a0 + 4);
+  do {
+    local_1c = DAT_001896a4 + 0x14 + DAT_00210e18 * 0x10;
+    util_2891e(*(undefined4 *)(DAT_001896a4 + 0x7c),6);
+    *(undefined1 *)(*(int *)(DAT_001896a4 + 0x7c) + DAT_00210e18 * 0x40) = 1;
+    spcutil_833f1();
+    if (DAT_00210e18 == 1) {
+      runtime_b0b03(*(undefined4 *)(*(int *)(*(int *)(DAT_001896a4 + 0x28) + 0x9f8) + 0x10),"%-2d", DAT_00210e94 / 0x2e);
+    }
+    awayteam_undefined_type_item(local_1c);
+    local_14 = '\0';
+    DAT_00210e04 = '\0';
+    DAT_00210e0c = g_game_clock;
+    g_ui_mode = 7;
+    while( true ) {
+      local_30 = g_game_clock - DAT_00210e0c;
+      DAT_00210e0c = g_game_clock;
+      if (local_30 < 2) {
+        local_30 = 1;
+      }
+      if (local_30 < 0x123) {
+        local_34 = local_30;
+      }
+      else {
+        local_34 = 0x123;
+      }
+      DAT_00210e10 = local_34;
+      DAT_00210e00 = (float)local_34 / (*(float *)&DAT_000fb7a2);
+      cpputils_fill_rect(DAT_0016838c,DAT_00168390,DAT_00168394 + -1,DAT_00168398 + -1,0);
+      awayteam_update_span_bounds(DAT_0016838c,DAT_00168390,DAT_00168394 + -1,DAT_00168398 + -1);
+      stars_update();
+      runtime_bcd34();
+      camera_8f7cc();
+      for (local_18 = 0; local_18 < *(uint *)g_Combat_211380; local_18++) {
+        geoload_94c83(*(undefined4 *)(&g_Combat_211380->field_0x10 + local_18 * 4));
+      }
+      if (((*(int *)&g_Combat_211380->field_0xc == 0) || ((*(unsigned *)(*(int *)&g_Combat_211380->field_0xc + 0x28) & 0x80) != 0)) || (*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x24) != 0)) {
+        local_24 = false;
+      }
+      if ((*(int *)&g_Combat_211380->field_0x4 != 0) && ((*(float *)&DAT_000fb7a6) < runtime_b81ec((float *)(*(int *)&g_Combat_211380->field_0x4 + 300), (float *)(*(int *)&g_Combat_211380->field_0xc + 300)))) {
+        stars_class_cue();
+      }
+      if (DAT_00210d88 != 0) {
+        fx_update_ship_explosions();
+      }
+      if (DAT_00210df8 != 0) break;
+      if (DAT_00210e90 != 0) {
+        weapons_868ee();
+      }
+      if (1 < DAT_00210e08) {
+        runtime_bdc60();
+      }
+      if ((*(signed char *)(DAT_001896a4 + 0x74) != (signed char)'\0') && (local_24)) {
+        texture_895f9();
+      }
+      weapons_86fac(DAT_00210e18);
+      weapons_88919(DAT_00210e18);
+      if ((local_24) && (!(DAT_00210e04))) {
+        if (DAT_00210e18 < 3) {
+          if (DAT_00210e18 == 2) {
+            scanner_chodak_warship(0);
+          }
+        }
+        else if (DAT_00210e18 <= 3) {
+          if (g_countdown_deadline != 0) {
+            fx_7c834();
+          }
+        }
+        else if (DAT_00210e18 == 5) {
+          scanner_chodak_warship(1);
+        }
+        scanner_dorsal_fore();
+      }
+      sprite_2769f();
+      if (!!(DAT_0020f6e8)) {
+        DAT_0020f6e8 = '\0';
+        DAT_0020f6e9 = 0;
+        DAT_0020f6ea = 0;
+        DAT_0020f8ec = 7;
+        DAT_0020f8ed = 0x1d;
+        DAT_0020f8ee = 0x2e;
+        awayteam_33bda(&DAT_0020f6e8,1,0);
+        awayteam_33bda(&DAT_0020f6e8,1,0xac);
+      }
+      if ((!(local_14)) && (local_24)) {
+        local_14 = (signed char)spcutil_82e27(local_1c);
+      }
+      win_30846(DAT_00210e10);
+      if (((g_countdown_deadline != 0) && (g_countdown_deadline < g_game_clock)) && (local_24)) {
+        fx_ship_destroyed(*(undefined4 *)&g_Combat_211380->field_0xc);
+      }
+      audio_756a4();
+      if (((!!(local_14)) || (!!(DAT_00210e04))) || (DAT_00210df8 != 0)) break;
+    }
+    scanner_chodak_warship(0x10);
+    if (*(uint *)g_Combat_211380 < 2) {
+      DAT_00210d54 = 0;
+      anim_7865d();
+    }
+    if (DAT_00210df8 != 0) {
+      sounds_22ce4(0);
+      return g_space_mode;
+    }
+  } while( true );
+}
+
+void spcutil_82ca1(void)
+
+{
+  int local_24;
+  int local_20;
+  uint local_1c;
+  uint local_18;
+  int local_14;
+  
+  local_18 = true;
+  if (((*(int *)&g_Combat_211380->field_0xc == 0) || ((*(unsigned *)(*(int *)&g_Combat_211380->field_0xc + 0x28) & 0x80) != 0)) || (*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x24) != 0)) {
+    local_18 = false;
+  }
+  for (local_1c = 0; local_1c < *(uint *)g_Combat_211380; local_1c++) {
+    geoload_94c83(*(undefined4 *)(&g_Combat_211380->field_0x10 + local_1c * 4));
+  }
+  if ((*(int *)&g_Combat_211380->field_0x4 != 0) && ((*(float *)&DAT_000fb7aa) < runtime_b81ec((float *)(*(int *)&g_Combat_211380->field_0x4 + 300), (float *)(*(int *)&g_Combat_211380->field_0xc + 300)))) {
+    stars_class_cue();
+  }
+  if (DAT_00210d88 != 0) {
+    fx_update_ship_explosions();
+  }
+  if (DAT_00210e90 != 0) {
+    weapons_868ee();
+  }
+  if (!!(DAT_0020f6e8)) {
+    DAT_0020f6e8 = '\0';
+    DAT_0020f6e9 = 0;
+    DAT_0020f6ea = 0;
+    DAT_0020f8ec = 7;
+    DAT_0020f8ed = 0x1d;
+    DAT_0020f8ee = 0x2e;
+    awayteam_33bda(&DAT_0020f6e8,1,0);
+    awayteam_33bda(&DAT_0020f6e8,1,0xac);
+  }
+  if (((g_countdown_deadline != 0) && (g_countdown_deadline < g_game_clock)) && (local_18)) {
+    fx_ship_destroyed(*(undefined4 *)&g_Combat_211380->field_0xc);
+  }
+  return;
+}
+
+undefined4 spcutil_82e27(uint *param_1)
+
+{
+  uint local_34;
+  int local_30;
+  uint local_2c;
+  int local_28;
+  uint local_24;
+  int local_20;
+  uint local_1c;
+  int local_18;
+  bool local_14;
+  
+  local_14 = false;
+  mouse_poll(&DAT_00210dc4);
+  local_28 = 0;
+  space_flight_keys((FlightControlState *)(*(int *)&g_Combat_211380->field_0xc + 0x15c));
+  for (local_1c = 0; local_1c < *param_1; local_1c = local_1c + 1) {
+    if ((((*(int *)(param_1[1] + local_1c * 0x54 + 4) < DAT_00210dd0) && (*(int *)(param_1[1] + local_1c * 0x54 + 8) < DAT_00210dd4)) && (DAT_00210dd0 < *(int *)(param_1[1] + local_1c * 0x54 + 0xc))) && ((DAT_00210dd4 < *(int *)(param_1[1] + local_1c * 0x54 + 0x10) && (*(signed char *)(param_1[1] + local_1c * 0x54) != (signed char)'\0')))) {
+      local_28 = param_1[1] + local_1c * 0x54;
+      if (*(signed char *)(param_1[1] + local_1c * 0x54 + 0x48) != (signed char)'\0') {
+        (**(code **)(local_1c * 0x54 + param_1[1] + 0x4c)) (*(undefined4 *)(param_1[1] + local_1c * 0x54 + 0x20));
+      }
+      if (*(int *)(local_28 + 0x34) != 0) {
+        (**(code **)(local_28 + 0x34))(local_28);
+      }
+      if (*(int *)(local_28 + 0x1c) == 1) break;
+    }
+  }
+  if ((!!(DAT_00210dc6)) || (!!(DAT_00210dc5))) {
+    if (local_28 == 0) {
+      if ((*(signed char *)(DAT_001896a4 + 0x74) != (signed char)'\0')) {
+        local_24 = spcutil_84f9c(&DAT_00210dc4);
+        if ((local_24 != 0xffffffff)) {
+          geoload_select_target(local_24);
+              }
+      }
+      if ((!!(DAT_00210dc7)) || (!!(DAT_00210dc5))) {
+        DAT_00210dc6 = '\0';
+        DAT_00210dc7 = '\0';
+        DAT_00210dcc = 0;
+      }
+    }
+    else if (*(int *)(local_28 + 0x28) < g_game_clock) {
+      if (*(int *)(local_28 + 0x24) != 0) {
+        units_control_audio(*(undefined4 *)(local_28 + 0x24),1,8,0,shiploop_get_dat_102ac4());
+      }
+      if (*(int *)(local_28 + 0x38) != 0) {
+        (**(code **)(local_28 + 0x38))(*(undefined4 *)(local_28 + 0x20));
+      }
+      if (*(int *)(local_28 + 0x44) != 0) {
+        screenio_undefined_item_type(local_28);
+      }
+      if (*(int *)(local_28 + 0x3c) != 0) {
+        (**(code **)(local_28 + 0x3c))(*(undefined4 *)(local_28 + 0x20));
+      }
+      if (*(int *)(local_28 + 0x40) != 0) {
+        (**(code **)(local_28 + 0x40))(*(undefined4 *)(local_28 + 0x20));
+      }
+      local_14 = *(int *)(local_28 + 0x1c) == 5;
+      if (local_14) {
+        DAT_00210e18 = util_288ff(*(undefined4 *)(local_28 + 0x20));
+      }
+      if (*(int *)(local_28 + 0x1c) == 1) {
+        *(int *)(local_28 + 0x28) = g_game_clock + 0x48;
+      }
+      if ((DAT_00210e18 == 4) && (*(int *)(local_28 + 0x1c) == 1)) {
+        *(int *)(local_28 + 0x28) = g_game_clock + 0x24;
+      }
+      DAT_00210dc6 = '\0';
+      DAT_00210dc7 = '\0';
+      DAT_00210dcc = 0;
+    }
+    else {
+      util_27b5e(&DAT_00210dc4);
+    }
+  }
+  for (local_1c = 0; local_1c < *param_1; local_1c = local_1c + 1) {
+    if ((*(int *)(param_1[1] + local_1c * 0x54 + 0x1c) == 1)) {
+      local_20 = util_28c01(*(undefined4 *)(param_1[1] + local_1c * 0x54 + 0x20));
+      local_2c = DAT_00210df4;
+      if ((!!(local_20))) {
+        if (local_1c == 0) {
+          if (((DAT_00210df4 & 1) != 0) && ((DAT_00210df4 & 2) == 0)) {
+            mech_engineering_reduced();
+          }
+          DAT_00210df8 = 1;
+          g_space_mode = 0;
+          local_14 = true;
+        }
+        else if (local_1c == 1) {
+          if ((*(int *)&g_Combat_211380->field_0xc == 0) || (*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x24) != 0)) {
+            g_space_mode = 0x1fe;
+            DAT_00210df8 = 1;
+            local_14 = true;
+          }
+          else if ((DAT_00210df4 & 2) != 0) {
+            DAT_00210df8 = 1;
+            g_space_mode = 9;
+            local_14 = true;
+          }
+          else {
+            DAT_00210df4 = DAT_00210df4 | 8;
+            if ((local_2c & 1) != 0) {
+              cpputils_14964(0);
+              cpputils_1499c("eng00a.pic",0x61);
+              awayteam_update_span_bounds(0,0,0x27f,0x1df);
+              local_34 = mech_run_engineering_panels();
+            }
+            else {
+              local_34 = mech_6abeb();
+            }
+            if (local_34 == 0) {
+              DAT_00210df8 = 1;
+              g_space_mode = 0;
+              local_14 = true;
+            }
+            else if ((local_34 & 0xfe) == 0xfe) {
+              g_space_mode = local_34;
+              DAT_00210df8 = 1;
+              local_14 = true;
+            }
+            else {
+              cpputils_14964(0);
+              cpputils_1499c("spc00a.pic",0x61);
+              awayteam_update_span_bounds(0,0,0x27f,0x1df);
+              units_control_audio("ENTERPRI.RAC",0,8,1,shiploop_get_dat_102ac4());
+              DAT_00210e04 = 1;
+            }
+          }
+        }
+          }
+    }
+    if (((*(int *)(param_1[1] + local_1c * 0x54 + 0x1c) == 7) && (!!(util_292cc(*(undefined4 *)(param_1[1] + local_1c * 0x54 + 0x20))))) && (local_1c == 0x22)) {
+      mech_6b9c3(*(undefined4 *)(DAT_001896a4 + 0x90));
+    }
+  }
+  return (int)(local_14);
+}
+
+/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+ *  @note DOS VA 0x8337f, 114 bytes. */
+void spcutil_8337f(Menu *param_1)
+
+{
+  if (param_1 != (Menu *)0x0) {
+    awayteam_save_draw_state();
+    awayteam_select_font(2);
+    cpputils_fill_rect(0,0x10a,0x133,0x125,0);
+    thunk_FUN_00033e06(0,0x117,param_1);
+    awayteam_update_span_bounds(0,0x10a,0x133,0x125);
+    awayteam_restore_draw_state();
+  }
+  return;
+}
+
+/** @brief (not yet identified)
+ *  @note DOS VA 0x833f1, 69 bytes. */
+void spcutil_833f1(void)
+
+{
+  cpputils_fill_rect(0x7d,0x12e,0x1dd,0x1da,0);
+  awayteam_update_span_bounds(0x7d,0x12e,0x1dd,0x1da);
+  return;
+}
+
+/** Control indices and temporary resources used while preparing the combat panels. */
+struct CombatPanelInitFrame {
+  unsigned int control_index;
+  unsigned int panel_index;
+  char *text_storage;
+  int next_control;
+  unsigned char *indicator;
+};
+
+void *_ncalloc(size_t size, const char *tag, const char *file, int line);
+
+/** One screenio control record in the DOS combat interface. */
+struct CombatPanelControl {
+  char data[0x54];
+};
+
+/** Count and storage for the controls attached to one combat panel. */
+struct CombatPanelPage {
+  unsigned int control_count;
+  CombatPanelControl *controls;
+  char reserved[8];
+};
+
+#define combat_panel_address(index) ((index) * 0x10 + (DAT_001896a4 + 0x14))
+#define combat_panel_pages ((CombatPanelPage *)(DAT_001896a4 + 0x14))
+
+/** Binds the combat panel controls to their loaded art and initializes their default state.
+ *  @note DOS VA 0x83436, 6304 bytes.
+ */
+unsigned char spcutil_initialize_combat_panels(void)
+{
+  CombatPanelInitFrame frame;
+
+  frame.next_control = 0;
+  *(undefined **)(DAT_001896a4 + 0x90) = &DAT_00166934;
+  *(undefined **)(DAT_001896a4 + 0x8c) = &DAT_00166f04;
+  *(undefined **)(DAT_001896a4 + 0x84) = &DAT_00166434;
+  *(undefined **)(DAT_001896a4 + 0x88) = &DAT_0016699c;
+  *(undefined4 *)(DAT_001896a4 + 0x80) = 0;
+  *(undefined **)(DAT_001896a4 + 0x7c) = &DAT_00166b1c;
+  *(undefined **)(DAT_001896a4 + 0x78) = &DAT_00167604;
+  *(undefined **)(DAT_001896a4 + 0x94) = &DAT_00166734;
+  *(undefined **)(DAT_001896a4 + 0x98) = &DAT_00166664;
+  *(undefined **)(DAT_001896a4 + 0x9c) = &DAT_001665d8;
+  *(undefined **)(DAT_001896a4 + 0xa0) = &DAT_00166c9c;
+  *(undefined4 *)(DAT_001896a4 + 0x14) = 0x2c;
+  *(undefined4 *)(DAT_001896a4 + 0x24) = 0x2d;
+  *(undefined4 *)(DAT_001896a4 + 0x34) = 0x22;
+  *(undefined4 *)(DAT_001896a4 + 0x44) = 0x29;
+  *(undefined4 *)(DAT_001896a4 + 0x54) = 0x28;
+  *(undefined4 *)(DAT_001896a4 + 100) = 0x23;
+  for (frame.panel_index = 0; frame.panel_index < 6; frame.panel_index++) {
+    combat_panel_pages[frame.panel_index].controls =
+         (CombatPanelControl *)_ncalloc(combat_panel_pages[frame.panel_index].control_count * sizeof(CombatPanelControl),
+                  "Screen","..\\space\\spcutil.cpp",0x3b3);
+    if (combat_panel_pages[frame.panel_index].controls == 0) {
+      mono_print("%s\n","Out of memory!");
+      mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\spcutil.cpp",0x3b6);
+      sttng_fatal_error(0,"Out of memory!",config_error_exit_code());
+    }
+    for (frame.control_index = 0; frame.control_index < combat_panel_pages[frame.panel_index].control_count;
+        frame.control_index = frame.control_index + 1) {
+      util_28834(&combat_panel_pages[frame.panel_index].controls[frame.control_index]);
+    }
+  }
+  // Bind panel records to art already loaded in the combat resource table.
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x38) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0xa4);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x3c) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0xa0);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x78) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0xac);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x7c) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0xa8);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x6f8) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0xb4);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x6fc) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0xb0);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0xb8) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0xd0);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0xbc) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0xd4);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0xf8) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0xd8);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0xfc) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0xdc);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x138) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x48);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x13c) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x4c);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x178) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x90);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x17c) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x94);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x1b8) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x50);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x1bc) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x54);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x1f8) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x58);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x1fc) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x5c);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x238) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x60);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x23c) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 100);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x278) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x68);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x27c) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x6c);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x2b8) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x70);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 700) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x74);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x2f8) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x78);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x2fc) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x7c);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x338) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x80);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x33c) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x84);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x378) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x88);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x37c) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x8c);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x3b8) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x148);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x3bc) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x144);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x3f8) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0xf0);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x3fc) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0xec);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x438) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0xf8);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x43c) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0xf4);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x478) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x98);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x47c) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x9c);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x4b8) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x1c);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x4bc) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x28);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x4f8) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x20);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x4fc) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x2c);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x538) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x24);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x53c) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x30);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x578) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x14);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x57c) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0xc);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x5b8) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x18);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x5bc) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x10);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x5f8) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x104);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x5fc) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x100);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x638) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x150);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x63c) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x14c);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x678) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x198);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x67c) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x19c);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x6b8) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x1a0);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x8c) + 0x6bc) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x1a4);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0xa0) + 0x38) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x1c0);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0xa0) + 0x3c) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x1bc);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0xa0) + 0x90) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x1c0);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0xa0) + 0x94) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x1bc);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0xa0) + 0xe8) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x1c0);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0xa0) + 0xec) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x1bc);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0xa0) + 0x140) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x1c0);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0xa0) + 0x144) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x1bc);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0xa0) + 0x198) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x1c0);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0xa0) + 0x19c) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x1bc);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0xa0) + 0x1f0) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x1c0);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0xa0) + 500) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x1bc);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0xa0) + 0x248) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x1c0);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0xa0) + 0x24c) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x1bc);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x7c) + 4) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x124);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x7c) + 8) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x120);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x7c) + 0xc) = 0;
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x7c) + 0x44) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x13c);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x7c) + 0x48) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x138);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x7c) + 0x4c) = 1;
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x7c) + 0x84) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x11c);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x7c) + 0x88) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x118);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x7c) + 0x8c) = 2;
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x7c) + 0xc4) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x114);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x7c) + 200) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x110);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x7c) + 0xcc) = 3;
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x7c) + 0x104) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x134);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x7c) + 0x108) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x130);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x7c) + 0x10c) = 4;
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x7c) + 0x144) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 300);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x7c) + 0x148) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x128);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x7c) + 0x14c) = 5;
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x94) + 0x30) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0xc4);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x94) + 0x34) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 200);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x94) + 0x38) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0xcc);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x94) + 0x3c) = 0;
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x94) + 0x70) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0xc4);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x94) + 0x74) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 200);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x94) + 0x78) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0xcc);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x94) + 0x7c) = 1;
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x94) + 0xb0) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0xc4);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x94) + 0xb4) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 200);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x94) + 0xb8) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0xcc);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x94) + 0xbc) = 2;
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x94) + 0xf0) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0xc4);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x94) + 0xf4) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 200);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x94) + 0xf8) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0xcc);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x94) + 0xfc) = 0;
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x94) + 0x130) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0xc4);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x94) + 0x134) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 200);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x94) + 0x138) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0xcc);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x94) + 0x13c) = 1;
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x94) + 0x170) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0xc4);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x94) + 0x174) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 200);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x94) + 0x178) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0xcc);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x94) + 0x17c) = 2;
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x94) + 0x1b0) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0xe0);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x94) + 0x1b4) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0xe4);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x94) + 0x1b8) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0xe8);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x94) + 0x1bc) = 0;
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x94) + 0x1f0) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0xe0);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x94) + 500) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0xe4);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x94) + 0x1f8) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0xe8);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x94) + 0x1fc) = 1;
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x90) + 0x48) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x44);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x90) + 0x4c) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x40);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x90) + 0x60) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x3c);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x90) + 100) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x38);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x88) + 0x28) = 0;
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x88) + 0x58) = 0;
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x88) + 0x88) = 0;
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x88) + 0xb8) = 0;
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x88) + 0xe8) = 0;
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x88) + 0x118) = 0;
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x88) + 0x148) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x184);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x88) + 0x178) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x184);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x78) + 0x34) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 8);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x78) + 0x50) = **(undefined4 **)(DAT_001896a4 + 0xc);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x78) + 0x6c) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 4);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x78) + 0x88) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x10c);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x78) + 0xa4) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x108);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x78) + 0xc0) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x140);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x78) + 0xdc) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 500);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x78) + 0xf8) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x34);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x78) + 0x114) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x1a8);
+  frame.text_storage = (char *)_ncalloc(0x3b1,"POOL","..\\space\\spcutil.cpp",0x467);
+  for (frame.control_index = 0; frame.control_index < 0x15; frame.control_index++) {
+    *(void **)(*(int *)(DAT_001896a4 + 0x84) + frame.control_index * 0x14 + 0x10) =
+         frame.text_storage + frame.control_index * 0x2d;
+  }
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x98) + 0x98) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x17c);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x98) + 0x9c) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x180);
+  if (((g_Combat_211380 != (Combat *)0x0) && (*(int *)&g_Combat_211380->field_0xc != 0))) {
+    *(undefined4 *)(*(int *)(DAT_001896a4 + 0x98) + 0xa0) =
+         *(undefined4 *)&g_Combat_211380->field_0xc;
+  }
+  else {
+    *(undefined4 *)(*(int *)(DAT_001896a4 + 0x98) + 0xa0) = 0;
+  }
+  for (frame.control_index = 0; frame.control_index < 6; frame.control_index++) {
+    frame.next_control = 0;
+    *(undefined1 *)(*(int *)(DAT_001896a4 + 0x7c) + frame.control_index * 0x40) = 0;
+    screenio_29b70(combat_panel_address(frame.control_index),0,1,&frame.next_control);
+    screenio_other_screen_selection(combat_panel_address(frame.control_index),0,5,&frame.next_control);
+    screenio_debug_tristate(combat_panel_address(frame.control_index),0,7,&frame.next_control);
+    screenio_2a7cb(combat_panel_address(frame.control_index),0xf,&frame.next_control);
+    screenio_2a7cb(combat_panel_address(frame.control_index),0x10,&frame.next_control);
+    screenio_2a7cb(combat_panel_address(frame.control_index),0x11,&frame.next_control);
+    screenio_2a7cb(combat_panel_address(frame.control_index),0xe,&frame.next_control);
+    screenio_2a7cb(combat_panel_address(frame.control_index),0x18,&frame.next_control);
+    screenio_2a0a1(combat_panel_address(frame.control_index),0,4,&frame.next_control);
+    screenio_29b70(combat_panel_address(frame.control_index),0x19,0x1a,&frame.next_control);
+    screenio_2a7cb(combat_panel_address(frame.control_index),0x1b,&frame.next_control);
+    *(undefined4 *)(*(int *)(frame.control_index * 0x10 + DAT_001896a4 + 0x18) + 0x660) =
+         **(undefined4 **)(DAT_001896a4 + 0xa4);
+    *(undefined4 *)(*(int *)(DAT_001896a4 + frame.control_index * 0x10 + 0x18) + 0x24) =
+         *(undefined4 *)(*(int *)(DAT_001896a4 + 0xa4) + 8);
+    *(undefined4 *)(*(int *)(DAT_001896a4 + frame.control_index * 0x10 + 0x18) + 0x564) = 0;
+    *(undefined4 *)(*(int *)(DAT_001896a4 + frame.control_index * 0x10 + 0x18) + 0x5b8) = 0;
+    *(undefined4 *)(*(int *)(DAT_001896a4 + frame.control_index * 0x10 + 0x18) + 0x8ac) =
+         **(undefined4 **)(DAT_001896a4 + 0xa4);
+    *(undefined4 *)(*(int *)(frame.control_index * 0x10 + DAT_001896a4 + 0x18) + 0x900) =
+         **(undefined4 **)(DAT_001896a4 + 0xa4);
+  }
+  // The first 29 controls are common to all six panels.
+  frame.next_control = 0x1d;
+  screenio_29b70(DAT_001896a4 + 0x14,2,3,&frame.next_control);
+  screenio_debug_gauge(DAT_001896a4 + 0x14,0,5,&frame.next_control);
+  screenio_debug_pic(DAT_001896a4 + 0x14,9,&frame.next_control);
+  screenio_29e6a(DAT_001896a4 + 0x14,10,0xf,&frame.next_control);
+  weapons_888b2(*(undefined4 *)(DAT_001896a4 + 0x88),0xd);
+  weapons_888b2(*(int *)(DAT_001896a4 + 0x88) + 0x30,0xe);
+  weapons_888b2(*(int *)(DAT_001896a4 + 0x88) + 0x60,0xf);
+  weapons_888b2(*(int *)(DAT_001896a4 + 0x88) + 0x90,0x10);
+  weapons_888b2(*(int *)(DAT_001896a4 + 0x88) + 0xc0,0x11);
+  weapons_888b2(*(int *)(DAT_001896a4 + 0x88) + 0xf0,0x12);
+  frame.next_control = 0x1d;
+  screenio_debug_pic(DAT_001896a4 + 0x24,1,&frame.next_control);
+  screenio_29f96(DAT_001896a4 + 0x24,9,&frame.next_control);
+  screenio_debug_pic(DAT_001896a4 + 0x24,2,&frame.next_control);
+  screenio_debug_pic(DAT_001896a4 + 0x24,3,&frame.next_control);
+  screenio_29b70(DAT_001896a4 + 0x24,4,0xd,&frame.next_control);
+  screenio_debug_gauge(DAT_001896a4 + 0x24,6,7,&frame.next_control);
+  weapons_86f39(*(int *)(DAT_001896a4 + 0x88) + 0x120,0x13);
+  weapons_86f39(*(int *)(DAT_001896a4 + 0x88) + 0x150,0x14);
+  screenio_2ab93(DAT_001896a4 + 0x24,0x21,0x2a);
+  frame.next_control = 0x1d;
+  screenio_debug_sensor(DAT_001896a4 + 0x34,1,&frame.next_control);
+  screenio_debug_pic(DAT_001896a4 + 0x34,4,&frame.next_control);
+  screenio_2a0a1(DAT_001896a4 + 0x34,5,7,&frame.next_control);
+  frame.next_control = 0x1d;
+  screenio_debug_pic(DAT_001896a4 + 0x44,5,&frame.next_control);
+  screenio_debug_pic(DAT_001896a4 + 0x44,6,&frame.next_control);
+  screenio_2a7cb(DAT_001896a4 + 0x44,0x12,&frame.next_control);
+  screenio_2a7cb(DAT_001896a4 + 0x44,0x13,&frame.next_control);
+  screenio_2a7cb(DAT_001896a4 + 0x44,0x14,&frame.next_control);
+  screenio_debug_toggle(DAT_001896a4 + 0x44,0,&frame.next_control);
+  *(undefined1 *)(*(int *)(frame.control_index * 0x10 + DAT_001896a4 + 0x18) + 0xb54) =
+       *(undefined1 *)(DAT_001896a4 + 0x75);
+  screenio_debug_hilight(DAT_001896a4 + 0x44,0,4,&frame.next_control);
+  screenio_debug_pic(DAT_001896a4 + 0x44,8,&frame.next_control);
+  *(undefined4 *)(*(int *)(DAT_001896a4 + 0x48) + 0xaf8) =
+       *(undefined4 *)(*(int *)(DAT_001896a4 + 0xa4) + 0x18);
+  screenio_2ab93(DAT_001896a4 + 0x44,0x23,0x27);
+  frame.next_control = 0x1d;
+  screenio_debug_pic(DAT_001896a4 + 0x54,7,&frame.next_control);
+  screenio_debug_txtbutton(DAT_001896a4 + 0x54,0,6,&frame.next_control);
+  screenio_29b70(DAT_001896a4 + 0x54,0x15,0x17,&frame.next_control);
+  frame.next_control = 0x1d;
+  screenio_debug_sensor(DAT_001896a4 + 100,0,&frame.next_control);
+  screenio_debug_pic(DAT_001896a4 + 100,4,&frame.next_control);
+  screenio_2a0a1(DAT_001896a4 + 100,5,8,&frame.next_control);
+  anim_78e8c();
+  for (frame.control_index = 0; frame.control_index < 5; frame.control_index++) {
+    frame.indicator = *(unsigned char **)(*(int *)(DAT_001896a4 + 0x48) + (frame.control_index + 0x23) * 0x54 + 0x20);
+    *frame.indicator = 0;
+  }
+  return 1;
+}
+
+#undef combat_panel_pages
+#undef combat_panel_address
+
+#ifndef HAVE_NEW_resmgr_21aa9_10
+#define HAVE_NEW_resmgr_21aa9_10 1
+struct NEW_resmgr_21aa9_10 { char pad[16]; NEW_resmgr_21aa9_10(...); };
+#endif
+void spcutil_84cd6(void)
+
+{
+  short sVar1;
+  Menu *self;
+  void *pvVar2;
+  uint local_20;
+  
+  if (DAT_00210dfc != 0) {
+    if (DAT_00210dfc != 0) {
+      self = (Menu *)resmgr_free_entry_data(DAT_00210dfc,0);
+      util_free(self);
+    }
+    DAT_00210dfc = 0;
+  }
+  DAT_00210dfc = (undefined4)new("..\\space\\spcutil.cpp",0x542) NEW_resmgr_21aa9_10("SPACE.MRG");
+  sVar1 = phasanim_42d80(DAT_00210dfc);
+  pvVar2 = _ncalloc((int)sVar1 << 2,0xfb896);
+  *(void **)(DAT_001896a4 + 0xc) = pvVar2;
+  if (*(int *)(DAT_001896a4 + 0xc) == 0) {
+    mono_print("%s\n","Out of memory!");
+    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\spcutil.cpp",0x549);
+    sttng_fatal_error(0,"Out of memory!",config_error_exit_code());
+  }
+  for (local_20 = 0; local_20 < (uint)(int)sVar1; local_20 = local_20 + 1) {
+    *(int *)(*(int *)(DAT_001896a4 + 0xc) + local_20 * 4) = resmgr_entry_ptr(DAT_00210dfc,(int)(short)local_20);
+  }
+  return;
+}
+
+/** @brief (not yet identified)
+ *  @note DOS VA 0x84e3d, 136 bytes. */
+void spcutil_84e3d(void)
+
+{
+  Menu *self;
+  
+  if (*(int *)(DAT_001896a4 + 0xc) != 0) {
+    sprite_free(*(undefined4 *)(DAT_001896a4 + 0xc),"..\\space\\spcutil.cpp",0x556);
+  }
+  *(undefined4 *)(DAT_001896a4 + 0xc) = 0;
+  if ((DAT_00210dfc != 0) && (DAT_00210dfc != 0)) {
+    self = (Menu *)resmgr_free_entry_data(DAT_00210dfc,0);
+    util_free(self);
+  }
+  DAT_00210dfc = 0;
+  return;
+}
+
+void spcutil_84ec5(void)
+
+{
+  undefined4 local_20;
+  undefined4 local_1c;
+  undefined4 local_18;
+  undefined4 local_14;
+  
+  local_20 = 0;
+  local_1c = 0;
+  local_18 = 0x27f;
+  local_14 = 0x1df;
+  awayteam_35064(&local_20);
+  dbgmenu_tools_memory_sanity_check();
+  cpputils_1499c("spc00a.pic",1);
+  *(undefined1 *)(DAT_001896a4 + 0x74) = 1;
+  DAT_0016838c = 0x13f;
+  DAT_00168390 = 0x17;
+  DAT_00168394 = 0x27f;
+  DAT_00168398 = 0xf3;
+  DAT_0016839c = 0x140;
+  DAT_001683a0 = 0xdc;
+  DAT_001683a4 = 0x3abf;
+  help_9a6cf();
+  awayteam_update_span_bounds(0,0,0x27f,0x1df);
+  sprite_2769f();
+  util_28149();
+  runtime_b1b79(g_game_clock & 0xff);
+  return;
+}
+
+/** @brief (not yet identified)
+ *  @note DOS VA 0x84f9c, 187 bytes. */
+uint spcutil_84f9c(int param_1)
+
+{
+  int local_20;
+  uint local_1c;
+  int local_18;
+  int local_14;
+  
+  local_1c = 0;
+  while( true ) {
+    if (*(uint *)g_Combat_211380 <= local_1c) {
+      return 0xffffffff;
+    }
+    local_18 = *(int *)(*(int *)(&g_Combat_211380->field_0x10 + local_1c * 4) + 0x71c);
+    local_14 = *(int *)(*(int *)(&g_Combat_211380->field_0x10 + local_1c * 4) + 0x720);
+    if ((((local_18 + -8 < *(int *)(param_1 + 0xc)) && (*(int *)(param_1 + 0xc) < local_18 + 8)) && (local_14 + -8 < *(int *)(param_1 + 0x10))) && (*(int *)(param_1 + 0x10) < local_14 + 8)) break;
+    local_1c++;
+  }
+  return local_1c;
+}

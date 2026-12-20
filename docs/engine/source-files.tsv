@@ -1,0 +1,71 @@
+dir	file	in_dos	in_mac	mac_toc_slot	dos_string_va
+3d	sttng3d.cpp	1	1	0x2008	0xfd884
+astro	astgrid.cpp	1	0		0xf6140
+astro	astro.cpp	1	1	0x520	0xf4af1
+astro	astromap.cpp	1	0		0xf5f64
+astro	aststruc.cpp	1	1	0x5a8	0xf6128
+astro	computer.cpp	1	1	0x5c0	0xf6285
+astro	fractal.cpp	1	1	0x64c	0xf64ff
+astro	universe.cpp	1	1	0x680	0xf65a9
+astro	univrtns.cpp	1	1	0x698	0xf680b
+bridge	bridge.cpp	1	1	0x1aa8	0xf6905
+bridge	energize.cpp	1	0		0xf6d9c
+bridge	holodeck.cpp	1	0		0xf6f94
+bridge	sensor.cpp	1	1	0x1b78	0xf7038
+bridge	speeches.cpp	1	1	0x1b8c	0xf72a3
+bridge	transprm.cpp	1	1	0x1bc4	0xf7338
+bridge	viewscr.cpp	1	0		0xf6e5f
+compat	compat.mac.cpp	0	1	0x1f3c	
+engineer	ai.cpp	1	1	0x7d8	0xf8e06
+engineer	audio.cpp	1	1	0x7e8	0xf8720
+engineer	damage.cpp	1	1	0x810	0xf8097
+engineer	gl.cpp	1	1	0x890	0xf8264
+engineer	mech.cpp	1	1	0x92c	0xf7740
+engineer	units.cpp	1	0		0xf8670
+lib	cpputils.cpp	1	1	0x1c90	0xf0c15
+lib	dounzip.cpp	1	1	0x1cb8	0xf0c4c
+lib	fvfaudio.cpp	1	0		0xf0ea4
+lib	inflate.cpp	1	1	0x1d48	0xf0f58
+lib	lists.cpp	1	1	0x1d70	0xf2994
+lib	movie.cpp	1	1	0x1d88	0xf0f8e
+lib	newwins.cpp	1	1	0x1e28	0xf10bc
+lib	resmgr.cpp	1	1	0x1e64	0xf1394
+lib	screenio.cpp	1	1	0x1e80	0xf2941
+lib	sounds.cpp	1	0		0xf1776
+lib	sounds.mac.cpp	0	1	0x368	
+lib	sprite.cpp	1	1	0x1f14	0xf1c83
+lib	util.cpp	1	1	0x1f20	0xf2759
+lib	win.cpp	1	0		0xf2b9c
+main	adminmnu.cpp	1	0		0xf022e
+main	config.cpp	1	1	0x19a4	0xf03bf
+main	shiploop.cpp	1	0		0xf0830
+main	sttng.cpp	1	1	0x1a48	0xf0a01
+movement	phasanim.cpp	1	0		0xf4a48
+newobj	converse.cpp	1	1	0x1470	0xfd980
+newobj	diff.cpp	1	1	0x1514	0x100d18
+newobj	loader.cpp	1	1	0x15c8	0xfdfdc
+newobj	object.cpp	1	1	0x16a4	0x1004e8
+newobj	result.cpp	1	1	0x1798	0xff458
+newobj	screen.cpp	1	1	0x182c	0xfee23
+newobj	talk.cpp	1	0		0x10137c
+newobj	trigger.cpp	1	1	0x18a8	0xffed4
+objects	awaycurs.cpp	1	1	0x990	0xf4624
+objects	awayteam.cpp	1	1	0xb08	0xf3e58
+objects	regions.cpp	1	1	0xb38	0xf47c1
+objects	tricord.cpp	1	1	0xb94	0xf487c
+space	anim.cpp	1	1	0xbd0	0xf9028
+space	camera.cpp	1	1	0xc08	0xfc590
+space	exit.cpp	1	1	0xcb8	0xfd3c4
+space	flight.cpp	1	0		0xfc4fd
+space	fx.cpp	1	1	0xde0	0xf957d
+space	geoload.cpp	1	1	0xf0c	0xfc99d
+space	help.cpp	1	1	0xf18	0xfd4a1
+space	menu.cpp	1	1	0xfa8	0xfd2a0
+space	scanner.cpp	1	1	0xfdc	0xfc79e
+space	shields.cpp	1	1	0x1020	0xfc913
+space	space.cpp	1	1	0x107c	0xfb050
+space	spcutil.cpp	1	1	0x109c	0xfb7d1
+space	stars.cpp	1	1	0x10fc	0xfb940
+space	tactics.cpp	1	1	0x131c	0xf9c24
+space	texture.cpp	1	1	0x133c	0xfbfbb
+space	weapons.cpp	1	1	0x13fc	0xfba23

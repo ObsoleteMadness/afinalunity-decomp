@@ -85,10 +85,11 @@ Those lists issue COMMUNICATE hails that combat handles itself:
 | Hail | In combat |
 |---|---|
 | 7 | Hail on the viewscreen, repeated until answered |
-| 8 | Music cue 0x5a |
+| 8 | Audio cue 0x5a |
 | 0xb | Chain to another battle screen |
+| 0xc | Release the story combat lock through `ai_07865d` |
 | 0xd | End combat, back to the bridge |
-| 0xf | End via `ai_0785e7`, setting `0x210dc0` |
+| 0xf | Set the story combat lock through `ai_0785e7`, which sets `0x210dc0` |
 | 0x10 | Every ship warps out on staggered timers |
 
 Objects named "*First shot", "Unlock Check" and "*Force Bridge" are script-only participants that use this mechanism.
@@ -100,6 +101,9 @@ When the Enterprise loses a battle, the game always ends with **code 1** ("We ha
 A participant's KILL or USE list can also send SCREEN 254. `audio_076ca6` turns that into the script's own code: 6 and 7 for firing first on Ferengi or Klingons, 9 for destroying the Garidian shuttle.
 
 The log texts for codes 5, 8 and 11–14 ("destroyed by a Bird of Prey…") exist, but nothing in the binary or the scripts produces them. Details and addresses: [story-flow.md § 2.5](story-flow.md#25-how-the-game-ends-screen-254).
+
+The Klingon first-shot record `104504` places its stop flag on the state reset preceding the ending or the
+unlock. The Godot VM applies that stop after the entry's remaining result to preserve both scripted outcomes.
 
 ## Battle list (world 0x10)
 
@@ -117,7 +121,37 @@ These are listed in [internals §5](../sttng_ovl_internals.md#5-not-verified--op
 - the two LOD distances;
 - the per-class value in `0x16808c`;
 - capability bit 0x2000;
-- hails 0xc and 0xe;
-- the 16 TACTICS files that were not token-walked.
+- how callers use the pending state left by hail 0xe;
+- the exact handling of some TACTICS payload fields, including OPPOSE.
 
 Bit 0x1000 is now resolved as "own debris models" ([3d-assets.md](3d-assets.md#debris)).
+
+## In the Godot engine
+
+Open **Tactical** on the bridge or wait for a story encounter. The tactical console uses `SPC00A.PIC` and the
+extracted ship, weapon and debris models. Click a contact on the scanner or in the camera view to select it.
+The Engineering button shows the Enterprise's unit readouts and power targets.
+
+| Control | Action |
+|---|---|
+| **WASD**, **Q/E**, **+/−**, **X** | Turn, roll, adjust impulse speed or stop |
+| **T**, **V** | Cycle targets or change the camera |
+| **Space** or right-click the camera | Fire the selected weapons |
+| **H** or **Enter** | Answer a pending hail or hail the target |
+| **Z**, **L**, **C** | Shields, weapons lock and delegated control |
+| **F1–F5**, **1–3** | Alert level and torpedo spread |
+| **G**, **B**, **Esc** | Request warp, return to the bridge when the encounter allows, or open the admin menu |
+| **Shift+Delete** | Start or cancel the auto-destruct countdown |
+
+`tools/classic_data.py --only combat` decodes all 17 TACTICS programs, the engineering templates, alert
+presets and combat cues. The shared VM runs the battle's object lists and ending codes. Active combat saves
+include the participants, flight state, projectiles, script watchers and pending hails. The Enterprise's
+systems also persist outside battle, where they affect warp and receive starbase repairs.
+
+**Units.** TACTICS distances (PROXIMITY, WAY tests), waypoint offsets and SPEED values are in the same raw units as the participants' object x/y/z: entity positions live at +300 and are compared raw, for example by the collision check (`lib3d_0b81ec(ship+300, target+300)`) [dec]; PROXIMITY is assumed to use the same distance [inf], SPEED stores the raw value at entity +0x190 (`tactics_07e85f`) [dec], and the native AI sets raw speeds of 500, 700 and 999 [dec `rest.c` ~59133]. The Godot battle scales positions by 0.1, so TACTICS values use the same 0.1 (`SpaceBattle.TACTICS_SCALE`).
+
+The flight controls, native dogfighting and damage rates are approximations. The tactical console has a
+playable layout using the original art. DOSBox frame and timing comparisons remain open.
+
+## `tactics_080e90` entry sequence (0x80e90) [dec, read this session]
+`space_08166c`; sync the SpcEnv `+0x75` flag with the difficulty (`DAT_0018955c`: 0 -> 1, 1/2 -> 0, tracked in `DAT_0016642c`); `mech_06b8c6(SpcEnv+0x90)` when `SpcEnv[0]==0`; when `+0x75` is set and any enemy in the contact list `DAT_00211380` (entry flag `+0x2b & 8` clear) exists: `anim_07a560`, `anim_0794a0`, `anim_079164`, set unit 0xe3c/0xe90 `+4` to 100, switch the anim set to 4 (`anim_07a2cc`). Then `camera_08f5ed`, mode `DAT_00210ae8 = 7`, AI (`ai_07865d`, or `ai_0785e7` when `DAT_00210dc0`), `geoload_095059(count-1)` (load enemy geometry), `scanner_0932db`, `camera_08f86e`, `camera_08f3d6(player,0)`, draw (`mech_06b8c6`, `anim_0794f3/079303/07a025`, `ai_078440`), `space_0827c4` (the main combat loop), `mech_06aa01` when engineering is flagged, `space_08136a`, `DAT_00167744 = mode`. Returns the next mode. The combat loop (`space_0827c4`), the 3D camera/geometry (`camera_*`, `geoload_*`, `scanner_*`) and the AI (`ai_*`) are not ported; this is the largest unported subsystem.

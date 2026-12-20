@@ -1,0 +1,519 @@
+/** @file render.c
+ *  @brief 3D renderer (lib3d): starting and stopping the renderer, and the polygon fillers.
+ *  @compile optimised
+ *
+ *  DOS VA 0xbcbd0-0xbd8b0, one object module: the original zero-fills after the loader module (trek/3d/load3d.c) to
+ *  0xbcbd0 and after this one to 0xbd8b0.  Watcom 10.0a `-5s -oneatx -s`, C.  Calls into the loader module
+ *  (lib3d_reset, render_flags_load, lib3d_free_all) are real calls here, where load3d.c's own are inlined. */
+
+#include "lib3d.h"
+
+extern char g_shade_tables[];           /**< DOS 0x245f84: 64 colour tables of 0x200 bytes, by depth shade */
+extern char *g_shade_near;              /**< DOS 0x236f14: the table for the polygon's shade */
+extern char *g_shade_far;               /**< DOS 0x236f10: the table for 0x40 minus it */
+extern char *g_shade_near2;             /**< DOS 0x236f04: copy of g_shade_near for the span code */
+extern char *g_shade_far2;              /**< DOS 0x236f08 */
+extern PolyVertex *g_tri_a;             /**< DOS 0x236f2c: the triangle being filled; tri_setup sorts it top first */
+extern PolyVertex *g_tri_b;             /**< DOS 0x236f28 */
+extern PolyVertex *g_tri_c;             /**< DOS 0x236f24 */
+extern int g_dx_tb;                     /**< DOS 0x236f40: bottom.x - top.x */
+extern int g_dx_tm;                     /**< DOS 0x236f48: middle.x - top.x */
+extern int g_dx_mb;                     /**< DOS 0x236f38: bottom.x - middle.x */
+extern int g_dy_tm;                     /**< DOS 0x236f44: middle.y - top.y */
+extern int g_dy_mb;                     /**< DOS 0x236f30: bottom.y - middle.y */
+extern int g_dy_tb;                     /**< DOS 0x236f3c: bottom.y - top.y */
+extern int g_inv_cross;                 /**< DOS 0x236f34: 0x40000000 / g_tri_cross */
+extern int g_tri_left;                  /**< DOS 0x236f20: 1 when the middle vertex is on the left (cross <= 0) */
+extern int g_grad_dx;                   /**< DOS 0x236f4c: the gradient being set up, a pixel */
+extern int g_grad_dy;                   /**< DOS 0x236f18: and a row */
+extern char g_light_tables[];           /**< DOS 0x24e384: light tables, 0x100 bytes a level */
+extern char g_fade_tables[];            /**< DOS 0x23c784: depth-fade tables, 0x100 bytes a level */
+extern int g_tri_cross;                 /**< DOS 0x236f1c: twice the signed area */
+extern char *g_fill_dst;                /**< DOS 0x236f54: the triangle's first screen row */
+extern int *g_fill_zbuf;                /**< DOS 0x236f58: its first per-pixel buffer row */
+extern char *g_fill_lines;              /**< DOS 0x236f5c: its first g_line_flags byte */
+extern int g_rb_pitch;                  /**< DOS 0x211f14 */
+
+int tri_setup(void);                                 /**< DOS 0xbcfc8 */
+void tri_gradients(void);                            /**< DOS 0xbd12c */
+void tri_grad_z(void);                               /**< DOS 0xbd2a4 */
+void tri_edges(void);                                /**< DOS 0xbd1d8 */
+void tri_grad_light(void);                           /**< DOS 0xbd394 */
+void tri_grad_fade(void);                            /**< DOS 0xbd488 */
+void tri_grad_uv(void);                              /**< DOS 0xbd58c */
+void grad_store(Fix64 *dx, Fix64 *e1, Fix64 *e2);   /**< DOS 0xbd7e8 */
+
+/** @brief Set g_zbuf_limit.  @note DOS VA 0xbcbd0 [asm]. */
+void zbuf_set_limit(int on)
+{
+    g_zbuf_limit = on;
+}
+
+/** @brief Start the renderer: take the 64 KB work buffer (unless the caller supplies the buffers) and the per-pixel
+ *  buffer, then reset the loaders and the draw flags.  Returns 1, holding nothing, when memory runs out.
+ *  @note DOS VA 0xbcbdc [asm]. */
+int lib3d_init(void)
+{
+    if (g_zbuf_external == 0) {
+        g_lib3d_work = sttng3d_alloc(0x10000);
+        if (g_lib3d_work == 0) {
+            sttng3d_free(g_zbuf);
+            g_zbuf = 0;
+            g_zbuf_size = 0;
+            return 1;
+        }
+    }
+    if (zbuf_alloc()) {
+        sttng3d_free(g_lib3d_work);
+        g_lib3d_work = 0;
+        return 1;
+    }
+    lights_reset();
+    lib3d_reset();
+    render_flags_load(0);
+    return 0;
+}
+
+/** @brief Size the per-pixel buffer to the screen (4 bytes a pixel, a quarter of that over 1,000,000 bytes with
+ *  g_zbuf_limit), reallocating it when the size changed, and hand it to the fillers.  Returns 1 when memory runs out.
+ *  @note DOS VA 0xbcc68 [asm]. */
+int zbuf_alloc(void)
+{
+    int size;
+
+    size = g_screen_width * g_screen_height * 4;
+    if (g_zbuf_limit && size > 1000000)
+        size /= 4;
+    if (size != g_zbuf_size) {
+        g_zbuf_size = size;
+        if (g_zbuf_external == 0) {
+            sttng3d_free(g_zbuf);
+            g_zbuf = sttng3d_alloc(size);
+            if (g_zbuf == 0) {
+                g_zbuf_size = 0;
+                return 1;
+            }
+        }
+    }
+    g_zbuf_cur = g_zbuf;
+    return 0;
+}
+
+/** @brief Stop the renderer: free its buffers and everything loaded.  @note DOS VA 0xbccf8 [asm]. */
+void lib3d_shutdown(void)
+{
+    sttng3d_free(g_lib3d_work);
+    sttng3d_free(g_zbuf);
+    lib3d_free_all();
+    g_lib3d_work = 0;
+    g_zbuf = 0;
+    g_zbuf_size = 0;
+}
+
+/** @brief Start a frame: zero the face counters and the per-row flags.  @note DOS VA 0xbcd34 [asm]. */
+void lib3d_frame_begin(void)
+{
+    g_faces_culled = 0;
+    g_faces_clipped = 0;
+    g_lib3d_2369b8 = 0;
+    lib3d_memset(g_line_flags, 0, g_rb_height);
+}
+
+/** @brief Calls screen_double.  @note DOS VA 0xbcd68 [asm]. */
+void lib3d_bcd68(void)
+{
+    screen_double();
+}
+
+/** @brief Sort the triangle g_tri_a/b/c top to bottom (rows tied: left to right), store its edge deltas and return
+ *  its cross product (twice the signed area; 0 for a degenerate triangle, which is not drawn).
+ *  @note DOS VA 0xbcfc8 [asm]. */
+int tri_setup(void)
+{
+    PolyVertex *top;
+    PolyVertex *mid;
+    PolyVertex *bot;
+    PolyVertex *t;
+
+    mid = g_tri_b;
+    bot = g_tri_c;
+    top = g_tri_a;
+    if (top->s.y > mid->s.y) {
+        t = top;
+        top = mid;
+        if (t->s.y > bot->s.y) {
+            mid = bot;
+            bot = t;
+            if (mid->s.y < top->s.y) {
+                t = top;
+                top = mid;
+                mid = t;
+            }
+        } else
+            mid = t;
+    } else if (mid->s.y > bot->s.y) {
+        t = mid;
+        mid = bot;
+        bot = t;
+        if (mid->s.y < top->s.y) {
+            t = top;
+            top = mid;
+            mid = t;
+        }
+    }
+    if (top->s.y == mid->s.y) {
+        if (top->s.x > mid->s.x) {
+            t = top;
+            top = mid;
+            mid = t;
+        }
+        if (top->s.y == bot->s.y) {
+            if (top->s.x > bot->s.x) {
+                t = bot;
+                bot = mid;
+                mid = top;
+                top = t;
+            } else if (mid->s.x > bot->s.x) {
+                t = bot;
+                bot = mid;
+                mid = t;
+            }
+        }
+    } else if (mid->s.y == bot->s.y && mid->s.x > bot->s.x) {
+        t = bot;
+        bot = mid;
+        mid = t;
+    }
+    g_dx_tb = bot->s.x - top->s.x;
+    g_dx_tm = mid->s.x - top->s.x;
+    g_dx_mb = bot->s.x - mid->s.x;
+    g_dy_tm = mid->s.y - top->s.y;
+    g_dy_mb = bot->s.y - mid->s.y;
+    g_dy_tb = bot->s.y - top->s.y;
+    g_tri_cross = g_dy_tm * g_dx_tb - g_dy_tb * g_dx_tm;
+    g_tri_a = top;
+    g_tri_c = bot;
+    g_tri_b = mid;
+    return g_tri_cross;
+}
+
+/** @brief Set up the sorted triangle's edges and the gradients its shading mode needs: light (modes 1-7 but 3 alone
+ *  takes it after fade), depth fade (1-3, 8, 9), texture coordinates (1, 2, 5, 6, 8-11).  Mode bit 0x40 is set when the
+ *  middle vertex is on the left.  @note DOS VA 0xbd12c [asm]. */
+void tri_gradients(void)
+{
+    g_inv_cross = 0x40000000 / g_tri_cross;
+    if (g_tri_cross > 0) {
+        g_tri_left = 0;
+        g_fill_cur->mode &= ~0x40;
+    } else {
+        g_tri_left = 1;
+        g_fill_cur->mode |= 0x40;
+    }
+    g_fill_cur->dy = g_dy_tm;
+    g_fill_cur->dy2 = g_dy_mb;
+    tri_edges();
+    switch (g_fill_cur->mode & 0x1f) {
+    case 1:
+    case 2:
+        tri_grad_light();
+    case 8:
+    case 9:
+        tri_grad_fade();
+        tri_grad_uv();
+        break;
+    case 5:
+    case 6:
+        tri_grad_light();
+    case 10:
+    case 11:
+        tri_grad_uv();
+        break;
+    case 3:
+        tri_grad_fade();
+    case 4:
+    case 7:
+        tri_grad_light();
+        break;
+    }
+}
+
+/** @brief The sorted triangle's edges: start x, and x steps a row along the long edge and the two short ones.  With a
+ *  flat top, the middle vertex starts the left or right edge.  @note DOS VA 0xbd1d8 [asm]. */
+void tri_edges(void)
+{
+    g_fill_cur->x0 = g_fill_cur->x1 = g_tri_a->s.x << 16;
+    g_fill_cur->xm = g_tri_b->s.x << 16;
+    g_fill_cur->dx_tb = fix_div(g_dx_tb, g_dy_tb);
+    if (g_dy_tm != 0) {
+        g_fill_cur->dx_tm = fix_div(g_dx_tm, g_dy_tm);
+        if (g_dy_mb != 0)
+            g_fill_cur->dx_mb = fix_div(g_dx_mb, g_dy_mb);
+    } else {
+        g_fill_cur->dx_mb = fix_div(g_dx_mb, g_dy_mb);
+        if (g_tri_left)
+            g_fill_cur->x1 = g_fill_cur->xm;
+        else
+            g_fill_cur->x0 = g_fill_cur->xm;
+    }
+}
+
+/** @brief The depth gradients of the sorted triangle (for the per-pixel buffer): a step a pixel and a step a row along
+ *  each left edge, and the depths at the top and middle vertices.  @note DOS VA 0xbd2a4 [asm]. */
+void tri_grad_z(void)
+{
+    int b;
+    int a;
+    int c;
+    int dx;
+    int dy;
+    int ca;
+    int ba;
+
+    c = g_tri_c->s.z;
+    b = g_tri_b->s.z;
+    a = g_tri_a->s.z;
+    ca = c - a;
+    ba = b - a;
+    dx = g_dy_tb * (c - b) - g_dy_mb * ca;
+    dy = g_dx_tb * ba - ca * g_dx_tm;
+    g_fill_cur->dz_dx = fix_mul19(dx, g_inv_cross);
+    g_fill_cur->dz_edge2 = g_fill_cur->dz_edge1 = fix_mul19(dy, g_inv_cross);
+    if (g_tri_left)
+        g_fill_cur->dz_edge1 += fix_mul(g_fill_cur->dz_dx, g_fill_cur->dx_tb);
+    else if (g_dy_tm != 0) {
+        g_fill_cur->dz_edge1 += fix_mul(g_fill_cur->dz_dx, g_fill_cur->dx_tm);
+        if (g_dy_mb != 0)
+            g_fill_cur->dz_edge2 += fix_mul(g_fill_cur->dz_dx, g_fill_cur->dx_mb);
+    } else
+        g_fill_cur->dz_edge1 += fix_mul(g_fill_cur->dz_dx, g_fill_cur->dx_mb);
+    g_fill_cur->z_top = a << 11;
+    g_fill_cur->z_mid = b << 11;
+}
+
+/** @brief The light gradient of the sorted triangle (vertex light 20.12, rounded) and the light-table rows at its top
+ *  and middle vertices.  @note DOS VA 0xbd394 [asm]. */
+void tri_grad_light(void)
+{
+    int a;
+    int b;
+    int c;
+    int dx;
+    int dy;
+    int ca;
+    int ba;
+
+    a = (g_tri_a->light + 0x800) >> 12;
+    b = (g_tri_b->light + 0x800) >> 12;
+    ba = b - a;
+    c = (g_tri_c->light + 0x800) >> 12;
+    ca = c - a;
+    dx = g_dy_tb * (c - b) - g_dy_mb * ca;
+    dy = g_dx_tb * ba - ca * g_dx_tm;
+    g_grad_dx = fix_mul14(dx, g_inv_cross);
+    g_grad_dy = fix_mul14(dy, g_inv_cross);
+    grad_store(&g_fill_cur->light_dx, &g_fill_cur->light_e1, &g_fill_cur->light_e2);
+    g_fill_cur->light_frac0 = 0x80000000;
+    g_fill_cur->light_frac1 = 0x80000000;
+    g_fill_cur->light_top = &g_light_tables[a << 8];
+    g_fill_cur->light_mid = &g_light_tables[b << 8];
+    g_fill_cur->light_dx.hi <<= 8;
+    g_fill_cur->light_e1.hi <<= 8;
+    g_fill_cur->light_e2.hi <<= 8;
+}
+
+/** @brief The depth-fade gradient of the sorted triangle and the fade-table rows at its top and middle vertices.
+ *  @note DOS VA 0xbd488 [asm]. */
+void tri_grad_fade(void)
+{
+    int a;
+    int b;
+    int c;
+    int dx;
+    int dy;
+    int ca;
+    int ba;
+
+    a = (g_tri_a->fade + 0x800) >> 12;
+    b = (g_tri_b->fade + 0x800) >> 12;
+    ba = b - a;
+    c = (g_tri_c->fade + 0x800) >> 12;
+    ca = c - a;
+    dx = g_dy_tb * (c - b) - g_dy_mb * ca;
+    dy = g_dx_tb * ba - ca * g_dx_tm;
+    g_grad_dx = fix_mul14(dx, g_inv_cross);
+    g_grad_dy = fix_mul14(dy, g_inv_cross);
+    grad_store(&g_fill_cur->fade_dx, &g_fill_cur->fade_e1, &g_fill_cur->fade_e2);
+    g_fill_cur->fade_frac0 = 0x80000000;
+    g_fill_cur->fade_frac1 = 0x80000000;
+    g_fill_cur->fade_top = &g_fade_tables[a << 8];
+    g_fill_cur->fade_mid = &g_fade_tables[b << 8];
+    g_fill_cur->fade_dx.hi <<= 8;
+    g_fill_cur->fade_e1.hi <<= 8;
+    g_fill_cur->fade_e2.hi <<= 8;
+}
+
+/** @brief The texture-coordinate gradients of the sorted triangle (u, v 16.16, rounded), folded into texel-address
+ *  steps of the bitmap g_fill.src, and the texels at its top and middle vertices.  @note DOS VA 0xbd58c [asm]. */
+void tri_grad_uv(void)
+{
+    Bitmap *bm;
+    int w;
+    int ua;
+    int ub;
+    int uc;
+    int va;
+    int vb;
+    int vc;
+    int dx;
+    int dy;
+    int ca;
+    int ba;
+
+    bm = g_fill_cur->src;
+    w = bm->width;
+    ua = g_tri_a->u;
+    ub = (g_tri_b->u + 0x8000) >> 16;
+    uc = (g_tri_c->u + 0x8000) >> 16;
+    ua = (ua + 0x8000) >> 16;
+    ca = uc - ua;
+    ba = ub - ua;
+    dx = g_dy_tb * (uc - ub) - g_dy_mb * ca;
+    dy = g_dx_tb * ba - ca * g_dx_tm;
+    g_grad_dx = fix_mul14(dx, g_inv_cross);
+    g_grad_dy = fix_mul14(dy, g_inv_cross);
+    grad_store(&g_fill_cur->u_dx.f, &g_fill_cur->u_e1.f, &g_fill_cur->u_e2.f);
+    va = (g_tri_a->v + 0x8000) >> 16;
+    vb = (g_tri_b->v + 0x8000) >> 16;
+    vc = (g_tri_c->v + 0x8000) >> 16;
+    ca = vc - va;
+    ba = vb - va;
+    dx = g_dy_tb * (vc - vb) - g_dy_mb * ca;
+    dy = g_dx_tb * ba - ca * g_dx_tm;
+    g_grad_dx = fix_mul14(dx, g_inv_cross);
+    g_grad_dy = fix_mul14(dy, g_inv_cross);
+    grad_store(&g_fill_cur->v_dx.f, &g_fill_cur->v_e1.f, &g_fill_cur->v_e2.f);
+    g_fill_cur->tex_top = ua + va * w + (char *)bm->pixels;
+    g_fill_cur->tex_mid = ub + vb * w + (char *)bm->pixels;
+    g_fill_cur->v_dx.f.hi *= w;
+    g_fill_cur->v_dx.f.hi += g_fill_cur->u_dx.f.hi;
+    g_fill_cur->v_e1.f.hi *= w;
+    g_fill_cur->v_e1.f.hi += g_fill_cur->u_e1.f.hi;
+    g_fill_cur->v_e2.f.hi *= w;
+    g_fill_cur->v_e2.f.hi += g_fill_cur->u_e2.f.hi;
+    g_fill_cur->uv_frac[0] = 0x80000000;
+    g_fill_cur->uv_frac[1] = 0x80000000;
+    g_fill_cur->uv_frac[2] = 0x80000000;
+    g_fill_cur->uv_frac[3] = 0x80000000;
+    g_fill_cur->v_dx.w = w;
+    g_fill_cur->v_e1.w = w;
+    g_fill_cur->v_e2.w = w;
+}
+
+/** @brief Store the gradient g_grad_dx / g_grad_dy (16.16) as 32.32 steps: a pixel, and a row along the upper and
+ *  lower left edges (the row step plus the pixel step times the edge's x step).  @note DOS VA 0xbd7e8 [asm]. */
+void grad_store(Fix64 *dx, Fix64 *e1, Fix64 *e2)
+{
+    e2->lo = e1->lo = g_grad_dy << 16;
+    e2->hi = e1->hi = g_grad_dy >> 16;
+    if (g_grad_dx != 0) {
+        if (g_tri_left)
+            mul_add64(e1, g_grad_dx, g_fill_cur->dx_tb);
+        else if (g_dy_tm != 0) {
+            mul_add64(e1, g_grad_dx, g_fill_cur->dx_tm);
+            if (g_dy_mb != 0)
+                mul_add64(e2, g_grad_dx, g_fill_cur->dx_mb);
+        } else
+            mul_add64(e1, g_grad_dx, g_fill_cur->dx_mb);
+        dx->lo = g_grad_dx << 16;
+        dx->hi = g_grad_dx >> 16;
+    } else
+        dx->lo = dx->hi = 0;
+}
+
+/** @brief Fill a convex polygon of n vertices as a fan of triangles from v[0], testing and writing the per-pixel
+ *  buffer.  A colour of 0x100 or more is a depth shade (shade << 8; 0x4000 draws nothing) that picks the colour tables
+ *  and adds mode 0x20.  Counts the triangles drawn in g_lib3d_2369b8.  @note DOS VA 0xbcd70 [asm]. */
+void lib3d_bcd70(PolyVertex *v, void *src, int mode, int n, int colour)
+{
+    PolyVertex *first;
+    int y;
+    int j;
+
+    if (colour >= 0x100) {
+        if (colour == 0x4000)
+            return;
+        colour >>= 8;
+        j = 0x40 - colour;
+        g_shade_near = &g_shade_tables[colour << 9];
+        g_shade_far = &g_shade_tables[j << 9];
+        mode |= 0x20;
+    }
+    g_fill_cur = &g_fill;
+    first = v;
+    g_fill.mode = mode;
+    g_fill.src = src;
+    n -= 3;
+    g_shade_near2 = g_shade_near;
+    g_shade_far2 = g_shade_far;
+    v++;
+    do {
+        g_tri_b = v;
+        v++;
+        g_tri_a = first;
+        g_tri_c = v;
+        if (tri_setup()) {
+            tri_gradients();
+            tri_grad_z();
+            y = g_tri_a->s.y;
+            if (y < g_tri_c->s.y) {
+                g_fill_dst = g_rb_pitch * y + g_screen_pixels + g_rb_offset;
+                g_fill_zbuf = (int *)g_zbuf_cur + g_rb_width2 * y;
+                g_fill_lines = &g_line_flags[y];
+                fill_rows_z(g_tri_c->s.y - y + 1);
+                g_lib3d_2369b8++;
+            }
+        }
+    } while (n-- != 0);
+}
+
+/** @brief lib3d_bcd70 without the per-pixel buffer (draw flag 0x8000).  @note DOS VA 0xbceb8 [asm]. */
+void lib3d_bceb8(PolyVertex *v, void *src, int mode, int n, int colour)
+{
+    PolyVertex *first;
+    int y;
+    int j;
+
+    if (colour >= 0x100) {
+        if (colour == 0x4000)
+            return;
+        colour >>= 8;
+        j = 0x40 - colour;
+        g_shade_near = &g_shade_tables[colour << 9];
+        g_shade_far = &g_shade_tables[j << 9];
+        mode |= 0x20;
+    }
+    g_fill_cur = &g_fill;
+    first = v;
+    g_fill.mode = mode;
+    g_fill.src = src;
+    n -= 3;
+    g_shade_near2 = g_shade_near;
+    g_shade_far2 = g_shade_far;
+    v++;
+    do {
+        g_tri_b = v;
+        v++;
+        g_tri_a = first;
+        g_tri_c = v;
+        if (tri_setup()) {
+            tri_gradients();
+            y = g_tri_a->s.y;
+            if (y < g_tri_c->s.y) {
+                g_fill_dst = g_rb_pitch * y + g_screen_pixels + g_rb_offset;
+                fill_rows(g_tri_c->s.y - y + 1);
+                g_lib3d_2369b8++;
+            }
+        }
+    } while (n-- != 0);
+}

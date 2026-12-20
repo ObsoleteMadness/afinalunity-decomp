@@ -1,0 +1,140 @@
+# Names for global variables of STTNG.OVL: <hex VA> <name> <type> # evidence
+# Applied by tools/src/build_tree.py to every DAT_xxxxxxxx in src/.  Add a line when you work out what a variable is.
+189560 g_install_path        char[]  # [dec] "%ssavegame\savegame.idx": data directory prefix (adminmnu write_savegame_index 0x10010)
+18955c g_difficulty          int     # [dec] difficulty / advice level, not the sound level (docs/engine/debug-and-launch.md)
+189508 g_savegame_index      char[]  # [dec] 0x117-byte slot-name table written to savegame.idx
+210764 g_ast_stat            int*    # [asm] pointer to the ast_stat.dat state block (phasanim_042f76); astro_4fe29 loads it: mov eax,[0x210764]
+159554 g_game_clock          uint    # [dec] game clock, 0x123 units = 1 second
+167744 g_ui_mode             int     # [asm] 7 tactical, 9 engineering (docs/engine/engineering.md)
+210ae8 g_space_mode          int     # [asm] game-over code is stored here (0x1fe = reactor breach) and the combat mode id
+210974 g_hail_target         int     # [dec] object being hailed on the viewscreen / bridge occupant (bridge_063278)
+164bdc g_life_support_last   int     # [data] starts at 100
+210d40 g_life_support_timer  int     # [dec] engineering life-support timer
+210d8c g_countdown_deadline  uint    # [dec] clock deadline for the engineering countdown, 0 = none
+210dc0 g_ai_active           int     # [dec] set by ai_0785e7
+158394 g_mouse_buttons       int     # [dec] sprite_027bff: both buttons (3) opens the debug UI
+159f38 g_location_table      void*   # [dec] astro_05060d: x*1e6+y*1e3+z location lookup table
+102a60 g_save_block_table    void*   # [dec] load_savegame: 9 {cookie, handler} pairs
+168484 g_stock_line_table    void*   # [dec] lib3d_0b0874: stock failure lines by (action, result flags)
+16119c g_mission_crew        byte[]  # [data] away-team crew ids per world
+160a94 g_bridge_hotspots     void*   # [data] 11 records of 0x24 bytes read by bridge_178e88
+15a288 g_tricorder_readings  void*   # [data] 35-row tricorder reading table
+2115d8 g_diff_chain          Diff*   # [asm] head of the object diff chain: object_diff_chain_add/remove (0xac665/0xac6e5) reference it 4x, matching trek/include/diff.h (semantic_check.py)
+2117f8 g_fvf                 FvfCodec*  # [dec] FVF codec state (0x88 bytes), allocated by fvf_open 0xb41f0; trek/lib/fvf.cpp
+2117b0 g_fvf_regions         FvfRegion[6]  # [dec] DPMI lock regions of the codec buffers (12 bytes each)
+2117fc g_fvf_offs_row        short   # [dec] block row while fvf_build_block_offsets 0xb4890 fills the tables
+2117fe g_fvf_offs_count      short   # [dec] entries written so far
+211800 g_fvf_offs_half       short   # [dec] nonzero: half-width rows
+168a54 g_fvf_luma_row        char[16]  # [data] block row within a 16-block group (luma)
+168a64 g_fvf_luma_col        char[16]  # [data] block column offset (luma)
+168a74 g_fvf_colour_row      char[16]  # [data] same for the colour planes
+168a84 g_fvf_colour_col      char[16]  # [data]
+189768 g_fvf_settings        FvfSettings  # [dec] the FVF player's codec settings, passed to fvf_open
+185140 g_fvf_block_status    char[6000]  # [asm] per-block status, 0x0f = unchanged (fvf_clear_block_status 0xe43ae)
+171310 g_fvf_blitters        void*[32]  # [asm] blitter per (mode<<3)|format, fvf_blit_blocks 0xe43c5
+1868b0 g_fvf_opcode_table    void*[8]  # [asm] fvf_decode_planes 0xe5740: handler per opcode & 7 (Video.py case types 0-7)
+1876ab g_fvf_bytes_per_pixel char[8]  # [data] 1,2,2,2,2,3,3,0 by format
+16d274 g_fvf_blitter_index   long    # [asm] (mode<<3|format)<<2, set by fvf_setup_output 0xe8560
+16d27c g_fvf_bank_switch     void*   # [asm] FvfSettings::bank, called by fvf_blit_blocks/fvf_present per bank
+16d284 g_fvf_pitch           long    # [asm] screen bytes per line
+21170c g_svga_chipset_name   char*   # [asm] name of the chipset svga_select_bank_switch 0xb3248 chose ("Vesa", "TRIDENT", ...); trek/platform/dos/svgabank.c
+211708 g_svga_bank_fn        void*   # [asm] bank-switch routine svga_select_bank_switch chose (fvfcodec.asm 0xe8190-0xe83ec)
+168a4e g_svga_bank_step      short   # [asm] chipset bank step (Trident/Oak 8, Cirrus/Weitek 1) [inf meaning]
+168a4c g_svga_bank_step_b    short   # [asm] second bank step (Trident 8, Cirrus 1, Weitek 0) [inf meaning]
+186970 g_vesa_no_winfunc     short   # [asm] 1: VBE mode has no window function, svga_bank_vesa uses int 10h 4F05h
+18692c g_vesa_winfunc        ulong   # [asm] VBE window function (real-mode far pointer) copied from the mode info
+211742 g_vesa_mode_info      VbeModeInfo # [asm] VBE 4F01h mode info block (0x6d bytes copied), vesa_get_mode_info 0xb350b
+211710 g_vesa_rm_regs        DpmiRealRegs # [asm] DPMI 0300h real-mode registers for the 4F01h call
+211704 g_vesa_dos_buffer     ulong   # [asm] linear address of the 4 KB DOS buffer (segment << 4)
+186973 g_vesa_win_a_usable   uchar   # [asm] 3 if window A attributes are 3/5/7, else 0
+186974 g_vesa_win_b_usable   uchar   # [asm] same for window B
+186975 g_vesa_gran_shift     uchar   # [asm] window granularity as a shift: 64 KB 0 ... 1 KB 6
+168ac8 g_cos_table           int[0x1001] # [asm] quarter-wave cosine, 8.24 fixed point (cos(i*90deg/0x1000)*2^24); sin_cos 0xb8004
+101cac g_fixed24_scale       float   # [data] 2^-24, scale of g_cos_table
+211e94 g_view_matrix         float[9] # [asm] camera rotation matrix (camera_matrix 0xb94d0)
+211f2c g_camera_pos          float[3] # [asm] camera position in renderer axes (x, -z, y)
+211f1c g_camera_angle_x      unsigned # [asm] camera angle, first argument of camera_set_angles
+211f28 g_camera_angle_y      unsigned # [asm] second argument
+211f24 g_camera_angle_z      unsigned # [asm] third argument
+211e34 g_matrix              float[12] # [asm] current transform: 3x3 rows + translation m[9..11] (3d/math3d.c)
+211834 g_matrix_stack        float[32][12] # [asm] matrix_push/matrix_pop stack
+16cacc g_matrix_depth        int # [asm] g_matrix_stack depth (overflow at 32)
+2355dc g_face_vis            uchar[] # [asm] per face of the drawn part: 0 hidden, 1 front, 2 back of a two-sided face (3d/load3d.c)
+2369b4 g_part_planes         float* # [asm] drawn part face plane distances, advanced by part_cull
+2369d4 g_part_normals        float* # [asm] drawn part face normals (3 floats a face)
+26184c g_poly_verts          PolyVertex[] # [asm] polygon being drawn (3d/load3d.c)
+261dc4 g_clip_verts          ClipVertex[] # [asm] its camera-space points for clipping
+2369bc g_clip_or             int # [asm] OR of the polygon outcodes
+2369c0 g_clip_and            int # [asm] AND of the polygon outcodes
+2369c4 g_faces_clipped       int # [asm] faces dropped outside the view
+2369c8 g_faces_culled        int # [asm] faces dropped as hidden
+2369e8 g_part_bitmap         Bitmap* # [asm] texture of the face being drawn
+16cb74 g_zbuf_limit          int # [asm] (3d/render.c)
+16cb78 g_zbuf_size           int # [asm]
+16cb7c g_zbuf                void* # [asm] per-pixel buffer, 4 bytes a pixel [inf depth]
+16cb80 g_lib3d_work          void* # [asm] 64 KB work buffer
+16cb84 g_zbuf_external       int # [asm] caller supplies buffers
+236f0c g_zbuf_cur            void* # [asm] buffer the fillers use
+236a14 g_line_flags          char[] # [asm] one byte a render-buffer row
+2369f0 g_poly_kind           int # [asm] poly_flush shading kind
+2369e4 g_poly_colour         int # [asm]
+2369d0 g_poly_fill           int # [asm] filler colour argument
+236e14 g_fill                FillState # [asm] triangle fill state (0xf0 bytes)
+236f50 g_fill_cur            FillState* # [asm]
+245f84 g_shade_tables        uchar[] # [asm]
+236f2c g_tri_a               PolyVertex* # [asm] top vertex after tri_setup
+236f28 g_tri_b               PolyVertex* # [asm] middle vertex
+236f24 g_tri_c               PolyVertex* # [asm] bottom vertex
+236f40 g_dx_tb               int # [asm]
+236f48 g_dx_tm               int # [asm]
+236f38 g_dx_mb               int # [asm]
+236f44 g_dy_tm               int # [asm]
+236f30 g_dy_mb               int # [asm]
+236f3c g_dy_tb               int # [asm]
+236f34 g_inv_cross           int # [asm] 1/cross product
+236f20 g_tri_left            int # [asm]
+236f1c g_tri_cross           int # [asm]
+236f4c g_grad_dx             int # [asm]
+236f18 g_grad_dy             int # [asm]
+24e384 g_light_tables        uchar[] # [asm] 256-byte rows per light level
+23c784 g_fade_tables         uchar[] # [asm] 256-byte rows per fade level
+236f54 g_fill_dst            uchar* # [asm]
+236f58 g_fill_zbuf           ushort* # [asm]
+236f5c g_fill_lines          void* # [asm]
+236f64 g_lights              Light[10] # [asm] lights (0x1c bytes each)
+23707c g_light_count         int # [asm]
+237088 g_light_ambient       float # [asm] 0.4 after lights_reset
+237098 g_light_r             int # [asm]
+237094 g_light_g             int # [asm]
+237090 g_light_b             int # [asm]
+23708c g_light_rmax          int # [asm] r >> 3
+237084 g_light_gmax          int # [asm] g >> 3
+237080 g_light_bmax          int # [asm] b >> 3
+250484 g_blend               uchar[65536] # [asm] colour blend, index (a<<8)|b
+16cb88 g_left_switch_fns     fn[12] # [asm]
+16cbb8 g_left_step_fns       fn[12] # [asm]
+1888ac g_spans_z_shade_1x    fn[48] # [asm]
+18896c g_spans_z_1x          fn[48] # [asm]
+188a2c g_spans_z_shade_2x    fn[48] # [asm]
+188aec g_spans_z_2x          fn[48] # [asm]
+188bac g_spans_shade_1x      fn[48] # [asm]
+188c6c g_spans_1x            fn[48] # [asm]
+188d2c g_spans_shade_2x      fn[48] # [asm]
+188dec g_spans_2x            fn[48] # [asm]
+2370a4 g_left_step           fn # [asm]
+2370a8 g_left_switch         fn # [asm]
+2370b0 g_edge_step           fn # [asm]
+2370ac g_span_du             int # [asm]
+2370b4 g_span_tex_w          int # [asm]
+2370b8 g_span_dv             int # [asm]
+2370c4 g_span_dlight_hi      int # [asm]
+2370c8 g_span_dfade_hi       int # [asm]
+2370cc g_span_dlight_lo      int # [asm]
+2370d0 g_span_dfade_lo       int # [asm]
+2370d8 g_span_dv_hi          int # [asm]
+2370dc g_span_uv_kind        int # [asm]
+2370e4 g_span_rows           int # [asm]
+20fa4c g_mem_alloc_list      void*   # [asm] head of debug tracked-allocation list (sprite_find_alloc_size)
+160d3c g_warp_fuel_table     uint[]  # [asm] warp fuel-rate lookup table indexed by warp factor
+210aa0 g_transporter_dst_scroll int # [asm] zero-based first visible destination slot
+210aa4 g_transporter_dst_count int # [asm] number of transporter destinations

@@ -1,0 +1,166 @@
+/** @file exit.cpp
+ *  @brief space\exit.cpp: the engage commands of the space-combat UI and the Esc "exit the game?" box.
+ *
+ *  DOS STTNG.OVL 0x97545-0x97e00.  `exit_engage_command` switches the player's ship between its two engage states (0 = hold fire,
+ *  1 = engage) and pauses/resumes (2, 3).  `exit_esc_menu` draws EXIT.MRG's confirmation box with Yes/No buttons and, on Yes, ends the
+ *  program through sttng_fatal_error.  Compiled with Watcom 10.0a `-3s -od -d2 -s`, compared by tools/src/verify_trek.py.
+ *  Logic identical on DOS and Mac; no platform code. */
+
+#include "platform.h"
+#include "lists.h"
+#include "types.h"
+#include "trace.h"
+
+extern "C" {
+void *_ncalloc(unsigned n, const char *tag, const char *file, int line);
+}
+void  awayteam_329bc(...);                 /* blit a sprite */
+void  awayteam_update_span_bounds(...);
+void  awayteam_330a9(char mode);
+void  awayteam_330b6(short x, short y, short w, short h, void *buf, int flag); /* save screen rectangle */
+void  awayteam_32b99(int x, int y, void *buf); /* restore screen rectangle */
+void  tactics_7e149(...);
+void  tactics_7d55e(...);
+void  util_27af4(...);
+void  audio_756a4(...);
+short phasanim_42d80(...);
+void  cpputils_fill_rect(...);
+void  sprite_2769f(...);
+void sprite_free(void *data, const char *file, int line);
+
+void *operator new(size_t size, const char *file, int line);
+void  operator delete(void *p);
+
+struct ExitMrg {
+  char data[0x10];
+  ExitMrg(const char *name); /**< DOS 0x21aa9 resmgr_21aa9 */
+  ~ExitMrg();                /**< DOS 0x21b24 resmgr_free_entry_data */
+};
+
+int   util_free(void *p);
+void *util_alloc_zeroed(int size, const char *file, int line);
+int   resmgr_21aa9(...);
+int   resmgr_entry_ptr(...);
+void *resmgr_free_entry_data(...);
+void *key_read_struct(void);
+void  mouse_poll(...);
+undefined4 config_error_exit_code(void);
+void  sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
+void  exit_load_art(void);
+
+
+extern char  g_flag_210d95;
+extern int   g_exit_mrg;            /**< DOS 0x2113d8: the open EXIT.MRG */
+extern int  *g_exit_art;            /**< DOS 0x2113dc: sprite table of EXIT.MRG */
+extern int   g_clock;               /**< DOS 0x159554 */
+extern char  g_mono_modal_flag;
+
+struct MouseState { char b0; char button; char pad2[10]; int x; int y; char pad14[0x1c]; };   /**< 0x30 bytes [inf] */
+
+/** @brief Esc in space combat: draws the "exit the game?" box (EXIT.MRG) and waits for Yes/No/Esc.  [dec] 0x978e4
+ *  @return true if the player confirmed (the program is terminated through sttng_fatal_error in that case).
+ *  @note NEAR (986 against 990 bytes): frame layout of the locals differs by one slot. */
+bool exit_esc_menu(void)
+{
+  int escape;
+  MouseState mouse;
+  int tick;
+  short *saved2;
+  short *saved;
+  int yes;
+  int *key;
+
+  escape = 0;
+  yes = 0;
+  if (g_flag_210d95 == '\0') {
+    return 0;
+  }
+  saved = 0;
+  awayteam_330a9(0);
+  exit_load_art();
+  saved = (short *)_ncalloc(0x1d884, "WinBuffer", "..\\space\\exit.cpp", 0x66);
+  awayteam_330b6(0x6e, 0x38, 0x1a4, 0x120, saved + 2, 0);
+  saved2 = saved;
+  *saved2 = 0x1a4;
+  saved2[1] = 0x120;
+  cpputils_fill_rect(0x71, 0x3b, 0x20f, 0x155, 0);
+  awayteam_329bc(0x140, 200, *g_exit_art);
+  awayteam_update_span_bounds(0x6e, 0x38, 0x212, 0x158);
+  awayteam_329bc(0xce, 0x137, g_exit_art[1]);
+  awayteam_update_span_bounds(0x6a, 0x123, 0x133, 0x14b);
+  awayteam_329bc(0x1b3, 0x137, g_exit_art[3]);
+  awayteam_update_span_bounds(0x178, 0x123, 0x1ee, 0x14b);
+  sprite_2769f();
+  do {
+    key = (int *)key_read_struct();
+  } while (*key != 0);
+  util_27af4(&mouse);
+  do {
+    mouse_poll(&mouse);
+    key = (int *)key_read_struct();
+    if (*key == 0x1b) {
+      escape = 1;
+    }
+    if (mouse.button != '\0') {
+      if (mouse.x < 0x6e || 0x212 < mouse.x || mouse.y < 0x38 || 0x158 < mouse.y) {
+        awayteam_329bc(0x1b3, 0x137, g_exit_art[4]);
+        awayteam_update_span_bounds(0x178, 0x123, 0x1ee, 0x14b);
+        sprite_2769f();
+        escape = 1;
+        yes = 0;
+      }
+      if (mouse.x >= 0x6a && mouse.x <= 0x133 && mouse.y >= 0x123 && mouse.y <= 0x14b) {
+        awayteam_329bc(0xce, 0x137, g_exit_art[2]);
+        awayteam_update_span_bounds(0x6a, 0x123, 0x133, 0x14b);
+        sprite_2769f();
+        escape = 1;
+        yes = 1;
+      }
+      if (mouse.x >= 0x178 && mouse.x <= 0x1ee && mouse.y >= 0x123 && mouse.y <= 0x14b) {
+        awayteam_329bc(0x1b3, 0x137, g_exit_art[4]);
+        awayteam_update_span_bounds(0x178, 0x123, 0x1ee, 0x14b);
+        sprite_2769f();
+        escape = 1;
+        yes = 0;
+      }
+      tick = g_clock + 0x91;
+      do {
+      } while (g_clock < tick);
+    }
+    audio_756a4();
+  } while (escape == 0);
+  awayteam_32b99(0x6e, 0x38, saved);
+  awayteam_update_span_bounds(0x6e, 0x38, 0x212, 0x158);
+  sprite_free(saved, "..\\space\\exit.cpp", 0xc9);
+  delete (ExitMrg *)g_exit_mrg;
+  g_exit_mrg = 0;
+  awayteam_330a9(0xd);
+  if (yes != 0) {
+    g_mono_modal_flag = 1;
+    sttng_fatal_error(0, "Program terminated.\n", config_error_exit_code());
+  }
+  return yes == 0 ? 0 : 1;
+}
+
+/** @brief Loads EXIT.MRG and builds its sprite table.  [dec] 0x97cc2 */
+void exit_load_art(void)
+{
+  unsigned i;
+  int count;
+
+  if (g_exit_mrg != 0) {
+    delete (ExitMrg *)g_exit_mrg;
+    g_exit_mrg = 0;
+  }
+  g_exit_mrg = (int)new("..\\space\\exit.cpp", 0xf6) ExitMrg("EXIT.MRG");
+  count = phasanim_42d80(g_exit_mrg);
+  g_exit_art = (int *)_ncalloc(count << 2, "BITMAPS", "..\\space\\exit.cpp", 0xfa);
+  if (g_exit_art == 0) {
+    trace("%s\n", "Out of Memory!");
+    trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\exit.cpp", 0xfd);
+    sttng_fatal_error(0, "Out of Memory!", config_error_exit_code());
+  }
+  for (i = 0; i < (unsigned)count; i++) {
+    g_exit_art[i] = resmgr_entry_ptr(g_exit_mrg, (short)i);
+  }
+}

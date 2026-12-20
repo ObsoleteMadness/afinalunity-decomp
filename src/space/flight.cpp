@@ -1,0 +1,435 @@
+/** @file flight.cpp
+ *  @brief Unified module space/flight.cpp (merged from flight_near.cpp in DOS address order).
+ */
+
+
+#include "platform.h"
+#include "types.h"
+#include <ctype.h>
+#include <math.h>
+#include "classes.h"
+#include "globals.h"
+#define NOPROTO_flight_8dbbf
+#define NOPROTO_flight_8e045
+#define NOPROTO_camera_8f210
+#define NOPROTO_sound_cue_play
+#include "protos_loose.h"
+#include "draft_compat.h"
+#include "sprite.h"
+typedef struct FlightVec3 {
+  float x;
+  float y;
+  float z;
+} FlightVec3;
+
+typedef struct FlightMat34 {
+  float m[12];
+} FlightMat34;
+
+typedef struct FlightShipPos {
+  char pad[0x12c];
+  float pos[3];
+} FlightShipPos;
+
+typedef struct FlightCombat {
+  unsigned int count;
+  int pad[3];
+  FlightShipPos *ships[16];
+} FlightCombat;
+
+int runtime_b80bc(float y, float x);
+void runtime_b8190(FlightVec3 *out, float dist, int yaw, int pitch);
+float runtime_b81ec(float *a, float *b);
+float runtime_b8228(void *vec);
+int runtime_b82c0(...);
+int runtime_b83b8(...);
+int runtime_b84b8(...);
+int runtime_b8510(...);
+void sound_cue_play(int cue, unsigned char flags);
+unsigned char camera_8f210(void *p1, void *p2, float radius);
+unsigned char flight_8dbbf(float *history, float maxSpeed, float target);
+void flight_8e045(float *yawOut, float *pitchOut, float *rollOut, float *distOut, float *dirOut);
+
+/** @brief Smooths a ship control/speed value over a 3-sample history and clamps it.
+ *  @note [asm] DOS VA 0x8dbbf, 246 bytes. */
+unsigned char flight_8dbbf(float *history, float maxSpeed, float target)
+{
+  unsigned char changed = 0;
+  float avg;
+
+  avg = history[0] + history[1] + history[2] + target + target;
+  memmove(history + 1, history, 8);
+  avg /= 5.0;
+  if (((avg - history[0] > 0.0f) ? (avg - history[0]) : -(avg - history[0])) > 20.0f) {
+    changed = 1;
+  }
+  if (target < 0.0f) {
+    history[0] = (-maxSpeed > avg) ? -maxSpeed : avg;
+  }
+  else {
+    history[0] = (maxSpeed < avg) ? maxSpeed : avg;
+  }
+  return changed;
+}
+
+/** @brief Updates engine power draw from current speed ratio for Enterprise or other ships.
+ *  @note [asm] DOS VA 0x8dcb5, 207 bytes. */
+void flight_8dcb5(int ship)
+{
+  int sysTable;
+  float speedRatio;
+
+  speedRatio = *(float *)(ship + 0x194) / *(float *)(ship + 0x1ac);
+  sysTable = *(int *)(*(int *)(ship + 0x564) + 0x20);
+  if (*(int *)(ship + 0x15) >> 0x18 == 2) {
+    *(int *)(sysTable + 0x11f8) = (int)((*(int *)(sysTable + 0x11e4) * 0.025) * speedRatio);
+    *(int *)(sysTable + 0x1294) = (int)((*(int *)(sysTable + 0x1280) * 0.025) * speedRatio);
+    *(int *)(sysTable + 0x1330) = (int)((*(int *)(sysTable + 0x131c) * 0.025) * speedRatio);
+  }
+  else {
+    *(int *)(sysTable + 0xa0c) = (int)((*(int *)(sysTable + 0x9f8) * 0.025) * speedRatio);
+  }
+}
+
+/** @brief Recomputes a ship's effective maximum speed from engine and reactor output.
+ *  @note [asm] DOS VA 0x8dd84, 705 bytes. */
+void flight_8dd84(int ship)
+{
+  int powerTable;
+  int sysTable;
+  float engine1;
+  float engine2;
+  float engine3;
+  float reactor1;
+  float reactor2;
+  float scale;
+
+  sysTable = *(int *)(*(int *)(ship + 0x564) + 0x20);
+  powerTable = *(int *)(ship + 0x564) + 0x58;
+  if (*(int *)(ship + 0x15) >> 0x18 == 2) {
+    engine1 = ((float)*(int *)(sysTable + 0x11dc) / (float)*(int *)(sysTable + 0x11e4)) * 0.5;
+    engine2 = ((float)*(int *)(sysTable + 0x1278) / (float)*(int *)(sysTable + 0x1280)) * 0.25;
+    engine3 = ((float)*(int *)(sysTable + 0x1314) / (float)*(int *)(sysTable + 0x131c)) * 0.25;
+    reactor1 = ((float)*(int *)(sysTable + 0x144c) / (float)*(int *)(sysTable + 0x1454)) * 0.25;
+    reactor1 += 0.65f;
+    reactor1 *= *(int *)(powerTable + 0x14) / 100.0;
+    reactor2 = ((float)*(int *)(sysTable + 0x14e8) / (float)*(int *)(sysTable + 0x14f0)) * 0.1;
+    reactor2 *= *(int *)(powerTable + 0x30) / 100.0;
+    scale = ((engine1 + engine2 + engine3) * 1.2) * (reactor1 + reactor2);
+    scale = (scale < 1.0) ? scale : 1.0;
+    if (!scale && (engine1 + engine2 + engine3) > 0.0f) {
+      scale = 0.15f;
+    }
+    *(float *)(ship + 0x1a8) = scale * *(float *)(ship + 0x1ac);
+  }
+  else {
+    engine1 = ((float)*(int *)(sysTable + 0x9f0) / (float)*(int *)(sysTable + 0x9f8)) * 0.85;
+    engine2 = ((float)*(int *)(sysTable + 0x954) / (float)*(int *)(sysTable + 0x95c)) * 0.15;
+    reactor1 = ((float)*(int *)(sysTable + 0xb28) / (float)*(int *)(sysTable + 0xb30)) * 0.75;
+    reactor1 *= *(int *)(powerTable + 0x14) / 100.0;
+    reactor2 = ((float)*(int *)(sysTable + 0xbc4) / (float)*(int *)(sysTable + 0xbcc)) * 0.25;
+    reactor2 *= *(int *)(powerTable + 0x30) / 100.0;
+    scale = ((engine1 + engine2) * 1.2) * (reactor1 + reactor2);
+    scale = (scale < 1.0) ? scale : 1.0;
+    if (!scale && (engine1 + engine2) > 0.0f) {
+      scale = 0.15f;
+    }
+    *(float *)(ship + 0x1a8) = scale * *(float *)(ship + 0x1ac);
+  }
+}
+
+#define FLIGHT_SIGN(x) ((x) > 0.0f ? 1 : ((x) < 0.0f ? -1 : 0))
+
+/** @brief Applies damped 4-channel flight control smoothing over a 4-frame history buffer.
+ *  @note [asm] DOS VA 0x8e045, 946 bytes. */
+void flight_8e045(float *history, float *ch0, float *ch1, float *ch2, float *ch3)
+{
+  float smooth0;
+  float smooth1;
+  float smooth2;
+  float smooth3;
+  float out0;
+  float out1;
+  float out2;
+  float out3;
+  float raw0;
+  float raw1;
+  float raw2;
+  float raw3;
+
+  if (FLIGHT_SIGN(*ch0) != FLIGHT_SIGN(history[4])) {
+    *ch0 = *ch0 * 0.25;
+  }
+  if (FLIGHT_SIGN(*ch1) != FLIGHT_SIGN(history[5])) {
+    *ch1 = *ch1 * 0.25;
+  }
+  if (FLIGHT_SIGN(*ch2) != FLIGHT_SIGN(history[6])) {
+    *ch2 = *ch2 * 0.25;
+  }
+  raw0 = history[4] + history[12] + history[20] + history[28] + *ch0;
+  smooth0 = history[0] + history[8] + history[16] + history[24] + *ch0;
+  raw1 = history[5] + history[13] + history[21] + history[29] + *ch1;
+  smooth1 = history[1] + history[9] + history[17] + history[25] + *ch1;
+  raw2 = history[6] + history[14] + history[22] + history[30] + *ch2;
+  smooth2 = history[2] + history[10] + history[18] + history[26] + *ch2;
+  raw3 = history[7] + history[15] + history[23] + history[31] + *ch3;
+  smooth3 = history[3] + history[11] + history[19] + history[27] + *ch3;
+  memmove(history + 8, history, 0x60);
+  out0 = (smooth0 + raw0) / 10.0;
+  out0 = (out0 + history[8]) * 0.5;
+  out1 = (smooth1 + raw1) / 10.0;
+  out1 = (out1 + history[9]) * 0.5;
+  out2 = (smooth2 + raw2) / 10.0;
+  out2 = (out2 + history[10]) * 0.5;
+  out3 = (smooth3 + raw3) / 10.0;
+  out3 = (out3 + history[11]) * 0.5;
+  history[4] = *ch0;
+  history[0] = out0;
+  history[5] = *ch1;
+  history[1] = out1;
+  history[6] = *ch2;
+  history[2] = out2;
+  history[7] = *ch3;
+  history[3] = out3;
+  *ch0 = out0;
+  *ch1 = out1;
+  *ch2 = out2;
+  *ch3 = out3;
+}
+
+/** @brief Composes incremental yaw/pitch/roll deltas into a ship's orientation angles.
+ *  @note Mac TrekGame.ppc: 0x13f7a4.
+ *  @note [asm] DOS VA 0x8e3f7, 426 bytes. */
+void flight_8e3f7(int ship)
+{
+  FlightMat34 combinedMat;
+  FlightVec3 rightVec = { 256.0f, 0.0f, 0.0f };
+  FlightVec3 fwdVec = { 0.0f, 0.0f, 256.0f };
+  FlightMat34 deltaMat;
+  FlightMat34 curMat;
+
+  if (*(int *)(ship + 0x18) == 0 && *(int *)(ship + 0x1c) == 0 && *(int *)(ship + 0x20) == 0) {
+    return;
+  }
+  {
+    FlightVec3 rotFwd;
+    FlightVec3 rotRight;
+
+    runtime_b82c0(*(int *)(ship + 0x18), *(int *)(ship + 0x1c), *(int *)(ship + 0x20), &deltaMat);
+    runtime_b82c0(*(int *)(ship + 0x24), *(int *)(ship + 0x28), *(int *)(ship + 0x2c), &curMat);
+    runtime_b8510(&combinedMat, &deltaMat, &curMat);
+    runtime_b84b8(&rotRight, &rightVec, &combinedMat);
+    runtime_b84b8(&rotFwd, &fwdVec, &combinedMat);
+    fwdVec.x = rotFwd.x;
+    fwdVec.z = rotFwd.z;
+    fwdVec.y = 0.0f;
+    *(int *)(ship + 0x24) = runtime_b80bc(rotFwd.x, rotFwd.z);
+    *(int *)(ship + 0x28) = runtime_b80bc(-rotFwd.y, runtime_b8228(&fwdVec));
+    runtime_b83b8(*(int *)(ship + 0x24), *(int *)(ship + 0x28), 0, &combinedMat);
+    runtime_b84b8(&rightVec, &rotRight, &combinedMat);
+    *(int *)(ship + 0x2c) = runtime_b80bc(rightVec.y, rightVec.x);
+  }
+}
+
+#define FLIGHT_ABS(x) ((x) > 0.0f ? (x) : -(x))
+#define FLIGHT_MAX(a, b) ((a) > (b) ? (a) : (b))
+
+/** @brief Checks whether two ships are within collision/proximity thresholds.
+ *  @note [asm] DOS VA 0x8e5a1, 800 bytes. */
+undefined1 flight_8e5a1(int ship1, int ship2)
+{
+  FlightVec3 relVel;
+  FlightVec3 next2;
+  FlightVec3 pos2;
+  FlightVec3 next1;
+  FlightVec3 pos1;
+  float threshold;
+  float dist;
+
+  if (*(int *)(ship2 + 0x24) != 0 || ((*(unsigned int *)(ship2 + 0x28) & 0x80) ? 1 : 0)) {
+    return 0;
+  }
+  dist = runtime_b81ec((float *)(ship1 + 0x12c), (float *)(ship2 + 0x12c));
+  if (dist > 8000.0) {
+    return 0;
+  }
+  if (FLIGHT_ABS(*(float *)(ship1 + 0x194)) < 2.0 && FLIGHT_ABS(*(float *)(ship2 + 0x194)) < 2.0) {
+    if (*(float *)(ship2 + 0x2c) + *(float *)(ship1 + 0x2c) < dist) {
+      return 0;
+    }
+  }
+  pos1 = *(FlightVec3 *)(ship1 + 0x12c);
+  next1 = *(FlightVec3 *)(ship1 + 0x12c);
+  pos2 = *(FlightVec3 *)(ship2 + 0x12c);
+  next2 = *(FlightVec3 *)(ship2 + 0x12c);
+  next1.x += *(float *)(ship1 + 0x138);
+  next1.y += *(float *)(ship1 + 0x13c);
+  next1.z += *(float *)(ship1 + 0x140);
+  next2.x += *(float *)(ship2 + 0x138);
+  next2.y += *(float *)(ship2 + 0x13c);
+  next2.z += *(float *)(ship2 + 0x140);
+  threshold = FLIGHT_MAX(runtime_b8228((float *)(ship2 + 0x138)), runtime_b8228((float *)(ship1 + 0x138)));
+  threshold = threshold * 4.5;
+  threshold += FLIGHT_MAX(*(float *)(ship2 + 0x2c), *(float *)(ship1 + 0x2c));
+  if (camera_8f210(&pos1, &pos2, threshold)) {
+    return 1;
+  }
+  if (camera_8f210(&next1, &next2, threshold)) {
+    return 1;
+  }
+  relVel.x = *(float *)(ship1 + 0x138) - *(float *)(ship2 + 0x138);
+  relVel.y = *(float *)(ship1 + 0x13c) - *(float *)(ship2 + 0x13c);
+  relVel.z = *(float *)(ship1 + 0x140) - *(float *)(ship2 + 0x140);
+  if (camera_8f210(&pos1, &pos2, runtime_b8228(&relVel) * 4.0)) {
+    return 1;
+  }
+  return 0;
+}
+
+/** @brief Validates warp prerequisites and executes the warp jump sequence (or reports failure).
+ *  @note [asm] DOS VA 0x8e8c1, 1639 bytes. */
+void flight_combined_reactor_output(int ship)
+{
+  int warpBlocked;
+  char movieName[16];
+  int reactorPct;
+  int drivePct;
+  int i;
+  int endTime;
+  int nacelle1;
+  int nacelle2;
+  int warpDist;
+  unsigned char failed = 0;
+  unsigned char isEnterprise = 0;
+  unsigned char escapedAll = 1;
+  Sprite *spr2 = 0;
+  Sprite *spr1 = 0;
+  Sprite *spr3 = 0;
+  int shipData;
+  Menu *pal;
+
+  if (*(int *)(ship + 0x15) >> 0x18 == 2) {
+    isEnterprise = 1;
+  }
+  shipData = *(int *)(ship + 0x564);
+  if (*(int *)(ship + 0x24) != 0) {
+    failed = 1;
+  }
+  if (*(unsigned int *)(ship + 0x2a) & 0x10) {
+    warpBlocked = 1;
+  }
+  else {
+    warpBlocked = 0;
+  }
+  if (warpBlocked) {
+    failed = 1;
+  }
+  if (isEnterprise) {
+    reactorPct = ship_power_percent(shipData);
+    if (reactorPct < 25) {
+      failed = 1;
+    }
+    drivePct = gl_6fdcb(shipData);
+    if (drivePct < 25) {
+      failed = 1;
+    }
+  }
+  else {
+    reactorPct = damage_6f99f(shipData);
+    if (reactorPct < 25) {
+      failed = 1;
+    }
+    drivePct = gl_6facf(shipData);
+    if (drivePct < 25) {
+      failed = 1;
+    }
+  }
+  nacelle1 = *(int *)(*(int *)(shipData + 0x20) + 0x10a4);
+  nacelle2 = *(int *)(*(int *)(shipData + 0x20) + 0x1140);
+  if (nacelle1 < 200 || nacelle2 < 200) {
+    failed = 1;
+  }
+  warpDist = nacelle1 * 30 + nacelle2 * 30 + drivePct * 100 + reactorPct * 300;
+  if (failed) {
+    if (DAT_0020fb74 == 0) {
+      if (isEnterprise) {
+        audio_7515c(0x81, 0x123, 0);
+        audio_7515c(0x82, 0x246, 1);
+        scanner_92bc8(*(int *)(ship + 0x1c), "Warp engage failed.");
+        if (reactorPct < 50) {
+          scanner_92bc8(*(int *)(ship + 0x1c), "Combined reactor output inadequate.");
+        }
+        if (drivePct < 50) {
+          scanner_92bc8(*(int *)(ship + 0x1c), "Combined drive output inadequate.");
+        }
+      }
+    }
+    else {
+      DAT_0020fb74 = 0;
+      DAT_0020fb78 = 0;
+    }
+    return;
+  }
+  sound_cue_play(0x71, 0);
+  sounds_set_channel_mode(2, 2);
+  cpputils_14964(0);
+  movie_19dc1(util_random_below(((int)DAT_00159eb9 >> 0x18) - 1) + 0x15, movieName);
+  movie_play(movieName);
+  cpputils_14964(0);
+  pal = (Menu *)resmgr_2160c("STANDARD.PAL", (SCRIPT *)fvfaudio_16894());
+  memcpy(&DAT_0020f868, pal, 0x180);
+  resmgr_free(pal);
+  cpputils_148f8();
+  cpputils_1499c("cheap.pic", 0x21);
+  awayteam_update_span_bounds(0, 0, 0x27f, 0x1df);
+  spr1 = new("..\\space\\flight.cpp", 0x75c) Sprite("viewscan.spr", 0);
+  adminmnu_124b8(spr1, 0xfffff830);
+  newwins_20d30(spr1);
+  spr2 = new("..\\space\\flight.cpp", 0x760) Sprite("viewscr.spr", 0);
+  adminmnu_124b8(spr2, 0xfffffa24);
+  newwins_20d30(spr2);
+  spr3 = new("..\\space\\flight.cpp", 0x764) Sprite("vwwarped.spr", 0);
+  adminmnu_124b8(spr3, 0xfffffa24);
+  newwins_20d30(spr3);
+  endTime = g_game_clock + 0x369;
+  do {
+    newwins_run_window_events(&DAT_0018aa44, 0);
+    sprite_2769f();
+  } while ((int)g_game_clock < endTime);
+  delete spr3;
+  delete spr2;
+  delete spr1;
+  if (*(int *)&g_Combat_211380->field_0x38 != 0) {
+    g_vmstate->teamLead = *(Object **)&g_Combat_211380->field_0x38;
+  }
+  {
+    FlightVec3 warpOffset;
+
+    runtime_b8190(&warpOffset, (float)(warpDist + (warpDist >> 2)), *(int *)(ship + 0x150), *(int *)(ship + 0x154));
+    *(float *)(ship + 0x12c) += warpOffset.x;
+    *(float *)(ship + 0x130) += warpOffset.y;
+    *(float *)(ship + 0x134) += warpOffset.z;
+    *(int *)(*(int *)(shipData + 0x20) + 0x13b0) = 0;
+    *(int *)(*(int *)(shipData + 0x20) + 0x14e8) = 0;
+    *(int *)(*(int *)(shipData + 0x20) + 0x144c) = 0;
+    *(int *)(*(int *)(shipData + 0x20) + 0x10a4) = 0;
+    *(int *)(*(int *)(shipData + 0x20) + 0x1140) = 0;
+    cpputils_14964(0);
+    cpputils_1499c("spc00a.pic", 0x61);
+    awayteam_update_span_bounds(0, 0, 0x27f, 0x1df);
+    DAT_00167f8c = 0xffffffff;
+    DAT_00210e04 = 1;
+    if (*(unsigned int *)g_Combat_211380 > 1) {
+      for (i = 1; i < *(unsigned int *)g_Combat_211380; i++) {
+        float dist = runtime_b81ec(((FlightCombat *)g_Combat_211380)->ships[i]->pos, ((FlightCombat *)g_Combat_211380)->ships[0]->pos);
+        if (dist < 110000.0f) {
+          escapedAll = 0;
+        }
+      }
+    }
+    if (escapedAll) {
+      DAT_00210d54 = 0;
+      anim_7865d();
+    }
+  }
+}

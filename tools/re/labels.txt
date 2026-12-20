@@ -1,0 +1,772 @@
+# Function labels for STTNG.OVL, one per line: <hex VA> <name>   (# comments; tags: [dec] decompiled, [asm] disassembly, [obs] observed at run time, [inf] inferred)
+# Feed to Ghidra with: cp tools/re/labels.txt build/re/names.txt  (SeedExport.java reads build/re/names.txt)
+# Startup and main loop
+13c99 startup_init            # sttng_013c99 [dec]: lists_02b9e4 (debug init), config, VESA, mouse, timer
+1319a main_loop               # shiploop_01319a [dec]: dispatch on the returned screen code (0 bridge, 1 transporter, 2 viewscreen, 4 astro, 0xb beam down)
+10081 load_savegame           # crt_010081(slot) [dec]: reads SAVEGAME.<slot+1>; slot -1 = SAVEGAME.0; returns world code in the low short [obs: loads a save]
+10265 write_savegame          # crt_010265(slot) [dec]: writes SAVEGAME.<slot+1> and savegame.idx
+a0c14 load_world              # loader_0a0c14(world) [dec]
+a139a load_screen             # screen_0a139a(screen) [dec]
+3b13f away_ui_build           # awayteam_03b13f [dec]: builds the away panel, adds the away-mission Debug menu
+3bcf1 away_mission_loop       # awayteam_03bcf1 [dec]
+696db transporter_room_loop   # transprm_0696db [dec]: returns 0xb to beam down
+61d75 bridge_loop             # bridge_061d75 [dec]
+# Mouse (INT 33h) and keyboard
+353fc mouse_init              # win_0353fc [dec]
+35552 mouse_press_info        # win_035552 [dec]: INT33 fn5, position >> 3
+3562e mouse_release_info      # win_03562e [dec]: INT33 fn6, position >> 3
+35733 mouse_hide              # win_035733 [dec]
+35706 mouse_show              # win_035706 [dec]
+27bff mouse_poll              # sprite_027bff [dec]: also the debug trigger, both buttons (DAT_00158394 == 3) calls 2c2ce; hook point 0x27d37
+283d0 key_read                # util_0283d0 [dec]: next ASCII key or 0
+# Monochrome debug system (lib\win.cpp), text page at 0xB0000
+2b9e4 mono_debug_init         # lists_02b9e4 [dec]: gated by 30701; builds File/Windows/Tools/Objects/Combat menus
+30701 mono_debug_enabled      # win_030701 [dec,obs]: patch target of debug-menu
+2bf19 mono_debug_shutdown     # win_02bf19 [dec]
+2c165 mono_redraw_all         # win_02c165 [dec]
+2c24a mono_draw_background    # win_02c24a [dec]: 0xB1 fill, menu bar row, [RETURN]
+2c2ce mono_menu_modal_loop    # win_02c2ce [dec]: runs while the debug UI is open; any key ends it
+2d182 mono_window_at_pointer  # win_02d182 [inf]
+2ee09 mono_menu_add           # win_02ee09 [dec]: (title, handler, parent)
+2f0b6 mono_menubar_click      # win_02f0b6 [dec]: opens the drop-down for a column
+2f18b mono_dropdown           # win_02f18b [dec]
+2fc15 mono_poll_ui            # win_02fc15 [dec]: mouse poll + cell cursor (attribute 0x78/0x79 toggle)
+2e012 mono_prompt             # win_02e012 [dec,obs]: text-entry dialog with OK/CANCEL, observed ("Which world?")
+2fe86 mono_text_entry         # win_02fe86 [dec]: Enter accepts, Esc cancels
+27eac mono_print              # sprite_027eac [dec]: printf to the MonoPrint window (gated)
+# Debug menu handlers
+30666 debug_load_world        # FUN_00030666 [dec,obs]: prompt then load_world
+306ab debug_load_screen       # FUN_000306ab [dec]: prompt then load_screen
+3060f debug_load_object       # FUN_0003060f [dec]
+305ab debug_save_alert_level  # FUN_000305ab [dec]
+61d75 bridge_loop  # [dec] bridge screen; returns the next screen code (admin menu / load result)
+6200d bridge_title_admin_call  # [asm] call adminmnu_01200d(1) (title menu); `start-load` swaps it for load_savegame(slot)
+61feb bridge_idx_exists_test  # [asm] je skipped when savegame.idx missing; `start-load` nops it
+1200d adminmnu_title  # [dec] title/admin menu; returns load result like crt_010081
+# --- mono debug menu handlers (built by mono_debug_init 2b9e4; text item list in order) [dec] ---
+30256 dbgmenu_file_save_to_file  # File>Save to file: dumps the selected mono window (text or 80x25 page) to SAVE0001.TXT
+301a7 dbgmenu_file_view_file  # File>View file
+30151 dbgmenu_file_quit_startrek  # File>Quit Startrek: yes/no, then sttng_01422c(0,"Bye!! Exit through mono windows")
+30428 dbgmenu_windows_update_changes  # Windows>Update changes (make changes permanent)
+3048d dbgmenu_windows_refresh_data  # Windows>Refresh data
+2766c dbgmenu_tools_start_frame_grabs  # Tools>Start frame grabs
+2774c dbgmenu_tools_memory_dump  # Tools>Memory Dump
+279a4 dbgmenu_tools_memory_sanity_check  # sprite_0279a4: heap sanity check
+27754 dbgmenu_tools_memory_usage  # Tools>Memory Usage
+27794 dbgmenu_tools_memory_avail  # Tools>Memory Avail
+304ee dbgmenu_tools_memory_find_name  # prompts "Allocation name to find"; sprite_0278a4
+30527 dbgmenu_tools_memory_find_min  # [inf]
+30569 dbgmenu_tools_memory_find_max  # [inf]
+3c50e dbgmenu_objects_display_object  # Objects>Display Object
+307c3 dbgmenu_objects_display_object_name  # prompts "Which object?", object_0a908e lookup, prints OBJECT %lx
+30666 dbgmenu_objects_load_world  # "Which world?" -> loader_0a0c14 (data only, no mode switch)
+306ab dbgmenu_objects_load_screen  # "Which screen?" -> screen_0a139a (data only)
+3060f dbgmenu_objects_load_object  # "Object file" -> object_0a7a3b, shows OBJECT_STRUCT in a window
+305ab dbgmenu_objects_save_alert_level  # "Which level?" 0-4 -> spcutil_085057 (set ship alert level)
+3099e dbgmenu_combat_target_table  # "Which result order (1-12)" -> audio_0770b2 [inf: damage-result table]
+30b83 dbgmenu_combat_target_kill  # kills selected target: audio_076fb9 with result record type 6
+30a62 dbgmenu_combat_target_stun  # stuns selected target: audio_07703a
+30ca4 dbgmenu_combat_enterprise_table  # [inf]
+30e92 dbgmenu_combat_enterprise_kill  # [inf]
+30d71 dbgmenu_combat_enterprise_stun  # [inf]
+30fb3 dbgmenu_combat_exit_result  # plays/applies space-combat state+0x34 (exit object) via audio_07696e
+31008 dbgmenu_combat_enter_result  # same with state+0x30 (enter object)
+3105d dbgmenu_combat_toggle_debug  # "Which ship id?" toggles ship[+0x550]->+0x1c (per-ship debug flag)
+31118 dbgmenu_break_out  # prints "breakout" via sprite_027eac
+# --- globals ---
+211380 g_space_combat_state  # [dec] 0 until space combat starts; +4 selected target, +0x30 enter obj, +0x34 exit obj, [0]=ship count
+20fc58 g_mono_win_screen  # [dec] mono "winSCREEN" (window list) ; non-zero only when debug gate on
+20fc5c g_mono_print_window  # [dec] the "MonoPrint()" window
+20fc60 g_mono_stdio_buf  # [dec] 4000-byte "Stdio" buffer (80x25 char/attr copy of the page)
+20fc54 g_mono_modal_flag  # [dec] set to 1 by the Quit prompt
+20fc68 g_mono_frame_grab_item  # [dec] "Start frame grabs" menu item
+# Keyboard input stack (added: key audit)
+28500 key_poll_raw            # util_028500 [dec,asm]: returns (BIOS key word scan<<8|ascii)<<16 | shift flags (0x417); 0xfedc<<16 = held-keypad list mode
+282b4 key_read_one            # util_0282b4 [dec]: one key from BIOS ring buffer (0x41a/0x41c); feeds cheat matcher 28659
+28312 key_read_last           # util_028312 [dec]: drains buffer, returns last key
+28369 key_read_scancode       # util_028369 [dec]: scancode<<8 of next key
+28429 key_read_struct         # util_028429 [dec]: struct {ascii, shiftflags, scan<<8 ...}
+285a7 key_to_command_code     # util_0285a7 [dec]: struct -> scan<<8 code (or keypad held-list code)
+28659 cheat_word_matcher      # util_028659 [dec]: every ASCII key; types "makeitso" then a code word (august13 carly intelinside excruciating shesdeadjim illogical scotty)
+97f95 key_to_binding_slot     # exit_097f95 [dec]: code -> 0..15 flight command slot in table 0x211404 (defaults 0x1680f4)
+97e30 f1_help_screen          # exit_097e30 [dec]: F1 (0x3b00) help/WARNING screen; clears DAT_0020fb70
+978e4 esc_exit_menu           # menu_0978e4 [dec]: Esc in space combat
+8c86c space_flight_keys       # texture_08c86c [dec]: space combat key handler + makeitso cheat menu (C T D F W S)
+36bed bios_kbd_access         # win_036bed [dec]: mode 0 read, 1 peek, 2 shift flags
+36baf keypad_held_list        # win_036baf [dec]: held keypad scancodes 0x47.. from bitmask DAT_001595ec/f0
+# --- boot sequence / stages [dec] ---
+13bd4 boot_main  # prints banner + copyright, startup_init, boot_sequence, shutdown
+13c2e boot_sequence  # movie teaser.fvf, movie title.fvf, mark shiptour.fvf seen (NOT played), clear, main_loop
+13c73 boot_legal_pump  # per-frame refresh while legaleze.spr shows
+1a1c6 movie_play  # play an FVF by name (sets up video params, fvfaudio_0179a0 open, loop fvfaudio_017304 until done/Esc)
+19f1d movie_mark_seen  # sets the 'seen' flag (+0xc) of the named movie in the table at DAT_0018a630 (entries 0x10 bytes)
+179a0 fvf_open  # opens "D:\<name>.fvf", builds the 0x298 state struct (DAT_001897a4)
+17304 fvf_pump_frame  # one frame step; returns 0 while playing
+aaa9c vmstate_create  # allocates the 0xec-byte "WorldObj" VM state block, DAT_002115b8 = block
+aadf9 vmstate_free  # frees it and its lists
+2115b8 g_vmstate  # [dec] pointer to the 0xec-byte VM state block; +0x20 screen, +0x24 world, +0x30/34/38 beam-down
+1897a4 g_fvf_state  # [dec] FVF player state struct (movie path at +0x...; frame pump reads +0x23e)
+18a630 g_movie_table  # [dec] movie table: DAT_0018a62c entries of 0x10 bytes, name ptr at +4, seen flag at +0xc
+2fc15 mono_cursor_cell        # win_02fc15 [asm]: mouse_poll then highlight cell = col x>>3, row trunc(y/19.9) (qword 0xf30ce), toggles attr 'x'/'y' at 0xB0001+row*0xa0+col*2
+27a54 mono_mouse_reset        # sprite_027a54 [dec]: debug mouse struct to (0x140,0xf0), INT33 range 0..0x27f x 0..0x1df (values <<3), no fn 4 set-position
+348fd mouse_callback          # [asm] INT33 fn 0xc handler (mask 0x1f): stores pos>>3 at 0x15838c/90, button mask 0x158394, press/release times; redraws game cursor unless hidden (0x1583c0) or busy (0x151358)
+22708 sound_play_sample  # [dec] sounds_022708(id,name,loop,pan,vol): loads the whole file into a 0x88+size heap block, copies the file NAME to block+0x78, appends the block to the playing list DAT_0018ee78 -> name visible in RAM while/after a voice/effect plays
+21f54 sound_load_sample  # [dec] sounds_021f54: load a kept sample (combadge)
+221b8 sound_free_sample  # [dec] stop + free a sample block
+225b8 sound_is_playing  # [dec]
+43197 voice_play  # [dec] phasanim_043197(name, wait): stops the current voice DAT_00210750, plays via sound_play_sample, optionally waits (Esc skips)
+210750 g_current_voice  # [dec] handle of the voice/effect started by voice_play
+18ee78 g_playing_samples  # [dec] list head of live sample blocks
+72df2 ship_reactor_tick  # [dec] reactor output + stability counters (+0x78), feeds the free pool
+7435b reactor_warning  # [dec] stability-counter cues; counter 1 = core breach (game over 0x1fe)
+75090 sound_cue_play  # [dec] sound table 0x164c4c record, 5 s + extra repeat delay
+75383 sound_cue_queue  # [dec] queues a cue for the engineering/bridge voice chain, else plays it
+75d5e ship_status_report  # [asm] 5 s report: AI/status, crippled-ship timer +0x7d4 (20 s)
+6fb43 ship_shield_percent  # [dec] shields 0-7 charge / max x 100
+6fc4f ship_power_percent  # [asm] units 32-34 charge / max x 100
+160a94 g_bridge_hotspots   # [data] 11 x 0x24-byte records {name*, objid, x, y, w, h, code, 0, prio}; read by bridge_178e88
+9f6da loader_command_record [dec] file command id 2..6 -> action 2,1,4,5,0
+b0874 lib3d_stock_fail_line [asm] table 0x168484 lookup (action, who, flags)
+371f5 awayteam_say_fail_line [dec] speaks the stock failure line for the selected crew
+168484 g_stock_fail_table [data] 16-byte {action, who, flags, string*}
+6372c viewscr_hail [dec] viewscr.rm + hailer sprite at (320,240), talk string spoken
+634ee viewscr_pick_sprite [dec] object sprite field, -1/-2 -> default 0x30f/0x30b from object 0x5f0100
+63278 bridge_viewscreen_session [dec] viewscr.rm + viewscan.spr, calls viewscr_06372c/0635fb
+3f7b5 awaycurs_entrance_slot [dec] team member i%4 -> vertex of entrance quad (x,y u16 at +0x1f+slot*4 / +0x21) 
+5060d astro_at_location [dec] table 0x159f38 key x*1e6+y*1e3+z, u16@+8 vs state+0x60
+42f76 astro_load_state [dec] ast_stat.dat loaded raw into DAT_00210764
+b1b57 crt_rand  # [asm] Watcom rand(): seed at *(0x1687f4) via helper 0xb1b51; seed = seed*0x41c64e6d+0x3039; returns (seed>>16)&0x7fff. 0xb1b79 = srand(seed)
+afc1c diff_random  # [asm] rand_n(n) = (((rand()&0xff) * (u16)n) + 0x80) >> 8; used by universe.cpp generator
+5cc31 universe_binary_star  # [dec] flags&2: srand(seed); class tree <0x23/<0x55/<0x5c/<0x62 -> class 0..29 / 30..39 / 40..49 / 50..59 / 60..69; magnitude = s16 table at 0x160574[class]
+160574 tbl_binary_star_mag  # [data] s16[class], matches AstroGen _GLOB_SEED_BINARY
+16053a tbl_planet_orbit_dAU  # [data] u16 {4,7,10,16,28,52,100,196,388,772,1540}; used at 0x5db33
+5ba01 universe_nplanets  # [dec] srand(seed); WD: rand_n(99)<0x5a?0:1; else <10?0:rand_n(binary?5:9)+1; if 0 and flags&0x14 -> 1 (fractal_05ba01)
+5cf55 universe_planet_init  # [dec] planet seed rand_n(0xffff), orbit, class, 0x3b roll tests system flag 4 (STATION) not STARBASE, moons (cap 10 per system)
+5d355 universe_planet_class  # [dec] class tree; re-rolls before the <0x5a test
+5d78f universe_class_budget  # [dec] picks p3 or p4 within the 0x22 budget (DAT_001604f5>>24)
+5dbac universe_moon_orbit  # [dec]
+5dcce universe_set_inhabited  # [dec] class 15 has its own roll (>0x31)
+5dee1 universe_moon_class  # [dec]
+5e73d universe_star_value  # [dec]
+5d980 universe_combine_coords  # [dec] ((z*3600+y*60+x)*1024)/498
+5bada universe_gen_planets  # [dec] per-system planet/moon generation
+5c20f universe_system_text  # [dec] system description for the Astrogation panel (strings 0x1031c0..0x103208)
+5eac5 universe_star_class_str  # [dec] class int -> "G2" (letters O B A F G K M)
+73afc gl_unit_power_step  # [asm/dec] per-unit power transfer; +0x60 is DAMAGE (0 = working), charge step = trunc(elapsed/interval+0.5)+1 capped 5
+72df2 reactor_step_gl_072df2 [asm]
+72ca8 life_support_check_in_gl_0727c6 [asm]
+72440 gauge_drag_gl_072440 [asm]
+# --- SAVEGAME.n: block table at DAT_00102a60 {char cookie[4]; int (*io)(FILE*, u32 size /* 0 = write */)} [dec,data] ---
+574ee saveio_compstat  # [data] block 0 handler
+42ffe saveio_aststat  # [data] block 1 handler
+19d0a saveio_videos  # [data] block 2 handler
+3ff9c saveio_screen_regions  # [data] block 3 handler
+9d98f saveio_conversations  # [data] block 4 handler
+65544 saveio_travel_history  # [data] block 5 handler
+af290 saveio_objects  # [data] block 6 handler
+8275a saveio_enterprise  # [data] block 7 handler
+9e025 saveio_globals  # [data] block 8 handler
+10010 write_savegame_index  # [dec] writes savegame\savegame.idx (0x117 bytes)
+
+# --- script VM functions named from docs/engine/vm-functions.md (2026-12-13) ---
+9ac1c converse_run_situation # [asm] offers a situation's responses, speaks the choice and reply, applies change-acts and results; first function of newobj/converse.cpp
+9c05f converse_load_situation # [dec] docs/engine/vm-functions.md: loads one situation of w%03xc%03d.bst: responses, text lists, who-can-say, change-acts
+9c9fd converse_free_situation # [dec] docs/engine/vm-functions.md: frees a situation's Sitbuffer, action_buffer and response result lists
+9ccb4 converse_open_situation # [dec] docs/engine/vm-functions.md: loads a situation, runs the conversation UI, frees it
+9cd76 converse_apply_change_act # [dec] docs/engine/vm-functions.md: applies a change-act to (world, conv, situation, response); never overwrites state 4
+9ce64 converse_replay_close # [dec] docs/engine/vm-functions.md: closes the current replay record, keeps the nine newest
+9cf54 converse_replay_begin # [dec] docs/engine/vm-functions.md: starts a replay record
+9cfb2 converse_replay_add_line # [dec] docs/engine/vm-functions.md: appends "speaker: text" to the replay record
+9d0fc converse_run # [dec] docs/engine/vm-functions.md: runs a conversation from a situation, records the replay
+9d470 converse_replay_free_all # [dec] docs/engine/vm-functions.md: frees all replay records
+9d4bc converse_replay_last_voices # [dec] docs/engine/vm-functions.md: Backspace: replays the last three voice files
+9d57c converse_copy_response_text # [dec] docs/engine/vm-functions.md: copies a response's text into rep_buffer
+9d5f6 converse_replay_text # [asm] builds the "speaker: text" transcript of one replay record (reloads each conversation file); trek/newobj/converse.cpp byte-identical
+9e294 loader_compare_results # [asm] list comparator: orders an entry's results by the signed counter4 byte (+0xa); first function of newobj/loader.cpp
+9e2d1 loader_read_entry # [dec] docs/engine/vm-functions.md: reads one entry: optional CONDITION then result records by type
+9e983 loader_read_entry_list # [dec] docs/engine/vm-functions.md: reads an entry list until its end record
+9ea9c loader_alloc_entry # [dec] docs/engine/vm-functions.md: allocates an entry node (MajorOrd)
+9eb39 loader_load_object_file # [dec] docs/engine/vm-functions.md: loads o_%06x.bst: header, descriptions, USE/GET/LOOK/TIMER lists
+9ef55 loader_read_descriptions # [dec] docs/engine/vm-functions.md: allocates and reads the object's description block
+9f02e loader_read_condition # [dec] docs/engine/vm-functions.md: reads a CONDITION record
+9f315 loader_read_alter # [dec] docs/engine/vm-functions.md: reads an ALTER result (alterR)
+9f582 loader_read_reaction # [dec] docs/engine/vm-functions.md: reads a REACTION result (reactR)
+9f8a1 loader_read_screen # [dec] docs/engine/vm-functions.md: reads a SCREEN result (screenR)
+9fa69 loader_read_path # [dec] docs/engine/vm-functions.md: reads a PATH result (pathR)
+9fc1c loader_read_general # [dec] docs/engine/vm-functions.md: reads a GENERAL result (generalR)
+9fd23 loader_read_conversation # [dec] docs/engine/vm-functions.md: reads a CONVERSATION result (convR)
+9fe2c loader_read_beamdown # [dec] docs/engine/vm-functions.md: reads a BEAMDOWN result (beamR)
+9ff0d loader_read_trigger # [dec] docs/engine/vm-functions.md: reads a TRIGGER result (triggerR)
+9ffea loader_read_communicate # [dec] docs/engine/vm-functions.md: reads a COMMUNICATE result (commR)
+a00e3 loader_read_choice # [dec] docs/engine/vm-functions.md: reads a CHOICE result and its two branches
+a021f loader_read_planet # [dec] docs/engine/vm-functions.md: reads a PLANET result (planetR)
+a02ee loader_skip_result_a # [dec] docs/engine/vm-functions.md: stub returning 0 for skipped record types
+a030b loader_skip_result_b # [dec] docs/engine/vm-functions.md: stub returning 0 for skipped record types
+a0328 loader_read_object_header # [dec] docs/engine/vm-functions.md: reads an object header (object)
+a06b9 loader_load_phaser_file # [dec] docs/engine/vm-functions.md: loads p_%06x.bst (PhaserData)
+a0a45 loader_load_phaser_map # [dec] docs/engine/vm-functions.md: loads the phaser map: which objects have a p_ file
+a0da4 screen_load_world_tables # [dec] docs/engine/vm-functions.md: loads sl_%03d.scr, w_%03da000.dat and w_%02xstrt.bst
+a1953 screen_build_object_list # [dec] docs/engine/vm-functions.md: loads each object of a screen, applies its diff, creates its sprite
+a1c49 screen_place_away_team # [dec] docs/engine/vm-functions.md: places the away team: sprites, walk boxes, followers
+a2272 screen_free_sprites # [dec] docs/engine/vm-functions.md: frees the screen's sprites
+a2360 screen_unload_objects # [asm] unloads the left screen's objects and those diffs moved to it (trek/newobj/screen.cpp; formerly screen_load_expected_objects)
+a248e screen_load_crew_and_inventory # [dec] docs/engine/vm-functions.md: loads crew (world 0) and inventory objects
+a26ec result_run_entries # [asm] first function of result.cpp (trek/newobj/result.cpp, byte-identical); runs an entry list with the 0xa004 carry mask and stop-here
+a27a7 result_run_list # [asm] runs an entry's results through the handler table 0x1683ec (trek/newobj/result.cpp)
+a28e6 result_alter # [dec] docs/engine/vm-functions.md: ALTER result handler (slot 0)
+a32ca result_reaction # [dec] docs/engine/vm-functions.md: REACTION result handler (slot 1): stun, kill, injure, heal, beam
+a3ff5 result_command # [dec] docs/engine/vm-functions.md: COMMAND result handler (slot 2): queues an action
+a40ec result_screen # [dec] docs/engine/vm-functions.md: SCREEN result handler (slot 3): screen change, advice ids, game over
+a45f0 result_path # [dec] docs/engine/vm-functions.md: PATH result handler (slot 4): walk regions
+a471b result_general # [dec] docs/engine/vm-functions.md: GENERAL result handler (slot 5): movie, sound, field/1000 action
+a49bb result_beamdown # [dec] docs/engine/vm-functions.md: BEAMDOWN result handler (slot 7)
+a4a86 result_trigger # [dec] docs/engine/vm-functions.md: TRIGGER result handler (slot 8)
+a4b4f result_communicate # [dec] docs/engine/vm-functions.md: COMMUNICATE result handler (slot 9): posts a hail
+a4cd4 result_conversation # [dec] docs/engine/vm-functions.md: CONVERSATION result handler (slot 6)
+a4d91 result_choice # [dec] docs/engine/vm-functions.md: CHOICE result handler (slot 11): two-way question
+a4f28 result_ship # [asm] SHIP result (no table slot): movie or ship kind (trek/newobj/result.cpp)
+a4fe8 result_game # [asm] GAME result (no table slot) (trek/newobj/result.cpp)
+a5047 result_planet # [dec] docs/engine/vm-functions.md: PLANET result handler (slot 10): prints and does nothing
+a50a6 result_encounter # [dec] docs/engine/vm-functions.md: ENCOUNTER result handler (slot 12): not implemented
+a50f3 result_free_entry_list # [dec] docs/engine/vm-functions.md: frees an entry list and its results
+a5193 result_alter_get_object # [dec] docs/engine/vm-functions.md: ALTER flag 0x08: object into the inventory
+a5235 result_alter_drop_object # [dec] docs/engine/vm-functions.md: ALTER flag 0x04: drop the object on the screen
+a52f8 result_move_object # [dec] docs/engine/vm-functions.md: moves an object to a screen and position, rebuilds sprite and diff
+a5415 result_reaction_beam # [dec] docs/engine/vm-functions.md: REACTION beam: moves the target to another screen
+a5546 result_alter_activate # [dec] docs/engine/vm-functions.md: ALTER flag 0x100: activate the object
+a557d result_alter_deactivate # [dec] docs/engine/vm-functions.md: ALTER flag 0x80: deactivate, remove from inventory and away team
+a56a3 result_alter_walk_unsupported # [dec] docs/engine/vm-functions.md: ALTER walk: "Walk Object not supported yet"
+a56c2 result_stop_walking # [dec] docs/engine/vm-functions.md: stops a walking object and clears its queue and path
+a570c result_alter_stun # [dec] docs/engine/vm-functions.md: ALTER flag 0x20: stun
+a57ad result_alter_unstun # [dec] docs/engine/vm-functions.md: ALTER flag 0x10: unstun
+a5883 result_queue_beam # [asm] queues a beam of one/all crew to a world (trek/newobj/result.cpp)
+a58e2 result_within_distance # [dec] docs/engine/vm-functions.md: (x2-x1)^2 + (y2-y1)^2 <= d^2, the how-close test
+a5939 result_check_condition # [dec] docs/engine/vm-functions.md: the condition evaluator
+a64e4 trigger_tick # [dec] docs/engine/vm-functions.md: tests enabled triggers and fires the first one that passes
+a663c trigger_test_proximity # [dec] docs/engine/vm-functions.md: trigger type 2 test
+a6803 trigger_test_never # [dec] docs/engine/vm-functions.md: trigger type 3: never fires
+a6885 trigger_find_by_id # [dec] docs/engine/vm-functions.md: finds a trigger in the list 0x2115a4
+a68d7 trigger_test_normal # [dec] docs/engine/vm-functions.md: trigger type 0: always true
+a68f1 trigger_test_timer # [dec] docs/engine/vm-functions.md: trigger type 1: fires every period * 0x123 units
+a6972 trigger_load_dat # [dec] docs/engine/vm-functions.md: loads TRIGGER.DAT into the trigger list
+a6a29 trigger_save # [dec] docs/engine/vm-functions.md: saves static (id, enabled) and dynamic triggers
+a6acf trigger_load_saved # [dec] docs/engine/vm-functions.md: loads triggers from a save
+a6f43 trigger_write_static # [dec] docs/engine/vm-functions.md: writes the static trigger states
+a711a trigger_write_dynamic # [dec] docs/engine/vm-functions.md: writes the dynamic triggers
+a73a7 trigger_create_dynamic # [dec] docs/engine/vm-functions.md: creates a dynamic trigger (DynTrggr)
+a74bd trigger_remove_dynamic # [dec] docs/engine/vm-functions.md: removes and frees a dynamic trigger after it fired
+a750b trigger_remove_all_dynamic # [dec] docs/engine/vm-functions.md: removes all dynamic triggers
+a7573 trigger_free_all # [dec] docs/engine/vm-functions.md: frees the trigger list
+a7611 trigger_resume_after_pause # [dec] docs/engine/vm-functions.md: pushes timer trigger deadlines back by the pause time
+a76c9 trigger_restart_timers # [dec] docs/engine/vm-functions.md: GENERAL 4: restarts every enabled timer trigger
+a78a5 object_who_can # [dec] docs/engine/vm-functions.md: collects away-team members with a skill or crew bit
+a7a3b object_load # [dec] docs/engine/vm-functions.md: loads o_%06x.bst and its phaser data, applies saved diffs
+a7be9 object_timer_tick # [dec] docs/engine/vm-functions.md: queues TIMER on each timed object whose deadline passed
+a7cad object_move_in_galaxy # [dec] docs/engine/vm-functions.md: moves objects through the galaxy (universe position)
+a7eac object_rebuild_presence # [dec] docs/engine/vm-functions.md: rebuilds an object's on-screen presence after a change
+a8a7a object_save_all_diffs # [dec] docs/engine/vm-functions.md: saves the diff of every object in the current world
+a8ae4 object_unload # [dec] docs/engine/vm-functions.md: saves diffs, frees lists and sprite
+a8fc0 object_unload_all # [dec] docs/engine/vm-functions.md: unloads all objects
+a9023 object_find_loaded # [dec] docs/engine/vm-functions.md: finds a loaded object by id
+a908e object_find # [dec] docs/engine/vm-functions.md: ObjectFind: finds the object, loading it if needed
+a91db object_find_action_square # [dec] docs/engine/vm-functions.md: finds the action square in a region
+a9237 object_walk_done # [dec] docs/engine/vm-functions.md: end-of-walk callback for every walker
+a92ee object_perform_action # [dec] docs/engine/vm-functions.md: performs USE/GET/LOOK/TIMER/WALK/TALK on an object
+aa490 object_queue_nonempty # [dec] docs/engine/vm-functions.md: true when the action queue is non-empty
+aa4bf object_queue_op # [dec] docs/engine/vm-functions.md: action queue: add, flush, clear
+aa8fa object_queue_delayed # [dec] docs/engine/vm-functions.md: queues a delayed action (walk there, then do it)
+aaf8e object_talk_fallback # [dec] docs/engine/vm-functions.md: TALK fallback: runs the object's talk string
+ab0f9 object_first_crew # [dec] docs/engine/vm-functions.md: picks the first crew member of a team list
+ab186 object_test_flag # [dec] docs/engine/vm-functions.md: tests a flag bit in object+4
+ab1f7 object_is_required # [dec] docs/engine/vm-functions.md: true if an id is in the required-objects list
+ab260 object_crew_hit_effect # [dec] docs/engine/vm-functions.md: crew hit effect on being stunned
+ab389 object_phaser_hit # [dec] docs/engine/vm-functions.md: phaser hit: runs STUN/GTP/KILL lists against thresholds
+ab55e object_fire_phaser # [dec] docs/engine/vm-functions.md: fires the away-team phaser
+abd08 object_diff_alloc # [dec] docs/engine/vm-functions.md: allocates from the diff pool
+abe0c object_apply_diffs # [dec] docs/engine/vm-functions.md: applies an object's saved diffs
+abe6a object_record_diffs # [dec] docs/engine/vm-functions.md: records all diffs of a changed object
+abf14 object_write_diff # [dec] docs/engine/vm-functions.md: writes an object's diff to the save
+ac08c object_read_diff_chunks # [dec] docs/engine/vm-functions.md: reads diff_core/obj/phas/scrn/start chunks
+ac2ed object_save_counters # [dec] docs/engine/vm-functions.md: saves DO WHEN/DO UNTIL counters
+ac492 object_restore_counters # [dec] docs/engine/vm-functions.md: restores result counters
+ac599 object_has_counter_diff # [dec] docs/engine/vm-functions.md: true if an object has a counter diff
+ac5cb object_find_counter # [dec] docs/engine/vm-functions.md: finds a counter by (object, entry, result)
+ac623 object_free_diffs # [dec] docs/engine/vm-functions.md: frees the diff lists
+ac665 object_diff_chain_add # [dec] docs/engine/vm-functions.md: appends a diff to the chain
+ac6e5 object_diff_chain_remove # [dec] docs/engine/vm-functions.md: removes a diff from the chain
+ac773 diff_record_core # [dec] docs/engine/vm-functions.md: records an object's core diff
+ac8ab diff_update_core # [dec] docs/engine/vm-functions.md: updates an existing core diff
+acb8c diff_apply_core # [dec] docs/engine/vm-functions.md: applies a core diff
+acdde diff_apply_phaser # [dec] docs/engine/vm-functions.md: applies a phaser diff
+aced6 diff_record_phaser # [dec] docs/engine/vm-functions.md: records a phaser diff
+ad042 diff_apply_screen # [dec] docs/engine/vm-functions.md: applies a screen-membership diff
+ad1a8 diff_remove_screen # [dec] docs/engine/vm-functions.md: removes an object's screen diff
+ad1e7 diff_add_object_to_screen # [dec] docs/engine/vm-functions.md: adds an object to a screen's list
+ad301 diff_record_screen_move # [dec] docs/engine/vm-functions.md: records moving an object between screens
+ad435 diff_record_startup # [dec] docs/engine/vm-functions.md: records a screen-startup/advice change
+ad6d4 diff_apply_startup # [dec] docs/engine/vm-functions.md: applies a screen-startup diff on entering
+ad79a diff_object_has_any # [dec] docs/engine/vm-functions.md: true if an object has any diff
+ad7e4 diff_find_screen # [dec] docs/engine/vm-functions.md: finds an object's screen diff
+ad823 diff_find_startup # [dec] docs/engine/vm-functions.md: finds a screen's startup diff
+ad84a diff_find # [dec] docs/engine/vm-functions.md: finds a diff by (object, kind)
+ad94e diff_save # [dec] docs/engine/vm-functions.md: writes objects, diffs, triggers and lists
+adf3d diff_write_list_member # [dec] docs/engine/vm-functions.md: writes one list member
+adfc6 diff_unload_before_load # [dec] docs/engine/vm-functions.md: unloads objects and the away team before a load
+ae294 diff_load # [dec] docs/engine/vm-functions.md: reads the chunks back and reloads
+af2cd diff_write_chain # [dec] docs/engine/vm-functions.md: writes the diff chain
+af53a diff_read_lists # [dec] docs/engine/vm-functions.md: reads team, inventory, stunned lists
+af75b diff_write_lists # [dec] docs/engine/vm-functions.md: writes the object lists
+af938 diff_fix_list_pointers # [dec] docs/engine/vm-functions.md: rebuilds list pointers after a load
+afc64 talk_show_line # [dec] docs/engine/vm-functions.md: shows one talk-string line in a bubble and waits
+afd5f talk_string # [dec] docs/engine/vm-functions.md: interprets an object's talk string
+
+# --- hot helpers named from their decompiled bodies (2026-12-13) ---
+1422c sttng_fatal_error         # [dec] calls 0x14178, puts(msg), then 0xb1bbd(code): prints a fatal message and exits (138 callers)
+12e60 config_error_exit_code    # [dec] returns -1; passed as the exit code with "Internal Error\n"
+27714 sprite_free               # [dec] (ptr, __FILE__, line): frees a block from the allocator pair of 0x276ec sprite_alloc
+279d0 util_free                 # [dec] one-line wrapper around the 0xb2ba2 free
+279a8 util_alloc_zeroed         # [dec] malloc(size) then memset 0 (size, __FILE__, line)
+279e0 util_alloc_zeroed_b       # [dec] identical body to util_alloc_zeroed (second copy for another translation unit)
+14a94 cpputils_fill_rect        # [dec] memset of each row of an 8-bit framebuffer (PTR_DAT_0010534c, pitch DAT_00105340): x1,y1,x2,y2,colour
+33d84 awayteam_save_draw_state  # [dec] copies DAT_001052f8, 10532e, 10532c, 10532d into the saved slots
+33db1 awayteam_restore_draw_state # [dec] inverse of 0x33d84
+33d12 awayteam_set_text_colors  # [inf] stores two bytes into DAT_0010532c/d, which 0x33d84 saves with the font pointer
+33dde awayteam_select_font      # [inf] low byte indexes the table at 0x1052fc into DAT_001052f8 (current font); high byte to DAT_0010532e
+345ba awayteam_update_span_bounds # [inf] per-row min/max x tables at 0x151380/0x152380 widened by a span (polygon/region edge tables)
+2b4c5 lists_push_front          # [dec] allocates a node (0x2b000), stores data at [0] and the old head at [2]
+2b4fa lists_append              # [dec] allocates a node, links it after the tail, returns the head
+2b5fd lists_for_each            # [dec] walks the chain calling a callback on each node
+2b76f lists_find_prev           # [inf] walks the chain until node->next == param_2
+21b52 resmgr_entry_ptr          # [dec] index bounds check ("Internal Error\n" via 0x1422c), returns the entry pointer from the offset table
+21655 resmgr_free               # [dec] null check then sprite_free(this, "..\\lib\\resmgr.cpp", 0x14a)
+22350 sounds_play_sample        # [dec] "Tried to play null sound ptr." (lib\sounds.cpp:0x2c5); stores the loop flag at +0x54 and switches on the sample state
+240f2 sprite_destroy           # [dec] "Couldn't find sprite to destroy" after searching the sprite table at 0x20fa18
+281dd util_random_below        # [dec] crt_rand scaled into 0..n via (r&0xff)*n+0x80>>8; "Rog was right, but... we will never see this."
+2b80e lists_find_node          # [dec] walks the chain until node->data == param_2, returns the node or 0
+2b68e lists_nth                # [dec] advances param_2 nodes along the chain, returns that node
+21b24 resmgr_free_entry_data   # [dec] resmgr_free of the buffer at +0xc (-2 header), returns the resource
+35a03 awayteam_dpmi_int31      # [dec] swi(0x31) DPMI call (carry flag = failure -> 0xffffffff); platform code (DOS only)
+9a789 sttng3d_alloc            # [dec] _ncalloc(size, 0xfd896), the 3DALLOC glue allocator (docs/sttng_ovl_internals.md: 0x9a789-0x9a8fb)
+34e62 awayteam_clip_rect_contains # [inf] tests two points against the clip rectangle DAT_00159518..0015951e
+23940 sounds_set_channel_mode  # [inf] bit 0/1 of param_2 select which of two sound globals (0x20f3dc / 0x15135c) get the mode and a start value (0 or 0x11)
+522e0 aststruc_free_buffer     # [dec] frees *s with sprite_free("..\astro\aststruc.cpp", 0x177), returns s (destructor shape)
+52370 aststruc_zero_b0         # [dec] 29-byte `return 0` frame; default component of the second triple in 0x51ad4
+52390 aststruc_zero_b1         # [dec] same, component 1
+523b0 aststruc_zero_b2         # [dec] same, component 2
+523d0 aststruc_zero_a0         # [dec] default component of the first triple in 0x51ad4
+523f0 aststruc_zero_a1         # [dec] same, component 1
+52410 aststruc_zero_a2         # [dec] same, component 2
+52430 aststruc_static_init     # [dec] calls 0x42e6c on the global at 0x2107b0 (zeroes two shorts); referenced from the start-up table at 0x189486
+# compile flags evidence [dec] 2026-12-13: Watcom 10.0a `-3s -od -s` + `int f(void){return 0;}` reproduces the 29-byte stubs at 0x52370.. except the epilogue (10.0a: leave c9; original: mov esp,ebp / pop ebp 89 ec 5d), i.e. the original used an older Watcom
+# [asm] -d2 is also required: the original passes arguments as `mov eax,[ebp+x]; push eax`, which 10.0a emits only with -d2 (otherwise `push [ebp+x]`)
+b774c cos                     # [asm] Watcom runtime: fld [esp+4]; call fcos stub 0xb770c (range reduction 0xb7720); result in edx:eax
+b775f sin                     # [asm] Watcom runtime: fld [esp+4]; call fsin stub 0xb7716; result in edx:eax
+9a62c bios_key_poll           # [asm] drains the INT 16h keyboard buffer, returns the last key or 0 (help module)
+9a660 bios_key_wait           # [asm] bios_key_poll in a loop until a key arrives
+42d34 phasanim_42d34          # [asm] real entry (push ebx/esi/edi/ebp); 0x42d20-0x42d33 is an address table Ghidra listed as FUN_00042d20 [data: fixups +1,+5,+9]
+18050 huft_build              # [asm] Info-ZIP inflate.c huft_build, byte-identical rebuild in trek/lib/inflate.cpp
+18714 huft_free               # [asm] Info-ZIP huft_free (sprite_free(p,"..\lib\inflate.cpp",583))
+18744 inflate_codes           # [asm] Info-ZIP inflate_codes
+18ca0 inflate_stored          # [asm] Info-ZIP inflate_stored (block type 0)
+18ee0 inflate_fixed           # [asm] Info-ZIP inflate_fixed (block type 1, fixed tables cached in fixed_tl/td)
+19024 inflate_dynamic         # [asm] Info-ZIP inflate_dynamic (block type 2), 0.90: register allocation differs
+19784 inflate_block           # [asm] Info-ZIP inflate_block
+198f4 inflate                 # [asm] Info-ZIP inflate: blocks until the last, returns 0 or an error code
+1995c inflate_free            # [asm] Info-ZIP inflate_free: frees the cached fixed Huffman tables
+15890 readbyte                # [asm] Info-ZIP readbyte: refills inbuf for NEXTBYTE (trek/lib/dounzip.cpp, byte-identical)
+15908 flush                   # [asm] Info-ZIP flush, here appending to the zip_load() block (byte-identical)
+14c48 zip_open                # [asm] opens STTNG.ZIP and reads its directory from <name>.dir into the ZipDir at 0x18aafc (trek/lib/dounzip.cpp)
+150d8 zip_close               # [asm] frees the inflate window, input buffer and entry table, closes the archive
+1520c zip_entry_path          # [asm] path of a loose file from its directory code (0x20.. CD, 0x40.. install directory)
+154bc zip_load                # [asm] reads a whole file (loose, stored or deflated) into a sprite_alloc block, name appended
+156d4 process_cdir_file_hdr   # [asm] Info-ZIP process_cdir_file_hdr, reduced to get_cdir_file_hdr
+15708 zip_extract             # [asm] Info-ZIP extract_or_test_member method switch: stored read / inflate()
+157bc readbuf                 # [asm] Info-ZIP readbuf
+15954 find_end_central_dir    # [asm] Info-ZIP find_end_central_dir (not called; Ghidra listed 0x15951 with 3 filler bytes)
+15cdc get_cdir_file_hdr       # [asm] Info-ZIP get_cdir_file_hdr (CREC_SIZE 42, PK_EOF 51)
+15e0c do_string               # [asm] Info-ZIP do_string with the LSEEK macro (INBUFSIZ 0x800, FILNAMSIZ 0x90)
+15f48 zip_hash                # [asm] sum of toupper(c)*position, & 0xffffff, % 0x1000
+15f90 zip_find                # [asm] hash lookup of a file name (stricmp)
+15fe0 zip_set_path            # [asm] stores the install directory in ZipDir::path
+1602c zip_add_entry           # [asm] appends a 32-byte ZipEntry (grows the table by 20%) and links it into its hash bucket
+162b0 zip_add_file            # [asm] adds a loose file (ZipName: 13-char name + directory code byte)
+1636c zip_fopen               # [asm] opens a file into one of 30 ZipOpen slots
+16500 zip_fclose              # [asm] closes a ZipOpen slot
+16594 zip_fseek               # [asm] moves a slot's read position
+165e0 zip_fread               # [asm] reads from a slot
+14bb0 makeword                # [asm] Info-ZIP makeword: little-endian ush from 2 bytes (cpputils)
+14bc4 makelong                # [asm] Info-ZIP makelong: little-endian ulg from 4 bytes (cpputils)
+a7748 object_alert_add          # [asm] trek/newobj/object.cpp (byte-identical): allocates a 0xc-byte ObjectAlert and links it on g_alerts (0x2115b4)
+a77b4 object_alert_free         # [asm] frees the alert list
+a780d object_test_flags         # [asm] finds an object by id and tests its flags against a mask
+a89cc object_nothing            # [asm] empty function, never called
+a89dd object_create             # [asm] allocates a zeroed 0x108-byte Object (tag "OBJECT", signature 0x424f214a) for an unused id
+a9143 object_any_has_flags      # [asm] true when any loaded object has the given flag bits
+a91a0 object_debug_message      # [asm] mono-window debug message
+ab1b7 object_has_flags          # [asm] object_find(id) then (flags & mask) ? 1 : 0; never called
+abca4 object_byte_1a            # [asm] returns byte +0x1a of a structure (the phaser beam's "still drawing" flag)
+abcc4 object_sprite_70          # [asm] returns the address of +0x70 of a sprite (its origin point)
+abce4 object_address_a8         # [asm] returns the address of +0xa8 of a structure
+3c405 awayteam_walk_to          # [inf] starts a walk of an away-team member to a {short x, y} point with an end-of-walk callback; 0 when already there (object_perform_action)
+3db6a awaycurs_set_busy         # [inf] shows/hides the busy cursor around the outermost object_perform_action
+3fa61 awaycurs_region_at        # [inf] (mode, x, y, &region, &scale): mode 1 enters the region at x,y; mode 2 returns its sprite scale (object_rebuild_presence)
+42e6c screen_point_ctor         # [asm] ScreenPoint constructor (phasanim), returns this; set_x 0x42df4, set_y 0x42dd8, get_x 0x42e30, get_y 0x42e10
+ad13a diff_screen_move_direction # [asm] -1/1/0: object's screen diff moved away from / to the screen; no caller
+afbf4 diff_run_triggers # [asm] trigger_tick(0), returns -1; no caller
+43235 astro_update_max_warp # [asm] max warp (state +0xc, hundredths) = 100 + 10 * damage_6f223(0), rounded to a tenth; 940 when out of range
+4aefd astro_compare_sector_depth # [asm] list comparator: orders by the int at +0x10, largest first
+4a141 astro_cell_offset # [asm] returns an AstroPoint's coordinates modulo 20 (struct return through ESI)
+4920b astro_selection_position # [asm] sets the course target (0x2102b0..b8, z/y/x) to the selected place's position (planet, moon or system station)
+480d3 astro_open_resources # [asm] opens astro.mrg (0x210670) and engine.spr (0x210674), indexes astro.mrg's entries (0x210668)
+5028f astro_origin_kind # [asm] kind of the origin location (0x20 system / 0x21 planet / 0x22 moon, -1 none) and astro_50a58(&0x21035c)
+5013f astro_set_moving # [asm] sets ast_stat.moving (+0xc); starting clears the origin and the progress, stopping clears speed and the destination name
+4a23f astro_draw_planet_image # [asm] redraws the fractal planet picture (0x21035c) at 0x8c,0xb0 when the (type, seed) pair changes
+4e329 astro_location_name # [asm] writes an AstroLocation's name (moon, system station, "Asteroid belt", planet, system, open-space station)
+437d3 astro_idle_tick # [asm] astrogation idle: spins the space view (AstroScreen +0x88..+0x92), redraws, runs triggers/bridge once per pass
+43a75 astro_tab_clicked # [asm] screen-tab callback: which_screen = tab+0xc, draws that view, returns -2
+440d7 astro_cursor_next_x # [asm] grid cursor x+1 (space 0..7 at 0x210298, sector 0..19 at 0x2102a4)
+441d5 astro_cursor_next_y # [asm]
+442d3 astro_cursor_next_z # [asm]
+44156 astro_cursor_prev_x # [asm]
+44254 astro_cursor_prev_y # [asm]
+44352 astro_cursor_prev_z # [asm]
+4629e astro_engage # [asm] "engage": origin = current position, start time, speed (warp/impulse), distance (0x210280 km, 0x210288 units), duration in days (min 25 warp / 8.5 impulse) to ast_stat+4, distance to +0x240, astro_set_moving(1); under way -> astro_44880
+4f116 astro_build_system_boxes # [asm] new[]s the system view click boxes (AstroBox 0x20, typesig 0x508ec) per planet/moon/station/ring, filter 0x2102cc, clears selection if unmatched
+50af0 AstroBox::~AstroBox # [asm] inline empty destructor emitted after astro.cpp code (comdat)
+508ec astro_AstroBox_typesig # [data] Watcom __typesig: ctor 0x51f64, dtor 0x50af0, size 0x20
+4ebee astro_build_sector_boxes # [asm] new[]s the sector view click boxes: scanned systems (sized by star_class/10), scanned bodies, stations; moves/clears the selection
+50b0c AstroCoordPair::~AstroCoordPair # [asm] inline empty destructor (comdat after astro.cpp code), called (this,0) at scope end
+49b40 astro_find_at_point # [asm] finds the known (body-state bit 0) system, body or station of loc->sector at point (x,y,z); stores its index in the AstroLocation
+4fe29 astro_journey_tick # [asm] journey tick: progress = elapsed/journey_total; interpolates the ship position; on arrival destination->origin, stops, enables trigger 8 (kind 0x83) or 10 (planet); updates object 0x5f0100
+4fd19 astro_limit_speed # [asm] during a journey: if speed > max warp, lower to max warp (-25 above 1.25), voice fe090090 and re-engage; at warp with max 1.00: voice cm_258 and stop (returns 0)
+4f6f4 astro_box_at # [asm] index of the astrogation click box whose centred w x h rectangle contains (x,y), or -1
+4dba6 astro_box_of # [asm] index of the click box for an AstroLocation (by system [+planet/moon/station in the system view], station or body), or -1
+505e4 astro_mark_body # [asm] g_body_states[table_0x15a178[i]] |= 0x10
+5060d astro_at_location # [asm] 1 unless space cell (x,y,z) is a known place (table 0x159f38, 23 x 0x10) with a planet other than the ship origin planet
+4dd14 astro_place_kind # [asm] kind code of an AstroLocation: -1 no planet, 0x22 moon, system byte +0x23 station, 0x47 body, 0x21 planet
+4ddc1 astro_place_size # [asm] short: size (g_planet_sizes index) of the planet/moon at an AstroLocation; generates the planets
+4dea8 astro_place_picture # [asm] long: picture number (+8) of the planet/moon at an AstroLocation, for astro_draw_planet_image
+43fdc astro_cursor_moved # [asm] after a cursor move: select the sector of the space cell (space view) or the known place at the sector-cell point (astro_find_at_point); redraw
+49d90 astro_selection_kind # [asm] short: kind byte (+6) of the selected system/station/body, 0x90 for a special selection, else -1
+44776 astro_sensor_entry # [asm] adds the sensor entry of an AstroLocation to a window, unless it equals g_skip_loc (0x210310), which is then cleared
+4cd7f astro_draw_station_panel # [asm] draws the selected station picture (by kind 0x80/0x81/0x82) and name
+54b5c astgrid_54b5c # [asm] (short x, short y, char *text): both coordinates pushed as short at every astro call site
+481fb astro_close_resources # [asm] delete astro.mrg (MrgFile, dtor 0x21b24), delete engine.spr (Sprite), util_free(0x210668)
+4f7ec astro_set_ship_place # [asm] g_ship_place = the known place (0x159f38 table) whose space cell matches
+4a1b3 astro_point_key # [asm] double (a*3600 + b*60 + c) * 10000 / 3600, 0 for (0,0,0); called with a system point as (z, y, x)
+21b24 MrgFile::~MrgFile # [asm] destructor (resmgr_free_entry_data), called (this, 0) by delete
+45e3d astro_draw_speed # [asm] draws "%.1f" warp/100 at x 0x1a9 or "%d%%" impulse*10 at x 0x242
+48ec6 astro_sector_name # [asm] char*: n-th name of sector.ast (loaded once into 0x210330; CR/LF become NUL, entries separated by 2 NULs)
+4a040 astro_update_travel_time # [asm] travel-time parts at the current speed (viewscr_63a60) and screen +0x38/+0x3c (viewscr_63cf7/63d3a); marks panel dirty
+4618c astro_can_engage # [asm] char: 0 with no distance (click), warp above max (lowered; voice fe090090/cm_258), impulse beyond 512000 km (fe090092/fe0900c2)
+4465e astro_close_course_panel # [asm] hides engine.spr, deletes course windows 0x210678/0x21067c (NewwinsWindow dtor 0x1af91), panel 0, redraw; returns -1
+45f25 astro_speed_up # [asm] speed-up button repeat: accelerating delay 100->24 (0x15a0f8, last 0x210768); +0.1 warp / +10% impulse (x3 at full rate), limits 9.9 / 100%
+4605a astro_speed_down # [asm] speed-down twin of astro_speed_up; limits warp 1 / 10%
+1af91 NewwinsWindow::~NewwinsWindow # [asm] newwins window destructor, called (this,0) by delete
+4df8b astro_draw_cursor_cell # [asm] redraws the cursor-cell readout (space_cell or sector_cell, %02d)
+4e115 astro_draw_ship_cell # [asm] redraws the ship-cell readout (current_space / 20 or % 20)
+4cecc astro_draw_course_line # [asm] space view: grid projection, grid, bodies, line ship sector -> cursor cell
+50b28 screen_point_ctor_xy # [asm] ScreenPoint(short x, short y), returns this
+53df1 astgrid_set_view # [dec] projection: azimuth/elevation degrees, origin AstroPoint*, centre ScreenPoint&, scale
+53f9c astgrid_project # [dec] projects AstroPoint (by value) to ScreenPoint&
+34e62 draw_line # [asm] clipped line (x1,y1,x2,y2,colour), lowlevel.asm
+49e6a astro_update_distance # [asm] distance ship -> cursor cell (units and km) into g_astro_screen +0x28/+0x30
+443fd astro_map_clicked # [asm] map click: space cell / click box selection, refresh selection, distance, travel time
+5036d astro_pick_remark # [asm] crew remark on an astrogation event: disables place triggers 0xd0+i, enables a random one from the event table
+47639 astro_create_windows # [asm] builds the astrogation child windows (tabs, panels, arrows, speed, course)
+44880 astro_plot_course # [asm] sets course for g_selected: name, route, AstroCourse record, ast_stat journey, sensor entry
+5223d AstroCourse::AstroCourse # [asm] course record ctor (name, from, to, long, long, sector, kind, system, planet, flag, c), 0x30 bytes
+51b81 AstroCoordPair::set # [asm] sets the six shorts
+4d05f astro_draw_space_map # [asm] space view with systems shown: projects every click box (system/station/body/object) to the screen, draws dots, rings and object names; else astro_draw_course_line
+42d20 ScreenPoint_typesig # [asm] Watcom array type signature of ScreenPoint (4 bytes, ctor 0x42e6c), passed to the array constructor runtime_b7100 [replaces the FUN_00042d20 note]
+b7100 __wcpp_2_ctor_array_ # [asm] Constructs an array using the supplied Watcom type signature.
+b595a abs # [asm] Watcom signed integer absolute value.
+43cf0 astro_rotate_clicked # [asm] space-view rotate buttons: 0/1 elevation +-3, 2/3 azimuth +-3 (double click within 0x3c starts a spin), 4 stop/reset to (3,6)
+48f70 astro_selection_to_cursor # [asm] cursor onto the selection: space_cell via universe_5b9c7, sector_cell = position mod 20, selected_sector; voices scanned bodies of type A/B/D/E
+4a388 astro_draw_cursor_cube # [asm] space view: cursor cell as a projected cube (12 edges, colour 0x8a) plus its x/y/z digits
+45a23 astro_display_clicked # [asm] display panel buttons: 0/1 show_features 2/1, 2-6 allegiance filters (show_systems), 7/8 show_features 4/8; rebuilds boxes, lights button, voice line
+4f88f astro_ship_text # [asm] sensor text of a ship in open space: name, position, destination (system/body/station at that point, else position); univrtns_cvt_string
+5e609 universe_sector_of # [asm] sector index of a galaxy position (AstroPoint by value) [inf from astro_ship_text]
+4aa60 astro_draw_distance_line # [asm] space view: ship->cursor line (0x90) with '%.3lf LY' label; ship marker; when moving, course line (0xa7) to destination + name
+49335 astro_draw_info_panel # [asm] info panel: selection name (+class), description lines from universe text builders
+4c29a astro_draw_system_view # [asm] system view: star picture, planets/moons/stations with names, magnitude/class text (trek/astro/astro.cpp 0.998)
+4688e astro_open_course_panel # [asm] opens the course panel window (NewwinsWindow + NewwinsButtons) for a plotted course
+46d4d astro_open_display_panel # [asm] opens the display-filter panel window (WinHandler list) when none is open
+4828f astro_run # [asm] astrogation screen entry (sector, system, planet, moon, station, body); called by main_loop 0x133ed
+1ae45 NewwinsWindow_ctor # [asm] NewwinsWindow::NewwinsWindow(parent, left, top, right, bottom, flags), 0x38 bytes; also GameWindow
+1c959 NewwinsButton_ctor # [asm] NewwinsButton::NewwinsButton(parent, l, t, r, b, up, down, off, callback), 0x4c bytes
+276ec sprite_alloc # [asm] sprite_alloc(size, tag, file, line): tagged zeroed allocation
+21bab file_exists # [asm] main_loop 0x13291: tests "savegame.0" before write_savegame
+22828 ui_reset # [asm] main_loop 0x132be/0x1360b with &DAT_000f0872 / 0f0873 (name from trek/main/shiploop.cpp)
+237a0 ui_set_mask # [asm] main_loop 0x132cb, arg 0x7fff (name from shiploop.cpp)
+3d791 input_pending # [asm] main_loop 0x132d5: polled until <= 0 (name from shiploop.cpp)
+124b8 sprite_show # [asm] main_loop 0x13283: shows the bridge title sprite (0x210960)
+b1b79 srand # [asm] runtime: seed from time() in main_loop 0x13208 (not matched by libmatch: too short)
+b0b03 sprintf # [asm] clib3s sprintf (libmatch: module sprintf at 0xb0aec, public +0x17)
+b1595 stat # [asm] clib3s stat (libmatch: module stat at 0xb1582, public +0x13)
+b2e51 dpmi_lock_region # [dec] DPMI int31 ax=0600 lock linear region (addr, size); true on success
+b2ed1 dpmi_unlock_region # [dec] DPMI int31 ax=0601 unlock linear region (addr, size)
+b2f51 fvf_lock_memory # [dec] locks the FVF codec code (b4cf0, e3870, e38a0, e4130, e5740) and tables (16d25c, 17139d, 177180, 17cf40) once; flag 0x168a50
+b30c0 fvf_unlock_memory # [dec] undoes fvf_lock_memory
+b3248 svga_select_bank_switch # [dec] chipset id -> bank-switch routine (e8190..e83ec), name string at 0x21170c (ET3000/Paradise/Video 7/VGA Wonder/ET4000/TRIDENT/Vesa/Cirrus Logic/Oak/S3/Qvision/Ahead/Weitek/Advance/Ncr/Ibm Xga), routine at 0x211708
+b350b vesa_get_mode_info # [dec] VESA 4F01 through DPMI real-mode int (b6eee); sets window granularity shift 0x186975 and window A/B usable 0x186973/4
+b41f0 fvf_open # [dec] allocates the codec context (0x88 bytes, ptr 0x2117f8) from the 0x1c-byte settings: two 64000-byte luma buffers, two 32000-byte colour planes (colour only), RGB555 inverse table 0x8010 (CLUT only), palette copy, 0x8000 work buffer; DPMI-locks each; sets up palette, blitter, block tables
+b4820 fvf_set_grey_palette # [dec] 64-step grey ramp into the DAC at the given first index (greyscale CLUT mode)
+b4890 fvf_build_block_offsets # [dec] fills the luma (4x4) and colour-plane block offset tables, full then half-resolution rows
+b4aa0 fvf_fill_luma_offsets # [dec] helper of fvf_build_block_offsets: luma block offsets (pattern tables 0x168a54/0x168a64)
+b4b70 fvf_fill_colour_offsets # [dec] helper of fvf_build_block_offsets: colour-plane block offsets (pattern tables 0x168a74/0x168a84)
+b4c60 fvf_close # [dec] fvf_free, returns 0
+b4c70 fvf_free # [dec] frees every allocation of the context (count +0x7a), DPMI-unlocks the regions (c34aa), frees settings and context
+b4cf0 fvf_decode_frame # [dec] one FVF video chunk: palette swap (e38a0 + e3870, pages +0x7e/+0x80), decode (e5740; 15 more passes when chunk flag bit 0), present (e4130)
+e3870 fvf_set_dac # [asm] VGA DAC write (rgb, first, count) via ports 3c8/3c9
+e38a0 fvf_build_inverse_palette # [asm] 32K RGB555 -> palette index table by flood fill from the palette keys (0x16d054); returns nonzero on failure
+e40be fvf_palette_keys # [asm] palette entries -> RGB555 keys (0x16d034/0x16d044/0x16d04c/0x16d050)
+e4130 fvf_present # [asm] copies changed blocks to the screen (A000 window), replans banks (e41f2) on a size change
+e41f2 fvf_plan_banks # [asm] splits the 320x200 frame into SVGA bank windows (tables 0x1712a0..0x1712bc)
+e43ae fvf_clear_block_status # [asm] zeroes the 6000-byte block status table 0x185140
+e43c5 fvf_blit_blocks # [asm] walks block status, calls the blitter from table 0x171310[(mode<<3)|format] per changed block, bank callback 0x16d27c
+e4602 fvf_blit_clut8 # [asm] colour -> 8-bit CLUT through the RGB555 inverse table (fs)
+e4726 fvf_blit_rgb15 # [asm] colour -> 15-bit (format 1)
+e484e fvf_blit_bgr15 # [asm] colour -> 15-bit, colour planes swapped (format 2) [inf: R/B order]
+e4976 fvf_blit_rgb16 # [asm] colour -> 16-bit (format 3)
+e4a98 fvf_blit_bgr16 # [asm] colour -> 16-bit, planes swapped (format 4)
+e4bba fvf_blit_rgb24 # [asm] colour -> 24-bit (format 5)
+e4cb6 fvf_blit_bgr24 # [asm] colour -> 24-bit, planes swapped (format 6)
+e4db2 fvf_blit_clut8_half # [asm] half-size colour blitters (mode bit 0): clut8
+e4e6a fvf_blit_rgb15_half # [asm]
+e4f1e fvf_blit_bgr15_half # [asm]
+e4fd2 fvf_blit_rgb16_half # [asm]
+e5080 fvf_blit_bgr16_half # [asm]
+e512e fvf_blit_rgb24_half # [asm]
+e51a2 fvf_blit_bgr24_half # [asm]
+e5216 fvf_blit_grey_clut8 # [asm] greyscale (luma only, mode bit 1) blitters; grey base 0x16d278
+e527f fvf_blit_grey15 # [asm] formats 1 and 2
+e5392 fvf_blit_grey16 # [asm] formats 3 and 4
+e54bd fvf_blit_grey24 # [asm] formats 5 and 6
+e5594 fvf_blit_grey_clut8_half # [asm]
+e55f7 fvf_blit_grey15_half # [asm]
+e566a fvf_blit_grey16_half # [asm]
+e56e9 fvf_blit_grey24_half # [asm]
+e5740 fvf_decode_planes # [asm] decodes one frame's block stream: opcode&7 through jump table 0x1868b0 (handlers e5b09 e5812 e590f e5a0c e5c06 e5ca2 e5d88 e5ddd), luma blocks then colour (end 0x1713b0)
+e7f52 fvf_decode_runs # [asm] part of fvf_decode_planes: unchanged/displaced block runs
+e80a0 fvf_decode_plane_end # [asm] part of fvf_decode_planes: next plane
+e80cc fvf_decode_next_op # [asm] part of fvf_decode_planes: common tail of every opcode handler (0x1713a6 counter)
+e8190 svga_bank_weitek # [asm] bank switch routines selected by svga_select_bank_switch (b3248)
+e81a9 svga_bank_paradise # [asm] also Cirrus Logic
+e820b svga_bank_ati # [asm] VGA Wonder
+e8233 svga_bank_trident # [asm]
+e826a svga_bank_ncr # [asm]
+e828d svga_bank_video7 # [asm]
+e82e2 svga_bank_tseng # [asm] ET3000/ET4000 (port 3cd)
+e82f9 svga_bank_s3 # [asm]
+e8347 svga_bank_ahead # [asm]
+e8373 svga_bank_advance # [asm]
+e83a4 svga_bank_oak # [asm]
+e83c5 svga_bank_qvision # [asm]
+e83ec svga_bank_vesa # [asm] VESA 4F05 window control, granularity shift 0x186975
+e8560 fvf_setup_output # [asm] from the settings: blitter index 0x16d274, grey base 0x16d278, bytes per pixel 0x16d26c (table 0x1876ab), pitch 0x16d284, plane count 0x1713a4
+e87ef fvf_build_modifier_table # [asm] 256-entry clamp/brightness modifier table
+e8859 fvf_build_block_table # [asm] fills the block offset table 0x17cf40 (320x200, step 2)
+c33e0 dpmi_lock_regions # [dec] (count, FvfRegion*) DPMI-locks each 12-byte region {addr,size,flags}; nonzero on success (fvf_open)
+c34aa dpmi_unlock_regions # [dec] (count, FvfRegion*) undoes dpmi_lock_regions (fvf_free)
+178b8 fvf_locked_alloc # [dec] fvfaudio.cpp: calloc(size+4) with the size in front, DPMI-locked; the fvf C layer passes a second tag argument 0-9
+178ec fvf_locked_free # [dec] fvfaudio.cpp: unlock + free of fvf_locked_alloc
+b7ee8 angle_to_radians # [asm] 14-bit angle (0x4000 = 360 deg) * 2pi/0x4000; trek/3d/math3d.c
+b7f00 angle_to_degrees # [asm] 14-bit angle * 360/0x4000
+b7f60 atan_ratio # [asm] atan(y/x) for 0<=y,x as 0..0x1000: t=0x4000*ratio, (t+(0x4000-t)*t/0xb400)>>3
+b8004 sin_cos # [asm] sin and cos of a 14-bit angle from the quarter-wave cosine table 0x168ac8 (8.24)
+b80bc angle_atan2 # [asm] atan2(y, x) as a 14-bit angle
+b81ec vec_distance # [asm] distance between two float[3]
+b8228 vec_length # [asm] length of a float[3]
+b8250 vec_normalize # [asm] unit vector (double length), zero vector copied
+b82c0 euler_to_matrix # [asm] 3x3 rotation matrix from three 14-bit angles
+b83b8 euler_to_matrix_zxy # [asm] camera rotation: inverse of euler_to_matrix (angles negated, opposite order)
+b84b8 vec_mul_matrix # [asm] out = v * M (row vector times 3x3)
+b94d0 camera_matrix # [asm] -> g_view_matrix 0x211e94
+b94d8 camera_set_angles_only # [asm] store camera angles 0x211f1c/28/24 (masked 0x3fff)
+b968c camera_get_position # [asm] world (x,y,z) from renderer (x,-z,y) at 0x211f2c
+b96b0 camera_set_position # [asm] world (x,y,z) -> renderer (x,-z,y) at 0x211f2c
+b96f8 camera_set_angles # [asm] store angles and rebuild g_view_matrix via euler_to_matrix_zxy
+b322b fvflock_dead_b322b # [asm] returns 1; no callers or references: dead code in the FVF DPMI/chipset unit (Watcom C 9.5)
+b8510 mat_mul # [asm] out = a * b, 3x3 float matrices
+b884c vec_dot_sign # [asm] sign test of a dot product (3d/math3d.c)
+b88a8 vec_mul_matrix_n # [asm] n row vectors times a 3x3 matrix
+b8910 matrix_get # [asm] copy the current transform g_matrix (0x211e34, 12 floats) out
+b8934 matrix_load # [asm] load 12 floats into the current transform g_matrix
+b8958 matrix_push # [asm] push g_matrix onto g_matrix_stack 0x211834 (32 deep, depth 0x16cacc); overflow prints and exits
+b89dc matrix_pop # [asm] pop g_matrix_stack into g_matrix
+b8a24 transform_points # [asm] n points through g_matrix (3x3 + translation)
+b8ab8 transform_point # [asm] one point through g_matrix (3x3 + translation m[9..11])
+b8ddc matrix_identity # [asm] g_matrix = identity, zero translation
+b8e30 matrix_translate # [asm] add to g_matrix translation m[9..11]
+b8e64 matrix_scale # [asm] scale g_matrix
+b8f30 rotate_axis # [asm] rotate g_matrix by an angle about the axes in a mask (1 x, 2 y, 4 z; jump table 0xb8f14)
+b922c rotate_x # [asm] g_matrix rows (y,z) -> (y c - z s, z c + y s)
+b9304 rotate_y # [asm] g_matrix rows (x,z) -> (x c + z s, z c - x s)
+b93f0 rotate_z # [asm] g_matrix rows (x,y) -> (x c - y s, y c + x s)
+b1809 strnicmp # [asm] Watcom runtime strnicmp(a, b, n) (lowercases A-Z both sides)
+b9504 viewport_update # [asm] Fit the clip rectangle to 16 x 4 pixels and derive the render buffer from it (see the file comment). (trek/3d/camera.c)
+b966c camera_set_scale # [asm] Set the render scale (0 full, 1 half on every other line, 2 half) and rebuild the viewport and projection. (trek/3d/camera.c)
+b9744 viewport_set # [asm] Set the viewport from fractions of the screen (x0, y0 inclusive, x1, y1 exclusive; cx, cy the view axis) and the field of view. (trek/3d/camera.c)
+b97dc viewport_get # [asm] The viewport as fractions of the screen, the inverse of viewport_set. (trek/3d/camera.c)
+b9860 viewport_set_frac # [asm] viewport_set without changing the field of view. (trek/3d/camera.c)
+b98e8 viewport_get_rect # [asm] The viewport in screen pixels (inclusive). (trek/3d/camera.c)
+b992c viewport_set_rect # [asm] Set the viewport in screen pixels (inclusive), clipped to the screen and put in order. (trek/3d/camera.c)
+b99b4 camera_set_fov # [asm] Set the field of view (a 14-bit angle across the render buffer's width) and derive the projection scales and the frustum edges at unit depth. (trek/3d/camera.c)
+b9b74 camera_get_fov # [asm] The field of view. (trek/3d/camera.c)
+b77d0 matrix_from_dir # [asm] Rotation matrix for a view along a direction: pitch from asin of its y, heading from its x and z, then matrix_from_dir_up with the heading-and-pitch matrix's ow (trek/3d/math3d.c)
+b79a8 matrix_to_euler # [asm] The three 14-bit angles of a rotation matrix, the inverse of euler_to_matrix_zxy's product (each angle comes back negated). A zero cos(b) (looking straight up o (trek/3d/math3d.c)
+b7bf0 matrix_from_dir_up # [asm] Rotation matrix looking along dir with up as near to up as it can be: first a matrix whose third row is dir (rotated about x, then y), then a roll about its z t (trek/3d/math3d.c)
+b9b80 dirty_reset # [asm] Empty the dirty rectangle. (trek/3d/load3d.c)
+b9bb0 dirty_add_vertices # [asm] Grow the dirty rectangle over n screen vertices. (trek/3d/load3d.c)
+b9c28 texture_load # [asm] Load a texture file and put it on g_textures. (trek/3d/load3d.c)
+b9dc8 texture_attach # [asm] Load a material's texture, sharing one already loaded from the same file. The first palette read is kept in model->palette (later ones are freed). On failure m- (trek/3d/load3d.c)
+b9fac texture_set_dir # [asm] Set the directory textures are looked up in first. (trek/3d/load3d.c)
+b9fc0 depth_fade # [asm] Depth fade of a camera-space point: 0 up to g_fade_near, 0x10000 from g_fade_far, linear between (16.16). (trek/3d/load3d.c)
+ba034 depth_fade_set # [asm] Set the depth-fade range. (trek/3d/load3d.c)
+ba05c object_set_dir # [asm] Set the directory models are looked up in. (trek/3d/load3d.c)
+ba070 lib3d_reset # [asm] Forget every loaded texture and model list (without freeing them), then reset 0xc8670's state. (trek/3d/load3d.c)
+ba098 lib3d_free_all # [asm] Free every loaded block, model, material file, shared texture and texture record. (trek/3d/load3d.c)
+ba220 object_list_load # [asm] Load an object-list file (from the models' directory, then as named) and each object's model and materials. The list is kept on g_lib3d_blocks. A missing file o (trek/3d/load3d.c)
+ba3e4 object_list_free # [asm] Release an object list's models and drop it from g_lib3d_blocks (the list itself is not freed). (trek/3d/load3d.c)
+ba444 block_add # [asm] Put a block on g_lib3d_blocks (lib3d_free_all frees it). No memory is fatal. (trek/3d/load3d.c)
+ba4a4 model_load # [asm] Load a model (a .3dv file) from the models' directory, or share the one already loaded under that name. Format [asm]: int size, short version (110, "v 1.10"), s (trek/3d/load3d.c)
+ba96c model_release # [asm] Drop one use of a model: free it (and its g_models entry) when no other user is left. (trek/3d/load3d.c)
+ba9f4 model_add # [asm] Put a loaded model on g_models under its name. No memory is fatal. (trek/3d/load3d.c)
+baa70 model_find # [asm] The loaded model of that name, or 0. (trek/3d/load3d.c)
+baaa0 model_free # [asm] Free a model outright. (trek/3d/load3d.c)
+baacc material_load # [asm] Load a model's material file (from the models' directory), or share the one already loaded, and attach each material's texture. Format [asm]: int size, int coun (trek/3d/load3d.c)
+bb0a0 material_lib_release # [asm] Drop one use of a material file: free its materials' textures, the materials and the entry when no other user is left. (trek/3d/load3d.c)
+bb140 material_lib_add # [asm] Put a loaded material file on g_material_libs. No memory is fatal. (trek/3d/load3d.c)
+bb1c4 material_lib_find # [asm] The loaded material file of that name, or 0. (trek/3d/load3d.c)
+bb1f4 materials_free # [asm] Release count materials' textures and free the array. (trek/3d/load3d.c)
+bb230 model_material_bitmap # [asm] The bitmap of a model's material i. (trek/3d/load3d.c)
+bb24c model_material_set_texture # [asm] Give a model's material i the texture t (sharing it by path) if the material is textured. (trek/3d/load3d.c)
+bb2b8 texture_share # [asm] Give m the texture already loaded from path, if any. (trek/3d/load3d.c)
+bb2fc bitmap_release # [asm] Drop one use of a shared texture's bitmap: free it (and its entry) when no other user is left. (trek/3d/load3d.c)
+bb384 shared_texture_add # [asm] Put a texture's bitmap on g_shared_textures under its path. No memory is fatal. (trek/3d/load3d.c)
+bb400 shared_texture_find # [asm] The shared texture loaded from path, or 0. (trek/3d/load3d.c)
+bb430 bitmap_free # [asm] Free a bitmap and its pixels. (trek/3d/load3d.c)
+bb45c render_flags_toggle # [asm] Toggle render flags. (trek/3d/load3d.c)
+bb468 render_flags_clear # [asm] Clear render flags. (trek/3d/load3d.c)
+bb480 render_flags_set # [asm] Set render flags. (trek/3d/load3d.c)
+bb48c render_flags_load # [asm] Replace the render flags. (trek/3d/load3d.c)
+bb498 model_flag_set # [asm] Mark polygon i of a model (its flag byte set to 1). (trek/3d/load3d.c)
+bb4cc model_flag_clear # [asm] Clear polygon i's flag: 0 for an ordinary model; a billboard's flag is set to 1 (as the original does). (trek/3d/load3d.c)
+bb504 object_draw # [asm] Draw an object: place it relative to the camera, build its rotation, pick the level of detail for its distance and draw that model if its centre is visible. (trek/3d/load3d.c)
+bb638 vec_from_renderer # [asm] Renderer axes (x, -z, y) to world axes. (trek/3d/load3d.c)
+bb658 vec_to_renderer # [asm] World axes to renderer axes (x, -z, y). (trek/3d/load3d.c)
+bb678 object_get_angles # [asm] An object's angles. (trek/3d/load3d.c)
+bb69c object_set_angles # [asm] Set an object's angles (masked to 14 bits). (trek/3d/load3d.c)
+bb6c8 mesh_transform # [asm] Transform a mesh's points by the current object into g_xverts (camera space) and project them. A billboard (negative count) is first turned to face the camera. (trek/3d/load3d.c)
+bb74c mesh_transform_used # [asm] mesh_transform for the vertices marked in g_vert_used only. (trek/3d/load3d.c)
+bb7ec model_draw # [asm] Draw a model: per part, cull faces, transform the used vertices and draw by part type. (trek/3d/load3d.c)
+bb938 part_cull # [asm] Classify a part's faces front/back/hidden against the camera into g_face_vis and mark the vertices shown faces use. (trek/3d/load3d.c)
+bbbe8 part_draw # [asm] Draw a part's shown faces: gather each into g_poly_verts/g_clip_verts with its material's shading (texel, fade, light), reject or clip against the frustum, fill. (trek/3d/load3d.c)
+bc8e8 poly_flush # [asm] Draw the polygon gathered in g_poly_verts with g_poly_kind's shading (as part_draw does a face). (trek/3d/load3d.c)
+bcbd0 zbuf_set_limit # [asm] Set g_zbuf_limit (quarter-size per-pixel buffer when over 1,000,000 bytes). (trek/3d/render.c)
+bcbdc lib3d_init # [asm] Start the renderer: 64 KB work buffer, per-pixel buffer, reset loaders and draw flags; 1 on no memory. (trek/3d/render.c)
+bcc68 zbuf_alloc # [asm] Size the per-pixel buffer (4 bytes a pixel) to the screen and hand it to the fillers; 1 on no memory. (trek/3d/render.c)
+bccf8 lib3d_shutdown # [asm] Free the renderer's buffers and everything loaded. (trek/3d/render.c)
+bcd34 lib3d_frame_begin # [asm] Zero the face counters and the per-row flags. (trek/3d/render.c)
+bcd68 lib3d_bcd68 # [asm] Calls 0xbdc60. (trek/3d/render.c)
+bcd70 lib3d_bcd70 # [asm] Polygon fan filler with z-buffer; sets up each triangle and calls lib3d_bde24 for its rows. (trek/3d/render.c)
+bceb8 lib3d_bceb8 # [asm] Polygon fan filler without z-buffer; calls lib3d_be0ac for the rows. (trek/3d/render.c)
+bcfc8 tri_setup # [asm] Sort a triangle's vertices by y then x; compute edge deltas, cross product and 1/cross. (trek/3d/render.c)
+bd12c tri_gradients # [asm] Switch on fill mode: compute z/light/fade/uv gradients for the triangle. (trek/3d/render.c)
+bd1d8 tri_edges # [asm] Initial edge x positions and slopes (16.16) for the long and short edges. (trek/3d/render.c)
+bd2a4 tri_grad_z # [asm] Depth gradient across the triangle. (trek/3d/render.c)
+bd394 tri_grad_light # [asm] Light-level gradient; selects rows of g_light_tables 0x24e384. (trek/3d/render.c)
+bd488 tri_grad_fade # [asm] Depth-fade gradient; selects rows of g_fade_tables 0x23c784. (trek/3d/render.c)
+bd58c tri_grad_uv # [asm] Texture u/v gradients; folds v*width into one texel step. (trek/3d/render.c)
+bd7e8 grad_store # [asm] Store a 16.16 gradient as 64-bit dx and edge steps (Fix64). (trek/3d/render.c)
+bd8b0 light_set_colour # [asm] (trek/3d/light.c)
+bd8f0 light_set_ambient # [asm] (trek/3d/light.c)
+bd8fc light_add_dir # [asm] (trek/3d/light.c)
+bd968 light_add_point # [asm] (trek/3d/light.c)
+bd9bc lights_reset # [asm] (trek/3d/light.c)
+bd9d4 lights_to_object # [asm] (trek/3d/light.c)
+bda58 lights_to_world # [asm] (trek/3d/light.c)
+bdac4 light_colour # [asm] (trek/3d/light.c)
+bdbd0 light_level # [asm] (trek/3d/light.c)
+bdc60 screen_double # [asm] Double the half-size view in place; blends the between pixels through 0x250484. (trek/3d/raster.c)
+bde24 fill_rows_z # [asm] Set the span globals and run the span routine (per-pixel buffer tables 0x1888ac-0x188aec). (trek/3d/raster.c)
+be0ac fill_rows # [asm] As fill_rows_z without the per-pixel buffer (tables 0x188bac-0x188dec). (trek/3d/raster.c)
+be304 edge_step_r # [asm] Next triangle row, middle vertex on the right; 0 when done. (trek/3d/raster.c)
+be3a8 edge_step_l # [asm] Next triangle row, middle vertex on the left. (trek/3d/raster.c)
+be43c edge_step_rz # [asm] edge_step_r with depth. (trek/3d/raster.c)
+be504 edge_step_lz # [asm] edge_step_l with depth. (trek/3d/raster.c)
+be5c8 left_switch_ulf # [asm] Lower left edge: texture, light, fade from the middle vertex. (trek/3d/raster.c)
+be660 left_switch_ul # [asm] Lower left edge: texture, light. (trek/3d/raster.c)
+be6d8 left_switch_uf # [asm] Lower left edge: texture, fade. (trek/3d/raster.c)
+be758 left_switch_u # [asm] Lower left edge: texture. (trek/3d/raster.c)
+be7b8 left_switch_lf # [asm] Lower left edge: light, fade. (trek/3d/raster.c)
+be7fc left_switch_l # [asm] Lower left edge: light. (trek/3d/raster.c)
+be820 left_switch # [asm] Lower left edge: flat. (trek/3d/raster.c)
+be82c left_step_lfu # [asm] Step light, fade, texture down the left edge. (trek/3d/raster.c)
+be8a0 left_step_lu # [asm] Step light, texture. (trek/3d/raster.c)
+be8f4 left_step_fu # [asm] Step fade, texture. (trek/3d/raster.c)
+be94c left_step_u # [asm] Step texture. (trek/3d/raster.c)
+be984 left_step_fl # [asm] Step fade, light. (trek/3d/raster.c)
+be9c8 left_step_l # [asm] Step light. (trek/3d/raster.c)
+be9ec left_step # [asm] Flat: nothing. (trek/3d/raster.c)
+be9f0 image_free # [asm] Free an image_load result: 0 all, 1 pixels, 2 palette. (trek/3d/image.c)
+bea5c image_load # [asm] Load .IMG/.LBM/.PCX by extension into width/height/palette/pixels. (trek/3d/image.c)
+beb60 image_get_ext # [asm] Copy a path extension. (trek/3d/image.c)
+beb94 image_read_img # [asm] Read a GIF (.IMG texture files); local palettes always fail (original bug). (trek/3d/image.c)
+bedf4 gif_decode # [asm] GIF LZW decoder with interlace. (trek/3d/image.c)
+bf2f0 gif_skip_ext # [asm] Skip a GIF extension block. (trek/3d/image.c)
+bf428 image_read_lbm # [asm] Read an IFF LBM (BMHD, CMAP, BODY). (trek/3d/image.c)
+bf4c4 lbm_read_bmhd # [asm] Read FORM header (PBM flag) and BMHD. (trek/3d/image.c)
+bf5e4 lbm_read_cmap # [asm] Find and read the CMAP chunk. (trek/3d/image.c)
+bf6c0 lbm_read_body # [asm] Find BODY and decode rows to 8-bit. (trek/3d/image.c)
+bf888 lbm_unpack # [asm] ByteRun1 row decode. (trek/3d/image.c)
+bf920 lbm_planar # [asm] Planar ILBM row to chunky pixels. (trek/3d/image.c)
+bf9c4 swap32 # [asm] Big-endian long swap (inlined into callers). (trek/3d/image.c)
+bf9fc swap16 # [asm] Big-endian short swap (inlined into callers). (trek/3d/image.c)
+bfa1c image_read_pcx # [asm] Read a v5 PCX with 256-colour palette. (trek/3d/image.c)
+bfb70 pcx_read_row # [asm] Decode one RLE PCX row. (trek/3d/image.c)
+
+# Bridge screen (trek/bridge/bridge.cpp)
+5f33c bridge_5f33c  # [dec] Load the bridge button and tactical sound samples.
+5f3fc bridge_5f3fc  # [dec] Release the seven cached bridge sound samples.
+5f459 bridge_5f459  # [dec] Draw the label under the pointer and select its bridge cursor.
+5f566 bridge_5f566  # [dec] Enable or disable the ten interactive bridge hotspots.
+5f5b1 bridge_5f5b1  # [dec] Toggle between the bridge and the full viewscreen display.
+5fcf2 bridge_5fcf2  # [dec] Refresh the viewscreen image after the Enterprise sprite changes.
+5fe31 bridge_5fe31  # [dec] Select a hail target from the objects in a room.
+601a9 bridge_room_empty  # [dec] Dispatch bridge hotspot actions, including hailing and turbolift menus.
+60725 bridge_60725  # [dec] Open the administration menu when the current bridge state permits it.
+6076d bridge_6076d  # [dec] Scroll the bridge course list up by one row.
+607c8 bridge_607c8  # [dec] Scroll the bridge course list down by one row.
+60823 bridge_60823  # [dec] Copy the selected destination into the pending course record.
+608f1 bridge_608f1  # [dec] Draw one course-list row and refresh the scroll buttons.
+60ac3 bridge_60ac3  # [dec] Draw the sector, speed or distance, and destination readouts.
+60d19 bridge_previous_conversation  # [dec] Choose a recorded conversation and display its transcript.
+60fac bridge_60fac  # [dec] Handle the bridge keyboard shortcuts for replay and administration.
+61012 bridge_61012  # [dec] Create the bridge hotspots, buttons, and status windows.
+616d9 bridge_616d9  # [dec] Dispatch queued conversations and bridge screen transitions.
+61ae7 bridge_61ae7  # [dec] Advance bridge time and dispatch pending screen changes.
+61c20 bridge_brdgworf_spr  # [dec] Create or restart the five bridge crew sprites.
+6231d bridge_6231d  # [dec] Hide or destroy bridge sprites according to the cleanup mode.
+625c7 bridge_625c7  # [dec] Refresh navigation state, sector audio, and the viewscreen on arrival.
+628e0 bridge_628e0  # [dec] Wait for a time interval while pumping window and sprite updates.
+62b7c bridge_62b7c  # [dec] Read the sprite data pointer stored at offset 0x40.
+62b9c bridge_62b9c  # [dec] Attach an object to the sprite at offset 0xa4.
+62bbc bridge_62bbc  # [dec] Reset the sprite field at offset 0x8c to the engine sentinel.
+276e4 sprite_mem_check_ok       # [asm] release-build heap check stub returning 1
+2772c sprite_find_alloc_size    # [asm] walks g_mem_alloc_list (0x20fa4c) comparing payload (+0x20), returns size (+0x1c) or -1
+278cc util_check_heap_block     # [asm] checks HEAD/TAIL guard cookies on debug heap block and prints PASSED/FAILED
+2b0a4 lists_validate_pools      # [dec] walks all list pools and reports slots with corrupt FREE/USED tags
+2b561 lists_insert_after        # [dec] allocates a list node and inserts it immediately after the given node
+2b856 lists_find_matching       # [dec] walks list invoking caller predicate, returning original head on zero match
+2ec53 win_read_key_into_field   # [asm] reads char via C runtime getch() (0xb6fd1) into *(char **)(widget + 0x0c)
+3d1f6 awaycurs_idle_chatter     # [asm] periodic idle chatter trigger for away-team members
+4af4e astro_draw_sector_cursor  # [asm] draws 3D wireframe cursor (XY/YZ/XZ squares + crosshairs) in sector view
+4b746 astro_draw_sector_view    # [asm] projects sector grid, depth-sorts and draws sector bodies/ship and selection
+52338 aststruc_identity_a       # [asm] 28-byte identity helper returning its argument
+52354 aststruc_identity_b       # [asm] second 28-byte identity helper returning its argument
+6773f transprm_scroll_callback  # [asm] transporter crew/equipment list scroll callback
+7ca4d fx_detonation_countdown   # [asm] ship detonation timer check and 7/5/3/1s scanner warnings
+b6fd1 getch                     # [asm] Watcom C runtime getch() (clib3s.lib)
+b720d qsort                     # [asm] Watcom C runtime qsort() (clib3s.lib)

@@ -1,0 +1,73 @@
+# Known C++ class layouts of STTNG.OVL, used by tools/re/ReconstructClasses.java.
+#   class NAME SIZE [tag=allocator_tag ...]   (underscores in tag= stand for spaces)
+#   field OFFSET TYPE NAME                     TYPE: u8 s8 char u16 s16 u32 s32 ptr str char[n] Class*
+#   global HEXVA NAME                          a pointer to the class
+#   this HEXVA                                 function whose first argument is the class
+# Only names with evidence; everything else is filled in from field accesses as f_XX.
+
+class Object 0x108 tag=object             # loader_0a0328: fields copied from the .bst OBJECT record
+field 0x00 u32 id
+field 0x04 u8 flags
+field 0x05 u8 flagsHi                     # bit 0x80: stunned non-crew object (result_0a570c)
+field 0x08 u8 state
+field 0x0a s16 f_0a
+field 0x0c s16 anim
+field 0x0e s16 spriteId
+field 0x10 s32 x
+field 0x14 s32 y
+field 0x18 s32 z
+field 0x1c s32 universeX
+field 0x20 s32 universeY
+field 0x24 s32 universeZ
+field 0x30 u8 screen
+field 0x3e s16 width
+field 0x40 s16 height
+field 0x44 ptr phaser                     # PhaserData, loader_0a06b9
+field 0x48 char[20] name
+field 0x5c char[100] talk
+field 0xc4 u32 region
+field 0xc9 u8 walkType
+field 0xcc u32 transition
+field 0xd0 s16 skills
+field 0xd2 s16 timer
+field 0xd4 ptr descriptions
+field 0xd8 ptr useEntries
+field 0xdc ptr getEntries
+field 0xe0 ptr lookEntries
+field 0xe4 ptr timerEntries
+field 0xe8 ptr sprite
+field 0x100 s32 timerDeadline
+
+class WorldObj 0xec tag=WorldObj          # vmstate_create 0xaaa9c; field order saved by diff_0ad94e
+global 2115b8 g_vmstate
+field 0x00 u8 flag0
+field 0x04 u32 teamLeadId
+field 0x08 u32 selectedId
+field 0x0c Object* teamLead
+field 0x10 Object* selected
+field 0x20 s32 screen
+field 0x24 s32 world
+field 0x28 s32 f_28
+field 0x2c s32 entrance
+field 0x30 s32 beamScreen
+field 0x34 s32 beamWorld
+field 0x38 s32 beamEntrance
+field 0x74 ptr crewAboard
+field 0x78 ptr stunnedCrew
+field 0x7c ptr awayTeam
+field 0x80 ptr inventory
+field 0x84 ptr shipInventory
+field 0x88 ptr actionSquares
+field 0x8c ptr stunned
+field 0xa4 ptr originalTeam
+field 0xa8 ptr timedObjects
+field 0xe8 ptr textLog
+
+class PhaserData 0x28 tag=PhaserData      # loader_0a06b9; saved by diff_0aced6
+field 0x06 s8 healthMax
+field 0x07 s8 health
+field 0x09 s8 stunThreshold
+
+class ListNode 0x0c                       # lists.cpp: {data, ?, next}
+field 0x00 ptr data
+field 0x08 ListNode* next

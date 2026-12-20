@@ -1,0 +1,149 @@
+/** @file object.h
+ *  @brief The object record and the world state block of the script VM (docs/engine/world-database.md).
+ *
+ *  Hand-maintained.  Layouts are the allocator-tag classes recovered by tools/re/ReconstructClasses.java (sizeof Object = 0x108,
+ *  WorldObj = 0xec, equal on DOS and Mac), with types corrected where tools/src/verify_trek.py showed the original code uses a
+ *  different width or signedness. */
+#ifndef TREK_OBJECT_H
+#define TREK_OBJECT_H
+#include "types.h"
+#include "diff.h"
+
+/** Indices into Object::entries (the four entry lists at +0xd8). */
+enum EntryList { ENT_USE = 0, ENT_GET = 1, ENT_LOOK = 2, ENT_TIMER = 3 };
+
+/** Bits of Object::dirty. */
+enum { OBJ_DIRTY_CORE = 2, OBJ_DIRTY_COUNTERS = 0x20 };
+
+struct CoreDiff;
+
+/** Phaser reactions loaded from p_<id>.bst. */
+struct PhaserData {
+    dword field_00;
+    word field_04;
+    signed char field_06;        /**< +0x06 the full strength: compared bytewise with field_07 by object_perform_action [asm] 0xa97f7 */
+    signed char field_07;        /**< +0x07 compared signed with field_09 by result_reaction [asm] */
+    byte field_08;
+    signed char field_09;        /**< +0x09 */
+    byte field_0a, field_0b;
+    signed char field_0c;        /**< +0x0c signed [asm] 0xa9576 */
+    signed char field_0d, field_0e;   /**< +0x0d signed [asm] 0xa95c3, 0xa96a4 */
+    byte reserved_0f;
+    void *entries[3];
+    dword deadline_1c, deadline_20;
+    int dirty;
+};
+
+union ObjectFlags {
+    dword packed;
+    struct {
+        byte low, high;
+        short field_06;
+    } fields;
+};
+
+/** One object of the world database (loaded from o_<id>.bst).  [dec] 0x108 bytes. */
+struct Object {
+    int   id;                 /**< +0x00 signed: compared with `jl` against 0x10 in object_record_diffs [asm] */
+    ObjectFlags flags;        /**< +0x04 */
+    signed char state;        /**< +0x08 order number of a result, when this record is a result entry; for an object, its phaser state (1 hit, 2 stunned, 3 dead) [asm] 0xab389 */
+    byte  _pad09;
+    short f_0a;               /**< +0x0a */
+    short anim;               /**< +0x0c */
+    short spriteId;           /**< +0x0e */
+    int   x, y, z;            /**< +0x10 screen position */
+    int   universeX, universeY, universeZ;   /**< +0x1c galaxy position */
+    int   f_28, f_2c;         /**< +0x28 */
+    signed char screen;       /**< +0x30 signed: loaded `mov r,[p+0x2d]; sar r,24` by object_rebuild_presence [asm] */
+    byte  f_31, f_32, _pad33;
+    int   f_34, f_38;         /**< +0x34 */
+    short f_3c, width, height, _pad42;       /**< +0x3c */
+    PhaserData *phaser;       /**< +0x44 */
+    char  name[20];           /**< +0x48 */
+    char  talk[100];          /**< +0x5c */
+    byte  f_c0, f_c1, _padc2[2];
+    dword region;             /**< +0xc4 */
+    char  f_c8;               /**< +0xc8 */
+    signed char walkType;     /**< +0xc9 signed: loaded `mov r,[p+0xc6]; sar r,24` [asm] */
+    byte  _padca[2];
+    dword transition;         /**< +0xcc */
+    short skills;             /**< +0xd0 */
+    short timer;              /**< +0xd2 */
+    void *descriptions;       /**< +0xd4 */
+    void *entries[4];         /**< +0xd8 the USE, GET, LOOK and TIMER entry lists (EntryList) */
+    void *sprite;             /**< +0xe8 */
+    int   spriteKind;         /**< +0xec 0 = window sprite, 1 = game sprite, -1 = none */
+    short f_f0;               /**< +0xf0 */
+    byte  _padf2[2];
+    dword signature;         /**< +0xf4 */
+    dword abilities;          /**< +0xf8 what a crew member can do, tested by object_who_can (bits 0x100..0x100000) */
+    byte  _padfc[4];
+    int   timerDeadline;      /**< +0x100 */
+    int   dirty;              /**< +0x104 OBJ_DIRTY_* bits: a 4-byte word, cleared with `mov dword ptr [..+0x104],0` [asm] */
+
+    /* methods: the original passes `this` as `mov eax,[ebp+..]; push eax`, the member-call pattern (see tools/src/verify_trek.py) */
+    void diff_record_core();       /**< DOS 0xac773: creates the core diff */
+    void diff_update_core();       /**< DOS 0xac8ab */
+    void diff_apply_core();       /**< DOS 0xacb8c */
+    void diff_read_lists(const CoreDiff *diff); /**< DOS 0xaf53a */
+    void diff_apply_phaser();     /**< DOS 0xacdde: restores core and phaser state */
+    void diff_record_phaser();     /**< DOS 0xaced6 */
+    void save_counters();          /**< DOS 0xac2ed, object_save_counters */
+    void restore_counters();       /**< DOS 0xac492, object_restore_counters */
+    void apply_diffs();            /**< DOS 0xabe0c, object_apply_diffs */
+    void record_diffs();           /**< DOS 0xabe6a, object_record_diffs */
+    void unload();                 /**< DOS 0xa8ae4, object_unload */
+};
+
+/** Indices into WorldObj::lists (object lists from +0x80). */
+enum WorldList {
+    L_INVENTORY = 0, L_SHIP_INVENTORY = 1, L_ACTION_SQUARES = 2, L_STUNNED = 3,
+    L_LIST_90 = 4, L_LIST_94 = 5, L_LIST_98 = 6, L_LIST_9C = 7, L_LIST_A0 = 8,
+    L_ORIGINAL_TEAM = 9, L_TIMED = 10, L_LIST_AC = 11
+};
+
+/** The VM's world state block (DOS global 0x2115xx, `g_vmstate`).  [dec] 0xec bytes. */
+struct WorldObj {
+    byte    flag0;
+    byte    _pad01[3];
+    dword   teamLeadId;       /**< +0x04 */
+    dword   selectedId;       /**< +0x08 */
+    Object *teamLead;         /**< +0x0c */
+    Object *selected;         /**< +0x10 */
+    void   *phaser_map;       /**< +0x14 */
+    int     field_18;         /**< +0x18 signed: compared with `jg`/`jge` against the phaser data by object_perform_action [asm] */
+    int     field_1c;
+    int     screen, world, f_28, entrance;   /**< +0x20 */
+    int     beamScreen, beamWorld, beamEntrance;   /**< +0x30 */
+    ScreenStartup startup;    /**< +0x3c the current screen's startup, copied by load_screen (DOS 0xa139a) */
+    byte    field_60;
+    byte    _pad61[3];
+    dword   field_64;
+    dword   fields_68[3];
+    void   *crewAboard;       /**< +0x74 */
+    void   *stunnedCrew;      /**< +0x78 */
+    void   *awayTeam;         /**< +0x7c */
+    void   *lists[12];        /**< +0x80 object lists (WorldList) */
+    void   *list_b0;
+    void   *list_b4;
+    byte    field_b8;
+    byte    _padb9[3];
+    Object *object_bc;
+    dword   field_c0, field_c4;
+    dword   fields_c8[2];
+    short  *screens;          /**< +0xd0 table of the world's screens: short count, then 8-byte entries {?, id, dataIndex} [dec] */
+    short  *screenData;       /**< +0xd4 current screen's region table (resource) */
+    void   *regionList;       /**< +0xd8 list of visited-screen region flag blocks */
+    void   *advice;           /**< +0xdc the world's advice texts (w%03da000.dat), worlds 1-9 only */
+    int     adviceLength;     /**< +0xe0 */
+    dword   field_e4;
+    void   *textLog;          /**< +0xe8 */
+};
+
+extern WorldObj *g_vmstate;
+Object *object_find(int id);
+Object *object_load(int id);
+typedef char check_sizeof_Object[sizeof(Object) == 0x108 ? 1 : -1];
+typedef char check_sizeof_PhaserData[sizeof(PhaserData) == 0x28 ? 1 : -1];
+typedef char check_sizeof_WorldObj[sizeof(WorldObj) == 0xec ? 1 : -1];
+#endif

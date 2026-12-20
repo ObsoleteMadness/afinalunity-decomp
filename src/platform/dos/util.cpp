@@ -1,0 +1,137 @@
+/** @file util.cpp
+ *  @brief DOS mouse polling and keyboard reading utilities.
+ */
+
+#include "platform.h"
+#include "types.h"
+#include <ctype.h>
+#include <math.h>
+#include "classes.h"
+#include "globals.h"
+#define NOPROTO_mouse_poll
+#define NOPROTO_key_read
+#include "protos_loose.h"
+#include "draft_compat.h"
+#include "mouse_poll.h"
+
+#define g_mouse_x       DAT_00158384
+#define g_mouse_y       DAT_00158388
+#define g_mono_menu_in  DAT_0020fc6c
+#define g_key_override  (*(signed char **)&DAT_0020fb6c)
+
+uint key_read(void);
+
+/**
+ * @brief Poll DOS mouse press/release counters, position, and double-click state.
+ * @note [asm] DOS VA 0x27bff
+ */
+void mouse_poll(MousePollState *state)
+{
+  uint total_presses;
+  uint press_time;
+  uint right_time;
+  uint left_time;
+  uint left_presses;
+  uint right_presses;
+  uint press_y;
+  uint left_y;
+  uint left_x;
+  uint press_x;
+  uint right_x;
+  uint right_y;
+  unsigned char prev_down;
+
+  prev_down = 0;
+  if (state->buttons != 0) {
+    prev_down = 1;
+  }
+  state->active = 0;
+
+  left_presses = 0;
+  left_presses = (uint)mouse_press_info(1, (ushort *)&left_x, (ushort *)&left_y, (undefined4 *)&left_time);
+  if (left_presses != 0) {
+    press_time = left_time;
+    press_x = left_x;
+    press_y = left_y;
+  }
+
+  right_presses = 0;
+  right_presses = (uint)mouse_press_info(2, (ushort *)&right_x, (ushort *)&right_y, (undefined4 *)&right_time);
+  if (right_presses != 0) {
+    if (left_presses != 0) {
+      if ((int)right_time > (int)left_time) {
+        press_time = right_time;
+        press_x = right_x;
+        press_y = right_y;
+      }
+    }
+    else {
+      press_time = right_time;
+      press_x = right_x;
+      press_y = right_y;
+    }
+  }
+
+  state->left_releases = (uint)mouse_release_info(1, (ushort *)&left_x, (ushort *)&left_y, (undefined4 *)&left_time);
+  state->left_presses = left_presses;
+  state->right_releases = (uint)mouse_release_info(2, (ushort *)&right_x, (ushort *)&right_y, (undefined4 *)&right_time);
+  state->right_presses = right_presses;
+
+  if ((g_mouse_buttons == 3) && (g_mono_menu_in == 0)) {
+    mono_menu_modal_loop();
+  }
+  state->buttons = g_mouse_buttons;
+
+  total_presses = right_presses + left_presses;
+  if (total_presses == 0) {
+    state->x = g_mouse_x;
+    state->y = g_mouse_y;
+  }
+  else {
+    state->x = (ushort)press_x;
+    state->y = (ushort)press_y;
+    if (state->buttons == 0) {
+      state->buttons = 1;
+    }
+  }
+
+  state->hover_flag = awayteam_3575c();
+  if ((total_presses != 0) || (state->buttons != 0)) {
+    state->active = 1;
+    if (state->dbl_armed) {
+      if ((state->last_time + 0x18 < press_time) && (state->last_time + 0x5a > press_time)) {
+        state->double_click = 1;
+        state->dbl_armed = 0;
+      }
+      else {
+        state->double_click = 0;
+        state->dbl_armed = 1;
+      }
+    }
+    else {
+      state->dbl_armed = 1;
+    }
+    state->last_time = g_game_clock;
+  }
+  return;
+}
+
+/**
+ * @brief Read a pending keyboard scancode/key value, handling 0xFEDC override sentinel.
+ * @note [asm] DOS VA 0x283d0
+ */
+uint key_read(void)
+{
+  int key;
+  int raw;
+
+  raw = key_poll_raw();
+  if (raw == 0) {
+    return 0;
+  }
+  if ((raw & 0xffff0000) == 0xfedc0000) {
+    raw = *g_key_override;
+  }
+  key = (raw >> 16) & 0xff;
+  return key;
+}

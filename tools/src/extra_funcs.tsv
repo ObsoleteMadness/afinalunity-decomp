@@ -1,0 +1,80 @@
+# Functions of STTNG.OVL that build/dos/funcs.tsv (Ghidra) lacks or mis-sizes: <hex VA>\t<size>\t<name>.  Read by verify_trek.py after funcs.tsv.
+62bbc	30	bridge_62bbc
+b8910	35	matrix_get
+b8934	35	matrix_load
+b8958	130	matrix_push
+b89dc	71	matrix_pop
+b8a24	146	transform_points
+b8ab8	125	transform_point
+b8b38	675	lib3d_b8b38
+b8ddc	82	matrix_identity
+b8e30	49	matrix_translate
+b8e64	175	matrix_scale
+b8f30	761	rotate_axis
+b88a8	101	vec_mul_matrix_n
+b322b	29	fvflock_dead_b322b
+# size 0: not a function: a switch case or label inside another (Ghidra split it off)
+260ac	0	sprite_25029 jump table
+276e4	6	sprite_mem_check_ok
+2772c	39	sprite_find_alloc_size
+278cc	216	util_check_heap_block
+6efec	269	damage_6efec
+6f06b	0	damage_6efec case 1
+6f07a	0	damage_6efec case 2
+6f088	0	damage_6efec case 3
+6f0a7	0	damage_6efec case 4
+6f0f2	0	damage_6efec epilogue
+b8fbe	0	rotate_axis case 1
+b8fd4	0	rotate_axis case 2
+b8fea	0	rotate_axis case 4
+b9000	0	rotate_axis case 3
+b908f	0	rotate_axis case 5
+b90f9	0	rotate_axis case 6
+b9163	0	rotate_axis case 7
+b97dc	129	viewport_get
+b9860	136	viewport_set_frac
+b98e8	67	viewport_get_rect
+b9b74	6	camera_get_fov
+b992c	136	viewport_set_rect
+b9b80	47	gap_b9b80
+b9c28	415	gap_b9c28
+b9fac	19	gap_b9fac
+b9fc0	116	gap_b9fc0
+ba034	37	gap_ba034
+ba05c	19	gap_ba05c
+ba220	450	gap_ba220
+ba3e4	95	gap_ba3e4
+ba444	94	gap_ba444
+baa70	47	gap_baa70
+baaa0	43	gap_baaa0
+badb4	748	gap_badb4
+bb1f4	57	gap_bb1f4
+bb230	28	gap_bb230
+bb24c	107	gap_bb24c
+bb2b8	68	gap_bb2b8
+bb430	44	gap_bb430
+bb45c	11	gap_bb45c
+bb468	21	gap_bb468
+bb678	34	gap_bb678
+bb6c8	132	gap_bb6c8
+bbbd4	0	bbbe8 jump table
+bbbe2	0	bbbe8 jump table
+bc8d4	0	bc8e8 jump table
+bc8e8	743	poly_flush
+bcbd0	10	gap_bcbd0
+bd100	0	bd12c jump table
+bd968	84	light_add_point
+bda58	106	lights_to_world
+bddf4	0	bde24 jump table
+be07c	0	be0ac jump table
+be9f0	107	image_free
+bea5c	258	image_load
+bf9c4	54	swap32
+bf9fc	29	swap16
+bfd5c	88	pal_write
+bfdb4	122	pal_fade_out
+bfe30	451	pal_fade
+c04a8	0	c04b8 jump table
+10003	0	_TEXT alignment nops
+20cde	0	newwins static dtor record
+42d14	0	phasanim static dtor and ScreenPoint typesig

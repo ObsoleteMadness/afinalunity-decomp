@@ -1,0 +1,258 @@
+/** @file regions.cpp
+ *  @brief objects\regions.cpp: screen regions (the clickable and walkable areas of an away-mission screen) and their on/off flags.
+ *
+ *  DOS STTNG.OVL 0x3fbb7-0x4021c.  Each world has a table of screens (WorldObj::screens: a short count, then packed 8-byte entries
+ *  {int id, int data index}).  Loading a screen reads its region table from a resource (WorldObj::screenData: a short count, then packed
+ *  8-byte entries {id, offset}) and creates, on first visit, a block of per-region flag bytes kept in WorldObj::regionList so that
+ *  scripts can switch regions on and off (ENABLE/DISABLE results).  Logic identical on DOS and Mac; no platform code. */
+
+#include "platform.h"
+#include "lists.h"
+#include "types.h"
+#include <string.h>
+#include "trace.h"
+#include "object.h"
+
+extern "C" {
+void *_ncalloc(unsigned n, const char *tag, const char *file, int line);
+}
+void  resmgr_free(void *p);
+void  cpputils_1499c(int a, int b);
+int   resmgr_2160c(int index, void *info);
+void  sprite_free(void *data, const char *file, int line);
+
+unsigned runtime_b0dcd(void *ptr, unsigned size, unsigned count, undefined4 f);   /* fread */
+unsigned runtime_b1123(void *ptr, unsigned size, unsigned count, undefined4 f);   /* fwrite */
+undefined4 config_error_exit_code(void);
+void  sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
+
+#define IN(p, off) (*(int *)((char *)(p) + (off)))
+
+/** Packed 8-byte region entry starting immediately after the 2-byte count header. */
+struct RegionTableEntry {
+  int id;
+  int offset;
+};
+
+/** A visited screen's region flags: world, screen, count, then one flag byte per region. */
+struct RegionFlags {
+  int world;
+  int screen;
+  int count;
+  char flags[1];
+};
+
+/** @brief Loads the region table of screen @p screen of world @p world and creates its flag block on first visit.
+ *  @note [asm] DOS VA 0x3fbb7, 635 bytes. */
+void regions_load_screen(int world, int screen)
+{
+  int info;
+  int i;
+  short *table;
+  short *screens;
+  int index;
+
+  index = 0;
+  if (g_vmstate->screenData != 0) {
+    resmgr_free(g_vmstate->screenData);
+    g_vmstate->screenData = 0;
+  }
+  screens = g_vmstate->screens;
+  for (i = 0; i < *screens; ++i) {
+    if (IN(screens, i * 8 + 2) == screen) {
+      index = IN(screens, i * 8 + 6);
+      break;
+    }
+  }
+  if (index == 0) {
+    trace("Couldn't find screen data\n");
+    trace("%s\n", "No screen");
+    trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\objects\\regions.cpp", 0x394);
+    sttng_fatal_error(0, "No screen", config_error_exit_code());
+  }
+  cpputils_1499c(index + 1, 3);
+  if ((g_vmstate->screenData = (short *)resmgr_2160c(index + 0xf, &info)) != 0) {
+    int *node;
+    RegionFlags *rf;
+
+    table = g_vmstate->screenData;
+    for (i = 0; i < *table; ++i) {
+      int *off_ptr = &((RegionTableEntry *)(table + 1))[i].offset;
+      IN(table, i * 8 + 6) = (int)table + *off_ptr;
+    }
+    for (node = (int *)g_vmstate->regionList; node != 0; node = (int *)node[2]) {
+      rf = (RegionFlags *)*node;
+      if (rf->world == world && rf->screen == screen) {
+        break;
+      }
+    }
+    if (node == 0) {
+      rf = (RegionFlags *)_ncalloc(*table + 0x10, "vdata", "..\\objects\\regions.cpp", 0x3af);
+      if (rf == 0) {
+        trace("No mem\n");
+      }
+      rf->world = world;
+      rf->screen = screen;
+      rf->count = *table;
+      for (i = 0; i < *table; ++i) {
+        rf->flags[i] = **(char **)((char *)table + i * 8 + 6);
+      }
+      g_vmstate->regionList = lists_push_front(g_vmstate->regionList, rf);
+    }
+  }
+  else {
+    trace("Cannot load screen data\n");
+  }
+}
+
+/** @brief Index of region @p id in the current screen's table, or -1.
+ *  @note [asm] DOS VA 0x3fe32, 108 bytes. */
+int regions_find_index(int id)
+{
+  int i;
+  short *table;
+
+  table = g_vmstate->screenData;
+  if (table == 0) {
+    return -1;
+  }
+  for (i = 0; i < *table; ++i) {
+    if (IN(table, i * 8 + 2) == id) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+/** @brief Address of the flag byte of region @p id on the current screen, or 0.
+ *  @note [asm] DOS VA 0x3fe9e, 162 bytes. */
+char *regions_flag_ptr(int id)
+{
+  RegionFlags *rf;
+  int *node;
+  int index;
+
+  for (node = (int *)g_vmstate->regionList; node != 0; node = (int *)node[2]) {
+    rf = (RegionFlags *)*node;
+    if (rf->world == g_vmstate->world && rf->screen == g_vmstate->screen) {
+      index = regions_find_index(id);
+      if (index != -1) {
+        return &rf->flags[index];
+      }
+      break;
+    }
+  }
+  trace("Couldn't find region %d\n", id);
+  return 0;
+}
+
+/** @brief Switches region @p id on.
+ *  @note [asm] DOS VA 0x3ff40, 46 bytes. */
+void regions_enable(int id)
+{
+  char *flag;
+
+  flag = regions_flag_ptr(id);
+  if (flag != 0) {
+    *flag = 1;
+  }
+}
+
+/** @brief Switches region @p id off.
+ *  @note [asm] DOS VA 0x3ff6e, 46 bytes. */
+void regions_disable(int id)
+{
+  char *flag;
+
+  flag = regions_flag_ptr(id);
+  if (flag != 0) {
+    *flag = 0;
+  }
+}
+
+/** @brief Save-game block 3: the region flags.
+ *  @note [asm] DOS VA 0x3ff9c, 433 bytes. */
+undefined4 saveio_screen_regions(undefined4 f, int size)
+{
+  RegionFlags *rf;
+  int *node;
+  undefined4 result;
+  unsigned len;
+
+  result = 1;
+  if (size == 0) {
+    for (node = (int *)g_vmstate->regionList; node != 0; node = (int *)node[2]) {
+      rf = (RegionFlags *)*node;
+      len = rf->count + 0xf;
+      if (runtime_b1123(&len, 4, 1, f) != 1) {
+        return 0xffffffff;
+      }
+      if (runtime_b1123(rf, len, 1, f) != 1) {
+        return 0xffffffff;
+      }
+    }
+    len = 0xffffffff;
+    if (runtime_b1123(&len, 4, 1, f) != 1) {
+      return 0xffffffff;
+    }
+  }
+  else {
+    lists_for_each(g_vmstate->regionList, (ListRelease)sprite_free);
+    g_vmstate->regionList = 0;
+    while (1) {
+      if (runtime_b0dcd(&len, 4, 1, f) != 1) {
+        return 0xffffffff;
+      }
+      if (len == 0xffffffff) {
+        break;
+      }
+      rf = (RegionFlags *)_ncalloc(len, "regions", "..\\objects\\regions.cpp", 0x42a);
+      if (rf == 0) {
+        return 0xffffffff;
+      }
+      if (runtime_b0dcd(rf, len, 1, f) != 1) {
+        return 0xffffffff;
+      }
+      g_vmstate->regionList = lists_append(g_vmstate->regionList, rf);
+    }
+  }
+  return result;
+}
+
+/** @brief Returns the field at +0xac of a record.
+ *  @note [asm] DOS VA 0x4015c, 34 bytes. */
+undefined4 regions_4015c(int rec)
+{
+  return *(undefined4 *)(rec + 0xac);
+}
+
+extern int   g_doab_a;       /**< 0x210080 */
+extern int  *g_doab_b;       /**< 0x210084 */
+extern int   g_doab_page;    /**< 0x2101b0 */
+extern int   g_doab_perpage; /**< 0x2101bc */
+extern char *g_doab_win;     /**< 0x210078 */
+extern int  *g_doab_list;    /**< 0x210088: pointer to zero-terminated array of dword entries */
+
+/** @brief Counts the pages of the conversation list ("doab"), resetting the cursor and page index.
+ *  @note [asm] DOS VA 0x40180, 156 bytes. */
+void regions_40180(void)
+{
+  int perpage;
+  int n;
+  int *p;
+
+  g_doab_a = 0;
+  g_doab_b = g_doab_list;
+  perpage = g_doab_perpage;
+  n = 0;
+  p = g_doab_list;
+  g_doab_page = 0;
+  while (*p++ != 0) {
+    n++;
+    if (n > perpage) {
+      g_doab_page++;
+      n = 1;
+      perpage = ((IN(g_doab_win, 0x1c) >> 0x10) - (IN(g_doab_win, 0x18) >> 0x10) - 0x10) / 0x14 + 1;
+    }
+  }
+}

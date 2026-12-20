@@ -1,0 +1,383 @@
+/** @file speeches.cpp
+ *  @brief Bridge hailing prompts, confirmation dialogs, and transporter room UI helpers.
+ */
+
+#include "platform.h"
+#include "choice_window.h"
+#include "types.h"
+#include <ctype.h>
+#include <math.h>
+#include <string.h>
+#include "classes.h"
+#include "globals.h"
+#define NOPROTO_awayteam_3cc3c
+#define NOPROTO_sensor_add_entry
+#define NOPROTO_speeches_enterprise_picked_up
+#define NOPROTO_speeches_talk_string_wrapper
+#define NOPROTO_speeches_65d98
+#define NOPROTO_speeches_66058
+#define NOPROTO_speeches_66098
+#define NOPROTO_speeches_66154
+#define NOPROTO_speeches_661f2
+#define NOPROTO_speeches_662a2
+#define NOPROTO_speeches_663e5
+#define NOPROTO_speeches_66442
+#define NOPROTO_speeches_66541
+#include "protos_loose.h"
+#include "draft_compat.h"
+
+int awayteam_3cc3c(void *obj);
+int sensor_add_entry(char *title, char *body, int a, int b, int c, short d);
+
+struct HailInfo {
+  short conv_id;
+  short conv_arg;
+  unsigned char hail_type;
+};
+
+struct AwayTeamSlot {
+  int state;
+  int reserved_04;
+  void *obj;
+  int reserved_0c;
+  int reserved_10;
+  int reserved_14;
+  int reserved_18;
+  int reserved_1c;
+};
+
+struct TransporterItem {
+  int id;
+};
+
+struct TransporterListNode {
+  TransporterItem *data;
+  void *sprite;
+  TransporterListNode *next;
+};
+
+#define g_hail_info               (*(HailInfo *)&DAT_00211580)
+#define g_away_team_slots         ((AwayTeamSlot *)&DAT_00160f80)
+#define g_sound_volume            (*(int *)&DAT_00102ac4)
+
+#define g_transporter_anim_state  (*(int *)&DAT_00161314)
+#define g_transporter_open_sfx    (DAT_001612f8)
+#define g_transporter_close_sfx   (DAT_00161304)
+#define g_transporter_sprite      (DAT_00210a30)
+#define g_transporter_panel       (DAT_00210a4c)
+#define g_transporter_dst_btn     (*(int *)&DAT_00210a84)
+#define g_transporter_active_list (*(int *)&DAT_0016131c)
+
+#define g_transporter_src_list    (*(TransporterListNode **)&DAT_00210a90)
+#define g_transporter_src_count   (*(int *)&DAT_00210a94)
+#define g_transporter_src_scroll  (*(int *)&DAT_00210a98)
+#define g_transporter_src_sel     (*(int *)&DAT_00210a9c)
+extern int g_transporter_dst_scroll;
+extern int g_transporter_dst_count;
+#define g_transporter_dst_list    (*(TransporterListNode **)&DAT_00210aa8)
+#define g_transporter_flag_7004   (*(int *)&DAT_00210ab8)
+#define g_transporter_flag_7000   (*(int *)&DAT_00210abc)
+
+int speeches_enterprise_picked_up(void);
+void speeches_talk_string_wrapper(undefined4 speaker, char unused1, short unused2, undefined4 text);
+short speeches_65d98(char *prompt, char *btn1, char *btn2, int x, int y, int flags);
+int speeches_66058(void *widget, int *event);
+int speeches_66098(void);
+void speeches_66154(void);
+void speeches_661f2(void);
+void speeches_662a2(int index, int silent);
+void speeches_663e5(int item_id);
+void speeches_66442(int index, int silent);
+void speeches_66541(int item_id);
+
+/** @brief Prompt the captain on an incoming hail/subspace transmission and log it to sensors.
+ *  @note [asm] DOS VA 0x659b0, 957 bytes. */
+int speeches_enterprise_picked_up(void)
+{
+  char log_msg[256];
+  char prompt[256];
+  char accept_btn[256];
+  char ignore_btn[256];
+  int conv_id;
+  int choice;
+  unsigned char conv_out[4];
+
+  switch (g_hail_info.hail_type) {
+  case 0:
+    strcpy(prompt, "Captain, we are being hailed.");
+    strcpy(accept_btn, "On Screen");
+    strcpy(log_msg, "The Enterprise received a hail on stardate ");
+    break;
+  case 1:
+    strcpy(prompt, "Captain, we are picking up something on a subspace frequency.");
+    strcpy(accept_btn, "Open Channels");
+    strcpy(log_msg, "The Enterprise picked up something on a subspace frequency on stardate ");
+    break;
+  case 2:
+    strcpy(prompt, "Captain, we are being hailed by the planet.");
+    strcpy(accept_btn, "On Screen");
+    strcpy(log_msg, "The Enterprise was hailed by a planet on stardate ");
+    break;
+  case 3:
+    strcpy(prompt, "Captain, we are picking up something from a beacon.");
+    strcpy(accept_btn, "Open Channels");
+    strcpy(log_msg, "The Enterprise detected a hail from a beacon on stardate ");
+    break;
+  case 6:
+    conv_id = g_hail_info.conv_id;
+    g_hail_info.conv_id = -1;
+    converse_run(0x5f, conv_id, g_hail_info.conv_arg, 0, 1, conv_out);
+    return 0;
+  case 9:
+    return 1;
+  case 4:
+  case 5:
+  case 7:
+  case 8:
+  case 10:
+  case 11:
+  case 12:
+  case 13:
+  case 14:
+  case 15:
+  case 16:
+    return 1;
+  default:
+    mono_print("%s\n", "Unknown hail type");
+    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\bridge\\speeches.cpp", 0x77);
+    sttng_fatal_error(0, "Unknown hail type", config_error_exit_code());
+    break;
+  }
+  {
+    char *buttons[3];
+    QuestionWindow *dlg;
+
+    strcpy(ignore_btn, "Ignore That");
+    buttons[0] = accept_btn;
+    buttons[1] = ignore_btn;
+    buttons[2] = 0;
+    dlg = new("..\\bridge\\speeches.cpp", 0x82) QuestionWindow(0x80, 0x80, prompt, buttons, 4, 0);
+    choice = newwins_run_window_events(dlg, 1);
+    delete dlg;
+    sensor_add_entry("Received Hail", log_msg, 1, 0, 0, -1);
+    return ((short)choice == 0) ? 1 : 0;
+  }
+}
+
+/** @brief Display a bridge speech string using speaker ID 0x5f (bridge voice).
+ *  @note Mac TrekGame.ppc: 0x17ccf4.
+ *  @note [asm] DOS VA 0x65d6d, 43 bytes. */
+void speeches_talk_string_wrapper(undefined4 speaker, char unused1, short unused2, undefined4 text)
+{
+  (void)unused1;
+  (void)unused2;
+  talk_string(0x5f, (Object *)0, text, speaker, -1, -1, -1);
+}
+
+/** @brief Show a modal two-button confirmation dialog and return non-zero if button 0 was chosen.
+ *  @note [asm] DOS VA 0x65d98, 223 bytes. */
+short speeches_65d98(char *prompt, char *btn1, char *btn2, int x, int y, int flags)
+{
+  char *buttons[3];
+  QuestionWindow *dlg;
+  short choice;
+
+  buttons[0] = btn1;
+  buttons[1] = btn2;
+  buttons[2] = 0;
+  dlg = new("..\\bridge\\speeches.cpp", 0xcb) QuestionWindow(x, y, prompt, buttons, flags, 0);
+  choice = newwins_run_window_events(dlg, 1);
+  delete dlg;
+  return (choice == 0) ? (short)1 : (short)0;
+}
+
+/** @brief Widget event handler that toggles the away-team cursor mode based on event state.
+ *  @note [asm] DOS VA 0x66058, 64 bytes. */
+int speeches_66058(void *widget, int *event)
+{
+  (void)widget;
+  if (event[3] != 0) {
+    awaycurs_3d691(3, 1);
+  } else {
+    awaycurs_3d691(-1, 0);
+  }
+  return -2;
+}
+
+/** @brief Determine the transporter room animation mode based on away-team member positions.
+ *  @note [asm] DOS VA 0x66098, 188 bytes. */
+int speeches_66098(void)
+{
+  int slot;
+  int mode;
+
+  mode = 3;
+  for (slot = 0; slot < 4; ++slot) {
+    if (g_away_team_slots[slot].state == -1) {
+      if (g_away_team_slots[slot].obj != 0) {
+        if (awayteam_3cc3c(g_away_team_slots[slot].obj) &&
+            phasanim_42ec0(g_away_team_slots[slot].obj) < 0xc6) {
+          mode = 1;
+        }
+      }
+    } else {
+      if (phasanim_42ec0(g_away_team_slots[slot].obj) < 0x94) {
+        mode = 1;
+      }
+    }
+  }
+  return mode;
+}
+
+/** @brief Play the transporter open/activate animation and wait until completion.
+ *  @note [asm] DOS VA 0x66154, 158 bytes. */
+void speeches_66154(void)
+{
+  if (g_transporter_anim_state != 1) {
+    sprite_24492(g_transporter_sprite, 1);
+    if (g_transporter_open_sfx != 0) {
+      sounds_play_sample(g_transporter_open_sfx, g_sound_volume / 2);
+    }
+    while ((sttng_142c8(g_transporter_sprite) & 4) == 0) {
+      newwins_run_window_events(&DAT_0018aa44, 0);
+      sprite_2769f();
+      transprm_6810a(0, 0, 0);
+      sounds_sound_confused();
+    }
+    g_transporter_anim_state = 1;
+  }
+}
+
+/** @brief Play the transporter close/deactivate animation and wait until animation and SFX finish.
+ *  @note [asm] DOS VA 0x661f2, 176 bytes. */
+void speeches_661f2(void)
+{
+  if (g_transporter_anim_state == 3) {
+    return;
+  }
+  sprite_24492(g_transporter_sprite, 3);
+  if (g_transporter_close_sfx != 0) {
+    sounds_play_sample(g_transporter_close_sfx, g_sound_volume / 2);
+  }
+  while ((sttng_142c8(g_transporter_sprite) & 4) == 0 || sound_is_playing(g_transporter_close_sfx)) {
+    newwins_run_window_events(&DAT_0018aa44, 0);
+    sprite_2769f();
+    transprm_6810a(0, 0, 0);
+    sounds_sound_confused();
+  }
+  g_transporter_anim_state = 3;
+}
+
+/** @brief Move an item by index from the transporter source list to the destination list.
+ *  @note [asm] DOS VA 0x662a2, 323 bytes. */
+void speeches_662a2(int index, int silent)
+{
+  TransporterListNode *node;
+  TransporterItem *item;
+  TransporterListNode *moved_node;
+
+  g_transporter_src_count--;
+  g_transporter_dst_count++;
+  g_transporter_dst_scroll = g_transporter_dst_count - 9;
+  if (g_transporter_dst_scroll < 0) {
+    g_transporter_dst_scroll = 0;
+  }
+  node = (TransporterListNode *)lists_nth(g_transporter_src_list, index);
+  item = node->data;
+  if (silent == 0) {
+    if (item->id == 0x7004) {
+      g_transporter_flag_7004 = 1;
+    } else if (item->id == 0x7000) {
+      g_transporter_flag_7000 = 1;
+    }
+  }
+  moved_node = (TransporterListNode *)lists_2b8a7((Menu *)lists_find_node(g_transporter_src_list, (Object *)item));
+  g_transporter_dst_list = (TransporterListNode *)lists_2b5a2(g_transporter_dst_list, (Menu *)moved_node);
+  g_transporter_src_list = (TransporterListNode *)lists_find_prev(g_transporter_src_list, item);
+  if (g_transporter_src_scroll + 4 >= g_transporter_src_count) {
+    g_transporter_src_scroll = g_transporter_src_count - 5;
+    if (g_transporter_src_scroll < 0) {
+      g_transporter_src_scroll = 0;
+    }
+  }
+  if (g_transporter_src_sel >= g_transporter_src_count) {
+    g_transporter_src_sel = g_transporter_src_count - 1;
+  }
+  if (g_transporter_src_count == 0) {
+    g_transporter_active_list = g_transporter_dst_btn;
+  }
+  *(unsigned char *)(g_transporter_panel + 0x14) |= 2;
+  transprm_redraw_destination_slots();
+}
+
+/** @brief Find an item by object ID in the transporter source list and move it to destination.
+ *  @note Mac TrekGame.ppc: 0x17d184.
+ *  @note [asm] DOS VA 0x663e5, 93 bytes. */
+void speeches_663e5(int item_id)
+{
+  TransporterListNode *node;
+  TransporterItem *item;
+  int index;
+
+  index = 0;
+  for (node = g_transporter_src_list; node != 0; node = node->next) {
+    item = node->data;
+    if (item->id == item_id) {
+      speeches_662a2(index, 1);
+      break;
+    }
+    index++;
+  }
+}
+
+/** @brief Move an item by index from the transporter destination list back to the source list.
+ *  @note [asm] DOS VA 0x66442, 255 bytes. */
+void speeches_66442(int index, int silent)
+{
+  TransporterListNode *node;
+  TransporterItem *item;
+  TransporterListNode *moved_node;
+
+  g_transporter_src_count++;
+  g_transporter_dst_count--;
+  g_transporter_dst_scroll = g_transporter_dst_count - 9;
+  if (g_transporter_dst_scroll < 0) {
+    g_transporter_dst_scroll = 0;
+  }
+  node = (TransporterListNode *)lists_nth(g_transporter_dst_list, index);
+  item = node->data;
+  if (silent == 0) {
+    if (item->id == 0x7004) {
+      g_transporter_flag_7004 = 1;
+    } else if (item->id == 0x7000) {
+      g_transporter_flag_7000 = 1;
+    }
+  }
+  if (node->sprite != 0) {
+    sprite_24090(node->sprite);
+  }
+  moved_node = (TransporterListNode *)lists_2b8a7((Menu *)lists_find_node(g_transporter_dst_list, (Object *)item));
+  g_transporter_src_list = (TransporterListNode *)lists_2b5a2(g_transporter_src_list, (Menu *)moved_node);
+  g_transporter_dst_list = (TransporterListNode *)lists_find_prev(g_transporter_dst_list, item);
+  *(unsigned char *)(g_transporter_panel + 0x14) |= 2;
+  transprm_redraw_destination_slots();
+}
+
+/** @brief Find an item by object ID in the transporter destination list and move it back to source.
+ *  @note [asm] DOS VA 0x66541, 93 bytes. */
+void speeches_66541(int item_id)
+{
+  int index;
+  TransporterListNode *node;
+  TransporterItem *item;
+
+  index = 0;
+  for (node = g_transporter_dst_list; node != 0; node = node->next) {
+    item = node->data;
+    if (item->id == item_id) {
+      speeches_66442(index, 1);
+      break;
+    }
+    index++;
+  }
+}

@@ -1,0 +1,174 @@
+/** @file holodeck.cpp
+ *  @brief bridge\holodeck.cpp: the holodeck program menu on the bridge / ship (the "holodeck.rm" screen).
+ *
+ *  DOS STTNG.OVL 0x64c60-0x65400.  holodeck_run builds a menu of the programs found by the movie module (limit 0x28 entries, ids of the
+ *  .fvf programs), plays the door, on and off sounds around each program, and plays the chosen movie.  It needs 0x50 power from the
+ *  holodeck damage system, else Data says the holodeck is offline (fe090098.vac).  Compiled with Watcom 10.0a `-3s -od -d2 -s`,
+ *  compared by tools/src/verify_trek.py.  Logic identical on DOS and Mac. */
+
+#include "platform.h"
+#include "types.h"
+#include "choice_window.h"
+#include "newwins.h"
+#include "resmgr.h"
+#include "trace.h"
+
+int   damage_6f508(int systemId);
+void  voice_play(const char *name, int mode);
+void *sound_play_sample(int id, const char *name, char loop, int pan, int volume);
+void *sound_load_sample(const char *name, char mode, char flags);
+char  sound_is_playing(void *sample);
+void  sounds_234a4(void);
+void  sound_free_sample(void *sample);
+int   adminmnu_124dc(void);
+void  sounds_play_sample(void *sample, int volume);
+void  sounds_set_channel_mode(int channel, int mode);
+void  cpputils_1499c(const char *name, int mode);
+void  cpputils_14804(char mode);
+void  cpputils_148f8(void);
+void  awayteam_update_span_bounds(int left, int top, int right, int bottom);
+struct HoloProgram {
+    char *title;
+    int movieId;
+};
+struct ChoicePosition {
+    short x;
+    short y;
+};
+void  movie_19e34(int *count, HoloProgram *programs, int maxCount);
+void  movie_19dc1(int movieId, char *name);
+char  movie_19f7e(char *name);
+void  movie_play(char *name);
+int   resmgr_21699(char *name, char *info);
+void  resmgr_2173a(int handle);
+int   resmgr_entry_ptr(MrgFile *archive, unsigned char index);
+int   newwins_run_window_events(void *window, int mode);
+extern byte g_main_window[];           /**< DOS 0x18aa44 */
+extern int  g_sound_volume;            /**< DOS 0x102ac4 */
+extern int  g_screen_width;            /**< DOS 0x105340 */
+extern int  g_screen_height;           /**< DOS 0x105344 */
+extern MrgFile *g_sensor_mrg;          /**< DOS 0x21099c */
+extern ChoicePosition g_holo_saved;    /**< DOS 0x102f14 */
+
+#define HOLODECK_FILE "..\\bridge\\holodeck.cpp"
+
+int holodeck_64c60(void);
+
+/** @brief Menu callback returning the cancel result code (0x7fff).
+ *  @note [asm] DOS VA 0x64c60. */
+int holodeck_64c60(void)
+{
+    return 0x7fff;
+}
+
+/** @brief Creates the exit button below @p parent using sensor.mrg icons.
+ *  @note [asm] DOS VA 0x64c7d. */
+void holodeck_64c7d(NewwinsWindow *parent)
+{
+    NewwinsButton *button = new (HOLODECK_FILE, 0x37) NewwinsButton(
+        parent, 0x1e4, 0x1aa, 0x25c, 0x1d3,
+        resmgr_entry_ptr(g_sensor_mrg, 1),
+        resmgr_entry_ptr(g_sensor_mrg, 0),
+        0, holodeck_64c60);
+}
+
+/** @brief Runs the holodeck screen: displays available programs and plays chosen movies until cancelled.
+ *  @note [asm] DOS VA 0x64d14. */
+int holodeck_run(void)
+{
+    if (damage_6f508(0) < 0x50) {
+        voice_play("fe090098.vac", 1);
+        return 0;
+    }
+
+    HoloProgram programs[40];
+    char *titles[40];
+    void *soundOn;
+    void *soundOff;
+    void *soundAck;
+    ChoicePosition savedPos;
+    NewwinsWindow *window;
+    void *doorSample;
+
+    window = new (HOLODECK_FILE, 0x59) NewwinsWindow(g_main_window, 0, 0, 1, 1, 0);
+    doorSample = sound_play_sample(0x15, "holodoor.mac", 0, 0, g_sound_volume);
+    soundOff = sound_load_sample("holooff.mac", 0, 0);
+    soundOn = sound_load_sample("holoon.mac", 0, 0);
+    soundAck = sound_load_sample("baknwlgd.mac", 0, 0);
+    g_sensor_mrg = new (HOLODECK_FILE, 0x61) MrgFile("sensor.mrg");
+    holodeck_64c7d(window);
+    while (sound_is_playing(doorSample)) {
+        sounds_234a4();
+    }
+    sounds_play_sample(soundOn, adminmnu_124dc());
+    cpputils_1499c("holodeck.rm", 3);
+    awayteam_update_span_bounds(0, 0, g_screen_width - 1, g_screen_height - 1);
+    savedPos = g_holo_saved;
+    g_holo_saved.x = 0x32;
+    g_holo_saved.y = 0x32;
+
+    int count;
+    movie_19e34(&count, programs, 0x28);
+    int index;
+    for (index = 0; index < count; ++index) {
+        titles[index] = programs[index].title;
+    }
+    ChoiceWindow *menu = new (HOLODECK_FILE, 0x78) ChoiceWindow(0x78, 0x28, titles, count);
+    *(int *)(menu->unknown_00 + 0x74) = 0;
+    *(unsigned short *)(menu->unknown_00 + 0x14) &= ~0x800;
+
+    for (;;) {
+        int choice = newwins_run_window_events(menu, 1);
+        if (choice != 0x7fff) {
+            choice = programs[choice].movieId;
+        }
+        if (choice == 0x7fff) {
+            sounds_play_sample(doorSample, adminmnu_124dc());
+            while (sound_is_playing(doorSample)) {
+                sounds_234a4();
+            }
+            break;
+        }
+        sounds_play_sample(soundAck, adminmnu_124dc());
+        while (sound_is_playing(soundAck)) {
+            sounds_234a4();
+        }
+        char movieName[128];
+        movie_19dc1(choice, movieName);
+        char resourceInfo[4];
+        int handle = resmgr_21699(movieName, resourceInfo);
+        if (handle >= 0) {
+            resmgr_2173a(handle);
+        } else {
+            delete menu;
+            menu = 0;
+        }
+        if (movie_19f7e(movieName)) {
+            sounds_play_sample(soundOn, adminmnu_124dc());
+            sounds_set_channel_mode(2, 2);
+            while (sound_is_playing(soundOn)) {
+                sounds_234a4();
+            }
+            movie_play(movieName);
+            sounds_play_sample(soundOff, adminmnu_124dc());
+            cpputils_14804(3);
+            cpputils_148f8();
+            awayteam_update_span_bounds(0, 0, g_screen_width - 1, g_screen_height - 1);
+        }
+        if (menu == 0) {
+            menu = new (HOLODECK_FILE, 0xb3) ChoiceWindow(0x78, 0x28, titles, count);
+            *(int *)(menu->unknown_00 + 0x74) = 0;
+            *(unsigned short *)(menu->unknown_00 + 0x14) &= ~0x800;
+        }
+    }
+
+    g_holo_saved = savedPos;
+    if (doorSample != 0) sound_free_sample(doorSample);
+    if (soundOff != 0) sound_free_sample(soundOff);
+    if (soundOn != 0) sound_free_sample(soundOn);
+    if (soundAck != 0) sound_free_sample(soundAck);
+    delete g_sensor_mrg;
+    delete menu;
+    delete window;
+    return 0;
+}

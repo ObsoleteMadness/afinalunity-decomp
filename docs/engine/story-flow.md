@@ -45,7 +45,9 @@ The trigger table starts with these enabled [data]:
 | Trigger | Type | Controller | Effect |
 |---|---|---|---|
 | 3 | NORMAL | `t03 Bootup trigger` | Picard's log `@8,4`; the viewscreen is turned off. Disables itself. |
-| 16 | NORMAL | `t10-Initial Log` | The same log, then disables itself. |
+| 16 | NORMAL | `t10-Initial Log` | Only disables itself. Its stop-flagged TRIGGER result sorts before the ALTER that would play the log (counter4 1 < 2), so the log never plays from here [asm 0x9e294; dec result_0a4a86]. |
+
+Trigger 3 must stay enabled in a new game. The results of the log's sit `@8,4` give the bridge crew their first talk strings: Riker `@23,0`, Data `@24,0`, Troi `@25,0`, Worf `@26,0`. Data's `@24,0` is the opening advice: maneuver the Enterprise between the ships to disrupt the tractor beam. Without it, Data's file string `@24,3` gives "I do not currently have any suggestions" [data].
 | 19 | TIMER 180 s | `t13-do nothing timr` | If the player does nothing for 3 minutes, Worf reports the warbird towing the scout away (`@5f,8` sit 3). |
 | 20 / 21 | PROXIMITY, outside `-Origin` r=1 / r=0 | `t14` / `t15` | Leaving the start point ends the scout encounter (sets `Evil Pentara`, runs `Scout enctr done`, or plays `@5f,8` sit 3). |
 | 64 | PROXIMITY, inside `Chancellor Daenub` r=0 | `t40 - Lab prox` | Reaching Mertens Station sets the beam-down target to world 4. |
@@ -192,13 +194,18 @@ A SCREEN result that sends the team to **screen 254 (0xFE)** in world 0 ends the
 - life support (unit 23, ship `+0xe34`) stays below 1 for a 20 s countdown (`gl_0727c6`; see [engineering.md](engineering.md));
 - the auto-destruct countdown `0x210d8c` (`FUN_000791b3` toggles it; 0x16bc = 20 s) expires (the engineering loop `mech_06ad1a`);
 - the player ship is already dead when the engineering loop exits, or when the tactical loop's menu item 1 is picked (`mech_06ad1a`, `space_082e27`);
-- one of two more 20 s system-failure countdowns expires (`gl_07435b` event 1, `audio_075d5e`; which systems these are is not traced).
+- a reactor breaches: its stability counter reaches 1 after running overloaded (`gl_072df2` → `gl_07435b`), or the crippled-ship check fires (`audio_075d5e`: shields < 10 % and power < 5 %, re-armed more than 20 s after the last check). See [engineering.md](engineering.md) items 8–9.
 
 On the way out, `mech_06d7a0` forces `0x1fe` again if the auto-destruct is armed or life support is at 0.
 
 A script can also end the game **inside** a battle. A battle object's KILL or USE list (`p_101001`, `103004`, `104504`) runs a SCREEN 254 result. Each frame `audio_076ca6` sees `+0x20 == 0xfe` with world 0 or 0x5f and copies `+0x28 << 8 | 0xfe` into the exit code. That is how codes 6, 7 and 9 reach `sttng_0146b8`.
 
-An entrance of 0xFF (only `102000`) is stored as −1. The main loop then reads code byte 0xff as "no entrance" and doesn't call `sttng_0146b8` [dec `shiploop_01319a`]. When the engine USEs `102000` was not traced.
+An entrance of 0xFF (only `102000`) is stored as −1. The main loop then reads code byte 0xff as "no entrance" and doesn't call `sttng_0146b8` [dec `shiploop_01319a`]. Nothing reaches `102000`'s USE list [dec, asm]. The engine USEs a battle object in only a few places:
+- `audio_07696e` USEs the Enter / Exit markers (`0x211380 +0x30 / +0x34`).
+- After Tactical or Engineering the main loop USEs `state+0xc` on return to the bridge (`bridge_061d75` param 2, rest.c `shiploop`). `geoload_095753` only ever stores the **exit** marker there (and `flight_08e8c1` / `flight_08ef28` the **warp** marker). Names come from `geoload_0964d2`: `exit` 0x10000, `warp` 0x20000, `enter` 0x40000. "Enterprise" is ship class 2, not a marker.
+- Timers (`object_0a7be9`) and triggers. `102000` has no timer (0xffff), and no trigger or script names it (`story_script.py xref obj 102000`, triggers table).
+
+So its screen-254 / 0xFF list is dead data [inf].
 
 **Our engine:** `ScriptVM._screen` raises `game_over(code)` for screen 254, ignores entrance 0xFF, and `ScriptVM.ending_kind(code)` gives what to show. Nothing presents the ending yet. With no listener, the VM falls back to the old behaviour: the away team beams out.
 
@@ -457,7 +464,7 @@ Full playthroughs (`tests/walkthrough/*.json`) should then follow §3 in order, 
 
 ## 6. Open questions
 
-- When the engine USEs `102000 'Enterprise'` (its only list sends screen 254 with entrance 0xFF) was not traced.
+- ~~When the engine USEs `102000 'Enterprise'`~~: never; see §2.5.
 - What the two remaining 20 s system-failure countdowns in combat (`gl_07435b` event 1, `audio_075d5e`) measure.
 - SCREEN results with no screen and no world (for example in `040901`) still carry bytes at +0x40… (exported as `unknown`). The binary uses them to call `awayteam_03b38c` [dec `result_0a40ec`]. What that does is not documented.
 - The life-pod rescue (`@5f,20`, triggers 26–29) and the chase of the Mertens probe (`@5f,7` sits 16 and 17, trigger 14) are only summarised here.

@@ -320,49 +320,49 @@ void mono_debug_init(void)
     g_print_window->percent_x = 0;
     g_mono_stdio_buf = (int)mem_alloc(4000,"Stdio","..\\lib\\win.cpp",0x22b);
     menu = mono_menu_add("File",0,0);
-    mono_menu_add("Save to file",(void *)dbgmenu_file_save_to_file,menu);
-    mono_menu_add("View file",(void *)dbgmenu_file_view_file,menu);
+    mono_menu_add("Save to file",dbgmenu_file_save_to_file,menu);
+    mono_menu_add("View file",dbgmenu_file_view_file,menu);
     mono_menu_add("-",0,menu);
-    mono_menu_add("Quit Startrek",(void *)dbgmenu_file_quit_startrek,menu);
+    mono_menu_add("Quit Startrek",dbgmenu_file_quit_startrek,menu);
     menu = mono_menu_add("Windows",0,0);
-    mono_menu_add("Update changes",(void *)dbgmenu_windows_update_changes,menu);
-    mono_menu_add("Refresh data",(void *)dbgmenu_windows_refresh_data,menu);
+    mono_menu_add("Update changes",dbgmenu_windows_update_changes,menu);
+    mono_menu_add("Refresh data",dbgmenu_windows_refresh_data,menu);
     menu = mono_menu_add("Tools",0,0);
-    _g_mono_frame_grab_item = (undefined4)(mono_menu_add("Start frame grabs",(void *)dbgmenu_tools_start_frame_grabs,menu));
+    _g_mono_frame_grab_item = (undefined4)(mono_menu_add("Start frame grabs",dbgmenu_tools_start_frame_grabs,menu));
     mono_menu_add("-",0,menu);
-    mono_menu_add("Memory Dump",(void *)dbgmenu_tools_memory_dump,menu);
-    mono_menu_add("Memory Sanity Check",(void *)dbgmenu_tools_memory_sanity_check,menu);
-    mono_menu_add("Memory Usage",(void *)dbgmenu_tools_memory_usage,menu);
-    mono_menu_add("Memory Avail",(void *)dbgmenu_tools_memory_avail,menu);
+    mono_menu_add("Memory Dump",dbgmenu_tools_memory_dump,menu);
+    mono_menu_add("Memory Sanity Check",dbgmenu_tools_memory_sanity_check,menu);
+    mono_menu_add("Memory Usage",dbgmenu_tools_memory_usage,menu);
+    mono_menu_add("Memory Avail",dbgmenu_tools_memory_avail,menu);
     mono_menu_add("-",0,menu);
-    mono_menu_add("Memory find name...",(void *)dbgmenu_tools_memory_find_name,menu);
-    mono_menu_add("Memory find min...",(void *)dbgmenu_tools_memory_find_min,menu);
-    mono_menu_add("Memory find max...",(void *)dbgmenu_tools_memory_find_max,menu);
+    mono_menu_add("Memory find name...",dbgmenu_tools_memory_find_name,menu);
+    mono_menu_add("Memory find min...",dbgmenu_tools_memory_find_min,menu);
+    mono_menu_add("Memory find max...",dbgmenu_tools_memory_find_max,menu);
     mono_menu_add("-",0,menu);
     menu = mono_menu_add("Objects",0,0);
-    mono_menu_add("Display Object",(void *)dbgmenu_objects_display_object,menu);
-    mono_menu_add("Display Object Name",(void *)dbgmenu_objects_display_object_name,menu);
+    mono_menu_add("Display Object",dbgmenu_objects_display_object,menu);
+    mono_menu_add("Display Object Name",dbgmenu_objects_display_object_name,menu);
     mono_menu_add("-",0,menu);
-    mono_menu_add("Load World",(void *)debug_load_world,menu);
-    mono_menu_add("Load Screen",(void *)debug_load_screen,menu);
-    mono_menu_add("Load Object",(void *)debug_load_object,menu);
+    mono_menu_add("Load World",debug_load_world,menu);
+    mono_menu_add("Load Screen",debug_load_screen,menu);
+    mono_menu_add("Load Object",debug_load_object,menu);
     mono_menu_add("-",0,menu);
-    mono_menu_add("Save alert level",(void *)debug_save_alert_level,menu);
+    mono_menu_add("Save alert level",debug_save_alert_level,menu);
     menu = mono_menu_add("Combat",0,0);
-    mono_menu_add("Target Table",(void *)dbgmenu_combat_target_table,menu);
-    mono_menu_add("Target Kill",(void *)dbgmenu_combat_target_kill,menu);
-    mono_menu_add("Target Stun",(void *)dbgmenu_combat_target_stun,menu);
+    mono_menu_add("Target Table",dbgmenu_combat_target_table,menu);
+    mono_menu_add("Target Kill",dbgmenu_combat_target_kill,menu);
+    mono_menu_add("Target Stun",dbgmenu_combat_target_stun,menu);
     mono_menu_add("-",0,menu);
-    mono_menu_add("Enterprise Table",(void *)dbgmenu_combat_enterprise_table,menu);
-    mono_menu_add("Enterprise Kill",(void *)dbgmenu_combat_enterprise_kill,menu);
-    mono_menu_add("Enterprise Stun",(void *)dbgmenu_combat_enterprise_stun,menu);
+    mono_menu_add("Enterprise Table",dbgmenu_combat_enterprise_table,menu);
+    mono_menu_add("Enterprise Kill",dbgmenu_combat_enterprise_kill,menu);
+    mono_menu_add("Enterprise Stun",dbgmenu_combat_enterprise_stun,menu);
     mono_menu_add("-",0,menu);
-    mono_menu_add("Exit Result",(void *)dbgmenu_combat_exit_result,menu);
-    mono_menu_add("Enter Result",(void *)dbgmenu_combat_enter_result,menu);
+    mono_menu_add("Exit Result",dbgmenu_combat_exit_result,menu);
+    mono_menu_add("Enter Result",dbgmenu_combat_enter_result,menu);
     mono_menu_add("-",0,menu);
-    mono_menu_add("Toggle debug",(void *)dbgmenu_combat_toggle_debug,menu);
+    mono_menu_add("Toggle debug",dbgmenu_combat_toggle_debug,menu);
     mono_menu_add("-",0,menu);
-    mono_menu_add("Break-out",(void *)dbgmenu_break_out,menu);
+    mono_menu_add("Break-out",dbgmenu_break_out,menu);
     mono_redraw_all();
   }
 }
@@ -390,7 +390,7 @@ void mono_debug_shutdown(void)
     g_print_window = 0;
     g_mono_stdio_buf = 0;
     mem_free(g_mono_screen,"..\\lib\\win.cpp",0x290);
-    memset((void *)0xb0000,0,4000);
+    memset(0xb0000,0,4000);
   }
 }
 
@@ -539,7 +539,7 @@ undefined1 mono_menu_modal_loop(void)
     frame.row = (int)mono_pointer->y / 19;
     frame.hit = frame.row | (frame.column << 16);
     if (mono_pointer->active) {
-      frame.clicked_window = (MonoWindow *)mono_window_at_pointer();
+      frame.clicked_window = mono_window_at_pointer();
       if (frame.clicked_window != 0) {
         if (frame.window != frame.clicked_window) {
           mono_window_to_front(frame.clicked_window);
@@ -580,14 +580,14 @@ undefined1 mono_menu_modal_loop(void)
                               (frame.window->top + frame.window->height);
           if (frame.window->left + frame.window->width == frame.column &&
               frame.window->active != 0 &&
-              (frame.window->kind) != 1) {
+              frame.window->kind != 1) {
             if (frame.window->top + 3 < frame.row && frame.row < frame.window->top + frame.window->height - 2) {
               mono_window_scroll_drag(frame.window,2);
             }
           }
           if (frame.window->top + frame.window->height == frame.row &&
               frame.window->active != 0 &&
-              (frame.window->kind) != 1) {
+              frame.window->kind != 1) {
             if (frame.window->left + 3 < frame.column && frame.column < frame.window->left + frame.window->width - 3) {
               mono_window_scroll_drag(frame.window,1);
             }
@@ -624,7 +624,7 @@ undefined1 mono_menu_modal_loop(void)
             mono_window_update_scroll(frame.window);
             mono_window_draw(frame.window);
           }
-          if (frame.hit == frame.close_button && (frame.window->kind) == 0) {
+          if (frame.hit == frame.close_button && frame.window->kind == 0) {
             mono_window_close(frame.window);
           }
           if (frame.hit == frame.collapse_or_scroll_end) {
@@ -850,7 +850,7 @@ void mono_window_minimize(MonoWindow *self)
 void mono_window_restore(MonoWindow *self)
 
 {
-  if (!!(self->minimized)) {
+  if (!!self->minimized) {
     self->minimized = 0;
   }
   else {
@@ -1039,7 +1039,7 @@ MonoWindow *mono_window_from_template(MonoTemplate *entries,char *data)
       mono_field_bind(field,8,(char *)(offset + (int)data));
     }
     else if (entries[i].type == 8) {
-      mono_field_bind(field,entries[i].type,*(char **)((char *)(offset + (int)data)));
+      mono_field_bind(field,entries[i].type,*(char **)(offset + (int)data));
     }
     else if (entries[i].type == 0xa && entries[i].flags != 0) {
       mono_field_bind(field,entries[i].type,(char *)(offset + (int)data));
@@ -1082,7 +1082,7 @@ void mono_window_store_values(MonoWindow *window)
     field = (MonoField *)node->data;
     if (field->data == 0)
       continue;
-    switch ((unsigned)field->type) {
+    switch (field->type) {
     case 7:
       crt_sscanf(field->value, "%x", field->data);
       break;
@@ -1094,10 +1094,10 @@ void mono_window_store_values(MonoWindow *window)
       *field->data = crt_atoi(field->value);
       break;
     case 5:
-      *(float *)field->data = (float)crt_atof(field->value);
+      *(float *)field->data = crt_atof(field->value);
       break;
     case 8:
-      strcpy((char *)field->data, field->value);
+      strcpy(field->data, field->value);
       break;
     }
   }
@@ -1468,7 +1468,7 @@ MonoField *mono_field_alloc(int x,int y,int width,char *label)
   field->y = y;
   field->width = width;
   field->button = 0;
-  field->value = (char *)mono_pool_alloc(field->width > 0xa ? field->width + 1 : 0xa);
+  field->value = mono_pool_alloc(field->width > 0xa ? field->width + 1 : 0xa);
   field->value_size = field->width > 0xa ? field->width + 1 : 0xa;
   memset(field->value,0,field->width + 1);
   if (label != 0) {
@@ -1703,7 +1703,7 @@ void mono_text_window_draw(MonoWindow *window,int active)
 void win_read_key_into_field(int widget)
 
 {
-  **(char **)(widget + 0xc) = (char)getch();
+  **(char **)(widget + 0xc) = getch();
   return;
 }
 
@@ -2428,7 +2428,7 @@ void dbgmenu_file_quit_startrek(void)
   
   g_mono_modal_flag = 1;
   mono_confirm("Are you sure you want to exit?",answer);
-  if (!!(answer[0])) {
+  if (!!answer[0]) {
     mono_message("Oh go ahead, you haven\'t listened so far!");
     sttng_fatal_error(0,"Bye! - Exit through mono_windows()",config_error_exit_code());
   }
@@ -2443,8 +2443,8 @@ void dbgmenu_file_view_file(void)
   signed char accepted;
   
   if (g_mono_print_window != 0) {
-    accepted = (signed char)mono_prompt("File name to read","SAVE0001.TXT","SAVE0001.TXT",0xc);
-    if (!!(accepted)) {
+    accepted = mono_prompt("File name to read","SAVE0001.TXT","SAVE0001.TXT",0xc);
+    if (!!accepted) {
       file = crt_fopen("SAVE0001.TXT","rt");
       if (file == 0) {
         mono_message("Could not open file!");
@@ -2686,7 +2686,7 @@ void dbgmenu_objects_display_object_name(void)
     return;
   }
   crt_sscanf(number,"%x",&id);
-  object = (void *)object_find(id);
+  object = object_find(id);
   if (object != 0) {
     mono_print("[OBJECT %lx -- %s ] \n");
   }
@@ -2748,7 +2748,7 @@ void dbgmenu_combat_target_table(void)
   char text [8];
   int order;
   
-  if (g_combat_state == (Combat *)0x0) {
+  if (g_combat_state == 0x0) {
     mono_message("ERROR: Space combat not initialized yet.");
   }
   else if (g_combat_state->target == 0) {
@@ -2782,7 +2782,7 @@ void dbgmenu_combat_target_stun(void)
   undefined4 event_x;
   undefined4 event_y;
   
-  if (g_combat_state == (Combat *)0x0) {
+  if (g_combat_state == 0x0) {
     mono_message("ERROR: Space combat not initialized yet.");
   }
   else if (g_combat_state->target == 0) {
@@ -2824,7 +2824,7 @@ void dbgmenu_combat_target_kill(void)
   undefined4 event_x;
   undefined4 event_y;
   
-  if (g_combat_state == (Combat *)0x0) {
+  if (g_combat_state == 0x0) {
     mono_message("ERROR: Space combat not initialized yet.");
   }
   else if (g_combat_state->target == 0) {
@@ -2861,7 +2861,7 @@ void dbgmenu_combat_enterprise_table(void)
   char text [8];
   int order;
   
-  if (g_combat_state == (Combat *)0x0) {
+  if (g_combat_state == 0x0) {
     mono_message("ERROR: Space combat not initialized yet.");
   }
   else if (g_combat_state->player == 0) {
@@ -2895,7 +2895,7 @@ void dbgmenu_combat_enterprise_stun(void)
   undefined4 event_x;
   undefined4 event_y;
   
-  if (g_combat_state == (Combat *)0x0) {
+  if (g_combat_state == 0x0) {
     mono_message("ERROR: Space combat not initialized yet.");
   }
   else if (g_combat_state->player == 0) {

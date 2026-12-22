@@ -518,7 +518,7 @@ void screen_place_away_team(void *team, char keep, char place, int position)
             int place_here = place;
 
             if (member->sprite != 0) {
-                if ((signed char)member->screen == g_vmstate->screen) {
+                if (member->screen == g_vmstate->screen) {
                     newwins_sprite_show(member->sprite);
                     if (list != g_vmstate->lists[L_STUNNED]) {
                         place_here = 0;
@@ -611,7 +611,7 @@ void screen_place_away_team(void *team, char keep, char place, int position)
                 sprite_hide(member->sprite);
             }
             if (list == g_vmstate->lists[L_ORIGINAL_TEAM]) {
-                if ((signed char)member->screen != g_vmstate->screen) {
+                if (member->screen != g_vmstate->screen) {
                     sprite_hide(member->sprite);
                 }
             } else {

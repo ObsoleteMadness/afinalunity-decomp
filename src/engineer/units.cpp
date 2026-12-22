@@ -64,7 +64,7 @@ void units_update_reactor(SHIPUNIT *ship, EngineeringUnit *unit)
   if (unit->power_setting > unit->power) {
     if ((int)g_game_clock > unit->next_tick) {
     if (unit->power < unit->max_power) {
-      step = (int)((double)((int)g_game_clock - unit->next_tick) / (double)unit->charge_interval + 0.5);
+      step = (int)(((int)g_game_clock - unit->next_tick) / (double)unit->charge_interval + 0.5);
       ++step;
       step = step < 5 ? step : 5;
       unit->power += step;
@@ -78,9 +78,9 @@ void units_update_reactor(SHIPUNIT *ship, EngineeringUnit *unit)
     }
   }
   if (gauge != 0) {
-    gauge->shown_value = (int)((double)unit->power / (double)unit->max_power * 100.0);
+    gauge->shown_value = (int)(unit->power / (double)unit->max_power * 100.0);
     if (*(char *)(g_engineering_env + 0xac) != (char)0)
-      gauge->value = (int)((double)unit->power_setting / (double)unit->max_power * 100.0);
+      gauge->value = (int)(unit->power_setting / (double)unit->max_power * 100.0);
   }
 }
 
@@ -246,8 +246,8 @@ void units_update_power_gauge(EngineeringUnit *unit, StatusGauge *gauge)
   int cur;
   int limit;
 
-  limit = (int)(1.0 / (double)unit->max_power * 100.0);
-  cur = (int)((double)unit->power / (double)unit->max_power * 100.0);
+  limit = (int)(1.0 / unit->max_power * 100.0);
+  cur = (int)(unit->power / (double)unit->max_power * 100.0);
   diff = gauge->value - cur;
   if (diff != 0) {
     if (((diff > 0) ? diff : -diff) < limit) {
@@ -265,8 +265,8 @@ void units_update_request_gauge(EngineeringUnit *unit, StatusGauge *gauge)
   int cur;
   int limit;
 
-  limit = (int)(1.0 / (double)unit->max_power * 100.0);
-  cur = (int)((double)unit->power_setting / (double)unit->max_power * 100.0);
+  limit = (int)(1.0 / unit->max_power * 100.0);
+  cur = (int)(unit->power_setting / (double)unit->max_power * 100.0);
   diff = gauge->shown_value - cur;
   if (diff != 0) {
     if (((diff > 0) ? diff : -diff) < limit) {
@@ -284,12 +284,12 @@ void * units_create(int count)
   void *units;
   int bytes;
 
-  units = (void *)0;
+  units = 0;
   bytes = count * 0x9c;
   units = mem_alloc(bytes, "SYSUNIT", "..\\engineer\\units.cpp", 0x2b);
-  if (units == (void *)0) {
+  if (units == 0) {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "MALLOC of System Units failed!", "..\\engineer\\units.cpp", 0x2f);
-    return (void *)0;
+    return 0;
   }
   units_clear_damage(units, count);
   return units;
@@ -327,7 +327,7 @@ EngineeringUnit *units_pick_random_target(Menu *self)
   hi = 0;
   intact_weight = 0;
   total_weight = 0;
-  for (node = self; node != (Menu *)0; node = node->next) {
+  for (node = self; node != 0; node = node->next) {
     unit = (int)node->data;
     total_weight += *(int *)(unit + 0x84);
     if (*(int *)(unit + 0x60) == 0) {
@@ -342,7 +342,7 @@ EngineeringUnit *units_pick_random_target(Menu *self)
   chosen = 0;
   lo = 0;
   hi = lo;
-  for (node = self; node != (Menu *)0; node = node->next) {
+  for (node = self; node != 0; node = node->next) {
     unit = (int)node->data;
     if (*(int *)(unit + 0x60) == 0) {
       hi += *(int *)(unit + 0x84);
@@ -377,8 +377,8 @@ int * units_filter_by_zone(int *units,int zone)
   int *node;
   Menu *result;
 
-  result = (Menu *)0;
-  for (node = units; node != (int *)0; node = (int *)node[2]) {
+  result = 0;
+  for (node = units; node != 0; node = (int *)node[2]) {
     unit = *node;
     if (*(int *)(unit + 0x28) == zone) {
       result = (Menu *)lists_push_front(result, unit);
@@ -420,7 +420,7 @@ int units_fire_phaser_banks(int self,float fraction,int distance,char drain)
   total = 0;
   need = 0;
   i = 0;
-  for (; (uint)i < *(uint *)(self + 0x24); i++) {
+  for (; i < *(uint *)(self + 0x24); i++) {
     u = *(int *)(self + 0x20) + i * 0x9c;
     if (*(int *)(u + 0x20) == 1) {
       need = *(int *)(u + 0x44) * fraction;

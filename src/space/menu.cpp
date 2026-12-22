@@ -127,7 +127,7 @@ void menu_update_pickup(CombatShip *obj)
         player->angles[1] = 0;
         player->angles[2] = 0;
         player->steering.throttle = 0.0f;
-        memset((void *)player->trail, 0, 0x2d0);
+        memset(player->trail, 0, 0x2d0);
         camera_cut_to(g_combat_state->player, 0);
       }
     }
@@ -256,7 +256,7 @@ int menu_find_heading(int data_ptr)
   if (g_menu_items == 0) {
     return 0;
   }
-  for (node = (int *)(g_menu_items); node != (int *)0; node = (int *)node[2]) {
+  for (node = (int *)(g_menu_items); node != 0; node = (int *)node[2]) {
     item = *node;
     if (*(int *)(item + 8) == data_ptr) {
       return item;
@@ -275,7 +275,7 @@ int menu_find_heading_by_id(int target_id)
   if (g_menu_items == 0) {
     return 0;
   }
-  for (node = (int *)(g_menu_items); node != (int *)0; node = (int *)node[2]) {
+  for (node = (int *)(g_menu_items); node != 0; node = (int *)node[2]) {
     item = *node;
     if (*(int *)(*(int *)(item + 8) + 4) == target_id) {
       return item;
@@ -296,9 +296,9 @@ int menu_find_button(int data_ptr)
   if (g_menu_items == 0) {
     return 0;
   }
-  for (outer = (int *)(g_menu_items); outer != (int *)0; outer = (int *)outer[2]) {
+  for (outer = (int *)(g_menu_items); outer != 0; outer = (int *)outer[2]) {
     heading = *outer;
-    for (inner = *(int **)(heading + 0xc); inner != (int *)0; inner = (int *)inner[2]) {
+    for (inner = *(int **)(heading + 0xc); inner != 0; inner = (int *)inner[2]) {
       btn = *inner;
       if (*(int *)(btn + 8) == data_ptr) {
         return btn;
@@ -354,7 +354,7 @@ void menu_add_button(undefined4 data_ptr)
 {
   undefined4 *btn;
 
-  if (g_combat_menu == (Menu *)0) {
+  if (g_combat_menu == 0) {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "No current menu heading. Cannot add button yet.\n", "..\\space\\menu.cpp", 0x12d);
   } else {
     btn = (undefined4 *)(mem_alloc(0x10, "Button", "..\\space\\menu.cpp", 0x131));
@@ -377,11 +377,11 @@ void menu_remove_button(int data_ptr)
   int *outer;
   int inner;
 
-  found = (MenuHeading *)0;
+  found = 0;
   if (g_menu_items != 0) {
-    for (outer = (int *)(g_menu_items); outer != (int *)0 && found == (MenuHeading *)0; outer = (int *)outer[2]) {
+    for (outer = (int *)(g_menu_items); outer != 0 && found == 0; outer = (int *)outer[2]) {
       heading = *outer;
-      for (inner = *(int *)(heading + 0xc); inner != 0 && found == (MenuHeading *)0; inner = *(int *)(inner + 8)) {
+      for (inner = *(int *)(heading + 0xc); inner != 0 && found == 0; inner = *(int *)(inner + 8)) {
         item = (MenuHeading *)*outer;
         if (item->item == data_ptr) {
           found = item;
@@ -389,7 +389,7 @@ void menu_remove_button(int data_ptr)
         }
       }
     }
-    if (found != (MenuHeading *)0) {
+    if (found != 0) {
       *(int **)(heading + 0xc) = lists_remove(*(Menu **)(heading + 0xc), found);
       mem_free(found, "..\\space\\menu.cpp", 0x165);
     }
@@ -406,9 +406,9 @@ void menu_add_heading(undefined4 data_ptr)
   heading = (MenuHeading *)(mem_alloc(0x10, "Menu", "..\\space\\menu.cpp", 0x17a));
   heading->item = data_ptr;
   heading->open = 0;
-  heading->buttons = (Menu *)0;
+  heading->buttons = 0;
   heading->kind = 2;
-  g_menu_items = (undefined4)((Menu *)lists_append(g_menu_items, heading));
+  g_menu_items = (undefined4)(lists_append(g_menu_items, heading));
   g_open_heading = heading;
   menu_rebuild_list();
 }
@@ -422,20 +422,20 @@ void menu_remove_heading(int target_id)
   Menu *node;
 
   if (g_menu_items != 0) {
-    for (node = (Menu *)(g_menu_items); node != (Menu *)0; node = node->next) {
+    for (node = (Menu *)(g_menu_items); node != 0; node = node->next) {
       candidate = *(MenuHeading **)node;
       if (target_id == *(int *)(candidate->item + 4)) {
         found = candidate;
         break;
       }
     }
-    if (found != (MenuHeading *)0) {
-      g_menu_items = (undefined4)((Menu *)lists_remove(g_menu_items, found));
+    if (found != 0) {
+      g_menu_items = (undefined4)(lists_remove(g_menu_items, found));
       lists_free(found->buttons, mem_free);
       mem_free(found, "..\\space\\menu.cpp", 0x1ab);
     }
     if (g_open_heading == found) {
-      for (node = (Menu *)(g_menu_items); node != (Menu *)0; node = node->next) {
+      for (node = (Menu *)(g_menu_items); node != 0; node = node->next) {
         g_combat_menu = *(Menu **)node;
       }
     }
@@ -454,15 +454,15 @@ void menu_rebuild_list(void)
   undefined4 *button_node;
   
   lists_free(g_menu_list,0);
-  g_menu_list = (undefined4)((Menu *)0x0);
+  g_menu_list = (undefined4)(0x0);
   if (g_menu_items != 0) {
-    for (heading_node = (int *)(g_menu_items); heading_node != (int *)0x0; heading_node = (int *)heading_node[2]) {
+    for (heading_node = (int *)(g_menu_items); heading_node != 0x0; heading_node = (int *)heading_node[2]) {
       heading = *heading_node;
-      g_menu_list = (undefined4)((Menu *)lists_append(g_menu_list,heading));
+      g_menu_list = (undefined4)(lists_append(g_menu_list,heading));
       if (*(int *)(heading + 4) != 0) {
         for (button_node = *(undefined4 **)(heading + 0xc); button_node != (undefined4 *)0x0;
             button_node = (undefined4 *)button_node[2]) {
-          g_menu_list = (undefined4)((Menu *)lists_append(g_menu_list,*button_node));
+          g_menu_list = (undefined4)(lists_append(g_menu_list,*button_node));
         }
       }
     }
@@ -491,7 +491,7 @@ void menu_draw_list(void)
   for (idx = 0; idx < 7; idx++) {
     slot = *(int *)((char *)((idx + 0x1e) * 0x54) + *(int *)(g_space_env + 0x58) + 0x20);
     list_node = (int *)lists_nth(g_menu_list, idx + g_menu_scroll);
-    if (list_node != (int *)0 && slot != 0) {
+    if (list_node != 0 && slot != 0) {
       item = (uint *)*list_node;
       switch (*item) {
         case 2:
@@ -588,10 +588,10 @@ void exit_engage_command(undefined4 cmd)
   case 1:
     if (g_menu_engage_pending != 0)
       break;
-    engage_button = *(int *)((char *)(*(int *)((char *)g_space_env + 0x58)) + 0xcec);
+    engage_button = *(int *)((*(int *)((char *)g_space_env + 0x58)) + 0xcec);
     if (g_space_init_mode == 4 && g_ui_mode == 7) {
-      screen_draw_image_clipped((*(int *)((char *)engage_button + 0x18) >> 1) + *(int *)((char *)engage_button + 8), (*(int *)((char *)engage_button + 0x1c) >> 1) + *(int *)((char *)engage_button + 0xc), *(int *)((char *)engage_button + 0x3c));
-      screen_mark_dirty(*(int *)((char *)engage_button + 8), *(int *)((char *)engage_button + 0xc) + -1, *(int *)((char *)engage_button + 0x10), *(int *)((char *)engage_button + 0x14));
+      screen_draw_image_clipped((*(int *)(engage_button + 0x18) >> 1) + *(int *)(engage_button + 8), (*(int *)(engage_button + 0x1c) >> 1) + *(int *)(engage_button + 0xc), *(int *)(engage_button + 0x3c));
+      screen_mark_dirty(*(int *)(engage_button + 8), *(int *)(engage_button + 0xc) + -1, *(int *)(engage_button + 0x10), *(int *)(engage_button + 0x14));
     }
     *(char *)((char *)engage_button + 1) = 1;
     g_combat_state->player->autopilot = 1;
@@ -640,22 +640,22 @@ void exit_reset(void)
 
   for (i = 0; i < 7; i++) {
     button = (*(MenuButtonSlot **)(g_space_env + 0x58))[i + 0x1e].control;
-    *(int *)((char *)button + 4) = 0;
-    *(int *)((char *)button + 0x44) = 0xffffffff;
-    *(char *)((char *)button + 1) = 0;
-    *(int *)((char *)button + 0x40) = 0;
-    *(int *)((char *)button + 0x4c) = 0;
-    *(int *)((char *)button + 0x48) = 0xffffffff;
+    *(int *)(button + 4) = 0;
+    *(int *)(button + 0x44) = 0xffffffff;
+    *((char *)button + 1) = 0;
+    *(int *)(button + 0x40) = 0;
+    *(int *)(button + 0x4c) = 0;
+    *(int *)(button + 0x48) = 0xffffffff;
   }
   if (g_menu_items != 0 && g_menu_list != 0) {
     for (node = (void *)g_menu_items; node != 0; node = (void *)*(int *)((char *)node + 8)) {
       rec = (int *)*(int *)node;
       *rec = 0;
       rec[1] = 0;
-      lists_free((Menu *)rec[3], mem_free);
+      lists_free(rec[3], mem_free);
       rec[3] = 0;
     }
-    lists_free((Menu *)g_menu_items, mem_free);
+    lists_free(g_menu_items, mem_free);
     g_menu_items = 0;
     g_menu_list = 0;
     g_menu_selected = 0xffffffff;

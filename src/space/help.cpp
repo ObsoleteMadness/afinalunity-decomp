@@ -215,13 +215,13 @@ void f1_help_screen(void)
   undefined1 saved_palette [768];
   undefined4 saved_clock;
   
-  if (!!(g_tactic_unlocked)) {
+  if (!!g_tactic_unlocked) {
     saved_clock = g_game_clock;
     screen_save_text_state();
     screen_select_font(0);
     g_cheat_enabled = 0;
     memcpy(saved_palette,&g_palette,0x300);
-    g_warning_sample = (undefined4)((Menu *)sound_load_sample("WARNINGC.MAC",0,0));
+    g_warning_sample = (undefined4)(sound_load_sample("WARNINGC.MAC",0,0));
     g_help_saved_button_sound = g_sound_button;
     g_help_saved_click_sound = g_sound_click;
     screen_set_text_colors(0xad,0xa9);
@@ -277,7 +277,7 @@ undefined * help_key_label(int key)
       return (&g_help_key_names)[idx];
     }
   }
-  return (undefined *)0;
+  return 0;
 }
 
 /** @brief Draws the options screen and prepares its 3D view. */
@@ -309,7 +309,7 @@ void help_draw_screen(void)
   g_view_bottom = 0x10d;
   g_view_width = 0x94;
   g_view_height = 0x8d;
-  g_viewport_pixel_offset = *(int *)&g_view_top * 0x280 + *(int *)&g_view_left;
+  g_viewport_pixel_offset = g_view_top * 0x280 + g_view_left;
   help_setup_viewport();
   camera_set_scale(g_space_view_scale);
   viewport_set(0,0,1.0f,1.0f,0.5f,0.5f,0xaab);  /* scale 1.0, center 0.5 as floats */
@@ -326,7 +326,7 @@ void help_draw_bindings(void)
   for (idx = 0; idx < 0x10; idx++) {
     key = (&g_help_bindings)[idx];
     label = help_key_label(key);
-    if (label != (undefined *)0) {
+    if (label != 0) {
       help_draw_binding_row(idx, (Menu *)label, (Menu *)((&g_text_pitch_down)[idx]), 0);
     }
   }
@@ -388,7 +388,7 @@ void help_run_flight_preview(void)
 
   // Keep the scalar declaration order so Watcom reproduces the DOS frame layout.
   exit_requested = '\0';
-  binding_label = (undefined *)0x0;
+  binding_label = 0x0;
   spawn_index = 0;
   last_mouse_x = 0;
   last_mouse_y = 0;
@@ -412,11 +412,11 @@ void help_run_flight_preview(void)
   frame_ticks = 0;
   previous_tick = 0;
   frame_fraction = 0.0;
-  key_event = (undefined *)0x0;
+  key_event = 0x0;
   g_help_ship_index = 0;
-  preview_ship = ((Combat *)g_combat_state)->ships[(*(int *)&g_help_ship_index)];
+  preview_ship = g_combat_state->ships[(*(int *)&g_help_ship_index)];
   model_position = (float *)preview_ship->model;
-  g_help_ship_value = (unsigned int)((Combat *)g_combat_state)->ships[(*(int *)&g_help_ship_index)]->model->lods->draw_flags;
+  g_help_ship_value = g_combat_state->ships[(*(int *)&g_help_ship_index)]->model->lods->draw_flags;
   memcpy(&g_help_bindings_backup,&g_help_bindings,0x40);
   camera_position[2] = 0;
   camera_position[1] = camera_position[2];
@@ -424,7 +424,7 @@ void help_run_flight_preview(void)
   vec_to_renderer(model_position, camera_position);
   object_set_angles((Object3D *)model_position, pitch, yaw, roll);
   camera_position[0] = *model_position;
-  camera_position[1] = model_position[1] - ((Combat *)g_combat_state)->ships[(*(int *)&g_help_ship_index)]->radius * 1.2;
+  camera_position[1] = model_position[1] - g_combat_state->ships[(*(int *)&g_help_ship_index)]->radius * 1.2;
   camera_position[2] = model_position[2];
   camera_set_position(camera_position);
   camera_set_angles(0, 0, 0);
@@ -434,23 +434,23 @@ void help_run_flight_preview(void)
   g_help_view_scale = g_space_view_scale;
   g_help_gouraud_on = g_stars_disabled == 0 ? 1 : 0;
   g_help_saved_render_flags = g_combat_model_render_flags;
-  g_help_saved_menu_enabled = (uint)g_space_menu_enabled;
+  g_help_saved_menu_enabled = g_space_menu_enabled;
   switch (g_help_ship_value) {
   case 0:
     g_help_detail_level = 0;
-    screen_draw_string(0x1b6, 300, (Menu *)"High");
+    screen_draw_string(0x1b6, 300, "High");
     break;
   case 0x3000:
     g_help_detail_level = 1;
-    screen_draw_string(0x1b6, 300, (Menu *)"Medium");
+    screen_draw_string(0x1b6, 300, "Medium");
     break;
   case 0x3800:
     g_help_detail_level = 2;
-    screen_draw_string(0x1b6, 300, (Menu *)"Low");
+    screen_draw_string(0x1b6, 300, "Low");
     break;
   default:
     g_help_detail_level = 0;
-    screen_draw_string(0x1b6, 300, (Menu *)"High");
+    screen_draw_string(0x1b6, 300, "High");
     break;
   }
 
@@ -464,7 +464,7 @@ void help_run_flight_preview(void)
     frame_ticks = previous_tick - g_game_clock;
     frame_ticks = frame_ticks > 1 ? frame_ticks : 1;
     frame_ticks = frame_ticks < 0x123 ? frame_ticks : 0x123;
-    frame_fraction = (float)frame_ticks / 291.0f;
+    frame_fraction = frame_ticks / 291.0f;
     previous_tick = g_game_clock;
     cpputils_fill_rect(399,0x80,0x223,0x10d,0);
     screen_mark_dirty(399,0x80,0x223,0x10d);
@@ -803,11 +803,11 @@ char help_bottom_buttons(int mouse)
     return 0;
   }
   if (*(int *)(mouse + 0xc) > 0x56 && *(int *)(mouse + 0xc) < 0xce) {
-    for (i = 0; (uint)i < g_combat_state->ship_count; i++) {
-      ((Combat *)g_combat_state)->ships[i]->model->lods->draw_flags = 0;
+    for (i = 0; i < g_combat_state->ship_count; i++) {
+      g_combat_state->ships[i]->model->lods->draw_flags = 0;
     }
     for (i = 0; i < 16; i++) {
-      ((int *)&g_help_bindings)[i] = ((int *)&g_help_bindings_default)[i];
+      (&g_help_bindings)[i] = ((int *)&g_help_bindings_default)[i];
     }
     g_space_view_scale = 0;
     g_stars_disabled = 0;
@@ -819,23 +819,23 @@ char help_bottom_buttons(int mouse)
   }
   if (*(int *)(mouse + 0xc) > 0x103 && *(int *)(mouse + 0xc) < 0x17b) {
     memcpy(&g_help_bindings,&g_help_bindings_backup,0x40);
-    for (i = 0; (uint)i < g_combat_state->ship_count; i++) {
-      ((Combat *)g_combat_state)->ships[i]->model->lods->draw_flags = g_help_ship_value;
+    for (i = 0; i < g_combat_state->ship_count; i++) {
+      g_combat_state->ships[i]->model->lods->draw_flags = g_help_ship_value;
     }
     help_play_sound(2);
     return 1;
   }
   if (*(int *)(mouse + 0xc) > 0x1b3 && *(int *)(mouse + 0xc) < 0x22a) {
-    if ((char)help_find_duplicates()) {
+    if (help_find_duplicates()) {
       return 0;
     }
-    for (i = 0; (uint)i < g_combat_state->ship_count; i++) {
-      ((Combat *)g_combat_state)->ships[i]->model->lods->draw_flags = g_help_saved_render_flags;
+    for (i = 0; i < g_combat_state->ship_count; i++) {
+      g_combat_state->ships[i]->model->lods->draw_flags = g_help_saved_render_flags;
     }
     g_space_view_scale = g_help_view_scale;
-    g_stars_disabled = (*(int *)&g_help_gouraud_on == 0) ? 1 : 0;
+    g_stars_disabled = (g_help_gouraud_on == 0) ? 1 : 0;
     g_combat_model_render_flags = g_help_saved_render_flags;
-    g_space_menu_enabled = *(char *)&g_help_saved_menu_enabled;
+    g_space_menu_enabled = g_help_saved_menu_enabled;
     help_play_sound(2);
     help_save_options();
     return 1;
@@ -866,7 +866,7 @@ bool help_find_duplicates(void)
     help_mark_duplicate(i);
     help_mark_duplicate(j);
     screen_set_text_colors(0xa7, 0);
-    screen_draw_string(0x57, 0x15a, (Menu *)"ERROR: Duplicates not allowed.");
+    screen_draw_string(0x57, 0x15a, "ERROR: Duplicates not allowed.");
     screen_mark_dirty(0x55, 0x74, 0xff, 0x168);
     return 1;
   }
@@ -891,7 +891,7 @@ void help_mark_duplicate(int row)
   screen_set_text_colors(0xa4, 0xa2);
   screen_draw_string(0x5a, row_y + 3, label);
   screen_set_text_colors(0xa2, 0xa7);
-  screen_draw_string(col_x + 5, row_y + 3, (Menu *)(&g_text_pitch_down)[row]);
+  screen_draw_string(col_x + 5, row_y + 3, (&g_text_pitch_down)[row]);
 }
 
 /** @brief Handles clicks on the shading, resolution, menu and detail switches of the options screen. */
@@ -934,7 +934,7 @@ void help_option_switches(int mouse)
   else if (*(int *)(mouse + 0xc) > 0x19a && *(int *)(mouse + 0xc) < 0x21a && *(int *)(mouse + 0x10) > 0x119 && *(int *)(mouse + 0x10) < 0x137) {
     if ((int)g_help_deadline <= (int)g_game_clock) {
       help_play_sound(1);
-      render_flags = &((Combat *)g_combat_state)->ships[g_help_ship_index]->model->lods->draw_flags;
+      render_flags = &g_combat_state->ships[g_help_ship_index]->model->lods->draw_flags;
       g_help_deadline = g_game_clock + 0x48;
       g_help_detail_level++;
       if ((int)g_help_detail_level > 2) {
@@ -944,17 +944,17 @@ void help_option_switches(int mouse)
       screen_set_text_colors(0xad,0xa9);
       switch (g_help_detail_level) {
         case 0:
-          screen_draw_string(0x1b6,300,(Menu *)"High");
+          screen_draw_string(0x1b6,300,"High");
           g_help_saved_render_flags = 0;
           *render_flags = g_help_saved_render_flags;
           break;
         case 1:
-          screen_draw_string(0x1b6,300,(Menu *)"Medium");
+          screen_draw_string(0x1b6,300,"Medium");
           g_help_saved_render_flags = 0x3000;
           *render_flags = g_help_saved_render_flags;
           break;
         case 2:
-          screen_draw_string(0x1b6,300,(Menu *)"Low");
+          screen_draw_string(0x1b6,300,"Low");
           g_help_saved_render_flags = 0x3800;
           *render_flags = g_help_saved_render_flags;
           break;
@@ -997,16 +997,16 @@ void help_draw_detail_status(void)
   cpputils_fill_rect(0x193,0x13c,0x21d,0x152,0xa8);
   switch (g_help_detail_level) {
   case 0:
-    screen_draw_string(0x198,0x13c,(Menu *)"Gouraud Shading On");
-    screen_draw_string(0x198,0x148,(Menu *)"Texture Mapping On");
+    screen_draw_string(0x198,0x13c,"Gouraud Shading On");
+    screen_draw_string(0x198,0x148,"Texture Mapping On");
     break;
   case 1:
-    screen_draw_string(0x198,0x13c,(Menu *)"Gouraud Shading On");
-    screen_draw_string(0x198,0x148,(Menu *)"Texture Mapping Off");
+    screen_draw_string(0x198,0x13c,"Gouraud Shading On");
+    screen_draw_string(0x198,0x148,"Texture Mapping Off");
     break;
   case 2:
-    screen_draw_string(0x198,0x13c,(Menu *)"Gouraud Shading Off");
-    screen_draw_string(0x198,0x148,(Menu *)"Texture Mapping Off");
+    screen_draw_string(0x198,0x13c,"Gouraud Shading Off");
+    screen_draw_string(0x198,0x148,"Texture Mapping Off");
     break;
   }
   screen_mark_dirty(0x193,0x13c,0x21d,0x153);
@@ -1091,7 +1091,7 @@ void help_load_options(void)
     sttng_fatal_error(0,message,config_error_exit_code());
   }
   g_space_view_scale = g_help_view_scale;
-  g_stars_disabled = (uint)(g_help_gouraud_on == 0);
+  g_stars_disabled = g_help_gouraud_on == 0;
   g_combat_model_render_flags = g_help_saved_render_flags;
   for (i = 0; i < g_combat_state->ship_count; i++) {
     g_combat_state->ships[i]->model->lods->draw_flags = g_help_saved_render_flags;
@@ -1111,7 +1111,7 @@ void help_format_string(undefined4 out,undefined4 format,undefined4 text)
 void help_format_float(undefined4 out,undefined4 format,float value)
 
 {
-  crt_sprintf(out,format,(double)value);
+  crt_sprintf(out,format,value);
   return;
 }
 
@@ -1146,7 +1146,7 @@ void help_setup_viewport(void)
   g_canvas_height = g_view_height;
   *(undefined4 *)&g_screen_aspect = 0;
   g_help_view_scale_hi = 0x3ff00000;
-  g_screen_pixels = *(int *)&(*(char **)&g_frame_buffer) + g_viewport_pixel_offset;
+  g_screen_pixels = *(int *)&g_frame_buffer + g_viewport_pixel_offset;
   if (zbuf_alloc() != 0) {
     help_fatal_exit();
   }

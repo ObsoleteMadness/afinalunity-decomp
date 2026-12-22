@@ -314,7 +314,7 @@ void dbgmenu_combat_enterprise_kill(void)
   undefined4 event_x;
   undefined4 event_y;
   
-  if (g_combat_state == (Combat *)0x0) {
+  if (g_combat_state == 0x0) {
     mono_message("ERROR: Space combat not initialized yet.");
   }
   else if (g_combat_state->player == 0) {
@@ -329,7 +329,7 @@ void dbgmenu_combat_enterprise_kill(void)
     }
     else if (g_combat_state->player->object->phaser == 0) {
       mono_message("ERROR: Seems that Steve Tsai has not updated PHASER.MAP!");
-      crt_sprintf(text,"NOTE: Object id %d\n", (unsigned long)g_combat_state->target->object->id);
+      crt_sprintf(text,"NOTE: Object id %d\n", g_combat_state->target->object->id);
       mono_message(text);
     }
     else {
@@ -348,7 +348,7 @@ void dbgmenu_combat_enterprise_kill(void)
 void dbgmenu_combat_exit_result(void)
 
 {
-  if (g_combat_state == (Combat *)0x0) {
+  if (g_combat_state == 0x0) {
     mono_message("ERROR: Space combat not initialized yet.");
   }
   else if (g_combat_state->exit_marker == 0) {
@@ -363,7 +363,7 @@ void dbgmenu_combat_exit_result(void)
 void dbgmenu_combat_enter_result(void)
 
 {
-  if (g_combat_state == (Combat *)0x0) {
+  if (g_combat_state == 0x0) {
     mono_message("ERROR: Space combat not initialized yet.");
   }
   else if (g_combat_state->enter_marker == 0) {
@@ -771,7 +771,7 @@ void awayteam_start_arrival_track(void)
     sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
   }
   count = (*(int *)(&g_away_range_hi + world_index * 0xc) - *(int *)(&g_away_range_lo + world_index * 0xc)) + 1;
-  offset = (int)crt_rand() % count;
+  offset = crt_rand() % count;
   crt_sprintf(track_name,*(undefined4 *)(&g_away_range_fmt + world_index * 0xc), *(int *)(&g_away_range_lo + world_index * 0xc) + offset);
   sounds_load_ambient_track((char *)(track_name),0,0,0x3fff);
   g_ambience_arrival_started = 1;
@@ -849,11 +849,11 @@ void dbgmenu_combat_toggle_debug(void)
 
     if (mono_prompt("Which ship id?", 0, text, 4) != 0) {
       ship = crt_atoi(text);
-      if ((int)ship < 0 || ship > ((Combat *)g_combat_state)->ship_count) {
+      if (ship < 0 || ship > (g_combat_state)->ship_count) {
         mono_message("ERROR: Illegal ship type");
       }
       else {
-        flag = &((Combat *)g_combat_state)->ships[ship]->tactics->trace;
+        flag = &g_combat_state->ships[ship]->tactics->trace;
         *flag = !*flag;
       }
     }
@@ -1173,7 +1173,7 @@ void awayteam_current_person_set(int next)
   if (!(g_vmstate->awayTeam != 0 || g_vmstate->stunnedCrew != 0)) {
     return;
   }
-  person = (Object *)object_find(g_away_person);
+  person = object_find(g_away_person);
   if (person == 0) {
     mono_print("%s\n", "current person not set!");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\objects\\awayteam.cpp", 0x135);
@@ -1254,10 +1254,10 @@ void awayteam_update_crew(void)
   Object *person;
   int heal_time;
 
-  for (index = 0; (node = (ListNode *)lists_nth(g_vmstate->awayTeam, index)) != 0; ++index) {
+  for (index = 0; (node = lists_nth(g_vmstate->awayTeam, index)) != 0; ++index) {
     walker = (Object *)node->data;
     if (walker->region == -1) {
-      awaycurs_depth_scale_at((char)2, walker->x, walker->y, &walker->region, 0);
+      awaycurs_depth_scale_at(2, walker->x, walker->y, &walker->region, 0);
       if (walker->region != -1) {
         for (entry = (ListNode *)g_vmstate->lists[L_ACTION_SQUARES]; entry != 0; entry = entry->next) {
           square = (Object *)entry->data;
@@ -1492,12 +1492,12 @@ int awayteam_inventory_hover(NewwinsWindow *window, WinHandler *handler, WinInpu
 
   slot = g_away_first_item + handler->arg;
   if (slot < g_away_items_used && &g_away_items[slot] != g_away_selected_item) {
-    object = (Object *)object_find(g_away_items[slot].id);
+    object = object_find(g_away_items[slot].id);
     switch (g_away_verb) {
     case VERB_USE:
       if (g_away_selected_item != 0) {
         if (g_away_selected_item->id > LAST_CREW_ID) {
-          held = (Object *)object_find(g_away_selected_item->id);
+          held = object_find(g_away_selected_item->id);
           awaycurs_select_cursor(g_away_verb, 1);
           awayteam_describe_use(held, object);
           g_away_status_text = g_away_status_buffer;
@@ -1536,7 +1536,7 @@ int awayteam_screen_hover(NewwinsWindow *window, WinHandler *handler, void *inpu
     g_away_status_window->flags |= WIN_REDRAW;
     g_away_hover_id = -1;
     if (g_away_verb == VERB_WALK) {
-      awaycurs_select_cursor(g_away_verb, awaycurs_depth_scale_at((char)0, mouse->x, mouse->y, 0, 0));
+      awaycurs_select_cursor(g_away_verb, awaycurs_depth_scale_at(0, mouse->x, mouse->y, 0, 0));
     }
     else {
       awaycurs_select_cursor(g_away_verb, 0);
@@ -1548,7 +1548,7 @@ int awayteam_screen_hover(NewwinsWindow *window, WinHandler *handler, void *inpu
     if (g_away_hover_id != object->id) {
       g_away_hover_id = object->id;
       if (g_away_selected_item != 0) {
-        Object *held = (Object *)object_find(g_away_selected_item->id);
+        Object *held = object_find(g_away_selected_item->id);
         awayteam_describe_use(held, object);
       }
       else if (g_away_dragging && g_vmstate->teamLead != 0 && g_vmstate->teamLead != object) {
@@ -1700,7 +1700,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, voi
             if (g_vmstate->teamLead != 0) {
               object_queue_op(g_vmstate->selected, 2);
               g_vmstate->selectedId = g_away_person;
-              g_vmstate->selected = (Object *)object_find(g_away_person);
+              g_vmstate->selected = object_find(g_away_person);
               result = object_perform_action(g_vmstate->teamLead, 0, g_away_person, target_id, mouse->x, mouse->y);
               if (g_away_selected_item != 0) {
                 if (g_away_selected_item->id == TOOL_TRICORDER && !(result & 0x8000)) {
@@ -1752,7 +1752,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, voi
       if (!g_vmstate->startup.argument_20) {
         object_queue_op(g_vmstate->selected, 2);
         g_vmstate->selectedId = g_away_person;
-        g_vmstate->selected = (Object *)object_find(g_away_person);
+        g_vmstate->selected = object_find(g_away_person);
         if (picked->walkType == 2 && picked->width > 1) {
           result = object_perform_action(0, 4, g_away_person, -1, mouse->x, mouse->y);
         }
@@ -1766,7 +1766,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, voi
       else if (picked->walkType == 2) {
         object_queue_op(g_vmstate->selected, 2);
         g_vmstate->selectedId = g_away_person;
-        g_vmstate->selected = (Object *)object_find(g_away_person);
+        g_vmstate->selected = object_find(g_away_person);
         result = object_perform_action(picked, 0, g_away_person, tool_id, mouse->x, mouse->y);
         if (result != 0) {
           awayteam_say_fail_line(result, 0);
@@ -1777,12 +1777,12 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, voi
       object_queue_op(g_vmstate->selected, 2);
       if (g_vmstate->startup.argument_20 && g_vmstate->teamLead->walkType == 2) {
         g_vmstate->selectedId = g_away_person;
-        g_vmstate->selected = (Object *)object_find(g_away_person);
+        g_vmstate->selected = object_find(g_away_person);
         object_perform_action(g_vmstate->teamLead, 0, g_away_person, -1, mouse->x, mouse->y);
       }
       else {
         g_vmstate->selectedId = g_away_person;
-        g_vmstate->selected = (Object *)object_find(g_away_person);
+        g_vmstate->selected = object_find(g_away_person);
         result = object_perform_action(g_vmstate->teamLead, 2, g_away_person, -1, mouse->x, mouse->y);
         if (result != 0) {
           awayteam_say_fail_line(result, 2);
@@ -1800,7 +1800,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, voi
       else {
         object_queue_op(g_vmstate->selected, 2);
         g_vmstate->selectedId = g_away_person;
-        g_vmstate->selected = (Object *)object_find(g_away_person);
+        g_vmstate->selected = object_find(g_away_person);
         result = object_perform_action(picked, 0, g_away_person, g_away_selected_item->id, mouse->x, mouse->y);
         if (g_away_selected_item != 0) {
           if (g_away_selected_item->id == TOOL_TRICORDER && !(result & 0x8000)) {
@@ -1826,7 +1826,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, voi
       tool_id = g_away_selected_item != 0 ? g_away_selected_item->id : -1;
       object_queue_op(g_vmstate->selected, 2);
       g_vmstate->selectedId = g_away_person;
-      g_vmstate->selected = (Object *)object_find(g_away_person);
+      g_vmstate->selected = object_find(g_away_person);
       result = object_perform_action(g_vmstate->teamLead, 5, g_away_person, tool_id, mouse->x, mouse->y);
       if (result != 0) {
         awayteam_say_fail_line(result, 5);
@@ -1839,7 +1839,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, voi
       if (!g_vmstate->startup.argument_20) if (g_vmstate->selected->flags.packed & 0x20) {
         object_queue_op(g_vmstate->selected, 2);
         g_vmstate->selectedId = g_away_person;
-        g_vmstate->selected = (Object *)object_find(g_away_person);
+        g_vmstate->selected = object_find(g_away_person);
         result = object_perform_action(picked, 4, g_away_person, -1, mouse->x, mouse->y);
         if (result != 0) {
           awayteam_say_fail_line(result, 4);
@@ -1966,9 +1966,9 @@ int awayteam_contact_ship(void)
   delete question;
   }
   if (answer == 0) {
-    Object *badge = (Object *)object_find(TOOL_COMMBADGE);
+    Object *badge = object_find(TOOL_COMMBADGE);
     g_vmstate->selectedId = g_away_person;
-    g_vmstate->selected = (Object *)object_find(g_away_person);
+    g_vmstate->selected = object_find(g_away_person);
     object_perform_action(badge, 0, g_away_person, -1, -1, -1);
     return 0;
   }
@@ -2040,7 +2040,7 @@ int awayteam_key(NewwinsWindow *window, WinHandler *handler, void *input)
   if (handler->event == WIN_KEY) {
     WinInput *press = (WinInput *)input;
     key = press->key;
-    if ((g_ctype_table[(unsigned char)(key + 1)] & 0xe0)) {
+    if (g_ctype_table[(unsigned char)(key + 1)] & 0xe0) {
       key = toupper(key);
     }
   }
@@ -2144,7 +2144,7 @@ int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, void *i
           awaycurs_install_cursor(g_away_selected_item->sprite, g_away_selected_item->id);
           g_away_verb = VERB_USE;
           awayteam_draw_verbs(0, 0, 0);
-          g_vmstate->teamLead = (Object *)object_find(g_away_selected_item->id);
+          g_vmstate->teamLead = object_find(g_away_selected_item->id);
         }
       }
       else {
@@ -2159,9 +2159,9 @@ int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, void *i
     if (handler->arg < g_away_items_used) {
       Sprite *icon = g_away_items[g_away_first_item + handler->arg].sprite;
       if (!(sprite_get_flags(icon) & 1)) {
-        Object *target = (Object *)object_find(g_away_items[g_away_first_item + handler->arg].id);
+        Object *target = object_find(g_away_items[g_away_first_item + handler->arg].id);
         g_vmstate->selectedId = g_away_person;
-        g_vmstate->selected = (Object *)object_find(g_away_person);
+        g_vmstate->selected = object_find(g_away_person);
         object_perform_action(target, 0, g_away_person, -1, mouse->x, mouse->y);
       }
     }
@@ -2262,25 +2262,25 @@ void awayteam_inventory_add(int id)
       g_away_phaser_panel = new ("..\\objects\\awayteam.cpp", 0x6cc) NewwinsWindow(g_away_hud_window, 0x19a, 0x191, 0x27f, 0x1a4, 0);
       handler.event = WIN_ENTER;
       handler.arg = 0;
-      handler.callback = (void *)awayteam_phaser_hover;
+      handler.callback = awayteam_phaser_hover;
       newwins_add_item(g_away_phaser_panel, &handler);
       handler.event = WIN_LEAVE;
       handler.arg = 1;
-      handler.callback = (void *)awayteam_phaser_hover;
+      handler.callback = awayteam_phaser_hover;
       newwins_add_item(g_away_phaser_panel, &handler);
       handler.event = WIN_PRESS;
       handler.arg = 0;
-      handler.callback = (void *)awayteam_phaser_slide;
+      handler.callback = awayteam_phaser_slide;
       newwins_add_item(g_away_phaser_panel, &handler);
       handler.event = WIN_DRAG;
       handler.arg = 0;
-      handler.callback = (void *)awayteam_phaser_slide;
+      handler.callback = awayteam_phaser_slide;
       newwins_add_item(g_away_phaser_panel, &handler);
       g_away_phaser_slider = new ("..\\objects\\awayteam.cpp", 0x6d5) NewwinsWindow(g_away_phaser_panel, 2, 2, 0x12, 0x15, 1);
       g_away_phaser_slider->flags |= 0x10;
       handler.event = WIN_DRAW;
       handler.arg = 0;
-      handler.callback = (void *)awayteam_draw_phaser_slider;
+      handler.callback = awayteam_draw_phaser_slider;
       newwins_add_item(g_away_phaser_slider, &handler);
     }
   }
@@ -2435,86 +2435,86 @@ void awayteam_create_hud_windows(NewwinsWindow *screen)
 
   handler.event = WIN_MOVE;
   handler.arg = 0;
-  handler.callback = (void *)awayteam_screen_hover;
+  handler.callback = awayteam_screen_hover;
   newwins_add_item(screen, &handler);
   handler.event = WIN_RELEASE;
   handler.arg = 0;
-  handler.callback = (void *)awayteam_handle_action_event;
+  handler.callback = awayteam_handle_action_event;
   newwins_add_item(screen, &handler);
   handler.event = WIN_PRESS;
   handler.arg = 0;
-  handler.callback = (void *)awayteam_handle_action_event;
+  handler.callback = awayteam_handle_action_event;
   newwins_add_item(screen, &handler);
   handler.event = WIN_RIGHT_PRESS;
   handler.arg = 0xff;
-  handler.callback = (void *)awayteam_key;
+  handler.callback = awayteam_key;
   newwins_add_item(screen, &handler);
   handler.event = WIN_KEY;
   handler.arg = 0;
-  handler.callback = (void *)awayteam_key;
+  handler.callback = awayteam_key;
   newwins_add_item(screen, &handler);
   handler.event = WIN_DRAG;
   handler.arg = 0;
-  handler.callback = (void *)awayteam_screen_drag;
+  handler.callback = awayteam_screen_drag;
   newwins_add_item(screen, &handler);
   g_away_person_window = new ("..\\objects\\awayteam.cpp", 0x734) NewwinsWindow(screen, 0, 400, 639, 479, 0);
   screen_draw_image(g_away_person_window->inner.left, g_away_person_window->inner.top, resmgr_entry_ptr(g_away_images, 0));
   window = (NewwinsWindow *)new ("..\\objects\\awayteam.cpp", 0x738) NewwinsButton(screen, 0, 0x1a5, 0x2d, 0x1df,
-      (long)resmgr_entry_ptr(g_away_images, 1), (long)resmgr_entry_ptr(g_away_images, 2), (long)resmgr_entry_ptr(g_away_images, 1), (void *)awayteam_open_admin_menu);
+      (long)resmgr_entry_ptr(g_away_images, 1), (long)resmgr_entry_ptr(g_away_images, 2), (long)resmgr_entry_ptr(g_away_images, 1), awayteam_open_admin_menu);
   g_away_small_window = new ("..\\objects\\awayteam.cpp", 0x73f) NewwinsWindow(screen, 0x32, 0x1aa, 0x62, 0x1dd, 0);
   g_away_small_window->rect = g_away_small_window->inner;
   handler.event = WIN_PRESS;
   handler.arg = 0;
-  handler.callback = (void *)awayteam_next_person;
+  handler.callback = awayteam_next_person;
   newwins_add_item(g_away_small_window, &handler);
   g_away_verb_buttons[VERB_LOOK].window = new ("..\\objects\\awayteam.cpp", 0x745) NewwinsWindow(screen, 0x6c, 0x1a8, 0x93, 0x1c2, 0);
   g_away_verb_buttons[VERB_LOOK].image = resmgr_entry_ptr(g_away_images, 0xd);
   g_away_verb_buttons[VERB_LOOK].selected_image = resmgr_entry_ptr(g_away_images, 0xe);
   handler.event = WIN_PRESS;
   handler.arg = VERB_LOOK;
-  handler.callback = (void *)awayteam_verb_click;
+  handler.callback = awayteam_verb_click;
   newwins_add_item(g_away_verb_buttons[VERB_LOOK].window, &handler);
   handler.event = WIN_DRAW;
   handler.arg = VERB_LOOK;
-  handler.callback = (void *)awayteam_draw_verbs;
+  handler.callback = awayteam_draw_verbs;
   newwins_add_item(g_away_verb_buttons[VERB_LOOK].window, &handler);
   g_away_verb_buttons[VERB_TALK].window = new ("..\\objects\\awayteam.cpp", 0x74c) NewwinsWindow(screen, 0x6c, 0x1c3, 0x93, 0x1dc, 0);
   g_away_verb_buttons[VERB_TALK].image = resmgr_entry_ptr(g_away_images, 0x11);
   g_away_verb_buttons[VERB_TALK].selected_image = resmgr_entry_ptr(g_away_images, 0x12);
   handler.event = WIN_PRESS;
   handler.arg = VERB_TALK;
-  handler.callback = (void *)awayteam_verb_click;
+  handler.callback = awayteam_verb_click;
   newwins_add_item(g_away_verb_buttons[VERB_TALK].window, &handler);
   handler.event = WIN_DRAW;
   handler.arg = VERB_TALK;
-  handler.callback = (void *)awayteam_draw_verbs;
+  handler.callback = awayteam_draw_verbs;
   newwins_add_item(g_away_verb_buttons[VERB_TALK].window, &handler);
   g_away_verb_buttons[VERB_USE].window = new ("..\\objects\\awayteam.cpp", 0x753) NewwinsWindow(screen, 0x94, 0x1a8, 0xbc, 0x1c2, 0);
   g_away_verb_buttons[VERB_USE].image = resmgr_entry_ptr(g_away_images, 0x13);
   g_away_verb_buttons[VERB_USE].selected_image = resmgr_entry_ptr(g_away_images, 0x14);
   handler.event = WIN_PRESS;
   handler.arg = VERB_USE;
-  handler.callback = (void *)awayteam_verb_click;
+  handler.callback = awayteam_verb_click;
   newwins_add_item(g_away_verb_buttons[VERB_USE].window, &handler);
   handler.event = WIN_DRAW;
   handler.arg = VERB_USE;
-  handler.callback = (void *)awayteam_draw_verbs;
+  handler.callback = awayteam_draw_verbs;
   newwins_add_item(g_away_verb_buttons[VERB_USE].window, &handler);
   g_away_verb_buttons[VERB_WALK].window = new ("..\\objects\\awayteam.cpp", 0x75a) NewwinsWindow(screen, 0x94, 0x1c3, 0xbc, 0x1dc, 0);
   g_away_verb_buttons[VERB_WALK].image = resmgr_entry_ptr(g_away_images, 0xf);
   g_away_verb_buttons[VERB_WALK].selected_image = resmgr_entry_ptr(g_away_images, 0x10);
   handler.event = WIN_PRESS;
   handler.arg = VERB_WALK;
-  handler.callback = (void *)awayteam_verb_click;
+  handler.callback = awayteam_verb_click;
   newwins_add_item(g_away_verb_buttons[VERB_WALK].window, &handler);
   handler.event = WIN_DRAW;
   handler.arg = VERB_WALK;
-  handler.callback = (void *)awayteam_draw_verbs;
+  handler.callback = awayteam_draw_verbs;
   newwins_add_item(g_away_verb_buttons[VERB_WALK].window, &handler);
   window = new ("..\\objects\\awayteam.cpp", 0x762) NewwinsWindow(screen, 0xbf, 0x1ab, 0xe7, 0x1da, 0);
   handler.event = WIN_PRESS;
   handler.arg = 0;
-  handler.callback = (void *)awayteam_contact_ship;
+  handler.callback = awayteam_contact_ship;
   newwins_add_item(window, &handler);
   i = 0;
   g_away_item_windows[i++] = new ("..\\objects\\awayteam.cpp", 0x767) NewwinsWindow(screen, 0xf2, 0x1ab, 0x125, 0x1da, 0);
@@ -2526,19 +2526,19 @@ void awayteam_create_hud_windows(NewwinsWindow *screen)
   for (i = 0; i < sizeof(g_away_item_windows) / sizeof(g_away_item_windows[0]); ++i) {
     handler.event = WIN_PRESS;
     handler.arg = i;
-    handler.callback = (void *)awayteam_inventory_click;
+    handler.callback = awayteam_inventory_click;
     newwins_add_item(g_away_item_windows[i], &handler);
     handler.event = WIN_RELEASE;
     handler.arg = i;
-    handler.callback = (void *)awayteam_inventory_click;
+    handler.callback = awayteam_inventory_click;
     newwins_add_item(g_away_item_windows[i], &handler);
     handler.event = WIN_DRAW;
     handler.arg = i;
-    handler.callback = (void *)awayteam_draw_inventory_slot;
+    handler.callback = awayteam_draw_inventory_slot;
     newwins_add_item(g_away_item_windows[i], &handler);
     handler.event = WIN_ENTER;
     handler.arg = i;
-    handler.callback = (void *)awayteam_inventory_hover;
+    handler.callback = awayteam_inventory_hover;
     newwins_add_item(g_away_item_windows[i], &handler);
     handler.event = WIN_LEAVE;
     handler.arg = 0;
@@ -2549,41 +2549,41 @@ void awayteam_create_hud_windows(NewwinsWindow *screen)
       g_away_item_windows[0]->inner.left - 1, g_screen_height - 1, 0);
   handler.event = WIN_ENTER;
   handler.arg = 0;
-  handler.callback = (void *)awayteam_phaser_hover;
+  handler.callback = awayteam_phaser_hover;
   newwins_add_item(window, &handler);
   handler.event = WIN_LEAVE;
   handler.arg = 1;
-  handler.callback = (void *)awayteam_phaser_hover;
+  handler.callback = awayteam_phaser_hover;
   newwins_add_item(window, &handler);
   g_away_scroll_up = (NewwinsWindow *)new ("..\\objects\\awayteam.cpp", 0x77d) NewwinsButton(screen, 0x19d, 0x1ab, 0x1b5, 0x1db,
-      (long)resmgr_entry_ptr(g_away_images, 9), (long)resmgr_entry_ptr(g_away_images, 10), (long)resmgr_entry_ptr(g_away_images, 11), (void *)awayteam_inventory_scroll_up);
+      (long)resmgr_entry_ptr(g_away_images, 9), (long)resmgr_entry_ptr(g_away_images, 10), (long)resmgr_entry_ptr(g_away_images, 11), awayteam_inventory_scroll_up);
   g_away_scroll_down = (NewwinsWindow *)new ("..\\objects\\awayteam.cpp", 0x782) NewwinsButton(screen, 0x1b6, 0x1ab, 0x1ce, 0x1db,
-      (long)resmgr_entry_ptr(g_away_images, 6), (long)resmgr_entry_ptr(g_away_images, 7), (long)resmgr_entry_ptr(g_away_images, 8), (void *)awayteam_inventory_scroll_down);
+      (long)resmgr_entry_ptr(g_away_images, 6), (long)resmgr_entry_ptr(g_away_images, 7), (long)resmgr_entry_ptr(g_away_images, 8), awayteam_inventory_scroll_down);
   g_away_phaser_slider = 0;
   g_away_phaser_panel = new ("..\\objects\\awayteam.cpp", 0x789) NewwinsWindow(screen, 0x19a, 0x191, 0x27f, 0x1a4, 0);
   for (i = 0; i < g_away_items_used; ++i) {
     if (g_away_items[i].id == TOOL_PHASER) {
       handler.event = WIN_ENTER;
       handler.arg = 0;
-      handler.callback = (void *)awayteam_phaser_hover;
+      handler.callback = awayteam_phaser_hover;
       newwins_add_item(g_away_phaser_panel, &handler);
       handler.event = WIN_LEAVE;
       handler.arg = 1;
-      handler.callback = (void *)awayteam_phaser_hover;
+      handler.callback = awayteam_phaser_hover;
       newwins_add_item(g_away_phaser_panel, &handler);
       handler.event = WIN_PRESS;
       handler.arg = 0;
-      handler.callback = (void *)awayteam_phaser_slide;
+      handler.callback = awayteam_phaser_slide;
       newwins_add_item(g_away_phaser_panel, &handler);
       handler.event = WIN_DRAG;
       handler.arg = 0;
-      handler.callback = (void *)awayteam_phaser_slide;
+      handler.callback = awayteam_phaser_slide;
       newwins_add_item(g_away_phaser_panel, &handler);
       g_away_phaser_slider = new ("..\\objects\\awayteam.cpp", 0x794) NewwinsWindow(g_away_phaser_panel, 2, 2, 0x12, 0x15, 1);
       g_away_phaser_slider->flags |= 0x10;
       handler.event = WIN_DRAW;
       handler.arg = 0;
-      handler.callback = (void *)awayteam_draw_phaser_slider;
+      handler.callback = awayteam_draw_phaser_slider;
       newwins_add_item(g_away_phaser_slider, &handler);
       break;
     }
@@ -2594,7 +2594,7 @@ void awayteam_create_hud_windows(NewwinsWindow *screen)
   g_away_status_window = new ("..\\objects\\awayteam.cpp", 0x79e) NewwinsWindow(screen, 0, 0x192, 0x199, 0x1a2, 0);
   handler.event = WIN_DRAW;
   handler.arg = (long)&g_away_status_text;
-  handler.callback = (void *)awayteam_draw_status_line;
+  handler.callback = awayteam_draw_status_line;
   newwins_add_item(g_away_status_window, &handler);
 }
 
@@ -2664,7 +2664,7 @@ void away_ui_build(void)
     awayteam_screen_hover(g_away_person_window, 0, &mouse);
   }
   if (g_away_debug_menu == 0 && g_mono_screen_raw != 0) {
-    g_away_debug_menu = (undefined4)(mono_menu_add("Debug", 0, (MENU *)0x0));
+    g_away_debug_menu = (undefined4)(mono_menu_add("Debug", 0, 0x0));
     g_away_polys_label = (undefined4)(mono_menu_add("Toggle Polys   OFF", awayteam_toggle_polys_on, g_away_debug_menu));
     g_away_objs_label = (undefined4)(mono_menu_add("Toggle Objs    OFF", awayteam_toggle_objs_on, g_away_debug_menu));
     g_away_bitmaps_label = (undefined4)(mono_menu_add("Toggle Bitmaps OFF", awayteam_toggle_bitmaps_on, g_away_debug_menu));
@@ -2761,7 +2761,7 @@ void awayteam_load_room_ambience(void)
       return;
     case 6: {
       int probe_active;  /**< Selects the activated probe-room ambience. */
-      Object *probe = (Object *)object_find(0x40603);
+      Object *probe = object_find(0x40603);
       if (probe->flags.packed & 0x20) {
         probe_active = 1;
       }
@@ -2915,7 +2915,7 @@ int away_mission_loop(int beam_in)
   awayteam_create_hud_windows(g_away_hud_window);
   g_away_verb = VERB_WALK;
   g_away_person = g_vmstate->selectedId = object_first_crew(g_vmstate->awayTeam);
-  g_vmstate->selected = (Object *)object_find(g_away_person);
+  g_vmstate->selected = object_find(g_away_person);
   newwins_run_window_events(&g_main_window, 3);
   if (beam_in != 0) {
     g_away_phaser_row = 0;
@@ -2928,21 +2928,21 @@ int away_mission_loop(int beam_in)
         mono_print("Object no tengo uno sprite.");
       }
     }
-    energize_run_sprite_effect((int *)sprites, count, (char)0, 0, 0);
+    energize_run_sprite_effect((int *)sprites, count, 0, 0, 0);
     awayteam_start_arrival_track();
     awayteam_ambience_tick();
   }
   awayteam_current_person_set(0);
   handler.event = WIN_POLL;
   handler.arg = 0;
-  handler.callback = (void *)awayteam_screen_tick;
+  handler.callback = awayteam_screen_tick;
   newwins_add_item(g_away_hud_window, &handler);
   g_away_screen_window = new ("..\\objects\\awayteam.cpp", 0xa14) NewwinsWindow(&g_main_window, 0, 0, 0, 0, 0);
   handler.event = WIN_POLL;
   handler.arg = 0;
-  handler.callback = (void *)awayteam_world_tick;
+  handler.callback = awayteam_world_tick;
   newwins_add_item(g_away_screen_window, &handler);
-  awaycurs_idle_cursor_timer((char)0);
+  awaycurs_idle_cursor_timer(0);
   awaycurs_select_cursor(g_away_verb, 0);
   newwins_run_window_events(&g_main_window, 0);
   away_ui_build();
@@ -2954,7 +2954,7 @@ int away_mission_loop(int beam_in)
         ScreenPoint destination;
         destination.x = action->x;
         destination.y = action->y;
-        Object *walker = (Object *)object_find(action->object);
+        Object *walker = object_find(action->object);
         if (awayteam_walk_to(walker, &destination, object_walk_done) == 0) {
           object_queue_op(walker, 0);
         }
@@ -3092,7 +3092,7 @@ void dbgmenu_objects_display_object(void)
     return;
   }
   crt_sscanf(text, "%x", &id);
-  object = (Object *)object_find(id);
+  object = object_find(id);
   *(byte *)&g_away_bitmaps_on ^= 1;
   if (object != 0) {
     mono_window_from_template(&g_text_object_struct, object);

@@ -89,7 +89,7 @@ void movie_table_load(void)
   char *str_ptr;
 
   total_size = 0;
-  buf = (char *)resmgr_load("movie.map", (SCRIPT *)&file_size);
+  buf = (char *)resmgr_load("movie.map", &file_size);
   end = buf + file_size;
   line = buf;
   g_movie_count = 0;
@@ -565,7 +565,7 @@ void movie_static_init(void)
   void *win;
 
   crt_wcpp_2_mod_register(&g_movie_static_obj);
-  tmp = (void *)newwins_window_init(&g_main_window,0,0,0,0x27f,0x1df,0);
+  tmp = newwins_window_init(&g_main_window,0,0,0,0x27f,0x1df,0);
   win = tmp;
   g_movie_inited = 1;
 }

@@ -147,14 +147,14 @@ int huft_build(unsigned *b, unsigned n, unsigned s, ush *d, ush *e, struct huft 
 
   /* Generate counts for each bit length */
   el = n > 256 ? b[256] : BMAX; /* set length of EOB code, if any */
-  memset((char *)c, 0, sizeof(c));
+  memset(c, 0, sizeof(c));
   p = b;  i = n;
   do {
     c[*p]++; p++;               /* assume all entries <= BMAX */
   } while (--i);
   if (c[0] == n)                /* null input--all zero length codes */
   {
-    *t = (struct huft *)NULL;
+    *t = NULL;
     *m = 0;
     return 0;
   }
@@ -165,13 +165,13 @@ int huft_build(unsigned *b, unsigned n, unsigned s, ush *d, ush *e, struct huft 
     if (c[j])
       break;
   k = j;                        /* minimum code length */
-  if ((unsigned)*m < j)
+  if (*m < j)
     *m = j;
   for (i = BMAX; i; i--)
     if (c[i])
       break;
   g = i;                        /* maximum code length */
-  if ((unsigned)*m > i)
+  if (*m > i)
     *m = i;
 
 
@@ -188,7 +188,7 @@ int huft_build(unsigned *b, unsigned n, unsigned s, ush *d, ush *e, struct huft 
   x[1] = j = 0;
   p = c + 1;  xp = x + 2;
   while (--i) {                 /* note that i == g from above */
-    *xp++ = (j += *p++);
+    *xp++ = j += *p++;
   }
 
 
@@ -205,8 +205,8 @@ int huft_build(unsigned *b, unsigned n, unsigned s, ush *d, ush *e, struct huft 
   p = v;                        /* grab values in bit order */
   h = -1;                       /* no tables yet--level -1 */
   w = l[-1] = 0;                /* no bits decoded yet */
-  u[0] = (struct huft *)NULL;   /* just to keep compilers happy */
-  q = (struct huft *)NULL;      /* ditto */
+  u[0] = NULL;   /* just to keep compilers happy */
+  q = NULL;      /* ditto */
   z = 0;                        /* ditto */
 
   /* go through the bit lengths (k already is bits in shortest code) */
@@ -222,7 +222,7 @@ int huft_build(unsigned *b, unsigned n, unsigned s, ush *d, ush *e, struct huft 
         w += l[h++];            /* add bits already decoded */
 
         /* compute minimum size table less than or equal to *m bits */
-        z = (z = g - w) > (unsigned)*m ? *m : z;        /* upper limit */
+        z = (z = g - w) > *m ? *m : z;        /* upper limit */
         if ((f = 1 << (j = k - w)) > a + 1)     /* try a k-w bit table */
         {                       /* too few codes for k-w bit table */
           f -= a + 1;           /* deduct codes from patterns left */
@@ -234,14 +234,14 @@ int huft_build(unsigned *b, unsigned n, unsigned s, ush *d, ush *e, struct huft 
             f -= *xp;           /* else deduct codes from patterns */
           }
         }
-        if ((unsigned)w + j > el && (unsigned)w < el)
+        if (w + j > el && w < el)
           j = el - w;           /* make EOB code end at table */
         z = 1 << j;             /* table entries for j-bit table */
         l[h] = j;               /* set table size in stack */
 
         /* allocate and link in new table */
         if ((q = (struct huft *)MALLOC_HUFT((z + 1)*sizeof(struct huft))) ==
-            (struct huft *)NULL)
+            NULL)
         {
           if (h)
             huft_free(u[0]);
@@ -249,15 +249,15 @@ int huft_build(unsigned *b, unsigned n, unsigned s, ush *d, ush *e, struct huft 
         }
         hufts += z + 1;         /* track memory usage */
         *t = q + 1;             /* link to list for huft_free() */
-        *(t = &(q->v.t)) = (struct huft *)NULL;
+        *(t = &q->v.t) = NULL;
         u[h] = ++q;             /* table starts after link */
 
         /* connect to last table, if there is one */
         if (h)
         {
           x[h] = i;             /* save pattern for backing up */
-          r.b = (uch)l[h-1];    /* bits to dump before this table */
-          r.e = (uch)(16 + j);  /* bits in this table */
+          r.b = l[h-1];    /* bits to dump before this table */
+          r.e = 16 + j;  /* bits in this table */
           r.v.t = q;            /* pointer to this table */
           j = (i & ((1 << w) - 1)) >> (w - l[h-1]);
           u[h-1][j] = r;        /* connect to last table */
@@ -265,17 +265,17 @@ int huft_build(unsigned *b, unsigned n, unsigned s, ush *d, ush *e, struct huft 
       }
 
       /* set up table entry in r */
-      r.b = (uch)(k - w);
+      r.b = k - w;
       if (p >= v + n)
         r.e = 99;               /* out of values--invalid code */
       else if (*p < s)
       {
-        r.e = (uch)(*p < 256 ? 16 : 15);  /* 256 is end-of-block code */
-        r.v.n = (ush)*p++;                /* simple code is just the value */
+        r.e = *p < 256 ? 16 : 15;  /* 256 is end-of-block code */
+        r.v.n = *p++;                /* simple code is just the value */
       }
       else
       {
-        r.e = (uch)e[*p - s];   /* non-simple--look up in lists */
+        r.e = e[*p - s];   /* non-simple--look up in lists */
         r.v.n = d[*p++ - s];
       }
 
@@ -314,10 +314,10 @@ int huft_free(struct huft *t)
 
   /* Go through linked list, freeing from the malloced (t[-1]) address. */
   p = t;
-  while (p != (struct huft *)NULL)
+  while (p != NULL)
   {
     q = (--p)->v.t;
-    FREE_HUFT((void *)p);
+    FREE_HUFT(p);
     p = q;
   }
   return 0;
@@ -350,19 +350,19 @@ int inflate_codes(struct huft *tl, struct huft *td, int bl, int bd)
   md = mask_bits[bd];
   while (1)                     /* do until end of block */
   {
-    NEEDBITS((unsigned)bl)
-    if ((e = (t = tl + ((unsigned)b & ml))->e) > 16)
+    NEEDBITS(bl)
+    if ((e = (t = tl + (b & ml))->e) > 16)
       do {
         if (e == 99)
           return 1;
         DUMPBITS(t->b)
         e -= 16;
         NEEDBITS(e)
-      } while ((e = (t = t->v.t + ((unsigned)b & mask_bits[e]))->e) > 16);
+      } while ((e = (t = t->v.t + (b & mask_bits[e]))->e) > 16);
     DUMPBITS(t->b)
     if (e == 16)                /* then it's a literal */
     {
-      slide[w++] = (uch)t->v.n;
+      slide[w++] = t->v.n;
       if (w == WSIZE)
       {
         FLUSH(w);
@@ -377,27 +377,27 @@ int inflate_codes(struct huft *tl, struct huft *td, int bl, int bd)
 
       /* get length of block to copy */
       NEEDBITS(e)
-      n = t->v.n + ((unsigned)b & mask_bits[e]);
+      n = t->v.n + (b & mask_bits[e]);
       DUMPBITS(e);
 
       /* decode distance of block to copy */
-      NEEDBITS((unsigned)bd)
-      if ((e = (t = td + ((unsigned)b & md))->e) > 16)
+      NEEDBITS(bd)
+      if ((e = (t = td + (b & md))->e) > 16)
         do {
           if (e == 99)
             return 1;
           DUMPBITS(t->b)
           e -= 16;
           NEEDBITS(e)
-        } while ((e = (t = t->v.t + ((unsigned)b & mask_bits[e]))->e) > 16);
+        } while ((e = (t = t->v.t + (b & mask_bits[e]))->e) > 16);
       DUMPBITS(t->b)
       NEEDBITS(e)
-      d = w - t->v.n - ((unsigned)b & mask_bits[e]);
+      d = w - t->v.n - (b & mask_bits[e]);
       DUMPBITS(e)
 
       /* do the copy */
       do {
-        n -= (e = (e = WSIZE - ((d &= WSIZE-1) > w ? d : w)) > n ? n : e);
+        n -= e = (e = WSIZE - ((d &= WSIZE-1) > w ? d : w)) > n ? n : e;
         if (w - d >= e)         /* (this test assumes unsigned comparison) */
         {
           memcpy(slide + w, slide + d, e);
@@ -452,10 +452,10 @@ int inflate_stored(void)
 
   /* get the length and its complement */
   NEEDBITS(16)
-  n = ((unsigned)b & 0xffff);
+  n = b & 0xffff;
   DUMPBITS(16)
   NEEDBITS(16)
-  if (n != (unsigned)((~b) & 0xffff))
+  if (n != ((~b) & 0xffff))
     return 1;                   /* error in compressed data */
   DUMPBITS(16)
 
@@ -464,7 +464,7 @@ int inflate_stored(void)
   while (n--)
   {
     NEEDBITS(8)
-    slide[w++] = (uch)b;
+    slide[w++] = b;
     if (w == WSIZE)
     {
       FLUSH(w);
@@ -489,7 +489,7 @@ static unsigned l[288];         /* length list for huft_build (static since c14c
 int inflate_fixed(void)
 {
   /* if first time, set up tables for fixed blocks */
-  if (fixed_tl == (struct huft *)NULL)
+  if (fixed_tl == NULL)
   {
     int i;                /* temporary variable */
 
@@ -506,7 +506,7 @@ int inflate_fixed(void)
     if ((i = huft_build(l, 288, 257, cplens, cplext,
                         &fixed_tl, &fixed_bl)) != 0)
     {
-      fixed_tl = (struct huft *)NULL;
+      fixed_tl = NULL;
       return i;
     }
 
@@ -518,7 +518,7 @@ int inflate_fixed(void)
                         &fixed_td, &fixed_bd)) > 1)
     {
       huft_free(fixed_tl);
-      fixed_tl = (struct huft *)NULL;
+      fixed_tl = NULL;
       return i;
     }
   }
@@ -558,20 +558,20 @@ int inflate_dynamic(void)
   k = bk;
   /* read in table lengths */
   NEEDBITS(5)
-  nl = 257 + ((unsigned)b & 0x1f);  /* number of literal/length codes */
+  nl = 257 + (b & 0x1f);  /* number of literal/length codes */
   DUMPBITS(5)
   NEEDBITS(5)
-  nd = 1 + ((unsigned)b & 0x1f);  /* number of distance codes */
+  nd = 1 + (b & 0x1f);  /* number of distance codes */
   DUMPBITS(5)
   NEEDBITS(4)
-  nb = 4 + ((unsigned)b & 0xf);  /* number of bit length codes */
+  nb = 4 + (b & 0xf);  /* number of bit length codes */
   DUMPBITS(4)
   if (nl > 288 || nd > 32)              /* PKZIP_BUG_WORKAROUND */
     return 1;  /* bad lengths */
   /* read in bit-length-code lengths */
   for (j = 0; j < nb; j++) {
     NEEDBITS(3)
-    ll[border[j]] = (unsigned)b & 7;
+    ll[border[j]] = b & 7;
     DUMPBITS(3)
   }
   for (;
@@ -592,9 +592,9 @@ int inflate_dynamic(void)
   n = nl + nd;
   m = mask_bits[bl];
   i = l = 0;
-  while ((unsigned)i < n) {
-    NEEDBITS((unsigned)bl)
-    j = (td = tl + ((unsigned)b & m))->b;
+  while (i < n) {
+    NEEDBITS(bl)
+    j = (td = tl + (b & m))->b;
     DUMPBITS(j)
     j = td->v.n;
     if (j < 16) {
@@ -602,9 +602,9 @@ int inflate_dynamic(void)
     }
     else if (j == 16) {
       NEEDBITS(2)
-      j = 3 + ((unsigned)b & 3);
+      j = 3 + (b & 3);
       DUMPBITS(2)
-      if ((unsigned)i + j > n)
+      if (i + j > n)
         return 1;
       while (j--) {
         ll[i++] = l;
@@ -612,9 +612,9 @@ int inflate_dynamic(void)
     }
     else if (j == 17) {
       NEEDBITS(3)
-      j = 3 + ((unsigned)b & 7);
+      j = 3 + (b & 7);
       DUMPBITS(3)
-      if ((unsigned)i + j > n)
+      if (i + j > n)
         return 1;
       while (j--) {
         ll[i++] = 0;
@@ -623,9 +623,9 @@ int inflate_dynamic(void)
     }
     else {
       NEEDBITS(7)
-      j = 11 + ((unsigned)b & 0x7f);
+      j = 11 + (b & 0x7f);
       DUMPBITS(7)
-      if ((unsigned)i + j > n)
+      if (i + j > n)
         return 1;
       while (j--) {
         ll[i++] = 0;
@@ -679,13 +679,13 @@ int inflate_block(int *e)
 
   /* read in last block bit */
   NEEDBITS(1)
-  *e = (int)b & 1;
+  *e = b & 1;
   DUMPBITS(1)
 
 
   /* read in block type */
   NEEDBITS(2)
-  t = (unsigned)b & 3;
+  t = b & 3;
   DUMPBITS(2)
 
 
@@ -747,11 +747,11 @@ int inflate(void)
  *  @note [asm] DOS 0x1995c (inflate_free). */
 int inflate_free(void)
 {
-  if (fixed_tl != (struct huft *)NULL)
+  if (fixed_tl != NULL)
   {
     huft_free(fixed_td);
     huft_free(fixed_tl);
-    fixed_td = fixed_tl = (struct huft *)NULL;
+    fixed_td = fixed_tl = NULL;
   }
   return 0;
 }

@@ -77,7 +77,7 @@ void cpputils_delay(short units)
   unsigned long start = g_game_clock;
 
   do {
-    if ((unsigned long)g_game_clock - start > ticks) {
+    if (g_game_clock - start > ticks) {
       elapsed = 1;
     }
   } while (!elapsed);
@@ -188,7 +188,7 @@ void cpputils_show_picture(char *name,int flags)
   else {
     skip = 0;
   }
-  memcpy(*(char **)&g_frame_buffer,file + skip,size - skip);
+  memcpy(g_frame_buffer,file + skip,size - skip);
   resmgr_free(file);
 }
 
@@ -235,7 +235,7 @@ int cpputils_grow_array(void **array,int *capacity,int index,int item_size,const
       count = (count * item_size + 0x1ff) / item_size;
       size = count * item_size;
     }
-    void *grown = (void *)mem_alloc(size,tag,"..\\lib\\cpputils.cpp",0xee);
+    void *grown = mem_alloc(size,tag,"..\\lib\\cpputils.cpp",0xee);
     if (grown == 0) {
       sttng_fatal_error(1,"can't alloc",-1);
     }
@@ -255,14 +255,14 @@ int cpputils_grow_array(void **array,int *capacity,int index,int item_size,const
  *  @note [asm] DOS VA 0x14bb0, 19 bytes. */
 unsigned short cpputils_read_u16(unsigned char *bytes)
 {
-  return (unsigned short)((bytes[1] << 8) | bytes[0]);
+  return (bytes[1] << 8) | bytes[0];
 }
 
 /** @brief Read a little-endian 32-bit value from an unaligned byte pointer.
  *  @note [asm] DOS VA 0x14bc4, 44 bytes. */
 unsigned long cpputils_read_u32(unsigned char *bytes)
 {
-  return ((unsigned long)bytes[3] << 24) | ((unsigned long)bytes[2] << 16) | ((unsigned long)bytes[1] << 8) | bytes[0];
+  return (bytes[3] << 24) | (bytes[2] << 16) | (bytes[1] << 8) | bytes[0];
 }
 
 /** @brief Open the data file (retrying every 0xc0 ticks until it succeeds), storing the handle in a global.

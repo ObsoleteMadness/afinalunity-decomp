@@ -264,7 +264,7 @@ void mouse_wait_release(MouseState *mouse)
   polls = 0;
   while (1) {
     polls++;
-    presses = (unsigned short)mouse_press_info(3,&x,&y,&buttons);
+    presses = mouse_press_info(3,&x,&y,&buttons);
     if ((g_mouse_buttons == 0 && presses == 0) || polls >= 500) {
       break;
     }
@@ -281,8 +281,8 @@ void mouse_clear_buttons(MouseState *mouse)
   unsigned short x;
   unsigned short y;
 
-  presses = (unsigned short)mouse_press_info(3,&x,&y,&buttons);
-  presses = (unsigned short)mouse_press_info(3,&x,&y,&buttons);
+  presses = mouse_press_info(3,&x,&y,&buttons);
+  presses = mouse_press_info(3,&x,&y,&buttons);
   mouse->buttons = 0;
   mouse->pressed = 0;
   mouse->double_click_armed = 0;
@@ -298,7 +298,7 @@ void mouse_clear_buttons(MouseState *mouse)
 void mouse_restore_state(char *state)
 
 {
-  mouse_set_position((uint)*(ushort *)(state + 0xc),(uint)*(ushort *)(state + 0x10));
+  mouse_set_position(*(ushort *)(state + 0xc),*(ushort *)(state + 0x10));
   if (*state != '\0') {
     mouse_show();
   }
@@ -356,7 +356,7 @@ void mono_print(char *format,...)
     cell = (unsigned char *)(g_mono_row * 0xa0 + g_mono_column * 2 + 0xb0000);
   }
   while (g_mono_text[i] != (char)0) {
-    if (g_mono_text[i] == (char)'\n') {
+    if (g_mono_text[i] == '\n') {
       cell = mono_newline();
       ++i;
     }
@@ -402,12 +402,12 @@ void mono_scroll(void)
 
 {
   if (g_mono_stdio_buf != 0) {
-    memmove(g_mono_stdio_buf,(void *)((int)g_mono_stdio_buf + 0xa0),0xf00);
-    memset((void *)((int)g_mono_stdio_buf + 0xf00),0,0xa0);
+    memmove(g_mono_stdio_buf,g_mono_stdio_buf + 0xa0,0xf00);
+    memset(g_mono_stdio_buf + 0xf00,0,0xa0);
   }
   else {
-    memmove((void *)0xb0000,(void *)0xb00a0,0xf00);
-    memset((void *)0xb0f00,0,0xa0);
+    memmove(0xb0000,0xb00a0,0xf00);
+    memset(0xb0f00,0,0xa0);
   }
   return;
 }
@@ -441,14 +441,14 @@ void mono_clear(void)
       memset(g_mono_stdio_buf,0,4000);
     }
     else {
-      memset((void *)0xb0000,0,4000);
+      memset(0xb0000,0,4000);
     }
     g_mono_column = 0;
     g_mono_row = 0;
     if (g_mono_window->active == 0) {
       mono_window_to_front(g_mono_window);
     }
-    if (!(g_mono_window->minimized)) {
+    if (!g_mono_window->minimized) {
       mono_text_window_draw(g_mono_window,0);
     }
   }
@@ -657,7 +657,7 @@ void cheat_word_matcher(int key)
   if (g_cheat_active == 2) {
     for (i = 0; i < 7; i++) {
       if (*g_cheat_list[i] == key) {
-        strcpy((char *)g_cheat_word,(char *)g_cheat_list[i]);
+        strcpy(g_cheat_word,g_cheat_list[i]);
         g_cheat_active = 0;
         g_cheat_match_index = i;
         break;
@@ -668,7 +668,7 @@ void cheat_word_matcher(int key)
     }
   }
   if (g_cheat_word[g_cheat_pos] != key) {
-    strcpy((char *)g_cheat_word,"makeitso");
+    strcpy(g_cheat_word,"makeitso");
     if (g_cheat_word[0] == key) {
       g_cheat_pos = 1;
     }
@@ -679,7 +679,7 @@ void cheat_word_matcher(int key)
   }
   ++g_cheat_pos;
   mono_print("%c\n",key);
-  if (strlen((char *)g_cheat_word) <= g_cheat_pos) {
+  if (strlen(g_cheat_word) <= g_cheat_pos) {
     if (g_flight_cheat_menu_active != 0) {
       g_cheat_enabled = 1;
     }
@@ -792,8 +792,8 @@ void util_gauge_drag_percent(int gauge)
   int a;
   int b;
   float t;
-  a = *(int *)&g_mouse_x;
-  b = *(int *)&g_mouse_y;
+  a = g_mouse_x;
+  b = g_mouse_y;
   if (a <= *(int *)(gauge + 0x10)) {
     *(int *)(gauge + 4) = 0;
   } else if (*(int *)(gauge + 0x10) + 0x71 <= a) {
@@ -801,7 +801,7 @@ void util_gauge_drag_percent(int gauge)
   } else {
     a -= *(int *)(gauge + 0x10);
     t = a / 113.0 * 100.0;
-    *(int *)(gauge + 4) = (int)t;
+    *(int *)(gauge + 4) = t;
   }
   gauge_draw(gauge);
 }
@@ -812,8 +812,8 @@ void util_gauge_drag_speed(int gauge)
   int a;
   int b;
   float t;
-  a = *(int *)&g_mouse_x;
-  b = *(int *)&g_mouse_y;
+  a = g_mouse_x;
+  b = g_mouse_y;
   if (a <= *(int *)(gauge + 0x10)) {
     *(int *)(gauge + 4) = 0;
   } else if (*(int *)(gauge + 0x10) + 3 >= a) {
@@ -821,7 +821,7 @@ void util_gauge_drag_speed(int gauge)
   } else {
     a -= *(int *)(gauge + 0x10);
     t = a / 113.0 * 10.0;
-    *(int *)(gauge + 4) = (int)t;
+    *(int *)(gauge + 4) = t;
   }
   gauge_draw(gauge);
 }
@@ -833,8 +833,8 @@ void util_gauge_drag_impulse(int gauge)
   int a;
   int b;
   float t;
-  a = *(int *)&g_mouse_x;
-  b = *(int *)&g_mouse_y;
+  a = g_mouse_x;
+  b = g_mouse_y;
   if (a <= *(int *)(gauge + 0x10)) {
     *(int *)(gauge + 4) = 0;
   } else if (*(int *)(gauge + 0x10) + 0x60 <= a) {
@@ -842,7 +842,7 @@ void util_gauge_drag_impulse(int gauge)
   } else {
     a -= *(int *)(gauge + 0x10);
     t = a / 95.0 * 10.0;
-    *(int *)(gauge + 4) = (int)t;
+    *(int *)(gauge + 4) = t;
   }
   gauge_draw(gauge);
 }
@@ -1137,7 +1137,7 @@ void toggle_add_click_areas(ClickAreaList *list,unsigned first,unsigned last,int
     list->areas[*count].right = g_space_env->toggles[i].area_right;
     list->areas[*count].bottom = g_space_env->toggles[i].area_bottom;
     list->areas[*count].text = "DEBUG: Toggle";
-    list->areas[*count].callback = (void *)toggle_draw_pressed;
+    list->areas[*count].callback = toggle_draw_pressed;
     ++*count;
   }
 }

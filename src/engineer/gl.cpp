@@ -314,7 +314,7 @@ void gl_reset_all_damage(void)
 
 {
   if (g_player_ship != 0) {
-    memcpy((void *)g_player_ship->units, enterprise_unit_defaults, g_player_ship->unit_count * 0x9c);
+    memcpy(g_player_ship->units, enterprise_unit_defaults, g_player_ship->unit_count * 0x9c);
   }
   gl_reset_timers(g_player_ship);
   gl_init_power_block(g_player_ship,&g_player_ship->power);
@@ -390,7 +390,7 @@ void gl_ship_unlink_gauges(SHIPUNIT *self)
   EngineeringUnit *units;
   
   units = self->units;
-  if (((uint)(self->ship) == (uint)(0)) || ((uint)(self) == (uint)(g_player_ship))) {
+  if ((self->ship == 0) || (self == g_player_ship)) {
     for (i = 0; i < self->unit_count; i++) {
       power_gauge = units[i].power_gauge;
       damage_gauge = units[i].damage_gauge;
@@ -420,13 +420,13 @@ SHIPUNIT * gl_ship_create(CombatShip *ship)
   int is_new = 1;
   if ((ship == 0) || (ship->ship_class == 2)) {
     if (g_player_ship != 0) {
-      self = (g_player_ship);
+      self = g_player_ship;
       is_new = 0;
     }
     else {
       self = (SHIPUNIT *)(mem_alloc(0xf8,"SHIP UNIT","..\\engineer\\gl.cpp",0xef));
     }
-    if (self == (SHIPUNIT *)0x0) {
+    if (self == 0x0) {
       mono_print("%s\n","Could not create global enterprise system.");
       mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\gl.cpp",0xf2);
       sttng_fatal_error(0,"Could not create global enterprise system.",config_error_exit_code());
@@ -435,7 +435,7 @@ SHIPUNIT * gl_ship_create(CombatShip *ship)
     self->unit_count = 0x23;
     if (is_new) {
       units = (EngineeringUnit *)mem_alloc(0x1554,"Units","..\\engineer\\gl.cpp",0xf9);
-      if (units == (EngineeringUnit *)(void *)0x0) {
+      if (units == (void *)0x0) {
         mono_print("%s\n","Could not create system units.");
         mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\gl.cpp",0xfa);
         sttng_fatal_error(0,"Could not create system units.",config_error_exit_code());
@@ -443,17 +443,17 @@ SHIPUNIT * gl_ship_create(CombatShip *ship)
       memcpy(units, enterprise_unit_defaults, self->unit_count * 0x9c);
       self->units = units;
     }
-    strcpy((char *)self,"Enterprise");
+    strcpy(self,"Enterprise");
   }
   else {
     self = (SHIPUNIT *)(mem_alloc(0xf8,"SHIP UNIT","..\\engineer\\gl.cpp",0x105));
-    if (self == (SHIPUNIT *)0x0) {
+    if (self == 0x0) {
       mono_print("%s\n","Could not create ship system.");
       mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\gl.cpp",0x106);
       sttng_fatal_error(0,"Could not create ship system.",config_error_exit_code());
     }
     units = (EngineeringUnit *)mem_alloc(0xc30,"GenUnits","..\\engineer\\gl.cpp",0x108);
-    if (units == (EngineeringUnit *)(void *)0x0) {
+    if (units == (void *)0x0) {
       mono_print("%s\n","Could not create system units.");
       mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\gl.cpp",0x109);
       sttng_fatal_error(0,"Could not create system units.",config_error_exit_code());
@@ -554,7 +554,7 @@ void gl_units_set_damage(int self,int type,undefined4 limit_low,undefined4 limit
 void gl_ship_free(SHIPUNIT *self)
 
 {
-  if (self != (SHIPUNIT *)0x0) {
+  if (self != 0x0) {
     if (self->units != 0) {
       mem_free(self->units,"..\\engineer\\gl.cpp",0x188);
     }
@@ -740,65 +740,65 @@ void gl_build_zone_lists(SHIPUNIT *self)
 void gl_free_zone_lists(SHIPUNIT *self)
 
 {
-  if (((uint)(self->ship) == (uint)(0)) || ((uint)(self) == (uint)(g_player_ship))) {
+  if ((self->ship == 0) || (self == g_player_ship)) {
     if (self->zones[0] != (ListNode *)(Menu *)0x0) {
       lists_free(self->zones[0],0);
     }
-    self->zones[0] = (ListNode *)(Menu *)0x0;
+    self->zones[0] = (Menu *)0x0;
     if (self->zones[6] != (ListNode *)(Menu *)0x0) {
       lists_free(self->zones[6],0);
     }
-    self->zones[6] = (ListNode *)(Menu *)0x0;
+    self->zones[6] = (Menu *)0x0;
     if (self->zones[1] != (ListNode *)(Menu *)0x0) {
       lists_free(self->zones[1],0);
     }
-    self->zones[1] = (ListNode *)(Menu *)0x0;
+    self->zones[1] = (Menu *)0x0;
     if (self->zones[7] != (ListNode *)(Menu *)0x0) {
       lists_free(self->zones[7],0);
     }
-    self->zones[7] = (ListNode *)(Menu *)0x0;
+    self->zones[7] = (Menu *)0x0;
     if (self->zones[2] != (ListNode *)(Menu *)0x0) {
       lists_free(self->zones[2],0);
     }
-    self->zones[2] = (ListNode *)(Menu *)0x0;
+    self->zones[2] = (Menu *)0x0;
     if (self->zones[4] != (ListNode *)(Menu *)0x0) {
       lists_free(self->zones[4],0);
     }
-    self->zones[4] = (ListNode *)(Menu *)0x0;
+    self->zones[4] = (Menu *)0x0;
     if (self->zones[5] != (ListNode *)(Menu *)0x0) {
       lists_free(self->zones[5],0);
     }
-    self->zones[5] = (ListNode *)(Menu *)0x0;
+    self->zones[5] = (Menu *)0x0;
     if (self->zones[3] != (ListNode *)(Menu *)0x0) {
       lists_free(self->zones[3],0);
     }
-    self->zones[3] = (ListNode *)(Menu *)0x0;
+    self->zones[3] = (Menu *)0x0;
   }
   else {
     if (self->zones[0] != (ListNode *)(Menu *)0x0) {
       lists_free(self->zones[0],0);
     }
-    self->zones[0] = (ListNode *)(Menu *)0x0;
+    self->zones[0] = (Menu *)0x0;
     if (self->zones[5] != (ListNode *)(Menu *)0x0) {
       lists_free(self->zones[5],0);
     }
-    self->zones[5] = (ListNode *)(Menu *)0x0;
+    self->zones[5] = (Menu *)0x0;
     if (self->zones[4] != (ListNode *)(Menu *)0x0) {
       lists_free(self->zones[4],0);
     }
-    self->zones[4] = (ListNode *)(Menu *)0x0;
+    self->zones[4] = (Menu *)0x0;
     if (self->zones[1] != (ListNode *)(Menu *)0x0) {
       lists_free(self->zones[1],0);
     }
-    self->zones[1] = (ListNode *)(Menu *)0x0;
+    self->zones[1] = (Menu *)0x0;
     if (self->zones[3] != (ListNode *)(Menu *)0x0) {
       lists_free(self->zones[3],0);
     }
-    self->zones[3] = (ListNode *)(Menu *)0x0;
+    self->zones[3] = (Menu *)0x0;
     if (self->zones[2] != (ListNode *)(Menu *)0x0) {
       lists_free(self->zones[2],0);
     }
-    self->zones[2] = (ListNode *)(Menu *)0x0;
+    self->zones[2] = (Menu *)0x0;
   }
   return;
 }
@@ -813,10 +813,10 @@ void gl_reset_timers(SHIPUNIT *self)
   int unit;
   int i;
   
-  if (self == (SHIPUNIT *)0x0) {
-    self = (g_player_ship);
+  if (self == 0x0) {
+    self = g_player_ship;
   }
-  if (self != (SHIPUNIT *)0x0) {
+  if (self != 0x0) {
     for (i = 0; i < (int)self->unit_count; i++) {
       unit = (int)&self->units[i];
       *(undefined4 *)(unit + 0x58) = 0;
@@ -861,7 +861,7 @@ void gl_palette_flush(void)
 {
   palette_write_queue(&g_pal_queue_buf);
   (*(undefined4 *)&g_pal_queue_end) = (undefined4)(&g_pal_queue_buf_data);
-  **(char **)&(*(int **)((undefined4 *)&g_pal_queue_count)) = 0;
+  **(char **)&(*((undefined4 *)&g_pal_queue_count)) = 0;
 }
 
 /** @brief Empties the palette queue.
@@ -909,7 +909,7 @@ void gl_palette_rotate(int from, int to)
     to ^= from;
     from ^= to;
   }
-  gl_palette_queue(from, to - from + 1, (char *)&g_gl_palette[from]);
+  gl_palette_queue(from, to - from + 1, &g_gl_palette[from]);
 }
 
 /** @brief Colours each unit's part of the ship diagram: red when damaged, green when not.
@@ -1038,15 +1038,15 @@ void gl_init_power_block(SHIPUNIT *self,ShipPower *power)
   int reactor_b;
   int battery;
   
-  if (self == (SHIPUNIT *)0x0) {
-    self = (g_player_ship);
+  if (self == 0x0) {
+    self = g_player_ship;
   }
   units = self->units;
   for (i = 0; i < (int)self->unit_count; i++) {
     units[i].drain_rate = 0;
     units[i].drain_tick = 0;
   }
-  if ((uint)(self) == (uint)(g_player_ship)) {
+  if (self == g_player_ship) {
     reactor_a = 0x21;
     reactor_b = 0x22;
     battery = 0x20;
@@ -1118,10 +1118,10 @@ void gl_draw_power_columns(ShipPower *self)
           screen_draw_hline(0x163 - row,0x9d,0xb1,0xd);
         }
       }
-      screen_draw_string(0xa0,0x159 - height,(Menu *)text);
+      screen_draw_string(0xa0,0x159 - height,text);
     }
     else {
-      screen_draw_string(0xa0,0x159,(Menu *)text);
+      screen_draw_string(0xa0,0x159,text);
     }
     value = self->reserve - self->used;
     if (value > 0x960) {
@@ -1148,10 +1148,10 @@ void gl_draw_power_columns(ShipPower *self)
           screen_draw_hline(0x163 - row,0xb4,0xcf,0x10);
         }
       }
-      screen_draw_string(0xb8,0x159 - height,(Menu *)text);
+      screen_draw_string(0xb8,0x159 - height,text);
     }
     else {
-      screen_draw_string(0xb8,0x159,(Menu *)text);
+      screen_draw_string(0xb8,0x159,text);
     }
     screen_set_text_colors(0x23,0);
     if (self->surplus < 0) {
@@ -1169,10 +1169,10 @@ void gl_draw_power_columns(ShipPower *self)
           screen_draw_hline(0x163 - row,0xd2,0xe6,0x23);
         }
       }
-      screen_draw_string(0xd2,0x159 - height,(Menu *)text);
+      screen_draw_string(0xd2,0x159 - height,text);
     }
     else {
-      screen_draw_string(0xd2,0x159,(Menu *)text);
+      screen_draw_string(0xd2,0x159,text);
     }
     screen_mark_dirty(0x94,0xee,0xee,0x164);
     screen_restore_text_state();
@@ -1365,7 +1365,7 @@ void gl_update_ship_power(SHIPUNIT *ship)
     screen_select_font(0);
     screen_set_text_colors(0xff, 0);
     if (g_power_update_started != 0) {
-      screen_draw_string(0xa5, 0xe9, (Menu *)"Time Paused");
+      screen_draw_string(0xa5, 0xe9, "Time Paused");
     }
     screen_mark_dirty(0x94, 0xe6, 0xed, 0xf4);
     reactor->used = 0;
@@ -1552,8 +1552,8 @@ void ship_reactor_tick(SHIPUNIT *ship_address)
   }
   frame.state = &ship_address->power;
   /* Integrate the primary feed and adjust its condition under load. */
-  frame.tick_delta = (int)g_game_clock - frame.state->reactors[0].tick;
-  frame.elapsed = (float)frame.tick_delta;
+  frame.tick_delta = g_game_clock - frame.state->reactors[0].tick;
+  frame.elapsed = frame.tick_delta;
   if (frame.elapsed > reactor_primary_tick_min) {
     frame.elapsed = frame.elapsed / reactor_primary_tick_scale;
     if (1.0 < frame.elapsed) {
@@ -1561,7 +1561,7 @@ void ship_reactor_tick(SHIPUNIT *ship_address)
     }
     frame.state->reactors[0].tick = g_game_clock;
     frame.system = ship_address->units + frame.primary_index;
-    frame.load = (float)frame.system->power / (float)frame.system->max_power;
+    frame.load = frame.system->power / (float)frame.system->max_power;
     frame.condition = frame.system->stability / reactor_primary_condition_scale;
     if (frame.load >= reactor_primary_load_threshold) {
       frame.load = (frame.load + reactor_primary_load_offset) * reactor_primary_load_scale + 1.0;
@@ -1571,7 +1571,7 @@ void ship_reactor_tick(SHIPUNIT *ship_address)
       if (frame.state->reactors[0].step_tick < (int)g_game_clock) {
         if (frame.state->reactors[0].override_level == 100) {
           frame.state->reactors[0].override_level = 99;
-          frame.state->reactors[0].step_tick = (int)g_game_clock + 0x5af;
+          frame.state->reactors[0].step_tick = g_game_clock + 0x5af;
         }
         else {
           frame.wear = 1;
@@ -1579,7 +1579,7 @@ void ship_reactor_tick(SHIPUNIT *ship_address)
           if (frame.system->stability < 0) {
             frame.system->stability = 0;
           }
-          frame.state->reactors[0].step_tick = (int)g_game_clock + 0x5af - (100 - frame.system->stability) * 4;
+          frame.state->reactors[0].step_tick = g_game_clock + 0x5af - (100 - frame.system->stability) * 4;
         }
       }
     }
@@ -1589,7 +1589,7 @@ void ship_reactor_tick(SHIPUNIT *ship_address)
         if (frame.system->stability > 95) {
           frame.system->stability = 95;
         }
-        frame.state->reactors[0].step_tick = (int)g_game_clock + 0x110d;
+        frame.state->reactors[0].step_tick = g_game_clock + 0x110d;
       }
     }
     frame.efficiency = (int)(frame.load * frame.condition * reactor_primary_efficiency_scale);
@@ -1605,8 +1605,8 @@ void ship_reactor_tick(SHIPUNIT *ship_address)
     frame.state->reactors[0].delta = 0;
   }
   /* The secondary feed uses its own scaling and wear curve. */
-  frame.tick_delta = (int)g_game_clock - frame.state->reactors[1].tick;
-  frame.elapsed = (float)frame.tick_delta;
+  frame.tick_delta = g_game_clock - frame.state->reactors[1].tick;
+  frame.elapsed = frame.tick_delta;
   if (frame.elapsed > reactor_secondary_tick_min) {
     frame.elapsed = frame.elapsed / reactor_secondary_tick_scale;
     if (1.0 < frame.elapsed) {
@@ -1614,7 +1614,7 @@ void ship_reactor_tick(SHIPUNIT *ship_address)
     }
     frame.state->reactors[1].tick = g_game_clock;
     frame.system = ship_address->units + frame.secondary_index;
-    frame.load = (float)frame.system->power / (float)frame.system->max_power;
+    frame.load = frame.system->power / (float)frame.system->max_power;
     frame.condition = frame.system->stability / reactor_secondary_condition_scale;
     if (frame.load >= reactor_secondary_load_threshold) {
       frame.load = (frame.load + reactor_secondary_load_offset) * reactor_secondary_load_scale + 1.0;
@@ -1624,7 +1624,7 @@ void ship_reactor_tick(SHIPUNIT *ship_address)
       if (frame.state->reactors[1].step_tick < (int)g_game_clock) {
         if (frame.state->reactors[1].override_level == 100) {
           frame.state->reactors[1].override_level = 99;
-          frame.state->reactors[1].step_tick = (int)g_game_clock + 0x5af;
+          frame.state->reactors[1].step_tick = g_game_clock + 0x5af;
         }
         else {
           frame.wear = 1;
@@ -1633,7 +1633,7 @@ void ship_reactor_tick(SHIPUNIT *ship_address)
             frame.system->stability = 0;
           }
           frame.tick_delta = (int)((reactor_secondary_wear_base - frame.system->stability) * reactor_secondary_wear_scale);
-          frame.state->reactors[1].step_tick = (int)g_game_clock + 0x5af - frame.tick_delta;
+          frame.state->reactors[1].step_tick = g_game_clock + 0x5af - frame.tick_delta;
         }
       }
     }
@@ -1643,7 +1643,7 @@ void ship_reactor_tick(SHIPUNIT *ship_address)
         if (frame.system->stability > 95) {
           frame.system->stability = 95;
         }
-        frame.state->reactors[1].step_tick = (int)g_game_clock + 0x110d;
+        frame.state->reactors[1].step_tick = g_game_clock + 0x110d;
       }
     }
     frame.efficiency = (int)(frame.load * frame.condition * reactor_secondary_efficiency_scale);
@@ -1660,10 +1660,10 @@ void ship_reactor_tick(SHIPUNIT *ship_address)
   }
   /* Blend the two feeds and cap the reserve by the damage-adjusted capacity. */
   frame.system = ship_address->units + frame.reserve_index;
-  frame.damage = (float)frame.system->damage;
-  frame.damage_capacity = (float)frame.system->damage_capacity;
+  frame.damage = frame.system->damage;
+  frame.damage_capacity = frame.system->damage_capacity;
   if (frame.system->damage) {
-    frame.reserve_capacity = (int)((frame.damage_capacity - frame.damage) / frame.damage_capacity * (float)frame.system->max_power);
+    frame.reserve_capacity = (int)((frame.damage_capacity - frame.damage) / frame.damage_capacity * frame.system->max_power);
   }
   else {
     frame.reserve_capacity = frame.system->max_power;
@@ -1677,13 +1677,13 @@ void ship_reactor_tick(SHIPUNIT *ship_address)
         --frame.system->damage;
         --frame.system->damage_shown;
       }
-      frame.state->grid_tick = (int)g_game_clock + 0x123;
+      frame.state->grid_tick = g_game_clock + 0x123;
     }
   }
   frame.system->power = frame.state->reserve;
   if (frame.system->power_gauge) {
     frame.gauge = frame.system->power_gauge;
-    frame.gauge->shown_value = (int)((float)frame.system->power / (float)frame.system->max_power * reactor_gauge_scale);
+    frame.gauge->shown_value = (int)(frame.system->power / (float)frame.system->max_power * reactor_gauge_scale);
     if (frame.gauge->shown_value > 97) {
       frame.gauge->shown_value = 100;
     }

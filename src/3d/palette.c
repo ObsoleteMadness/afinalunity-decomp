@@ -346,7 +346,7 @@ static short inv_part(short *s, short d, short db, int i, unsigned char *q, int 
 
     for (k = k0; k < k0 + 4; k++) {
         if (d < s[k]) {
-            q[k] = (unsigned char)i;
+            q[k] = i;
             s[k] = d;
         }
         d += db + k * 2;
@@ -363,7 +363,7 @@ static short inv_part(short *s, short d, short db, int i, unsigned char *q, int 
 #define inv_run7(s, d, db, i, q) inv_part(s, d, db, i, q, 28)
 static void fill_dwords(void *p, long v, int n)
 {
-    long *d = (long *)p;
+    long *d = p;
     while (n-- > 0)
         *d++ = v;
 }
@@ -717,9 +717,9 @@ void inverse_build(void)
     int d;
 
     if (g_lib3d_work != 0)
-        dist = (short *)g_lib3d_work;
+        dist = g_lib3d_work;
     else
-        dist = (short *)g_screen_pixels;
+        dist = g_screen_pixels;
     fill_dwords(dist, 0x7fff7fff, 0x4000);
     for (i = 0; i < 256; i++) {
         r = g_pal_r[i] >> 3;

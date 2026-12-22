@@ -63,11 +63,11 @@ void matrix_from_dir(float *dir, float *out)
     if (c != 0.0) {
         r = d[2] / c;
         CLAMP1(r);
-        a = (int)(acos(r) * k);
+        a = acos(r) * k;
         r = d[0] / c;
         CLAMP1(r);
         r = asin(r);
-        b = (int)(r * k);
+        b = r * k;
     } else {
         b = 0;
         a = 0;
@@ -106,11 +106,11 @@ void matrix_to_euler(float *m, int *a, int *b, int *c)
         t = 1.0 / t;
         r1 = m[8] * t;
         CLAMP1(r1);
-        a1 = (int)(acos(r1) * k);
+        a1 = acos(r1) * k;
         r1 = -m[2] * t;
         CLAMP1(r1);
         r1 = asin(r1);
-        s1 = (int)(r1 * k);
+        s1 = r1 * k;
         if (a1 < 0)
             a1 = 0x2000 - s1;
         else if (s1 < 0)
@@ -118,11 +118,11 @@ void matrix_to_euler(float *m, int *a, int *b, int *c)
         *a = -a1;
         r2 = m[4] * t;
         CLAMP1(r2);
-        c1 = (int)(acos(r2) * k);
+        c1 = acos(r2) * k;
         r2 = -m[3] * t;
         CLAMP1(r2);
         r2 = asin(r2);
-        s2 = (int)(r2 * k);
+        s2 = r2 * k;
         if (c1 < 0)
             c1 = 0x2000 - s2;
         else if (s2 < 0)

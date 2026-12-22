@@ -303,7 +303,7 @@ MrgArchive *resmgr_mrg_open(MrgArchive *mrg, int res_name)
     mrg->unused_08 = 0;
     mrg->offsets = 0;
   } else {
-    char *raw_data = (char *)resmgr_load(res_name, (SCRIPT *)resource_size_unused());
+    char *raw_data = (char *)resmgr_load(res_name, resource_size_unused());
     short *count_ptr = (short *)raw_data;
     int *offset_table = (int *)(raw_data + 2);
     mrg->entry_count = *count_ptr;
@@ -316,7 +316,7 @@ MrgArchive *resmgr_mrg_open(MrgArchive *mrg, int res_name)
  *  @note [asm] DOS VA 0x21b24, 46 bytes. */
 MrgArchive *resmgr_mrg_close(MrgArchive *mrg, undefined4 dtor_flags)
 {
-  resmgr_free((Menu *)((char *)mrg->offsets - 2));
+  resmgr_free((char *)mrg->offsets - 2);
   return mrg;
 }
 

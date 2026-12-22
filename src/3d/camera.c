@@ -158,12 +158,12 @@ void camera_set_angles(unsigned x, unsigned y, unsigned z)
  *  and the field of view.  @note DOS VA 0xb9744 [asm]. */
 void viewport_set(float x0, float y0, float x1, float y1, float cx, float cy, int fov)
 {
-    g_view_x0 = (int)(x0 * g_canvas_width);
+    g_view_x0 = x0 * g_canvas_width;
     g_view_x1 = (int)(x1 * g_canvas_width) - 1;
-    g_view_y0 = (int)(y0 * g_canvas_height);
+    g_view_y0 = y0 * g_canvas_height;
     g_view_y1 = (int)(y1 * g_canvas_height) - 1;
-    g_view_cy = (int)(cy * g_canvas_height);
-    g_view_cx = (int)(cx * g_canvas_width);
+    g_view_cy = cy * g_canvas_height;
+    g_view_cx = cx * g_canvas_width;
     viewport_update();
     camera_set_fov(fov);
 }
@@ -182,12 +182,12 @@ void viewport_get(float *x0, float *y0, float *x1, float *y1, float *cx, float *
 /** @brief viewport_set without changing the field of view.  @note DOS VA 0xb9860 [asm]. */
 void viewport_set_frac(float x0, float y0, float x1, float y1, float cx, float cy)
 {
-    g_view_x0 = (int)(x0 * g_canvas_width);
+    g_view_x0 = x0 * g_canvas_width;
     g_view_x1 = (int)(x1 * g_canvas_width) - 1;
-    g_view_y0 = (int)(y0 * g_canvas_height);
+    g_view_y0 = y0 * g_canvas_height;
     g_view_y1 = (int)(y1 * g_canvas_height) - 1;
-    g_view_cy = (int)(cy * g_canvas_height);
-    g_view_cx = (int)(cx * g_canvas_width);
+    g_view_cy = cy * g_canvas_height;
+    g_view_cx = cx * g_canvas_width;
     viewport_update();
 }
 

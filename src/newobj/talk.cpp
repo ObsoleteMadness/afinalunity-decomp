@@ -84,7 +84,7 @@ void talk_dispatch_line(int world, Object *actor, undefined *speaker_id, char *s
   char *p;
   char talked;
 
-  if (str == (char *)0) {
+  if (str == 0) {
     return;
   }
   if (g_vmstate->flag0) {
@@ -108,21 +108,21 @@ void talk_dispatch_line(int world, Object *actor, undefined *speaker_id, char *s
       char advice_flag[4];
       int advice_len;
       char advice_buf[512];
-      if (actor != (Object *)0) {
+      if (actor != 0) {
         topic = awaycurs_get_hint_section();
         level = ((bool)isdigit(p[1])) ? ((signed char)p[1] - '0') : 2;
         can_advise = (level == 3 || topic == -1) ? (signed char)0 : (signed char)1;
         speaker_id = ((int)actor->id < 15) ? actor->id : (undefined *)15;
         mono_print("Fire Advice %d, Level %d by %05x\n", topic, level, speaker_id);
-        advice = (char *)0;
+        advice = 0;
         if (can_advise != 0) {
           advice = awaycurs_find_hint(speaker_id, level, &advice_len, advice_flag);
         }
-        if (advice != (char *)0) {
+        if (advice != 0) {
           memcpy(advice_buf, advice, advice_len);
           advice_buf[advice_len] = '\0';
           if (advice_buf[0] != '@') {
-            talk_show_line(actor, (int)advice_buf, talk_format_voice_name('h', (uint)speaker_id, g_vmstate->world, level, topic));
+            talk_show_line(actor, advice_buf, talk_format_voice_name('h', (uint)speaker_id, g_vmstate->world, level, topic));
             return;
           }
           p = advice_buf;
@@ -203,8 +203,8 @@ void talk_dispatch_line(int world, Object *actor, undefined *speaker_id, char *s
         else {
           g_replay_recording = 0;
           char *fail_line = (char *)lib3d_stock_fail_line(5, (int)speaker_obj->id, 0x4000);
-          if (fail_line != (char *)0) {
-            talk_dispatch_line(world, (Object *)0, speaker_obj->id, fail_line, -1, -1, -1);
+          if (fail_line != 0) {
+            talk_dispatch_line(world, 0, speaker_obj->id, fail_line, -1, -1, -1);
           }
           g_replay_recording = 1;
         }
@@ -213,8 +213,8 @@ void talk_dispatch_line(int world, Object *actor, undefined *speaker_id, char *s
     }
     break;
   case '^':
-    talk_show_text_overlay(g_vmstate->world, g_vmstate->screen, atoi((char *)(p + 1)));
-    g_vmstate->textLog = lists_append(g_vmstate->textLog, util_strdup((char *)p));
+    talk_show_text_overlay(g_vmstate->world, g_vmstate->screen, atoi(p + 1));
+    g_vmstate->textLog = lists_append(g_vmstate->textLog, util_strdup(p));
     break;
   case '~':
     tricord_run(g_vmstate->world, atoi(str + 1));
@@ -226,7 +226,7 @@ void talk_dispatch_line(int world, Object *actor, undefined *speaker_id, char *s
         g_screen_width >> 1, g_screen_height >> 1, str + 1, (int)speaker_id,
         talk_format_voice_name('l', (uint)speaker_id, voice_group, voice_subgroup, voice_id), 0x1e, 0x20);
       newwins_run_window_events(bubble, 1);
-      converse_replay_add_line((int *)speaker_obj, str + 1);
+      converse_replay_add_line(speaker_obj, str + 1);
       delete bubble;
     }
     break;
@@ -237,7 +237,7 @@ void talk_dispatch_line(int world, Object *actor, undefined *speaker_id, char *s
         g_screen_width >> 1, g_screen_height >> 1, str, (int)speaker_id,
         talk_format_voice_name('t', (uint)speaker_id, voice_group, voice_subgroup, voice_id), -1, -1);
       newwins_run_window_events(bubble, 1);
-      converse_replay_add_line((int *)speaker_obj, str);
+      converse_replay_add_line(speaker_obj, str);
       delete bubble;
     }
     break;
@@ -251,7 +251,7 @@ void talk_dispatch_line(int world, Object *actor, undefined *speaker_id, char *s
 undefined * talk_format_voice_name(int prefix_char, uint speaker_id, int group, int subgroup, int line_id)
 {
   if (line_id == -1 || subgroup == -1 || line_id == -1) {
-    return (undefined *)0;
+    return 0;
   }
   {
     char *dst;
@@ -267,7 +267,7 @@ undefined * talk_format_voice_name(int prefix_char, uint speaker_id, int group, 
     dst = (char *)g_recent_voice_file_c;
     g_recent_voice_file_c = g_recent_voice_file_b;
     g_recent_voice_file_b = g_recent_voice_file_a;
-    g_recent_voice_file_a = (undefined *)dst;
+    g_recent_voice_file_a = dst;
     strcpy(dst, g_vac_filename);
     return (undefined *)g_vac_filename;
   }
@@ -291,8 +291,8 @@ void talk_show_text_overlay(undefined4 world, undefined4 screen, int text_id)
   int size;
 
   sprintf(filename, "t_%02x%02x00.bst", world, screen);
-  buf = (char *)resmgr_load(filename, (SCRIPT *)&size);
-  if (buf == (char *)0) {
+  buf = (char *)resmgr_load(filename, &size);
+  if (buf == 0) {
     mono_print("Cannot find attext file");
   }
   else {
@@ -306,7 +306,7 @@ void talk_show_text_overlay(undefined4 world, undefined4 screen, int text_id)
       }
       if (*p == '#') {
         p = strchr(p, '\n');
-        if (p == (char *)0) {
+        if (p == 0) {
           break;
         }
         p++;
@@ -314,13 +314,13 @@ void talk_show_text_overlay(undefined4 world, undefined4 screen, int text_id)
       else {
         sscanf(p, "%d %d %d %d %d %d", &id, &x, &y, &w, &h, &font);
         p = strchr(p, '@');
-        if (p == (char *)0) {
+        if (p == 0) {
           break;
         }
         p++;
         if (text_id != id) {
           p = strchr(p, '@');
-          if (p == (char *)0) {
+          if (p == 0) {
             break;
           }
           p++;
@@ -337,7 +337,7 @@ void talk_show_text_overlay(undefined4 world, undefined4 screen, int text_id)
               *dst++ = *p++;
             }
             *dst = '\0';
-            screen_draw_text(x, y, (Menu *)line);
+            screen_draw_text(x, y, line);
             y += 16;
             if (*p == '\r') {
               p++;
@@ -373,7 +373,7 @@ undefined * lib3d_stock_fail_line(int action, int obj_id, uint flags)
   idx = 0;
   found_exact = 0;
   if (flags & 0x8000) {
-    return (undefined *)0;
+    return 0;
   }
   if (flags & 0x80000) {
     flags = 0x80000;
@@ -384,8 +384,8 @@ undefined * lib3d_stock_fail_line(int action, int obj_id, uint flags)
     table = (StockFailEntry *)&g_stock_fail_table;
     best.action = -1;
     best.obj_id = -1;
-    best.flags = (uint)-1;
-    best.text = (char *)0;
+    best.flags = -1;
+    best.text = 0;
     best_score = 0;
     do {
       score = 0;
@@ -395,7 +395,7 @@ undefined * lib3d_stock_fail_line(int action, int obj_id, uint flags)
       if (table[idx].flags == flags) {
         score += 0x20;
       }
-      if (table[idx].flags == (uint)-1) {
+      if (table[idx].flags == -1) {
         score += 0x10;
       }
       if (table[idx].obj_id == obj_id) {

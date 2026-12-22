@@ -18,7 +18,7 @@ double astro_warp_integer_power(int /*unused*/, int base, int exponent)
 
   result = 1.0;
   for (; 0 < remaining; remaining = remaining - 1) {
-    result = (double)base * result;
+    result = base * result;
   }
   return result;
 }
@@ -48,26 +48,26 @@ double astro_warp_fuel_cost(WarpFuelState * /*unused*/, int warp_factor,
     table_index = (whole_warp - 1) * 10;
     table_index += tenth_warp;
     raw_rate = g_warp_fuel_table[(short)table_index];
-    scaled_rate = (double)((raw_rate + 0x111cU) / 0x2238U);
+    scaled_rate = (raw_rate + 0x111cU) / 0x2238U;
     rate_per_hour = (scaled_rate * 10000.0) / 8760.0;
     total_cost = 0.0;
     if (years > 0) {
-      total_cost += (rate_per_hour * 8760.0) * (double)years;
+      total_cost += (rate_per_hour * 8760.0) * years;
     }
     if (months > 0) {
-      total_cost += (rate_per_hour * 730.0) * (double)months;
+      total_cost += (rate_per_hour * 730.0) * months;
     }
     if (days > 0) {
-      total_cost += (rate_per_hour * 24.0) * (double)days;
+      total_cost += (rate_per_hour * 24.0) * days;
     }
     if (hours > 0) {
-      total_cost += (double)hours * rate_per_hour;
+      total_cost += hours * rate_per_hour;
     }
     if (minutes > 0) {
-      total_cost += ((double)minutes * rate_per_hour + 30.0) / 60.0;
+      total_cost += (minutes * rate_per_hour + 30.0) / 60.0;
     }
     if (seconds > 0) {
-      total_cost += ((double)seconds * rate_per_hour + 1800.0) / 3600.0;
+      total_cost += (seconds * rate_per_hour + 1800.0) / 3600.0;
     }
     return total_cost / 10000.0;
   }
@@ -82,10 +82,10 @@ unsigned int astro_warp_check_fuel(WarpFuelState *state, int warp_factor,
   unsigned int flags = 0;
   double cost = astro_warp_fuel_cost(state, warp_factor, years, months, days, hours, minutes, seconds);
   if (cost > 0.0) {
-    if ((double)state->deuterium - cost <= 0.0) {
+    if (state->deuterium - cost <= 0.0) {
       flags = 1;
     }
-    if ((double)state->antimatter - cost <= 0.0) {
+    if (state->antimatter - cost <= 0.0) {
       flags |= 2;
     }
   }
@@ -194,9 +194,9 @@ int astro_warp_commit_trip(WarpFuelState *state, int speed, double distance)
   ((AstroStat *)g_ast_stat)->speed = speed;
   {
     int remaining_power = astro_estimate_impulse_power(state, ((AstroStat *)g_ast_stat)->speed, years, months, days, hours, minutes, seconds);
-    state->impulse_power = (int)((double)remaining_power * 2000000000.0 / 100000.0);
+    state->impulse_power = (int)(remaining_power * 2000000000.0 / 100000.0);
     remaining_power = astro_estimate_warp_power(state, ((AstroStat *)g_ast_stat)->speed, years, months, days, hours, minutes, seconds);
-    state->warp_power = (int)((double)remaining_power * 200000000.0 / 100000.0);
+    state->warp_power = (int)(remaining_power * 200000000.0 / 100000.0);
   }
   {
     double fuel_cost;
@@ -247,25 +247,25 @@ int astro_split_travel_time(const WarpFuelState * /*unused*/, double interval,
   *large_parts = 0;
   *middle_parts = 0;
   *small_parts = 0;
-  if (interval >= (double)large_unit) {
-    *large_parts = (long)(interval / (double)large_unit);
-    interval -= (double)(*large_parts * large_unit);
-    *middle_parts = (long)(interval / (double)middle_unit);
-    interval -= (double)(*middle_parts * middle_unit);
-    *small_parts = (long)(interval / (double)small_unit);
-    interval -= (double)(*small_parts * small_unit);
+  if (interval >= large_unit) {
+    *large_parts = (long)(interval / large_unit);
+    interval -= *large_parts * large_unit;
+    *middle_parts = (long)(interval / middle_unit);
+    interval -= *middle_parts * middle_unit;
+    *small_parts = (long)(interval / small_unit);
+    interval -= *small_parts * small_unit;
   }
-  else if (interval >= (double)middle_unit) {
-    *middle_parts = (long)(interval / (double)middle_unit);
-    interval -= (double)(*middle_parts * middle_unit);
-    *small_parts = (long)(interval / (double)small_unit);
-    interval -= (double)(*small_parts * small_unit);
+  else if (interval >= middle_unit) {
+    *middle_parts = (long)(interval / middle_unit);
+    interval -= *middle_parts * middle_unit;
+    *small_parts = (long)(interval / small_unit);
+    interval -= *small_parts * small_unit;
   }
   else {
-    *small_parts = (long)(interval / (double)small_unit);
-    interval -= (double)(*small_parts * small_unit);
+    *small_parts = (long)(interval / small_unit);
+    interval -= *small_parts * small_unit;
   }
-  return (int)interval;
+  return interval;
 }
 
 /** @brief Calculates journey time from the selected impulse or warp speed and distance.
@@ -304,21 +304,21 @@ void astro_estimate_travel_time(const WarpFuelState *state, int speed, double di
       distance_per_unit = g_warp_fuel_table[(short)speed_index];
     }
     remaining_distance = distance;
-    if (remaining_distance >= (double)distance_per_unit) {
-      duration = remaining_distance / (double)distance_per_unit;
+    if (remaining_distance >= distance_per_unit) {
+      duration = remaining_distance / distance_per_unit;
       astro_split_travel_time(state, duration, 10000, 0x341, 0x1b, years, months, days);
-      covered_distance = (double)(*years * 10000 + *months * 0x341 + *days * 0x1b);
-      covered_distance *= (double)distance_per_unit;
+      covered_distance = *years * 10000 + *months * 0x341 + *days * 0x1b;
+      covered_distance *= distance_per_unit;
       if (covered_distance < remaining_distance) {
         remaining_distance -= covered_distance;
         remaining_distance *= g_travel_remainder_time_scale; /* DOS 0x0f6ed8 */
-        duration = remaining_distance / (double)distance_per_unit;
+        duration = remaining_distance / distance_per_unit;
         astro_split_travel_time(state, duration, 0x2c97, 0xbe, 3, hours, minutes, seconds);
       }
     }
     else {
       remaining_distance = distance * g_short_trip_time_scale; /* DOS 0x0f6ee0 */
-      duration = remaining_distance / (double)distance_per_unit;
+      duration = remaining_distance / distance_per_unit;
       astro_split_travel_time(state, duration, 0x2c97, 0xbe, 3, hours, minutes, seconds);
     }
     if (*seconds >= 60) {
@@ -371,20 +371,20 @@ int astro_estimate_engine_power(const WarpFuelState *state, int speed, int engin
 
   if (years == 0 && months == 0 && days == 0 && hours == 0 && minutes == 0 && seconds == 0) {
     remaining_power = astro_normalize_engine_power(state, engine, 5);
-    return (int)remaining_power;
+    return remaining_power;
   }
 
   if (speed != 0 && speed <= 10) {
     if (engine == 2) {
       remaining_power = astro_normalize_engine_power(state, 2, 5);
-      return (int)remaining_power;
+      return remaining_power;
     }
     trip_cost = astro_warp_time_scaled_cost((undefined4)state,
         astro_warp_power_rate((undefined4)state, speed, engine), years, months, days, hours, minutes, seconds);
     trip_cost /= 50.0;
     remaining_power = astro_normalize_engine_power(state, engine, 5);
     remaining_power -= trip_cost;
-    return (int)remaining_power;
+    return remaining_power;
   }
 
   {
@@ -440,12 +440,12 @@ void astro_warp_power_time_offset(undefined4 /*unused*/, int speed, uint *hours,
     extra_time = g_high_warp_delay_units[(short)table_index];
     if (extra_time >= 10000) {
       *hours = (ushort)(extra_time / 10000);
-      extra_time -= (short)*hours * 10000;
+      extra_time -= *hours * 10000;
       *minutes = (ushort)(extra_time / 167);
     }
     else if (extra_time >= 167) {
       *minutes = (ushort)(extra_time / 167);
-      extra_time -= (short)*minutes * 167;
+      extra_time -= *minutes * 167;
       *seconds = (ushort)(extra_time / 3);
     }
     else {
@@ -494,7 +494,7 @@ uint astro_warp_power_rate(undefined4 state, int speed, int engine)
     }
     {
       double fractional_rate = astro_warp_integer_power(state, 2, (short)(12 - whole_warp));
-      fractional_rate *= (double)power_rate;
+      fractional_rate *= power_rate;
       fractional_rate /= (short)tenth_warp;
       power_rate += fractional_rate;
     }
@@ -513,26 +513,26 @@ double astro_warp_time_scaled_cost(undefined4 unused,int rate,int years,int mont
   
   total_cost = 0.0;
   if (0 < years) {
-    total_cost += (double)(years * (rate * 8760));
+    total_cost += years * (rate * 8760);
   }
   if (0 < months) {
-    total_cost = (double)(months * (rate * 730)) + total_cost;
+    total_cost = (months * (rate * 730)) + total_cost;
   }
   if (0 < days) {
-    total_cost = (double)(days * (rate * 24)) + total_cost;
+    total_cost = (days * (rate * 24)) + total_cost;
   }
   if (0 < hours) {
-    total_cost = (double)(rate * hours) + total_cost;
+    total_cost = (rate * hours) + total_cost;
   }
   if (0 < minutes) {
-    total_cost = (double)((rate * minutes + 0x1e) / 0x3c) + total_cost;
+    total_cost = ((rate * minutes + 0x1e) / 0x3c) + total_cost;
   }
   if (0 < seconds) {
-    total_cost = (double)((rate * seconds + 0x708) / 0xe10) + total_cost;
+    total_cost = ((rate * seconds + 0x708) / 0xe10) + total_cost;
   }
   if (total_cost > 0.0) {
-    *(undefined4 *)&cost = (*(undefined4 *)&total_cost);
-    *((undefined4 *)&cost + 1) = (*(undefined4 *)((char *)&total_cost + 4));
+    *(undefined4 *)&cost = *(undefined4 *)&total_cost;
+    *((undefined4 *)&cost + 1) = *(undefined4 *)((char *)&total_cost + 4);
   }
   else {
     *(undefined4 *)&cost = 0;
@@ -562,9 +562,9 @@ double astro_normalize_engine_power(const WarpFuelState *state,int engine,int sc
     scaled_power = astro_warp_integer_power((int)state,10,scale);
   }
   else {
-    scaled_power = (double)reserve;
+    scaled_power = reserve;
     scaled_power *= astro_warp_integer_power((int)state, 10, scale);
-    scaled_power /= (double)full_reserve;
+    scaled_power /= full_reserve;
   }
   return scaled_power;
 }

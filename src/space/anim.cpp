@@ -280,7 +280,7 @@ void anim_select_target(CombatShip *ship)
     type2 = 1;
   }
   for (i = 0; i < g_combat_state->ship_count; i++) {
-    other = ((Combat *)g_combat_state)->ships[i];
+    other = g_combat_state->ships[i];
     if (other != 0) {
       if (other != ship->target) {
         if (other != ship) {
@@ -291,7 +291,7 @@ void anim_select_target(CombatShip *ship)
             fallback = g_combat_state->player;
           }
           if (((other->flags & 0x8000000) ? 1 : 0) == 0) {
-            if (((((int)ship->flags & 4) == 0) ? 1 : 0) == 0) {
+            if ((((ship->flags & 4) == 0) ? 1 : 0) == 0) {
               if (vec_distance(ship->position, other->position) <= 18000.0f) {
                 if (!texture_ship_is_cloaked(other)) {
                   if (ship->target == 0 || other->strength - ship->target->strength > 0x28) {
@@ -319,8 +319,8 @@ void anim_select_target(CombatShip *ship)
 void anim_tactical_ai_enable(void)
 {
   if (!g_space_resume_requested) {
-    if (g_combat_state != (Combat *)0) {
-      if ((int)g_combat_state->ship_count == 2) {
+    if (g_combat_state != 0) {
+      if (g_combat_state->ship_count == 2) {
         if (g_combat_state->ships[1]->ship_class == 8) {
           return;
         }
@@ -365,13 +365,13 @@ T3DANIM * anim_load(undefined4 file_name)
   int size;
   
   self = (T3DANIM *)(mem_alloc(0x88,"3DANIM","..\\space\\anim.cpp",0x31));
-  if (self == (T3DANIM *)0x0) {
+  if (self == 0x0) {
     mono_print("%s\n","Out of memory.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\anim.cpp",0x34);
     sttng_fatal_error(0,"Out of memory.",config_error_exit_code());
   }
-  self->data = (int *)resmgr_load(file_name,(SCRIPT *)&size);
-  if (self->data == (int *)0x0) {
+  self->data = (int *)resmgr_load(file_name,&size);
+  if (self->data == 0x0) {
     mono_print("%s\n","ERROR! Reading Anim failed.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\anim.cpp",0x3a);
     sttng_fatal_error(0,"ERROR! Reading Anim failed.",config_error_exit_code());
@@ -461,7 +461,7 @@ undefined1 anim_free(T3DANIM *anim)
     sttng_fatal_error(0, "Anim file buffer seems corrupt!\n", config_error_exit_code());
     return 0;
   }
-  resmgr_free((Menu *)anim->data);
+  resmgr_free(anim->data);
   anim->data = 0;
   mem_free(anim, "..\\space\\anim.cpp", 0xcf);
   return 1;
@@ -556,7 +556,7 @@ void anim_copy_frame(int *anim, void *pixels, int frame_idx)
   } else if (!*(byte *)(anim + 0x21)) {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Animation must be decompressed.\n", "..\\space\\anim.cpp", 0x14f);
   } else if (frame_idx >= 0 && frame_idx < anim[3]) {
-    memcpy((void *)anim[frame_idx + 7], pixels, anim[5] * anim[6]);
+    memcpy(anim[frame_idx + 7], pixels, anim[5] * anim[6]);
   }
 }
 
@@ -670,7 +670,7 @@ void anim_sliders_zero(void)
 void anim_toggle_shields(void)
 {
   (g_shields_raised == 1) ? (g_shields_raised = 0) : (g_shields_raised = 1);
-  if ((bool)g_shields_raised) {
+  if (g_shields_raised) {
     sound_cue_play(0x18, 0);
   }
   anim_set_shields(g_shields_raised);
@@ -892,7 +892,7 @@ void anim_engage_menu_item(int button)
   int item_widget;
   uint *entry;
 
-  if ((int)g_menu_selected == -1) {
+  if (g_menu_selected == -1) {
     exit_error_unknown_engage(0);
   } else if (!*(byte *)(button + 1)) {
     exit_error_unknown_engage(0);
@@ -901,7 +901,7 @@ void anim_engage_menu_item(int button)
     sound_cue_play(0xe, 0);
     item_widget = *(int *)(((int)g_menu_selected + 0x1e) * 0x54 + *(int *)((*(undefined4 *)&g_space_env) + 0x58) + 0x20);
     entry = *(uint **)(item_widget + 0x40);
-    if (entry != (uint *)0) {
+    if (entry != 0) {
       switch (*entry) {
       case 2:
         if (entry[1] != 0) {
@@ -931,9 +931,9 @@ void anim_menu_scroll_up(void)
   int idx;
 
   if ((int)g_menu_scroll > 0) {
-    g_menu_scroll = (int)g_menu_scroll - 1;
+    g_menu_scroll = g_menu_scroll - 1;
   } else if ((int)g_menu_selected > 0) {
-    g_menu_selected = (int)g_menu_selected - 1;
+    g_menu_selected = g_menu_selected - 1;
   } else {
     g_menu_selected = 0;
   }
@@ -953,11 +953,11 @@ void anim_menu_scroll_down(void)
   int widget;
   int idx;
 
-  if ((int)g_menu_scroll + 7 < (int)lists_count(g_menu_list)) {
-    g_menu_scroll = (int)g_menu_scroll + 1;
+  if ((int)g_menu_scroll + 7 < lists_count(g_menu_list)) {
+    g_menu_scroll = g_menu_scroll + 1;
   } else if ((int)g_menu_selected < 6) {
-    g_menu_selected = (int)g_menu_selected + 1;
-  } else if ((int)g_menu_selected == -1) {
+    g_menu_selected = g_menu_selected + 1;
+  } else if (g_menu_selected == -1) {
     g_menu_selected = 6;
   }
   for (idx = 0; idx < 7; idx++) {
@@ -1041,7 +1041,7 @@ void anim_toggle_full_view(undefined4 unused_arg)
     for (idx = 0; idx < g_combat_state->ship_count; idx++) {
       ((Combat *)(idx * 4 + (char *)g_combat_state))->ships[0]->marker_drawn = 0;  /* ships[idx], in the operand order of the original */
     }
-    panel_draw((int)&g_space_env->panels[(*(int *)&g_space_init_mode)]);
+    panel_draw(&g_space_env->panels[(*(int *)&g_space_init_mode)]);
     screen_mark_dirty(0, 0, 0x27f, 0x1df);
   }
   g_space_redraw = 1;
@@ -1072,7 +1072,7 @@ void anim_hail_target(void)
       if (g_combat_state->target->object->useEntries != 0) {
         mono_print("Hail type had been previously set\n");
         int kind = ai_battle_report_number(g_combat_state->target);
-        hailed = (signed char)ai_run_ship_script(g_combat_state->target, kind);
+        hailed = ai_run_ship_script(g_combat_state->target, kind);
       }
     }
     if (!hailed) {

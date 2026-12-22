@@ -102,7 +102,7 @@ void sprite_load_names(void)
   char *name;
   int i;
 
-  g_sprite_lst = (int *)resmgr_load("SPRITE.LST",(SCRIPT *)resource_size_unused());
+  g_sprite_lst = (int *)resmgr_load("SPRITE.LST",resource_size_unused());
   name = (char *)g_sprite_lst;
   g_sprite_name_count = *g_sprite_lst;
   name += 4;
@@ -125,7 +125,7 @@ void sprite_free_names(void)
     mem_free(g_sprite_name_table,"..\\lib\\sprite.cpp",0x4f);
   }
   if (g_sprite_lst != 0) {
-    resmgr_free((Menu *)g_sprite_lst);
+    resmgr_free(g_sprite_lst);
   }
 }
 
@@ -164,7 +164,7 @@ int *sprite_init(Sprite *sprite,char *file,int saves_background)
   sprite->cache = 0;
   sprite->cached_image = 0;
   if (file != 0) {
-    sprite->file = (char *)resmgr_load(file,(SCRIPT *)&size);
+    sprite->file = (char *)resmgr_load(file,&size);
     if (sprite->file == 0) {
     }
     sprite->file_end = sprite->file + size;
@@ -201,7 +201,7 @@ int *sprite_init(Sprite *sprite,char *file,int saves_background)
   sprite->height = 0;
   handler.event = WIN_DRAW;
   handler.arg = (long)sprite;
-  handler.callback = (void *)sprite_draw;
+  handler.callback = sprite_draw;
   newwins_add_item(sprite,&handler);
   return (int *)sprite;
 }
@@ -283,7 +283,7 @@ int *sprite_destroy(Sprite *sprite,int)
     sound_free_sample(sprite->sound);
   }
   if ((sprite->state & SPRITE_NO_FILE) == 0) {
-    resmgr_free((Menu *)sprite->file);
+    resmgr_free(sprite->file);
   }
   if (sprite->cache != 0) {
     mem_free(sprite->cache,"..\\lib\\sprite.cpp",0xf6);
@@ -1075,7 +1075,7 @@ void sprite_update_all(void * /* table */, int mode)
   }
   if (modifiers != 0) {
     g_sprite_update_depth = g_sprite_update_depth + 1;
-    if ((int)g_sprite_update_depth > 0x40) {
+    if (g_sprite_update_depth > 0x40) {
       g_sprite_update_depth = 0;
       modifiers = 0;
     }
@@ -1131,7 +1131,7 @@ void sprite_update_all(void * /* table */, int mode)
           int difference_x, difference_y, step_x, step_y;
           int speed_divisor;
 
-          difference_x = abs(path->waypoints[path->next_waypoint].x - (int)path->x);
+          difference_x = abs(path->waypoints[path->next_waypoint].x - path->x);
           difference_y = abs(path->waypoints[path->next_waypoint].y - path->y);
           speed_divisor = (int)sprite_get_scale(sprite) < 0x96 ? 8 : 10;
           if (difference_x >= difference_y) {
@@ -1154,7 +1154,7 @@ void sprite_update_all(void * /* table */, int mode)
             }
             step_x = (difference_x * step_y) / difference_y;
           }
-          if (path->waypoints[path->next_waypoint].x < (int)path->x) {
+          if (path->waypoints[path->next_waypoint].x < path->x) {
             step_x = -step_x;
           }
           if (path->waypoints[path->next_waypoint].y < path->y) {
@@ -1167,7 +1167,7 @@ void sprite_update_all(void * /* table */, int mode)
               if (abs(difference_x) > abs(difference_y)) {
                 path->x += step_x;
                 path->y = path->waypoints[path->next_waypoint - 1].y + difference_y *
-                    abs((int)path->x - path->waypoints[path->next_waypoint - 1].x) / abs(difference_x);
+                    abs(path->x - path->waypoints[path->next_waypoint - 1].x) / abs(difference_x);
               }
               else {
                 path->y += step_y;
@@ -1177,23 +1177,23 @@ void sprite_update_all(void * /* table */, int mode)
             }
           }
           if (step_x < 0) {
-            if ((int)path->x < path->waypoints[path->next_waypoint].x) {
-              path->x = (short)path->waypoints[path->next_waypoint].x;
+            if (path->x < path->waypoints[path->next_waypoint].x) {
+              path->x = path->waypoints[path->next_waypoint].x;
             }
           }
           else if (0 < step_x) {
-            if (path->waypoints[path->next_waypoint].x < (int)path->x) {
-              path->x = (short)path->waypoints[path->next_waypoint].x;
+            if (path->waypoints[path->next_waypoint].x < path->x) {
+              path->x = path->waypoints[path->next_waypoint].x;
             }
           }
           if (step_y < 0) {
             if (path->y < path->waypoints[path->next_waypoint].y) {
-              path->y = (short)path->waypoints[path->next_waypoint].y;
+              path->y = path->waypoints[path->next_waypoint].y;
             }
           }
           else if (0 < step_y) {
             if (path->waypoints[path->next_waypoint].y < path->y) {
-              path->y = (short)path->waypoints[path->next_waypoint].y;
+              path->y = path->waypoints[path->next_waypoint].y;
             }
           }
           if (path->next_waypoint != 0) {
@@ -1201,18 +1201,18 @@ void sprite_update_all(void * /* table */, int mode)
             int segment_x_squared = segment_x * segment_x;
             int segment_y = path->waypoints[path->next_waypoint].y - path->waypoints[path->next_waypoint - 1].y;
             int segment_y_squared = segment_y * segment_y;
-            int progress_x = (int)path->x - path->waypoints[path->next_waypoint - 1].x;
+            int progress_x = path->x - path->waypoints[path->next_waypoint - 1].x;
             int progress_x_squared = progress_x * progress_x;
             int progress_y = path->y - path->waypoints[path->next_waypoint - 1].y;
             int progress_y_squared = progress_y * progress_y;
             int scale_change = path->waypoints[path->next_waypoint].scale
                 - path->waypoints[path->next_waypoint - 1].scale;
-            int segment_length = (int)sqrt((double)(segment_x_squared + segment_y_squared));
+            int segment_length = (int)sqrt(segment_x_squared + segment_y_squared);
             int scale_adjustment;
 
             if (scale_change && segment_length) {
-              scale_adjustment = (int)(sqrt((double)(progress_x_squared + progress_y_squared)) * scale_change /
-                                       sqrt((double)(segment_x_squared + segment_y_squared)));
+              scale_adjustment = (int)(sqrt(progress_x_squared + progress_y_squared) * scale_change /
+                                       sqrt(segment_x_squared + segment_y_squared));
             }
             else {
               scale_adjustment = 0;
@@ -1225,11 +1225,11 @@ void sprite_update_all(void * /* table */, int mode)
           sprite->width = SPRITE_SCALE(sprite, sprite->image_width);
           sprite->height = SPRITE_SCALE(sprite, sprite->image_height);
           adminmnu_set_layer(sprite,-(path->y + SPRITE_SCALE(sprite, sprite->offset_y)));
-          if ((int)path->x - (sprite->width / 2) < 0 ||
-              (sprite->width / 2) + (int)path->x >= (int)g_screen_width ||
+          if (path->x - (sprite->width / 2) < 0 ||
+              (sprite->width / 2) + path->x >= (int)g_screen_width ||
               path->y - sprite->height < 0) {
-            if ((path->x > 0x140 && (int)path->x < path->waypoints[path->next_waypoint].x) ||
-                (path->x < 0x140 && (int)path->x > path->waypoints[path->next_waypoint].x)) {
+            if ((path->x > 0x140 && path->x < path->waypoints[path->next_waypoint].x) ||
+                (path->x < 0x140 && path->x > path->waypoints[path->next_waypoint].x)) {
               path->x = (short)path->waypoints[path->next_waypoint].x;
               path->y = (short)path->waypoints[path->next_waypoint].y;
             }
@@ -1256,12 +1256,12 @@ void sprite_update_all(void * /* table */, int mode)
             }
             if (sprite->x - (sprite->width / 2) < 0) {
               sprite->x =
-                   (short)(sprite->width / 2);
+                   sprite->width / 2;
             }
             if (sprite->y - sprite->height < 0) {
               sprite->y = sprite->height;
             }
-            if ((path->y == path->waypoints[path->next_waypoint].y) && ((int)path->x == path->waypoints[path->next_waypoint].x)) {
+            if ((path->y == path->waypoints[path->next_waypoint].y) && (path->x == path->waypoints[path->next_waypoint].x)) {
               newwins_sprite_show(sprite);
               path->next_waypoint++;
               if (path->next_waypoint >= path->waypoint_count) {

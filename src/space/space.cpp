@@ -135,7 +135,7 @@ bool tactics_when_position(TacticPositionCondition *condition)
     mono_print("TACTIC> rel  = %s\n", tactic_relation_names[condition->relation]);
     mono_print("TACTIC> type = %d\n", condition->subject);
     mono_print("TACTIC> axis = %d\n", condition->axis);
-    mono_print("TACTIC> val  = %f\n", (double)condition->coordinate);
+    mono_print("TACTIC> val  = %f\n", condition->coordinate);
   }
   ship_position = g_tactic_ship->position;
   if (condition->subject < 0)
@@ -227,7 +227,7 @@ bool tactics_when_waypoint(TacticWayCondition *condition)
     mono_print("TACTIC> rel  = %s\n", tactic_relation_names[condition->relation]);
     mono_print("TACTIC> type = %d\n", condition->type);
     mono_print("TACTIC> axis = %s\n", tactic_axis_names[condition->axis]);
-    mono_print("TACTIC> val  = %f\n", (double)condition->value);
+    mono_print("TACTIC> val  = %f\n", condition->value);
   }
   if ((char)g_tactic_ship->has_waypoint == (char)0)
     return false;
@@ -400,7 +400,7 @@ bool tactics_when_speed(TacticSpeedCondition *condition)
     speed = condition->speed;
     break;
   case 25:
-    speed = (int)g_tactic_ship->desired_speed;
+    speed = g_tactic_ship->desired_speed;
     break;
   case 24:
   case 26:
@@ -516,26 +516,26 @@ int space_run_combat(void)
   if (g_difficulty != g_last_difficulty) {
     switch (g_difficulty) {
       case 0:
-        *((char *)(*(int **)((undefined4 *)&g_space_env)) + 0x75) = 1;
+        *((char *)(*((undefined4 *)&g_space_env)) + 0x75) = 1;
         break;
       case 1:
-        *((char *)(*(int **)((undefined4 *)&g_space_env)) + 0x75) = 0;
+        *((char *)(*((undefined4 *)&g_space_env)) + 0x75) = 0;
         break;
       case 2:
-        *((char *)(*(int **)((undefined4 *)&g_space_env)) + 0x75) = 0;
+        *((char *)(*((undefined4 *)&g_space_env)) + 0x75) = 0;
         break;
       default:
         break;
     }
     g_last_difficulty = g_difficulty;
   }
-  if ((*(int **)((undefined4 *)&g_space_env)) != 0 && *(*(int **)((undefined4 *)&g_space_env)) == 0) {
+  if ((*((undefined4 *)&g_space_env)) != 0 && *(*(int **)((undefined4 *)&g_space_env)) == 0) {
     mech_space_toggle_button((*(int **)((undefined4 *)&g_space_env))[0x24]);
   }
-  if (*((char *)(*(int **)((undefined4 *)&g_space_env)) + 0x75) != '\0') {
+  if (*((char *)(*((undefined4 *)&g_space_env)) + 0x75) != '\0') {
     if (g_combat_state != 0 && g_combat_state->ship_count > 1) {
-      for (i = 1; (uint)i < g_combat_state->ship_count; i++) {
-        if ((!(((Combat *)g_combat_state)->ships[i]->flags & 0x8000000)) ? 1 : 0) {
+      for (i = 1; i < g_combat_state->ship_count; i++) {
+        if ((!(g_combat_state->ships[i]->flags & 0x8000000)) ? 1 : 0) {
           other_ships = 1;
         }
       }
@@ -569,12 +569,12 @@ int space_run_combat(void)
     /* The original tests the player's target here but does nothing with the result. [asm] 0x81046 */
     if (g_combat_state->player != 0 && g_combat_state->player->target != 0) {
     }
-    geoload_select_target((int)g_combat_state->ship_count - 1);
+    geoload_select_target(g_combat_state->ship_count - 1);
   }
   scanner_queue_ship_texts();
   camera_reset_view();
   camera_cut_to(g_combat_state->player,0);
-  if ((*(int **)((undefined4 *)&g_space_env)) != 0 && *(*(int **)((undefined4 *)&g_space_env)) == 0) {
+  if ((*((undefined4 *)&g_space_env)) != 0 && *(*(int **)((undefined4 *)&g_space_env)) == 0) {
     mech_space_toggle_button((*(int **)((undefined4 *)&g_space_env))[0x24]);
   }
   anim_set_weapons(g_weapons_armed);
@@ -607,7 +607,7 @@ SpcEnv * space_environment_create(void)
   SpcEnv *env;
   
   env = (SpcEnv *)(mem_alloc(0xac,"SpcEnv","..\\space\\space.cpp",0x16d));
-  if (env == (SpcEnv *)0x0) {
+  if (env == 0x0) {
     mono_print("%s\n","Error: Couldn\'t create space combat environment!\n");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x16e);
     sttng_fatal_error(0,"Error: Couldn\'t create space combat environment!\n",config_error_exit_code());
@@ -636,7 +636,7 @@ SpcEnv * space_environment_create(void)
 /** @brief Closes the battle if it is running and frees the tactical screen's environment. */
 char space_environment_destroy(void)
 {
-  if ((*(int **)((undefined4 *)&g_space_env)) == 0) {
+  if ((*((undefined4 *)&g_space_env)) == 0) {
     return 0;
   }
   if (*(unsigned char *)((*(int **)((undefined4 *)&g_space_env)) + 0x2a) != 0xcf) {
@@ -648,8 +648,8 @@ char space_environment_destroy(void)
     space_combat_close();
   }
   *(undefined1 *)((*(int **)((undefined4 *)&g_space_env)) + 0x2a) = 0;
-  mem_free((*(int **)((undefined4 *)&g_space_env)),"..\\space\\space.cpp",0x19f);
-  (*(int **)((undefined4 *)&g_space_env)) = 0;
+  mem_free(*((undefined4 *)&g_space_env),"..\\space\\space.cpp",0x19f);
+  (*((undefined4 *)&g_space_env)) = 0;
   return 1;
 }
 
@@ -666,10 +666,10 @@ char space_combat_close(void)
   key_disable_held();
   units_control_audio(0,3,8,0,shiploop_get_sound_volume());
   audio_shutdown_stub();
-  if (!(g_mono_modal_flag)) {
-    for (i = 0; (uint)i < g_combat_state->ship_count; i++) {
-      CombatShip *ship = ((Combat *)g_combat_state)->ships[i];
-      if (ship != 0) if (((((bool)((int)ship->flags & 0x80)) ? 1 : 0) || ship->destroyed != 0) && ship->object != 0) {
+  if (!g_mono_modal_flag) {
+    for (i = 0; i < g_combat_state->ship_count; i++) {
+      CombatShip *ship = g_combat_state->ships[i];
+      if (ship != 0) if ((((ship->flags & 0x80) ? 1 : 0) || ship->destroyed != 0) && ship->object != 0) {
         ShipScriptEvent event;
 
         event.kind = 6;
@@ -684,7 +684,7 @@ char space_combat_close(void)
   }
   fx_free_explosions();
   while (g_combat_state->ship_count > 0) {
-    geoload_remove_ship(((Combat *)g_combat_state)->ships[0]);
+    geoload_remove_ship(g_combat_state->ships[0]);
   }
   fx_free_tactics();
   camera_clear_scanner_ships();
@@ -712,7 +712,7 @@ char space_combat_close(void)
   dbgmenu_tools_memory_sanity_check();
   mem_free((*(int **)((undefined4 *)&g_space_env))[0x29],"..\\space\\space.cpp",0x206);
   for (i = 0; i < 6; i++) {
-    mem_free(((HelmPages *)(*(int **)((undefined4 *)&g_space_env)))->pages[i].buttons,"..\\space\\space.cpp",0x20f);
+    mem_free(((HelmPages *)(*((undefined4 *)&g_space_env)))->pages[i].buttons,"..\\space\\space.cpp",0x20f);
   }
   spcutil_free_bitmaps();
   geoload_update_ship_map_cells();
@@ -737,7 +737,7 @@ bool space_combat_open(void)
   bridge_cleanup_sprites(1);
   audio_init_stub();
   key_enable_held();
-  if (((*(int **)((undefined4 *)&g_space_env)) == 0) || ((*(unsigned char *)((*(int **)((undefined4 *)&g_space_env)) + 0x2a) & 0xff) != 0xcf)) {
+  if (((*((undefined4 *)&g_space_env)) == 0) || ((*(unsigned char *)((*(int **)((undefined4 *)&g_space_env)) + 0x2a) & 0xff) != 0xcf)) {
     mono_print("%s\n","Not a valid environment pointer!");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x240);
     sttng_fatal_error(0,"Not a valid environment pointer!",config_error_exit_code());
@@ -783,7 +783,7 @@ bool space_combat_open(void)
   }
   units_control_audio("ENTERPRI.RAC",0,8,1,shiploop_get_sound_volume());
   geoload_create_combat();
-  if (((g_viewscr_trigger_arg != -1) && (g_viewscr_trigger_arg != 0x50))) {
+  if ((g_viewscr_trigger_arg != -1) && (g_viewscr_trigger_arg != 0x50)) {
     g_ai_active = 1;
     geoload_load_combat_screen(g_viewscr_trigger_arg);
   }
@@ -915,7 +915,7 @@ void space_load_block(undefined4 file)
 
   undefined1 skipped [4];
   undefined1 skipped_byte [4];
-  if (g_combat_state != (Combat *)0x0) {
+  if (g_combat_state != 0x0) {
     memset(g_combat_state,0,0x40);
     g_combat_state->unused_3c = 0xffffffff;
     g_combat_state->ship_slot = 0xffffffff;
@@ -923,7 +923,7 @@ void space_load_block(undefined4 file)
   }
   if (g_player_ship != 0) {
     gl_ship_free(g_player_ship);
-    g_player_ship = (undefined4)((SHIPUNIT *)0x0);
+    g_player_ship = (undefined4)(0x0);
   }
   crt_fread(&marker,4,1,file);
   if (marker != 0x8080808) {
@@ -936,7 +936,7 @@ void space_load_block(undefined4 file)
   crt_fread(&marker,4,1,file);
   if (marker == 0xa0a0a0a) {
     if (g_player_ship == 0) {
-      g_player_ship = (SHIPUNIT *)((undefined4)(gl_ship_create(0)));
+      g_player_ship = (SHIPUNIT *)(undefined4(gl_ship_create(0)));
     }
     crt_fread(g_player_ship,0x1e,1,file);
     crt_fread(&g_player_ship->unit_count,4,1,file);
@@ -1004,7 +1004,7 @@ void space_load_block(undefined4 file)
     }
   }
   else if (g_player_ship == 0) {
-    g_player_ship = (SHIPUNIT *)(gl_ship_create(0));
+    g_player_ship = gl_ship_create(0);
   }
   crt_fread(&marker,4,1,file);
   if (marker != 0xb0b0b0b) {
@@ -1032,7 +1032,7 @@ void space_load_block(undefined4 file)
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x3e1);
     sttng_fatal_error(0,"Bad file load.  Try deleting all saved games.\n",config_error_exit_code());
   }
-  if ((*(char **)&g_engineering_env) != 0) {
+  if (g_engineering_env != 0) {
     if (g_difficulty == 2) {
       (*(char **)&g_engineering_env)[0xac] = '\0';
     }
@@ -1040,19 +1040,19 @@ void space_load_block(undefined4 file)
       (*(char **)&g_engineering_env)[0xac] = '\x01';
     }
     if (*(*(char **)&g_engineering_env) == '\0') {
-      mech_autopower_button(*(undefined4 *)((*(char **)&g_engineering_env) + 200));
+      mech_autopower_button(*(undefined4 *)(g_engineering_env + 200));
     }
   }
-  if ((*(int **)((undefined4 *)&g_space_env)) != 0) {
+  if ((*((undefined4 *)&g_space_env)) != 0) {
     switch (g_difficulty) {
     case 0:
-      *(undefined1 *)((char *)(*(int **)((undefined4 *)&g_space_env)) + 0x75) = 1;
+      *(undefined1 *)((*((undefined4 *)&g_space_env)) + 0x75) = 1;
       break;
     case 1:
-      *(undefined1 *)((char *)(*(int **)((undefined4 *)&g_space_env)) + 0x75) = 0;
+      *(undefined1 *)((*((undefined4 *)&g_space_env)) + 0x75) = 0;
       break;
     case 2:
-      *(undefined1 *)((char *)(*(int **)((undefined4 *)&g_space_env)) + 0x75) = 0;
+      *(undefined1 *)((*((undefined4 *)&g_space_env)) + 0x75) = 0;
       break;
     default:
       break;

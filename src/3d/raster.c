@@ -112,7 +112,7 @@ void screen_double(void)
 
     if (g_render_scale >= 2) {
         off = (g_rb_height - 1) * g_screen_pitch + (g_rb_width2 - 1);
-        s = (unsigned char *)g_screen_pixels + off + g_rb_offset;
+        s = g_screen_pixels + off + g_rb_offset;
         skip = g_screen_pitch - g_rb_width2;
         skip2 = skip + skip;
         d = s + off;

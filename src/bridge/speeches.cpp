@@ -189,9 +189,9 @@ int speeches_announce_hail(void)
  *  @note [asm] DOS VA 0x65d6d, 43 bytes. */
 void speeches_say_line(undefined4 speaker, char unused1, short unused2, undefined4 text)
 {
-  (void)unused1;
-  (void)unused2;
-  talk_dispatch_line(0x5f, (Object *)0, text, speaker, -1, -1, -1);
+  unused1;
+  unused2;
+  talk_dispatch_line(0x5f, 0, text, speaker, -1, -1, -1);
 }
 
 /** @brief Show a modal two-button confirmation dialog and return non-zero if button 0 was chosen.
@@ -215,7 +215,7 @@ short speeches_confirm_dialog(char *prompt, char *btn1, char *btn2, int x, int y
  *  @note [asm] DOS VA 0x66058, 64 bytes. */
 int speeches_toggle_team_cursor(void *widget, int *event)
 {
-  (void)widget;
+  widget;
   if (event[3] != 0) {
     awaycurs_select_cursor(3, 1);
   } else {
@@ -311,8 +311,8 @@ void speeches_item_take(int index, int silent)
       g_transporter_medtricorder_taken = 1;
     }
   }
-  moved_node = (TransporterListNode *)lists_copy_node((Menu *)lists_find_node(g_transporter_src_list, (Object *)item));
-  g_transporter_dst_list = (TransporterListNode *)lists_concat(g_transporter_dst_list, (Menu *)moved_node);
+  moved_node = (TransporterListNode *)lists_copy_node(lists_find_node(g_transporter_src_list, item));
+  g_transporter_dst_list = (TransporterListNode *)lists_concat(g_transporter_dst_list, moved_node);
   g_transporter_src_list = (TransporterListNode *)lists_remove(g_transporter_src_list, item);
   if (g_transporter_src_scroll + 4 >= g_transporter_src_count) {
     g_transporter_src_scroll = g_transporter_src_count - 5;
@@ -376,8 +376,8 @@ void speeches_item_return(int index, int silent)
   if (node->sprite != 0) {
     sprite_hide(node->sprite);
   }
-  moved_node = (TransporterListNode *)lists_copy_node((Menu *)lists_find_node(g_transporter_dst_list, (Object *)item));
-  g_transporter_src_list = (TransporterListNode *)lists_concat(g_transporter_src_list, (Menu *)moved_node);
+  moved_node = (TransporterListNode *)lists_copy_node(lists_find_node(g_transporter_dst_list, item));
+  g_transporter_src_list = (TransporterListNode *)lists_concat(g_transporter_src_list, moved_node);
   g_transporter_dst_list = (TransporterListNode *)lists_remove(g_transporter_dst_list, item);
   *(unsigned char *)(g_transporter_panel + 0x14) |= 2;
   transprm_redraw_destination_slots();

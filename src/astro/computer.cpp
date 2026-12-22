@@ -219,9 +219,9 @@ Computer *computer_init_state(Computer *self)
   int size;
   void *state;
 
-  state = (void *)resmgr_load("COMPSTAT",(SCRIPT *)&size);
+  state = (void *)resmgr_load("COMPSTAT",&size);
   memcpy(self->hidden,state,0x21c);
-  resmgr_free((Menu *)state);
+  resmgr_free(state);
   return self;
 }
 
@@ -291,7 +291,7 @@ void computer_free_database(Computer *self)
     util_free(self->lines);
   }
   if (self->database != 0) {
-    resmgr_free((Menu *)self->database);
+    resmgr_free(self->database);
     self->database = 0;
   }
 }
@@ -327,7 +327,7 @@ void computer_record_indexed_reading(undefined4 computer,int script_index)
  *  @note [asm] DOS VA 0x575b9, 31 bytes. */
 void computer_free_sounds(Computer *self)
 {
-  sound_free_sample((Menu *)self->select_sound);
+  sound_free_sample(self->select_sound);
 }
 
 /** @brief On the first call per visit, speaks the access greeting (its wording depends on the computer's condition) and starts the ambience track.
@@ -526,7 +526,7 @@ undefined4 computer_select_database_entry(int button,int selection)
   sound_play(*(undefined4 *)((*(undefined4 *)&g_computer_screen) + 0x1c),sound_get_volume());
   screen_draw_image_clipped((*(int *)(button + 0x1e) >> 0x10) + ((*(int *)(button + 0x22) >> 0x10) - (*(int *)(button + 0x1e) >> 0x10)) / 2, (*(int *)(button + 0x20) >> 0x10) + ((*(int *)(button + 0x24) >> 0x10) - (*(int *)(button + 0x20) >> 0x10)) / 2,**(undefined4 **)((*(undefined4 *)&g_computer_screen) + 4));
   screen_mark_dirty (*(int *)(button + 0x1e) >> 0x10,*(int *)(button + 0x20) >> 0x10, *(int *)(button + 0x22) >> 0x10,*(int *)(button + 0x24) >> 0x10);
-  computer_select_row((*(undefined4 *)&g_computer_screen),*(int *)(selection + 10) >> 0x10);
+  computer_select_row(*(undefined4 *)&g_computer_screen,*(int *)(selection + 10) >> 0x10);
   *(byte *)(g_computer_hilite_entry + 0x14) |= 4;
   return 0xfffffffe;
 }
@@ -543,16 +543,16 @@ void computer_create_buttons(undefined4 window)
     button = new("..\\astro\\computer.cpp",0x212) NewwinsWindow((void *)window,0x12,i * 0x17 + 0x38,0x9e,i * 0x17 + 0x4d,0);
     event.type = 3;
     event.arg = i;
-    event.handler = (void *)computer_select_database_entry;
+    event.handler = computer_select_database_entry;
     newwins_add_item(button,&event);
   }
   g_computer_list_up_button = (undefined4)new("..\\astro\\computer.cpp",0x216) NewwinsButton((void *)window,0x3d,0x19c,0x76,0x1b8,(long)g_computer_screen->bitmaps[2],(long)g_computer_screen->bitmaps[3],(long)g_computer_screen->bitmaps[12],(void *)computer_on_list_up);
   g_computer_list_down_button = (undefined4)new("..\\astro\\computer.cpp",0x219) NewwinsButton((void *)window,0x3d,0x1b8,0x76,0x1d4,(long)g_computer_screen->bitmaps[4],(long)g_computer_screen->bitmaps[5],(long)g_computer_screen->bitmaps[13],(void *)computer_on_list_down);
-  g_computer_text_up_button = (undefined4)new("..\\astro\\computer.cpp",0x21c) NewwinsButton((void *)window,0xd9,0x19c,0x112,0x1b8,(long)g_computer_screen->bitmaps[2],(long)g_computer_screen->bitmaps[3],(long)g_computer_screen->bitmaps[12],(void *)computer_on_text_up);
-  g_computer_text_down_button = (undefined4)new("..\\astro\\computer.cpp",0x21f) NewwinsButton((void *)window,0xd9,0x1b8,0x112,0x1d4,(long)g_computer_screen->bitmaps[4],(long)g_computer_screen->bitmaps[5],(long)g_computer_screen->bitmaps[13],(void *)computer_on_text_down);
-  button = new("..\\astro\\computer.cpp",0x223) NewwinsButton((void *)window,0x1ea,0x172,0x25a,0x190,(long)g_computer_screen->bitmaps[6],(long)g_computer_screen->bitmaps[7],0,(void *)computer_on_exit);
-  button = new("..\\astro\\computer.cpp",0x224) NewwinsButton((void *)window,0x1ea,0x192,0x25a,0x1b0,(long)g_computer_screen->bitmaps[8],(long)g_computer_screen->bitmaps[9],0,(void *)computer_on_set_course);
-  button = new("..\\astro\\computer.cpp",0x226) NewwinsButton((void *)window,0x1ea,0x1b2,0x25a,0x1d0,(long)g_computer_screen->bitmaps[10],(long)g_computer_screen->bitmaps[11],0,(void *)computer_on_astrogation);
+  g_computer_text_up_button = (undefined4)new("..\\astro\\computer.cpp",0x21c) NewwinsButton((void *)window,0xd9,0x19c,0x112,0x1b8,(long)g_computer_screen->bitmaps[2],(long)g_computer_screen->bitmaps[3],(long)g_computer_screen->bitmaps[12],computer_on_text_up);
+  g_computer_text_down_button = (undefined4)new("..\\astro\\computer.cpp",0x21f) NewwinsButton((void *)window,0xd9,0x1b8,0x112,0x1d4,(long)g_computer_screen->bitmaps[4],(long)g_computer_screen->bitmaps[5],(long)g_computer_screen->bitmaps[13],computer_on_text_down);
+  button = new("..\\astro\\computer.cpp",0x223) NewwinsButton((void *)window,0x1ea,0x172,0x25a,0x190,(long)g_computer_screen->bitmaps[6],(long)g_computer_screen->bitmaps[7],0,computer_on_exit);
+  button = new("..\\astro\\computer.cpp",0x224) NewwinsButton((void *)window,0x1ea,0x192,0x25a,0x1b0,(long)g_computer_screen->bitmaps[8],(long)g_computer_screen->bitmaps[9],0,computer_on_set_course);
+  button = new("..\\astro\\computer.cpp",0x226) NewwinsButton((void *)window,0x1ea,0x1b2,0x25a,0x1d0,(long)g_computer_screen->bitmaps[10],(long)g_computer_screen->bitmaps[11],0,computer_on_astrogation);
 }
 
 /** @brief Paint handler: redraws the list, the shown entry's text and the whole screen area.
@@ -664,7 +664,7 @@ void computer_load_database(Computer *self)
 {
   int size;
 
-  self->database = (int *)resmgr_load("computer.db",(SCRIPT *)&size);
+  self->database = (int *)resmgr_load("computer.db",&size);
   self->lines = (ComputerTextLine *)util_alloc_zeroed_b(0x2000,"..\\astro\\computer.cpp",0x2ed);
   if (self->lines == 0) {
     sttng_fatal_error(6,"ALLOCATELINES()",config_error_exit_code());
@@ -688,7 +688,7 @@ void computer_draw_database_heading(Computer *self,int row,char *text,ComputerRo
   unsigned char title[128];
 
   screen_save_text_state();
-  strcpy((char *)title,text);
+  strcpy(title,text);
   if (!item->is_child) {
     self->text_y = row * 5 + 0x19;
     left = self->text_y;
@@ -730,7 +730,7 @@ void computer_draw_database_heading(Computer *self,int row,char *text,ComputerRo
   }
   width = 0xa1 - left - 2;
   string_fit_width((Menu *)title,width);
-  screen_draw_text(left,(short)row * 0x17 + 0x3d,(Menu *)title);
+  screen_draw_text(left,(short)row * 0x17 + 0x3d,title);
   screen_restore_text_state();
 }
 
@@ -984,7 +984,7 @@ void computer_draw_entry(Computer *self,ComputerDbEntry *entry)
     length = self->lines[i + self->heading_lines].length;
     crt_strncpy(line,text,length);
     line[length] = 0;
-    screen_draw_text(200,y,(Menu *)line);
+    screen_draw_text(200,y,line);
     y += 0x11;
     i++;
   }
@@ -1228,7 +1228,7 @@ void computer_set_entry_hidden(int computer,undefined4 entry_id,char hidden)
   byte entry_mask;
   byte *visibility_byte;
 
-  visibility_byte = &((byte *)(computer + 300))[(int)(short)entry_id >> 3];
+  visibility_byte = &((byte *)(computer + 300))[(short)entry_id >> 3];
   entry_mask = '\x01' << ((byte)entry_id & 7);
   if (hidden) {
     *visibility_byte = *visibility_byte | entry_mask;
@@ -1264,7 +1264,7 @@ void computer_link_database(Computer *self)
       entry->hidden = 0;
     }
     else {
-      roll = (int)crt_rand() % 100;
+      roll = crt_rand() % 100;
       if (roll >= self->damage_percent) {
         entry->hidden = 1;
       }
@@ -1272,9 +1272,9 @@ void computer_link_database(Computer *self)
         entry->hidden = 0;
       }
     }
-    if (entry->title != 0) *(int *)&entry->title += (int)self->entries;
-    if (entry->heading != 0) *(int *)&entry->heading += (int)self->entries;
-    if (entry->description != 0) *(int *)&entry->description += (int)self->entries;
+    if (entry->title != 0) *&entry->title += (int)self->entries;
+    if (entry->heading != 0) *&entry->heading += (int)self->entries;
+    if (entry->description != 0) *&entry->description += (int)self->entries;
     if (entry->picture != 0) *(int *)&entry->picture += (int)self->entries;
     child = (int *)entry->children;
     for (k = 0; k < entry->child_count; k++) {
@@ -1308,7 +1308,7 @@ int saveio_compstat(undefined4 stream,int size)
 void computer_load_sounds(Computer *self)
 {
   self->sound_18 = g_sound_click;
-  self->select_sound = (void *)sound_load_sample("level2.mac",0,0);
+  self->select_sound = sound_load_sample("level2.mac",0,0);
   self->exit_sound = g_sound_select;
 }
 

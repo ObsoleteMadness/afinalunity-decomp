@@ -163,7 +163,7 @@ void main_loop(void)
     if (screen != SCREEN_AWAY_RESUME) {
       g_vmstate->screen = screen;
     }
-    switch ((int)screen) {
+    switch (screen) {
     case -1:
     case SCREEN_BRIDGE:
       lastMode = 0;
@@ -179,8 +179,8 @@ void main_loop(void)
     case SCREEN_ASTRO:
       lastMode = 4;
       if (arg == 0) {
-        next = astro_updating_records_per((short)shiploop_default_sector(), (short)shiploop_default_system(), (short)shiploop_default_planet(),
-                                          (short)shiploop_default_moon(), (short)shiploop_default_station(), (short)shiploop_default_body());
+        next = astro_updating_records_per(shiploop_default_sector(), shiploop_default_system(), shiploop_default_planet(),
+                                          shiploop_default_moon(), shiploop_default_station(), shiploop_default_body());
       } else if ((short)(g_astro_flags & 0xf0) == (short)0x40) {
         next = astro_updating_records_per(g_course_sector, g_course_system, g_course_planet, -1, -1, g_course_body);
       } else {
@@ -196,25 +196,25 @@ void main_loop(void)
       }
       break;
     case SCREEN_ENGINEERING_A:
-      savedEngineering = (*(undefined4 *)&g_game_clock);
+      savedEngineering = *(undefined4 *)&g_game_clock;
       g_vmstate->teamLead = 0;
       lastMode = 7;
       g_space_mode = (short)lastMode;
       g_reactor_warning_active = 0;
       next = space_run_combat();
-      next = mech_check_game_over((short)next);
+      next = mech_check_game_over(next);
       if (g_vmstate->teamLead != 0) lead = g_vmstate->teamLead;
       units_control_audio(0, 3, 8, 0, shiploop_get_sound_volume());
       (*(undefined4 *)&g_game_clock) = savedEngineering;
       break;
     case SCREEN_ENGINEERING_B:
-      savedEngineering = (*(undefined4 *)&g_game_clock);
+      savedEngineering = *(undefined4 *)&g_game_clock;
       g_vmstate->teamLead = 0;
       lastMode = 9;
       g_space_mode = (short)lastMode;
       g_reactor_warning_active = 0;
       next = mech_engineering_frame();
-      next = mech_check_game_over((short)next);
+      next = mech_check_game_over(next);
       if (g_vmstate->teamLead != 0) lead = g_vmstate->teamLead;
       units_control_audio(0, 3, 8, 0, shiploop_get_sound_volume());
       (*(undefined4 *)&g_game_clock) = savedEngineering;

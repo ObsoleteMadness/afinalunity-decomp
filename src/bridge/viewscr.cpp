@@ -68,7 +68,7 @@ undefined4 bridge_viewscreen_session(int is_scripted, undefined4 target_id)
   cpputils_show_picture("viewscr.rm", 0x23);
   screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
   BubbleBounds saved_bubble;
-  Sprite *scan_sprite = new("..\\bridge\\viewscr.cpp", 0x59) Sprite((void *)"viewscan.spr", 0);
+  Sprite *scan_sprite = new("..\\bridge\\viewscr.cpp", 0x59) Sprite("viewscan.spr", 0);
   newwins_sprite_show(scan_sprite);
   newwins_talk_set_position(0x21, 0x1bc, 0);
   cpputils_fill_rect(9, 0x18a, 0x38, 0x1bc, 0x80);
@@ -136,10 +136,10 @@ void viewscr_run_transmission(undefined4 unused_target)
   adminmnu_set_layer(contact_sprite, 1000);
   newwins_talk_set_stand_in(contact_sprite, g_hail_target_id.object_id);
   newwins_run_window_events(&g_main_window, 0);
-  crt_sprintf(cmd_buf, "@%d,%d,%d", 0x5f, (int)g_hail_target_id.script_arg0, (int)g_hail_target_id.script_arg1);
+  crt_sprintf(cmd_buf, "@%d,%d,%d", 0x5f, g_hail_target_id.script_arg0, g_hail_target_id.script_arg1);
   g_hail_target_id.script_arg0 = -1;
   g_hail_target_id.action = 0xff;
-  talk_dispatch_line(0x5f, (Object *)object_find(g_hail_target_id.object_id), 0, cmd_buf, 0xffffffff, 0xffffffff, 0xffffffff);
+  talk_dispatch_line(0x5f, object_find(g_hail_target_id.object_id), 0, cmd_buf, 0xffffffff, 0xffffffff, 0xffffffff);
   delete contact_sprite;
 }
 

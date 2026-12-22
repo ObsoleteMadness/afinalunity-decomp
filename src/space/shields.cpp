@@ -73,7 +73,7 @@ void shields_start(CombatShip *ship, int pos, int side)
       } else {
         units_control_audio("SHELDHT2.MAC", 2, 8, 1, shiploop_get_sound_volume());
         camera_request(ship, 3, *(int *)((char *)ship + 200) | 0x8000);
-        texture_bind_animation((Object3D *)*(int *)((char *)(*(int *)((char *)ship + 0x70c)) + 0xb0), (AnimTexture *)*(int *)((char *)(*(int *)((char *)ship + 0x70c)) + 0x30), "SHIELD.LBM");
+        texture_bind_animation((Object3D *)*(int *)((*(int *)((char *)ship + 0x70c)) + 0xb0), (AnimTexture *)*(int *)((*(int *)((char *)ship + 0x70c)) + 0x30), "SHIELD.LBM");
         if ((*(int *)((char *)ship + 0x15) >> 0x18) == 2) if (crt_rand() < 0x4000) {
           g_palette = 0x20;
           g_palette_c0_g = 0x10;
@@ -84,9 +84,9 @@ void shields_start(CombatShip *ship, int pos, int side)
           palette_write(&g_palette, 1, 0);
           palette_write(&g_palette, 1, 0xac);
         }
-        *(int *)((char *)(*(int *)((char *)(*(int *)((char *)ship + 0x70c)) + 0x2c)) + 0x10) = 0;
-        *(int *)((char *)(*(int *)((char *)ship + 0x70c)) + 0x1c) = pos;
-        *(unsigned char *)((char *)ship + 0x710) = 1;
+        *(int *)((*(int *)((*(int *)((char *)ship + 0x70c)) + 0x2c)) + 0x10) = 0;
+        *(int *)((*(int *)((char *)ship + 0x70c)) + 0x1c) = pos;
+        *((char *)ship + 0x710) = 1;
       }
     }
   }
@@ -115,13 +115,13 @@ void shields_update(CombatShip *ship)
   *(float *)((char *)*(int *)((char *)ship + 0x70c) + 4) = v[0] + *(float *)((char *)ship + 300);
   *(float *)((char *)*(int *)((char *)ship + 0x70c) + 8) = v[1] + *(float *)((char *)ship + 0x130);
   *(float *)((char *)*(int *)((char *)ship + 0x70c) + 0xc) = v[2] + *(float *)((char *)ship + 0x134);
-  vec_to_renderer(*(int *)((char *)(*(int *)((char *)ship + 0x70c)) + 0xb0), (char *)*(int *)((char *)ship + 0x70c) + 4);
-  if (texture_anim_step((AnimTexture *)*(int *)((char *)(*(int *)((char *)ship + 0x70c)) + 0x30)) == 0) {
-    texture_anim_free((AnimTexture *)*(int *)((char *)(*(int *)((char *)ship + 0x70c)) + 0x30));
-    *(int *)((char *)(*(int *)((char *)ship + 0x70c)) + 0x30) = 0;
-    *(unsigned char *)((char *)ship + 0x710) = 0;
+  vec_to_renderer(*(int *)((*(int *)((char *)ship + 0x70c)) + 0xb0), (char *)*(int *)((char *)ship + 0x70c) + 4);
+  if (texture_anim_step((AnimTexture *)*(int *)((*(int *)((char *)ship + 0x70c)) + 0x30)) == 0) {
+    texture_anim_free((AnimTexture *)*(int *)((*(int *)((char *)ship + 0x70c)) + 0x30));
+    *(int *)((*(int *)((char *)ship + 0x70c)) + 0x30) = 0;
+    *((char *)ship + 0x710) = 0;
   } else if (g_ui_mode == 7) {
-    object_draw(*(int *)((char *)(*(int *)((char *)ship + 0x70c)) + 0xb0));
+    object_draw(*(int *)((*(int *)((char *)ship + 0x70c)) + 0xb0));
   }
   return;
 }

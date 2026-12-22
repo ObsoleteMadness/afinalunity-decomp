@@ -114,7 +114,7 @@ void config_read(void)
           } else if (crt_strncmp(p, "ON", 2) == 0) {
             *(char *)g_options[opt].target = 1;
           } else if ((bool)isdigit(*p)) {
-            *(char *)g_options[opt].target = (char)crt_strtol(p, 0, 0);
+            *(char *)g_options[opt].target = crt_strtol(p, 0, 0);
           } else {
             trace("Bad value \"%s\"", p);
             trace("%s\n", "Can't option value");

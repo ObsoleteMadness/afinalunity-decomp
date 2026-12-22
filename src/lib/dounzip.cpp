@@ -208,7 +208,7 @@ int zip_open(ZipDir *z, char *zipname, void (*progress)(int))
     slide = (uch *)sprite_alloc(WSIZE, "slide", DOUNZIP_FILE, 175);
     if (slide == NULL)
         return PK_MEM;
-    if (stat(zipname, &statbuf) || (error = ((ush)(statbuf.st_mode & S_IFMT) == (ush)S_IFDIR)) != 0) {
+    if (stat(zipname, &statbuf) || (error = (ush)(statbuf.st_mode & S_IFMT) == (ush)S_IFDIR) != 0) {
         free(slide);
         return error ? IZ_DIR : PK_NOZIP;
     }
@@ -448,14 +448,14 @@ int readbuf(char *buf, unsigned size)
     n = size;
     while (size) {
         if (incnt == 0) {
-            if ((incnt = read(zipfd, (char *)inbuf, inbufsiz)) == 0)
-                return (int)(n - size);
+            if ((incnt = read(zipfd, inbuf, inbufsiz)) == 0)
+                return n - size;
             else if (incnt < 0)
                 return -1;
             cur_zipfile_bufstart += inbufsiz;
             inptr = inbuf;
         }
-        count = (size < (unsigned)incnt) ? size : incnt;
+        count = (size < incnt) ? size : incnt;
         memcpy(buf, inptr, count);
         buf += count;
         inptr += count;
@@ -470,7 +470,7 @@ int readbuf(char *buf, unsigned size)
 int readbyte(void)
 {
     sounds_service();
-    if ((incnt = read(zipfd, (char *)inbuf, inbufsiz)) <= 0)
+    if ((incnt = read(zipfd, inbuf, inbufsiz)) <= 0)
         return EOF;
     sounds_service();
     cur_zipfile_bufstart += inbufsiz;
@@ -501,7 +501,7 @@ int find_end_central_dir(long searchlen, ecdir_rec *ecrec)
 
     if (ziplen <= inbufsiz) {
         lseek(zipfd, 0L, SEEK_SET);
-        if ((incnt = read(zipfd, (char *)inbuf, (unsigned)ziplen)) == ziplen)
+        if ((incnt = read(zipfd, inbuf, ziplen)) == ziplen)
             for (inptr = inbuf + ziplen - 22; inptr >= inbuf; --inptr)
                 if (*inptr == 'P' && !strncmp((char *)inptr, end_central_sig, 4)) {
                     incnt -= inptr - inbuf;
@@ -512,7 +512,7 @@ int find_end_central_dir(long searchlen, ecdir_rec *ecrec)
         tail_len = ziplen % inbufsiz;
         if (tail_len > ECREC_SIZE) {
             cur_zipfile_bufstart = lseek(zipfd, ziplen - tail_len, SEEK_SET);
-            if ((incnt = read(zipfd, (char *)inbuf, (unsigned)tail_len)) != tail_len)
+            if ((incnt = read(zipfd, inbuf, tail_len)) != tail_len)
                 goto fail;
             for (inptr = inbuf + tail_len - 22; inptr >= inbuf; --inptr)
                 if (*inptr == 'P' && !strncmp((char *)inptr, end_central_sig, 4)) {
@@ -524,11 +524,11 @@ int find_end_central_dir(long searchlen, ecdir_rec *ecrec)
         } else {
             cur_zipfile_bufstart = ziplen - tail_len;
         }
-        numblks = (int)((searchlen - tail_len + (inbufsiz - 1)) / inbufsiz);
+        numblks = (searchlen - tail_len + (inbufsiz - 1)) / inbufsiz;
         for (i = 1; !found && i <= numblks; ++i) {
             cur_zipfile_bufstart -= inbufsiz;
             lseek(zipfd, cur_zipfile_bufstart, SEEK_SET);
-            if ((incnt = read(zipfd, (char *)inbuf, inbufsiz)) != inbufsiz)
+            if ((incnt = read(zipfd, inbuf, inbufsiz)) != inbufsiz)
                 break;
             for (inptr = inbuf + inbufsiz - 1; inptr >= inbuf; --inptr)
                 if (*inptr == 'P' && !strncmp((char *)inptr, end_central_sig, 4)) {
@@ -600,7 +600,7 @@ int do_string(unsigned len, unsigned option, char *buf)
         extra_len = 0;
         if (len >= FILNAMSIZ) {
             error = PK_WARN;
-            extra_len = (ush)(len - FILNAMSIZ + 1);
+            extra_len = len - FILNAMSIZ + 1;
             len = FILNAMSIZ - 1;
         }
         if (readbuf(buf, len) <= 0)
@@ -618,13 +618,13 @@ int do_string(unsigned len, unsigned option, char *buf)
                 return PK_BADERR;
             if (bufstart != cur_zipfile_bufstart) {
                 cur_zipfile_bufstart = lseek(zipfd, bufstart, SEEK_SET);
-                if ((incnt = read(zipfd, (char *)inbuf, INBUFSIZ)) <= 0)
+                if ((incnt = read(zipfd, inbuf, INBUFSIZ)) <= 0)
                     return PK_EOF;
-                inptr = inbuf + (int)inbuf_offset;
-                incnt -= (int)inbuf_offset;
+                inptr = inbuf + inbuf_offset;
+                incnt -= inbuf_offset;
             } else {
-                incnt += (inptr - inbuf) - (int)inbuf_offset;
-                inptr = inbuf + (int)inbuf_offset;
+                incnt += (inptr - inbuf) - inbuf_offset;
+                inptr = inbuf + inbuf_offset;
             }
         }
         break;
@@ -692,7 +692,7 @@ void zip_add_entry(ZipDir *z, char *name, int method, ulg ucsize, long csize, lo
   int i;
 
   if (z->count >= z->capacity) {
-    if (!(z->capacity)) {
+    if (!z->capacity) {
       z->capacity = 1;
       n = (ZipEntry *)util_alloc_zeroed_b(sizeof(ZipEntry), DOUNZIP_FILE, 1301);
       n->next = NULL;

@@ -216,7 +216,7 @@ void audio_channels_advance(void)
               g_unit_audio_slots[ch].state = 1;
             } else {
               sound_set_pan(0, g_unit_speaker_volumes[speaker_id]);
-              g_unit_audio_slots[ch].sample = sound_open_stream(0, def->filename, (unsigned char)0, 0, g_sound_volume);
+              g_unit_audio_slots[ch].sample = sound_open_stream(0, def->filename, 0, 0, g_sound_volume);
               g_unit_audio_slots[ch].state = 2;
             }
             g_unit_audio_slots[ch].speaker_id = speaker_id;
@@ -248,7 +248,7 @@ void audio_update(void)
 {
   if (g_sound_enabled) {
     sounds_service();
-    if (g_combat_state != (Combat *)0) {
+    if (g_combat_state != 0) {
       if (g_combat_state->player != 0) {
         if (COMBAT_IS_PAUSED()) {
           return;
@@ -344,7 +344,7 @@ unsigned char audio_speaker_is_busy(int speaker_id)
   if (speaker_id == 8) {
     return 0;
   }
-  if (g_combat_state == (Combat *)0 || g_combat_state->player == 0) {
+  if (g_combat_state == 0 || g_combat_state->player == 0) {
     return 0;
   }
   if (COMBAT_IS_PAUSED() || g_combat_state->player->destroyed != 0) {

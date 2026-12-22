@@ -73,7 +73,7 @@ void stars_save_level_file(undefined4 level)
  *  Classes 0, 1, 3, 5, 7 and 9 have a cue; the others are silent. */
 void stars_class_cue(void)
 {
-  switch ((unsigned char)g_combat_state->target->ship_class) {
+  switch (g_combat_state->target->ship_class) {
   case 7:
     sound_cue_play(0x75, 0);
     break;
@@ -135,8 +135,8 @@ void stars_randomize(void)
   rangeY = 0x770;
   for (i = 0; i < 0x5dc; i++, s++) {
     s->cls = util_random_below(0xc);
-    s->x = (float)(int)util_random_below(rangeX) - g_star_field_half_x;
-    s->y = (float)(int)util_random_below(rangeY) - g_star_field_half_y;
+    s->x = (int)util_random_below(rangeX) - g_star_field_half_x;
+    s->y = (int)util_random_below(rangeY) - g_star_field_half_y;
   }
 }
 

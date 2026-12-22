@@ -164,8 +164,8 @@ void ai_update_ship_condition(SHIPUNIT *units)
     if (!is_player && ship->max_speed == 0.0f) {
       if (health < 0x14 && ship->explode_tick == 0) {
         if (ship->cutscene_tick == 0) {
-          scanner_add_message((unsigned long)ship->slot,"Engaging self-destruct mechanism.");
-          ship->explode_tick = *(int *)&g_game_clock + 0x16bc;
+          scanner_add_message(ship->slot,"Engaging self-destruct mechanism.");
+          ship->explode_tick = g_game_clock + 0x16bc;
           audio_cue_schedule(0x80,0x246,1);
           audio_cue_schedule(0x80,0x5af,1);
         }
@@ -194,7 +194,7 @@ int ai_enemy_condition(SHIPUNIT *units)
   hull = ship_units15_16_percent(units);
   shields > 0 ? (ship->flag_bits.no_shields = 0, ship->flags) : (ship->flag_bits.no_shields = 1, ship->flags);
   engines > 0 ? (ship->flag_bits.no_engines = 0, ship->flags) : (ship->flag_bits.no_engines = 1, ship->flags);
-  if ((char)texture_ship_is_cloaked(ship)) {
+  if (texture_ship_is_cloaked(ship)) {
     ship->flags |= 0x2000000;
   }
   else {
@@ -257,9 +257,9 @@ int ship_status_report(SHIPUNIT *systems, char update_display)
   frame.reactor_status = (int)systems->report;
   frame.ship = systems->ship;
   frame.first_reactor = (int)((double)*(int *)(frame.reactor_status + 0x1c) /
-                            (double)*(int *)(frame.reactor_status + 0x20) * readiness_percent);
+                            *(int *)(frame.reactor_status + 0x20) * readiness_percent);
   frame.second_reactor = (int)((double)*(int *)(frame.reactor_status + 0x24) /
-                             (double)*(int *)(frame.reactor_status + 0x28) * readiness_percent);
+                             *(int *)(frame.reactor_status + 0x28) * readiness_percent);
   frame.reactor_balance = 50 - (frame.first_reactor >> 1) + (frame.second_reactor >> 1);
   *(int *)(frame.reactor_status + 0x2c) = frame.first_reactor;
   *(int *)(frame.reactor_status + 0x30) = frame.second_reactor;
@@ -290,7 +290,7 @@ int ship_status_report(SHIPUNIT *systems, char update_display)
     else {
       frame.ship->flags &= ~0x2000000;
     }
-    if (((frame.power != 0) && (frame.propulsion != 0))) {
+    if ((frame.power != 0) && (frame.propulsion != 0)) {
       frame.ship->flags &= ~0x100000;
     }
     else {
@@ -319,7 +319,7 @@ int ship_status_report(SHIPUNIT *systems, char update_display)
       display_status_bands[frame.display_band]((int)frame.dashboard);
     }
   }
-  if ((update_display) && (frame.power < 10)) {
+  if (update_display && (frame.power < 10)) {
     ai_units_hold_power(frame.dashboard,&g_ai_all_units);
     ai_units_reduce_power(frame.dashboard,&g_ai_reserve_units,0x3dcccccd);
     ai_units_reduce_power(frame.dashboard,&g_ai_secondary_units,0x3d4ccccd);
@@ -347,7 +347,7 @@ int ship_status_report(SHIPUNIT *systems, char update_display)
       }
     }
   }
-  if ((update_display) && (frame.weapon < 10)) {
+  if (update_display && (frame.weapon < 10)) {
     ai_units_raise_power(frame.dashboard,&g_ai_weapon_units,0x3f800000);
   }
   frame.reactor_balance += frame.shield * 2;
@@ -391,11 +391,11 @@ int ship_status_report(SHIPUNIT *systems, char update_display)
   }
   if (update_display && frame.subsystem_status->reactors[1].override_level < 15) {
     *(int *)(frame.first_indicator + 0x98) =
-         (int)(*(int *)(frame.first_indicator + 0x38) * first_indicator_minimum);
+         *(int *)(frame.first_indicator + 0x38) * first_indicator_minimum;
   }
   if (update_display && frame.subsystem_status->reactors[0].override_level < 15) {
     *(int *)(frame.second_indicator + 0x98) =
-         (int)(*(int *)(frame.second_indicator + 0x38) * second_indicator_minimum);
+         *(int *)(frame.second_indicator + 0x38) * second_indicator_minimum;
   }
   mono_print("enterprise hps: %d\n",frame.reactor_balance);
   return frame.reactor_balance;
@@ -724,7 +724,7 @@ void ai_restore_ship_units(CombatShip *ship)
   self = ship->systems;
   units = self->units;
   for (i = 0; i < self->unit_count; i++) {
-    full_power = (unsigned long)units[i].max_power;
+    full_power = units[i].max_power;
     units[i].power_setting = full_power;
     units[i].power = full_power;
     units[i].requested_power = full_power;
@@ -756,7 +756,7 @@ void ai_ship_reports(CombatShip *ship)
     event_y = 0xffffffff;
     if (ship->destroyed == 0) {
       if (0 < ship->strength && ship->strength < ship->max_strength) {
-        if (((signed char)ship->object->phaser->stunned == (signed char)'\0')) {
+        if ((signed char)ship->object->phaser->stunned == (signed char)'\0') {
           ai_run_damaged_script(event_kind);
         }
       }
@@ -773,7 +773,7 @@ void ai_ship_reports(CombatShip *ship)
 void ai_clear_hail(void)
 
 {
-  (*(undefined2 *)((char *)&g_hail_conversation + 0)) = 0xffff;
+  (*(undefined2 *)(&g_hail_conversation + 0)) = 0xffff;
   g_hail_type = 0xff;
   g_hail_target_id = 0xffffffff;
   (*(undefined2 *)((char *)&g_hail_conversation + 2)) = 0xffff;
@@ -791,18 +791,18 @@ undefined1 ai_handle_pending_screen(void)
     g_space_resume_requested = 0;
     anim_tactical_ai_disable();
     g_space_resume_requested = 1;
-    *(int *)&g_space_mode = (int)g_vmstate->nextEntrance << 8 | 0xfe;
+    g_space_mode = g_vmstate->nextEntrance << 8 | 0xfe;
     g_reactor_warning_active = 1;
   }
   if (HAIL_STATE != -1) switch (g_hail_type) {
   case 7:
-    if (((bool)((int)g_combat_state->player->flags & 0x80)) ? 1 : 0) break;
+    if ((g_combat_state->player->flags & 0x80) ? 1 : 0) break;
     do {
       bridge_viewscreen_session(1,g_hail_target_id);
       if (g_vmstate->screen == 0xfe) if (g_vmstate->world == 0 || g_vmstate->world == 0x5f) {
         g_space_resume_requested = 0;
         anim_tactical_ai_disable();
-        *(int *)&g_space_mode = (int)g_vmstate->nextEntrance << 8 | 0xfe;
+        g_space_mode = g_vmstate->nextEntrance << 8 | 0xfe;
         g_space_resume_requested = 1;
         g_reactor_warning_active = 1;
       }
@@ -814,9 +814,9 @@ undefined1 ai_handle_pending_screen(void)
     g_space_resume_requested = 0;
     anim_tactical_ai_disable();
     *(short *)&g_hail_conversation = -1;
-    *(char *)&g_hail_type = -1;
+    g_hail_type = -1;
     *(short *)((char *)&g_hail_conversation + 2) = -1;
-    *(int *)&g_hail_target_id = -1;
+    g_hail_target_id = -1;
     g_reactor_warning_active = 1;
     g_space_mode = 0;
     sounds_fade(2,2);
@@ -833,7 +833,7 @@ undefined1 ai_handle_pending_screen(void)
     g_space_resume_requested = 0;
     anim_tactical_ai_disable();
     g_space_resume_requested = 1;
-    *(int *)&g_viewscr_trigger_arg = *(short *)&g_hail_conversation;
+    g_viewscr_trigger_arg = *(short *)&g_hail_conversation;
     ai_clear_hail();
     break;
   case 12:
@@ -856,9 +856,9 @@ undefined1 ai_handle_pending_screen(void)
     anim_tactical_ai_disable();
     g_space_resume_requested = 1;
     ai_clear_hail();
-    for (i = 0; (uint)i < g_combat_state->ship_count; i++) {
-      if (((Combat *)g_combat_state)->ships[i]->cutscene_tick == 0) {
-        ((Combat *)g_combat_state)->ships[i]->cutscene_tick = *(int *)&g_game_clock + (3 - i) * 0x5af;
+    for (i = 0; i < g_combat_state->ship_count; i++) {
+      if (g_combat_state->ships[i]->cutscene_tick == 0) {
+        g_combat_state->ships[i]->cutscene_tick = g_game_clock + (3 - i) * 0x5af;
       }
     }
     break;
@@ -874,7 +874,7 @@ undefined1 ai_handle_pending_screen(void)
 void ai_run_destroyed_script(int event)
 {
   if (*(int *)(*(int *)(event + 4) + 0x44) != 0) if (*(int *)(*(int *)(*(int *)(event + 4) + 0x44) + 0x18) != 0)
-      if ((((bool)(*(int *)(*(int *)(event + 4) + 5) & 0x40)) ? 1 : 0) == 0) {
+      if (((*(int *)(*(int *)(event + 4) + 5) & 0x40) ? 1 : 0) == 0) {
     screen_run_entry_list(event,*(undefined4 *)(*(int *)(*(int *)(event + 4) + 0x44) + 0x18));
     *(byte *)(*(int *)(event + 4) + 5) |= 0x40;
     *(byte *)(*(int *)(event + 4) + 4) &= 0xdf;
@@ -887,7 +887,7 @@ void ai_run_destroyed_script(int event)
  *  @note DOS VA 0x7703a, 120 bytes. */
 void ai_run_damaged_script(int event)
 {
-  if (*(int *)(*(int *)(*(int *)(event + 4) + 0x44) + 0x10) != 0) if ((((bool)(*(int *)(*(int *)(event + 4) + 4) & 0x80)) ? 1 : 0) == 0) {
+  if (*(int *)(*(int *)(*(int *)(event + 4) + 0x44) + 0x10) != 0) if (((*(int *)(*(int *)(event + 4) + 4) & 0x80) ? 1 : 0) == 0) {
     screen_run_entry_list(event,*(undefined4 *)(*(int *)(*(int *)(event + 4) + 0x44) + 0x10));
     *(byte *)(*(int *)(event + 4) + 4) |= 0x80;
     *(char *)(*(int *)(*(int *)(event + 4) + 0x44) + 10) = 1;
@@ -919,8 +919,8 @@ void ai_run_battle_script(CombatShip *ship,int number)
       event.target = -1;
       event.timer = -1;
       script = ship->scripts[number];
-      if ((int)script->size != 0) {
-        status |= result_check_condition(&event,(int)script->size);
+      if (script->size != 0) {
+        status |= result_check_condition(&event,script->size);
         if ((status & 0xffff5fff) == 0) {
           screen_run_entry_results(&event,script->image);
         }
@@ -939,10 +939,10 @@ void ai_set_delegate(uint screen,char enabled)
 {
   switch (screen) {
   case 9:
-    if ((*(int **)&g_engineering_env) != 0) {
-      *((char *)(*(int **)&g_engineering_env) + 0xac) = enabled;
-      if (*(char *)(*(int **)&g_engineering_env) == (char)0)
-        mech_autopower_button(*(int *)((char *)(*(int **)&g_engineering_env) + 200));
+    if (g_engineering_env != 0) {
+      *((char *)(g_engineering_env) + 0xac) = enabled;
+      if (*(char *)(g_engineering_env) == (char)0)
+        mech_autopower_button(*(int *)(g_engineering_env + 200));
     }
     break;
   case 7:
@@ -1022,7 +1022,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
         for (ship_index = 0; ship_index < g_combat_state->ship_count; ship_index++) {
           CombatShip *candidate;
 
-          candidate = ((Combat *)g_combat_state)->ships[ship_index];
+          candidate = g_combat_state->ships[ship_index];
           if (candidate != ship_address->target) {
             if (candidate != ship_address) {
               if (!(candidate->flags & 0x08000000 ? 1 : 0)) {
@@ -1162,7 +1162,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
           }
         }
       }
-      if (((distance > combat_ai_release_range) && (g_ai_active != 0))) {
+      if ((distance > combat_ai_release_range) && (g_ai_active != 0)) {
         anim_tactical_ai_disable();
       }
       else if (distance < combat_ai_engage_range && !target_unavailable) {
@@ -1184,7 +1184,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
         ship_address->assessment_tick = g_game_clock + 0x5af;
         if (target->strength > ship_address->strength * 3 && ship_address->strength <= 0x28) {
           if (vec_distance(ship_address->position,target->position) < combat_retreat_range) {
-          if (((!!(player_ship)) && !target_unavailable)) {
+          if ((!!player_ship) && !target_unavailable) {
             ai_warp_out_if_target_alive(ship_address);
           }
           else {
@@ -1207,12 +1207,12 @@ void ai_update_combat_tactics(CombatShip *ship_address)
             mono_print("Get me outa here.\n");
           }
         }
-        else if (((ship_address->flags & 0x00100000 ? 1 : 0) && !target_unavailable)) {
+        else if ((ship_address->flags & 0x00100000 ? 1 : 0) && !target_unavailable) {
           mono_print("%s is gonna be nuked.\n",ship_address);
           anim_face_strongest_shield(ship_address);
           ship_address->tactics_resume_tick = g_game_clock + 0xb5e;
         }
-        else if (((target->flags & 0x00100000 ? 1 : 0) && !target_unavailable)) {
+        else if ((target->flags & 0x00100000 ? 1 : 0) && !target_unavailable) {
           mono_print("%s is lame.\n",target);
           anim_sudden_impact(ship_address);
           ship_address->tactics_resume_tick = g_game_clock + 0xb5e;
@@ -1246,7 +1246,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
           }
           if ((distance > combat_maneuver_range) && !target_unavailable) {
             ship_address->desired_speed = 500.0f;
-            ai_aim_beside_target(ship_address,(int)distance);
+            ai_aim_beside_target(ship_address,distance);
                 return;
           }
         }
@@ -1289,33 +1289,33 @@ void ai_aim_beside_target(CombatShip *ship, int amount)
   int bits;
 
   t = ship->target;
-  if (t == 0 || t->destroyed != 0 || (((int)t->flags & 0x80) ? 1 : 0)) return;
+  if (t == 0 || t->destroyed != 0 || ((t->flags & 0x80) ? 1 : 0)) return;
   {
     {
       if (!texture_ship_is_cloaked(t)) {
         bits = anim_weakest_shield(t->systems);
         if (bits & 1) {
-          v[0] = (float)amount;
+          v[0] = amount;
         }
         else {
           n = -amount;
-          v[0] = (float)n;
+          v[0] = n;
         }
         if (bits & 2) {
-          v[1] = (float)amount;
+          v[1] = amount;
         }
         else {
           n = -amount;
-          v[1] = (float)n;
+          v[1] = n;
         }
         if (bits & 4) {
-          v[2] = (float)amount;
+          v[2] = amount;
         }
         else {
           n = -amount;
-          v[2] = (float)n;
+          v[2] = n;
         }
-        euler_to_matrix((int)t->angles[0], (int)t->angles[1], (int)t->angles[2], mat);
+        euler_to_matrix(t->angles[0], t->angles[1], t->angles[2], mat);
         vec_mul_matrix(out, v, mat);
         ship->waypoint[0] = t->position[0] + out[0];
         ship->waypoint[1] = t->position[1] + out[2];

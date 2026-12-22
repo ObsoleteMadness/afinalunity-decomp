@@ -231,7 +231,7 @@ undefined4 spcutil_combat_loop(void)
   player_alive = 1;
   int i = 0;
   if (*(int *)&g_space_init_mode <= -1 || *(int *)&g_space_init_mode >= 6) {
-    *(int *)&g_space_init_mode = 3;
+    g_space_init_mode = 3;
   }
   g_reactor_warning_active = 0;
   g_scanner_dorsal_active = 1;
@@ -241,33 +241,33 @@ undefined4 spcutil_combat_loop(void)
   do {
     buttons = (HelmButtonList *)&g_space_env->panels[*(int *)&g_space_init_mode];
     util_tabs_clear(g_space_env->tabs,6);
-    g_space_env->tabs[*(int *)&g_space_init_mode].state = 1;
+    g_space_env->tabs[g_space_init_mode].state = 1;
     spcutil_clear_panel();
-    if (*(int *)&g_space_init_mode == 1) {
+    if (g_space_init_mode == 1) {
       PanelTextRow *row = (PanelTextRow *)g_space_env->panels[1].controls[30].indicator;
       crt_sprintf(row->text,"%-2d",*(int *)&g_space_saved_block / 0x2e);
     }
-    panel_draw((int)buttons);
+    panel_draw(buttons);
     leave = 0;
     g_space_redraw = 0;
-    *(int *)&g_frame_ticks = 0;
-    *(int *)&g_space_last_tick = *(int *)&g_game_clock;
+    g_frame_ticks = 0;
+    g_space_last_tick = g_game_clock;
     g_ui_mode = 7;
     while (1) {
-      *(int *)&g_frame_ticks = *(int *)&g_game_clock - *(int *)&g_space_last_tick;
-      *(int *)&g_space_last_tick = *(int *)&g_game_clock;
-      *(int *)&g_frame_ticks = *(int *)&g_frame_ticks > 1 ? *(int *)&g_frame_ticks : 1;
-      *(int *)&g_frame_ticks = *(int *)&g_frame_ticks < 0x123 ? *(int *)&g_frame_ticks : 0x123;
+      g_frame_ticks = g_game_clock - g_space_last_tick;
+      g_space_last_tick = g_game_clock;
+      g_frame_ticks = *(int *)&g_frame_ticks > 1 ? g_frame_ticks : 1;
+      g_frame_ticks = *(int *)&g_frame_ticks < 0x123 ? g_frame_ticks : 0x123;
       *(float *)&g_frame_seconds = *(int *)&g_frame_ticks / 291.0f;
-      cpputils_fill_rect(g_view_left,g_view_top,*(int *)&g_view_right - 1,*(int *)&g_view_bottom - 1,0);
-      screen_mark_dirty(g_view_left,g_view_top,*(int *)&g_view_right - 1,*(int *)&g_view_bottom - 1);
+      cpputils_fill_rect(g_view_left,g_view_top,g_view_right - 1,g_view_bottom - 1,0);
+      screen_mark_dirty(g_view_left,g_view_top,g_view_right - 1,g_view_bottom - 1);
       stars_update();
       lib3d_frame_begin();
       camera_update();
       for (i = 0; i < g_combat_state->ship_count; i++) {
-        geoload_update_ship(((Combat *)g_combat_state)->ships[i]);
+        geoload_update_ship(g_combat_state->ships[i]);
       }
-      if (g_combat_state->player == 0 || (((bool)((int)g_combat_state->player->flags & 0x80)) ? 1 : 0) ||
+      if (g_combat_state->player == 0 || ((g_combat_state->player->flags & 0x80) ? 1 : 0) ||
           g_combat_state->player->destroyed != 0) {
         player_alive = 0;
       }
@@ -295,7 +295,7 @@ undefined4 spcutil_combat_loop(void)
       weapons_torpedo_gauges_update(g_space_init_mode);
       weapons_shield_gauges_update(g_space_init_mode);
       if (player_alive != 0 && !g_space_redraw) {
-        switch (*(int *)&g_space_init_mode) {
+        switch (g_space_init_mode) {
           case 2:
             scanner_draw_readout(0);
             break;
@@ -351,12 +351,12 @@ void spcutil_combat_step(void)
   int i;
   int player_alive = 1;
 
-  if (g_combat_state->player == 0 || (((bool)((int)g_combat_state->player->flags & 0x80)) ? 1 : 0) ||
+  if (g_combat_state->player == 0 || ((g_combat_state->player->flags & 0x80) ? 1 : 0) ||
       g_combat_state->player->destroyed != 0) {
     player_alive = 0;
   }
-  for (i = 0; (uint)i < g_combat_state->ship_count; i++) {
-    geoload_update_ship(((Combat *)g_combat_state)->ships[i]);
+  for (i = 0; i < g_combat_state->ship_count; i++) {
+    geoload_update_ship(g_combat_state->ships[i]);
   }
   if (g_combat_state->target != 0) {
     float distance = vec_distance(g_combat_state->target->position,g_combat_state->player->position);
@@ -435,15 +435,15 @@ unsigned char spcutil_handle_input(HelmButtonList *list)
           hit->on_release(hit->control);
         }
         if (hit->kind == 5) {
-          *(int *)&g_space_init_mode = util_control_get_value(hit->control);
+          g_space_init_mode = util_control_get_value(hit->control);
           leave = 1;
         }
         if (hit->kind == 1) {
-          hit->next_click = *(int *)&g_game_clock + 0x48;
+          hit->next_click = g_game_clock + 0x48;
         }
-        if (*(int *)&g_space_init_mode == 4) {
+        if (g_space_init_mode == 4) {
           if (hit->kind == 1) {
-            hit->next_click = *(int *)&g_game_clock + 0x24;
+            hit->next_click = g_game_clock + 0x24;
           }
         }
         g_space_mouse_double_click_armed = g_space_mouse_double_click = 0;
@@ -479,7 +479,7 @@ unsigned char spcutil_handle_input(HelmButtonList *list)
   }
   for (i = 0; i < list->count; i++) {
     if (list->items[i].kind == 1) {
-      if ((char)button_release_if_due(list->items[i].control)) {
+      if (button_release_if_due(list->items[i].control)) {
         int result;
 
         switch (i) {
@@ -520,7 +520,7 @@ unsigned char spcutil_handle_input(HelmButtonList *list)
                 leave = 1;
               }
               else if ((result & 0xfe) == 0xfe) {
-                *(int *)&g_space_mode = result;
+                g_space_mode = result;
                 g_reactor_warning_active = 1;
                 leave = 1;
               }
@@ -539,7 +539,7 @@ unsigned char spcutil_handle_input(HelmButtonList *list)
       }
     }
     if (list->items[i].kind == 7) {
-      if ((char)toggle_release_if_due(list->items[i].control)) {
+      if (toggle_release_if_due(list->items[i].control)) {
         if (i == 0x22) {
           mech_toggle_tactical_delegate(*(undefined4 *)((*(undefined4 *)&g_space_env) + 0x90));
         }
@@ -554,7 +554,7 @@ unsigned char spcutil_handle_input(HelmButtonList *list)
 void spcutil_draw_status_line(Menu *text)
 
 {
-  if (text != (Menu *)0x0) {
+  if (text != 0x0) {
     screen_save_text_state();
     screen_select_font(2);
     cpputils_fill_rect(0,0x10a,0x133,0x125,0);
@@ -620,7 +620,7 @@ unsigned char spcutil_init_panels(void)
   g_space_env->pictures = (PanelPicture *)&g_space_panel_pictures;
   g_space_env->cyclers = (PanelCycler *)&g_space_panel_cyclers;
   g_space_env->scanner = (PanelScanner *)&g_space_panel_scanner;
-  g_space_env->unused_9c = (void *)&g_space_unused_panel;
+  g_space_env->unused_9c = &g_space_unused_panel;
   g_space_env->tab_buttons = (PanelTabButton *)&g_space_panel_tab_buttons;
   g_space_env->panels[0].control_count = 0x2c;
   g_space_env->panels[1].control_count = 0x2d;
@@ -789,7 +789,7 @@ unsigned char spcutil_init_panels(void)
   }
   g_space_env->scanner->frame = g_space_env->art[95];
   g_space_env->scanner->grid = g_space_env->art[96];
-  if (((g_combat_state != (Combat *)0x0) && (g_combat_state->player != 0))) {
+  if ((g_combat_state != 0x0) && (g_combat_state->player != 0)) {
     g_space_env->scanner->combat_picture = g_combat_state->player;
   }
   else {
@@ -892,7 +892,7 @@ void spcutil_load_bitmaps(void)
     sttng_fatal_error(0,"Out of memory!",config_error_exit_code());
   }
   for (i = 0; i < count; i++) {
-    *(int *)(*(int *)((*(undefined4 *)&g_space_env) + 0xc) + i * 4) = resmgr_entry_ptr(g_space_mrg,(int)(short)i);
+    *(int *)(*(int *)((*(undefined4 *)&g_space_env) + 0xc) + i * 4) = resmgr_entry_ptr(g_space_mrg,(short)i);
   }
 }
 
@@ -950,9 +950,9 @@ int spcutil_ship_at_mouse(int mouse)
   int x;
   int y;
 
-  for (i = 0; (uint)i < g_combat_state->ship_count; i++) {
-    x = ((Combat *)g_combat_state)->ships[i]->marker_x;
-    y = ((Combat *)g_combat_state)->ships[i]->marker_y;
+  for (i = 0; i < g_combat_state->ship_count; i++) {
+    x = g_combat_state->ships[i]->marker_x;
+    y = g_combat_state->ships[i]->marker_y;
     if (x - 8 < *(int *)(mouse + 0xc) && *(int *)(mouse + 0xc) < x + 8 && y - 8 < *(int *)(mouse + 0x10) && *(int *)(mouse + 0x10) < y + 8) {
       return i;
     }

@@ -89,7 +89,7 @@ void screenio_debug_tristate(ScreenPanel *panel, unsigned int lo, unsigned int h
     panel->items[*count].text = "DEBUG: Tristate";
     panel->items[*count].callback = 0;
     panel->items[*count].has_draw = 1;
-    panel->items[*count].draw = (void *)awayteam_draw_animated_image;
+    panel->items[*count].draw = awayteam_draw_animated_image;
     (*count)++;
   }
 }
@@ -110,7 +110,7 @@ void screenio_add_tristate(ScreenPanel *panel, int index, int *count)
   panel->items[*count].text = "DEBUG: Tristate";
   panel->items[*count].callback = 0;
   panel->items[*count].has_draw = 1;
-  panel->items[*count].draw = (void *)awayteam_draw_animated_image;
+  panel->items[*count].draw = awayteam_draw_animated_image;
   (*count)++;
 }
 
@@ -449,7 +449,7 @@ void screenio_undefined_item_type(ScreenItem *self)
       if (!sound_is_playing(cur->sound))
         sound_play(cur->sound, sound_get_volume());
     }
-    switch ((unsigned int)cur->kind) {
+    switch (cur->kind) {
     case 1:
       button_record = (char *)cur->object;
       if (button_record[1] != (char)0) {

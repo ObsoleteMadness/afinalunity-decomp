@@ -287,7 +287,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
     char *texts[100];
     Response *responses[100];
     while (response != 0) {
-        if ((response->who == (dword)-1 && (*response->text == ' ' || *(signed char *)response->text == 0))
+        if ((response->who == -1 && (*response->text == ' ' || *(signed char *)response->text == 0))
             || ((response->who & mask) != 0
                 && (g_vmstate->world == 0 || g_vmstate->world == 0x5f || (speaker <= SPEAKER_ANY ? on_team : 1) != 0))) {
             if ((*conv_ref)->situations[situation].states[response->id] == RESPONSE_SET && *first != 0)
@@ -603,7 +603,7 @@ void converse_load_situation(Conversation *conv, int first)
         p = data;
         more = 1;
         while (more) {
-            switch ((unsigned short)NEXT_SHORT(p)) {
+            switch (NEXT_SHORT(p)) {
                 int situation;
             case CONV_RESPONSE: {
                 situation = NEXT_SHORT(p);
@@ -663,7 +663,7 @@ void converse_load_situation(Conversation *conv, int first)
                     int *who = (int *)p;
                     if (*who == SPEAKER_ANY) {
                         conv->situations[situation]; /* the original computes this index and discards it */
-                        conv->situations[situation].responses->who = (dword)-1;
+                        conv->situations[situation].responses->who = -1;
                     }
                     else
                         conv->situations[situation].responses->who |= 1 << *who;

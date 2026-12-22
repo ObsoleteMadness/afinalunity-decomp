@@ -110,7 +110,7 @@ static void prepareDraw(Sprite *sprite)
 
 static void pumpEffect(code *callback)
 {
-    newwins_run_window_events((undefined4)&g_main_window, 0);
+    newwins_run_window_events(undefined4&g_main_window, 0);
     if (callback)
         callback();
     screen_update_frame();
@@ -135,7 +135,7 @@ static void drawEffect(BeamSprite &beam, int phase)
             }
         }
     }
-    sprite_set_image((int)beam.target, beam.work_bitmap);
+    sprite_set_image(beam.target, beam.work_bitmap);
 }
 
 #endif
@@ -177,14 +177,14 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
     srand(count);
     Sprite *template_sprite = (Sprite *)util_alloc_zeroed(sizeof(Sprite), (undefined4)"..\\bridge\\energize.cpp", 0x40);
     if (template_sprite)
-        template_sprite = (Sprite *)sprite_init((int *)template_sprite, (int)beam_overlay_names[(signed char)effect], 0);
+        template_sprite = (Sprite *)sprite_init((int *)template_sprite, (int)beam_overlay_names[effect], 0);
     sprite_set_animation((int)template_sprite, 0);
     BEAM_STATUS(template_sprite) |= 4;
     sprite_hide((int)template_sprite);
     Sprite *overlay_template = template_sprite;
     BEAM_VALUE(template_sprite, Frame) = 0;
     // The two direction tables start one pointer apart and use the same stride.
-    undefined4 *sample = sound_load_sample(beamOut == (char)1 ? beam_out_samples[(signed char)effect].sample : beam_in_samples[(signed char)effect].sample, 0, 0);
+    undefined4 *sample = sound_load_sample(beamOut == (char)1 ? beam_out_samples[effect].sample : beam_in_samples[effect].sample, 0, 0);
 
     BeamSprite *last = beams;
     BeamSprite *beam;
@@ -323,14 +323,14 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
             sprite_set_animation((int)beam->target, beam->animation);
             BEAM_STATUS(beam->target) &= 0xdb;
             if (beam->overlay)
-                util_free((Menu *)sprite_destroy((int)beam->overlay, 0));
-            util_free((Menu *)beam->original_bitmap);
-            util_free((Menu *)beam->work_bitmap);
+                util_free(sprite_destroy((int)beam->overlay, 0));
+            util_free(beam->original_bitmap);
+            util_free(beam->work_bitmap);
         }
     }
-    util_free((Menu *)beams);
+    util_free(beams);
     if (overlay_template)
-        util_free((Menu *)sprite_destroy((int)overlay_template, 0));
+        util_free(sprite_destroy((int)overlay_template, 0));
     if (sample)
         sound_free_sample((Menu *)sample);
 }
@@ -350,28 +350,28 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
     if (count < 0 || effect >= sizeof(overlayNames) / sizeof(*overlayNames))
         return;
 
-    BeamSprite *beams = (BeamSprite *)util_alloc_zeroed_b(count * sizeof(*beams), (undefined4)sourceFile, 0x3b);
+    BeamSprite *beams = util_alloc_zeroed_b(count * sizeof(*beams), undefined4sourceFile, 0x3b);
     if (count && !beams)
         return;
     srand(count);
-    int *storage = (int *)util_alloc_zeroed(sizeof(Sprite), (undefined4)sourceFile, 0x40);
+    int *storage = util_alloc_zeroed(sizeof(Sprite), undefined4sourceFile, 0x40);
     if (!storage) {
-        util_free((Menu *)beams);
+        util_free(beams);
         return;
     }
     Sprite *overlay_template = (Sprite *)sprite_init(storage, (int)overlayNames[effect], 0);
-    sprite_set_animation((int)overlay_template, 0);
+    sprite_set_animation(overlay_template, 0);
     spriteStatus(overlay_template) |= 4;
-    sprite_hide((int)overlay_template);
+    sprite_hide(overlay_template);
     spriteInt(overlay_template, Frame) = 0;
     undefined4 *sample = sound_load_sample(sampleNames[effect][beamOut == 1], 0, 0);
 
     int i;
     for (i = 0; i < count; ++i) {
-        beams[i].target = (Sprite *)sprites[i];
+        beams[i].target = sprites[i];
         spriteInt(beams[i].target, DrawFlags) |= 0x10;
     }
-    newwins_run_window_events((undefined4)&g_main_window, 5);
+    newwins_run_window_events(undefined4&g_main_window, 5);
     if (!beamOut && count) {
         // Both binaries repeatedly update the final entry from the loop above.
         Sprite *last = beams[count - 1].target;
@@ -389,20 +389,20 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
         beam.animation = spriteInt(target, Animation);
         SpriteStatus status = spriteStatus(target);
         spriteStatus(target) |= 4;
-        sprite_free_path((int)target);
+        sprite_free_path(target);
 
-        storage = (int *)util_alloc_zeroed(sizeof(Sprite), (undefined4)sourceFile, 100);
+        storage = util_alloc_zeroed(sizeof(Sprite), undefined4sourceFile, 100);
         if (!storage) {
             spriteStatus(target) = status;
             beam.target = 0;
             continue;
         }
-        beam.overlay = (Sprite *)sprite_init(storage, 0, 1);
-        sprite_share_file((int)beam.overlay, (int)overlay_template);
-        sprite_place((int)beam.overlay, spriteShort(target, ScreenX), spriteShort(target, ScreenY), 0);
+        beam.overlay = sprite_init(storage, 0, 1);
+        sprite_share_file(beam.overlay, overlay_template);
+        sprite_place(beam.overlay, spriteShort(target, ScreenX), spriteShort(target, ScreenY), 0);
         spriteInt(beam.overlay, DrawOrder) = spriteInt(target, DrawOrder) - 1;
 #if defined(PLATFORM_MAC)
-        spriteInt((Sprite *)&g_main_window, DrawFlags) |= 0x4000;
+        spriteInt(&g_main_window, DrawFlags) |= 0x4000;
 #else
         g_main_window_flags |= 0x40;
 #endif
@@ -411,27 +411,27 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
             awaycurs_depth_scale_at(2, spriteShort(target, ScreenX), spriteShort(target, ScreenY), 0, &scale);
             sprite_set_scale((int)beam.overlay, scale);
         } else {
-            sprite_set_scale((int)beam.overlay, spriteInt(target, Scale));
+            sprite_set_scale(beam.overlay, spriteInt(target, Scale));
         }
         beam.width = spriteShort(target, Width);
         beam.height = spriteShort(target, Height);
         beam.bitmap_bytes = beam.width * beam.height + 4;
-        beam.original_bitmap = (ushort *)util_alloc_zeroed_b(beam.bitmap_bytes + 0x20, (undefined4)sourceFile, 0x7b);
-        beam.work_bitmap = (ushort *)util_alloc_zeroed_b(beam.bitmap_bytes + 0x20, (undefined4)sourceFile, 0x7c);
+        beam.original_bitmap = util_alloc_zeroed_b(beam.bitmap_bytes + 0x20, undefined4sourceFile, 0x7b);
+        beam.work_bitmap = util_alloc_zeroed_b(beam.bitmap_bytes + 0x20, undefined4sourceFile, 0x7c);
         if (!beam.original_bitmap || !beam.work_bitmap) {
-            util_free((Menu *)sprite_destroy((int)beam.overlay, 0));
-            util_free((Menu *)beam.original_bitmap);
-            util_free((Menu *)beam.work_bitmap);
+            util_free(sprite_destroy(beam.overlay, 0));
+            util_free(beam.original_bitmap);
+            util_free(beam.work_bitmap);
             spriteStatus(target) = status;
             beam.target = 0;
             continue;
         }
-        sprite_grab_picture((int)target, beam.original_bitmap, &beam.bounds);
+        sprite_grab_picture(target, beam.original_bitmap, &beam.bounds);
         if (!beamOut)
-            sprite_hide((int)target);
+            sprite_hide(target);
     }
     if (sample)
-        sound_play((uint *)sample, g_sound_volume);
+        sound_play(sample, g_sound_volume);
 
     for (;;) {
         i = 0;
@@ -444,7 +444,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
     for (i = 0; i < count; ++i) {
         BeamSprite &beam = beams[i];
         if (beam.target) {
-            sprite_set_animation((int)beam.overlay, 1);
+            sprite_set_animation(beam.overlay, 1);
             spriteStatus(beam.overlay) &= ~0x24;
             prepareDraw(beam.overlay);
             prepareDraw(beam.target);
@@ -459,26 +459,26 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
                     drawEffect(beams[i], phase);
             }
             pumpEffect(callback);
-        } while ((long)(diff_game_clock() - deadline) < 0);
+        } while ((diff_game_clock() - deadline) < 0);
     }
-    while (sample && sound_is_playing((int *)sample))
+    while (sample && sound_is_playing(sample))
         pumpEffect(callback);
 
     for (i = 0; i < count; ++i) {
         BeamSprite &beam = beams[i];
         if (beam.target) {
-            sprite_set_image((int)beam.target, 0);
+            sprite_set_image(beam.target, 0);
             prepareDraw(beam.target);
-            sprite_set_animation((int)beam.target, beam.animation);
+            sprite_set_animation(beam.target, beam.animation);
             spriteStatus(beam.target) &= ~0x24;
-            util_free((Menu *)sprite_destroy((int)beam.overlay, 0));
-            util_free((Menu *)beam.original_bitmap);
-            util_free((Menu *)beam.work_bitmap);
+            util_free(sprite_destroy(beam.overlay, 0));
+            util_free(beam.original_bitmap);
+            util_free(beam.work_bitmap);
         }
     }
-    util_free((Menu *)beams);
-    util_free((Menu *)sprite_destroy((int)overlay_template, 0));
+    util_free(beams);
+    util_free(sprite_destroy(overlay_template, 0));
     if (sample)
-        sound_free_sample((Menu *)sample);
+        sound_free_sample(sample);
 }
 #endif

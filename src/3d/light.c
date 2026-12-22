@@ -151,9 +151,9 @@ int light_colour(float *n, int colour)
         r = colour >> 10;
         g = (colour >> 5) & 0x1f;
         b = colour & 0x1f;
-        r = (int)(r * s);
-        g = (int)(g * s);
-        b = (int)(b * s);
+        r = r * s;
+        g = g * s;
+        b = b * s;
         if (r > g_light_rmax)
             r = g_light_rmax;
         if (g > g_light_gmax)
@@ -181,7 +181,7 @@ int light_level(float *n)
     s = g_light_ambient;
     l = g_lights;
     i = g_light_count;
-    p = (long *)&d;
+    p = &d;
     while (i-- != 0) {
         d = l->local.v[0] * n[0] + l->local.v[1] * n[1] + l->local.v[2] * n[2];
         if (*p > 0)

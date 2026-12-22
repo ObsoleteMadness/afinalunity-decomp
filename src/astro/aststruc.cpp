@@ -61,5 +61,5 @@ int aststruc_zero_a2(void) { return 0; }
 void aststruc_static_init(void)
 {
     short *self = point16_init((short *)&g_aststruc_point);   /* the original keeps the returned pointer in a local */
-    (void)self;
+    self;
 }

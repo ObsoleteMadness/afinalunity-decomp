@@ -168,7 +168,7 @@ void __far __cdecl sounds_stream_callback(WORD driver, WORD reason, WORD sample)
  *  @note [asm] DOS VA 0x21c24, 49 bytes. */
 void sounds_lock_streamer(void)
 {
-    lock_code_region((char *)streamer_code_start, (char *)streamer_code_end - (char *)streamer_code_start);
+    lock_code_region(streamer_code_start, (char *)streamer_code_end - (char *)streamer_code_start);
     lock_data_region(&g_streamer_lock_start, &g_streamer_lock_end - &g_streamer_lock_start);
 }
 
@@ -176,7 +176,7 @@ void sounds_lock_streamer(void)
  *  @note [asm] DOS VA 0x21c58, 49 bytes. */
 void sounds_unlock_streamer(void)
 {
-    unlock_code_region((char *)streamer_code_start, (char *)streamer_code_end - (char *)streamer_code_start);
+    unlock_code_region(streamer_code_start, (char *)streamer_code_end - (char *)streamer_code_start);
     unlock_data_region(&g_streamer_lock_start, &g_streamer_lock_end - &g_streamer_lock_start);
 }
 
@@ -725,7 +725,7 @@ void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int
     request->wChannel = _INTERLEAVED;
     request->wSampleFlags |= _VOLUME;
     if (g_sound_caps.wChannels == 0) {
-      request->wSampleFlags = request->wSampleFlags | (_STEREOTOMONO);
+      request->wSampleFlags = request->wSampleFlags | _STEREOTOMONO;
     }
   }
   request->wVolume = sample->volume;
@@ -1021,7 +1021,7 @@ void sounds_service(void)
             name = sound_name(sample);
             for (other = g_playing_samples; other != 0; other = other->next) {
                 DosSample *playing = other->sample;
-                if (playing != sample && (int)crt_strcmp(sound_name(playing), name) == 0) {
+                if (playing != sample && crt_strcmp(sound_name(playing), name) == 0) {
                     if (playing->state == (char)Playing) {
                         g_playing_samples = lists_remove(g_playing_samples, sample);
                         break;
@@ -1125,7 +1125,7 @@ void streamer_code_end(void)
  *  @note [asm] DOS VA 0x23724, 49 bytes. */
 void sounds_lock_timer(void)
 {
-    lock_code_region((char *)timer_code_start, (char *)sounds_timer_tick_end - (char *)timer_code_start);
+    lock_code_region(timer_code_start, (char *)sounds_timer_tick_end - (char *)timer_code_start);
     lock_data_region(&g_timer_lock_start, &g_timer_lock_end - &g_timer_lock_start);
 }
 
@@ -1133,7 +1133,7 @@ void sounds_lock_timer(void)
  *  @note [asm] DOS VA 0x23758, 49 bytes. */
 void sounds_unlock_timer(void)
 {
-    unlock_code_region((char *)timer_code_start, (char *)sounds_timer_tick_end - (char *)timer_code_start);
+    unlock_code_region(timer_code_start, (char *)sounds_timer_tick_end - (char *)timer_code_start);
     unlock_data_region(&g_timer_lock_start, &g_timer_lock_end - &g_timer_lock_start);
 }
 
@@ -1163,7 +1163,7 @@ void sounds_set_master_volume(int volume)
 {
     if (g_sound_enabled) {
         mono_print("SetMasterVolume to %x.\n", volume);
-        sosDIGISetMasterVolume(g_sound_driver, (int)(short)volume);
+        sosDIGISetMasterVolume(g_sound_driver, (short)volume);
     }
 }
 
@@ -1196,7 +1196,7 @@ void sounds_fade_volume_step(void)
                 volume = g_sound_volume;
             else
                 volume = g_music_volume;
-            sosDIGISetMasterVolume(g_sound_driver, (int)(short)(volume * g_volume_level / FadeSteps));
+            sosDIGISetMasterVolume(g_sound_driver, (short)(volume * g_volume_level / FadeSteps));
         }
     }
 }

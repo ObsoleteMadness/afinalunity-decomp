@@ -417,7 +417,7 @@ void object_read_diff_chunks(FILE *file)
             if (read == 0) {
                 return;
             }
-            diff = (Diff *)screen;
+            diff = screen;
             break;
         case DIFF_STARTUP:
             startup = (StartupDiff *)object_diff_alloc(DIFF_STARTUP_BYTES, "diff_start");
@@ -425,7 +425,7 @@ void object_read_diff_chunks(FILE *file)
             if (read == 0) {
                 return;
             }
-            diff = (Diff *)startup;
+            diff = startup;
             break;
         }
         if (last) {
@@ -508,7 +508,7 @@ void Object::restore_counters()
                         if (counter != 0) {
                             trace("Result counter for object %lx, order %d -- applied.\n",
                                   this->id, (*entry)->order);
-                            (*entry)->count = (short)counter->count;
+                            (*entry)->count = counter->count;
                             (*entry)->flag = (sbyte)counter->flag;
                         }
                     }
@@ -1006,9 +1006,9 @@ void diff_record_startup(ScreenStartup *startup)
         diff->argument_1e = startup->argument_1e;
     if ((signed char)startup->argument_20 != -1)
         diff->argument_20 = startup->argument_20;
-    if ((signed char)startup->argument_21 != -1)
+    if (startup->argument_21 != -1)
         diff->argument_21 = startup->argument_21;
-    if ((signed char)startup->argument_22 != -1)
+    if (startup->argument_22 != -1)
         diff->argument_22 = startup->argument_22;
 }
 
@@ -1020,7 +1020,7 @@ void diff_apply_startup(ScreenStartup *startup)
     StartupDiff *diff = (StartupDiff *)diff_find(startup->screen, DIFF_STARTUP);
 
     if (diff != 0) {
-        startup->screen = (short)diff->screen;
+        startup->screen = diff->screen;
         startup->target = diff->target;
         startup->action = diff->action;
         startup->actor = diff->actor;
@@ -1086,12 +1086,12 @@ Diff *diff_find(int object_id, int kind)
         case DIFF_CORE:
         case DIFF_PHASER:
         case DIFF_COUNTERS:
-            if (diff->kind == (dword)kind && diff->id == (dword)object_id)
+            if (diff->kind == kind && diff->id == object_id)
                 return diff;
             break;
         case DIFF_SCREEN:
         case DIFF_STARTUP:
-            if (diff->kind == (dword)kind && diff->id == (dword)object_id) {
+            if (diff->kind == kind && diff->id == object_id) {
                 if (diff->world == g_vmstate->world)
                     return diff;
             }
@@ -1523,7 +1523,7 @@ void diff_load(FILE *file)
                     object->sprite = new ("..\\newobj\\diff.cpp", 0x6e9) Sprite(sprite_file_name(g_sprite_list, object->spriteId, 0), 1);
                     object->spriteKind = 1;
 #if defined(PLATFORM_MAC)
-                    *(Object **)((char *)object->sprite + 0xa4) = object;
+                    *(object->sprite + 0xa4) = object;
 #else
                     bridge_sprite_set_object(object->sprite, object);
 #endif
@@ -1549,15 +1549,15 @@ void diff_load(FILE *file)
                     sprite_set_scale(object->sprite, scale);
                 }
 #if defined(PLATFORM_MAC)
-                *(int *)((char *)object->sprite + 0x10) = -object->y;
-                *(dword *)(g_sprite_window + 0x14) |= 0x4000;
+                *(object->sprite + 0x10) = -object->y;
+                *(g_sprite_window + 0x14) |= 0x4000;
 #else
                 adminmnu_set_layer(object->sprite, -object->y);
 #endif
                 if (object->anim >= 0) {
 #if defined(PLATFORM_MAC)
-                    *(dword *)((char *)object->sprite + 0x38) |= 1;
-                    *(dword *)((char *)object->sprite + 0x14) = (*(dword *)((char *)object->sprite + 0x14) & 0xfffffddf) | 0x1c;
+                    *(object->sprite + 0x38) |= 1;
+                    *(object->sprite + 0x14) = (*(object->sprite + 0x14) & 0xfffffddf) | 0x1c;
 #else
                     newwins_sprite_show(object->sprite);
 #endif

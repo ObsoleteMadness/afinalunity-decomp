@@ -131,13 +131,13 @@ void flight_update_max_speed(CombatShip *ship)
   sysTable = ship->systems->units;
   powerTable = &ship->systems->power;
   if (ship->ship_class == 2) {
-    engine1 = ((float)sysTable[29].power / (float)sysTable[29].max_power) * 0.5;
-    engine2 = ((float)sysTable[30].power / (float)sysTable[30].max_power) * 0.25;
-    engine3 = ((float)sysTable[31].power / (float)sysTable[31].max_power) * 0.25;
-    reactor1 = ((float)sysTable[33].power / (float)sysTable[33].max_power) * 0.25;
+    engine1 = (sysTable[29].power / (float)sysTable[29].max_power) * 0.5;
+    engine2 = (sysTable[30].power / (float)sysTable[30].max_power) * 0.25;
+    engine3 = (sysTable[31].power / (float)sysTable[31].max_power) * 0.25;
+    reactor1 = (sysTable[33].power / (float)sysTable[33].max_power) * 0.25;
     reactor1 += 0.65f;
     reactor1 *= powerTable->reactors[0].override_level / 100.0;
-    reactor2 = ((float)sysTable[34].power / (float)sysTable[34].max_power) * 0.1;
+    reactor2 = (sysTable[34].power / (float)sysTable[34].max_power) * 0.1;
     reactor2 *= powerTable->reactors[1].override_level / 100.0;
     scale = ((engine1 + engine2 + engine3) * 1.2) * (reactor1 + reactor2);
     scale = (scale < 1.0) ? scale : 1.0;
@@ -147,11 +147,11 @@ void flight_update_max_speed(CombatShip *ship)
     ship->max_speed = scale * ship->default_speed;
   }
   else {
-    engine1 = ((float)sysTable[16].power / (float)sysTable[16].max_power) * 0.85;
-    engine2 = ((float)sysTable[15].power / (float)sysTable[15].max_power) * 0.15;
-    reactor1 = ((float)sysTable[18].power / (float)sysTable[18].max_power) * 0.75;
+    engine1 = (sysTable[16].power / (float)sysTable[16].max_power) * 0.85;
+    engine2 = (sysTable[15].power / (float)sysTable[15].max_power) * 0.15;
+    reactor1 = (sysTable[18].power / (float)sysTable[18].max_power) * 0.75;
     reactor1 *= powerTable->reactors[0].override_level / 100.0;
-    reactor2 = ((float)sysTable[19].power / (float)sysTable[19].max_power) * 0.25;
+    reactor2 = (sysTable[19].power / (float)sysTable[19].max_power) * 0.25;
     reactor2 *= powerTable->reactors[1].override_level / 100.0;
     scale = ((engine1 + engine2) * 1.2) * (reactor1 + reactor2);
     scale = (scale < 1.0) ? scale : 1.0;
@@ -400,7 +400,7 @@ void flight_combined_reactor_output(CombatShip *ship)
   movie_filename_by_id(util_random_below(((int)g_movie_pick_range >> 0x18) - 1) + 0x15, movieName);
   movie_play(movieName);
   cpputils_clear_screen(0);
-  pal = (Menu *)resmgr_load("STANDARD.PAL", (SCRIPT *)resource_size_unused());
+  pal = (Menu *)resmgr_load("STANDARD.PAL", resource_size_unused());
   memcpy(&g_palette_upper_half, pal, 0x180);
   resmgr_free(pal);
   cpputils_show_palette();
@@ -429,7 +429,7 @@ void flight_combined_reactor_output(CombatShip *ship)
   {
     FlightVec3 warpOffset;
 
-    vec_from_angles(&warpOffset, (float)(warpDist + (warpDist >> 2)), (int)ship->angles[0], (int)ship->angles[1]);
+    vec_from_angles(&warpOffset, warpDist + (warpDist >> 2), ship->angles[0], ship->angles[1]);
     ship->position[0] += warpOffset.x;
     ship->position[1] += warpOffset.y;
     ship->position[2] += warpOffset.z;

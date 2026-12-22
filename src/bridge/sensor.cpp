@@ -109,7 +109,7 @@ void sensor_add_entry(char *name, char *text, int mode, int state, short *coords
     e->sector = coords[0];
     e->system = coords[1];
     e->planet = coords[2];
-    e->flags = (short)(signed char)flags;
+    e->flags = (signed char)flags;
     if ((unsigned short)(e->flags & 0xf0) == (unsigned short)0x40) {
       e->body = coords[5];
     } else {

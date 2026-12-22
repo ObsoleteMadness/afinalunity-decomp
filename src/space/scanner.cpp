@@ -161,7 +161,7 @@ void scanner_draw_readout(int view)
     }
     units = target->systems->units;
     camera_target_system_gauges(units,system_gauges);
-    scanner_draw_text_cell(rows + 0xa0,(Menu *)(&g_text_chodak_warship)[target->ship_class],0);
+    scanner_draw_text_cell(rows + 0xa0,(&g_text_chodak_warship)[target->ship_class],0);
   }
   else {
     target = g_combat_state->target;
@@ -180,20 +180,20 @@ void scanner_draw_readout(int view)
     cpputils_fill_rect(0x102,0x1a6,0x17c,0x1ae,0);
     if (target->ship_class == 0 || target->ship_class == 4) {
       if (g_ship_explosion_active) {
-        scanner_draw_text_cell(rows + 0xa0,(Menu *)(&g_text_chodak_warship)[target->ship_class],0);
+        scanner_draw_text_cell(rows + 0xa0,(&g_text_chodak_warship)[target->ship_class],0);
       }
       else {
-        scanner_draw_text_cell(rows + 0xa0,(Menu *)"Alien vessel",0);
+        scanner_draw_text_cell(rows + 0xa0,"Alien vessel",0);
       }
     }
     else {
-      scanner_draw_text_cell(rows + 0xa0,(Menu *)(&g_text_chodak_warship)[target->ship_class],0);
+      scanner_draw_text_cell(rows + 0xa0,(&g_text_chodak_warship)[target->ship_class],0);
     }
     if (cell >= 0 && cell <= 5) {
       crt_sprintf(text,"%s",units[cell].name);
-      screen_draw_string(0xea,0x1a6,(Menu *)text);
+      screen_draw_string(0xea,0x1a6,text);
       crt_sprintf(text,"Pwr: %3.2f MW",units[cell].power / 1.334);
-      screen_draw_string(0x140,0x1a6,(Menu *)text);
+      screen_draw_string(0x140,0x1a6,text);
       screen_mark_dirty(0x102,0x1a6,0x17c,0x1ae);
     }
     if ((g_combat_state->player->flags & 0x1000000) ? 1 : 0) {
@@ -208,14 +208,14 @@ void scanner_draw_readout(int view)
     float speed;
 
     crt_sprintf(text,"%d",(int)(range * 27.0f));
-    scanner_draw_text_cell(rows + 0x64,(Menu *)text,0xa9);
-    screen_draw_string(0x1bd,0x153,(Menu *)"Km");
+    scanner_draw_text_cell(rows + 0x64,text,0xa9);
+    screen_draw_string(0x1bd,0x153,"Km");
     scanner_bearing_to_ship(other,target,&bearing,&mark);
-    crt_sprintf(text,"%3d",(int)angle_to_degrees((int)target->angles[0]));
-    scanner_draw_text_cell(rows + 0x78,(Menu *)text,0xa9);
-    screen_draw_string(0x1a5,0x18b,(Menu *)"MK");
-    crt_sprintf(text,"%3d",(int)angle_to_degrees((int)target->angles[1]));
-    screen_draw_string(0x1b8,0x18b,(Menu *)text);
+    crt_sprintf(text,"%3d",(int)angle_to_degrees(target->angles[0]));
+    scanner_draw_text_cell(rows + 0x78,text,0xa9);
+    screen_draw_string(0x1a5,0x18b,"MK");
+    crt_sprintf(text,"%3d",(int)angle_to_degrees(target->angles[1]));
+    screen_draw_string(0x1b8,0x18b,text);
     delta.x = other->velocity[0] - target->velocity[0];
     delta.y = other->velocity[1] - target->velocity[1];
     delta.z = other->velocity[2] - target->velocity[2];
@@ -224,12 +224,12 @@ void scanner_draw_readout(int view)
       speed = -speed;
     }
     crt_sprintf(text,"%1.2f",speed / 1000.0);
-    scanner_draw_text_cell(rows + 0x8c,(Menu *)text,0xa9);
+    scanner_draw_text_cell(rows + 0x8c,text,0xa9);
     crt_sprintf(text,"%.2f",target->speed / 1000.0);
-    screen_draw_string(0x1a0,0x1c3,(Menu *)&g_scanner_speed_prefix);
-    screen_draw_string(0x1af,0x1c3,(Menu *)&g_scanner_speed_colon);
-    screen_draw_string(0x1b8,0x1c3,(Menu *)text);
-    screen_draw_string(0x1cb,0x1c3,(Menu *)&g_scanner_speed_suffix);
+    screen_draw_string(0x1a0,0x1c3,&g_scanner_speed_prefix);
+    screen_draw_string(0x1af,0x1c3,&g_scanner_speed_colon);
+    screen_draw_string(0x1b8,0x1c3,text);
+    screen_draw_string(0x1cb,0x1c3,&g_scanner_speed_suffix);
     scanner_draw_messages(target->slot);
   }
   screen_restore_text_state();
@@ -346,11 +346,11 @@ void scanner_draw_shields(void)
       scanner_draw_text_cell(&rows[1],text,0xa9);
       screen_draw_string(0x23e,0x140,"MW");
     }
-    scanner_draw_number_cell(&rows[2],(int)angle_to_degrees((int)own->angles[1]),0xa9);
-    scanner_draw_number_cell(&rows[3],(int)angle_to_degrees((int)own->angles[0]),0xa9);
+    scanner_draw_number_cell(&rows[2],(int)angle_to_degrees(own->angles[1]),0xa9);
+    scanner_draw_number_cell(&rows[3],(int)angle_to_degrees(own->angles[0]),0xa9);
     crt_sprintf(text,"%.2f",own->speed / *(double *)&g_scanner_dorsal_unit_divisor);
     scanner_draw_text_cell(&rows[4],text,0xa9);
-    screen_draw_string(0x233,0x161,(char *)&g_scanner_dorsal_label);
+    screen_draw_string(0x233,0x161,&g_scanner_dorsal_label);
     screen_restore_text_state();
   }
 }
@@ -383,7 +383,7 @@ void scanner_add_message(int ship,char *text)
   if (g_scanner_msg_queue == 0) {
     scanner_messages_create();
   }
-  if ((*(int *)&g_scanner_flags & 1 << ship) == 0) {
+  if ((g_scanner_flags & 1 << ship) == 0) {
     log = (ScannerMessages *)(g_scanner_msg_queue + ship * 0x30c);
     crt_strncpy(log->text[log->next],text,0x32);
     ++log->next;
@@ -402,13 +402,13 @@ void scanner_add_message(int ship,char *text)
 void scanner_set_flag(int bit)
 
 {
-  *(uint *)&g_scanner_flags |= 1 << bit;
+  g_scanner_flags |= 1 << bit;
 }
 
 void scanner_clear_flag(int bit)
 
 {
-  *(uint *)&g_scanner_flags &= ~(1 << bit);
+  g_scanner_flags &= ~(1 << bit);
 }
 
 /** @brief Draws the last three messages of a ship and scrolls them on. */
@@ -433,13 +433,13 @@ void scanner_draw_messages(int ship_index)
     screen_mark_dirty(0x82,0x1b8,0x17f,0x1da);
     cpputils_fill_rect(0x82,0x1b8,0x17f,0x1da,0);
     if (*(signed char *)(*(int *)(queue + 0x308) * 0x33 + queue) != (signed char)'\0') {
-      screen_draw_string(0x82,0x1d0,(Menu *)(*(int *)(queue + 0x308) * 0x33 + queue));
+      screen_draw_string(0x82,0x1d0,*(int *)(queue + 0x308) * 0x33 + queue);
     }
     if (*(signed char *)(previous * 0x33 + queue) != (signed char)'\0') {
-      screen_draw_string(0x82,0x1c4,(Menu *)(previous * 0x33 + queue));
+      screen_draw_string(0x82,0x1c4,previous * 0x33 + queue);
     }
     if (*(signed char *)(before_previous * 0x33 + queue) != (signed char)'\0') {
-      screen_draw_string(0x82,0x1b8,(Menu *)(before_previous * 0x33 + queue));
+      screen_draw_string(0x82,0x1b8,before_previous * 0x33 + queue);
     }
     if ((int)(*(int *)(queue + 0x300) - g_game_clock) > 0) {
       wait = *(int *)(queue + 0x300) - g_game_clock;
@@ -452,9 +452,9 @@ void scanner_draw_messages(int ship_index)
     }
     if ((int)g_game_clock > *(int *)(queue + 0x300)) {
       *(int *)(queue + 0x308) = *(int *)(queue + 0x308) + 1;
-      if ((((*(int *)(queue + 0x308) == 0xf) && (*(int *)(queue + 0x304) == 0)) || (*(int *)(queue + 0x308) == *(int *)(queue + 0x304)))) {
+      if (((*(int *)(queue + 0x308) == 0xf) && (*(int *)(queue + 0x304) == 0)) || (*(int *)(queue + 0x308) == *(int *)(queue + 0x304))) {
         *(int *)(queue + 0x308) = *(int *)(queue + 0x308) + -1;
-        if ((*(int *)(queue + 0x308) < 0)) {
+        if (*(int *)(queue + 0x308) < 0) {
           *(int *)(queue + 0x308) = *(int *)(queue + 0x308) + 0xf;
         }
       }
@@ -475,7 +475,7 @@ void scanner_draw_number_cell(int *cell,undefined4 value,undefined4 color)
   crt_sprintf(cell[4],"%d",value);
   cpputils_fill_rect(*cell + 1,cell[1] + 1,cell[2],cell[3],color);
   if (cell[4] != 0) {
-    screen_draw_string(*cell + 1,cell[1] + 2,(Menu *)cell[4]);
+    screen_draw_string(*cell + 1,cell[1] + 2,cell[4]);
   }
   screen_mark_dirty(*cell + 1,cell[1] + 2,cell[2] + 1,cell[3] + 2);
   return;
@@ -490,7 +490,7 @@ void scanner_draw_text_cell(int *cell,Menu *text,undefined4 color)
 
 {
   cpputils_fill_rect(*cell + 1,cell[1] + 1,cell[2],cell[3],color);
-  if (text != (Menu *)0x0) {
+  if (text != 0x0) {
     screen_draw_string(*cell + 1,cell[1] + 2,text);
   }
   screen_mark_dirty(*cell + 1,cell[1] + 2,cell[2] + 1,cell[3] + 2);
@@ -575,8 +575,8 @@ void scanner_queue_ship_texts(void)
   char *end;
   int i;
 
-  for (i = 0; (uint)i < g_combat_state->ship_count; i++) {
-    ship = ((Combat *)g_combat_state)->ships[i];
+  for (i = 0; i < g_combat_state->ship_count; i++) {
+    ship = g_combat_state->ships[i];
     if (ship->talk != 0) {
       strcpy(text,ship->talk);
       line = text;
@@ -584,7 +584,7 @@ void scanner_queue_ship_texts(void)
         *end++ = 0;
         *end++ = 0;
         if (*line) {
-          scanner_add_message((unsigned long)ship->slot,line);
+          scanner_add_message(ship->slot,line);
         }
         while (*end == ' ') {
           *end++ = 0;
@@ -592,7 +592,7 @@ void scanner_queue_ship_texts(void)
         line = end;
       }
       if (*line) {
-        scanner_add_message((unsigned long)ship->slot,line);
+        scanner_add_message(ship->slot,line);
       }
     }
   }

@@ -134,7 +134,7 @@ NewwinsWindow *phasanim_open_beam_window(ScreenPoint *from,ScreenPoint *to)
   window = new("..\\movement\\phasanim.cpp",0x1b8) NewwinsWindow(&g_main_window,left - 1,top - 1,right + 1,bottom + 1,1);
   item.event = WIN_DRAW;
   item.arg = 0;
-  item.callback = (void *)tricord_draw_phaser_beam;
+  item.callback = tricord_draw_phaser_beam;
   newwins_add_item(window,&item);
   return window;
 }
@@ -331,7 +331,7 @@ void phasanim_draw_beam(PhaserBeam *beam, char defer_next_draw)
       screen_draw_scaled(beam->start_x,beam->start_y,beam->impact_images[(short)impact_frame], beam->impact_blend,0x80, -0x38, -0x30);
       screen_mark_dirty (beam->start_x + -0x38,beam->start_y + -0x30,beam->start_x + 0x38, beam->start_y + 0x30);
       screen_mark_dirty(beam->dirty_left,beam->dirty_top,beam->dirty_right,beam->dirty_bottom);
-      if (*(bool *)&defer_next_draw) {
+      if (defer_next_draw) {
         beam->skip_next_draw = 1;
       }
       ++beam->pulse;
@@ -353,8 +353,8 @@ void phasanim_draw_beam(PhaserBeam *beam, char defer_next_draw)
  *  @note [asm] DOS VA 0x42d34, 74 bytes. */
 PhaserBeam *phasanim_beam_dtor(PhaserBeam *self)
 {
-  self = (PhaserBeam *)((char *)screen_point_destructor((char *)self + 0x20,0) - 0x20);
-  self = (PhaserBeam *)((char *)screen_point_destructor((char *)self + 0x1c,0) - 0x1c);
+  self = (PhaserBeam *)(screen_point_destructor((char *)self + 0x20,0) - 0x20);
+  self = (PhaserBeam *)(screen_point_destructor((char *)self + 0x1c,0) - 0x1c);
   return self;
 }
 

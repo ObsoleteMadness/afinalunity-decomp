@@ -63,7 +63,7 @@ void cpputils_show_credits(char *text_res, char *audio_res)
   int draw_y;
   int skipped;
 
-  raw_text = (char *)resmgr_load(text_res, (SCRIPT *)&res_size);
+  raw_text = (char *)resmgr_load(text_res, &res_size);
   sample = 0;
   unused_flag = 0;
   sounds_load_ambient_track((char *)&g_ambient_track_name, 0, 0, 0);
@@ -134,11 +134,11 @@ void cpputils_show_credits(char *text_res, char *audio_res)
         tab_pos = crt_strchr(cur_line, '\t');
         if (tab_pos != 0) {
           *tab_pos = '\0';
-          screen_draw_text(indent_x + 10, draw_y, (Menu *)cur_line);
-          screen_draw_text(300, draw_y, (Menu *)(tab_pos + 1));
+          screen_draw_text(indent_x + 10, draw_y, cur_line);
+          screen_draw_text(300, draw_y, tab_pos + 1);
         }
         else {
-          screen_draw_text(indent_x + 10, draw_y, (Menu *)cur_line);
+          screen_draw_text(indent_x + 10, draw_y, cur_line);
         }
         draw_y += 0x15;
       }
@@ -150,7 +150,7 @@ void cpputils_show_credits(char *text_res, char *audio_res)
     }
     sound_free_sample(sample);
   }
-  univrtns_free_lines((Doab *)lines);
+  univrtns_free_lines(lines);
   screen_restore_text_state();
   mouse_show();
 }
@@ -169,7 +169,7 @@ uint cpputils_end_game(undefined4 speech_tag)
   g_bubble_position.bottom = 0x1c7;
   endgame_obj = object_find(0x5f0106);
   *(byte *)(endgame_obj + 1) |= 0x20;
-  talk_dispatch_line(0x5f, (Object *)0, 0, speech_tag, 0xffffffff, 0xffffffff, 0xffffffff);
+  talk_dispatch_line(0x5f, 0, 0, speech_tag, 0xffffffff, 0xffffffff, 0xffffffff);
   g_bubble_position = saved_bounds;
   do {
     menu_result = adminmnu_run(0);

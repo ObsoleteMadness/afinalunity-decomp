@@ -307,70 +307,70 @@ void fractal_shade_terrain(int texture)
   short red;
   short green;
 
-  for (color_index = 0; (short)color_index < 128; color_index++) {
-    palette[(short)color_index].red = *(unsigned char *)((short)color_index * 3 + texture + 0x184);
-    palette[(short)color_index].green = *(unsigned char *)((short)color_index * 3 + texture + 0x185);
-    palette[(short)color_index].blue = *(unsigned char *)((short)color_index * 3 + texture + 0x186);
+  for (color_index = 0; color_index < 128; color_index++) {
+    palette[color_index].red = *(unsigned char *)(color_index * 3 + texture + 0x184);
+    palette[color_index].green = *(unsigned char *)(color_index * 3 + texture + 0x185);
+    palette[color_index].blue = *(unsigned char *)(color_index * 3 + texture + 0x186);
   }
 
   // Sample 25 colors, then build two darker and two lighter copies.
-  for (color_index = 0; (short)color_index < 25; color_index++) {
-    red = palette[(short)color_index * 5 + 2].red;
-    green = palette[(short)color_index * 5 + 2].green;
-    blue = palette[(short)color_index * 5 + 2].blue;
-    fractal_set_color(texture, (short)(color_index + 50), (short)red, (short)green, (short)blue);
-    fractal_set_color(texture, (short)color_index,
-                  (short)((short)red * 2 / 4),
-                  (short)((short)green * 2 / 4),
-                  (short)((short)blue * 2 / 4));
-    fractal_set_color(texture, (short)(color_index + 25),
-                  (short)((short)red * 3 / 4),
-                  (short)((short)green * 3 / 4),
-                  (short)((short)blue * 3 / 4));
+  for (color_index = 0; color_index < 25; color_index++) {
+    red = palette[color_index * 5 + 2].red;
+    green = palette[color_index * 5 + 2].green;
+    blue = palette[color_index * 5 + 2].blue;
+    fractal_set_color(texture, color_index + 50, red, green, blue);
+    fractal_set_color(texture, color_index,
+                  red * 2 / 4,
+                  green * 2 / 4,
+                  blue * 2 / 4);
+    fractal_set_color(texture, color_index + 25,
+                  red * 3 / 4,
+                  green * 3 / 4,
+                  blue * 3 / 4);
     red_headroom = 255 - red;
     green_headroom = 255 - green;
     blue_headroom = 255 - blue;
-    fractal_set_color(texture, (short)(color_index + 100),
-                  (short)((short)red_headroom / 2 + (short)red),
-                  (short)((short)green_headroom / 2 + (short)green),
-                  (short)((short)blue_headroom / 2 + (short)blue));
-    fractal_set_color(texture, (short)(color_index + 75),
-                  (short)((short)red_headroom / 4 + (short)red),
-                  (short)((short)green_headroom / 4 + (short)green),
-                  (short)((short)blue_headroom / 4 + (short)blue));
+    fractal_set_color(texture, color_index + 100,
+                  red_headroom / 2 + red,
+                  green_headroom / 2 + green,
+                  blue_headroom / 2 + blue);
+    fractal_set_color(texture, color_index + 75,
+                  red_headroom / 4 + red,
+                  green_headroom / 4 + green,
+                  blue_headroom / 4 + blue);
   }
 
   output = *(unsigned char **)(texture + 0x304);
-  height_cursor = (const unsigned char *)terrain_height_map;
-  for (y = 0; (short)y < *(short *)(texture + 0xc); y++) {
-    for (x = 0; (short)x < *(short *)(texture + 0xa); x++) {
+  height_cursor = terrain_height_map;
+  for (y = 0; y < *(short *)(texture + 0xc); y++) {
+    for (x = 0; x < *(short *)(texture + 0xa); x++) {
       height = *height_cursor++;
-      height_band = (short)height * 24 / 255;
+      height_band = height * 24 / 255;
 
       // Wrap the two-pixel offset at each edge of the height map.
       step_x = 2;
-      if ((short)x >= (*(int *)(texture + 8) >> 16) - 2)
+      if (x >= (*(int *)(texture + 8) >> 16) - 2)
         step_x -= *(short *)(texture + 0xa);
       step_y = 2;
-      if ((short)y >= (*(int *)(texture + 0xa) >> 16) - 2)
+      if (y >= (*(int *)(texture + 0xa) >> 16) - 2)
         step_y -= *(short *)(texture + 0xc);
-      neighbor = terrain_height_map[((short)y + (short)step_y) * 256 + (short)x + (short)step_x];
+      neighbor = terrain_height_map[(y + step_y) * 256 + x + step_x];
 
-      if ((short)neighbor > (short)height + 14)
+      if (neighbor > height + 14)
         shade_band = 100;
-      else if ((short)neighbor > (short)height + 7)
+      else if (neighbor > height + 7)
         shade_band = 75;
-      else if ((short)neighbor < (short)height - 14)
+      else if (neighbor < height - 14)
         shade_band = 0;
-      else if ((short)neighbor < (short)height - 7)
+      else if (neighbor < height - 7)
         shade_band = 25;
       else
         shade_band = 50;
 
-      if ((short)height <= (int)g_terrain_flat_height)
+      if (height <= (int)g_terrain_flat_height)
         shade_band = 50;
       height_band += shade_band;
-      *output++ = (unsigned char)height_band;
+      *output++ = height_band;
     }
   }
 }
@@ -453,7 +453,7 @@ void fractal_erode_walk(int planet, short start_x, short start_y, short unused, 
   x = start_x;
   y = start_y;
   for (i = 0; i < steps; i++) {
-    if (((unsigned char *)g_fractal_map)[(y << 8) + x] >= 4)
+    if (g_fractal_map[(y << 8) + x] >= 4)
       g_fractal_map[(y << 8) + x] -= 4;
     r = rand();
     if ((short)(r & 1))
@@ -464,8 +464,8 @@ void fractal_erode_walk(int planet, short start_x, short start_y, short unused, 
       y++;
     else if ((short)(r & 8))
       y--;
-    x %= (unsigned short)g_fractal_width;
-    y %= (unsigned short)g_fractal_height;
+    x %= g_fractal_width;
+    y %= g_fractal_height;
   }
 }
 
@@ -505,9 +505,9 @@ void fractal_draw_craters(int planet)
     y = rand() & 0x7fff;
     depth = rand() & 0xff;
     radius = rand() & 0x1f;
-    x = (short)x % *(short *)(planet + 0xa);
-    y = (short)y % *(short *)(planet + 0xc);
-    fractal_crater(planet, (short)x, (short)y, (short)radius, (short)depth);
+    x = x % *(short *)(planet + 0xa);
+    y = y % *(short *)(planet + 0xc);
+    fractal_crater(planet, x, y, radius, depth);
   }
   awayteam_pump(1);
   count = rand() % 0x64;
@@ -516,9 +516,9 @@ void fractal_draw_craters(int planet)
     y = rand() & 0x7fff;
     depth = rand() & 0xff;
     radius = rand() & 0xf;
-    x = (short)x % *(short *)(planet + 0xa);
-    y = (short)y % *(short *)(planet + 0xc);
-    fractal_crater(planet, (short)x, (short)y, (short)radius, (short)depth);
+    x = x % *(short *)(planet + 0xa);
+    y = y % *(short *)(planet + 0xc);
+    fractal_crater(planet, x, y, radius, depth);
   }
   count = rand() % 0x4b0;
   for (i = 0; i < 0x4b0; i++) {
@@ -526,23 +526,23 @@ void fractal_draw_craters(int planet)
     y = rand() & 0x7fff;
     depth = (short)rand() & 0xff;
     radius = (short)(rand() % 8);
-    x = (short)x % *(short *)(planet + 0xa);
-    y = (short)y % *(short *)(planet + 0xc);
-    fractal_crater(planet, (short)x, (short)y, (short)radius, (short)depth);
+    x = x % *(short *)(planet + 0xa);
+    y = y % *(short *)(planet + 0xc);
+    fractal_crater(planet, x, y, radius, depth);
   }
   awayteam_pump(1);
   dst = *(unsigned char **)(planet + 0x308);
   src = (unsigned char *)g_fractal_map;
-  for (y = 0; (short)y < *(short *)(planet + 0xc); y++) {
-    for (x = 0; (short)x < *(short *)(planet + 0xa); x++) {
+  for (y = 0; y < *(short *)(planet + 0xc); y++) {
+    for (x = 0; x < *(short *)(planet + 0xa); x++) {
       here = *src++;
       dx = 2;
-      if ((short)x >= *(short *)(planet + 0xa) - 2)
+      if (x >= *(short *)(planet + 0xa) - 2)
         dx -= *(short *)(planet + 0xa);
       dy = 2;
-      if ((short)y >= *(short *)(planet + 0xc) - 2)
+      if (y >= *(short *)(planet + 0xc) - 2)
         dy -= *(short *)(planet + 0xc);
-      neighbour = ((unsigned char *)g_fractal_map)[(y + dy << 8) + x + dx];
+      neighbour = g_fractal_map[(y + dy << 8) + x + dx];
       rise = neighbour - here;
       if (rise > 0)
         rise >>= 1;
@@ -575,18 +575,18 @@ void fractal_blur_rows(int planet, unsigned char *dst)
       x1 = x + 2;
       if (x1 >= *(short *)(planet + 0xa))
         x1 -= *(short *)(planet + 0xa);
-      sum = ((unsigned char *)g_fractal_map)[(y << 8) + x1];
+      sum = g_fractal_map[(y << 8) + x1];
       x1--;
       if (x1 < 0)
         x1 += *(short *)(planet + 0xa);
-      sum += ((unsigned char *)g_fractal_map)[(y << 8) + x1];
+      sum += g_fractal_map[(y << 8) + x1];
       x1--;
       if (x1 < 0)
         x1 += *(short *)(planet + 0xa);
-      sum += ((unsigned char *)g_fractal_map)[x1 + (y << 8)];
+      sum += g_fractal_map[x1 + (y << 8)];
       if (x1 < 0)
         x1 += *(short *)(planet + 0xa);
-      sum += ((unsigned char *)g_fractal_map)[x1 + (y << 8)];
+      sum += g_fractal_map[x1 + (y << 8)];
       *out++ = sum >> 2;
     }
   }
@@ -608,13 +608,13 @@ void fractal_smooth(int planet, unsigned char *dst)
   for (y = 0; y < *(short *)(planet + 0xc) - 1; y++) {
     for (x = 0; x < *(short *)(planet + 0xa); x++) {
       x1 = x;
-      sum = ((unsigned char *)g_fractal_map)[(y << 8) + x1];
-      sum += ((unsigned char *)g_fractal_map)[(y << 8) + x1 + 0x100];
+      sum = g_fractal_map[(y << 8) + x1];
+      sum += g_fractal_map[(y << 8) + x1 + 0x100];
       x1++;
       if (x1 == *(short *)(planet + 0xa))
         x1 -= *(short *)(planet + 0xa);
-      sum += ((unsigned char *)g_fractal_map)[(y << 8) + x1];
-      sum += ((unsigned char *)g_fractal_map)[x1 + (y << 8) + 0x100];
+      sum += g_fractal_map[(y << 8) + x1];
+      sum += g_fractal_map[x1 + (y << 8) + 0x100];
       *out++ = sum >> 2;
     }
   }
@@ -765,8 +765,8 @@ void fractal_banded(int planet)
     y = crt_rand() & 0x7fff;
     height = crt_rand() & 0x7f;
     radius = crt_rand() & 7;
-    x = x % (int)*(short *)(planet + 0xa);
-    y = y % (int)*(short *)(planet + 0xc);
+    x = x % *(short *)(planet + 0xa);
+    y = y % *(short *)(planet + 0xc);
     fractal_mound(planet, x, y, radius, height);
   }
   fractal_blur_rows(planet, *(undefined1 **)(planet + 0x304));
@@ -852,7 +852,7 @@ void fractal_draw_clouds(int planet)
     green += t * fade / 7;
     t = 0xff - blue;
     blue += t * fade / 7;
-    fractal_set_color(planet, (short)i, (short)red, (short)green, (short)blue);
+    fractal_set_color(planet, i, red, green, blue);
   }
   dst = (unsigned char *)g_fractal_map;
   heights = *(unsigned char **)(planet + 0x304);
@@ -870,7 +870,7 @@ void fractal_draw_clouds(int planet)
       if ((rand() & 0x1f) < (cloud & 0x1f) && cloud < 0xe0)
         cloud += 0x20;
       cloud >>= 5;
-      *dst = (char)height + (char)cloud;
+      *dst = height + cloud;
       if (*dst == (unsigned char)0)
         *dst = 1;
       dst++;
@@ -1118,7 +1118,7 @@ void fractal_remap_surface(int planet)
         best = j;
       }
     }
-    map[i] = (unsigned char)best;
+    map[i] = best;
   }
   p = *(unsigned char **)(planet + 0x14) + 4;
   count = 0xa800;

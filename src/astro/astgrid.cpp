@@ -434,59 +434,59 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
   point_index = yz_start;
   lines = (yz_second - point_index) / 2;
   for (line_index = 0; line_index < lines; line_index++) {
-    screen_draw_line((int)(short)screen_point_get_x((Menu *)&screen_points[point_index]),
-                                 (int)(short)screen_point_get_y((Menu *)&screen_points[point_index]),
-                                 (int)(short)screen_point_get_x((Menu *)&screen_points[point_index + lines]),
-                                 (int)(short)screen_point_get_y((Menu *)&screen_points[point_index + lines]), 0x82);
+    screen_draw_line((short)screen_point_get_x(&screen_points[point_index]),
+                                 (short)screen_point_get_y(&screen_points[point_index]),
+                                 (short)screen_point_get_x(&screen_points[point_index + lines]),
+                                 (short)screen_point_get_y(&screen_points[point_index + lines]), 0x82);
     point_index++;
   }
   point_index = yz_second;
   lines = (xz_start - point_index) / 2;
   for (line_index = 0; line_index < lines; line_index++) {
-    screen_draw_line((int)(short)screen_point_get_x((Menu *)&screen_points[point_index]),
-                                 (int)(short)screen_point_get_y((Menu *)&screen_points[point_index]),
-                                 (int)(short)screen_point_get_x((Menu *)&screen_points[point_index + lines]),
-                                 (int)(short)screen_point_get_y((Menu *)&screen_points[point_index + lines]), 0x82);
+    screen_draw_line((short)screen_point_get_x(&screen_points[point_index]),
+                                 (short)screen_point_get_y(&screen_points[point_index]),
+                                 (short)screen_point_get_x(&screen_points[point_index + lines]),
+                                 (short)screen_point_get_y(&screen_points[point_index + lines]), 0x82);
     point_index++;
   }
   point_index = xy_start;
   lines = (xy_second - point_index) / 2;
   for (line_index = 0; line_index < lines; line_index++) {
-    screen_draw_line((int)(short)screen_point_get_x((Menu *)&screen_points[point_index]),
-                                 (int)(short)screen_point_get_y((Menu *)&screen_points[point_index]),
-                                 (int)(short)screen_point_get_x((Menu *)&screen_points[point_index + lines]),
-                                 (int)(short)screen_point_get_y((Menu *)&screen_points[point_index + lines]), 0x82);
+    screen_draw_line((short)screen_point_get_x(&screen_points[point_index]),
+                                 (short)screen_point_get_y(&screen_points[point_index]),
+                                 (short)screen_point_get_x(&screen_points[point_index + lines]),
+                                 (short)screen_point_get_y(&screen_points[point_index + lines]), 0x82);
     point_index++;
   }
   point_index = xy_second;
   lines = (yz_start - point_index) / 2;
   for (line_index = 0; line_index < lines; line_index++) {
-    screen_draw_line((int)(short)screen_point_get_x((Menu *)&screen_points[point_index]),
-                                 (int)(short)screen_point_get_y((Menu *)&screen_points[point_index]),
-                                 (int)(short)screen_point_get_x((Menu *)&screen_points[point_index + lines]),
-                                 (int)(short)screen_point_get_y((Menu *)&screen_points[point_index + lines]), 0x82);
+    screen_draw_line((short)screen_point_get_x(&screen_points[point_index]),
+                                 (short)screen_point_get_y(&screen_points[point_index]),
+                                 (short)screen_point_get_x(&screen_points[point_index + lines]),
+                                 (short)screen_point_get_y(&screen_points[point_index + lines]), 0x82);
     point_index++;
   }
   point_index = xz_start;
   lines = (xz_second - point_index) / 2;
   for (line_index = 0; line_index < lines; line_index++) {
-    screen_draw_line((int)(short)screen_point_get_x((Menu *)&screen_points[point_index]),
-                                 (int)(short)screen_point_get_y((Menu *)&screen_points[point_index]),
-                                 (int)(short)screen_point_get_x((Menu *)&screen_points[point_index + lines]),
-                                 (int)(short)screen_point_get_y((Menu *)&screen_points[point_index + lines]), 0x82);
+    screen_draw_line((short)screen_point_get_x(&screen_points[point_index]),
+                                 (short)screen_point_get_y(&screen_points[point_index]),
+                                 (short)screen_point_get_x(&screen_points[point_index + lines]),
+                                 (short)screen_point_get_y(&screen_points[point_index + lines]), 0x82);
     point_index++;
   }
   point_index = xz_second;
   lines = (xz_end - point_index) / 2;
   for (line_index = 0; line_index < lines; line_index++) {
-    screen_draw_line((int)(short)screen_point_get_x((Menu *)&screen_points[point_index]),
-                                 (int)(short)screen_point_get_y((Menu *)&screen_points[point_index]),
-                                 (int)(short)screen_point_get_x((Menu *)&screen_points[point_index + lines]),
-                                 (int)(short)screen_point_get_y((Menu *)&screen_points[point_index + lines]), 0x82);
+    screen_draw_line((short)screen_point_get_x(&screen_points[point_index]),
+                                 (short)screen_point_get_y(&screen_points[point_index]),
+                                 (short)screen_point_get_x(&screen_points[point_index + lines]),
+                                 (short)screen_point_get_y(&screen_points[point_index + lines]), 0x82);
     point_index++;
   }
   point_count = 0x24;
-  astgrid_draw_galaxy_bound_faces((char)0);
+  astgrid_draw_galaxy_bound_faces(0);
   outline_point = world_points;
   z = cell_z * 20 + 10;
   for (point_index = 0; point_index <= 8; point_index++) {
@@ -507,7 +507,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
     outline_point->z = z;
     outline_point++;
   }
-  astgrid_draw_projected_outline(point_count, (Menu *)world_points, (Menu *)screen_points, clip_rect, 0xc4, 0xc2);
+  astgrid_draw_projected_outline(point_count, world_points, screen_points, clip_rect, 0xc4, 0xc2);
   outline_point = world_points;
   for (point_index = 0; point_index <= 8; point_index++) {
     outline_point->x = point_index * 20;
@@ -527,7 +527,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
     outline_point->z = z;
     outline_point++;
   }
-  astgrid_draw_projected_outline(point_count, (Menu *)world_points, (Menu *)screen_points, clip_rect, 0xc4, 0xc2);
+  astgrid_draw_projected_outline(point_count, world_points, screen_points, clip_rect, 0xc4, 0xc2);
   outline_point = world_points;
   y = (unsigned short)(cell_y * 20 + 10);
   for (point_index = 0; point_index <= 8; point_index++) {
@@ -548,7 +548,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
     outline_point->z = point_index * 20;
     outline_point++;
   }
-  astgrid_draw_projected_outline(point_count, (Menu *)world_points, (Menu *)screen_points, clip_rect, 0xa4, 0xa2);
+  astgrid_draw_projected_outline(point_count, world_points, screen_points, clip_rect, 0xa4, 0xa2);
   outline_point = world_points;
   for (point_index = 0; point_index <= 8; point_index++) {
     outline_point->x = point_index * 20;
@@ -568,7 +568,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
     outline_point->z = 0xa0;
     outline_point++;
   }
-  astgrid_draw_projected_outline(point_count, (Menu *)world_points, (Menu *)screen_points, clip_rect, 0xa4, 0xa2);
+  astgrid_draw_projected_outline(point_count, world_points, screen_points, clip_rect, 0xa4, 0xa2);
   outline_point = world_points;
   x = cell_x * 20 + 10;
   for (point_index = 0; point_index <= 8; point_index++) {
@@ -589,7 +589,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
     outline_point->z = point_index * 20;
     outline_point++;
   }
-  astgrid_draw_projected_outline(point_count, (Menu *)world_points, (Menu *)screen_points, clip_rect, 0xd5, 0xd7);
+  astgrid_draw_projected_outline(point_count, world_points, screen_points, clip_rect, 0xd5, 0xd7);
   outline_point = world_points;
   for (point_index = 0; point_index <= 8; point_index++) {
     outline_point->x = x;
@@ -609,7 +609,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
     outline_point->z = 0xa0;
     outline_point++;
   }
-  astgrid_draw_projected_outline(point_count, (Menu *)world_points, (Menu *)screen_points, clip_rect, 0xd5, 0xd7);
+  astgrid_draw_projected_outline(point_count, world_points, screen_points, clip_rect, 0xd5, 0xd7);
   util_free(screen_points);
   util_free(world_points);
 }
@@ -628,9 +628,9 @@ void astgrid_set_view(undefined4 azimuth_degrees,undefined4 elevation_degrees,un
   short azimuth;
   short elevation;
 
-  azimuth = (short)(((int)(short)azimuth_degrees << 0xe) / 0x168);
-  elevation = (short)(((int)(short)elevation_degrees << 0xe) / 0x168);
-  fractal_euler_matrix((int)azimuth,(int)elevation,0,(float *)(&g_astgrid_view_matrix));
+  azimuth = ((short)azimuth_degrees << 0xe) / 0x168;
+  elevation = ((short)elevation_degrees << 0xe) / 0x168;
+  fractal_euler_matrix(azimuth,elevation,0,(float *)(&g_astgrid_view_matrix));
   *(GridOrigin *)&g_astgrid_origin_x = *(GridOrigin *)world_origin;
   screen_point_assign(&g_astgrid_screen_center,screen_center);
   *(undefined4 *)&g_astgrid_view_distance = view_distance;
@@ -646,19 +646,19 @@ void astgrid_renderpoints_transformed_buffer(int count, Menu *world_pts, Menu *s
   int idx;
 
   scale = 0x20;
-  rotated = (Menu *)0;
+  rotated = 0;
   rotated = (Menu *)(util_alloc_zeroed_b(count * 0xc, "..\\astro\\astgrid.cpp", 0x308));
-  if (rotated == (Menu *)0) {
+  if (rotated == 0) {
     sttng_fatal_error(6, "RENDERPOINTS() - TRANSFORMED BUFFER", config_error_exit_code());
   }
   for (idx = 0; (short)idx < count; idx++) {
-    view_pt[0] = (float)(scale * (*(short *)((char *)world_pts + (short)idx * 0xc) - (int)g_astgrid_origin_x));
-    view_pt[1] = (float)(scale * ((int)g_astgrid_origin_y - (*(int *)((unsigned short *)((char *)world_pts + 2) + (short)idx * 6) >> 0x10)));
-    view_pt[2] = (float)(scale * ((((int *)((char *)world_pts + 6))[(short)idx * 3] >> 0x10) - (int)g_astgrid_origin_z));
+    view_pt[0] = scale * (*(short *)((char *)world_pts + (short)idx * 0xc) - (int)g_astgrid_origin_x);
+    view_pt[1] = scale * ((int)g_astgrid_origin_y - (*(int *)((unsigned short *)((char *)world_pts + 2) + (short)idx * 6) >> 0x10));
+    view_pt[2] = scale * ((((int *)((char *)world_pts + 6))[(short)idx * 3] >> 0x10) - (int)g_astgrid_origin_z);
     fractal_vec_mul_matrix((char *)rotated + (short)idx * 0xc, view_pt, &g_astgrid_view_matrix);
   }
   astgrid_project_rotated_points(count, rotated, screen_pts);
-  if (rotated != (Menu *)0) {
+  if (rotated != 0) {
     util_free(rotated);
   }
 }
@@ -677,9 +677,9 @@ void astgrid_project(undefined4 world_x, undefined4 world_y, undefined4 world_z,
   int scale;
 
   scale = 0x20;
-  view[0] = (float)(((short)world_x - (int)g_astgrid_origin_x) * scale);
-  view[1] = (float)(((int)g_astgrid_origin_y - (short)world_y) * scale);
-  view[2] = (float)(((short)world_z - (int)g_astgrid_origin_z) * scale);
+  view[0] = ((short)world_x - (int)g_astgrid_origin_x) * scale;
+  view[1] = ((int)g_astgrid_origin_y - (short)world_y) * scale;
+  view[2] = ((short)world_z - (int)g_astgrid_origin_z) * scale;
   fractal_vec_mul_matrix(&rotated, view, &g_astgrid_view_matrix);
   astgrid_project_rotated_points(1, (Menu *)&rotated, screen_point);
 }
@@ -693,9 +693,9 @@ void astgrid_project_with_depth(int world_x, int world_y, int world_z, Menu *scr
   int scale;
 
   scale = 0x20;
-  view[0] = (float)((world_x - (int)g_astgrid_origin_x) * scale);
-  view[1] = (float)(((int)g_astgrid_origin_y - world_y) * scale);
-  view[2] = (float)((world_z - (int)g_astgrid_origin_z) * scale);
+  view[0] = (world_x - (int)g_astgrid_origin_x) * scale;
+  view[1] = ((int)g_astgrid_origin_y - world_y) * scale;
+  view[2] = (world_z - (int)g_astgrid_origin_z) * scale;
   fractal_vec_mul_matrix(&rotated, view, &g_astgrid_view_matrix);
   *depth_bits = *(undefined4 *)&rotated.z;
   astgrid_project_rotated_points(1, (Menu *)&rotated, screen_point);
@@ -724,11 +724,11 @@ void astgrid_project_rotated_points(int point_count, Menu *rotated_points, Menu 
   focal = 32.0f;
   scale = focal * g_astgrid_focal_scale;
   for (i = 0; i < point_count; i++) {
-    depth = (float)*(int *)&g_astgrid_view_distance * focal + scale + ((AstVec3 *)rotated_points)[i].z;
-    screen_x = (short)screen_point_get_x((Menu * ) & g_astgrid_screen_center) + (short)(scale * ((AstVec3 * )rotated_points)[i].x / depth);
-    screen_y = (short)(scale * ((AstVec3 *)rotated_points)[i].y / depth) + (short)screen_point_get_y((Menu *)&g_astgrid_screen_center);
-    screen_point_set_x((char *)screen_points + i * 4, (short)screen_x);
-    screen_point_set_y((char *)screen_points + i * 4, (short)screen_y);
+    depth = *(int *)&g_astgrid_view_distance * focal + scale + ((AstVec3 *)rotated_points)[i].z;
+    screen_x = screen_point_get_x(& g_astgrid_screen_center) + (short)(scale * ((AstVec3 * )rotated_points)[i].x / depth);
+    screen_y = (short)(scale * ((AstVec3 *)rotated_points)[i].y / depth) + screen_point_get_y(&g_astgrid_screen_center);
+    screen_point_set_x((char *)screen_points + i * 4, screen_x);
+    screen_point_set_y((char *)screen_points + i * 4, screen_y);
   }
 }
 
@@ -746,8 +746,8 @@ void astgrid_point_along_line(int *out_x, int *out_y, int *out_z, short radius, 
   dy = y2 - y1;
   dx = x2 - x1;
   int dz = z2 - z1;
-  azim = (short)fractal_atan2(dx, dz);
-  elev = (short)fractal_atan2(dy, dz);
+  azim = fractal_atan2(dx, dz);
+  elev = fractal_atan2(dy, dz);
   if (elev == 0 || elev == 0x1000) {
     ;
   }
@@ -770,7 +770,7 @@ void astgrid_point_along_line(int *out_x, int *out_y, int *out_z, short radius, 
   {
     float vec[3];
 
-    fractal_sphere_point(vec, (int)radius, (int)azim, (int)elev);
+    fractal_sphere_point(vec, radius, azim, elev);
     if (dy < 0) {
       if (vec[2] > 0.0f) {
         vec[2] *= -1.0f;
@@ -781,9 +781,9 @@ void astgrid_point_along_line(int *out_x, int *out_y, int *out_z, short radius, 
         vec[1] *= -1.0f;
       }
     }
-    *out_x = (int)vec[0];
-    *out_y = (int)vec[2];
-    *out_z = (int)vec[1];
+    *out_x = vec[0];
+    *out_y = vec[2];
+    *out_z = vec[1];
   }
 }
 
@@ -845,40 +845,40 @@ void astgrid_draw_galaxy_bound_faces(char draw_far_faces)
   astgrid_renderpoints_transformed_buffer(8, (Menu *)galaxy_bounds, (Menu *)projected);
 
   // Keep each face's four corners in winding order.
-  screen_point_assign((undefined2 *)&faces[0][0], (Menu *)&projected[0]);
-  screen_point_assign((undefined2 *)&faces[0][1], (Menu *)&projected[1]);
-  screen_point_assign((undefined2 *)&faces[0][2], (Menu *)&projected[2]);
-  screen_point_assign((undefined2 *)&faces[0][3], (Menu *)&projected[3]);
-  screen_point_assign((undefined2 *)&faces[1][0], (Menu *)&projected[7]);
-  screen_point_assign((undefined2 *)&faces[1][1], (Menu *)&projected[6]);
-  screen_point_assign((undefined2 *)&faces[1][2], (Menu *)&projected[5]);
-  screen_point_assign((undefined2 *)&faces[1][3], (Menu *)&projected[4]);
-  screen_point_assign((undefined2 *)&faces[2][0], (Menu *)&projected[1]);
-  screen_point_assign((undefined2 *)&faces[2][1], (Menu *)&projected[5]);
-  screen_point_assign((undefined2 *)&faces[2][2], (Menu *)&projected[6]);
-  screen_point_assign((undefined2 *)&faces[2][3], (Menu *)&projected[2]);
-  screen_point_assign((undefined2 *)&faces[3][0], (Menu *)&projected[0]);
-  screen_point_assign((undefined2 *)&faces[3][1], (Menu *)&projected[3]);
-  screen_point_assign((undefined2 *)&faces[3][2], (Menu *)&projected[7]);
-  screen_point_assign((undefined2 *)&faces[3][3], (Menu *)&projected[4]);
-  screen_point_assign((undefined2 *)&faces[4][0], (Menu *)&projected[4]);
-  screen_point_assign((undefined2 *)&faces[4][1], (Menu *)&projected[5]);
-  screen_point_assign((undefined2 *)&faces[4][2], (Menu *)&projected[1]);
-  screen_point_assign((undefined2 *)&faces[4][3], (Menu *)&projected[0]);
-  screen_point_assign((undefined2 *)&faces[5][0], (Menu *)&projected[3]);
-  screen_point_assign((undefined2 *)&faces[5][1], (Menu *)&projected[2]);
-  screen_point_assign((undefined2 *)&faces[5][2], (Menu *)&projected[6]);
-  screen_point_assign((undefined2 *)&faces[5][3], (Menu *)&projected[7]);
+  screen_point_assign((undefined2 *)&faces[0][0], &projected[0]);
+  screen_point_assign((undefined2 *)&faces[0][1], &projected[1]);
+  screen_point_assign((undefined2 *)&faces[0][2], &projected[2]);
+  screen_point_assign((undefined2 *)&faces[0][3], &projected[3]);
+  screen_point_assign((undefined2 *)&faces[1][0], &projected[7]);
+  screen_point_assign((undefined2 *)&faces[1][1], &projected[6]);
+  screen_point_assign((undefined2 *)&faces[1][2], &projected[5]);
+  screen_point_assign((undefined2 *)&faces[1][3], &projected[4]);
+  screen_point_assign((undefined2 *)&faces[2][0], &projected[1]);
+  screen_point_assign((undefined2 *)&faces[2][1], &projected[5]);
+  screen_point_assign((undefined2 *)&faces[2][2], &projected[6]);
+  screen_point_assign((undefined2 *)&faces[2][3], &projected[2]);
+  screen_point_assign((undefined2 *)&faces[3][0], &projected[0]);
+  screen_point_assign((undefined2 *)&faces[3][1], &projected[3]);
+  screen_point_assign((undefined2 *)&faces[3][2], &projected[7]);
+  screen_point_assign((undefined2 *)&faces[3][3], &projected[4]);
+  screen_point_assign((undefined2 *)&faces[4][0], &projected[4]);
+  screen_point_assign((undefined2 *)&faces[4][1], &projected[5]);
+  screen_point_assign((undefined2 *)&faces[4][2], &projected[1]);
+  screen_point_assign((undefined2 *)&faces[4][3], &projected[0]);
+  screen_point_assign((undefined2 *)&faces[5][0], &projected[3]);
+  screen_point_assign((undefined2 *)&faces[5][1], &projected[2]);
+  screen_point_assign((undefined2 *)&faces[5][2], &projected[6]);
+  screen_point_assign((undefined2 *)&faces[5][3], &projected[7]);
 
   // Test the projected winding before drawing the requested side of the cube.
   for (face_index = 0; face_index < 6; face_index++) {
     char facing_away;
-    first_x = (float)faces[face_index][0].get_x();
-    first_y = (float)faces[face_index][0].get_y();
-    second_x = (float)faces[face_index][1].get_x();
-    second_y = (float)faces[face_index][1].get_y();
-    third_x = (float)faces[face_index][2].get_x();
-    third_y = (float)faces[face_index][2].get_y();
+    first_x = faces[face_index][0].get_x();
+    first_y = faces[face_index][0].get_y();
+    second_x = faces[face_index][1].get_x();
+    second_y = faces[face_index][1].get_y();
+    third_x = faces[face_index][2].get_x();
+    third_y = faces[face_index][2].get_y();
     if (faces[face_index][2].get_x() > faces[face_index][1].get_x()) {
       crossing_y = ((first_x - second_x) / (third_x - second_x)) * (third_y - second_y) + second_y;
       if (crossing_y > first_y) {
@@ -905,11 +905,11 @@ void astgrid_draw_galaxy_bound_faces(char draw_far_faces)
     }
     if (facing_away == draw_far_faces) {
       for (edge_index = 0; edge_index < 4; ++edge_index) {
-        first_x = (float)faces[face_index][edge_index].get_x();
-        first_y = (float)faces[face_index][edge_index].get_y();
-        second_x = (float)faces[face_index][(edge_index + 1) % 4].get_x();
-        second_y = (float)faces[face_index][(edge_index + 1) % 4].get_y();
-        screen_draw_line((int)first_x, (int)first_y, (int)second_x, (int)second_y, (int)(short)edge_color);
+        first_x = faces[face_index][edge_index].get_x();
+        first_y = faces[face_index][edge_index].get_y();
+        second_x = faces[face_index][(edge_index + 1) % 4].get_x();
+        second_y = faces[face_index][(edge_index + 1) % 4].get_y();
+        screen_draw_line((int)first_x, (int)first_y, (int)second_x, (int)second_y, (short)edge_color);
       }
     }
   }
@@ -932,6 +932,6 @@ void astgrid_draw_centered_text(undefined4 center_x,undefined4 y,Menu *label)
   uint label_width;
   
   label_width = text_pixel_width(label,1000);
-  screen_draw_text((int)(short)center_x - (int)label_width / 2,(int)(short)y,label);
+  screen_draw_text((short)center_x - (int)label_width / 2,(short)y,label);
   return;
 }

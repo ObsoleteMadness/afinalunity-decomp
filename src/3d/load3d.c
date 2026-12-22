@@ -423,9 +423,9 @@ Model *model_load(char *name)
     sttng3d_read(m, size);
     sttng3d_close();
     model_add(m, name);
-    m->polys = (ModelPoly *)((char *)m->polys + (int)m);
+    m->polys = (char *)m->polys + (int)m;
     m->palette = 0;
-    m->blocks = (void **)((char *)m->blocks + (int)m);
+    m->blocks = (char *)m->blocks + (int)m;
     count = m->count;
     if (count < 0) {
         b = m->blocks;
@@ -658,7 +658,7 @@ void materials_free(Material *mats, int count)
 /** @brief The bitmap of a model's material i.  @note DOS VA 0xbb230 [asm]. */
 Bitmap *model_material_bitmap(Model *m, int i)
 {
-    return ((Material *)m->materials)[i].bitmap;
+    return m->materials[i].bitmap;
 }
 
 /** @brief Give a model's material i the texture t (sharing it by path) if the material is textured.
@@ -667,7 +667,7 @@ int model_material_set_texture(Model *m, Texture *t, int i)
 {
     Material *mt;
 
-    mt = &((Material *)m->materials)[i];
+    mt = &m->materials[i];
     if (mt->bitmap == 0)
         return 1;
     if (!texture_share(t->path, mt))
@@ -791,7 +791,7 @@ void model_flag_set(Model *m, int i)
             f[i] = 1;
         }
     } else if (i < n && i >= 0) {
-        f = (char *)m->blocks;
+        f = m->blocks;
         f[i] = 1;
     }
 }
@@ -811,7 +811,7 @@ void model_flag_clear(Model *m, int i)
             f[i] = 1;
         }
     } else if (i < n && i >= 0) {
-        f = (char *)m->blocks;
+        f = m->blocks;
         f[i] = 0;
     }
 }
@@ -952,7 +952,7 @@ void model_draw(Model *m, int flags)
         lib3d_memset(skip, 0, n);
         model_commands_run(b, 1);
     } else {
-        skip = (char *)m->blocks;
+        skip = m->blocks;
     }
     p = m->polys;
     g_part_materials = m->materials;
@@ -975,7 +975,7 @@ void model_draw(Model *m, int flags)
                 g_part_p20 = p->opt[4];
                 g_part_planes = p->opt[6];
                 part_cull(p);
-                mesh_transform_used((Mesh *)p);
+                mesh_transform_used(p);
                 part_draw(p);
                 break;
             }
@@ -1275,7 +1275,7 @@ void part_draw(ModelPoly *p)
                 mode = hi | 3;
             case 3:
                 if (!(fl & 0xb00)) {
-                    src = (void *)mat->base_colour;
+                    src = mat->base_colour;
                     if (fl & 0x4000) {
                         while (k-- != 0) {
                             i = *f++;
@@ -1330,11 +1330,11 @@ void part_draw(ModelPoly *p)
             case 0:
                 if (fl & 0x100) {
                     if (fl & 0x4000)
-                        src = (void *)mat->base_colour;
+                        src = mat->base_colour;
                     else
                         {
                         DEPTH_FADE(fade, g_xverts[*f].cam.v);
-                        src = (void *)fog_mix(fade, mat->base_colour);
+                        src = fog_mix(fade, mat->base_colour);
                     }
                 } else {
                     if (c == 2) {
@@ -1345,11 +1345,11 @@ void part_draw(ModelPoly *p)
                     } else
                         light = light_colour(nrm, mat->base_colour);
                     if (fl & 0x4000)
-                        src = (void *)light;
+                        src = light;
                     else
                         {
                         DEPTH_FADE(fade, g_xverts[*f].cam.v);
-                        src = (void *)fog_mix(fade, light);
+                        src = fog_mix(fade, light);
                     }
                 }
                 while (k-- != 0) {
@@ -1433,7 +1433,7 @@ void poly_flush(int n)
         mode = 3;
     case 3:
         if (!(g_part_flags & 0xb00)) {
-            src = (void *)g_poly_colour;
+            src = g_poly_colour;
             if (g_part_flags & 0x4000)
                 mode = 7;
             break;
@@ -1449,18 +1449,18 @@ void poly_flush(int n)
     case 0:
         if (g_part_flags & 0x100) {
             if (g_part_flags & 0x4000)
-                src = (void *)g_poly_colour;
+                src = g_poly_colour;
             else {
                 DEPTH_FADE(fade, g_clip_verts[0].p.v);
-                src = (void *)fog_mix(fade, g_poly_colour);
+                src = fog_mix(fade, g_poly_colour);
             }
         } else {
             g_poly_colour = light_colour(g_part_normals, g_poly_colour);
             if (g_part_flags & 0x4000)
-                src = (void *)g_poly_colour;
+                src = g_poly_colour;
             else {
                 DEPTH_FADE(fade, g_clip_verts[0].p.v);
-                src = (void *)fog_mix(fade, g_poly_colour);
+                src = fog_mix(fade, g_poly_colour);
             }
         }
         break;

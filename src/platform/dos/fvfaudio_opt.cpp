@@ -357,7 +357,7 @@ int fvf_set_video_mode(FvfVideoParams *params)
         if (bank == 0)
             return 1;
     }
-    switch ((word)params->bpp) {
+    switch (params->bpp) {
     case 8:
         g_fvf_settings.format = 0;
         g_fvf_use_palette = 1;
@@ -381,7 +381,7 @@ int fvf_set_video_mode(FvfVideoParams *params)
     g_fvf_settings.bank = (void (*)(void))params->blit_callback;
     if (g_fvf_settings.bank == 0)
         g_fvf_settings.bank = bank;
-    params->blit_callback = (void *)g_fvf_settings.bank;
+    params->blit_callback = g_fvf_settings.bank;
     g_fvf_settings.stride = params->stride;
     if (g_fvf_settings.format == 6)
         g_fvf_settings.format = 5;
@@ -416,7 +416,7 @@ short fvf_audio_create_ring(void)
     lock_data_region(g_fvf_ring, g_fvf_ring_bytes);
     g_fvf_blocks_played = 0;
     g_fvf_sample->dwSampleSize = AudioBlockSamples;
-    g_fvf_sample->lpSamplePtr = (LPSTR)g_fvf_ring;
+    g_fvf_sample->lpSamplePtr = g_fvf_ring;
     g_fvf_sample->lpCallback = (void (__far __cdecl *)(WORD, WORD, WORD))fvf_audio_callback;
     g_fvf_ring_write = 0;
     g_fvf_ring_read = 0;
@@ -445,7 +445,7 @@ void fvf_audio_open(void)
         g_fvf_bytes_per_frame = 22050 / 15 * 2;
     }
     fvf_audio_set_sample(g_movie_sound_driver, &g_fvf_sos_sample);
-    g_fvf_audio_state = fvf_audio_create_ring() == 1 ? (int)AudioOff : (int)AudioReady;
+    g_fvf_audio_state = fvf_audio_create_ring() == 1 ? AudioOff : (int)AudioReady;
 }
 
 /** @brief Start playing the ring at the master sound volume.
@@ -657,7 +657,7 @@ void __far __pascal fvf_audio_callback(void)
             offset *= 2;
             count *= 2;
         }
-        g_fvf_sample->lpSamplePtr = (LPSTR)(g_fvf_ring + offset);
+        g_fvf_sample->lpSamplePtr = g_fvf_ring + offset;
         g_fvf_sample->dwSampleSize = count;
         sosDIGIContinueSample(g_fvf_driver, g_fvf_sample_handle, (_SOS_START_SAMPLE __far *)g_fvf_sample);
     }
@@ -864,7 +864,7 @@ void fvf_sync_frames(void)
     int due;
 
     if (g_fvf_ring)
-        due = (dword)sosDIGIGetBytesProcessed(g_fvf_driver, g_fvf_sample_handle) / g_fvf_bytes_per_frame - g_fvf_frame_count;
+        due = sosDIGIGetBytesProcessed(g_fvf_driver, g_fvf_sample_handle) / g_fvf_bytes_per_frame - g_fvf_frame_count;
     else
         due = (g_game_clock - g_fvf_start_clock) * 15 / 0x123 - g_fvf_frame_count;
     if (due > 0)

@@ -27,8 +27,8 @@ struct Coord2 { short x, y; };
 /** @brief Fills a Coord2. [dec] 0x50b28 */
 Coord2 *astromap_coord2_init(Coord2 *self, int x, int y)
 {
-  self->x = (short)x;
-  self->y = (short)y;
+  self->x = x;
+  self->y = y;
   return self;
 }
 
@@ -38,18 +38,18 @@ struct Coord3 { short x, y, z; };
 /** @brief Fills a Coord3 (first kind).  [dec] 0x51e4c */
 void astromap_coord3a_init(Coord3 *self, int x, int y, int z)
 {
-  self->x = (short)x;
-  self->y = (short)y;
-  self->z = (short)z;
+  self->x = x;
+  self->y = y;
+  self->z = z;
 }
 
 /** @brief Fills a Coord3 (second kind, at +6 of a position record).  [dec] 0x51ed8
  *  The compiler emits it separately from the first kind, so it is a distinct class in the original. */
 void astromap_coord3b_init(Coord3 *self, int x, int y, int z)
 {
-  self->x = (short)x;
-  self->y = (short)y;
-  self->z = (short)z;
+  self->x = x;
+  self->y = y;
+  self->z = z;
 }
 
 /** A star-chart position record, 0x1c bytes: two Coord3 (+0, +6), a dword at +0xc, and five counters.  [dec] */
@@ -96,12 +96,12 @@ void astromap_pos_clear(AstroPos *self)
   self->unused_16 = 0;
   self->unused_18 = 0;
   self->unused_1a = 0;
-  self->a[0] = (short)0xffff;
-  self->a[1] = (short)0xffff;
-  self->a[2] = (short)0xffff;
-  self->a[3] = (short)0xffff;
-  self->a[4] = (short)0xffff;
-  self->a[5] = (short)0xffff;
+  self->a[0] = 0xffff;
+  self->a[1] = 0xffff;
+  self->a[2] = 0xffff;
+  self->a[3] = 0xffff;
+  self->a[4] = 0xffff;
+  self->a[5] = 0xffff;
   self->extra = 0xffffffff;
 }
 
@@ -113,11 +113,11 @@ void astromap_pos_clear_at2(char *p)
   *(short *)(p + 0x16) = 0;
   *(short *)(p + 0x18) = 0;
   *(short *)(p + 0x1a) = 0;
-  *(short *)(p + 2) = (short)0xffff;
-  *(short *)(p + 4) = (short)0xffff;
-  *(short *)(p + 6) = (short)0xffff;
-  *(short *)(p + 8) = (short)0xffff;
-  *(short *)(p + 10) = (short)0xffff;
+  *(short *)(p + 2) = 0xffff;
+  *(short *)(p + 4) = 0xffff;
+  *(short *)(p + 6) = 0xffff;
+  *(short *)(p + 8) = 0xffff;
+  *(short *)(p + 10) = 0xffff;
   *(long *)(p + 0xc) = 0xffffffff;
 }
 
@@ -129,10 +129,10 @@ void astromap_pos_clear_at4(char *p)
   *(short *)(p + 0x16) = 0;
   *(short *)(p + 0x18) = 0;
   *(short *)(p + 0x1a) = 0;
-  *(short *)(p + 4) = (short)0xffff;
-  *(short *)(p + 6) = (short)0xffff;
-  *(short *)(p + 8) = (short)0xffff;
-  *(short *)(p + 10) = (short)0xffff;
+  *(short *)(p + 4) = 0xffff;
+  *(short *)(p + 6) = 0xffff;
+  *(short *)(p + 8) = 0xffff;
+  *(short *)(p + 10) = 0xffff;
   *(long *)(p + 0xc) = 0xffffffff;
 }
 
@@ -181,12 +181,12 @@ AstroDesc *astromap_desc_init(AstroDesc *self, int name, int p3, int p4, int p5,
   self->to = *(Int3 *)&p6;
   self->type_value = p9;
   self->unused_1c = p10;
-  self->sector = (short)p11;
-  self->kind = (char)p12;
-  self->system = (short)p13;
-  self->planet = (short)p14;
-  self->flag = (char)p15;
-  self->unused_24 = (char)p16;
+  self->sector = p11;
+  self->kind = p12;
+  self->system = p13;
+  self->planet = p14;
+  self->flag = p15;
+  self->unused_24 = p16;
   return self;
 }
 
@@ -263,7 +263,7 @@ void astromap_remap_image(short *image, signed char *palette, int count, int fir
         best = j;
       }
     }
-    map[i + first] = (unsigned char)best;
+    map[i + first] = best;
   }
   q = image;
   width = *q++;
@@ -377,7 +377,7 @@ Menu *astromap_build_system_images(AstroSystem *system)
   *star_dimensions++ = 100;
   *star_dimensions = 100;
   image->radius = astromap_star_radii[(*(int *)((char *)system + 0x22) >> 16) / 10];
-  int star_radius_variation = (int)crt_rand() % 0x140;
+  int star_radius_variation = crt_rand() % 0x140;
   star_radius_variation += 0x348;
   image->radius = image->radius * star_radius_variation / 1000;
   MrgFile *stars_archive = new ("..\\astro\\astromap.cpp", 0xf4) MrgFile("bstars.mrg");
@@ -385,13 +385,13 @@ Menu *astromap_build_system_images(AstroSystem *system)
       (*(int *)((char *)system + 0x22) >> 16) / 10 > 6) {
     sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
   }
-  int *star_picture = (int *)resmgr_entry_ptr((int)stars_archive, (short)((*(int *)((char *)system + 0x22) >> 16) / 10));
+  int *star_picture = (int *)resmgr_entry_ptr(stars_archive, (short)((*(int *)((char *)system + 0x22) >> 16) / 10));
   memcpy(image->bitmap, star_picture, 0x2714);
   delete stars_archive;
   screen_draw_image(0, 0, image->bitmap);
   screen_mark_dirty(0, 0, 0x78, 0x78);
   screen_update_frame();
-  Menu *palette = (Menu *)resmgr_load((undefined4)"STANDARD.PAL", (SCRIPT *)resource_size_unused());
+  Menu *palette = (Menu *)resmgr_load((undefined4)"STANDARD.PAL", resource_size_unused());
   astromap_remap_image(image->bitmap, (signed char *)palette, 0x80, 0x80);
   resmgr_free(palette);
   screen_draw_image(0, 0, image->bitmap);
@@ -401,7 +401,7 @@ Menu *astromap_build_system_images(AstroSystem *system)
   sector_index = system->pos.y * 8 + system->pos.x + system->pos.z * 0x40;
   system->name = 0;
   *(int *)((char *)system + 0x34) = 0;
-  universe_gen_planets((int)system, sector_index);
+  universe_gen_planets(system, sector_index);
   fractal_alloc_surface(&g_globe_gen_params);
   for (planet_index = 0; planet_index < system->planet_count; planet_index++) {
     planet = &system->planets[planet_index];
@@ -412,7 +412,7 @@ Menu *astromap_build_system_images(AstroSystem *system)
     *planet_dimensions = 0x78;
     int planet_distance = planet->pos.z * 3600 + planet->pos.y * 60 + planet->pos.x;
     planet_distance *= 300;
-    int planet_angle = (int)crt_rand() % 360;
+    int planet_angle = crt_rand() % 360;
     if (((planet_angle == 0 || planet_angle == 90) || planet_angle == 180) || planet_angle == 270) {
       planet_angle++;
     }
@@ -434,17 +434,17 @@ Menu *astromap_build_system_images(AstroSystem *system)
       image->position.y = (long)(planet_distance * -sin(planet_angle * 3.1415962 / 180.0));
     }
     image->radius = astromap_body_radii[(*(int *)((char *)planet + 0x21) >> 24)];
-    int planet_radius_variation = (int)crt_rand() % 500;
+    int planet_radius_variation = crt_rand() % 500;
     planet_radius_variation += 750;
     image->radius = image->radius * planet_radius_variation / 1000;
     astro_set_globe_kind(&g_globe_gen_params, *(int *)((char *)planet + 0x21) >> 24);
     astro_set_globe_system(&g_globe_gen_params, (short)((planet->picture & 0xf00) >> 8));
-    astro_set_globe_picture(&g_globe_gen_params, (short)(((unsigned short)planet->picture) & 0xff));
+    astro_set_globe_picture(&g_globe_gen_params, (short)(planet->picture & 0xff));
     g_globe_gen_params = 1;
     g_globe_gen_ready = 1;
     fractal_generate_planet((int)&g_globe_gen_params, 1);
     fractal_render_globe((int)&g_globe_gen_params, 0xd);
-    memcpy(image->bitmap, (void *)fractal_image_pixels(&g_globe_gen_params), 0x3844);
+    memcpy(image->bitmap, fractal_image_pixels(&g_globe_gen_params), 0x3844);
     screen_draw_image(0, 0, image->bitmap);
     screen_mark_dirty(0, 0, 0x78, 0x78);
     screen_update_frame();
@@ -463,7 +463,7 @@ Menu *astromap_build_system_images(AstroSystem *system)
                             (moon->pos.y - planet->pos.y) * 60 +
                             moon->pos.x - planet->pos.x;
       moon_distance *= 300;
-      int moon_angle = (int)crt_rand() % 360;
+      int moon_angle = crt_rand() % 360;
       if (((moon_angle == 0 || moon_angle == 90) || moon_angle == 180) || moon_angle == 270) {
         moon_angle++;
       }
@@ -487,17 +487,17 @@ Menu *astromap_build_system_images(AstroSystem *system)
       image->position.x += planet_position.x;
       image->position.y += planet_position.y;
       image->radius = astromap_body_radii[moon->size];
-      int moon_radius_variation = (int)crt_rand() % 500;
+      int moon_radius_variation = crt_rand() % 500;
       moon_radius_variation += 750;
       image->radius = image->radius * moon_radius_variation / 1000;
       astro_set_globe_kind(&g_globe_gen_params, moon->size);
       astro_set_globe_system(&g_globe_gen_params, (short)((moon->picture & 0xf00) >> 8));
-      astro_set_globe_picture(&g_globe_gen_params, (short)(((unsigned short)moon->picture) & 0xff));
+      astro_set_globe_picture(&g_globe_gen_params, (short)(moon->picture & 0xff));
       g_globe_gen_params = 1;
       g_globe_gen_ready = 1;
       fractal_generate_planet((int)&g_globe_gen_params, 1);
       fractal_render_globe((int)&g_globe_gen_params, 0xd);
-      memcpy(image->bitmap, (void *)fractal_image_pixels(&g_globe_gen_params), 0x3844);
+      memcpy(image->bitmap, fractal_image_pixels(&g_globe_gen_params), 0x3844);
       screen_draw_image(0, 0, image->bitmap);
       screen_mark_dirty(0, 0, 0x78, 0x78);
       screen_update_frame();
@@ -528,8 +528,8 @@ AstroPt12 *astromap_copy_point_a(AstroPt12 *dst, AstroPt12 *src)
 void astromap_box_from_corners(int box,ushort *first,ushort *second)
 
 {
-  astromap_coord3a_init((void *)box,(uint)*first,(uint)first[1],(uint)first[2]);
-  astromap_coord3b_init((undefined2 *)(box + 6),(uint)*second,(uint)second[1],(uint)second[2]);
+  astromap_coord3a_init((void *)box,*first,first[1],first[2]);
+  astromap_coord3b_init((undefined2 *)(box + 6),*second,second[1],second[2]);
   return;
 }
 
@@ -538,7 +538,7 @@ void astromap_box_from_corners(int box,ushort *first,ushort *second)
 void astromap_box_from_corner(int box,ushort *first)
 
 {
-  astromap_coord3a_init((void *)box,(uint)*first,(uint)first[1],(uint)first[2]);
+  astromap_coord3a_init((void *)box,*first,first[1],first[2]);
   astromap_coord3b_init((undefined2 *)(box + 6),0,0,0);
   return;
 }

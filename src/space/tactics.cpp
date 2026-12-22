@@ -54,7 +54,7 @@ void tactics_free(SCRIPT *tactics)
     lists_free(tactics->queues[i],0);
     tactics->queues[i] = 0;
   }
-  if ((signed char)tactics->cached == (signed char)'\0') {
+  if (tactics->cached == '\0') {
     mem_free(tactics->image,"..\\space\\tactics.cpp",0x1e6);
   }
   tactics->idle_page = 0;
@@ -122,17 +122,17 @@ SCRIPT *tactics_load(char *name)
     sttng_fatal_error(0, "Couldn't create buffer for tactic script!", config_error_exit_code());
   }
   *(int *)(script + 0x14) = 0;
-  *(char *)(script + 0x18) = 0;
+  *(script + 0x18) = 0;
   *(int *)(script + 0x54) = 0;
-  if (*(char *)(script + 0x18)) {
+  if (*(script + 0x18)) {
     *(int *)(script + 4) = *(int *)(cached + 4);
     *(int *)(script + 8) = *(int *)(cached + 8);
     *(int *)script = *(int *)cached;
     *(char **)(script + 0xc) = *(char **)(cached + 4) + 0x6b;
     for (i = 0; i < 10; i++)
       *(int *)(i * 4 + script + 0x2c) = 0;
-    *(char *)(script + 0x18) = 1;
-    *(char *)(script + 0x5c) = 0;
+    *(script + 0x18) = 1;
+    *(script + 0x5c) = 0;
   } else {
     *(int *)(script + 4) = resmgr_load(name, script);
     if (*(int *)(script + 4) == 0) {
@@ -462,7 +462,7 @@ void tactics_run_when(SCRIPT *script)
 
   entry = script->current;
   action = (char *)(*(int *)(entry + 8) + ((int)script->current + 0xc));
-  TACTIC_QUEUE(script) = lists_push_front(TACTIC_QUEUE(script), (int)entry);
+  TACTIC_QUEUE(script) = lists_push_front(TACTIC_QUEUE(script), entry);
   code = *(unsigned int *)(entry + 4);
   kind = *(int *)(action + 4);
   condition = entry + 0xc;
@@ -549,7 +549,7 @@ void tactics_push_return(SCRIPT *script)
 
   instruction = script->current;
   next = *(int *)(instruction + 8) + (script->current + 0xc);
-  script->returns = (ListNode *)lists_push_front(script->returns, (int)next);
+  script->returns = (ListNode *)lists_push_front(script->returns, next);
   if (g_tactic_trace)
     mono_print("TACTIC> Return address (%p) added to list (%s)\n", next, g_tactic_owner);
 }
@@ -588,7 +588,7 @@ void tactics_reset(SCRIPT *tactics)
  *  @note DOS VA 0x7e20e [asm]. */
 void tactics_do_retreat(int *action)
 {
-  if (g_tactic_ship->destroyed != 0 || (((int)g_tactic_ship->flags & 0x80) ? 1 : 0))
+  if (g_tactic_ship->destroyed != 0 || ((g_tactic_ship->flags & 0x80) ? 1 : 0))
     return;
   if (g_countdown_deadline == 0)
     if (g_tactic_ship->ship_class == 2) {
@@ -615,14 +615,14 @@ void tactics_do_flush(SCRIPT *script)
     if (g_tactic_trace)
       mono_print("TACTIC> Queue flushed. (%s)\n", g_tactic_owner);
     if (TACTIC_QUEUE(script) != 0)
-      lists_free((Menu *)TACTIC_QUEUE(script), 0);
+      lists_free(TACTIC_QUEUE(script), 0);
     TACTIC_QUEUE(script) = 0;
     break;
   case 1:
     if (g_tactic_trace)
       mono_print("TACTIC> Buttons flushed.\n");
     if (g_tactic_buttons != 0)
-      lists_free((Menu *)g_tactic_buttons, 0);
+      lists_free(g_tactic_buttons, 0);
     g_tactic_buttons = 0;
     break;
   default:
@@ -707,7 +707,7 @@ void tactics_do_push(SCRIPT *script)
     script->queue = 9;
   }
   if (TACTIC_QUEUE(script) != 0)
-    lists_free((Menu *)TACTIC_QUEUE(script), 0);
+    lists_free(TACTIC_QUEUE(script), 0);
   TACTIC_QUEUE(script) = 0;
 }
 
@@ -748,11 +748,11 @@ void tactics_do_pop(SCRIPT *tactics)
     lists_free(tactics->queues[tactics->queue],0);
   }
   tactics->queues[tactics->queue] = 0;
-  if ((int)tactics->queue == 0) {
+  if (tactics->queue == 0) {
     mono_print("TACTIC> *ERROR* Event queue stack less than zero! (%s)\n",g_tactic_owner);
   }
   else {
-    tactics->queue = (int)tactics->queue + -1;
+    tactics->queue = tactics->queue + -1;
   }
   return;
 }
@@ -1246,7 +1246,7 @@ void tactics_do_message(int args)
   if ((*(undefined4 *)&g_tactic_trace) != 0) {
     mono_print("TACTIC> MESSAGE \"%s\"\n",args + 4);
   }
-  scanner_add_message((unsigned long)g_tactic_ship->slot,args + 4);
+  scanner_add_message(g_tactic_ship->slot,args + 4);
   return;
 }
 
@@ -1264,8 +1264,8 @@ void tactics_do_acquire(TacticAcquireAction *action)
 
   if (g_tactic_trace)
     mono_print("TACTIC> ACQUIRE %d\n", action->type);
-  for (i = 0; i < ((Combat *)g_combat_state)->ship_count; i++) {
-    ship = ((Combat *)g_combat_state)->ships[i];
+  for (i = 0; i < g_combat_state->ship_count; i++) {
+    ship = g_combat_state->ships[i];
     if (ship->ship_class == action->type && ship != g_tactic_ship->target) {
       g_tactic_ship->target = ship;
       break;
@@ -1393,7 +1393,7 @@ void tactics_do_button(SCRIPT *script)
   operand = (int *)(script->current + 0xc);
   if (g_tactic_trace) {
     mono_print("TACTIC> Button\n");
-    mono_print("TACTIC> label   = %s\n", (char *)(operand + 4));
+    mono_print("TACTIC> label   = %s\n", operand + 4);
     mono_print("TACTIC> offset  = %d\n", operand[2]);
     mono_print("TACTIC> pagenum = %d\n", operand[1]);
   }
@@ -1510,7 +1510,7 @@ bool tactics_when_fired_upon(void)
 {
   if (g_tactic_trace)
     mono_print("TACTIC> When Fired Upon\n");
-  if (((int)g_tactic_ship->flags & 1) ? 1 : 0)
+  if ((g_tactic_ship->flags & 1) ? 1 : 0)
     return 1;
   return 0;
 }

@@ -160,7 +160,7 @@ void exit_load_art(void)
     trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\exit.cpp", 0xfd);
     sttng_fatal_error(0, "Out of Memory!", config_error_exit_code());
   }
-  for (i = 0; i < (unsigned)count; i++) {
+  for (i = 0; i < count; i++) {
     g_exit_art[i] = resmgr_entry_ptr(g_exit_mrg, (short)i);
   }
 }

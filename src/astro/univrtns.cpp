@@ -27,7 +27,7 @@ void univrtns_append_number(short v, char *out)
   if (v < 0) {
     strcat(out, "-");
   }
-  crt_itoa((int)v, digits, 10);
+  crt_itoa(v, digits, 10);
   strncat(out, digits, v < 10 ? 1 : v < 100 ? 2 : v < 1000 ? 3 : v < 10000 ? 4 : v < 100000 ? 5 : 6);
 }
 
@@ -107,7 +107,7 @@ char **univrtns_wrap_text(char *text, int unused, short width)
   while (*p) {
     n = 1;
     q = p;
-    while ((int)text_pixel_width(p, n) < (int)width) {
+    while (text_pixel_width(p, n) < width) {
       n++;
       q++;
       if (!*q) break;

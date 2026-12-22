@@ -334,7 +334,7 @@ int adminmnu_cycle_difficulty(void *button)
 
   self = button;
   sound_play(g_sound_button,sound_get_volume());
-  *(int *)&g_difficulty = (*(int *)&g_difficulty + 1) % 3;
+  g_difficulty = (*(int *)&g_difficulty + 1) % 3;
   switch (g_difficulty) {
   case 0:
     up = resmgr_entry_ptr(g_admin_images,6);
@@ -720,29 +720,29 @@ void adminmnu_create_windows(void *parent,int in_game)
   area = new("..\\main\\adminmnu.cpp",0x33a) NewwinsWindow(parent,0x2d,0xfd,0x93,0x10f,0);
   item.event = WIN_PRESS;
   item.arg = 0;
-  item.callback = (void *)adminmnu_select_game_load;
+  item.callback = adminmnu_select_game_load;
   newwins_add_item(area,&item);
   if (in_game != 0) {
     area = new("..\\main\\adminmnu.cpp",0x33e) NewwinsWindow(parent,0x10f,0xfe,0x174,0x10f,0);
     item.event = WIN_PRESS;
     item.arg = 0;
-    item.callback = (void *)adminmnu_select_slot_save;
+    item.callback = adminmnu_select_slot_save;
     newwins_add_item(area,&item);
   }
   area = new("..\\main\\adminmnu.cpp",0x342) NewwinsWindow(parent,0x2d,0x11c,0x92,0x12d,0);
   item.event = WIN_PRESS;
   item.arg = 0;
-  item.callback = (void *)adminmnu_start_new_game;
+  item.callback = adminmnu_start_new_game;
   newwins_add_item(area,&item);
   area = new("..\\main\\adminmnu.cpp",0x345) NewwinsWindow(parent,0x111,0x11c,0x176,0x12d,0);
   item.event = WIN_PRESS;
   item.arg = 0;
-  item.callback = (void *)adminmnu_quit_game;
+  item.callback = adminmnu_quit_game;
   newwins_add_item(area,&item);
   area = new("..\\main\\adminmnu.cpp",0x348) NewwinsWindow(parent,0x22,0x141,0xb0,0x16b,0);
   item.event = WIN_PRESS;
   item.arg = 0;
-  item.callback = (void *)adminmnu_select_sound_volume;
+  item.callback = adminmnu_select_sound_volume;
   newwins_add_item(area,&item);
   if (g_speech_text_enabled) {
     up = resmgr_entry_ptr(g_admin_images,0xe);
@@ -752,7 +752,7 @@ void adminmnu_create_windows(void *parent,int in_game)
     up = resmgr_entry_ptr(g_admin_images,0xc);
     down = resmgr_entry_ptr(g_admin_images,0xd);
   }
-  g_admin_buttons[0] = new("..\\main\\adminmnu.cpp",0x355) NewwinsButton(parent,0x22,0x171,0xb0,0x19b,up,down,0,(void *)adminmnu_toggle_text);
+  g_admin_buttons[0] = new("..\\main\\adminmnu.cpp",0x355) NewwinsButton(parent,0x22,0x171,0xb0,0x19b,up,down,0,adminmnu_toggle_text);
   switch (g_difficulty) {
   case 0:
     up = resmgr_entry_ptr(g_admin_images,6);
@@ -768,43 +768,43 @@ void adminmnu_create_windows(void *parent,int in_game)
     down = resmgr_entry_ptr(g_admin_images,0xb);
     break;
   }
-  g_admin_buttons[1] = new("..\\main\\adminmnu.cpp",0x367) NewwinsButton(parent,0xb8,0x142,0x180,0x16d,up,down,resmgr_entry_ptr(g_admin_images,0x1c),(void *)adminmnu_cycle_difficulty);
+  g_admin_buttons[1] = new("..\\main\\adminmnu.cpp",0x367) NewwinsButton(parent,0xb8,0x142,0x180,0x16d,up,down,resmgr_entry_ptr(g_admin_images,0x1c),adminmnu_cycle_difficulty);
   if (g_vmstate->awayTeam != 0 || g_vmstate->stunnedCrew != 0)
     g_admin_buttons[1]->flags |= 0x1000;
   if (in_game != 0)
-    g_admin_buttons[2] = new("..\\main\\adminmnu.cpp",0x36e) NewwinsButton(parent,0x108,0x1ae,0x180,0x1d7,resmgr_entry_ptr(g_admin_images,0x10),resmgr_entry_ptr(g_admin_images,0x11),0,(void *)adminmnu_resume);
+    g_admin_buttons[2] = new("..\\main\\adminmnu.cpp",0x36e) NewwinsButton(parent,0x108,0x1ae,0x180,0x1d7,resmgr_entry_ptr(g_admin_images,0x10),resmgr_entry_ptr(g_admin_images,0x11),0,adminmnu_resume);
   else
     g_admin_buttons[2] = 0;
   g_admin_panel = (AdminWindow *)new("..\\main\\adminmnu.cpp",0x377) NewwinsWindow(parent,0x3e,0x28,0x166,0xf5,0);
   item.event = WIN_DRAW;
   item.arg = 0;
-  item.callback = (void *)adminmnu_draw_panel;
+  item.callback = adminmnu_draw_panel;
   newwins_add_item(g_admin_panel,&item);
   item.event = WIN_PRESS;
   item.arg = 0;
-  item.callback = (void *)adminmnu_handle_panel_click;
+  item.callback = adminmnu_handle_panel_click;
   newwins_add_item(g_admin_panel,&item);
   item.event = WIN_DRAG;
   item.arg = 0;
-  item.callback = (void *)adminmnu_handle_panel_click;
+  item.callback = adminmnu_handle_panel_click;
   newwins_add_item(g_admin_panel,&item);
   g_admin_panel->flags |= 0x404;
   area = new("..\\main\\adminmnu.cpp",0x37d) NewwinsWindow(parent,0xa6,0x10c,0x101,0x11d,0);
   item.event = WIN_PRESS;
   item.arg = 0;
-  item.callback = (void *)adminmnu_handle_panel_click;
+  item.callback = adminmnu_handle_panel_click;
   newwins_add_item(area,&item);
   g_admin_lights = (AdminWindow *)new("..\\main\\adminmnu.cpp",0x380) NewwinsWindow(parent,5,5,10,10,0);
   g_admin_lights->flags |= 0x400;
   item.event = WIN_DRAW;
   item.arg = 0;
-  item.callback = (void *)adminmnu_draw_lights;
+  item.callback = adminmnu_draw_lights;
   newwins_add_item(g_admin_lights,&item);
   area = new("..\\main\\adminmnu.cpp",0x384) NewwinsWindow(parent,0xd8,0x15,0x178,0x25,0);
-  ((AdminWindow *)area)->flags |= 0x400;
+  area->flags |= 0x400;
   item.event = WIN_DRAW;
   item.arg = 0;
-  item.callback = (void *)adminmnu_draw_title;
+  item.callback = adminmnu_draw_title;
   newwins_add_item(area,&item);
 }
 
@@ -908,11 +908,11 @@ int adminmnu_run(int in_game)
   adminmnu_create_windows(g_admin_sprite,in_game);
   item.event = WIN_POLL;
   item.arg = 0;
-  item.callback = (void *)adminmnu_tick;
+  item.callback = adminmnu_tick;
   newwins_add_item(g_admin_sprite,&item);
   item.event = WIN_KEY;
   item.arg = 0;
-  item.callback = (void *)adminmnu_key;
+  item.callback = adminmnu_key;
   newwins_add_item(g_admin_sprite,&item);
   memset(g_lights_top,0,0xb);
   g_lights_top[0] = 2;
@@ -948,7 +948,7 @@ int adminmnu_run(int in_game)
   awaycurs_cursor_stack(0);
   screen_restore_text_state();
   if (hum != 0) {
-    sound_free_sample((Menu *)hum);
+    sound_free_sample(hum);
   }
   g_admin_sprite->flags &= 0xdfff;
   newwins_mark_overlapped(g_admin_sprite,4,&g_admin_sprite->left,1);

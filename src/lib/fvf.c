@@ -123,10 +123,10 @@ long FvdInit(FvfSettings *settings)
 
     if (settings->colour == 0 && (settings->mode & 2) == 0)
         return -6;
-    g_fvf = (FvfCodec *)fvf_locked_alloc(sizeof(FvfCodec), 7);
+    g_fvf = fvf_locked_alloc(sizeof(FvfCodec), 7);
     if (g_fvf == 0)
         return -1;
-    g_fvf->settings = (FvfSettings *)fvf_locked_alloc(sizeof(FvfSettings), 8);
+    g_fvf->settings = fvf_locked_alloc(sizeof(FvfSettings), 8);
     if (g_fvf->settings == 0)
         return -1;
     memcpy(g_fvf->settings, settings, sizeof(FvfSettings));
@@ -157,7 +157,7 @@ long FvdInit(FvfSettings *settings)
             r = 5;
             p = fvf_locked_alloc(g_fvf->settings->pal_movie * 3, 5);
             g_fvf->allocs[g_fvf->nallocs] = p;
-            g_fvf->pal_copy = (unsigned char *)p;
+            g_fvf->pal_copy = p;
             if (p == 0) { fvf_free(); return -1; }
             g_fvf->nallocs++;
             fvd_color_init(settings->palette, settings->pal_fixed, settings->pal_movie, settings->pal_first);
@@ -206,15 +206,15 @@ long fvf_set_grey_palette(unsigned char first)
     unsigned char *rgb;
     short i, k;
 
-    rgb = (unsigned char *)fvf_locked_alloc(0xc0, 9);
+    rgb = fvf_locked_alloc(0xc0, 9);
     if (rgb == 0)
         return -1;
     k = 0;
     i = 0;
     do {
-        rgb[k + 2] = (unsigned char)i;
-        rgb[k + 1] = (unsigned char)i;
-        rgb[k] = (unsigned char)i;
+        rgb[k + 2] = i;
+        rgb[k + 1] = i;
+        rgb[k] = i;
         i++;
         k += 3;
     } while (i != 0x40);

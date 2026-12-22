@@ -122,7 +122,7 @@ unsigned sttng3d_getc(void)
     g_3d_left = g_3d_left - 1;
   }
   c = *g_3d_next++;
-  return (unsigned)c;
+  return c;
 }
 
 /** @brief Reads @p count bytes from the open file into @p dest.  @return @p count, or 0xffffffff on a read error.  [dec] 0x9a9ce

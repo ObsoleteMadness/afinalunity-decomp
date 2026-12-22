@@ -473,7 +473,7 @@ void MajorOrd::loader_read_entry(char **cursor)
     int size;
 
     p = *cursor;
-    switch ((word)NEXT_SHORT(p)) {
+    switch (NEXT_SHORT(p)) {
     case RECORD_CONDITION:
         size = NEXT_SHORT(p);
         condition = loader_read_condition((ConditionRecord *)p);
@@ -547,7 +547,7 @@ void MajorOrd::loader_read_entry(char **cursor)
         while (LE16(*(short *)p) != BLOCK_END) {
             branch.condition = 0;
             branch.results = 0;
-            switch ((word)NEXT_SHORT(p)) {
+            switch (NEXT_SHORT(p)) {
             case CHOICE_FIRST:
                 branch.loader_read_entry(&p);
                 choice->branches[0] = branch.results;
@@ -1147,8 +1147,8 @@ Object *loader_read_object_header(ObjectRecord *record)
     }
     object->id = LE32(record->id);
     object->screen = record->screen;
-    object->width = (short)LE16(record->width) == 1 ? -1 : LE16(record->width);
-    object->height = (short)LE16(record->height) == 1 ? -1 : LE16(record->height);
+    object->width = LE16(record->width) == 1 ? -1 : LE16(record->width);
+    object->height = LE16(record->height) == 1 ? -1 : LE16(record->height);
     object->x = LE16(record->x);
     object->y = LE16(record->y);
     object->z = LE16(record->z);
@@ -1248,7 +1248,7 @@ PhaserData *loader_load_phaser_file(int id)
         phaser->deadline_20 = 0;
         more = 1;
         while (more && p < end) {
-            switch ((word)NEXT_SHORT(p)) {
+            switch (NEXT_SHORT(p)) {
             case PHASER_STUN:
                 if (phaser->entries[0] != 0) {
                     loader_fatal("unexpected stun record", 0x46b);

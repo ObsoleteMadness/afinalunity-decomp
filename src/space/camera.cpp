@@ -261,7 +261,7 @@ void camera_try_warp_out(CombatShip *ship)
     failed = 1;
   }
   if (failed) {
-    scanner_add_message((unsigned long)ship->slot,"Warp engage failed.");
+    scanner_add_message(ship->slot,"Warp engage failed.");
     audio_cue_schedule(0x81,0x123,0);
     audio_cue_schedule(0x82,0x246,1);
   }
@@ -280,7 +280,7 @@ void camera_try_warp_out(CombatShip *ship)
     cpputils_clear_screen(0);
     palette = (void *)resmgr_load("STANDARD.PAL",resource_size_unused());
     memcpy(&g_palette_upper_half,palette,0x180);
-    resmgr_free((Menu *)palette);
+    resmgr_free(palette);
     cpputils_show_palette();
     g_course_pending = 1;
     g_course_warp = 0x2da;
@@ -321,7 +321,7 @@ void camera_create(void)
     sttng_fatal_error(0,"Out of memory.",config_error_exit_code());
   }
   g_camera = (Camera *)(mem_alloc(0x2c,"Camera","..\\space\\camera.cpp",0x137));
-  if (g_camera == (Camera *)0x0) {
+  if (g_camera == 0x0) {
     mono_print("%s\n","Out of memory");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\camera.cpp",0x138);
     sttng_fatal_error(0,"Out of memory",config_error_exit_code());
@@ -339,9 +339,9 @@ void camera_free(void)
   if (g_camera_shots != 0) {
     mem_free(g_camera_shots,"..\\space\\camera.cpp",0x14e);
     g_camera_shots = 0;
-    if (g_camera != (Camera *)0x0) {
+    if (g_camera != 0x0) {
       mem_free(g_camera,"..\\space\\camera.cpp",0x154);
-      g_camera = (Camera *)0x0;
+      g_camera = 0x0;
     }
   }
   return;
@@ -356,7 +356,7 @@ void camera_cut_to(CombatShip *ship, int mode)
   if (mode > -1 && mode < 0x13) {
     if (ship != 0 && ship->destroyed == 0) {
       camera_stack_clear();
-      slot = (undefined4 *)((*(int **)&g_camera_shots));
+      slot = (undefined4 *)(g_camera_shots);
       slot[4] = g_game_clock + 0x16bc;
       slot[1] = (unsigned long)ship;
       slot[2] = mode;
@@ -408,10 +408,10 @@ void camera_request(CombatShip *ship, int mode, int priority)
   }
   lifetime = 0x6d2;
   if (lifetime != 0) {
-    free_slot->expires = *(int *)&g_game_clock + lifetime;
+    free_slot->expires = g_game_clock + lifetime;
   }
   else {
-    free_slot->expires = *(int *)&g_game_clock + g_camera_lifetimes[mode].duration;
+    free_slot->expires = g_game_clock + g_camera_lifetimes[mode].duration;
   }
   free_slot->ship = ship;
   free_slot->mode = ((int *)&g_camera_mode_params)[mode];
@@ -470,20 +470,20 @@ void camera_pick_from_stack(void)
   int best_prio;
   int idx;
 
-  best_slot = (CameraShot *)(undefined4 *)0;
+  best_slot = (undefined4 *)0;
   best_prio = -1;
   for (idx = 0; idx < 0x32; idx++) {
     slot = (CameraShot *)((*(int **)&g_camera_shots) + idx * 6);
-    if ((((int)((unsigned long)slot->expires - g_game_clock) > 0) ? (int)((unsigned long)slot->expires - g_game_clock) : -(int)((unsigned long)slot->expires - g_game_clock)) > 0x4434) {
+    if ((((int)(slot->expires - g_game_clock) > 0) ? (int)(slot->expires - g_game_clock) : -(int)(slot->expires - g_game_clock)) > 0x4434) {
       slot->expires = g_game_clock;
     }
-    if ((int)slot->expires > (int)g_game_clock && best_prio < (int)slot->priority) {
+    if (slot->expires > (int)g_game_clock && best_prio < slot->priority) {
       best_prio = slot->priority;
       best_slot = slot;
     }
   }
   if (best_slot == (CameraShot *)(undefined4 *)0 || best_prio == -1) {
-    best_slot = (CameraShot *)((*(int **)&g_camera_shots));
+    best_slot = (CameraShot *)(g_camera_shots);
     best_slot->expires = g_game_clock + 0x369;
     best_slot->ship = g_combat_state->player;
     best_slot->mode = 0;
@@ -644,7 +644,7 @@ void camera_step_orbit(int delta_angle)
   if ((((int)(g_camera_hold_deadline - g_game_clock) > 0) ? (int)(g_camera_hold_deadline - g_game_clock) : -(int)(g_camera_hold_deadline - g_game_clock)) > 0x110d) {
     g_camera_hold_deadline = g_game_clock;
   }
-  if ((int)g_camera_held_ship == delta_angle && (int)g_camera_hold_deadline > (int)g_game_clock) {
+  if (g_camera_held_ship == delta_angle && (int)g_camera_hold_deadline > (int)g_game_clock) {
     return;
   }
   g_camera_time_accum += delta_angle;
@@ -724,7 +724,7 @@ char camera_mode_turret(void)
   ship = g_camera->current_shot->ship;
   camera_place_behind_turret();
   camera_stack_clear();
-  slot = (undefined4 *)((*(int **)&g_camera_shots));
+  slot = (undefined4 *)(g_camera_shots);
   slot[4] = g_game_clock + 0x16bc;
   slot[1] = (unsigned long)ship;
   slot[2] = 0x10;
@@ -879,9 +879,9 @@ char camera_place_behind_turret(void)
   pos_x = ship->trail[30].position[0];
   pos_y = ship->trail[30].position[1];
   pos_z = ship->trail[30].position[2];
-  ang_x = (unsigned int)ship->trail[30].angles[0];
-  ang_y = (unsigned int)ship->trail[30].angles[1];
-  ang_z = (unsigned int)ship->trail[30].angles[2];
+  ang_x = ship->trail[30].angles[0];
+  ang_y = ship->trail[30].angles[1];
+  ang_z = ship->trail[30].angles[2];
   ang_x &= 0x3fff;
   ang_y &= 0x3fff;
   ang_z &= 0x3fff;
@@ -1073,7 +1073,7 @@ char camera_mode_roll_orbit(void)
       *state = 0;
     }
   }
-  camera_place_vertical(ship, g_camera_roll_orbit_angle, (*(float *)&g_camera_roll_orbit_radius), '\0');
+  camera_place_vertical(ship, g_camera_roll_orbit_angle, *(float *)&g_camera_roll_orbit_radius, '\0');
   return *state == 0;
 }
 
@@ -1101,7 +1101,7 @@ char camera_mode_yaw_orbit(void)
       *state = 0;
     }
   }
-  camera_place_horizontal(ship, g_camera_yaw_orbit_angle, (*(float *)&g_camera_yaw_orbit_radius));
+  camera_place_horizontal(ship, g_camera_yaw_orbit_angle, *(float *)&g_camera_yaw_orbit_radius);
   return *state == 0;
 }
 
@@ -1194,8 +1194,8 @@ char camera_mode_over_shoulder(void)
     return 1;
   }
   dist = (*(float *)&g_camera_zoom) * ship->radius;
-  memcpy(ship_pos, (void *)ship->position, 0xc);
-  memcpy(target_pos, (void *)ship->target->position, 0xc);
+  memcpy(ship_pos, ship->position, 0xc);
+  memcpy(target_pos, ship->target->position, 0xc);
   diff[0] = target_pos[0] - ship_pos[0];
   diff[1] = ship_pos[2] - target_pos[2];
   diff[2] = target_pos[1] - ship_pos[1];
@@ -1205,11 +1205,11 @@ char camera_mode_over_shoulder(void)
   mat = (undefined *)(camera_matrix());
   matrix_from_dir(diff, mat);
   matrix_to_euler(mat, &g_camera->angle_x, &g_camera->angle_y, &g_camera->angle_z);
-  camera_set_angles_only(g_camera->angle_x, (int)g_camera->angle_y + 0x170, g_camera->angle_z);
+  camera_set_angles_only(g_camera->angle_x, g_camera->angle_y + 0x170, g_camera->angle_z);
   g_camera->angle_x &= 0x3fff;
   g_camera->angle_y &= 0x3fff;
   g_camera->angle_z &= 0x3fff;
-  euler_to_matrix(g_camera->angle_x, (int)g_camera->angle_y - 0x170, g_camera->angle_z, rot_mat);
+  euler_to_matrix(g_camera->angle_x, g_camera->angle_y - 0x170, g_camera->angle_z, rot_mat);
   in_vec[0] = 0.0f;
   in_vec[1] = 0.0f;
   in_vec[2] = -dist;
@@ -1291,7 +1291,7 @@ void camera_frame_all_ships(void)
     } else {
       z = y;
     }
-    z *= (*(float *)&g_camera_bounds_height);
+    z *= *(float *)&g_camera_bounds_height;
     g_camera->position_x = x + min_x;
     g_camera->position_y = y + min_y;
     g_camera->position_z = z + max_z;
@@ -1581,12 +1581,12 @@ void camera_unit_group_gauge(EngineeringUnit *units, int ids, float *out)
   min_lvl = 1.0f;
   idx = 0;
   do {
-    min_lvl = ((float)units[*(int *)(idx * 4 + ids)].power / (float)units[*(int *)(idx * 4 + ids)].max_power > min_lvl)
+    min_lvl = (units[*(int *)(idx * 4 + ids)].power / (float)units[*(int *)(idx * 4 + ids)].max_power > min_lvl)
         ? min_lvl
-        : (float)units[*(int *)(idx * 4 + ids)].power / (float)units[*(int *)(idx * 4 + ids)].max_power;
-    max_dmg = (max_dmg > (float)units[*(int *)(idx * 4 + ids)].damage / (float)units[*(int *)(idx * 4 + ids)].damage_capacity)
+        : units[*(int *)(idx * 4 + ids)].power / (float)units[*(int *)(idx * 4 + ids)].max_power;
+    max_dmg = (max_dmg > units[*(int *)(idx * 4 + ids)].damage / (float)units[*(int *)(idx * 4 + ids)].damage_capacity)
         ? max_dmg
-        : (float)units[*(int *)(idx * 4 + ids)].damage / (float)units[*(int *)(idx * 4 + ids)].damage_capacity;
+        : units[*(int *)(idx * 4 + ids)].damage / (float)units[*(int *)(idx * 4 + ids)].damage_capacity;
     ++idx;
   } while (*(int *)(idx * 4 + ids) != -1);
   min_lvl = (min_lvl > 0.0) ? min_lvl : 0.0;

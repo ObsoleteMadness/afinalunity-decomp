@@ -265,7 +265,7 @@ int result_alter(CTX *ctx, AlterR *result)
         if (object->sprite != 0) {
             adminmnu_set_layer(object->sprite, -result->z);
         }
-        object->layer = (short)result->z;
+        object->layer = result->z;
     }
     if (result->universe_x != -1) {
         if (object->id == 0x5f0100) {
@@ -339,7 +339,7 @@ int result_alter(CTX *ctx, AlterR *result)
         } else {
             object->timer = result->flags.fields.timer;
             object->timerDeadline = g_game_clock + object->timer * 0x123;
-            if (IS_SET(object->flags.packed, 0x20) && (signed char)object->screen == g_vmstate->screen) {
+            if (IS_SET(object->flags.packed, 0x20) && object->screen == g_vmstate->screen) {
                 if (lists_find_node(g_vmstate->lists[L_TIMED], object) == 0) {
                     g_vmstate->lists[L_TIMED] = lists_push_front(g_vmstate->lists[L_TIMED], object);
                 }
@@ -516,7 +516,7 @@ int result_reaction(CTX *ctx, ReactR *result)
         }
         for (node = (ListNode *)g_vmstate->stunnedCrew; node != 0; node = node->next) {
             object = (Object *)node->data;
-            if ((signed char)object->screen == g_vmstate->screen) {
+            if (object->screen == g_vmstate->screen) {
                 if (object->spriteKind == 1) {
                     sprites[count++] = object->sprite;
                 }
@@ -645,7 +645,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                             if (result->dest_world != 0) {
                                 awaycurs_depth_scale_at(2, x, y, &object->region, (short *)&region);
                             }
-                            if ((signed char)object->walkType == 1) {
+                            if (object->walkType == 1) {
                                 sprite_set_scale(object->sprite, region);
                             }
                             if (object->id < 0x10) {
@@ -677,7 +677,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                     moved->x = result->dest_x;
                     moved->y = result->dest_y;
                     awaycurs_depth_scale_at(2, moved->x, moved->y, &moved->region, (short *)&moved_region);
-                    if ((signed char)moved->walkType == 1) {
+                    if (moved->walkType == 1) {
                         sprite_set_scale(moved->sprite, moved_region);
                     }
                     moved->screen = (byte)g_vmstate->screen;
@@ -1324,7 +1324,7 @@ void result_reaction_beam(Object *object)
         if (diff_find_screen(object->id) != -1) {
             diff_remove_screen(object->id);
         }
-        diff_record_screen_move(object, (signed char)object->screen);
+        diff_record_screen_move(object, object->screen);
         if (object->id == g_vmstate->selectedId) {
             awayteam_current_person_set(1);
         }
@@ -1605,8 +1605,8 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
             } else {
                 if (check->state != -1) {
                     checked = 1;
-                    if ((signed char)object->state != check->state) {
-                        trace("> FAIL: state %x %x.\n", (signed char)object->state, check->state);
+                    if (object->state != check->state) {
+                        trace("> FAIL: state %x %x.\n", object->state, check->state);
                         status |= 0x1000;
                         return status;
                     }
@@ -1698,7 +1698,7 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
             }
             for (node = (ListNode *)crew; node != 0; node = node->next) {
                 member = (Object *)node->data;
-                if ((signed char)member->screen == g_vmstate->screen) {
+                if (member->screen == g_vmstate->screen) {
                     if (check->x == member->x && check->y == member->y) {
                         status |= 0x40;
                         lists_free(crew, 0);

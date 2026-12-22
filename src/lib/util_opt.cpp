@@ -207,9 +207,9 @@ void util_check_heap_block(unsigned int block_index, int block_ptr)
     mono_print("FAILED    ");
     mono_set_attribute(MONO_ATTR_NORMAL);
   }
-  mono_print("%s \n", (char *)(block_ptr + 8));
+  mono_print("%s \n", block_ptr + 8);
   if (g_mono_print_window != 0) {
-    if (block_index % (unsigned int)(*(int *)(g_mono_print_window + 0xc) - 2) == 0) {
+    if (block_index % (*(int *)(g_mono_print_window + 0xc) - 2) == 0) {
       mono_set_attribute(MONO_ATTR_ALERT);
       mono_print("Press any key to continue!");
       util_heap_print_header();

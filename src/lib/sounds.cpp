@@ -24,7 +24,7 @@ bool sounds_savegame_exists(undefined4 filename)
   char path[144];
   int fd;
 
-  sprintf(path, "%sSAVEGAME\\%s", &g_install_path, (const char *)filename);
+  sprintf(path, "%sSAVEGAME\\%s", &g_install_path, filename);
   fd = open(path, 0);
   if (fd >= 0) {
     close(fd);

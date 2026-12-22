@@ -675,7 +675,7 @@ void object_save_all_diffs()
         for (node = (LoadedObjectNode *)g_loaded_objects; node != 0; node = node->next) {
             object = node->object;
             if (object->dirty != 0) {
-                trace("Saving diff for object %lx\n", (dword)object->id);
+                trace("Saving diff for object %lx\n", object->id);
                 object->record_diffs();
             }
         }
@@ -814,7 +814,7 @@ Object *object_find(int id)
     Object *object = 0;
 
     if ((id < 0 || id > 0x610000) || id == 0x10) {
-        trace("ObjectFind(%lx) incorrect?\n", (dword)id);
+        trace("ObjectFind(%lx) incorrect?\n", id);
         return 0;
     }
     object = object_find_loaded(id);
@@ -822,10 +822,10 @@ Object *object_find(int id)
         return object;
     object = object_load(id);
     if (object != 0) {
-        trace("ObjectFind(%lx) required file i/o\n", (dword)object->id);
+        trace("ObjectFind(%lx) required file i/o\n", object->id);
         return object;
     }
-    trace("ObjectFind(%lx) ERROR: Object id incorrect!\n", (dword)id);
+    trace("ObjectFind(%lx) ERROR: Object id incorrect!\n", id);
     return 0;
 }
 
@@ -931,8 +931,8 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
         g_action_object = object;
         g_action_depth = 1;
     }
-    trace("Executing( %x, %d, %x, %x, %d, %d )\n", object != 0 ? object->id : -1, (int)action, (int)who, (int)other, (int)x,
-          (int)y);
+    trace("Executing( %x, %d, %x, %x, %d, %d )\n", object != 0 ? object->id : -1, (int)action, (int)who, (int)other, x,
+          y);
     ctx.my = object;
     ctx.action = action;
     ctx.other = other;
@@ -947,7 +947,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
     switch (action) {
     case 0:
         trace("%s USE %d\n", object->name, other);
-        switch ((unsigned)other) {
+        switch (other) {
         case 0x7003: {
             Object *shooter;
             Object *target;
@@ -1627,7 +1627,7 @@ bool object_is_required(int id)
     if (g_vmstate->phaser_map == 0)
         return 0;
     for (index = 0; index < *(const dword *)g_vmstate->phaser_map; index++) {
-        if (((const dword *)g_vmstate->phaser_map + 1)[index] == (dword)id)
+        if (((const dword *)g_vmstate->phaser_map + 1)[index] == id)
             return 1;
     }
     return 0;

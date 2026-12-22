@@ -41,7 +41,7 @@ short dpmi_lock_region(void *addr, unsigned long size)
     union REGS r;
 
     v.linear = 0;
-    v.linear = (unsigned long)addr;
+    v.linear = addr;
     r.x.edi = LOWORD32(size);
     r.x.esi = HIWORD32(size);
     r.x.ecx = LOWORD32(v.linear);
@@ -62,7 +62,7 @@ int dpmi_unlock_region(void *addr, unsigned long size)
     union REGS r;
 
     v.linear = 0;
-    v.linear = (unsigned long)addr;
+    v.linear = addr;
     r.x.edi = LOWORD32(size);
     r.x.esi = HIWORD32(size);
     r.x.ecx = LOWORD32(v.linear);
@@ -81,11 +81,11 @@ int dpmi_unlock_region(void *addr, unsigned long size)
 short fvf_lock_memory(void)
 {
     if (!g_fvf_locked) {
-        if (!dpmi_lock_region((void *)FvdProcessVideoFrame, 0x400)) return 0;
-        if (!dpmi_lock_region((void *)fvd_update_palette, 0x400)) return 0;
-        if (!dpmi_lock_region((void *)fvd_make_color_lookup_table, 0xc00)) return 0;
-        if (!dpmi_lock_region((void *)fvd_display_frame, 0x1800)) return 0;
-        if (!dpmi_lock_region((void *)fvd_decode_frame, 0x2c00)) return 0;
+        if (!dpmi_lock_region(FvdProcessVideoFrame, 0x400)) return 0;
+        if (!dpmi_lock_region(fvd_update_palette, 0x400)) return 0;
+        if (!dpmi_lock_region(fvd_make_color_lookup_table, 0xc00)) return 0;
+        if (!dpmi_lock_region(fvd_display_frame, 0x1800)) return 0;
+        if (!dpmi_lock_region(fvd_decode_frame, 0x2c00)) return 0;
         if (!dpmi_lock_region(g_fvd_luma_row_skip, 0x400)) return 0;
         if (!dpmi_lock_region(g_fvd_luma_blocks_wide, 0x400)) return 0;
         if (!dpmi_lock_region(g_fvf_luma_offsets, 0x400)) return 0;
@@ -103,11 +103,11 @@ short fvf_unlock_memory(void)
     if (!g_fvf_locked)
         return 0;
     g_fvf_locked = 0;
-    if (!dpmi_unlock_region((void *)FvdProcessVideoFrame, 0x400)) return 0;
-    if (!dpmi_unlock_region((void *)fvd_update_palette, 0x400)) return 0;
-    if (!dpmi_unlock_region((void *)fvd_make_color_lookup_table, 0xc00)) return 0;
-    if (!dpmi_unlock_region((void *)fvd_display_frame, 0x1800)) return 0;
-    if (!dpmi_unlock_region((void *)fvd_decode_frame, 0x2c00)) return 0;
+    if (!dpmi_unlock_region(FvdProcessVideoFrame, 0x400)) return 0;
+    if (!dpmi_unlock_region(fvd_update_palette, 0x400)) return 0;
+    if (!dpmi_unlock_region(fvd_make_color_lookup_table, 0xc00)) return 0;
+    if (!dpmi_unlock_region(fvd_display_frame, 0x1800)) return 0;
+    if (!dpmi_unlock_region(fvd_decode_frame, 0x2c00)) return 0;
     if (!dpmi_unlock_region(g_fvd_luma_row_skip, 0x400)) return 0;
     if (!dpmi_unlock_region(g_fvd_luma_blocks_wide, 0x400)) return 0;
     if (!dpmi_unlock_region(g_fvf_luma_offsets, 0x400)) return 0;
@@ -178,34 +178,34 @@ void *svga_select_bank_switch(unsigned short chipset)
         g_svga_chipset_name = "Unknown";
         break;
     case 1:
-        fn = (void *)svga_bank_tseng;
+        fn = svga_bank_tseng;
         g_svga_chipset_name = "ET3000";
         break;
     case 2:
-        fn = (void *)svga_bank_paradise;
+        fn = svga_bank_paradise;
         g_svga_chipset_name = "Paradise";
         break;
     case 3:
-        fn = (void *)svga_bank_video7;
+        fn = svga_bank_video7;
         g_svga_chipset_name = "Video 7";
         break;
     case 4:
     case 17:
-        fn = (void *)svga_bank_ati;
+        fn = svga_bank_ati;
         g_svga_chipset_name = "VGA Wonder";
         break;
     case 5:
-        fn = (void *)svga_bank_tseng;
+        fn = svga_bank_tseng;
         g_svga_chipset_name = "ET4000";
         break;
     case 6:
         g_svga_bank_step = 8;
         g_svga_bank_step_b = 8;
-        fn = (void *)svga_bank_trident;
+        fn = svga_bank_trident;
         g_svga_chipset_name = "TRIDENT";
         break;
     case 7:
-        fn = (void *)svga_bank_vesa;
+        fn = svga_bank_vesa;
         g_svga_bank_fn = fn;
         if (vesa_get_mode_info(0x101) != 0x4f)
             return 0;
@@ -221,40 +221,40 @@ void *svga_select_bank_switch(unsigned short chipset)
     case 18:
         g_svga_bank_step = 1;
         g_svga_bank_step_b = 1;
-        fn = (void *)svga_bank_paradise;
+        fn = svga_bank_paradise;
         g_svga_chipset_name = "Cirrus Logic";
         break;
     case 9:
         g_svga_bank_step = 8;
         g_svga_bank_step = 8;
-        fn = (void *)svga_bank_oak;
+        fn = svga_bank_oak;
         g_svga_chipset_name = "Oak";
         break;
     case 10:
     case 19:
-        fn = (void *)svga_bank_s3;
+        fn = svga_bank_s3;
         g_svga_chipset_name = "S3 Chipset";
         break;
     case 11:
-        fn = (void *)svga_bank_qvision;
+        fn = svga_bank_qvision;
         g_svga_chipset_name = "Qvision";
         break;
     case 12:
-        fn = (void *)svga_bank_ahead;
+        fn = svga_bank_ahead;
         g_svga_chipset_name = "Ahead";
         break;
     case 13:
         g_svga_bank_step = 1;
         g_svga_bank_step_b = 0;
-        fn = (void *)svga_bank_weitek;
+        fn = svga_bank_weitek;
         g_svga_chipset_name = "Weitek";
         break;
     case 14:
-        fn = (void *)svga_bank_advance;
+        fn = svga_bank_advance;
         g_svga_chipset_name = "Advance";
         break;
     case 15:
-        fn = (void *)svga_bank_ncr;
+        fn = svga_bank_ncr;
         g_svga_chipset_name = "Ncr";
         break;
     case 16:
@@ -290,7 +290,7 @@ short vesa_get_mode_info(unsigned short mode)
     ((int (*)())int386x)(intno, &r, &r, &s);
     seg = r.w.ax;
     sel = r.w.dx;
-    g_vesa_dos_buffer = (unsigned long)r.w.ax << 4;
+    g_vesa_dos_buffer = r.w.ax << 4;
     memset(&g_vesa_rm_regs, 0, sizeof(g_vesa_rm_regs));
     g_vesa_rm_regs.eax = 0x4f01;
     g_vesa_rm_regs.es = seg;
@@ -304,14 +304,14 @@ short vesa_get_mode_info(unsigned short mode)
     s.es = FP_SEG(&g_vesa_rm_regs);
     r.x.edi = FP_OFF(&g_vesa_rm_regs);
     ((int (*)())int386x)(intno, &r, &r, &s);
-    status = (short)g_vesa_rm_regs.eax;
-    memcpy(&g_vesa_mode_info, (void *)g_vesa_dos_buffer, 0x6d);
+    status = g_vesa_rm_regs.eax;
+    memcpy(&g_vesa_mode_info, g_vesa_dos_buffer, 0x6d);
     memset(&s, 0, sizeof(s));
     r.w.ax = 0x101;
     r.w.dx = sel;
     ((int (*)())int386x)(intno, &r, &r, &s);
 
-    g_vesa_gran_shift = (unsigned char)g_vesa_mode_info.WinGranularity;
+    g_vesa_gran_shift = g_vesa_mode_info.WinGranularity;
     g_vesa_gran_shift = 0;
     switch (g_vesa_mode_info.WinGranularity) {
     case 1:  g_vesa_gran_shift = 6; break;

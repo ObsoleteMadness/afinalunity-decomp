@@ -38,7 +38,7 @@ void fonts_load(void)
 
   for (i = 0; i < 10; ++i) {
     crt_sprintf(font_name, "FONT%d.FON", i);
-    (&g_font_table)[i] = resmgr_load(font_name, (SCRIPT *)resource_size_unused());
+    (&g_font_table)[i] = resmgr_load(font_name, resource_size_unused());
   }
   g_current_font = g_font_table;
 }
@@ -51,7 +51,7 @@ void fonts_free(void)
 
   for (i = 9; i >= 0; i -= 1) {
     if ((&g_font_table)[i] != 0) {
-      resmgr_free((Menu *)(&g_font_table)[i]);
+      resmgr_free((&g_font_table)[i]);
     }
   }
 }
@@ -62,7 +62,7 @@ void string_to_upper(Menu *self)
 {
   signed char *p = (signed char *)self;
   while (*p) {
-    *p++ = (signed char)toupper(*p);
+    *p++ = toupper(*p);
   }
 }
 

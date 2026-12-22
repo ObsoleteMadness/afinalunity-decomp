@@ -359,7 +359,7 @@ short gif_decode(short min, Image *img)
         if (code == next) {
             if (old == 0xffff)
                 return 5;
-            g_gif_stack[0] = (unsigned char)fin;
+            g_gif_stack[0] = fin;
             code = old;
             sp = stack1;
         }
@@ -369,7 +369,7 @@ short gif_decode(short min, Image *img)
         }
         fin = code;
         for (;;) {
-            g_img_line[x++] = (unsigned char)code;
+            g_img_line[x++] = code;
             if (x >= img->width) {
                 if (y < img->height)
                     memcpy(dest + y * img->width, g_img_line, img->width);
@@ -387,7 +387,7 @@ short gif_decode(short min, Image *img)
             code = *--sp;
         }
         if (next < 0x1000 && old != 0xffff) {
-            g_gif_suffix[next] = (unsigned char)fin;
+            g_gif_suffix[next] = fin;
             g_gif_prefix[next] = old;
             next++;
             if (next >= max && size < 12) {
@@ -565,11 +565,11 @@ void *lbm_read_body(void)
     pixels = sttng3d_alloc(row * g_lbm_bmhd->height);
     dst = pixels;
     for (y = 0; y < g_lbm_bmhd->height; y++) {
-        lbm_unpack((char *)g_img_line, line);
+        lbm_unpack(g_img_line, line);
         if (g_lbm_pbm)
             memcpy(dst, g_img_line, row);
         else
-            lbm_planar((signed char *)g_img_line, dst);
+            lbm_planar(g_img_line, dst);
         dst += row;
     }
     return pixels;
@@ -597,7 +597,7 @@ short lbm_unpack(char *dst, short n)
                 c = sttng3d_getc();
                 k += 2;
                 while (--k != (short)-1)
-                    dst[i++] = (char)c;
+                    dst[i++] = c;
             }
         } else {
             k = (c & 0xff) + 1;
@@ -697,9 +697,9 @@ void pcx_read_row(unsigned char *dst)
             n = c & 0x3f;
             c = sttng3d_getc();
             while (n--)
-                dst[i++] = (unsigned char)c;
+                dst[i++] = c;
         } else {
-            dst[i++] = (unsigned char)c;
+            dst[i++] = c;
         }
     } while (i < g_pcx_row_bytes);
 }

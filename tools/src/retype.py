@@ -14,6 +14,14 @@ from put_funcs import span
 INTT = r"(?:unsigned int|unsigned char|unsigned short|unsigned long|signed char|unsigned|undefined[124]?|uint|ushort|byte|short|char|dword|long|int)"
 TYPES = ["int", "uint", "long", "unsigned long", "short", "unsigned short", "signed char", "unsigned char"]
 
+def compound_ok(op, rhs):
+    """May `x = x op rhs` be written `x op= rhs`?  Not when rhs has an operator of its own that would bind to `x op` first: `x * 120 / 100` is
+    not `x *= 120 / 100` (that broke the archive directory and the music volume), nor `x - a + b` `x -= a + b`."""
+    d = 0; flat = ""
+    for c in rhs:
+        d -= c in ")]"; flat += c if d == 0 and c not in "([" else " "; d += c in "(["
+    flat = flat.replace("->", "  "); ops = set(re.findall(r"<<|>>|[-+*/%&|^<>=?]", flat.strip().lstrip("-*&!~")))
+    return not ops or op in "+-" and ops <= set("*/%")
 def close(s, i):
     d = 0
     for j in range(i, len(s)):
@@ -95,7 +103,8 @@ def sites(s):
     for m in re.finditer(r"([\w.\->\[\]]+) (?:\+= 1|= \1 \+ 1)(?=[;,)])", s): [put(*m.span(), r) for r in (f"{m.group(1)}++", f"++{m.group(1)}", f"{m.group(1)} += 1", f"{m.group(1)} = {m.group(1)} + 1")]
     for m in re.finditer(r"(?<![\w)\]])(\+\+|--)([\w.\->\[\]]+)|([\w.\->\[\]]+)(\+\+|--)", s):
         o, v = (m.group(1), m.group(2)) if m.group(1) else (m.group(4), m.group(3)); [put(*m.span(), r) for r in (f"{v}{o}", f"{o}{v}", f"{v} {o[0]}= 1", f"{v} = {v} {o[0]} 1")]
-    for m in re.finditer(r"([\w.\->\[\]]+) = \1 ([-+*/|&^]|<<|>>) ([^;,]+)(?=;)", s): put(*m.span(), f"{m.group(1)} {m.group(2)}= {m.group(3)}")
+    for m in re.finditer(r"([\w.\->\[\]]+) = \1 ([-+*/|&^]|<<|>>) ([^;,]+)(?=;)", s):
+        if compound_ok(m.group(2), m.group(3)): put(*m.span(), f"{m.group(1)} {m.group(2)}= {m.group(3)}")
     for m in re.finditer(r"([\w.\->\[\]]+) ([-+*/|&^]|<<|>>)= ([^;,]+)(?=;)", s): put(*m.span(), f"{m.group(1)} = {m.group(1)} {m.group(2)} ({m.group(3)})")
     # sums of two terms, operand order and pointer-ness, outside a dereference
     for m in re.finditer(r"([\w.\->\[\]]+(?: \* (?:0x[0-9a-f]+|\d+))?) \+ ([\w.\->\[\]]+(?: \* (?:0x[0-9a-f]+|\d+))?)(?=[;,)\]])", s):

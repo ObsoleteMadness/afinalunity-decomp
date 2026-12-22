@@ -15,8 +15,8 @@ Where `MERGED.tsv` lists an address, its source supplies the score. The module b
 | module | functions | bytes | functions covered | bytes covered | exact functions | exact bytes | close | weighted |
 |---|---|---|---|---|---|---|---|---|
 | energize | 1 | 1681 | 1/1 (100.0%) | 100.0% | 0/1 | 0.0% | 0.0% | 61.1% |
-| sounds | 33 | 8142 | 33/33 (100.0%) | 100.0% | 30/33 | 74.6% | 79.0% | 95.0% |
-| dounzip | 21 | 6880 | 21/21 (100.0%) | 100.0% | 17/21 | 69.8% | 86.8% | 97.5% |
+| sounds | 33 | 8142 | 33/33 (100.0%) | 100.0% | 30/33 | 74.6% | 79.0% | 91.9% |
+| dounzip | 21 | 6880 | 21/21 (100.0%) | 100.0% | 17/21 | 69.8% | 86.8% | 97.2% |
 | menu | 14 | 3513 | 14/14 (100.0%) | 100.0% | 13/14 | 77.0% | 100.0% | 99.4% |
 | inflate | 9 | 6459 | 9/9 (100.0%) | 100.0% | 8/9 | 70.8% | 100.0% | 99.6% |
 | astro | 103 | 55604 | 103/103 (100.0%) | 100.0% | 98/103 | 81.4% | 100.0% | 99.6% |
@@ -91,9 +91,9 @@ The 20 highest ranked game routines by original size × (1 − instruction simil
 | address | function | source | original bytes | similarity |
 |---|---|---|---:|---:|
 | `0x62be4` | `energize_run_sprite_effect` | [bridge/energize.cpp](bridge/energize.cpp) | 1681 | 61.11% |
-| `0x22828` | `sounds_load_ambient_track` | [lib/sounds_opt.cpp](lib/sounds_opt.cpp) | 1212 | 71.54% |
+| `0x22828` | `sounds_load_ambient_track` | [lib/sounds_opt.cpp](lib/sounds_opt.cpp) | 1212 | 50.88% |
 | `0x4b746` | `astro_draw_sector_view` | [astro/astro.cpp](astro/astro.cpp) | 2900 | 95.49% |
-| `0x1602c` | `zip_add_entry` | [lib/dounzip.cpp](lib/dounzip.cpp) | 644 | 89.66% |
+| `0x1602c` | `zip_add_entry` | [lib/dounzip.cpp](lib/dounzip.cpp) | 644 | 86.60% |
 | `0x21cf0` | `sounds_init` | [lib/sounds_opt.cpp](lib/sounds_opt.cpp) | 501 | 88.37% |
 | `0x162b0` | `zip_add_file` | [lib/dounzip.cpp](lib/dounzip.cpp) | 188 | 70.51% |
 | `0x4629e` | `astro_engage` | [astro/astro.cpp](astro/astro.cpp) | 712 | 93.73% |

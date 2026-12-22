@@ -686,7 +686,7 @@ void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int
   sample->position = 0;
   sample->remaining = 0;
   sample->buffer_size = sample_bytes - sizeof(DosSample);
-  sample->volume *= g_music_volume / MaxVolume;
+  sample->volume = volume * g_music_volume / MaxVolume;
   sample->buffer = (char *)(sample + 1) + sizeof(_SOS_START_SAMPLE);
   sample->read = (char *)(sample + 1) + sizeof(_SOS_START_SAMPLE);
   strcpy(sample->filename, filename);

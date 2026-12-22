@@ -711,7 +711,7 @@ void zip_add_entry(ZipDir *z, char *name, int method, ulg ucsize, long csize, lo
           *pp = (ZipEntry *)((char *)*pp - (char *)z->entries + (char *)n);
         }
       }
-      z->capacity *= 120 / 100;
+      z->capacity = z->capacity * 120 / 100;
       util_free(z->entries);
       z->entries = n;
     }

@@ -1,5 +1,27 @@
 # Where trek/ does not yet match STTNG.OVL, and why
 
+## 2026-12-23: 95.06% of the code bytes with the reconstructed compiler, 90.1% with stock 10.0a
+| compiler | exact functions | exact bytes |
+|---|---|---|
+| Watcom 10.0a as released (what `MATCH.md` and the DOS build use) | 1763/1832 | 90.1% |
+| 10.0a with one code generator table byte changed (`tools/src/watcom_neg.py`) | 1803/1832 | 95.06% |
+
+- **The patched compiler is a reconstruction, not a Watcom release.** The game was built with a later 10.0 patch level that we do not have. It
+  compiles `x = -y` as `neg eax; mov [x],eax`; 10.0a stores first and negates in memory. The changed byte (0xbd8b3 of `binb/wpp386.exe`) gives the
+  original's code in every function that has the pattern and spoils none.
+- **Bug fixed: the build skipped the boot movies** since the value type search (3bf6391b). `retype.py` had turned `x = x * 120 / 100` into
+  `x *= 120 / 100` (times 1), so the archive directory in `zip_add_entry` never grew; `sounds_load_ambient_track` had the same error in the
+  music volume. The tool now refuses such rewrites. Every other compound assignment of this shape is in a byte-exact function.
+- **Stack slots:** locals and hidden temporaries share one list in creation order, so declaring a local at its first use, mid-function, fixes most slot
+  differences (`tools/src/slotplace.py`, `declscope.py`). `if (0) return` in five functions (astro ×2, universe, newwins, adminmnu) only places the return slot
+  or temporaries; what the original had there is not known.
+- **`volatile`:** `fvf_open` matches only with the game clock, which the timer interrupt advances, read as volatile.
+- Left, 30 functions; the largest: `help_run_flight_preview` (one load order), `astro_plot_course` (registers of a struct copy), `astgrid_draw_selected_slices`,
+  `astro_draw_sector_view` (stack slots), `inflate_dynamic`, `astro_build_space_boxes` (one loop exit), `energize_run_sprite_effect` (0.61).
+- Tested in DOSBox (stock compiler): teaser with sound, title, bridge with voices, admin menu, new game, loading a save into an away room, star map,
+  sector view, computer, tactical with an enemy ship, engineering, a hail. Not tested: the tricorder, the transporter, firing weapons, ship destruction,
+  walking with a crew.
+
 ## Sprites, 2026-12-22: 1606 of 1832 exact (66.9% of the bytes, weighted similarity 98.0%)
 `lib/sprite.cpp` went from 18 to 34 of 34 exact, on a real `Sprite` class (`include/sprite.h`) with `SpritePath`, `SpriteWaypoint` and
 `SpriteCache`. The four stubs 0x2767d, 0x2768e, 0x2769f and 0x276b5 are not named yet.

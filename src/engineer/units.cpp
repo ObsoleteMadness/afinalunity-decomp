@@ -1,5 +1,7 @@
 /** @file units.cpp */
 
+#define NOPROTO_sound_play_sample
+#define NOPROTO_sounds_load_ambient_track
 
 #include "platform.h"
 #include "audio_channel.h"
@@ -242,13 +244,12 @@ void reactor_warning(int side, int countdown, unsigned int stage)
   }
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x74653, 176 bytes. */
+/** @brief Updates a unit's actual power gauge (+4) from its current power level (+0x30).
+ *  @note [asm] DOS VA 0x74653, 176 bytes. */
 void units_74653(int unit, int *gauge)
 {
   int step;
   int t;
-  int mag;
   int diff;
   int cur;
   int limit;
@@ -256,8 +257,7 @@ void units_74653(int unit, int *gauge)
   cur = (int)((double)*(int *)(unit + 0x30) / (double)*(int *)(unit + 0x38) * 100.0);
   diff = gauge[0] - cur;
   if (diff != 0) {
-    if (diff > 0) mag = diff; else mag = -diff;
-    if (mag < limit) {
+    if (((diff > 0) ? diff : -diff) < limit) {
       if (diff > 0) step = 1;
       else {
         if (diff < 0) t = -1; else t = 0;
@@ -269,22 +269,20 @@ void units_74653(int unit, int *gauge)
   gauge[1] = cur;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x74703, 176 bytes. */
+/** @brief Updates a unit's requested power gauge (+0) from its target power level (+0x34).
+ *  @note [asm] DOS VA 0x74703, 176 bytes. */
 void units_74703(int unit, int *gauge)
 {
   int step;
   int t;
-  int mag;
   int diff;
   int cur;
   int limit;
   limit = (int)(1.0 / (double)*(int *)(unit + 0x38) * 100.0);
-  cur = (int)((double)*(int *)(unit + 0x30) / (double)*(int *)(unit + 0x38) * 100.0);
+  cur = (int)((double)*(int *)(unit + 0x34) / (double)*(int *)(unit + 0x38) * 100.0);
   diff = gauge[1] - cur;
   if (diff != 0) {
-    if (diff > 0) mag = diff; else mag = -diff;
-    if (mag < limit) {
+    if (((diff > 0) ? diff : -diff) < limit) {
       if (diff > 0) step = 1;
       else {
         if (diff < 0) t = -1; else t = 0;
@@ -297,25 +295,22 @@ void units_74703(int unit, int *gauge)
 }
 
 int units_749aa(...);
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
- *  @note DOS VA 0x747c0, 133 bytes. */
-void * units_747c0(int param_1)
-
+/** @brief Allocates and initializes an array of system unit records.
+ *  @note [asm] DOS VA 0x747c0, 133 bytes. */
+void * units_747c0(int count)
 {
-  void *pvStack_1c;
-  int local_18;
-  int local_14;
-  
-  local_18 = 0;
-  pvStack_1c = _ncalloc(param_1 * 0x9c,"SYSUNIT","..\\engineer\\units.cpp",0x2b);
-  if (pvStack_1c == (void *)0x0) {
-    mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n","MALLOC of System Units failed!", "..\\engineer\\units.cpp",0x2f);
-    pvStack_1c = (void *)0x0;
+  void *units;
+  int bytes;
+
+  units = (void *)0;
+  bytes = count * 0x9c;
+  units = _ncalloc(bytes, "SYSUNIT", "..\\engineer\\units.cpp", 0x2b);
+  if (units == (void *)0) {
+    mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "MALLOC of System Units failed!", "..\\engineer\\units.cpp", 0x2f);
+    return (void *)0;
   }
-  else {
-    units_749aa(pvStack_1c,param_1);
-  }
-  return pvStack_1c;
+  units_749aa(units, count);
+  return units;
 }
 
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
@@ -334,53 +329,49 @@ void units_74845(int param_1)
   return;
 }
 
+/** @brief Picks a random undamaged unit from a linked list weighted by unit size (+0x84), or 0 on a dud roll.
+ *  @note [asm] DOS VA 0x74897, 275 bytes. */
 int units_74897(Menu *self)
-
 {
-  int local_34;
-  int local_30;
-  uint local_2c;
-  int local_28;
-  int local_24;
-  int local_20;
-  Menu *local_1c;
-  int local_18;
-  int local_14;
-  
-  local_24 = 0;
-  local_20 = 0;
-  for (local_1c = self; local_1c != (Menu *)0x0;
-      local_1c = *(Menu **)((int)&local_1c->field5_0x6 + 2)) {
-    local_18 = *(int *)local_1c;
-    local_20 = local_20 + *(int *)(local_18 + 0x84);
-    if (*(int *)(local_18 + 0x60) == 0) {
-      local_24 = local_24 + *(int *)(local_18 + 0x84);
+  int hi;
+  uint roll;
+  int lo;
+  int intact_weight;
+  int total_weight;
+  Menu *node;
+  int unit;
+  int chosen;
+
+  hi = 0;
+  intact_weight = 0;
+  total_weight = 0;
+  for (node = self; node != (Menu *)0; node = *(Menu **)((int)&node->field5_0x6 + 2)) {
+    unit = *(int *)node;
+    total_weight += *(int *)(unit + 0x84);
+    if (*(int *)(unit + 0x60) == 0) {
+      intact_weight += *(int *)(unit + 0x84);
     }
   }
-  local_2c = util_random_below((local_24 >> 1) + local_24);
-  if (local_20 < (int)local_2c) {
+  roll = util_random_below((intact_weight >> 1) + intact_weight);
+  if ((int)roll > total_weight) {
     mono_print("Dud.\n");
-    local_34 = 0;
+    return 0;
   }
-  else {
-    local_14 = 0;
-    local_28 = 0;
-    for (local_1c = self; local_1c != (Menu *)0x0;
-        local_1c = *(Menu **)((int)&local_1c->field5_0x6 + 2)) {
-      local_18 = *(int *)local_1c;
-      local_30 = local_28;
-      if (*(int *)(local_18 + 0x60) == 0) {
-        local_30 = local_28 + *(int *)(local_18 + 0x84);
-      }
-      if (((int)local_2c < local_30) && (local_28 < (int)local_2c)) {
-        local_14 = local_18;
-        break;
-      }
-      local_28 = local_30;
+  chosen = 0;
+  lo = 0;
+  hi = lo;
+  for (node = self; node != (Menu *)0; node = *(Menu **)((int)&node->field5_0x6 + 2)) {
+    unit = *(int *)node;
+    if (*(int *)(unit + 0x60) == 0) {
+      hi += *(int *)(unit + 0x84);
     }
-    local_34 = local_14;
+    if ((int)roll < hi && (int)roll > lo) {
+      chosen = unit;
+      break;
+    }
+    lo = hi;
   }
-  return local_34;
+  return chosen;
 }
 
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
@@ -396,22 +387,22 @@ void units_749aa(int param_1,uint param_2)
   return;
 }
 
-/** @brief (not yet identified)
- *  @note Mac TrekGame.ppc: 0x12ca68.
- *  @note DOS VA 0x749e7, 98 bytes. */
+/** @brief Filters a linked list of system units, returning a new list of units matching deck/zone param_2.
+ *  @note [asm] Mac TrekGame.ppc: 0x12ca68; DOS VA 0x749e7, 98 bytes. */
 int * units_749e7(int *param_1,int param_2)
-
 {
-  int *local_18;
-  Menu *local_14;
-  
-  local_14 = (Menu *)0x0;
-  for (local_18 = param_1; local_18 != (int *)0x0; local_18 = (int *)local_18[2]) {
-    if (*(int *)(*local_18 + 0x28) == param_2) {
-      local_14 = (Menu *)lists_push_front(local_14,*local_18);
+  int unit;
+  int *node;
+  Menu *result;
+
+  result = (Menu *)0;
+  for (node = param_1; node != (int *)0; node = (int *)node[2]) {
+    unit = *node;
+    if (*(int *)(unit + 0x28) == param_2) {
+      result = (Menu *)lists_push_front(result, unit);
     }
   }
-  return (int *)local_14;
+  return (int *)result;
 }
 
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
@@ -432,12 +423,10 @@ void units_74a49(int param_1)
   return;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
- *  @note DOS VA 0x74aa0, 263 bytes. */
+/** @brief Fires up to two phaser banks on a ship, optionally draining bank energy, and returns total damage / 4.
+ *  @note [asm] DOS VA 0x74aa0, 263 bytes. */
 int units_fire_phaser_banks(int param_1,float param_2,int param_3,char param_4)
-
 {
-  float left;
   int i;
   float need;
   int total;
@@ -458,6 +447,7 @@ int units_fire_phaser_banks(int param_1,float param_2,int param_3,char param_4)
       }
       total += weapons_beam_damage(param_3,(int)need);
       if (param_4 != (char)0) {
+        float left;
         left = *(int *)(u + 0x30);
         left = left - need;
         *(int *)(u + 0x30) = (int)left;
@@ -476,6 +466,9 @@ int units_fire_phaser_banks(int param_1,float param_2,int param_3,char param_4)
 #define g_unit_speaker_volumes ((unsigned int *)&DAT_00164c20)
 /** Index (0..2) of the channel new queued cues chain onto. [asm] Was Ghidra DAT_00164be0 (DOS 0x164be0). */
 #define g_last_unit_audio_slot DAT_00164be0
+
+void *sound_play_sample(int slot, char *res, unsigned char loop, int flags, unsigned long volume);
+void sounds_load_ambient_track(char *res, unsigned char loop, int flags, unsigned long volume);
 
 /** Play, replace, or release audio in the shared unit sound slots.
  *  @note DOS VA 0x74bb4, 1244 bytes. */
@@ -587,7 +580,7 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned int pr
     lists_for_each(g_delayed_cues, sprite_free);
     g_delayed_cues = 0;
     g_last_unit_audio_slot = -1;
-    break;
+    return 0;
   }
   return 0;
 }

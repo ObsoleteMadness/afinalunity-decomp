@@ -19,6 +19,8 @@ class NewwinsButton {
 public:
     /** DOS 0x1c959 (newwins_1c959). */
     NewwinsButton(void *parent,int left,int top,int right,int bottom,long up,long down,long off,void *callback);   /**< DOS 0x1c959 */
+    ~NewwinsButton();                                   /**< DOS 0x1cad6 newwins_1cad6 */
+    void operator delete(void *p) { util_free(p); }
     void *operator new(size_t size,const char *file,int line) { return util_alloc_zeroed(size,file,line); }
     byte unknown_00[0x14];
     unsigned short flags;          /**< +0x14 4 redraw, 0x1000 disabled [inf] (WindowHead::flags) */

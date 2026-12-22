@@ -32,8 +32,6 @@ OPT_FLAGS = ["-5s", "-oneatx", "-s"]       # -5s: Pentium scheduling (flag sweep
 def flags_for(src):
     """Optimised (OPT_FLAGS) for drafts named *_opt.cpp and for hand-merged sources that say `@compile optimised` in their file comment
     (the original built that translation unit without -d2/-od, e.g. lib/inflate.cpp); DEBUG_FLAGS otherwise."""
-    if str(src).endswith("_opt.cpp"):
-        return OPT_FLAGS
     try:
         head = pathlib.Path(src).read_text("utf-8", "replace")[:4000]
     except OSError:
@@ -41,7 +39,7 @@ def flags_for(src):
     m = re.search(r"@cflags\s+([^\n*]+)", head)      # `@cflags -5s -od -d1 -s`: that translation unit's own flags (e.g. the FVF library)
     if m:
         return m.group(1).split()
-    return OPT_FLAGS if "@compile optimised" in head else DEBUG_FLAGS
+    return OPT_FLAGS if "@compile optimised" in head or str(src).endswith("_opt.cpp") else DEBUG_FLAGS
 
 COMPILERS = {"watcom95": R / "vendor/WATCOM95/WATCOM"}   # `@compiler watcom95` in a file comment: that translation unit was built with Watcom 9.5
 

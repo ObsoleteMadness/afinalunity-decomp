@@ -18,38 +18,38 @@ void * _ncalloc(...);
 #ifndef NOPROTO_adminmnu_10003
 void adminmnu_10003(...);
 #endif
-#ifndef NOPROTO_adminmnu_104bd
-undefined4 adminmnu_104bd(...);
+#ifndef NOPROTO_adminmnu_toggle_text
+undefined4 adminmnu_toggle_text(...);
 #endif
-#ifndef NOPROTO_adminmnu_10593
-undefined4 adminmnu_10593(...);
+#ifndef NOPROTO_adminmnu_cycle_difficulty
+undefined4 adminmnu_cycle_difficulty(...);
 #endif
-#ifndef NOPROTO_adminmnu_106be
-undefined4 adminmnu_106be(...);
+#ifndef NOPROTO_adminmnu_resume
+undefined4 adminmnu_resume(...);
 #endif
-#ifndef NOPROTO_adminmnu_108be
-void adminmnu_108be(...);
+#ifndef NOPROTO_adminmnu_show_answer
+void adminmnu_show_answer(...);
 #endif
-#ifndef NOPROTO_adminmnu_10e86
-undefined4 adminmnu_10e86(...);
+#ifndef NOPROTO_adminmnu_draw_title
+undefined4 adminmnu_draw_title(...);
 #endif
-#ifndef NOPROTO_adminmnu_10f5f
-undefined4 adminmnu_10f5f(...);
+#ifndef NOPROTO_adminmnu_draw_panel
+undefined4 adminmnu_draw_panel(...);
 #endif
-#ifndef NOPROTO_adminmnu_1139a
-undefined4 adminmnu_1139a(...);
+#ifndef NOPROTO_adminmnu_draw_lights
+undefined4 adminmnu_draw_lights(...);
 #endif
-#ifndef NOPROTO_adminmnu_115fe
-void adminmnu_115fe(...);
+#ifndef NOPROTO_adminmnu_create_windows
+void adminmnu_create_windows(...);
 #endif
-#ifndef NOPROTO_adminmnu_11e06
-undefined4 adminmnu_11e06(...);
+#ifndef NOPROTO_adminmnu_tick
+undefined4 adminmnu_tick(...);
 #endif
-#ifndef NOPROTO_adminmnu_11e46
-undefined4 adminmnu_11e46(...);
+#ifndef NOPROTO_adminmnu_key
+undefined4 adminmnu_key(...);
 #endif
-#ifndef NOPROTO_adminmnu_124b8
-void adminmnu_124b8(...);
+#ifndef NOPROTO_adminmnu_set_layer
+void adminmnu_set_layer(...);
 #endif
 #ifndef NOPROTO_adminmnu_get_dat_102ac4
 undefined4 adminmnu_get_dat_102ac4(...);
@@ -75,8 +75,8 @@ void adminmnu_set_dat_102c14(...);
 #ifndef NOPROTO_adminmnu_start_new_game
 undefined4 adminmnu_start_new_game(...);
 #endif
-#ifndef NOPROTO_adminmnu_title
-uint adminmnu_title(...);
+#ifndef NOPROTO_adminmnu_run
+uint adminmnu_run(...);
 #endif
 #ifndef NOPROTO_ai_76240
 void ai_76240(...);
@@ -1727,44 +1727,44 @@ uint cpputils_14620(...);
 #ifndef NOPROTO_cpputils_146b8
 uint cpputils_146b8(...);
 #endif
-#ifndef NOPROTO_cpputils_14804
-void cpputils_14804(char param_1);
+#ifndef NOPROTO_cpputils_delay
+void cpputils_delay(char param_1);
 #endif
-#ifndef NOPROTO_cpputils_14840
-void cpputils_14840(...);
+#ifndef NOPROTO_cpputils_update_rect
+void cpputils_update_rect(...);
 #endif
-#ifndef NOPROTO_cpputils_14874
-void cpputils_14874(...);
+#ifndef NOPROTO_cpputils_set_palette
+void cpputils_set_palette(...);
 #endif
-#ifndef NOPROTO_cpputils_148f8
-void cpputils_148f8(...);
+#ifndef NOPROTO_cpputils_show_palette
+void cpputils_show_palette(...);
 #endif
-#ifndef NOPROTO_cpputils_14910
-void cpputils_14910(...);
+#ifndef NOPROTO_cpputils_load_standard_palette
+void cpputils_load_standard_palette(...);
 #endif
-#ifndef NOPROTO_cpputils_14964
-void cpputils_14964(...);
+#ifndef NOPROTO_cpputils_clear_screen
+void cpputils_clear_screen(...);
 #endif
-#ifndef NOPROTO_cpputils_1499c
-void cpputils_1499c(...);
+#ifndef NOPROTO_cpputils_show_picture
+void cpputils_show_picture(...);
 #endif
-#ifndef NOPROTO_cpputils_14a78
-void cpputils_14a78(...);
+#ifndef NOPROTO_cpputils_wait_ticks
+void cpputils_wait_ticks(...);
 #endif
-#ifndef NOPROTO_cpputils_14ae8
-undefined4 cpputils_14ae8(...);
+#ifndef NOPROTO_cpputils_grow_array
+undefined4 cpputils_grow_array(...);
 #endif
-#ifndef NOPROTO_cpputils_14bb0
-uint cpputils_14bb0(...);
+#ifndef NOPROTO_cpputils_read_u16
+uint cpputils_read_u16(...);
 #endif
-#ifndef NOPROTO_cpputils_14bc4
-uint cpputils_14bc4(...);
+#ifndef NOPROTO_cpputils_read_u32
+uint cpputils_read_u32(...);
 #endif
-#ifndef NOPROTO_cpputils_14bf0
-void cpputils_14bf0(...);
+#ifndef NOPROTO_cpputils_open_data_file
+void cpputils_open_data_file(...);
 #endif
-#ifndef NOPROTO_cpputils_14c28
-void cpputils_14c28(...);
+#ifndef NOPROTO_cpputils_close_data_file
+void cpputils_close_data_file(...);
 #endif
 #ifndef NOPROTO_cpputils_fill_rect
 void cpputils_fill_rect(...);
@@ -2041,14 +2041,14 @@ double encountr_dot_product(...);
 #ifndef NOPROTO_encountr_subtract_vectors
 void encountr_subtract_vectors(...);
 #endif
-#ifndef NOPROTO_encountr_5846c
-undefined4 * encountr_5846c(...);
+#ifndef NOPROTO_encountr_copy_description
+undefined4 * encountr_copy_description(...);
 #endif
-#ifndef NOPROTO_encountr_584c4
-uint encountr_584c4(...);
+#ifndef NOPROTO_encountr_fractal_midpoint
+uint encountr_fractal_midpoint(...);
 #endif
-#ifndef NOPROTO_encountr_58614
-void encountr_58614(...);
+#ifndef NOPROTO_encountr_fractal_subdivide
+void encountr_fractal_subdivide(...);
 #endif
 #ifndef NOPROTO_encountr_588b0
 undefined1 * encountr_588b0(...);
@@ -3242,14 +3242,14 @@ Menu * object_who_can(...);
 #ifndef NOPROTO_object_write_diff
 void object_write_diff(...);
 #endif
-#ifndef NOPROTO_phasanim_41d43
-int * phasanim_41d43(...);
+#ifndef NOPROTO_phasanim_open_beam_window
+int * phasanim_open_beam_window(...);
 #endif
-#ifndef NOPROTO_phasanim_41eb9
-undefined2 * phasanim_41eb9(...);
+#ifndef NOPROTO_phasanim_beam_ctor
+undefined2 * phasanim_beam_ctor(...);
 #endif
-#ifndef NOPROTO_phasanim_4201e
-void phasanim_4201e(...);
+#ifndef NOPROTO_phasanim_start_beam
+void phasanim_start_beam(...);
 #endif
 #ifndef NOPROTO_phasanim_draw_beam
 struct PhaserBeam;
@@ -3291,8 +3291,8 @@ int phasanim_42e9c(...);
 #ifndef NOPROTO_phasanim_42ec0
 int phasanim_42ec0(...);
 #endif
-#ifndef NOPROTO_phasanim_42ee4
-void phasanim_42ee4(...);
+#ifndef NOPROTO_phasanim_static_init
+void phasanim_static_init(...);
 #endif
 #ifndef NOPROTO_phasanim_phaseranimcl_initialize_blast
 void phasanim_phaseranimcl_initialize_blast(...);
@@ -5035,11 +5035,11 @@ int converse_run_situation(...);
 #ifndef NOPROTO_converse_replay_text
 int converse_replay_text(...);
 #endif
-/* tools/re/labels.txt name of cpputils_14bb0 */
+/* tools/re/labels.txt name of cpputils_read_u16 */
 #ifndef NOPROTO_makeword
 uint makeword(...);
 #endif
-/* tools/re/labels.txt name of cpputils_14bc4 */
+/* tools/re/labels.txt name of cpputils_read_u32 */
 #ifndef NOPROTO_makelong
 uint makelong(...);
 #endif

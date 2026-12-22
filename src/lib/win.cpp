@@ -44,6 +44,135 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+
+/** Flag: the mono-monitor debug menu is active. [asm] Was Ghidra DAT_0020fc6c (DOS 0x20fc6c). */
+#define g_mono_menu_in (DAT_0020fc6c)
+
+/** Non-zero when the monochrome debug monitor output is enabled. [asm] Was Ghidra DAT_001896ac (DOS 0x1896ac). */
+#define g_mono_enabled (DAT_001896ac)
+
+/** Mono debug menu title/item 0 added by mono_debug_init (mono_menu_add). Debug-menu code; unrelated to the generic window code in this module. [inf] Was Ghidra DAT_000f2c20 (DOS 0xf2c20). */
+#define g_mono_menu_title_0 (DAT_000f2c20)
+
+/** Mono debug menu title/item 1 added by mono_debug_init (mono_menu_add). Debug-menu code; unrelated to the generic window code in this module. [inf] Was Ghidra DAT_000f2c6c (DOS 0xf2c6c). */
+#define g_mono_menu_title_1 (DAT_000f2c6c)
+
+/** Mono debug menu title/item 2 added by mono_debug_init (mono_menu_add). Debug-menu code; unrelated to the generic window code in this module. [inf] Was Ghidra DAT_000f2ca8 (DOS 0xf2ca8). */
+#define g_mono_menu_title_2 (DAT_000f2ca8)
+
+/** Mono debug menu title/item 3 added by mono_debug_init (mono_menu_add). Debug-menu code; unrelated to the generic window code in this module. [inf] Was Ghidra DAT_000f2ce4 (DOS 0xf2ce4). */
+#define g_mono_menu_title_3 (DAT_000f2ce4)
+
+/** Mono debug menu title/item 4 added by mono_debug_init (mono_menu_add). Debug-menu code; unrelated to the generic window code in this module. [inf] Was Ghidra DAT_000f2d11 (DOS 0xf2d11). */
+#define g_mono_menu_title_4 (DAT_000f2d11)
+
+/** Mono debug menu title/item 5 added by mono_debug_init (mono_menu_add). Debug-menu code; unrelated to the generic window code in this module. [inf] Was Ghidra DAT_000f2d36 (DOS 0xf2d36). */
+#define g_mono_menu_title_5 (DAT_000f2d36)
+
+/** Mono debug menu title/item 6 added by mono_debug_init (mono_menu_add). Debug-menu code; unrelated to the generic window code in this module. [inf] Was Ghidra DAT_000f2d75 (DOS 0xf2d75). */
+#define g_mono_menu_title_6 (DAT_000f2d75)
+
+/** Mono debug menu title/item 7 added by mono_debug_init (mono_menu_add). Debug-menu code; unrelated to the generic window code in this module. [inf] Was Ghidra DAT_000f2da8 (DOS 0xf2da8). */
+#define g_mono_menu_title_7 (DAT_000f2da8)
+
+/** Mono debug menu title/item 8 added by mono_debug_init (mono_menu_add). Debug-menu code; unrelated to the generic window code in this module. [inf] Was Ghidra DAT_000f2dc3 (DOS 0xf2dc3). */
+#define g_mono_menu_title_8 (DAT_000f2dc3)
+
+/** Mono debug menu title/item 9 added by mono_debug_init (mono_menu_add). Debug-menu code; unrelated to the generic window code in this module. [inf] Was Ghidra DAT_000f2dd2 (DOS 0xf2dd2). */
+#define g_mono_menu_title_9 (DAT_000f2dd2)
+
+/** Head of the mono-monitor debug menu list (walked by mono_menu_add/mono_menubar_click/mono_debug_shutdown). [dec] Was Ghidra DAT_0020fc64 (DOS 0x20fc64). */
+#define g_mono_menu_list (DAT_0020fc64)
+
+/** Set to 1 when the mono screen needs a full redraw. [inf] Was Ghidra DAT_0020fca0 (DOS 0x20fca0). */
+#define g_mono_redraw_pending (DAT_0020fca0)
+
+/** Number of text rows of the mono screen (0x18 = 24). [inf] Was Ghidra DAT_0020fca4 (DOS 0x20fca4). */
+#define g_mono_rows (DAT_0020fca4)
+
+/** Text attribute used for mono drawing (0x70 = black on white). [asm] Was Ghidra DAT_00103370 (DOS 0x103370). */
+#define g_mono_attr (DAT_00103370)
+
+/** String appended to the mono window title in win_2cd5d. [inf] Was Ghidra DAT_000f2e96 (DOS 0xf2e96). */
+#define g_mono_str_suffix (DAT_000f2e96)
+
+/** Box-drawing character set A (bytes at +1). [inf] Was Ghidra DAT_0010338d (DOS 0x10338d). */
+#define g_mono_box_chars_a (DAT_0010338d)
+
+/** Box-drawing character set B (corner bytes). [inf] Was Ghidra DAT_00103385 (DOS 0x103385). */
+#define g_mono_box_chars_b (DAT_00103385)
+
+/** Box-drawing character set C. [inf] Was Ghidra DAT_00103389 (DOS 0x103389). */
+#define g_mono_box_chars_c (DAT_00103389)
+
+/** Box-drawing character set D. [inf] Was Ghidra DAT_00103391 (DOS 0x103391). */
+#define g_mono_box_chars_d (DAT_00103391)
+
+/** Table of per-label widths (dword) used by win_label_too_large. [inf] Was Ghidra DAT_0010339c (DOS 0x10339c). */
+#define g_mono_label_widths (DAT_0010339c)
+
+/** Box-drawing character set E (top byte used). [inf] Was Ghidra DAT_00103377 (DOS 0x103377). */
+#define g_mono_box_chars_e (DAT_00103377)
+
+/** Box-drawing character set F. [inf] Was Ghidra DAT_00103371 (DOS 0x103371). */
+#define g_mono_box_chars_f (DAT_00103371)
+
+/** 0x4f-byte line buffer A of the mono text entry. [inf] Was Ghidra DAT_0020fb90 (DOS 0x20fb90). */
+#define g_mono_line_buf_a (DAT_0020fb90)
+
+/** 0x4f-byte line buffer B of the mono text entry. [inf] Was Ghidra DAT_0020fbe0 (DOS 0x20fbe0). */
+#define g_mono_line_buf_b (DAT_0020fbe0)
+
+/** Single box-drawing character used by win_2fa69. [inf] Was Ghidra DAT_00103395 (DOS 0x103395). */
+#define g_mono_box_char_g (DAT_00103395)
+
+/** Mono cursor column. [inf] Was Ghidra DAT_0020fc30 (DOS 0x20fc30). */
+#define g_mono_cursor_col (DAT_0020fc30)
+
+/** Mono cursor row. [inf] Was Ghidra DAT_0020fc34 (DOS 0x20fc34). */
+#define g_mono_cursor_row (DAT_0020fc34)
+
+/** Saved attribute written back to the previous cursor cell. [inf] Was Ghidra DAT_0020fc41 (DOS 0x20fc41). */
+#define g_mono_saved_attr_b (DAT_0020fc41)
+
+/** Attribute of the cell under the cursor. [inf] Was Ghidra DAT_0020fc40 (DOS 0x20fc40). */
+#define g_mono_cell_attr (DAT_0020fc40)
+
+/** Format string 0 written by dbgmenu_file_save_to_file (runtime_b1af5 = fprintf). Debug-menu code in the window module. [inf] Was Ghidra DAT_000f319d (DOS 0xf319d). */
+#define g_save_fmt_0 (DAT_000f319d)
+
+/** Format string 1 written by dbgmenu_file_save_to_file (runtime_b1af5 = fprintf). Debug-menu code in the window module. [inf] Was Ghidra DAT_000f31cb (DOS 0xf31cb). */
+#define g_save_fmt_1 (DAT_000f31cb)
+
+/** Format string 2 written by dbgmenu_file_save_to_file (runtime_b1af5 = fprintf). Debug-menu code in the window module. [inf] Was Ghidra DAT_000f31f1 (DOS 0xf31f1). */
+#define g_save_fmt_2 (DAT_000f31f1)
+
+/** Format string 3 written by dbgmenu_file_save_to_file (runtime_b1af5 = fprintf). Debug-menu code in the window module. [inf] Was Ghidra DAT_000f3220 (DOS 0xf3220). */
+#define g_save_fmt_3 (DAT_000f3220)
+
+/** Format string 4 written by dbgmenu_file_save_to_file (runtime_b1af5 = fprintf). Debug-menu code in the window module. [inf] Was Ghidra DAT_000f325a (DOS 0xf325a). */
+#define g_save_fmt_4 (DAT_000f325a)
+
+/** Text buffer ("%4d") for the mono counter in win_30846 (first character byte). [asm] Was Ghidra DAT_0020fc44 (DOS 0x20fc44). */
+#define g_mono_counter_text (DAT_0020fc44)
+
+/** Second character of the 4-digit counter text, written to mono memory 0xb0002. [asm] Was Ghidra DAT_0020fc45 (DOS 0x20fc45). */
+#define g_mono_counter_c1 (DAT_0020fc45)
+
+/** Third character, written to 0xb0004. [asm] Was Ghidra DAT_0020fc46 (DOS 0x20fc46). */
+#define g_mono_counter_c2 (DAT_0020fc46)
+
+/** Fourth character, written to 0xb0006. [asm] Was Ghidra DAT_0020fc47 (DOS 0x20fc47). */
+#define g_mono_counter_c3 (DAT_0020fc47)
+
+/** Terminator/fifth byte, written to 0xb0008. [asm] Was Ghidra DAT_0020fc48 (DOS 0x20fc48). */
+#define g_mono_counter_c4 (DAT_0020fc48)
+
+/** Pointer to mono text memory (0xb000a). [asm] Was Ghidra DAT_0020fc4c (DOS 0x20fc4c). */
+#define g_mono_counter_ptr (DAT_0020fc4c)
+
+/** Sixth byte, written to 0xb000a. [asm] Was Ghidra DAT_0020fc49 (DOS 0x20fc49). */
+#define g_mono_counter_c5 (DAT_0020fc49)
 int runtime_b0b03(...);
 int runtime_b0d1e(...);
 int runtime_b0f7e(...);
@@ -121,46 +250,46 @@ void mono_debug_init(void)
     local_14 = mono_menu_add("File",0,(MENU *)0x0);
     mono_menu_add("Save to file",dbgmenu_file_save_to_file,local_14);
     mono_menu_add("View file",dbgmenu_file_view_file,local_14);
-    mono_menu_add(&DAT_000f2c20,0,local_14);
+    mono_menu_add(&g_mono_menu_title_0,0,local_14);
     mono_menu_add("Quit Startrek",dbgmenu_file_quit_startrek,local_14);
     local_14 = mono_menu_add("Windows",0,(MENU *)0x0);
     mono_menu_add("Update changes",dbgmenu_windows_update_changes,local_14);
     mono_menu_add("Refresh data",dbgmenu_windows_refresh_data,local_14);
     local_14 = mono_menu_add("Tools",0,(MENU *)0x0);
     _g_mono_frame_grab_item = (undefined4)(mono_menu_add("Start frame grabs",dbgmenu_tools_start_frame_grabs,local_14));
-    mono_menu_add(&DAT_000f2c6c,0,local_14);
+    mono_menu_add(&g_mono_menu_title_1,0,local_14);
     mono_menu_add("Memory Dump",dbgmenu_tools_memory_dump,local_14);
     mono_menu_add("Memory Sanity Check",dbgmenu_tools_memory_sanity_check,local_14);
     mono_menu_add("Memory Usage",dbgmenu_tools_memory_usage,local_14);
     mono_menu_add("Memory Avail",dbgmenu_tools_memory_avail,local_14);
-    mono_menu_add(&DAT_000f2ca8,0,local_14);
+    mono_menu_add(&g_mono_menu_title_2,0,local_14);
     mono_menu_add("Memory find name...",dbgmenu_tools_memory_find_name,local_14);
     mono_menu_add("Memory find min...",dbgmenu_tools_memory_find_min,local_14);
     mono_menu_add("Memory find max...",dbgmenu_tools_memory_find_max,local_14);
-    mono_menu_add(&DAT_000f2ce4,0,local_14);
+    mono_menu_add(&g_mono_menu_title_3,0,local_14);
     local_14 = mono_menu_add("Objects",0,(MENU *)0x0);
     mono_menu_add("Display Object",dbgmenu_objects_display_object,local_14);
     mono_menu_add("Display Object Name",dbgmenu_objects_display_object_name,local_14);
-    mono_menu_add(&DAT_000f2d11,0,local_14);
+    mono_menu_add(&g_mono_menu_title_4,0,local_14);
     mono_menu_add("Load World",debug_load_world,local_14);
     mono_menu_add("Load Screen",debug_load_screen,local_14);
     mono_menu_add("Load Object",debug_load_object,local_14);
-    mono_menu_add(&DAT_000f2d36,0,local_14);
+    mono_menu_add(&g_mono_menu_title_5,0,local_14);
     mono_menu_add("Save alert level",debug_save_alert_level,local_14);
     local_14 = mono_menu_add("Combat",0,(MENU *)0x0);
     mono_menu_add("Target Table",dbgmenu_combat_target_table,local_14);
     mono_menu_add("Target Kill",dbgmenu_combat_target_kill,local_14);
     mono_menu_add("Target Stun",dbgmenu_combat_target_stun,local_14);
-    mono_menu_add(&DAT_000f2d75,0,local_14);
+    mono_menu_add(&g_mono_menu_title_6,0,local_14);
     mono_menu_add("Enterprise Table",dbgmenu_combat_enterprise_table,local_14);
     mono_menu_add("Enterprise Kill",dbgmenu_combat_enterprise_kill,local_14);
     mono_menu_add("Enterprise Stun",dbgmenu_combat_enterprise_stun,local_14);
-    mono_menu_add(&DAT_000f2da8,0,local_14);
+    mono_menu_add(&g_mono_menu_title_7,0,local_14);
     mono_menu_add("Exit Result",dbgmenu_combat_exit_result,local_14);
     mono_menu_add("Enter Result",dbgmenu_combat_enter_result,local_14);
-    mono_menu_add(&DAT_000f2dc3,0,local_14);
+    mono_menu_add(&g_mono_menu_title_8,0,local_14);
     mono_menu_add("Toggle debug",dbgmenu_combat_toggle_debug,local_14);
-    mono_menu_add(&DAT_000f2dd2,0,local_14);
+    mono_menu_add(&g_mono_menu_title_9,0,local_14);
     mono_menu_add("Break-out",dbgmenu_break_out,local_14);
     mono_redraw_all();
   }
@@ -185,7 +314,7 @@ void mono_debug_shutdown(void)
       win_2cb56((WinWINDOW *)*local_14);
     }
     lists_for_each(*(Menu **)g_WinSCREEN_20fc58,0);
-    for (local_14 = (undefined4 *)(DAT_0020fc64); local_14 != (undefined4 *)0x0;
+    for (local_14 = (undefined4 *)(g_mono_menu_list); local_14 != (undefined4 *)0x0;
         local_14 = (undefined4 *)local_14[2]) {
       win_2ef65(*local_14,0);
     }
@@ -248,8 +377,8 @@ void mono_redraw_all(void)
   local_14 = (WinWINDOW *)0x0;
   if (g_WinSCREEN_20fc58 != (WinSCREEN *)0x0) {
     mono_draw_background();
-    DAT_0020fca0 = 1;
-    DAT_0020fca4 = 0x18;
+    g_mono_redraw_pending = 1;
+    g_mono_rows = 0x18;
     for (local_18 = *(undefined4 **)g_WinSCREEN_20fc58; local_18 != (undefined4 *)0x0;
         local_18 = (undefined4 *)local_18[2]) {
       local_14 = (WinWINDOW *)*local_18;
@@ -288,7 +417,7 @@ void mono_draw_background(void)
     *(undefined1 *)(local_14 + 0xb0001) = 7;
     *(undefined1 *)(local_14 + 0xb0000) = 0xdb;
   }
-  DAT_00103370 = 0x70;
+  g_mono_attr = 0x70;
   win_2f4f2(0x47,0,"[RETURN]");
   return;
 }
@@ -339,7 +468,7 @@ undefined1 mono_menu_modal_loop(void)
   if (!frame.window) {
     return 0;
   }
-  DAT_0020fc6c = 1;
+  g_mono_menu_in = 1;
   mono_mouse_reset(mono_pointer);
   util_27af4(mono_pointer);
   mouse_hide();
@@ -483,7 +612,7 @@ undefined1 mono_menu_modal_loop(void)
     }
   } while (frame.exit_code == 0);
   mouse_show();
-  DAT_0020fc6c = 0;
+  g_mono_menu_in = 0;
   // The original caller receives only the low byte of the modal result.
   return (undefined1)frame.exit_code;
 }
@@ -713,60 +842,60 @@ void win_2cd5d(WinWINDOW *self,int param_2)
       local_2c = '[';
       memcpy(local_2b,&self->field21_0x3f,0x10);
       local_1b = 0;
-      strcat(&local_2c,&DAT_000f2e96);
-      DAT_00103370 = 0x70;
-      win_2f4f2(DAT_0020fca0,DAT_0020fca4,&local_2c);
-      self->field4_0x10 = DAT_0020fca0;
-      self->field5_0x14 = DAT_0020fca4;
+      strcat(&local_2c,&g_mono_str_suffix);
+      g_mono_attr = 0x70;
+      win_2f4f2(g_mono_redraw_pending,g_mono_rows,&local_2c);
+      self->field4_0x10 = g_mono_redraw_pending;
+      self->field5_0x14 = g_mono_rows;
       sVar1 = strlen(&local_2c);
       self->field6_0x18 = sVar1;
       sVar1 = strlen(&local_2c);
-      DAT_0020fca0 = DAT_0020fca0 + sVar1 + 2;
-      if (0x3c < DAT_0020fca0) {
-        DAT_0020fca4 = DAT_0020fca4 + -1;
-        DAT_0020fca0 = 1;
+      g_mono_redraw_pending = g_mono_redraw_pending + sVar1 + 2;
+      if (0x3c < g_mono_redraw_pending) {
+        g_mono_rows = g_mono_rows + -1;
+        g_mono_redraw_pending = 1;
       }
     }
     else {
       win_2d289(self,&local_3c);
       if (param_2 != 0) {
-        DAT_00103370 = 0x70;
+        g_mono_attr = 0x70;
       }
       else {
-        DAT_00103370 = 7;
+        g_mono_attr = 7;
       }
-      win_2f5cf(local_3c,local_38,(int)(*(undefined1 *)((char *)&DAT_0010338d + 1)),local_34);
+      win_2f5cf(local_3c,local_38,(int)(*(undefined1 *)((char *)&g_mono_box_chars_a + 1)),local_34);
       for (local_14 = 1; local_14 < local_30; local_14 = local_14 + 1) {
         win_2f5cf(local_3c + 1,local_38 + local_14,0x20,local_34 + -1);
-        win_2f570(local_3c,local_38 + local_14,(int)(*(undefined1 *)((char *)&DAT_0010338d + 2)));
-        win_2f570(local_3c + local_34,local_38 + local_14,(int)(*(undefined1 *)((char *)&DAT_0010338d + 2)));
+        win_2f570(local_3c,local_38 + local_14,(int)(*(undefined1 *)((char *)&g_mono_box_chars_a + 2)));
+        win_2f570(local_3c + local_34,local_38 + local_14,(int)(*(undefined1 *)((char *)&g_mono_box_chars_a + 2)));
       }
-      win_2f5cf(local_3c,local_38 + local_30,(int)(*(undefined1 *)((char *)&DAT_0010338d + 1)),local_34);
-      win_2f570(local_3c,local_38,(int)(*(undefined1 *)((char *)&DAT_00103385 + 3)));
-      win_2f570(local_3c + local_34,local_38,(int)(*(undefined1 *)((char *)&DAT_00103389 + 1)));
-      win_2f570(local_3c,local_38 + local_30,(int)(signed char)DAT_00103389);
-      win_2f570(local_3c + local_34,local_38 + local_30,(int)(*(undefined1 *)((char *)&DAT_00103389 + 2)));
+      win_2f5cf(local_3c,local_38 + local_30,(int)(*(undefined1 *)((char *)&g_mono_box_chars_a + 1)),local_34);
+      win_2f570(local_3c,local_38,(int)(*(undefined1 *)((char *)&g_mono_box_chars_b + 3)));
+      win_2f570(local_3c + local_34,local_38,(int)(*(undefined1 *)((char *)&g_mono_box_chars_c + 1)));
+      win_2f570(local_3c,local_38 + local_30,(int)(signed char)g_mono_box_chars_c);
+      win_2f570(local_3c + local_34,local_38 + local_30,(int)(*(undefined1 *)((char *)&g_mono_box_chars_c + 2)));
       if (*(int *)&self->field_0x3b >> 0x18 == 0) {
-        win_2f570(local_3c + 1,local_38,(int)(signed char)DAT_0010338d);
-        win_2f570(local_3c + 2,local_38,(int)(*(undefined1 *)((char *)&DAT_00103391 + 1)));
-        win_2f570(local_3c + 3,local_38,(int)(*(undefined1 *)((char *)&DAT_00103389 + 3)));
+        win_2f570(local_3c + 1,local_38,(int)(signed char)g_mono_box_chars_a);
+        win_2f570(local_3c + 2,local_38,(int)(*(undefined1 *)((char *)&g_mono_box_chars_d + 1)));
+        win_2f570(local_3c + 3,local_38,(int)(*(undefined1 *)((char *)&g_mono_box_chars_c + 3)));
       }
-      win_2f570(local_3c + local_34 + -4,local_38,(int)(signed char)DAT_0010338d);
-      win_2f570(local_3c + local_34 + -2,local_38,(int)(*(undefined1 *)((char *)&DAT_0010338d + 3)));
-      win_2f570(local_3c + local_34 + -3,local_38,(int)(signed char)DAT_00103391);
-      win_2f570(local_3c + local_34 + -1,local_38,(int)(*(undefined1 *)((char *)&DAT_00103389 + 3)));
-      win_2f570(local_3c + local_34 + -1,local_38 + local_30,(int)(*(undefined1 *)((char *)&DAT_00103391 + 2)));
+      win_2f570(local_3c + local_34 + -4,local_38,(int)(signed char)g_mono_box_chars_a);
+      win_2f570(local_3c + local_34 + -2,local_38,(int)(*(undefined1 *)((char *)&g_mono_box_chars_a + 3)));
+      win_2f570(local_3c + local_34 + -3,local_38,(int)(signed char)g_mono_box_chars_d);
+      win_2f570(local_3c + local_34 + -1,local_38,(int)(*(undefined1 *)((char *)&g_mono_box_chars_c + 3)));
+      win_2f570(local_3c + local_34 + -1,local_38 + local_30,(int)(*(undefined1 *)((char *)&g_mono_box_chars_d + 2)));
       sVar1 = strlen(&self->field21_0x3f);
       local_18 = sVar1 >> 1;
       if (((int)(local_18 + 0xc) < local_34) && (local_18 != 0)) {
         local_14 = local_34 / 2 + -1;
-        win_2f570((local_3c - local_18) + local_14,local_38,(int)(signed char)DAT_0010338d);
+        win_2f570((local_3c - local_18) + local_14,local_38,(int)(signed char)g_mono_box_chars_a);
         sVar1 = strlen(&self->field21_0x3f);
         if ((sVar1 & 1) != 0) {
-          win_2f570(local_3c + local_18 + local_14 + 2,local_38,(int)(*(undefined1 *)((char *)&DAT_00103389 + 3)));
+          win_2f570(local_3c + local_18 + local_14 + 2,local_38,(int)(*(undefined1 *)((char *)&g_mono_box_chars_c + 3)));
         }
         else {
-          win_2f570(local_3c + local_18 + local_14 + 1,local_38,(int)(*(undefined1 *)((char *)&DAT_00103389 + 3)));
+          win_2f570(local_3c + local_18 + local_14 + 1,local_38,(int)(*(undefined1 *)((char *)&g_mono_box_chars_c + 3)));
         }
         win_2f4f2((local_3c - local_18) + 1 + local_14,local_38,&self->field21_0x3f);
       }
@@ -881,7 +1010,7 @@ int * win_2d33a(undefined4 *param_1,int param_2)
           local_20 = win_label_too_large(2,local_14,0x41,param_1[local_2c * 6]);
         }
         else {
-          local_20 = win_label_too_large(2,local_14, *(int *)(&DAT_0010339c + param_1[local_2c * 6 + 1] * 4) * param_1[local_2c * 6 + 2] * 4,param_1[local_2c * 6]);
+          local_20 = win_label_too_large(2,local_14, *(int *)(&g_mono_label_widths + param_1[local_2c * 6 + 1] * 4) * param_1[local_2c * 6 + 2] * 4,param_1[local_2c * 6]);
         }
         local_14++;
         local_30->field42_0x54 = (Menu *)lists_append(local_30->field42_0x54,local_20);
@@ -900,7 +1029,7 @@ int * win_2d33a(undefined4 *param_1,int param_2)
         }
         strcpy(&local_20->field_0x48,(char *)param_1[local_2c * 6 + 3]);
         local_20->field_0x40 = *(undefined1 *)(param_1 + local_2c * 6 + 5);
-        local_1c = local_1c + *(int *)(&DAT_0010339c + param_1[local_2c * 6 + 1] * 4) * param_1[local_2c * 6 + 2];
+        local_1c = local_1c + *(int *)(&g_mono_label_widths + param_1[local_2c * 6 + 1] * 4) * param_1[local_2c * 6 + 2];
       }
       win_2d752(local_30);
       *(undefined4 **)g_WinSCREEN_20fc58 = lists_append(*(Menu **)g_WinSCREEN_20fc58,local_30);
@@ -1304,7 +1433,7 @@ undefined4 mono_prompt(char *param_1,undefined4 param_2,undefined4 param_3,int p
     local_2c->field42_0x54 = (Menu *)lists_append(local_2c->field42_0x54,local_18);
     *(undefined4 **)g_WinSCREEN_20fc58 = lists_append(*(Menu **)g_WinSCREEN_20fc58,local_2c);
     mono_redraw_all();
-    DAT_00103370 = 7;
+    g_mono_attr = 7;
     local_24 = 0x14 - param_4 / 2;
     do {
       mono_poll_ui();
@@ -1331,22 +1460,22 @@ void win_2e292(WinWINDOW *self,int param_2)
   
   win_2d289(self,&local_20);
   if (param_2 != 0) {
-    DAT_00103370 = 0x70;
+    g_mono_attr = 0x70;
   }
   else {
-    DAT_00103370 = 7;
+    g_mono_attr = 7;
   }
-  win_2f5cf(local_20,local_1c,DAT_00103377 >> 0x18,local_18);
+  win_2f5cf(local_20,local_1c,g_mono_box_chars_e >> 0x18,local_18);
   for (local_24 = 1; local_24 < local_14; local_24++) {
     win_2f5cf(local_20 + 1,local_1c + local_24,0x20,local_18 + -1);
     win_2f570(local_20,local_1c + local_24,(int)(*(char *)0x10337b));
     win_2f570(local_20 + local_18,local_1c + local_24,(int)(*(char *)0x10337b));
   }
-  win_2f5cf(local_20,local_1c + local_14,DAT_00103377 >> 0x18,local_18);
-  win_2f570(local_20,local_1c,(int)(*(undefined1 *)((char *)&DAT_00103371 + 3)));
+  win_2f5cf(local_20,local_1c + local_14,g_mono_box_chars_e >> 0x18,local_18);
+  win_2f570(local_20,local_1c,(int)(*(undefined1 *)((char *)&g_mono_box_chars_f + 3)));
   win_2f570(local_20 + local_18,local_1c,(int)(*(char *)0x103376));
   win_2f570(local_20,local_1c + local_14,(int)(*(char *)0x103375));
-  win_2f570(local_20 + local_18,local_1c + local_14,(int)(signed char)DAT_00103377);
+  win_2f570(local_20 + local_18,local_1c + local_14,(int)(signed char)g_mono_box_chars_e);
   win_2e7cf(self,param_2);
   return;
 }
@@ -1425,7 +1554,7 @@ void win_2e583(WinWINDOW *self,int *param_2,int param_3)
   int iVar5;
   size_t local_14;
   
-  memset(&DAT_0020fb90,0,0x4f);
+  memset(&g_mono_line_buf_a,0,0x4f);
   if ((param_3 != 0) && (*(int *)&self->field_0x3b >> 0x18 != 1)) {
     win_2fa69(self);
   }
@@ -1435,39 +1564,39 @@ void win_2e583(WinWINDOW *self,int *param_2,int param_3)
     if (self->field1_0x4 <= iVar5) {
       iVar1 = iVar4 + param_2[0xc];
       if (self->field0_0x0 + self->field2_0x8 < iVar4 + param_2[0xc]) {
-        strcat(&DAT_0020fb90,(char *)(param_2 + 5));
+        strcat(&g_mono_line_buf_a,(char *)(param_2 + 5));
         iVar2 = (self->field0_0x0 + self->field2_0x8) - iVar4;
         if (iVar2 < 1) {
           return;
         }
-        (&DAT_0020fb90)[iVar2] = 0;
+        (&g_mono_line_buf_a)[iVar2] = 0;
       }
       else {
-        strcpy(&DAT_0020fb90,(char *)(param_2 + 5));
+        strcpy(&g_mono_line_buf_a,(char *)(param_2 + 5));
       }
       if (iVar4 < self->field0_0x0 + 1) {
-        if ((uint)(self->field0_0x0 - iVar4) < strlen(&DAT_0020fb90)) {
-          win_2f4f2(self->field0_0x0 + 1,iVar5,&DAT_0020fb90 + (self->field0_0x0 - iVar4));
+        if ((uint)(self->field0_0x0 - iVar4) < strlen(&g_mono_line_buf_a)) {
+          win_2f4f2(self->field0_0x0 + 1,iVar5,&g_mono_line_buf_a + (self->field0_0x0 - iVar4));
         }
       }
       else {
-        win_2f4f2(iVar4,iVar5,&DAT_0020fb90);
+        win_2f4f2(iVar4,iVar5,&g_mono_line_buf_a);
       }
       local_14 = strlen((char *)param_2[3]);
-      win_2f570(strlen(&DAT_0020fb90) + iVar4,iVar5,0x20);
+      win_2f570(strlen(&g_mono_line_buf_a) + iVar4,iVar5,0x20);
       if (self->field0_0x0 + self->field2_0x8 < (int)(iVar1 + local_14)) {
-        strcpy(&DAT_0020fb90,(char *)param_2[3]);
+        strcpy(&g_mono_line_buf_a,(char *)param_2[3]);
         local_14 = (self->field0_0x0 + self->field2_0x8) - iVar1;
         if ((int)local_14 < 1) {
           return;
         }
-        (&DAT_0020fb90)[local_14] = 0;
+        (&g_mono_line_buf_a)[local_14] = 0;
       }
       else {
-        strcpy(&DAT_0020fb90,(char *)param_2[3]);
+        strcpy(&g_mono_line_buf_a,(char *)param_2[3]);
       }
       if ((param_2[3] != 0) && (local_14 != 0)) {
-        win_2f4f2(iVar1,iVar5,&DAT_0020fb90);
+        win_2f4f2(iVar1,iVar5,&g_mono_line_buf_a);
       }
     }
   }
@@ -1490,7 +1619,7 @@ void win_2e7cf(WinWINDOW *self,int param_2)
   Menu *local_2c;
   size_t local_14;
   
-  memset(&DAT_0020fbe0,0,0x4f);
+  memset(&g_mono_line_buf_b,0,0x4f);
   if ((param_2 != 0) && (*(int *)&self->field_0x3b >> 0x18 != 1)) {
     win_2fa69(self);
   }
@@ -1503,52 +1632,52 @@ void win_2e7cf(WinWINDOW *self,int param_2)
       if (((*piVar1 - self->field7_0x1c < self->field2_0x8) && (piVar1[1] - self->field8_0x20 < self->field3_0xc)) && (self->field1_0x4 < iVar6)) {
         iVar2 = iVar5 + piVar1[0xc];
         if (self->field0_0x0 + self->field2_0x8 < iVar5 + piVar1[0xc]) {
-          strcpy(&DAT_0020fbe0,(char *)(piVar1 + 5));
+          strcpy(&g_mono_line_buf_b,(char *)(piVar1 + 5));
           iVar3 = (self->field0_0x0 + self->field2_0x8) - iVar5;
-          if (iVar3 < 1) goto LAB_0002e82e;
-          (&DAT_0020fbe0)[iVar3] = 0;
+          if (iVar3 < 1) goto win_loop_e82e;
+          (&g_mono_line_buf_b)[iVar3] = 0;
         }
         else {
-          strcpy(&DAT_0020fbe0,(char *)(piVar1 + 5));
+          strcpy(&g_mono_line_buf_b,(char *)(piVar1 + 5));
         }
         if (iVar5 < self->field0_0x0 + 1) {
           iVar3 = self->field0_0x0;
-          sVar4 = strlen(&DAT_0020fbe0);
+          sVar4 = strlen(&g_mono_line_buf_b);
           if ((uint)(iVar3 - iVar5) < sVar4) {
-            win_2f4f2(self->field0_0x0 + 1,iVar6,&DAT_0020fbe0 + (self->field0_0x0 - iVar5));
+            win_2f4f2(self->field0_0x0 + 1,iVar6,&g_mono_line_buf_b + (self->field0_0x0 - iVar5));
           }
         }
         else {
-          win_2f4f2(iVar5,iVar6,&DAT_0020fbe0);
+          win_2f4f2(iVar5,iVar6,&g_mono_line_buf_b);
         }
         local_14 = strlen((char *)piVar1[3]);
         uVar7 = 0x20;
         iVar3 = iVar6;
-        sVar4 = strlen(&DAT_0020fbe0);
+        sVar4 = strlen(&g_mono_line_buf_b);
         win_2f570(sVar4 + iVar5,iVar3,uVar7);
         if (self->field0_0x0 + self->field2_0x8 < (int)(iVar2 + local_14)) {
-          strcpy(&DAT_0020fbe0,(char *)piVar1[3]);
+          strcpy(&g_mono_line_buf_b,(char *)piVar1[3]);
           local_14 = (self->field0_0x0 + self->field2_0x8) - iVar2;
-          if ((int)local_14 < 1) goto LAB_0002e82e;
-          (&DAT_0020fbe0)[local_14] = 0;
+          if ((int)local_14 < 1) goto win_loop_e82e;
+          (&g_mono_line_buf_b)[local_14] = 0;
         }
         else {
-          strcpy(&DAT_0020fbe0,(char *)piVar1[3]);
+          strcpy(&g_mono_line_buf_b,(char *)piVar1[3]);
         }
         if ((piVar1[3] != 0) && (local_14 != 0)) {
           if (iVar2 < self->field0_0x0 + 1) {
             iVar5 = self->field0_0x0;
-            sVar4 = strlen(&DAT_0020fbe0);
+            sVar4 = strlen(&g_mono_line_buf_b);
             if ((uint)(iVar5 - iVar2) < sVar4) {
-              win_2f4f2(self->field0_0x0 + 1,iVar6,&DAT_0020fbe0 + (self->field0_0x0 - iVar2));
+              win_2f4f2(self->field0_0x0 + 1,iVar6,&g_mono_line_buf_b + (self->field0_0x0 - iVar2));
             }
           }
           else {
-            win_2f4f2(iVar2,iVar6,&DAT_0020fbe0);
+            win_2f4f2(iVar2,iVar6,&g_mono_line_buf_b);
           }
         }
       }
-LAB_0002e82e: ;
+win_loop_e82e: ;
     }
   }
   return;
@@ -1561,9 +1690,9 @@ LAB_0002e82e: ;
 void win_2eaac(WinWINDOW *self,undefined4 param_2)
 
 {
-  DAT_00103370 = 0x70;
+  g_mono_attr = 0x70;
   win_2e7cf(self,1);
-  DAT_00103370 = 7;
+  g_mono_attr = 7;
   win_2e583(self,param_2,1);
   do {
     mono_poll_ui();
@@ -1615,7 +1744,7 @@ void win_2eb41(WinWINDOW *self,int param_2)
       }
       else {
         *local_18 = *local_14;
-        local_18[1] = DAT_00103370;
+        local_18[1] = g_mono_attr;
       }
     }
   }
@@ -1731,7 +1860,7 @@ MENU * mono_menu_add(char *param_1,undefined4 param_2,MENU *param_3)
       param_3->field28_0x1c = (Menu *)lists_append(param_3->field28_0x1c,local_18);
     }
     else {
-      DAT_0020fc64 = (undefined4)((Menu *)lists_append(DAT_0020fc64,local_18));
+      g_mono_menu_list = (undefined4)((Menu *)lists_append(g_mono_menu_list,local_18));
     }
   }
   return local_18;
@@ -1747,10 +1876,10 @@ void win_2ef65(Menu *param_1,int param_2)
     *(int **)(param_2 + 0x1c) = lists_find_prev(*(Menu **)(param_2 + 0x1c),param_1);
   }
   else {
-    if (lists_find_node(DAT_0020fc64,(Object *)param_1) != (int *)0x0) {
+    if (lists_find_node(g_mono_menu_list,(Object *)param_1) != (int *)0x0) {
       lists_for_each((Menu *)param_1->field12_0x1c,win_2efe3);
       param_1->field12_0x1c = (undefined *)0x0;
-      DAT_0020fc64 = (undefined4)((Menu *)lists_find_prev(DAT_0020fc64,param_1));
+      g_mono_menu_list = (undefined4)((Menu *)lists_find_prev(g_mono_menu_list,param_1));
     }
   }
   return;
@@ -1780,9 +1909,9 @@ void win_2f03c(void)
   int local_14;
   
   local_14 = 1;
-  if ((DAT_0020fc64 != 0) && (g_WinSCREEN_20fc58 != 0)) {
-    DAT_00103370 = 0x70;
-    for (local_18 = (int *)(DAT_0020fc64); local_18 != (int *)0x0; local_18 = (int *)local_18[2]) {
+  if ((g_mono_menu_list != 0) && (g_WinSCREEN_20fc58 != 0)) {
+    g_mono_attr = 0x70;
+    for (local_18 = (int *)(g_mono_menu_list); local_18 != (int *)0x0; local_18 = (int *)local_18[2]) {
       iVar1 = *local_18;
       win_2f4f2(local_14,0,iVar1);
       local_14 = local_14 + *(int *)(iVar1 + 0x14) + 3;
@@ -1803,11 +1932,11 @@ void mono_menubar_click(int param_1)
   int pos;
   sel = 0;
   pos = 1;
-  for (node = (int *)DAT_0020fc64; node != 0; node = (int *)node[2]) {
+  for (node = (int *)g_mono_menu_list; node != 0; node = (int *)node[2]) {
     m = *node;
     if (param_1 >= pos && pos + *(int *)(m + 0x14) >= param_1) {
       sel = m;
-      DAT_00103370 = 7;
+      g_mono_attr = 7;
       win_2f4f2(pos, 0, sel);
       break;
     }
@@ -1866,7 +1995,7 @@ void mono_dropdown(int param_1,int param_2)
       if (local_14 == (undefined4 *)0x0) {
         return;
       }
-      DAT_00103370 = 7;
+      g_mono_attr = 7;
       local_18 = (char *)*local_14;
       if (*local_18 != '-') {
         win_2f4f2(param_2 + 1,iVar2,local_18);
@@ -1910,25 +2039,25 @@ void win_2f2b8(int param_1,int param_2,int *param_3,int *param_4)
   local_18 = local_18 + 2;
   *param_3 = local_18;
   *param_4 = local_14;
-  DAT_00103370 = 0x70;
-  win_2f5cf(param_2,1,(int)(*(undefined1 *)((char *)&DAT_0010338d + 1)),local_18);
-  win_2f570(param_2,1,(int)(*(undefined1 *)((char *)&DAT_00103385 + 3)));
-  win_2f570(param_2 + local_18,1,(int)(*(undefined1 *)((char *)&DAT_00103389 + 1)));
+  g_mono_attr = 0x70;
+  win_2f5cf(param_2,1,(int)(*(undefined1 *)((char *)&g_mono_box_chars_a + 1)),local_18);
+  win_2f570(param_2,1,(int)(*(undefined1 *)((char *)&g_mono_box_chars_b + 3)));
+  win_2f570(param_2 + local_18,1,(int)(*(undefined1 *)((char *)&g_mono_box_chars_c + 1)));
   for (local_1c = 2; local_1c <= local_14; local_1c++) {
     win_2f5cf(param_2,local_1c,0x20,local_18);
-    win_2f570(param_2,local_1c,(int)(*(undefined1 *)((char *)&DAT_0010338d + 2)));
-    win_2f570(param_2 + local_18,local_1c,(int)(*(undefined1 *)((char *)&DAT_0010338d + 2)));
+    win_2f570(param_2,local_1c,(int)(*(undefined1 *)((char *)&g_mono_box_chars_a + 2)));
+    win_2f570(param_2 + local_18,local_1c,(int)(*(undefined1 *)((char *)&g_mono_box_chars_a + 2)));
   }
-  win_2f5cf(param_2,local_14 + 1,(int)(*(undefined1 *)((char *)&DAT_0010338d + 1)),local_18);
-  win_2f570(param_2,local_14 + 1,(int)(signed char)DAT_00103389);
-  win_2f570(param_2 + local_18,local_14 + 1,(int)(*(undefined1 *)((char *)&DAT_00103389 + 2)));
+  win_2f5cf(param_2,local_14 + 1,(int)(*(undefined1 *)((char *)&g_mono_box_chars_a + 1)),local_18);
+  win_2f570(param_2,local_14 + 1,(int)(signed char)g_mono_box_chars_c);
+  win_2f570(param_2 + local_18,local_14 + 1,(int)(*(undefined1 *)((char *)&g_mono_box_chars_c + 2)));
   local_14 = 2;
   for (local_20 = (int *)(*(int **)(param_1 + 0x1c)); local_20 != 0;
       local_20 = (int *)local_20[2]) {
     if (*(signed char *)*local_20 == '-') {
-      win_2f5cf(param_2,local_14,(int)(*(undefined1 *)((char *)&DAT_0010338d + 1)),local_18);
-      win_2f570(param_2,local_14,(int)(*(undefined1 *)((char *)&DAT_00103389 + 3)));
-      win_2f570(param_2 + local_18,local_14,(int)(signed char)DAT_0010338d);
+      win_2f5cf(param_2,local_14,(int)(*(undefined1 *)((char *)&g_mono_box_chars_a + 1)),local_18);
+      win_2f570(param_2,local_14,(int)(*(undefined1 *)((char *)&g_mono_box_chars_c + 3)));
+      win_2f570(param_2 + local_18,local_14,(int)(signed char)g_mono_box_chars_a);
     }
     else {
       win_2f4f2(param_2 + 1,local_14,(char *)*local_20);
@@ -1954,7 +2083,7 @@ void win_2f4f2(int param_1,int param_2,char *param_3)
     }
     else {
       *local_14 = *param_3;
-      local_14[1] = DAT_00103370;
+      local_14[1] = g_mono_attr;
       local_14 = local_14 + 2;
       local_18++;
       param_3++;
@@ -1976,7 +2105,7 @@ void win_2f570(int param_1,int param_2,undefined4 param_3)
   }
   else {
     *puVar2 = (undefined1)param_3;
-    *(undefined1 *)((param_2 * 0xa0 + param_1 * 2) + 0xb0001) = DAT_00103370;
+    *(undefined1 *)((param_2 * 0xa0 + param_1 * 2) + 0xb0001) = g_mono_attr;
   }
   return;
 }
@@ -1996,7 +2125,7 @@ void win_2f5cf(int param_1,int param_2,undefined4 param_3,int param_4)
     }
     else {
       *puVar2 = (undefined1)param_3;
-      *(undefined1 *)((param_2 * 0xa0 + (local_14 + param_1) * 2) + 0xb0001) = DAT_00103370;
+      *(undefined1 *)((param_2 * 0xa0 + (local_14 + param_1) * 2) + 0xb0001) = g_mono_attr;
     }
   }
   return;
@@ -2183,25 +2312,25 @@ void win_2fa69(WinWINDOW *self)
   local_20 = 0;
   win_2d289(self,&local_34);
   local_1c = win_2f836(self);
-  local_14 = DAT_00103370;
-  DAT_00103370 = 0x70;
+  local_14 = g_mono_attr;
+  g_mono_attr = 0x70;
   if ((local_1c & 2) != 0) {
     for (local_18 = 1; local_18 < local_28; local_18++) {
       win_2f570(local_34 + local_2c,local_30 + local_18,(int)(*(char *)0x103399));
     }
-    win_2f570(local_34 + local_2c,local_30 + 1,(int)(*(undefined1 *)((char *)&DAT_00103391 + 3)));
-    win_2f570(local_34 + local_2c,local_30 + local_28 + -1,(int)(signed char)DAT_00103395);
-    win_2f570(local_34 + local_2c,local_30 + self->field12_0x30 + 2,(int)(*(undefined1 *)((char *)&DAT_00103395 + 3)));
+    win_2f570(local_34 + local_2c,local_30 + 1,(int)(*(undefined1 *)((char *)&g_mono_box_chars_d + 3)));
+    win_2f570(local_34 + local_2c,local_30 + local_28 + -1,(int)(signed char)g_mono_box_char_g);
+    win_2f570(local_34 + local_2c,local_30 + self->field12_0x30 + 2,(int)(*(undefined1 *)((char *)&g_mono_box_char_g + 3)));
   }
   if ((local_1c & 1) != 0) {
     for (local_18 = 1; local_18 < local_2c + -1; local_18++) {
       win_2f570(local_34 + local_18,local_30 + local_28,(int)(*(char *)0x103399));
     }
-    win_2f570(local_34 + 1,local_30 + local_28,(int)(*(undefined1 *)((char *)&DAT_00103395 + 2)));
-    win_2f570(local_34 + local_2c + -2,local_30 + local_28,(int)(*(undefined1 *)((char *)&DAT_00103395 + 1)));
-    win_2f570(local_34 + self->field11_0x2c + 2,local_30 + local_28,(int)(*(undefined1 *)((char *)&DAT_00103395 + 3)));
+    win_2f570(local_34 + 1,local_30 + local_28,(int)(*(undefined1 *)((char *)&g_mono_box_char_g + 2)));
+    win_2f570(local_34 + local_2c + -2,local_30 + local_28,(int)(*(undefined1 *)((char *)&g_mono_box_char_g + 1)));
+    win_2f570(local_34 + self->field11_0x2c + 2,local_30 + local_28,(int)(*(undefined1 *)((char *)&g_mono_box_char_g + 3)));
   }
-  DAT_00103370 = local_14;
+  g_mono_attr = local_14;
   return;
 }
 
@@ -2213,33 +2342,33 @@ void mono_poll_ui(void)
 {
   
   mouse_poll(PTR_DAT_0010336c);
-  DAT_0020fc30 = (int)((*(int *)(PTR_DAT_0010336c + 0xc) + (*(int *)(PTR_DAT_0010336c + 0xc) >> 0x1f) * -8) - (uint)((*(int *)(PTR_DAT_0010336c + 0xc) >> 0x1f) << 2 < 0)) >> 3;
-  DAT_0020fc34 = (int)ROUND(__CHP(g_x87_lost));
-  DAT_0020fc38 = (int *)((undefined4)((char *)(DAT_0020fc30 * 2 + DAT_0020fc34 * 0xa0 + 0xb0001)));
+  g_mono_cursor_col = (int)((*(int *)(PTR_DAT_0010336c + 0xc) + (*(int *)(PTR_DAT_0010336c + 0xc) >> 0x1f) * -8) - (uint)((*(int *)(PTR_DAT_0010336c + 0xc) >> 0x1f) << 2 < 0)) >> 3;
+  g_mono_cursor_row = (int)ROUND(__CHP(g_x87_lost));
+  DAT_0020fc38 = (int *)((undefined4)((char *)(g_mono_cursor_col * 2 + g_mono_cursor_row * 0xa0 + 0xb0001)));
   if ((uint)DAT_0020fc38 != (uint)DAT_0020fc3c) {
     if ((DAT_0020fc3c != (char *)0x0) && ((*DAT_0020fc3c == 'y' || (*DAT_0020fc3c == 'x')))) {
-      *DAT_0020fc3c = DAT_0020fc41;
+      *DAT_0020fc3c = g_mono_saved_attr_b;
     }
-    DAT_0020fc41 = *DAT_0020fc38;
+    g_mono_saved_attr_b = *DAT_0020fc38;
     if ((*DAT_0020fc38 == 'x') || (*DAT_0020fc38 == 'p')) {
       *DAT_0020fc38 = 'y';
     }
     else {
       *DAT_0020fc38 = 'x';
     }
-    DAT_0020fc40 = *DAT_0020fc38;
+    g_mono_cell_attr = *DAT_0020fc38;
     DAT_0020fc3c = (char *)(DAT_0020fc38);
   }
   else {
-    if (*DAT_0020fc3c != DAT_0020fc40) {
-      DAT_0020fc41 = *DAT_0020fc3c;
-      if (DAT_0020fc40 == 'x') {
+    if (*DAT_0020fc3c != g_mono_cell_attr) {
+      g_mono_saved_attr_b = *DAT_0020fc3c;
+      if (g_mono_cell_attr == 'x') {
         *DAT_0020fc3c = 'y';
       }
       else {
         *DAT_0020fc3c = 'x';
       }
-      DAT_0020fc40 = *DAT_0020fc3c;
+      g_mono_cell_attr = *DAT_0020fc3c;
     }
   }
   return;
@@ -2274,13 +2403,13 @@ bool win_2fd5e(void)
       local_14 = win_2ecbb(local_18);
       if (local_14 != (int *)0x0) {
         if (local_14[0x11] == 1) {
-          DAT_00103370 = 7;
+          g_mono_attr = 7;
           win_2e583(local_18,local_14,0);
           runtime_b6fec(0x32);
           return true;
         }
         if (local_14[0x11] == 2) {
-          DAT_00103370 = 7;
+          g_mono_attr = 7;
           win_2e583(local_18,local_14,0);
           runtime_b6fec(0x32);
           return false;
@@ -2323,20 +2452,20 @@ bool mono_text_entry(int param_1,int param_2,char *param_3,char *param_4,int par
   local_28 = 0;
   memset(acStack_8d + 1,0x2e,param_5 - 1);
   acStack_8d[param_5] = '\0';
-  DAT_00103370 = 7;
+  g_mono_attr = 7;
   win_2f4f2(param_1,param_2,acStack_8d + 1);
   if (param_3 != (char *)0x0) {
     strcpy(acStack_8d + 1,param_3);
     local_3c = strlen(param_3);
     win_2f4f2(param_1,param_2,acStack_8d + 1);
   }
-  DAT_00103370 = -0x79;
+  g_mono_attr = -0x79;
   do {
     mono_poll_ui();
     local_20 = (char *)((param_1 + local_3c) * 2 + 0xb0000 + param_2 * 0xa0);
     local_38 = (int)*local_20;
     *local_20 = -2;
-    local_20[1] = DAT_00103370;
+    local_20[1] = g_mono_attr;
     local_24 = 1;
     local_30 = 0;
     local_2c = 0;
@@ -2381,14 +2510,14 @@ bool mono_text_entry(int param_1,int param_2,char *param_3,char *param_4,int par
         local_18 = win_2ecbb(local_1c);
         if (local_18 != (int *)0x0) {
           if (local_18[0x11] == 1) {
-            DAT_00103370 = '\a';
+            g_mono_attr = '\a';
             win_2e583(local_1c,local_18,0);
             runtime_b6fec(0x32);
             local_34 = 1;
             local_28 = 1;
           }
           if (local_18[0x11] == 2) {
-            DAT_00103370 = '\a';
+            g_mono_attr = '\a';
             win_2e583(local_1c,local_18,0);
             runtime_b6fec(0x32);
             local_34 = 1;
@@ -2471,10 +2600,10 @@ void dbgmenu_file_save_to_file(void)
         win_2de29("Could not open file!");
       }
       else {
-        runtime_b1af5(local_30,&DAT_000f319d);
-        runtime_b1af5(local_30,&DAT_000f31cb,local_18 + 0x3f);
-        runtime_b1af5(local_30,&DAT_000f31f1);
-        runtime_b1af5(local_30,&DAT_000f3220);
+        runtime_b1af5(local_30,&g_save_fmt_0);
+        runtime_b1af5(local_30,&g_save_fmt_1,local_18 + 0x3f);
+        runtime_b1af5(local_30,&g_save_fmt_2);
+        runtime_b1af5(local_30,&g_save_fmt_3);
         if (*(int *)(local_18 + 0x3b) >> 0x18 == 0) {
           for (local_1c = *(int **)(local_18 + 0x54); local_1c != (int *)0x0;
               local_1c = (int *)local_1c[2]) {
@@ -2486,7 +2615,7 @@ void dbgmenu_file_save_to_file(void)
             for (local_24 = 0; local_24 < 0x50; local_24++) {
               runtime_b1af5(local_30,"%c", (int)*(signed char *)(g_mono_stdio_buf + local_20 * 0xa0 + local_24 * 2));
             }
-            runtime_b1af5(local_30,&DAT_000f325a);
+            runtime_b1af5(local_30,&g_save_fmt_4);
           }
         }
         runtime_b0f7e(local_30);
@@ -2638,7 +2767,7 @@ undefined1 mono_debug_enabled(void)
   uint local_18;
   undefined1 local_14;
   
-  if (DAT_001896ac == 0) {
+  if (g_mono_enabled == 0) {
     local_14 = 0;
   }
   else {
@@ -2694,24 +2823,24 @@ void dbgmenu_objects_display_object_name(void)
 void win_30846(int param_1)
 
 {
-  if (((DAT_001896ac != 0) && (-1 < param_1)) && (param_1 <= 0x123)) {
+  if (((g_mono_enabled != 0) && (-1 < param_1)) && (param_1 <= 0x123)) {
     if (param_1 != 0) {
       param_1 = (int)(0x123 / param_1);
     }
-    runtime_b0b03(&DAT_0020fc44,"%4d",param_1);
+    runtime_b0b03(&g_mono_counter_text,"%4d",param_1);
                     /* WARNING: Read-only address (ram,0x000b0000) is written */
-    (*(uint *)0xb0000) = DAT_0020fc44;
+    (*(uint *)0xb0000) = g_mono_counter_text;
                     /* WARNING: Read-only address (ram,0x000b0002) is written */
-    (*(uint *)0xb0002) = DAT_0020fc45;
+    (*(uint *)0xb0002) = g_mono_counter_c1;
                     /* WARNING: Read-only address (ram,0x000b0004) is written */
-    (*(uint *)0xb0004) = DAT_0020fc46;
+    (*(uint *)0xb0004) = g_mono_counter_c2;
                     /* WARNING: Read-only address (ram,0x000b0006) is written */
-    (*(uint *)0xb0006) = DAT_0020fc47;
+    (*(uint *)0xb0006) = g_mono_counter_c3;
                     /* WARNING: Read-only address (ram,0x000b0008) is written */
-    (*(uint *)0xb0008) = DAT_0020fc48;
-    DAT_0020fc4c = 0xb000a;
+    (*(uint *)0xb0008) = g_mono_counter_c4;
+    g_mono_counter_ptr = 0xb000a;
                     /* WARNING: Read-only address (ram,0x000b000a) is written */
-    (*(uint *)0xb000a) = DAT_0020fc49;
+    (*(uint *)0xb000a) = g_mono_counter_c5;
   }
   return;
 }
@@ -2726,7 +2855,7 @@ void win_30933(char *param_1)
   int iStack_14;
   
   iStack_14 = 0;
-  if (DAT_001896ac != 0) {
+  if (g_mono_enabled != 0) {
     for (; (iStack_14 < 0x28 && (*param_1 != '\0')); param_1++) {
       _DAT_0020fc50 = (char *)((undefined1 *)(iStack_14 * 2 + 0xb0001));
       *(signed char *)(iStack_14 * 2 + 0xb0000) = *param_1;

@@ -664,12 +664,7 @@ int astromap_51f06(...);
 undefined4 astromap_51d58(int param_1,int param_2)
 
 {
-  if (!((astromap_51e7a(param_1,param_2) == 0)) && !((astromap_51f06(param_1 + 6,param_2 + 6) == 0))) {
-    return 1;
-  }
-  else {
-    return 0;
-  }
+  return astromap_51e7a(param_1,param_2) != 0 && astromap_51f06(param_1 + 6,param_2 + 6) != 0 ? 1 : 0;
 }
 
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)

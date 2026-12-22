@@ -4,7 +4,7 @@
 SPEC is a Python file that calls  E("function", old, new1, new2, ...)  : `old` must occur in the function (or, failing that, in its file);
 the best alternative is kept when the similarity rises or the function becomes exact.  Edits of one function are tried in order, each on
 top of the ones kept.  F(...) takes the same arguments but keeps the best alternative even when the score does not rise (a step that only
-pays off with the next edit).  Files run in parallel.   [asm]"""
+pays off with the next edit).  G("function", [(old, new), ...], [(old, new), ...]) tries whole groups of replacements at once.  Files run in parallel.   [asm]"""
 import sys, pathlib, tempfile, collections
 R = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(R / "tools/src"))
@@ -19,7 +19,8 @@ def main():
     def add(force):
         def f(func, old, *new): byfile.setdefault(idx[func], []).append((func, old, new, force))
         return f
-    exec(compile(pathlib.Path(spec).read_text("utf-8"), spec, "exec"), {"E": add(False), "F": add(True)})
+    exec(compile(pathlib.Path(spec).read_text("utf-8"), spec, "exec"), {"E": add(False), "F": add(True),
+          "G": lambda func, *groups: byfile.setdefault(idx[func], []).append((func, None, groups, False))})
     def one(item):
         f, edits = item; log = []; targets = {}; best = {}
         path = R / "trek" / f; raw = path.read_bytes().decode("utf-8"); text = raw.replace("\r\n", "\n")
@@ -29,6 +30,13 @@ def main():
                 if func not in best: best[func] = t.score(text, tmp, 0) or (0, False)
                 a, b = span(text, func); c = []
                 for n in new:
+                    if old is None:
+                        body = text[a:b]
+                        for x, y in n:
+                            if x not in body: log.append((func, "NOT FOUND " + x[:70].replace("\n", " "))); break
+                            body = body.replace(x, y)
+                        else: c.append(text[:a] + body + text[b:])
+                        continue
                     if old in text[a:b]: c.append(text[:a] + text[a:b].replace(old, n) + text[b:])
                     elif text.count(old) >= 1: c.append(text.replace(old, n, 1))
                     else: log.append((func, "NOT FOUND " + old[:70].replace("\n", " "))); break
@@ -37,8 +45,13 @@ def main():
                 k = max(range(len(c)), key=lambda i: (s[i][1], s[i][0]))
                 if (s[k][1], s[k][0]) > (best[func][1], best[func][0]) or force and s[k][0]:
                     log.append((func, f"{best[func][0]:.4f} -> {'EXACT' if s[k][1] else format(s[k][0], '.4f')}  [{k}]")); text = c[k]; best[func] = s[k]
-                else: log.append((func, f"{best[func][0]:.4f} no gain {[round(x[0], 4) for x in s]}  {new[0][:50]!r}"))
+                else: log.append((func, f"{best[func][0]:.4f} no gain {[round(x[0], 4) for x in s]}  {str(new[0])[:50]!r}"))
         if not dry and text != raw.replace("\r\n", "\n"):
+            now = path.read_bytes().decode("utf-8").replace("\r\n", "\n")          # another tool may have written the file meanwhile
+            if now != raw.replace("\r\n", "\n"):
+                for func in best:
+                    a, b = span(text, func); c, d = span(now, func); now = now[:c] + text[a:b] + now[d:]
+                text = now
             path.write_bytes((text.replace("\n", "\r\n") if "\r\n" in raw else text).encode("utf-8"))
         return f, log
     with ThreadPoolExecutor(4) as ex:

@@ -793,8 +793,6 @@ int awaycurs_3dfe5(int *x, int *y, char *screen)
 short * awaycurs_nearest_region_edge(undefined4 *param_1,undefined4 *param_2)
 
 {
-  int out_y;
-  int out_x;
   int i;
   int j;
   short *list;
@@ -814,6 +812,9 @@ short * awaycurs_nearest_region_edge(undefined4 *param_1,undefined4 *param_2)
   best_dist = 999999999;
   i = 0;
   for (; i < *list; ++i) {
+    int out_x;
+    int out_y;
+
     flag = (char *)regions_flag_ptr(*(undefined4 *)(list + i * 4 + 1));
     if ((flag != (char *)0x0) && ((signed char)*flag == 1)) {
       region = (short *)((char *)list + 2 + i * 8);
@@ -1206,12 +1207,12 @@ void awaycurs_3f0fd(undefined4 param_1,undefined4 param_2,undefined4 param_3,und
       if (local_824 == (short *)0x0) {
         local_824 = awaycurs_nearest_region_edge(&param_3,&param_4);
       }
-      local_418[*param_5 * 4] = param_1;
-      local_418[*param_5 * 4 + 1] = param_2;
+      *(int *)((char *)local_418 + *param_5 * 0x10) = param_1;
+      *(int *)((char *)local_418 + *param_5 * 0x10 + 4) = param_2;
       *(short *)((char *)local_418 + *param_5 * 0x10 + 0xc) = (short)(signed char)*local_820;
       *(short *)((char *)local_418 + *param_5 * 0x10 + 8) = 6;
       *param_5 = *param_5 + 1;
-      if (-1 < **(int **)(local_820 + 2) >> 0x18) {
+      if (**(int **)(local_820 + 2) >> 0x18 >= 0) {
         awaycurs_3e793(local_820,local_824,1,param_5,local_418,param_3,param_4,param_7->id);
       }
       if (g_cursor_buf_a_count == 0) {
@@ -1276,7 +1277,7 @@ short * awaycurs_3f511(int param_1,int param_2,char param_3)
     return 0;
   if (param_3 == (char)0) {
     cand = 0;
-    for (i = 0; p->count > i; i++) {
+    for (i = 0; p->count > i; ++i) {
       f = (signed char *)regions_flag_ptr(p->e[i].key);
       if (f != 0) {
         if (*f == 1) {

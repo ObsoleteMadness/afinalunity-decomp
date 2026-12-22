@@ -837,21 +837,24 @@ int awayteam_walk_speed(void)
  *  @note DOS VA 0x3105d, 187 bytes. */
 void dbgmenu_combat_toggle_debug(void)
 {
-  int *flag;
   char text[8];
   int ship;
 
   if (g_Combat_211380 == 0) {
     mono_message("ERROR: Space combat not initialized yet.");
   }
-  else if (mono_prompt("Which ship id?", 0, text, 4) != 0) {
-    ship = runtime_b55b8(text);
-    if ((int)ship < 0 || ship > ((CombatShips *)g_Combat_211380)->count) {
-      mono_message("ERROR: Illegal ship type");
-    }
-    else {
-      flag = &((CombatShips *)g_Combat_211380)->ships[ship]->control->debug;
-      *flag = !*flag;
+  else {
+    int *flag;
+
+    if (mono_prompt("Which ship id?", 0, text, 4) != 0) {
+      ship = runtime_b55b8(text);
+      if ((int)ship < 0 || ship > ((CombatShips *)g_Combat_211380)->count) {
+        mono_message("ERROR: Illegal ship type");
+      }
+      else {
+        flag = &((CombatShips *)g_Combat_211380)->ships[ship]->control->debug;
+        *flag = !*flag;
+      }
     }
   }
 }
@@ -2781,8 +2784,8 @@ void awayteam_load_room_ambience(void)
       sounds_load_ambient_track("lbbigfar.rac", 1, 0x3160, 0x3fff);
       return;
     case 6: {
-      Object *probe = (Object *)object_find(0x40603);
       int probe_active;  /**< Selects the activated probe-room ambience. */
+      Object *probe = (Object *)object_find(0x40603);
       if (probe->flags.packed & 0x20) {
         probe_active = 1;
       }
@@ -2804,6 +2807,7 @@ void awayteam_load_room_ambience(void)
       sounds_load_ambient_track("lbctrfar.rac", 1, 0x4e9c, 0x3fff);
       return;
     case 8:
+    case 7:
     case 13:
     default:
       sounds_load_ambient_track("lbctnear.rac", 1, 0x4896, 0x3fff);

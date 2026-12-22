@@ -1702,8 +1702,12 @@ void ship_reactor_tick(int ship_address)
       }
     }
     frame.efficiency = (int)(frame.load * frame.condition * reactor_secondary_efficiency_scale);
-    if (frame.wear && (frame.system->condition <= 0x32 || frame.efficiency < 0x36) && ship_address == DAT_001896a8) {
-      reactor_warning(1, frame.efficiency, frame.system->condition);
+    if (frame.wear) {
+      if (frame.system->condition <= 0x32 || frame.efficiency < 0x36) {
+        if (ship_address == DAT_001896a8) {
+          reactor_warning(1, frame.efficiency, frame.system->condition);
+        }
+      }
     }
   }
   else {

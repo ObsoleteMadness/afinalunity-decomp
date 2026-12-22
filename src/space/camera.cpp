@@ -547,7 +547,7 @@ void camera_8f924(void)
 
   ship = 0;
   attempts = 0;
-  if ((short)g_camera_cut_deadline > (int)g_game_clock) {
+  if ((int)g_camera_cut_deadline > (int)g_game_clock) {
     if ((((int)(g_camera_cut_deadline - g_game_clock) > 0) ? (int)(g_camera_cut_deadline - g_game_clock) : -(int)(g_camera_cut_deadline - g_game_clock)) > 0x110d) {
       g_camera_cut_deadline = g_game_clock;
     }
@@ -627,7 +627,7 @@ void camera_8fb92(int delta_angle)
   if ((((int)(g_camera_hold_deadline - g_game_clock) > 0) ? (int)(g_camera_hold_deadline - g_game_clock) : -(int)(g_camera_hold_deadline - g_game_clock)) > 0x110d) {
     g_camera_hold_deadline = g_game_clock;
   }
-  if ((short)g_camera_held_ship == delta_angle && (int)g_camera_hold_deadline > (int)g_game_clock) {
+  if ((int)g_camera_held_ship == delta_angle && (int)g_camera_hold_deadline > (int)g_game_clock) {
     return;
   }
   g_camera_time_accum += delta_angle;

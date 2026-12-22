@@ -232,7 +232,7 @@ undefined4 tricord_page_down(void)
   }
   if (g_tricord_page_top != g_tricord_page_prev) {
     sound_play(g_space_env_c,adminmnu_get_dat_102ac4());
-    while (rows-- != -1) {
+    while (rows-- != 0) {
       g_tricord_page_item = g_tricord_page_item + 4;
     }
     g_tricord_page_top++;

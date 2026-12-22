@@ -971,8 +971,10 @@ void space_bad_file_load(undefined4 param_1)
       runtime_b0dcd(local_28 + 0x98,4,1,param_1);
       runtime_b0dcd(local_28 + 0x94,4,1,param_1);
       runtime_b0dcd(&local_1c,4,1,param_1);
-      if ((local_1c != -1) && (*(int *)(local_28 + 0x88) != 0)) {
-        **(int **)(local_28 + 0x88) = local_1c;
+      if (local_1c != -1) {
+        if (*(int * )(local_28 + 0x88) != 0) {
+          **(int **)(local_28 + 0x88) = local_1c;
+        }
       }
       runtime_b0dcd(&local_1c,4,1,param_1);
       if (local_1c != -1) {
@@ -981,8 +983,10 @@ void space_bad_file_load(undefined4 param_1)
         }
       }
       runtime_b0dcd(&local_1c,4,1,param_1);
-      if ((local_1c != -1) && (*(int *)(local_28 + 0x8c) != 0)) {
-        **(int **)(local_28 + 0x8c) = local_1c;
+      if (local_1c != -1) {
+        if (*(int * )(local_28 + 0x8c) != 0) {
+          **(int **)(local_28 + 0x8c) = local_1c;
+        }
       }
       runtime_b0dcd(&local_1c,4,1,param_1);
       if (local_1c != -1) {

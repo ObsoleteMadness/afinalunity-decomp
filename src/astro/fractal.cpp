@@ -402,7 +402,7 @@ void fractal_crater(int planet, short x, short y, short radius, short depth)
   int dx;
 
   radius2 = radius * radius;
-  for (dy = -radius; dy < radius; ++dy) {
+  for (dy = -radius; dy < radius; dy++) {
     for (dx = -radius; dx < radius; dx++) {
       if (dy * dy + dx * dx < radius2)
         g_fractal_map[((dx + y + 100) % *(short *)(planet + 0xc) << 8) + (x + dy + 100) % *(short *)(planet + 0xa)] -= 0x10;

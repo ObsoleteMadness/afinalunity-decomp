@@ -443,16 +443,18 @@ uint mech_run_engineering_panels(void)
           }
         }
       }
-      if (frame.highlight != 0 && frame.highlight_tick < engineering_game_tick) {
-        if (frame.highlight_on == 0) {
-          frame.highlight_on = 1;
-          frame.highlight_result = &frame.highlight_on;
+      if (frame.highlight != 0) {
+        if (frame.highlight_tick < engineering_game_tick) {
+          if (frame.highlight_on == 0) {
+            frame.highlight_on = 1;
+            frame.highlight_result = &frame.highlight_on;
+          }
+          else {
+            frame.highlight_on = 0;
+            frame.highlight_result = &frame.highlight_on;
+          }
+          frame.highlight_tick = engineering_game_tick + 0x24;
         }
-        else {
-          frame.highlight_on = 0;
-          frame.highlight_result = &frame.highlight_on;
-        }
-        frame.highlight_tick = engineering_game_tick + 0x24;
       }
       if ((frame.redraw_tick < engineering_game_tick) && (g_reactor_warning_active == 0)) {
         gl_palette_rotate(0x77,0x7f);
@@ -492,7 +494,7 @@ uint mech_run_engineering_panels(void)
       frame.hovered = 0;
       frame.hover_index = 0xffffffff;
       for (frame.item_index = 0; frame.item_index < (unsigned int)frame.panel->item_count; frame.item_index++) {
-        if ((((*(int *)(DAT_001896a0 + 0x10) > frame.panel->items[frame.item_index].bounds.left) && (*(int *)(DAT_001896a0 + 0x14) > frame.panel->items[frame.item_index].bounds.top)) && (*(int *)(DAT_001896a0 + 0x10) < frame.panel->items[frame.item_index].bounds.right)) && (((*(int *)(DAT_001896a0 + 0x14) < frame.panel->items[frame.item_index].bounds.bottom && frame.panel->items[frame.item_index].visible != 0) && ((frame.panel->items[frame.item_index].next_activation_tick < engineering_game_tick || (frame.panel->items[frame.item_index].kind == 4)))))) {
+        if ((((*(int *)(DAT_001896a0 + 0x10) > frame.panel->items[frame.item_index].bounds.left) && (*(int *)(DAT_001896a0 + 0x14) > frame.panel->items[frame.item_index].bounds.top)) && (*(int *)(DAT_001896a0 + 0x10) < frame.panel->items[frame.item_index].bounds.right)) && (((*(int *)(DAT_001896a0 + 0x14) < frame.panel->items[frame.item_index].bounds.bottom && frame.panel->items[frame.item_index].visible) && ((frame.panel->items[frame.item_index].next_activation_tick < engineering_game_tick || (frame.panel->items[frame.item_index].kind == 4)))))) {
           frame.hovered = &frame.panel->items[frame.item_index];
           frame.hover_index = frame.item_index;
           if (frame.hovered->kind == 4) {
@@ -539,7 +541,7 @@ uint mech_run_engineering_panels(void)
           goto dispatch_control;
         select_panel:
           frame.panel_index = util_288ff(frame.hovered->control);
-          *(int *)(*(int *)(DAT_001896a0 + 0x38 + frame.panel_index * 0x10) + frame.hover_index * 0x54 + 0x28) = frame.hovered->next_activation_tick;
+          *(int *)(*(int *)(DAT_001896a0 + 0x38 + frame.panel_index * 0x10) + 0x28 + frame.hover_index * 0x54) = frame.hovered->next_activation_tick;
           frame.panel_done = 1;
           goto after_control;
         drag_gauge:
@@ -667,8 +669,13 @@ uint mech_run_engineering_panels(void)
   if (!!(g_power_screen_active)) {
     g_power_screen_active = '\0';
   }
-  if (!g_Combat_211380 || !*(int *)&g_Combat_211380->field_0xc ||
-      !*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x24) || (g_space_mode & 0xfe) == 0xfe) {
+  if (!g_Combat_211380 || !*(int * ) & g_Combat_211380->field_0xc) {
+    goto stop_ambient_sound;
+  }
+  if (!*(int * )(*(int * ) & g_Combat_211380->field_0xc + 0x24)) {
+    goto stop_ambient_sound;
+  }
+  if ((g_space_mode & 0xfe) == 0xfe) {
     goto stop_ambient_sound;
   }
   g_space_mode = 0x1fe;
@@ -838,7 +845,7 @@ undefined4 mech_could_allocate_enough(void)
   *(undefined4 *)(DAT_001896a0 + 100) = 0x23;
   *(undefined4 *)(DAT_001896a0 + 0x74) = 0x28;
   for (local_18 = 0; local_18 < 5; local_18++) {
-    pvVar1 = _ncalloc(*(int *)(local_18 * 0x10 + DAT_001896a0 + 0x34) * 0x54,0xf79f9);
+    pvVar1 = _ncalloc(*(int *)(0x34 + DAT_001896a0 + (char *)(local_18 * 0x10)) * 0x54,0xf79f9);
     *(void **)(DAT_001896a0 + local_18 * 0x10 + 0x38) = pvVar1;
     if (*(int *)(local_18 * 0x10 + DAT_001896a0 + 0x38) == 0) {
       mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n","Could not allocate enough screen item space!", "..\\engineer\\mech.cpp",0x464);

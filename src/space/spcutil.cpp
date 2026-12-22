@@ -15,6 +15,7 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "flight_controls.h"
+#include "space_env.h"
 #include "draft_compat.h"
 
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra DAT_001896a4 (DOS 0x1896a4). */
@@ -563,390 +564,260 @@ unsigned char spcutil_initialize_combat_panels(void)
   CombatPanelInitFrame frame;
 
   frame.next_control = 0;
-  *(undefined **)(g_space_env_ptr + 0x90) = &g_space_panel_90;
-  *(undefined **)(g_space_env_ptr + 0x8c) = &g_space_panel_8c;
-  *(undefined **)(g_space_env_ptr + 0x84) = &g_scanner_row_table;
-  *(undefined **)(g_space_env_ptr + 0x88) = &g_space_panel_88;
-  *(undefined4 *)(g_space_env_ptr + 0x80) = 0;
-  *(undefined **)(g_space_env_ptr + 0x7c) = &g_space_panel_7c;
-  *(undefined **)(g_space_env_ptr + 0x78) = &g_space_panel_78;
-  *(undefined **)(g_space_env_ptr + 0x94) = &g_space_panel_94;
-  *(undefined **)(g_space_env_ptr + 0x98) = &g_space_panel_98;
-  *(undefined **)(g_space_env_ptr + 0x9c) = &g_space_panel_9c;
-  *(undefined **)(g_space_env_ptr + 0xa0) = &g_space_panel_a0;
-  *(undefined4 *)(g_space_env_ptr + 0x14) = 0x2c;
-  *(undefined4 *)(g_space_env_ptr + 0x24) = 0x2d;
-  *(undefined4 *)(g_space_env_ptr + 0x34) = 0x22;
-  *(undefined4 *)(g_space_env_ptr + 0x44) = 0x29;
-  *(undefined4 *)(g_space_env_ptr + 0x54) = 0x28;
-  *(undefined4 *)(g_space_env_ptr + 100) = 0x23;
+  g_space->lights = (PanelLight *)&g_space_panel_90;
+  g_space->buttons = (PanelButton *)&g_space_panel_8c;
+  g_space->scanner_rows = (PanelTextRow *)&g_scanner_row_table;
+  g_space->gauges = (PanelGauge *)&g_space_panel_88;
+  g_space->unknown_80 = 0;
+  g_space->tabs = (PanelTab *)&g_space_panel_7c;
+  g_space->pictures = (PanelPicture *)&g_space_panel_78;
+  g_space->cyclers = (PanelCycler *)&g_space_panel_94;
+  g_space->scanner = (PanelScanner *)&g_space_panel_98;
+  g_space->unknown_9c = (void *)&g_space_panel_9c;
+  g_space->tab_buttons = (PanelTabButton *)&g_space_panel_a0;
+  g_space->panels[0].control_count = 0x2c;
+  g_space->panels[1].control_count = 0x2d;
+  g_space->panels[2].control_count = 0x22;
+  g_space->panels[3].control_count = 0x29;
+  g_space->panels[4].control_count = 0x28;
+  g_space->panels[5].control_count = 0x23;
   for (frame.panel_index = 0; frame.panel_index < 6; frame.panel_index++) {
-    combat_panel_pages[frame.panel_index].controls =
-         (CombatPanelControl *)_ncalloc(combat_panel_pages[frame.panel_index].control_count * sizeof(CombatPanelControl),
+    g_space->panels[frame.panel_index].controls = (PanelControl *)_ncalloc(g_space->panels[frame.panel_index].control_count * sizeof(PanelControl),
                   "Screen","..\\space\\spcutil.cpp",0x3b3);
-    if (combat_panel_pages[frame.panel_index].controls == 0) {
+    if (g_space->panels[frame.panel_index].controls == 0) {
       mono_print("%s\n","Out of memory!");
       mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\spcutil.cpp",0x3b6);
       sttng_fatal_error(0,"Out of memory!",config_error_exit_code());
     }
-    for (frame.control_index = 0; frame.control_index < combat_panel_pages[frame.panel_index].control_count;
-        frame.control_index = frame.control_index + 1) {
-      util_28834(&combat_panel_pages[frame.panel_index].controls[frame.control_index]);
+    for (frame.control_index = 0; frame.control_index < g_space->panels[frame.panel_index].control_count;
+        frame.control_index++) {
+      util_28834(&g_space->panels[frame.panel_index].controls[frame.control_index]);
     }
   }
   // Bind panel records to art already loaded in the combat resource table.
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x38) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0xa4);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x3c) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0xa0);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x78) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0xac);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x7c) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0xa8);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x6f8) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0xb4);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x6fc) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0xb0);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0xb8) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0xd0);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0xbc) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0xd4);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0xf8) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0xd8);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0xfc) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0xdc);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x138) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x48);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x13c) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x4c);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x178) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x90);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x17c) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x94);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x1b8) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x50);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x1bc) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x54);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x1f8) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x58);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x1fc) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x5c);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x238) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x60);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x23c) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 100);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x278) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x68);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x27c) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x6c);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x2b8) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x70);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 700) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x74);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x2f8) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x78);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x2fc) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x7c);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x338) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x80);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x33c) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x84);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x378) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x88);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x37c) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x8c);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x3b8) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x148);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x3bc) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x144);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x3f8) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0xf0);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x3fc) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0xec);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x438) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0xf8);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x43c) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0xf4);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x478) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x98);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x47c) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x9c);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x4b8) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1c);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x4bc) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x28);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x4f8) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x20);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x4fc) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x2c);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x538) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x24);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x53c) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x30);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x578) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x14);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x57c) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0xc);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x5b8) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x18);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x5bc) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x10);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x5f8) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x104);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x5fc) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x100);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x638) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x150);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x63c) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x14c);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x678) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x198);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x67c) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x19c);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x6b8) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1a0);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x8c) + 0x6bc) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1a4);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0xa0) + 0x38) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1c0);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0xa0) + 0x3c) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1bc);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0xa0) + 0x90) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1c0);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0xa0) + 0x94) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1bc);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0xa0) + 0xe8) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1c0);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0xa0) + 0xec) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1bc);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0xa0) + 0x140) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1c0);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0xa0) + 0x144) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1bc);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0xa0) + 0x198) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1c0);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0xa0) + 0x19c) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1bc);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0xa0) + 0x1f0) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1c0);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0xa0) + 500) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1bc);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0xa0) + 0x248) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1c0);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0xa0) + 0x24c) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1bc);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x7c) + 4) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x124);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x7c) + 8) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x120);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x7c) + 0xc) = 0;
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x7c) + 0x44) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x13c);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x7c) + 0x48) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x138);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x7c) + 0x4c) = 1;
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x7c) + 0x84) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x11c);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x7c) + 0x88) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x118);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x7c) + 0x8c) = 2;
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x7c) + 0xc4) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x114);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x7c) + 200) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x110);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x7c) + 0xcc) = 3;
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x7c) + 0x104) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x134);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x7c) + 0x108) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x130);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x7c) + 0x10c) = 4;
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x7c) + 0x144) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 300);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x7c) + 0x148) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x128);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x7c) + 0x14c) = 5;
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x30) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0xc4);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x34) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 200);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x38) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0xcc);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x3c) = 0;
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x70) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0xc4);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x74) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 200);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x78) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0xcc);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x7c) = 1;
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0xb0) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0xc4);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0xb4) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 200);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0xb8) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0xcc);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0xbc) = 2;
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0xf0) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0xc4);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0xf4) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 200);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0xf8) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0xcc);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0xfc) = 0;
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x130) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0xc4);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x134) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 200);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x138) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0xcc);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x13c) = 1;
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x170) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0xc4);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x174) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 200);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x178) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0xcc);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x17c) = 2;
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x1b0) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0xe0);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x1b4) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0xe4);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x1b8) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0xe8);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x1bc) = 0;
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x1f0) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0xe0);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 500) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0xe4);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x1f8) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0xe8);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x1fc) = 1;
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x90) + 0x48) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x44);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x90) + 0x4c) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x40);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x90) + 0x60) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x3c);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x90) + 100) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x38);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x88) + 0x28) = 0;
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x88) + 0x58) = 0;
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x88) + 0x88) = 0;
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x88) + 0xb8) = 0;
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x88) + 0xe8) = 0;
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x88) + 0x118) = 0;
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x88) + 0x148) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x184);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x88) + 0x178) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x184);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x78) + 0x34) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 8);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x78) + 0x50) = **(undefined4 **)(g_space_env_ptr + 0xc);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x78) + 0x6c) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 4);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x78) + 0x88) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x10c);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x78) + 0xa4) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x108);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x78) + 0xc0) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x140);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x78) + 0xdc) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 500);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x78) + 0xf8) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x34);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x78) + 0x114) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1a8);
+  g_space->buttons[0].released = g_space->art[41];
+  g_space->buttons[0].pressed = g_space->art[40];
+  g_space->buttons[1].released = g_space->art[43];
+  g_space->buttons[1].pressed = g_space->art[42];
+  g_space->buttons[27].released = g_space->art[45];
+  g_space->buttons[27].pressed = g_space->art[44];
+  g_space->buttons[2].released = g_space->art[52];
+  g_space->buttons[2].pressed = g_space->art[53];
+  g_space->buttons[3].released = g_space->art[54];
+  g_space->buttons[3].pressed = g_space->art[55];
+  g_space->buttons[4].released = g_space->art[18];
+  g_space->buttons[4].pressed = g_space->art[19];
+  g_space->buttons[5].released = g_space->art[36];
+  g_space->buttons[5].pressed = g_space->art[37];
+  g_space->buttons[6].released = g_space->art[20];
+  g_space->buttons[6].pressed = g_space->art[21];
+  g_space->buttons[7].released = g_space->art[22];
+  g_space->buttons[7].pressed = g_space->art[23];
+  g_space->buttons[8].released = g_space->art[24];
+  g_space->buttons[8].pressed = g_space->art[25];
+  g_space->buttons[9].released = g_space->art[26];
+  g_space->buttons[9].pressed = g_space->art[27];
+  g_space->buttons[10].released = g_space->art[28];
+  g_space->buttons[10].pressed = g_space->art[29];
+  g_space->buttons[11].released = g_space->art[30];
+  g_space->buttons[11].pressed = g_space->art[31];
+  g_space->buttons[12].released = g_space->art[32];
+  g_space->buttons[12].pressed = g_space->art[33];
+  g_space->buttons[13].released = g_space->art[34];
+  g_space->buttons[13].pressed = g_space->art[35];
+  g_space->buttons[14].released = g_space->art[82];
+  g_space->buttons[14].pressed = g_space->art[81];
+  g_space->buttons[15].released = g_space->art[60];
+  g_space->buttons[15].pressed = g_space->art[59];
+  g_space->buttons[16].released = g_space->art[62];
+  g_space->buttons[16].pressed = g_space->art[61];
+  g_space->buttons[17].released = g_space->art[38];
+  g_space->buttons[17].pressed = g_space->art[39];
+  g_space->buttons[18].released = g_space->art[7];
+  g_space->buttons[18].pressed = g_space->art[10];
+  g_space->buttons[19].released = g_space->art[8];
+  g_space->buttons[19].pressed = g_space->art[11];
+  g_space->buttons[20].released = g_space->art[9];
+  g_space->buttons[20].pressed = g_space->art[12];
+  g_space->buttons[21].released = g_space->art[5];
+  g_space->buttons[21].pressed = g_space->art[3];
+  g_space->buttons[22].released = g_space->art[6];
+  g_space->buttons[22].pressed = g_space->art[4];
+  g_space->buttons[23].released = g_space->art[65];
+  g_space->buttons[23].pressed = g_space->art[64];
+  g_space->buttons[24].released = g_space->art[84];
+  g_space->buttons[24].pressed = g_space->art[83];
+  g_space->buttons[25].released = g_space->art[102];
+  g_space->buttons[25].pressed = g_space->art[103];
+  g_space->buttons[26].released = g_space->art[104];
+  g_space->buttons[26].pressed = g_space->art[105];
+  g_space->tab_buttons[0].released = g_space->art[112];
+  g_space->tab_buttons[0].pressed = g_space->art[111];
+  g_space->tab_buttons[1].released = g_space->art[112];
+  g_space->tab_buttons[1].pressed = g_space->art[111];
+  g_space->tab_buttons[2].released = g_space->art[112];
+  g_space->tab_buttons[2].pressed = g_space->art[111];
+  g_space->tab_buttons[3].released = g_space->art[112];
+  g_space->tab_buttons[3].pressed = g_space->art[111];
+  g_space->tab_buttons[4].released = g_space->art[112];
+  g_space->tab_buttons[4].pressed = g_space->art[111];
+  g_space->tab_buttons[5].released = g_space->art[112];
+  g_space->tab_buttons[5].pressed = g_space->art[111];
+  g_space->tab_buttons[6].released = g_space->art[112];
+  g_space->tab_buttons[6].pressed = g_space->art[111];
+  g_space->tabs[0].released = g_space->art[73];
+  g_space->tabs[0].pressed = g_space->art[72];
+  g_space->tabs[0].panel = 0;
+  g_space->tabs[1].released = g_space->art[79];
+  g_space->tabs[1].pressed = g_space->art[78];
+  g_space->tabs[1].panel = 1;
+  g_space->tabs[2].released = g_space->art[71];
+  g_space->tabs[2].pressed = g_space->art[70];
+  g_space->tabs[2].panel = 2;
+  g_space->tabs[3].released = g_space->art[69];
+  g_space->tabs[3].pressed = g_space->art[68];
+  g_space->tabs[3].panel = 3;
+  g_space->tabs[4].released = g_space->art[77];
+  g_space->tabs[4].pressed = g_space->art[76];
+  g_space->tabs[4].panel = 4;
+  g_space->tabs[5].released = g_space->art[75];
+  g_space->tabs[5].pressed = g_space->art[74];
+  g_space->tabs[5].panel = 5;
+  g_space->cyclers[0].states[0] = g_space->art[49];
+  g_space->cyclers[0].states[1] = g_space->art[50];
+  g_space->cyclers[0].states[2] = g_space->art[51];
+  g_space->cyclers[0].unknown_3c = 0;
+  g_space->cyclers[1].states[0] = g_space->art[49];
+  g_space->cyclers[1].states[1] = g_space->art[50];
+  g_space->cyclers[1].states[2] = g_space->art[51];
+  g_space->cyclers[1].unknown_3c = 1;
+  g_space->cyclers[2].states[0] = g_space->art[49];
+  g_space->cyclers[2].states[1] = g_space->art[50];
+  g_space->cyclers[2].states[2] = g_space->art[51];
+  g_space->cyclers[2].unknown_3c = 2;
+  g_space->cyclers[3].states[0] = g_space->art[49];
+  g_space->cyclers[3].states[1] = g_space->art[50];
+  g_space->cyclers[3].states[2] = g_space->art[51];
+  g_space->cyclers[3].unknown_3c = 0;
+  g_space->cyclers[4].states[0] = g_space->art[49];
+  g_space->cyclers[4].states[1] = g_space->art[50];
+  g_space->cyclers[4].states[2] = g_space->art[51];
+  g_space->cyclers[4].unknown_3c = 1;
+  g_space->cyclers[5].states[0] = g_space->art[49];
+  g_space->cyclers[5].states[1] = g_space->art[50];
+  g_space->cyclers[5].states[2] = g_space->art[51];
+  g_space->cyclers[5].unknown_3c = 2;
+  g_space->cyclers[6].states[0] = g_space->art[56];
+  g_space->cyclers[6].states[1] = g_space->art[57];
+  g_space->cyclers[6].states[2] = g_space->art[58];
+  g_space->cyclers[6].unknown_3c = 0;
+  g_space->cyclers[7].states[0] = g_space->art[56];
+  g_space->cyclers[7].states[1] = g_space->art[57];
+  g_space->cyclers[7].states[2] = g_space->art[58];
+  g_space->cyclers[7].unknown_3c = 1;
+  g_space->lights[3].off = g_space->art[17];
+  g_space->lights[3].on = g_space->art[16];
+  g_space->lights[4].off = g_space->art[15];
+  g_space->lights[4].on = g_space->art[14];
+  g_space->gauges[0].image = 0;
+  g_space->gauges[1].image = 0;
+  g_space->gauges[2].image = 0;
+  g_space->gauges[3].image = 0;
+  g_space->gauges[4].image = 0;
+  g_space->gauges[5].image = 0;
+  g_space->gauges[6].image = g_space->art[97];
+  g_space->gauges[7].image = g_space->art[97];
+  g_space->pictures[1].image = g_space->art[2];
+  g_space->pictures[2].image = g_space->art[0];
+  g_space->pictures[3].image = g_space->art[1];
+  g_space->pictures[4].image = g_space->art[67];
+  g_space->pictures[5].image = g_space->art[66];
+  g_space->pictures[6].image = g_space->art[80];
+  g_space->pictures[7].image = g_space->art[125];
+  g_space->pictures[8].image = g_space->art[13];
+  g_space->pictures[9].image = g_space->art[106];
   frame.text_storage = (char *)_ncalloc(0x3b1,"POOL","..\\space\\spcutil.cpp",0x467);
   for (frame.control_index = 0; frame.control_index < 0x15; frame.control_index++) {
-    *(void **)(*(int *)(g_space_env_ptr + 0x84) + frame.control_index * 0x14 + 0x10) =
-         frame.text_storage + frame.control_index * 0x2d;
+    g_space->scanner_rows[frame.control_index].text = &frame.text_storage[frame.control_index * 0x2d];
   }
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x98) + 0x98) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x17c);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x98) + 0x9c) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x180);
+  g_space->scanner->frame = g_space->art[95];
+  g_space->scanner->grid = g_space->art[96];
   if (((g_Combat_211380 != (Combat *)0x0) && (*(int *)&g_Combat_211380->field_0xc != 0))) {
-    *(undefined4 *)(*(int *)(g_space_env_ptr + 0x98) + 0xa0) =
-         *(undefined4 *)&g_Combat_211380->field_0xc;
+    g_space->scanner->combat_picture = *(void **)&g_Combat_211380->field_0xc;
   }
   else {
-    *(undefined4 *)(*(int *)(g_space_env_ptr + 0x98) + 0xa0) = 0;
+    g_space->scanner->combat_picture = 0;
   }
   for (frame.control_index = 0; frame.control_index < 6; frame.control_index++) {
     frame.next_control = 0;
-    *(undefined1 *)(*(int *)(g_space_env_ptr + 0x7c) + frame.control_index * 0x40) = 0;
-    screenio_29b70(combat_panel_address(frame.control_index),0,1,&frame.next_control);
-    screenio_other_screen_selection(combat_panel_address(frame.control_index),0,5,&frame.next_control);
-    screenio_debug_tristate(combat_panel_address(frame.control_index),0,7,&frame.next_control);
-    screenio_2a7cb(combat_panel_address(frame.control_index),0xf,&frame.next_control);
-    screenio_2a7cb(combat_panel_address(frame.control_index),0x10,&frame.next_control);
-    screenio_2a7cb(combat_panel_address(frame.control_index),0x11,&frame.next_control);
-    screenio_2a7cb(combat_panel_address(frame.control_index),0xe,&frame.next_control);
-    screenio_2a7cb(combat_panel_address(frame.control_index),0x18,&frame.next_control);
-    screenio_2a0a1(combat_panel_address(frame.control_index),0,4,&frame.next_control);
-    screenio_29b70(combat_panel_address(frame.control_index),0x19,0x1a,&frame.next_control);
-    screenio_2a7cb(combat_panel_address(frame.control_index),0x1b,&frame.next_control);
-    *(undefined4 * )(*(int * )(frame.control_index * 0x10 + (g_space_env_ptr + 0x18)) + 0x660) = * *(undefined4 * *)(g_space_env_ptr + 0xa4);
-    *(undefined4 *)(*(int *)(g_space_env_ptr + frame.control_index * 0x10 + 0x18) + 0x24) =
-         *(undefined4 *)(*(int *)(g_space_env_ptr + 0xa4) + 8);
-    *(undefined4 *)(*(int *)(g_space_env_ptr + frame.control_index * 0x10 + 0x18) + 0x564) = 0;
-    *(undefined4 *)(*(int *)(g_space_env_ptr + frame.control_index * 0x10 + 0x18) + 0x5b8) = 0;
-    *(undefined4 *)(*(int *)(g_space_env_ptr + frame.control_index * 0x10 + 0x18) + 0x8ac) =
-         **(undefined4 **)(g_space_env_ptr + 0xa4);
-    *(undefined4 *)(*(int *)(frame.control_index * 0x10 + g_space_env_ptr + 0x18) + 0x900) =
-         **(undefined4 **)(g_space_env_ptr + 0xa4);
+    g_space->tabs[frame.control_index].state = 0;
+    screenio_29b70(&g_space->panels[frame.control_index],0,1,&frame.next_control);
+    screenio_other_screen_selection(&g_space->panels[frame.control_index],0,5,&frame.next_control);
+    screenio_debug_tristate(&g_space->panels[frame.control_index],0,7,&frame.next_control);
+    screenio_2a7cb(&g_space->panels[frame.control_index],0xf,&frame.next_control);
+    screenio_2a7cb(&g_space->panels[frame.control_index],0x10,&frame.next_control);
+    screenio_2a7cb(&g_space->panels[frame.control_index],0x11,&frame.next_control);
+    screenio_2a7cb(&g_space->panels[frame.control_index],0xe,&frame.next_control);
+    screenio_2a7cb(&g_space->panels[frame.control_index],0x18,&frame.next_control);
+    screenio_2a0a1(&g_space->panels[frame.control_index],0,4,&frame.next_control);
+    screenio_29b70(&g_space->panels[frame.control_index],0x19,0x1a,&frame.next_control);
+    screenio_2a7cb(&g_space->panels[frame.control_index],0x1b,&frame.next_control);
+    g_space->panels[frame.control_index].controls[19].image = g_space->images[0];
+    g_space->panels[frame.control_index].controls[0].image = g_space->images[2];
+    g_space->panels[frame.control_index].controls[16].image = 0;
+    g_space->panels[frame.control_index].controls[17].image = 0;
+    g_space->panels[frame.control_index].controls[26].image = g_space->images[0];
+    g_space->panels[frame.control_index].controls[27].image = g_space->images[0];
   }
   // The first 29 controls are common to all six panels.
   frame.next_control = 0x1d;
-  screenio_29b70(g_space_env_ptr + 0x14,2,3,&frame.next_control);
-  screenio_debug_gauge(g_space_env_ptr + 0x14,0,5,&frame.next_control);
-  screenio_debug_pic(g_space_env_ptr + 0x14,9,&frame.next_control);
-  screenio_29e6a(g_space_env_ptr + 0x14,10,0xf,&frame.next_control);
-  weapons_gauge_init_percent(*(undefined4 *)(g_space_env_ptr + 0x88),0xd);
-  weapons_gauge_init_percent(*(int *)(g_space_env_ptr + 0x88) + 0x30,0xe);
-  weapons_gauge_init_percent(*(int *)(g_space_env_ptr + 0x88) + 0x60,0xf);
-  weapons_gauge_init_percent(*(int *)(g_space_env_ptr + 0x88) + 0x90,0x10);
-  weapons_gauge_init_percent(*(int *)(g_space_env_ptr + 0x88) + 0xc0,0x11);
-  weapons_gauge_init_percent(*(int *)(g_space_env_ptr + 0x88) + 0xf0,0x12);
+  screenio_29b70(&g_space->panels[0],2,3,&frame.next_control);
+  screenio_debug_gauge(&g_space->panels[0],0,5,&frame.next_control);
+  screenio_debug_pic(&g_space->panels[0],9,&frame.next_control);
+  screenio_29e6a(&g_space->panels[0],10,0xf,&frame.next_control);
+  weapons_gauge_init_percent(g_space->gauges,0xd);
+  weapons_gauge_init_percent(&g_space->gauges[1],0xe);
+  weapons_gauge_init_percent(&g_space->gauges[2],0xf);
+  weapons_gauge_init_percent(&g_space->gauges[3],0x10);
+  weapons_gauge_init_percent(&g_space->gauges[4],0x11);
+  weapons_gauge_init_percent(&g_space->gauges[5],0x12);
   frame.next_control = 0x1d;
-  screenio_debug_pic(g_space_env_ptr + 0x24,1,&frame.next_control);
-  screenio_29f96(g_space_env_ptr + 0x24,9,&frame.next_control);
-  screenio_debug_pic(g_space_env_ptr + 0x24,2,&frame.next_control);
-  screenio_debug_pic(g_space_env_ptr + 0x24,3,&frame.next_control);
-  screenio_29b70(g_space_env_ptr + 0x24,4,0xd,&frame.next_control);
-  screenio_debug_gauge(g_space_env_ptr + 0x24,6,7,&frame.next_control);
-  weapons_gauge_init_tenths(*(int *)(g_space_env_ptr + 0x88) + 0x120,0x13);
-  weapons_gauge_init_tenths(*(int *)(g_space_env_ptr + 0x88) + 0x150,0x14);
-  screenio_2ab93(g_space_env_ptr + 0x24,0x21,0x2a);
+  screenio_debug_pic(&g_space->panels[1],1,&frame.next_control);
+  screenio_29f96(&g_space->panels[1],9,&frame.next_control);
+  screenio_debug_pic(&g_space->panels[1],2,&frame.next_control);
+  screenio_debug_pic(&g_space->panels[1],3,&frame.next_control);
+  screenio_29b70(&g_space->panels[1],4,0xd,&frame.next_control);
+  screenio_debug_gauge(&g_space->panels[1],6,7,&frame.next_control);
+  weapons_gauge_init_tenths(&g_space->gauges[6],0x13);
+  weapons_gauge_init_tenths(&g_space->gauges[7],0x14);
+  screenio_2ab93(&g_space->panels[1],0x21,0x2a);
   frame.next_control = 0x1d;
-  screenio_debug_sensor(g_space_env_ptr + 0x34,1,&frame.next_control);
-  screenio_debug_pic(g_space_env_ptr + 0x34,4,&frame.next_control);
-  screenio_2a0a1(g_space_env_ptr + 0x34,5,7,&frame.next_control);
+  screenio_debug_sensor(&g_space->panels[2],1,&frame.next_control);
+  screenio_debug_pic(&g_space->panels[2],4,&frame.next_control);
+  screenio_2a0a1(&g_space->panels[2],5,7,&frame.next_control);
   frame.next_control = 0x1d;
-  screenio_debug_pic(g_space_env_ptr + 0x44,5,&frame.next_control);
-  screenio_debug_pic(g_space_env_ptr + 0x44,6,&frame.next_control);
-  screenio_2a7cb(g_space_env_ptr + 0x44,0x12,&frame.next_control);
-  screenio_2a7cb(g_space_env_ptr + 0x44,0x13,&frame.next_control);
-  screenio_2a7cb(g_space_env_ptr + 0x44,0x14,&frame.next_control);
-  screenio_debug_toggle(g_space_env_ptr + 0x44,0,&frame.next_control);
-  *(undefined1 *)(*(int *)(frame.control_index * 0x10 + g_space_env_ptr + 0x18) + 0xb54) =
-       *(undefined1 *)(g_space_env_ptr + 0x75);
-  screenio_debug_hilight(g_space_env_ptr + 0x44,0,4,&frame.next_control);
-  screenio_debug_pic(g_space_env_ptr + 0x44,8,&frame.next_control);
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x48) + 0xaf8) =
-       *(undefined4 *)(*(int *)(g_space_env_ptr + 0xa4) + 0x18);
-  screenio_2ab93(g_space_env_ptr + 0x44,0x23,0x27);
+  screenio_debug_pic(&g_space->panels[3],5,&frame.next_control);
+  screenio_debug_pic(&g_space->panels[3],6,&frame.next_control);
+  screenio_2a7cb(&g_space->panels[3],0x12,&frame.next_control);
+  screenio_2a7cb(&g_space->panels[3],0x13,&frame.next_control);
+  screenio_2a7cb(&g_space->panels[3],0x14,&frame.next_control);
+  screenio_debug_toggle(&g_space->panels[3],0,&frame.next_control);
+  g_space->panels[frame.control_index].controls[34].state = g_space->unknown_75;
+  screenio_debug_hilight(&g_space->panels[3],0,4,&frame.next_control);
+  screenio_debug_pic(&g_space->panels[3],8,&frame.next_control);
+  g_space->panels[3].controls[33].image = g_space->images[6];
+  screenio_2ab93(&g_space->panels[3],0x23,0x27);
   frame.next_control = 0x1d;
-  screenio_debug_pic(g_space_env_ptr + 0x54,7,&frame.next_control);
-  screenio_debug_txtbutton(g_space_env_ptr + 0x54,0,6,&frame.next_control);
-  screenio_29b70(g_space_env_ptr + 0x54,0x15,0x17,&frame.next_control);
+  screenio_debug_pic(&g_space->panels[4],7,&frame.next_control);
+  screenio_debug_txtbutton(&g_space->panels[4],0,6,&frame.next_control);
+  screenio_29b70(&g_space->panels[4],0x15,0x17,&frame.next_control);
   frame.next_control = 0x1d;
-  screenio_debug_sensor(g_space_env_ptr + 100,0,&frame.next_control);
-  screenio_debug_pic(g_space_env_ptr + 100,4,&frame.next_control);
-  screenio_2a0a1(g_space_env_ptr + 100,5,8,&frame.next_control);
+  screenio_debug_sensor(&g_space->panels[5],0,&frame.next_control);
+  screenio_debug_pic(&g_space->panels[5],4,&frame.next_control);
+  screenio_2a0a1(&g_space->panels[5],5,8,&frame.next_control);
   anim_78e8c();
   for (frame.control_index = 0; frame.control_index < 5; frame.control_index++) {
-    frame.indicator = *(unsigned char **)(*(int *)(g_space_env_ptr + 0x48) + (frame.control_index + 0x23) * 0x54 + 0x20);
+    frame.indicator = g_space->panels[3].controls[frame.control_index + 0x23].indicator;
     *frame.indicator = 0;
   }
   return 1;

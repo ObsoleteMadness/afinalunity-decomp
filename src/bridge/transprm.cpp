@@ -826,10 +826,11 @@ undefined4 transprm_67569(undefined4 window, int control, int event)
   if ((int)(g_game_clock - g_transporter_click_time_b) < 0x7d) {
     if (g_transporter_busy_count != 0) {
       for (int pad_slot = 0; pad_slot < 4; ++pad_slot) {
+        int *crew_entry;
+        int crew_id;
+
         if (*(int *)(&g_away_team_slots + pad_slot * 0x20) == -1 &&
             *(int *)(&g_pad_slot_84 + pad_slot * 0x20) == -1) {
-          int crew_id;
-          int *crew_entry;
           undefined4 *list_node;
           int crew_index;
           char voice_file[20];
@@ -2105,7 +2106,7 @@ void transprm_sprite_obj(void)
   Menu *tricorder;
   int i;
   Menu *list_node;
-  undefined4 *item_obj;
+  Object *crew;
   int *phaser_map;
   int hide_tricorder;
   Menu *obj_handle;
@@ -2135,6 +2136,8 @@ void transprm_sprite_obj(void)
   }
   for (list_node = (Menu *)g_transporter_src_list; list_node != (Menu *)0;
        list_node = *(Menu **)((int)&list_node->field5_0x6 + 2)) {
+    undefined4 *item_obj;
+
     item_obj = *(undefined4 **)list_node;
     *(undefined1 *)(item_obj + 0xc) = 0xff;
     *(byte *)(item_obj + 1) |= 0x40;
@@ -2148,7 +2151,7 @@ void transprm_sprite_obj(void)
   DAT_00210a80 = (undefined4)(g_vmstate->crewAboard);
   for (list_node = (Menu *)DAT_00210a80; list_node != (Menu *)0;
        list_node = *(Menu **)((char *)list_node + 8)) {
-    Object *crew = *(Object **)list_node;
+    crew = *(Object **)list_node;
     g_transporter_busy_count = (int)g_transporter_busy_count + 1;
     *(int **)((char *)list_node + 4) =
         (int *)new("..\\bridge\\transprm.cpp", 0x8a9) NEW_sprite_23ce6_b8(newwins_icon_file(crew->id), 0);

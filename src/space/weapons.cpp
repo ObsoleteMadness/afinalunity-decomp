@@ -252,7 +252,7 @@ void weapons_draw_starfield(Star *stars)
   scale = g_view_width / 320.0f;
   if (roll != 0)
     runtime_b8004(&s, &c, roll);
-  for (i = 0; i < 0x5dc; ++i, star++) {
+  for (i = 0; i < 0x5dc; i++, star++) {
     x = star->x + dx;
     y = star->y + dy;
     if (x >= g_star_wrap_x)
@@ -1530,11 +1530,9 @@ void weapons_beams_update(int ship)
 void weapons_fire_beams(int ship)
 {
   int side;
-  float power;
   float age;
   float pt[3];
   float off[3];
-  int level;
   float *vec;
   float *tgt;
   int dist;
@@ -1545,7 +1543,7 @@ void weapons_fire_beams(int ship)
   dist = vec_distance((float *)(ship + 0x12c), (float *)(*(int *)(ship + 0x548) + 0x12c));
   for (i = 0; i < *(unsigned *)(ship + 0x590); i++) {
     weap = (int *)(ship + 0x59c + i * 0x3c);
-    if (weap[0xe] != 0) {
+    if (weap[0xe]) {
       weapons_88250(ship, off, weap);
       pt[0] = *(float *)(ship + 0x12c) + off[0];
       pt[1] = *(float *)(ship + 0x130) + off[2];
@@ -1561,25 +1559,30 @@ void weapons_fire_beams(int ship)
         vec[1] = *(float *)(weap + 9) + vec[1];
         vec[2] = *(float *)(weap + 10) + vec[2];
       }
-      if (*(int *)(weap[2] + 0x14) >= *(int *)(*(int *)weap[2] + 0xc))
+      if (*(int *)(weap[2] + 0x14) >= *(int *)(*(int *)weap[2] + 0xc)) {
         *(int *)(weap[2] + 0x14) = 0;
-      level = texture_cannot_play_null(weap[2]);
+      }
+      int level = texture_cannot_play_null(weap[2]);
       if (level >= 4 && *(char *)(weap + 7) == (char)0 &&
           weapons_beam_hit_roll(dist, (int)*(float *)(*(int *)(ship + 0x548) + 0x194)) != 0) {
         age = (int)(g_game_clock - weap[0xd]) * 0.057214;
-        power = *(int *)(weap[3] + 0x44) * age;
-        if (*(int *)(weap[3] + 0x30) < power)
+        float power = *(int *)(weap[3] + 0x44) * age;
+        if (*(int *)(weap[3] + 0x30) < power) {
           power = *(int *)(weap[3] + 0x30);
+        }
         damage = weapons_beam_damage(dist, (int)power);
         side = texture_8aac1(ship, *(int *)(ship + 0x548) + 0x12c);
-        if (*(int *)(*(int *)(ship + 0x548) + 0x1c) != 2) {
-          if (side == 6)
+        if (2 != *(int * )(*(int * )(ship + 0x548) + 0x1c)) {
+          if (side == 6) {
             side = 5;
-          else if (side == 7)
+          }
+          else if (side == 7) {
             side = 1;
+          }
         }
-        if (level == 4)
+        if (4 == level) {
           shields_could_create_shield(*(int *)(ship + 0x548), ship + 0x12c, side);
+        }
         tgt = (float *)(*(int *)(*(int *)(ship + 0x548) + 0x70c) + 4);
         vec[0] = tgt[0] - pt[0];
         vec[1] = pt[2] - tgt[2];
@@ -1591,8 +1594,9 @@ void weapons_fire_beams(int ship)
         damage_shield_holding_at(*(int *)(*(int *)(ship + 0x548) + 0x564), 3, 0x2ee);
         damage_shield_holding_at(*(int *)(*(int *)(ship + 0x548) + 0x564), 5, 0x2ee);
       }
-      if (g_ui_mode == 7)
+      if (g_ui_mode == 7) {
         runtime_bb504(weap[0]);
+      }
     }
     weap[0xd] = g_game_clock;
   }

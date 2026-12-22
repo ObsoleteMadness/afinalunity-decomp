@@ -1532,13 +1532,15 @@ void astro_plot_course(signed char under_way)
   AstroCourse *course = 0;
   AstroCoordPair route;
   AstroCoordPair pair2;
-  AstroCoordPair pair3;
 
   route.set(0,0,0,0,0,0);
   awayteam_save_draw_state();
   awayteam_select_font(2);
   char unused_flag = 0;
-  AstroSector *sector = &g_sectors[g_selected.loc.sector];
+  AstroCoordPair pair3;
+  AstroSector *sector;
+
+  sector = &g_sectors[g_selected.loc.sector];
   short kind = astro_selection_kind(&g_selected);
   AstroSystem *system;
   AstroPlanet *planet;
@@ -1589,8 +1591,9 @@ void astro_plot_course(signed char under_way)
         }
         else if (kind == 0x83 || kind == 0x84) {
           AstroStation *station = system->station;
-          if (station == 0)
+          if (station == 0) {
             sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+          }
           from = system->pos;
           to = station->pos;
           route.a[0] = from.x;
@@ -1642,8 +1645,9 @@ void astro_plot_course(signed char under_way)
     }
     else if ((unsigned char)kind != 0xff && ((bool)(kind & 0x40))) {
       AstroBody *body = &sector->bodies[g_selected.loc.body];
-      if (body == 0)
+      if (body == 0) {
         sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+      }
       from = body->pos;
       to.x = to.y = to.z = 0;
       route.a[0] = from.x;
@@ -1652,10 +1656,12 @@ void astro_plot_course(signed char under_way)
       route.b[0] = to.z;
       route.b[1] = to.y;
       route.b[2] = to.x;
-      if (((unsigned short)(g_body_states[body->id] & 1) == (unsigned short)1) ? 1 : 0)
+      if (((unsigned short)(g_body_states[body->id] & 1) == (unsigned short)1) ? 1 : 0) {
         strcpy(g_course_name,body->name);
-      else
+      }
+      else {
         strcpy(g_course_name,astro_sector_name(g_selected.loc.sector));
+      }
       course = new (ASTRO_FILE,0x73d) AstroCourse(g_course_name,from,to,body->unknown_24,-1,g_selected.loc.sector,kind,
                                                   g_selected.loc.body,-1,
                                                   ((unsigned short)(g_body_states[body->id] & 1) == (unsigned short)1) ? (signed char)1 : (signed char)0,astro_50ad4());
@@ -1676,8 +1682,9 @@ void astro_plot_course(signed char under_way)
     route.b[1] = to.y;
     route.b[2] = to.x;
     strcpy(g_course_name,astro_sector_name(g_selected.loc.sector));
-    if (under_way)
+    if (under_way) {
       course = new (ASTRO_FILE,0x75b) AstroCourse(0,from,to,0,-1,g_selected.loc.sector,-1,-1,-1,0,astro_50ad4());
+    }
   }
   if (under_way) {
     astro_509fc(&g_viewscr_record,course);
@@ -1687,56 +1694,62 @@ void astro_plot_course(signed char under_way)
   g_ast->destination_space.x = route.a[0];
   g_ast->destination_space.y = route.a[1];
   g_ast->destination_space.z = route.a[2];
-  g_ast->destination_system.z = route.b[0];
-  g_ast->destination_system.y = route.b[1];
-  g_ast->destination_system.x = route.b[2];
-  g_ast->journey_start = g_game_clock;
-  float days = g_astro_screen.distance_parts[0] * 360.0;
-  days += g_astro_screen.distance_parts[1] * 30.0;
-  days += g_astro_screen.distance_parts[2];
-  days += g_astro_screen.distance_parts[3] / 24.0;
-  days += g_astro_screen.distance_parts[4] / 1440.0;
-  days += g_astro_screen.distance_parts[5] / 86400.0;
-  switch ((unsigned char)g_astro_screen.speed_mode) {
-  case 0:
-    if (days < 25.0)
-      days = 25.0;
-    break;
-  case 1:
-    if (days < 8.5)
-      days = 8.5;
-    break;
+  {
+    g_ast->destination_system.z = route.b[0];
+    g_ast->destination_system.y = route.b[1];
+    g_ast->destination_system.x = route.b[2];
+    g_ast->journey_start = g_game_clock;
+    float days = g_astro_screen.distance_parts[0] * 360.0;
+    days += g_astro_screen.distance_parts[1] * 30.0;
+    days += g_astro_screen.distance_parts[2];
+    days += g_astro_screen.distance_parts[3] / 24.0;
+    days += g_astro_screen.distance_parts[4] / 1440.0;
+    days += g_astro_screen.distance_parts[5] / 86400.0;
+    switch ((unsigned char)g_astro_screen.speed_mode) {
+      case 0:
+        if (days < 25.0) {
+          days = 25.0;
+        }
+        break;
+      case 1:
+        if (days < 8.5) {
+          days = 8.5;
+        }
+        break;
+    }
+    g_ast->journey_total = days;
+    if (g_astro_screen.speed_mode == 0) {
+      g_ast->speed = g_astro_screen.warp;
+    }
+    else {
+      g_ast->speed = g_astro_screen.impulse;
+    }
+    long sx = g_ast->destination_space.x - g_ast->origin_space.x;
+    sx *= sx;
+    long sy = g_ast->destination_space.y - g_ast->origin_space.y;
+    sy *= sy;
+    long sz = g_ast->destination_space.z - g_ast->origin_space.z;
+    sz *= sz;
+    g_ast->journey_distance = sqrt((double)sx + sy + sz);
+    astro_set_moving(1);
+    astro_sensor_entry(&g_selected.loc,kind,g_course_name);
+    sector = &g_sectors[g_selected.loc.sector];
+    g_ast->origin_system_id = -1;
+    if (g_selected.loc.system != -1) {
+      system = &sector->systems[g_selected.loc.system];
+      g_ast->origin_system_id = system->id;
+    }
+    g_ast->destination.sector = g_selected.loc.sector;
+    g_ast->destination.system = g_selected.loc.system;
+    g_ast->destination.planet = g_selected.loc.planet;
+    g_ast->destination.moon = g_selected.loc.moon;
+    g_ast->destination.station = g_selected.loc.station;
+    g_ast->destination.body = g_selected.loc.body;
+    g_ast->destination_kind = kind;
+    strcpy(g_ast->destination_name,g_course_name);
+    g_course_sector = g_selected.loc.sector;
+    awayteam_restore_draw_state();
   }
-  g_ast->journey_total = days;
-  if (g_astro_screen.speed_mode == 0)
-    g_ast->speed = g_astro_screen.warp;
-  else
-    g_ast->speed = g_astro_screen.impulse;
-  long sx = g_ast->destination_space.x - g_ast->origin_space.x;
-  sx *= sx;
-  long sy = g_ast->destination_space.y - g_ast->origin_space.y;
-  sy *= sy;
-  long sz = g_ast->destination_space.z - g_ast->origin_space.z;
-  sz *= sz;
-  g_ast->journey_distance = sqrt((double)sx + sy + sz);
-  astro_set_moving(1);
-  astro_sensor_entry(&g_selected.loc,kind,g_course_name);
-  sector = &g_sectors[g_selected.loc.sector];
-  g_ast->origin_system_id = -1;
-  if (g_selected.loc.system != -1) {
-    system = &sector->systems[g_selected.loc.system];
-    g_ast->origin_system_id = system->id;
-  }
-  g_ast->destination.sector = g_selected.loc.sector;
-  g_ast->destination.system = g_selected.loc.system;
-  g_ast->destination.planet = g_selected.loc.planet;
-  g_ast->destination.moon = g_selected.loc.moon;
-  g_ast->destination.station = g_selected.loc.station;
-  g_ast->destination.body = g_selected.loc.body;
-  g_ast->destination_kind = kind;
-  strcpy(g_ast->destination_name,g_course_name);
-  g_course_sector = g_selected.loc.sector;
-  awayteam_restore_draw_state();
 }
 #undef g_ast_stat
 
@@ -2084,8 +2097,8 @@ bool astro_engage(signed char under_way)
       g_ast->speed = g_astro_screen.impulse;
     }
     long dx = g_ast->destination_space.x - g_ast->origin_space.x;
+    long dy = g_ast->destination_space.y - g_ast->origin_space.y;
     long dz = g_ast->destination_space.z - g_ast->origin_space.z;
-    short dy = g_ast->destination_space.y - g_ast->origin_space.y;
     double distance = sqrt(dx * dx + dy * dy + dz * dz);
     double km = distance * 87600000.0;
     g_astro_screen.distance_km = km;
@@ -2255,7 +2268,7 @@ long astro_open_course_panel(WindowHead *window,WinEventRecord *ev,long arg)
     g_astro_panel_b = 0;
   }
   newwins_sprite_show(g_engine_sprite);
-  handler.arg = g_astro_screen.speed_mode != 0 ? 1 : 0;
+  handler.arg = g_astro_screen.speed_mode == 0 ? 0 : 1;
   astro_45952((undefined4)mode,(int)&handler,arg);
   return -1;
 }
@@ -2295,7 +2308,6 @@ int display_delete_window(int *window); /* DOS 0x279d0 */
  *  @note [asm] DOS 0x46d4d. */
 long astro_open_display_panel(void)
 {
-  WinHandler handler;
   int *filter;
   int *root_pending;
   int *root_storage;
@@ -2309,16 +2321,16 @@ long astro_open_display_panel(void)
   int *romulan_storage;
   int *neutral_pending;
   int *neutral_storage;
-  int *nebula_pending;
+  int *grid_window;
   int *nebula_storage;
   int *nonaligned_pending;
   int *nonaligned_storage;
   int *inhabited_pending;
-  int *inhabited_storage;
-  int *starbases_pending;
   int *starbases_storage;
-  int *root_window;
-  int *grid_window;
+  int *inhabited_storage;
+  int *nebula_pending;
+  int *starbases_pending;
+  WinHandler handler;
   int *systems_window;
   int *federation_window;
   int *romulan_window;
@@ -2335,7 +2347,9 @@ long astro_open_display_panel(void)
   if (g_astro_panel_a != 0) {
     closing_window = g_astro_panel_a;
     if (closing_window != 0) {
-      closed_result = display_delete_window(newwins_window_destroy(closing_window,0));
+      {
+        closed_result = display_delete_window(newwins_window_destroy(closing_window,0));
+      }
     }
     else {
       closed_result = 0;
@@ -2346,6 +2360,8 @@ long astro_open_display_panel(void)
     sprite_hide(g_engine_sprite);
   }
   if (g_astro_panel_b == 0) {
+    int *root_window;
+
     BUILD_DISPLAY_WINDOW(root, &g_main_window, 0, 0, 1, 1, 0xa14)
     g_astro_panel_b = (long)root_window;
     ADD_DISPLAY_FILTER(grid, 0, 0x18e, 0x66, 0x209, 0x79, 0xa16);
@@ -2372,29 +2388,39 @@ long astro_open_display_panel(void)
   screen_draw_text(0x210,0x109,PTR_s_NONALIGNED_00159da4);
   screen_draw_text(0x210,0x134,PTR_s_INHABITED_00159da8);
   screen_draw_text(0x210,0x14c,PTR_s_STARBASES_00159dac);
-  if ((*(int *)((char *)&g_astro_screen.show_features - 2) >> 16) & 2)
+  if ((*(int *)((char *)&g_astro_screen.show_features - 2) >> 16) & 2) {
     cpputils_fill_rect(0x18e,0x66,0x208,0x78,0x90);
-  else
+  }
+  else {
     cpputils_fill_rect(0x18e,0x66,0x208,0x78,0xac);
-  if ((*(int *)((char *)&g_astro_screen.show_features - 2) >> 16) & 1)
+  }
+  if ((*(int *)((char *)&g_astro_screen.show_features - 2) >> 16) & 1) {
     cpputils_fill_rect(0x18e,0x7e,0x208,0x90,0x90);
-  else
+  }
+  else {
     cpputils_fill_rect(0x18e,0x7e,0x208,0x90,0xac);
+  }
   for (feature = 0; feature < 5; feature++) {
     y = feature * 0x18 + 0xa9;
-    if ((*(int *)((char *)&g_astro_screen.show_systems - 2) >> 16) & 1 << feature)
+    if ((*(int *)((char *)&g_astro_screen.show_systems - 2) >> 16) & 1 << feature) {
       cpputils_fill_rect(0x1a7,y,0x208,y + 0x12,0x90);
-    else
+    }
+    else {
       cpputils_fill_rect(0x1a7,y,0x208,y + 0x12,0xac);
+    }
   }
-  if ((*(int *)((char *)&g_astro_screen.show_features - 2) >> 16) & 4)
+  if ((*(int *)((char *)&g_astro_screen.show_features - 2) >> 16) & 4) {
     cpputils_fill_rect(0x1a7,0x134,0x208,0x146,0x90);
-  else
+  }
+  else {
     cpputils_fill_rect(0x1a7,0x134,0x208,0x146,0xac);
-  if ((*(int *)((char *)&g_astro_screen.show_features - 2) >> 16) & 8)
+  }
+  if ((*(int *)((char *)&g_astro_screen.show_features - 2) >> 16) & 8) {
     cpputils_fill_rect(0x1a7,0x14c,0x208,0x15e,0x90);
-  else
+  }
+  else {
     cpputils_fill_rect(0x1a7,0x14c,0x208,0x15e,0xac);
+  }
   awayteam_update_span_bounds(0,0,g_screen_width - 1,g_screen_height - 1);
   awayteam_restore_draw_state();
   return -1;
@@ -2555,6 +2581,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
   util_278a4();
   dbgmenu_tools_memory_sanity_check();
   AstroCoordPair unused_b;
+  AstroCoordPair unused_a;
   AstroCoordPair unused_c;
 
   g_speed_click = 0;
@@ -2746,7 +2773,6 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
   sounds_set_master_volume(0x7fff);
   sounds_load_ambient_track("astro.rac",1,0x1b140,0x5fff);
   WinHandler idle;
-  AstroCoordPair unused_a;
 
   idle.event = WIN_POLL;
   idle.arg = 0;
@@ -2801,7 +2827,9 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
   }
   if (g_astro_panel_b != 0) {
     delete (NewwinsWindow *)g_astro_panel_b;
-    g_astro_panel_b = 0;
+    {
+      g_astro_panel_b = 0;
+    }
   }
   sounds_fade(2,3);
   sounds_enable_ambient(0);

@@ -177,72 +177,76 @@ void phasanim_phaseranimcl_initialize_blast(PhaserBeam *self)
  *  @note [asm] DOS VA 0x4201e, 907 bytes (PhaserAnimCl). */
 void phasanim_start_beam(PhaserBeam *self,ScreenPoint *from,ScreenPoint *to)
 {
-  int count;
-  short i;
-  short length;
-
   self->clipping_bounds[0] = 0;
   self->clipping_bounds[1] = 0;
   self->clipping_bounds[2] = g_screen_width - 1;
   self->clipping_bounds[3] = g_screen_height - 1;
   screen_set_clip(self->clipping_bounds);
-  phasanim_42da0(&self->source,from);
-  phasanim_42da0(&self->target,to);
-  self->start_x = self->source.get_x();
-  self->start_y = self->source.get_y();
-  self->end_x = self->target.get_x();
-  self->end_y = self->target.get_y();
-  if (self->start_x < self->end_x) {
-    length = self->end_x - self->start_x;
-    self->dirty_left = self->start_x;
-    self->dirty_right = self->end_x;
+  {
+    phasanim_42da0(&self->source,from);
+    phasanim_42da0(&self->target,to);
+    self->start_x = self->source.get_x();
+    short i;
+
+    {
+      short length;
+
+      self->start_y = self->source.get_y();
+      self->end_x = self->target.get_x();
+      self->end_y = self->target.get_y();
+      if (self->start_x < self->end_x) {
+        length = self->end_x - self->start_x;
+        self->dirty_left = self->start_x;
+        self->dirty_right = self->end_x;
+      }
+      else {
+        length = self->start_x - self->end_x;
+        self->dirty_left = self->end_x;
+        self->dirty_right = self->start_x;
+      }
+      if (self->start_y < self->end_y) {
+        length += self->end_y - self->start_y;
+        self->dirty_top = self->start_y;
+        self->dirty_bottom = self->end_y;
+      }
+      else {
+        length += self->start_y - self->end_y;
+        self->dirty_top = self->end_y;
+        self->dirty_bottom = self->start_y;
+      }
+      self->dirty_width = self->dirty_right - self->dirty_left;
+      self->dirty_height = self->dirty_bottom - self->dirty_top;
+      if (self->dirty_width > self->dirty_height) {
+        self->offset_x = 0;
+        self->offset_y = 1;
+      }
+      else {
+        self->offset_x = 1;
+        self->offset_y = 0;
+      }
+      if (length > 0x1e0) {
+        self->sample_count = 0x40;
+      }
+      else if (length > 0xf0) {
+        self->sample_count = 0x20;
+      }
+      else if (length > 0x78) {
+        self->sample_count = 0x10;
+      }
+      else {
+        self->sample_count = 8;
+      }
+      self->samples = new("..\\movement\\phasanim.cpp",0x235) ScreenPoint[self->sample_count + 1];
+      for (i = 0; i <= self->sample_count; i++) {
+        phasanim_42df4(&self->samples[i],(short)(self->start_x + i * (self->end_x - self->start_x) / self->sample_count));
+        phasanim_42dd8(&self->samples[i],(short)(self->start_y + i * (self->end_y - self->start_y) / self->sample_count));
+      }
+      self->pulse = 0;
+      self->cycle = 0;
+      self->start_tick = g_game_clock;
+      self->active = 1;
+    }
   }
-  else {
-    length = self->start_x - self->end_x;
-    self->dirty_left = self->end_x;
-    self->dirty_right = self->start_x;
-  }
-  if (self->start_y < self->end_y) {
-    length += self->end_y - self->start_y;
-    self->dirty_top = self->start_y;
-    self->dirty_bottom = self->end_y;
-  }
-  else {
-    length += self->start_y - self->end_y;
-    self->dirty_top = self->end_y;
-    self->dirty_bottom = self->start_y;
-  }
-  self->dirty_width = self->dirty_right - self->dirty_left;
-  self->dirty_height = self->dirty_bottom - self->dirty_top;
-  if (self->dirty_width > self->dirty_height) {
-    self->offset_x = 0;
-    self->offset_y = 1;
-  }
-  else {
-    self->offset_x = 1;
-    self->offset_y = 0;
-  }
-  if (length > 0x1e0) {
-    self->sample_count = 0x40;
-  }
-  else if (length > 0xf0) {
-    self->sample_count = 0x20;
-  }
-  else if (length > 0x78) {
-    self->sample_count = 0x10;
-  }
-  else {
-    self->sample_count = 8;
-  }
-  self->samples = new("..\\movement\\phasanim.cpp",0x235) ScreenPoint[self->sample_count + 1];
-  for (i = 0; i <= self->sample_count; i++) {
-    phasanim_42df4(&self->samples[i],(short)(self->start_x + i * (self->end_x - self->start_x) / self->sample_count));
-    phasanim_42dd8(&self->samples[i],(short)(self->start_y + i * (self->end_y - self->start_y) / self->sample_count));
-  }
-  self->pulse = 0;
-  self->cycle = 0;
-  self->start_tick = g_game_clock;
-  self->active = 1;
 }
 
 /** Draw one phaser pulse and advance its four-step beam and impact animation.

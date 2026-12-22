@@ -1167,7 +1167,7 @@ void texture_draw_tactical_track(int ship, int points, unsigned char color)
               frame.screen_pixel = (char *)(frame.screen_y * g_screen_width + (int)PTR_DAT_0010534c + frame.screen_x);
               awayteam_3508c(frame.screen_x,frame.screen_y,color);
               *(int *)(frame.point_index * 8 + (int)frame.previous) = frame.screen_x;
-              *(int *)(4 + frame.point_index * 8 + (int)frame.previous) = frame.screen_y;
+              *(int *)(4 + frame.point_index * 8 + frame.previous) = frame.screen_y;
             }
           }
         }

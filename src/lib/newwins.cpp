@@ -909,11 +909,6 @@ struct WinItem {
  *  @note DOS VA 0x1be4d, 2029 bytes. */
 int newwins_run_window_events(undefined4 context, int mode)
 {
-  int post_update_result;
-  int *key_event;
-  MousePollState keyboard_click;
-  NewwinsWindow *window;
-  int window_index;
   int result;
   int pending_mode;
   unsigned int finish_mode;
@@ -962,7 +957,9 @@ int newwins_run_window_events(undefined4 context, int mode)
     mouse_wait_release(&window_mouse);
     mouse_poll(&window_mouse);
     break;
-  case 3:
+  case 3: {
+    int window_index;
+    NewwinsWindow *window;
     g_window_sprite_mode = 1;
     sprite_update_all(&g_sprite_list,g_window_sprite_mode);
     for (window_index = 0; window_index < g_managed_window_count; ++window_index) {
@@ -976,6 +973,7 @@ int newwins_run_window_events(undefined4 context, int mode)
     }
     g_window_sprite_mode = saved_sprite_mode;
     return result;
+  }
   case 4:
     g_window_sprite_mode = 3;
     finish_mode = 3;
@@ -1082,7 +1080,7 @@ after_right_button:
     if (result >= 0 || result == -3) goto finish_dispatch;
   }
   if (g_window_events_busy == 0) {
-    key_event = (int *)key_read_struct();
+    int *key_event = (int *)key_read_struct();
     if (key_event[2] == 0x3b00) {
     }
     if (*key_event > 0 || key_event[2] != 0) {
@@ -1092,6 +1090,7 @@ after_right_button:
         if (result >= 0 || result == -3) goto finish_dispatch;
         /* Enter activates the focused control using synthetic press and release events. */
         if (*key_event == 0xd) {
+          MousePollState keyboard_click;
           keyboard_click = window_mouse;
           keyboard_click.buttons = 0;
           result = newwins_dispatch((NewwinsWindow *)&g_main_window,WIN_PRESS,&keyboard_click,3);
@@ -1111,7 +1110,7 @@ finish_dispatch:
   if (g_window_events_busy == 0) {
     sprite_update_all(&g_sprite_list,pending_mode == 1 ? 2 : finish_mode);
     if ((result < 0) && (((mode == 0 || (mode == 1)) || (mode == 5)))) {
-      post_update_result = -1;
+      int post_update_result = -1;
       newwins_refresh_and_paint(&post_update_result);
       if ((post_update_result >= 0) && (result < 0)) {
         result = post_update_result;
@@ -1243,10 +1242,10 @@ int * newwins_button_init(int *param_1,undefined4 param_2,undefined4 param_3,und
                   undefined4 param_5,undefined4 param_6,int param_7,int param_8,int param_9,
                   undefined4 param_10)
 {
-  WinHandler handler;
-  int **self_ref;
-
   param_1 = newwins_window_init(param_1,param_2,param_3,param_4,param_5,param_6,0);
+  {
+  int **self_ref;
+  WinHandler handler;
   self_ref = &param_1;
   param_1[0xe] = param_7;
   param_1[0xf] = param_8;
@@ -1269,6 +1268,7 @@ int * newwins_button_init(int *param_1,undefined4 param_2,undefined4 param_3,und
   handler.arg = 1;
   handler.callback = (void *)newwins_button_hover;
   newwins_add_item(param_1, &handler);
+  }
   return param_1;
 }
 
@@ -1440,7 +1440,7 @@ undefined4 newwins_frame_drag(undefined4 param_1,int param_2,int param_3)
   local_18 = *(int *)(ev + 0xc) - *(int *)(local_20 + 0x40);
   local_14 = *(int *)(ev + 0x10) - *(int *)(local_20 + 0x44);
   if ((*(int *)(local_20 + 0x22) >> 0x10) + local_18 + (*(int *)(local_20 + 0x7a) >> 0x10) >= (int)g_screen_width) {
-    local_18 = (((short)g_screen_width - (*(int *)(local_20 + 0x22) >> 0x10)) - (*(int *)(local_20 + 0x7a) >> 0x10)) - 1;
+    local_18 = (((int)g_screen_width - (*(int *)(local_20 + 0x22) >> 0x10)) - (*(int *)(local_20 + 0x7a) >> 0x10)) - 1;
   }
   else if ((*(int *)(local_20 + 0x1e) >> 0x10) + local_18 + (*(int *)(local_20 + 0x76) >> 0x10) < 0) {
     local_18 = -((*(int *)(local_20 + 0x1e) >> 0x10) + (*(int *)(local_20 + 0x76) >> 0x10));

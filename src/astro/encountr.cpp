@@ -397,7 +397,7 @@ int encountr_fractal_midpoint(int x0,int y0,int x,int y,int x1,int y1)
     height = FRACTAL_MAP[y << 8];
   }
   else if (x == 0 && FRACTAL_DIM / 2 <= y) {
-    height = FRACTAL_MAP[(y << 8) + FRACTAL_DIM - 1];
+    height = FRACTAL_MAP[(unsigned)(y << 8) + FRACTAL_DIM - 1];
   }
   FRACTAL_MAP[(y << 8) + x] = height;
   return height;

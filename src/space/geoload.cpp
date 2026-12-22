@@ -218,7 +218,7 @@ char *geoload_create_combat_ship(int ship_type, uint load_flags, char *tactics_f
   strcat(frame.near_mesh_name,".3dv");
   strcat(frame.far_mesh_name,".3dr");
   strcat(frame.damage_name,".dmg");
-  if (ship_type == 10 && alternate_ship_prefix != 0) {
+  if (ship_type == 10 && alternate_ship_prefix) {
     frame.near_material_name[0] = alternate_ship_prefix;
   }
   if ((tactics_filename == (char *)0x0)) {
@@ -1113,7 +1113,7 @@ load_ship:
                    *(undefined4 *)&g_Combat_211380->field_0x4;
               frame.entity = *(int *)&g_Combat_211380->field_0x4;
               frame.effect_scale = (*(float *)(frame.entity + 0x30) + *(float *)(frame.entity + 0x34) + *(float *)(frame.entity + 0x38)) / combat_dimension_count;
-              frame.effect_scale /= combat_effect_scale;
+              frame.effect_scale = frame.effect_scale / (combat_effect_scale);
               menu_96c73(*(int *)(*(int *)(frame.entity + 0x704) + 0xb0),frame.effect_scale);
               menu_96c73(*(int *)(*(int *)(frame.entity + 0x70c) + 0xb0),frame.effect_scale);
               frame.slot = frame.ship_count;
@@ -1292,7 +1292,7 @@ load_ship:
         frame.shield_indicator = *(undefined1 **)(DAT_001896a4[0x12] + (frame.object_index + 0x23) * 0x54 + 0x20);
         *frame.shield_indicator = 0;
       }
-      frame.shield_indicator = *(undefined1 **)(DAT_001896a4[0x12] + (g_space_fx_mode + 0x23) * 0x54 + 0x20);
+      frame.shield_indicator = *(undefined1 * *)((char *)DAT_001896a4[0x12] + (g_space_fx_mode + 0x23) * 0x54 + 0x20);
       *frame.shield_indicator = 1;
     }
     if (*(int *)&g_Combat_211380->field_0xc != 0) {

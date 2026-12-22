@@ -344,20 +344,13 @@ void universe_free_text(void *place)
 undefined1 universe_5bf6d(int param_1)
 
 {
-  undefined1 local_14;
-  
   if ((*(unsigned *)(param_1 + 0x20) & 1) != 0) {
-    local_14 = 0;
+    return 0;
   }
-  else {
-    if (*(int *)(param_1 + 0x22) >> 0x10 >= 0x3c) {
-      local_14 = 0;
-    }
-    else {
-      local_14 = 1;
-    }
+  if (*(int *)(param_1 + 0x22) >> 0x10 >= 0x3c) {
+    return 0;
   }
-  return local_14;
+  return 1;
 }
 
 extern char * PTR_s_Distortion_danger____avoid__00103184;
@@ -593,15 +586,12 @@ extern char * PTR_s_moon__00103270;
 void universe_5c84e(int param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4)
 
 {
-  char *src;
-  
   if (*(int *)(param_1 + 0x18) == 0) {
     (*(undefined2 *)((char *)&g_universe_text_arg + 0)) = (undefined2)param_4;
     runtime_b1b79(*(undefined4 *)(param_1 + 8));
     memset(g_universe_text_buf,0,3000);
     strcpy(g_universe_text_buf,PTR_s_This_is_a_class_0010326c);
-    src = (char *)(univrtns_class_letter(*(int *)(param_1 + 0x1f) >> 0x18));
-    strcat(g_universe_text_buf,src);
+    strcat(g_universe_text_buf,(char *)univrtns_class_letter(*(int *)(param_1 + 0x1f) >> 0x18));
     strcat(g_universe_text_buf,PTR_s_moon__00103270);
     *(int *)(param_1 + 0x18) = univrtns_cvt_string((char *)(g_universe_text_buf),(int)(short)param_2,(short)param_3);
   }

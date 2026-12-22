@@ -41,23 +41,23 @@ bool tactics_when_story(void);
 
 /** @brief Frees a ship's tactics with its stacks and script.
  *  @note DOS VA 0x7cf24, 187 bytes. */
-void tactics_free(int tactics)
+void tactics_free(SCRIPT *tactics)
 
 {
   uint i;
   
-  if (*(int *)(tactics + 0x6c) != 0) {
-    lists_free(*(Menu **)(tactics + 0x6c),0);
+  if (tactics->returns != 0) {
+    lists_free(tactics->returns,0);
   }
-  *(undefined4 *)(tactics + 0x6c) = 0;
-  for (i = 0; i <= *(uint *)(tactics + 0x54); i++) {
-    lists_free(*(Menu **)(i * 4 + tactics + 0x2c),0);
-    *(undefined4 *)(i * 4 + tactics + 0x2c) = 0;
+  tactics->returns = 0;
+  for (i = 0; i <= tactics->queue; i++) {
+    lists_free(tactics->queues[i],0);
+    tactics->queues[i] = 0;
   }
-  if (*(signed char *)(tactics + 0x18) == (signed char)'\0') {
-    mem_free(*(undefined4 *)(tactics + 4),"..\\space\\tactics.cpp",0x1e6);
+  if ((signed char)tactics->cached == (signed char)'\0') {
+    mem_free(tactics->image,"..\\space\\tactics.cpp",0x1e6);
   }
-  *(undefined4 *)(tactics + 0x10) = 0;
+  tactics->idle_page = 0;
   mem_free(tactics,"..\\space\\tactics.cpp",0x1ea);
   return;
 }
@@ -65,38 +65,38 @@ void tactics_free(int tactics)
 /** Load the AI tactic named name (tactics_load) and attach it to a ship (+0x550): the tactic gets the ship's id (+0x1c)
  *  and the ship, and the ship's tactic flag (+0x554) is set.  A null ship or a tactic that fails to load prints an error.
  *  @note DOS VA 0x7cfdf [asm]; called by geoload. */
-void tactics_attach(int entity, char *name)
+void tactics_attach(CombatShip *entity, char *name)
 {
-  char *ship;
+  CombatShip *ship;
 
   if (entity == 0) {
     mono_print("Cannot attach a tactic to a NULL entity.\n");
     return;
   }
-  ship = (char *)entity;
-  *(SCRIPT **)(ship + 0x550) = tactics_load(name);
-  if (*(SCRIPT **)(ship + 0x550) == 0) {
+  ship = entity;
+  ship->tactics = tactics_load(name);
+  if (ship->tactics == 0) {
     mono_print("Problem with ai tactic \"%s\"\n", name);
     return;
   }
-  *(int *)(*(char **)(ship + 0x550) + 0x20) = *(int *)(ship + 0x1c);
-  *(char **)(*(char **)(ship + 0x550) + 0x24) = ship;
-  *(char *)(ship + 0x554) = 1;
+  ship->tactics->ship_slot = ship->slot;
+  ship->tactics->ship = ship;
+  ship->autopilot = 1;
 }
 
 /** @brief Removes a ship's tactics.
  *  @note DOS VA 0x7d070, 81 bytes. */
-void tactics_detach(int ship)
+void tactics_detach(CombatShip *ship)
 
 {
   if (ship == 0) {
     mono_print("Cannot dettach a tactic from a NULL entity.\n");
   }
   else {
-    if (*(int *)(ship + 0x550) != 0) {
-      tactics_free(*(undefined4 *)(ship + 0x550));
+    if (ship->tactics != 0) {
+      tactics_free(ship->tactics);
     }
-    *(undefined4 *)(ship + 0x550) = 0;
+    ship->tactics = 0;
   }
   return;
 }
@@ -184,40 +184,40 @@ SCRIPT *tactics_load(char *name)
  *  type-2 ships until an UNLOCK, then evaluate the event queue when the script is waiting on it (+0x58 clear, queue not
  *  empty), else step the buffer while locked.
  *  @note DOS VA 0x7d458 [asm]. */
-void tactics_run(int script)
+void tactics_run(SCRIPT *script)
 {
-  g_tactic_trace = *(int *)(script + 0x1c);
-  g_tactic_ship = *(char **)(script + 0x24);
-  g_tactic_target = *(char **)(g_tactic_ship + 0x548);
-  if (*(signed char *)(g_tactic_ship + 0x18) == 2)
+  g_tactic_trace = script->trace;
+  g_tactic_ship = script->ship;
+  g_tactic_target = g_tactic_ship->target;
+  if (g_tactic_ship->ship_class == 2)
     if (g_tactic_unlocked == (char)0)
       g_tactic_locked = 1;
   g_tactic_owner = g_tactic_ship;
-  if (*(int *)(script + 0x58) == 0 && TACTIC_QUEUE(script) != 0) {
+  if (script->running == 0 && TACTIC_QUEUE(script) != 0) {
     if (g_tactic_trace)
       mono_print("TACTIC> Source is queue.\n");
-    *(int *)(script + 0x58) = 0;
+    script->running = 0;
     tactics_run_when_list(script);
   } else {
     if (g_tactic_trace)
       mono_print("TACTIC> Source is buffer.\n");
-    *(int *)(script + 0x58) = 1;
+    script->running = 1;
     do {
       tactics_step(script);
     } while (g_tactic_locked);
   }
-  *(int *)(script + 0x1c) = g_tactic_trace;
+  script->trace = g_tactic_trace;
   if (g_tactic_trace)
     mono_print("TACTIC> ------------\n");
 }
 
 /** @brief Restarts the tactics at the delegation page (kernel page). */
-void tactics_delegate(int tactics)
+void tactics_delegate(SCRIPT *tactics)
 
 {
-  if (*(int *)(tactics + 0x14) != 0) {
-    *(undefined4 *)(tactics + 0xc) = *(undefined4 *)(tactics + 0x14);
-    *(undefined4 *)(tactics + 0x58) = 1;
+  if (tactics->kernel != 0) {
+    tactics->current = tactics->kernel;
+    tactics->running = 1;
   }
   else {
     mono_print("No kernel page for delegation\n");
@@ -229,26 +229,26 @@ void tactics_delegate(int tactics)
  *  branch, or the end of a page.  Past the end, return to the last pushed address (+0x6c), or report an empty queue
  *  and park the script at its base (+4) + 0x6b.
  *  @note DOS VA 0x7d59e [asm]. */
-void tactics_step(int script)
+void tactics_step(SCRIPT *script)
 {
   char *insn;
   char *operands;
   char *address;
 
-  insn = *(char **)(script + 0xc);
-  if (*(unsigned int *)(script + 0xc) >= *(unsigned int *)(script + 8)) {
-    if (*(int *)(script + 0x6c) != 0) {
-      address = **(char ***)(script + 0x6c);
-      *(int **)(script + 0x6c) = (int *)lists_remove(*(Menu **)(script + 0x6c), address);
-      *(char **)(script + 0xc) = address;
+  insn = script->current;
+  if (script->current >= script->end) {
+    if (script->returns != 0) {
+      address = (char *)script->returns->data;
+      script->returns = (ListNode *)lists_remove(script->returns, address);
+      script->current = address;
       if (g_tactic_trace)
-        mono_print("TACTIC> Returning to address (%p) (%s)\n", *(char **)(script + 0xc), g_tactic_owner);
+        mono_print("TACTIC> Returning to address (%p) (%s)\n", script->current, g_tactic_owner);
       return;
     }
-    *(int *)(script + 0x58) = 0;
+    script->running = 0;
     if (TACTIC_QUEUE(script) == 0) {
       mono_print("TACTIC> Queue empty. (%s)\n", g_tactic_owner);
-      *(char **)(script + 0xc) = *(char **)(script + 4) + 0x6b;
+      script->current = script->image + 0x6b;
     }
     return;
   }
@@ -272,11 +272,11 @@ void tactics_step(int script)
     case 0x2d:
       operands = insn + 0xc;
       tactics_do_oppose((int)operands);
-      *(char **)(script + 0xc) = TACTIC_NEXT(insn);
+      script->current = TACTIC_NEXT(insn);
       break;
     case 0x2b:
       tactics_do_idle(script);
-      *(char **)(script + 0xc) = TACTIC_NEXT(insn);
+      script->current = TACTIC_NEXT(insn);
       break;
     case 6:
     case 0x16:
@@ -292,19 +292,19 @@ void tactics_step(int script)
     switch (*(int *)(insn + 4)) {
     case 0x24:
       tactics_do_clear_waypoint();
-      *(char **)(script + 0xc) = insn + 0xc;
+      script->current = insn + 0xc;
       break;
     case 10:
       tactics_do_flush(script);
-      *(char **)(script + 0xc) = insn + 0xc + *(int *)(insn + 8);
+      script->current = insn + 0xc + *(int *)(insn + 8);
       break;
     case 2:
       tactics_do_push(script);
-      *(char **)(script + 0xc) = insn + 0xc;
+      script->current = insn + 0xc;
       break;
     case 3:
       tactics_do_pop(script);
-      *(char **)(script + 0xc) = insn + 0xc;
+      script->current = insn + 0xc;
       break;
     case 0x2a:
       tactics_do_return(script);
@@ -312,26 +312,26 @@ void tactics_step(int script)
     default:
       operands = insn + 0xc;
       tactic_do_handlers[*(int *)(insn + 4)](operands);
-      *(char **)(script + 0xc) = TACTIC_NEXT(insn);
+      script->current = TACTIC_NEXT(insn);
       break;
     }
     break;
   case 3:
-    *(char **)(script + 0xc) = TACTIC_NEXT(insn);
-    *(int *)(script + 0x58) = 0;
-    if (*(int *)(script + 0x6c) != 0) {
-      address = **(char ***)(script + 0x6c);
-      *(int **)(script + 0x6c) = (int *)lists_remove(*(Menu **)(script + 0x6c), address);
-      *(char **)(script + 0xc) = address;
+    script->current = TACTIC_NEXT(insn);
+    script->running = 0;
+    if (script->returns != 0) {
+      address = (char *)script->returns->data;
+      script->returns = (ListNode *)lists_remove(script->returns, address);
+      script->current = address;
       if (g_tactic_trace)
-        mono_print("TACTIC> Returning to address (%p) (%s)\n", *(char **)(script + 0xc), g_tactic_owner);
+        mono_print("TACTIC> Returning to address (%p) (%s)\n", script->current, g_tactic_owner);
     } else if (TACTIC_QUEUE(script) == 0) {
       mono_print("TACTIC> *ERROR* No event queue found & it's the end of the page.(%s)\n", g_tactic_owner);
     }
     break;
   default:
     mono_print("TACTIC> *ERROR* Unknown token type (%d) (%s)\n", *(int *)insn, g_tactic_owner);
-    *(char **)(script + 0xc) = TACTIC_NEXT(insn);
+    script->current = TACTIC_NEXT(insn);
     break;
   }
 }
@@ -342,7 +342,7 @@ void tactics_step(int script)
  *  idle handlers or one from tactic_do_handlers.  An empty queue just marks the script.  The DO check tests the WHEN
  *  code again (as the original).
  *  @note DOS VA 0x7d9b2 [asm]. */
-void tactics_run_when_list(int script)
+void tactics_run_when_list(SCRIPT *script)
 {
   int *node;
   unsigned int code;
@@ -358,7 +358,7 @@ void tactics_run_when_list(int script)
   condition = 0;
   operands = 0;
   if (TACTIC_QUEUE(script) == 0) {
-    *(int *)(script + 0x58) = 1;
+    script->running = 1;
     return;
   }
   for (node = (int *)TACTIC_QUEUE(script); node != 0; node = (int *)node[2]) {
@@ -378,7 +378,7 @@ void tactics_run_when_list(int script)
       }
       switch (*(int *)action) {
       case 2:
-        *(char **)(script + 0xc) = action;
+        script->current = action;
         switch (*(int *)(action + 4)) {
         case 4:
           tactics_do_goto(script);
@@ -414,7 +414,7 @@ void tactics_run_when_list(int script)
           mono_print("TACTIC> *ERROR* Unknown branch type! (%s)\n", g_tactic_owner);
           break;
         }
-        *(int *)(script + 0x58) = 1;
+        script->running = 1;
         break;
       case 1:
         switch (*(int *)(action + 4)) {
@@ -451,7 +451,7 @@ void tactics_run_when_list(int script)
  *  handler holds run its action as tactics_run_when_list does; otherwise, and after an ordinary action, step the
  *  current instruction past the action.
  *  @note DOS VA 0x7dd74 [asm]. */
-void tactics_run_when(int script)
+void tactics_run_when(SCRIPT *script)
 {
   unsigned int code;
   int kind;
@@ -460,8 +460,8 @@ void tactics_run_when(int script)
   char *condition;
   char *operands;
 
-  entry = *(char **)(script + 0xc);
-  action = (char *)(*(int *)(entry + 8) + (*(int *)(script + 0xc) + 0xc));
+  entry = script->current;
+  action = (char *)(*(int *)(entry + 8) + ((int)script->current + 0xc));
   TACTIC_QUEUE(script) = lists_push_front(TACTIC_QUEUE(script), (int)entry);
   code = *(unsigned int *)(entry + 4);
   kind = *(int *)(action + 4);
@@ -469,7 +469,7 @@ void tactics_run_when(int script)
   if (tactic_when_handlers[code](condition)) {
     switch (*(int *)action) {
     case 2:
-      *(char **)(script + 0xc) = action;
+      script->current = action;
       switch (*(int *)(action + 4)) {
       case 1:
         tactics_do_button(script);
@@ -525,31 +525,31 @@ void tactics_run_when(int script)
       default:
         operands = action + 0xc;
         tactic_do_handlers[*(int *)(action + 4)](operands);
-        *(char **)(script + 0xc) = action + 0xc + *(int *)(action + 8);
+        script->current = action + 0xc + *(int *)(action + 8);
         break;
       }
       break;
     default:
       mono_print("TACTIC> *ERROR* Unknown code was added to list (opcode: %d)\n", *(int *)action);
-      *(char **)(script + 0xc) = action + 0xc + *(int *)(action + 8);
+      script->current = action + 0xc + *(int *)(action + 8);
       break;
     }
   } else {
-    *(char **)(script + 0xc) = action + 0xc + *(int *)(action + 8);
+    script->current = action + 0xc + *(int *)(action + 8);
   }
 }
 
 /** Push the address of the instruction after the current one (script +0xc; its length at +8 after a 0xc-byte header)
  *  on the script's return list (+0x6c).
  *  @note DOS VA 0x7e0de [asm]. */
-void tactics_push_return(int script)
+void tactics_push_return(SCRIPT *script)
 {
   char *instruction;
   char *next;
 
-  instruction = *(char **)(script + 0xc);
-  next = *(int *)(instruction + 8) + (*(char **)(script + 0xc) + 0xc);
-  *(int **)(script + 0x6c) = lists_push_front(*(Menu **)(script + 0x6c), (int)next);
+  instruction = script->current;
+  next = *(int *)(instruction + 8) + (script->current + 0xc);
+  script->returns = (ListNode *)lists_push_front(script->returns, (int)next);
   if (g_tactic_trace)
     mono_print("TACTIC> Return address (%p) added to list (%s)\n", next, g_tactic_owner);
 }
@@ -557,28 +557,28 @@ void tactics_push_return(int script)
 /** @brief Empties the tactics stacks and returns to the first page.
  *  @note Mac TrekGame.ppc: 0x154dec.
  *  @note DOS VA 0x7e149, 197 bytes. */
-void tactics_reset(int tactics)
+void tactics_reset(SCRIPT *tactics)
 
 {
   undefined4 *node;
   undefined4 first_page;
   int i;
   
-  if ((tactics != 0) && (*(int *)(tactics + 0x6c) != 0)) {
+  if ((tactics != 0) && (tactics->returns != 0)) {
     for (i = 0; i < 10; i++) {
-      if (*(int *)(i * 4 + tactics + 0x2c) != 0) {
-        lists_free(*(Menu **)(i * 4 + tactics + 0x2c),0);
-        *(undefined4 *)(i * 4 + tactics + 0x2c) = 0;
+      if (tactics->queues[i] != 0) {
+        lists_free(tactics->queues[i],0);
+        tactics->queues[i] = 0;
       }
     }
-    *(undefined4 *)(tactics + 0x54) = 0;
-    for (node = *(undefined4 **)(tactics + 0x6c); node[2] != 0;
+    tactics->queue = 0;
+    for (node = (unsigned long *)tactics->returns; node[2] != 0;
         node = (undefined4 *)node[2]) {
     }
     first_page = *node;
-    lists_free(*(Menu **)(tactics + 0x6c),0);
-    *(undefined4 *)(tactics + 0x6c) = 0;
-    *(undefined4 *)(tactics + 0xc) = first_page;
+    lists_free(tactics->returns,0);
+    tactics->returns = 0;
+    tactics->current = (char *)first_page;
   }
   return;
 }
@@ -588,10 +588,10 @@ void tactics_reset(int tactics)
  *  @note DOS VA 0x7e20e [asm]. */
 void tactics_do_retreat(int *action)
 {
-  if (*(int *)(g_tactic_ship + 0x24) != 0 || ((*(int *)(g_tactic_ship + 0x28) & 0x80) ? 1 : 0))
+  if (g_tactic_ship->destroyed != 0 || (((int)g_tactic_ship->flags & 0x80) ? 1 : 0))
     return;
   if (g_countdown_deadline == 0)
-    if (*(signed char *)(g_tactic_ship + 0x18) == 2) {
+    if (g_tactic_ship->ship_class == 2) {
       if (*action != 2)
         flight_combined_reactor_output(g_tactic_ship);
       else
@@ -602,14 +602,14 @@ void tactics_do_retreat(int *action)
 /** Run a FLUSH action: ALL (21) empties the current event queue, BUTTON (1) the pending buttons, and any other keyword
  *  drops the queue's entries of that WHEN code.
  *  @note DOS VA 0x7e28e [asm]. */
-void tactics_do_flush(int script)
+void tactics_do_flush(SCRIPT *script)
 {
   void *head;
   int *node;
   int *operand;
   int *entry;
 
-  operand = (int *)(*(char **)(script + 0xc) + 0xc);
+  operand = (int *)(script->current + 0xc);
   switch (*operand) {
   case 0x15:
     if (g_tactic_trace)
@@ -646,21 +646,21 @@ void tactics_do_clear_waypoint(void)
 
 {
   if ((*(undefined4 *)&g_tactic_trace) != 0) {
-    mono_print("TACTIC> Way point cleared. (%s)\n",(*(undefined4 *)&g_tactic_owner));
+    mono_print("TACTIC> Way point cleared. (%s)\n",g_tactic_owner);
   }
-  *(undefined1 *)((*(undefined4 *)&g_tactic_ship) + 0x1c4) = 0;
+  g_tactic_ship->has_waypoint = 0;
   return;
 }
 
 /** Run an IDLE instruction: append the idle page (operand +4, an offset from the script base) to the return list and
  *  remember it (+0x10).
  *  @note DOS VA 0x7e443 [asm]. */
-void tactics_do_idle(int script)
+void tactics_do_idle(SCRIPT *script)
 {
   int *operand;
   int idle;
 
-  operand = (int *)(*(char **)(script + 0xc) + 0xc);
+  operand = (int *)(script->current + 0xc);
   if (g_tactic_trace) {
     mono_print("TACTIC> Set idle page. (%s)\n", g_tactic_owner);
     mono_print("TACTIC> page        = %d\n", operand[0]);
@@ -668,14 +668,14 @@ void tactics_do_idle(int script)
   }
   if (operand[1] == 0)
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "NULL idle page.\n", "..\\space\\tactics.cpp", 0x5c7);
-  idle = *(int *)(script + 4) + operand[1];
-  *(int **)(script + 0x6c) = (int *)lists_append(*(Menu **)(script + 0x6c), idle);
-  *(int *)(script + 0x10) = idle;
+  idle = (int)script->image + operand[1];
+  script->returns = (ListNode *)lists_append(script->returns, idle);
+  script->idle_page = idle;
 }
 
 /** @brief Runs a branch chosen from the tactics menu; type 0x21 also pushes the return address.
  *  @note DOS VA 0x7e500, 209 bytes. */
-void tactics_do_user_branch(int tactics,int *branch)
+void tactics_do_user_branch(SCRIPT *tactics,int *branch)
 
 {
   if ((*(undefined4 *)&g_tactic_trace) != 0) {
@@ -690,21 +690,21 @@ void tactics_do_user_branch(int tactics,int *branch)
   if (*branch == 0x21) {
     tactics_push_return(tactics);
   }
-  *(int *)(tactics + 0xc) = *(int *)(tactics + 4) + branch[2];
-  *(undefined4 *)(tactics + 0x58) = 1;
+  tactics->current = (char *)((int)tactics->image + branch[2]);
+  tactics->running = 1;
   return;
 }
 
 /** Run a PUSH instruction: move to the next event queue (at most 9) and empty it.
  *  @note DOS VA 0x7e5d1 [asm]. */
-void tactics_do_push(int script)
+void tactics_do_push(SCRIPT *script)
 {
   if (g_tactic_trace)
     mono_print("TACTIC> Queue pushed. (%s)\n", g_tactic_owner);
-  (*(unsigned int *)(script + 0x54))++;
-  if (*(unsigned int *)(script + 0x54) >= 9) {
+  script->queue++;
+  if (script->queue >= 9) {
     mono_print("TACTIC> *ERROR* Event queue stack overflow attempted! (%s)\n", g_tactic_owner);
-    *(unsigned int *)(script + 0x54) = 9;
+    script->queue = 9;
   }
   if (TACTIC_QUEUE(script) != 0)
     lists_free((Menu *)TACTIC_QUEUE(script), 0);
@@ -714,45 +714,45 @@ void tactics_do_push(int script)
 /** Run a RETURN instruction: go back to the last pushed address, else to the idle page; with neither, restart the
  *  script only while the trace is on (as the original).
  *  @note DOS VA 0x7e66a [asm]. */
-void tactics_do_return(int script)
+void tactics_do_return(SCRIPT *script)
 {
   char *address;
 
-  if (*(int *)(script + 0x6c) != 0) {
-    address = **(char ***)(script + 0x6c);
-    *(int **)(script + 0x6c) = (int *)lists_remove(*(Menu **)(script + 0x6c), address);
-    *(char **)(script + 0xc) = address;
-    mono_print("TACTIC> Returning to address (%p) (%s)\n", *(char **)(script + 0xc), g_tactic_owner);
-  } else if (*(int *)(script + 0x10) != 0) {
-    *(int *)(script + 0xc) = *(int *)(script + 0x10);
-    mono_print("TACTIC> Returning to idle address (%p) (%s)\n", *(char **)(script + 0xc), g_tactic_owner);
+  if (script->returns != 0) {
+    address = (char *)script->returns->data;
+    script->returns = (ListNode *)lists_remove(script->returns, address);
+    script->current = address;
+    mono_print("TACTIC> Returning to address (%p) (%s)\n", script->current, g_tactic_owner);
+  } else if (script->idle_page != 0) {
+    script->current = (char *)script->idle_page;
+    mono_print("TACTIC> Returning to idle address (%p) (%s)\n", script->current, g_tactic_owner);
   } else if (g_tactic_trace) {
-    *(char **)(script + 0xc) = *(char **)(script + 4) + 0x6b;
+    script->current = script->image + 0x6b;
   }
 }
 
 /** @brief Tactics action: goes back to the previous event queue. */
-void tactics_do_pop(int tactics)
+void tactics_do_pop(SCRIPT *tactics)
 
 {
   
   if ((*(undefined4 *)&g_tactic_trace) != 0) {
     mono_print("TACTIC> Queue popped.\n");
   }
-  if (9 < *(uint *)(tactics + 0x54)) {
+  if (9 < tactics->queue) {
     mono_print("%s\n","Event queue.\n");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\tactics.cpp",0x63a);
     sttng_fatal_error(0,"Event queue.\n",config_error_exit_code());
   }
-  if (*(int *)(*(int *)(tactics + 0x54) * 4 + tactics + 0x2c) != 0) {
-    lists_free(*(Menu **)(*(int *)(tactics + 0x54) * 4 + tactics + 0x2c),0);
+  if (tactics->queues[tactics->queue] != 0) {
+    lists_free(tactics->queues[tactics->queue],0);
   }
-  *(undefined4 *)(*(int *)(tactics + 0x54) * 4 + tactics + 0x2c) = 0;
-  if (*(int *)(tactics + 0x54) == 0) {
-    mono_print("TACTIC> *ERROR* Event queue stack less than zero! (%s)\n",(*(undefined4 *)&g_tactic_owner));
+  tactics->queues[tactics->queue] = 0;
+  if ((int)tactics->queue == 0) {
+    mono_print("TACTIC> *ERROR* Event queue stack less than zero! (%s)\n",g_tactic_owner);
   }
   else {
-    *(int *)(tactics + 0x54) = *(int *)(tactics + 0x54) + -1;
+    tactics->queue = (int)tactics->queue + -1;
   }
   return;
 }
@@ -814,11 +814,11 @@ void tactics_do_speed(TacticSpeedAction *action)
     value = action->speed;
     break;
   case 25:
-    value = (int)*(float *)(g_tactic_ship + 0x190);
+    value = (int)g_tactic_ship->desired_speed;
     break;
   case 24:
   case 26:
-    value = (int)*(float *)(g_tactic_target + 0x190);
+    value = (int)g_tactic_target->desired_speed;
     break;
   default:
     mono_print("TACTIC> *ERROR* Unknown subject of speed verb\n");
@@ -828,19 +828,19 @@ void tactics_do_speed(TacticSpeedAction *action)
     value = -value;
   switch (action->op) {
   case 10:
-    *(float *)(g_tactic_ship + 0x190) = value;
+    g_tactic_ship->desired_speed = value;
     break;
   case 11:
-    *(float *)(g_tactic_ship + 0x190) += value;
+    g_tactic_ship->desired_speed += value;
     break;
   case 12:
-    *(float *)(g_tactic_ship + 0x190) -= value;
+    g_tactic_ship->desired_speed -= value;
     break;
   case 13:
-    *(float *)(g_tactic_ship + 0x190) *= value;
+    g_tactic_ship->desired_speed *= value;
     break;
   case 14:
-    *(float *)(g_tactic_ship + 0x190) /= value;
+    g_tactic_ship->desired_speed /= value;
     break;
   default:
     mono_print("TACTIC> *ERROR* Unknown operation for speed\n");
@@ -878,7 +878,7 @@ void tactics_do_position(TacticPositionAction *action)
     mono_print("TACTIC> axis = %d\n", action->axis);
     mono_print("TACTIC> val  = %d\n", (double)action->value);
   }
-  ship_position = (float *)(g_tactic_ship + 0x12c);
+  ship_position = g_tactic_ship->position;
   if (action->subject < 0)
     negate = 1;
   switch (action->subject > 0 ? action->subject : -action->subject) {
@@ -886,11 +886,11 @@ void tactics_do_position(TacticPositionAction *action)
     value = action->value;
     break;
   case 25:
-    subject_position = (float *)(g_tactic_ship + 0x12c);
+    subject_position = g_tactic_ship->position;
     break;
   case 24:
   case 26:
-    subject_position = (float *)(g_tactic_target + 0x12c);
+    subject_position = g_tactic_target->position;
     break;
   default:
     mono_print("TACTIC> *ERROR* Unknown subject of position (%d)\n", action->subject);
@@ -962,8 +962,8 @@ void tactics_do_waypoint(TacticPositionAction *action)
     mono_print("TACTIC> axis = %d\n", action->axis);
     mono_print("TACTIC> val  = %d\n", (double)action->value);
   }
-  *(char *)(g_tactic_ship + 0x1c4) = 1;
-  waypoint = (float *)(g_tactic_ship + 0x1b8);
+  g_tactic_ship->has_waypoint = 1;
+  waypoint = g_tactic_ship->waypoint;
   if (action->subject < 0)
     negate = 1;
   switch (action->subject > 0 ? action->subject : -action->subject) {
@@ -971,13 +971,13 @@ void tactics_do_waypoint(TacticPositionAction *action)
     value = action->value;
     break;
   case 25:
-    subject_position = (float *)(g_tactic_ship + 0x12c);
+    subject_position = g_tactic_ship->position;
     break;
   case 24:
   case 26:
-    subject_position = (float *)(g_tactic_target + 0x12c);
+    subject_position = g_tactic_target->position;
     if (texture_ship_is_cloaked(g_tactic_target)) {
-      *(char *)(g_tactic_ship + 0x1c4) = 0;
+      g_tactic_ship->has_waypoint = 0;
       return;
     }
     break;
@@ -1027,7 +1027,7 @@ void tactics_do_waypoint(TacticPositionAction *action)
     break;
   }
   if (!tactics_point_near_ship(waypoint))
-    camera_request(g_tactic_ship, 4, *(unsigned int *)(g_tactic_ship + 0xc8) | 0x2000);
+    camera_request(g_tactic_ship, 4, g_tactic_ship->view_flags | 0x2000);
 }
 
 /** True when a point lies within twice the radius (+0x2c) of any combat ship.
@@ -1040,10 +1040,10 @@ bool tactics_point_near_ship(float *point)
 
   if (point == 0)
     return false;
-  count = *(unsigned int *)g_combat_state;
+  count = g_combat_state->ship_count;
   for (i = 0; i < count; i++) {
-    radius = *(float *)(*(char **)(i * 4 + (char *)g_combat_state + 0x10) + 0x2c) * 2.0f;
-    if (vec_distance((float *)(*(char **)(i * 4 + (char *)g_combat_state + 0x10) + 0x12c), point) < radius)
+    radius = g_combat_state->ships[i]->radius * 2.0f;
+    if (vec_distance(g_combat_state->ships[i]->position, point) < radius)
       return true;
   }
   return false;
@@ -1084,7 +1084,7 @@ void tactics_do_orientation(TacticOrientationAction *action)
     mono_print("TACTIC> axis      = %d\n", action->axis);
     mono_print("TACTIC> val       = %d\n", action->value);
   }
-  rates = (float *)(g_tactic_ship + 0x160);
+  rates = g_tactic_ship->steering.axis;
   if (action->subject < 0)
     negate = 1;
   switch (action->subject > 0 ? action->subject : -action->subject) {
@@ -1092,11 +1092,11 @@ void tactics_do_orientation(TacticOrientationAction *action)
     value = action->value;
     break;
   case 25:
-    subject_angles = (int *)(g_tactic_ship + 0x150);
+    subject_angles = (int *)g_tactic_ship->angles;
     break;
   case 24:
   case 26:
-    subject_angles = (int *)(g_tactic_target + 0x150);
+    subject_angles = (int *)g_tactic_target->angles;
     break;
   default:
     mono_print("TACTIC> *ERROR* Unknown subject of orientation\n");
@@ -1175,9 +1175,9 @@ struct TacticSystemAction {
  *  @note DOS VA 0x7f2b1 [asm]. */
 void tactics_do_system(TacticSystemAction *action)
 {
-  char *units;
+  EngineeringUnit *units;
   int *field;
-  TacticEngineering *engineering;
+  SHIPUNIT *engineering;
 
   if (g_tactic_trace) {
     mono_print("TACTIC> Set System\n");
@@ -1186,22 +1186,22 @@ void tactics_do_system(TacticSystemAction *action)
     mono_print("TACTIC> relation = %s\n", tactic_relation_names[action->op]);
     mono_print("TACTIC> val      = %d\n", action->value);
   }
-  engineering = *(TacticEngineering **)(g_tactic_ship + 0x564);
+  engineering = g_tactic_ship->systems;
   if (engineering == 0) {
     mono_print("TACTIC> *ERROR* System not assigned to this entity.\n");
     return;
   }
   units = engineering->units;
-  if (action->id > engineering->unit_count || action->id < 0) {
+  if (action->id > (int)engineering->unit_count || action->id < 0) {
     mono_print("TACTIC> *ERROR* System id exceeds number of units.\n");
     return;
   }
   switch (action->type) {
   case 1:
-    field = (int *)(units + action->id * 0x9c + 0x34);
+    field = &units[action->id].power_setting;
     break;
   case 0:
-    field = (int *)(units + action->id * 0x9c + 0x60);
+    field = &units[action->id].damage;
     break;
   default:
     mono_print("TACTIC> *ERROR* Unknown system type.\n");
@@ -1246,7 +1246,7 @@ void tactics_do_message(int args)
   if ((*(undefined4 *)&g_tactic_trace) != 0) {
     mono_print("TACTIC> MESSAGE \"%s\"\n",args + 4);
   }
-  scanner_add_message(*(undefined4 *)((*(undefined4 *)&g_tactic_ship) + 0x1c),args + 4);
+  scanner_add_message((unsigned long)g_tactic_ship->slot,args + 4);
   return;
 }
 
@@ -1259,15 +1259,15 @@ struct TacticAcquireAction {
  *  @note DOS VA 0x7f53f [asm]. */
 void tactics_do_acquire(TacticAcquireAction *action)
 {
-  char *ship;
+  CombatShip *ship;
   int i;
 
   if (g_tactic_trace)
     mono_print("TACTIC> ACQUIRE %d\n", action->type);
-  for (i = 0; i < ((TacticCombat *)g_combat_state)->ship_count; i++) {
-    ship = ((TacticCombat *)g_combat_state)->ships[i];
-    if (*(signed char *)(ship + 0x18) == action->type && ship != *(char **)(g_tactic_ship + 0x548)) {
-      *(char **)(g_tactic_ship + 0x548) = ship;
+  for (i = 0; i < ((Combat *)g_combat_state)->ship_count; i++) {
+    ship = ((Combat *)g_combat_state)->ships[i];
+    if (ship->ship_class == action->type && ship != g_tactic_ship->target) {
+      g_tactic_ship->target = ship;
       break;
     }
   }
@@ -1279,12 +1279,12 @@ void tactics_do_cloak(int *args)
 
 {
   if (*args != 0) {
-    fx_cloak_begin((*(undefined4 *)&g_tactic_ship));
+    fx_cloak_begin(g_tactic_ship);
   }
   else {
-    fx_decloak_begin((*(undefined4 *)&g_tactic_ship));
+    fx_decloak_begin(g_tactic_ship);
   }
-  camera_request((*(undefined4 *)&g_tactic_ship),5,*(uint *)((*(undefined4 *)&g_tactic_ship) + 200) | 0x10000);
+  camera_request(g_tactic_ship,5,g_tactic_ship->view_flags | 0x10000);
   return;
 }
 
@@ -1312,7 +1312,7 @@ void tactics_do_fire(TacticFireAction *action)
     mono_print("TACTIC> FIRE!\n");
     mono_print("TACTIC> weapon   = %d\n", action->weapon);
   }
-  if (*(signed char *)(g_tactic_ship + 0x18) == 2 && ((*(int *)(g_tactic_target + 0x2b) & 8) ? 1 : 0))
+  if (g_tactic_ship->ship_class == 2 && ((g_tactic_target->flags & 0x8000000) ? 1 : 0))
     return;
   switch (action->weapon) {
   case 16:
@@ -1337,12 +1337,12 @@ struct TacticSwitch {
 /** Run a SWITCH instruction: pick a branch by skill level, at random, or the first, and jump to it (a bad choice is
  *  fatal).
  *  @note DOS VA 0x7f70c [asm]. */
-void tactics_do_switch(int script)
+void tactics_do_switch(SCRIPT *script)
 {
   int choice;
   TacticSwitch *sw;
 
-  sw = (TacticSwitch *)(*(char **)(script + 0xc) + 0xc);
+  sw = (TacticSwitch *)(script->current + 0xc);
   if (g_tactic_trace) {
     mono_print("TACTIC> Switch!\n");
     mono_print("TACTIC> type        = %d\n", sw->type);
@@ -1365,7 +1365,7 @@ void tactics_do_switch(int script)
   }
   if (sw->mode == 0x21)
     tactics_push_return(script);
-  *(int *)(script + 0xc) = *(int *)(script + 4) + sw->offsets[choice];
+  script->current = (char *)((int)script->image + sw->offsets[choice]);
 }
 
 /** @brief Tactics action: sets whether tactics run.
@@ -1380,17 +1380,17 @@ void tactics_do_enable(undefined4 *args)
 /** Run a BUTTON instruction: for the player's ship only (combat +0xc), add (flag at operand +0xc) or remove a tactics
  *  menu button with the label at operand +0x10; then step to the next instruction.
  *  @note DOS VA 0x7f8a7 [asm]. */
-void tactics_do_button(int script)
+void tactics_do_button(SCRIPT *script)
 {
   int *operand;
   char *insn;
 
-  insn = *(char **)(script + 0xc);
-  if (g_tactic_ship != *(char **)((char *)g_combat_state + 0xc)) {
-    *(char **)(script + 0xc) = TACTIC_NEXT(insn);
+  insn = script->current;
+  if (g_tactic_ship != g_combat_state->player) {
+    script->current = TACTIC_NEXT(insn);
     return;
   }
-  operand = (int *)(*(char **)(script + 0xc) + 0xc);
+  operand = (int *)(script->current + 0xc);
   if (g_tactic_trace) {
     mono_print("TACTIC> Button\n");
     mono_print("TACTIC> label   = %s\n", (char *)(operand + 4));
@@ -1401,7 +1401,7 @@ void tactics_do_button(int script)
     menu_add_button(operand);
   else
     menu_remove_button(operand);
-  *(char **)(script + 0xc) = TACTIC_NEXT(insn);
+  script->current = TACTIC_NEXT(insn);
 }
 
 /** @brief Tactics action: adds or removes a menu heading.
@@ -1465,11 +1465,11 @@ void tactics_do_engage(TacticEngageAction *action)
 /** Run a GOTO instruction: jump to the offset (operand +4) from the script base, or to the idle page (+0x10) when the
  *  page number is -2.
  *  @note DOS VA 0x7facd [asm]. */
-void tactics_do_goto(int script)
+void tactics_do_goto(SCRIPT *script)
 {
   int *operand;
 
-  operand = (int *)(*(char **)(script + 0xc) + 0xc);
+  operand = (int *)(script->current + 0xc);
   if (g_tactic_trace) {
     mono_print("TACTIC> Branch!\n");
     mono_print("TACTIC> type    = %d\n", operand[0]);
@@ -1477,23 +1477,23 @@ void tactics_do_goto(int script)
     mono_print("TACTIC> pagenum = %d\n", operand[2]);
   }
   if (operand[2] == -2) {
-    if (*(int *)(script + 0x10) != 0)
-      *(int *)(script + 0xc) = *(int *)(script + 0x10);
+    if (script->idle_page != 0)
+      script->current = (char *)script->idle_page;
     else
       mono_print("ERROR: No idle page defined. (%s)", g_tactic_owner);
   } else {
-    *(int *)(script + 0xc) = *(int *)(script + 4) + operand[1];
+    script->current = (char *)((int)script->image + operand[1]);
   }
 }
 
 /** Run a GOSUB instruction: push the return address and jump to the offset (operand +4) from the script base.
  *  @note DOS VA 0x7fb86 [asm]. */
-void tactics_do_gosub(int script)
+void tactics_do_gosub(SCRIPT *script)
 {
   int *operand;
 
   tactics_push_return(script);
-  operand = (int *)(*(char **)(script + 0xc) + 0xc);
+  operand = (int *)(script->current + 0xc);
   if (g_tactic_trace) {
     mono_print("TACTIC> Subroutine!\n");
     mono_print("TACTIC> type    = %d\n", operand[0]);
@@ -1501,7 +1501,7 @@ void tactics_do_gosub(int script)
     mono_print("TACTIC> pagenum = %d\n", operand[2]);
     mono_print("TACTIC> retval  = %d\n", operand[3]);
   }
-  *(int *)(script + 0xc) = *(int *)(script + 4) + operand[1];
+  script->current = (char *)((int)script->image + operand[1]);
 }
 
 /** Evaluate a tactics "when fired upon" trigger: the ship's fired-upon flag (bit 0 of the int at +0x28).
@@ -1510,7 +1510,7 @@ bool tactics_when_fired_upon(void)
 {
   if (g_tactic_trace)
     mono_print("TACTIC> When Fired Upon\n");
-  if ((*(int *)(g_tactic_ship + 0x28) & 1) ? 1 : 0)
+  if (((int)g_tactic_ship->flags & 1) ? 1 : 0)
     return 1;
   return 0;
 }
@@ -1550,8 +1550,8 @@ struct TacticSystemCondition {
  *  @note DOS VA 0x7fcda [asm]. */
 bool tactics_when_system(TacticSystemCondition *condition)
 {
-  char *units;
-  TacticEngineering *engineering;
+  EngineeringUnit *units;
+  SHIPUNIT *engineering;
   int *field;
 
   if (g_tactic_trace) {
@@ -1561,18 +1561,18 @@ bool tactics_when_system(TacticSystemCondition *condition)
     mono_print("TACTIC> relation = %s\n", tactic_relation_names[condition->relation]);
     mono_print("TACTIC> val      = %d\n", condition->value);
   }
-  if (*(TacticEngineering **)(g_tactic_ship + 0x564) == 0)
+  if (g_tactic_ship->systems == 0)
     mono_print("TACTIC> *ERROR* System not assigned to self entity.\n");
-  engineering = *(TacticEngineering **)(g_tactic_ship + 0x564);
+  engineering = g_tactic_ship->systems;
   units = engineering->units;
-  if (condition->id > engineering->unit_count)
+  if (condition->id > (int)engineering->unit_count)
     mono_print("TACTIC> *ERROR* System id exceeds number of units.\n");
   switch (condition->type) {
   case 1:
-    field = (int *)(units + condition->id * 0x9c + 0x34);
+    field = &units[condition->id].power_setting;
     break;
   case 0:
-    field = (int *)(units + condition->id * 0x9c + 0x60);
+    field = &units[condition->id].damage;
     break;
   default:
     mono_print("TACTIC> *ERROR* Unknown system type.\n");

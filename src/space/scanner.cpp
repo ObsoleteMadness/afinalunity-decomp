@@ -21,13 +21,6 @@ extern char *g_text_chodak_warship;  /**< DOS 0x167ef0 */
 extern char *g_text_dorsal_fore;  /**< DOS 0x167f3c */
 
 #pragma pack(1)
-/** The ships of the running combat. */
-struct SpaceShipList {
-  uint count;
-  uint reserved_04[3];
-  int ships[8];                     /* +0x10 */
-};
-/** The ring of scanner messages of one ship (0x30c bytes). [asm] 0x92bc8 */
 struct ScannerMessages {
   char text[15][51];
   char reserved_2fd[7];
@@ -40,7 +33,7 @@ struct ScannerMessages {
 
 
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
-extern undefined4 g_player_ship;  /**< DOS 0x1896a8 */
+extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
 
 /** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
 extern undefined4 g_space_init_mode;  /**< DOS 0x210e18 */
@@ -52,7 +45,7 @@ extern undefined1 g_ship_explosion_active;  /**< DOS 0x167f90 */
 extern undefined1 g_scanner_row_table;  /**< DOS 0x166434 */
 
 /** Currently displayed scanner target (cleared when it changes). [inf] (DOS 0x211348) */
-extern undefined4 g_scanner_target;  /**< DOS 0x211348 */
+extern CombatShip *g_scanner_target;  /**< DOS 0x211348 */
 
 /** Scanner ship pointer A (texture/AI info tested before drawing). [inf] (DOS 0x211378) */
 extern undefined4 g_player_sensor_view;  /**< DOS 0x211378 */
@@ -135,9 +128,9 @@ void scanner_draw_readout(int view)
 {
   int gauge;
   char *rows;
-  int target;
-  int other;
-  int units;
+  CombatShip *target;
+  CombatShip *other;
+  EngineeringUnit *units;
   float system_gauges[32];
   char text[52];
   int changed;
@@ -157,58 +150,58 @@ void scanner_draw_readout(int view)
   screen_select_font(0);
   screen_set_text_colors(0xad,0);
   if (view == 0) {
-    target = *(int *)&g_combat_state->player;
-    other = *(int *)&g_combat_state->target;
+    target = g_combat_state->player;
+    other = g_combat_state->target;
     gauge = g_player_sensor_view;
-    if (target == 0 || gauge == 0 || *(int *)(target + 0x564) == 0) {
+    if (target == 0 || gauge == 0 || target->systems == 0) {
       memset(&g_scanner_line_cur,0,0x21);
       memcpy(&g_scanner_line_prev,&g_scanner_line_cur,0x21);
       cpputils_show_palette();
       return;
     }
-    units = *(int *)(*(int *)(target + 0x564) + 0x20);
+    units = target->systems->units;
     camera_target_system_gauges(units,system_gauges);
-    scanner_draw_text_cell(rows + 0xa0,(Menu *)(&g_text_chodak_warship)[*(int *)(target + 0x15) >> 0x18],0);
+    scanner_draw_text_cell(rows + 0xa0,(Menu *)(&g_text_chodak_warship)[target->ship_class],0);
   }
   else {
-    target = *(int *)&g_combat_state->target;
-    other = *(int *)&g_combat_state->player;
+    target = g_combat_state->target;
+    other = g_combat_state->player;
     gauge = g_target_sensor_view;
-    if (target == 0 || gauge == 0 || *(int *)(target + 0x564) == 0 || texture_ship_is_cloaked(target) || *(int *)(target + 0x24) != 0 ||
-        (((bool)(*(int *)(*(int *)&g_combat_state->player + 0x2a) & 0x80)) ? 1 : 0)) {
+    if (target == 0 || gauge == 0 || target->systems == 0 || texture_ship_is_cloaked(target) || target->destroyed != 0 ||
+        ((g_combat_state->player->flags & 0x800000) ? 1 : 0)) {
       memset(&g_scanner_line_cur,0,0x21);
       memcpy(&g_scanner_line_prev,&g_scanner_line_cur,0x21);
       cpputils_show_palette();
       return;
     }
-    units = *(int *)(*(int *)(target + 0x564) + 0x20);
+    units = target->systems->units;
     camera_own_system_gauges(units,system_gauges);
     cell = scanner_grid_cell_class(other,target);
     cpputils_fill_rect(0x102,0x1a6,0x17c,0x1ae,0);
-    if (*(int *)(target + 0x15) >> 0x18 == 0 || *(int *)(target + 0x15) >> 0x18 == 4) {
+    if (target->ship_class == 0 || target->ship_class == 4) {
       if (g_ship_explosion_active) {
-        scanner_draw_text_cell(rows + 0xa0,(Menu *)(&g_text_chodak_warship)[*(int *)(target + 0x15) >> 0x18],0);
+        scanner_draw_text_cell(rows + 0xa0,(Menu *)(&g_text_chodak_warship)[target->ship_class],0);
       }
       else {
         scanner_draw_text_cell(rows + 0xa0,(Menu *)"Alien vessel",0);
       }
     }
     else {
-      scanner_draw_text_cell(rows + 0xa0,(Menu *)(&g_text_chodak_warship)[*(int *)(target + 0x15) >> 0x18],0);
+      scanner_draw_text_cell(rows + 0xa0,(Menu *)(&g_text_chodak_warship)[target->ship_class],0);
     }
     if (cell >= 0 && cell <= 5) {
-      crt_sprintf(text,"%s",(char *)(cell * 0x9c + units));
+      crt_sprintf(text,"%s",units[cell].name);
       screen_draw_string(0xea,0x1a6,(Menu *)text);
-      crt_sprintf(text,"Pwr: %3.2f MW",*(int *)(cell * 0x9c + units + 0x30) / 1.334);
+      crt_sprintf(text,"Pwr: %3.2f MW",units[cell].power / 1.334);
       screen_draw_string(0x140,0x1a6,(Menu *)text);
       screen_mark_dirty(0x102,0x1a6,0x17c,0x1ae);
     }
-    if (((bool)(*(int *)(*(int *)&g_combat_state->player + 0x2b) & 1)) ? 1 : 0) {
+    if ((g_combat_state->player->flags & 0x1000000) ? 1 : 0) {
       memset(&system_gauges[18],0,0x38);
     }
   }
   if (other != 0) {
-    float range = vec_distance((float *)(target + 300),(float *)(other + 300));
+    float range = vec_distance(target->position,other->position);
     float mark;
     float bearing;
     Vec3f delta;
@@ -218,26 +211,26 @@ void scanner_draw_readout(int view)
     scanner_draw_text_cell(rows + 0x64,(Menu *)text,0xa9);
     screen_draw_string(0x1bd,0x153,(Menu *)"Km");
     scanner_bearing_to_ship(other,target,&bearing,&mark);
-    crt_sprintf(text,"%3d",(int)angle_to_degrees(*(int *)(target + 0x150)));
+    crt_sprintf(text,"%3d",(int)angle_to_degrees((int)target->angles[0]));
     scanner_draw_text_cell(rows + 0x78,(Menu *)text,0xa9);
     screen_draw_string(0x1a5,0x18b,(Menu *)"MK");
-    crt_sprintf(text,"%3d",(int)angle_to_degrees(*(int *)(target + 0x154)));
+    crt_sprintf(text,"%3d",(int)angle_to_degrees((int)target->angles[1]));
     screen_draw_string(0x1b8,0x18b,(Menu *)text);
-    delta.x = *(float *)(other + 0x138) - *(float *)(target + 0x138);
-    delta.y = *(float *)(other + 0x13c) - *(float *)(target + 0x13c);
-    delta.z = *(float *)(other + 0x140) - *(float *)(target + 0x140);
+    delta.x = other->velocity[0] - target->velocity[0];
+    delta.y = other->velocity[1] - target->velocity[1];
+    delta.z = other->velocity[2] - target->velocity[2];
     speed = vec_length((float *)&delta);
-    if (vec_dot_sign(other + 0x138,target + 0x138) == 1) {
+    if (vec_dot_sign(other->velocity,target->velocity) == 1) {
       speed = -speed;
     }
     crt_sprintf(text,"%1.2f",speed / 1000.0);
     scanner_draw_text_cell(rows + 0x8c,(Menu *)text,0xa9);
-    crt_sprintf(text,"%.2f",*(float *)(target + 0x194) / 1000.0);
+    crt_sprintf(text,"%.2f",target->speed / 1000.0);
     screen_draw_string(0x1a0,0x1c3,(Menu *)&g_scanner_speed_prefix);
     screen_draw_string(0x1af,0x1c3,(Menu *)&g_scanner_speed_colon);
     screen_draw_string(0x1b8,0x1c3,(Menu *)text);
     screen_draw_string(0x1cb,0x1c3,(Menu *)&g_scanner_speed_suffix);
-    scanner_draw_messages(*(undefined4 *)(target + 0x1c));
+    scanner_draw_messages(target->slot);
   }
   screen_restore_text_state();
   if (g_scanner_target != target) {
@@ -275,27 +268,8 @@ void scanner_draw_readout(int view)
 }
 
 /** A ship as the scanner reads it: only the fields used here have names. */
-struct ScannerUnit;
-struct ScannerShip {
-  byte reserved_000[0x20];
-  ScannerUnit *units;               /**< +0x20 its engineering units */
-  int destroyed;                    /**< +0x24 */
-  byte reserved_028[0x128];
-  int mark;                         /**< +0x150 heading angles */
-  int bearing;                      /**< +0x154 */
-  byte reserved_158[0x3c];
-  float speed;                      /**< +0x194 */
-};
-/** One engineering unit of a ship (0x9c bytes). */
-struct ScannerUnit {
-  byte reserved_00[0x30];
-  int power;                        /**< +0x30 */
-  byte reserved_34[0x2c];
-  int damage;                       /**< +0x60 */
-  byte reserved_64[0x38];
-};
-#define SCANNER_TARGET (*(ScannerShip **)&g_combat_state->target)
-#define SCANNER_OWN    (*(ScannerShip **)&g_combat_state->player)
+#define SCANNER_TARGET (*(CombatShip **)&g_combat_state->target)
+#define SCANNER_OWN    (*(CombatShip **)&g_combat_state->player)
 
 /** @brief Draws the tactical screen's shield lamps and buttons (when they are active), then the scanner rows of our ship:
  *  the energy of the shield facing the target, heading, mark and speed.
@@ -303,9 +277,9 @@ struct ScannerUnit {
 void scanner_draw_shields(void)
 {
   char text[52];
-  ScannerShip *target;
-  ScannerShip *own;
-  ScannerUnit *units;
+  CombatShip *target;
+  CombatShip *own;
+  EngineeringUnit *units;
   PanelTextRow *rows;
   int facing;
 
@@ -322,7 +296,7 @@ void scanner_draw_shields(void)
     g_space_env->cyclers[7].state = 2;
   }
   if (g_scanner_dorsal_active != 0) {
-    units = (*(ScannerShip **)&g_player_ship)->units;
+    units = g_player_ship->units;
     if (units[13].damage != 0) {
       g_space_env->cyclers[0].state = 1;
     }
@@ -367,13 +341,13 @@ void scanner_draw_shields(void)
     if (SCANNER_TARGET != 0 && SCANNER_TARGET->destroyed == 0) {
       facing = scanner_show_target_side();
       scanner_draw_text_cell(rows,(&g_text_dorsal_fore)[facing],0xa9);
-      units = (*(ScannerShip **)&g_player_ship)->units;
+      units = g_player_ship->units;
       crt_sprintf(text,"%4.2f",units[((int *)&g_scanner_grid_cells)[facing]].power / (*(double *)&g_scanner_dorsal_divisor));
       scanner_draw_text_cell(&rows[1],text,0xa9);
       screen_draw_string(0x23e,0x140,"MW");
     }
-    scanner_draw_number_cell(&rows[2],(int)angle_to_degrees(own->bearing),0xa9);
-    scanner_draw_number_cell(&rows[3],(int)angle_to_degrees(own->mark),0xa9);
+    scanner_draw_number_cell(&rows[2],(int)angle_to_degrees((int)own->angles[1]),0xa9);
+    scanner_draw_number_cell(&rows[3],(int)angle_to_degrees((int)own->angles[0]),0xa9);
     crt_sprintf(text,"%.2f",own->speed / *(double *)&g_scanner_dorsal_unit_divisor);
     scanner_draw_text_cell(&rows[4],text,0xa9);
     screen_draw_string(0x233,0x161,(char *)&g_scanner_dorsal_label);
@@ -529,17 +503,17 @@ uint scanner_show_target_side(void)
 
 {
   int target_position;
-  undefined4 player;
+  CombatShip *player;
   uint side;
   
   target_position = 0;
   player = 0;
   side = 0;
-  if (*(int *)&g_combat_state->target != 0) {
-    target_position = *(int *)&g_combat_state->target + 300;
+  if (g_combat_state->target != 0) {
+    target_position = (int)g_combat_state->target->position;
   }
-  if (*(int *)&g_combat_state->player != 0) {
-    player = *(undefined4 *)&g_combat_state->player;
+  if (g_combat_state->player != 0) {
+    player = g_combat_state->player;
   }
   side = texture_ship_side_of_point(player,target_position);
   if (g_scanner_last_value != side) {
@@ -596,21 +570,21 @@ uint scanner_show_target_side(void)
 void scanner_queue_ship_texts(void)
 {
   char *line;
-  int ship;
+  CombatShip *ship;
   char text[256];
   char *end;
   int i;
 
-  for (i = 0; (uint)i < *(uint *)g_combat_state; i++) {
-    ship = ((SpaceShipList *)g_combat_state)->ships[i];
-    if (*(int *)(ship + 0x14) != 0) {
-      strcpy(text,*(char **)(ship + 0x14));
+  for (i = 0; (uint)i < g_combat_state->ship_count; i++) {
+    ship = ((Combat *)g_combat_state)->ships[i];
+    if (ship->talk != 0) {
+      strcpy(text,ship->talk);
       line = text;
       while ((end = (char *)crt_strstr(line,"\\n")) != 0) {
         *end++ = 0;
         *end++ = 0;
         if (*line) {
-          scanner_add_message(*(undefined4 *)(ship + 0x1c),line);
+          scanner_add_message((unsigned long)ship->slot,line);
         }
         while (*end == ' ') {
           *end++ = 0;
@@ -618,7 +592,7 @@ void scanner_queue_ship_texts(void)
         line = end;
       }
       if (*line) {
-        scanner_add_message(*(undefined4 *)(ship + 0x1c),line);
+        scanner_add_message((unsigned long)ship->slot,line);
       }
     }
   }
@@ -626,7 +600,7 @@ void scanner_queue_ship_texts(void)
 
 /** @brief Works out the heading and pitch from one ship to another, relative to the first ship's own orientation.
  *  @note DOS VA 0x933cd, 351 bytes. */
-void scanner_bearing_to_ship(int from_ship,int to_ship,int *out_heading,int *out_pitch)
+void scanner_bearing_to_ship(CombatShip *from_ship,CombatShip *to_ship,int *out_heading,int *out_pitch)
 
 {
   float r2[3];
@@ -637,8 +611,8 @@ void scanner_bearing_to_ship(int from_ship,int to_ship,int *out_heading,int *out
   float *pos2;
   float *pos1;
 
-  pos1 = (float *)(from_ship + 300);
-  pos2 = (float *)(to_ship + 300);
+  pos1 = from_ship->position;
+  pos2 = to_ship->position;
   a[0] = pos2[0] - pos1[0];
   a[1] = pos1[2] - pos2[2];
   a[2] = pos2[1] - pos1[1];
@@ -671,12 +645,12 @@ void scanner_bearing_to_ship(int from_ship,int to_ship,int *out_heading,int *out
 /** @brief Maps the side of the ship that faces another ship (0-7) to one of the shield grid's cells (0-5).
  *  @note Mac TrekGame.ppc: 0x14e478.
  *  @note DOS VA 0x93538, 150 bytes. */
-uint scanner_grid_cell_class(undefined4 ship,int other_ship)
+uint scanner_grid_cell_class(CombatShip *ship,CombatShip *other_ship)
 
 {
   int idx;
 
-  idx = texture_ship_side_of_point(ship,other_ship + 300);
+  idx = texture_ship_side_of_point(ship,other_ship->position);
   if ((idx < 0) || (7 < idx)) {
     return 0;
   }
@@ -700,7 +674,7 @@ uint scanner_grid_cell_class(undefined4 ship,int other_ship)
 
 /** @brief The shield grid table entry for the side of the ship that faces another ship; 0 when there is none.
  *  @note DOS VA 0x935f0, 82 bytes. */
-undefined4 scanner_grid_cell_value(undefined4 ship,int other_ship)
+undefined4 scanner_grid_cell_value(CombatShip *ship,int other_ship)
 
 {
   int idx;

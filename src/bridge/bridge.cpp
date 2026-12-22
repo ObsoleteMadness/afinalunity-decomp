@@ -53,7 +53,7 @@ extern undefined1 g_main_window;  /**< DOS 0x18aa44 */
 extern undefined1 g_sprite_list;  /**< DOS 0x20fa10 */
 
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
-extern undefined4 g_player_ship;  /**< DOS 0x1896a8 */
+extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
 
 /** Script argument (0xffffffff = none) handed to the viewscreen/flight movie code. [inf] (DOS 0x167f8c) */
 extern undefined4 g_viewscr_trigger_arg;  /**< DOS 0x167f8c */

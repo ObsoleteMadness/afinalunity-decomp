@@ -1,0 +1,304 @@
+/** @file combat.h  The records of a space battle: the ships, their engineering units, the battle itself and the camera.
+ *
+ *  Sizes come from the allocations (ENTITY 0x7ec in geoload.cpp, SHIP UNIT 0xf8 and Units n * 0x9c in gl.cpp, combat 0x40, Camera 0x2c);
+ *  members from the code that reads and writes them. [asm]  `reserved_NN` is never used by trek/, `unused_NN` is only set or cleared. */
+#ifndef COMBAT_H
+#define COMBAT_H
+#include "lib3d_types.h"
+#pragma pack(1)
+
+class Object;
+class SCRIPT;
+class T3DANIM;
+class SHIPUNIT;
+struct CombatShip;
+struct EngineeringUnit;
+
+
+/** An animated texture bound to a material ("ANIMTEXTURE"). */
+struct AnimTexture {   /* 0x20 bytes */
+    T3DANIM *source;               /**< +0x00 the frames */
+    Bitmap **slot;                 /**< +0x04 the material's bitmap pointer it replaces */
+    Bitmap *bitmap;                /**< +0x08 the frame shown */
+    Bitmap *old_bitmap;            /**< +0x0c what the material had before */
+    int frame_tick;                /**< +0x10 when the frame was shown */
+    int frame;                     /**< +0x14 */
+    void *pixels;                  /**< +0x18 the unpacked frame, 0 when the frames are not packed */
+    unsigned char packed;          /**< +0x1c */
+    unsigned char reserved_1d[3];
+};
+
+/** A power or damage bar of the engineering and tactical panels. */
+struct StatusGauge {   /* 0x30 bytes */
+    int value;                     /**< +0x00 the value to show */
+    int shown_value;               /**< +0x04 the value drawn last */
+    int reserved_08[8];
+    void *image;                   /**< +0x28 */
+    EngineeringUnit *unit;         /**< +0x2c the unit it shows */
+};
+
+/** One engineering unit of a ship: a phaser bank, a shield section, a reactor... */
+struct EngineeringUnit {   /* 0x9c bytes */
+    char name[0x20];
+    int type;                      /**< +0x20 UnitType */
+    int reserved_24;
+    int zone;                      /**< +0x28 */
+    int index;                     /**< +0x2c number within its type; also its palette slot */
+    int power;                     /**< +0x30 the power it holds */
+    int power_setting;             /**< +0x34 the power it is told to hold */
+    int max_power;                 /**< +0x38 */
+    int nominal_draw;              /**< +0x3c */
+    int charge_interval;           /**< +0x40 ticks for one point of power up */
+    int discharge_interval;        /**< +0x44 and down */
+    int drain_tick;                /**< +0x48 */
+    int drain_rate;                /**< +0x4c */
+    int reserved_50[2];
+    int next_tick;                 /**< +0x58 when its power changes next */
+    int repair_tick;               /**< +0x5c */
+    int damage;                    /**< +0x60 */
+    int damage_shown;              /**< +0x64 what the damage gauge has reached */
+    int reserved_68;
+    int minimum_damage;            /**< +0x6c */
+    int damage_capacity;           /**< +0x70 */
+    int reserved_74;
+    int stability;                 /**< +0x78 */
+    int reserved_7c[2];
+    int weight;                    /**< +0x84 its share of the ship's condition and of the damage a hit does */
+    StatusGauge *power_gauge;      /**< +0x88 */
+    StatusGauge *damage_gauge;     /**< +0x8c */
+    int power_limit;               /**< +0x90 */
+    int repair_target;             /**< +0x94 */
+    int requested_power;           /**< +0x98 */
+};
+
+/** One reactor's timing in a ship's power block. */
+struct ReactorState {   /* 0x1c bytes */
+    int reserved_00;
+    int delta;                     /**< +0x04 change of output per step */
+    int reserved_08;
+    int tick;                      /**< +0x0c */
+    int step_tick;                 /**< +0x10 */
+    int override_level;            /**< +0x14 */
+    EngineeringUnit *unit;         /**< +0x18 */
+};
+/** How a ship makes and stores its power. */
+struct ShipPower {   /* 0x68 bytes */
+    ReactorState reactors[2];      /**< +0x00 */
+    int reserve;                   /**< +0x38 power not given to any unit */
+    int reserved_3c;
+    int grid_tick;                 /**< +0x40 */
+    EngineeringUnit *battery_unit; /**< +0x44 */
+    int torpedoes;                 /**< +0x48 */
+    int reserved_4c[5];
+    int used;                      /**< +0x60 what the units draw */
+    int surplus;                   /**< +0x64 what is left of the reactors' output */
+};
+
+/** A ship's engineering systems ("SHIP UNIT"). */
+class SHIPUNIT {   /* 0xf8 bytes */
+public:
+    char name[0x20];
+    EngineeringUnit *units;        /**< +0x20 */
+    unsigned int unit_count;       /**< +0x24 35 for the Enterprise, 20 for the others */
+    ListNode *zones[8];            /**< +0x28 its units by zone */
+    int reserved_48;
+    CombatShip *ship;              /**< +0x4c */
+    int ship_class;                /**< +0x50 */
+    int alarm_tick;                /**< +0x54 */
+    ShipPower power;          /**< +0x58 */
+    int report[14];                /**< +0xc0 state, reported events and the totals of the last status check */
+};
+
+/** A place and heading a ship has passed through. */
+struct ShipPose {   /* 0x18 bytes */
+    float position[3];
+    int angles[3];
+};
+
+/** A ship's rudder and throttle. */
+struct ShipSteering {   /* 0x18 bytes */
+    unsigned int flags;
+    float axis[3];                 /**< +0x04 yaw, pitch, roll */
+    float throttle;                /**< +0x10 */
+    unsigned int decay_mode;       /**< +0x14 */
+};
+
+/** A phaser beam of a ship. */
+struct ShipBeam {   /* 0x3c bytes */
+    Object3D *object;              /**< +0x00 */
+    StatusGauge *drain;            /**< +0x04 the gauge it drains, player's ship only */
+    AnimTexture *effect;           /**< +0x08 */
+    EngineeringUnit *unit;         /**< +0x0c the phaser bank that fires it */
+    float origin[3];               /**< +0x10 */
+    unsigned char timed;           /**< +0x1c it stops at end_time */
+    unsigned char reserved_1d[0xf];
+    int restore;                   /**< +0x2c the gauge's value to put back when it ends */
+    int end_time;                  /**< +0x30 */
+    int start_time;                /**< +0x34 */
+    int active;                    /**< +0x38 */
+};
+
+/** A textured panel that always faces the camera (explosion, shield bubble). */
+struct ShipBillboard {
+    unsigned char reserved_00;
+    unsigned char visible;         /**< +0x01 */
+    unsigned char reserved_02[2];
+    float position[3];             /**< +0x04 */
+    float velocity[3];             /**< +0x10 */
+    int reserved_1c[3];
+    int appear_tick;               /**< +0x28 */
+    T3DANIM *source;               /**< +0x2c the frames */
+    AnimTexture *animation;        /**< +0x30 */
+    int reserved_34[31];
+    Object3D *object;              /**< +0xb0 */
+};
+
+/** Two of the ship flags that ai.cpp sets as bit fields. */
+struct ShipFlagBits {
+    unsigned int low : 21;
+    unsigned int no_shields : 1;
+    unsigned int no_engines : 1;
+    unsigned int high : 9;
+    ShipFlagBits &shields_down(int down) { no_shields = down; return *this; }
+    ShipFlagBits &engines_down(int down) { no_engines = down; return *this; }
+};
+
+/** A ship in a battle ("ENTITY"). */
+struct CombatShip {   /* 0x7ec bytes */
+    int reserved_000[5];
+    char *talk;                    /**< +0x014 */
+    signed char ship_class;        /**< +0x018 ShipClass */
+    unsigned char reserved_019[3];
+    int slot;                      /**< +0x01c its number in Combat::ships */
+    SHIPUNIT *units;               /**< +0x020 */
+    int destroyed;                 /**< +0x024 */
+    union {
+        unsigned int flags;        /**< +0x028 ShipFlag */
+        ShipFlagBits flag_bits;
+    };
+    float radius;                  /**< +0x02c */
+    float dimensions[3];           /**< +0x030 */
+    int alert_level;               /**< +0x03c */
+    int max_strength;              /**< +0x040 */
+    int strength;                  /**< +0x044 */
+    int reserved_048[31];
+    Object3D *model;               /**< +0x0c4 */
+    unsigned int view_flags;       /**< +0x0c8 */
+    Object *object;                /**< +0x0cc the story object, 0 if none */
+    SCRIPT *scripts[16];           /**< +0x0d0 by event; 11 = destroyed */
+    int cloak_level;               /**< +0x110 0x4000 = fully cloaked */
+    int cloak_step;                /**< +0x114 */
+    int material_count;            /**< +0x118 */
+    Damage *damage_effects;        /**< +0x11c */
+    SndPtr *phaser_sound;          /**< +0x120 */
+    SndPtr *torpedo_sound;         /**< +0x124 */
+    int reserved_128;
+    float position[3];             /**< +0x12c */
+    float velocity[3];             /**< +0x138 */
+    int angle_deltas[3];           /**< +0x144 */
+    unsigned int angles[3];        /**< +0x150 yaw, pitch, roll; 0x4000 a turn */
+    ShipSteering steering;         /**< +0x15c */
+    int reserved_174[6];
+    int unused_18c;
+    float desired_speed;           /**< +0x190 */
+    float speed;                   /**< +0x194 negative astern */
+    int unused_198[4];
+    float max_speed;               /**< +0x1a8 what the engines allow now */
+    float default_speed;           /**< +0x1ac */
+    int reserved_1b0;
+    int last_update_tick;          /**< +0x1b4 */
+    float waypoint[3];             /**< +0x1b8 */
+    unsigned char has_waypoint;    /**< +0x1c4 */
+    unsigned char reserved_1c5[3];
+    ShipPose trail[31];            /**< +0x1c8 the newest first */
+    int reserved_4b0[6];
+    float steering_samples[32];    /**< +0x4c8 */
+    CombatShip *target;            /**< +0x548 */
+    int think_count;               /**< +0x54c */
+    SCRIPT *tactics;               /**< +0x550 */
+    unsigned char autopilot;       /**< +0x554 */
+    unsigned char reserved_555[3];
+    Object3D *torpedo_object;      /**< +0x558 */
+    T3DANIM *torpedo_frames;       /**< +0x55c */
+    AnimTexture *torpedo_animation;    /**< +0x560 */
+    SHIPUNIT *systems;             /**< +0x564 */
+    int reserved_568;
+    float weapon_mounts[3][3];     /**< +0x56c where the beams leave the hull */
+    unsigned int beam_count;       /**< +0x590 */
+    int beams_firing;              /**< +0x594 */
+    T3DANIM *beam_frames;          /**< +0x598 */
+    ShipBeam beams[6];             /**< +0x59c */
+    ShipBillboard *explosion;      /**< +0x704 */
+    unsigned char exploding;       /**< +0x708 */
+    unsigned char reserved_709[3];
+    ShipBillboard *shield_bubble;  /**< +0x70c */
+    unsigned char shield_shown;    /**< +0x710 */
+    unsigned char marker_drawn;    /**< +0x711 it is on the tactical grid */
+    unsigned char reserved_712[2];
+    int marker_color;              /**< +0x714 */
+    int marker_color_2;            /**< +0x718 */
+    int marker_x;                  /**< +0x71c */
+    int marker_y;                  /**< +0x720 */
+    int unused_724;
+    int marker_ground_y;           /**< +0x728 */
+    float marker_trail[5][3];      /**< +0x72c */
+    int marker_points[15];         /**< +0x768 */
+    unsigned char marker_visible;  /**< +0x7a4 */
+    unsigned char reserved_7a5[3];
+    int explode_tick;              /**< +0x7a8 */
+    int reserved_7ac;
+    int next_trail_tick;           /**< +0x7b0 */
+    int assessment_tick;           /**< +0x7b4 */
+    int advice_tick;               /**< +0x7b8 */
+    int tactics_resume_tick;       /**< +0x7bc */
+    int countdown_tick;            /**< +0x7c0 */
+    int cutscene_tick;             /**< +0x7c4 */
+    int reserved_7c8;
+    int tactics_tick;              /**< +0x7cc */
+    int combat_update_tick;        /**< +0x7d0 */
+    int cripple_tick;              /**< +0x7d4 */
+    int reserved_7d8[3];
+    int morph_step;                /**< +0x7e4 0 to 6 */
+    int morph_tick;                /**< +0x7e8 */
+};
+
+/** The battle (g_combat_state). */
+class Combat {   /* 0x40 bytes */
+public:
+    unsigned int ship_count;       /**< +0x00 */
+    CombatShip *target;            /**< +0x04 the ship on the scanner */
+    int ship_slot;                 /**< +0x08 */
+    CombatShip *player;            /**< +0x0c also ships[0] */
+    CombatShip *ships[8];          /**< +0x10 */
+    Object *enter_marker;          /**< +0x30 screen object with load flag 0x40000 */
+    Object *exit_marker;           /**< +0x34 load flag 0x10000; becomes the team lead */
+    Object *warp_marker;           /**< +0x38 load flag 0x20000 */
+    int unused_3c;
+};
+
+
+/** One request for the camera. */
+struct CameraShot {   /* 0x18 bytes */
+    code *update;
+    CombatShip *ship;              /**< +0x04 */
+    unsigned int mode;             /**< +0x08 */
+    int priority;                  /**< +0x0c */
+    int expires;                   /**< +0x10 */
+    int started;                   /**< +0x14 */
+};
+
+/** The space camera (g_camera). */
+class Camera {   /* 0x2c bytes */
+public:
+    int reserved_00;
+    unsigned int angle_x;          /**< +0x04 */
+    unsigned int angle_y;          /**< +0x08 */
+    unsigned int angle_z;          /**< +0x0c */
+    int orbit_angles[3];           /**< +0x10 */
+    float position_x;              /**< +0x1c */
+    float position_y;              /**< +0x20 */
+    float position_z;              /**< +0x24 */
+    CameraShot *current_shot;      /**< +0x28 */
+};
+#pragma pack()
+#endif

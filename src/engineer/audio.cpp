@@ -249,7 +249,7 @@ void audio_update(void)
   if (g_sound_enabled) {
     sounds_service();
     if (g_combat_state != (Combat *)0) {
-      if (*(int *)&g_combat_state->player != 0) {
+      if (g_combat_state->player != 0) {
         if (COMBAT_IS_PAUSED()) {
           return;
         }
@@ -344,10 +344,10 @@ unsigned char audio_speaker_is_busy(int speaker_id)
   if (speaker_id == 8) {
     return 0;
   }
-  if (g_combat_state == (Combat *)0 || *(int *)&g_combat_state->player == 0) {
+  if (g_combat_state == (Combat *)0 || g_combat_state->player == 0) {
     return 0;
   }
-  if (COMBAT_IS_PAUSED() || *(int *)(*(int *)&g_combat_state->player + 0x24) != 0) {
+  if (COMBAT_IS_PAUSED() || g_combat_state->player->destroyed != 0) {
     return 1;
   }
   if (speaker_id == 7 && (ch = damage_best_computer_core(0)) == 0) {

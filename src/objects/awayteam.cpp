@@ -317,24 +317,24 @@ void dbgmenu_combat_enterprise_kill(void)
   if (g_combat_state == (Combat *)0x0) {
     mono_message("ERROR: Space combat not initialized yet.");
   }
-  else if (*(int *)&g_combat_state->player == 0) {
+  else if (g_combat_state->player == 0) {
     mono_message("ERROR: No selected enterprise.");
   }
-  else if (*(int *)(*(int *)&g_combat_state->player + 0x24) != 0) {
+  else if (g_combat_state->player->destroyed != 0) {
     mono_message("ERROR: enterprise is already dead.");
   }
   else {
-    if (*(int *)(*(int *)&g_combat_state->player + 0xcc) == 0) {
+    if (g_combat_state->player->object == 0) {
       mono_message("ERROR: enterprise has no object pointer.");
     }
-    else if (*(int *)(*(int *)(*(int *)&g_combat_state->player + 0xcc) + 0x44) == 0) {
+    else if (g_combat_state->player->object->phaser == 0) {
       mono_message("ERROR: Seems that Steve Tsai has not updated PHASER.MAP!");
-      crt_sprintf(text,"NOTE: Object id %d\n", **(undefined4 **)(*(int *)&g_combat_state->target + 0xcc));
+      crt_sprintf(text,"NOTE: Object id %d\n", (unsigned long)g_combat_state->target->object->id);
       mono_message(text);
     }
     else {
       event_kind[0] = 6;
-      event_object = *(undefined4 *)(*(int *)&g_combat_state->player + 0xcc);
+      event_object = (unsigned long)g_combat_state->player->object;
       event_other = 0xffffffff;
       event_arg = 0;
       event_x = 0xffffffff;
@@ -351,11 +351,11 @@ void dbgmenu_combat_exit_result(void)
   if (g_combat_state == (Combat *)0x0) {
     mono_message("ERROR: Space combat not initialized yet.");
   }
-  else if (*(int *)&g_combat_state->exit_marker == 0) {
+  else if (g_combat_state->exit_marker == 0) {
     mono_message("ERROR: No exit object.");
   }
   else {
-    ai_use_object(*(undefined4 *)&g_combat_state->exit_marker);
+    ai_use_object(g_combat_state->exit_marker);
   }
   return;
 }
@@ -366,11 +366,11 @@ void dbgmenu_combat_enter_result(void)
   if (g_combat_state == (Combat *)0x0) {
     mono_message("ERROR: Space combat not initialized yet.");
   }
-  else if (*(int *)&g_combat_state->enter_marker == 0) {
+  else if (g_combat_state->enter_marker == 0) {
     mono_message("ERROR: No enter object.");
   }
   else {
-    ai_use_object(*(undefined4 *)&g_combat_state->enter_marker);
+    ai_use_object(g_combat_state->enter_marker);
   }
   return;
 }
@@ -849,11 +849,11 @@ void dbgmenu_combat_toggle_debug(void)
 
     if (mono_prompt("Which ship id?", 0, text, 4) != 0) {
       ship = crt_atoi(text);
-      if ((int)ship < 0 || ship > ((CombatShips *)g_combat_state)->count) {
+      if ((int)ship < 0 || ship > ((Combat *)g_combat_state)->ship_count) {
         mono_message("ERROR: Illegal ship type");
       }
       else {
-        flag = &((CombatShips *)g_combat_state)->ships[ship]->control->debug;
+        flag = &((Combat *)g_combat_state)->ships[ship]->tactics->trace;
         *flag = !*flag;
       }
     }

@@ -22,7 +22,6 @@
 #define NOPROTO_mech_panels_hide
 #define NOPROTO_mech_panels_show
 #include "protos_loose.h"
-#include "combat_env.h"
 #include "draft_compat.h"
 struct EngineeringControlTables;
 extern EngineeringControlTables *g_engineering_env;
@@ -31,7 +30,7 @@ extern EngineeringControlTables *g_engineering_env;
 extern undefined4 g_space_env;  /**< DOS 0x1896a4 */
 
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
-extern undefined4 g_player_ship;  /**< DOS 0x1896a8 */
+extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
 
 /** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
 extern undefined1 g_space_redraw;  /**< DOS 0x210e04 */
@@ -93,7 +92,7 @@ extern undefined1 g_engineering_labels;  /**< DOS 0x162648 */
 extern undefined4 g_mech_create_failed;  /**< DOS 0x210af0 */
 
 /** Cached system value of the last gauge redraw in mech_draw_unit_info. [inf] (DOS 0x210adc) */
-extern undefined4 g_mech_drawn_unit;  /**< DOS 0x210adc */
+extern EngineeringUnit *g_mech_drawn_unit;  /**< DOS 0x210adc */
 
 /** Cached field of the last redraw (change detection). [inf] (DOS 0x210ad4) */
 extern undefined4 g_mech_drawn_unit_power;  /**< DOS 0x210ad4 */
@@ -448,7 +447,7 @@ uint mech_run_engineering_panels(void)
         screen_update_frame();
         panel_done = '\x01';
       }
-      gl_draw_power_columns(g_player_ship + 0x58);
+      gl_draw_power_columns(&g_player_ship->power);
       gl_update_ship_power(g_player_ship);
       gl_draw_changed_gauges(panel_index * 0x10 + ((*(undefined4 *)&g_engineering_env) + 0x34));
       if (panel_index == 1) {
@@ -489,7 +488,7 @@ uint mech_run_engineering_panels(void)
             }
           }
           if (hovered->on_hover != 0) {
-            ((void (*)(EngineeringScreenItem *))hovered->on_hover)(hovered);
+            ((code *)hovered->on_hover)(hovered);
           }
           break;
         }
@@ -501,13 +500,13 @@ uint mech_run_engineering_panels(void)
             units_control_audio((char *)hovered->activation_sound,1,8,0,shiploop_get_sound_volume());
           }
           if (hovered->before_activate != 0) {
-            ((void (*)(void *))hovered->before_activate)(hovered->control);
+            ((code *)hovered->before_activate)(hovered->control);
           }
           if (hovered->on_activate != 0) {
-            ((void (*)(void *))hovered->on_activate)(hovered->control);
+            ((code *)hovered->on_activate)(hovered->control);
           }
           if (hovered->after_activate != 0) {
-            ((void (*)(void *))hovered->after_activate)(hovered->control);
+            ((code *)hovered->after_activate)(hovered->control);
           }
           hovered->next_activation_tick = (*(int *)&g_game_clock) + 0x91;
           switch (hovered->kind) {
@@ -618,9 +617,9 @@ uint mech_run_engineering_panels(void)
   if (!!(g_power_screen_active)) {
     g_power_screen_active = '\0';
   }
-  if (g_combat) {
-    if (g_combat->enterprise) {
-      if (*(int *)(g_combat->enterprise + 0x24)) {
+  if (((Combat *)g_combat_state)) {
+    if (((Combat *)g_combat_state)->player) {
+      if (((Combat *)g_combat_state)->player->destroyed) {
         if ((g_space_mode & 0xfe) != 0xfe) {
           g_space_mode = 0x1fe;
         }
@@ -690,9 +689,9 @@ void mech_toggle_tactical_delegate(int button)
     if (*(signed char *)(g_space_env + 0x75) != (signed char)'\0') {
       sound_cue_play(5,0);
       sound_cue_queue(7,0);
-      if ((g_combat_state != (Combat *)0x0) && (1 < *(uint *)g_combat_state)) {
-        for (i = 1; i < *(uint *)g_combat_state; i++) {
-          if ((*(unsigned *)(*(int *)(&g_combat_state->ships + i * 4) + 0x2b) & 8) == 0 ? 1 : 0) {
+      if ((g_combat_state != (Combat *)0x0) && (1 < g_combat_state->ship_count)) {
+        for (i = 1; i < g_combat_state->ship_count; i++) {
+          if ((g_combat_state->ships[i]->flags & 0x8000000) == 0 ? 1 : 0) {
             enemy_near = true;
           }
         }
@@ -706,24 +705,24 @@ void mech_toggle_tactical_delegate(int button)
           gauge = *(int **)(*(int *)(g_space_env + 0x28) + 0xe90);
           gauge[1] = 100;
           if (!!(g_tactic_unlocked)) {
-            tactics_delegate(*(undefined4 *)(*(int *)&g_combat_state->player + 0x550));
+            tactics_delegate(g_combat_state->player->tactics);
           }
           if (g_alert_level != 4) {
             fx_set_alert_level_quiet(4);
           }
         }
       }
-      *(undefined1 *)(*(int *)&g_combat_state->player + 0x554) = 1;
+      g_combat_state->player->autopilot = 1;
     }
     else {
-      *(undefined1 *)(*(int *)&g_combat_state->player + 0x554) = 0;
-      *(undefined1 *)(*(int *)&g_combat_state->player + 0x1c4) = 0;
-      *(undefined4 *)(*(int *)&g_combat_state->player + 0x1b8) = 0;
-      *(undefined4 *)(*(int *)&g_combat_state->player + 0x1bc) = 0;
-      *(undefined4 *)(*(int *)&g_combat_state->player + 0x1c0) = 0;
-      *(undefined4 *)(*(int *)&g_combat_state->player + 0x160) = 0;
-      *(undefined4 *)(*(int *)&g_combat_state->player + 0x164) = 0;
-      *(undefined4 *)(*(int *)&g_combat_state->player + 0x168) = 0;
+      g_combat_state->player->autopilot = 0;
+      g_combat_state->player->has_waypoint = 0;
+      g_combat_state->player->waypoint[0] = 0.0f;
+      g_combat_state->player->waypoint[1] = 0.0f;
+      g_combat_state->player->waypoint[2] = 0.0f;
+      g_combat_state->player->steering.axis[0] = 0.0f;
+      g_combat_state->player->steering.axis[1] = 0.0f;
+      g_combat_state->player->steering.axis[2] = 0.0f;
     }
     if (button != 0) {
       mech_space_toggle_button(button);
@@ -1158,57 +1157,40 @@ void mech_panels_show(void)
   g_space_redraw = 1;
 }
 
-/** One unit of a ship's engineering record (0x9c bytes; SHIPUNIT::units), as far as mech_draw_unit_info reads it. */
-struct ShipUnitRecord {
-  char name[0x20];
-  unsigned long type;              /**< +0x20 1 phaser, 2 torpedo, 5 fusion reactor, 6 matter/antimatter reactor, ... */
-  byte reserved_24[0xc];
-  unsigned long power;             /**< +0x30 now */
-  int reserved_34;
-  int max_power;                   /**< +0x38 */
-  int reserved_3c;
-  int charge_interval;             /**< +0x40 clock units a step */
-  int discharge_interval;          /**< +0x44 */
-  byte reserved_48[0x18];
-  unsigned int damage;             /**< +0x60 seconds of repair left */
-  byte reserved_64[0x14];
-  int stability;                   /**< +0x78 of a reactor, per cent */
-  byte reserved_7c[0x20];
-};
 
 /** @brief Draws the details of the unit under the pointer: power, charge times, state of repair. */
-void mech_draw_unit_info(ShipUnitRecord *unit,char force)
+void mech_draw_unit_info(EngineeringUnit *unit,char force)
 {
   float ratio;
   float condition;
   float minutes;
   char text[40];
 
-  if (!(force || (int)g_mech_drawn_unit != (int)unit || (int)g_mech_drawn_unit_power != *(int *)&unit->power ||
-        (int)g_mech_drawn_unit_damage != *(int *)&unit->damage)) {
+  if (!(force || (int)g_mech_drawn_unit != (int)unit || (int)g_mech_drawn_unit_power != unit->power ||
+        (int)g_mech_drawn_unit_damage != unit->damage)) {
     return;
   }
-  (*(int *)&g_mech_drawn_unit) = (int)unit;
-  if (unit->type == 6 || unit->type == 5) {
-    ratio = (float)*(int *)&unit->power / (int)unit->max_power;
-    condition = *(int *)&unit->stability / 100.0;
+  g_mech_drawn_unit = unit;
+  if ((unsigned long)unit->type == 6 || (unsigned long)unit->type == 5) {
+    ratio = (float)unit->power / (int)unit->max_power;
+    condition = unit->stability / 100.0;
   }
-  if (unit->type == 6) {
+  if ((unsigned long)unit->type == 6) {
     if (ratio >= 0.95) {
       ratio = (ratio - 0.95) * 8.0 + 1.0;
     }
     (*(int *)&g_mech_drawn_unit_power) = (int)(ratio * 100.0 * condition);
   }
-  else if (unit->type == 5) {
+  else if ((unsigned long)unit->type == 5) {
     if (ratio >= 0.95) {
       ratio = (ratio - 0.95) * 16.0 + 1.0;
     }
     (*(int *)&g_mech_drawn_unit_power) = (int)(ratio * 25.0 * condition);
   }
   else {
-    (*(int *)&g_mech_drawn_unit_power) = *(int *)&unit->power;
+    (*(int *)&g_mech_drawn_unit_power) = unit->power;
   }
-  (*(int *)&g_mech_drawn_unit_damage) = *(int *)&unit->damage;
+  (*(int *)&g_mech_drawn_unit_damage) = unit->damage;
   screen_save_text_state();
   screen_select_font(0);
   cpputils_fill_rect(100,0x18d,0xe6,0x196,0xa9);
@@ -1219,7 +1201,7 @@ void mech_draw_unit_info(ShipUnitRecord *unit,char force)
   cpputils_fill_rect(100,0x1d3,0xe6,0x1dc,0xa1);
   screen_set_text_colors(0xad,0xa1);
   screen_draw_string(100,0x18d,(Menu *)unit);
-  if (unit->damage != 0) {
+  if ((unsigned int)unit->damage != 0) {
     screen_set_text_colors(0xff,0xa9);
     minutes = *(int *)&g_mech_drawn_unit_damage / 60.0;
     crt_sprintf(text,"%3.4f minutes to repair",minutes);
@@ -1227,19 +1209,19 @@ void mech_draw_unit_info(ShipUnitRecord *unit,char force)
   }
   else {
     screen_set_text_colors(0xad,0);
-    if (unit->type != 2) {
+    if ((unsigned long)unit->type != 2) {
       crt_sprintf(text,"%3.2f",(int)unit->max_power / 1.334);
       screen_draw_string(100,0x19d,(Menu *)text);
       screen_draw_string(0x86,0x19d,(Menu *)"MW");
       crt_sprintf(text,"%3.2f",*(int *)&g_mech_drawn_unit_power / 1.334);
       screen_draw_string(100,0x1a9,(Menu *)text);
       screen_draw_string(0x86,0x1a9,(Menu *)"MW");
-      ratio = *(int *)&unit->charge_interval / 291.0f;
+      ratio = unit->charge_interval / 291.0f;
       ratio = (int)unit->max_power * ratio;
       crt_sprintf(text,"%3.3f",ratio);
       screen_draw_string(100,0x1b5,(Menu *)text);
       screen_draw_string(0x86,0x1b5,(Menu *)"sec");
-      ratio = *(int *)&unit->discharge_interval / 291.0f;
+      ratio = unit->discharge_interval / 291.0f;
       ratio = (int)unit->max_power * ratio;
       crt_sprintf(text,"%3.3f",ratio);
       screen_draw_string(100,0x1c2,(Menu *)text);
@@ -1254,7 +1236,7 @@ void mech_draw_unit_info(ShipUnitRecord *unit,char force)
       crt_sprintf(text,"%d",g_mech_drawn_unit_power);
       screen_draw_string(100,0x1a9,(Menu *)text);
       screen_draw_string(0x86,0x1a9,(Menu *)"loaded");
-      ratio = *(int *)&unit->charge_interval / 291.0f;
+      ratio = unit->charge_interval / 291.0f;
       ratio = (int)unit->max_power * ratio;
       crt_sprintf(text,"%3.3f",ratio);
       screen_draw_string(100,0x1b5,(Menu *)text);
@@ -1281,7 +1263,7 @@ undefined4 mech_check_game_over(undefined4 code)
     g_reactor_warning_active = 1;
   }
   if (g_player_ship != 0) {
-    if (*(int * )(*(int * )(g_player_ship + 0x20) + 0xe34) <= 0) {
+    if (g_player_ship->units[23].power <= 0) {
       code = 0x1fe;
       g_reactor_warning_active = 1;
     }

@@ -34,12 +34,6 @@ extern undefined1 *g_help_key_names;  /**< DOS 0x16821c */
 extern char *g_text_pitch_down;  /**< DOS 0x168344 */
 
 #pragma pack(1)
-/** The ships of the running combat. */
-struct SpaceShipList {
-  uint count;
-  uint reserved_04[3];
-  int ships[8];                     /* +0x10 */
-};
 #pragma pack()
 
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
@@ -345,11 +339,6 @@ void help_draw_bindings(void)
 }
 
 // The combat record holds the current ship count and an array of ship pointers.
-struct HelpCombatShips {
-  unsigned ship_count;
-  char reserved_04[12];
-  char *ships[12];
-};
 
 // Mesh parts carry the fixed-point cloak level used by the renderer.
 struct HelpMeshPart {
@@ -366,7 +355,7 @@ void help_run_flight_preview(void)
   float camera_position[3];
   int spawn_index;
   int next_flash_tick;
-  int preview_ship;
+  CombatShip *preview_ship;
   undefined *binding_label;
   int last_mouse_y;
   int mouse_pause_tick;
@@ -425,9 +414,9 @@ void help_run_flight_preview(void)
   frame_fraction = 0.0;
   key_event = (undefined *)0x0;
   g_help_ship_index = 0;
-  preview_ship = (int)((HelpCombatShips *)g_combat_state)->ships[(*(int *)&g_help_ship_index)];
-  model_position = *(float **)(preview_ship + 0xc4);
-  g_help_ship_value = *(uint *)(*(int *)(*(int *)(((HelpCombatShips *)g_combat_state)->ships[(*(int *)&g_help_ship_index)] + 0xc4) + 0x18) + 4);
+  preview_ship = ((Combat *)g_combat_state)->ships[(*(int *)&g_help_ship_index)];
+  model_position = (float *)preview_ship->model;
+  g_help_ship_value = (unsigned int)((Combat *)g_combat_state)->ships[(*(int *)&g_help_ship_index)]->model->lods->draw_flags;
   memcpy(&g_help_bindings_backup,&g_help_bindings,0x40);
   camera_position[2] = 0;
   camera_position[1] = camera_position[2];
@@ -435,7 +424,7 @@ void help_run_flight_preview(void)
   vec_to_renderer(model_position, camera_position);
   object_set_angles((Object3D *)model_position, pitch, yaw, roll);
   camera_position[0] = *model_position;
-  camera_position[1] = model_position[1] - *(float *)(((HelpCombatShips *)g_combat_state)->ships[(*(int *)&g_help_ship_index)] + 0x2c) * 1.2;
+  camera_position[1] = model_position[1] - ((Combat *)g_combat_state)->ships[(*(int *)&g_help_ship_index)]->radius * 1.2;
   camera_position[2] = model_position[2];
   camera_set_position(camera_position);
   camera_set_angles(0, 0, 0);
@@ -637,19 +626,19 @@ void help_run_flight_preview(void)
           yaw = roll;
           pitch = yaw;
           ++g_help_ship_index;
-          if (g_help_ship_index >= ((HelpCombatShips *)g_combat_state)->ship_count) {
+          if (g_help_ship_index >= ((Combat *)g_combat_state)->ship_count) {
             g_help_ship_index = 0;
           }
-          preview_ship = (int)((HelpCombatShips *)g_combat_state)->ships[(*(int *)&g_help_ship_index)];
-          model_position = *(float **)(preview_ship + 0xc4);
+          preview_ship = ((Combat *)g_combat_state)->ships[(*(int *)&g_help_ship_index)];
+          model_position = (float *)preview_ship->model;
           *(undefined4 *)(((int *)model_position)[6] + 4) = g_help_saved_render_flags;
-          if (0x2000 <= *(int *)(((HelpCombatShips *)g_combat_state)->ships[(*(int *)&g_help_ship_index)] + 0x110)) {
+          if (0x2000 <= ((Combat *)g_combat_state)->ships[(*(int *)&g_help_ship_index)]->cloak_level) {
             HelpMeshPart *mesh_part;
 
             mesh_part = 0;
             mesh_part = *(HelpMeshPart **)(*(int *)(((int *)model_position)[6] + 8) + 0xc);
             for (index = 0;
-                (int)index < *(int *)(((HelpCombatShips *)g_combat_state)->ships[(*(int *)&g_help_ship_index)] + 0x118);
+                (int)index < ((Combat *)g_combat_state)->ships[(*(int *)&g_help_ship_index)]->material_count;
                 index++) {
               if (mesh_part != 0) {
                 mesh_part->cloak_level = 0x2000;
@@ -663,7 +652,7 @@ void help_run_flight_preview(void)
           vec_to_renderer(model_position, camera_position);
           object_set_angles((Object3D *)model_position, pitch, yaw, roll);
           camera_position[0] = *model_position;
-          camera_position[1] = model_position[1] - *(float *)(((HelpCombatShips *)g_combat_state)->ships[(*(int *)&g_help_ship_index)] + 0x2c ) * 1.2;
+          camera_position[1] = model_position[1] - ((Combat *)g_combat_state)->ships[(*(int *)&g_help_ship_index)]->radius * 1.2;
           camera_position[2] = model_position[2];
           camera_set_position(camera_position);
           camera_set_angles(0, 0, 0);
@@ -683,9 +672,8 @@ void help_run_flight_preview(void)
         case 0x100:
           exit_requested = '\x01';
           memcpy(&g_help_bindings, &g_help_bindings_backup, 0x40);
-          for (index = 0; index < ((HelpCombatShips *)g_combat_state)->ship_count; index++) {
-            *(uint *)(*(int *)(*(int *)(((HelpCombatShips *)g_combat_state)->ships[index] +
-                                       0xc4) + 0x18) + 4) = g_help_ship_value;
+          for (index = 0; index < ((Combat *)g_combat_state)->ship_count; index++) {
+            ((Combat *)g_combat_state)->ships[index]->model->lods->draw_flags = g_help_ship_value;
           }
           break;
         default:
@@ -729,8 +717,8 @@ void help_run_flight_preview(void)
       else {
         ((char *)&g_geoload_flag_block)[3] = 0;
       }
-      spawn_index = (*(int *)g_combat_state)++;
-      ((HelpCombatShips *)g_combat_state)->ships[spawn_index] = geoload_create_combat_ship(10,0x5000,"BX.BIN",spawn_index);
+      spawn_index = g_combat_state->ship_count++;
+      ((Combat *)g_combat_state)->ships[spawn_index] = geoload_create_combat_ship(10,0x5000,"BX.BIN",spawn_index);
       if (spawn_index == 0) {
         scanner_add_message(spawn_index,"Hey, Mike Rhing. How\'s Florida?");
       }
@@ -738,7 +726,7 @@ void help_run_flight_preview(void)
         scanner_add_message(spawn_index,"Every picture tells a lie.");
         scanner_add_message(spawn_index,"Polygonal problems attributed to Steve Speer.");
       }
-      geoload_place_ship(((HelpCombatShips *)g_combat_state)->ships[spawn_index],spawn_position);
+      geoload_place_ship(((Combat *)g_combat_state)->ships[spawn_index],spawn_position);
     }
   } while (!exit_requested);
 }
@@ -815,8 +803,8 @@ char help_bottom_buttons(int mouse)
     return 0;
   }
   if (*(int *)(mouse + 0xc) > 0x56 && *(int *)(mouse + 0xc) < 0xce) {
-    for (i = 0; (uint)i < *(uint *)g_combat_state; i++) {
-      *(int *)(*(int *)(*(int *)(((SpaceShipList *)g_combat_state)->ships[i] + 0xc4) + 0x18) + 4) = 0;
+    for (i = 0; (uint)i < g_combat_state->ship_count; i++) {
+      ((Combat *)g_combat_state)->ships[i]->model->lods->draw_flags = 0;
     }
     for (i = 0; i < 16; i++) {
       ((int *)&g_help_bindings)[i] = ((int *)&g_help_bindings_default)[i];
@@ -831,8 +819,8 @@ char help_bottom_buttons(int mouse)
   }
   if (*(int *)(mouse + 0xc) > 0x103 && *(int *)(mouse + 0xc) < 0x17b) {
     memcpy(&g_help_bindings,&g_help_bindings_backup,0x40);
-    for (i = 0; (uint)i < *(uint *)g_combat_state; i++) {
-      *(int *)(*(int *)(*(int *)(((SpaceShipList *)g_combat_state)->ships[i] + 0xc4) + 0x18) + 4) = g_help_ship_value;
+    for (i = 0; (uint)i < g_combat_state->ship_count; i++) {
+      ((Combat *)g_combat_state)->ships[i]->model->lods->draw_flags = g_help_ship_value;
     }
     help_play_sound(2);
     return 1;
@@ -841,8 +829,8 @@ char help_bottom_buttons(int mouse)
     if ((char)help_find_duplicates()) {
       return 0;
     }
-    for (i = 0; (uint)i < *(uint *)g_combat_state; i++) {
-      *(int *)(*(int *)(*(int *)(((SpaceShipList *)g_combat_state)->ships[i] + 0xc4) + 0x18) + 4) = g_help_saved_render_flags;
+    for (i = 0; (uint)i < g_combat_state->ship_count; i++) {
+      ((Combat *)g_combat_state)->ships[i]->model->lods->draw_flags = g_help_saved_render_flags;
     }
     g_space_view_scale = g_help_view_scale;
     g_stars_disabled = (*(int *)&g_help_gouraud_on == 0) ? 1 : 0;
@@ -946,7 +934,7 @@ void help_option_switches(int mouse)
   else if (*(int *)(mouse + 0xc) > 0x19a && *(int *)(mouse + 0xc) < 0x21a && *(int *)(mouse + 0x10) > 0x119 && *(int *)(mouse + 0x10) < 0x137) {
     if ((int)g_help_deadline <= (int)g_game_clock) {
       help_play_sound(1);
-      render_flags = (int *)(*(int *)(*(int *)(((HelpCombatShips *)g_combat_state)->ships[g_help_ship_index] + 0xc4) + 0x18) + 4);
+      render_flags = &((Combat *)g_combat_state)->ships[g_help_ship_index]->model->lods->draw_flags;
       g_help_deadline = g_game_clock + 0x48;
       g_help_detail_level++;
       if ((int)g_help_detail_level > 2) {
@@ -1105,9 +1093,8 @@ void help_load_options(void)
   g_space_view_scale = g_help_view_scale;
   g_stars_disabled = (uint)(g_help_gouraud_on == 0);
   g_combat_model_render_flags = g_help_saved_render_flags;
-  for (i = 0; i < *(uint *)g_combat_state; i++) {
-    *(undefined4 *)
-     (*(int *)(*(int *)(*(int *)(&g_combat_state->ships + i * 4) + 0xc4) + 0x18) + 4) = g_help_saved_render_flags;
+  for (i = 0; i < g_combat_state->ship_count; i++) {
+    g_combat_state->ships[i]->model->lods->draw_flags = g_help_saved_render_flags;
   }
   return;
 }

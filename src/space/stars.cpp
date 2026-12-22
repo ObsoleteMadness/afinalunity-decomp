@@ -9,7 +9,9 @@
 #include "types.h"
 #include <string.h>
 #include "trace.h"
+#include "classes.h"
 
+extern Combat    *g_combat_state;   /**< DOS 0x211380 */
 extern "C" {
 char *itoa(int value, char *buf, int radix);          /* 0xb70af */
 void  srand(unsigned seed);                           /* 0xb1b79 */
@@ -30,14 +32,8 @@ unsigned util_random_below(unsigned n);
 undefined4 config_error_exit_code(void);
 void  sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
 
-struct Unit { char pad[0x34]; int power_setting; char pad2[0x9c - 0x38]; };   /* 0x9c bytes */
-struct ShipUnits { int pad[8]; Unit *units; int count; };   /* +0x20 array of 0x9c-byte units, +0x24 count */
-struct CombatTarget { char pad[0x18]; unsigned char shipClass; };
-struct Combat { int pad; CombatTarget *target; };
-struct Camera { char data[0x2c]; };
 
-extern ShipUnits *g_player_ship;     /**< 0x1896a8: the Enterprise's engineering systems */
-extern Combat    *g_combat;         /**< 0x211380 */
+extern SHIPUNIT *g_player_ship;     /**< 0x1896a8: the Enterprise's engineering systems */
 extern Camera    *g_camera;         /**< 0x211344 */
 extern char       g_ship_explosion_active;       /**< 0x167f90 */
 extern char       g_space_resume_requested;     /**< 0x210d54 */
@@ -53,7 +49,7 @@ void stars_save_level_file(undefined4 level)
   int f;
   char name[16];
   int i;
-  ShipUnits *units;
+  SHIPUNIT *units;
   char digits[4];
 
   itoa(level, digits, 10);
@@ -65,7 +61,7 @@ void stars_save_level_file(undefined4 level)
     mono_message("Couldn't create file.");
   } else {
     units = g_player_ship;
-    for (i = 0; i < units->count; i++) {
+    for (i = 0; i < (int)units->unit_count; i++) {
       crt_fwrite(&units->units[i].power_setting, 4, 1, f);
     }
     crt_fclose(f);
@@ -77,7 +73,7 @@ void stars_save_level_file(undefined4 level)
  *  Classes 0, 1, 3, 5, 7 and 9 have a cue; the others are silent. */
 void stars_class_cue(void)
 {
-  switch (g_combat->target->shipClass) {
+  switch ((unsigned char)g_combat_state->target->ship_class) {
   case 7:
     sound_cue_play(0x75, 0);
     break;

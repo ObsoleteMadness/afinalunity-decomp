@@ -745,7 +745,7 @@ void astro_load_state(void)
 void astro_free_resource(void)
 
 {
-  Menu::resmgr_free(g_ast_stat);
+  resmgr_free(g_ast_stat);
   return;
 }
 

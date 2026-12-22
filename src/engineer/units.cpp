@@ -17,7 +17,7 @@
 extern undefined4 g_engineering_env;  /**< DOS 0x1896a0 */
 
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
-extern undefined4 g_player_ship;  /**< DOS 0x1896a8 */
+extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
 
 /** Playback volume used for the streamed audio resource at start-up (sibling of g_sound_volume 0x102ac4). [inf] (DOS 0x102ac0) */
 extern undefined4 g_music_volume;  /**< DOS 0x102ac0 */
@@ -37,66 +37,61 @@ extern undefined4 g_delayed_cues;  /**< DOS 0x210d4c */
 
 /** @brief Moves a reactor unit's power one step towards its target and updates its gauge.
  *  @note DOS VA 0x73f02, 658 bytes. */
-void units_update_reactor(int ship, int unit)
+void units_update_reactor(SHIPUNIT *ship, EngineeringUnit *unit)
 {
-  int *gauge;
+  StatusGauge *gauge;
   int step;
 
-  gauge = *(int **)(unit + 0x88);
-  if (*(int *)(unit + 0x60) > 0) {
+  gauge = unit->power_gauge;
+  if (unit->damage > 0) {
     if (gauge != 0) {
-      gauge[0] = 0;
-      gauge[1] = 0;
+      gauge->value = 0;
+      gauge->shown_value = 0;
     }
     return;
   }
   if (ship != g_player_ship || *(char *)(g_engineering_env + 0xac) != (char)0)
-  if ((int)g_game_clock > *(int *)(unit + 0x58)) {
-    if (*(int *)(unit + 0x98) != 0 && *(int *)(unit + 0x98) != *(int *)(unit + 0x30)) {
-      if (*(int *)(unit + 0x90) != 0)
-        *(int *)(unit + 0x98) = *(int *)(unit + 0x98) < *(int *)(unit + 0x90) ? *(int *)(unit + 0x98) : *(int *)(unit + 0x90);
-      *(int *)(unit + 0x34) > *(int *)(unit + 0x98) ? (*(int *)(unit + 0x34))-- :
-        *(int *)(unit + 0x34) < *(int *)(unit + 0x98) ? (*(int *)(unit + 0x34))++ : *(int *)(unit + 0x34);
-      *(int *)(unit + 0x34) = *(int *)(unit + 0x34) > 0 ? *(int *)(unit + 0x34) : 0;
-      *(int *)(unit + 0x34) = *(int *)(unit + 0x34) < *(int *)(unit + 0x38) ? *(int *)(unit + 0x34) : *(int *)(unit + 0x38);
+  if ((int)g_game_clock > unit->next_tick) {
+    if (unit->requested_power != 0 && unit->requested_power != unit->power) {
+      if (unit->power_limit != 0)
+        unit->requested_power = unit->requested_power < unit->power_limit ? unit->requested_power : unit->power_limit;
+      unit->power_setting > unit->requested_power ? unit->power_setting-- :
+        unit->power_setting < unit->requested_power ? unit->power_setting++ : unit->power_setting;
+      unit->power_setting = unit->power_setting > 0 ? unit->power_setting : 0;
+      unit->power_setting = unit->power_setting < unit->max_power ? unit->power_setting : unit->max_power;
     }
   }
-  if (*(int *)(unit + 0x34) > *(int *)(unit + 0x30)) {
-    if ((int)g_game_clock > *(int *)(unit + 0x58)) {
-    if (*(int *)(unit + 0x30) < *(int *)(unit + 0x38)) {
-      step = (int)((double)((int)g_game_clock - *(int *)(unit + 0x58)) / (double)*(int *)(unit + 0x40) + 0.5);
+  if (unit->power_setting > unit->power) {
+    if ((int)g_game_clock > unit->next_tick) {
+    if (unit->power < unit->max_power) {
+      step = (int)((double)((int)g_game_clock - unit->next_tick) / (double)unit->charge_interval + 0.5);
       ++step;
       step = step < 5 ? step : 5;
-      *(int *)(unit + 0x30) += step;
-      *(int *)(unit + 0x58) = g_game_clock + *(int *)(unit + 0x40);
+      unit->power += step;
+      unit->next_tick = g_game_clock + unit->charge_interval;
     }
     }
-  } else if (*(int *)(unit + 0x34) < *(int *)(unit + 0x30)) {
-    if ((int)g_game_clock > *(int *)(unit + 0x58)) {
-      (*(int *)(unit + 0x30))--;
-      *(int *)(unit + 0x58) = g_game_clock + *(int *)(unit + 0x40);
+  } else if (unit->power_setting < unit->power) {
+    if ((int)g_game_clock > unit->next_tick) {
+      unit->power--;
+      unit->next_tick = g_game_clock + unit->charge_interval;
     }
   }
   if (gauge != 0) {
-    gauge[1] = (int)((double)*(int *)(unit + 0x30) / (double)*(int *)(unit + 0x38) * 100.0);
+    gauge->shown_value = (int)((double)unit->power / (double)unit->max_power * 100.0);
     if (*(char *)(g_engineering_env + 0xac) != (char)0)
-      gauge[0] = (int)((double)*(int *)(unit + 0x34) / (double)*(int *)(unit + 0x38) * 100.0);
+      gauge->value = (int)((double)unit->power_setting / (double)unit->max_power * 100.0);
   }
 }
 
-/** @brief Sets the commanded power of all undamaged units of a type to a percentage of their maximum, at most the reserved level.
- *  @note DOS VA 0x74194, 239 bytes. */
-struct PoweredUnit { char reserved_00[0x20]; int type; char reserved_24[0x14]; int max_power; char reserved_3c[0x24]; int damage; char reserved_64[0xc]; int repair_total; char reserved_74[0x1c]; int power_limit; int repair_target; int requested_power; };
-struct ShipUnitTable { char reserved_00[0x20]; PoweredUnit *units; int count; };
-/** @brief Sets the commanded power of all undamaged units of a type to a percentage of their maximum, at most the reserved level. */
-void units_command_power_by_type(ShipUnitTable *sys, int key, int amount)
+void units_command_power_by_type(SHIPUNIT *sys, int key, int amount)
 {
-  PoweredUnit *u;
+  EngineeringUnit *u;
   int v;
   int i;
   float f;
   f = (float)(double)amount / 100.0;
-  for (i = 0; i < sys->count; i++) {
+  for (i = 0; i < (int)sys->unit_count; i++) {
     u = &sys->units[i];
     if (u->type == key) {
       do {
@@ -119,24 +114,24 @@ void units_command_power_by_type(ShipUnitTable *sys, int key, int amount)
 
 /** @brief Sets the target power of all units of a type to a percentage of their maximum.
  *  @note DOS VA 0x74283, 216 bytes. */
-void units_set_target_by_type(ShipUnitTable *sys, int key, int amount)
+void units_set_target_by_type(SHIPUNIT *sys, int key, int amount)
 {
-  PoweredUnit *u;
+  EngineeringUnit *u;
   int t;
   int i;
   float f;
   int v;
   f = (float)(double)amount / 100.0;
-  for (i = 0; i < sys->count; i++) {
+  for (i = 0; i < (int)sys->unit_count; i++) {
     u = &sys->units[i];
     if (u->type == key) {
       do {
         if (u->damage != 0) {
-          t = (int)(u->repair_total * f);
+          t = (int)(u->damage_capacity * f);
           if (u->repair_target < t)
             v = u->repair_target;
           else
-            v = (int)(u->repair_total * f);
+            v = (int)(u->damage_capacity * f);
           u->repair_target = v;
         }
         ++i;
@@ -245,40 +240,40 @@ void reactor_warning(int side, int countdown, unsigned int stage)
 
 /** @brief Updates a unit's actual power gauge (+4) from its current power level (+0x30).
  *  @note [asm] DOS VA 0x74653, 176 bytes. */
-void units_update_power_gauge(int unit, int *gauge)
+void units_update_power_gauge(EngineeringUnit *unit, StatusGauge *gauge)
 {
   int diff;
   int cur;
   int limit;
 
-  limit = (int)(1.0 / (double)*(int *)(unit + 0x38) * 100.0);
-  cur = (int)((double)*(int *)(unit + 0x30) / (double)*(int *)(unit + 0x38) * 100.0);
-  diff = gauge[0] - cur;
+  limit = (int)(1.0 / (double)unit->max_power * 100.0);
+  cur = (int)((double)unit->power / (double)unit->max_power * 100.0);
+  diff = gauge->value - cur;
   if (diff != 0) {
     if (((diff > 0) ? diff : -diff) < limit) {
       cur += (diff > 0) ? 1 : ((diff < 0) ? -1 : 0);
     }
   }
-  gauge[1] = cur;
+  gauge->shown_value = cur;
 }
 
 /** @brief Updates a unit's requested power gauge (+0) from its target power level (+0x34).
  *  @note [asm] DOS VA 0x74703, 176 bytes. */
-void units_update_request_gauge(int unit, int *gauge)
+void units_update_request_gauge(EngineeringUnit *unit, StatusGauge *gauge)
 {
   int diff;
   int cur;
   int limit;
 
-  limit = (int)(1.0 / (double)*(int *)(unit + 0x38) * 100.0);
-  cur = (int)((double)*(int *)(unit + 0x34) / (double)*(int *)(unit + 0x38) * 100.0);
-  diff = gauge[1] - cur;
+  limit = (int)(1.0 / (double)unit->max_power * 100.0);
+  cur = (int)((double)unit->power_setting / (double)unit->max_power * 100.0);
+  diff = gauge->shown_value - cur;
   if (diff != 0) {
     if (((diff > 0) ? diff : -diff) < limit) {
       cur += (diff > 0) ? 1 : ((diff < 0) ? -1 : 0);
     }
   }
-  gauge[0] = cur;
+  gauge->value = cur;
 }
 
 int units_clear_damage(...);
@@ -302,23 +297,23 @@ void * units_create(int count)
 
 /** @brief Frees a ship's unit array; 0 is the player's ship.
  *  @note DOS VA 0x74845, 82 bytes. */
-void units_free(int self)
+void units_free(SHIPUNIT *self)
 
 {
   if (self == 0) {
     self = g_player_ship;
   }
-  if (*(int *)(self + 0x20) != 0) {
-    mem_free(*(undefined4 *)(self + 0x20),"..\\engineer\\units.cpp",0x42);
-    *(undefined4 *)(self + 0x20) = 0;
-    *(undefined4 *)(self + 0x24) = 0;
+  if (self->units != 0) {
+    mem_free(self->units,"..\\engineer\\units.cpp",0x42);
+    self->units = 0;
+    self->unit_count = 0;
   }
   return;
 }
 
 /** @brief Picks a random undamaged unit from a linked list weighted by unit size (+0x84), or 0 on a dud roll.
  *  @note [asm] DOS VA 0x74897, 275 bytes. */
-int units_pick_random_target(Menu *self)
+EngineeringUnit *units_pick_random_target(Menu *self)
 {
   int hi;
   uint roll;
@@ -333,7 +328,7 @@ int units_pick_random_target(Menu *self)
   intact_weight = 0;
   total_weight = 0;
   for (node = self; node != (Menu *)0; node = node->next) {
-    unit = *(int *)node;
+    unit = (int)node->data;
     total_weight += *(int *)(unit + 0x84);
     if (*(int *)(unit + 0x60) == 0) {
       intact_weight += *(int *)(unit + 0x84);
@@ -348,7 +343,7 @@ int units_pick_random_target(Menu *self)
   lo = 0;
   hi = lo;
   for (node = self; node != (Menu *)0; node = node->next) {
-    unit = *(int *)node;
+    unit = (int)node->data;
     if (*(int *)(unit + 0x60) == 0) {
       hi += *(int *)(unit + 0x84);
     }
@@ -358,7 +353,7 @@ int units_pick_random_target(Menu *self)
     }
     lo = hi;
   }
-  return chosen;
+  return (EngineeringUnit *)chosen;
 }
 
 /** @brief Clears the damage of the first n units of an array.
@@ -394,18 +389,18 @@ int * units_filter_by_zone(int *units,int zone)
 
 /** @brief Clears the damage of all units but the first; 0 is the player's ship.
  *  @note DOS VA 0x74a49, 87 bytes. */
-void units_repair_all(int self)
+void units_repair_all(SHIPUNIT *self)
 
 {
   uint i;
-  int units;
+  EngineeringUnit *units;
   
   if (self == 0) {
     self = g_player_ship;
   }
-  units = *(int *)(self + 0x20);
-  for (i = 1; i < *(uint *)(self + 0x24); i++) {
-    *(undefined4 *)(i * 0x9c + units + 0x60) = 0;
+  units = self->units;
+  for (i = 1; i < self->unit_count; i++) {
+    units[i].damage = 0;
   }
   return;
 }

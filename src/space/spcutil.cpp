@@ -21,7 +21,6 @@
 #include "resmgr.h"
 
 /** A global read as a signed number. */
-#define INT(global) (*(int *)&(global))
 
 /** One button of a helm panel (0x54 bytes). Field use [asm] 0x82e27. */
 #pragma pack(1)
@@ -54,12 +53,6 @@ struct HelmButtonList {
   HelmButton *items;
 };
 /** The buttons of the six helm pages, inside the space environment. [asm] 0x82859 */
-/** The ships of the running combat. */
-struct SpaceShipList {
-  uint count;
-  uint reserved_04[3];
-  int ships[8];                     /* +0x10 */
-};
 struct HelmPageTable {
   char reserved_00[0x14];
   struct { HelmButtonList buttons; int reserved_08[2]; } pages[6];
@@ -237,8 +230,8 @@ undefined4 spcutil_combat_loop(void)
   leave = 0;
   player_alive = 1;
   int i = 0;
-  if (INT(g_space_init_mode) <= -1 || INT(g_space_init_mode) >= 6) {
-    INT(g_space_init_mode) = 3;
+  if (*(int *)&g_space_init_mode <= -1 || *(int *)&g_space_init_mode >= 6) {
+    *(int *)&g_space_init_mode = 3;
   }
   g_reactor_warning_active = 0;
   g_scanner_dorsal_active = 1;
@@ -246,40 +239,40 @@ undefined4 spcutil_combat_loop(void)
   mono_mouse_reset(g_engineering_env + 4);
   mouse_wait_release(g_engineering_env + 4);
   do {
-    buttons = (HelmButtonList *)&g_space_env->panels[INT(g_space_init_mode)];
+    buttons = (HelmButtonList *)&g_space_env->panels[*(int *)&g_space_init_mode];
     util_tabs_clear(g_space_env->tabs,6);
-    g_space_env->tabs[INT(g_space_init_mode)].state = 1;
+    g_space_env->tabs[*(int *)&g_space_init_mode].state = 1;
     spcutil_clear_panel();
-    if (INT(g_space_init_mode) == 1) {
+    if (*(int *)&g_space_init_mode == 1) {
       PanelTextRow *row = (PanelTextRow *)g_space_env->panels[1].controls[30].indicator;
-      crt_sprintf(row->text,"%-2d",INT(g_space_saved_block) / 0x2e);
+      crt_sprintf(row->text,"%-2d",*(int *)&g_space_saved_block / 0x2e);
     }
     panel_draw((int)buttons);
     leave = 0;
     g_space_redraw = 0;
-    INT(g_frame_ticks) = 0;
-    INT(g_space_last_tick) = INT(g_game_clock);
+    *(int *)&g_frame_ticks = 0;
+    *(int *)&g_space_last_tick = *(int *)&g_game_clock;
     g_ui_mode = 7;
     while (1) {
-      INT(g_frame_ticks) = INT(g_game_clock) - INT(g_space_last_tick);
-      INT(g_space_last_tick) = INT(g_game_clock);
-      INT(g_frame_ticks) = INT(g_frame_ticks) > 1 ? INT(g_frame_ticks) : 1;
-      INT(g_frame_ticks) = INT(g_frame_ticks) < 0x123 ? INT(g_frame_ticks) : 0x123;
-      *(float *)&g_frame_seconds = INT(g_frame_ticks) / 291.0f;
-      cpputils_fill_rect(g_view_left,g_view_top,INT(g_view_right) - 1,INT(g_view_bottom) - 1,0);
-      screen_mark_dirty(g_view_left,g_view_top,INT(g_view_right) - 1,INT(g_view_bottom) - 1);
+      *(int *)&g_frame_ticks = *(int *)&g_game_clock - *(int *)&g_space_last_tick;
+      *(int *)&g_space_last_tick = *(int *)&g_game_clock;
+      *(int *)&g_frame_ticks = *(int *)&g_frame_ticks > 1 ? *(int *)&g_frame_ticks : 1;
+      *(int *)&g_frame_ticks = *(int *)&g_frame_ticks < 0x123 ? *(int *)&g_frame_ticks : 0x123;
+      *(float *)&g_frame_seconds = *(int *)&g_frame_ticks / 291.0f;
+      cpputils_fill_rect(g_view_left,g_view_top,*(int *)&g_view_right - 1,*(int *)&g_view_bottom - 1,0);
+      screen_mark_dirty(g_view_left,g_view_top,*(int *)&g_view_right - 1,*(int *)&g_view_bottom - 1);
       stars_update();
       lib3d_frame_begin();
       camera_update();
-      for (i = 0; i < *(uint *)g_combat_state; i++) {
-        geoload_update_ship(((SpaceShipList *)g_combat_state)->ships[i]);
+      for (i = 0; i < g_combat_state->ship_count; i++) {
+        geoload_update_ship(((Combat *)g_combat_state)->ships[i]);
       }
-      if (*(int *)&g_combat_state->player == 0 || (((bool)(*(int *)(*(int *)&g_combat_state->player + 0x28) & 0x80)) ? 1 : 0) ||
-          *(int *)(*(int *)&g_combat_state->player + 0x24) != 0) {
+      if (g_combat_state->player == 0 || (((bool)((int)g_combat_state->player->flags & 0x80)) ? 1 : 0) ||
+          g_combat_state->player->destroyed != 0) {
         player_alive = 0;
       }
-      if (*(int *)&g_combat_state->target != 0) {
-        distance = vec_distance((float *)(*(int *)&g_combat_state->target + 300),(float *)(*(int *)&g_combat_state->player + 300));
+      if (g_combat_state->target != 0) {
+        distance = vec_distance(g_combat_state->target->position,g_combat_state->player->position);
         if (distance > 110000.0f) {
           stars_class_cue();
         }
@@ -293,16 +286,16 @@ undefined4 spcutil_combat_loop(void)
       if (g_torpedo_count != 0) {
         weapons_torpedoes_update();
       }
-      if (INT(g_space_view_scale) >= 2) {
+      if (*(int *)&g_space_view_scale >= 2) {
         screen_double();
       }
-      if (*(char *)&g_space_env->drawn != (char)0 && player_alive != 0) {
+      if ((char)g_space_env->drawn != (char)0 && player_alive != 0) {
         texture_grid_draw();
       }
       weapons_torpedo_gauges_update(g_space_init_mode);
       weapons_shield_gauges_update(g_space_init_mode);
       if (player_alive != 0 && !g_space_redraw) {
-        switch (INT(g_space_init_mode)) {
+        switch (*(int *)&g_space_init_mode) {
           case 2:
             scanner_draw_readout(0);
             break;
@@ -334,8 +327,8 @@ undefined4 spcutil_combat_loop(void)
         leave = spcutil_handle_input(buttons);
       }
       mono_show_frame_rate(g_frame_ticks);
-      if (g_countdown_deadline != 0) if (INT(g_countdown_deadline) < INT(g_game_clock) && player_alive != 0) {
-        fx_ship_destroyed(*(undefined4 *)&g_combat_state->player);
+      if (g_countdown_deadline != 0) if (*(int *)&g_countdown_deadline < *(int *)&g_game_clock && player_alive != 0) {
+        fx_ship_destroyed(g_combat_state->player);
       }
       audio_update();
       if (leave || g_space_redraw || g_reactor_warning_active != 0) {
@@ -343,7 +336,7 @@ undefined4 spcutil_combat_loop(void)
       }
     }
     scanner_draw_readout(0x10);
-    if (*(uint *)g_combat_state <= 1) {
+    if (g_combat_state->ship_count <= 1) {
       g_space_resume_requested = 0;
       anim_tactical_ai_disable();
     }
@@ -358,15 +351,15 @@ void spcutil_combat_step(void)
   int i;
   int player_alive = 1;
 
-  if (*(int *)&g_combat_state->player == 0 || (((bool)(*(int *)(*(int *)&g_combat_state->player + 0x28) & 0x80)) ? 1 : 0) ||
-      *(int *)(*(int *)&g_combat_state->player + 0x24) != 0) {
+  if (g_combat_state->player == 0 || (((bool)((int)g_combat_state->player->flags & 0x80)) ? 1 : 0) ||
+      g_combat_state->player->destroyed != 0) {
     player_alive = 0;
   }
-  for (i = 0; (uint)i < *(uint *)g_combat_state; i++) {
-    geoload_update_ship(((SpaceShipList *)g_combat_state)->ships[i]);
+  for (i = 0; (uint)i < g_combat_state->ship_count; i++) {
+    geoload_update_ship(((Combat *)g_combat_state)->ships[i]);
   }
-  if (*(int *)&g_combat_state->target != 0) {
-    float distance = vec_distance((float *)(*(int *)&g_combat_state->target + 300),(float *)(*(int *)&g_combat_state->player + 300));
+  if (g_combat_state->target != 0) {
+    float distance = vec_distance(g_combat_state->target->position,g_combat_state->player->position);
     if (distance > *(float *)&g_combat_leave_distance) {
       stars_class_cue();
     }
@@ -387,8 +380,8 @@ void spcutil_combat_step(void)
     palette_write(&g_palette,1,0);
     palette_write(&g_palette,1,0xac);
   }
-  if (g_countdown_deadline != 0) if (INT(g_countdown_deadline) < INT(g_game_clock) && player_alive != 0) {
-    fx_ship_destroyed(*(undefined4 *)&g_combat_state->player);
+  if (g_countdown_deadline != 0) if (*(int *)&g_countdown_deadline < *(int *)&g_game_clock && player_alive != 0) {
+    fx_ship_destroyed(g_combat_state->player);
   }
 }
 
@@ -407,10 +400,10 @@ unsigned char spcutil_handle_input(HelmButtonList *list)
   leave = 0;
   mouse_poll(&g_space_mouse);
   hit = 0;
-  space_flight_keys((FlightControlState *)(*(int *)&g_combat_state->player + 0x15c));
+  space_flight_keys((FlightControlState *)&g_combat_state->player->steering);
   for (i = 0; i < list->count; i++) {
-    if (INT(g_space_mouse_x) > list->items[i].x0 && INT(g_space_mouse_y) > list->items[i].y0 && INT(g_space_mouse_x) < list->items[i].x1 &&
-        INT(g_space_mouse_y) < list->items[i].y1 && list->items[i].enabled) {
+    if (*(int *)&g_space_mouse_x > list->items[i].x0 && *(int *)&g_space_mouse_y > list->items[i].y0 && *(int *)&g_space_mouse_x < list->items[i].x1 &&
+        *(int *)&g_space_mouse_y < list->items[i].y1 && list->items[i].enabled) {
       hit = &list->items[i];
       if (list->items[i].has_hover) {
         list->items[i].on_hover(list->items[i].control);
@@ -425,7 +418,7 @@ unsigned char spcutil_handle_input(HelmButtonList *list)
   }
   if (g_space_mouse_double_click || g_space_mouse_active) {
     if (hit != 0) {
-      if (INT(g_game_clock) > hit->next_click) {
+      if (*(int *)&g_game_clock > hit->next_click) {
         if (hit->sound != 0) {
           units_control_audio(hit->sound,1,8,0,shiploop_get_sound_volume());
         }
@@ -442,15 +435,15 @@ unsigned char spcutil_handle_input(HelmButtonList *list)
           hit->on_release(hit->control);
         }
         if (hit->kind == 5) {
-          INT(g_space_init_mode) = util_control_get_value(hit->control);
+          *(int *)&g_space_init_mode = util_control_get_value(hit->control);
           leave = 1;
         }
         if (hit->kind == 1) {
-          hit->next_click = INT(g_game_clock) + 0x48;
+          hit->next_click = *(int *)&g_game_clock + 0x48;
         }
-        if (INT(g_space_init_mode) == 4) {
+        if (*(int *)&g_space_init_mode == 4) {
           if (hit->kind == 1) {
-            hit->next_click = INT(g_game_clock) + 0x24;
+            hit->next_click = *(int *)&g_game_clock + 0x24;
           }
         }
         g_space_mouse_double_click_armed = g_space_mouse_double_click = 0;
@@ -499,7 +492,7 @@ unsigned char spcutil_handle_input(HelmButtonList *list)
             leave = 1;
             break;
           case 1:
-            if (*(int *)&g_combat_state->player == 0 || *(int *)(*(int *)&g_combat_state->player + 0x24) != 0) {
+            if (g_combat_state->player == 0 || g_combat_state->player->destroyed != 0) {
               g_space_mode = 0x1fe;
               g_reactor_warning_active = 1;
               leave = 1;
@@ -527,7 +520,7 @@ unsigned char spcutil_handle_input(HelmButtonList *list)
                 leave = 1;
               }
               else if ((result & 0xfe) == 0xfe) {
-                INT(g_space_mode) = result;
+                *(int *)&g_space_mode = result;
                 g_reactor_warning_active = 1;
                 leave = 1;
               }
@@ -621,7 +614,7 @@ unsigned char spcutil_init_panels(void)
   g_space_env->lights = (PanelLight *)&g_space_panel_lights;
   g_space_env->buttons = (PanelButton *)&g_space_panel_buttons;
   g_space_env->scanner_rows = (PanelTextRow *)&g_scanner_row_table;
-  g_space_env->gauges = (PanelGauge *)&g_space_panel_gauges;
+  g_space_env->gauges = (StatusGauge *)&g_space_panel_gauges;
   g_space_env->unused_80 = 0;
   g_space_env->tabs = (PanelTab *)&g_space_panel_tabs;
   g_space_env->pictures = (PanelPicture *)&g_space_panel_pictures;
@@ -796,8 +789,8 @@ unsigned char spcutil_init_panels(void)
   }
   g_space_env->scanner->frame = g_space_env->art[95];
   g_space_env->scanner->grid = g_space_env->art[96];
-  if (((g_combat_state != (Combat *)0x0) && (*(int *)&g_combat_state->player != 0))) {
-    g_space_env->scanner->combat_picture = *(void **)&g_combat_state->player;
+  if (((g_combat_state != (Combat *)0x0) && (g_combat_state->player != 0))) {
+    g_space_env->scanner->combat_picture = g_combat_state->player;
   }
   else {
     g_space_env->scanner->combat_picture = 0;
@@ -957,9 +950,9 @@ int spcutil_ship_at_mouse(int mouse)
   int x;
   int y;
 
-  for (i = 0; (uint)i < *(uint *)g_combat_state; i++) {
-    x = *(int *)(((SpaceShipList *)g_combat_state)->ships[i] + 0x71c);
-    y = *(int *)(((SpaceShipList *)g_combat_state)->ships[i] + 0x720);
+  for (i = 0; (uint)i < g_combat_state->ship_count; i++) {
+    x = ((Combat *)g_combat_state)->ships[i]->marker_x;
+    y = ((Combat *)g_combat_state)->ships[i]->marker_y;
     if (x - 8 < *(int *)(mouse + 0xc) && *(int *)(mouse + 0xc) < x + 8 && y - 8 < *(int *)(mouse + 0x10) && *(int *)(mouse + 0x10) < y + 8) {
       return i;
     }

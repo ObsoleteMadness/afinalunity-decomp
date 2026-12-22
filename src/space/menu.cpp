@@ -81,7 +81,7 @@ extern undefined1 g_tactic_unlocked;  /**< DOS 0x210d95 */
 
 /** Selected menu item, 0xffffffff = none. [inf] (DOS 0x1680f0) */
 extern undefined4 g_menu_selected;  /**< DOS 0x1680f0 */
-void menu_scale_model(int object,float scale);
+void menu_scale_model(Object3D *object,float scale);
 void menu_rebuild_list(void);
 
 int angle_atan2(float a, float b);
@@ -95,16 +95,16 @@ void menu_draw_list(void);
 
 /** @brief Advances a rotating space object and triggers the docking/pickup movie when the player ship nears it.
  *  @note [asm] DOS VA 0x9677d, 463 bytes. */
-void menu_update_pickup(int obj)
+void menu_update_pickup(CombatShip *obj)
 {
   undefined1 movie_name[16];
 
-  if (*(int *)(obj + 0x7cc) <= (int)g_game_clock) {
-    *(int *)(obj + 0x7cc) = g_game_clock + 0x12;
-    *(int *)(obj + 0x150) += 0x10;
-    if (vec_distance((float *)(obj + 300), (float *)(*(int *)&g_combat_state->player + 300)) < *(double *)&g_menu_threshold) {
-      int player = *(int *)&g_combat_state->player;
-      if (*(int *)(player + 0x24) == 0) {
+  if (obj->tactics_tick <= (int)g_game_clock) {
+    obj->tactics_tick = g_game_clock + 0x12;
+    obj->angles[0] += 0x10;
+    if (vec_distance(obj->position, g_combat_state->player->position) < *(double *)&g_menu_threshold) {
+      CombatShip *player = g_combat_state->player;
+      if (player->destroyed == 0) {
         sounds_fade(2, 2);
         movie_filename_by_id(0x13, movie_name);
         movie_play(movie_name);
@@ -116,19 +116,19 @@ void menu_update_pickup(int obj)
         screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
         g_space_redraw = 1;
         damage_modify_system(0, 0x100e, 1);
-        *(float *)(player + 300) = *(float *)(obj + 300) + (*(float *)&g_menu_offset);
-        *(float *)(player + 0x130) = *(float *)(obj + 0x130);
-        *(float *)(player + 0x134) = *(float *)(obj + 0x134);
-        *(undefined1 *)(player + 0x1c4) = 0;
-        *(undefined4 *)(player + 0x144) = 0;
-        *(undefined4 *)(player + 0x148) = 0;
-        *(undefined4 *)(player + 0x14c) = 0;
-        *(undefined4 *)(player + 0x150) = 0;
-        *(undefined4 *)(player + 0x154) = 0;
-        *(undefined4 *)(player + 0x158) = 0;
-        *(undefined4 *)(player + 0x16c) = 0;
-        memset((void *)(player + 0x1c8), 0, 0x2d0);
-        camera_cut_to(*(undefined4 *)&g_combat_state->player, 0);
+        player->position[0] = obj->position[0] + (*(float *)&g_menu_offset);
+        player->position[1] = obj->position[1];
+        player->position[2] = obj->position[2];
+        player->has_waypoint = 0;
+        player->angle_deltas[0] = 0;
+        player->angle_deltas[1] = 0;
+        player->angle_deltas[2] = 0;
+        player->angles[0] = 0;
+        player->angles[1] = 0;
+        player->angles[2] = 0;
+        player->steering.throttle = 0.0f;
+        memset((void *)player->trail, 0, 0x2d0);
+        camera_cut_to(g_combat_state->player, 0);
       }
     }
   }
@@ -156,10 +156,10 @@ void menu_draw_target_arrow(void)
 
   yaw_neg = 0;
   pitch_neg = 0;
-  if (*(int *)&g_combat_state->target != 0) {
+  if (g_combat_state->target != 0) {
     if (g_space_menu_enabled) {
-      player_pos = (float *)(*(int *)&g_combat_state->player + 300);
-      target_pos = (float *)(*(int *)&g_combat_state->target + 300);
+      player_pos = g_combat_state->player->position;
+      target_pos = g_combat_state->target->position;
       diff[0] = target_pos[0] - player_pos[0];
       diff[1] = player_pos[2] - target_pos[2];
       diff[2] = target_pos[1] - player_pos[1];
@@ -224,18 +224,18 @@ void menu_draw_target_arrow(void)
 /** @brief Scales all vertices of an object's model.
  *  @note Mac TrekGame.ppc: 0x14646c.
  *  @note DOS VA 0x96c73, 150 bytes. */
-void menu_scale_model(int object,float scale)
+void menu_scale_model(Object3D *object,float scale)
 
 {
-  int model;
+  Model *model;
   int *part;
   float *vertex;
   int vertex_index;
   int part_index;
   
-  model = *(int *)(*(int *)(object + 0x18) + 8);
-  for (part_index = 0; part_index < *(int *)(model + 4); part_index++) {
-    part = (int *)(*(int *)(model + 8) + part_index * 0x2c);
+  model = object->lods->model;
+  for (part_index = 0; part_index < model->count; part_index++) {
+    part = &model->polys[part_index].count;
     for (vertex_index = 0; vertex_index < *part; vertex_index++) {
       vertex = (float *)(part[3] + vertex_index * 0xc);
       *vertex = *vertex * scale;
@@ -558,8 +558,6 @@ void menu_draw_list(void)
   }
 }
 
-#define MENU_I(p, off)  (*(int *)((char *)(p) + (off)))
-#define MENU_B(p, off)  (*(char *)((char *)(p) + (off)))
 
 /** @brief Engage commands of the combat UI: 0 stop, 1 engage, 2 pause, 3 resume.
  *  @note [asm] DOS VA 0x97545, 613 bytes. */
@@ -571,35 +569,35 @@ void exit_engage_command(undefined4 cmd)
   case 0:
     if (g_menu_engage_pending != 0)
       break;
-    engage_button = MENU_I(MENU_I(g_space_env, 0x58), 0xcec);
+    engage_button = *(int *)((char *)(*(int *)((char *)g_space_env + 0x58)) + 0xcec);
     if (g_space_init_mode == 4 && g_ui_mode == 7) {
-      screen_draw_image_clipped((MENU_I(engage_button, 0x18) >> 1) + MENU_I(engage_button, 8), (MENU_I(engage_button, 0x1c) >> 1) + MENU_I(engage_button, 0xc), MENU_I(engage_button, 0x38));
-      screen_mark_dirty(MENU_I(engage_button, 8), MENU_I(engage_button, 0xc) + -1, MENU_I(engage_button, 0x10), MENU_I(engage_button, 0x14));
+      screen_draw_image_clipped((*(int *)((char *)engage_button + 0x18) >> 1) + *(int *)((char *)engage_button + 8), (*(int *)((char *)engage_button + 0x1c) >> 1) + *(int *)((char *)engage_button + 0xc), *(int *)((char *)engage_button + 0x38));
+      screen_mark_dirty(*(int *)((char *)engage_button + 8), *(int *)((char *)engage_button + 0xc) + -1, *(int *)((char *)engage_button + 0x10), *(int *)((char *)engage_button + 0x14));
     }
-    MENU_B(engage_button, 1) = 0;
-    MENU_B(*(int *)&g_combat_state->player, 0x554) = 0;
+    *(char *)((char *)engage_button + 1) = 0;
+    g_combat_state->player->autopilot = 0;
     if (g_menu_engage_pending == 0) {
-      if (MENU_I(*(int *)&g_combat_state->player, 0x550) != 0) {
-        tactics_reset(MENU_I(*(int *)&g_combat_state->player, 0x550));
+      if (g_combat_state->player->tactics != 0) {
+        tactics_reset(g_combat_state->player->tactics);
       }
     }
-    MENU_I(*(int *)&g_combat_state->player, 0x160) = 0;
-    MENU_I(*(int *)&g_combat_state->player, 0x164) = 0;
-    MENU_I(*(int *)&g_combat_state->player, 0x168) = 0;
+    g_combat_state->player->steering.axis[0] = 0.0f;
+    g_combat_state->player->steering.axis[1] = 0.0f;
+    g_combat_state->player->steering.axis[2] = 0.0f;
     break;
   case 1:
     if (g_menu_engage_pending != 0)
       break;
-    engage_button = MENU_I(MENU_I(g_space_env, 0x58), 0xcec);
+    engage_button = *(int *)((char *)(*(int *)((char *)g_space_env + 0x58)) + 0xcec);
     if (g_space_init_mode == 4 && g_ui_mode == 7) {
-      screen_draw_image_clipped((MENU_I(engage_button, 0x18) >> 1) + MENU_I(engage_button, 8), (MENU_I(engage_button, 0x1c) >> 1) + MENU_I(engage_button, 0xc), MENU_I(engage_button, 0x3c));
-      screen_mark_dirty(MENU_I(engage_button, 8), MENU_I(engage_button, 0xc) + -1, MENU_I(engage_button, 0x10), MENU_I(engage_button, 0x14));
+      screen_draw_image_clipped((*(int *)((char *)engage_button + 0x18) >> 1) + *(int *)((char *)engage_button + 8), (*(int *)((char *)engage_button + 0x1c) >> 1) + *(int *)((char *)engage_button + 0xc), *(int *)((char *)engage_button + 0x3c));
+      screen_mark_dirty(*(int *)((char *)engage_button + 8), *(int *)((char *)engage_button + 0xc) + -1, *(int *)((char *)engage_button + 0x10), *(int *)((char *)engage_button + 0x14));
     }
-    MENU_B(engage_button, 1) = 1;
-    MENU_B(*(int *)&g_combat_state->player, 0x554) = 1;
+    *(char *)((char *)engage_button + 1) = 1;
+    g_combat_state->player->autopilot = 1;
     if (g_menu_engage_pending == 0) {
-      if (MENU_I(*(int *)&g_combat_state->player, 0x550) != 0) {
-        tactics_reset(MENU_I(*(int *)&g_combat_state->player, 0x550));
+      if (g_combat_state->player->tactics != 0) {
+        tactics_reset(g_combat_state->player->tactics);
       }
     }
     break;
@@ -609,7 +607,7 @@ void exit_engage_command(undefined4 cmd)
   case 3:
     if (*(char *)&g_tactic_unlocked != '\0') {
       if (g_alert_level == 4) {
-        tactics_delegate(MENU_I(*(int *)&g_combat_state->player, 0x550));
+        tactics_delegate(g_combat_state->player->tactics);
       }
     }
     g_menu_engage_pending = 0;
@@ -642,15 +640,15 @@ void exit_reset(void)
 
   for (i = 0; i < 7; i++) {
     button = (*(MenuButtonSlot **)(g_space_env + 0x58))[i + 0x1e].control;
-    MENU_I(button, 4) = 0;
-    MENU_I(button, 0x44) = 0xffffffff;
-    MENU_B(button, 1) = 0;
-    MENU_I(button, 0x40) = 0;
-    MENU_I(button, 0x4c) = 0;
-    MENU_I(button, 0x48) = 0xffffffff;
+    *(int *)((char *)button + 4) = 0;
+    *(int *)((char *)button + 0x44) = 0xffffffff;
+    *(char *)((char *)button + 1) = 0;
+    *(int *)((char *)button + 0x40) = 0;
+    *(int *)((char *)button + 0x4c) = 0;
+    *(int *)((char *)button + 0x48) = 0xffffffff;
   }
   if (g_menu_items != 0 && g_menu_list != 0) {
-    for (node = (void *)g_menu_items; node != 0; node = (void *)MENU_I(node, 8)) {
+    for (node = (void *)g_menu_items; node != 0; node = (void *)*(int *)((char *)node + 8)) {
       rec = (int *)*(int *)node;
       *rec = 0;
       rec[1] = 0;

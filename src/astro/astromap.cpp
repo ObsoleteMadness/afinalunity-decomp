@@ -332,7 +332,7 @@ void astromap_free_images(Menu *images)
     entry = *node;
     mem_free(*(undefined4 *)(entry + 0x10),"..\\astro\\astromap.cpp",0xcb);
   }
-  Menu::lists_free(images,mem_free);
+  lists_free(images,mem_free);
 }
 
 /** A rendered star, planet, or moon and its position on the system map. */
@@ -486,11 +486,11 @@ Menu *astromap_build_system_images(AstroSystem *system)
       }
       image->position.x += planet_position.x;
       image->position.y += planet_position.y;
-      image->radius = astromap_body_radii[(*(int *)((char *)moon + 0x1f) >> 24)];
+      image->radius = astromap_body_radii[moon->size];
       int moon_radius_variation = (int)crt_rand() % 500;
       moon_radius_variation += 750;
       image->radius = image->radius * moon_radius_variation / 1000;
-      astro_set_globe_kind(&g_globe_gen_params, *(int *)((char *)moon + 0x1f) >> 24);
+      astro_set_globe_kind(&g_globe_gen_params, moon->size);
       astro_set_globe_system(&g_globe_gen_params, (short)((moon->picture & 0xf00) >> 8));
       astro_set_globe_picture(&g_globe_gen_params, (short)(((unsigned short)moon->picture) & 0xff));
       g_globe_gen_params = 1;

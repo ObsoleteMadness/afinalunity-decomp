@@ -98,29 +98,29 @@ unsigned char flight_smooth_value(float *history, float maxSpeed, float target)
 
 /** @brief Updates engine power draw from current speed ratio for Enterprise or other ships.
  *  @note [asm] DOS VA 0x8dcb5, 207 bytes. */
-void flight_update_engine_draw(int ship)
+void flight_update_engine_draw(CombatShip *ship)
 {
-  int sysTable;
+  EngineeringUnit *sysTable;
   float speedRatio;
 
-  speedRatio = *(float *)(ship + 0x194) / *(float *)(ship + 0x1ac);
-  sysTable = *(int *)(*(int *)(ship + 0x564) + 0x20);
-  if (*(int *)(ship + 0x15) >> 0x18 == 2) {
-    *(int *)(sysTable + 0x11f8) = (int)((*(int *)(sysTable + 0x11e4) * 0.025) * speedRatio);
-    *(int *)(sysTable + 0x1294) = (int)((*(int *)(sysTable + 0x1280) * 0.025) * speedRatio);
-    *(int *)(sysTable + 0x1330) = (int)((*(int *)(sysTable + 0x131c) * 0.025) * speedRatio);
+  speedRatio = ship->speed / ship->default_speed;
+  sysTable = ship->systems->units;
+  if (ship->ship_class == 2) {
+    sysTable[29].drain_rate = (int)((sysTable[29].max_power * 0.025) * speedRatio);
+    sysTable[30].drain_rate = (int)((sysTable[30].max_power * 0.025) * speedRatio);
+    sysTable[31].drain_rate = (int)((sysTable[31].max_power * 0.025) * speedRatio);
   }
   else {
-    *(int *)(sysTable + 0xa0c) = (int)((*(int *)(sysTable + 0x9f8) * 0.025) * speedRatio);
+    sysTable[16].drain_rate = (int)((sysTable[16].max_power * 0.025) * speedRatio);
   }
 }
 
 /** @brief Recomputes a ship's effective maximum speed from engine and reactor output.
  *  @note [asm] DOS VA 0x8dd84, 705 bytes. */
-void flight_update_max_speed(int ship)
+void flight_update_max_speed(CombatShip *ship)
 {
-  int powerTable;
-  int sysTable;
+  ShipPower *powerTable;
+  EngineeringUnit *sysTable;
   float engine1;
   float engine2;
   float engine3;
@@ -128,37 +128,37 @@ void flight_update_max_speed(int ship)
   float reactor2;
   float scale;
 
-  sysTable = *(int *)(*(int *)(ship + 0x564) + 0x20);
-  powerTable = *(int *)(ship + 0x564) + 0x58;
-  if (*(int *)(ship + 0x15) >> 0x18 == 2) {
-    engine1 = ((float)*(int *)(sysTable + 0x11dc) / (float)*(int *)(sysTable + 0x11e4)) * 0.5;
-    engine2 = ((float)*(int *)(sysTable + 0x1278) / (float)*(int *)(sysTable + 0x1280)) * 0.25;
-    engine3 = ((float)*(int *)(sysTable + 0x1314) / (float)*(int *)(sysTable + 0x131c)) * 0.25;
-    reactor1 = ((float)*(int *)(sysTable + 0x144c) / (float)*(int *)(sysTable + 0x1454)) * 0.25;
+  sysTable = ship->systems->units;
+  powerTable = &ship->systems->power;
+  if (ship->ship_class == 2) {
+    engine1 = ((float)sysTable[29].power / (float)sysTable[29].max_power) * 0.5;
+    engine2 = ((float)sysTable[30].power / (float)sysTable[30].max_power) * 0.25;
+    engine3 = ((float)sysTable[31].power / (float)sysTable[31].max_power) * 0.25;
+    reactor1 = ((float)sysTable[33].power / (float)sysTable[33].max_power) * 0.25;
     reactor1 += 0.65f;
-    reactor1 *= *(int *)(powerTable + 0x14) / 100.0;
-    reactor2 = ((float)*(int *)(sysTable + 0x14e8) / (float)*(int *)(sysTable + 0x14f0)) * 0.1;
-    reactor2 *= *(int *)(powerTable + 0x30) / 100.0;
+    reactor1 *= powerTable->reactors[0].override_level / 100.0;
+    reactor2 = ((float)sysTable[34].power / (float)sysTable[34].max_power) * 0.1;
+    reactor2 *= powerTable->reactors[1].override_level / 100.0;
     scale = ((engine1 + engine2 + engine3) * 1.2) * (reactor1 + reactor2);
     scale = (scale < 1.0) ? scale : 1.0;
     if (!scale && (engine1 + engine2 + engine3) > 0.0f) {
       scale = 0.15f;
     }
-    *(float *)(ship + 0x1a8) = scale * *(float *)(ship + 0x1ac);
+    ship->max_speed = scale * ship->default_speed;
   }
   else {
-    engine1 = ((float)*(int *)(sysTable + 0x9f0) / (float)*(int *)(sysTable + 0x9f8)) * 0.85;
-    engine2 = ((float)*(int *)(sysTable + 0x954) / (float)*(int *)(sysTable + 0x95c)) * 0.15;
-    reactor1 = ((float)*(int *)(sysTable + 0xb28) / (float)*(int *)(sysTable + 0xb30)) * 0.75;
-    reactor1 *= *(int *)(powerTable + 0x14) / 100.0;
-    reactor2 = ((float)*(int *)(sysTable + 0xbc4) / (float)*(int *)(sysTable + 0xbcc)) * 0.25;
-    reactor2 *= *(int *)(powerTable + 0x30) / 100.0;
+    engine1 = ((float)sysTable[16].power / (float)sysTable[16].max_power) * 0.85;
+    engine2 = ((float)sysTable[15].power / (float)sysTable[15].max_power) * 0.15;
+    reactor1 = ((float)sysTable[18].power / (float)sysTable[18].max_power) * 0.75;
+    reactor1 *= powerTable->reactors[0].override_level / 100.0;
+    reactor2 = ((float)sysTable[19].power / (float)sysTable[19].max_power) * 0.25;
+    reactor2 *= powerTable->reactors[1].override_level / 100.0;
     scale = ((engine1 + engine2) * 1.2) * (reactor1 + reactor2);
     scale = (scale < 1.0) ? scale : 1.0;
     if (!scale && (engine1 + engine2) > 0.0f) {
       scale = 0.15f;
     }
-    *(float *)(ship + 0x1a8) = scale * *(float *)(ship + 0x1ac);
+    ship->max_speed = scale * ship->default_speed;
   }
 }
 
@@ -260,7 +260,7 @@ void flight_apply_rotation(int ship)
 
 /** @brief Checks whether two ships are within collision/proximity thresholds.
  *  @note [asm] DOS VA 0x8e5a1, 800 bytes. */
-undefined1 flight_ships_too_close(int ship1, int ship2)
+undefined1 flight_ships_too_close(CombatShip *ship1, CombatShip *ship2)
 {
   FlightVec3 relVel;
   FlightVec3 next2;
@@ -270,40 +270,40 @@ undefined1 flight_ships_too_close(int ship1, int ship2)
   float threshold;
   float dist;
 
-  if (*(int *)(ship2 + 0x24) != 0 || ((*(unsigned int *)(ship2 + 0x28) & 0x80) ? 1 : 0)) {
+  if (ship2->destroyed != 0 || ((ship2->flags & 0x80) ? 1 : 0)) {
     return 0;
   }
-  dist = vec_distance((float *)(ship1 + 0x12c), (float *)(ship2 + 0x12c));
+  dist = vec_distance(ship1->position, ship2->position);
   if (dist > 8000.0) {
     return 0;
   }
-  if (FLIGHT_ABS(*(float *)(ship1 + 0x194)) < 2.0 && FLIGHT_ABS(*(float *)(ship2 + 0x194)) < 2.0) {
-    if (*(float *)(ship2 + 0x2c) + *(float *)(ship1 + 0x2c) < dist) {
+  if (FLIGHT_ABS(ship1->speed) < 2.0 && FLIGHT_ABS(ship2->speed) < 2.0) {
+    if (ship2->radius + ship1->radius < dist) {
       return 0;
     }
   }
-  pos1 = *(FlightVec3 *)(ship1 + 0x12c);
-  next1 = *(FlightVec3 *)(ship1 + 0x12c);
-  pos2 = *(FlightVec3 *)(ship2 + 0x12c);
-  next2 = *(FlightVec3 *)(ship2 + 0x12c);
-  next1.x += *(float *)(ship1 + 0x138);
-  next1.y += *(float *)(ship1 + 0x13c);
-  next1.z += *(float *)(ship1 + 0x140);
-  next2.x += *(float *)(ship2 + 0x138);
-  next2.y += *(float *)(ship2 + 0x13c);
-  next2.z += *(float *)(ship2 + 0x140);
-  threshold = FLIGHT_MAX(vec_length((float *)(ship2 + 0x138)), vec_length((float *)(ship1 + 0x138)));
+  pos1 = *(FlightVec3 *)ship1->position;
+  next1 = *(FlightVec3 *)ship1->position;
+  pos2 = *(FlightVec3 *)ship2->position;
+  next2 = *(FlightVec3 *)ship2->position;
+  next1.x += ship1->velocity[0];
+  next1.y += ship1->velocity[1];
+  next1.z += ship1->velocity[2];
+  next2.x += ship2->velocity[0];
+  next2.y += ship2->velocity[1];
+  next2.z += ship2->velocity[2];
+  threshold = FLIGHT_MAX(vec_length(ship2->velocity), vec_length(ship1->velocity));
   threshold = threshold * 4.5;
-  threshold += FLIGHT_MAX(*(float *)(ship2 + 0x2c), *(float *)(ship1 + 0x2c));
+  threshold += FLIGHT_MAX(ship2->radius, ship1->radius);
   if (camera_within_distance(&pos1, &pos2, threshold)) {
     return 1;
   }
   if (camera_within_distance(&next1, &next2, threshold)) {
     return 1;
   }
-  relVel.x = *(float *)(ship1 + 0x138) - *(float *)(ship2 + 0x138);
-  relVel.y = *(float *)(ship1 + 0x13c) - *(float *)(ship2 + 0x13c);
-  relVel.z = *(float *)(ship1 + 0x140) - *(float *)(ship2 + 0x140);
+  relVel.x = ship1->velocity[0] - ship2->velocity[0];
+  relVel.y = ship1->velocity[1] - ship2->velocity[1];
+  relVel.z = ship1->velocity[2] - ship2->velocity[2];
   if (camera_within_distance(&pos1, &pos2, vec_length(&relVel) * 4.0)) {
     return 1;
   }
@@ -312,7 +312,7 @@ undefined1 flight_ships_too_close(int ship1, int ship2)
 
 /** @brief Validates warp prerequisites and executes the warp jump sequence (or reports failure).
  *  @note [asm] DOS VA 0x8e8c1, 1639 bytes. */
-void flight_combined_reactor_output(int ship)
+void flight_combined_reactor_output(CombatShip *ship)
 {
   int warpBlocked;
   char movieName[16];
@@ -329,17 +329,17 @@ void flight_combined_reactor_output(int ship)
   Sprite *spr2 = 0;
   Sprite *spr1 = 0;
   Sprite *spr3 = 0;
-  int shipData;
+  SHIPUNIT *shipData;
   Menu *pal;
 
-  if (*(int *)(ship + 0x15) >> 0x18 == 2) {
+  if (ship->ship_class == 2) {
     isEnterprise = 1;
   }
-  shipData = *(int *)(ship + 0x564);
-  if (*(int *)(ship + 0x24) != 0) {
+  shipData = ship->systems;
+  if (ship->destroyed != 0) {
     failed = 1;
   }
-  if (*(unsigned int *)(ship + 0x2a) & 0x10) {
+  if (ship->flags & 0x100000) {
     warpBlocked = 1;
   }
   else {
@@ -368,8 +368,8 @@ void flight_combined_reactor_output(int ship)
       failed = 1;
     }
   }
-  nacelle1 = *(int *)(*(int *)(shipData + 0x20) + 0x10a4);
-  nacelle2 = *(int *)(*(int *)(shipData + 0x20) + 0x1140);
+  nacelle1 = shipData->units[27].power;
+  nacelle2 = shipData->units[28].power;
   if (nacelle1 < 200 || nacelle2 < 200) {
     failed = 1;
   }
@@ -379,12 +379,12 @@ void flight_combined_reactor_output(int ship)
       if (isEnterprise) {
         audio_cue_schedule(0x81, 0x123, 0);
         audio_cue_schedule(0x82, 0x246, 1);
-        scanner_add_message(*(int *)(ship + 0x1c), "Warp engage failed.");
+        scanner_add_message(ship->slot, "Warp engage failed.");
         if (reactorPct < 50) {
-          scanner_add_message(*(int *)(ship + 0x1c), "Combined reactor output inadequate.");
+          scanner_add_message(ship->slot, "Combined reactor output inadequate.");
         }
         if (drivePct < 50) {
-          scanner_add_message(*(int *)(ship + 0x1c), "Combined drive output inadequate.");
+          scanner_add_message(ship->slot, "Combined drive output inadequate.");
         }
       }
     }
@@ -423,28 +423,28 @@ void flight_combined_reactor_output(int ship)
   delete spr3;
   delete spr2;
   delete spr1;
-  if (*(int *)&g_combat_state->warp_marker != 0) {
-    g_vmstate->teamLead = *(Object **)&g_combat_state->warp_marker;
+  if (g_combat_state->warp_marker != 0) {
+    g_vmstate->teamLead = g_combat_state->warp_marker;
   }
   {
     FlightVec3 warpOffset;
 
-    vec_from_angles(&warpOffset, (float)(warpDist + (warpDist >> 2)), *(int *)(ship + 0x150), *(int *)(ship + 0x154));
-    *(float *)(ship + 0x12c) += warpOffset.x;
-    *(float *)(ship + 0x130) += warpOffset.y;
-    *(float *)(ship + 0x134) += warpOffset.z;
-    *(int *)(*(int *)(shipData + 0x20) + 0x13b0) = 0;
-    *(int *)(*(int *)(shipData + 0x20) + 0x14e8) = 0;
-    *(int *)(*(int *)(shipData + 0x20) + 0x144c) = 0;
-    *(int *)(*(int *)(shipData + 0x20) + 0x10a4) = 0;
-    *(int *)(*(int *)(shipData + 0x20) + 0x1140) = 0;
+    vec_from_angles(&warpOffset, (float)(warpDist + (warpDist >> 2)), (int)ship->angles[0], (int)ship->angles[1]);
+    ship->position[0] += warpOffset.x;
+    ship->position[1] += warpOffset.y;
+    ship->position[2] += warpOffset.z;
+    shipData->units[32].power = 0;
+    shipData->units[34].power = 0;
+    shipData->units[33].power = 0;
+    shipData->units[27].power = 0;
+    shipData->units[28].power = 0;
     cpputils_clear_screen(0);
     cpputils_show_picture("spc00a.pic", 0x61);
     screen_mark_dirty(0, 0, 0x27f, 0x1df);
     g_viewscr_trigger_arg = 0xffffffff;
     g_space_redraw = 1;
-    if (*(unsigned int *)g_combat_state > 1) {
-      for (i = 1; i < *(unsigned int *)g_combat_state; i++) {
+    if (g_combat_state->ship_count > 1) {
+      for (i = 1; i < g_combat_state->ship_count; i++) {
         float dist = vec_distance(((FlightCombat *)g_combat_state)->ships[i]->pos, ((FlightCombat *)g_combat_state)->ships[0]->pos);
         if (dist < 110000.0f) {
           escapedAll = 0;

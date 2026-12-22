@@ -31,7 +31,7 @@ extern undefined4 g_space_env;  /**< DOS 0x1896a4 */
 extern undefined4 g_engineering_env;  /**< DOS 0x1896a0 */
 
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
-extern undefined4 g_player_ship;  /**< DOS 0x1896a8 */
+extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
 
 /** Data directory prefix prepended to sttng.zip, MISC\ and VOICE\ resource paths. [dec] (DOS 0x1895f0) */
 extern undefined1 g_cd_path;  /**< DOS 0x1895f0 */
@@ -168,7 +168,7 @@ void startup_init(void)
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\main\\sttng.cpp", 0x1ab);
     sttng_fatal_error(0, "Couldn\'t create space combat.", config_error_exit_code());
   }
-  g_player_ship = (int)gl_ship_create(0);
+  g_player_ship = gl_ship_create(0);
   if (g_player_ship == 0) {
     mono_print("%s\n", "Couldn\'t create the enterprise engineering systems.\n");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\main\\sttng.cpp", 0x1b0);

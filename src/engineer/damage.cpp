@@ -24,50 +24,13 @@ extern undefined4 g_frame_ticks;  /**< DOS 0x210e10 */
 extern undefined1 g_unit_damage_deadlines;  /**< DOS 0x210b14 */
 
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
-extern undefined4 g_player_ship;  /**< DOS 0x1896a8 */
+extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
 
 extern "C" int crt_sprintf(char *dst, const char *fmt, ...);
 void units_control_audio(char *name, int a, int b, unsigned char c, undefined4 d);
 
-/** A damage target in the engineering section table, including its shield or unit condition. */
-struct DamageSection {
-  char name[0x20];
-  int kind;
-  byte reserved_24[12];
-  int shield_power;
-  int shield_reserve;
-  byte reserved_38[0x28];
-  int accumulated_damage;
-  byte reserved_64[8];
-  int minimum_damage;
-  int damage_capacity;
-  byte reserved_74[0x10];
-  int damage_absorption;
-  int *paired_state;
-  byte reserved_8c[0x10];
-};
 
-/** Ship scene state used for shield feedback and damage animation. */
-struct ShieldHitShip {
-  byte reserved_00[0x15];
-  byte reserved_15[3];
-  signed char player_ship_kind;
-  byte reserved_19[3];
-  int scanner_channel;
-  byte reserved_20[0xa8];
-  int camera_flags;
-  byte reserved_cc[0x50];
-  int *damage_effects;
-};
 
-/** Engineering state linking the shield sections to their damageable units. */
-struct ShieldHitEngineering {
-  byte reserved_00[0x20];
-  DamageSection *sections;
-  unsigned section_count;
-  int *unit_lists[9];
-  ShieldHitShip *ship;
-};
 
 /** Scratch values used while applying a hit and reporting its effects. */
 struct ShieldHitState {
@@ -80,25 +43,24 @@ struct ShieldHitState {
   unsigned section_index;
   int scanner_delay;
   unsigned shield_index;
-  DamageSection *shield;
-  DamageSection *feedback_unit;
-  DamageSection *damaged_unit;
+  EngineeringUnit *shield;
+  EngineeringUnit *feedback_unit;
+  EngineeringUnit *damaged_unit;
   Menu *units;
   int reserved_14;
   int shield_number;
   int unit_group;
-  ShieldHitShip *ship;
+  CombatShip *ship;
   char play_audio;
 };
 
 /** Shield damage working record referenced from the damage module. [inf] (DOS 0x210af4) */
 extern int shield_scanner_deadlines[];  /**< DOS 0x210af4 */
 
-#define shield_engineering ((ShieldHitEngineering *)engineering_address)
 
 /** @brief Absorbs a hit with the selected shield and distributes any damage that gets through.
  *  @note DOS VA 0x6d830, 1735 bytes. */
-void damage_apply_beam_hit(int engineering_address, int shield_number, int hit_power)
+void damage_apply_beam_hit(SHIPUNIT *engineering_address, int shield_number, int hit_power)
 {
   ShieldHitState state;
 
@@ -110,8 +72,8 @@ void damage_apply_beam_hit(int engineering_address, int shield_number, int hit_p
   state.reserved_14 = 0;
   state.shield_number = 0;
   state.play_audio = 0;
-  state.ship = shield_engineering->ship;
-  if ((*(int *)((char *)state.ship + 0x15) >> 24) == 2) {
+  state.ship = engineering_address->ship;
+  if (state.ship->ship_class == 2) {
     if (*(volatile int *)&g_game_clock & 1)
       sound_cue_play(0x12, 1);
     else
@@ -119,7 +81,7 @@ void damage_apply_beam_hit(int engineering_address, int shield_number, int hit_p
     state.play_audio = 1;
   }
 
-  g_scanner_channel = state.ship->scanner_channel;
+  g_scanner_channel = state.ship->slot;
   if ((int)(shield_scanner_deadlines[g_scanner_channel] - g_game_clock) > 0)
     state.scanner_delay = shield_scanner_deadlines[g_scanner_channel] - g_game_clock;
   else
@@ -127,10 +89,10 @@ void damage_apply_beam_hit(int engineering_address, int shield_number, int hit_p
   if (state.scanner_delay > 0x110d)
     shield_scanner_deadlines[g_scanner_channel] = g_game_clock;
 
-  for (state.section_index = 0; state.section_index < shield_engineering->section_count; state.section_index++) {
-    if (shield_engineering->sections[state.section_index].kind == 7) {
+  for (state.section_index = 0; state.section_index < engineering_address->unit_count; state.section_index++) {
+    if (engineering_address->units[state.section_index].type == 7) {
       if (state.shield_number == shield_number) {
-        state.shield = &shield_engineering->sections[state.section_index];
+        state.shield = &engineering_address->units[state.section_index];
         state.shield_index = state.section_index;
         break;
       }
@@ -139,31 +101,31 @@ void damage_apply_beam_hit(int engineering_address, int shield_number, int hit_p
   }
 
   if (state.shield) {
-    if (state.shield->shield_power >= 40 || state.shield->shield_power < (hit_power >> 1)) {
-    if (state.shield->shield_power >= hit_power) {
-      state.shield->shield_power -= hit_power;
+    if (state.shield->power >= 40 || state.shield->power < (hit_power >> 1)) {
+    if (state.shield->power >= hit_power) {
+      state.shield->power -= hit_power;
       if (state.play_audio)
         sound_cue_play(0x7e, 1);
       if (shield_scanner_deadlines[g_scanner_channel] < (int)g_game_clock) {
         crt_sprintf(state.message, "Shield %s holding at %4.2f", state.shield->name,
-                     (double)state.shield->shield_power / *(double *)&g_shield_power_divisor);
+                     (double)state.shield->power / *(double *)&g_shield_power_divisor);
         scanner_add_message(g_scanner_channel, state.message);
         shield_scanner_deadlines[g_scanner_channel] = g_game_clock + 0x369;
       }
-      if ((int)util_random_below(100) < damage_leak_chance(0, state.shield->shield_power)) {
-        state.units = (Menu *)units_filter_by_zone(shield_engineering->unit_lists[state.shield_index], 0);
-        state.feedback_unit = (DamageSection *)damage_unit_concussion(state.units);
+      if ((int)util_random_below(100) < damage_leak_chance(0, state.shield->power)) {
+        state.units = (Menu *)units_filter_by_zone(engineering_address->zones[state.shield_index], 0);
+        state.feedback_unit = damage_unit_concussion(state.units);
         if (state.feedback_unit && state.play_audio)
-          damage_play_unit_alert((int)state.feedback_unit);
-        camera_request((int)state.ship, 3, state.ship->camera_flags | 0x8000);
+          damage_play_unit_alert(state.feedback_unit);
+        camera_request((int)state.ship, 3, (int)state.ship->view_flags | 0x8000);
       } else if (state.play_audio) {
         sound_cue_play(0x31, 0);
       }
-      ai_ship_reports((int)state.ship);
+      ai_ship_reports(state.ship);
     } else {
       fx_explosion_start((int)state.ship);
       if (state.ship->damage_effects)
-        fx_apply_damage_texture((int)state.ship, util_random_below(*state.ship->damage_effects - 1));
+        fx_apply_damage_texture(state.ship, util_random_below(state.ship->damage_effects->count - 1));
       if (state.play_audio) {
         if (*(volatile int *)&g_game_clock & 1)
           units_control_audio("hullhit1.mac", 2, 8, 1, shiploop_get_sound_volume());
@@ -171,9 +133,9 @@ void damage_apply_beam_hit(int engineering_address, int shield_number, int hit_p
           units_control_audio("hullhit2.mac", 2, 8, 1, shiploop_get_sound_volume());
       }
 
-      hit_power -= state.shield->shield_power;
-      state.shield->shield_power = 0;
-      state.shield->shield_reserve = 0;
+      hit_power -= state.shield->power;
+      state.shield->power = 0;
+      state.shield->power_setting = 0;
       if (shield_scanner_deadlines[g_scanner_channel] < (int)g_game_clock) {
         crt_sprintf(state.message, "Shield %s penetrated.", state.shield->name);
         scanner_add_message(g_scanner_channel, state.message);
@@ -182,7 +144,7 @@ void damage_apply_beam_hit(int engineering_address, int shield_number, int hit_p
 
       state.unit_group = 0;
       do {
-        state.units = (Menu *)units_filter_by_zone(shield_engineering->unit_lists[state.shield_index], state.unit_group);
+        state.units = (Menu *)units_filter_by_zone(engineering_address->zones[state.shield_index], state.unit_group);
         if (state.units) {
           if (0x123 / (int)g_frame_ticks > 30)
             state.decay_limit = 30;
@@ -205,29 +167,29 @@ void damage_apply_beam_hit(int engineering_address, int shield_number, int hit_p
           if (hit_power <= 0)
             break;
 
-          state.damaged_unit = (DamageSection *)units_pick_random_target(state.units);
+          state.damaged_unit = units_pick_random_target(state.units);
           if (state.damaged_unit) {
             state.damage_amount = (int)(((int)(util_random_below(state.damaged_unit->damage_capacity) +
-                util_random_below(state.damaged_unit->damage_capacity) + util_random_below(state.damaged_unit->damage_capacity)) / 3) * (double)((int)((double)hit_power / (state.damaged_unit->damage_absorption * 2)) >> 1));
+                util_random_below(state.damaged_unit->damage_capacity) + util_random_below(state.damaged_unit->damage_capacity)) / 3) * (double)((int)((double)hit_power / (state.damaged_unit->weight * 2)) >> 1));
             if (state.damage_amount < state.damaged_unit->minimum_damage)
               state.damage_amount = state.damaged_unit->minimum_damage;
             if (state.damage_amount > state.damaged_unit->damage_capacity)
               state.damage_amount = state.damaged_unit->damage_capacity;
             crt_sprintf(state.message, "Unit %s damaged", state.damaged_unit->name);
             scanner_add_message(g_scanner_channel, state.message);
-            camera_request((int)shield_engineering->ship, 3, state.ship->camera_flags | 0x8000);
-            state.damaged_unit->accumulated_damage += state.damage_amount;
-            if (state.damaged_unit->accumulated_damage > state.damaged_unit->damage_capacity)
-              state.damaged_unit->accumulated_damage = state.damaged_unit->damage_capacity;
-            state.damaged_unit->shield_power = 0;
-            hit_power -= state.damaged_unit->damage_absorption;
-            state.damaged_unit->damage_absorption = 1;
-            if (state.damaged_unit->paired_state) {
-              state.damaged_unit->paired_state[0] = 0;
-              state.damaged_unit->paired_state[1] = 0;
+            camera_request((int)engineering_address->ship, 3, (int)state.ship->view_flags | 0x8000);
+            state.damaged_unit->damage += state.damage_amount;
+            if (state.damaged_unit->damage > state.damaged_unit->damage_capacity)
+              state.damaged_unit->damage = state.damaged_unit->damage_capacity;
+            state.damaged_unit->power = 0;
+            hit_power -= state.damaged_unit->weight;
+            state.damaged_unit->weight = 1;
+            if (state.damaged_unit->power_gauge) {
+              state.damaged_unit->power_gauge->value = 0;
+              state.damaged_unit->power_gauge->shown_value = 0;
             }
             if (state.play_audio)
-              damage_play_unit_alert((int)state.damaged_unit);
+              damage_play_unit_alert(state.damaged_unit);
           }
           lists_free(state.units, 0);
           state.units = 0;
@@ -236,27 +198,26 @@ void damage_apply_beam_hit(int engineering_address, int shield_number, int hit_p
       } while (hit_power > 0 && state.unit_group < 4);
       if (hit_power > 0)
         damage_roll_system_failures(engineering_address, 1);
-      ai_ship_reports((int)state.ship);
+      ai_ship_reports(state.ship);
     }
     }
   }
 }
-#undef shield_engineering
 
 /** @brief Apply a photon torpedo hit to a ship shield, handling repulsion, penetration, and deck/unit damage.
  *  @note [asm] DOS VA 0x6def7, 1659 bytes. */
-void damage_apply_torpedo_hit(int ship_ptr, int shield_num, undefined4 unused_arg)
+void damage_apply_torpedo_hit(SHIPUNIT *ship_ptr, int shield_num, undefined4 unused_arg)
 {
   char msg_buf[80];
   uint unit_idx;
   int found_shields;
   uint shield_idx;
   int shield_unit;
-  int hit_unit;
+  EngineeringUnit *hit_unit;
   int unused_14;
-  int concussed_unit;
+  EngineeringUnit *concussed_unit;
   Menu *slot_list;
-  int ship_obj;
+  CombatShip *ship_obj;
   signed char is_player;
 
   shield_unit = 0;
@@ -267,17 +228,17 @@ void damage_apply_torpedo_hit(int ship_ptr, int shield_num, undefined4 unused_ar
   concussed_unit = 0;
   slot_list = (Menu *)0x0;
   is_player = 0;
-  ship_obj = *(int *)(ship_ptr + 0x4c);
-  if ((*(int *)(ship_obj + 0x15) >> 0x18) == 2) {
+  ship_obj = ship_ptr->ship;
+  if (ship_obj->ship_class == 2) {
     sound_cue_play(0x12, 1);
     is_player = 1;
   }
-  g_scanner_channel = *(int *)(ship_obj + 0x1c);
+  g_scanner_channel = ship_obj->slot;
   found_shields = 0;
-  for (unit_idx = 0; unit_idx < *(uint *)(ship_ptr + 0x24); unit_idx++) {
-    if (*(int *)(*(int *)(ship_ptr + 0x20) + unit_idx * 0x9c + 0x20) == 7) {
+  for (unit_idx = 0; unit_idx < ship_ptr->unit_count; unit_idx++) {
+    if (ship_ptr->units[unit_idx].type == 7) {
       if (found_shields == shield_num) {
-        shield_unit = *(int *)(ship_ptr + 0x20) + unit_idx * 0x9c;
+        shield_unit = (int)&ship_ptr->units[unit_idx];
         shield_idx = unit_idx;
         break;
       }
@@ -298,8 +259,8 @@ void damage_apply_torpedo_hit(int ship_ptr, int shield_num, undefined4 unused_ar
     if (*(int *)(shield_unit + 0x70) * 2 < *(int *)(shield_unit + 0x60)) {
       roll += 0x19;
     }
-    if (*(int *)(ship_obj + 0x11c) != 0) {
-      fx_apply_damage_texture(ship_obj, util_random_below(**(int **)(ship_obj + 0x11c) - 1));
+    if (ship_obj->damage_effects != 0) {
+      fx_apply_damage_texture(ship_obj, util_random_below(ship_obj->damage_effects->count - 1));
     }
     if (is_player) {
       if (*(volatile int *)&g_game_clock & 1) {
@@ -310,9 +271,9 @@ void damage_apply_torpedo_hit(int ship_ptr, int shield_num, undefined4 unused_ar
     }
     int deck_group;
     if (*(int *)(shield_unit + 0x60) >= *(int *)(shield_unit + 0x70) - 5 &&
-        ((0.0f < *(float *)(ship_obj + 0x194)) ? *(float *)(ship_obj + 0x194) : -*(float *)(ship_obj + 0x194)) < 1.0) {
+        ((0.0f < ship_obj->speed) ? ship_obj->speed : -ship_obj->speed) < 1.0) {
       if (roll < 0x32) {
-        camera_request(ship_obj, 2, *(uint *)(ship_obj + 200) | 0x40000);
+        camera_request(ship_obj, 2, ship_obj->view_flags | 0x40000);
         fx_ship_destroyed(ship_obj);
         ai_ship_reports(ship_obj);
         return;
@@ -321,7 +282,7 @@ void damage_apply_torpedo_hit(int ship_ptr, int shield_num, undefined4 unused_ar
       deck_group = 0;
       crt_sprintf(msg_buf, "Photon penetration of deck %d.", util_random_below(8));
       scanner_add_message(g_scanner_channel, msg_buf);
-      slot_list = (Menu *)units_filter_by_zone(*(undefined4 *)(shield_idx * 4 + ship_ptr + 0x28), deck_group);
+      slot_list = (Menu *)units_filter_by_zone(ship_ptr->zones[shield_idx], deck_group);
       concussed_unit = damage_unit_concussion(slot_list);
       if (concussed_unit != 0 && is_player) {
         damage_play_unit_alert(concussed_unit);
@@ -330,12 +291,12 @@ void damage_apply_torpedo_hit(int ship_ptr, int shield_num, undefined4 unused_ar
       deck_group = 1;
       crt_sprintf(msg_buf, "Photon penetration of deck %d.", util_random_below(8) + 8);
       scanner_add_message(g_scanner_channel, msg_buf);
-      slot_list = (Menu *)units_filter_by_zone(*(undefined4 *)(shield_idx * 4 + ship_ptr + 0x28), 0);
+      slot_list = (Menu *)units_filter_by_zone(ship_ptr->zones[shield_idx], 0);
       concussed_unit = damage_unit_concussion(slot_list);
       if (concussed_unit != 0 && is_player) {
         damage_play_unit_alert(concussed_unit);
       }
-      slot_list = (Menu *)units_filter_by_zone(*(undefined4 *)(shield_idx * 4 + ship_ptr + 0x28), deck_group);
+      slot_list = (Menu *)units_filter_by_zone(ship_ptr->zones[shield_idx], deck_group);
       concussed_unit = damage_unit_concussion(slot_list);
       if (concussed_unit != 0 && is_player) {
         damage_play_unit_alert(concussed_unit);
@@ -344,7 +305,7 @@ void damage_apply_torpedo_hit(int ship_ptr, int shield_num, undefined4 unused_ar
       deck_group = 2;
       crt_sprintf(msg_buf, "Photon penetration of deck %d.", util_random_below(8) + 0x10);
       scanner_add_message(g_scanner_channel, msg_buf);
-      slot_list = (Menu *)units_filter_by_zone(*(undefined4 *)(shield_idx * 4 + ship_ptr + 0x28), deck_group);
+      slot_list = (Menu *)units_filter_by_zone(ship_ptr->zones[shield_idx], deck_group);
       concussed_unit = damage_unit_concussion(slot_list);
       if (concussed_unit != 0 && is_player) {
         damage_play_unit_alert(concussed_unit);
@@ -353,7 +314,7 @@ void damage_apply_torpedo_hit(int ship_ptr, int shield_num, undefined4 unused_ar
       scanner_add_message(g_scanner_channel, "Photon penetration of ship core.");
       damage_roll_system_failures(ship_ptr, 0);
     }
-    slot_list = (Menu *)units_filter_by_zone(*(undefined4 *)(shield_idx * 4 + ship_ptr + 0x28), deck_group);
+    slot_list = (Menu *)units_filter_by_zone(ship_ptr->zones[shield_idx], deck_group);
     if (slot_list == (Menu *)0x0) {
       ai_ship_reports(ship_obj);
       return;
@@ -370,17 +331,17 @@ void damage_apply_torpedo_hit(int ship_ptr, int shield_num, undefined4 unused_ar
       return;
     }
     if (roll < 0x3c) {
-      *(undefined4 *)(hit_unit + 0x60) = *(undefined4 *)(hit_unit + 0x70);
-      *(undefined4 *)(hit_unit + 0x30) = 0;
+      hit_unit->damage = hit_unit->damage_capacity;
+      hit_unit->power = 0;
     } else {
-      *(int *)(hit_unit + 0x60) += (int)(util_random_below(*(undefined4 *)(hit_unit + 0x70)) +
-                                         util_random_below(*(undefined4 *)(hit_unit + 0x70)) +
-                                         util_random_below(*(undefined4 *)(hit_unit + 0x70))) / 3;
-      *(undefined4 *)(hit_unit + 0x30) = 0;
+      hit_unit->damage += (int)(util_random_below((unsigned long)hit_unit->damage_capacity) +
+                                         util_random_below((unsigned long)hit_unit->damage_capacity) +
+                                         util_random_below((unsigned long)hit_unit->damage_capacity)) / 3;
+      hit_unit->power = 0;
     }
     crt_sprintf(msg_buf, "Unit %s damaged by photon blast.", hit_unit);
     scanner_add_message(g_scanner_channel, msg_buf);
-    camera_request(ship_obj, 3, *(uint *)(ship_obj + 200) | 0x8000);
+    camera_request(ship_obj, 3, ship_obj->view_flags | 0x8000);
   } else {
     *(int *)(shield_unit + 0x30) -= 0x19;
     if (*(int *)(&g_unit_damage_deadlines + g_scanner_channel * 4) < (int)g_game_clock) {
@@ -401,28 +362,28 @@ void damage_apply_torpedo_hit(int ship_ptr, int shield_num, undefined4 unused_ar
 
 /** @brief Apply concussion damage to a secondary unit from a torpedo blast.
  *  @note [asm] DOS VA 0x6e572, 222 bytes. */
-int damage_unit_concussion(Menu *slot)
+EngineeringUnit *damage_unit_concussion(Menu *slot)
 {
-  int unit;
+  EngineeringUnit *unit;
   int amount;
   char msg_buf[80];
 
   unit = units_pick_random_target(slot);
-  if (unit == 0 || *(int *)(unit + 0x20) == 10) {
+  if (unit == 0 || unit->type == 10) {
     return 0;
   }
-  amount = *(int *)(unit + 0x6c);
+  amount = unit->minimum_damage;
   amount += util_random_below(amount);
-  *(int *)(unit + 0x60) += amount;
-  *(undefined4 *)(unit + 0x30) = 0;
-  if (*(int *)(unit + 0x88) != 0) {
-    **(undefined4 **)(unit + 0x88) = 0;
-    *(undefined4 *)(*(int *)(unit + 0x88) + 4) = 0;
+  unit->damage += amount;
+  unit->power = 0;
+  if (unit->power_gauge != 0) {
+    unit->power_gauge->value = 0;
+    unit->power_gauge->shown_value = 0;
   }
   crt_sprintf(msg_buf, "Unit %s damaged by concussion.", unit);
   scanner_add_message(g_scanner_channel, msg_buf);
-  if (*(int *)(unit + 0x60) > *(int *)(unit + 0x70)) {
-    *(undefined4 *)(unit + 0x60) = *(undefined4 *)(unit + 0x70);
+  if (unit->damage > unit->damage_capacity) {
+    unit->damage = unit->damage_capacity;
   }
   return unit;
 }
@@ -430,14 +391,14 @@ int damage_unit_concussion(Menu *slot)
 /** @brief Roll for catastrophic system failures (shields, phasers, all systems, reactors, or destruction).
  *  @note Mac TrekGame.ppc: 0x123004.
  *  @note [asm] DOS VA 0x6e650, 1617 bytes. */
-void damage_roll_system_failures(int ship_ptr, int check_fps)
+void damage_roll_system_failures(SHIPUNIT *ship_ptr, int check_fps)
 {
-  int ship_obj;
+  CombatShip *ship_obj;
   int unit;
   uint unit_idx;
   bool is_player = false;
 
-  ship_obj = *(int *)(ship_ptr + 0x4c);
+  ship_obj = ship_ptr->ship;
   if (ship_ptr == g_player_ship) {
     is_player = true;
   }
@@ -451,14 +412,14 @@ void damage_roll_system_failures(int ship_ptr, int check_fps)
   }
   if ((int)util_random_below(100) < 0x14) {
     scanner_add_message(g_scanner_channel, "Shields temporarily offline");
-    camera_request(*(undefined4 *)(ship_ptr + 0x4c), 3, *(uint *)(ship_obj + 200) | 0x8000);
+    camera_request(ship_ptr->ship, 3, ship_obj->view_flags | 0x8000);
     if (is_player) {
       sound_cue_play(0x32, 0);
     } else {
       sound_cue_play(0x37, 0);
     }
-    for (unit_idx = 0; unit_idx < *(uint *)(ship_ptr + 0x24); unit_idx++) {
-      unit = *(int *)(ship_ptr + 0x20) + unit_idx * 0x9c;
+    for (unit_idx = 0; unit_idx < ship_ptr->unit_count; unit_idx++) {
+      unit = (int)&ship_ptr->units[unit_idx];
       if (*(int *)(unit + 0x20) == 7) {
         *(undefined4 *)(unit + 0x30) = 0;
         *(undefined4 *)(unit + 0x34) = 0;
@@ -474,14 +435,14 @@ void damage_roll_system_failures(int ship_ptr, int check_fps)
   }
   if ((int)util_random_below(100) < 0x14) {
     scanner_add_message(g_scanner_channel, "Phasers offline");
-    for (unit_idx = 0; unit_idx < *(uint *)(ship_ptr + 0x24); unit_idx++) {
-      unit = *(int *)(ship_ptr + 0x20) + unit_idx * 0x9c;
+    for (unit_idx = 0; unit_idx < ship_ptr->unit_count; unit_idx++) {
+      unit = (int)&ship_ptr->units[unit_idx];
       if (*(int *)(unit + 0x20) == 1) {
         *(undefined4 *)(unit + 0x30) = 0;
         *(undefined4 *)(unit + 0x34) = 0;
         *(undefined4 *)(unit + 0x60) = *(undefined4 *)(unit + 0x70);
-        if (*(int *)(ship_obj + 0x11c) != 0) {
-          fx_apply_damage_texture(ship_obj, util_random_below(**(int **)(ship_obj + 0x11c) - 1));
+        if (ship_obj->damage_effects != 0) {
+          fx_apply_damage_texture(ship_obj, util_random_below(ship_obj->damage_effects->count - 1));
         }
         if (*(int *)(unit + 0x88) != 0) {
           **(undefined4 **)(unit + 0x88) = 0;
@@ -495,18 +456,18 @@ void damage_roll_system_failures(int ship_ptr, int check_fps)
   }
   if ((int)util_random_below(100) < 0xf) {
     scanner_add_message(g_scanner_channel, "All major systems offline");
-    camera_request(*(undefined4 *)(ship_ptr + 0x4c), 3, *(uint *)(ship_obj + 200) | 0x8000);
+    camera_request(ship_ptr->ship, 3, ship_obj->view_flags | 0x8000);
     if (is_player) {
       sound_cue_play(0x33, 1);
       sound_cue_queue(0x34, 1);
     } else {
       sound_cue_play(0x36, 0);
     }
-    for (unit_idx = 0; unit_idx < *(uint *)(ship_ptr + 0x24); unit_idx++) {
-      unit = *(int *)(ship_ptr + 0x20) + unit_idx * 0x9c;
-      if (*(int *)(ship_obj + 0x11c) != 0) {
-        fx_apply_damage_texture(ship_obj, util_random_below(**(int **)(ship_obj + 0x11c) - 1));
-        fx_apply_damage_texture(ship_obj, util_random_below(**(int **)(ship_obj + 0x11c) - 1));
+    for (unit_idx = 0; unit_idx < ship_ptr->unit_count; unit_idx++) {
+      unit = (int)&ship_ptr->units[unit_idx];
+      if (ship_obj->damage_effects != 0) {
+        fx_apply_damage_texture(ship_obj, util_random_below(ship_obj->damage_effects->count - 1));
+        fx_apply_damage_texture(ship_obj, util_random_below(ship_obj->damage_effects->count - 1));
       }
       if (*(int *)(unit + 0x20) != 0xd && *(int *)(unit + 0x20) != 6 &&
           *(int *)(unit + 0x20) != 5 && *(int *)(unit + 0x20) != 3 &&
@@ -531,11 +492,11 @@ void damage_roll_system_failures(int ship_ptr, int check_fps)
   }
   if ((int)util_random_below(100) < 0x14) {
     scanner_add_message(g_scanner_channel, "Warp reactor down");
-    camera_request(*(undefined4 *)(ship_ptr + 0x4c), 3, *(uint *)(ship_obj + 200) | 0x8000);
-    if (*(int *)(ship_ptr + 0x50) == 2) {
-      unit = *(int *)(ship_ptr + 0x20) + 0x14b8;
+    camera_request(ship_ptr->ship, 3, ship_obj->view_flags | 0x8000);
+    if (ship_ptr->ship_class == 2) {
+      unit = (int)&ship_ptr->units[34];
     } else {
-      unit = *(int *)(ship_ptr + 0x20) + 0xb94;
+      unit = (int)&ship_ptr->units[19];
     }
     *(undefined4 *)(unit + 0x30) = 0;
     *(undefined4 *)(unit + 0x34) = 0;
@@ -550,11 +511,11 @@ void damage_roll_system_failures(int ship_ptr, int check_fps)
   }
   if ((int)util_random_below(100) < 0x14) {
     scanner_add_message(g_scanner_channel, "Fusion reactor down");
-    camera_request(*(undefined4 *)(ship_ptr + 0x4c), 3, *(uint *)(ship_obj + 200) | 0x8000);
-    if (*(int *)(ship_ptr + 0x50) == 2) {
-      unit = *(int *)(ship_ptr + 0x20) + 0x141c;
+    camera_request(ship_ptr->ship, 3, ship_obj->view_flags | 0x8000);
+    if (ship_ptr->ship_class == 2) {
+      unit = (int)&ship_ptr->units[33];
     } else {
-      unit = *(int *)(ship_ptr + 0x20) + 0xaf8;
+      unit = (int)&ship_ptr->units[18];
     }
     *(undefined4 *)(unit + 0x30) = 0;
     *(undefined4 *)(unit + 0x34) = 0;
@@ -568,7 +529,7 @@ void damage_roll_system_failures(int ship_ptr, int check_fps)
     }
   }
   if ((int)util_random_below(100) < 0xf) {
-    camera_request(ship_obj, 2, *(uint *)(ship_obj + 200) | 0x40000);
+    camera_request(ship_obj, 2, ship_obj->view_flags | 0x40000);
     fx_ship_destroyed(ship_obj);
   }
   ai_ship_reports(ship_obj);
@@ -597,39 +558,39 @@ int damage_leak_chance(unsigned int mode, int value)
 
 /** @brief Apply a damage modification command to all units of a ship system type (or wildcard 0x100e).
  *  @note [asm] DOS VA 0x6ed42, 481 bytes. */
-void damage_modify_system(int ship_ptr, int system_type, int cmd)
+void damage_modify_system(SHIPUNIT *ship_ptr, int system_type, int cmd)
 {
   uint unit_idx;
-  char *units;
+  EngineeringUnit *units;
 
   if (ship_ptr == 0) {
     ship_ptr = g_player_ship;
   }
-  units = *(char **)(ship_ptr + 0x20);
+  units = ship_ptr->units;
   if ((system_type > 0 && system_type < 0xe) || system_type == 0x100e) {
     if ((cmd & 0xf00) != 0) {
       for (unit_idx = 0; unit_idx < 0x23; unit_idx++) {
-        if (*(int *)(unit_idx * 0x9c + units + 0x20) == system_type || system_type == 0x100e) {
-          *(int *)(unit_idx * 0x9c + units + 0x60) = cmd & 0xff;
-          *(int *)(unit_idx * 0x9c + units + 0x30) = 0;
+        if (units[unit_idx].type == system_type || system_type == 0x100e) {
+          units[unit_idx].damage = cmd & 0xff;
+          units[unit_idx].power = 0;
         }
       }
     } else {
       for (unit_idx = 0; unit_idx < 0x23; unit_idx++) {
-        if (*(int *)(unit_idx * 0x9c + units + 0x20) == system_type || system_type == 0x100e) {
-          *(int *)(unit_idx * 0x9c + units + 0x30) = 0;
+        if (units[unit_idx].type == system_type || system_type == 0x100e) {
+          units[unit_idx].power = 0;
           switch (cmd) {
           case 1:
-            *(int *)(unit_idx * 0x9c + units + 0x60) = 0;
+            units[unit_idx].damage = 0;
             break;
           case 2:
-            *(int *)(unit_idx * 0x9c + units + 0x60) = *(int *)(unit_idx * 0x9c + units + 0x70);
+            units[unit_idx].damage = units[unit_idx].damage_capacity;
             break;
           case 3:
-            *(int *)(unit_idx * 0x9c + units + 0x60) += (int)((float)*(int *)(unit_idx * 0x9c + units + 0x70) * 3.0f);
+            units[unit_idx].damage += (int)((float)units[unit_idx].damage_capacity * 3.0f);
             break;
           case 4:
-            *(int *)(unit_idx * 0x9c + units + 0x60) -= (int)((float)*(int *)(unit_idx * 0x9c + units + 0x70) * 3.0f);
+            units[unit_idx].damage -= (int)((float)units[unit_idx].damage_capacity * 3.0f);
             break;
           }
         }
@@ -644,10 +605,10 @@ void damage_modify_system(int ship_ptr, int system_type, int cmd)
 
 /** @brief Compute average damage across all ship units of a given system type.
  *  @note [asm] DOS VA 0x6ef23, 201 bytes. */
-int damage_get_system_average(int ship_ptr, int system_type)
+int damage_get_system_average(SHIPUNIT *ship_ptr, int system_type)
 {
   uint unit_idx;
-  int units;
+  EngineeringUnit *units;
   int match_count;
   int damage_sum;
   int avg_damage;
@@ -658,16 +619,16 @@ int damage_get_system_average(int ship_ptr, int system_type)
   if (ship_ptr == 0) {
     ship_ptr = g_player_ship;
   }
-  units = *(int *)(ship_ptr + 0x20);
+  units = ship_ptr->units;
   if (system_type == 0x100e) {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n",
                "Cannot perform DamageGetSystem using wildcard system.\n",
                "..\\engineer\\damage.cpp", 0x477);
   }
-  for (unit_idx = 0; unit_idx < *(uint *)(ship_ptr + 0x24); unit_idx++) {
-    if (*(int *)(unit_idx * 0x9c + units + 0x20) == system_type) {
+  for (unit_idx = 0; unit_idx < ship_ptr->unit_count; unit_idx++) {
+    if (units[unit_idx].type == system_type) {
       match_count++;
-      damage_sum += *(int *)(unit_idx * 0x9c + units + 0x60);
+      damage_sum += units[unit_idx].damage;
     }
   }
   if (match_count != 0) {
@@ -678,17 +639,17 @@ int damage_get_system_average(int ship_ptr, int system_type)
 
 /** @brief Apply debug or scripted damage modification command to a ship unit.
  *  @note [asm] DOS VA 0x6efec, 269 bytes. */
-void damage_apply_command(int ship_ptr, int unit_idx, int cmd)
+void damage_apply_command(SHIPUNIT *ship_ptr, int unit_idx, int cmd)
 {
-  char *units;
+  EngineeringUnit *units;
   char *unit;
 
   if (ship_ptr == 0) {
     ship_ptr = g_player_ship;
   }
-  units = *(char **)(ship_ptr + 0x20);
-  unit = units + unit_idx * 0x9c;
-  if (unit_idx > -1 && unit_idx < *(int *)(ship_ptr + 0x24)) {
+  units = ship_ptr->units;
+  unit = (char *)&units[unit_idx];
+  if (unit_idx > -1 && unit_idx < (int)ship_ptr->unit_count) {
     if ((cmd & 0xf00) != 0) {
       *(int *)(unit + 0x60) = (int)((float)*(int *)(unit + 0x70) * (float)(cmd & 0xff));
     } else {
@@ -712,16 +673,16 @@ void damage_apply_command(int ship_ptr, int unit_idx, int cmd)
 
 /** @brief Return the current damage value of a specific unit index on a ship.
  *  @note [asm] DOS VA 0x6f0f9, 120 bytes. */
-undefined4 damage_get_unit_damage(int ship_ptr, int unit_idx)
+undefined4 damage_get_unit_damage(SHIPUNIT *ship_ptr, int unit_idx)
 {
-  char *units;
+  EngineeringUnit *units;
 
   if (ship_ptr == 0) {
     ship_ptr = g_player_ship;
   }
-  units = *(char **)(ship_ptr + 0x20);
-  if (unit_idx > -1 && unit_idx < *(int *)(ship_ptr + 0x24)) {
-    return *(undefined4 *)(unit_idx * 0x9c + units + 0x60);
+  units = ship_ptr->units;
+  if (unit_idx > -1 && unit_idx < (int)ship_ptr->unit_count) {
+    return (unsigned long)units[unit_idx].damage;
   }
   mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n",
              "Invalid unit id for GetUnitDamage()\n",
@@ -731,10 +692,10 @@ undefined4 damage_get_unit_damage(int ship_ptr, int unit_idx)
 
 /** @brief Returns a list of the ship's damaged units; ship 0 is the player's.
  *  @note DOS VA 0x6f171, 128 bytes. */
-Menu * damage_list_damaged_units(int self)
+Menu * damage_list_damaged_units(SHIPUNIT *self)
 
 {
-  int units;
+  EngineeringUnit *units;
   Menu *list;
   uint i;
   
@@ -742,10 +703,10 @@ Menu * damage_list_damaged_units(int self)
   if (self == 0) {
     self = g_player_ship;
   }
-  units = *(int *)(self + 0x20);
-  for (i = 0; i < *(uint *)(self + 0x24); i++) {
-    if (*(int *)(i * 0x9c + units + 0x60) != 0) {
-      list = (Menu *)Menu::lists_push_front(list,i * 0x9c + units);
+  units = self->units;
+  for (i = 0; i < self->unit_count; i++) {
+    if (units[i].damage != 0) {
+      list = (Menu *)lists_push_front(list,units[i].name);
     }
   }
   return list;
@@ -763,7 +724,7 @@ int damage_unit_power_percent(int unit)
 /** @brief Compute overall impulse/propulsion efficiency rating (0..100) for a ship.
  *  @note Mac TrekGame.ppc: 0x1239d0.
  *  @note [asm] DOS VA 0x6f223, 576 bytes. */
-int damage_propulsion_rating(int ship_ptr)
+int damage_propulsion_rating(SHIPUNIT *ship_ptr)
 {
   int reactor_a;
   int reactor_b;
@@ -779,20 +740,20 @@ int damage_propulsion_rating(int ship_ptr)
     ship_ptr = g_player_ship;
   }
   if (ship_ptr == g_player_ship) {
-    reactor_a = damage_unit_power_percent(*(int *)(ship_ptr + 0x20) + 0x14b8);
+    reactor_a = damage_unit_power_percent((int)&ship_ptr->units[34]);
     reactor_a += (reactor_a >> 2) + (reactor_a >> 3);
-    control_a = damage_unit_power_percent(*(int *)(ship_ptr + 0x20) + 0x1074);
-    control_b = damage_unit_power_percent(*(int *)(ship_ptr + 0x20) + 0x1110);
-    reactor_b = damage_unit_power_percent(*(int *)(ship_ptr + 0x20) + 0x141c);
+    control_a = damage_unit_power_percent((int)&ship_ptr->units[27]);
+    control_b = damage_unit_power_percent((int)&ship_ptr->units[28]);
+    reactor_b = damage_unit_power_percent((int)&ship_ptr->units[33]);
     reactor_b += (reactor_b >> 2) + (reactor_b >> 3);
-    engine_a = damage_unit_power_percent(*(int *)(ship_ptr + 0x20) + 0x11ac);
-    engine_b = damage_unit_power_percent(*(int *)(ship_ptr + 0x20) + 0x1248);
-    engine_c = damage_unit_power_percent(*(int *)(ship_ptr + 0x20) + 0x12e4);
+    engine_a = damage_unit_power_percent((int)&ship_ptr->units[29]);
+    engine_b = damage_unit_power_percent((int)&ship_ptr->units[30]);
+    engine_c = damage_unit_power_percent((int)&ship_ptr->units[31]);
   } else {
-    engine_a = engine_b = engine_c = damage_unit_power_percent(*(int *)(ship_ptr + 0x20) + 0x9c0);
-    control_a = control_b = damage_unit_power_percent(*(int *)(ship_ptr + 0x20) + 0x924);
-    reactor_b = damage_unit_power_percent(*(int *)(ship_ptr + 0x20) + 0xaf8);
-    reactor_a = damage_unit_power_percent(*(int *)(ship_ptr + 0x20) + 0xb94);
+    engine_a = engine_b = engine_c = damage_unit_power_percent((int)&ship_ptr->units[16]);
+    control_a = control_b = damage_unit_power_percent((int)&ship_ptr->units[15]);
+    reactor_b = damage_unit_power_percent((int)&ship_ptr->units[18]);
+    reactor_a = damage_unit_power_percent((int)&ship_ptr->units[19]);
   }
   base_rating = ((control_a + control_b >> 1) * reactor_a) / 100;
   base_rating = DMG_MIN(base_rating, 100);
@@ -807,19 +768,19 @@ int damage_propulsion_rating(int ship_ptr)
 /** @brief Compute weighted shield generator efficiency rating for a ship.
  *  @note Mac TrekGame.ppc: 0x123bb8.
  *  @note [asm] DOS VA 0x6f463, 165 bytes. */
-int damage_shield_rating(int ship_ptr)
+int damage_shield_rating(SHIPUNIT *ship_ptr)
 {
   int rating;
 
   if (ship_ptr == 0) {
     ship_ptr = g_player_ship;
   }
-  rating = damage_unit_power_percent(*(int *)(ship_ptr + 0x20) + 0x57c);
+  rating = damage_unit_power_percent((int)&ship_ptr->units[9]);
   rating <<= 2;
-  rating += damage_unit_power_percent(*(int *)(ship_ptr + 0x20) + 0x4e0);
-  rating += damage_unit_power_percent(*(int *)(ship_ptr + 0x20) + 0x618);
-  rating += damage_unit_power_percent(*(int *)(ship_ptr + 0x20) + 0x6b4);
-  rating += damage_unit_power_percent(*(int *)(ship_ptr + 0x20) + 0x750);
+  rating += damage_unit_power_percent((int)&ship_ptr->units[8]);
+  rating += damage_unit_power_percent((int)&ship_ptr->units[10]);
+  rating += damage_unit_power_percent((int)&ship_ptr->units[11]);
+  rating += damage_unit_power_percent((int)&ship_ptr->units[12]);
   rating >>= 3;
   return rating;
 }
@@ -827,7 +788,7 @@ int damage_shield_rating(int ship_ptr)
 /** @brief Compute maximum efficiency across the three primary sensor/bridge units.
  *  @note Mac TrekGame.ppc: 0x123c54.
  *  @note [asm] DOS VA 0x6f508, 177 bytes. */
-int damage_best_computer_core(int ship_ptr)
+int damage_best_computer_core(SHIPUNIT *ship_ptr)
 {
   int u_a;
   int u_b;
@@ -836,9 +797,9 @@ int damage_best_computer_core(int ship_ptr)
   if (ship_ptr == 0) {
     ship_ptr = g_player_ship;
   }
-  u_a = damage_unit_power_percent(*(int *)(ship_ptr + 0x20) + 0xea0);
-  u_b = damage_unit_power_percent(*(int *)(ship_ptr + 0x20) + 0xf3c);
-  u_c = damage_unit_power_percent(*(int *)(ship_ptr + 0x20) + 0xfd8);
+  u_a = damage_unit_power_percent((int)&ship_ptr->units[24]);
+  u_b = damage_unit_power_percent((int)&ship_ptr->units[25]);
+  u_c = damage_unit_power_percent((int)&ship_ptr->units[26]);
   return DMG_MAX(DMG_MAX(u_a, u_b), u_c);
 }
 
@@ -899,10 +860,10 @@ int damage_ship_condition(int engineering)
 /** @brief Play the spoken damage alert voice cue for a damaged ship system unit.
  *  @note Mac TrekGame.ppc: 0x123d10.
  *  @note [asm] DOS VA 0x6f793, 318 bytes. */
-void damage_play_unit_alert(int unit_ptr)
+void damage_play_unit_alert(EngineeringUnit *unit_ptr)
 {
   if (unit_ptr != 0) {
-    switch (*(undefined4 *)(unit_ptr + 0x20)) {
+    switch (unit_ptr->type) {
     case 1:
       sound_cue_play(0x47, 0);
       break;
@@ -942,24 +903,24 @@ void damage_play_unit_alert(int unit_ptr)
 
 /** @brief Returns the power of the first six units (the shields) as a percentage of their maximum.
  *  @note DOS VA 0x6f8d1, 206 bytes. */
-int damage_shield_power_percent(int ship)
+int damage_shield_power_percent(SHIPUNIT *ship)
 {
-  int sys;
+  EngineeringUnit *sys;
   int cur_total;
   int max_total;
-  sys = *(int *)(ship + 0x20);
-  cur_total = *(int *)(sys + 0x30);
-  max_total = *(int *)(sys + 0x38);
-  cur_total += *(int *)(sys + 0x33c);
-  max_total += *(int *)(sys + 0x344);
-  cur_total += *(int *)(sys + 0x2a0);
-  max_total += *(int *)(sys + 0x2a8);
-  cur_total += *(int *)(sys + 0xcc);
-  max_total += *(int *)(sys + 0xd4);
-  cur_total += *(int *)(sys + 0x204);
-  max_total += *(int *)(sys + 0x20c);
-  cur_total += *(int *)(sys + 0x168);
-  max_total += *(int *)(sys + 0x170);
+  sys = ship->units;
+  cur_total = sys->power;
+  max_total = sys->max_power;
+  cur_total += sys[5].power;
+  max_total += sys[5].max_power;
+  cur_total += sys[4].power;
+  max_total += sys[4].max_power;
+  cur_total += sys[1].power;
+  max_total += sys[1].max_power;
+  cur_total += sys[3].power;
+  max_total += sys[3].max_power;
+  cur_total += sys[2].power;
+  max_total += sys[2].max_power;
   if (cur_total == 0)
     return 0;
   return (int)((double)cur_total / (double)max_total * 100.0);
@@ -967,18 +928,18 @@ int damage_shield_power_percent(int ship)
 
 /** @brief Returns the power of units 17-19 (battery, fusion and antimatter reactor of an ordinary ship) as a percentage of their maximum.
  *  @note DOS VA 0x6f99f, 140 bytes. */
-int damage_reactor_power_percent(int ship)
+int damage_reactor_power_percent(SHIPUNIT *ship)
 {
-  int sys;
+  EngineeringUnit *sys;
   int cur_total;
   int max_total;
-  sys = *(int *)(ship + 0x20);
-  cur_total = *(int *)(sys + 0xa8c);
-  max_total = *(int *)(sys + 0xa94);
-  cur_total += *(int *)(sys + 0xb28);
-  max_total += *(int *)(sys + 0xb30);
-  cur_total += *(int *)(sys + 0xbc4);
-  max_total += *(int *)(sys + 0xbcc);
+  sys = ship->units;
+  cur_total = sys[17].power;
+  max_total = sys[17].max_power;
+  cur_total += sys[18].power;
+  max_total += sys[18].max_power;
+  cur_total += sys[19].power;
+  max_total += sys[19].max_power;
   if (cur_total == 0)
     return 0;
   return (int)((double)cur_total / (double)max_total * 100.0);

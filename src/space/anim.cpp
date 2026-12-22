@@ -41,7 +41,7 @@
 extern undefined4 g_engineering_env;  /**< DOS 0x1896a0 */
 
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
-extern undefined4 g_player_ship;  /**< DOS 0x1896a8 */
+extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
 
 /** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
 extern undefined1 g_space_redraw;  /**< DOS 0x210e04 */
@@ -134,7 +134,7 @@ void anim_alert_box_clicked(void);
 
 /** @brief Finds the weakest shield index on a ship (8 shields for player, 2 for enemy).
  *  @note [asm] DOS VA 0x78046, 241 bytes. */
-int anim_weakest_shield(int ship_eng)
+int anim_weakest_shield(SHIPUNIT *ship_eng)
 {
   int section;
   int idx;
@@ -148,7 +148,7 @@ int anim_weakest_shield(int ship_eng)
   }
   if (ship_eng == g_player_ship) {
     for (idx = 0; idx <= 7; idx++) {
-      section = *(int *)(ship_eng + 0x20) + idx * 0x9c;
+      section = (int)&ship_eng->units[idx];
       if (*(int *)(section + 0x30) < min_power) {
         min_power = *(int *)(section + 0x30);
         best_idx = idx;
@@ -156,31 +156,31 @@ int anim_weakest_shield(int ship_eng)
     }
   } else {
     for (idx = 0; idx <= 1; idx++) {
-      section = *(int *)(ship_eng + 0x20) + idx * 0x9c;
+      section = (int)&ship_eng->units[idx];
       if (*(int *)(section + 0x30) < min_power) {
         min_power = *(int *)(section + 0x30);
         best_idx = idx;
       }
     }
   }
-  mono_print("%s is targeting weak shield %s\n", ship_eng, *(char **)(ship_eng + 0x20) + best_idx * 0x9c);
+  mono_print("%s is targeting weak shield %s\n", ship_eng, ship_eng->units[best_idx].name);
   return best_idx;
 }
 
 /** @brief Orients an AI ship to present its strongest shield toward its current target.
  *  @note [asm] DOS VA 0x78137, 230 bytes. */
-void anim_face_strongest_shield(int ship)
+void anim_face_strongest_shield(CombatShip *ship)
 {
-  int target;
+  CombatShip *target;
   float *rot_cmd;
   uint shield_diff;
 
-  target = *(int *)(ship + 0x548);
-  rot_cmd = (float *)(ship + 0x160);
-  if (target != 0 && *(int *)(target + 0x24) == 0 &&
-      (((*(unsigned *)(target + 0x28) & 0x80) != 0) ? 1 : 0) == 0) {
-    shield_diff = anim_strongest_shield(*(undefined4 *)(ship + 0x564));
-    shield_diff ^= texture_ship_side_of_point(ship, target + 300);
+  target = ship->target;
+  rot_cmd = ship->steering.axis;
+  if (target != 0 && target->destroyed == 0 &&
+      (((target->flags & 0x80) != 0) ? 1 : 0) == 0) {
+    shield_diff = anim_strongest_shield(ship->systems);
+    shield_diff ^= texture_ship_side_of_point(ship, target->position);
     if ((shield_diff & 1) != 0) {
       rot_cmd[1] = 75.0f;
     } else {
@@ -201,7 +201,7 @@ void anim_face_strongest_shield(int ship)
 
 /** @brief Finds the strongest shield index on a ship (8 shields for player, 2 for enemy).
  *  @note [asm] DOS VA 0x7821d, 256 bytes. */
-int anim_strongest_shield(int ship_eng)
+int anim_strongest_shield(SHIPUNIT *ship_eng)
 {
   int section;
   int idx;
@@ -215,7 +215,7 @@ int anim_strongest_shield(int ship_eng)
   }
   if (ship_eng == g_player_ship) {
     for (idx = 0; idx <= 7; idx++) {
-      section = *(int *)(ship_eng + 0x20) + idx * 0x9c;
+      section = (int)&ship_eng->units[idx];
       if (*(int *)(section + 0x30) > max_power) {
         max_power = *(int *)(section + 0x30);
         best_idx = idx;
@@ -223,7 +223,7 @@ int anim_strongest_shield(int ship_eng)
     }
   } else {
     for (idx = 0; idx <= 1; idx++) {
-      section = *(int *)(ship_eng + 0x20) + idx * 0x9c;
+      section = (int)&ship_eng->units[idx];
       if (*(int *)(section + 0x30) > max_power) {
         max_power = *(int *)(section + 0x30);
         best_idx = idx;
@@ -233,29 +233,29 @@ int anim_strongest_shield(int ship_eng)
   if (best_idx == -1) {
     return 0;
   }
-  mono_print("%s is projecting strong shield %s\n", ship_eng, *(char **)(ship_eng + 0x20) + best_idx * 0x9c);
+  mono_print("%s is projecting strong shield %s\n", ship_eng, ship_eng->units[best_idx].name);
   return best_idx;
 }
 
 /** @brief Executes the AI "sudden impact" attack maneuver toward a ship's target.
  *  @note [asm] DOS VA 0x7831d, 291 bytes. */
-void anim_sudden_impact(int ship)
+void anim_sudden_impact(CombatShip *ship)
 {
   float dist;
 
   mono_print("%s performing sudden impact.\n", ship);
-  dist = vec_distance((float *)(ship + 300), (float *)(*(int *)(ship + 0x548) + 300));
-  *(float *)(ship + 0x1b8) = *(float *)(*(int *)(ship + 0x548) + 300);
-  *(float *)(ship + 0x1bc) = *(float *)(*(int *)(ship + 0x548) + 0x130);
-  *(float *)(ship + 0x1c0) = *(float *)(*(int *)(ship + 0x548) + 0x134);
-  *(undefined1 *)(ship + 0x1c4) = 1;
+  dist = vec_distance(ship->position, ship->target->position);
+  ship->waypoint[0] = ship->target->position[0];
+  ship->waypoint[1] = ship->target->position[1];
+  ship->waypoint[2] = ship->target->position[2];
+  ship->has_waypoint = 1;
   if (dist > (*(float *)&g_anim_distance_threshold)) {
-    *(undefined4 *)(ship + 400) = 0x43fa0000;
-    weapons_fire_torpedo(ship, 1, 0);
+    ship->desired_speed = 500.0f;
+    weapons_fire_torpedo((int)ship, 1, 0);
   } else {
-    *(undefined4 *)(ship + 400) = 0;
-    if ((((*(unsigned *)(*(int *)(ship + 0x548) + 0x2b) & 8) == 0) ? 1 : 0) != 0) {
-      weapons_fire_torpedo(ship, 1, 0);
+    ship->desired_speed = 0.0f;
+    if ((((ship->target->flags & 0x8000000) == 0) ? 1 : 0) != 0) {
+      weapons_fire_torpedo((int)ship, 1, 0);
       weapons_fire_phasers(ship);
     }
   }
@@ -266,37 +266,36 @@ void anim_sudden_impact(int ship)
  *  Ships without flag 4 (+0x28) take none here.  Failing that, with more than one ship, fall back to the last candidate
  *  (type-2 ships) or the player's ship.  Then tell geoload_select_target the target's id.
  *  @note DOS VA 0x78440 [asm]; fx and geoload call it for the player's ship. */
-void anim_select_target(int ship)
+void anim_select_target(CombatShip *ship)
 {
-  char *other;
-  char *fallback;
+  CombatShip *other;
+  CombatShip *fallback;
   int i;
   char type2;
 
   other = 0;
   fallback = 0;
   type2 = 0;
-  if (*(signed char *)(ship + 0x18) == 2) {
+  if (ship->ship_class == 2) {
     type2 = 1;
   }
-  struct CombatShips { byte pad[0x10]; char *ships[16]; };
-  for (i = 0; i < *(unsigned int *)g_combat_state; i++) {
-    other = ((CombatShips *)g_combat_state)->ships[i];
+  for (i = 0; i < g_combat_state->ship_count; i++) {
+    other = ((Combat *)g_combat_state)->ships[i];
     if (other != 0) {
-      if (other != *(char **)(ship + 0x548)) {
-        if (other != (char *)ship) {
+      if (other != ship->target) {
+        if (other != ship) {
           if (type2) {
             fallback = other;
           }
           else {
-            fallback = *(char **)((char *)g_combat_state + 0xc);
+            fallback = g_combat_state->player;
           }
-          if (((*(int *)(other + 0x2b) & 8) ? 1 : 0) == 0) {
-            if ((((*(int *)(ship + 0x28) & 4) == 0) ? 1 : 0) == 0) {
-              if (vec_distance((float *)(ship + 0x12c), (float *)(other + 0x12c)) <= 18000.0f) {
+          if (((other->flags & 0x8000000) ? 1 : 0) == 0) {
+            if (((((int)ship->flags & 4) == 0) ? 1 : 0) == 0) {
+              if (vec_distance(ship->position, other->position) <= 18000.0f) {
                 if (!texture_ship_is_cloaked(other)) {
-                  if (*(char **)(ship + 0x548) == 0 || *(int *)(other + 0x44) - *(int *)(*(char **)(ship + 0x548) + 0x44) > 0x28) {
-                    *(char **)(ship + 0x548) = other;
+                  if (ship->target == 0 || other->strength - ship->target->strength > 0x28) {
+                    ship->target = other;
                     break;
                   }
                 }
@@ -307,11 +306,11 @@ void anim_select_target(int ship)
       }
     }
   }
-  if (*(char **)(ship + 0x548) == 0 && *(unsigned int *)g_combat_state > 1) {
-    *(char **)(ship + 0x548) = fallback;
+  if (ship->target == 0 && g_combat_state->ship_count > 1) {
+    ship->target = fallback;
   }
-  if (*(char **)(ship + 0x548) != 0) {
-    geoload_select_target(*(int *)(*(char **)(ship + 0x548) + 0x1c));
+  if (ship->target != 0) {
+    geoload_select_target(ship->target->slot);
   }
 }
 
@@ -321,8 +320,8 @@ void anim_tactical_ai_enable(void)
 {
   if (!g_space_resume_requested) {
     if (g_combat_state != (Combat *)0) {
-      if (*(int *)g_combat_state == 2) {
-        if ((*(int *)(*(int *)&g_combat_state->second_ship + 0x15) >> 0x18) == 8) {
+      if ((int)g_combat_state->ship_count == 2) {
+        if (g_combat_state->ships[1]->ship_class == 8) {
           return;
         }
       }
@@ -378,16 +377,16 @@ T3DANIM * anim_load(undefined4 file_name)
     sttng_fatal_error(0,"ERROR! Reading Anim failed.",config_error_exit_code());
   }
   self->data_end = (uint *)((int)self->data + size);
-  *(undefined4 *)&self->frame = 0;
-  *(undefined4 *)&self->next_tick = 0;
-  *(undefined4 *)&self->frame_delay = 0x1e;
+  self->frame = 0;
+  self->next_tick = 0;
+  self->frame_delay = 0x1e;
   if (!(anim_parse_frames(self))) {
     mono_print("%s\n","Parsing Anim failed.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\anim.cpp",0x49);
     sttng_fatal_error(0,"Parsing Anim failed.",config_error_exit_code());
   }
   self->packed = 1;
-  *(undefined4 *)self = 0x53505254;
+  self->tag = 0x53505254;
   return self;
 }
 
@@ -418,7 +417,7 @@ undefined1 anim_parse_frames(T3DANIM *self)
     case 0x434f4d50:
       self->width = *reader++;
       self->height = *reader++;
-      *(uint **)(&self->frames + frame_count * 4) = reader;
+      self->frames[frame_count] = reader;
       cursor = (uint *)((char *)cursor + chunk_size);
       ++frame_count;
       break;
@@ -447,23 +446,23 @@ undefined4 anim_load_resource(undefined4 file_name,SCRIPT *out_size)
 
 /** @brief Validates and frees a 3D animation object and its backing file buffer.
  *  @note [asm] DOS VA 0x789b4, 257 bytes. */
-undefined1 anim_free(int *anim)
+undefined1 anim_free(T3DANIM *anim)
 {
-  if (anim == (int *)0 || *anim != 0x53505254) {
+  if (anim == (T3DANIM *)(int *)0 || anim->tag != 0x53505254) {
     mono_print("%s\n", "Tried to delete a nonexistent Anim!\n");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\anim.cpp", 0xbf);
     sttng_fatal_error(0, "Tried to delete a nonexistent Anim!\n", config_error_exit_code());
     return 0;
   }
-  *anim = 0;
-  if (anim[0x1f] == 0) {
+  anim->tag = 0;
+  if (anim->data == 0) {
     mono_print("%s\n", "Anim file buffer seems corrupt!\n");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\anim.cpp", 199);
     sttng_fatal_error(0, "Anim file buffer seems corrupt!\n", config_error_exit_code());
     return 0;
   }
-  resmgr_free((Menu *)anim[0x1f]);
-  anim[0x1f] = 0;
+  resmgr_free((Menu *)anim->data);
+  anim->data = 0;
   mem_free(anim, "..\\space\\anim.cpp", 0xcf);
   return 1;
 }
@@ -684,9 +683,9 @@ void anim_set_shields(char raise)
   int idx;
   char first_raise;
   int widget_or_sec;
-  int ship_eng;
+  SHIPUNIT *ship_eng;
 
-  ship_eng = *(int *)(*(int *)&g_combat_state->player + 0x564);
+  ship_eng = g_combat_state->player->systems;
   widget_or_sec = *(int *)(*(int *)((*(undefined4 *)&g_space_env) + 0x48) + 0xa4c);
   if (raise != '\0') {
     *(undefined1 *)(widget_or_sec + 1) = 1;
@@ -695,14 +694,14 @@ void anim_set_shields(char raise)
     }
     scanner_add_message(2, "Shields raised to 100%");
     first_raise = 0;
-    if ((((*(unsigned *)(*(int *)&g_combat_state->player + 0x2b) & 4) == 0) ? 1 : 0) != 0) {
+    if ((((g_combat_state->player->flags & 0x4000000) == 0) ? 1 : 0) != 0) {
       if (*(byte *)(g_engineering_env + 0xac)) {
         first_raise = 1;
-        *(byte *)(*(int *)&g_combat_state->player + 0x2b) |= 4;
+        g_combat_state->player->flags |= 0x4000000;
       }
     }
-    for (idx = 0; idx < *(int *)(ship_eng + 0x24); idx++) {
-      int section = *(int *)(ship_eng + 0x20) + idx * 0x9c;
+    for (idx = 0; idx < (int)ship_eng->unit_count; idx++) {
+      int section = (int)&ship_eng->units[idx];
       if (*(int *)(section + 0x20) == 7) {
         if (*(int *)(section + 0x60) == 0) {
           *(undefined4 *)(section + 0x34) = *(undefined4 *)(section + 0x38);
@@ -745,7 +744,7 @@ void anim_set_weapons(char arm)
   int unused_b;
   int unused_c;
   uint flags;
-  int ship_eng;
+  SHIPUNIT *ship_eng;
   int widget;
 
   widget = *(int *)(*(int *)((*(undefined4 *)&g_space_env) + 0x48) + 0xaa0);
@@ -754,11 +753,11 @@ void anim_set_weapons(char arm)
     if (g_space_init_mode == 3 && g_ui_mode == 7) {
       panel_button_draw(widget);
     }
-    ship_eng = *(int *)(*(int *)&g_combat_state->player + 0x564);
-    flags = *(uint *)(*(int *)&g_combat_state->player + 0x28);
+    ship_eng = g_combat_state->player->systems;
+    flags = g_combat_state->player->flags;
     if ((((flags & 0x800000) != 0) ? 1 : 0) != 0 ||
         (((flags & 0x1000000) != 0) ? 1 : 0) != 0 ||
-        *(uint *)g_combat_state <= 1) {
+        g_combat_state->ship_count <= 1) {
       sound_cue_play(0x6b, 0);
       g_weapons_armed = 0;
       *(undefined1 *)(widget + 1) = 0;
@@ -766,8 +765,8 @@ void anim_set_weapons(char arm)
         panel_button_draw(widget);
       }
     } else {
-      for (i = 0; i < *(int *)(ship_eng + 0x24); i++) {
-        int section = *(int *)(ship_eng + 0x20) + i * 0x9c;
+      for (i = 0; i < (int)ship_eng->unit_count; i++) {
+        int section = (int)&ship_eng->units[i];
         if (*(int *)(section + 0x20) == 1 || *(int *)(section + 0x20) == 2) {
           if (*(int *)(section + 0x60) == 0) {
             *(undefined4 *)(section + 0x34) = *(undefined4 *)(section + 0x38);
@@ -777,9 +776,9 @@ void anim_set_weapons(char arm)
         }
       }
       sound_cue_queue(0x1b, 0);
-      if (*(int *)&g_combat_state->target != 0) {
-        if (*(int *)(*(int *)&g_combat_state->target + 0xd0) != 0) {
-          ai_run_battle_script(*(undefined4 *)&g_combat_state->target, 0);
+      if (g_combat_state->target != 0) {
+        if (g_combat_state->target->scripts[0] != 0) {
+          ai_run_battle_script(g_combat_state->target, 0);
         }
       }
     }
@@ -796,7 +795,7 @@ void anim_set_weapons(char arm)
 void anim_fire_phasers(void)
 
 {
-  weapons_fire_phasers(*(undefined4 *)&g_combat_state->player);
+  weapons_fire_phasers(g_combat_state->player);
   return;
 }
 
@@ -805,7 +804,7 @@ void anim_fire_phasers(void)
 void anim_fire_torpedo(void)
 
 {
-  weapons_fire_torpedo(*(undefined4 *)&g_combat_state->player,0,0);
+  weapons_fire_torpedo((int)g_combat_state->player,0,0);
   return;
 }
 
@@ -914,8 +913,8 @@ void anim_engage_menu_item(int button)
       case 1:
         mono_print("Branch %s\n", *(undefined4 *)(item_widget + 0x4c));
         exit_error_unknown_engage(1);
-        tactics_do_user_branch(*(undefined4 *)(*(int *)&g_combat_state->player + 0x550), entry[2]);
-        *(undefined1 *)(*(int *)&g_combat_state->player + 0x554) = 1;
+        tactics_do_user_branch(g_combat_state->player->tactics, entry[2]);
+        g_combat_state->player->autopilot = 1;
         break;
       }
     } else {
@@ -1039,8 +1038,8 @@ void anim_toggle_full_view(undefined4 unused_arg)
       *(undefined1 * )(*(int * )(((*(undefined4 *)&g_space_env) + 0x18) + idx * 0x10) + 0x888) = 1;
       *(undefined1 *)(*(int *)(0x18 + (*(undefined4 *)&g_space_env) + idx * 0x10) + 0x8dc) = 1;
     }
-    for (idx = 0; idx < *(uint *)g_combat_state; idx++) {
-      *(undefined1 *)(*(int *)(idx * 4 + (char *)g_combat_state + 0x10) + 0x711) = 0;
+    for (idx = 0; idx < g_combat_state->ship_count; idx++) {
+      ((Combat *)(idx * 4 + (char *)g_combat_state))->ships[0]->marker_drawn = 0;  /* ships[idx], in the operand order of the original */
     }
     panel_draw((int)&g_space_env->panels[(*(int *)&g_space_init_mode)]);
     screen_mark_dirty(0, 0, 0x27f, 0x1df);
@@ -1055,9 +1054,9 @@ void anim_hail_target(void)
   signed char hailed;
 
   hailed = '\0';
-  if (*(int *)&g_combat_state->target == 0 ||
-      *(int *)(*(int *)&g_combat_state->target + 0x24) != 0 ||
-      (((*(unsigned *)(*(int *)&g_combat_state->target + 0x28) & 0x80) != 0) ? 1 : 0) != 0) {
+  if (g_combat_state->target == 0 ||
+      g_combat_state->target->destroyed != 0 ||
+      (((g_combat_state->target->flags & 0x80) != 0) ? 1 : 0) != 0) {
     sound_cue_play(0x5b, 0);
   } else {
     if ((*(int *)((char *)&g_hail_conversation + 1) >> 0x18) != -1) {
@@ -1068,12 +1067,12 @@ void anim_hail_target(void)
         mono_print("Hail type had been previously set\n");
         hailed = ai_handle_pending_screen();
       }
-    } else if (*(int *)&g_combat_state->target != 0 &&
-               *(int *)(*(int *)&g_combat_state->target + 0xcc) != 0) {
-      if (*(int *)(*(int *)(*(int *)&g_combat_state->target + 0xcc) + 0xd8) != 0) {
+    } else if (g_combat_state->target != 0 &&
+               g_combat_state->target->object != 0) {
+      if (g_combat_state->target->object->useEntries != 0) {
         mono_print("Hail type had been previously set\n");
-        int kind = ai_battle_report_number(*(undefined4 *)&g_combat_state->target);
-        hailed = (signed char)ai_run_ship_script(*(undefined4 *)&g_combat_state->target, kind);
+        int kind = ai_battle_report_number(g_combat_state->target);
+        hailed = (signed char)ai_run_ship_script(g_combat_state->target, kind);
       }
     }
     if (!hailed) {

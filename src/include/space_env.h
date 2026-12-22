@@ -2,6 +2,7 @@
  *  (0x83436), which binds every part to its art. [asm] */
 #ifndef SPACE_ENV_H
 #define SPACE_ENV_H
+#include "combat.h"
 #pragma pack(1)
 
 /** One control of a combat panel. */
@@ -22,7 +23,6 @@ struct CombatPanel {
 struct PanelTextRow { byte reserved_00[0x10]; char *text; };                                      /**< 0x14 bytes */
 struct PanelButton { byte reserved_00[0x38]; void *released, *pressed; };                         /**< 0x40 bytes */
 struct PanelTab { byte state; byte reserved_01[3]; void *released, *pressed; int panel; byte reserved_10[0x30]; };  /**< 0x40 bytes */
-struct PanelGauge { byte reserved_00[0x28]; void *image; int reserved_2c; };                       /**< 0x30 bytes */
 struct PanelPicture { byte reserved_00[0x18]; void *image; };                                     /**< 0x1c bytes */
 struct PanelTabButton { byte reserved_00[0x38]; void *released, *pressed; byte reserved_40[0x18]; };   /**< 0x58 bytes */
 struct PanelCycler { byte reserved_00[0x30]; void *states[3]; int state; };                       /**< 0x40 bytes; three pictures and the one shown (+0x3c) */
@@ -41,7 +41,7 @@ struct SpaceEnv {
     PanelTab *tabs;                /**< +0x7c */
     void *unused_80;
     PanelTextRow *scanner_rows;    /**< +0x84 21 text rows */
-    PanelGauge *gauges;            /**< +0x88 */
+    StatusGauge *gauges;           /**< +0x88 */
     PanelButton *buttons;          /**< +0x8c */
     PanelLight *lights;            /**< +0x90 */
     PanelCycler *cyclers;          /**< +0x94 */

@@ -45,7 +45,7 @@ extern undefined1 g_main_window;  /**< DOS 0x18aa44 */
 extern undefined1 g_sprite_list;  /**< DOS 0x20fa10 */
 
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
-extern undefined4 g_player_ship;  /**< DOS 0x1896a8 */
+extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
 
 /** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] (DOS 0x210924) */
 extern undefined4 g_sound_click;  /**< DOS 0x210924 */

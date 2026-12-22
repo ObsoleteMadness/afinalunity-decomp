@@ -134,10 +134,6 @@ struct QueuedAction {
     short y;                       /**< +0x14 */
 };
 
-/** The combat state as the debug menu reads it. */
-struct CombatControl { byte reserved_00[0x1c]; int debug; };
-struct CombatShip { byte reserved_000[0x550]; CombatControl *control; };
-struct CombatShips { unsigned count; int reserved_04[3]; CombatShip *ships[1]; };
 
 extern int g_away_person;                    /**< DOS 0x20fda4 id of the crew member the player controls */
 extern AwayVerb g_away_verb;                 /**< DOS 0x20fda8 */

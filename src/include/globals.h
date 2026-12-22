@@ -27,7 +27,7 @@ extern undefined4 g_life_support_last;      /**< DOS 0x164bdc: game time of the 
 extern undefined4 g_life_support_timer;     /**< DOS 0x210d40: the time the crew survive without life support */
 extern undefined4 g_ai_active;              /**< DOS 0x210dc0: the enemy ships' computer pilots are running */
 extern Camera *g_camera;                    /**< DOS 0x211344: the space camera */
-extern Combat *g_combat_state;              /**< DOS 0x211380: the battle's shared record (typed view: g_combat) */
+extern Combat *g_combat_state;              /**< DOS 0x211380: the battle's shared record */
 extern Doab *g_tricord_topics;              /**< DOS 0x210088: the lines the tricorder window lists */
 extern Menu *g_combat_menu;                 /**< DOS 0x2113c8: the open pop-up menu of the space screen */
 extern WinSCREEN *g_mono_screen_raw;        /**< DOS 0x20fc58: the monochrome debug screen (typed view: g_mono_screen) */

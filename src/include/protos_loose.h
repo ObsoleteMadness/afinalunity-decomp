@@ -199,37 +199,37 @@ int adminmnu_run(int in_game);
 void ai_hold_current_power(SHIPUNIT *self);
 #endif
 #ifndef NOPROTO_ai_power_policy_0
-void ai_power_policy_0(undefined4 self);
+void ai_power_policy_0(EngineeringUnit *self);
 #endif
 #ifndef NOPROTO_ai_power_policy_1
-void ai_power_policy_1(undefined4 self);
+void ai_power_policy_1(EngineeringUnit *self);
 #endif
 #ifndef NOPROTO_ai_power_policy_2
-void ai_power_policy_2(undefined4 self);
+void ai_power_policy_2(EngineeringUnit *self);
 #endif
 #ifndef NOPROTO_ai_power_policy_3
-void ai_power_policy_3(undefined4 self);
+void ai_power_policy_3(EngineeringUnit *self);
 #endif
 #ifndef NOPROTO_ai_power_policy_4
-void ai_power_policy_4(undefined4 self);
+void ai_power_policy_4(EngineeringUnit *self);
 #endif
 #ifndef NOPROTO_ai_power_policy_5
-void ai_power_policy_5(undefined4 self);
+void ai_power_policy_5(EngineeringUnit *self);
 #endif
 #ifndef NOPROTO_ai_power_policy_6
-void ai_power_policy_6(undefined4 self);
+void ai_power_policy_6(EngineeringUnit *self);
 #endif
 #ifndef NOPROTO_ai_power_policy_7
-void ai_power_policy_7(undefined4 self);
+void ai_power_policy_7(EngineeringUnit *self);
 #endif
 #ifndef NOPROTO_ai_power_policy_8
-void ai_power_policy_8(undefined4 self);
+void ai_power_policy_8(EngineeringUnit *self);
 #endif
 #ifndef NOPROTO_ai_power_policy_9
-void ai_power_policy_9(undefined4 self);
+void ai_power_policy_9(EngineeringUnit *self);
 #endif
 #ifndef NOPROTO_ai_power_policy_10
-void ai_power_policy_10(undefined4 self);
+void ai_power_policy_10(EngineeringUnit *self);
 #endif
 #ifndef NOPROTO_ai_units_reduce_power
 void ai_units_reduce_power(...);
@@ -241,19 +241,19 @@ void ai_units_raise_power(...);
 void ai_units_hold_power(...);
 #endif
 #ifndef NOPROTO_ai_battle_report_number
-undefined4 ai_battle_report_number(int ship);
+undefined4 ai_battle_report_number(CombatShip *ship);
 #endif
 #ifndef NOPROTO_ai_use_object
 void ai_use_object(...);
 #endif
 #ifndef NOPROTO_ai_run_ship_script
-char ai_run_ship_script(int ship,int number);
+char ai_run_ship_script(CombatShip *ship,int number);
 #endif
 #ifndef NOPROTO_ai_restore_ship_units
-void ai_restore_ship_units(int ship);
+void ai_restore_ship_units(CombatShip *ship);
 #endif
 #ifndef NOPROTO_ai_ship_reports
-void ai_ship_reports(int ship);
+void ai_ship_reports(CombatShip *ship);
 #endif
 #ifndef NOPROTO_ai_clear_hail
 void ai_clear_hail(void);
@@ -274,37 +274,37 @@ void ai_run_battle_script(...);
 void ai_restore_combat_screen(void);
 #endif
 #ifndef NOPROTO_ai_update_combat_tactics
-void ai_update_combat_tactics(int ship_address);
+void ai_update_combat_tactics(CombatShip *ship_address);
 #endif
 #ifndef NOPROTO_ai_warp_out_if_target_alive
-void ai_warp_out_if_target_alive(int ship);
+void ai_warp_out_if_target_alive(CombatShip *ship);
 #endif
 #ifndef NOPROTO_ai_aim_beside_target
-void ai_aim_beside_target(int ship, int amount);
+void ai_aim_beside_target(CombatShip *ship, int amount);
 #endif
 #ifndef NOPROTO_ai_enemy_condition
-int ai_enemy_condition(int units);
+int ai_enemy_condition(SHIPUNIT *units);
 #endif
 #ifndef NOPROTO_ai_update_ship_condition
-void ai_update_ship_condition(int units);
+void ai_update_ship_condition(SHIPUNIT *units);
 #endif
 #ifndef NOPROTO_ai_set_delegate
 void ai_set_delegate(uint screen,char enabled);
 #endif
 #ifndef NOPROTO_anim_weakest_shield
-int anim_weakest_shield(int ship_eng);
+int anim_weakest_shield(SHIPUNIT *ship_eng);
 #endif
 #ifndef NOPROTO_anim_face_strongest_shield
-void anim_face_strongest_shield(int ship);
+void anim_face_strongest_shield(CombatShip *ship);
 #endif
 #ifndef NOPROTO_anim_strongest_shield
-int anim_strongest_shield(int ship_eng);
+int anim_strongest_shield(SHIPUNIT *ship_eng);
 #endif
 #ifndef NOPROTO_anim_sudden_impact
-void anim_sudden_impact(int ship);
+void anim_sudden_impact(CombatShip *ship);
 #endif
 #ifndef NOPROTO_anim_select_target
-void anim_select_target(int ship);
+void anim_select_target(CombatShip *ship);
 #endif
 #ifndef NOPROTO_anim_tactical_ai_enable
 void anim_tactical_ai_enable(void);
@@ -1334,7 +1334,7 @@ int camera_cut_to(...);
 void camera_stack_clear(void);
 #endif
 #ifndef NOPROTO_camera_remove_ship
-void camera_remove_ship(int ship);
+void camera_remove_ship(CombatShip *ship);
 #endif
 #ifndef NOPROTO_camera_pick_from_stack
 void camera_pick_from_stack(void);
@@ -1349,7 +1349,7 @@ void camera_reset_view(void);
 void camera_auto_cycle(void);
 #endif
 #ifndef NOPROTO_camera_ship_in_range
-uint camera_ship_in_range(void);
+CombatShip *camera_ship_in_range(void);
 #endif
 #ifndef NOPROTO_camera_push_out_of_ship
 void camera_push_out_of_ship(void);
@@ -1382,7 +1382,7 @@ char camera_mode_top(void);
 char camera_mode_bottom(void);
 #endif
 #ifndef NOPROTO_camera_place_vertical
-void camera_place_vertical(int ship, uint angle, float dist, char flip_up);
+void camera_place_vertical(CombatShip *ship, uint angle, float dist, char flip_up);
 #endif
 #ifndef NOPROTO_camera_place_behind_turret
 char camera_place_behind_turret(void);
@@ -1406,7 +1406,7 @@ char camera_mode_yaw_orbit(void);
 char camera_mode_user_orbit(void);
 #endif
 #ifndef NOPROTO_camera_place_horizontal
-void camera_place_horizontal(int ship, uint angle, float dist);
+void camera_place_horizontal(CombatShip *ship, uint angle, float dist);
 #endif
 #ifndef NOPROTO_camera_mode_hold
 char camera_mode_hold(void);
@@ -1424,7 +1424,7 @@ char camera_mode_static_b(void);
 void camera_frame_all_ships(void);
 #endif
 #ifndef NOPROTO_camera_bind_scanner_ship
-void camera_bind_scanner_ship(int ship);
+void camera_bind_scanner_ship(CombatShip *ship);
 #endif
 #ifndef NOPROTO_camera_clear_scanner_ships
 void camera_clear_scanner_ships(void);
@@ -1655,40 +1655,40 @@ int damage_leak_chance(unsigned int mode, int value);
 int damage_unit_power_percent(int unit);
 #endif
 #ifndef NOPROTO_damage_propulsion_rating
-int damage_propulsion_rating(int ship_ptr);
+int damage_propulsion_rating(SHIPUNIT *ship_ptr);
 #endif
 #ifndef NOPROTO_damage_shield_rating
-int damage_shield_rating(int ship_ptr);
+int damage_shield_rating(SHIPUNIT *ship_ptr);
 #endif
 #ifndef NOPROTO_damage_best_computer_core
-int damage_best_computer_core(int ship_ptr);
+int damage_best_computer_core(SHIPUNIT *ship_ptr);
 #endif
 #ifndef NOPROTO_damage_play_unit_alert
-void damage_play_unit_alert(int unit_ptr);
+void damage_play_unit_alert(EngineeringUnit *unit_ptr);
 #endif
 #ifndef NOPROTO_damage_shield_power_percent
-int damage_shield_power_percent(int ship);
+int damage_shield_power_percent(SHIPUNIT *ship);
 #endif
 #ifndef NOPROTO_damage_reactor_power_percent
-int damage_reactor_power_percent(int ship);
+int damage_reactor_power_percent(SHIPUNIT *ship);
 #endif
 #ifndef NOPROTO_damage_get_system_average
-int damage_get_system_average(int ship_ptr, int system_type);
+int damage_get_system_average(SHIPUNIT *ship_ptr, int system_type);
 #endif
 #ifndef NOPROTO_damage_apply_beam_hit
 void damage_apply_beam_hit(...);
 #endif
 #ifndef NOPROTO_damage_roll_system_failures
-void damage_roll_system_failures(int ship_ptr, int check_fps);
+void damage_roll_system_failures(SHIPUNIT *ship_ptr, int check_fps);
 #endif
 #ifndef NOPROTO_damage_apply_torpedo_hit
-void damage_apply_torpedo_hit(int ship_ptr, int shield_num, undefined4 unused_arg);
+void damage_apply_torpedo_hit(SHIPUNIT *ship_ptr, int shield_num, undefined4 unused_arg);
 #endif
 #ifndef NOPROTO_damage_unit_concussion
-int damage_unit_concussion(Menu *slot);
+EngineeringUnit *damage_unit_concussion(Menu *slot);
 #endif
 #ifndef NOPROTO_damage_modify_system
-void damage_modify_system(int ship_ptr, int system_type, int cmd);
+void damage_modify_system(SHIPUNIT *ship_ptr, int system_type, int cmd);
 #endif
 #ifndef NOPROTO_dbgmenu_break_out
 void dbgmenu_break_out(void);
@@ -1894,10 +1894,10 @@ void f1_help_screen(void);
 undefined4 flight_smooth_value(float *history,float maxSpeed,float target);
 #endif
 #ifndef NOPROTO_flight_update_engine_draw
-void flight_update_engine_draw(int ship);
+void flight_update_engine_draw(CombatShip *ship);
 #endif
 #ifndef NOPROTO_flight_update_max_speed
-void flight_update_max_speed(int ship);
+void flight_update_max_speed(CombatShip *ship);
 #endif
 #ifndef NOPROTO_flight_smooth_controls
 void flight_smooth_controls(float *history,float *ch0,float *ch1,float *ch2,float *ch3);
@@ -1906,7 +1906,7 @@ void flight_smooth_controls(float *history,float *ch0,float *ch1,float *ch2,floa
 void flight_apply_rotation(int ship);
 #endif
 #ifndef NOPROTO_flight_ships_too_close
-undefined1 flight_ships_too_close(int ship1, int ship2);
+undefined1 flight_ships_too_close(CombatShip *ship1, CombatShip *ship2);
 #endif
 #ifndef NOPROTO_flight_combined_reactor_output
 void flight_combined_reactor_output(...);
@@ -2020,10 +2020,10 @@ void fx_raise_shields_full(void);
 void fx_free_explosions(void);
 #endif
 #ifndef NOPROTO_fx_restore_textures
-void fx_restore_textures(int ship);
+void fx_restore_textures(CombatShip *ship);
 #endif
 #ifndef NOPROTO_fx_apply_damage_textures
-void fx_apply_damage_textures(int ship);
+void fx_apply_damage_textures(CombatShip *ship);
 #endif
 #ifndef NOPROTO_fx_update_ship_explosions
 void fx_update_ship_explosions(void);
@@ -2032,25 +2032,25 @@ void fx_update_ship_explosions(void);
 void fx_free_ship_explosions(void);
 #endif
 #ifndef NOPROTO_fx_cloak_begin
-void fx_cloak_begin(int ship);
+void fx_cloak_begin(CombatShip *ship);
 #endif
 #ifndef NOPROTO_fx_decloak_begin
-void fx_decloak_begin(int ship);
+void fx_decloak_begin(CombatShip *ship);
 #endif
 #ifndef NOPROTO_fx_update_cloak
-void fx_update_cloak(int ship);
+void fx_update_cloak(CombatShip *ship);
 #endif
 #ifndef NOPROTO_fx_set_cloak_level
-void fx_set_cloak_level(int ship, undefined4 cloak_level);
+void fx_set_cloak_level(CombatShip *ship, undefined4 cloak_level);
 #endif
 #ifndef NOPROTO_fx_cloak_expire
-void fx_cloak_expire(int ship);
+void fx_cloak_expire(CombatShip *ship);
 #endif
 #ifndef NOPROTO_fx_update_self_destruct
 void fx_update_self_destruct(void);
 #endif
 #ifndef NOPROTO_fx_morph_step
-void fx_morph_step(int ship,char reverse);
+void fx_morph_step(CombatShip *ship,char reverse);
 #endif
 #ifndef NOPROTO_fx_morph_reset
 void fx_morph_reset(...);
@@ -2062,10 +2062,10 @@ void fx_free_tactics(void);
 void fx_explosion_start(...);
 #endif
 #ifndef NOPROTO_fx_explosion_step
-void fx_explosion_step(int ship);
+void fx_explosion_step(CombatShip *ship);
 #endif
 #ifndef NOPROTO_fx_apply_damage_texture
-void fx_apply_damage_texture(int ship, int tex_idx);
+void fx_apply_damage_texture(CombatShip *ship, int tex_idx);
 #endif
 #ifndef NOPROTO_fx_load_explosions
 void fx_load_explosions(void);
@@ -2089,22 +2089,22 @@ void gl_gauge_drag(...);
 void geoload_load_shield_animation(...);
 #endif
 #ifndef NOPROTO_geoload_free_ship_animation
-void geoload_free_ship_animation(int ship);
+void geoload_free_ship_animation(CombatShip *ship);
 #endif
 #ifndef NOPROTO_geoload_place_ship
 void geoload_place_ship(...);
 #endif
 #ifndef NOPROTO_geoload_set_ship_angles
-void geoload_set_ship_angles(int ship,undefined4 angle_x,undefined4 angle_y,undefined4 angle_z);
+void geoload_set_ship_angles(CombatShip *ship,undefined4 angle_x,undefined4 angle_y,undefined4 angle_z);
 #endif
 #ifndef NOPROTO_geoload_update_ship
-void geoload_update_ship(int ship);
+void geoload_update_ship(CombatShip *ship);
 #endif
 #ifndef NOPROTO_geoload_select_target
-uint geoload_select_target(int slot);
+CombatShip *geoload_select_target(int slot);
 #endif
 #ifndef NOPROTO_geoload_cycle_target
-uint geoload_cycle_target(int direction);
+CombatShip *geoload_cycle_target(int direction);
 #endif
 #ifndef NOPROTO_geoload_free_billboard
 void geoload_free_billboard(...);
@@ -2125,7 +2125,7 @@ undefined4 geoload_classify_combat_model(...);
 bool geoload_type_has_several(int);
 #endif
 #ifndef NOPROTO_geoload_base_name
-void *geoload_base_name(char *name);
+ShipBillboard *geoload_base_name(char *name);
 #endif
 #ifndef NOPROTO_geoload_create_combat
 void geoload_create_combat(void);
@@ -2134,7 +2134,7 @@ void geoload_create_combat(void);
 void geoload_remove_ship(...);
 #endif
 #ifndef NOPROTO_geoload_create_combat_ship
-char * geoload_create_combat_ship(...);
+CombatShip *geoload_create_combat_ship(...);
 #endif
 #ifndef NOPROTO_geoload_load_combat_screen
 void geoload_load_combat_screen(int room_id);
@@ -2149,7 +2149,7 @@ const char * geoload_tactics_file(Object *);
 void gl_ship_unlink_gauges(...);
 #endif
 #ifndef NOPROTO_gl_units_scale_power
-void gl_units_scale_power(int ship, int unit_type, int percent);
+void gl_units_scale_power(SHIPUNIT *ship, int unit_type, int percent);
 #endif
 #ifndef NOPROTO_gl_ship_free
 void gl_ship_free(...);
@@ -2194,16 +2194,16 @@ void gl_init_power_block(...);
 void gl_draw_power_columns(...);
 #endif
 #ifndef NOPROTO_gl_update_ship_power
-void gl_update_ship_power(int ship);
+void gl_update_ship_power(SHIPUNIT *ship);
 #endif
 #ifndef NOPROTO_gl_draw_changed_gauges
 void gl_draw_changed_gauges(...);
 #endif
 #ifndef NOPROTO_gl_unit_damage_tick
-void gl_unit_damage_tick(int ship, char *unit);
+void gl_unit_damage_tick(SHIPUNIT *ship, EngineeringUnit *unit);
 #endif
 #ifndef NOPROTO_gl_unit_power_tick
-void gl_unit_power_tick(int ship, char *unit);
+void gl_unit_power_tick(SHIPUNIT *ship, EngineeringUnit *unit);
 #endif
 #ifndef NOPROTO_gl_ship_create
 SHIPUNIT * gl_ship_create(...);
@@ -2212,7 +2212,7 @@ SHIPUNIT * gl_ship_create(...);
 void gl_reset_all_damage(void);
 #endif
 #ifndef NOPROTO_gl_unit_power_step
-void gl_unit_power_step(int ship, char *unit);
+void gl_unit_power_step(SHIPUNIT *ship, EngineeringUnit *unit);
 #endif
 #ifndef NOPROTO_help_reset_bindings
 void help_reset_bindings(void);
@@ -2518,13 +2518,13 @@ bool mech_engineering_open(void);
 void * mech_load_bitmaps(...);
 #endif
 #ifndef NOPROTO_menu_update_pickup
-void menu_update_pickup(int obj);
+void menu_update_pickup(CombatShip *obj);
 #endif
 #ifndef NOPROTO_menu_draw_target_arrow
 void menu_draw_target_arrow(void);
 #endif
 #ifndef NOPROTO_menu_scale_model
-void menu_scale_model(int object,float scale);
+void menu_scale_model(Object3D *object,float scale);
 #endif
 #ifndef NOPROTO_menu_find_heading
 int menu_find_heading(int data_ptr);
@@ -3190,7 +3190,7 @@ void scanner_queue_ship_texts(void);
 void scanner_bearing_to_ship(...);
 #endif
 #ifndef NOPROTO_scanner_grid_cell_class
-uint scanner_grid_cell_class(undefined4 ship,int other_ship);
+uint scanner_grid_cell_class(CombatShip *ship,CombatShip *other_ship);
 #endif
 #ifndef NOPROTO_scanner_draw_readout
 void scanner_draw_readout(int view);
@@ -3271,16 +3271,16 @@ void screenio_undefined_item_type(...);
 void shields_could_create_shield(...);
 #endif
 #ifndef NOPROTO_ship_power_percent
-int ship_power_percent(int ship);
+int ship_power_percent(SHIPUNIT *ship);
 #endif
 #ifndef NOPROTO_ship_reactor_tick
-void ship_reactor_tick(int ship_address);
+void ship_reactor_tick(SHIPUNIT *ship_address);
 #endif
 #ifndef NOPROTO_ship_shield_percent
-int ship_shield_percent(int ship);
+int ship_shield_percent(SHIPUNIT *ship);
 #endif
 #ifndef NOPROTO_ship_status_report
-int ship_status_report(int systems, char update_display);
+int ship_status_report(SHIPUNIT *systems, char update_display);
 #endif
 #ifndef NOPROTO_shiploop_default_body
 undefined4 shiploop_default_body(void);
@@ -3640,13 +3640,13 @@ undefined4 sprite_get_flags(...);
 void sttng_fatal_error(...);
 #endif
 #ifndef NOPROTO_tactics_free
-void tactics_free(int tactics);
+void tactics_free(SCRIPT *tactics);
 #endif
 #ifndef NOPROTO_tactics_delegate
-void tactics_delegate(int tactics);
+void tactics_delegate(SCRIPT *tactics);
 #endif
 #ifndef NOPROTO_tactics_reset
-void tactics_reset(int tactics);
+void tactics_reset(SCRIPT *tactics);
 #endif
 #ifndef NOPROTO_tactics_do_retreat
 void tactics_do_retreat(int *action);
@@ -3655,13 +3655,13 @@ void tactics_do_retreat(int *action);
 void tactics_do_cloak(int *args);
 #endif
 #ifndef NOPROTO_tactics_do_switch
-void tactics_do_switch(int script);
+void tactics_do_switch(SCRIPT *script);
 #endif
 #ifndef NOPROTO_tactics_attach
 void tactics_attach(...);
 #endif
 #ifndef NOPROTO_tactics_detach
-void tactics_detach(int ship);
+void tactics_detach(CombatShip *ship);
 #endif
 #ifndef NOPROTO_tactics_do_unknown
 void tactics_do_unknown(void);
@@ -3676,10 +3676,10 @@ void tactics_do_enable(undefined4 *args);
 void tactics_do_acquire(TacticAcquireAction *action);
 #endif
 #ifndef NOPROTO_tactics_do_goto
-void tactics_do_goto(int script);
+void tactics_do_goto(SCRIPT *script);
 #endif
 #ifndef NOPROTO_tactics_do_button
-void tactics_do_button(int script);
+void tactics_do_button(SCRIPT *script);
 #endif
 #ifndef NOPROTO_tactics_do_engage
 void tactics_do_engage(TacticEngageAction *action);
@@ -3697,25 +3697,25 @@ void tactics_do_message(int args);
 void tactics_do_oppose(undefined4 args);
 #endif
 #ifndef NOPROTO_tactics_do_pop
-void tactics_do_pop(int tactics);
+void tactics_do_pop(SCRIPT *tactics);
 #endif
 #ifndef NOPROTO_tactics_do_push
-void tactics_do_push(int script);
+void tactics_do_push(SCRIPT *script);
 #endif
 #ifndef NOPROTO_tactics_do_flush
-void tactics_do_flush(int script);
+void tactics_do_flush(SCRIPT *script);
 #endif
 #ifndef NOPROTO_tactics_push_return
-void tactics_push_return(int script);
+void tactics_push_return(SCRIPT *script);
 #endif
 #ifndef NOPROTO_tactics_do_return
-void tactics_do_return(int script);
+void tactics_do_return(SCRIPT *script);
 #endif
 #ifndef NOPROTO_tactics_do_bearing
 void tactics_do_bearing(void);
 #endif
 #ifndef NOPROTO_tactics_do_idle
-void tactics_do_idle(int script);
+void tactics_do_idle(SCRIPT *script);
 #endif
 #ifndef NOPROTO_tactics_do_orientation
 void tactics_do_orientation(TacticOrientationAction *action);
@@ -3736,10 +3736,10 @@ void tactics_do_system(TacticSystemAction *action);
 void tactics_do_waypoint(TacticPositionAction *action);
 #endif
 #ifndef NOPROTO_tactics_run
-void tactics_run(int script);
+void tactics_run(SCRIPT *script);
 #endif
 #ifndef NOPROTO_tactics_do_gosub
-void tactics_do_gosub(int script);
+void tactics_do_gosub(SCRIPT *script);
 #endif
 #ifndef NOPROTO_tactics_do_user_branch
 void tactics_do_user_branch(...);
@@ -3772,7 +3772,7 @@ void talk_show_line(...);
 void talk_dispatch_line(...);
 #endif
 #ifndef NOPROTO_texture_hit_chance
-int texture_hit_chance(int ship);
+int texture_hit_chance(CombatShip *ship);
 #endif
 #ifndef NOPROTO_texture_load_file
 undefined4 * texture_load_file(...);
@@ -3781,7 +3781,7 @@ undefined4 * texture_load_file(...);
 void texture_free(int texture);
 #endif
 #ifndef NOPROTO_texture_find_slot
-int texture_find_slot(int mesh, undefined4 name);
+Material *texture_find_slot(Model *mesh, undefined4 name);
 #endif
 #ifndef NOPROTO_texture_bind_animation
 bool texture_bind_animation(...);
@@ -3790,7 +3790,7 @@ bool texture_bind_animation(...);
 void texture_grid_init(void);
 #endif
 #ifndef NOPROTO_texture_grid_init_ship
-void texture_grid_init_ship(int ship,undefined4 color,undefined4 second_color);
+void texture_grid_init_ship(CombatShip *ship,undefined4 color,undefined4 second_color);
 #endif
 #ifndef NOPROTO_texture_grid_draw
 void texture_grid_draw(void);
@@ -3814,7 +3814,7 @@ void texture_grid_zoom_out(void);
 void texture_grid_zoom_in(void);
 #endif
 #ifndef NOPROTO_texture_grid_erase_ship
-void texture_grid_erase_ship(int ship);
+void texture_grid_erase_ship(CombatShip *ship);
 #endif
 #ifndef NOPROTO_texture_ship_side_of_point
 uint texture_ship_side_of_point(...);
@@ -3842,13 +3842,13 @@ void texture_turn_towards(...);
 int texture_anim_step(...);
 #endif
 #ifndef NOPROTO_texture_avoid_collision
-void texture_avoid_collision(int ship);
+void texture_avoid_collision(CombatShip *ship);
 #endif
 #ifndef NOPROTO_texture_anim_create
-int * texture_anim_create(...);
+AnimTexture *texture_anim_create(...);
 #endif
 #ifndef NOPROTO_texture_anim_free
-void texture_anim_free(int texture);
+void texture_anim_free(AnimTexture *texture);
 #endif
 #ifndef NOPROTO_transporter_room_loop
 int transporter_room_loop(void);
@@ -4052,7 +4052,7 @@ void units_update_power_gauge(...);
 void units_update_request_gauge(...);
 #endif
 #ifndef NOPROTO_units_pick_random_target
-int units_pick_random_target(Menu *self);
+EngineeringUnit *units_pick_random_target(Menu *self);
 #endif
 #ifndef NOPROTO_units_filter_by_zone
 int * units_filter_by_zone(...);
@@ -4289,7 +4289,7 @@ void weapons_draw_starfield(Star *stars);
 void weapons_draw_star(int x,int y,undefined4 kind);
 #endif
 #ifndef NOPROTO_weapons_camera_rotate
-void weapons_camera_rotate(int *rot);
+void weapons_camera_rotate(Camera *rot);
 #endif
 #ifndef NOPROTO_weapons_matrix_to_angles
 void weapons_matrix_to_angles(unsigned *heading, unsigned *pitch, unsigned *roll, float *m);
@@ -4298,7 +4298,7 @@ void weapons_matrix_to_angles(unsigned *heading, unsigned *pitch, unsigned *roll
 void weapons_free_torpedoes(void);
 #endif
 #ifndef NOPROTO_weapons_free_torpedo_model
-void weapons_free_torpedo_model(int ship,int keep_model);
+void weapons_free_torpedo_model(CombatShip *ship,int keep_model);
 #endif
 #ifndef NOPROTO_weapons_torpedoes_update
 void weapons_torpedoes_update(void);
@@ -4307,7 +4307,7 @@ void weapons_torpedoes_update(void);
 int weapons_turn_step(int angle);
 #endif
 #ifndef NOPROTO_weapons_ship_hardpoint
-void weapons_ship_hardpoint(char *ship, float *out, int index);
+void weapons_ship_hardpoint(CombatShip *ship, float *out, int index);
 #endif
 #ifndef NOPROTO_weapons_gauge_init_tenths
 void weapons_gauge_init_tenths(...);
@@ -4316,25 +4316,25 @@ void weapons_gauge_init_tenths(...);
 void weapons_torpedo_gauges_update(int init);
 #endif
 #ifndef NOPROTO_weapons_torpedo_find_target
-char *weapons_torpedo_find_target(char *torpedo);
+CombatShip *weapons_torpedo_find_target(char *torpedo);
 #endif
 #ifndef NOPROTO_weapons_torpedo_launcher_for
-int weapons_torpedo_launcher_for(int ship, int target);
+int weapons_torpedo_launcher_for(CombatShip *ship, CombatShip *target);
 #endif
 #ifndef NOPROTO_weapons_torpedoes_cancel_for
-void weapons_torpedoes_cancel_for(int ship);
+void weapons_torpedoes_cancel_for(CombatShip *ship);
 #endif
 #ifndef NOPROTO_weapons_launcher_can_fire
-bool weapons_launcher_can_fire(int ship, int launcher);
+bool weapons_launcher_can_fire(CombatShip *ship, int launcher);
 #endif
 #ifndef NOPROTO_weapons_beams_update
-void weapons_beams_update(int ship);
+void weapons_beams_update(CombatShip *ship);
 #endif
 #ifndef NOPROTO_weapons_mount_offset
 void weapons_mount_offset(...);
 #endif
 #ifndef NOPROTO_weapons_free_phasers
-void weapons_free_phasers(int ship,int keep_model);
+void weapons_free_phasers(CombatShip *ship,int keep_model);
 #endif
 #ifndef NOPROTO_weapons_gauge_init_percent
 void weapons_gauge_init_percent(...);
@@ -4777,7 +4777,7 @@ int sensor_add_entry(...);
 #endif
 /* trek/MERGED.tsv name of shields_update */
 #ifndef NOPROTO_shields_update
-void shields_update(int ship);
+void shields_update(CombatShip *ship);
 #endif
 /* trek/MERGED.tsv name of stars_save_level_file */
 #ifndef NOPROTO_stars_save_level_file
@@ -4913,19 +4913,19 @@ void fractal_vec_mul_matrix(...);
 void fractal_fill_row(short row, short count, short value);
 #endif
 #ifndef NOPROTO_ship_units08_11_percent
-int ship_units08_11_percent(int ship);
+int ship_units08_11_percent(SHIPUNIT *ship);
 #endif
 #ifndef NOPROTO_ship_units15_16_percent
-int ship_units15_16_percent(int ship);
+int ship_units15_16_percent(SHIPUNIT *ship);
 #endif
 #ifndef NOPROTO_ship_weapons_percent
-int ship_weapons_percent(int ship);
+int ship_weapons_percent(SHIPUNIT *ship);
 #endif
 #ifndef NOPROTO_ship_engines_percent
-int ship_engines_percent(int ship);
+int ship_engines_percent(SHIPUNIT *ship);
 #endif
 #ifndef NOPROTO_ship_units08_12_percent
-int ship_units08_12_percent(int ship);
+int ship_units08_12_percent(SHIPUNIT *ship);
 #endif
 #ifndef NOPROTO_ship_total_power_percent
 int ship_total_power_percent(...);
@@ -4967,7 +4967,7 @@ int universe_sector_of(int x, int y, int z);
 int universe_sector_index(int x, int y, int z);
 #endif
 #ifndef NOPROTO_weapons_fire_beams
-void weapons_fire_beams(int ship);
+void weapons_fire_beams(CombatShip *ship);
 #endif
 #ifndef NOPROTO_weapons_beam_hit_roll
 int weapons_beam_hit_roll(...);

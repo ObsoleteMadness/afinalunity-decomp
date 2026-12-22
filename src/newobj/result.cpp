@@ -264,7 +264,7 @@ int result_alter(CTX *ctx, AlterR *result)
         if (object->sprite != 0) {
             adminmnu_set_layer(object->sprite, -result->z);
         }
-        object->f_0a = (short)result->z;
+        object->layer = (short)result->z;
     }
     if (result->universe_x != -1) {
         if (object->id == 0x5f0100) {
@@ -318,15 +318,15 @@ int result_alter(CTX *ctx, AlterR *result)
         }
     }
     if (result->voice_id != -1) {
-        object->f_34 = result->voice_id;
-        object->f_3c = result->voice_subgroup;
-        object->f_38 = result->voice_group;
+        object->voiceId = result->voice_id;
+        object->voiceSubgroup = result->voice_subgroup;
+        object->voiceGroup = result->voice_group;
     }
-    if (result->unknown_c2 != -1) {
-        object->f_31 = result->unknown_c2;
+    if (result->exit_cursor != -1) {
+        object->exitCursor = result->exit_cursor;
     }
-    if (result->unknown_c3 != -1) {
-        object->f_32 = result->unknown_c3;
+    if (result->exit_flags != -1) {
+        object->exitFlags = result->exit_flags;
     }
     if (result->flags.fields.timer != -1) {
         if (result->flags.fields.timer == 0) {
@@ -398,16 +398,16 @@ int result_alter(CTX *ctx, AlterR *result)
                 } else {
                     who = ctx->who;
                 }
-                talk_dispatch_line(ctx->my->id >> 16, ctx->my, who, result->hail + 1, ctx->my->f_38, ctx->my->f_3c, ctx->my->f_34);
+                talk_dispatch_line(ctx->my->id >> 16, ctx->my, who, result->hail + 1, ctx->my->voiceGroup, ctx->my->voiceSubgroup, ctx->my->voiceId);
             } else if (IS_SET(object->flags.packed, 0x20)) {
                 talk_dispatch_line(ctx->my->id >> 16, ctx->my, result->target, result->hail + 1, result->voice_group,
                             result->voice_subgroup, result->voice_id);
             }
         } else {
             strcpy(object->talk, result->hail);
-            object->f_38 = result->voice_group;
-            object->f_3c = result->voice_subgroup;
-            object->f_34 = result->voice_id;
+            object->voiceGroup = result->voice_group;
+            object->voiceSubgroup = result->voice_subgroup;
+            object->voiceId = result->voice_id;
             if (object->talk[0x62] == '-') {
                 char *p;
 
@@ -560,11 +560,11 @@ int result_reaction(CTX *ctx, ReactR *result)
                     object_fire_phaser(ctx->my, target);
                 }
                 object_phaser_hit(target, sprite_get_animation(target->sprite) % 12, result->damage_amount);
-                if (target->phaser != 0 && target->phaser->field_07 <= target->phaser->field_09) {
+                if (target->phaser != 0 && target->phaser->health <= target->phaser->stun_health) {
                     result_reaction_beam(target);
                 }
-            } else if (target->phaser != 0 && target->phaser->field_07 <= target->phaser->field_09) {
-                target->phaser->field_07 = target->phaser->field_09 + 1;
+            } else if (target->phaser != 0 && target->phaser->health <= target->phaser->stun_health) {
+                target->phaser->health = target->phaser->stun_health + 1;
                 result_move_object(target, 1);
                 target->state = 1;
             }
@@ -655,7 +655,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                                 }
                                 diff_record_screen_move(object, result->dest_screen);
                             }
-                            if (object->phaser != 0 && object->phaser->field_07 <= object->phaser->field_09) {
+                            if (object->phaser != 0 && object->phaser->health <= object->phaser->stun_health) {
                                 result_reaction_beam(object);
                             }
                         }
@@ -688,7 +688,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                         }
                         diff_record_screen_move(moved, g_vmstate->screen);
                     }
-                    if (moved->phaser != 0 && moved->phaser->field_07 <= moved->phaser->field_09) {
+                    if (moved->phaser != 0 && moved->phaser->health <= moved->phaser->stun_health) {
                         result_reaction_beam(moved);
                     }
                 }
@@ -701,14 +701,14 @@ int result_reaction(CTX *ctx, ReactR *result)
             for (i = 0; i < count; i++) {
                 target = newwins_sprite_get_object(sprites[i]);
                 trace("Stun object %s.\n", target->name);
-                if (target->phaser != 0 && target->phaser->field_07 > target->phaser->field_09) {
+                if (target->phaser != 0 && target->phaser->health > target->phaser->stun_health) {
                     if (result->effect) {
                         object_fire_phaser(ctx->my, target);
                     }
                     object_phaser_hit(target, sprite_get_animation(target->sprite) % 12,
-                                      target->phaser->field_07 - target->phaser->field_09 + 1);
+                                      target->phaser->health - target->phaser->stun_health + 1);
                 }
-                if (target->phaser != 0 && target->phaser->field_07 <= target->phaser->field_09) {
+                if (target->phaser != 0 && target->phaser->health <= target->phaser->stun_health) {
                     result_reaction_beam(target);
                 }
             }
@@ -717,13 +717,13 @@ int result_reaction(CTX *ctx, ReactR *result)
             for (i = 0; i < count; i++) {
                 target = newwins_sprite_get_object(sprites[i]);
                 trace("Kill object %s.\n", target->name);
-                if (target->phaser != 0 && target->phaser->field_07) {
+                if (target->phaser != 0 && target->phaser->health) {
                     if (result->effect) {
                         object_fire_phaser(ctx->my, target);
                     }
-                    object_phaser_hit(target, sprite_get_animation(target->sprite) % 12, target->phaser->field_07);
+                    object_phaser_hit(target, sprite_get_animation(target->sprite) % 12, target->phaser->health);
                 }
-                if (target->phaser != 0 && target->phaser->field_07 <= target->phaser->field_09) {
+                if (target->phaser != 0 && target->phaser->health <= target->phaser->stun_health) {
                     result_reaction_beam(target);
                 }
             }
@@ -820,7 +820,7 @@ int result_screen(CTX *ctx, ScreenR *result)
         if (result->new_screen != -1) {
             g_vmstate->screen = (byte)result->new_screen;
         }
-        g_vmstate->f_28 = result->new_entrance;
+        g_vmstate->nextEntrance = result->new_entrance;
         g_vmstate->flag0 = 1;
         if (g_vmstate->world > 0 && g_vmstate->world < 0x10) {
             sounds_fade(2, 3);
@@ -856,7 +856,7 @@ int result_screen(CTX *ctx, ScreenR *result)
     if (result->startup.screen != -1) {
         diff_record_startup(&result->startup);
     }
-    if (result->startup_screen != -1) {
+    if (result->changed_screen != -1) {
         ScreenStartup *found;
         WorldScreenNode *node;
         WorldScreen *screen;
@@ -865,13 +865,13 @@ int result_screen(CTX *ctx, ScreenR *result)
         found = 0;
         for (node = g_world_screens; node != 0; node = node->next) {
             screen = node->data;
-            if (result->startup_screen == screen->screen) {
+            if (result->changed_screen == screen->screen) {
                 found = &screen->startup;
                 break;
             }
         }
         if (found == 0) {
-            startup.screen = result->startup_screen;
+            startup.screen = result->changed_screen;
             startup.target = -1;
             startup.action = 0xff;
             startup.actor = -1;
@@ -880,25 +880,25 @@ int result_screen(CTX *ctx, ScreenR *result)
             startup.argument_18 = -1;
             startup.argument_1c = -1;
             startup.argument_1e = -1;
-            startup.argument_20 = result->startup_20;
-            startup.argument_21 = result->startup_21;
-            startup.argument_22 = result->startup_22;
+            startup.argument_20 = result->changed_argument_20;
+            startup.argument_21 = result->changed_argument_21;
+            startup.argument_22 = result->changed_argument_22;
         } else {
             diff_apply_startup(found);
             startup = *found;
-            if (result->startup_20 != -1) {
-                startup.argument_20 = result->startup_20;
+            if (result->changed_argument_20 != -1) {
+                startup.argument_20 = result->changed_argument_20;
             }
-            if (result->startup_21 != -1) {
-                startup.argument_21 = result->startup_21;
+            if (result->changed_argument_21 != -1) {
+                startup.argument_21 = result->changed_argument_21;
             }
-            if (result->startup_22 != -1) {
-                startup.argument_22 = result->startup_22;
+            if (result->changed_argument_22 != -1) {
+                startup.argument_22 = result->changed_argument_22;
             }
         }
         diff_record_startup(&startup);
     } else if (g_vmstate->world != 0 && g_vmstate->world != 0x5f) {
-        awayteam_set_combadge_state(result->startup_22, result->startup_21);
+        awayteam_set_combadge_state(result->changed_argument_22, result->changed_argument_21);
     } else if (result->new_screen != -2) {
         awayteam_set_combadge_state(0, 1);
     }
@@ -925,8 +925,8 @@ int result_path(CTX *ctx, PathR *result)
             regions_disable(result->disable[i]);
         }
     }
-    if (result->steps[0].unknown_0 != -1) {
-        while (result->steps[steps].unknown_0 != -1 && steps < 6) {
+    if (result->steps[0].x != -1) {
+        while (result->steps[steps].x != -1 && steps < 6) {
             steps++;
         }
         if (ctx->my->sprite != 0 && ctx->my->spriteKind == 1) {
@@ -959,11 +959,11 @@ int result_general(CTX *ctx, GeneralR *result)
     if (result->sound_id != -1) {
         sounds_play_cue_blocking(result->sound_id);
     }
-    if (result->unknown_18 != -1) {
-        if (result->unknown_18) {
-            result->unknown_18 = 1;
+    if (result->option_flag != -1) {
+        if (result->option_flag) {
+            result->option_flag = 1;
         } else {
-            result->unknown_18 = 0;
+            result->option_flag = 0;
         }
     }
     if (result->misc != -1) {
@@ -1146,7 +1146,7 @@ int result_choice(CTX *ctx, ChoiceR *result)
     answers[0] = result->choice[0];
     answers[1] = result->choice[1];
     answers[2] = 0;
-    window = new ("..\\newobj\\result.cpp", 0x622) QuestionWindow(result->unknown1, result->unknown2, result->question, answers, result->target, 0);
+    window = new ("..\\newobj\\result.cpp", 0x622) QuestionWindow(result->x, result->y, result->question, answers, result->target, 0);
     answer = window->run(1);
     delete window;
     ((QuestionWindow *)g_main_window)->run(7);
@@ -1288,7 +1288,7 @@ void result_move_object(Object *object, int stand)
         if (stand) {
             sprite_set_animation(object->sprite, sprite_get_animation(object->sprite) < 0x42 ? 0x39 : 0x3a);
             object->anim = 0x4e;
-            object->phaser->field_0a = 0;
+            object->phaser->stunned = 0;
         }
         if (lists_find_node(g_vmstate->stunnedCrew, object) != 0) {
             g_vmstate->stunnedCrew = lists_remove(g_vmstate->stunnedCrew, object);
@@ -1423,7 +1423,7 @@ void result_alter_unstun(Object *object)
  *  @note [asm] DOS 0xa5883. No caller in the DOS build. */
 void result_queue_beam(Object *object, short all)
 {
-    g_vmstate->list_b0 = lists_append(g_vmstate->list_b0, object);
+    g_vmstate->beamQueue = lists_append(g_vmstate->beamQueue, object);
     if (!all) {
         trace("Beam Single not supported yet\n");
     } else if (all < 0) {
@@ -1620,7 +1620,7 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
                         return status;
                     }
                 } else if (object->id < 0x10) {
-                    if (object->phaser != 0 && object->phaser->field_07 <= object->phaser->field_09) {
+                    if (object->phaser != 0 && object->phaser->health <= object->phaser->stun_health) {
                         trace("> [%lx] RESULT FAIL: Obj stunned.\n", ctx->my->id);
                         status |= 0x40000;
                         return status;

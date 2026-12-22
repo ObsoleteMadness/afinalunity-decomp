@@ -314,10 +314,10 @@ void gl_reset_all_damage(void)
 
 {
   if ((*(SHIPUNIT **)&g_player_ship) != 0) {
-    memcpy((void *)(*(SHIPUNIT **)&g_player_ship)->field32_0x20, enterprise_unit_defaults, (*(SHIPUNIT **)&g_player_ship)->field33_0x24 * 0x9c);
+    memcpy((void *)(*(SHIPUNIT **)&g_player_ship)->units, enterprise_unit_defaults, (*(SHIPUNIT **)&g_player_ship)->unit_count * 0x9c);
   }
   gl_reset_timers((*(SHIPUNIT **)&g_player_ship));
-  gl_init_power_block((*(SHIPUNIT **)&g_player_ship),&(*(SHIPUNIT **)&g_player_ship)->field_0x58);
+  gl_init_power_block((*(SHIPUNIT **)&g_player_ship),&(*(SHIPUNIT **)&g_player_ship)->power_block);
   mono_print("\n\n\n\nDAMAGE RESET\n\n\n\n");
   fx_set_alert_level_quiet(0);
   g_space_redraw = 1;
@@ -328,17 +328,17 @@ extern char g_unit_gauges[];          /**< DOS 0x161364: engineering gauges, 0x3
 extern int g_shield_unit_order[8];    /**< DOS 0x164bac: shield gauge i shows unit 0, 6, 1, 7, 2, 4, 5, 3 */
 
 /** One gauge of the engineering display (g_unit_gauges). [asm] gl_link_unit_gauges */
-struct GaugeRecord { int limit; int percent; byte unknown_08[0x24]; char *unit; /**< +0x2c */ };
+struct GaugeRecord { int limit; int percent; byte reserved_08[0x24]; char *unit; /**< +0x2c */ };
 
 /** One engineering unit of a ship (0x9c bytes, list at ship +0x20). [asm] gl_link_unit_gauges */
 struct EngineeringUnitRecord {
-  byte unknown_00[0x30];
+  byte reserved_00[0x30];
   int power, power_limit, power_max;   /**< +0x30 */
-  byte unknown_3c[0x24];
+  byte reserved_3c[0x24];
   int damage, damage_limit;            /**< +0x60, out of 180 */
-  byte unknown_68[0x20];
+  byte reserved_68[0x20];
   GaugeRecord *power_gauge, *damage_gauge;   /**< +0x88 */
-  byte unknown_90[0xc];
+  byte reserved_90[0xc];
 };
 
 /** Link each engineering unit to its two gauges (0x30-byte records at 0x161364: gauge 2i+1 its power, gauge 2i its
@@ -396,26 +396,26 @@ void gl_link_unit_gauges(SHIPUNIT *self)
 void gl_ship_unlink_gauges(SHIPUNIT *self)
 
 {
-  uint local_20;
-  int local_1c;
-  int local_18;
-  int local_14;
+  uint i;
+  int power_gauge;
+  int damage_gauge;
+  int units;
   
-  local_14 = self->field32_0x20;
-  if (((uint)(self->field46_0x4c) == (uint)(0)) || ((uint)(self) == (uint)(g_player_ship))) {
-    for (local_20 = 0; local_20 < self->field33_0x24; local_20++) {
-      local_1c = *(int *)(local_20 * 0x9c + local_14 + 0x88);
-      local_18 = *(int *)(local_20 * 0x9c + local_14 + 0x8c);
-      if (local_1c != 0) {
-        *(undefined4 *)(local_1c + 0x2c) = 0;
+  units = self->units;
+  if (((uint)(self->ship) == (uint)(0)) || ((uint)(self) == (uint)(g_player_ship))) {
+    for (i = 0; i < self->unit_count; i++) {
+      power_gauge = *(int *)(i * 0x9c + units + 0x88);
+      damage_gauge = *(int *)(i * 0x9c + units + 0x8c);
+      if (power_gauge != 0) {
+        *(undefined4 *)(power_gauge + 0x2c) = 0;
       }
-      if (local_18 != 0) {
-        *(undefined4 *)(local_18 + 0x2c) = 0;
+      if (damage_gauge != 0) {
+        *(undefined4 *)(damage_gauge + 0x2c) = 0;
       }
-      *(undefined4 *)(local_20 * 0x9c + local_14 + 0x88) = 0;
-      *(undefined4 *)(local_20 * 0x9c + local_14 + 0x8c) = 0;
+      *(undefined4 *)(i * 0x9c + units + 0x88) = 0;
+      *(undefined4 *)(i * 0x9c + units + 0x8c) = 0;
     }
-    self->field46_0x4c = 0;
+    self->ship = 0;
     gl_reset_timers(self);
   }
   gl_free_zone_lists(self);
@@ -423,85 +423,85 @@ void gl_ship_unlink_gauges(SHIPUNIT *self)
 }
 
 /** @brief Creates a ship's engineering record and its units; the player's record is kept when it exists. */
-SHIPUNIT * gl_ship_create(int param_1)
+SHIPUNIT * gl_ship_create(int ship)
 
 {
-  SHIPUNIT *local_1c;
-  void *pvVar2;
+  SHIPUNIT *self;
+  void *units;
 
-  int bVar3 = 1;
-  if ((param_1 == 0) || (*(int *)(param_1 + 0x15) >> 0x18 == 2)) {
+  int is_new = 1;
+  if ((ship == 0) || (*(int *)(ship + 0x15) >> 0x18 == 2)) {
     if (g_player_ship != 0) {
-      local_1c = (SHIPUNIT *)(g_player_ship);
-      bVar3 = 0;
+      self = (SHIPUNIT *)(g_player_ship);
+      is_new = 0;
     }
     else {
-      local_1c = (SHIPUNIT *)(mem_alloc(0xf8,"SHIP UNIT","..\\engineer\\gl.cpp",0xef));
+      self = (SHIPUNIT *)(mem_alloc(0xf8,"SHIP UNIT","..\\engineer\\gl.cpp",0xef));
     }
-    if (local_1c == (SHIPUNIT *)0x0) {
+    if (self == (SHIPUNIT *)0x0) {
       mono_print("%s\n","Could not create global enterprise system.");
       mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\gl.cpp",0xf2);
       sttng_fatal_error(0,"Could not create global enterprise system.",config_error_exit_code());
     }
-    *(undefined4 *)&local_1c->field_0x50 = 2;
-    local_1c->field33_0x24 = 0x23;
-    if (bVar3) {
-      pvVar2 = mem_alloc(0x1554,"Units","..\\engineer\\gl.cpp",0xf9);
-      if (pvVar2 == (void *)0x0) {
+    *(undefined4 *)&self->ship_class = 2;
+    self->unit_count = 0x23;
+    if (is_new) {
+      units = mem_alloc(0x1554,"Units","..\\engineer\\gl.cpp",0xf9);
+      if (units == (void *)0x0) {
         mono_print("%s\n","Could not create system units.");
         mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\gl.cpp",0xfa);
         sttng_fatal_error(0,"Could not create system units.",config_error_exit_code());
       }
-      memcpy(pvVar2, enterprise_unit_defaults, local_1c->field33_0x24 * 0x9c);
-      local_1c->field32_0x20 = (int)pvVar2;
+      memcpy(units, enterprise_unit_defaults, self->unit_count * 0x9c);
+      self->units = (int)units;
     }
-    strcpy((char *)local_1c,"Enterprise");
+    strcpy((char *)self,"Enterprise");
   }
   else {
-    local_1c = (SHIPUNIT *)(mem_alloc(0xf8,"SHIP UNIT","..\\engineer\\gl.cpp",0x105));
-    if (local_1c == (SHIPUNIT *)0x0) {
+    self = (SHIPUNIT *)(mem_alloc(0xf8,"SHIP UNIT","..\\engineer\\gl.cpp",0x105));
+    if (self == (SHIPUNIT *)0x0) {
       mono_print("%s\n","Could not create ship system.");
       mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\gl.cpp",0x106);
       sttng_fatal_error(0,"Could not create ship system.",config_error_exit_code());
     }
-    pvVar2 = mem_alloc(0xc30,"GenUnits","..\\engineer\\gl.cpp",0x108);
-    if (pvVar2 == (void *)0x0) {
+    units = mem_alloc(0xc30,"GenUnits","..\\engineer\\gl.cpp",0x108);
+    if (units == (void *)0x0) {
       mono_print("%s\n","Could not create system units.");
       mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\gl.cpp",0x109);
       sttng_fatal_error(0,"Could not create system units.",config_error_exit_code());
     }
-    *(int *)&local_1c->field_0x50 = *(signed char *)(param_1 + 0x18);
-    local_1c->field33_0x24 = 0x14;
-    local_1c->field32_0x20 = (int)pvVar2;
-    memcpy(pvVar2, other_ship_unit_defaults, local_1c->field33_0x24 * 0x9c);
+    *(int *)&self->ship_class = *(signed char *)(ship + 0x18);
+    self->unit_count = 0x14;
+    self->units = (int)units;
+    memcpy(units, other_ship_unit_defaults, self->unit_count * 0x9c);
   }
-  if (bVar3) {
-    gl_init_power_block(local_1c,&local_1c->field_0x58);
-    local_1c->field51_0x54 = 0;
-    *(undefined4 *)&local_1c->field_0xc0 = 0;
-    *(undefined4 *)&local_1c->field_0xc4 = 0;
-    *(undefined4 *)&local_1c->field_0xc8 = 0;
-    *(undefined4 *)&local_1c->field_0xcc = 0;
-    *(undefined4 *)&local_1c->field_0xd0 = 0;
-    *(undefined4 *)&local_1c->field_0xd4 = 0;
-    *(undefined4 *)&local_1c->field_0xd8 = 0;
-    *(undefined4 *)&local_1c->field_0xdc = 0;
-    *(undefined4 *)&local_1c->field_0xe0 = 0;
-    *(undefined4 *)&local_1c->field_0xe4 = 0;
-    *(undefined4 *)&local_1c->field_0xe8 = 0;
-    *(undefined4 *)&local_1c->field_0xec = 0;
-    *(undefined4 *)&local_1c->field_0xf0 = 0;
-    *(undefined4 *)&local_1c->field_0xf4 = 0;
+  if (is_new) {
+    gl_init_power_block(self,&self->power_block);
+    self->unused_54 = 0;
+    *(undefined4 *)&self->report[0] = 0;
+    *(undefined4 *)&self->report[1] = 0;
+    *(undefined4 *)&self->report[2] = 0;
+    *(undefined4 *)&self->report[3] = 0;
+    *(undefined4 *)&self->report[4] = 0;
+    *(undefined4 *)&self->report[5] = 0;
+    *(undefined4 *)&self->report[6] = 0;
+    *(undefined4 *)&self->report[7] = 0;
+    *(undefined4 *)&self->report[8] = 0;
+    *(undefined4 *)&self->report[9] = 0;
+    *(undefined4 *)&self->report[10] = 0;
+    *(undefined4 *)&self->report[11] = 0;
+    *(undefined4 *)&self->report[12] = 0;
+    *(undefined4 *)&self->report[13] = 0;
   }
-  if (param_1 != 0) {
-    *(SHIPUNIT **)(param_1 + 0x564) = local_1c;
-    local_1c->field46_0x4c = param_1;
+  if (ship != 0) {
+    *(SHIPUNIT **)(ship + 0x564) = self;
+    self->ship = ship;
   }
   else {
-    local_1c->field46_0x4c = 0;
+    self->ship = 0;
   }
-  ai_hold_current_power(local_1c);
-  return local_1c;
+  ai_hold_current_power(self);
+  return self;
 }
 
 /** Scale the selected units' current and maximum power by a percentage.
@@ -526,18 +526,18 @@ void gl_units_scale_power(int ship, int unit_type, int percent)
 
 /** @brief Sets power, maximum and nominal power of all units of a type (0x100e: every type).
  *  @note DOS VA 0x7095c, 112 bytes. */
-void gl_units_set_power(int param_1,int param_2,undefined4 param_3,undefined4 param_4,undefined4 param_5)
+void gl_units_set_power(int self,int type,undefined4 nominal,undefined4 maximum,undefined4 power)
 
 {
-  uint uStack_18;
-  int local_14;
+  uint i;
+  int unit;
   
-  for (uStack_18 = 0; uStack_18 < *(uint *)(param_1 + 0x24); uStack_18++) {
-    local_14 = *(int *)(param_1 + 0x20) + uStack_18 * 0x9c;
-    if ((param_2 == 0x100e) || (*(int *)(local_14 + 0x20) == param_2)) {
-      *(undefined4 *)(local_14 + 0x30) = param_5;
-      *(undefined4 *)(local_14 + 0x38) = param_4;
-      *(undefined4 *)(local_14 + 0x3c) = param_3;
+  for (i = 0; i < *(uint *)(self + 0x24); i++) {
+    unit = *(int *)(self + 0x20) + i * 0x9c;
+    if ((type == 0x100e) || (*(int *)(unit + 0x20) == type)) {
+      *(undefined4 *)(unit + 0x30) = power;
+      *(undefined4 *)(unit + 0x38) = maximum;
+      *(undefined4 *)(unit + 0x3c) = nominal;
     }
   }
   return;
@@ -545,18 +545,18 @@ void gl_units_set_power(int param_1,int param_2,undefined4 param_3,undefined4 pa
 
 /** @brief Sets damage and its limits for all units of a type (0x100e: every type).
  *  @note DOS VA 0x709cc, 112 bytes. */
-void gl_units_set_damage(int param_1,int param_2,undefined4 param_3,undefined4 param_4,undefined4 param_5)
+void gl_units_set_damage(int self,int type,undefined4 limit_low,undefined4 limit_high,undefined4 damage)
 
 {
-  uint uStack_18;
-  int local_14;
+  uint i;
+  int unit;
   
-  for (uStack_18 = 0; uStack_18 < *(uint *)(param_1 + 0x24); uStack_18++) {
-    local_14 = *(int *)(param_1 + 0x20) + uStack_18 * 0x9c;
-    if ((param_2 == 0x100e) || (*(int *)(local_14 + 0x20) == param_2)) {
-      *(undefined4 *)(local_14 + 0x60) = param_5;
-      *(undefined4 *)(local_14 + 0x70) = param_4;
-      *(undefined4 *)(local_14 + 0x6c) = param_3;
+  for (i = 0; i < *(uint *)(self + 0x24); i++) {
+    unit = *(int *)(self + 0x20) + i * 0x9c;
+    if ((type == 0x100e) || (*(int *)(unit + 0x20) == type)) {
+      *(undefined4 *)(unit + 0x60) = damage;
+      *(undefined4 *)(unit + 0x70) = limit_high;
+      *(undefined4 *)(unit + 0x6c) = limit_low;
     }
   }
   return;
@@ -567,10 +567,10 @@ void gl_ship_free(SHIPUNIT *self)
 
 {
   if (self != (SHIPUNIT *)0x0) {
-    if (self->field32_0x20 != 0) {
-      mem_free(self->field32_0x20,"..\\engineer\\gl.cpp",0x188);
+    if (self->units != 0) {
+      mem_free(self->units,"..\\engineer\\gl.cpp",0x188);
     }
-    self->field32_0x20 = 0;
+    self->units = 0;
     mem_free(self,"..\\engineer\\gl.cpp",0x18c);
   }
   return;
@@ -587,8 +587,8 @@ void gl_build_zone_lists(SHIPUNIT *self)
   int units;
   Menu *list;
 
-  units = self->field32_0x20;
-  if ((self->field46_0x4c == 0) || (*(int *)(self->field46_0x4c + 0x15) >> 0x18 == 2)) {
+  units = self->units;
+  if ((self->ship == 0) || (*(int *)(self->ship + 0x15) >> 0x18 == 2)) {
     list = 0;
     list = (Menu *)lists_append(list,UNIT(22));
     list = (Menu *)lists_append(list,UNIT(8));
@@ -602,7 +602,7 @@ void gl_build_zone_lists(SHIPUNIT *self)
     list = (Menu *)lists_append(list,UNIT(33));
     list = (Menu *)lists_append(list,UNIT(34));
     list = (Menu *)lists_append(list,UNIT(23));
-    self->field34_0x28 = list;
+    self->zone_0 = list;
     list = 0;
     list = (Menu *)lists_append(list,UNIT(8));
     list = (Menu *)lists_append(list,UNIT(29));
@@ -617,7 +617,7 @@ void gl_build_zone_lists(SHIPUNIT *self)
     list = (Menu *)lists_append(list,UNIT(33));
     list = (Menu *)lists_append(list,UNIT(34));
     list = (Menu *)lists_append(list,UNIT(23));
-    self->field40_0x40 = list;
+    self->zone_6 = list;
     list = 0;
     list = (Menu *)lists_append(list,UNIT(1));
     list = (Menu *)lists_append(list,UNIT(21));
@@ -631,7 +631,7 @@ void gl_build_zone_lists(SHIPUNIT *self)
     list = (Menu *)lists_append(list,UNIT(33));
     list = (Menu *)lists_append(list,UNIT(34));
     list = (Menu *)lists_append(list,UNIT(23));
-    self->field35_0x2c = list;
+    self->zone_1 = list;
     list = 0;
     list = (Menu *)lists_append(list,UNIT(7));
     list = (Menu *)lists_append(list,UNIT(9));
@@ -643,7 +643,7 @@ void gl_build_zone_lists(SHIPUNIT *self)
     list = (Menu *)lists_append(list,UNIT(33));
     list = (Menu *)lists_append(list,UNIT(34));
     list = (Menu *)lists_append(list,UNIT(23));
-    self->field41_0x44 = list;
+    self->zone_7 = list;
     list = 0;
     list = (Menu *)lists_append(list,UNIT(2));
     list = (Menu *)lists_append(list,UNIT(27));
@@ -651,7 +651,7 @@ void gl_build_zone_lists(SHIPUNIT *self)
     list = (Menu *)lists_append(list,UNIT(25));
     list = (Menu *)lists_append(list,UNIT(24));
     list = (Menu *)lists_append(list,UNIT(10));
-    self->field36_0x30 = list;
+    self->zone_2 = list;
     list = 0;
     list = (Menu *)lists_append(list,UNIT(4));
     list = (Menu *)lists_append(list,UNIT(28));
@@ -659,7 +659,7 @@ void gl_build_zone_lists(SHIPUNIT *self)
     list = (Menu *)lists_append(list,UNIT(26));
     list = (Menu *)lists_append(list,UNIT(24));
     list = (Menu *)lists_append(list,UNIT(10));
-    self->field38_0x38 = list;
+    self->zone_4 = list;
     list = 0;
     list = (Menu *)lists_append(list,UNIT(5));
     list = (Menu *)lists_append(list,UNIT(10));
@@ -670,7 +670,7 @@ void gl_build_zone_lists(SHIPUNIT *self)
     list = (Menu *)lists_append(list,UNIT(33));
     list = (Menu *)lists_append(list,UNIT(34));
     list = (Menu *)lists_append(list,UNIT(23));
-    self->field39_0x3c = list;
+    self->zone_5 = list;
     list = 0;
     list = (Menu *)lists_append(list,UNIT(3));
     list = (Menu *)lists_append(list,UNIT(8));
@@ -678,7 +678,7 @@ void gl_build_zone_lists(SHIPUNIT *self)
     list = (Menu *)lists_append(list,UNIT(16));
     list = (Menu *)lists_append(list,UNIT(20));
     list = (Menu *)lists_append(list,UNIT(32));
-    self->field37_0x34 = list;
+    self->zone_3 = list;
   }
   else {
     list = 0;
@@ -689,7 +689,7 @@ void gl_build_zone_lists(SHIPUNIT *self)
     list = (Menu *)lists_append(list,UNIT(14));
     list = (Menu *)lists_append(list,UNIT(17));
     list = (Menu *)lists_append(list,UNIT(12));
-    self->field34_0x28 = list;
+    self->zone_0 = list;
     list = 0;
     list = (Menu *)lists_append(list,UNIT(9));
     list = (Menu *)lists_append(list,UNIT(11));
@@ -702,7 +702,7 @@ void gl_build_zone_lists(SHIPUNIT *self)
     list = (Menu *)lists_append(list,UNIT(13));
     list = (Menu *)lists_append(list,UNIT(14));
     list = (Menu *)lists_append(list,UNIT(17));
-    self->field39_0x3c = list;
+    self->zone_5 = list;
     list = 0;
     list = (Menu *)lists_append(list,UNIT(10));
     list = (Menu *)lists_append(list,UNIT(13));
@@ -710,7 +710,7 @@ void gl_build_zone_lists(SHIPUNIT *self)
     list = (Menu *)lists_append(list,UNIT(17));
     list = (Menu *)lists_append(list,UNIT(12));
     list = (Menu *)lists_append(list,UNIT(6));
-    self->field38_0x38 = list;
+    self->zone_4 = list;
     list = 0;
     list = (Menu *)lists_append(list,UNIT(8));
     list = (Menu *)lists_append(list,UNIT(9));
@@ -723,7 +723,7 @@ void gl_build_zone_lists(SHIPUNIT *self)
     list = (Menu *)lists_append(list,UNIT(19));
     list = (Menu *)lists_append(list,UNIT(15));
     list = (Menu *)lists_append(list,UNIT(16));
-    self->field35_0x2c = list;
+    self->zone_1 = list;
     list = 0;
     list = (Menu *)lists_append(list,UNIT(18));
     list = (Menu *)lists_append(list,UNIT(15));
@@ -731,7 +731,7 @@ void gl_build_zone_lists(SHIPUNIT *self)
     list = (Menu *)lists_append(list,UNIT(13));
     list = (Menu *)lists_append(list,UNIT(14));
     list = (Menu *)lists_append(list,UNIT(17));
-    self->field37_0x34 = list;
+    self->zone_3 = list;
     list = 0;
     list = (Menu *)lists_append(list,UNIT(12));
     list = (Menu *)lists_append(list,UNIT(6));
@@ -742,7 +742,7 @@ void gl_build_zone_lists(SHIPUNIT *self)
     list = (Menu *)lists_append(list,UNIT(13));
     list = (Menu *)lists_append(list,UNIT(14));
     list = (Menu *)lists_append(list,UNIT(17));
-    self->field36_0x30 = list;
+    self->zone_2 = list;
   }
 }
 
@@ -753,65 +753,65 @@ void gl_build_zone_lists(SHIPUNIT *self)
 void gl_free_zone_lists(SHIPUNIT *self)
 
 {
-  if (((uint)(self->field46_0x4c) == (uint)(0)) || ((uint)(self) == (uint)(g_player_ship))) {
-    if (self->field34_0x28 != (Menu *)0x0) {
-      lists_free(self->field34_0x28,0);
+  if (((uint)(self->ship) == (uint)(0)) || ((uint)(self) == (uint)(g_player_ship))) {
+    if (self->zone_0 != (Menu *)0x0) {
+      lists_free(self->zone_0,0);
     }
-    self->field34_0x28 = (Menu *)0x0;
-    if (self->field40_0x40 != (Menu *)0x0) {
-      lists_free(self->field40_0x40,0);
+    self->zone_0 = (Menu *)0x0;
+    if (self->zone_6 != (Menu *)0x0) {
+      lists_free(self->zone_6,0);
     }
-    self->field40_0x40 = (Menu *)0x0;
-    if (self->field35_0x2c != (Menu *)0x0) {
-      lists_free(self->field35_0x2c,0);
+    self->zone_6 = (Menu *)0x0;
+    if (self->zone_1 != (Menu *)0x0) {
+      lists_free(self->zone_1,0);
     }
-    self->field35_0x2c = (Menu *)0x0;
-    if (self->field41_0x44 != (Menu *)0x0) {
-      lists_free(self->field41_0x44,0);
+    self->zone_1 = (Menu *)0x0;
+    if (self->zone_7 != (Menu *)0x0) {
+      lists_free(self->zone_7,0);
     }
-    self->field41_0x44 = (Menu *)0x0;
-    if (self->field36_0x30 != (Menu *)0x0) {
-      lists_free(self->field36_0x30,0);
+    self->zone_7 = (Menu *)0x0;
+    if (self->zone_2 != (Menu *)0x0) {
+      lists_free(self->zone_2,0);
     }
-    self->field36_0x30 = (Menu *)0x0;
-    if (self->field38_0x38 != (Menu *)0x0) {
-      lists_free(self->field38_0x38,0);
+    self->zone_2 = (Menu *)0x0;
+    if (self->zone_4 != (Menu *)0x0) {
+      lists_free(self->zone_4,0);
     }
-    self->field38_0x38 = (Menu *)0x0;
-    if (self->field39_0x3c != (Menu *)0x0) {
-      lists_free(self->field39_0x3c,0);
+    self->zone_4 = (Menu *)0x0;
+    if (self->zone_5 != (Menu *)0x0) {
+      lists_free(self->zone_5,0);
     }
-    self->field39_0x3c = (Menu *)0x0;
-    if (self->field37_0x34 != (Menu *)0x0) {
-      lists_free(self->field37_0x34,0);
+    self->zone_5 = (Menu *)0x0;
+    if (self->zone_3 != (Menu *)0x0) {
+      lists_free(self->zone_3,0);
     }
-    self->field37_0x34 = (Menu *)0x0;
+    self->zone_3 = (Menu *)0x0;
   }
   else {
-    if (self->field34_0x28 != (Menu *)0x0) {
-      lists_free(self->field34_0x28,0);
+    if (self->zone_0 != (Menu *)0x0) {
+      lists_free(self->zone_0,0);
     }
-    self->field34_0x28 = (Menu *)0x0;
-    if (self->field39_0x3c != (Menu *)0x0) {
-      lists_free(self->field39_0x3c,0);
+    self->zone_0 = (Menu *)0x0;
+    if (self->zone_5 != (Menu *)0x0) {
+      lists_free(self->zone_5,0);
     }
-    self->field39_0x3c = (Menu *)0x0;
-    if (self->field38_0x38 != (Menu *)0x0) {
-      lists_free(self->field38_0x38,0);
+    self->zone_5 = (Menu *)0x0;
+    if (self->zone_4 != (Menu *)0x0) {
+      lists_free(self->zone_4,0);
     }
-    self->field38_0x38 = (Menu *)0x0;
-    if (self->field35_0x2c != (Menu *)0x0) {
-      lists_free(self->field35_0x2c,0);
+    self->zone_4 = (Menu *)0x0;
+    if (self->zone_1 != (Menu *)0x0) {
+      lists_free(self->zone_1,0);
     }
-    self->field35_0x2c = (Menu *)0x0;
-    if (self->field37_0x34 != (Menu *)0x0) {
-      lists_free(self->field37_0x34,0);
+    self->zone_1 = (Menu *)0x0;
+    if (self->zone_3 != (Menu *)0x0) {
+      lists_free(self->zone_3,0);
     }
-    self->field37_0x34 = (Menu *)0x0;
-    if (self->field36_0x30 != (Menu *)0x0) {
-      lists_free(self->field36_0x30,0);
+    self->zone_3 = (Menu *)0x0;
+    if (self->zone_2 != (Menu *)0x0) {
+      lists_free(self->zone_2,0);
     }
-    self->field36_0x30 = (Menu *)0x0;
+    self->zone_2 = (Menu *)0x0;
   }
   return;
 }
@@ -823,27 +823,27 @@ void gl_free_zone_lists(SHIPUNIT *self)
 void gl_reset_timers(SHIPUNIT *self)
 
 {
-  int iVar1;
-  int local_14;
+  int unit;
+  int i;
   
   if (self == (SHIPUNIT *)0x0) {
     self = (SHIPUNIT *)(g_player_ship);
   }
   if (self != (SHIPUNIT *)0x0) {
-    for (local_14 = 0; local_14 < (int)self->field33_0x24; local_14++) {
-      iVar1 = self->field32_0x20 + local_14 * 0x9c;
-      *(undefined4 *)(iVar1 + 0x58) = 0;
-      *(undefined4 *)(iVar1 + 0x5c) = 0;
+    for (i = 0; i < (int)self->unit_count; i++) {
+      unit = self->units + i * 0x9c;
+      *(undefined4 *)(unit + 0x58) = 0;
+      *(undefined4 *)(unit + 0x5c) = 0;
     }
-    for (local_14 = 0; local_14 < 0x46; local_14++) {
-      *(undefined4 *)(&g_gl_slot_table + local_14 * 0x30) = 0;
+    for (i = 0; i < 0x46; i++) {
+      *(undefined4 *)(&g_gl_slot_table + i * 0x30) = 0;
     }
-    self->field51_0x54 = 0;
-    self->field64_0x64 = 0;
-    self->field65_0x68 = 0;
-    self->field86_0x80 = 0;
-    self->field87_0x84 = 0;
-    self->field104_0x98 = 0;
+    self->unused_54 = 0;
+    self->reactor_a_tick = 0;
+    self->reactor_a_step_tick = 0;
+    self->reactor_b_tick = 0;
+    self->reactor_b_step_tick = 0;
+    self->grid_tick = 0;
   }
   return;
 }
@@ -927,16 +927,16 @@ void gl_palette_rotate(int from, int to)
 
 /** @brief Colours each unit's part of the ship diagram: red when damaged, green when not.
  *  @note DOS VA 0x71c37, 246 bytes. */
-void gl_update_diagram_colors(uint *param_1)
+void gl_update_diagram_colors(uint *page)
 {
   int gauge;
   int unit;
   uint i;
   int color;
 
-  for (i = 0; i < *param_1; i++) {
-    if (*(int *)(param_1[1] + i * 0x54 + 0x1c) == 4) {
-      gauge = *(int *)(param_1[1] + i * 0x54 + 0x20);
+  for (i = 0; i < *page; i++) {
+    if (*(int *)(page[1] + i * 0x54 + 0x1c) == 4) {
+      gauge = *(int *)(page[1] + i * 0x54 + 0x20);
       if (*(int *)(gauge + 0x2c) != 0 && (bool)(*(byte *)(gauge + 0x18) & 0x10)) {
         unit = *(int *)(gauge + 0x2c);
         if (*(int *)(unit + 0x60) > 0) {
@@ -957,19 +957,19 @@ void gl_update_diagram_colors(uint *param_1)
 
 /** @brief Stores a unit's palette slot in the diagram.
  *  @note DOS VA 0x71d2d, 28 bytes. */
-void gl_diagram_slot_store(undefined4 *param_1,int param_2)
+void gl_diagram_slot_store(undefined4 *slot,int unit)
 
 {
-  *param_1 = *(undefined4 *)(param_2 + 0x2c);
+  *slot = *(undefined4 *)(unit + 0x2c);
   return;
 }
 
 /** @brief Returns a unit's palette slot in the diagram.
  *  @note DOS VA 0x71d49, 31 bytes. */
-undefined4 gl_diagram_slot_get(int param_1)
+undefined4 gl_diagram_slot_get(int unit)
 
 {
-  return *(undefined4 *)(param_1 + 0x2c);
+  return *(undefined4 *)(unit + 0x2c);
 }
 
 /** A palette colour with signed components (the light's saved colour, DOS 0x210b34). */
@@ -1042,70 +1042,70 @@ void gl_debug_stub_c(void)
 }
 
 /** @brief Sets the starting state of the ship's reactors and battery and clears the unit timers. */
-void gl_init_power_block(SHIPUNIT *self,undefined4 *param_2)
+void gl_init_power_block(SHIPUNIT *self,undefined4 *power)
 
 {
-  int iVar1;
-  int local_20;
-  int local_1c;
-  int local_18;
-  int local_14;
+  int units;
+  int i;
+  int reactor_a;
+  int reactor_b;
+  int battery;
   
   if (self == (SHIPUNIT *)0x0) {
     self = (SHIPUNIT *)(g_player_ship);
   }
-  iVar1 = self->field32_0x20;
-  for (local_20 = 0; local_20 < (int)self->field33_0x24; local_20++) {
-    *(undefined4 *)(local_20 * 0x9c + iVar1 + 0x4c) = 0;
-    *(undefined4 *)(local_20 * 0x9c + iVar1 + 0x48) = 0;
+  units = self->units;
+  for (i = 0; i < (int)self->unit_count; i++) {
+    *(undefined4 *)(i * 0x9c + units + 0x4c) = 0;
+    *(undefined4 *)(i * 0x9c + units + 0x48) = 0;
   }
   if ((uint)(self) == (uint)(g_player_ship)) {
-    local_1c = 0x21;
-    local_18 = 0x22;
-    local_14 = 0x20;
+    reactor_a = 0x21;
+    reactor_b = 0x22;
+    battery = 0x20;
   }
   else {
-    local_1c = 0x11;
-    local_18 = 0x12;
-    local_14 = 0x13;
+    reactor_a = 0x11;
+    reactor_b = 0x12;
+    battery = 0x13;
   }
-  *param_2 = 0xffff;
-  param_2[1] = 0x14;
-  param_2[2] = 0x123;
-  param_2[3] = g_game_clock;
-  param_2[4] = g_game_clock;
-  param_2[5] = 100;
-  param_2[6] = iVar1 + local_1c * 0x9c;
-  param_2[7] = 0xffff;
-  param_2[8] = 0x4b;
-  param_2[9] = 0x123;
-  param_2[10] = g_game_clock;
-  param_2[0xb] = g_game_clock;
-  param_2[0xc] = 100;
-  param_2[0xd] = iVar1 + local_18 * 0x9c;
-  param_2[0xe] = 0x960;
-  param_2[0xf] = 0x123;
-  param_2[0x10] = g_game_clock;
-  param_2[0x12] = 0x113;
-  param_2[0x13] = 0;
-  param_2[0x14] = 2;
-  param_2[0x18] = 0;
-  param_2[0x19] = 0;
-  param_2[0x11] = iVar1 + local_14 * 0x9c;
+  *power = 0xffff;
+  power[1] = 0x14;
+  power[2] = 0x123;
+  power[3] = g_game_clock;
+  power[4] = g_game_clock;
+  power[5] = 100;
+  power[6] = units + reactor_a * 0x9c;
+  power[7] = 0xffff;
+  power[8] = 0x4b;
+  power[9] = 0x123;
+  power[10] = g_game_clock;
+  power[0xb] = g_game_clock;
+  power[0xc] = 100;
+  power[0xd] = units + reactor_b * 0x9c;
+  power[0xe] = 0x960;
+  power[0xf] = 0x123;
+  power[0x10] = g_game_clock;
+  power[0x12] = 0x113;
+  power[0x13] = 0;
+  power[0x14] = 2;
+  power[0x18] = 0;
+  power[0x19] = 0;
+  power[0x11] = units + battery * 0x9c;
   return;
 }
 
 /** @brief Draws the three power columns (in use, free, needed for repairs) when a value has changed.
  *  @note DOS VA 0x7205a, 998 bytes. */
-void gl_draw_power_columns(int param_1)
+void gl_draw_power_columns(int self)
 
 {
-  unsigned local_28;
-  char local_20 [8];
-  int local_18;
-  unsigned local_14;
+  unsigned row;
+  char text [8];
+  int value;
+  unsigned height;
   
-  if (g_gl_drawn_power_used == *(int *)(param_1 + 0x60) && g_gl_drawn_power_available == *(int *)(param_1 + 0x38) && g_gl_drawn_repair_power == *(int *)(param_1 + 100)) {
+  if (g_gl_drawn_power_used == *(int *)(self + 0x60) && g_gl_drawn_power_available == *(int *)(self + 0x38) && g_gl_drawn_repair_power == *(int *)(self + 100)) {
     ;
   }
   else {
@@ -1113,85 +1113,85 @@ void gl_draw_power_columns(int param_1)
     screen_select_font(0);
     cpputils_fill_rect(0x94,0xee,0xee,0x164,0);
     screen_set_text_colors(0xd,0);
-    local_18 = *(int *)(param_1 + 0x60);
-    if (local_18 < 0) {
-      strcpy(local_20,"---");
+    value = *(int *)(self + 0x60);
+    if (value < 0) {
+      strcpy(text,"---");
     }
     else {
-      crt_sprintf(local_20,"%d",(int)(local_18 / 1.334));
+      crt_sprintf(text,"%d",(int)(value / 1.334));
     }
-    local_14 = 0;
-    if (local_18 > 0) {
-      if (0x960 < local_18) {
-        local_18 = 0x960;
+    height = 0;
+    if (value > 0) {
+      if (0x960 < value) {
+        value = 0x960;
       }
-      local_14 = (int)(local_18 / 2400.0f * 100.0);
-      for (local_28 = 0; local_28 < local_14; local_28++) {
-        if (((local_28 & 1) != 0) && (local_28 < 100)) {
-          screen_draw_hline(0x163 - local_28,0x9d,0xb1,0xd);
+      height = (int)(value / 2400.0f * 100.0);
+      for (row = 0; row < height; row++) {
+        if (((row & 1) != 0) && (row < 100)) {
+          screen_draw_hline(0x163 - row,0x9d,0xb1,0xd);
         }
       }
-      screen_draw_string(0xa0,0x159 - local_14,(Menu *)local_20);
+      screen_draw_string(0xa0,0x159 - height,(Menu *)text);
     }
     else {
-      screen_draw_string(0xa0,0x159,(Menu *)local_20);
+      screen_draw_string(0xa0,0x159,(Menu *)text);
     }
-    local_18 = *(int *)(param_1 + 0x38) - *(int *)(param_1 + 0x60);
-    if (local_18 > 0x960) {
-      crt_sprintf(local_20,"%d+",0x707);
-      local_18 = 0x960;
+    value = *(int *)(self + 0x38) - *(int *)(self + 0x60);
+    if (value > 0x960) {
+      crt_sprintf(text,"%d+",0x707);
+      value = 0x960;
     }
     else {
-      if (local_18 < 0) {
-        strcpy(local_20,"---");
+      if (value < 0) {
+        strcpy(text,"---");
       }
       else {
-        crt_sprintf(local_20,"%d",(int)(local_18 / 1.334));
+        crt_sprintf(text,"%d",(int)(value / 1.334));
       }
     }
     screen_set_text_colors(0x10,0);
-    local_14 = 0;
-    if (local_18 > 0) {
-      local_14 = (int)(local_18 / 2400.0f * 100.0);
-      if ((int)local_14 > 0x61) {
-        local_14 = 100;
+    height = 0;
+    if (value > 0) {
+      height = (int)(value / 2400.0f * 100.0);
+      if ((int)height > 0x61) {
+        height = 100;
       }
-      for (local_28 = 0; local_28 < local_14; local_28++) {
-        if (((local_28 & 1) != 0) && (local_28 < 100)) {
-          screen_draw_hline(0x163 - local_28,0xb4,0xcf,0x10);
+      for (row = 0; row < height; row++) {
+        if (((row & 1) != 0) && (row < 100)) {
+          screen_draw_hline(0x163 - row,0xb4,0xcf,0x10);
         }
       }
-      screen_draw_string(0xb8,0x159 - local_14,(Menu *)local_20);
+      screen_draw_string(0xb8,0x159 - height,(Menu *)text);
     }
     else {
-      screen_draw_string(0xb8,0x159,(Menu *)local_20);
+      screen_draw_string(0xb8,0x159,(Menu *)text);
     }
     screen_set_text_colors(0x23,0);
-    if (*(int *)(param_1 + 100) < 0) {
-      strcpy(local_20,"---");
+    if (*(int *)(self + 100) < 0) {
+      strcpy(text,"---");
     }
     else {
-      crt_sprintf(local_20,"%d",(int)(*(int *)(param_1 + 100) / 1.334));
+      crt_sprintf(text,"%d",(int)(*(int *)(self + 100) / 1.334));
     }
-    local_14 = 0;
-    if (*(int *)(param_1 + 100) > 0) {
-      local_14 = (int)(*(int *)(param_1 + 100) / 10380.0 * 100.0);
-      for (local_28 = 0; (local_28 < local_14 && (local_28 < 100));
-          local_28++) {
-        if ((local_28 & 1) != 0) {
-          screen_draw_hline(0x163 - local_28,0xd2,0xe6,0x23);
+    height = 0;
+    if (*(int *)(self + 100) > 0) {
+      height = (int)(*(int *)(self + 100) / 10380.0 * 100.0);
+      for (row = 0; (row < height && (row < 100));
+          row++) {
+        if ((row & 1) != 0) {
+          screen_draw_hline(0x163 - row,0xd2,0xe6,0x23);
         }
       }
-      screen_draw_string(0xd2,0x159 - local_14,(Menu *)local_20);
+      screen_draw_string(0xd2,0x159 - height,(Menu *)text);
     }
     else {
-      screen_draw_string(0xd2,0x159,(Menu *)local_20);
+      screen_draw_string(0xd2,0x159,(Menu *)text);
     }
     screen_mark_dirty(0x94,0xee,0xee,0x164);
     screen_restore_text_state();
-    g_gl_drawn_power_used = *(int *)(param_1 + 0x60);
-    g_gl_drawn_power_available = *(int *)(param_1 + 0x38);
-    g_gl_drawn_repair_power = *(int *)(param_1 + 100);
+    g_gl_drawn_power_used = *(int *)(self + 0x60);
+    g_gl_drawn_power_available = *(int *)(self + 0x38);
+    g_gl_drawn_repair_power = *(int *)(self + 100);
   }
   return;
 }
@@ -1762,20 +1762,20 @@ void ship_reactor_tick(int ship_address)
 
 /** @brief Redraws the gauges of a page whose values have changed.
  *  @note DOS VA 0x733b0, 162 bytes. */
-void gl_draw_changed_gauges(uint *param_1)
+void gl_draw_changed_gauges(uint *page)
 
 {
-  uint local_18;
-  int *local_14;
+  uint i;
+  int *gauge;
   
-  for (local_18 = 0; local_18 < *param_1; local_18++) {
-    if (*(int *)(param_1[1] + local_18 * 0x54 + 0x1c) == 4) {
-      local_14 = *(int **)(param_1[1] + local_18 * 0x54 + 0x20);
-      if (((local_14[2] != *local_14) || (local_14[3] != local_14[1])) || ((*(unsigned *)((char *)local_14 + 0x19) & 2) != 0)) {
-        gauge_draw(local_14);
+  for (i = 0; i < *page; i++) {
+    if (*(int *)(page[1] + i * 0x54 + 0x1c) == 4) {
+      gauge = *(int **)(page[1] + i * 0x54 + 0x20);
+      if (((gauge[2] != *gauge) || (gauge[3] != gauge[1])) || ((*(unsigned *)((char *)gauge + 0x19) & 2) != 0)) {
+        gauge_draw(gauge);
       }
-      local_14[2] = *local_14;
-      local_14[3] = local_14[1];
+      gauge[2] = *gauge;
+      gauge[3] = gauge[1];
     }
   }
   return;

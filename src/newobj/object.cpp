@@ -45,10 +45,10 @@ public:
     void operator delete(void *p) { util_free(p); }
     GameWindow(void *parent, int left, int top, int right, int bottom, int unknown);   /**< DOS 0x1ae45 */
     void *operator new(unsigned size, const char *file, int line) { return util_alloc_zeroed(size, file, line); }
-    byte unknown_00[0x14];
+    byte reserved_00[0x14];
     byte flags;                                          /**< +0x14 bit 8: redraw [inf] */
     byte flags_15;                                       /**< +0x15 bit 2: set for an object that is neither visible (0x20) nor 0x80 [inf] */
-    byte unknown_16[0x22];
+    byte reserved_16[0x22];
 };
 extern void   *g_loaded_objects;                       /**< DOS 0x2115b0, Mac 0x100032d8: list of loaded objects */
 
@@ -181,9 +181,9 @@ extern int g_replay_recording;                              /**< DOS 0x1683c0 cl
 
 /** The animation state newwins_sprite_get_object returns for a sprite [inf]. */
 struct SpriteAnim {
-    byte unknown_00[0xc];
+    byte reserved_00[0xc];
     short frame;          /**< +0x0c */
-    short unknown_0e;
+    short reserved_0e;
     int x;                /**< +0x10 */
     int y;                /**< +0x14 */
 };
@@ -547,10 +547,10 @@ void object_rebuild_presence(Object *object)
                 sprite_set_animation(object->sprite, 0);
             }
             bridge_sprite_set_object(object->sprite, object);
-            if (object->f_0a == -1) {
+            if (object->layer == -1) {
                 adminmnu_set_layer(object->sprite, -object->y);
             } else {
-                adminmnu_set_layer(object->sprite, -object->f_0a);
+                adminmnu_set_layer(object->sprite, -object->layer);
             }
         } else if (object->sprite == 0 && object->id > 0x10) {
             if (object->x != -1 && object->width != -1) {
@@ -562,10 +562,10 @@ void object_rebuild_presence(Object *object)
 
                 object->sprite = window;
                 object->spriteKind = 0;
-                if (object->f_0a == -1) {
+                if (object->layer == -1) {
                     adminmnu_set_layer(window, -object->y);
                 } else {
-                    adminmnu_set_layer(window, -object->f_0a);
+                    adminmnu_set_layer(window, -object->layer);
                 }
                 if (!(object->flags.packed & 0xa0)) {
                     window->flags_15 |= 2;
@@ -589,37 +589,37 @@ void object_rebuild_presence(Object *object)
             }
         }
     }
-    if (object->f_38 == 0x5f) {
+    if (object->voiceGroup == 0x5f) {
         if (object->flags.packed & 0x20) {
             if (object->id != 0x5f0100) {
-                if (!lists_find_node(g_vmstate->lists[L_LIST_94], object)) {
-                    g_vmstate->lists[L_LIST_94] = lists_append(g_vmstate->lists[L_LIST_94], object);
+                if (!lists_find_node(g_vmstate->lists[L_SHIP_VOICED], object)) {
+                    g_vmstate->lists[L_SHIP_VOICED] = lists_append(g_vmstate->lists[L_SHIP_VOICED], object);
                 }
             }
         }
     }
     if ((object->flags.packed & 0x20) && object->screen == g_vmstate->screen) {
         if (object->width != -1 && object->height != -1 && object->id > 0x10) {
-            if (!lists_find_node(g_vmstate->lists[L_LIST_90], object)) {
-                g_vmstate->lists[L_LIST_90] = lists_append(g_vmstate->lists[L_LIST_90], object);
+            if (!lists_find_node(g_vmstate->lists[L_ON_SCREEN], object)) {
+                g_vmstate->lists[L_ON_SCREEN] = lists_append(g_vmstate->lists[L_ON_SCREEN], object);
             }
         }
         if (!object->walkType && object->spriteId != -1) {
-            if (!lists_find_node(g_vmstate->lists[L_LIST_9C], object)) {
-                g_vmstate->lists[L_LIST_9C] = lists_append(g_vmstate->lists[L_LIST_9C], object);
+            if (!lists_find_node(g_vmstate->lists[L_SPRITES], object)) {
+                g_vmstate->lists[L_SPRITES] = lists_append(g_vmstate->lists[L_SPRITES], object);
             }
         }
         if (object->id > 0x10 && object->walkType == 1) {
-            if (!lists_find_node(g_vmstate->lists[L_LIST_A0], object)) {
-                g_vmstate->lists[L_LIST_A0] = lists_append(g_vmstate->lists[L_LIST_A0], object);
+            if (!lists_find_node(g_vmstate->lists[L_SCALED], object)) {
+                g_vmstate->lists[L_SCALED] = lists_append(g_vmstate->lists[L_SCALED], object);
             }
         }
     } else {
-        if (lists_find_node(g_vmstate->lists[L_LIST_90], object)) {
-            g_vmstate->lists[L_LIST_90] = lists_remove(g_vmstate->lists[L_LIST_90], object);
+        if (lists_find_node(g_vmstate->lists[L_ON_SCREEN], object)) {
+            g_vmstate->lists[L_ON_SCREEN] = lists_remove(g_vmstate->lists[L_ON_SCREEN], object);
         }
-        if (lists_find_node(g_vmstate->lists[L_LIST_A0], object)) {
-            g_vmstate->lists[L_LIST_A0] = lists_remove(g_vmstate->lists[L_LIST_A0], object);
+        if (lists_find_node(g_vmstate->lists[L_SCALED], object)) {
+            g_vmstate->lists[L_SCALED] = lists_remove(g_vmstate->lists[L_SCALED], object);
         }
     }
     if (object->timer != -1) {
@@ -711,20 +711,20 @@ void Object::unload()
         }
     }
     g_loaded_objects = lists_remove(g_loaded_objects, this);
-    if (lists_find_node(g_vmstate->lists[L_LIST_90], this)) {
-        g_vmstate->lists[L_LIST_90] = lists_remove(g_vmstate->lists[L_LIST_90], this);
+    if (lists_find_node(g_vmstate->lists[L_ON_SCREEN], this)) {
+        g_vmstate->lists[L_ON_SCREEN] = lists_remove(g_vmstate->lists[L_ON_SCREEN], this);
     }
-    if (lists_find_node(g_vmstate->lists[L_LIST_94], this)) {
-        g_vmstate->lists[L_LIST_94] = lists_remove(g_vmstate->lists[L_LIST_94], this);
+    if (lists_find_node(g_vmstate->lists[L_SHIP_VOICED], this)) {
+        g_vmstate->lists[L_SHIP_VOICED] = lists_remove(g_vmstate->lists[L_SHIP_VOICED], this);
     }
-    if (lists_find_node(g_vmstate->lists[L_LIST_98], this)) {
-        g_vmstate->lists[L_LIST_98] = lists_remove(g_vmstate->lists[L_LIST_98], this);
+    if (lists_find_node(g_vmstate->lists[L_UNUSED_98], this)) {
+        g_vmstate->lists[L_UNUSED_98] = lists_remove(g_vmstate->lists[L_UNUSED_98], this);
     }
-    if (lists_find_node(g_vmstate->lists[L_LIST_9C], this)) {
-        g_vmstate->lists[L_LIST_9C] = lists_remove(g_vmstate->lists[L_LIST_9C], this);
+    if (lists_find_node(g_vmstate->lists[L_SPRITES], this)) {
+        g_vmstate->lists[L_SPRITES] = lists_remove(g_vmstate->lists[L_SPRITES], this);
     }
-    if (lists_find_node(g_vmstate->lists[L_LIST_A0], this)) {
-        g_vmstate->lists[L_LIST_A0] = lists_remove(g_vmstate->lists[L_LIST_A0], this);
+    if (lists_find_node(g_vmstate->lists[L_SCALED], this)) {
+        g_vmstate->lists[L_SCALED] = lists_remove(g_vmstate->lists[L_SCALED], this);
     }
     if (lists_find_node(g_vmstate->lists[L_ORIGINAL_TEAM], this)) {
         g_vmstate->lists[L_ORIGINAL_TEAM] = lists_remove(g_vmstate->lists[L_ORIGINAL_TEAM], this);
@@ -732,8 +732,8 @@ void Object::unload()
     if (lists_find_node(g_vmstate->lists[L_STUNNED], this)) {
         g_vmstate->lists[L_STUNNED] = lists_remove(g_vmstate->lists[L_STUNNED], this);
     }
-    if (lists_find_node(g_vmstate->lists[L_LIST_AC], this)) {
-        g_vmstate->lists[L_LIST_AC] = lists_remove(g_vmstate->lists[L_LIST_AC], this);
+    if (lists_find_node(g_vmstate->lists[L_UNUSED_AC], this)) {
+        g_vmstate->lists[L_UNUSED_AC] = lists_remove(g_vmstate->lists[L_UNUSED_AC], this);
     }
     if (this->descriptions != 0) {
         lists_free(this->descriptions, (ListRelease)mem_free);
@@ -957,37 +957,37 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
             if (!(target->flags.packed & 0x40)) {
                 break;
             }
-            if (object && object->phaser && object->id > 0x10 && shooter->phaser->field_07 > 0
-                && shooter->phaser->field_07 > shooter->phaser->field_09) {
+            if (object && object->phaser && object->id > 0x10 && shooter->phaser->health > 0
+                && shooter->phaser->health > shooter->phaser->stun_health) {
                 status = result_run_entries(&ctx, object->entries[action]);
                 if (status & 0x804) {
                     break;
                 }
                 object_fire_phaser(shooter, ctx.my);
-                if (object->phaser->field_0c != -1 && object->phaser->field_0c >= g_vmstate->field_18) {
+                if (object->phaser->gtp_max_setting != -1 && object->phaser->gtp_max_setting >= g_vmstate->phaserSetting) {
                     if (object->phaser->entries[1]) {
                         status = result_run_entries(&ctx, object->phaser->entries[1]);
                     }
                 }
-                if (object->phaser->field_0d <= g_vmstate->field_18) {
+                if (object->phaser->damage_min_setting <= g_vmstate->phaserSetting) {
                     object->phaser->dirty = 4;
-                    object->phaser->field_07 -= g_vmstate->field_18 - object->phaser->field_0d + 1;
+                    object->phaser->health -= g_vmstate->phaserSetting - object->phaser->damage_min_setting + 1;
                     trace("Phaser result context:\n     ");
                     TRACE_CTX(context);
-                    if (object->phaser->field_0e <= g_vmstate->field_18 && object->phaser->field_0c == -1) {
+                    if (object->phaser->gtp_min_setting <= g_vmstate->phaserSetting && object->phaser->gtp_max_setting == -1) {
                         if (object->phaser->entries[1]) {
                             status = result_run_entries(&ctx, object->phaser->entries[1]);
                         }
                     }
-                    if (object->phaser->field_07 < 0) {
+                    if (object->phaser->health < 0) {
                         if (object->phaser->entries[2]) {
                             status = result_run_entries(&ctx, object->phaser->entries[2]);
                         }
-                    } else if (object->phaser->field_07 <= object->phaser->field_09 && !object->phaser->field_0a) {
+                    } else if (object->phaser->health <= object->phaser->stun_health && !object->phaser->stunned) {
                         if (object->phaser->entries[0]) {
                             status = result_run_entries(&ctx, object->phaser->entries[0]);
                         }
-                        object->phaser->field_0a = 1;
+                        object->phaser->stunned = 1;
                         object->phaser->deadline_20 = object->phaser->deadline_1c = g_game_clock;
                     }
                 }
@@ -1009,19 +1009,19 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
                 break;
             }
             if (ctx.my && ctx.my->id < 0x10 && other != 0x7001) {
-                if (ctx.my->phaser->field_07 == ctx.my->phaser->field_06) {
+                if (ctx.my->phaser->health == ctx.my->phaser->max_health) {
                     if (other == 0x7004) {
                         strcpy(text, "@95,34,2");
                     } else {
                         sprintf(text, "@95,34,%d", ctx.my->id + 6);
                     }
-                } else if (ctx.my->phaser->field_07 >= ctx.my->phaser->field_09) {
+                } else if (ctx.my->phaser->health >= ctx.my->phaser->stun_health) {
                     if (other == 0x7004) {
                         strcpy(text, "@95,34,2");
                     } else {
                         sprintf(text, "@95,34,%d", ctx.my->id + 0xf);
                     }
-                } else if (ctx.my->phaser->field_07 >= 0) {
+                } else if (ctx.my->phaser->health >= 0) {
                     if (other == 0x7004) {
                         sprintf(text, "@95,34,%d", ctx.my->id + 0xf);
                     } else {
@@ -1029,11 +1029,11 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
                     }
                     if (other == 0x7004) {
                         if (ctx.who == 5) {
-                            ctx.my->phaser->field_07 = ctx.my->phaser->field_09 + 4;
+                            ctx.my->phaser->health = ctx.my->phaser->stun_health + 4;
                         } else {
-                            ctx.my->phaser->field_07 = ctx.my->phaser->field_09;
+                            ctx.my->phaser->health = ctx.my->phaser->stun_health;
                         }
-                        if (ctx.my->phaser->field_07 > ctx.my->phaser->field_09) {
+                        if (ctx.my->phaser->health > ctx.my->phaser->stun_health) {
                             result_move_object(ctx.my, 1);
                         }
                         ctx.my->diff_record_phaser();
@@ -1046,11 +1046,11 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
                     }
                     if (other == 0x7004) {
                         if (ctx.who == 5) {
-                            ctx.my->phaser->field_07 = ctx.my->phaser->field_09 + 2;
+                            ctx.my->phaser->health = ctx.my->phaser->stun_health + 2;
                         } else {
-                            ctx.my->phaser->field_07 = ctx.my->phaser->field_09;
+                            ctx.my->phaser->health = ctx.my->phaser->stun_health;
                         }
-                        if (ctx.my->phaser->field_07 > ctx.my->phaser->field_09) {
+                        if (ctx.my->phaser->health > ctx.my->phaser->stun_health) {
                             result_move_object(ctx.my, 1);
                         }
                         ctx.my->diff_record_phaser();
@@ -1218,11 +1218,11 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
                 if (object->talk[0]) {
                     talk_dispatch_line(object->id >> 16, object,
                                 object->talk[0] == '@' || object->talk[0] == '!' ? ctx.who : object->id, object->talk,
-                                object->f_38, object->f_3c, object->f_34);
+                                object->voiceGroup, object->voiceSubgroup, object->voiceId);
                 }
             }
         } else if (object) {
-            talk_dispatch_line(object->id >> 16, object, g_vmstate->selectedId, object->talk, object->f_38, object->f_3c, object->f_34);
+            talk_dispatch_line(object->id >> 16, object, g_vmstate->selectedId, object->talk, object->voiceGroup, object->voiceSubgroup, object->voiceId);
         }
         break;
     case 3:
@@ -1432,24 +1432,24 @@ void object_queue_delayed(CTX *ctx, int queue)
 
 /** @brief Allocates the world state block, sets every id, screen and startup field to "none" (-1) and every list to empty, then
  *  loads the crew and the ship's inventory.
- *  @note [asm] DOS 0xaaa9c. lists[L_INVENTORY] is cleared twice; lists[L_LIST_94] and lists[L_LIST_98] are not cleared. */
+ *  @note [asm] DOS 0xaaa9c. lists[L_INVENTORY] is cleared twice; lists[L_SHIP_VOICED] and lists[L_UNUSED_98] are not cleared. */
 void vmstate_create()
 {
     g_vmstate = (WorldObj *)sprite_alloc(sizeof(WorldObj), "WorldObj", "..\\newobj\\object.cpp", 0x772);
     if (g_vmstate == 0) {
         object_fatal("malloc failed\n", 0x775);
     }
-    g_vmstate->object_bc = 0;
-    g_vmstate->field_c0 = -1;
-    g_vmstate->field_c4 = -1;
-    g_vmstate->fields_c8[0] = -1;
-    g_vmstate->fields_c8[1] = -1;
-    g_vmstate->field_60 = -1;
-    g_vmstate->field_64 = -1;
-    g_vmstate->fields_68[0] = -1;
-    g_vmstate->fields_68[1] = -1;
-    g_vmstate->fields_68[2] = -1;
-    g_vmstate->field_1c = -1;
+    g_vmstate->unused_bc = 0;
+    g_vmstate->unused_c0 = -1;
+    g_vmstate->unused_c4 = -1;
+    g_vmstate->unused_c8[0] = -1;
+    g_vmstate->unused_c8[1] = -1;
+    g_vmstate->unused_60 = -1;
+    g_vmstate->unused_64 = -1;
+    g_vmstate->unused_68[0] = -1;
+    g_vmstate->unused_68[1] = -1;
+    g_vmstate->unused_68[2] = -1;
+    g_vmstate->unused_1c = -1;
     g_vmstate->flag0 = 0;
     g_vmstate->teamLeadId = -1;
     g_vmstate->teamLead = 0;
@@ -1457,7 +1457,7 @@ void vmstate_create()
     g_vmstate->selected = 0;
     g_vmstate->screen = -1;
     g_vmstate->world = -1;
-    g_vmstate->f_28 = -1;
+    g_vmstate->nextEntrance = -1;
     g_vmstate->entrance = -1;
     g_vmstate->beamScreen = -1;
     g_vmstate->beamWorld = -1;
@@ -1480,17 +1480,17 @@ void vmstate_create()
     g_vmstate->lists[L_INVENTORY] = 0;
     g_vmstate->lists[L_SHIP_INVENTORY] = 0;
     g_vmstate->lists[L_ACTION_SQUARES] = 0;
-    g_vmstate->lists[L_LIST_90] = 0;
-    g_vmstate->lists[L_LIST_9C] = 0;
-    g_vmstate->lists[L_LIST_A0] = 0;
+    g_vmstate->lists[L_ON_SCREEN] = 0;
+    g_vmstate->lists[L_SPRITES] = 0;
+    g_vmstate->lists[L_SCALED] = 0;
     g_vmstate->lists[L_ORIGINAL_TEAM] = 0;
     g_vmstate->lists[L_INVENTORY] = 0;
     g_vmstate->lists[L_TIMED] = 0;
     g_vmstate->lists[L_STUNNED] = 0;
-    g_vmstate->lists[L_LIST_AC] = 0;
-    g_vmstate->list_b0 = 0;
+    g_vmstate->lists[L_UNUSED_AC] = 0;
+    g_vmstate->beamQueue = 0;
     g_vmstate->phaser_map = 0;
-    g_vmstate->field_18 = 0;
+    g_vmstate->phaserSetting = 0;
     g_vmstate->screens = 0;
     g_vmstate->screenData = 0;
     g_vmstate->advice = 0;
@@ -1504,17 +1504,17 @@ void vmstate_create()
 void vmstate_free()
 {
     if (g_vmstate) {
-        if (g_vmstate->lists[L_LIST_90]) {
-            lists_free(g_vmstate->lists[L_LIST_90], 0);
+        if (g_vmstate->lists[L_ON_SCREEN]) {
+            lists_free(g_vmstate->lists[L_ON_SCREEN], 0);
         }
         if (g_vmstate->lists[L_ACTION_SQUARES]) {
             lists_free(g_vmstate->lists[L_ACTION_SQUARES], 0);
         }
-        if (g_vmstate->lists[L_LIST_9C]) {
-            lists_free(g_vmstate->lists[L_LIST_9C], 0);
+        if (g_vmstate->lists[L_SPRITES]) {
+            lists_free(g_vmstate->lists[L_SPRITES], 0);
         }
-        if (g_vmstate->lists[L_LIST_A0]) {
-            lists_free(g_vmstate->lists[L_LIST_A0], 0);
+        if (g_vmstate->lists[L_SCALED]) {
+            lists_free(g_vmstate->lists[L_SCALED], 0);
         }
         if (g_vmstate->lists[L_ORIGINAL_TEAM]) {
             lists_free(g_vmstate->lists[L_ORIGINAL_TEAM], 0);
@@ -1528,11 +1528,11 @@ void vmstate_free()
         if (g_vmstate->lists[L_STUNNED]) {
             lists_free(g_vmstate->lists[L_STUNNED], 0);
         }
-        if (g_vmstate->lists[L_LIST_AC]) {
-            lists_free(g_vmstate->lists[L_LIST_AC], 0);
+        if (g_vmstate->lists[L_UNUSED_AC]) {
+            lists_free(g_vmstate->lists[L_UNUSED_AC], 0);
         }
-        if (g_vmstate->list_b0) {
-            lists_free(g_vmstate->list_b0, 0);
+        if (g_vmstate->beamQueue) {
+            lists_free(g_vmstate->beamQueue, 0);
         }
         mem_free(g_vmstate, "..\\newobj\\object.cpp", 0x7e6);
     }
@@ -1676,16 +1676,16 @@ void object_phaser_hit(Object *object, int effect, char damage)
     ctx.who = -1;
     ctx.x = -1;
     ctx.y = -1;
-    object->phaser->field_07 -= damage;
+    object->phaser->health -= damage;
     if (object->id < 0x10) {
         awayteam_current_person_set(0);
     }
     if (effect < 0) {
         effect = 6;
     }
-    if (object->phaser->field_07 <= 0) {
-        if (object->phaser->field_07 < 0) {
-            object->phaser->field_07 = -1;
+    if (object->phaser->health <= 0) {
+        if (object->phaser->health < 0) {
+            object->phaser->health = -1;
             object->state = 3;
         } else {
             object->state = 2;
@@ -1693,18 +1693,18 @@ void object_phaser_hit(Object *object, int effect, char damage)
         if (object->phaser->entries[2]) {
             result_run_entries(&ctx, object->phaser->entries[2]);
         }
-        if (!object->phaser->field_0a) {
+        if (!object->phaser->stunned) {
             if (object->id < 0x10) {
                 object_crew_hit_effect(object->sprite, object->id, effect);
             }
             object->phaser->deadline_20 = object->phaser->deadline_1c = g_game_clock;
         }
-    } else if (object->phaser->field_07 <= object->phaser->field_09 && !object->phaser->field_0a) {
+    } else if (object->phaser->health <= object->phaser->stun_health && !object->phaser->stunned) {
         if (object->phaser->entries[0]) {
             result_run_entries(&ctx, object->phaser->entries[0]);
         }
         object->state = 2;
-        object->phaser->field_0a = 1;
+        object->phaser->stunned = 1;
         object->phaser->deadline_20 = object->phaser->deadline_1c = g_game_clock;
         if (object->id < 0x10) {
             object_crew_hit_effect(object->sprite, object->id, effect);

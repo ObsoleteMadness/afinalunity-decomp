@@ -123,12 +123,12 @@ void anim_set_shields(char enable);
 void anim_toggle_weapons(void);
 void anim_set_weapons(char enable);
 void anim_fire_all(void);
-void anim_speed_button(int param_1);
-void anim_engage_menu_item(int param_1);
+void anim_speed_button(int button);
+void anim_engage_menu_item(int button);
 void anim_menu_scroll_up(void);
 void anim_menu_scroll_down(void);
-void anim_menu_row_clicked(int param_1);
-void anim_toggle_full_view(undefined4 param_1);
+void anim_menu_row_clicked(int clicked_widget);
+void anim_toggle_full_view(undefined4 unused_arg);
 void anim_hail_target(void);
 void anim_alert_box_clicked(void);
 
@@ -322,7 +322,7 @@ void anim_tactical_ai_enable(void)
   if (!g_space_resume_requested) {
     if (g_combat_state != (Combat *)0) {
       if (*(int *)g_combat_state == 2) {
-        if ((*(int *)(*(int *)&g_combat_state->field_0x14 + 0x15) >> 0x18) == 8) {
+        if ((*(int *)(*(int *)&g_combat_state->second_ship + 0x15) >> 0x18) == 8) {
           return;
         }
       }
@@ -359,11 +359,11 @@ void anim_tactical_ai_disable(void)
 }
 
 /** @brief Loads and parses an animation (SPRT) file. */
-T3DANIM * anim_load(undefined4 param_1)
+T3DANIM * anim_load(undefined4 file_name)
 
 {
   T3DANIM *self;
-  int local_14;
+  int size;
   
   self = (T3DANIM *)(mem_alloc(0x88,"3DANIM","..\\space\\anim.cpp",0x31));
   if (self == (T3DANIM *)0x0) {
@@ -371,22 +371,22 @@ T3DANIM * anim_load(undefined4 param_1)
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\anim.cpp",0x34);
     sttng_fatal_error(0,"Out of memory.",config_error_exit_code());
   }
-  self->field115_0x7c = (int *)resmgr_load(param_1,(SCRIPT *)&local_14);
-  if (self->field115_0x7c == (int *)0x0) {
+  self->data = (int *)resmgr_load(file_name,(SCRIPT *)&size);
+  if (self->data == (int *)0x0) {
     mono_print("%s\n","ERROR! Reading Anim failed.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\anim.cpp",0x3a);
     sttng_fatal_error(0,"ERROR! Reading Anim failed.",config_error_exit_code());
   }
-  self->field116_0x80 = (uint *)((int)self->field115_0x7c + local_14);
-  *(undefined4 *)&self->field_0x10 = 0;
-  *(undefined4 *)&self->field_0x8 = 0;
-  *(undefined4 *)&self->field_0x4 = 0x1e;
+  self->data_end = (uint *)((int)self->data + size);
+  *(undefined4 *)&self->frame = 0;
+  *(undefined4 *)&self->next_tick = 0;
+  *(undefined4 *)&self->frame_delay = 0x1e;
   if (!(anim_parse_frames(self))) {
     mono_print("%s\n","Parsing Anim failed.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\anim.cpp",0x49);
     sttng_fatal_error(0,"Parsing Anim failed.",config_error_exit_code());
   }
-  self->field_0x84 = 1;
+  self->packed = 1;
   *(undefined4 *)self = 0x53505254;
   return self;
 }
@@ -402,12 +402,12 @@ undefined1 anim_parse_frames(T3DANIM *self)
   int frame_count;
 
   frame_count = 0;
-  if (*self->field115_0x7c != 0x53505254) {
+  if (*self->data != 0x53505254) {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Not a valid Anim file.\n", "..\\space\\anim.cpp", 0x6f);
     return 0;
   }
-  cursor = (uint *)(self->field115_0x7c + 3);
-  while (cursor < self->field116_0x80 && chunk_size != 0) {
+  cursor = (uint *)(self->data + 3);
+  while (cursor < self->data_end && chunk_size != 0) {
     reader = cursor;
     chunk_tag = *reader++;
     chunk_size = *reader++;
@@ -416,9 +416,9 @@ undefined1 anim_parse_frames(T3DANIM *self)
       cursor += 4;
       break;
     case 0x434f4d50:
-      self->field17_0x14 = *reader++;
-      self->field18_0x18 = *reader++;
-      *(uint **)(&self->field_0x1c + frame_count * 4) = reader;
+      self->width = *reader++;
+      self->height = *reader++;
+      *(uint **)(&self->frames + frame_count * 4) = reader;
       cursor = (uint *)((char *)cursor + chunk_size);
       ++frame_count;
       break;
@@ -432,17 +432,17 @@ undefined1 anim_parse_frames(T3DANIM *self)
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\anim.cpp", 0x92);
     sttng_fatal_error(0, "Too many frames in anim.", config_error_exit_code());
   }
-  self->field12_0xc = frame_count;
+  self->frame_count = frame_count;
   return 1;
 }
 
 /** @brief Loads a resource (passes straight to resmgr_load).
  *  @note DOS VA 0x7898b, 41 bytes. */
-undefined4 anim_load_resource(undefined4 param_1,SCRIPT *param_2)
+undefined4 anim_load_resource(undefined4 file_name,SCRIPT *out_size)
 
 {
   
-  return resmgr_load(param_1,param_2);
+  return resmgr_load(file_name,out_size);
 }
 
 /** @brief Validates and frees a 3D animation object and its backing file buffer.
@@ -537,12 +537,12 @@ void anim_decompress_frames(int *anim, size_t tag)
       cursor = buffer;
       for (frame_idx = 0; frame_idx < anim[3]; frame_idx++) {
         image_unpack(anim[5], anim[6], anim[frame_idx + 7], cursor);
-        anim[frame_idx + 7] = (int)&cursor->field_0x4;
+        anim[frame_idx + 7] = (int)((char *)cursor + 4);
         cursor = (Menu *)((char *)cursor + anim[5] * anim[6] + 0x10);
       }
       mem_free(anim[0x1f], "..\\space\\anim.cpp", 0x13b);
       anim[0x1f] = (int)buffer;
-      anim[0x20] = (int)(&buffer->field0_0x0 + total_bytes);
+      anim[0x20] = (int)((char *)buffer + total_bytes);
       *(undefined1 *)(anim + 0x21) = 0;
     }
   }
@@ -563,13 +563,13 @@ void anim_copy_frame(int *anim, void *pixels, int frame_idx)
 
 /** A button of a combat panel (0x54 bytes). */
 struct HudButton {
-  char field_0x0[0x40];
+  char reserved_00[0x40];
   code *on_click;          /**< +0x40 */
-  char field_0x44[0x10];
+  char reserved_44[0x10];
 };
 /** The panels of the combat screen: a row of 0x10-byte records from +0x18 of the space environment. */
-struct HudPanel { HudButton *buttons; char field_0x4[0xc]; };
-struct HudPages { char field_0x0[0x18]; HudPanel pages[6]; };
+struct HudPanel { HudButton *buttons; char reserved_04[0xc]; };
+struct HudPages { char reserved_00[0x18]; HudPanel pages[6]; };
 
 /** @brief Registers all tactical/engineering space HUD button callbacks.
  *  @note [asm] DOS VA 0x78e8c, 728 bytes. */
@@ -631,24 +631,24 @@ void anim_sliders_full(void)
 
 /** @brief Button callback: starts the 20-second self-destruct countdown, or cancels it.
  *  @note DOS VA 0x791b3, 158 bytes. */
-void anim_toggle_self_destruct(int param_1)
+void anim_toggle_self_destruct(int button)
 
 {
-  *(undefined4 *)(param_1 + 4) = 0;
+  *(undefined4 *)(button + 4) = 0;
   if (g_countdown_deadline != 0) {
     g_countdown_deadline = 0;
-    *(undefined1 *)(param_1 + 1) = 1;
+    *(undefined1 *)(button + 1) = 1;
     g_space_redraw = 1;
     audio_cue_stop_speaker(0x56);
     audio_cue_schedule(0x56,0x246,1);
   }
   else {
     g_countdown_deadline = g_game_clock + 0x16bc;
-    *(undefined1 *)(param_1 + 1) = 0;
+    *(undefined1 *)(button + 1) = 0;
     audio_cue_stop_speaker(0x56);
     audio_cue_schedule(0x55,0x246,1);
   }
-  button_press(param_1);
+  button_press(button);
   return;
 }
 
@@ -686,7 +686,7 @@ void anim_set_shields(char raise)
   int widget_or_sec;
   int ship_eng;
 
-  ship_eng = *(int *)(*(int *)&g_combat_state->field_0xc + 0x564);
+  ship_eng = *(int *)(*(int *)&g_combat_state->player + 0x564);
   widget_or_sec = *(int *)(*(int *)((*(undefined4 *)&g_space_env) + 0x48) + 0xa4c);
   if (raise != '\0') {
     *(undefined1 *)(widget_or_sec + 1) = 1;
@@ -695,10 +695,10 @@ void anim_set_shields(char raise)
     }
     scanner_add_message(2, "Shields raised to 100%");
     first_raise = 0;
-    if ((((*(unsigned *)(*(int *)&g_combat_state->field_0xc + 0x2b) & 4) == 0) ? 1 : 0) != 0) {
+    if ((((*(unsigned *)(*(int *)&g_combat_state->player + 0x2b) & 4) == 0) ? 1 : 0) != 0) {
       if (*(byte *)(g_engineering_env + 0xac)) {
         first_raise = 1;
-        *(byte *)(*(int *)&g_combat_state->field_0xc + 0x2b) |= 4;
+        *(byte *)(*(int *)&g_combat_state->player + 0x2b) |= 4;
       }
     }
     for (idx = 0; idx < *(int *)(ship_eng + 0x24); idx++) {
@@ -740,10 +740,10 @@ void anim_toggle_weapons(void)
  *  @note [asm] DOS VA 0x794f3, 469 bytes. Mac TrekGame.ppc: 0x13aa64. */
 void anim_set_weapons(char arm)
 {
-  int local_2c;
-  int local_28;
-  int local_24;
-  int local_20;
+  int unused_a;
+  int i;
+  int unused_b;
+  int unused_c;
   uint flags;
   int ship_eng;
   int widget;
@@ -754,8 +754,8 @@ void anim_set_weapons(char arm)
     if (g_space_init_mode == 3 && g_ui_mode == 7) {
       panel_button_draw(widget);
     }
-    ship_eng = *(int *)(*(int *)&g_combat_state->field_0xc + 0x564);
-    flags = *(uint *)(*(int *)&g_combat_state->field_0xc + 0x28);
+    ship_eng = *(int *)(*(int *)&g_combat_state->player + 0x564);
+    flags = *(uint *)(*(int *)&g_combat_state->player + 0x28);
     if ((((flags & 0x800000) != 0) ? 1 : 0) != 0 ||
         (((flags & 0x1000000) != 0) ? 1 : 0) != 0 ||
         *(uint *)g_combat_state <= 1) {
@@ -766,8 +766,8 @@ void anim_set_weapons(char arm)
         panel_button_draw(widget);
       }
     } else {
-      for (local_28 = 0; local_28 < *(int *)(ship_eng + 0x24); local_28++) {
-        int section = *(int *)(ship_eng + 0x20) + local_28 * 0x9c;
+      for (i = 0; i < *(int *)(ship_eng + 0x24); i++) {
+        int section = *(int *)(ship_eng + 0x20) + i * 0x9c;
         if (*(int *)(section + 0x20) == 1 || *(int *)(section + 0x20) == 2) {
           if (*(int *)(section + 0x60) == 0) {
             *(undefined4 *)(section + 0x34) = *(undefined4 *)(section + 0x38);
@@ -777,9 +777,9 @@ void anim_set_weapons(char arm)
         }
       }
       sound_cue_queue(0x1b, 0);
-      if (*(int *)&g_combat_state->field_0x4 != 0) {
-        if (*(int *)(*(int *)&g_combat_state->field_0x4 + 0xd0) != 0) {
-          ai_run_battle_script(*(undefined4 *)&g_combat_state->field_0x4, 0);
+      if (*(int *)&g_combat_state->target != 0) {
+        if (*(int *)(*(int *)&g_combat_state->target + 0xd0) != 0) {
+          ai_run_battle_script(*(undefined4 *)&g_combat_state->target, 0);
         }
       }
     }
@@ -796,7 +796,7 @@ void anim_set_weapons(char arm)
 void anim_fire_phasers(void)
 
 {
-  weapons_fire_phasers(*(undefined4 *)&g_combat_state->field_0xc);
+  weapons_fire_phasers(*(undefined4 *)&g_combat_state->player);
   return;
 }
 
@@ -805,7 +805,7 @@ void anim_fire_phasers(void)
 void anim_fire_torpedo(void)
 
 {
-  weapons_fire_torpedo(*(undefined4 *)&g_combat_state->field_0xc,0,0);
+  weapons_fire_torpedo(*(undefined4 *)&g_combat_state->player,0,0);
   return;
 }
 
@@ -914,8 +914,8 @@ void anim_engage_menu_item(int button)
       case 1:
         mono_print("Branch %s\n", *(undefined4 *)(item_widget + 0x4c));
         exit_error_unknown_engage(1);
-        tactics_do_user_branch(*(undefined4 *)(*(int *)&g_combat_state->field_0xc + 0x550), entry[2]);
-        *(undefined1 *)(*(int *)&g_combat_state->field_0xc + 0x554) = 1;
+        tactics_do_user_branch(*(undefined4 *)(*(int *)&g_combat_state->player + 0x550), entry[2]);
+        *(undefined1 *)(*(int *)&g_combat_state->player + 0x554) = 1;
         break;
       }
     } else {
@@ -1055,9 +1055,9 @@ void anim_hail_target(void)
   signed char hailed;
 
   hailed = '\0';
-  if (*(int *)&g_combat_state->field_0x4 == 0 ||
-      *(int *)(*(int *)&g_combat_state->field_0x4 + 0x24) != 0 ||
-      (((*(unsigned *)(*(int *)&g_combat_state->field_0x4 + 0x28) & 0x80) != 0) ? 1 : 0) != 0) {
+  if (*(int *)&g_combat_state->target == 0 ||
+      *(int *)(*(int *)&g_combat_state->target + 0x24) != 0 ||
+      (((*(unsigned *)(*(int *)&g_combat_state->target + 0x28) & 0x80) != 0) ? 1 : 0) != 0) {
     sound_cue_play(0x5b, 0);
   } else {
     if ((*(int *)((char *)&g_hail_conversation + 1) >> 0x18) != -1) {
@@ -1068,12 +1068,12 @@ void anim_hail_target(void)
         mono_print("Hail type had been previously set\n");
         hailed = ai_handle_pending_screen();
       }
-    } else if (*(int *)&g_combat_state->field_0x4 != 0 &&
-               *(int *)(*(int *)&g_combat_state->field_0x4 + 0xcc) != 0) {
-      if (*(int *)(*(int *)(*(int *)&g_combat_state->field_0x4 + 0xcc) + 0xd8) != 0) {
+    } else if (*(int *)&g_combat_state->target != 0 &&
+               *(int *)(*(int *)&g_combat_state->target + 0xcc) != 0) {
+      if (*(int *)(*(int *)(*(int *)&g_combat_state->target + 0xcc) + 0xd8) != 0) {
         mono_print("Hail type had been previously set\n");
-        int kind = ai_battle_report_number(*(undefined4 *)&g_combat_state->field_0x4);
-        hailed = (signed char)ai_run_ship_script(*(undefined4 *)&g_combat_state->field_0x4, kind);
+        int kind = ai_battle_report_number(*(undefined4 *)&g_combat_state->target);
+        hailed = (signed char)ai_run_ship_script(*(undefined4 *)&g_combat_state->target, kind);
       }
     }
     if (!hailed) {

@@ -342,11 +342,11 @@ undefined4 transprm_crew_clicked(undefined4 window, int control, int event);
 undefined4 transprm_pad_clicked(undefined4 window, int control, int event);
 undefined4 transprm_destination_clicked(undefined4 window, undefined4 control, int event);
 int transprm_window_mouse(undefined4 window,WinHandler *handler,int mouse);
-undefined4 transprm_energize_bar_mouse(undefined4 param_1,undefined1 *param_2,int param_3);
+undefined4 transprm_energize_bar_mouse(undefined4 window,undefined1 *control,int event);
 int transprm_exit_menu(void);
-undefined4 transprm_map_tick(int param_1,undefined4 param_2,undefined4 param_3);
+undefined4 transprm_map_tick(int tick_speech,undefined4 unused_a,undefined4 unused_b);
 undefined4 transprm_map_swallow_click(void);
-undefined4 transprm_toggle_map(int param_1,int param_2,undefined4 param_3);
+undefined4 transprm_toggle_map(int play_click,int control,undefined4 unused_event);
 void transprm_beam_out(void);
 void transprm_animate_sliders(void);
 int transporter_room_loop(void);
@@ -993,7 +993,7 @@ undefined4 transprm_destination_clicked(undefined4 window, undefined4 control, i
 /** A transporter pad (DOS 0x160f6c, 4 records of 0x20 bytes): where it is on the screen, and who stands on it. */
 struct TransporterPad {
   int x, y;                /**< +0x00 its hotspot is 0x32 x 0x91 */
-  int unknown_08[3];
+  int reserved_08[3];
   int crew_id;             /**< +0x14 object on the pad, -1 for none */
   int crew_coming;         /**< +0x18 object walking to it, -1 for none */
   int sprite;              /**< +0x1c */
@@ -1509,11 +1509,11 @@ void transprm_animate_sliders(void)
 void transprm_free_previews(Menu *node)
 {
   while (node != (Menu *)0) {
-    if (*(Sprite **)&node->field_0x4 != (Sprite *)0) {
-      delete *(Sprite **)&node->field_0x4;
+    if (*(Sprite **)&node->previous != (Sprite *)0) {
+      delete *(Sprite **)&node->previous;
     }
-    *(undefined4 *)&node->field_0x4 = 0;
-    node = *(Menu **)((int)&node->field5_0x6 + 2);
+    *(undefined4 *)&node->previous = 0;
+    node = node->next;
   }
 }
 
@@ -1679,14 +1679,14 @@ int transporter_room_loop(void)
         required_crew++;
       }
       if (*required_crew == -1) {
-        *(int *)&g_vmstate->field_0xe4 = 0;
+        *(int *)&g_vmstate->hintLevel = 0;
       }
       else {
-        *(int *)&g_vmstate->field_0xe4 = 2;
+        *(int *)&g_vmstate->hintLevel = 2;
       }
     }
     else {
-      *(int *)&g_vmstate->field_0xe4 = g_difficulty;
+      *(int *)&g_vmstate->hintLevel = g_difficulty;
     }
 
     if (g_vmstate->beamWorld != TRANSP_WORLD_AUTO_BEAM) {
@@ -1746,7 +1746,7 @@ int transporter_room_loop(void)
           party_node = party_node->next) {
         int *party_member = (int *)party_node->data;
         if (g_transp_pads[slot].crew_obj_id == *party_member) {
-          *(unsigned int *)&party_node->field_0x4 = slot;
+          *(unsigned int *)&party_node->previous = slot;
           break;
         }
       }
@@ -1776,11 +1776,11 @@ int transporter_room_loop(void)
 
 /** @brief Copies a name and cuts it until it is narrower than 150 pixels.
  *  @note DOS VA 0x6a0f9, 106 bytes. */
-undefined * transprm_truncate_name(char *param_1)
+undefined * transprm_truncate_name(char *name)
 
 {
   
-  strcpy(&g_transporter_name_buf,param_1);
+  strcpy(&g_transporter_name_buf,name);
   while( true ) {
     if ((int)text_pixel_width((Menu *)&g_transporter_name_buf,strlen(&g_transporter_name_buf)) < 0x96) break;
     *(undefined1 *)((int)&g_transporter_selected_id + strlen(&g_transporter_name_buf) + 3) = 0;
@@ -1823,14 +1823,14 @@ void transprm_sprite_obj(void)
     }
   }
   for (list_node = (Menu *)g_transporter_src_list; list_node != (Menu *)0;
-       list_node = *(Menu **)((int)&list_node->field5_0x6 + 2)) {
+       list_node = list_node->next) {
     crew = *(Object **)list_node;
     *(undefined1 *)((undefined4 *)crew + 0xc) = 0xff;
     *(byte *)((undefined4 *)crew + 1) |= 0x40;
     g_transporter_src_count = (int)g_transporter_src_count + 1;
-    *(int **)&list_node->field_0x4 =
+    *(int **)&list_node->previous =
         (int *)new("..\\bridge\\transprm.cpp", 0x89a) NEW_sprite_23ce6_b8(newwins_icon_file(*(undefined4 *)crew), 0);
-    sprite_hide(*(undefined4 *)&list_node->field_0x4);
+    sprite_hide(*(undefined4 *)&list_node->previous);
     mono_print("SPRITE FOR OBJ: %x\n", **(undefined4 **)list_node);
   }
   g_transporter_crew_count = 0;
@@ -1975,22 +1975,22 @@ int transprm_apply_mission_team(int difficulty)
 void transprm_take_equipment(void)
 
 {
-  Menu *local_18;
-  int *local_14;
+  Menu *node;
+  int *communicator;
   
-  for (local_18 = (Menu *)(g_transporter_dst_list); local_18 != (Menu *)0x0;
-      local_18 = *(Menu **)((int)&local_18->field5_0x6 + 2)) {
-    awayteam_inventory_add(**(undefined4 **)local_18);
+  for (node = (Menu *)(g_transporter_dst_list); node != (Menu *)0x0;
+      node = node->next) {
+    awayteam_inventory_add(**(undefined4 **)node);
   }
-  local_14 = object_find(0x7002);
-  g_transporter_dst_list = (undefined4)((Menu *)lists_append(g_transporter_dst_list,local_14));
+  communicator = object_find(0x7002);
+  g_transporter_dst_list = (undefined4)((Menu *)lists_append(g_transporter_dst_list,communicator));
   return;
 }
 
 /** @brief Returns the sprite's current animation frame (+0x90).
  *  @note DOS VA 0x6a910, 34 bytes. */
-undefined4 transprm_sprite_frame(int param_1)
+undefined4 transprm_sprite_frame(int sprite)
 
 {
-  return *(undefined4 *)(param_1 + 0x90);
+  return *(undefined4 *)(sprite + 0x90);
 }

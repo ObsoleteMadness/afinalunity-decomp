@@ -38,7 +38,7 @@ void  util_free(void *p);
 struct ChunkHeader {
     word  kind;
     word  frames;                   /**< +0x02 frames not yet taken */
-    dword unknown_04;
+    dword reserved_04;
     dword bytes;                    /**< +0x08 size of this chunk */
     dword next_bytes;               /**< +0x0c size of the chunk after it, 0 at the end */
 };
@@ -58,43 +58,43 @@ struct MovieChunk {
     ChunkHeader *buffer;            /**< +0x08 locked, ChunkBufferBytes long */
     FrameHeader *frame;             /**< +0x0c next frame to take */
     word         state;             /**< +0x10 ChunkState */
-    dword        unknown_12;
+    dword        reserved_12;
 };
 
 /** FVF file header. */
 struct FvfFileHeader {
     dword magic;                    /**< +0x00 'FVF ' */
-    byte  unknown_04[12];
+    byte  reserved_04[12];
     dword second_chunk;             /**< +0x10 file offset */
     dword first_chunk;              /**< +0x14 file offset */
     dword video_header;             /**< +0x18 file offset */
     dword audio_header;             /**< +0x1c file offset */
-    byte  unknown_20[0x40];
+    byte  reserved_20[0x40];
 };
 
 /** FVF video header. */
 struct FvfVideoHeader {
-    word  unknown_00;
+    word  reserved_00;
     byte  colour;                   /**< +0x02 the movie has colour planes */
-    byte  unknown_03;
+    byte  reserved_03;
     byte  codec;                    /**< +0x04 */
-    byte  unknown_05;
+    byte  reserved_05;
     short width, height;            /**< +0x06 */
     dword frames_per_1000s;         /**< +0x0a frame rate scale */
-    dword unknown_0e;
+    dword reserved_0e;
     dword total_frames;             /**< +0x12 */
-    byte  unknown_16[6];
+    byte  reserved_16[6];
     byte  palette_first;            /**< +0x1c first DAC index left to the movie */
     byte  palette_count;            /**< +0x1d fixed colours */
     dword palette_offset;           /**< +0x1e file offset */
-    byte  unknown_22[10];
+    byte  reserved_22[10];
 };
 
 /** FVF audio header. */
 struct FvfAudioHeader {
-    short unknown_00;
+    short reserved_00;
     short channels;                 /**< +0x02 0: silent movie */
-    byte  unknown_04[12];
+    byte  reserved_04[12];
 };
 
 /** An open movie (0x298 bytes, g_fvf_state). */
@@ -102,7 +102,7 @@ struct FvfMovie {
     MovieChunk     chunks[20];
     int            chunk_count;     /**< +0x1b8 */
     int            file;            /**< +0x1bc resource handle */
-    dword          unknown_1c0;
+    dword          reserved_1c0;
     MovieChunk    *reader;          /**< +0x1c4 chunk the player takes frames from */
     MovieChunk    *writer;          /**< +0x1c8 last chunk filled from disk */
     FvfFileHeader  header;          /**< +0x1cc */
@@ -353,7 +353,7 @@ int fvf_set_video_mode(FvfVideoParams *params)
     void (*bank)(void) = 0;
 
     if (params->blit_callback == 0 && params->mode != 2) {
-        bank = (void (*)(void))svga_select_bank_switch(params->field_0e);
+        bank = (void (*)(void))svga_select_bank_switch(params->bank_switch_mode);
         if (bank == 0)
             return 1;
     }

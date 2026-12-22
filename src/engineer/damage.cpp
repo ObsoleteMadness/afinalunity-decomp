@@ -33,36 +33,36 @@ void units_control_audio(char *name, int a, int b, unsigned char c, undefined4 d
 struct DamageSection {
   char name[0x20];
   int kind;
-  byte unknown_24[12];
+  byte reserved_24[12];
   int shield_power;
   int shield_reserve;
-  byte unknown_38[0x28];
+  byte reserved_38[0x28];
   int accumulated_damage;
-  byte unknown_64[8];
+  byte reserved_64[8];
   int minimum_damage;
   int damage_capacity;
-  byte unknown_74[0x10];
+  byte reserved_74[0x10];
   int damage_absorption;
   int *paired_state;
-  byte unknown_8c[0x10];
+  byte reserved_8c[0x10];
 };
 
 /** Ship scene state used for shield feedback and damage animation. */
 struct ShieldHitShip {
-  byte unknown_00[0x15];
-  byte unknown_15[3];
+  byte reserved_00[0x15];
+  byte reserved_15[3];
   signed char player_ship_kind;
-  byte unknown_19[3];
+  byte reserved_19[3];
   int scanner_channel;
-  byte unknown_20[0xa8];
+  byte reserved_20[0xa8];
   int camera_flags;
-  byte unknown_cc[0x50];
+  byte reserved_cc[0x50];
   int *damage_effects;
 };
 
 /** Engineering state linking the shield sections to their damageable units. */
 struct ShieldHitEngineering {
-  byte unknown_00[0x20];
+  byte reserved_00[0x20];
   DamageSection *sections;
   unsigned section_count;
   int *unit_lists[9];
@@ -731,24 +731,24 @@ undefined4 damage_get_unit_damage(int ship_ptr, int unit_idx)
 
 /** @brief Returns a list of the ship's damaged units; ship 0 is the player's.
  *  @note DOS VA 0x6f171, 128 bytes. */
-Menu * damage_list_damaged_units(int param_1)
+Menu * damage_list_damaged_units(int self)
 
 {
-  int iVar1;
-  Menu *pMStack_18;
-  uint uStack_14;
+  int units;
+  Menu *list;
+  uint i;
   
-  pMStack_18 = (Menu *)0x0;
-  if (param_1 == 0) {
-    param_1 = g_player_ship;
+  list = (Menu *)0x0;
+  if (self == 0) {
+    self = g_player_ship;
   }
-  iVar1 = *(int *)(param_1 + 0x20);
-  for (uStack_14 = 0; uStack_14 < *(uint *)(param_1 + 0x24); uStack_14++) {
-    if (*(int *)(uStack_14 * 0x9c + iVar1 + 0x60) != 0) {
-      pMStack_18 = (Menu *)Menu::lists_push_front(pMStack_18,uStack_14 * 0x9c + iVar1);
+  units = *(int *)(self + 0x20);
+  for (i = 0; i < *(uint *)(self + 0x24); i++) {
+    if (*(int *)(i * 0x9c + units + 0x60) != 0) {
+      list = (Menu *)Menu::lists_push_front(list,i * 0x9c + units);
     }
   }
-  return pMStack_18;
+  return list;
 }
 
 /** @brief Returns the unit's current power as a percentage of its maximum. */

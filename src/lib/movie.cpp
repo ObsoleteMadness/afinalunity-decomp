@@ -451,7 +451,7 @@ void movie_play(undefined4 filename)
   }
   g_fvf_params.option_flags = 0;
   g_fvf_params.frame_delay_override = 0;
-  g_fvf_params.field_0e = 7;
+  g_fvf_params.bank_switch_mode = 7;
   pitch = display_set_movie_mode(g_video_mode);
   if (pitch == 0) {
     g_fvf_use_vbe = 0;
@@ -519,7 +519,7 @@ done_blit_setup:
   g_fvf_params.audio_dma = g_sound_dma;
   g_fvf_params.audio_irq = g_sound_irq;
   g_fvf_params.audio_port = g_sound_port;
-  g_fvf_params.field_26 = 2;
+  g_fvf_params.unused_26 = 2;
   g_fvf_params.audio_vol = g_sound_enabled;
   fvf_lock_memory();
   status = fvf_set_video_mode(&g_fvf_params);

@@ -442,19 +442,19 @@ struct BLK_8 { unsigned long d[2]; };
 #endif
 /** @brief Switches automatic power control and shows the matching picture on its button.
  *  @note DOS VA 0x2ad49, 167 bytes. */
-void screenio_toggle_delegate(int param_1)
+void screenio_toggle_delegate(int button)
 
 {
   *(bool *)(g_engineering_env + 0xac) = *(signed char *)(g_engineering_env + 0xac) == (signed char)'\0';
   if (*(signed char *)(g_engineering_env + 0xac) != (signed char)'\0') {
-    *(undefined4 *)(param_1 + 0x60) = *(undefined4 *)(*(int *)(g_engineering_env + 0x84) + 0x2c);
-    *(undefined4 *)(param_1 + 100) = *(undefined4 *)(*(int *)(g_engineering_env + 0x84) + 0x30);
+    *(undefined4 *)(button + 0x60) = *(undefined4 *)(*(int *)(g_engineering_env + 0x84) + 0x2c);
+    *(undefined4 *)(button + 100) = *(undefined4 *)(*(int *)(g_engineering_env + 0x84) + 0x30);
   }
   else {
-    *(undefined4 *)(param_1 + 0x60) = *(undefined4 *)(*(int *)(g_engineering_env + 0x84) + 0x30);
-    *(undefined4 *)(param_1 + 100) = *(undefined4 *)(*(int *)(g_engineering_env + 0x84) + 0x2c);
+    *(undefined4 *)(button + 0x60) = *(undefined4 *)(*(int *)(g_engineering_env + 0x84) + 0x30);
+    *(undefined4 *)(button + 100) = *(undefined4 *)(*(int *)(g_engineering_env + 0x84) + 0x2c);
   }
-  toggle_draw_released(param_1);
+  toggle_draw_released(button);
   return;
 }
 

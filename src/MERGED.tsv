@@ -905,7 +905,7 @@ c01f4	fog_set	3d/palette.c
 c0384	light_tables_build	3d/palette.c	
 c04b8	palette_load	3d/palette.c	
 c065c	inverse_build	3d/palette.c	
-10010	write_savegame_index	main/adminmnu.cpp	
+10010	adminmnu_load_slot_names	main/adminmnu.cpp	
 10081	load_savegame	main/adminmnu.cpp	
 10265	write_savegame	main/adminmnu.cpp	
 104bd	adminmnu_toggle_text	main/adminmnu.cpp	

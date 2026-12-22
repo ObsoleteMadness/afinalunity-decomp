@@ -156,24 +156,24 @@ void toggle_draw_pressed(byte *control);
 EngEnv * mech_engineering_create(void)
 
 {
-  EngEnv *pEVar1;
+  EngEnv *env;
   
-  pEVar1 = (EngEnv *)(mem_alloc(0xcc,"EngEnv","..\\engineer\\mech.cpp",0x143));
-  if (pEVar1 == (EngEnv *)0x0) {
+  env = (EngEnv *)(mem_alloc(0xcc,"EngEnv","..\\engineer\\mech.cpp",0x143));
+  if (env == (EngEnv *)0x0) {
     mono_print("%s\n","Could not create the engineering structure.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\mech.cpp",0x146);
     sttng_fatal_error(0,"Could not create the engineering structure.",config_error_exit_code());
   }
-  *(undefined4 *)&pEVar1->field_0x84 = 0;
-  *(undefined1 *)pEVar1 = 1;
+  *(undefined4 *)&env->images = 0;
+  *(undefined1 *)env = 1;
   if (g_difficulty == 2) {
-    pEVar1->field_0xac = 0;
+    env->delegate_on = 0;
   }
   else {
-    pEVar1->field_0xac = 1;
+    env->delegate_on = 1;
   }
-  memset(&pEVar1->field_0x88,0,0x14);
-  return pEVar1;
+  memset(&env->panel_change_sound,0,0x14);
+  return env;
 }
 
 /** Drop engineering back to its reduced state: tidy its panels (mech_engineering_free), reset our ship's units display
@@ -301,32 +301,32 @@ struct EngineeringBounds {
 /** The screen item used for engineering hit tests and activation callbacks (0x54 bytes). */
 struct EngineeringScreenItem {
   signed char visible;
-  byte unknown_01[3];
+  byte reserved_01[3];
   EngineeringBounds bounds;
-  byte unknown_14[8];
+  byte reserved_14[8];
   int kind;
   void *control;
   int activation_sound;
   int next_activation_tick;
   byte enabled_for_difficulty;
-  byte unknown_2d[3];
+  byte reserved_2d[3];
   int interaction_state;
   void *on_hover;
   void *on_activate;
   void *before_activate;
   void *after_activate;
-  byte unknown_44[0x10];
+  byte reserved_44[0x10];
 };
 
 /** An engineering panel's count and contiguous screen-item table. */
 struct EngineeringPanel {
   int item_count;
   EngineeringScreenItem *items;
-  int unknown_08[2];
+  int reserved_08[2];
 };
 /** The engineering screen record (g_engineering, DOS 0x1896a0): input state, then its panels. */
 struct EngineeringScreen {
-  char unknown_00[4];
+  char reserved_00[4];
   char mouse[0x30];                /**< +0x04 state filled by mouse_poll */
   EngineeringPanel panels[8];      /**< +0x34 */
 };
@@ -685,26 +685,26 @@ void mech_autopower_button(char *item)
 /** @brief Switches the tactical computer on or off; switching it on with enemies near raises shields, arms weapons and goes to red alert.
  *  @note DOS VA 0x6b9c3, 541 bytes. */
 
-void mech_toggle_tactical_delegate(int param_1)
+void mech_toggle_tactical_delegate(int button)
 
 {
-  bool local_14;
-  int local_18;
+  bool enemy_near;
+  int i;
   int *gauge;
   
-  local_14 = false;
+  enemy_near = false;
   if (g_space_env != 0) {
     *(unsigned char *)(g_space_env + 0x75) == (signed char)'\0' ? (*(undefined1 *)(g_space_env + 0x75) = 1) : (*(undefined1 *)(g_space_env + 0x75) = 0);
     if (*(signed char *)(g_space_env + 0x75) != (signed char)'\0') {
       sound_cue_play(5,0);
       sound_cue_queue(7,0);
       if ((g_combat_state != (Combat *)0x0) && (1 < *(uint *)g_combat_state)) {
-        for (local_18 = 1; local_18 < *(uint *)g_combat_state; local_18++) {
-          if ((*(unsigned *)(*(int *)(&g_combat_state->field_0x10 + local_18 * 4) + 0x2b) & 8) == 0 ? 1 : 0) {
-            local_14 = true;
+        for (i = 1; i < *(uint *)g_combat_state; i++) {
+          if ((*(unsigned *)(*(int *)(&g_combat_state->ships + i * 4) + 0x2b) & 8) == 0 ? 1 : 0) {
+            enemy_near = true;
           }
         }
-        if (local_14) {
+        if (enemy_near) {
           fx_raise_shields_full();
           g_weapons_armed = 0;
           anim_toggle_weapons();
@@ -714,27 +714,27 @@ void mech_toggle_tactical_delegate(int param_1)
           gauge = *(int **)(*(int *)(g_space_env + 0x28) + 0xe90);
           gauge[1] = 100;
           if (!!(g_tactic_unlocked)) {
-            tactics_delegate(*(undefined4 *)(*(int *)&g_combat_state->field_0xc + 0x550));
+            tactics_delegate(*(undefined4 *)(*(int *)&g_combat_state->player + 0x550));
           }
           if (g_alert_level != 4) {
             fx_set_alert_level_quiet(4);
           }
         }
       }
-      *(undefined1 *)(*(int *)&g_combat_state->field_0xc + 0x554) = 1;
+      *(undefined1 *)(*(int *)&g_combat_state->player + 0x554) = 1;
     }
     else {
-      *(undefined1 *)(*(int *)&g_combat_state->field_0xc + 0x554) = 0;
-      *(undefined1 *)(*(int *)&g_combat_state->field_0xc + 0x1c4) = 0;
-      *(undefined4 *)(*(int *)&g_combat_state->field_0xc + 0x1b8) = 0;
-      *(undefined4 *)(*(int *)&g_combat_state->field_0xc + 0x1bc) = 0;
-      *(undefined4 *)(*(int *)&g_combat_state->field_0xc + 0x1c0) = 0;
-      *(undefined4 *)(*(int *)&g_combat_state->field_0xc + 0x160) = 0;
-      *(undefined4 *)(*(int *)&g_combat_state->field_0xc + 0x164) = 0;
-      *(undefined4 *)(*(int *)&g_combat_state->field_0xc + 0x168) = 0;
+      *(undefined1 *)(*(int *)&g_combat_state->player + 0x554) = 0;
+      *(undefined1 *)(*(int *)&g_combat_state->player + 0x1c4) = 0;
+      *(undefined4 *)(*(int *)&g_combat_state->player + 0x1b8) = 0;
+      *(undefined4 *)(*(int *)&g_combat_state->player + 0x1bc) = 0;
+      *(undefined4 *)(*(int *)&g_combat_state->player + 0x1c0) = 0;
+      *(undefined4 *)(*(int *)&g_combat_state->player + 0x160) = 0;
+      *(undefined4 *)(*(int *)&g_combat_state->player + 0x164) = 0;
+      *(undefined4 *)(*(int *)&g_combat_state->player + 0x168) = 0;
     }
-    if (param_1 != 0) {
-      mech_space_toggle_button(param_1);
+    if (button != 0) {
+      mech_space_toggle_button(button);
     }
   }
   return;
@@ -743,7 +743,7 @@ void mech_toggle_tactical_delegate(int param_1)
 /** @brief Switches automatic power control in engineering on or off.
  *  @note DOS VA 0x6bbe0, 166 bytes. */
 
-void mech_toggle_engineering_delegate(int param_1)
+void mech_toggle_engineering_delegate(int button)
 
 {
   if ((*(undefined4 *)&g_engineering_env) != 0) {
@@ -753,8 +753,8 @@ void mech_toggle_engineering_delegate(int param_1)
       sound_cue_queue(9,0);
       fx_set_alert_level(g_alert_level);
     }
-    if (param_1 != 0) {
-      mech_autopower_button(param_1);
+    if (button != 0) {
+      mech_autopower_button(button);
     }
   }
   return;
@@ -762,29 +762,29 @@ void mech_toggle_engineering_delegate(int param_1)
 
 /** The image controls with separately positioned primary and secondary graphics. */
 struct EngineeringImageButton {
-  byte unknown_00[0x20];
+  byte reserved_00[0x20];
   EngineeringBounds bounds;
-  byte unknown_30[8];
+  byte reserved_30[8];
   void *up, *down;                 /**< +0x38 images */
 };
 
 /** One engineering panel selection button and its hit rectangle. */
 struct EngineeringPanelButton {
   char pressed;
-  byte unknown_01[3];
+  byte reserved_01[3];
   void *up, *down;                 /**< +0x04 images */
-  byte unknown_0c[0x1c];
+  byte reserved_0c[0x1c];
   EngineeringBounds bounds;
-  byte unknown_38[8];
+  byte reserved_38[8];
 };
 
 /** Two-part engineering switch with a single hit rectangle. */
 struct EngineeringModeSwitch {
-  byte unknown_00[0x30];
+  byte reserved_00[0x30];
   EngineeringBounds bounds;
-  byte unknown_40[8];
+  byte reserved_40[8];
   void *up, *down;                 /**< +0x48 images of the first part */
-  byte unknown_50[0x10];
+  byte reserved_50[0x10];
   void *up2, *down2;               /**< +0x60 and of the second */
 };
 
@@ -804,33 +804,33 @@ struct EngineeringPackedBounds {
 
 /** A draggable gauge positioned by its screen origin. */
 struct EngineeringGauge {
-  int unknown_00, unknown_04;
+  int target, value;
   int last_value, last_max;        /**< +0x08 what is drawn, -1 for nothing [inf] */
   int x;
   int y;
   int flags;                       /**< +0x18 GAUGE_* */
-  byte unknown_1c[0xc];
+  byte reserved_1c[0xc];
   void *image;                     /**< +0x28 */
-  byte unknown_2c[4];
+  byte reserved_2c[4];
 };
 
 /** An engineering text or image label and its hit rectangle. */
 struct EngineeringPanelLabel {
   EngineeringBounds bounds;
-  byte unknown_10[8];
+  byte reserved_10[8];
   void *image;                     /**< +0x18 */
 };
 
 /** View of the resource tables at the end of the engineering environment. */
 struct EngineeringControlTables {
-  byte unknown_00[0x34];
+  byte reserved_00[0x34];
   EngineeringPanel panels[5];      /**< +0x34 */
   void **images;                   /**< +0x84 the entries of eng01b.mrg */
   int panel_change_sound;
   int image_button_sound;
-  byte unknown_90[0x1c];
+  byte reserved_90[0x1c];
   byte difficulty_switch;
-  byte unknown_ad[3];
+  byte reserved_ad[3];
   EngineeringPanelLabel *labels;
   EngineeringPanelButton *panel_buttons;
   EngineeringPackedBounds *hotspots;
@@ -914,8 +914,8 @@ char mech_build_controls(void)
     }
     if (g_engineering_env->gauges[i].flags & GAUGE_HIDDEN) {
       g_engineering_env->gauges[i].image = g_engineering_env->images[0x25];
-      g_engineering_env->gauges[i].unknown_04 = 0;
-      g_engineering_env->gauges[i].unknown_00 = 0;
+      g_engineering_env->gauges[i].value = 0;
+      g_engineering_env->gauges[i].target = 0;
     }
     g_engineering_env->gauges[i].last_max = -1;
     g_engineering_env->gauges[i].last_value = -1;
@@ -1113,7 +1113,7 @@ void mech_engineering_free(void)
 }
 
 /** @brief Opens an .MRG archive and makes the table of its pictures. */
-void * mech_load_bitmaps(undefined4 param_1)
+void * mech_load_bitmaps(undefined4 file_name)
 {
   uint i;
   int *images;
@@ -1123,7 +1123,7 @@ void * mech_load_bitmaps(undefined4 param_1)
     delete *(MrgFile **)&g_mech_create_failed;
     g_mech_create_failed = 0;
   }
-  *(MrgFile **)&g_mech_create_failed = new ("..\\engineer\\mech.cpp",0x5aa) MrgFile((const char *)param_1);
+  *(MrgFile **)&g_mech_create_failed = new ("..\\engineer\\mech.cpp",0x5aa) MrgFile((const char *)file_name);
   count = (short)mrg_entry_count(g_mech_create_failed);
   images = (int *)mem_alloc(count << 2,"BITMPS","..\\engineer\\mech.cpp",0x5ae);
   if (images == 0) {
@@ -1166,39 +1166,57 @@ void mech_panels_show(void)
   g_space_redraw = 1;
 }
 
+/** One unit of a ship's engineering record (0x9c bytes; SHIPUNIT::units), as far as mech_draw_unit_info reads it. */
+struct ShipUnitRecord {
+  char name[0x20];
+  unsigned long type;              /**< +0x20 1 phaser, 2 torpedo, 5 fusion reactor, 6 matter/antimatter reactor, ... */
+  byte reserved_24[0xc];
+  unsigned long power;             /**< +0x30 now */
+  int reserved_34;
+  int max_power;                   /**< +0x38 */
+  int reserved_3c;
+  int charge_interval;             /**< +0x40 clock units a step */
+  int discharge_interval;          /**< +0x44 */
+  byte reserved_48[0x18];
+  unsigned int damage;             /**< +0x60 seconds of repair left */
+  byte reserved_64[0x14];
+  int stability;                   /**< +0x78 of a reactor, per cent */
+  byte reserved_7c[0x20];
+};
+
 /** @brief Draws the details of the unit under the pointer: power, charge times, state of repair. */
-void mech_draw_unit_info(Menu *unit,char force)
+void mech_draw_unit_info(ShipUnitRecord *unit,char force)
 {
   float ratio;
   float condition;
   float minutes;
   char text[40];
 
-  if (!(force || (int)g_mech_drawn_unit != (int)unit || (int)g_mech_drawn_unit_power != *(int *)&unit->field17_0x30 ||
-        (int)g_mech_drawn_unit_damage != *(int *)&unit->field38_0x60)) {
+  if (!(force || (int)g_mech_drawn_unit != (int)unit || (int)g_mech_drawn_unit_power != *(int *)&unit->power ||
+        (int)g_mech_drawn_unit_damage != *(int *)&unit->damage)) {
     return;
   }
   (*(int *)&g_mech_drawn_unit) = (int)unit;
-  if (unit->field13_0x20 == 6 || unit->field13_0x20 == 5) {
-    ratio = (float)*(int *)&unit->field17_0x30 / (int)unit->field22_0x38;
-    condition = *(int *)&unit->field_0x78 / 100.0;
+  if (unit->type == 6 || unit->type == 5) {
+    ratio = (float)*(int *)&unit->power / (int)unit->max_power;
+    condition = *(int *)&unit->stability / 100.0;
   }
-  if (unit->field13_0x20 == 6) {
+  if (unit->type == 6) {
     if (ratio >= 0.95) {
       ratio = (ratio - 0.95) * 8.0 + 1.0;
     }
     (*(int *)&g_mech_drawn_unit_power) = (int)(ratio * 100.0 * condition);
   }
-  else if (unit->field13_0x20 == 5) {
+  else if (unit->type == 5) {
     if (ratio >= 0.95) {
       ratio = (ratio - 0.95) * 16.0 + 1.0;
     }
     (*(int *)&g_mech_drawn_unit_power) = (int)(ratio * 25.0 * condition);
   }
   else {
-    (*(int *)&g_mech_drawn_unit_power) = *(int *)&unit->field17_0x30;
+    (*(int *)&g_mech_drawn_unit_power) = *(int *)&unit->power;
   }
-  (*(int *)&g_mech_drawn_unit_damage) = *(int *)&unit->field38_0x60;
+  (*(int *)&g_mech_drawn_unit_damage) = *(int *)&unit->damage;
   screen_save_text_state();
   screen_select_font(0);
   cpputils_fill_rect(100,0x18d,0xe6,0x196,0xa9);
@@ -1208,8 +1226,8 @@ void mech_draw_unit_info(Menu *unit,char force)
   cpputils_fill_rect(100,0x1c2,0xe6,0x1cb,0);
   cpputils_fill_rect(100,0x1d3,0xe6,0x1dc,0xa1);
   screen_set_text_colors(0xad,0xa1);
-  screen_draw_string(100,0x18d,unit);
-  if (unit->field38_0x60 != 0) {
+  screen_draw_string(100,0x18d,(Menu *)unit);
+  if (unit->damage != 0) {
     screen_set_text_colors(0xff,0xa9);
     minutes = *(int *)&g_mech_drawn_unit_damage / 60.0;
     crt_sprintf(text,"%3.4f minutes to repair",minutes);
@@ -1217,20 +1235,20 @@ void mech_draw_unit_info(Menu *unit,char force)
   }
   else {
     screen_set_text_colors(0xad,0);
-    if (unit->field13_0x20 != 2) {
-      crt_sprintf(text,"%3.2f",(int)unit->field22_0x38 / 1.334);
+    if (unit->type != 2) {
+      crt_sprintf(text,"%3.2f",(int)unit->max_power / 1.334);
       screen_draw_string(100,0x19d,(Menu *)text);
       screen_draw_string(0x86,0x19d,(Menu *)"MW");
       crt_sprintf(text,"%3.2f",*(int *)&g_mech_drawn_unit_power / 1.334);
       screen_draw_string(100,0x1a9,(Menu *)text);
       screen_draw_string(0x86,0x1a9,(Menu *)"MW");
-      ratio = *(int *)&unit->field24_0x40 / 291.0f;
-      ratio = (int)unit->field22_0x38 * ratio;
+      ratio = *(int *)&unit->charge_interval / 291.0f;
+      ratio = (int)unit->max_power * ratio;
       crt_sprintf(text,"%3.3f",ratio);
       screen_draw_string(100,0x1b5,(Menu *)text);
       screen_draw_string(0x86,0x1b5,(Menu *)"sec");
-      ratio = *(int *)&unit->field25_0x44 / 291.0f;
-      ratio = (int)unit->field22_0x38 * ratio;
+      ratio = *(int *)&unit->discharge_interval / 291.0f;
+      ratio = (int)unit->max_power * ratio;
       crt_sprintf(text,"%3.3f",ratio);
       screen_draw_string(100,0x1c2,(Menu *)text);
       screen_draw_string(0x86,0x1c2,(Menu *)"sec");
@@ -1238,14 +1256,14 @@ void mech_draw_unit_info(Menu *unit,char force)
       screen_draw_string(100,0x1d3,(Menu *)"100% OPERATIONAL");
     }
     else {
-      crt_sprintf(text,"%d",unit->field22_0x38);
+      crt_sprintf(text,"%d",unit->max_power);
       screen_draw_string(100,0x19d,(Menu *)text);
       screen_draw_string(0x86,0x19d,(Menu *)"torps");
       crt_sprintf(text,"%d",g_mech_drawn_unit_power);
       screen_draw_string(100,0x1a9,(Menu *)text);
       screen_draw_string(0x86,0x1a9,(Menu *)"loaded");
-      ratio = *(int *)&unit->field24_0x40 / 291.0f;
-      ratio = (int)unit->field22_0x38 * ratio;
+      ratio = *(int *)&unit->charge_interval / 291.0f;
+      ratio = (int)unit->max_power * ratio;
       crt_sprintf(text,"%3.3f",ratio);
       screen_draw_string(100,0x1b5,(Menu *)text);
       screen_draw_string(0x86,0x1b5,(Menu *)"sec");
@@ -1263,19 +1281,19 @@ void mech_draw_unit_info(Menu *unit,char force)
 /** @brief Returns the game-over code 0x1fe when the core breach countdown runs or life support has failed; otherwise the given code.
  *  @note DOS VA 0x6d7a0, 97 bytes. */
 
-undefined4 mech_check_game_over(undefined4 param_1)
+undefined4 mech_check_game_over(undefined4 code)
 
 {
   if (g_countdown_deadline != 0) {
-    param_1 = 0x1fe;
+    code = 0x1fe;
     g_reactor_warning_active = 1;
   }
   if (g_player_ship != 0) {
     if (*(int * )(*(int * )(g_player_ship + 0x20) + 0xe34) <= 0) {
-      param_1 = 0x1fe;
+      code = 0x1fe;
       g_reactor_warning_active = 1;
     }
   }
-  return param_1;
+  return code;
 }
 

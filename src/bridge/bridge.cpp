@@ -566,9 +566,9 @@ undefined4 bridge_choose_occupant(undefined4 world, int room, undefined4 action,
           selectable = 0;
         }
         if (selectable) {
-          if (filter == 0 || ((int)object->field7_0xc >> 16) != -1 || ((int)object->field7_0xc >> 16) == -2) {
+          if (filter == 0 || (*(int *)((char *)object + 0xc) >> 16) != -1 || (*(int *)((char *)object + 0xc) >> 16) == -2) {
             if (count < 10) {
-              items[count].text = (char *)&object->field26_0x48;
+              items[count].text = (char *)object + 0x48;
               items[count].id = *(int *)object;
               unload[count] = loaded ? object : 0;
               count++;
@@ -1240,7 +1240,7 @@ uint bridge_tick(undefined4 unusedWindow,undefined4 unusedEvent,int *idleMode)
         }
         trigger_tick(0);
         if (g_vmstate->screen == 0xfe) {
-          result = g_vmstate->f_28 << 8 | 0xfe;
+          result = g_vmstate->nextEntrance << 8 | 0xfe;
         }
         else {
           result = 0xffffffff;
@@ -1255,8 +1255,8 @@ uint bridge_tick(undefined4 unusedWindow,undefined4 unusedEvent,int *idleMode)
 struct BridgeCrewSprite {
   unsigned objectId;
   char *filename;
-  unsigned unknown08;
-  unsigned unknown0c;
+  unsigned reserved_08;
+  unsigned reserved_0c;
   unsigned animation;
   Sprite *sprite;
 };

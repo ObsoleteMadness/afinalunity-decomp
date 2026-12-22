@@ -288,17 +288,17 @@ int texture_hit_chance(int ship)
 
 /** An image loaded as a texture (0x1c bytes). */
 struct TextureImage {
-  int unknown_00;
-  int unknown_04[2];
+  int unused_00;
+  int reserved_04[2];
   int width, height;       /**< +0x0c */
   void *pixels;            /**< +0x14 */
-  int unknown_18;
+  int extra_pixels;
 };
 
 /** What the image readers of lib3d fill in (image_read_img .IMG, image_read_lbm .LBM, image_read_pcx .PCX). */
 struct LoadedImage {
   short width, height;
-  int unknown_04[2];
+  int reserved_04[2];
   void *palette;           /**< +0x0c allocated by the reader, freed here */
   void *pixels;            /**< +0x10 */
 };
@@ -340,11 +340,11 @@ TextureImage *texture_load_file(char *file)
       return 0;
     }
     mem_free(image.palette,"..\\space\\texture.cpp",0x9c);
-    texture->unknown_00 = 0;
+    texture->unused_00 = 0;
     texture->width = image.width;
     texture->height = image.height;
     texture->pixels = image.pixels;
-    texture->unknown_18 = 0;
+    texture->extra_pixels = 0;
   }
   sttng3d_close();
   return texture;
@@ -352,23 +352,23 @@ TextureImage *texture_load_file(char *file)
 
 /** @brief Frees a texture and its pixels.
  *  @note DOS VA 0x88f50, 84 bytes. */
-void texture_free(int param_1)
+void texture_free(int texture)
 
 {
-  if (*(int *)(param_1 + 0x14) != 0) {
-    mem_free(*(undefined4 *)(param_1 + 0x14),"..\\space\\texture.cpp",0xae);
+  if (*(int *)(texture + 0x14) != 0) {
+    mem_free(*(undefined4 *)(texture + 0x14),"..\\space\\texture.cpp",0xae);
   }
-  *(undefined4 *)(param_1 + 0x14) = 0;
-  mem_free(param_1,"..\\space\\texture.cpp",0xb2);
+  *(undefined4 *)(texture + 0x14) = 0;
+  mem_free(texture,"..\\space\\texture.cpp",0xb2);
   return;
 }
 
 /** @brief Searches a 3D mesh's material table (0x24-byte entries) for the named texture slot.
  *  @note [asm] DOS VA 0x88fa4, 100 bytes. */
 struct MaterialSlot {
-  undefined4 field_0x0;
-  undefined4 field_0x4;
-  undefined4 field_0x8;
+  undefined4 reserved_00;
+  undefined4 reserved_04;
+  undefined4 reserved_08;
   undefined4 tex;
   char name[0x14];
 };
@@ -525,21 +525,21 @@ int texture_anim_step(int *anim)
 
 /** @brief Frees an animated texture.
  *  @note DOS VA 0x8941b, 140 bytes. */
-void texture_anim_free(int param_1)
+void texture_anim_free(int texture)
 
 {
-  if (param_1 == 0) {
+  if (texture == 0) {
     mono_print("Tried to free a null texture!\n");
   }
   else {
-    if (*(int *)(param_1 + 0x18) != 0) {
-      mem_free(*(undefined4 *)(param_1 + 0x18),"..\\space\\texture.cpp",0x1eb);
+    if (*(int *)(texture + 0x18) != 0) {
+      mem_free(*(undefined4 *)(texture + 0x18),"..\\space\\texture.cpp",0x1eb);
     }
-    if (*(int *)(param_1 + 8) != 0) {
-      mem_free(*(undefined4 *)(param_1 + 8),"..\\space\\texture.cpp",0x1ee);
+    if (*(int *)(texture + 8) != 0) {
+      mem_free(*(undefined4 *)(texture + 8),"..\\space\\texture.cpp",0x1ee);
     }
-    *(undefined4 *)(param_1 + 8) = 0;
-    mem_free(param_1,"..\\space\\texture.cpp",0x1f2);
+    *(undefined4 *)(texture + 8) = 0;
+    mem_free(texture,"..\\space\\texture.cpp",0x1f2);
   }
   return;
 }
@@ -552,27 +552,27 @@ void texture_grid_init(void)
   int color;
 
   for (idx = 0; idx < *(uint *)g_combat_state; idx++) {
-    color = *(int *)(&g_tex_ship_table + (*(int *)(*(int *)(&g_combat_state->field_0x10 + idx * 4) + 0x15) >> 0x18) * 4);
-    texture_grid_init_ship(*(undefined4 *)(&g_combat_state->field_0x10 + idx * 4), color, color);
+    color = *(int *)(&g_tex_ship_table + (*(int *)(*(int *)(&g_combat_state->ships + idx * 4) + 0x15) >> 0x18) * 4);
+    texture_grid_init_ship(*(undefined4 *)(&g_combat_state->ships + idx * 4), color, color);
   }
   memset(((undefined1 *)g_tactical_grid), 0, 0x1a4);
-  memcpy(((undefined4 *)&g_grid_previous_position), (void *)(*(int *)&g_combat_state->field_0xc + 300), 0xc);
+  memcpy(((undefined4 *)&g_grid_previous_position), (void *)(*(int *)&g_combat_state->player + 300), 0xc);
 }
 
 /** @brief Sets a ship's starting state on the tactical grid. */
-void texture_grid_init_ship(int param_1,undefined4 param_2,undefined4 param_3)
+void texture_grid_init_ship(int ship,undefined4 color,undefined4 second_color)
 
 {
-  *(undefined4 *)(param_1 + 0x7b0) = 0;
-  *(undefined1 *)(param_1 + 0x711) = 0;
-  *(undefined4 *)(param_1 + 0x714) = param_2;
-  *(undefined4 *)(param_1 + 0x718) = param_3;
-  *(undefined4 *)(param_1 + 0x71c) = 0;
-  *(undefined4 *)(param_1 + 0x720) = 0;
-  *(undefined4 *)(param_1 + 0x724) = 0;
-  *(undefined4 *)(param_1 + 0x728) = 0;
-  memset((void *)(param_1 + 0x72c),0,0x3c);
-  memset((void *)(param_1 + 0x768),0,0x3c);
+  *(undefined4 *)(ship + 0x7b0) = 0;
+  *(undefined1 *)(ship + 0x711) = 0;
+  *(undefined4 *)(ship + 0x714) = color;
+  *(undefined4 *)(ship + 0x718) = second_color;
+  *(undefined4 *)(ship + 0x71c) = 0;
+  *(undefined4 *)(ship + 0x720) = 0;
+  *(undefined4 *)(ship + 0x724) = 0;
+  *(undefined4 *)(ship + 0x728) = 0;
+  memset((void *)(ship + 0x72c),0,0x3c);
+  memset((void *)(ship + 0x768),0,0x3c);
   return;
 }
 
@@ -583,7 +583,7 @@ void texture_grid_draw(void)
   char **ships;
   uint count;
 
-  ships = (char **)&g_combat_state->field_0x10;
+  ships = (char **)&g_combat_state->ships;
   count = *(uint *)g_combat_state;
   if (((int)(g_grid_static_deadline - g_game_clock) > 0 ? (int)(g_grid_static_deadline - g_game_clock) : -(int)(g_grid_static_deadline - g_game_clock)) > 0xb5e) {
     g_grid_static_deadline = g_game_clock;
@@ -607,15 +607,15 @@ void texture_grid_draw(void)
       g_space_menu_enabled = 0;
       g_grid_static_on = 0;
       if (g_tex_power_percent == 0) {
-        *(uint *)(*(int *)&g_combat_state->field_0xc + 0x28) |= 0x800000;
+        *(uint *)(*(int *)&g_combat_state->player + 0x28) |= 0x800000;
       }
       else {
-        *(uint *)(*(int *)&g_combat_state->field_0xc + 0x28) |= 0x1000000;
+        *(uint *)(*(int *)&g_combat_state->player + 0x28) |= 0x1000000;
       }
     }
     else {
-      *(uint *)(*(int *)&g_combat_state->field_0xc + 0x28) &= ~0x800000;
-      *(uint *)(*(int *)&g_combat_state->field_0xc + 0x28) &= ~0x1000000;
+      *(uint *)(*(int *)&g_combat_state->player + 0x28) &= ~0x800000;
+      *(uint *)(*(int *)&g_combat_state->player + 0x28) &= ~0x1000000;
       g_space_selection_active = 1;
       g_grid_static_on = 1;
     }
@@ -676,7 +676,7 @@ void texture_draw_tactical_grid(int view, undefined4 scene)
   memset(g_tactical_grid, 0, 35 * sizeof(TacticalGridLine));
   frame.spacing = g_tactical_grid_spacing;
   frame.cell_count = 0xc1 / frame.spacing;
-  memcpy(&frame.position, (const void *)(*(int *)&g_combat_state->field_0xc + 0x12c), sizeof(frame.position));
+  memcpy(&frame.position, (const void *)(*(int *)&g_combat_state->player + 0x12c), sizeof(frame.position));
   g_grid_camera_delta.x = g_grid_previous_position.x - frame.position.x;
   g_grid_camera_delta.y = g_grid_previous_position.y - frame.position.y;
   g_grid_camera_delta.z = g_grid_previous_position.z - frame.position.z;
@@ -760,21 +760,21 @@ extern float g_camera_zoom;               /**< DOS 0x167ee4: advanced 0.75 by ea
 
 /** The part of a combat ship that draws it on the tactical grid. */
 struct TacticalMark {
-  byte unknown_000[0x12c];
+  byte reserved_000[0x12c];
   FlightVec3 position;                 /**< +0x12c */
-  byte unknown_138[0x5d9];
+  byte reserved_138[0x5d9];
   byte drawn;                          /**< +0x711 */
-  byte unknown_712[2];
+  byte reserved_712[2];
   union { int color; byte color_byte; }; /**< +0x714 */
   int own_color;                       /**< +0x718 */
   int x;                               /**< +0x71c: marker position on the screen */
   int y;                               /**< +0x720 */
-  int unknown_724;
+  int reserved_724;
   int ground_y;                        /**< +0x728: foot of the marker's stem */
   FlightVec3 trail[5];                 /**< +0x72c: earlier positions, newest last */
-  byte unknown_768[0x3c];
+  byte reserved_768[0x3c];
   signed char visible;                 /**< +0x7a4 */
-  byte unknown_7a5[0xb];
+  byte reserved_7a5[0xb];
   int next_trail_tick;                 /**< +0x7b0 */
 };
 
@@ -858,7 +858,7 @@ void texture_grid_plot_ships(TacticalMark **ships, uint count)
   }
   for (i = 0; i < count; i++) {
     if (ships[i]->visible != (signed char)'\0') {
-      if ((int)ships[i] == *(int *)&g_combat_state->field_0x4) {
+      if ((int)ships[i] == *(int *)&g_combat_state->target) {
         if (g_grid_ships_flash_on != (undefined1)0) {
           screen_draw_vline(ships[i]->x, ships[i]->y + g_tex_ship_list, ships[i]->ground_y, ships[i]->color);
           cpputils_fill_rect(ships[i]->x - g_tex_ship_list, ships[i]->y - g_tex_ship_list, ships[i]->x + g_tex_ship_list, ships[i]->y + g_tex_ship_list, ships[i]->color);
@@ -927,8 +927,8 @@ void texture_grid_zoom_out(void)
 
   if (g_grid_view.detail > 4) {
     if (*(char *)(g_space_env + 0x74) != (char)0) {
-      texture_draw_tactical_grid(&g_combat_state->field_0x10, *(int *)g_combat_state);
-      texture_grid_erase_ships(&g_combat_state->field_0x10, *(int *)g_combat_state);
+      texture_draw_tactical_grid(&g_combat_state->ships, *(int *)g_combat_state);
+      texture_grid_erase_ships(&g_combat_state->ships, *(int *)g_combat_state);
     }
     g_grid_view.zoom = 2.0f;
     g_grid_view.size = g_grid_view.size * g_grid_view.zoom;
@@ -939,7 +939,7 @@ void texture_grid_zoom_out(void)
     g_grid_view.scale_height2 = g_grid_view.zoom * g_grid_view.scale_height2;
     g_grid_view.icon_size--;
     for (n = 0; (unsigned)n < *(unsigned *)g_combat_state; n++) {
-      ship = ((char **)&g_combat_state->field_0x10)[n];
+      ship = ((char **)&g_combat_state->ships)[n];
       marks = (int *)(ship + 0x768);
       for (i = 0; i < 5; i++)
         screen_put_pixel(marks[i * 2], marks[i * 2 + 1], 0x82);
@@ -965,8 +965,8 @@ void texture_grid_zoom_in(void)
 
   if (g_grid_view.detail < 0x40) {
     if (*(char *)(g_space_env + 0x74) != (char)0) {
-      texture_draw_tactical_grid(&g_combat_state->field_0x10, *(int *)g_combat_state);
-      texture_grid_erase_ships(&g_combat_state->field_0x10, *(int *)g_combat_state);
+      texture_draw_tactical_grid(&g_combat_state->ships, *(int *)g_combat_state);
+      texture_grid_erase_ships(&g_combat_state->ships, *(int *)g_combat_state);
     }
     g_grid_view.zoom = 0.5f;
     g_grid_view.size = g_grid_view.size * g_grid_view.zoom;
@@ -977,7 +977,7 @@ void texture_grid_zoom_in(void)
     g_grid_view.scale_height2 = g_grid_view.zoom * g_grid_view.scale_height2;
     g_grid_view.icon_size++;
     for (n = 0; (unsigned)n < *(unsigned *)g_combat_state; n++) {
-      ship = ((char **)&g_combat_state->field_0x10)[n];
+      ship = ((char **)&g_combat_state->ships)[n];
       marks = (int *)(ship + 0x768);
       for (i = 0; i < 5; i++)
         screen_put_pixel(marks[i * 2], marks[i * 2 + 1], 0x82);
@@ -1088,9 +1088,9 @@ struct TacticalProjection {
 /** Where a ship is and where it is heading (record +300). */
 struct FlightBody {
   float x, y, z;
-  byte unknown_0c[0x18];
+  byte reserved_0c[0x18];
   int yaw, pitch, roll;    /**< +0x24 */
-  byte unknown_30[0x38];
+  byte reserved_30[0x38];
   float speed;             /**< +0x68 */
 };
 
@@ -1750,13 +1750,13 @@ void texture_sync_ship_model(int ship)
 
 /** @brief Moves a billboard by its velocity.
  *  @note DOS VA 0x8c45b, 86 bytes. */
-void texture_move_billboard(int param_1)
+void texture_move_billboard(int board)
 
 {
-  *(float *)(param_1 + 4) = *(float *)(param_1 + 0x10) + *(float *)(param_1 + 4);
-  *(float *)(param_1 + 8) = *(float *)(param_1 + 0x14) + *(float *)(param_1 + 8);
-  *(float *)(param_1 + 0xc) = *(float *)(param_1 + 0x18) + *(float *)(param_1 + 0xc);
-  vec_to_renderer(*(undefined4 *)(param_1 + 0xb0),param_1 + 4);
+  *(float *)(board + 4) = *(float *)(board + 0x10) + *(float *)(board + 4);
+  *(float *)(board + 8) = *(float *)(board + 0x14) + *(float *)(board + 8);
+  *(float *)(board + 0xc) = *(float *)(board + 0x18) + *(float *)(board + 0xc);
+  vec_to_renderer(*(undefined4 *)(board + 0xb0),board + 4);
   return;
 }
 
@@ -1959,7 +1959,7 @@ void space_flight_keys(FlightControlState *controls)
         break;
       case 9:
         if ((int)g_flight_phaser_key_deadline < (int)g_game_clock) {
-          weapons_fire_phasers(*(undefined4 *)&g_combat_state->field_0xc);
+          weapons_fire_phasers(*(undefined4 *)&g_combat_state->player);
           g_flight_phaser_key_deadline = g_game_clock + 0x123;
         }
         else {
@@ -1970,7 +1970,7 @@ void space_flight_keys(FlightControlState *controls)
         break;
       case 10:
         if ((int)g_flight_torpedo_key_deadline < (int)g_game_clock) {
-          weapons_fire_torpedo(*(undefined4 *)&g_combat_state->field_0xc,0,0);
+          weapons_fire_torpedo(*(undefined4 *)&g_combat_state->player,0,0);
           g_flight_torpedo_key_deadline = g_game_clock + 0x123;
         }
         else {
@@ -2031,37 +2031,37 @@ void space_flight_keys(FlightControlState *controls)
         exit_esc_menu();
         break;
       case 0x200:
-        camera_cut_to(*(undefined4 *)&g_combat_state->field_0xc, 0xc);
+        camera_cut_to(*(undefined4 *)&g_combat_state->player, 0xc);
         break;
       case 0x300:
-        camera_cut_to(*(undefined4 *)&g_combat_state->field_0xc, 0);
+        camera_cut_to(*(undefined4 *)&g_combat_state->player, 0);
         break;
       case 0x400:
-        if (*(int *)&g_combat_state->field_0x4 != 0)
-          camera_cut_to(*(undefined4 *)&g_combat_state->field_0x4, 0xc);
+        if (*(int *)&g_combat_state->target != 0)
+          camera_cut_to(*(undefined4 *)&g_combat_state->target, 0xc);
         break;
       case 0x500:
-        camera_cut_to(*(undefined4 *)&g_combat_state->field_0xc, 0x12);
+        camera_cut_to(*(undefined4 *)&g_combat_state->player, 0x12);
         break;
       case 0x600:
-        camera_cut_to(*(undefined4 *)&g_combat_state->field_0xc, 5);
+        camera_cut_to(*(undefined4 *)&g_combat_state->player, 5);
         break;
       case 0x700:
-        camera_cut_to(*(undefined4 *)&g_combat_state->field_0xc, 7);
+        camera_cut_to(*(undefined4 *)&g_combat_state->player, 7);
         break;
       case 0x800:
-        camera_cut_to(*(undefined4 *)&g_combat_state->field_0xc, 0x11);
+        camera_cut_to(*(undefined4 *)&g_combat_state->player, 0x11);
         break;
       case 0x900:
-        camera_cut_to(*(undefined4 *)&g_combat_state->field_0xc, 9);
+        camera_cut_to(*(undefined4 *)&g_combat_state->player, 9);
         break;
       case 0xa00:
         camera_step_orbit((int)(*(float *)&g_frame_seconds * 1380.0f));
-        camera_cut_to(*(undefined4 *)&g_combat_state->field_0xc, 0xe);
+        camera_cut_to(*(undefined4 *)&g_combat_state->player, 0xe);
         break;
       case 0xb00:
         camera_step_orbit(-(int)(*(float *)&g_frame_seconds * 1380.0f));
-        camera_cut_to(*(undefined4 *)&g_combat_state->field_0xc, 0xe);
+        camera_cut_to(*(undefined4 *)&g_combat_state->player, 0xe);
         break;
       case 0x3b00:
         f1_help_screen();
@@ -2093,9 +2093,9 @@ void space_flight_keys(FlightControlState *controls)
         switch (command) {
         case 0x2000:
           mono_print("Destroy");
-          if (*(int *)&g_combat_state->field_0x4 != 0) {
-            fx_ship_destroyed(*(undefined4 *)&g_combat_state->field_0x4);
-            camera_cut_to(*(undefined4 *)&g_combat_state->field_0x4,0xc);
+          if (*(int *)&g_combat_state->target != 0) {
+            fx_ship_destroyed(*(undefined4 *)&g_combat_state->target);
+            camera_cut_to(*(undefined4 *)&g_combat_state->target,0xc);
           }
           g_flight_cheat_menu_active = 0;
           break;
@@ -2114,37 +2114,37 @@ void space_flight_keys(FlightControlState *controls)
           break;
         case 0x2e00:
           mono_print("Cloak");
-          if (*(int *)&g_combat_state->field_0xc != 0) {
-            *(byte *)(*(int *)&g_combat_state->field_0xc + 0x29) |= 0x20;
-            camera_cut_to(*(undefined4 *)&g_combat_state->field_0xc,0);
-            if (*(int *)(*(int *)&g_combat_state->field_0xc + 0x110) == 0) {
-              fx_cloak_begin(*(undefined4 *)&g_combat_state->field_0xc);
+          if (*(int *)&g_combat_state->player != 0) {
+            *(byte *)(*(int *)&g_combat_state->player + 0x29) |= 0x20;
+            camera_cut_to(*(undefined4 *)&g_combat_state->player,0);
+            if (*(int *)(*(int *)&g_combat_state->player + 0x110) == 0) {
+              fx_cloak_begin(*(undefined4 *)&g_combat_state->player);
             }
             else {
-              fx_decloak_begin(*(undefined4 *)&g_combat_state->field_0xc);
+              fx_decloak_begin(*(undefined4 *)&g_combat_state->player);
             }
           }
           g_flight_cheat_menu_active = 0;
           break;
         case 0x1100:
           mono_print("Warp");
-          flight_combined_reactor_output(*(undefined4 *)&g_combat_state->field_0xc);
+          flight_combined_reactor_output(*(undefined4 *)&g_combat_state->player);
           g_flight_cheat_menu_deadline = 0;
           g_flight_cheat_key_deadline = 0;
           break;
         case 0x1f00:
           mono_print("Speed");
-          if (*(int *)&g_combat_state->field_0xc != 0) {
-            *(undefined4 *)(*(int *)&g_combat_state->field_0xc + 0x1ac) = 0x44e10000;
-            *(undefined4 *)(*(int *)&g_combat_state->field_0xc + 0x1a8) = 0x4479c000;
-            *(undefined4 *)(*(int *)&g_combat_state->field_0xc + 400) = 0x4479c000;
+          if (*(int *)&g_combat_state->player != 0) {
+            *(undefined4 *)(*(int *)&g_combat_state->player + 0x1ac) = 0x44e10000;
+            *(undefined4 *)(*(int *)&g_combat_state->player + 0x1a8) = 0x4479c000;
+            *(undefined4 *)(*(int *)&g_combat_state->player + 400) = 0x4479c000;
           }
           g_flight_cheat_menu_active = 0;
           break;
         case 0x1400:
           mono_print("Torps");
-          if (*(int *)&g_combat_state->field_0xc != 0) {
-            *(undefined4 *)(*(int *)(*(int *)&g_combat_state->field_0xc + 0x564) + 0xa0) = 999;
+          if (*(int *)&g_combat_state->player != 0) {
+            *(undefined4 *)(*(int *)(*(int *)&g_combat_state->player + 0x564) + 0xa0) = 999;
           }
           g_flight_cheat_menu_active = 0;
           break;
@@ -2230,7 +2230,7 @@ void space_flight_keys(FlightControlState *controls)
     manual_input = true;
     controls->last_roll_tick = g_game_clock;
   }
-  if ((manual_input) && (*(signed char *)(*(int *)&g_combat_state->field_0xc + 0x554) != (signed char)'\0')) {
+  if ((manual_input) && (*(signed char *)(*(int *)&g_combat_state->player + 0x554) != (signed char)'\0')) {
     int engage_panel = *(int *)(g_space_env + 0x90);
 
     exit_engage_command(0);
@@ -2244,7 +2244,7 @@ void space_flight_keys(FlightControlState *controls)
       *(undefined4 *)(engage_panel + 0x60) = *(undefined4 *)(*(int *)(g_space_env + 0xc) + 0x3c);
       *(undefined4 *)(engage_panel + 100) = *(undefined4 *)(*(int *)(g_space_env + 0xc) + 0x38);
     }
-    if (*(signed char *)(*(int *)&g_combat_state->field_0xc + 0x554) == (signed char)'\0') {
+    if (*(signed char *)(*(int *)&g_combat_state->player + 0x554) == (signed char)'\0') {
       sound_cue_play(0xb,0);
     }
   }
@@ -2262,14 +2262,14 @@ void space_flight_keys(FlightControlState *controls)
 
 /** @brief Clears a flight smoothing record. [inf]
  *  @note DOS VA 0x8db70, 79 bytes. */
-void texture_flight_history_init(int param_1)
+void texture_flight_history_init(int history)
 
 {
-  *(undefined4 *)(param_1 + 8) = 0;
-  *(undefined4 *)(param_1 + 4) = 0;
-  *(undefined4 *)(param_1 + 0xc) = 0;
-  *(undefined4 *)(param_1 + 0x10) = 0;
-  *(undefined4 *)(param_1 + 0x20) = g_game_clock;
-  *(undefined4 *)(param_1 + 0x18) = 0;
+  *(undefined4 *)(history + 8) = 0;
+  *(undefined4 *)(history + 4) = 0;
+  *(undefined4 *)(history + 0xc) = 0;
+  *(undefined4 *)(history + 0x10) = 0;
+  *(undefined4 *)(history + 0x20) = g_game_clock;
+  *(undefined4 *)(history + 0x18) = 0;
   return;
 }

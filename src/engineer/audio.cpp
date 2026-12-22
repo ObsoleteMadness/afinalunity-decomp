@@ -69,7 +69,7 @@ extern AudioCueDef g_unit_cues[];  /**< DOS 0x164c4c */
 extern undefined4 g_sound_volume;  /**< DOS 0x102ac4 */
 
 #define COMBAT_IS_PAUSED() \
-  (((*(unsigned *)(*(int *)&g_combat_state->field_0xc + 0x28) & 0x80) != 0) ? 1 : 0)
+  (((*(unsigned *)(*(int *)&g_combat_state->player + 0x28) & 0x80) != 0) ? 1 : 0)
 
 undefined4 *sound_open_stream(int, char *, unsigned char, int, int);
 
@@ -249,7 +249,7 @@ void audio_update(void)
   if (g_sound_enabled) {
     sounds_service();
     if (g_combat_state != (Combat *)0) {
-      if (*(int *)&g_combat_state->field_0xc != 0) {
+      if (*(int *)&g_combat_state->player != 0) {
         if (COMBAT_IS_PAUSED()) {
           return;
         }
@@ -344,10 +344,10 @@ unsigned char audio_speaker_is_busy(int speaker_id)
   if (speaker_id == 8) {
     return 0;
   }
-  if (g_combat_state == (Combat *)0 || *(int *)&g_combat_state->field_0xc == 0) {
+  if (g_combat_state == (Combat *)0 || *(int *)&g_combat_state->player == 0) {
     return 0;
   }
-  if (COMBAT_IS_PAUSED() || *(int *)(*(int *)&g_combat_state->field_0xc + 0x24) != 0) {
+  if (COMBAT_IS_PAUSED() || *(int *)(*(int *)&g_combat_state->player + 0x24) != 0) {
     return 1;
   }
   if (speaker_id == 7 && (ch = damage_best_computer_core(0)) == 0) {

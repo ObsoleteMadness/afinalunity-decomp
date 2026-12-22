@@ -158,8 +158,8 @@ void viewscr_hail(undefined4 target_id)
     newwins_talk_set_stand_in(contact_sprite, contact->id);
     newwins_run_window_events(&g_main_window, 0);
     g_vmstate->world = 0x5f;
-    talk_dispatch_line(0x5f, contact, 0, contact->talk, contact->field22_0x38,
-                *(short *)((char *)&contact->field22_0x38 + 4), contact->field21_0x34);
+    talk_dispatch_line(0x5f, contact, 0, contact->talk, contact->voiceGroup,
+                *(short *)((char *)&contact->voiceGroup + 4), contact->voiceId);
     delete contact_sprite;
   }
 }

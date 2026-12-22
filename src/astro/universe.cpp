@@ -122,9 +122,9 @@ void universe_play_voice_fe0900bd(void);
 
 int crt_rand(...);
 int crt_srand(...);
-void universe_describe_phenomenon(int param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4);
-void universe_describe_moon(int param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4);
-void universe_describe_station(int param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4,int param_5);
+void universe_describe_phenomenon(int body,undefined4 width,undefined4 font,undefined4 text_arg);
+void universe_describe_moon(int moon,undefined4 width,undefined4 font,undefined4 text_arg);
+void universe_describe_station(int station,undefined4 width,undefined4 font,undefined4 text_arg,int planet);
 int universe_roll_rarity(void);
 
 extern signed char g_planet_budget;   /**< DOS 0x1604f8: planet-class budget left while a system is made */
@@ -215,7 +215,7 @@ void universe_load(AstroSector **out)
     body = sec->bodies;
     for (j = 0; j < sec->body_count; j++) {
       body->name += (long)strings;
-      body->unknown_24 = g_body_type_values[(unsigned char)body->type];
+      body->type_value = g_body_type_values[(unsigned char)body->type];
       body++;
     }
     if (sec->description != (char *)-1)
@@ -400,31 +400,31 @@ void universe_free_text(void *place)
 
 /** @brief Returns 1 when the system's inhabited flag is clear and its value at +0x24 is below 60. [inf]
  *  @note DOS VA 0x5bf6d, 61 bytes. */
-undefined1 universe_system_uninhabited(int param_1)
+undefined1 universe_system_uninhabited(int system)
 
 {
-  if ((*(unsigned *)(param_1 + 0x20) & 1) != 0) {
+  if ((*(unsigned *)(system + 0x20) & 1) != 0) {
     return 0;
   }
-  if (*(int *)(param_1 + 0x22) >> 0x10 >= 0x3c) {
+  if (*(int *)(system + 0x22) >> 0x10 >= 0x3c) {
     return 0;
   }
   return 1;
 }
 
 /** @brief Builds the description text of a nebula, anomaly or other deep-space object once. */
-void universe_describe_phenomenon(int param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4)
+void universe_describe_phenomenon(int body,undefined4 width,undefined4 font,undefined4 text_arg)
 
 {
-  int local_14;
+  int kind;
 
-  if (*(int *)(param_1 + 0x18) == 0) {
-    local_14 = *(unsigned char *)(param_1 + 6);
-    (*(undefined2 *)((char *)&g_universe_text_arg + 0)) = (undefined2)param_4;
-    crt_srand(*(undefined4 *)(param_1 + 8));
+  if (*(int *)(body + 0x18) == 0) {
+    kind = *(unsigned char *)(body + 6);
+    (*(undefined2 *)((char *)&g_universe_text_arg + 0)) = (undefined2)text_arg;
+    crt_srand(*(undefined4 *)(body + 8));
     memset(g_universe_text_buf,0,3000);
-    strcpy(g_universe_text_buf,*(char **)(param_1 + 0x1c));
-    if (local_14 == 'C') {
+    strcpy(g_universe_text_buf,*(char **)(body + 0x1c));
+    if (kind == 'C') {
       strcat(g_universe_text_buf,g_text_moon_name_prefix);
       if ((diff_random(99) & 0xffff) >= 0xf) {
         strcat(g_universe_text_buf,"L ");
@@ -435,60 +435,60 @@ void universe_describe_phenomenon(int param_1,undefined4 param_2,undefined4 para
       strcat(g_universe_text_buf,g_text_moon_name_middle);
       strcat(g_universe_text_buf,g_text_moon_name_suffix);
     }
-    else if (local_14 == 'D') {
+    else if (kind == 'D') {
       strcat(g_universe_text_buf,g_text_gravity_radiation_subspace);
       strcat(g_universe_text_buf,g_text_distortion_danger_avoid);
     }
-    else if (local_14 == 'A') {
+    else if (kind == 'A') {
       strcat(g_universe_text_buf,g_text_reduced_sensor_range_hull_ero);
       strcat(g_universe_text_buf,g_text_danger_use_caution_possibl);
       strcat(g_universe_text_buf,g_text_damage_in_high_gradient_areas);
     }
-    else if (local_14 == 'E') {
+    else if (kind == 'E') {
       strcat(g_universe_text_buf,g_text_subspace_distortion_danger_u);
       strcat(g_universe_text_buf,g_text_drive_with_care_strong_warp_d);
       strcat(g_universe_text_buf,g_text_stress_possible_coil_failure);
     }
-    else if (local_14 == 'B') {
+    else if (kind == 'B') {
       strcat(g_universe_text_buf,g_text_extreme_radiation_subspace);
       strcat(g_universe_text_buf,g_text_nebula_danger_avoid);
     }
     strcat(g_universe_text_buf,g_text_known_zone_of_influence);
-    univrtns_append_number(*(int *)(param_1 + 0x1e) >> 0x10,g_universe_text_buf);
-    if (*(int *)(param_1 + 0x1e) >> 0x10 == 1) {
+    univrtns_append_number(*(int *)(body + 0x1e) >> 0x10,g_universe_text_buf);
+    if (*(int *)(body + 0x1e) >> 0x10 == 1) {
       strcat(g_universe_text_buf,g_text_light_year);
     }
     else {
       strcat(g_universe_text_buf,g_text_light_years);
     }
-    *(int *)(param_1 + 0x18) = univrtns_cvt_string((char *)(g_universe_text_buf),(int)(short)param_2,(short)param_3);
+    *(int *)(body + 0x18) = univrtns_cvt_string((char *)(g_universe_text_buf),(int)(short)width,(short)font);
   }
   return;
 }
 
-void universe_system_text (int param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4,
-               undefined4 param_5)
+void universe_system_text (int system,undefined4 unused_arg,undefined4 width,undefined4 font,
+               undefined4 text_arg)
 
 {
-  if (*(int *)(param_1 + 0x18) == 0) {
-    (*(undefined2 *)((char *)&g_universe_text_arg + 0)) = (undefined2)param_5;
+  if (*(int *)(system + 0x18) == 0) {
+    (*(undefined2 *)((char *)&g_universe_text_arg + 0)) = (undefined2)text_arg;
     memset(g_universe_text_buf,0,3000);
-    crt_srand(*(undefined4 *)(param_1 + 8));
+    crt_srand(*(undefined4 *)(system + 8));
     strcpy(g_universe_text_buf,g_text_this_is_a_class);
-    strcat(g_universe_text_buf,universe_star_class_str(*(int *)(param_1 + 0x22) >> 0x10));
-    if ((*(unsigned *)(param_1 + 0x20) & 1) != 0) {
+    strcat(g_universe_text_buf,universe_star_class_str(*(int *)(system + 0x22) >> 0x10));
+    if ((*(unsigned *)(system + 0x20) & 1) != 0) {
       strcat(g_universe_text_buf,g_text_white_dwarf);
     }
     else {
       strcat(g_universe_text_buf,g_text_star);
     }
     strcat(g_universe_text_buf,g_text_with_an_absolute_magnitude_of);
-    strcat(g_universe_text_buf,univrtns_format_fixed(*(int *)(param_1 + 0x24) >> 0x10));
+    strcat(g_universe_text_buf,univrtns_format_fixed(*(int *)(system + 0x24) >> 0x10));
     strcat(g_universe_text_buf,".  ");
-    if ((*(unsigned *)(param_1 + 0x20) & 2) != 0) {
+    if ((*(unsigned *)(system + 0x20) & 2) != 0) {
       short sister_class;
       short sister_magnitude;
-      universe_binary_star(param_1,&sister_class,&sister_magnitude);
+      universe_binary_star(system,&sister_class,&sister_magnitude);
       strcat(g_universe_text_buf,g_text_it_belongs_to_a_binary_star_syst);
       strcat(g_universe_text_buf,universe_star_class_str(sister_class));
       strcat(g_universe_text_buf,g_text_sister_star);
@@ -496,26 +496,26 @@ void universe_system_text (int param_1,undefined4 param_2,undefined4 param_3,und
       strcat(g_universe_text_buf,univrtns_format_fixed(sister_magnitude));
       strcat(g_universe_text_buf,". ");
     }
-    if ((((bool)((*(short **)&g_body_visited_flags)[*(int *)(param_1 + 2) >> 0x10] & 4) ? 1 : 0) == 0) && (((bool)((*(short **)&g_body_visited_flags)[*(int *)(param_1 + 2) >> 0x10] & 8) ? 1 : 0) == 0)) {
+    if ((((bool)((*(short **)&g_body_visited_flags)[*(int *)(system + 2) >> 0x10] & 4) ? 1 : 0) == 0) && (((bool)((*(short **)&g_body_visited_flags)[*(int *)(system + 2) >> 0x10] & 8) ? 1 : 0) == 0)) {
       strcat(g_universe_text_buf,g_text_this_star_is_currently_unscanned);
     }
-    else if (((bool)((*(short **)&g_body_visited_flags)[*(int *)(param_1 + 2) >> 0x10] & 8) ? 1 : 0) != 0) {
-      universe_gen_planets(param_1,param_2);
-      crt_srand(*(undefined4 *)(param_1 + 8));
-      if (*(int *)(param_1 + 0x2c) == 0) {
+    else if (((bool)((*(short **)&g_body_visited_flags)[*(int *)(system + 2) >> 0x10] & 8) ? 1 : 0) != 0) {
+      universe_gen_planets(system,unused_arg);
+      crt_srand(*(undefined4 *)(system + 8));
+      if (*(int *)(system + 0x2c) == 0) {
         strcat(g_universe_text_buf,g_text_it_possesses_no_planets);
       }
-      else if (*(int *)(param_1 + 0x2c) == 1) {
+      else if (*(int *)(system + 0x2c) == 1) {
         strcat(g_universe_text_buf,g_text_it_possesses_1_planet);
       }
       else {
         strcat(g_universe_text_buf,g_text_it_possesses);
-        univrtns_append_number(*(int *)(param_1 + 0x2a) >> 0x10,g_universe_text_buf);
+        univrtns_append_number(*(int *)(system + 0x2a) >> 0x10,g_universe_text_buf);
         strcat(g_universe_text_buf,g_text_planets);
       }
-      if (*(int *)(param_1 + 0x2c) != 0) {
-        int inhabited = universe_count_inhabited(param_1);
-        if (*(int *)(param_1 + 0x2c) == 1) {
+      if (*(int *)(system + 0x2c) != 0) {
+        int inhabited = universe_count_inhabited(system);
+        if (*(int *)(system + 0x2c) == 1) {
           if (inhabited == 0) {
             strcat(g_universe_text_buf,g_text_which_is_known_to_be_uninhabited);
           }
@@ -525,14 +525,14 @@ void universe_system_text (int param_1,undefined4 param_2,undefined4 param_3,und
         }
         else {
           if (inhabited == 0) {
-            if (*(int *)(param_1 + 0x2c) != 2) {
+            if (*(int *)(system + 0x2c) != 2) {
               strcat(g_universe_text_buf,g_text_none);
             }
             else {
               strcat(g_universe_text_buf,g_text_neither);
             }
           }
-          else if (inhabited == *(int *)(param_1 + 0x2c)) {
+          else if (inhabited == *(int *)(system + 0x2c)) {
             if (inhabited == 2) {
               strcat(g_universe_text_buf,g_text_both);
             }
@@ -552,35 +552,35 @@ void universe_system_text (int param_1,undefined4 param_2,undefined4 param_3,und
           }
         }
       }
-      if ((*(unsigned *)(param_1 + 0x20) & 4) != 0) {
-        int station = *(int *)(param_1 + 0x40);
+      if ((*(unsigned *)(system + 0x20) & 4) != 0) {
+        int station = *(int *)(system + 0x40);
         strcat(g_universe_text_buf,*(char **)(station + 0x1c));
         strcat(g_universe_text_buf,g_text_orbits_this_system);
       }
-      if ((signed char)universe_has_flagged_planet(param_1)) {
+      if ((signed char)universe_has_flagged_planet(system)) {
         strcat(g_universe_text_buf,g_text_this_star_system_has_an_asteroid);
       }
-      universe_free_planets((AstroSystem *)param_1);
+      universe_free_planets((AstroSystem *)system);
     }
-    *(int *)(param_1 + 0x18) = univrtns_cvt_string((char *)(g_universe_text_buf),(int)(short)param_3,(short)param_4);
+    *(int *)(system + 0x18) = univrtns_cvt_string((char *)(g_universe_text_buf),(int)(short)width,(short)font);
   }
   return;
 }
 
-/** @brief Builds a planet's description text once. */
-void universe_describe_planet(undefined4 param_1,int planet,int *body,undefined4 param_4,short width,short font,int text_arg)
+/** @brief Builds a system's description text once. */
+void universe_describe_planet(undefined4 unused_a,int system,int *body,undefined4 unused_b,short width,short font,int text_arg)
 {
   int number;
 
-  if (body[6] == 0) if ((((bool)((*(short **)&g_body_visited_flags)[*(int *)(planet + 2) >> 0x10] & 8)) ? 1 : 0)) {
-    if (*(int *)(planet + 0x38) != 0 && **(char **)(planet + 0x38) != 'm' && (((bool)((*(short **)&g_body_visited_flags)[*(int *)(planet + 2) >> 0x10] & 0x10)) ? 1 : 0)) {
-      number = **(signed char **)(planet + 0x38) - '0';
-      if (number < 0 || number >= *(int *)(planet + 0x2c)) {
+  if (body[6] == 0) if ((((bool)((*(short **)&g_body_visited_flags)[*(int *)(system + 2) >> 0x10] & 8)) ? 1 : 0)) {
+    if (*(int *)(system + 0x38) != 0 && **(char **)(system + 0x38) != 'm' && (((bool)((*(short **)&g_body_visited_flags)[*(int *)(system + 2) >> 0x10] & 0x10)) ? 1 : 0)) {
+      number = **(signed char **)(system + 0x38) - '0';
+      if (number < 0 || number >= *(int *)(system + 0x2c)) {
         sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
       }
       if (number == *body) {
         memset(g_universe_text_buf,0,3000);
-        strcpy(g_universe_text_buf,(char *)(*(int *)(planet + 0x38) + 2));
+        strcpy(g_universe_text_buf,(char *)(*(int *)(system + 0x38) + 2));
         body[6] = univrtns_cvt_string((char *)g_universe_text_buf,width,font);
         return;
       }
@@ -594,17 +594,17 @@ void universe_describe_planet(undefined4 param_1,int planet,int *body,undefined4
 }
 
 /** @brief Builds a moon's description text ("This is a class X moon") once. */
-void universe_describe_moon(int param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4)
+void universe_describe_moon(int moon,undefined4 width,undefined4 font,undefined4 text_arg)
 
 {
-  if (*(int *)(param_1 + 0x18) == 0) {
-    (*(undefined2 *)((char *)&g_universe_text_arg + 0)) = (undefined2)param_4;
-    crt_srand(*(undefined4 *)(param_1 + 8));
+  if (*(int *)(moon + 0x18) == 0) {
+    (*(undefined2 *)((char *)&g_universe_text_arg + 0)) = (undefined2)text_arg;
+    crt_srand(*(undefined4 *)(moon + 8));
     memset(g_universe_text_buf,0,3000);
     strcpy(g_universe_text_buf,g_text_moon_is_a_class);
-    strcat(g_universe_text_buf,(char *)univrtns_class_letter(*(int *)(param_1 + 0x1f) >> 0x18));
+    strcat(g_universe_text_buf,(char *)univrtns_class_letter(*(int *)(moon + 0x1f) >> 0x18));
     strcat(g_universe_text_buf,g_text_moon);
-    *(int *)(param_1 + 0x18) = univrtns_cvt_string((char *)(g_universe_text_buf),(int)(short)param_2,(short)param_3);
+    *(int *)(moon + 0x18) = univrtns_cvt_string((char *)(g_universe_text_buf),(int)(short)width,(short)font);
   }
   return;
 }
@@ -670,77 +670,77 @@ void universe_describe_station(int station,short width,short font,int text_arg,i
 }
 
 extern undefined1 tbl_binary_star_mag;
-void universe_binary_star(int param_1,short *param_2,undefined2 *param_3)
+void universe_binary_star(int system,short *sister_class,undefined2 *sister_magnitude)
 
 {
-  if ((*(unsigned *)(param_1 + 0x20) & 2) != 0) {
-    crt_srand(*(undefined4 *)(param_1 + 8));
+  if ((*(unsigned *)(system + 0x20) & 2) != 0) {
+    crt_srand(*(undefined4 *)(system + 8));
     if ((diff_random(99) & 0xffff) >= 0x23) {
-      *param_2 = (short)diff_random(9) + 0x3c;
+      *sister_class = (short)diff_random(9) + 0x3c;
     }
     else if ((diff_random(99) & 0xffff) >= 0x55) {
-      *param_2 = (short)diff_random(9) + 0x32;
+      *sister_class = (short)diff_random(9) + 0x32;
     }
     else if ((diff_random(99) & 0xffff) >= 0x5c) {
-      *param_2 = (short)diff_random(9) + 0x28;
+      *sister_class = (short)diff_random(9) + 0x28;
     }
     else if ((diff_random(99) & 0xffff) >= 0x62) {
-      *param_2 = (short)diff_random(9) + 0x1e;
+      *sister_class = (short)diff_random(9) + 0x1e;
     }
     else {
-      *param_2 = (short)diff_random(0x1d);
+      *sister_class = (short)diff_random(0x1d);
     }
-    *param_3 = *(undefined2 *)(&tbl_binary_star_mag + *param_2 * 2);
+    *sister_magnitude = *(undefined2 *)(&tbl_binary_star_mag + *sister_class * 2);
   }
   return;
 }
 
 /** @brief Returns the moon's own name, or its catalogue name when it has none.
  *  @note DOS VA 0x5cd5a, 57 bytes. */
-undefined4 universe_moon_name(int param_1)
+undefined4 universe_moon_name(int moon)
 
 {
-  undefined4 local_14;
+  undefined4 name;
   
-  if (*(int *)(param_1 + 0x24) != 0) {
-    local_14 = *(undefined4 *)(param_1 + 0x24);
+  if (*(int *)(moon + 0x24) != 0) {
+    name = *(undefined4 *)(moon + 0x24);
   }
   else {
-    local_14 = *(undefined4 *)(param_1 + 0x1c);
+    name = *(undefined4 *)(moon + 0x1c);
   }
-  return local_14;
+  return name;
 }
 
 /** @brief Returns the planet's own name, or its catalogue name when it has none.
  *  @note DOS VA 0x5cd93, 57 bytes. */
-undefined4 universe_planet_name(int param_1)
+undefined4 universe_planet_name(int planet)
 
 {
-  undefined4 local_14;
+  undefined4 name;
   
-  if (*(int *)(param_1 + 0x2c) != 0) {
-    local_14 = *(undefined4 *)(param_1 + 0x2c);
+  if (*(int *)(planet + 0x2c) != 0) {
+    name = *(undefined4 *)(planet + 0x2c);
   }
   else {
-    local_14 = *(undefined4 *)(param_1 + 0x1c);
+    name = *(undefined4 *)(planet + 0x1c);
   }
-  return local_14;
+  return name;
 }
 
 /** @brief Returns the system's own name, or its catalogue name when it has none.
  *  @note DOS VA 0x5cdcc, 57 bytes. */
-undefined4 universe_system_name(int param_1)
+undefined4 universe_system_name(int system)
 
 {
-  undefined4 local_14;
+  undefined4 name;
   
-  if (*(int *)(param_1 + 0x30) != 0) {
-    local_14 = *(undefined4 *)(param_1 + 0x30);
+  if (*(int *)(system + 0x30) != 0) {
+    name = *(undefined4 *)(system + 0x30);
   }
   else {
-    local_14 = *(undefined4 *)(param_1 + 0x1c);
+    name = *(undefined4 *)(system + 0x1c);
   }
-  return local_14;
+  return name;
 }
 
 /** Whether any of a system's planets has bit 1 of its flags.
@@ -765,26 +765,26 @@ bool universe_has_flagged_planet(AstroSystem *sys)
 /** @brief Counts the inhabited planets of a system; the system at (88,45,41) counts as inhabited once it has been visited.
  *  @note Mac TrekGame.ppc: 0x11ad0c.
  *  @note DOS VA 0x5ce7a, 219 bytes. */
-int universe_count_inhabited(int param_1)
+int universe_count_inhabited(int system)
 {
   int count;
   AstroPlanet *planet;
   int i;
 
-  if (*(int *)(param_1 + 0x3c) == 0) {
+  if (*(int *)(system + 0x3c) == 0) {
     return 0;
   }
   count = 0;
-  planet = *(AstroPlanet **)(param_1 + 0x3c);
-  for (i = 0; i < *(int *)(param_1 + 0x2c); i++) {
+  planet = *(AstroPlanet **)(system + 0x3c);
+  for (i = 0; i < *(int *)(system + 0x2c); i++) {
     if ((bool)(*((byte *)planet + 0x20) & 0x10)) {
       count++;
     }
     planet++;
   }
   if (count == 0) {
-    int position = *(int *)(param_1 + 0xc) * 1000000 + *(int *)(param_1 + 0x10) * 1000 + *(int *)(param_1 + 0x14);
-    if (position == 0x53f7631 && ((bool)((*(short **)&g_body_visited_flags)[*(int *)(param_1 + 2) >> 0x10] & 0x10) ? 1 : 0)) {
+    int position = *(int *)(system + 0xc) * 1000000 + *(int *)(system + 0x10) * 1000 + *(int *)(system + 0x14);
+    if (position == 0x53f7631 && ((bool)((*(short **)&g_body_visited_flags)[*(int *)(system + 2) >> 0x10] & 0x10) ? 1 : 0)) {
       count = 1;
     }
   }
@@ -805,7 +805,7 @@ void universe_planet_init(AstroSystem *sys, AstroPlanet *planet)
 {
   planet->picture = diff_random(0xffff);
   planet->orbit = g_gen_orbit;
-  universe_orbit_position(&planet->pos, sys->unknown_28, planet->orbit);
+  universe_orbit_position(&planet->pos, sys->orbit_scale, planet->orbit);
   planet->size = universe_planet_class(sys, planet);
   int ring = sys->bits.has_station ? 0 : diff_random(99) >= 0x3c;
   if (ring)
@@ -840,7 +840,7 @@ void universe_planet_init(AstroSystem *sys, AstroPlanet *planet)
     planet->moons = (AstroMoon *)util_alloc_zeroed_b(planet->moon_count * 0x28, "..\\astro\\universe.cpp", 0x42d);
     for (int i = 0; i < planet->moon_count; i++) {
       AstroPoint pos = planet->pos;
-      universe_moon_orbit(pos, (short)planet->index, sys->unknown_28, (short)i, &planet->moons[i].pos);
+      universe_moon_orbit(pos, (short)planet->index, sys->orbit_scale, (short)i, &planet->moons[i].pos);
       planet->moons[i].picture = crt_rand();
       strcpy(name, planet->name);
       char last = planet->name[strlen(planet->name) - 1];
@@ -1018,12 +1018,12 @@ int universe_class_cost(int planet_class)
 /** @brief Sets the description parameters to their defaults and copies the system's class byte.
  *  @note Mac TrekGame.ppc: 0x11b7d4.
  *  @note DOS VA 0x5d956, 42 bytes. */
-void universe_set_text_defaults(int param_1)
+void universe_set_text_defaults(int system)
 
 {
   (*(undefined1 *)((char *)&g_universe_text_arg + 2)) = 0;
   (*(undefined1 *)((char *)&g_universe_text_arg + 3)) = 10;
-  g_universe_text_byte = *(undefined1 *)(param_1 + 0x2c);
+  g_universe_text_byte = *(undefined1 *)(system + 0x2c);
   return;
 }
 
@@ -1057,19 +1057,19 @@ int universe_roll_rarity(void)
 
 /** @brief Rolls a random yes or no; the odds depend on the kind (0: 40%, 1: 60%, others 5% or 20%).
  *  @note DOS VA 0x5da4a, 210 bytes. */
-char universe_random_chance(int param_1, short param_2)
+char universe_random_chance(int kind, short rare)
 {
-  if (param_1 == 0) {
+  if (kind == 0) {
     char c;
     if ((int)(diff_random(99) & 0xffff) >= 0x3c) c = 1; else c = 0;
     return c;
   }
-  if (param_1 == 1) {
+  if (kind == 1) {
     char c;
     if ((int)(diff_random(99) & 0xffff) >= 0x28) c = 1; else c = 0;
     return c;
   }
-  if (param_2 != (short)0) {
+  if (rare != (short)0) {
     char c;
     if ((int)(diff_random(99) & 0xffff) >= 0x5f) c = 1; else c = 0;
     return c;
@@ -1280,24 +1280,24 @@ void universe_play_voice_fe0900bd(void)
 }
 
 /** @brief Plays the first hazard's voice line and damages the ship when the hazard is active and not yet done. */
-void universe_hazard_first(undefined4 param_1)
+void universe_hazard_first(undefined4 hazard)
 
 {
   
   voice_play(g_voice_hazard_first_warning,1);
-  if ((!(universe_hazard_is_done(param_1))) && (!!(universe_hazard_is_active(param_1)))) {
+  if ((!(universe_hazard_is_done(hazard))) && (!!(universe_hazard_is_active(hazard)))) {
     universe_hazard_damage(0x44);
   }
   return;
 }
 
 /** @brief Plays the second hazard's voice line and damages the ship when the hazard is active and not yet done. */
-void universe_hazard_second(undefined4 param_1)
+void universe_hazard_second(undefined4 hazard)
 
 {
   
   voice_play(g_voice_hazard_second_warning,1);
-  if ((!(universe_hazard_is_done(param_1))) && (!!(universe_hazard_is_active(param_1)))) {
+  if ((!(universe_hazard_is_done(hazard))) && (!!(universe_hazard_is_active(hazard)))) {
     universe_hazard_damage(0x45);
   }
   return;
@@ -1305,7 +1305,7 @@ void universe_hazard_second(undefined4 param_1)
 
 /** @brief Damages ship systems at random with the hazard's odds per system, and plays the voice line of each damaged one.
  *  @note DOS VA 0x5e254, 295 bytes. */
-void universe_hazard_damage(uint param_1)
+void universe_hazard_damage(uint hazard_kind)
 {
   int system;
   int after;
@@ -1314,7 +1314,7 @@ void universe_hazard_damage(uint param_1)
   bool unused;
 
   text[0] = 0;
-  switch (param_1) {
+  switch (hazard_kind) {
     case 0x44:
       kind = 0;
       break;
@@ -1340,18 +1340,18 @@ void universe_hazard_damage(uint param_1)
 
 /** @brief Returns the hazard's active byte (+0x24). [inf]
  *  @note DOS VA 0x5e55c, 31 bytes. */
-undefined1 universe_hazard_is_active(int param_1)
+undefined1 universe_hazard_is_active(int hazard)
 
 {
-  return *(undefined1 *)(param_1 + 0x24);
+  return *(undefined1 *)(hazard + 0x24);
 }
 
 /** @brief Returns the hazard's done byte (+0x23). [inf]
  *  @note DOS VA 0x5e57c, 31 bytes. */
-undefined1 universe_hazard_is_done(int param_1)
+undefined1 universe_hazard_is_done(int hazard)
 
 {
-  return *(undefined1 *)(param_1 + 0x23);
+  return *(undefined1 *)(hazard + 0x23);
 }
 
 extern short g_music_index;                 /**< DOS 0x21086c: next sector music entry used for sector -1 */
@@ -1482,87 +1482,87 @@ void universe_value_dms(unsigned long v, unsigned short *deg, unsigned short *mi
 }
 
 /** @brief Returns the text for a type of space station. */
-undefined * univrtns_station_type_text(unsigned char param_1)
+undefined * univrtns_station_type_text(unsigned char type)
 
 {
-  if ((unsigned char)param_1 == ' ') {
+  if ((unsigned char)type == ' ') {
     strcpy(&g_universe_number_text,"star");
   }
-  else if ((unsigned char)param_1 == '!') {
+  else if ((unsigned char)type == '!') {
     strcpy(&g_universe_number_text,"planet");
   }
-  else if ((unsigned char)param_1 == '\"') {
+  else if ((unsigned char)type == '\"') {
     strcpy(&g_universe_number_text,"moon");
   }
-  else if ((unsigned char)param_1 == '@') {
+  else if ((unsigned char)type == '@') {
     strcpy(&g_universe_number_text,"Antimatter Cloud");
   }
-  else if ((unsigned char)param_1 == 'A') {
+  else if ((unsigned char)type == 'A') {
     strcpy(&g_universe_number_text,"Ion Storm");
   }
-  else if ((unsigned char)param_1 == 'B') {
+  else if ((unsigned char)type == 'B') {
     strcpy(&g_universe_number_text,"Quasaroid");
   }
-  else if ((unsigned char)param_1 == 'C') {
+  else if ((unsigned char)type == 'C') {
     strcpy(&g_universe_number_text,"Rogue Planet");
   }
-  else if ((unsigned char)param_1 == 'D') {
+  else if ((unsigned char)type == 'D') {
     strcpy(&g_universe_number_text,"Blackhole");
   }
-  else if ((unsigned char)param_1 == 'E') {
+  else if ((unsigned char)type == 'E') {
     strcpy(&g_universe_number_text,"Subspace Vortex");
   }
-  else if ((unsigned char)param_1 == 'F') {
+  else if ((unsigned char)type == 'F') {
     strcpy(&g_universe_number_text,"unknown hazard");
   }
-  else if (param_1 == 0x80) {
+  else if (type == 0x80) {
     strcpy(&g_universe_number_text,"Deepspace Station");
   }
-  else if (param_1 == 0x81) {
+  else if (type == 0x81) {
     strcpy(&g_universe_number_text,"subspace communications relay");
   }
-  else if (param_1 == 0x82) {
+  else if (type == 0x82) {
     strcpy(&g_universe_number_text,"navigational & scanning buoy");
   }
-  else if (param_1 == 0x83) {
+  else if (type == 0x83) {
     strcpy(&g_universe_number_text,"Starbase");
   }
-  else if (param_1 == 0x84) {
+  else if (type == 0x84) {
     strcpy(&g_universe_number_text,"Outpost");
   }
   return &g_universe_number_text;
 }
 
-undefined * universe_star_class_str(undefined4 param_1)
+undefined * universe_star_class_str(undefined4 star_class)
 
 {
-  short local_18;
-  short local_14;
+  short letter;
+  short digit;
 
-  local_18 = (short)param_1 / 10;
-  if (local_18 == 0) {
+  letter = (short)star_class / 10;
+  if (letter == 0) {
     strcpy(&g_universe_number_text,&g_star_class_o);
   }
-  else if (local_18 == 1) {
+  else if (letter == 1) {
     strcpy(&g_universe_number_text,&g_star_class_b);
   }
-  else if (local_18 == 2) {
+  else if (letter == 2) {
     strcpy(&g_universe_number_text,&g_star_class_a);
   }
-  else if (local_18 == 3) {
+  else if (letter == 3) {
     strcpy(&g_universe_number_text,&g_star_class_f);
   }
-  else if (local_18 == 4) {
+  else if (letter == 4) {
     strcpy(&g_universe_number_text,&g_star_class_g);
   }
-  else if (local_18 == 5) {
+  else if (letter == 5) {
     strcpy(&g_universe_number_text,&g_star_class_k);
   }
   else {
     strcpy(&g_universe_number_text,&g_star_class_m);
   }
-  local_14 = (int)param_1 - local_18 * 10;
-  univrtns_append_number((int)local_14,&g_universe_number_text);
+  digit = (int)star_class - letter * 10;
+  univrtns_append_number((int)digit,&g_universe_number_text);
   strcat(&g_universe_number_text,&g_star_class_suffix);
   return &g_universe_number_text;
 }

@@ -131,7 +131,7 @@ int crt_sprintf(...);
 int crt_wcpp_2_mod_register(...);
 int resmgr_entry_ptr(int res, short idx);
 void *univrtns_cvt_string(char *str, char font, short width);
-undefined4 tricord_mode_switch(int param_1,char *param_2);
+undefined4 tricord_mode_switch(int window,char *event);
 undefined4 tricord_page_up(void);
 undefined4 tricord_page_down(void);
 undefined4 tricord_log_prev(void);
@@ -142,11 +142,11 @@ void tricord_static_init(void);
 /** @brief The A/B switch: readings or the conversation replay log ("No available conversations.")
  *  @see docs/engine/vm-functions.md
  *  @note DOS VA 0x4021c, 529 bytes. */
-undefined4 tricord_mode_switch(int param_1,char *param_2)
+undefined4 tricord_mode_switch(int window,char *event)
 
 {
-  if (*param_2 == '\b') {
-    screen_draw_image(*(int *)(param_1 + 0x1e) >> 0x10, *(int *)(param_1 + 0x20) >> 0x10,
+  if (*event == '\b') {
+    screen_draw_image(*(int *)(window + 0x1e) >> 0x10, *(int *)(window + 0x20) >> 0x10,
                    g_tricord_active != 0 ? resmgr_entry_ptr(g_tricord_resource, 1) : resmgr_entry_ptr(g_tricord_resource, 0));
   }
   else {
@@ -159,20 +159,20 @@ undefined4 tricord_mode_switch(int param_1,char *param_2)
     g_tricord_visible_rows = (((*(int *)(g_tricord_log_window + 0x1c) >> 0x10) - (*(int *)(g_tricord_log_window + 0x18) >> 0x10)) + -0x10) / 0x14 + 1;
     g_tricord_active = (g_tricord_active == 0);
     if (g_tricord_active != 0) {
-      char * local_20;
+      char * text;
 
       g_tricord_scroll = 0;
       g_tricord_last_index = lists_count(g_replay_list) + -1;
-      local_20 = (char *)converse_run_chorus(g_tricord_scroll);
-      if (local_20 == (char *)0x0) {
+      text = (char *)converse_run_chorus(g_tricord_scroll);
+      if (text == (char *)0x0) {
         g_tricord_last_index = 0;
         g_tricord_topics = (Doab *)(mem_alloc(8,"doab","..\\objects\\tricord.cpp",0x89));
-        g_tricord_topics->field0_0x0 = (int)util_strdup("No available conversations.");
-        *(undefined4 *)&g_tricord_topics->field_0x4 = 0;
+        g_tricord_topics->text = (int)util_strdup("No available conversations.");
+        *(undefined4 *)&g_tricord_topics->next = 0;
       }
       else {
-        g_tricord_topics = (Doab *)univrtns_cvt_string(local_20,8,(*(short *)(g_tricord_log_window + 0x1c) - *(short *)(g_tricord_log_window + 0x18)) + -8);
-        mem_free(local_20,"..\\objects\\tricord.cpp",0x8f);
+        g_tricord_topics = (Doab *)univrtns_cvt_string(text,8,(*(short *)(g_tricord_log_window + 0x1c) - *(short *)(g_tricord_log_window + 0x18)) + -8);
+        mem_free(text,"..\\objects\\tricord.cpp",0x8f);
       }
       regions_count_replay_pages();
     }
@@ -181,7 +181,7 @@ undefined4 tricord_mode_switch(int param_1,char *param_2)
       tricord_show_reading(0xffffffff,0xffffffff);
       g_tricord_last_index = g_tricord_entry_count + -1;
     }
-    *(byte *)(param_1 + 0x14) |= 4;
+    *(byte *)(window + 0x14) |= 4;
   }
   return 0xffffffff;
 }
@@ -564,10 +564,10 @@ void tricord_run(int world_id, int entry)
 
 /** @brief Returns the address of the computer's list of entries (+0x22c).
  *  @note DOS VA 0x41abc, 33 bytes. */
-int computer_entry_list(int param_1)
+int computer_entry_list(int computer)
 
 {
-  return param_1 + 0x22c;
+  return computer + 0x22c;
 }
 
 /** @brief Static initializer constructing the tricorder phaser animation state.
@@ -594,53 +594,53 @@ undefined4 tricord_draw_phaser_beam(void)
 
 /** @brief Works out where a phaser beam starts or ends on a person or an object, and which picture frame goes with it.
  *  @note DOS VA 0x41b53, 496 bytes. */
-void tricord_phaser_origin(undefined4 param_1,int *param_2,undefined4 param_3,int *param_4,int param_5)
+void tricord_phaser_origin(undefined4 sprite,int *object,undefined4 out_point,int *out_frame,int facing)
 
 {
-  int iVar1;
+  int id;
   struct CellOffset { short x, y, frame; };   /* 12 to a person at DOS 0x159924 */
-  undefined1 local_30 [4];
-  undefined2 *local_2c;
-  int local_28;
-  int local_24;
-  int local_20;
-  int local_1c;
-  int local_18;
-  undefined4 local_14;
+  undefined1 point_storage [4];
+  undefined2 *point;
+  int origin_x;
+  int origin_y;
+  int dx;
+  int dy;
+  int scale;
+  undefined4 default_frame;
   
-  local_2c = screen_point_init(local_30);
-  local_14 = 6;
-  iVar1 = *param_2;
-  if (iVar1 <= 0xf) {
-    local_18 = sprite_get_scale(param_1);
-    local_28 = sprite_get_x(param_1);
-    local_24 = sprite_get_y(param_1);
-    *param_4 = ((CellOffset (*)[12])(&g_tricord_cell_a + 2))[iVar1][param_5].frame;
-    local_20 = ((CellOffset (*)[12])(&g_tricord_cell_a + 2))[iVar1][param_5].x;
-    local_1c = ((CellOffset (*)[12])(&g_tricord_cell_a + 2))[iVar1][param_5].y;
-    local_20 = (local_18 * local_20) >> 8;
-    local_1c = (local_18 * local_1c) >> 8;
-    local_28 = local_28 + local_20;
-    local_24 = local_24 - local_1c;
+  point = screen_point_init(point_storage);
+  default_frame = 6;
+  id = *object;
+  if (id <= 0xf) {
+    scale = sprite_get_scale(sprite);
+    origin_x = sprite_get_x(sprite);
+    origin_y = sprite_get_y(sprite);
+    *out_frame = ((CellOffset (*)[12])(&g_tricord_cell_a + 2))[id][facing].frame;
+    dx = ((CellOffset (*)[12])(&g_tricord_cell_a + 2))[id][facing].x;
+    dy = ((CellOffset (*)[12])(&g_tricord_cell_a + 2))[id][facing].y;
+    dx = (scale * dx) >> 8;
+    dy = (scale * dy) >> 8;
+    origin_x = origin_x + dx;
+    origin_y = origin_y - dy;
   }
   else {
-    if (((param_2[7] != -1) && (param_2[8] != -1))) {
-      local_28 = param_2[7] + param_2[4];
-      local_24 = param_2[8] + param_2[5];
+    if (((object[7] != -1) && (object[8] != -1))) {
+      origin_x = object[7] + object[4];
+      origin_y = object[8] + object[5];
     }
     else {
-      if (param_2[0x3a] != 0) {
-        local_28 = ((*(int *)(param_2[0x3a] + 0x22) >> 0x10) - (*(int *)(param_2[0x3a] + 0x1e) >> 0x10)) / 2 + (*(int *)(param_2[0x3a] + 0x1e) >> 0x10);
-        local_24 = ((*(int *)(param_2[0x3a] + 0x24) >> 0x10) - (*(int *)(param_2[0x3a] + 0x20) >> 0x10)) / 2 + (*(int *)(param_2[0x3a] + 0x20) >> 0x10);
+      if (object[0x3a] != 0) {
+        origin_x = ((*(int *)(object[0x3a] + 0x22) >> 0x10) - (*(int *)(object[0x3a] + 0x1e) >> 0x10)) / 2 + (*(int *)(object[0x3a] + 0x1e) >> 0x10);
+        origin_y = ((*(int *)(object[0x3a] + 0x24) >> 0x10) - (*(int *)(object[0x3a] + 0x20) >> 0x10)) / 2 + (*(int *)(object[0x3a] + 0x20) >> 0x10);
       }
       else {
-        local_28 = param_2[4];
-        local_24 = param_2[5] - (*(int *)((char *)param_2 + 0x3e) >> 0x10) / 2;
+        origin_x = object[4];
+        origin_y = object[5] - (*(int *)((char *)object + 0x3e) >> 0x10) / 2;
       }
     }
-    *param_4 = local_14;
+    *out_frame = default_frame;
   }
-  screen_point_set_x(param_3,(int)(short)local_28);
-  screen_point_set_y(param_3,(int)(short)local_24);
+  screen_point_set_x(out_point,(int)(short)origin_x);
+  screen_point_set_y(out_point,(int)(short)origin_y);
   return;
 }

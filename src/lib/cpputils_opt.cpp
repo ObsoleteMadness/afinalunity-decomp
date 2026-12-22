@@ -61,7 +61,7 @@ void cpputils_show_palette(void);
 void cpputils_close_data_file(void);
 
 int crt_open(...);
-void cpputils_delay(undefined4 param_1);
+void cpputils_delay(undefined4 units);
 void cpputils_load_standard_palette(void);
 void cpputils_set_palette(void *colours,int count,int first,char temporary);
 void cpputils_open_data_file(void);
@@ -83,13 +83,13 @@ void cpputils_delay(short units)
   } while (!elapsed);
 }
 
-void cpputils_update_rect(undefined4 param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4)
+void cpputils_update_rect(undefined4 left,undefined4 top,undefined4 right,undefined4 bottom)
 
 {
-  g_clip_rect_left = param_1;
-  g_clip_rect_top = param_2;
-  g_clip_rect_right = param_3;
-  g_clip_rect_bottom = param_4;
+  g_clip_rect_left = left;
+  g_clip_rect_top = top;
+  g_clip_rect_right = right;
+  g_clip_rect_bottom = bottom;
   screen_set_clip(&g_clip_rect_left);
   return;
 }
@@ -141,10 +141,10 @@ void cpputils_load_standard_palette(void)
   }
 }
 
-void cpputils_clear_screen(int param_1)
+void cpputils_clear_screen(int color)
 
 {
-  memset(g_frame_buffer,param_1,0x4b000);
+  memset(g_frame_buffer,color,0x4b000);
   screen_mark_dirty(0,0,0x27f,0x1df);
   screen_update_frame();
   return;

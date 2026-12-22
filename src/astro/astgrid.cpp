@@ -652,10 +652,10 @@ void astgrid_renderpoints_transformed_buffer(int count, Menu *world_pts, Menu *s
     sttng_fatal_error(6, "RENDERPOINTS() - TRANSFORMED BUFFER", config_error_exit_code());
   }
   for (idx = 0; (short)idx < count; idx++) {
-    view_pt[0] = (float)(scale * (*(short *)(&world_pts->field0_0x0 + (short)idx * 0xc) - (int)g_astgrid_origin_x));
-    view_pt[1] = (float)(scale * ((int)g_astgrid_origin_y - (*(int *)(&world_pts->field2_0x2 + (short)idx * 6) >> 0x10)));
-    view_pt[2] = (float)(scale * (((&world_pts->field5_0x6)[(short)idx * 3] >> 0x10) - (int)g_astgrid_origin_z));
-    fractal_vec_mul_matrix(&rotated->field0_0x0 + (short)idx * 0xc, view_pt, &g_astgrid_view_matrix);
+    view_pt[0] = (float)(scale * (*(short *)((char *)world_pts + (short)idx * 0xc) - (int)g_astgrid_origin_x));
+    view_pt[1] = (float)(scale * ((int)g_astgrid_origin_y - (*(int *)((unsigned short *)((char *)world_pts + 2) + (short)idx * 6) >> 0x10)));
+    view_pt[2] = (float)(scale * ((((int *)((char *)world_pts + 6))[(short)idx * 3] >> 0x10) - (int)g_astgrid_origin_z));
+    fractal_vec_mul_matrix((char *)rotated + (short)idx * 0xc, view_pt, &g_astgrid_view_matrix);
   }
   astgrid_project_rotated_points(count, rotated, screen_pts);
   if (rotated != (Menu *)0) {

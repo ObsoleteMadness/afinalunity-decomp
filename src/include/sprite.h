@@ -35,7 +35,7 @@ struct WindowBackingStore;
 struct SpriteWaypoint {
     int x, y;
     short direction;               /**< +0x08 one of the 12 walking animations [inf] */
-    short unknown_0a;
+    short reserved_0a;
     short region;                  /**< +0x0c */
     short scale;                   /**< +0x0e 256ths */
 };
@@ -55,7 +55,7 @@ struct SpritePath {
 /** An unpacked image kept for drawing. */
 struct SpriteCache {
     int capacity;
-    int unknown_04;
+    int reserved_04;
     short width, height;
     byte pixels[4];
 };
@@ -66,11 +66,11 @@ public:
     ~Sprite();                                          /**< DOS 0x240f2 sprite_destroy */
     void *operator new(size_t size, const char *file, int line) { return util_alloc_zeroed(size, file, line); }
     void operator delete(void *p) { util_free(p); }
-    byte unknown_00[0x14];                               /**< a sprite starts like a NewwinsWindow (newwins.h) */
+    byte reserved_00[0x14];                               /**< a sprite starts like a NewwinsWindow (newwins.h) */
     unsigned long flags;                                 /**< +0x14 WIN_* bits; 0x200: hidden */
     short inner_left, inner_top, inner_right, inner_bottom;
     short left, top, right, bottom;                      /**< +0x20 screen rectangle of the current frame */
-    byte unknown_28[0xc];
+    byte reserved_28[0xc];
     WindowBackingStore *saved;                           /**< +0x34 what is under it */
     unsigned long state;                                 /**< +0x38 SPRITE_* bits */
     unsigned long script_flags;                          /**< +0x3c set by the script (SETF, UNSE), read by the game */

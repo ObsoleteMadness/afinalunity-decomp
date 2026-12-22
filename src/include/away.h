@@ -18,7 +18,7 @@ enum AwayVerb { VERB_LOOK = 0, VERB_WALK = 1, VERB_TALK = 2, VERB_USE = 3 };   /
 /** One tool of the inventory row (0xc bytes). */
 struct AwayItem {
     int id;                        /**< +0x00 object id */
-    int unknown_04;                /**< +0x04 always 0 */
+    int unused_04;                /**< +0x04 always 0 */
     Sprite *sprite;                /**< +0x08 its icon */
 };
 
@@ -30,24 +30,24 @@ struct AwayVerbButton {
 };
 
 /** The parts of the combat and engineering panels, drawn by the first functions of awayteam.cpp. */
-struct ImageItem { int x, y, right, bottom, unknown_10, unknown_14; void *image; };
+struct ImageItem { int x, y, right, bottom, reserved_10, reserved_14; void *image; };
 struct LampItem {
     char lit;                      /**< +0x00 */
     byte pad_01[3];
     void *lit_image, *unlit_image; /**< +0x04 */
-    int unknown_0c;
+    int reserved_0c;
     int x, y, right, bottom;       /**< +0x10 */
 };
-struct ImagePair { int unknown_00[12]; void *left_image, *right_image; };
+struct ImagePair { int reserved_00[12]; void *left_image, *right_image; };
 struct PanelButton {
-    char unknown_00;
+    char reserved_00;
     signed char pressed;           /**< +0x01 */
     byte pad_02[2];
-    int unknown_04;
+    int reserved_04;
     int x, y, right, bottom;       /**< +0x08 */
-    int unknown_18[8];
+    int reserved_18[8];
     void *image, *pressed_image;   /**< +0x38 */
-    int unknown_40[2];
+    int reserved_40[2];
     int has_icon;                  /**< +0x48 leaves room before the text */
     char *text;                    /**< +0x4c */
     int text_x, text_y;            /**< +0x50 */
@@ -58,9 +58,9 @@ struct PanelSlider {
     int offset;                    /**< +0x04 [inf] */
     int x, y, right, bottom;       /**< +0x08 */
     int knob_x, knob_y;            /**< +0x18 */
-    int unknown_20[10];
+    int reserved_20[10];
     void *image;                   /**< +0x48 */
-    int unknown_4c[5];
+    int reserved_4c[5];
     void *knob_image;              /**< +0x60 */
 };
 struct ShortRect { short left, top, right, bottom; };
@@ -82,10 +82,10 @@ struct ColorBox { char selected; byte pad_01[3]; int x, y, right, bottom, color;
 #define PANEL_SMALL_LABEL  12   /* LabelItem */
 struct PanelItem {
     signed char visible;           /**< +0x00 */
-    byte unknown_01[0x1b];
+    byte reserved_01[0x1b];
     int type;                      /**< +0x1c PANEL_* */
     void *widget;                  /**< +0x20 */
-    byte unknown_24[0x30];
+    byte reserved_24[0x30];
 };
 struct Panel { unsigned count; PanelItem *items; };
 
@@ -96,16 +96,16 @@ struct Panel { unsigned count; PanelItem *items; };
 #define GAUGE_SEGMENTS 0x400       /* twenty segments, both values in per cent */
 #define GAUGE_TEN 0x1000           /* ten boxes */
 struct GaugeTarget {
-    byte unknown_00[0x78];
+    byte reserved_00[0x78];
     int value;                     /**< +0x78 per cent */
 };
 struct Gauge {
     int marker;                    /**< +0x00 */
     int value;                     /**< +0x04 */
-    int unknown_08[2];
+    int reserved_08[2];
     int x, y;                      /**< +0x10 */
     unsigned long flags;           /**< +0x18 GAUGE_* */
-    int unknown_1c[3];
+    int reserved_1c[3];
     void *image;                   /**< +0x28 the bar at its full length, or the icon */
     GaugeTarget *target;           /**< +0x2c */
 };
@@ -113,13 +113,13 @@ struct Gauge {
 /** An image with three frames.  Drawn by awayteam_draw_animated_image (DOS 0x314cc). */
 struct AnimatedImage {
     int x, y, right, bottom;
-    int unknown_10[8];
+    int reserved_10[8];
     void *frames[3];               /**< +0x30 */
     unsigned frame;                /**< +0x3c */
 };
 
 struct ScreenPoint { short x, y; };
-struct PathPoint { int x, y, unknown_08, unknown_0c; };
+struct PathPoint { int x, y, reserved_08, reserved_0c; };
 struct ClipRect { int left, top, right, bottom; };
 
 #include "regions.h"
@@ -127,17 +127,17 @@ struct ClipRect { int left, top, right, bottom; };
 /** An entry of the object queue (g_away_object_list): something a crew member is still doing. */
 struct QueuedAction {
     unsigned char type;            /**< +0x00 4: walking */
-    byte unknown_01[0xb];
+    byte reserved_01[0xb];
     int object;                    /**< +0x0c who */
     short x;                       /**< +0x10 where to */
-    short unknown_12;
+    short reserved_12;
     short y;                       /**< +0x14 */
 };
 
 /** The combat state as the debug menu reads it. */
-struct CombatControl { byte unknown_00[0x1c]; int debug; };
-struct CombatShip { byte unknown_000[0x550]; CombatControl *control; };
-struct CombatShips { unsigned count; int unknown_04[3]; CombatShip *ships[1]; };
+struct CombatControl { byte reserved_00[0x1c]; int debug; };
+struct CombatShip { byte reserved_000[0x550]; CombatControl *control; };
+struct CombatShips { unsigned count; int reserved_04[3]; CombatShip *ships[1]; };
 
 extern int g_away_person;                    /**< DOS 0x20fda4 id of the crew member the player controls */
 extern AwayVerb g_away_verb;                 /**< DOS 0x20fda8 */

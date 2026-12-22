@@ -30,7 +30,7 @@ struct RoomVec { float x, y, z; };
 struct RoomPlane { float x, y, z, offset; };
 /** The outline of a walkable region: count, then x, y, depth per corner. [asm] 0x3fa61 */
 struct RoomOutline {
-  char field_0x0[3];
+  char reserved_00[3];
   signed char count;                /* +0x03 */
   short corners[8][3];              /* +0x04 */
 };
@@ -43,24 +43,24 @@ struct RoomCorner { int x, y, z; };
 struct WalkPathPoint {
   int x, y;
   short facing;            /**< +0x08 awayteam_facing_for_step */
-  short unknown_0a;
+  short reserved_0a;
   short region;            /**< +0x0c id of the walk region it lies in */
-  short unknown_0e;
+  short reserved_0e;
 };
 /** A person walking in the room, as the path finder sees it. [asm] 0x3e2a9 */
 struct Walker {
   int id;
-  char field_0x4[0xc];
+  char reserved_04[0xc];
   int x;                   /**< +0x10 feet */
   int y;                   /**< +0x14 */
-  char field_0x18[0x26];
+  char reserved_18[0x26];
   short width;             /**< +0x3e */
-  char field_0x40[0xa8];
+  char reserved_40[0xa8];
   int sprite;              /**< +0xe8 */
 };
 struct WalkerNode {
   Walker *walker;
-  int field_0x4;
+  int reserved_04;
   WalkerNode *next;        /**< +0x08 */
 };
 
@@ -211,14 +211,14 @@ void awaycurs_set_hint_timer(int section,int seconds)
     g_chatter_interval_sec = 0;
     return;
   case -1:
-    awaycurs_find_hint(-1,*(int *)&g_vmstate->field_0xe4,&length,&listed);
+    awaycurs_find_hint(-1,*(int *)&g_vmstate->hintLevel,&length,&listed);
     if (listed == -1) {
       mono_print("Bad timer val in advice timer for %d\n",section);
       return;
     }
     seconds = listed;
   default:
-    if (*(int *)&g_vmstate->field_0xe4 == 0 && g_difficulty == 1) {
+    if (*(int *)&g_vmstate->hintLevel == 0 && g_difficulty == 1) {
       seconds <<= 1;
     }
     *(int *)&g_chatter_interval_sec = seconds;
@@ -234,66 +234,66 @@ undefined4 awaycurs_get_hint_section(void)
   return g_away_cursor_mode;
 }
 
-/** @brief (not yet identified)
+/** @brief Finds a character in the current line of a text; 0 when the line ends first.
  *  @note DOS VA 0x3cdf3, 99 bytes. */
-char * awaycurs_find_char_in_line(char *param_1,int param_2)
+char * awaycurs_find_char_in_line(char *text,int wanted)
 
 {
-  while (*param_1 != '\n' && *param_1 != '\0') {
-    if ((signed char)*param_1 == param_2) {
-      return param_1;
+  while (*text != '\n' && *text != '\0') {
+    if ((signed char)*text == wanted) {
+      return text;
     }
-    param_1++;
+    text++;
   }
-  return ((signed char)*param_1 == param_2) ? param_1 : (char *)0;
+  return ((signed char)*text == wanted) ? text : (char *)0;
 }
 
-/** @brief (not yet identified)
+/** @brief Moves the read position to the next line; returns 0 at the end of the text.
  *  @note DOS VA 0x3ce56, 68 bytes. */
-uint awaycurs_skip_line(char **param_1,char *param_2)
+uint awaycurs_skip_line(char **cursor,char *end)
 
 {
   for (;;) {
-    if (*(*param_1)++ == '\n') {
-      return (uint)*param_1;
+    if (*(*cursor)++ == '\n') {
+      return (uint)*cursor;
     }
-    if (*param_1 >= param_2) {
+    if (*cursor >= end) {
       return 0;
     }
   }
 }
 
-/** @brief (not yet identified)
+/** @brief Finds a numbered section of a text file whose sections start with '#' lines; returns its first line or 0.
  *  @note DOS VA 0x3ce9a, 271 bytes. */
-undefined4 awaycurs_find_section(undefined4 param_1,int param_2,undefined4 param_3)
+undefined4 awaycurs_find_section(undefined4 text,int section,undefined4 end)
 
 {
-  undefined4 local_14;
+  undefined4 cursor;
 
-  local_14 = param_1;
-  while (crt_atoi(local_14) != param_2) {
-    if (awaycurs_skip_line(&local_14,param_3) == 0) {
+  cursor = text;
+  while (crt_atoi(cursor) != section) {
+    if (awaycurs_skip_line(&cursor,end) == 0) {
       return 0;
     }
-    while (awaycurs_find_char_in_line(local_14,0x23) == (char *)0x0) {
-      if (crt_strncmp(local_14,"EOF",3) == 0) {
+    while (awaycurs_find_char_in_line(cursor,0x23) == (char *)0x0) {
+      if (crt_strncmp(cursor,"EOF",3) == 0) {
         return 0;
       }
-      if (awaycurs_skip_line(&local_14,param_3) == 0) {
+      if (awaycurs_skip_line(&cursor,end) == 0) {
         return 0;
       }
     }
-    if (awaycurs_skip_line(&local_14,param_3) == 0) {
+    if (awaycurs_skip_line(&cursor,end) == 0) {
       return 0;
     }
-    if (crt_strncmp(local_14,"EOF",3) == 0) {
+    if (crt_strncmp(cursor,"EOF",3) == 0) {
       return 0;
     }
   }
-  if (awaycurs_skip_line(&local_14,param_3) == 0) {
+  if (awaycurs_skip_line(&cursor,end) == 0) {
     return 0;
   }
-  return local_14;
+  return cursor;
 }
 
 /** @brief Finds a speaker's hint line for the current section of the hint file, at the given help level; returns its text, length and delay.
@@ -308,8 +308,8 @@ char * awaycurs_find_hint(int speaker,int level,int *length,int *seconds)
   if (*(int *)&g_away_cursor_mode == -1) {
     return 0;
   }
-  end = *(char **)&g_vmstate->field_0xdc + *(int *)&g_vmstate->field_0xe0;
-  line = (char *)awaycurs_find_section(*(undefined4 *)&g_vmstate->field_0xdc,g_away_cursor_mode,(int)end);
+  end = *(char **)&g_vmstate->advice + *(int *)&g_vmstate->adviceLength;
+  line = (char *)awaycurs_find_section(*(undefined4 *)&g_vmstate->advice,g_away_cursor_mode,(int)end);
   if (line != 0) {
     *seconds = crt_atoi(line);
     skip = level == 2 ? 1 : 0;
@@ -407,18 +407,18 @@ void awaycurs_idle_chatter(void)
   g_next_chatter_tick = g_game_clock + g_chatter_interval_sec * AWAYCURS_TICKS_PER_SECOND;
 }
 
-void awaycurs_set_cursor(int *param_1)
+void awaycurs_set_cursor(int *record)
 
 {
   mouse_hide();
   if (g_cursor_shape != &g_cursor_default_image) {
     unlock_data_region((Menu *)g_cursor_shape,g_cursor_dpmi_arg);
   }
-  g_cursor_width = (int)(short)*param_1;
-  g_cursor_height = *param_1 >> 0x10;
-  *(int *)&g_cursor_hotspot_x = *(int *)((char *)param_1 + 2) >> 0x10;
-  *(int *)&g_cursor_hotspot_y = param_1[1] >> 0x10;
-  g_cursor_shape = (undefined *)param_1[2];
+  g_cursor_width = (int)(short)*record;
+  g_cursor_height = *record >> 0x10;
+  *(int *)&g_cursor_hotspot_x = *(int *)((char *)record + 2) >> 0x10;
+  *(int *)&g_cursor_hotspot_y = record[1] >> 0x10;
+  g_cursor_shape = (undefined *)record[2];
   g_cursor_dpmi_arg = g_cursor_width * g_cursor_height * 2;
   if ((Menu *)g_cursor_shape != (Menu *)&g_cursor_default_image) {
     lock_data_region((Menu *)g_cursor_shape,g_cursor_dpmi_arg);
@@ -429,51 +429,51 @@ void awaycurs_set_cursor(int *param_1)
 
 /** @brief Copies the current cursor (hot spot, size and picture) to a cursor record.
  *  @note DOS VA 0x3d42f, 84 bytes. */
-void awaycurs_save_cursor(undefined2 *param_1)
+void awaycurs_save_cursor(undefined2 *record)
 
 {
-  *param_1 = (undefined2)g_cursor_width;
-  param_1[1] = (undefined2)g_cursor_height;
-  param_1[2] = g_cursor_hotspot_x;
-  param_1[3] = g_cursor_hotspot_y;
-  *(undefined **)(param_1 + 4) = (undefined *)(g_cursor_shape);
+  *record = (undefined2)g_cursor_width;
+  record[1] = (undefined2)g_cursor_height;
+  record[2] = g_cursor_hotspot_x;
+  record[3] = g_cursor_hotspot_y;
+  *(undefined **)(record + 4) = (undefined *)(g_cursor_shape);
   return;
 }
 
 void awaycurs_load_cursors(void)
 
 {
-  int local_24;
-  undefined1 local_20 [4];
-  void *local_1c;
-  Menu *local_18;
-  Menu *local_14;
+  int slot;
+  undefined1 size [4];
+  void *words;
+  Menu *file;
+  Menu *picture;
   
   g_cursor_bitmaps = (undefined4)(mem_alloc(0xc7c8,"cursor","..\\objects\\awaycurs.cpp",0x80));
   if (g_cursor_bitmaps != 0) {
-    local_1c = (void *)(g_cursor_bitmaps);
-    local_18 = (Menu *)resmgr_load("cursor.dat",(SCRIPT *)local_20);
-    local_14 = local_18;
-    for (local_24 = 0; local_24 < 0xc; local_24++) {
-      *(void **)(&g_cursor_slot_image + local_24 * 0xc) = local_1c;
-      image_to_masked_words(local_14,*(undefined4 *)(&g_cursor_slot_image + local_24 * 0xc));
-      local_14 = (Menu *)((int)&local_14->field728_0x354 + 3);
-      local_1c = (void *)((int)local_1c + 0x6a6);
+    words = (void *)(g_cursor_bitmaps);
+    file = (Menu *)resmgr_load("cursor.dat",(SCRIPT *)size);
+    picture = file;
+    for (slot = 0; slot < 0xc; slot++) {
+      *(void **)(&g_cursor_slot_image + slot * 0xc) = words;
+      image_to_masked_words(picture,*(undefined4 *)(&g_cursor_slot_image + slot * 0xc));
+      picture = (Menu *)((char *)picture + 0x357);
+      words = (void *)((int)words + 0x6a6);
     }
-    resmgr_free(local_18);
-    local_18 = (Menu *)resmgr_load("waitcurs.dat",(SCRIPT *)local_20);
-    local_14 = local_18;
-    for (local_24 = 0; local_24 < 0xf; local_24++) {
-      *(void **)(&g_cursor_slot_bitmap + local_24 * 0xc) = local_1c;
-      *(undefined2 *)(&g_cursor_slot_w + local_24 * 0xc) = 0x20;
-      *(undefined2 *)(&g_cursor_slot_h + local_24 * 0xc) = 0x20;
-      *(undefined2 *)(&g_cursor_slot_hot_x + local_24 * 0xc) = 0x10;
-      *(undefined2 *)(&g_cursor_slot_hot_y + local_24 * 0xc) = 0x10;
-      image_to_masked_words(local_14,*(undefined4 *)(&g_cursor_slot_bitmap + local_24 * 0xc));
-      local_14 = (Menu *)&local_14[1].field_0xac;
-      local_1c = (void *)((int)local_1c + 0x800);
+    resmgr_free(file);
+    file = (Menu *)resmgr_load("waitcurs.dat",(SCRIPT *)size);
+    picture = file;
+    for (slot = 0; slot < 0xf; slot++) {
+      *(void **)(&g_cursor_slot_bitmap + slot * 0xc) = words;
+      *(undefined2 *)(&g_cursor_slot_w + slot * 0xc) = 0x20;
+      *(undefined2 *)(&g_cursor_slot_h + slot * 0xc) = 0x20;
+      *(undefined2 *)(&g_cursor_slot_hot_x + slot * 0xc) = 0x10;
+      *(undefined2 *)(&g_cursor_slot_hot_y + slot * 0xc) = 0x10;
+      image_to_masked_words(picture,*(undefined4 *)(&g_cursor_slot_bitmap + slot * 0xc));
+      picture = (Menu *)((char *)picture + 0x404);
+      words = (void *)((int)words + 0x800);
     }
-    resmgr_free(local_18);
+    resmgr_free(file);
     *(short *)&g_cursor_cur_hot_x = *(short *)&g_cursor_width;
     *(short *)&g_cursor_cur_hot_y = *(short *)&g_cursor_height;
     *(short *)&g_cursor_cur_width = *(short *)&g_cursor_hotspot_x;
@@ -500,12 +500,12 @@ void awaycurs_free_cursors(void)
   return;
 }
 
-void awaycurs_select_cursor(int param_1,int param_2)
+void awaycurs_select_cursor(int kind,int highlighted)
 
 {
   int slot;
   char *entry;
-  switch (param_1) {
+  switch (kind) {
   case 0:
     slot = 0;
     break;
@@ -523,13 +523,13 @@ void awaycurs_select_cursor(int param_1,int param_2)
   case 9:
   case 10:
   case 0xb:
-    slot = param_1;
+    slot = kind;
     break;
   case -1:
     awaycurs_set_cursor(&g_cursor_cur_hot_x);
     return;
   }
-  if (param_2 != 0) {
+  if (highlighted != 0) {
     slot++;
   }
   entry = (char *)&g_cursor_slot_table + slot * 0xc;
@@ -544,12 +544,12 @@ void awaycurs_select_cursor(int param_1,int param_2)
 /** depth of the pushed-cursor stack (signed). (DOS 0x20fed4) */
 extern int g_cursor_depth;  /**< DOS 0x20fed4: depth of the pushed-cursor stack (signed) */
 
-/** @brief Push (param_1 > 0) or pop (param_1 == 0) the cursor stack, saving/restoring the idle timer; returns the depth.
+/** @brief Push (push > 0) or pop (push == 0) the cursor stack, saving/restoring the idle timer; returns the depth.
  *  @note DOS VA 0x3d791 [asm]. */
-int awaycurs_cursor_stack(int param_1)
+int awaycurs_cursor_stack(int push)
 
 {
-  if (param_1 > 0) {
+  if (push > 0) {
     if (g_cursor_depth >= 0x14) {
       sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
     }
@@ -561,7 +561,7 @@ int awaycurs_cursor_stack(int param_1)
     }
   }
   else {
-    if (param_1 == 0) {
+    if (push == 0) {
       if (0 < g_cursor_depth) {
         g_cursor_depth = g_cursor_depth + -1;
         if (*(int *)(&g_cursor_stack_image + g_cursor_depth * 0xc) != 0) {
@@ -594,9 +594,9 @@ extern CursorImage g_cursor_saved;  /**< DOS 0x20fec8: copy of the installed cur
 /** the cursor being installed. (DOS 0x20febc) */
 #define CURSOR_H (*(int *)((undefined4 *)&g_cursor_cur) >> 16)                /**< g_cursor_cur.h */
 
-/** @brief Build and install the away-team cursor from sprite param_1 (0 restores the default arrow).
+/** @brief Build and install the away-team cursor from sprite sprite (0 restores the default arrow).
  *  @note DOS VA 0x3d89d [asm]. */
-void awaycurs_install_cursor(int param_1,undefined4 param_2)
+void awaycurs_install_cursor(int sprite,undefined4 locked_item)
 
 {
   Menu *self;
@@ -615,36 +615,36 @@ void awaycurs_install_cursor(int param_1,undefined4 param_2)
     mem_free(g_cursor_installed,"..\\objects\\awaycurs.cpp",0x12e);
     g_cursor_installed = 0;
   }
-  g_away_locked_cursor = param_2;
-  if (param_1 != 0) {
-    if ((sprite_get_width(param_1) < 5) || (sprite_get_height(param_1) < 5)) {
-      sprite_step(param_1);
-      if ((sprite_get_width(param_1) <= 5) || (sprite_get_height(param_1) <= 5)) {
+  g_away_locked_cursor = locked_item;
+  if (sprite != 0) {
+    if ((sprite_get_width(sprite) < 5) || (sprite_get_height(sprite) < 5)) {
+      sprite_step(sprite);
+      if ((sprite_get_width(sprite) <= 5) || (sprite_get_height(sprite) <= 5)) {
         sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
       }
     }
-    entry_ptr = (int *)sprite_get_hot_spot(param_1);
-    g_cursor_cur.w = (short)sprite_get_width(param_1);
-    g_cursor_cur.h = (short)sprite_get_height(param_1);
+    entry_ptr = (int *)sprite_get_hot_spot(sprite);
+    g_cursor_cur.w = (short)sprite_get_width(sprite);
+    g_cursor_cur.h = (short)sprite_get_height(sprite);
     if (*(short *)entry_ptr != (short)0) {
       hot_x = *(short *)entry_ptr;
     }
     else {
-      hot_x = sprite_get_width(param_1) / 2;
+      hot_x = sprite_get_width(sprite) / 2;
     }
     g_cursor_cur.hot_x = (short)hot_x;
     if (*(short *)((char *)entry_ptr + 2) != (short)0) {
       hot_y = *entry_ptr >> 16;
     }
     else {
-      hot_y = sprite_get_height(param_1) / 2;
+      hot_y = sprite_get_height(sprite) / 2;
     }
     g_cursor_cur.hot_y = (short)hot_y;
     g_cursor_installed = (undefined4)mem_alloc(CURSOR_H * CURSOR_W * 2,"cursor image","..\\objects\\awaycurs.cpp",0x140);
     if (g_cursor_installed == 0) {
       sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
     }
-    pixels = (char *)sprite_get_pixels(param_1);
+    pixels = (char *)sprite_get_pixels(sprite);
     if (pixels == 0) {
       sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
     }
@@ -696,25 +696,25 @@ void awaycurs_idle_cursor_timer(unsigned char mode)
 
 /** @brief Returns the address of the sprite's picture (+0x58).
  *  @note DOS VA 0x3dc90, 31 bytes. */
-undefined4 sprite_get_pixels(int param_1)
+undefined4 sprite_get_pixels(int sprite)
 
 {
-  return *(undefined4 *)(param_1 + 0x58);
+  return *(undefined4 *)(sprite + 0x58);
 }
 
 /** @brief Returns the address of the sprite's hot spot (+0x64).
  *  @note DOS VA 0x3dcb0, 31 bytes. */
-int sprite_get_hot_spot(int param_1)
+int sprite_get_hot_spot(int sprite)
 
 {
-  return param_1 + 100;
+  return sprite + 100;
 }
 
 /** @brief Closest point on a segment (clamped projection) and its distance
  *  @see docs/engine/away-mission.md
  *  @note DOS VA 0x3dcd0, 374 bytes. */
-int awaycurs_dist_to_segment(int param_1,int param_2,int param_3,int param_4,int param_5,int param_6,
-                int *param_7,int *param_8)
+int awaycurs_dist_to_segment(int x1,int y1,int x2,int y2,int px,int py,
+                int *near_x,int *near_y)
 
 {
   double unused_v;
@@ -722,29 +722,29 @@ int awaycurs_dist_to_segment(int param_1,int param_2,int param_3,int param_4,int
   double len2;
   int d;
 
-  d = param_3 - param_1;
+  d = x2 - x1;
   len2 = (double)(d * d);
-  d = param_4 - param_2;
+  d = y2 - y1;
   len2 = (double)(d * d) + len2;
-  u = (double)((param_2 - param_6) * (param_2 - param_4) - (param_1 - param_5) * (param_3 - param_1)) / len2;
-  unused_v = (double)((param_2 - param_6) * (param_3 - param_1) - (param_1 - param_5) * (param_4 - param_2)) / len2;
+  u = (double)((y1 - py) * (y1 - y2) - (x1 - px) * (x2 - x1)) / len2;
+  unused_v = (double)((y1 - py) * (x2 - x1) - (x1 - px) * (y2 - y1)) / len2;
   if (0.0 > u) {
-    *param_7 = param_1;
-    *param_8 = param_2;
+    *near_x = x1;
+    *near_y = y1;
   }
   else {
     if (u > 1.0) {
-      *param_7 = param_3;
-      *param_8 = param_4;
+      *near_x = x2;
+      *near_y = y2;
     }
     else {
-      *param_7 = (int)((param_3 - param_1) * u + param_1);
-      *param_8 = (int)((param_4 - param_2) * u + param_2);
+      *near_x = (int)((x2 - x1) * u + x1);
+      *near_y = (int)((y2 - y1) * u + y1);
     }
   }
-  d = *param_7 - param_5;
+  d = *near_x - px;
   len2 = (double)(d * d);
-  d = *param_8 - param_6;
+  d = *near_y - py;
   len2 = (double)(d * d) + len2;
   return (int)sqrt(len2);
 }
@@ -752,8 +752,8 @@ int awaycurs_dist_to_segment(int param_1,int param_2,int param_3,int param_4,int
 /** @brief Segment/segment intersection (returns -1,-1 for none)
  *  @see docs/engine/away-mission.md
  *  @note DOS VA 0x3de46, 322 bytes. */
-void awaycurs_segment_intersect(int param_1,int param_2,int param_3,int param_4,int param_5,int param_6,
-                 int param_7,int param_8,undefined4 *param_9,undefined4 *param_10)
+void awaycurs_segment_intersect(int ax1,int ay1,int ax2,int ay2,int bx1,int by1,
+                 int bx2,int by2,undefined4 *hit_x,undefined4 *hit_y)
 
 {
   float det;
@@ -762,39 +762,39 @@ void awaycurs_segment_intersect(int param_1,int param_2,int param_3,int param_4,
   float u;
   float t;
 
-  det = (float)((param_3 - param_1) * (param_8 - param_6) - (param_4 - param_2) * (param_7 - param_5));
-  num_u = (float)((param_2 - param_6) * (param_7 - param_5) - (param_1 - param_5) * (param_8 - param_6));
-  num_t = (float)((param_2 - param_6) * (param_3 - param_1) - (param_1 - param_5) * (param_4 - param_2));
+  det = (float)((ax2 - ax1) * (by2 - by1) - (ay2 - ay1) * (bx2 - bx1));
+  num_u = (float)((ay1 - by1) * (bx2 - bx1) - (ax1 - bx1) * (by2 - by1));
+  num_t = (float)((ay1 - by1) * (ax2 - ax1) - (ax1 - bx1) * (ay2 - ay1));
   if ((*(unsigned *)&det & 0x7fffffff) == 0) {
-    *param_9 = 0xffffffff;
-    *param_10 = 0xffffffff;
+    *hit_x = 0xffffffff;
+    *hit_y = 0xffffffff;
   }
   else {
     u = num_u / det;
     t = num_t / det;
     if ((((0.0f > u) || (1.0f < u)) || (0.0f > t)) || (1.0f < t)) {
-      *param_9 = 0xffffffff;
-      *param_10 = 0xffffffff;
+      *hit_x = 0xffffffff;
+      *hit_y = 0xffffffff;
     }
     else {
-      *param_9 = (int)((param_3 - param_1) * u + param_1);
-      *param_10 = (int)((param_4 - param_2) * u + param_2);
+      *hit_x = (int)((ax2 - ax1) * u + ax1);
+      *hit_y = (int)((ay2 - ay1) * u + ay1);
     }
   }
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Distance between two points.
  *  @note DOS VA 0x3df88, 93 bytes. */
-int awaycurs_distance(int param_1,int param_2,int param_3,int param_4)
+int awaycurs_distance(int x1,int y1,int x2,int y2)
 
 {
   int dx;
   int dy;
   int sum;
 
-  dx = param_3 - param_1;
-  dy = param_4 - param_2;
+  dx = x2 - x1;
+  dy = y2 - y1;
   sum = dx * dx + dy * dy;
   return (int)sqrt((double)sum);
 }
@@ -830,9 +830,9 @@ int awaycurs_snap_to_region_cell(int *x, int *y, char *screen)
   return 0;
 }
 
-/** @brief (not yet identified)
+/** @brief Moves a point to the nearest edge of an open walk region and returns that region.
  *  @note DOS VA 0x3e100, 425 bytes. */
-short * awaycurs_nearest_region_edge(undefined4 *param_1,undefined4 *param_2)
+short * awaycurs_nearest_region_edge(undefined4 *x_ptr,undefined4 *y_ptr)
 
 {
   int i;
@@ -846,11 +846,11 @@ short * awaycurs_nearest_region_edge(undefined4 *param_1,undefined4 *param_2)
   int y;
   char *flag;
 
-  list = *(short **)&g_vmstate->field_0xd4;
+  list = *(short **)&g_vmstate->screenData;
   region = (short *)0x0;
   best = (short *)0x0;
-  x = *param_1;
-  y = *param_2;
+  x = *x_ptr;
+  y = *y_ptr;
   best_dist = 999999999;
   i = 0;
   for (; i < *list; ++i) {
@@ -861,7 +861,7 @@ short * awaycurs_nearest_region_edge(undefined4 *param_1,undefined4 *param_2)
     if ((flag != (char *)0x0) && ((signed char)*flag == 1)) {
       region = (short *)((char *)list + 2 + i * 8);
       for (j = 0; j < **(int **)(region + 2) >> 0x18; ++j) {
-        dist = awaycurs_dist_to_segment(((RoomRegion *)region)->outline->corners[j][0],((RoomRegion *)region)->outline->corners[j][1],((RoomRegion *)region)->outline->corners[(j + 1) % ((RoomRegion *)region)->outline->count][0],((RoomRegion *)region)->outline->corners[(j + 1) % ((RoomRegion *)region)->outline->count][1],*param_1,*param_2,&out_x,&out_y);
+        dist = awaycurs_dist_to_segment(((RoomRegion *)region)->outline->corners[j][0],((RoomRegion *)region)->outline->corners[j][1],((RoomRegion *)region)->outline->corners[(j + 1) % ((RoomRegion *)region)->outline->count][0],((RoomRegion *)region)->outline->corners[(j + 1) % ((RoomRegion *)region)->outline->count][1],*x_ptr,*y_ptr,&out_x,&out_y);
         if (dist < best_dist) {
           best_dist = dist;
           x = out_x;
@@ -872,8 +872,8 @@ short * awaycurs_nearest_region_edge(undefined4 *param_1,undefined4 *param_2)
       }
     }
   }
-  *param_1 = x;
-  *param_2 = y;
+  *x_ptr = x;
+  *y_ptr = y;
   return best;
 }
 
@@ -904,7 +904,7 @@ int awaycurs_avoid_walkers(WalkPathPoint *path,int *count,int to_x,int to_y,int 
 
   added = 0;
   node = (WalkerNode *)g_vmstate->awayTeam;
-  more = *(WalkerNode **)&g_vmstate->field_0xa0;
+  more = *(WalkerNode **)&g_vmstate->scaledObjects;
   obstacles = 0;
   while (1) {
     if (node == 0) {
@@ -992,31 +992,31 @@ int awaycurs_avoid_walkers(WalkPathPoint *path,int *count,int to_x,int to_y,int 
   return added;
 }
 
-/** @brief (not yet identified)
+/** @brief Adds a point to a walk path, going round other walkers, and sets the facing of each step; returns the points added.
  *  @note DOS VA 0x3e65c, 311 bytes. */
-int awaycurs_path_append(int param_1,int *param_2,int param_3,int param_4,undefined4 param_5,
-                undefined4 param_6)
+int awaycurs_path_append(int path,int *length,int x,int y,undefined4 region,
+                undefined4 person)
 
 {
   int start;
   int j;
   int count;
 
-  if (*param_2 > 1) {
-    if (*(int *)(*param_2 * 0x10 + param_1 + -0x10) == param_3 && *(int *)(*param_2 * 0x10 + param_1 + -0xc) == param_4) {
-        *(short *)(*param_2 * 0x10 + param_1 + -4) = (short)(signed char)param_5;
+  if (*length > 1) {
+    if (*(int *)(*length * 0x10 + path + -0x10) == x && *(int *)(*length * 0x10 + path + -0xc) == y) {
+        *(short *)(*length * 0x10 + path + -4) = (short)(signed char)region;
       return 0;
     }
   }
-  start = *param_2 - 1;
-  count = awaycurs_avoid_walkers((WalkPathPoint *)param_1,param_2,param_3,param_4,(int *)&param_5,param_6);
-  *(short *)(*param_2 * 0x10 + param_1 + 0xc) = (short)(signed char)param_5;
-  *(int *)(*param_2 * 0x10 + param_1) = param_3;
-  *(int *)(*param_2 * 0x10 + param_1 + 4) = param_4;
-  (*param_2)++;
+  start = *length - 1;
+  count = awaycurs_avoid_walkers((WalkPathPoint *)path,length,x,y,(int *)&region,person);
+  *(short *)(*length * 0x10 + path + 0xc) = (short)(signed char)region;
+  *(int *)(*length * 0x10 + path) = x;
+  *(int *)(*length * 0x10 + path + 4) = y;
+  (*length)++;
   count++;
-  for (j = start; j < *param_2; ++j) {
-    *(short *)(j * 0x10 + param_1 + 8) = (short)(signed char)awayteam_facing_for_step(*(undefined4 *)(j * 0x10 + param_1 + -0x10), *(undefined4 *)(j * 0x10 + param_1 + -0xc), *(undefined4 *)(j * 0x10 + param_1), *(undefined4 *)(j * 0x10 + param_1 + 4));
+  for (j = start; j < *length; ++j) {
+    *(short *)(j * 0x10 + path + 8) = (short)(signed char)awayteam_facing_for_step(*(undefined4 *)(j * 0x10 + path + -0x10), *(undefined4 *)(j * 0x10 + path + -0xc), *(undefined4 *)(j * 0x10 + path), *(undefined4 *)(j * 0x10 + path + 4));
   }
   return count;
 }
@@ -1059,7 +1059,7 @@ int awaycurs_search_regions(ScreenRegion *region, ScreenRegion *target, int dept
   RegionLinks *links;
   int extended;
 
-  regions = *(ScreenRegions **)&g_vmstate->field_0xd4;
+  regions = *(ScreenRegions **)&g_vmstate->screenData;
   links = (RegionLinks *)&region->shape->points[region->shape->count];
   added = 0;
   if (region->id == target->id) {
@@ -1190,18 +1190,18 @@ int awaycurs_search_regions(ScreenRegion *region, ScreenRegion *target, int dept
   return 0;
 }
 
-/** @brief (not yet identified)
+/** @brief Snaps a point into the walk region with the given number; 1 when that worked.
  *  @note DOS VA 0x3f097, 102 bytes. */
-undefined1 awaycurs_point_in_region(undefined4 param_1,undefined4 param_2,undefined4 param_3)
+undefined1 awaycurs_point_in_region(undefined4 x_ptr,undefined4 y_ptr,undefined4 region)
 
 {
   int idx;
   int base;
 
-  base = *(int *)&g_vmstate->field_0xd4;
-  idx = regions_find_index(param_3);
+  base = *(int *)&g_vmstate->screenData;
+  idx = regions_find_index(region);
   if (idx >= 0) {
-    if (awaycurs_snap_to_region_cell(param_1,param_2,(char *)(base + 2 + idx * 8))) {
+    if (awaycurs_snap_to_region_cell(x_ptr,y_ptr,(char *)(base + 2 + idx * 8))) {
       return 1;
     }
   }
@@ -1210,70 +1210,70 @@ undefined1 awaycurs_point_in_region(undefined4 param_1,undefined4 param_2,undefi
 
 /** @brief Plans a walk from one point to another over the screen's walk regions.
  *  @note DOS VA 0x3f0fd, 743 bytes. */
-void awaycurs_plan_path(undefined4 param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4,
-                 int *param_5,void *param_6,Object *param_7)
+void awaycurs_plan_path(undefined4 from_x,undefined4 from_y,undefined4 to_x,undefined4 to_y,
+                 int *length,void *path,Object *walker)
 
 {
-  short *local_824;
-  short *local_820;
-  short *psVar1;
-  undefined1 local_818 [1024];
-  int local_418 [256];
-  int local_18;
-  int local_14;
+  short *target;
+  short *source;
+  short *regions;
+  undefined1 closest [1024];
+  int work [256];
+  int i;
+  int region;
   
-  g_walk_whole_path = (undefined4)(param_6);
-  g_cursor_src_buf = (undefined4)(local_418);
+  g_walk_whole_path = (undefined4)(path);
+  g_cursor_src_buf = (undefined4)(work);
   g_walk_whole_count = 0;
   g_walk_whole_length = 999999999;
-  *param_5 = 0;
-  g_walk_closest_path = (undefined4)(local_818);
+  *length = 0;
+  g_walk_closest_path = (undefined4)(closest);
   g_walk_closest_length = 999999999;
   g_walk_closest_count = 0;
-  psVar1 = *(short **)&g_vmstate->field_0xd4;
-  if (psVar1 != (short *)0x0) {
-    for (local_18 = 0; local_18 < *psVar1; local_18 = local_18 + 1) {
-      *(undefined1 *)(*(int *)(psVar1 + local_18 * 4 + 3) + 1) = 0;
+  regions = *(short **)&g_vmstate->screenData;
+  if (regions != (short *)0x0) {
+    for (i = 0; i < *regions; i = i + 1) {
+      *(undefined1 *)(*(int *)(regions + i * 4 + 3) + 1) = 0;
     }
-    local_820 = (short *)0x0;
-    local_14 = -1;
-    if (param_7->sprite != (void *)0x0) {
-      local_14 = sprite_get_region(param_7->sprite);
+    source = (short *)0x0;
+    region = -1;
+    if (walker->sprite != (void *)0x0) {
+      region = sprite_get_region(walker->sprite);
     }
-    if (local_14 != -1) {
-      if (awaycurs_point_in_region(&param_1,&param_2,local_14)) {
-        local_820 = (short *)((char *)psVar1 + 2 + regions_find_index(local_14) * 8);
+    if (region != -1) {
+      if (awaycurs_point_in_region(&from_x,&from_y,region)) {
+        source = (short *)((char *)regions + 2 + regions_find_index(region) * 8);
       }
     }
-    if (local_820 == (short *)0x0) {
-      if (param_7->region != 0xffffffff) {
-        if (awaycurs_point_in_region(&param_1,&param_2,param_7->region)) {
-          local_820 = (short *)((char *)psVar1 + 2 + regions_find_index(param_7->region) * 8);
+    if (source == (short *)0x0) {
+      if (walker->region != 0xffffffff) {
+        if (awaycurs_point_in_region(&from_x,&from_y,walker->region)) {
+          source = (short *)((char *)regions + 2 + regions_find_index(walker->region) * 8);
         }
       }
     }
-    if ((local_820 == (short *)0x0) || (((int)param_7->id < 0x10 && ((signed char)*(char *)regions_flag_ptr(*(undefined4 *)local_820) != 1)))) {
-      local_820 = awaycurs_find_region_at(param_1,param_2,2);
+    if ((source == (short *)0x0) || (((int)walker->id < 0x10 && ((signed char)*(char *)regions_flag_ptr(*(undefined4 *)source) != 1)))) {
+      source = awaycurs_find_region_at(from_x,from_y,2);
     }
-    if (local_820 != (short *)0x0) {
-      local_824 = awaycurs_find_region_at(param_3,param_4,0);
-      if (local_824 == (short *)0x0) {
-        local_824 = awaycurs_nearest_region_edge(&param_3,&param_4);
+    if (source != (short *)0x0) {
+      target = awaycurs_find_region_at(to_x,to_y,0);
+      if (target == (short *)0x0) {
+        target = awaycurs_nearest_region_edge(&to_x,&to_y);
       }
-      *(int *)((char *)local_418 + *param_5 * 0x10) = param_1;
-      *(int *)((char *)local_418 + *param_5 * 0x10 + 4) = param_2;
-      *(short *)((char *)local_418 + *param_5 * 0x10 + 0xc) = (short)(signed char)*local_820;
-      *(short *)((char *)local_418 + *param_5 * 0x10 + 8) = 6;
-      *param_5 = *param_5 + 1;
-      if (**(int **)(local_820 + 2) >> 0x18 >= 0) {
-        awaycurs_search_regions((ScreenRegion *)local_820,(ScreenRegion *)local_824,1,param_5,(WalkPathPoint *)local_418,param_3,param_4,param_7->id);
+      *(int *)((char *)work + *length * 0x10) = from_x;
+      *(int *)((char *)work + *length * 0x10 + 4) = from_y;
+      *(short *)((char *)work + *length * 0x10 + 0xc) = (short)(signed char)*source;
+      *(short *)((char *)work + *length * 0x10 + 8) = 6;
+      *length = *length + 1;
+      if (**(int **)(source + 2) >> 0x18 >= 0) {
+        awaycurs_search_regions((ScreenRegion *)source,(ScreenRegion *)target,1,length,(WalkPathPoint *)work,to_x,to_y,walker->id);
       }
       if (g_walk_whole_count == 0) {
-        memcpy(g_walk_whole_path,local_818,g_walk_closest_count << 4);
-        *param_5 = g_walk_closest_count;
+        memcpy(g_walk_whole_path,closest,g_walk_closest_count << 4);
+        *length = g_walk_closest_count;
       }
       else {
-        *param_5 = g_walk_whole_count;
+        *length = g_walk_whole_count;
       }
     }
     else {
@@ -1287,22 +1287,22 @@ void awaycurs_plan_path(undefined4 param_1,undefined4 param_2,undefined4 param_3
  *  @see docs/engine/away-mission.md
  *  @note Mac TrekGame.ppc: 0x134d8c.
  *  @note DOS VA 0x3f3e4, 301 bytes. */
-int awaycurs_point_in_polygon(int *param_1,int param_2,int param_3)
+int awaycurs_point_in_polygon(int *polygon,int x,int y)
 
 {
-  int local_1c;
-  int local_18;
-  int bVar1;
+  int i;
+  int previous;
+  int inside;
 
-  bVar1 = 0;
-  local_1c = 0;
-  local_18 = (*param_1 >> 0x18) + -1;
-  for (; local_1c < *param_1 >> 0x18; local_18 = local_1c++) {
-    if ((((*(int *)((int)param_1 + local_1c * 6 + 4) >> 0x10 <= param_3) && (param_3 < *(int *)((int)param_1 + local_18 * 6 + 4) >> 0x10)) || ((*(int *)((int)param_1 + local_18 * 6 + 4) >> 0x10 <= param_3 && (param_3 < *(int *)((int)param_1 + local_1c * 6 + 4) >> 0x10)))) && (param_2 < (*(int *)((int)param_1 + local_1c * 6 + 2) >> 0x10) + ((param_3 - (*(int *)((int)param_1 + local_1c * 6 + 4) >> 0x10)) * ((*(int *)((int)param_1 + local_18 * 6 + 2) >> 0x10) - (*(int *)((int)param_1 + local_1c * 6 + 2) >> 0x10))) / ((*(int *)((int)param_1 + local_18 * 6 + 4) >> 0x10) - (*(int *)((int)param_1 + local_1c * 6 + 4) >> 0x10)))) {
-      bVar1 = !bVar1;
+  inside = 0;
+  i = 0;
+  previous = (*polygon >> 0x18) + -1;
+  for (; i < *polygon >> 0x18; previous = i++) {
+    if ((((*(int *)((int)polygon + i * 6 + 4) >> 0x10 <= y) && (y < *(int *)((int)polygon + previous * 6 + 4) >> 0x10)) || ((*(int *)((int)polygon + previous * 6 + 4) >> 0x10 <= y && (y < *(int *)((int)polygon + i * 6 + 4) >> 0x10)))) && (x < (*(int *)((int)polygon + i * 6 + 2) >> 0x10) + ((y - (*(int *)((int)polygon + i * 6 + 4) >> 0x10)) * ((*(int *)((int)polygon + previous * 6 + 2) >> 0x10) - (*(int *)((int)polygon + i * 6 + 2) >> 0x10))) / ((*(int *)((int)polygon + previous * 6 + 4) >> 0x10) - (*(int *)((int)polygon + i * 6 + 4) >> 0x10)))) {
+      inside = !inside;
     }
   }
-  return bVar1;
+  return inside;
 }
 
 /** @brief Finds the region under a point. Mode 0: a type-1 region that contains it. Mode 1: also a type-0 region. Mode 2: first a type-1 region, otherwise the nearest region within a 10-pixel box, searched in growing rings 1..10
@@ -1314,7 +1314,7 @@ struct AwayRegion { int key; int poly; };
 struct AwayRegionList { short count; AwayRegion e[1]; };
 #pragma pack()
 /** @brief Finds the walk region at a point; the mode says whether closed regions and the 10 pixels around count. */
-short * awaycurs_find_region_at(int param_1,int param_2,signed char param_3)
+short * awaycurs_find_region_at(int px,int py,signed char mode)
 {
   int j;
   int y;
@@ -1326,16 +1326,16 @@ short * awaycurs_find_region_at(int param_1,int param_2,signed char param_3)
   AwayRegion *cand;
   int i;
   AwayRegionList *p;
-  p = *(AwayRegionList **)&g_vmstate->field_0xd4;
+  p = *(AwayRegionList **)&g_vmstate->screenData;
   if (p == 0)
     return 0;
-  if ((*(char *)&param_3) == (char)0) {
+  if ((*(char *)&mode) == (char)0) {
     cand = 0;
     for (i = 0; p->count > i; ++i) {
       f = (signed char *)regions_flag_ptr(p->e[i].key);
       if (f != 0) {
         if (*f == 1) {
-          if (awaycurs_point_in_polygon(p->e[i].poly, param_1, param_2) != 0)
+          if (awaycurs_point_in_polygon(p->e[i].poly, px, py) != 0)
             return (short *)&p->e[i];
         }
       }
@@ -1346,7 +1346,7 @@ short * awaycurs_find_region_at(int param_1,int param_2,signed char param_3)
   for (i = 0; p->count > i; ++i) {
     f = (signed char *)regions_flag_ptr(p->e[i].key);
     if (f != 0) {
-      if (awaycurs_point_in_polygon(p->e[i].poly, param_1, param_2) != 0) {
+      if (awaycurs_point_in_polygon(p->e[i].poly, px, py) != 0) {
         if (*f == 1)
           return (short *)&p->e[i];
         if (*f == 0)
@@ -1354,15 +1354,15 @@ short * awaycurs_find_region_at(int param_1,int param_2,signed char param_3)
       }
     }
   }
-  if ((*(char *)&param_3) == (char)1)
+  if ((*(char *)&mode) == (char)1)
     return (short *)cand;
   cand = 0;
   best = 0;
   for (i = 1; i <= 0xa; ++i) {
     for (dx = -i; dx <= i; ++dx) {
       for (dy = -i; dy <= i; ++dy) {
-        x = param_1 + dx;
-        y = param_2 + dy;
+        x = px + dx;
+        y = py + dy;
         for (j = 0; p->count > j; ++j) {
           if (awaycurs_point_in_polygon(p->e[j].poly, x, y) != 0) {
             f = (signed char *)regions_flag_ptr(p->e[j].key);
@@ -1385,20 +1385,20 @@ short * awaycurs_find_region_at(int param_1,int param_2,signed char param_3)
 }
 
 /** @brief Looks up where person n stands for one of an entrance's four positions. */
-void awaycurs_entrance_position(int param_1,int param_2,int param_3,int *param_4,int *param_5)
+void awaycurs_entrance_position(int entrance,int person,int position,int *out_x,int *out_y)
 
 {
   short *list;
-  int iVar2;
+  int info;
   int i;
 
-  list = *(short **)&g_vmstate->field_0xd0;
+  list = *(short **)&g_vmstate->screens;
   for (i = 0; *list > i; ++i) {
-    if (*(int *)(list + i * 4 + 1) == param_1) {
-      iVar2 = *(int *)(list + i * 4 + 3);
-      if ((param_2 < (int)(uint)*(byte *)(iVar2 + 0x1c)) && (param_3 < 4)) {
-        *param_4 = *(short *)(param_2 * 0x12 + iVar2 + param_3 * 4 + 0x1f);
-        *param_5 = *(short *)(param_2 * 0x12 + iVar2 + param_3 * 4 + 0x21);
+    if (*(int *)(list + i * 4 + 1) == entrance) {
+      info = *(int *)(list + i * 4 + 3);
+      if ((person < (int)(uint)*(byte *)(info + 0x1c)) && (position < 4)) {
+        *out_x = *(short *)(person * 0x12 + info + position * 4 + 0x1f);
+        *out_y = *(short *)(person * 0x12 + info + position * 4 + 0x21);
       }
       else {
         mono_print("Bad slot/position in screen info");
@@ -1455,7 +1455,7 @@ int awaycurs_region_depth(int coordinates, int count, int x, int y)
  *  @note DOS VA 0x3fa61, 342 bytes. */
 undefined4 awaycurs_depth_scale_at(signed char kind,int x,int y,int *region_id,int *scale)
 {
-  int regions = *(int *)&g_vmstate->field_0xd4;
+  int regions = *(int *)&g_vmstate->screenData;
   RoomRegion *region;
 
   if (regions == 0) {

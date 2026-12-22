@@ -360,37 +360,37 @@ PhaserBeam *phasanim_beam_dtor(PhaserBeam *self)
 
 /** @brief Returns the number of entries of an .MRG archive.
  *  @note DOS VA 0x42d80, 32 bytes. */
-undefined2 mrg_entry_count(int param_1)
+undefined2 mrg_entry_count(int archive)
 
 {
-  return *(undefined2 *)(param_1 + 4);
+  return *(undefined2 *)(archive + 4);
 }
 
 /** @brief Copies a screen point.
  *  @note DOS VA 0x42da0, 54 bytes. */
-undefined2 * screen_point_assign(undefined2 *param_1,Menu *param_2)
+undefined2 * screen_point_assign(undefined2 *self,Menu *other)
 
 {
-  *param_1 = *(undefined2 *)param_2;
-  param_1[1] = param_2->field2_0x2;
-  return param_1;
+  *self = *(undefined2 *)other;
+  self[1] = ((unsigned short *)other)[1];
+  return self;
 }
 
 /** @brief Sets the y of a screen point.
  *  @note DOS VA 0x42dd8, 27 bytes. */
-void screen_point_set_y(int param_1,undefined4 param_2)
+void screen_point_set_y(int self,undefined4 y)
 
 {
-  *(undefined2 *)(param_1 + 2) = (undefined2)param_2;
+  *(undefined2 *)(self + 2) = (undefined2)y;
   return;
 }
 
 /** @brief Sets the x of a screen point.
  *  @note DOS VA 0x42df4, 26 bytes. */
-void screen_point_set_x(undefined2 *param_1,undefined4 param_2)
+void screen_point_set_x(undefined2 *self,undefined4 x)
 
 {
-  *param_1 = (undefined2)param_2;
+  *self = (undefined2)x;
   return;
 }
 
@@ -400,7 +400,7 @@ void screen_point_set_x(undefined2 *param_1,undefined4 param_2)
 short screen_point_get_y(Menu *self)
 
 {
-  return self->field2_0x2;
+  return ((unsigned short *)self)[1];
 }
 
 /** @brief Returns the x of a screen point.
@@ -414,36 +414,36 @@ short screen_point_get_x(Menu *self)
 
 /** @brief Destructor of a screen point: does nothing and returns it.
  *  @note DOS VA 0x42e50, 28 bytes. */
-undefined4 screen_point_destructor(undefined4 param_1,undefined4 param_2)
+undefined4 screen_point_destructor(undefined4 self,undefined4 flags)
 
 {
-  return param_1;
+  return self;
 }
 
 /** @brief Constructor of a screen point: (0,0).
  *  @note DOS VA 0x42e6c, 45 bytes. */
-undefined2 * screen_point_init(undefined2 *param_1)
+undefined2 * screen_point_init(undefined2 *self)
 
 {
-  *param_1 = 0;
-  param_1[1] = 0;
-  return param_1;
+  *self = 0;
+  self[1] = 0;
+  return self;
 }
 
 /** @brief Returns the sprite's y on the screen.
  *  @note DOS VA 0x42e9c, 34 bytes. */
-int sprite_get_y(int param_1)
+int sprite_get_y(int sprite)
 
 {
-  return *(int *)(param_1 + 0x50) >> 0x10;
+  return *(int *)(sprite + 0x50) >> 0x10;
 }
 
 /** @brief Returns the sprite's x on the screen.
  *  @note DOS VA 0x42ec0, 34 bytes. */
-int sprite_get_x(int param_1)
+int sprite_get_x(int sprite)
 
 {
-  return *(int *)(param_1 + 0x4e) >> 0x10;
+  return *(int *)(sprite + 0x4e) >> 0x10;
 }
 
 /** @brief Compiler-generated static initialiser of the astro map module's global objects.

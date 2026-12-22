@@ -65,13 +65,13 @@ struct EncounterVector {
 class AstroCourse {
 public:
   /** DOS 0x5223d (astromap_desc_init) */
-  AstroCourse(char *name,AstroPoint from,AstroPoint to,long unknown_a,long unknown_b,short sector,signed char kind,
-              short system,short planet,signed char flag,signed char unknown_c);
+  AstroCourse(char *name,AstroPoint from,AstroPoint to,long type_value,long reserved_0b,short sector,signed char kind,
+              short system,short planet,signed char flag,signed char reserved_0c);
   ~AstroCourse();                                     /**< DOS 0x522e0 */
   void *operator new(size_t size,const char *file,int line) { return util_alloc_zeroed(size,file,line); }
   void operator delete(void *p) { util_free(p); }
   char *name;                                         /**< +0x00 */
-  char field_0x4[0x2c];
+  char reserved_04[0x2c];
 };
 
 AstroPoint encountr_course_destination(const void *course);
@@ -160,7 +160,7 @@ void encountr_schedule_route_triggers(const AstroPoint *origin, const void *cour
           AstroCourse *payload;
 
           course = new ("..\\astro\\encountr.cpp",0xd3) AstroCourse(body->name,body_position,local_position,
-              body->unknown_24,-1,(short)sector_index,*(signed char *)((char *)body + 6),(short)body_index,-1,
+              body->type_value,-1,(short)sector_index,*(signed char *)((char *)body + 6),(short)body_index,-1,
               ((ushort)((*(ushort **)&g_body_states)[*(int *)((char *)body + 2) >> 16] & 1) == (ushort)1 ? (signed char)1 : (signed char)0),1);
           trigger = trigger_create_dynamic(TRIGGER_PROXIMITY,strlen(body->name) + 0x31);
           payload = (AstroCourse *)((char *)trigger + 0x28);
@@ -409,14 +409,14 @@ void encountr_fractal_subdivide(int x0,int y0,int x1,int y1)
 
 /** @brief Constructor of the globe picture parameters.
  *  @note DOS VA 0x588b0, 75 bytes. */
-undefined1 * encountr_globe_params_init(undefined1 *param_1)
+undefined1 * encountr_globe_params_init(undefined1 *globe)
 
 {
-  param_1[2] = 0;
-  *param_1 = 1;
-  param_1[1] = 1;
-  *(undefined2 *)(param_1 + 4) = 0;
-  *(undefined2 *)(param_1 + 6) = 0;
-  *(undefined2 *)(param_1 + 8) = 0;
-  return param_1;
+  globe[2] = 0;
+  *globe = 1;
+  globe[1] = 1;
+  *(undefined2 *)(globe + 4) = 0;
+  *(undefined2 *)(globe + 6) = 0;
+  *(undefined2 *)(globe + 8) = 0;
+  return globe;
 }

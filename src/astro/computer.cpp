@@ -115,9 +115,9 @@ int crt_atoi(...);
 undefined4 computer_on_set_course(void);
 undefined4 computer_on_text_up(void);
 undefined4 computer_on_text_down(void);
-undefined4 computer_select_database_entry(int param_1,int param_2);
+undefined4 computer_select_database_entry(int button,int selection);
 undefined4 computer_paint(void);
-void computer_highlight_row(int param_1,short param_2,char param_3);
+void computer_highlight_row(int computer,short row,char highlighted);
 void computer_set_entry_hidden(int computer,undefined4 entry_id,char hidden);
 void *resmgr_entry_ptr(int res, short idx);
 
@@ -148,7 +148,7 @@ struct ComputerDbEntry {
   unsigned char hidden : 1;        /**< Not listed (undiscovered, or lost to computer damage). */
   unsigned char has_picture : 1;
   unsigned char has_position : 1;  /**< `picture` is the text of a map position ("set course"). */
-  unsigned char unknown_08 : 1;
+  unsigned char reserved_08 : 1;
   char flags_hi;
   char *title;
   char *heading;
@@ -419,15 +419,15 @@ int computer_reading_of_entry(int entry_id)
   return -1;
 }
 
-/** @brief Returns 1 if param_2 is a valid reading ID in the computer index table, 0 otherwise.
+/** @brief Returns 1 if reading is a valid reading ID in the computer index table, 0 otherwise.
  *  @see docs/engine/vm-functions.md
  *  @note [asm] DOS VA 0x54cef, 70 bytes. */
-undefined1 computer_has_reading(undefined4 param_1,int param_2)
+undefined1 computer_has_reading(undefined4 computer,int reading)
 {
   int idx;
 
   for (idx = 0; idx < 0x23; idx++) {
-    if (g_computer_reading_table[idx * 3] == param_2) {
+    if (g_computer_reading_table[idx * 3] == reading) {
       return 1;
     }
   }
@@ -572,7 +572,7 @@ undefined4 computer_paint(void)
 /** @brief Runs the computer screen until a button closes it.
  *  @return the next screen: 0 exit, 4 or 0x104 astrogation (0x104 with a course set), 7, or 0x102.
  *  @note [asm] DOS VA 0x55723, 677 bytes. */
-short computer_run(Computer *self,undefined4 param_2,undefined4 param_3)
+short computer_run(Computer *self,undefined4 unused_a,undefined4 unused_b)
 {
   ComputerWindowEvent event;
   int result;
@@ -592,7 +592,7 @@ short computer_run(Computer *self,undefined4 param_2,undefined4 param_3)
   computer_load_database(self);
   computer_link_database(self);
   computer_create_buttons(g_computer_hilite_entry);
-  computer_reset_list(self,param_2,param_3);
+  computer_reset_list(self,unused_a,unused_b);
   event.type = 10;
   event.arg = 0;
   event.handler = (void *)computer_on_first_idle;
@@ -738,7 +738,7 @@ void computer_draw_database_heading(Computer *self,int row,char *text,ComputerRo
 
 /** @brief Shows the database root: row 0 is the root entry, the rows below list its visible children.
  *  @note [asm] DOS VA 0x56011, 353 bytes. */
-void computer_reset_list(Computer *self,undefined4 param_2,undefined4 param_3)
+void computer_reset_list(Computer *self,undefined4 unused_a,undefined4 unused_b)
 {
   ComputerDbEntry *root;
   ComputerDbEntry *child;
@@ -1287,19 +1287,19 @@ void computer_link_database(Computer *self)
 
 /** @brief Reads or writes the 0x21c-byte COMPSTAT computer visibility table in a savegame stream.
  *  @note [asm] DOS VA 0x574ee, 134 bytes. */
-int saveio_compstat(undefined4 param_1,int param_2)
+int saveio_compstat(undefined4 stream,int size)
 {
   int result;
 
   result = -1;
-  if (param_2 == 0) {
-    if (crt_fwrite((*(undefined4 *)&g_computer_screen) + 300, 0x21c, 1, param_1) == 1) {
+  if (size == 0) {
+    if (crt_fwrite((*(undefined4 *)&g_computer_screen) + 300, 0x21c, 1, stream) == 1) {
       result = 0x21c;
     }
   }
-  else if (param_2 == 0x21c) {
-    if (crt_fread((*(undefined4 *)&g_computer_screen) + 300, param_2, 1, param_1) == 1) {
-      result = param_2;
+  else if (size == 0x21c) {
+    if (crt_fread((*(undefined4 *)&g_computer_screen) + 300, size, 1, stream) == 1) {
+      result = size;
     }
   }
   return result;

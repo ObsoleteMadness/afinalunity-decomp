@@ -82,7 +82,7 @@ typedef struct Model {
     ModelPoly *polys;       /**< +0x08 */
     void *unknownc;         /**< +0x0c: its materials (material_load); released by material_lib_release */
     float centre[3];        /**< +0x10: tested for visibility by object_draw */
-    int unknown1c[3];
+    int reserved_1c[3];
     void **blocks;          /**< +0x28 */
 } Model;
 
@@ -110,7 +110,7 @@ typedef struct Object3D {
     int angle[3];           /**< +0x0c: 14-bit angles */
     ObjectRec *lods;        /**< +0x18: levels of detail, nearest first, ended by a zero distance */
     float matrix[9];        /**< +0x1c: rotation, rebuilt by object_draw */
-    float unknown40[3];
+    float reserved_40[3];
     float inverse[9];       /**< +0x4c: the inverse rotation, rebuilt by model_draw */
 } Object3D;
 

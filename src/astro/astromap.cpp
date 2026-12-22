@@ -323,16 +323,16 @@ undefined4 astromap_find_system_images(int x,int y,int z)
 
 /** @brief Frees a list of system images with their bitmaps.
  *  @note DOS VA 0x50ef5, 95 bytes. */
-void astromap_free_images(Menu *param_1)
+void astromap_free_images(Menu *images)
 {
   int *node;
   int entry;
 
-  for (node = (int *)param_1; node != 0; node = (int *)node[2]) {
+  for (node = (int *)images; node != 0; node = (int *)node[2]) {
     entry = *node;
     mem_free(*(undefined4 *)(entry + 0x10),"..\\astro\\astromap.cpp",0xcb);
   }
-  Menu::lists_free(param_1,mem_free);
+  Menu::lists_free(images,mem_free);
 }
 
 /** A rendered star, planet, or moon and its position on the system map. */
@@ -525,21 +525,21 @@ AstroPt12 *astromap_copy_point_a(AstroPt12 *dst, AstroPt12 *src)
 
 /** @brief Builds a box from two corners.
  *  @note DOS VA 0x51bd7, 120 bytes. */
-void astromap_box_from_corners(int param_1,ushort *param_2,ushort *param_3)
+void astromap_box_from_corners(int box,ushort *first,ushort *second)
 
 {
-  astromap_coord3a_init((void *)param_1,(uint)*param_2,(uint)param_2[1],(uint)param_2[2]);
-  astromap_coord3b_init((undefined2 *)(param_1 + 6),(uint)*param_3,(uint)param_3[1],(uint)param_3[2]);
+  astromap_coord3a_init((void *)box,(uint)*first,(uint)first[1],(uint)first[2]);
+  astromap_coord3b_init((undefined2 *)(box + 6),(uint)*second,(uint)second[1],(uint)second[2]);
   return;
 }
 
 /** @brief Builds a box from its first corner; the second is (0,0,0).
  *  @note DOS VA 0x51c4f, 91 bytes. */
-void astromap_box_from_corner(int param_1,ushort *param_2)
+void astromap_box_from_corner(int box,ushort *first)
 
 {
-  astromap_coord3a_init((void *)param_1,(uint)*param_2,(uint)param_2[1],(uint)param_2[2]);
-  astromap_coord3b_init((undefined2 *)(param_1 + 6),0,0,0);
+  astromap_coord3a_init((void *)box,(uint)*first,(uint)first[1],(uint)first[2]);
+  astromap_coord3b_init((undefined2 *)(box + 6),0,0,0);
   return;
 }
 
@@ -554,30 +554,30 @@ AstroPt12 *astromap_copy_point_b(AstroPt12 *dst, AstroPt12 *src)
 
 /** @brief Copies the first corner and clears the second.
  *  @note DOS VA 0x51cde, 61 bytes. */
-undefined4 * astromap_box_set_first(undefined4 *param_1,undefined4 *param_2)
+undefined4 * astromap_box_set_first(undefined4 *box,undefined4 *corner)
 {
-  *(Coord3 *)param_1 = *(Coord3 *)param_2;
-  astromap_coord3b_init((undefined2 *)((int)param_1 + 6),0,0,0);
-  return param_1;
+  *(Coord3 *)box = *(Coord3 *)corner;
+  astromap_coord3b_init((undefined2 *)((int)box + 6),0,0,0);
+  return box;
 }
 
 /** @brief Copies the second corner and clears the first.
  *  @note DOS VA 0x51d1b, 61 bytes. */
-int astromap_box_set_second(int param_1,undefined4 *param_2)
+int astromap_box_set_second(int box,undefined4 *corner)
 {
-  ((Coord3 *)param_1)[1] = *(Coord3 *)param_2;
-  astromap_coord3a_init((void *)param_1,0,0,0);
-  return param_1;
+  ((Coord3 *)box)[1] = *(Coord3 *)corner;
+  astromap_coord3a_init((void *)box,0,0,0);
+  return box;
 }
 
 int astromap_corner_equal_a(...);
 int astromap_corner_equal_b(...);
 /** @brief Returns 1 when both corners of two boxes are the same.
  *  @note DOS VA 0x51d58, 92 bytes. */
-undefined4 astromap_boxes_equal(int param_1,int param_2)
+undefined4 astromap_boxes_equal(int a,int b)
 
 {
-  return astromap_corner_equal_a(param_1,param_2) != 0 && astromap_corner_equal_b(param_1 + 6,param_2 + 6) != 0 ? 1 : 0;
+  return astromap_corner_equal_a(a,b) != 0 && astromap_corner_equal_b(a + 6,b + 6) != 0 ? 1 : 0;
 }
 
 /** @brief Does nothing (an empty inline function).
@@ -590,49 +590,49 @@ void astromap_nop(void)
 
 /** @brief Reads the six shorts of a box and returns the address after them.
  *  @note DOS VA 0x51dc5, 135 bytes. */
-undefined2 * astromap_read_box(undefined2 *param_1,undefined2 *param_2)
+undefined2 * astromap_read_box(undefined2 *box,undefined2 *source)
 {
-  short *in = (short *)param_2;
+  short *in = (short *)source;
 
-  param_1[0] = *in++;
-  param_1[1] = *in++;
-  param_1[2] = *in++;
-  param_1[3] = *in++;
-  param_1[4] = *in++;
-  param_1[5] = *in++;
+  box[0] = *in++;
+  box[1] = *in++;
+  box[2] = *in++;
+  box[3] = *in++;
+  box[4] = *in++;
+  box[5] = *in++;
   return (undefined2 *)in;
 }
 
 /** @brief Returns 1 when two (x,y,z) corners are the same.
  *  @note DOS VA 0x51e7a, 94 bytes. */
-undefined4 astromap_corner_equal_a(short *param_1,short *param_2)
+undefined4 astromap_corner_equal_a(short *a,short *b)
 
 {
-  undefined4 uStack_14;
+  undefined4 equal;
   
-  if (((*param_1 == *param_2) && (param_1[1] == param_2[1])) && (param_1[2] == param_2[2])) {
-    uStack_14 = 1;
+  if (((*a == *b) && (a[1] == b[1])) && (a[2] == b[2])) {
+    equal = 1;
   }
   else {
-    uStack_14 = 0;
+    equal = 0;
   }
-  return uStack_14;
+  return equal;
 }
 
 /** @brief Returns 1 when two (x,y,z) corners are the same (second copy of the inline function).
  *  @note DOS VA 0x51f06, 94 bytes. */
-undefined4 astromap_corner_equal_b(short *param_1,short *param_2)
+undefined4 astromap_corner_equal_b(short *a,short *b)
 
 {
-  undefined4 uStack_14;
+  undefined4 equal;
   
-  if (((*param_1 == *param_2) && (param_1[1] == param_2[1])) && (param_1[2] == param_2[2])) {
-    uStack_14 = 1;
+  if (((*a == *b) && (a[1] == b[1])) && (a[2] == b[2])) {
+    equal = 1;
   }
   else {
-    uStack_14 = 0;
+    equal = 0;
   }
-  return uStack_14;
+  return equal;
 }
 
 int aststruc_identity_a(...);

@@ -6,11 +6,11 @@
 
 /** The walk regions of a screen (WorldObj::screenData). */
 #pragma pack(1)
-struct RegionPoint { short x, y, unknown_04; };
+struct RegionPoint { short x, y, reserved_04; };
 struct RegionShape {
-    byte unknown_00;
+    byte reserved_00;
     char visited;                  /**< +0x01 depth of the path search that is in it, 0 for none (awaycurs_search_regions) */
-    byte unknown_02;
+    byte reserved_02;
     signed char count;             /**< +0x03 */
     RegionPoint points[1];         /**< +0x04 */
 };

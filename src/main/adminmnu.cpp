@@ -1,6 +1,6 @@
 /** @file adminmnu.cpp */
 
-#define NOPROTO_write_savegame_index
+#define NOPROTO_adminmnu_load_slot_names
 #define NOPROTO_adminmnu_resume
 #define NOPROTO_adminmnu_start_new_game
 #define NOPROTO_adminmnu_quit_game
@@ -69,16 +69,16 @@ extern undefined1 g_ambience_arrival_started;  /**< DOS 0x20fd87 */
 
 /** The start of a window or sprite as the menu uses it: flags and screen rectangle. */
 struct AdminWindow {
-  byte unknown_00[0x14];
+  byte reserved_00[0x14];
   unsigned short flags;           /**< +0x14 4 redraw, 0x400 always on top [inf], 0x2000 modal [inf] */
-  byte unknown_16[0xa];
+  byte reserved_16[0xa];
   short left;                     /**< +0x20 */
   short top;
   short right;
   short bottom;
 };
 /** Mouse position passed to a click callback. */
-struct AdminClick { char unknown_00[12]; int x; int y; };
+struct AdminClick { char reserved_00[12]; int x; int y; };
 /** Width and height at the start of a bitmap. */
 struct ImageSize { short width; short height; };
 /** One section of a saved game: its tag and the function that reads (size > 0) or writes (0) it. */
@@ -128,7 +128,7 @@ int crt_sprintf(...);
 int crt_fopen(...);
 int crt_fread(...);
 int crt_fclose(...);
-void write_savegame_index(void);
+void adminmnu_load_slot_names(void);
 undefined4 adminmnu_resume(void);
 undefined4 adminmnu_start_new_game(void);
 undefined4 adminmnu_quit_game(void);
@@ -158,19 +158,19 @@ int adminmnu_key(void *window,int event,char *event_data);
 int adminmnu_run(int in_game);
 void adminmnu_bind_doubling_option(void);
 
-/** @brief Reads the slot names from savegame\\savegame.idx when there is one (the name in MERGED.tsv is wrong: it does not write).
+/** @brief Reads the slot names from savegame\\savegame.idx when there is one.
  *  @note [asm] DOS VA 0x10003. */
-void write_savegame_index(void)
+void adminmnu_load_slot_names(void)
 
 {
-  undefined1 local_114 [256];
-  int local_14;
+  undefined1 file_name [256];
+  int file;
   
-  crt_sprintf(local_114,"%ssavegame\\savegame.idx",&g_install_path);
-  local_14 = crt_fopen(local_114,"rb");
-  if (local_14 != 0) {
-    crt_fread(g_save_names[0],0x117,1,local_14);
-    crt_fclose(local_14);
+  crt_sprintf(file_name,"%ssavegame\\savegame.idx",&g_install_path);
+  file = crt_fopen(file_name,"rb");
+  if (file != 0) {
+    crt_fread(g_save_names[0],0x117,1,file);
+    crt_fclose(file);
   }
   return;
 }
@@ -438,7 +438,7 @@ void adminmnu_show_answer(int image,int left,int top,int right,int bottom)
   screen_mark_dirty(left,top,right,bottom);
   screen_update_frame();
   cpputils_delay(1);
-  write_savegame_index();
+  adminmnu_load_slot_names();
   sprite_set_animation(g_admin_sprite,0);
   g_admin_title = "Game paused";
 }
@@ -510,7 +510,7 @@ int adminmnu_handle_panel_click(AdminWindow *window, char *event, int event_data
         cpputils_delay(1);
         g_vmstate->world = 0;
         g_vmstate->screen = 0xfe;
-        g_vmstate->f_28 = 0x20;
+        g_vmstate->nextEntrance = 0x20;
         return 0x20fe;
       }
       if (mouse->x > 0x165 && mouse->x < 0x1c7 && mouse->y > 0xa8 && mouse->y < 0xb9) {
@@ -896,7 +896,7 @@ int adminmnu_run(int in_game)
   for (i = 0; i < 9; ++i) {
     g_save_names[i] = names + i * 0x1f;
   }
-  write_savegame_index();
+  adminmnu_load_slot_names();
   g_admin_title = "Game paused";
   g_admin_sprite = (AdminWindow *)new("..\\main\\adminmnu.cpp",0x3f0) Sprite("adminmnu.spr",1);
   g_admin_images = new("..\\main\\adminmnu.cpp",0x3f1) MrgFile("adminmnu.mrg");
@@ -972,10 +972,10 @@ int adminmnu_run(int in_game)
 /** @brief (not yet identified)
  *  @note Mac TrekGame.ppc: 0x193484.
  *  @note DOS VA 0x124b8, 33 bytes. */
-void adminmnu_set_layer(int param_1,undefined4 param_2)
+void adminmnu_set_layer(int window,undefined4 layer)
 
 {
-  *(undefined4 *)(param_1 + 0x10) = param_2;
+  *(undefined4 *)(window + 0x10) = layer;
   g_main_window_flags = g_main_window_flags | 0x40;
   return;
 }

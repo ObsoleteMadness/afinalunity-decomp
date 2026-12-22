@@ -37,7 +37,7 @@ extern char *g_text_pitch_down;  /**< DOS 0x168344 */
 /** The ships of the running combat. */
 struct SpaceShipList {
   uint count;
-  uint field_0x4[3];
+  uint reserved_04[3];
   int ships[8];                     /* +0x10 */
 };
 #pragma pack()
@@ -194,7 +194,7 @@ int crt_exit(...);
 int lib3d_shutdown(...);
 void help_reset_bindings(void);
 void help_save_options(void);
-void help_format_float(undefined4 param_1,undefined4 param_2,float param_3);
+void help_format_float(undefined4 out,undefined4 format,float value);
 void help_fatal_exit(void);
 
 int crt_fread(...);
@@ -207,7 +207,7 @@ void help_draw_bindings(void);
 char help_bottom_buttons(int mouse_state);
 void help_option_switches(int mouse_state);
 void help_run_flight_preview(void);
-void help_draw_binding_row(int param_1,Menu *param_2,Menu *param_3,unsigned char param_4);
+void help_draw_binding_row(int row,Menu *key_text,Menu *action_text,unsigned char highlighted);
 void units_control_audio(char *res, int mode, int speaker, unsigned char prio, int vol);
 void help_restore_combat_view(void);
 bool help_find_duplicates(void);
@@ -218,15 +218,15 @@ void help_setup_viewport(void);
 void f1_help_screen(void)
 
 {
-  undefined1 local_314 [768];
-  undefined4 local_14;
+  undefined1 saved_palette [768];
+  undefined4 saved_clock;
   
   if (!!(g_tactic_unlocked)) {
-    local_14 = g_game_clock;
+    saved_clock = g_game_clock;
     screen_save_text_state();
     screen_select_font(0);
     g_cheat_enabled = 0;
-    memcpy(local_314,&g_palette,0x300);
+    memcpy(saved_palette,&g_palette,0x300);
     g_warning_sample = (undefined4)((Menu *)sound_load_sample("WARNINGC.MAC",0,0));
     g_help_saved_button_sound = g_sound_button;
     g_help_saved_click_sound = g_sound_click;
@@ -240,8 +240,8 @@ void f1_help_screen(void)
     help_restore_combat_view();
     screen_restore_text_state();
     sound_free_sample(g_warning_sample);
-    memcpy(&g_palette,local_314,0x300);
-    g_game_clock = local_14;
+    memcpy(&g_palette,saved_palette,0x300);
+    g_game_clock = saved_clock;
   }
   return;
 }
@@ -252,20 +252,20 @@ void f1_help_screen(void)
 void help_reset_bindings(void)
 
 {
-  int local_14;
+  int i;
   
-  for (local_14 = 0; local_14 < 0x10; local_14++) {
-    (&g_help_bindings)[local_14] = *(undefined4 *)(&g_help_bindings_default + local_14 * 4);
+  for (i = 0; i < 0x10; i++) {
+    (&g_help_bindings)[i] = *(undefined4 *)(&g_help_bindings_default + i * 4);
   }
   return;
 }
 
-/** @brief Finds the key-binding slot (0..15) assigned to key code param_1, or -1 if unbound.
+/** @brief Finds the key-binding slot (0..15) assigned to key code key, or -1 if unbound.
  *  @note [asm] DOS VA 0x97f95, 87 bytes. */
-int key_to_binding_slot(int param_1)
+int key_to_binding_slot(int key)
 {
   for (g_binding_slot_pending = 0; (int)g_binding_slot_pending < 0x10; ++g_binding_slot_pending) {
-    if ((&g_help_bindings)[g_binding_slot_pending] == param_1) {
+    if ((&g_help_bindings)[g_binding_slot_pending] == key) {
       return g_binding_slot_pending;
     }
   }
@@ -274,12 +274,12 @@ int key_to_binding_slot(int param_1)
 
 /** @brief Looks up the display label string for a key command code in the binding table.
  *  @note [asm] Mac TrekGame.ppc: 0x146714; DOS VA 0x97fec, 86 bytes. */
-undefined * help_key_label(int param_1)
+undefined * help_key_label(int key)
 {
   uint idx;
 
   for (idx = 0; idx < 0x4a; idx++) {
-    if (*(int *)(&g_help_bindings_default + idx * 4) == param_1) {
+    if (*(int *)(&g_help_bindings_default + idx * 4) == key) {
       return (&g_help_key_names)[idx];
     }
   }
@@ -745,28 +745,28 @@ void help_run_flight_preview(void)
 
 /** @brief Draws one key-binding row in normal or highlighted style.
  *  @note [asm] DOS VA 0x99555, 404 bytes. */
-void help_draw_binding_row(int param_1,Menu *param_2,Menu *param_3,unsigned char param_4)
+void help_draw_binding_row(int row,Menu *key_text,Menu *action_text,unsigned char highlighted)
 {
   int col_x;
   int row_y;
 
-  row_y = param_1 * 0xe + 0x74;
+  row_y = row * 0xe + 0x74;
   col_x = 0x78;
-  if (param_4) {
+  if (highlighted) {
     cpputils_fill_rect(0x55, row_y, col_x - 1, row_y + 0xe, 0xac);
     cpputils_fill_rect(col_x, row_y, col_x + 0x87, row_y + 0xe, 0xae);
     screen_set_text_colors(0xa9, 0xac);
-    screen_draw_string(0x5a, row_y + 3, param_2);
+    screen_draw_string(0x5a, row_y + 3, key_text);
     screen_set_text_colors(0xa8, 0xae);
-    screen_draw_string(col_x + 5, row_y + 3, param_3);
+    screen_draw_string(col_x + 5, row_y + 3, action_text);
   }
   else {
     cpputils_fill_rect(0x55, row_y, col_x - 1, row_y + 0xe, 0xa8);
     cpputils_fill_rect(col_x, row_y, col_x + 0x87, row_y + 0xe, 0xa9);
     screen_set_text_colors(0xac, 0xa8);
-    screen_draw_string(0x5a, row_y + 3, param_2);
+    screen_draw_string(0x5a, row_y + 3, key_text);
     screen_set_text_colors(0xad, 0xa9);
-    screen_draw_string(col_x + 5, row_y + 3, param_3);
+    screen_draw_string(col_x + 5, row_y + 3, action_text);
   }
   screen_draw_hline(row_y, 0x55, 0xff, 0xaa);
   screen_draw_hline(row_y + 0xe, 0x55, 0xff, 0xaa);
@@ -887,23 +887,23 @@ bool help_find_duplicates(void)
 
 /** @brief Highlights a key-binding row in error colors to flag a duplicate binding.
  *  @note [asm] DOS VA 0x99b33, 228 bytes. */
-void help_mark_duplicate(int param_1)
+void help_mark_duplicate(int row)
 {
   Menu *label;
   int col_x;
   int row_y;
   int key;
 
-  key = (&g_help_bindings)[param_1];
+  key = (&g_help_bindings)[row];
   label = (Menu *)help_key_label(key);
-  row_y = param_1 * 0xe + 0x74;
+  row_y = row * 0xe + 0x74;
   col_x = 0x78;
   cpputils_fill_rect(0x56, row_y + 1, col_x - 1, row_y + 0xd, 0xa2);
   cpputils_fill_rect(col_x + 1, row_y + 1, col_x + 0x87, row_y + 0xd, 0xa7);
   screen_set_text_colors(0xa4, 0xa2);
   screen_draw_string(0x5a, row_y + 3, label);
   screen_set_text_colors(0xa2, 0xa7);
-  screen_draw_string(col_x + 5, row_y + 3, (Menu *)(&g_text_pitch_down)[param_1]);
+  screen_draw_string(col_x + 5, row_y + 3, (Menu *)(&g_text_pitch_down)[row]);
 }
 
 /** @brief Handles clicks on the shading, resolution, menu and detail switches of the options screen. */
@@ -978,26 +978,26 @@ void help_option_switches(int mouse)
 }
 
 /** @brief Draws a two-way switch with its chosen side lit. */
-void help_draw_switch(int param_1,int param_2,int param_3,Menu *param_4,Menu *param_5)
+void help_draw_switch(int top,int bottom,int right_chosen,Menu *left_text,Menu *right_text)
 
 {
-  cpputils_fill_rect(0x117,param_1 + 1,0x173,param_2 + -1,0xa8);
-  if (param_3 != 0) {
-    cpputils_fill_rect(0x145,param_1 + 1,0x173,param_2 + -1,0xa9);
+  cpputils_fill_rect(0x117,top + 1,0x173,bottom + -1,0xa8);
+  if (right_chosen != 0) {
+    cpputils_fill_rect(0x145,top + 1,0x173,bottom + -1,0xa9);
     screen_set_text_colors(0xac,0xa8);
-    screen_draw_string(0x11e,param_1 + 3,param_4);
+    screen_draw_string(0x11e,top + 3,left_text);
     screen_set_text_colors(0xad,0xa9);
-    screen_draw_string(0x14c,param_1 + 3,param_5);
+    screen_draw_string(0x14c,top + 3,right_text);
   }
   else {
-    cpputils_fill_rect(0x117,param_1 + 1,0x143,param_2 + -1,0xa9);
+    cpputils_fill_rect(0x117,top + 1,0x143,bottom + -1,0xa9);
     screen_set_text_colors(0xac,0xa8);
-    screen_draw_string(0x14c,param_1 + 3,param_5);
+    screen_draw_string(0x14c,top + 3,right_text);
     screen_set_text_colors(0xad,0xa9);
-    screen_draw_string(0x11e,param_1 + 3,param_4);
+    screen_draw_string(0x11e,top + 3,left_text);
   }
-  screen_draw_vline(0x144,param_1,param_2,0xaa);
-  screen_mark_dirty(0x116,param_1,0x174,param_2);
+  screen_draw_vline(0x144,top,bottom,0xaa);
+  screen_mark_dirty(0x116,top,0x174,bottom);
   return;
 }
 
@@ -1026,14 +1026,14 @@ void help_draw_detail_status(void)
 
 /** @brief Plays a debounced help-screen UI sound cue by slot index.
  *  @note [asm] DOS VA 0x9a1f3, 132 bytes. */
-void help_play_sound(int param_1)
+void help_play_sound(int sound)
 {
-  if (*(int *)(&g_help_deadlines + param_1 * 4) < (int)g_game_clock) {
-    units_control_audio((char *)(&g_warning_sample)[param_1],1,8,0,shiploop_get_dat_102ac4());
-    *(int *)(&g_help_deadlines + param_1 * 4) = g_game_clock + 0x48;
+  if (*(int *)(&g_help_deadlines + sound * 4) < (int)g_game_clock) {
+    units_control_audio((char *)(&g_warning_sample)[sound],1,8,0,shiploop_get_dat_102ac4());
+    *(int *)(&g_help_deadlines + sound * 4) = g_game_clock + 0x48;
   }
-  else if (*(int *)(&g_help_deadlines + param_1 * 4) - (int)g_game_clock > 0x48) {
-    *(undefined4 *)(&g_help_deadlines + param_1 * 4) = 0;
+  else if (*(int *)(&g_help_deadlines + sound * 4) - (int)g_game_clock > 0x48) {
+    *(undefined4 *)(&g_help_deadlines + sound * 4) = 0;
   }
 }
 
@@ -1041,25 +1041,25 @@ void help_play_sound(int param_1)
 void help_save_options(void)
 
 {
-  undefined1 local_118 [256];
-  int local_18;
-  undefined4 local_14;
+  undefined1 file_name [256];
+  int file;
+  undefined4 marker;
   
-  local_14 = 0x41322314;
-  crt_sprintf(local_118,"%ssavegame\\options.dat",&g_install_path);
-  local_18 = crt_fopen(local_118,"wb");
-  if (local_18 != 0) {
-    crt_fwrite(&local_14,4,1,local_18);
-    crt_fwrite(&g_help_saved_flag,4,1,local_18);
-    crt_fwrite(&g_help_gouraud_on,4,1,local_18);
-    crt_fwrite(&g_help_saved_render_flags,4,1,local_18);
-    crt_fwrite(&g_help_saved_menu_enabled,4,1,local_18);
-    crt_fwrite(&g_help_bindings,4,0x10,local_18);
-    crt_fwrite(&local_14,4,1,local_18);
-    crt_fclose(local_18);
+  marker = 0x41322314;
+  crt_sprintf(file_name,"%ssavegame\\options.dat",&g_install_path);
+  file = crt_fopen(file_name,"wb");
+  if (file != 0) {
+    crt_fwrite(&marker,4,1,file);
+    crt_fwrite(&g_help_saved_flag,4,1,file);
+    crt_fwrite(&g_help_gouraud_on,4,1,file);
+    crt_fwrite(&g_help_saved_render_flags,4,1,file);
+    crt_fwrite(&g_help_saved_menu_enabled,4,1,file);
+    crt_fwrite(&g_help_bindings,4,0x10,file);
+    crt_fwrite(&marker,4,1,file);
+    crt_fclose(file);
   }
   else {
-    mono_print("Could not save to %s\n",local_118);
+    mono_print("Could not save to %s\n",file_name);
   }
   return;
 }
@@ -1068,71 +1068,71 @@ void help_save_options(void)
 void help_load_options(void)
 
 {
-  undefined1 local_220 [256];
-  undefined1 local_120 [256];
-  int local_20;
-  int local_1c;
-  int local_18;
-  int local_14;
+  undefined1 message [256];
+  undefined1 file_name [256];
+  int i;
+  int marker;
+  int failed;
+  int file;
 
-  local_18 = 0;
-  crt_sprintf(local_120,"%ssavegame\\options.dat",&g_install_path);
-  local_14 = crt_fopen(local_120,"rb");
-  if (local_14 != 0) {
-    crt_fread(&local_1c,4,1,local_14);
-    if (local_1c != 0x41322314) {
-      local_18 = 1;
+  failed = 0;
+  crt_sprintf(file_name,"%ssavegame\\options.dat",&g_install_path);
+  file = crt_fopen(file_name,"rb");
+  if (file != 0) {
+    crt_fread(&marker,4,1,file);
+    if (marker != 0x41322314) {
+      failed = 1;
     }
     else {
-      crt_fread(&g_help_saved_flag,4,1,local_14);
-      crt_fread(&g_help_gouraud_on,4,1,local_14);
-      crt_fread(&g_help_saved_render_flags,4,1,local_14);
-      crt_fread(&g_help_saved_menu_enabled,4,1,local_14);
-      crt_fread(&g_help_bindings,4,0x10,local_14);
-      crt_fread(&local_1c,4,1,local_14);
-      if (local_1c != 0x41322314) {
-        local_18 = 1;
+      crt_fread(&g_help_saved_flag,4,1,file);
+      crt_fread(&g_help_gouraud_on,4,1,file);
+      crt_fread(&g_help_saved_render_flags,4,1,file);
+      crt_fread(&g_help_saved_menu_enabled,4,1,file);
+      crt_fread(&g_help_bindings,4,0x10,file);
+      crt_fread(&marker,4,1,file);
+      if (marker != 0x41322314) {
+        failed = 1;
       }
     }
-    crt_fclose(local_14);
+    crt_fclose(file);
   }
-  if (local_18 != 0) {
-    crt_sprintf(local_220,"%s is unreadable.  Please delete it before retrying.",local_120);
-    mono_print("%s\n",local_220);
+  if (failed != 0) {
+    crt_sprintf(message,"%s is unreadable.  Please delete it before retrying.",file_name);
+    mono_print("%s\n",message);
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\help.cpp",0x6d7);
-    sttng_fatal_error(0,local_220,config_error_exit_code());
+    sttng_fatal_error(0,message,config_error_exit_code());
   }
   g_space_init_flag_a = g_help_saved_flag;
   g_stars_disabled = (uint)(g_help_gouraud_on == 0);
   g_combat_model_render_flags = g_help_saved_render_flags;
-  for (local_20 = 0; local_20 < *(uint *)g_combat_state; local_20++) {
+  for (i = 0; i < *(uint *)g_combat_state; i++) {
     *(undefined4 *)
-     (*(int *)(*(int *)(*(int *)(&g_combat_state->field_0x10 + local_20 * 4) + 0xc4) + 0x18) + 4) = g_help_saved_render_flags;
+     (*(int *)(*(int *)(*(int *)(&g_combat_state->ships + i * 4) + 0xc4) + 0x18) + 4) = g_help_saved_render_flags;
   }
   return;
 }
 
 /** @brief Formats a message with one string. */
-void help_format_string(undefined4 param_1,undefined4 param_2,undefined4 param_3)
+void help_format_string(undefined4 out,undefined4 format,undefined4 text)
 
 {
-  crt_sprintf(param_1,param_2,param_3);
+  crt_sprintf(out,format,text);
   return;
 }
 
 /** @brief Formats a message with one float. */
-void help_format_float(undefined4 param_1,undefined4 param_2,float param_3)
+void help_format_float(undefined4 out,undefined4 format,float value)
 
 {
-  crt_sprintf(param_1,param_2,(double)param_3);
+  crt_sprintf(out,format,(double)value);
   return;
 }
 
 /** @brief Formats a message with one integer. */
-void help_format_int(undefined4 param_1,undefined4 param_2,undefined4 param_3)
+void help_format_int(undefined4 out,undefined4 format,undefined4 value)
 
 {
-  crt_sprintf(param_1,param_2,param_3);
+  crt_sprintf(out,format,value);
   return;
 }
 

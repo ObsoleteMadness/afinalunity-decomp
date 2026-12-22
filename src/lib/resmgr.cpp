@@ -28,7 +28,7 @@ struct MrgArchive {
   uint32_t vtbl_or_flags;
   short entry_count;
   short pad_06;
-  uint32_t field_08;
+  uint32_t unused_08;
   int *offsets;
 };
 
@@ -300,7 +300,7 @@ MrgArchive *resmgr_mrg_open(MrgArchive *mrg, int res_name)
 {
   if (res_name == 0) {
     mrg->entry_count = 0;
-    mrg->field_08 = 0;
+    mrg->unused_08 = 0;
     mrg->offsets = 0;
   } else {
     char *raw_data = (char *)resmgr_load(res_name, (SCRIPT *)resource_size_unused());

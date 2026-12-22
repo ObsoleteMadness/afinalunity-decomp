@@ -43,7 +43,7 @@ struct Trigger {
         struct {
             short y, z;          /**< +0x14 */
             short radius;        /**< +0x18 */
-            short unknown_1a;
+            short reserved_1a;
             int from;            /**< +0x1c the object that moves */
             int to;              /**< +0x20 the object at the centre; -1 = the point (x, y, z) */
             byte inside;         /**< +0x24 passes on entering (0) or on leaving (1) */

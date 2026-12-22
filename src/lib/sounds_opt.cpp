@@ -1264,7 +1264,7 @@ void sounds_fade(int direction, uint what)
 }
 
 /** Header of a sound chunk inside a sprite; the ADPCM data follows. */
-struct SpriteSoundChunk { int tag; int channels; int volume; int loop; int unknown_10; };
+struct SpriteSoundChunk { int tag; int channels; int volume; int loop; int reserved_10; };
 
 /** @brief Plays the sound chunk embedded in a sprite, scaled by its volume percentage, on the first free of the two sprite-sound channels.
  *  @param chunk the SpriteSoundChunk. @param size chunk size with its 0x1c-byte header. @param name shown as the sample's file name.

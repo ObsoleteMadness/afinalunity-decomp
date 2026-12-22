@@ -10,7 +10,7 @@ public:
     void operator delete(void *p) { util_free(p); }
     ChoiceWindow(int x, int y, char **lines, int count); /**< DOS 0x1f472 */
     void *operator new(unsigned size, const char *file, int line) { return util_alloc_zeroed(size, file, line); }
-    byte unknown_00[0xa4];
+    byte data[0xa4];
 };
 
 /** Prompt with labeled buttons (0x14c bytes). */

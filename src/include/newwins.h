@@ -26,10 +26,10 @@ struct WindowBackingStore {
 /** What a window's event callback gets as its third argument. */
 struct WinInput {
     long key;                      /**< +0x00 the key of a key event; 1 while a conversation pumps the events [inf] */
-    long unknown_04[2];
+    long reserved_04[2];
     long x;                        /**< +0x0c the mouse */
     long y;                        /**< +0x10 */
-    long unknown_14[7];
+    long reserved_14[7];
 };
 
 /** A window managed by lib/newwins.cpp (0x38 bytes). */
@@ -75,7 +75,7 @@ public:
     int drag_x, drag_y;            /**< +0x40 where the mouse took hold of the border, -1 when never dragged */
     int drag_dx, drag_dy;          /**< +0x48 how far the outline is */
     WindowBorderTheme *theme;      /**< +0x50 */
-    long unknown_54;
+    long reserved_54;
     int font;                      /**< +0x58 */
     int margin;                    /**< +0x5c about the width of a letter */
     int line_height;               /**< +0x60 */
@@ -147,9 +147,9 @@ public:
     ~NewwinsButton();                                   /**< DOS 0x1cad6 newwins_button_destroy */
     void operator delete(void *p) { util_free(p); }
     void *operator new(size_t size,const char *file,int line) { return util_alloc_zeroed(size,file,line); }
-    byte unknown_00[0x14];
+    byte reserved_00[0x14];
     unsigned short flags;          /**< +0x14 4 redraw, 0x1000 disabled [inf] (WindowHead::flags) */
-    byte unknown_16[0x22];
+    byte reserved_16[0x22];
     void *up, *down, *off;         /**< +0x38 images: normal, pressed, disabled */
     int pressed;                   /**< +0x44 */
     int cursor_depth;              /**< +0x48 the cursor stack when it was made */

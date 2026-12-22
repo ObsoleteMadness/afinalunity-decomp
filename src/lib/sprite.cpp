@@ -1332,12 +1332,12 @@ void sprite_shift_clock(void *,int amount)
 
 /** @brief Runs the window events until the sprite's animation is finished.
  *  @note DOS VA 0x27589, 56 bytes. */
-void sprite_wait_animation(undefined4 param_1,undefined4 param_2)
+void sprite_wait_animation(undefined4 unused,undefined4 sprite)
 
 {
   
   while( true ) {
-    if ((sprite_get_flags(param_2) & 4) != 0) break;
+    if ((sprite_get_flags(sprite) & 4) != 0) break;
     newwins_run_window_events(&g_main_window,9);
     screen_update_frame();
   }

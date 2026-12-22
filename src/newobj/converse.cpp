@@ -121,7 +121,7 @@ struct Response {
     ConvVoice voice;             /**< +0x08 voice of the choice line */
     short reserved_12;
     dword who;                   /**< +0x14 WHOCANSAY bits of the speakers; -1 anyone */
-    int field_18;                /**< +0x18 */
+    int unused_18;                /**< +0x18 */
     int next_situation;          /**< +0x1c -1 ends the conversation */
     ChangeAct *disables;         /**< +0x20 CHANGEACT 0x1130: state 3 */
     ChangeAct *sets;             /**< +0x24 CHANGEACT 0x1131: state 1 */
@@ -129,7 +129,7 @@ struct Response {
     ChangeAct *locks;            /**< +0x2c CHANGEACT 0x1133: state 4 */
     void *results;               /**< +0x30 RESULT entry list */
     int responder;               /**< +0x34 who answers (object id, 0x10 the selected crew member, 0x20/0x30 + crew id) */
-    int field_38;                /**< +0x38 */
+    int unused_38;                /**< +0x38 */
     ConvText *texts;             /**< +0x3c */
     Response *next;              /**< +0x40 */
 };
@@ -158,11 +158,11 @@ struct ResponseRecord {
     char text[0xff];             /**< +0x002 */
     signed char state;           /**< +0x101 initial state */
     byte reserved_102[4];
-    short field_106;             /**< +0x106 */
+    short unused_106;             /**< +0x106 */
     short next_situation;        /**< +0x108 */
     byte reserved_10a[0x14];
     int responder;               /**< +0x11e */
-    short field_122;             /**< +0x122 */
+    short unused_122;             /**< +0x122 */
     byte reserved_124[8];
     ConvVoice voice;             /**< +0x12c */
 };
@@ -180,7 +180,7 @@ public:
     void operator delete(void *p) { util_free(p); }
     SpeechWindow(int x, int y, char *text, int speaker, void *voice, int talk_animation, int idle_animation);   /**< DOS 0x1e3d0 */
     void *operator new(unsigned size, const char *file, int line) { return util_alloc_zeroed(size, file, line); }
-    byte unknown_00[0x158];
+    byte reserved_00[0x158];
 };
 
 /* ---- the conversation tables (saved) ---- */
@@ -642,7 +642,7 @@ void converse_load_situation(Conversation *conv, int first)
                 strcpy(response->text, record->text);
                 response->voice = record->voice;
                 response->who = 0;
-                response->field_18 = record->field_106;
+                response->unused_18 = record->unused_106;
                 response->next_situation = record->next_situation;
                 response->disables = 0;
                 response->sets = 0;
@@ -650,7 +650,7 @@ void converse_load_situation(Conversation *conv, int first)
                 response->locks = 0;
                 response->results = 0;
                 response->responder = record->responder;
-                response->field_38 = record->field_122;
+                response->unused_38 = record->unused_122;
                 response->texts = 0;
                 response->next = conv->situations[situation].responses;
                 conv->situations[situation].responses = response;

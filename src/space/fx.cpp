@@ -117,13 +117,13 @@ void units_control_audio(char *name, int a, int b, unsigned char c, int d);
 void fx_free_alert_levels(void)
 
 {
-  int local_14;
+  int level;
   
-  for (local_14 = 0; local_14 < 5; local_14++) {
-    if (*(int *)(&g_fx_texture_table + local_14 * 4) != 0) {
-      resmgr_free(*(Menu **)(&g_fx_texture_table + local_14 * 4));
+  for (level = 0; level < 5; level++) {
+    if (*(int *)(&g_fx_texture_table + level * 4) != 0) {
+      resmgr_free(*(Menu **)(&g_fx_texture_table + level * 4));
     }
-    *(undefined4 *)(&g_fx_texture_table + local_14 * 4) = 0;
+    *(undefined4 *)(&g_fx_texture_table + level * 4) = 0;
   }
   return;
 }
@@ -178,21 +178,21 @@ void fx_detonation_countdown(int ship)
 void fx_free_ship_explosions(void)
 
 {
-  int iVar1;
-  Menu *local_18;
-  int local_14;
+  int explosion;
+  Menu *node;
+  int part;
   
-  for (local_18 = (Menu *)(g_fx_list_a); local_18 != (Menu *)0x0;
-      local_18 = *(Menu **)((int)&local_18->field5_0x6 + 2)) {
-    iVar1 = *(int *)local_18;
-    for (local_14 = 0; local_14 < 6; local_14++) {
-      geoload_free_billboard(*(undefined4 *)(local_14 * 4 + iVar1 + 0x2e8),0);
-      *(undefined4 *)(local_14 * 4 + iVar1 + 0x2e8) = 0;
-      *(undefined4 *)(*(int *)(*(int *)(local_14 * 0x7c + iVar1 + 0x18) + 8) + 0xc) = 0;
-      model_release(*(undefined4 *)(*(int *)(local_14 * 0x7c + iVar1 + 0x18) + 8));
-      mem_free(*(undefined4 *)(local_14 * 0x7c + iVar1 + 0x18),"..\\space\\fx.cpp",0x411);
+  for (node = (Menu *)(g_fx_list_a); node != (Menu *)0x0;
+      node = node->next) {
+    explosion = *(int *)node;
+    for (part = 0; part < 6; part++) {
+      geoload_free_billboard(*(undefined4 *)(part * 4 + explosion + 0x2e8),0);
+      *(undefined4 *)(part * 4 + explosion + 0x2e8) = 0;
+      *(undefined4 *)(*(int *)(*(int *)(part * 0x7c + explosion + 0x18) + 8) + 0xc) = 0;
+      model_release(*(undefined4 *)(*(int *)(part * 0x7c + explosion + 0x18) + 8));
+      mem_free(*(undefined4 *)(part * 0x7c + explosion + 0x18),"..\\space\\fx.cpp",0x411);
     }
-    mem_free(iVar1,"..\\space\\fx.cpp",0x414);
+    mem_free(explosion,"..\\space\\fx.cpp",0x414);
   }
   lists_free(g_fx_list_a,0);
   g_fx_list_a = (undefined4)((Menu *)0x0);
@@ -201,16 +201,16 @@ void fx_free_ship_explosions(void)
 
 /** @brief Runs fx_apply_damage_texture on every part of a ship's model.
  *  @note DOS VA 0x7cddc, 86 bytes. */
-void fx_break_off_all_parts(int param_1)
+void fx_break_off_all_parts(int ship)
 
 {
-  int iStack_18;
-  int local_14;
+  int part;
+  int part_count;
   
-  if (*(int *)(param_1 + 0x11c) != 0) {
-    local_14 = **(int **)(param_1 + 0x11c);
-    for (iStack_18 = 0; iStack_18 < local_14; iStack_18++) {
-      fx_apply_damage_texture(param_1,iStack_18);
+  if (*(int *)(ship + 0x11c) != 0) {
+    part_count = **(int **)(ship + 0x11c);
+    for (part = 0; part < part_count; part++) {
+      fx_apply_damage_texture(ship,part);
     }
   }
   return;
@@ -221,14 +221,14 @@ void fx_break_off_all_parts(int param_1)
 void fx_free_tactics(void)
 
 {
-  uint local_14;
+  uint i;
   
-  for (local_14 = 0; local_14 < *(uint *)g_combat_state; local_14++) {
-    if (*(int *)(&g_combat_state->field_0x10 + local_14 * 4) != 0) {
-      if (*(int *)(*(int *)(&g_combat_state->field_0x10 + local_14 * 4) + 0x550) != 0) {
-        tactics_free(*(undefined4 *)(*(int *)(&g_combat_state->field_0x10 + local_14 * 4) + 0x550)) ;
+  for (i = 0; i < *(uint *)g_combat_state; i++) {
+    if (*(int *)(&g_combat_state->ships + i * 4) != 0) {
+      if (*(int *)(*(int *)(&g_combat_state->ships + i * 4) + 0x550) != 0) {
+        tactics_free(*(undefined4 *)(*(int *)(&g_combat_state->ships + i * 4) + 0x550)) ;
       }
-      *(undefined4 *)(*(int *)(&g_combat_state->field_0x10 + local_14 * 4) + 0x550) = 0;
+      *(undefined4 *)(*(int *)(&g_combat_state->ships + i * 4) + 0x550) = 0;
     }
   }
   exit_reset();
@@ -244,40 +244,40 @@ void fx_free_tactics(void)
 }
 
 /** @brief Changes to an alert level: loads its unit powers, plays its cue, raises shields for level 4 and lights its box. */
-void fx_set_alert_level(int param_1)
+void fx_set_alert_level(int level)
 
 {
-  int iVar1;
-  undefined1 *puVar2;
-  int local_30;
-  signed char local_2c [16];
-  int local_1c;
-  int local_18;
-  signed char local_14 [4];
+  int shield_button;
+  undefined1 *light;
+  int i;
+  signed char file_name [16];
+  int powers;
+  int unit;
+  signed char digits [4];
   
-  if (param_1 >= 0 && param_1 <= 4) {
+  if (level >= 0 && level <= 4) {
     if (g_player_ship != 0) {
-      if (param_1 != g_alert_level) {
-      if (*(int *)(&g_fx_texture_table + param_1 * 4) != 0) {
-        local_1c = *(int *)(&g_fx_texture_table + param_1 * 4);
+      if (level != g_alert_level) {
+      if (*(int *)(&g_fx_texture_table + level * 4) != 0) {
+        powers = *(int *)(&g_fx_texture_table + level * 4);
       }
       else {
-        crt_itoa(param_1,local_14,10);
-        strcpy(local_2c,"level");
-        strcat(local_2c,local_14);
-        strcat(local_2c,".dat");
-        *(undefined4 *)(&g_fx_texture_table + param_1 * 4) = resmgr_load(local_2c,(SCRIPT *)resource_size_unused());
-        if (*(int *)(&g_fx_texture_table + param_1 * 4) == 0) {
+        crt_itoa(level,digits,10);
+        strcpy(file_name,"level");
+        strcat(file_name,digits);
+        strcat(file_name,".dat");
+        *(undefined4 *)(&g_fx_texture_table + level * 4) = resmgr_load(file_name,(SCRIPT *)resource_size_unused());
+        if (*(int *)(&g_fx_texture_table + level * 4) == 0) {
           return;
         }
-        local_1c = *(int *)(&g_fx_texture_table + param_1 * 4);
+        powers = *(int *)(&g_fx_texture_table + level * 4);
       }
-      for (local_30 = 0; local_30 < *(int *)(g_player_ship + 0x24); local_30++) {
-        local_18 = *(int *)(g_player_ship + 0x20) + local_30 * 0x9c;
-        *(undefined4 *)(local_18 + 0x98) = *(undefined4 *)(local_30 * 4 + local_1c);
-        *(undefined4 *)(local_18 + 0x90) = *(undefined4 *)(local_30 * 4 + local_1c);
+      for (i = 0; i < *(int *)(g_player_ship + 0x24); i++) {
+        unit = *(int *)(g_player_ship + 0x20) + i * 0x9c;
+        *(undefined4 *)(unit + 0x98) = *(undefined4 *)(i * 4 + powers);
+        *(undefined4 *)(unit + 0x90) = *(undefined4 *)(i * 4 + powers);
       }
-      switch(param_1) {
+      switch(level) {
       case 0:
         sound_cue_play(0,0);
         break;
@@ -295,29 +295,29 @@ void fx_set_alert_level(int param_1)
         sound_cue_play(4,0);
         break;
       }
-      if ((param_1 < 4)) {
+      if ((level < 4)) {
         g_shields_raised = 0;
         if ((*(*(int **)&g_space_env) == 0)) {
-          iVar1 = *(int *)((*(int **)&g_space_env)[0x12] + 0xa4c);
-          *(undefined1 *)(iVar1 + 1) = 0;
+          shield_button = *(int *)((*(int **)&g_space_env)[0x12] + 0xa4c);
+          *(undefined1 *)(shield_button + 1) = 0;
           if ((g_space_init_mode == 3) && (g_ui_mode == 7)) {
-            panel_button_draw(iVar1);
+            panel_button_draw(shield_button);
           }
               }
       }
     }
     if (*(*(int **)&g_space_env) == 0) {
-      for (local_30 = 0; local_30 < 5; local_30++) {
-        puVar2 = *(undefined1 **)((local_30 + 0x23) * 0x54 + (*(int **)&g_space_env)[0x12] + 0x20);
-        *puVar2 = 0;
+      for (i = 0; i < 5; i++) {
+        light = *(undefined1 **)((i + 0x23) * 0x54 + (*(int **)&g_space_env)[0x12] + 0x20);
+        *light = 0;
       }
-      puVar2 = *(undefined1 **)((param_1 + 0x23) * 0x54 + (*(int **)&g_space_env)[0x12] + 0x20);
-      *puVar2 = 1;
+      light = *(undefined1 **)((level + 0x23) * 0x54 + (*(int **)&g_space_env)[0x12] + 0x20);
+      *light = 1;
       if ((g_space_init_mode == 3) && (g_ui_mode == 7)) {
-        color_box_draw(puVar2);
+        color_box_draw(light);
       }
     }
-    g_alert_level = param_1;
+    g_alert_level = level;
     }
   }
   return;
@@ -325,51 +325,51 @@ void fx_set_alert_level(int param_1)
 
 
 /** @brief Same as fx_set_alert_level without the voice cue. */
-void fx_set_alert_level_quiet(int param_1)
+void fx_set_alert_level_quiet(int level)
 
 {
-  undefined1 *puVar1;
-  int local_30;
-  signed char local_2c [16];
-  int local_1c;
-  int local_18;
-  signed char local_14 [4];
+  undefined1 *light;
+  int i;
+  signed char file_name [16];
+  int powers;
+  int unit;
+  signed char digits [4];
   
-  if (param_1 >= 0 && param_1 <= 4) {
-    if (*(int *)(&g_fx_texture_table + param_1 * 4) != 0) {
-      local_1c = *(int *)(&g_fx_texture_table + param_1 * 4);
+  if (level >= 0 && level <= 4) {
+    if (*(int *)(&g_fx_texture_table + level * 4) != 0) {
+      powers = *(int *)(&g_fx_texture_table + level * 4);
     }
     else {
-      crt_itoa(param_1,local_14,10);
-      strcpy(local_2c,"level");
-      strcat(local_2c,local_14);
-      strcat(local_2c,".dat");
-      *(undefined4 *)(&g_fx_texture_table + param_1 * 4) = resmgr_load(local_2c,(SCRIPT *)resource_size_unused());
-      if (*(int *)(&g_fx_texture_table + param_1 * 4) == 0) {
+      crt_itoa(level,digits,10);
+      strcpy(file_name,"level");
+      strcat(file_name,digits);
+      strcat(file_name,".dat");
+      *(undefined4 *)(&g_fx_texture_table + level * 4) = resmgr_load(file_name,(SCRIPT *)resource_size_unused());
+      if (*(int *)(&g_fx_texture_table + level * 4) == 0) {
         return;
       }
-      local_1c = *(int *)(&g_fx_texture_table + param_1 * 4);
+      powers = *(int *)(&g_fx_texture_table + level * 4);
     }
-    for (local_30 = 0; local_30 < *(int *)(g_player_ship + 0x24); local_30++) {
-      local_18 = *(int *)(g_player_ship + 0x20) + local_30 * 0x9c;
-      *(undefined4 *)(local_18 + 0x98) = *(undefined4 *)(local_30 * 4 + local_1c);
-      *(undefined4 *)(local_18 + 0x90) = *(undefined4 *)(local_30 * 4 + local_1c);
+    for (i = 0; i < *(int *)(g_player_ship + 0x24); i++) {
+      unit = *(int *)(g_player_ship + 0x20) + i * 0x9c;
+      *(undefined4 *)(unit + 0x98) = *(undefined4 *)(i * 4 + powers);
+      *(undefined4 *)(unit + 0x90) = *(undefined4 *)(i * 4 + powers);
     }
-    if ((param_1 == 4) && (!(g_shields_raised))) {
+    if ((level == 4) && (!(g_shields_raised))) {
       fx_raise_shields_full();
     }
     if (*(*(int **)&g_space_env) == 0) {
-      for (local_30 = 0; local_30 < 5; local_30++) {
-        puVar1 = *(undefined1 **)((local_30 + 0x23) * 0x54 + (*(int **)&g_space_env)[0x12] + 0x20);
-        *puVar1 = 0;
+      for (i = 0; i < 5; i++) {
+        light = *(undefined1 **)((i + 0x23) * 0x54 + (*(int **)&g_space_env)[0x12] + 0x20);
+        *light = 0;
       }
-      puVar1 = *(undefined1 **)((param_1 + 0x23) * 0x54 + (*(int **)&g_space_env)[0x12] + 0x20);
-      *puVar1 = 1;
+      light = *(undefined1 **)((level + 0x23) * 0x54 + (*(int **)&g_space_env)[0x12] + 0x20);
+      *light = 1;
       if ((g_space_init_mode == 3) && (g_ui_mode == 7)) {
-        color_box_draw(puVar1);
+        color_box_draw(light);
       }
     }
-    g_alert_level = param_1;
+    g_alert_level = level;
   }
   return;
 }
@@ -382,7 +382,7 @@ void fx_load_space_background(const char *picture_name)
   
   picture = (Menu *)resmgr_load(picture_name,(SCRIPT *)resource_size_unused());
   cpputils_set_palette(picture,0x80,0,(signed char)fractal_no_fade());
-  memcpy(g_frame_buffer,&picture->field_0x300,0x4b000);
+  memcpy(g_frame_buffer,(char *)picture + 0x300,0x4b000);
   resmgr_free(picture);
   return;
 }
@@ -514,58 +514,58 @@ void fx_free_explosions(void)
 }
 
 /** @brief Loads a ship's damaged-hull materials. */
-Damage * fx_load_damage_textures(undefined4 param_1)
+Damage * fx_load_damage_textures(undefined4 file_name)
 
 {
   void *materials;
-  Damage *local_2c;
-  void *pvVar1;
-  int local_1c;
-  size_t local_18;
-  int local_14;
+  Damage *damage;
+  void *buffer;
+  int i;
+  size_t size;
+  int count;
 
-  local_14 = 0;
-  local_1c = sttng3d_file_handle_has(param_1,"rb");
-  if (local_1c == 0) {
+  count = 0;
+  i = sttng3d_file_handle_has(file_name,"rb");
+  if (i == 0) {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n","No damage material file found.\n", "..\\space\\fx.cpp",0x13d);
     return 0;
   }
   else {
-    local_2c = (Damage *)(mem_alloc(0x10,"Damage","..\\space\\fx.cpp",0x141));
-    sttng3d_read(&local_18,4);
-    pvVar1 = mem_alloc(local_18,"tmp","..\\space\\fx.cpp",0x145);
-    if (pvVar1 == (void *)0x0) {
+    damage = (Damage *)(mem_alloc(0x10,"Damage","..\\space\\fx.cpp",0x141));
+    sttng3d_read(&size,4);
+    buffer = mem_alloc(size,"tmp","..\\space\\fx.cpp",0x145);
+    if (buffer == (void *)0x0) {
       mono_print("%s\n","Couldn\'t create buffer for material.\n");
       mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\fx.cpp",0x146);
       sttng_fatal_error(0,"Couldn\'t create buffer for material.\n",config_error_exit_code());
     }
-    sttng3d_read(&local_14,4);
-    sttng3d_read(&local_1c,2);
+    sttng3d_read(&count,4);
+    sttng3d_read(&i,2);
     sttng3d_seek(0x1e,0);
-    sttng3d_read(pvVar1,local_18);
+    sttng3d_read(buffer,size);
     sttng3d_close();
-    materials = pvVar1;
-    *(int *)local_2c = local_14;
-    *(void **)&local_2c->field_0x4 = mem_alloc(local_14 << 2,"GoodTxt","..\\space\\fx.cpp",0x157);
-    *(void **)&local_2c->field_0x8 = mem_alloc(local_14 << 2,"BadTxt","..\\space\\fx.cpp",0x158);
-    *(void **)&local_2c->field_0xc = mem_alloc(local_14 << 2,"TxtPtr","..\\space\\fx.cpp",0x159);
-    for (local_1c = 0; local_1c < local_14; local_1c++) {
-      if (*(signed char *)((int)materials + local_1c * 0x24 + 0x10) != (signed char)'\0') {
-        *(undefined4 **)(*(int *)&local_2c->field_0x4 + local_1c * 4) = texture_load_file((char *)((int)materials + local_1c * 0x24 + 0x10));
-        *(undefined4 *)(*(int *)&local_2c->field_0x8 + local_1c * 4) = 0;
-        *(undefined4 *)(*(int *)&local_2c->field_0xc + local_1c * 4) = 0;
-        mono_print("Texture info:   %d\n", **(undefined4 **)(*(int *)&local_2c->field_0x4 + local_1c * 4));
+    materials = buffer;
+    *(int *)damage = count;
+    *(void **)&damage->good_textures = mem_alloc(count << 2,"GoodTxt","..\\space\\fx.cpp",0x157);
+    *(void **)&damage->bad_textures = mem_alloc(count << 2,"BadTxt","..\\space\\fx.cpp",0x158);
+    *(void **)&damage->texture_pointers = mem_alloc(count << 2,"TxtPtr","..\\space\\fx.cpp",0x159);
+    for (i = 0; i < count; i++) {
+      if (*(signed char *)((int)materials + i * 0x24 + 0x10) != (signed char)'\0') {
+        *(undefined4 **)(*(int *)&damage->good_textures + i * 4) = texture_load_file((char *)((int)materials + i * 0x24 + 0x10));
+        *(undefined4 *)(*(int *)&damage->bad_textures + i * 4) = 0;
+        *(undefined4 *)(*(int *)&damage->texture_pointers + i * 4) = 0;
+        mono_print("Texture info:   %d\n", **(undefined4 **)(*(int *)&damage->good_textures + i * 4));
       }
       else {
-        *(undefined4 *)(*(int *)&local_2c->field_0x4 + local_1c * 4) = 0;
-        *(undefined4 *)(*(int *)&local_2c->field_0x8 + local_1c * 4) = 0;
-        *(undefined4 *)(*(int *)&local_2c->field_0xc + local_1c * 4) = 0;
+        *(undefined4 *)(*(int *)&damage->good_textures + i * 4) = 0;
+        *(undefined4 *)(*(int *)&damage->bad_textures + i * 4) = 0;
+        *(undefined4 *)(*(int *)&damage->texture_pointers + i * 4) = 0;
       }
     }
-    mem_free(pvVar1,"..\\space\\fx.cpp",0x16d);
+    mem_free(buffer,"..\\space\\fx.cpp",0x16d);
     dbgmenu_tools_memory_sanity_check();
   }
-  return local_2c;
+  return damage;
 }
 
 struct FxMaterialPart {
@@ -748,7 +748,7 @@ struct DestructionScriptEvent {
 /** Debris setup, scripted destruction, and shield damage for one destroyed ship. */
 
 /** One entry of a ship's fading material list. */
-struct FadeMaterial { int unknown_00; int level; char unknown_08[0x1c]; };
+struct FadeMaterial { int reserved_00; int level; char reserved_08[0x1c]; };
 
 typedef char CheckShipExplosionSize[sizeof(ShipExplosion) == 0x430 ? 1 : -1];
 
@@ -759,40 +759,40 @@ extern unsigned int destruction_event_state;      /* DOS 0x211581 */
 void *mem_alloc(size_t size, const char *tag, const char *file, int line);
 
 
-struct FxMesh { byte unknown_00[0xc]; struct FadeMaterial *materials; };
-struct FxModelNode { byte unknown_00[4]; unsigned int owner; FxMesh *mesh; };
-struct FxModel { byte unknown_00[0x18]; FxModelNode *node; };
-struct FxShipSystems { byte unknown_00[0xc0]; int event_state[2]; unsigned int events_seen; /* +0xc8 bit per script event */ };
+struct FxMesh { byte reserved_00[0xc]; struct FadeMaterial *materials; };
+struct FxModelNode { byte reserved_00[4]; unsigned int owner; FxMesh *mesh; };
+struct FxModel { byte reserved_00[0x18]; FxModelNode *node; };
+struct FxShipSystems { byte reserved_00[0xc0]; int event_state[2]; unsigned int events_seen; /* +0xc8 bit per script event */ };
 /** A ship of the battle, as far as its destruction needs it. */
 struct FxShip {
-  byte unknown_000[0x18];
+  byte reserved_000[0x18];
   signed char ship_class;        /**< +0x18 2 = the Enterprise's class, 9 = its saucer section [inf] */
-  byte unknown_019[3];
+  byte reserved_019[3];
   int name;                      /**< +0x1c */
   int units;                     /**< +0x20 */
   int destroyed;                 /**< +0x24 */
   unsigned int flags;            /**< +0x28 0x80 = already blown up */
   float size;                    /**< +0x2c */
-  byte unknown_030[0x94];
+  byte reserved_030[0x94];
   FxModel *model;                /**< +0xc4 */
   unsigned int view_flags;       /**< +0xc8 */
   char *object;                  /**< +0xcc the story object, 0 if none */
   int *scripts[16];              /**< +0xd0 by event; 11 = destroyed */
   int fading;                    /**< +0x110 */
-  int unknown_114;
+  int reserved_114;
   int material_count;            /**< +0x118 */
-  byte unknown_11c[0x10];
+  byte reserved_11c[0x10];
   float position[3];             /**< +0x12c */
   float velocity[3];             /**< +0x138 */
-  byte unknown_144[0xc];
+  byte reserved_144[0xc];
   int rotation[3];               /**< +0x150 */
-  byte unknown_15c[0x3ec];
+  byte reserved_15c[0x3ec];
   FxShip *target;                /**< +0x548 */
-  byte unknown_54c[0x18];
+  byte reserved_54c[0x18];
   FxShipSystems *systems;        /**< +0x564 */
-  byte unknown_568[0x240];
+  byte reserved_568[0x240];
   int explode_tick;              /**< +0x7a8 */
-  byte unknown_7ac[0x18];
+  byte reserved_7ac[0x18];
   int cutscene_tick;             /**< +0x7c4 */
 };
 
@@ -878,8 +878,8 @@ void fx_ship_destroyed(FxShip *ship)
             delayed_for_cutscene = '\x01';
           }
           ai_handle_pending_screen();
-          if (((*(unsigned int *)(*(int *)(*(int *)&g_combat_state->field_0xc + 0xcc) + 4) & 0x20) == 0 ? 1 : 0) &&
-            ((*(unsigned *)(*(int *)&g_combat_state->field_0xc + 0x28) & 0x80) == 0 ? 1 : 0) && ship->explode_tick == 0) {
+          if (((*(unsigned int *)(*(int *)(*(int *)&g_combat_state->player + 0xcc) + 4) & 0x20) == 0 ? 1 : 0) &&
+            ((*(unsigned *)(*(int *)&g_combat_state->player + 0x28) & 0x80) == 0 ? 1 : 0) && ship->explode_tick == 0) {
             camera_cut_to(ship,0xc);
             ship->explode_tick = g_game_clock + 0xb5e;
             return;
@@ -897,7 +897,7 @@ void fx_ship_destroyed(FxShip *ship)
     }
     else {
       strcpy(debris_prefix,"generic");
-      model_scale = ship->size / *(float *)(*(int *)&g_combat_state->field_0xc + 0x2c);
+      model_scale = ship->size / *(float *)(*(int *)&g_combat_state->player + 0x2c);
     }
     strcpy(fragment_suffix,".pc1");
     effect = (ShipExplosion *)mem_alloc(sizeof(ShipExplosion),"Debris","..\\space\\fx.cpp",0x29d);
@@ -1113,11 +1113,11 @@ update_effect:
         }
         mem_free(effect->parts[piece].sprite,"..\\space\\fx.cpp",0x3a1);
       }
-      if (*(char **)&g_combat_state->field_0x4 == effect->ship) {
+      if (*(char **)&g_combat_state->target == effect->ship) {
         geoload_cycle_target(1);
       }
       if (*(int *)g_combat_state == 1) {
-        *(undefined4 *)&g_combat_state->field_0x4 = 0;
+        *(undefined4 *)&g_combat_state->target = 0;
         *(undefined4 *)(*(int *)(g_space_env + 0x98) + 0x30) = 0;
         *(undefined4 *)(*(int *)(g_space_env + 0x98) + 0x34) = 0;
         g_space_redraw = 1;
@@ -1164,7 +1164,7 @@ update_effect:
       effect->ship = 0;
       if (ship_role == 2) {
         sounds_fade(2,3);
-        *(undefined4 *)&g_combat_state->field_0xc = 0;
+        *(undefined4 *)&g_combat_state->player = 0;
         g_space_mode = 0x1fe;
         g_reactor_warning_active = 1;
       }
@@ -1229,7 +1229,7 @@ void fx_update_cloak(int ship)
     *(undefined4 *)(ship + 0x110) = 0;
     *(undefined4 *)(ship + 0x7c0) = 0;
     camera_bind_scanner_ship(ship);
-    anim_select_target(*(undefined4 *)&g_combat_state->field_0xc);
+    anim_select_target(*(undefined4 *)&g_combat_state->player);
   }
   part = *(CloakMeshPart **)(*(int *)(*(int *)(*(int *)(ship + 0xc4) + 0x18) + 8) + 0xc);
   for (part_index = 0; part_index < *(int *)(ship + 0x118); part_index++) {
@@ -1300,8 +1300,8 @@ void fx_update_self_destruct(void)
     crt_sprintf(digits, "0%02.05f", (double)secs);
   }
   if ((int)g_game_clock > (int)g_countdown_deadline) {
-    *(byte *)(*(int *)&g_combat_state->field_0xc + 0x2a) |= 8;
-    fx_ship_destroyed(*(undefined4 *)&g_combat_state->field_0xc);
+    *(byte *)(*(int *)&g_combat_state->player + 0x2a) |= 8;
+    fx_ship_destroyed(*(undefined4 *)&g_combat_state->player);
     g_countdown_deadline = 0;
     crt_sprintf(digits, "%08d", 0);
   }

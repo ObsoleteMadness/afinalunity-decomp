@@ -19,15 +19,15 @@ struct CoreDiff;
 
 /** Phaser reactions loaded from p_<id>.bst. */
 struct PhaserData {
-    dword field_00;
-    word field_04;
-    signed char field_06;        /**< +0x06 the full strength: compared bytewise with field_07 by object_perform_action [asm] 0xa97f7 */
-    signed char field_07;        /**< +0x07 compared signed with field_09 by result_reaction [asm] */
-    byte field_08;
-    signed char field_09;        /**< +0x09 */
-    byte field_0a, field_0b;
-    signed char field_0c;        /**< +0x0c signed [asm] 0xa9576 */
-    signed char field_0d, field_0e;   /**< +0x0d signed [asm] 0xa95c3, 0xa96a4 */
+    dword id;
+    word unused_04;
+    signed char max_health;        /**< +0x06 the full strength: compared bytewise with health by object_perform_action [asm] 0xa97f7 */
+    signed char health;        /**< +0x07 compared signed with stun_health by result_reaction [asm] */
+    byte initial_stun_health;
+    signed char stun_health;        /**< +0x09 */
+    byte stunned, unused_0b;
+    signed char gtp_max_setting;        /**< +0x0c signed [asm] 0xa9576 */
+    signed char damage_min_setting, gtp_min_setting;   /**< +0x0d signed [asm] 0xa95c3, 0xa96a4 */
     byte reserved_0f;
     void *entries[3];
     dword deadline_1c, deadline_20;
@@ -38,7 +38,7 @@ union ObjectFlags {
     dword packed;
     struct {
         byte low, high;
-        short field_06;
+        short reserved_06;
     } fields;
 };
 
@@ -48,24 +48,24 @@ struct Object {
     ObjectFlags flags;        /**< +0x04 */
     signed char state;        /**< +0x08 order number of a result, when this record is a result entry; for an object, its phaser state (1 hit, 2 stunned, 3 dead) [asm] 0xab389 */
     byte  _pad09;
-    short f_0a;               /**< +0x0a */
+    short layer;               /**< +0x0a */
     short anim;               /**< +0x0c */
     short spriteId;           /**< +0x0e */
     int   x, y, z;            /**< +0x10 screen position */
     int   universeX, universeY, universeZ;   /**< +0x1c galaxy position */
-    int   f_28, f_2c;         /**< +0x28 */
+    int   unused_28, unused_2c;         /**< +0x28 */
     signed char screen;       /**< +0x30 signed: loaded `mov r,[p+0x2d]; sar r,24` by object_rebuild_presence [asm] */
-    signed char f_31;         /**< +0x31 exit cursor number [inf] 0x37b64 */
-    signed char f_32;         /**< +0x32 >0: an exit; bit 0: walkable [inf] 0x37b64 */
+    signed char exitCursor;         /**< +0x31 exit cursor number [inf] 0x37b64 */
+    signed char exitFlags;         /**< +0x32 >0: an exit; bit 0: walkable [inf] 0x37b64 */
     byte _pad33;
-    int   f_34, f_38;         /**< +0x34 */
-    short f_3c, width, height, _pad42;       /**< +0x3c */
+    int   voiceId, voiceGroup;         /**< +0x34 */
+    short voiceSubgroup, width, height, _pad42;       /**< +0x3c */
     PhaserData *phaser;       /**< +0x44 */
     char  name[20];           /**< +0x48 */
     char  talk[100];          /**< +0x5c */
-    byte  f_c0, f_c1, _padc2[2];
+    byte  unused_c0, unused_c1, _padc2[2];
     dword region;             /**< +0xc4 */
-    char  f_c8;               /**< +0xc8 */
+    char  unused_c8;               /**< +0xc8 */
     signed char walkType;     /**< +0xc9 signed: loaded `mov r,[p+0xc6]; sar r,24` [asm] */
     byte  _padca[2];
     dword transition;         /**< +0xcc */
@@ -75,7 +75,7 @@ struct Object {
     void *entries[4];         /**< +0xd8 the USE, GET, LOOK and TIMER entry lists (EntryList) */
     void *sprite;             /**< +0xe8 */
     int   spriteKind;         /**< +0xec 0 = window sprite, 1 = game sprite, -1 = none */
-    short f_f0;               /**< +0xf0 */
+    short unused_f0;               /**< +0xf0 */
     byte  _padf2[2];
     dword signature;         /**< +0xf4 */
     dword abilities;          /**< +0xf8 what a crew member can do, tested by object_who_can (bits 0x100..0x100000) */
@@ -100,8 +100,8 @@ struct Object {
 /** Indices into WorldObj::lists (object lists from +0x80). */
 enum WorldList {
     L_INVENTORY = 0, L_SHIP_INVENTORY = 1, L_ACTION_SQUARES = 2, L_STUNNED = 3,
-    L_LIST_90 = 4, L_LIST_94 = 5, L_LIST_98 = 6, L_LIST_9C = 7, L_LIST_A0 = 8,
-    L_ORIGINAL_TEAM = 9, L_TIMED = 10, L_LIST_AC = 11
+    L_ON_SCREEN = 4, L_SHIP_VOICED = 5, L_UNUSED_98 = 6, L_SPRITES = 7, L_SCALED = 8,
+    L_ORIGINAL_TEAM = 9, L_TIMED = 10, L_UNUSED_AC = 11
 };
 
 /** The VM's world state block (DOS global 0x2115xx, `g_vmstate`).  [dec] 0xec bytes. */
@@ -113,32 +113,32 @@ struct WorldObj {
     Object *teamLead;         /**< +0x0c */
     Object *selected;         /**< +0x10 */
     void   *phaser_map;       /**< +0x14 */
-    int     field_18;         /**< +0x18 signed: compared with `jg`/`jge` against the phaser data by object_perform_action [asm] */
-    int     field_1c;
-    int     screen, world, f_28, entrance;   /**< +0x20 */
+    int     phaserSetting;         /**< +0x18 signed: compared with `jg`/`jge` against the phaser data by object_perform_action [asm] */
+    int     unused_1c;
+    int     screen, world, nextEntrance, entrance;   /**< +0x20 */
     int     beamScreen, beamWorld, beamEntrance;   /**< +0x30 */
     ScreenStartup startup;    /**< +0x3c the current screen's startup, copied by load_screen (DOS 0xa139a) */
-    byte    field_60;
+    byte    unused_60;
     byte    _pad61[3];
-    dword   field_64;
-    dword   fields_68[3];
+    dword   unused_64;
+    dword   unused_68[3];
     void   *crewAboard;       /**< +0x74 */
     void   *stunnedCrew;      /**< +0x78 */
     void   *awayTeam;         /**< +0x7c */
     void   *lists[12];        /**< +0x80 object lists (WorldList) */
-    void   *list_b0;
-    void   *list_b4;
-    byte    field_b8;
+    void   *beamQueue;
+    void   *unused_b4;
+    byte    unused_b8;
     byte    _padb9[3];
-    Object *object_bc;
-    dword   field_c0, field_c4;
-    dword   fields_c8[2];
+    Object *unused_bc;
+    dword   unused_c0, unused_c4;
+    dword   unused_c8[2];
     short  *screens;          /**< +0xd0 table of the world's screens: short count, then 8-byte entries {?, id, dataIndex} [dec] */
     short  *screenData;       /**< +0xd4 current screen's region table (resource) */
     void   *regionList;       /**< +0xd8 list of visited-screen region flag blocks */
     void   *advice;           /**< +0xdc the world's advice texts (w%03da000.dat), worlds 1-9 only */
     int     adviceLength;     /**< +0xe0 */
-    dword   field_e4;
+    dword   hintLevel;
     void   *textLog;          /**< +0xe8 */
 };
 

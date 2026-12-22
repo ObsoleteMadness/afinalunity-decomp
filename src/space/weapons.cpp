@@ -157,7 +157,7 @@ int vec_to_renderer(...);
 void weapons_fire_torpedo(int firing_ship, char target_lock, int spread);
 void weapons_torpedoes_update(void);
 
-void weapons_draw_star(int param_1,int param_2,undefined4 param_3);
+void weapons_draw_star(int x,int y,undefined4 kind);
 bool texture_ship_is_cloaked(int ship);
 /** Three floats copied as one value. */
 struct Vec3 { float v[3]; };
@@ -290,52 +290,52 @@ void weapons_draw_starfield(Star *stars)
 
 /** @brief Draws a star of one of seven kinds.
  *  @note DOS VA 0x8561c, 620 bytes. */
-void weapons_draw_star(int param_1,int param_2,undefined4 param_3)
+void weapons_draw_star(int x,int y,undefined4 kind)
 
 {
   
-  switch(param_3) {
+  switch(kind) {
   case 2:
-    screen_put_pixel(param_1,param_2,0xa1);
+    screen_put_pixel(x,y,0xa1);
     break;
   case 3:
-    screen_put_pixel(param_1,param_2,0xa9);
+    screen_put_pixel(x,y,0xa9);
     break;
   case 6:
-    screen_put_pixel(param_1,param_2,0x84);
-    screen_put_pixel(param_1 + -1,param_2,0x82);
-    screen_put_pixel(param_1 + 1,param_2,0x82);
+    screen_put_pixel(x,y,0x84);
+    screen_put_pixel(x + -1,y,0x82);
+    screen_put_pixel(x + 1,y,0x82);
     break;
   case 1:
-    screen_put_pixel(param_1,param_2,0x87);
-    screen_put_pixel(param_1 + -1,param_2,0x84);
-    screen_put_pixel(param_1 + 1,param_2,0x84);
-    screen_put_pixel(param_1 + -2,param_2,0x82);
-    screen_put_pixel(param_1 + 2,param_2,0x82);
-    screen_put_pixel(param_1,param_2 + 1,0x82);
-    screen_put_pixel(param_1,param_2 + -1,0x82);
+    screen_put_pixel(x,y,0x87);
+    screen_put_pixel(x + -1,y,0x84);
+    screen_put_pixel(x + 1,y,0x84);
+    screen_put_pixel(x + -2,y,0x82);
+    screen_put_pixel(x + 2,y,0x82);
+    screen_put_pixel(x,y + 1,0x82);
+    screen_put_pixel(x,y + -1,0x82);
     break;
   case 5:
-    screen_put_pixel(param_1,param_2,0x84);
-    screen_put_pixel(param_1 + -1,param_2,0x82);
-    screen_put_pixel(param_1 + 1,param_2,0x82);
-    screen_put_pixel(param_1,param_2 + 1,0x82);
-    screen_put_pixel(param_1,param_2 + -1,0x82);
+    screen_put_pixel(x,y,0x84);
+    screen_put_pixel(x + -1,y,0x82);
+    screen_put_pixel(x + 1,y,0x82);
+    screen_put_pixel(x,y + 1,0x82);
+    screen_put_pixel(x,y + -1,0x82);
     break;
   case 4:
-    screen_put_pixel(param_1,param_2,0x84);
-    screen_put_pixel(param_1 + -1,param_2 + -1,0x82);
-    screen_put_pixel(param_1 + 1,param_2 + -1,0x82);
-    screen_put_pixel(param_1 + -1,param_2 + 1,0x82);
-    screen_put_pixel(param_1 + 1,param_2 + 1,0x82);
+    screen_put_pixel(x,y,0x84);
+    screen_put_pixel(x + -1,y + -1,0x82);
+    screen_put_pixel(x + 1,y + -1,0x82);
+    screen_put_pixel(x + -1,y + 1,0x82);
+    screen_put_pixel(x + 1,y + 1,0x82);
     break;
   case 0:
   default:
     if ((int)crt_rand() > 0xfff) {
-      screen_put_pixel(param_1,param_2,0x84);
+      screen_put_pixel(x,y,0x84);
     }
     else {
-      screen_put_pixel(param_1,param_2,0x87);
+      screen_put_pixel(x,y,0x87);
     }
     break;
   }
@@ -470,20 +470,20 @@ void weapons_load_torpedo(int ship, int anim_file)
 
 /** @brief Cancels a ship's torpedoes and frees their model, animation and texture.
  *  @note DOS VA 0x85d5c, 190 bytes. */
-void weapons_free_torpedo_model(int param_1,int param_2)
+void weapons_free_torpedo_model(int ship,int keep_model)
 
 {
-  weapons_torpedoes_cancel_for(param_1);
-  anim_free(*(undefined4 *)(param_1 + 0x55c));
-  texture_anim_free(*(undefined4 *)(param_1 + 0x560));
-  if (param_2 == 0) {
-    model_release(*(undefined4 *)(*(int *)(*(int *)(param_1 + 0x558) + 0x18) + 8));
+  weapons_torpedoes_cancel_for(ship);
+  anim_free(*(undefined4 *)(ship + 0x55c));
+  texture_anim_free(*(undefined4 *)(ship + 0x560));
+  if (keep_model == 0) {
+    model_release(*(undefined4 *)(*(int *)(*(int *)(ship + 0x558) + 0x18) + 8));
   }
-  mem_free(*(undefined4 *)(*(int *)(param_1 + 0x558) + 0x18),"..\\space\\weapons.cpp",0x1be);
-  mem_free(*(undefined4 *)(param_1 + 0x558),"..\\space\\weapons.cpp",0x1bf);
-  *(undefined4 *)(param_1 + 0x558) = 0;
-  *(undefined4 *)(param_1 + 0x55c) = 0;
-  *(undefined4 *)(param_1 + 0x560) = 0;
+  mem_free(*(undefined4 *)(*(int *)(ship + 0x558) + 0x18),"..\\space\\weapons.cpp",0x1be);
+  mem_free(*(undefined4 *)(ship + 0x558),"..\\space\\weapons.cpp",0x1bf);
+  *(undefined4 *)(ship + 0x558) = 0;
+  *(undefined4 *)(ship + 0x55c) = 0;
+  *(undefined4 *)(ship + 0x560) = 0;
   return;
 }
 
@@ -519,53 +519,53 @@ enum FiringShipFlag {
 };
 /** The fields of a combat ship that a torpedo launch uses. */
 struct FiringShip {
-  byte unknown_000[0x15];
+  byte reserved_000[0x15];
   int class_dword;                     /**< +0x15: ship type in the top byte (2 = the player's) */
-  byte unknown_019[0xb];
+  byte reserved_019[0xb];
   int disabled;                        /**< +0x24 */
   uint flags;                          /**< +0x28: FiringShipFlag */
-  byte unknown_02c[0x9c];
+  byte reserved_02c[0x9c];
   uint camera_flags;                   /**< +0xc8 */
-  byte unknown_0cc[0x44];
+  byte reserved_0cc[0x44];
   int cloak_level;                     /**< +0x110: 0x4000 = fully cloaked */
-  byte unknown_114[0x10];
+  byte reserved_114[0x10];
   char *audio;                         /**< +0x124 */
-  byte unknown_128[4];
+  byte reserved_128[4];
   float position[3];                   /**< +0x12c */
-  byte unknown_138[0x18];
+  byte reserved_138[0x18];
   int yaw, pitch, roll;                /**< +0x150 */
-  byte unknown_15c[0x38];
+  byte reserved_15c[0x38];
   float speed;                         /**< +0x194: negative astern */
-  byte unknown_198[0x3b0];
+  byte reserved_198[0x3b0];
   FiringShip *target;                  /**< +0x548 */
-  byte unknown_54c[0xc];
+  byte reserved_54c[0xc];
   int weapon_model;                    /**< +0x558 */
-  byte unknown_55c[4];
+  byte reserved_55c[4];
   int *torpedo_animation;              /**< +0x560 */
   ShipPowerBlock *power;        /**< +0x564 */
-  byte unknown_568[0x25c];
+  byte reserved_568[0x25c];
   int auto_defense_tick;               /**< +0x7c4 */
-  byte unknown_7c8[0x1c];
+  byte reserved_7c8[0x1c];
   int mission_role;                    /**< +0x7e4 */
 };
 /** The part of a ship's engineering state that holds its torpedo supply. */
 struct ShipPowerBlock {
-  byte unknown_00[0x20];
+  byte reserved_00[0x20];
   LauncherUnits *units;         /**< +0x20 */
-  byte unknown_24[0x7c];
+  byte reserved_24[0x7c];
   int torpedoes;                       /**< +0xa0 */
-  byte unknown_a4[0x1c];
+  byte reserved_a4[0x1c];
   int battle_state;                    /**< +0xc0: 1 attacker, 2 attacked */
 };
 /** Power of the two launcher units in a ship's unit table. */
-struct LauncherUnits { byte unknown_000[0x648]; int fore_power; byte unknown_64c[0x98]; int aft_power; };
+struct LauncherUnits { byte reserved_000[0x648]; int fore_power; byte reserved_64c[0x98]; int aft_power; };
 /** The launcher unit's own stock. */
-struct LauncherSupply { byte unknown_00[0x30]; int supply; };
+struct LauncherSupply { byte reserved_00[0x30]; int supply; };
 /** The player's launcher on the tactical panel (0x30 bytes). */
-struct PlayerLauncher { int selected; int loaded; byte unknown_08[0x24]; LauncherSupply *unit; };
+struct PlayerLauncher { int selected; int loaded; byte reserved_08[0x24]; LauncherSupply *unit; };
 
 #define SHIP_KIND(s) ((s)->class_dword >> 0x18)
-#define COMBAT_PLAYER (*(FiringShip **)&g_combat_state->field_0xc)
+#define COMBAT_PLAYER (*(FiringShip **)&g_combat_state->player)
 #define SPACE_LAUNCHERS (*(PlayerLauncher **)((*(undefined4 *)&g_space_env) + 0x88))
 #define LAUNCH_ABS(x) ((x) > 0.0f ? (x) : -(x))
 /** Distance ahead of the ship at which a torpedo appears: grows with the speed. */
@@ -1177,10 +1177,10 @@ void weapons_fire_phasers(int ship)
   if (*(int *)(ship + 0x15) >> 0x18 == 2) {
     by_player = 1;
     if (*(int *)(*(int *)(ship + 0x548) + 0x15) >> 0x18 == 6) {
-      if (*(int *)(*(int *)&g_combat_state->field_0xc + 0x7c4) == 0) {
-        *(int *)(*(int *)&g_combat_state->field_0xc + 0x7c4) = *(int *)&g_game_clock + (util_random_below(0x369) + 0x5af);
+      if (*(int *)(*(int *)&g_combat_state->player + 0x7c4) == 0) {
+        *(int *)(*(int *)&g_combat_state->player + 0x7c4) = *(int *)&g_game_clock + (util_random_below(0x369) + 0x5af);
       }
-      weapons_fire_phasers(*(int *)(*(int *)&g_combat_state->field_0xc + 0x548));
+      weapons_fire_phasers(*(int *)(*(int *)&g_combat_state->player + 0x548));
     }
   }
   else {
@@ -1506,20 +1506,20 @@ void weapons_fire_beams(int ship)
 
 /** @brief Turns a weapon mount's position with the ship.
  *  @note DOS VA 0x88250, 81 bytes. */
-void weapons_mount_offset(int param_1,undefined4 param_2,int param_3)
+void weapons_mount_offset(int ship,undefined4 out,int mount)
 
 {
-  undefined1 local_40 [48];
+  undefined1 matrix [48];
   
-  euler_to_matrix(*(undefined4 *)(param_1 + 0x150),*(undefined4 *)(param_1 + 0x154), *(undefined4 *)(param_1 + 0x158),local_40);
-  vec_mul_matrix(param_2,param_3 + 0x10,local_40);
+  euler_to_matrix(*(undefined4 *)(ship + 0x150),*(undefined4 *)(ship + 0x154), *(undefined4 *)(ship + 0x158),matrix);
+  vec_mul_matrix(out,mount + 0x10,matrix);
   return;
 }
 
 /** One engineering unit of the ship's list, as far as the weapons use it. */
-struct UnitRecord9c { byte unknown_00[0x9c]; };
+struct UnitRecord9c { byte reserved_00[0x9c]; };
 /** The 3D object drawn for a beam (0x7c bytes). */
-struct PhaserObject { byte unknown_00[0x18]; undefined4 *node; byte unknown_1c[0x60]; };
+struct PhaserObject { byte reserved_00[0x18]; undefined4 *node; byte reserved_1c[0x60]; };
 /** A ship's beam weapon as it is loaded (same record as BeamSlot). */
 struct PhaserSlot {
   PhaserObject *object;
@@ -1527,13 +1527,13 @@ struct PhaserSlot {
   int effect;                    /**< +0x08 */
   UnitRecord9c *unit;            /**< +0x0c */
   Vec3 origin;                   /**< +0x10 */
-  byte unknown_1c[0x20];
+  byte reserved_1c[0x20];
 };
 /** The weapon part of a combat ship (offsets from the ship record). [asm] weapons_load_phasers */
 struct CombatShipWeapons {
-  byte unknown_000[0x564];
+  byte reserved_000[0x564];
   char *body;                    /**< +0x564: owner; its +0x20 is the engineering unit list */
-  byte unknown_568[4];
+  byte reserved_568[4];
   Vec3 hardpoints[3];            /**< +0x56c: where the beams end up on the hull */
   unsigned beam_count;           /**< +0x590 */
   int beams_firing;              /**< +0x594 */
@@ -1544,7 +1544,7 @@ struct CombatShipWeapons {
 /** Load a ship's phasers: copy the hardpoints and beam origins of its type, then make a 3D object for every beam,
  *  bind it to its engineering unit (and gauge for the player's ship), and load the beam animation `anim_name`.
  *  @return 1, or 0 for an unknown ship type. @note [asm] DOS VA 0x882a1, 1273 bytes. */
-undefined1 weapons_load_phasers(int param_1,undefined4 anim_name)
+undefined1 weapons_load_phasers(int ship,undefined4 anim_name)
 {
   undefined4 *node;
   undefined4 *model;
@@ -1560,7 +1560,7 @@ undefined1 weapons_load_phasers(int param_1,undefined4 anim_name)
   origins = 0;
   hardpoint_count = 0;
   beam_count = 0;
-  switch (*(byte *)(param_1 + 0x18)) {
+  switch (*(byte *)(ship + 0x18)) {
     case 0:
       hardpoints = (Vec3 *)&g_phaser_bank_a_primary;
       hardpoint_count = 2;
@@ -1622,24 +1622,24 @@ undefined1 weapons_load_phasers(int param_1,undefined4 anim_name)
   }
   if (hardpoint_count != 0) {
     for (i = 0; i < hardpoint_count; i++) {
-      memcpy(&((CombatShipWeapons *)param_1)->hardpoints[i], &hardpoints[i], sizeof(Vec3));
+      memcpy(&((CombatShipWeapons *)ship)->hardpoints[i], &hardpoints[i], sizeof(Vec3));
     }
   }
   if (beam_count != 0) {
     for (i = 0; i < beam_count; i++) {
-      memcpy(&((CombatShipWeapons *)param_1)->beams[i].origin, &origins[i], sizeof(Vec3));
+      memcpy(&((CombatShipWeapons *)ship)->beams[i].origin, &origins[i], sizeof(Vec3));
     }
   }
-  ((CombatShipWeapons *)param_1)->beam_count = beam_count;
-  if (*(int *)(param_1 + 0x15) >> 0x18 == 2) {
-    unit = *(char **)(((CombatShipWeapons *)param_1)->body + 0x20) + 0x7ec;
+  ((CombatShipWeapons *)ship)->beam_count = beam_count;
+  if (*(int *)(ship + 0x15) >> 0x18 == 2) {
+    unit = *(char **)(((CombatShipWeapons *)ship)->body + 0x20) + 0x7ec;
   }
   else {
-    unit = *(char **)(((CombatShipWeapons *)param_1)->body + 0x20) + 0x4e0;
+    unit = *(char **)(((CombatShipWeapons *)ship)->body + 0x20) + 0x4e0;
   }
-  for (i = 0; i < ((CombatShipWeapons *)param_1)->beam_count; i++) {
-    ((CombatShipWeapons *)param_1)->beams[i].object = (PhaserObject *)mem_alloc(0x7c, "p->obj", "..\\space\\weapons.cpp", 0x7b0);
-    if (((CombatShipWeapons *)param_1)->beams[i].object == 0) {
+  for (i = 0; i < ((CombatShipWeapons *)ship)->beam_count; i++) {
+    ((CombatShipWeapons *)ship)->beams[i].object = (PhaserObject *)mem_alloc(0x7c, "p->obj", "..\\space\\weapons.cpp", 0x7b0);
+    if (((CombatShipWeapons *)ship)->beams[i].object == 0) {
       mono_print("%s\n", "No memory");
       mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\weapons.cpp", 0x7b1);
       sttng_fatal_error(0, "No memory", config_error_exit_code());
@@ -1657,51 +1657,51 @@ undefined1 weapons_load_phasers(int param_1,undefined4 anim_name)
     node[0xd] = 0;
     node[0xe] = 0;
     node[0xf] = (undefined4)model;
-    ((CombatShipWeapons *)param_1)->beams[i].object->node = node;
-    runtime_baacc(((CombatShipWeapons *)param_1)->beams[i].object->node[2], "PHASER.MTL");
-    if (*(int *)(param_1 + 0x15) >> 0x18 == 2) {
-      ((CombatShipWeapons *)param_1)->beams[i].gauge = &g_space_env->gauges[i];
+    ((CombatShipWeapons *)ship)->beams[i].object->node = node;
+    runtime_baacc(((CombatShipWeapons *)ship)->beams[i].object->node[2], "PHASER.MTL");
+    if (*(int *)(ship + 0x15) >> 0x18 == 2) {
+      ((CombatShipWeapons *)ship)->beams[i].gauge = &g_space_env->gauges[i];
     }
     else {
-      ((CombatShipWeapons *)param_1)->beams[i].gauge = 0;
+      ((CombatShipWeapons *)ship)->beams[i].gauge = 0;
     }
-    ((CombatShipWeapons *)param_1)->beams[i].unit = &((UnitRecord9c *)unit)[i];
-    ((CombatShipWeapons *)param_1)->beams[i].effect = 0;
+    ((CombatShipWeapons *)ship)->beams[i].unit = &((UnitRecord9c *)unit)[i];
+    ((CombatShipWeapons *)ship)->beams[i].effect = 0;
   }
-  ((CombatShipWeapons *)param_1)->beam_texture = anim_load(anim_name);
-  if (((CombatShipWeapons *)param_1)->beam_texture == 0) {
+  ((CombatShipWeapons *)ship)->beam_texture = anim_load(anim_name);
+  if (((CombatShipWeapons *)ship)->beam_texture == 0) {
     mono_print("%s\n", "Could not load phaser animation");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\weapons.cpp", 2000);
     sttng_fatal_error(0, "Could not load phaser animation", config_error_exit_code());
   }
-  anim_decompress_frames((undefined4)((CombatShipWeapons *)param_1)->beam_texture, "PHASER");
+  anim_decompress_frames((undefined4)((CombatShipWeapons *)ship)->beam_texture, "PHASER");
   return 1;
 }
 
 /** @brief Frees a ship's phaser beam models, animation and textures.
  *  @note DOS VA 0x8879a, 280 bytes. */
-void weapons_free_phasers(int param_1,int param_2)
+void weapons_free_phasers(int ship,int keep_model)
 
 {
-  uint local_14;
+  uint beam;
   
   dbgmenu_tools_memory_sanity_check();
-  if (*(int *)(param_1 + 0x598) != 0) {
-    anim_free(*(undefined4 *)(param_1 + 0x598));
+  if (*(int *)(ship + 0x598) != 0) {
+    anim_free(*(undefined4 *)(ship + 0x598));
   }
-  *(undefined4 *)(param_1 + 0x598) = 0;
+  *(undefined4 *)(ship + 0x598) = 0;
   dbgmenu_tools_memory_sanity_check();
-  for (local_14 = 0; local_14 < *(uint *)(param_1 + 0x590); local_14++) {
-    if (*(int *)(local_14 * 0x3c + param_1 + 0x5a4) != 0) {
-      texture_anim_free(*(undefined4 *)(local_14 * 0x3c + param_1 + 0x5a4));
-      *(undefined4 *)(local_14 * 0x3c + param_1 + 0x5a4) = 0;
+  for (beam = 0; beam < *(uint *)(ship + 0x590); beam++) {
+    if (*(int *)(beam * 0x3c + ship + 0x5a4) != 0) {
+      texture_anim_free(*(undefined4 *)(beam * 0x3c + ship + 0x5a4));
+      *(undefined4 *)(beam * 0x3c + ship + 0x5a4) = 0;
     }
-    *(undefined4 *)(local_14 * 0x3c + param_1 + 0x5a0) = 0;
-    if (param_2 == 0) {
-      model_release(*(undefined4 *)(*(int *)(*(int *)(local_14 * 0x3c + param_1 + 0x59c) + 0x18) + 8) );
+    *(undefined4 *)(beam * 0x3c + ship + 0x5a0) = 0;
+    if (keep_model == 0) {
+      model_release(*(undefined4 *)(*(int *)(*(int *)(beam * 0x3c + ship + 0x59c) + 0x18) + 8) );
     }
-    mem_free(*(undefined4 *)(*(int *)(local_14 * 0x3c + param_1 + 0x59c) + 0x18), "..\\space\\weapons.cpp",0x7fb);
-    mem_free(*(undefined4 *)(local_14 * 0x3c + param_1 + 0x59c),"..\\space\\weapons.cpp",0x7fc);
+    mem_free(*(undefined4 *)(*(int *)(beam * 0x3c + ship + 0x59c) + 0x18), "..\\space\\weapons.cpp",0x7fb);
+    mem_free(*(undefined4 *)(beam * 0x3c + ship + 0x59c),"..\\space\\weapons.cpp",0x7fc);
   }
   return;
 }

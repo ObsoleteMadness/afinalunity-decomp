@@ -58,7 +58,7 @@ void fractal_plasma(int planet)
 /** A planet class (0x14 bytes, table at 0x15b0f0, indexed by seed >> 8). */
 struct PlanetClass {
   short detail;            /**< palette: below 8000 a preset (g_planet_palettes), 8000 the hue ramp, else random */
-  char unknown2;
+  char reserved_02;
   char kind;               /**< +3: 's', 'm', 'b', 'a', 'y', 'c' or 'n': which generator draws the surface */
   double scale;            /**< +4: height scale (x 3.5) */
   unsigned short hue_from; /**< +0xc: palette ramp start hue (0..240, 40 a sextant) */
@@ -1043,30 +1043,30 @@ void fractal_alloc_surface(int planet)
  *  @note DOS VA 0x5afc1, 61 bytes.
  *  @note Merged from the DOS and Mac builds (control flow 97% identical).
  */
-void fractal_free_buffer(int param_1)
+void fractal_free_buffer(int globe)
 
 {
-  if (*(int *)(param_1 + 0x14) != 0) {
-    mem_free(*(undefined4 *)(param_1 + 0x14),"..\\astro\\fractal.cpp",0x8cf);
-    *(undefined4 *)(param_1 + 0x14) = 0;
+  if (*(int *)(globe + 0x14) != 0) {
+    mem_free(*(undefined4 *)(globe + 0x14),"..\\astro\\fractal.cpp",0x8cf);
+    *(undefined4 *)(globe + 0x14) = 0;
   }
   return;
 }
 
 /** @brief Returns the finished picture inside the work buffer (+0xa804).
  *  @note DOS VA 0x5affe, 36 bytes. */
-int fractal_image_pixels(int param_1)
+int fractal_image_pixels(int globe)
 
 {
-  return *(int *)(param_1 + 0x14) + 0xa804;
+  return *(int *)(globe + 0x14) + 0xa804;
 }
 
 /** @brief Adds an amount to the globe's rotation.
  *  @note DOS VA 0x5b022, 27 bytes. */
-void fractal_advance_rotation(int param_1,short param_2)
+void fractal_advance_rotation(int globe,short amount)
 
 {
-  *(short *)(param_1 + 0xe) = *(short *)(param_1 + 0xe) + param_2;
+  *(short *)(globe + 0xe) = *(short *)(globe + 0xe) + amount;
   return;
 }
 

@@ -24,13 +24,13 @@ extern char *g_text_dorsal_fore;  /**< DOS 0x167f3c */
 /** The ships of the running combat. */
 struct SpaceShipList {
   uint count;
-  uint field_0x4[3];
+  uint reserved_04[3];
   int ships[8];                     /* +0x10 */
 };
 /** The ring of scanner messages of one ship (0x30c bytes). [asm] 0x92bc8 */
 struct ScannerMessages {
   char text[15][51];
-  char field_0x2fd[7];
+  char reserved_2fd[7];
   int next;                         /* +0x304: line written next */
   int first;                        /* +0x308: oldest line */
 };
@@ -157,8 +157,8 @@ void scanner_draw_readout(int view)
   screen_select_font(0);
   screen_set_text_colors(0xad,0);
   if (view == 0) {
-    target = *(int *)&g_combat_state->field_0xc;
-    other = *(int *)&g_combat_state->field_0x4;
+    target = *(int *)&g_combat_state->player;
+    other = *(int *)&g_combat_state->target;
     gauge = g_scanner_ship_a;
     if (target == 0 || gauge == 0 || *(int *)(target + 0x564) == 0) {
       memset(&g_scanner_line_cur,0,0x21);
@@ -171,11 +171,11 @@ void scanner_draw_readout(int view)
     scanner_draw_text_cell(rows + 0xa0,(Menu *)(&g_text_chodak_warship)[*(int *)(target + 0x15) >> 0x18],0);
   }
   else {
-    target = *(int *)&g_combat_state->field_0x4;
-    other = *(int *)&g_combat_state->field_0xc;
+    target = *(int *)&g_combat_state->target;
+    other = *(int *)&g_combat_state->player;
     gauge = g_scanner_ship_b;
     if (target == 0 || gauge == 0 || *(int *)(target + 0x564) == 0 || texture_ship_is_cloaked(target) || *(int *)(target + 0x24) != 0 ||
-        (((bool)(*(int *)(*(int *)&g_combat_state->field_0xc + 0x2a) & 0x80)) ? 1 : 0)) {
+        (((bool)(*(int *)(*(int *)&g_combat_state->player + 0x2a) & 0x80)) ? 1 : 0)) {
       memset(&g_scanner_line_cur,0,0x21);
       memcpy(&g_scanner_line_prev,&g_scanner_line_cur,0x21);
       cpputils_show_palette();
@@ -203,7 +203,7 @@ void scanner_draw_readout(int view)
       screen_draw_string(0x140,0x1a6,(Menu *)text);
       screen_mark_dirty(0x102,0x1a6,0x17c,0x1ae);
     }
-    if (((bool)(*(int *)(*(int *)&g_combat_state->field_0xc + 0x2b) & 1)) ? 1 : 0) {
+    if (((bool)(*(int *)(*(int *)&g_combat_state->player + 0x2b) & 1)) ? 1 : 0) {
       memset(&system_gauges[18],0,0x38);
     }
   }
@@ -277,25 +277,25 @@ void scanner_draw_readout(int view)
 /** A ship as the scanner reads it: only the fields used here have names. */
 struct ScannerUnit;
 struct ScannerShip {
-  byte unknown_000[0x20];
+  byte reserved_000[0x20];
   ScannerUnit *units;               /**< +0x20 its engineering units */
   int destroyed;                    /**< +0x24 */
-  byte unknown_028[0x128];
+  byte reserved_028[0x128];
   int mark;                         /**< +0x150 heading angles */
   int bearing;                      /**< +0x154 */
-  byte unknown_158[0x3c];
+  byte reserved_158[0x3c];
   float speed;                      /**< +0x194 */
 };
 /** One engineering unit of a ship (0x9c bytes). */
 struct ScannerUnit {
-  byte unknown_00[0x30];
+  byte reserved_00[0x30];
   int power;                        /**< +0x30 */
-  byte unknown_34[0x2c];
+  byte reserved_34[0x2c];
   int damage;                       /**< +0x60 */
-  byte unknown_64[0x38];
+  byte reserved_64[0x38];
 };
-#define SCANNER_TARGET (*(ScannerShip **)&g_combat_state->field_0x4)
-#define SCANNER_OWN    (*(ScannerShip **)&g_combat_state->field_0xc)
+#define SCANNER_TARGET (*(ScannerShip **)&g_combat_state->target)
+#define SCANNER_OWN    (*(ScannerShip **)&g_combat_state->player)
 
 /** @brief Draws the tactical screen's shield lamps and buttons (when they are active), then the scanner rows of our ship:
  *  the energy of the shield facing the target, heading, mark and speed.
@@ -425,68 +425,68 @@ void scanner_add_message(int ship,char *text)
   }
 }
 
-void scanner_set_flag(int param_1)
+void scanner_set_flag(int bit)
 
 {
-  *(uint *)&g_scanner_flags |= 1 << param_1;
+  *(uint *)&g_scanner_flags |= 1 << bit;
 }
 
-void scanner_clear_flag(int param_1)
+void scanner_clear_flag(int bit)
 
 {
-  *(uint *)&g_scanner_flags &= ~(1 << param_1);
+  *(uint *)&g_scanner_flags &= ~(1 << bit);
 }
 
 /** @brief Draws the last three messages of a ship and scrolls them on. */
-void scanner_draw_messages(int param_1)
+void scanner_draw_messages(int ship_index)
 
 {
-  int local_20;
-  int local_1c;
-  int local_18;
-  int local_14;
+  int wait;
+  int queue;
+  int previous;
+  int before_previous;
 
   if (g_scanner_msg_queue != 0) {
-    local_1c = g_scanner_msg_queue + param_1 * 0x30c;
-    local_18 = *(int *)(local_1c + 0x308) + -1;
-    local_14 = *(int *)(local_1c + 0x308) + -2;
-    if (local_18 < 0) {
-      local_18 += 0xf;
+    queue = g_scanner_msg_queue + ship_index * 0x30c;
+    previous = *(int *)(queue + 0x308) + -1;
+    before_previous = *(int *)(queue + 0x308) + -2;
+    if (previous < 0) {
+      previous += 0xf;
     }
-    if (local_14 < 0) {
-      local_14 += 0xf;
+    if (before_previous < 0) {
+      before_previous += 0xf;
     }
     screen_mark_dirty(0x82,0x1b8,0x17f,0x1da);
     cpputils_fill_rect(0x82,0x1b8,0x17f,0x1da,0);
-    if (*(signed char *)(*(int *)(local_1c + 0x308) * 0x33 + local_1c) != (signed char)'\0') {
-      screen_draw_string(0x82,0x1d0,(Menu *)(*(int *)(local_1c + 0x308) * 0x33 + local_1c));
+    if (*(signed char *)(*(int *)(queue + 0x308) * 0x33 + queue) != (signed char)'\0') {
+      screen_draw_string(0x82,0x1d0,(Menu *)(*(int *)(queue + 0x308) * 0x33 + queue));
     }
-    if (*(signed char *)(local_18 * 0x33 + local_1c) != (signed char)'\0') {
-      screen_draw_string(0x82,0x1c4,(Menu *)(local_18 * 0x33 + local_1c));
+    if (*(signed char *)(previous * 0x33 + queue) != (signed char)'\0') {
+      screen_draw_string(0x82,0x1c4,(Menu *)(previous * 0x33 + queue));
     }
-    if (*(signed char *)(local_14 * 0x33 + local_1c) != (signed char)'\0') {
-      screen_draw_string(0x82,0x1b8,(Menu *)(local_14 * 0x33 + local_1c));
+    if (*(signed char *)(before_previous * 0x33 + queue) != (signed char)'\0') {
+      screen_draw_string(0x82,0x1b8,(Menu *)(before_previous * 0x33 + queue));
     }
-    if ((int)(*(int *)(local_1c + 0x300) - g_game_clock) > 0) {
-      local_20 = *(int *)(local_1c + 0x300) - g_game_clock;
+    if ((int)(*(int *)(queue + 0x300) - g_game_clock) > 0) {
+      wait = *(int *)(queue + 0x300) - g_game_clock;
     }
     else {
-      local_20 = -(*(int *)(local_1c + 0x300) - g_game_clock);
+      wait = -(*(int *)(queue + 0x300) - g_game_clock);
     }
-    if (0x8868 < local_20) {
-      *(int *)(local_1c + 0x300) = g_game_clock;
+    if (0x8868 < wait) {
+      *(int *)(queue + 0x300) = g_game_clock;
     }
-    if ((int)g_game_clock > *(int *)(local_1c + 0x300)) {
-      *(int *)(local_1c + 0x308) = *(int *)(local_1c + 0x308) + 1;
-      if ((((*(int *)(local_1c + 0x308) == 0xf) && (*(int *)(local_1c + 0x304) == 0)) || (*(int *)(local_1c + 0x308) == *(int *)(local_1c + 0x304)))) {
-        *(int *)(local_1c + 0x308) = *(int *)(local_1c + 0x308) + -1;
-        if ((*(int *)(local_1c + 0x308) < 0)) {
-          *(int *)(local_1c + 0x308) = *(int *)(local_1c + 0x308) + 0xf;
+    if ((int)g_game_clock > *(int *)(queue + 0x300)) {
+      *(int *)(queue + 0x308) = *(int *)(queue + 0x308) + 1;
+      if ((((*(int *)(queue + 0x308) == 0xf) && (*(int *)(queue + 0x304) == 0)) || (*(int *)(queue + 0x308) == *(int *)(queue + 0x304)))) {
+        *(int *)(queue + 0x308) = *(int *)(queue + 0x308) + -1;
+        if ((*(int *)(queue + 0x308) < 0)) {
+          *(int *)(queue + 0x308) = *(int *)(queue + 0x308) + 0xf;
         }
       }
-      *(int *)(local_1c + 0x300) = g_game_clock + 0x48;
-      if (*(int *)(local_1c + 0x308) >= 0xf) {
-        *(int *)(local_1c + 0x308) = *(int *)(local_1c + 0x308) + -0xf;
+      *(int *)(queue + 0x300) = g_game_clock + 0x48;
+      if (*(int *)(queue + 0x308) >= 0xf) {
+        *(int *)(queue + 0x308) = *(int *)(queue + 0x308) + -0xf;
       }
     }
   }
@@ -495,15 +495,15 @@ void scanner_draw_messages(int param_1)
 
 /** @brief Draws a number in a table cell.
  *  @note DOS VA 0x92ec0, 163 bytes. */
-void scanner_draw_number_cell(int *param_1,undefined4 param_2,undefined4 param_3)
+void scanner_draw_number_cell(int *cell,undefined4 value,undefined4 color)
 
 {
-  crt_sprintf(param_1[4],"%d",param_2);
-  cpputils_fill_rect(*param_1 + 1,param_1[1] + 1,param_1[2],param_1[3],param_3);
-  if (param_1[4] != 0) {
-    screen_draw_string(*param_1 + 1,param_1[1] + 2,(Menu *)param_1[4]);
+  crt_sprintf(cell[4],"%d",value);
+  cpputils_fill_rect(*cell + 1,cell[1] + 1,cell[2],cell[3],color);
+  if (cell[4] != 0) {
+    screen_draw_string(*cell + 1,cell[1] + 2,(Menu *)cell[4]);
   }
-  screen_mark_dirty(*param_1 + 1,param_1[1] + 2,param_1[2] + 1,param_1[3] + 2);
+  screen_mark_dirty(*cell + 1,cell[1] + 2,cell[2] + 1,cell[3] + 2);
   return;
 }
 
@@ -512,14 +512,14 @@ void scanner_draw_number_cell(int *param_1,undefined4 param_2,undefined4 param_3
  *  @note DOS VA 0x92f63, 134 bytes.
  *  @note Merged from the DOS and Mac builds (control flow 94% identical). Mac call -> DOS call: compat_mac_19a068 -> screen_mark_dirty, inflate_1874fc -> screen_draw_string.
  */
-void scanner_draw_text_cell(int *param_1,Menu *param_2,undefined4 param_3)
+void scanner_draw_text_cell(int *cell,Menu *text,undefined4 color)
 
 {
-  cpputils_fill_rect(*param_1 + 1,param_1[1] + 1,param_1[2],param_1[3],param_3);
-  if (param_2 != (Menu *)0x0) {
-    screen_draw_string(*param_1 + 1,param_1[1] + 2,param_2);
+  cpputils_fill_rect(*cell + 1,cell[1] + 1,cell[2],cell[3],color);
+  if (text != (Menu *)0x0) {
+    screen_draw_string(*cell + 1,cell[1] + 2,text);
   }
-  screen_mark_dirty(*param_1 + 1,param_1[1] + 2,param_1[2] + 1,param_1[3] + 2);
+  screen_mark_dirty(*cell + 1,cell[1] + 2,cell[2] + 1,cell[3] + 2);
   return;
 }
 
@@ -528,24 +528,24 @@ void scanner_draw_text_cell(int *param_1,Menu *param_2,undefined4 param_3)
 uint scanner_show_target_side(void)
 
 {
-  int local_1c;
-  undefined4 local_18;
-  uint uVar1;
+  int target_position;
+  undefined4 player;
+  uint side;
   
-  local_1c = 0;
-  local_18 = 0;
-  uVar1 = 0;
-  if (*(int *)&g_combat_state->field_0x4 != 0) {
-    local_1c = *(int *)&g_combat_state->field_0x4 + 300;
+  target_position = 0;
+  player = 0;
+  side = 0;
+  if (*(int *)&g_combat_state->target != 0) {
+    target_position = *(int *)&g_combat_state->target + 300;
   }
-  if (*(int *)&g_combat_state->field_0xc != 0) {
-    local_18 = *(undefined4 *)&g_combat_state->field_0xc;
+  if (*(int *)&g_combat_state->player != 0) {
+    player = *(undefined4 *)&g_combat_state->player;
   }
-  uVar1 = texture_ship_side_of_point(local_18,local_1c);
-  if (g_scanner_last_value != uVar1) {
-    mono_print("<%d>\n",uVar1);
+  side = texture_ship_side_of_point(player,target_position);
+  if (g_scanner_last_value != side) {
+    mono_print("<%d>\n",side);
   }
-  g_scanner_last_value = uVar1;
+  g_scanner_last_value = side;
   *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x3c) = 2;
   *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x7c) = 2;
   *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0xbc) = 2;
@@ -554,7 +554,7 @@ uint scanner_show_target_side(void)
   *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x17c) = 2;
   *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x1bc) = 2;
   *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x1fc) = 2;
-  switch(uVar1) {
+  switch(side) {
   case 0:
     *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x3c) = 0;
     *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0xbc) = 0;
@@ -588,7 +588,7 @@ uint scanner_show_target_side(void)
     *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x1fc) = 0;
     break;
   }
-  return uVar1;
+  return side;
 }
 
 /** @brief Queues every ship's scan text, line by line, as scanner messages.
@@ -626,7 +626,7 @@ void scanner_queue_ship_texts(void)
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x933cd, 351 bytes. */
-void scanner_bearing_to_ship(int param_1,int param_2,int *param_3,int *param_4)
+void scanner_bearing_to_ship(int from_ship,int to_ship,int *out_heading,int *out_pitch)
 
 {
   float r2[3];
@@ -637,8 +637,8 @@ void scanner_bearing_to_ship(int param_1,int param_2,int *param_3,int *param_4)
   float *pos2;
   float *pos1;
 
-  pos1 = (float *)(param_1 + 300);
-  pos2 = (float *)(param_2 + 300);
+  pos1 = (float *)(from_ship + 300);
+  pos2 = (float *)(to_ship + 300);
   a[0] = pos2[0] - pos1[0];
   a[1] = pos1[2] - pos2[2];
   a[2] = pos2[1] - pos1[1];
@@ -651,19 +651,19 @@ void scanner_bearing_to_ship(int param_1,int param_2,int *param_3,int *param_4)
   a[0] = r1[0];
   a[2] = r1[2];
   a[1] = 0.0;
-  *param_3 = angle_atan2(r1[0],r1[2]);
-  if (0x2000 < *param_3) {
-    *param_3 = *param_3 + -0x4000;
+  *out_heading = angle_atan2(r1[0],r1[2]);
+  if (0x2000 < *out_heading) {
+    *out_heading = *out_heading + -0x4000;
   }
-  if (*param_3 < 0) {
-    *param_3 = *param_3 + 0x4000;
+  if (*out_heading < 0) {
+    *out_heading = *out_heading + 0x4000;
   }
-  *param_4 = angle_atan2(-r1[1],vec_length(a));
-  if (0x2000 < *param_4) {
-    *param_4 = *param_4 + -0x4000;
+  *out_pitch = angle_atan2(-r1[1],vec_length(a));
+  if (0x2000 < *out_pitch) {
+    *out_pitch = *out_pitch + -0x4000;
   }
-  if (*param_4 < 0) {
-    *param_4 = *param_4 + 0x4000;
+  if (*out_pitch < 0) {
+    *out_pitch = *out_pitch + 0x4000;
   }
   return;
 }
@@ -671,12 +671,12 @@ void scanner_bearing_to_ship(int param_1,int param_2,int *param_3,int *param_4)
 /** @brief (not yet identified)
  *  @note Mac TrekGame.ppc: 0x14e478.
  *  @note DOS VA 0x93538, 150 bytes. */
-uint scanner_grid_cell_class(undefined4 param_1,int param_2)
+uint scanner_grid_cell_class(undefined4 ship,int other_ship)
 
 {
   int idx;
 
-  idx = texture_ship_side_of_point(param_1,param_2 + 300);
+  idx = texture_ship_side_of_point(ship,other_ship + 300);
   if ((idx < 0) || (7 < idx)) {
     return 0;
   }
@@ -700,12 +700,12 @@ uint scanner_grid_cell_class(undefined4 param_1,int param_2)
 
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
  *  @note DOS VA 0x935f0, 82 bytes. */
-undefined4 scanner_grid_cell_value(undefined4 param_1,int param_2)
+undefined4 scanner_grid_cell_value(undefined4 ship,int other_ship)
 
 {
   int idx;
 
-  idx = texture_ship_side_of_point(param_1,param_2 + 300);
+  idx = texture_ship_side_of_point(ship,other_ship + 300);
   if ((idx < 0) || (7 < idx)) {
     return 0;
   }

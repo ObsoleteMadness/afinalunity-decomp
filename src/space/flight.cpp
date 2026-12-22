@@ -423,8 +423,8 @@ void flight_combined_reactor_output(int ship)
   delete spr3;
   delete spr2;
   delete spr1;
-  if (*(int *)&g_combat_state->field_0x38 != 0) {
-    g_vmstate->teamLead = *(Object **)&g_combat_state->field_0x38;
+  if (*(int *)&g_combat_state->marker_20000 != 0) {
+    g_vmstate->teamLead = *(Object **)&g_combat_state->marker_20000;
   }
   {
     FlightVec3 warpOffset;

@@ -41,24 +41,24 @@ bool tactics_when_story(void);
 
 /** @brief Frees a ship's tactics with its stacks and script.
  *  @note DOS VA 0x7cf24, 187 bytes. */
-void tactics_free(int param_1)
+void tactics_free(int tactics)
 
 {
-  uint local_14;
+  uint i;
   
-  if (*(int *)(param_1 + 0x6c) != 0) {
-    lists_free(*(Menu **)(param_1 + 0x6c),0);
+  if (*(int *)(tactics + 0x6c) != 0) {
+    lists_free(*(Menu **)(tactics + 0x6c),0);
   }
-  *(undefined4 *)(param_1 + 0x6c) = 0;
-  for (local_14 = 0; local_14 <= *(uint *)(param_1 + 0x54); local_14++) {
-    lists_free(*(Menu **)(local_14 * 4 + param_1 + 0x2c),0);
-    *(undefined4 *)(local_14 * 4 + param_1 + 0x2c) = 0;
+  *(undefined4 *)(tactics + 0x6c) = 0;
+  for (i = 0; i <= *(uint *)(tactics + 0x54); i++) {
+    lists_free(*(Menu **)(i * 4 + tactics + 0x2c),0);
+    *(undefined4 *)(i * 4 + tactics + 0x2c) = 0;
   }
-  if (*(signed char *)(param_1 + 0x18) == (signed char)'\0') {
-    mem_free(*(undefined4 *)(param_1 + 4),"..\\space\\tactics.cpp",0x1e6);
+  if (*(signed char *)(tactics + 0x18) == (signed char)'\0') {
+    mem_free(*(undefined4 *)(tactics + 4),"..\\space\\tactics.cpp",0x1e6);
   }
-  *(undefined4 *)(param_1 + 0x10) = 0;
-  mem_free(param_1,"..\\space\\tactics.cpp",0x1ea);
+  *(undefined4 *)(tactics + 0x10) = 0;
+  mem_free(tactics,"..\\space\\tactics.cpp",0x1ea);
   return;
 }
 
@@ -86,17 +86,17 @@ void tactics_attach(int entity, char *name)
 
 /** @brief Removes a ship's tactics.
  *  @note DOS VA 0x7d070, 81 bytes. */
-void tactics_detach(int param_1)
+void tactics_detach(int ship)
 
 {
-  if (param_1 == 0) {
+  if (ship == 0) {
     mono_print("Cannot dettach a tactic from a NULL entity.\n");
   }
   else {
-    if (*(int *)(param_1 + 0x550) != 0) {
-      tactics_free(*(undefined4 *)(param_1 + 0x550));
+    if (*(int *)(ship + 0x550) != 0) {
+      tactics_free(*(undefined4 *)(ship + 0x550));
     }
-    *(undefined4 *)(param_1 + 0x550) = 0;
+    *(undefined4 *)(ship + 0x550) = 0;
   }
   return;
 }
@@ -212,12 +212,12 @@ void tactics_run(int script)
 }
 
 /** @brief Restarts the tactics at the delegation page (kernel page). */
-void tactics_delegate(int param_1)
+void tactics_delegate(int tactics)
 
 {
-  if (*(int *)(param_1 + 0x14) != 0) {
-    *(undefined4 *)(param_1 + 0xc) = *(undefined4 *)(param_1 + 0x14);
-    *(undefined4 *)(param_1 + 0x58) = 1;
+  if (*(int *)(tactics + 0x14) != 0) {
+    *(undefined4 *)(tactics + 0xc) = *(undefined4 *)(tactics + 0x14);
+    *(undefined4 *)(tactics + 0x58) = 1;
   }
   else {
     mono_print("No kernel page for delegation\n");
@@ -557,28 +557,28 @@ void tactics_push_return(int script)
 /** @brief Empties the tactics stacks and returns to the first page.
  *  @note Mac TrekGame.ppc: 0x154dec.
  *  @note DOS VA 0x7e149, 197 bytes. */
-void tactics_reset(int param_1)
+void tactics_reset(int tactics)
 
 {
-  undefined4 *local_1c;
-  undefined4 local_18;
-  int local_14;
+  undefined4 *node;
+  undefined4 first_page;
+  int i;
   
-  if ((param_1 != 0) && (*(int *)(param_1 + 0x6c) != 0)) {
-    for (local_14 = 0; local_14 < 10; local_14++) {
-      if (*(int *)(local_14 * 4 + param_1 + 0x2c) != 0) {
-        lists_free(*(Menu **)(local_14 * 4 + param_1 + 0x2c),0);
-        *(undefined4 *)(local_14 * 4 + param_1 + 0x2c) = 0;
+  if ((tactics != 0) && (*(int *)(tactics + 0x6c) != 0)) {
+    for (i = 0; i < 10; i++) {
+      if (*(int *)(i * 4 + tactics + 0x2c) != 0) {
+        lists_free(*(Menu **)(i * 4 + tactics + 0x2c),0);
+        *(undefined4 *)(i * 4 + tactics + 0x2c) = 0;
       }
     }
-    *(undefined4 *)(param_1 + 0x54) = 0;
-    for (local_1c = *(undefined4 **)(param_1 + 0x6c); local_1c[2] != 0;
-        local_1c = (undefined4 *)local_1c[2]) {
+    *(undefined4 *)(tactics + 0x54) = 0;
+    for (node = *(undefined4 **)(tactics + 0x6c); node[2] != 0;
+        node = (undefined4 *)node[2]) {
     }
-    local_18 = *local_1c;
-    lists_free(*(Menu **)(param_1 + 0x6c),0);
-    *(undefined4 *)(param_1 + 0x6c) = 0;
-    *(undefined4 *)(param_1 + 0xc) = local_18;
+    first_page = *node;
+    lists_free(*(Menu **)(tactics + 0x6c),0);
+    *(undefined4 *)(tactics + 0x6c) = 0;
+    *(undefined4 *)(tactics + 0xc) = first_page;
   }
   return;
 }
@@ -675,23 +675,23 @@ void tactics_do_idle(int script)
 
 /** @brief Runs a branch chosen from the tactics menu; type 0x21 also pushes the return address.
  *  @note DOS VA 0x7e500, 209 bytes. */
-void tactics_do_user_branch(int param_1,int *param_2)
+void tactics_do_user_branch(int tactics,int *branch)
 
 {
   if ((*(undefined4 *)&g_tactic_trace) != 0) {
     mono_print("TACTIC> User Branch!\n");
-    mono_print("TACTIC> type    = %d\n",*param_2);
-    mono_print("TACTIC> len     = %d\n",param_2[3]);
-    mono_print("TACTIC> offset  = %d\n",param_2[2]);
-    mono_print("TACTIC> pagenum = %d\n",param_2[1]);
-    mono_print("TACTIC> message = %s\n",param_2 + 4);
+    mono_print("TACTIC> type    = %d\n",*branch);
+    mono_print("TACTIC> len     = %d\n",branch[3]);
+    mono_print("TACTIC> offset  = %d\n",branch[2]);
+    mono_print("TACTIC> pagenum = %d\n",branch[1]);
+    mono_print("TACTIC> message = %s\n",branch + 4);
   }
-  mono_print("branch: %s\n",param_2 + 4);
-  if (*param_2 == 0x21) {
-    tactics_push_return(param_1);
+  mono_print("branch: %s\n",branch + 4);
+  if (*branch == 0x21) {
+    tactics_push_return(tactics);
   }
-  *(int *)(param_1 + 0xc) = *(int *)(param_1 + 4) + param_2[2];
-  *(undefined4 *)(param_1 + 0x58) = 1;
+  *(int *)(tactics + 0xc) = *(int *)(tactics + 4) + branch[2];
+  *(undefined4 *)(tactics + 0x58) = 1;
   return;
 }
 
@@ -732,27 +732,27 @@ void tactics_do_return(int script)
 }
 
 /** @brief Tactics action: goes back to the previous event queue. */
-void tactics_do_pop(int param_1)
+void tactics_do_pop(int tactics)
 
 {
   
   if ((*(undefined4 *)&g_tactic_trace) != 0) {
     mono_print("TACTIC> Queue popped.\n");
   }
-  if (9 < *(uint *)(param_1 + 0x54)) {
+  if (9 < *(uint *)(tactics + 0x54)) {
     mono_print("%s\n","Event queue.\n");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\tactics.cpp",0x63a);
     sttng_fatal_error(0,"Event queue.\n",config_error_exit_code());
   }
-  if (*(int *)(*(int *)(param_1 + 0x54) * 4 + param_1 + 0x2c) != 0) {
-    lists_free(*(Menu **)(*(int *)(param_1 + 0x54) * 4 + param_1 + 0x2c),0);
+  if (*(int *)(*(int *)(tactics + 0x54) * 4 + tactics + 0x2c) != 0) {
+    lists_free(*(Menu **)(*(int *)(tactics + 0x54) * 4 + tactics + 0x2c),0);
   }
-  *(undefined4 *)(*(int *)(param_1 + 0x54) * 4 + param_1 + 0x2c) = 0;
-  if (*(int *)(param_1 + 0x54) == 0) {
+  *(undefined4 *)(*(int *)(tactics + 0x54) * 4 + tactics + 0x2c) = 0;
+  if (*(int *)(tactics + 0x54) == 0) {
     mono_print("TACTIC> *ERROR* Event queue stack less than zero! (%s)\n",(*(undefined4 *)&g_tactic_owner));
   }
   else {
-    *(int *)(param_1 + 0x54) = *(int *)(param_1 + 0x54) + -1;
+    *(int *)(tactics + 0x54) = *(int *)(tactics + 0x54) + -1;
   }
   return;
 }
@@ -779,7 +779,7 @@ void tactics_do_bearing(void)
 
 /** @brief Tactics action OPPOSE: only prints the trace line. [inf]
  *  @note DOS VA 0x7e837, 40 bytes. */
-void tactics_do_oppose(undefined4 param_1)
+void tactics_do_oppose(undefined4 args)
 
 {
   if ((*(undefined4 *)&g_tactic_trace) != 0) {
@@ -1231,22 +1231,22 @@ void tactics_do_system(TacticSystemAction *action)
 
 /** @brief Tactics action: prints the action's text on the monochrome monitor.
  *  @note DOS VA 0x7f4d3, 38 bytes. */
-void tactics_do_debug_print(int param_1)
+void tactics_do_debug_print(int args)
 
 {
-  mono_print("TACTIC> %s \n",param_1 + 4);
+  mono_print("TACTIC> %s \n",args + 4);
   return;
 }
 
 /** @brief Tactics action: shows a message.
  *  @note DOS VA 0x7f4f9, 70 bytes. */
-void tactics_do_message(int param_1)
+void tactics_do_message(int args)
 
 {
   if ((*(undefined4 *)&g_tactic_trace) != 0) {
-    mono_print("TACTIC> MESSAGE \"%s\"\n",param_1 + 4);
+    mono_print("TACTIC> MESSAGE \"%s\"\n",args + 4);
   }
-  scanner_add_message(*(undefined4 *)((*(undefined4 *)&g_tactic_ship) + 0x1c),param_1 + 4);
+  scanner_add_message(*(undefined4 *)((*(undefined4 *)&g_tactic_ship) + 0x1c),args + 4);
   return;
 }
 
@@ -1275,10 +1275,10 @@ void tactics_do_acquire(TacticAcquireAction *action)
 
 /** @brief Tactics action: cloaks or decloaks the ship.
  *  @note DOS VA 0x7f5d3, 88 bytes. */
-void tactics_do_cloak(int *param_1)
+void tactics_do_cloak(int *args)
 
 {
-  if (*param_1 != 0) {
+  if (*args != 0) {
     fx_cloak_begin((*(undefined4 *)&g_tactic_ship));
   }
   else {
@@ -1368,12 +1368,12 @@ void tactics_do_switch(int script)
   *(int *)(script + 0xc) = *(int *)(script + 4) + sw->offsets[choice];
 }
 
-/** @brief Tactics action: sets whether tactics run.*param_1"
+/** @brief Tactics action: sets whether tactics run.*args"
  *  @note DOS VA 0x7f88c, 27 bytes. */
-void tactics_do_enable(undefined4 *param_1)
+void tactics_do_enable(undefined4 *args)
 
 {
-  (*(undefined4 *)&g_tactic_trace) = *param_1;
+  (*(undefined4 *)&g_tactic_trace) = *args;
   return;
 }
 
@@ -1406,19 +1406,19 @@ void tactics_do_button(int script)
 
 /** @brief Tactics action: adds or removes a menu heading.
  *  @note DOS VA 0x7f97f, 118 bytes. */
-void tactics_do_menu(int param_1)
+void tactics_do_menu(int args)
 
 {
   if ((*(undefined4 *)&g_tactic_trace) != 0) {
     mono_print("TACTIC> Menu\n");
-    mono_print("TACTIC> label   = %s\n",param_1 + 0x10);
-    mono_print("TACTIC> id      = %d\n",*(undefined4 *)(param_1 + 4));
+    mono_print("TACTIC> label   = %s\n",args + 0x10);
+    mono_print("TACTIC> id      = %d\n",*(undefined4 *)(args + 4));
   }
-  if (*(int *)(param_1 + 0xc) != 0) {
-    menu_add_heading(param_1);
+  if (*(int *)(args + 0xc) != 0) {
+    menu_add_heading(args);
   }
   else {
-    menu_remove_heading(*(undefined4 *)(param_1 + 4));
+    menu_remove_heading(*(undefined4 *)(args + 4));
   }
   return;
 }

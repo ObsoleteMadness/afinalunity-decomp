@@ -5,8 +5,8 @@
 #pragma pack(1)
 struct CombatState {
     unsigned ship_count;
-    char *newest_ship;         /**< +0x04 the ship created last */
-    int unknown_08;
+    char *target;         /**< +0x04 the ship created last */
+    int reserved_08;
     char *enterprise;          /**< +0x0c the player's ship, also ships[0] */
     char *ships[8];            /**< +0x10 */
     Object *marker_40000;      /**< +0x30 screen object with load flag 0x40000 */

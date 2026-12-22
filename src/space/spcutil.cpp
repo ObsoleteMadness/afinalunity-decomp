@@ -27,26 +27,26 @@
 #pragma pack(1)
 struct HelmButton {
   char enabled;                     /* +0x00 */
-  char field_0x1[3];
+  char reserved_01[3];
   int x0;                           /* +0x04 */
   int y0;                           /* +0x08 */
   int x1;                           /* +0x0c */
   int y1;                           /* +0x10 */
-  char field_0x14[8];
+  char reserved_14[8];
   int kind;                         /* +0x1c: 1 button, 5 page switch, 7 toggle */
   int control;                      /* +0x20: the on-screen control */
   char *sound;                      /* +0x24: played by a click */
   int next_click;                   /* +0x28: game clock before which clicks are ignored */
-  char field_0x2c[8];
+  char reserved_2c[8];
   void (*on_over)(HelmButton *);    /* +0x34 */
   void (*on_press)(int);            /* +0x38 */
   void (*on_click)(int);            /* +0x3c */
   void (*on_release)(int);          /* +0x40 */
   int item_type;                    /* +0x44 */
   char has_hover;                   /* +0x48 */
-  char field_0x49[3];
+  char reserved_49[3];
   void (*on_hover)(int);            /* +0x4c */
-  int field_0x50;
+  int reserved_50;
 };
 /** The buttons of one helm page. */
 struct HelmButtonList {
@@ -57,12 +57,12 @@ struct HelmButtonList {
 /** The ships of the running combat. */
 struct SpaceShipList {
   uint count;
-  uint field_0x4[3];
+  uint reserved_04[3];
   int ships[8];                     /* +0x10 */
 };
 struct HelmPageTable {
-  char field_0x0[0x14];
-  struct { HelmButtonList buttons; int field_0x8[2]; } pages[6];
+  char reserved_00[0x14];
+  struct { HelmButtonList buttons; int reserved_08[2]; } pages[6];
 };
 #pragma pack()
 
@@ -276,12 +276,12 @@ undefined4 spcutil_combat_loop(void)
       for (i = 0; i < *(uint *)g_combat_state; i++) {
         geoload_update_ship(((SpaceShipList *)g_combat_state)->ships[i]);
       }
-      if (*(int *)&g_combat_state->field_0xc == 0 || (((bool)(*(int *)(*(int *)&g_combat_state->field_0xc + 0x28) & 0x80)) ? 1 : 0) ||
-          *(int *)(*(int *)&g_combat_state->field_0xc + 0x24) != 0) {
+      if (*(int *)&g_combat_state->player == 0 || (((bool)(*(int *)(*(int *)&g_combat_state->player + 0x28) & 0x80)) ? 1 : 0) ||
+          *(int *)(*(int *)&g_combat_state->player + 0x24) != 0) {
         player_alive = 0;
       }
-      if (*(int *)&g_combat_state->field_0x4 != 0) {
-        distance = vec_distance((float *)(*(int *)&g_combat_state->field_0x4 + 300),(float *)(*(int *)&g_combat_state->field_0xc + 300));
+      if (*(int *)&g_combat_state->target != 0) {
+        distance = vec_distance((float *)(*(int *)&g_combat_state->target + 300),(float *)(*(int *)&g_combat_state->player + 300));
         if (distance > 110000.0f) {
           stars_class_cue();
         }
@@ -298,7 +298,7 @@ undefined4 spcutil_combat_loop(void)
       if (INT(g_space_init_flag_a) >= 2) {
         screen_double();
       }
-      if (*(char *)&g_space_env->unknown_74 != (char)0 && player_alive != 0) {
+      if (*(char *)&g_space_env->drawn != (char)0 && player_alive != 0) {
         texture_grid_draw();
       }
       weapons_torpedo_gauges_update(g_space_init_mode);
@@ -337,7 +337,7 @@ undefined4 spcutil_combat_loop(void)
       }
       mono_show_frame_rate(g_frame_ticks);
       if (g_countdown_deadline != 0) if (INT(g_countdown_deadline) < INT(g_game_clock) && player_alive != 0) {
-        fx_ship_destroyed(*(undefined4 *)&g_combat_state->field_0xc);
+        fx_ship_destroyed(*(undefined4 *)&g_combat_state->player);
       }
       audio_update();
       if (leave || g_space_redraw || g_reactor_warning_active != 0) {
@@ -360,15 +360,15 @@ void spcutil_combat_step(void)
   int i;
   int player_alive = 1;
 
-  if (*(int *)&g_combat_state->field_0xc == 0 || (((bool)(*(int *)(*(int *)&g_combat_state->field_0xc + 0x28) & 0x80)) ? 1 : 0) ||
-      *(int *)(*(int *)&g_combat_state->field_0xc + 0x24) != 0) {
+  if (*(int *)&g_combat_state->player == 0 || (((bool)(*(int *)(*(int *)&g_combat_state->player + 0x28) & 0x80)) ? 1 : 0) ||
+      *(int *)(*(int *)&g_combat_state->player + 0x24) != 0) {
     player_alive = 0;
   }
   for (i = 0; (uint)i < *(uint *)g_combat_state; i++) {
     geoload_update_ship(((SpaceShipList *)g_combat_state)->ships[i]);
   }
-  if (*(int *)&g_combat_state->field_0x4 != 0) {
-    float distance = vec_distance((float *)(*(int *)&g_combat_state->field_0x4 + 300),(float *)(*(int *)&g_combat_state->field_0xc + 300));
+  if (*(int *)&g_combat_state->target != 0) {
+    float distance = vec_distance((float *)(*(int *)&g_combat_state->target + 300),(float *)(*(int *)&g_combat_state->player + 300));
     if (distance > *(float *)&g_space_threshold_b) {
       stars_class_cue();
     }
@@ -390,7 +390,7 @@ void spcutil_combat_step(void)
     palette_write(&g_palette,1,0xac);
   }
   if (g_countdown_deadline != 0) if (INT(g_countdown_deadline) < INT(g_game_clock) && player_alive != 0) {
-    fx_ship_destroyed(*(undefined4 *)&g_combat_state->field_0xc);
+    fx_ship_destroyed(*(undefined4 *)&g_combat_state->player);
   }
 }
 
@@ -409,7 +409,7 @@ unsigned char spcutil_handle_input(HelmButtonList *list)
   leave = 0;
   mouse_poll(&g_space_mouse);
   hit = 0;
-  space_flight_keys((FlightControlState *)(*(int *)&g_combat_state->field_0xc + 0x15c));
+  space_flight_keys((FlightControlState *)(*(int *)&g_combat_state->player + 0x15c));
   for (i = 0; i < list->count; i++) {
     if (INT(g_space_mouse_x) > list->items[i].x0 && INT(g_space_mouse_y) > list->items[i].y0 && INT(g_space_mouse_x) < list->items[i].x1 &&
         INT(g_space_mouse_y) < list->items[i].y1 && list->items[i].enabled) {
@@ -501,7 +501,7 @@ unsigned char spcutil_handle_input(HelmButtonList *list)
             leave = 1;
             break;
           case 1:
-            if (*(int *)&g_combat_state->field_0xc == 0 || *(int *)(*(int *)&g_combat_state->field_0xc + 0x24) != 0) {
+            if (*(int *)&g_combat_state->player == 0 || *(int *)(*(int *)&g_combat_state->player + 0x24) != 0) {
               g_space_mode = 0x1fe;
               g_reactor_warning_active = 1;
               leave = 1;
@@ -560,14 +560,14 @@ unsigned char spcutil_handle_input(HelmButtonList *list)
 
 /** @brief Draws a centred line of text below the view.
  *  @note DOS VA 0x8337f, 114 bytes. */
-void spcutil_draw_status_line(Menu *param_1)
+void spcutil_draw_status_line(Menu *text)
 
 {
-  if (param_1 != (Menu *)0x0) {
+  if (text != (Menu *)0x0) {
     screen_save_text_state();
     screen_select_font(2);
     cpputils_fill_rect(0,0x10a,0x133,0x125,0);
-    screen_draw_text(0,0x117,param_1);
+    screen_draw_text(0,0x117,text);
     screen_mark_dirty(0,0x10a,0x133,0x125);
     screen_restore_text_state();
   }
@@ -624,12 +624,12 @@ unsigned char spcutil_init_panels(void)
   g_space_env->buttons = (PanelButton *)&g_space_panel_buttons;
   g_space_env->scanner_rows = (PanelTextRow *)&g_scanner_row_table;
   g_space_env->gauges = (PanelGauge *)&g_space_panel_gauges;
-  g_space_env->unknown_80 = 0;
+  g_space_env->unused_80 = 0;
   g_space_env->tabs = (PanelTab *)&g_space_panel_tabs;
   g_space_env->pictures = (PanelPicture *)&g_space_panel_pictures;
   g_space_env->cyclers = (PanelCycler *)&g_space_panel_cyclers;
   g_space_env->scanner = (PanelScanner *)&g_space_panel_scanner;
-  g_space_env->unknown_9c = (void *)&g_space_panel_9c;
+  g_space_env->unused_9c = (void *)&g_space_panel_9c;
   g_space_env->tab_buttons = (PanelTabButton *)&g_space_panel_tab_buttons;
   g_space_env->panels[0].control_count = 0x2c;
   g_space_env->panels[1].control_count = 0x2d;
@@ -798,8 +798,8 @@ unsigned char spcutil_init_panels(void)
   }
   g_space_env->scanner->frame = g_space_env->art[95];
   g_space_env->scanner->grid = g_space_env->art[96];
-  if (((g_combat_state != (Combat *)0x0) && (*(int *)&g_combat_state->field_0xc != 0))) {
-    g_space_env->scanner->combat_picture = *(void **)&g_combat_state->field_0xc;
+  if (((g_combat_state != (Combat *)0x0) && (*(int *)&g_combat_state->player != 0))) {
+    g_space_env->scanner->combat_picture = *(void **)&g_combat_state->player;
   }
   else {
     g_space_env->scanner->combat_picture = 0;
@@ -858,7 +858,7 @@ unsigned char spcutil_init_panels(void)
   screenio_add_button(&g_space_env->panels[3],0x13,&frame.next_control);
   screenio_add_button(&g_space_env->panels[3],0x14,&frame.next_control);
   screenio_debug_toggle(&g_space_env->panels[3],0,&frame.next_control);
-  g_space_env->panels[frame.control_index].controls[34].state = g_space_env->unknown_75;
+  g_space_env->panels[frame.control_index].controls[34].state = g_space_env->delegate_on;
   screenio_debug_hilight(&g_space_env->panels[3],0,4,&frame.next_control);
   screenio_debug_pic(&g_space_env->panels[3],8,&frame.next_control);
   g_space_env->panels[3].controls[33].image = g_space_env->images[6];
@@ -927,16 +927,16 @@ void spcutil_free_bitmaps(void)
 void spcutil_setup_screen(void)
 
 {
-  undefined4 local_20;
-  undefined4 local_1c;
-  undefined4 local_18;
-  undefined4 local_14;
+  undefined4 clip_left;
+  undefined4 clip_top;
+  undefined4 clip_right;
+  undefined4 clip_bottom;
   
-  local_20 = 0;
-  local_1c = 0;
-  local_18 = 0x27f;
-  local_14 = 0x1df;
-  screen_set_clip(&local_20);
+  clip_left = 0;
+  clip_top = 0;
+  clip_right = 0x27f;
+  clip_bottom = 0x1df;
+  screen_set_clip(&clip_left);
   dbgmenu_tools_memory_sanity_check();
   cpputils_show_picture("spc00a.pic",1);
   *(undefined1 *)((*(undefined4 *)&g_space_env) + 0x74) = 1;

@@ -30,17 +30,17 @@ struct AstroLocation {
 
 /** A moon (0x28 bytes; AstroPlanet::moons). */
 struct AstroMoon {
-    byte unknown_00[4];
+    byte reserved_00[4];
     byte flags;                    /**< +0x04 2 passed to the course record by astro_plot_course [asm] 0x44c10 */
-    byte unknown_05[3];
+    byte reserved_05[3];
     long picture;                  /**< +0x08 its picture (astro_draw_planet_image) [inf] */
     AstroPoint pos;                /**< +0x0c */
     char **text;                   /**< +0x18 its description lines, made by universe_describe_moon, ended by "\x02" */
     char *name;                    /**< +0x1c */
     byte moon_flags;               /**< +0x20 0x10 inhabited (universe_set_inhabited) */
-    byte unknown_21;
+    byte reserved_21;
     signed char size;              /**< +0x22 index into g_planet_sizes */
-    byte unknown_23;
+    byte reserved_23;
     char *class_name;              /**< +0x24 shown as "name ( class )" on the info panel */
 };
 
@@ -48,7 +48,7 @@ struct AstroMoon {
 struct AstroPlanet {
     long index;                    /**< +0x00 its index in the system (planets made before it) */
     short id;                      /**< +0x04 index into the body-state table (g_body_states) */
-    byte unknown_06[2];
+    byte reserved_06[2];
     long picture;                  /**< +0x08 its picture (astro_draw_planet_image) [inf] */
     AstroPoint pos;                /**< +0x0c */
     char **text;                   /**< +0x18 its description lines (universe_describe_planet) */
@@ -63,10 +63,10 @@ struct AstroPlanet {
             unsigned char inhabited : 1;   /**< 0x10 */
         } bits;
     };
-    byte unknown_21;
+    byte reserved_21;
     short orbit;                   /**< +0x22 orbit slot; the system view spaces planets by it */
     signed char size;              /**< +0x24 index into g_planet_sizes */
-    byte unknown_25[3];
+    byte reserved_25[3];
     long moon_count;               /**< +0x28 */
     char *class_name;              /**< +0x2c */
     AstroMoon *moons;              /**< +0x30 */
@@ -74,11 +74,11 @@ struct AstroPlanet {
 
 /** A station (0x24 bytes; AstroSector::stations, and AstroSystem::station for one in a system). */
 struct AstroStation {
-    short unknown_00;
-    short unknown_02;
+    short reserved_00;
+    short reserved_02;
     short id;                      /**< +0x04 index into the body-state table (g_body_states) */
     unsigned char kind;            /**< +0x06 0x83 and 0x84 draw beside their planet in the system view */
-    byte unknown_07[5];
+    byte reserved_07[5];
     AstroPoint pos;                /**< +0x0c */
     char **text;                   /**< +0x18 its description lines (universe_describe_station) */
     char *name;                    /**< +0x1c */
@@ -94,21 +94,21 @@ struct AstroStation {
 
 /** A body in open space (0x28 bytes; AstroSector::bodies). */
 struct AstroBody {
-    short unknown_00;
-    short unknown_02;
+    short reserved_00;
+    short reserved_02;
     short id;                      /**< +0x04 index into the body-state table (g_body_states) */
     char type;                     /**< +0x06 'A', 'B', 'D', 'E': which voice line a scanned body gets (astro_selection_to_cursor) */
-    byte unknown_07[5];
+    byte reserved_07[5];
     AstroPoint pos;                /**< +0x0c */
     char **text;                   /**< +0x18 its description lines (universe_describe_phenomenon) */
     char *name;                    /**< +0x1c */
-    byte unknown_20[4];
-    long unknown_24;               /**< +0x24 passed to the course record by astro_plot_course [asm] 0x4535e */
+    byte reserved_20[4];
+    long type_value;               /**< +0x24 passed to the course record by astro_plot_course [asm] 0x4535e */
 };
 
 /** Where the ship is (DOS 0x210340): the place it is at, as the universe code reports it. */
 struct ShipPlace {
-    long unknown_00;
+    long reserved_00;
     short sector;                  /**< +0x04 */
     short system;                  /**< +0x06 */
     short planet;                  /**< +0x08 */
@@ -119,9 +119,9 @@ struct ShipPlace {
 /** A star system (0x44 bytes; AstroSector::systems).  Its planets are generated on demand (universe_gen_planets). */
 struct AstroSystem {
     short index;                   /**< +0x00 its index in the sector */
-    short unknown_02;
+    short reserved_02;
     short id;                      /**< +0x04 index into the body-state table (g_body_states) */
-    byte unknown_06[2];
+    byte reserved_06[2];
     long seed;                     /**< +0x08 random seed its planets are generated from */
     AstroPoint pos;                /**< +0x0c */
     char **text;                   /**< +0x18 its description lines (universe_system_text) */
@@ -136,13 +136,13 @@ struct AstroSystem {
             unsigned char bit_10 : 1;      /**< 0x10: big hot stars here get planet classes 12/13 */
         } bits;                    /**< the original tests these as bit fields (test byte) */
     };
-    byte unknown_21;
+    byte reserved_21;
     signed char station_planet;    /**< +0x22 the planet the system's station orbits */
     unsigned char station_kind;    /**< +0x23 its station's kind: 0x83 or 0x84 (picture on the system view) */
     short star_class;              /**< +0x24 spectral type * 10 + subclass: /10 is O B A F G K M (0..6), %10 the digit */
     short magnitude;               /**< +0x26 in tenths ("-1.5" on the system view) */
-    short unknown_28;              /**< +0x28 passed to the orbit placers (universe_orbit_position, universe_moon_orbit) */
-    short unknown_2a;
+    short orbit_scale;              /**< +0x28 passed to the orbit placers (universe_orbit_position, universe_moon_orbit) */
+    short reserved_2a;
     long planet_count;             /**< +0x2c */
     char *class_name;              /**< +0x30 */
     char *string_34;               /**< +0x34 an astro.db string (0 if none), use unknown */
@@ -172,7 +172,7 @@ struct AstroKnownPlace {
     short planet;                  /**< +0x08 */
     short kind;                    /**< +0x0a 0x21 planet, 0x20 system, 0x48/0x49 body, 0x83/0x84 station */
     short index;                   /**< +0x0c */
-    short unknown_0e;
+    short reserved_0e;
 };
 
 /** The place last chosen on the astrogation screen (DOS 0x2102f0). */
@@ -199,8 +199,8 @@ struct AstroScreen {
     long distance_parts[6];        /**< +0x10 light years, months, days, hours, minutes, seconds */
     double distance_km;            /**< +0x28 distance * 87600000.0 */
     double distance;               /**< +0x30 in galaxy units */
-    long unknown_38;               /**< +0x38 */
-    long unknown_3c;               /**< +0x3c */
+    long impulse_power;               /**< +0x38 */
+    long warp_power;               /**< +0x3c */
     AstroPoint space_cell;         /**< +0x40 cursor cell on the space grid, each axis 0..7 */
     AstroPoint sector_cell;        /**< +0x4c cursor cell on the sector grid, each axis 0..19 */
     AstroPoint selected_system;    /**< +0x58 */
@@ -217,7 +217,7 @@ struct AstroScreen {
     byte pad_7d[3];
     long selected_sector;          /**< +0x80 */
     /* runtime only */
-    long unknown_84;               /**< +0x84 */
+    long reserved_84;               /**< +0x84 */
     long spin_start;               /**< +0x88 (0x2102e0) game time the spin started */
     short spin_azimuth;            /**< +0x8c azimuth when the spin started */
     short spin_azimuth_dir;        /**< +0x8e sign: which way azimuth turns, 0 = not */
@@ -237,8 +237,8 @@ public:
     long special;                  /**< +0x0c */
     short x;                       /**< +0x10 centre */
     short y;                       /**< +0x12 */
-    short unknown_14;
-    short unknown_16;
+    short base_x;
+    short base_y;
     short w;                       /**< +0x18 */
     short h;                       /**< +0x1a */
     short colour;                  /**< +0x1c the sector's allegiance colour (space view) */
@@ -273,9 +273,9 @@ struct PlanetSize {
 
 /** The screen rectangle every newwins window keeps at +0x20 (left, top, right, bottom). */
 struct WindowHead {
-    byte unknown_00[0x14];
+    byte reserved_00[0x14];
     byte flags;                    /**< +0x14 4: redraw (set by the astro button handlers) */
-    byte unknown_15[0xb];
+    byte reserved_15[0xb];
     short left;                    /**< +0x20 */
     short top;                     /**< +0x22 */
     short right;                   /**< +0x24 */
@@ -314,9 +314,9 @@ struct AstroStat {
     byte flag_23f;                 /**< +0x23f */
     long journey_distance;         /**< +0x240 straight-line distance origin to destination (fistp: an integer) */
     AstroLocation selected;        /**< +0x244 the place last chosen on the astrogation screen (copy of 0x2102f0) */
-    byte unknown_250;              /**< +0x250 */
+    byte reserved_250;              /**< +0x250 */
     byte flag_251;                 /**< +0x251 set once trigger 0x47 has been raised (astro_run) */
-    short unknown_252[5];          /**< +0x252 */
+    short reserved_252[5];          /**< +0x252 */
     /* +0x25c: the astrogation screen's settings (0x84 bytes, copied to 0x210258), the sector table and the body states. */
 };
 

@@ -165,7 +165,7 @@ afc1c diff_random  # [asm] rand_n(n) = (((rand()&0xff) * (u16)n) + 0x80) >> 8; u
 af290 saveio_objects  # [data] block 6 handler
 8275a saveio_enterprise  # [data] block 7 handler
 9e025 saveio_globals  # [data] block 8 handler
-10010 write_savegame_index  # [dec] writes savegame\savegame.idx (0x117 bytes)
+10010 adminmnu_load_slot_names  # [dec] reads savegame\savegame.idx (0x117 bytes) when it exists
 
 # --- script VM functions named from docs/engine/vm-functions.md (2026-12-13) ---
 9ac1c converse_run_situation # [asm] offers a situation's responses, speaks the choice and reply, applies change-acts and results; first function of newobj/converse.cpp

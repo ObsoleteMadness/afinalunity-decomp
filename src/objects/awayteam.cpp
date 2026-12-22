@@ -306,40 +306,40 @@ void awayteam_load_room_ambience(void);
 void dbgmenu_combat_enterprise_kill(void)
 
 {
-  undefined1 local_64 [60];
-  undefined1 local_28 [4];
-  undefined4 local_24;
-  undefined4 local_20;
-  undefined4 local_1c;
-  undefined4 local_18;
-  undefined4 local_14;
+  undefined1 text [60];
+  undefined1 event_kind [4];
+  undefined4 event_object;
+  undefined4 event_other;
+  undefined4 event_arg;
+  undefined4 event_x;
+  undefined4 event_y;
   
   if (g_combat_state == (Combat *)0x0) {
     mono_message("ERROR: Space combat not initialized yet.");
   }
-  else if (*(int *)&g_combat_state->field_0xc == 0) {
+  else if (*(int *)&g_combat_state->player == 0) {
     mono_message("ERROR: No selected enterprise.");
   }
-  else if (*(int *)(*(int *)&g_combat_state->field_0xc + 0x24) != 0) {
+  else if (*(int *)(*(int *)&g_combat_state->player + 0x24) != 0) {
     mono_message("ERROR: enterprise is already dead.");
   }
   else {
-    if (*(int *)(*(int *)&g_combat_state->field_0xc + 0xcc) == 0) {
+    if (*(int *)(*(int *)&g_combat_state->player + 0xcc) == 0) {
       mono_message("ERROR: enterprise has no object pointer.");
     }
-    else if (*(int *)(*(int *)(*(int *)&g_combat_state->field_0xc + 0xcc) + 0x44) == 0) {
+    else if (*(int *)(*(int *)(*(int *)&g_combat_state->player + 0xcc) + 0x44) == 0) {
       mono_message("ERROR: Seems that Steve Tsai has not updated PHASER.MAP!");
-      crt_sprintf(local_64,"NOTE: Object id %d\n", **(undefined4 **)(*(int *)&g_combat_state->field_0x4 + 0xcc));
-      mono_message(local_64);
+      crt_sprintf(text,"NOTE: Object id %d\n", **(undefined4 **)(*(int *)&g_combat_state->target + 0xcc));
+      mono_message(text);
     }
     else {
-      local_28[0] = 6;
-      local_24 = *(undefined4 *)(*(int *)&g_combat_state->field_0xc + 0xcc);
-      local_20 = 0xffffffff;
-      local_1c = 0;
-      local_18 = 0xffffffff;
-      local_14 = 0xffffffff;
-      ai_run_destroyed_script(local_28);
+      event_kind[0] = 6;
+      event_object = *(undefined4 *)(*(int *)&g_combat_state->player + 0xcc);
+      event_other = 0xffffffff;
+      event_arg = 0;
+      event_x = 0xffffffff;
+      event_y = 0xffffffff;
+      ai_run_destroyed_script(event_kind);
     }
   }
   return;
@@ -351,11 +351,11 @@ void dbgmenu_combat_exit_result(void)
   if (g_combat_state == (Combat *)0x0) {
     mono_message("ERROR: Space combat not initialized yet.");
   }
-  else if (*(int *)&g_combat_state->field_0x34 == 0) {
+  else if (*(int *)&g_combat_state->lead_marker == 0) {
     mono_message("ERROR: No exit object.");
   }
   else {
-    ai_use_object(*(undefined4 *)&g_combat_state->field_0x34);
+    ai_use_object(*(undefined4 *)&g_combat_state->lead_marker);
   }
   return;
 }
@@ -366,11 +366,11 @@ void dbgmenu_combat_enter_result(void)
   if (g_combat_state == (Combat *)0x0) {
     mono_message("ERROR: Space combat not initialized yet.");
   }
-  else if (*(int *)&g_combat_state->field_0x30 == 0) {
+  else if (*(int *)&g_combat_state->marker_40000 == 0) {
     mono_message("ERROR: No enter object.");
   }
   else {
-    ai_use_object(*(undefined4 *)&g_combat_state->field_0x30);
+    ai_use_object(*(undefined4 *)&g_combat_state->marker_40000);
   }
   return;
 }
@@ -761,19 +761,19 @@ void awayteam_set_combadge_state(int hidden, int can_call_ship)
 void awayteam_start_arrival_track(void)
 
 {
-  undefined1 local_ac [144];
-  int local_1c;
-  int local_18;
-  int local_14;
+  undefined1 track_name [144];
+  int world_index;
+  int offset;
+  int count;
   
-  local_1c = g_vmstate->world + -1;
-  if ((local_1c < 0) || (6 < local_1c)) {
+  world_index = g_vmstate->world + -1;
+  if ((world_index < 0) || (6 < world_index)) {
     sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
   }
-  local_14 = (*(int *)(&g_away_range_hi + local_1c * 0xc) - *(int *)(&g_away_range_lo + local_1c * 0xc)) + 1;
-  local_18 = (int)crt_rand() % local_14;
-  crt_sprintf(local_ac,*(undefined4 *)(&g_away_range_fmt + local_1c * 0xc), *(int *)(&g_away_range_lo + local_1c * 0xc) + local_18);
-  sounds_load_ambient_track((char *)(local_ac),0,0,0x3fff);
+  count = (*(int *)(&g_away_range_hi + world_index * 0xc) - *(int *)(&g_away_range_lo + world_index * 0xc)) + 1;
+  offset = (int)crt_rand() % count;
+  crt_sprintf(track_name,*(undefined4 *)(&g_away_range_fmt + world_index * 0xc), *(int *)(&g_away_range_lo + world_index * 0xc) + offset);
+  sounds_load_ambient_track((char *)(track_name),0,0,0x3fff);
   g_ambience_arrival_started = 1;
   return;
 }
@@ -1202,7 +1202,7 @@ void awayteam_current_person_set(int next)
         node = (ListNode *)g_vmstate->awayTeam;
       }
       person = (Object *)node->data;
-    } while (!((person->flags.packed & 0x20) && (person->phaser->field_07 > person->phaser->field_09 || node == start)));
+    } while (!((person->flags.packed & 0x20) && (person->phaser->health > person->phaser->stun_health || node == start)));
     g_vmstate->selectedId = person->id;
     g_vmstate->selected = person;
     g_away_person = person->id;
@@ -1213,7 +1213,7 @@ void awayteam_current_person_set(int next)
   g_away_person_sprite = new ("..\\objects\\awayteam.cpp", 0x165) Sprite(newwins_icon_file(g_away_person), 0);
   sprite_set_animation(g_away_person_sprite, 1);
   sprite_place(g_away_person_sprite, 0x4b, 0x1dc, 0);
-  int health = person->phaser->field_07;
+  int health = person->phaser->health;
   if (health < 0) {
     health = 0;
   }
@@ -1221,7 +1221,7 @@ void awayteam_current_person_set(int next)
     return;
   }
   awayteam_draw_health_bar(g_away_person_window->rect.left + 100, g_away_person_window->rect.top + 0x1a,
-                 health * 100 / person->phaser->field_06, person->phaser->field_09 * 100 / person->phaser->field_06);
+                 health * 100 / person->phaser->max_health, person->phaser->stun_health * 100 / person->phaser->max_health);
 }
 
 /** @brief Says the stock line for an action that did nothing ("I can't do that").
@@ -1282,21 +1282,21 @@ void awayteam_update_crew(void)
   if (!(g_vmstate->selected->flags.packed & 0x20) || g_vmstate->selected->screen != g_vmstate->screen) {
     awayteam_current_person_set(1);
   }
-  if (g_vmstate->selected == 0 || !(g_vmstate->selected->phaser->field_07 > g_vmstate->selected->phaser->field_09)) {
+  if (g_vmstate->selected == 0 || !(g_vmstate->selected->phaser->health > g_vmstate->selected->phaser->stun_health)) {
     awayteam_current_person_set(1);
   }
   heal_time = g_game_clock - 0x110d;
   entry = (ListNode *)g_vmstate->awayTeam;
   while (entry != 0) {
     person = (Object *)entry->data;
-    if (person->phaser->field_07 <= person->phaser->field_09) {
-      if (person->phaser->field_07 >= 0) {
+    if (person->phaser->health <= person->phaser->stun_health) {
+      if (person->phaser->health >= 0) {
         person->state = 2;
         if ((int)person->phaser->deadline_1c < heal_time) {
-          person->phaser->field_07++;
+          person->phaser->health++;
           person->phaser->deadline_20 = person->phaser->deadline_1c = g_game_clock;
-          if (person->phaser->field_07 > person->phaser->field_09) {
-            person->phaser->field_0a = 0;
+          if (person->phaser->health > person->phaser->stun_health) {
+            person->phaser->stunned = 0;
           }
         }
       }
@@ -1304,7 +1304,7 @@ void awayteam_update_crew(void)
         person->state = 3;
       }
     }
-    else if (person->phaser->field_07 < person->phaser->field_06) {
+    else if (person->phaser->health < person->phaser->max_health) {
       person->state = 1;
     }
     else {
@@ -1316,11 +1316,11 @@ void awayteam_update_crew(void)
   if (entry != 0) {
     while (entry != 0) {
       person = (Object *)entry->data;
-      if (person->phaser != 0 && person->phaser->field_07 <= person->phaser->field_09) {
-        if ((int)person->phaser->deadline_1c < heal_time && person->phaser->field_07 > 0) {
-          person->phaser->field_07++;
+      if (person->phaser != 0 && person->phaser->health <= person->phaser->stun_health) {
+        if ((int)person->phaser->deadline_1c < heal_time && person->phaser->health > 0) {
+          person->phaser->health++;
           person->phaser->deadline_20 = person->phaser->deadline_1c = g_game_clock;
-          if (person->phaser->field_07 > person->phaser->field_09 && person->screen == g_vmstate->screen) {
+          if (person->phaser->health > person->phaser->stun_health && person->screen == g_vmstate->screen) {
             entry = entry->next;
             result_move_object(person, 1);
             person->state = 1;
@@ -1395,7 +1395,7 @@ Object *awayteam_pick_object(WinInput *click)
   int i;
 
   best = 0;
-  lists[0] = g_vmstate->lists[L_LIST_90];
+  lists[0] = g_vmstate->lists[L_ON_SCREEN];
   if (g_away_verb == VERB_USE && g_away_selected_item == 0) {
     lists[1] = 0;
     lists[2] = 0;
@@ -1568,11 +1568,11 @@ int awayteam_screen_hover(NewwinsWindow *window, WinHandler *handler, void *inpu
       g_away_status_window->flags |= WIN_REDRAW;
     }
     exit_cursor = 0;
-    if (object->f_32 > 0) {
-      exit_cursor |= g_away_verb == VERB_WALK && (*(long *)&object->f_32 & 1);   /* a 32-bit read [asm] 0x37d64 */
+    if (object->exitFlags > 0) {
+      exit_cursor |= g_away_verb == VERB_WALK && (*(long *)&object->exitFlags & 1);   /* a 32-bit read [asm] 0x37d64 */
     }
     if (exit_cursor) {
-      awaycurs_select_cursor(object->f_31 + 8, 0);
+      awaycurs_select_cursor(object->exitCursor + 8, 0);
     }
     else {
       awaycurs_select_cursor(g_away_verb, 1);
@@ -1588,7 +1588,7 @@ int awayteam_screen_drag(NewwinsWindow *window, WinHandler *handler, void *input
 {
   WinInput *mouse = (WinInput *)input;
 
-  if (g_vmstate->selected == 0 || !(g_vmstate->selected->phaser->field_07 > g_vmstate->selected->phaser->field_09)) {
+  if (g_vmstate->selected == 0 || !(g_vmstate->selected->phaser->health > g_vmstate->selected->phaser->stun_health)) {
     return -1;
   }
   if (g_away_drag_x != -1 && !g_away_dragging) {
@@ -1652,7 +1652,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, voi
   Object *picked;
   int target_id = -1;
 
-  if (g_vmstate->selected == 0 || !(g_vmstate->selected->phaser->field_07 > g_vmstate->selected->phaser->field_09)) {
+  if (g_vmstate->selected == 0 || !(g_vmstate->selected->phaser->health > g_vmstate->selected->phaser->stun_health)) {
     return -1;
   }
   if (handler != 0 && handler->event == WIN_RELEASE) {
@@ -1902,18 +1902,18 @@ int awayteam_phaser_slide(NewwinsWindow *window, WinHandler *handler, void *inpu
   g_away_phaser_slider->flags |= 0x1c;
   if (input != 0) {
     if (g_away_phaser_row < 4) {
-      g_vmstate->field_18 = 0;
+      g_vmstate->phaserSetting = 0;
     }
     else if (g_away_phaser_row < 8) {
-      g_vmstate->field_18 = 1;
+      g_vmstate->phaserSetting = 1;
       g_away_status_text = "Phaser on low setting";
     }
     else if (g_away_phaser_row < 12) {
-      g_vmstate->field_18 = 2;
+      g_vmstate->phaserSetting = 2;
       g_away_status_text = "Phaser on medium setting";
     }
     else {
-      g_vmstate->field_18 = 3;
+      g_vmstate->phaserSetting = 3;
       g_away_status_text = "Phaser on high setting";
     }
     g_away_status_window->flags |= WIN_REDRAW;
@@ -2120,7 +2120,7 @@ int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, void *i
   g_away_drag_y = -1;
   g_away_use_started = 0;
   g_away_dragging = 0;
-  if (g_vmstate->selected == 0 || !(g_vmstate->selected->phaser->field_07 > g_vmstate->selected->phaser->field_09)) {
+  if (g_vmstate->selected == 0 || !(g_vmstate->selected->phaser->health > g_vmstate->selected->phaser->stun_health)) {
     return -1;
   }
   switch (handler->event) {
@@ -2287,7 +2287,7 @@ void awayteam_inventory_add(int id)
     }
   }
   items[g_away_items_used].id = id;
-  items[g_away_items_used].unknown_04 = 0;
+  items[g_away_items_used].unused_04 = 0;
   icon = new ("..\\objects\\awayteam.cpp", 0x6dd) Sprite(newwins_icon_file(id), 0);
   items[g_away_items_used].sprite = icon;
   sprite_hide(icon);
@@ -2623,7 +2623,7 @@ int awayteam_world_tick(NewwinsWindow *window, WinHandler *handler, void *input)
         object_timer_tick();
       }
       if (!g_vmstate->flag0) {
-        if (g_vmstate->field_e4 == 0) {
+        if (g_vmstate->hintLevel == 0) {
           awaycurs_idle_chatter();
         }
       }
@@ -2632,7 +2632,7 @@ int awayteam_world_tick(NewwinsWindow *window, WinHandler *handler, void *input)
   }
   if (g_vmstate->world == 0 || g_vmstate->world == 0x5f) {
     if (g_vmstate->screen == 0xfe) {
-      return g_vmstate->f_28 << 8 | 0xfe;
+      return g_vmstate->nextEntrance << 8 | 0xfe;
     }
     return 0;
   }
@@ -2925,7 +2925,7 @@ int away_mission_loop(int beam_in)
   newwins_run_window_events(&g_main_window, 3);
   if (beam_in != 0) {
     g_away_phaser_row = 0;
-    g_vmstate->field_18 = 0;
+    g_vmstate->phaserSetting = 0;
     for (node = (ListNode *)g_vmstate->awayTeam; node != 0; node = node->next) {
       if (((Object *)node->data)->sprite != 0) {
         sprites[count++] = ((Object *)node->data)->sprite;
@@ -3211,7 +3211,7 @@ void awayteam_draw_object_boxes(void)
   clip.right = g_screen_width - 1;
   clip.bottom = g_screen_height - 1;
   screen_set_clip(&clip);
-  for (node = (ListNode *)g_vmstate->lists[L_LIST_90]; node != 0; node = node->next) {
+  for (node = (ListNode *)g_vmstate->lists[L_ON_SCREEN]; node != 0; node = node->next) {
     object = (Object *)node->data;
     sprite = (Sprite *)object->sprite;
     left = sprite->left;
@@ -3244,7 +3244,7 @@ void awayteam_draw_object_origins(void)
   clip.right = g_screen_width - 1;
   clip.bottom = g_screen_height - 1;
   screen_set_clip(&clip);
-  for (node = (ListNode *)g_vmstate->lists[L_LIST_90]; node != 0; node = node->next) {
+  for (node = (ListNode *)g_vmstate->lists[L_ON_SCREEN]; node != 0; node = node->next) {
     object = (Object *)node->data;
     sprite = (Sprite *)object->sprite;
     left = object->x - 3;

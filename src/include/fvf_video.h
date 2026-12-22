@@ -10,7 +10,7 @@ struct FvfVideoParams {
   short height;
   short option_flags;
   short frame_delay_override;
-  short field_0e;
+  short bank_switch_mode;
   short stride;
   short bpp;
   void *blit_callback;
@@ -20,7 +20,7 @@ struct FvfVideoParams {
   short audio_dma;
   short audio_irq;
   short audio_port;
-  short field_26;
+  short unused_26;
   short audio_vol;
   short buffer_chunks;   /**< Requested number of queued movie chunks. */
 };

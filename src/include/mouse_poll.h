@@ -3,10 +3,10 @@
 
 /** Button counters, position and double-click state exchanged with the input poller. */
 struct MousePollState {
-  unsigned char hover_flag;     /* +0x00 */
+  unsigned char visible;     /* +0x00 */
   unsigned char active;         /* +0x01 */
   unsigned char double_click;   /* +0x02 */
-  unsigned char dbl_armed;      /* +0x03 */
+  unsigned char double_click_armed;      /* +0x03 */
   unsigned char pad_04[4];      /* +0x04 */
   unsigned int  last_time;      /* +0x08 */
   unsigned int  x;              /* +0x0c */

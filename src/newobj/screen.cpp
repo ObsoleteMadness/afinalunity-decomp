@@ -113,7 +113,7 @@ struct StartupRecord {
 
 /** An entry of the entrance table sl<world>.scr: the table starts with a short count; each offset is made a pointer. */
 struct ScreenEntrance {
-    short unknown_00, unknown_02;
+    short reserved_00, reserved_02;
     int offset;                  /**< +0x04 from the table's start */
 };
 
@@ -349,7 +349,7 @@ void load_screen(int screen, char reload)
         }
         g_vmstate->screen = screen;
         g_loaded_screen = screen;
-        entrance = g_vmstate->f_28;
+        entrance = g_vmstate->nextEntrance;
         if (current != 0 && current->argument_20) {
             entrance = 0;
         }
@@ -364,7 +364,7 @@ void load_screen(int screen, char reload)
             g_screen_objects = screen_build_object_list(screen, g_world_screens);
         }
         if (g_screen_objects != 0) {
-            place = (previous == 0 || !previous->argument_20 || g_vmstate->f_28 != -1) && !current->argument_20;
+            place = (previous == 0 || !previous->argument_20 || g_vmstate->nextEntrance != -1) && !current->argument_20;
             stunned = 0;
             for (node = (ListNode *)g_vmstate->lists[L_STUNNED]; node != 0; node = node->next) {
                 stunned++;
@@ -461,7 +461,7 @@ WorldScreen *screen_build_object_list(int screen, WorldScreenNode *screens)
                     }
                     adminmnu_set_layer(object->sprite, -object->y);
                 }
-                if (object->phaser != 0 && object->phaser->field_07 > object->phaser->field_09) {
+                if (object->phaser != 0 && object->phaser->health > object->phaser->stun_health) {
                     node = node->next;
                     result_move_object(object, 1);
                     continue;
@@ -537,7 +537,7 @@ void screen_place_away_team(void *team, char keep, char place, int position)
                 int x;
                 int y;
 
-                awaycurs_entrance_position(g_vmstate->screen, g_vmstate->f_28 & 0xf, slot % 4, &x, &y);
+                awaycurs_entrance_position(g_vmstate->screen, g_vmstate->nextEntrance & 0xf, slot % 4, &x, &y);
                 member->x = x;
                 member->y = y;
                 if (member->id > 0x10) {
@@ -567,7 +567,7 @@ void screen_place_away_team(void *team, char keep, char place, int position)
                 sprite_set_scale(member->sprite, region);
                 if (member->x != -1 && member->y != -1) {
                     sprite_place(member->sprite, member->x, member->y, member->region);
-                    if (member->phaser != 0 && member->phaser->field_07 > member->phaser->field_09) {
+                    if (member->phaser != 0 && member->phaser->health > member->phaser->stun_health) {
                         sprite_set_animation(member->sprite, 0x4e);
                     } else if (sprite_get_animation(member->sprite) < 0xc || sprite_get_animation(member->sprite) > 0x46) {
                         sprite_set_animation(member->sprite, 0x4e);
@@ -576,7 +576,7 @@ void screen_place_away_team(void *team, char keep, char place, int position)
                     } else {
                         sprite_hide(member->sprite);
                     }
-                    if (place_here && (g_vmstate->f_28 & 0x80)) {
+                    if (place_here && (g_vmstate->nextEntrance & 0x80)) {
                         int step;
                         int x;
                         int y;

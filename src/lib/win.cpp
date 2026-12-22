@@ -123,7 +123,7 @@ struct MonoWindow {
   int thumb_x;                    /**< +0x2c position of the scroll bars' thumbs */
   int thumb_y;
   int active;                     /**< +0x34 it is the front window */
-  int unknown_38;
+  int reserved_38;
   char minimized;                 /**< +0x3c */
   char changed;                   /**< +0x3d a value was edited */
   signed char kind;               /**< +0x3e 0 fields, 1 dialog, 2 the text of mono_print */
@@ -145,12 +145,12 @@ struct MonoField {
   signed char *data;              /**< +0x38 the variable that it shows */
   MonoFlag *flags;                /**< +0x3c names of the flags */
   char read_only;                 /**< +0x40 */
-  char unknown_41[3];
+  char reserved_41[3];
   int button;                     /**< +0x44 1 OK, 2 CANCEL */
   char format[0xc];               /**< +0x48 printf format of the value */
 };
 /** One entry of a table that describes a structure; entry 0 holds the title and, in `type`, the number of entries. */
-struct MonoTemplate { char *label; int type; int count; char *format; MonoFlag *flags; char read_only; char unknown_15[3]; };
+struct MonoTemplate { char *label; int type; int count; char *format; MonoFlag *flags; char read_only; char reserved_15[3]; };
 /** An entry of the debug menu, or a menu of its menu bar (0x20 bytes). */
 struct MonoMenu { char label[0x14]; int width; void *action; MonoNode *entries; };
 typedef void (*MonoAction)(MonoMenu *entry);
@@ -215,7 +215,7 @@ void mono_debug_shutdown(void);
 void mono_draw_background(void);
 void mono_window_cycle(void);
 void win_read_key_into_field(int widget);
-void mono_menu_free(int param_1);
+void mono_menu_free(int menu);
 void dbgmenu_file_quit_startrek(void);
 void dbgmenu_file_view_file(void);
 void dbgmenu_windows_update_changes(void);
@@ -468,15 +468,15 @@ void mono_redraw_all(void)
 void mono_draw_background(void)
 
 {
-  int local_14;
+  int offset;
   
-  for (local_14 = 0; local_14 < 4000; local_14 = local_14 + 2) {
-    *(undefined1 *)(local_14 + 0xb0001) = 7;
-    *(undefined1 *)(local_14 + 0xb0000) = 0xb1;
+  for (offset = 0; offset < 4000; offset = offset + 2) {
+    *(undefined1 *)(offset + 0xb0001) = 7;
+    *(undefined1 *)(offset + 0xb0000) = 0xb1;
   }
-  for (local_14 = 0; local_14 < 0xa0; local_14 = local_14 + 2) {
-    *(undefined1 *)(local_14 + 0xb0001) = 7;
-    *(undefined1 *)(local_14 + 0xb0000) = 0xdb;
+  for (offset = 0; offset < 0xa0; offset = offset + 2) {
+    *(undefined1 *)(offset + 0xb0001) = 7;
+    *(undefined1 *)(offset + 0xb0000) = 0xdb;
   }
   g_mono_attr = 0x70;
   mono_draw_text(0x47,0,"[RETURN]");
@@ -1717,11 +1717,11 @@ void mono_field_bind(MonoField *field,int type,void *data)
 
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
  *  @note DOS VA 0x2ec96, 37 bytes. */
-void mono_field_unbind(int param_1)
+void mono_field_unbind(int field)
 
 {
-  *(undefined4 *)(param_1 + 0x34) = 0;
-  *(undefined4 *)(param_1 + 0x38) = 0;
+  *(undefined4 *)(field + 0x34) = 0;
+  *(undefined4 *)(field + 0x38) = 0;
   return;
 }
 
@@ -1823,15 +1823,15 @@ void mono_menu_remove(MonoMenu *menu,MonoMenu *parent)
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x2efe3, 89 bytes. */
-void mono_menu_free(int param_1)
+void mono_menu_free(int menu)
 
 {
-  *(undefined4 *)(param_1 + 0x18) = 0;
-  if (*(int *)(param_1 + 0x1c) != 0) {
-    lists_free(*(Menu **)(param_1 + 0x1c),mono_menu_free);
+  *(undefined4 *)(menu + 0x18) = 0;
+  if (*(int *)(menu + 0x1c) != 0) {
+    lists_free(*(Menu **)(menu + 0x1c),mono_menu_free);
   }
-  *(undefined4 *)(param_1 + 0x1c) = 0;
-  mem_free(param_1,"..\\lib\\win.cpp",0x98e);
+  *(undefined4 *)(menu + 0x1c) = 0;
+  mem_free(menu,"..\\lib\\win.cpp",0x98e);
   return;
 }
 
@@ -2424,11 +2424,11 @@ int mono_text_entry(int x,int y,char *initial,char *result,int length)
 void dbgmenu_file_quit_startrek(void)
 
 {
-  char local_14 [4];
+  char answer [4];
   
   g_mono_modal_flag = 1;
-  mono_confirm("Are you sure you want to exit?",local_14);
-  if (!!(local_14[0])) {
+  mono_confirm("Are you sure you want to exit?",answer);
+  if (!!(answer[0])) {
     mono_message("Oh go ahead, you haven\'t listened so far!");
     sttng_fatal_error(0,"Bye! - Exit through mono_windows()",config_error_exit_code());
   }
@@ -2438,24 +2438,24 @@ void dbgmenu_file_quit_startrek(void)
 void dbgmenu_file_view_file(void)
 
 {
-  char local_68 [80];
-  int local_18;
-  signed char local_14;
+  char line [80];
+  int file;
+  signed char accepted;
   
   if (g_mono_print_window != 0) {
-    local_14 = (signed char)mono_prompt("File name to read","SAVE0001.TXT","SAVE0001.TXT",0xc);
-    if (!!(local_14)) {
-      local_18 = crt_fopen("SAVE0001.TXT","rt");
-      if (local_18 == 0) {
+    accepted = (signed char)mono_prompt("File name to read","SAVE0001.TXT","SAVE0001.TXT",0xc);
+    if (!!(accepted)) {
+      file = crt_fopen("SAVE0001.TXT","rt");
+      if (file == 0) {
         mono_message("Could not open file!");
       }
       else {
         do {
-          if (crt_fgets(local_68,0x50,local_18) != 0) {
-            mono_print("%s",local_68);
+          if (crt_fgets(line,0x50,file) != 0) {
+            mono_print("%s",line);
           }
-        } while ((*(unsigned *)(local_18 + 0xc) & 0x10) == 0);
-        crt_fclose(local_18);
+        } while ((*(unsigned *)(file + 0xc) & 0x10) == 0);
+        crt_fclose(file);
       }
     }
   }
@@ -2581,16 +2581,16 @@ void dbgmenu_tools_memory_find_max(void)
 void debug_save_alert_level(void)
 
 {
-  char local_1c [8];
-  int local_14;
+  char text [8];
+  int level;
   
-  if (mono_prompt("Which level?",0,local_1c,7) != 0) {
-    local_14 = crt_atoi(local_1c);
-    if ((local_14 < 0) || (4 < local_14)) {
+  if (mono_prompt("Which level?",0,text,7) != 0) {
+    level = crt_atoi(text);
+    if ((level < 0) || (4 < level)) {
       mono_message("Only levels 0-4 are supported");
     }
     else {
-      stars_save_level_file(local_14);
+      stars_save_level_file(level);
     }
   }
   return;
@@ -2599,13 +2599,13 @@ void debug_save_alert_level(void)
 void debug_load_object(void)
 
 {
-  char local_2c [24];
-  int *local_14;
+  char text [24];
+  int *object;
   
-  if (mono_prompt("Object file?",0,local_2c,0x17) != 0) {
-    local_14 = object_load(crt_atoi(local_2c));
+  if (mono_prompt("Object file?",0,text,0x17) != 0) {
+    object = object_load(crt_atoi(text));
   }
-  mono_window_from_template((MonoTemplate *)&g_text_object_struct,(char *)local_14);
+  mono_window_from_template((MonoTemplate *)&g_text_object_struct,(char *)object);
   return;
 }
 
@@ -2623,10 +2623,10 @@ void debug_load_world(void)
 void debug_load_screen(void)
 
 {
-  char local_28 [24];
+  char text [24];
   
-  if (mono_prompt("Which screen?",0,local_28,0x17) != 0) {
-    load_screen(crt_atoi(local_28),0);
+  if (mono_prompt("Which screen?",0,text,0x17) != 0) {
+    load_screen(crt_atoi(text),0);
   }
   return;
 }
@@ -2747,26 +2747,26 @@ void mono_show_status(char *text)
 void dbgmenu_combat_target_table(void)
 
 {
-  char local_1c [8];
-  int local_14;
+  char text [8];
+  int order;
   
   if (g_combat_state == (Combat *)0x0) {
     mono_message("ERROR: Space combat not initialized yet.");
   }
-  else if (*(int *)&g_combat_state->field_0x4 == 0) {
+  else if (*(int *)&g_combat_state->target == 0) {
     mono_message("ERROR: No selected target.");
   }
-  else if (*(int *)(*(int *)&g_combat_state->field_0x4 + 0x24) != 0) {
+  else if (*(int *)(*(int *)&g_combat_state->target + 0x24) != 0) {
     mono_message("ERROR: Target is already dead.");
   }
   else {
-    if (mono_prompt("Which result order (1-12)?",0,local_1c,4) != 0) {
-      local_14 = crt_atoi(local_1c);
-      if ((local_14 < 1) || (0xc < local_14)) {
+    if (mono_prompt("Which result order (1-12)?",0,text,4) != 0) {
+      order = crt_atoi(text);
+      if ((order < 1) || (0xc < order)) {
         mono_message("ERROR: Order must be between 1 & 12");
       }
       else {
-        ai_run_battle_script(*(undefined4 *)&g_combat_state->field_0x4,local_14);
+        ai_run_battle_script(*(undefined4 *)&g_combat_state->target,order);
       }
     }
   }
@@ -2776,40 +2776,40 @@ void dbgmenu_combat_target_table(void)
 void dbgmenu_combat_target_stun(void)
 
 {
-  char local_64 [60];
-  char local_28 [4];
-  undefined4 local_24;
-  undefined4 local_20;
-  undefined4 local_1c;
-  undefined4 local_18;
-  undefined4 local_14;
+  char text [60];
+  char event_kind [4];
+  undefined4 event_object;
+  undefined4 event_other;
+  undefined4 event_arg;
+  undefined4 event_x;
+  undefined4 event_y;
   
   if (g_combat_state == (Combat *)0x0) {
     mono_message("ERROR: Space combat not initialized yet.");
   }
-  else if (*(int *)&g_combat_state->field_0x4 == 0) {
+  else if (*(int *)&g_combat_state->target == 0) {
     mono_message("ERROR: No selected target.");
   }
-  else if (*(int *)(*(int *)&g_combat_state->field_0x4 + 0x24) != 0) {
+  else if (*(int *)(*(int *)&g_combat_state->target + 0x24) != 0) {
     mono_message("ERROR: Target is already dead.");
   }
   else {
-    if (*(int *)(*(int *)&g_combat_state->field_0x4 + 0xcc) == 0) {
+    if (*(int *)(*(int *)&g_combat_state->target + 0xcc) == 0) {
       mono_message("ERROR: Target has no object pointer.");
     }
-    else if (*(int *)(*(int *)(*(int *)&g_combat_state->field_0x4 + 0xcc) + 0x44) == 0) {
+    else if (*(int *)(*(int *)(*(int *)&g_combat_state->target + 0xcc) + 0x44) == 0) {
       mono_message("ERROR: Seems that Steve Tsai has not updated PHASER.MAP!");
-      crt_sprintf(local_64,"NOTE: Object id %d\n", **(undefined4 **)(*(int *)&g_combat_state->field_0x4 + 0xcc));
-      mono_message(local_64);
+      crt_sprintf(text,"NOTE: Object id %d\n", **(undefined4 **)(*(int *)&g_combat_state->target + 0xcc));
+      mono_message(text);
     }
     else {
-      local_28[0] = 6;
-      local_24 = *(undefined4 *)(*(int *)&g_combat_state->field_0x4 + 0xcc);
-      local_20 = 0xffffffff;
-      local_1c = 0;
-      local_18 = 0xffffffff;
-      local_14 = 0xffffffff;
-      ai_run_damaged_script(local_28);
+      event_kind[0] = 6;
+      event_object = *(undefined4 *)(*(int *)&g_combat_state->target + 0xcc);
+      event_other = 0xffffffff;
+      event_arg = 0;
+      event_x = 0xffffffff;
+      event_y = 0xffffffff;
+      ai_run_damaged_script(event_kind);
     }
   }
   return;
@@ -2818,40 +2818,40 @@ void dbgmenu_combat_target_stun(void)
 void dbgmenu_combat_target_kill(void)
 
 {
-  char local_64 [60];
-  char local_28 [4];
-  undefined4 local_24;
-  undefined4 local_20;
-  undefined4 local_1c;
-  undefined4 local_18;
-  undefined4 local_14;
+  char text [60];
+  char event_kind [4];
+  undefined4 event_object;
+  undefined4 event_other;
+  undefined4 event_arg;
+  undefined4 event_x;
+  undefined4 event_y;
   
   if (g_combat_state == (Combat *)0x0) {
     mono_message("ERROR: Space combat not initialized yet.");
   }
-  else if (*(int *)&g_combat_state->field_0x4 == 0) {
+  else if (*(int *)&g_combat_state->target == 0) {
     mono_message("ERROR: No selected target.");
   }
-  else if (*(int *)(*(int *)&g_combat_state->field_0x4 + 0x24) != 0) {
+  else if (*(int *)(*(int *)&g_combat_state->target + 0x24) != 0) {
     mono_message("ERROR: Target is already dead.");
   }
   else {
-    if (*(int *)(*(int *)&g_combat_state->field_0x4 + 0xcc) == 0) {
+    if (*(int *)(*(int *)&g_combat_state->target + 0xcc) == 0) {
       mono_message("ERROR: Target has no object pointer.");
     }
-    else if (*(int *)(*(int *)(*(int *)&g_combat_state->field_0x4 + 0xcc) + 0x44) == 0) {
+    else if (*(int *)(*(int *)(*(int *)&g_combat_state->target + 0xcc) + 0x44) == 0) {
       mono_message("ERROR: Seems that Steve Tsai has not updated PHASER.MAP!");
-      crt_sprintf(local_64,"NOTE: Object id %d\n", **(undefined4 **)(*(int *)&g_combat_state->field_0x4 + 0xcc));
-      mono_message(local_64);
+      crt_sprintf(text,"NOTE: Object id %d\n", **(undefined4 **)(*(int *)&g_combat_state->target + 0xcc));
+      mono_message(text);
     }
     else {
-      local_28[0] = 6;
-      local_24 = *(undefined4 *)(*(int *)&g_combat_state->field_0x4 + 0xcc);
-      local_20 = 0xffffffff;
-      local_1c = 0;
-      local_18 = 0xffffffff;
-      local_14 = 0xffffffff;
-      ai_run_destroyed_script(local_28);
+      event_kind[0] = 6;
+      event_object = *(undefined4 *)(*(int *)&g_combat_state->target + 0xcc);
+      event_other = 0xffffffff;
+      event_arg = 0;
+      event_x = 0xffffffff;
+      event_y = 0xffffffff;
+      ai_run_destroyed_script(event_kind);
     }
   }
   return;
@@ -2860,26 +2860,26 @@ void dbgmenu_combat_target_kill(void)
 void dbgmenu_combat_enterprise_table(void)
 
 {
-  char local_1c [8];
-  int local_14;
+  char text [8];
+  int order;
   
   if (g_combat_state == (Combat *)0x0) {
     mono_message("ERROR: Space combat not initialized yet.");
   }
-  else if (*(int *)&g_combat_state->field_0xc == 0) {
+  else if (*(int *)&g_combat_state->player == 0) {
     mono_message("ERROR: No enterprise.");
   }
-  else if (*(int *)(*(int *)&g_combat_state->field_0xc + 0x24) != 0) {
+  else if (*(int *)(*(int *)&g_combat_state->player + 0x24) != 0) {
     mono_message("ERROR: Enterprise is already dead.");
   }
   else {
-    if (mono_prompt("Which result order (1-12)?",0,local_1c,4) != 0) {
-      local_14 = crt_atoi(local_1c);
-      if ((local_14 < 1) || (0xc < local_14)) {
+    if (mono_prompt("Which result order (1-12)?",0,text,4) != 0) {
+      order = crt_atoi(text);
+      if ((order < 1) || (0xc < order)) {
         mono_message("ERROR: Order must be between 1 & 12");
       }
       else {
-        ai_run_battle_script(*(undefined4 *)&g_combat_state->field_0xc,crt_atoi(local_1c));
+        ai_run_battle_script(*(undefined4 *)&g_combat_state->player,crt_atoi(text));
       }
     }
   }
@@ -2889,40 +2889,40 @@ void dbgmenu_combat_enterprise_table(void)
 void dbgmenu_combat_enterprise_stun(void)
 
 {
-  char local_64 [60];
-  char local_28 [4];
-  undefined4 local_24;
-  undefined4 local_20;
-  undefined4 local_1c;
-  undefined4 local_18;
-  undefined4 local_14;
+  char text [60];
+  char event_kind [4];
+  undefined4 event_object;
+  undefined4 event_other;
+  undefined4 event_arg;
+  undefined4 event_x;
+  undefined4 event_y;
   
   if (g_combat_state == (Combat *)0x0) {
     mono_message("ERROR: Space combat not initialized yet.");
   }
-  else if (*(int *)&g_combat_state->field_0xc == 0) {
+  else if (*(int *)&g_combat_state->player == 0) {
     mono_message("ERROR: No selected enterprise.");
   }
-  else if (*(int *)(*(int *)&g_combat_state->field_0xc + 0x24) != 0) {
+  else if (*(int *)(*(int *)&g_combat_state->player + 0x24) != 0) {
     mono_message("ERROR: enterprise is already dead.");
   }
   else {
-    if (*(int *)(*(int *)&g_combat_state->field_0xc + 0xcc) == 0) {
+    if (*(int *)(*(int *)&g_combat_state->player + 0xcc) == 0) {
       mono_message("ERROR: enterprise has no object pointer.");
     }
-    else if (*(int *)(*(int *)(*(int *)&g_combat_state->field_0xc + 0xcc) + 0x44) == 0) {
+    else if (*(int *)(*(int *)(*(int *)&g_combat_state->player + 0xcc) + 0x44) == 0) {
       mono_message("ERROR: Seems that Steve Tsai has not updated PHASER.MAP!");
-      crt_sprintf(local_64,"NOTE: Object id %d\n", **(undefined4 **)(*(int *)&g_combat_state->field_0x4 + 0xcc));
-      mono_message(local_64);
+      crt_sprintf(text,"NOTE: Object id %d\n", **(undefined4 **)(*(int *)&g_combat_state->target + 0xcc));
+      mono_message(text);
     }
     else {
-      local_28[0] = 6;
-      local_24 = *(undefined4 *)(*(int *)&g_combat_state->field_0xc + 0xcc);
-      local_20 = 0xffffffff;
-      local_1c = 0;
-      local_18 = 0xffffffff;
-      local_14 = 0xffffffff;
-      ai_run_damaged_script(local_28);
+      event_kind[0] = 6;
+      event_object = *(undefined4 *)(*(int *)&g_combat_state->player + 0xcc);
+      event_other = 0xffffffff;
+      event_arg = 0;
+      event_x = 0xffffffff;
+      event_y = 0xffffffff;
+      ai_run_damaged_script(event_kind);
     }
   }
   return;

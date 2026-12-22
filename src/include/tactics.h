@@ -29,7 +29,7 @@ struct TacticEngineering {
   char unknown0[0x20];
   char *units;             /**< +0x20: unit array, 0x9c bytes per unit */
   int unit_count;          /**< +0x24 */
-  char unknown28[0xf8 - 0x28];
+  char reserved_28[0xf8 - 0x28];
 };
 bool tactics_point_near_ship(float *point);       /**< DOS 0x7ef26 */
 void tactics_run_when_list(int script);          /**< DOS 0x7d9b2 */

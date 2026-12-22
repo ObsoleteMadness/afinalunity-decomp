@@ -90,8 +90,8 @@ enum { MIN_SAVED_OBJECT_ID = 0x10 };                      /* ids below 0x10 are 
 
 /** The saved phaser fields start at +0x10 and store times relative to the game clock. */
 struct PhaserDiff : DiffHeader {
-    word field_04;
-    byte field_06, field_07, field_08, field_09, field_0a, field_0b, field_0c;
+    word unused_04;
+    byte max_health, health, initial_stun_health, stun_health, stunned, unused_0b, gtp_max_setting;
     byte reserved_19[3];
     dword remaining_20, remaining_1c;
 };
@@ -103,26 +103,26 @@ struct CreatedDiff : DiffHeader {
     ObjectFlags flags;
     char state;
     byte reserved_05;
-    short field_0a, animation, sprite_id;
+    short layer, animation, sprite_id;
     int x, y, z, universe_x, universe_y, universe_z;
 };
 
 /** Core records extend creation records with the rest of the persistent fields. */
 struct CoreDiff : CreatedDiff {
-    int field_28, field_2c;
-    byte screen, field_31, field_32, reserved_3f;
-    int field_34, field_38;
-    short field_3c, width, height;
+    int unused_28, unused_2c;
+    byte screen, exit_cursor, exit_flags, reserved_3f;
+    int voice_id, voice_group;
+    short voice_subgroup, width, height;
     char name[20], talk[100];
-    byte field_c0, field_c1;
+    byte unused_c0, unused_c1;
     dword region;
-    char field_c8;
+    char unused_c8;
     byte walk_type, reserved_ce[2];
     dword transition;
     short skills;
     short timer;
     byte reserved_d8[4];
-    short field_f0;
+    short unused_f0;
     byte reserved_de[2];
     dword remaining_time;
 };
@@ -618,7 +618,7 @@ void Object::diff_record_core()
     diff->id = this->id;
     diff->flags.packed = this->flags.packed;
     diff->state = this->state;
-    diff->field_0a = this->f_0a;
+    diff->layer = this->layer;
     diff->animation = this->anim;
     diff->sprite_id = this->spriteId;
     diff->x = this->x;
@@ -659,7 +659,7 @@ void Object::diff_update_core()
     diff->id = this->id;
     diff->flags.packed = this->flags.packed;
     diff->state = this->state;
-    diff->field_0a = this->f_0a;
+    diff->layer = this->layer;
     diff->animation = this->anim;
     diff->sprite_id = this->spriteId;
     diff->x = this->x;
@@ -668,27 +668,27 @@ void Object::diff_update_core()
     diff->universe_x = this->universeX;
     diff->universe_y = this->universeY;
     diff->universe_z = this->universeZ;
-    diff->field_28 = this->f_28;
-    diff->field_2c = this->f_2c;
+    diff->unused_28 = this->unused_28;
+    diff->unused_2c = this->unused_2c;
     diff->screen = this->screen;
-    diff->field_31 = this->f_31;
-    diff->field_32 = this->f_32;
-    diff->field_34 = this->f_34;
-    diff->field_38 = this->f_38;
-    diff->field_3c = this->f_3c;
+    diff->exit_cursor = this->exitCursor;
+    diff->exit_flags = this->exitFlags;
+    diff->voice_id = this->voiceId;
+    diff->voice_group = this->voiceGroup;
+    diff->voice_subgroup = this->voiceSubgroup;
     diff->width = this->width;
     diff->height = this->height;
     strcpy(diff->name, this->name);
     memcpy(diff->talk, this->talk, sizeof(diff->talk));
-    diff->field_c0 = this->f_c0;
-    diff->field_c1 = this->f_c1;
+    diff->unused_c0 = this->unused_c0;
+    diff->unused_c1 = this->unused_c1;
     diff->region = this->region;
-    diff->field_c8 = this->f_c8;
+    diff->unused_c8 = this->unused_c8;
     diff->walk_type = this->walkType;
     diff->transition = this->transition;
     diff->skills = this->skills;
     diff->timer = this->timer;
-    diff->field_f0 = this->f_f0;
+    diff->unused_f0 = this->unused_f0;
     diff->remaining_time = this->timer - diff_game_clock();
 }
 
@@ -704,8 +704,8 @@ void Object::diff_apply_core()
     if (this != 0 && diff != 0) {
         this->timerDeadline = diff->remaining_time + diff_game_clock();
         this->screen = diff->screen;
-        this->f_31 = diff->field_31;
-        this->f_32 = diff->field_32;
+        this->exitCursor = diff->exit_cursor;
+        this->exitFlags = diff->exit_flags;
         this->width = diff->width;
         this->height = diff->height;
         this->x = diff->x;
@@ -714,13 +714,13 @@ void Object::diff_apply_core()
         this->universeX = diff->universe_x;
         this->universeY = diff->universe_y;
         this->universeZ = diff->universe_z;
-        this->f_0a = diff->field_0a;
+        this->layer = diff->layer;
         this->anim = diff->animation;
         this->spriteId = diff->sprite_id;
         this->region = diff->region;
         this->flags.packed = diff->flags.packed;
         this->state = diff->state;
-        this->f_c8 = diff->field_c8;
+        this->unused_c8 = diff->unused_c8;
         this->walkType = diff->walk_type;
         memcpy(this->name, diff->name, sizeof(this->name));
         this->transition = diff->transition;
@@ -728,14 +728,14 @@ void Object::diff_apply_core()
         this->timer = diff->timer;
         this->timerDeadline = diff->remaining_time + diff_game_clock();
         memcpy(this->talk, diff->talk, sizeof(this->talk));
-        this->f_28 = diff->field_28;
-        this->f_2c = diff->field_2c;
-        this->f_34 = diff->field_34;
-        this->f_38 = diff->field_38;
-        this->f_3c = diff->field_3c;
-        this->f_c0 = diff->field_c0;
-        this->f_c1 = diff->field_c1;
-        this->f_f0 = diff->field_f0;
+        this->unused_28 = diff->unused_28;
+        this->unused_2c = diff->unused_2c;
+        this->voiceId = diff->voice_id;
+        this->voiceGroup = diff->voice_group;
+        this->voiceSubgroup = diff->voice_subgroup;
+        this->unused_c0 = diff->unused_c0;
+        this->unused_c1 = diff->unused_c1;
+        this->unused_f0 = diff->unused_f0;
         diff_apply_screen(this);
     }
 }
@@ -751,7 +751,7 @@ void Object::diff_apply_phaser()
     if (this != 0 && diff != 0) {
         this->flags.packed = diff->flags.packed;
         this->state = diff->state;
-        this->f_0a = diff->field_0a;
+        this->layer = diff->layer;
         this->anim = diff->animation;
         this->spriteId = diff->sprite_id;
         this->x = diff->x;
@@ -787,14 +787,14 @@ void Object::diff_record_phaser()
         }
         diff->kind = DIFF_PHASER;
         diff->id = this->id;
-        diff->field_04 = this->phaser->field_04;
-        diff->field_06 = this->phaser->field_06;
-        diff->field_07 = this->phaser->field_07;
-        diff->field_08 = this->phaser->field_08;
-        diff->field_09 = this->phaser->field_09;
-        diff->field_0a = this->phaser->field_0a;
-        diff->field_0b = this->phaser->field_0b;
-        diff->field_0c = this->phaser->field_0c;
+        diff->unused_04 = this->phaser->unused_04;
+        diff->max_health = this->phaser->max_health;
+        diff->health = this->phaser->health;
+        diff->initial_stun_health = this->phaser->initial_stun_health;
+        diff->stun_health = this->phaser->stun_health;
+        diff->stunned = this->phaser->stunned;
+        diff->unused_0b = this->phaser->unused_0b;
+        diff->gtp_max_setting = this->phaser->gtp_max_setting;
         diff->remaining_20 = this->phaser->deadline_20 - diff_game_clock();
         diff->remaining_1c = this->phaser->deadline_1c - diff_game_clock();
         this->phaser->dirty = 0;
@@ -813,14 +813,14 @@ void diff_apply_screen(Object *object)
         diff = (PhaserDiff *)diff_find(object->id, DIFF_PHASER);
         if (diff == 0)
             return;
-        object->phaser->field_04 = diff->field_04;
-        object->phaser->field_06 = diff->field_06;
-        object->phaser->field_07 = diff->field_07;
-        object->phaser->field_08 = diff->field_08;
-        object->phaser->field_09 = diff->field_09;
-        object->phaser->field_0a = diff->field_0a;
-        object->phaser->field_0b = diff->field_0b;
-        object->phaser->field_0c = diff->field_0c;
+        object->phaser->unused_04 = diff->unused_04;
+        object->phaser->max_health = diff->max_health;
+        object->phaser->health = diff->health;
+        object->phaser->initial_stun_health = diff->initial_stun_health;
+        object->phaser->stun_health = diff->stun_health;
+        object->phaser->stunned = diff->stunned;
+        object->phaser->unused_0b = diff->unused_0b;
+        object->phaser->gtp_max_setting = diff->gtp_max_setting;
         object->phaser->deadline_20 = diff->remaining_20 + diff_game_clock();
         object->phaser->deadline_1c = diff->remaining_1c + diff_game_clock();
         object->phaser->dirty = 0;
@@ -1119,12 +1119,12 @@ void diff_save(FILE *file)
     tag = 0x10101010;
     fwrite(&tag, sizeof(tag), 1, file);
     fwrite(&g_vmstate->flag0, 1, 1, file);
-    fwrite(&g_vmstate->field_18, 4, 1, file);
+    fwrite(&g_vmstate->phaserSetting, 4, 1, file);
     fwrite(&g_vmstate->selectedId, 4, 1, file);
     fwrite(&g_vmstate->teamLeadId, 4, 1, file);
     fwrite(&g_vmstate->screen, 4, 1, file);
     fwrite(&g_vmstate->world, 4, 1, file);
-    fwrite(&g_vmstate->f_28, 4, 1, file);
+    fwrite(&g_vmstate->nextEntrance, 4, 1, file);
     fwrite(&g_vmstate->entrance, 4, 1, file);
     fwrite(&g_vmstate->beamScreen, 4, 1, file);
     fwrite(&g_vmstate->beamWorld, 4, 1, file);
@@ -1159,29 +1159,29 @@ void diff_save(FILE *file)
     diff_write_list_member(file, (SavedListNode *)g_vmstate->lists[L_SHIP_INVENTORY], 4);
     diff_write_list_member(file, (SavedListNode *)g_vmstate->lists[L_ACTION_SQUARES], 5);
     diff_write_list_member(file, (SavedListNode *)g_vmstate->lists[L_STUNNED], 6);
-    diff_write_list_member(file, (SavedListNode *)g_vmstate->lists[L_LIST_90], 7);
-    diff_write_list_member(file, (SavedListNode *)g_vmstate->lists[L_LIST_94], 8);
-    diff_write_list_member(file, (SavedListNode *)g_vmstate->lists[L_LIST_98], 9);
-    diff_write_list_member(file, (SavedListNode *)g_vmstate->lists[L_LIST_9C], 10);
-    diff_write_list_member(file, (SavedListNode *)g_vmstate->lists[L_LIST_A0], 0x0b);
+    diff_write_list_member(file, (SavedListNode *)g_vmstate->lists[L_ON_SCREEN], 7);
+    diff_write_list_member(file, (SavedListNode *)g_vmstate->lists[L_SHIP_VOICED], 8);
+    diff_write_list_member(file, (SavedListNode *)g_vmstate->lists[L_UNUSED_98], 9);
+    diff_write_list_member(file, (SavedListNode *)g_vmstate->lists[L_SPRITES], 10);
+    diff_write_list_member(file, (SavedListNode *)g_vmstate->lists[L_SCALED], 0x0b);
     diff_write_list_member(file, (SavedListNode *)g_vmstate->lists[L_TIMED], 0x0d);
-    diff_write_list_member(file, (SavedListNode *)g_vmstate->lists[L_LIST_AC], 0x0e);
-    diff_write_list_member(file, (SavedListNode *)g_vmstate->list_b0, 0x0f);
-    diff_write_list_member(file, (SavedListNode *)g_vmstate->list_b4, 0x10);
+    diff_write_list_member(file, (SavedListNode *)g_vmstate->lists[L_UNUSED_AC], 0x0e);
+    diff_write_list_member(file, (SavedListNode *)g_vmstate->beamQueue, 0x0f);
+    diff_write_list_member(file, (SavedListNode *)g_vmstate->unused_b4, 0x10);
     diff_write_list_member(file, 0, 0x11);
-    fwrite(&g_vmstate->field_60, 1, 1, file);
-    fwrite(&g_vmstate->field_64, 4, 1, file);
-    fwrite(g_vmstate->fields_68, sizeof(g_vmstate->fields_68), 1, file);
-    fwrite(&g_vmstate->field_b8, 1, 1, file);
-    if (g_vmstate->object_bc != 0)
-        value = g_vmstate->object_bc->id;
+    fwrite(&g_vmstate->unused_60, 1, 1, file);
+    fwrite(&g_vmstate->unused_64, 4, 1, file);
+    fwrite(g_vmstate->unused_68, sizeof(g_vmstate->unused_68), 1, file);
+    fwrite(&g_vmstate->unused_b8, 1, 1, file);
+    if (g_vmstate->unused_bc != 0)
+        value = g_vmstate->unused_bc->id;
     else
         value = -1;
     fwrite(&value, sizeof(value), 1, file);
-    fwrite(&g_vmstate->field_c4, 4, 1, file);
-    fwrite(&g_vmstate->field_c0, 4, 1, file);
-    fwrite(g_vmstate->fields_c8, sizeof(g_vmstate->fields_c8), 1, file);
-    fwrite(&g_vmstate->field_e4, 4, 1, file);
+    fwrite(&g_vmstate->unused_c4, 4, 1, file);
+    fwrite(&g_vmstate->unused_c0, 4, 1, file);
+    fwrite(g_vmstate->unused_c8, sizeof(g_vmstate->unused_c8), 1, file);
+    fwrite(&g_vmstate->hintLevel, 4, 1, file);
     trigger_save(file);
     for (node = (SavedListNode *)g_vmstate->textLog; node != 0; node = node->next) {
         line = (char *)node->data;
@@ -1243,28 +1243,28 @@ void diff_unload_before_load()
         g_vmstate->lists[L_STUNNED] = lists_remove(g_vmstate->lists[L_STUNNED], object);
         object->unload();
     }
-    lists_free(g_vmstate->lists[L_LIST_90], 0);
-    g_vmstate->lists[L_LIST_90] = 0;
-    lists_free(g_vmstate->lists[L_LIST_94], 0);
-    g_vmstate->lists[L_LIST_94] = 0;
-    lists_free(g_vmstate->lists[L_LIST_98], 0);
-    g_vmstate->lists[L_LIST_98] = 0;
+    lists_free(g_vmstate->lists[L_ON_SCREEN], 0);
+    g_vmstate->lists[L_ON_SCREEN] = 0;
+    lists_free(g_vmstate->lists[L_SHIP_VOICED], 0);
+    g_vmstate->lists[L_SHIP_VOICED] = 0;
+    lists_free(g_vmstate->lists[L_UNUSED_98], 0);
+    g_vmstate->lists[L_UNUSED_98] = 0;
     lists_free(g_vmstate->lists[L_ACTION_SQUARES], 0);
     g_vmstate->lists[L_ACTION_SQUARES] = 0;
-    lists_free(g_vmstate->lists[L_LIST_9C], 0);
-    g_vmstate->lists[L_LIST_9C] = 0;
-    lists_free(g_vmstate->lists[L_LIST_A0], 0);
-    g_vmstate->lists[L_LIST_A0] = 0;
+    lists_free(g_vmstate->lists[L_SPRITES], 0);
+    g_vmstate->lists[L_SPRITES] = 0;
+    lists_free(g_vmstate->lists[L_SCALED], 0);
+    g_vmstate->lists[L_SCALED] = 0;
     lists_free(g_vmstate->lists[L_ORIGINAL_TEAM], 0);
     g_vmstate->lists[L_ORIGINAL_TEAM] = 0;
     lists_free(g_vmstate->lists[L_TIMED], 0);
     g_vmstate->lists[L_TIMED] = 0;
-    lists_free(g_vmstate->lists[L_LIST_AC], 0);
-    g_vmstate->lists[L_LIST_AC] = 0;
-    lists_free(g_vmstate->list_b0, 0);
-    g_vmstate->list_b0 = 0;
-    lists_free(g_vmstate->list_b4, 0);
-    g_vmstate->list_b4 = 0;
+    lists_free(g_vmstate->lists[L_UNUSED_AC], 0);
+    g_vmstate->lists[L_UNUSED_AC] = 0;
+    lists_free(g_vmstate->beamQueue, 0);
+    g_vmstate->beamQueue = 0;
+    lists_free(g_vmstate->unused_b4, 0);
+    g_vmstate->unused_b4 = 0;
 }
 
 /** @brief Restores save-game block 6 (the world state) and rebuilds the away-team presentation: frees the screen's sprites and
@@ -1305,14 +1305,14 @@ void diff_load(FILE *file)
         return;
     }
     fread(&g_vmstate->flag0, 1, 1, file);
-    fread(&g_vmstate->field_18, 4, 1, file);
+    fread(&g_vmstate->phaserSetting, 4, 1, file);
     fread(&selected, 4, 1, file);
     g_vmstate->selectedId = 0xffffffff;
     g_vmstate->selected = 0;
     fread(&g_vmstate->teamLeadId, 4, 1, file);
     fread(&g_vmstate->screen, 4, 1, file);
     fread(&g_vmstate->world, 4, 1, file);
-    fread(&g_vmstate->f_28, 4, 1, file);
+    fread(&g_vmstate->nextEntrance, 4, 1, file);
     fread(&g_vmstate->entrance, 4, 1, file);
     fread(&g_vmstate->beamScreen, 4, 1, file);
     fread(&g_vmstate->beamWorld, 4, 1, file);
@@ -1433,28 +1433,28 @@ void diff_load(FILE *file)
                     }
                     break;
                 case 7:
-                    if (!lists_find_node(g_vmstate->lists[L_LIST_90], object)) {
-                        g_vmstate->lists[L_LIST_90] = lists_append(g_vmstate->lists[L_LIST_90], object);
+                    if (!lists_find_node(g_vmstate->lists[L_ON_SCREEN], object)) {
+                        g_vmstate->lists[L_ON_SCREEN] = lists_append(g_vmstate->lists[L_ON_SCREEN], object);
                     }
                     break;
                 case 8:
-                    if (!lists_find_node(g_vmstate->lists[L_LIST_94], object)) {
-                        g_vmstate->lists[L_LIST_94] = lists_append(g_vmstate->lists[L_LIST_94], object);
+                    if (!lists_find_node(g_vmstate->lists[L_SHIP_VOICED], object)) {
+                        g_vmstate->lists[L_SHIP_VOICED] = lists_append(g_vmstate->lists[L_SHIP_VOICED], object);
                     }
                     break;
                 case 9:
-                    if (!lists_find_node(g_vmstate->lists[L_LIST_98], object)) {
-                        g_vmstate->lists[L_LIST_98] = lists_append(g_vmstate->lists[L_LIST_98], object);
+                    if (!lists_find_node(g_vmstate->lists[L_UNUSED_98], object)) {
+                        g_vmstate->lists[L_UNUSED_98] = lists_append(g_vmstate->lists[L_UNUSED_98], object);
                     }
                     break;
                 case 10:
-                    if (!lists_find_node(g_vmstate->lists[L_LIST_9C], object)) {
-                        g_vmstate->lists[L_LIST_9C] = lists_append(g_vmstate->lists[L_LIST_9C], object);
+                    if (!lists_find_node(g_vmstate->lists[L_SPRITES], object)) {
+                        g_vmstate->lists[L_SPRITES] = lists_append(g_vmstate->lists[L_SPRITES], object);
                     }
                     break;
                 case 11:
-                    if (!lists_find_node(g_vmstate->lists[L_LIST_A0], object)) {
-                        g_vmstate->lists[L_LIST_A0] = lists_append(g_vmstate->lists[L_LIST_A0], object);
+                    if (!lists_find_node(g_vmstate->lists[L_SCALED], object)) {
+                        g_vmstate->lists[L_SCALED] = lists_append(g_vmstate->lists[L_SCALED], object);
                     }
                     break;
                 case 13:
@@ -1463,18 +1463,18 @@ void diff_load(FILE *file)
                     }
                     break;
                 case 14:
-                    if (!lists_find_node(g_vmstate->lists[L_LIST_AC], object)) {
-                        g_vmstate->lists[L_LIST_AC] = lists_append(g_vmstate->lists[L_LIST_AC], object);
+                    if (!lists_find_node(g_vmstate->lists[L_UNUSED_AC], object)) {
+                        g_vmstate->lists[L_UNUSED_AC] = lists_append(g_vmstate->lists[L_UNUSED_AC], object);
                     }
                     break;
                 case 15:
-                    if (!lists_find_node(g_vmstate->list_b0, object)) {
-                        g_vmstate->list_b0 = lists_append(g_vmstate->list_b0, object);
+                    if (!lists_find_node(g_vmstate->beamQueue, object)) {
+                        g_vmstate->beamQueue = lists_append(g_vmstate->beamQueue, object);
                     }
                     break;
                 case 16:
-                    if (!lists_find_node(g_vmstate->list_b4, object)) {
-                        g_vmstate->list_b4 = lists_append(g_vmstate->list_b4, object);
+                    if (!lists_find_node(g_vmstate->unused_b4, object)) {
+                        g_vmstate->unused_b4 = lists_append(g_vmstate->unused_b4, object);
                     }
                     break;
                 case 17:
@@ -1486,20 +1486,20 @@ void diff_load(FILE *file)
             }
         }
     } while (member.list_kind != 0x11 && n == 1);
-    fread(&g_vmstate->field_60, 1, 1, file);
-    fread(&g_vmstate->field_64, 4, 1, file);
-    fread(g_vmstate->fields_68, 0xc, 1, file);
-    fread(&g_vmstate->field_b8, 1, 1, file);
+    fread(&g_vmstate->unused_60, 1, 1, file);
+    fread(&g_vmstate->unused_64, 4, 1, file);
+    fread(g_vmstate->unused_68, 0xc, 1, file);
+    fread(&g_vmstate->unused_b8, 1, 1, file);
     fread(&value, 4, 1, file);
     if (value != 0xffffffff) {
-        g_vmstate->object_bc = object_find(value);
+        g_vmstate->unused_bc = object_find(value);
     } else {
-        g_vmstate->object_bc = 0;
+        g_vmstate->unused_bc = 0;
     }
-    fread(&g_vmstate->field_c4, 4, 1, file);
-    fread(&g_vmstate->field_c0, 4, 1, file);
-    fread(g_vmstate->fields_c8, 8, 1, file);
-    fread(&g_vmstate->field_e4, 4, 1, file);
+    fread(&g_vmstate->unused_c4, 4, 1, file);
+    fread(&g_vmstate->unused_c0, 4, 1, file);
+    fread(g_vmstate->unused_c8, 8, 1, file);
+    fread(&g_vmstate->hintLevel, 4, 1, file);
     if (g_vmstate->awayTeam != 0) {
         byte placement = g_vmstate->startup.argument_20 ? (char)1 : (char)0;
 
@@ -1619,7 +1619,7 @@ void diff_write_chain(const Object *object, CoreDiff *record)
     record->id = object->id;
     record->flags.packed = object->flags.packed;
     record->state = object->state;
-    record->field_0a = object->f_0a;
+    record->layer = object->layer;
     record->animation = object->anim;
     record->sprite_id = object->spriteId;
     record->x = object->x;
@@ -1628,27 +1628,27 @@ void diff_write_chain(const Object *object, CoreDiff *record)
     record->universe_x = object->universeX;
     record->universe_y = object->universeY;
     record->universe_z = object->universeZ;
-    record->field_28 = object->f_28;
-    record->field_2c = object->f_2c;
+    record->unused_28 = object->unused_28;
+    record->unused_2c = object->unused_2c;
     record->screen = object->screen;
-    record->field_31 = object->f_31;
-    record->field_32 = object->f_32;
-    record->field_34 = object->f_34;
-    record->field_38 = object->f_38;
-    record->field_3c = object->f_3c;
+    record->exit_cursor = object->exitCursor;
+    record->exit_flags = object->exitFlags;
+    record->voice_id = object->voiceId;
+    record->voice_group = object->voiceGroup;
+    record->voice_subgroup = object->voiceSubgroup;
     record->width = object->width;
     record->height = object->height;
     strcpy(record->name, object->name);
     strcpy(record->talk, object->talk);
-    record->field_c0 = object->f_c0;
-    record->field_c1 = object->f_c1;
+    record->unused_c0 = object->unused_c0;
+    record->unused_c1 = object->unused_c1;
     record->region = object->region;
-    record->field_c8 = object->f_c8;
+    record->unused_c8 = object->unused_c8;
     record->walk_type = object->walkType;
     record->transition = object->transition;
     record->skills = object->skills;
     record->timer = object->timer;
-    record->field_f0 = object->f_f0;
+    record->unused_f0 = object->unused_f0;
     record->remaining_time = object->timer - diff_game_clock();
 }
 
@@ -1661,8 +1661,8 @@ void Object::diff_read_lists(const CoreDiff *diff)
 {
     this->timerDeadline = diff->remaining_time + diff_game_clock();
     this->screen = diff->screen;
-    this->f_31 = diff->field_31;
-    this->f_32 = diff->field_32;
+    this->exitCursor = diff->exit_cursor;
+    this->exitFlags = diff->exit_flags;
     this->width = diff->width;
     this->height = diff->height;
     this->x = diff->x;
@@ -1671,13 +1671,13 @@ void Object::diff_read_lists(const CoreDiff *diff)
     this->universeX = diff->universe_x;
     this->universeY = diff->universe_y;
     this->universeZ = diff->universe_z;
-    this->f_0a = diff->field_0a;
+    this->layer = diff->layer;
     this->anim = diff->animation;
     this->spriteId = diff->sprite_id;
     this->region = diff->region;
     this->flags.packed = diff->flags.packed;
     this->state = diff->state;
-    this->f_c8 = diff->field_c8;
+    this->unused_c8 = diff->unused_c8;
     this->walkType = diff->walk_type;
     memcpy(this->name, diff->name, sizeof(this->name));
     this->transition = diff->transition;
@@ -1685,14 +1685,14 @@ void Object::diff_read_lists(const CoreDiff *diff)
     this->timer = diff->timer;
     this->timerDeadline = diff->remaining_time + diff_game_clock();
     memcpy(this->talk, diff->talk, sizeof(this->talk));
-    this->f_28 = diff->field_28;
-    this->f_2c = diff->field_2c;
-    this->f_34 = diff->field_34;
-    this->f_38 = diff->field_38;
-    this->f_3c = diff->field_3c;
-    this->f_c0 = diff->field_c0;
-    this->f_c1 = diff->field_c1;
-    this->f_f0 = diff->field_f0;
+    this->unused_28 = diff->unused_28;
+    this->unused_2c = diff->unused_2c;
+    this->voiceId = diff->voice_id;
+    this->voiceGroup = diff->voice_group;
+    this->voiceSubgroup = diff->voice_subgroup;
+    this->unused_c0 = diff->unused_c0;
+    this->unused_c1 = diff->unused_c1;
+    this->unused_f0 = diff->unused_f0;
 }
 
 /** @brief Saves the walk and action queues with object IDs in place of pointers.

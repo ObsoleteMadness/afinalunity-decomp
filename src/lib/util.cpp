@@ -85,17 +85,17 @@ extern undefined4 g_cheat_pos;  /**< DOS 0x20fb60 */
 struct MouseState {
   char visible;                   /**< +0x00 the pointer is shown */
   char pressed;                   /**< +0x01 [inf] */
-  char released;                  /**< +0x02 [inf] */
-  char double_click;              /**< +0x03 [inf] */
-  char unknown_04;
-  char unknown_05;
-  short unknown_06;
-  int unknown_08;
+  char double_click;                  /**< +0x02 [inf] */
+  char double_click_armed;              /**< +0x03 [inf] */
+  char reserved_04;
+  char unused_05;
+  short reserved_06;
+  int last_press_time;
   int x;                          /**< +0x0c */
   int y;                          /**< +0x10 */
-  int unknown_14[2];
-  int unknown_1c;
-  int unknown_20[4];
+  int reserved_14[2];
+  int buttons;
+  int press_counts[4];
 };
 /** One key press, split up. */
 struct KeyState {
@@ -107,22 +107,22 @@ struct KeyState {
 /** An on/off box of an engineering panel. */
 struct CheckBox {
   char on;                        /**< +0x00 */
-  char unknown_01[0x17];
+  char reserved_01[0x17];
   int time;                       /**< +0x18 clock time from which it can change again */
 };
 /** A menu record as the buttons use it. */
-struct ButtonMenu { int unknown_00; int field1_0x4; };
+struct ButtonMenu { int reserved_00; int open; };
 /** A panel button that lights up when it is clicked. */
 struct PanelButton {
   char locked;                    /**< +0x00 stays lit, or blinks */
   char lit;                       /**< +0x01 */
-  short unknown_02;
+  short reserved_02;
   int time;                       /**< +0x04 clock time of the next change */
   int left;                       /**< +0x08 */
   int top;
   int right;
   int bottom;
-  int unknown_18[8];
+  int reserved_18[8];
   int image;                      /**< +0x38 */
   int lit_image;                  /**< +0x3c */
   ButtonMenu *menu;               /**< +0x40 */
@@ -135,7 +135,7 @@ struct PanelButton {
 /** A panel button with a lamp (0x68 bytes). */
 struct ToggleButton {
   char pressed;                   /**< +0x00 */
-  char unknown_01[3];
+  char reserved_01[3];
   int time;                       /**< +0x04 clock time of the release */
   int left;                       /**< +0x08 */
   int top;
@@ -143,44 +143,44 @@ struct ToggleButton {
   int bottom;
   int light_x;                    /**< +0x18 position of the lamp */
   int light_y;
-  int unknown_20[4];
+  int reserved_20[4];
   int area_left;                  /**< +0x30 rectangle that takes clicks */
   int area_top;
   int area_right;
   int area_bottom;
-  int unknown_40[2];
+  int reserved_40[2];
   int image;                      /**< +0x48 */
   int pressed_image;              /**< +0x4c */
-  int unknown_50[4];
+  int reserved_50[4];
   int light;                      /**< +0x60 image of the lamp */
   int pressed_light;              /**< +0x64 */
 };
 /** One entry of a list of click areas (0x54 bytes). */
 struct ClickArea {
-  int unknown_00;
+  int reserved_00;
   int left;                       /**< +0x04 */
   int top;
   int right;
   int bottom;
-  int unknown_14[2];
+  int reserved_14[2];
   int kind;                       /**< +0x1c 7: toggle button */
   void *object;                   /**< +0x20 passed to the callback */
-  int unknown_24[3];
+  int reserved_24[3];
   char *text;                     /**< +0x30 help text */
-  int unknown_34;
+  int reserved_34;
   void *callback;                 /**< +0x38 */
-  int unknown_3c[6];
+  int reserved_3c[6];
 };
-struct ClickAreaList { int unknown_00; ClickArea *areas; };
+struct ClickAreaList { int reserved_00; ClickArea *areas; };
 /** The panel images that the toggle uses. */
-struct PanelImages { char unknown_00[0x38]; int light_on; int light_off; };
+struct PanelImages { char reserved_00[0x38]; int light_on; int light_off; };
 /** The part of the panel data (DOS 0x1896a4) that this file uses. */
 struct PanelData {
-  char unknown_00[0xc];
+  char reserved_00[0xc];
   PanelImages *images;            /**< +0x0c */
-  char unknown_10[0x65];
+  char reserved_10[0x65];
   char option;                    /**< +0x75 the debug option */
-  char unknown_76[0x1a];
+  char reserved_76[0x1a];
   ToggleButton *toggles;          /**< +0x90 */
 };
 
@@ -237,15 +237,15 @@ void mono_mouse_reset(MouseState *mouse)
 {
   mouse->x = 0x140;
   mouse->y = 0xf0;
-  mouse->unknown_1c = 0;
+  mouse->buttons = 0;
   mouse->pressed = 0;
-  mouse->released = 0;
+  mouse->double_click = 0;
   mouse->visible = 1;
-  mouse->unknown_05 = 1;
-  mouse->unknown_20[1] = 0;
-  mouse->unknown_20[0] = 0;
-  mouse->unknown_20[3] = 0;
-  mouse->unknown_20[2] = 0;
+  mouse->unused_05 = 1;
+  mouse->press_counts[1] = 0;
+  mouse->press_counts[0] = 0;
+  mouse->press_counts[3] = 0;
+  mouse->press_counts[2] = 0;
   mouse_state_show(mouse);
   mouse_set_range_x(0,0x27f);
   mouse_set_range_y(0,0x1df);
@@ -283,23 +283,23 @@ void mouse_clear_buttons(MouseState *mouse)
 
   presses = (unsigned short)mouse_press_info(3,&x,&y,&buttons);
   presses = (unsigned short)mouse_press_info(3,&x,&y,&buttons);
-  mouse->unknown_1c = 0;
+  mouse->buttons = 0;
   mouse->pressed = 0;
-  mouse->double_click = 0;
-  mouse->unknown_08 = 0;
-  mouse->unknown_20[1] = 0;
-  mouse->unknown_20[0] = 0;
-  mouse->unknown_20[3] = 0;
-  mouse->unknown_20[2] = 0;
+  mouse->double_click_armed = 0;
+  mouse->last_press_time = 0;
+  mouse->press_counts[1] = 0;
+  mouse->press_counts[0] = 0;
+  mouse->press_counts[3] = 0;
+  mouse->press_counts[2] = 0;
 }
 
 /** @brief Puts the pointer back where it was and shows or hides it.
  *  @note DOS VA 0x27e1f, 71 bytes. */
-void mouse_restore_state(char *param_1)
+void mouse_restore_state(char *state)
 
 {
-  mouse_set_position((uint)*(ushort *)(param_1 + 0xc),(uint)*(ushort *)(param_1 + 0x10));
-  if (*param_1 != '\0') {
+  mouse_set_position((uint)*(ushort *)(state + 0xc),(uint)*(ushort *)(state + 0x10));
+  if (*state != '\0') {
     mouse_show();
   }
   else {
@@ -311,20 +311,20 @@ void mouse_restore_state(char *param_1)
 /** @brief (not yet identified)
  *  @note Mac TrekGame.ppc: 0x1906ec.
  *  @note DOS VA 0x27e66, 28 bytes. */
-void mouse_state_show(undefined1 *param_1)
+void mouse_state_show(undefined1 *state)
 
 {
-  *param_1 = 1;
+  *state = 1;
   mouse_show();
   return;
 }
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x27e82, 28 bytes. */
-void mouse_state_hide(undefined1 *param_1)
+void mouse_state_hide(undefined1 *state)
 
 {
-  *param_1 = 0;
+  *state = 0;
   mouse_hide();
   return;
 }
@@ -369,10 +369,10 @@ void mono_print(char *format,...)
       cell = mono_newline();
     }
   }
-  if (g_mono_window->field13_0x34 == 0) {
+  if (g_mono_window->active == 0) {
     mono_window_to_front(g_mono_window);
   }
-  if (*(char *)&g_mono_window->field18_0x3c == (char)0) {
+  if (*(char *)&g_mono_window->minimized == (char)0) {
     mono_text_window_draw(g_mono_window,0);
   }
 }
@@ -414,20 +414,20 @@ void mono_scroll(void)
 
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
  *  @note DOS VA 0x2810f, 33 bytes. */
-void mono_set_cursor(undefined1 param_1,undefined1 param_2)
+void mono_set_cursor(undefined1 column,undefined1 row)
 
 {
-  g_mono_column = param_1;
-  g_mono_row = param_2;
+  g_mono_column = column;
+  g_mono_row = row;
   return;
 }
 
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
  *  @note DOS VA 0x28130, 25 bytes. */
-void mono_set_attribute(undefined1 param_1)
+void mono_set_attribute(undefined1 attribute)
 
 {
-  g_mono_saved_attr = param_1;
+  g_mono_saved_attr = attribute;
   return;
 }
 
@@ -445,10 +445,10 @@ void mono_clear(void)
     }
     g_mono_column = 0;
     g_mono_row = 0;
-    if (g_mono_window->field13_0x34 == 0) {
+    if (g_mono_window->active == 0) {
       mono_window_to_front(g_mono_window);
     }
-    if (!(g_mono_window->field18_0x3c)) {
+    if (!(g_mono_window->minimized)) {
       mono_text_window_draw(g_mono_window,0);
     }
   }
@@ -695,49 +695,49 @@ void cheat_word_matcher(int key)
 
 /** @brief Clears a panel control and enables it.
  *  @note DOS VA 0x28834, 203 bytes. */
-void util_control_init(undefined1 *param_1)
+void util_control_init(undefined1 *control)
 
 {
-  *param_1 = 1;
-  *(undefined4 *)(param_1 + 4) = 0;
-  *(undefined4 *)(param_1 + 8) = 0;
-  *(undefined4 *)(param_1 + 0xc) = 0;
-  *(undefined4 *)(param_1 + 0x10) = 0;
-  *(undefined4 *)(param_1 + 0x1c) = 0;
-  *(undefined4 *)(param_1 + 0x20) = 0;
-  *(undefined4 *)(param_1 + 0x24) = 0;
-  param_1[0x2c] = 0;
-  param_1[0x2d] = 0;
-  *(undefined4 *)(param_1 + 0x30) = 0;
-  *(undefined4 *)(param_1 + 0x34) = 0;
-  *(undefined4 *)(param_1 + 0x38) = 0;
-  *(undefined4 *)(param_1 + 0x3c) = 0;
-  *(undefined4 *)(param_1 + 0x40) = 0;
-  *(undefined4 *)(param_1 + 0x44) = 0;
-  *(undefined2 *)(param_1 + 0x50) = 0;
-  *(undefined4 *)(param_1 + 0x28) = 0;
-  param_1[0x48] = 0;
-  *(undefined4 *)(param_1 + 0x4c) = 0;
+  *control = 1;
+  *(undefined4 *)(control + 4) = 0;
+  *(undefined4 *)(control + 8) = 0;
+  *(undefined4 *)(control + 0xc) = 0;
+  *(undefined4 *)(control + 0x10) = 0;
+  *(undefined4 *)(control + 0x1c) = 0;
+  *(undefined4 *)(control + 0x20) = 0;
+  *(undefined4 *)(control + 0x24) = 0;
+  control[0x2c] = 0;
+  control[0x2d] = 0;
+  *(undefined4 *)(control + 0x30) = 0;
+  *(undefined4 *)(control + 0x34) = 0;
+  *(undefined4 *)(control + 0x38) = 0;
+  *(undefined4 *)(control + 0x3c) = 0;
+  *(undefined4 *)(control + 0x40) = 0;
+  *(undefined4 *)(control + 0x44) = 0;
+  *(undefined2 *)(control + 0x50) = 0;
+  *(undefined4 *)(control + 0x28) = 0;
+  control[0x48] = 0;
+  *(undefined4 *)(control + 0x4c) = 0;
   return;
 }
 
 /** @brief Returns the value at +0x0c of a control: for a tab, its page number.
  *  @note DOS VA 0x288ff, 31 bytes. */
-undefined4 util_control_get_value(int param_1)
+undefined4 util_control_get_value(int control)
 
 {
-  return *(undefined4 *)(param_1 + 0xc);
+  return *(undefined4 *)(control + 0xc);
 }
 
 /** @brief Clears the pressed state of n page tabs.
  *  @note DOS VA 0x2891e, 56 bytes. */
-void util_tabs_clear(int param_1,uint param_2)
+void util_tabs_clear(int tabs,uint count)
 
 {
-  uint local_14;
+  uint i;
   
-  for (local_14 = 0; local_14 < param_2; local_14++) {
-    *(undefined1 *)(local_14 * 0x40 + param_1) = 0;
+  for (i = 0; i < count; i++) {
+    *(undefined1 *)(i * 0x40 + tabs) = 0;
   }
   return;
 }
@@ -787,64 +787,64 @@ void checkbox_switch_on(CheckBox *box)
 }
 
 /** @brief Mouse handler: sets a gauge to 0-100 from the pointer's position along its 113 pixels. */
-void util_gauge_drag_percent(int param_1)
+void util_gauge_drag_percent(int gauge)
 {
   int a;
   int b;
   float t;
   a = *(int *)&g_mouse_x;
   b = *(int *)&g_mouse_y;
-  if (a <= *(int *)(param_1 + 0x10)) {
-    *(int *)(param_1 + 4) = 0;
-  } else if (*(int *)(param_1 + 0x10) + 0x71 <= a) {
-    *(int *)(param_1 + 4) = 100;
+  if (a <= *(int *)(gauge + 0x10)) {
+    *(int *)(gauge + 4) = 0;
+  } else if (*(int *)(gauge + 0x10) + 0x71 <= a) {
+    *(int *)(gauge + 4) = 100;
   } else {
-    a -= *(int *)(param_1 + 0x10);
+    a -= *(int *)(gauge + 0x10);
     t = a / 113.0 * 100.0;
-    *(int *)(param_1 + 4) = (int)t;
+    *(int *)(gauge + 4) = (int)t;
   }
-  gauge_draw(param_1);
+  gauge_draw(gauge);
 }
 
 /** @brief Mouse handler: sets a gauge to 0-10 from the pointer's position along its 113 pixels. */
-void util_gauge_drag_speed(int param_1)
+void util_gauge_drag_speed(int gauge)
 {
   int a;
   int b;
   float t;
   a = *(int *)&g_mouse_x;
   b = *(int *)&g_mouse_y;
-  if (a <= *(int *)(param_1 + 0x10)) {
-    *(int *)(param_1 + 4) = 0;
-  } else if (*(int *)(param_1 + 0x10) + 3 >= a) {
-    *(int *)(param_1 + 4) = 1;
+  if (a <= *(int *)(gauge + 0x10)) {
+    *(int *)(gauge + 4) = 0;
+  } else if (*(int *)(gauge + 0x10) + 3 >= a) {
+    *(int *)(gauge + 4) = 1;
   } else {
-    a -= *(int *)(param_1 + 0x10);
+    a -= *(int *)(gauge + 0x10);
     t = a / 113.0 * 10.0;
-    *(int *)(param_1 + 4) = (int)t;
+    *(int *)(gauge + 4) = (int)t;
   }
-  gauge_draw(param_1);
+  gauge_draw(gauge);
 }
 
 /** @brief Mouse handler: sets a gauge to 0-10 from the pointer's position along its 95 pixels.
  *  @note DOS VA 0x28b78, 137 bytes. */
-void util_gauge_drag_impulse(int param_1)
+void util_gauge_drag_impulse(int gauge)
 {
   int a;
   int b;
   float t;
   a = *(int *)&g_mouse_x;
   b = *(int *)&g_mouse_y;
-  if (a <= *(int *)(param_1 + 0x10)) {
-    *(int *)(param_1 + 4) = 0;
-  } else if (*(int *)(param_1 + 0x10) + 0x60 <= a) {
-    *(int *)(param_1 + 4) = 10;
+  if (a <= *(int *)(gauge + 0x10)) {
+    *(int *)(gauge + 4) = 0;
+  } else if (*(int *)(gauge + 0x10) + 0x60 <= a) {
+    *(int *)(gauge + 4) = 10;
   } else {
-    a -= *(int *)(param_1 + 0x10);
+    a -= *(int *)(gauge + 0x10);
     t = a / 95.0 * 10.0;
-    *(int *)(param_1 + 4) = (int)t;
+    *(int *)(gauge + 4) = (int)t;
   }
-  gauge_draw(param_1);
+  gauge_draw(gauge);
 }
 
 /** @brief Draws a flashing button released when its time is over.
@@ -936,7 +936,7 @@ char menu_button_release_if_due(PanelButton *button)
     return 0;
   }
   if (button->selectable == 0) {
-    if (button->menu->field1_0x4 != 0) {
+    if (button->menu->open != 0) {
       menu_heading_close(button->menu);
     }
     else {
@@ -997,7 +997,7 @@ void menu_button_press(PanelButton *button)
   }
   if (button->selectable == 0) {
     if (button->time < g_clock) {
-      if (button->menu->field1_0x4 != 0) {
+      if (button->menu->open != 0) {
         menu_heading_close(button->menu);
       }
       else {

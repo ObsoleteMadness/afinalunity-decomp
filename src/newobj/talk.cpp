@@ -39,7 +39,7 @@ public:
   void operator delete(void *p) { util_free(p); }
   SpeechWindow(int x, int y, char *text, int speaker, void *voice, int talk_anim, int idle_anim); /**< DOS 0x1e3d0 */
   void *operator new(unsigned size, const char *file, int line) { return util_alloc_zeroed(size, file, line); }
-  byte unknown_00[0x158];
+  byte reserved_00[0x158];
 };
 
 /** Entry in the stock failure dialogue table (g_stock_fail_table). */

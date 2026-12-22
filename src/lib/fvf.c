@@ -35,7 +35,7 @@ struct FvfRegion {
     void          *addr;            /**< +0x00 */
     unsigned long  size;            /**< +0x04 */
     unsigned short flags;           /**< +0x08 always 0x4002 here */
-    unsigned short unknown_0a;      /**< +0x0a */
+    unsigned short reserved_0a;      /**< +0x0a */
 };
 
 /** The codec state (0x88 bytes, from the locked allocator; g_fvf at 0x2117f8). */
@@ -55,7 +55,7 @@ struct FvfCodec {
     short          last_height;     /**< +0x2c -1 */
     char           state;           /**< +0x2e 2 frame shown, 3 frame shown and buffers swapped */
     char           page;            /**< +0x2f bit 1: which DAC half holds the current movie palette */
-    unsigned char  unknown_30[10];  /**< +0x30 */
+    unsigned char  reserved_30[10];  /**< +0x30 */
     void          *allocs[16];      /**< +0x3a every allocation, for fvf_free */
     short          nallocs;         /**< +0x7a */
     short          nlocked;         /**< +0x7c regions locked in g_fvf_regions */

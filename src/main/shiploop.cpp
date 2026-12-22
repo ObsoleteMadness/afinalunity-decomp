@@ -235,7 +235,7 @@ void main_loop(void)
         sounds_fade(2, 3);
         converse_replay_free_all();
         load_world(g_vmstate->beamWorld != 8 ? g_vmstate->beamWorld : 5, 0);
-        g_vmstate->f_28 = g_vmstate->beamEntrance;
+        g_vmstate->nextEntrance = g_vmstate->beamEntrance;
         load_screen(g_vmstate->beamScreen, 0);
         away_ui_build();
         undefined4 *member;

@@ -28,7 +28,7 @@ extern undefined1 g_hail_type;
 /** The event a script is checked and run with. [asm] 0x770b2 */
 struct AiScriptEvent {
   char kind;                        /* +0x00: 2 condition of a ship, 6 use */
-  char field_0x1[3];
+  char reserved_01[3];
   int object;                       /* +0x04 */
   int source;                       /* +0x08 */
   int value;                        /* +0x0c */
@@ -37,9 +37,9 @@ struct AiScriptEvent {
 };
 /** What the engineering model has already reported about a ship (ship units +0xc0). */
 struct AiShipReport {
-  int field_0x0[2];
+  int reserved_00[2];
   uint reported;                    /* +0x08: one bit per event */
-  int field_0xc[10];
+  int reserved_0c[10];
   int health;                       /* +0x34 */
 };
 /** The flags at +0x28 of a combat ship. */
@@ -54,7 +54,7 @@ struct AiShipFlags {
 /** The ships of the running combat. */
 struct SpaceShipList {
   uint count;
-  uint field_0x4[3];
+  uint reserved_04[3];
   int ships[8];                     /* +0x10 */
 };
 #pragma pack()
@@ -425,144 +425,144 @@ int ship_status_report(int systems, char update_display)
 void ai_hold_current_power(SHIPUNIT *self)
 
 {
-  uint local_18;
-  int local_14;
+  uint i;
+  int units;
   
-  local_14 = self->field32_0x20;
-  for (local_18 = 0; local_18 < self->field33_0x24; local_18++) {
-    *(undefined4 *)(local_18 * 0x9c + local_14 + 0x98) =
-         *(undefined4 *)(local_18 * 0x9c + local_14 + 0x30);
-    *(undefined4 *)(local_18 * 0x9c + local_14 + 0x90) =
-         *(undefined4 *)(local_18 * 0x9c + local_14 + 0x30);
+  units = self->units;
+  for (i = 0; i < self->unit_count; i++) {
+    *(undefined4 *)(i * 0x9c + units + 0x98) =
+         *(undefined4 *)(i * 0x9c + units + 0x30);
+    *(undefined4 *)(i * 0x9c + units + 0x90) =
+         *(undefined4 *)(i * 0x9c + units + 0x30);
   }
   return;
 }
 
 /** @brief Automatic power, readiness 0-9%: cuts the reserve units, the power units and the weapon units to nothing.
  *  @note DOS VA 0x762b2, 86 bytes. */
-void ai_power_policy_0(undefined4 param_1)
+void ai_power_policy_0(undefined4 self)
 
 {
-  ai_units_reduce_power(param_1,&g_ai_reserve_units,0x3f800000);
-  ai_units_reduce_power(param_1,&g_ai_secondary_units,0x3f800000);
-  ai_units_reduce_power(param_1,&g_ai_tertiary_units,0x3f800000);
+  ai_units_reduce_power(self,&g_ai_reserve_units,0x3f800000);
+  ai_units_reduce_power(self,&g_ai_secondary_units,0x3f800000);
+  ai_units_reduce_power(self,&g_ai_tertiary_units,0x3f800000);
   return;
 }
 
 /** @brief Automatic power, readiness 10-19%: cuts the reserve units by 100%, the drive and weapon units by 80% and the rest by 60%.
  *  @note DOS VA 0x76308, 86 bytes. */
-void ai_power_policy_1(undefined4 param_1)
+void ai_power_policy_1(undefined4 self)
 
 {
-  ai_units_reduce_power(param_1,&g_ai_reserve_units,0x3f800000);
-  ai_units_reduce_power(param_1,&g_ai_secondary_units,0x3f4ccccd);
-  ai_units_reduce_power(param_1,&g_ai_tertiary_units,0x3f19999a);
+  ai_units_reduce_power(self,&g_ai_reserve_units,0x3f800000);
+  ai_units_reduce_power(self,&g_ai_secondary_units,0x3f4ccccd);
+  ai_units_reduce_power(self,&g_ai_tertiary_units,0x3f19999a);
   return;
 }
 
 /** @brief Automatic power, readiness 20-29%: cuts the reserve, drive and weapon units by 80%.
  *  @note DOS VA 0x7635e, 63 bytes. */
-void ai_power_policy_2(undefined4 param_1)
+void ai_power_policy_2(undefined4 self)
 
 {
-  ai_units_reduce_power(param_1,&g_ai_reserve_units,0x3f4ccccd);
-  ai_units_reduce_power(param_1,&g_ai_secondary_units,0x3f4ccccd);
+  ai_units_reduce_power(self,&g_ai_reserve_units,0x3f4ccccd);
+  ai_units_reduce_power(self,&g_ai_secondary_units,0x3f4ccccd);
   return;
 }
 
 /** @brief Automatic power, readiness 30-39%: full power to the shields and the main weapons.
  *  @note DOS VA 0x7639d, 63 bytes. */
-void ai_power_policy_3(undefined4 param_1)
+void ai_power_policy_3(undefined4 self)
 
 {
-  ai_units_raise_power(param_1,&g_ai_shield_units,0x3f800000);
-  ai_units_raise_power(param_1,&g_ai_weapon_units,0x3f800000);
+  ai_units_raise_power(self,&g_ai_shield_units,0x3f800000);
+  ai_units_raise_power(self,&g_ai_weapon_units,0x3f800000);
   return;
 }
 
 /** @brief Automatic power, readiness 40-49%: full power to shields, weapons, impulse engines and secondary weapons.
  *  @note DOS VA 0x763dc, 109 bytes. */
-void ai_power_policy_4(undefined4 param_1)
+void ai_power_policy_4(undefined4 self)
 
 {
-  ai_units_raise_power(param_1,&g_ai_shield_units,0x3f800000);
-  ai_units_raise_power(param_1,&g_ai_side_impulse_units,0x3f800000);
-  ai_units_raise_power(param_1,&g_ai_weapon_units,0x3f800000);
-  ai_units_raise_power(param_1,&g_ai_sensor_phaser_units,0x3f800000);
+  ai_units_raise_power(self,&g_ai_shield_units,0x3f800000);
+  ai_units_raise_power(self,&g_ai_side_impulse_units,0x3f800000);
+  ai_units_raise_power(self,&g_ai_weapon_units,0x3f800000);
+  ai_units_raise_power(self,&g_ai_sensor_phaser_units,0x3f800000);
   return;
 }
 
 /** @brief Automatic power, readiness 50-59%: full power to shields, weapons, impulse and warp engines.
  *  @note DOS VA 0x76449, 132 bytes. */
-void ai_power_policy_5(undefined4 param_1)
+void ai_power_policy_5(undefined4 self)
 
 {
-  ai_units_raise_power(param_1,&g_ai_shield_units,0x3f800000);
-  ai_units_raise_power(param_1,&g_ai_side_impulse_units,0x3f800000);
-  ai_units_raise_power(param_1,&g_ai_computer_warp_units,0x3f800000);
-  ai_units_raise_power(param_1,&g_ai_weapon_units,0x3f800000);
-  ai_units_raise_power(param_1,&g_ai_sensor_phaser_units,0x3f800000);
+  ai_units_raise_power(self,&g_ai_shield_units,0x3f800000);
+  ai_units_raise_power(self,&g_ai_side_impulse_units,0x3f800000);
+  ai_units_raise_power(self,&g_ai_computer_warp_units,0x3f800000);
+  ai_units_raise_power(self,&g_ai_weapon_units,0x3f800000);
+  ai_units_raise_power(self,&g_ai_sensor_phaser_units,0x3f800000);
   return;
 }
 
 /** @brief Automatic power, readiness 60-69%: shields 80%, weapons 100%, impulse 70%, warp and secondary weapons 60%.
  *  @note DOS VA 0x764cd, 132 bytes. */
-void ai_power_policy_6(undefined4 param_1)
+void ai_power_policy_6(undefined4 self)
 
 {
-  ai_units_raise_power(param_1,&g_ai_shield_units,0x3f4ccccd);
-  ai_units_raise_power(param_1,&g_ai_side_impulse_units,0x3f333333);
-  ai_units_raise_power(param_1,&g_ai_computer_warp_units,0x3f19999a);
-  ai_units_raise_power(param_1,&g_ai_weapon_units,0x3f800000);
-  ai_units_raise_power(param_1,&g_ai_sensor_phaser_units,0x3f19999a);
+  ai_units_raise_power(self,&g_ai_shield_units,0x3f4ccccd);
+  ai_units_raise_power(self,&g_ai_side_impulse_units,0x3f333333);
+  ai_units_raise_power(self,&g_ai_computer_warp_units,0x3f19999a);
+  ai_units_raise_power(self,&g_ai_weapon_units,0x3f800000);
+  ai_units_raise_power(self,&g_ai_sensor_phaser_units,0x3f19999a);
   return;
 }
 
 /** @brief Automatic power, readiness 70-79%: like policy 6 with full shields and the reserve units on.
  *  @note DOS VA 0x76551, 155 bytes. */
-void ai_power_policy_7(undefined4 param_1)
+void ai_power_policy_7(undefined4 self)
 
 {
-  ai_units_raise_power(param_1,&g_ai_shield_units,0x3f800000);
-  ai_units_raise_power(param_1,&g_ai_side_impulse_units,0x3f4ccccd);
-  ai_units_raise_power(param_1,&g_ai_computer_warp_units,0x3f19999a);
-  ai_units_raise_power(param_1,&g_ai_weapon_units,0x3f800000);
-  ai_units_raise_power(param_1,&g_ai_sensor_phaser_units,0x3f333333);
-  ai_units_raise_power(param_1,&g_ai_reserve_units,0x3f800000);
+  ai_units_raise_power(self,&g_ai_shield_units,0x3f800000);
+  ai_units_raise_power(self,&g_ai_side_impulse_units,0x3f4ccccd);
+  ai_units_raise_power(self,&g_ai_computer_warp_units,0x3f19999a);
+  ai_units_raise_power(self,&g_ai_weapon_units,0x3f800000);
+  ai_units_raise_power(self,&g_ai_sensor_phaser_units,0x3f333333);
+  ai_units_raise_power(self,&g_ai_reserve_units,0x3f800000);
   return;
 }
 
 /** @brief Automatic power, readiness 80-89%: nearly full power everywhere.
  *  @note DOS VA 0x765ec, 201 bytes. */
-void ai_power_policy_8(undefined4 param_1)
+void ai_power_policy_8(undefined4 self)
 
 {
-  ai_units_raise_power(param_1,&g_ai_shield_units,0x3f800000);
-  ai_units_raise_power(param_1,&g_ai_side_impulse_units,0x3f666666);
-  ai_units_raise_power(param_1,&g_ai_computer_warp_units,0x3f4ccccd);
-  ai_units_raise_power(param_1,&g_ai_weapon_units,0x3f800000);
-  ai_units_raise_power(param_1,&g_ai_sensor_phaser_units,0x3f666666);
-  ai_units_raise_power(param_1,&g_ai_auxiliary_units,0x3f4ccccd);
-  ai_units_raise_power(param_1,&g_ai_reserve_units,0x3f800000);
-  ai_units_raise_power(param_1,&g_ai_secondary_units,0x3f666666);
+  ai_units_raise_power(self,&g_ai_shield_units,0x3f800000);
+  ai_units_raise_power(self,&g_ai_side_impulse_units,0x3f666666);
+  ai_units_raise_power(self,&g_ai_computer_warp_units,0x3f4ccccd);
+  ai_units_raise_power(self,&g_ai_weapon_units,0x3f800000);
+  ai_units_raise_power(self,&g_ai_sensor_phaser_units,0x3f666666);
+  ai_units_raise_power(self,&g_ai_auxiliary_units,0x3f4ccccd);
+  ai_units_raise_power(self,&g_ai_reserve_units,0x3f800000);
+  ai_units_raise_power(self,&g_ai_secondary_units,0x3f666666);
   return;
 }
 
 /** @brief Automatic power, readiness 90-99%: full power to every unit.
  *  @note DOS VA 0x766b5, 40 bytes. */
-void ai_power_policy_9(undefined4 param_1)
+void ai_power_policy_9(undefined4 self)
 
 {
-  ai_units_raise_power(param_1,&g_ai_all_units,0x3f800000);
+  ai_units_raise_power(self,&g_ai_all_units,0x3f800000);
   return;
 }
 
 /** @brief Automatic power, readiness 100%: full power to every unit.
  *  @note DOS VA 0x766dd, 40 bytes. */
-void ai_power_policy_10(undefined4 param_1)
+void ai_power_policy_10(undefined4 self)
 
 {
-  ai_units_raise_power(param_1,&g_ai_all_units,0x3f800000);
+  ai_units_raise_power(self,&g_ai_all_units,0x3f800000);
   return;
 }
 
@@ -638,19 +638,19 @@ void ai_units_hold_power(int base, int list)
 /** @brief Picks which battle report fits: compares the hull values of the ship and its opponent (5 even, 6-10 ahead or behind).
  *  @note Mac TrekGame.ppc: 0x11ed28.
  *  @note DOS VA 0x768b7, 183 bytes. */
-undefined4 ai_battle_report_number(int param_1)
+undefined4 ai_battle_report_number(int ship)
 {
   int target;
   int own;
   int turn;
 
-  if (*(int *)(param_1 + 0x15) >> 0x18 == 2) {
-    target = *(int *)(param_1 + 0x44);
-    own = *(int *)(*(int *)(param_1 + 0x548) + 0x44);
+  if (*(int *)(ship + 0x15) >> 0x18 == 2) {
+    target = *(int *)(ship + 0x44);
+    own = *(int *)(*(int *)(ship + 0x548) + 0x44);
   }
   else {
-    target = *(int *)(*(int *)&g_combat_state->field_0xc + 0x44);
-    own = *(int *)(param_1 + 0x44);
+    target = *(int *)(*(int *)&g_combat_state->player + 0x44);
+    own = *(int *)(ship + 0x44);
   }
   turn = target - own;
   if (((turn > 0) ? turn : -turn) < 0x1d) {
@@ -730,23 +730,23 @@ char ai_run_ship_script(int ship,int number)
 
 /** @brief Repairs every unit of a ship and sets it to full power.
  *  @note DOS VA 0x76aea, 171 bytes. */
-void ai_restore_ship_units(int param_1)
+void ai_restore_ship_units(int ship)
 
 {
-  int local_20;
-  int local_1c;
-  uint local_18;
-  undefined4 local_14;
+  int self;
+  int units;
+  uint i;
+  undefined4 full_power;
   
-  local_20 = *(int *)(param_1 + 0x564);
-  local_1c = *(int *)(local_20 + 0x20);
-  for (local_18 = 0; local_18 < *(uint *)(local_20 + 0x24); local_18++) {
-    local_14 = *(undefined4 *)(local_18 * 0x9c + local_1c + 0x38);
-    *(undefined4 *)(local_18 * 0x9c + local_1c + 0x34) = local_14;
-    *(undefined4 *)(local_18 * 0x9c + local_1c + 0x30) = local_14;
-    *(undefined4 *)(local_18 * 0x9c + local_1c + 0x98) = local_14;
-    *(undefined4 *)(local_18 * 0x9c + local_1c + 0x90) = local_14;
-    *(undefined4 *)(local_18 * 0x9c + local_1c + 0x60) = 0;
+  self = *(int *)(ship + 0x564);
+  units = *(int *)(self + 0x20);
+  for (i = 0; i < *(uint *)(self + 0x24); i++) {
+    full_power = *(undefined4 *)(i * 0x9c + units + 0x38);
+    *(undefined4 *)(i * 0x9c + units + 0x34) = full_power;
+    *(undefined4 *)(i * 0x9c + units + 0x30) = full_power;
+    *(undefined4 *)(i * 0x9c + units + 0x98) = full_power;
+    *(undefined4 *)(i * 0x9c + units + 0x90) = full_power;
+    *(undefined4 *)(i * 0x9c + units + 0x60) = 0;
   }
   return;
 }
@@ -754,31 +754,31 @@ void ai_restore_ship_units(int param_1)
 /** @brief Runs the scripts that a fighting ship owes: the first-damage one, then the one for the balance of the battle.
  *  @note Mac TrekGame.ppc: 0x11f000.
  *  @note DOS VA 0x76b95, 211 bytes. */
-void ai_ship_reports(int param_1)
+void ai_ship_reports(int ship)
 
 {
-  undefined1 local_28 [4];
-  undefined4 local_24;
-  undefined4 local_20;
-  undefined4 local_1c;
-  undefined4 local_18;
-  undefined4 local_14;
+  undefined1 event_kind [4];
+  undefined4 event_object;
+  undefined4 event_other;
+  undefined4 event_arg;
+  undefined4 event_x;
+  undefined4 event_y;
 
-  if ((((param_1 != 0) && (*(int *)(param_1 + 0xcc) != 0)) && (*(int *)(*(int *)(param_1 + 0xcc) + 0x44) != 0)) && (*(int *)(param_1 + 0x564) != 0)) {
-    local_28[0] = 6;
-    local_24 = *(undefined4 *)(param_1 + 0xcc);
-    local_20 = 0xffffffff;
-    local_1c = 0;
-    local_18 = 0xffffffff;
-    local_14 = 0xffffffff;
-    if (*(int * )(param_1 + 0x24) == 0) {
-      if (0 < *(int * )(param_1 + 0x44) && *(int * )(param_1 + 0x44) < *(int * )(param_1 + 0x40)) {
-        if (((*(signed char * )(*(int * )(*(int * )(param_1 + 0xcc) + 0x44) + 10) == (signed char)'\0'))) {
-          ai_run_damaged_script(local_28);
+  if ((((ship != 0) && (*(int *)(ship + 0xcc) != 0)) && (*(int *)(*(int *)(ship + 0xcc) + 0x44) != 0)) && (*(int *)(ship + 0x564) != 0)) {
+    event_kind[0] = 6;
+    event_object = *(undefined4 *)(ship + 0xcc);
+    event_other = 0xffffffff;
+    event_arg = 0;
+    event_x = 0xffffffff;
+    event_y = 0xffffffff;
+    if (*(int * )(ship + 0x24) == 0) {
+      if (0 < *(int * )(ship + 0x44) && *(int * )(ship + 0x44) < *(int * )(ship + 0x40)) {
+        if (((*(signed char * )(*(int * )(*(int * )(ship + 0xcc) + 0x44) + 10) == (signed char)'\0'))) {
+          ai_run_damaged_script(event_kind);
         }
       }
     }
-    ai_run_battle_script(param_1,ai_battle_report_number(param_1));
+    ai_run_battle_script(ship,ai_battle_report_number(ship));
     ai_handle_pending_screen();
   }
   return;
@@ -808,18 +808,18 @@ undefined1 ai_handle_pending_screen(void)
     g_space_resume_requested = 0;
     anim_tactical_ai_disable();
     g_space_resume_requested = 1;
-    INT(g_space_mode) = (int)g_vmstate->f_28 << 8 | 0xfe;
+    INT(g_space_mode) = (int)g_vmstate->nextEntrance << 8 | 0xfe;
     g_reactor_warning_active = 1;
   }
   if (HAIL_STATE != -1) switch (g_hail_type) {
   case 7:
-    if (((bool)(*(int *)(*(int *)&g_combat_state->field_0xc + 0x28) & 0x80)) ? 1 : 0) break;
+    if (((bool)(*(int *)(*(int *)&g_combat_state->player + 0x28) & 0x80)) ? 1 : 0) break;
     do {
       bridge_viewscreen_session(1,g_hail_target_id);
       if (g_vmstate->screen == 0xfe) if (g_vmstate->world == 0 || g_vmstate->world == 0x5f) {
         g_space_resume_requested = 0;
         anim_tactical_ai_disable();
-        INT(g_space_mode) = (int)g_vmstate->f_28 << 8 | 0xfe;
+        INT(g_space_mode) = (int)g_vmstate->nextEntrance << 8 | 0xfe;
         g_space_resume_requested = 1;
         g_reactor_warning_active = 1;
       }
@@ -952,19 +952,19 @@ void ai_run_battle_script(int ship,int number)
 
 /** @brief Turns automatic control on or off for a screen: 7 tactical, 9 engineering.
  *  @note DOS VA 0x771a6, 191 bytes. */
-void ai_set_delegate(uint param_1,char param_2)
+void ai_set_delegate(uint screen,char enabled)
 {
-  switch (param_1) {
+  switch (screen) {
   case 9:
     if ((*(int **)&g_engineering_env) != 0) {
-      *((char *)(*(int **)&g_engineering_env) + 0xac) = param_2;
+      *((char *)(*(int **)&g_engineering_env) + 0xac) = enabled;
       if (*(char *)(*(int **)&g_engineering_env) == (char)0)
         mech_autopower_button(*(int *)((char *)(*(int **)&g_engineering_env) + 200));
     }
     break;
   case 7:
     if ((*(undefined4 *)&g_space_env) != 0) {
-      *(char *)((*(undefined4 *)&g_space_env) + 0x75) = param_2;
+      *(char *)((*(undefined4 *)&g_space_env) + 0x75) = enabled;
       mech_space_toggle_button(*(int *)((*(undefined4 *)&g_space_env) + 0x90));
     }
     break;
@@ -1280,7 +1280,7 @@ void ai_update_combat_tactics(int ship_address)
           }
           else if (player_ship) {
             if (((CombatAiShip *)ship_address)->tactics_buffer && g_tactic_unlocked) {
-              tactics_delegate(((CombatAiShip *)*(int *)&g_combat_state->field_0xc)->tactics_buffer);
+              tactics_delegate(((CombatAiShip *)*(int *)&g_combat_state->player)->tactics_buffer);
             }
           }
           if (distance > combat_pursuit_range) {
@@ -1318,11 +1318,11 @@ void ai_update_combat_tactics(int ship_address)
 
 /** @brief Takes the ship out of the battle at warp while its target still exists.
  *  @note DOS VA 0x77eaf, 58 bytes. */
-void ai_warp_out_if_target_alive(int param_1)
+void ai_warp_out_if_target_alive(int ship)
 
 {
-  if ((*(int *)(param_1 + 0x548) != 0) && (*(int *)(*(int *)(param_1 + 0x548) + 0x24) == 0)) {
-    flight_combined_reactor_output(param_1);
+  if ((*(int *)(ship + 0x548) != 0) && (*(int *)(*(int *)(ship + 0x548) + 0x24) == 0)) {
+    flight_combined_reactor_output(ship);
   }
   return;
 }

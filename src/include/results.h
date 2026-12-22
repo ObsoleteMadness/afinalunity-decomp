@@ -13,7 +13,7 @@
 /** The 0x14 bytes every loaded condition and result starts with. */
 struct Result {
     int object;                  /**< +0x00 the owning object; the top byte is ScummVM's counter1 */
-    dword unknown_04;
+    dword reserved_04;
     signed char counter2;        /**< +0x08 */
     byte counter3;
     signed char counter4;        /**< +0x0a the order the results of an entry run in */
@@ -35,7 +35,7 @@ enum ResultType {
 /** One of the four object checks of a condition. */
 struct ConditionCheck {
     int object;
-    int x, y, unknown;
+    int x, y, z;
     int universe_x, universe_y, universe_z;
     signed char screen;          /**< +0x1c -1 = any; -2 (0xfe) = pass when the object is inactive */
     signed char status;          /**< +0x1d -1 = any; else 1 = held/in the away team, 0 = not held */
@@ -50,7 +50,7 @@ struct Cond : Result {
     int who_can;                 /**< +0x1c the crew member who may act; -1 / 0x10 = anyone */
     ConditionCheck checks[4];    /**< +0x20 */
     int other_x, other_y, other_z; /**< +0xb0 where the `other` object must be; -1 = anywhere */
-    int how_close_x, how_close_y, unknown4; /**< +0xbc */
+    int how_close_x, how_close_y, how_close_z; /**< +0xbc */
     short how_close_dist;        /**< +0xc8 -1 = no distance test */
     short skill_check;           /**< +0xca four hex skill digits; -1 = none */
     short counter;               /**< +0xcc */
@@ -87,7 +87,7 @@ struct AlterR : Result {
     word _padb6;
     int voice_id, voice_group;   /**< +0xb8 */
     short voice_subgroup;        /**< +0xc0 */
-    signed char unknown_c2, unknown_c3; /**< +0xc2 copied to Object +0x31 and +0x32 */
+    signed char exit_cursor, exit_flags; /**< +0xc2 copied to Object +0x31 and +0x32 */
 };
 
 /** AlterR::flags. */
@@ -103,7 +103,7 @@ struct ReactR : Result {
     short dest_screen;           /**< +0x1a */
     short dest_entrance;         /**< +0x1c */
     short _pad1e;
-    int dest_x, dest_y, dest_unknown; /**< +0x20 the position for REACT_MOVE */
+    int dest_x, dest_y, dest_z; /**< +0x20 the position for REACT_MOVE */
     signed char target_type;     /**< +0x2c ReactTarget */
     byte action_type;            /**< +0x2d ReactAction, when damage_amount is 0 */
     signed char damage_amount;   /**< +0x2e phaser damage; 0x7f revives a stunned crew member */
@@ -133,24 +133,24 @@ struct ScreenR : Result {
     byte _pad19;
     short new_advice_id;         /**< +0x1a */
     ScreenStartup startup;       /**< +0x1c recorded as is when its screen is not -1 */
-    signed char startup_20;      /**< +0x40 ScreenStartup::argument_20 of startup_screen */
+    signed char changed_argument_20;      /**< +0x40 ScreenStartup::argument_20 of changed_screen */
     byte _pad41;
-    short startup_screen;        /**< +0x42 the screen whose startup arguments 0x20..0x22 change, -1 = none */
-    signed char startup_21;      /**< +0x44 */
-    signed char startup_22;      /**< +0x45 */
+    short changed_screen;        /**< +0x42 the screen whose startup arguments 0x20..0x22 change, -1 = none */
+    signed char changed_argument_21;      /**< +0x44 */
+    signed char changed_argument_22;      /**< +0x45 */
     short new_advice_timer;      /**< +0x46 -1 = unchanged */
 };
 
 struct PathStep {
-    dword unknown_0, unknown_4;
-    word unknown_8, unknown_a, unknown_c, unknown_e;
+    dword x, y;
+    word direction, unused_0a, region, scale;
 };
 
 /** PATH (allocator tag `pathR`). Not derived from Result: its region lists start at +0x13, inside the common
  *  header's padding, so the header is spelled out. */
 struct PathR {
     int object;                  /**< +0x00 */
-    dword unknown_04;
+    dword reserved_04;
     signed char counter2;        /**< +0x08 */
     byte counter3;
     signed char counter4;        /**< +0x0a */
@@ -163,14 +163,14 @@ struct PathR {
     signed char enable[4];       /**< +0x13 walk regions to enable, -1 = none */
     signed char disable[4];      /**< +0x17 walk regions to disable */
     byte _pad1b;
-    PathStep steps[16];          /**< +0x1c ends at a step whose unknown_0 is -1 */
+    PathStep steps[16];          /**< +0x1c ends at a step whose reserved_00 is -1 */
 };
 
 /** GENERAL: movies and other one-off actions (allocator tag `generalR`). */
 struct GeneralR : Result {
     short movie_id;              /**< +0x14 -1 = none */
     short sound_id;              /**< +0x16 */
-    signed char unknown_18;      /**< +0x18 normalised to 0/1 when set */
+    signed char option_flag;      /**< +0x18 normalised to 0/1 when set */
     byte _pad19;
     short misc;                  /**< +0x1a type * 1000 + index */
 };
@@ -185,9 +185,9 @@ struct ConvR : Result {
 /** BEAMDOWN (allocator tag `beamR`). */
 struct BeamR : Result {
     short world_id;              /**< +0x14 0 = clear the beam-down point, -1 = unchanged */
-    byte unknown_16[0x10];
+    byte reserved_16[0x10];
     short screen_id;             /**< +0x26 */
-    byte unknown_28[0x30];
+    byte reserved_28[0x30];
 };
 
 /** TRIGGER: enables or disables a trigger (allocator tag `triggerR`). */
@@ -206,18 +206,18 @@ struct CommR : Result {
 
 /** CHOICE: a question with two answers, each with its own result list (allocator tag `choiceR`). */
 struct ChoiceR : Result {
-    short unknown1, unknown2;    /**< +0x14 */
+    short x, y;    /**< +0x14 */
     char question[100];          /**< +0x18 */
     char choice[2][16];          /**< +0x7c */
     int target;                  /**< +0x9c */
     void *branches[2];           /**< +0xa0 the result lists of the two answers */
-    byte unknown_a8[4];
+    byte reserved_a8[4];
 };
 
 /** PLANET (allocator tag `planetR`). */
 struct PlanetR : Result {
-    int unknown_14, unknown_18, unknown_1c; /**< +0x14 */
-    byte unknown_20, _pad21[3];
+    int unused_14, unused_18, unused_1c; /**< +0x14 */
+    byte unused_20, _pad21[3];
 };
 
 /** A ship result (DOS 0xa4f28; no loader or dispatch entry reaches it). */

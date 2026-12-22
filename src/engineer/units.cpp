@@ -302,16 +302,16 @@ void * units_create(int count)
 
 /** @brief Frees a ship's unit array; 0 is the player's ship.
  *  @note DOS VA 0x74845, 82 bytes. */
-void units_free(int param_1)
+void units_free(int self)
 
 {
-  if (param_1 == 0) {
-    param_1 = g_player_ship;
+  if (self == 0) {
+    self = g_player_ship;
   }
-  if (*(int *)(param_1 + 0x20) != 0) {
-    mem_free(*(undefined4 *)(param_1 + 0x20),"..\\engineer\\units.cpp",0x42);
-    *(undefined4 *)(param_1 + 0x20) = 0;
-    *(undefined4 *)(param_1 + 0x24) = 0;
+  if (*(int *)(self + 0x20) != 0) {
+    mem_free(*(undefined4 *)(self + 0x20),"..\\engineer\\units.cpp",0x42);
+    *(undefined4 *)(self + 0x20) = 0;
+    *(undefined4 *)(self + 0x24) = 0;
   }
   return;
 }
@@ -332,7 +332,7 @@ int units_pick_random_target(Menu *self)
   hi = 0;
   intact_weight = 0;
   total_weight = 0;
-  for (node = self; node != (Menu *)0; node = *(Menu **)((int)&node->field5_0x6 + 2)) {
+  for (node = self; node != (Menu *)0; node = node->next) {
     unit = *(int *)node;
     total_weight += *(int *)(unit + 0x84);
     if (*(int *)(unit + 0x60) == 0) {
@@ -347,7 +347,7 @@ int units_pick_random_target(Menu *self)
   chosen = 0;
   lo = 0;
   hi = lo;
-  for (node = self; node != (Menu *)0; node = *(Menu **)((int)&node->field5_0x6 + 2)) {
+  for (node = self; node != (Menu *)0; node = node->next) {
     unit = *(int *)node;
     if (*(int *)(unit + 0x60) == 0) {
       hi += *(int *)(unit + 0x84);
@@ -363,29 +363,29 @@ int units_pick_random_target(Menu *self)
 
 /** @brief Clears the damage of the first n units of an array.
  *  @note DOS VA 0x749aa, 61 bytes. */
-void units_clear_damage(int param_1,uint param_2)
+void units_clear_damage(int units,uint count)
 
 {
-  uint uStack_14;
+  uint i;
   
-  for (uStack_14 = 0; uStack_14 < param_2; uStack_14++) {
-    *(undefined4 *)(uStack_14 * 0x9c + param_1 + 0x60) = 0;
+  for (i = 0; i < count; i++) {
+    *(undefined4 *)(i * 0x9c + units + 0x60) = 0;
   }
   return;
 }
 
-/** @brief Filters a linked list of system units, returning a new list of units matching deck/zone param_2.
+/** @brief Filters a linked list of system units, returning a new list of units matching deck/zone zone.
  *  @note [asm] Mac TrekGame.ppc: 0x12ca68; DOS VA 0x749e7, 98 bytes. */
-int * units_filter_by_zone(int *param_1,int param_2)
+int * units_filter_by_zone(int *units,int zone)
 {
   int unit;
   int *node;
   Menu *result;
 
   result = (Menu *)0;
-  for (node = param_1; node != (int *)0; node = (int *)node[2]) {
+  for (node = units; node != (int *)0; node = (int *)node[2]) {
     unit = *node;
-    if (*(int *)(unit + 0x28) == param_2) {
+    if (*(int *)(unit + 0x28) == zone) {
       result = (Menu *)lists_push_front(result, unit);
     }
   }
@@ -394,25 +394,25 @@ int * units_filter_by_zone(int *param_1,int param_2)
 
 /** @brief Clears the damage of all units but the first; 0 is the player's ship.
  *  @note DOS VA 0x74a49, 87 bytes. */
-void units_repair_all(int param_1)
+void units_repair_all(int self)
 
 {
-  uint uStack_18;
-  int local_14;
+  uint i;
+  int units;
   
-  if (param_1 == 0) {
-    param_1 = g_player_ship;
+  if (self == 0) {
+    self = g_player_ship;
   }
-  local_14 = *(int *)(param_1 + 0x20);
-  for (uStack_18 = 1; uStack_18 < *(uint *)(param_1 + 0x24); uStack_18++) {
-    *(undefined4 *)(uStack_18 * 0x9c + local_14 + 0x60) = 0;
+  units = *(int *)(self + 0x20);
+  for (i = 1; i < *(uint *)(self + 0x24); i++) {
+    *(undefined4 *)(i * 0x9c + units + 0x60) = 0;
   }
   return;
 }
 
 /** @brief Fires up to two phaser banks on a ship, optionally draining bank energy, and returns total damage / 4.
  *  @note [asm] DOS VA 0x74aa0, 263 bytes. */
-int units_fire_phaser_banks(int param_1,float param_2,int param_3,char param_4)
+int units_fire_phaser_banks(int self,float fraction,int distance,char drain)
 {
   int i;
   float need;
@@ -425,15 +425,15 @@ int units_fire_phaser_banks(int param_1,float param_2,int param_3,char param_4)
   total = 0;
   need = 0;
   i = 0;
-  for (; (uint)i < *(uint *)(param_1 + 0x24); i++) {
-    u = *(int *)(param_1 + 0x20) + i * 0x9c;
+  for (; (uint)i < *(uint *)(self + 0x24); i++) {
+    u = *(int *)(self + 0x20) + i * 0x9c;
     if (*(int *)(u + 0x20) == 1) {
-      need = *(int *)(u + 0x44) * param_2;
+      need = *(int *)(u + 0x44) * fraction;
       if (*(int *)(u + 0x30) < need) {
         need = *(int *)(u + 0x30);
       }
-      total += weapons_beam_damage(param_3,(int)need);
-      if (param_4 != (char)0) {
+      total += weapons_beam_damage(distance,(int)need);
+      if (drain != (char)0) {
         *(int *)(u + 0x30) -= need;
       }
       fired++;

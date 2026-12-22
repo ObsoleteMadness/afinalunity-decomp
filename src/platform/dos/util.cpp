@@ -99,21 +99,21 @@ void mouse_poll(MousePollState *state)
     }
   }
 
-  state->hover_flag = mouse_is_visible();
+  state->visible = mouse_is_visible();
   if ((total_presses != 0) || (state->buttons != 0)) {
     state->active = 1;
-    if (state->dbl_armed) {
+    if (state->double_click_armed) {
       if ((state->last_time + 0x18 < press_time) && (state->last_time + 0x5a > press_time)) {
         state->double_click = 1;
-        state->dbl_armed = 0;
+        state->double_click_armed = 0;
       }
       else {
         state->double_click = 0;
-        state->dbl_armed = 1;
+        state->double_click_armed = 1;
       }
     }
     else {
-      state->dbl_armed = 1;
+      state->double_click_armed = 1;
     }
     state->last_time = g_game_clock;
   }

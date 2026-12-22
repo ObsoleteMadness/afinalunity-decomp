@@ -12,6 +12,33 @@
 #include "draft_compat.h"
 #include "screen_point.h"
 
+/** Scratch planet/moon globe generator record (first byte set to 1 before fractal_generate_planet; address passed to the fractal_* and astro_50a* setters). [inf] Was Ghidra DAT_0021035c (DOS 0x21035c). */
+#define g_globe_gen_params (DAT_0021035c)
+
+/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] Was Ghidra DAT_00105340 (DOS 0x105340). */
+#define g_screen_width (DAT_00105340)
+
+/** Framebuffer height in pixels. [asm] Was Ghidra DAT_00105344 (DOS 0x105344). */
+#define g_screen_height (DAT_00105344)
+
+/** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] Was Ghidra DAT_0018aa44 (DOS 0x18aa44). */
+#define g_main_window (DAT_0018aa44)
+
+/** Global object constructed by the static initialiser phasanim_42ee4 (runtime_b58b5). Unrelated to phaser animation: C++ static-initialisation code placed in this module. [inf] Was Ghidra DAT_00159d5c (DOS 0x159d5c). */
+#define g_static_obj_a (DAT_00159d5c)
+
+/** Static-initialisation progress counter (1..3) written by phasanim_42ee4 (CRT-style init guard; unrelated to phaser animation). [inf] Was Ghidra DAT_00159d64 (DOS 0x159d64). */
+#define g_static_init_stage (DAT_00159d64)
+
+/** Global astromap_pos built by the static initialiser phasanim_42ee4. [inf] Was Ghidra DAT_002102f0 (DOS 0x2102f0). */
+#define g_static_astromap_pos_a (DAT_002102f0)
+
+/** Second global astromap_pos built by phasanim_42ee4. [inf] Was Ghidra DAT_00210310 (DOS 0x210310). */
+#define g_static_astromap_pos_b (DAT_00210310)
+
+/** Global coordinate pair (astro_coord_pair_init_defaults) built by phasanim_42ee4. [inf] Was Ghidra DAT_00210338 (DOS 0x210338). */
+#define g_static_coord_pair (DAT_00210338)
+
 int runtime_b58b5(...);
 int runtime_b7100(...);
 void phasanim_42ee4(void);
@@ -82,7 +109,7 @@ int * phasanim_41d43(Menu *param_1,Menu *param_2)
   local_18 = util_alloc_zeroed(0x38,"..\\movement\\phasanim.cpp",0x1b8);
   local_14 = local_18;
   if (local_18 != (void *)0x0) {
-    local_50 = newwins_1ae45(local_18,&DAT_0018aa44,local_20 + -1,local_24 + -1,local_28 + 1, local_2c + 1,1);
+    local_50 = newwins_1ae45(local_18,&g_main_window,local_20 + -1,local_24 + -1,local_28 + 1, local_2c + 1,1);
   }
   else {
     local_50 = (int *)0x0;
@@ -151,8 +178,8 @@ void phasanim_4201e(int *param_1,Menu *param_2,Menu *param_3)
   
   param_1[0x16] = 0;
   param_1[0x17] = 0;
-  param_1[0x18] = DAT_00105340 + -1;
-  param_1[0x19] = DAT_00105344 + -1;
+  param_1[0x18] = g_screen_width + -1;
+  param_1[0x19] = g_screen_height + -1;
   awayteam_35064(param_1 + 0x16);
   phasanim_42da0(param_1 + 7,param_2);
   phasanim_42da0(param_1 + 8,param_3);
@@ -337,7 +364,7 @@ void phasanim_draw_beam(PhaserBeam *beam, char defer_next_draw)
       }
       /* Draw the impact sprite and mark both touched rectangles for refresh. */
       impact_frame = ((beam->cycle * 4 + beam->pulse) * BEAM_IMPACT_COUNT(beam)) / 16;
-      cpputils_14840(0,0,DAT_00105340 - 1,DAT_00105344 - 1);
+      cpputils_14840(0,0,g_screen_width - 1,g_screen_height - 1);
       awayteam_32c44((int)(short)beam->start_xy,beam->start_xy >> 0x10,beam->impact_images[(short)impact_frame], beam->impact_blend,0x80, -0x38, -0x30);
       awayteam_update_span_bounds ((short)beam->start_xy + -0x38,(beam->start_xy >> 0x10) + -0x30,(short)beam->start_xy + 0x38, (beam->start_xy >> 0x10) + 0x30);
       awayteam_update_span_bounds(beam->dirty_left,beam->dirty_top,beam->dirty_right,beam->dirty_bottom);
@@ -462,13 +489,13 @@ int phasanim_42ec0(int param_1)
 void phasanim_42ee4(void)
 
 {
-  runtime_b58b5(&DAT_00159d5c);
-  astromap_pos_construct(&DAT_002102f0);
-  DAT_00159d64 = 1;
-  astromap_pos_construct(&DAT_00210310);
-  DAT_00159d64 = 2;
-  astro_coord_pair_init_defaults(&DAT_00210338);
-  DAT_00159d64 = 3;
-  encountr_588b0(&DAT_0021035c);
+  runtime_b58b5(&g_static_obj_a);
+  astromap_pos_construct(&g_static_astromap_pos_a);
+  g_static_init_stage = 1;
+  astromap_pos_construct(&g_static_astromap_pos_b);
+  g_static_init_stage = 2;
+  astro_coord_pair_init_defaults(&g_static_coord_pair);
+  g_static_init_stage = 3;
+  encountr_588b0(&g_globe_gen_params);
   return;
 }

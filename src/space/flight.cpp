@@ -16,6 +16,30 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "sprite.h"
+
+/** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] Was Ghidra DAT_0018aa44 (DOS 0x18aa44). */
+#define g_main_window (DAT_0018aa44)
+
+/** Upper 128 colours of g_palette (g_palette + 0x180). [asm] Was Ghidra DAT_0020f868 (DOS 0x20f868). */
+#define g_palette_upper_half (DAT_0020f868)
+
+/** Flag latched by flight_combined_reactor_output (also tested there). Note: this function mixes movie, palette and window code that has little to do with reactor output. [inf] Was Ghidra DAT_0020fb74 (DOS 0x20fb74). */
+#define g_flight_latch_a (DAT_0020fb74)
+
+/** Flag cleared by flight_combined_reactor_output. [inf] Was Ghidra DAT_0020fb78 (DOS 0x20fb78). */
+#define g_flight_latch_b (DAT_0020fb78)
+
+/** Dword whose top byte bounds the random movie pick (+0x15) in flight_combined_reactor_output. [inf] Was Ghidra DAT_00159eb9 (DOS 0x159eb9). */
+#define g_movie_pick_range (DAT_00159eb9)
+
+/** Script argument (0xffffffff = none) handed to the viewscreen/flight movie code. [inf] Was Ghidra DAT_00167f8c (DOS 0x167f8c). */
+#define g_viewscr_trigger_arg (DAT_00167f8c)
+
+/** Flag set to 1 in flight_combined_reactor_output. [inf] Was Ghidra DAT_00210e04 (DOS 0x210e04). */
+#define g_flight_flag_c (DAT_00210e04)
+
+/** Flag cleared in flight_combined_reactor_output. [inf] Was Ghidra DAT_00210d54 (DOS 0x210d54). */
+#define g_flight_flag_d (DAT_00210d54)
 typedef struct FlightVec3 {
   float x;
   float y;
@@ -351,7 +375,7 @@ void flight_combined_reactor_output(int ship)
   }
   warpDist = nacelle1 * 30 + nacelle2 * 30 + drivePct * 100 + reactorPct * 300;
   if (failed) {
-    if (DAT_0020fb74 == 0) {
+    if (g_flight_latch_a == 0) {
       if (isEnterprise) {
         audio_7515c(0x81, 0x123, 0);
         audio_7515c(0x82, 0x246, 1);
@@ -365,19 +389,19 @@ void flight_combined_reactor_output(int ship)
       }
     }
     else {
-      DAT_0020fb74 = 0;
-      DAT_0020fb78 = 0;
+      g_flight_latch_a = 0;
+      g_flight_latch_b = 0;
     }
     return;
   }
   sound_cue_play(0x71, 0);
   sounds_set_channel_mode(2, 2);
   cpputils_14964(0);
-  movie_19dc1(util_random_below(((int)DAT_00159eb9 >> 0x18) - 1) + 0x15, movieName);
+  movie_19dc1(util_random_below(((int)g_movie_pick_range >> 0x18) - 1) + 0x15, movieName);
   movie_play(movieName);
   cpputils_14964(0);
   pal = (Menu *)resmgr_2160c("STANDARD.PAL", (SCRIPT *)fvfaudio_16894());
-  memcpy(&DAT_0020f868, pal, 0x180);
+  memcpy(&g_palette_upper_half, pal, 0x180);
   resmgr_free(pal);
   cpputils_148f8();
   cpputils_1499c("cheap.pic", 0x21);
@@ -393,7 +417,7 @@ void flight_combined_reactor_output(int ship)
   newwins_20d30(spr3);
   endTime = g_game_clock + 0x369;
   do {
-    newwins_run_window_events(&DAT_0018aa44, 0);
+    newwins_run_window_events(&g_main_window, 0);
     sprite_2769f();
   } while ((int)g_game_clock < endTime);
   delete spr3;
@@ -417,8 +441,8 @@ void flight_combined_reactor_output(int ship)
     cpputils_14964(0);
     cpputils_1499c("spc00a.pic", 0x61);
     awayteam_update_span_bounds(0, 0, 0x27f, 0x1df);
-    DAT_00167f8c = 0xffffffff;
-    DAT_00210e04 = 1;
+    g_viewscr_trigger_arg = 0xffffffff;
+    g_flight_flag_c = 1;
     if (*(unsigned int *)g_Combat_211380 > 1) {
       for (i = 1; i < *(unsigned int *)g_Combat_211380; i++) {
         float dist = runtime_b81ec(((FlightCombat *)g_Combat_211380)->ships[i]->pos, ((FlightCombat *)g_Combat_211380)->ships[0]->pos);
@@ -428,7 +452,7 @@ void flight_combined_reactor_output(int ship)
       }
     }
     if (escapedAll) {
-      DAT_00210d54 = 0;
+      g_flight_flag_d = 0;
       anim_7865d();
     }
   }

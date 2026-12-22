@@ -510,373 +510,280 @@ struct TorpedoFlight {
   int weapon_model;
 };
 
-/** Reused slot for float return bits and integer-to-x87 conversions. */
-union WeaponNumber {
-  int bits;
-  float value;
+struct ShipPowerBlock;
+struct LauncherUnits;
+/** Bits of FiringShip::flags that a torpedo launch reads or sets. */
+enum FiringShipFlag {
+  SHIP_ATTACKED = 1, SHIP_UNDER_FIRE = 2, SHIP_ATTACKING = 4, SHIP_WEAPONS_WORK = 0x400,
+  SHIP_ATTACK_PENDING = 0x8000000, SHIP_TORPEDO_REFUSED = 0x10000000
 };
+/** The fields of a combat ship that a torpedo launch uses. */
+struct FiringShip {
+  byte unknown_000[0x15];
+  int class_dword;                     /**< +0x15: ship type in the top byte (2 = the player's) */
+  byte unknown_019[0xb];
+  int disabled;                        /**< +0x24 */
+  uint flags;                          /**< +0x28: FiringShipFlag */
+  byte unknown_02c[0x9c];
+  uint camera_flags;                   /**< +0xc8 */
+  byte unknown_0cc[0x44];
+  int cloak_level;                     /**< +0x110: 0x4000 = fully cloaked */
+  byte unknown_114[0x10];
+  char *audio;                         /**< +0x124 */
+  byte unknown_128[4];
+  float position[3];                   /**< +0x12c */
+  byte unknown_138[0x18];
+  int yaw, pitch, roll;                /**< +0x150 */
+  byte unknown_15c[0x38];
+  float speed;                         /**< +0x194: negative astern */
+  byte unknown_198[0x3b0];
+  FiringShip *target;                  /**< +0x548 */
+  byte unknown_54c[0xc];
+  int weapon_model;                    /**< +0x558 */
+  byte unknown_55c[4];
+  int *torpedo_animation;              /**< +0x560 */
+  ShipPowerBlock *power;        /**< +0x564 */
+  byte unknown_568[0x25c];
+  int auto_defense_tick;               /**< +0x7c4 */
+  byte unknown_7c8[0x1c];
+  int mission_role;                    /**< +0x7e4 */
+};
+/** The part of a ship's engineering state that holds its torpedo supply. */
+struct ShipPowerBlock {
+  byte unknown_00[0x20];
+  LauncherUnits *units;         /**< +0x20 */
+  byte unknown_24[0x7c];
+  int torpedoes;                       /**< +0xa0 */
+  byte unknown_a4[0x1c];
+  int battle_state;                    /**< +0xc0: 1 attacker, 2 attacked */
+};
+/** Power of the two launcher units in a ship's unit table. */
+struct LauncherUnits { byte unknown_000[0x648]; int fore_power; byte unknown_64c[0x98]; int aft_power; };
+/** The launcher unit's own stock. */
+struct LauncherSupply { byte unknown_00[0x30]; int supply; };
+/** The player's launcher on the tactical panel (0x30 bytes). */
+struct PlayerLauncher { int selected; int loaded; byte unknown_08[0x24]; LauncherSupply *unit; };
 
-/** Salvo selection, flight allocation and launch audio state. */
-struct TorpedoLaunchFrame {
-  float audio_distance;
-  float listener[3];
-  float audio_level;
-  int mark_target;
-  int clear_attack_pending;
-  int start_attack;
-  uint random_frame;
-  float fore_positive_offset;
-  float fore_positive_adjusted;
-  float fore_positive_speed;
-  float fore_negative_offset;
-  float fore_negative_adjusted;
-  float fore_negative_speed;
-  float aft_negative_offset;
-  float aft_negative_adjusted;
-  float aft_negative_speed;
-  float aft_positive_offset;
-  float aft_positive_adjusted;
-  float aft_positive_speed;
-  TorpedoFlight *torpedo;
-  uint flight_slot;
-  uint shot_index;
-  WeaponNumber conversion;
-  int ai_salvo;
-  int loaded_salvo;
-  uint *player_launcher;
-  int weapon_state;
-  int weapons_disabled;
-  char player_firing;
-  char padding[3];
-  int launcher;
-  int yaw_step;
-  int yaw_offset;
-  int shot_count;
-};
+#define SHIP_KIND(s) ((s)->class_dword >> 0x18)
+#define COMBAT_PLAYER (*(FiringShip **)&g_Combat_211380->field_0xc)
+#define SPACE_LAUNCHERS (*(PlayerLauncher **)(g_space_env_ptr + 0x88))
+#define LAUNCH_ABS(x) ((x) > 0.0f ? (x) : -(x))
+/** Distance ahead of the ship at which a torpedo appears: grows with the speed. */
+#define LAUNCH_OFFSET(speed,add,limit) (LAUNCH_ABS(speed) + (add) > (limit) ? LAUNCH_ABS(speed) + (add) : 525.0f)
 
 /** Queue a torpedo salvo, apply launch spread and update both ships' combat state.
  *  @note DOS VA 0x85e1a, 2772 bytes. */
-void weapons_target_cloaked_no(int firing_ship, char target_lock, int spread)
+void weapons_target_cloaked_no(FiringShip *ship, char target_lock, int spread)
 {
-  TorpedoLaunchFrame frame;
+  char player_firing;
+  int shots;
+  int yaw_offset;
+  int yaw_step;
+  int launcher;
+  ShipPowerBlock *power;
+  PlayerLauncher *loaded;
+  uint shot;
+  uint slot;
+  TorpedoFlight *torpedo;
 
-  frame.shot_count = 0;
-  frame.yaw_offset = 0;
-  frame.yaw_step = 0;
-  frame.launcher = 0;
-  frame.player_firing = '\0';
-  if (firing_ship != 0 && *(int *)(firing_ship + 0x548) != 0 &&
-      *(int *)(firing_ship + 0x564) != 0) {
-    if (((int)*(byte *)(firing_ship + 0x29) & 4) == 0) {
-      frame.weapons_disabled = 1;
-    }
-    else {
-      frame.weapons_disabled = 0;
-    }
-    if (frame.weapons_disabled == 0) {
-      if ((*(int *)(firing_ship + 0x15) >> 0x18 == 9) && (*(int *)(firing_ship + 0x7e4) != 6)) {
-        *(byte *)(firing_ship + 0x2b) |= 0x10;
+  shots = 0;
+  yaw_offset = 0;
+  yaw_step = 0;
+  launcher = 0;
+  player_firing = 0;
+  if (ship != 0 && ship->target != 0 && ship->power != 0) {
+    if (!(!(ship->flags & SHIP_WEAPONS_WORK) ? 1 : 0)) {
+      if (SHIP_KIND(ship) == 9 && ship->mission_role != 6) {
+        ship->flags |= SHIP_TORPEDO_REFUSED;
       }
-      else if ((*(int *)(*(int *)(firing_ship + 0x548) + 0x24) == 0) && (*(int *)(firing_ship + 0x110) != 0x4000)) {
-        frame.weapon_state = *(int *)(firing_ship + 0x564);
+      else if (ship->target->disabled == 0 && ship->cloak_level != 0x4000) {
+        power = ship->power;
         if (g_ai_active == 0) {
           anim_785e7();
         }
-        if ((*(int *)(firing_ship + 0x15) >> 0x18) == 2) {
-          frame.player_firing = '\x01';
-          if ((*(int *)(*(int *)(firing_ship + 0x548) + 0x15) >> 0x18) == 6) {
-            if (*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x7c4) == 0) {
-              *(uint *)(*(int *)&g_Combat_211380->field_0xc + 0x7c4) = g_game_clock + (util_random_below(0x369) + 0x5af);
+        if (SHIP_KIND(ship) == 2) {
+          player_firing = 1;
+          if (SHIP_KIND(ship->target) == 6) {
+            if (COMBAT_PLAYER->auto_defense_tick == 0) {
+              COMBAT_PLAYER->auto_defense_tick = g_game_clock + (util_random_below(0x369) + 0x5af);
             }
-            weapons_engaging_auto_defenses(*(undefined4 *)(*(int *)&g_Combat_211380->field_0xc + 0x548));
+            weapons_engaging_auto_defenses((int)COMBAT_PLAYER->target);
           }
         }
-        frame.launcher = weapons_torpedo_launcher_for(firing_ship,*(undefined4 *)(firing_ship + 0x548));
-        if (*(int *)(firing_ship + 0x15) >> 0x18 == 2) {
-          /* The player salvo draws from the selected launcher and its supply. */
-          frame.player_launcher = (uint *)(*(int *)(g_space_env_ptr + 0x88) + frame.launcher * 0x30);
-          if ((int)*frame.player_launcher < (int)frame.player_launcher[1]) {
-            frame.loaded_salvo = *frame.player_launcher;
-          }
-          else {
-            frame.loaded_salvo = frame.player_launcher[1];
-          }
-          frame.shot_count = frame.loaded_salvo;
-          *frame.player_launcher -= frame.shot_count;
-          *(int *)(frame.player_launcher[0xb] + 0x30) -= frame.shot_count;
+        launcher = weapons_torpedo_launcher_for((int)ship,(int)ship->target);
+        if (SHIP_KIND(ship) == 2) {
+          loaded = &SPACE_LAUNCHERS[launcher];
+          shots = loaded->selected < loaded->loaded ? loaded->selected : loaded->loaded;
+          loaded->selected -= shots;
+          loaded->unit->supply -= shots;
         }
         else {
-          frame.shot_count = util_random_below(g_difficulty * 2) + 2;
-          if (frame.shot_count < *(int *)(frame.weapon_state + 0xa0)) {
-            frame.ai_salvo = frame.shot_count;
-          }
-          else {
-            frame.ai_salvo = *(int *)(frame.weapon_state + 0xa0);
-          }
-          frame.shot_count = frame.ai_salvo;
-          if (frame.launcher == 7) {
-            if (*(int *)(*(int *)(frame.weapon_state + 0x20) + 0x6e4) == 0) {
+          shots = util_random_below(g_difficulty * 2) + 2;
+          shots = shots < power->torpedoes ? shots : power->torpedoes;
+          if (launcher == 7) {
+            if (power->units->aft_power == 0) {
               return;
             }
           }
           else {
-            if (*(int *)(*(int *)(frame.weapon_state + 0x20) + 0x648) == 0) {
+            if (power->units->fore_power == 0) {
               return;
             }
           }
-          if (frame.shot_count != 0) {
-            *(int *)(frame.weapon_state + 0xa0) -= frame.shot_count;
+          if (shots != 0) {
+            power->torpedoes -= shots;
             sound_cue_play(0x1a,0);
           }
         }
-        if (frame.shot_count <= 0) {
-          if ((((*(int *)(firing_ship + 0x15) >> 0x18 == 2) && (*(int *)(*(int *)(g_space_env_ptr + 0x88) + 0x120) == 0)) && (*(int *)(*(int *)(g_space_env_ptr + 0x88) + 0x150) == 0)) && (*(signed char *)(g_space_env_ptr + 0x75) == (signed char)'\0')) {
-            sound_cue_play(0x20,0);
+        if (shots <= 0) {
+          if (SHIP_KIND(ship) == 2) {
+            if (SPACE_LAUNCHERS[6].selected == 0 && SPACE_LAUNCHERS[7].selected == 0) {
+              if (!*(byte *)(g_space_env_ptr + 0x75)) {
+                sound_cue_play(0x20,0);
+              }
+            }
           }
         }
         else {
-          frame.conversion.bits = runtime_b81ec((float *)(firing_ship + 0x12c),(float *)(*(int *)(firing_ship + 0x548) + 300)) ;
-          if (frame.conversion.value < *(float *)&g_weapons_cloak_threshold) {
-            if ((*(int *)(firing_ship + 0x15) >> 0x18 == 2) &&
-                (*(byte *)(g_space_env_ptr + 0x75) == 0)) {
-              sound_cue_play(0x27, 0);
+          if (runtime_b81ec(ship->position,ship->target->position) < 1000.0f) {
+            if (SHIP_KIND(ship) == 2) {
+              if (!*(byte *)(g_space_env_ptr + 0x75)) {
+                sound_cue_play(0x27,0);
+              }
             }
           }
           else {
-            if (1 < (int)frame.shot_count) {
-              if ((*(int *)(firing_ship + 0x15) >> 0x18 == 2) && (0 < (int)g_space_saved_block)) {
-                frame.yaw_offset = -((int)g_space_saved_block >> 1);
-                frame.yaw_step = (int)g_space_saved_block / (int)(frame.shot_count - 1);
+            if (shots > 1) {
+              if (SHIP_KIND(ship) == 2 && (int)g_space_saved_block > 0) {
+                yaw_offset = -((int)g_space_saved_block >> 1);
+                yaw_step = (int)g_space_saved_block / (shots - 1);
               }
-              else if (0 < spread) {
-                frame.yaw_offset = -(spread >> 1);
-                frame.yaw_step = spread / (int)(frame.shot_count - 1);
+              else if (spread > 0) {
+                yaw_offset = -(spread >> 1);
+                yaw_step = spread / (shots - 1);
               }
             }
-            if (texture_8ac6f(*(undefined4 *)(firing_ship + 0x548))) {
+            if (texture_8ac6f((int)ship->target)) {
               mono_print("Target cloaked - no weapons lock.\n");
-              target_lock = '\0';
+              target_lock = 0;
             }
-            for (frame.shot_index = 0; frame.shot_index < (uint)frame.shot_count; frame.shot_index++) {
+            for (shot = 0; shot < shots; shot++) {
               if ((int)g_space_flag_e90 > 0x62) {
                 break;
               }
               g_space_flag_e90 += 1;
-              for (frame.flight_slot = 0; frame.flight_slot < 100; frame.flight_slot++) {
-                if (((TorpedoFlight *)g_weapons_state)[frame.flight_slot].active == 0) {
+              for (slot = 0; slot < 100; slot++) {
+                if ((*(TorpedoFlight **)&g_weapons_state)[slot].active == (char)0) {
                   break;
                 }
               }
-              frame.torpedo = (TorpedoFlight *)(g_weapons_state + frame.flight_slot * sizeof(TorpedoFlight));
-              frame.torpedo->lock_on = (signed char)target_lock;
-              frame.torpedo->active = '\x01';
-              frame.torpedo->firing_ship = firing_ship;
-              /* The launch offset follows the fore or aft launcher and signed ship speed. */
-              if (frame.launcher == 7) {
-                if (*(float *)(firing_ship + 0x194) > 0.0f) {
+              torpedo = &((TorpedoFlight *)g_weapons_state)[slot];
+              torpedo->lock_on = target_lock;
+              torpedo->active = 1;
+              torpedo->firing_ship = (int)ship;
+              if (launcher == 7) {
+                if (ship->speed > 0.0f) {
                   mono_print("Aft-\n");
-                  if (*(float *)(firing_ship + 0x194) > 0.0f) {
-                    frame.aft_positive_speed = *(float *)(firing_ship + 0x194);
-                  }
-                  else {
-                    frame.aft_positive_speed = -*(float *)(firing_ship + 0x194);
-                  }
-                  if (frame.aft_positive_speed + (*(float *)&g_weapons_speed_offset_aft_pos) > (*(float *)&g_weapons_speed_limit_aft_pos)) {
-                    if (*(float *)(firing_ship + 0x194) > 0.0f) {
-                      frame.aft_positive_adjusted = *(float *)(firing_ship + 0x194);
-                    }
-                    else {
-                      frame.aft_positive_adjusted = -*(float *)(firing_ship + 0x194);
-                    }
-                    frame.aft_positive_offset = frame.aft_positive_adjusted + (*(float *)&g_weapons_speed_offset_aft_pos);
-                  }
-                  else {
-                    frame.aft_positive_offset = 525.0;
-                  }
-                  frame.torpedo->launch_offset = (int)frame.aft_positive_offset;
+                  torpedo->launch_offset = LAUNCH_OFFSET(ship->speed,-525.0f,525.0f);
                 }
                 else {
                   mono_print("Aft+\n");
-                  if (*(float *)(firing_ship + 0x194) > 0.0f) {
-                    frame.aft_negative_speed = *(float *)(firing_ship + 0x194);
-                  }
-                  else {
-                    frame.aft_negative_speed = -*(float *)(firing_ship + 0x194);
-                  }
-                  if (frame.aft_negative_speed + (*(float *)&g_weapons_speed_limit_aft_neg) > (*(float *)&g_weapons_speed_limit_aft_neg)) {
-                    if (*(float *)(firing_ship + 0x194) > 0.0f) {
-                      frame.aft_negative_adjusted = *(float *)(firing_ship + 0x194);
-                    }
-                    else {
-                      frame.aft_negative_adjusted = -*(float *)(firing_ship + 0x194);
-                    }
-                    frame.aft_negative_offset = frame.aft_negative_adjusted + (*(float *)&g_weapons_speed_limit_aft_neg);
-                  }
-                  else {
-                    frame.aft_negative_offset = 525.0;
-                  }
-                  frame.torpedo->launch_offset = (int)frame.aft_negative_offset;
+                  torpedo->launch_offset = LAUNCH_OFFSET(ship->speed,525.0f,525.0f);
                 }
               }
-              else if (0.0f > *(float *)(firing_ship + 0x194)) {
+              else if (0.0f > ship->speed) {
                 mono_print("Fore-\n");
-                if (*(float *)(firing_ship + 0x194) > 0.0f) {
-                  frame.fore_negative_speed = *(float *)(firing_ship + 0x194);
-                }
-                else {
-                  frame.fore_negative_speed = -*(float *)(firing_ship + 0x194);
-                }
-                if (frame.fore_negative_speed + (*(float *)&g_weapons_speed_offset_fore_neg) > (*(float *)&g_weapons_speed_limit_fore_neg)) {
-                  if (*(float *)(firing_ship + 0x194) > 0.0f) {
-                    frame.fore_negative_adjusted = *(float *)(firing_ship + 0x194);
-                  }
-                  else {
-                    frame.fore_negative_adjusted = -*(float *)(firing_ship + 0x194);
-                  }
-                  frame.fore_negative_offset = frame.fore_negative_adjusted + (*(float *)&g_weapons_speed_offset_fore_neg);
-                }
-                else {
-                  frame.fore_negative_offset = 525.0;
-                }
-                frame.torpedo->launch_offset = (int)frame.fore_negative_offset;
+                torpedo->launch_offset = LAUNCH_OFFSET(ship->speed,-525.0f,525.0f);
               }
               else {
                 mono_print("Fore+\n");
-                if (*(float *)(firing_ship + 0x194) > 0.0f) {
-                  frame.fore_positive_speed = *(float *)(firing_ship + 0x194);
-                }
-                else {
-                  frame.fore_positive_speed = -*(float *)(firing_ship + 0x194);
-                }
-                if (frame.fore_positive_speed + (*(float *)&g_weapons_speed_limit_fore_pos) > (*(float *)&g_weapons_speed_limit_fore_pos)) {
-                  if (*(float *)(firing_ship + 0x194) > 0.0f) {
-                    frame.fore_positive_adjusted = *(float *)(firing_ship + 0x194);
-                  }
-                  else {
-                    frame.fore_positive_adjusted = -*(float *)(firing_ship + 0x194);
-                  }
-                  frame.fore_positive_offset = frame.fore_positive_adjusted + (*(float *)&g_weapons_speed_limit_fore_pos);
-                }
-                else {
-                  frame.fore_positive_offset = 525.0;
-                }
-                frame.torpedo->launch_offset = (int)frame.fore_positive_offset;
+                torpedo->launch_offset = LAUNCH_OFFSET(ship->speed,525.0f,525.0f);
               }
-              frame.conversion.bits = runtime_b81ec((float *)(firing_ship + 0x12c), (float *)(*(int *)(firing_ship + 0x548) + 300));
-              frame.torpedo->flight_range = (int)(frame.conversion.value * 0.5);
-              weapons_ship_hardpoint((char *)firing_ship,(float *)frame.torpedo->position,0);
-              frame.conversion.bits = util_random_below(3);
-              frame.torpedo->position[0] =
-                   (float)frame.conversion.bits + *(float *)(firing_ship + 0x12c) + frame.torpedo->position[0];
-              frame.conversion.bits = util_random_below(3);
-              frame.torpedo->position[1] =
-                   (float)frame.conversion.bits + *(float *)(firing_ship + 0x130) + frame.torpedo->position[1];
-              frame.conversion.bits = util_random_below(3);
-              frame.torpedo->position[2] =
-                   (float)frame.conversion.bits + *(float *)(firing_ship + 0x134) + frame.torpedo->position[2];
-              frame.torpedo->yaw = *(int *)(firing_ship + 0x150) + frame.yaw_offset;
-              if (frame.launcher == 7) {
-                frame.torpedo->pitch = *(int *)(firing_ship + 0x154) + 0x2000;
+              torpedo->flight_range = runtime_b81ec(ship->position,ship->target->position) * 0.5;
+              weapons_ship_hardpoint((char *)ship,torpedo->position,0);
+              torpedo->position[0] = (int)util_random_below(3) + ship->position[0] + torpedo->position[0];
+              torpedo->position[1] = (int)util_random_below(3) + ship->position[1] + torpedo->position[1];
+              torpedo->position[2] = (int)util_random_below(3) + ship->position[2] + torpedo->position[2];
+              torpedo->yaw = ship->yaw + yaw_offset;
+              if (launcher == 7) {
+                torpedo->pitch = ship->pitch + 0x2000;
               }
               else {
-                frame.torpedo->pitch = *(undefined4 *)(firing_ship + 0x154);
+                torpedo->pitch = ship->pitch;
               }
-              frame.torpedo->roll = *(undefined4 *)(firing_ship + 0x158);
-              frame.yaw_offset += frame.yaw_step;
-              frame.torpedo->yaw &= 0x3fff;
-              frame.torpedo->pitch &= 0x3fff;
-              frame.torpedo->roll &= 0x3fff;
-              frame.torpedo->animation = *(int **)(firing_ship + 0x560);
-              frame.torpedo->frame_count = *(undefined4 *)(*frame.torpedo->animation + 0xc);
-              if ((int)util_random_below(frame.torpedo->frame_count - 1) > 0) {
-                frame.random_frame = util_random_below(frame.torpedo->frame_count - 1);
-              }
-              else {
-                frame.random_frame = 0;
-              }
-              frame.torpedo->frame_index = frame.random_frame;
-              if (frame.player_firing) {
-                frame.torpedo->lock_on = g_space_anim_a;
+              torpedo->roll = ship->roll;
+              yaw_offset += yaw_step;
+              torpedo->yaw &= 0x3fff;
+              torpedo->pitch &= 0x3fff;
+              torpedo->roll &= 0x3fff;
+              torpedo->animation = ship->torpedo_animation;
+              torpedo->frame_count = *(undefined4 *)(*torpedo->animation + 0xc);
+              torpedo->frame_index = (int)util_random_below(torpedo->frame_count - 1) > 0 ? (int)util_random_below(torpedo->frame_count - 1) : 0;
+              if (player_firing) {
+                torpedo->lock_on = g_space_anim_a;
               }
               else {
-                frame.torpedo->lock_on = '\x01';
+                torpedo->lock_on = 1;
               }
-              frame.torpedo->target_ship = *(undefined4 *)(firing_ship + 0x548);
-              frame.torpedo->weapon_model = *(undefined4 *)(firing_ship + 0x558);
-              frame.torpedo->expiry_tick = g_game_clock + 0x2d81;
-              if (frame.torpedo->lock_on != '\0') {
-                frame.torpedo->impact_tick = g_game_clock + 0x246;
+              torpedo->target_ship = (int)ship->target;
+              torpedo->weapon_model = ship->weapon_model;
+              torpedo->expiry_tick = g_game_clock + 0x2d81;
+              if (torpedo->lock_on) {
+                torpedo->impact_tick = g_game_clock + 0x246;
               }
               else {
-                frame.torpedo->impact_tick = g_game_clock + 0x640;
+                torpedo->impact_tick = g_game_clock + 0x640;
               }
-              frame.torpedo->launch_tick = frame.shot_index * (util_random_below(0x1e) + 0x28) + g_game_clock;
+              torpedo->launch_tick = shot * (util_random_below(0x1e) + 0x28) + g_game_clock;
             }
-            if ((*(byte *)(firing_ship + 0x28) & 4) == 0) {
-              frame.start_attack = 1;
+            if (!(ship->flags & SHIP_ATTACKING) ? 1 : 0) {
+              if (player_firing) {
+                ai_770b2(ship,2);
+                ai_770b2(ship->target,2);
+              }
+              else {
+                ai_770b2(ship,3);
+                ai_770b2(ship->target,3);
+              }
+              ship->flags |= SHIP_ATTACKING;
+            }
+            ship->power->battle_state = 1;
+            ship->target->power->battle_state = 2;
+            if ((ship->flags & SHIP_ATTACK_PENDING) ? 1 : 0) {
+              ship->flags &= ~SHIP_ATTACK_PENDING;
+            }
+            if (!(ship->target->flags & SHIP_ATTACKED) ? 1 : 0) {
+              ship->target->flags |= SHIP_UNDER_FIRE;
+              ship->target->flags |= SHIP_ATTACKED;
             }
             else {
-              frame.start_attack = 0;
+              ship->target->flags &= ~SHIP_UNDER_FIRE;
             }
-            if (frame.start_attack != 0) {
-              if (frame.player_firing) {
-                ai_770b2(firing_ship,2);
-                ai_770b2(*(undefined4 *)(firing_ship + 0x548),2);
-              }
-              else {
-                ai_770b2(firing_ship,3);
-                ai_770b2(*(undefined4 *)(firing_ship + 0x548),3);
-              }
-              *(byte *)(firing_ship + 0x28) |= 4;
-            }
-            *(undefined4 *)(*(int *)(firing_ship + 0x564) + 0xc0) = 1;
-            *(undefined4 *)(*(int *)(*(int *)(firing_ship + 0x548) + 0x564) + 0xc0) = 2;
-            if ((*(byte *)(firing_ship + 0x2b) & 8) != 0) {
-              frame.clear_attack_pending = 1;
-            }
-            else {
-              frame.clear_attack_pending = 0;
-            }
-            if (frame.clear_attack_pending != 0) {
-              *(byte *)(firing_ship + 0x2b) &= 0xf7;
-            }
-            if ((*(byte *)(*(int *)(firing_ship + 0x548) + 0x28) & 1) == 0) {
-              frame.mark_target = 1;
-            }
-            else {
-              frame.mark_target = 0;
-            }
-            if (frame.mark_target != 0) {
-              *(byte *)(*(int *)(firing_ship + 0x548) + 0x28) |= 2;
-              *(byte *)(*(int *)(firing_ship + 0x548) + 0x28) |= 1;
-            }
-            else {
-              *(byte *)(*(int *)(firing_ship + 0x548) + 0x28) &= 0xfd;
-            }
-            camera_try_increasing_camera(firing_ship,0,*(uint *)(firing_ship + 0xc8) | 0x4000);
-            if (*(int *)(firing_ship + 0x15) >> 0x18 == 2) {
+            camera_try_increasing_camera(ship,0,ship->camera_flags | 0x4000);
+            if (SHIP_KIND(ship) == 2) {
               audio_7515c(0x22,0x91,0);
             }
-            if (*(int *)(firing_ship + 0x124) != 0) {
-              frame.audio_level = (float)(int)g_sound_volume;
-              runtime_b968c(frame.listener);
-              frame.conversion.bits = runtime_b81ec((float *)(firing_ship + 0x12c), frame.listener);
-              frame.audio_distance = frame.conversion.value;
-              if (frame.audio_distance > *(double *)&g_weapons_audio_max_distance) {
-                frame.audio_level = 0.0;
+            if (ship->audio != 0) {
+              float volume;
+              float listener[3];
+              float distance;
+
+              volume = (int)g_sound_volume;
+              runtime_b968c(listener);
+              distance = runtime_b81ec(ship->position,listener);
+              if (distance > *(double *)&g_weapons_audio_max_distance) {
+                volume = 0.0;
               }
               else {
-                frame.audio_level = ((*(double *)&g_weapons_audio_range - frame.audio_distance) / *(double *)&g_weapons_audio_range) * (int)g_sound_volume;
+                volume = ((*(double *)&g_weapons_audio_range - distance) / *(double *)&g_weapons_audio_range) * (int)g_sound_volume;
               }
-              frame.conversion.bits = (int)frame.audio_level;
-              units_control_audio(*(char **)(firing_ship + 0x124),1,8,0,frame.conversion.bits);
+              units_control_audio(ship->audio,1,8,0,(int)volume);
             }
           }
         }
       }
     }
   }
-  return;
 }
 
 /** @brief Moves every torpedo in flight by one step.  A torpedo that reaches its target shows the hit on the shield, damages the

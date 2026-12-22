@@ -85,6 +85,7 @@ struct MemAllocBlock {
 };
 
 extern MemAllocBlock *DAT_0020fa4c;
+/** Head of the tracked allocation list (MemAllocBlock) used by the debug memory report. Unrelated to util: debug-menu memory tracking. [inf] Was Ghidra DAT_0020fa4c (DOS 0x20fa4c). */
 #define g_mem_alloc_list DAT_0020fa4c
 
 /** @brief Release-build stub for heap sanity check; always reports OK (1).

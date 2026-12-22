@@ -42,7 +42,7 @@ int ScreenPoint_array_construct(...);
 extern char ScreenPoint_typesig;  // Watcom type signature for a screen-point array.
 
 int runtime_b7100(...);
-void astgrid_541c8(void);
+void astgrid_541c8(int *out_x, int *out_y, int *out_z, short radius, int x1, int y1, int z1, int x2, int y2, int z2);
 void astgrid_draw_galaxy_bound_faces(char draw_far_faces);
 
 extern "C" {
@@ -276,22 +276,24 @@ void astgrid_drawgrids_screen_points(signed char planes, short x_cells, short y_
 }
 
 /** @brief Projects the grid points and draws the clipped outline.
- *  @note DOS VA 0x52dfd, 463 bytes. */
-void astgrid_draw_projected_outline(undefined4 point_count,Menu *grid_points,Menu *screen_points,undefined4 clip_rect,
-                 undefined4 outline_color,undefined4 unused_color)
-
+ *  @note [asm] DOS VA 0x52dfd, 463 bytes. */
+void astgrid_draw_projected_outline(undefined4 point_count, Menu *grid_points, ScreenPoint *screen_points, undefined4 clip_rect,
+                                    undefined4 outline_color, undefined4 unused_color)
 {
   int edge_index;
-  
-  astgrid_renderpoints_transformed_buffer(point_count,grid_points,screen_points);
+
+  astgrid_renderpoints_transformed_buffer(point_count, grid_points, (Menu *)screen_points);
   awayteam_35064(clip_rect);
-  for (edge_index = 1; edge_index < 8; edge_index++) {
-    awayteam_clip_rect_contains((int)phasanim_42e30((Menu *)(&screen_points->field0_0x0 + edge_index * 0x10)),(int)phasanim_42e10((Menu *)(&screen_points->field0_0x0 + edge_index * 0x10)),(int)phasanim_42e30((Menu *)(&screen_points->field_0x4 + edge_index * 0x10)),(int)phasanim_42e10((Menu *)(&screen_points->field_0x4 + edge_index * 0x10)),outline_color);
-    awayteam_clip_rect_contains((int)phasanim_42e30((Menu *)((int)&screen_points->field5_0x6 + edge_index * 0x10 + 2)),(int)phasanim_42e10((Menu *)((int)&screen_points->field5_0x6 + edge_index * 0x10 + 2)),(int)phasanim_42e30((Menu *)(&screen_points->field7_0xc + edge_index * 4)),(int)phasanim_42e10((Menu *)(&screen_points->field7_0xc + edge_index * 4)),outline_color);
+  for (edge_index = 1; edge_index <= 7; edge_index++) {
+    awayteam_clip_rect_contains(screen_points[edge_index * 4].get_x(), screen_points[edge_index * 4].get_y(),
+                                screen_points[edge_index * 4 + 1].get_x(), screen_points[edge_index * 4 + 1].get_y(), outline_color);
+    awayteam_clip_rect_contains(screen_points[edge_index * 4 + 2].get_x(), screen_points[edge_index * 4 + 2].get_y(),
+                                screen_points[edge_index * 4 + 3].get_x(), screen_points[edge_index * 4 + 3].get_y(), outline_color);
   }
-  awayteam_clip_rect_contains((int)phasanim_42e30(screen_points),(int)phasanim_42e10(screen_points),(int)phasanim_42e30((Menu *)&screen_points->field7_0xc),(int)phasanim_42e10((Menu *)&screen_points->field7_0xc),outline_color);
-  awayteam_clip_rect_contains((int)phasanim_42e30((Menu *)&screen_points->field_0x80),(int)phasanim_42e10((Menu *)&screen_points->field_0x80),(int)phasanim_42e30((Menu *)&screen_points->field_0x8c),(int)phasanim_42e10((Menu *)&screen_points->field_0x8c),outline_color);
-  return;
+  awayteam_clip_rect_contains(screen_points[0].get_x(), screen_points[0].get_y(),
+                              screen_points[3].get_x(), screen_points[3].get_y(), outline_color);
+  awayteam_clip_rect_contains(screen_points[32].get_x(), screen_points[32].get_y(),
+                              screen_points[35].get_x(), screen_points[35].get_y(), outline_color);
 }
 
 /** @brief Draws the grid slices and their outlines through the selected cell. */
@@ -643,43 +645,39 @@ void astgrid_set_view(undefined4 azimuth_degrees,undefined4 elevation_degrees,un
   short azimuth;
   short elevation;
 
-  elevation = (short)(((int)(short)elevation_degrees << 0xe) / 0x168);
   azimuth = (short)(((int)(short)azimuth_degrees << 0xe) / 0x168);
+  elevation = (short)(((int)(short)elevation_degrees << 0xe) / 0x168);
   fractal_euler_matrix((int)azimuth,(int)elevation,0,(float *)(&g_astgrid_view_matrix));
   *(GridOrigin *)&g_astgrid_origin_x = *(GridOrigin *)world_origin;
   phasanim_42da0(&g_astgrid_screen_center,screen_center);
   *(undefined4 *)&g_astgrid_view_distance = view_distance;
 }
 
-void astgrid_renderpoints_transformed_buffer(int param_1,Menu *param_2,Menu *param_3)
-
+/** @brief Transforms an array of world points by the view matrix and projects them to screen coordinates.
+ *  @note [asm] DOS VA 0x53e70, 300 bytes. */
+void astgrid_renderpoints_transformed_buffer(int count, Menu *world_pts, Menu *screen_pts)
 {
-  float local_2c;
-  float local_28;
-  float local_24;
-  int local_20;
-  int local_1c;
-  Menu *local_18;
-  int local_14;
-  
-  local_1c = 0x20;
-  local_18 = (Menu *)0x0;
-  local_18 = (Menu *)(util_alloc_zeroed_b(param_1 * 0xc,"..\\astro\\astgrid.cpp",0x308));
-  if (local_18 == (Menu *)0x0) {
-    sttng_fatal_error(6,"RENDERPOINTS() - TRANSFORMED BUFFER",config_error_exit_code());
+  float view_pt[3];
+  int scale;
+  Menu *rotated;
+  int idx;
+
+  scale = 0x20;
+  rotated = (Menu *)0;
+  rotated = (Menu *)(util_alloc_zeroed_b(count * 0xc, "..\\astro\\astgrid.cpp", 0x308));
+  if (rotated == (Menu *)0) {
+    sttng_fatal_error(6, "RENDERPOINTS() - TRANSFORMED BUFFER", config_error_exit_code());
   }
-  for (local_14 = 0; (short)local_14 < param_1; local_14++) {
-    local_2c = (float)(local_1c * (*(short *)(&param_2->field0_0x0 + (short)local_14 * 0xc) - (int)g_astgrid_origin_x));
-    local_28 = (float)(local_1c * ((int)g_astgrid_origin_y - (*(int *)(&param_2->field2_0x2 + (short)local_14 * 6) >> 0x10) ));
-    local_20 = local_1c * (((&param_2->field5_0x6)[(short)local_14 * 3] >> 0x10) - (int)g_astgrid_origin_z);
-    local_24 = (float)local_20;
-    fractal_vec_mul_matrix(&local_18->field0_0x0 + (short)local_14 * 0xc,&local_2c,&g_astgrid_view_matrix);
+  for (idx = 0; (short)idx < count; idx++) {
+    view_pt[0] = (float)(scale * (*(short *)(&world_pts->field0_0x0 + (short)idx * 0xc) - (int)g_astgrid_origin_x));
+    view_pt[1] = (float)(scale * ((int)g_astgrid_origin_y - (*(int *)(&world_pts->field2_0x2 + (short)idx * 6) >> 0x10)));
+    view_pt[2] = (float)(scale * (((&world_pts->field5_0x6)[(short)idx * 3] >> 0x10) - (int)g_astgrid_origin_z));
+    fractal_vec_mul_matrix(&rotated->field0_0x0 + (short)idx * 0xc, view_pt, &g_astgrid_view_matrix);
   }
-  astgrid_project_rotated_points(param_1,local_18,param_3);
-  if (local_18 != (Menu *)0x0) {
-    util_free(local_18);
+  astgrid_project_rotated_points(count, rotated, screen_pts);
+  if (rotated != (Menu *)0) {
+    util_free(rotated);
   }
-  return;
 }
 
 /** Three rotated coordinates written by the map's matrix transform. */
@@ -688,48 +686,36 @@ struct GridViewPoint {
 };
 
 /** @brief Rotates one world point and projects it onto the astrogation display.
- *  @note DOS VA 0x53f9c, 145 bytes. */
-void astgrid_project(undefined4 world_x,undefined4 world_y,undefined4 world_z,Menu *screen_point)
-
+ *  @note [asm] DOS VA 0x53f9c, 145 bytes. */
+void astgrid_project(undefined4 world_x, undefined4 world_y, undefined4 world_z, Menu *screen_point)
 {
   GridViewPoint rotated;
-  float view_x;
-  float view_y;
-  float view_z;
-  int scaled_z;
+  float view[3];
   int scale;
 
   scale = 0x20;
-  view_x = (float)(((short)world_x - (int)g_astgrid_origin_x) * scale);
-  view_y = (float)(((int)g_astgrid_origin_y - (short)world_y) * scale);
-  scaled_z = ((short)world_z - (int)g_astgrid_origin_z) * scale;
-  view_z = (float)scaled_z;
-  fractal_vec_mul_matrix(&rotated,&view_x,&g_astgrid_view_matrix);
-  astgrid_project_rotated_points(1,(Menu *)&rotated,screen_point);
-  return;
+  view[0] = (float)(((short)world_x - (int)g_astgrid_origin_x) * scale);
+  view[1] = (float)(((int)g_astgrid_origin_y - (short)world_y) * scale);
+  view[2] = (float)(((short)world_z - (int)g_astgrid_origin_z) * scale);
+  fractal_vec_mul_matrix(&rotated, view, &g_astgrid_view_matrix);
+  astgrid_project_rotated_points(1, (Menu *)&rotated, screen_point);
 }
 
 /** @brief Projects a world point and also returns its rotated depth.
- *  @note DOS VA 0x5402d, 145 bytes. */
-void astgrid_project_with_depth(int world_x,int world_y,int world_z,Menu *screen_point,undefined4 *depth_bits)
-
+ *  @note [asm] DOS VA 0x5402d, 145 bytes. */
+void astgrid_project_with_depth(int world_x, int world_y, int world_z, Menu *screen_point, undefined4 *depth_bits)
 {
   GridViewPoint rotated;
-  float view_x;
-  float view_y;
-  float view_z;
-  int scaled_z;
+  float view[3];
   int scale;
 
   scale = 0x20;
-  view_x = (float)((world_x - (int)g_astgrid_origin_x) * scale);
-  view_y = (float)(((int)g_astgrid_origin_y - world_y) * scale);
-  scaled_z = (world_z - (int)g_astgrid_origin_z) * scale;
-  view_z = (float)scaled_z;
-  fractal_vec_mul_matrix(&rotated,&view_x,&g_astgrid_view_matrix);
+  view[0] = (float)((world_x - (int)g_astgrid_origin_x) * scale);
+  view[1] = (float)(((int)g_astgrid_origin_y - world_y) * scale);
+  view[2] = (float)((world_z - (int)g_astgrid_origin_z) * scale);
+  fractal_vec_mul_matrix(&rotated, view, &g_astgrid_view_matrix);
   *depth_bits = *(undefined4 *)&rotated.z;
-  astgrid_project_rotated_points(1,(Menu *)&rotated,screen_point);
-  return;
+  astgrid_project_rotated_points(1, (Menu *)&rotated, screen_point);
 }
 
 /** One rotated world-space point: 12 bytes. */
@@ -742,98 +728,66 @@ extern float g_astgrid_focal_scale; /**< DOS 0xf623f: 80.0, multiplies the focal
 
 /** @brief Perspective-projects @p point_count rotated points to screen coordinates around the screen centre.
  *  depth = view_distance * 32 + 32*80 + z;  screen = centre + (short)(32*80 * x (or y) / depth).
- *  @note DOS VA 0x540be [asm]. */
-void astgrid_project_rotated_points(int point_count,Menu *rotated_points,Menu *screen_points)
-
+ *  @note [asm] DOS VA 0x540be, 266 bytes. */
+void astgrid_project_rotated_points(int point_count, Menu *rotated_points, Menu *screen_points)
 {
-  short offset;
   float focal;
   float depth;
   float scale;
   short i;
-  int screen_x;
-  int screen_y;
+  short screen_x;
+  short screen_y;
 
   focal = 32.0f;
   scale = focal * g_astgrid_focal_scale;
   for (i = 0; i < point_count; i++) {
     depth = (float)*(int *)&g_astgrid_view_distance * focal + scale + ((AstVec3 *)rotated_points)[i].z;
-    offset = (short)(int)(scale * ((AstVec3 *)rotated_points)[i].x / depth);
-    screen_x = (short)offset + (short)phasanim_42e30((Menu *)&g_astgrid_screen_center);
-    offset = (short)(int)(scale * ((AstVec3 *)rotated_points)[i].y / depth);
-    screen_y = (short)offset + (short)phasanim_42e10((Menu *)&g_astgrid_screen_center);
-    phasanim_42df4((char *)screen_points + i * 4,(short)screen_x);
-    phasanim_42dd8((char *)screen_points + i * 4,(short)screen_y);
+    screen_x = (short)(scale * ((AstVec3 *)rotated_points)[i].x / depth) + (short)phasanim_42e30((Menu *)&g_astgrid_screen_center);
+    screen_y = (short)(scale * ((AstVec3 *)rotated_points)[i].y / depth) + (short)phasanim_42e10((Menu *)&g_astgrid_screen_center);
+    phasanim_42df4((char *)screen_points + i * 4, (short)screen_x);
+    phasanim_42dd8((char *)screen_points + i * 4, (short)screen_y);
   }
 }
 
 int fractal_atan2(...);
 int fractal_sphere_point(...);
-extern double _DAT_000f6243;
-extern double _DAT_000f6247;
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
- *  @note DOS VA 0x541c8, 358 bytes. */
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
-void astgrid_541c8(void)
-
+/** @brief Computes a point at distance radius along the direction from (x1,y1,z1) to (x2,y2,z2).
+ *  @note [asm] DOS VA 0x541c8, 358 bytes. */
+void astgrid_541c8(int *out_x, int *out_y, int *out_z, short radius, int x1, int y1, int z1, int x2, int y2, int z2)
 {
-  int *extraout_EAX;
-  int *extraout_EAX_00;
-  int *extraout_EAX_01;
-  float10 fVar1;
-  short in_stack_00000010;
-  int in_stack_00000014;
-  int in_stack_00000018;
-  int in_stack_0000001c;
-  int in_stack_00000020;
-  int in_stack_00000024;
-  int in_stack_00000028;
-  undefined1 auStack_30 [4];
-  float fStack_2c;
-  float fStack_28;
-  int iStack_24;
-  int iStack_20;
-  int iStack_1c;
-  int iStack_18;
-  undefined4 uStack_14;
-  
-  iStack_1c = in_stack_00000024 - in_stack_00000018;
-  iStack_20 = in_stack_00000020 - in_stack_00000014;
-  iStack_24 = in_stack_00000028 - in_stack_0000001c;
-  uStack_14 = fractal_atan2(iStack_20,iStack_24);
-  iStack_18 = fractal_atan2(iStack_1c,iStack_24);
-  if (((short)iStack_18 != 0) && ((short)iStack_18 != 0x1000)) {
-    if ((short)iStack_18 < 0x1000) {
-      iStack_18 = 0x1000 - iStack_18;
-    }
-    else if ((((short)iStack_18 > 0x1000) && (0x1fff >= (short)iStack_18))) {
-      iStack_18 = iStack_18 + -0x1000;
-    }
-    else {
-      if ((((short)iStack_18 > 0x2000) && (0x2fff >= (short)iStack_18))) {
-        iStack_18 = 0x3000 - iStack_18;
-      }
-      else {
-        if ((0x3000 < (short)iStack_18) && ((short)iStack_18 < 0x4000)) {
-          iStack_18 = iStack_18 + -0x3000;
-        }
-      }
+  float vec[3];
+  int dz;
+  int dx;
+  int dy;
+  short elev;
+  short azim;
+
+  dy = y2 - y1;
+  dx = x2 - x1;
+  dz = z2 - z1;
+  azim = (short)fractal_atan2(dx, dz);
+  elev = (short)fractal_atan2(dy, dz);
+  if (elev != 0 && elev != 0x1000) {
+    if (elev < 0x1000) {
+      elev = 0x1000 - elev;
+    } else if (elev > 0x1000 && elev < 0x2000) {
+      elev = elev - 0x1000;
+    } else if (elev > 0x2000 && elev < 0x3000) {
+      elev = 0x3000 - elev;
+    } else if (elev > 0x3000 && elev < 0x4000) {
+      elev = elev - 0x3000;
     }
   }
-  fractal_sphere_point(auStack_30,(int)in_stack_00000010,(int)(short)uStack_14,(int)(short)iStack_18);
-  if ((iStack_1c < 0) && (0.0 < fStack_28)) {
-    fStack_28 = fStack_28 * _DAT_000f6243;
+  fractal_sphere_point(vec, (int)radius, (int)azim, (int)elev);
+  if (dy < 0 && vec[2] > 0.0f) {
+    vec[2] *= -1.0f;
   }
-  if ((iStack_24 < 0) && (0.0 < fStack_2c)) {
-    fStack_2c = fStack_2c * _DAT_000f6247;
+  if (dz < 0 && vec[1] > 0.0f) {
+    vec[1] *= -1.0f;
   }
-  fVar1 = __CHP(g_x87_lost);
-  *extraout_EAX = (int)ROUND(fVar1);
-  fVar1 = __CHP(g_x87_lost);
-  *extraout_EAX_00 = (int)ROUND(fVar1);
-  fVar1 = __CHP(g_x87_lost);
-  *extraout_EAX_01 = (int)ROUND(fVar1);
-  return;
+  *out_x = (int)vec[0];
+  *out_y = (int)vec[2];
+  *out_z = (int)vec[1];
 }
 
 /** @brief Draws either the far or near faces of the projected galaxy bounds.

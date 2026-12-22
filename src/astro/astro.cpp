@@ -1,3 +1,6 @@
+/** Address of the sector-screen-point callback/vtable record (data label, not a function). Was Ghidra LAB_00042d20 (DOS 0x42d20). [inf] */
+#define astro_sector_screen_points_cb LAB_00042d20
+
 
 /** Scratch planet/moon globe generator record (first byte set to 1 before fractal_generate_planet; address passed to the fractal_* and astro_50a* setters). [inf] Was Ghidra DAT_0021035c (DOS 0x21035c). */
 #define g_globe_gen_params (DAT_0021035c)

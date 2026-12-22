@@ -29,7 +29,7 @@
 #define g_empty_string_b (DAT_000f0873)
 
 extern "C" {
-undefined4 DAT_00102ac4;
+extern undefined4 DAT_00102ac4; /* must stay extern: the INI table at 0x102bfc writes the original variable through a pointer */
 extern undefined1 DAT_0018aa44, DAT_000f0872, DAT_000f0873;
 }
 

@@ -344,11 +344,6 @@ struct MovieMouseState {
   byte pad[47];
 };
 
-union FvfStatus {
-  int raw;
-  short code;
-};
-
 /** @brief Play an FVF cinematic movie file with VESA/VGA mode setup and audio.
  *  @note [asm] DOS VA 0x1a1c6, 1590 bytes. */
 void movie_play(undefined4 filename)
@@ -359,7 +354,7 @@ void movie_play(undefined4 filename)
   int pitch;
   void *blit_buf;
   int y_offset;
-  FvfStatus status;
+  short status;
 
   movie_mark_seen(filename);
   sounds_237a0(0x7fff);
@@ -525,24 +520,24 @@ done_blit_setup:
   g_fvf_params.field_26 = 2;
   g_fvf_params.audio_vol = g_audio_volume;
   runtime_b2f51();
-  status.raw = fvfaudio_16e58(&g_fvf_params);
-  if (status.code) {
-    sttng_fatal_error(5, "FVF_Video_Params", status.code);
+  status = fvf_set_video_mode(&g_fvf_params);
+  if (status) {
+    sttng_fatal_error(5, "FVF_Video_Params", status);
   }
-  status.raw = fvf_open((char *)filename, &g_fvf_params);
-  if (status.code && status.code != -1) {
-    sttng_fatal_error(5, "INIT_FVF_PLAY", status.code);
+  status = fvf_open((char *)filename, &g_fvf_params);
+  if (status && status != -1) {
+    sttng_fatal_error(5, "INIT_FVF_PLAY", status);
   }
-  if (!status.code) {
-    fvfaudio_172bc();
+  if (!status) {
+    fvf_start();
   }
-  while (!status.code) {
+  while (!status) {
     if (key_read() == 0x1b) {
       break;
     }
-    status.raw = fvf_pump_frame();
+    status = fvf_pump_frame();
   }
-  fvfaudio_172e8();
+  fvf_stop();
   runtime_b30c0();
   awayteam_343e7();
   if (g_use_vbe_blit != 0) {

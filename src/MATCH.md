@@ -7,7 +7,7 @@ Where `MERGED.tsv` lists an address, its source supplies the score. The module b
 
 | scope | functions | bytes | functions covered | bytes covered | exact functions | exact bytes | close | weighted |
 |---|---|---|---|---|---|---|---|---|
-| **game code** | 1832 | 650492 | 1832/1832 (100.0%) | 100.0% | 1504/1832 | 58.2% | 86.8% | 96.5% |
+| **game code** | 1832 | 650490 | 1832/1832 (100.0%) | 100.0% | 1521/1832 | 58.9% | 87.5% | 96.8% |
 | runtime library | 1129 | 213186 | 362/1129 (32.1%) | 37.1% | 324/1129 | 28.3% | 29.9% | 34.7% |
 
 ## By module (game code), worst first
@@ -15,7 +15,6 @@ Where `MERGED.tsv` lists an address, its source supplies the score. The module b
 | module | functions | bytes | functions covered | bytes covered | exact functions | exact bytes | close | weighted |
 |---|---|---|---|---|---|---|---|---|
 | energize | 1 | 1681 | 1/1 (100.0%) | 100.0% | 0/1 | 0.0% | 0.0% | 61.8% |
-| fvfaudio | 31 | 6358 | 31/31 (100.0%) | 100.0% | 8/31 | 14.0% | 32.3% | 73.5% |
 | sounds | 33 | 8142 | 33/33 (100.0%) | 100.0% | 20/33 | 26.2% | 45.0% | 82.6% |
 | sprite | 37 | 15129 | 37/37 (100.0%) | 100.0% | 21/37 | 7.7% | 40.8% | 88.6% |
 | tricord | 14 | 6442 | 14/14 (100.0%) | 100.0% | 7/14 | 16.1% | 54.0% | 89.3% |
@@ -44,8 +43,8 @@ Where `MERGED.tsv` lists an address, its source supplies the score. The module b
 | anim | 36 | 8132 | 36/36 (100.0%) | 100.0% | 32/36 | 74.0% | 100.0% | 98.4% |
 | astgrid | 12 | 10034 | 12/12 (100.0%) | 100.0% | 9/12 | 35.7% | 96.4% | 98.9% |
 | units | 15 | 4672 | 15/15 (100.0%) | 100.0% | 11/15 | 60.2% | 100.0% | 99.0% |
+| fvfaudio | 31 | 6356 | 31/31 (100.0%) | 100.0% | 24/31 | 58.4% | 100.0% | 99.1% |
 | menu | 14 | 3513 | 14/14 (100.0%) | 100.0% | 12/14 | 55.9% | 100.0% | 99.1% |
-| movie | 10 | 3768 | 10/10 (100.0%) | 100.0% | 9/10 | 57.8% | 100.0% | 99.2% |
 | exit | 4 | 2255 | 4/4 (100.0%) | 100.0% | 3/4 | 86.7% | 100.0% | 99.5% |
 | inflate | 9 | 6459 | 9/9 (100.0%) | 100.0% | 8/9 | 70.8% | 100.0% | 99.6% |
 | converse | 16 | 13992 | 16/16 (100.0%) | 100.0% | 14/16 | 61.2% | 100.0% | 99.7% |
@@ -67,6 +66,7 @@ Where `MERGED.tsv` lists an address, its source supplies the score. The module b
 | flight | 7 | 4969 | 7/7 (100.0%) | 100.0% | 7/7 | 100.0% | 100.0% | 100.0% |
 | viewscr | 16 | 4638 | 16/16 (100.0%) | 100.0% | 16/16 | 100.0% | 100.0% | 100.0% |
 | trigger | 16 | 4581 | 16/16 (100.0%) | 100.0% | 16/16 | 100.0% | 100.0% | 100.0% |
+| movie | 10 | 3768 | 10/10 (100.0%) | 100.0% | 10/10 | 100.0% | 100.0% | 100.0% |
 | talk | 6 | 3676 | 6/6 (100.0%) | 100.0% | 6/6 | 100.0% | 100.0% | 100.0% |
 | holodeck | 10 | 3540 | 10/10 (100.0%) | 100.0% | 10/10 | 100.0% | 100.0% | 100.0% |
 | config | 4 | 3176 | 4/4 (100.0%) | 100.0% | 4/4 | 100.0% | 100.0% | 100.0% |
@@ -95,7 +95,6 @@ The 20 highest ranked game routines by original size × (1 − instruction simil
 | `0x22828` | `sounds_load_ambient_track` | [lib/sounds_opt.cpp](lib/sounds_opt.cpp) | 1212 | 51.90% |
 | `0x1e3d0` | `newwins_1e3d0` | [lib/newwins.cpp](lib/newwins.cpp) | 2058 | 77.10% |
 | `0x3e793` | `awaycurs_3e793` | [objects/awaycurs.cpp](objects/awaycurs.cpp) | 2308 | 79.90% |
-| `0x179a0` | `fvf_open` | [platform/dos/fvfaudio_opt.cpp](platform/dos/fvfaudio_opt.cpp) | 1582 | 71.55% |
 | `0x4828f` | `astro_run` | [astro/astro.cpp](astro/astro.cpp) | 3127 | 87.45% |
 | `0x91ebb` | `scanner_chodak_warship` | [space/scanner.cpp](space/scanner.cpp) | 2002 | 81.00% |
 | `0x22e70` | `sounds_fill_playback_buffer` | [lib/sounds_opt.cpp](lib/sounds_opt.cpp) | 954 | 60.24% |
@@ -110,6 +109,7 @@ The 20 highest ranked game routines by original size × (1 − instruction simil
 | `0x67a19` | `transprm_67a19` | [bridge/transprm.cpp](bridge/transprm.cpp) | 1109 | 77.80% |
 | `0x24492` | `sprite_24492` | [lib/sprite.cpp](lib/sprite.cpp) | 695 | 65.31% |
 | `0x83436` | `spcutil_initialize_combat_panels` | [space/spcutil.cpp](space/spcutil.cpp) | 6304 | 96.24% |
+| `0x39be9` | `awayteam_39be9` | [objects/awayteam.cpp](objects/awayteam.cpp) | 545 | 57.53% |
 
 ## Excluded catalog entries
 

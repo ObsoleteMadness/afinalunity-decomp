@@ -27,6 +27,6 @@ struct FvfVideoParams {
 
 typedef char CheckFvfVideoParamsSize[sizeof(FvfVideoParams) == 0x2c ? 1 : -1];
 
-unsigned long fvf_open(char *filename, FvfVideoParams *params);
+short fvf_open(char *filename, FvfVideoParams *params);
 
 #endif

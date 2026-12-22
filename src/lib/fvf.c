@@ -16,7 +16,7 @@
  *  RGB555 inverse table are allocated only when the settings ask for them: greyscale output (mode bit 1) decodes luma only, and
  *  only an 8-bit CLUT screen (format 0) needs the inverse table.
  *
- *  Every buffer comes from the game's locked allocator (fvfaudio_178b8, with a tag 0-9 that only names it), is filled with 0xab, and
+ *  Every buffer comes from the game's locked allocator (fvf_locked_alloc, with a tag 0-9 that only names it), is filled with 0xab, and
  *  is DPMI-locked again as a region: the decoder runs at interrupt time on some paths, so nothing it touches may be paged out. */
 
 
@@ -30,38 +30,12 @@
 #pragma pack(1)
 typedef struct FvfRegion FvfRegion;
 typedef struct FvfCodec FvfCodec;
-/** The codec settings the FVF player fills in (0x1c bytes; the player's copy is g_fvf_settings at 0x189768, the codec's own copy
- *  hangs off FvfCodec::settings).  Byte-packed: the palette pointer sits at +0x11 [dec b41f0: param_1 + 0x11]. */
-struct FvfSettings {
-    unsigned char  colour;          /**< +0x00 nonzero: the movie has colour planes */
-    unsigned char  unknown_01[5];   /**< +0x01 */
-    unsigned short mode;            /**< +0x06 bit 0: half-size output, bit 1: greyscale (luma only) [asm e8560: (mode << 3 | format) << 2] */
-    unsigned char  unknown_08[4];   /**< +0x08 */
-    unsigned short format;          /**< +0x0c screen pixel format: 0 8-bit CLUT, 1/2 15-bit, 3/4 16-bit, 5/6 24-bit (table 0x1876ab) */
-    unsigned char  pal_first;       /**< +0x0e first DAC index the codec may use */
-    unsigned char  pal_movie;       /**< +0x0f colours in one movie palette */
-    unsigned char  pal_fixed;       /**< +0x10 fixed colours at pal_first (the game's own) */
-    unsigned char *palette;         /**< +0x11 the fixed colours, 3 bytes each */
-    unsigned char  page;            /**< +0x15 which half of the DAC range the first movie palette goes to */
-    unsigned char  unknown_16[2];   /**< +0x16 */
-    void         (*bank)(void);     /**< +0x18 SVGA bank-switch routine for fvf_blit_blocks (svga_select_bank_switch or the game's own) */
-};
-
 /** One DPMI lock region (12 bytes; the array is g_fvf_regions at 0x2117b0). */
 struct FvfRegion {
     void          *addr;            /**< +0x00 */
     unsigned long  size;            /**< +0x04 */
     unsigned short flags;           /**< +0x08 always 0x4002 here */
     unsigned short unknown_0a;      /**< +0x0a */
-};
-
-/** A video chunk handed to FvdProcessVideoFrame() by the player. */
-struct FvfChunk {
-    unsigned char *data;            /**< +0x00 the chunk; the 16-bit flags at +4: bit 0 key frame (decoded 16 times), bit 2 swap, bit 3 skip */
-    short          pending;         /**< +0x04 nonzero: a frame waits to be shown; cleared when one is dropped */
-    short          no_present;      /**< +0x06 nonzero: decode only, leave the screen to the caller */
-    unsigned char  unknown_08[4];   /**< +0x08 */
-    unsigned char *palette;         /**< +0x0c new movie palette for this chunk, or 0 */
 };
 
 /** The codec state (0x88 bytes, from the locked allocator; g_fvf at 0x2117f8). */
@@ -103,8 +77,8 @@ extern signed char g_fvf_luma_col[16];      /**< DOS 0x168a64: column offset of 
 extern signed char g_fvf_colour_row[16];    /**< DOS 0x168a74 */
 extern signed char g_fvf_colour_col[16];    /**< DOS 0x168a84 */
 
-void *fvf_locked_alloc(long size, int tag);         /**< DOS 0x178b8: the game's DPMI-locked allocator (fvfaudio_178b8) */
-void  fvf_locked_free(void *p);                     /**< DOS 0x178ec (fvfaudio_178ec) */
+void *fvf_locked_alloc(long size, int tag);         /**< DOS 0x178b8: the game's DPMI-locked allocator (fvf_locked_alloc) */
+void  fvf_locked_free(void *p);                     /**< DOS 0x178ec (fvf_locked_free) */
 int   dpmi_lock_regions(int count, FvfRegion *r);   /**< DOS 0xc33e0: nonzero on success */
 void  dpmi_unlock_regions(int count, FvfRegion *r); /**< DOS 0xc34aa */
 

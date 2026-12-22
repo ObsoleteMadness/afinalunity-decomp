@@ -104,6 +104,12 @@ def main():
     bydef = collections.defaultdict(set)
     for x in defs: bydef[base(x)].add(x)
     und = [x for x in refs if x not in defs]
+    # A DAT_/PTR_ name defined in trek/ is a second copy of an original variable: the original image's own code and tables (the INI
+    # table at 0x102bfc, the runtime) keep writing the original one and trek/ never sees it.  shiploop.cpp's DAT_00102ac4 silenced the
+    # movies and voices this way.
+    shadow = sorted(x for x in defs if re.search(r"(?:^|\?)(?:DAT|PTR|PTR_DAT)_[0-9a-f]{8}(?:$|\$)", x))
+    if shadow:
+        sys.exit("trek/ defines its own copy of an original variable (declare it extern): " + ", ".join("%s in %s" % (x, "/".join(sorted(defs[x]))) for x in shadow))
 
     # ---- name -> VA
     va_of = {}

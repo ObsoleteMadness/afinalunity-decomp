@@ -43,6 +43,10 @@ def plausible_entry(le, t):
         return False
     return i.mnemonic not in ("pop", "ret", "leave", "iretd", "retf") and not (i.mnemonic == "mov" and i.op_str.startswith("eax, ebp"))
 
+# Functions whose last `ret` is the one-byte empty function after them (a lock marker, `void fvf_lock_start() {}`): the compiler falls
+# through into it, so the extent ends before the ret [asm 0x17466, 0x17999].
+SHARED_RET = {0x1737c: 236, 0x17918: 132}
+
 def explore(le, entry, entries, fixes):
     """-> (end, call targets, code refs) of the function at entry."""
     seen, work, end = set(), [entry], entry
@@ -197,6 +201,7 @@ def main():
                 size = nxt - e                           # a shared epilogue / tail block reached only by a computed jump
         if e in ghidra and size < ghidra[e][0]:
             size = ghidra[e][0] if nxt is None or e + ghidra[e][0] <= nxt else nxt - e
+        size = SHARED_RET.get(e, size)
         out[e] = (size, ghidra[e][1] if e in ghidra else "FUN_%08x" % e)
     grown = [(e, ghidra[e][0], out[e][0]) for e in ghidra if e in out and out[e][0] > ghidra[e][0]]
     gb = sum(n - o for _, o, n in grown)

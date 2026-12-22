@@ -2200,65 +2200,65 @@ int * fvfaudio_168c4(...);
 #ifndef NOPROTO_fvfaudio_16a48
 int fvfaudio_16a48(...);
 #endif
-#ifndef NOPROTO_fvfaudio_16aa8
-undefined4 fvfaudio_16aa8(...);
+#ifndef NOPROTO_fvf_open_file
+undefined4 fvf_open_file(...);
 #endif
-#ifndef NOPROTO_fvfaudio_16cd8
-void fvfaudio_16cd8(Menu *state);
+#ifndef NOPROTO_fvf_close_file
+void fvf_close_file(Menu *state);
 #endif
-#ifndef NOPROTO_fvfaudio_16cec
-void fvfaudio_16cec(Menu *state);
+#ifndef NOPROTO_fvf_read_ahead
+void fvf_read_ahead(Menu *state);
 #endif
-#ifndef NOPROTO_fvfaudio_16e58
-undefined4 fvfaudio_16e58(...);
+#ifndef NOPROTO_fvf_set_video_mode
+undefined4 fvf_set_video_mode(...);
 #endif
-#ifndef NOPROTO_fvfaudio_16f70
-void fvfaudio_16f70(...);
+#ifndef NOPROTO_fvf_audio_retry
+void fvf_audio_retry(...);
 #endif
-#ifndef NOPROTO_fvfaudio_16fb4
-undefined4 fvfaudio_16fb4(void);
+#ifndef NOPROTO_fvf_audio_create_ring
+undefined4 fvf_audio_create_ring(void);
 #endif
-#ifndef NOPROTO_fvfaudio_1707c
-void fvfaudio_1707c(...);
+#ifndef NOPROTO_fvf_audio_set_sample
+void fvf_audio_set_sample(...);
 #endif
-#ifndef NOPROTO_fvfaudio_17090
-void fvfaudio_17090(...);
+#ifndef NOPROTO_fvf_audio_open
+void fvf_audio_open(...);
 #endif
-#ifndef NOPROTO_fvfaudio_17110
-void fvfaudio_17110(void);
+#ifndef NOPROTO_fvf_audio_start
+void fvf_audio_start(void);
 #endif
-#ifndef NOPROTO_fvfaudio_1715c
-void fvfaudio_1715c(...);
+#ifndef NOPROTO_fvf_audio_stop
+void fvf_audio_stop(...);
 #endif
-#ifndef NOPROTO_fvfaudio_17180
-void fvfaudio_17180(...);
+#ifndef NOPROTO_fvf_audio_free_ring
+void fvf_audio_free_ring(...);
 #endif
-#ifndef NOPROTO_fvfaudio_172bc
-void fvfaudio_172bc(void);
+#ifndef NOPROTO_fvf_start
+void fvf_start(void);
 #endif
-#ifndef NOPROTO_fvfaudio_172e8
-void fvfaudio_172e8(void);
+#ifndef NOPROTO_fvf_stop
+void fvf_stop(void);
 #endif
-#ifndef NOPROTO_fvfaudio_1737c
-int fvfaudio_1737c(...);
+#ifndef NOPROTO_fvf_next_frame
+int fvf_next_frame(...);
 #endif
-#ifndef NOPROTO_fvfaudio_17698
-int fvfaudio_17698(...);
+#ifndef NOPROTO_fvf_take_frame
+int fvf_take_frame(...);
 #endif
-#ifndef NOPROTO_fvfaudio_177bc
-void fvfaudio_177bc(...);
+#ifndef NOPROTO_fvf_audio_callback
+void fvf_audio_callback(...);
 #endif
-#ifndef NOPROTO_fvfaudio_178b8
-int * fvfaudio_178b8(...);
+#ifndef NOPROTO_fvf_locked_alloc
+int * fvf_locked_alloc(...);
 #endif
-#ifndef NOPROTO_fvfaudio_178ec
-void fvfaudio_178ec(...);
+#ifndef NOPROTO_fvf_locked_free
+void fvf_locked_free(...);
 #endif
-#ifndef NOPROTO_fvfaudio_17918
-uint fvfaudio_17918(...);
+#ifndef NOPROTO_fvf_show_frame
+uint fvf_show_frame(...);
 #endif
-#ifndef NOPROTO_fvfaudio_17fd0
-void fvfaudio_17fd0(...);
+#ifndef NOPROTO_fvf_sync_frames
+void fvf_sync_frames(...);
 #endif
 #ifndef NOPROTO_fx_7a025
 void fx_7a025(...);

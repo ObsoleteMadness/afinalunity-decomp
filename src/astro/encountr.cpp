@@ -19,23 +19,29 @@
 /** Per-body ushort flag table (index = body id at +2); bit 0 = route encounter already visited. [inf] Was Ghidra DAT_00210758 (DOS 0x210758). */
 #define g_body_visited_flags (DAT_00210758)
 
-/** Multiplier applied to the scaled height sample in encountr_584c4 (terrain/encounter noise). [inf] Was Ghidra DAT_002107fc (DOS 0x2107fc). */
-#define g_fractal_scale_mul (DAT_002107fc)
+/** Multiplier applied to the scaled height sample in encountr_fractal_midpoint (terrain/encounter noise). [inf] Was Ghidra DAT_002107fc (DOS 0x2107fc). */
+#define g_fractal_scale_mul (*(int *)&DAT_002107fc)
 
-/** Right shift applied to the encountr_584c4 scaled sum. [inf] Was Ghidra DAT_00210800 (DOS 0x210800). */
-#define g_fractal_scale_shift (DAT_00210800)
+/** Right shift applied to the encountr_fractal_midpoint scaled sum. [inf] Was Ghidra DAT_00210800 (DOS 0x210800). */
+#define g_fractal_scale_shift (*(int *)&DAT_00210800)
 
-/** Fixed-point (16.16) map dimension used for wrap tests in encountr_584c4/58614. [inf] Was Ghidra DAT_00210802 (DOS 0x210802). */
+/** Fixed-point (16.16) map dimension used for wrap tests in encountr_fractal_midpoint/58614. [inf] Was Ghidra DAT_00210802 (DOS 0x210802). */
 #define g_fractal_map_dim (DAT_00210802)
 
 /** Byte height map, 256 per row (same buffer as fractal.cpp g_fractal_map). [inf] Was Ghidra DAT_00210808 (DOS 0x210808). */
 #define g_fractal_height_map (DAT_00210808)
 
 /** Upper bound the computed height is clamped below. [inf] Was Ghidra DAT_0015a4c8 (DOS 0x15a4c8). */
-#define g_fractal_height_limit (DAT_0015a4c8)
+#define g_fractal_height_limit (*(int *)&DAT_0015a4c8)
 
 int crt_rand(...);
-int runtime_b595a(...);
+#include <stdlib.h>
+/** Height map as bytes, 256 a row. */
+#define FRACTAL_MAP (*(byte **)&g_fractal_height_map)
+/** Map width (the 16-bit value in the high half of g_fractal_map_dim). */
+#define FRACTAL_DIM (((short *)&g_fractal_map_dim)[1])
+/** The 0x30 bytes of an AstroMapDesc, for whole copies. */
+struct BodyDescriptionData { undefined4 word[12]; };
 
 int aststruc_free_buffer(...);
 extern char * PTR_s_fe090098_vac_0015a438;
@@ -161,8 +167,8 @@ void encountr_schedule_route_triggers(const AstroPoint *origin, const void *cour
       frame.scaled_radius = (frame.scaled_radius * frame.sensor_percent) / 100;
       if (frame.distance_units < frame.scaled_radius &&
           frame.nearest.x >= frame.minimum_x && frame.nearest.x <= frame.maximum_x &&
-          frame.required_radius <= frame.scaled_radius - 1) {
-        if ((unsigned short)(*(unsigned short *)(((*(int *)((char *)frame.body + 2) >> 16) * 2) + g_body_visited_flags) & 1) == (unsigned short)1)
+          frame.required_radius < frame.scaled_radius) {
+        if ((unsigned short)((*(unsigned short **)&g_body_visited_flags)[*(int *)((char *)frame.body + 2) >> 16] & 1) == (unsigned short)1)
           frame.visited = 1;
         else
           frame.visited = 0;
@@ -173,7 +179,7 @@ void encountr_schedule_route_triggers(const AstroPoint *origin, const void *cour
           frame.nullable = frame.allocated;
           if (frame.nullable != 0) {
             frame.visible = 1;
-            if ((unsigned short)(*(unsigned short *)(((*(int *)((char *)frame.body + 2) >> 16) * 2) + g_body_visited_flags) & 1) == (unsigned short)1)
+            if ((unsigned short)((*(unsigned short **)&g_body_visited_flags)[*(int *)((char *)frame.body + 2) >> 16] & 1) == (unsigned short)1)
               frame.visited_byte = 1;
             else
               frame.visited_byte = 0;
@@ -186,28 +192,22 @@ void encountr_schedule_route_triggers(const AstroPoint *origin, const void *cour
           else {
             frame.constructed = frame.nullable;
           }
-          if (frame.constructed == 0) {
-            ++frame.body;
-            continue;
-          }
           frame.trigger = trigger_create_dynamic(TRIGGER_PROXIMITY,strlen(frame.body->name) + 0x31);
-          if (frame.trigger != 0) {
-            frame.payload = (undefined4 *)((char *)frame.trigger + 0x28);
-            frame.trigger->kind = TRIGGER_PROXIMITY;
-            frame.trigger->proximity.from = 0x5f0100;
-            frame.trigger->proximity.to = -1;
-            frame.trigger->proximity.inside = 1;
-            *(unsigned char *)((char *)frame.trigger + 0x25) = 1;
-            frame.trigger->enabled = 1;
-            frame.trigger->x = (short)frame.body_position.x;
-            frame.trigger->proximity.y = (short)frame.body_position.y;
-            frame.trigger->proximity.z = (short)frame.body_position.z;
-            frame.trigger->proximity.radius = *(short *)((char *)frame.body + 0x20);
-            frame.trigger->id = 0x60ffff;
-            encountr_5846c(frame.payload,frame.constructed);
-            *frame.payload = (undefined4)(frame.payload + 12);
-            strcpy((char *)*frame.payload,*(char **)frame.constructed);
-          }
+          frame.payload = (undefined4 *)((char *)frame.trigger + 0x28);
+          frame.trigger->kind = TRIGGER_PROXIMITY;
+          frame.trigger->proximity.from = 0x5f0100;
+          frame.trigger->proximity.to = -1;
+          frame.trigger->proximity.inside = 1;
+          *(unsigned char *)((char *)frame.trigger + 0x25) = 1;
+          frame.trigger->enabled = 1;
+          frame.trigger->x = (short)frame.body_position.x;
+          frame.trigger->proximity.y = (short)frame.body_position.y;
+          frame.trigger->proximity.z = (short)frame.body_position.z;
+          frame.trigger->proximity.radius = *(short *)((char *)frame.body + 0x20);
+          frame.trigger->id = 0x60ffff;
+          encountr_copy_description(frame.payload,frame.constructed);
+          *frame.payload = (undefined4)(frame.payload + 12);
+          strcpy((char *)*frame.payload,*(char **)frame.constructed);
           frame.description_to_release = frame.constructed;
           if (frame.description_to_release != 0) {
             frame.released = util_free(aststruc_free_buffer(frame.description_to_release,0));
@@ -224,69 +224,57 @@ void encountr_schedule_route_triggers(const AstroPoint *origin, const void *cour
 }
 
 /** @brief Limits a signed step against a bound in the same direction.
- *  @note DOS VA 0x5808f, 76 bytes. */
+ *  @note [asm] DOS VA 0x5808f, 76 bytes. */
 void encountr_limit_step(int *step,int limit)
-
 {
-  if (limit == 0) {
+  if (limit == 0)
     *step = 0;
-  }
-  if (limit <= 0) {
-    if (*step < limit) {
+  if (limit > 0) {
+    if (*step > limit)
       *step = limit;
-    }
   }
-  else if (limit < *step) {
-    *step = limit;
+  else {
+    if (*step < limit)
+      *step = limit;
   }
-  return;
 }
 
 /** @brief Writes a fixed signed step from the start toward the target on each axis.
- *  @note DOS VA 0x580db, 167 bytes. */
+ *  @note [asm] DOS VA 0x580db, 167 bytes. */
 void encountr_direction_step(int *step_x,int *step_y,int *step_z,short magnitude,int start_x,int start_y,
                  int start_z,int target_x,int target_y,int target_z)
-
 {
   short negative_step;
-  
-  negative_step = -magnitude;
-  if (target_x == start_x) {
+
+  negative_step = magnitude * -1;
+  if (target_x == start_x)
     *step_x = 0;
-  }
-  else if (start_x < target_x) {
-    *step_x = (int)magnitude;
-  }
-  else {
-    *step_x = (int)negative_step;
-  }
-  if (target_y == start_y) {
+  else if (target_x > start_x)
+    *step_x = magnitude;
+  else
+    *step_x = negative_step;
+  if (target_y == start_y)
     *step_y = 0;
-  }
-  else if (start_y < target_y) {
-    *step_y = (int)magnitude;
-  }
-  else {
-    *step_y = (int)negative_step;
-  }
-  if (target_z == start_z) {
+  else if (target_y > start_y)
+    *step_y = magnitude;
+  else
+    *step_y = negative_step;
+  if (target_z == start_z)
     *step_z = 0;
-  }
-  else if (start_z < target_z) {
-    *step_z = (int)magnitude;
-  }
-  else {
-    *step_z = (int)negative_step;
-  }
-  return;
+  else if (target_z > start_z)
+    *step_z = magnitude;
+  else
+    *step_z = negative_step;
 }
 
 /** @brief Computes the dot product of two three-component vectors.
- *  @note DOS VA 0x58182, 78 bytes. */
+ *  @note [asm] DOS VA 0x58182, 78 bytes. */
 double encountr_dot_product(double *left,double *right)
-
 {
-  return left[2] * right[2] + *left * *right + left[1] * right[1];
+  double sum;
+
+  sum = left[0] * right[0] + left[1] * right[1] + left[2] * right[2];
+  return sum;
 }
 
 /** Projects a body onto the course line and returns the perpendicular distance.
@@ -350,42 +338,30 @@ void encountr_subtract_vectors(double *left,double *right,double *difference)
   return;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
- *  @note DOS VA 0x583dd, 81 bytes. */
-undefined4 encountr_583dd(int param_1,int param_2)
-
+/** @brief Sort callback: orders two encounter records by the integer at +4 (ascending).
+ *  @return 1, -1 or 0.
+ *  @note [asm] DOS VA 0x583dd, 81 bytes. */
+int encountr_compare_distance(int *left,int *right)
 {
-  undefined4 uStack_1c;
-  int local_18;
-  int local_14;
-  
-  if (*(int *)(param_2 + 4) < *(int *)(param_1 + 4)) {
-    uStack_1c = 1;
-  }
-  else if (*(int *)(param_1 + 4) < *(int *)(param_2 + 4)) {
-    uStack_1c = 0xffffffff;
-  }
-  else {
-    uStack_1c = 0;
-  }
-  return uStack_1c;
+  int left_key;
+  int right_key;
+
+  left_key = left[1];
+  right_key = right[1];
+  if (left_key > right_key)
+    return 1;
+  if (left_key < right_key)
+    return -1;
+  return 0;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x5846c, 41 bytes. */
-undefined4 * encountr_5846c(undefined4 *param_1,undefined4 *param_2)
-
+/** @brief Copies a 0x30-byte body description (the class's assignment operator).
+ *  @return the destination.
+ *  @note [asm] DOS VA 0x5846c, 41 bytes. */
+undefined4 *encountr_copy_description(undefined4 *destination,undefined4 *source)
 {
-  int iVar1;
-  undefined4 *puVar2;
-  
-  puVar2 = param_1;
-  for (iVar1 = 0xc; iVar1 != 0; iVar1 = iVar1 + -1) {
-    *puVar2 = *param_2;
-    param_2 = param_2 + 1;
-    puVar2 = puVar2 + 1;
-  }
-  return param_1;
+  *(BodyDescriptionData *)destination = *(BodyDescriptionData *)source;
+  return destination;
 }
 
 /** Returns the destination coordinates from the course description.
@@ -396,93 +372,75 @@ AstroPoint encountr_course_destination(const void *course)
   return *(const AstroPoint *)((const char *)course + 4);
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x584c4, 336 bytes. */
-uint encountr_584c4(int param_1,int param_2,int param_3,int param_4,int param_5,int param_6)
-
+/** @brief Sets one height of the planet map: the mean of two corners plus noise scaled by their distance, and keeps the left and right edges equal so the map wraps.
+ *  @param x,y the point to set. @param x0,y0,x1,y1 the two corners.
+ *  @return the height (1 .. limit-1).
+ *  @note [asm] DOS VA 0x584c4, 336 bytes. */
+int encountr_fractal_midpoint(int x0,int y0,int x,int y,int x1,int y1)
 {
-  uint uVar1;
-  int iVar2;
-  int iVar3;
-  int iVar4;
-  uint local_14;
-  
-  uVar1 = crt_rand();
-  iVar4 = g_fractal_scale_mul * (uVar1 - 0x3fff);
-  iVar2 = runtime_b595a(param_1 - param_5);
-  iVar3 = runtime_b595a(param_2 - param_6);
-  local_14 = (iVar4 * (iVar3 + iVar2) >> (g_fractal_scale_shift & 0x1f)) + ((int)((uint)*(byte *)(param_6 * 0x100 + param_5 + g_fractal_height_map) + (uint)*(byte *)(g_fractal_height_map + param_1 + param_2 * 0x100) + 1) >> 1);
-  if ((int)local_14 < 1) {
-    local_14 = 1;
+  int height;
+
+  height = g_fractal_scale_mul * (crt_rand() - 0x3fff);
+  height *= abs(x0 - x1) + abs(y0 - y1);
+  height >>= g_fractal_scale_shift;
+  height += (FRACTAL_MAP[(y0 << 8) + x0] + FRACTAL_MAP[(y1 << 8) + x1] + 1) >> 1;
+  if (height < 1) {
+    height = 1;
   }
-  if (g_fractal_height_limit <= (int)local_14) {
-    local_14 = g_fractal_height_limit - 1;
+  if (height >= g_fractal_height_limit) {
+    height = g_fractal_height_limit - 1;
   }
-  iVar2 = g_fractal_map_dim >> 0x10;
-  if ((iVar2 + -1 == param_3) && (param_4 <= iVar2 - (g_fractal_map_dim >> 0x1f) >> 1)) {
-    local_14 = (uint)*(byte *)(param_4 * 0x100 + g_fractal_height_map);
+  if (FRACTAL_DIM - 1 == x && FRACTAL_DIM / 2 >= y) {
+    height = FRACTAL_MAP[y << 8];
   }
-  else if ((param_3 == 0) && (iVar2 - (g_fractal_map_dim >> 0x1f) >> 1 <= param_4)) {
-    local_14 = (uint)*(byte *)(g_fractal_height_map + param_4 * 0x100 + iVar2 + -1);
+  else if (x == 0 && FRACTAL_DIM / 2 <= y) {
+    height = FRACTAL_MAP[(y << 8) + FRACTAL_DIM - 1];
   }
-  *(undefined1 *)(g_fractal_height_map + param_4 * 0x100 + param_3) = (undefined1)local_14;
-  return local_14;
+  FRACTAL_MAP[(y << 8) + x] = height;
+  return height;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x58614, 668 bytes. */
-void encountr_58614(int param_1,int param_2,int param_3,int param_4)
-
+/** @brief Fills a rectangle of the planet height map by recursive midpoint displacement: the four edge midpoints, then the centre, then each quarter.
+ *  @note [asm] DOS VA 0x58614, 668 bytes. */
+void encountr_fractal_subdivide(int x0,int y0,int x1,int y1)
 {
-  int iVar5;
-  int iVar1;
-  int local_20;
-  int local_1c;
-  uint local_18;
-  uint local_14;
-  
-  if ((1 < param_3 - param_1) || (1 < param_4 - param_2)) {
-    local_20 = param_1 + param_3 >> 1;
-    local_1c = param_2 + param_4 >> 1;
-    local_18 = (uint)*(byte *)(param_2 * 0x100 + local_20 + g_fractal_height_map);
-    if (local_18 == 0) {
-      local_18 = encountr_584c4(param_1,param_2,local_20,param_2,param_3,param_2);
-    }
-    local_14 = local_18;
-    local_18 = (uint)*(byte *)(g_fractal_height_map + local_1c * 0x100 + param_3);
-    if (local_18 == 0) {
-      local_18 = encountr_584c4(param_3,param_2,param_3,local_1c,param_3,param_4);
-    }
-    iVar1 = local_14 + local_18;
-    local_18 = (uint)*(byte *)(g_fractal_height_map + param_4 * 0x100 + local_20);
-    if (local_18 == 0) {
-      local_18 = encountr_584c4(param_1,param_4,local_20,param_4,param_3,param_4);
-    }
-    iVar1 = iVar1 + local_18;
-    local_18 = (uint)*(byte *)(g_fractal_height_map + local_1c * 0x100 + param_1);
-    if (local_18 == 0) {
-      local_18 = encountr_584c4(param_1,param_2,param_1,local_1c,param_1,param_4);
-    }
-    if (*(signed char *)(g_fractal_height_map + local_20 + local_1c * 0x100) == (signed char)'\0') {
-      iVar5 = g_fractal_map_dim >> 0x10;
-      if ((iVar5 + -1 == local_20) && (local_1c <= iVar5 - (g_fractal_map_dim >> 0x1f) >> 1)) {
-        *(undefined1 *)(local_1c * 0x100 + local_20 + g_fractal_height_map) =
-             *(undefined1 *)(local_1c * 0x100 + g_fractal_height_map);
-      }
-      else if ((local_20 == 0) && (iVar5 - (g_fractal_map_dim >> 0x1f) >> 1 <= local_1c)) {
-        *(undefined1 *)(local_1c * 0x100 + g_fractal_height_map) =
-             *(undefined1 *)(local_1c * 0x100 + iVar5 + g_fractal_height_map + -1);
-      }
-      else {
-        *(signed char *)(g_fractal_height_map + local_20 + local_1c * 0x100) = (signed char)((int)(iVar1 + local_18 + 2) >> 2);
-      }
-    }
-    encountr_58614(param_1,param_2,local_20,local_1c);
-    encountr_58614(local_20,param_2,param_3,local_1c);
-    encountr_58614(local_20,local_1c,param_3,param_4);
-    encountr_58614(param_1,local_1c,local_20,param_4);
+  int mid_x;
+  int mid_y;
+  int height;
+  int sum;
+
+  if (x1 - x0 < 2 && y1 - y0 < 2)
+    return;
+  mid_x = (x0 + x1) >> 1;
+  mid_y = (y0 + y1) >> 1;
+  height = FRACTAL_MAP[(y0 << 8) + mid_x];
+  if (height == 0)
+    height = encountr_fractal_midpoint(x0,y0,mid_x,y0,x1,y0);
+  sum = height;
+  height = FRACTAL_MAP[(mid_y << 8) + x1];
+  if (height == 0)
+    height = encountr_fractal_midpoint(x1,y0,x1,mid_y,x1,y1);
+  sum += height;
+  height = FRACTAL_MAP[(y1 << 8) + mid_x];
+  if (height == 0)
+    height = encountr_fractal_midpoint(x0,y1,mid_x,y1,x1,y1);
+  sum += height;
+  height = FRACTAL_MAP[(mid_y << 8) + x0];
+  if (height == 0)
+    height = encountr_fractal_midpoint(x0,y0,x0,mid_y,x0,y1);
+  sum += height;
+  if (FRACTAL_MAP[(mid_y << 8) + mid_x] == 0) {
+    if (FRACTAL_DIM - 1 == mid_x && FRACTAL_DIM / 2 >= mid_y)
+      FRACTAL_MAP[(mid_y << 8) + mid_x] = FRACTAL_MAP[mid_y << 8];
+    else if (mid_x == 0 && FRACTAL_DIM / 2 <= mid_y)
+      FRACTAL_MAP[(mid_y << 8) + mid_x] = FRACTAL_MAP[(mid_y << 8) + FRACTAL_DIM - 1];
+    else
+      FRACTAL_MAP[(mid_y << 8) + mid_x] = (sum + 2) >> 2;
   }
-  return;
+  encountr_fractal_subdivide(x0,y0,mid_x,mid_y);
+  encountr_fractal_subdivide(mid_x,y0,x1,mid_y);
+  encountr_fractal_subdivide(mid_x,mid_y,x1,y1);
+  encountr_fractal_subdivide(x0,mid_y,mid_x,y1);
 }
 
 /** @brief (not yet identified)

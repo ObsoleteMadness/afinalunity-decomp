@@ -10,6 +10,27 @@
 #include "types.h"
 #include "trace.h"
 
+/** Shadow VGA palette, 256 x 3 bytes (0x300). [asm] Was Ghidra DAT_0020f6e8 (DOS 0x20f6e8). */
+#define g_palette (DAT_0020f6e8)
+
+/** Green byte of palette colour 0 (g_palette + 1). [asm] Was Ghidra DAT_0020f6e9 (DOS 0x20f6e9). */
+#define g_palette_c0_g (DAT_0020f6e9)
+
+/** Blue byte of palette colour 0 (g_palette + 2). [asm] Was Ghidra DAT_0020f6ea (DOS 0x20f6ea). */
+#define g_palette_c0_b (DAT_0020f6ea)
+
+/** Red byte of palette colour 0xac (g_palette + 0x204). [asm] Was Ghidra DAT_0020f8ec (DOS 0x20f8ec). */
+#define g_palette_c172_r (DAT_0020f8ec)
+
+/** Green byte of palette colour 0xac. [asm] Was Ghidra DAT_0020f8ed (DOS 0x20f8ed). */
+#define g_palette_c172_g (DAT_0020f8ed)
+
+/** Blue byte of palette colour 0xac. [asm] Was Ghidra DAT_0020f8ee (DOS 0x20f8ee). */
+#define g_palette_c172_b (DAT_0020f8ee)
+
+/** Shield display mode compared with 7 in shields_update. [inf] Was Ghidra DAT_00167744 (DOS 0x167744). */
+#define g_shield_mode (DAT_00167744)
+
 #define I(p, off) (*(int *)((char *)(p) + (off)))
 #define F(p, off) (*(float *)((char *)(p) + (off)))
 /** Tail of Ship3D: only the shield-active flag at +0x710 is named so far. */
@@ -55,14 +76,14 @@ void shields_start(int ship, int pos, int side)
         camera_8f45c(ship, 3, I(ship, 200) | 0x8000);
         texture_8927c(I(I(ship, 0x70c), 0xb0), I(I(ship, 0x70c), 0x30), "SHIELD.LBM");
         if ((I(ship, 0x15) >> 0x18) == 2) if (crt_rand() < 0x4000) {
-          DAT_0020f6e8 = 0x20;
-          DAT_0020f6e9 = 0x10;
-          DAT_0020f6ea = 0x10;
-          DAT_0020f8ec = 0;
-          DAT_0020f8ed = 0;
-          DAT_0020f8ee = 0;
-          awayteam_33bda(&DAT_0020f6e8, 1, 0);
-          awayteam_33bda(&DAT_0020f6e8, 1, 0xac);
+          g_palette = 0x20;
+          g_palette_c0_g = 0x10;
+          g_palette_c0_b = 0x10;
+          g_palette_c172_r = 0;
+          g_palette_c172_g = 0;
+          g_palette_c172_b = 0;
+          awayteam_33bda(&g_palette, 1, 0);
+          awayteam_33bda(&g_palette, 1, 0xac);
         }
         I(I(I(ship, 0x70c), 0x2c), 0x10) = 0;
         I(I(ship, 0x70c), 0x1c) = pos;
@@ -100,7 +121,7 @@ void shields_update(int ship)
     texture_8941b(I(I(ship, 0x70c), 0x30));
     I(I(ship, 0x70c), 0x30) = 0;
     B(ship, 0x710) = 0;
-  } else if (DAT_00167744 == 7) {
+  } else if (g_shield_mode == 7) {
     runtime_bb504(I(I(ship, 0x70c), 0xb0));
   }
   return;

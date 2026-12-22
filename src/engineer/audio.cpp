@@ -62,7 +62,7 @@ extern int g_last_unit_audio_slot;  /**< DOS 0x164be0 */
 extern AudioChannel g_unit_audio_slots[];  /**< DOS 0x164be4 */
 /** Per-speaker volume passed to sound_set_pan before playback. DOS 0x164c20 (g_unit_speaker_volumes). */
 extern int g_unit_speaker_volumes[];  /**< DOS 0x164c20 */
-/** Cue table, 0x84 entries of AudioCueDef (speaker, wav name, preload, cooldown). DOS 0x164c4c (DAT_00164c4c). */
+/** Cue table, 0x84 entries of AudioCueDef (speaker, wav name, preload, cooldown). DOS 0x164c4c (DOS 0x164c4c). */
 extern AudioCueDef g_unit_cues[];  /**< DOS 0x164c4c */
 /** Current sound volume used for streamed cues (also read via sound_get_volume). DOS 0x102ac4 (g_sound_volume).
  *  Lives in the admin-menu/sound-settings area, not engineering audio proper. */

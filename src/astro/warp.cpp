@@ -311,13 +311,13 @@ void astro_estimate_travel_time(const WarpFuelState *state, int speed, double di
       covered_distance *= (double)distance_per_unit;
       if (covered_distance < remaining_distance) {
         remaining_distance -= covered_distance;
-        remaining_distance *= g_travel_remainder_time_scale; /* DAT_000f6ed8 */
+        remaining_distance *= g_travel_remainder_time_scale; /* DOS 0x0f6ed8 */
         duration = remaining_distance / (double)distance_per_unit;
         astro_split_travel_time(state, duration, 0x2c97, 0xbe, 3, hours, minutes, seconds);
       }
     }
     else {
-      remaining_distance = distance * g_short_trip_time_scale; /* DAT_000f6ee0 */
+      remaining_distance = distance * g_short_trip_time_scale; /* DOS 0x0f6ee0 */
       duration = remaining_distance / (double)distance_per_unit;
       astro_split_travel_time(state, duration, 0x2c97, 0xbe, 3, hours, minutes, seconds);
     }
@@ -430,7 +430,7 @@ void astro_warp_power_time_offset(undefined4 /*unused*/, int speed, uint *hours,
   tenth_warp = (speed - (speed / 100) * 100) / 10;
   if ((short)whole_warp < 9) {
     table_index = whole_warp - 1;
-    *hours = g_low_warp_delay_hours[(short)table_index]; /* DAT_00160f46 + 2 */
+    *hours = g_low_warp_delay_hours[(short)table_index]; /* DOS 0x160f46 + 2 */
   }
   else {
     ushort extra_time;

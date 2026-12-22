@@ -355,7 +355,7 @@ void universe_gen_planets(AstroSystem *sys, int sector)
   }
 }
 
-/** @brief (not yet identified)
+/** @brief Frees a system's generated planets, their moons and all their names.
  *  @note Mac TrekGame.ppc: 0x119d90.
  *  @note DOS VA 0x5be53, 224 bytes.
  *  @note Merged from the DOS and Mac builds (control flow 95% identical). Mac call -> DOS call: movie_189e58 -> util_free. Constants that differ (DOS vs Mac, usually __LINE__ of the allocator/error call): 0x1fc vs 0x1ba, 0x201 vs 0x1bf.

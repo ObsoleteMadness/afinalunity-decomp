@@ -227,7 +227,7 @@ int runtime_b2860(...);
 int runtime_b80bc(float a, float b);
 int runtime_b8190(...);
 float runtime_b81ec(float *a, float *b);
-int runtime_b8228(...);
+float vec_length(Vec3f *v);   /**< DOS 0xb8228 */
 int runtime_b82c0(...);
 int runtime_b83b8(...);
 int runtime_b84b8(...);
@@ -249,17 +249,17 @@ void texture_update_ship_motion(int ship_address, undefined4 scaled_steering);
  *  @note DOS VA 0x88bfa [asm]; weapons.cpp calls it. */
 int texture_hit_chance(int ship)
 {
-  int chance;
   float speed_abs;
   float range_factor;
   float size_factor;
-  float speed;
+  int chance;
+  float radius;
 
   float distance = vec_distance((float *)(ship + 0x12c), (float *)(*(int *)(ship + 0x548) + 0x12c));
+  radius = *(float *)(*(int *)(ship + 0x548) + 0x2c);
   {
-    float radius;
+    float speed;
 
-    radius = *(float *)(*(int *)(ship + 0x548) + 0x2c);
     speed = *(float *)(*(int *)(ship + 0x548) + 0x194) / 1000.0;
     size_factor = radius / 2460.0 * 0.3 + 0.7;
     range_factor = (11255.0 - distance) / 11255.0 * 0.1 + 0.9;
@@ -269,64 +269,68 @@ int texture_hit_chance(int ship)
   return chance;
 }
 
-undefined4 * texture_88da0(char *param_1)
+/** An image loaded as a texture (0x1c bytes). */
+struct TextureImage {
+  int unknown_00;
+  int unknown_04[2];
+  int width, height;       /**< +0x0c */
+  void *pixels;            /**< +0x14 */
+  int unknown_18;
+};
 
+/** What the image readers of lib3d fill in (runtime_beb94 .IMG, runtime_bf428 .LBM, runtime_bfa1c .PCX). */
+struct LoadedImage {
+  short width, height;
+  int unknown_04[2];
+  void *palette;           /**< +0x0c allocated by the reader, freed here */
+  void *pixels;            /**< +0x10 */
+};
+
+/** Loads an .IMG, .LBM or .PCX file as a texture. @return 0 when it cannot be read.
+ *  @note DOS VA 0x88da0, 432 bytes. */
+TextureImage *texture_88da0(char *file)
 {
-  undefined4 local_30;
-  undefined4 local_2c;
-  undefined4 *local_28;
-  undefined4 *local_24;
-  int local_20;
-  uint local_1c;
+  LoadedImage image;
+  TextureImage *texture;
+  int at;
+  unsigned int i;
+  char extension[4];
+  int error;
 
-  undefined1 local_18 [4];
-  int local_14;
-
-  local_24 = (undefined4 *)0x0;
-  if (sttng3d_file_handle_has(param_1,"rb") == 0) {
-    local_28 = (undefined4 *)0x0;
+  texture = 0;
+  if (sttng3d_file_handle_has(file,"rb") == 0) {
+    return 0;
   }
-  else {
-    short local_3c;
-    short local_3a;
-
-    local_20 = strlen(param_1) - 3;
-    for (local_1c = 0; local_1c < 3; local_1c = local_1c + 1) {
-      local_18[local_1c] = (signed char)toupper((signed char)param_1[local_20]);
-      local_20 = local_20 + 1;
-    }
-    local_30 = 0;
-    local_2c = 0;
-    if (runtime_b1809(local_18,"IMG",3) == 0) {
-      local_14 = runtime_beb94(&local_3c);
-    }
-    else {
-      {
-        if (runtime_b1809(local_18,"LBM",3) == 0) {
-          local_14 = runtime_bf428(&local_3c);
-        }
-        else if (runtime_b1809(local_18,"PCX",3) == 0) {
-          local_14 = runtime_bfa1c(&local_3c);
-        }
-      }
-    }
-    if ((short)local_14 == 0) {
-      local_24 = (undefined4 *)_ncalloc(0x1c,(const char *)param_1,"..\\space\\texture.cpp",0x94);
-      if (local_24 == (undefined4 *)0x0) {
-        sprite_free(local_30,"..\\space\\texture.cpp",0x98);
-        return (undefined4 *)0x0;
-      }
-      sprite_free(local_30,"..\\space\\texture.cpp",0x9c);
-      *local_24 = 0;
-      local_24[3] = (int)local_3c;
-      local_24[4] = (int)local_3a;
-      local_24[5] = local_2c;
-      local_24[6] = 0;
-    }
-    sttng3d_close();
-    local_28 = local_24;
+  at = strlen(file) - 3;
+  for (i = 0; i < 3; at++, i++) {
+    extension[i] = (signed char)toupper((signed char)file[at]);
   }
-  return local_28;
+  image.palette = 0;
+  image.pixels = 0;
+  if (runtime_b1809(extension,"IMG",3) == 0) {
+    error = runtime_beb94(&image);
+  }
+  else if (runtime_b1809(extension,"LBM",3) == 0) {
+    error = runtime_bf428(&image);
+  }
+  else if (runtime_b1809(extension,"PCX",3) == 0) {
+    error = runtime_bfa1c(&image);
+  }
+  if ((short)error == 0) {
+    texture = (TextureImage *)_ncalloc(0x1c,(const char *)file,"..\\space\\texture.cpp",0x94);
+    if (texture == 0) {
+      sprite_free(image.palette,"..\\space\\texture.cpp",0x98);
+      return 0;
+    }
+    sprite_free(image.palette,"..\\space\\texture.cpp",0x9c);
+    texture->unknown_00 = 0;
+    texture->width = image.width;
+    texture->height = image.height;
+    texture->pixels = image.pixels;
+    texture->unknown_18 = 0;
+  }
+  sttng3d_close();
+  return texture;
 }
 
 /** @brief (not yet identified)
@@ -1004,13 +1008,12 @@ void texture_8a9c5(int ship)
 uint texture_8aac1(char *ship, float *point)
 {
   float rel[3];
-  float normals[3][3];
-  uint side;
   float planes[3][3];
   float m[12];
+  float normals[3][3];
+  uint side;
   int unused;
   float swap;
-
   side = 0;
   unused = 0;
   euler_to_matrix(*(unsigned *)(ship + 0x150), *(unsigned *)(ship + 0x154), *(unsigned *)(ship + 0x158), m);
@@ -1074,42 +1077,17 @@ struct TacticalProjection {
   float y_vertical_divisor;
 };
 
-/** Past screen coordinates, projection settings, and scratch for the new track. */
-struct TacticalTraceFrame {
-  float origin_abs_y;
-  float origin_abs_x;
-  float origin_abs_z;
-  int heading_y;
-  int heading_x;
-  float direction_abs_y;
-  float direction_abs_x;
-  float direction_abs_z;
-  FlightVec3 offset;
-  float direction_length;
-  double scaled_length;
-  float *ship_position;
-  int screen_y;
-  int screen_x;
-  int projected_x;
-  int projected_y;
-  int horizontal_skew;
-  int vertical_depth;
-  float point_abs_y;
-  float point_abs_x;
-  float point_abs_z;
-  float z;
-  float y;
-  float x;
-  char *screen_pixel;
-  int point_index;
-  float y_vertical_divisor;
-  float y_horizontal_divisor;
-  float z_divisor;
-  float x_divisor;
-  int half_range;
-  const TacticalProjection *projection;
-  int *previous;
+/** Where a ship is and where it is heading (record +300). */
+struct FlightBody {
+  float x, y, z;
+  byte unknown_0c[0x18];
+  int yaw, pitch, roll;    /**< +0x24 */
+  byte unknown_30[0x38];
+  float speed;             /**< +0x68 */
 };
+
+/** Absolute value as the original writes it: 0 goes through the negation. */
+#define TACTICAL_ABS(v) (0.0F < (v) ? (v) : -(v))
 
 extern const TacticalProjection tactical_projection; /* DOS 0x167ae8 */
 extern const float tactical_direction_scale;           /* DOS 0xfc1e4 */
@@ -1119,183 +1097,125 @@ extern float tactical_origin_y;                       /* DOS 0x2110bc */
 extern float tactical_origin_z;                       /* DOS 0x2110c0 */
 void runtime_b8190(FlightVec3 *out, float distance, int yaw, int pitch);
 
-#define TACTICAL_HEADING_COORD(offset) (*(int *)(frame.point_index * 4 + (int)frame.previous + (offset)))
 
 /** Redraws up to five tactical track points and the ship's heading marker.
- *  @note DOS VA 0x8acd7, 1781 bytes.
+ *      if (track[i] != 0) {
+      screen_draw_line(track[i], track[i + 1], track[i + 2], track[i + 3], 0x82);
+    }
+    return;
+param ship the ship record: its last drawn points are at +0x768 (five x, y pairs, then the ends of the heading line).
+ *      if (track[i] != 0) {
+      screen_draw_line(track[i], track[i + 1], track[i + 2], track[i + 3], 0x82);
+    }
+    return;
+param points the five new positions in space.
+ *      if (track[i] != 0) {
+      screen_draw_line(track[i], track[i + 1], track[i + 2], track[i + 3], 0x82);
+    }
+    return;
+note DOS VA 0x8acd7, 1781 bytes.
  */
 void texture_draw_tactical_track(int ship, int points, unsigned char color)
 {
-  TacticalTraceFrame frame;
+  int *track = (int *)(ship + 0x768);
+  const TacticalProjection *projection = &tactical_projection;
+  int half_range = projection->range >> 1;
+  float x_divisor = projection->x_divisor;
+  float z_divisor = projection->z_divisor;
+  float y_horizontal_divisor = projection->y_horizontal_divisor;
+  float y_vertical_divisor = projection->y_vertical_divisor;
+  int i;
+  char *pixel;
+  float x;
+  float y;
+  float z;
+  int vertical_depth;
+  int horizontal_skew;
+  int projected_y;
+  int projected_x;
+  int screen_x;
+  int screen_y;
+  FlightBody *body;
+  float heading_length;
+  FlightVec3 offset;
+  int heading_x;
+  int heading_y;
 
-  frame.previous = (int *)(ship + 0x768);
-  frame.projection = &tactical_projection;
-  frame.half_range = frame.projection->range >> 1;
-  frame.x_divisor = frame.projection->x_divisor;
-  frame.z_divisor = frame.projection->z_divisor;
-  frame.y_horizontal_divisor = frame.projection->y_horizontal_divisor;
-  frame.y_vertical_divisor = frame.projection->y_vertical_divisor;
-  for (frame.point_index = 0; frame.point_index < 5; frame.point_index++) {
-    frame.screen_pixel = (char *)(PTR_DAT_0010534c + *(int *)(frame.point_index * 8 + (int)frame.previous) + *(int *)(frame.point_index * 8 + (int)frame.previous + 4) * g_screen_width);
-    awayteam_3508c(*(undefined4 *)(frame.point_index * 8 + (int)frame.previous), *(undefined4 *)(frame.point_index * 8 + (int)frame.previous + 4),0x82);
-    if ((*(float *)(frame.point_index * 0xc + points) != 0.0) || (*(float *)(frame.point_index * 0xc + points + 4) != 0.0)) {
-      frame.x = *(float *)(frame.point_index * 0xc + points) - tactical_origin_x;
-      frame.y = *(float *)(frame.point_index * 0xc + points + 4) - tactical_origin_y;
-      frame.z = *(float *)(frame.point_index * 0xc + points + 8) - tactical_origin_z;
-      if (0.0F < frame.z) {
-        frame.point_abs_z = frame.z;
-      }
-      else {
-        frame.point_abs_z = -frame.z;
-      }
-      if (frame.point_abs_z <= frame.half_range) {
-        if (0.0F < frame.x) {
-          frame.point_abs_x = frame.x;
-        }
-        else {
-          frame.point_abs_x = -frame.x;
-        }
-        if (frame.point_abs_x <= frame.half_range) {
-          if (0.0F < frame.y) {
-            frame.point_abs_y = frame.y;
-          }
-          else {
-            frame.point_abs_y = -frame.y;
-          }
-          if (frame.point_abs_y <= frame.half_range) {
-            frame.vertical_depth = (int)((frame.half_range + frame.z) / frame.z_divisor);
-            frame.horizontal_skew = (int)(frame.y / frame.y_horizontal_divisor);
-            frame.projected_y = (int)(frame.y / frame.y_vertical_divisor);
-            frame.projected_x = (int)(frame.x / frame.x_divisor);
-            frame.screen_x = frame.projected_x + frame.horizontal_skew + 0x8d;
-            frame.screen_y = 0xf2 - (frame.projected_y + frame.vertical_depth);
-            if ((((frame.screen_x >= 0xc) && (frame.screen_x <= 0x133)) && (frame.screen_y >= 0x1e)) && (0x120 - (int)g_tex_ship_list * 2 >= frame.screen_y)) {
-              frame.screen_pixel = (char *)(frame.screen_y * g_screen_width + (int)PTR_DAT_0010534c + frame.screen_x);
-              awayteam_3508c(frame.screen_x,frame.screen_y,color);
-              *(int *)(frame.point_index * 8 + (int)frame.previous) = frame.screen_x;
-              *(int *)(4 + frame.point_index * 8 + frame.previous) = frame.screen_y;
-            }
-          }
-        }
+  for (i = 0; i < 5; i++) {
+    pixel = (char *)(PTR_DAT_0010534c + track[i * 2 + 1] * g_screen_width + track[i * 2]);
+    awayteam_3508c(track[i * 2], track[i * 2 + 1], 0x82);
+    if (((Vec3f *)points)[i].x == 0.0 && ((Vec3f *)points)[i].y == 0.0) {
+      continue;
+    }
+    x = ((Vec3f *)points)[i].x - tactical_origin_x;
+    y = ((Vec3f *)points)[i].y - tactical_origin_y;
+    z = ((Vec3f *)points)[i].z - tactical_origin_z;
+    if (TACTICAL_ABS(z) <= half_range && TACTICAL_ABS(x) <= half_range && TACTICAL_ABS(y) <= half_range) {
+      vertical_depth = (int)((half_range + z) / z_divisor);
+      horizontal_skew = (int)(y / y_horizontal_divisor);
+      projected_y = (int)(y / y_vertical_divisor);
+      projected_x = (int)(x / x_divisor);
+      screen_x = projected_x + horizontal_skew + 0x8d;
+      screen_y = 0xf2 - (projected_y + vertical_depth);
+      if (screen_x >= 0xc && screen_x <= 0x133 && screen_y >= 0x1e && 0x120 - (int)g_tex_ship_list * 2 >= screen_y) {
+        pixel = (char *)(screen_y * g_screen_width + (int)PTR_DAT_0010534c + screen_x);
+        awayteam_3508c(screen_x, screen_y, color);
+        track[i * 2] = screen_x;
+        track[i * 2 + 1] = screen_y;
       }
     }
   }
   // The heading line occupies the four words after the five track points.
-  frame.point_index = 10;
-  frame.ship_position = (float *)(ship + 300);
-  if (*(float *)((char *)frame.ship_position + 0x68) * tactical_direction_scale > tactical_minimum_direction) {
-    frame.scaled_length = (double)(*(float *)((char *)frame.ship_position + 0x68) * tactical_direction_scale);
-  }
-  else {
-    frame.scaled_length = 200.0;
-  }
-  frame.direction_length = (float)frame.scaled_length;
-  runtime_b8190(&frame.offset, frame.direction_length,
-                *(int *)((char *)frame.ship_position + 0x24),
-                *(int *)((char *)frame.ship_position + 0x28));
-  frame.x = (*frame.ship_position + frame.offset.x) - tactical_origin_x;
-  frame.y = (frame.ship_position[1] + frame.offset.y) - tactical_origin_y;
-  frame.z = (frame.ship_position[2] + frame.offset.z) - tactical_origin_z;
-  if (0.0F < frame.z) {
-    frame.direction_abs_z = frame.z;
-  }
-  else {
-    frame.direction_abs_z = -frame.z;
-  }
-  if (frame.half_range < frame.direction_abs_z)
-    goto erase_direction;
-  if (0.0F < frame.x) {
-    frame.direction_abs_x = frame.x;
-  }
-  else {
-    frame.direction_abs_x = -frame.x;
-  }
-  if (frame.half_range < frame.direction_abs_x)
-    goto erase_direction;
-  if (0.0F < frame.y) {
-    frame.direction_abs_y = frame.y;
-  }
-  else {
-    frame.direction_abs_y = -frame.y;
-  }
-  if (frame.half_range >= frame.direction_abs_y)
-    goto project_direction;
-
-erase_direction:
-  if (TACTICAL_HEADING_COORD(0) != 0) {
-      screen_draw_line(TACTICAL_HEADING_COORD(0), TACTICAL_HEADING_COORD(4),
-                                  TACTICAL_HEADING_COORD(8), TACTICAL_HEADING_COORD(12), 0x82);
-    }
-  return;
-
-project_direction:
-  frame.vertical_depth = (int)((frame.half_range + frame.z) / frame.z_divisor);
-  frame.horizontal_skew = (int)(frame.y / frame.y_horizontal_divisor);
-  frame.projected_y = (int)(frame.y / frame.y_vertical_divisor);
-  frame.projected_x = (int)(frame.x / frame.x_divisor);
-  frame.heading_x = frame.projected_x + frame.horizontal_skew + 0x8d;
-  frame.heading_y = 0xf2 - (frame.projected_y + frame.vertical_depth);
-  frame.x = *frame.ship_position - tactical_origin_x;
-  frame.y = frame.ship_position[1] - tactical_origin_y;
-  frame.z = frame.ship_position[2] - tactical_origin_z;
-  if (0.0F < frame.z) {
-    frame.origin_abs_z = frame.z;
-  }
-  else {
-    frame.origin_abs_z = -frame.z;
-  }
-  if (frame.half_range < frame.origin_abs_z)
-    goto erase_origin;
-  if (0.0F < frame.x) {
-    frame.origin_abs_x = frame.x;
-  }
-  else {
-    frame.origin_abs_x = -frame.x;
-  }
-  if (frame.half_range < frame.origin_abs_x)
-    goto erase_origin;
-  if (0.0F < frame.y) {
-    frame.origin_abs_y = frame.y;
-  }
-  else {
-    frame.origin_abs_y = -frame.y;
-  }
-  if (frame.half_range >= frame.origin_abs_y)
-    goto project_origin;
-
-erase_origin:
-  if (TACTICAL_HEADING_COORD(0) != 0) {
-      screen_draw_line(TACTICAL_HEADING_COORD(0), TACTICAL_HEADING_COORD(4),
-                                  TACTICAL_HEADING_COORD(8), TACTICAL_HEADING_COORD(12), 0x82);
-    }
-  return;
-
-project_origin:
-  frame.vertical_depth = (int)((frame.half_range + frame.z) / frame.z_divisor);
-  frame.horizontal_skew = (int)(frame.y / frame.y_horizontal_divisor);
-  frame.projected_y = (int)(frame.y / frame.y_vertical_divisor);
-  frame.projected_x = (int)(frame.x / frame.x_divisor);
-  frame.screen_x = frame.projected_x + frame.horizontal_skew + 0x8d;
-  frame.screen_y = 0xf2 - (frame.projected_y + frame.vertical_depth);
-  if (frame.heading_x < 0xc || frame.heading_x > 0x133 ||
-      frame.heading_y < 0x1e || 0x120 - (int)g_tex_ship_list * 2 < frame.heading_y) {
-    if (TACTICAL_HEADING_COORD(0) != 0) {
-      screen_draw_line(TACTICAL_HEADING_COORD(0), TACTICAL_HEADING_COORD(4),
-                                  TACTICAL_HEADING_COORD(8), TACTICAL_HEADING_COORD(12), 0x82);
+  i = 10;
+  body = (FlightBody *)(ship + 300);
+  heading_length = body->speed * tactical_direction_scale > tactical_minimum_direction ? body->speed * tactical_direction_scale : 200.0;
+  runtime_b8190(&offset, heading_length, body->yaw, body->pitch);
+  x = body->x + offset.x - tactical_origin_x;
+  y = body->y + offset.y - tactical_origin_y;
+  z = body->z + offset.z - tactical_origin_z;
+  if (TACTICAL_ABS(z) > half_range || TACTICAL_ABS(x) > half_range || TACTICAL_ABS(y) > half_range) {
+    if (track[i] != 0) {
+      screen_draw_line(track[i], track[i + 1], track[i + 2], track[i + 3], 0x82);
     }
     return;
   }
-  if (TACTICAL_HEADING_COORD(0) != 0) {
-    screen_draw_line(TACTICAL_HEADING_COORD(0), TACTICAL_HEADING_COORD(4),
-                                TACTICAL_HEADING_COORD(8), TACTICAL_HEADING_COORD(12), 0x82);
+  vertical_depth = (int)((half_range + z) / z_divisor);
+  horizontal_skew = (int)(y / y_horizontal_divisor);
+  projected_y = (int)(y / y_vertical_divisor);
+  projected_x = (int)(x / x_divisor);
+  heading_x = projected_x + horizontal_skew + 0x8d;
+  heading_y = 0xf2 - (projected_y + vertical_depth);
+  x = body->x - tactical_origin_x;
+  y = body->y - tactical_origin_y;
+  z = body->z - tactical_origin_z;
+  if (TACTICAL_ABS(z) > half_range || TACTICAL_ABS(x) > half_range || TACTICAL_ABS(y) > half_range) {
+    if (track[i] != 0) {
+      screen_draw_line(track[i], track[i + 1], track[i + 2], track[i + 3], 0x82);
+    }
+    return;
   }
-  screen_draw_line(frame.screen_x,frame.screen_y,frame.heading_x,frame.heading_y,0x85);
-  frame.screen_pixel = (char *)(frame.heading_y * g_screen_width + (int)PTR_DAT_0010534c + frame.heading_x);
-  awayteam_3508c(frame.heading_x,frame.heading_y,color);
-  TACTICAL_HEADING_COORD(0) = frame.screen_x;
-  TACTICAL_HEADING_COORD(4) = frame.screen_y;
-  TACTICAL_HEADING_COORD(8) = frame.heading_x;
-  TACTICAL_HEADING_COORD(12) = frame.heading_y;
+  vertical_depth = (int)((half_range + z) / z_divisor);
+  horizontal_skew = (int)(y / y_horizontal_divisor);
+  projected_y = (int)(y / y_vertical_divisor);
+  projected_x = (int)(x / x_divisor);
+  screen_x = projected_x + horizontal_skew + 0x8d;
+  screen_y = 0xf2 - (projected_y + vertical_depth);
+  if (heading_x < 0xc || heading_x > 0x133 || heading_y < 0x1e || 0x120 - (int)g_tex_ship_list * 2 < heading_y) {
+    if (track[i] != 0) {
+      screen_draw_line(track[i], track[i + 1], track[i + 2], track[i + 3], 0x82);
+    }
+    return;
+  }
+  if (track[i] != 0) {
+    screen_draw_line(track[i], track[i + 1], track[i + 2], track[i + 3], 0x82);
+  }
+  screen_draw_line(screen_x, screen_y, heading_x, heading_y, 0x85);
+  pixel = (char *)(heading_y * g_screen_width + (int)PTR_DAT_0010534c + heading_x);
+  awayteam_3508c(heading_x, heading_y, color);
+  track[i] = screen_x;
+  track[i + 1] = screen_y;
+  track[i + 2] = heading_x;
+  track[i + 3] = heading_y;
 }
 
 #undef TACTICAL_HEADING_COORD
@@ -1928,104 +1848,74 @@ void texture_8c4b1(uint *out_angles, Vec3f from, Vec3f to)
   out_angles[1] &= 0x3fff;
 }
 
-void texture_8c55b(int param_1,float *param_2,float *param_3)
-
+/** Turn (yaw, pitch, roll) that brings a ship towards a point, at most 128, 128 and 64 units a step; steps below 32 become 0.
+ *  @note DOS VA 0x8c55b, 785 bytes. */
+void texture_8c55b(int ship, Vec3f *target, float *angles)
 {
-  float local_8c;
-  float local_88;
-  float local_84;
+  FlightBody *body = (FlightBody *)(ship + 300);
+  Vec3f ahead;
+  Vec3f side;
+  Vec3f ahead_local;
+  Vec3f side_local;
+  float matrix[12];
+  int yaw;
+  int pitch;
 
-  undefined1 local_7c [12];
-  float local_70;
-  float local_6c;
-  float local_68;
-
-  undefined1 local_64 [48];
-  float local_34;
-  float local_30;
-  float local_2c;
-  float local_28;
-  float local_24;
-  float local_20;
-  float *local_1c;
-  int local_18;
-  int local_14;
-
-  local_1c = (float *)(param_1 + 300);
-  local_28 = *param_2 - *local_1c;
-  local_24 = *(float *)(param_1 + 0x134) - param_2[2];
-  local_34 = param_2[1] - *(float *)(param_1 + 0x130);
-  local_30 = 0.0;
-  local_2c = -local_28;
-  local_20 = local_34;
-  runtime_b83b8(*(undefined4 *)(param_1 + 0x150),*(undefined4 *)(param_1 + 0x154), *(undefined4 *)(param_1 + 0x158),local_64);
-  runtime_b84b8(&local_70,&local_28,local_64);
-  runtime_b84b8(local_7c,&local_34,local_64);
-  local_28 = local_70;
-  local_20 = local_68;
-  local_24 = 0.0;
-  local_18 = runtime_b80bc(local_70,local_68);
-  *param_3 = (float)local_18;
-  if (*param_3 > (*(float * ) & g_motion_x_hi)) {
-    *param_3 = *param_3 + (*(float *)&g_motion_x_step);
+  ahead.x = target->x - body->x;
+  ahead.y = body->z - target->z;
+  ahead.z = target->y - body->y;
+  side.x = ahead.z;
+  side.y = 0;
+  side.z = -ahead.x;
+  runtime_b83b8(body->yaw, body->pitch, body->roll, matrix);
+  runtime_b84b8(&ahead_local, &ahead, matrix);
+  runtime_b84b8(&side_local, &side, matrix);
+  ahead.x = ahead_local.x;
+  ahead.z = ahead_local.z;
+  ahead.y = 0;
+  yaw = runtime_b80bc(ahead_local.x, ahead_local.z);
+  angles[0] = yaw;
+  if (angles[0] > 8192.0F) {
+    angles[0] += -16384.0F;
   }
-  if (*param_3 > (*(float *)&g_motion_x_max)) {
-    *param_3 = 128.0;
+  if (angles[0] > 128.0F) {
+    angles[0] = 128.0F;
   }
-  else if (*param_3 < (*(float *)&g_motion_x_min)) {
-    *param_3 = -128.0;
+  else if (angles[0] < -128.0F) {
+    angles[0] = -128.0F;
   }
-  local_14 = runtime_b80bc(-local_6c,runtime_b8228(&local_28));
-  param_3[1] = (float)local_14;
-  if (param_3[1] > (*(float * ) & g_motion_y_hi)) {
-    param_3[1] = param_3[1] + (*(float *)&g_motion_y_step);
+  pitch = runtime_b80bc(-ahead_local.y, vec_length(&ahead));
+  angles[1] = pitch;
+  if (angles[1] > 8192.0F) {
+    angles[1] += -16384.0F;
   }
-  if (param_3[1] > (*(float *)&g_motion_y_max)) {
-    param_3[1] = 128.0;
+  if (angles[1] > 128.0F) {
+    angles[1] = 128.0F;
   }
-  else if (param_3[1] < (*(float *)&g_motion_y_min)) {
-    param_3[1] = -128.0;
+  else if (angles[1] < -128.0F) {
+    angles[1] = -128.0F;
   }
-  runtime_b83b8(local_18,local_14,0,local_64);
-  runtime_b84b8(&local_34,local_7c,local_64);
-  param_3[2] = (float)runtime_b80bc(local_30,local_34);
-  if (param_3[2] > (*(float * ) & g_motion_z_hi)) {
-    param_3[2] = param_3[2] + (*(float *)&g_motion_z_step);
+  runtime_b83b8(yaw, pitch, 0, matrix);
+  runtime_b84b8(&side, &side_local, matrix);
+  angles[2] = runtime_b80bc(side.y, side.x);
+  if (angles[2] > 8192.0F) {
+    angles[2] += -16384.0F;
   }
-  if (param_3[2] > (*(float *)&g_motion_z_max)) {
-    param_3[2] = 64.0;
+  if (angles[2] > 64.0F) {
+    angles[2] = 64.0F;
   }
-  else if (param_3[2] < (*(float *)&g_motion_z_min)) {
-    param_3[2] = -64.0;
+  else if (angles[2] < -64.0F) {
+    angles[2] = -64.0F;
   }
-  if (*param_3 > 0.0) {
-    local_84 = *param_3;
+  if (TACTICAL_ABS(angles[0]) < 32.0F) {
+    angles[0] = 0;
   }
-  else {
-    local_84 = -*param_3;
+  if (TACTICAL_ABS(angles[1]) < 32.0F) {
+    angles[1] = 0;
   }
-  if (local_84 < (*(float *)&g_motion_x_floor)) {
-    *param_3 = 0.0;
+  if (TACTICAL_ABS(angles[2]) < 32.0F) {
+    angles[2] = 0;
   }
-  if (param_3[1] > 0.0) {
-    local_88 = param_3[1];
-  }
-  else {
-    local_88 = -param_3[1];
-  }
-  if (local_88 < (*(float *)&g_motion_y_floor)) {
-    param_3[1] = 0.0;
-  }
-  if (param_3[2] > 0.0) {
-    local_8c = param_3[2];
-  }
-  else {
-    local_8c = -param_3[2];
-  }
-  if (local_8c < (*(float *)&g_motion_z_floor)) {
-    param_3[2] = 0.0;
-  }
-  return;
 }
 
 /** @brief Updates the player's steering and throttle from the current flight commands. */

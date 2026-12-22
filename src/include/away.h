@@ -122,23 +122,7 @@ struct ScreenPoint { short x, y; };
 struct PathPoint { int x, y, unknown_08, unknown_0c; };
 struct ClipRect { int left, top, right, bottom; };
 
-/** The walk regions of a screen (WorldObj::screenData). */
-#pragma pack(1)
-struct RegionPoint { short x, y, unknown_04; };
-struct RegionShape {
-    byte unknown_00[3];
-    signed char count;             /**< +0x03 */
-    RegionPoint points[1];         /**< +0x04 */
-};
-struct ScreenRegion {
-    int id;
-    RegionShape *shape;
-};
-struct ScreenRegions {
-    short count;
-    ScreenRegion regions[1];       /**< +0x02 */
-};
-#pragma pack()
+#include "regions.h"
 
 /** An entry of the object queue (g_away_object_list): something a crew member is still doing. */
 struct QueuedAction {

@@ -646,16 +646,15 @@ undefined4 space_space_combat_reduced(void)
 
 {
   undefined4 local_34;
-
-  undefined1 local_38 [4];
+  undefined4 local_30;
   undefined4 local_2c;
   undefined4 local_28;
   undefined4 local_24;
-  undefined4 local_30;
+  int local_14;
   int local_1c;
   int local_18;
-  int local_14;
 
+  undefined1 local_38 [4];
   sprite_free(*(undefined4 *)(DAT_001896a4[0x21] + 0x10),"..\\space\\space.cpp",0x1ae);
   dbgmenu_tools_memory_sanity_check();
   key_disable_held();

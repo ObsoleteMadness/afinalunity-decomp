@@ -6,6 +6,7 @@
 #define NOPROTO_awaycurs_3d61a
 #define NOPROTO_awaycurs_load_cursors
 
+#define NOPROTO_awaycurs_3e793
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -14,6 +15,7 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+#include "regions.h"
 
 /** Non-zero while an item is being laid out. [inf] Was Ghidra DAT_0020feac (DOS 0x20feac). */
 #define g_window_item_busy (DAT_0020feac)
@@ -109,7 +111,7 @@
 #define g_cursor_idle_frame (DAT_0020fde4)
 
 /** Capacity of cursor buffer A (compared with the incoming count). [inf] Was Ghidra DAT_00210018 (DOS 0x210018). */
-#define g_cursor_buf_a_cap (DAT_00210018)
+#define g_cursor_buf_a_cap (*(int *)&DAT_00210018)
 
 /** Entry count stored for cursor buffer A. [inf] Was Ghidra DAT_0021001c (DOS 0x21001c). */
 #define g_cursor_buf_a_count (DAT_0021001c)
@@ -121,7 +123,7 @@
 #define g_cursor_src_buf (DAT_0021002c)
 
 /** Capacity of cursor buffer B. [inf] Was Ghidra DAT_00210020 (DOS 0x210020). */
-#define g_cursor_buf_b_cap (DAT_00210020)
+#define g_cursor_buf_b_cap (*(int *)&DAT_00210020)
 
 /** Entry count stored for cursor buffer B. [inf] Was Ghidra DAT_00210024 (DOS 0x210024). */
 #define g_cursor_buf_b_count (DAT_00210024)
@@ -986,155 +988,180 @@ int awaycurs_path_append(int param_1,int *param_2,int param_3,int param_4,undefi
   return count;
 }
 
-/** @brief (not yet identified)
+/** A step of a walking path (0x10 bytes). */
+struct CursorPathPoint {
+  int x, y;
+  short facing;            /**< +0x08 awayteam_facing_for_step */
+  short unknown_0a;
+  short region;            /**< +0x0c id of the walk region it lies in */
+  short unknown_0e;
+};
+
+/** The neighbours of a walk region, behind its points: which region each one is, and the edge they share. */
+struct RegionLinks {
+  signed char count;
+  struct { signed char region, edge; } link[1];
+};
+
+/** The path tables of the search (DOS 0x210028..0x210030). */
+#define g_path_whole (*(CursorPathPoint **)&g_cursor_buf_a)
+#define g_path_work (*(CursorPathPoint **)&g_cursor_src_buf)
+#define g_path_closest (*(CursorPathPoint **)&g_cursor_buf_b)
+
+/** @brief Searches the walk regions, depth first, for the shortest path to a point.
+ *  The shortest complete path is left in g_path_whole; if there is none, g_path_closest has the one that ends nearest to the point.
+ *  @param region where the path has got to, @param target the region of the point (to_x, to_y).
+ *  @param path the steps so far, *count of them; put back before it returns.
+ *  @return 1 when the target region was reached from this region itself.
  *  @note DOS VA 0x3e793, 2308 bytes. */
-undefined4 awaycurs_3e793(int *param_1,int *param_2,int param_3,int *param_4,int param_5,undefined4 param_6,
-            undefined4 param_7,undefined4 param_8)
-
+int awaycurs_3e793(ScreenRegion *region, ScreenRegion *target, int depth, int *count, CursorPathPoint *path, int to_x, int to_y, int person)
 {
-  int local_48;
-  int local_64;
-  int local_60;
-  int local_5c;
-  int local_58;
-  undefined4 local_54;
-  int local_50;
-  int local_4c;
-  int iVar1;
-  int local_44;
-  int local_40;
-  int local_3c;
-  int local_38;
-  int local_34;
-  int local_30;
-  int local_2c;
-  int local_28;
-  undefined4 local_24;
-  byte *local_20;
-  int local_1c;
-  char *local_18;
-  int local_14;
+  int i;
+  int j;
+  int next;
+  int x;
+  int y;
+  int x1;
+  int y1;
+  int x2;
+  int y2;
+  int added;
+  int length;
+  int result;
+  int *flag;
+  ScreenRegions *regions;
+  RegionLinks *links;
+  int extended;
 
-  local_1c = *(int *)&g_vmstate->field_0xd4;
-  local_18 = (char *)(param_1[1] + 4 + (*(int *)param_1[1] >> 0x18) * 6);
-  local_2c = 0;
-  if (*param_1 == *param_2) {
-    local_20 = (byte *)regions_flag_ptr(*param_2);
-    if ((local_20 == (byte *)0x0) || ((*local_20 & 1) == 0)) {
-      local_54 = 0;
+  regions = *(ScreenRegions **)&g_vmstate->field_0xd4;
+  links = (RegionLinks *)&region->shape->points[region->shape->count];
+  added = 0;
+  if (region->id == target->id) {
+    flag = (int *)regions_flag_ptr(target->id);
+    if (flag == 0 || (*flag & 1) == 0) {
+      return 0;
+    }
+    added = awaycurs_path_append((int)path, count, to_x, to_y, target->id, person);
+    length = 0;
+    for (i = 0; i < *count - 1; ++i) {
+      length += awaycurs_distance(path[i].x, path[i].y, path[i + 1].x, path[i + 1].y);
+    }
+    if (length < g_cursor_buf_a_cap) {
+      g_cursor_buf_a_cap = length;
+      g_cursor_buf_a_count = *count;
+      memcpy(g_cursor_buf_a, g_cursor_src_buf, *count * sizeof(CursorPathPoint));
+    }
+    *count -= added;
+    return 1;
+  }
+  for (i = 0; i < links->count; ++i) {
+    if (links->link[i].region == target->id) {
+      x1 = region->shape->points[links->link[i].edge].x;
+      y1 = region->shape->points[links->link[i].edge].y;
+      x2 = region->shape->points[(links->link[i].edge + 1) % region->shape->count].x;
+      y2 = region->shape->points[(links->link[i].edge + 1) % region->shape->count].y;
+      awaycurs_segment_intersect(path[*count - 1].x, path[*count - 1].y, to_x, to_y, x1, y1, x2, y2, &x, &y);
+      if (x < 0 || y < 0) {
+        int by_first;
+        int by_second;
+        by_first = awaycurs_distance(path[*count - 1].x, path[*count - 1].y, x1, y1);
+        by_first += awaycurs_distance(x1, y1, to_x, to_y);
+        by_second = awaycurs_distance(path[*count - 1].x, path[*count - 1].y, x2, y2);
+        by_second += awaycurs_distance(x2, y2, to_x, to_y);
+        if (by_first < by_second) {
+          x = x1;
+          y = y1;
+        }
+        else {
+          x = x2;
+          y = y2;
+        }
+        added += awaycurs_path_append((int)path, count, x, y, target->id, person);
+      }
+      added += awaycurs_path_append((int)path, count, to_x, to_y, target->id, person);
+      length = 0;
+      for (j = 0; j < *count - 1; ++j) {
+        length += awaycurs_distance(path[j].x, path[j].y, path[j + 1].x, path[j + 1].y);
+      }
+      if (length < g_cursor_buf_a_cap) {
+        g_cursor_buf_a_cap = length;
+        g_cursor_buf_a_count = *count;
+        memcpy(g_cursor_buf_a, g_cursor_src_buf, *count * sizeof(CursorPathPoint));
+      }
+      *count -= added;
+      return 1;
+    }
+  }
+  for (i = 0; i < links->count; ++i) {
+    next = regions_find_index(links->link[i].region);
+    if (next >= 0) {
+      if (regions->regions[next].shape->visited == '\0') {
+        x1 = region->shape->points[links->link[i].edge].x;
+        y1 = region->shape->points[links->link[i].edge].y;
+        x2 = region->shape->points[(links->link[i].edge + 1) % region->shape->count].x;
+        y2 = region->shape->points[(links->link[i].edge + 1) % region->shape->count].y;
+        awaycurs_segment_intersect(path[*count - 1].x, path[*count - 1].y, to_x, to_y, x1, y1, x2, y2, &x, &y);
+        if (x < 0 || y < 0) {
+          int by_first;
+          int by_second;
+          by_first = awaycurs_distance(path[*count - 1].x, path[*count - 1].y, x1, y1);
+          by_first += awaycurs_distance(x1, y1, to_x, to_y);
+          by_second = awaycurs_distance(path[*count - 1].x, path[*count - 1].y, x2, y2);
+          by_second += awaycurs_distance(x2, y2, to_x, to_y);
+          if (by_first < by_second) {
+            x = x1;
+            y = y1;
+          }
+          else {
+            x = x2;
+            y = y2;
+          }
+        }
+        awaycurs_3dfe5(&x, &y, (char *)&regions->regions[next]);
+        flag = (int *)regions_flag_ptr(regions->regions[next].id);
+        if (flag != 0 && (*flag & 1) != 0) {
+          region->shape->visited = (char)depth + 1;
+          added = awaycurs_path_append((int)path, count, x, y, regions->regions[next].id, person);
+          length = awaycurs_distance(x, y, to_x, to_y);
+          if (length < g_cursor_buf_b_cap) {
+            g_cursor_buf_b_cap = length;
+            g_cursor_buf_b_count = *count;
+            memcpy(g_cursor_buf_b, g_cursor_src_buf, *count * sizeof(CursorPathPoint));
+          }
+          if (regions->regions[next].shape->count >= 0) {
+            result = awaycurs_3e793(&regions->regions[next], target, depth + 1, count, path, to_x, to_y, person);
+          }
+          *count -= added;
+          region->shape->visited = 0;
+        }
+      }
     }
     else {
-      local_2c = awaycurs_path_append(param_5,param_4,param_6,param_7,*param_2,param_8);
-      local_28 = 0;
-      for (local_50 = 0; local_50 < *param_4 + -1; local_50 = local_50 + 1) {
-        local_28 = local_28 + awaycurs_distance(*(undefined4 *)(local_50 * 0x10 + param_5), *(undefined4 *)(local_50 * 0x10 + param_5 + 4), *(undefined4 *)(local_50 * 0x10 + param_5 + 0x10), *(undefined4 *)(local_50 * 0x10 + param_5 + 0x14));
-      }
-      if (local_28 < g_cursor_buf_a_cap) {
-        g_cursor_buf_a_cap = local_28;
-        g_cursor_buf_a_count = *param_4;
-        memcpy(g_cursor_buf_a,g_cursor_src_buf,*param_4 << 4);
-      }
-      *param_4 = *param_4 - local_2c;
-      local_54 = 1;
+      mono_print("Couldn\'t find region\n");
     }
   }
-  else {
-    for (local_50 = 0; local_50 < *local_18; local_50 = local_50 + 1) {
-      if ((int)local_18[local_50 * 2 + 1] == *param_2) {
-        local_3c = *(short *)(param_1[1] + local_18[local_50 * 2 + 2] * 6 + 0x4);
-        local_38 = *(int *)(param_1[1] + local_18[local_50 * 2 + 2] * 6 + 4) >> 0x10;
-        local_34 = *(int *)(((local_18[local_50 * 2 + 2] + 1) % (*(int *)param_1[1] >> 0x18)) * 6 + param_1[1] + 2) >> 0x10;
-        local_30 = *(int *)(((local_18[local_50 * 2 + 2] + 1) % (*(int *)param_1[1] >> 0x18)) * 6 + param_1[1] + 4) >> 0x10;
-        awaycurs_segment_intersect(*(undefined4 *)(*param_4 * 0x10 + param_5 + -0x10), *(undefined4 *)(*param_4 * 0x10 + param_5 + -0xc),param_6,param_7,local_3c, local_38,local_34,local_30,&local_44,&local_40);
-        if ((local_44 < 0) || (local_40 < 0)) {
-          if (awaycurs_distance(*(undefined4 *)(*param_4 * 0x10 + param_5 + -0x10), *(undefined4 *)(*param_4 * 0x10 + param_5 + -0xc),local_3c,local_38) + awaycurs_distance(local_3c,local_38,param_6,param_7) < awaycurs_distance(*(undefined4 *)(*param_4 * 0x10 + param_5 + -0x10), *(undefined4 *)(*param_4 * 0x10 + param_5 + -0xc),local_34,local_30) + awaycurs_distance(local_34,local_30,param_6,param_7)) {
-            local_44 = local_3c;
-            local_40 = local_38;
-          }
-          else {
-            local_44 = local_34;
-            local_40 = local_30;
-          }
-          local_2c = local_2c + awaycurs_path_append(param_5,param_4,local_44,local_40,*param_2,param_8);
-        }
-        local_2c = local_2c + awaycurs_path_append(param_5,param_4,param_6,param_7,*param_2,param_8);
-        local_28 = 0;
-        for (local_4c = 0; local_4c < *param_4 + -1; local_4c = local_4c + 1) {
-          local_28 = local_28 + awaycurs_distance(*(undefined4 *)(local_4c * 0x10 + param_5), *(undefined4 *)(local_4c * 0x10 + param_5 + 4), *(undefined4 *)(local_4c * 0x10 + param_5 + 0x10), *(undefined4 *)(local_4c * 0x10 + param_5 + 0x14));
-        }
-        if (local_28 < g_cursor_buf_a_cap) {
-          g_cursor_buf_a_cap = local_28;
-          g_cursor_buf_a_count = *param_4;
-          memcpy(g_cursor_buf_a,g_cursor_src_buf,*param_4 << 4);
-        }
-        *param_4 = *param_4 - local_2c;
-        return 1;
+  extended = 0;
+  for (j = 0; j < region->shape->count; ++j) {
+    x1 = region->shape->points[j].x;
+    y1 = region->shape->points[j].y;
+    length = awaycurs_distance(x1, y1, to_x, to_y);
+    if (length < g_cursor_buf_b_cap) {
+      g_cursor_buf_b_cap = length;
+      memcpy(g_cursor_buf_b, g_cursor_src_buf, *count * sizeof(CursorPathPoint));
+      g_cursor_buf_b_count = *count;
+      if (awaycurs_3dfe5(&x1, &y1, (char *)region) != 0) {
+        extended = 1;
+        g_path_closest[*count].x = x1;
+        g_path_closest[*count].y = y1;
+        g_path_closest[*count].region = (signed char)region->id;
+        g_path_closest[*count].facing = (signed char)awayteam_facing_for_step(g_path_closest[*count - 1].x, g_path_closest[*count - 1].y, g_path_closest[*count].x, g_path_closest[*count].y);
       }
     }
-    for (local_50 = 0; local_50 < *local_18; local_50 = local_50 + 1) {
-      iVar1 = regions_find_index((int)local_18[local_50 * 2 + 1]);
-      if (iVar1 < 0) {
-        mono_print("Couldn\'t find region\n");
-      }
-      else if (*(signed char *)(*(int *)(iVar1 * 8 + local_1c + 6) + 1) == (signed char)'\0') {
-        local_3c = *(int *)(param_1[1] + local_18[local_50 * 2 + 2] * 6 + 2) >> 0x10;
-        local_38 = *(int *)(param_1[1] + local_18[local_50 * 2 + 2] * 6 + 4) >> 0x10;
-        local_34 = *(int *)(((local_18[local_50 * 2 + 2] + 1) % (*(int *)param_1[1] >> 0x18)) * 6 + param_1[1] + 2) >> 0x10;
-        local_30 = *(int *)(((local_18[local_50 * 2 + 2] + 1) % (*(int *)param_1[1] >> 0x18)) * 6 + param_1[1] + 4) >> 0x10;
-        awaycurs_segment_intersect(*(undefined4 *)(*param_4 * 0x10 + param_5 + -0x10), *(undefined4 *)(*param_4 * 0x10 + param_5 + -0xc),param_6,param_7,local_3c, local_38,local_34,local_30,&local_44,&local_40);
-        if ((local_44 < 0) || (local_40 < 0)) {
-          if (awaycurs_distance(*(undefined4 *)(*param_4 * 0x10 + param_5 + -0x10), *(undefined4 *)(*param_4 * 0x10 + param_5 + -0xc),local_3c,local_38) + awaycurs_distance(local_3c,local_38,param_6,param_7) < awaycurs_distance(*(undefined4 *)(*param_4 * 0x10 + param_5 + -0x10), *(undefined4 *)(*param_4 * 0x10 + param_5 + -0xc),local_34,local_30) + awaycurs_distance(local_34,local_30,param_6,param_7)) {
-            local_44 = local_3c;
-            local_40 = local_38;
-          }
-          else {
-            local_44 = local_34;
-            local_40 = local_30;
-          }
-        }
-        awaycurs_3dfe5(&local_44,&local_40,local_1c + 2 + iVar1 * 8);
-        local_20 = (byte *)regions_flag_ptr(*(undefined4 *)(iVar1 * 8 + local_1c + 2));
-        if ((local_20 != (byte *)0x0) && ((*local_20 & 1) != 0)) {
-          *(signed char *)(param_1[1] + 1) = (signed char)param_3 + '\x01';
-          local_2c = awaycurs_path_append(param_5,param_4,local_44,local_40, *(undefined4 *)(iVar1 * 8 + local_1c + 2),param_8);
-          local_28 = awaycurs_distance(local_44,local_40,param_6,param_7);
-          if (local_28 < g_cursor_buf_b_cap) {
-            g_cursor_buf_b_count = *param_4;
-            g_cursor_buf_b_cap = local_28;
-            memcpy(g_cursor_buf_b,g_cursor_src_buf,*param_4 << 4);
-          }
-          if (-1 < **(int **)(iVar1 * 8 + local_1c + 6) >> 0x18) {
-            local_24 = awaycurs_3e793((int *)(iVar1 * 8 + local_1c + 2),param_2,param_3 + 1,param_4, param_5,param_6,param_7,param_8);
-          }
-          *param_4 = *param_4 - local_2c;
-          *(undefined1 *)(param_1[1] + 1) = 0;
-        }
-      }
-    }
-    local_14 = 0;
-    for (local_4c = 0; local_4c < *(int *)param_1[1] >> 0x18; local_4c = local_4c + 1) {
-      local_3c = *(int *)(local_4c * 6 + param_1[1] + 2) >> 0x10;
-      local_38 = *(int *)(local_4c * 6 + param_1[1] + 4) >> 0x10;
-      local_28 = awaycurs_distance(local_3c,local_38,param_6,param_7);
-      if (local_28 < g_cursor_buf_b_cap) {
-        g_cursor_buf_b_cap = local_28;
-        memcpy(g_cursor_buf_b,g_cursor_src_buf,*param_4 << 4);
-        g_cursor_buf_b_count = *param_4;
-        if (awaycurs_3dfe5(&local_3c,&local_38,param_1) != 0) {
-          local_14 = 1;
-          *(int *)((int)g_cursor_buf_b + *param_4 * 0x10) = local_3c;
-          *(int *)((int)g_cursor_buf_b + *param_4 * 0x10 + 4) = local_38;
-          *(short *)((int)g_cursor_buf_b + *param_4 * 0x10 + 0xc) = (short)(signed char)*param_1;
-          *(short *)((int)g_cursor_buf_b + *param_4 * 0x10 + 8) = (short)(signed char)awayteam_facing_for_step(*(undefined4 *)((int)g_cursor_buf_b + *param_4 * 0x10 + -0x10), *(undefined4 *)((int)g_cursor_buf_b + *param_4 * 0x10 + -0xc), *(undefined4 *)((int)g_cursor_buf_b + *param_4 * 0x10), *(undefined4 *)((int)g_cursor_buf_b + *param_4 * 0x10 + 4));
-        }
-      }
-    }
-    if (local_14 != 0) {
-      g_cursor_buf_b_count = g_cursor_buf_b_count + 1;
-    }
-    local_54 = 0;
   }
-  return local_54;
+  if (extended != 0) {
+    g_cursor_buf_b_count++;
+  }
+  return 0;
 }
 
 /** @brief (not yet identified)
@@ -1213,7 +1240,7 @@ void awaycurs_3f0fd(undefined4 param_1,undefined4 param_2,undefined4 param_3,und
       *(short *)((char *)local_418 + *param_5 * 0x10 + 8) = 6;
       *param_5 = *param_5 + 1;
       if (**(int **)(local_820 + 2) >> 0x18 >= 0) {
-        awaycurs_3e793(local_820,local_824,1,param_5,local_418,param_3,param_4,param_7->id);
+        awaycurs_3e793((ScreenRegion *)local_820,(ScreenRegion *)local_824,1,param_5,(CursorPathPoint *)local_418,param_3,param_4,param_7->id);
       }
       if (g_cursor_buf_a_count == 0) {
         memcpy(g_cursor_buf_a,local_818,g_cursor_buf_b_count << 4);

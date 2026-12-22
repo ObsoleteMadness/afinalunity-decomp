@@ -139,7 +139,7 @@ undefined4 mech_engineering_structure_seems(void);
 bool mech_engineering_destroyed(void);
 int mech_engineering_frame(void);
 uint mech_run_engineering_panels(void);
-undefined4 mech_could_allocate_enough(void);
+char mech_could_allocate_enough(void);
 struct EngineeringPanel;
 void mech_build_panel_items(EngineeringPanel *, int, int, int, int, int, int, int, int);
 void mech_engineering_free(void);
@@ -764,177 +764,20 @@ void mech_6bbe0(int param_1)
   return;
 }
 
-undefined4 mech_could_allocate_enough(void)
-
-{
-  uint local_1c;
-  uint local_18;
-
-  void *pvVar1 = mech_oops_could_create("eng01b.mrg");
-  *(void **)(DAT_001896a0 + 0x84) = pvVar1;
-  if (*(int *)(DAT_001896a0 + 0x84) == 0) {
-    mono_print("%s\n","Could not load bitmaps in CycleEngEnv()!");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\mech.cpp",0x44e);
-    sttng_fatal_error(0,"Could not load bitmaps in CycleEngEnv()!",config_error_exit_code());
-  }
-  *(undefined **)(DAT_001896a0 + 200) = &g_engineering_panel_c8;
-  *(undefined **)(DAT_001896a0 + 0xc4) = &g_engineering_panel_c4;
-  *(undefined **)(DAT_001896a0 + 0xbc) = &g_engineering_panel_bc;
-  *(undefined **)(DAT_001896a0 + 0xc0) = &g_engineering_panel_c0;
-  *(undefined **)(DAT_001896a0 + 0xb8) = &g_engineering_panel_b8;
-  *(undefined **)(DAT_001896a0 + 0xb4) = &g_engineering_panel_b4;
-  *(undefined **)(DAT_001896a0 + 0xb0) = &g_engineering_panel_b0;
-  *(undefined4 *)(DAT_001896a0 + 0x34) = 0x36;
-  *(undefined4 *)(DAT_001896a0 + 0x44) = 0x34;
-  *(undefined4 *)(DAT_001896a0 + 0x54) = 0x30;
-  *(undefined4 *)(DAT_001896a0 + 100) = 0x23;
-  *(undefined4 *)(DAT_001896a0 + 0x74) = 0x28;
-  for (local_18 = 0; local_18 < 5; local_18++) {
-    pvVar1 = _ncalloc(*(int *)(0x34 + DAT_001896a0 + (char *)(local_18 * 0x10)) * 0x54,0xf79f9);
-    *(void **)(DAT_001896a0 + local_18 * 0x10 + 0x38) = pvVar1;
-    if (*(int *)(local_18 * 0x10 + DAT_001896a0 + 0x38) == 0) {
-      mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n","Could not allocate enough screen item space!", "..\\engineer\\mech.cpp",0x464);
-      runtime_b1bbd(0xffffffff);
-    }
-    for (local_1c = 0; local_1c < *(uint *)(local_18 * 0x10 + DAT_001896a0 + 0x34);
-        local_1c = local_1c + 1) {
-      util_28834(*(int *)(DAT_001896a0 + 0x38 + (char *)(local_18 * 0x10)) + local_1c * 0x54);
-    }
-  }
-  dbgmenu_tools_memory_sanity_check();
-  *(undefined4 *)(*(int *)(DAT_001896a0 + 0xb0) + 0x18) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 0x6c);
-  *(undefined4 *)(*(int *)(DAT_001896a0 + 0xb0) + 0x34) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 0x70);
-  *(undefined4 *)(*(int *)(DAT_001896a0 + 0xb0) + 0x50) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 0x84);
-  *(undefined4 *)(*(int *)(DAT_001896a0 + 0xb0) + 0x6c) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 0x88);
-  *(undefined4 *)(*(int *)(DAT_001896a0 + 0xb0) + 0x88) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 0x7c);
-  *(undefined4 *)(*(int *)(DAT_001896a0 + 0xb0) + 0xa4) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 0x80);
-  *(undefined4 *)(*(int *)(DAT_001896a0 + 0xb0) + 0xc0) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 0x74);
-  *(undefined4 *)(*(int *)(DAT_001896a0 + 0xb0) + 0xdc) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 0x78);
-  *(undefined4 *)(*(int *)(DAT_001896a0 + 0xb0) + 0xf8) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 100);
-  *(undefined4 *)(*(int *)(DAT_001896a0 + 0xb0) + 0x114) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 0x68);
-  *(undefined4 *)(*(int *)(DAT_001896a0 + 0xb0) + 0x130) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 0x8c);
-  *(undefined4 *)(*(int *)(DAT_001896a0 + 0xb0) + 0x14c) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 0x90);
-  *(undefined4 *)(*(int *)(DAT_001896a0 + 0xb0) + 0x168) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 0xa0);
-  for (local_1c = 0; local_1c < 0x46; local_1c++) {
-    if ((*(unsigned *)(*(int *)(DAT_001896a0 + 0xc0) + local_1c * 0x30 + 0x18) & 0x20) != 0) {
-      *(undefined4 *)(*(int *)(DAT_001896a0 + 0xc0) + local_1c * 0x30 + 0x28) =
-           *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 4);
-    }
-    if ((*(unsigned *)(*(int *)(DAT_001896a0 + 0xc0) + local_1c * 0x30 + 0x18) & 0x10) != 0) {
-      *(undefined4 *)(*(int *)(DAT_001896a0 + 0xc0) + local_1c * 0x30 + 0x28) =
-           **(undefined4 **)(DAT_001896a0 + 0x84);
-    }
-    if ((*(unsigned *)(*(int *)(DAT_001896a0 + 0xc0) + local_1c * 0x30 + 0x19) & 0x10) != 0) {
-      *(undefined4 *)(*(int *)(DAT_001896a0 + 0xc0) + local_1c * 0x30 + 0x28) =
-           *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 0x94);
-      *(undefined4 * )(local_1c * 0x30 + *(int * )(DAT_001896a0 + 0xc0) + 4) = 0;
-      *(undefined4 *)(*(int *)(DAT_001896a0 + 0xc0) + local_1c * 0x30) = 0;
-    }
-    *(undefined4 *)(*(int *)(DAT_001896a0 + 0xc0) + local_1c * 0x30 + 0xc) = 0xffffffff;
-    *(undefined4 *)(*(int *)(DAT_001896a0 + 0xc0) + local_1c * 0x30 + 8) = 0xffffffff;
-  }
-  dbgmenu_tools_memory_sanity_check();
-  *(undefined4 *)(*(int *)(DAT_001896a0 + 0xc4) + 0x38) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 0x28);
-  *(undefined4 *)(*(int *)(DAT_001896a0 + 0xc4) + 0x3c) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 0x1c);
-  *(undefined4 *)(*(int *)(DAT_001896a0 + 0xc4) + 0x78) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 0x24);
-  *(undefined4 *)(*(int *)(DAT_001896a0 + 0xc4) + 0x7c) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 0x14);
-  *(undefined4 *)(*(int *)(DAT_001896a0 + 0xc4) + 0xb8) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 0x20);
-  *(undefined4 *)(*(int *)(DAT_001896a0 + 0xc4) + 0xbc) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 0x18);
-  *(undefined4 *)(*(int *)(DAT_001896a0 + 200) + 0x48) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 0xc);
-  *(undefined4 *)(*(int *)(DAT_001896a0 + 200) + 0x4c) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 0x10);
-  *(undefined4 *)(*(int *)(DAT_001896a0 + 200) + 0x60) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 0x2c);
-  *(undefined4 *)(*(int *)(DAT_001896a0 + 200) + 100) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 0x30);
-  *(undefined4 *)(*(int *)(DAT_001896a0 + 0xb4) + 4) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 0x44);
-  *(undefined4 *)(*(int *)(DAT_001896a0 + 0xb4) + 8) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 0x58);
-  *(undefined4 *)(*(int *)(DAT_001896a0 + 0xb4) + 0x44) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 0x40);
-  *(undefined4 *)(*(int *)(DAT_001896a0 + 0xb4) + 0x48) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 0x54);
-  *(undefined4 *)(*(int *)(DAT_001896a0 + 0xb4) + 0x84) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 0x3c);
-  *(undefined4 *)(*(int *)(DAT_001896a0 + 0xb4) + 0x88) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 0x50);
-  *(undefined4 *)(*(int *)(DAT_001896a0 + 0xb4) + 0xc4) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 0x38);
-  *(undefined4 *)(*(int *)(DAT_001896a0 + 0xb4) + 200) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 0x4c);
-  *(undefined4 *)(*(int *)(DAT_001896a0 + 0xb4) + 0x104) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 0x34);
-  *(undefined4 *)(*(int *)(DAT_001896a0 + 0xb4) + 0x108) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 0x48);
-  dbgmenu_tools_memory_sanity_check();
-  for (local_1c = 0; local_1c < 5; local_1c++) {
-    *(undefined1 *)(*(int *)(DAT_001896a0 + 0xb4) + local_1c * 0x40) = 0;
-  }
-  {
-    mech_build_panel_items((EngineeringPanel *)(DAT_001896a0 + 0x34),0,1,0x2d,0x3a,0x1c,0x25,0x36,0x45);
-    mech_build_panel_items((EngineeringPanel *)(DAT_001896a0 + 0x44),2,3,0x14,0x22,0xd,0x15,0x1a,0x29);
-    *(undefined **)(*(int *)(DAT_001896a0 + 0x48) + 0xcfc) = &g_engineering_text_a;
-    *(undefined **)(*(int *)(DAT_001896a0 + 0x48) + 0xda4) = &g_engineering_text_b;
-    mech_build_panel_items((EngineeringPanel *)(DAT_001896a0 + 0x54),4,5,0,0xb,0,7,0,0xf);
-    mech_build_panel_items((EngineeringPanel *)(DAT_001896a0 + 100),6,7,0xc,0x13,8,0xc,0x10,0x19);
-    mech_build_panel_items((EngineeringPanel *)(DAT_001896a0 + 0x74),8,9,0x23,0x2c,0x16,0x1b,0x2a,0x35);
-    *(undefined4 *)(*(int *)(DAT_001896a0 + 0x38) + 0x112c) = 6;
-    *(int *)(*(int *)(DAT_001896a0 + 0x38) + 0x1130) = *(int *)(DAT_001896a0 + 0xb0) + 0x118;
-    *(undefined4 *)(*(int *)(DAT_001896a0 + 0x38) + 0x1114) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0xb0) + 0x118);
-    *(undefined4 *)(*(int *)(DAT_001896a0 + 0x38) + 0x1118) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0xb0) + 0x11c);
-    *(undefined4 *)(*(int *)(DAT_001896a0 + 0x38) + 0x111c) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0xb0) + 0x120);
-    *(undefined4 *)(*(int *)(DAT_001896a0 + 0x38) + 0x1120) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0xb0) + 0x124);
-    *(undefined4 *)(*(int *)(DAT_001896a0 + 0x38) + 0x1180) = 6;
-    *(int *)(*(int *)(DAT_001896a0 + 0x38) + 0x1184) = *(int *)(DAT_001896a0 + 0xb0) + 0x134;
-    *(undefined4 *)(*(int *)(DAT_001896a0 + 0x38) + 0x1168) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0xb0) + 0x134);
-    *(undefined4 *)(*(int *)(DAT_001896a0 + 0x38) + 0x116c) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0xb0) + 0x138);
-    *(undefined4 *)(*(int *)(DAT_001896a0 + 0x38) + 0x1170) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0xb0) + 0x13c);
-    *(undefined4 *)(*(int *)(DAT_001896a0 + 0x38) + 0x1174) =
-       *(undefined4 *)(*(int *)(DAT_001896a0 + 0xb0) + 0x140);
-    dbgmenu_tools_memory_sanity_check();
-    return (int)(1);
-    int local_14;
-  }
-}
-
 /** The image controls with separately positioned primary and secondary graphics. */
 struct EngineeringImageButton {
   byte unknown_00[0x20];
   EngineeringBounds bounds;
-  byte unknown_30[0x10];
+  byte unknown_30[8];
+  void *up, *down;                 /**< +0x38 images */
 };
 
 /** One engineering panel selection button and its hit rectangle. */
 struct EngineeringPanelButton {
-  byte unknown_00[0x28];
+  char pressed;
+  byte unknown_01[3];
+  void *up, *down;                 /**< +0x04 images */
+  byte unknown_0c[0x1c];
   EngineeringBounds bounds;
   byte unknown_38[8];
 };
@@ -943,6 +786,10 @@ struct EngineeringPanelButton {
 struct EngineeringModeSwitch {
   byte unknown_00[0x30];
   EngineeringBounds bounds;
+  byte unknown_40[8];
+  void *up, *down;                 /**< +0x48 images of the first part */
+  byte unknown_50[0x10];
+  void *up2, *down2;               /**< +0x60 and of the second */
 };
 
 /** A rectangular engineering control whose action follows its bounds. */
@@ -961,21 +808,28 @@ struct EngineeringPackedBounds {
 
 /** A draggable gauge positioned by its screen origin. */
 struct EngineeringGauge {
-  byte unknown_00[0x10];
+  int unknown_00, unknown_04;
+  int last_value, last_max;        /**< +0x08 what is drawn, -1 for nothing [inf] */
   int x;
   int y;
-  byte unknown_18[0x18];
+  int flags;                       /**< +0x18 GAUGE_* */
+  byte unknown_1c[0xc];
+  void *image;                     /**< +0x28 */
+  byte unknown_2c[4];
 };
 
 /** An engineering text or image label and its hit rectangle. */
 struct EngineeringPanelLabel {
   EngineeringBounds bounds;
-  byte unknown_10[0xc];
+  byte unknown_10[8];
+  void *image;                     /**< +0x18 */
 };
 
 /** View of the resource tables at the end of the engineering environment. */
 struct EngineeringControlTables {
-  byte unknown_00[0x88];
+  byte unknown_00[0x34];
+  EngineeringPanel panels[5];      /**< +0x34 */
+  void **images;                   /**< +0x84 the entries of eng01b.mrg */
   int panel_change_sound;
   int image_button_sound;
   byte unknown_90[0x1c];
@@ -1002,6 +856,121 @@ enum EngineeringScreenItemKind {
   ENG_ITEM_LABEL = 6,
   ENG_ITEM_MODE_SWITCH = 7
 };
+
+/** EngineeringGauge::flags bits that choose the picture [inf]. */
+enum { GAUGE_SMALL_KNOB = 0x10, GAUGE_LARGE_KNOB = 0x20, GAUGE_HIDDEN = 0x1000 };
+
+/** Loads the pictures of the engineering screen and fills in its control tables and the screen items of the five panels.
+ *  @note DOS VA 0x6bc86, 2429 bytes. */
+char mech_could_allocate_enough(void)
+{
+  unsigned i;
+  unsigned panel;
+
+  engineering_controls->images = (void **)mech_oops_could_create("eng01b.mrg");
+  if (engineering_controls->images == 0) {
+    mono_print("%s\n","Could not load bitmaps in CycleEngEnv()!");
+    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\mech.cpp",0x44e);
+    sttng_fatal_error(0,"Could not load bitmaps in CycleEngEnv()!",config_error_exit_code());
+  }
+  engineering_controls->mode_switch = (EngineeringModeSwitch *)&g_engineering_panel_c8;
+  engineering_controls->image_buttons = (EngineeringImageButton *)&g_engineering_panel_c4;
+  engineering_controls->rect_controls = (EngineeringRectControl *)&g_engineering_panel_bc;
+  engineering_controls->gauges = (EngineeringGauge *)&g_engineering_panel_c0;
+  engineering_controls->hotspots = (EngineeringPackedBounds *)&g_engineering_panel_b8;
+  engineering_controls->panel_buttons = (EngineeringPanelButton *)&g_engineering_panel_b4;
+  engineering_controls->labels = (EngineeringPanelLabel *)&g_engineering_panel_b0;
+  engineering_controls->panels[0].item_count = 0x36;
+  engineering_controls->panels[1].item_count = 0x34;
+  engineering_controls->panels[2].item_count = 0x30;
+  engineering_controls->panels[3].item_count = 0x23;
+  engineering_controls->panels[4].item_count = 0x28;
+  for (panel = 0; panel < 5; panel++) {
+    engineering_controls->panels[panel].items = (EngineeringScreenItem *)_ncalloc(engineering_controls->panels[panel].item_count * sizeof(EngineeringScreenItem),"Items?","..\\engineer\\mech.cpp",0x460);
+    if (engineering_controls->panels[panel].items == 0) {
+      mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n","Could not allocate enough screen item space!", "..\\engineer\\mech.cpp",0x464);
+      runtime_b1bbd(0xffffffff);
+    }
+    for (i = 0; i < engineering_controls->panels[panel].item_count; i++) {
+      util_28834(&engineering_controls->panels[panel].items[i]);
+    }
+  }
+  dbgmenu_tools_memory_sanity_check();
+  engineering_controls->labels[0].image = engineering_controls->images[27];
+  engineering_controls->labels[1].image = engineering_controls->images[28];
+  engineering_controls->labels[2].image = engineering_controls->images[33];
+  engineering_controls->labels[3].image = engineering_controls->images[34];
+  engineering_controls->labels[4].image = engineering_controls->images[31];
+  engineering_controls->labels[5].image = engineering_controls->images[32];
+  engineering_controls->labels[6].image = engineering_controls->images[29];
+  engineering_controls->labels[7].image = engineering_controls->images[30];
+  engineering_controls->labels[8].image = engineering_controls->images[25];
+  engineering_controls->labels[9].image = engineering_controls->images[26];
+  engineering_controls->labels[10].image = engineering_controls->images[35];
+  engineering_controls->labels[11].image = engineering_controls->images[36];
+  engineering_controls->labels[12].image = engineering_controls->images[40];
+  for (i = 0; i < 0x46; i++) {
+    if (engineering_controls->gauges[i].flags & GAUGE_LARGE_KNOB) {
+      engineering_controls->gauges[i].image = engineering_controls->images[1];
+    }
+    if (engineering_controls->gauges[i].flags & GAUGE_SMALL_KNOB) {
+      engineering_controls->gauges[i].image = engineering_controls->images[0];
+    }
+    if (engineering_controls->gauges[i].flags & GAUGE_HIDDEN) {
+      engineering_controls->gauges[i].image = engineering_controls->images[0x25];
+      engineering_controls->gauges[i].unknown_04 = 0;
+      engineering_controls->gauges[i].unknown_00 = 0;
+    }
+    engineering_controls->gauges[i].last_max = -1;
+    engineering_controls->gauges[i].last_value = -1;
+  }
+  dbgmenu_tools_memory_sanity_check();
+  engineering_controls->image_buttons[0].up = engineering_controls->images[10];
+  engineering_controls->image_buttons[0].down = engineering_controls->images[7];
+  engineering_controls->image_buttons[1].up = engineering_controls->images[9];
+  engineering_controls->image_buttons[1].down = engineering_controls->images[5];
+  engineering_controls->image_buttons[2].up = engineering_controls->images[8];
+  engineering_controls->image_buttons[2].down = engineering_controls->images[6];
+  engineering_controls->mode_switch->up = engineering_controls->images[3];
+  engineering_controls->mode_switch->down = engineering_controls->images[4];
+  engineering_controls->mode_switch->up2 = engineering_controls->images[11];
+  engineering_controls->mode_switch->down2 = engineering_controls->images[12];
+  engineering_controls->panel_buttons[0].up = engineering_controls->images[17];
+  engineering_controls->panel_buttons[0].down = engineering_controls->images[22];
+  engineering_controls->panel_buttons[1].up = engineering_controls->images[16];
+  engineering_controls->panel_buttons[1].down = engineering_controls->images[21];
+  engineering_controls->panel_buttons[2].up = engineering_controls->images[15];
+  engineering_controls->panel_buttons[2].down = engineering_controls->images[20];
+  engineering_controls->panel_buttons[3].up = engineering_controls->images[14];
+  engineering_controls->panel_buttons[3].down = engineering_controls->images[19];
+  engineering_controls->panel_buttons[4].up = engineering_controls->images[13];
+  engineering_controls->panel_buttons[4].down = engineering_controls->images[18];
+  dbgmenu_tools_memory_sanity_check();
+  for (i = 0; i < 5; i++) {
+    engineering_controls->panel_buttons[i].pressed = 0;
+  }
+  mech_build_panel_items(&engineering_controls->panels[0],0,1,0x2d,0x3a,0x1c,0x25,0x36,0x45);
+  mech_build_panel_items(&engineering_controls->panels[1],2,3,0x14,0x22,0xd,0x15,0x1a,0x29);
+  engineering_controls->panels[1].items[39].interaction_state = (int)"";
+  engineering_controls->panels[1].items[41].interaction_state = (int)"";
+  mech_build_panel_items(&engineering_controls->panels[2],4,5,0,0xb,0,7,0,0xf);
+  mech_build_panel_items(&engineering_controls->panels[3],6,7,0xc,0x13,8,0xc,0x10,0x19);
+  mech_build_panel_items(&engineering_controls->panels[4],8,9,0x23,0x2c,0x16,0x1b,0x2a,0x35);
+  engineering_controls->panels[0].items[52].kind = ENG_ITEM_LABEL;
+  engineering_controls->panels[0].items[52].control = &engineering_controls->labels[10];
+  engineering_controls->panels[0].items[52].bounds.left = engineering_controls->labels[10].bounds.left;
+  engineering_controls->panels[0].items[52].bounds.top = engineering_controls->labels[10].bounds.top;
+  engineering_controls->panels[0].items[52].bounds.right = engineering_controls->labels[10].bounds.right;
+  engineering_controls->panels[0].items[52].bounds.bottom = engineering_controls->labels[10].bounds.bottom;
+  engineering_controls->panels[0].items[53].kind = ENG_ITEM_LABEL;
+  engineering_controls->panels[0].items[53].control = &engineering_controls->labels[11];
+  engineering_controls->panels[0].items[53].bounds.left = engineering_controls->labels[11].bounds.left;
+  engineering_controls->panels[0].items[53].bounds.top = engineering_controls->labels[11].bounds.top;
+  engineering_controls->panels[0].items[53].bounds.right = engineering_controls->labels[11].bounds.right;
+  engineering_controls->panels[0].items[53].bounds.bottom = engineering_controls->labels[11].bounds.bottom;
+  dbgmenu_tools_memory_sanity_check();
+  return 1;
+}
 
 /** @brief Populates the hit targets and activation callbacks for an engineering panel.
  *  @note DOS VA 0x6c603, 2308 bytes. */
@@ -1076,9 +1045,9 @@ void mech_build_panel_items(EngineeringPanel *panel, int first_label, int second
     panel->items[item_index].kind = ENG_ITEM_HOTSPOT;
     panel->items[item_index].control = &engineering_controls->hotspots[control_index + first_hotspot];
     panel->items[item_index].bounds.left = engineering_controls->hotspots[control_index + first_hotspot].left;
-    panel->items[item_index].bounds.top = (*(const int *)&engineering_controls->hotspots[control_index + first_hotspot].left >> 16);
-    panel->items[item_index].bounds.right = (*(const int *)&engineering_controls->hotspots[control_index + first_hotspot].top >> 16);
-    panel->items[item_index].bounds.bottom = (*(const int *)&engineering_controls->hotspots[control_index + first_hotspot].right >> 16);
+    panel->items[item_index].bounds.top = engineering_controls->hotspots[control_index + first_hotspot].top;
+    panel->items[item_index].bounds.right = engineering_controls->hotspots[control_index + first_hotspot].right;
+    panel->items[item_index].bounds.bottom = engineering_controls->hotspots[control_index + first_hotspot].bottom;
     panel->items[item_index].interaction_state = 0;
     ++item_index;
   }

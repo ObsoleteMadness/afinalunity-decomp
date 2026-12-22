@@ -864,13 +864,13 @@ int universe_class_budget(AstroSystem *sys, AstroPlanet *planet, int class_a, in
 
 int universe_planet_class(AstroSystem *sys, AstroPlanet *planet)
 {
-  AstroPoint pos;
-  int r;
   long seed;
+  int zone;
+  int r;
+  AstroPoint pos;
 
   pos = planet->pos;
   seed = universe_combine_coords(pos);
-  int zone;
   {
     zone = universe_star_value(sys->star_class, seed);
     if (zone >= 1 && zone <= 3) {

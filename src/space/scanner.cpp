@@ -18,6 +18,22 @@
 #include "draft_compat.h"
 #include "space_env.h"
 
+#pragma pack(1)
+/** The ships of the running combat. */
+struct SpaceShipList {
+  uint count;
+  uint field_0x4[3];
+  int ships[8];                     /* +0x10 */
+};
+/** The ring of scanner messages of one ship (0x30c bytes). [asm] 0x92bc8 */
+struct ScannerMessages {
+  char text[15][51];
+  char field_0x2fd[7];
+  int next;                         /* +0x304: line written next */
+  int first;                        /* +0x308: oldest line */
+};
+#pragma pack()
+
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra DAT_001896a4 (DOS 0x1896a4). */
 #define g_space_env_ptr (DAT_001896a4)
 
@@ -361,29 +377,27 @@ void scanner_92b94(void)
   return;
 }
 
-void scanner_92bc8(int param_1,undefined4 param_2)
-
+void scanner_92bc8(int ship,char *text)
 {
-  int iVar1;
+  ScannerMessages *log;
 
   if (g_scanner_msg_queue == 0) {
     scanner_92b4e();
   }
-  if ((g_scanner_flags & 1 << ((byte)param_1 & 0x1f)) == 0) {
-    iVar1 = g_scanner_msg_queue + param_1 * 0x30c;
-    runtime_b2daa(*(int *)(iVar1 + 0x304) * 0x33 + iVar1,param_2,0x32);
-    *(int * )(0x304 + iVar1) = *(int * )(0x304 + iVar1) + 1;
-    if (*(int * )(iVar1 + 0x304) >= 15) {
-      *(int *)(iVar1 + 0x304) = *(int *)(iVar1 + 0x304) + -0xf;
+  if ((*(int *)&g_scanner_flags & 1 << ship) == 0) {
+    log = (ScannerMessages *)(g_scanner_msg_queue + ship * 0x30c);
+    runtime_b2daa(log->text[log->next],text,0x32);
+    ++log->next;
+    if (log->next >= 15) {
+      log->next -= 15;
     }
-    if ((*(int *)(iVar1 + 0x304) == *(int *)(iVar1 + 0x308))) {
-      *(int *)(iVar1 + 0x308) = *(int *)(iVar1 + 0x308) + 1;
-      if ((0xe < *(int *)(iVar1 + 0x308))) {
-        *(int *)(iVar1 + 0x308) = *(int *)(iVar1 + 0x308) + -0xf;
+    if (log->next == log->first) {
+      ++log->first;
+      if (log->first >= 15) {
+        log->first -= 15;
       }
     }
   }
-  return;
 }
 
 void scanner_set_flag(int param_1)
@@ -411,10 +425,10 @@ void scanner_92cc3(int param_1)
     local_18 = *(int *)(local_1c + 0x308) + -1;
     local_14 = *(int *)(local_1c + 0x308) + -2;
     if (local_18 < 0) {
-      local_18 = *(int *)(local_1c + 0x308) + 0xe;
+      local_18 += 0xf;
     }
     if (local_14 < 0) {
-      local_14 = *(int *)(local_1c + 0x308) + 0xd;
+      local_14 += 0xf;
     }
     awayteam_update_span_bounds(0x82,0x1b8,0x17f,0x1da);
     cpputils_fill_rect(0x82,0x1b8,0x17f,0x1da,0);
@@ -445,7 +459,7 @@ void scanner_92cc3(int param_1)
         }
       }
       *(int *)(local_1c + 0x300) = g_game_clock + 0x48;
-      if (0xe < *(int *)(local_1c + 0x308)) {
+      if (*(int *)(local_1c + 0x308) >= 0xf) {
         *(int *)(local_1c + 0x308) = *(int *)(local_1c + 0x308) + -0xf;
       }
     }
@@ -554,43 +568,34 @@ uint scanner_92fe9(void)
 /** @brief (not yet identified)
  *  @note DOS VA 0x932db, 242 bytes. */
 void scanner_932db(void)
-
 {
-  byte local_120 [256];
-  int local_20;
-  byte *local_1c;
-  byte *local_18;
-  int local_14;
+  char *line;
+  int ship;
+  char text[256];
+  char *end;
+  int i;
 
-  for (local_14 = 0; local_14 < *(uint *)g_Combat_211380; local_14++) {
-    local_20 = *(int *)(&g_Combat_211380->field_0x10 + local_14 * 4);
-    if (*(int *)(local_20 + 0x14) != 0) {
-      strcpy((char *)local_120,*(char **)(local_20 + 0x14));
-      local_1c = local_120;
-      while ( true ) {
-        local_18 = (byte *)(runtime_bfbd0(local_1c,"\\n"));
-        if (local_18 == (byte *)0x0) {
-          break;
+  for (i = 0; (uint)i < *(uint *)g_Combat_211380; i++) {
+    ship = ((SpaceShipList *)g_Combat_211380)->ships[i];
+    if (*(int *)(ship + 0x14) != 0) {
+      strcpy(text,*(char **)(ship + 0x14));
+      line = text;
+      while ((end = (char *)runtime_bfbd0(line,"\\n")) != 0) {
+        *end++ = 0;
+        *end++ = 0;
+        if (*line) {
+          scanner_92bc8(*(undefined4 *)(ship + 0x1c),line);
         }
-        byte * pbVar1 = local_18 + 1;
-        *local_18 = 0;
-        local_18 = local_18 + 2;
-        *pbVar1 = 0;
-        if (*local_1c) {
-          scanner_92bc8(*(undefined4 *)(local_20 + 0x1c),local_1c);
+        while (*end == ' ') {
+          *end++ = 0;
         }
-        while (*local_18 == 0x20) {
-          *local_18 = 0;
-          local_18 = local_18 + 1;
-        }
-        local_1c = local_18;
+        line = end;
       }
-      if (*local_1c) {
-        scanner_92bc8(*(undefined4 *)(local_20 + 0x1c),local_1c);
+      if (*line) {
+        scanner_92bc8(*(undefined4 *)(ship + 0x1c),line);
       }
     }
   }
-  return;
 }
 
 /** @brief (not yet identified)

@@ -43,6 +43,23 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 
+/** One queued camera shot (0x18 bytes, stack of 50 at DAT_00211340). [asm] 0x8f45c */
+struct CameraShot {
+  undefined *update;                /* +0x00: the function that moves the camera */
+  int ship;                         /* +0x04 */
+  int mode;                         /* +0x08 */
+  int priority;                     /* +0x0c */
+  int expires;                      /* +0x10: game clock */
+  int started;                      /* +0x14 */
+};
+/** How long a shot of each mode lasts (DOS 0x167df8, 8 bytes per mode). */
+struct CameraLifetime {
+  int duration;
+  int field_0x4;
+};
+#define g_camera_lifetimes ((CameraLifetime *)((char *)&DAT_00167da4 + 0x54))
+
+
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra DAT_001896a4 (DOS 0x1896a4). */
 #define g_space_env_ptr (DAT_001896a4)
 
@@ -217,45 +234,48 @@ void camera_91175(void);
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x8ef28, 716 bytes. */
-void camera_8ef28(int param_1)
-
+void camera_8ef28(int ship)
 {
-  bool local_14;
-  undefined4 extraout_EDX_00;
-  undefined4 extraout_EDX;
-  int iVar2;
-  undefined4 extraout_EAX_00;
-  undefined4 extraout_EAX;
-  int iVar1;
-  SCRIPT *pSVar3;
+  int percent;
+  float to_second;
+  int units;
+  float to_first;
+  void *palette;
 
-  iVar1 = *(int *)(param_1 + 0x564);
-  local_14 = *(int *)(param_1 + 0x15) >> 0x18 != 2 || g_ai_active != 0;
-  if (*(int *)(param_1 + 0x24) != 0) {
-    local_14 = true;
+  char failed = 0;
+  units = *(int *)(ship + 0x564);
+  if (g_ai_active != 0) {
+    failed = 1;
   }
-  if ((*(unsigned *)(param_1 + 0x2a) & 0x10) != 0) {
-    local_14 = true;
+  if (*(int *)(ship + 0x15) >> 0x18 != 2) {
+    failed = 1;
   }
-  iVar2 = damage_6f99f(iVar1);
-  if (iVar2 < 0x4b) {
-    local_14 = true;
+  if (*(int *)(ship + 0x24) != 0) {
+    failed = 1;
   }
-  iVar2 = ship_units15_16_percent(iVar1);
-  if (iVar2 < 0x32) {
-    local_14 = true;
+  if (((bool)(*(int *)(ship + 0x2a) & 0x10)) ? 1 : 0) {
+    failed = 1;
   }
-  if ((*(int *)(*(int *)(iVar1 + 0x20) + 0x10a4) < 0x2ee) || (*(int *)(*(int *)(iVar1 + 0x20) + 0x1140) < 0x2ee)) {
-    local_14 = true;
+  percent = damage_6f99f(units);
+  if (percent < 75) {
+    failed = 1;
   }
-  if (local_14) {
-    scanner_92bc8(*(undefined4 *)(param_1 + 0x1c),"Warp engage failed.");
+  percent = ship_units15_16_percent(units);
+  if (percent < 50) {
+    failed = 1;
+  }
+  if (*(int *)(*(int *)(units + 0x20) + 0x10a4) < 750 || *(int *)(*(int *)(units + 0x20) + 0x1140) < 750) {
+    failed = 1;
+  }
+  if (failed) {
+    scanner_92bc8(*(undefined4 *)(ship + 0x1c),"Warp engage failed.");
     audio_7515c(0x81,0x123,0);
     audio_7515c(0x82,0x246,1);
   }
   else {
-    sqrt((double)((*(int *)(g_ast_stat + 0x14) + -0x26) * (*(int *)(g_ast_stat + 0x14) + -0x26) + (*(int *)(g_ast_stat + 0x18) + -0x3f) * (*(int *)(g_ast_stat + 0x18) + -0x3f) + (*(int *)(g_ast_stat + 0x1c) + -0x19) * (*(int *)(g_ast_stat + 0x1c) + -0x19))) ;
-    if ((float)(double)sqrt((double)((*(int * )(g_ast_stat + 0x14) + -3) * (*(int * )(g_ast_stat + 0x14) + -3) + (*(int * )(0x18 + g_ast_stat) + -0x5a) * (*(int * )(g_ast_stat + 0x18) + -0x5a) + (*(int * )(g_ast_stat + 0x1c) + -0x6e) * (*(int * )(g_ast_stat + 0x1c) + -0x6e))) > (float)(double)CONCAT44(extraout_EDX_00,extraout_EAX_00)) {
+    to_first = sqrt((*(int *)(g_ast_stat + 0x14) - 38) * (*(int *)(g_ast_stat + 0x14) - 38) + (*(int *)(g_ast_stat + 0x18) - 63) * (*(int *)(g_ast_stat + 0x18) - 63) + (*(int *)(g_ast_stat + 0x1c) - 25) * (*(int *)(g_ast_stat + 0x1c) - 25));
+    to_second = sqrt((*(int *)(g_ast_stat + 0x14) - 3) * (*(int *)(g_ast_stat + 0x14) - 3) + (*(int *)(g_ast_stat + 0x18) - 90) * (*(int *)(g_ast_stat + 0x18) - 90) + (*(int *)(g_ast_stat + 0x1c) - 110) * (*(int *)(g_ast_stat + 0x1c) - 110));
+    if (to_first > to_second) {
       astro_4f7ec(1);
     }
     else {
@@ -265,24 +285,22 @@ void camera_8ef28(int param_1)
       g_vmstate->teamLead = *(Object **)&g_Combat_211380->field_0x38;
     }
     cpputils_clear_screen(0);
-    pSVar3 = (SCRIPT *)fvfaudio_16894();
-    Menu * self = (Menu *)resmgr_2160c("STANDARD.PAL",pSVar3);
-    memcpy(&g_palette_upper_half,self,0x180);
-    resmgr_free(self);
+    palette = (void *)resmgr_2160c("STANDARD.PAL",fvfaudio_16894());
+    memcpy(&g_palette_upper_half,palette,0x180);
+    resmgr_free((Menu *)palette);
     cpputils_show_palette();
     g_computer_rect_valid = 1;
     g_camera_default_angle = 0x2da;
-    if ((g_space_flags & 4) != 0) {
+    if ((bool)(g_space_flags & 4)) {
       space_panels_show();
     }
-    if ((g_space_flags & 1) != 0) {
+    if ((bool)(g_space_flags & 1)) {
       mech_panels_show();
     }
     g_space_mode = 0x104;
     g_reactor_warning_active = 1;
     g_ai_active = 0;
   }
-  return;
 }
 
 /** @brief Returns 1 if the 3D distance between pos_a and pos_b is strictly less than max_dist.
@@ -362,49 +380,60 @@ extern undefined * PTR_FUN_00167e98;
  *  @note [asm] DOS VA 0x8f45c, 401 bytes. */
 void camera_try_increasing_camera(int ship, int mode, int priority)
 {
-  undefined4 *free_slot;
+  CameraShot *candidate;
+  CameraShot *free_slot;
   int idx;
   int found_idx;
-  undefined4 *candidate;
+  int lifetime;
   int ship_slot;
 
-  free_slot = (undefined4 *)0;
-  if (*(byte *)(g_space_env_ptr + 0x75)) {
-    if (ship != 0 && *(int *)(ship + 0x24) == 0) {
-      if (mode > -1 && mode < 0x13) {
-        ship_slot = *(int *)(ship + 0x1c);
-        if (*(int *)(&g_camera_cooldowns + ship_slot * 4) <= (int)g_game_clock ||
-            *(int *)(&g_camera_priorities + ship_slot * 4) >= priority) {
-          for (idx = 0; idx < 0x32; idx++) {
-            candidate = (undefined4 *)(DAT_00211340 + idx * 0x18);
-            if ((int)candidate[4] < (int)g_game_clock) {
-              found_idx = idx;
-              free_slot = candidate;
-              break;
-            }
-          }
-          if (free_slot == (undefined4 *)0) {
-            mono_print("Try increasing camera stack size.\n");
-          }
-          else {
-            free_slot[4] = g_game_clock + 0x6d2;
-            free_slot[1] = ship;
-            free_slot[2] = *(undefined4 *)(&g_camera_mode_params + mode * 4);
-            free_slot[3] = priority;
-            free_slot[5] = 0;
-            if (free_slot[2] < 0 || (int)free_slot[2] >= 19) {
-              *free_slot = (undefined4)(PTR_FUN_00167e98);
-            }
-            else {
-              *free_slot = (undefined4)((&PTR_FUN_00167e98)[free_slot[2]]);
-            }
-            *(undefined4 *)(&g_camera_cooldowns + ship_slot * 4) = free_slot[4];
-            *(int *)(&g_camera_priorities + ship_slot * 4) = priority;
-          }
-        }
-      }
+  free_slot = 0;
+  if (*(char *)(g_space_env_ptr + 0x75) == '\0') {
+    return;
+  }
+  if (ship == 0 || *(int *)(ship + 0x24) != 0) {
+    return;
+  }
+  if (mode <= -1 || mode >= 19) {
+    return;
+  }
+  ship_slot = *(int *)(ship + 0x1c);
+  if (((int *)&g_camera_cooldowns)[ship_slot] > (int)g_game_clock) {
+    if (((int *)&g_camera_priorities)[ship_slot] < priority) {
+      return;
     }
   }
+  for (idx = 0; idx < 0x32; idx++) {
+    candidate = (CameraShot *)(DAT_00211340 + idx * 0x18);
+    if (candidate->expires < (int)g_game_clock) {
+      found_idx = idx;
+      free_slot = candidate;
+      break;
+    }
+  }
+  if (free_slot == 0) {
+    mono_print("Try increasing camera stack size.\n");
+    return;
+  }
+  lifetime = 0x6d2;
+  if (lifetime != 0) {
+    free_slot->expires = *(int *)&g_game_clock + lifetime;
+  }
+  else {
+    free_slot->expires = *(int *)&g_game_clock + g_camera_lifetimes[mode].duration;
+  }
+  free_slot->ship = ship;
+  free_slot->mode = ((int *)&g_camera_mode_params)[mode];
+  free_slot->priority = priority;
+  free_slot->started = 0;
+  if (free_slot->mode <= -1 || free_slot->mode >= 19) {
+    free_slot->update = (&PTR_FUN_00167e98)[0];
+  }
+  else {
+    free_slot->update = (&PTR_FUN_00167e98)[free_slot->mode];
+  }
+  ((int *)&g_camera_cooldowns)[ship_slot] = free_slot->expires;
+  ((int *)&g_camera_priorities)[ship_slot] = priority;
 }
 
 /** @brief (not yet identified)

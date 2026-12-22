@@ -27,7 +27,17 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "math3d.h"
+#include "sprite.h"
 #include "mouse_poll.h"
+
+#pragma pack(1)
+/** The ships of the running combat. */
+struct SpaceShipList {
+  uint count;
+  uint field_0x4[3];
+  int ships[8];                     /* +0x10 */
+};
+#pragma pack()
 
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra DAT_001896a4 (DOS 0x1896a4). */
 #define g_space_env_ptr (DAT_001896a4)
@@ -191,7 +201,7 @@ int runtime_bcc68(...);
 void f1_help_screen(void);
 void help_98042(void);
 void help_98288(void);
-undefined1 help_9980f(int mouse_state);
+char help_9980f(int mouse_state);
 void help_99c17(int mouse_state);
 void help_run_flight_preview(void);
 void help_99555(int param_1,Menu *param_2,Menu *param_3,unsigned char param_4);
@@ -274,36 +284,19 @@ undefined * help_97fec(int param_1)
 }
 
 void help_98042(void)
-
 {
-  int local_28;
-  uint local_2c;
-  int *local_18;
-  void *pvVar1;
-  int local_20;
-  int local_1c;
-  int local_14;
+  uint i;
+  Sprite *background;
 
-  {
-  int local_24;
-
-  pvVar1 = util_alloc_zeroed(0xb8,"..\\space\\help.cpp",0x214);
-  if (pvVar1 != (void *)0x0) {
-    local_18 = sprite_init(pvVar1,"final.spr",0);
-  }
-  else {
-    local_18 = (int *)0x0;
-  }
-  sprite_place(local_18,0x140,0x1a2,0x29a);
-  newwins_sprite_show(local_18);
+  background = new ("..\\space\\help.cpp",0x214) Sprite("final.spr",0);
+  sprite_place(background,0x140,0x1a2,0x29a);
+  newwins_sprite_show(background);
   newwins_run_window_events(&g_main_window,0);
   awayteam_update_span_bounds(0,0,0x27f,0x1df);
-  if (local_18 != (int *)0x0) {
-    util_free(((Menu *)sprite_destroy(local_18,0)));
-  }
+  delete background;
   cpputils_fill_rect(0x55,0x74,0x77,0x154,0xa8);
-  for (local_2c = 0; local_2c < 0x11; local_2c++) {
-    screen_draw_hline(local_2c * 0xe + 0x74,0x55,0xff,0xaa);
+  for (i = 0; i < 0x11; i++) {
+    screen_draw_hline(i * 0xe + 0x74,0x55,0xff,0xaa);
   }
   screen_draw_hline(0x74,0x55,0xff,0xaa);
   screen_draw_hline(0x154,0x55,0xff,0xaa);
@@ -318,12 +311,10 @@ void help_98042(void)
   g_menu_rect_y1 = 0x10d;
   g_menu_icon_w = 0x94;
   g_menu_icon_h = 0x8d;
-  g_space_init_const = 0x1418f;
+  g_space_init_const = *(int *)&g_menu_rect_y0 * 0x280 + *(int *)&g_menu_rect_x0;
   help_9a6cf();
   runtime_b966c(g_space_init_flag_a);
-  runtime_b9744(0,0,0x3f800000,0x3f800000,0x3f000000,0x3f000000,0xaab);
-  return;
-  }
+  runtime_b9744(0,0,0x3f800000,0x3f800000,0x3f000000,0x3f000000,0xaab);  /* scale 1.0, center 0.5 as floats */
 }
 
 extern char * PTR_s_Pitch_Down_00168344;
@@ -813,23 +804,19 @@ void help_996e9(void)
 /** @brief (not yet identified)
  *  @note Mac TrekGame.ppc: 0x14812c.
  *  @note DOS VA 0x9980f, 583 bytes. */
-undefined1 help_9980f(int param_1)
-
+char help_9980f(int mouse)
 {
-  uint local_1c;
-  uint local_18;
-  undefined1 local_14;
+  int i;
 
-  if ((*(int *)(param_1 + 0x10) < 0x166) || (0x18a < *(int *)(param_1 + 0x10))) {
-    local_14 = 0;
+  if (*(int *)(mouse + 0x10) < 0x166 || *(int *)(mouse + 0x10) > 0x18a) {
+    return 0;
   }
-  else if (((*(int * )(param_1 + 0xc) > 0x56) && (*(int * )(param_1 + 0xc) < 206))) {
-    for (local_18 = 0; local_18 < *(uint *)g_Combat_211380; local_18 = local_18 + 1) {
-      *(undefined4 *)
-       (*(int *)(*(int *)(*(int *)(&g_Combat_211380->field_0x10 + local_18 * 4) + 0xc4) + 0x18) + 4) = 0;
+  if (*(int *)(mouse + 0xc) > 0x56 && *(int *)(mouse + 0xc) < 0xce) {
+    for (i = 0; (uint)i < *(uint *)g_Combat_211380; i++) {
+      *(int *)(*(int *)(*(int *)(((SpaceShipList *)g_Combat_211380)->ships[i] + 0xc4) + 0x18) + 4) = 0;
     }
-    for (local_18 = 0; (int)local_18 < 0x10; local_18 = local_18 + 1) {
-      (&g_help_bindings)[local_18] = *(undefined4 *)(&g_help_bindings_default + local_18 * 4);
+    for (i = 0; i < 16; i++) {
+      ((int *)&g_help_bindings)[i] = ((int *)&g_help_bindings_default)[i];
     }
     g_space_init_flag_a = 0;
     g_gouraud_disabled = 0;
@@ -837,40 +824,32 @@ undefined1 help_9980f(int param_1)
     g_space_menu_enabled = 1;
     help_9a1f3(2);
     help_could_save();
-    local_14 = 1;
+    return 1;
   }
-  else if (((*(int *)(param_1 + 0xc) > 0x103) && (0x17a >= *(int *)(param_1 + 0xc)))) {
+  if (*(int *)(mouse + 0xc) > 0x103 && *(int *)(mouse + 0xc) < 0x17b) {
     memcpy(&g_help_bindings,&g_help_bindings_backup,0x40);
-    for (local_18 = 0; local_18 < *(uint *)g_Combat_211380; local_18 = local_18 + 1) {
-      *(undefined4 *)
-         (*(int *)(*(int *)(*(int *)(&g_Combat_211380->field_0x10 + local_18 * 4) + 0xc4) + 0x18) + 4) = g_help_ship_value;
+    for (i = 0; (uint)i < *(uint *)g_Combat_211380; i++) {
+      *(int *)(*(int *)(*(int *)(((SpaceShipList *)g_Combat_211380)->ships[i] + 0xc4) + 0x18) + 4) = g_help_ship_value;
     }
     help_9a1f3(2);
-    local_14 = 1;
+    return 1;
   }
-  else if (((*(int *)(param_1 + 0xc) > 0x1b3) && (0x229 >= *(int *)(param_1 + 0xc)))) {
-    if (help_error_duplicates_allowed()) {
-      local_14 = 0;
+  if (*(int *)(mouse + 0xc) > 0x1b3 && *(int *)(mouse + 0xc) < 0x22a) {
+    if ((char)help_error_duplicates_allowed()) {
+      return 0;
     }
-    else {
-      for (local_18 = 0; local_18 < *(uint *)g_Combat_211380; local_18 = local_18 + 1) {
-        *(undefined4 *)
-             (*(int *)(*(int *)(*(int *)(&g_Combat_211380->field_0x10 + local_18 * 4) + 0xc4) + 0x18 ) + 4) = g_help_saved_render_flags;
-      }
-      g_space_init_flag_a = g_help_saved_flag;
-      local_1c = (uint)(g_help_gouraud_on == 0);
-      g_gouraud_disabled = local_1c;
-      g_combat_model_render_flags = g_help_saved_render_flags;
-      g_space_menu_enabled = (undefined1)g_help_saved_menu_enabled;
-      help_9a1f3(2);
-      help_could_save();
-      local_14 = 1;
+    for (i = 0; (uint)i < *(uint *)g_Combat_211380; i++) {
+      *(int *)(*(int *)(*(int *)(((SpaceShipList *)g_Combat_211380)->ships[i] + 0xc4) + 0x18) + 4) = g_help_saved_render_flags;
     }
+    g_space_init_flag_a = g_help_saved_flag;
+    g_gouraud_disabled = (*(int *)&g_help_gouraud_on == 0) ? 1 : 0;
+    g_combat_model_render_flags = g_help_saved_render_flags;
+    g_space_menu_enabled = *(char *)&g_help_saved_menu_enabled;
+    help_9a1f3(2);
+    help_could_save();
+    return 1;
   }
-  else {
-    local_14 = 0;
-  }
-  return local_14;
+  return 0;
 }
 
 /** @brief Checks the 16 key bindings for duplicates, highlighting any conflicting pair.

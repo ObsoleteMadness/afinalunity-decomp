@@ -725,7 +725,7 @@ void awaycurs_3f0fd(...);
 int awaycurs_point_in_polygon(...);
 #endif
 #ifndef NOPROTO_awaycurs_3f511
-short * awaycurs_3f511(int x, int y, char mode);
+short * awaycurs_3f511(int x, int y, signed char mode);
 #endif
 #ifndef NOPROTO_awaycurs_3f888
 int awaycurs_3f888(...);

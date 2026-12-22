@@ -23,6 +23,16 @@
 #include "math3d.h"
 #include "tactics.h"
 
+/** The event a ship's script is run with when it is lost. [asm] 0x8143e */
+struct ShipScriptEvent {
+  char kind;                        /* +0x00: 6 use */
+  char field_0x1[3];
+  int object;                       /* +0x04 */
+  int source;                       /* +0x08 */
+  int value;                        /* +0x0c */
+  int target;                       /* +0x10 */
+  int timer;                        /* +0x14 */
+};
 /** The ships of the running combat. */
 struct SpaceShipList {
   uint count;
@@ -90,8 +100,8 @@ int runtime_bd8fc(...);
 bool space_tactic_when_orientation_stub(void);
 int space_80e90(void);
 SpcEnv * space_error_couldn_t(void);
-undefined1 space_space_structure_seems(void);
-undefined4 space_space_combat_reduced(void);
+char space_space_structure_seems(void);
+char space_space_combat_reduced(void);
 bool space_initialization_failed_program(void);
 void space_panels_hide(void);
 void space_panels_show(void);
@@ -626,70 +636,59 @@ SpcEnv * space_error_couldn_t(void)
 }
 
 #define DAT_001896a4 (*(int **)&DAT_001896a4)
-undefined1 space_space_structure_seems(void)
-
+char space_space_structure_seems(void)
 {
-  undefined1 local_14;
-
   if (DAT_001896a4 == 0) {
-    local_14 = 0;
+    return 0;
   }
-  else {
-    if ((unsigned char)DAT_001896a4[0x2a] != -0x31) {
-      mono_print("%s\n","Space structure seems corrupt.");
-      mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x198);
-      sttng_fatal_error(0,"Space structure seems corrupt.",config_error_exit_code());
-    }
-    if (*DAT_001896a4 == 0) {
-      space_space_combat_reduced();
-    }
-    *(undefined1 *)(DAT_001896a4 + 0x2a) = 0;
-    sprite_free(DAT_001896a4,"..\\space\\space.cpp",0x19f);
-    DAT_001896a4 = (int *)((int *)0x0);
-    local_14 = 1;
+  if (*(unsigned char *)(DAT_001896a4 + 0x2a) != 0xcf) {
+    mono_print("%s\n","Space structure seems corrupt.");
+    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x198);
+    sttng_fatal_error(0,"Space structure seems corrupt.",config_error_exit_code());
   }
-  return local_14;
+  if (*DAT_001896a4 == 0) {
+    space_space_combat_reduced();
+  }
+  *(undefined1 *)(DAT_001896a4 + 0x2a) = 0;
+  sprite_free(DAT_001896a4,"..\\space\\space.cpp",0x19f);
+  DAT_001896a4 = 0;
+  return 1;
 }
+
 #undef DAT_001896a4
 
 #define DAT_001896a4 (*(int **)&DAT_001896a4)
 /** @brief (inferred [inf]) contains the string "SPACE COMBAT REDUCED.\\n"
  *  @note DOS VA 0x8136a, 770 bytes. */
-undefined4 space_space_combat_reduced(void)
-
+char space_space_combat_reduced(void)
 {
-  undefined4 local_34;
-  undefined4 local_30;
-  undefined4 local_2c;
-  undefined4 local_28;
-  undefined4 local_24;
-  int local_14;
-  int local_1c;
-  int local_18;
+  struct HelmPages { char field_0x0[0x14]; struct { int count; int buttons; int field_0x8[2]; } pages[6]; };
+  int i;
 
-  undefined1 local_38 [4];
   sprite_free(*(undefined4 *)(DAT_001896a4[0x21] + 0x10),"..\\space\\space.cpp",0x1ae);
   dbgmenu_tools_memory_sanity_check();
   key_disable_held();
   units_control_audio(0,3,8,0,shiploop_get_dat_102ac4());
   audio_75693();
   if (!(g_mono_modal_flag)) {
-    for (local_18 = 0; local_18 < *(uint *)g_Combat_211380; local_18++) {
-      local_1c = *(int *)(&g_Combat_211380->field_0x10 + local_18 * 4);
-      if ((local_1c != 0) && (((((*(unsigned *)(local_1c + 0x28) & 0x80) != 0 ? 1 : 0) || (*(int *)(local_1c + 0x24) != 0)) && (*(int *)(local_1c + 0xcc) != 0)))) {
-        local_38[0] = 6;
-        local_34 = *(undefined4 *)(local_1c + 0xcc);
-        local_30 = 0xffffffff;
-        local_2c = 0;
-        local_28 = 0xffffffff;
-        local_24 = 0xffffffff;
-        ai_76fb9(local_38);
+    for (i = 0; (uint)i < *(uint *)g_Combat_211380; i++) {
+      int ship = ((SpaceShipList *)g_Combat_211380)->ships[i];
+      if (ship != 0) if (((((bool)(*(int *)(ship + 0x28) & 0x80)) ? 1 : 0) || *(int *)(ship + 0x24) != 0) && *(int *)(ship + 0xcc) != 0) {
+        ShipScriptEvent event;
+
+        event.kind = 6;
+        event.object = *(int *)(ship + 0xcc);
+        event.source = -1;
+        event.value = 0;
+        event.target = -1;
+        event.timer = -1;
+        ai_76fb9(&event);
       }
     }
   }
   fx_7a9d3();
-  while (*(unsigned *)g_Combat_211380 > 0) {
-    geoload_instance_skipped(*(undefined4 *)&g_Combat_211380->field_0x10);
+  while (*(uint *)g_Combat_211380 > 0) {
+    geoload_instance_skipped(((SpaceShipList *)g_Combat_211380)->ships[0]);
   }
   fx_7ce40();
   camera_91c78();
@@ -709,29 +708,30 @@ undefined4 space_space_combat_reduced(void)
   if (*(int *)DAT_001896a4[0x29] != 0) {
     sound_free_sample(*(Menu **)DAT_001896a4[0x29]);
   }
-  *(undefined4 *)(DAT_001896a4[0x29] + 0x18) = 0;
-  *(undefined4 *)(DAT_001896a4[0x29] + 0x14) = 0;
-  *(undefined4 *)(DAT_001896a4[0x29] + 0x10) = 0;
-  *(undefined4 *)DAT_001896a4[0x29] = 0;
-  *(undefined4 *)(DAT_001896a4[0x29] + 0xc) = 0;
+  *(int *)(DAT_001896a4[0x29] + 0x18) = 0;
+  *(int *)(DAT_001896a4[0x29] + 0x14) = 0;
+  *(int *)(DAT_001896a4[0x29] + 0x10) = 0;
+  *(int *)DAT_001896a4[0x29] = 0;
+  *(int *)(DAT_001896a4[0x29] + 0xc) = 0;
   dbgmenu_tools_memory_sanity_check();
   sprite_free(DAT_001896a4[0x29],"..\\space\\space.cpp",0x206);
-  for (local_18 = 0; (int)local_18 < 6; local_18++) {
-    sprite_free(*(int *)((char *)DAT_001896a4 + local_18 * 0x10 + 0x18),"..\\space\\space.cpp",0x20f);
+  for (i = 0; i < 6; i++) {
+    sprite_free(((HelmPages *)DAT_001896a4)->pages[i].buttons,"..\\space\\space.cpp",0x20f);
   }
   spcutil_84e3d();
   geoload_update_ship_map_cells();
   geoload_956e6();
   camera_8f36d();
   runtime_bccf8();
-  g_space_flags &= 0xf7;
-  g_space_flags &= 0xfb;
+  *(byte *)&g_space_flags &= 0xf7;
+  *(byte *)&g_space_flags &= 0xfb;
   g_ai_active = 0;
   *DAT_001896a4 = 1;
   g_space_target_id = 0xffffffff;
   mono_print("SPACE COMBAT REDUCED.\n");
-  return (int)(1);
+  return 1;
 }
+
 #undef DAT_001896a4
 
 #define DAT_001896a4 (*(int **)&DAT_001896a4)

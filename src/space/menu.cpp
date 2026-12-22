@@ -616,6 +616,12 @@ struct SpaceMenuSlot {
   char pad_24[0x30];
 };
 
+/** One button of a space panel (0x54 bytes). */
+struct MenuButtonSlot {
+  char field_0x0[0x20];
+  int control;                      /* +0x20: the on-screen control */
+  char field_0x24[0x30];
+};
 /** @brief Clears the seven space menu button slots and frees the menu lists.
  *  @note [asm] DOS VA 0x977aa, 301 bytes. */
 void exit_reset(void)
@@ -626,7 +632,7 @@ void exit_reset(void)
   unsigned i;
 
   for (i = 0; i < 7; i++) {
-    button = *(int *)((i + 0x1e) * 0x54 + MENU_I(g_space_env_ptr, 0x58) + 0x20);
+    button = (*(MenuButtonSlot **)(g_space_env_ptr + 0x58))[i + 0x1e].control;
     MENU_I(button, 4) = 0;
     MENU_I(button, 0x44) = 0xffffffff;
     MENU_B(button, 1) = 0;

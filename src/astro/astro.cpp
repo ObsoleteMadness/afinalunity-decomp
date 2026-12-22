@@ -2150,69 +2150,59 @@ extern char * PTR_s_Gas_supergiant_within_its_star_s_00159ea4;
 extern char * PTR_s_fe000287_vac_00159e48;
 extern char * PTR_s_warpout1_fvf_00159ea8;
 /** @note DOS VA 0x46566. */
-undefined4 astro_gas_supergiant_within(int param_1,undefined4 param_2,undefined4 param_3)
-
+undefined4 astro_gas_supergiant_within(int button,undefined4 param_2,undefined4 param_3)
 {
-  undefined4 uVar2;
-  void *src;
-  undefined4 extraout_EAX;
-  undefined4 extraout_EDX;
-  undefined4 local_18;
+  float distance;
 
-  if ((((g_astro_dest_flags & 0x7fffffff) != 0) || (g_astro_dest_valid != 0))) {
+  if ((*(float *)&g_astro_dest_flags) != 0.0f || g_astro_dest_valid != 0) {
     sound_play(g_astro_sound_a,adminmnu_get_dat_102ac4());
   }
   else {
     sound_play(g_astro_sound_c,adminmnu_get_dat_102ac4());
   }
-  size_t n = 0x180;
-  src = (void *)astro_50a58(&g_globe_gen_params);
-  memcpy((void *)(g_ast_stat + 0xbc),src,n);
-  if (*(signed char *)(g_ast_stat + 0xc) != (signed char)'\0') {
+  memcpy((void *)(g_ast_stat + 0xbc),(void *)astro_50a58(&g_globe_gen_params),0x180);
+  if (*(char *)(g_ast_stat + 0xc) != '\0') {
     if (astro_engage(1)) {
       voice_play(PTR_s_fe000287_vac_00159e48,1);
-      local_18 = 0x100;
+      return 0x100;
+    }
+    return 0xffffffff;
+  }
+  if (*(int *)((char *)&DAT_00210255 + 1) >> 0x18 == 1) {
+    screen_draw_image(*(int *)(button + 0x1e) >> 0x10,*(int *)(button + 0x20) >> 0x10,*(undefined4 *)(DAT_00210668 + 0x118));
+    awayteam_update_span_bounds(*(int *)(button + 0x1e) >> 0x10,*(int *)(button + 0x20) >> 0x10,*(int *)(button + 0x22) >> 0x10,
+                                *(int *)(button + 0x24) >> 0x10);
+    sprite_2769f();
+  }
+  if (!astro_can_engage()) {
+    return 0xffffffff;
+  }
+  astro_plot_course(1);
+  distance = sqrt((*(int *)(g_ast_stat + 0x14) - *(int *)(g_ast_stat + 0x2c)) * (*(int *)(g_ast_stat + 0x14) - *(int *)(g_ast_stat + 0x2c)) + (*(int *)(g_ast_stat + 0x18) - *(int *)(g_ast_stat + 0x30)) * (*(int *)(g_ast_stat + 0x18) - *(int *)(g_ast_stat + 0x30)) + (*(int *)(g_ast_stat + 0x1c) - *(int *)(g_ast_stat + 0x34)) * (*(int *)(g_ast_stat + 0x1c) - *(int *)(g_ast_stat + 0x34)));
+  if (distance > *(double *)&g_astro_min_distance) {
+    g_viewscr_trigger_arg = 0xffffffff;
+  }
+  voice_play(PTR_s_fe000287_vac_00159e48,1);
+  if (*(signed char *)&g_astro_moving == 0) {
+    int clock;
+
+    sounds_fade(2,3);
+    if (g_astro_flag_6c && *(int *)&g_movie_pick_range >> 0x18 == 5) {
+      g_astro_flag_6c = 0;
+    }
+    sounds_load_ambient_track((char *)(&g_astro_ambient_track),0,0,0x3fff);
+    clock = *(int *)&g_game_clock;
+    if (g_astro_flag_6c || ((char *)&g_movie_pick_range)[3] == '\0') {
+      g_astro_flag_6c = 0;
+      ++((signed char *)&g_movie_pick_range)[3];
+      movie_play((&PTR_s_Gas_supergiant_within_its_star_s_00159ea4)[*(int *)&g_movie_pick_range >> 0x18]);
     }
     else {
-      local_18 = 0xffffffff;
+      movie_play((&PTR_s_warpout1_fvf_00159ea8)[((int)crt_rand() >> 3) % (*(int *)&g_movie_pick_range >> 0x18)]);
     }
+    *(int *)&g_game_clock = clock;
   }
-  else {
-    if ((*(undefined4 *)((char *)&DAT_00210255 + 1)) >> 0x18 == 1) {
-      screen_draw_image(*(int *)(param_1 + 0x1e) >> 0x10,*(int *)(param_1 + 0x20) >> 0x10, *(undefined4 *)(DAT_00210668 + 0x118));
-      awayteam_update_span_bounds (*(int *)(param_1 + 0x1e) >> 0x10,*(int *)(param_1 + 0x20) >> 0x10, *(int *)(param_1 + 0x22) >> 0x10,*(int *)(param_1 + 0x24) >> 0x10);
-      sprite_2769f();
-    }
-    if (!(astro_can_engage())) {
-      local_18 = 0xffffffff;
-    }
-    else {
-      astro_plot_course(1);
-      if ((float)(*(double *)&g_astro_min_distance) < (float)(double)sqrt((double)((*(int *)(g_ast_stat + 0x18) - *(int *)(g_ast_stat + 0x30)) * (*(int *)(g_ast_stat + 0x18) - *(int *)(g_ast_stat + 0x30)) + (*(int *)(g_ast_stat + 0x14) - *(int *)(g_ast_stat + 0x2c)) * (*(int *)(g_ast_stat + 0x14) - *(int *)(g_ast_stat + 0x2c)) + (*(int *)(g_ast_stat + 0x1c) - *(int *)(g_ast_stat + 0x34)) * (*(int *)(g_ast_stat + 0x1c) - *(int *)(g_ast_stat + 0x34))))) {
-        g_viewscr_trigger_arg = 0xffffffff;
-      }
-      voice_play(PTR_s_fe000287_vac_00159e48,1);
-      if ((g_astro_moving) == 0) {
-        sounds_fade(2,3);
-        if ((!!(g_astro_flag_6c)) && (g_movie_pick_range >> 0x18 == 5)) {
-          g_astro_flag_6c = '\0';
-        }
-        sounds_load_ambient_track((char *)(&g_astro_ambient_track),0,0,0x3fff);
-        uVar2 = g_game_clock;
-        if (((!!(g_astro_flag_6c)) || ((*(undefined1 *)((char *)&g_movie_pick_range + 3)) == '\0'))) {
-          g_astro_flag_6c = '\0';
-          (*(undefined1 *)((char *)&g_movie_pick_range + 3)) = (*(undefined1 *)((char *)&g_movie_pick_range + 3)) + '\x01';
-          movie_play((&PTR_s_Gas_supergiant_within_its_star_s_00159ea4)[(*(undefined1 *)((char *)&g_movie_pick_range + 3))]);
-        }
-        else {
-          movie_play((&PTR_s_warpout1_fvf_00159ea8) [(int)((int)((int)crt_rand() >> 3) % (int)(g_movie_pick_range >> 0x18))]);
-        }
-        g_game_clock = uVar2;
-      }
-      local_18 = 0x100;
-    }
-  }
-  return local_18;
+  return 0x100;
 }
 
 /** @brief (not yet identified)

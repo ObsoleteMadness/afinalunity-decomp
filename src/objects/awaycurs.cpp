@@ -17,6 +17,22 @@
 #include "draft_compat.h"
 #include "regions.h"
 
+/** A corner, normal or position in a room. */
+struct RoomVec { float x, y, z; };
+/** The plane through a walkable region: normal and offset. [asm] 0x3f888 */
+struct RoomPlane { float x, y, z, offset; };
+/** The outline of a walkable region: count, then x, y, depth per corner. [asm] 0x3fa61 */
+struct RoomOutline {
+  char field_0x0[3];
+  signed char count;                /* +0x03 */
+  short corners[8][3];              /* +0x04 */
+};
+struct RoomRegion {
+  int id;
+  RoomOutline *outline;             /* +0x04 */
+};
+struct RoomCorner { int x, y, z; };
+
 /** Non-zero while an item is being laid out. [inf] Was Ghidra DAT_0020feac (DOS 0x20feac). */
 #define g_window_item_busy (DAT_0020feac)
 
@@ -1287,7 +1303,7 @@ int awaycurs_point_in_polygon(int *param_1,int param_2,int param_3)
 struct AwayRegion { int key; int poly; };
 struct AwayRegionList { short count; AwayRegion e[1]; };
 #pragma pack()
-short * awaycurs_3f511(int param_1,int param_2,char param_3)
+short * awaycurs_3f511(int param_1,int param_2,signed char param_3)
 {
   int j;
   int y;
@@ -1302,7 +1318,7 @@ short * awaycurs_3f511(int param_1,int param_2,char param_3)
   p = *(AwayRegionList **)&g_vmstate->field_0xd4;
   if (p == 0)
     return 0;
-  if (param_3 == (char)0) {
+  if ((*(char *)&param_3) == (char)0) {
     cand = 0;
     for (i = 0; p->count > i; ++i) {
       f = (signed char *)regions_flag_ptr(p->e[i].key);
@@ -1327,7 +1343,7 @@ short * awaycurs_3f511(int param_1,int param_2,char param_3)
       }
     }
   }
-  if (param_3 == (char)1)
+  if ((*(char *)&param_3) == (char)1)
     return (short *)cand;
   cand = 0;
   best = 0;
@@ -1384,102 +1400,87 @@ void awaycurs_entrance_slot(int param_1,int param_2,int param_3,int *param_4,int
 /** Evaluate the region's depth plane at the sprite's position. DOS 0x3f888 [asm]. */
 int awaycurs_3f888(int coordinates, int count, int x, int y)
 {
-  float ux;
-  float uy;
-  float uz;
   int i;
-  float sx;
-  float sy;
-  float sz;
-  float nx;
-  float ny;
-  float nz;
-  float len;
-  int *a;
-  int *b;
-  float offset;
+  RoomPlane plane;
+  RoomVec sum;
+  float length;
+  RoomCorner *a;
+  RoomCorner *b;
+  RoomVec normal;
 
-  nx = 0;
-  ny = 0;
-  nz = 0;
-  sx = 0;
-  sy = 0;
-  sz = 0;
+  normal.x = 0;
+  normal.y = 0;
+  normal.z = 0;
+  sum.x = 0;
+  sum.y = 0;
+  sum.z = 0;
   for (i = 0; i < count; ++i) {
-    a = (int *)(coordinates + i * 0xc);
-    b = (int *)(coordinates + (i + 1) % count * 0xc);
-    nx += (a[1] - b[1]) * (a[2] + b[2]);
-    ny += (a[2] - b[2]) * (a[0] + b[0]);
-    nz += (a[0] - b[0]) * (a[1] + b[1]);
-    sx += a[0];
-    sy += a[1];
-    sz += a[2];
+    a = (RoomCorner *)(coordinates + i * 0xc);
+    b = (RoomCorner *)(coordinates + (i + 1) % count * 0xc);
+    normal.x += (a->y - b->y) * (a->z + b->z);
+    normal.y += (a->z - b->z) * (a->x + b->x);
+    normal.z += (a->x - b->x) * (a->y + b->y);
+    sum.x += a->x;
+    sum.y += a->y;
+    sum.z += a->z;
   }
-  len = ny * ny + nx * nx + nz * nz;
-  if (len < 0)
-    len = 0;
-  len = sqrt(len);
-  ux = nx / len;
-  uy = ny / len;
-  uz = nz / len;
-  len = count * len;
-  offset = (int)-(sy * ny + sx * nx + sz * nz) / len;
-  return (int)((-offset - x * ux - y * uy) / uz);
+  length = normal.x * normal.x + normal.y * normal.y + normal.z * normal.z;
+  if (0.0f > length) {
+    length = 0;
+  }
+  length = sqrt(length);
+  plane.x = normal.x / length;
+  plane.y = normal.y / length;
+  plane.z = normal.z / length;
+  length = count * length;
+  plane.offset = (int)-(sum.x * normal.x + sum.y * normal.y + sum.z * normal.z) / length;
+  return (int)((int)(-plane.offset - x * plane.x - y * plane.y) / plane.z);
 }
 
 /** @brief The same lookup, also returning the region id and a **depth scale**
  *  @see docs/engine/away-mission.md
  *  @note Mac TrekGame.ppc: 0x135540.
  *  @note DOS VA 0x3fa61, 342 bytes. */
-undefined4 awaycurs_3fa61(undefined4 param_1,undefined4 param_2,undefined4 param_3,undefined4 *param_4,
-            int *param_5)
-
+undefined4 awaycurs_3fa61(signed char kind,int x,int y,int *region_id,int *scale)
 {
-  int local_84;
-  int local_80 [24];
-  int local_20;
-  short *local_1c;
-  undefined4 local_18;
-  int local_14;
-  
-  local_14 = *(int *)&g_vmstate->field_0xd4;
-  if (local_14 == 0) {
-    if (param_4 != (undefined4 *)0x0) {
-      *param_4 = 0xffffffff;
+  int regions = *(int *)&g_vmstate->field_0xd4;
+  RoomRegion *region;
+
+  if (regions == 0) {
+    if (region_id != 0) {
+      *region_id = -1;
     }
-    if (param_5 != (int *)0x0) {
-      *param_5 = 0x100;
+    if (scale != 0) {
+      *scale = 0x100;
     }
-    local_18 = 1;
+    return 1;
   }
-  else {
-    local_1c = awaycurs_3f511(param_2,param_3,(int)(signed char)param_1);
-    if (local_1c != (short *)0x0) {
-      if (param_4 != (undefined4 *)0x0) {
-        *param_4 = *(undefined4 *)local_1c;
-      }
-      if (param_5 != (int *)0x0) {
-        for (local_20 = 0; local_20 < **(int **)(local_1c + 2) >> 0x18; local_20 = local_20 + 1) {
-          local_80[local_20 * 3] = *(int *)(*(int *)(local_1c + 2) + 2 + local_20 * 6) >> 0x10;
-          local_80[local_20 * 3 + 1] = *(int *)(*(int *)(local_1c + 2) + local_20 * 6 + 4) >> 0x10;
-          local_80[local_20 * 3 + 2] = *(int *)(6 + *(int *)(local_1c + 2) + (char *)(local_20 * 6)) >> 0x10;
-        }
-        local_84 = awaycurs_3f888(local_80,**(int **)(local_1c + 2) >> 0x18,param_2,param_3);
-        if (local_84 > 0x12c) {
-          local_84 = 0x100;
-        }
-        else {
-          if (local_84 < 2) {
-            local_84 = 2;
-          }
-        }
-        *param_5 = local_84;
-      }
-      local_18 = 1;
+  region = (RoomRegion *)awaycurs_3f511(x,y,kind);
+  if (region != 0) {
+    if (region_id != 0) {
+      *region_id = region->id;
     }
-    else {
-      local_18 = 0;
+    if (scale != 0) {
+      int i;
+      RoomCorner corners[8];
+      int depth;
+
+      for (i = 0; region->outline->count > i; ++i) {
+        corners[i].x = region->outline->corners[i][0];
+        corners[i].y = region->outline->corners[i][1];
+        corners[i].z = region->outline->corners[i][2];
+      }
+      depth = awaycurs_3f888((int)corners,region->outline->count,x,y);
+      if (depth > 300) {
+        depth = 0x100;
+      }
+      else if (depth < 2) {
+        depth = 2;
+      }
+      *scale = depth;
     }
+    return 1;
   }
-  return local_18;
+  return 0;
 }
+

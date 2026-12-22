@@ -411,14 +411,15 @@ undefined4 tricord_4086b(void)
 
 void tricord_40d2c(undefined4 parent)
 {
-  WinHandler handler;
+  NewwinsWindow *title;
 
   *(NewwinsButton **)&g_tricord_button_a = new ("..\\objects\\tricord.cpp",0x18a) NewwinsButton((void *)parent,0x30,0x76,0x4a,0x9c,resmgr_entry_ptr(g_tricord_resource,3),resmgr_entry_ptr(g_tricord_resource,4),resmgr_entry_ptr(g_tricord_resource,2),(void *)tricord_page_up);
   *(NewwinsButton **)&g_tricord_button_b = new ("..\\objects\\tricord.cpp",0x190) NewwinsButton((void *)parent,0x30,0xc0,0x4a,0xe6,resmgr_entry_ptr(g_tricord_resource,6),resmgr_entry_ptr(g_tricord_resource,7),resmgr_entry_ptr(g_tricord_resource,5),(void *)tricord_page_down);
   *(NewwinsButton **)&g_tricord_button_c = new ("..\\objects\\tricord.cpp",0x196) NewwinsButton((void *)parent,0xb3,0x145,0xd8,0x160,resmgr_entry_ptr(g_tricord_resource,9),resmgr_entry_ptr(g_tricord_resource,10),resmgr_entry_ptr(g_tricord_resource,8),(void *)tricord_log_prev);
   *(NewwinsButton **)&g_tricord_button_d = new ("..\\objects\\tricord.cpp",0x19c) NewwinsButton((void *)parent,0x103,0x145,0x128,0x160,resmgr_entry_ptr(g_tricord_resource,12),resmgr_entry_ptr(g_tricord_resource,13),resmgr_entry_ptr(g_tricord_resource,11),(void *)tricord_log_next);
   *(NewwinsButton **)&g_tricord_mode_byte = new ("..\\objects\\tricord.cpp",0x1a2) NewwinsButton((void *)parent,0x100,0x1b3,0x178,0x1dc,resmgr_entry_ptr(g_tricord_resource,14),resmgr_entry_ptr(g_tricord_resource,15),0,(void *)tricord_4084e);
-  NewwinsWindow *title = new ("..\\objects\\tricord.cpp",0x1a9) NewwinsWindow((void *)parent,0x31,0x12a,0x48,0x169,0);
+  WinHandler handler;
+  title = new ("..\\objects\\tricord.cpp",0x1a9) NewwinsWindow((void *)parent,0x31,0x12a,0x48,0x169,0);
   handler.event = WIN_PRESS;
   handler.arg = 0;
   handler.callback = (void *)tricord_4021c;

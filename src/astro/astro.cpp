@@ -3481,20 +3481,20 @@ void astro_draw_distance_line(void)
   ScreenPoint dest;
   ScreenPoint cursor;
   AstroPoint p;
-  int w;
-  char text[64];
-  long ly;
-  int dx;
-  int dy;
-  bool left;
-  int mx;
-  int my;
 
   p = *(AstroPoint *)&g_astro_distance_line_points;
   astgrid_set_view(g_astro_screen.azimuth,g_astro_screen.elevation,&p,ScreenPoint(0xc2,0xb8),astro_50a38());
   p.x = 0;
   p.y = 0;
   p.z = 0;
+  char text[64];
+  long ly;
+  int dx;
+  bool left;
+  int dy;
+  int mx;
+  int my;
+  int w;
   if (g_ast->moving) {
     viewscr_638c7();
     astro_update_distance();
@@ -3775,37 +3775,38 @@ extern "C" void *copy_sector_screen_point(short *destination, const short *point
  *  @note [asm] DOS VA 0x4b746, 2900 bytes. */
 void astro_draw_sector_view(void)
 {
-  float triangle_c_x;
+  AstroStation *station;
   AstroSystem *sys;
   short i;
+  AstroBox temporary_box;
   bool grid_behind;
-  long sector_idx;
-  AstroStation *station;
-  AstroBody *body;
-  AstroPoint origin;
-  int item_count;
-  int image;
-  AstroPoint corner;
-  signed char grid_flag;
-  float triangle_a_x;
-
-  ScreenPoint screen_pt(0xc2,0xb8);
   ScreenPoint floor_tri[3];
-  int scale;
+  int image;
+  float triangle_c_x;
+  signed char grid_flag;
   SectorDrawItem *cur;
-  float triangle_b_x;
-  short kind;
-  short selection_y;
+  float triangle_a_x;
   AstroSector *sector;
-  float triangle_c_y;
+  AstroPoint origin;
   float triangle_a_y;
   float triangle_b_y;
   AstroBox *box;
-  SectorDrawItem *items;
-  float depth;
-  short selection_x;
-  AstroBox temporary_box;
   float interpolated_floor_y;
+  short selection_x;
+  AstroPoint corner;
+  short kind;
+  if (0) return;
+  short selection_y;
+  AstroBody *body;
+  long sector_idx;
+  float depth;
+  int item_count;
+  float triangle_b_x;
+  SectorDrawItem *items;
+  float triangle_c_y;
+  int scale;
+
+  ScreenPoint screen_pt(0xc2,0xb8);
 
   /* Center the sector projection at the midpoint of the 20x20x20 sector cube. */
   origin.x = g_astro_screen.space_cell.x * SECTOR_UNITS_PER_CELL + 10;

@@ -3713,7 +3713,7 @@ AstroPos *astromap_pos_construct(AstroPos *);
 undefined4 astro_50af0(undefined4, undefined4);
 undefined2 phasanim_42e30(Menu *point);
 undefined2 phasanim_42e10(Menu *point);
-extern char astro_sector_screen_points_cb;
+extern char LAB_00042d20;
 
 /* Construct the 4-byte screen points using the original Watcom type record. */
 extern "C" void *construct_sector_screen_points(void *array, int count, const void *type);
@@ -5620,7 +5620,7 @@ char astro_at_location(int x,int y,int z)
 /* ---- Inline/COMDAT tail helpers emitted at the end of astro.cpp (DOS 0x50900-0x50b0c) ---- */
 
 int ScreenPoint_array_construct(...);
-extern char astro_sector_screen_points_cb;
+extern char LAB_00042d20;
 undefined4 astro_50b0c(undefined4 self,undefined4 delete_flag);
 
 /** @brief Array-destructor thunk for ScreenPoint[8] (passes count=8 and ScreenPoint type record).

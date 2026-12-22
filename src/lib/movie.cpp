@@ -48,7 +48,7 @@ extern int g_movie_inited;  /**< DOS 0x102f10 */
 extern undefined1 g_main_window;  /**< DOS 0x18aa44 */
 
 /** Argument passed to movie_double_init when setting up the movie blit. [inf] (DOS 0x151350) */
-extern undefined4 g_movie_blit_arg;  /**< DOS 0x151350 */
+extern undefined4 g_vesa_banks_per_window;  /**< DOS 0x151350 */
 
 /** Palette data block referenced by the FVF parameters. [inf] (DOS 0x102ed8) */
 extern undefined1 g_movie_palette_data;  /**< DOS 0x102ed8 */
@@ -498,7 +498,7 @@ void movie_play(undefined4 filename)
       lock_data_region(blit_buf, buf_size);
     }
     if (g_fvf_use_vbe != 0) {
-      if (movie_double_init(bpp_arg, y_offset, g_movie_blit_arg, blit_buf) != 0) {
+      if (movie_double_init(bpp_arg, y_offset, g_vesa_banks_per_window, blit_buf) != 0) {
         goto done_blit_setup;
       }
       g_fvf_use_vbe = 0;

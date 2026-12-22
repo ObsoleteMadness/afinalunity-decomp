@@ -113,91 +113,91 @@ cmp_r8 MACRO d, s
         db      3ah, 0c0h + R_&d*8 + R_&s
 ENDM
 
-                EXTRN   DAT_000b379b:BYTE
-                EXTRN   DAT_000b41d5:BYTE
-                EXTRN   DAT_000b4f5b:BYTE
-                EXTRN   DAT_000b55a7:BYTE
-                EXTRN   DAT_000c4457:BYTE
-                EXTRN   DAT_000c448d:BYTE
-                EXTRN   DAT_000c44a0:BYTE
-                EXTRN   DAT_000c4d71:BYTE
-                EXTRN   DAT_000c4d72:BYTE
-                EXTRN   DAT_000c5303:BYTE
-                EXTRN   DAT_000c5314:BYTE
-                EXTRN   DAT_000c5382:BYTE
-                EXTRN   DAT_000c5393:BYTE
-                EXTRN   DAT_000c5400:BYTE
-                EXTRN   DAT_000c5411:BYTE
-                EXTRN   DAT_000c5b89:BYTE
-                EXTRN   DAT_000c5b9a:BYTE
-                EXTRN   DAT_000c685f:BYTE
-                EXTRN   DAT_000c6870:BYTE
-                EXTRN   DAT_000c6b16:BYTE
-                EXTRN   DAT_00168aa0:BYTE
-                EXTRN   DAT_00168ab4:BYTE
-                EXTRN   DAT_00186978:BYTE
-                EXTRN   DAT_0018697c:BYTE
-                EXTRN   DAT_00186980:BYTE
-                EXTRN   DAT_0018699a:BYTE
-                EXTRN   DAT_0018699e:BYTE
-                EXTRN   DAT_001869b8:BYTE
-                EXTRN   DAT_001869bc:BYTE
-                EXTRN   DAT_001869d6:BYTE
-                EXTRN   DAT_001869da:BYTE
-                EXTRN   DAT_00186a1c:BYTE
-                EXTRN   DAT_00186a30:BYTE
-                EXTRN   DAT_00186a44:BYTE
-                EXTRN   DAT_00186a58:BYTE
-                EXTRN   DAT_00186a6c:BYTE
-                EXTRN   DAT_00186a94:BYTE
-                EXTRN   DAT_00186aa8:BYTE
-                EXTRN   DAT_00186aac:BYTE
-                EXTRN   DAT_00186ac6:BYTE
-                EXTRN   DAT_00186ada:BYTE
-                EXTRN   DAT_00186aee:BYTE
-                EXTRN   DAT_00186b02:BYTE
-                EXTRN   DAT_00186b06:BYTE
-                EXTRN   DAT_00186b20:BYTE
-                EXTRN   DAT_00186efe:BYTE
-                EXTRN   DAT_00186f02:BYTE
-                EXTRN   DAT_00186f1c:BYTE
-                EXTRN   DAT_00186f34:BYTE
-                EXTRN   DAT_00186f58:BYTE
-                EXTRN   DAT_00186f71:BYTE
-                EXTRN   DAT_00186f9c:BYTE
-                EXTRN   DAT_001871bc:BYTE
-                EXTRN   DAT_001871dc:BYTE
-                EXTRN   DAT_001871e1:BYTE
-                EXTRN   DAT_001871e5:BYTE
-                EXTRN   DAT_001871e9:BYTE
-                EXTRN   DAT_001871ed:BYTE
-                EXTRN   DAT_001871f1:BYTE
-                EXTRN   DAT_001871f5:BYTE
-                EXTRN   DAT_001871f9:BYTE
-                EXTRN   DAT_001871fd:BYTE
-                EXTRN   DAT_00187201:BYTE
-                EXTRN   DAT_00187205:BYTE
-                EXTRN   DAT_00187209:BYTE
-                EXTRN   DAT_0018720d:BYTE
-                EXTRN   DAT_00187211:BYTE
-                EXTRN   DAT_00187215:BYTE
-                EXTRN   DAT_00187219:BYTE
-                EXTRN   DAT_0018721d:BYTE
-                EXTRN   DAT_00187221:BYTE
-                EXTRN   DAT_00187225:BYTE
-                EXTRN   DAT_00187492:BYTE
-                EXTRN   DAT_00187690:BYTE
-                EXTRN   DAT_00187694:BYTE
-                EXTRN   DAT_00187814:BYTE
-                EXTRN   DAT_00188848:BYTE
-                EXTRN   DAT_00211804:BYTE
-                EXTRN   DAT_00211808:BYTE
-                EXTRN   DAT_0021180c:BYTE
-                EXTRN   DAT_00211810:BYTE
-                EXTRN   DAT_00211814:BYTE
-                EXTRN   DAT_00211818:BYTE
-                EXTRN   DAT_00211824:BYTE
-                EXTRN   DAT_00211830:BYTE
+                EXTRN   sosDIGIStart_Start:BYTE
+                EXTRN   sosDIGIStart_End:BYTE
+                EXTRN   sosDIGICntl_Start:BYTE
+                EXTRN   sosDIGICntl_End:BYTE
+                EXTRN   sosDIGIErr_Start:BYTE
+                EXTRN   sosDIGIErr_End:BYTE
+                EXTRN   sosDIGIDrv_Start:BYTE
+                EXTRN   sosDIGIDrv_End:BYTE
+                EXTRN   sosDIGILoad_Start:BYTE
+                EXTRN   sosDIGILoad_End:BYTE
+                EXTRN   sosDIGIPlyng_Start:BYTE
+                EXTRN   sosDIGIPlyng_End:BYTE
+                EXTRN   sosDIGIRate_Start:BYTE
+                EXTRN   sosDIGIRate_End:BYTE
+                EXTRN   sosDIGITmr_Start:BYTE
+                EXTRN   sosDIGITmr_End:BYTE
+                EXTRN   sosDIGIDetec_Start:BYTE
+                EXTRN   sosDIGIDetec_End:BYTE
+                EXTRN   sosDIGITimer_Start:BYTE
+                EXTRN   sosDIGITimer_End:BYTE
+                EXTRN   _wSOSDMAAllocated:BYTE
+                EXTRN   _wSOSSystemInitialized:BYTE
+                EXTRN   _sosDIGIData_Start:BYTE
+                EXTRN   _lpSOSDriver:BYTE
+                EXTRN   _lpSOSDriver_selector:BYTE
+                EXTRN   _lpSOSDriverCS:BYTE
+                EXTRN   _lpSOSDriverCS_selector:BYTE
+                EXTRN   _lpSOSTimer:BYTE
+                EXTRN   _lpSOSTimer_selector:BYTE
+                EXTRN   _lpSOSTimerCS:BYTE
+                EXTRN   _lpSOSTimerCS_selector:BYTE
+                EXTRN   _wSOSDriverLinear:BYTE
+                EXTRN   _wSOSTimerLinear:BYTE
+                EXTRN   _wSOSDriverLoaded:BYTE
+                EXTRN   _wSOSTimerLoaded:BYTE
+                EXTRN   _wSOSDriverInitialized:BYTE
+                EXTRN   _wSOSDMABuffersize:BYTE
+                EXTRN   _lpSOSDMABuffer:BYTE
+                EXTRN   _lpSOSDMABuffer_selector:BYTE
+                EXTRN   _dwSOSDMABufferPhysical:BYTE
+                EXTRN   _wSOSDMABufferHandle:BYTE
+                EXTRN   _wSOSDriverID:BYTE
+                EXTRN   _lpSOSFillHandler:BYTE
+                EXTRN   _lpSOSFillHandler_selector:BYTE
+                EXTRN   _lpSOSSampleList:BYTE
+                EXTRN   _lpSOSDMAFillCount:BYTE
+                EXTRN   _lpSOSDMAFillCount_selector:BYTE
+                EXTRN   _wSOSBufferAllocated:BYTE
+                EXTRN   _sSOSDriverCaps:BYTE
+                EXTRN   _sSOSDriverCaps_wBitsPerSample:BYTE
+                EXTRN   _sSOSDriverCaps_wFlags_high:BYTE
+                EXTRN   _sSOSDriverCaps_wTimerID:BYTE
+                EXTRN   _wSOSDMAPortList:BYTE
+                EXTRN   _bSOSDMAChannel:BYTE
+                EXTRN   _sSOSDIGIInitDriver:BYTE
+                EXTRN   _sSOSDIGIInitDriver_lpBuffer:BYTE
+                EXTRN   _sSOSDIGIInitDriver_lpBuffer_selector:BYTE
+                EXTRN   _sSOSDIGIInitDriver_wAllocateBuffer:BYTE
+                EXTRN   _sSOSDIGIInitDriver_wSampleRate:BYTE
+                EXTRN   _sSOSDIGIInitDriver_wParam:BYTE
+                EXTRN   _sSOSDIGIInitDriver_dwParam:BYTE
+                EXTRN   _sSOSDIGIInitDriver_lpFillHandler:BYTE
+                EXTRN   _sSOSDIGIInitDriver_lpFillHandler_selector:BYTE
+                EXTRN   _sSOSDIGIInitDriver_lpDriverMemory:BYTE
+                EXTRN   _sSOSDIGIInitDriver_lpDriverMemory_selector:BYTE
+                EXTRN   _sSOSDIGIInitDriver_lpDriverMemoryCS:BYTE
+                EXTRN   _sSOSDIGIInitDriver_lpDriverMemoryCS_selector:BYTE
+                EXTRN   _sSOSDIGIInitDriver_lpTimerMemory:BYTE
+                EXTRN   _sSOSDIGIInitDriver_lpTimerMemory_selector:BYTE
+                EXTRN   _sSOSDIGIInitDriver_lpTimerMemoryCS:BYTE
+                EXTRN   _sSOSDIGIInitDriver_lpTimerMemoryCS_selector:BYTE
+                EXTRN   _sSOSDIGIInitDriver_wTimerID:BYTE
+                EXTRN   _pSOSDriverPath:BYTE
+                EXTRN   _wSOSTimerEntered:BYTE
+                EXTRN   _sosDIGIData_End:BYTE
+                EXTRN   _sosDIGIData1_Start:BYTE
+                EXTRN   _sosDIGIData1_End:BYTE
+                EXTRN   _sSOSFillInfo_lpFillHandler:BYTE
+                EXTRN   _sSOSFillInfo_lpFillHandler_selector:BYTE
+                EXTRN   _sSOSFillInfo_lpDMAFillCount:BYTE
+                EXTRN   _sSOSFillInfo_lpDMAFillCount_selector:BYTE
+                EXTRN   _sSOSFillInfo_lpSampleList:BYTE
+                EXTRN   _sSOSFillInfo_lpSampleList_selector:BYTE
+                EXTRN   _sSOSVDSInfo:BYTE
+                EXTRN   _sSOSVDSInfo_physical:BYTE
                 EXTRN   crt_fmemcpy:NEAR
                 EXTRN   sosDIGIUnLoadTimer:NEAR
                 EXTRN   crt_fstrcpy:NEAR
@@ -272,11 +272,11 @@ sosDIGILockMemory:   push    ebx
                 push    ebp
                 mov     ebp, esp
                 db      81h,0ech,0,0,0,0   ; sub esp, 0
-                mov     eax, offset DAT_000c4457
-                mov     edx, offset DAT_000c448d
+                mov     eax, offset sosDIGIErr_Start
+                mov     edx, offset sosDIGIErr_End
                 sub     edx, eax
                 push    edx
-                mov     eax, offset DAT_000c4457
+                mov     eax, offset sosDIGIErr_Start
                 push    eax
                 call    _sosDRVLockMemory
                 add     esp, 8
@@ -305,92 +305,92 @@ sosDIGILockMemory:   push    ebx
                 push    eax
                 call    _sosDRVLockMemory
                 add     esp, 8
-                mov     eax, offset DAT_000c4d72
-                mov     edx, offset DAT_000c5303
+                mov     eax, offset sosDIGILoad_Start
+                mov     edx, offset sosDIGILoad_End
                 sub     edx, eax
                 push    edx
-                mov     eax, offset DAT_000c4d72
+                mov     eax, offset sosDIGILoad_Start
                 push    eax
                 call    _sosDRVLockMemory
                 add     esp, 8
-                mov     eax, offset DAT_000c5314
-                mov     edx, offset DAT_000c5382
+                mov     eax, offset sosDIGIPlyng_Start
+                mov     edx, offset sosDIGIPlyng_End
                 sub     edx, eax
                 mov     eax, edx
                 push    eax
-                mov     eax, offset DAT_000c5314
+                mov     eax, offset sosDIGIPlyng_Start
                 push    eax
                 call    _sosDRVLockMemory
                 add     esp, 8
-                mov     eax, offset DAT_000c5393
-                mov     edx, offset DAT_000c5400
+                mov     eax, offset sosDIGIRate_Start
+                mov     edx, offset sosDIGIRate_End
                 sub     edx, eax
                 push    edx
-                mov     eax, offset DAT_000c5393
+                mov     eax, offset sosDIGIRate_Start
                 push    eax
                 call    _sosDRVLockMemory
                 add     esp, 8
-                mov     eax, offset DAT_000b379b
-                mov     edx, offset DAT_000b41d5
+                mov     eax, offset sosDIGIStart_Start
+                mov     edx, offset sosDIGIStart_End
                 sub     edx, eax
                 push    edx
-                mov     eax, offset DAT_000b379b
+                mov     eax, offset sosDIGIStart_Start
                 push    eax
                 call    _sosDRVLockMemory
                 add     esp, 8
-                mov     eax, offset DAT_000c5411
-                mov     edx, offset DAT_000c5b89
+                mov     eax, offset sosDIGITmr_Start
+                mov     edx, offset sosDIGITmr_End
                 sub     edx, eax
                 push    edx
-                mov     eax, offset DAT_000c5411
+                mov     eax, offset sosDIGITmr_Start
                 push    eax
                 call    _sosDRVLockMemory
                 add     esp, 8
-                mov     eax, offset DAT_000b4f5b
-                mov     edx, offset DAT_000b55a7
+                mov     eax, offset sosDIGICntl_Start
+                mov     edx, offset sosDIGICntl_End
                 sub     edx, eax
                 push    edx
-                mov     eax, offset DAT_000b4f5b
+                mov     eax, offset sosDIGICntl_Start
                 push    eax
                 call    _sosDRVLockMemory
                 add     esp, 8
-                mov     eax, offset DAT_000c5b9a
-                mov     edx, offset DAT_000c685f
+                mov     eax, offset sosDIGIDetec_Start
+                mov     edx, offset sosDIGIDetec_End
                 sub     edx, eax
                 push    edx
-                mov     eax, offset DAT_000c5b9a
+                mov     eax, offset sosDIGIDetec_Start
                 push    eax
                 call    _sosDRVLockMemory
                 add     esp, 8
-                mov     eax, offset DAT_000c6870
-                mov     edx, offset DAT_000c6b16
+                mov     eax, offset sosDIGITimer_Start
+                mov     edx, offset sosDIGITimer_End
                 sub     edx, eax
                 push    edx
-                mov     eax, offset DAT_000c6870
+                mov     eax, offset sosDIGITimer_Start
                 push    eax
                 call    _sosDRVLockMemory
                 add     esp, 8
-                mov     eax, offset DAT_000c44a0
-                mov     edx, offset DAT_000c4d71
+                mov     eax, offset sosDIGIDrv_Start
+                mov     edx, offset sosDIGIDrv_End
                 sub     edx, eax
                 push    edx
-                mov     eax, offset DAT_000c44a0
+                mov     eax, offset sosDIGIDrv_Start
                 push    eax
                 call    _sosDRVLockMemory
                 add     esp, 8
-                mov     eax, offset DAT_00186978
-                mov     edx, offset DAT_00187694
+                mov     eax, offset _sosDIGIData_Start
+                mov     edx, offset _sosDIGIData_End
                 sub     edx, eax
                 push    edx
-                mov     eax, offset DAT_00186978
+                mov     eax, offset _sosDIGIData_Start
                 push    eax
                 call    _sosDRVLockMemory
                 add     esp, 8
-                mov     eax, offset DAT_00187814
-                mov     edx, offset DAT_00188848
+                mov     eax, offset _sosDIGIData1_Start
+                mov     edx, offset _sosDIGIData1_End
                 sub     edx, eax
                 push    edx
-                mov     eax, offset DAT_00187814
+                mov     eax, offset _sosDIGIData1_Start
                 push    eax
                 call    _sosDRVLockMemory
                 add     esp, 8
@@ -407,11 +407,11 @@ sosDIGIUnLockMemory:   push    ebx
                 push    ebp
                 mov     ebp, esp
                 db      81h,0ech,0,0,0,0   ; sub esp, 0
-                mov     eax, offset DAT_000c4457
-                mov     edx, offset DAT_000c448d
+                mov     eax, offset sosDIGIErr_Start
+                mov     edx, offset sosDIGIErr_End
                 sub     edx, eax
                 push    edx
-                mov     eax, offset DAT_000c4457
+                mov     eax, offset sosDIGIErr_Start
                 push    eax
                 call    _sosDRVUnLockMemory
                 add     esp, 8
@@ -440,92 +440,92 @@ sosDIGIUnLockMemory:   push    ebx
                 push    eax
                 call    _sosDRVUnLockMemory
                 add     esp, 8
-                mov     eax, offset DAT_000c4d72
-                mov     edx, offset DAT_000c5303
+                mov     eax, offset sosDIGILoad_Start
+                mov     edx, offset sosDIGILoad_End
                 sub     edx, eax
                 push    edx
-                mov     eax, offset DAT_000c4d72
+                mov     eax, offset sosDIGILoad_Start
                 push    eax
                 call    _sosDRVUnLockMemory
                 add     esp, 8
-                mov     eax, offset DAT_000c5314
-                mov     edx, offset DAT_000c5382
+                mov     eax, offset sosDIGIPlyng_Start
+                mov     edx, offset sosDIGIPlyng_End
                 sub     edx, eax
                 mov     eax, edx
                 push    eax
-                mov     eax, offset DAT_000c5314
+                mov     eax, offset sosDIGIPlyng_Start
                 push    eax
                 call    _sosDRVUnLockMemory
                 add     esp, 8
-                mov     eax, offset DAT_000c5393
-                mov     edx, offset DAT_000c5400
+                mov     eax, offset sosDIGIRate_Start
+                mov     edx, offset sosDIGIRate_End
                 sub     edx, eax
                 push    edx
-                mov     eax, offset DAT_000c5393
+                mov     eax, offset sosDIGIRate_Start
                 push    eax
                 call    _sosDRVUnLockMemory
                 add     esp, 8
-                mov     eax, offset DAT_000b379b
-                mov     edx, offset DAT_000b41d5
+                mov     eax, offset sosDIGIStart_Start
+                mov     edx, offset sosDIGIStart_End
                 sub     edx, eax
                 push    edx
-                mov     eax, offset DAT_000b379b
+                mov     eax, offset sosDIGIStart_Start
                 push    eax
                 call    _sosDRVUnLockMemory
                 add     esp, 8
-                mov     eax, offset DAT_000c5411
-                mov     edx, offset DAT_000c5b89
+                mov     eax, offset sosDIGITmr_Start
+                mov     edx, offset sosDIGITmr_End
                 sub     edx, eax
                 push    edx
-                mov     eax, offset DAT_000c5411
+                mov     eax, offset sosDIGITmr_Start
                 push    eax
                 call    _sosDRVUnLockMemory
                 add     esp, 8
-                mov     eax, offset DAT_000b4f5b
-                mov     edx, offset DAT_000b55a7
+                mov     eax, offset sosDIGICntl_Start
+                mov     edx, offset sosDIGICntl_End
                 sub     edx, eax
                 push    edx
-                mov     eax, offset DAT_000b4f5b
+                mov     eax, offset sosDIGICntl_Start
                 push    eax
                 call    _sosDRVUnLockMemory
                 add     esp, 8
-                mov     eax, offset DAT_000c5b9a
-                mov     edx, offset DAT_000c685f
+                mov     eax, offset sosDIGIDetec_Start
+                mov     edx, offset sosDIGIDetec_End
                 sub     edx, eax
                 push    edx
-                mov     eax, offset DAT_000c5b9a
+                mov     eax, offset sosDIGIDetec_Start
                 push    eax
                 call    _sosDRVUnLockMemory
                 add     esp, 8
-                mov     eax, offset DAT_000c6870
-                mov     edx, offset DAT_000c6b16
+                mov     eax, offset sosDIGITimer_Start
+                mov     edx, offset sosDIGITimer_End
                 sub     edx, eax
                 push    edx
-                mov     eax, offset DAT_000c6870
+                mov     eax, offset sosDIGITimer_Start
                 push    eax
                 call    _sosDRVUnLockMemory
                 add     esp, 8
-                mov     eax, offset DAT_000c44a0
-                mov     edx, offset DAT_000c4d71
+                mov     eax, offset sosDIGIDrv_Start
+                mov     edx, offset sosDIGIDrv_End
                 sub     edx, eax
                 push    edx
-                mov     eax, offset DAT_000c44a0
+                mov     eax, offset sosDIGIDrv_Start
                 push    eax
                 call    _sosDRVUnLockMemory
                 add     esp, 8
-                mov     eax, offset DAT_00186978
-                mov     edx, offset DAT_00187694
+                mov     eax, offset _sosDIGIData_Start
+                mov     edx, offset _sosDIGIData_End
                 sub     edx, eax
                 push    edx
-                mov     eax, offset DAT_00186978
+                mov     eax, offset _sosDIGIData_Start
                 push    eax
                 call    _sosDRVUnLockMemory
                 add     esp, 8
-                mov     eax, offset DAT_00187814
-                mov     edx, offset DAT_00188848
+                mov     eax, offset _sosDIGIData1_Start
+                mov     edx, offset _sosDIGIData1_End
                 sub     edx, eax
                 push    edx
-                mov     eax, offset DAT_00187814
+                mov     eax, offset _sosDIGIData1_Start
                 push    eax
                 call    _sosDRVUnLockMemory
                 add     esp, 8
@@ -543,8 +543,8 @@ sosDIGIInitSystem: push    ebx
                 mov     ebp, esp
                 db      81h,0ech,4,0,0,0   ; sub esp, 4
                 call    sosDIGILockMemory
-                mov     dword ptr [DAT_00168ab4], 1
-                mov     dword ptr [DAT_00187690], 0
+                mov     dword ptr [_wSOSSystemInitialized], 1
+                mov     dword ptr [_wSOSTimerEntered], 0
                 cmp     dword ptr [ebp+14h], 0
                 jne     short Lb5db3
                 cmp     word ptr [ebp+18h], 0
@@ -554,14 +554,14 @@ Lb5db3:         xor     eax, eax
                 push    eax
                 push    dword ptr [ebp+14h]
                 db      8ch,0d8h   ; mov eax, ds
-                mov     edx, offset DAT_00187492
+                mov     edx, offset _pSOSDriverPath
                 and     eax, 0ffffh
                 push    eax
                 push    edx
                 call    crt_fstrcpy
                 add     esp, 10h
                 jmp     short Lb5ddc
-Lb5dd5:         mov     byte ptr [DAT_00187492], 0
+Lb5dd5:         mov     byte ptr [_pSOSDriverPath], 0
 Lb5ddc:         mov     dword ptr [ebp-4], 0
                 mov     eax, dword ptr [ebp-4]
                 mov     esp, ebp
@@ -579,7 +579,7 @@ sosDIGIUnInitSystem: push    ebx
                 mov     ebp, esp
                 db      81h,0ech,4,0,0,0   ; sub esp, 4
                 call    sosDIGIUnLockMemory
-                mov     dword ptr [DAT_00168ab4], 0
+                mov     dword ptr [_wSOSSystemInitialized], 0
                 mov     dword ptr [ebp-4], 0
                 mov     eax, dword ptr [ebp-4]
                 mov     esp, ebp
@@ -629,7 +629,7 @@ Lb5e94:         inc     dword ptr [ebp-28h]
                 jmp     short Lb5e8c
 Lb5e99:         mov     eax, dword ptr [ebp-28h]
                 shl     eax, 2
-                cmp     dword ptr [eax+DAT_00186f1c], 0
+                cmp     dword ptr [eax+_wSOSBufferAllocated], 0
                 jne     short Lb5eb0
                 mov     eax, dword ptr [ebp-28h]
                 mov     dword ptr [ebp-2ch], eax
@@ -642,7 +642,7 @@ Lb5eb2:         cmp     dword ptr [ebp-2ch], 6
 Lb5ec4:         mov     edx, dword ptr [ebp-2ch]
                 shl     edx, 2
                 mov     eax, dword ptr [ebp+14h]
-                mov     dword ptr [edx+DAT_00186f1c], eax
+                mov     dword ptr [edx+_wSOSBufferAllocated], eax
                 lgs     eax, dword ptr [ebp+20h]
                 cmp     dword ptr gs:[eax+24h], 0
                 jne     short Lb5eea
@@ -663,18 +663,18 @@ Lb5eea:         lgs     eax, dword ptr [ebp+20h]
                 mov     dword ptr [ebp-48h], eax
                 db      6bh,55h,0d4h,6   ; imul edx, dword ptr [ebp - 0x2c], 6
                 mov     eax, dword ptr [ebp-64h]
-                mov     word ptr [edx+DAT_00186980], ax
+                mov     word ptr [edx+_lpSOSDriver_selector], ax
                 mov     eax, dword ptr [ebp-68h]
-                mov     dword ptr [edx+DAT_0018697c], eax
+                mov     dword ptr [edx+_lpSOSDriver], eax
                 db      6bh,55h,0d4h,6   ; imul edx, dword ptr [ebp - 0x2c], 6
                 mov     eax, dword ptr [ebp-44h]
-                mov     word ptr [edx+DAT_0018699e], ax
+                mov     word ptr [edx+_lpSOSDriverCS_selector], ax
                 mov     eax, dword ptr [ebp-48h]
-                mov     dword ptr [edx+DAT_0018699a], eax
+                mov     dword ptr [edx+_lpSOSDriverCS], eax
                 jmp     Lb5ff1
 Lb5f4d:         mov     eax, dword ptr [ebp-2ch]
                 shl     eax, 2
-                mov     edx, offset DAT_00186a1c
+                mov     edx, offset _wSOSDriverLinear
                 add     eax, edx
                 push    eax
                 db      8ch,0d0h   ; mov eax, ss
@@ -711,16 +711,16 @@ Lb5f95:         mov     eax, dword ptr [ebp-64h]
                 mov     dword ptr gs:[edx+2ch], eax
                 db      6bh,55h,0d4h,6   ; imul edx, dword ptr [ebp - 0x2c], 6
                 mov     eax, dword ptr [ebp-64h]
-                mov     word ptr [edx+DAT_00186980], ax
+                mov     word ptr [edx+_lpSOSDriver_selector], ax
                 mov     eax, dword ptr [ebp-68h]
-                mov     dword ptr [edx+DAT_0018697c], eax
+                mov     dword ptr [edx+_lpSOSDriver], eax
                 db      6bh,55h,0d4h,6   ; imul edx, dword ptr [ebp - 0x2c], 6
                 mov     eax, dword ptr [ebp-44h]
-                mov     word ptr [edx+DAT_0018699e], ax
+                mov     word ptr [edx+_lpSOSDriverCS_selector], ax
                 mov     eax, dword ptr [ebp-48h]
-                mov     dword ptr [edx+DAT_0018699a], eax
+                mov     dword ptr [edx+_lpSOSDriverCS], eax
 Lb5ff1:         db      6bh,55h,0d4h,6ch   ; imul edx, dword ptr [ebp - 0x2c], 0x6c
-                mov     eax, offset DAT_00186f34
+                mov     eax, offset _sSOSDriverCaps
                 add     edx, eax
                 db      8ch,0d8h   ; mov eax, ds
                 and     eax, 0ffffh
@@ -737,22 +737,22 @@ Lb5ff1:         db      6bh,55h,0d4h,6ch   ; imul edx, dword ptr [ebp - 0x2c], 0
                 jmp     Lb66c8
 Lb6024:         mov     eax, dword ptr [ebp-2ch]
                 shl     eax, 2
-                cmp     dword ptr [eax+DAT_00186f1c], 0e106h
+                cmp     dword ptr [eax+_wSOSBufferAllocated], 0e106h
                 jae     Lb643c
                 mov     edx, dword ptr [ebp-2ch]
                 shl     edx, 2
                 mov     eax, dword ptr [ebp-4]
-                mov     dword ptr [edx+DAT_00186a94], eax
+                mov     dword ptr [edx+_wSOSDMABuffersize], eax
                 cmp     dword ptr [ebp-10h], 0
                 je      Lb6185
                 mov     eax, dword ptr [ebp-2ch]
                 shl     eax, 2
-                mov     dword ptr [eax+DAT_00168aa0], 1
+                mov     dword ptr [eax+_wSOSDMAAllocated], 1
                 mov     word ptr [ebp-54h], 0
                 mov     dword ptr [ebp-58h], 0
                 mov     eax, dword ptr [ebp-2ch]
                 shl     eax, 2
-                mov     ecx, offset DAT_00186ada
+                mov     ecx, offset _wSOSDMABufferHandle
                 add     eax, ecx
                 push    eax
                 lea     eax, [ebp-3ch]
@@ -775,7 +775,7 @@ Lb6024:         mov     eax, dword ptr [ebp-2ch]
                 add     esp, 4
                 mov     eax, dword ptr [ebp-2ch]
                 shl     eax, 2
-                mov     dword ptr [eax+DAT_00186f1c], 0
+                mov     dword ptr [eax+_wSOSBufferAllocated], 0
                 mov     dword ptr [ebp-20h], 5
                 jmp     Lb66c8
 Lb60d0:         push    dword ptr [ebp-4]
@@ -787,14 +787,14 @@ Lb60d0:         push    dword ptr [ebp-4]
                 add     esp, 0ch
                 db      6bh,55h,0d4h,6   ; imul edx, dword ptr [ebp - 0x2c], 6
                 mov     eax, dword ptr [ebp-5ch]
-                mov     word ptr [edx+DAT_00186aac], ax
+                mov     word ptr [edx+_lpSOSDMABuffer_selector], ax
                 mov     eax, dword ptr [ebp-60h]
-                mov     dword ptr [edx+DAT_00186aa8], eax
+                mov     dword ptr [edx+_lpSOSDMABuffer], eax
                 db      6bh,45h,0d4h,6ch   ; imul eax, dword ptr [ebp - 0x2c], 0x6c
-                cmp     dword ptr [eax+DAT_00186f58], 8
+                cmp     dword ptr [eax+_sSOSDriverCaps_wBitsPerSample], 8
                 jne     short Lb6160
                 db      6bh,45h,0d4h,6ch   ; imul eax, dword ptr [ebp - 0x2c], 0x6c
-                test    byte ptr [eax+DAT_00186f71], 80h
+                test    byte ptr [eax+_sSOSDriverCaps_wFlags_high], 80h
                 je      short Lb613b
                 mov     dword ptr [ebp-40h], 0
 Lb611d:         mov     eax, dword ptr [ebp-40h]
@@ -834,15 +834,15 @@ Lb6176:         lgs     eax, dword ptr [ebp-60h]
 Lb6183:         jmp     short Lb61b7
 Lb6185:         db      6bh,55h,0d4h,6   ; imul edx, dword ptr [ebp - 0x2c], 6
                 mov     eax, dword ptr [ebp-5ch]
-                mov     word ptr [edx+DAT_00186aac], ax
+                mov     word ptr [edx+_lpSOSDMABuffer_selector], ax
                 mov     eax, dword ptr [ebp-60h]
-                mov     dword ptr [edx+DAT_00186aa8], eax
+                mov     dword ptr [edx+_lpSOSDMABuffer], eax
                 lgs     eax, dword ptr [ebp+20h]
                 mov     eax, dword ptr gs:[eax+48h]
                 mov     dword ptr [ebp-3ch], eax
                 mov     eax, dword ptr [ebp-2ch]
                 shl     eax, 2
-                mov     dword ptr [eax+DAT_00168aa0], 0
+                mov     dword ptr [eax+_wSOSDMAAllocated], 0
 Lb61b7:         mov     eax, dword ptr [ebp-5ch]
                 lgs     edx, dword ptr [ebp+20h]
                 mov     word ptr gs:[edx+8], ax
@@ -863,7 +863,7 @@ Lb61b7:         mov     eax, dword ptr [ebp-5ch]
                 je      short Lb6252
                 mov     edx, dword ptr [ebp-2ch]
                 shl     edx, 2
-                mov     eax, offset DAT_00186a30
+                mov     eax, offset _wSOSTimerLinear
                 add     eax, edx
                 push    eax
                 db      8ch,0d0h   ; mov eax, ss
@@ -890,7 +890,7 @@ Lb61b7:         mov     eax, dword ptr [ebp-5ch]
 Lb6250:         jmp     short Lb62a1
 Lb6252:         mov     eax, dword ptr [ebp-2ch]
                 shl     eax, 2
-                mov     edx, offset DAT_00186a30
+                mov     edx, offset _wSOSTimerLinear
                 add     eax, edx
                 push    eax
                 db      8ch,0d0h   ; mov eax, ss
@@ -905,7 +905,7 @@ Lb6252:         mov     eax, dword ptr [ebp-2ch]
                 push    edx
                 push    dword ptr [ebp-2ch]
                 db      6bh,45h,0d4h,6ch   ; imul eax, dword ptr [ebp - 0x2c], 0x6c
-                push    dword ptr [eax+DAT_00186f9c]
+                push    dword ptr [eax+_sSOSDriverCaps_wTimerID]
                 call    sosDIGILoadTimer
                 add     esp, 1ch
                 mov     dword ptr [ebp-30h], eax
@@ -928,7 +928,7 @@ Lb62a3:         lgs     eax, dword ptr [ebp+20h]
                 mov     eax, dword ptr gs:[eax+3ch]
                 mov     dword ptr [ebp-50h], eax
 Lb62d3:         db      6bh,45h,0d4h,6ch   ; imul eax, dword ptr [ebp - 0x2c], 0x6c
-                test    byte ptr [eax+DAT_00186f71], 2
+                test    byte ptr [eax+_sSOSDriverCaps_wFlags_high], 2
                 je      short Lb6310
                 xor     eax, eax
                 mov     ax, word ptr [ebp-64h]
@@ -962,25 +962,25 @@ Lb6310:         mov     eax, dword ptr [ebp-74h]
                 mov     dword ptr gs:[edx+3ch], eax
                 db      6bh,55h,0d4h,6   ; imul edx, dword ptr [ebp - 0x2c], 6
                 mov     eax, dword ptr [ebp-74h]
-                mov     word ptr [edx+DAT_001869bc], ax
+                mov     word ptr [edx+_lpSOSTimer_selector], ax
                 mov     eax, dword ptr [ebp-78h]
-                mov     dword ptr [edx+DAT_001869b8], eax
+                mov     dword ptr [edx+_lpSOSTimer], eax
                 db      6bh,55h,0d4h,6   ; imul edx, dword ptr [ebp - 0x2c], 6
                 mov     eax, dword ptr [ebp-4ch]
-                mov     word ptr [edx+DAT_001869da], ax
+                mov     word ptr [edx+_lpSOSTimerCS_selector], ax
                 mov     eax, dword ptr [ebp-50h]
-                mov     dword ptr [edx+DAT_001869d6], eax
+                mov     dword ptr [edx+_lpSOSTimerCS], eax
                 mov     eax, dword ptr [ebp-2ch]
                 shl     eax, 2
-                mov     dword ptr [eax+DAT_00186a58], 1
+                mov     dword ptr [eax+_wSOSTimerLoaded], 1
                 lgs     eax, dword ptr [ebp+18h]
                 mov     eax, dword ptr gs:[eax+8]
                 mov     dword ptr [ebp-0ch], eax
                 mov     eax, dword ptr [ebp-0ch]
                 shl     eax, 2
-                mov     eax, dword ptr [eax+DAT_001871bc]
+                mov     eax, dword ptr [eax+_wSOSDMAPortList]
                 mov     dword ptr [ebp-0ch], eax
-                mov     eax, offset DAT_00211804
+                mov     eax, offset _sSOSFillInfo_lpFillHandler
                 push    eax
                 push    dword ptr [ebp-2ch]
                 push    dword ptr [ebp-0ch]
@@ -1000,36 +1000,36 @@ Lb6310:         mov     eax, dword ptr [ebp-74h]
                 call    _sosDRVGetFillInfo
                 add     esp, 28h
                 db      6bh,45h,0d4h,6   ; imul eax, dword ptr [ebp - 0x2c], 6
-                mov     dx, word ptr [DAT_00211808]
-                mov     ebx, dword ptr [DAT_00211804]
-                mov     word ptr [eax+DAT_00186b06], dx
-                mov     dword ptr [eax+DAT_00186b02], ebx
+                mov     dx, word ptr [_sSOSFillInfo_lpFillHandler_selector]
+                mov     ebx, dword ptr [_sSOSFillInfo_lpFillHandler]
+                mov     word ptr [eax+_lpSOSFillHandler_selector], dx
+                mov     dword ptr [eax+_lpSOSFillHandler], ebx
                 db      6bh,45h,0d4h,6   ; imul eax, dword ptr [ebp - 0x2c], 6
-                mov     dx, word ptr [DAT_00211810]
-                mov     ebx, dword ptr [DAT_0021180c]
-                mov     word ptr [eax+DAT_00186f02], dx
-                mov     dword ptr [eax+DAT_00186efe], ebx
-                mov     ax, word ptr [DAT_00211818]
+                mov     dx, word ptr [_sSOSFillInfo_lpDMAFillCount_selector]
+                mov     ebx, dword ptr [_sSOSFillInfo_lpDMAFillCount]
+                mov     word ptr [eax+_lpSOSDMAFillCount_selector], dx
+                mov     dword ptr [eax+_lpSOSDMAFillCount], ebx
+                mov     ax, word ptr [_sSOSFillInfo_lpSampleList_selector]
                 mov     word ptr [ebp-6ch], ax
-                mov     eax, dword ptr [DAT_00211814]
+                mov     eax, dword ptr [_sSOSFillInfo_lpSampleList]
                 mov     dword ptr [ebp-70h], eax
                 xor     eax, eax
                 mov     ax, word ptr [ebp-6ch]
                 push    eax
                 push    dword ptr [ebp-70h]
                 db      69h,45h,0d4h,0c0h,0,0,0   ; imul eax, dword ptr [ebp - 0x2c], 0xc0
-                mov     edx, offset DAT_00186b20
+                mov     edx, offset _lpSOSSampleList
                 add     eax, edx
                 push    eax
                 call    _sosFillSampleStructs
                 add     esp, 0ch
                 jmp     short Lb6453
 Lb643c:         db      6bh,45h,0d4h,6   ; imul eax, dword ptr [ebp - 0x2c], 6
-                mov     word ptr [eax+DAT_00186b06], 0
-                mov     dword ptr [eax+DAT_00186b02], 0
+                mov     word ptr [eax+_lpSOSFillHandler_selector], 0
+                mov     dword ptr [eax+_lpSOSFillHandler], 0
 Lb6453:         db      6bh,45h,0d4h,6   ; imul eax, dword ptr [ebp - 0x2c], 6
-                mov     dx, word ptr [eax+DAT_00186b06]
-                mov     ebx, dword ptr [eax+DAT_00186b02]
+                mov     dx, word ptr [eax+_lpSOSFillHandler_selector]
+                mov     ebx, dword ptr [eax+_lpSOSFillHandler]
                 lgs     eax, dword ptr [ebp+20h]
                 mov     word ptr gs:[eax+20h], dx
                 lgs     eax, dword ptr [ebp+20h]
@@ -1041,7 +1041,7 @@ Lb6453:         db      6bh,45h,0d4h,6   ; imul eax, dword ptr [ebp - 0x2c], 6
                 mov     ebx, dword ptr [ebp-2ch]
                 shl     ebx, 2
                 mov     eax, dword ptr [ebp-3ch]
-                mov     dword ptr [ebx+DAT_00186ac6], eax
+                mov     dword ptr [ebx+_dwSOSDMABufferPhysical], eax
                 lgs     eax, dword ptr [ebp+18h]
                 mov     eax, dword ptr gs:[eax]
                 mov     dword ptr [ebp-34h], eax
@@ -1056,7 +1056,7 @@ Lb6453:         db      6bh,45h,0d4h,6   ; imul eax, dword ptr [ebp - 0x2c], 6
                 mov     dword ptr [ebp-38h], eax
                 mov     al, byte ptr [ebp-0ch]
                 mov     edx, dword ptr [ebp-2ch]
-                mov     byte ptr [edx+DAT_001871dc], al
+                mov     byte ptr [edx+_bSOSDMAChannel], al
                 push    dword ptr [ebp-38h]
                 push    dword ptr [ebp-1ch]
                 push    dword ptr [ebp-18h]
@@ -1096,7 +1096,7 @@ Lb6453:         db      6bh,45h,0d4h,6   ; imul eax, dword ptr [ebp - 0x2c], 6
                 add     esp, 14h
                 mov     eax, dword ptr [ebp-2ch]
                 shl     eax, 2
-                mov     eax, dword ptr [eax+DAT_00186ac6]
+                mov     eax, dword ptr [eax+_dwSOSDMABufferPhysical]
                 mov     dword ptr [ebp-3ch], eax
                 push    dword ptr [ebp-4]
                 push    dword ptr [ebp-3ch]
@@ -1112,75 +1112,75 @@ Lb6453:         db      6bh,45h,0d4h,6   ; imul eax, dword ptr [ebp - 0x2c], 6
                 add     esp, 18h
                 mov     eax, dword ptr [ebp-2ch]
                 shl     eax, 2
-                mov     dword ptr [eax+DAT_00186a44], 1
+                mov     dword ptr [eax+_wSOSDriverLoaded], 1
                 mov     eax, dword ptr [ebp-2ch]
                 shl     eax, 2
-                mov     dword ptr [eax+DAT_00186a6c], 1
+                mov     dword ptr [eax+_wSOSDriverInitialized], 1
                 db      6bh,45h,0d4h,4ch   ; imul eax, dword ptr [ebp - 0x2c], 0x4c
                 lgs     ebx, dword ptr [ebp+20h]
                 mov     ebx, dword ptr gs:[ebx]
-                mov     dword ptr [eax+DAT_001871e1], ebx
+                mov     dword ptr [eax+_sSOSDIGIInitDriver], ebx
                 db      6bh,45h,0d4h,4ch   ; imul eax, dword ptr [ebp - 0x2c], 0x4c
                 lgs     edx, dword ptr [ebp+20h]
                 mov     dx, word ptr gs:[edx+8]
                 lgs     ebx, dword ptr [ebp+20h]
                 mov     ebx, dword ptr gs:[ebx+4]
-                mov     word ptr [eax+DAT_001871e9], dx
-                mov     dword ptr [eax+DAT_001871e5], ebx
+                mov     word ptr [eax+_sSOSDIGIInitDriver_lpBuffer_selector], dx
+                mov     dword ptr [eax+_sSOSDIGIInitDriver_lpBuffer], ebx
                 db      6bh,45h,0d4h,4ch   ; imul eax, dword ptr [ebp - 0x2c], 0x4c
                 lgs     ebx, dword ptr [ebp+20h]
                 mov     ebx, dword ptr gs:[ebx+0ch]
-                mov     dword ptr [eax+DAT_001871ed], ebx
+                mov     dword ptr [eax+_sSOSDIGIInitDriver_wAllocateBuffer], ebx
                 db      6bh,45h,0d4h,4ch   ; imul eax, dword ptr [ebp - 0x2c], 0x4c
                 lgs     ebx, dword ptr [ebp+20h]
                 mov     ebx, dword ptr gs:[ebx+10h]
-                mov     dword ptr [eax+DAT_001871f1], ebx
+                mov     dword ptr [eax+_sSOSDIGIInitDriver_wSampleRate], ebx
                 db      6bh,5dh,0d4h,4ch   ; imul ebx, dword ptr [ebp - 0x2c], 0x4c
                 mov     eax, dword ptr [ebp+14h]
-                mov     dword ptr [ebx+DAT_001871f5], eax
+                mov     dword ptr [ebx+_sSOSDIGIInitDriver_wParam], eax
                 db      6bh,45h,0d4h,4ch   ; imul eax, dword ptr [ebp - 0x2c], 0x4c
                 lgs     ebx, dword ptr [ebp+20h]
                 mov     ebx, dword ptr gs:[ebx+18h]
-                mov     dword ptr [eax+DAT_001871f9], ebx
+                mov     dword ptr [eax+_sSOSDIGIInitDriver_dwParam], ebx
                 db      6bh,45h,0d4h,4ch   ; imul eax, dword ptr [ebp - 0x2c], 0x4c
                 lgs     edx, dword ptr [ebp+20h]
                 mov     dx, word ptr gs:[edx+20h]
                 lgs     ebx, dword ptr [ebp+20h]
                 mov     ebx, dword ptr gs:[ebx+1ch]
-                mov     word ptr [eax+DAT_00187201], dx
-                mov     dword ptr [eax+DAT_001871fd], ebx
+                mov     word ptr [eax+_sSOSDIGIInitDriver_lpFillHandler_selector], dx
+                mov     dword ptr [eax+_sSOSDIGIInitDriver_lpFillHandler], ebx
                 db      6bh,45h,0d4h,4ch   ; imul eax, dword ptr [ebp - 0x2c], 0x4c
                 lgs     edx, dword ptr [ebp+20h]
                 mov     dx, word ptr gs:[edx+28h]
                 lgs     ebx, dword ptr [ebp+20h]
                 mov     ebx, dword ptr gs:[ebx+24h]
-                mov     word ptr [eax+DAT_00187209], dx
-                mov     dword ptr [eax+DAT_00187205], ebx
+                mov     word ptr [eax+_sSOSDIGIInitDriver_lpDriverMemory_selector], dx
+                mov     dword ptr [eax+_sSOSDIGIInitDriver_lpDriverMemory], ebx
                 db      6bh,45h,0d4h,4ch   ; imul eax, dword ptr [ebp - 0x2c], 0x4c
                 lgs     edx, dword ptr [ebp+20h]
                 mov     dx, word ptr gs:[edx+38h]
                 lgs     ebx, dword ptr [ebp+20h]
                 mov     ebx, dword ptr gs:[ebx+34h]
-                mov     word ptr [eax+DAT_00187219], dx
-                mov     dword ptr [eax+DAT_00187215], ebx
+                mov     word ptr [eax+_sSOSDIGIInitDriver_lpTimerMemory_selector], dx
+                mov     dword ptr [eax+_sSOSDIGIInitDriver_lpTimerMemory], ebx
                 db      6bh,45h,0d4h,4ch   ; imul eax, dword ptr [ebp - 0x2c], 0x4c
                 lgs     edx, dword ptr [ebp+20h]
                 mov     dx, word ptr gs:[edx+30h]
                 lgs     ebx, dword ptr [ebp+20h]
                 mov     ebx, dword ptr gs:[ebx+2ch]
-                mov     word ptr [eax+DAT_00187211], dx
-                mov     dword ptr [eax+DAT_0018720d], ebx
+                mov     word ptr [eax+_sSOSDIGIInitDriver_lpDriverMemoryCS_selector], dx
+                mov     dword ptr [eax+_sSOSDIGIInitDriver_lpDriverMemoryCS], ebx
                 db      6bh,45h,0d4h,4ch   ; imul eax, dword ptr [ebp - 0x2c], 0x4c
                 lgs     edx, dword ptr [ebp+20h]
                 mov     dx, word ptr gs:[edx+40h]
                 lgs     ebx, dword ptr [ebp+20h]
                 mov     ebx, dword ptr gs:[ebx+3ch]
-                mov     word ptr [eax+DAT_00187221], dx
-                mov     dword ptr [eax+DAT_0018721d], ebx
+                mov     word ptr [eax+_sSOSDIGIInitDriver_lpTimerMemoryCS_selector], dx
+                mov     dword ptr [eax+_sSOSDIGIInitDriver_lpTimerMemoryCS], ebx
                 db      6bh,5dh,0d4h,4ch   ; imul ebx, dword ptr [ebp - 0x2c], 0x4c
                 lgs     eax, dword ptr [ebp+20h]
                 mov     eax, dword ptr gs:[eax+44h]
-                mov     dword ptr [ebx+DAT_00187225], eax
+                mov     dword ptr [ebx+_sSOSDIGIInitDriver_wTimerID], eax
                 mov     eax, dword ptr [ebp-2ch]
                 lgs     ebx, dword ptr [ebp+28h]
                 mov     dword ptr gs:[ebx], eax
@@ -1202,32 +1202,32 @@ sosDIGIUnInitDriver: push    ebx
                 db      81h,0ech,1ch,0,0,0   ; sub esp, 0x1c
                 mov     eax, dword ptr [ebp+14h]
                 shl     eax, 2
-                cmp     dword ptr [eax+DAT_00186a44], 0
+                cmp     dword ptr [eax+_wSOSDriverLoaded], 0
                 jne     short Lb66f9
                 mov     dword ptr [ebp-4], 1
                 jmp     Lb690d
 Lb66f9:         mov     eax, dword ptr [ebp+14h]
                 shl     eax, 2
-                mov     dword ptr [eax+DAT_00186a6c], 0
+                mov     dword ptr [eax+_wSOSDriverInitialized], 0
                 mov     eax, dword ptr [ebp+14h]
                 shl     eax, 2
-                cmp     dword ptr [eax+DAT_00186aee], 0e106h
+                cmp     dword ptr [eax+_wSOSDriverID], 0e106h
                 jae     Lb67d8
                 mov     eax, dword ptr [ebp+14h]
                 shl     eax, 2
-                cmp     dword ptr [eax+DAT_00168aa0], 0
+                cmp     dword ptr [eax+_wSOSDMAAllocated], 0
                 je      short Lb6734
                 cmp     dword ptr [ebp+18h], 0
                 jne     short Lb6739
 Lb6734:         jmp     Lb67d8
 Lb6739:         db      6bh,55h,14h,6   ; imul edx, dword ptr [ebp + 0x14], 6
-                mov     ax, word ptr [edx+DAT_00186aac]
+                mov     ax, word ptr [edx+_lpSOSDMABuffer_selector]
                 mov     word ptr [ebp-8], ax
-                mov     eax, dword ptr [edx+DAT_00186aa8]
+                mov     eax, dword ptr [edx+_lpSOSDMABuffer]
                 mov     dword ptr [ebp-0ch], eax
                 mov     eax, dword ptr [ebp+14h]
                 shl     eax, 2
-                push    dword ptr [eax+DAT_00186a94]
+                push    dword ptr [eax+_wSOSDMABuffersize]
                 xor     eax, eax
                 mov     ax, word ptr [ebp-8]
                 push    eax
@@ -1240,10 +1240,10 @@ Lb6739:         db      6bh,55h,14h,6   ; imul edx, dword ptr [ebp + 0x14], 6
                 jne     short Lb67b0
                 mov     ebx, dword ptr [ebp+14h]
                 shl     ebx, 2
-                push    dword ptr [ebx+DAT_00186ac6]
+                push    dword ptr [ebx+_dwSOSDMABufferPhysical]
                 mov     ebx, dword ptr [ebp+14h]
                 shl     ebx, 2
-                push    dword ptr [ebx+DAT_00186ada]
+                push    dword ptr [ebx+_wSOSDMABufferHandle]
                 mov     eax, dword ptr [ebp-8]
                 mov     ebx, dword ptr [ebp-0ch]
                 mov     edx, eax
@@ -1265,16 +1265,16 @@ Lb67b0:         mov     eax, dword ptr [ebp-8]
                 add     esp, 4
 Lb67c8:         mov     eax, dword ptr [ebp+14h]
                 shl     eax, 2
-                mov     dword ptr [eax+DAT_00168aa0], 0
+                mov     dword ptr [eax+_wSOSDMAAllocated], 0
 Lb67d8:         db      6bh,55h,14h,6   ; imul edx, dword ptr [ebp + 0x14], 6
-                mov     ax, word ptr [edx+DAT_00186980]
+                mov     ax, word ptr [edx+_lpSOSDriver_selector]
                 mov     word ptr [ebp-10h], ax
-                mov     eax, dword ptr [edx+DAT_0018697c]
+                mov     eax, dword ptr [edx+_lpSOSDriver]
                 mov     dword ptr [ebp-14h], eax
                 db      6bh,55h,14h,6   ; imul edx, dword ptr [ebp + 0x14], 6
-                mov     ax, word ptr [edx+DAT_0018699e]
+                mov     ax, word ptr [edx+_lpSOSDriverCS_selector]
                 mov     word ptr [ebp-18h], ax
-                mov     eax, dword ptr [edx+DAT_0018699a]
+                mov     eax, dword ptr [edx+_lpSOSDriverCS]
                 mov     dword ptr [ebp-1ch], eax
                 xor     eax, eax
                 mov     ax, word ptr [ebp-10h]
@@ -1297,7 +1297,7 @@ Lb67d8:         db      6bh,55h,14h,6   ; imul edx, dword ptr [ebp + 0x14], 6
                 call    _sosDRVUnInit
                 add     esp, 10h
                 mov     eax, dword ptr [ebp+14h]
-                mov     al, byte ptr [eax+DAT_001871dc]
+                mov     al, byte ptr [eax+_bSOSDMAChannel]
                 and     eax, 0ffh
                 push    eax
                 call    _sosDIGIUnInitForWindows
@@ -1311,26 +1311,26 @@ Lb67d8:         db      6bh,55h,14h,6   ; imul edx, dword ptr [ebp + 0x14], 6
                 call    sosDIGIUnLoadTimer
                 add     esp, 4
 Lb6873:         db      6bh,45h,14h,6   ; imul eax, dword ptr [ebp + 0x14], 6
-                mov     word ptr [eax+DAT_00186980], 0
-                mov     dword ptr [eax+DAT_0018697c], 0
+                mov     word ptr [eax+_lpSOSDriver_selector], 0
+                mov     dword ptr [eax+_lpSOSDriver], 0
                 db      6bh,45h,14h,6   ; imul eax, dword ptr [ebp + 0x14], 6
-                mov     word ptr [eax+DAT_0018699e], 0
-                mov     dword ptr [eax+DAT_0018699a], 0
+                mov     word ptr [eax+_lpSOSDriverCS_selector], 0
+                mov     dword ptr [eax+_lpSOSDriverCS], 0
                 db      6bh,45h,14h,6   ; imul eax, dword ptr [ebp + 0x14], 6
-                mov     word ptr [eax+DAT_00186b06], 0
-                mov     dword ptr [eax+DAT_00186b02], 0
+                mov     word ptr [eax+_lpSOSFillHandler_selector], 0
+                mov     dword ptr [eax+_lpSOSFillHandler], 0
                 db      6bh,45h,14h,6   ; imul eax, dword ptr [ebp + 0x14], 6
-                mov     word ptr [eax+DAT_001869bc], 0
-                mov     dword ptr [eax+DAT_001869b8], 0
+                mov     word ptr [eax+_lpSOSTimer_selector], 0
+                mov     dword ptr [eax+_lpSOSTimer], 0
                 db      6bh,45h,14h,6   ; imul eax, dword ptr [ebp + 0x14], 6
-                mov     word ptr [eax+DAT_001869da], 0
-                mov     dword ptr [eax+DAT_001869d6], 0
+                mov     word ptr [eax+_lpSOSTimerCS_selector], 0
+                mov     dword ptr [eax+_lpSOSTimerCS], 0
                 mov     eax, dword ptr [ebp+14h]
                 shl     eax, 2
-                mov     dword ptr [eax+DAT_00186f1c], 0
+                mov     dword ptr [eax+_wSOSBufferAllocated], 0
                 mov     eax, dword ptr [ebp+14h]
                 shl     eax, 2
-                mov     dword ptr [eax+DAT_00186a44], 0
+                mov     dword ptr [eax+_wSOSDriverLoaded], 0
                 mov     dword ptr [ebp-4], 0
 Lb690d:         mov     eax, dword ptr [ebp-4]
                 mov     esp, ebp
@@ -1466,7 +1466,7 @@ Lb6a56:         xor     edx, edx
                 push    eax
                 push    dword ptr [ebp-20h]
                 db      8ch,0d8h   ; mov eax, ds
-                mov     edx, offset DAT_00211824
+                mov     edx, offset _sSOSVDSInfo
                 and     eax, 0ffffh
                 push    eax
                 push    edx
@@ -1478,12 +1478,12 @@ Lb6a56:         xor     edx, edx
                 add     esp, 8
                 cmp     dword ptr [ebp-14h], 0
                 jne     short Lb6af5
-                and     word ptr [DAT_00211830], 0f000h
-                push    dword ptr [DAT_00211830]
+                and     word ptr [_sSOSVDSInfo_physical], 0f000h
+                push    dword ptr [_sSOSVDSInfo_physical]
                 call    _sosDRVMakeDMASelector
                 add     esp, 4
                 mov     dword ptr [ebp-0ch], eax
-                mov     eax, dword ptr [DAT_00211830]
+                mov     eax, dword ptr [_sSOSVDSInfo_physical]
                 mov     dword ptr [ebp-10h], eax
                 xor     edx, edx
                 mov     eax, dword ptr [ebp-0ch]
@@ -1528,7 +1528,7 @@ sosFreeVDSPage: push    ebx
                 mov     dword ptr [ebp-10h], edx
                 push    10h
                 db      8ch,0d8h   ; mov eax, ds
-                mov     edx, offset DAT_00211824
+                mov     edx, offset _sSOSVDSInfo
                 and     eax, 0ffffh
                 push    eax
                 push    edx
@@ -1586,22 +1586,22 @@ sosDIGIGetDeviceCaps: push    ebx
                 mov     ebp, esp
                 db      81h,0ech,14h,0,0,0   ; sub esp, 0x14
                 db      6bh,45h,14h,6   ; imul eax, dword ptr [ebp + 0x14], 6
-                cmp     dword ptr [eax+DAT_0018697c], 0
+                cmp     dword ptr [eax+_lpSOSDriver], 0
                 jne     short Lb6bce
-                cmp     word ptr [eax+DAT_00186980], 0
+                cmp     word ptr [eax+_lpSOSDriver_selector], 0
                 jne     short Lb6bce
                 mov     dword ptr [ebp-4], 1
                 db      0e9h   ; jmp 0xb6c43
                 dd      Lb6c43-$-4
 Lb6bce:         db      6bh,55h,14h,6   ; imul edx, dword ptr [ebp + 0x14], 6
-                mov     ax, word ptr [edx+DAT_00186980]
+                mov     ax, word ptr [edx+_lpSOSDriver_selector]
                 mov     word ptr [ebp-10h], ax
-                mov     eax, dword ptr [edx+DAT_0018697c]
+                mov     eax, dword ptr [edx+_lpSOSDriver]
                 mov     dword ptr [ebp-14h], eax
                 db      6bh,55h,14h,6   ; imul edx, dword ptr [ebp + 0x14], 6
-                mov     ax, word ptr [edx+DAT_0018699e]
+                mov     ax, word ptr [edx+_lpSOSDriverCS_selector]
                 mov     word ptr [ebp-8], ax
-                mov     eax, dword ptr [edx+DAT_0018699a]
+                mov     eax, dword ptr [edx+_lpSOSDriverCS]
                 mov     dword ptr [ebp-0ch], eax
                 cmp     dword ptr [ebp+18h], 0
                 jne     short Lb6c0b
@@ -1671,7 +1671,7 @@ sosDIGISampleDone: push    ebx
                 db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,45h,18h,6   ; imul eax, dword ptr [ebp + 0x18], 6
                 add     eax, edx
-                lgs     edx, dword ptr [eax+DAT_00186b20]
+                lgs     edx, dword ptr [eax+_lpSOSSampleList]
                 mov     eax, dword ptr gs:[edx+2eh]
                 db      65h,0c1h,0f8h,10h   ; sar eax, 0x10
                 test    ah, 80h
@@ -1701,7 +1701,7 @@ sosDIGISampleFilling: push    ebx
                 db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,45h,18h,6   ; imul eax, dword ptr [ebp + 0x18], 6
                 add     eax, edx
-                lgs     edx, dword ptr [eax+DAT_00186b20]
+                lgs     edx, dword ptr [eax+_lpSOSSampleList]
                 test    byte ptr gs:[edx+31h], 10h
                 je      short Lb6cfb
                 mov     dword ptr [ebp-4], 0
@@ -1709,7 +1709,7 @@ sosDIGISampleFilling: push    ebx
 Lb6cfb:         db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,45h,18h,6   ; imul eax, dword ptr [ebp + 0x18], 6
                 add     eax, edx
-                lgs     edx, dword ptr [eax+DAT_00186b20]
+                lgs     edx, dword ptr [eax+_lpSOSSampleList]
                 mov     eax, dword ptr gs:[edx+2eh]
                 db      65h,0c1h,0f8h,10h   ; sar eax, 0x10
                 test    ah, 80h

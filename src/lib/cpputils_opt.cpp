@@ -56,7 +56,7 @@ extern undefined1 g_palette_dirty;  /**< DOS 0x1896c4 */
 
 /** Re-entrancy guard toggled by cpputils_load_standard_palette/1499c. [inf] (DOS 0x1896b0) */
 extern undefined4 g_palette_busy;  /**< DOS 0x1896b0 */
-int crt_plib_malloc(...);
+int crt_close(...);
 void cpputils_show_palette(void);
 void cpputils_close_data_file(void);
 
@@ -287,7 +287,7 @@ void cpputils_open_data_file(void)
 void cpputils_close_data_file(void)
 
 {
-  crt_plib_malloc(zipfd);
+  crt_close(zipfd);
   zipfd = -1;
   return;
 }

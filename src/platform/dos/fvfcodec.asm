@@ -113,99 +113,99 @@ cmp_r8 MACRO d, s
         db      3ah, 0c0h + R_&d*8 + R_&s
 ENDM
 
-                EXTRN   DAT_0016d02c:BYTE
-                EXTRN   DAT_0016d030:BYTE
-                EXTRN   DAT_0016d034:BYTE
-                EXTRN   DAT_0016d038:BYTE
-                EXTRN   DAT_0016d03c:BYTE
-                EXTRN   DAT_0016d040:BYTE
-                EXTRN   DAT_0016d044:BYTE
-                EXTRN   DAT_0016d048:BYTE
-                EXTRN   DAT_0016d04c:BYTE
-                EXTRN   DAT_0016d050:BYTE
-                EXTRN   DAT_0016d054:BYTE
-                EXTRN   DAT_0016d25c:BYTE
-                EXTRN   DAT_0016d260:BYTE
-                EXTRN   DAT_0016d264:BYTE
-                EXTRN   DAT_0016d268:BYTE
-                EXTRN   DAT_0016d26c:BYTE
-                EXTRN   DAT_0016d270:BYTE
-                EXTRN   DAT_0016d274:BYTE
-                EXTRN   DAT_0016d278:BYTE
-                EXTRN   DAT_0016d27c:BYTE
-                EXTRN   DAT_0016d280:BYTE
-                EXTRN   DAT_0016d284:BYTE
-                EXTRN   DAT_0016d288:BYTE
-                EXTRN   DAT_0016d28c:BYTE
-                EXTRN   DAT_0016d28e:BYTE
-                EXTRN   DAT_0016d290:BYTE
-                EXTRN   DAT_0016d292:BYTE
-                EXTRN   DAT_0016d294:BYTE
-                EXTRN   DAT_0016d298:BYTE
-                EXTRN   DAT_00171298:BYTE
-                EXTRN   DAT_0017129c:BYTE
-                EXTRN   DAT_001712a0:BYTE
-                EXTRN   DAT_001712a2:BYTE
-                EXTRN   DAT_001712a4:BYTE
-                EXTRN   DAT_001712a6:BYTE
-                EXTRN   DAT_001712a8:BYTE
-                EXTRN   DAT_001712aa:BYTE
-                EXTRN   DAT_001712ac:BYTE
-                EXTRN   DAT_001712ae:BYTE
-                EXTRN   DAT_001712b0:BYTE
-                EXTRN   DAT_001712b2:BYTE
-                EXTRN   DAT_001712b4:BYTE
-                EXTRN   DAT_001712b6:BYTE
-                EXTRN   DAT_001712b8:BYTE
-                EXTRN   DAT_001712ba:BYTE
-                EXTRN   DAT_001712bc:BYTE
-                EXTRN   DAT_0017130c:BYTE
-                EXTRN   DAT_0017130d:BYTE
-                EXTRN   DAT_0017130e:BYTE
-                EXTRN   DAT_0017139c:BYTE
-                EXTRN   DAT_0017139d:BYTE
-                EXTRN   DAT_0017139e:BYTE
-                EXTRN   DAT_0017139f:BYTE
-                EXTRN   DAT_001713a0:BYTE
-                EXTRN   DAT_001713a4:BYTE
-                EXTRN   DAT_001713a6:BYTE
-                EXTRN   DAT_001713a8:BYTE
-                EXTRN   DAT_001713aa:BYTE
-                EXTRN   DAT_001713ac:BYTE
-                EXTRN   DAT_001713b0:BYTE
-                EXTRN   DAT_001713b4:BYTE
-                EXTRN   DAT_001713b8:BYTE
-                EXTRN   DAT_001713bc:BYTE
-                EXTRN   DAT_001713c0:BYTE
-                EXTRN   DAT_00177180:BYTE
-                EXTRN   DAT_0017cf40:BYTE
-                EXTRN   DAT_00184f40:BYTE
-                EXTRN   DAT_00185140:BYTE
-                EXTRN   DAT_00185190:BYTE
-                EXTRN   DAT_00186930:BYTE
-                EXTRN   DAT_0018696c:BYTE
-                EXTRN   DAT_0018696e:BYTE
-                EXTRN   DAT_00186973:BYTE
-                EXTRN   DAT_00186974:BYTE
-                EXTRN   DAT_00186975:BYTE
-                EXTRN   DAT_0018769c:BYTE
-                EXTRN   DAT_001876a0:BYTE
-                EXTRN   DAT_001876a2:BYTE
-                EXTRN   DAT_001876a4:BYTE
-                EXTRN   DAT_001876a6:BYTE
-                EXTRN   DAT_001876a8:BYTE
-                EXTRN   DAT_001876aa:BYTE
-                EXTRN   DAT_001876ab:BYTE
-                EXTRN   DAT_002117f8:BYTE
-                EXTRN   PTR_FUN_00171310:BYTE
-                EXTRN   switchdataD_001868b0:BYTE
+                EXTRN   g_fvd_movie_colors:BYTE
+                EXTRN   g_fvd_flood_queue:BYTE
+                EXTRN   g_fvd_fixed_colors:BYTE
+                EXTRN   g_fvd_movie_color_end:BYTE
+                EXTRN   g_fvd_pass_color_end:BYTE
+                EXTRN   g_fvd_fixed_color_end:BYTE
+                EXTRN   g_fvd_fixed_color_count:BYTE
+                EXTRN   g_fvd_movie_color_first:BYTE
+                EXTRN   g_fvd_movie_color_count:BYTE
+                EXTRN   g_fvd_fixed_color_first:BYTE
+                EXTRN   g_fvd_palette_rgb555:BYTE
+                EXTRN   g_fvd_luma_row_skip:BYTE
+                EXTRN   g_fvd_colour_row_skip:BYTE
+                EXTRN   g_fvd_screen_row_skip:BYTE
+                EXTRN   g_fvd_screen_line_gap:BYTE
+                EXTRN   g_fvd_screen_pixel_bytes:BYTE
+                EXTRN   g_fvd_block_screen_bytes:BYTE
+                EXTRN   g_fvf_blitter_index:BYTE
+                EXTRN   g_fvd_grey_base:BYTE
+                EXTRN   g_fvf_bank_switch:BYTE
+                EXTRN   g_fvd_block_screen_width:BYTE
+                EXTRN   g_fvf_pitch:BYTE
+                EXTRN   g_fvd_split_block_bytes:BYTE
+                EXTRN   g_fvd_block_lines:BYTE
+                EXTRN   g_fvd_movie_line_bytes:BYTE
+                EXTRN   g_fvd_banked:BYTE
+                EXTRN   g_fvd_status_row_skip:BYTE
+                EXTRN   g_fvd_movie_blocks_wide:BYTE
+                EXTRN   g_fvd_split_row:BYTE
+                EXTRN   g_fvd_split_row_pos:BYTE
+                EXTRN   g_fvd_screen_offset:BYTE
+                EXTRN   g_fvd_bank_count:BYTE
+                EXTRN   g_fvd_plan_offset:BYTE
+                EXTRN   g_fvd_plan_rows_left:BYTE
+                EXTRN   g_fvd_plan_line_rest:BYTE
+                EXTRN   g_fvd_banks_left:BYTE
+                EXTRN   g_fvd_block_index:BYTE
+                EXTRN   g_fvd_bank_plan:BYTE
+                EXTRN   g_fvd_bank_plan_head_bytes:BYTE
+                EXTRN   g_fvd_bank_plan_head_lines:BYTE
+                EXTRN   g_fvd_bank_plan_rows:BYTE
+                EXTRN   g_fvd_bank_plan_tail_lines:BYTE
+                EXTRN   g_fvd_bank_plan_tail_bytes:BYTE
+                EXTRN   g_fvd_bank_plan_next:BYTE
+                EXTRN   g_fvd_bank_plan_next_head_bytes:BYTE
+                EXTRN   g_fvd_bank_plan_next_head_lines:BYTE
+                EXTRN   g_fvd_blit_bank:BYTE
+                EXTRN   g_fvd_blit_rows_left:BYTE
+                EXTRN   g_fvd_blit_columns_left:BYTE
+                EXTRN   g_fvd_plane_count:BYTE
+                EXTRN   g_fvd_luma_blocks_wide:BYTE
+                EXTRN   g_fvd_colour_blocks_high:BYTE
+                EXTRN   g_fvd_colour_blocks_wide:BYTE
+                EXTRN   g_fvd_op_byte_a:BYTE
+                EXTRN   g_fvd_component_count:BYTE
+                EXTRN   g_fvd_component:BYTE
+                EXTRN   g_fvd_colour_status_base:BYTE
+                EXTRN   g_fvd_colour_dest_selector:BYTE
+                EXTRN   g_fvd_colour_source_selector:BYTE
+                EXTRN   g_fvd_block_table_end:BYTE
+                EXTRN   g_fvd_op_byte_b:BYTE
+                EXTRN   g_fvd_luma_page:BYTE
+                EXTRN   g_fvd_colour_page:BYTE
+                EXTRN   g_fvd_block_number:BYTE
+                EXTRN   g_fvf_luma_offsets:BYTE
+                EXTRN   g_fvf_block_table:BYTE
+                EXTRN   g_fvd_brightness:BYTE
+                EXTRN   g_fvf_block_status:BYTE
+                EXTRN   g_fvd_colour_block_status:BYTE
+                EXTRN   g_svga16_mode_info:BYTE
+                EXTRN   g_svga16_window_function:BYTE
+                EXTRN   g_svga16_window_function_segment:BYTE
+                EXTRN   g_vesa_win_a_usable:BYTE
+                EXTRN   g_vesa_win_b_usable:BYTE
+                EXTRN   g_vesa_gran_shift:BYTE
+                EXTRN   g_fvd_block_rows:BYTE
+                EXTRN   g_fvd_plane_height:BYTE
+                EXTRN   g_fvd_plane_width:BYTE
+                EXTRN   g_fvd_movie_width:BYTE
+                EXTRN   g_fvd_colour_width:BYTE
+                EXTRN   g_fvd_line_bytes:BYTE
+                EXTRN   g_fvd_luma_blocks_high:BYTE
+                EXTRN   g_fvf_bytes_per_pixel:BYTE
+                EXTRN   g_fvf:BYTE
+                EXTRN   g_fvf_blitters:BYTE
+                EXTRN   g_fvf_opcode_table:BYTE
                 EXTRN   switchdataD_001868d0:BYTE
                 EXTRN   switchdataD_00186910:BYTE
 
-EXTRN DAT_00189744:DWORD
-EXTRN DAT_001897a8:DWORD
-EXTRN DAT_001897b0:DWORD
-EXTRN DAT_001897b4:DWORD
+EXTRN g_fvf_16bit:DWORD
+EXTRN g_fvf_ring:DWORD
+EXTRN g_fvf_ring_write:DWORD
+EXTRN g_fvf_ring_free:DWORD
 
 DGROUP          GROUP   _DATA
 _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
@@ -301,15 +301,15 @@ fvd_make_color_lookup_table: push    ebp
                 push    edi
                 push    es
                 mov     eax, dword ptr [ebp+8]
-                mov     dword ptr [DAT_0016d02c], eax
+                mov     dword ptr [g_fvd_movie_colors], eax
                 mov     eax, dword ptr [ebp+0ch]
-                mov     dword ptr [DAT_0016d048], eax
-                mov     edi, dword ptr [DAT_002117f8]
+                mov     dword ptr [g_fvd_movie_color_first], eax
+                mov     edi, dword ptr [g_fvf]
                 mov     eax, dword ptr [edi+1ch]
                 db      8eh,40h,0ah   ; mov es, word ptr [eax + 0xa]
                 mov     eax, dword ptr [edi+8]
                 mov     eax, dword ptr [eax]
-                mov     dword ptr [DAT_0016d030], eax
+                mov     dword ptr [g_fvd_flood_queue], eax
                 cld
                 mov     ecx, 2000h
                 mov     eax, 0ffffffffh
@@ -349,28 +349,28 @@ Le394e:         mov     byte ptr es:[edi], al
                 add     edi, 20h
                 cmp     edi, 8000h
                 jb      short Le394e
-                mov     ebp, dword ptr [DAT_0016d044]
+                mov     ebp, dword ptr [g_fvd_fixed_color_count]
                 mov_r   eax, ebp
-                mov     ecx, dword ptr [DAT_0016d050]
+                mov     ecx, dword ptr [g_fvd_fixed_color_first]
                 add_r   ebp, ecx
-                mov     dword ptr [DAT_0016d040], ebp
+                mov     dword ptr [g_fvd_fixed_color_end], ebp
                 db      3dh,0,0,0,0   ; cmp eax, 0
                 db      0fh,84h   ; je 0xe398f
                 dd      Le398f-$-4
                 sub_r   ebx, ebx
-Le397f:         mov     bx, word ptr [ecx*2+DAT_0016d054]
+Le397f:         mov     bx, word ptr [ecx*2+g_fvd_palette_rgb555]
                 mov     byte ptr es:[ebx], cl
                 inc     ecx
                 cmp_r   ecx, ebp
                 jl      short Le397f
-Le398f:         mov     ebp, dword ptr [DAT_0016d04c]
-                mov     ecx, dword ptr [DAT_0016d048]
+Le398f:         mov     ebp, dword ptr [g_fvd_movie_color_count]
+                mov     ecx, dword ptr [g_fvd_movie_color_first]
                 add_r   ebp, ecx
-                mov     dword ptr [DAT_0016d038], ebp
+                mov     dword ptr [g_fvd_movie_color_end], ebp
                 cmp_r   ecx, ebp
                 db      0fh,84h   ; je 0xe39dd
                 dd      Le39dd-$-4
-                mov     edi, dword ptr [DAT_0016d02c]
+                mov     edi, dword ptr [g_fvd_movie_colors]
 Le39b1:         mov     bx, word ptr [edi]
                 shl     bl, 2
                 shr     bh, 1
@@ -381,20 +381,20 @@ Le39b1:         mov     bx, word ptr [edi]
                 and     bx, 7fffh
                 mov     byte ptr es:[ebx], cl
                 add     edi, 3
-                mov     word ptr [ecx*2+DAT_0016d054], bx
+                mov     word ptr [ecx*2+g_fvd_palette_rgb555], bx
                 inc     ecx
                 cmp_r   ecx, ebp
                 jl      short Le39b1
-Le39dd:         mov     esi, dword ptr [DAT_0016d030]
+Le39dd:         mov     esi, dword ptr [g_fvd_flood_queue]
                 sub_r   ebx, ebx
                 sub_r   edx, edx
                 mov     al, 0ffh
                 mov     ah, 2
-                mov     ebp, dword ptr [DAT_0016d040]
-                mov     ecx, dword ptr [DAT_0016d050]
+                mov     ebp, dword ptr [g_fvd_fixed_color_end]
+                mov     ecx, dword ptr [g_fvd_fixed_color_first]
                 cmp_r   ebp, ecx
                 je      Le3af8
-Le39ff:         mov     bx, word ptr [ecx*2+DAT_0016d054]
+Le39ff:         mov     bx, word ptr [ecx*2+g_fvd_palette_rgb555]
                 mov_r   edx, ebx
                 and     dx, 3e0h
                 db      0fh,84h   ; je 0xe3a38
@@ -470,17 +470,17 @@ Le3aef:         inc     ecx
 Le3af8:         dec     ah
                 db      0fh,84h   ; je 0xe3b14
                 dd      Le3b14-$-4
-                mov     ecx, dword ptr [DAT_0016d048]
-                mov     ebp, dword ptr [DAT_0016d038]
+                mov     ecx, dword ptr [g_fvd_movie_color_first]
+                mov     ebp, dword ptr [g_fvd_movie_color_end]
                 cmp_r   ebp, ecx
                 jg      Le39ff
 Le3b14:         mov     ah, 2
-                mov     ebp, dword ptr [DAT_0016d040]
-                mov     dword ptr [DAT_0016d03c], ebp
-                mov     ecx, dword ptr [DAT_0016d050]
+                mov     ebp, dword ptr [g_fvd_fixed_color_end]
+                mov     dword ptr [g_fvd_pass_color_end], ebp
+                mov     ecx, dword ptr [g_fvd_fixed_color_first]
                 cmp_r   ebp, ecx
                 je      Le3d53
-Le3b30:         mov     bx, word ptr [ecx*2+DAT_0016d054]
+Le3b30:         mov     bx, word ptr [ecx*2+g_fvd_palette_rgb555]
                 mov_r   edx, ebx
                 mov_r   ebp, ebx
                 mov_r   edi, ebx
@@ -630,23 +630,23 @@ Le3d26:         cmp     byte ptr es:[ebx+401h], al
                 sub     bx, 401h
                 add     esi, 2
 Le3d46:         inc     ecx
-                cmp     ecx, dword ptr [DAT_0016d03c]
+                cmp     ecx, dword ptr [g_fvd_pass_color_end]
                 jl      Le3b30
 Le3d53:         dec     ah
                 db      0fh,84h   ; je 0xe3d75
                 dd      Le3d75-$-4
-                mov     ecx, dword ptr [DAT_0016d048]
-                mov     ebp, dword ptr [DAT_0016d038]
-                mov     dword ptr [DAT_0016d03c], ebp
+                mov     ecx, dword ptr [g_fvd_movie_color_first]
+                mov     ebp, dword ptr [g_fvd_movie_color_end]
+                mov     dword ptr [g_fvd_pass_color_end], ebp
                 cmp_r   ebp, ecx
                 jg      Le3b30
 Le3d75:         mov     ah, 2
-                mov     ebp, dword ptr [DAT_0016d040]
-                mov     dword ptr [DAT_0016d03c], ebp
-                mov     ecx, dword ptr [DAT_0016d050]
+                mov     ebp, dword ptr [g_fvd_fixed_color_end]
+                mov     dword ptr [g_fvd_pass_color_end], ebp
+                mov     ecx, dword ptr [g_fvd_fixed_color_first]
                 cmp_r   ebp, ecx
                 je      Le3f34
-Le3d91:         mov     bx, word ptr [ecx*2+DAT_0016d054]
+Le3d91:         mov     bx, word ptr [ecx*2+g_fvd_palette_rgb555]
                 mov_r   edx, ebx
                 mov_r   ebp, ebx
                 mov_r   edi, ebx
@@ -757,17 +757,17 @@ Le3f07:         cmp     byte ptr es:[ebx+421h], al
                 sub     bx, 421h
                 add     esi, 2
 Le3f27:         inc     ecx
-                cmp     ecx, dword ptr [DAT_0016d03c]
+                cmp     ecx, dword ptr [g_fvd_pass_color_end]
                 jl      Le3d91
 Le3f34:         dec     ah
                 db      0fh,84h   ; je 0xe3f56
                 dd      Le3f56-$-4
-                mov     ecx, dword ptr [DAT_0016d048]
-                mov     ebp, dword ptr [DAT_0016d038]
-                mov     dword ptr [DAT_0016d03c], ebp
+                mov     ecx, dword ptr [g_fvd_movie_color_first]
+                mov     ebp, dword ptr [g_fvd_movie_color_end]
+                mov     dword ptr [g_fvd_pass_color_end], ebp
                 cmp_r   ebp, ecx
                 jg      Le3d91
-Le3f56:         mov     edi, dword ptr [DAT_0016d030]
+Le3f56:         mov     edi, dword ptr [g_fvd_flood_queue]
                 xor_r   ebx, ebx
                 mov     ah, 0ffh
 Le3f60:         mov     bx, word ptr [edi]
@@ -887,16 +887,16 @@ fvd_color_init: push    ebp
                 push    esi
                 push    edi
                 mov     eax, dword ptr [ebp+14h]
-                mov     dword ptr [DAT_0016d050], eax
+                mov     dword ptr [g_fvd_fixed_color_first], eax
                 mov     eax, dword ptr [ebp+10h]
-                mov     dword ptr [DAT_0016d04c], eax
+                mov     dword ptr [g_fvd_movie_color_count], eax
                 mov     eax, dword ptr [ebp+0ch]
-                mov     dword ptr [DAT_0016d044], eax
+                mov     dword ptr [g_fvd_fixed_color_count], eax
                 mov     eax, dword ptr [ebp+8]
-                mov     dword ptr [DAT_0016d034], eax
-                mov     ebp, dword ptr [DAT_0016d044]
-                mov     edi, dword ptr [DAT_0016d034]
-                mov     ecx, dword ptr [DAT_0016d050]
+                mov     dword ptr [g_fvd_fixed_colors], eax
+                mov     ebp, dword ptr [g_fvd_fixed_color_count]
+                mov     edi, dword ptr [g_fvd_fixed_colors]
+                mov     ecx, dword ptr [g_fvd_fixed_color_first]
                 add_r   ebp, ecx
 Le40fa:         mov     bx, word ptr [edi]
                 shl     bl, 2
@@ -907,7 +907,7 @@ Le40fa:         mov     bx, word ptr [edi]
                 shr     ebx, 3
                 and     bx, 7fffh
                 add     edi, 3
-                mov     word ptr [ecx*2+DAT_0016d054], bx
+                mov     word ptr [ecx*2+g_fvd_palette_rgb555], bx
                 inc     ecx
                 cmp_r   ecx, ebp
                 jl      short Le40fa
@@ -934,7 +934,7 @@ fvd_display_frame:    push    ebp
                 push    eax
                 db      8ch,0d8h   ; mov eax, ds
                 db      8eh,0c0h   ; mov es, eax
-                mov     edi, dword ptr [DAT_002117f8]
+                mov     edi, dword ptr [g_fvf]
                 mov     eax, dword ptr [edi+1ch]
                 test    eax, eax
                 db      0fh,84h   ; je 0xe4154
@@ -951,12 +951,12 @@ Le4154:         mov     esi, dword ptr [edi+4]
                 dd      Le419b-$-4
 Le4173:         mov     word ptr [edi+2ch], ax
                 mov     word ptr [edi+2ah], cx
-                mov     edx, dword ptr [DAT_0016d284]
+                mov     edx, dword ptr [g_fvf_pitch]
                 mul     edx
                 xchg    ecx, eax
-                mul     dword ptr [DAT_0016d26c]
+                mul     dword ptr [g_fvd_screen_pixel_bytes]
                 add_r   eax, ecx
-                mov     dword ptr [DAT_0017129c], eax
+                mov     dword ptr [g_fvd_screen_offset], eax
                 call    fvf_plan_banks
                 db      0e9h   ; jmp 0xe41a6
                 dd      Le41a6-$-4
@@ -965,15 +965,15 @@ Le419b:         cmp     word ptr [edi+28h], 0
                 dd      Le41b1-$-4
 Le41a6:         call    fvd_clear_display_flag
                 mov     word ptr [edi+28h], 0
-Le41b1:         mov     eax, dword ptr [DAT_0017129c]
+Le41b1:         mov     eax, dword ptr [g_fvd_screen_offset]
                 mov_r   edi, eax
                 and     edi, 0ffffh
                 add     edi, 0a0000h
                 shr     eax, 10h
-                mov     byte ptr [DAT_0017130c], al
-                mov     esi, dword ptr [DAT_001713b8]
+                mov     byte ptr [g_fvd_blit_bank], al
+                mov     esi, dword ptr [g_fvd_luma_page]
                 mov     esi, dword ptr [esi]
-                mov     eax, dword ptr [DAT_001713bc]
+                mov     eax, dword ptr [g_fvd_colour_page]
                 mov     ebp, dword ptr [eax]
                 call    fvf_blit_blocks
                 pop     eax
@@ -998,86 +998,86 @@ fvf_plan_banks: push    edi
                 db      0fh,83h   ; jae 0xe4208
                 dd      Le4208-$-4
                 shr     ax, 1
-Le4208:         mov     ecx, dword ptr [DAT_0017129c]
-                mov     word ptr [DAT_001712a0], 1
+Le4208:         mov     ecx, dword ptr [g_fvd_screen_offset]
+                mov     word ptr [g_fvd_bank_count], 1
                 sub_r   ebx, ebx
-                mov     word ptr [ebx+DAT_001712ac], cx
-                mov     word ptr [ebx+DAT_001712ae], 0
-                mov     word ptr [ebx+DAT_001712b0], 0
-                mov     word ptr [DAT_001712a2], cx
+                mov     word ptr [ebx+g_fvd_bank_plan], cx
+                mov     word ptr [ebx+g_fvd_bank_plan_head_bytes], 0
+                mov     word ptr [ebx+g_fvd_bank_plan_head_lines], 0
+                mov     word ptr [g_fvd_plan_offset], cx
                 sub_r16 dx, dx
-                mov     cx, word ptr [DAT_0016d28c]
+                mov     cx, word ptr [g_fvd_block_lines]
                 div     cx
-                mov     word ptr [DAT_001712a4], ax
+                mov     word ptr [g_fvd_plan_rows_left], ax
 Le424c:         mov     eax, 10000h
-                movzx   edx, word ptr [DAT_001712a2]
+                movzx   edx, word ptr [g_fvd_plan_offset]
                 sub_r   eax, edx
                 sub_r   ecx, ecx
-                mov     ecx, dword ptr [DAT_0016d284]
+                mov     ecx, dword ptr [g_fvf_pitch]
                 sub_r   edx, edx
                 div     ecx
-                mov     word ptr [DAT_001712a6], dx
-                cmp     dx, word ptr [DAT_0016d28e]
+                mov     word ptr [g_fvd_plan_line_rest], dx
+                cmp     dx, word ptr [g_fvd_movie_line_bytes]
                 db      0fh,8ch   ; jl 0xe427c
                 dd      Le427c-$-4
                 inc     ax
 Le427c:         sub_r16 dx, dx
-                mov     cx, word ptr [DAT_0016d28c]
+                mov     cx, word ptr [g_fvd_block_lines]
                 div     cx
-                cmp     ax, word ptr [DAT_001712a4]
+                cmp     ax, word ptr [g_fvd_plan_rows_left]
                 db      0fh,8ch   ; jl 0xe42a8
                 dd      Le42a8-$-4
-                mov     ax, word ptr [DAT_001712a4]
-                mov     word ptr [ebx+DAT_001712b2], ax
+                mov     ax, word ptr [g_fvd_plan_rows_left]
+                mov     word ptr [ebx+g_fvd_bank_plan_rows], ax
                 jmp     Le439a
-Le42a8:         mov     word ptr [ebx+DAT_001712b2], ax
-                sub     word ptr [DAT_001712a4], ax
+Le42a8:         mov     word ptr [ebx+g_fvd_bank_plan_rows], ax
+                sub     word ptr [g_fvd_plan_rows_left], ax
                 mov     cx, 0
-                mov     ax, word ptr [DAT_001712a6]
-                cmp     ax, word ptr [DAT_0016d28e]
+                mov     ax, word ptr [g_fvd_plan_line_rest]
+                cmp     ax, word ptr [g_fvd_movie_line_bytes]
                 db      0fh,8ch   ; jl 0xe42da
                 dd      Le42da-$-4
-                mov     ecx, dword ptr [DAT_0016d284]
+                mov     ecx, dword ptr [g_fvf_pitch]
                 sub_r16 cx, ax
                 mov     ax, 0
-Le42da:         mov     word ptr [ebx+DAT_001712b4], dx
-                mov     word ptr [ebx+DAT_001712b6], ax
-                mov     word ptr [ebx+DAT_001712b8], cx
-                mov     word ptr [ebx+DAT_001712ba], 0
-                mov     word ptr [ebx+DAT_001712bc], 0
+Le42da:         mov     word ptr [ebx+g_fvd_bank_plan_tail_lines], dx
+                mov     word ptr [ebx+g_fvd_bank_plan_tail_bytes], ax
+                mov     word ptr [ebx+g_fvd_bank_plan_next], cx
+                mov     word ptr [ebx+g_fvd_bank_plan_next_head_bytes], 0
+                mov     word ptr [ebx+g_fvd_bank_plan_next_head_lines], 0
                 test    ax, ax
                 db      0fh,84h   ; je 0xe431d
                 dd      Le431d-$-4
-                mov     cx, word ptr [DAT_0016d28e]
+                mov     cx, word ptr [g_fvd_movie_line_bytes]
                 sub_r16 cx, ax
-                mov     word ptr [ebx+DAT_001712ba], cx
+                mov     word ptr [ebx+g_fvd_bank_plan_next_head_bytes], cx
                 inc     dx
 Le431d:         cmp     dx, 0
                 db      0fh,84h   ; je 0xe4338
                 dd      Le4338-$-4
-                mov     cx, word ptr [DAT_0016d28c]
+                mov     cx, word ptr [g_fvd_block_lines]
                 sub_r16 cx, dx
-                mov     word ptr [ebx+DAT_001712bc], cx
+                mov     word ptr [ebx+g_fvd_bank_plan_next_head_lines], cx
 Le4338:         add     bx, 0ch
-                mov     ax, word ptr [ebx+DAT_001712b0]
-                mov     ecx, dword ptr [DAT_0016d284]
+                mov     ax, word ptr [ebx+g_fvd_bank_plan_head_lines]
+                mov     ecx, dword ptr [g_fvf_pitch]
                 mul     cx
-                add     ax, word ptr [ebx+DAT_001712ae]
+                add     ax, word ptr [ebx+g_fvd_bank_plan_head_bytes]
                 test    ax, ax
                 db      0fh,84h   ; je 0xe4363
                 dd      Le4363-$-4
-                dec     word ptr [DAT_001712a4]
-Le4363:         add     ax, word ptr [ebx+DAT_001712ac]
-                cmp     word ptr [ebx+DAT_001712ae], 0
+                dec     word ptr [g_fvd_plan_rows_left]
+Le4363:         add     ax, word ptr [ebx+g_fvd_bank_plan]
+                cmp     word ptr [ebx+g_fvd_bank_plan_head_bytes], 0
                 db      0fh,84h   ; je 0xe437e
                 dd      Le437e-$-4
-                add     eax, dword ptr [DAT_0016d268]
-Le437e:         mov     word ptr [DAT_001712a2], ax
-                inc     word ptr [DAT_001712a0]
+                add     eax, dword ptr [g_fvd_screen_line_gap]
+Le437e:         mov     word ptr [g_fvd_plan_offset], ax
+                inc     word ptr [g_fvd_bank_count]
                 jne     Le424c
-                mov     word ptr [ebx+DAT_001712b2], 0
-Le439a:         mov     word ptr [ebx+DAT_001712b4], 0
-                mov     word ptr [ebx+DAT_001712b6], 0
+                mov     word ptr [ebx+g_fvd_bank_plan_rows], 0
+Le439a:         mov     word ptr [ebx+g_fvd_bank_plan_tail_lines], 0
+                mov     word ptr [ebx+g_fvd_bank_plan_tail_bytes], 0
                 pop     edi
                 ret
 
@@ -1087,7 +1087,7 @@ fvd_clear_display_flag: push    eax
                 push    ebx
                 mov     ebx, 176ch
                 xor_r   eax, eax
-Le43b7:         mov     dword ptr [ebx+DAT_00185140], eax
+Le43b7:         mov     dword ptr [ebx+g_fvf_block_status], eax
                 sub     ebx, 4
                 jge     short Le43b7
                 pop     ebx
@@ -1096,21 +1096,21 @@ Le43b7:         mov     dword ptr [ebx+DAT_00185140], eax
 
 ;; fvf_blit_blocks  (DOS VA 0xe43c5, 573 bytes)
 ;; [asm] walks block status, calls the blitter from table 0x171310[(mode<<3)|format] per changed block, bank callback 0x16d27c
-fvf_blit_blocks: cmp     word ptr [DAT_0016d290], 0
+fvf_blit_blocks: cmp     word ptr [g_fvd_banked], 0
                 db      0fh,84h   ; je 0xe43de
                 dd      Le43de-$-4
-                mov     al, byte ptr [DAT_0017130c]
-                call    dword ptr [DAT_0016d27c]
+                mov     al, byte ptr [g_fvd_blit_bank]
+                call    dword ptr [g_fvf_bank_switch]
 Le43de:         xor_r   ebx, ebx
                 xor_r   ecx, ecx
-                mov     word ptr [DAT_001712aa], 0
-                mov     ax, word ptr [DAT_001712a0]
-                mov     word ptr [DAT_001712a8], ax
+                mov     word ptr [g_fvd_block_index], 0
+                mov     ax, word ptr [g_fvd_bank_count]
+                mov     word ptr [g_fvd_banks_left], ax
                 db      0e9h   ; jmp 0xe445d
                 dd      Le445d-$-4
 Le43fc:         push    esi
-                mov     esi, dword ptr [DAT_00171298]
-                movzx   ecx, word ptr [ebx+DAT_001712ae]
+                mov     esi, dword ptr [g_fvd_split_row_pos]
+                movzx   ecx, word ptr [ebx+g_fvd_bank_plan_head_bytes]
                 test    ecx, ecx
                 db      0fh,84h   ; je 0xe4428
                 dd      Le4428-$-4
@@ -1120,13 +1120,13 @@ Le43fc:         push    esi
                 db      25h,3,0,0,0   ; and eax, 3
                 mov_r   ecx, eax
                 rep movsb
-                add     edi, dword ptr [DAT_0016d268]
-Le4428:         mov     dx, word ptr [ebx+DAT_001712b0]
+                add     edi, dword ptr [g_fvd_screen_line_gap]
+Le4428:         mov     dx, word ptr [ebx+g_fvd_bank_plan_head_lines]
                 test    dx, dx
                 db      0fh,84h   ; je 0xe445c
                 dd      Le445c-$-4
                 push    ebx
-                movzx   eax, word ptr [DAT_0016d28e]
+                movzx   eax, word ptr [g_fvd_movie_line_bytes]
                 xor_r   ebx, ebx
                 shr     eax, 2
                 adc     ebx, 0
@@ -1134,81 +1134,81 @@ Le4448:         mov_r   ecx, eax
                 rep movsd
                 mov_r   ecx, ebx
                 rep movsw
-                add     edi, dword ptr [DAT_0016d268]
+                add     edi, dword ptr [g_fvd_screen_line_gap]
                 dec     dx
                 jne     short Le4448
                 pop     ebx
 Le445c:         pop     esi
-Le445d:         mov     ax, word ptr [ebx+DAT_001712b2]
+Le445d:         mov     ax, word ptr [ebx+g_fvd_bank_plan_rows]
                 or_r8   al, al
                 db      0fh,84h   ; je 0xe44db
                 dd      Le44db-$-4
-                mov     byte ptr [DAT_0017130d], al
+                mov     byte ptr [g_fvd_blit_rows_left], al
                 push    ebx
-                mov     bx, word ptr [DAT_001712aa]
-Le4479:         mov     al, byte ptr [DAT_0016d294]
-                mov     byte ptr [DAT_0017130e], al
-Le4483:         cmp     byte ptr [ebx+DAT_00185140], 0fh
+                mov     bx, word ptr [g_fvd_block_index]
+Le4479:         mov     al, byte ptr [g_fvd_movie_blocks_wide]
+                mov     byte ptr [g_fvd_blit_columns_left], al
+Le4483:         cmp     byte ptr [ebx+g_fvf_block_status], 0fh
                 db      0fh,84h   ; je 0xe449d
                 dd      Le449d-$-4
-                mov     eax, dword ptr [DAT_0016d274]
+                mov     eax, dword ptr [g_fvf_blitter_index]
                 push    ebx
-                call    dword ptr [eax+PTR_FUN_00171310]
+                call    dword ptr [eax+g_fvf_blitters]
                 pop     ebx
 Le449d:         inc     ebx
-                add     edi, dword ptr [DAT_0016d280]
+                add     edi, dword ptr [g_fvd_block_screen_width]
                 add     esi, 4
                 add     ebp, 2
-                dec     byte ptr [DAT_0017130e]
+                dec     byte ptr [g_fvd_blit_columns_left]
                 jne     short Le4483
-                add     bx, word ptr [DAT_0016d292]
-                add     esi, dword ptr [DAT_0016d25c]
-                add     edi, dword ptr [DAT_0016d264]
-                add     ebp, dword ptr [DAT_0016d260]
-                dec     byte ptr [DAT_0017130d]
+                add     bx, word ptr [g_fvd_status_row_skip]
+                add     esi, dword ptr [g_fvd_luma_row_skip]
+                add     edi, dword ptr [g_fvd_screen_row_skip]
+                add     ebp, dword ptr [g_fvd_colour_row_skip]
+                dec     byte ptr [g_fvd_blit_rows_left]
                 jne     short Le4479
-                mov     word ptr [DAT_001712aa], bx
+                mov     word ptr [g_fvd_block_index], bx
                 pop     ebx
-Le44db:         cmp     word ptr [ebx+DAT_001712b4], 0
+Le44db:         cmp     word ptr [ebx+g_fvd_bank_plan_tail_lines], 0
                 db      0fh,85h   ; jne 0xe44f7
                 dd      Le44f7-$-4
-                cmp     word ptr [ebx+DAT_001712b6], 0
+                cmp     word ptr [ebx+g_fvd_bank_plan_tail_bytes], 0
                 je      Le45d3
 Le44f7:         push    edi
                 push    ebx
-                push    dword ptr [DAT_0016d284]
-                push    dword ptr [DAT_0016d270]
-                movzx   eax, word ptr [DAT_0016d28e]
-                mov     dword ptr [DAT_0016d284], eax
-                mov     eax, dword ptr [DAT_0016d288]
-                mov     dword ptr [DAT_0016d270], eax
-                lea     edi, [DAT_0016d298]
-                mov     al, byte ptr [DAT_0016d294]
-                mov     byte ptr [DAT_0017130e], al
-Le452b:         mov     eax, dword ptr [DAT_0016d274]
-                call    dword ptr [eax+PTR_FUN_00171310]
-                add     edi, dword ptr [DAT_0016d280]
+                push    dword ptr [g_fvf_pitch]
+                push    dword ptr [g_fvd_block_screen_bytes]
+                movzx   eax, word ptr [g_fvd_movie_line_bytes]
+                mov     dword ptr [g_fvf_pitch], eax
+                mov     eax, dword ptr [g_fvd_split_block_bytes]
+                mov     dword ptr [g_fvd_block_screen_bytes], eax
+                lea     edi, [g_fvd_split_row]
+                mov     al, byte ptr [g_fvd_movie_blocks_wide]
+                mov     byte ptr [g_fvd_blit_columns_left], al
+Le452b:         mov     eax, dword ptr [g_fvf_blitter_index]
+                call    dword ptr [eax+g_fvf_blitters]
+                add     edi, dword ptr [g_fvd_block_screen_width]
                 add     esi, 4
                 add     ebp, 2
-                dec     byte ptr [DAT_0017130e]
+                dec     byte ptr [g_fvd_blit_columns_left]
                 jne     short Le452b
-                pop     dword ptr [DAT_0016d270]
-                pop     dword ptr [DAT_0016d284]
+                pop     dword ptr [g_fvd_block_screen_bytes]
+                pop     dword ptr [g_fvf_pitch]
                 pop     ebx
                 pop     edi
-                add     esi, dword ptr [DAT_0016d25c]
-                add     ebp, dword ptr [DAT_0016d260]
-                movzx   ax, byte ptr [DAT_0016d294]
-                add     ax, word ptr [DAT_0016d292]
-                add     word ptr [DAT_001712aa], ax
+                add     esi, dword ptr [g_fvd_luma_row_skip]
+                add     ebp, dword ptr [g_fvd_colour_row_skip]
+                movzx   ax, byte ptr [g_fvd_movie_blocks_wide]
+                add     ax, word ptr [g_fvd_status_row_skip]
+                add     word ptr [g_fvd_block_index], ax
                 push    esi
-                lea     esi, [DAT_0016d298]
-                mov     dx, word ptr [ebx+DAT_001712b4]
+                lea     esi, [g_fvd_split_row]
+                mov     dx, word ptr [ebx+g_fvd_bank_plan_tail_lines]
                 test    dx, dx
                 db      0fh,84h   ; je 0xe45b5
                 dd      Le45b5-$-4
                 push    ebx
-                movzx   eax, word ptr [DAT_0016d28e]
+                movzx   eax, word ptr [g_fvd_movie_line_bytes]
                 xor_r   ebx, ebx
                 shr     eax, 2
                 adc     ebx, 0
@@ -1216,27 +1216,27 @@ Le45a1:         mov_r   ecx, eax
                 rep movsd
                 mov_r   ecx, ebx
                 rep movsw
-                add     edi, dword ptr [DAT_0016d268]
+                add     edi, dword ptr [g_fvd_screen_line_gap]
                 dec     dx
                 jne     short Le45a1
                 pop     ebx
-Le45b5:         movzx   ecx, word ptr [ebx+DAT_001712b6]
+Le45b5:         movzx   ecx, word ptr [ebx+g_fvd_bank_plan_tail_bytes]
                 mov_r   eax, ecx
                 shr     ecx, 2
                 rep movsd
                 db      25h,3,0,0,0   ; and eax, 3
                 mov_r   ecx, eax
                 rep movsb
-                mov     dword ptr [DAT_00171298], esi
+                mov     dword ptr [g_fvd_split_row_pos], esi
                 pop     esi
 Le45d3:         add     ebx, 0ch
-                dec     word ptr [DAT_001712a8]
+                dec     word ptr [g_fvd_banks_left]
                 db      0fh,84h   ; je 0xe4601
                 dd      Le4601-$-4
-                inc     byte ptr [DAT_0017130c]
+                inc     byte ptr [g_fvd_blit_bank]
                 push    ebx
-                mov     al, byte ptr [DAT_0017130c]
-                call    dword ptr [DAT_0016d27c]
+                mov     al, byte ptr [g_fvd_blit_bank]
+                call    dword ptr [g_fvf_bank_switch]
                 pop     ebx
                 sub     edi, 10000h
                 jmp     Le43fc
@@ -1267,7 +1267,7 @@ fvf_blit_clut8: mov     bx, word ptr ds:[ebp]
                 or_r8   ch, ah
                 mov     dh, byte ptr fs:[ecx]
                 mov     dword ptr [edi], edx
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 and     ch, 3
                 and     bh, 3
                 mov     eax, dword ptr [esi+140h]
@@ -1286,7 +1286,7 @@ fvf_blit_clut8: mov     bx, word ptr ds:[ebp]
                 or_r8   ch, ah
                 mov     dh, byte ptr fs:[ecx]
                 mov     dword ptr [edi], edx
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     bx, word ptr ds:[ebp+140h]
                 mov     cx, word ptr ds:[ebp+1e0h]
                 xchg    ch, bl
@@ -1310,7 +1310,7 @@ fvf_blit_clut8: mov     bx, word ptr ds:[ebp]
                 or_r8   ch, ah
                 mov     dh, byte ptr fs:[ecx]
                 mov     dword ptr [edi], edx
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 and     ch, 3
                 and     bh, 3
                 mov     eax, dword ptr [esi+3c0h]
@@ -1329,8 +1329,8 @@ fvf_blit_clut8: mov     bx, word ptr ds:[ebp]
                 or_r8   ch, ah
                 mov     dh, byte ptr fs:[ecx]
                 mov     dword ptr [edi], edx
-                add     edi, dword ptr [DAT_0016d284]
-                sub     edi, dword ptr [DAT_0016d270]
+                add     edi, dword ptr [g_fvf_pitch]
+                sub     edi, dword ptr [g_fvd_block_screen_bytes]
                 ret
 
 ;; fvf_blit_rgb15  (DOS VA 0xe4726, 296 bytes)
@@ -1357,7 +1357,7 @@ fvf_blit_rgb15: mov     ax, word ptr ds:[ebp]
                 and     edx, 3e003e0h
                 or_r    edx, ebx
                 mov     dword ptr [edi+4], edx
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     eax, dword ptr [esi+140h]
                 shrd    edx, eax, 16h
                 shrd    dx, ax, 0eh
@@ -1369,7 +1369,7 @@ fvf_blit_rgb15: mov     ax, word ptr ds:[ebp]
                 and     edx, 3e003e0h
                 or_r    edx, ebx
                 mov     dword ptr [edi+4], edx
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     ax, word ptr ds:[ebp+140h]
                 mov     dx, word ptr ds:[ebp+1e0h]
                 shr     ax, 1
@@ -1392,7 +1392,7 @@ fvf_blit_rgb15: mov     ax, word ptr ds:[ebp]
                 and     edx, 3e003e0h
                 or_r    edx, ebx
                 mov     dword ptr [edi+4], edx
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     eax, dword ptr [esi+3c0h]
                 shrd    edx, eax, 16h
                 shrd    dx, ax, 0eh
@@ -1404,8 +1404,8 @@ fvf_blit_rgb15: mov     ax, word ptr ds:[ebp]
                 and     edx, 3e003e0h
                 or_r    edx, ebx
                 mov     dword ptr [edi+4], edx
-                add     edi, dword ptr [DAT_0016d284]
-                sub     edi, dword ptr [DAT_0016d270]
+                add     edi, dword ptr [g_fvf_pitch]
+                sub     edi, dword ptr [g_fvd_block_screen_bytes]
                 ret
 
 ;; fvf_blit_bgr15  (DOS VA 0xe484e, 296 bytes)
@@ -1432,7 +1432,7 @@ fvf_blit_bgr15: mov     dx, word ptr ds:[ebp]
                 and     edx, 3e003e0h
                 or_r    edx, ebx
                 mov     dword ptr [edi+4], edx
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     eax, dword ptr [esi+140h]
                 shrd    edx, eax, 16h
                 shrd    dx, ax, 0eh
@@ -1444,7 +1444,7 @@ fvf_blit_bgr15: mov     dx, word ptr ds:[ebp]
                 and     edx, 3e003e0h
                 or_r    edx, ebx
                 mov     dword ptr [edi+4], edx
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     dx, word ptr ds:[ebp+140h]
                 mov     ax, word ptr ds:[ebp+1e0h]
                 shr     ax, 1
@@ -1467,7 +1467,7 @@ fvf_blit_bgr15: mov     dx, word ptr ds:[ebp]
                 and     edx, 3e003e0h
                 or_r    edx, ebx
                 mov     dword ptr [edi+4], edx
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     eax, dword ptr [esi+3c0h]
                 shrd    edx, eax, 16h
                 shrd    dx, ax, 0eh
@@ -1479,8 +1479,8 @@ fvf_blit_bgr15: mov     dx, word ptr ds:[ebp]
                 and     edx, 3e003e0h
                 or_r    edx, ebx
                 mov     dword ptr [edi+4], edx
-                add     edi, dword ptr [DAT_0016d284]
-                sub     edi, dword ptr [DAT_0016d270]
+                add     edi, dword ptr [g_fvf_pitch]
+                sub     edi, dword ptr [g_fvd_block_screen_bytes]
                 ret
 
 ;; fvf_blit_rgb16  (DOS VA 0xe4976, 290 bytes)
@@ -1506,7 +1506,7 @@ fvf_blit_rgb16: mov     ax, word ptr ds:[ebp]
                 and     edx, 7e007e0h
                 or_r    edx, ebx
                 mov     dword ptr [edi+4], edx
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     eax, dword ptr [esi+140h]
                 shrd    edx, eax, 15h
                 shrd    dx, ax, 0dh
@@ -1518,7 +1518,7 @@ fvf_blit_rgb16: mov     ax, word ptr ds:[ebp]
                 and     edx, 7e007e0h
                 or_r    edx, ebx
                 mov     dword ptr [edi+4], edx
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     ax, word ptr ds:[ebp+140h]
                 mov     dx, word ptr ds:[ebp+1e0h]
                 shr     dx, 3
@@ -1540,7 +1540,7 @@ fvf_blit_rgb16: mov     ax, word ptr ds:[ebp]
                 and     edx, 7e007e0h
                 or_r    edx, ebx
                 mov     dword ptr [edi+4], edx
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     eax, dword ptr [esi+3c0h]
                 shrd    edx, eax, 15h
                 shrd    dx, ax, 0dh
@@ -1552,8 +1552,8 @@ fvf_blit_rgb16: mov     ax, word ptr ds:[ebp]
                 and     edx, 7e007e0h
                 or_r    edx, ebx
                 mov     dword ptr [edi+4], edx
-                add     edi, dword ptr [DAT_0016d284]
-                sub     edi, dword ptr [DAT_0016d270]
+                add     edi, dword ptr [g_fvf_pitch]
+                sub     edi, dword ptr [g_fvd_block_screen_bytes]
                 ret
 
 ;; fvf_blit_bgr16  (DOS VA 0xe4a98, 290 bytes)
@@ -1579,7 +1579,7 @@ fvf_blit_bgr16: mov     dx, word ptr ds:[ebp]
                 and     edx, 7e007e0h
                 or_r    edx, ebx
                 mov     dword ptr [edi+4], edx
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     eax, dword ptr [esi+140h]
                 shrd    edx, eax, 15h
                 shrd    dx, ax, 0dh
@@ -1591,7 +1591,7 @@ fvf_blit_bgr16: mov     dx, word ptr ds:[ebp]
                 and     edx, 7e007e0h
                 or_r    edx, ebx
                 mov     dword ptr [edi+4], edx
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     dx, word ptr ds:[ebp+140h]
                 mov     ax, word ptr ds:[ebp+1e0h]
                 shr     dx, 3
@@ -1613,7 +1613,7 @@ fvf_blit_bgr16: mov     dx, word ptr ds:[ebp]
                 and     edx, 7e007e0h
                 or_r    edx, ebx
                 mov     dword ptr [edi+4], edx
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     eax, dword ptr [esi+3c0h]
                 shrd    edx, eax, 15h
                 shrd    dx, ax, 0dh
@@ -1625,8 +1625,8 @@ fvf_blit_bgr16: mov     dx, word ptr ds:[ebp]
                 and     edx, 7e007e0h
                 or_r    edx, ebx
                 mov     dword ptr [edi+4], edx
-                add     edi, dword ptr [DAT_0016d284]
-                sub     edi, dword ptr [DAT_0016d270]
+                add     edi, dword ptr [g_fvf_pitch]
+                sub     edi, dword ptr [g_fvd_block_screen_bytes]
                 ret
 
 ;; fvf_blit_rgb24  (DOS VA 0xe4bba, 252 bytes)
@@ -1652,7 +1652,7 @@ fvf_blit_rgb24: mov     cx, word ptr ds:[ebp]
                 mov_r8  al, ch
                 mov_r8  ah, bh
                 mov     dword ptr [edi+8], eax
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     edx, dword ptr [esi+140h]
                 mov_r8  al, cl
                 mov_r8  ah, bl
@@ -1672,7 +1672,7 @@ fvf_blit_rgb24: mov     cx, word ptr ds:[ebp]
                 mov_r8  al, ch
                 mov_r8  ah, bh
                 mov     dword ptr [edi+8], eax
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     cx, word ptr ds:[ebp+140h]
                 mov     bx, word ptr ds:[ebp+1e0h]
                 mov     edx, dword ptr [esi+280h]
@@ -1694,7 +1694,7 @@ fvf_blit_rgb24: mov     cx, word ptr ds:[ebp]
                 mov_r8  al, ch
                 mov_r8  ah, bh
                 mov     dword ptr [edi+8], eax
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     edx, dword ptr [esi+3c0h]
                 mov_r8  al, cl
                 mov_r8  ah, bl
@@ -1714,8 +1714,8 @@ fvf_blit_rgb24: mov     cx, word ptr ds:[ebp]
                 mov_r8  al, ch
                 mov_r8  ah, bh
                 mov     dword ptr [edi+8], eax
-                add     edi, dword ptr [DAT_0016d284]
-                sub     edi, dword ptr [DAT_0016d270]
+                add     edi, dword ptr [g_fvf_pitch]
+                sub     edi, dword ptr [g_fvd_block_screen_bytes]
                 ret
 
 ;; fvf_blit_bgr24  (DOS VA 0xe4cb6, 252 bytes)
@@ -1741,7 +1741,7 @@ fvf_blit_bgr24: mov     bx, word ptr ds:[ebp]
                 mov_r8  al, ch
                 mov_r8  ah, bh
                 mov     dword ptr [edi+8], eax
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     edx, dword ptr [esi+140h]
                 mov_r8  al, cl
                 mov_r8  ah, bl
@@ -1761,7 +1761,7 @@ fvf_blit_bgr24: mov     bx, word ptr ds:[ebp]
                 mov_r8  al, ch
                 mov_r8  ah, bh
                 mov     dword ptr [edi+8], eax
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     bx, word ptr ds:[ebp+140h]
                 mov     cx, word ptr ds:[ebp+1e0h]
                 mov     edx, dword ptr [esi+280h]
@@ -1783,7 +1783,7 @@ fvf_blit_bgr24: mov     bx, word ptr ds:[ebp]
                 mov_r8  al, ch
                 mov_r8  ah, bh
                 mov     dword ptr [edi+8], eax
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     edx, dword ptr [esi+3c0h]
                 mov_r8  al, cl
                 mov_r8  ah, bl
@@ -1803,8 +1803,8 @@ fvf_blit_bgr24: mov     bx, word ptr ds:[ebp]
                 mov_r8  al, ch
                 mov_r8  ah, bh
                 mov     dword ptr [edi+8], eax
-                add     edi, dword ptr [DAT_0016d284]
-                sub     edi, dword ptr [DAT_0016d270]
+                add     edi, dword ptr [g_fvf_pitch]
+                sub     edi, dword ptr [g_fvd_block_screen_bytes]
                 ret
 
 ;; fvf_blit_clut8_half  (DOS VA 0xe4db2, 184 bytes)
@@ -1833,7 +1833,7 @@ fvf_blit_clut8_half: mov     bx, word ptr ds:[ebp]
                 mov     dl, byte ptr fs:[ecx]
                 and     ch, 3
                 mov     word ptr [edi], dx
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 and     ch, 3
                 and     bh, 3
                 mov     bx, word ptr ds:[ebp+140h]
@@ -1860,10 +1860,10 @@ fvf_blit_clut8_half: mov     bx, word ptr ds:[ebp]
                 mov     dl, byte ptr fs:[ecx]
                 and     ch, 3
                 mov     word ptr [edi], dx
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 and     ch, 3
                 and     bh, 3
-                sub     edi, dword ptr [DAT_0016d270]
+                sub     edi, dword ptr [g_fvd_block_screen_bytes]
                 ret
 
 ;; fvf_blit_rgb15_half  (DOS VA 0xe4e6a, 180 bytes)
@@ -1889,7 +1889,7 @@ fvf_blit_rgb15_half: mov     bx, word ptr ds:[ebp]
                 and     ax, 3e0h
                 or_r16  ax, bx
                 mov     word ptr [edi+2], ax
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     bx, word ptr ds:[ebp+140h]
                 mov     dx, word ptr ds:[ebp+1e0h]
                 shr     bx, 1
@@ -1911,8 +1911,8 @@ fvf_blit_rgb15_half: mov     bx, word ptr ds:[ebp]
                 and     ax, 3e0h
                 or_r16  ax, bx
                 mov     word ptr [edi+2], ax
-                add     edi, dword ptr [DAT_0016d284]
-                sub     edi, dword ptr [DAT_0016d270]
+                add     edi, dword ptr [g_fvf_pitch]
+                sub     edi, dword ptr [g_fvd_block_screen_bytes]
                 ret
 
 ;; fvf_blit_bgr15_half  (DOS VA 0xe4f1e, 180 bytes)
@@ -1938,7 +1938,7 @@ fvf_blit_bgr15_half: mov     dx, word ptr ds:[ebp]
                 and     ax, 3e0h
                 or_r16  ax, bx
                 mov     word ptr [edi+2], ax
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     dx, word ptr ds:[ebp+140h]
                 mov     bx, word ptr ds:[ebp+1e0h]
                 shr     bx, 1
@@ -1960,8 +1960,8 @@ fvf_blit_bgr15_half: mov     dx, word ptr ds:[ebp]
                 and     ax, 3e0h
                 or_r16  ax, bx
                 mov     word ptr [edi+2], ax
-                add     edi, dword ptr [DAT_0016d284]
-                sub     edi, dword ptr [DAT_0016d270]
+                add     edi, dword ptr [g_fvf_pitch]
+                sub     edi, dword ptr [g_fvd_block_screen_bytes]
                 ret
 
 ;; fvf_blit_rgb16_half  (DOS VA 0xe4fd2, 174 bytes)
@@ -1986,7 +1986,7 @@ fvf_blit_rgb16_half: mov     bx, word ptr ds:[ebp]
                 and     ax, 7e0h
                 or_r16  ax, bx
                 mov     word ptr [edi+2], ax
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     bx, word ptr ds:[ebp+140h]
                 mov     dx, word ptr ds:[ebp+1e0h]
                 shr     dx, 3
@@ -2007,8 +2007,8 @@ fvf_blit_rgb16_half: mov     bx, word ptr ds:[ebp]
                 and     ax, 7e0h
                 or_r16  ax, bx
                 mov     word ptr [edi+2], ax
-                add     edi, dword ptr [DAT_0016d284]
-                sub     edi, dword ptr [DAT_0016d270]
+                add     edi, dword ptr [g_fvf_pitch]
+                sub     edi, dword ptr [g_fvd_block_screen_bytes]
                 ret
 
 ;; fvf_blit_bgr16_half  (DOS VA 0xe5080, 174 bytes)
@@ -2033,7 +2033,7 @@ fvf_blit_bgr16_half: mov     dx, word ptr ds:[ebp]
                 and     ax, 7e0h
                 or_r16  ax, bx
                 mov     word ptr [edi+2], ax
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     dx, word ptr ds:[ebp+140h]
                 mov     bx, word ptr ds:[ebp+1e0h]
                 shr     dx, 3
@@ -2054,8 +2054,8 @@ fvf_blit_bgr16_half: mov     dx, word ptr ds:[ebp]
                 and     ax, 7e0h
                 or_r16  ax, bx
                 mov     word ptr [edi+2], ax
-                add     edi, dword ptr [DAT_0016d284]
-                sub     edi, dword ptr [DAT_0016d270]
+                add     edi, dword ptr [g_fvf_pitch]
+                sub     edi, dword ptr [g_fvd_block_screen_bytes]
                 ret
 
 ;; fvf_blit_rgb24_half  (DOS VA 0xe512e, 116 bytes)
@@ -2076,7 +2076,7 @@ fvf_blit_rgb24_half: mov     cx, word ptr ds:[ebp]
                 rcr     dl, 1
                 mov_r8  dh, ch
                 mov     word ptr [edi+4], dx
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     cx, word ptr ds:[ebp+140h]
                 mov     bx, word ptr ds:[ebp+1e0h]
                 mov     edx, dword ptr [esi+280h]
@@ -2093,8 +2093,8 @@ fvf_blit_rgb24_half: mov     cx, word ptr ds:[ebp]
                 rcr     dl, 1
                 mov_r8  dh, ch
                 mov     word ptr [edi+4], dx
-                add     edi, dword ptr [DAT_0016d284]
-                sub     edi, dword ptr [DAT_0016d270]
+                add     edi, dword ptr [g_fvf_pitch]
+                sub     edi, dword ptr [g_fvd_block_screen_bytes]
                 ret
 
 ;; fvf_blit_bgr24_half  (DOS VA 0xe51a2, 116 bytes)
@@ -2115,7 +2115,7 @@ fvf_blit_bgr24_half: mov     bx, word ptr ds:[ebp]
                 rcr     dl, 1
                 mov_r8  dh, ch
                 mov     word ptr [edi+4], dx
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     bx, word ptr ds:[ebp+140h]
                 mov     cx, word ptr ds:[ebp+1e0h]
                 mov     edx, dword ptr [esi+280h]
@@ -2132,38 +2132,38 @@ fvf_blit_bgr24_half: mov     bx, word ptr ds:[ebp]
                 rcr     dl, 1
                 mov_r8  dh, ch
                 mov     word ptr [edi+4], dx
-                add     edi, dword ptr [DAT_0016d284]
-                sub     edi, dword ptr [DAT_0016d270]
+                add     edi, dword ptr [g_fvf_pitch]
+                sub     edi, dword ptr [g_fvd_block_screen_bytes]
                 ret
 
 ;; fvf_blit_grey_clut8  (DOS VA 0xe5216, 105 bytes)
 ;; [asm] greyscale (luma only, mode bit 1) blitters; grey base 0x16d278
-fvf_blit_grey_clut8: mov     edx, dword ptr [DAT_0016d278]
+fvf_blit_grey_clut8: mov     edx, dword ptr [g_fvd_grey_base]
                 mov     eax, dword ptr [esi]
                 shr     eax, 2
                 and     eax, 3f3f3f3fh
                 add_r   eax, edx
                 mov     dword ptr [edi], eax
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     eax, dword ptr [esi+140h]
                 shr     eax, 2
                 and     eax, 3f3f3f3fh
                 add_r   eax, edx
                 mov     dword ptr [edi], eax
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     eax, dword ptr [esi+280h]
                 shr     eax, 2
                 and     eax, 3f3f3f3fh
                 add_r   eax, edx
                 mov     dword ptr [edi], eax
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     eax, dword ptr [esi+3c0h]
                 shr     eax, 2
                 and     eax, 3f3f3f3fh
                 add_r   eax, edx
                 mov     dword ptr [edi], eax
-                add     edi, dword ptr [DAT_0016d284]
-                sub     edi, dword ptr [DAT_0016d270]
+                add     edi, dword ptr [g_fvf_pitch]
+                sub     edi, dword ptr [g_fvd_block_screen_bytes]
                 ret
 
 ;; fvf_blit_grey15  (DOS VA 0xe527f, 275 bytes)
@@ -2190,7 +2190,7 @@ fvf_blit_grey15: mov     eax, dword ptr [esi]
                 shl     edx, 5
                 or_r    edx, ecx
                 mov     dword ptr [edi+4], edx
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     eax, dword ptr [esi+140h]
                 shr     eax, 3
                 and     eax, 1f1f1f1fh
@@ -2213,7 +2213,7 @@ fvf_blit_grey15: mov     eax, dword ptr [esi]
                 shl     edx, 5
                 or_r    edx, ecx
                 mov     dword ptr [edi+4], edx
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     eax, dword ptr [esi+280h]
                 shr     eax, 3
                 and     eax, 1f1f1f1fh
@@ -2236,7 +2236,7 @@ fvf_blit_grey15: mov     eax, dword ptr [esi]
                 shl     edx, 5
                 or_r    edx, ecx
                 mov     dword ptr [edi+4], edx
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     eax, dword ptr [esi+3c0h]
                 shr     eax, 3
                 and     eax, 1f1f1f1fh
@@ -2259,8 +2259,8 @@ fvf_blit_grey15: mov     eax, dword ptr [esi]
                 shl     edx, 5
                 or_r    edx, ecx
                 mov     dword ptr [edi+4], edx
-                add     edi, dword ptr [DAT_0016d284]
-                sub     edi, dword ptr [DAT_0016d270]
+                add     edi, dword ptr [g_fvf_pitch]
+                sub     edi, dword ptr [g_fvd_block_screen_bytes]
                 ret
 
 ;; fvf_blit_grey16  (DOS VA 0xe5392, 299 bytes)
@@ -2283,7 +2283,7 @@ fvf_blit_grey16: mov     eax, dword ptr [esi]
                 shld    edx, eax, 6
                 shld    edx, eax, 5
                 mov     dword ptr [edi], edx
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     eax, dword ptr [esi+140h]
                 shld    edx, eax, 5
                 shld    edx, eax, 6
@@ -2302,7 +2302,7 @@ fvf_blit_grey16: mov     eax, dword ptr [esi]
                 shld    edx, eax, 6
                 shld    edx, eax, 5
                 mov     dword ptr [edi], edx
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     eax, dword ptr [esi+280h]
                 shld    edx, eax, 5
                 shld    edx, eax, 6
@@ -2321,7 +2321,7 @@ fvf_blit_grey16: mov     eax, dword ptr [esi]
                 shld    edx, eax, 6
                 shld    edx, eax, 5
                 mov     dword ptr [edi], edx
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     eax, dword ptr [esi+3c0h]
                 shld    edx, eax, 5
                 shld    edx, eax, 6
@@ -2340,8 +2340,8 @@ fvf_blit_grey16: mov     eax, dword ptr [esi]
                 shld    edx, eax, 6
                 shld    edx, eax, 5
                 mov     dword ptr [edi], edx
-                add     edi, dword ptr [DAT_0016d284]
-                sub     edi, dword ptr [DAT_0016d270]
+                add     edi, dword ptr [g_fvf_pitch]
+                sub     edi, dword ptr [g_fvd_block_screen_bytes]
                 ret
 
 ;; fvf_blit_grey24  (DOS VA 0xe54bd, 215 bytes)
@@ -2362,7 +2362,7 @@ fvf_blit_grey24: mov     edx, dword ptr [esi]
                 mov_r8  ah, al
                 shld    eax, edx, 10h
                 mov     dword ptr [edi+8], eax
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     edx, dword ptr [esi+140h]
                 mov_r16 ax, dx
                 shl     eax, 10h
@@ -2379,7 +2379,7 @@ fvf_blit_grey24: mov     edx, dword ptr [esi]
                 mov_r8  ah, al
                 shld    eax, edx, 10h
                 mov     dword ptr [edi+8], eax
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     edx, dword ptr [esi+280h]
                 mov_r16 ax, dx
                 shl     eax, 10h
@@ -2396,7 +2396,7 @@ fvf_blit_grey24: mov     edx, dword ptr [esi]
                 mov_r8  ah, al
                 shld    eax, edx, 10h
                 mov     dword ptr [edi+8], eax
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     edx, dword ptr [esi+3c0h]
                 mov_r16 ax, dx
                 shl     eax, 10h
@@ -2413,13 +2413,13 @@ fvf_blit_grey24: mov     edx, dword ptr [esi]
                 mov_r8  ah, al
                 shld    eax, edx, 10h
                 mov     dword ptr [edi+8], eax
-                add     edi, dword ptr [DAT_0016d284]
-                sub     edi, dword ptr [DAT_0016d270]
+                add     edi, dword ptr [g_fvf_pitch]
+                sub     edi, dword ptr [g_fvd_block_screen_bytes]
                 ret
 
 ;; fvf_blit_grey_clut8_half  (DOS VA 0xe5594, 99 bytes)
 ;; [asm]
-fvf_blit_grey_clut8_half: mov     ebp, dword ptr [DAT_0016d278]
+fvf_blit_grey_clut8_half: mov     ebp, dword ptr [g_fvd_grey_base]
                 mov     eax, dword ptr [esi]
                 shr     eax, 2
                 and     eax, 3f3f3f3fh
@@ -2432,7 +2432,7 @@ fvf_blit_grey_clut8_half: mov     ebp, dword ptr [DAT_0016d278]
                 and     dx, 3f3fh
                 add_r16 dx, bp
                 mov     word ptr [edi], dx
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     eax, dword ptr [esi+280h]
                 shr     eax, 2
                 and     eax, 3f3f3f3fh
@@ -2445,8 +2445,8 @@ fvf_blit_grey_clut8_half: mov     ebp, dword ptr [DAT_0016d278]
                 and     dx, 3f3fh
                 add_r16 dx, bp
                 mov     word ptr [edi], dx
-                add     edi, dword ptr [DAT_0016d284]
-                sub     edi, dword ptr [DAT_0016d270]
+                add     edi, dword ptr [g_fvf_pitch]
+                sub     edi, dword ptr [g_fvd_block_screen_bytes]
                 ret
 
 ;; fvf_blit_grey15_half  (DOS VA 0xe55f7, 115 bytes)
@@ -2468,7 +2468,7 @@ fvf_blit_grey15_half: mov     eax, dword ptr [esi]
                 shl     edx, 5
                 or_r    edx, ecx
                 mov     dword ptr [edi], edx
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     eax, dword ptr [esi+140h]
                 ror     eax, 13h
                 and     eax, 1f1f1f1fh
@@ -2486,8 +2486,8 @@ fvf_blit_grey15_half: mov     eax, dword ptr [esi]
                 shl     edx, 5
                 or_r    edx, ecx
                 mov     dword ptr [edi], edx
-                add     edi, dword ptr [DAT_0016d284]
-                sub     edi, dword ptr [DAT_0016d270]
+                add     edi, dword ptr [g_fvf_pitch]
+                sub     edi, dword ptr [g_fvd_block_screen_bytes]
                 ret
 
 ;; fvf_blit_grey16_half  (DOS VA 0xe566a, 127 bytes)
@@ -2507,7 +2507,7 @@ fvf_blit_grey16_half: mov     eax, dword ptr [esi]
                 shld    eax, edx, 6
                 shld    eax, edx, 5
                 mov     dword ptr [edi], eax
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     eax, dword ptr [esi+140h]
                 mov_r   edx, eax
                 shr     edx, 8
@@ -2523,8 +2523,8 @@ fvf_blit_grey16_half: mov     eax, dword ptr [esi]
                 shld    eax, edx, 6
                 shld    eax, edx, 5
                 mov     dword ptr [edi], eax
-                add     edi, dword ptr [DAT_0016d284]
-                sub     edi, dword ptr [DAT_0016d270]
+                add     edi, dword ptr [g_fvf_pitch]
+                sub     edi, dword ptr [g_fvd_block_screen_bytes]
                 ret
 
 ;; fvf_blit_grey24_half  (DOS VA 0xe56e9, 85 bytes)
@@ -2542,7 +2542,7 @@ fvf_blit_grey24_half: mov     edx, dword ptr [esi]
                 mov_r8  al, dl
                 mov_r8  ah, dl
                 mov     dword ptr [edi], eax
-                add     edi, dword ptr [DAT_0016d284]
+                add     edi, dword ptr [g_fvf_pitch]
                 mov     edx, dword ptr [esi+280h]
                 add_r8  dl, dh
                 rcr     dl, 1
@@ -2556,8 +2556,8 @@ fvf_blit_grey24_half: mov     edx, dword ptr [esi]
                 mov_r8  al, dl
                 mov_r8  ah, dl
                 mov     dword ptr [edi], eax
-                add     edi, dword ptr [DAT_0016d284]
-                sub     edi, dword ptr [DAT_0016d270]
+                add     edi, dword ptr [g_fvf_pitch]
+                sub     edi, dword ptr [g_fvd_block_screen_bytes]
                 ret
                 db      0,0
 
@@ -2575,21 +2575,21 @@ fvd_decode_frame: push    ebp
                 push    eax
                 db      8ch,0e8h   ; mov eax, gs
                 push    eax
-                mov     edi, dword ptr [DAT_002117f8]
+                mov     edi, dword ptr [g_fvf]
                 mov     al, byte ptr [edi+2eh]
-                mov     byte ptr [DAT_0017139c], al
+                mov     byte ptr [g_fvd_plane_count], al
                 mov     esi, dword ptr [edi+4]
                 mov     esi, dword ptr [esi]
                 mov     eax, dword ptr [edi+8]
-                mov     dword ptr [DAT_001713b8], eax
+                mov     dword ptr [g_fvd_luma_page], eax
                 mov     ebx, dword ptr [edi+10h]
-                mov     dword ptr [DAT_001713bc], ebx
+                mov     dword ptr [g_fvd_colour_page], ebx
                 mov     bp, word ptr [ebx+0ah]
-                mov     word ptr [DAT_001713aa], bp
+                mov     word ptr [g_fvd_colour_dest_selector], bp
                 mov     ecx, dword ptr [edi+0ch]
                 mov     edx, dword ptr [edi+14h]
                 mov     bp, word ptr [edx+0ah]
-                mov     word ptr [DAT_001713ac], bp
+                mov     word ptr [g_fvd_colour_source_selector], bp
                 bt      word ptr [esi+4], 0
                 db      0fh,82h   ; jb 0xe57a7
                 dd      Le57a7-$-4
@@ -2609,7 +2609,7 @@ Le57b7:         mov     ax, word ptr [eax+0ah]
                 db      8eh,68h,0ah   ; mov gs, word ptr [eax + 0xa]
                 mov_r   edx, esi
                 add     edx, 8
-                lea     edi, [DAT_00184f40]
+                lea     edi, [g_fvd_brightness]
                 mov     cx, word ptr [esi+6]
                 or_r16  cx, cx
                 db      0fh,84h   ; je 0xe57f1
@@ -2621,20 +2621,20 @@ Le57e1:         mov     bx, word ptr [edx]
                 dec     cx
                 jg      short Le57e1
 Le57f1:         xor_r   edi, edi
-                mov     word ptr [DAT_001713a6], di
-                mov     dword ptr [DAT_001713b0], 3e80h
+                mov     word ptr [g_fvd_component], di
+                mov     dword ptr [g_fvd_block_table_end], 3e80h
 Le5804:         mov     ebx, dword ptr [edx]
                 mov_r   ecx, ebx
                 and     ebx, 7
-                jmp     dword ptr [ebx*4+switchdataD_001868b0]
+                jmp     dword ptr [ebx*4+g_fvf_opcode_table]
                 add     edx, 3
                 mov_r   ebx, ecx
                 shl     ebx, 5
                 and     ebx, 7f00h
                 shr     ecx, 9
                 and     ecx, 7ffeh
-                movzx   esi, word ptr [ecx+DAT_0017cf40]
-                mov     ebp, dword ptr [edi+DAT_00177180]
+                movzx   esi, word ptr [ecx+g_fvf_block_table]
+                mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 mov     bl, byte ptr fs:[esi+2]
                 mov     al, byte ptr gs:[ebx]
                 mov     bl, byte ptr fs:[esi]
@@ -2675,10 +2675,10 @@ Le5804:         mov     ebx, dword ptr [edx]
                 mov     bl, byte ptr fs:[esi+784h]
                 mov     ah, byte ptr gs:[ebx]
                 mov     dword ptr es:[ebp+3c0h], eax
-                mov     ebx, dword ptr [edi+DAT_001713c0]
+                mov     ebx, dword ptr [edi+g_fvd_block_number]
                 add     edi, 4
-                mov     byte ptr [ebx+DAT_00185140], 0
-                cmp     edi, dword ptr [DAT_001713b0]
+                mov     byte ptr [ebx+g_fvf_block_status], 0
+                cmp     edi, dword ptr [g_fvd_block_table_end]
                 jne     Le5804
                 jmp     fvf_decode_next_op
                 add     edx, 3
@@ -2687,8 +2687,8 @@ Le5804:         mov     ebx, dword ptr [edx]
                 and     ebx, 7f00h
                 shr     ecx, 9
                 and     ecx, 7ffeh
-                movzx   esi, word ptr [ecx+DAT_0017cf40]
-                mov     ebp, dword ptr [edi+DAT_00177180]
+                movzx   esi, word ptr [ecx+g_fvf_block_table]
+                mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 mov     bl, byte ptr fs:[esi+784h]
                 mov     al, byte ptr gs:[ebx]
                 mov     bl, byte ptr fs:[esi+786h]
@@ -2729,10 +2729,10 @@ Le5804:         mov     ebx, dword ptr [edx]
                 mov     bl, byte ptr fs:[esi+2]
                 mov     ah, byte ptr gs:[ebx]
                 mov     dword ptr es:[ebp+3c0h], eax
-                mov     ebx, dword ptr [edi+DAT_001713c0]
+                mov     ebx, dword ptr [edi+g_fvd_block_number]
                 add     edi, 4
-                mov     byte ptr [ebx+DAT_00185140], 0
-                cmp     edi, dword ptr [DAT_001713b0]
+                mov     byte ptr [ebx+g_fvf_block_status], 0
+                cmp     edi, dword ptr [g_fvd_block_table_end]
                 jne     Le5804
                 jmp     fvf_decode_next_op
                 add     edx, 3
@@ -2741,8 +2741,8 @@ Le5804:         mov     ebx, dword ptr [edx]
                 and     ebx, 7f00h
                 shr     ecx, 9
                 and     ecx, 7ffeh
-                movzx   esi, word ptr [ecx+DAT_0017cf40]
-                mov     ebp, dword ptr [edi+DAT_00177180]
+                movzx   esi, word ptr [ecx+g_fvf_block_table]
+                mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 mov     bl, byte ptr fs:[esi+782h]
                 mov     al, byte ptr gs:[ebx]
                 mov     bl, byte ptr fs:[esi+780h]
@@ -2783,10 +2783,10 @@ Le5804:         mov     ebx, dword ptr [edx]
                 mov     bl, byte ptr fs:[esi+4]
                 mov     ah, byte ptr gs:[ebx]
                 mov     dword ptr es:[ebp+3c0h], eax
-                mov     ebx, dword ptr [edi+DAT_001713c0]
+                mov     ebx, dword ptr [edi+g_fvd_block_number]
                 add     edi, 4
-                mov     byte ptr [ebx+DAT_00185140], 0
-                cmp     edi, dword ptr [DAT_001713b0]
+                mov     byte ptr [ebx+g_fvf_block_status], 0
+                cmp     edi, dword ptr [g_fvd_block_table_end]
                 jne     Le5804
                 jmp     fvf_decode_next_op
                 add     edx, 3
@@ -2795,8 +2795,8 @@ Le5804:         mov     ebx, dword ptr [edx]
                 and     ebx, 7f00h
                 shr     ecx, 9
                 and     ecx, 7ffeh
-                movzx   esi, word ptr [ecx+DAT_0017cf40]
-                mov     ebp, dword ptr [edi+DAT_00177180]
+                movzx   esi, word ptr [ecx+g_fvf_block_table]
+                mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 mov     bl, byte ptr fs:[esi+4]
                 mov     al, byte ptr gs:[ebx]
                 mov     bl, byte ptr fs:[esi+6]
@@ -2837,30 +2837,30 @@ Le5804:         mov     ebx, dword ptr [edx]
                 mov     bl, byte ptr fs:[esi+782h]
                 mov     ah, byte ptr gs:[ebx]
                 mov     dword ptr es:[ebp+3c0h], eax
-                mov     ebx, dword ptr [edi+DAT_001713c0]
+                mov     ebx, dword ptr [edi+g_fvd_block_number]
                 add     edi, 4
-                mov     byte ptr [ebx+DAT_00185140], 0
-                cmp     edi, dword ptr [DAT_001713b0]
+                mov     byte ptr [ebx+g_fvf_block_status], 0
+                cmp     edi, dword ptr [g_fvd_block_table_end]
                 jne     Le5804
                 jmp     fvf_decode_next_op
                 shr     ecx, 3
                 and     ecx, 1fh
                 inc     edx
-                mov     ebx, dword ptr [edi+DAT_001713c0]
-Le5c13:         test    byte ptr [ebx+DAT_00185140], 2
+                mov     ebx, dword ptr [edi+g_fvd_block_number]
+Le5c13:         test    byte ptr [ebx+g_fvf_block_status], 2
                 db      0fh,84h   ; je 0xe5c44
                 dd      Le5c44-$-4
-                mov     byte ptr [ebx+DAT_00185140], 3
+                mov     byte ptr [ebx+g_fvf_block_status], 3
                 add     edi, 4
-                mov     ebx, dword ptr [edi+DAT_001713c0]
+                mov     ebx, dword ptr [edi+g_fvd_block_number]
                 dec     ecx
                 jge     short Le5c13
-                cmp     edi, dword ptr [DAT_001713b0]
+                cmp     edi, dword ptr [g_fvd_block_table_end]
                 jne     Le5804
                 jmp     fvf_decode_next_op
-Le5c44:         mov     al, byte ptr [DAT_0017139c]
-                mov     byte ptr [ebx+DAT_00185140], al
-                mov     esi, dword ptr [edi+DAT_00177180]
+Le5c44:         mov     al, byte ptr [g_fvd_plane_count]
+                mov     byte ptr [ebx+g_fvf_block_status], al
+                mov     esi, dword ptr [edi+g_fvf_luma_offsets]
                 mov     eax, dword ptr fs:[esi]
                 mov     dword ptr es:[esi], eax
                 mov     eax, dword ptr fs:[esi+140h]
@@ -2870,22 +2870,22 @@ Le5c44:         mov     al, byte ptr [DAT_0017139c]
                 mov     eax, dword ptr fs:[esi+3c0h]
                 mov     dword ptr es:[esi+3c0h], eax
                 add     edi, 4
-                mov     ebx, dword ptr [edi+DAT_001713c0]
+                mov     ebx, dword ptr [edi+g_fvd_block_number]
                 dec     ecx
                 jge     short Le5c13
-                cmp     edi, dword ptr [DAT_001713b0]
+                cmp     edi, dword ptr [g_fvd_block_table_end]
                 jne     Le5804
                 jmp     fvf_decode_next_op
                 mov_r8  bl, cl
                 shr     bl, 4
                 db      0fh,83h   ; jae 0xe5d1f
                 dd      Le5d1f-$-4
-                movsx   ebx, word ptr [ebx*2+DAT_00184f40]
+                movsx   ebx, word ptr [ebx*2+g_fvd_brightness]
                 mov_r8  cl, ch
                 and     ecx, 0ffh
                 inc     ecx
                 add     edx, 2
-Le5cc1:         mov     ebp, dword ptr [edi+DAT_00177180]
+Le5cc1:         mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 lea     esi, [ebx+ebp]
                 mov     eax, dword ptr fs:[esi]
                 mov     dword ptr es:[ebp], eax
@@ -2895,18 +2895,18 @@ Le5cc1:         mov     ebp, dword ptr [edi+DAT_00177180]
                 mov     dword ptr es:[ebp+280h], eax
                 mov     eax, dword ptr fs:[esi+3c0h]
                 mov     dword ptr es:[ebp+3c0h], eax
-                mov     esi, dword ptr [edi+DAT_001713c0]
-                mov     byte ptr [esi+DAT_00185140], 0
+                mov     esi, dword ptr [edi+g_fvd_block_number]
+                mov     byte ptr [esi+g_fvf_block_status], 0
                 add     edi, 4
                 dec     ecx
                 jge     short Le5cc1
-                cmp     edi, dword ptr [DAT_001713b0]
+                cmp     edi, dword ptr [g_fvd_block_table_end]
                 jne     Le5804
                 jmp     fvf_decode_next_op
-Le5d1f:         movsx   ebx, word ptr [ebx*2+DAT_00184f40]
+Le5d1f:         movsx   ebx, word ptr [ebx*2+g_fvd_brightness]
                 inc     edx
                 sub_r   ecx, ecx
-Le5d2a:         mov     ebp, dword ptr [edi+DAT_00177180]
+Le5d2a:         mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 lea     esi, [ebx+ebp]
                 mov     eax, dword ptr fs:[esi]
                 mov     dword ptr es:[ebp], eax
@@ -2916,16 +2916,16 @@ Le5d2a:         mov     ebp, dword ptr [edi+DAT_00177180]
                 mov     dword ptr es:[ebp+280h], eax
                 mov     eax, dword ptr fs:[esi+3c0h]
                 mov     dword ptr es:[ebp+3c0h], eax
-                mov     esi, dword ptr [edi+DAT_001713c0]
-                mov     byte ptr [esi+DAT_00185140], 0
+                mov     esi, dword ptr [edi+g_fvd_block_number]
+                mov     byte ptr [esi+g_fvf_block_status], 0
                 add     edi, 4
                 dec     ecx
                 jge     short Le5d2a
-                cmp     edi, dword ptr [DAT_001713b0]
+                cmp     edi, dword ptr [g_fvd_block_table_end]
                 jne     Le5804
                 jmp     fvf_decode_next_op
                 inc     edx
-                mov     ebp, dword ptr [edi+DAT_00177180]
+                mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 mov     eax, dword ptr [edx]
                 add     edx, 4
                 mov     dword ptr es:[ebp], eax
@@ -2938,10 +2938,10 @@ Le5d2a:         mov     ebp, dword ptr [edi+DAT_00177180]
                 mov     eax, dword ptr [edx]
                 add     edx, 4
                 mov     dword ptr es:[ebp+3c0h], eax
-                mov     ebx, dword ptr [edi+DAT_001713c0]
+                mov     ebx, dword ptr [edi+g_fvd_block_number]
                 add     edi, 4
-                mov     byte ptr [ebx+DAT_00185140], 0
-                cmp     edi, dword ptr [DAT_001713b0]
+                mov     byte ptr [ebx+g_fvf_block_status], 0
+                cmp     edi, dword ptr [g_fvd_block_table_end]
                 jne     Le5804
                 jmp     fvf_decode_next_op
                 mov_r   ebx, ecx
@@ -2953,16 +2953,16 @@ Le5d2a:         mov     ebp, dword ptr [edi+DAT_00177180]
                 and     ebx, 7f00h
                 shr     ecx, 10h
                 adc_r8  bl, bl
-                mov     byte ptr [DAT_001713a0], bl
+                mov     byte ptr [g_fvd_op_byte_a], bl
                 db      0fh,84h   ; je 0xe5e14
                 dd      Le5e14-$-4
                 mov_r8  bl, ch
                 shr     bl, 6
                 shl     bl, 2
-                mov     byte ptr [DAT_001713b4], bl
+                mov     byte ptr [g_fvd_op_byte_b], bl
 Le5e14:         and     ecx, 3fffh
-                movzx   esi, word ptr [ecx*2+DAT_0017cf40]
-                mov     ebp, dword ptr [edi+DAT_00177180]
+                movzx   esi, word ptr [ecx*2+g_fvf_block_table]
+                mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 mov     bl, byte ptr fs:[esi+0ah]
                 mov     al, byte ptr gs:[ebx]
                 mov     bl, byte ptr fs:[esi+8]
@@ -3139,9 +3139,9 @@ Le5e14:         and     ecx, 3fffh
                 mov     ah, byte ptr gs:[ebx]
                 mov     dword ptr es:[ebp+8c0h], eax
                 sub     ebp, 4
-                mov     ebx, dword ptr [edi+DAT_001713c0]
-                mov     word ptr [ebx+DAT_00185140], 0
-                mov     word ptr [ebx+DAT_00185190], 0
+                mov     ebx, dword ptr [edi+g_fvd_block_number]
+                mov     word ptr [ebx+g_fvf_block_status], 0
+                mov     word ptr [ebx+g_fvd_colour_block_status], 0
                 add     edi, 10h
                 jmp     Le7a5d
                 add     edx, 4
@@ -3149,16 +3149,16 @@ Le5e14:         and     ecx, 3fffh
                 and     ebx, 7f00h
                 shr     ecx, 10h
                 adc_r8  bl, bl
-                mov     byte ptr [DAT_001713a0], bl
+                mov     byte ptr [g_fvd_op_byte_a], bl
                 db      0fh,84h   ; je 0xe61a3
                 dd      Le61a3-$-4
                 mov_r8  bl, ch
                 shr     bl, 6
                 shl     bl, 2
-                mov     byte ptr [DAT_001713b4], bl
+                mov     byte ptr [g_fvd_op_byte_b], bl
 Le61a3:         and     ecx, 3fffh
-                movzx   esi, word ptr [ecx*2+DAT_0017cf40]
-                mov     ebp, dword ptr [edi+DAT_00177180]
+                movzx   esi, word ptr [ecx*2+g_fvf_block_table]
+                mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 mov     bl, byte ptr fs:[esi+1184h]
                 mov     al, byte ptr gs:[ebx]
                 mov     bl, byte ptr fs:[esi+1186h]
@@ -3335,9 +3335,9 @@ Le61a3:         and     ecx, 3fffh
                 mov     ah, byte ptr gs:[ebx]
                 mov     dword ptr es:[ebp+8c0h], eax
                 sub     ebp, 4
-                mov     ebx, dword ptr [edi+DAT_001713c0]
-                mov     word ptr [ebx+DAT_00185140], 0
-                mov     word ptr [ebx+DAT_00185190], 0
+                mov     ebx, dword ptr [edi+g_fvd_block_number]
+                mov     word ptr [ebx+g_fvf_block_status], 0
+                mov     word ptr [ebx+g_fvd_colour_block_status], 0
                 add     edi, 10h
                 jmp     Le7a5d
                 add     edx, 4
@@ -3345,16 +3345,16 @@ Le61a3:         and     ecx, 3fffh
                 and     ebx, 7f00h
                 shr     ecx, 10h
                 adc_r8  bl, bl
-                mov     byte ptr [DAT_001713a0], bl
+                mov     byte ptr [g_fvd_op_byte_a], bl
                 db      0fh,84h   ; je 0xe6532
                 dd      Le6532-$-4
                 mov_r8  bl, ch
                 shr     bl, 6
                 shl     bl, 2
-                mov     byte ptr [DAT_001713b4], bl
+                mov     byte ptr [g_fvd_op_byte_b], bl
 Le6532:         and     ecx, 3fffh
-                movzx   esi, word ptr [ecx*2+DAT_0017cf40]
-                mov     ebp, dword ptr [edi+DAT_00177180]
+                movzx   esi, word ptr [ecx*2+g_fvf_block_table]
+                mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 mov     bl, byte ptr fs:[esi+118ah]
                 mov     al, byte ptr gs:[ebx]
                 mov     bl, byte ptr fs:[esi+1188h]
@@ -3531,9 +3531,9 @@ Le6532:         and     ecx, 3fffh
                 mov     ah, byte ptr gs:[ebx]
                 mov     dword ptr es:[ebp+8c0h], eax
                 sub     ebp, 4
-                mov     ebx, dword ptr [edi+DAT_001713c0]
-                mov     word ptr [ebx+DAT_00185140], 0
-                mov     word ptr [ebx+DAT_00185190], 0
+                mov     ebx, dword ptr [edi+g_fvd_block_number]
+                mov     word ptr [ebx+g_fvf_block_status], 0
+                mov     word ptr [ebx+g_fvd_colour_block_status], 0
                 add     edi, 10h
                 jmp     Le7a5d
                 add     edx, 4
@@ -3541,16 +3541,16 @@ Le6532:         and     ecx, 3fffh
                 and     ebx, 7f00h
                 shr     ecx, 10h
                 adc_r8  bl, bl
-                mov     byte ptr [DAT_001713a0], bl
+                mov     byte ptr [g_fvd_op_byte_a], bl
                 db      0fh,84h   ; je 0xe68c1
                 dd      Le68c1-$-4
                 mov_r8  bl, ch
                 shr     bl, 6
                 shl     bl, 2
-                mov     byte ptr [DAT_001713b4], bl
+                mov     byte ptr [g_fvd_op_byte_b], bl
 Le68c1:         and     ecx, 3fffh
-                movzx   esi, word ptr [ecx*2+DAT_0017cf40]
-                mov     ebp, dword ptr [edi+DAT_00177180]
+                movzx   esi, word ptr [ecx*2+g_fvf_block_table]
+                mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 mov     bl, byte ptr fs:[esi+500h]
                 mov     al, byte ptr gs:[ebx]
                 mov     bl, byte ptr fs:[esi+780h]
@@ -3727,9 +3727,9 @@ Le68c1:         and     ecx, 3fffh
                 mov     ah, byte ptr gs:[ebx]
                 mov     dword ptr es:[ebp+8c0h], eax
                 sub     ebp, 4
-                mov     ebx, dword ptr [edi+DAT_001713c0]
-                mov     word ptr [ebx+DAT_00185140], 0
-                mov     word ptr [ebx+DAT_00185190], 0
+                mov     ebx, dword ptr [edi+g_fvd_block_number]
+                mov     word ptr [ebx+g_fvf_block_status], 0
+                mov     word ptr [ebx+g_fvd_colour_block_status], 0
                 add     edi, 10h
                 jmp     Le7a5d
                 add     edx, 4
@@ -3737,16 +3737,16 @@ Le68c1:         and     ecx, 3fffh
                 and     ebx, 7f00h
                 shr     ecx, 10h
                 adc_r8  bl, bl
-                mov     byte ptr [DAT_001713a0], bl
+                mov     byte ptr [g_fvd_op_byte_a], bl
                 db      0fh,84h   ; je 0xe6c50
                 dd      Le6c50-$-4
                 mov_r8  bl, ch
                 shr     bl, 6
                 shl     bl, 2
-                mov     byte ptr [DAT_001713b4], bl
+                mov     byte ptr [g_fvd_op_byte_b], bl
 Le6c50:         and     ecx, 3fffh
-                movzx   esi, word ptr [ecx*2+DAT_0017cf40]
-                mov     ebp, dword ptr [edi+DAT_00177180]
+                movzx   esi, word ptr [ecx*2+g_fvf_block_table]
+                mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 mov     bl, byte ptr fs:[esi+50eh]
                 mov     al, byte ptr gs:[ebx]
                 mov     bl, byte ptr fs:[esi+78eh]
@@ -3923,9 +3923,9 @@ Le6c50:         and     ecx, 3fffh
                 mov     ah, byte ptr gs:[ebx]
                 mov     dword ptr es:[ebp+8c0h], eax
                 sub     ebp, 4
-                mov     ebx, dword ptr [edi+DAT_001713c0]
-                mov     word ptr [ebx+DAT_00185140], 0
-                mov     word ptr [ebx+DAT_00185190], 0
+                mov     ebx, dword ptr [edi+g_fvd_block_number]
+                mov     word ptr [ebx+g_fvf_block_status], 0
+                mov     word ptr [ebx+g_fvd_colour_block_status], 0
                 add     edi, 10h
                 jmp     Le7a5d
                 add     edx, 4
@@ -3933,16 +3933,16 @@ Le6c50:         and     ecx, 3fffh
                 and     ebx, 7f00h
                 shr     ecx, 10h
                 adc_r8  bl, bl
-                mov     byte ptr [DAT_001713a0], bl
+                mov     byte ptr [g_fvd_op_byte_a], bl
                 db      0fh,84h   ; je 0xe6fdf
                 dd      Le6fdf-$-4
                 mov_r8  bl, ch
                 shr     bl, 6
                 shl     bl, 2
-                mov     byte ptr [DAT_001713b4], bl
+                mov     byte ptr [g_fvd_op_byte_b], bl
 Le6fdf:         and     ecx, 3fffh
-                movzx   esi, word ptr [ecx*2+DAT_0017cf40]
-                mov     ebp, dword ptr [edi+DAT_00177180]
+                movzx   esi, word ptr [ecx*2+g_fvf_block_table]
+                mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 mov     bl, byte ptr fs:[esi+0c80h]
                 mov     al, byte ptr gs:[ebx]
                 mov     bl, byte ptr fs:[esi+0a00h]
@@ -4119,9 +4119,9 @@ Le6fdf:         and     ecx, 3fffh
                 mov     ah, byte ptr gs:[ebx]
                 mov     dword ptr es:[ebp+8c0h], eax
                 sub     ebp, 4
-                mov     ebx, dword ptr [edi+DAT_001713c0]
-                mov     word ptr [ebx+DAT_00185140], 0
-                mov     word ptr [ebx+DAT_00185190], 0
+                mov     ebx, dword ptr [edi+g_fvd_block_number]
+                mov     word ptr [ebx+g_fvf_block_status], 0
+                mov     word ptr [ebx+g_fvd_colour_block_status], 0
                 add     edi, 10h
                 jmp     Le7a5d
                 add     edx, 4
@@ -4129,16 +4129,16 @@ Le6fdf:         and     ecx, 3fffh
                 and     ebx, 7f00h
                 shr     ecx, 10h
                 adc_r8  bl, bl
-                mov     byte ptr [DAT_001713a0], bl
+                mov     byte ptr [g_fvd_op_byte_a], bl
                 db      0fh,84h   ; je 0xe736e
                 dd      Le736e-$-4
                 mov_r8  bl, ch
                 shr     bl, 6
                 shl     bl, 2
-                mov     byte ptr [DAT_001713b4], bl
+                mov     byte ptr [g_fvd_op_byte_b], bl
 Le736e:         and     ecx, 3fffh
-                movzx   esi, word ptr [ecx*2+DAT_0017cf40]
-                mov     ebp, dword ptr [edi+DAT_00177180]
+                movzx   esi, word ptr [ecx*2+g_fvf_block_table]
+                mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 mov     bl, byte ptr fs:[esi+0c8eh]
                 mov     al, byte ptr gs:[ebx]
                 mov     bl, byte ptr fs:[esi+0a0eh]
@@ -4315,9 +4315,9 @@ Le736e:         and     ecx, 3fffh
                 mov     ah, byte ptr gs:[ebx]
                 mov     dword ptr es:[ebp+8c0h], eax
                 sub     ebp, 4
-                mov     ebx, dword ptr [edi+DAT_001713c0]
-                mov     word ptr [ebx+DAT_00185140], 0
-                mov     word ptr [ebx+DAT_00185190], 0
+                mov     ebx, dword ptr [edi+g_fvd_block_number]
+                mov     word ptr [ebx+g_fvf_block_status], 0
+                mov     word ptr [ebx+g_fvd_colour_block_status], 0
                 add     edi, 10h
                 jmp     Le7a5d
                 add     edx, 4
@@ -4325,16 +4325,16 @@ Le736e:         and     ecx, 3fffh
                 and     ebx, 7f00h
                 shr     ecx, 10h
                 adc_r8  bl, bl
-                mov     byte ptr [DAT_001713a0], bl
+                mov     byte ptr [g_fvd_op_byte_a], bl
                 db      0fh,84h   ; je 0xe76fd
                 dd      Le76fd-$-4
                 mov_r8  bl, ch
                 shr     bl, 6
                 shl     bl, 2
-                mov     byte ptr [DAT_001713b4], bl
+                mov     byte ptr [g_fvd_op_byte_b], bl
 Le76fd:         and     ecx, 3fffh
-                movzx   esi, word ptr [ecx*2+DAT_0017cf40]
-                mov     ebp, dword ptr [edi+DAT_00177180]
+                movzx   esi, word ptr [ecx*2+g_fvf_block_table]
+                mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 mov     bl, byte ptr fs:[esi+4]
                 mov     al, byte ptr gs:[ebx]
                 mov     bl, byte ptr fs:[esi+6]
@@ -4511,19 +4511,19 @@ Le76fd:         and     ecx, 3fffh
                 mov     ah, byte ptr gs:[ebx]
                 mov     dword ptr es:[ebp+8c0h], eax
                 sub     ebp, 4
-                mov     ebx, dword ptr [edi+DAT_001713c0]
-                mov     word ptr [ebx+DAT_00185140], 0
-                mov     word ptr [ebx+DAT_00185190], 0
+                mov     ebx, dword ptr [edi+g_fvd_block_number]
+                mov     word ptr [ebx+g_fvf_block_status], 0
+                mov     word ptr [ebx+g_fvd_colour_block_status], 0
                 add     edi, 10h
-Le7a5d:         cmp     byte ptr [DAT_001713a0], 1
+Le7a5d:         cmp     byte ptr [g_fvd_op_byte_a], 1
                 db      0fh,84h   ; je 0xe7a7b
                 dd      Le7a7b-$-4
-                cmp     edi, dword ptr [DAT_001713b0]
+                cmp     edi, dword ptr [g_fvd_block_table_end]
                 jne     Le5804
                 jmp     fvf_decode_next_op
 Le7a7b:         sub     edi, 10h
                 push    edi
-                add     edi, dword ptr [DAT_001713b4]
+                add     edi, dword ptr [g_fvd_op_byte_b]
                 mov     ebx, dword ptr [edx]
                 mov_r   ecx, ebx
                 and     ebx, 7
@@ -4534,8 +4534,8 @@ Le7a7b:         sub     edi, 10h
                 and     ebx, 7f00h
                 shr     ecx, 9
                 and     ecx, 7ffeh
-                movzx   esi, word ptr [ecx+DAT_0017cf40]
-                mov     ebp, dword ptr [edi+DAT_00177180]
+                movzx   esi, word ptr [ecx+g_fvf_block_table]
+                mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 mov     bl, byte ptr fs:[esi+2]
                 mov     al, byte ptr gs:[ebx]
                 mov     bl, byte ptr fs:[esi]
@@ -4576,9 +4576,9 @@ Le7a7b:         sub     edi, 10h
                 mov     bl, byte ptr fs:[esi+784h]
                 mov     ah, byte ptr gs:[ebx]
                 mov     dword ptr es:[ebp+3c0h], eax
-                mov     ebx, dword ptr [edi+DAT_001713c0]
+                mov     ebx, dword ptr [edi+g_fvd_block_number]
                 add     edi, 4
-                mov     byte ptr [ebx+DAT_00185140], 0
+                mov     byte ptr [ebx+g_fvf_block_status], 0
                 jmp     Le7f3d
                 add     edx, 3
                 mov_r   ebx, ecx
@@ -4586,8 +4586,8 @@ Le7a7b:         sub     edi, 10h
                 and     ebx, 7f00h
                 shr     ecx, 9
                 and     ecx, 7ffeh
-                movzx   esi, word ptr [ecx+DAT_0017cf40]
-                mov     ebp, dword ptr [edi+DAT_00177180]
+                movzx   esi, word ptr [ecx+g_fvf_block_table]
+                mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 mov     bl, byte ptr fs:[esi+784h]
                 mov     al, byte ptr gs:[ebx]
                 mov     bl, byte ptr fs:[esi+786h]
@@ -4628,9 +4628,9 @@ Le7a7b:         sub     edi, 10h
                 mov     bl, byte ptr fs:[esi+2]
                 mov     ah, byte ptr gs:[ebx]
                 mov     dword ptr es:[ebp+3c0h], eax
-                mov     ebx, dword ptr [edi+DAT_001713c0]
+                mov     ebx, dword ptr [edi+g_fvd_block_number]
                 add     edi, 4
-                mov     byte ptr [ebx+DAT_00185140], 0
+                mov     byte ptr [ebx+g_fvf_block_status], 0
                 jmp     Le7f3d
                 add     edx, 3
                 mov_r   ebx, ecx
@@ -4638,8 +4638,8 @@ Le7a7b:         sub     edi, 10h
                 and     ebx, 7f00h
                 shr     ecx, 9
                 and     ecx, 7ffeh
-                movzx   esi, word ptr [ecx+DAT_0017cf40]
-                mov     ebp, dword ptr [edi+DAT_00177180]
+                movzx   esi, word ptr [ecx+g_fvf_block_table]
+                mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 mov     bl, byte ptr fs:[esi+782h]
                 mov     al, byte ptr gs:[ebx]
                 mov     bl, byte ptr fs:[esi+780h]
@@ -4680,9 +4680,9 @@ Le7a7b:         sub     edi, 10h
                 mov     bl, byte ptr fs:[esi+4]
                 mov     ah, byte ptr gs:[ebx]
                 mov     dword ptr es:[ebp+3c0h], eax
-                mov     ebx, dword ptr [edi+DAT_001713c0]
+                mov     ebx, dword ptr [edi+g_fvd_block_number]
                 add     edi, 4
-                mov     byte ptr [ebx+DAT_00185140], 0
+                mov     byte ptr [ebx+g_fvf_block_status], 0
                 jmp     Le7f3d
                 add     edx, 3
                 mov_r   ebx, ecx
@@ -4690,8 +4690,8 @@ Le7a7b:         sub     edi, 10h
                 and     ebx, 7f00h
                 shr     ecx, 9
                 and     ecx, 7ffeh
-                movzx   esi, word ptr [ecx+DAT_0017cf40]
-                mov     ebp, dword ptr [edi+DAT_00177180]
+                movzx   esi, word ptr [ecx+g_fvf_block_table]
+                mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 mov     bl, byte ptr fs:[esi+4]
                 mov     al, byte ptr gs:[ebx]
                 mov     bl, byte ptr fs:[esi+6]
@@ -4732,16 +4732,16 @@ Le7a7b:         sub     edi, 10h
                 mov     bl, byte ptr fs:[esi+782h]
                 mov     ah, byte ptr gs:[ebx]
                 mov     dword ptr es:[ebp+3c0h], eax
-                mov     ebx, dword ptr [edi+DAT_001713c0]
+                mov     ebx, dword ptr [edi+g_fvd_block_number]
                 add     edi, 4
-                mov     byte ptr [ebx+DAT_00185140], 0
+                mov     byte ptr [ebx+g_fvf_block_status], 0
                 jmp     Le7f3d
                 inc     edx
-                mov     ebx, dword ptr [edi+DAT_001713c0]
-                mov     al, byte ptr [ebx+DAT_00185140]
-                or      al, byte ptr [DAT_0017139c]
-                mov     byte ptr [ebx+DAT_00185140], al
-                mov     esi, dword ptr [edi+DAT_00177180]
+                mov     ebx, dword ptr [edi+g_fvd_block_number]
+                mov     al, byte ptr [ebx+g_fvf_block_status]
+                or      al, byte ptr [g_fvd_plane_count]
+                mov     byte ptr [ebx+g_fvf_block_status], al
+                mov     esi, dword ptr [edi+g_fvf_luma_offsets]
                 mov     eax, dword ptr fs:[esi]
                 mov     dword ptr es:[esi], eax
                 mov     eax, dword ptr fs:[esi+140h]
@@ -4754,8 +4754,8 @@ Le7a7b:         sub     edi, 10h
                 inc     edx
                 shr     ecx, 3
                 and     ecx, 1fh
-                movsx   ebx, word ptr [ecx+DAT_00184f40]
-                mov     ebp, dword ptr [edi+DAT_00177180]
+                movsx   ebx, word ptr [ecx+g_fvd_brightness]
+                mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 lea     esi, [ebp+ebx]
                 mov     eax, dword ptr fs:[esi]
                 mov     dword ptr es:[ebp], eax
@@ -4768,7 +4768,7 @@ Le7a7b:         sub     edi, 10h
                 db      0e9h   ; jmp 0xe7f3d
                 dd      Le7f3d-$-4
                 inc     edx
-                mov     ebp, dword ptr [edi+DAT_00177180]
+                mov     ebp, dword ptr [edi+g_fvf_luma_offsets]
                 mov     eax, dword ptr [edx]
                 add     edx, 4
                 mov     dword ptr es:[ebp], eax
@@ -4781,12 +4781,12 @@ Le7a7b:         sub     edi, 10h
                 mov     eax, dword ptr [edx]
                 add     edx, 4
                 mov     dword ptr es:[ebp+3c0h], eax
-                mov     ebx, dword ptr [edi+DAT_001713c0]
+                mov     ebx, dword ptr [edi+g_fvd_block_number]
                 add     edi, 4
-                mov     byte ptr [ebx+DAT_00185140], 0
+                mov     byte ptr [ebx+g_fvf_block_status], 0
 Le7f3d:         pop     edi
                 add     edi, 10h
-                cmp     edi, dword ptr [DAT_001713b0]
+                cmp     edi, dword ptr [g_fvd_block_table_end]
                 jne     Le5804
                 jmp     fvf_decode_next_op
 
@@ -4798,21 +4798,21 @@ fvf_decode_runs: and     ecx, 0ffffffh
                 and     ecx, 0ffh
                 add     edx, 2
                 add     ecx, 20h
-                mov     ebx, dword ptr [edi+DAT_001713c0]
-Le7f73:         test    byte ptr [ebx+DAT_00185140], 2
+                mov     ebx, dword ptr [edi+g_fvd_block_number]
+Le7f73:         test    byte ptr [ebx+g_fvf_block_status], 2
                 db      0fh,84h   ; je 0xe7fa4
                 dd      Le7fa4-$-4
-                mov     byte ptr [ebx+DAT_00185140], 3
+                mov     byte ptr [ebx+g_fvf_block_status], 3
                 add     edi, 4
-                mov     ebx, dword ptr [edi+DAT_001713c0]
+                mov     ebx, dword ptr [edi+g_fvd_block_number]
                 dec     ecx
                 jge     short Le7f73
-                cmp     edi, dword ptr [DAT_001713b0]
+                cmp     edi, dword ptr [g_fvd_block_table_end]
                 jne     Le5804
                 jmp     fvf_decode_next_op
-Le7fa4:         mov     al, byte ptr [DAT_0017139c]
-                mov     byte ptr [ebx+DAT_00185140], al
-                mov     esi, dword ptr [edi+DAT_00177180]
+Le7fa4:         mov     al, byte ptr [g_fvd_plane_count]
+                mov     byte ptr [ebx+g_fvf_block_status], al
+                mov     esi, dword ptr [edi+g_fvf_luma_offsets]
                 mov     eax, dword ptr fs:[esi]
                 mov     dword ptr es:[esi], eax
                 mov     eax, dword ptr fs:[esi+140h]
@@ -4822,29 +4822,29 @@ Le7fa4:         mov     al, byte ptr [DAT_0017139c]
                 mov     eax, dword ptr fs:[esi+3c0h]
                 mov     dword ptr es:[esi+3c0h], eax
                 add     edi, 4
-                mov     ebx, dword ptr [edi+DAT_001713c0]
+                mov     ebx, dword ptr [edi+g_fvd_block_number]
                 dec     ecx
                 jge     short Le7f73
-                cmp     edi, dword ptr [DAT_001713b0]
+                cmp     edi, dword ptr [g_fvd_block_table_end]
                 jne     Le5804
                 jmp     fvf_decode_next_op
 Le8002:         add     edx, 3
                 add     ecx, 120h
-                mov     ebx, dword ptr [edi+DAT_001713c0]
-Le8011:         test    byte ptr [ebx+DAT_00185140], 2
+                mov     ebx, dword ptr [edi+g_fvd_block_number]
+Le8011:         test    byte ptr [ebx+g_fvf_block_status], 2
                 db      0fh,84h   ; je 0xe8042
                 dd      Le8042-$-4
-                mov     byte ptr [ebx+DAT_00185140], 3
+                mov     byte ptr [ebx+g_fvf_block_status], 3
                 add     edi, 4
-                mov     ebx, dword ptr [edi+DAT_001713c0]
+                mov     ebx, dword ptr [edi+g_fvd_block_number]
                 dec     ecx
                 jge     short Le8011
-                cmp     edi, dword ptr [DAT_001713b0]
+                cmp     edi, dword ptr [g_fvd_block_table_end]
                 jne     Le5804
                 jmp     fvf_decode_next_op
-Le8042:         mov     al, byte ptr [DAT_0017139c]
-                mov     byte ptr [ebx+DAT_00185140], al
-                mov     esi, dword ptr [edi+DAT_00177180]
+Le8042:         mov     al, byte ptr [g_fvd_plane_count]
+                mov     byte ptr [ebx+g_fvf_block_status], al
+                mov     esi, dword ptr [edi+g_fvf_luma_offsets]
                 mov     eax, dword ptr fs:[esi]
                 mov     dword ptr es:[esi], eax
                 mov     eax, dword ptr fs:[esi+140h]
@@ -4854,10 +4854,10 @@ Le8042:         mov     al, byte ptr [DAT_0017139c]
                 mov     eax, dword ptr fs:[esi+3c0h]
                 mov     dword ptr es:[esi+3c0h], eax
                 add     edi, 4
-                mov     ebx, dword ptr [edi+DAT_001713c0]
+                mov     ebx, dword ptr [edi+g_fvd_block_number]
                 dec     ecx
                 jge     short Le8011
-                cmp     edi, dword ptr [DAT_001713b0]
+                cmp     edi, dword ptr [g_fvd_block_table_end]
                 jne     Le5804
                 db      0e9h   ; jmp 0xe80cc
                 dd      fvf_decode_next_op-$-4
@@ -4872,43 +4872,43 @@ fvf_decode_plane_end: inc     edx
                 mov     word ptr es:[ebx], ax
                 shr     eax, 10h
                 mov     word ptr es:[ebx+140h], ax
-                cmp     edi, dword ptr [DAT_001713b0]
+                cmp     edi, dword ptr [g_fvd_block_table_end]
                 jne     Le5804
                 db      0e9h   ; jmp 0xe80cc
                 dd      fvf_decode_next_op-$-4
 
 ;; fvf_decode_next_op  (DOS VA 0xe80cc, 184 bytes)
 ;; [asm] part of fvd_decode_frame: common tail of every opcode handler (0x1713a6 counter)
-fvf_decode_next_op: inc     word ptr [DAT_001713a6]
-                mov     bx, word ptr [DAT_001713a4]
-                cmp     bx, word ptr [DAT_001713a6]
+fvf_decode_next_op: inc     word ptr [g_fvd_component]
+                mov     bx, word ptr [g_fvd_component_count]
+                cmp     bx, word ptr [g_fvd_component]
                 db      0fh,84h   ; je 0xe8102
                 dd      Le8102-$-4
-                mov     dword ptr [DAT_001713b0], 5dc0h
+                mov     dword ptr [g_fvd_block_table_end], 5dc0h
                 db      8eh,5   ; mov es, word ptr [0x1713aa]
-                dd      DAT_001713aa
+                dd      g_fvd_colour_dest_selector
                 db      8eh,25h   ; mov fs, word ptr [0x1713ac]
-                dd      DAT_001713ac
+                dd      g_fvd_colour_source_selector
                 jmp     Le5804
-Le8102:         cmp     word ptr [DAT_001713a4], 1
+Le8102:         cmp     word ptr [g_fvd_component_count], 1
                 db      0fh,84h   ; je 0xe816f
                 dd      Le816f-$-4
                 sub_r   ebx, ebx
                 sub_r   edx, edx
                 sub_r   esi, esi
                 sub_r   edi, edi
-                mov     di, word ptr [DAT_001713a8]
-                mov     bl, byte ptr [DAT_0017139f]
+                mov     di, word ptr [g_fvd_colour_status_base]
+                mov     bl, byte ptr [g_fvd_colour_blocks_wide]
                 mov_r16 dx, bx
-                mov     bl, byte ptr [DAT_0017139d]
-                mov     ch, byte ptr [DAT_0017139e]
-Le8134:         mov     cl, byte ptr [DAT_0017139f]
-Le813a:         mov     al, byte ptr [edi+DAT_00185140]
-                and     al, byte ptr [edi+edx+DAT_00185140]
+                mov     bl, byte ptr [g_fvd_luma_blocks_wide]
+                mov     ch, byte ptr [g_fvd_colour_blocks_high]
+Le8134:         mov     cl, byte ptr [g_fvd_colour_blocks_wide]
+Le813a:         mov     al, byte ptr [edi+g_fvf_block_status]
+                and     al, byte ptr [edi+edx+g_fvf_block_status]
                 shl     al, 2
                 mov_r8  ah, al
-                or      word ptr [esi+DAT_00185140], ax
-                or      word ptr [esi+ebx+DAT_00185140], ax
+                or      word ptr [esi+g_fvf_block_status], ax
+                or      word ptr [esi+ebx+g_fvf_block_status], ax
                 add     si, 2
                 inc     di
                 dec     cl
@@ -5232,12 +5232,12 @@ svga_bank_vesa: push    bx
                 push    cx
                 push    dx
                 mov     bl, 0
-                mov     al, byte ptr [DAT_00186973]
+                mov     al, byte ptr [g_vesa_win_a_usable]
                 cmp     al, 1
                 je      short Le841d
                 cmp     al, 3
                 je      short Le841d
-                mov     al, byte ptr [DAT_00186974]
+                mov     al, byte ptr [g_vesa_win_b_usable]
                 mov     bl, 1
                 cmp     al, 1
                 je      short Le841d
@@ -5248,7 +5248,7 @@ Le841d:         mov     bh, 0
                 mov_r8  dl, cl
                 mov     dh, 0
                 mov_r8  al, cl
-                mov     cl, byte ptr [DAT_00186975]
+                mov     cl, byte ptr [g_vesa_gran_shift]
                 shl     dx, cl
                 mov_r8  cl, al
                 mov     al, 5
@@ -5264,41 +5264,41 @@ Le841d:         mov     bh, 0
                 ret
                 db      66h,50h,66h,53h,66h,51h,66h,52h,1eh,66h,56h,66h,57h,6,0b4h,4fh
                 db      0b0h,1,66h,8dh,3dh
-                dd      DAT_00186930
+                dd      g_svga16_mode_info
                 db      66h,0b9h,1,1,0cdh,10h,67h,66h,26h,8bh,55h,4,80h,0fah,0,74h
                 db      9,8ah,0c2h,0a2h
-                dd      DAT_00186975
+                dd      g_vesa_gran_shift
                 db      0ebh,7,0c6h,5
-                dd      DAT_00186975
+                dd      g_vesa_gran_shift
                 db      0,8ah,1dh
-                dd      DAT_00186975
+                dd      g_vesa_gran_shift
                 db      80h,0fbh,1,0b0h,6,74h,2ch,80h,0fbh,2,0b0h,5,74h,25h,80h,0fbh
                 db      4,0b0h,4,74h,1eh,80h,0fbh,8,0b0h,3,74h,17h,80h,0fbh,10h,0b0h
                 db      2,74h,10h,80h,0fbh,20h,0b0h,1,74h,9,80h,0fbh,40h,0b0h,0,74h
                 db      2,0b0h,0,0a2h
-                dd      DAT_00186975
+                dd      g_vesa_gran_shift
                 db      67h,26h,8ah,55h,2,80h,0e2h,7,80h,0fah,7,74h,13h,80h,0fah,3
                 db      74h,17h,80h,0fah,5,74h,1bh,0c6h,5
-                dd      DAT_00186973
+                dd      g_vesa_win_a_usable
                 db      0,0ebh,19h,0c6h,5
-                dd      DAT_00186973
+                dd      g_vesa_win_a_usable
                 db      3,0ebh,10h,0c6h,5
-                dd      DAT_00186973
+                dd      g_vesa_win_a_usable
                 db      2,0ebh,7,0c6h,5
-                dd      DAT_00186973
+                dd      g_vesa_win_a_usable
                 db      1,67h,26h,8ah,55h,3,80h,0e2h,7,80h,0fah,7,74h,13h,80h,0fah
                 db      3,74h,17h,80h,0fah,5,74h,1bh,0c6h,5
-                dd      DAT_00186974
+                dd      g_vesa_win_b_usable
                 db      0,0ebh,19h,0c6h,5
-                dd      DAT_00186974
+                dd      g_vesa_win_b_usable
                 db      3,0ebh,10h,0c6h,5
-                dd      DAT_00186974
+                dd      g_vesa_win_b_usable
                 db      2,0ebh,7,0c6h,5
-                dd      DAT_00186974
+                dd      g_vesa_win_b_usable
                 db      1,67h,66h,26h,8bh,55h,0ch,66h,89h,15h
-                dd      DAT_0018696c
+                dd      g_svga16_window_function
                 db      67h,66h,26h,8bh,55h,0eh,66h,89h,15h
-                dd      DAT_0018696e
+                dd      g_svga16_window_function_segment
                 db      7,66h,5fh,66h,5eh,1fh,66h,5ah,66h,59h,66h,5bh,66h,58h,0c3h,0
                 db      0,0,0,0,0,0,0
 
@@ -5318,23 +5318,23 @@ fvd_asm_init: push    eax
                 mov     edi, 0
                 mov     esi, 0
                 mov     ebp, 0
-                mov     ebx, dword ptr [DAT_002117f8]
-                lea     eax, [DAT_00177180]
+                mov     ebx, dword ptr [g_fvf]
+                lea     eax, [g_fvf_luma_offsets]
                 mov     dword ptr [ebx+20h], eax
-                lea     eax, [DAT_001713c0]
+                lea     eax, [g_fvd_block_number]
                 mov     dword ptr [ebx+24h], eax
                 xor_r   eax, eax
                 and     byte ptr [ebx+2fh], 0feh
                 mov     byte ptr [ebx+2eh], 2
                 mov     esi, dword ptr [ebx]
                 mov     eax, dword ptr [esi+18h]
-                mov     dword ptr [DAT_0016d27c], eax
+                mov     dword ptr [g_fvf_bank_switch], eax
                 xor_r   eax, eax
                 mov     ax, word ptr [esi+6]
                 shl     ax, 3
                 or      ax, word ptr [esi+0ch]
                 shl     ax, 2
-                mov     dword ptr [DAT_0016d274], eax
+                mov     dword ptr [g_fvf_blitter_index], eax
                 xor_r   edx, edx
                 mov     al, byte ptr [esi+0eh]
                 mov_r8  dl, al
@@ -5342,105 +5342,105 @@ fvd_asm_init: push    eax
                 shl     edx, 10h
                 mov_r8  dl, al
                 mov_r8  dh, al
-                mov     dword ptr [DAT_0016d278], edx
-                mov     dword ptr [DAT_0016d280], 4
-                mov     dword ptr [DAT_0018769c], 4
+                mov     dword ptr [g_fvd_grey_base], edx
+                mov     dword ptr [g_fvd_block_screen_width], 4
+                mov     dword ptr [g_fvd_block_rows], 4
                 bt      word ptr [esi+6], 0
                 db      0fh,83h   ; jae 0xe8617
                 dd      Le8617-$-4
-                mov     dword ptr [DAT_0016d280], 2
-                mov     dword ptr [DAT_0018769c], 2
+                mov     dword ptr [g_fvd_block_screen_width], 2
+                mov     dword ptr [g_fvd_block_rows], 2
 Le8617:         movzx   edi, word ptr [esi+0ch]
-                movzx   eax, byte ptr [edi+DAT_001876ab]
-                mov     dword ptr [DAT_0016d26c], eax
-                mov     word ptr [DAT_0016d290], 1
+                movzx   eax, byte ptr [edi+g_fvf_bytes_per_pixel]
+                mov     dword ptr [g_fvd_screen_pixel_bytes], eax
+                mov     word ptr [g_fvd_banked], 1
                 mov     ax, word ptr [esi+8]
                 mul     word ptr [esi+0ah]
                 db      0fh,82h   ; jb 0xe8654
                 dd      Le8654-$-4
-                mul     word ptr [DAT_0016d26c]
+                mul     word ptr [g_fvd_screen_pixel_bytes]
                 db      0fh,82h   ; jb 0xe8654
                 dd      Le8654-$-4
-                mov     word ptr [DAT_0016d290], 0
+                mov     word ptr [g_fvd_banked], 0
 Le8654:         movzx   eax, word ptr [esi+16h]
                 test    eax, eax
                 db      0fh,85h   ; jne 0xe866e
                 dd      Le866e-$-4
                 movzx   eax, word ptr [esi+8]
-                mul     dword ptr [DAT_0016d26c]
+                mul     dword ptr [g_fvd_screen_pixel_bytes]
                 mov     word ptr [esi+16h], ax
-Le866e:         mov     dword ptr [DAT_0016d284], eax
+Le866e:         mov     dword ptr [g_fvf_pitch], eax
                 movzx   eax, word ptr [esi+2]
-                mov     word ptr [DAT_001876a4], ax
-                mul     dword ptr [DAT_0016d26c]
-                mov     word ptr [DAT_001876a8], ax
-                mov     eax, dword ptr [DAT_0016d280]
-                mul     dword ptr [DAT_0016d26c]
-                mov     dword ptr [DAT_0016d280], eax
-                mov     eax, dword ptr [DAT_0016d284]
-                mul     dword ptr [DAT_0018769c]
-                mov     dword ptr [DAT_0016d270], eax
+                mov     word ptr [g_fvd_movie_width], ax
+                mul     dword ptr [g_fvd_screen_pixel_bytes]
+                mov     word ptr [g_fvd_line_bytes], ax
+                mov     eax, dword ptr [g_fvd_block_screen_width]
+                mul     dword ptr [g_fvd_screen_pixel_bytes]
+                mov     dword ptr [g_fvd_block_screen_width], eax
+                mov     eax, dword ptr [g_fvf_pitch]
+                mul     dword ptr [g_fvd_block_rows]
+                mov     dword ptr [g_fvd_block_screen_bytes], eax
                 mov     ax, word ptr [esi+2]
                 sub_r16 dx, dx
                 mov     cx, 4
                 div     cx
-                mov     byte ptr [DAT_0016d294], al
-                mov     ax, word ptr [DAT_001876a4]
+                mov     byte ptr [g_fvd_movie_blocks_wide], al
+                mov     ax, word ptr [g_fvd_movie_width]
                 shr     ax, 1
-                mov     word ptr [DAT_001876a6], ax
-                mov     word ptr [DAT_001876a2], 140h
-                mov     word ptr [DAT_001876a0], 0c8h
+                mov     word ptr [g_fvd_colour_width], ax
+                mov     word ptr [g_fvd_plane_width], 140h
+                mov     word ptr [g_fvd_plane_height], 0c8h
                 mov     ax, 140h
                 sub_r16 dx, dx
                 mov     cx, 4
                 div     cx
-                mov     byte ptr [DAT_0017139d], al
+                mov     byte ptr [g_fvd_luma_blocks_wide], al
                 sub_r16 dx, dx
                 mov_r8  dl, al
-                sub     dl, byte ptr [DAT_0016d294]
-                mov     word ptr [DAT_0016d292], dx
+                sub     dl, byte ptr [g_fvd_movie_blocks_wide]
+                mov     word ptr [g_fvd_status_row_skip], dx
                 shr     al, 1
-                mov     byte ptr [DAT_0017139f], al
-                mov     ax, word ptr [DAT_001876a0]
+                mov     byte ptr [g_fvd_colour_blocks_wide], al
+                mov     ax, word ptr [g_fvd_plane_height]
                 xor_r16 dx, dx
                 mov     cx, 4
                 div     cx
-                mov     byte ptr [DAT_001876aa], al
-                mov     word ptr [DAT_001713a4], 1
+                mov     byte ptr [g_fvd_luma_blocks_high], al
+                mov     word ptr [g_fvd_component_count], 1
                 bt      word ptr [esi+6], 1
                 db      0fh,82h   ; jb 0xe8743
                 dd      Le8743-$-4
                 shr     al, 1
-                mov     byte ptr [DAT_0017139e], al
-                mov     word ptr [DAT_001713a4], 2
-Le8743:         mov     word ptr [DAT_0016d28c], 4
-                movzx   eax, word ptr [DAT_001876a8]
-                mov     ecx, dword ptr [DAT_0016d284]
+                mov     byte ptr [g_fvd_colour_blocks_high], al
+                mov     word ptr [g_fvd_component_count], 2
+Le8743:         mov     word ptr [g_fvd_block_lines], 4
+                movzx   eax, word ptr [g_fvd_line_bytes]
+                mov     ecx, dword ptr [g_fvf_pitch]
                 bt      word ptr [esi+6], 0
                 db      0fh,83h   ; jae 0xe8771
                 dd      Le8771-$-4
-                mov     word ptr [DAT_0016d28c], 2
+                mov     word ptr [g_fvd_block_lines], 2
                 shr     ax, 1
-Le8771:         mov     word ptr [DAT_0016d28e], ax
+Le8771:         mov     word ptr [g_fvd_movie_line_bytes], ax
                 sub_r16 cx, ax
-                mov     dword ptr [DAT_0016d268], ecx
-                mul     word ptr [DAT_0016d28c]
-                mov     dword ptr [DAT_0016d288], eax
-                mov     eax, dword ptr [DAT_0018769c]
-                mul     dword ptr [DAT_0016d284]
-                sub     ax, word ptr [DAT_0016d28e]
-                mov     dword ptr [DAT_0016d264], eax
-                movzx   ax, byte ptr [DAT_001876aa]
-                mul     byte ptr [DAT_0017139d]
-                mov     word ptr [DAT_001713a8], ax
+                mov     dword ptr [g_fvd_screen_line_gap], ecx
+                mul     word ptr [g_fvd_block_lines]
+                mov     dword ptr [g_fvd_split_block_bytes], eax
+                mov     eax, dword ptr [g_fvd_block_rows]
+                mul     dword ptr [g_fvf_pitch]
+                sub     ax, word ptr [g_fvd_movie_line_bytes]
+                mov     dword ptr [g_fvd_screen_row_skip], eax
+                movzx   ax, byte ptr [g_fvd_luma_blocks_high]
+                mul     byte ptr [g_fvd_luma_blocks_wide]
+                mov     word ptr [g_fvd_colour_status_base], ax
                 mov     eax, 4
-                mul     word ptr [DAT_001876a2]
-                sub     ax, word ptr [DAT_001876a4]
-                mov     dword ptr [DAT_0016d25c], eax
+                mul     word ptr [g_fvd_plane_width]
+                sub     ax, word ptr [g_fvd_movie_width]
+                mov     dword ptr [g_fvd_luma_row_skip], eax
                 mov     eax, 2
-                mul     word ptr [DAT_001876a2]
-                sub     ax, word ptr [DAT_001876a6]
-                mov     dword ptr [DAT_0016d260], eax
+                mul     word ptr [g_fvd_plane_width]
+                sub     ax, word ptr [g_fvd_colour_width]
+                mov     dword ptr [g_fvd_colour_row_skip], eax
                 pop     ebp
                 pop     edi
                 pop     esi
@@ -5457,7 +5457,7 @@ make_pq_table: push    ebx
                 push    edx
                 push    edi
                 push    es
-                mov     edi, dword ptr [DAT_002117f8]
+                mov     edi, dword ptr [g_fvf]
                 mov     eax, dword ptr [edi+18h]
                 db      8eh,40h,0ah   ; mov es, word ptr [eax + 0xa]
                 xor_r   edi, edi
@@ -5511,7 +5511,7 @@ Le8868:         mov_r   eax, edi
                 add_r   ecx, ecx
                 add_r   ecx, esi
                 add_r   eax, esi
-                mov     word ptr [eax+DAT_0017cf40], cx
+                mov     word ptr [eax+g_fvf_block_table], cx
                 add     edi, 2
                 cmp     edi, 0c8h
                 jl      short Le8868
@@ -5591,45 +5591,45 @@ fvf_queue_pcm:
     sub esp, 4
     mov edi, dword ptr [esp + 18h]             ; requested sample count (low word)
     mov esi, dword ptr [esp + 1ch]             ; decoded unsigned PCM
-    cmp dword ptr [DAT_001897a8], 0
+    cmp dword ptr [g_fvf_ring], 0
     je near ptr pcm_done
     xor eax, eax
-    mov ebx, dword ptr [DAT_001897b4]           ; free samples
+    mov ebx, dword ptr [g_fvf_ring_free]           ; free samples
     mov ax, di
     cmp eax, ebx
     jbe short pcm_count_ready
-    mov di, word ptr [DAT_001897b4]
+    mov di, word ptr [g_fvf_ring_free]
 pcm_count_ready:
-    mov ecx, dword ptr [DAT_001897b4]
+    mov ecx, dword ptr [g_fvf_ring_free]
     movzx ebp, di
     sub ecx, ebp
-    mov eax, dword ptr [DAT_001897b0]           ; write position
-    mov dword ptr [DAT_001897b4], ecx
+    mov eax, dword ptr [g_fvf_ring_write]           ; write position
+    mov dword ptr [g_fvf_ring_free], ecx
     mov ecx, 0b000h                           ; ring capacity in samples
     sub ecx, eax
     xor eax, eax
-    mov edx, dword ptr [DAT_001897b0]
+    mov edx, dword ptr [g_fvf_ring_write]
     mov ax, di
     add edx, edx                              ; byte offset for 16-bit samples
     cmp ecx, eax
     jge near ptr pcm_contiguous
-    mov eax, dword ptr [DAT_00189744]           ; 16-bit output flag
+    mov eax, dword ptr [g_fvf_16bit]           ; 16-bit output flag
     sub edi, ecx
     lea ebp, [esi + ecx]                      ; source after the first span
     mov dword ptr [esp], edi                   ; samples that wrap
     test eax, eax
     je near ptr pcm_wrap_bytes
-    mov edi, dword ptr [DAT_001897a8]
+    mov edi, dword ptr [g_fvf_ring]
     add edi, edx
     FVF_EXPAND_PCM
-    mov edi, dword ptr [DAT_001897a8]
+    mov edi, dword ptr [g_fvf_ring]
     xor ecx, ecx
     mov esi, ebp
     mov cx, word ptr [esp]
     FVF_EXPAND_PCM
     xor eax, eax
     mov ax, word ptr [esp]
-    mov dword ptr [DAT_001897b0], eax
+    mov dword ptr [g_fvf_ring_write], eax
     add esp, 4
     pop ebp
     pop edi
@@ -5638,16 +5638,16 @@ pcm_count_ready:
     ret
 
 pcm_wrap_bytes:
-    mov edi, dword ptr [DAT_001897a8]
-    add edi, dword ptr [DAT_001897b0]
+    mov edi, dword ptr [g_fvf_ring]
+    add edi, dword ptr [g_fvf_ring_write]
     FVF_COPY_PCM
     xor edx, edx
-    mov edi, dword ptr [DAT_001897a8]
+    mov edi, dword ptr [g_fvf_ring]
     mov dx, word ptr [esp]
     mov esi, ebp
     mov ecx, edx
     FVF_COPY_PCM
-    mov dword ptr [DAT_001897b0], edx
+    mov dword ptr [g_fvf_ring_write], edx
     add esp, 4
     pop ebp
     pop edi
@@ -5656,20 +5656,20 @@ pcm_wrap_bytes:
     ret
 
 pcm_contiguous:
-    cmp dword ptr [DAT_00189744], 0
+    cmp dword ptr [g_fvf_16bit], 0
     je short pcm_contiguous_bytes
-    mov edi, dword ptr [DAT_001897a8]
+    mov edi, dword ptr [g_fvf_ring]
     mov ecx, eax
     add edi, edx
     FVF_EXPAND_PCM
     jmp short pcm_advance
 pcm_contiguous_bytes:
-    mov edi, dword ptr [DAT_001897a8]
-    add edi, dword ptr [DAT_001897b0]
+    mov edi, dword ptr [g_fvf_ring]
+    add edi, dword ptr [g_fvf_ring_write]
     mov ecx, ebp
     FVF_COPY_PCM
 pcm_advance:
-    add dword ptr [DAT_001897b0], ebp
+    add dword ptr [g_fvf_ring_write], ebp
 pcm_done:
     add esp, 4
     pop ebp

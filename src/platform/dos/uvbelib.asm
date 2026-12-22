@@ -113,35 +113,35 @@ cmp_r8 MACRO d, s
         db      3ah, 0c0h + R_&d*8 + R_&s
 ENDM
 
-                EXTRN   DAT_001017d8:BYTE
-                EXTRN   DAT_00101824:BYTE
-                EXTRN   DAT_00101934:BYTE
-                EXTRN   DAT_001019cc:BYTE
-                EXTRN   DAT_00101a18:BYTE
-                EXTRN   DAT_00101a28:BYTE
-                EXTRN   DAT_00101a5c:BYTE
-                EXTRN   DAT_00101a8c:BYTE
-                EXTRN   DAT_00101a94:BYTE
-                EXTRN   DAT_00101ac8:BYTE
-                EXTRN   DAT_00101b08:BYTE
-                EXTRN   DAT_00101b38:BYTE
-                EXTRN   DAT_00101b7c:BYTE
-                EXTRN   DAT_00101ba8:BYTE
-                EXTRN   DAT_00101bac:BYTE
-                EXTRN   DAT_00101bb0:BYTE
-                EXTRN   DAT_00101bc0:BYTE
-                EXTRN   DAT_00168a18:BYTE
-                EXTRN   DAT_00168a1c:BYTE
-                EXTRN   DAT_00168a20:BYTE
-                EXTRN   DAT_00168a24:BYTE
-                EXTRN   DAT_00168a28:BYTE
-                EXTRN   DAT_00168a2c:BYTE
-                EXTRN   DAT_002115fc:BYTE
-                EXTRN   DAT_00211600:BYTE
-                EXTRN   DAT_00211604:BYTE
-                EXTRN   DAT_00211608:BYTE
-                EXTRN   DAT_0021160c:BYTE
-                EXTRN   DAT_00211610:BYTE
+                EXTRN   s_uv_no_vbe_line2:BYTE
+                EXTRN   s_uv_no_vbe_line3:BYTE
+                EXTRN   s_uv_no_vbe_line7:BYTE
+                EXTRN   s_uv_no_vbe_line9:BYTE
+                EXTRN   s_uv_driver_file_name:BYTE
+                EXTRN   s_uv_error_no_memory:BYTE
+                EXTRN   s_uv_error_bad_driver:BYTE
+                EXTRN   s_uv_version_format:BYTE
+                EXTRN   s_uv_error_old_driver:BYTE
+                EXTRN   s_uv_error_not_configured:BYTE
+                EXTRN   s_uv_error_no_real_memory:BYTE
+                EXTRN   s_uv_banner_title:BYTE
+                EXTRN   s_uv_banner_release:BYTE
+                EXTRN   s_uv_line_format:BYTE
+                EXTRN   s_uv_newline:BYTE
+                EXTRN   s_uv_video_card_format:BYTE
+                EXTRN   s_uv_ram_dac_format:BYTE
+                EXTRN   g_uv_driver_selector:BYTE
+                EXTRN   g_uv_driver_offset:BYTE
+                EXTRN   g_uv_old_int10:BYTE
+                EXTRN   g_uv_bios_check_key:BYTE
+                EXTRN   g_uv_vbe_buffer_segment:BYTE
+                EXTRN   g_uv_copyright:BYTE
+                EXTRN   g_uv_driver_real_offset:BYTE
+                EXTRN   g_uv_driver_real_segment:BYTE
+                EXTRN   g_uv_vbe_buffer_offset:BYTE
+                EXTRN   g_uv_vbe_buffer_selector:BYTE
+                EXTRN   g_uv_vbe_buffer_real_offset:BYTE
+                EXTRN   g_uv_installed_header:BYTE
                 EXTRN   crt_fopen:NEAR
                 EXTRN   crt_fread:NEAR
                 EXTRN   crt_fclose:NEAR
@@ -163,20 +163,20 @@ ENDM
                 EXTRN   PM_memcpyfn:NEAR
                 EXTRN   PM_memcpynf:NEAR
                 EXTRN   PM_setWord:NEAR
-                EXTRN   PTR_DAT_00168a30:BYTE
-                EXTRN   PTR_s_1a_00168a34:BYTE
-                EXTRN   PTR_s_May_06_1995_00168a38:BYTE
+                EXTRN   g_uv_major_version:BYTE
+                EXTRN   g_uv_minor_version:BYTE
+                EXTRN   g_uv_release_date:BYTE
                 EXTRN   _PM_getRMvect:NEAR
                 EXTRN   _PM_setRMvect:NEAR
-                EXTRN   s_In_order_for_this_program_to_be_a_0010178c:BYTE
-                EXTRN   s_Universal_VESA_VBE_00101778:BYTE
-                EXTRN   s_VBE2_00101768:BYTE
-                EXTRN   s_VESA_00101770:BYTE
-                EXTRN   s_Your_VESA_driver_will_be_a_progr_00101898:BYTE
-                EXTRN   s_as_we_may_have_a_suitable_TSR_fo_00101980:BYTE
-                EXTRN   s_attempting_to_run_this_program_a_00101870:BYTE
-                EXTRN   s_rb_00101a24:BYTE
-                EXTRN   s_similar_and_will_be_located_in_y_001018e4:BYTE
+                EXTRN   s_uv_no_vbe_line1:BYTE
+                EXTRN   s_uv_signature_univbe:BYTE
+                EXTRN   s_uv_signature_vbe2:BYTE
+                EXTRN   s_uv_signature_vesa:BYTE
+                EXTRN   s_uv_no_vbe_line5:BYTE
+                EXTRN   s_uv_no_vbe_line8:BYTE
+                EXTRN   s_uv_no_vbe_line4:BYTE
+                EXTRN   s_uv_read_binary:BYTE
+                EXTRN   s_uv_no_vbe_line6:BYTE
                 EXTRN   sprintf:NEAR
 
 DGROUP          GROUP   _DATA
@@ -233,26 +233,26 @@ CallVBE:        push    ebx
                 push    ebp
                 sub     esp, 8
                 mov     esi, dword ptr [esp+1ch]
-                cmp     dword ptr [DAT_00168a28], 0
+                cmp     dword ptr [g_uv_vbe_buffer_segment], 0
                 jne     short Lb1c61
-                push    offset DAT_0021160c
-                push    offset DAT_00168a28
-                push    offset DAT_00211604
-                push    offset DAT_00211608
+                push    offset g_uv_vbe_buffer_real_offset
+                push    offset g_uv_vbe_buffer_segment
+                push    offset g_uv_vbe_buffer_offset
+                push    offset g_uv_vbe_buffer_selector
                 push    200h
                 call    PM_allocRealSeg
                 add     esp, 14h
-Lb1c61:         mov     ax, word ptr [DAT_00168a28]
+Lb1c61:         mov     ax, word ptr [g_uv_vbe_buffer_segment]
                 mov     ebx, dword ptr [esp+24h]
                 mov     word ptr [esp], ax
                 push    ebx
-                mov     ax, word ptr [DAT_0021160c]
+                mov     ax, word ptr [g_uv_vbe_buffer_real_offset]
                 mov     ecx, dword ptr [esp+24h]
                 mov     word ptr [esi+0ah], ax
                 push    ecx
-                mov     edi, dword ptr [DAT_00211604]
+                mov     edi, dword ptr [g_uv_vbe_buffer_offset]
                 push    edi
-                mov     ebp, dword ptr [DAT_00211608]
+                mov     ebp, dword ptr [g_uv_vbe_buffer_selector]
                 push    ebp
                 call    PM_memcpyfn
                 add     esp, 10h
@@ -265,9 +265,9 @@ Lb1c61:         mov     ax, word ptr [DAT_00168a28]
                 add     esp, 10h
                 mov     eax, dword ptr [esp+24h]
                 push    eax
-                mov     edx, dword ptr [DAT_00211604]
+                mov     edx, dword ptr [g_uv_vbe_buffer_offset]
                 push    edx
-                mov     ebx, dword ptr [DAT_00211608]
+                mov     ebx, dword ptr [g_uv_vbe_buffer_selector]
                 push    ebx
                 mov     ecx, dword ptr [esp+2ch]
                 push    ecx
@@ -285,7 +285,7 @@ UVisInstalled:  push    ebx
                 push    esi
                 sub     esp, 268h
                 push    4
-                push    offset s_VBE2_00101768
+                push    offset s_uv_signature_vbe2
                 lea     eax, [esp+8]
                 mov     edx, 4f00h
                 push    eax
@@ -306,7 +306,7 @@ UVisInstalled:  push    ebx
                 xor     eax, eax
                 jmp     Lb1e56
 Lb1d25:         push    4
-                push    offset s_VESA_00101770
+                push    offset s_uv_signature_vesa
                 lea     eax, [esp+8]
                 push    eax
                 call    crt_strncmp
@@ -340,7 +340,7 @@ Lb1d48:         mov     eax, dword ptr [esp+6]
                 call    PM_memcpynf
                 add     esp, 10h
                 push    12h
-                push    offset s_Universal_VESA_VBE_00101778
+                push    offset s_uv_signature_univbe
                 lea     eax, [esp+208h]
                 push    eax
                 call    crt_strncmp
@@ -388,9 +388,9 @@ Lb1e01:         xor     eax, eax
                 push    ecx
                 mov     esi, dword ptr [esp+26ch]
                 push    esi
-                push    offset DAT_00211610
+                push    offset g_uv_installed_header
                 call    PM_memcpynf
-                mov     eax, offset DAT_00211610
+                mov     eax, offset g_uv_installed_header
                 add     esp, 10h
 Lb1e56:         add     esp, 268h
                 pop     esi
@@ -402,7 +402,7 @@ Lb1e56:         add     esp, 268h
 VBEdetectInt:   push    ebx
                 sub     esp, 218h
                 push    4
-                push    offset s_VBE2_00101768
+                push    offset s_uv_signature_vbe2
                 lea     eax, [esp+8]
                 mov     edx, 4f00h
                 push    eax
@@ -423,7 +423,7 @@ VBEdetectInt:   push    ebx
                 xor     eax, eax
                 jmp     Lb1f3f
 Lb1eb8:         push    4
-                push    offset s_VESA_00101770
+                push    offset s_uv_signature_vesa
                 lea     eax, [esp+8]
                 push    eax
                 call    crt_strncmp
@@ -467,31 +467,31 @@ Lb1f3f:         add     esp, 218h
                 db      90h
 
 ;; FATAL_noVBE  (DOS VA 0xb1f48, 128 bytes)
-FATAL_noVBE:    push    offset s_In_order_for_this_program_to_be_a_0010178c
+FATAL_noVBE:    push    offset s_uv_no_vbe_line1
                 call    crt_printf
                 add     esp, 4
-                push    offset DAT_001017d8
+                push    offset s_uv_no_vbe_line2
                 call    crt_printf
                 add     esp, 4
-                push    offset DAT_00101824
+                push    offset s_uv_no_vbe_line3
                 call    crt_printf
                 add     esp, 4
-                push    offset s_attempting_to_run_this_program_a_00101870
+                push    offset s_uv_no_vbe_line4
                 call    crt_printf
                 add     esp, 4
-                push    offset s_Your_VESA_driver_will_be_a_progr_00101898
+                push    offset s_uv_no_vbe_line5
                 call    crt_printf
                 add     esp, 4
-                push    offset s_similar_and_will_be_located_in_y_001018e4
+                push    offset s_uv_no_vbe_line6
                 call    crt_printf
                 add     esp, 4
-                push    offset DAT_00101934
+                push    offset s_uv_no_vbe_line7
                 call    crt_printf
                 add     esp, 4
-                push    offset s_as_we_may_have_a_suitable_TSR_fo_00101980
+                push    offset s_uv_no_vbe_line8
                 call    crt_printf
                 add     esp, 4
-                push    offset DAT_001019cc
+                push    offset s_uv_no_vbe_line9
                 call    crt_printf
                 add     esp, 4
                 push    1
@@ -545,7 +545,7 @@ UV_getDirectory:  push    esi
                 db      8dh,40h,0
 
 ;; UV_exit  (DOS VA 0xb2038, 22 bytes)
-UV_exit:        mov     edx, dword ptr [DAT_00168a20]
+UV_exit:        mov     edx, dword ptr [g_uv_old_int10]
                 test    edx, edx
                 je      short Lb204d
                 push    edx
@@ -614,7 +614,7 @@ Lb20e1:         mov     al, byte ptr [esi]
                 cmp     al, 0
                 jne     short Lb20e1
 Lb20f9:         pop     edi
-                mov     esi, offset DAT_00101a18
+                mov     esi, offset s_uv_driver_file_name
                 mov     edi, esp
                 push    edi
                 sub_r   ecx, ecx
@@ -633,7 +633,7 @@ Lb210a:         mov     al, byte ptr [esi]
                 cmp     al, 0
                 jne     short Lb210a
 Lb2122:         pop     edi
-                push    offset s_rb_00101a24
+                push    offset s_uv_read_binary
                 lea     eax, [esp+4]
                 push    eax
                 call    crt_fopen
@@ -652,7 +652,7 @@ Lb2122:         pop     edi
                 mov     ebp, eax
                 test    eax, eax
                 jne     short Lb2173
-                push    offset DAT_00101a28
+                push    offset s_uv_error_no_memory
                 call    crt_printf
                 add     esp, 4
                 push    1
@@ -668,7 +668,7 @@ Lb2173:         push    ebx
                 call    crt_fclose
                 add     esp, 4
                 push    12h
-                push    offset s_Universal_VESA_VBE_00101778
+                push    offset s_uv_signature_univbe
                 push    ebp
                 mov     esi, ebp
                 call    crt_strncmp
@@ -677,7 +677,7 @@ Lb2173:         push    ebx
                 je      short Lb21b9
                 mov     eax, esp
                 push    eax
-                push    offset DAT_00101a5c
+                push    offset s_uv_error_bad_driver
                 call    crt_printf
                 add     esp, 8
                 push    1
@@ -687,7 +687,7 @@ Lb21b9:         call    UV_getMinorVersion
                 push    eax
                 call    UV_getMajorVersion
                 push    eax
-                push    offset DAT_00101a8c
+                push    offset s_uv_version_format
                 lea     eax, [esp+0ch]
                 push    eax
                 call    sprintf
@@ -705,7 +705,7 @@ Lb21b9:         call    UV_getMinorVersion
                 mov     dl, byte ptr [esi+12ah]
                 cmp     dl, byte ptr [eax]
                 jae     short Lb2220
-Lb2209:         push    offset DAT_00101a94
+Lb2209:         push    offset s_uv_error_old_driver
                 call    crt_printf
                 add     esp, 4
                 push    1
@@ -715,7 +715,7 @@ Lb2220:         xor     eax, eax
                 mov     ax, word ptr [esi+172h]
                 cmp     eax, 0ffffh
                 jne     short Lb2247
-                push    offset DAT_00101ac8
+                push    offset s_uv_error_not_configured
                 call    crt_printf
                 add     esp, 4
                 push    1
@@ -742,26 +742,26 @@ Lb228a:         cmp     word ptr [esi+17eh], 0
                 test    eax, eax
                 jne     short Lb22a2
                 call    FATAL_noVBE
-Lb22a2:         push    offset DAT_002115fc
-                push    offset DAT_00211600
-                push    offset DAT_00168a1c
-                push    offset DAT_00168a18
+Lb22a2:         push    offset g_uv_driver_real_offset
+                push    offset g_uv_driver_real_segment
+                push    offset g_uv_driver_offset
+                push    offset g_uv_driver_selector
                 push    edi
                 call    PM_allocRealSeg
                 add     esp, 14h
                 test    eax, eax
                 jne     short Lb22da
-                push    offset DAT_00101b08
+                push    offset s_uv_error_no_real_memory
                 call    crt_printf
                 add     esp, 4
                 push    1
                 call    crt_exit
                 add     esp, 4
-Lb22da:         push    offset DAT_00168a20
+Lb22da:         push    offset g_uv_old_int10
                 push    10h
                 call    _PM_getRMvect
                 xor     edx, edx
-                mov     eax, dword ptr [DAT_00168a20]
+                mov     eax, dword ptr [g_uv_old_int10]
                 mov     dx, word ptr [esi+176h]
                 mov     dword ptr [esi+190h], eax
                 mov     eax, edx
@@ -770,7 +770,7 @@ Lb22da:         push    offset DAT_00168a20
                 sbb_r   eax, edx
                 sar     eax, 6
                 mov     word ptr [esi+162h], ax
-                mov     ax, word ptr [DAT_00211600]
+                mov     ax, word ptr [g_uv_driver_real_segment]
                 mov     word ptr [esi+18ch], ax
                 mov     word ptr [esi+158h], ax
                 mov     word ptr [esi+160h], ax
@@ -796,12 +796,12 @@ Lb22da:         push    offset DAT_00168a20
                 push    edi
                 mov     word ptr [esi+8c8h], ax
                 push    esi
-                mov     ebx, dword ptr [DAT_00168a1c]
+                mov     ebx, dword ptr [g_uv_driver_offset]
                 push    ebx
-                mov     ecx, dword ptr [DAT_00168a18]
+                mov     ecx, dword ptr [g_uv_driver_selector]
                 push    ecx
                 call    PM_memcpyfn
-                mov     edi, dword ptr [DAT_00168a24]
+                mov     edi, dword ptr [g_uv_bios_check_key]
                 add     esp, 10h
                 cmp     edi, 4321h
                 je      Lb2486
@@ -812,7 +812,7 @@ Lb22da:         push    offset DAT_00168a20
                 push    eax
                 call    PM_getLong
                 add     esp, 8
-                push    offset DAT_00101b38
+                push    offset s_uv_banner_title
                 mov     edi, eax
                 call    crt_printf
                 add     esp, 4
@@ -822,25 +822,25 @@ Lb22da:         push    offset DAT_00168a20
                 push    eax
                 call    UV_getMajorVersion
                 push    eax
-                push    offset DAT_00101b7c
+                push    offset s_uv_banner_release
                 call    crt_printf
                 add     esp, 10h
                 call    UV_getCopyrightStr
                 push    eax
-                push    offset DAT_00101ba8
+                push    offset s_uv_line_format
                 call    crt_printf
                 add     esp, 8
-                push    offset DAT_00101bac
+                push    offset s_uv_newline
                 call    crt_printf
                 add     esp, 4
                 lea     eax, [esi+48h]
                 push    eax
-                push    offset DAT_00101bb0
+                push    offset s_uv_video_card_format
                 call    crt_printf
                 add     esp, 8
                 lea     eax, [esi+98h]
                 push    eax
-                push    offset DAT_00101bc0
+                push    offset s_uv_ram_dac_format
                 call    crt_printf
                 add     esp, 8
 Lb246a:         xor     eax, eax
@@ -857,7 +857,7 @@ Lb2486:         mov     word ptr [esi+123h], 1
                 push    esi
                 mov     word ptr [esi+127h], 1
                 call    disableLowResModes
-                mov     edx, dword ptr [DAT_00211600]
+                mov     edx, dword ptr [g_uv_driver_real_segment]
                 xor     eax, eax
                 shl     edx, 10h
                 mov     ax, word ptr [esi+18eh]
@@ -877,11 +877,11 @@ Lb2486:         mov     word ptr [esi+123h], 1
                 and     eax, 0ffffh
                 push    eax
                 lea     eax, [esi+15ah]
-                mov     edx, dword ptr [DAT_00168a1c]
+                mov     edx, dword ptr [g_uv_driver_offset]
                 sub     eax, esi
                 add     eax, edx
                 push    eax
-                mov     ebx, dword ptr [DAT_00168a18]
+                mov     ebx, dword ptr [g_uv_driver_selector]
                 push    ebx
                 call    PM_setWord
                 add     esp, 0ch
@@ -906,22 +906,22 @@ Lb2529:         add     esp, 94h
                 db      90h
 
 ;; UV_getCopyrightStr  (DOS VA 0xb2534, 6 bytes)
-UV_getCopyrightStr: mov     eax, dword ptr [DAT_00168a2c]
+UV_getCopyrightStr: mov     eax, dword ptr [g_uv_copyright]
                 ret
                 db      8bh,0c0h
 
 ;; UV_getMajorVersion  (DOS VA 0xb253c, 6 bytes)
-UV_getMajorVersion: mov     eax, dword ptr [PTR_DAT_00168a30]
+UV_getMajorVersion: mov     eax, dword ptr [g_uv_major_version]
                 ret
                 db      8bh,0c0h
 
 ;; UV_getMinorVersion  (DOS VA 0xb2544, 6 bytes)
-UV_getMinorVersion: mov     eax, dword ptr [PTR_s_1a_00168a34]
+UV_getMinorVersion: mov     eax, dword ptr [g_uv_minor_version]
                 ret
                 db      8bh,0c0h
 
 ;; UV_getReleaseDate  (DOS VA 0xb254c, 6 bytes)
-UV_getReleaseDate: mov     eax, dword ptr [PTR_s_May_06_1995_00168a38]
+UV_getReleaseDate: mov     eax, dword ptr [g_uv_release_date]
                 ret
                 db      0,0
 _TEXT           ENDS

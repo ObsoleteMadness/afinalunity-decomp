@@ -113,11 +113,11 @@ cmp_r8 MACRO d, s
         db      3ah, 0c0h + R_&d*8 + R_&s
 ENDM
 
-                EXTRN   DAT_0018697c:BYTE
-                EXTRN   DAT_00186980:BYTE
-                EXTRN   DAT_00186aee:BYTE
-                EXTRN   DAT_00186b20:BYTE
-                EXTRN   DAT_00186b24:BYTE
+                EXTRN   _lpSOSDriver:BYTE
+                EXTRN   _lpSOSDriver_selector:BYTE
+                EXTRN   _wSOSDriverID:BYTE
+                EXTRN   _lpSOSSampleList:BYTE
+                EXTRN   _lpSOSSampleList_selector:BYTE
 
 DGROUP          GROUP   _DATA
 _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
@@ -149,13 +149,13 @@ sosDIGIStartSample: push    ebx
                 mov     ebp, esp
                 db      81h,0ech,24h,0,0,0   ; sub esp, 0x24
                 db      6bh,55h,14h,6   ; imul edx, dword ptr [ebp + 0x14], 6
-                mov     ax, word ptr [edx+DAT_00186980]
+                mov     ax, word ptr [edx+_lpSOSDriver_selector]
                 mov     word ptr [ebp-18h], ax
-                mov     eax, dword ptr [edx+DAT_0018697c]
+                mov     eax, dword ptr [edx+_lpSOSDriver]
                 mov     dword ptr [ebp-1ch], eax
                 mov     eax, dword ptr [ebp+14h]
                 shl     eax, 2
-                cmp     dword ptr [eax+DAT_00186aee], 0e106h
+                cmp     dword ptr [eax+_wSOSDriverID], 0e106h
                 jb      short Lb3809
                 lgs     eax, dword ptr [ebp+18h]
                 mov     ax, word ptr gs:[eax+4]
@@ -176,7 +176,7 @@ Lb381b:         inc     dword ptr [ebp-4]
 Lb3820:         db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,45h,0fch,6   ; imul eax, dword ptr [ebp - 4], 6
                 add     eax, edx
-                lgs     edx, dword ptr [eax+DAT_00186b20]
+                lgs     edx, dword ptr [eax+_lpSOSSampleList]
                 mov     eax, dword ptr gs:[edx+2eh]
                 db      65h,0c1h,0f8h,10h   ; sar eax, 0x10
                 test    ah, 80h
@@ -184,9 +184,9 @@ Lb3820:         db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x
                 db      69h,45h,14h,0c0h,0,0,0   ; imul eax, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,55h,0fch,6   ; imul edx, dword ptr [ebp - 4], 6
                 add     eax, edx
-                mov     dx, word ptr [eax+DAT_00186b24]
+                mov     dx, word ptr [eax+_lpSOSSampleList_selector]
                 mov     word ptr [ebp-20h], dx
-                mov     eax, dword ptr [eax+DAT_00186b20]
+                mov     eax, dword ptr [eax+_lpSOSSampleList]
                 lgs     edx, dword ptr [ebp+18h]
                 mov     dx, word ptr gs:[edx+4]
                 lgs     ebx, dword ptr [ebp+18h]
@@ -198,9 +198,9 @@ Lb3820:         db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x
                 db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,45h,0fch,6   ; imul eax, dword ptr [ebp - 4], 6
                 add     eax, edx
-                mov     dx, word ptr [eax+DAT_00186b24]
+                mov     dx, word ptr [eax+_lpSOSSampleList_selector]
                 mov     word ptr [ebp-20h], dx
-                mov     eax, dword ptr [eax+DAT_00186b20]
+                mov     eax, dword ptr [eax+_lpSOSSampleList]
                 lgs     edx, dword ptr [ebp+18h]
                 mov     dx, word ptr gs:[edx+4]
                 lgs     ebx, dword ptr [ebp+18h]
@@ -222,7 +222,7 @@ Lb3820:         db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x
                 db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,45h,0fch,6   ; imul eax, dword ptr [ebp - 4], 6
                 add     eax, edx
-                lgs     eax, dword ptr [eax+DAT_00186b20]
+                lgs     eax, dword ptr [eax+_lpSOSSampleList]
                 mov     word ptr gs:[eax+14h], bx
                 mov     dword ptr gs:[eax+10h], ecx
                 lgs     eax, dword ptr [ebp+18h]
@@ -231,9 +231,9 @@ Lb3820:         db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x
                 db      69h,45h,14h,0c0h,0,0,0   ; imul eax, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,55h,0fch,6   ; imul edx, dword ptr [ebp - 4], 6
                 add     eax, edx
-                mov     dx, word ptr [eax+DAT_00186b24]
+                mov     dx, word ptr [eax+_lpSOSSampleList_selector]
                 mov     word ptr [ebp-20h], dx
-                mov     edx, dword ptr [eax+DAT_00186b20]
+                mov     edx, dword ptr [eax+_lpSOSSampleList]
                 lgs     eax, dword ptr [ebp+18h]
                 mov     eax, dword ptr gs:[eax+30h]
                 db      8eh,6dh,0e0h   ; mov gs, word ptr [ebp - 0x20]
@@ -241,9 +241,9 @@ Lb3820:         db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x
                 db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,45h,0fch,6   ; imul eax, dword ptr [ebp - 4], 6
                 add     eax, edx
-                mov     dx, word ptr [eax+DAT_00186b24]
+                mov     dx, word ptr [eax+_lpSOSSampleList_selector]
                 mov     word ptr [ebp-20h], dx
-                mov     edx, dword ptr [eax+DAT_00186b20]
+                mov     edx, dword ptr [eax+_lpSOSSampleList]
                 lgs     eax, dword ptr [ebp+18h]
                 mov     eax, dword ptr gs:[eax+30h]
                 db      8eh,6dh,0e0h   ; mov gs, word ptr [ebp - 0x20]
@@ -251,9 +251,9 @@ Lb3820:         db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x
                 db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,45h,0fch,6   ; imul eax, dword ptr [ebp - 4], 6
                 add     eax, edx
-                mov     dx, word ptr [eax+DAT_00186b24]
+                mov     dx, word ptr [eax+_lpSOSSampleList_selector]
                 mov     word ptr [ebp-20h], dx
-                mov     edx, dword ptr [eax+DAT_00186b20]
+                mov     edx, dword ptr [eax+_lpSOSSampleList]
                 lgs     eax, dword ptr [ebp+18h]
                 mov     eax, dword ptr gs:[eax+34h]
                 db      8eh,6dh,0e0h   ; mov gs, word ptr [ebp - 0x20]
@@ -268,15 +268,15 @@ Lb3820:         db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x
                 db      69h,45h,14h,0c0h,0,0,0   ; imul eax, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,55h,0fch,6   ; imul edx, dword ptr [ebp - 4], 6
                 add     eax, edx
-                lgs     eax, dword ptr [eax+DAT_00186b20]
+                lgs     eax, dword ptr [eax+_lpSOSSampleList]
                 mov     dword ptr gs:[eax+2ch], ebx
                 jmp     short Lb3a1f
 Lb39c5:         db      69h,45h,14h,0c0h,0,0,0   ; imul eax, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,55h,0fch,6   ; imul edx, dword ptr [ebp - 4], 6
                 add     eax, edx
-                mov     dx, word ptr [eax+DAT_00186b24]
+                mov     dx, word ptr [eax+_lpSOSSampleList_selector]
                 mov     word ptr [ebp-20h], dx
-                mov     eax, dword ptr [eax+DAT_00186b20]
+                mov     eax, dword ptr [eax+_lpSOSSampleList]
                 lgs     edx, dword ptr [ebp+18h]
                 mov     edx, dword ptr gs:[edx+8]
                 db      8eh,6dh,0e0h   ; mov gs, word ptr [ebp - 0x20]
@@ -284,9 +284,9 @@ Lb39c5:         db      69h,45h,14h,0c0h,0,0,0   ; imul eax, dword ptr [ebp + 0x
                 db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,45h,0fch,6   ; imul eax, dword ptr [ebp - 4], 6
                 add     eax, edx
-                mov     dx, word ptr [eax+DAT_00186b24]
+                mov     dx, word ptr [eax+_lpSOSSampleList_selector]
                 mov     word ptr [ebp-20h], dx
-                mov     eax, dword ptr [eax+DAT_00186b20]
+                mov     eax, dword ptr [eax+_lpSOSSampleList]
                 lgs     edx, dword ptr [ebp+18h]
                 mov     edx, dword ptr gs:[edx+8]
                 db      8eh,6dh,0e0h   ; mov gs, word ptr [ebp - 0x20]
@@ -294,9 +294,9 @@ Lb39c5:         db      69h,45h,14h,0c0h,0,0,0   ; imul eax, dword ptr [ebp + 0x
 Lb3a1f:         db      69h,45h,14h,0c0h,0,0,0   ; imul eax, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,55h,0fch,6   ; imul edx, dword ptr [ebp - 4], 6
                 add     eax, edx
-                mov     dx, word ptr [eax+DAT_00186b24]
+                mov     dx, word ptr [eax+_lpSOSSampleList_selector]
                 mov     word ptr [ebp-20h], dx
-                mov     edx, dword ptr [eax+DAT_00186b20]
+                mov     edx, dword ptr [eax+_lpSOSSampleList]
                 lgs     eax, dword ptr [ebp+18h]
                 mov     ax, word ptr gs:[eax+14h]
                 db      8eh,6dh,0e0h   ; mov gs, word ptr [ebp - 0x20]
@@ -304,9 +304,9 @@ Lb3a1f:         db      69h,45h,14h,0c0h,0,0,0   ; imul eax, dword ptr [ebp + 0x
                 db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,45h,0fch,6   ; imul eax, dword ptr [ebp - 4], 6
                 add     eax, edx
-                mov     dx, word ptr [eax+DAT_00186b24]
+                mov     dx, word ptr [eax+_lpSOSSampleList_selector]
                 mov     word ptr [ebp-20h], dx
-                mov     eax, dword ptr [eax+DAT_00186b20]
+                mov     eax, dword ptr [eax+_lpSOSSampleList]
                 lgs     edx, dword ptr [ebp+18h]
                 mov     dx, word ptr gs:[edx+18h]
                 db      8eh,6dh,0e0h   ; mov gs, word ptr [ebp - 0x20]
@@ -317,14 +317,14 @@ Lb3a1f:         db      69h,45h,14h,0c0h,0,0,0   ; imul eax, dword ptr [ebp + 0x
                 db      69h,5dh,14h,0c0h,0,0,0   ; imul ebx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,45h,0fch,6   ; imul eax, dword ptr [ebp - 4], 6
                 add     eax, ebx
-                lgs     eax, dword ptr [eax+DAT_00186b20]
+                lgs     eax, dword ptr [eax+_lpSOSSampleList]
                 mov     word ptr gs:[eax+30h], dx
                 db      69h,45h,14h,0c0h,0,0,0   ; imul eax, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,55h,0fch,6   ; imul edx, dword ptr [ebp - 4], 6
                 add     eax, edx
-                mov     dx, word ptr [eax+DAT_00186b24]
+                mov     dx, word ptr [eax+_lpSOSSampleList_selector]
                 mov     word ptr [ebp-20h], dx
-                mov     edx, dword ptr [eax+DAT_00186b20]
+                mov     edx, dword ptr [eax+_lpSOSSampleList]
                 lgs     eax, dword ptr [ebp+18h]
                 mov     ax, word ptr gs:[eax+10h]
                 db      8eh,6dh,0e0h   ; mov gs, word ptr [ebp - 0x20]
@@ -332,9 +332,9 @@ Lb3a1f:         db      69h,45h,14h,0c0h,0,0,0   ; imul eax, dword ptr [ebp + 0x
                 db      69h,45h,14h,0c0h,0,0,0   ; imul eax, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,55h,0fch,6   ; imul edx, dword ptr [ebp - 4], 6
                 add     eax, edx
-                mov     dx, word ptr [eax+DAT_00186b24]
+                mov     dx, word ptr [eax+_lpSOSSampleList_selector]
                 mov     word ptr [ebp-20h], dx
-                mov     eax, dword ptr [eax+DAT_00186b20]
+                mov     eax, dword ptr [eax+_lpSOSSampleList]
                 lgs     edx, dword ptr [ebp+18h]
                 mov     dx, word ptr gs:[edx+20h]
                 lgs     ebx, dword ptr [ebp+18h]
@@ -346,9 +346,9 @@ Lb3a1f:         db      69h,45h,14h,0c0h,0,0,0   ; imul eax, dword ptr [ebp + 0x
                 db      69h,45h,14h,0c0h,0,0,0   ; imul eax, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,55h,0fch,6   ; imul edx, dword ptr [ebp - 4], 6
                 add     eax, edx
-                mov     dx, word ptr [eax+DAT_00186b24]
+                mov     dx, word ptr [eax+_lpSOSSampleList_selector]
                 mov     word ptr [ebp-20h], dx
-                mov     edx, dword ptr [eax+DAT_00186b20]
+                mov     edx, dword ptr [eax+_lpSOSSampleList]
                 lgs     eax, dword ptr [ebp+18h]
                 mov     ax, word ptr gs:[eax+0ch]
                 db      8eh,6dh,0e0h   ; mov gs, word ptr [ebp - 0x20]
@@ -356,9 +356,9 @@ Lb3a1f:         db      69h,45h,14h,0c0h,0,0,0   ; imul eax, dword ptr [ebp + 0x
                 db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,45h,0fch,6   ; imul eax, dword ptr [ebp - 4], 6
                 add     eax, edx
-                mov     dx, word ptr [eax+DAT_00186b24]
+                mov     dx, word ptr [eax+_lpSOSSampleList_selector]
                 mov     word ptr [ebp-20h], dx
-                mov     edx, dword ptr [eax+DAT_00186b20]
+                mov     edx, dword ptr [eax+_lpSOSSampleList]
                 lgs     eax, dword ptr [ebp+18h]
                 mov     ax, word ptr gs:[eax+24h]
                 db      8eh,6dh,0e0h   ; mov gs, word ptr [ebp - 0x20]
@@ -366,14 +366,14 @@ Lb3a1f:         db      69h,45h,14h,0c0h,0,0,0   ; imul eax, dword ptr [ebp + 0x
                 db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,45h,0fch,6   ; imul eax, dword ptr [ebp - 4], 6
                 add     eax, edx
-                lgs     edx, dword ptr [eax+DAT_00186b20]
+                lgs     edx, dword ptr [eax+_lpSOSSampleList]
                 mov     word ptr gs:[edx+3ah], 0
                 db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,45h,0fch,6   ; imul eax, dword ptr [ebp - 4], 6
                 add     eax, edx
-                mov     dx, word ptr [eax+DAT_00186b24]
+                mov     dx, word ptr [eax+_lpSOSSampleList_selector]
                 mov     word ptr [ebp-20h], dx
-                mov     edx, dword ptr [eax+DAT_00186b20]
+                mov     edx, dword ptr [eax+_lpSOSSampleList]
                 lgs     eax, dword ptr [ebp+18h]
                 mov     eax, dword ptr gs:[eax+38h]
                 db      8eh,6dh,0e0h   ; mov gs, word ptr [ebp - 0x20]
@@ -381,19 +381,19 @@ Lb3a1f:         db      69h,45h,14h,0c0h,0,0,0   ; imul eax, dword ptr [ebp + 0x
                 db      69h,45h,14h,0c0h,0,0,0   ; imul eax, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,55h,0fch,6   ; imul edx, dword ptr [ebp - 4], 6
                 add     eax, edx
-                lgs     edx, dword ptr [eax+DAT_00186b20]
+                lgs     edx, dword ptr [eax+_lpSOSSampleList]
                 mov     word ptr gs:[edx+48h], 0
                 db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,45h,0fch,6   ; imul eax, dword ptr [ebp - 4], 6
                 add     eax, edx
-                lgs     eax, dword ptr [eax+DAT_00186b20]
+                lgs     eax, dword ptr [eax+_lpSOSSampleList]
                 mov     dword ptr gs:[eax+4ch], 0
                 db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,45h,0fch,6   ; imul eax, dword ptr [ebp - 4], 6
                 add     eax, edx
-                mov     dx, word ptr [eax+DAT_00186b24]
+                mov     dx, word ptr [eax+_lpSOSSampleList_selector]
                 mov     word ptr [ebp-20h], dx
-                mov     eax, dword ptr [eax+DAT_00186b20]
+                mov     eax, dword ptr [eax+_lpSOSSampleList]
                 lgs     edx, dword ptr [ebp+18h]
                 mov     edx, dword ptr gs:[edx+8]
                 db      8eh,6dh,0e0h   ; mov gs, word ptr [ebp - 0x20]
@@ -401,9 +401,9 @@ Lb3a1f:         db      69h,45h,14h,0c0h,0,0,0   ; imul eax, dword ptr [ebp + 0x
                 db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,45h,0fch,6   ; imul eax, dword ptr [ebp - 4], 6
                 add     eax, edx
-                mov     dx, word ptr [eax+DAT_00186b24]
+                mov     dx, word ptr [eax+_lpSOSSampleList_selector]
                 mov     word ptr [ebp-20h], dx
-                mov     eax, dword ptr [eax+DAT_00186b20]
+                mov     eax, dword ptr [eax+_lpSOSSampleList]
                 lgs     edx, dword ptr [ebp+18h]
                 mov     dx, word ptr gs:[edx+40h]
                 db      8eh,6dh,0e0h   ; mov gs, word ptr [ebp - 0x20]
@@ -411,9 +411,9 @@ Lb3a1f:         db      69h,45h,14h,0c0h,0,0,0   ; imul eax, dword ptr [ebp + 0x
                 db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,45h,0fch,6   ; imul eax, dword ptr [ebp - 4], 6
                 add     eax, edx
-                mov     dx, word ptr [eax+DAT_00186b24]
+                mov     dx, word ptr [eax+_lpSOSSampleList_selector]
                 mov     word ptr [ebp-20h], dx
-                mov     eax, dword ptr [eax+DAT_00186b20]
+                mov     eax, dword ptr [eax+_lpSOSSampleList]
                 lgs     edx, dword ptr [ebp+18h]
                 mov     dx, word ptr gs:[edx+44h]
                 db      8eh,6dh,0e0h   ; mov gs, word ptr [ebp - 0x20]
@@ -421,9 +421,9 @@ Lb3a1f:         db      69h,45h,14h,0c0h,0,0,0   ; imul eax, dword ptr [ebp + 0x
                 db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,45h,0fch,6   ; imul eax, dword ptr [ebp - 4], 6
                 add     eax, edx
-                mov     dx, word ptr [eax+DAT_00186b24]
+                mov     dx, word ptr [eax+_lpSOSSampleList_selector]
                 mov     word ptr [ebp-20h], dx
-                mov     eax, dword ptr [eax+DAT_00186b20]
+                mov     eax, dword ptr [eax+_lpSOSSampleList]
                 lgs     edx, dword ptr [ebp+18h]
                 mov     dx, word ptr gs:[edx+48h]
                 db      8eh,6dh,0e0h   ; mov gs, word ptr [ebp - 0x20]
@@ -431,9 +431,9 @@ Lb3a1f:         db      69h,45h,14h,0c0h,0,0,0   ; imul eax, dword ptr [ebp + 0x
                 db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,45h,0fch,6   ; imul eax, dword ptr [ebp - 4], 6
                 add     eax, edx
-                mov     dx, word ptr [eax+DAT_00186b24]
+                mov     dx, word ptr [eax+_lpSOSSampleList_selector]
                 mov     word ptr [ebp-20h], dx
-                mov     edx, dword ptr [eax+DAT_00186b20]
+                mov     edx, dword ptr [eax+_lpSOSSampleList]
                 lgs     eax, dword ptr [ebp+18h]
                 mov     ax, word ptr gs:[eax+4ch]
                 db      8eh,6dh,0e0h   ; mov gs, word ptr [ebp - 0x20]
@@ -441,9 +441,9 @@ Lb3a1f:         db      69h,45h,14h,0c0h,0,0,0   ; imul eax, dword ptr [ebp + 0x
                 db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,45h,0fch,6   ; imul eax, dword ptr [ebp - 4], 6
                 add     eax, edx
-                mov     dx, word ptr [eax+DAT_00186b24]
+                mov     dx, word ptr [eax+_lpSOSSampleList_selector]
                 mov     word ptr [ebp-20h], dx
-                mov     edx, dword ptr [eax+DAT_00186b20]
+                mov     edx, dword ptr [eax+_lpSOSSampleList]
                 lgs     eax, dword ptr [ebp+18h]
                 mov     ax, word ptr gs:[eax+50h]
                 db      8eh,6dh,0e0h   ; mov gs, word ptr [ebp - 0x20]
@@ -451,9 +451,9 @@ Lb3a1f:         db      69h,45h,14h,0c0h,0,0,0   ; imul eax, dword ptr [ebp + 0x
                 db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,45h,0fch,6   ; imul eax, dword ptr [ebp - 4], 6
                 add     eax, edx
-                mov     dx, word ptr [eax+DAT_00186b24]
+                mov     dx, word ptr [eax+_lpSOSSampleList_selector]
                 mov     word ptr [ebp-20h], dx
-                mov     edx, dword ptr [eax+DAT_00186b20]
+                mov     edx, dword ptr [eax+_lpSOSSampleList]
                 lgs     eax, dword ptr [ebp+18h]
                 mov     ax, word ptr gs:[eax+54h]
                 db      8eh,6dh,0e0h   ; mov gs, word ptr [ebp - 0x20]
@@ -461,9 +461,9 @@ Lb3a1f:         db      69h,45h,14h,0c0h,0,0,0   ; imul eax, dword ptr [ebp + 0x
                 db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,45h,0fch,6   ; imul eax, dword ptr [ebp - 4], 6
                 add     eax, edx
-                mov     dx, word ptr [eax+DAT_00186b24]
+                mov     dx, word ptr [eax+_lpSOSSampleList_selector]
                 mov     word ptr [ebp-20h], dx
-                mov     edx, dword ptr [eax+DAT_00186b20]
+                mov     edx, dword ptr [eax+_lpSOSSampleList]
                 lgs     eax, dword ptr [ebp+18h]
                 mov     ax, word ptr gs:[eax+58h]
                 db      8eh,6dh,0e0h   ; mov gs, word ptr [ebp - 0x20]
@@ -471,12 +471,12 @@ Lb3a1f:         db      69h,45h,14h,0c0h,0,0,0   ; imul eax, dword ptr [ebp + 0x
                 db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,45h,0fch,6   ; imul eax, dword ptr [ebp - 4], 6
                 add     eax, edx
-                lgs     edx, dword ptr [eax+DAT_00186b20]
+                lgs     edx, dword ptr [eax+_lpSOSSampleList]
                 mov     dword ptr gs:[edx+64h], 0
                 db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,45h,0fch,6   ; imul eax, dword ptr [ebp - 4], 6
                 add     eax, edx
-                lgs     edx, dword ptr [eax+DAT_00186b20]
+                lgs     edx, dword ptr [eax+_lpSOSSampleList]
                 mov     word ptr gs:[edx+68h], 0
                 mov     eax, dword ptr [ebp-4]
                 mov     dword ptr [ebp-8], eax
@@ -505,7 +505,7 @@ sosDIGIStopSample: push    ebx
                 db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,45h,18h,6   ; imul eax, dword ptr [ebp + 0x18], 6
                 add     eax, edx
-                lgs     edx, dword ptr [eax+DAT_00186b20]
+                lgs     edx, dword ptr [eax+_lpSOSSampleList]
                 mov     eax, dword ptr gs:[edx+2eh]
                 db      65h,0c1h,0f8h,10h   ; sar eax, 0x10
                 test    ah, 80h
@@ -513,7 +513,7 @@ sosDIGIStopSample: push    ebx
                 db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,45h,18h,6   ; imul eax, dword ptr [ebp + 0x18], 6
                 add     eax, edx
-                lgs     edx, dword ptr [eax+DAT_00186b20]
+                lgs     edx, dword ptr [eax+_lpSOSSampleList]
                 test    byte ptr gs:[edx+31h], 10h
                 je      short Lb3e14
 Lb3e12:         jmp     short Lb3e53
@@ -521,12 +521,12 @@ Lb3e14:         cli
                 db      69h,45h,14h,0c0h,0,0,0   ; imul eax, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,55h,18h,6   ; imul edx, dword ptr [ebp + 0x18], 6
                 add     eax, edx
-                lgs     eax, dword ptr [eax+DAT_00186b20]
+                lgs     eax, dword ptr [eax+_lpSOSSampleList]
                 and     byte ptr gs:[eax+31h], 7fh
                 db      69h,45h,14h,0c0h,0,0,0   ; imul eax, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,55h,18h,6   ; imul edx, dword ptr [ebp + 0x18], 6
                 add     eax, edx
-                lgs     eax, dword ptr [eax+DAT_00186b20]
+                lgs     eax, dword ptr [eax+_lpSOSSampleList]
                 mov     word ptr gs:[eax+34h], 0
                 sti
                 mov     dword ptr [ebp-4], 0
@@ -550,13 +550,13 @@ sosDIGIContinueSample: push    ebx
                 mov     ebp, esp
                 db      81h,0ech,20h,0,0,0   ; sub esp, 0x20
                 db      6bh,55h,14h,6   ; imul edx, dword ptr [ebp + 0x14], 6
-                mov     ax, word ptr [edx+DAT_00186980]
+                mov     ax, word ptr [edx+_lpSOSDriver_selector]
                 mov     word ptr [ebp-14h], ax
-                mov     eax, dword ptr [edx+DAT_0018697c]
+                mov     eax, dword ptr [edx+_lpSOSDriver]
                 mov     dword ptr [ebp-18h], eax
                 mov     eax, dword ptr [ebp+14h]
                 shl     eax, 2
-                cmp     dword ptr [eax+DAT_00186aee], 0e106h
+                cmp     dword ptr [eax+_wSOSDriverID], 0e106h
                 jb      short Lb3eca
                 lgs     eax, dword ptr [ebp+1ch]
                 mov     ax, word ptr gs:[eax+4]
@@ -571,9 +571,9 @@ sosDIGIContinueSample: push    ebx
 Lb3eca:         db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,45h,18h,6   ; imul eax, dword ptr [ebp + 0x18], 6
                 add     edx, eax
-                mov     ax, word ptr [edx+DAT_00186b24]
+                mov     ax, word ptr [edx+_lpSOSSampleList_selector]
                 mov     word ptr [ebp-1ch], ax
-                mov     edx, dword ptr [edx+DAT_00186b20]
+                mov     edx, dword ptr [edx+_lpSOSSampleList]
                 lgs     eax, dword ptr [ebp+1ch]
                 mov     ax, word ptr gs:[eax+4]
                 lgs     ebx, dword ptr [ebp+1ch]
@@ -585,9 +585,9 @@ Lb3eca:         db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x
                 db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,45h,18h,6   ; imul eax, dword ptr [ebp + 0x18], 6
                 add     edx, eax
-                mov     ax, word ptr [edx+DAT_00186b24]
+                mov     ax, word ptr [edx+_lpSOSSampleList_selector]
                 mov     word ptr [ebp-1ch], ax
-                mov     edx, dword ptr [edx+DAT_00186b20]
+                mov     edx, dword ptr [edx+_lpSOSSampleList]
                 lgs     eax, dword ptr [ebp+1ch]
                 mov     ax, word ptr gs:[eax+4]
                 lgs     ebx, dword ptr [ebp+1ch]
@@ -606,15 +606,15 @@ Lb3eca:         db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x
                 db      69h,4dh,14h,0c0h,0,0,0   ; imul ecx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,55h,18h,6   ; imul edx, dword ptr [ebp + 0x18], 6
                 add     edx, ecx
-                lgs     edx, dword ptr [edx+DAT_00186b20]
+                lgs     edx, dword ptr [edx+_lpSOSSampleList]
                 mov     word ptr gs:[edx+14h], ax
                 mov     dword ptr gs:[edx+10h], ebx
                 db      69h,45h,14h,0c0h,0,0,0   ; imul eax, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,55h,18h,6   ; imul edx, dword ptr [ebp + 0x18], 6
                 add     edx, eax
-                mov     ax, word ptr [edx+DAT_00186b24]
+                mov     ax, word ptr [edx+_lpSOSSampleList_selector]
                 mov     word ptr [ebp-1ch], ax
-                mov     edx, dword ptr [edx+DAT_00186b20]
+                mov     edx, dword ptr [edx+_lpSOSSampleList]
                 lgs     eax, dword ptr [ebp+1ch]
                 mov     eax, dword ptr gs:[eax+8]
                 db      8eh,6dh,0e4h   ; mov gs, word ptr [ebp - 0x1c]
@@ -625,9 +625,9 @@ Lb3eca:         db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x
                 db      69h,45h,14h,0c0h,0,0,0   ; imul eax, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,55h,18h,6   ; imul edx, dword ptr [ebp + 0x18], 6
                 add     eax, edx
-                mov     dx, word ptr [eax+DAT_00186b24]
+                mov     dx, word ptr [eax+_lpSOSSampleList_selector]
                 mov     word ptr [ebp-1ch], dx
-                mov     edx, dword ptr [eax+DAT_00186b20]
+                mov     edx, dword ptr [eax+_lpSOSSampleList]
                 lgs     eax, dword ptr [ebp+1ch]
                 mov     eax, dword ptr gs:[eax+30h]
                 db      8eh,6dh,0e4h   ; mov gs, word ptr [ebp - 0x1c]
@@ -635,9 +635,9 @@ Lb3eca:         db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x
                 db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,45h,18h,6   ; imul eax, dword ptr [ebp + 0x18], 6
                 add     eax, edx
-                mov     dx, word ptr [eax+DAT_00186b24]
+                mov     dx, word ptr [eax+_lpSOSSampleList_selector]
                 mov     word ptr [ebp-1ch], dx
-                mov     edx, dword ptr [eax+DAT_00186b20]
+                mov     edx, dword ptr [eax+_lpSOSSampleList]
                 lgs     eax, dword ptr [ebp+1ch]
                 mov     eax, dword ptr gs:[eax+30h]
                 db      8eh,6dh,0e4h   ; mov gs, word ptr [ebp - 0x1c]
@@ -645,9 +645,9 @@ Lb3eca:         db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x
                 db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,45h,18h,6   ; imul eax, dword ptr [ebp + 0x18], 6
                 add     eax, edx
-                mov     dx, word ptr [eax+DAT_00186b24]
+                mov     dx, word ptr [eax+_lpSOSSampleList_selector]
                 mov     word ptr [ebp-1ch], dx
-                mov     edx, dword ptr [eax+DAT_00186b20]
+                mov     edx, dword ptr [eax+_lpSOSSampleList]
                 lgs     eax, dword ptr [ebp+1ch]
                 mov     eax, dword ptr gs:[eax+34h]
                 db      8eh,6dh,0e4h   ; mov gs, word ptr [ebp - 0x1c]
@@ -662,15 +662,15 @@ Lb3eca:         db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x
                 db      69h,45h,14h,0c0h,0,0,0   ; imul eax, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,55h,18h,6   ; imul edx, dword ptr [ebp + 0x18], 6
                 add     eax, edx
-                lgs     eax, dword ptr [eax+DAT_00186b20]
+                lgs     eax, dword ptr [eax+_lpSOSSampleList]
                 mov     dword ptr gs:[eax+2ch], ebx
                 jmp     short Lb40cb
 Lb4071:         db      69h,45h,14h,0c0h,0,0,0   ; imul eax, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,55h,18h,6   ; imul edx, dword ptr [ebp + 0x18], 6
                 add     eax, edx
-                mov     dx, word ptr [eax+DAT_00186b24]
+                mov     dx, word ptr [eax+_lpSOSSampleList_selector]
                 mov     word ptr [ebp-1ch], dx
-                mov     eax, dword ptr [eax+DAT_00186b20]
+                mov     eax, dword ptr [eax+_lpSOSSampleList]
                 lgs     edx, dword ptr [ebp+1ch]
                 mov     edx, dword ptr gs:[edx+8]
                 db      8eh,6dh,0e4h   ; mov gs, word ptr [ebp - 0x1c]
@@ -678,9 +678,9 @@ Lb4071:         db      69h,45h,14h,0c0h,0,0,0   ; imul eax, dword ptr [ebp + 0x
                 db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,45h,18h,6   ; imul eax, dword ptr [ebp + 0x18], 6
                 add     eax, edx
-                mov     dx, word ptr [eax+DAT_00186b24]
+                mov     dx, word ptr [eax+_lpSOSSampleList_selector]
                 mov     word ptr [ebp-1ch], dx
-                mov     eax, dword ptr [eax+DAT_00186b20]
+                mov     eax, dword ptr [eax+_lpSOSSampleList]
                 lgs     edx, dword ptr [ebp+1ch]
                 mov     edx, dword ptr gs:[edx+8]
                 db      8eh,6dh,0e4h   ; mov gs, word ptr [ebp - 0x1c]
@@ -688,9 +688,9 @@ Lb4071:         db      69h,45h,14h,0c0h,0,0,0   ; imul eax, dword ptr [ebp + 0x
 Lb40cb:         db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,45h,18h,6   ; imul eax, dword ptr [ebp + 0x18], 6
                 add     eax, edx
-                mov     dx, word ptr [eax+DAT_00186b24]
+                mov     dx, word ptr [eax+_lpSOSSampleList_selector]
                 mov     word ptr [ebp-1ch], dx
-                mov     eax, dword ptr [eax+DAT_00186b20]
+                mov     eax, dword ptr [eax+_lpSOSSampleList]
                 lgs     edx, dword ptr [ebp+1ch]
                 mov     dx, word ptr gs:[edx+18h]
                 db      8eh,6dh,0e4h   ; mov gs, word ptr [ebp - 0x1c]
@@ -701,14 +701,14 @@ Lb40cb:         db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x
                 db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,45h,18h,6   ; imul eax, dword ptr [ebp + 0x18], 6
                 add     eax, edx
-                lgs     edx, dword ptr [eax+DAT_00186b20]
+                lgs     edx, dword ptr [eax+_lpSOSSampleList]
                 mov     word ptr gs:[edx+30h], bx
                 db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,45h,18h,6   ; imul eax, dword ptr [ebp + 0x18], 6
                 add     eax, edx
-                mov     dx, word ptr [eax+DAT_00186b24]
+                mov     dx, word ptr [eax+_lpSOSSampleList_selector]
                 mov     word ptr [ebp-1ch], dx
-                mov     eax, dword ptr [eax+DAT_00186b20]
+                mov     eax, dword ptr [eax+_lpSOSSampleList]
                 lgs     edx, dword ptr [ebp+1ch]
                 mov     dx, word ptr gs:[edx+20h]
                 lgs     ebx, dword ptr [ebp+1ch]
@@ -720,9 +720,9 @@ Lb40cb:         db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x
                 db      69h,45h,14h,0c0h,0,0,0   ; imul eax, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,55h,18h,6   ; imul edx, dword ptr [ebp + 0x18], 6
                 add     eax, edx
-                mov     dx, word ptr [eax+DAT_00186b24]
+                mov     dx, word ptr [eax+_lpSOSSampleList_selector]
                 mov     word ptr [ebp-1ch], dx
-                mov     edx, dword ptr [eax+DAT_00186b20]
+                mov     edx, dword ptr [eax+_lpSOSSampleList]
                 lgs     eax, dword ptr [ebp+1ch]
                 mov     ax, word ptr gs:[eax+0ch]
                 db      8eh,6dh,0e4h   ; mov gs, word ptr [ebp - 0x1c]
@@ -730,9 +730,9 @@ Lb40cb:         db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x
                 db      69h,45h,14h,0c0h,0,0,0   ; imul eax, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,55h,18h,6   ; imul edx, dword ptr [ebp + 0x18], 6
                 add     eax, edx
-                mov     dx, word ptr [eax+DAT_00186b24]
+                mov     dx, word ptr [eax+_lpSOSSampleList_selector]
                 mov     word ptr [ebp-1ch], dx
-                mov     edx, dword ptr [eax+DAT_00186b20]
+                mov     edx, dword ptr [eax+_lpSOSSampleList]
                 lgs     eax, dword ptr [ebp+1ch]
                 mov     ax, word ptr gs:[eax+24h]
                 db      8eh,6dh,0e4h   ; mov gs, word ptr [ebp - 0x1c]

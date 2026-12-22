@@ -113,102 +113,102 @@ cmp_r8 MACRO d, s
         db      3ah, 0c0h + R_&d*8 + R_&s
 ENDM
 
-                EXTRN   DAT_001024ac:BYTE
-                EXTRN   DAT_001024b8:BYTE
-                EXTRN   DAT_0018697c:BYTE
-                EXTRN   DAT_00186980:BYTE
-                EXTRN   DAT_0018699a:BYTE
-                EXTRN   DAT_0018699e:BYTE
-                EXTRN   DAT_001869b8:BYTE
-                EXTRN   DAT_001869bc:BYTE
-                EXTRN   DAT_001869d6:BYTE
-                EXTRN   DAT_001869da:BYTE
-                EXTRN   DAT_001869f4:BYTE
-                EXTRN   DAT_00186a08:BYTE
-                EXTRN   DAT_00186a1c:BYTE
-                EXTRN   DAT_00186a30:BYTE
-                EXTRN   DAT_00186a44:BYTE
-                EXTRN   DAT_00186a80:BYTE
-                EXTRN   DAT_00186aee:BYTE
-                EXTRN   DAT_00186b20:BYTE
-                EXTRN   DAT_0018735d:BYTE
-                EXTRN   DAT_00187365:BYTE
-                EXTRN   DAT_001873bb:BYTE
-                EXTRN   DAT_001873bf:BYTE
-                EXTRN   DAT_001873c1:BYTE
-                EXTRN   DAT_001873fd:BYTE
-                EXTRN   DAT_00187401:BYTE
-                EXTRN   DAT_0018743d:BYTE
-                EXTRN   DAT_00187441:BYTE
-                EXTRN   DAT_00187443:BYTE
-                EXTRN   DAT_00187481:BYTE
-                EXTRN   DAT_00187491:BYTE
-                EXTRN   DAT_00187492:BYTE
-                EXTRN   DAT_00187591:BYTE
-                EXTRN   DAT_00187690:BYTE
-                EXTRN   DAT_001876bc:BYTE
-                EXTRN   DAT_0018770c:BYTE
-                EXTRN   DAT_0018775c:BYTE
-                EXTRN   DAT_00187760:BYTE
-                EXTRN   DAT_00187764:BYTE
-                EXTRN   DAT_00187768:BYTE
-                EXTRN   DAT_0018776c:BYTE
-                EXTRN   DAT_001877a8:BYTE
-                EXTRN   DAT_001877f8:BYTE
-                EXTRN   DAT_001877fc:BYTE
-                EXTRN   DAT_00187800:BYTE
-                EXTRN   DAT_00187804:BYTE
-                EXTRN   DAT_00187808:BYTE
-                EXTRN   DAT_0018780c:BYTE
-                EXTRN   DAT_00187810:BYTE
-                EXTRN   DAT_00187818:BYTE
-                EXTRN   DAT_0018781c:BYTE
-                EXTRN   DAT_00187828:BYTE
-                EXTRN   DAT_0018782c:BYTE
-                EXTRN   DAT_00187832:BYTE
-                EXTRN   DAT_00187836:BYTE
-                EXTRN   DAT_0018783a:BYTE
-                EXTRN   DAT_0018883e:BYTE
-                EXTRN   DAT_00188840:BYTE
-                EXTRN   DAT_00188844:BYTE
-                EXTRN   DAT_002604ec:BYTE
-                EXTRN   DAT_00260510:BYTE
-                EXTRN   DAT_00260514:BYTE
-                EXTRN   DAT_00260519:BYTE
-                EXTRN   DAT_0026051c:BYTE
-                EXTRN   DAT_0026053c:BYTE
-                EXTRN   DAT_00260548:BYTE
-                EXTRN   DAT_0026054c:BYTE
-                EXTRN   DAT_00260570:BYTE
-                EXTRN   DAT_00260574:BYTE
-                EXTRN   DAT_00260579:BYTE
-                EXTRN   DAT_0026057c:BYTE
-                EXTRN   DAT_00260580:BYTE
-                EXTRN   DAT_00260584:BYTE
-                EXTRN   DAT_002605c0:BYTE
-                EXTRN   DAT_002605c1:BYTE
-                EXTRN   DAT_002605f0:BYTE
-                EXTRN   DAT_002605f4:BYTE
-                EXTRN   DAT_00260614:BYTE
-                EXTRN   DAT_0026061c:BYTE
-                EXTRN   DAT_00260620:BYTE
-                EXTRN   DAT_00260624:BYTE
-                EXTRN   DAT_00260626:BYTE
-                EXTRN   DAT_0026062a:BYTE
-                EXTRN   DAT_0026062c:BYTE
-                EXTRN   DAT_00260630:BYTE
+                EXTRN   s_sos_driver_file:BYTE
+                EXTRN   s_sos_detect_file:BYTE
+                EXTRN   _lpSOSDriver:BYTE
+                EXTRN   _lpSOSDriver_selector:BYTE
+                EXTRN   _lpSOSDriverCS:BYTE
+                EXTRN   _lpSOSDriverCS_selector:BYTE
+                EXTRN   _lpSOSTimer:BYTE
+                EXTRN   _lpSOSTimer_selector:BYTE
+                EXTRN   _lpSOSTimerCS:BYTE
+                EXTRN   _lpSOSTimerCS_selector:BYTE
+                EXTRN   _wSOSDriverMemHandle:BYTE
+                EXTRN   _wSOSTimerMemHandle:BYTE
+                EXTRN   _wSOSDriverLinear:BYTE
+                EXTRN   _wSOSTimerLinear:BYTE
+                EXTRN   _wSOSDriverLoaded:BYTE
+                EXTRN   _wSOSOutputRate:BYTE
+                EXTRN   _wSOSDriverID:BYTE
+                EXTRN   _lpSOSSampleList:BYTE
+                EXTRN   _wTIMERValue:BYTE
+                EXTRN   _lpTIMEREvents_selector:BYTE
+                EXTRN   _lpTIMEREvents_15:BYTE
+                EXTRN   _lpTIMEREvents_15_selector:BYTE
+                EXTRN   _wTIMEREventRate:BYTE
+                EXTRN   _wTIMEREventRate_15:BYTE
+                EXTRN   _dwTIMEREventFraction:BYTE
+                EXTRN   _dwTIMEREventFraction_15:BYTE
+                EXTRN   _dwTIMEREventFractionCurrent:BYTE
+                EXTRN   _dwTIMEREventFractionCurrent_high:BYTE
+                EXTRN   _bSOSMIDITimerSongHandler:BYTE
+                EXTRN   _bSOSMIDISongHandle:BYTE
+                EXTRN   _pSOSDriverPath:BYTE
+                EXTRN   _pSOSTempDriverPath:BYTE
+                EXTRN   _wSOSTimerEntered:BYTE
+                EXTRN   _pSOSErrorStrings:BYTE
+                EXTRN   _sosDRVEnvString:BYTE
+                EXTRN   _sosDRVEnvTable:BYTE
+                EXTRN   _sosDRVEnvTable_selector:BYTE
+                EXTRN   _sosDRVEnvValues:BYTE
+                EXTRN   _sosDRVEnvValues_selector:BYTE
+                EXTRN   _sosDRVFreeMemoryInfo:BYTE
+                EXTRN   _sosDRVRealRegs:BYTE
+                EXTRN   wDetectPort:BYTE
+                EXTRN   wDetectIRQ:BYTE
+                EXTRN   wDetectDMA:BYTE
+                EXTRN   wDetectParam:BYTE
+                EXTRN   _wDETInitialized:BYTE
+                EXTRN   _wDETLinear:BYTE
+                EXTRN   _wDETDriverIndexCur:BYTE
+                EXTRN   _lpSOSOldTimer:BYTE
+                EXTRN   _lpSOSOldTimer_selector:BYTE
+                EXTRN   _sosTIMERDRVCallback_selector:BYTE
+                EXTRN   _sosTIMERDRVDataSelector:BYTE
+                EXTRN   _sosTIMERDRVStack_selector:BYTE
+                EXTRN   _sosTIMERDRVSavedStack:BYTE
+                EXTRN   _sosTIMERDRVSavedStack_selector:BYTE
+                EXTRN   _sosTIMERDRVBusy:BYTE
+                EXTRN   _bTIMERInstalled:BYTE
+                EXTRN   _bTIMERDPMI:BYTE
+                EXTRN   _sLOADDriverHeader:BYTE
+                EXTRN   _sLOADDriverHeader_wSize:BYTE
+                EXTRN   _sLOADDriverHeader_wDeviceID:BYTE
+                EXTRN   _sLOADDriverHeader_wExtenderType_high:BYTE
+                EXTRN   _sLOADFileHeader:BYTE
+                EXTRN   _sLOADFileHeader_wDrivers:BYTE
+                EXTRN   _wSOSTimerEventIndex:BYTE
+                EXTRN   _sDETDriverHeader:BYTE
+                EXTRN   _sDETDriverHeader_wSize:BYTE
+                EXTRN   _sDETDriverHeader_wDeviceID:BYTE
+                EXTRN   _sDETDriverHeader_wExtenderType_high:BYTE
+                EXTRN   _hDETFile:BYTE
+                EXTRN   _dwDETDriverIndex:BYTE
+                EXTRN   _sDETCaps:BYTE
+                EXTRN   _sDETCaps_wFlags:BYTE
+                EXTRN   _sDETCaps_wFlags_high:BYTE
+                EXTRN   _wDETMemHandle:BYTE
+                EXTRN   _sDETFileHeader:BYTE
+                EXTRN   _sDETFileHeader_wDrivers:BYTE
+                EXTRN   _sDETFileHeader_lFileSize:BYTE
+                EXTRN   _lpDETDeviceCaps:BYTE
+                EXTRN   _lpDETDeviceCaps_selector:BYTE
+                EXTRN   _lpDETDriverBuffer:BYTE
+                EXTRN   _lpDETDriverBuffer_selector:BYTE
+                EXTRN   _lpDETDriverBufferCS:BYTE
+                EXTRN   _lpDETDriverBufferCS_selector:BYTE
                 EXTRN   crt_strcpy:NEAR
                 EXTRN   crt_strcat:NEAR
                 EXTRN   crt_getenv:NEAR
                 EXTRN   fvf_restore_ds:NEAR
                 EXTRN   crt_open:NEAR
-                EXTRN   crt_plib_malloc:NEAR
+                EXTRN   crt_close:NEAR
                 EXTRN   crt_read:NEAR
                 EXTRN   crt_lseek:NEAR
                 EXTRN   crt_dos_read:NEAR
-                EXTRN   FUN_00187824:BYTE
-                EXTRN   PTR_DAT_0018782e:BYTE
-                EXTRN   SUB_00187361:BYTE
+                EXTRN   _sosTIMERDRVCallback:BYTE
+                EXTRN   _sosTIMERDRVStack:BYTE
+                EXTRN   _lpTIMEREvents:BYTE
 
 DGROUP          GROUP   _DATA
 _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
@@ -325,7 +325,7 @@ sosGetErrorString:      push    ebx
                 db      81h,0ech,4,0,0,0   ; sub esp, 4
                 mov     eax, dword ptr [ebp+14h]
                 shl     eax, 2
-                mov     eax, dword ptr [eax+DAT_001876bc]
+                mov     eax, dword ptr [eax+_pSOSErrorStrings]
                 mov     dword ptr [ebp-4], eax
                 mov     eax, dword ptr [ebp-4]
                 mov     esp, ebp
@@ -756,14 +756,14 @@ _sosDetDRVGetSettings: push    ebp
                 mov     eax, 1
                 lfs     edi, dword ptr [ebp+10h]
                 db      0ffh,5dh,8   ; call ptr [ebp + 8]
-                mov     word ptr [DAT_001877f8], ax
+                mov     word ptr [wDetectPort], ax
                 mov_r8  al, ch
                 cbw
-                mov     word ptr [DAT_00187800], ax
+                mov     word ptr [wDetectDMA], ax
                 mov_r8  al, cl
                 cbw
-                mov     word ptr [DAT_001877fc], ax
-                mov     word ptr [DAT_00187804], dx
+                mov     word ptr [wDetectIRQ], ax
+                mov     word ptr [wDetectParam], dx
                 pop     es
                 pop     gs
                 pop     fs
@@ -1114,11 +1114,11 @@ sosDetDRVEnvStringInit:      push    ebp
                 lfs     edi, dword ptr [ebp+10h]
                 mov     eax, 4
                 db      0ffh,5dh,8   ; call ptr [ebp + 8]
-                mov     dword ptr [DAT_0018775c], esi
-                mov     dword ptr [DAT_00187764], edi
+                mov     dword ptr [_sosDRVEnvTable], esi
+                mov     dword ptr [_sosDRVEnvValues], edi
                 mov     ax, word ptr [ebp+14h]
-                mov     word ptr [DAT_00187760], ax
-                mov     word ptr [DAT_00187768], ax
+                mov     word ptr [_sosDRVEnvTable_selector], ax
+                mov     word ptr [_sosDRVEnvValues_selector], ax
                 pop     es
                 pop     gs
                 pop     fs
@@ -1142,9 +1142,9 @@ _sosDetDRVGetEnvString: push    ebp
                 push    ds
                 push    ds
                 pop     es
-                mov     edi, offset DAT_0018770c
+                mov     edi, offset _sosDRVEnvString
                 mov     ebx, dword ptr [ebp+8]
-                lds     esi, dword ptr [DAT_0018775c]
+                lds     esi, dword ptr [_sosDRVEnvTable]
                 mov     esi, dword ptr [esi+ebx*4]
                 cmp     esi, 0ffffffffh
                 jne     short Lc4a51
@@ -1162,7 +1162,7 @@ Lc4a51:         mov     ecx, 50h
                 cld
                 repne movsb
                 pop     ds
-                mov     eax, offset DAT_0018770c
+                mov     eax, offset _sosDRVEnvString
 Lc4a5f:         pop     es
                 pop     gs
                 pop     fs
@@ -1183,7 +1183,7 @@ _sosDetDRVSetEnvString: push    ebp
                 push    fs
                 push    gs
                 push    es
-                les     esi, dword ptr [DAT_00187764]
+                les     esi, dword ptr [_sosDRVEnvValues]
                 mov     eax, dword ptr [ebp+8]
                 mov_r   ebx, eax
                 shl     eax, 1
@@ -1248,9 +1248,9 @@ _sosDRVGetFreeMemory: push    ebp
                 int     31h
                 push    ds
                 pop     es
-                mov     edi, offset DAT_0018776c
+                mov     edi, offset _sosDRVFreeMemoryInfo
                 int     31h
-                mov     eax, dword ptr [DAT_0018776c]
+                mov     eax, dword ptr [_sosDRVFreeMemoryInfo]
                 pop     es
                 pop     gs
                 pop     fs
@@ -1359,7 +1359,7 @@ _sosDRVVDSGetBuffer: push    ebp
                 push    fs
                 push    gs
                 push    es
-                mov     esi, offset DAT_001877a8
+                mov     esi, offset _sosDRVRealRegs
                 mov     dword ptr [esi+1ch], 8107h
                 mov     dword ptr [esi+14h], 0
                 mov     ax, word ptr [ebp+8]
@@ -1369,11 +1369,11 @@ _sosDRVVDSGetBuffer: push    ebp
                 mov     bl, 4bh
                 mov     bh, 0
                 mov     cx, 0
-                mov     edi, offset DAT_001877a8
+                mov     edi, offset _sosDRVRealRegs
                 push    ds
                 pop     es
                 int     31h
-                mov     esi, offset DAT_001877a8
+                mov     esi, offset _sosDRVRealRegs
                 and     word ptr [esi+20h], 1
                 jne     short Lc4be8
                 nop
@@ -1406,7 +1406,7 @@ _sosDRVVDSFreeBuffer: push    ebp
                 push    fs
                 push    gs
                 push    es
-                mov     esi, offset DAT_001877a8
+                mov     esi, offset _sosDRVRealRegs
                 mov     dword ptr [esi+1ch], 8108h
                 mov     dword ptr [esi+14h], 0
                 mov     ax, word ptr [ebp+8]
@@ -1416,7 +1416,7 @@ _sosDRVVDSFreeBuffer: push    ebp
                 mov     bl, 4bh
                 mov     bh, 0
                 mov     cx, 0
-                mov     edi, offset DAT_001877a8
+                mov     edi, offset _sosDRVRealRegs
                 push    ds
                 pop     es
                 int     31h
@@ -1610,7 +1610,7 @@ sosDIGILoadDriver: push    ebx
                 jmp     Lc4f9b
 Lc4dbd:         mov     eax, dword ptr [ebp+18h]
                 shl     eax, 2
-                cmp     dword ptr [eax+DAT_00186a44], 0
+                cmp     dword ptr [eax+_wSOSDriverLoaded], 0
                 je      short Lc4dd8
                 mov     dword ptr [ebp-24h], 9
                 jmp     Lc4f9b
@@ -1620,20 +1620,20 @@ Lc4dd8:         cmp     dword ptr [ebp+14h], 0e000h
                 jbe     short Lc4df6
 Lc4dea:         mov     dword ptr [ebp-24h], 6
                 jmp     Lc4f9b
-Lc4df6:         mov     eax, offset DAT_00187492
+Lc4df6:         mov     eax, offset _pSOSDriverPath
                 push    eax
-                mov     eax, offset DAT_00187591
+                mov     eax, offset _pSOSTempDriverPath
                 push    eax
                 call    crt_strcpy
                 add     esp, 8
-                mov     eax, offset DAT_001024ac
+                mov     eax, offset s_sos_driver_file
                 push    eax
-                mov     eax, offset DAT_00187591
+                mov     eax, offset _pSOSTempDriverPath
                 push    eax
                 call    crt_strcat
                 add     esp, 8
                 push    200h
-                mov     eax, offset DAT_00187591
+                mov     eax, offset _pSOSTempDriverPath
                 push    eax
                 call    crt_open
                 add     esp, 8
@@ -1643,29 +1643,29 @@ Lc4df6:         mov     eax, offset DAT_00187492
                 mov     dword ptr [ebp-24h], 0fh
                 jmp     Lc4f9b
 Lc4e46:         push    dword ptr [ebp-0ch]
-                mov     eax, offset DAT_0026051c
+                mov     eax, offset _sLOADFileHeader
                 push    eax
                 push    dword ptr [ebp-4]
                 call    crt_read
                 add     esp, 0ch
 Lc4e5a:         mov     eax, dword ptr [ebp-18h]
-                cmp     eax, dword ptr [DAT_0026053c]
+                cmp     eax, dword ptr [_sLOADFileHeader_wDrivers]
                 ja      short Lc4e6b
                 cmp     dword ptr [ebp-14h], 0
                 je      short Lc4e70
 Lc4e6b:         jmp     Lc4f58
 Lc4e70:         push    dword ptr [ebp-10h]
-                mov     eax, offset DAT_002604ec
+                mov     eax, offset _sLOADDriverHeader
                 push    eax
                 push    dword ptr [ebp-4]
                 call    crt_read
                 add     esp, 0ch
-                mov     eax, dword ptr [DAT_00260510]
+                mov     eax, dword ptr [_sLOADDriverHeader_wSize]
                 mov     dword ptr [ebp-8], eax
-                mov     eax, dword ptr [DAT_00260514]
+                mov     eax, dword ptr [_sLOADDriverHeader_wDeviceID]
                 cmp     eax, dword ptr [ebp+14h]
                 jne     short Lc4e9f
-                test    byte ptr [DAT_00260519], 80h
+                test    byte ptr [_sLOADDriverHeader_wExtenderType_high], 80h
                 jne     short Lc4ea4
 Lc4e9f:         jmp     Lc4f40
 Lc4ea4:         mov     dword ptr [ebp-14h], 1
@@ -1725,19 +1725,19 @@ Lc4f40:         push    1
 Lc4f50:         inc     dword ptr [ebp-18h]
                 jmp     Lc4e5a
 Lc4f58:         push    dword ptr [ebp-4]
-                call    crt_plib_malloc
+                call    crt_close
                 add     esp, 4
                 mov     edx, dword ptr [ebp+18h]
                 shl     edx, 2
                 mov     eax, dword ptr [ebp-8]
-                mov     dword ptr [edx+DAT_001869f4], eax
+                mov     dword ptr [edx+_wSOSDriverMemHandle], eax
                 mov     eax, dword ptr [ebp+18h]
                 shl     eax, 2
-                mov     edx, dword ptr [DAT_00260514]
-                mov     dword ptr [eax+DAT_00186aee], edx
+                mov     edx, dword ptr [_sLOADDriverHeader_wDeviceID]
+                mov     dword ptr [eax+_wSOSDriverID], edx
                 mov     eax, dword ptr [ebp+18h]
                 shl     eax, 2
-                mov     dword ptr [eax+DAT_00186a44], 1
+                mov     dword ptr [eax+_wSOSDriverLoaded], 1
                 mov     dword ptr [ebp-24h], 0
 Lc4f9b:         mov     eax, dword ptr [ebp-24h]
                 mov     esp, ebp
@@ -1760,41 +1760,41 @@ sosDIGIUnLoadDriver: push    ebx
                 jmp     Lc506d
 Lc4fc3:         mov     eax, dword ptr [ebp+14h]
                 shl     eax, 2
-                cmp     dword ptr [eax+DAT_00186a44], 0
+                cmp     dword ptr [eax+_wSOSDriverLoaded], 0
                 jne     short Lc4fde
                 mov     dword ptr [ebp-4], 0ah
                 jmp     Lc506d
 Lc4fde:         mov     eax, dword ptr [ebp+14h]
                 shl     eax, 2
-                mov     dword ptr [eax+DAT_00186a44], 0
+                mov     dword ptr [eax+_wSOSDriverLoaded], 0
                 mov     eax, dword ptr [ebp+14h]
                 shl     eax, 2
-                push    dword ptr [eax+DAT_001869f4]
+                push    dword ptr [eax+_wSOSDriverMemHandle]
                 db      6bh,45h,14h,6   ; imul eax, dword ptr [ebp + 0x14], 6
                 xor     edx, edx
-                mov     dx, word ptr [eax+DAT_00186980]
+                mov     dx, word ptr [eax+_lpSOSDriver_selector]
                 push    edx
-                push    dword ptr [eax+DAT_0018697c]
+                push    dword ptr [eax+_lpSOSDriver]
                 call    _sosUnLockLinearRegion
                 add     esp, 0ch
                 mov     eax, dword ptr [ebp+14h]
                 shl     eax, 2
-                push    dword ptr [eax+DAT_00186a1c]
+                push    dword ptr [eax+_wSOSDriverLinear]
                 db      6bh,45h,14h,6   ; imul eax, dword ptr [ebp + 0x14], 6
                 xor     edx, edx
-                mov     dx, word ptr [eax+DAT_00186980]
+                mov     dx, word ptr [eax+_lpSOSDriver_selector]
                 push    edx
-                push    dword ptr [eax+DAT_0018697c]
+                push    dword ptr [eax+_lpSOSDriver]
                 call    _sosFreeSelector
                 add     esp, 0ch
                 mov     eax, dword ptr [ebp+14h]
                 shl     eax, 2
-                push    dword ptr [eax+DAT_00186a1c]
+                push    dword ptr [eax+_wSOSDriverLinear]
                 db      6bh,45h,14h,6   ; imul eax, dword ptr [ebp + 0x14], 6
                 xor     edx, edx
-                mov     dx, word ptr [eax+DAT_0018699e]
+                mov     dx, word ptr [eax+_lpSOSDriverCS_selector]
                 push    edx
-                push    dword ptr [eax+DAT_0018699a]
+                push    dword ptr [eax+_lpSOSDriverCS]
                 call    _sosFreeSelector
                 add     esp, 0ch
                 mov     dword ptr [ebp-4], 0
@@ -1823,20 +1823,20 @@ sosDIGILoadTimer: push    ebx
                 jbe     short Lc50bd
 Lc50b1:         mov     dword ptr [ebp-24h], 6
                 jmp     Lc5247
-Lc50bd:         mov     eax, offset DAT_00187492
+Lc50bd:         mov     eax, offset _pSOSDriverPath
                 push    eax
-                mov     eax, offset DAT_00187591
+                mov     eax, offset _pSOSTempDriverPath
                 push    eax
                 call    crt_strcpy
                 add     esp, 8
-                mov     eax, offset DAT_001024ac
+                mov     eax, offset s_sos_driver_file
                 push    eax
-                mov     eax, offset DAT_00187591
+                mov     eax, offset _pSOSTempDriverPath
                 push    eax
                 call    crt_strcat
                 add     esp, 8
                 push    200h
-                mov     eax, offset DAT_00187591
+                mov     eax, offset _pSOSTempDriverPath
                 push    eax
                 call    crt_open
                 add     esp, 8
@@ -1846,29 +1846,29 @@ Lc50bd:         mov     eax, offset DAT_00187492
                 mov     dword ptr [ebp-24h], 0fh
                 jmp     Lc5247
 Lc510d:         push    dword ptr [ebp-0ch]
-                mov     eax, offset DAT_0026051c
+                mov     eax, offset _sLOADFileHeader
                 push    eax
                 push    dword ptr [ebp-4]
                 call    crt_read
                 add     esp, 0ch
 Lc5121:         mov     eax, dword ptr [ebp-18h]
-                cmp     eax, dword ptr [DAT_0026053c]
+                cmp     eax, dword ptr [_sLOADFileHeader_wDrivers]
                 ja      short Lc5132
                 cmp     dword ptr [ebp-14h], 0
                 je      short Lc5137
 Lc5132:         jmp     Lc5226
 Lc5137:         push    dword ptr [ebp-10h]
-                mov     eax, offset DAT_002604ec
+                mov     eax, offset _sLOADDriverHeader
                 push    eax
                 push    dword ptr [ebp-4]
                 call    crt_read
                 add     esp, 0ch
-                mov     eax, dword ptr [DAT_00260510]
+                mov     eax, dword ptr [_sLOADDriverHeader_wSize]
                 mov     dword ptr [ebp-8], eax
-                mov     eax, dword ptr [DAT_00260514]
+                mov     eax, dword ptr [_sLOADDriverHeader_wDeviceID]
                 cmp     eax, dword ptr [ebp+14h]
                 jne     short Lc5166
-                test    byte ptr [DAT_00260519], 40h
+                test    byte ptr [_sLOADDriverHeader_wExtenderType_high], 40h
                 jne     short Lc516b
 Lc5166:         jmp     Lc520e
 Lc516b:         mov     dword ptr [ebp-14h], 1
@@ -1929,12 +1929,12 @@ Lc520e:         push    1
 Lc521e:         inc     dword ptr [ebp-18h]
                 jmp     Lc5121
 Lc5226:         push    dword ptr [ebp-4]
-                call    crt_plib_malloc
+                call    crt_close
                 add     esp, 4
                 mov     edx, dword ptr [ebp+18h]
                 shl     edx, 2
                 mov     eax, dword ptr [ebp-8]
-                mov     dword ptr [edx+DAT_00186a08], eax
+                mov     dword ptr [edx+_wSOSTimerMemHandle], eax
                 mov     dword ptr [ebp-24h], 0
 Lc5247:         mov     eax, dword ptr [ebp-24h]
                 mov     esp, ebp
@@ -1953,32 +1953,32 @@ sosDIGIUnLoadTimer:   push    ebx
                 db      81h,0ech,4,0,0,0   ; sub esp, 4
                 mov     eax, dword ptr [ebp+14h]
                 shl     eax, 2
-                push    dword ptr [eax+DAT_00186a08]
+                push    dword ptr [eax+_wSOSTimerMemHandle]
                 db      6bh,45h,14h,6   ; imul eax, dword ptr [ebp + 0x14], 6
                 xor     edx, edx
-                mov     dx, word ptr [eax+DAT_001869bc]
+                mov     dx, word ptr [eax+_lpSOSTimer_selector]
                 push    edx
-                push    dword ptr [eax+DAT_001869b8]
+                push    dword ptr [eax+_lpSOSTimer]
                 call    _sosUnLockLinearRegion
                 add     esp, 0ch
                 mov     eax, dword ptr [ebp+14h]
                 shl     eax, 2
-                push    dword ptr [eax+DAT_00186a30]
+                push    dword ptr [eax+_wSOSTimerLinear]
                 db      6bh,45h,14h,6   ; imul eax, dword ptr [ebp + 0x14], 6
                 xor     edx, edx
-                mov     dx, word ptr [eax+DAT_001869bc]
+                mov     dx, word ptr [eax+_lpSOSTimer_selector]
                 push    edx
-                push    dword ptr [eax+DAT_001869b8]
+                push    dword ptr [eax+_lpSOSTimer]
                 call    _sosFreeSelector
                 add     esp, 0ch
                 mov     eax, dword ptr [ebp+14h]
                 shl     eax, 2
-                push    dword ptr [eax+DAT_00186a30]
+                push    dword ptr [eax+_wSOSTimerLinear]
                 db      6bh,45h,14h,6   ; imul eax, dword ptr [ebp + 0x14], 6
                 xor     edx, edx
-                mov     dx, word ptr [eax+DAT_001869da]
+                mov     dx, word ptr [eax+_lpSOSTimerCS_selector]
                 push    edx
-                push    dword ptr [eax+DAT_001869d6]
+                push    dword ptr [eax+_lpSOSTimerCS]
                 call    _sosFreeSelector
                 add     esp, 0ch
                 mov     dword ptr [ebp-4], 0
@@ -2049,7 +2049,7 @@ Lc5347:         inc     dword ptr [ebp-4]
 Lc534c:         db      69h,55h,14h,0c0h,0,0,0   ; imul edx, dword ptr [ebp + 0x14], 0xc0
                 db      6bh,45h,0fch,6   ; imul eax, dword ptr [ebp - 4], 6
                 add     eax, edx
-                lgs     edx, dword ptr [eax+DAT_00186b20]
+                lgs     edx, dword ptr [eax+_lpSOSSampleList]
                 mov     eax, dword ptr gs:[edx+2eh]
                 db      65h,0c1h,0f8h,10h   ; sar eax, 0x10
                 test    ah, 80h
@@ -2101,18 +2101,18 @@ sosDIGISetOutputRate: push    ebx
                 db      81h,0ech,0ch,0,0,0   ; sub esp, 0xc
                 mov     eax, dword ptr [ebp+14h]
                 shl     eax, 2
-                cmp     dword ptr [eax+DAT_00186a44], 0
+                cmp     dword ptr [eax+_wSOSDriverLoaded], 0
                 jne     short Lc53c8
                 mov     dword ptr [ebp-4], 1
                 jmp     short Lc53f6
 Lc53c8:         mov     edx, dword ptr [ebp+14h]
                 shl     edx, 2
                 mov     eax, dword ptr [ebp+18h]
-                mov     dword ptr [edx+DAT_00186a80], eax
+                mov     dword ptr [edx+_wSOSOutputRate], eax
                 db      6bh,55h,14h,6   ; imul edx, dword ptr [ebp + 0x14], 6
-                mov     ax, word ptr [edx+DAT_00186980]
+                mov     ax, word ptr [edx+_lpSOSDriver_selector]
                 mov     word ptr [ebp-8], ax
-                mov     eax, dword ptr [edx+DAT_0018697c]
+                mov     eax, dword ptr [edx+_lpSOSDriver]
                 mov     dword ptr [ebp-0ch], eax
                 mov     dword ptr [ebp-4], 0
 Lc53f6:         mov     eax, dword ptr [ebp-4]
@@ -2158,12 +2158,12 @@ sosTIMERInitSystem:      push    ebx
                 db      81h,0ech,8,0,0,0   ; sub esp, 8
                 test    byte ptr [ebp+18h], 2
                 je      short Lc543d
-                mov     byte ptr [DAT_00188844], 1
+                mov     byte ptr [_bTIMERDPMI], 1
                 jmp     short Lc5444
-Lc543d:         mov     byte ptr [DAT_00188844], 0
+Lc543d:         mov     byte ptr [_bTIMERDPMI], 0
 Lc5444:         test    byte ptr [ebp+18h], 1
                 jne     short Lc5478
-                mov     byte ptr [DAT_00188840], 1
+                mov     byte ptr [_bTIMERInstalled], 1
                 call    _sosTIMERDRVDisable
                 db      8ch,0c8h   ; mov eax, cs
                 mov     edx, offset sosTIMERHandler
@@ -2175,7 +2175,7 @@ Lc5444:         test    byte ptr [ebp+18h], 1
                 add     esp, 0ch
                 call    _sosTIMERDRVEnable
                 jmp     short Lc547f
-Lc5478:         mov     byte ptr [DAT_00188840], 0
+Lc5478:         mov     byte ptr [_bTIMERInstalled], 0
 Lc547f:         cmp     dword ptr [ebp+14h], 0
                 je      short Lc548b
                 test    byte ptr [ebp+18h], 1
@@ -2186,7 +2186,7 @@ Lc548d:         cmp     dword ptr [ebp+14h], 0ff00h
                 push    0ffffh
                 call    sosTIMERSetRate
                 add     esp, 4
-                mov     dword ptr [DAT_001873fd], 0ff00h
+                mov     dword ptr [_wTIMEREventRate_15], 0ff00h
                 jmp     short Lc54ca
 Lc54af:         xor     edx, edx
                 mov     eax, 1234dch
@@ -2195,13 +2195,13 @@ Lc54af:         xor     edx, edx
                 call    sosTIMERSetRate
                 add     esp, 4
                 mov     eax, dword ptr [ebp+14h]
-                mov     dword ptr [DAT_001873fd], eax
+                mov     dword ptr [_wTIMEREventRate_15], eax
 Lc54ca:         db      8ch,0dh   ; mov word ptr [0x1873bf], cs
-                dd      DAT_001873bf
-                mov     dword ptr [DAT_001873bb], offset sosTIMEROldHandler
-                mov     dword ptr [DAT_0018743d], 10000h
+                dd      _lpTIMEREvents_15_selector
+                mov     dword ptr [_lpTIMEREvents_15], offset sosTIMEROldHandler
+                mov     dword ptr [_dwTIMEREventFraction_15], 10000h
                 jmp     short Lc54f0
-Lc54e6:         mov     dword ptr [DAT_0018735d], 0ffffh
+Lc54e6:         mov     dword ptr [_wTIMERValue], 0ffffh
 Lc54f0:         mov     dword ptr [ebp-8], 0
                 mov     eax, dword ptr [ebp-8]
                 mov     esp, ebp
@@ -2218,7 +2218,7 @@ sosTIMERUnInitSystem: push    ebx
                 push    ebp
                 mov     ebp, esp
                 db      81h,0ech,4,0,0,0   ; sub esp, 4
-                cmp     byte ptr [DAT_00188840], 0
+                cmp     byte ptr [_bTIMERInstalled], 0
                 je      short Lc5525
                 call    _sosTIMERDRVDisable
                 call    _sosTIMERDRVUnInit
@@ -2247,33 +2247,33 @@ Lc5550:         cmp     dword ptr [ebp-4], 10h
 Lc5558:         inc     dword ptr [ebp-4]
                 jmp     short Lc5550
 Lc555d:         db      6bh,45h,0fch,6   ; imul eax, dword ptr [ebp - 4], 6
-                cmp     dword ptr [eax+SUB_00187361], 0
+                cmp     dword ptr [eax+_lpTIMEREvents], 0
                 jne     short Lc5574
-                cmp     word ptr [eax+DAT_00187365], 0
+                cmp     word ptr [eax+_lpTIMEREvents_selector], 0
                 je      short Lc5576
 Lc5574:         jmp     short Lc5558
 Lc5576:         cmp     dword ptr [ebp-4], 10h
                 jb      short Lc5588
                 mov     dword ptr [ebp-14h], 0bh
                 jmp     Lc572f
-Lc5588:         cmp     byte ptr [DAT_00188840], 0
+Lc5588:         cmp     byte ptr [_bTIMERInstalled], 0
                 je      short Lc5596
                 call    _sosTIMERDRVDisable
 Lc5596:         mov     eax, dword ptr [ebp-4]
                 mov     dword ptr [ebp-8], eax
                 db      6bh,55h,0fch,6   ; imul edx, dword ptr [ebp - 4], 6
                 mov     eax, dword ptr [ebp+1ch]
-                mov     word ptr [edx+DAT_00187365], ax
+                mov     word ptr [edx+_lpTIMEREvents_selector], ax
                 mov     eax, dword ptr [ebp+18h]
-                mov     dword ptr [edx+SUB_00187361], eax
+                mov     dword ptr [edx+_lpTIMEREvents], eax
                 mov     edx, dword ptr [ebp-4]
                 shl     edx, 2
                 mov     eax, dword ptr [ebp+14h]
-                mov     dword ptr [edx+DAT_001873c1], eax
+                mov     dword ptr [edx+_wTIMEREventRate], eax
                 xor     edx, edx
                 mov     eax, 1234dch
                 div     dword ptr [ebp+14h]
-                cmp     eax, dword ptr [DAT_0018735d]
+                cmp     eax, dword ptr [_wTIMERValue]
                 jae     short Lc5605
                 xor     edx, edx
                 mov     eax, 1234dch
@@ -2281,7 +2281,7 @@ Lc5596:         mov     eax, dword ptr [ebp-4]
                 push    eax
                 call    sosTIMERSetRate
                 add     esp, 4
-                mov     ecx, dword ptr [DAT_0018735d]
+                mov     ecx, dword ptr [_wTIMERValue]
                 shl     ecx, 10h
                 xor     edx, edx
                 mov     eax, 1234dch
@@ -2298,52 +2298,52 @@ Lc560c:         cmp     dword ptr [ebp-4], 10h
 Lc5617:         inc     dword ptr [ebp-4]
                 jmp     short Lc560c
 Lc561c:         db      6bh,45h,0fch,6   ; imul eax, dword ptr [ebp - 4], 6
-                cmp     dword ptr [eax+SUB_00187361], 0
+                cmp     dword ptr [eax+_lpTIMEREvents], 0
                 jne     short Lc5637
-                cmp     word ptr [eax+DAT_00187365], 0
+                cmp     word ptr [eax+_lpTIMEREvents_selector], 0
                 je      Lc570b
 Lc5637:         mov     eax, dword ptr [ebp-4]
                 shl     eax, 2
-                cmp     dword ptr [eax+DAT_001873c1], 0ff00h
+                cmp     dword ptr [eax+_wTIMEREventRate], 0ff00h
                 jne     short Lc568d
-                cmp     dword ptr [DAT_0018735d], 0ffffh
+                cmp     dword ptr [_wTIMERValue], 0ffffh
                 jne     short Lc5667
                 mov     eax, dword ptr [ebp-4]
                 shl     eax, 2
-                mov     dword ptr [eax+DAT_00187401], 10000h
+                mov     dword ptr [eax+_dwTIMEREventFraction], 10000h
                 jmp     short Lc568b
 Lc5667:         xor     edx, edx
                 mov     eax, 1234dch
-                div     dword ptr [DAT_0018735d]
+                div     dword ptr [_wTIMERValue]
                 mov     ebx, eax
                 xor     edx, edx
                 mov     eax, 123333h
                 div     ebx
                 mov     ebx, dword ptr [ebp-4]
                 shl     ebx, 2
-                mov     dword ptr [ebx+DAT_00187401], eax
+                mov     dword ptr [ebx+_dwTIMEREventFraction], eax
 Lc568b:         jmp     short Lc56bd
 Lc568d:         mov     eax, dword ptr [ebp-4]
                 shl     eax, 2
-                mov     ecx, dword ptr [eax+DAT_001873c1]
+                mov     ecx, dword ptr [eax+_wTIMEREventRate]
                 shl     ecx, 10h
                 xor     edx, edx
                 mov     eax, 1234dch
-                div     dword ptr [DAT_0018735d]
+                div     dword ptr [_wTIMERValue]
                 mov     ebx, eax
                 xor     edx, edx
                 mov     eax, ecx
                 div     ebx
                 mov     ebx, dword ptr [ebp-4]
                 shl     ebx, 2
-                mov     dword ptr [ebx+DAT_00187401], eax
+                mov     dword ptr [ebx+_dwTIMEREventFraction], eax
 Lc56bd:         cmp     dword ptr [ebp-0ch], 0
                 je      short Lc570b
                 mov     eax, dword ptr [ebp-4]
                 shl     eax, 2
                 mov     edx, dword ptr [ebp-0ch]
                 and     edx, 0ffffh
-                mov     eax, dword ptr [eax+DAT_00187441]
+                mov     eax, dword ptr [eax+_dwTIMEREventFractionCurrent]
                 imul    eax, edx
                 shr     eax, 10h
                 mov     dword ptr [ebp-10h], eax
@@ -2351,16 +2351,16 @@ Lc56bd:         cmp     dword ptr [ebp-0ch], 0
                 shl     eax, 2
                 mov     edx, dword ptr [ebp-0ch]
                 shr     edx, 10h
-                mov     eax, dword ptr [eax+DAT_00187441]
+                mov     eax, dword ptr [eax+_dwTIMEREventFractionCurrent]
                 imul    eax, edx
                 shr     eax, 10h
                 add     dword ptr [ebp-10h], eax
                 mov     edx, dword ptr [ebp-4]
                 shl     edx, 2
                 mov     eax, dword ptr [ebp-10h]
-                mov     dword ptr [edx+DAT_00187441], eax
+                mov     dword ptr [edx+_dwTIMEREventFractionCurrent], eax
 Lc570b:         jmp     Lc5617
-Lc5710:         cmp     byte ptr [DAT_00188840], 0
+Lc5710:         cmp     byte ptr [_bTIMERInstalled], 0
                 je      short Lc571e
                 call    _sosTIMERDRVEnable
 Lc571e:         mov     eax, dword ptr [ebp-8]
@@ -2387,21 +2387,21 @@ sosTIMERAlterEventRate:      push    ebx
                 mov     dword ptr [ebp-8], 0ah
                 jmp     Lc58a1
 Lc5757:         db      6bh,45h,14h,6   ; imul eax, dword ptr [ebp + 0x14], 6
-                cmp     dword ptr [eax+SUB_00187361], 0
+                cmp     dword ptr [eax+_lpTIMEREvents], 0
                 jne     short Lc5772
-                cmp     word ptr [eax+DAT_00187365], 0
+                cmp     word ptr [eax+_lpTIMEREvents_selector], 0
                 je      Lc5891
-Lc5772:         cmp     byte ptr [DAT_00188840], 0
+Lc5772:         cmp     byte ptr [_bTIMERInstalled], 0
                 je      short Lc5780
                 call    _sosTIMERDRVDisable
 Lc5780:         mov     edx, dword ptr [ebp+14h]
                 shl     edx, 2
                 mov     eax, dword ptr [ebp+18h]
-                mov     dword ptr [edx+DAT_001873c1], eax
+                mov     dword ptr [edx+_wTIMEREventRate], eax
                 xor     edx, edx
                 mov     eax, 1234dch
                 div     dword ptr [ebp+18h]
-                cmp     eax, dword ptr [DAT_0018735d]
+                cmp     eax, dword ptr [_wTIMERValue]
                 jae     short Lc57b4
                 xor     edx, edx
                 mov     eax, 1234dch
@@ -2416,50 +2416,50 @@ Lc57bb:         cmp     dword ptr [ebp-4], 10h
 Lc57c6:         inc     dword ptr [ebp-4]
                 jmp     short Lc57bb
 Lc57cb:         db      6bh,45h,0fch,6   ; imul eax, dword ptr [ebp - 4], 6
-                cmp     dword ptr [eax+SUB_00187361], 0
+                cmp     dword ptr [eax+_lpTIMEREvents], 0
                 jne     short Lc57e6
-                cmp     word ptr [eax+DAT_00187365], 0
+                cmp     word ptr [eax+_lpTIMEREvents_selector], 0
                 je      Lc587c
 Lc57e6:         mov     eax, dword ptr [ebp-4]
                 shl     eax, 2
-                cmp     dword ptr [eax+DAT_001873c1], 0ff00h
+                cmp     dword ptr [eax+_wTIMEREventRate], 0ff00h
                 jne     short Lc583c
-                cmp     dword ptr [DAT_0018735d], 0ffffh
+                cmp     dword ptr [_wTIMERValue], 0ffffh
                 jne     short Lc5816
                 mov     eax, dword ptr [ebp-4]
                 shl     eax, 2
-                mov     dword ptr [eax+DAT_00187401], 10000h
+                mov     dword ptr [eax+_dwTIMEREventFraction], 10000h
                 jmp     short Lc583a
 Lc5816:         xor     edx, edx
                 mov     eax, 1234dch
-                div     dword ptr [DAT_0018735d]
+                div     dword ptr [_wTIMERValue]
                 mov     ebx, eax
                 xor     edx, edx
                 mov     eax, 123333h
                 div     ebx
                 mov     ebx, dword ptr [ebp-4]
                 shl     ebx, 2
-                mov     dword ptr [ebx+DAT_00187401], eax
+                mov     dword ptr [ebx+_dwTIMEREventFraction], eax
 Lc583a:         jmp     short Lc586c
 Lc583c:         mov     eax, dword ptr [ebp-4]
                 shl     eax, 2
-                mov     ecx, dword ptr [eax+DAT_001873c1]
+                mov     ecx, dword ptr [eax+_wTIMEREventRate]
                 shl     ecx, 10h
                 xor     edx, edx
                 mov     eax, 1234dch
-                div     dword ptr [DAT_0018735d]
+                div     dword ptr [_wTIMERValue]
                 mov     ebx, eax
                 xor     edx, edx
                 mov     eax, ecx
                 div     ebx
                 mov     ebx, dword ptr [ebp-4]
                 shl     ebx, 2
-                mov     dword ptr [ebx+DAT_00187401], eax
+                mov     dword ptr [ebx+_dwTIMEREventFraction], eax
 Lc586c:         mov     eax, dword ptr [ebp-4]
                 shl     eax, 2
-                mov     dword ptr [eax+DAT_00187441], 0
+                mov     dword ptr [eax+_dwTIMEREventFractionCurrent], 0
 Lc587c:         jmp     Lc57c6
-Lc5881:         cmp     byte ptr [DAT_00188840], 0
+Lc5881:         cmp     byte ptr [_bTIMERInstalled], 0
                 je      short Lc588f
                 call    _sosTIMERDRVEnable
 Lc588f:         jmp     short Lc589a
@@ -2483,8 +2483,8 @@ sosTIMERRemoveEvent:      push    ebx
                 db      81h,0ech,0ch,0,0,0   ; sub esp, 0xc
                 mov     dword ptr [ebp-8], 0
                 db      6bh,45h,14h,6   ; imul eax, dword ptr [ebp + 0x14], 6
-                mov     word ptr [eax+DAT_00187365], 0
-                mov     dword ptr [eax+SUB_00187361], 0
+                mov     word ptr [eax+_lpTIMEREvents_selector], 0
+                mov     dword ptr [eax+_lpTIMEREvents], 0
                 mov     dword ptr [ebp-4], 0
 Lc58dc:         cmp     dword ptr [ebp-4], 10h
                 jb      short Lc58e9
@@ -2492,23 +2492,23 @@ Lc58dc:         cmp     dword ptr [ebp-4], 10h
 Lc58e4:         inc     dword ptr [ebp-4]
                 jmp     short Lc58dc
 Lc58e9:         db      6bh,45h,0fch,6   ; imul eax, dword ptr [ebp - 4], 6
-                cmp     dword ptr [eax+SUB_00187361], 0
+                cmp     dword ptr [eax+_lpTIMEREvents], 0
                 jne     short Lc5900
-                cmp     word ptr [eax+DAT_00187365], 0
+                cmp     word ptr [eax+_lpTIMEREvents_selector], 0
                 je      short Lc5934
 Lc5900:         mov     eax, dword ptr [ebp-4]
                 shl     eax, 2
-                mov     eax, dword ptr [eax+DAT_001873c1]
+                mov     eax, dword ptr [eax+_wTIMEREventRate]
                 cmp     eax, dword ptr [ebp-8]
                 jbe     short Lc5923
                 mov     eax, dword ptr [ebp-4]
                 shl     eax, 2
-                cmp     dword ptr [eax+DAT_001873c1], 0ff00h
+                cmp     dword ptr [eax+_wTIMEREventRate], 0ff00h
                 jne     short Lc5925
 Lc5923:         jmp     short Lc5934
 Lc5925:         mov     eax, dword ptr [ebp-4]
                 shl     eax, 2
-                mov     eax, dword ptr [eax+DAT_001873c1]
+                mov     eax, dword ptr [eax+_wTIMEREventRate]
                 mov     dword ptr [ebp-8], eax
 Lc5934:         jmp     short Lc58e4
 Lc5936:         cmp     dword ptr [ebp-8], 0
@@ -2523,7 +2523,7 @@ Lc5936:         cmp     dword ptr [ebp-8], 0
 Lc5951:         push    0ffffh
                 call    sosTIMERSetRate
                 add     esp, 4
-Lc595e:         cmp     byte ptr [DAT_00188840], 0
+Lc595e:         cmp     byte ptr [_bTIMERInstalled], 0
                 je      short Lc596c
                 call    _sosTIMERDRVDisable
 Lc596c:         mov     dword ptr [ebp-4], 0
@@ -2533,50 +2533,50 @@ Lc5973:         cmp     dword ptr [ebp-4], 10h
 Lc597e:         inc     dword ptr [ebp-4]
                 jmp     short Lc5973
 Lc5983:         db      6bh,45h,0fch,6   ; imul eax, dword ptr [ebp - 4], 6
-                cmp     dword ptr [eax+SUB_00187361], 0
+                cmp     dword ptr [eax+_lpTIMEREvents], 0
                 jne     short Lc599e
-                cmp     word ptr [eax+DAT_00187365], 0
+                cmp     word ptr [eax+_lpTIMEREvents_selector], 0
                 je      Lc5a34
 Lc599e:         mov     eax, dword ptr [ebp-4]
                 shl     eax, 2
-                cmp     dword ptr [eax+DAT_001873c1], 0ff00h
+                cmp     dword ptr [eax+_wTIMEREventRate], 0ff00h
                 jne     short Lc59f4
-                cmp     dword ptr [DAT_0018735d], 0ffffh
+                cmp     dword ptr [_wTIMERValue], 0ffffh
                 jne     short Lc59ce
                 mov     eax, dword ptr [ebp-4]
                 shl     eax, 2
-                mov     dword ptr [eax+DAT_00187401], 10000h
+                mov     dword ptr [eax+_dwTIMEREventFraction], 10000h
                 jmp     short Lc59f2
 Lc59ce:         xor     edx, edx
                 mov     eax, 1234dch
-                div     dword ptr [DAT_0018735d]
+                div     dword ptr [_wTIMERValue]
                 mov     ebx, eax
                 xor     edx, edx
                 mov     eax, 123333h
                 div     ebx
                 mov     ebx, dword ptr [ebp-4]
                 shl     ebx, 2
-                mov     dword ptr [ebx+DAT_00187401], eax
+                mov     dword ptr [ebx+_dwTIMEREventFraction], eax
 Lc59f2:         jmp     short Lc5a24
 Lc59f4:         mov     eax, dword ptr [ebp-4]
                 shl     eax, 2
-                mov     ecx, dword ptr [eax+DAT_001873c1]
+                mov     ecx, dword ptr [eax+_wTIMEREventRate]
                 shl     ecx, 10h
                 xor     edx, edx
                 mov     eax, 1234dch
-                div     dword ptr [DAT_0018735d]
+                div     dword ptr [_wTIMERValue]
                 mov     ebx, eax
                 xor     edx, edx
                 mov     eax, ecx
                 div     ebx
                 mov     ebx, dword ptr [ebp-4]
                 shl     ebx, 2
-                mov     dword ptr [ebx+DAT_00187401], eax
+                mov     dword ptr [ebx+_dwTIMEREventFraction], eax
 Lc5a24:         mov     eax, dword ptr [ebp-4]
                 shl     eax, 2
-                mov     dword ptr [eax+DAT_00187441], 0
+                mov     dword ptr [eax+_dwTIMEREventFractionCurrent], 0
 Lc5a34:         jmp     Lc597e
-Lc5a39:         cmp     byte ptr [DAT_00188840], 0
+Lc5a39:         cmp     byte ptr [_bTIMERInstalled], 0
                 je      short Lc5a47
                 call    _sosTIMERDRVEnable
 Lc5a47:         mov     dword ptr [ebp-0ch], 0
@@ -2597,7 +2597,7 @@ sosTIMERGetEventRate: push    ebx
                 db      81h,0ech,4,0,0,0   ; sub esp, 4
                 mov     eax, dword ptr [ebp+14h]
                 shl     eax, 2
-                mov     eax, dword ptr [eax+DAT_001873c1]
+                mov     eax, dword ptr [eax+_wTIMEREventRate]
                 mov     dword ptr [ebp-4], eax
                 mov     eax, dword ptr [ebp-4]
                 mov     esp, ebp
@@ -2615,7 +2615,7 @@ sosTIMERSetRate: push    ebx
                 mov     ebp, esp
                 db      81h,0ech,4,0,0,0   ; sub esp, 4
                 mov     eax, dword ptr [ebp+14h]
-                mov     dword ptr [DAT_0018735d], eax
+                mov     dword ptr [_wTIMERValue], eax
                 push    dword ptr [ebp+14h]
                 call    _sosTIMERDRVSetRate
                 add     esp, 4
@@ -2635,42 +2635,42 @@ sosTIMERHandler:   push    ebx
                 push    ebp
                 mov     ebp, esp
                 db      81h,0ech,0,0,0,0   ; sub esp, 0
-                inc     dword ptr [DAT_00187690]
-                mov     dword ptr [DAT_00260548], 0
-Lc5ac9:         cmp     dword ptr [DAT_00260548], 10h
+                inc     dword ptr [_wSOSTimerEntered]
+                mov     dword ptr [_wSOSTimerEventIndex], 0
+Lc5ac9:         cmp     dword ptr [_wSOSTimerEventIndex], 10h
                 jb      short Lc5adf
                 jmp     Lc5b68
-Lc5ad7:         inc     dword ptr [DAT_00260548]
+Lc5ad7:         inc     dword ptr [_wSOSTimerEventIndex]
                 jmp     short Lc5ac9
-Lc5adf:         imul    eax, dword ptr [DAT_00260548], 6
-                cmp     dword ptr [eax+SUB_00187361], 0
+Lc5adf:         imul    eax, dword ptr [_wSOSTimerEventIndex], 6
+                cmp     dword ptr [eax+_lpTIMEREvents], 0
                 jne     short Lc5af9
-                cmp     word ptr [eax+DAT_00187365], 0
+                cmp     word ptr [eax+_lpTIMEREvents_selector], 0
                 je      short Lc5b63
-Lc5af9:         mov     eax, dword ptr [DAT_00260548]
+Lc5af9:         mov     eax, dword ptr [_wSOSTimerEventIndex]
                 shl     eax, 2
-                mov     edx, dword ptr [DAT_00260548]
+                mov     edx, dword ptr [_wSOSTimerEventIndex]
                 shl     edx, 2
-                mov     edx, dword ptr [edx+DAT_00187401]
-                add     dword ptr [eax+DAT_00187441], edx
-                mov     eax, dword ptr [DAT_00260548]
+                mov     edx, dword ptr [edx+_dwTIMEREventFraction]
+                add     dword ptr [eax+_dwTIMEREventFractionCurrent], edx
+                mov     eax, dword ptr [_wSOSTimerEventIndex]
                 shl     eax, 2
-                test    byte ptr [eax+DAT_00187443], 1
+                test    byte ptr [eax+_dwTIMEREventFractionCurrent_high], 1
                 je      short Lc5b63
-                mov     eax, dword ptr [DAT_00260548]
+                mov     eax, dword ptr [_wSOSTimerEventIndex]
                 shl     eax, 2
-                mov     word ptr [eax+DAT_00187443], 0
-                mov     eax, dword ptr [DAT_00260548]
-                cmp     byte ptr [eax+DAT_00187481], 0ffh
+                mov     word ptr [eax+_dwTIMEREventFractionCurrent_high], 0
+                mov     eax, dword ptr [_wSOSTimerEventIndex]
+                cmp     byte ptr [eax+_bSOSMIDITimerSongHandler], 0ffh
                 je      short Lc5b56
-                mov     eax, dword ptr [DAT_00260548]
-                mov     al, byte ptr [eax+DAT_00187481]
-                mov     byte ptr [DAT_00187491], al
-Lc5b56:         imul    eax, dword ptr [DAT_00260548], 6
+                mov     eax, dword ptr [_wSOSTimerEventIndex]
+                mov     al, byte ptr [eax+_bSOSMIDITimerSongHandler]
+                mov     byte ptr [_bSOSMIDISongHandle], al
+Lc5b56:         imul    eax, dword ptr [_wSOSTimerEventIndex], 6
                 db      0ffh,98h   ; call ptr [eax + 0x187361]
-                dd      SUB_00187361
+                dd      _lpTIMEREvents
 Lc5b63:         jmp     Lc5ad7
-Lc5b68:         dec     dword ptr [DAT_00187690]
+Lc5b68:         dec     dword ptr [_wSOSTimerEntered]
                 pop     ebp
                 pop     edi
                 pop     esi
@@ -2724,7 +2724,7 @@ sosDIGIDetectInit:      push    ebx
                 push    ebp
                 mov     ebp, esp
                 db      81h,0ech,0ch,0,0,0   ; sub esp, 0xc
-                cmp     dword ptr [DAT_00187808], 0
+                cmp     dword ptr [_wDETInitialized], 0
                 je      short Lc5bcc
                 mov     dword ptr [ebp-0ch], 3
                 jmp     Lc5ce1
@@ -2735,67 +2735,67 @@ Lc5bcc:         mov     dword ptr [ebp-8], 2ch
                 je      short Lc5c08
 Lc5be0:         mov     eax, dword ptr [ebp+14h]
                 push    eax
-                mov     eax, offset DAT_00187591
+                mov     eax, offset _pSOSTempDriverPath
                 push    eax
                 call    crt_strcpy
                 add     esp, 8
-                mov     eax, offset DAT_001024b8
+                mov     eax, offset s_sos_detect_file
                 push    eax
-                mov     eax, offset DAT_00187591
+                mov     eax, offset _pSOSTempDriverPath
                 push    eax
                 call    crt_strcat
                 add     esp, 8
                 jmp     short Lc5c1c
-Lc5c08:         mov     eax, offset DAT_001024b8
+Lc5c08:         mov     eax, offset s_sos_detect_file
                 push    eax
-                mov     eax, offset DAT_00187591
+                mov     eax, offset _pSOSTempDriverPath
                 push    eax
                 call    crt_strcpy
                 add     esp, 8
 Lc5c1c:         push    200h
-                mov     eax, offset DAT_00187591
+                mov     eax, offset _pSOSTempDriverPath
                 push    eax
                 call    crt_open
                 add     esp, 8
-                mov     dword ptr [DAT_0026057c], eax
-                cmp     dword ptr [DAT_0026057c], 0ffffffffh
+                mov     dword ptr [_hDETFile], eax
+                cmp     dword ptr [_hDETFile], 0ffffffffh
                 jne     short Lc5c49
                 mov     dword ptr [ebp-0ch], 0fh
                 jmp     Lc5ce1
 Lc5c49:         push    dword ptr [ebp-8]
-                mov     eax, offset DAT_002605f4
+                mov     eax, offset _sDETFileHeader
                 push    eax
-                push    dword ptr [DAT_0026057c]
+                push    dword ptr [_hDETFile]
                 call    crt_read
                 add     esp, 0ch
-                mov     eax, dword ptr [DAT_0026061c]
+                mov     eax, dword ptr [_sDETFileHeader_lFileSize]
                 mov     dword ptr [ebp-4], eax
-                mov     eax, offset DAT_002605f0
+                mov     eax, offset _wDETMemHandle
                 push    eax
                 push    1000h
                 call    _sosAllocateFarMem
                 mov     ebx, edx
                 mov     ecx, eax
                 add     esp, 8
-                mov     word ptr [DAT_00260630], bx
-                mov     dword ptr [DAT_0026062c], ecx
+                mov     word ptr [_lpDETDriverBufferCS_selector], bx
+                mov     dword ptr [_lpDETDriverBufferCS], ecx
                 xor     eax, eax
-                mov     ax, word ptr [DAT_00260630]
+                mov     ax, word ptr [_lpDETDriverBufferCS_selector]
                 push    eax
-                push    dword ptr [DAT_0026062c]
+                push    dword ptr [_lpDETDriverBufferCS]
                 call    _sosCreateAliasCS
                 mov     ebx, edx
                 mov     ecx, eax
                 add     esp, 8
-                mov     word ptr [DAT_0026062a], bx
-                mov     dword ptr [DAT_00260626], ecx
+                mov     word ptr [_lpDETDriverBuffer_selector], bx
+                mov     dword ptr [_lpDETDriverBuffer], ecx
                 push    0
                 push    0
-                push    dword ptr [DAT_0026057c]
+                push    dword ptr [_hDETFile]
                 call    crt_lseek
                 add     esp, 0ch
-                mov     dword ptr [DAT_0018780c], 0
-                mov     dword ptr [DAT_00187808], 1
+                mov     dword ptr [_wDETLinear], 0
+                mov     dword ptr [_wDETInitialized], 1
                 mov     dword ptr [ebp-0ch], 0
 Lc5ce1:         mov     eax, dword ptr [ebp-0ch]
                 mov     esp, ebp
@@ -2812,22 +2812,22 @@ sosDIGIDetectUnInit:      push    ebx
                 push    ebp
                 mov     ebp, esp
                 db      81h,0ech,4,0,0,0   ; sub esp, 4
-                mov     dword ptr [DAT_00187808], 0
-                push    dword ptr [DAT_0026057c]
-                call    crt_plib_malloc
+                mov     dword ptr [_wDETInitialized], 0
+                push    dword ptr [_hDETFile]
+                call    crt_close
                 add     esp, 4
-                push    dword ptr [DAT_002605f0]
+                push    dword ptr [_wDETMemHandle]
                 xor     eax, eax
-                mov     ax, word ptr [DAT_00260630]
+                mov     ax, word ptr [_lpDETDriverBufferCS_selector]
                 push    eax
-                push    dword ptr [DAT_0026062c]
+                push    dword ptr [_lpDETDriverBufferCS]
                 call    _sosFreeSelector
                 add     esp, 0ch
-                push    dword ptr [DAT_002605f0]
+                push    dword ptr [_wDETMemHandle]
                 xor     eax, eax
-                mov     ax, word ptr [DAT_0026062a]
+                mov     ax, word ptr [_lpDETDriverBuffer_selector]
                 push    eax
-                push    dword ptr [DAT_00260626]
+                push    dword ptr [_lpDETDriverBuffer]
                 call    _sosFreeSelector
                 add     esp, 0ch
                 mov     dword ptr [ebp-4], 0
@@ -2866,39 +2866,39 @@ Lc5db9:         mov     dword ptr [ebp-0ch], 0
                 mov     dword ptr [ebp-10h], 0
                 push    0
                 push    0
-                push    dword ptr [DAT_0026057c]
+                push    dword ptr [_hDETFile]
                 call    crt_lseek
                 add     esp, 0ch
                 push    2ch
-                mov     eax, offset DAT_002605f4
+                mov     eax, offset _sDETFileHeader
                 push    eax
-                push    dword ptr [DAT_0026057c]
+                push    dword ptr [_hDETFile]
                 call    crt_read
                 add     esp, 0ch
 Lc5def:         mov     eax, dword ptr [ebp-8]
-                cmp     eax, dword ptr [DAT_00260614]
+                cmp     eax, dword ptr [_sDETFileHeader_wDrivers]
                 ja      short Lc5e00
                 cmp     dword ptr [ebp-0ch], 0
                 je      short Lc5e05
 Lc5e00:         jmp     Lc5e96
 Lc5e05:         push    1
                 push    0
-                push    dword ptr [DAT_0026057c]
+                push    dword ptr [_hDETFile]
                 call    crt_lseek
                 add     esp, 0ch
                 mov     dword ptr [ebp-18h], eax
                 push    dword ptr [ebp-14h]
-                mov     eax, offset DAT_0026054c
+                mov     eax, offset _sDETDriverHeader
                 push    eax
-                push    dword ptr [DAT_0026057c]
+                push    dword ptr [_hDETFile]
                 call    crt_read
                 add     esp, 0ch
-                mov     eax, dword ptr [DAT_00260570]
+                mov     eax, dword ptr [_sDETDriverHeader_wSize]
                 mov     dword ptr [ebp-4], eax
-                mov     eax, dword ptr [DAT_00260574]
+                mov     eax, dword ptr [_sDETDriverHeader_wDeviceID]
                 cmp     eax, dword ptr [ebp+14h]
                 jne     short Lc5e4c
-                test    byte ptr [DAT_00260579], 80h
+                test    byte ptr [_sDETDriverHeader_wExtenderType_high], 80h
                 jne     short Lc5e4e
 Lc5e4c:         jmp     short Lc5e7b
 Lc5e4e:         mov     dword ptr [ebp-0ch], 1
@@ -2906,16 +2906,16 @@ Lc5e4e:         mov     dword ptr [ebp-0ch], 1
                 push    eax
                 push    dword ptr [ebp-4]
                 xor     eax, eax
-                mov     ax, word ptr [DAT_00260630]
+                mov     ax, word ptr [_lpDETDriverBufferCS_selector]
                 push    eax
-                push    dword ptr [DAT_0026062c]
-                push    dword ptr [DAT_0026057c]
+                push    dword ptr [_lpDETDriverBufferCS]
+                push    dword ptr [_hDETFile]
                 call    crt_dos_read
                 add     esp, 14h
                 jmp     short Lc5e8e
 Lc5e7b:         push    1
                 push    dword ptr [ebp-4]
-                push    dword ptr [DAT_0026057c]
+                push    dword ptr [_hDETFile]
                 call    crt_lseek
                 add     esp, 0ch
 Lc5e8e:         inc     dword ptr [ebp-8]
@@ -2923,30 +2923,30 @@ Lc5e8e:         inc     dword ptr [ebp-8]
 Lc5e96:         cmp     dword ptr [ebp-0ch], 1
                 jne     Lc5fd8
                 db      8ch,0d8h   ; mov eax, ds
-                mov     edx, offset DAT_00260584
+                mov     edx, offset _sDETCaps
                 and     eax, 0ffffh
                 push    eax
                 push    edx
                 xor     eax, eax
-                mov     ax, word ptr [DAT_00260630]
+                mov     ax, word ptr [_lpDETDriverBufferCS_selector]
                 push    eax
-                push    dword ptr [DAT_0026062c]
+                push    dword ptr [_lpDETDriverBufferCS]
                 xor     edx, edx
-                mov     dx, word ptr [DAT_0026062a]
+                mov     dx, word ptr [_lpDETDriverBuffer_selector]
                 push    edx
-                push    dword ptr [DAT_00260626]
+                push    dword ptr [_lpDETDriverBuffer]
                 call    _sosDetDRVGetCapsInfo
                 add     esp, 18h
-                test    byte ptr [DAT_002605c1], 1
+                test    byte ptr [_sDETCaps_wFlags_high], 1
                 je      short Lc5f44
                 xor     eax, eax
-                mov     ax, word ptr [DAT_00260630]
+                mov     ax, word ptr [_lpDETDriverBufferCS_selector]
                 push    eax
-                push    dword ptr [DAT_0026062c]
+                push    dword ptr [_lpDETDriverBufferCS]
                 xor     eax, eax
-                mov     ax, word ptr [DAT_0026062a]
+                mov     ax, word ptr [_lpDETDriverBuffer_selector]
                 push    eax
-                push    dword ptr [DAT_00260626]
+                push    dword ptr [_lpDETDriverBuffer]
                 call    sosDetDRVEnvStringInit
                 add     esp, 10h
                 mov     dword ptr [ebp-20h], 0
@@ -2969,13 +2969,13 @@ Lc5f0b:         push    dword ptr [ebp-20h]
                 inc     dword ptr [ebp-20h]
                 jmp     short Lc5f0b
 Lc5f44:         xor     eax, eax
-                mov     ax, word ptr [DAT_00260630]
+                mov     ax, word ptr [_lpDETDriverBufferCS_selector]
                 push    eax
-                push    dword ptr [DAT_0026062c]
+                push    dword ptr [_lpDETDriverBufferCS]
                 xor     eax, eax
-                mov     ax, word ptr [DAT_0026062a]
+                mov     ax, word ptr [_lpDETDriverBuffer_selector]
                 push    eax
-                push    dword ptr [DAT_00260626]
+                push    dword ptr [_lpDETDriverBuffer]
                 call    _sosDetDRVExist
                 add     esp, 10h
                 mov     dword ptr [ebp-10h], eax
@@ -2986,24 +2986,24 @@ Lc5f44:         xor     eax, eax
                 push    eax
                 push    dword ptr [ebp+18h]
                 xor     eax, eax
-                mov     ax, word ptr [DAT_00260630]
+                mov     ax, word ptr [_lpDETDriverBufferCS_selector]
                 push    eax
-                push    dword ptr [DAT_0026062c]
+                push    dword ptr [_lpDETDriverBufferCS]
                 xor     eax, eax
-                mov     ax, word ptr [DAT_0026062a]
+                mov     ax, word ptr [_lpDETDriverBuffer_selector]
                 push    eax
-                push    dword ptr [DAT_00260626]
+                push    dword ptr [_lpDETDriverBuffer]
                 call    _sosDetDRVGetCapsInfo
                 add     esp, 18h
                 mov     eax, dword ptr [ebp+1ch]
-                mov     word ptr [DAT_00260624], ax
+                mov     word ptr [_lpDETDeviceCaps_selector], ax
                 mov     eax, dword ptr [ebp+18h]
-                mov     dword ptr [DAT_00260620], eax
+                mov     dword ptr [_lpDETDeviceCaps], eax
                 mov     eax, dword ptr [ebp-10h]
                 lgs     edx, dword ptr [ebp+20h]
                 mov     dword ptr gs:[edx], eax
                 mov     eax, dword ptr [ebp-18h]
-                mov     dword ptr [DAT_00260580], eax
+                mov     dword ptr [_dwDETDriverIndex], eax
                 mov     dword ptr [ebp-28h], 0
                 jmp     short Lc5fdf
 Lc5fcf:         mov     dword ptr [ebp-28h], 8
@@ -3042,39 +3042,39 @@ Lc603a:         mov     dword ptr [ebp-0ch], 0
                 mov     dword ptr [ebp-10h], 0
                 push    0
                 push    0
-                push    dword ptr [DAT_0026057c]
+                push    dword ptr [_hDETFile]
                 call    crt_lseek
                 add     esp, 0ch
                 push    2ch
-                mov     eax, offset DAT_002605f4
+                mov     eax, offset _sDETFileHeader
                 push    eax
-                push    dword ptr [DAT_0026057c]
+                push    dword ptr [_hDETFile]
                 call    crt_read
                 add     esp, 0ch
 Lc6070:         mov     eax, dword ptr [ebp-8]
-                cmp     eax, dword ptr [DAT_00260614]
+                cmp     eax, dword ptr [_sDETFileHeader_wDrivers]
                 ja      short Lc6081
                 cmp     dword ptr [ebp-0ch], 0
                 je      short Lc6086
 Lc6081:         jmp     Lc6117
 Lc6086:         push    1
                 push    0
-                push    dword ptr [DAT_0026057c]
+                push    dword ptr [_hDETFile]
                 call    crt_lseek
                 add     esp, 0ch
                 mov     dword ptr [ebp-18h], eax
                 push    dword ptr [ebp-14h]
-                mov     eax, offset DAT_0026054c
+                mov     eax, offset _sDETDriverHeader
                 push    eax
-                push    dword ptr [DAT_0026057c]
+                push    dword ptr [_hDETFile]
                 call    crt_read
                 add     esp, 0ch
-                mov     eax, dword ptr [DAT_00260570]
+                mov     eax, dword ptr [_sDETDriverHeader_wSize]
                 mov     dword ptr [ebp-4], eax
-                mov     eax, dword ptr [DAT_00260574]
+                mov     eax, dword ptr [_sDETDriverHeader_wDeviceID]
                 cmp     eax, dword ptr [ebp+14h]
                 jne     short Lc60cd
-                test    byte ptr [DAT_00260579], 80h
+                test    byte ptr [_sDETDriverHeader_wExtenderType_high], 80h
                 jne     short Lc60cf
 Lc60cd:         jmp     short Lc60fc
 Lc60cf:         mov     dword ptr [ebp-0ch], 1
@@ -3082,16 +3082,16 @@ Lc60cf:         mov     dword ptr [ebp-0ch], 1
                 push    eax
                 push    dword ptr [ebp-4]
                 xor     eax, eax
-                mov     ax, word ptr [DAT_00260630]
+                mov     ax, word ptr [_lpDETDriverBufferCS_selector]
                 push    eax
-                push    dword ptr [DAT_0026062c]
-                push    dword ptr [DAT_0026057c]
+                push    dword ptr [_lpDETDriverBufferCS]
+                push    dword ptr [_hDETFile]
                 call    crt_dos_read
                 add     esp, 14h
                 jmp     short Lc610f
 Lc60fc:         push    1
                 push    dword ptr [ebp-4]
-                push    dword ptr [DAT_0026057c]
+                push    dword ptr [_hDETFile]
                 call    crt_lseek
                 add     esp, 0ch
 Lc610f:         inc     dword ptr [ebp-8]
@@ -3103,21 +3103,21 @@ Lc6117:         cmp     dword ptr [ebp-0ch], 1
                 push    eax
                 push    dword ptr [ebp+18h]
                 xor     eax, eax
-                mov     ax, word ptr [DAT_00260630]
+                mov     ax, word ptr [_lpDETDriverBufferCS_selector]
                 push    eax
-                push    dword ptr [DAT_0026062c]
+                push    dword ptr [_lpDETDriverBufferCS]
                 xor     eax, eax
-                mov     ax, word ptr [DAT_0026062a]
+                mov     ax, word ptr [_lpDETDriverBuffer_selector]
                 push    eax
-                push    dword ptr [DAT_00260626]
+                push    dword ptr [_lpDETDriverBuffer]
                 call    _sosDetDRVGetCapsInfo
                 add     esp, 18h
                 mov     eax, dword ptr [ebp+1ch]
-                mov     word ptr [DAT_00260624], ax
+                mov     word ptr [_lpDETDeviceCaps_selector], ax
                 mov     eax, dword ptr [ebp+18h]
-                mov     dword ptr [DAT_00260620], eax
+                mov     dword ptr [_lpDETDeviceCaps], eax
                 mov     eax, dword ptr [ebp-18h]
-                mov     dword ptr [DAT_00260580], eax
+                mov     dword ptr [_dwDETDriverIndex], eax
                 mov     dword ptr [ebp-20h], 0
                 jmp     short Lc6176
 Lc616f:         mov     dword ptr [ebp-20h], 7
@@ -3148,34 +3148,34 @@ sosDIGIDetectFindFirst:      push    ebx
                 jmp     Lc63d5
 Lc61c1:         mov     dword ptr [ebp-0ch], 0
                 mov     dword ptr [ebp-10h], 0
-                mov     dword ptr [DAT_00187810], 0
+                mov     dword ptr [_wDETDriverIndexCur], 0
                 push    0
                 push    0
-                push    dword ptr [DAT_0026057c]
+                push    dword ptr [_hDETFile]
                 call    crt_lseek
                 add     esp, 0ch
                 push    2ch
-                mov     eax, offset DAT_002605f4
+                mov     eax, offset _sDETFileHeader
                 push    eax
-                push    dword ptr [DAT_0026057c]
+                push    dword ptr [_hDETFile]
                 call    crt_read
                 add     esp, 0ch
-Lc6201:         mov     eax, dword ptr [DAT_00187810]
-                cmp     eax, dword ptr [DAT_00260614]
+Lc6201:         mov     eax, dword ptr [_wDETDriverIndexCur]
+                cmp     eax, dword ptr [_sDETFileHeader_wDrivers]
                 ja      short Lc6214
                 cmp     dword ptr [ebp-0ch], 0
                 je      short Lc6219
 Lc6214:         jmp     Lc63ce
 Lc6219:         push    1
                 push    0
-                push    dword ptr [DAT_0026057c]
+                push    dword ptr [_hDETFile]
                 call    crt_lseek
                 add     esp, 0ch
                 mov     dword ptr [ebp-1ch], eax
                 push    dword ptr [ebp-14h]
                 lea     eax, [ebp-58h]
                 push    eax
-                push    dword ptr [DAT_0026057c]
+                push    dword ptr [_hDETFile]
                 call    crt_read
                 add     esp, 0ch
                 mov     eax, dword ptr [ebp-34h]
@@ -3188,37 +3188,37 @@ Lc6219:         push    1
                 push    edx
                 push    dword ptr [ebp-4]
                 xor     edx, edx
-                mov     dx, word ptr [DAT_00260630]
+                mov     dx, word ptr [_lpDETDriverBufferCS_selector]
                 push    edx
-                push    dword ptr [DAT_0026062c]
-                push    dword ptr [DAT_0026057c]
+                push    dword ptr [_lpDETDriverBufferCS]
+                push    dword ptr [_hDETFile]
                 call    crt_dos_read
                 add     esp, 14h
                 db      8ch,0d8h   ; mov eax, ds
-                mov     edx, offset DAT_00260584
+                mov     edx, offset _sDETCaps
                 and     eax, 0ffffh
                 push    eax
                 push    edx
                 xor     edx, edx
-                mov     dx, word ptr [DAT_00260630]
+                mov     dx, word ptr [_lpDETDriverBufferCS_selector]
                 push    edx
-                push    dword ptr [DAT_0026062c]
+                push    dword ptr [_lpDETDriverBufferCS]
                 xor     edx, edx
-                mov     dx, word ptr [DAT_0026062a]
+                mov     dx, word ptr [_lpDETDriverBuffer_selector]
                 push    edx
-                push    dword ptr [DAT_00260626]
+                push    dword ptr [_lpDETDriverBuffer]
                 call    _sosDetDRVGetCapsInfo
                 add     esp, 18h
-                test    byte ptr [DAT_002605c1], 1
+                test    byte ptr [_sDETCaps_wFlags_high], 1
                 je      short Lc6323
                 xor     eax, eax
-                mov     ax, word ptr [DAT_00260630]
+                mov     ax, word ptr [_lpDETDriverBufferCS_selector]
                 push    eax
-                push    dword ptr [DAT_0026062c]
+                push    dword ptr [_lpDETDriverBufferCS]
                 xor     eax, eax
-                mov     ax, word ptr [DAT_0026062a]
+                mov     ax, word ptr [_lpDETDriverBuffer_selector]
                 push    eax
-                push    dword ptr [DAT_00260626]
+                push    dword ptr [_lpDETDriverBuffer]
                 call    sosDetDRVEnvStringInit
                 add     esp, 10h
                 mov     dword ptr [ebp-24h], 0
@@ -3241,38 +3241,38 @@ Lc62ea:         push    dword ptr [ebp-24h]
                 inc     dword ptr [ebp-24h]
                 jmp     short Lc62ea
 Lc6323:         xor     eax, eax
-                mov     ax, word ptr [DAT_00260630]
+                mov     ax, word ptr [_lpDETDriverBufferCS_selector]
                 push    eax
-                push    dword ptr [DAT_0026062c]
+                push    dword ptr [_lpDETDriverBufferCS]
                 xor     eax, eax
-                mov     ax, word ptr [DAT_0026062a]
+                mov     ax, word ptr [_lpDETDriverBuffer_selector]
                 push    eax
-                push    dword ptr [DAT_00260626]
+                push    dword ptr [_lpDETDriverBuffer]
                 call    _sosDetDRVExist
                 add     esp, 10h
                 mov     dword ptr [ebp-10h], eax
                 cmp     dword ptr [ebp-10h], 0
                 je      short Lc63ae
                 mov     eax, dword ptr [ebp-1ch]
-                mov     dword ptr [DAT_00260580], eax
+                mov     dword ptr [_dwDETDriverIndex], eax
                 xor     eax, eax
                 mov     ax, word ptr [ebp+18h]
                 push    eax
                 push    dword ptr [ebp+14h]
                 xor     eax, eax
-                mov     ax, word ptr [DAT_00260630]
+                mov     ax, word ptr [_lpDETDriverBufferCS_selector]
                 push    eax
-                push    dword ptr [DAT_0026062c]
+                push    dword ptr [_lpDETDriverBufferCS]
                 xor     eax, eax
-                mov     ax, word ptr [DAT_0026062a]
+                mov     ax, word ptr [_lpDETDriverBuffer_selector]
                 push    eax
-                push    dword ptr [DAT_00260626]
+                push    dword ptr [_lpDETDriverBuffer]
                 call    _sosDetDRVGetCapsInfo
                 add     esp, 18h
                 mov     eax, dword ptr [ebp+18h]
-                mov     word ptr [DAT_00260624], ax
+                mov     word ptr [_lpDETDeviceCaps_selector], ax
                 mov     eax, dword ptr [ebp+14h]
-                mov     dword ptr [DAT_00260620], eax
+                mov     dword ptr [_lpDETDeviceCaps], eax
                 mov     eax, dword ptr [ebp-10h]
                 lgs     edx, dword ptr [ebp+1ch]
                 mov     dword ptr gs:[edx], eax
@@ -3281,10 +3281,10 @@ Lc6323:         xor     eax, eax
 Lc63ae:         jmp     short Lc63c3
 Lc63b0:         push    1
                 push    dword ptr [ebp-4]
-                push    dword ptr [DAT_0026057c]
+                push    dword ptr [_hDETFile]
                 call    crt_lseek
                 add     esp, 0ch
-Lc63c3:         inc     dword ptr [DAT_00187810]
+Lc63c3:         inc     dword ptr [_wDETDriverIndexCur]
                 jmp     Lc6201
 Lc63ce:         mov     dword ptr [ebp-28h], 7
 Lc63d5:         mov     eax, dword ptr [ebp-28h]
@@ -3314,22 +3314,22 @@ sosDIGIDetectFindNext:      push    ebx
                 jmp     Lc6602
 Lc6420:         mov     dword ptr [ebp-0ch], 0
                 mov     dword ptr [ebp-10h], 0
-Lc642e:         mov     eax, dword ptr [DAT_00187810]
-                cmp     eax, dword ptr [DAT_00260614]
+Lc642e:         mov     eax, dword ptr [_wDETDriverIndexCur]
+                cmp     eax, dword ptr [_sDETFileHeader_wDrivers]
                 ja      short Lc6441
                 cmp     dword ptr [ebp-0ch], 0
                 je      short Lc6446
 Lc6441:         jmp     Lc65fb
 Lc6446:         push    1
                 push    0
-                push    dword ptr [DAT_0026057c]
+                push    dword ptr [_hDETFile]
                 call    crt_lseek
                 add     esp, 0ch
                 mov     dword ptr [ebp-1ch], eax
                 push    dword ptr [ebp-14h]
                 lea     eax, [ebp-58h]
                 push    eax
-                push    dword ptr [DAT_0026057c]
+                push    dword ptr [_hDETFile]
                 call    crt_read
                 add     esp, 0ch
                 mov     eax, dword ptr [ebp-34h]
@@ -3342,37 +3342,37 @@ Lc6446:         push    1
                 push    edx
                 push    dword ptr [ebp-4]
                 xor     edx, edx
-                mov     dx, word ptr [DAT_00260630]
+                mov     dx, word ptr [_lpDETDriverBufferCS_selector]
                 push    edx
-                push    dword ptr [DAT_0026062c]
-                push    dword ptr [DAT_0026057c]
+                push    dword ptr [_lpDETDriverBufferCS]
+                push    dword ptr [_hDETFile]
                 call    crt_dos_read
                 add     esp, 14h
                 db      8ch,0d8h   ; mov eax, ds
-                mov     edx, offset DAT_00260584
+                mov     edx, offset _sDETCaps
                 and     eax, 0ffffh
                 push    eax
                 push    edx
                 xor     edx, edx
-                mov     dx, word ptr [DAT_00260630]
+                mov     dx, word ptr [_lpDETDriverBufferCS_selector]
                 push    edx
-                push    dword ptr [DAT_0026062c]
+                push    dword ptr [_lpDETDriverBufferCS]
                 xor     edx, edx
-                mov     dx, word ptr [DAT_0026062a]
+                mov     dx, word ptr [_lpDETDriverBuffer_selector]
                 push    edx
-                push    dword ptr [DAT_00260626]
+                push    dword ptr [_lpDETDriverBuffer]
                 call    _sosDetDRVGetCapsInfo
                 add     esp, 18h
-                test    byte ptr [DAT_002605c1], 1
+                test    byte ptr [_sDETCaps_wFlags_high], 1
                 je      short Lc6550
                 xor     eax, eax
-                mov     ax, word ptr [DAT_00260630]
+                mov     ax, word ptr [_lpDETDriverBufferCS_selector]
                 push    eax
-                push    dword ptr [DAT_0026062c]
+                push    dword ptr [_lpDETDriverBufferCS]
                 xor     eax, eax
-                mov     ax, word ptr [DAT_0026062a]
+                mov     ax, word ptr [_lpDETDriverBuffer_selector]
                 push    eax
-                push    dword ptr [DAT_00260626]
+                push    dword ptr [_lpDETDriverBuffer]
                 call    sosDetDRVEnvStringInit
                 add     esp, 10h
                 mov     dword ptr [ebp-24h], 0
@@ -3395,38 +3395,38 @@ Lc6517:         push    dword ptr [ebp-24h]
                 inc     dword ptr [ebp-24h]
                 jmp     short Lc6517
 Lc6550:         xor     eax, eax
-                mov     ax, word ptr [DAT_00260630]
+                mov     ax, word ptr [_lpDETDriverBufferCS_selector]
                 push    eax
-                push    dword ptr [DAT_0026062c]
+                push    dword ptr [_lpDETDriverBufferCS]
                 xor     eax, eax
-                mov     ax, word ptr [DAT_0026062a]
+                mov     ax, word ptr [_lpDETDriverBuffer_selector]
                 push    eax
-                push    dword ptr [DAT_00260626]
+                push    dword ptr [_lpDETDriverBuffer]
                 call    _sosDetDRVExist
                 add     esp, 10h
                 mov     dword ptr [ebp-10h], eax
                 cmp     dword ptr [ebp-10h], 0
                 je      short Lc65db
                 mov     eax, dword ptr [ebp-1ch]
-                mov     dword ptr [DAT_00260580], eax
+                mov     dword ptr [_dwDETDriverIndex], eax
                 xor     eax, eax
                 mov     ax, word ptr [ebp+18h]
                 push    eax
                 push    dword ptr [ebp+14h]
                 xor     eax, eax
-                mov     ax, word ptr [DAT_00260630]
+                mov     ax, word ptr [_lpDETDriverBufferCS_selector]
                 push    eax
-                push    dword ptr [DAT_0026062c]
+                push    dword ptr [_lpDETDriverBufferCS]
                 xor     eax, eax
-                mov     ax, word ptr [DAT_0026062a]
+                mov     ax, word ptr [_lpDETDriverBuffer_selector]
                 push    eax
-                push    dword ptr [DAT_00260626]
+                push    dword ptr [_lpDETDriverBuffer]
                 call    _sosDetDRVGetCapsInfo
                 add     esp, 18h
                 mov     eax, dword ptr [ebp+18h]
-                mov     word ptr [DAT_00260624], ax
+                mov     word ptr [_lpDETDeviceCaps_selector], ax
                 mov     eax, dword ptr [ebp+14h]
-                mov     dword ptr [DAT_00260620], eax
+                mov     dword ptr [_lpDETDeviceCaps], eax
                 mov     eax, dword ptr [ebp-10h]
                 lgs     edx, dword ptr [ebp+1ch]
                 mov     dword ptr gs:[edx], eax
@@ -3435,10 +3435,10 @@ Lc6550:         xor     eax, eax
 Lc65db:         jmp     short Lc65f0
 Lc65dd:         push    1
                 push    dword ptr [ebp-4]
-                push    dword ptr [DAT_0026057c]
+                push    dword ptr [_hDETFile]
                 call    crt_lseek
                 add     esp, 0ch
-Lc65f0:         inc     dword ptr [DAT_00187810]
+Lc65f0:         inc     dword ptr [_wDETDriverIndexCur]
                 jmp     Lc642e
 Lc65fb:         mov     dword ptr [ebp-28h], 7
 Lc6602:         mov     eax, dword ptr [ebp-28h]
@@ -3464,12 +3464,12 @@ sosDIGIDetectGetSettings: push    ebx
                 mov     dword ptr [ebp-24h], 2
                 jmp     Lc6789
 Lc6638:         push    0
-                push    dword ptr [DAT_00260580]
-                push    dword ptr [DAT_0026057c]
+                push    dword ptr [_dwDETDriverIndex]
+                push    dword ptr [_hDETFile]
                 call    crt_lseek
                 add     esp, 0ch
                 mov     dword ptr [ebp-1ch], 0
-Lc6655:         lgs     eax, dword ptr [DAT_00260620]
+Lc6655:         lgs     eax, dword ptr [_lpDETDeviceCaps]
                 mov     ecx, dword ptr [ebp-1ch]
                 add     ecx, ecx
                 mov     dx, word ptr gs:[eax+4ch]
@@ -3478,7 +3478,7 @@ Lc6655:         lgs     eax, dword ptr [DAT_00260620]
                 lea     eax, [ebx+ecx]
                 cmp     word ptr gs:[eax], 0ffffh
                 je      short Lc66a2
-                lgs     eax, dword ptr [DAT_00260620]
+                lgs     eax, dword ptr [_lpDETDeviceCaps]
                 mov     ecx, dword ptr [ebp-1ch]
                 add     ecx, ecx
                 mov     dx, word ptr gs:[eax+4ch]
@@ -3492,17 +3492,17 @@ Lc6655:         lgs     eax, dword ptr [DAT_00260620]
                 inc     dword ptr [ebp-1ch]
                 jmp     short Lc6655
 Lc66a2:         xor     eax, eax
-                mov     ax, word ptr [DAT_00260630]
+                mov     ax, word ptr [_lpDETDriverBufferCS_selector]
                 push    eax
-                push    dword ptr [DAT_0026062c]
+                push    dword ptr [_lpDETDriverBufferCS]
                 xor     eax, eax
-                mov     ax, word ptr [DAT_0026062a]
+                mov     ax, word ptr [_lpDETDriverBuffer_selector]
                 push    eax
-                push    dword ptr [DAT_00260626]
+                push    dword ptr [_lpDETDriverBuffer]
                 call    _sosDetDRVGetSettings
                 add     esp, 10h
                 mov     dword ptr [ebp-1ch], 0
-Lc66cf:         lgs     eax, dword ptr [DAT_00260620]
+Lc66cf:         lgs     eax, dword ptr [_lpDETDeviceCaps]
                 mov     ecx, dword ptr [ebp-1ch]
                 add     ecx, ecx
                 mov     dx, word ptr gs:[eax+4ch]
@@ -3511,7 +3511,7 @@ Lc66cf:         lgs     eax, dword ptr [DAT_00260620]
                 lea     eax, [ebx+ecx]
                 cmp     word ptr gs:[eax], 0ffffh
                 je      short Lc671c
-                lgs     eax, dword ptr [DAT_00260620]
+                lgs     eax, dword ptr [_lpDETDeviceCaps]
                 mov     ecx, dword ptr [ebp-1ch]
                 add     ecx, ecx
                 mov     dx, word ptr gs:[eax+4ch]
@@ -3524,23 +3524,23 @@ Lc66cf:         lgs     eax, dword ptr [DAT_00260620]
                 add     esp, 4
                 inc     dword ptr [ebp-1ch]
                 jmp     short Lc66cf
-Lc671c:         mov     edx, dword ptr [DAT_001877f8]
+Lc671c:         mov     edx, dword ptr [wDetectPort]
                 lgs     eax, dword ptr [ebp+14h]
                 mov     dword ptr gs:[eax], edx
-                mov     edx, dword ptr [DAT_001877fc]
+                mov     edx, dword ptr [wDetectIRQ]
                 lgs     eax, dword ptr [ebp+14h]
                 mov     dword ptr gs:[eax+8], edx
-                mov     edx, dword ptr [DAT_00187800]
+                mov     edx, dword ptr [wDetectDMA]
                 lgs     eax, dword ptr [ebp+14h]
                 mov     dword ptr gs:[eax+4], edx
-                mov     edx, dword ptr [DAT_00187804]
+                mov     edx, dword ptr [wDetectParam]
                 lgs     eax, dword ptr [ebp+14h]
                 mov     dword ptr gs:[eax+0ch], edx
-                test    byte ptr [DAT_002605c0], 1
+                test    byte ptr [_sDETCaps_wFlags], 1
                 jne     short Lc6782
-                cmp     dword ptr [DAT_00187800], 1
+                cmp     dword ptr [wDetectDMA], 1
                 jbe     short Lc676e
-                cmp     dword ptr [DAT_00187800], 10h
+                cmp     dword ptr [wDetectDMA], 10h
                 jb      short Lc6770
 Lc676e:         jmp     short Lc6779
 Lc6770:         mov     dword ptr [ebp-24h], 0
@@ -3579,7 +3579,7 @@ Lc67bf:         lgs     eax, dword ptr [ebp+14h]
                 lgs     eax, dword ptr [ebp+14h]
                 mov     eax, dword ptr gs:[eax+4]
                 mov     dword ptr [ebp-8], eax
-                test    byte ptr [DAT_002605c0], 1
+                test    byte ptr [_sDETCaps_wFlags], 1
                 jne     short Lc67fd
                 cmp     dword ptr [ebp-8], 2
                 jb      short Lc67f4
@@ -3592,16 +3592,16 @@ Lc67fd:         lgs     eax, dword ptr [ebp+14h]
                 call    _sosDIGIInitForWindows
                 add     esp, 4
                 xor     eax, eax
-                mov     ax, word ptr [DAT_00260630]
+                mov     ax, word ptr [_lpDETDriverBufferCS_selector]
                 push    eax
-                push    dword ptr [DAT_0026062c]
+                push    dword ptr [_lpDETDriverBufferCS]
                 push    dword ptr [ebp-0ch]
                 push    dword ptr [ebp-8]
                 push    dword ptr [ebp-4]
                 xor     eax, eax
-                mov     ax, word ptr [DAT_0026062a]
+                mov     ax, word ptr [_lpDETDriverBuffer_selector]
                 push    eax
-                push    dword ptr [DAT_00260626]
+                push    dword ptr [_lpDETDriverBuffer]
                 call    _sosDetDRVVerifySettings
                 add     esp, 1ch
                 mov     dword ptr [ebp-1ch], eax
@@ -3638,7 +3638,7 @@ sosDIGITimer_Start:   ret
 ;; _sosTIMERDRVInterrupt  (DOS VA 0xc6871, 114 bytes)
 _sosTIMERDRVInterrupt:   push    ds
                 call    fvf_restore_ds
-                cmp     word ptr [DAT_0018883e], 1
+                cmp     word ptr [_sosTIMERDRVBusy], 1
                 pop     ds
                 je      short Lc68dc
                 nop
@@ -3657,15 +3657,15 @@ _sosTIMERDRVInterrupt:   push    ds
                 call    fvf_restore_ds
                 push    ds
                 pop     es
-                mov     word ptr [DAT_0018883e], 1
-                mov     dword ptr [DAT_00187836], esp
-                mov     word ptr [DAT_0018783a], ss
-                lss     esp, dword ptr [PTR_DAT_0018782e]
+                mov     word ptr [_sosTIMERDRVBusy], 1
+                mov     dword ptr [_sosTIMERDRVSavedStack], esp
+                mov     word ptr [_sosTIMERDRVSavedStack_selector], ss
+                lss     esp, dword ptr [_sosTIMERDRVStack]
                 db      0ffh,1dh   ; call ptr [0x187824]
-                dd      FUN_00187824
+                dd      _sosTIMERDRVCallback
                 cli
-                lss     esp, dword ptr [DAT_00187836]
-                mov     word ptr [DAT_0018883e], 0
+                lss     esp, dword ptr [_sosTIMERDRVSavedStack]
+                mov     word ptr [_sosTIMERDRVBusy], 0
                 pop     ds
                 pop     gs
                 pop     fs
@@ -3688,7 +3688,7 @@ _sosTIMERDRVFHandler: pushad
                 push    fs
                 push    gs
                 db      0ffh,1dh   ; call ptr [0x187824]
-                dd      FUN_00187824
+                dd      _sosTIMERDRVCallback
                 pop     gs
                 pop     fs
                 pop     es
@@ -3706,7 +3706,7 @@ _sosTIMERDRVSetRate: push    ebp
                 push    fs
                 push    gs
                 push    es
-                cmp     dword ptr [DAT_00188840], 0
+                cmp     dword ptr [_bTIMERInstalled], 0
                 je      short Lc6933
                 nop
                 nop
@@ -3749,17 +3749,17 @@ _sosTIMERDRVInit: push    ebp
                 push    gs
                 push    es
                 les     edi, dword ptr [ebp+0ch]
-                mov     dword ptr [FUN_00187824], edi
-                mov     word ptr [DAT_00187828], es
-                mov     word ptr [DAT_0018782c], ds
-                mov     word ptr [DAT_00187832], ds
-                cmp     dword ptr [DAT_00188840], 0
+                mov     dword ptr [_sosTIMERDRVCallback], edi
+                mov     word ptr [_sosTIMERDRVCallback_selector], es
+                mov     word ptr [_sosTIMERDRVDataSelector], ds
+                mov     word ptr [_sosTIMERDRVStack_selector], ds
+                cmp     dword ptr [_bTIMERInstalled], 0
                 je      Lc69f5
                 mov     dx, 21h
                 in      al, dx
                 or      al, 1
                 out     dx, al
-                cmp     dword ptr [DAT_00188844], 0
+                cmp     dword ptr [_bTIMERDPMI], 0
                 je      short Lc69b4
                 nop
                 nop
@@ -3768,8 +3768,8 @@ _sosTIMERDRVInit: push    ebp
                 mov     ax, 204h
                 mov     bl, 8
                 int     31h
-                mov     dword ptr [DAT_00187818], edx
-                mov     word ptr [DAT_0018781c], cx
+                mov     dword ptr [_lpSOSOldTimer], edx
+                mov     word ptr [_lpSOSOldTimer_selector], cx
                 mov     ax, 205h
                 mov     bl, 8
                 mov     edx, offset _sosTIMERDRVInterrupt
@@ -3781,8 +3781,8 @@ _sosTIMERDRVInit: push    ebp
                 nop
 Lc69b4:         mov     ax, 3508h
                 int     21h
-                mov     dword ptr [DAT_00187818], ebx
-                mov     word ptr [DAT_0018781c], es
+                mov     dword ptr [_lpSOSOldTimer], ebx
+                mov     word ptr [_lpSOSOldTimer_selector], es
                 push    ds
                 xor_r16 ax, ax
                 db      8eh,0c0h   ; mov es, eax
@@ -3824,7 +3824,7 @@ _sosTIMERDRVDisable: push    ebp
                 push    fs
                 push    gs
                 push    es
-                cmp     dword ptr [DAT_00188840], 0
+                cmp     dword ptr [_bTIMERInstalled], 0
                 je      short Lc6a21
                 nop
                 nop
@@ -3854,7 +3854,7 @@ _sosTIMERDRVEnable: push    ebp
                 push    fs
                 push    gs
                 push    es
-                cmp     dword ptr [DAT_00188840], 0
+                cmp     dword ptr [_bTIMERInstalled], 0
                 je      short Lc6a4d
                 nop
                 nop
@@ -3884,7 +3884,7 @@ _sosTIMERDRVUnInit: push    ebp
                 push    fs
                 push    gs
                 push    es
-                cmp     dword ptr [DAT_00188840], 0
+                cmp     dword ptr [_bTIMERInstalled], 0
                 je      short Lc6ac9
                 nop
                 nop
@@ -3894,7 +3894,7 @@ _sosTIMERDRVUnInit: push    ebp
                 in      al, dx
                 or      al, 1
                 out     dx, al
-                cmp     dword ptr [DAT_00188844], 0
+                cmp     dword ptr [_bTIMERDPMI], 0
                 je      short Lc6aa0
                 nop
                 nop
@@ -3902,8 +3902,8 @@ _sosTIMERDRVUnInit: push    ebp
                 nop
                 mov     ax, 205h
                 mov     bl, 8
-                mov     cx, word ptr [DAT_0018781c]
-                mov     edx, dword ptr [DAT_00187818]
+                mov     cx, word ptr [_lpSOSOldTimer_selector]
+                mov     edx, dword ptr [_lpSOSOldTimer]
                 int     31h
                 jmp     short Lc6ab7
                 nop
@@ -3911,8 +3911,8 @@ _sosTIMERDRVUnInit: push    ebp
                 nop
 Lc6aa0:         push    ds
                 mov     ax, 2508h
-                mov     cx, word ptr [DAT_0018781c]
-                mov     edx, dword ptr [DAT_00187818]
+                mov     cx, word ptr [_lpSOSOldTimer_selector]
+                mov     edx, dword ptr [_lpSOSOldTimer]
                 db      8eh,0d9h   ; mov ds, ecx
                 int     21h
                 pop     ds
@@ -3935,16 +3935,16 @@ Lc6ac9:         pop     es
                 ret
 
 ;; _sosTIMERDRVRestoreStack  (DOS VA 0xc6ad4, 66 bytes)
-_sosTIMERDRVRestoreStack:   cmp     dword ptr [DAT_00188840], 0
+_sosTIMERDRVRestoreStack:   cmp     dword ptr [_bTIMERInstalled], 0
                 je      short Lc6b15
                 nop
                 nop
                 nop
                 nop
-                mov     word ptr [DAT_0018883e], 0
-                lss     esp, dword ptr [DAT_00187836]
-                mov     eax, dword ptr [DAT_00187818]
-                mov     edx, dword ptr [DAT_0018781c]
+                mov     word ptr [_sosTIMERDRVBusy], 0
+                lss     esp, dword ptr [_sosTIMERDRVSavedStack]
+                mov     eax, dword ptr [_lpSOSOldTimer]
+                mov     edx, dword ptr [_lpSOSOldTimer_selector]
                 mov_r   ecx, eax
                 mov_r   eax, edx
                 mov_r   ebp, esp

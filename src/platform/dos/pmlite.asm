@@ -113,17 +113,17 @@ cmp_r8 MACRO d, s
         db      3ah, 0c0h + R_&d*8 + R_&s
 ENDM
 
-                EXTRN   DAT_0016cf44:BYTE
-                EXTRN   DAT_0016cf48:BYTE
-                EXTRN   DAT_0016cf4c:BYTE
-                EXTRN   DAT_0016cf50:BYTE
-                EXTRN   DAT_0016cf54:BYTE
-                EXTRN   DAT_0016cf60:BYTE
-                EXTRN   DAT_0016cf64:BYTE
-                EXTRN   DAT_0016cf68:BYTE
-                EXTRN   DAT_0026049c:BYTE
-                EXTRN   DAT_002604a0:BYTE
-                EXTRN   DAT_002604a4:BYTE
+                EXTRN   g_pm_bios_selector:BYTE
+                EXTRN   g_pm_color_text_selector:BYTE
+                EXTRN   g_pm_mono_text_selector:BYTE
+                EXTRN   g_pm_graphics_selector:BYTE
+                EXTRN   g_pm_int_stub_code:BYTE
+                EXTRN   g_pm_int_stub_selector:BYTE
+                EXTRN   g_pm_real_memory_selector:BYTE
+                EXTRN   g_pm_saved_ds:BYTE
+                EXTRN   g_pm_int_stub_offset:BYTE
+                EXTRN   g_pm_int_stub_real_offset:BYTE
+                EXTRN   g_pm_int_stub_real_segment:BYTE
                 EXTRN   crt_memset:NEAR
 
 DGROUP          GROUP   _DATA
@@ -168,14 +168,14 @@ _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 PUBLIC  PM_saveDS
 
 ;; PM_getBIOSSelector  (DOS VA 0xc1fd0, 38 bytes)
-PM_getBIOSSelector: cmp     dword ptr [DAT_0016cf44], 0
+PM_getBIOSSelector: cmp     dword ptr [g_pm_bios_selector], 0
                 jne     short Lc1ff0
                 push    0ffffh
                 push    400h
                 call    PM_createSelector
                 add     esp, 8
-                mov     dword ptr [DAT_0016cf44], eax
-Lc1ff0:         mov     eax, dword ptr [DAT_0016cf44]
+                mov     dword ptr [g_pm_bios_selector], eax
+Lc1ff0:         mov     eax, dword ptr [g_pm_bios_selector]
                 ret
                 db      8bh,0c0h
 
@@ -193,38 +193,38 @@ PM_getVGASelector: push    49h
                 jmp     short PM_getVGAGraphSelector
 
 ;; PM_getVGAColorTextSelector  (DOS VA 0xc2014, 40 bytes)
-PM_getVGAColorTextSelector: cmp     dword ptr [DAT_0016cf48], 0
+PM_getVGAColorTextSelector: cmp     dword ptr [g_pm_color_text_selector], 0
                 jne     short Lc2034
                 push    0ffffh
                 push    0b8000h
                 call    PM_createSelector
                 add     esp, 8
-                mov     dword ptr [DAT_0016cf48], eax
-Lc2034:         mov     eax, dword ptr [DAT_0016cf48]
+                mov     dword ptr [g_pm_color_text_selector], eax
+Lc2034:         mov     eax, dword ptr [g_pm_color_text_selector]
                 ret
                 mov_r   eax, eax
 
 ;; PM_getVGAMonoTextSelector  (DOS VA 0xc203c, 40 bytes)
-PM_getVGAMonoTextSelector: cmp     dword ptr [DAT_0016cf4c], 0
+PM_getVGAMonoTextSelector: cmp     dword ptr [g_pm_mono_text_selector], 0
                 jne     short Lc205c
                 push    0ffffh
                 push    0b0000h
                 call    PM_createSelector
                 add     esp, 8
-                mov     dword ptr [DAT_0016cf4c], eax
-Lc205c:         mov     eax, dword ptr [DAT_0016cf4c]
+                mov     dword ptr [g_pm_mono_text_selector], eax
+Lc205c:         mov     eax, dword ptr [g_pm_mono_text_selector]
                 ret
                 mov_r   eax, eax
 
 ;; PM_getVGAGraphSelector  (DOS VA 0xc2064, 40 bytes)
-PM_getVGAGraphSelector: cmp     dword ptr [DAT_0016cf50], 0
+PM_getVGAGraphSelector: cmp     dword ptr [g_pm_graphics_selector], 0
                 jne     short Lc2084
                 push    0ffffh
                 push    0a0000h
                 call    PM_createSelector
                 add     esp, 8
-                mov     dword ptr [DAT_0016cf50], eax
-Lc2084:         mov     eax, dword ptr [DAT_0016cf50]
+                mov     dword ptr [g_pm_graphics_selector], eax
+Lc2084:         mov     eax, dword ptr [g_pm_graphics_selector]
                 ret
                 mov_r   eax, eax
 
@@ -534,39 +534,39 @@ PM_callRealMode:   push    esi
                 push    edi
                 push    ebp
                 sub     esp, 8
-                cmp     dword ptr [DAT_0016cf60], 0
+                cmp     dword ptr [g_pm_int_stub_selector], 0
                 jne     short Lc23fe
-                push    offset DAT_002604a0
-                push    offset DAT_002604a4
-                push    offset DAT_0026049c
-                push    offset DAT_0016cf60
+                push    offset g_pm_int_stub_real_offset
+                push    offset g_pm_int_stub_real_segment
+                push    offset g_pm_int_stub_offset
+                push    offset g_pm_int_stub_selector
                 push    0bh
                 call    PM_allocRealSeg
                 add     esp, 14h
                 push    0bh
-                push    offset DAT_0016cf54
-                mov     ebx, dword ptr [DAT_0026049c]
+                push    offset g_pm_int_stub_code
+                mov     ebx, dword ptr [g_pm_int_stub_offset]
                 push    ebx
-                mov     ecx, dword ptr [DAT_0016cf60]
+                mov     ecx, dword ptr [g_pm_int_stub_selector]
                 push    ecx
                 call    PM_memcpyfn
                 add     esp, 10h
 Lc23fe:         xor     eax, eax
                 mov     ax, word ptr [esp+1ch]
                 push    eax
-                mov     esi, dword ptr [DAT_0026049c]
+                mov     esi, dword ptr [g_pm_int_stub_offset]
                 push    esi
-                mov     edi, dword ptr [DAT_0016cf60]
+                mov     edi, dword ptr [g_pm_int_stub_selector]
                 push    edi
                 call    PM_setWord
                 add     esp, 0ch
                 xor     eax, eax
                 mov     ax, word ptr [esp+18h]
                 push    eax
-                mov     eax, dword ptr [DAT_0026049c]
+                mov     eax, dword ptr [g_pm_int_stub_offset]
                 add     eax, 2
                 push    eax
-                mov     ebp, dword ptr [DAT_0016cf60]
+                mov     ebp, dword ptr [g_pm_int_stub_selector]
                 push    ebp
                 call    PM_setWord
                 add     esp, 0ch
@@ -592,7 +592,7 @@ Lc23fe:         xor     eax, eax
                 push    ebx
                 call    PM_getWord
                 mov     edi, eax
-                mov     ax, word ptr [DAT_002604a0]
+                mov     ax, word ptr [g_pm_int_stub_real_offset]
                 add     esp, 8
                 db      5,4,0,0,0   ; add eax, 4
                 and     eax, 0ffffh
@@ -604,7 +604,7 @@ Lc23fe:         xor     eax, eax
                 call    PM_setWord
                 xor     eax, eax
                 add     esp, 0ch
-                mov     ax, word ptr [DAT_002604a4]
+                mov     ax, word ptr [g_pm_int_stub_real_segment]
                 push    eax
                 mov     eax, dword ptr [esp+4]
                 add     eax, 2
@@ -660,16 +660,16 @@ Lc2529:         ret
                 db      8bh,0c0h
 
 ;; PM_mapRealPointer  (DOS VA 0xc252c, 60 bytes)
-PM_mapRealPointer: mov     edx, dword ptr [DAT_0016cf64]
+PM_mapRealPointer: mov     edx, dword ptr [g_pm_real_memory_selector]
                 test    edx, edx
                 jne     short Lc2549
                 push    0fffffh
                 push    edx
                 call    PM_createSelector
                 add     esp, 8
-                mov     dword ptr [DAT_0016cf64], eax
+                mov     dword ptr [g_pm_real_memory_selector], eax
 Lc2549:         mov     edx, dword ptr [esp+4]
-                mov     eax, dword ptr [DAT_0016cf64]
+                mov     eax, dword ptr [g_pm_real_memory_selector]
                 mov     dword ptr [edx], eax
                 mov     eax, dword ptr [esp+0ch]
                 mov     edx, dword ptr [esp+10h]
@@ -1908,10 +1908,10 @@ PM_callInt386x: push    ebp
 
 ;; PM_saveDS  (DOS VA 0xc2dc1, 7 bytes)
 PM_saveDS:      db      8ch,1dh   ; mov word ptr [0x16cf68], ds
-                dd      DAT_0016cf68
+                dd      g_pm_saved_ds
                 ret
                 db      2eh,8eh,1dh
-                dd      DAT_0016cf68
+                dd      g_pm_saved_ds
                 db      0c3h
 _TEXT           ENDS
 _DATA           SEGMENT DWORD PUBLIC USE32 'DATA'

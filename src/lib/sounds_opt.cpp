@@ -122,7 +122,7 @@ extern int   g_volume_fade;             /**< DOS 0x20f3dc: 0 none, 1 in, 2 out *
 extern int   g_volume_level;            /**< DOS 0x20f3e0: 0..FadeSteps */
 extern int   g_palette_level;           /**< DOS 0x20f3e4: 0..FadeSteps */
 extern byte  g_faded_palette[0x300];    /**< DOS 0x20f3e8 */
-extern int   g_no_palette_fade;         /**< DOS 0x151358: nonzero in high-colour modes */
+extern int   g_display_busy;         /**< DOS 0x151358: nonzero while lowlevel.asm draws or writes the palette */
 extern int   g_palette_fade;            /**< DOS 0x15135c: 0 none, 1 in, 2 out */
 
 /* ---- the rest of the game ---- */
@@ -1210,7 +1210,7 @@ int sounds_fade_palette_step(void)
     byte *dst;
     int i;
 
-    if (g_no_palette_fade != 0)
+    if (g_display_busy != 0)
         return 0;
     if (g_palette_fade == 1) {
         if (++g_palette_level > FadeSteps) {

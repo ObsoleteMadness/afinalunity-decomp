@@ -18,8 +18,8 @@
 #include "vesa_vbe.h"
 
 extern short g_fvf_locked;                  /**< DOS 0x168a50: nonzero while the codec is locked */
-extern unsigned char g_fvf_tables_a[];      /**< DOS 0x16d25c: codec data (output state, 0x400 bytes locked) */
-extern unsigned char g_fvf_tables_b[];      /**< DOS 0x17139d: codec data (bank plan and blitter tables) */
+extern unsigned char g_fvd_luma_row_skip[];      /**< DOS 0x16d25c: codec data (output state, 0x400 bytes locked) */
+extern unsigned char g_fvd_luma_blocks_wide[];      /**< DOS 0x17139d: codec data (bank plan and blitter tables) */
 extern unsigned char g_fvf_luma_offsets[];  /**< DOS 0x177180: block id -> luma offset */
 extern unsigned char g_fvf_block_table[];   /**< DOS 0x17cf40: block lookup table */
 
@@ -86,8 +86,8 @@ short fvf_lock_memory(void)
         if (!dpmi_lock_region((void *)fvd_make_color_lookup_table, 0xc00)) return 0;
         if (!dpmi_lock_region((void *)fvd_display_frame, 0x1800)) return 0;
         if (!dpmi_lock_region((void *)fvd_decode_frame, 0x2c00)) return 0;
-        if (!dpmi_lock_region(g_fvf_tables_a, 0x400)) return 0;
-        if (!dpmi_lock_region(g_fvf_tables_b, 0x400)) return 0;
+        if (!dpmi_lock_region(g_fvd_luma_row_skip, 0x400)) return 0;
+        if (!dpmi_lock_region(g_fvd_luma_blocks_wide, 0x400)) return 0;
         if (!dpmi_lock_region(g_fvf_luma_offsets, 0x400)) return 0;
         if (!dpmi_lock_region(g_fvf_block_table, 0x400)) return 0;
         g_fvf_locked = 1;
@@ -108,8 +108,8 @@ short fvf_unlock_memory(void)
     if (!dpmi_unlock_region((void *)fvd_make_color_lookup_table, 0xc00)) return 0;
     if (!dpmi_unlock_region((void *)fvd_display_frame, 0x1800)) return 0;
     if (!dpmi_unlock_region((void *)fvd_decode_frame, 0x2c00)) return 0;
-    if (!dpmi_unlock_region(g_fvf_tables_a, 0x400)) return 0;
-    if (!dpmi_unlock_region(g_fvf_tables_b, 0x400)) return 0;
+    if (!dpmi_unlock_region(g_fvd_luma_row_skip, 0x400)) return 0;
+    if (!dpmi_unlock_region(g_fvd_luma_blocks_wide, 0x400)) return 0;
     if (!dpmi_unlock_region(g_fvf_luma_offsets, 0x400)) return 0;
     if (!dpmi_unlock_region(g_fvf_block_table, 0x400)) return 0;
     return 1;

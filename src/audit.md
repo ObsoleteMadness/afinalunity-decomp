@@ -2091,7 +2091,7 @@ In the library band, Binary Ninja reports 705 starts in the existing gaps. All 7
 | `0xb290c–0xb292a` | 30 | unattributed-runtime | `FUN_000b290c` |
 | `0xb292a–0xb294c` | 34 | unattributed-runtime | `crt_open` |
 | `0xb294c–0xb2b28` | 476 | unattributed-runtime | `FUN_000b294c` |
-| `0xb2b94–0xb2ba2` | 14 | unattributed-runtime | `crt_plib_malloc` |
+| `0xb2b94–0xb2ba2` | 14 | unattributed-runtime | `crt_close` |
 | `0xb2ba2–0xb2bb0` | 14 | unattributed-runtime | `crt_plib_free` |
 | `0xb2bb0–0xb2c0e` | 94 | unattributed-runtime | `FUN_000b2bb0` |
 | `0xb2c0e–0xb2c2c` | 30 | watcom-identified | `strrchr` |

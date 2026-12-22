@@ -329,3 +329,446 @@ f9b31 g_destruct_band3_min_seconds ?   # [dec]
 1657ac g_ai_computer_warp_units ?   # [dec]
 16575c g_ai_auxiliary_units ?   # [dec]
 2112a8 g_flight_full_view_key_deadline ?   # [dec]
+1583b0 g_cursor_hotspot_x ?   # [dec] hotspot of the pointer image
+1583b4 g_cursor_hotspot_y ?   # [dec]
+1583a8 g_cursor_width ?   # [dec] pointer image size
+1583ac g_cursor_height ?   # [dec]
+151350 g_vesa_banks_per_window ?   # [dec] window size in granularity units
+151358 g_display_busy ?   # [dec] set while a routine draws or writes the palette
+16d25c g_fvd_luma_row_skip ?   # [dec] first of the codec output variables
+17139d g_fvd_luma_blocks_wide ?   # [dec] first of the codec decode variables
+101768 s_uv_signature_vbe2 ?   # [dec] VBE signature string
+101770 s_uv_signature_vesa ?   # [dec]
+101778 s_uv_signature_univbe ?   # [dec]
+10178c s_uv_no_vbe_line1 ?   # [dec] text of FATAL_noVBE
+1017d8 s_uv_no_vbe_line2 ?   # [dec]
+101824 s_uv_no_vbe_line3 ?   # [dec]
+101870 s_uv_no_vbe_line4 ?   # [dec]
+101898 s_uv_no_vbe_line5 ?   # [dec]
+1018e4 s_uv_no_vbe_line6 ?   # [dec]
+101934 s_uv_no_vbe_line7 ?   # [dec]
+101980 s_uv_no_vbe_line8 ?   # [dec]
+1019cc s_uv_no_vbe_line9 ?   # [dec]
+101a18 s_uv_driver_file_name ?   # [dec]
+101a24 s_uv_read_binary ?   # [dec]
+101a28 s_uv_error_no_memory ?   # [dec]
+101a5c s_uv_error_bad_driver ?   # [dec]
+101a8c s_uv_version_format ?   # [dec]
+101a94 s_uv_error_old_driver ?   # [dec]
+101ac8 s_uv_error_not_configured ?   # [dec]
+101b08 s_uv_error_no_real_memory ?   # [dec]
+101b38 s_uv_banner_title ?   # [dec]
+101b7c s_uv_banner_release ?   # [dec]
+101ba8 s_uv_line_format ?   # [dec]
+101bac s_uv_newline ?   # [dec]
+101bb0 s_uv_video_card_format ?   # [dec]
+101bc0 s_uv_ram_dac_format ?   # [dec]
+1024ac s_sos_driver_file ?   # [dec]
+1024b8 s_sos_detect_file ?   # [dec]
+103f84 g_rle_run_writer ?   # [dec] routine that writes one run of the RLE decoder
+1041a8 g_blit_clip_left ?   # [dec] clip rectangle of the blitters
+1041aa g_blit_clip_top ?   # [dec]
+1041ac g_blit_clip_right ?   # [dec]
+1041ae g_blit_clip_bottom ?   # [dec]
+1041b0 g_blit_transparent_color ?   # [dec] colour index that blit_copy_transparent skips
+1041b4 g_scaled_source ?   # [dec] pixels of the image being drawn scaled
+1041b8 g_scaled_width_256 ?   # [dec] source width times the scale (256 = 1:1)
+1041bc g_scaled_height_256 ?   # [dec] source height times the scale
+1041c0 g_scaled_first_col_step ?   # [dec] first visible entry of the column steps
+1041c4 g_scaled_first_row_step ?   # [dec] first visible entry of the row steps
+1041c8 g_scaled_row_start ?   # [dec] source position at the start of the row
+1041cc g_blit_src_skip_x ?   # [dec] source columns cut off at the left
+1041ce g_blit_src_skip_y ?   # [dec] source rows cut off at the top
+1041d0 g_blit_visible_width ?   # [dec] part of the image inside the clip rectangle
+1041d2 g_blit_visible_height ?   # [dec]
+1041d4 g_blit_left ?   # [dec] clipped destination rectangle
+1041d6 g_blit_top ?   # [dec]
+1041d8 g_blit_right ?   # [dec]
+1041da g_blit_bottom ?   # [dec]
+1041dc g_scaled_src_width ?   # [dec] size of the source image
+1041de g_scaled_src_height ?   # [dec]
+1041e0 g_scaled_visible_width ?   # [dec] scaled size after clipping
+1041e2 g_scaled_visible_height ?   # [dec]
+1041e4 g_scaled_x ?   # [dec] destination position
+1041e6 g_scaled_y ?   # [dec]
+1041e8 g_scaled_origin_x ?   # [dec] image origin, in source pixels
+1041ea g_scaled_origin_y ?   # [dec]
+1041ec g_scaled_width ?   # [dec] scaled size before clipping
+1041ee g_scaled_height ?   # [dec]
+1041f0 g_scaled_skip_cols ?   # [dec] scaled columns cut off at the left
+1041f2 g_scaled_skip_rows ?   # [dec] scaled rows cut off at the top
+1041f4 g_scaled_col_steps ?   # [dec] source step per destination column (word each)
+1049f4 g_scaled_row_steps ?   # [dec] source step per destination row (word each)
+104ff8 g_palette_mono_default ?   # [dec] default grey ramp for the upper palette entries
+1052f8 g_current_font ?   # [dec] font the text routines draw with
+1052fc g_font_table ?   # [dec] fonts by number
+105324 g_font_saved ?   # [dec] text state kept by screen_save_text_state
+105328 g_text_char_x ?   # [dec] left edge of the character being drawn
+10532c g_text_color ?   # [dec]
+10532d g_text_shadow_color ?   # [dec]
+10532e g_text_style_flags ?   # [dec] high byte of the font number: 0xc0 shadow, 0x40 shadow also one row down
+10532f g_text_draw_color ?   # [dec] colour of the current pass
+105330 g_text_saved_style_flags ?   # [dec]
+105331 g_text_saved_color ?   # [dec]
+105332 g_text_saved_shadow_color ?   # [dec]
+105334 g_font_char_stride ?   # [dec] bytes per row of a character cell
+105335 g_text_char_width ?   # [dec] width of the character being drawn
+105336 g_text_char_width_raw ?   # [dec] width byte from the font
+105338 g_font_header ?   # [dec] first four bytes of the font header (+0)
+105339 g_font_height ?   # [dec] rows per character (font header +1)
+10533a g_font_first_char ?   # [dec] first character in the font (font header +2)
+10533c g_font_char_size ?   # [dec] bytes per character (font header +4)
+10533e g_font_max_width ?   # [dec] widest character (font header +6)
+105340 g_screen_width ?   # [dec] bytes per line of the back buffer
+105344 g_screen_height ?   # [dec] rows of the back buffer
+105348 g_screen_page_size ?   # [dec] bytes of one screen page
+10534c g_frame_buffer ?   # [dec] pointer to the back buffer
+150350 g_screen_row_table ?   # [dec] address of each back buffer row
+151354 g_cursor_drawn ?   # [dec] nonzero: the pointer is on the screen
+15135c g_palette_fade ?   # [dec] nonzero: display_update does nothing
+151364 g_cursor_draw_x ?   # [dec] visible part of the pointer on the screen
+151368 g_cursor_draw_y ?   # [dec]
+15136c g_cursor_draw_width ?   # [dec]
+151370 g_cursor_draw_height ?   # [dec]
+151374 g_cursor_draw_image ?   # [dec] first visible pixel of the pointer image
+151378 g_cursor_save_skip ?   # [dec] bytes to skip per row in the saved background
+15137c g_cursor_image_skip ?   # [dec] bytes to skip per row in the pointer image
+151380 g_dirty_row_left ?   # [dec] first changed column per row (0xffff: none)
+152380 g_dirty_row_right ?   # [dec] end of the changed columns per row
+153380 g_cursor_background ?   # [dec] pixels under the pointer
+157416 g_display_driver_detect ?   # [dec] display driver table: detect the mode
+15741a g_display_driver_free ?   # [dec] release the driver's memory
+15741e g_display_driver_set_mode ?   # [dec]
+157422 g_display_driver_copy_row ?   # [dec] copy a row part from the back buffer
+157426 g_display_driver_set_bank ?   # [dec]
+15742e g_display_driver_cursor_row ?   # [dec] draw one pointer row, saving the background
+157432 g_display_driver_restore_row ?   # [dec] put the saved background back
+157436 g_vesa_bank ?   # [dec] current bank, 0xffffffff = unknown
+15743a g_vesa_bank_step ?   # [dec] bank numbers per window
+15743e g_vesa_window_bytes ?   # [dec] window size in bytes
+157442 g_vesa_window_end ?   # [dec] linear address just past the window
+157446 g_vesa_dos_selector ?   # [dec] selector of the DOS memory block for the VBE info
+157448 g_vesa_write_window ?   # [dec] window (0 A, 1 B) that can be written
+15744a g_vesa_set_window_arg ?   # [dec] BX of the VBE set-window call
+15744c g_vesa_read_window ?   # [dec] window (0 A, 1 B) that can be read
+15744e g_vesa_real_regs ?   # [dec] DPMI real-mode registers for int 10h
+157466 g_vesa_real_regs_ecx ?   # [dec]
+15746a g_vesa_real_regs_eax ?   # [dec]
+157470 g_vesa_real_regs_es ?   # [dec]
+15747c g_vesa_real_regs_sp ?   # [dec]
+15747e g_vesa_real_regs_ss ?   # [dec]
+157484 g_vesa_row_address ?   # [dec] address of each row in the window
+157c04 g_vesa_row_bank ?   # [dec] bank of each row, bit 15: the row crosses a bank
+158384 g_mouse_x ?   # [dec] pointer position that is drawn
+158388 g_mouse_y ?   # [dec]
+15838c g_mouse_driver_x ?   # [dec] position the mouse driver reported last
+158390 g_mouse_driver_y ?   # [dec]
+15839c g_cursor_moved ?   # [dec] the pointer moved while the display was busy
+1583a0 g_mouse_last_press_time ?   # [dec]
+1583a4 g_mouse_previous_press_time ?   # [dec]
+1583b8 g_cursor_shape ?   # [dec]
+1583bc g_mouse_present ?   # [dec] result of the int 33h reset
+1583c0 g_mouse_hide_count ?   # [dec] nonzero: the pointer is hidden
+1583c4 g_mouse_left_button ?   # [dec] number of the left button (swapped by mouse_swap_buttons)
+1583c8 g_mouse_right_button ?   # [dec] number of the right button
+1583cc g_mouse_last_pressed ?   # [dec] button pressed last (0 based)
+1583ce g_mouse_last_released ?   # [dec] button released last (0 based)
+1583d0 g_mouse_press_time ?   # [dec] time of the last press, then per button
+1583dc g_mouse_release_time ?   # [dec] time of the last release, then per button
+1585e8 g_vesa_row_address_15bit ?   # [dec] row addresses for the 15-bit mode
+158d68 g_vesa_row_bank_15bit ?   # [dec] row banks for the 15-bit mode
+1594e8 g_display_original_mode ?   # [dec] video mode at the start, restored at the end
+1594ec g_display_movie_modes ?   # [dec] mode setters by movie mode number
+15950c g_line_step_minor ?   # [dec] address step of the line drawer
+159510 g_line_step_major ?   # [dec]
+159514 g_line_saved_color ?   # [dec] colours kept by draw_save_colors
+159518 g_line_clip_left ?   # [dec] clip rectangle of the line drawer
+15951a g_line_clip_top ?   # [dec]
+15951c g_line_clip_right ?   # [dec]
+15951e g_line_clip_bottom ?   # [dec]
+159520 g_line_pixels_left ?   # [dec] pixels still to draw
+159522 g_line_dash_color ?   # [dec]
+159523 g_line_saved_dash_color ?   # [dec]
+159524 g_line_gap_color ?   # [dec]
+159525 g_line_saved_gap_color ?   # [dec]
+159526 g_line_color ?   # [dec]
+159550 g_timer_installed ?   # [dec]
+159558 g_timer_bios_divider ?   # [dec] counts to 4: every fourth tick goes to the BIOS
+15955c g_timer_callback ?   # [dec] routine called on each tick, 0 = none
+159560 g_timer_rate ?   # [dec]
+159564 g_timer_old_vector ?   # [dec] timer interrupt before timer_install
+159568 g_timer_old_vector_selector ?   # [dec]
+15956c g_timer_old_real_vector ?   # [dec]
+159570 g_critical_old_vector ?   # [dec] critical error handler before ours, 0xffffffff = not installed
+159574 g_critical_old_vector_selector ?   # [dec]
+159578 g_movie_double_present ?   # [dec] routine that shows a doubled movie frame
+15957c g_movie_double_source ?   # [dec] decoded movie frame
+159580 g_movie_double_line_buffer ?   # [dec] line that crosses a bank
+159584 g_movie_double_window ?   # [dec] where the frame starts in the window
+159588 g_movie_double_first_bank ?   # [dec]
+15958a g_movie_double_bank ?   # [dec] current bank
+15958c g_movie_double_bank_step ?   # [dec]
+15958e g_movie_double_runs ?   # [dec] per bank: whole rows, then the split row
+1595d0 g_movie_double_code_lock ?   # [dec] DPMI lock record of the code, 0xffffffff = not locked
+1595d2 g_movie_double_code_lock_high ?   # [dec]
+1595d4 g_movie_double_code_lock_size ?   # [dec]
+1595d6 g_movie_double_code_lock_size_high ?   # [dec]
+1595d8 g_movie_double_data_lock ?   # [dec] DPMI lock record of the data
+1595da g_movie_double_data_lock_high ?   # [dec]
+1595dc g_movie_double_data_lock_size ?   # [dec]
+1595de g_movie_double_data_lock_size_high ?   # [dec]
+1595e0 g_keyboard_old_vector ?   # [dec] keyboard interrupt before keyboard_install
+1595e4 g_keyboard_old_vector_selector ?   # [dec]
+1595e6 g_ctrl_break_old_vector ?   # [dec]
+1595ea g_ctrl_break_old_vector_selector ?   # [dec]
+1595ec g_keypad_down_mask ?   # [dec] keypad keys held now, one bit each from scan code 0x47
+1595f0 g_keypad_pressed_mask ?   # [dec] keypad keys pressed since the last query
+1595f4 g_keyboard_data_selector ?   # [dec] DS for the keyboard interrupt
+1595f6 g_keypad_capture ?   # [dec] nonzero: keypad keys go to the masks, not to the BIOS buffer
+1595f8 g_keyboard_map_plain ?   # [dec] BIOS key codes by scan code
+1596a0 g_keyboard_map_shift ?   # [dec] the same with Shift
+159748 g_keyboard_scan_code ?   # [dec] last scan code
+159749 g_keyboard_previous_scan_code ?   # [dec] the one before (0xe0 = extended key)
+15974a g_keypad_held_codes ?   # [dec] list returned by keypad_held_list, ends with 0xff
+159758 g_keyboard_saved_locks ?   # [dec] BIOS lock flags kept by keyboard_save_leds
+159759 g_keyboard_saved_leds ?   # [dec]
+15975a g_keyboard_leds_saved ?   # [dec] nonzero: there is something to restore
+168a18 g_uv_driver_selector ?   # [dec] real-mode memory of the installed UniVBE driver
+168a1c g_uv_driver_offset ?   # [dec]
+168a20 g_uv_old_int10 ?   # [dec] int 10h vector before UV_install, restored by UV_exit
+168a24 g_uv_bios_check_key ?   # [dec] 0x4321: skips the BIOS check of UV_install [inf meaning]
+168a28 g_uv_vbe_buffer_segment ?   # [dec] real-mode buffer of CallVBE
+168a2c g_uv_copyright ?   # [dec]
+168a30 g_uv_major_version ?   # [dec]
+168a34 g_uv_minor_version ?   # [dec]
+168a38 g_uv_release_date ?   # [dec]
+168aa0 _wSOSDMAAllocated ?   # [dec] nonzero: the DMA buffer is ours to free [inf]
+168ab4 _wSOSSystemInitialized ?   # [dec]
+16cf44 g_pm_bios_selector ?   # [dec] selector of the BIOS data area
+16cf48 g_pm_color_text_selector ?   # [dec] selector of 0xb8000
+16cf4c g_pm_mono_text_selector ?   # [dec] selector of 0xb0000
+16cf50 g_pm_graphics_selector ?   # [dec] selector of 0xa0000
+16cf54 g_pm_int_stub_code ?   # [dec] 11 bytes of real-mode code copied to the stub
+16cf60 g_pm_int_stub_selector ?   # [dec] real-mode stub of the callback routines
+16cf64 g_pm_real_memory_selector ?   # [dec] selector of the first megabyte
+16cf68 g_pm_saved_ds ?   # [dec] data selector kept by PM_saveDS
+16d02c g_fvd_movie_colors ?   # [dec] movie palette passed to fvd_make_color_lookup_table (3 bytes each)
+16d030 g_fvd_flood_queue ?   # [dec] colours still to spread in the inverse table
+16d034 g_fvd_fixed_colors ?   # [dec] the game's own colours (3 bytes each)
+16d038 g_fvd_movie_color_end ?   # [dec]
+16d03c g_fvd_pass_color_end ?   # [dec]
+16d040 g_fvd_fixed_color_end ?   # [dec]
+16d044 g_fvd_fixed_color_count ?   # [dec]
+16d048 g_fvd_movie_color_first ?   # [dec]
+16d04c g_fvd_movie_color_count ?   # [dec]
+16d050 g_fvd_fixed_color_first ?   # [dec]
+16d054 g_fvd_palette_rgb555 ?   # [dec] palette as RGB555 words
+16d260 g_fvd_colour_row_skip ?   # [dec] the same, colour planes
+16d264 g_fvd_screen_row_skip ?   # [dec] the same, screen
+16d268 g_fvd_screen_line_gap ?   # [dec] screen pitch less the movie line
+16d26c g_fvd_screen_pixel_bytes ?   # [dec]
+16d270 g_fvd_block_screen_bytes ?   # [dec] screen bytes of a block's rows
+16d278 g_fvd_grey_base ?   # [dec] first grey DAC entry, in all four bytes
+16d280 g_fvd_block_screen_width ?   # [dec] screen bytes across a block
+16d288 g_fvd_split_block_bytes ?   # [dec] size of a block row in g_fvd_split_row
+16d28c g_fvd_block_lines ?   # [dec] screen lines per block (4, half size 2)
+16d28e g_fvd_movie_line_bytes ?   # [dec] screen bytes of a movie line
+16d290 g_fvd_banked ?   # [dec] nonzero: the screen needs bank switching
+16d292 g_fvd_status_row_skip ?   # [dec]
+16d294 g_fvd_movie_blocks_wide ?   # [dec]
+16d298 g_fvd_split_row ?   # [dec] block row that crosses a bank, drawn here first
+171298 g_fvd_split_row_pos ?   # [dec] rest of g_fvd_split_row for the next bank
+17129c g_fvd_screen_offset ?   # [dec] byte offset of the movie on the screen
+1712a0 g_fvd_bank_count ?   # [dec] banks the movie touches
+1712a2 g_fvd_plan_offset ?   # [dec]
+1712a4 g_fvd_plan_rows_left ?   # [dec]
+1712a6 g_fvd_plan_line_rest ?   # [dec]
+1712a8 g_fvd_banks_left ?   # [dec]
+1712aa g_fvd_block_index ?   # [dec]
+1712ac g_fvd_bank_plan ?   # [dec] per bank (12 bytes): start offset
+1712ae g_fvd_bank_plan_head_bytes ?   # [dec] rest of a line begun in the bank before
+1712b0 g_fvd_bank_plan_head_lines ?   # [dec]
+1712b2 g_fvd_bank_plan_rows ?   # [dec] whole block rows
+1712b4 g_fvd_bank_plan_tail_lines ?   # [dec] lines of the split block row
+1712b6 g_fvd_bank_plan_tail_bytes ?   # [dec]
+1712b8 g_fvd_bank_plan_next ?   # [dec] (start of the next entry)
+1712ba g_fvd_bank_plan_next_head_bytes ?   # [dec]
+1712bc g_fvd_bank_plan_next_head_lines ?   # [dec]
+17130c g_fvd_blit_bank ?   # [dec]
+17130d g_fvd_blit_rows_left ?   # [dec]
+17130e g_fvd_blit_columns_left ?   # [dec]
+17139c g_fvd_plane_count ?   # [dec] planes still to decode
+17139e g_fvd_colour_blocks_high ?   # [dec]
+17139f g_fvd_colour_blocks_wide ?   # [dec]
+1713a0 g_fvd_op_byte_a ?   # [dec] scratch byte of the opcode handlers [inf]
+1713a4 g_fvd_component_count ?   # [dec] 2 with colour, else 1
+1713a6 g_fvd_component ?   # [dec]
+1713a8 g_fvd_colour_status_base ?   # [dec] first colour entry of the block status
+1713aa g_fvd_colour_dest_selector ?   # [dec]
+1713ac g_fvd_colour_source_selector ?   # [dec]
+1713b0 g_fvd_block_table_end ?   # [dec] where the block tables end for this plane
+1713b4 g_fvd_op_byte_b ?   # [dec] scratch byte of the opcode handlers [inf]
+1713b8 g_fvd_luma_page ?   # [dec]
+1713bc g_fvd_colour_page ?   # [dec]
+1713c0 g_fvd_block_number ?   # [dec] block number by decode order
+177180 g_fvf_luma_offsets ?   # [dec] pixel offset by decode order
+17cf40 g_fvf_block_table ?   # [dec] source pixel offset by block address
+184f40 g_fvd_brightness ?   # [dec] brightness values of the frame header
+185190 g_fvd_colour_block_status ?   # [dec]
+186930 g_svga16_mode_info ?   # [dec] mode info buffer of the 16-bit bank code
+18696c g_svga16_window_function ?   # [dec]
+18696e g_svga16_window_function_segment ?   # [dec]
+186978 _sosDIGIData_Start ?   # [dec]
+18697c _lpSOSDriver ?   # [dec] driver code, far pointer per device (sosdata.h)
+186980 _lpSOSDriver_selector ?   # [dec]
+18699a _lpSOSDriverCS ?   # [dec] the same through a code selector
+18699e _lpSOSDriverCS_selector ?   # [dec]
+1869b8 _lpSOSTimer ?   # [dec] timer code, far pointer per device
+1869bc _lpSOSTimer_selector ?   # [dec]
+1869d6 _lpSOSTimerCS ?   # [dec]
+1869da _lpSOSTimerCS_selector ?   # [dec]
+1869f4 _wSOSDriverMemHandle ?   # [dec]
+186a08 _wSOSTimerMemHandle ?   # [dec]
+186a1c _wSOSDriverLinear ?   # [dec]
+186a30 _wSOSTimerLinear ?   # [dec]
+186a44 _wSOSDriverLoaded ?   # [dec]
+186a58 _wSOSTimerLoaded ?   # [dec]
+186a6c _wSOSDriverInitialized ?   # [dec]
+186a80 _wSOSOutputRate ?   # [dec]
+186a94 _wSOSDMABuffersize ?   # [dec]
+186aa8 _lpSOSDMABuffer ?   # [dec]
+186aac _lpSOSDMABuffer_selector ?   # [dec]
+186ac6 _dwSOSDMABufferPhysical ?   # [dec]
+186ada _wSOSDMABufferHandle ?   # [dec] [inf]
+186aee _wSOSDriverID ?   # [dec] 0xe000-0xe106 device numbers
+186b02 _lpSOSFillHandler ?   # [dec]
+186b06 _lpSOSFillHandler_selector ?   # [dec]
+186b20 _lpSOSSampleList ?   # [dec] playing samples, 32 far pointers per device
+186b24 _lpSOSSampleList_selector ?   # [dec]
+186efe _lpSOSDMAFillCount ?   # [dec]
+186f02 _lpSOSDMAFillCount_selector ?   # [dec]
+186f1c _wSOSBufferAllocated ?   # [dec] device number, 0 = free [asm: compared with 0xe106]
+186f34 _sSOSDriverCaps ?   # [dec]
+186f58 _sSOSDriverCaps_wBitsPerSample ?   # [dec]
+186f71 _sSOSDriverCaps_wFlags_high ?   # [dec]
+186f9c _sSOSDriverCaps_wTimerID ?   # [dec]
+1871bc _wSOSDMAPortList ?   # [dec]
+1871dc _bSOSDMAChannel ?   # [dec]
+1871e1 _sSOSDIGIInitDriver ?   # [dec] _SOS_INIT_DRIVER per device
+1871e5 _sSOSDIGIInitDriver_lpBuffer ?   # [dec]
+1871e9 _sSOSDIGIInitDriver_lpBuffer_selector ?   # [dec]
+1871ed _sSOSDIGIInitDriver_wAllocateBuffer ?   # [dec]
+1871f1 _sSOSDIGIInitDriver_wSampleRate ?   # [dec]
+1871f5 _sSOSDIGIInitDriver_wParam ?   # [dec]
+1871f9 _sSOSDIGIInitDriver_dwParam ?   # [dec]
+1871fd _sSOSDIGIInitDriver_lpFillHandler ?   # [dec]
+187201 _sSOSDIGIInitDriver_lpFillHandler_selector ?   # [dec]
+187205 _sSOSDIGIInitDriver_lpDriverMemory ?   # [dec]
+187209 _sSOSDIGIInitDriver_lpDriverMemory_selector ?   # [dec]
+18720d _sSOSDIGIInitDriver_lpDriverMemoryCS ?   # [dec]
+187211 _sSOSDIGIInitDriver_lpDriverMemoryCS_selector ?   # [dec]
+187215 _sSOSDIGIInitDriver_lpTimerMemory ?   # [dec]
+187219 _sSOSDIGIInitDriver_lpTimerMemory_selector ?   # [dec]
+18721d _sSOSDIGIInitDriver_lpTimerMemoryCS ?   # [dec]
+187221 _sSOSDIGIInitDriver_lpTimerMemoryCS_selector ?   # [dec]
+187225 _sSOSDIGIInitDriver_wTimerID ?   # [dec]
+18735d _wTIMERValue ?   # [dec]
+187361 _lpTIMEREvents ?   # [dec] event handlers, 16 far pointers
+187365 _lpTIMEREvents_selector ?   # [dec]
+1873bb _lpTIMEREvents_15 ?   # [dec] slot 15: the old timer handler
+1873bf _lpTIMEREvents_15_selector ?   # [dec]
+1873c1 _wTIMEREventRate ?   # [dec]
+1873fd _wTIMEREventRate_15 ?   # [dec] slot 15: the old timer handler
+187401 _dwTIMEREventFraction ?   # [dec]
+18743d _dwTIMEREventFraction_15 ?   # [dec]
+187441 _dwTIMEREventFractionCurrent ?   # [dec]
+187443 _dwTIMEREventFractionCurrent_high ?   # [dec]
+187481 _bSOSMIDITimerSongHandler ?   # [dec]
+187491 _bSOSMIDISongHandle ?   # [dec]
+187492 _pSOSDriverPath ?   # [dec]
+187591 _pSOSTempDriverPath ?   # [dec]
+187690 _wSOSTimerEntered ?   # [dec]
+187694 _sosDIGIData_End ?   # [dec]
+18769c g_fvd_block_rows ?   # [dec]
+1876a0 g_fvd_plane_height ?   # [dec] 200
+1876a2 g_fvd_plane_width ?   # [dec] 320
+1876a4 g_fvd_movie_width ?   # [dec]
+1876a6 g_fvd_colour_width ?   # [dec]
+1876a8 g_fvd_line_bytes ?   # [dec]
+1876aa g_fvd_luma_blocks_high ?   # [dec]
+1876bc _pSOSErrorStrings ?   # [dec]
+18770c _sosDRVEnvString ?   # [dec] result of sosDetDRVEnvStringInit
+18775c _sosDRVEnvTable ?   # [dec] offsets of the detection driver's environment names
+187760 _sosDRVEnvTable_selector ?   # [dec]
+187764 _sosDRVEnvValues ?   # [dec] far pointers to the values handed to the detection driver
+187768 _sosDRVEnvValues_selector ?   # [dec]
+18776c _sosDRVFreeMemoryInfo ?   # [dec] DPMI 0500h free memory block
+1877a8 _sosDRVRealRegs ?   # [dec] DPMI real-mode registers
+1877f8 wDetectPort ?   # [dec]
+1877fc wDetectIRQ ?   # [dec]
+187800 wDetectDMA ?   # [dec]
+187804 wDetectParam ?   # [dec]
+187808 _wDETInitialized ?   # [dec]
+18780c _wDETLinear ?   # [dec] [inf]
+187810 _wDETDriverIndexCur ?   # [dec]
+187814 _sosDIGIData1_Start ?   # [dec]
+187818 _lpSOSOldTimer ?   # [dec] timer interrupt before SOS
+18781c _lpSOSOldTimer_selector ?   # [dec]
+187824 _sosTIMERDRVCallback ?   # [dec] routine called on each timer tick
+187828 _sosTIMERDRVCallback_selector ?   # [dec]
+18782c _sosTIMERDRVDataSelector ?   # [dec] DS for the timer interrupt
+18782e _sosTIMERDRVStack ?   # [dec] own stack of the timer interrupt
+187832 _sosTIMERDRVStack_selector ?   # [dec]
+187836 _sosTIMERDRVSavedStack ?   # [dec] interrupted stack
+18783a _sosTIMERDRVSavedStack_selector ?   # [dec]
+18883e _sosTIMERDRVBusy ?   # [dec] nonzero: the timer interrupt runs on its own stack
+188840 _bTIMERInstalled ?   # [dec]
+188844 _bTIMERDPMI ?   # [dec]
+188848 _sosDIGIData1_End ?   # [dec]
+189744 g_fvf_16bit ?   # [dec]
+1897a8 g_fvf_ring ?   # [dec]
+1897b0 g_fvf_ring_write ?   # [dec]
+1897b4 g_fvf_ring_free ?   # [dec]
+2115fc g_uv_driver_real_offset ?   # [dec]
+211600 g_uv_driver_real_segment ?   # [dec]
+211604 g_uv_vbe_buffer_offset ?   # [dec]
+211608 g_uv_vbe_buffer_selector ?   # [dec]
+21160c g_uv_vbe_buffer_real_offset ?   # [dec]
+211610 g_uv_installed_header ?   # [dec] copy of the header of a resident UniVBE
+211804 _sSOSFillInfo_lpFillHandler ?   # [dec]
+211808 _sSOSFillInfo_lpFillHandler_selector ?   # [dec]
+21180c _sSOSFillInfo_lpDMAFillCount ?   # [dec]
+211810 _sSOSFillInfo_lpDMAFillCount_selector ?   # [dec]
+211814 _sSOSFillInfo_lpSampleList ?   # [dec]
+211818 _sSOSFillInfo_lpSampleList_selector ?   # [dec]
+211824 _sSOSVDSInfo ?   # [dec] VDS_STRUCT for the DMA buffer
+211830 _sSOSVDSInfo_physical ?   # [dec]
+26049c g_pm_int_stub_offset ?   # [dec]
+2604a0 g_pm_int_stub_real_offset ?   # [dec]
+2604a4 g_pm_int_stub_real_segment ?   # [dec]
+2604ec _sLOADDriverHeader ?   # [dec]
+260510 _sLOADDriverHeader_wSize ?   # [dec]
+260514 _sLOADDriverHeader_wDeviceID ?   # [dec]
+260519 _sLOADDriverHeader_wExtenderType_high ?   # [dec]
+26051c _sLOADFileHeader ?   # [dec]
+26053c _sLOADFileHeader_wDrivers ?   # [dec]
+260548 _wSOSTimerEventIndex ?   # [dec]
+26054c _sDETDriverHeader ?   # [dec]
+260570 _sDETDriverHeader_wSize ?   # [dec]
+260574 _sDETDriverHeader_wDeviceID ?   # [dec]
+260579 _sDETDriverHeader_wExtenderType_high ?   # [dec]
+26057c _hDETFile ?   # [dec]
+260580 _dwDETDriverIndex ?   # [dec]
+260584 _sDETCaps ?   # [dec]
+2605c0 _sDETCaps_wFlags ?   # [dec]
+2605c1 _sDETCaps_wFlags_high ?   # [dec]
+2605f0 _wDETMemHandle ?   # [dec]
+2605f4 _sDETFileHeader ?   # [dec]
+260614 _sDETFileHeader_wDrivers ?   # [dec]
+26061c _sDETFileHeader_lFileSize ?   # [dec]
+260620 _lpDETDeviceCaps ?   # [dec]
+260624 _lpDETDeviceCaps_selector ?   # [dec]
+260626 _lpDETDriverBuffer ?   # [dec] detection driver code
+26062a _lpDETDriverBuffer_selector ?   # [dec]
+26062c _lpDETDriverBufferCS ?   # [dec]
+260630 _lpDETDriverBufferCS_selector ?   # [dec]

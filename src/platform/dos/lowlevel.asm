@@ -136,182 +136,182 @@ cmp_r8 MACRO d, s
         db      3ah, 0c0h + R_&d*8 + R_&s
 ENDM
 
-                EXTRN   DAT_00103f84:BYTE
-                EXTRN   DAT_001041a8:BYTE
-                EXTRN   DAT_001041aa:BYTE
-                EXTRN   DAT_001041ac:BYTE
-                EXTRN   DAT_001041ae:BYTE
-                EXTRN   DAT_001041b0:BYTE
-                EXTRN   DAT_001041b4:BYTE
-                EXTRN   DAT_001041b8:BYTE
-                EXTRN   DAT_001041bc:BYTE
-                EXTRN   DAT_001041c0:BYTE
-                EXTRN   DAT_001041c4:BYTE
-                EXTRN   DAT_001041c8:BYTE
-                EXTRN   DAT_001041cc:BYTE
-                EXTRN   DAT_001041ce:BYTE
-                EXTRN   DAT_001041d0:BYTE
-                EXTRN   DAT_001041d2:BYTE
-                EXTRN   DAT_001041d4:BYTE
-                EXTRN   DAT_001041d6:BYTE
-                EXTRN   DAT_001041d8:BYTE
-                EXTRN   DAT_001041da:BYTE
-                EXTRN   DAT_001041dc:BYTE
-                EXTRN   DAT_001041de:BYTE
-                EXTRN   DAT_001041e0:BYTE
-                EXTRN   DAT_001041e2:BYTE
-                EXTRN   DAT_001041e4:BYTE
-                EXTRN   DAT_001041e6:BYTE
-                EXTRN   DAT_001041e8:BYTE
-                EXTRN   DAT_001041ea:BYTE
-                EXTRN   DAT_001041ec:BYTE
-                EXTRN   DAT_001041ee:BYTE
-                EXTRN   DAT_001041f0:BYTE
-                EXTRN   DAT_001041f2:BYTE
-                EXTRN   DAT_001041f4:BYTE
-                EXTRN   DAT_001049f4:BYTE
-                EXTRN   DAT_00104ff8:BYTE
-                EXTRN   DAT_001052f8:BYTE
-                EXTRN   DAT_001052fc:BYTE
-                EXTRN   DAT_00105324:BYTE
-                EXTRN   DAT_00105328:BYTE
-                EXTRN   DAT_0010532c:BYTE
-                EXTRN   DAT_0010532d:BYTE
-                EXTRN   DAT_0010532e:BYTE
-                EXTRN   DAT_0010532f:BYTE
-                EXTRN   DAT_00105330:BYTE
-                EXTRN   DAT_00105331:BYTE
-                EXTRN   DAT_00105332:BYTE
-                EXTRN   DAT_00105334:BYTE
-                EXTRN   DAT_00105335:BYTE
-                EXTRN   DAT_00105336:BYTE
-                EXTRN   DAT_00105338:BYTE
-                EXTRN   DAT_00105339:BYTE
-                EXTRN   DAT_0010533a:BYTE
-                EXTRN   DAT_0010533c:BYTE
-                EXTRN   DAT_0010533e:BYTE
-                EXTRN   DAT_00105340:BYTE
-                EXTRN   DAT_00105344:BYTE
-                EXTRN   DAT_00105348:BYTE
-                EXTRN   DAT_00150350:BYTE
-                EXTRN   DAT_00151350:BYTE
-                EXTRN   DAT_00151354:BYTE
-                EXTRN   DAT_00151358:BYTE
-                EXTRN   DAT_0015135c:BYTE
-                EXTRN   DAT_00151364:BYTE
-                EXTRN   DAT_00151368:BYTE
-                EXTRN   DAT_0015136c:BYTE
-                EXTRN   DAT_00151370:BYTE
-                EXTRN   DAT_00151374:BYTE
-                EXTRN   DAT_00151378:BYTE
-                EXTRN   DAT_0015137c:BYTE
-                EXTRN   DAT_00151380:BYTE
-                EXTRN   DAT_00152380:BYTE
-                EXTRN   DAT_00153380:BYTE
-                EXTRN   DAT_00157436:BYTE
-                EXTRN   DAT_0015743a:BYTE
-                EXTRN   DAT_0015743e:BYTE
-                EXTRN   DAT_00157442:BYTE
-                EXTRN   DAT_00157446:BYTE
-                EXTRN   DAT_00157448:BYTE
-                EXTRN   DAT_0015744a:BYTE
-                EXTRN   DAT_0015744c:BYTE
-                EXTRN   DAT_0015744e:BYTE
-                EXTRN   DAT_00157466:BYTE
-                EXTRN   DAT_0015746a:BYTE
-                EXTRN   DAT_00157470:BYTE
-                EXTRN   DAT_0015747c:BYTE
-                EXTRN   DAT_0015747e:BYTE
-                EXTRN   DAT_00157484:BYTE
-                EXTRN   DAT_00157c04:BYTE
-                EXTRN   DAT_00158384:BYTE
-                EXTRN   DAT_00158388:BYTE
-                EXTRN   DAT_0015838c:BYTE
-                EXTRN   DAT_00158390:BYTE
-                EXTRN   DAT_00158394:BYTE
-                EXTRN   DAT_0015839c:BYTE
-                EXTRN   DAT_001583a0:BYTE
-                EXTRN   DAT_001583a4:BYTE
-                EXTRN   DAT_001583a8:BYTE
-                EXTRN   DAT_001583ac:BYTE
-                EXTRN   DAT_001583b0:BYTE
-                EXTRN   DAT_001583b4:BYTE
-                EXTRN   DAT_001583bc:BYTE
-                EXTRN   DAT_001583c0:BYTE
-                EXTRN   DAT_001583c4:BYTE
-                EXTRN   DAT_001583c8:BYTE
-                EXTRN   DAT_001583cc:BYTE
-                EXTRN   DAT_001583ce:BYTE
-                EXTRN   DAT_001583d0:BYTE
-                EXTRN   DAT_001583dc:BYTE
-                EXTRN   DAT_001585e8:BYTE
-                EXTRN   DAT_00158d68:BYTE
-                EXTRN   DAT_001594e8:BYTE
-                EXTRN   DAT_0015950c:BYTE
-                EXTRN   DAT_00159510:BYTE
-                EXTRN   DAT_00159514:BYTE
-                EXTRN   DAT_00159518:BYTE
-                EXTRN   DAT_0015951a:BYTE
-                EXTRN   DAT_0015951c:BYTE
-                EXTRN   DAT_0015951e:BYTE
-                EXTRN   DAT_00159520:BYTE
-                EXTRN   DAT_00159522:BYTE
-                EXTRN   DAT_00159523:BYTE
-                EXTRN   DAT_00159524:BYTE
-                EXTRN   DAT_00159525:BYTE
-                EXTRN   DAT_00159526:BYTE
-                EXTRN   DAT_00159550:BYTE
-                EXTRN   DAT_00159554:BYTE
-                EXTRN   DAT_00159558:BYTE
-                EXTRN   DAT_0015955c:BYTE
-                EXTRN   DAT_00159560:BYTE
-                EXTRN   DAT_00159568:BYTE
-                EXTRN   DAT_0015956c:BYTE
-                EXTRN   DAT_00159570:BYTE
-                EXTRN   DAT_00159574:BYTE
-                EXTRN   DAT_0015957c:BYTE
-                EXTRN   DAT_00159580:BYTE
-                EXTRN   DAT_00159584:BYTE
-                EXTRN   DAT_00159588:BYTE
-                EXTRN   DAT_0015958a:BYTE
-                EXTRN   DAT_0015958c:BYTE
-                EXTRN   DAT_0015958e:BYTE
-                EXTRN   DAT_001595d0:BYTE
-                EXTRN   DAT_001595d2:BYTE
-                EXTRN   DAT_001595d4:BYTE
-                EXTRN   DAT_001595d6:BYTE
-                EXTRN   DAT_001595d8:BYTE
-                EXTRN   DAT_001595da:BYTE
-                EXTRN   DAT_001595dc:BYTE
-                EXTRN   DAT_001595de:BYTE
-                EXTRN   DAT_001595e0:BYTE
-                EXTRN   DAT_001595e4:BYTE
-                EXTRN   DAT_001595e6:BYTE
-                EXTRN   DAT_001595ea:BYTE
-                EXTRN   DAT_001595ec:BYTE
-                EXTRN   DAT_001595f0:BYTE
-                EXTRN   DAT_001595f4:BYTE
-                EXTRN   DAT_001595f6:BYTE
-                EXTRN   DAT_001595f8:BYTE
-                EXTRN   DAT_001596a0:BYTE
-                EXTRN   DAT_00159748:BYTE
-                EXTRN   DAT_00159749:BYTE
-                EXTRN   DAT_0015974a:BYTE
-                EXTRN   DAT_00159758:BYTE
-                EXTRN   DAT_00159759:BYTE
-                EXTRN   DAT_0015975a:BYTE
-                EXTRN   PTR_DAT_0010534c:BYTE
-                EXTRN   PTR_DAT_001583b8:BYTE
-                EXTRN   PTR_FUN_00157416:BYTE
-                EXTRN   PTR_FUN_0015741a:BYTE
-                EXTRN   PTR_FUN_0015741e:BYTE
-                EXTRN   PTR_FUN_00157422:BYTE
-                EXTRN   PTR_FUN_00157426:BYTE
-                EXTRN   PTR_FUN_0015742e:BYTE
-                EXTRN   PTR_FUN_00157432:BYTE
-                EXTRN   PTR_FUN_001594ec:BYTE
-                EXTRN   PTR_FUN_00159578:BYTE
-                EXTRN   SUB_00159564:BYTE
+                EXTRN   g_rle_run_writer:BYTE
+                EXTRN   g_blit_clip_left:BYTE
+                EXTRN   g_blit_clip_top:BYTE
+                EXTRN   g_blit_clip_right:BYTE
+                EXTRN   g_blit_clip_bottom:BYTE
+                EXTRN   g_blit_transparent_color:BYTE
+                EXTRN   g_scaled_source:BYTE
+                EXTRN   g_scaled_width_256:BYTE
+                EXTRN   g_scaled_height_256:BYTE
+                EXTRN   g_scaled_first_col_step:BYTE
+                EXTRN   g_scaled_first_row_step:BYTE
+                EXTRN   g_scaled_row_start:BYTE
+                EXTRN   g_blit_src_skip_x:BYTE
+                EXTRN   g_blit_src_skip_y:BYTE
+                EXTRN   g_blit_visible_width:BYTE
+                EXTRN   g_blit_visible_height:BYTE
+                EXTRN   g_blit_left:BYTE
+                EXTRN   g_blit_top:BYTE
+                EXTRN   g_blit_right:BYTE
+                EXTRN   g_blit_bottom:BYTE
+                EXTRN   g_scaled_src_width:BYTE
+                EXTRN   g_scaled_src_height:BYTE
+                EXTRN   g_scaled_visible_width:BYTE
+                EXTRN   g_scaled_visible_height:BYTE
+                EXTRN   g_scaled_x:BYTE
+                EXTRN   g_scaled_y:BYTE
+                EXTRN   g_scaled_origin_x:BYTE
+                EXTRN   g_scaled_origin_y:BYTE
+                EXTRN   g_scaled_width:BYTE
+                EXTRN   g_scaled_height:BYTE
+                EXTRN   g_scaled_skip_cols:BYTE
+                EXTRN   g_scaled_skip_rows:BYTE
+                EXTRN   g_scaled_col_steps:BYTE
+                EXTRN   g_scaled_row_steps:BYTE
+                EXTRN   g_palette_mono_default:BYTE
+                EXTRN   g_current_font:BYTE
+                EXTRN   g_font_table:BYTE
+                EXTRN   g_font_saved:BYTE
+                EXTRN   g_text_char_x:BYTE
+                EXTRN   g_text_color:BYTE
+                EXTRN   g_text_shadow_color:BYTE
+                EXTRN   g_text_style_flags:BYTE
+                EXTRN   g_text_draw_color:BYTE
+                EXTRN   g_text_saved_style_flags:BYTE
+                EXTRN   g_text_saved_color:BYTE
+                EXTRN   g_text_saved_shadow_color:BYTE
+                EXTRN   g_font_char_stride:BYTE
+                EXTRN   g_text_char_width:BYTE
+                EXTRN   g_text_char_width_raw:BYTE
+                EXTRN   g_font_header:BYTE
+                EXTRN   g_font_height:BYTE
+                EXTRN   g_font_first_char:BYTE
+                EXTRN   g_font_char_size:BYTE
+                EXTRN   g_font_max_width:BYTE
+                EXTRN   g_screen_width:BYTE
+                EXTRN   g_screen_height:BYTE
+                EXTRN   g_screen_page_size:BYTE
+                EXTRN   g_screen_row_table:BYTE
+                EXTRN   g_vesa_banks_per_window:BYTE
+                EXTRN   g_cursor_drawn:BYTE
+                EXTRN   g_display_busy:BYTE
+                EXTRN   g_palette_fade:BYTE
+                EXTRN   g_cursor_draw_x:BYTE
+                EXTRN   g_cursor_draw_y:BYTE
+                EXTRN   g_cursor_draw_width:BYTE
+                EXTRN   g_cursor_draw_height:BYTE
+                EXTRN   g_cursor_draw_image:BYTE
+                EXTRN   g_cursor_save_skip:BYTE
+                EXTRN   g_cursor_image_skip:BYTE
+                EXTRN   g_dirty_row_left:BYTE
+                EXTRN   g_dirty_row_right:BYTE
+                EXTRN   g_cursor_background:BYTE
+                EXTRN   g_vesa_bank:BYTE
+                EXTRN   g_vesa_bank_step:BYTE
+                EXTRN   g_vesa_window_bytes:BYTE
+                EXTRN   g_vesa_window_end:BYTE
+                EXTRN   g_vesa_dos_selector:BYTE
+                EXTRN   g_vesa_write_window:BYTE
+                EXTRN   g_vesa_set_window_arg:BYTE
+                EXTRN   g_vesa_read_window:BYTE
+                EXTRN   g_vesa_real_regs:BYTE
+                EXTRN   g_vesa_real_regs_ecx:BYTE
+                EXTRN   g_vesa_real_regs_eax:BYTE
+                EXTRN   g_vesa_real_regs_es:BYTE
+                EXTRN   g_vesa_real_regs_sp:BYTE
+                EXTRN   g_vesa_real_regs_ss:BYTE
+                EXTRN   g_vesa_row_address:BYTE
+                EXTRN   g_vesa_row_bank:BYTE
+                EXTRN   g_mouse_x:BYTE
+                EXTRN   g_mouse_y:BYTE
+                EXTRN   g_mouse_driver_x:BYTE
+                EXTRN   g_mouse_driver_y:BYTE
+                EXTRN   g_mouse_buttons:BYTE
+                EXTRN   g_cursor_moved:BYTE
+                EXTRN   g_mouse_last_press_time:BYTE
+                EXTRN   g_mouse_previous_press_time:BYTE
+                EXTRN   g_cursor_width:BYTE
+                EXTRN   g_cursor_height:BYTE
+                EXTRN   g_cursor_hotspot_x:BYTE
+                EXTRN   g_cursor_hotspot_y:BYTE
+                EXTRN   g_mouse_present:BYTE
+                EXTRN   g_mouse_hide_count:BYTE
+                EXTRN   g_mouse_left_button:BYTE
+                EXTRN   g_mouse_right_button:BYTE
+                EXTRN   g_mouse_last_pressed:BYTE
+                EXTRN   g_mouse_last_released:BYTE
+                EXTRN   g_mouse_press_time:BYTE
+                EXTRN   g_mouse_release_time:BYTE
+                EXTRN   g_vesa_row_address_15bit:BYTE
+                EXTRN   g_vesa_row_bank_15bit:BYTE
+                EXTRN   g_display_original_mode:BYTE
+                EXTRN   g_line_step_minor:BYTE
+                EXTRN   g_line_step_major:BYTE
+                EXTRN   g_line_saved_color:BYTE
+                EXTRN   g_line_clip_left:BYTE
+                EXTRN   g_line_clip_top:BYTE
+                EXTRN   g_line_clip_right:BYTE
+                EXTRN   g_line_clip_bottom:BYTE
+                EXTRN   g_line_pixels_left:BYTE
+                EXTRN   g_line_dash_color:BYTE
+                EXTRN   g_line_saved_dash_color:BYTE
+                EXTRN   g_line_gap_color:BYTE
+                EXTRN   g_line_saved_gap_color:BYTE
+                EXTRN   g_line_color:BYTE
+                EXTRN   g_timer_installed:BYTE
+                EXTRN   g_game_clock:BYTE
+                EXTRN   g_timer_bios_divider:BYTE
+                EXTRN   g_timer_callback:BYTE
+                EXTRN   g_timer_rate:BYTE
+                EXTRN   g_timer_old_vector_selector:BYTE
+                EXTRN   g_timer_old_real_vector:BYTE
+                EXTRN   g_critical_old_vector:BYTE
+                EXTRN   g_critical_old_vector_selector:BYTE
+                EXTRN   g_movie_double_source:BYTE
+                EXTRN   g_movie_double_line_buffer:BYTE
+                EXTRN   g_movie_double_window:BYTE
+                EXTRN   g_movie_double_first_bank:BYTE
+                EXTRN   g_movie_double_bank:BYTE
+                EXTRN   g_movie_double_bank_step:BYTE
+                EXTRN   g_movie_double_runs:BYTE
+                EXTRN   g_movie_double_code_lock:BYTE
+                EXTRN   g_movie_double_code_lock_high:BYTE
+                EXTRN   g_movie_double_code_lock_size:BYTE
+                EXTRN   g_movie_double_code_lock_size_high:BYTE
+                EXTRN   g_movie_double_data_lock:BYTE
+                EXTRN   g_movie_double_data_lock_high:BYTE
+                EXTRN   g_movie_double_data_lock_size:BYTE
+                EXTRN   g_movie_double_data_lock_size_high:BYTE
+                EXTRN   g_keyboard_old_vector:BYTE
+                EXTRN   g_keyboard_old_vector_selector:BYTE
+                EXTRN   g_ctrl_break_old_vector:BYTE
+                EXTRN   g_ctrl_break_old_vector_selector:BYTE
+                EXTRN   g_keypad_down_mask:BYTE
+                EXTRN   g_keypad_pressed_mask:BYTE
+                EXTRN   g_keyboard_data_selector:BYTE
+                EXTRN   g_keypad_capture:BYTE
+                EXTRN   g_keyboard_map_plain:BYTE
+                EXTRN   g_keyboard_map_shift:BYTE
+                EXTRN   g_keyboard_scan_code:BYTE
+                EXTRN   g_keyboard_previous_scan_code:BYTE
+                EXTRN   g_keypad_held_codes:BYTE
+                EXTRN   g_keyboard_saved_locks:BYTE
+                EXTRN   g_keyboard_saved_leds:BYTE
+                EXTRN   g_keyboard_leds_saved:BYTE
+                EXTRN   g_frame_buffer:BYTE
+                EXTRN   g_cursor_shape:BYTE
+                EXTRN   g_display_driver_detect:BYTE
+                EXTRN   g_display_driver_free:BYTE
+                EXTRN   g_display_driver_set_mode:BYTE
+                EXTRN   g_display_driver_copy_row:BYTE
+                EXTRN   g_display_driver_set_bank:BYTE
+                EXTRN   g_display_driver_cursor_row:BYTE
+                EXTRN   g_display_driver_restore_row:BYTE
+                EXTRN   g_display_movie_modes:BYTE
+                EXTRN   g_movie_double_present:BYTE
+                EXTRN   g_timer_old_vector:BYTE
                 EXTRN   switchdataD_00103f88:BYTE
                 EXTRN   switchdataD_00104088:BYTE
                 EXTRN   switchdataD_00104188:BYTE
@@ -496,11 +496,11 @@ screen_draw_image_clipped: push    ebp
                 call    blit_clip
                 jb      short L329fb
                 add     esi, 4
-                movsx   ecx, word ptr [DAT_001041cc]
+                movsx   ecx, word ptr [g_blit_src_skip_x]
                 lea     esi, [ecx+esi]
-                movsx   ebp, word ptr [DAT_001041ce]
-                mov     cx, word ptr [DAT_001041d0]
-                movsx   edx, word ptr [DAT_001041d2]
+                movsx   ebp, word ptr [g_blit_src_skip_y]
+                mov     cx, word ptr [g_blit_visible_width]
+                movsx   edx, word ptr [g_blit_visible_height]
                 call    blit_copy_transparent
 L329fb:         pop     edi
                 pop     esi
@@ -509,49 +509,49 @@ L329fb:         pop     edi
                 ret
 
 ;; blit_clip  (DOS VA 0x32a00, 318 bytes)
-blit_clip: mov     word ptr [DAT_001041cc], 0
+blit_clip: mov     word ptr [g_blit_src_skip_x], 0
                 movsx   eax, word ptr [esi]
                 shr     eax, 1
                 mov_r   edx, ebx
                 sub_r   edx, eax
                 mov     ax, word ptr [esi]
                 add_r   eax, edx
-                cmp     dx, word ptr [DAT_001041ac]
+                cmp     dx, word ptr [g_blit_clip_right]
                 jle     short L32a25
                 jmp     L32b36
-L32a25:         cmp     ax, word ptr [DAT_001041a8]
+L32a25:         cmp     ax, word ptr [g_blit_clip_left]
                 jge     short L32a33
                 jmp     L32b36
-L32a33:         mov     word ptr [DAT_001041d4], dx
-                mov     word ptr [DAT_001041d8], ax
+L32a33:         mov     word ptr [g_blit_left], dx
+                mov     word ptr [g_blit_right], ax
                 mov     ax, word ptr [esi+2]
                 shr     eax, 1
                 mov_r   edx, edi
                 sub_r   edx, eax
                 mov     ax, word ptr [esi+2]
                 add_r   eax, edx
-                cmp     dx, word ptr [DAT_001041ae]
+                cmp     dx, word ptr [g_blit_clip_bottom]
                 jle     short L32a5e
                 jmp     L32b36
-L32a5e:         cmp     ax, word ptr [DAT_001041aa]
+L32a5e:         cmp     ax, word ptr [g_blit_clip_top]
                 jge     short L32a6c
                 jmp     L32b36
-L32a6c:         mov     word ptr [DAT_001041d6], dx
-                mov     word ptr [DAT_001041da], ax
-                mov     ax, word ptr [DAT_001041a8]
-                sub     ax, word ptr [DAT_001041d4]
+L32a6c:         mov     word ptr [g_blit_top], dx
+                mov     word ptr [g_blit_bottom], ax
+                mov     ax, word ptr [g_blit_clip_left]
+                sub     ax, word ptr [g_blit_left]
                 jge     short L32a93
-                mov     bx, word ptr [DAT_001041d4]
+                mov     bx, word ptr [g_blit_left]
                 sub_r   eax, eax
                 jmp     short L32aac
-L32a93:         mov     bx, word ptr [DAT_001041a8]
-                add     word ptr [DAT_001041cc], ax
+L32a93:         mov     bx, word ptr [g_blit_clip_left]
+                add     word ptr [g_blit_src_skip_x], ax
                 push    ax
                 mov     dx, word ptr [esi+2]
                 mul     dx
                 pop     ax
-L32aac:         mov     dx, word ptr [DAT_001041d8]
-                sub     dx, word ptr [DAT_001041ac]
+L32aac:         mov     dx, word ptr [g_blit_right]
+                sub     dx, word ptr [g_blit_clip_right]
                 dec     dx
                 jge     short L32ac0
                 sub_r   edx, edx
@@ -560,28 +560,28 @@ L32ac0:         add_r16 ax, dx
                 sub_r16 dx, ax
                 jg      short L32acd
                 jmp     short L32b36
-L32acd:         mov     word ptr [DAT_001041d2], ax
-                mov     word ptr [DAT_001041ce], dx
+L32acd:         mov     word ptr [g_blit_visible_height], ax
+                mov     word ptr [g_blit_src_skip_y], dx
                 mov     cx, word ptr [esi+2]
-                mov     di, word ptr [DAT_001041d6]
-                mov     ax, word ptr [DAT_001041aa]
+                mov     di, word ptr [g_blit_top]
+                mov     ax, word ptr [g_blit_clip_top]
                 sub_r16 ax, di
                 jle     short L32b07
                 sub_r16 cx, ax
                 mov     dx, word ptr [esi]
                 mul     dx
-                add     word ptr [DAT_001041cc], ax
-                mov     di, word ptr [DAT_001041aa]
-L32b07:         mov     ax, word ptr [DAT_001041da]
+                add     word ptr [g_blit_src_skip_x], ax
+                mov     di, word ptr [g_blit_clip_top]
+L32b07:         mov     ax, word ptr [g_blit_bottom]
                 dec     ax
-                sub     ax, word ptr [DAT_001041ae]
+                sub     ax, word ptr [g_blit_clip_bottom]
                 jle     short L32b1b
                 sub_r16 cx, ax
 L32b1b:         mov     ax, word ptr [esi+2]
                 sub_r16 ax, cx
                 or_r16  cx, cx
                 jle     short L32b36
-                mov     word ptr [DAT_001041d0], cx
+                mov     word ptr [g_blit_visible_width], cx
                 movsx   edi, di
                 movsx   ebx, bx
                 clc
@@ -596,15 +596,15 @@ blit_copy_transparent: push    edx
                 ror     ebp, 10h
                 or_r    ecx, ebp
                 ror     ebp, 10h
-                mov     edi, dword ptr [edi*4+DAT_00150350]
+                mov     edi, dword ptr [edi*4+g_screen_row_table]
                 lea     edi, [ebx+edi]
                 xor_r   eax, eax
                 mov_r   ebx, ebp
                 mov_r   eax, ebp
-                sub     eax, dword ptr [DAT_00105340]
+                sub     eax, dword ptr [g_screen_width]
                 neg     eax
                 push    eax
-                mov     al, byte ptr [DAT_001041b0]
+                mov     al, byte ptr [g_blit_transparent_color]
                 mov_r8  ah, al
                 push    ebp
 L32b68:         cmp     ah, byte ptr [esi]
@@ -656,10 +656,10 @@ blit_copy_opaque: lodsd
                 mov_r   ecx, eax
                 rol     ecx, 10h
                 movzx   ecx, cx
-                mov     edi, dword ptr [edi*4+DAT_00150350]
+                mov     edi, dword ptr [edi*4+g_screen_row_table]
                 lea     edi, [ebx+edi]
                 mov_r   eax, ebp
-                sub     eax, dword ptr [DAT_00105340]
+                sub     eax, dword ptr [g_screen_width]
                 neg     eax
                 mov_r   ebx, ecx
                 mov_r   edx, ebp
@@ -685,7 +685,7 @@ screen_grab_planar:   push    ebp
                 movsx   ebx, word ptr [ebp+14h]
                 mov     edi, dword ptr [ebp+18h]
                 movsx   ebp, word ptr [ebp+10h]
-                mov     esi, dword ptr [esi*4+DAT_00150350]
+                mov     esi, dword ptr [esi*4+g_screen_row_table]
                 add     ebp, 3
                 push    ebp
                 add_r   esi, ecx
@@ -702,7 +702,7 @@ L32c1d:         mov     al, byte ptr [esi]
                 dec     ecx
                 jne     short L32c1d
                 pop     esi
-                add     esi, dword ptr [DAT_00105340]
+                add     esi, dword ptr [g_screen_width]
                 dec     ebx
                 jg      short L32c17
                 pop     esi
@@ -728,7 +728,7 @@ screen_draw_scaled: push    ebp
                 push    edi
                 mov     eax, dword ptr [ebp+10h]
                 add     eax, 4
-                mov     dword ptr [DAT_001041b4], eax
+                mov     dword ptr [g_scaled_source], eax
                 mov     esi, dword ptr [ebp+10h]
                 push    esi
                 mov     bx, word ptr [ebp+8]
@@ -756,13 +756,13 @@ scaled_draw: push    ebp
                 mov_r   ebp, esp
                 movsx   ebx, word ptr [ebp+10h]
                 movsx   eax, word ptr [ebp+14h]
-                mov     word ptr [DAT_001041dc], ax
+                mov     word ptr [g_scaled_src_width], ax
                 mul     ebx
-                mov     dword ptr [DAT_001041b8], eax
+                mov     dword ptr [g_scaled_width_256], eax
                 movsx   eax, word ptr [ebp+18h]
-                mov     word ptr [DAT_001041de], ax
+                mov     word ptr [g_scaled_src_height], ax
                 mul     ebx
-                mov     dword ptr [DAT_001041bc], eax
+                mov     dword ptr [g_scaled_height_256], eax
                 mov     ecx, 100h
                 mov     edi, dword ptr [ebp+24h]
                 movsx   eax, word ptr [ebp+8]
@@ -771,134 +771,134 @@ scaled_draw: push    ebp
                 movsx   ebp, word ptr [ebp+20h]
                 call    scaled_setup
                 jb      short L32cfa
-                mov     esi, dword ptr [DAT_001041b4]
-                movsx   ecx, word ptr [DAT_001041e2]
-                movsx   ebp, word ptr [DAT_001041e0]
-                movsx   ebx, word ptr [DAT_001041e4]
-                movsx   edi, word ptr [DAT_001041e6]
-                mov     eax, offset DAT_001041f4
-                mov     edx, offset DAT_001049f4
+                mov     esi, dword ptr [g_scaled_source]
+                movsx   ecx, word ptr [g_scaled_visible_height]
+                movsx   ebp, word ptr [g_scaled_visible_width]
+                movsx   ebx, word ptr [g_scaled_x]
+                movsx   edi, word ptr [g_scaled_y]
+                mov     eax, offset g_scaled_col_steps
+                mov     edx, offset g_scaled_row_steps
                 call    scaled_blit
 L32cfa:         pop     ebp
                 ret
 
 ;; scaled_setup  (DOS VA 0x32cfc, 575 bytes)
-scaled_setup: mov     word ptr [DAT_001041e4], ax
-                mov     word ptr [DAT_001041e6], bx
-                mov     word ptr [DAT_001041e8], dx
-                mov     word ptr [DAT_001041ea], bp
-                mov     eax, dword ptr [DAT_001041b8]
+scaled_setup: mov     word ptr [g_scaled_x], ax
+                mov     word ptr [g_scaled_y], bx
+                mov     word ptr [g_scaled_origin_x], dx
+                mov     word ptr [g_scaled_origin_y], bp
+                mov     eax, dword ptr [g_scaled_width_256]
                 cdq
                 div     ecx
                 cmp     ax, 7fffh
                 je      short L32d4d
-                mov     word ptr [DAT_001041e0], ax
-                mov     word ptr [DAT_001041ec], ax
-                mov     eax, dword ptr [DAT_001041bc]
+                mov     word ptr [g_scaled_visible_width], ax
+                mov     word ptr [g_scaled_width], ax
+                mov     eax, dword ptr [g_scaled_height_256]
                 cdq
                 div     ecx
                 cmp     ax, 7fffh
                 je      short L32d4d
-                mov     word ptr [DAT_001041e2], ax
-                mov     word ptr [DAT_001041ee], ax
+                mov     word ptr [g_scaled_visible_height], ax
+                mov     word ptr [g_scaled_height], ax
                 jmp     short L32d52
 L32d4d:         jmp     L32f39
-L32d52:         movsx   ebx, word ptr [DAT_001041e4]
-                movsx   ebp, word ptr [DAT_001041e0]
-                movsx   esi, word ptr [DAT_001041dc]
-                movsx   eax, word ptr [DAT_001041e8]
+L32d52:         movsx   ebx, word ptr [g_scaled_x]
+                movsx   ebp, word ptr [g_scaled_visible_width]
+                movsx   esi, word ptr [g_scaled_src_width]
+                movsx   eax, word ptr [g_scaled_origin_x]
                 imul    ebp
                 idiv    esi
                 add_r   ebx, eax
-                cmp     bx, word ptr [DAT_001041ac]
+                cmp     bx, word ptr [g_blit_clip_right]
                 jg      short L32d4d
                 mov_r   eax, ebp
                 add_r   eax, ebx
-                cmp     ax, word ptr [DAT_001041a8]
+                cmp     ax, word ptr [g_blit_clip_left]
                 jle     short L32d4d
-                movsx   edi, word ptr [DAT_001041e6]
-                movsx   ecx, word ptr [DAT_001041e2]
-                movsx   esi, word ptr [DAT_001041de]
-                movsx   eax, word ptr [DAT_001041ea]
+                movsx   edi, word ptr [g_scaled_y]
+                movsx   ecx, word ptr [g_scaled_visible_height]
+                movsx   esi, word ptr [g_scaled_src_height]
+                movsx   eax, word ptr [g_scaled_origin_y]
                 imul    ecx
                 idiv    esi
                 add_r   edi, eax
-                cmp     di, word ptr [DAT_001041ae]
+                cmp     di, word ptr [g_blit_clip_bottom]
                 jge     short L32d4d
                 lea     eax, [edi+ecx]
-                cmp     ax, word ptr [DAT_001041aa]
+                cmp     ax, word ptr [g_blit_clip_top]
                 jle     short L32d4d
-                mov     word ptr [DAT_001041f0], 0
-                mov     word ptr [DAT_001041f2], 0
-                mov     edx, offset DAT_001041f4
-                cmp     bx, word ptr [DAT_001041a8]
+                mov     word ptr [g_scaled_skip_cols], 0
+                mov     word ptr [g_scaled_skip_rows], 0
+                mov     edx, offset g_scaled_col_steps
+                cmp     bx, word ptr [g_blit_clip_left]
                 jge     short L32e02
-                mov     ax, word ptr [DAT_001041a8]
+                mov     ax, word ptr [g_blit_clip_left]
                 sub_r   eax, ebx
                 sub_r   ebp, eax
-                mov     word ptr [DAT_001041e0], bp
-                mov     word ptr [DAT_001041f0], ax
+                mov     word ptr [g_scaled_visible_width], bp
+                mov     word ptr [g_scaled_skip_cols], ax
                 lea     edx, [edx+eax*2]
-                movsx   ebx, word ptr [DAT_001041a8]
-L32e02:         mov     word ptr [DAT_001041e4], bx
-                mov     dword ptr [DAT_001041c0], edx
+                movsx   ebx, word ptr [g_blit_clip_left]
+L32e02:         mov     word ptr [g_scaled_x], bx
+                mov     dword ptr [g_scaled_first_col_step], edx
                 lea     eax, [ebp+ebx]
-                cmp     ax, word ptr [DAT_001041ac]
+                cmp     ax, word ptr [g_blit_clip_right]
                 jle     short L32e2e
-                sub     ax, word ptr [DAT_001041ac]
+                sub     ax, word ptr [g_blit_clip_right]
                 cwde
                 sub_r   ebp, eax
                 inc     ebp
-                mov     word ptr [DAT_001041e0], bp
-L32e2e:         mov     edx, offset DAT_001049f4
-                cmp     di, word ptr [DAT_001041aa]
+                mov     word ptr [g_scaled_visible_width], bp
+L32e2e:         mov     edx, offset g_scaled_row_steps
+                cmp     di, word ptr [g_blit_clip_top]
                 jge     short L32e5e
-                movsx   eax, word ptr [DAT_001041aa]
+                movsx   eax, word ptr [g_blit_clip_top]
                 sub_r   eax, edi
                 sub_r   ecx, eax
-                mov     word ptr [DAT_001041f2], ax
+                mov     word ptr [g_scaled_skip_rows], ax
                 lea     edx, [edx+eax*2]
-                mov     word ptr [DAT_001041e2], cx
-                movsx   edi, word ptr [DAT_001041aa]
+                mov     word ptr [g_scaled_visible_height], cx
+                movsx   edi, word ptr [g_blit_clip_top]
 L32e5e:         xor_r   eax, eax
                 or_r    eax, eax
                 je      short L32e83
                 cmp_r16 ax, cx
                 jge     L32f39
-                add     word ptr [DAT_001041f2], ax
+                add     word ptr [g_scaled_skip_rows], ax
                 sub_r   ecx, eax
                 lea     edi, [eax+edi]
-                mov     word ptr [DAT_001041e2], cx
+                mov     word ptr [g_scaled_visible_height], cx
                 lea     edx, [eax+edx]
-L32e83:         mov     word ptr [DAT_001041e6], di
-                mov     dword ptr [DAT_001041c4], edx
+L32e83:         mov     word ptr [g_scaled_y], di
+                mov     dword ptr [g_scaled_first_row_step], edx
                 lea     eax, [edi+ecx]
-                cmp     ax, word ptr [DAT_001041ae]
+                cmp     ax, word ptr [g_blit_clip_bottom]
                 jle     short L32ead
-                sub     ax, word ptr [DAT_001041ae]
+                sub     ax, word ptr [g_blit_clip_bottom]
                 sub_r16 cx, ax
-                mov     word ptr [DAT_001041e2], cx
-L32ead:         movsx   ebx, word ptr [DAT_001041dc]
-                movsx   edx, word ptr [DAT_001041ec]
-                movsx   ecx, word ptr [DAT_001041f0]
+                mov     word ptr [g_scaled_visible_height], cx
+L32ead:         movsx   ebx, word ptr [g_scaled_src_width]
+                movsx   edx, word ptr [g_scaled_width]
+                movsx   ecx, word ptr [g_scaled_skip_cols]
                 mov     esi, 1
                 call    scaled_skip_steps
-                mov     edi, offset DAT_001041f4
-                movsx   ebx, word ptr [DAT_001041dc]
-                movsx   edx, word ptr [DAT_001041ec]
-                movsx   ecx, word ptr [DAT_001041e0]
+                mov     edi, offset g_scaled_col_steps
+                movsx   ebx, word ptr [g_scaled_src_width]
+                movsx   edx, word ptr [g_scaled_width]
+                movsx   ecx, word ptr [g_scaled_visible_width]
                 mov     esi, 1
                 call    scaled_fill_steps
-                movsx   ebx, word ptr [DAT_001041de]
-                movsx   edx, word ptr [DAT_001041ee]
-                movsx   ecx, word ptr [DAT_001041f2]
-                movsx   esi, word ptr [DAT_001041dc]
+                movsx   ebx, word ptr [g_scaled_src_height]
+                movsx   edx, word ptr [g_scaled_height]
+                movsx   ecx, word ptr [g_scaled_skip_rows]
+                movsx   esi, word ptr [g_scaled_src_width]
                 call    scaled_skip_steps
-                mov     edi, offset DAT_001049f4
-                movsx   ebx, word ptr [DAT_001041de]
-                movsx   edx, word ptr [DAT_001041ee]
-                movsx   ecx, word ptr [DAT_001041e2]
-                movsx   esi, word ptr [DAT_001041dc]
+                mov     edi, offset g_scaled_row_steps
+                movsx   ebx, word ptr [g_scaled_src_height]
+                movsx   edx, word ptr [g_scaled_height]
+                movsx   ecx, word ptr [g_scaled_visible_height]
+                movsx   esi, word ptr [g_scaled_src_width]
                 call    scaled_fill_steps
                 clc
                 ret
@@ -906,15 +906,15 @@ L32f39:         stc
                 ret
 
 ;; scaled_blit  (DOS VA 0x32f3b, 117 bytes)
-scaled_blit: mov     dword ptr [DAT_001041c8], esi
-                mov     dword ptr [DAT_001041c0], eax
-                mov     dword ptr [DAT_001041c4], edx
-                mov     edi, dword ptr [edi*4+DAT_00150350]
+scaled_blit: mov     dword ptr [g_scaled_row_start], esi
+                mov     dword ptr [g_scaled_first_col_step], eax
+                mov     dword ptr [g_scaled_first_row_step], edx
+                mov     edi, dword ptr [edi*4+g_screen_row_table]
                 mov_r   eax, ebx
                 lea     edi, [ebx+edi]
                 mov     ah, 0dh
-                mov     esi, dword ptr [DAT_001041c0]
-                mov     edx, dword ptr [DAT_001041c4]
+                mov     esi, dword ptr [g_scaled_first_col_step]
+                mov     edx, dword ptr [g_scaled_first_row_step]
                 xchg    ecx, ebp
                 push    esi
                 push    eax
@@ -925,12 +925,12 @@ L32f6d:         movzx   esi, word ptr [esi]
 L32f70:         mov_r   ebx, edx
                 movzx   ebx, word ptr [ebx]
                 add_r   ebx, esi
-                add     ebx, dword ptr [DAT_001041c8]
+                add     ebx, dword ptr [g_scaled_row_start]
                 mov     bl, byte ptr [ebx]
                 cmp     bl, ah
                 je      short L32f85
                 mov     byte ptr [edi], bl
-L32f85:         add     edi, dword ptr [DAT_00105340]
+L32f85:         add     edi, dword ptr [g_screen_width]
                 add     edx, 2
                 dec     ebp
                 jg      short L32f70
@@ -993,7 +993,7 @@ screen_put_planar:   push    ebp
                 or_r    ecx, ecx
                 je      short L33050
                 push    eax
-                mov     edi, dword ptr [edi*4+DAT_00150350]
+                mov     edi, dword ptr [edi*4+g_screen_row_table]
                 mov_r   eax, ebx
                 lea     edi, [eax+edi]
                 xchg    ecx, ebx
@@ -1006,7 +1006,7 @@ L33021:         push    edi
                 push    edx
                 push    eax
                 push    ebp
-                mov     edx, dword ptr [DAT_00105340]
+                mov     edx, dword ptr [g_screen_width]
 L3302b:         push    edi
                 mov_r   ecx, ebx
 L3302e:         movsb
@@ -1043,13 +1043,13 @@ blit_set_clip:   push    ebp
                 push    esi
                 mov     esi, dword ptr [ebp+8]
                 lodsw
-                mov     word ptr [DAT_001041a8], ax
+                mov     word ptr [g_blit_clip_left], ax
                 lodsw
-                mov     word ptr [DAT_001041aa], ax
+                mov     word ptr [g_blit_clip_top], ax
                 lodsw
-                mov     word ptr [DAT_001041ac], ax
+                mov     word ptr [g_blit_clip_right], ax
                 lodsw
-                mov     word ptr [DAT_001041ae], ax
+                mov     word ptr [g_blit_clip_bottom], ax
                 pop     esi
                 pop     ebp
                 ret
@@ -1059,13 +1059,13 @@ blit_get_clip:   push    ebp
                 mov_r   ebp, esp
                 push    edi
                 mov     edi, dword ptr [ebp+8]
-                mov     ax, word ptr [DAT_001041a8]
+                mov     ax, word ptr [g_blit_clip_left]
                 stosw
-                mov     ax, word ptr [DAT_001041aa]
+                mov     ax, word ptr [g_blit_clip_top]
                 stosw
-                mov     ax, word ptr [DAT_001041ac]
+                mov     ax, word ptr [g_blit_clip_right]
                 stosw
-                mov     ax, word ptr [DAT_001041ae]
+                mov     ax, word ptr [g_blit_clip_bottom]
                 stosw
                 pop     edi
                 pop     ebp
@@ -1075,7 +1075,7 @@ blit_get_clip:   push    ebp
 blit_set_transparent_color: push    ebp
                 mov_r   ebp, esp
                 mov     al, byte ptr [ebp+8]
-                mov     byte ptr [DAT_001041b0], al
+                mov     byte ptr [g_blit_transparent_color], al
                 pop     ebp
                 ret
 
@@ -1086,16 +1086,16 @@ screen_grab_rect: push    ebp
                 push    esi
                 push    edi
                 mov     eax, dword ptr [ebp+1ch]
-                imul    eax, dword ptr [DAT_00105348]
+                imul    eax, dword ptr [g_screen_page_size]
                 movsx   esi, word ptr [ebp+0ch]
-                mov     esi, dword ptr [esi*4+DAT_00150350]
+                mov     esi, dword ptr [esi*4+g_screen_row_table]
                 add_r   esi, eax
                 movsx   edi, word ptr [ebp+8]
                 add_r   esi, edi
                 movsx   ebx, word ptr [ebp+14h]
                 mov     edi, dword ptr [ebp+18h]
                 movsx   ebp, word ptr [ebp+10h]
-                mov     eax, dword ptr [DAT_00105340]
+                mov     eax, dword ptr [g_screen_width]
                 sub_r   eax, ebp
                 mov_r   edx, ebp
                 shr     edx, 2
@@ -1147,8 +1147,8 @@ L33141:         push    ebx
                 mov_r   ebx, ecx
                 db      8dh,8ch,4bh   ; lea ecx, [ebx + ecx*2 + 0x331d6]
                 dd      rle_fill_block
-                mov     dword ptr [DAT_00103f84], ecx
-                call    dword ptr [DAT_00103f84]
+                mov     dword ptr [g_rle_run_writer], ecx
+                call    dword ptr [g_rle_run_writer]
                 pop     ebx
                 add_r   edi, ebx
                 ret
@@ -1176,8 +1176,8 @@ L3318e:         neg     ecx
                 mov_r   esi, ecx
                 db      8dh,8ch,4eh   ; lea ecx, [esi + ecx*2 + 0x331d6]
                 dd      rle_fill_block
-                mov     dword ptr [DAT_00103f84], ecx
-                call    dword ptr [DAT_00103f84]
+                mov     dword ptr [g_rle_run_writer], ecx
+                call    dword ptr [g_rle_run_writer]
                 mov_r   ecx, edx
                 and     ecx, 0fffch
                 add_r   edi, ecx
@@ -1570,13 +1570,13 @@ L335fc:         pop     edi
                 db      55h,8bh,0ech,83h,0c4h,0e0h,53h,56h,57h
 L3360a:         db      8bh,5dh,18h,8dh,43h,4,89h,45h,0f4h,8bh,3,8ah,0e0h,66h,8bh,0d8h
                 db      0fh,0c8h,66h,8bh,0c3h,89h,45h,0ech,8bh,45h,0ch,3,45h,14h,3bh,5
-                dd      DAT_00105344
+                dd      g_screen_height
                 db      7ch,5,0a1h
-                dd      DAT_00105344
+                dd      g_screen_height
                 db      2bh,45h,0ch,89h,45h,0e8h,0c7h,45h,0fch,0,0,0,0,0c7h,45h,0f8h
                 db      0,0,0,0,0c7h,45h,0f0h,0ffh,0ffh,0ffh,0ffh,8bh,7dh,0ch,0c1h,0e7h
                 db      2,81h,0c7h
-                dd      DAT_00150350
+                dd      g_screen_row_table
                 db      89h,7dh,0e4h,8bh,3fh,3,7dh,8,8bh,45h,10h,89h,45h,0e0h
 
 ;; rle_screen_next_code  (DOS VA 0x3366a, 55 bytes)
@@ -1750,9 +1750,9 @@ L33810:         cmp     ecx, 2
                 mov     dword ptr [ebp-14h], eax
                 mov     eax, dword ptr [ebp+0ch]
                 add     eax, dword ptr [ebp+14h]
-                cmp     eax, dword ptr [DAT_00105344]
+                cmp     eax, dword ptr [g_screen_height]
                 jl      short L33842
-                mov     eax, dword ptr [DAT_00105344]
+                mov     eax, dword ptr [g_screen_height]
 L33842:         sub     eax, dword ptr [ebp+0ch]
                 mov     dword ptr [ebp-18h], eax
                 mov     dword ptr [ebp-4], 0
@@ -1760,7 +1760,7 @@ L33842:         sub     eax, dword ptr [ebp+0ch]
                 mov     dword ptr [ebp-10h], 0ffffffffh
                 mov     edi, dword ptr [ebp+0ch]
                 shl     edi, 2
-                add     edi, offset DAT_00150350
+                add     edi, offset g_screen_row_table
                 mov     dword ptr [ebp-1ch], edi
                 mov     edi, dword ptr [edi]
                 add     edi, dword ptr [ebp+8]
@@ -1958,7 +1958,7 @@ palette_get_upper_default:   push    ebp
                 mov_r   ebp, esp
                 push    esi
                 push    edi
-                mov     esi, offset DAT_00104ff8
+                mov     esi, offset g_palette_mono_default
                 mov     edi, dword ptr [ebp+8]
                 mov     eax, 180h
                 add_r   esi, eax
@@ -1977,10 +1977,10 @@ screen_remap_colors:   push    ebp
                 push    esi
                 push    edi
                 mov     esi, dword ptr [ebp+8]
-                mov     edi, dword ptr [PTR_DAT_0010534c]
+                mov     edi, dword ptr [g_frame_buffer]
                 xor_r   ebx, ebx
-                mov     edx, dword ptr [DAT_00105344]
-L33ac8:         mov     ecx, dword ptr [DAT_00105340]
+                mov     edx, dword ptr [g_screen_height]
+L33ac8:         mov     ecx, dword ptr [g_screen_width]
 L33ace:         mov     bl, byte ptr [edi]
                 mov     al, byte ptr [ebx+esi]
                 mov     byte ptr [edi], al
@@ -1997,7 +1997,7 @@ L33ace:         mov     bl, byte ptr [edi]
 palette_write_mono_default:   push    ebx
                 push    esi
                 push    edi
-                mov     esi, offset DAT_00104ff8
+                mov     esi, offset g_palette_mono_default
                 mov     ebx, 80h
                 mov     ecx, 10h
                 call    palette_write
@@ -2015,7 +2015,7 @@ palette_write_queue: push    ebp
                 movzx   ebx, byte ptr [esi]
                 inc     esi
                 call    vga_wait_retrace
-                mov     dword ptr [DAT_00151358], 1
+                mov     dword ptr [g_display_busy], 1
 L33b15:         lodsb
                 mov_r8  ah, al
                 lodsb
@@ -2029,7 +2029,7 @@ L33b20:         outsb
                 jne     short L33b20
                 dec     ebx
                 jne     short L33b15
-                mov     dword ptr [DAT_00151358], 0
+                mov     dword ptr [g_display_busy], 0
                 pop     esi
                 pop     ebx
                 leave
@@ -2042,7 +2042,7 @@ palette_write_registers: movzx   edx, bx
                 add_r   esi, edx
                 movzx   ecx, cx
                 call    vga_wait_retrace
-                mov     dword ptr [DAT_00151358], 1
+                mov     dword ptr [g_display_busy], 1
                 mov_r16 ax, bx
                 mov     dx, 3c8h
                 out     dx, al
@@ -2054,7 +2054,7 @@ L33b5f:         lodsb
                 lodsb
                 out     dx, al
                 loop    L33b5f
-                mov     dword ptr [DAT_00151358], 0
+                mov     dword ptr [g_display_busy], 0
                 ret
 
 ;; vga_wait_retrace  (DOS VA 0x33b72, 23 bytes)
@@ -2097,8 +2097,8 @@ palette_write_bios:   pushad
 
 ;; screen_set_high_bits  (DOS VA 0x33bbb, 31 bytes)
 screen_set_high_bits:   push    edi
-                mov     ecx, dword ptr [DAT_00105348]
-                mov     edi, dword ptr [PTR_DAT_0010534c]
+                mov     ecx, dword ptr [g_screen_page_size]
+                mov     edi, dword ptr [g_frame_buffer]
                 sar     ecx, 2
                 mov     eax, 80808080h
 L33bd0:         or      dword ptr [edi], eax
@@ -2134,7 +2134,7 @@ palette_write_from:   push    ebp
                 mov     ecx, dword ptr [ebp+0ch]
                 mov     eax, dword ptr [ebp+10h]
                 call    vga_wait_retrace
-                mov     dword ptr [DAT_00151358], 1
+                mov     dword ptr [g_display_busy], 1
                 mov     dx, 3c8h
                 out     dx, al
                 inc     dx
@@ -2145,7 +2145,7 @@ L33c1a:         lodsb
                 lodsb
                 out     dx, al
                 loop    L33c1a
-                mov     dword ptr [DAT_00151358], 0
+                mov     dword ptr [g_display_busy], 0
                 pop     esi
                 pop     eax
                 pop     ebx
@@ -2176,13 +2176,13 @@ screen_pack_second_page:   push    ebp
                 push    edi
                 mov     edi, dword ptr [ebp+8]
                 xor_r   eax, eax
-                mov     esi, dword ptr [PTR_DAT_0010534c]
-                mov     edx, dword ptr [DAT_00105344]
-L33c63:         mov     ecx, dword ptr [DAT_00105340]
+                mov     esi, dword ptr [g_frame_buffer]
+                mov     edx, dword ptr [g_screen_height]
+L33c63:         mov     ecx, dword ptr [g_screen_width]
                 xor_r   ebx, ebx
-L33c6b:         add     esi, dword ptr [DAT_00105348]
+L33c6b:         add     esi, dword ptr [g_screen_page_size]
                 mov     bl, byte ptr [esi]
-                sub     esi, dword ptr [DAT_00105348]
+                sub     esi, dword ptr [g_screen_page_size]
                 mov     al, byte ptr [ebx+edi]
                 shl     al, 4
                 and     byte ptr [esi], 0fh
@@ -2200,8 +2200,8 @@ L33c6b:         add     esi, dword ptr [DAT_00105348]
 
 ;; screen_mask_high_nibbles  (DOS VA 0x33c90, 38 bytes)
 screen_mask_high_nibbles:   push    edi
-                mov     ecx, dword ptr [DAT_00105348]
-                mov     edi, dword ptr [PTR_DAT_0010534c]
+                mov     ecx, dword ptr [g_screen_page_size]
+                mov     edi, dword ptr [g_frame_buffer]
                 sar     ecx, 2
                 mov     eax, 0f0f0f0f0h
                 mov     edx, 8080808h
@@ -2215,8 +2215,8 @@ L33caa:         and     dword ptr [edi], eax
 
 ;; screen_shift_high_nibbles  (DOS VA 0x33cb6, 38 bytes)
 screen_shift_high_nibbles:   push    edi
-                mov     ecx, dword ptr [DAT_00105348]
-                mov     edi, dword ptr [PTR_DAT_0010534c]
+                mov     ecx, dword ptr [g_screen_page_size]
+                mov     edi, dword ptr [g_frame_buffer]
                 sar     ecx, 2
                 mov     edx, 80808080h
 L33ccb:         mov     eax, dword ptr [edi]
@@ -2265,8 +2265,8 @@ screen_set_text_colors: push    ebp
                 mov     ax, word ptr [ebp+8]
                 mov     bx, word ptr [ebp+0ch]
                 mov_r8  ah, bl
-                mov     byte ptr [DAT_0010532c], al
-                mov     byte ptr [DAT_0010532d], ah
+                mov     byte ptr [g_text_color], al
+                mov     byte ptr [g_text_shadow_color], ah
                 pop     ebx
                 pop     ebp
                 ret
@@ -2278,9 +2278,9 @@ text_pixel_width:   push    ebp
                 push    ebx
                 push    esi
                 push    edi
-                mov     edi, dword ptr [DAT_001052f8]
+                mov     edi, dword ptr [g_current_font]
                 mov     bx, word ptr [edi+4]
-                mov     word ptr [DAT_0010533c], bx
+                mov     word ptr [g_font_char_size], bx
                 mov     dh, byte ptr [edi+2]
                 add     edi, 9
                 mov     cx, word ptr [ebp+0ch]
@@ -2294,7 +2294,7 @@ L33d5d:         xor_r   eax, eax
                 or_r8   al, al
                 je      short L33d7b
                 sub_r8  al, dh
-                imul    ax, word ptr [DAT_0010533c]
+                imul    ax, word ptr [g_font_char_size]
                 add_r   edi, eax
                 add     bl, byte ptr [edi]
                 adc     bh, 0
@@ -2310,26 +2310,26 @@ L33d7b:         mov_r   eax, ebx
                 db      0ebh,0
 
 ;; screen_save_text_state  (DOS VA 0x33d84, 43 bytes)
-screen_save_text_state: mov     eax, dword ptr [DAT_001052f8]
-                mov     dword ptr [DAT_00105324], eax
-                movzx   eax, byte ptr [DAT_0010532e]
-                mov     byte ptr [DAT_00105330], al
-                mov     al, byte ptr [DAT_0010532c]
-                mov     byte ptr [DAT_00105331], al
-                mov     al, byte ptr [DAT_0010532d]
-                mov     byte ptr [DAT_00105332], al
+screen_save_text_state: mov     eax, dword ptr [g_current_font]
+                mov     dword ptr [g_font_saved], eax
+                movzx   eax, byte ptr [g_text_style_flags]
+                mov     byte ptr [g_text_saved_style_flags], al
+                mov     al, byte ptr [g_text_color]
+                mov     byte ptr [g_text_saved_color], al
+                mov     al, byte ptr [g_text_shadow_color]
+                mov     byte ptr [g_text_saved_shadow_color], al
                 ret
                 db      0ebh,0
 
 ;; screen_restore_text_state  (DOS VA 0x33db1, 43 bytes)
-screen_restore_text_state: mov     eax, dword ptr [DAT_00105324]
-                mov     dword ptr [DAT_001052f8], eax
-                movzx   eax, byte ptr [DAT_00105330]
-                mov     byte ptr [DAT_0010532e], al
-                mov     al, byte ptr [DAT_00105331]
-                mov     byte ptr [DAT_0010532c], al
-                mov     al, byte ptr [DAT_00105332]
-                mov     byte ptr [DAT_0010532d], al
+screen_restore_text_state: mov     eax, dword ptr [g_font_saved]
+                mov     dword ptr [g_current_font], eax
+                movzx   eax, byte ptr [g_text_saved_style_flags]
+                mov     byte ptr [g_text_style_flags], al
+                mov     al, byte ptr [g_text_saved_color]
+                mov     byte ptr [g_text_color], al
+                mov     al, byte ptr [g_text_saved_shadow_color]
+                mov     byte ptr [g_text_shadow_color], al
                 ret
                 db      0ebh,0
 
@@ -2338,11 +2338,11 @@ screen_select_font: push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 mov     bx, word ptr [ebp+8]
-                mov     byte ptr [DAT_0010532e], bh
+                mov     byte ptr [g_text_style_flags], bh
                 and     ebx, 3fffh
                 shl     bx, 2
-                mov     eax, dword ptr [ebx+DAT_001052fc]
-                mov     dword ptr [DAT_001052f8], eax
+                mov     eax, dword ptr [ebx+g_font_table]
+                mov     dword ptr [g_current_font], eax
                 pop     ebx
                 pop     ebp
                 ret
@@ -2360,17 +2360,17 @@ screen_draw_text: push    ebp
                 mov     edi, dword ptr [ebp+0ch]
                 mov     esi, dword ptr [ebp+10h]
                 push    ebp
-                test    byte ptr [DAT_0010532e], 0c0h
+                test    byte ptr [g_text_style_flags], 0c0h
                 je      short L33e50
                 push    ebx
                 push    esi
                 push    edi
                 inc     ebx
-                test    byte ptr [DAT_0010532e], 40h
+                test    byte ptr [g_text_style_flags], 40h
                 je      short L33e2d
                 inc     edi
-L33e2d:         mov     al, byte ptr [DAT_0010532d]
-                mov     ebp, dword ptr [DAT_001052f8]
+L33e2d:         mov     al, byte ptr [g_text_shadow_color]
+                mov     ebp, dword ptr [g_current_font]
                 mov     ah, byte ptr ds:[ebp+7]
                 test    ah, 1
                 je      short L33e48
@@ -2380,8 +2380,8 @@ L33e48:         call    text_draw_chars
 L33e4d:         pop     edi
                 pop     esi
                 pop     ebx
-L33e50:         mov     ebp, dword ptr [DAT_001052f8]
-                mov     al, byte ptr [DAT_0010532c]
+L33e50:         mov     ebp, dword ptr [g_current_font]
+                mov     al, byte ptr [g_text_color]
                 mov     ah, byte ptr ds:[ebp+7]
                 test    ah, 1
                 je      short L33e6b
@@ -2400,17 +2400,17 @@ text_draw_clipped: push    ebp
                 push    ebx
                 push    esi
                 push    edi
-                mov     byte ptr [DAT_0010532f], al
+                mov     byte ptr [g_text_draw_color], al
                 mov     ax, ds
                 db      66h,8eh,0c0h   ; mov es, ax
                 mov     edx, dword ptr es:[ebp]
-                mov     dword ptr [DAT_00105338], edx
+                mov     dword ptr [g_font_header], edx
                 mov     edx, dword ptr es:[ebp+4]
-                mov     dword ptr [DAT_0010533c], edx
+                mov     dword ptr [g_font_char_size], edx
                 mov     ah, byte ptr es:[ebp+8]
-                mov     byte ptr [DAT_00105334], ah
+                mov     byte ptr [g_font_char_stride], ah
                 add     ebp, 9
-                mov     edi, dword ptr [edi*4+DAT_00150350]
+                mov     edi, dword ptr [edi*4+g_screen_row_table]
 L33ead:         lodsb
                 or_r8   al, al
                 jne     short L33eb7
@@ -2418,41 +2418,41 @@ L33ead:         lodsb
 L33eb7:         cmp     al, 0ffh
                 je      short L33ead
                 sub_r8  ah, ah
-                sub     al, byte ptr [DAT_0010533a]
+                sub     al, byte ptr [g_font_first_char]
                 jb      short L33ead
                 push    esi
                 push    edi
-                mul     word ptr [DAT_0010533c]
+                mul     word ptr [g_font_char_size]
                 movzx   esi, ax
                 add_r   esi, ebp
                 sub_r8  ch, ch
                 mov     cl, byte ptr [esi]
-                mov     byte ptr [DAT_00105336], cl
-                cmp     ch, byte ptr [DAT_0010533e]
+                mov     byte ptr [g_text_char_width_raw], cl
+                cmp     ch, byte ptr [g_font_max_width]
                 je      short L33eeb
-                mov     cl, byte ptr [DAT_0010533e]
-L33eeb:         mov     word ptr [DAT_00105328], bx
+                mov     cl, byte ptr [g_font_max_width]
+L33eeb:         mov     word ptr [g_text_char_x], bx
                 add_r16 bx, cx
                 push    ebx
                 inc     esi
                 xor_r   eax, eax
-                mov     byte ptr [DAT_00105335], cl
-                mov     cl, byte ptr [DAT_00105339]
-                mov     ah, byte ptr [DAT_0010532f]
+                mov     byte ptr [g_text_char_width], cl
+                mov     cl, byte ptr [g_font_height]
+                mov     ah, byte ptr [g_text_draw_color]
 L33f0b:         push    edi
                 push    ecx
-                mov     cl, byte ptr [DAT_00105338]
-                mov     bx, word ptr [DAT_00105328]
+                mov     cl, byte ptr [g_font_header]
+                mov     bx, word ptr [g_text_char_x]
 L33f1a:         push    ecx
-                mov     al, byte ptr [DAT_00105335]
+                mov     al, byte ptr [g_text_char_width]
 L33f20:         mov     ah, byte ptr [esi]
                 mov     byte ptr es:[edi+ebx], ah
                 inc     bx
                 inc     esi
                 dec     al
                 jne     short L33f20
-                mov     al, byte ptr [DAT_00105334]
-                sub     al, byte ptr [DAT_00105335]
+                mov     al, byte ptr [g_font_char_stride]
+                sub     al, byte ptr [g_text_char_width]
                 je      short L33f41
 L33f3a:         inc     bx
                 inc     esi
@@ -2463,8 +2463,8 @@ L33f41:         pop     ecx
                 jne     short L33f1a
                 pop     ecx
                 pop     edi
-                add     edi, dword ptr [DAT_00105340]
-                mov     eax, dword ptr [PTR_DAT_0010534c]
+                add     edi, dword ptr [g_screen_width]
+                mov     eax, dword ptr [g_frame_buffer]
                 add     eax, 4b000h
                 cmp_r   edi, eax
                 jge     short L33f60
@@ -2485,15 +2485,15 @@ text_draw_chars: push    ebp
                 push    ebx
                 push    esi
                 push    edi
-                mov     byte ptr [DAT_0010532f], al
+                mov     byte ptr [g_text_draw_color], al
                 mov     ax, ds
                 db      66h,8eh,0c0h   ; mov es, ax
                 mov     edx, dword ptr es:[ebp]
-                mov     dword ptr [DAT_00105338], edx
+                mov     dword ptr [g_font_header], edx
                 mov     edx, dword ptr es:[ebp+4]
-                mov     dword ptr [DAT_0010533c], edx
+                mov     dword ptr [g_font_char_size], edx
                 add     ebp, 9
-                mov     edi, dword ptr [edi*4+DAT_00150350]
+                mov     edi, dword ptr [edi*4+g_screen_row_table]
 L33f9a:         lodsb
                 or_r8   al, al
                 jne     short L33fa4
@@ -2501,7 +2501,7 @@ L33f9a:         lodsb
 L33fa4:         cmp     al, 0ffh
                 je      short L33f9a
                 sub_r8  ah, ah
-                sub     al, byte ptr [DAT_0010533a]
+                sub     al, byte ptr [g_font_first_char]
                 jge     short L33fbc
                 cbw
                 neg     ax
@@ -2509,24 +2509,24 @@ L33fa4:         cmp     al, 0ffh
                 jmp     short L33f9a
 L33fbc:         push    esi
                 push    edi
-                mul     word ptr [DAT_0010533c]
+                mul     word ptr [g_font_char_size]
                 movzx   esi, ax
                 add_r   esi, ebp
                 sub_r8  ch, ch
                 mov     cl, byte ptr [esi]
-                cmp     ch, byte ptr [DAT_0010533e]
+                cmp     ch, byte ptr [g_font_max_width]
                 je      short L33fdc
-                mov     cl, byte ptr [DAT_0010533e]
-L33fdc:         mov     word ptr [DAT_00105328], bx
+                mov     cl, byte ptr [g_font_max_width]
+L33fdc:         mov     word ptr [g_text_char_x], bx
                 add_r16 bx, cx
                 push    ebx
                 inc     esi
-                mov     cl, byte ptr [DAT_00105339]
-                mov     ah, byte ptr [DAT_0010532f]
+                mov     cl, byte ptr [g_font_height]
+                mov     ah, byte ptr [g_text_draw_color]
 L33ff4:         push    edi
                 push    ecx
-                mov     cl, byte ptr [DAT_00105338]
-                mov     bx, word ptr [DAT_00105328]
+                mov     cl, byte ptr [g_font_header]
+                mov     bx, word ptr [g_text_char_x]
 L34003:         push    ecx
                 mov     cl, byte ptr [esi]
                 or_r8   cl, cl
@@ -2547,7 +2547,7 @@ L34022:         inc     esi
                 jne     short L34003
                 pop     ecx
                 pop     edi
-                add     edi, dword ptr [DAT_00105340]
+                add     edi, dword ptr [g_screen_width]
                 dec     cx
                 jne     short L33ff4
                 pop     ebx
@@ -2562,7 +2562,7 @@ L3403c:         pop     edi
 
 ;; font_height  (DOS VA 0x34041, 14 bytes)
 font_height:   push    edi
-                mov     edi, dword ptr [DAT_001052f8]
+                mov     edi, dword ptr [g_current_font]
                 xor_r   eax, eax
                 mov     al, byte ptr [edi+1]
                 pop     edi
@@ -2575,7 +2575,7 @@ screen_xor_frame: push    ebp
                 push    ebx
                 push    esi
                 push    edi
-                mov     dword ptr [DAT_00151358], 1
+                mov     dword ptr [g_display_busy], 1
                 mov     eax, dword ptr [ebp+8]
                 mov     ebx, dword ptr [ebp+0ch]
                 inc     ebx
@@ -2604,7 +2604,7 @@ L34099:         mov     eax, dword ptr [ebp+10h]
                 sub_r   ecx, eax
                 jg      short L340ac
                 call    vesa_invert_hline
-L340ac:         mov     dword ptr [DAT_00151358], 0
+L340ac:         mov     dword ptr [g_display_busy], 0
                 pop     edi
                 pop     esi
                 pop     ebx
@@ -2618,18 +2618,18 @@ vesa_invert_hline: or_r    ecx, ecx
                 sub_r   eax, ecx
 L340c3:         inc     ecx
                 jle     L341b4
-                push    dword ptr [DAT_00157436]
+                push    dword ptr [g_vesa_bank]
                 mov_r   esi, ebx
                 mov_r   edi, eax
-                add     edi, dword ptr [esi*4+DAT_00157484]
-                mov     edx, dword ptr [esi*4+DAT_00157c04]
+                add     edi, dword ptr [esi*4+g_vesa_row_address]
+                mov     edx, dword ptr [esi*4+g_vesa_row_bank]
                 or_r16  dx, dx
                 jge     L3416d
                 and     edx, 7fffh
                 cmp     edi, 0b0000h
                 jl      short L34107
                 sub     edi, 10000h
-                add     edx, dword ptr [DAT_0015743a]
+                add     edx, dword ptr [g_vesa_bank_step]
                 jmp     short L3416d
 L34107:         mov     esi, 0b0000h
                 sub_r   esi, edi
@@ -2638,13 +2638,13 @@ L34107:         mov     esi, 0b0000h
                 xchg    ecx, esi
                 sub_r   esi, ecx
 L34116:         mov     ax, VBE_WINDOW_CONTROL
-                mov     bx, word ptr [DAT_00157448]
+                mov     bx, word ptr [g_vesa_write_window]
                 push    edx
-                mov     dword ptr [DAT_00157436], edx
+                mov     dword ptr [g_vesa_bank], edx
                 int     10h
-                mov     edx, dword ptr [DAT_00157436]
+                mov     edx, dword ptr [g_vesa_bank]
                 mov     ax, VBE_WINDOW_CONTROL
-                mov     bx, word ptr [DAT_0015744c]
+                mov     bx, word ptr [g_vesa_read_window]
                 int     10h
                 mov_r   edx, ecx
                 shr     ecx, 2
@@ -2660,19 +2660,19 @@ L34152:         not     byte ptr [edi]
                 loop    L34152
 L34157:         mov     edi, 0a0000h
                 pop     edx
-                add     edx, dword ptr [DAT_0015743a]
+                add     edx, dword ptr [g_vesa_bank_step]
                 or_r    esi, esi
                 je      short L341ad
                 mov_r   ecx, esi
                 xor_r   esi, esi
                 jmp     short L34116
 L3416d:         mov     ax, VBE_WINDOW_CONTROL
-                mov     bx, word ptr [DAT_00157448]
-                mov     dword ptr [DAT_00157436], edx
+                mov     bx, word ptr [g_vesa_write_window]
+                mov     dword ptr [g_vesa_bank], edx
                 int     10h
-                mov     edx, dword ptr [DAT_00157436]
+                mov     edx, dword ptr [g_vesa_bank]
                 mov     ax, VBE_WINDOW_CONTROL
-                mov     bx, word ptr [DAT_0015744c]
+                mov     bx, word ptr [g_vesa_read_window]
                 int     10h
                 mov_r   edx, ecx
                 shr     ecx, 2
@@ -2687,7 +2687,7 @@ L341a8:         not     byte ptr [edi]
                 inc     edi
                 loop    L341a8
 L341ad:         pop     edx
-                call    dword ptr [PTR_FUN_00157426]
+                call    dword ptr [g_display_driver_set_bank]
 L341b4:         ret
 
 ;; vesa_invert_vline  (DOS VA 0x341b5, 139 bytes)
@@ -2698,61 +2698,61 @@ vesa_invert_vline: or_r    ecx, ecx
 L341bd:         inc     ecx
                 jle     short L3423f
                 push    ebp
-                push    dword ptr [DAT_00157436]
-                mov     dword ptr [DAT_00157436], 0ffffffffh
+                push    dword ptr [g_vesa_bank]
+                mov     dword ptr [g_vesa_bank], 0ffffffffh
                 mov_r   esi, ebx
                 mov_r   ebp, eax
 L341d5:         mov_r   edi, ebp
-                add     edi, dword ptr [esi*4+DAT_00157484]
-                mov     edx, dword ptr [esi*4+DAT_00157c04]
+                add     edi, dword ptr [esi*4+g_vesa_row_address]
+                mov     edx, dword ptr [esi*4+g_vesa_row_bank]
                 or_r16  dx, dx
                 jge     short L34204
                 and     edx, 7fffh
                 cmp     edi, 0b0000h
                 jl      short L34204
                 sub     edi, 10000h
-                add     edx, dword ptr [DAT_0015743a]
-L34204:         cmp     edx, dword ptr [DAT_00157436]
+                add     edx, dword ptr [g_vesa_bank_step]
+L34204:         cmp     edx, dword ptr [g_vesa_bank]
                 je      short L34232
-                mov     dword ptr [DAT_00157436], edx
+                mov     dword ptr [g_vesa_bank], edx
                 mov     ax, VBE_WINDOW_CONTROL
-                mov     bx, word ptr [DAT_00157448]
+                mov     bx, word ptr [g_vesa_write_window]
                 int     10h
-                mov     edx, dword ptr [DAT_00157436]
+                mov     edx, dword ptr [g_vesa_bank]
                 mov     ax, VBE_WINDOW_CONTROL
-                mov     bx, word ptr [DAT_0015744c]
+                mov     bx, word ptr [g_vesa_read_window]
                 int     10h
 L34232:         not     byte ptr [edi]
                 inc     esi
                 loop    L341d5
                 pop     edx
-                call    dword ptr [PTR_FUN_00157426]
+                call    dword ptr [g_display_driver_set_bank]
                 pop     ebp
 L3423f:         ret
 
 ;; display_init  (DOS VA 0x34240, 155 bytes)
 display_init: push    ebx
-                call    dword ptr [PTR_FUN_00157416]
+                call    dword ptr [g_display_driver_detect]
                 jae     short L34250
                 mov     eax, 0ffffffffh
                 pop     ebx
                 ret
-L34250:         mov     dword ptr [DAT_00105340], eax
-                mov     dword ptr [DAT_00105344], edx
+L34250:         mov     dword ptr [g_screen_width], eax
+                mov     dword ptr [g_screen_height], edx
                 mul     edx
-                mov     dword ptr [DAT_00105348], eax
-                mov     eax, dword ptr [PTR_DAT_0010534c]
+                mov     dword ptr [g_screen_page_size], eax
+                mov     eax, dword ptr [g_frame_buffer]
                 xor_r   ebx, ebx
-                mov     ecx, dword ptr [DAT_00105344]
-L3426f:         mov     dword ptr [ebx*4+DAT_00150350], eax
-                add     eax, dword ptr [DAT_00105340]
-                mov     dword ptr [ebx*4+DAT_00151380], 0ffffh
-                mov     dword ptr [ebx*4+DAT_00152380], 0
+                mov     ecx, dword ptr [g_screen_height]
+L3426f:         mov     dword ptr [ebx*4+g_screen_row_table], eax
+                add     eax, dword ptr [g_screen_width]
+                mov     dword ptr [ebx*4+g_dirty_row_left], 0ffffh
+                mov     dword ptr [ebx*4+g_dirty_row_right], 0
                 inc     ebx
                 loop    L3426f
-                call    dword ptr [PTR_FUN_0015741e]
+                call    dword ptr [g_display_driver_set_mode]
                 jae     short L342aa
-                call    dword ptr [PTR_FUN_0015741a]
+                call    dword ptr [g_display_driver_free]
                 mov     eax, 0ffffffffh
                 pop     ebx
                 ret
@@ -2761,22 +2761,22 @@ L342aa:         push    433h
                 call    lock_code_region
                 add     esp, 8
                 push    532a8h
-                push    offset DAT_00105340
+                push    offset g_screen_width
                 call    lock_data_region
                 add     esp, 8
                 xor_r   eax, eax
                 not     eax
-                mov     dword ptr [DAT_001594e8], eax
+                mov     dword ptr [g_display_original_mode], eax
                 xor_r   eax, eax
                 pop     ebx
                 ret
 
 ;; display_shutdown  (DOS VA 0x342db, 69 bytes)
-display_shutdown: mov     eax, dword ptr [DAT_001594e8]
+display_shutdown: mov     eax, dword ptr [g_display_original_mode]
                 or_r    eax, eax
                 je      short L3431d
                 push    532a8h
-                push    offset DAT_00105340
+                push    offset g_screen_width
                 call    unlock_data_region
                 add     esp, 8
                 push    433h
@@ -2785,7 +2785,7 @@ display_shutdown: mov     eax, dword ptr [DAT_001594e8]
                 add     esp, 8
                 mov     ax, 3
                 int     10h
-                call    dword ptr [PTR_FUN_0015741a]
+                call    dword ptr [g_display_driver_free]
                 jae     short L3431d
                 mov     eax, 0ffffffffh
                 pop     ebx
@@ -2799,7 +2799,7 @@ display_set_movie_mode: push    ebp
                 push    ebx
                 push    edi
                 mov     eax, dword ptr [ebp+8]
-                jmp     dword ptr [eax*4+PTR_FUN_001594ec]
+                jmp     dword ptr [eax*4+g_display_movie_modes]
 
 ;; display_mode_320x200x256  (DOS VA 0x3432f, 16 bytes)
 display_mode_320x200x256: mov     ax, 13h
@@ -2839,25 +2839,25 @@ L34367:         mov     eax, VBE_SET_MODE
                 pop     cx
                 cmp     ax, VBE_SUCCESS
                 jne     short L343db
-                cmp     word ptr [DAT_00157446], 0
+                cmp     word ptr [g_vesa_dos_selector], 0
                 je      short L343db
-                mov     dword ptr [DAT_0015746a], VBE_GET_MODE_INFO
+                mov     dword ptr [g_vesa_real_regs_eax], VBE_GET_MODE_INFO
                 xor_r   eax, eax
-                mov     dword ptr [DAT_0015744e], eax
-                mov     word ptr [DAT_0015747e], ax
-                mov     word ptr [DAT_0015747c], ax
+                mov     dword ptr [g_vesa_real_regs], eax
+                mov     word ptr [g_vesa_real_regs_ss], ax
+                mov     word ptr [g_vesa_real_regs_sp], ax
                 and     ecx, 0ffffh
-                mov     dword ptr [DAT_00157466], ecx
-                mov     edi, offset DAT_0015744e
+                mov     dword ptr [g_vesa_real_regs_ecx], ecx
+                mov     edi, offset g_vesa_real_regs
                 mov     ax, 300h
                 mov     bx, 10h
                 xor_r   ecx, ecx
                 int     31h
-                mov     eax, dword ptr [DAT_0015746a]
+                mov     eax, dword ptr [g_vesa_real_regs_eax]
                 cmp     ax, VBE_SUCCESS
                 jne     short L343db
                 push    es
-                mov     es, word ptr [DAT_00157446]
+                mov     es, word ptr [g_vesa_dos_selector]
                 mov     edi, VBE_BYTES_PER_SCAN_LINE
                 movzx   eax, word ptr es:[edi]
                 pop     es
@@ -2871,7 +2871,7 @@ L343e3:         pop     edi
                 ret
 
 ;; display_restore_mode  (DOS VA 0x343e7, 7 bytes)
-display_restore_mode: call    dword ptr [PTR_FUN_0015741e]
+display_restore_mode: call    dword ptr [g_display_driver_set_mode]
                 ret
 
 ;; display_update  (DOS VA 0x343ee, 292 bytes)
@@ -2880,54 +2880,54 @@ display_update: push    es
                 push    ebx
                 push    esi
                 push    edi
-                mov     dword ptr [DAT_0015839c], 0
-                mov     dword ptr [DAT_00151358], 1
-                mov     eax, dword ptr [DAT_0015135c]
+                mov     dword ptr [g_cursor_moved], 0
+                mov     dword ptr [g_display_busy], 1
+                mov     eax, dword ptr [g_palette_fade]
                 or_r    eax, eax
                 jne     L34502
                 mov     ax, ds
                 db      66h,8eh,0c0h   ; mov es, ax
                 xor_r   ebx, ebx
-                mov     ecx, dword ptr [DAT_00105344]
+                mov     ecx, dword ptr [g_screen_height]
 L34422:         push    ecx
-                mov     eax, dword ptr [ebx*4+DAT_00151380]
-                mov     ecx, dword ptr [ebx*4+DAT_00152380]
+                mov     eax, dword ptr [ebx*4+g_dirty_row_left]
+                mov     ecx, dword ptr [ebx*4+g_dirty_row_right]
                 mov_r   edi, ecx
                 sub_r   ecx, eax
                 jg      short L34453
-                cmp     dword ptr [DAT_0015839c], 0
+                cmp     dword ptr [g_cursor_moved], 0
                 je      L344f9
                 call    cursor_erase_moved
                 call    cursor_redraw_moved
                 jmp     L344f9
-L34453:         mov     esi, dword ptr [ebx*4+DAT_00150350]
+L34453:         mov     esi, dword ptr [ebx*4+g_screen_row_table]
                 add_r   esi, eax
-                cmp     dword ptr [DAT_0015839c], 0
+                cmp     dword ptr [g_cursor_moved], 0
                 jne     short L344d3
-                cmp     dword ptr [DAT_00151354], 0
+                cmp     dword ptr [g_cursor_drawn], 0
                 je      short L34482
-                mov     edx, dword ptr [DAT_00151368]
+                mov     edx, dword ptr [g_cursor_draw_y]
                 cmp_r   ebx, edx
                 jl      short L34482
-                add     edx, dword ptr [DAT_00151370]
+                add     edx, dword ptr [g_cursor_draw_height]
                 cmp_r   ebx, edx
                 jl      short L3448a
-L34482:         call    dword ptr [PTR_FUN_00157422]
+L34482:         call    dword ptr [g_display_driver_copy_row]
                 jmp     short L344e3
-L3448a:         mov     edx, dword ptr [DAT_00151364]
+L3448a:         mov     edx, dword ptr [g_cursor_draw_x]
                 sub_r   edi, edx
                 jle     short L34482
                 sub_r   edx, eax
                 jl      short L344ac
                 xor_r   ebp, ebp
                 mov_r   edx, edi
-                cmp     edx, dword ptr [DAT_0015136c]
+                cmp     edx, dword ptr [g_cursor_draw_width]
                 jl      short L344c2
-                mov     edx, dword ptr [DAT_0015136c]
+                mov     edx, dword ptr [g_cursor_draw_width]
                 jmp     short L344c2
 L344ac:         neg     edx
                 mov_r   ebp, edx
-                sub     edx, dword ptr [DAT_0015136c]
+                sub     edx, dword ptr [g_cursor_draw_width]
                 jge     short L34482
                 neg     edx
                 sub_r   edi, ebp
@@ -2936,21 +2936,21 @@ L344ac:         neg     edx
                 mov_r   edx, edi
 L344c2:         push    ebp
                 push    edx
-                call    dword ptr [PTR_FUN_00157422]
+                call    dword ptr [g_display_driver_copy_row]
                 pop     edx
                 pop     ebp
                 call    cursor_draw_row
                 jmp     short L344e3
 L344d3:         call    cursor_erase_moved
-                call    dword ptr [PTR_FUN_00157422]
+                call    dword ptr [g_display_driver_copy_row]
                 call    cursor_redraw_moved
-L344e3:         mov     dword ptr [ebx*4+DAT_00151380], 0ffffh
-                mov     dword ptr [ebx*4+DAT_00152380], 0
+L344e3:         mov     dword ptr [ebx*4+g_dirty_row_left], 0ffffh
+                mov     dword ptr [ebx*4+g_dirty_row_right], 0
 L344f9:         inc     ebx
                 pop     ecx
                 dec     ecx
                 jne     L34422
-L34502:         mov     dword ptr [DAT_00151358], 0
+L34502:         mov     dword ptr [g_display_busy], 0
                 pop     edi
                 pop     esi
                 pop     ebx
@@ -2966,30 +2966,30 @@ cursor_draw_row: push    es
                 mov     ax, ds
                 db      66h,8eh,0c0h   ; mov es, ax
                 mov_r   eax, ebx
-                sub     eax, dword ptr [DAT_00151368]
+                sub     eax, dword ptr [g_cursor_draw_y]
                 jl      short L3457d
-                cmp     eax, dword ptr [DAT_00151370]
+                cmp     eax, dword ptr [g_cursor_draw_height]
                 jge     short L3457d
-                push    dword ptr [DAT_00157436]
-                mov     dword ptr [DAT_00157436], 0ffffffffh
-                mov     edi, offset DAT_00153380
+                push    dword ptr [g_vesa_bank]
+                mov     dword ptr [g_vesa_bank], 0ffffffffh
+                mov     edi, offset g_cursor_background
                 mov_r   ecx, eax
-                mov     esi, dword ptr [DAT_001583a8]
+                mov     esi, dword ptr [g_cursor_width]
                 imul    ecx, esi
                 add_r   edi, ecx
                 add_r   edi, ebp
-                mov     esi, dword ptr [DAT_001583a8]
+                mov     esi, dword ptr [g_cursor_width]
                 add_r   esi, esi
                 imul    esi, eax
-                add     esi, dword ptr [DAT_00151374]
+                add     esi, dword ptr [g_cursor_draw_image]
                 add_r   esi, ebp
-                mov     eax, dword ptr [DAT_00151364]
+                mov     eax, dword ptr [g_cursor_draw_x]
                 add_r   eax, ebp
                 add_r   esi, ebp
                 mov_r   ecx, edx
-                call    dword ptr [PTR_FUN_0015742e]
+                call    dword ptr [g_display_driver_cursor_row]
                 pop     edx
-                call    dword ptr [PTR_FUN_00157426]
+                call    dword ptr [g_display_driver_set_bank]
 L3457d:         pop     edi
                 pop     esi
                 pop     ebx
@@ -3006,12 +3006,12 @@ screen_mark_row_dirty:   push    ebp
                 mov     edx, dword ptr [ebp+10h]
                 add     edx, 4
                 and     dl, 0fch
-                cmp     eax, dword ptr [ebx*4+DAT_00151380]
+                cmp     eax, dword ptr [ebx*4+g_dirty_row_left]
                 jge     short L345a7
-                mov     dword ptr [ebx*4+DAT_00151380], eax
-L345a7:         cmp     edx, dword ptr [ebx*4+DAT_00152380]
+                mov     dword ptr [ebx*4+g_dirty_row_left], eax
+L345a7:         cmp     edx, dword ptr [ebx*4+g_dirty_row_right]
                 jle     short L345b7
-                mov     dword ptr [ebx*4+DAT_00152380], edx
+                mov     dword ptr [ebx*4+g_dirty_row_right], edx
 L345b7:         pop     ebx
                 pop     ebp
                 ret
@@ -3029,12 +3029,12 @@ screen_mark_dirty: push    ebp
                 mov     ecx, dword ptr [ebp+14h]
                 inc     ecx
                 sub_r   ecx, ebx
-L345d5:         cmp     eax, dword ptr [ebx*4+DAT_00151380]
+L345d5:         cmp     eax, dword ptr [ebx*4+g_dirty_row_left]
                 jge     short L345e5
-                mov     dword ptr [ebx*4+DAT_00151380], eax
-L345e5:         cmp     edx, dword ptr [ebx*4+DAT_00152380]
+                mov     dword ptr [ebx*4+g_dirty_row_left], eax
+L345e5:         cmp     edx, dword ptr [ebx*4+g_dirty_row_right]
                 jle     short L345f5
-                mov     dword ptr [ebx*4+DAT_00152380], edx
+                mov     dword ptr [ebx*4+g_dirty_row_right], edx
 L345f5:         add     ebx, 1
                 sub     ecx, 1
                 jne     short L345d5
@@ -3047,73 +3047,73 @@ cursor_draw: push    es
                 push    ebx
                 push    esi
                 push    edi
-                mov     eax, dword ptr [DAT_00151354]
+                mov     eax, dword ptr [g_cursor_drawn]
                 or_r    eax, eax
                 jne     L34721
-                push    dword ptr [DAT_00157436]
-                mov     dword ptr [DAT_00157436], 0ffffffffh
+                push    dword ptr [g_vesa_bank]
+                mov     dword ptr [g_vesa_bank], 0ffffffffh
                 mov     ax, ds
                 db      66h,8eh,0c0h   ; mov es, ax
-                mov     esi, dword ptr [PTR_DAT_001583b8]
-                mov     edi, offset DAT_00153380
+                mov     esi, dword ptr [g_cursor_shape]
+                mov     edi, offset g_cursor_background
                 xor_r   eax, eax
-                mov     dword ptr [DAT_00151378], eax
-                mov     dword ptr [DAT_0015137c], eax
-                mov     eax, dword ptr [DAT_001583a8]
-                mov     dword ptr [DAT_0015136c], eax
-                mov     eax, dword ptr [DAT_00158384]
-                sub     eax, dword ptr [DAT_001583b0]
+                mov     dword ptr [g_cursor_save_skip], eax
+                mov     dword ptr [g_cursor_image_skip], eax
+                mov     eax, dword ptr [g_cursor_width]
+                mov     dword ptr [g_cursor_draw_width], eax
+                mov     eax, dword ptr [g_mouse_x]
+                sub     eax, dword ptr [g_cursor_hotspot_x]
                 jge     short L3466f
                 neg     eax
-                sub     dword ptr [DAT_0015136c], eax
-                add     dword ptr [DAT_00151378], eax
+                sub     dword ptr [g_cursor_draw_width], eax
+                add     dword ptr [g_cursor_save_skip], eax
                 shl     eax, 1
-                add     dword ptr [DAT_0015137c], eax
+                add     dword ptr [g_cursor_image_skip], eax
                 add_r   esi, eax
                 xor_r   eax, eax
-L3466f:         mov     dword ptr [DAT_00151364], eax
-                add     eax, dword ptr [DAT_0015136c]
-                mov     edx, dword ptr [DAT_00105340]
+L3466f:         mov     dword ptr [g_cursor_draw_x], eax
+                add     eax, dword ptr [g_cursor_draw_width]
+                mov     edx, dword ptr [g_screen_width]
                 sub_r   eax, edx
                 jle     short L34698
-                sub     dword ptr [DAT_0015136c], eax
-                add     dword ptr [DAT_00151378], eax
+                sub     dword ptr [g_cursor_draw_width], eax
+                add     dword ptr [g_cursor_save_skip], eax
                 shl     eax, 1
-                add     dword ptr [DAT_0015137c], eax
-L34698:         mov     eax, dword ptr [DAT_001583ac]
-                mov     dword ptr [DAT_00151370], eax
-                mov     eax, dword ptr [DAT_00158388]
-                sub     eax, dword ptr [DAT_001583b4]
+                add     dword ptr [g_cursor_image_skip], eax
+L34698:         mov     eax, dword ptr [g_cursor_height]
+                mov     dword ptr [g_cursor_draw_height], eax
+                mov     eax, dword ptr [g_mouse_y]
+                sub     eax, dword ptr [g_cursor_hotspot_y]
                 jge     short L346c3
                 neg     eax
-                sub     dword ptr [DAT_00151370], eax
-                mul     dword ptr [DAT_001583a8]
+                sub     dword ptr [g_cursor_draw_height], eax
+                mul     dword ptr [g_cursor_width]
                 shl     eax, 1
                 add_r   esi, eax
                 xor_r   eax, eax
-L346c3:         mov     dword ptr [DAT_00151368], eax
-                add     eax, dword ptr [DAT_00151370]
-                mov     edx, dword ptr [DAT_00105344]
+L346c3:         mov     dword ptr [g_cursor_draw_y], eax
+                add     eax, dword ptr [g_cursor_draw_height]
+                mov     edx, dword ptr [g_screen_height]
                 sub_r   eax, edx
                 jle     short L346de
-                sub     dword ptr [DAT_00151370], eax
-L346de:         mov     dword ptr [DAT_00151374], esi
-                mov     ebx, dword ptr [DAT_00151368]
-                mov     ecx, dword ptr [DAT_00151370]
+                sub     dword ptr [g_cursor_draw_height], eax
+L346de:         mov     dword ptr [g_cursor_draw_image], esi
+                mov     ebx, dword ptr [g_cursor_draw_y]
+                mov     ecx, dword ptr [g_cursor_draw_height]
 L346f0:         push    ecx
                 push    ebx
-                mov     eax, dword ptr [DAT_00151364]
-                mov     ecx, dword ptr [DAT_0015136c]
-                call    dword ptr [PTR_FUN_0015742e]
-                add     edi, dword ptr [DAT_00151378]
-                add     esi, dword ptr [DAT_0015137c]
+                mov     eax, dword ptr [g_cursor_draw_x]
+                mov     ecx, dword ptr [g_cursor_draw_width]
+                call    dword ptr [g_display_driver_cursor_row]
+                add     edi, dword ptr [g_cursor_save_skip]
+                add     esi, dword ptr [g_cursor_image_skip]
                 pop     ebx
                 inc     ebx
                 pop     ecx
                 loop    L346f0
                 pop     edx
-                call    dword ptr [PTR_FUN_00157426]
-                inc     dword ptr [DAT_00151354]
+                call    dword ptr [g_display_driver_set_bank]
+                inc     dword ptr [g_cursor_drawn]
 L34721:         pop     edi
                 pop     esi
                 pop     ebx
@@ -3125,28 +3125,28 @@ cursor_erase: push    es
                 push    ebx
                 push    esi
                 push    edi
-                mov     eax, dword ptr [DAT_00151354]
+                mov     eax, dword ptr [g_cursor_drawn]
                 or_r    eax, eax
                 je      short L34784
                 xor_r   eax, eax
-                mov     dword ptr [DAT_00151354], eax
-                push    dword ptr [DAT_00157436]
-                mov     dword ptr [DAT_00157436], 0ffffffffh
+                mov     dword ptr [g_cursor_drawn], eax
+                push    dword ptr [g_vesa_bank]
+                mov     dword ptr [g_vesa_bank], 0ffffffffh
                 mov     ax, ds
                 db      66h,8eh,0c0h   ; mov es, ax
-                mov     esi, offset DAT_00153380
-                mov     ebx, dword ptr [DAT_00151368]
-                mov     ecx, dword ptr [DAT_00151370]
+                mov     esi, offset g_cursor_background
+                mov     ebx, dword ptr [g_cursor_draw_y]
+                mov     ecx, dword ptr [g_cursor_draw_height]
 L34761:         push    ecx
-                mov     eax, dword ptr [DAT_00151364]
-                mov     ecx, dword ptr [DAT_0015136c]
-                call    dword ptr [PTR_FUN_00157432]
-                add     esi, dword ptr [DAT_00151378]
+                mov     eax, dword ptr [g_cursor_draw_x]
+                mov     ecx, dword ptr [g_cursor_draw_width]
+                call    dword ptr [g_display_driver_restore_row]
+                add     esi, dword ptr [g_cursor_save_skip]
                 inc     ebx
                 pop     ecx
                 loop    L34761
                 pop     edx
-                call    dword ptr [PTR_FUN_00157426]
+                call    dword ptr [g_display_driver_set_bank]
 L34784:         pop     edi
                 pop     esi
                 pop     ebx
@@ -3154,8 +3154,8 @@ L34784:         pop     edi
                 ret
 
 ;; vesa_draw_cursor_row  (DOS VA 0x34789, 196 bytes)
-vesa_draw_cursor_row: add     eax, dword ptr [ebx*4+DAT_00157484]
-                mov     edx, dword ptr [ebx*4+DAT_00157c04]
+vesa_draw_cursor_row: add     eax, dword ptr [ebx*4+g_vesa_row_address]
+                mov     edx, dword ptr [ebx*4+g_vesa_row_bank]
                 mov_r   ebx, edi
                 mov_r   edi, eax
                 test    edx, 8000h
@@ -3163,21 +3163,21 @@ vesa_draw_cursor_row: add     eax, dword ptr [ebx*4+DAT_00157484]
                 and     edx, 7fffh
                 cmp     edi, 0b0000h
                 jge     short L347ff
-                cmp     edx, dword ptr [DAT_00157436]
+                cmp     edx, dword ptr [g_vesa_bank]
                 je      short L347df
                 push    ebx
                 push    edx
                 mov     ax, VBE_WINDOW_CONTROL
-                mov     bx, word ptr [DAT_00157448]
+                mov     bx, word ptr [g_vesa_write_window]
                 int     10h
                 pop     edx
                 push    edx
                 mov     ax, VBE_WINDOW_CONTROL
-                mov     bx, word ptr [DAT_0015744c]
+                mov     bx, word ptr [g_vesa_read_window]
                 int     10h
                 pop     edx
                 pop     ebx
-                mov     dword ptr [DAT_00157436], edx
+                mov     dword ptr [g_vesa_bank], edx
 L347df:         mov_r   eax, edi
                 add_r   eax, ecx
                 sub     eax, 0b0000h
@@ -3196,22 +3196,22 @@ L347ee:         mov     dl, byte ptr es:[edi]
                 pop     ecx
                 pop     edx
 L347ff:         sub     edi, 10000h
-                add     edx, dword ptr [DAT_0015743a]
-L3480b:         cmp     edx, dword ptr [DAT_00157436]
+                add     edx, dword ptr [g_vesa_bank_step]
+L3480b:         cmp     edx, dword ptr [g_vesa_bank]
                 je      short L34839
                 push    ebx
                 push    edx
                 mov     ax, VBE_WINDOW_CONTROL
-                mov     bx, word ptr [DAT_00157448]
+                mov     bx, word ptr [g_vesa_write_window]
                 int     10h
                 pop     edx
                 push    edx
                 mov     ax, VBE_WINDOW_CONTROL
-                mov     bx, word ptr [DAT_0015744c]
+                mov     bx, word ptr [g_vesa_read_window]
                 int     10h
                 pop     edx
                 pop     ebx
-                mov     dword ptr [DAT_00157436], edx
+                mov     dword ptr [g_vesa_bank], edx
 L34839:         mov     dl, byte ptr es:[edi]
                 mov     byte ptr [ebx], dl
                 lodsw
@@ -3226,24 +3226,24 @@ L34839:         mov     dl, byte ptr es:[edi]
                 ret
 
 ;; vesa_copy_row  (DOS VA 0x3484d, 134 bytes)
-vesa_copy_row: mov     edi, dword ptr [ebx*4+DAT_00157484]
+vesa_copy_row: mov     edi, dword ptr [ebx*4+g_vesa_row_address]
                 add_r   edi, eax
-                mov     edx, dword ptr [ebx*4+DAT_00157c04]
+                mov     edx, dword ptr [ebx*4+g_vesa_row_bank]
                 test    edx, 8000h
                 je      short L348af
                 and     edx, 7fffh
                 cmp     edi, 0b0000h
                 jge     short L348a3
-                cmp     edx, dword ptr [DAT_00157436]
+                cmp     edx, dword ptr [g_vesa_bank]
                 je      short L34892
                 push    ebx
                 push    edx
                 mov     ax, VBE_WINDOW_CONTROL
-                mov     bx, word ptr [DAT_00157448]
+                mov     bx, word ptr [g_vesa_write_window]
                 int     10h
                 pop     edx
                 pop     ebx
-                mov     dword ptr [DAT_00157436], edx
+                mov     dword ptr [g_vesa_bank], edx
 L34892:         mov_r   eax, edi
                 add_r   eax, ecx
                 sub     eax, 0b0000h
@@ -3253,17 +3253,17 @@ L34892:         mov_r   eax, edi
                 rep movsb
                 pop     ecx
 L348a3:         sub     edi, 10000h
-                add     edx, dword ptr [DAT_0015743a]
-L348af:         cmp     edx, dword ptr [DAT_00157436]
+                add     edx, dword ptr [g_vesa_bank_step]
+L348af:         cmp     edx, dword ptr [g_vesa_bank]
                 je      short L348ce
                 push    ebx
                 push    edx
                 mov     ax, VBE_WINDOW_CONTROL
-                mov     bx, word ptr [DAT_00157448]
+                mov     bx, word ptr [g_vesa_write_window]
                 int     10h
                 pop     edx
                 pop     ebx
-                mov     dword ptr [DAT_00157436], edx
+                mov     dword ptr [g_vesa_bank], edx
 L348ce:         rep movsb
                 ret
                 pop     eax
@@ -3271,18 +3271,18 @@ L348ce:         rep movsb
 
 ;; vesa_set_write_bank  (DOS VA 0x348d3, 22 bytes)
 vesa_set_write_bank: push    edx
-                mov     dword ptr [DAT_00157436], edx
+                mov     dword ptr [g_vesa_bank], edx
                 mov     ax, VBE_WINDOW_CONTROL
-                mov     bx, word ptr [DAT_00157448]
+                mov     bx, word ptr [g_vesa_write_window]
                 int     10h
                 pop     edx
                 ret
 
 ;; vesa_set_bank  (DOS VA 0x348e9, 20 bytes)
 vesa_set_bank: mov     ax, VBE_WINDOW_CONTROL
-                mov     bx, word ptr [DAT_0015744a]
+                mov     bx, word ptr [g_vesa_set_window_arg]
                 int     10h
-                mov     dword ptr [DAT_00157436], edx
+                mov     dword ptr [g_vesa_bank], edx
                 ret
 
 ;; mouse_callback  (DOS VA 0x348fd, 310 bytes)
@@ -3290,63 +3290,63 @@ mouse_callback: push    ds
                 mov     ds, word ptr cs:[L35932]
                 movzx   ecx, cx
                 shr     ecx, 3
-                mov     dword ptr [DAT_0015838c], ecx
+                mov     dword ptr [g_mouse_driver_x], ecx
                 movzx   edx, dx
                 shr     edx, 3
-                mov     dword ptr [DAT_00158390], edx
+                mov     dword ptr [g_mouse_driver_y], edx
                 test    ax, 2
                 je      short L3495d
-                mov     ebx, dword ptr [DAT_001583c4]
-                or      dword ptr [DAT_00158394], ebx
-                mov     edx, dword ptr [DAT_001583a0]
-                mov     dword ptr [DAT_001583a4], edx
-                mov     edx, dword ptr [DAT_00159554]
-                mov     dword ptr [DAT_001583d0], edx
-                mov     dword ptr [DAT_001583a0], edx
-                mov     dword ptr [ebx*4+DAT_001583d0], edx
+                mov     ebx, dword ptr [g_mouse_left_button]
+                or      dword ptr [g_mouse_buttons], ebx
+                mov     edx, dword ptr [g_mouse_last_press_time]
+                mov     dword ptr [g_mouse_previous_press_time], edx
+                mov     edx, dword ptr [g_game_clock]
+                mov     dword ptr [g_mouse_press_time], edx
+                mov     dword ptr [g_mouse_last_press_time], edx
+                mov     dword ptr [ebx*4+g_mouse_press_time], edx
                 dec     ebx
-                mov     word ptr [DAT_001583cc], bx
+                mov     word ptr [g_mouse_last_pressed], bx
 L3495d:         test    ax, 4
                 je      short L3498e
-                mov     ebx, dword ptr [DAT_001583c4]
+                mov     ebx, dword ptr [g_mouse_left_button]
                 mov_r   edx, ebx
                 not     edx
-                and     dword ptr [DAT_00158394], edx
-                mov     edx, dword ptr [DAT_00159554]
-                mov     dword ptr [DAT_001583dc], edx
-                mov     dword ptr [ebx*4+DAT_001583dc], edx
+                and     dword ptr [g_mouse_buttons], edx
+                mov     edx, dword ptr [g_game_clock]
+                mov     dword ptr [g_mouse_release_time], edx
+                mov     dword ptr [ebx*4+g_mouse_release_time], edx
                 dec     ebx
-                mov     word ptr [DAT_001583ce], bx
+                mov     word ptr [g_mouse_last_released], bx
 L3498e:         test    ax, 8
                 je      short L349bb
-                mov     ebx, dword ptr [DAT_001583c8]
-                or      dword ptr [DAT_00158394], ebx
-                mov     edx, dword ptr [DAT_00159554]
-                mov     dword ptr [DAT_001583d0], edx
-                mov     dword ptr [ebx*4+DAT_001583d0], edx
+                mov     ebx, dword ptr [g_mouse_right_button]
+                or      dword ptr [g_mouse_buttons], ebx
+                mov     edx, dword ptr [g_game_clock]
+                mov     dword ptr [g_mouse_press_time], edx
+                mov     dword ptr [ebx*4+g_mouse_press_time], edx
                 dec     ebx
-                mov     word ptr [DAT_001583cc], bx
+                mov     word ptr [g_mouse_last_pressed], bx
 L349bb:         test    ax, 10h
                 je      short L349ec
-                mov     ebx, dword ptr [DAT_001583c8]
+                mov     ebx, dword ptr [g_mouse_right_button]
                 mov_r   edx, ebx
                 not     edx
-                and     dword ptr [DAT_00158394], edx
-                mov     edx, dword ptr [DAT_00159554]
-                mov     dword ptr [DAT_001583dc], edx
-                mov     dword ptr [ebx*4+DAT_001583dc], edx
+                and     dword ptr [g_mouse_buttons], edx
+                mov     edx, dword ptr [g_game_clock]
+                mov     dword ptr [g_mouse_release_time], edx
+                mov     dword ptr [ebx*4+g_mouse_release_time], edx
                 dec     ebx
-                mov     word ptr [DAT_001583ce], bx
+                mov     word ptr [g_mouse_last_released], bx
 L349ec:         test    ax, 1
                 je      short L34a25
-                mov     eax, dword ptr [DAT_00151358]
+                mov     eax, dword ptr [g_display_busy]
                 or_r    eax, eax
                 jne     short L34a27
-                mov     eax, dword ptr [DAT_0015838c]
-                mov     dword ptr [DAT_00158384], eax
-                mov     eax, dword ptr [DAT_00158390]
-                mov     dword ptr [DAT_00158388], eax
-                mov     eax, dword ptr [DAT_001583c0]
+                mov     eax, dword ptr [g_mouse_driver_x]
+                mov     dword ptr [g_mouse_x], eax
+                mov     eax, dword ptr [g_mouse_driver_y]
+                mov     dword ptr [g_mouse_y], eax
+                mov     eax, dword ptr [g_mouse_hide_count]
                 or_r    eax, eax
                 jne     short L34a27
                 pushfd
@@ -3356,22 +3356,22 @@ L349ec:         test    ax, 1
                 popfd
 L34a25:         pop     ds
                 retf
-L34a27:         mov     dword ptr [DAT_0015839c], 1
+L34a27:         mov     dword ptr [g_cursor_moved], 1
                 pop     ds
                 retf
 
 ;; cursor_redraw_moved  (DOS VA 0x34a33, 65 bytes)
 cursor_redraw_moved: push    eax
-                cmp     dword ptr [DAT_0015839c], 0
+                cmp     dword ptr [g_cursor_moved], 0
                 je      short L34a72
-                cmp     dword ptr [DAT_00151354], 0
+                cmp     dword ptr [g_cursor_drawn], 0
                 jne     short L34a72
-                mov     dword ptr [DAT_0015839c], 0
-                mov     eax, dword ptr [DAT_0015838c]
-                mov     dword ptr [DAT_00158384], eax
-                mov     eax, dword ptr [DAT_00158390]
-                mov     dword ptr [DAT_00158388], eax
-                cmp     dword ptr [DAT_001583c0], 0
+                mov     dword ptr [g_cursor_moved], 0
+                mov     eax, dword ptr [g_mouse_driver_x]
+                mov     dword ptr [g_mouse_x], eax
+                mov     eax, dword ptr [g_mouse_driver_y]
+                mov     dword ptr [g_mouse_y], eax
+                cmp     dword ptr [g_mouse_hide_count], 0
                 jne     short L34a72
                 call    cursor_draw
 L34a72:         pop     eax
@@ -3380,7 +3380,7 @@ L34a72:         pop     eax
 ;; cursor_erase_moved  (DOS VA 0x34a74, 19 bytes)
 cursor_erase_moved: push    eax
                 push    ecx
-                cmp     dword ptr [DAT_0015839c], 0
+                cmp     dword ptr [g_cursor_moved], 0
                 je      short L34a84
                 call    cursor_erase
 L34a84:         pop     ecx
@@ -3396,24 +3396,24 @@ vesa_detect_mode: push    es
                 mov     bx, 10h
                 int     31h
                 jb      L34cb0
-                mov     word ptr [DAT_00157446], dx
-                mov     word ptr [DAT_00157470], ax
+                mov     word ptr [g_vesa_dos_selector], dx
+                mov     word ptr [g_vesa_real_regs_es], ax
                 xor_r16 ax, ax
-                mov     word ptr [DAT_0015747c], ax
-                mov     word ptr [DAT_0015747e], ax
+                mov     word ptr [g_vesa_real_regs_sp], ax
+                mov     word ptr [g_vesa_real_regs_ss], ax
                 mov     ax, VBE_GET_CONTROLLER_INFO
-                mov     dword ptr [DAT_0015746a], eax
+                mov     dword ptr [g_vesa_real_regs_eax], eax
                 xor_r   edi, edi
-                mov     dword ptr [DAT_0015744e], edi
+                mov     dword ptr [g_vesa_real_regs], edi
                 mov     ax, ds
                 db      66h,8eh,0c0h   ; mov es, ax
                 mov     ax, 300h
                 mov     bx, 10h
                 xor_r   ecx, ecx
-                mov     edi, offset DAT_0015744e
+                mov     edi, offset g_vesa_real_regs
                 int     31h
                 jb      L34cb0
-                mov     ax, word ptr [DAT_00157446]
+                mov     ax, word ptr [g_vesa_dos_selector]
                 db      66h,8eh,0c0h   ; mov es, ax
                 mov     ebx, dword ptr es:[VBE_VIDEO_MODE_PTR]
                 xor_r   eax, eax
@@ -3429,18 +3429,18 @@ L34afe:         mov     ax, word ptr [ebx]
                 stc
                 jmp     L34cb0
 L34b16:         mov     ax, VBE_GET_MODE_INFO
-                mov     dword ptr [DAT_0015746a], eax
+                mov     dword ptr [g_vesa_real_regs_eax], eax
                 mov     cx, vbe_640x480x256
-                mov     dword ptr [DAT_00157466], ecx
+                mov     dword ptr [g_vesa_real_regs_ecx], ecx
                 mov     ax, ds
                 db      66h,8eh,0c0h   ; mov es, ax
                 mov     ax, 300h
                 mov     bx, 10h
                 xor_r   ecx, ecx
-                mov     edi, offset DAT_0015744e
+                mov     edi, offset g_vesa_real_regs
                 int     31h
                 jb      L34cb0
-                mov     ax, word ptr [DAT_00157446]
+                mov     ax, word ptr [g_vesa_dos_selector]
                 db      66h,8eh,0c0h   ; mov es, ax
                 mov     ax, word ptr es:[VBE_WIN_A_ATTRIBUTES] ; AH holds window B attributes.
                 xor_r16 bx, bx
@@ -3453,9 +3453,9 @@ L34b16:         mov     ax, VBE_GET_MODE_INFO
                 je      short L34b73
                 stc
                 jmp     L34cb0
-L34b73:         mov     word ptr [DAT_00157448], bx
+L34b73:         mov     word ptr [g_vesa_write_window], bx
                 mov     bh, 1
-                mov     word ptr [DAT_0015744a], bx
+                mov     word ptr [g_vesa_set_window_arg], bx
                 xor_r16 bx, bx
                 mov_r16 dx, ax
                 and     dx, 303h
@@ -3466,47 +3466,47 @@ L34b73:         mov     word ptr [DAT_00157448], bx
                 je      short L34ba0
                 stc
                 jmp     L34cb0
-L34ba0:         mov     word ptr [DAT_0015744c], bx
+L34ba0:         mov     word ptr [g_vesa_read_window], bx
                 xor_r   eax, eax
-                mov     dword ptr [DAT_0015743a], eax
+                mov     dword ptr [g_vesa_bank_step], eax
                 mov     ax, word ptr es:[VBE_WIN_SIZE]
                 mov     dx, word ptr es:[VBE_WIN_GRANULARITY]
-L34bbd:         inc     dword ptr [DAT_0015743a]
+L34bbd:         inc     dword ptr [g_vesa_bank_step]
                 sub_r16 ax, dx
                 cmp_r16 ax, dx
                 jge     short L34bbd
-                mov     eax, dword ptr [DAT_0015743a]
-                mov     dword ptr [DAT_00151350], eax
+                mov     eax, dword ptr [g_vesa_bank_step]
+                mov     dword ptr [g_vesa_banks_per_window], eax
                 mov_r16 ax, dx
-                mul     dword ptr [DAT_0015743a]
+                mul     dword ptr [g_vesa_bank_step]
                 shl     eax, 0ah
-                mov     dword ptr [DAT_0015743e], eax
-                mov     dword ptr [DAT_00157442], eax
+                mov     dword ptr [g_vesa_window_bytes], eax
+                mov     dword ptr [g_vesa_window_end], eax
                 xor_r   eax, eax
                 mov     ax, word ptr es:[VBE_WIN_A_SEGMENT]
-                mov     bx, word ptr [DAT_00157448]
+                mov     bx, word ptr [g_vesa_write_window]
                 or_r16  bx, bx
                 je      short L34c07
                 mov     ax, word ptr es:[VBE_WIN_B_SEGMENT]
 L34c07:         shl     eax, 4
-                add     dword ptr [DAT_00157442], eax
+                add     dword ptr [g_vesa_window_end], eax
                 xor_r   ebx, ebx
                 xor_r   edx, edx
                 mov_r   esi, eax
                 mov     ecx, 1e0h
 L34c1b:         push    ecx
-                mov     dword ptr [ebx*4+DAT_00157484], eax
-                mov     dword ptr [ebx*4+DAT_00157c04], edx
+                mov     dword ptr [ebx*4+g_vesa_row_address], eax
+                mov     dword ptr [ebx*4+g_vesa_row_bank], edx
                 xor_r   ecx, ecx
                 mov     cx, word ptr es:[VBE_BYTES_PER_SCAN_LINE]
                 add_r   eax, ecx
-                cmp     eax, dword ptr [DAT_00157442]
+                cmp     eax, dword ptr [g_vesa_window_end]
                 jl      short L34c57
                 je      short L34c4b
                 mov     cx, 8000h
-                or      dword ptr [ebx*4+DAT_00157c04], ecx
-L34c4b:         sub     eax, dword ptr [DAT_0015743e]
-                add     edx, dword ptr [DAT_0015743a]
+                or      dword ptr [ebx*4+g_vesa_row_bank], ecx
+L34c4b:         sub     eax, dword ptr [g_vesa_window_bytes]
+                add     edx, dword ptr [g_vesa_bank_step]
 L34c57:         inc     ebx
                 pop     ecx
                 loop    L34c1b
@@ -3517,15 +3517,15 @@ L34c57:         inc     ebx
                 xor_r   esi, esi
                 mov     si, word ptr es:[VBE_BYTES_PER_SCAN_LINE]
                 add_r   esi, esi
-L34c72:         mov     dword ptr [ebx+DAT_001585e8], eax
-                mov     dword ptr [ebx+DAT_00158d68], edx
+L34c72:         mov     dword ptr [ebx+g_vesa_row_address_15bit], eax
+                mov     dword ptr [ebx+g_vesa_row_bank_15bit], edx
                 add_r   eax, esi
-                cmp     eax, dword ptr [DAT_00157442]
+                cmp     eax, dword ptr [g_vesa_window_end]
                 jl      short L34ca0
                 je      short L34c94
-                or      dword ptr [ebx+DAT_00158d68], 8000h
-L34c94:         sub     eax, dword ptr [DAT_0015743e]
-                add     edx, dword ptr [DAT_0015743a]
+                or      dword ptr [ebx+g_vesa_row_bank_15bit], 8000h
+L34c94:         sub     eax, dword ptr [g_vesa_window_bytes]
+                add     edx, dword ptr [g_vesa_bank_step]
 L34ca0:         add     ebx, 4
                 loop    L34c72
                 mov     eax, 280h
@@ -3539,7 +3539,7 @@ L34cb0:         pop     edi
 
 ;; vesa_free_dos_memory  (DOS VA 0x34cb5, 14 bytes)
 vesa_free_dos_memory: mov     ax, 101h
-                mov     dx, word ptr [DAT_00157446]
+                mov     dx, word ptr [g_vesa_dos_selector]
                 int     31h
                 ret
 
@@ -3561,24 +3561,24 @@ L34cd8:         xor_r   edx, edx
                 ret
 
 ;; vesa_copy_row_dwords  (DOS VA 0x34ce2, 138 bytes)
-vesa_copy_row_dwords: mov     edi, dword ptr [ebx*4+DAT_00157484]
+vesa_copy_row_dwords: mov     edi, dword ptr [ebx*4+g_vesa_row_address]
                 add_r   edi, eax
-                mov     edx, dword ptr [ebx*4+DAT_00157c04]
+                mov     edx, dword ptr [ebx*4+g_vesa_row_bank]
                 test    edx, 8000h
                 je      short L34d47
                 and     edx, 7fffh
                 cmp     edi, 0b0000h
                 jge     short L34d3b
-                cmp     edx, dword ptr [DAT_00157436]
+                cmp     edx, dword ptr [g_vesa_bank]
                 je      short L34d27
                 push    ebx
                 push    edx
                 mov     ax, VBE_WINDOW_CONTROL
-                mov     bx, word ptr [DAT_00157448]
+                mov     bx, word ptr [g_vesa_write_window]
                 int     10h
                 pop     edx
                 pop     ebx
-                mov     dword ptr [DAT_00157436], edx
+                mov     dword ptr [g_vesa_bank], edx
 L34d27:         mov_r   eax, edi
                 add_r   eax, ecx
                 sub     eax, 0b0000h
@@ -3589,17 +3589,17 @@ L34d27:         mov_r   eax, edi
                 rep movsd
                 pop     ecx
 L34d3b:         sub     edi, 10000h
-                add     edx, dword ptr [DAT_0015743a]
-L34d47:         cmp     edx, dword ptr [DAT_00157436]
+                add     edx, dword ptr [g_vesa_bank_step]
+L34d47:         cmp     edx, dword ptr [g_vesa_bank]
                 je      short L34d66
                 push    ebx
                 push    edx
                 mov     ax, VBE_WINDOW_CONTROL
-                mov     bx, word ptr [DAT_00157448]
+                mov     bx, word ptr [g_vesa_write_window]
                 int     10h
                 pop     edx
                 pop     ebx
-                mov     dword ptr [DAT_00157436], edx
+                mov     dword ptr [g_vesa_bank], edx
 L34d66:         shr     ecx, 2
                 rep movsd
                 ret
@@ -3611,7 +3611,7 @@ vesa_copy_image:   push    ebp
                 push    ebx
                 push    esi
                 push    edi
-                mov     dword ptr [DAT_00157436], 0ffffffffh
+                mov     dword ptr [g_vesa_bank], 0ffffffffh
                 mov     esi, dword ptr [ebp+10h]
                 xor_r   eax, eax
                 mov     ax, word ptr [esi]
@@ -3650,24 +3650,24 @@ L34dc1:         mov     eax, dword ptr [ebp+8]
                 ret
 
 ;; vesa_copy_row_15bit  (DOS VA 0x34dd7, 136 bytes)
-vesa_copy_row_15bit:   mov     edi, dword ptr [ebx+DAT_001585e8]
+vesa_copy_row_15bit:   mov     edi, dword ptr [ebx+g_vesa_row_address_15bit]
                 add_r   edi, eax
-                mov     edx, dword ptr [ebx+DAT_00158d68]
+                mov     edx, dword ptr [ebx+g_vesa_row_bank_15bit]
                 test    edx, 8000h
                 je      short L34e3a
                 and     edx, 7fffh
                 cmp     edi, 0b0000h
                 jge     short L34e2e
-                cmp     edx, dword ptr [DAT_00157436]
+                cmp     edx, dword ptr [g_vesa_bank]
                 je      short L34e1a
                 push    ebx
                 push    edx
                 mov     ax, VBE_WINDOW_CONTROL
-                mov     bx, word ptr [DAT_00157448]
+                mov     bx, word ptr [g_vesa_write_window]
                 int     10h
                 pop     edx
                 pop     ebx
-                mov     dword ptr [DAT_00157436], edx
+                mov     dword ptr [g_vesa_bank], edx
 L34e1a:         mov_r   eax, edi
                 add_r   eax, ecx
                 sub     eax, 0b0000h
@@ -3678,17 +3678,17 @@ L34e1a:         mov_r   eax, edi
                 rep movsd
                 pop     ecx
 L34e2e:         sub     edi, 10000h
-                add     edx, dword ptr [DAT_0015743a]
-L34e3a:         cmp     edx, dword ptr [DAT_00157436]
+                add     edx, dword ptr [g_vesa_bank_step]
+L34e3a:         cmp     edx, dword ptr [g_vesa_bank]
                 je      short L34e59
                 push    ebx
                 push    edx
                 mov     ax, VBE_WINDOW_CONTROL
-                mov     bx, word ptr [DAT_00157448]
+                mov     bx, word ptr [g_vesa_write_window]
                 int     10h
                 pop     edx
                 pop     ebx
-                mov     dword ptr [DAT_00157436], edx
+                mov     dword ptr [g_vesa_bank], edx
 L34e59:         shr     ecx, 2
                 rep movsd
                 ret
@@ -3704,24 +3704,24 @@ screen_draw_line: push    ebp
                 mov_r   esi, ebp
                 add     esi, 8
                 mov     eax, dword ptr [esi]
-                cmp     ax, word ptr [DAT_00159518]
+                cmp     ax, word ptr [g_line_clip_left]
                 jl      short L34ec9
-                cmp     ax, word ptr [DAT_0015951c]
+                cmp     ax, word ptr [g_line_clip_right]
                 jg      short L34ec9
                 mov     eax, dword ptr [esi+4]
-                cmp     ax, word ptr [DAT_0015951a]
+                cmp     ax, word ptr [g_line_clip_top]
                 jl      short L34ec9
-                cmp     ax, word ptr [DAT_0015951e]
+                cmp     ax, word ptr [g_line_clip_bottom]
                 jg      short L34ec9
                 mov     eax, dword ptr [esi+8]
-                cmp     ax, word ptr [DAT_00159518]
+                cmp     ax, word ptr [g_line_clip_left]
                 jl      short L34ec9
-                cmp     ax, word ptr [DAT_0015951c]
+                cmp     ax, word ptr [g_line_clip_right]
                 jg      short L34ec9
                 mov     eax, dword ptr [esi+0ch]
-                cmp     ax, word ptr [DAT_0015951a]
+                cmp     ax, word ptr [g_line_clip_top]
                 jl      short L34ec9
-                cmp     ax, word ptr [DAT_0015951e]
+                cmp     ax, word ptr [g_line_clip_bottom]
                 jg      short L34ec9
                 mov     al, byte ptr [esi+10h]
                 call    line_draw_solid
@@ -3743,7 +3743,7 @@ line_draw_solid:   push    ebp
                 mov_r16 dx, ax
                 rol     edx, 10h
                 mov_r16 dx, ax
-                mov     dword ptr [DAT_00159526], edx
+                mov     dword ptr [g_line_color], edx
                 call    line_draw_core
                 pop     edi
                 pop     esi
@@ -3771,7 +3771,7 @@ L34f0d:         cmp_r   eax, ebp
                 jmp     L34fea
 L34f1e:         mov_r   esi, ebx
                 mov     edi, 1
-                mov     edx, dword ptr [DAT_00105340]
+                mov     edx, dword ptr [g_screen_width]
                 xor_r   ebx, ebx
                 sub_r   ebp, eax
                 jg      short L34f35
@@ -3784,14 +3784,14 @@ L34f35:         sub_r   esi, ecx
 L34f3d:         cmp_r   ebp, esi
                 jl      short L34f42
                 dec     ebx
-L34f42:         mov     dword ptr [DAT_0015950c], edi
-                mov     dword ptr [DAT_00159510], edx
+L34f42:         mov     dword ptr [g_line_step_minor], edi
+                mov     dword ptr [g_line_step_major], edx
                 mov_r   edi, ecx
-                mov     edi, dword ptr [edi*4+DAT_00150350]
+                mov     edi, dword ptr [edi*4+g_screen_row_table]
                 xchg    edi, eax
                 or_r16  bx, bx
                 je      short L34f96
-                mov     word ptr [DAT_00159520], bp
+                mov     word ptr [g_line_pixels_left], bp
                 shl     esi, 1
                 mov_r   ecx, esi
                 sub_r   ecx, ebp
@@ -3799,20 +3799,20 @@ L34f42:         mov     dword ptr [DAT_0015950c], edi
 L34f6c:         push    eax
                 push    edi
                 add_r   edi, eax
-                mov     al, byte ptr [DAT_00159526]
+                mov     al, byte ptr [g_line_color]
                 stosb
                 pop     edi
                 pop     eax
                 or_r    ecx, ecx
                 jl      short L34f84
-                add     eax, dword ptr [DAT_00159510]
+                add     eax, dword ptr [g_line_step_major]
                 sub_r   ecx, ebp
-L34f84:         add     edi, dword ptr [DAT_0015950c]
+L34f84:         add     edi, dword ptr [g_line_step_minor]
                 add_r   ecx, esi
-                dec     word ptr [DAT_00159520]
+                dec     word ptr [g_line_pixels_left]
                 jge     short L34f6c
                 ret
-L34f96:         mov     word ptr [DAT_00159520], si
+L34f96:         mov     word ptr [g_line_pixels_left], si
                 shl     ebp, 1
                 mov_r   ecx, ebp
                 sub_r   ecx, esi
@@ -3820,17 +3820,17 @@ L34f96:         mov     word ptr [DAT_00159520], si
 L34fa5:         push    eax
                 push    edi
                 add_r   edi, eax
-                mov     al, byte ptr [DAT_00159526]
+                mov     al, byte ptr [g_line_color]
                 stosb
                 pop     edi
                 pop     eax
                 or_r    ecx, ecx
                 jl      short L34fbd
-                add     edi, dword ptr [DAT_0015950c]
+                add     edi, dword ptr [g_line_step_minor]
                 sub_r   ecx, esi
-L34fbd:         add     eax, dword ptr [DAT_00159510]
+L34fbd:         add     eax, dword ptr [g_line_step_major]
                 add_r   ecx, ebp
-                dec     word ptr [DAT_00159520]
+                dec     word ptr [g_line_pixels_left]
                 jge     short L34fa5
                 ret
 L34fcf:         mov     ecx, dword ptr [esi+8]
@@ -3839,15 +3839,15 @@ L34fcf:         mov     ecx, dword ptr [esi+8]
                 jle     short L34fda
                 xchg    ecx, ebx
 L34fda:         mov     edi, dword ptr [esi+4]
-                mov     edi, dword ptr [edi*4+DAT_00150350]
+                mov     edi, dword ptr [edi*4+g_screen_row_table]
                 call    line_fill_row
                 ret
 L34fea:         inc     ecx
-                mov     edi, dword ptr [edi*4+DAT_00150350]
+                mov     edi, dword ptr [edi*4+g_screen_row_table]
                 add_r   edi, esi
-                mov     edx, dword ptr [DAT_00105340]
+                mov     edx, dword ptr [g_screen_width]
                 dec     edx
-                mov     al, byte ptr [DAT_00159526]
+                mov     al, byte ptr [g_line_color]
 L35000:         stosb
                 add_r   edi, edx
                 dec     ecx
@@ -3873,7 +3873,7 @@ line_fill_row: push    ebp
                 jl      short L35034
                 sub     eax, 4
                 sub_r   ecx, eax
-                mov     al, byte ptr [DAT_00159526]
+                mov     al, byte ptr [g_line_color]
                 rep stosb
                 jmp     short L3505d
 L35034:         sub     eax, 3
@@ -3881,15 +3881,15 @@ L35034:         sub     eax, 3
                 shr     ecx, 2
                 sub_r   ecx, eax
                 xchg    ecx, ebx
-                mov     al, byte ptr [DAT_00159526]
+                mov     al, byte ptr [g_line_color]
                 rep stosb
                 mov_r   ecx, ebx
                 dec     ecx
                 je      short L35054
-                mov     eax, dword ptr [DAT_00159526]
+                mov     eax, dword ptr [g_line_color]
                 rep stosd
 L35054:         mov_r   ecx, ebp
-                mov     al, byte ptr [DAT_00159526]
+                mov     al, byte ptr [g_line_color]
                 rep stosb
 L3505d:         pop     edi
                 pop     esi
@@ -3904,13 +3904,13 @@ screen_set_clip: push    ebp
                 push    esi
                 mov     esi, dword ptr [ebp+8]
                 lodsd
-                mov     word ptr [DAT_00159518], ax
+                mov     word ptr [g_line_clip_left], ax
                 lodsd
-                mov     word ptr [DAT_0015951a], ax
+                mov     word ptr [g_line_clip_top], ax
                 lodsd
-                mov     word ptr [DAT_0015951c], ax
+                mov     word ptr [g_line_clip_right], ax
                 lodsd
-                mov     word ptr [DAT_0015951e], ax
+                mov     word ptr [g_line_clip_bottom], ax
                 pop     esi
                 pop     ebp
                 ret
@@ -3922,16 +3922,16 @@ screen_put_pixel: push    ebp
                 push    ebx
                 push    edi
                 mov     eax, dword ptr [ebp+8]
-                cmp     ax, word ptr [DAT_00159518]
+                cmp     ax, word ptr [g_line_clip_left]
                 jl      short L350c8
-                cmp     ax, word ptr [DAT_0015951c]
+                cmp     ax, word ptr [g_line_clip_right]
                 jg      short L350c8
                 mov     ebx, dword ptr [ebp+0ch]
-                cmp     bx, word ptr [DAT_0015951a]
+                cmp     bx, word ptr [g_line_clip_top]
                 jl      short L350c8
-                cmp     bx, word ptr [DAT_0015951e]
+                cmp     bx, word ptr [g_line_clip_bottom]
                 jg      short L350c8
-                mov     edi, dword ptr [ebx*4+DAT_00150350]
+                mov     edi, dword ptr [ebx*4+g_screen_row_table]
                 add_r   edi, eax
                 mov     al, byte ptr [ebp+10h]
                 stosb
@@ -3955,10 +3955,10 @@ screen_draw_vline: push    ebp
                 pop     es
                 sub_r16 cx, di
                 inc     cx
-                mov     edi, dword ptr [edi*4+DAT_00150350]
+                mov     edi, dword ptr [edi*4+g_screen_row_table]
                 movzx   ebx, bx
                 add_r   edi, ebx
-                mov     ebx, dword ptr [DAT_00105340]
+                mov     ebx, dword ptr [g_screen_width]
                 dec     ebx
 L350fa:         stosb
                 add_r   edi, ebx
@@ -3987,7 +3987,7 @@ screen_draw_hline: push    ebp
                 push    ax
                 pop     eax
                 movzx   edi, di
-                mov     edi, dword ptr [edi*4+DAT_00150350]
+                mov     edi, dword ptr [edi*4+g_screen_row_table]
                 movzx   ebx, bx
                 add_r   edi, ebx
                 sub_r16 cx, bx
@@ -4007,22 +4007,22 @@ screen_draw_hline: push    ebp
 
 ;; draw_save_colors  (DOS VA 0x35148, 33 bytes)
 draw_save_colors:   jmp     short L3514a
-L3514a:         mov     al, byte ptr [DAT_00159522]
-                mov     byte ptr [DAT_00159523], al
-                mov     al, byte ptr [DAT_00159524]
-                mov     byte ptr [DAT_00159525], al
-                mov     eax, dword ptr [DAT_00159526]
-                mov     dword ptr [DAT_00159514], eax
+L3514a:         mov     al, byte ptr [g_line_dash_color]
+                mov     byte ptr [g_line_saved_dash_color], al
+                mov     al, byte ptr [g_line_gap_color]
+                mov     byte ptr [g_line_saved_gap_color], al
+                mov     eax, dword ptr [g_line_color]
+                mov     dword ptr [g_line_saved_color], eax
                 ret
 
 ;; draw_restore_colors  (DOS VA 0x35169, 33 bytes)
 draw_restore_colors:   jmp     short L3516b
-L3516b:         mov     al, byte ptr [DAT_00159523]
-                mov     byte ptr [DAT_00159522], al
-                mov     al, byte ptr [DAT_00159525]
-                mov     byte ptr [DAT_00159524], al
-                mov     eax, dword ptr [DAT_00159514]
-                mov     dword ptr [DAT_00159526], eax
+L3516b:         mov     al, byte ptr [g_line_saved_dash_color]
+                mov     byte ptr [g_line_dash_color], al
+                mov     al, byte ptr [g_line_saved_gap_color]
+                mov     byte ptr [g_line_gap_color], al
+                mov     eax, dword ptr [g_line_saved_color]
+                mov     dword ptr [g_line_color], eax
                 ret
 
 ;; draw_set_color  (DOS VA 0x3518a, 15 bytes)
@@ -4030,7 +4030,7 @@ draw_set_color:   jmp     short L3518c
 L3518c:         push    ebp
                 mov_r   ebp, esp
                 mov     al, byte ptr [ebp+8]
-                mov     byte ptr [DAT_00159526], al
+                mov     byte ptr [g_line_color], al
                 pop     ebp
                 ret
 
@@ -4039,9 +4039,9 @@ draw_set_dash_colors:   jmp     short L3519b
 L3519b:         push    ebp
                 mov_r   ebp, esp
                 mov     al, byte ptr [ebp+8]
-                mov     byte ptr [DAT_00159522], al
+                mov     byte ptr [g_line_dash_color], al
                 mov     al, byte ptr [ebp+0ch]
-                mov     byte ptr [DAT_00159524], al
+                mov     byte ptr [g_line_gap_color], al
                 pop     ebp
                 ret
 
@@ -4085,7 +4085,7 @@ L351e6:         cmp_r   eax, ebp
 L351f7:         mov_r   esi, ebx
                 mov     edi, 1
                 xor_r   ebx, ebx
-                mov     edx, dword ptr [DAT_00105340]
+                mov     edx, dword ptr [g_screen_width]
                 sub_r   ebp, eax
                 jg      short L3520e
                 neg     ebp
@@ -4097,93 +4097,93 @@ L3520e:         sub_r   esi, ecx
 L35216:         cmp_r   ebp, esi
                 jge     short L3521b
                 dec     ebx
-L3521b:         mov     dword ptr [DAT_0015950c], edi
-                mov     dword ptr [DAT_00159510], edx
-                mov     edi, dword ptr [ecx*4+DAT_00150350]
+L3521b:         mov     dword ptr [g_line_step_minor], edi
+                mov     dword ptr [g_line_step_major], edx
+                mov     edi, dword ptr [ecx*4+g_screen_row_table]
                 xchg    edi, eax
-                mov     word ptr [DAT_00159520], bp
+                mov     word ptr [g_line_pixels_left], bp
                 shl     esi, 1
                 mov_r   ecx, esi
                 sub_r   ecx, ebp
                 shl     ebp, 1
                 or_r    ebx, ebx
                 je      short L352a0
-L35242:         mov     bh, byte ptr [DAT_00159522]
-                mov     bl, byte ptr [DAT_00159524]
+L35242:         mov     bh, byte ptr [g_line_dash_color]
+                mov     bl, byte ptr [g_line_gap_color]
 L3524e:         push    eax
                 push    edi
                 lea     edi, [eax+edi]
-                mov     al, byte ptr [DAT_00159526]
+                mov     al, byte ptr [g_line_color]
                 stosb
                 pop     edi
                 pop     eax
                 or_r    ecx, ecx
                 jl      short L35267
-                add     eax, dword ptr [DAT_00159510]
+                add     eax, dword ptr [g_line_step_major]
                 sub_r   ecx, ebp
-L35267:         add     edi, dword ptr [DAT_0015950c]
+L35267:         add     edi, dword ptr [g_line_step_minor]
                 add_r   ecx, esi
-                dec     word ptr [DAT_00159520]
+                dec     word ptr [g_line_pixels_left]
                 jl      short L3529f
                 dec     bh
                 jg      short L3524e
 L3527c:         or_r    ecx, ecx
                 jl      short L35288
-                add     eax, dword ptr [DAT_00159510]
+                add     eax, dword ptr [g_line_step_major]
                 sub_r   ecx, ebp
-L35288:         add     edi, dword ptr [DAT_0015950c]
+L35288:         add     edi, dword ptr [g_line_step_minor]
                 add_r   ecx, esi
-                dec     word ptr [DAT_00159520]
+                dec     word ptr [g_line_pixels_left]
                 jl      short L3529f
                 dec     bl
                 jg      short L3527c
                 jmp     short L35242
 L3529f:         ret
-L352a0:         mov     bh, byte ptr [DAT_00159522]
-                mov     bl, byte ptr [DAT_00159524]
+L352a0:         mov     bh, byte ptr [g_line_dash_color]
+                mov     bl, byte ptr [g_line_gap_color]
 L352ac:         push    eax
                 push    edi
                 lea     edi, [eax+edi]
-                mov     al, byte ptr [DAT_00159526]
+                mov     al, byte ptr [g_line_color]
                 stosb
                 pop     edi
                 pop     eax
                 or_r    ecx, ecx
                 jl      short L352c5
-                add     edi, dword ptr [DAT_0015950c]
+                add     edi, dword ptr [g_line_step_minor]
                 sub_r   ecx, ebp
-L352c5:         add     eax, dword ptr [DAT_00159510]
+L352c5:         add     eax, dword ptr [g_line_step_major]
                 add_r   ecx, esi
-                dec     word ptr [DAT_00159520]
+                dec     word ptr [g_line_pixels_left]
                 jl      short L3529f
                 dec     bh
                 jg      short L352ac
 L352da:         or_r    ecx, ecx
                 jl      short L352e6
-                add     edi, dword ptr [DAT_0015950c]
+                add     edi, dword ptr [g_line_step_minor]
                 sub_r   ecx, ebp
-L352e6:         add     eax, dword ptr [DAT_00159510]
+L352e6:         add     eax, dword ptr [g_line_step_major]
                 add_r   ecx, esi
-                dec     word ptr [DAT_00159520]
+                dec     word ptr [g_line_pixels_left]
                 jl      short L3529f
                 dec     bl
                 jg      short L352da
                 jmp     short L352a0
 L352fd:         inc     ecx
-                mov     edi, dword ptr [edi*4+DAT_00150350]
+                mov     edi, dword ptr [edi*4+g_screen_row_table]
                 add_r   edi, esi
-                mov     edx, dword ptr [DAT_00105340]
+                mov     edx, dword ptr [g_screen_width]
                 dec     edx
-                mov     ebp, dword ptr [DAT_00105340]
-                mov     al, byte ptr [DAT_00159526]
-L35319:         mov     bl, byte ptr [DAT_00159522]
+                mov     ebp, dword ptr [g_screen_width]
+                mov     al, byte ptr [g_line_color]
+L35319:         mov     bl, byte ptr [g_line_dash_color]
 L3531f:         stosb
                 dec     ecx
                 jle     short L3533a
                 add_r   edi, edx
                 dec     bl
                 jg      short L3531f
-                mov     bl, byte ptr [DAT_00159524]
+                mov     bl, byte ptr [g_line_gap_color]
 L3532f:         dec     ecx
                 jle     short L3533a
                 add_r   edi, ebp
@@ -4197,19 +4197,19 @@ L3533c:         mov     ecx, dword ptr [esi+8]
                 jle     short L35347
                 xchg    ecx, ebx
 L35347:         mov     edi, dword ptr [esi+4]
-                mov     edi, dword ptr [edi*4+DAT_00150350]
+                mov     edi, dword ptr [edi*4+g_screen_row_table]
                 sub_r   ecx, ebx
                 inc     ecx
                 lea     edi, [ebx+edi]
-                mov     ah, byte ptr [DAT_00159526]
-L3535d:         mov     bl, byte ptr [DAT_00159522]
+                mov     ah, byte ptr [g_line_color]
+L3535d:         mov     bl, byte ptr [g_line_dash_color]
 L35363:         mov     byte ptr es:[edi], ah
                 inc     edi
                 dec     ecx
                 jle     short L3537e
                 dec     bl
                 jg      short L35363
-                mov     bl, byte ptr [DAT_00159524]
+                mov     bl, byte ptr [g_line_gap_color]
 L35374:         inc     edi
                 dec     ecx
                 jle     short L3537e
@@ -4226,27 +4226,27 @@ L35381:         push    ebp
                 push    edi
                 mov     bx, word ptr [ebp+8]
                 dec     bx
-                cmp     bx, word ptr [DAT_00159518]
+                cmp     bx, word ptr [g_line_clip_left]
                 jl      short L353f5
                 inc     bx
                 inc     bx
-                cmp     bx, word ptr [DAT_0015951c]
+                cmp     bx, word ptr [g_line_clip_right]
                 jg      short L353f5
                 dec     bx
                 mov     di, word ptr [ebp+0ch]
                 inc     di
-                cmp     di, word ptr [DAT_0015951e]
+                cmp     di, word ptr [g_line_clip_bottom]
                 jg      short L353f5
                 dec     di
                 dec     di
-                cmp     di, word ptr [DAT_0015951a]
+                cmp     di, word ptr [g_line_clip_top]
                 jl      short L353f5
                 mov     al, byte ptr [ebp+14h]
                 movzx   edi, di
-                mov     edi, dword ptr [edi*4+DAT_00150350]
+                mov     edi, dword ptr [edi*4+g_screen_row_table]
                 movzx   ebx, bx
                 mov     byte ptr [ebx+edi], al
-                add     edi, dword ptr [DAT_00105340]
+                add     edi, dword ptr [g_screen_width]
                 mov     al, byte ptr [ebp+10h]
                 mov     byte ptr [ebx+edi], al
                 mov     al, byte ptr [ebp+14h]
@@ -4255,7 +4255,7 @@ L35381:         push    ebp
                 inc     ebx
                 inc     ebx
                 mov     byte ptr [ebx+edi], al
-                add     edi, dword ptr [DAT_00105340]
+                add     edi, dword ptr [g_screen_width]
                 dec     ebx
                 mov     byte ptr [ebx+edi], al
 L353f5:         pop     edi
@@ -4282,13 +4282,13 @@ L3540f:         push    es
                 mov     edx, offset mouse_callback
                 int     33h
                 pop     es
-                mov     eax, dword ptr [DAT_00105340]
+                mov     eax, dword ptr [g_screen_width]
                 dec     eax
                 push    eax
                 push    0
                 call    mouse_set_range_x
                 add     esp, 8
-                mov     eax, dword ptr [DAT_00105344]
+                mov     eax, dword ptr [g_screen_height]
                 dec     eax
                 push    eax
                 push    0
@@ -4300,10 +4300,10 @@ L3540f:         push    es
                 mov     dx, 8
                 shr     dx, 3
                 int     33h
-                mov     eax, dword ptr [DAT_00105344]
+                mov     eax, dword ptr [g_screen_height]
                 shr     eax, 1
                 push    eax
-                mov     eax, dword ptr [DAT_00105340]
+                mov     eax, dword ptr [g_screen_width]
                 shr     eax, 1
                 push    eax
                 call    mouse_set_position
@@ -4314,7 +4314,7 @@ L3540f:         push    es
                 je      short L3548c
                 mov     eax, 1
                 shl     eax, cl
-                mov     dword ptr [DAT_001583bc], eax
+                mov     dword ptr [g_mouse_present], eax
 L3548c:         pop     ebx
                 xor_r   eax, eax
                 ret
@@ -4356,10 +4356,10 @@ mouse_set_position: push    ebp
                 call    mouse_hide
                 xor_r   ecx, ecx
                 mov     cx, word ptr [ebp+8]
-                mov     dword ptr [DAT_00158384], ecx
+                mov     dword ptr [g_mouse_x], ecx
                 xor_r   edx, edx
                 mov     dx, word ptr [ebp+0ch]
-                mov     dword ptr [DAT_00158388], edx
+                mov     dword ptr [g_mouse_y], edx
                 mov     ax, 4
                 shl     cx, 3
                 shl     dx, 3
@@ -4372,22 +4372,22 @@ mouse_set_position: push    ebp
 mouse_swap_buttons:   mov     ax, 900h
                 int     31h
                 push    eax
-                mov     eax, dword ptr [DAT_001583c4]
-                mov     edx, dword ptr [DAT_001583c8]
-                mov     dword ptr [DAT_001583c4], edx
-                mov     dword ptr [DAT_001583c8], eax
-                mov     edx, dword ptr [DAT_00158394]
+                mov     eax, dword ptr [g_mouse_left_button]
+                mov     edx, dword ptr [g_mouse_right_button]
+                mov     dword ptr [g_mouse_left_button], edx
+                mov     dword ptr [g_mouse_right_button], eax
+                mov     edx, dword ptr [g_mouse_buttons]
                 mov_r   eax, edx
                 and     ax, 3
-                xor     dword ptr [DAT_00158394], eax
+                xor     dword ptr [g_mouse_buttons], eax
                 mov_r   eax, edx
                 and     ax, 2
                 shr     eax, 1
-                or      dword ptr [DAT_00158394], eax
+                or      dword ptr [g_mouse_buttons], eax
                 mov_r   eax, edx
                 and     ax, 1
                 shl     eax, 1
-                or      dword ptr [DAT_00158394], eax
+                or      dword ptr [g_mouse_buttons], eax
                 pop     eax
                 int     31h
                 ret
@@ -4403,13 +4403,13 @@ mouse_press_info: push    ebp
                 test    ax, 2
                 je      short L355b5
                 mov     ax, 5
-                mov     bx, word ptr [DAT_001583cc]
+                mov     bx, word ptr [g_mouse_last_pressed]
                 xor     bx, 1
                 int     33h
                 mov_r16 ax, bx
                 push    eax
                 mov     ax, 5
-                mov     bx, word ptr [DAT_001583cc]
+                mov     bx, word ptr [g_mouse_last_pressed]
                 int     33h
                 pop     eax
                 add_r16 ax, bx
@@ -4420,11 +4420,11 @@ mouse_press_info: push    ebp
                 shr     dx, 3
                 mov     word ptr [ebx], dx
                 mov     ebx, dword ptr [ebp+14h]
-                mov     edx, dword ptr [DAT_001583d0]
+                mov     edx, dword ptr [g_mouse_press_time]
                 mov     dword ptr [ebx], edx
                 jmp     short L3562b
 L355b5:         mov     ax, 5
-                mov     ebx, dword ptr [DAT_001583c4]
+                mov     ebx, dword ptr [g_mouse_left_button]
                 dec     bx
                 int     33h
                 mov_r16 ax, bx
@@ -4434,15 +4434,15 @@ L355b5:         mov     ax, 5
                 mov     ebx, dword ptr [ebp+10h]
                 shr     dx, 3
                 mov     word ptr [ebx], dx
-                mov     ebx, dword ptr [DAT_001583c4]
-                mov     edx, dword ptr [ebx*4+DAT_001583d0]
+                mov     ebx, dword ptr [g_mouse_left_button]
+                mov     edx, dword ptr [ebx*4+g_mouse_press_time]
                 mov     ebx, dword ptr [ebp+14h]
                 mov     dword ptr [ebx], edx
                 jmp     short L3562b
 L355ee:         test    ax, 2
                 je      short L3562b
                 mov     ax, 5
-                mov     ebx, dword ptr [DAT_001583c8]
+                mov     ebx, dword ptr [g_mouse_right_button]
                 dec     bx
                 int     33h
                 mov_r16 ax, bx
@@ -4452,8 +4452,8 @@ L355ee:         test    ax, 2
                 mov     ebx, dword ptr [ebp+10h]
                 shr     dx, 3
                 mov     word ptr [ebx], dx
-                mov     ebx, dword ptr [DAT_001583c8]
-                mov     edx, dword ptr [ebx*4+DAT_001583d0]
+                mov     ebx, dword ptr [g_mouse_right_button]
+                mov     edx, dword ptr [ebx*4+g_mouse_press_time]
                 mov     ebx, dword ptr [ebp+14h]
                 mov     dword ptr [ebx], edx
 L3562b:         pop     ebx
@@ -4470,13 +4470,13 @@ mouse_release_info: push    ebp
                 test    ax, 2
                 je      short L3568d
                 mov     ax, 6
-                mov     bx, word ptr [DAT_001583ce]
+                mov     bx, word ptr [g_mouse_last_released]
                 xor     bx, 1
                 int     33h
                 mov_r16 ax, bx
                 push    eax
                 mov     ax, 6
-                mov     bx, word ptr [DAT_001583ce]
+                mov     bx, word ptr [g_mouse_last_released]
                 int     33h
                 pop     eax
                 add_r16 ax, bx
@@ -4487,11 +4487,11 @@ mouse_release_info: push    ebp
                 shr     dx, 3
                 mov     word ptr [ebx], dx
                 mov     ebx, dword ptr [ebp+14h]
-                mov     edx, dword ptr [DAT_001583dc]
+                mov     edx, dword ptr [g_mouse_release_time]
                 mov     dword ptr [ebx], edx
                 jmp     short L35703
 L3568d:         mov     ax, 6
-                mov     ebx, dword ptr [DAT_001583c4]
+                mov     ebx, dword ptr [g_mouse_left_button]
                 dec     bx
                 int     33h
                 mov_r16 ax, bx
@@ -4501,15 +4501,15 @@ L3568d:         mov     ax, 6
                 mov     ebx, dword ptr [ebp+10h]
                 shr     dx, 3
                 mov     word ptr [ebx], dx
-                mov     ebx, dword ptr [DAT_001583c4]
-                mov     edx, dword ptr [ebx*4+DAT_001583dc]
+                mov     ebx, dword ptr [g_mouse_left_button]
+                mov     edx, dword ptr [ebx*4+g_mouse_release_time]
                 mov     ebx, dword ptr [ebp+14h]
                 mov     dword ptr [ebx], edx
                 jmp     short L35703
 L356c6:         test    ax, 2
                 je      short L35703
                 mov     ax, 6
-                mov     ebx, dword ptr [DAT_001583c8]
+                mov     ebx, dword ptr [g_mouse_right_button]
                 dec     bx
                 int     33h
                 mov_r16 ax, bx
@@ -4519,8 +4519,8 @@ L356c6:         test    ax, 2
                 mov     ebx, dword ptr [ebp+10h]
                 shr     dx, 3
                 mov     word ptr [ebx], dx
-                mov     ebx, dword ptr [DAT_001583c8]
-                mov     edx, dword ptr [ebx*4+DAT_001583dc]
+                mov     ebx, dword ptr [g_mouse_right_button]
+                mov     edx, dword ptr [ebx*4+g_mouse_release_time]
                 mov     ebx, dword ptr [ebp+14h]
                 mov     dword ptr [ebx], edx
 L35703:         pop     ebx
@@ -4528,26 +4528,26 @@ L35703:         pop     ebx
                 ret
 
 ;; mouse_show  (DOS VA 0x35706, 45 bytes)
-mouse_show:     cmp     dword ptr [DAT_001583c0], 0
+mouse_show:     cmp     dword ptr [g_mouse_hide_count], 0
                 je      short L35732
-                mov     dword ptr [DAT_00151358], 1
+                mov     dword ptr [g_display_busy], 1
                 call    cursor_draw
-                mov     dword ptr [DAT_00151358], 0
-                mov     dword ptr [DAT_001583c0], 0
+                mov     dword ptr [g_display_busy], 0
+                mov     dword ptr [g_mouse_hide_count], 0
 L35732:         ret
 
 ;; mouse_hide  (DOS VA 0x35733, 41 bytes)
-mouse_hide:     cmp     dword ptr [DAT_001583c0], 0
+mouse_hide:     cmp     dword ptr [g_mouse_hide_count], 0
                 jne     short L35755
-                mov     dword ptr [DAT_00151358], 1
+                mov     dword ptr [g_display_busy], 1
                 call    cursor_erase
-                mov     dword ptr [DAT_00151358], 0
-L35755:         inc     dword ptr [DAT_001583c0]
+                mov     dword ptr [g_display_busy], 0
+L35755:         inc     dword ptr [g_mouse_hide_count]
                 ret
 
 ;; mouse_is_visible  (DOS VA 0x3575c, 16 bytes)
 mouse_is_visible: mov     eax, 1
-                mov     ecx, dword ptr [DAT_001583c0]
+                mov     ecx, dword ptr [g_mouse_hide_count]
                 jecxz   short L3576b
                 xor_r   eax, eax
 L3576b:         ret
@@ -4599,7 +4599,7 @@ timer_install: push    es
                 push    ebx
                 call    dpmi_disable_interrupts
                 push    eax
-                mov     eax, dword ptr [DAT_00159550]
+                mov     eax, dword ptr [g_timer_installed]
                 or_r    eax, eax
                 jne     L35855
                 push    ebx
@@ -4621,27 +4621,27 @@ L357d7:         db      66h,8eh,0c0h   ; mov es, ax
                 mov     eax, 0ffffffffh
                 jmp     short L35855
 L357f6:         xor_r   eax, eax
-                mov     dword ptr [DAT_0015955c], eax
+                mov     dword ptr [g_timer_callback], eax
                 mov     al, 10h
-                mov     dword ptr [DAT_00159560], eax
+                mov     dword ptr [g_timer_rate], eax
                 db      68h,4dh,0,0,0   ; push 0x4d
                 push    offset timer_interrupt
                 call    lock_code_region
                 add     esp, 8
                 db      68h,20h,0,0,0   ; push 0x20
-                push    offset DAT_00159550
+                push    offset g_timer_installed
                 call    lock_data_region
                 add     esp, 8
                 mov     ax, 8
                 mov     ebx, offset timer_interrupt
                 mov     cx, cs
                 call    interrupt_hook
-                mov     dword ptr [SUB_00159564], ebx
-                mov     word ptr [DAT_00159568], cx
-                mov     dword ptr [DAT_0015956c], edx
+                mov     dword ptr [g_timer_old_vector], ebx
+                mov     word ptr [g_timer_old_vector_selector], cx
+                mov     dword ptr [g_timer_old_real_vector], edx
                 xor_r   eax, eax
                 not     eax
-                mov     dword ptr [DAT_00159550], eax
+                mov     dword ptr [g_timer_installed], eax
 L35855:         pop     eax
                 call    dpmi_restore_interrupts
                 pop     ebx
@@ -4650,18 +4650,18 @@ L35855:         pop     eax
 
 ;; timer_remove  (DOS VA 0x3585e, 83 bytes)
 timer_remove: push    ebx
-                mov     eax, dword ptr [DAT_00159550]
+                mov     eax, dword ptr [g_timer_installed]
                 or_r    eax, eax
                 je      short L358af
                 xor_r   eax, eax
-                mov     dword ptr [DAT_00159550], eax
+                mov     dword ptr [g_timer_installed], eax
                 mov     ax, 8
-                mov     ebx, dword ptr [SUB_00159564]
-                mov     cx, word ptr [DAT_00159568]
-                mov     edx, dword ptr [DAT_0015956c]
+                mov     ebx, dword ptr [g_timer_old_vector]
+                mov     cx, word ptr [g_timer_old_vector_selector]
+                mov     edx, dword ptr [g_timer_old_real_vector]
                 call    interrupt_restore
                 db      68h,20h,0,0,0   ; push 0x20
-                push    offset DAT_00159550
+                push    offset g_timer_installed
                 call    unlock_data_region
                 add     esp, 8
                 db      68h,4dh,0,0,0   ; push 0x4d
@@ -4675,7 +4675,7 @@ L358af:         pop     ebx
 timer_set_callback: push    ebp
                 mov_r   ebp, esp
                 mov     eax, dword ptr [ebp+8]
-                mov     dword ptr [DAT_0015955c], eax
+                mov     dword ptr [g_timer_callback], eax
                 pop     ebp
                 ret
 
@@ -4683,10 +4683,10 @@ timer_set_callback: push    ebp
 timer_set_rate: push    ebp
                 mov_r   ebp, esp
                 push    eax
-                mov     eax, dword ptr [DAT_00159554]
+                mov     eax, dword ptr [g_game_clock]
                 add     eax, 0fh
                 db      66h,83h,0e0h,0f0h   ; and ax, 0xfff0
-                mov     dword ptr [DAT_00159554], eax
+                mov     dword ptr [g_game_clock], eax
                 mov     edx, dword ptr [ebp+8]
                 cli
                 mov     al, 36h
@@ -4704,23 +4704,23 @@ timer_set_rate: push    ebp
 timer_interrupt: pushad
                 push    ds
                 mov     ds, word ptr cs:[L35932]
-                add     dword ptr [DAT_00159554], 4
-                inc     dword ptr [DAT_00159558]
-                and     dword ptr [DAT_00159558], 3
+                add     dword ptr [g_game_clock], 4
+                inc     dword ptr [g_timer_bios_divider]
+                and     dword ptr [g_timer_bios_divider], 3
                 jne     short L35910
                 pushfd
                 db      0ffh,1dh   ; call ptr [0x159564]
-                dd      SUB_00159564
+                dd      g_timer_old_vector
                 jmp     short L35914
 L35910:         mov     al, 20h
                 out     20h, al
-L35914:         mov     eax, dword ptr [DAT_0015955c]
+L35914:         mov     eax, dword ptr [g_timer_callback]
                 or_r    eax, eax
                 je      short L3592f
                 sti
                 push    es
                 mov     es, word ptr cs:[L35932]
-                call    dword ptr [DAT_0015955c]
+                call    dword ptr [g_timer_callback]
                 pop     es
                 cli
 L3592f:         pop     ds
@@ -5330,12 +5330,12 @@ screen_draw_transparent: push    ebp
                 mov     eax, dword ptr [ebp+10h]
                 lea     esi, [eax+4]
                 movsx   ecx, word ptr [eax]
-                mov     edi, dword ptr [DAT_00105340]
+                mov     edi, dword ptr [g_screen_width]
                 sub_r   edi, ecx
                 mov     dword ptr [ebp-8], edi
                 mov     edx, dword ptr [ebp+0ch]
-                imul    edx, dword ptr [DAT_00105340]
-                add     edx, dword ptr [PTR_DAT_0010534c]
+                imul    edx, dword ptr [g_screen_width]
+                add     edx, dword ptr [g_frame_buffer]
                 add     edx, dword ptr [ebp+8]
                 movsx   eax, word ptr [eax+2]
                 mov     dword ptr [ebp-0ch], eax
@@ -5439,7 +5439,7 @@ L36241:         pop     ebx
                 ret
 
 ;; critical_error_install  (DOS VA 0x36248, 92 bytes)
-critical_error_install: cmp     dword ptr [DAT_00159570], 0ffffffffh
+critical_error_install: cmp     dword ptr [g_critical_old_vector], 0ffffffffh
                 jne     short L362a3
                 push    es
                 push    ds
@@ -5452,14 +5452,14 @@ critical_error_install: cmp     dword ptr [DAT_00159570], 0ffffffffh
                 add     esp, 8
                 mov     eax, 6
                 push    eax
-                mov     eax, offset DAT_00159570
+                mov     eax, offset g_critical_old_vector
                 push    eax
                 call    lock_data_region
                 add     esp, 8
                 mov     ax, 3524h
                 int     21h
-                mov     dword ptr [DAT_00159570], ebx
-                mov     word ptr [DAT_00159574], es
+                mov     dword ptr [g_critical_old_vector], ebx
+                mov     word ptr [g_critical_old_vector_selector], es
                 mov     edx, offset critical_error_handler
                 mov     bx, cs
                 db      66h,8eh,0dbh   ; mov ds, bx
@@ -5471,13 +5471,13 @@ critical_error_install: cmp     dword ptr [DAT_00159570], 0ffffffffh
 L362a3:         ret
 
 ;; critical_error_remove  (DOS VA 0x362a4, 78 bytes)
-critical_error_remove: cmp     dword ptr [DAT_00159570], 0ffffffffh
+critical_error_remove: cmp     dword ptr [g_critical_old_vector], 0ffffffffh
                 je      short L362f1
                 pushad
                 push    ds
                 mov     edx, 0ffffffffh
-                xchg    dword ptr [DAT_00159570], edx
-                mov     ds, word ptr [DAT_00159574]
+                xchg    dword ptr [g_critical_old_vector], edx
+                mov     ds, word ptr [g_critical_old_vector_selector]
                 mov     ax, 2524h
                 int     21h
                 pop     ds
@@ -5489,7 +5489,7 @@ critical_error_remove: cmp     dword ptr [DAT_00159570], 0ffffffffh
                 add     esp, 8
                 mov     eax, 6
                 push    eax
-                mov     eax, offset DAT_00159570
+                mov     eax, offset g_critical_old_vector
                 push    eax
                 call    unlock_data_region
                 add     esp, 8
@@ -5499,8 +5499,8 @@ L362f1:         ret
 ;; critical_error_handler  (DOS VA 0x362f2, 15 bytes)
 critical_error_handler: test    ah, 80h
                 je      short L362fe
-                db      2eh,0ffh,2dh   ; jmp fword ptr cs:[DAT_00159570] (bytes: WASM would take the fixup frame from CS)
-                dd      DAT_00159570
+                db      2eh,0ffh,2dh   ; jmp fword ptr cs:[g_critical_old_vector] (bytes: WASM would take the fixup frame from CS)
+                dd      g_critical_old_vector
 L362fe:         mov     al, 3
                 iretd
                 db      0,0,0
@@ -5508,14 +5508,14 @@ L362fe:         mov     al, 3
 ;; movie_double_page_address  (DOS VA 0x36304, 28 bytes)
 movie_double_page_address: cmp     edi, 0a0000h
                 je      short L36319
-                mov     edi, dword ptr [DAT_0015957c]
+                mov     edi, dword ptr [g_movie_double_source]
                 add     edi, 20000h
                 ret
-L36319:         mov     edi, dword ptr [DAT_0015957c]
+L36319:         mov     edi, dword ptr [g_movie_double_source]
                 ret
 
 ;; movie_double_present  (DOS VA 0x36320, 7 bytes)
-movie_double_present: call    dword ptr [PTR_FUN_00159578]
+movie_double_present: call    dword ptr [g_movie_double_present]
                 ret
 
 ;; movie_double_8bit_split  (DOS VA 0x36327, 350 bytes)
@@ -5523,16 +5523,16 @@ movie_double_8bit_split: pushad
                 push    es
                 mov     ax, ds
                 db      66h,8eh,0c0h   ; mov es, ax
-                mov     esi, dword ptr [DAT_0015957c]
-                mov     dx, word ptr [DAT_00159588]
+                mov     esi, dword ptr [g_movie_double_source]
+                mov     dx, word ptr [g_movie_double_first_bank]
                 mov_r16 ax, dx
-                add     ax, word ptr [DAT_0015958c]
-                mov     word ptr [DAT_0015958a], ax
+                add     ax, word ptr [g_movie_double_bank_step]
+                mov     word ptr [g_movie_double_bank], ax
                 xor_r16 bx, bx
                 mov     ax, VBE_WINDOW_CONTROL
                 int     10h
-                mov     ebx, offset DAT_0015958e
-                mov     edi, dword ptr [DAT_00159584]
+                mov     ebx, offset g_movie_double_runs
+                mov     edi, dword ptr [g_movie_double_window]
 L36360:         mov     bp, word ptr [ebx]
                 add     ebx, 2
                 or_r16  bp, bp
@@ -5568,7 +5568,7 @@ L363b4:         movzx   eax, word ptr [ebx]
                 je      L36451
                 push    edi
                 push    eax
-                mov     edi, dword ptr [DAT_00159580]
+                mov     edi, dword ptr [g_movie_double_line_buffer]
                 mov     ecx, 50h
 L363cf:         mov     edx, dword ptr [esi]
                 add     esi, 4
@@ -5594,16 +5594,16 @@ L363cf:         mov     edx, dword ptr [esi]
                 pop     ecx
                 pop     edi
                 push    esi
-                mov     esi, dword ptr [DAT_00159580]
+                mov     esi, dword ptr [g_movie_double_line_buffer]
                 mov     ebp, 140h
                 sub_r   ebp, ecx
                 rep movsd
                 push    ebx
                 xor_r16 bx, bx
-                mov     dx, word ptr [DAT_0015958a]
+                mov     dx, word ptr [g_movie_double_bank]
                 mov_r16 ax, dx
-                add     ax, word ptr [DAT_0015958c]
-                mov     word ptr [DAT_0015958a], ax
+                add     ax, word ptr [g_movie_double_bank_step]
+                mov     word ptr [g_movie_double_bank], ax
                 mov     ax, VBE_WINDOW_CONTROL
                 int     10h
                 pop     ebx
@@ -5616,10 +5616,10 @@ L363cf:         mov     edx, dword ptr [esi]
                 jmp     short L36482
 L36451:         push    ebx
                 xor_r16 bx, bx
-                mov     dx, word ptr [DAT_0015958a]
+                mov     dx, word ptr [g_movie_double_bank]
                 mov_r16 ax, dx
-                add     ax, word ptr [DAT_0015958c]
-                mov     word ptr [DAT_0015958a], ax
+                add     ax, word ptr [g_movie_double_bank_step]
+                mov     word ptr [g_movie_double_bank], ax
                 mov     ax, VBE_WINDOW_CONTROL
                 int     10h
                 pop     ebx
@@ -5635,16 +5635,16 @@ movie_double_8bit: pushad
                 push    es
                 mov     ax, ds
                 db      66h,8eh,0c0h   ; mov es, ax
-                mov     esi, dword ptr [DAT_0015957c]
-                mov     dx, word ptr [DAT_00159588]
+                mov     esi, dword ptr [g_movie_double_source]
+                mov     dx, word ptr [g_movie_double_first_bank]
                 mov_r16 ax, dx
-                add     ax, word ptr [DAT_0015958c]
-                mov     word ptr [DAT_0015958a], ax
+                add     ax, word ptr [g_movie_double_bank_step]
+                mov     word ptr [g_movie_double_bank], ax
                 xor_r16 bx, bx
                 mov     ax, VBE_WINDOW_CONTROL
                 int     10h
-                mov     ebx, offset DAT_0015958e
-                mov     edi, dword ptr [DAT_00159584]
+                mov     ebx, offset g_movie_double_runs
+                mov     edi, dword ptr [g_movie_double_window]
 L364be:         mov     bp, word ptr [ebx]
                 add     ebx, 4
 L364c4:         mov     ecx, 50h
@@ -5674,10 +5674,10 @@ L364c9:         mov     edx, dword ptr [esi]
                 jne     short L364c4
                 push    ebx
                 xor_r16 bx, bx
-                mov     dx, word ptr [DAT_0015958a]
+                mov     dx, word ptr [g_movie_double_bank]
                 mov_r16 ax, dx
-                add     ax, word ptr [DAT_0015958c]
-                mov     word ptr [DAT_0015958a], ax
+                add     ax, word ptr [g_movie_double_bank_step]
+                mov     word ptr [g_movie_double_bank], ax
                 mov     ax, VBE_WINDOW_CONTROL
                 int     10h
                 pop     ebx
@@ -5693,16 +5693,16 @@ movie_double_16bit_split: pushad
                 push    es
                 mov     ax, ds
                 db      66h,8eh,0c0h   ; mov es, ax
-                mov     esi, dword ptr [DAT_0015957c]
-                mov     dx, word ptr [DAT_00159588]
+                mov     esi, dword ptr [g_movie_double_source]
+                mov     dx, word ptr [g_movie_double_first_bank]
                 mov_r16 ax, dx
-                add     ax, word ptr [DAT_0015958c]
-                mov     word ptr [DAT_0015958a], ax
+                add     ax, word ptr [g_movie_double_bank_step]
+                mov     word ptr [g_movie_double_bank], ax
                 xor_r16 bx, bx
                 mov     ax, VBE_WINDOW_CONTROL
                 int     10h
-                mov     ebx, offset DAT_0015958e
-                mov     edi, dword ptr [DAT_00159584]
+                mov     ebx, offset g_movie_double_runs
+                mov     edi, dword ptr [g_movie_double_window]
 L36576:         mov     dx, word ptr [ebx]
                 add     ebx, 2
                 or_r16  dx, dx
@@ -5747,7 +5747,7 @@ L365ed:         movzx   eax, word ptr [ebx]
                 je      L366ad
                 push    edi
                 push    eax
-                mov     edi, dword ptr [DAT_00159580]
+                mov     edi, dword ptr [g_movie_double_line_buffer]
                 mov     ecx, 50h
 L36608:         mov     eax, dword ptr [esi]
                 add     esi, 4
@@ -5782,16 +5782,16 @@ L36608:         mov     eax, dword ptr [esi]
                 pop     ecx
                 pop     edi
                 push    esi
-                mov     esi, dword ptr [DAT_00159580]
+                mov     esi, dword ptr [g_movie_double_line_buffer]
                 mov     ebp, 280h
                 sub_r   ebp, ecx
                 rep movsd
                 push    ebx
                 xor_r16 bx, bx
-                mov     dx, word ptr [DAT_0015958a]
+                mov     dx, word ptr [g_movie_double_bank]
                 mov_r16 ax, dx
-                add     ax, word ptr [DAT_0015958c]
-                mov     word ptr [DAT_0015958a], ax
+                add     ax, word ptr [g_movie_double_bank_step]
+                mov     word ptr [g_movie_double_bank], ax
                 mov     ax, VBE_WINDOW_CONTROL
                 int     10h
                 pop     ebx
@@ -5804,10 +5804,10 @@ L36608:         mov     eax, dword ptr [esi]
                 jmp     short L366de
 L366ad:         push    ebx
                 xor_r16 bx, bx
-                mov     dx, word ptr [DAT_0015958a]
+                mov     dx, word ptr [g_movie_double_bank]
                 mov_r16 ax, dx
-                add     ax, word ptr [DAT_0015958c]
-                mov     word ptr [DAT_0015958a], ax
+                add     ax, word ptr [g_movie_double_bank_step]
+                mov     word ptr [g_movie_double_bank], ax
                 mov     ax, VBE_WINDOW_CONTROL
                 int     10h
                 pop     ebx
@@ -5823,16 +5823,16 @@ movie_double_16bit: pushad
                 push    es
                 mov     ax, ds
                 db      66h,8eh,0c0h   ; mov es, ax
-                mov     esi, dword ptr [DAT_0015957c]
-                mov     dx, word ptr [DAT_00159588]
+                mov     esi, dword ptr [g_movie_double_source]
+                mov     dx, word ptr [g_movie_double_first_bank]
                 mov_r16 ax, dx
-                add     ax, word ptr [DAT_0015958c]
-                mov     word ptr [DAT_0015958a], ax
+                add     ax, word ptr [g_movie_double_bank_step]
+                mov     word ptr [g_movie_double_bank], ax
                 xor_r16 bx, bx
                 mov     ax, VBE_WINDOW_CONTROL
                 int     10h
-                mov     ebx, offset DAT_0015958e
-                mov     edi, dword ptr [DAT_00159584]
+                mov     ebx, offset g_movie_double_runs
+                mov     edi, dword ptr [g_movie_double_window]
 L3671a:         mov     dx, word ptr [ebx]
                 add     ebx, 4
 L36720:         mov     ecx, 50h
@@ -5871,10 +5871,10 @@ L36725:         mov     eax, dword ptr [esi]
                 jne     short L36720
                 push    ebx
                 xor_r16 bx, bx
-                mov     dx, word ptr [DAT_0015958a]
+                mov     dx, word ptr [g_movie_double_bank]
                 mov_r16 ax, dx
-                add     ax, word ptr [DAT_0015958c]
-                mov     word ptr [DAT_0015958a], ax
+                add     ax, word ptr [g_movie_double_bank_step]
+                mov     word ptr [g_movie_double_bank], ax
                 mov     ax, VBE_WINDOW_CONTROL
                 int     10h
                 pop     ebx
@@ -5895,18 +5895,18 @@ movie_double_init: push    ebp
                 jae     short L367f0
                 call    movie_double_unlock_code
 L367d7:         xor_r   eax, eax
-                mov     dword ptr [DAT_001595d0], 0ffffffffh
-                mov     dword ptr [DAT_001595d8], 0ffffffffh
+                mov     dword ptr [g_movie_double_code_lock], 0ffffffffh
+                mov     dword ptr [g_movie_double_data_lock], 0ffffffffh
                 pop     ebx
                 leave
                 ret
 L367f0:         mov     eax, dword ptr [ebp+10h]
-                mov     word ptr [DAT_0015958c], ax
+                mov     word ptr [g_movie_double_bank_step], ax
                 mov     eax, dword ptr [ebp+0ch]
                 mov     ebx, dword ptr [ebp+8]
                 call    movie_double_build_banks
                 mov     eax, dword ptr [ebp+14h]
-                mov     dword ptr [DAT_0015957c], eax
+                mov     dword ptr [g_movie_double_source], eax
                 add     eax, 10000h
                 mov     ebx, dword ptr [ebp+8]
                 or_r    ebx, ebx
@@ -5914,12 +5914,12 @@ L367f0:         mov     eax, dword ptr [ebp+10h]
                 neg     ebx
                 cmp     ebx, 8
                 je      short L36831
-                mov     dword ptr [PTR_FUN_00159578], offset movie_double_16bit
+                mov     dword ptr [g_movie_double_present], offset movie_double_16bit
                 mov     eax, 1
                 pop     ebx
                 leave
                 ret
-L36831:         mov     dword ptr [PTR_FUN_00159578], offset movie_double_8bit
+L36831:         mov     dword ptr [g_movie_double_present], offset movie_double_8bit
                 mov     eax, 1
                 pop     ebx
                 leave
@@ -5927,14 +5927,14 @@ L36831:         mov     dword ptr [PTR_FUN_00159578], offset movie_double_8bit
 L36843:         cmp     ebx, 8
                 je      short L36864
                 add     eax, 10000h
-                mov     dword ptr [DAT_00159580], eax
-                mov     dword ptr [PTR_FUN_00159578], offset movie_double_16bit_split
+                mov     dword ptr [g_movie_double_line_buffer], eax
+                mov     dword ptr [g_movie_double_present], offset movie_double_16bit_split
                 mov     eax, 1
                 pop     ebx
                 leave
                 ret
-L36864:         mov     dword ptr [DAT_00159580], eax
-                mov     dword ptr [PTR_FUN_00159578], offset movie_double_8bit_split
+L36864:         mov     dword ptr [g_movie_double_line_buffer], eax
+                mov     dword ptr [g_movie_double_present], offset movie_double_8bit_split
                 mov     eax, 1
                 pop     ebx
                 leave
@@ -5966,18 +5966,18 @@ L368a6:         cmp     ebx, 8
 L368b2:         mov     ebx, 280h
 L368b7:         mov_r   ecx, eax
                 imul    eax, ebx
-                mov     word ptr [DAT_00159588], 0
-                mov     dx, word ptr [DAT_0015958c]
+                mov     word ptr [g_movie_double_first_bank], 0
+                mov     dx, word ptr [g_movie_double_bank_step]
 L368cc:         sub     eax, 10000h
                 jl      short L368dc
-                add     word ptr [DAT_00159588], dx
+                add     word ptr [g_movie_double_first_bank], dx
                 jmp     short L368cc
 L368dc:         mov     edx, 10000h
                 add_r   edx, eax
                 add     edx, 0a0000h
-                mov     dword ptr [DAT_00159584], edx
+                mov     dword ptr [g_movie_double_window], edx
                 add_r   ebx, ebx
-                mov     edi, offset DAT_0015958e
+                mov     edi, offset g_movie_double_runs
                 mov     ebp, 0c8h
 L368fb:         neg     eax
                 xor_r   edx, edx
@@ -6014,14 +6014,14 @@ movie_double_lock_code: pushad
                 jb      short L36988
                 mov_r16 bx, cx
                 mov_r16 cx, dx
-                mov     dword ptr [DAT_001595d0], offset movie_double_page_address
-                add     cx, word ptr [DAT_001595d0]
-                adc     bx, word ptr [DAT_001595d2]
-                mov     word ptr [DAT_001595d0], cx
-                mov     word ptr [DAT_001595d2], bx
-                mov     dword ptr [DAT_001595d4], 4bch
-                mov     di, word ptr [DAT_001595d4]
-                mov     si, word ptr [DAT_001595d6]
+                mov     dword ptr [g_movie_double_code_lock], offset movie_double_page_address
+                add     cx, word ptr [g_movie_double_code_lock]
+                adc     bx, word ptr [g_movie_double_code_lock_high]
+                mov     word ptr [g_movie_double_code_lock], cx
+                mov     word ptr [g_movie_double_code_lock_high], bx
+                mov     dword ptr [g_movie_double_code_lock_size], 4bch
+                mov     di, word ptr [g_movie_double_code_lock_size]
+                mov     si, word ptr [g_movie_double_code_lock_size_high]
                 mov     ax, 600h
                 int     31h
 L36988:         popad
@@ -6036,15 +6036,15 @@ movie_double_lock_data: pushad
                 mov_r16 bx, cx
                 mov_r16 cx, dx
                 db      0c7h,5   ; mov dword ptr [0x1595d8], 0x159578
-                dd      DAT_001595d8
-                dd      PTR_FUN_00159578
-                add     cx, word ptr [DAT_001595d8]
-                adc     bx, word ptr [DAT_001595da]
-                mov     word ptr [DAT_001595d8], cx
-                mov     word ptr [DAT_001595da], bx
-                mov     dword ptr [DAT_001595dc], 58h
-                mov     di, word ptr [DAT_001595dc]
-                mov     si, word ptr [DAT_001595de]
+                dd      g_movie_double_data_lock
+                dd      g_movie_double_present
+                add     cx, word ptr [g_movie_double_data_lock]
+                adc     bx, word ptr [g_movie_double_data_lock_high]
+                mov     word ptr [g_movie_double_data_lock], cx
+                mov     word ptr [g_movie_double_data_lock_high], bx
+                mov     dword ptr [g_movie_double_data_lock_size], 58h
+                mov     di, word ptr [g_movie_double_data_lock_size]
+                mov     si, word ptr [g_movie_double_data_lock_size_high]
                 mov     ax, 600h
                 int     31h
 L369e0:         popad
@@ -6052,31 +6052,31 @@ L369e0:         popad
 
 ;; movie_double_unlock_code  (DOS VA 0x369e2, 57 bytes)
 movie_double_unlock_code: pushad
-                cmp     dword ptr [DAT_001595d0], 0ffffffffh
+                cmp     dword ptr [g_movie_double_code_lock], 0ffffffffh
                 stc
                 je      short L36a19
-                mov     cx, word ptr [DAT_001595d0]
-                mov     bx, word ptr [DAT_001595d2]
-                mov     di, word ptr [DAT_001595d4]
-                mov     si, word ptr [DAT_001595d6]
+                mov     cx, word ptr [g_movie_double_code_lock]
+                mov     bx, word ptr [g_movie_double_code_lock_high]
+                mov     di, word ptr [g_movie_double_code_lock_size]
+                mov     si, word ptr [g_movie_double_code_lock_size_high]
                 mov     ax, 601h
                 int     31h
-                mov     dword ptr [DAT_001595d0], 0ffffffffh
+                mov     dword ptr [g_movie_double_code_lock], 0ffffffffh
 L36a19:         popad
                 ret
 
 ;; movie_double_unlock_data  (DOS VA 0x36a1b, 57 bytes)
 movie_double_unlock_data: pushad
-                cmp     dword ptr [DAT_001595d8], 0ffffffffh
+                cmp     dword ptr [g_movie_double_data_lock], 0ffffffffh
                 stc
                 je      short L36a52
-                mov     cx, word ptr [DAT_001595d8]
-                mov     bx, word ptr [DAT_001595da]
-                mov     di, word ptr [DAT_001595dc]
-                mov     si, word ptr [DAT_001595de]
+                mov     cx, word ptr [g_movie_double_data_lock]
+                mov     bx, word ptr [g_movie_double_data_lock_high]
+                mov     di, word ptr [g_movie_double_data_lock_size]
+                mov     si, word ptr [g_movie_double_data_lock_size_high]
                 mov     ax, 601h
                 int     31h
-                mov     dword ptr [DAT_001595d8], 0ffffffffh
+                mov     dword ptr [g_movie_double_data_lock], 0ffffffffh
 L36a52:         popad
                 ret
 
@@ -6084,14 +6084,14 @@ L36a52:         popad
 keyboard_install: push    es
                 push    ds
                 pushad
-                mov     word ptr [DAT_00159748], 0
-                mov     eax, dword ptr [DAT_001595e6]
-                and     eax, dword ptr [DAT_001595e0]
+                mov     word ptr [g_keyboard_scan_code], 0
+                mov     eax, dword ptr [g_ctrl_break_old_vector]
+                and     eax, dword ptr [g_keyboard_old_vector]
                 cmp     eax, 0ffffffffh
                 jne     L36afb
                 call    keyboard_save_leds
-                mov     word ptr [DAT_001595f4], ds
-                mov     word ptr [DAT_001595f6], 0
+                mov     word ptr [g_keyboard_data_selector], ds
+                mov     word ptr [g_keypad_capture], 0
                 mov     eax, 114h
                 push    eax
                 mov     eax, offset keyboard_interrupt
@@ -6100,14 +6100,14 @@ keyboard_install: push    es
                 add     esp, 8
                 mov     eax, 162h
                 push    eax
-                mov     eax, offset DAT_001595e6
+                mov     eax, offset g_ctrl_break_old_vector
                 push    eax
                 call    lock_data_region
                 add     esp, 8
                 mov     ax, 3523h
                 int     21h
-                mov     dword ptr [DAT_001595e0], ebx
-                mov     word ptr [DAT_001595e4], es
+                mov     dword ptr [g_keyboard_old_vector], ebx
+                mov     word ptr [g_keyboard_old_vector_selector], es
                 push    ds
                 mov     edx, offset ctrl_break_interrupt
                 mov     bx, cs
@@ -6117,8 +6117,8 @@ keyboard_install: push    es
                 pop     ds
                 mov     ax, 3509h
                 int     21h
-                mov     dword ptr [DAT_001595e6], ebx
-                mov     word ptr [DAT_001595ea], es
+                mov     dword ptr [g_ctrl_break_old_vector], ebx
+                mov     word ptr [g_ctrl_break_old_vector_selector], es
                 mov     edx, offset keyboard_interrupt
                 mov     bx, cs
                 db      66h,8eh,0dbh   ; mov ds, bx
@@ -6131,26 +6131,26 @@ L36afb:         popad
 
 ;; keyboard_remove  (DOS VA 0x36aff, 127 bytes)
 keyboard_remove: pushad
-                mov     word ptr [DAT_001595f6], 0
+                mov     word ptr [g_keypad_capture], 0
                 xor_r   ebx, ebx
                 mov     edx, 0ffffffffh
-                xchg    dword ptr [DAT_001595e6], edx
+                xchg    dword ptr [g_ctrl_break_old_vector], edx
                 cmp     edx, 0ffffffffh
                 je      short L36b30
                 inc     ebx
                 push    ds
-                mov     ds, word ptr [DAT_001595ea]
+                mov     ds, word ptr [g_ctrl_break_old_vector_selector]
                 mov     ax, 2509h
                 int     21h
                 pop     ds
                 call    keyboard_restore_leds
 L36b30:         mov     edx, 0ffffffffh
-                xchg    dword ptr [DAT_001595e0], edx
+                xchg    dword ptr [g_keyboard_old_vector], edx
                 cmp     edx, 0ffffffffh
                 je      short L36b50
                 inc     ebx
                 push    ds
-                mov     ds, word ptr [DAT_001595e4]
+                mov     ds, word ptr [g_keyboard_old_vector_selector]
                 mov     ax, 2523h
                 int     21h
                 pop     ds
@@ -6164,7 +6164,7 @@ L36b50:         or_r    ebx, ebx
                 add     esp, 8
                 mov     eax, 162h
                 push    eax
-                mov     eax, offset DAT_001595e6
+                mov     eax, offset g_ctrl_break_old_vector
                 push    eax
                 call    unlock_data_region
                 add     esp, 8
@@ -6172,30 +6172,30 @@ L36b7c:         popad
                 ret
 
 ;; keypad_capture_start  (DOS VA 0x36b7e, 30 bytes)
-keypad_capture_start: mov     dword ptr [DAT_001595ec], 0
-                mov     dword ptr [DAT_001595f0], 0
-                mov     word ptr [DAT_001595f6], 1
+keypad_capture_start: mov     dword ptr [g_keypad_down_mask], 0
+                mov     dword ptr [g_keypad_pressed_mask], 0
+                mov     word ptr [g_keypad_capture], 1
                 ret
 
 ;; keypad_capture_stop  (DOS VA 0x36b9c, 10 bytes)
-keypad_capture_stop: mov     word ptr [DAT_001595f6], 0
+keypad_capture_stop: mov     word ptr [g_keypad_capture], 0
                 ret
 
 ;; keypad_capture_active  (DOS VA 0x36ba6, 9 bytes)
 keypad_capture_active:   xor_r   eax, eax
-                mov     ax, word ptr [DAT_001595f6]
+                mov     ax, word ptr [g_keypad_capture]
                 ret
 
 ;; keypad_held_list  (DOS VA 0x36baf, 62 bytes)
 keypad_held_list: xor_r   eax, eax
-                xchg    dword ptr [DAT_001595f0], eax
-                or      eax, dword ptr [DAT_001595ec]
+                xchg    dword ptr [g_keypad_pressed_mask], eax
+                or      eax, dword ptr [g_keypad_down_mask]
                 or_r    eax, eax
                 je      short L36bec
                 push    esi
                 push    ecx
                 push    ebx
-                mov     esi, offset DAT_0015974a
+                mov     esi, offset g_keypad_held_codes
                 mov     ecx, 0dh
                 mov     ebx, 47h
 L36bd3:         shr     eax, 1
@@ -6208,7 +6208,7 @@ L36bdc:         add     ebx, 1
                 pop     ebx
                 pop     ecx
                 pop     esi
-                mov     eax, offset DAT_0015974a
+                mov     eax, offset g_keypad_held_codes
 L36bec:         ret
 
 ;; bios_kbd_access  (DOS VA 0x36bed, 105 bytes)
@@ -6250,17 +6250,17 @@ L36c44:         mov     word ptr ds:[41ah], ax
 
 ;; keyboard_save_leds  (DOS VA 0x36c56, 93 bytes)
 keyboard_save_leds: pushad
-                mov     byte ptr [DAT_0015975a], 0
+                mov     byte ptr [g_keyboard_leds_saved], 0
                 test    byte ptr ds:[417h], 70h
                 je      short L36cb1
-                mov     byte ptr [DAT_0015975a], 0ffh
+                mov     byte ptr [g_keyboard_leds_saved], 0ffh
                 xor_r   eax, eax
                 xchg    word ptr ds:[417h], ax
                 and     al, 70h
-                mov     byte ptr [DAT_00159758], al
+                mov     byte ptr [g_keyboard_saved_locks], al
                 mov     al, byte ptr ds:[497h]
                 and     al, 7
-                mov     byte ptr [DAT_00159759], al
+                mov     byte ptr [g_keyboard_saved_leds], al
                 and     byte ptr ds:[497h], 0f8h
                 call    keyboard_wait_ready
                 mov     al, 0adh
@@ -6277,18 +6277,18 @@ L36cb1:         popad
 
 ;; keyboard_restore_leds  (DOS VA 0x36cb3, 68 bytes)
 keyboard_restore_leds: pushad
-                cmp     byte ptr [DAT_0015975a], 0ffh
+                cmp     byte ptr [g_keyboard_leds_saved], 0ffh
                 jne     short L36cf5
-                mov     al, byte ptr [DAT_00159758]
+                mov     al, byte ptr [g_keyboard_saved_locks]
                 mov     byte ptr ds:[417h], al
-                mov     al, byte ptr [DAT_00159759]
+                mov     al, byte ptr [g_keyboard_saved_leds]
                 and     byte ptr ds:[497h], al
                 call    keyboard_wait_ready
                 mov     al, 0adh
                 out     64h, al
                 mov     al, 0edh
                 call    keyboard_send_byte
-                mov     al, byte ptr [DAT_00159759]
+                mov     al, byte ptr [g_keyboard_saved_leds]
                 call    keyboard_send_byte
                 call    keyboard_wait_ready
                 mov     al, 0aeh
@@ -6324,16 +6324,16 @@ L36d3e:         ret
 ;; keyboard_interrupt  (DOS VA 0x36d3f, 275 bytes)
 keyboard_interrupt: push    eax
                 push    ds
-                db      66h,2eh,8eh,1dh   ; mov ds, word ptr cs:[DAT_001595f4] (bytes: WASM would take the fixup frame from CS)
-                dd      DAT_001595f4
+                db      66h,2eh,8eh,1dh   ; mov ds, word ptr cs:[g_keyboard_data_selector] (bytes: WASM would take the fixup frame from CS)
+                dd      g_keyboard_data_selector
                 in      al, 60h
-                shl     word ptr [DAT_00159748], 8
-                mov     byte ptr [DAT_00159748], al
+                shl     word ptr [g_keyboard_scan_code], 8
+                mov     byte ptr [g_keyboard_scan_code], al
                 mov_r8  ah, al
                 and     al, 7fh
                 cmp     al, 53h
                 ja      L36e41
-                cmp     word ptr [DAT_001595f6], 0
+                cmp     word ptr [g_keypad_capture], 0
                 je      short L36da1
                 cmp     al, 47h
                 jb      short L36da1
@@ -6343,11 +6343,11 @@ keyboard_interrupt: push    eax
                 and     eax, 80ffh
                 shl     ah, 1
                 jb      short L36d8a
-                bts     dword ptr [DAT_001595ec], eax
+                bts     dword ptr [g_keypad_down_mask], eax
                 jmp     short L36d91
-L36d8a:         btr     dword ptr [DAT_001595ec], eax
-L36d91:         mov     eax, dword ptr [DAT_001595ec]
-                or      dword ptr [DAT_001595f0], eax
+L36d8a:         btr     dword ptr [g_keypad_down_mask], eax
+L36d91:         mov     eax, dword ptr [g_keypad_down_mask]
+                or      dword ptr [g_keypad_pressed_mask], eax
                 jmp     L36e41
 L36da1:         push    ebx
                 mov     ebx, 1
@@ -6356,7 +6356,7 @@ L36da1:         push    ebx
                 add_r   ebx, ebx
                 cmp     al, 2ah
                 jne     short L36dc0
-L36db1:         cmp     byte ptr [DAT_00159749], 0e0h
+L36db1:         cmp     byte ptr [g_keyboard_previous_scan_code], 0e0h
                 jne     short L36dcc
                 pop     ebx
                 jmp     L36e41
@@ -6382,9 +6382,9 @@ L36de5:         pop     ebx
                 add_r   eax, eax
                 test    byte ptr ds:[417h], 3
                 jne     short L36e02
-                add     eax, offset DAT_001595f8
+                add     eax, offset g_keyboard_map_plain
                 jmp     short L36e07
-L36e02:         add     eax, offset DAT_001596a0
+L36e02:         add     eax, offset g_keyboard_map_shift
 L36e07:         mov     ax, word ptr [eax]
                 or_r16  ax, ax
                 je      short L36e41

@@ -77,17 +77,17 @@ extern undefined1 g_cursor_default_image;  /**< DOS 0x1583e8 */
 /** Argument passed to unlock_data_region when changing the hardware cursor. [inf] (DOS 0x20fea4) */
 extern undefined4 g_cursor_dpmi_arg;  /**< DOS 0x20fea4 */
 
-/** Cursor hot-spot X (from the cursor header word). [inf] (DOS 0x1583a8) */
-extern undefined4 g_cursor_hot_x;  /**< DOS 0x1583a8 */
+/** Width of the pointer image. [asm] cursor_draw multiplies rows by it (DOS 0x1583a8) */
+extern undefined4 g_cursor_width;  /**< DOS 0x1583a8 */
 
-/** Cursor hot-spot Y. [inf] (DOS 0x1583ac) */
-extern undefined4 g_cursor_hot_y;  /**< DOS 0x1583ac */
+/** Height of the pointer image. [asm] (DOS 0x1583ac) */
+extern undefined4 g_cursor_height;  /**< DOS 0x1583ac */
 
-/** Cursor width. [inf] (DOS 0x1583b0) */
-extern undefined2 g_cursor_width;  /**< DOS 0x1583b0 */
+/** Hotspot column: cursor_draw subtracts it from the pointer position. [asm] (DOS 0x1583b0) */
+extern undefined2 g_cursor_hotspot_x;  /**< DOS 0x1583b0 */
 
-/** Cursor height. [inf] (DOS 0x1583b4) */
-extern undefined2 g_cursor_height;  /**< DOS 0x1583b4 */
+/** Hotspot row. [asm] (DOS 0x1583b4) */
+extern undefined2 g_cursor_hotspot_y;  /**< DOS 0x1583b4 */
 
 /** Allocated 0xc7c8-byte cursor bitmap store ("cursor"). [dec] (DOS 0x20fe9c) */
 extern undefined4 g_cursor_bitmaps;  /**< DOS 0x20fe9c */
@@ -414,12 +414,12 @@ void awaycurs_set_cursor(int *param_1)
   if (g_cursor_shape != &g_cursor_default_image) {
     unlock_data_region((Menu *)g_cursor_shape,g_cursor_dpmi_arg);
   }
-  g_cursor_hot_x = (int)(short)*param_1;
-  g_cursor_hot_y = *param_1 >> 0x10;
-  *(int *)&g_cursor_width = *(int *)((char *)param_1 + 2) >> 0x10;
-  *(int *)&g_cursor_height = param_1[1] >> 0x10;
+  g_cursor_width = (int)(short)*param_1;
+  g_cursor_height = *param_1 >> 0x10;
+  *(int *)&g_cursor_hotspot_x = *(int *)((char *)param_1 + 2) >> 0x10;
+  *(int *)&g_cursor_hotspot_y = param_1[1] >> 0x10;
   g_cursor_shape = (undefined *)param_1[2];
-  g_cursor_dpmi_arg = g_cursor_hot_x * g_cursor_hot_y * 2;
+  g_cursor_dpmi_arg = g_cursor_width * g_cursor_height * 2;
   if ((Menu *)g_cursor_shape != (Menu *)&g_cursor_default_image) {
     lock_data_region((Menu *)g_cursor_shape,g_cursor_dpmi_arg);
   }
@@ -432,10 +432,10 @@ void awaycurs_set_cursor(int *param_1)
 void awaycurs_save_cursor(undefined2 *param_1)
 
 {
-  *param_1 = (undefined2)g_cursor_hot_x;
-  param_1[1] = (undefined2)g_cursor_hot_y;
-  param_1[2] = g_cursor_width;
-  param_1[3] = g_cursor_height;
+  *param_1 = (undefined2)g_cursor_width;
+  param_1[1] = (undefined2)g_cursor_height;
+  param_1[2] = g_cursor_hotspot_x;
+  param_1[3] = g_cursor_hotspot_y;
   *(undefined **)(param_1 + 4) = (undefined *)(g_cursor_shape);
   return;
 }
@@ -474,10 +474,10 @@ void awaycurs_load_cursors(void)
       local_1c = (void *)((int)local_1c + 0x800);
     }
     resmgr_free(local_18);
-    *(short *)&g_cursor_cur_hot_x = *(short *)&g_cursor_hot_x;
-    *(short *)&g_cursor_cur_hot_y = *(short *)&g_cursor_hot_y;
-    *(short *)&g_cursor_cur_width = *(short *)&g_cursor_width;
-    *(short *)&g_cursor_cur_height = *(short *)&g_cursor_height;
+    *(short *)&g_cursor_cur_hot_x = *(short *)&g_cursor_width;
+    *(short *)&g_cursor_cur_hot_y = *(short *)&g_cursor_height;
+    *(short *)&g_cursor_cur_width = *(short *)&g_cursor_hotspot_x;
+    *(short *)&g_cursor_cur_height = *(short *)&g_cursor_hotspot_y;
     g_cursor_cur_image = (undefined4)(g_cursor_shape);
   }
   return;

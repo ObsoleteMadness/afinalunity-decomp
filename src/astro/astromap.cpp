@@ -9,6 +9,12 @@
 #include "platform.h"
 #include "types.h"
 
+/** Scratch planet/moon globe generator record (first byte set to 1 before fractal_generate_planet; address passed to the fractal_* and astro_50a* setters). [inf] Was Ghidra DAT_0021035c (DOS 0x21035c). */
+#define g_globe_gen_params (DAT_0021035c)
+
+/** Second byte of the globe generator record, set to 1 before fractal_generate_planet. [inf] Was Ghidra DAT_0021035d (DOS 0x21035d). */
+#define g_globe_gen_ready (DAT_0021035d)
+
 extern "C" {
 int    aststruc_zero_a0(void);
 int    aststruc_zero_a1(void);
@@ -462,7 +468,7 @@ Menu *astromap_build_system_images(AstroSystem *system)
   system->name = 0;
   *(int *)((char *)system + 0x34) = 0;
   universe_gen_planets((int)system, state.sector_index);
-  fractal_alloc_surface(&DAT_0021035c);
+  fractal_alloc_surface(&g_globe_gen_params);
   for (state.planet_index = 0; state.planet_index < system->planet_count; state.planet_index++) {
     state.planet = &system->planets[state.planet_index];
     state.image = (AstromapBodyImage *)_ncalloc(sizeof(AstromapBodyImage), "astromap", "..\\astro\\astromap.cpp", 0x124);
@@ -506,14 +512,14 @@ Menu *astromap_build_system_images(AstroSystem *system)
     orbits.planet_radius_variation = (int)crt_rand() % 500;
     orbits.planet_radius_variation += 750;
     state.image->radius = state.image->radius * orbits.planet_radius_variation / 1000;
-    astro_50ab4(&DAT_0021035c, *(int *)((char *)state.planet + 0x21) >> 24);
-    astro_50a98(&DAT_0021035c, (short)((state.planet->picture & 0xf00) >> 8));
-    astro_50a7c(&DAT_0021035c, (short)(((unsigned short)state.planet->picture) & 0xff));
-    DAT_0021035c = 1;
-    DAT_0021035d = 1;
-    fractal_generate_planet((int)&DAT_0021035c, 1);
-    fractal_render_globe((int)&DAT_0021035c, 0xd);
-    memcpy(state.image->bitmap, (void *)fractal_5affe(&DAT_0021035c), 0x3844);
+    astro_50ab4(&g_globe_gen_params, *(int *)((char *)state.planet + 0x21) >> 24);
+    astro_50a98(&g_globe_gen_params, (short)((state.planet->picture & 0xf00) >> 8));
+    astro_50a7c(&g_globe_gen_params, (short)(((unsigned short)state.planet->picture) & 0xff));
+    g_globe_gen_params = 1;
+    g_globe_gen_ready = 1;
+    fractal_generate_planet((int)&g_globe_gen_params, 1);
+    fractal_render_globe((int)&g_globe_gen_params, 0xd);
+    memcpy(state.image->bitmap, (void *)fractal_5affe(&g_globe_gen_params), 0x3844);
     awayteam_32b99(0, 0, state.image->bitmap);
     awayteam_update_span_bounds(0, 0, 0x78, 0x78);
     sprite_2769f();
@@ -566,21 +572,21 @@ Menu *astromap_build_system_images(AstroSystem *system)
       orbits.moon_radius_variation = (int)crt_rand() % 500;
       orbits.moon_radius_variation += 750;
       state.image->radius = state.image->radius * orbits.moon_radius_variation / 1000;
-      astro_50ab4(&DAT_0021035c, *(int *)((char *)state.moon + 0x1f) >> 24);
-      astro_50a98(&DAT_0021035c, (short)((state.moon->picture & 0xf00) >> 8));
-      astro_50a7c(&DAT_0021035c, (short)(((unsigned short)state.moon->picture) & 0xff));
-      DAT_0021035c = 1;
-      DAT_0021035d = 1;
-      fractal_generate_planet((int)&DAT_0021035c, 1);
-      fractal_render_globe((int)&DAT_0021035c, 0xd);
-      memcpy(state.image->bitmap, (void *)fractal_5affe(&DAT_0021035c), 0x3844);
+      astro_50ab4(&g_globe_gen_params, *(int *)((char *)state.moon + 0x1f) >> 24);
+      astro_50a98(&g_globe_gen_params, (short)((state.moon->picture & 0xf00) >> 8));
+      astro_50a7c(&g_globe_gen_params, (short)(((unsigned short)state.moon->picture) & 0xff));
+      g_globe_gen_params = 1;
+      g_globe_gen_ready = 1;
+      fractal_generate_planet((int)&g_globe_gen_params, 1);
+      fractal_render_globe((int)&g_globe_gen_params, 0xd);
+      memcpy(state.image->bitmap, (void *)fractal_5affe(&g_globe_gen_params), 0x3844);
       awayteam_32b99(0, 0, state.image->bitmap);
       awayteam_update_span_bounds(0, 0, 0x78, 0x78);
       sprite_2769f();
       state.images = (Menu *)lists_push_front(state.images, state.image);
     }
   }
-  fractal_5afc1(&DAT_0021035c);
+  fractal_5afc1(&g_globe_gen_params);
   universe_free_planets(system);
   return state.images;
 }

@@ -13,6 +13,9 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+
+/** Height at or below which the terrain shading band is forced to flat (50): the water/lowland level. [inf] Was Ghidra DAT_0015c4f0 (DOS 0x15c4f0). */
+#define g_terrain_flat_height (DAT_0015c4f0)
 undefined1 fractal_5b1f0(void);
 
 int crt_rand(...);
@@ -364,7 +367,7 @@ void fractal_shade_terrain(int texture)
       else
         shade_band = 50;
 
-      if ((short)height <= (int)DAT_0015c4f0)
+      if ((short)height <= (int)g_terrain_flat_height)
         shade_band = 50;
       height_band += shade_band;
       *output++ = (unsigned char)height_band;

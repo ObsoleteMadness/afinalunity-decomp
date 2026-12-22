@@ -26,6 +26,9 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 
+/** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] Was Ghidra DAT_0018aa44 (DOS 0x18aa44). */
+#define g_main_window (DAT_0018aa44)
+
 int awayteam_3cc3c(void *obj);
 int sensor_add_entry(char *title, char *body, int a, int b, int c, short d);
 
@@ -56,26 +59,43 @@ struct TransporterListNode {
   TransporterListNode *next;
 };
 
+/** Current hail request record (who is being hailed and the response state) used by the bridge speech code. [inf] Was Ghidra DAT_00211580 (DOS 0x211580). */
 #define g_hail_info               (*(HailInfo *)&DAT_00211580)
+/** Array of away-team member slots shown by the transporter screen. [inf] Was Ghidra DAT_00160f80 (DOS 0x160f80). */
 #define g_away_team_slots         ((AwayTeamSlot *)&DAT_00160f80)
+/** Sound volume setting (read by adminmnu_get_dat_102ac4 / shiploop_get_dat_102ac4). Lives in the INI/options data area. [asm] Was Ghidra DAT_00102ac4 (DOS 0x102ac4). */
 #define g_sound_volume            (*(int *)&DAT_00102ac4)
 
+/** Frame/state counter of the transporter room animation. [inf] Was Ghidra DAT_00161314 (DOS 0x161314). */
 #define g_transporter_anim_state  (*(int *)&DAT_00161314)
+/** Sound played when the transporter panel opens. [inf] Was Ghidra DAT_001612f8 (DOS 0x1612f8). */
 #define g_transporter_open_sfx    (DAT_001612f8)
+/** Sound played when the transporter panel closes. [inf] Was Ghidra DAT_00161304 (DOS 0x161304). */
 #define g_transporter_close_sfx   (DAT_00161304)
+/** Sprite of the transporter room backdrop. [inf] Was Ghidra DAT_00210a30 (DOS 0x210a30). */
 #define g_transporter_sprite      (DAT_00210a30)
+/** Window/panel record of the transporter control screen. [inf] Was Ghidra DAT_00210a4c (DOS 0x210a4c). */
 #define g_transporter_panel       (DAT_00210a4c)
+/** Destination-list button of the transporter screen. [inf] Was Ghidra DAT_00210a84 (DOS 0x210a84). */
 #define g_transporter_dst_btn     (*(int *)&DAT_00210a84)
+/** Which of the source/destination lists is currently active. [inf] Was Ghidra DAT_0016131c (DOS 0x16131c). */
 #define g_transporter_active_list (*(int *)&DAT_0016131c)
 
+/** Head of the 'beam from' name list (TransporterListNode chain). [inf] Was Ghidra DAT_00210a90 (DOS 0x210a90). */
 #define g_transporter_src_list    (*(TransporterListNode **)&DAT_00210a90)
+/** Number of entries in the source list. [inf] Was Ghidra DAT_00210a94 (DOS 0x210a94). */
 #define g_transporter_src_count   (*(int *)&DAT_00210a94)
+/** Scroll offset of the source list. [inf] Was Ghidra DAT_00210a98 (DOS 0x210a98). */
 #define g_transporter_src_scroll  (*(int *)&DAT_00210a98)
+/** Selected row of the source list. [inf] Was Ghidra DAT_00210a9c (DOS 0x210a9c). */
 #define g_transporter_src_sel     (*(int *)&DAT_00210a9c)
 extern int g_transporter_dst_scroll;
 extern int g_transporter_dst_count;
+/** Head of the 'beam to' name list. [inf] Was Ghidra DAT_00210aa8 (DOS 0x210aa8). */
 #define g_transporter_dst_list    (*(TransporterListNode **)&DAT_00210aa8)
+/** Transporter flag set by the trigger 0x7004. [inf] Was Ghidra DAT_00210ab8 (DOS 0x210ab8). */
 #define g_transporter_flag_7004   (*(int *)&DAT_00210ab8)
+/** Transporter flag set by the trigger 0x7000. [inf] Was Ghidra DAT_00210abc (DOS 0x210abc). */
 #define g_transporter_flag_7000   (*(int *)&DAT_00210abc)
 
 int speeches_enterprise_picked_up(void);
@@ -239,7 +259,7 @@ void speeches_66154(void)
       sounds_play_sample(g_transporter_open_sfx, g_sound_volume / 2);
     }
     while ((sttng_142c8(g_transporter_sprite) & 4) == 0) {
-      newwins_run_window_events(&DAT_0018aa44, 0);
+      newwins_run_window_events(&g_main_window, 0);
       sprite_2769f();
       transprm_6810a(0, 0, 0);
       sounds_sound_confused();
@@ -260,7 +280,7 @@ void speeches_661f2(void)
     sounds_play_sample(g_transporter_close_sfx, g_sound_volume / 2);
   }
   while ((sttng_142c8(g_transporter_sprite) & 4) == 0 || sound_is_playing(g_transporter_close_sfx)) {
-    newwins_run_window_events(&DAT_0018aa44, 0);
+    newwins_run_window_events(&g_main_window, 0);
     sprite_2769f();
     transprm_6810a(0, 0, 0);
     sounds_sound_confused();

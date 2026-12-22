@@ -12,6 +12,21 @@
 #include <stdlib.h>
 #include <string.h>
 
+/** Sound volume setting (read by adminmnu_get_dat_102ac4 / shiploop_get_dat_102ac4). Lives in the INI/options data area. [asm] Was Ghidra DAT_00102ac4 (DOS 0x102ac4). */
+#define g_sound_volume (DAT_00102ac4)
+
+/** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] Was Ghidra DAT_0018aa44 (DOS 0x18aa44). */
+#define g_main_window (DAT_0018aa44)
+
+/** Four dword mask rows (indexed [rand()>>3 & 3][phase]) that drive the transporter dissolve effect. [inf] Was Ghidra DAT_00160cb4 (DOS 0x160cb4). */
+#define g_energize_dissolve_masks (DAT_00160cb4)
+
+/** Flag byte inside the main window record (+0x15); energize ORs 0x40 into it. [inf] Was Ghidra DAT_0018aa59 (DOS 0x18aa59). */
+#define g_main_window_flags (DAT_0018aa59)
+
+/** Sprite list/manager passed to sprite_update_all. [inf] Was Ghidra DAT_0020fa10 (DOS 0x20fa10). */
+#define g_sprite_list (DAT_0020fa10)
+
 class Menu;
 
 void *util_alloc_zeroed_b(size_t bytes, undefined4 file, undefined4 line);
@@ -100,7 +115,7 @@ static void prepareDraw(Sprite *sprite)
 
 static void pumpEffect(code *callback)
 {
-    newwins_run_window_events((undefined4)&DAT_0018aa44, 0);
+    newwins_run_window_events((undefined4)&g_main_window, 0);
     if (callback)
         callback();
     sprite_2769f();
@@ -115,7 +130,7 @@ static void drawEffect(BeamSprite &beam, int phase)
     const unsigned pixelCount = beam.bitmap_bytes - 4;
     for (int y = 0; y < height; y += 4) {
         for (int x = 0; x < width; x += 4) {
-            dword mask = DAT_00160cb4[(rand() >> 3) & 3][phase];
+            dword mask = g_energize_dissolve_masks[(rand() >> 3) & 3][phase];
             for (int row = 0; row < 4; ++row) {
                 for (int col = 0; col < 4; ++col) {
                     unsigned offset = (y + row) * width + x + col;
@@ -149,7 +164,7 @@ extern BeamSoundPair beam_in_samples[];    /**< DOS 0x160d30 */
 #define BEAM_FLAGS(sprite) (*(ushort *)((sprite)->data + DrawFlags))
 #define BEAM_FLAGS_LOW(sprite) (*(byte *)((sprite)->data + DrawFlags))
 #define DOS_BEAM_REFRESH() \
-    newwins_run_window_events((undefined4)&DAT_0018aa44, 0); \
+    newwins_run_window_events((undefined4)&g_main_window, 0); \
     if (callback) callback(); \
     sprite_2769f()
 /** Marks a sprite for redraw: clears draw flags 0x23c, sets 0x1c and the visible bit. */
@@ -190,7 +205,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
             ++beam;
         } while (index < count);
     }
-    newwins_run_window_events((undefined4)&DAT_0018aa44, 5);
+    newwins_run_window_events((undefined4)&g_main_window, 5);
     if (!beamOut) {
         // The DOS loop repeatedly updates the final sprite prepared above.
         for (index = 0; index < count; index++) {
@@ -200,7 +215,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
             BEAM_FLAGS_LOW(final_target) |= 0x1c;
         }
     }
-    sprite_update_all(&DAT_0020fa10, 5);
+    sprite_update_all(&g_sprite_list, 5);
 
     for (index = 0, beam = beams; index < count; index++, beam++) {
         if (!(BEAM_VALUE(beam->target, Status) & 1)) {
@@ -218,7 +233,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
         sprite_24025((int)overlay, (int)overlay_template);
         sprite_2421e((int)beam->overlay, beamCoordinate(beam->target, ScreenX), beamCoordinate(beam->target, ScreenY), 0);
         BEAM_VALUE(beam->overlay, DrawOrder) = BEAM_VALUE(beam->target, DrawOrder) - 1;
-        DAT_0018aa59 |= 0x40;
+        g_main_window_flags |= 0x40;
         Sprite *target = beam->target;
         int scale;
         if (beamCoordinate(target, Width) > beamCoordinate(target, Height)) {
@@ -237,7 +252,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
             sprite_24090((int)beam->target);
     }
     if (sample)
-        sounds_play_sample((uint *)sample, DAT_00102ac4);
+        sounds_play_sample((uint *)sample, g_sound_volume);
 
     for (;;) {
         for (index = 0, beam = beams; index < count; index++, beam++) {
@@ -282,7 +297,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
                     byte *end = (byte *)dimensions + beam->bitmap_bytes;
                     for (int y = 0; y < (*(int *)dimensions >> 16); y += 4) {
                         for (int x = 0; x < dimensions[0]; x += 4) {
-                            dword mask = DAT_00160cb4[(rand() >> 3) & 3][phase];
+                            dword mask = g_energize_dissolve_masks[(rand() >> 3) & 3][phase];
                             for (int b = 0, row = y; b != 16; b += 4, row++) {
                                 for (int bit = b, col = x; col != x + 4; col++, bit++) {
                                     if (mask & (1UL << bit)) {
@@ -361,13 +376,13 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
         beams[i].target = (Sprite *)sprites[i];
         spriteInt(beams[i].target, DrawFlags) |= 0x10;
     }
-    newwins_run_window_events((undefined4)&DAT_0018aa44, 5);
+    newwins_run_window_events((undefined4)&g_main_window, 5);
     if (!beamOut && count) {
         // Both binaries repeatedly update the final entry from the loop above.
         Sprite *last = beams[count - 1].target;
         prepareDraw(last);
     }
-    sprite_update_all(&DAT_0020fa10, 5);
+    sprite_update_all(&g_sprite_list, 5);
 
     for (i = 0; i < count; ++i) {
         BeamSprite &beam = beams[i];
@@ -392,9 +407,9 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
         sprite_2421e((int)beam.overlay, spriteShort(target, ScreenX), spriteShort(target, ScreenY), 0);
         spriteInt(beam.overlay, DrawOrder) = spriteInt(target, DrawOrder) - 1;
 #if defined(PLATFORM_MAC)
-        spriteInt((Sprite *)&DAT_0018aa44, DrawFlags) |= 0x4000;
+        spriteInt((Sprite *)&g_main_window, DrawFlags) |= 0x4000;
 #else
-        DAT_0018aa59 |= 0x40;
+        g_main_window_flags |= 0x40;
 #endif
         if (spriteShort(target, Height) < spriteShort(target, Width)) {
             int scale;
@@ -421,7 +436,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
             sprite_24090((int)target);
     }
     if (sample)
-        sounds_play_sample((uint *)sample, DAT_00102ac4);
+        sounds_play_sample((uint *)sample, g_sound_volume);
 
     for (;;) {
         i = 0;

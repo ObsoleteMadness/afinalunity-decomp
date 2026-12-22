@@ -3477,6 +3477,12 @@ void astro_draw_distance_line(void)
   AstroPoint p;
   int w;
   char text[64];
+  long ly;
+  int dx;
+  int dy;
+  bool left;
+  int mx;
+  int my;
 
   p = *(AstroPoint *)&g_astro_distance_line_points;
   astgrid_set_view(g_astro_screen.azimuth,g_astro_screen.elevation,&p,ScreenPoint(0xc2,0xb8),astro_50a38());
@@ -3494,13 +3500,13 @@ void astro_draw_distance_line(void)
   q.z = g_astro_screen.sector_cell.z + g_astro_screen.space_cell.z * 0x14;
   astgrid_project(q,cursor);
   draw_line(ship.get_x(),ship.get_y(),cursor.get_x(),cursor.get_y(),0x90);
-  long ly = g_astro_screen.distance * 1000.0;
+  ly = g_astro_screen.distance * 1000.0;
   runtime_b0b03(text,"%.3lf LY",ly / 1000.0);
-  int dx = ship.get_x() - cursor.get_x();
-  int dy = ship.get_y() - cursor.get_y();
-  bool left = dx * dy > 0 ? (bool)1 : (bool)0;
-  int mx = (ship.get_x() + cursor.get_x()) / 2;
-  int my = (ship.get_y() + cursor.get_y()) / 2;
+  dx = ship.get_x() - cursor.get_x();
+  dy = ship.get_y() - cursor.get_y();
+  left = dx * dy > 0 ? (bool)1 : (bool)0;
+  mx = (ship.get_x() + cursor.get_x()) / 2;
+  my = (ship.get_y() + cursor.get_y()) / 2;
   awayteam_save_draw_state();
   awayteam_select_font(0);
   awayteam_set_text_colors(0x90,0x80);

@@ -70,7 +70,7 @@ void dbgmenu_tools_memory_usage(void);
 void util_278a4(void);
 void util_278a8(void);
 void dbgmenu_tools_memory_sanity_check(void);
-int util_28130(int attr);
+int mono_set_attribute(int attr);
 int dbgmenu_tools_memory_avail(void);
 void util_check_heap_block(unsigned int block_index, int block_ptr);
 int sprite_mem_check_ok(void);
@@ -179,9 +179,9 @@ void util_278a4(void)
  *  @note [asm] DOS VA 0x278a8, 34 bytes. */
 void util_278a8(void)
 {
-  util_28130(0x7f);
+  mono_set_attribute(0x7f);
   mono_print("\n    BLOCK    LOCATION        SIZE          TIME     COOKIES     NAME      \n");
-  util_28130(7);
+  mono_set_attribute(7);
 }
 
 enum {
@@ -204,19 +204,19 @@ void util_check_heap_block(unsigned int block_index, int block_ptr)
       *tail_guard == HEAP_GUARD_TAIL) {
     mono_print("PASSED    ");
   } else {
-    util_28130(MONO_ATTR_ALERT);
+    mono_set_attribute(MONO_ATTR_ALERT);
     mono_print("FAILED    ");
-    util_28130(MONO_ATTR_NORMAL);
+    mono_set_attribute(MONO_ATTR_NORMAL);
   }
   mono_print("%s \n", (char *)(block_ptr + 8));
   if (g_mono_print_window != 0) {
     if (block_index % (unsigned int)(*(int *)(g_mono_print_window + 0xc) - 2) == 0) {
-      util_28130(MONO_ATTR_ALERT);
+      mono_set_attribute(MONO_ATTR_ALERT);
       mono_print("Press any key to continue!");
       util_278a8();
     }
   } else if (block_index % DEFAULT_PAGE_ROWS == 0) {
-    util_28130(MONO_ATTR_ALERT);
+    mono_set_attribute(MONO_ATTR_ALERT);
     mono_print("Press any key to continue!");
     util_278a8();
   }

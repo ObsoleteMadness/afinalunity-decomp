@@ -53,7 +53,7 @@ extern "C" {
 /** Flag required (with Combat +4 set) before the space menu is drawn. [inf] Was Ghidra DAT_00167f91 (DOS 0x167f91). */
 #define g_space_menu_enabled (DAT_00167f91)
 
-/** Lower clip bound compared against param+4 in util_28d24/28e39/28f0f. [inf] Was Ghidra DAT_00159554 (DOS 0x159554). */
+/** Lower clip bound compared against param+4 in button_press/28e39/28f0f. [inf] Was Ghidra DAT_00159554 (DOS 0x159554). */
 #define g_util_clip_limit (DAT_00159554)
 
 /** Non-zero when a ship selection is active in the space screen. [inf] Was Ghidra DAT_00167f94 (DOS 0x167f94). */

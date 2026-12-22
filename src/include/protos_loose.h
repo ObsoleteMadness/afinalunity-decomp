@@ -4677,35 +4677,35 @@ void util_278a4(...);
 #ifndef NOPROTO_util_27a08
 char * util_27a08(...);
 #endif
-#ifndef NOPROTO_util_27af4
-void util_27af4(...);
+#ifndef NOPROTO_mouse_wait_release
+void mouse_wait_release(...);
 #endif
-#ifndef NOPROTO_util_27b5e
-void util_27b5e(...);
+#ifndef NOPROTO_mouse_clear_buttons
+void mouse_clear_buttons(...);
 #endif
 #ifndef NOPROTO_util_27e1f
 void util_27e1f(...);
 #endif
-#ifndef NOPROTO_util_27e66
-void util_27e66(...);
+#ifndef NOPROTO_mouse_state_show
+void mouse_state_show(...);
 #endif
-#ifndef NOPROTO_util_27e82
-void util_27e82(...);
+#ifndef NOPROTO_mouse_state_hide
+void mouse_state_hide(...);
 #endif
-#ifndef NOPROTO_util_28007
-int util_28007(...);
+#ifndef NOPROTO_mono_newline
+int mono_newline(...);
 #endif
-#ifndef NOPROTO_util_28090
-void util_28090(...);
+#ifndef NOPROTO_mono_scroll
+void mono_scroll(...);
 #endif
-#ifndef NOPROTO_util_28149
-void util_28149(...);
+#ifndef NOPROTO_mono_clear
+void mono_clear(...);
 #endif
-#ifndef NOPROTO_util_28274
-void util_28274(...);
+#ifndef NOPROTO_key_enable_held
+void key_enable_held(...);
 #endif
-#ifndef NOPROTO_util_28294
-void util_28294(...);
+#ifndef NOPROTO_key_disable_held
+void key_disable_held(...);
 #endif
 #ifndef NOPROTO_util_28834
 void util_28834(...);
@@ -4716,11 +4716,11 @@ undefined4 util_288ff(...);
 #ifndef NOPROTO_util_2891e
 void util_2891e(...);
 #endif
-#ifndef NOPROTO_util_28956
-void util_28956(...);
+#ifndef NOPROTO_checkbox_switch_off
+void checkbox_switch_off(...);
 #endif
-#ifndef NOPROTO_util_289de
-void util_289de(...);
+#ifndef NOPROTO_checkbox_switch_on
+void checkbox_switch_on(...);
 #endif
 #ifndef NOPROTO_util_28a66
 void util_28a66(...);
@@ -4728,26 +4728,26 @@ void util_28a66(...);
 #ifndef NOPROTO_util_28aef
 void util_28aef(...);
 #endif
-#ifndef NOPROTO_util_28c01
-undefined1 util_28c01(...);
+#ifndef NOPROTO_button_release_if_due
+undefined1 button_release_if_due(...);
 #endif
-#ifndef NOPROTO_util_28ca2
-void util_28ca2(...);
+#ifndef NOPROTO_button_draw_released
+void button_draw_released(...);
 #endif
-#ifndef NOPROTO_util_28d24
-void util_28d24(...);
+#ifndef NOPROTO_button_press
+void button_press(...);
 #endif
-#ifndef NOPROTO_util_2900e
-void util_2900e(...);
+#ifndef NOPROTO_menu_button_press
+void menu_button_press(...);
 #endif
-#ifndef NOPROTO_util_292cc
-undefined1 util_292cc(...);
+#ifndef NOPROTO_toggle_release_if_due
+undefined1 toggle_release_if_due(...);
 #endif
-#ifndef NOPROTO_util_2935b
-void util_2935b(...);
+#ifndef NOPROTO_toggle_draw_released
+void toggle_draw_released(...);
 #endif
-#ifndef NOPROTO_util_293d0
-void util_293d0(...);
+#ifndef NOPROTO_toggle_draw_pressed
+void toggle_draw_pressed(...);
 #endif
 #ifndef NOPROTO_util_alloc_zeroed
 void * util_alloc_zeroed(...);
@@ -4872,132 +4872,132 @@ void weapons_torpedo_billboard_load(...);
 #ifndef NOPROTO_weapons_torpedo_creation_failed
 void weapons_torpedo_creation_failed(...);
 #endif
-#ifndef NOPROTO_win_2c033
-void win_2c033(...);
+#ifndef NOPROTO_mono_pool_free
+void mono_pool_free(...);
 #endif
-#ifndef NOPROTO_win_2c091
-uint win_2c091(...);
+#ifndef NOPROTO_mono_pool_alloc
+uint mono_pool_alloc(...);
 #endif
 #ifndef NOPROTO_mono_create_window
 class WinWINDOW;
 WinWINDOW *mono_create_window(int x, int y, int width, int height, char *title);
 #endif
-#ifndef NOPROTO_win_2c935
-WinWINDOW * win_2c935(...);
+#ifndef NOPROTO_mono_window_alloc
+WinWINDOW * mono_window_alloc(...);
 #endif
-#ifndef NOPROTO_win_2cb56
-void win_2cb56(...);
+#ifndef NOPROTO_mono_window_free
+void mono_window_free(...);
 #endif
-#ifndef NOPROTO_win_2cbdf
-void win_2cbdf(...);
+#ifndef NOPROTO_mono_window_draw
+void mono_window_draw(...);
 #endif
-#ifndef NOPROTO_win_2cc33
-void win_2cc33(...);
+#ifndef NOPROTO_mono_window_to_front
+void mono_window_to_front(...);
 #endif
-#ifndef NOPROTO_win_2cce5
-void win_2cce5(...);
+#ifndef NOPROTO_mono_window_minimize
+void mono_window_minimize(...);
 #endif
-#ifndef NOPROTO_win_2cd0e
-void win_2cd0e(...);
+#ifndef NOPROTO_mono_window_restore
+void mono_window_restore(...);
 #endif
-#ifndef NOPROTO_win_2cd5d
-void win_2cd5d(...);
+#ifndef NOPROTO_mono_window_draw_framed
+void mono_window_draw_framed(...);
 #endif
-#ifndef NOPROTO_win_2d289
-void win_2d289(...);
+#ifndef NOPROTO_mono_window_visible_rect
+void mono_window_visible_rect(...);
 #endif
-#ifndef NOPROTO_win_2d33a
-int * win_2d33a(...);
+#ifndef NOPROTO_mono_window_from_template
+int * mono_window_from_template(...);
 #endif
-#ifndef NOPROTO_win_2d5c5
-void win_2d5c5(...);
+#ifndef NOPROTO_mono_window_to_back
+void mono_window_to_back(...);
 #endif
-#ifndef NOPROTO_win_2d61c
-void win_2d61c(...);
+#ifndef NOPROTO_mono_window_store_values
+void mono_window_store_values(...);
 #endif
-#ifndef NOPROTO_win_2d752
-void win_2d752(...);
+#ifndef NOPROTO_mono_window_read_values
+void mono_window_read_values(...);
 #endif
-#ifndef NOPROTO_win_2d9ab
-void win_2d9ab(...);
+#ifndef NOPROTO_mono_window_resize
+void mono_window_resize(...);
 #endif
-#ifndef NOPROTO_win_2daab
-void win_2daab(...);
+#ifndef NOPROTO_mono_window_drag
+void mono_window_drag(...);
 #endif
-#ifndef NOPROTO_win_2dbec
-void win_2dbec(...);
+#ifndef NOPROTO_mono_confirm
+void mono_confirm(...);
 #endif
-#ifndef NOPROTO_win_2de29
-void win_2de29(...);
+#ifndef NOPROTO_mono_message
+void mono_message(...);
 #endif
-#ifndef NOPROTO_win_2e292
-void win_2e292(...);
+#ifndef NOPROTO_mono_dialog_draw
+void mono_dialog_draw(...);
 #endif
-#ifndef NOPROTO_win_2e583
-void win_2e583(...);
+#ifndef NOPROTO_mono_field_draw
+void mono_field_draw(...);
 #endif
-#ifndef NOPROTO_win_2e7cf
-void win_2e7cf(...);
+#ifndef NOPROTO_mono_fields_draw
+void mono_fields_draw(...);
 #endif
-#ifndef NOPROTO_win_2eaac
-void win_2eaac(...);
+#ifndef NOPROTO_mono_field_highlight
+void mono_field_highlight(...);
 #endif
-#ifndef NOPROTO_win_2eafb
-void win_2eafb(...);
+#ifndef NOPROTO_mono_field_edit
+void mono_field_edit(...);
 #endif
-#ifndef NOPROTO_win_2eb41
-void win_2eb41(...);
+#ifndef NOPROTO_mono_text_window_draw
+void mono_text_window_draw(...);
 #endif
-#ifndef NOPROTO_win_2ec73
-void win_2ec73(...);
+#ifndef NOPROTO_mono_field_bind
+void mono_field_bind(...);
 #endif
-#ifndef NOPROTO_win_2ecbb
-int * win_2ecbb(...);
+#ifndef NOPROTO_mono_field_at_pointer
+int * mono_field_at_pointer(...);
 #endif
-#ifndef NOPROTO_win_2ef65
-void win_2ef65(...);
+#ifndef NOPROTO_mono_menu_remove
+void mono_menu_remove(...);
 #endif
-#ifndef NOPROTO_win_2efe3
-void win_2efe3(...);
+#ifndef NOPROTO_mono_menu_free
+void mono_menu_free(...);
 #endif
-#ifndef NOPROTO_win_2f03c
-void win_2f03c(...);
+#ifndef NOPROTO_mono_menubar_draw
+void mono_menubar_draw(...);
 #endif
-#ifndef NOPROTO_win_2f2b8
-void win_2f2b8(...);
+#ifndef NOPROTO_mono_menu_draw
+void mono_menu_draw(...);
 #endif
-#ifndef NOPROTO_win_2f4f2
-void win_2f4f2(...);
+#ifndef NOPROTO_mono_draw_text
+void mono_draw_text(...);
 #endif
-#ifndef NOPROTO_win_2f570
-void win_2f570(...);
+#ifndef NOPROTO_mono_draw_char
+void mono_draw_char(...);
 #endif
-#ifndef NOPROTO_win_2f5cf
-void win_2f5cf(...);
+#ifndef NOPROTO_mono_draw_line
+void mono_draw_line(...);
 #endif
-#ifndef NOPROTO_win_2f64c
-void win_2f64c(...);
+#ifndef NOPROTO_mono_window_scroll_drag
+void mono_window_scroll_drag(...);
 #endif
-#ifndef NOPROTO_win_2f836
-uint win_2f836(...);
+#ifndef NOPROTO_mono_window_update_scroll
+uint mono_window_update_scroll(...);
 #endif
-#ifndef NOPROTO_win_2fa69
-void win_2fa69(...);
+#ifndef NOPROTO_mono_window_draw_scrollbars
+void mono_window_draw_scrollbars(...);
 #endif
-#ifndef NOPROTO_win_2fd5e
-bool win_2fd5e(...);
+#ifndef NOPROTO_mono_dialog_wait
+bool mono_dialog_wait(...);
 #endif
-#ifndef NOPROTO_win_30846
-void win_30846(...);
+#ifndef NOPROTO_mono_show_frame_rate
+void mono_show_frame_rate(...);
 #endif
-#ifndef NOPROTO_win_label_too_large
-FIELD * win_label_too_large(...);
+#ifndef NOPROTO_mono_field_alloc
+FIELD * mono_field_alloc(...);
 #endif
-#ifndef NOPROTO_win_save_changes_before
-void win_save_changes_before(...);
+#ifndef NOPROTO_mono_window_close
+void mono_window_close(...);
 #endif
-#ifndef NOPROTO_win_sprite_free_wrapper
-void win_sprite_free_wrapper(...);
+#ifndef NOPROTO_mono_field_free
+void mono_field_free(...);
 #endif
 #ifndef NOPROTO_write_savegame
 void write_savegame(...);

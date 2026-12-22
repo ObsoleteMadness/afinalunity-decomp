@@ -96,7 +96,7 @@
 /** Selected menu item, 0xffffffff = none. [inf] Was Ghidra DAT_001680f0 (DOS 0x1680f0). */
 #define g_menu_selected (DAT_001680f0)
 
-/** Lower clip bound compared against param+4 in util_28d24/28e39/28f0f. [inf] Was Ghidra DAT_00159554 (DOS 0x159554). */
+/** Lower clip bound compared against param+4 in button_press/28e39/28f0f. [inf] Was Ghidra DAT_00159554 (DOS 0x159554). */
 #define g_util_clip_limit (DAT_00159554)
 
 /** Constant 0x3abf stored by spcutil_84ec5. [inf] Was Ghidra DAT_001683a4 (DOS 0x1683a4). */
@@ -626,7 +626,7 @@ void anim_791b3(int param_1)
     audio_751e0(0x56);
     audio_7515c(0x55,0x246,1);
   }
-  util_28d24(param_1);
+  button_press(param_1);
   return;
 }
 
@@ -835,7 +835,7 @@ void anim_797b8(int button)
   if (!*(byte *)(button + 1)) {
     *(undefined4 *)(button + 4) = 0;
     *(undefined1 *)(button + 1) = 0;
-    util_28d24(button);
+    button_press(button);
   }
   for (idx = 0x21; idx <= 0x2a; idx++) {
     if (*(int *)(*(int *)(g_space_env_ptr + 0x28) + idx * 0x54 + 0x20) == button) {

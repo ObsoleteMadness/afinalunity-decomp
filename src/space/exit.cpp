@@ -21,7 +21,7 @@ void  awayteam_330b6(short x, short y, short w, short h, void *buf, int flag); /
 void  awayteam_32b99(int x, int y, void *buf); /* restore screen rectangle */
 void  tactics_7e149(...);
 void  tactics_7d55e(...);
-void  util_27af4(...);
+void  mouse_wait_release(...);
 void  audio_756a4(...);
 short phasanim_42d80(...);
 void  cpputils_fill_rect(...);
@@ -94,7 +94,7 @@ bool exit_esc_menu(void)
   do {
     key = (int *)key_read_struct();
   } while (*key != 0);
-  util_27af4(&mouse);
+  mouse_wait_release(&mouse);
   do {
     mouse_poll(&mouse);
     key = (int *)key_read_struct();

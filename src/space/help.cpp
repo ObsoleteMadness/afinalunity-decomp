@@ -276,14 +276,16 @@ undefined * help_97fec(int param_1)
 void help_98042(void)
 
 {
-  void *pvVar1;
+  int local_28;
   uint local_2c;
   int *local_18;
-  int local_28;
-  int local_24;
+  void *pvVar1;
   int local_20;
   int local_1c;
   int local_14;
+
+  {
+  int local_24;
 
   pvVar1 = util_alloc_zeroed(0xb8,"..\\space\\help.cpp",0x214);
   if (pvVar1 != (void *)0x0) {
@@ -321,6 +323,7 @@ void help_98042(void)
   runtime_b966c(g_space_init_flag_a);
   runtime_b9744(0,0,0x3f800000,0x3f800000,0x3f000000,0x3f000000,0xaab);
   return;
+  }
 }
 
 extern char * PTR_s_Pitch_Down_00168344;

@@ -15,8 +15,8 @@
 #define NOPROTO_mech_run_engineering_panels
 #define NOPROTO_mech_could_allocate_enough
 #define NOPROTO_dbgmenu_tools_memory_sanity_check
-#define NOPROTO_util_28d24
-#define NOPROTO_util_293d0
+#define NOPROTO_button_press
+#define NOPROTO_toggle_draw_pressed
 #define NOPROTO_mech_engineering_free
 #define NOPROTO_mech_panels_hide
 #define NOPROTO_mech_panels_show
@@ -145,8 +145,8 @@ void mech_engineering_free(void);
 void mech_panels_hide(void);
 void mech_panels_show(void);
 void dbgmenu_tools_memory_sanity_check(void);
-void util_28d24(char *control);
-void util_293d0(byte *control);
+void button_press(char *control);
+void toggle_draw_pressed(byte *control);
 
 EngEnv * mech_could_create_engineering(void)
 
@@ -220,7 +220,7 @@ undefined4 mech_engineering_structure_seems(void)
   awayteam_update_span_bounds(0,0,0x27f,0x1df);
   sprite_2769f();
   gl_link_unit_gauges(g_player_ship);
-  util_27af4(DAT_001896a0 + 4);
+  mouse_wait_release(DAT_001896a0 + 4);
   puVar1 = (undefined1 *)(DAT_001896a0);
   g_space_flags = g_space_flags | 1;
   *DAT_001896a0 = 0;
@@ -366,8 +366,8 @@ extern const double engineering_ticks_per_second; /* DOS 0xf791e */
 extern unsigned int engineering_space_flags;     /* DOS 0x210df4 */
 
 char *units_control_audio(char *resource_name, int slot, int volume, unsigned int loop, undefined4 channel);
-undefined1 util_28c01(char *control);
-undefined1 util_292cc(char *control);
+undefined1 button_release_if_due(char *control);
+undefined1 toggle_release_if_due(char *control);
 
 /** Run the engineering panels, updating ship systems and handling screen transitions.
  *  @note DOS VA 0x6ad1a, 2988 bytes. */
@@ -576,7 +576,7 @@ uint mech_run_engineering_panels(void)
       /* Handle controls that request a mode change or open a secondary panel. */
       for (frame.item_index = 0; frame.item_index < (unsigned int)frame.panel->item_count; frame.item_index++) {
         if (frame.panel->items[frame.item_index].kind == 1) {
-          if (!util_28c01((char *)frame.panel->items[frame.item_index].control)) {
+          if (!button_release_if_due((char *)frame.panel->items[frame.item_index].control)) {
             goto check_aux_button;
           }
           frame.button_action = frame.item_index;
@@ -649,7 +649,7 @@ uint mech_run_engineering_panels(void)
         }
         check_aux_button:
         if (frame.panel->items[frame.item_index].kind == 7) {
-          if (!util_292cc((char *)frame.panel->items[frame.item_index].control) || frame.item_index != 3) {
+          if (!toggle_release_if_due((char *)frame.panel->items[frame.item_index].control) || frame.item_index != 3) {
             continue;
           }
           mech_6bbe0(*(undefined4 *)(DAT_001896a0 + 200));
@@ -693,7 +693,7 @@ void mech_space_toggle_button(char *item)
     *(int *)(item + 0x64) = *(int *)(*(int *)(g_space_env_ptr + 0xc) + 0x38);
   }
   if (g_ui_mode == 7)
-    util_2935b(item);
+    toggle_draw_released(item);
 }
 
 #ifndef HAVE_BLK_8
@@ -714,7 +714,7 @@ void mech_autopower_button(char *item)
     *(int *)(item + 0x64) = *(int *)(*(int *)(DAT_001896a0 + 0x84) + 0x2c);
   }
   if (g_ui_mode == 9)
-    util_2935b(item);
+    toggle_draw_released(item);
 }
 
 /** @brief (not yet identified)
@@ -1062,7 +1062,7 @@ void mech_build_panel_items(EngineeringPanel *panel, int first_label, int second
     panel->items[item_index].bounds.right = engineering_controls->image_buttons[control_index].bounds.right;
     panel->items[item_index].bounds.bottom = engineering_controls->image_buttons[control_index].bounds.bottom;
     panel->items[item_index].interaction_state = 0;
-    panel->items[item_index].on_activate = (void *)util_28d24;
+    panel->items[item_index].on_activate = (void *)button_press;
     panel->items[item_index].activation_sound = engineering_controls->image_button_sound;
     ++item_index;
   }
@@ -1075,7 +1075,7 @@ void mech_build_panel_items(EngineeringPanel *panel, int first_label, int second
   panel->items[item_index].bounds.right = engineering_controls->mode_switch->bounds.right;
   panel->items[item_index].bounds.bottom = engineering_controls->mode_switch->bounds.bottom;
   panel->items[item_index].interaction_state = 0;
-  panel->items[item_index].on_activate = (void *)util_293d0;
+  panel->items[item_index].on_activate = (void *)toggle_draw_pressed;
   ++item_index;
 
   for (control_index = 0; control_index < 5; control_index++) {
@@ -1198,16 +1198,17 @@ void mech_engineering_free(void)
 void * mech_oops_could_create(undefined4 param_1)
 
 {
-  int local_1c;
-  int local_34;
-  int local_30;
+  {
   int local_2c;
+  int local_34;
+  int local_1c;
+  int local_14;
   int local_28;
   uint local_24;
   void *pvVar2;
+  int local_30;
   int local_20;
   int local_18;
-  int local_14;
 
   if (g_mech_create_failed != 0) {
     if (g_mech_create_failed != 0) {
@@ -1235,6 +1236,7 @@ void * mech_oops_could_create(undefined4 param_1)
   *(undefined4 *)(DAT_001896a0 + 0x88) = g_space_env_c;
   *(undefined4 *)(DAT_001896a0 + 0x8c) = g_space_env_a;
   return pvVar2;
+  }
 }
 
 /** Hide the five engineering panel windows: each window (panel image record +0) gets visible byte 0, hidden

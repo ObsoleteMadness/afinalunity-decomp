@@ -112,7 +112,7 @@ void screenio_debug_hilight(ScrWin *win, unsigned int lo, unsigned int hi, int *
     win->items[*cur].ac = (*(ScrGlobal **)&g_space_env_ptr)->r9c[i].w[3];
     win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env_ptr)->r9c[i].w[4];
     win->items[*cur].a30 = "DEBUG: Hilight";
-    win->items[*cur].a38 = (int)util_289de;
+    win->items[*cur].a38 = (int)checkbox_switch_on;
     (*cur)++;
   }
 }
@@ -136,7 +136,7 @@ void screenio_29b70(ScrWin *win, unsigned int lo, unsigned int hi, int *cur)
     win->items[*cur].ac = (*(ScrGlobal **)&g_space_env_ptr)->r8c[i].w[10];
     win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env_ptr)->r8c[i].w[11];
     win->items[*cur].a30 = "DEBUG: Button";
-    win->items[*cur].a38 = (int)util_28d24;
+    win->items[*cur].a38 = (int)button_press;
     (*cur)++;
   }
 }
@@ -163,7 +163,7 @@ void screenio_debug_txtbutton(ScrWin *win, unsigned int lo, unsigned int hi, int
     win->items[*cur].ac = (*(ScrGlobal **)&g_space_env_ptr)->ra0[i].w[10];
     win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env_ptr)->ra0[i].w[11];
     win->items[*cur].a30 = "DEBUG: TxtButton";
-    win->items[*cur].a38 = (int)util_2900e;
+    win->items[*cur].a38 = (int)menu_button_press;
     (*cur)++;
   }
 }
@@ -281,7 +281,7 @@ void screenio_debug_toggle(ScrWin *win, int index, int *cur)
   win->items[*cur].ac = (*(ScrGlobal **)&g_space_env_ptr)->r90[index].w[14];
   win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env_ptr)->r90[index].w[15];
   win->items[*cur].a30 = "DEBUG: Toggle";
-  win->items[*cur].a38 = (int)util_293d0;
+  win->items[*cur].a38 = (int)toggle_draw_pressed;
   (*cur)++;
 }
 
@@ -337,7 +337,7 @@ void screenio_2a7cb(ScrWin *win, int index, int *cur)
   win->items[*cur].ac = (*(ScrGlobal **)&g_space_env_ptr)->r8c[index].w[10];
   win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env_ptr)->r8c[index].w[11];
   win->items[*cur].a30 = "DEBUG: Button";
-  win->items[*cur].a38 = (int)util_28d24;
+  win->items[*cur].a38 = (int)button_press;
   (*cur)++;
 }
 
@@ -361,7 +361,7 @@ void screenio_2a91a(ScrWin *win, int index, int *cur)
   win->items[*cur].ac = (*(ScrGlobal **)&g_space_env_ptr)->ra0[index].w[10];
   win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env_ptr)->ra0[index].w[11];
   win->items[*cur].a30 = "DEBUG: TxtButton";
-  win->items[*cur].a38 = (int)util_2900e;
+  win->items[*cur].a38 = (int)menu_button_press;
   (*cur)++;
 }
 
@@ -411,21 +411,21 @@ void screenio_undefined_item_type(ScrItem *self)
       p1 = (char *)cur->a20;
       if (p1[1] != (char)0) {
         *(int *)(p1 + 4) = 0;
-        util_28d24(p1);
+        button_press(p1);
       }
       break;
     case 10:
       p10 = (char *)cur->a20;
       if (*p10 != (char)0) {
         *(int *)(p10 + 0x18) = 0;
-        util_28956(p10);
+        checkbox_switch_off(p10);
       }
       break;
     case 11:
       p11 = (char *)cur->a20;
       if (p11[1] != (char)0) {
         *(int *)(p11 + 4) = 0;
-        util_2900e(p11);
+        menu_button_press(p11);
       }
       break;
     default:
@@ -454,7 +454,7 @@ void screenio_2ad49(int param_1)
     *(undefined4 *)(param_1 + 0x60) = *(undefined4 *)(*(int *)(g_engineering_env + 0x84) + 0x30);
     *(undefined4 *)(param_1 + 100) = *(undefined4 *)(*(int *)(g_engineering_env + 0x84) + 0x2c);
   }
-  util_2935b(param_1);
+  toggle_draw_released(param_1);
   return;
 }
 

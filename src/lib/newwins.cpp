@@ -1033,7 +1033,7 @@ int newwins_run_window_events(undefined4 context, int mode)
     break;
   case 1:
     g_window_sprite_mode = 0;
-    util_27af4(&window_mouse);
+    mouse_wait_release(&window_mouse);
     mouse_poll(&window_mouse);
     window_mouse.x = (unsigned int)-1;
     window_mouse.y = (unsigned int)-1;
@@ -1041,14 +1041,14 @@ int newwins_run_window_events(undefined4 context, int mode)
   case 6:
     g_window_sprite_mode = 0;
     frame.finish_mode = 0;
-    util_27af4(&window_mouse);
+    mouse_wait_release(&window_mouse);
     mouse_poll(&window_mouse);
     window_mouse.x = (unsigned int)-1;
     window_mouse.y = (unsigned int)-1;
     break;
   case 2:
     g_window_sprite_mode = 1;
-    util_27af4(&window_mouse);
+    mouse_wait_release(&window_mouse);
     mouse_poll(&window_mouse);
     break;
   case 3:
@@ -1622,7 +1622,7 @@ undefined4 newwins_1d339(undefined4 param_1,int param_2,undefined4 param_3)
   *(short *)(iVar1 + 0x1c) = *(short *)(iVar1 + 0x1c) + *(short *)(iVar1 + 0x48);
   *(short *)(iVar1 + 0x1e) = *(short *)(iVar1 + 0x1e) + *(short *)(iVar1 + 0x4c);
   g_window_events_busy = 0;
-  util_27e66(param_3);
+  mouse_state_show(param_3);
   return 0xfffffffe;
 }
 
@@ -1648,7 +1648,7 @@ undefined4 newwins_1d481(undefined4 param_1,int param_2,int param_3)
   *(undefined4 *)(local_14 + 0x3c) = newwins_add_item(&g_main_window,local_2c);
   *(undefined4 *)(local_14 + 0x40) = *(undefined4 *)(local_18 + 0xc);
   *(undefined4 *)(local_14 + 0x44) = *(undefined4 *)(local_18 + 0x10);
-  util_27e82(local_18);
+  mouse_state_hide(local_18);
   awayteam_34050(*(int *)(local_14 + 0x1e) >> 0x10,*(int *)(local_14 + 0x20) >> 0x10, *(int *)(local_14 + 0x22) >> 0x10,*(int *)(local_14 + 0x24) >> 0x10);
   *(undefined4 *)(local_14 + 0x48) = 0;
   *(undefined4 *)(local_14 + 0x4c) = 0;

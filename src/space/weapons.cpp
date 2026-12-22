@@ -1613,15 +1613,17 @@ void weapons_88250(int param_1,undefined4 param_2,int param_3)
 undefined1 weapons_could_load_phaser(int param_1,undefined4 param_2)
 
 {
-  int local_1c;
   uint local_20;
+  undefined4 *puVar3;
+
+  {
   undefined4 *puVar4;
-  uint local_24;
   undefined *local_28;
   undefined *local_2c;
   uint uVar6;
+  uint local_24;
   T3DANIM *pTVar5;
-  undefined4 *puVar3;
+  int local_1c;
   void *pvVar1;
 
   switch (*(undefined1 *)(param_1 + 0x18)) {
@@ -1733,6 +1735,7 @@ undefined1 weapons_could_load_phaser(int param_1,undefined4 param_2)
   }
   anim_animation_already_decompressed(*(undefined4 *)(param_1 + 0x598),"PHASER");
   return 1;
+  }
 }
 
 /** @brief (not yet identified)

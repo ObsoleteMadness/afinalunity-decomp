@@ -654,7 +654,7 @@ undefined4 space_space_combat_reduced(void)
   
   sprite_free(*(undefined4 *)(DAT_001896a4[0x21] + 0x10),"..\\space\\space.cpp",0x1ae);
   dbgmenu_tools_memory_sanity_check();
-  util_28294();
+  key_disable_held();
   units_control_audio(0,3,8,0,shiploop_get_dat_102ac4());
   audio_75693();
   if (!(g_mono_modal_flag)) {
@@ -727,7 +727,7 @@ undefined4 space_initialization_failed_program(void)
   g_flight_flag_d = 0;
   bridge_6231d(1);
   audio_75682();
-  util_28274();
+  key_enable_held();
   if ((DAT_001896a4 == 0) || (*(signed char *)(DAT_001896a4 + 0x2a) != -0x31)) {
     mono_print("%s\n","Not a valid environment pointer!");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x240);

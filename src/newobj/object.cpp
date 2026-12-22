@@ -102,7 +102,7 @@ extern byte g_main_window[];                           /**< DOS 0x18aa44 */
 
 extern void *g_mono_window;                            /**< DOS 0x20fc58 the mono-monitor debug window; 0 = none */
 extern byte g_mono_text[];                             /**< DOS 0x103b4c [inf] */
-void win_2d33a(void *window, char *text);              /**< DOS 0x2d33a [inf] prints in a debug window */
+void mono_window_from_template(void *window, char *text);              /**< DOS 0x2d33a [inf] prints in a debug window */
 void mono_menu_modal_loop();                           /**< DOS 0x2c2ce */
 
 /* ---- object_perform_action ---- */
@@ -853,7 +853,7 @@ char object_any_has_flags(dword mask)
 void object_debug_message(char *text, char wait)
 {
     if (g_mono_window) {
-        win_2d33a(g_mono_text, text);
+        mono_window_from_template(g_mono_text, text);
     } else {
         return;
     }

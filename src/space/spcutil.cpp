@@ -186,13 +186,13 @@ undefined4 spcutil_827c4(void)
   int local_38;
   int local_34;
   int local_30;
-  int local_2c;
   int local_28;
   int local_20;
   int local_1c;
+  int local_2c;
   uint local_24;
-  uint local_18;
   signed char local_14;
+  uint local_18;
 
   local_24 = true;
   if (((int)g_space_init_mode < 0) || (5 < (int)g_space_init_mode)) {
@@ -202,7 +202,7 @@ undefined4 spcutil_827c4(void)
   g_scanner_dorsal_active = 1;
   units_control_audio("ENTERPRI.RAC",0,8,1,shiploop_get_dat_102ac4());
   mono_mouse_reset(g_engineering_env + 4);
-  util_27af4(g_engineering_env + 4);
+  mouse_wait_release(g_engineering_env + 4);
   do {
     local_1c = g_space_env_ptr + 0x14 + g_space_init_mode * 0x10;
     util_2891e(*(undefined4 *)(g_space_env_ptr + 0x7c),6);
@@ -291,7 +291,7 @@ undefined4 spcutil_827c4(void)
       if ((!(local_14)) && (local_24)) {
         local_14 = (signed char)spcutil_82e27(local_1c);
       }
-      win_30846(g_shield_decay_divisor);
+      mono_show_frame_rate(g_shield_decay_divisor);
       if (((g_countdown_deadline != 0) && (g_countdown_deadline < g_game_clock)) && (local_24)) {
         fx_ship_destroyed(*(undefined4 *)&g_Combat_211380->field_0xc);
       }
@@ -419,7 +419,7 @@ undefined4 spcutil_82e27(uint *param_1)
         g_space_click_pending = 0;
       }
       else {
-        util_27b5e(&g_space_mouse);
+        mouse_clear_buttons(&g_space_mouse);
       }
     }
     else {
@@ -438,7 +438,7 @@ undefined4 spcutil_82e27(uint *param_1)
   }
   for (local_1c = 0; local_1c < *param_1; local_1c = local_1c + 1) {
     if ((*(int *)(param_1[1] + local_1c * 0x54 + 0x1c) == 1)) {
-      local_20 = util_28c01(*(undefined4 *)(param_1[1] + local_1c * 0x54 + 0x20));
+      local_20 = button_release_if_due(*(undefined4 *)(param_1[1] + local_1c * 0x54 + 0x20));
       local_2c = g_space_flags;
       if ((!!(local_20))) {
         if (local_1c == 0) {
@@ -492,7 +492,7 @@ undefined4 spcutil_82e27(uint *param_1)
         }
       }
     }
-    if (((*(int *)(param_1[1] + local_1c * 0x54 + 0x1c) == 7) && (!!(util_292cc(*(undefined4 *)(param_1[1] + local_1c * 0x54 + 0x20))))) && (local_1c == 0x22)) {
+    if (((*(int *)(param_1[1] + local_1c * 0x54 + 0x1c) == 7) && (!!(toggle_release_if_due(*(undefined4 *)(param_1[1] + local_1c * 0x54 + 0x20))))) && (local_1c == 0x22)) {
       mech_6b9c3(*(undefined4 *)(g_space_env_ptr + 0x90));
     }
   }
@@ -1032,7 +1032,7 @@ void spcutil_84ec5(void)
   help_9a6cf();
   awayteam_update_span_bounds(0,0,0x27f,0x1df);
   sprite_2769f();
-  util_28149();
+  mono_clear();
   runtime_b1b79(g_game_clock & 0xff);
   return;
 }

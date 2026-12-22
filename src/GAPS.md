@@ -1,5 +1,23 @@
 # Where trek/ does not yet match STTNG.OVL, and why
 
+## Second pass of 2026-12-22: 1504 of 1832 game functions exact (58.2% of the bytes, weighted similarity 96.5%)
+
+Rewritten from the original's code with real structs: `lib/lists.cpp` (19/19), `lib/win.cpp` (78/79), `main/adminmnu.cpp`
+(21/22), `lib/util.cpp` (33/41), `lib/cpputils_opt.cpp` (13/14), `movement/phasanim.cpp` (15/17), `astro/encountr.cpp` (10/13).
+The older sections below keep their text; where they call a function of these files a near miss, this section wins.
+
+- **Negation.** Seven of the eight functions left in `util.cpp` differ only in `neg eax; mov [t],eax` (original) against
+  `mov [t],eax; neg [t]` (ours). 30 flag sets and about 30 spellings gave the same result; the cause is unknown.
+- **`lib/cpputils_opt.cpp` was built with `-5s -onatx -s`**, without `e` (inline expansion). `lib3d` does need `-oneatx`.
+- **Window callbacks return `short`** (`adminmnu_draw_lights`, `key_read_one`): the return value then has a slot above the locals.
+- **Case labels in the source's order.** The compare tree of `adminmnu_key` depends on the order of its `case` labels.
+- `adminmnu_run` (0.99): only the slot of the return value. `mono_debug_init` (0.99): one store uses edx for eax.
+- `cpputils_show_picture` (0.99): `mov ebx,esp` is scheduled before a call instead of after it.
+
+Logic errors of the decompiled text that this pass fixed: the frame characters of the debug windows were read from
+wrong addresses, `makeitso` was compared with and copied over a string literal, the memory-find commands passed no
+argument, and the saved-game section table was read from a string.
+
 ## Pass of 2026-12-22 (lowest-match first, 3-5 variants per round, stop after two rounds)
 
 Method: `build/w10/_rank_low.py` ranks `build/w10/match_rows.tsv` by similarity; each function was rebuilt from the
@@ -14,7 +32,7 @@ Made exact (byte-identical after normalisation):
 - `lists_remove` 0x2b76f (two-return form, `prev` declared before `node`), `lists_sort` 0x2b8eb (the swap
   temporaries are block-scoped inside the `if`, which puts the return temp above them).
 - `damage_6eca1` 0x6eca1, `damage_6f8d1` 0x6f8d1, `astromap_521aa`, `astromap_51b4d`, `astromap_51caa`
-  (6-byte `#pragma pack(1)` records copied member-wise give `movsd; movsw`), `win_2d61c` (a `switch` with the
+  (6-byte `#pragma pack(1)` records copied member-wise give `movsd; movsw`), `mono_window_store_values` (a `switch` with the
   cases in code order 7, 3-4, 0, 5, 8; `atof` declared `double`), `win mono_menubar_click`, `anim_79fb9`
   (typed `recs[i + 0x23]`), `universe_5da4a` (returns `char`, one block-scoped bool per branch),
   `ai_unknown_room_id` (a `switch` with case 9 before case 7), `util_28a66/28aef/28b78`.

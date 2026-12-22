@@ -1,10 +1,10 @@
 /** @file util.cpp */
 
-#define NOPROTO_util_28090
-#define NOPROTO_util_28149
-#define NOPROTO_util_28274
-#define NOPROTO_util_28294
-#define NOPROTO_util_28007
+#define NOPROTO_mono_scroll
+#define NOPROTO_mono_clear
+#define NOPROTO_key_enable_held
+#define NOPROTO_key_disable_held
+#define NOPROTO_mono_newline
 #define NOPROTO_key_read_one
 #define NOPROTO_key_read_last
 #define NOPROTO_key_read_scancode
@@ -14,25 +14,25 @@
 #define NOPROTO_mono_print
 #define NOPROTO_awayteam_35498
 #define NOPROTO_awayteam_354b3
-#define NOPROTO_util_27af4
-#define NOPROTO_util_27b5e
+#define NOPROTO_mouse_wait_release
+#define NOPROTO_mouse_clear_buttons
 #define NOPROTO_util_random_below
 #define NOPROTO_key_to_command_code
 #define NOPROTO_cheat_word_matcher
-#define NOPROTO_util_28956
-#define NOPROTO_util_289de
-#define NOPROTO_util_28c01
-#define NOPROTO_util_28d24
-#define NOPROTO_util_28e39
-#define NOPROTO_util_28f0f
-#define NOPROTO_util_2900e
-#define NOPROTO_util_292cc
-#define NOPROTO_util_2935b
-#define NOPROTO_util_293d0
-#define NOPROTO_util_2944d
-#define NOPROTO_util_294df
+#define NOPROTO_checkbox_switch_off
+#define NOPROTO_checkbox_switch_on
+#define NOPROTO_button_release_if_due
+#define NOPROTO_button_press
+#define NOPROTO_menu_button_release_if_due
+#define NOPROTO_menu_button_draw_released
+#define NOPROTO_menu_button_press
+#define NOPROTO_toggle_release_if_due
+#define NOPROTO_toggle_draw_released
+#define NOPROTO_toggle_draw_pressed
+#define NOPROTO_toggle_debug_option
+#define NOPROTO_toggle_add_click_areas
 #define NOPROTO_mono_mouse_reset
-#define NOPROTO_util_28ca2
+#define NOPROTO_button_draw_released
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -210,14 +210,14 @@ extern char *PTR_s_august13_00103330;
 /** The clock as a signed number. */
 #define g_clock (*(int *)&g_game_clock)
 
-void util_28090(void);
-void util_28149(void);
-void util_28274(void);
-void util_28294(void);
+void mono_scroll(void);
+void mono_clear(void);
+void key_enable_held(void);
+void key_disable_held(void);
 
 int crt_rand(...);
 int runtime_b6f28(...);
-unsigned char *util_28007(void);
+unsigned char *mono_newline(void);
 short key_read_one(void);
 short key_read_last(void);
 int key_read_scancode(void);
@@ -226,12 +226,12 @@ int key_poll_raw(void);
 void mono_print(char *format,...);
 void awayteam_35498(short left,short right);
 void awayteam_354b3(short top,short bottom);
-void util_27b5e(MouseState *mouse);
+void mouse_clear_buttons(MouseState *mouse);
 void cheat_word_matcher(int key);
-void util_28ca2(PanelButton *button);
-void util_28f0f(PanelButton *button);
-void util_2935b(ToggleButton *button);
-void util_293d0(ToggleButton *button);
+void button_draw_released(PanelButton *button);
+void menu_button_draw_released(PanelButton *button);
+void toggle_draw_released(ToggleButton *button);
+void toggle_draw_pressed(ToggleButton *button);
 
 /** @brief Resets the mouse record: pointer in the middle of the screen, no buttons, full-screen limits; shows the pointer.
  *  @note [asm] DOS VA 0x27a54, 160 bytes. */
@@ -248,14 +248,14 @@ void mono_mouse_reset(MouseState *mouse)
   mouse->unknown_20[0] = 0;
   mouse->unknown_20[3] = 0;
   mouse->unknown_20[2] = 0;
-  util_27e66(mouse);
+  mouse_state_show(mouse);
   awayteam_35498(0,0x27f);
   awayteam_354b3(0,0x1df);
 }
 
 /** @brief Waits (at most 500 polls) until no mouse button is down, then clears the mouse record.
  *  @note [asm] DOS VA 0x27af4, 106 bytes. */
-void util_27af4(MouseState *mouse)
+void mouse_wait_release(MouseState *mouse)
 {
   int presses;
   unsigned long buttons;
@@ -271,12 +271,12 @@ void util_27af4(MouseState *mouse)
       break;
     }
   }
-  util_27b5e(mouse);
+  mouse_clear_buttons(mouse);
 }
 
 /** @brief Discards pending presses of both buttons and clears the button fields of the mouse record.
  *  @note [asm] DOS VA 0x27b5e, 161 bytes; Mac TrekGame.ppc 0x1903cc. */
-void util_27b5e(MouseState *mouse)
+void mouse_clear_buttons(MouseState *mouse)
 {
   int presses;
   unsigned long buttons;
@@ -313,7 +313,7 @@ void util_27e1f(char *param_1)
 /** @brief (not yet identified)
  *  @note Mac TrekGame.ppc: 0x1906ec.
  *  @note DOS VA 0x27e66, 28 bytes. */
-void util_27e66(undefined1 *param_1)
+void mouse_state_show(undefined1 *param_1)
 
 {
   *param_1 = 1;
@@ -323,7 +323,7 @@ void util_27e66(undefined1 *param_1)
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x27e82, 28 bytes. */
-void util_27e82(undefined1 *param_1)
+void mouse_state_hide(undefined1 *param_1)
 
 {
   *param_1 = 0;
@@ -359,7 +359,7 @@ void mono_print(char *format,...)
   }
   while (g_mono_text[i] != (char)0) {
     if (g_mono_text[i] == (char)'\n') {
-      cell = util_28007();
+      cell = mono_newline();
       ++i;
     }
     else {
@@ -368,26 +368,26 @@ void mono_print(char *format,...)
     }
     ++g_mono_column;
     if (g_mono_column > 0x4f) {
-      cell = util_28007();
+      cell = mono_newline();
     }
   }
   if (g_mono_window->field13_0x34 == 0) {
-    win_2cc33(g_mono_window);
+    mono_window_to_front(g_mono_window);
   }
   if (*(char *)&g_mono_window->field18_0x3c == (char)0) {
-    win_2eb41(g_mono_window,0);
+    mono_text_window_draw(g_mono_window,0);
   }
 }
 
 /** @brief Moves the debug monitor's cursor to the start of the next line, scrolling at the bottom.
  *  @return address of the character cell at the cursor
  *  @note [asm] DOS VA 0x28007, 137 bytes. */
-unsigned char *util_28007(void)
+unsigned char *mono_newline(void)
 {
   g_mono_column = 0;
   ++g_mono_row;
   if (g_mono_row > 0x18) {
-    util_28090();
+    mono_scroll();
     g_mono_row = 0x18;
   }
   if (g_mono_stdio_buf != 0) {
@@ -400,7 +400,7 @@ unsigned char *util_28007(void)
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x28090, 127 bytes. */
-void util_28090(void)
+void mono_scroll(void)
 
 {
   if (g_mono_stdio_buf != 0) {
@@ -416,7 +416,7 @@ void util_28090(void)
 
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
  *  @note DOS VA 0x2810f, 33 bytes. */
-void util_2810f(undefined1 param_1,undefined1 param_2)
+void mono_set_cursor(undefined1 param_1,undefined1 param_2)
 
 {
   g_mono_column = param_1;
@@ -426,7 +426,7 @@ void util_2810f(undefined1 param_1,undefined1 param_2)
 
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
  *  @note DOS VA 0x28130, 25 bytes. */
-void util_28130(undefined1 param_1)
+void mono_set_attribute(undefined1 param_1)
 
 {
   g_mono_saved_attr = param_1;
@@ -435,7 +435,7 @@ void util_28130(undefined1 param_1)
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x28149, 148 bytes. */
-void util_28149(void)
+void mono_clear(void)
 
 {
   if (g_mono_enabled != 0) {
@@ -448,10 +448,10 @@ void util_28149(void)
     g_mono_column = 0;
     g_mono_row = 0;
     if (g_mono_window->field13_0x34 == 0) {
-      win_2cc33(g_mono_window);
+      mono_window_to_front(g_mono_window);
     }
     if (!(g_mono_window->field18_0x3c)) {
-      win_2eb41(g_mono_window,0);
+      mono_text_window_draw(g_mono_window,0);
     }
   }
   return;
@@ -481,7 +481,7 @@ unsigned util_random_below(unsigned limit)
  *  @note DOS VA 0x28274, 32 bytes.
  *  @note Merged from the DOS and Mac builds (control flow 90% identical). Mac call -> DOS call: compat_mac_199390 -> awayteam_36b7e.
  */
-void util_28274(void)
+void key_enable_held(void)
 
 {
   g_key_polling = 1;
@@ -491,7 +491,7 @@ void util_28274(void)
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x28294, 32 bytes. */
-void util_28294(void)
+void key_disable_held(void)
 
 {
   g_key_polling = 0;
@@ -746,7 +746,7 @@ void util_2891e(int param_1,uint param_2)
 
 /** @brief Switches a check box off (at most every 0x24 clock units) and redraws it.
  *  @note [asm] DOS VA 0x28956, 136 bytes. */
-void util_28956(CheckBox *box)
+void checkbox_switch_off(CheckBox *box)
 {
   int wait;
 
@@ -768,7 +768,7 @@ void util_28956(CheckBox *box)
 
 /** @brief Switches a check box on (at most every 0x24 clock units) and redraws it.
  *  @note [asm] DOS VA 0x289de, 136 bytes. */
-void util_289de(CheckBox *box)
+void checkbox_switch_on(CheckBox *box)
 {
   int wait;
 
@@ -851,7 +851,7 @@ void util_28b78(int param_1)
 /** @brief Draws a flashing button released when its time is over.
  *  @return 1 when it was redrawn
  *  @note [asm] DOS VA 0x28c01, 161 bytes. */
-char util_28c01(PanelButton *button)
+char button_release_if_due(PanelButton *button)
 {
   int wait;
 
@@ -873,13 +873,13 @@ char util_28c01(PanelButton *button)
   if (g_clock < button->time) {
     return 0;
   }
-  util_28ca2(button);
+  button_draw_released(button);
   return 1;
 }
 
 /** @brief Draws a flashing button released: clears its rectangle and draws the normal image.
  *  @note [asm] DOS VA 0x28ca2, 130 bytes. */
-void util_28ca2(PanelButton *button)
+void button_draw_released(PanelButton *button)
 {
   cpputils_fill_rect(button->left,button->top,button->right,button->bottom,0);
   awayteam_36113(button->left,button->top,button->image);
@@ -890,7 +890,7 @@ void util_28ca2(PanelButton *button)
 
 /** @brief Lights a button; a locked button blinks instead.
  *  @note [asm] DOS VA 0x28d24, 277 bytes. */
-void util_28d24(PanelButton *button)
+void button_press(PanelButton *button)
 {
   if (button->locked != (char)0) {
     if (button->time < g_clock) {
@@ -917,7 +917,7 @@ void util_28d24(PanelButton *button)
 /** @brief Draws a lit menu button released when its time is over, and redraws its menu.
  *  @return 1 when it was redrawn
  *  @note [asm] DOS VA 0x28e39, 214 bytes. */
-char util_28e39(PanelButton *button)
+char menu_button_release_if_due(PanelButton *button)
 {
   int wait;
 
@@ -947,13 +947,13 @@ char util_28e39(PanelButton *button)
   else if (button->locked != (char)0) {
     return 0;
   }
-  util_28f0f(button);
+  menu_button_draw_released(button);
   return 1;
 }
 
 /** @brief Draws a menu button released, with its text.
  *  @note [asm] DOS VA 0x28f0f, 255 bytes. */
-void util_28f0f(PanelButton *button)
+void menu_button_draw_released(PanelButton *button)
 {
   int wait;
 
@@ -983,7 +983,7 @@ void util_28f0f(PanelButton *button)
 
 /** @brief Presses a menu button: opens its menu, or selects it (and blinks it when it is locked).
  *  @note [asm] DOS VA 0x2900e, 702 bytes. */
-void util_2900e(PanelButton *button)
+void menu_button_press(PanelButton *button)
 {
   int wait;
 
@@ -1058,7 +1058,7 @@ void util_2900e(PanelButton *button)
 /** @brief Draws a pressed toggle button released when its time is over.
  *  @return 1 when it was redrawn
  *  @note [asm] DOS VA 0x292cc, 143 bytes. */
-char util_292cc(ToggleButton *button)
+char toggle_release_if_due(ToggleButton *button)
 {
   int wait;
 
@@ -1077,13 +1077,13 @@ char util_292cc(ToggleButton *button)
   if (g_clock < button->time) {
     return 0;
   }
-  util_2935b(button);
+  toggle_draw_released(button);
   return 1;
 }
 
 /** @brief Draws a toggle button and its lamp released.
  *  @note [asm] DOS VA 0x2935b, 117 bytes; Mac TrekGame.ppc 0x192040. */
-void util_2935b(ToggleButton *button)
+void toggle_draw_released(ToggleButton *button)
 {
   awayteam_36113(button->left,button->top,button->image);
   awayteam_36113(button->light_x,button->light_y,button->light);
@@ -1094,7 +1094,7 @@ void util_2935b(ToggleButton *button)
 
 /** @brief Draws a toggle button and its lamp pressed.
  *  @note [asm] DOS VA 0x293d0, 125 bytes. */
-void util_293d0(ToggleButton *button)
+void toggle_draw_pressed(ToggleButton *button)
 {
   awayteam_36113(button->left,button->top,button->pressed_image);
   awayteam_36113(button->light_x - 1,button->light_y + 1,button->pressed_light);
@@ -1105,7 +1105,7 @@ void util_293d0(ToggleButton *button)
 
 /** @brief Click callback of the debug toggle: flips the option, chooses the matching images and redraws the button.
  *  @note [asm] DOS VA 0x2944d, 146 bytes. */
-void util_2944d(ToggleButton *button)
+void toggle_debug_option(ToggleButton *button)
 {
   g_panel_data->option = !g_panel_data->option;
   if (g_panel_data->option != (char)0) {
@@ -1116,13 +1116,13 @@ void util_2944d(ToggleButton *button)
     button->light = g_panel_data->images->light_off;
     button->pressed_light = g_panel_data->images->light_on;
   }
-  util_2935b(button);
+  toggle_draw_released(button);
 }
 
 /** @brief Adds toggle buttons first..last of the panel to a click-area list, released and with the debug callback.
  *  @param count number of areas in the list, updated
  *  @note [asm] DOS VA 0x294df, 322 bytes. */
-void util_294df(ClickAreaList *list,unsigned first,unsigned last,int *count)
+void toggle_add_click_areas(ClickAreaList *list,unsigned first,unsigned last,int *count)
 {
   unsigned i;
   ToggleButton *button;
@@ -1138,7 +1138,7 @@ void util_294df(ClickAreaList *list,unsigned first,unsigned last,int *count)
     list->areas[*count].right = g_panel_data->toggles[i].area_right;
     list->areas[*count].bottom = g_panel_data->toggles[i].area_bottom;
     list->areas[*count].text = "DEBUG: Toggle";
-    list->areas[*count].callback = (void *)util_293d0;
+    list->areas[*count].callback = (void *)toggle_draw_pressed;
     ++*count;
   }
 }

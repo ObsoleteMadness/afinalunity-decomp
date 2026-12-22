@@ -376,10 +376,12 @@ void sprite_2421e(int param_1,int param_2,int param_3,undefined4 param_4)
 void sprite_24492(int param_1,int param_2)
 
 {
-  short local_14;
-  short local_1c;
   short local_2c;
+
+  {
+  short local_1c;
   short local_38;
+  short local_14;
   short local_24;
   short local_40;
 
@@ -443,6 +445,7 @@ void sprite_24492(int param_1,int param_2)
     sprite_24f2f(param_1);
   }
   return;
+  }
 }
 
 void sprite_24749(int param_1,int param_2)

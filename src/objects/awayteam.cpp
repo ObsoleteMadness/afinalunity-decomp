@@ -331,22 +331,22 @@ void dbgmenu_combat_enterprise_kill(void)
   undefined4 local_14;
   
   if (g_Combat_211380 == (Combat *)0x0) {
-    win_2de29("ERROR: Space combat not initialized yet.");
+    mono_message("ERROR: Space combat not initialized yet.");
   }
   else if (*(int *)&g_Combat_211380->field_0xc == 0) {
-    win_2de29("ERROR: No selected enterprise.");
+    mono_message("ERROR: No selected enterprise.");
   }
   else if (*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x24) != 0) {
-    win_2de29("ERROR: enterprise is already dead.");
+    mono_message("ERROR: enterprise is already dead.");
   }
   else {
     if (*(int *)(*(int *)&g_Combat_211380->field_0xc + 0xcc) == 0) {
-      win_2de29("ERROR: enterprise has no object pointer.");
+      mono_message("ERROR: enterprise has no object pointer.");
     }
     else if (*(int *)(*(int *)(*(int *)&g_Combat_211380->field_0xc + 0xcc) + 0x44) == 0) {
-      win_2de29("ERROR: Seems that Steve Tsai has not updated PHASER.MAP!");
+      mono_message("ERROR: Seems that Steve Tsai has not updated PHASER.MAP!");
       runtime_b0b03(local_64,"NOTE: Object id %d\n", **(undefined4 **)(*(int *)&g_Combat_211380->field_0x4 + 0xcc));
-      win_2de29(local_64);
+      mono_message(local_64);
     }
     else {
       local_28[0] = 6;
@@ -365,10 +365,10 @@ void dbgmenu_combat_exit_result(void)
 
 {
   if (g_Combat_211380 == (Combat *)0x0) {
-    win_2de29("ERROR: Space combat not initialized yet.");
+    mono_message("ERROR: Space combat not initialized yet.");
   }
   else if (*(int *)&g_Combat_211380->field_0x34 == 0) {
-    win_2de29("ERROR: No exit object.");
+    mono_message("ERROR: No exit object.");
   }
   else {
     ai_7696e(*(undefined4 *)&g_Combat_211380->field_0x34);
@@ -380,10 +380,10 @@ void dbgmenu_combat_enter_result(void)
 
 {
   if (g_Combat_211380 == (Combat *)0x0) {
-    win_2de29("ERROR: Space combat not initialized yet.");
+    mono_message("ERROR: Space combat not initialized yet.");
   }
   else if (*(int *)&g_Combat_211380->field_0x30 == 0) {
-    win_2de29("ERROR: No enter object.");
+    mono_message("ERROR: No enter object.");
   }
   else {
     ai_7696e(*(undefined4 *)&g_Combat_211380->field_0x30);
@@ -913,12 +913,12 @@ void dbgmenu_combat_toggle_debug(void)
   uint local_14;
 
   if (g_Combat_211380 == (Combat *)0x0) {
-    win_2de29("ERROR: Space combat not initialized yet.");
+    mono_message("ERROR: Space combat not initialized yet.");
   }
   else if (mono_prompt("Which ship id?",0,local_1c,4) != 0) {
     local_14 = runtime_b55b8(local_1c);
     if (((int)local_14 < 0) || (local_14 > *(uint * )g_Combat_211380)) {
-      win_2de29("ERROR: Illegal ship type");
+      mono_message("ERROR: Illegal ship type");
     }
     else {
       puVar2 = (uint *)(*(int *)(*(int *)(&g_Combat_211380->field_0x10 + local_14 * 4) + 0x550) + 0x1c);
@@ -3170,7 +3170,7 @@ void away_ui_build(void)
     g_away_polys_label = (undefined4)(mono_menu_add("Toggle Polys   OFF",awayteam_toggle_polys_on,g_away_flag_d0));
     g_away_objs_label = (undefined4)(mono_menu_add("Toggle Objs    OFF",awayteam_toggle_objs_on,g_away_flag_d0));
     g_away_bitmaps_label = (undefined4)(mono_menu_add("Toggle Bitmaps OFF",awayteam_toggle_bitmaps_on,g_away_flag_d0));
-    win_2f03c();
+    mono_menubar_draw();
   }
   newwins_run_window_events(&g_main_window,3);
   awayteam_update_span_bounds(0,0,g_screen_width + -1,g_screen_height + -1);
@@ -3658,10 +3658,10 @@ void dbgmenu_objects_display_object(void)
       local_14 = object_find(local_18);
       (*(undefined1 *)((char *)&g_away_bitmaps_on + 0)) = (byte)g_away_bitmaps_on ^ 1;
       if (local_14 != (int *)0x0) {
-        win_2d33a(&PTR_s_OBJECT_STRUCT_00103b4c,local_14);
+        mono_window_from_template(&PTR_s_OBJECT_STRUCT_00103b4c,local_14);
       }
       else {
-        win_2de29("Couldn\'t find the object");
+        mono_message("Couldn\'t find the object");
       }
     }
   }

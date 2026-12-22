@@ -32,13 +32,36 @@ struct MovieMenuItem {
   int id;
 };
 
+/** Number of movies in the seen-movie table. [inf] Was Ghidra DAT_0018a62c (DOS 0x18a62c). */
 #define g_movie_count   (*(int *)&DAT_0018a62c)
 #define g_movie_entries (*(MovieEntry **)&g_movie_table)
+/** Non-zero once the movie system has been initialised. [inf] Was Ghidra DAT_00102f10 (DOS 0x102f10). */
 #define g_movie_inited  (*(int *)&DAT_00102f10)
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+/** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] Was Ghidra DAT_0018aa44 (DOS 0x18aa44). */
+#define g_main_window (DAT_0018aa44)
+
+/** Argument passed to awayteam_367c0 when setting up the movie blit. [inf] Was Ghidra DAT_00151350 (DOS 0x151350). */
+#define g_movie_blit_arg (DAT_00151350)
+
+/** Palette data block referenced by the FVF parameters. [inf] Was Ghidra DAT_00102ed8 (DOS 0x102ed8). */
+#define g_movie_palette_data (DAT_00102ed8)
+
+/** Sound card IRQ from the INI, passed to the FVF audio. [inf] Was Ghidra DAT_00102ab4 (DOS 0x102ab4). */
+#define g_audio_irq (DAT_00102ab4)
+
+/** Sound card DMA channel from the INI, passed to the FVF audio. [inf] Was Ghidra DAT_00102ab0 (DOS 0x102ab0). */
+#define g_audio_dma (DAT_00102ab0)
+
+/** Sound card base port from the INI, passed to the FVF audio. [inf] Was Ghidra DAT_00102aac (DOS 0x102aac). */
+#define g_audio_port (DAT_00102aac)
+
+/** Global object initialised by movie_1a808 (runtime_b58b5). [inf] Was Ghidra DAT_00102f08 (DOS 0x102f08). */
+#define g_movie_static_obj (DAT_00102f08)
 
 extern "C" {
 int runtime_b2f51(...);
@@ -48,6 +71,7 @@ int runtime_b58b5(...);
 void movie_movie_map(void);
 void movie_1a808(void);
 
+/** Movie playback mode byte (0 = normal; other values select teaser/silent variants). [inf] Was Ghidra DAT_0018955b (DOS 0x18955b). */
 #define g_movie_mode    (*(signed char *)&DAT_0018955b)
 
 /** @brief Load and parse movie.map into the global movie table.
@@ -214,7 +238,9 @@ void movie_mark_seen(undefined4 filename)
   }
 }
 
+/** Ambient/background audio enabled flag checked in units_control_audio. [inf] Was Ghidra DAT_00189559 (DOS 0x189559). */
 #define g_saved_audio_flag (*(signed char *)&DAT_00189559)
+/** Set once the teaser has been offered/shown. [inf] Was Ghidra DAT_0018a5fc (DOS 0x18a5fc). */
 #define g_teaser_prompted  (*(signed char *)&DAT_0018a5fc)
 #define g_clock            (*(int *)&g_game_clock)
 
@@ -273,7 +299,7 @@ undefined1 movie_play_cinematic_sequence(undefined4 filename)
     if (handle < 0) {
       int wait_until = g_clock + 140;
       while (wait_until > g_clock) {
-        newwins_run_window_events(&DAT_0018aa44, 0);
+        newwins_run_window_events(&g_main_window, 0);
         sprite_2769f();
       }
     }
@@ -288,19 +314,26 @@ undefined1 movie_play_cinematic_sequence(undefined4 filename)
       }
       int wait_until = g_clock + 140;
       while (wait_until > g_clock) {
-        newwins_run_window_events(&DAT_0018aa44, 0);
+        newwins_run_window_events(&g_main_window, 0);
         sprite_2769f();
       }
     }
   }
 }
 
+/** FvfVideoParams record handed to the FVF player (palette, audio IRQ/DMA/port, buffers). [dec] Was Ghidra DAT_0018a600 (DOS 0x18a600). */
 #define g_fvf_params      (*(FvfVideoParams *)&DAT_0018a600)
+/** Selected video mode setting from the INI. [inf] Was Ghidra DAT_00102ab8 (DOS 0x102ab8). */
 #define g_video_mode      (*(int *)&DAT_00102ab8)
+/** Non-zero to blit through the VBE path. [inf] Was Ghidra DAT_00189748 (DOS 0x189748). */
 #define g_use_vbe_blit    (*(int *)&DAT_00189748)
+/** Non-zero when a VESA mode is in use. [inf] Was Ghidra DAT_00189680 (DOS 0x189680). */
 #define g_vbe_enabled     (*(signed char *)&DAT_00189680)
+/** Master flag: non-zero when the sound driver is up and cues may be scheduled (g_unit_audio_enabled in globals.txt). [asm] Was Ghidra DAT_00189558 (DOS 0x189558). */
 #define g_audio_volume    (*(signed char *)&DAT_00189558)
+/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] Was Ghidra DAT_00105340 (DOS 0x105340). */
 #define g_screen_width    (*(unsigned short *)&DAT_00105340)
+/** Framebuffer height in pixels. [asm] Was Ghidra DAT_00105344 (DOS 0x105344). */
 #define g_screen_height   (*(unsigned short *)&DAT_00105344)
 
 void awayteam_35498(unsigned short min_x, unsigned short max_x);
@@ -468,7 +501,7 @@ void movie_play(undefined4 filename)
       awayteam_359be(blit_buf, buf_size);
     }
     if (g_use_vbe_blit != 0) {
-      if (awayteam_367c0(bpp_arg, y_offset, DAT_00151350, blit_buf) != 0) goto done_blit_setup;
+      if (awayteam_367c0(bpp_arg, y_offset, g_movie_blit_arg, blit_buf) != 0) goto done_blit_setup;
       g_use_vbe_blit = 0;
     }
     g_fvf_params.blit_callback = 0;
@@ -483,10 +516,10 @@ void movie_play(undefined4 filename)
 done_blit_setup:
   g_fvf_params.buffer_chunks = 8;
   g_fvf_params.palette_entries = 15;
-  g_fvf_params.palette_data = &DAT_00102ed8;
-  g_fvf_params.audio_irq = DAT_00102ab4;
-  g_fvf_params.audio_dma = DAT_00102ab0;
-  g_fvf_params.audio_port = DAT_00102aac;
+  g_fvf_params.palette_data = &g_movie_palette_data;
+  g_fvf_params.audio_irq = g_audio_irq;
+  g_fvf_params.audio_dma = g_audio_dma;
+  g_fvf_params.audio_port = g_audio_port;
   g_fvf_params.field_26 = 2;
   g_fvf_params.audio_vol = g_audio_volume;
   runtime_b2f51();
@@ -530,8 +563,8 @@ void movie_1a808(void)
   void *tmp;
   void *win;
 
-  runtime_b58b5(&DAT_00102f08);
-  tmp = (void *)newwins_1ae45(&DAT_0018aa44,0,0,0,0x27f,0x1df,0);
+  runtime_b58b5(&g_movie_static_obj);
+  tmp = (void *)newwins_1ae45(&g_main_window,0,0,0,0x27f,0x1df,0);
   win = tmp;
   g_movie_inited = 1;
 }

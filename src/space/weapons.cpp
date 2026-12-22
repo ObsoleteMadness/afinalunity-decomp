@@ -16,6 +16,123 @@
 #include "draft_compat.h"
 #include "math3d.h"
 #include "tactics.h"
+
+/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra DAT_001896a4 (DOS 0x1896a4). */
+#define g_space_env_ptr (DAT_001896a4)
+
+/** Sound volume setting (read by adminmnu_get_dat_102ac4 / shiploop_get_dat_102ac4). Lives in the INI/options data area. [asm] Was Ghidra DAT_00102ac4 (DOS 0x102ac4). */
+#define g_sound_volume (DAT_00102ac4)
+
+/** Current ship object compared against in the damage_* routines. [asm] Was Ghidra DAT_001896a8 (DOS 0x1896a8). */
+#define g_player_ship (DAT_001896a8)
+
+/** Space animation selector, 0 = none (passed to anim_794f3). [inf] Was Ghidra DAT_00210d60 (DOS 0x210d60). */
+#define g_space_anim_a (DAT_00210d60)
+
+/** Space effect mode passed to fx_7a025; 4 = none. [inf] Was Ghidra DAT_00210d5c (DOS 0x210d5c). */
+#define g_space_fx_mode (DAT_00210d5c)
+
+/** Block read/written with the save game by space_81ab1/bad_file_load (4 bytes). [inf] Was Ghidra DAT_00210e94 (DOS 0x210e94). */
+#define g_space_saved_block (DAT_00210e94)
+
+/** Float ratio computed by spcutil_827c4. [inf] Was Ghidra DAT_00210e00 (DOS 0x210e00). */
+#define g_space_ratio (DAT_00210e00)
+
+/** Non-zero when the space HUD state is active (spcutil_827c4/82ca1). [inf] Was Ghidra DAT_00210e90 (DOS 0x210e90). */
+#define g_space_flag_e90 (DAT_00210e90)
+
+/** Weapons state block (0x2260 bytes, allocated once). [dec] Was Ghidra DAT_00210e98 (DOS 0x210e98). */
+#define g_weapons_state (DAT_00210e98)
+
+/** Float threshold of the converted value in weapons_target_cloaked_no. [inf] Was Ghidra DAT_000fbc73 (DOS 0xfbc73). */
+#define g_weapons_cloak_threshold (DAT_000fbc73)
+
+/** Float offset added to the aft positive speed. [inf] Was Ghidra DAT_000fbca0 (DOS 0xfbca0). */
+#define g_weapons_speed_offset_aft_pos (DAT_000fbca0)
+
+/** Float limit for the aft positive speed. [inf] Was Ghidra DAT_000fbca4 (DOS 0xfbca4). */
+#define g_weapons_speed_limit_aft_pos (DAT_000fbca4)
+
+/** Float offset/limit for the aft negative speed. [inf] Was Ghidra DAT_000fbcae (DOS 0xfbcae). */
+#define g_weapons_speed_limit_aft_neg (DAT_000fbcae)
+
+/** Float offset added to the fore negative speed. [inf] Was Ghidra DAT_000fbcb9 (DOS 0xfbcb9). */
+#define g_weapons_speed_offset_fore_neg (DAT_000fbcb9)
+
+/** Float limit for the fore negative speed. [inf] Was Ghidra DAT_000fbcbd (DOS 0xfbcbd). */
+#define g_weapons_speed_limit_fore_neg (DAT_000fbcbd)
+
+/** Float offset/limit for the fore positive speed. [inf] Was Ghidra DAT_000fbcc8 (DOS 0xfbcc8). */
+#define g_weapons_speed_limit_fore_pos (DAT_000fbcc8)
+
+/** Double distance beyond which weapon audio is silent. [inf] Was Ghidra DAT_000fbcd4 (DOS 0xfbcd4). */
+#define g_weapons_audio_max_distance (DAT_000fbcd4)
+
+/** Double range used to scale the weapon audio level by distance. [inf] Was Ghidra DAT_000fbcdc (DOS 0xfbcdc). */
+#define g_weapons_audio_range (DAT_000fbcdc)
+
+/** Float multiplier of the target's radius for the range test in weapons_868ee. [inf] Was Ghidra DAT_000fbce4 (DOS 0xfbce4). */
+#define g_weapons_range_scale (DAT_000fbce4)
+
+/** Float minimum distance for auto-defense fire. [inf] Was Ghidra DAT_000fbd0e (DOS 0xfbd0e). */
+#define g_autodefense_min_distance (DAT_000fbd0e)
+
+/** Double scale applied to the beam length. [inf] Was Ghidra DAT_000fbd26 (DOS 0xfbd26). */
+#define g_autodefense_scale (DAT_000fbd26)
+
+/** Double maximum distance for auto-defense fire. [inf] Was Ghidra DAT_000fbd2e (DOS 0xfbd2e). */
+#define g_autodefense_max_distance (DAT_000fbd2e)
+
+/** Double range used for the auto-defense audio level. [inf] Was Ghidra DAT_000fbd36 (DOS 0xfbd36). */
+#define g_autodefense_audio_range (DAT_000fbd36)
+
+/** Phaser bank A primary data table (weapons_could_load_phaser selects pairs by ship class). [inf] Was Ghidra DAT_00167858 (DOS 0x167858). */
+#define g_phaser_bank_a_primary (DAT_00167858)
+
+/** Phaser bank A secondary table. [inf] Was Ghidra DAT_0016787c (DOS 0x16787c). */
+#define g_phaser_bank_a_secondary (DAT_0016787c)
+
+/** Phaser bank B primary table. [inf] Was Ghidra DAT_001677ec (DOS 0x1677ec). */
+#define g_phaser_bank_b_primary (DAT_001677ec)
+
+/** Phaser bank B secondary table. [inf] Was Ghidra DAT_00167810 (DOS 0x167810). */
+#define g_phaser_bank_b_secondary (DAT_00167810)
+
+/** Phaser bank C primary table. [inf] Was Ghidra DAT_00167780 (DOS 0x167780). */
+#define g_phaser_bank_c_primary (DAT_00167780)
+
+/** Phaser bank C secondary table. [inf] Was Ghidra DAT_001677a4 (DOS 0x1677a4). */
+#define g_phaser_bank_c_secondary (DAT_001677a4)
+
+/** Phaser bank D primary table. [inf] Was Ghidra DAT_00167930 (DOS 0x167930). */
+#define g_phaser_bank_d_primary (DAT_00167930)
+
+/** Phaser bank D secondary table. [inf] Was Ghidra DAT_00167954 (DOS 0x167954). */
+#define g_phaser_bank_d_secondary (DAT_00167954)
+
+/** Phaser bank E primary table. [inf] Was Ghidra DAT_0016799c (DOS 0x16799c). */
+#define g_phaser_bank_e_primary (DAT_0016799c)
+
+/** Phaser bank E secondary table. [inf] Was Ghidra DAT_001679c0 (DOS 0x1679c0). */
+#define g_phaser_bank_e_secondary (DAT_001679c0)
+
+/** Phaser bank F primary table. [inf] Was Ghidra DAT_001678c4 (DOS 0x1678c4). */
+#define g_phaser_bank_f_primary (DAT_001678c4)
+
+/** Phaser bank F secondary table. [inf] Was Ghidra DAT_001678e8 (DOS 0x1678e8). */
+#define g_phaser_bank_f_secondary (DAT_001678e8)
+
+/** Phaser bank G primary table. [inf] Was Ghidra DAT_00167a50 (DOS 0x167a50). */
+#define g_phaser_bank_g_primary (DAT_00167a50)
+
+/** Phaser bank G secondary table. [inf] Was Ghidra DAT_00167a08 (DOS 0x167a08). */
+#define g_phaser_bank_g_secondary (DAT_00167a08)
+
+/** Phaser bank H primary table. [inf] Was Ghidra DAT_00167abc (DOS 0x167abc). */
+#define g_phaser_bank_h_primary (DAT_00167abc)
+
+/** Phaser bank H secondary table. [inf] Was Ghidra DAT_00167a74 (DOS 0x167a74). */
+#define g_phaser_bank_h_secondary (DAT_00167a74)
 int runtime_b82c0(...);
 int runtime_b84b8(...);
 int runtime_ba96c(...);
@@ -289,13 +406,13 @@ void weapons_torpedo_creation_failed(void)
 
 {
   
-  DAT_00210e98 = (undefined4)(util_alloc_zeroed_b(0x2260,"..\\space\\weapons.cpp",0x166));
-  if (DAT_00210e98 == 0) {
+  g_weapons_state = (undefined4)(util_alloc_zeroed_b(0x2260,"..\\space\\weapons.cpp",0x166));
+  if (g_weapons_state == 0) {
     mono_print("%s\n","Torpedo creation failed.\n");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\weapons.cpp",0x169);
     sttng_fatal_error(0,"Torpedo creation failed.\n",config_error_exit_code());
   }
-  memset(DAT_00210e98,0,0x2260);
+  memset(g_weapons_state,0,0x2260);
   return;
 }
 
@@ -304,8 +421,8 @@ void weapons_torpedo_creation_failed(void)
 void weapons_85b0f(void)
 
 {
-  util_free(DAT_00210e98);
-  DAT_00210e98 = (undefined4)((Menu *)0x0);
+  util_free(g_weapons_state);
+  g_weapons_state = (undefined4)((Menu *)0x0);
   return;
 }
 
@@ -476,7 +593,7 @@ void weapons_target_cloaked_no(int firing_ship, char target_lock, int spread)
         frame.launcher = weapons_torpedo_launcher_for(firing_ship,*(undefined4 *)(firing_ship + 0x548));
         if (*(int *)(firing_ship + 0x15) >> 0x18 == 2) {
           /* The player salvo draws from the selected launcher and its supply. */
-          frame.player_launcher = (uint *)(*(int *)(DAT_001896a4 + 0x88) + frame.launcher * 0x30);
+          frame.player_launcher = (uint *)(*(int *)(g_space_env_ptr + 0x88) + frame.launcher * 0x30);
           if ((int)*frame.player_launcher < (int)frame.player_launcher[1]) {
             frame.loaded_salvo = *frame.player_launcher;
           }
@@ -512,23 +629,23 @@ void weapons_target_cloaked_no(int firing_ship, char target_lock, int spread)
           }
         }
         if (frame.shot_count <= 0) {
-          if ((((*(int *)(firing_ship + 0x15) >> 0x18 == 2) && (*(int *)(*(int *)(DAT_001896a4 + 0x88) + 0x120) == 0)) && (*(int *)(*(int *)(DAT_001896a4 + 0x88) + 0x150) == 0)) && (*(signed char *)(DAT_001896a4 + 0x75) == (signed char)'\0')) {
+          if ((((*(int *)(firing_ship + 0x15) >> 0x18 == 2) && (*(int *)(*(int *)(g_space_env_ptr + 0x88) + 0x120) == 0)) && (*(int *)(*(int *)(g_space_env_ptr + 0x88) + 0x150) == 0)) && (*(signed char *)(g_space_env_ptr + 0x75) == (signed char)'\0')) {
             sound_cue_play(0x20,0);
           }
         }
         else {
           frame.conversion.bits = runtime_b81ec((float *)(firing_ship + 0x12c),(float *)(*(int *)(firing_ship + 0x548) + 300)) ;
-          if (frame.conversion.value < *(float *)&DAT_000fbc73) {
+          if (frame.conversion.value < *(float *)&g_weapons_cloak_threshold) {
             if ((*(int *)(firing_ship + 0x15) >> 0x18 == 2) &&
-                (*(byte *)(DAT_001896a4 + 0x75) == 0)) {
+                (*(byte *)(g_space_env_ptr + 0x75) == 0)) {
               sound_cue_play(0x27, 0);
             }
           }
           else {
             if (1 < (int)frame.shot_count) {
-              if ((*(int *)(firing_ship + 0x15) >> 0x18 == 2) && (0 < (int)DAT_00210e94)) {
-                frame.yaw_offset = -((int)DAT_00210e94 >> 1);
-                frame.yaw_step = (int)DAT_00210e94 / (int)(frame.shot_count - 1);
+              if ((*(int *)(firing_ship + 0x15) >> 0x18 == 2) && (0 < (int)g_space_saved_block)) {
+                frame.yaw_offset = -((int)g_space_saved_block >> 1);
+                frame.yaw_step = (int)g_space_saved_block / (int)(frame.shot_count - 1);
               }
               else if (0 < spread) {
                 frame.yaw_offset = -(spread >> 1);
@@ -540,16 +657,16 @@ void weapons_target_cloaked_no(int firing_ship, char target_lock, int spread)
               target_lock = '\0';
             }
             for (frame.shot_index = 0; frame.shot_index < (uint)frame.shot_count; frame.shot_index++) {
-              if ((int)DAT_00210e90 > 0x62) {
+              if ((int)g_space_flag_e90 > 0x62) {
                 break;
               }
-              DAT_00210e90 += 1;
+              g_space_flag_e90 += 1;
               for (frame.flight_slot = 0; frame.flight_slot < 100; frame.flight_slot++) {
-                if (((TorpedoFlight *)DAT_00210e98)[frame.flight_slot].active == 0) {
+                if (((TorpedoFlight *)g_weapons_state)[frame.flight_slot].active == 0) {
                   break;
                 }
               }
-              frame.torpedo = (TorpedoFlight *)(DAT_00210e98 + frame.flight_slot * sizeof(TorpedoFlight));
+              frame.torpedo = (TorpedoFlight *)(g_weapons_state + frame.flight_slot * sizeof(TorpedoFlight));
               frame.torpedo->lock_on = (signed char)target_lock;
               frame.torpedo->active = '\x01';
               frame.torpedo->firing_ship = firing_ship;
@@ -563,14 +680,14 @@ void weapons_target_cloaked_no(int firing_ship, char target_lock, int spread)
                   else {
                     frame.aft_positive_speed = -*(float *)(firing_ship + 0x194);
                   }
-                  if (frame.aft_positive_speed + (*(float *)&DAT_000fbca0) > (*(float *)&DAT_000fbca4)) {
+                  if (frame.aft_positive_speed + (*(float *)&g_weapons_speed_offset_aft_pos) > (*(float *)&g_weapons_speed_limit_aft_pos)) {
                     if (*(float *)(firing_ship + 0x194) > 0.0f) {
                       frame.aft_positive_adjusted = *(float *)(firing_ship + 0x194);
                     }
                     else {
                       frame.aft_positive_adjusted = -*(float *)(firing_ship + 0x194);
                     }
-                    frame.aft_positive_offset = frame.aft_positive_adjusted + (*(float *)&DAT_000fbca0);
+                    frame.aft_positive_offset = frame.aft_positive_adjusted + (*(float *)&g_weapons_speed_offset_aft_pos);
                   }
                   else {
                     frame.aft_positive_offset = 525.0;
@@ -585,14 +702,14 @@ void weapons_target_cloaked_no(int firing_ship, char target_lock, int spread)
                   else {
                     frame.aft_negative_speed = -*(float *)(firing_ship + 0x194);
                   }
-                  if (frame.aft_negative_speed + (*(float *)&DAT_000fbcae) > (*(float *)&DAT_000fbcae)) {
+                  if (frame.aft_negative_speed + (*(float *)&g_weapons_speed_limit_aft_neg) > (*(float *)&g_weapons_speed_limit_aft_neg)) {
                     if (*(float *)(firing_ship + 0x194) > 0.0f) {
                       frame.aft_negative_adjusted = *(float *)(firing_ship + 0x194);
                     }
                     else {
                       frame.aft_negative_adjusted = -*(float *)(firing_ship + 0x194);
                     }
-                    frame.aft_negative_offset = frame.aft_negative_adjusted + (*(float *)&DAT_000fbcae);
+                    frame.aft_negative_offset = frame.aft_negative_adjusted + (*(float *)&g_weapons_speed_limit_aft_neg);
                   }
                   else {
                     frame.aft_negative_offset = 525.0;
@@ -608,14 +725,14 @@ void weapons_target_cloaked_no(int firing_ship, char target_lock, int spread)
                 else {
                   frame.fore_negative_speed = -*(float *)(firing_ship + 0x194);
                 }
-                if (frame.fore_negative_speed + (*(float *)&DAT_000fbcb9) > (*(float *)&DAT_000fbcbd)) {
+                if (frame.fore_negative_speed + (*(float *)&g_weapons_speed_offset_fore_neg) > (*(float *)&g_weapons_speed_limit_fore_neg)) {
                   if (*(float *)(firing_ship + 0x194) > 0.0f) {
                     frame.fore_negative_adjusted = *(float *)(firing_ship + 0x194);
                   }
                   else {
                     frame.fore_negative_adjusted = -*(float *)(firing_ship + 0x194);
                   }
-                  frame.fore_negative_offset = frame.fore_negative_adjusted + (*(float *)&DAT_000fbcb9);
+                  frame.fore_negative_offset = frame.fore_negative_adjusted + (*(float *)&g_weapons_speed_offset_fore_neg);
                 }
                 else {
                   frame.fore_negative_offset = 525.0;
@@ -630,14 +747,14 @@ void weapons_target_cloaked_no(int firing_ship, char target_lock, int spread)
                 else {
                   frame.fore_positive_speed = -*(float *)(firing_ship + 0x194);
                 }
-                if (frame.fore_positive_speed + (*(float *)&DAT_000fbcc8) > (*(float *)&DAT_000fbcc8)) {
+                if (frame.fore_positive_speed + (*(float *)&g_weapons_speed_limit_fore_pos) > (*(float *)&g_weapons_speed_limit_fore_pos)) {
                   if (*(float *)(firing_ship + 0x194) > 0.0f) {
                     frame.fore_positive_adjusted = *(float *)(firing_ship + 0x194);
                   }
                   else {
                     frame.fore_positive_adjusted = -*(float *)(firing_ship + 0x194);
                   }
-                  frame.fore_positive_offset = frame.fore_positive_adjusted + (*(float *)&DAT_000fbcc8);
+                  frame.fore_positive_offset = frame.fore_positive_adjusted + (*(float *)&g_weapons_speed_limit_fore_pos);
                 }
                 else {
                   frame.fore_positive_offset = 525.0;
@@ -678,7 +795,7 @@ void weapons_target_cloaked_no(int firing_ship, char target_lock, int spread)
               }
               frame.torpedo->frame_index = frame.random_frame;
               if (frame.player_firing) {
-                frame.torpedo->lock_on = DAT_00210d60;
+                frame.torpedo->lock_on = g_space_anim_a;
               }
               else {
                 frame.torpedo->lock_on = '\x01';
@@ -740,15 +857,15 @@ void weapons_target_cloaked_no(int firing_ship, char target_lock, int spread)
               audio_7515c(0x22,0x91,0);
             }
             if (*(int *)(firing_ship + 0x124) != 0) {
-              frame.audio_level = (float)(int)DAT_00102ac4;
+              frame.audio_level = (float)(int)g_sound_volume;
               runtime_b968c(frame.listener);
               frame.conversion.bits = runtime_b81ec((float *)(firing_ship + 0x12c), frame.listener);
               frame.audio_distance = frame.conversion.value;
-              if (frame.audio_distance > *(double *)&DAT_000fbcd4) {
+              if (frame.audio_distance > *(double *)&g_weapons_audio_max_distance) {
                 frame.audio_level = 0.0;
               }
               else {
-                frame.audio_level = ((*(double *)&DAT_000fbcdc - frame.audio_distance) / *(double *)&DAT_000fbcdc) * (int)DAT_00102ac4;
+                frame.audio_level = ((*(double *)&g_weapons_audio_range - frame.audio_distance) / *(double *)&g_weapons_audio_range) * (int)g_sound_volume;
               }
               frame.conversion.bits = (int)frame.audio_level;
               units_control_audio(*(undefined4 *)(firing_ship + 0x124),1,8,0,frame.conversion.bits);
@@ -783,14 +900,14 @@ void weapons_868ee(void)
   local_28 = 0;
   local_2c = 0;
   do {
-    if (*(signed char *)(local_28 * 0x58 + DAT_00210e98 + 1) != (signed char)'\0') {
+    if (*(signed char *)(local_28 * 0x58 + g_weapons_state + 1) != (signed char)'\0') {
       local_2c++;
-      local_34 = (char *)(DAT_00210e98 + local_28 * 0x58);
+      local_34 = (char *)(g_weapons_state + local_28 * 0x58);
       if (*(int *)(local_34 + 0x18) <= g_game_clock) {
         local_40 = *(float *)(local_34 + 0x24);
         local_3c = *(float *)(local_34 + 0x28);
         local_38 = *(float *)(local_34 + 0x2c);
-        local_18 = (float)*(int *)(local_34 + 8) * (*(float *)&DAT_00210e00);
+        local_18 = (float)*(int *)(local_34 + 8) * (*(float *)&g_space_ratio);
         runtime_b8190(&local_40,local_18,*(undefined4 *)(local_34 + 0x3c), *(undefined4 *)(local_34 + 0x40));
         *(float *)(local_34 + 0x24) = *(float *)(local_34 + 0x24) + local_40;
         *(float *)(local_34 + 0x28) = *(float *)(local_34 + 0x28) + local_3c;
@@ -822,13 +939,13 @@ void weapons_868ee(void)
             }
             damage_unit_damaged_by(*(undefined4 *)(*(int *)(local_34 + 0x50) + 0x564),local_58,1);
             local_34[1] = '\0';
-            DAT_00210e90 = DAT_00210e90 - 1;
-            goto LAB_00086e41;
+            g_space_flag_e90 = g_space_flag_e90 - 1;
+            goto weapons_loop_top;
           }
         }
         if ((*(int *)(local_34 + 0x20) < g_game_clock) || (*(int *)(*(int *)(local_34 + 0x50) + 0x24) != 0)) {
           local_34[1] = '\0';
-          DAT_00210e90 = DAT_00210e90 - 1;
+          g_space_flag_e90 = g_space_flag_e90 - 1;
           if (*(int *)(*(int *)(local_34 + 0x4c) + 0x1c) == 2) {
             sound_cue_play(0x1f,0);
           }
@@ -885,7 +1002,7 @@ void weapons_868ee(void)
                     *(int *)(local_34 + 0x40) = *(int *)(local_34 + 0x40) + weapons_turn_step(local_20);
                   }
                 }
-                if ((((*(float *)(*(int *)(local_34 + 0x50) + 0x2c) * (*(float *)&DAT_000fbce4) < (float)local_30) && (!!(DAT_00210d60))) && (((0x564 < (int)local_24 && ((int)local_24 < 0x3b4c)) || ((0x564 < (int)local_20 && ((int)local_20 < 0x3b4c)))))) && (!!(DAT_00210d60))) {
+                if ((((*(float *)(*(int *)(local_34 + 0x50) + 0x2c) * (*(float *)&g_weapons_range_scale) < (float)local_30) && (!!(g_space_anim_a))) && (((0x564 < (int)local_24 && ((int)local_24 < 0x3b4c)) || ((0x564 < (int)local_20 && ((int)local_20 < 0x3b4c)))))) && (!!(g_space_anim_a))) {
                   local_1c = (uint)weapons_torpedo_find_target((char *)local_34);
                   if (local_1c != 0) {
                     *(uint *)(local_34 + 0x50) = local_1c;
@@ -897,13 +1014,13 @@ void weapons_868ee(void)
               }
             }
           }
-          if (DAT_00210e90 <= local_2c) {
+          if (g_space_flag_e90 <= local_2c) {
             local_28 = 100;
           }
         }
       }
     }
-LAB_00086e41:
+weapons_loop_top:
     local_28++;
     if (99 < local_28) {
       return;
@@ -965,7 +1082,7 @@ void weapons_gauge_init_tenths(int *gauge, int unit)
   char *units;
   int unused;
 
-  units = *(char **)(DAT_001896a8 + 0x20);
+  units = *(char **)(g_player_ship + 0x20);
   unused = *(int *)(units + 0x88);
   gauge[0] = (float)*(int *)(units + unit * 0x9c + 0x30) / *(int *)(units + unit * 0x9c + 0x38) * 10.0;
   gauge[1] = gauge[0];
@@ -1077,15 +1194,15 @@ void weapons_torpedoes_cancel_for(int ship)
   int i;
 
   for (i = 0; i < 100; i++) {
-    torpedo = &((TorpedoFlight *)DAT_00210e98)[i];
+    torpedo = &((TorpedoFlight *)g_weapons_state)[i];
     if (torpedo->firing_ship == ship)
       torpedo->active = 0;
   }
-  DAT_00210e90 = 0;
+  g_space_flag_e90 = 0;
   for (i = 0; i < 100; i++) {
-    torpedo = &((TorpedoFlight *)DAT_00210e98)[i];
+    torpedo = &((TorpedoFlight *)g_weapons_state)[i];
     if (torpedo->active != (char)0)
-      DAT_00210e90++;
+      g_space_flag_e90++;
   }
 }
 
@@ -1101,7 +1218,7 @@ bool weapons_launcher_can_fire(int ship, int launcher)
   int side;
 
   if (*(int *)(ship + 0x15) >> 0x18 == 2)
-    return *(int *)(*(int *)(DAT_001896a4 + 0x94) + launcher * 0x40 + 0x3c) == 0;
+    return *(int *)(*(int *)(g_space_env_ptr + 0x94) + launcher * 0x40 + 0x3c) == 0;
   if (*(int *)(ship + 0x548) == 0)
     return false;
   switch (texture_8aac1(ship, *(int *)(ship + 0x548) + 300)) {
@@ -1164,14 +1281,14 @@ void weapons_engaging_auto_defenses(int param_1)
         if (*(int *)(param_1 + 0x15) >> 0x18 == 6) {
           scanner_92bc8(*(undefined4 *)(param_1 + 0x1c),"Engaging auto-defenses.");
         }
-        if ((*(signed char *)(DAT_001896a4 + 0x75) != (signed char)'\0') && ((DAT_00210d5c != 4 || (!(DAT_00210d60))))) {
-          DAT_00210d60 = '\x01';
+        if ((*(signed char *)(g_space_env_ptr + 0x75) != (signed char)'\0') && ((g_space_fx_mode != 4 || (!(g_space_anim_a))))) {
+          g_space_anim_a = '\x01';
           anim_794f3(1);
           anim_79164();
-          *(undefined4 *)(*(int *)(*(int *)(DAT_001896a4 + 0x28) + 0xe3c) + 4) = 100;
-          local_38 = *(int *)(*(int *)(DAT_001896a4 + 0x28) + 0xe90);
+          *(undefined4 *)(*(int *)(*(int *)(g_space_env_ptr + 0x28) + 0xe3c) + 4) = 100;
+          local_38 = *(int *)(*(int *)(g_space_env_ptr + 0x28) + 0xe90);
           *(undefined4 *)(local_38 + 4) = 100;
-          if (DAT_00210d5c != 4) {
+          if (g_space_fx_mode != 4) {
             fx_7a2cc(4);
           }
         }
@@ -1185,7 +1302,7 @@ void weapons_engaging_auto_defenses(int param_1)
       }
       local_40 = runtime_b81ec((float *)(param_1 + 300),(float *)(*(int *)(param_1 + 0x548) + 300));
       local_30 = local_40;
-      if ((*(float *)&DAT_000fbd0e) < local_40) {
+      if ((*(float *)&g_autodefense_min_distance) < local_40) {
         if (local_18 != 0) {
           sound_cue_play(0x28,0);
         }
@@ -1195,7 +1312,7 @@ void weapons_engaging_auto_defenses(int param_1)
       }
       for (local_2c = 0; local_2c < *(uint *)(param_1 + 0x590); local_2c++) {
         if (local_18 != 0) {
-          local_38 = *(int *)(DAT_001896a4 + 0x88) + local_2c * 0x30;
+          local_38 = *(int *)(g_space_env_ptr + 0x88) + local_2c * 0x30;
         }
         local_34 = (undefined4 *)(param_1 + 0x59c + local_2c * 0x3c);
         if (local_34[0xe] == 0) {
@@ -1228,7 +1345,7 @@ void weapons_engaging_auto_defenses(int param_1)
               uVar4 = util_random_below(0x564);
               local_44 = local_44 & 0x3fff;
               local_48 = 0x2b2 - uVar4 & 0x3fff;
-              runtime_b8190((float *)(local_34 + 8),local_1c * (float)(*(double *)&DAT_000fbd26),local_44,local_48);
+              runtime_b8190((float *)(local_34 + 8),local_1c * (float)(*(double *)&g_autodefense_scale),local_44,local_48);
               local_4c = local_34[9];
               local_34[9] = -(float)local_34[10];
               local_34[10] = local_4c;
@@ -1280,14 +1397,14 @@ void weapons_engaging_auto_defenses(int param_1)
           sound_cue_play(0x1a,0);
         }
         if (*(int *)(param_1 + 0x120) != 0) {
-          local_5c = (float)DAT_00102ac4;
+          local_5c = (float)g_sound_volume;
           runtime_b968c(local_68);
           local_40 = runtime_b81ec((float *)(param_1 + 300),local_68);
-          if (local_40 > (float)(*(double *)&DAT_000fbd2e)) {
+          if (local_40 > (float)(*(double *)&g_autodefense_max_distance)) {
             local_5c = 0.0;
           }
           else {
-            local_5c = (float)DAT_00102ac4 * (((float)(*(double *)&DAT_000fbd36) - local_40) / (float)(*(double *)&DAT_000fbd36));
+            local_5c = (float)g_sound_volume * (((float)(*(double *)&g_autodefense_audio_range) - local_40) / (float)(*(double *)&g_autodefense_audio_range));
           }
           local_40 = (float)(int)ROUND(__CHP(g_x87_lost));
           units_control_audio(*(undefined4 *)(param_1 + 0x120),1,8,0,local_40);
@@ -1509,49 +1626,49 @@ undefined1 weapons_could_load_phaser(int param_1,undefined4 param_2)
   
   switch(*(undefined1 *)(param_1 + 0x18)) {
   case 0:
-    local_2c = &DAT_00167858;
-    local_28 = &DAT_0016787c;
+    local_2c = &g_phaser_bank_a_primary;
+    local_28 = &g_phaser_bank_a_secondary;
     local_20 = 2;
     break;
   case 1:
-    local_2c = &DAT_001677ec;
-    local_28 = &DAT_00167810;
+    local_2c = &g_phaser_bank_b_primary;
+    local_28 = &g_phaser_bank_b_secondary;
     local_20 = 2;
     break;
   case 2:
-    local_2c = &DAT_00167780;
-    local_28 = &DAT_001677a4;
+    local_2c = &g_phaser_bank_c_primary;
+    local_28 = &g_phaser_bank_c_secondary;
     local_20 = 6;
     break;
   case 3:
   case 9:
-    local_2c = &DAT_00167930;
-    local_28 = &DAT_00167954;
+    local_2c = &g_phaser_bank_d_primary;
+    local_28 = &g_phaser_bank_d_secondary;
     local_20 = 2;
     break;
   case 4:
-    local_2c = &DAT_0016799c;
-    local_28 = &DAT_001679c0;
+    local_2c = &g_phaser_bank_e_primary;
+    local_28 = &g_phaser_bank_e_secondary;
     local_20 = 2;
     break;
   case 5:
-    local_2c = &DAT_001678c4;
-    local_28 = &DAT_001678e8;
+    local_2c = &g_phaser_bank_f_primary;
+    local_28 = &g_phaser_bank_f_secondary;
     local_20 = 2;
     break;
   case 6:
-    local_2c = &DAT_00167780;
-    local_28 = &DAT_001677a4;
+    local_2c = &g_phaser_bank_c_primary;
+    local_28 = &g_phaser_bank_c_secondary;
     local_20 = 2;
     break;
   case 7:
-    local_2c = &DAT_00167a50;
-    local_28 = &DAT_00167a08;
+    local_2c = &g_phaser_bank_g_primary;
+    local_28 = &g_phaser_bank_g_secondary;
     local_20 = 2;
     break;
   case 8:
-    local_2c = &DAT_00167abc;
-    local_28 = &DAT_00167a74;
+    local_2c = &g_phaser_bank_h_primary;
+    local_28 = &g_phaser_bank_h_secondary;
     local_20 = 2;
     break;
   default:
@@ -1598,7 +1715,7 @@ undefined1 weapons_could_load_phaser(int param_1,undefined4 param_2)
     *(undefined4 **)(*(int *)(local_24 * 0x3c + param_1 + 0x59c) + 0x18) = puVar4;
     runtime_baacc(*(undefined4 *)(*(int *)(*(int *)(local_24 * 0x3c + param_1 + 0x59c) + 0x18) + 8), "PHASER.MTL");
     if (*(int *)(param_1 + 0x15) >> 0x18 == 2) {
-      *(uint *)(local_24 * 0x3c + param_1 + 0x5a0) = local_24 * 0x30 + *(int *)(DAT_001896a4 + 0x88)
+      *(uint *)(local_24 * 0x3c + param_1 + 0x5a0) = local_24 * 0x30 + *(int *)(g_space_env_ptr + 0x88)
       ;
     }
     else {
@@ -1654,7 +1771,7 @@ void weapons_gauge_init_percent(int *gauge, int unit)
 {
   char *units;
 
-  units = *(char **)(DAT_001896a8 + 0x20);
+  units = *(char **)(g_player_ship + 0x20);
   gauge[0] = (float)*(int *)(units + unit * 0x9c + 0x30) / *(int *)(units + unit * 0x9c + 0x38) * 100.0;
   gauge[1] = gauge[0];
   gauge[0xb] = (int)(units + unit * 0x9c);

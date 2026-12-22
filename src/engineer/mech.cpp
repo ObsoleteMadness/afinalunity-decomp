@@ -22,6 +22,114 @@
 #define NOPROTO_mech_panels_show
 #include "protos_loose.h"
 #include "draft_compat.h"
+
+/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra DAT_001896a4 (DOS 0x1896a4). */
+#define g_space_env_ptr (DAT_001896a4)
+
+/** Current ship object compared against in the damage_* routines. [asm] Was Ghidra DAT_001896a8 (DOS 0x1896a8). */
+#define g_player_ship (DAT_001896a8)
+
+/** Flag set to 1 in flight_combined_reactor_output. [inf] Was Ghidra DAT_00210e04 (DOS 0x210e04). */
+#define g_flight_flag_c (DAT_00210e04)
+
+/** Flag cleared in flight_combined_reactor_output. [inf] Was Ghidra DAT_00210d54 (DOS 0x210d54). */
+#define g_flight_flag_d (DAT_00210d54)
+
+/** Set to 1 by reactor_warning while the warning is showing. [inf] Was Ghidra DAT_00210df8 (DOS 0x210df8). */
+#define g_reactor_warning_active (DAT_00210df8)
+
+/** Space animation selector, 0 = none (passed to anim_794f3). [inf] Was Ghidra DAT_00210d60 (DOS 0x210d60). */
+#define g_space_anim_a (DAT_00210d60)
+
+/** Space effect mode passed to fx_7a025; 4 = none. [inf] Was Ghidra DAT_00210d5c (DOS 0x210d5c). */
+#define g_space_fx_mode (DAT_00210d5c)
+
+/** Space combat state flags (bit 0 and bit 1 tested in space_80e90). [inf] Was Ghidra DAT_00210df4 (DOS 0x210df4). */
+#define g_space_flags (DAT_00210df4)
+
+/** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] Was Ghidra DAT_00210924 (DOS 0x210924). */
+#define g_space_env_a (DAT_00210924)
+
+/** Value copied into the sub-record at +0xc. [inf] Was Ghidra DAT_0021092c (DOS 0x21092c). */
+#define g_space_env_c (DAT_0021092c)
+
+/** Non-zero while the power screen is up (checked with ui mode 9). [inf] Was Ghidra DAT_00210ae4 (DOS 0x210ae4). */
+#define g_power_screen_active (DAT_00210ae4)
+
+/** Byte flag set when the menu needs redrawing. [inf] Was Ghidra DAT_00210d95 (DOS 0x210d95). */
+#define g_menu_dirty (DAT_00210d95)
+
+/** Last difficulty value seen by mech_engineering_frame. [inf] Was Ghidra DAT_00161360 (DOS 0x161360). */
+#define g_last_difficulty_mech (DAT_00161360)
+
+/** Static panel definition table stored at engineering env +0xc8. [dec] Was Ghidra DAT_00162144 (DOS 0x162144). */
+#define g_engineering_panel_c8 (DAT_00162144)
+
+/** Static panel definition table stored at engineering env +0xc4. [dec] Was Ghidra DAT_00162084 (DOS 0x162084). */
+#define g_engineering_panel_c4 (DAT_00162084)
+
+/** Static panel definition table stored at engineering env +0xbc. [dec] Was Ghidra DAT_001621ac (DOS 0x1621ac). */
+#define g_engineering_panel_bc (DAT_001621ac)
+
+/** Static panel definition table stored at engineering env +0xc0. [dec] Was Ghidra DAT_00161364 (DOS 0x161364). */
+#define g_engineering_panel_c0 (DAT_00161364)
+
+/** Static panel definition table stored at engineering env +0xb8. [dec] Was Ghidra DAT_001628f4 (DOS 0x1628f4). */
+#define g_engineering_panel_b8 (DAT_001628f4)
+
+/** Static panel definition table stored at engineering env +0xb4. [dec] Was Ghidra DAT_001627b4 (DOS 0x1627b4). */
+#define g_engineering_panel_b4 (DAT_001627b4)
+
+/** Static panel definition table stored at engineering env +0xb0. [dec] Was Ghidra DAT_00162648 (DOS 0x162648). */
+#define g_engineering_panel_b0 (DAT_00162648)
+
+/** Empty/placeholder string stored in the sub-record at +0xcfc. [inf] Was Ghidra DAT_000f7a5f (DOS 0xf7a5f). */
+#define g_engineering_text_a (DAT_000f7a5f)
+
+/** Empty/placeholder string stored in the sub-record at +0xda4. [inf] Was Ghidra DAT_000f7a60 (DOS 0xf7a60). */
+#define g_engineering_text_b (DAT_000f7a60)
+
+/** Non-zero if engineering creation hit an allocation failure ('oops could not create'). [inf] Was Ghidra DAT_00210af0 (DOS 0x210af0). */
+#define g_mech_create_failed (DAT_00210af0)
+
+/** Cached system value of the last gauge redraw in mech_6d22c. [inf] Was Ghidra DAT_00210adc (DOS 0x210adc). */
+#define g_mech_cache_value (DAT_00210adc)
+
+/** Cached field of the last redraw (change detection). [inf] Was Ghidra DAT_00210ad4 (DOS 0x210ad4). */
+#define g_mech_cache_a (DAT_00210ad4)
+
+/** Second cached field of the last redraw. [inf] Was Ghidra DAT_00210ad8 (DOS 0x210ad8). */
+#define g_mech_cache_b (DAT_00210ad8)
+
+/** Double divisor normalising the gauge value (+0x78). [inf] Was Ghidra DAT_000f7ae9 (DOS 0xf7ae9). */
+#define g_mech_gauge_divisor (DAT_000f7ae9)
+
+/** Double limit for the first gauge band. [inf] Was Ghidra DAT_000f7af1 (DOS 0xf7af1). */
+#define g_mech_gauge_limit_1 (DAT_000f7af1)
+
+/** Double offset for the first gauge band. [inf] Was Ghidra DAT_000f7af9 (DOS 0xf7af9). */
+#define g_mech_gauge_offset_1 (DAT_000f7af9)
+
+/** Double scale for the first gauge band. [inf] Was Ghidra DAT_000f7b01 (DOS 0xf7b01). */
+#define g_mech_gauge_scale_1 (DAT_000f7b01)
+
+/** Double limit for the second gauge band. [inf] Was Ghidra DAT_000f7b11 (DOS 0xf7b11). */
+#define g_mech_gauge_limit_2 (DAT_000f7b11)
+
+/** Double offset for the second gauge band. [inf] Was Ghidra DAT_000f7b19 (DOS 0xf7b19). */
+#define g_mech_gauge_offset_2 (DAT_000f7b19)
+
+/** Double scale for the second gauge band. [inf] Was Ghidra DAT_000f7b21 (DOS 0xf7b21). */
+#define g_mech_gauge_scale_2 (DAT_000f7b21)
+
+/** Double divisor for the '%3.2f' power readout. [inf] Was Ghidra DAT_000f7b88 (DOS 0xf7b88). */
+#define g_mech_power_divisor (DAT_000f7b88)
+
+/** Float divisor of the ratio (+0x40) in mech_6d22c. [inf] Was Ghidra DAT_000f7b90 (DOS 0xf7b90). */
+#define g_mech_ratio_divisor_a (DAT_000f7b90)
+
+/** Second float divisor of the ratio in mech_6d22c. [inf] Was Ghidra DAT_000f7bcb (DOS 0xf7bcb). */
+#define g_mech_ratio_divisor_b (DAT_000f7bcb)
 int runtime_b0b03(...);
 int runtime_b1bbd(...);
 EngEnv * mech_could_create_engineering(void);
@@ -72,9 +180,9 @@ EngEnv * mech_could_create_engineering(void)
 bool mech_engineering_reduced(void)
 {
   mech_engineering_free();
-  gl_70430(DAT_001896a8);
-  *(unsigned char *)&DAT_00210df4 &= ~2;
-  *(unsigned char *)&DAT_00210df4 &= ~1;
+  gl_70430(g_player_ship);
+  *(unsigned char *)&g_space_flags &= ~2;
+  *(unsigned char *)&g_space_flags &= ~1;
   *(char *)DAT_001896a0 = 1;
   mono_print("ENGINEERING REDUCED.\n");
   return true;
@@ -96,7 +204,7 @@ undefined4 mech_engineering_structure_seems(void)
   local_24 = 0;
   local_18 = 0;
   local_1c = 0;
-  DAT_00210d54 = 0;
+  g_flight_flag_d = 0;
   if (DAT_001896a0 == 0) {
     mono_print("%s\n","Engineering structure seems awfully null",0,0,0,0);
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\mech.cpp",0x176);
@@ -111,10 +219,10 @@ undefined4 mech_engineering_structure_seems(void)
   cpputils_1499c("eng00a.pic",0x21);
   awayteam_update_span_bounds(0,0,0x27f,0x1df);
   sprite_2769f();
-  gl_link_unit_gauges(DAT_001896a8);
+  gl_link_unit_gauges(g_player_ship);
   util_27af4(DAT_001896a0 + 4);
   puVar1 = (undefined1 *)(DAT_001896a0);
-  DAT_00210df4 = DAT_00210df4 | 1;
+  g_space_flags = g_space_flags | 1;
   *DAT_001896a0 = 0;
   return (int)(1);
 }
@@ -143,7 +251,7 @@ bool mech_engineering_destroyed(void)
 int mech_engineering_frame(void)
 {
   mech_engineering_structure_seems();
-  if (g_difficulty != DAT_00161360) {
+  if (g_difficulty != g_last_difficulty_mech) {
     switch (g_difficulty) {
     case 0:
       *(char *)(DAT_001896a0 + 0xac) = 1;
@@ -157,24 +265,24 @@ int mech_engineering_frame(void)
     default:
       break;
     }
-    DAT_00161360 = g_difficulty;
+    g_last_difficulty_mech = g_difficulty;
   }
   mech_autopower_button(*(char **)(DAT_001896a0 + 200));
   if (*(char *)(DAT_001896a0 + 0xac) != (char)0)
-    fx_7a2cc(DAT_00210d5c);
+    fx_7a2cc(g_space_fx_mode);
   audio_756a4();
   if (g_ai_active != 0)
     anim_785e7();
   else
     anim_7865d();
   mech_run_engineering_panels();
-  DAT_00210df8 = 0;
-  if (*(int *)&DAT_00210df4 & 4) {
-    if ((*(int *)&DAT_00210df4 & 8) == 0)
+  g_reactor_warning_active = 0;
+  if (*(int *)&g_space_flags & 4) {
+    if ((*(int *)&g_space_flags & 8) == 0)
       space_space_combat_reduced();
   }
   if (g_space_mode == 7) {
-    if (*(int *)&DAT_00210df4 & 8)
+    if (*(int *)&g_space_flags & 8)
       return g_space_mode;
   }
   mech_engineering_reduced();
@@ -280,9 +388,9 @@ uint mech_run_engineering_panels(void)
   frame.engineering_open = '\x01';
   units_control_audio((char *)"ENGAMB.RAC",0,8,1U,shiploop_get_dat_102ac4());
   if ((g_difficulty == 0) && (g_ai_active != 0)) {
-    DAT_00210ae4 = '\x01';
+    g_power_screen_active = '\x01';
   }
-  while (frame.engineering_open && DAT_00210df8 == 0) {
+  while (frame.engineering_open && g_reactor_warning_active == 0) {
     frame.panel = (EngineeringPanel *)((DAT_001896a0 + 0x34) + frame.panel_index * 0x10);
     frame.panel_entry_tick = (engineering_game_tick + 0x48) >> 1;
     util_2891e(*(undefined4 *)(DAT_001896a0 + 0xb4),5);
@@ -300,12 +408,12 @@ uint mech_run_engineering_panels(void)
     awayteam_undefined_type_item(frame.panel);
     frame.previous_panel = frame.panel_index;
     frame.panel_done = '\0';
-    DAT_00210e04 = frame.panel_done;
+    g_flight_flag_c = frame.panel_done;
     g_ui_mode = 9;
     frame.highlight = 0;
     /* Advance ship systems and refresh the selected panel while it is open. */
-    while (((!(frame.panel_done) && (DAT_00210df8 == 0)) && (!(DAT_00210e04)))) {
-      if (!DAT_00210ae4) {
+    while (((!(frame.panel_done) && (g_reactor_warning_active == 0)) && (!(g_flight_flag_c)))) {
+      if (!g_power_screen_active) {
         if (!(engineering_space_flags & 4) || engineering_game_tick <= frame.simulation_tick) {
           goto after_simulation;
         }
@@ -318,7 +426,7 @@ uint mech_run_engineering_panels(void)
         if (engineering_game_tick > engineering_countdown_deadline) {
           frame.engineering_open = '\0';
           g_space_mode = 0x1fe;
-          DAT_00210df8 = 1;
+          g_reactor_warning_active = 1;
         }
         else {
           frame.countdown_seconds = (int)(((double)engineering_countdown_deadline - (double)engineering_game_tick) / engineering_ticks_per_second);
@@ -344,7 +452,7 @@ uint mech_run_engineering_panels(void)
         }
         frame.highlight_tick = engineering_game_tick + 0x24;
       }
-      if ((frame.redraw_tick < engineering_game_tick) && (DAT_00210df8 == 0)) {
+      if ((frame.redraw_tick < engineering_game_tick) && (g_reactor_warning_active == 0)) {
         gl_palette_rotate(0x77,0x7f);
         gl_palette_rotate(0x72,0x68);
         gl_palette_rotate(0x48,0x52);
@@ -355,7 +463,7 @@ uint mech_run_engineering_panels(void)
         frame.needs_redraw = '\x01';
         frame.redraw_tick = engineering_game_tick + 0x12;
       }
-      if ((!!(frame.needs_redraw)) && (DAT_00210df8 == 0)) {
+      if ((!!(frame.needs_redraw)) && (g_reactor_warning_active == 0)) {
         gl_palette_flush();
       }
       frame.needs_redraw = '\0';
@@ -366,11 +474,11 @@ uint mech_run_engineering_panels(void)
         sprite_2769f();
         frame.panel_done = '\x01';
       }
-      gl_7205a(DAT_001896a8 + 0x58);
-      gl_update_ship_power(DAT_001896a8);
+      gl_7205a(g_player_ship + 0x58);
+      gl_update_ship_power(g_player_ship);
       gl_733b0(frame.panel_index * 0x10 + (DAT_001896a0 + 0x34));
       if (frame.panel_index == 1) {
-        frame.ship_engineering = (char *)DAT_001896a8 + 0x58;
+        frame.ship_engineering = (char *)g_player_ship + 0x58;
         runtime_b0b03(frame.reactor_display,"%d",*(undefined4 *)(frame.ship_engineering + 0x48));
         cpputils_fill_rect(0x15e,0x150,0x1a4,0x15e,0);
         awayteam_328f5(0x15e,0x150,frame.reactor_display);
@@ -433,7 +541,7 @@ uint mech_run_engineering_panels(void)
             frame.panel_done = 1;
             goto after_control;
           drag_gauge:
-            gl_gauge_drag(DAT_001896a8,frame.panel_index * 0x10 + (DAT_001896a0 + 0x34),frame.hovered->control);
+            gl_gauge_drag(g_player_ship,frame.panel_index * 0x10 + (DAT_001896a0 + 0x34),frame.hovered->control);
             frame.panel_done = 1;
             goto after_control;
           dispatch_control:
@@ -488,12 +596,12 @@ uint mech_run_engineering_panels(void)
                 g_space_mode = 7;
               }
               else {
-                DAT_00210df4 |= 2;
-                DAT_00210ae4 = '\0';
+                g_space_flags |= 2;
+                g_power_screen_active = '\0';
                 if ((engineering_space_flags & 4) != 0) {
                   cpputils_1499c("spc00a.pic",0x21);
                   awayteam_update_span_bounds(0,0,0x27f,0x1df);
-                  DAT_00210e04 = '\x01';
+                  g_flight_flag_c = '\x01';
                   frame.combat_result = spcutil_827c4();
                 }
                 else {
@@ -506,17 +614,17 @@ uint mech_run_engineering_panels(void)
                 else if ((frame.combat_result & 0xfe) == 0xfe) {
                   frame.engineering_open = '\0';
                   g_space_mode = frame.combat_result;
-                  DAT_00210df8 = 1;
+                  g_reactor_warning_active = 1;
                 }
                 else {
-                  DAT_00210df8 = 0;
+                  g_reactor_warning_active = 0;
                   cpputils_1499c("eng00a.pic",0x21);
                   awayteam_update_span_bounds(0,0,0x27f,0x1df);
                   units_control_audio((char *)"ENGAMB.RAC",0,8,1U,shiploop_get_dat_102ac4());
                 }
                 frame.panel_done = '\x01';
                 if ((g_difficulty == 0) && (g_ai_active != 0)) {
-                  DAT_00210ae4 = '\x01';
+                  g_power_screen_active = '\x01';
                 }
                 for (frame.item_index = 5; frame.item_index < 10; frame.item_index++) {
                   if (frame.panel->items[frame.item_index].next_activation_tick > frame.panel_entry_tick) {
@@ -552,8 +660,8 @@ uint mech_run_engineering_panels(void)
       }
     }
   }
-  if (!!(DAT_00210ae4)) {
-    DAT_00210ae4 = '\0';
+  if (!!(g_power_screen_active)) {
+    g_power_screen_active = '\0';
   }
   if (!g_Combat_211380 || !*(int *)&g_Combat_211380->field_0xc ||
       !*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x24) || (g_space_mode & 0xfe) == 0xfe) {
@@ -576,13 +684,13 @@ struct BLK_8 { unsigned long d[2]; };
  *  @note DOS VA 0x6b8c6 [asm]. */
 void mech_space_toggle_button(char *item)
 {
-  if (*(char *)(DAT_001896a4 + 0x75) != (char)0) {
-    *(int *)(item + 0x60) = *(int *)(*(int *)(DAT_001896a4 + 0xc) + 0x38);
-    *(int *)(item + 0x64) = *(int *)(*(int *)(DAT_001896a4 + 0xc) + 0x3c);
+  if (*(char *)(g_space_env_ptr + 0x75) != (char)0) {
+    *(int *)(item + 0x60) = *(int *)(*(int *)(g_space_env_ptr + 0xc) + 0x38);
+    *(int *)(item + 0x64) = *(int *)(*(int *)(g_space_env_ptr + 0xc) + 0x3c);
   }
   else {
-    *(int *)(item + 0x60) = *(int *)(*(int *)(DAT_001896a4 + 0xc) + 0x3c);
-    *(int *)(item + 0x64) = *(int *)(*(int *)(DAT_001896a4 + 0xc) + 0x38);
+    *(int *)(item + 0x60) = *(int *)(*(int *)(g_space_env_ptr + 0xc) + 0x3c);
+    *(int *)(item + 0x64) = *(int *)(*(int *)(g_space_env_ptr + 0xc) + 0x38);
   }
   if (g_ui_mode == 7)
     util_2935b(item);
@@ -622,14 +730,14 @@ void mech_6b9c3(int param_1)
   bool local_14;
   
   local_14 = false;
-  if (DAT_001896a4 != 0) {
-    if (*(signed char *)(DAT_001896a4 + 0x75) == (signed char)'\0') {
-      *(undefined1 *)(DAT_001896a4 + 0x75) = 1;
+  if (g_space_env_ptr != 0) {
+    if (*(signed char *)(g_space_env_ptr + 0x75) == (signed char)'\0') {
+      *(undefined1 *)(g_space_env_ptr + 0x75) = 1;
     }
     else {
-      *(undefined1 *)(DAT_001896a4 + 0x75) = 0;
+      *(undefined1 *)(g_space_env_ptr + 0x75) = 0;
     }
-    if (*(signed char *)(DAT_001896a4 + 0x75) != (signed char)'\0') {
+    if (*(signed char *)(g_space_env_ptr + 0x75) != (signed char)'\0') {
       sound_cue_play(5,0);
       sound_cue_queue(7,0);
       if ((g_Combat_211380 != (Combat *)0x0) && (1 < *(uint *)g_Combat_211380)) {
@@ -640,15 +748,15 @@ void mech_6b9c3(int param_1)
         }
         if (local_14) {
           fx_7a560();
-          DAT_00210d60 = 0;
+          g_space_anim_a = 0;
           anim_794a0();
           anim_79164();
-          *(undefined4 *)(*(int *)(*(int *)(DAT_001896a4 + 0x28) + 0xe3c) + 4) = 100;
-          *(undefined4 *)(*(int *)(*(int *)(DAT_001896a4 + 0x28) + 0xe90) + 4) = 100;
-          if (!!(DAT_00210d95)) {
+          *(undefined4 *)(*(int *)(*(int *)(g_space_env_ptr + 0x28) + 0xe3c) + 4) = 100;
+          *(undefined4 *)(*(int *)(*(int *)(g_space_env_ptr + 0x28) + 0xe90) + 4) = 100;
+          if (!!(g_menu_dirty)) {
             tactics_7d55e(*(undefined4 *)(*(int *)&g_Combat_211380->field_0xc + 0x550));
           }
-          if (DAT_00210d5c != 4) {
+          if (g_space_fx_mode != 4) {
             fx_7a2cc(4);
           }
         }
@@ -689,7 +797,7 @@ void mech_6bbe0(int param_1)
     if (*(signed char *)(DAT_001896a0 + 0xac) != (signed char)'\0') {
       sound_cue_play(6,0);
       sound_cue_queue(9,0);
-      fx_7a025(DAT_00210d5c);
+      fx_7a025(g_space_fx_mode);
     }
     if (param_1 != 0) {
       mech_autopower_button(param_1);
@@ -713,13 +821,13 @@ undefined4 mech_could_allocate_enough(void)
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\mech.cpp",0x44e);
     sttng_fatal_error(0,"Could not load bitmaps in CycleEngEnv()!",config_error_exit_code());
   }
-  *(undefined **)(DAT_001896a0 + 200) = &DAT_00162144;
-  *(undefined **)(DAT_001896a0 + 0xc4) = &DAT_00162084;
-  *(undefined **)(DAT_001896a0 + 0xbc) = &DAT_001621ac;
-  *(undefined **)(DAT_001896a0 + 0xc0) = &DAT_00161364;
-  *(undefined **)(DAT_001896a0 + 0xb8) = &DAT_001628f4;
-  *(undefined **)(DAT_001896a0 + 0xb4) = &DAT_001627b4;
-  *(undefined **)(DAT_001896a0 + 0xb0) = &DAT_00162648;
+  *(undefined **)(DAT_001896a0 + 200) = &g_engineering_panel_c8;
+  *(undefined **)(DAT_001896a0 + 0xc4) = &g_engineering_panel_c4;
+  *(undefined **)(DAT_001896a0 + 0xbc) = &g_engineering_panel_bc;
+  *(undefined **)(DAT_001896a0 + 0xc0) = &g_engineering_panel_c0;
+  *(undefined **)(DAT_001896a0 + 0xb8) = &g_engineering_panel_b8;
+  *(undefined **)(DAT_001896a0 + 0xb4) = &g_engineering_panel_b4;
+  *(undefined **)(DAT_001896a0 + 0xb0) = &g_engineering_panel_b0;
   *(undefined4 *)(DAT_001896a0 + 0x34) = 0x36;
   *(undefined4 *)(DAT_001896a0 + 0x44) = 0x34;
   *(undefined4 *)(DAT_001896a0 + 0x54) = 0x30;
@@ -829,8 +937,8 @@ undefined4 mech_could_allocate_enough(void)
   }
   mech_build_panel_items((EngineeringPanel *)(DAT_001896a0 + 0x34),0,1,0x2d,0x3a,0x1c,0x25,0x36,0x45);
   mech_build_panel_items((EngineeringPanel *)(DAT_001896a0 + 0x44),2,3,0x14,0x22,0xd,0x15,0x1a,0x29);
-  *(undefined **)(*(int *)(DAT_001896a0 + 0x48) + 0xcfc) = &DAT_000f7a5f;
-  *(undefined **)(*(int *)(DAT_001896a0 + 0x48) + 0xda4) = &DAT_000f7a60;
+  *(undefined **)(*(int *)(DAT_001896a0 + 0x48) + 0xcfc) = &g_engineering_text_a;
+  *(undefined **)(*(int *)(DAT_001896a0 + 0x48) + 0xda4) = &g_engineering_text_b;
   mech_build_panel_items((EngineeringPanel *)(DAT_001896a0 + 0x54),4,5,0,0xb,0,7,0,0xf);
   mech_build_panel_items((EngineeringPanel *)(DAT_001896a0 + 100),6,7,0xc,0x13,8,0xc,0x10,0x19);
   mech_build_panel_items((EngineeringPanel *)(DAT_001896a0 + 0x74),8,9,0x23,0x2c,0x16,0x1b,0x2a,0x35);
@@ -1076,13 +1184,13 @@ void mech_engineering_free(void)
     g_eng_images->panels[i].image = 0;
   }
   sprite_free(*(int *)(DAT_001896a0 + 0x84), "..\\engineer\\mech.cpp", 0x584);
-  if (DAT_00210af0 != 0) {
-    archive = (MrgArchive *)DAT_00210af0;
+  if (g_mech_create_failed != 0) {
+    archive = (MrgArchive *)g_mech_create_failed;
     if (archive != 0)
       result = util_free(resmgr_free_entry_data(archive, 0));
     else
       result = 0;
-    DAT_00210af0 = 0;
+    g_mech_create_failed = 0;
   }
   memset((void *)(DAT_001896a0 + 0x88), 0, 0x14);
 }
@@ -1102,12 +1210,12 @@ void * mech_oops_could_create(undefined4 param_1)
   int local_18;
   int local_14;
   
-  if (DAT_00210af0 != 0) {
-    if (DAT_00210af0 != 0) {
-      self = (Menu *)resmgr_free_entry_data((MrgArchive *)DAT_00210af0,0);
+  if (g_mech_create_failed != 0) {
+    if (g_mech_create_failed != 0) {
+      self = (Menu *)resmgr_free_entry_data((MrgArchive *)g_mech_create_failed,0);
       util_free(self);
     }
-    DAT_00210af0 = 0;
+    g_mech_create_failed = 0;
   }
   pvVar2 = util_alloc_zeroed(0x10,"..\\engineer\\mech.cpp",0x5aa);
   if (pvVar2 != (void *)0x0) {
@@ -1116,18 +1224,18 @@ void * mech_oops_could_create(undefined4 param_1)
   else {
     local_34 = 0;
   }
-  DAT_00210af0 = local_34;
+  g_mech_create_failed = local_34;
   local_30 = phasanim_42d80(local_34);
   pvVar2 = _ncalloc((int)local_30 << 2,"BITMPS","..\\engineer\\mech.cpp",0x5ae);
   if (pvVar2 == (void *)0x0) {
     mono_print("Oops! Could not create bitmap lookup table!");
   }
   for (local_24 = 0; local_24 < (uint)(int)local_30; local_24 = local_24 + 1) {
-    local_2c = resmgr_entry_ptr(DAT_00210af0,(int)(short)local_24);
+    local_2c = resmgr_entry_ptr(g_mech_create_failed,(int)(short)local_24);
     *(int *)(local_24 * 4 + (int)pvVar2) = local_2c;
   }
-  *(undefined4 *)(DAT_001896a0 + 0x88) = DAT_0021092c;
-  *(undefined4 *)(DAT_001896a0 + 0x8c) = DAT_00210924;
+  *(undefined4 *)(DAT_001896a0 + 0x88) = g_space_env_c;
+  *(undefined4 *)(DAT_001896a0 + 0x8c) = g_space_env_a;
   return pvVar2;
 }
 
@@ -1143,7 +1251,7 @@ void mech_panels_hide(void)
     *(char *)(g_eng_images->panels[i].image + 0xa8) = 1;
     *(code **)(g_eng_images->panels[i].image + 0xe8) = (code *)(anim_hail_type_had);
   }
-  DAT_00210e04 = 1;
+  g_flight_flag_c = 1;
 }
 
 /** Show the five engineering panel windows again (visible 1, hidden 0, no draw hook) and ask for a redraw.
@@ -1157,7 +1265,7 @@ void mech_panels_show(void)
     *(char *)(g_eng_images->panels[i].image + 0xa8) = 0;
     *(int *)(g_eng_images->panels[i].image + 0xe8) = 0;
   }
-  DAT_00210e04 = 1;
+  g_flight_flag_c = 1;
 }
 
 void mech_6d22c(Menu *param_1,undefined4 param_2)
@@ -1168,28 +1276,28 @@ void mech_6d22c(Menu *param_1,undefined4 param_2)
   float local_18;
   float local_14;
   
-  if (((((signed char)param_2 != '\0') || ((uint)(DAT_00210adc) != (uint)(param_1))) || (DAT_00210ad4 != (*(undefined4 *)&param_1->field17_0x30))) || (DAT_00210ad8 != param_1->field38_0x60)) {
-    DAT_00210adc = (undefined4)(param_1);
+  if (((((signed char)param_2 != '\0') || ((uint)(g_mech_cache_value) != (uint)(param_1))) || (g_mech_cache_a != (*(undefined4 *)&param_1->field17_0x30))) || (g_mech_cache_b != param_1->field38_0x60)) {
+    g_mech_cache_value = (undefined4)(param_1);
     if ((param_1->field13_0x20 == 6) || (param_1->field13_0x20 == 5)) {
       local_14 = (float)(*(undefined4 *)&param_1->field17_0x30) / (float)param_1->field22_0x38;
-      local_18 = (float)((float)*(int *)&param_1->field_0x78 / (float)(*(double *)&DAT_000f7ae9));
+      local_18 = (float)((float)*(int *)&param_1->field_0x78 / (float)(*(double *)&g_mech_gauge_divisor));
     }
     if (param_1->field13_0x20 == 6) {
-      if ((float)(*(double *)&DAT_000f7af1) <= local_14) {
-        local_14 = (local_14 + (float)(*(double *)&DAT_000f7af9)) * (float)(*(double *)&DAT_000f7b01) + 1.0;
+      if ((float)(*(double *)&g_mech_gauge_limit_1) <= local_14) {
+        local_14 = (local_14 + (float)(*(double *)&g_mech_gauge_offset_1)) * (float)(*(double *)&g_mech_gauge_scale_1) + 1.0;
       }
-      DAT_00210ad4 = (int)ROUND(__CHP(g_x87_lost));
+      g_mech_cache_a = (int)ROUND(__CHP(g_x87_lost));
     }
     else if (param_1->field13_0x20 == 5) {
-      if ((float)(*(double *)&DAT_000f7b11) <= local_14) {
-        local_14 = (local_14 + (float)(*(double *)&DAT_000f7b19)) * (float)(*(double *)&DAT_000f7b21) + 1.0;
+      if ((float)(*(double *)&g_mech_gauge_limit_2) <= local_14) {
+        local_14 = (local_14 + (float)(*(double *)&g_mech_gauge_offset_2)) * (float)(*(double *)&g_mech_gauge_scale_2) + 1.0;
       }
-      DAT_00210ad4 = (int)ROUND(__CHP(g_x87_lost));
+      g_mech_cache_a = (int)ROUND(__CHP(g_x87_lost));
     }
     else {
-      DAT_00210ad4 = *(undefined4 *)&param_1->field17_0x30;
+      g_mech_cache_a = *(undefined4 *)&param_1->field17_0x30;
     }
-    DAT_00210ad8 = param_1->field38_0x60;
+    g_mech_cache_b = param_1->field38_0x60;
     awayteam_save_draw_state();
     awayteam_select_font(0);
     cpputils_fill_rect(100,0x18d,0xe6,0x196,0xa9);
@@ -1202,24 +1310,24 @@ void mech_6d22c(Menu *param_1,undefined4 param_2)
     awayteam_33e04(100,0x18d,param_1);
     if (param_1->field38_0x60 != 0) {
       awayteam_set_text_colors(0xff,0xa9);
-      local_1c = (float)((float)(int)DAT_00210ad8 / 60.0);
+      local_1c = (float)((float)(int)g_mech_cache_b / 60.0);
       runtime_b0b03(local_44,"%3.4f minutes to repair",(double)(float)local_1c);
       awayteam_33e04(100,0x1d3,(Menu *)local_44);
     }
     else {
       awayteam_set_text_colors(0xad,0);
       if (param_1->field13_0x20 != 2) {
-        runtime_b0b03(local_44,"%3.2f",(double)param_1->field22_0x38 / (*(double *)&DAT_000f7b88));
+        runtime_b0b03(local_44,"%3.2f",(double)param_1->field22_0x38 / (*(double *)&g_mech_power_divisor));
         awayteam_33e04(100,0x19d,(Menu *)local_44);
         awayteam_33e04(0x86,0x19d,(Menu *)"MW");
-        runtime_b0b03(local_44,"%3.2f",(double)DAT_00210ad4 / (*(double *)&DAT_000f7b88));
+        runtime_b0b03(local_44,"%3.2f",(double)g_mech_cache_a / (*(double *)&g_mech_power_divisor));
         awayteam_33e04(100,0x1a9,(Menu *)local_44);
         awayteam_33e04(0x86,0x1a9,(Menu *)"MW");
-        local_14 = (float)param_1->field22_0x38 * ((float)(int)param_1->field24_0x40 / (*(float *)&DAT_000f7b90));
+        local_14 = (float)param_1->field22_0x38 * ((float)(int)param_1->field24_0x40 / (*(float *)&g_mech_ratio_divisor_a));
         runtime_b0b03(local_44,"%3.3f",(double)local_14);
         awayteam_33e04(100,0x1b5,(Menu *)local_44);
         awayteam_33e04(0x86,0x1b5,(Menu *)"sec");
-        local_14 = (float)param_1->field22_0x38 * ((float)(int)param_1->field25_0x44 / (*(float *)&DAT_000f7b90));
+        local_14 = (float)param_1->field22_0x38 * ((float)(int)param_1->field25_0x44 / (*(float *)&g_mech_ratio_divisor_a));
         runtime_b0b03(local_44,"%3.3f",(double)local_14);
         awayteam_33e04(100,0x1c2,(Menu *)local_44);
         awayteam_33e04(0x86,0x1c2,(Menu *)"sec");
@@ -1230,10 +1338,10 @@ void mech_6d22c(Menu *param_1,undefined4 param_2)
         runtime_b0b03(local_44,"%d",param_1->field22_0x38);  /* [asm] 0x6d630 */
         awayteam_33e04(100,0x19d,(Menu *)local_44);
         awayteam_33e04(0x86,0x19d,(Menu *)"torps");
-        runtime_b0b03(local_44,"%d",DAT_00210ad4);  /* [asm] 0x6d673 */
+        runtime_b0b03(local_44,"%d",g_mech_cache_a);  /* [asm] 0x6d673 */
         awayteam_33e04(100,0x1a9,(Menu *)local_44);
         awayteam_33e04(0x86,0x1a9,(Menu *)"loaded");
-        local_14 = (float)param_1->field22_0x38 * ((float)(int)param_1->field24_0x40 / (*(float *)&DAT_000f7bcb));
+        local_14 = (float)param_1->field22_0x38 * ((float)(int)param_1->field24_0x40 / (*(float *)&g_mech_ratio_divisor_b));
         runtime_b0b03(local_44,"%3.3f",(double)local_14);
         awayteam_33e04(100,0x1b5,(Menu *)local_44);
         awayteam_33e04(0x86,0x1b5,(Menu *)"sec");
@@ -1258,11 +1366,11 @@ undefined4 mech_6d7a0(undefined4 param_1)
 {
   if (g_countdown_deadline != 0) {
     param_1 = 0x1fe;
-    DAT_00210df8 = 1;
+    g_reactor_warning_active = 1;
   }
-  if ((DAT_001896a8 != 0) && (*(int *)(*(int *)(DAT_001896a8 + 0x20) + 0xe34) < 1)) {
+  if ((g_player_ship != 0) && (*(int *)(*(int *)(g_player_ship + 0x20) + 0xe34) < 1)) {
     param_1 = 0x1fe;
-    DAT_00210df8 = 1;
+    g_reactor_warning_active = 1;
   }
   return param_1;
 }

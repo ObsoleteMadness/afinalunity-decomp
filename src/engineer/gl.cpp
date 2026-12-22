@@ -1368,22 +1368,19 @@ struct ShipPowerFrame {
  *  @note DOS VA 0x727c6, 1580 bytes. */
 void gl_update_ship_power(int ship)
 {
-  ShipPowerFrame frame;
+  EngineeringPowerTotals *totals;
+  int *reactor;
+  EngineeringPowerUnit *unit;
+  unsigned int index;
 
-  frame.totals = 0;
-  frame.reactor = 0;
-  frame.unit = 0;
-  if ((int)(g_power_pause_deadline - g_game_clock) > 0) {
-    frame.pause_clock_delta = g_power_pause_deadline - g_game_clock;
-  }
-  else {
-    frame.pause_clock_delta = -(g_power_pause_deadline - g_game_clock);
-  }
-  if (frame.pause_clock_delta > 0x110d) {
+  totals = 0;
+  reactor = 0;
+  unit = 0;
+  if (((int)(g_power_pause_deadline - g_game_clock) > 0 ? (int)(g_power_pause_deadline - g_game_clock) : -(int)(g_power_pause_deadline - g_game_clock)) > 0x110d) {
     g_power_pause_deadline = g_game_clock;
   }
-  frame.reactor = (int *)(ship + 0x58);
-  frame.totals = (EngineeringPowerTotals *)(ship + 0xc0);
+  reactor = (int *)(ship + 0x58);
+  totals = (EngineeringPowerTotals *)(ship + 0xc0);
   if (g_power_screen_active && g_ui_mode == 9) {
     cpputils_fill_rect(0x94, 0xe6, 0xed, 0xf4, 0);
     screen_draw_hline(0xe6, 0x94, 0xed, 0x10);
@@ -1391,14 +1388,7 @@ void gl_update_ship_power(int ship)
     screen_draw_vline(0x94, 0xe6, 0xf4, 0x10);
     screen_draw_vline(0xed, 0xe6, 0xf4, 0x10);
     if ((int)g_power_pause_deadline < (int)g_game_clock) {
-      if (g_power_update_started == 0) {
-        g_power_update_started = 1;
-        frame.pause_flash_flag = &g_power_update_started;
-      }
-      else {
-        g_power_update_started = 0;
-        frame.pause_flash_flag = &g_power_update_started;
-      }
+      g_power_update_started == 0 ? (g_power_update_started = 1) : (g_power_update_started = 0);
       g_power_pause_deadline = g_game_clock + 0x48;
     }
     awayteam_save_draw_state();
@@ -1408,21 +1398,21 @@ void gl_update_ship_power(int ship)
       screen_draw_text_alias(0xa5, 0xe9, (Menu *)"Time Paused");
     }
     awayteam_update_span_bounds(0x94, 0xe6, 0xed, 0xf4);
-    frame.reactor[0x18] = 0;
-    for (frame.index = 0; frame.index < *(unsigned int *)(ship + 0x24); frame.index++) {
-      frame.unit = (EngineeringPowerUnit *)*(int *)(ship + 0x20) + frame.index;
-      frame.paused_unit_kind = frame.unit->kind;
-      if (frame.paused_unit_kind < 5) {
-        if (frame.paused_unit_kind == 2) {
+    reactor[0x18] = 0;
+    for (index = 0; index < *(unsigned int *)(ship + 0x24); index++) {
+      unit = (EngineeringPowerUnit *)*(int *)(ship + 0x20) + index;
+      switch (unit->kind) {
+        case 2:
+        case 5:
+        case 6:
+        case 13:
           continue;
-        }
+        default:
+          reactor[0x18] += unit->desired_power - unit->current_power;
+          break;
       }
-      else if (frame.paused_unit_kind <= 6 || frame.paused_unit_kind == 13) {
-        continue;
-      }
-      frame.reactor[0x18] += frame.unit->desired_power - frame.unit->current_power;
     }
-    gl_7205a(frame.reactor);
+    gl_7205a(reactor);
     return;
   }
 
@@ -1444,58 +1434,52 @@ void gl_update_ship_power(int ship)
     *(int *)(ship + 0x54) = g_game_clock + 0x5af;
   }
   else {
-    if (*(int *)(ship + 0x54) - (int)g_game_clock > 0) {
-      frame.report_clock_delta = *(int *)(ship + 0x54) - g_game_clock;
-    }
-    else {
-      frame.report_clock_delta = -(*(int *)(ship + 0x54) - g_game_clock);
-    }
-    if (frame.report_clock_delta > 0x110d) {
+    if ((*(int *)(ship + 0x54) - (int)g_game_clock > 0 ? *(int *)(ship + 0x54) - (int)g_game_clock : -(*(int *)(ship + 0x54) - (int)g_game_clock)) > 0x110d) {
       *(int *)(ship + 0x54) = g_game_clock;
     }
   }
-  frame.totals->available_power = 0;
-  frame.totals->reserve_power = 0;
-  frame.totals->maximum_power = 0;
-  frame.totals->current_power = 0;
-  for (frame.index = 0; frame.index < *(unsigned int *)(ship + 0x24); frame.index++) {
-    frame.unit = (EngineeringPowerUnit *)*(int *)(ship + 0x20) + frame.index;
-    switch (frame.unit->kind) {
+  totals->available_power = 0;
+  totals->reserve_power = 0;
+  totals->maximum_power = 0;
+  totals->current_power = 0;
+  for (index = 0; index < *(unsigned int *)(ship + 0x24); index++) {
+    unit = (EngineeringPowerUnit *)*(int *)(ship + 0x20) + index;
+    switch (unit->kind) {
     case 2:
-      frame.totals->available_power += frame.unit->available_power;
-      frame.totals->reserve_power += frame.unit->reserve_power;
-      frame.totals->maximum_power += frame.unit->maximum_power;
-      frame.totals->current_power += frame.unit->current_power;
-      gl_unit_power_tick(ship, (char *)frame.unit);
-      gl_unit_damage_tick(ship, (char *)frame.unit);
+      totals->available_power += unit->available_power;
+      totals->reserve_power += unit->reserve_power;
+      totals->maximum_power += unit->maximum_power;
+      totals->current_power += unit->current_power;
+      gl_unit_power_tick(ship, (char *)unit);
+      gl_unit_damage_tick(ship, (char *)unit);
       break;
     case 5:
     case 6:
-      frame.totals->available_power += frame.unit->available_power;
-      frame.totals->reserve_power += frame.unit->reserve_power;
-      units_73f02(ship, frame.unit);
-      gl_unit_damage_tick(ship, (char *)frame.unit);
+      totals->available_power += unit->available_power;
+      totals->reserve_power += unit->reserve_power;
+      units_73f02(ship, unit);
+      gl_unit_damage_tick(ship, (char *)unit);
       break;
     case 13:
-      frame.totals->available_power += frame.unit->available_power;
-      frame.totals->reserve_power += frame.unit->reserve_power;
-      frame.totals->maximum_power += frame.unit->maximum_power;
-      frame.totals->current_power += frame.unit->current_power;
-      gl_unit_damage_tick(ship, (char *)frame.unit);
+      totals->available_power += unit->available_power;
+      totals->reserve_power += unit->reserve_power;
+      totals->maximum_power += unit->maximum_power;
+      totals->current_power += unit->current_power;
+      gl_unit_damage_tick(ship, (char *)unit);
       break;
     default:
-      frame.totals->available_power += frame.unit->available_power;
-      frame.totals->reserve_power += frame.unit->reserve_power;
-      frame.totals->maximum_power += frame.unit->maximum_power;
-      frame.totals->current_power += frame.unit->current_power;
-      gl_unit_power_step(ship, (char *)frame.unit);
-      gl_unit_damage_tick(ship, (char *)frame.unit);
+      totals->available_power += unit->available_power;
+      totals->reserve_power += unit->reserve_power;
+      totals->maximum_power += unit->maximum_power;
+      totals->current_power += unit->current_power;
+      gl_unit_power_step(ship, (char *)unit);
+      gl_unit_damage_tick(ship, (char *)unit);
       break;
     }
   }
   if (ship == DAT_001896a8) {
-    frame.unit = (EngineeringPowerUnit *)(*(int *)(ship + 0x20) + 0xe04);
-    int life_support_percent = (int)((double)frame.unit->current_power / frame.unit->maximum_power * 100.0);
+    unit = (EngineeringPowerUnit *)(*(int *)(ship + 0x20) + 0xe04);
+    int life_support_percent = (int)((double)unit->current_power / unit->maximum_power * 100.0);
     if (life_support_percent <= (int)g_life_support_last) {
       g_life_support_last = life_support_percent;
       if (life_support_percent > 0x30 && life_support_percent < 0x34) {
@@ -1510,7 +1494,7 @@ void gl_update_ship_power(int ship)
         sound_cue_play(0x6b, 0);
         sound_cue_queue(0x5e, 0);
       }
-      if (frame.unit->current_power <= 0) {
+      if (unit->current_power <= 0) {
         if (g_life_support_timer == 0) {
           g_life_support_timer = g_game_clock + 0x16bc;
           sound_cue_play(0x6b, 0);

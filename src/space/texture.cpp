@@ -239,7 +239,7 @@ void texture_895f9(void);
 void texture_grid_zoom_out(void);
 void texture_grid_zoom_in(void);
 void texture_grid_plot_torpedoes(void);
-void texture_update_ship_motion(int ship_address, undefined4 scaled_steering);
+void texture_update_ship_motion(int ship_address, signed char scaled_steering);
 
 /** |x|, written out with x evaluated again in each branch (as the original). */
 #define TEXTURE_FABS(x) ((x) > 0 ? (x) : -(x))
@@ -1613,201 +1613,128 @@ struct TextureMotionUpdate {
 #define ship_turn_at_speed ((const float *)&DAT_00167d2c)
 /** Global ship rotation curve. [inf] Was Ghidra DAT_00167b3c (DOS 0x167b3c). */
 #define ship_rotation_curve ((const int *)&DAT_00167b3c)
+/** Size and sign of a number, as the original's macros evaluate them. */
+#define MOTION_ABS(x) ((x) > 0 ? (x) : -(x))
+#define MOTION_FABS(x) (0.0f < (x) ? (x) : -(x))
+#define MOTION_SIGN(x) ((x) > 0 ? 1 : ((x) < 0 ? -1 : 0))
+
 /** Global ship throttle curve. [inf] Was Ghidra DAT_00167c8c (DOS 0x167c8c). */
 #define ship_throttle_curve ((const float *)&DAT_00167c8c)
 /** @brief Updates a ship's turn, position and renderer pose for the elapsed game time.
  *  @note DOS VA 0x8bc67, 1950 bytes. */
-void texture_update_ship_motion(int ship_address, undefined4 scaled_steering)
+void texture_update_ship_motion(int ship_address, signed char scaled_steering)
 {
-  TextureMotionUpdate state;
-  state.yaw_change = 0.0f;
-  state.roll_change = 0.0f;
-  state.pitch_change = 0.0f;
-  state.target_speed = 0.0f;
-  state.motion = &((TextureShip *)ship_address)->motion;
-  state.controls = &state.motion->steering;
-  state.axis = &state.controls->yaw;
-  if ((int)g_game_clock - state.motion->last_update_tick > 0x246)
-    state.elapsed_ticks = 0x246;
-  else
-    state.elapsed_ticks = (int)g_game_clock - state.motion->last_update_tick;
-  state.elapsed = (float)(state.elapsed_ticks / *(const double *)&g_motion_tick_divisor);
-  if ((signed char)scaled_steering) {
-    state.turn_speed = state.motion->speed;
-    state.yaw_change = state.axis[0];
-    state.pitch_change = state.axis[1];
-    state.roll_change = state.axis[2];
-    if (state.turn_speed < ship_turn_speed_limit)
-      state.bounded_speed = state.turn_speed;
-    else
-      state.bounded_speed = ship_turn_speed_limit;
-    state.turn_speed = state.bounded_speed;
-    state.quantized = (int)(state.turn_speed / ship_turn_speed_limit * ship_turn_full_range);
-    if ((state.quantized >> 1) > 0)
-      state.turn_index = state.quantized >> 1;
-    else
-      state.turn_index = -(state.quantized >> 1);
-    state.turn_scale = ship_turn_at_speed[state.turn_index];
+  float travel_distance;
+  float throttle_turn_scale;
+  float throttle_direction;
+  int throttle_quantized;
+  float turn_scale;
+  int quantized;
+  float turn_speed;
+  float elapsed;
+  FlightVec3 displacement;
+  float *axis;
+  TextureShipSteering *controls;
+  TextureShipMotion *motion;
+  float target_speed;
+  float pitch_change;
+  float roll_change;
+  float yaw_change;
+
+  yaw_change = 0.0f;
+  roll_change = 0.0f;
+  pitch_change = 0.0f;
+  target_speed = 0.0f;
+  motion = &((TextureShip *)ship_address)->motion;
+  controls = &motion->steering;
+  axis = &controls->yaw;
+  elapsed = ((int)g_game_clock - motion->last_update_tick > 0x246 ? 0x246 : (int)g_game_clock - motion->last_update_tick) / *(const double *)&g_motion_tick_divisor;
+  if (scaled_steering) {
+    turn_speed = motion->speed;
+    yaw_change = axis[0];
+    pitch_change = axis[1];
+    roll_change = axis[2];
+    turn_speed = turn_speed < ship_turn_speed_limit ? turn_speed : ship_turn_speed_limit;
+    quantized = (int)(turn_speed / ship_turn_speed_limit * ship_turn_full_range);
+    turn_scale = ship_turn_at_speed[MOTION_ABS(quantized >> 1)];
     if (((TextureShip *)ship_address)->turn_multiplier_trigger < *(const float *)&g_motion_turn_trigger) {
-      state.turn_scale_product = state.turn_scale;
-      state.turn_scale_product *= *(const double *)&g_motion_turn_scale;
-      state.turn_scale = (float)state.turn_scale_product;
-      if (1.0 > state.turn_scale)
-        state.adjusted_turn_scale = state.turn_scale;
-      else
-        state.adjusted_turn_scale = 1.0;
-      state.turn_scale = (float)state.adjusted_turn_scale;
+      turn_scale *= *(const double *)&g_motion_turn_scale;
+      turn_scale = 1.0 > turn_scale ? turn_scale : 1.0;
     }
-    state.yaw_change *= state.turn_scale;
-    state.pitch_change *= state.turn_scale;
-    state.roll_change *= state.turn_scale;
+    yaw_change *= turn_scale;
+    pitch_change *= turn_scale;
+    roll_change *= turn_scale;
   } else {
-    if (state.controls->decay_mode) {
-      state.decay_mode = state.controls->decay_mode;
-      switch (state.decay_mode) {
+    if (controls->decay_mode) {
+      switch (controls->decay_mode) {
       case 1:
-        state.controls->throttle -= state.controls->throttle * state.elapsed;
-        if (0.0f < state.controls->throttle)
-          state.slow_decay_magnitude = state.controls->throttle;
-        else
-          state.slow_decay_magnitude = -state.controls->throttle;
-        if (state.slow_decay_magnitude < *(const double *)&g_motion_slow_decay_min) {
-          state.controls->throttle = 0.0f;
-          state.controls->decay_mode = 0;
+        controls->throttle -= controls->throttle * elapsed;
+        if (MOTION_FABS(controls->throttle) < *(const double *)&g_motion_slow_decay_min) {
+          controls->throttle = 0.0f;
+          controls->decay_mode = 0;
         }
         break;
       case 2:
-        state.controls->throttle -= state.controls->throttle * state.elapsed;
-        if (0.0f < state.controls->throttle)
-          state.fast_decay_magnitude = state.controls->throttle;
-        else
-          state.fast_decay_magnitude = -state.controls->throttle;
-        if (state.fast_decay_magnitude < *(const double *)&g_motion_fast_decay_min) {
-          state.controls->throttle = 0.0f;
-          state.controls->decay_mode = 0;
+        controls->throttle -= controls->throttle * elapsed;
+        if (MOTION_FABS(controls->throttle) < *(const double *)&g_motion_fast_decay_min) {
+          controls->throttle = 0.0f;
+          controls->decay_mode = 0;
         }
         break;
       }
-      state.pitch_change = 0.0f;
-      state.yaw_change = 0.0f;
-      state.roll_change = 0.0f;
+      pitch_change = 0.0f;
+      yaw_change = 0.0f;
+      roll_change = 0.0f;
     }
-    state.quantized = (int)(state.axis[1] / ship_rotation_input_limit * ship_rotation_curve_scale);
-    if (state.quantized > 0)
-      state.pitch_sign = 1;
-    else {
-      if (state.quantized < 0)
-        state.pitch_negative_or_zero = -1;
+    quantized = (int)(axis[1] / ship_rotation_input_limit * ship_rotation_curve_scale);
+    pitch_change = MOTION_SIGN(quantized) * ship_rotation_curve[MOTION_ABS(quantized)];
+    quantized = (int)(axis[0] / ship_rotation_input_limit * ship_rotation_curve_scale);
+    yaw_change = MOTION_SIGN(quantized) * ship_rotation_curve[MOTION_ABS(quantized)];
+    quantized = (int)(axis[2] / ship_rotation_input_limit * ship_rotation_curve_scale);
+    roll_change = MOTION_SIGN(quantized) * ship_rotation_curve[MOTION_ABS(quantized)];
+    if (*(const unsigned *)&controls->throttle & 0x7fffffff) {
+      throttle_quantized = (int)(controls->throttle / ship_throttle_input_limit * ship_throttle_curve_scale);
+      throttle_direction = MOTION_SIGN(throttle_quantized);
+      target_speed = throttle_direction * ship_throttle_curve[MOTION_ABS(throttle_quantized)];
+      if (MOTION_FABS(target_speed) > MOTION_FABS(motion->requested_speed))
+        target_speed -= target_speed * elapsed;
       else
-        state.pitch_negative_or_zero = 0;
-      state.pitch_sign = state.pitch_negative_or_zero;
-    }
-    if (state.quantized > 0)
-      state.pitch_index = state.quantized;
-    else
-      state.pitch_index = -state.quantized;
-    state.curve_step = state.pitch_sign * ship_rotation_curve[state.pitch_index];
-    state.pitch_change = (float)state.curve_step;
-    state.quantized = (int)(state.axis[0] / ship_rotation_input_limit * ship_rotation_curve_scale);
-    if (state.quantized > 0)
-      state.yaw_sign = 1;
-    else {
-      if (state.quantized < 0)
-        state.yaw_negative_or_zero = -1;
-      else
-        state.yaw_negative_or_zero = 0;
-      state.yaw_sign = state.yaw_negative_or_zero;
-    }
-    if (state.quantized > 0)
-      state.yaw_index = state.quantized;
-    else
-      state.yaw_index = -state.quantized;
-    state.curve_step = state.yaw_sign * ship_rotation_curve[state.yaw_index];
-    state.yaw_change = (float)state.curve_step;
-    state.quantized = (int)(state.axis[2] / ship_rotation_input_limit * ship_rotation_curve_scale);
-    if (state.quantized > 0)
-      state.roll_sign = 1;
-    else {
-      if (state.quantized < 0)
-        state.roll_negative_or_zero = -1;
-      else
-        state.roll_negative_or_zero = 0;
-      state.roll_sign = state.roll_negative_or_zero;
-    }
-    if (state.quantized > 0)
-      state.roll_index = state.quantized;
-    else
-      state.roll_index = -state.quantized;
-    state.curve_step = state.roll_sign * ship_rotation_curve[state.roll_index];
-    state.roll_change = (float)state.curve_step;
-    if (*(const unsigned *)&state.controls->throttle & 0x7fffffff) {
-      state.throttle_quantized = (int)(state.controls->throttle / ship_throttle_input_limit * ship_throttle_curve_scale);
-      if (state.throttle_quantized > 0)
-        state.throttle_sign = 1;
-      else {
-        if (state.throttle_quantized < 0)
-          state.throttle_negative_or_zero = -1;
-        else
-          state.throttle_negative_or_zero = 0;
-        state.throttle_sign = state.throttle_negative_or_zero;
-      }
-      state.throttle_direction = (float)state.throttle_sign;
-      if (state.throttle_quantized > 0)
-        state.throttle_index = state.throttle_quantized;
-      else
-        state.throttle_index = -state.throttle_quantized;
-      state.target_speed = state.throttle_direction * ship_throttle_curve[state.throttle_index];
-      if (0.0f < state.motion->requested_speed)
-        state.current_speed_magnitude = state.motion->requested_speed;
-      else
-        state.current_speed_magnitude = -state.motion->requested_speed;
-      if (0.0f < state.target_speed)
-        state.target_speed_magnitude = state.target_speed;
-      else
-        state.target_speed_magnitude = -state.target_speed;
-      if (state.target_speed_magnitude > state.current_speed_magnitude)
-        state.target_speed -= state.target_speed * state.elapsed;
-      else
-        state.target_speed = state.target_speed * state.elapsed + state.target_speed;
-      if (state.target_speed < *(const float *)&g_motion_min_speed)
-        state.target_speed = -500.0f;
-      state.motion->requested_speed = state.target_speed;
-      state.quantized = (int)(state.controls->throttle / ship_turn_throttle_limit * ship_turn_throttle_scale);
-      if (state.quantized > 0)
-        state.throttle_turn_index = state.quantized;
-      else
-        state.throttle_turn_index = -state.quantized;
-      state.throttle_turn_scale = ship_turn_at_speed[state.throttle_turn_index];
-      state.yaw_change *= state.throttle_turn_scale;
-      state.pitch_change *= state.throttle_turn_scale;
-      state.roll_change *= state.throttle_turn_scale;
+        target_speed += target_speed * elapsed;
+      if (target_speed < *(const float *)&g_motion_min_speed)
+        target_speed = -500.0f;
+      motion->requested_speed = target_speed;
+      quantized = (int)(controls->throttle / ship_turn_throttle_limit * ship_turn_throttle_scale);
+      throttle_turn_scale = ship_turn_at_speed[MOTION_ABS(quantized)];
+      yaw_change *= throttle_turn_scale;
+      pitch_change *= throttle_turn_scale;
+      roll_change *= throttle_turn_scale;
     }
   }
 
-  state.motion->yaw_delta = (int)state.yaw_change;
-  state.motion->pitch_delta = (int)state.pitch_change;
-  state.motion->roll_delta = (int)state.roll_change;
-  flight_8e3f7((int)state.motion);
-  state.motion->yaw &= 0x3fff;
-  state.motion->pitch &= 0x3fff;
-  state.motion->roll &= 0x3fff;
-  state.displacement.x = state.motion->position.x;
-  state.displacement.y = state.motion->position.y;
-  state.displacement.z = state.motion->position.z;
-  if (flight_8dbbf(&state.motion->speed, state.motion->max_speed, state.motion->requested_speed))
+  motion->yaw_delta = (int)yaw_change;
+  motion->pitch_delta = (int)pitch_change;
+  motion->roll_delta = (int)roll_change;
+  flight_8e3f7((int)motion);
+  motion->yaw &= 0x3fff;
+  motion->pitch &= 0x3fff;
+  motion->roll &= 0x3fff;
+  displacement.x = motion->position.x;
+  displacement.y = motion->position.y;
+  displacement.z = motion->position.z;
+  if (flight_8dbbf(&motion->speed, motion->max_speed, motion->requested_speed))
     flight_8dcb5(ship_address);
-  state.travel_distance = state.motion->speed * state.elapsed;
-  runtime_b8190(&state.displacement, state.travel_distance, state.motion->yaw, state.motion->pitch);
-  state.motion->position.x += state.displacement.x;
-  state.motion->position.y += state.displacement.y;
-  state.motion->position.z += state.displacement.z;
-  runtime_b8190(&state.displacement, state.motion->speed, state.motion->yaw, state.motion->pitch);
-  state.motion->velocity.x = state.displacement.x;
-  state.motion->velocity.y = state.displacement.y;
-  state.motion->velocity.z = state.displacement.z;
-  vec_to_renderer((float *)((TextureShip *)ship_address)->render_object, &state.motion->position.x);
-  object_set_angles(((TextureShip *)ship_address)->render_object, state.motion->yaw, state.motion->pitch, state.motion->roll);
-  state.motion->last_update_tick = g_game_clock;
+  travel_distance = motion->speed * elapsed;
+  runtime_b8190(&displacement, travel_distance, motion->yaw, motion->pitch);
+  motion->position.x += displacement.x;
+  motion->position.y += displacement.y;
+  motion->position.z += displacement.z;
+  runtime_b8190(&displacement, motion->speed, motion->yaw, motion->pitch);
+  motion->velocity.x = displacement.x;
+  motion->velocity.y = displacement.y;
+  motion->velocity.z = displacement.z;
+  vec_to_renderer((float *)((TextureShip *)ship_address)->render_object, &motion->position.x);
+  object_set_angles(((TextureShip *)ship_address)->render_object, motion->yaw, motion->pitch, motion->roll);
+  motion->last_update_tick = g_game_clock;
   memmove(&((TextureShip *)ship_address)->trail[1], &((TextureShip *)ship_address)->trail[0], 0x2d0);
   ((TextureShip *)ship_address)->trail[0].position.x = ((TextureShip *)ship_address)->motion.position.x;
   ((TextureShip *)ship_address)->trail[0].position.y = ((TextureShip *)ship_address)->motion.position.y;

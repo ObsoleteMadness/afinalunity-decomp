@@ -20,6 +20,7 @@
 #include "classes.h"
 #include "globals.h"
 #include "protos_loose.h"
+#include "combat_env.h"
 #include "draft_compat.h"
 
 /** Current ship object compared against in the damage_* routines. [asm] Was Ghidra DAT_001896a8 (DOS 0x1896a8). */
@@ -104,7 +105,7 @@ void fx_7a9d3(void);
 void fx_skipping_instanced_textures(int *dmg_tex, char verbose);
 void fx_update_ship_explosions(void);
 void fx_7c834(void);
-void fx_7cb69(int param_1,undefined4 param_2);
+void fx_7cb69(int ship, char reverse);
 void units_control_audio(char *name, int a, int b, unsigned char c, int d);
 
 #define DAT_001896a4 (*(int **)&DAT_001896a4)
@@ -747,44 +748,9 @@ struct DestructionScriptEvent {
 };
 
 /** Debris setup, scripted destruction, and shield damage for one destroyed ship. */
-struct ShipDestructionFrame {
-  int shield_damage;
-  int distance;
-  int shield_index;
-  unsigned int target_systems;
-  unsigned int damages_target;
-  union {
-    int random_sample;
-    float shockwave_range;
-  } velocity_or_range;
-  double inherited_velocity;
-  char debris_file[16];
-  char fragment_suffix[8];
-  char debris_prefix[12];
-  unsigned int use_ship_debris;
-  unsigned int enterprise_intact;
-  unsigned int enterprise_marker_inactive;
-  int *destroyed_script;
-  DestructionScriptEvent event;
-  unsigned int event_bit;
-  int event_flags;
-  unsigned int event_index;
-  unsigned int script_result;
-  int current_ship;
-  unsigned int may_notify_attacker;
-  unsigned int piece;
-  unsigned int mesh_owner;
-  unsigned int already_destroyed;
-  float model_scale;
-  ShipExplosion *effect;
-  undefined4 *mesh_resource;
-  undefined4 *mesh_info;
-  int material;
-  char fragment_digit;
-  char reserved_digit[3];
-  char delayed_for_cutscene;
-  char reserved_delay[3];
-};
+
+/** One entry of a ship's fading material list. */
+struct FadeMaterial { int unknown_00; int level; char unknown_08[0x1c]; };
 
 typedef char CheckShipExplosionSize[sizeof(ShipExplosion) == 0x430 ? 1 : -1];
 
@@ -800,250 +766,223 @@ void *_ncalloc(size_t size, const char *tag, const char *file, int line);
  */
 void fx_ship_destroyed(int ship)
 {
-  void sound_cue_play(int cue, unsigned char channel);
-  int runtime_b81ec(float *position, float *target);
-  ShipDestructionFrame frame;
+  char debris_file[16];
+  char debris_prefix[12];
+  char fragment_suffix[8];
+  int piece;
+  char fragment_digit;
+  char delayed_for_cutscene;
+  float model_scale;
+  ShipExplosion *effect;
+  undefined4 *mesh_resource;
+  undefined4 *mesh_info;
+  FadeMaterial *material;
+  unsigned int mesh_owner;
 
-  frame.fragment_digit = '1';
-  frame.delayed_for_cutscene = '\0';
-  frame.model_scale = 0.0;
-  frame.material = 0;
-  if (ship == 0) {
-    return;
-  }
-  if (*(unsigned *)(ship + 0x28) & 0x80) {
-    frame.already_destroyed = 1;
-  }
-  else {
-    frame.already_destroyed = 0;
-  }
-  if (frame.already_destroyed != 0) {
-    return;
-  }
-  if (*(int *)(ship + 0x24) != 0) {
-    return;
-  }
-  camera_8f3d6(ship,0xc);
-  if (*(int *)(ship + 0x110) != 0) {
-    frame.material = *(int *)(*(int *)(*(int *)(*(int *)(ship + 0xc4) + 0x18) + 8) + 0xc);
-    for (frame.piece = 0; (int)frame.piece < *(int *)(ship + 0x118); frame.piece++) {
-      if (frame.material != 0) {
-        *(undefined4 *)(frame.material + 4) = 0;
+  void sound_cue_play(int cue, unsigned char channel);
+  float runtime_b81ec(float *position, float *target);
+  fragment_digit = '1';
+  delayed_for_cutscene = '\0';
+  model_scale = 0.0;
+  material = 0;
+  if (ship != 0 && !(*(unsigned *)(ship + 0x28) & 0x80 ? 1 : 0) && *(int *)(ship + 0x24) == 0) {
+    camera_8f3d6(ship,0xc);
+    if (*(int *)(ship + 0x110) != 0) {
+      material = (FadeMaterial *)*(int *)(*(int *)(*(int *)(*(int *)(ship + 0xc4) + 0x18) + 8) + 0xc);
+      for (piece = 0; piece < *(int *)(ship + 0x118); piece++) {
+        if (material != 0) {
+          material->level = 0;
+        }
+        material++;
       }
-      frame.material = frame.material + 0x24;
+      *(undefined4 *)(ship + 0x110) = 0;
     }
-    *(undefined4 *)(ship + 0x110) = 0;
-  }
-  if (*(int *)(ship + 0x15) >> 0x18 == 2) {
-    if (*(int *)(ship + 0x548) != 0) {
-      if ((*(unsigned *)(ship + 0x28) & 0x80) == 0) {
-        frame.may_notify_attacker = 1;
-      }
-      else {
-        frame.may_notify_attacker = 0;
-      }
-      if (frame.may_notify_attacker)
+    if (*(int *)(ship + 0x15) >> 0x18 == 2) {
+      if (*(int *)(ship + 0x548) != 0 && ((*(unsigned *)(ship + 0x28) & 0x80) == 0 ? 1 : 0)) {
         ai_770b2(*(undefined4 *)(ship + 0x548),7);
-    }
-    for (frame.piece = 0; frame.piece < *(uint *)g_Combat_211380; frame.piece++) {
-      frame.current_ship = *(int *)(&g_Combat_211380->field_0x10 + frame.piece * 4);
-      if (*(int *)(frame.current_ship + 0x15) >> 0x18 == 9) {
-        fx_7cb69(frame.current_ship,1);
+      }
+      for (piece = 0; piece < *(uint *)g_Combat_211380; piece++) {
+        int current_ship = (int)g_combat->ships[piece];
+        if (*(int *)(current_ship + 0x15) >> 0x18 == 9) {
+          fx_7cb69(current_ship,(char)1);
+        }
       }
     }
-  }
-  else {
-    frame.script_result = 0;
-    frame.event_index = 0xb;
-    if ((*(int *)(ship + 0xcc) != 0) && (*(int *)(ship + 0xd0 + frame.event_index * 4) != 0)) {
-      frame.event_flags = *(int *)(ship + 0x564) + 0xc0;
-      frame.event_bit = 1U << frame.event_index;
-      if ((*(uint *)(frame.event_flags + 8) & frame.event_bit) == 0) {
-        *(uint *)(frame.event_flags + 8) |= frame.event_bit;
-        frame.event.kind = 2;
-        frame.event.ship_object = *(undefined4 *)(ship + 0xcc);
-        frame.event.source = 0xffffffff;
-        frame.event.value = 0;
-        frame.event.target = 0xffffffff;
-        frame.event.timer = 0xffffffff;
-        frame.destroyed_script = *(int **)(ship + 0xd0 + frame.event_index * 4);
-        if (*frame.destroyed_script != 0) {
-          frame.script_result |= result_check_condition(&frame.event,*frame.destroyed_script);
-          if ((frame.script_result & 0xffff5fff) == 0) {
-            screen_run_entry_results(&frame.event,frame.destroyed_script[1]);
-          }
-        }
-        else {
-          screen_run_entry_results(&frame.event,frame.destroyed_script[1]);
-        }
-        if ((int)destruction_event_state >> 24 == 7) {
-          frame.delayed_for_cutscene = '\x01';
-        }
-        ai_76ca6();
-        if ((*(unsigned int *)(*(int *)(*(int *)&g_Combat_211380->field_0xc + 0xcc) + 4) & 0x20) == 0) {
-          frame.enterprise_marker_inactive = 1;
-        }
-        else {
-          frame.enterprise_marker_inactive = 0;
-        }
-        if (frame.enterprise_marker_inactive) {
-          if ((*(unsigned *)(*(int *)&g_Combat_211380->field_0xc + 0x28) & 0x80) == 0) {
-            frame.enterprise_intact = 1;
+    else {
+      unsigned int script_result;
+      unsigned int event_index;
+      int event_flags;
+      unsigned int event_bit;
+      DestructionScriptEvent event;
+      int *destroyed_script;
+
+      script_result = 0;
+      event_index = 0xb;
+      if ((*(int *)(ship + 0xcc) != 0) && (*(int *)(ship + 0xd0 + event_index * 4) != 0)) {
+        event_flags = *(int *)(ship + 0x564) + 0xc0;
+        event_bit = 1U << event_index;
+        if ((*(uint *)(event_flags + 8) & event_bit) == 0) {
+          *(uint *)(event_flags + 8) |= event_bit;
+          event.kind = 2;
+          event.ship_object = *(undefined4 *)(ship + 0xcc);
+          event.source = 0xffffffff;
+          event.value = 0;
+          event.target = 0xffffffff;
+          event.timer = 0xffffffff;
+          destroyed_script = *(int **)(ship + 0xd0 + event_index * 4);
+          if (*destroyed_script != 0) {
+            script_result |= result_check_condition(&event,*destroyed_script);
+            if ((script_result & 0xffff5fff) == 0) {
+              screen_run_entry_results(&event,destroyed_script[1]);
+            }
           }
           else {
-            frame.enterprise_intact = 0;
+            screen_run_entry_results(&event,destroyed_script[1]);
           }
-          if (frame.enterprise_intact && *(int *)(ship + 0x7a8) == 0) {
+          if ((int)destruction_event_state >> 24 == 7) {
+            delayed_for_cutscene = '\x01';
+          }
+          ai_76ca6();
+          if (((*(unsigned int *)(*(int *)(*(int *)&g_Combat_211380->field_0xc + 0xcc) + 4) & 0x20) == 0 ? 1 : 0) &&
+            ((*(unsigned *)(*(int *)&g_Combat_211380->field_0xc + 0x28) & 0x80) == 0 ? 1 : 0) && *(int *)(ship + 0x7a8) == 0) {
             camera_8f3d6(ship,0xc);
             *(int *)(ship + 0x7a8) = g_game_clock + 0xb5e;
             return;
           }
-        }
-        if (frame.delayed_for_cutscene && *(int *)(ship + 0x7c4) == 0) {
-          camera_8f3d6(ship,0xc);
-          *(int *)(ship + 0x7c4) = g_game_clock + 0x5af;
-          return;
+          if (delayed_for_cutscene && *(int *)(ship + 0x7c4) == 0) {
+            camera_8f3d6(ship,0xc);
+            *(int *)(ship + 0x7c4) = g_game_clock + 0x5af;
+            return;
+          }
         }
       }
     }
-  }
-  if (*(unsigned *)(ship + 0x29) & 0x10) {
-    frame.use_ship_debris = 1;
-  }
-  else {
-    frame.use_ship_debris = 0;
-  }
-  if (frame.use_ship_debris != 0) {
-    strcpy(frame.debris_prefix,ship_debris_prefixes[*(int *)(ship + 0x15) >> 0x18]);
-  }
-  else {
-    strcpy(frame.debris_prefix,"generic");
-    frame.model_scale = *(float *)(ship + 0x2c) / *(float *)(*(int *)&g_Combat_211380->field_0xc + 0x2c);
-  }
-  strcpy(frame.fragment_suffix,".pc1");
-  frame.effect = (ShipExplosion *)_ncalloc(sizeof(ShipExplosion),"Debris","..\\space\\fx.cpp",0x29d);
-  camera_try_increasing_camera(ship,2,*(uint *)(ship + 200) | 0x40000);
-  *(undefined4 *)(ship + 0x24) = 1;
-  if (*(int *)(ship + 0xcc) != 0) {
-    *(byte *)(*(int *)(ship + 0xcc) + 4) &= 0xdf;
-    *(undefined4 *)(*(int *)(ship + 0xcc) + 0x104) = 2;
-  }
-  fx_could_create_animated(ship);
-  sound_cue_play(0x70,1);
-  frame.mesh_owner = *(undefined4 *)(*(int *)(*(int *)(ship + 0xc4) + 0x18) + 4);
-  for (frame.piece = 0; (int)frame.piece < 6; frame.piece++) {
-    frame.fragment_suffix[3] = frame.fragment_digit + (signed char)frame.piece;
-    strcpy(frame.debris_file,frame.debris_prefix);
-    strcat(frame.debris_file,frame.fragment_suffix);
-    frame.mesh_resource = (undefined4 *)(runtime_ba4a4(frame.debris_file));
-    if (frame.mesh_resource == 0) {
-      strcpy(frame.debris_prefix,"DAMAGE");
-      strcpy(frame.debris_file,"DAMAGE");
-      strcat(frame.debris_file,".pcn");
-      frame.mesh_resource = (undefined4 *)(runtime_ba4a4(frame.debris_file));
-      if (frame.mesh_resource == 0) {
-        mono_print("%s\n","No default damage file.");
-        mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\fx.cpp",0x2c1);
-        sttng_fatal_error(0,"No default damage file.",config_error_exit_code());
-      }
-    }
-    frame.mesh_info = (undefined4 *)_ncalloc(0x68,"OBJLIST","..\\space\\fx.cpp",0x2c4);
-    *frame.mesh_info = 0x5b8d8;
-    frame.mesh_info[1] = frame.mesh_owner;
-    frame.mesh_info[2] = (undefined4)(frame.mesh_resource);
-    frame.mesh_info[0xd] = 0;
-    frame.mesh_info[0xe] = 0;
-    frame.mesh_info[0xf] = (undefined4)(frame.mesh_resource);
-    frame.effect->parts[frame.piece].sprite = (int)frame.mesh_info;
-    if (*(int *)(*(int *)(*(int *)(*(int *)(ship + 0xc4) + 0x18) + 8) + 0xc) != 0) {
-      *(undefined4 *)(*(int *)(frame.effect->parts[frame.piece].sprite + 8) + 0xc) =
-           *(undefined4 *)(*(int *)(*(int *)(*(int *)(ship + 0xc4) + 0x18) + 8) + 0xc);
+    if (*(unsigned *)(ship + 0x29) & 0x10 ? 1 : 0) {
+      strcpy(debris_prefix,ship_debris_prefixes[*(int *)(ship + 0x15) >> 0x18]);
     }
     else {
-      mono_print("%s\n","No material.");
-      mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\fx.cpp",0x2d7);
-      sttng_fatal_error(0,"No material.",config_error_exit_code());
+      strcpy(debris_prefix,"generic");
+      model_scale = *(float *)(ship + 0x2c) / *(float *)(*(int *)&g_Combat_211380->field_0xc + 0x2c);
     }
-    frame.effect->spin[frame.piece][0] = util_random_below(0xa80) - 0x564;
-    frame.effect->spin[frame.piece][1] = util_random_below(0xa80) - 0x564;
-    frame.effect->spin[frame.piece][2] = util_random_below(0xa80) - 0x564;
-    frame.effect->rotations[frame.piece][0] = *(undefined4 *)(ship + 0x150);
-    frame.effect->rotations[frame.piece][1] = *(undefined4 *)(ship + 0x154);
-    frame.effect->rotations[frame.piece][2] = *(undefined4 *)(ship + 0x158);
-    frame.effect->positions[frame.piece][0] = *(float *)(ship + 0x12c);
-    frame.effect->positions[frame.piece][1] = *(float *)(ship + 0x130);
-    frame.effect->positions[frame.piece][2] = *(float *)(ship + 0x134);
-    frame.inherited_velocity = *(float *)(ship + 0x138) * debris_inherited_speed;
-    frame.velocity_or_range.random_sample = util_random_below(500);
-    frame.effect->velocities[frame.piece][0] =
-         (double)frame.velocity_or_range.random_sample + debris_velocity_offset + frame.inherited_velocity;
-    frame.inherited_velocity = *(float *)(ship + 0x13c) * debris_inherited_speed;
-    frame.velocity_or_range.random_sample = util_random_below(500);
-    frame.effect->velocities[frame.piece][1] =
-         (double)frame.velocity_or_range.random_sample + debris_velocity_offset + frame.inherited_velocity;
-    frame.inherited_velocity = *(float *)(ship + 0x140) * debris_inherited_speed;
-    frame.velocity_or_range.random_sample = util_random_below(500);
-    frame.effect->velocities[frame.piece][2] =
-         (double)frame.velocity_or_range.random_sample + debris_velocity_offset + frame.inherited_velocity;
-    runtime_bb658(&frame.effect->parts[frame.piece],ship + 0x12c);
-    runtime_bb69c(&frame.effect->parts[frame.piece], frame.effect->rotations[frame.piece][0], frame.effect->rotations[frame.piece][1], frame.effect->rotations[frame.piece][2]);
-    if (*(unsigned int *)&frame.model_scale & 0x7fffffff) {
-      menu_96c73((int)&frame.effect->parts[frame.piece],frame.model_scale);
+    strcpy(fragment_suffix,".pc1");
+    effect = (ShipExplosion *)_ncalloc(sizeof(ShipExplosion),"Debris","..\\space\\fx.cpp",0x29d);
+    camera_try_increasing_camera(ship,2,*(uint *)(ship + 200) | 0x40000);
+    *(undefined4 *)(ship + 0x24) = 1;
+    if (*(int *)(ship + 0xcc) != 0) {
+      *(byte *)(*(int *)(ship + 0xcc) + 4) &= 0xdf;
+      *(undefined4 *)(*(int *)(ship + 0xcc) + 0x104) = 2;
     }
-    if (g_ui_mode == 7) {
-      runtime_bb504(&frame.effect->parts[frame.piece]);
-    }
-    frame.effect->billboards[frame.piece] = (ExplosionBillboard *)geoload_base_name("bboard");
-    frame.effect->billboards[frame.piece]->animation = (int)texture_could_create_animtexture(*(int **)(&g_explosion_anim_table + util_random_below(3) * 4),(size_t)"dbrs->txt");
-    frame.effect->billboards[frame.piece]->visible = 0;
-    frame.effect->billboards[frame.piece]->appear_tick = util_random_below(0x246) + g_game_clock;
-    texture_8927c(frame.effect->billboards[frame.piece]->model, frame.effect->billboards[frame.piece]->animation,"BOOM.LBM");
-    frame.effect->billboards[frame.piece]->position[0] =
-         frame.effect->positions[frame.piece][0];
-    frame.effect->billboards[frame.piece]->position[1] =
-         frame.effect->positions[frame.piece][1];
-    frame.effect->billboards[frame.piece]->position[2] =
-         frame.effect->positions[frame.piece][2];
-  }
-  frame.effect->fade_tick = g_game_clock + 0x246;
-  frame.effect->expire_tick = g_game_clock + 0xb5e;
-  frame.effect->fade_count = *(undefined4 *)(ship + 0x118);
-  frame.effect->ship = (char *)ship;
-  active_ship_explosions = (ShipExplosionNode *)lists_push_front(active_ship_explosions,frame.effect);
-  audio_7515c(0x6c,0x246,0);
-  audio_7515c(0x6d,0x369,0);
-  audio_7515c(0x6e,0x48c,1);
-  audio_7515c(0x6f,0x5af,0);
-  *(byte *)(ship + 0x28) |= 0x80;
-  if (*(unsigned int *)(ship + 0x2a) & 8) {
-    frame.damages_target = 1;
-  }
-  else {
-    frame.damages_target = 0;
-  }
-  if (frame.damages_target && *(int *)(ship + 0x548) != 0) {
-    frame.target_systems = *(unsigned int *)(*(int *)(ship + 0x548) + 0x564);
-    frame.shield_index = texture_8aac1(ship,*(int *)(ship + 0x548) + 300);
-    if (*(int *)(*(int *)(ship + 0x548) + 0x15) >> 0x18 != 2) {
-      if (frame.shield_index == 6) {
-        frame.shield_index = 5;
+    fx_could_create_animated(ship);
+    sound_cue_play(0x70,1);
+    mesh_owner = *(undefined4 *)(*(int *)(*(int *)(ship + 0xc4) + 0x18) + 4);
+    for (piece = 0; piece < 6; piece++) {
+      fragment_suffix[3] = fragment_digit + (signed char)piece;
+      strcpy(debris_file,debris_prefix);
+      strcat(debris_file,fragment_suffix);
+      mesh_resource = (undefined4 *)(runtime_ba4a4(debris_file));
+      if (mesh_resource == 0) {
+        strcpy(debris_prefix,"DAMAGE");
+        strcpy(debris_file,"DAMAGE");
+        strcat(debris_file,".pcn");
+        mesh_resource = (undefined4 *)(runtime_ba4a4(debris_file));
+        if (mesh_resource == 0) {
+          mono_print("%s\n","No default damage file.");
+          mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\fx.cpp",0x2c1);
+          sttng_fatal_error(0,"No default damage file.",config_error_exit_code());
+        }
       }
-      else if (frame.shield_index == 7) {
-        frame.shield_index = 1;
+      mesh_info = (undefined4 *)_ncalloc(0x68,"OBJLIST","..\\space\\fx.cpp",0x2c4);
+      *mesh_info = 0x5b8d8;
+      mesh_info[1] = mesh_owner;
+      mesh_info[2] = (undefined4)(mesh_resource);
+      mesh_info[0xd] = 0;
+      mesh_info[0xe] = 0;
+      mesh_info[0xf] = (undefined4)(mesh_resource);
+      effect->parts[piece].sprite = (int)mesh_info;
+      if (*(int *)(*(int *)(*(int *)(*(int *)(ship + 0xc4) + 0x18) + 8) + 0xc) != 0) {
+        *(undefined4 *)(*(int *)(effect->parts[piece].sprite + 8) + 0xc) =
+           *(undefined4 *)(*(int *)(*(int *)(*(int *)(ship + 0xc4) + 0x18) + 8) + 0xc);
+      }
+      else {
+        mono_print("%s\n","No material.");
+        mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\fx.cpp",0x2d7);
+        sttng_fatal_error(0,"No material.",config_error_exit_code());
+      }
+      effect->spin[piece][0] = -0x564 + util_random_below(0xa80);
+      effect->spin[piece][1] = util_random_below(0xa80) - 0x564;
+      effect->spin[piece][2] = util_random_below(0xa80) - 0x564;
+      effect->rotations[piece][0] = *(undefined4 *)(ship + 0x150);
+      effect->rotations[piece][1] = *(undefined4 *)(ship + 0x154);
+      effect->rotations[piece][2] = *(undefined4 *)(ship + 0x158);
+      effect->positions[piece][0] = *(float *)(ship + 0x12c);
+      effect->positions[piece][1] = *(float *)(ship + 0x130);
+      effect->positions[piece][2] = *(float *)(ship + 0x134);
+      double inherited_speed;
+
+      inherited_speed = *(float *)(ship + 0x138) * debris_inherited_speed;
+      effect->velocities[piece][0] = (int)util_random_below(500) + debris_velocity_offset + inherited_speed;
+      inherited_speed = *(float *)(ship + 0x13c) * debris_inherited_speed;
+      effect->velocities[piece][1] = (int)util_random_below(500) + debris_velocity_offset + inherited_speed;
+      inherited_speed = *(float *)(ship + 0x140) * debris_inherited_speed;
+      effect->velocities[piece][2] = (int)util_random_below(500) + debris_velocity_offset + inherited_speed;
+      runtime_bb658(&effect->parts[piece],ship + 0x12c);
+      runtime_bb69c(&effect->parts[piece], effect->rotations[piece][0], effect->rotations[piece][1], effect->rotations[piece][2]);
+      if (*(unsigned int *)&model_scale & 0x7fffffff) {
+        menu_96c73((int)&effect->parts[piece],model_scale);
+      }
+      if (g_ui_mode == 7) {
+        runtime_bb504(&effect->parts[piece]);
+      }
+      effect->billboards[piece] = (ExplosionBillboard *)geoload_base_name("bboard");
+      effect->billboards[piece]->animation = (int)texture_could_create_animtexture(*(int **)(&g_explosion_anim_table + util_random_below(3) * 4),(size_t)"dbrs->txt");
+      effect->billboards[piece]->visible = 0;
+      effect->billboards[piece]->appear_tick = util_random_below(0x246) + g_game_clock;
+      texture_8927c(effect->billboards[piece]->model, effect->billboards[piece]->animation,"BOOM.LBM");
+      effect->billboards[piece]->position[0] =
+         effect->positions[piece][0];
+      effect->billboards[piece]->position[1] =
+         effect->positions[piece][1];
+      effect->billboards[piece]->position[2] =
+         effect->positions[piece][2];
+    }
+    effect->fade_tick = g_game_clock + 0x246;
+    effect->expire_tick = g_game_clock + 0xb5e;
+    effect->fade_count = *(undefined4 *)(ship + 0x118);
+    effect->ship = (char *)ship;
+    active_ship_explosions = (ShipExplosionNode *)lists_push_front(active_ship_explosions,effect);
+    audio_7515c(0x6c,0x246,0);
+    audio_7515c(0x6d,0x369,0);
+    audio_7515c(0x6e,0x48c,1);
+    audio_7515c(0x6f,0x5af,0);
+    *(byte *)(ship + 0x28) |= 0x80;
+    if (*(unsigned int *)(ship + 0x2a) & 8 ? 1 : 0) {
+      if (*(int *)(ship + 0x548) != 0) {
+        unsigned int target_systems;
+        int shield_index;
+        int distance;
+        int shield_damage;
+
+        target_systems = *(unsigned int *)(*(int *)(ship + 0x548) + 0x564);
+        shield_index = texture_8aac1(ship,*(int *)(ship + 0x548) + 300);
+        if (*(int *)(*(int *)(ship + 0x548) + 0x15) >> 0x18 != 2) {
+          if (shield_index == 6) {
+            shield_index = 5;
+          }
+          else if (shield_index == 7) {
+            shield_index = 1;
+          }
+        }
+        distance = (int)runtime_b81ec((float *)(ship + 0x12c),(float *)(*(int *)(ship + 0x548) + 0x12c));
+        distance >>= 1;
+        shield_damage = weapons_beam_damage(distance,ship_total_power_percent(*(undefined4 *)(ship + 0x564)) << 6);
+        damage_shield_holding_at(target_systems,shield_index,shield_damage);
+        damage_shield_holding_at(target_systems,shield_index,shield_damage);
+        damage_shield_holding_at(target_systems,shield_index,shield_damage);
       }
     }
-    // The DOS distance helper returns the float bits in EAX.
-    frame.velocity_or_range.random_sample = runtime_b81ec((float *)(ship + 0x12c),(float *)(*(int *)(ship + 0x548) + 0x12c));
-    frame.distance = (int)frame.velocity_or_range.shockwave_range;
-    frame.distance >>= 1;
-    frame.shield_damage = weapons_beam_damage(frame.distance,ship_total_power_percent(*(undefined4 *)(ship + 0x564)) << 6);
-    damage_shield_holding_at(frame.target_systems,frame.shield_index,frame.shield_damage);
-    damage_shield_holding_at(frame.target_systems,frame.shield_index,frame.shield_damage);
-    damage_shield_holding_at(frame.target_systems,frame.shield_index,frame.shield_damage);
+    scanner_92bc8(*(undefined4 *)(ship + 0x1c),"SHIP DESTROYED");
+    scanner_set_flag(*(undefined4 *)(ship + 0x1c));
   }
-  scanner_92bc8(*(undefined4 *)(ship + 0x1c),"SHIP DESTROYED");
-  scanner_set_flag(*(undefined4 *)(ship + 0x1c));
-  return;
 }
 
 /** Ship-removal notification passed to the AI event handler. */
@@ -1058,19 +997,6 @@ struct ExplosionRemovalEvent {
 };
 
 /** Per-update storage for timed fade, rotation, and the removal notification. */
-struct ExplosionUpdateFrame {
-  ExplosionRemovalEvent removal;
-  unsigned int sound_branch;  /**< Stack slot for the DOS sound dispatch. */
-  unsigned char sound_kind;
-  unsigned char reserved_1f[3];
-  unsigned int preserve_model;
-  int ship_role;
-  int rotation_step;
-  int fade_mesh;
-  ShipExplosionNode *node;
-  ShipExplosion *effect;
-  unsigned int piece;
-};
 
 extern float ship_explosion_step;                  /* DOS 0x210e00 */
 extern int ship_explosion_tick;                    /* DOS 0x159554 */
@@ -1080,82 +1006,85 @@ extern int ship_explosion_tick;                    /* DOS 0x159554 */
 void fx_update_ship_explosions(void)
 {
   void sound_cue_play(int cue, unsigned char channel);
-  ExplosionUpdateFrame frame;
+  FadeMaterial *fade_mesh;
+  ShipExplosionNode *node;
+  ShipExplosion *effect;
+  unsigned int piece;
 
-  frame.fade_mesh = 0;
-  frame.node = active_ship_explosions;
-  for (; frame.node != 0; frame.node = frame.node->next) {
-    while (1) {
-      frame.effect = frame.node->effect;
+  fade_mesh = 0;
+  node = active_ship_explosions;
+  for (; node != 0; node = node->next) {
+update_effect:
+      effect = node->effect;
       /* Move and rotate each fragment, then update its timed billboard. */
-      for (frame.piece = 0; frame.piece < 6; frame.piece++) {
-        frame.rotation_step = (int)((float)frame.effect->spin[frame.piece][0] * ship_explosion_step);
-        frame.effect->rotations[frame.piece][0] += frame.rotation_step;
-        frame.rotation_step = (int)((float)frame.effect->spin[frame.piece][1] * ship_explosion_step);
-        frame.effect->rotations[frame.piece][1] += frame.rotation_step;
-        frame.rotation_step = (int)((float)frame.effect->spin[frame.piece][2] * ship_explosion_step);
-        frame.effect->rotations[frame.piece][2] += frame.rotation_step;
-        frame.effect->positions[frame.piece][0] += ship_explosion_step * frame.effect->velocities[frame.piece][0];
-        frame.effect->positions[frame.piece][1] += ship_explosion_step * frame.effect->velocities[frame.piece][1];
-        frame.effect->positions[frame.piece][2] += ship_explosion_step * frame.effect->velocities[frame.piece][2];
-        runtime_bb658(&frame.effect->parts[frame.piece],frame.effect->positions[frame.piece] );
-        runtime_bb69c(&frame.effect->parts[frame.piece], frame.effect->rotations[frame.piece][0], frame.effect->rotations[frame.piece][1], frame.effect->rotations[frame.piece][2]);
+      for (piece = 0; piece < 6; piece++) {
+        effect->rotations[piece][0] += (int)((float)effect->spin[piece][0] * ship_explosion_step);
+        effect->rotations[piece][1] += (int)((float)effect->spin[piece][1] * ship_explosion_step);
+        effect->rotations[piece][2] += (int)((float)effect->spin[piece][2] * ship_explosion_step);
+        effect->positions[piece][0] += ship_explosion_step * effect->velocities[piece][0];
+        effect->positions[piece][1] += ship_explosion_step * effect->velocities[piece][1];
+        effect->positions[piece][2] += ship_explosion_step * effect->velocities[piece][2];
+        runtime_bb658(&effect->parts[piece],effect->positions[piece] );
+        runtime_bb69c(&effect->parts[piece], effect->rotations[piece][0], effect->rotations[piece][1], effect->rotations[piece][2]);
         if (g_ui_mode == 7) {
-          runtime_bb504(&frame.effect->parts[frame.piece]);
+          runtime_bb504(&effect->parts[piece]);
         }
-        if (frame.effect->billboards[frame.piece]->visible) {
-          if (frame.effect->billboards[frame.piece]->animation) {
-            if (!texture_cannot_play_null(frame.effect->billboards[frame.piece]->animation)) {
-              texture_tried_free_null(frame.effect->billboards[frame.piece]->animation);
-              frame.effect->billboards[frame.piece]->animation = 0;
+        if (effect->billboards[piece]->visible) {
+          if (effect->billboards[piece]->animation) {
+            if (!texture_cannot_play_null(effect->billboards[piece]->animation)) {
+              texture_tried_free_null(effect->billboards[piece]->animation);
+              effect->billboards[piece]->animation = 0;
             }
             else {
-              frame.effect->billboards[frame.piece]->position[0] = frame.effect->positions[frame.piece][0];
-              frame.effect->billboards[frame.piece]->position[1] = frame.effect->positions[frame.piece][1];
-              frame.effect->billboards[frame.piece]->position[2] = frame.effect->positions[frame.piece][2];
-              texture_8c45b(frame.effect->billboards[frame.piece]);
+              effect->billboards[piece]->position[0] = effect->positions[piece][0];
+              effect->billboards[piece]->position[1] = effect->positions[piece][1];
+              effect->billboards[piece]->position[2] = effect->positions[piece][2];
+              texture_8c45b(effect->billboards[piece]);
               if (g_ui_mode == 7) {
-                runtime_bb504(frame.effect->billboards[frame.piece]->model);
+                runtime_bb504(effect->billboards[piece]->model);
               }
             }
           }
         }
-        else if (frame.effect->billboards[frame.piece]->appear_tick < ship_explosion_tick) {
-          frame.effect->billboards[frame.piece]->visible = true;
+        else if (effect->billboards[piece]->appear_tick < ship_explosion_tick) {
+          effect->billboards[piece]->visible = true;
           audio_7515c(0x6e,0x48,(char)1);
         }
       }
-      if ((frame.effect->fade_tick < ship_explosion_tick)) {
-        frame.fade_mesh = *(int *)(*(int *)(frame.effect->parts[0].sprite + 8) + 0xc);
-        if ((frame.fade_mesh != 0)) {
-          for (frame.piece = 0; frame.piece < frame.effect->fade_count; frame.piece++) {
-            if (((frame.fade_mesh != 0) && (*(int *)(frame.fade_mesh + 4) < 0x3dde))) {
-              *(int *)(frame.fade_mesh + 4) = *(int *)(frame.fade_mesh + 4) + 0x222;
+      if ((effect->fade_tick < ship_explosion_tick)) {
+        fade_mesh = (FadeMaterial *)*(int *)(*(int *)(effect->parts[0].sprite + 8) + 0xc);
+        if ((fade_mesh != 0)) {
+          for (piece = 0; piece < effect->fade_count; piece++) {
+            if (((fade_mesh != 0) && (fade_mesh->level < 0x3dde))) {
+              fade_mesh->level += 0x222;
             }
             else {
-              *(undefined4 *)(frame.fade_mesh + 4) = 0x4000;
+              fade_mesh->level = 0x4000;
             }
-            frame.fade_mesh = frame.fade_mesh + 0x24;
+            fade_mesh++;
           }
         }
       }
       /* Retire parts once their effect expires, then notify targeting and AI. */
-      if (frame.effect->expire_tick >= ship_explosion_tick) break;
-      frame.ship_role = *(int *)(frame.effect->ship + 0x15) >> 0x18;
-      frame.preserve_model = geoload_type_has_several(frame.ship_role) & 0xff;
-      if (((frame.ship_role == 5) || (frame.ship_role == 4)) || (frame.ship_role == 8)) {
-        frame.ship_role = 5;
+      if (effect->expire_tick < ship_explosion_tick) {
+      unsigned int preserve_model;
+      int ship_role;
+
+      ship_role = *(int *)(effect->ship + 0x15) >> 0x18;
+      preserve_model = geoload_type_has_several(ship_role) & 0xff;
+      if (((ship_role == 5) || (ship_role == 4)) || (ship_role == 8)) {
+        ship_role = 5;
       }
-      for (frame.piece = 0; frame.piece < 6; frame.piece++) {
-        geoload_free_billboard(frame.effect->billboards[frame.piece],frame.preserve_model);
-        frame.effect->billboards[frame.piece] = 0;
-        if (frame.preserve_model == 0) {
-          *(undefined4 *)(*(int *)(frame.effect->parts[frame.piece].sprite + 8) + 0xc) = 0;
-          runtime_ba96c(*(undefined4 *)(frame.effect->parts[frame.piece].sprite + 8));
+      for (piece = 0; piece < 6; piece++) {
+        geoload_free_billboard(effect->billboards[piece],preserve_model);
+        effect->billboards[piece] = 0;
+        if (preserve_model == 0) {
+          *(undefined4 *)(*(int *)(effect->parts[piece].sprite + 8) + 0xc) = 0;
+          runtime_ba96c(*(undefined4 *)(effect->parts[piece].sprite + 8));
         }
-        sprite_free(frame.effect->parts[frame.piece].sprite,"..\\space\\fx.cpp",0x3a1);
+        sprite_free(effect->parts[piece].sprite,"..\\space\\fx.cpp",0x3a1);
       }
-      if (*(char **)&g_Combat_211380->field_0x4 == frame.effect->ship) {
+      if (*(char **)&g_Combat_211380->field_0x4 == effect->ship) {
         geoload_cycle_target(1);
       }
       if (*(int *)g_Combat_211380 == 1) {
@@ -1164,8 +1093,7 @@ void fx_update_ship_explosions(void)
         *(undefined4 *)(*(int *)(DAT_001896a4 + 0x98) + 0x34) = 0;
         g_flight_flag_c = 1;
       }
-      frame.sound_kind = frame.effect->ship[0x18];
-      switch(frame.sound_kind) {
+      switch (effect->ship[0x18]) {
       case 0:
         if (!!(g_ship_explosion_active)) {
           sound_cue_play(0x50,(unsigned char)1);
@@ -1173,8 +1101,6 @@ void fx_update_ship_explosions(void)
         break;
       case 1:
         sound_cue_play(0x54,(unsigned char)1);
-        break;
-      default:
         break;
       case 3:
       case 9:
@@ -1190,29 +1116,35 @@ void fx_update_ship_explosions(void)
         break;
       case 7:
         sound_cue_play(0x52,(unsigned char)1);
+        break;
+      default:
+        break;
       }
-      if ((*(int *)(frame.effect->ship + 0xcc) != 0) && (*(int *)(*(int *)(frame.effect->ship + 0xcc) + 0x44) != 0)) {
-        frame.removal.kind = 6;
-        frame.removal.ship = *(undefined4 *)(frame.effect->ship + 0xcc);
-        frame.removal.source = 0xffffffff;
-        frame.removal.value = 0;
-        frame.removal.target = 0xffffffff;
-        frame.removal.timer = 0xffffffff;
-        ai_76fb9(&frame.removal);
+      if ((*(int *)(effect->ship + 0xcc) != 0) && (*(int *)(*(int *)(effect->ship + 0xcc) + 0x44) != 0)) {
+        ExplosionRemovalEvent removal;
+
+        removal.kind = 6;
+        removal.ship = *(undefined4 *)(effect->ship + 0xcc);
+        removal.source = 0xffffffff;
+        removal.value = 0;
+        removal.target = 0xffffffff;
+        removal.timer = 0xffffffff;
+        ai_76fb9(&removal);
       }
-      geoload_instance_skipped(frame.effect->ship);
-      frame.effect->ship = 0;
-      if (frame.ship_role == 2) {
+      geoload_instance_skipped(effect->ship);
+      effect->ship = 0;
+      if (ship_role == 2) {
         sounds_fade(2,3);
         *(undefined4 *)&g_Combat_211380->field_0xc = 0;
         g_space_mode = 0x1fe;
         g_reactor_warning_active = 1;
       }
-      frame.node = frame.node->next;
-      active_ship_explosions = (ShipExplosionNode *)lists_remove(active_ship_explosions, frame.effect);
-      sprite_free(frame.effect,"..\\space\\fx.cpp",0x3f1);
-      if (frame.node == 0) return;
-    }
+      node = node->next;
+      active_ship_explosions = (ShipExplosionNode *)lists_remove(active_ship_explosions, effect);
+      sprite_free(effect,"..\\space\\fx.cpp",0x3f1);
+      if (node != 0) goto update_effect;
+      return;
+      }
   }
 }
 
@@ -1368,7 +1300,7 @@ void fx_7c834(void)
 
 /** @brief Steps a ship's multi-part animated sub-mesh (e.g., morphing/opening hull) forward or backward.
  *  @note [asm] DOS VA 0x7cb69, 505 bytes. */
-void fx_7cb69(int ship, undefined4 reverse)
+void fx_7cb69(int ship, char reverse)
 {
   int idx;
   int base;

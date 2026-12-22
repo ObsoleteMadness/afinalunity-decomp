@@ -11,7 +11,7 @@ import slots, scopes, permute as PM
 from permute import N, split, body
 from put_funcs import span
 R = slots.R; RX = scopes.RX
-STRUCT = {"AstroPoint": 12, "Vec3f": 12, "ScreenPoint": 4, "WinHandler": 12}
+STRUCT = {"AstroPoint": 12, "Vec3f": 12, "ScreenPoint": 4, "WinHandler": 20}
 SIZE = {"char": 1, "byte": 1, "bool": 1, "short": 2, "word": 2, "double": 8}
 def order(a):
     a = list(a); g = n = len(a); adj = 1

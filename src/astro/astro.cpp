@@ -4834,9 +4834,8 @@ void astro_build_space_boxes(void)
   int colour;
   ListNode *node;
   int *entry;
-  char unused_flag;
 
-  unused_flag = 0;
+  char unused_flag = 0;
   if (g_astro_screen.boxes) {
     delete[] g_astro_screen.boxes;
     g_astro_screen.boxes = 0;

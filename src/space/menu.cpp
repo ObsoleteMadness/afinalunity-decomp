@@ -15,6 +15,72 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+
+/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] Was Ghidra DAT_00105340 (DOS 0x105340). */
+#define g_screen_width (DAT_00105340)
+
+/** Framebuffer height in pixels. [asm] Was Ghidra DAT_00105344 (DOS 0x105344). */
+#define g_screen_height (DAT_00105344)
+
+/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra DAT_001896a4 (DOS 0x1896a4). */
+#define g_space_env_ptr (DAT_001896a4)
+
+/** Flag set to 1 in flight_combined_reactor_output. [inf] Was Ghidra DAT_00210e04 (DOS 0x210e04). */
+#define g_flight_flag_c (DAT_00210e04)
+
+/** Movie playback mode byte (0 = normal; other values select teaser/silent variants). [inf] Was Ghidra DAT_0018955b (DOS 0x18955b). */
+#define g_movie_mode (DAT_0018955b)
+
+/** Space effect mode passed to fx_7a025; 4 = none. [inf] Was Ghidra DAT_00210d5c (DOS 0x210d5c). */
+#define g_space_fx_mode (DAT_00210d5c)
+
+/** Set to 3 during space initialisation. [inf] Was Ghidra DAT_00210e18 (DOS 0x210e18). */
+#define g_space_init_mode (DAT_00210e18)
+
+/** Double threshold compared in menu_9677d. [inf] Was Ghidra DAT_000fd1a7 (DOS 0xfd1a7). */
+#define g_menu_threshold (DAT_000fd1a7)
+
+/** Float offset added to the parent's +0x12c value in menu_9677d. [inf] Was Ghidra DAT_000fd1af (DOS 0xfd1af). */
+#define g_menu_offset (DAT_000fd1af)
+
+/** Flag required (with Combat +4 set) before the space menu is drawn. [inf] Was Ghidra DAT_00167f91 (DOS 0x167f91). */
+#define g_space_menu_enabled (DAT_00167f91)
+
+/** Width of a menu icon; centred as (w >> 1) - 6. [inf] Was Ghidra DAT_0016839c (DOS 0x16839c). */
+#define g_menu_icon_w (DAT_0016839c)
+
+/** Height of a menu icon. [inf] Was Ghidra DAT_001683a0 (DOS 0x1683a0). */
+#define g_menu_icon_h (DAT_001683a0)
+
+/** Left of the menu layout rectangle. [inf] Was Ghidra DAT_0016838c (DOS 0x16838c). */
+#define g_menu_rect_x0 (DAT_0016838c)
+
+/** Right of the menu layout rectangle. [inf] Was Ghidra DAT_00168394 (DOS 0x168394). */
+#define g_menu_rect_x1 (DAT_00168394)
+
+/** Top of the menu layout rectangle. [inf] Was Ghidra DAT_00168390 (DOS 0x168390). */
+#define g_menu_rect_y0 (DAT_00168390)
+
+/** Bottom of the menu layout rectangle. [inf] Was Ghidra DAT_00168398 (DOS 0x168398). */
+#define g_menu_rect_y1 (DAT_00168398)
+
+/** Head of the linked list of current menu items. [inf] Was Ghidra DAT_002113cc (DOS 0x2113cc). */
+#define g_menu_items (DAT_002113cc)
+
+/** Menu entry list (lists_nth by scroll + index). [inf] Was Ghidra DAT_002113d0 (DOS 0x2113d0). */
+#define g_menu_list (DAT_002113d0)
+
+/** Scroll offset into g_menu_list. [inf] Was Ghidra DAT_002113d4 (DOS 0x2113d4). */
+#define g_menu_scroll (DAT_002113d4)
+
+/** Non-zero while an 'engage' command is pending. [inf] Was Ghidra DAT_002113c4 (DOS 0x2113c4). */
+#define g_menu_engage_pending (DAT_002113c4)
+
+/** Byte flag set when the menu needs redrawing. [inf] Was Ghidra DAT_00210d95 (DOS 0x210d95). */
+#define g_menu_dirty (DAT_00210d95)
+
+/** Selected menu item, 0xffffffff = none. [inf] Was Ghidra DAT_001680f0 (DOS 0x1680f0). */
+#define g_menu_selected (DAT_001680f0)
 void menu_96c73(int param_1,float param_2);
 void menu_971aa(void);
 
@@ -38,21 +104,21 @@ void menu_9677d(int param_1)
     *(int *)(param_1 + 0x7cc) = g_game_clock + 0x12;
     *(int *)(param_1 + 0x150) = *(int *)(param_1 + 0x150) + 0x10;
     local_14 = runtime_b81ec((float *)(param_1 + 300), (float *)(*(int *)&g_Combat_211380->field_0xc + 300));
-    if ((local_14 < (float)(*(double *)&DAT_000fd1a7))) {
+    if ((local_14 < (float)(*(double *)&g_menu_threshold))) {
       local_18 = *(int *)&g_Combat_211380->field_0xc;
       if ((*(int *)(local_18 + 0x24) == 0)) {
         sounds_set_channel_mode(2,2);
         movie_19dc1(0x13,local_28);
         movie_play(local_28);
-        if (!(DAT_0018955b)) {
+        if (!(g_movie_mode)) {
           runtime_c0a56(3);
         }
         ai_77265();
         cpputils_148f8();
-        awayteam_update_span_bounds(0,0,DAT_00105340 + -1,DAT_00105344 + -1);
-        DAT_00210e04 = 1;
+        awayteam_update_span_bounds(0,0,g_screen_width + -1,g_screen_height + -1);
+        g_flight_flag_c = 1;
         damage_unknown_ship_system(0,0x100e,1);
-        *(float *)(local_18 + 300) = *(float *)(param_1 + 300) + (*(float *)&DAT_000fd1af);
+        *(float *)(local_18 + 300) = *(float *)(param_1 + 300) + (*(float *)&g_menu_offset);
         *(undefined4 *)(local_18 + 0x130) = *(undefined4 *)(param_1 + 0x130);
         *(undefined4 *)(local_18 + 0x134) = *(undefined4 *)(param_1 + 0x134);
         *(undefined1 *)(local_18 + 0x1c4) = 0;
@@ -105,7 +171,7 @@ void menu_9694c(void)
   
   local_30 = 0;
   local_2c = 0;
-  if ((*(int *)&g_Combat_211380->field_0x4 != 0) && (!!(DAT_00167f91))) {
+  if ((*(int *)&g_Combat_211380->field_0x4 != 0) && (!!(g_space_menu_enabled))) {
     iVar1 = *(int *)&g_Combat_211380->field_0xc;
     local_3c = (float *)(iVar1 + 300);
     local_40 = (float *)((*(int *)&g_Combat_211380->field_0x4) + 300);
@@ -132,8 +198,8 @@ void menu_9694c(void)
     if (iVar1 < 0) {
       local_2c = 1;
     }
-    local_1c = (DAT_0016839c >> 1) + -6;
-    local_18 = (DAT_001683a0 >> 1) + -6;
+    local_1c = (g_menu_icon_w >> 1) + -6;
+    local_18 = (g_menu_icon_h >> 1) + -6;
     local_14 = 0;
     if ((0xa80 < local_38) || (local_38 < -0xa80)) {
       local_14 = 1;
@@ -189,10 +255,10 @@ void menu_9694c(void)
       else {
         local_98 = -local_18;
       }
-      local_24 = local_a0 + (DAT_0016838c + DAT_00168394 >> 1);
-      local_20 = local_98 + (DAT_00168390 + DAT_00168398 >> 1);
+      local_24 = local_a0 + (g_menu_rect_x0 + g_menu_rect_x1 >> 1);
+      local_20 = local_98 + (g_menu_rect_y0 + g_menu_rect_y1 >> 1);
       local_34 = iVar1;
-      awayteam_329bc(local_24,local_20,*(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + local_28 * 4));
+      awayteam_329bc(local_24,local_20,*(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + local_28 * 4));
     }
   }
   return;
@@ -230,8 +296,8 @@ int menu_96d18(int param_1)
 {
   int *local_14;
   
-  if (DAT_002113cc != 0) {
-    for (local_14 = (int *)(DAT_002113cc); local_14 != (int *)0x0; local_14 = (int *)local_14[2]) {
+  if (g_menu_items != 0) {
+    for (local_14 = (int *)(g_menu_items); local_14 != (int *)0x0; local_14 = (int *)local_14[2]) {
       if (*(int *)(*local_14 + 8) == param_1) {
         return *local_14;
       }
@@ -248,8 +314,8 @@ int menu_96d7d(int param_1)
 {
   int *local_14;
   
-  if (DAT_002113cc != 0) {
-    for (local_14 = (int *)(DAT_002113cc); local_14 != (int *)0x0; local_14 = (int *)local_14[2]) {
+  if (g_menu_items != 0) {
+    for (local_14 = (int *)(g_menu_items); local_14 != (int *)0x0; local_14 = (int *)local_14[2]) {
       if (*(int *)(*(int *)(*local_14 + 8) + 4) == param_1) {
         return *local_14;
       }
@@ -264,8 +330,8 @@ int menu_96de5(int param_1)
   int *local_18;
   int *local_14;
   
-  if (DAT_002113cc != 0) {
-    for (local_18 = (int *)(DAT_002113cc); local_18 != (int *)0x0; local_18 = (int *)local_18[2]) {
+  if (g_menu_items != 0) {
+    for (local_18 = (int *)(g_menu_items); local_18 != (int *)0x0; local_18 = (int *)local_18[2]) {
       for (local_14 = *(int **)(*local_18 + 0xc); local_14 != (int *)0x0;
           local_14 = (int *)local_14[2]) {
         if (*(int *)(*local_14 + 8) == param_1) {
@@ -302,7 +368,7 @@ void menu_96ea7(int param_1)
   iVar1 = menu_96d18(*(undefined4 *)(param_1 + 8));
   if (iVar1 != 0) {
     *(undefined4 *)(iVar1 + 4) = 0;
-    DAT_002113d4 = 0;
+    g_menu_scroll = 0;
     menu_971aa();
   }
   return;
@@ -341,8 +407,8 @@ void menu_96f8d(int param_1)
   int local_14;
   
   local_1c = (Menu *)0x0;
-  if (DAT_002113cc != 0) {
-    local_18 = (int *)(DAT_002113cc);
+  if (g_menu_items != 0) {
+    local_18 = (int *)(g_menu_items);
     while ((local_18 != (int *)0x0 && (local_1c == (Menu *)0x0))) {
       local_24 = *local_18;
       for (local_14 = *(int *)(local_24 + 0xc); local_14 != 0; local_14 = *(int *)(local_14 + 8)) {
@@ -376,7 +442,7 @@ void menu_9705a(undefined4 param_1)
   pMVar1->field0_0x0 = '\x02';
   pMVar1->field1_0x1 = '\0';
   pMVar1->field2_0x2 = 0;
-  DAT_002113cc = (undefined4)((Menu *)lists_append(DAT_002113cc,pMVar1));
+  g_menu_items = (undefined4)((Menu *)lists_append(g_menu_items,pMVar1));
   g_Menu_2113c8 = pMVar1;
   menu_971aa();
   return;
@@ -391,8 +457,8 @@ void menu_970d5(int param_1)
   Menu *local_18;
   Menu *local_14;
   
-  if (DAT_002113cc != 0) {
-    for (local_14 = (Menu *)(DAT_002113cc); local_14 != (Menu *)0x0;
+  if (g_menu_items != 0) {
+    for (local_14 = (Menu *)(g_menu_items); local_14 != (Menu *)0x0;
         local_14 = *(Menu **)((int)&local_14->field5_0x6 + 2)) {
       if (param_1 == *(int *)(*(int *)((int)&(*(Menu **)local_14)->field5_0x6 + 2) + 4)) {
         local_18 = *(Menu **)local_14;
@@ -400,12 +466,12 @@ void menu_970d5(int param_1)
       }
     }
     if (local_18 != (Menu *)0x0) {
-      DAT_002113cc = (undefined4)((Menu *)lists_find_prev(DAT_002113cc,local_18));
+      g_menu_items = (undefined4)((Menu *)lists_find_prev(g_menu_items,local_18));
       lists_for_each((Menu *)local_18->field7_0xc,sprite_free);
       sprite_free(local_18,"..\\space\\menu.cpp",0x1ab);
     }
     if (g_Menu_2113c8 == local_18) {
-      for (local_14 = (Menu *)(DAT_002113cc); local_14 != (Menu *)0x0;
+      for (local_14 = (Menu *)(g_menu_items); local_14 != (Menu *)0x0;
           local_14 = *(Menu **)((int)&local_14->field5_0x6 + 2)) {
         g_Menu_2113c8 = *(Menu **)local_14;
       }
@@ -425,16 +491,16 @@ void menu_971aa(void)
   int *local_18;
   undefined4 *local_14;
   
-  lists_for_each(DAT_002113d0,0);
-  DAT_002113d0 = (undefined4)((Menu *)0x0);
-  if (DAT_002113cc != 0) {
-    for (local_18 = (int *)(DAT_002113cc); local_18 != (int *)0x0; local_18 = (int *)local_18[2]) {
+  lists_for_each(g_menu_list,0);
+  g_menu_list = (undefined4)((Menu *)0x0);
+  if (g_menu_items != 0) {
+    for (local_18 = (int *)(g_menu_items); local_18 != (int *)0x0; local_18 = (int *)local_18[2]) {
       iVar1 = *local_18;
-      DAT_002113d0 = (undefined4)((Menu *)lists_append(DAT_002113d0,iVar1));
+      g_menu_list = (undefined4)((Menu *)lists_append(g_menu_list,iVar1));
       if (*(int *)(iVar1 + 4) != 0) {
         for (local_14 = *(undefined4 **)(iVar1 + 0xc); local_14 != (undefined4 *)0x0;
             local_14 = (undefined4 *)local_14[2]) {
-          DAT_002113d0 = (undefined4)((Menu *)lists_append(DAT_002113d0,*local_14));
+          g_menu_list = (undefined4)((Menu *)lists_append(g_menu_list,*local_14));
         }
       }
     }
@@ -468,33 +534,33 @@ void menu_unknown_menu_item(void)
         menu_96d7d(0);
         menu_96de5(local_20);
       }
-      if (((DAT_00210e18 == 4) && (g_ui_mode == 7)) && (local_28 != 0)) {
+      if (((g_space_init_mode == 4) && (g_ui_mode == 7)) && (local_28 != 0)) {
         awayteam_31649(local_28);
       }
       return;
     }
-    local_2c = *(int *)(*(int *)(DAT_001896a4 + 0x58) + (local_34 + 0x1e) * 0x54 + 0x20);
-    local_30 = (int *)lists_nth(DAT_002113d0,local_34 + DAT_002113d4);
+    local_2c = *(int *)(*(int *)(g_space_env_ptr + 0x58) + (local_34 + 0x1e) * 0x54 + 0x20);
+    local_30 = (int *)lists_nth(g_menu_list,local_34 + g_menu_scroll);
     if (((local_30 != (int *)0x0) && (local_2c != 0))) {
       local_24 = (uint *)*local_30;
       local_38 = *local_24;
       if (local_38 == 0) {
-LAB_000973db:
+menu_wait_state_loop:
         mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n","Unknown menu item type!","..\\space\\menu.cpp" ,0x228);
       }
       else if (local_38 >= 2) {
-        if (local_38 != 2) goto LAB_000973db;
+        if (local_38 != 2) goto menu_wait_state_loop;
         local_1c = local_24[2];
         local_18 = *(int *)(local_1c + 0xc);
         local_14 = local_1c + 0x10;
         *(undefined4 *)(local_2c + 0x48) = 0;
         if (local_24[1] != 0) {
-          *(undefined4 *)(local_2c + 0x38) = *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x1b0);
-          *(undefined4 *)(local_2c + 0x3c) = *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x1ac);
+          *(undefined4 *)(local_2c + 0x38) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1b0);
+          *(undefined4 *)(local_2c + 0x3c) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1ac);
         }
         else {
-          *(undefined4 *)(local_2c + 0x38) = *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x1b8);
-          *(undefined4 *)(local_2c + 0x3c) = *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x1b4);
+          *(undefined4 *)(local_2c + 0x38) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1b8);
+          *(undefined4 *)(local_2c + 0x3c) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1b4);
         }
         *(undefined4 *)(local_2c + 0x44) = 0xffffffff;
       }
@@ -503,8 +569,8 @@ LAB_000973db:
         local_18 = *(int *)(local_20 + 0xc);
         local_14 = local_20 + 0x10;
         *(undefined4 *)(local_2c + 0x48) = 1;
-        *(undefined4 *)(local_2c + 0x38) = *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x1c0);
-        *(undefined4 *)(local_2c + 0x3c) = *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x1bc);
+        *(undefined4 *)(local_2c + 0x38) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1c0);
+        *(undefined4 *)(local_2c + 0x3c) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1bc);
         *(uint *)(local_2c + 0x44) = local_34;
       }
       if (local_18 >= 1) {
@@ -512,21 +578,21 @@ LAB_000973db:
         *(uint **)(local_2c + 0x40) = local_24;
       }
       else {
-        *(undefined4 *)(local_2c + 0x38) = *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x1c0);
-        *(undefined4 *)(local_2c + 0x3c) = *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x1bc);
+        *(undefined4 *)(local_2c + 0x38) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1c0);
+        *(undefined4 *)(local_2c + 0x3c) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1bc);
         *(undefined4 *)(local_2c + 0x4c) = 0;
         *(undefined4 *)(local_2c + 0x40) = 0;
       }
     }
     else {
       if (local_2c != 0) {
-        *(undefined4 *)(local_2c + 0x38) = *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x1c0);
-        *(undefined4 *)(local_2c + 0x3c) = *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x1bc);
+        *(undefined4 *)(local_2c + 0x38) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1c0);
+        *(undefined4 *)(local_2c + 0x3c) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1bc);
         *(undefined4 *)(local_2c + 0x4c) = 0;
         *(undefined4 *)(local_2c + 0x40) = 0;
       }
     }
-    if ((DAT_00210e18 == 4) && (g_ui_mode == 7)) {
+    if ((g_space_init_mode == 4) && (g_ui_mode == 7)) {
       awayteam_31649(local_2c);
     }
     if (*(signed char *)(local_2c + 1) != (signed char)'\0') {
@@ -547,16 +613,16 @@ void exit_engage_command(undefined4 cmd)
 
   switch (cmd) {
   case 0:
-    if (DAT_002113c4 != 0)
+    if (g_menu_engage_pending != 0)
       break;
-    engage_button = MENU_I(MENU_I(DAT_001896a4, 0x58), 0xcec);
-    if (DAT_00210e18 == 4 && g_ui_mode == 7) {
+    engage_button = MENU_I(MENU_I(g_space_env_ptr, 0x58), 0xcec);
+    if (g_space_init_mode == 4 && g_ui_mode == 7) {
       awayteam_329bc((MENU_I(engage_button, 0x18) >> 1) + MENU_I(engage_button, 8), (MENU_I(engage_button, 0x1c) >> 1) + MENU_I(engage_button, 0xc), MENU_I(engage_button, 0x38));
       awayteam_update_span_bounds(MENU_I(engage_button, 8), MENU_I(engage_button, 0xc) + -1, MENU_I(engage_button, 0x10), MENU_I(engage_button, 0x14));
     }
     MENU_B(engage_button, 1) = 0;
     MENU_B(*(int *)&g_Combat_211380->field_0xc, 0x554) = 0;
-    if (DAT_002113c4 == 0) {
+    if (g_menu_engage_pending == 0) {
       if (MENU_I(*(int *)&g_Combat_211380->field_0xc, 0x550) != 0) {
         tactics_7e149(MENU_I(*(int *)&g_Combat_211380->field_0xc, 0x550));
       }
@@ -566,31 +632,31 @@ void exit_engage_command(undefined4 cmd)
     MENU_I(*(int *)&g_Combat_211380->field_0xc, 0x168) = 0;
     break;
   case 1:
-    if (DAT_002113c4 != 0)
+    if (g_menu_engage_pending != 0)
       break;
-    engage_button = MENU_I(MENU_I(DAT_001896a4, 0x58), 0xcec);
-    if (DAT_00210e18 == 4 && g_ui_mode == 7) {
+    engage_button = MENU_I(MENU_I(g_space_env_ptr, 0x58), 0xcec);
+    if (g_space_init_mode == 4 && g_ui_mode == 7) {
       awayteam_329bc((MENU_I(engage_button, 0x18) >> 1) + MENU_I(engage_button, 8), (MENU_I(engage_button, 0x1c) >> 1) + MENU_I(engage_button, 0xc), MENU_I(engage_button, 0x3c));
       awayteam_update_span_bounds(MENU_I(engage_button, 8), MENU_I(engage_button, 0xc) + -1, MENU_I(engage_button, 0x10), MENU_I(engage_button, 0x14));
     }
     MENU_B(engage_button, 1) = 1;
     MENU_B(*(int *)&g_Combat_211380->field_0xc, 0x554) = 1;
-    if (DAT_002113c4 == 0) {
+    if (g_menu_engage_pending == 0) {
       if (MENU_I(*(int *)&g_Combat_211380->field_0xc, 0x550) != 0) {
         tactics_7e149(MENU_I(*(int *)&g_Combat_211380->field_0xc, 0x550));
       }
     }
     break;
   case 2:
-    DAT_002113c4 = 1;
+    g_menu_engage_pending = 1;
     break;
   case 3:
-    if (*(char *)&DAT_00210d95 != '\0') {
-      if (DAT_00210d5c == 4) {
+    if (*(char *)&g_menu_dirty != '\0') {
+      if (g_space_fx_mode == 4) {
         tactics_7d55e(MENU_I(*(int *)&g_Combat_211380->field_0xc, 0x550));
       }
     }
-    DAT_002113c4 = 0;
+    g_menu_engage_pending = 0;
     break;
   default:
     mono_print("ERROR: Unknown engage command (%d?).\n", cmd);
@@ -613,7 +679,7 @@ void exit_reset(void)
   unsigned i;
 
   for (i = 0; i < 7; i++) {
-    button = ((SpaceMenuSlot *)MENU_I(DAT_001896a4, 0x58))[i + 0x1e].button;
+    button = ((SpaceMenuSlot *)MENU_I(g_space_env_ptr, 0x58))[i + 0x1e].button;
     MENU_I(button, 4) = 0;
     MENU_I(button, 0x44) = 0xffffffff;
     MENU_B(button, 1) = 0;
@@ -621,19 +687,19 @@ void exit_reset(void)
     MENU_I(button, 0x4c) = 0;
     MENU_I(button, 0x48) = 0xffffffff;
   }
-  if (DAT_002113cc != 0 && DAT_002113d0 != 0) {
-    for (node = (void *)DAT_002113cc; node != 0; node = (void *)MENU_I(node, 8)) {
+  if (g_menu_items != 0 && g_menu_list != 0) {
+    for (node = (void *)g_menu_items; node != 0; node = (void *)MENU_I(node, 8)) {
       rec = (int *)*(int *)node;
       *rec = 0;
       rec[1] = 0;
       lists_for_each((Menu *)rec[3], sprite_free);
       rec[3] = 0;
     }
-    lists_for_each((Menu *)DAT_002113cc, sprite_free);
-    DAT_002113cc = 0;
-    DAT_002113d0 = 0;
-    DAT_001680f0 = 0xffffffff;
-    DAT_002113d4 = 0;
+    lists_for_each((Menu *)g_menu_items, sprite_free);
+    g_menu_items = 0;
+    g_menu_list = 0;
+    g_menu_selected = 0xffffffff;
+    g_menu_scroll = 0;
     g_Menu_2113c8 = 0;
   }
 }

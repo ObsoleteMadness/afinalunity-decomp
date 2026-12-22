@@ -104,6 +104,7 @@ void tactics_cannot_dettach_tactic(int param_1)
   return;
 }
 
+/** Ghidra artifact, not a real global: absolute low-memory addresses 4 and 8 used by tactics_cannot_dettach_tactic (the decompile lost a base pointer, probably this+4 / this+8). DOS 0x4 / 0x8. */
 extern undefined4 DAT_00000004;
 extern undefined4 DAT_00000008;
 /** Load a tactic script file: a 0x70-byte SCRIPT (size +0, base +4, end +8, current +0xc, kernel page +0x14, cached flag

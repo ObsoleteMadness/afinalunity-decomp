@@ -9,6 +9,174 @@
 #include "fvd_codec.h"
 #include "fvf_video.h"
 
+/** Sound volume setting (read by adminmnu_get_dat_102ac4 / shiploop_get_dat_102ac4). Lives in the INI/options data area. [asm] Was Ghidra DAT_00102ac4 (DOS 0x102ac4). */
+#define g_sound_volume (DAT_00102ac4)
+
+/** Non-zero to blit through the VBE path. [inf] Was Ghidra DAT_00189748 (DOS 0x189748). */
+#define g_use_vbe_blit (DAT_00189748)
+
+/** Word whose high byte (at +2) selects the title screen variant. [inf] Was Ghidra DAT_00189554 (DOS 0x189554). */
+#define g_admin_title_param (DAT_00189554)
+
+/** Copy of g_sound_driver_handle kept by sounds_21cf0. [inf] Was Ghidra DAT_0020ef34 (DOS 0x20ef34). */
+#define g_sound_driver_handle_copy (DAT_0020ef34)
+
+/** Sound driver/card id (8 and above = streaming-capable). [inf] Was Ghidra DAT_0018eec8 (DOS 0x18eec8). */
+#define g_sound_driver_id (DAT_0018eec8)
+
+/** Frames played so far (incremented per frame). [inf] Was Ghidra DAT_00102cec (DOS 0x102cec). */
+#define g_fvf_frame_count (DAT_00102cec)
+
+/** Audio ring size in bytes (doubled for stereo). [inf] Was Ghidra DAT_00189740 (DOS 0x189740). */
+#define g_fvf_audio_ring_bytes (DAT_00189740)
+
+/** Non-zero when the movie audio is stereo. [inf] Was Ghidra DAT_00189744 (DOS 0x189744). */
+#define g_fvf_audio_stereo (DAT_00189744)
+
+/** Divisor converting audio bytes to frames. [inf] Was Ghidra DAT_0018974c (DOS 0x18974c). */
+#define g_fvf_audio_rate_div (DAT_0018974c)
+
+/** Audio state; AudioReady when the stream is set up. [inf] Was Ghidra DAT_00189754 (DOS 0x189754). */
+#define g_fvf_audio_state (DAT_00189754)
+
+/** Audio samples played. [inf] Was Ghidra DAT_00189794 (DOS 0x189794). */
+#define g_fvf_audio_played (DAT_00189794)
+
+/** Pointer to the video chunk of the current frame. [inf] Was Ghidra DAT_00189758 (DOS 0x189758). */
+#define g_fvf_video_chunk (DAT_00189758)
+
+/** Game clock when playback started. [inf] Was Ghidra DAT_00189790 (DOS 0x189790). */
+#define g_fvf_start_clock (DAT_00189790)
+
+/** Non-zero while playback is paused. [inf] Was Ghidra DAT_00189798 (DOS 0x189798). */
+#define g_fvf_paused (DAT_00189798)
+
+/** Non-zero when auxiliary chunks are processed. [inf] Was Ghidra DAT_001897a0 (DOS 0x1897a0). */
+#define g_fvf_aux_enabled (DAT_001897a0)
+
+/** Result of FvdProcessVideoFrame. [inf] Was Ghidra DAT_00189750 (DOS 0x189750). */
+#define g_fvf_video_result (DAT_00189750)
+
+/** Non-zero once audio output has started. [inf] Was Ghidra DAT_0018979c (DOS 0x18979c). */
+#define g_fvf_audio_started (DAT_0018979c)
+
+/** Non-zero to skip blitting the frame. [inf] Was Ghidra DAT_0018975c (DOS 0x18975c). */
+#define g_fvf_skip_blit (DAT_0018975c)
+
+/** Audio low-water mark (samples - 0x800). [inf] Was Ghidra DAT_00189796 (DOS 0x189796). */
+#define g_fvf_audio_low_water (DAT_00189796)
+
+/** Audio flag set by fvfaudio_172bc/172e8. [inf] Was Ghidra DAT_0018979e (DOS 0x18979e). */
+#define g_fvf_audio_flag (DAT_0018979e)
+
+/** Pointer to the auxiliary chunk of the current frame. [inf] Was Ghidra DAT_00189764 (DOS 0x189764). */
+#define g_fvf_aux_chunk (DAT_00189764)
+
+/** Allocated audio ring buffer ("audio_hook"). [inf] Was Ghidra DAT_001897a8 (DOS 0x1897a8). */
+#define g_fvf_audio_hook_buf (DAT_001897a8)
+
+/** Audio ring write position. [inf] Was Ghidra DAT_001897ac (DOS 0x1897ac). */
+#define g_fvf_audio_write_pos (DAT_001897ac)
+
+/** Audio ring read position. [inf] Was Ghidra DAT_001897b0 (DOS 0x1897b0). */
+#define g_fvf_audio_read_pos (DAT_001897b0)
+
+/** Audio ring size in samples. [inf] Was Ghidra DAT_001897b4 (DOS 0x1897b4). */
+#define g_fvf_audio_ring_samples (DAT_001897b4)
+
+/** Movie audio sample (MovieAudioSample). [inf] Was Ghidra DAT_001897b8 (DOS 0x1897b8). */
+#define g_fvf_audio_sample (DAT_001897b8)
+
+/** Audio stream handle. [inf] Was Ghidra DAT_001897bc (DOS 0x1897bc). */
+#define g_fvf_audio_handle (DAT_001897bc)
+
+/** Audio data selector result of runtime_b37ac. [inf] Was Ghidra DAT_001897c0 (DOS 0x1897c0). */
+#define g_fvf_audio_selector (DAT_001897c0)
+
+/** Audio fill level. [inf] Was Ghidra DAT_001897c4 (DOS 0x1897c4). */
+#define g_fvf_audio_fill (DAT_001897c4)
+
+/** Bytes in the chunk following the current one. [inf] Was Ghidra DAT_001897c8 (DOS 0x1897c8). */
+#define g_fvf_following_bytes (DAT_001897c8)
+
+/** Read offset when a chunk continues. [inf] Was Ghidra DAT_001897cc (DOS 0x1897cc). */
+#define g_fvf_read_offset (DAT_001897cc)
+
+/** Bytes read for the current chunk. [inf] Was Ghidra DAT_001897d0 (DOS 0x1897d0). */
+#define g_fvf_read_bytes (DAT_001897d0)
+
+/** Non-zero when the read continues a previous chunk. [inf] Was Ghidra DAT_001897d4 (DOS 0x1897d4). */
+#define g_fvf_continuing (DAT_001897d4)
+
+/** Frame header flags (cleared per frame). [inf] Was Ghidra DAT_00189774 (DOS 0x189774). */
+#define g_fvf_hdr_flags (DAT_00189774)
+
+/** Frame header width. [inf] Was Ghidra DAT_00189770 (DOS 0x189770). */
+#define g_fvf_hdr_width (DAT_00189770)
+
+/** Frame header height. [inf] Was Ghidra DAT_00189772 (DOS 0x189772). */
+#define g_fvf_hdr_height (DAT_00189772)
+
+/** Frame header extra field. [inf] Was Ghidra DAT_00189780 (DOS 0x189780). */
+#define g_fvf_hdr_extra (DAT_00189780)
+
+/** Frame header word 8. [inf] Was Ghidra DAT_0018977e (DOS 0x18977e). */
+#define g_fvf_hdr_field_8 (DAT_0018977e)
+
+/** Audio request mode dword (set to 2). [inf] Was Ghidra DAT_00102d04 (DOS 0x102d04). */
+#define g_fvf_audio_req_mode (DAT_00102d04)
+
+/** Audio request flags dword. [inf] Was Ghidra DAT_00102d1c (DOS 0x102d1c). */
+#define g_fvf_audio_req_flags (DAT_00102d1c)
+
+/** Audio request record passed to fvfaudio_1707c. [inf] Was Ghidra DAT_00102cf4 (DOS 0x102cf4). */
+#define g_fvf_audio_request (DAT_00102cf4)
+
+/** DPMI register block A (0x78 bytes) for awayteam_dpmi_int31. [inf] Was Ghidra DAT_00102cf0 (DOS 0x102cf0). */
+#define g_fvf_dpmi_regs_a (DAT_00102cf0)
+
+/** DPMI register block B (0x9c bytes). [inf] Was Ghidra DAT_0018973c (DOS 0x18973c). */
+#define g_fvf_dpmi_regs_b (DAT_0018973c)
+
+/** Word flag cleared by fvf_open. [inf] Was Ghidra DAT_0018979a (DOS 0x18979a). */
+#define g_fvf_flag_9a (DAT_0018979a)
+
+/** Pointer to the FvfVideoParams passed to fvf_open. [inf] Was Ghidra DAT_00189784 (DOS 0x189784). */
+#define g_fvf_params_ptr (DAT_00189784)
+
+/** Option byte copied from g_fvf_state+0x22e. [inf] Was Ghidra DAT_00189768 (DOS 0x189768). */
+#define g_fvf_state_opt (DAT_00189768)
+
+/** Default palette data used when none is supplied. [inf] Was Ghidra DAT_00102cbc (DOS 0x102cbc). */
+#define g_fvf_default_palette (DAT_00102cbc)
+
+/** Option flags from the FVF params. [inf] Was Ghidra DAT_0018976e (DOS 0x18976e). */
+#define g_fvf_option_flags (DAT_0018976e)
+
+/** Option byte copied from the movie header +0x230. [inf] Was Ghidra DAT_00189769 (DOS 0x189769). */
+#define g_fvf_movie_opt (DAT_00189769)
+
+/** Destination X. [inf] Was Ghidra DAT_00189760 (DOS 0x189760). */
+#define g_fvf_x (DAT_00189760)
+
+/** Destination Y. [inf] Was Ghidra DAT_00189762 (DOS 0x189762). */
+#define g_fvf_y (DAT_00189762)
+
+/** Source width from the movie header. [inf] Was Ghidra DAT_0018976a (DOS 0x18976a). */
+#define g_fvf_src_w (DAT_0018976a)
+
+/** Source height from the movie header. [inf] Was Ghidra DAT_0018976c (DOS 0x18976c). */
+#define g_fvf_src_h (DAT_0018976c)
+
+/** Movie header byte (+0x249). [inf] Was Ghidra DAT_00189778 (DOS 0x189778). */
+#define g_fvf_misc_a (DAT_00189778)
+
+/** Movie header byte (+0x248). [inf] Was Ghidra DAT_00189777 (DOS 0x189777). */
+#define g_fvf_misc_b (DAT_00189777)
+
+/** Byte initialised to 0xbf. [inf] Was Ghidra DAT_00189776 (DOS 0x189776). */
+#define g_fvf_misc_c (DAT_00189776)
+
 #if defined(PLATFORM_DOS)
 
 #pragma inline_depth(0)
@@ -99,24 +267,24 @@ typedef char CheckAudioFlags[offsetof(MovieAudioSample, flags) == 0x29 ? 1 : -1]
 /** [asm] 0x16fb4. Allocate and lock the DOS audio ring before HMI starts reading it. */
 undefined4 fvfaudio_16fb4(void)
 {
-    MovieAudioSample *sample = (MovieAudioSample *)DAT_001897b8;
+    MovieAudioSample *sample = (MovieAudioSample *)g_fvf_audio_sample;
     if (!sample)
         return 1;
     sample->dataSelector = 0;
     sample->data = 0;
-    DAT_00189740 = DAT_00189744 ? AudioRingSamples * 2 : AudioRingSamples;
-    DAT_001897a8 = (dword)sprite_alloc(DAT_00189740, "audio_hook", "..\\lib\\fvfaudio.cpp", 0x1c6);
-    if (!DAT_001897a8)
+    g_fvf_audio_ring_bytes = g_fvf_audio_stereo ? AudioRingSamples * 2 : AudioRingSamples;
+    g_fvf_audio_hook_buf = (dword)sprite_alloc(g_fvf_audio_ring_bytes, "audio_hook", "..\\lib\\fvfaudio.cpp", 0x1c6);
+    if (!g_fvf_audio_hook_buf)
         return 1;
-    awayteam_359be(DAT_001897a8, DAT_00189740);
-    DAT_001897c4 = 0;
+    awayteam_359be(g_fvf_audio_hook_buf, g_fvf_audio_ring_bytes);
+    g_fvf_audio_fill = 0;
     sample->bytes = AudioBlockSamples;
     sample->callbackOffset = (dword)fvfaudio_177bc;
-    DAT_001897b0 = 0;
+    g_fvf_audio_read_pos = 0;
     sample->dataSelector = dos_audio_data_selector();
-    DAT_001897ac = 0;
-    sample->data = (byte *)DAT_001897a8;
-    DAT_001897b4 = AudioRingSamples;
+    g_fvf_audio_write_pos = 0;
+    sample->data = (byte *)g_fvf_audio_hook_buf;
+    g_fvf_audio_ring_samples = AudioRingSamples;
     sample->callbackSelector = dos_audio_code_selector();
     return 0;
 }
@@ -128,65 +296,65 @@ void fvfaudio_16cec(Menu *handle)
     MovieChunk *next = movie->writer->next;
     if (next->state != ChunkFree)
         return;
-    bool continuing = DAT_001897d4 != 0;
+    bool continuing = g_fvf_continuing != 0;
     if (!continuing) {
-        DAT_001897c8 = movie->writer->buffer->followingChunkBytes;
-        if (!DAT_001897c8 || DAT_001897c8 > MaxChunkBytes) {
+        g_fvf_following_bytes = movie->writer->buffer->followingChunkBytes;
+        if (!g_fvf_following_bytes || g_fvf_following_bytes > MaxChunkBytes) {
             next->state = ChunkEnd;
             return;
         }
     }
 
-    dword offset = continuing ? DAT_001897cc : 0;
-    dword bytes = DAT_001897c8 - offset;
+    dword offset = continuing ? g_fvf_read_offset : 0;
+    dword bytes = g_fvf_following_bytes - offset;
     if (bytes > ReadBlockBytes)
         bytes = ReadBlockBytes;
-    DAT_001897d0 = bytes;
+    g_fvf_read_bytes = bytes;
     if (bytes && resmgr_216d2(movie->file, (dword)next->buffer + offset, bytes) != bytes) {
         next->state = ChunkEnd;
-        DAT_001897d4 = 0;
+        g_fvf_continuing = 0;
         return;
     }
-    DAT_001897cc = offset + bytes;
-    if (continuing && DAT_001897cc == DAT_001897c8) {
+    g_fvf_read_offset = offset + bytes;
+    if (continuing && g_fvf_read_offset == g_fvf_following_bytes) {
         next->state = ChunkReady;
         next->frame = (FrameHeader *)((byte *)next->buffer + ChunkHeaderBytes);
         movie->writer = next;
-        DAT_001897d4 = 0;
+        g_fvf_continuing = 0;
     } else {
-        DAT_001897d4 = 1;
+        g_fvf_continuing = 1;
     }
 }
 
 /** [asm] 0x17110. Start the movie's HMI sample using a protected-mode selector. */
 void fvfaudio_17110(void)
 {
-    if (DAT_001897a8) {
-        MovieAudioSample *sample = (MovieAudioSample *)DAT_001897b8;
-        sample->volume = DAT_00102ac4;
+    if (g_fvf_audio_hook_buf) {
+        MovieAudioSample *sample = (MovieAudioSample *)g_fvf_audio_sample;
+        sample->volume = g_sound_volume;
         sample->flags |= 1;
-        DAT_001897c0 = runtime_b37ac(DAT_001897bc, sample, dos_audio_data_selector());
-        ++DAT_001897c4;
+        g_fvf_audio_selector = runtime_b37ac(g_fvf_audio_handle, sample, dos_audio_data_selector());
+        ++g_fvf_audio_fill;
     }
 }
 
 /** [asm] 0x172bc. Start immediately unless the first decoded frame is pending. */
 void fvfaudio_172bc(void)
 {
-    if (!DAT_0018979c) {
-        *(word *)&DAT_0018979e = 1;
+    if (!g_fvf_audio_started) {
+        *(word *)&g_fvf_audio_flag = 1;
         return;
     }
-    if (!DAT_00189798)
+    if (!g_fvf_paused)
         fvfaudio_17110();
-    *(word *)&DAT_0018979e = 0;
+    *(word *)&g_fvf_audio_flag = 0;
 }
 
 /** [asm] 0x172e8. Request stop and delegate active playback cleanup. */
 void fvfaudio_172e8(void)
 {
-    *(word *)&DAT_0018979e = 1;
-    if (DAT_0018979c)
+    *(word *)&g_fvf_audio_flag = 1;
+    if (g_fvf_audio_started)
         fvfaudio_171e4();
 }
 
@@ -222,56 +390,56 @@ void fvfaudio_17698(void)
     FrameHeader *frame = (FrameHeader *)fvfaudio_1737c((int *)&movie->reader);
     if (!frame)
         return;
-    ++DAT_00102cec;
-    DAT_00189758 = (dword)frame + frame->videoOffset;
-    *(dword *)&DAT_00189764 = frame->auxiliaryOffset && DAT_001897a0 ? (dword)frame + frame->auxiliaryOffset : 0;
+    ++g_fvf_frame_count;
+    g_fvf_video_chunk = (dword)frame + frame->videoOffset;
+    *(dword *)&g_fvf_aux_chunk = frame->auxiliaryOffset && g_fvf_aux_enabled ? (dword)frame + frame->auxiliaryOffset : 0;
     DAT_00189788 = frame->audioOffset ? (dword)frame + frame->audioOffset : 0;
-    if (DAT_00189754 != AudioReady || !DAT_00189788)
+    if (g_fvf_audio_state != AudioReady || !DAT_00189788)
         return;
 
     dword *audio = (dword *)DAT_00189788;
-    if (DAT_00189794 < *audio) {
-        DAT_00189794 = (word)(*audio + 0x800);
-        *(word *)&DAT_00189796 = (word)(*audio - 0x800);
-        if (DAT_00189794 > 0xa800) {
+    if (g_fvf_audio_played < *audio) {
+        g_fvf_audio_played = (word)(*audio + 0x800);
+        *(word *)&g_fvf_audio_low_water = (word)(*audio - 0x800);
+        if (g_fvf_audio_played > 0xa800) {
             *audio = 0x9800;
-            DAT_00189794 = 0xa800;
-            *(word *)&DAT_00189796 = 0x9800;
+            g_fvf_audio_played = 0xa800;
+            *(word *)&g_fvf_audio_low_water = 0x9800;
         }
     }
-    if (DAT_001897b4 >= *audio)
+    if (g_fvf_audio_ring_samples >= *audio)
         fvf_queue_pcm((word)*audio, (char *)(audio + 1));
-    else if (DAT_001897c4)
-        DAT_00189754 = AudioWaitingForSpace;
+    else if (g_fvf_audio_fill)
+        g_fvf_audio_state = AudioWaitingForSpace;
 }
 
 /** [asm] 0x177bc. HMI calls this far callback after consuming one audio block. */
 void __far fvfaudio_177bc(void)
 {
-    MovieAudioSample *sample = (MovieAudioSample *)DAT_001897b8;
-    ++DAT_001897c4;
-    unsigned stride = DAT_00189744 ? 2 : 1;
+    MovieAudioSample *sample = (MovieAudioSample *)g_fvf_audio_sample;
+    ++g_fvf_audio_fill;
+    unsigned stride = g_fvf_audio_stereo ? 2 : 1;
     int consumed = sample->bytes / stride;
-    DAT_001897b4 += consumed;
-    int available = AudioRingSamples - DAT_001897b4;
+    g_fvf_audio_ring_samples += consumed;
+    int available = AudioRingSamples - g_fvf_audio_ring_samples;
     if (available > 0) {
-        DAT_001897ac += consumed;
-        if (DAT_001897ac >= AudioRingSamples)
-            DAT_001897ac = 0;
-        int next = AudioRingSamples - DAT_001897ac;
+        g_fvf_audio_write_pos += consumed;
+        if (g_fvf_audio_write_pos >= AudioRingSamples)
+            g_fvf_audio_write_pos = 0;
+        int next = AudioRingSamples - g_fvf_audio_write_pos;
         if (next > AudioBlockSamples)
             next = AudioBlockSamples;
         if (next > available)
             next = available;
         sample->dataSelector = dos_audio_data_selector();
-        sample->data = (byte *)DAT_001897a8 + DAT_001897ac * stride;
+        sample->data = (byte *)g_fvf_audio_hook_buf + g_fvf_audio_write_pos * stride;
         sample->bytes = next * stride;
     } else {
-        DAT_001897b4 -= consumed;
+        g_fvf_audio_ring_samples -= consumed;
         if (consumed <= 1)
             return;
     }
-    runtime_b3e6d(DAT_001897bc, DAT_001897c0, sample, dos_audio_data_selector());
+    runtime_b3e6d(g_fvf_audio_handle, g_fvf_audio_selector, sample, dos_audio_data_selector());
 }
 
 /** [asm] 0x17918. Decode the next frame and start deferred audio after the first frame. */
@@ -280,16 +448,16 @@ uint fvfaudio_17918(undefined4 skipBlit)
     MoviePlayback *movie = (MoviePlayback *)g_fvf_state;
     uint result = movie->reader->state;
     if (result == ChunkReading) {
-        *(word *)&DAT_0018975c = (word)skipBlit;
-        DAT_00189758 = 0;
+        *(word *)&g_fvf_skip_blit = (word)skipBlit;
+        g_fvf_video_chunk = 0;
         fvfaudio_17698();
-        if (DAT_00189758) {
-            result = FvdProcessVideoFrame((FvfChunk *)&DAT_00189758, (long *)&DAT_00189750);
-            if (DAT_00189748 && !(word)skipBlit)
+        if (g_fvf_video_chunk) {
+            result = FvdProcessVideoFrame((FvfChunk *)&g_fvf_video_chunk, (long *)&g_fvf_video_result);
+            if (g_use_vbe_blit && !(word)skipBlit)
                 result = awayteam_36320();
-            if (DAT_00189798) {
+            if (g_fvf_paused) {
                 fvfaudio_17110();
-                DAT_00189798 = 0;
+                g_fvf_paused = 0;
             }
         }
     }
@@ -300,12 +468,12 @@ uint fvfaudio_17918(undefined4 skipBlit)
 void fvfaudio_17fd0(void)
 {
     dword target;
-    if (DAT_001897a8) {
-        target = (dword)runtime_b5167(DAT_001897bc, DAT_001897c0) / DAT_0018974c;
+    if (g_fvf_audio_hook_buf) {
+        target = (dword)runtime_b5167(g_fvf_audio_handle, g_fvf_audio_selector) / g_fvf_audio_rate_div;
     } else {
-        target = (g_game_clock - DAT_00189790) * 15 / 0x123;
+        target = (g_game_clock - g_fvf_start_clock) * 15 / 0x123;
     }
-    long ahead = (long)(target - DAT_00102cec);
+    long ahead = (long)(target - g_fvf_frame_count);
     if (ahead > 0)
         fvfaudio_17918(ahead > 1);
 }
@@ -313,15 +481,15 @@ void fvfaudio_17fd0(void)
 /** [asm] 0x17304. Return zero while playback continues. */
 undefined4 fvf_pump_frame(void)
 {
-    if (!DAT_0018979c)
+    if (!g_fvf_audio_started)
         return 1;
     MoviePlayback *movie = (MoviePlayback *)g_fvf_state;
     fvfaudio_17fd0();
     fvfaudio_16cec((Menu *)movie);
     fvfaudio_17fd0();
-    if (DAT_00189554 && DAT_00189754 == AudioWaitingForSpace)
+    if (g_admin_title_param && g_fvf_audio_state == AudioWaitingForSpace)
         fvfaudio_16f70();
-    return movie->totalFrames - DAT_00102cec <= 1 || movie->reader->state == ChunkEnd;
+    return movie->totalFrames - g_fvf_frame_count <= 1 || movie->reader->state == ChunkEnd;
 }
 
 #define NOPROTO_fvfaudio_16f70
@@ -501,33 +669,33 @@ undefined4 fvfaudio_16e58(short *param_1)
   /* bits-per-pixel -> pixel format code (switch on a 16-bit value) */
   switch ((ushort)param_1[9]) {
   case 8:
-    DAT_00189774 = 0;
-    DAT_001897a0 = 1;
+    g_fvf_hdr_flags = 0;
+    g_fvf_aux_enabled = 1;
     break;
   case 0xf:
-    DAT_00189774 = 1;
-    DAT_001897a0 = 0;
+    g_fvf_hdr_flags = 1;
+    g_fvf_aux_enabled = 0;
     break;
   case 0x10:
-    DAT_00189774 = 3;
-    DAT_001897a0 = 0;
+    g_fvf_hdr_flags = 3;
+    g_fvf_aux_enabled = 0;
     break;
   case 0x18:
-    DAT_00189774 = 6;
-    DAT_001897a0 = 0;
+    g_fvf_hdr_flags = 6;
+    g_fvf_aux_enabled = 0;
     break;
   }
-  *(ushort *)&DAT_00189770 = param_1[3];
-  DAT_00189772 = param_1[4];
-  DAT_00189780 = 0;
-  DAT_00189780 = (undefined4)(*(undefined **)(param_1 + 10));
-  if (DAT_00189780 == 0) {
-    DAT_00189780 = (undefined4)(puVar2);
+  *(ushort *)&g_fvf_hdr_width = param_1[3];
+  g_fvf_hdr_height = param_1[4];
+  g_fvf_hdr_extra = 0;
+  g_fvf_hdr_extra = (undefined4)(*(undefined **)(param_1 + 10));
+  if (g_fvf_hdr_extra == 0) {
+    g_fvf_hdr_extra = (undefined4)(puVar2);
   }
-  *(undefined **)(param_1 + 10) = (undefined *)(DAT_00189780);
-  *(ushort *)&DAT_0018977e = param_1[8];
-  if (DAT_00189774 == 6) {
-    DAT_00189774 = 5;
+  *(undefined **)(param_1 + 10) = (undefined *)(g_fvf_hdr_extra);
+  *(ushort *)&g_fvf_hdr_field_8 = param_1[8];
+  if (g_fvf_hdr_flags == 6) {
+    g_fvf_hdr_flags = 5;
   }
   return 0;
 }
@@ -538,10 +706,10 @@ undefined4 fvfaudio_16e58(short *param_1)
 void fvfaudio_16f70(void)
 
 {
-  if (DAT_00189754 == 0x21) {
-    if ((*DAT_00189788 != 0) && (*DAT_00189788 <= DAT_001897b4)) {
+  if (g_fvf_audio_state == 0x21) {
+    if ((*DAT_00189788 != 0) && (*DAT_00189788 <= g_fvf_audio_ring_samples)) {
       fvf_queue_pcm((uint)(ushort)*DAT_00189788, (char *)(DAT_00189788 + 1));
-      DAT_00189754 = 1;
+      g_fvf_audio_state = 1;
     }
   }
   return;
@@ -553,8 +721,8 @@ void fvfaudio_16f70(void)
 void fvfaudio_1707c(undefined4 param_1,undefined4 param_2)
 
 {
-  DAT_001897bc = param_1;
-  DAT_001897b8 = param_2;
+  g_fvf_audio_handle = param_1;
+  g_fvf_audio_sample = param_2;
   return;
 }
 
@@ -563,20 +731,20 @@ void fvfaudio_17090(void)
 {
   undefined4 uVar1;
   
-  *(dword *)&DAT_00102d04 = 2;
-  *(dword *)&DAT_00102d1c = 0;
-  DAT_0018974c = 0x5be;
-  if (8 < DAT_0018eec8) {
-    DAT_0018974c = 0xb7c;
+  *(dword *)&g_fvf_audio_req_mode = 2;
+  *(dword *)&g_fvf_audio_req_flags = 0;
+  g_fvf_audio_rate_div = 0x5be;
+  if (8 < g_sound_driver_id) {
+    g_fvf_audio_rate_div = 0xb7c;
   }
-  DAT_00189744 = (uint)(8 < DAT_0018eec8);
-  fvfaudio_1707c(DAT_0020ef34,&DAT_00102cf4);
+  g_fvf_audio_stereo = (uint)(8 < g_sound_driver_id);
+  fvfaudio_1707c(g_sound_driver_handle_copy,&g_fvf_audio_request);
   uVar1 = fvfaudio_16fb4();
   if ((short)uVar1 == 1) {
-    DAT_00189754 = 99;
+    g_fvf_audio_state = 99;
   }
   else {
-    DAT_00189754 = 1;
+    g_fvf_audio_state = 1;
   }
   return;
 }
@@ -586,8 +754,8 @@ void fvfaudio_17090(void)
 void fvfaudio_1715c(void)
 
 {
-  if (DAT_001897a8 != 0) {
-    runtime_b3dc0(DAT_001897bc,DAT_001897c0);
+  if (g_fvf_audio_hook_buf != 0) {
+    runtime_b3dc0(g_fvf_audio_handle,g_fvf_audio_selector);
   }
   return;
 }
@@ -599,16 +767,16 @@ void fvfaudio_17180(void)
 {
   undefined4 *puVar1;
   
-  if (DAT_001897a8 != 0) {
-    awayteam_dpmi_int31(DAT_001897a8,DAT_00189740);
-    sprite_free(DAT_001897a8,"..\\lib\\fvfaudio.cpp",0x20d);
-    puVar1 = (undefined4 *)(DAT_001897b8);
+  if (g_fvf_audio_hook_buf != 0) {
+    awayteam_dpmi_int31(g_fvf_audio_hook_buf,g_fvf_audio_ring_bytes);
+    sprite_free(g_fvf_audio_hook_buf,"..\\lib\\fvfaudio.cpp",0x20d);
+    puVar1 = (undefined4 *)(g_fvf_audio_sample);
     *(undefined2 *)(puVar1 + 1) = 0;
     *(undefined2 *)(puVar1 + 8) = 0;
     *puVar1 = 0;
-    DAT_001897a8 = (undefined4)((Menu *)0x0);
+    g_fvf_audio_hook_buf = (undefined4)((Menu *)0x0);
     puVar1[7] = 0;
-    DAT_001897c4 = 0;
+    g_fvf_audio_fill = 0;
     puVar1[2] = 0;
   }
   return;
@@ -621,16 +789,16 @@ void fvfaudio_171e4(void)
 {
   Menu *this_;
   
-  if (!!(DAT_0018979c)) {
-    DAT_0018979c = '\0';
-    if (DAT_001897c4 != 0) {
-      runtime_b3dc0(DAT_001897bc,DAT_001897c0);
+  if (!!(g_fvf_audio_started)) {
+    g_fvf_audio_started = '\0';
+    if (g_fvf_audio_fill != 0) {
+      runtime_b3dc0(g_fvf_audio_handle,g_fvf_audio_selector);
     }
-    awayteam_dpmi_int31(&DAT_00102cf0,0x78);
-    awayteam_dpmi_int31(&DAT_0018973c,0x9c);
+    awayteam_dpmi_int31(&g_fvf_dpmi_regs_a,0x78);
+    awayteam_dpmi_int31(&g_fvf_dpmi_regs_b,0x9c);
     awayteam_35979(0x17468,0x534);
     FvdClose();
-    if (DAT_00189554 != 0) {
+    if (g_admin_title_param != 0) {
       fvfaudio_17180();
     }
     fvfaudio_16cd8((Menu *)g_fvf_state);
@@ -678,15 +846,15 @@ undefined4 fvf_open(char *filename, FvfVideoParams *params)
   int result = 0;
   unsigned int chunk_count = 4;
 
-  DAT_0018979c = 0;
-  DAT_001897d4 = 0;
+  g_fvf_audio_started = 0;
+  g_fvf_continuing = 0;
   fvf_frame_delay = 0xf;
-  DAT_00189754 = 99;
-  DAT_00189794 = 16000;
-  *(word *)&DAT_00189796 = 10000;
-  *(word *)&DAT_0018979a = 0;
-  *(dword *)&DAT_00189784 = (dword)params;
-  DAT_00189798 = 1;
+  g_fvf_audio_state = 99;
+  g_fvf_audio_played = 16000;
+  *(word *)&g_fvf_audio_low_water = 10000;
+  *(word *)&g_fvf_flag_9a = 0;
+  *(dword *)&g_fvf_params_ptr = (dword)params;
+  g_fvf_paused = 1;
   if ((1 < (*(int *)&params->audio_vol >> 16)) && ((*(int *)&params->audio_vol >> 16) < 0x15)) {
     chunk_count = (unsigned short)params->buffer_chunks;
   }
@@ -718,118 +886,118 @@ undefined4 fvf_open(char *filename, FvfVideoParams *params)
     }
     return 0xfffffff9;
   }
-  *(word *)&DAT_0018975c = 0;
+  *(word *)&g_fvf_skip_blit = 0;
   if (params->palette_entries != 0) {
     g_fvf_state->field464_0x249 = (byte)params->palette_entries;
   }
   if (0x1f < g_fvf_state->field464_0x249) {
     g_fvf_state->field_0x248 = (signed char)((int)(0xff - (uint)g_fvf_state->field464_0x249) / 2);
   }
-  DAT_00189768 = g_fvf_state->field_0x22e;
+  g_fvf_state_opt = g_fvf_state->field_0x22e;
   // The video setup block takes the full DOS palette address.
-  void *palette_data = params->palette_data ? params->palette_data : &DAT_00102cbc;
+  void *palette_data = params->palette_data ? params->palette_data : &g_fvf_default_palette;
   if (g_fvf_state->field464_0x249 != 0) {
     fvf_palette_data = palette_data;
   }
-  DAT_0018976e = params->option_flags;
+  g_fvf_option_flags = params->option_flags;
   movie = g_fvf_state;
-  DAT_00189769 = movie->field_0x230;
-  *(word *)&DAT_00189760 = params->x;
-  *(word *)&DAT_00189762 = params->y;
-  *(word *)&DAT_0018976a = *(word *)&movie->field_0x232;
-  *(word *)&DAT_0018975c = 0;
-  *(word *)&DAT_0018976c = *(word *)&movie->field_0x234;
-  DAT_00189778 = movie->field464_0x249;
-  DAT_00189777 = movie->field_0x248;
-  DAT_00189769 = 0;
-  if (!(DAT_00189768)) {
-    *(byte *)&DAT_0018976e |= 2;
+  g_fvf_movie_opt = movie->field_0x230;
+  *(word *)&g_fvf_x = params->x;
+  *(word *)&g_fvf_y = params->y;
+  *(word *)&g_fvf_src_w = *(word *)&movie->field_0x232;
+  *(word *)&g_fvf_skip_blit = 0;
+  *(word *)&g_fvf_src_h = *(word *)&movie->field_0x234;
+  g_fvf_misc_a = movie->field464_0x249;
+  g_fvf_misc_b = movie->field_0x248;
+  g_fvf_movie_opt = 0;
+  if (!(g_fvf_state_opt)) {
+    *(byte *)&g_fvf_option_flags |= 2;
   }
-  if ((((DAT_0018976e & 2) != 0) || (DAT_00189774 != 0))) {
-    DAT_001897a0 = 0;
+  if ((((g_fvf_option_flags & 2) != 0) || (g_fvf_hdr_flags != 0))) {
+    g_fvf_aux_enabled = 0;
   }
   else {
-    DAT_001897a0 = 1;
+    g_fvf_aux_enabled = 1;
   }
-  if (DAT_00189774 == 0) {
-    if ((DAT_0018976e & 2) != 0) {
-      DAT_00189776 = 0xbf;
+  if (g_fvf_hdr_flags == 0) {
+    if ((g_fvf_option_flags & 2) != 0) {
+      g_fvf_misc_c = 0xbf;
     }
     else {
       short palette_offset = (0xff - (ushort)g_fvf_state->field464_0x249) + (ushort)(byte)g_fvf_state->field_0x248 * -2;
       if (palette_offset < 0) goto release_movie;
-      DAT_00189776 = (undefined1)palette_offset;
+      g_fvf_misc_c = (undefined1)palette_offset;
     }
   }
   if (params->audio_vol != 0) {
-    DAT_00189754 = 0;
+    g_fvf_audio_state = 0;
   }
-  if (DAT_0018976e == 1) {
-    switch (DAT_00189772) {
+  if (g_fvf_option_flags == 1) {
+    switch (g_fvf_hdr_height) {
     case 200:
       if (params->x > 159 || params->y > 99) {
-        *(word *)&DAT_00189760 = 80;
-        *(word *)&DAT_00189762 = 50;
+        *(word *)&g_fvf_x = 80;
+        *(word *)&g_fvf_y = 50;
       }
       break;
     case 400:
       if (params->x > 479 || params->y > 299) {
-        *(word *)&DAT_00189760 = 240;
-        *(word *)&DAT_00189762 = 150;
+        *(word *)&g_fvf_x = 240;
+        *(word *)&g_fvf_y = 150;
       }
       break;
     case 480:
       if (params->x > 479 || params->y > 379) {
-        *(word *)&DAT_00189760 = 240;
-        *(word *)&DAT_00189762 = 180;
+        *(word *)&g_fvf_x = 240;
+        *(word *)&g_fvf_y = 180;
       }
       break;
     case 600:
       if (params->x > 639 || params->y > 499) {
-        *(word *)&DAT_00189760 = 320;
-        *(word *)&DAT_00189762 = 250;
+        *(word *)&g_fvf_x = 320;
+        *(word *)&g_fvf_y = 250;
       }
       break;
     }
   }
   else {
-    switch (DAT_00189772) {
+    switch (g_fvf_hdr_height) {
     case 200:
-      *(word *)&DAT_00189760 = 0;
-      *(word *)&DAT_00189762 = 0;
+      *(word *)&g_fvf_x = 0;
+      *(word *)&g_fvf_y = 0;
       break;
     case 400:
       if (params->x > 319 || params->y > 199) {
-        *(word *)&DAT_00189760 = 160;
-        *(word *)&DAT_00189762 = 100;
+        *(word *)&g_fvf_x = 160;
+        *(word *)&g_fvf_y = 100;
       }
       break;
     case 480:
       if (params->x > 319 || params->y > 279) {
-        *(word *)&DAT_00189760 = 160;
-        *(word *)&DAT_00189762 = 140;
+        *(word *)&g_fvf_x = 160;
+        *(word *)&g_fvf_y = 140;
       }
       break;
     case 600:
       if (params->x > 479 || params->y > 399) {
-        *(word *)&DAT_00189760 = 240;
-        *(word *)&DAT_00189762 = 200;
+        *(word *)&g_fvf_x = 240;
+        *(word *)&g_fvf_y = 200;
       }
       break;
     }
   }
-  result = FvdInit((FvfSettings *)&DAT_00189768);
+  result = FvdInit((FvfSettings *)&g_fvf_state_opt);
   if ((short)result == 0) {
-    if (((DAT_00189554 != 0) && (*(short *)&g_fvf_state->field_0x25a != 0)) && (DAT_00189754 == 0)) {
+    if (((g_admin_title_param != 0) && (*(short *)&g_fvf_state->field_0x25a != 0)) && (g_fvf_audio_state == 0)) {
       fvfaudio_17090();
       fvfaudio_1715c();
     }
-    DAT_00102cec = 0xffffffff;
+    g_fvf_frame_count = 0xffffffff;
     awayteam_35934(0x17468,0x534);
-    awayteam_359be((Menu *)&DAT_0018973c,0x9c);
-    awayteam_359be((Menu *)&DAT_00102cf0,0x78);
-    DAT_0018979c = 1;
-    DAT_00189790 = g_game_clock;
+    awayteam_359be((Menu *)&g_fvf_dpmi_regs_b,0x9c);
+    awayteam_359be((Menu *)&g_fvf_dpmi_regs_a,0x78);
+    g_fvf_audio_started = 1;
+    g_fvf_start_clock = g_game_clock;
     return result;
   }
   runtime_b30c0();

@@ -19,6 +19,69 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+
+/** Current ship object compared against in the damage_* routines. [asm] Was Ghidra DAT_001896a8 (DOS 0x1896a8). */
+#define g_player_ship (DAT_001896a8)
+
+/** Linked list of loaded tactics scripts (tactics_load pushes onto it). [dec] Was Ghidra DAT_00210d98 (DOS 0x210d98). */
+#define g_tactics_scripts (DAT_00210d98)
+
+/** Flag set to 1 in flight_combined_reactor_output. [inf] Was Ghidra DAT_00210e04 (DOS 0x210e04). */
+#define g_flight_flag_c (DAT_00210e04)
+
+/** Set to 1 by reactor_warning while the warning is showing. [inf] Was Ghidra DAT_00210df8 (DOS 0x210df8). */
+#define g_reactor_warning_active (DAT_00210df8)
+
+/** Space effect mode passed to fx_7a025; 4 = none. [inf] Was Ghidra DAT_00210d5c (DOS 0x210d5c). */
+#define g_space_fx_mode (DAT_00210d5c)
+
+/** Space animation byte (passed to anim_79303, saved with the combat state). [inf] Was Ghidra DAT_00210d61 (DOS 0x210d61). */
+#define g_space_anim_b (DAT_00210d61)
+
+/** Set to 3 during space initialisation. [inf] Was Ghidra DAT_00210e18 (DOS 0x210e18). */
+#define g_space_init_mode (DAT_00210e18)
+
+/** Cleared during space initialisation. [inf] Was Ghidra DAT_00210d58 (DOS 0x210d58). */
+#define g_space_init_flag_b (DAT_00210d58)
+
+/** Table of loaded effect resources (freed by fx_7a025/7a2cc/7a497). [inf] Was Ghidra DAT_00210d64 (DOS 0x210d64). */
+#define g_fx_texture_table (DAT_00210d64)
+
+/** Linked list of active effects, walked and freed by fx_7c45d. [inf] Was Ghidra DAT_00210d88 (DOS 0x210d88). */
+#define g_fx_list_a (DAT_00210d88)
+
+/** Second linked list of effects freed by fx_7ce40. [inf] Was Ghidra DAT_00210dac (DOS 0x210dac). */
+#define g_fx_list_b (DAT_00210dac)
+
+/** Table of animated explosion textures (T3DANIM*), picked at random for ship destruction. [inf] Was Ghidra DAT_00210d78 (DOS 0x210d78). */
+#define g_explosion_anim_table (DAT_00210d78)
+
+/** Non-zero while ship explosions need updating. [inf] Was Ghidra DAT_00167f90 (DOS 0x167f90). */
+#define g_ship_explosion_active (DAT_00167f90)
+
+/** Double divisor in the fx_7c834 distance scale. [inf] Was Ghidra DAT_000f9af7 (DOS 0xf9af7). */
+#define g_fx_scale_divisor (DAT_000f9af7)
+
+/** Double threshold compared against the scaled value in fx_7c834. [inf] Was Ghidra DAT_000f9aff (DOS 0xf9aff). */
+#define g_fx_threshold (DAT_000f9aff)
+
+/** Float upper bound of effect band 1 (fx_7c834). [inf] Was Ghidra DAT_000f9b1d (DOS 0xf9b1d). */
+#define g_fx_band1_hi (DAT_000f9b1d)
+
+/** Float lower bound of effect band 1. [inf] Was Ghidra DAT_000f9b21 (DOS 0xf9b21). */
+#define g_fx_band1_lo (DAT_000f9b21)
+
+/** Float upper bound of effect band 2. [inf] Was Ghidra DAT_000f9b25 (DOS 0xf9b25). */
+#define g_fx_band2_hi (DAT_000f9b25)
+
+/** Float lower bound of effect band 2. [inf] Was Ghidra DAT_000f9b29 (DOS 0xf9b29). */
+#define g_fx_band2_lo (DAT_000f9b29)
+
+/** Float upper bound of effect band 3. [inf] Was Ghidra DAT_000f9b2d (DOS 0xf9b2d). */
+#define g_fx_band3_hi (DAT_000f9b2d)
+
+/** Float lower bound of effect band 3. [inf] Was Ghidra DAT_000f9b31 (DOS 0xf9b31). */
+#define g_fx_band3_lo (DAT_000f9b31)
 int runtime_ba96c(...);
 void fx_7a497(void);
 void fx_7c45d(void);
@@ -50,10 +113,10 @@ void fx_7a497(void)
   int local_14;
   
   for (local_14 = 0; local_14 < 5; local_14++) {
-    if (*(int *)(&DAT_00210d64 + local_14 * 4) != 0) {
-      resmgr_free(*(Menu **)(&DAT_00210d64 + local_14 * 4));
+    if (*(int *)(&g_fx_texture_table + local_14 * 4) != 0) {
+      resmgr_free(*(Menu **)(&g_fx_texture_table + local_14 * 4));
     }
-    *(undefined4 *)(&DAT_00210d64 + local_14 * 4) = 0;
+    *(undefined4 *)(&g_fx_texture_table + local_14 * 4) = 0;
   }
   return;
 }
@@ -112,7 +175,7 @@ void fx_7c45d(void)
   Menu *local_18;
   int local_14;
   
-  for (local_18 = (Menu *)(DAT_00210d88); local_18 != (Menu *)0x0;
+  for (local_18 = (Menu *)(g_fx_list_a); local_18 != (Menu *)0x0;
       local_18 = *(Menu **)((int)&local_18->field5_0x6 + 2)) {
     iVar1 = *(int *)local_18;
     for (local_14 = 0; local_14 < 6; local_14++) {
@@ -124,8 +187,8 @@ void fx_7c45d(void)
     }
     sprite_free(iVar1,"..\\space\\fx.cpp",0x414);
   }
-  lists_for_each(DAT_00210d88,0);
-  DAT_00210d88 = (undefined4)((Menu *)0x0);
+  lists_for_each(g_fx_list_a,0);
+  g_fx_list_a = (undefined4)((Menu *)0x0);
   return;
 }
 
@@ -163,14 +226,14 @@ void fx_7ce40(void)
     }
   }
   exit_reset();
-  if (DAT_00210dac != 0) {
-    lists_for_each(DAT_00210dac,0);
+  if (g_fx_list_b != 0) {
+    lists_for_each(g_fx_list_b,0);
   }
-  if (DAT_00210d98 != 0) {
-    lists_for_each(DAT_00210d98,0);
+  if (g_tactics_scripts != 0) {
+    lists_for_each(g_tactics_scripts,0);
   }
-  DAT_00210d98 = (undefined4)((Menu *)0x0);
-  DAT_00210dac = (undefined4)((Menu *)0x0);
+  g_tactics_scripts = (undefined4)((Menu *)0x0);
+  g_fx_list_b = (undefined4)((Menu *)0x0);
   return;
 }
 
@@ -185,24 +248,24 @@ void fx_7a025(int param_1)
   int local_18;
   signed char local_14 [4];
   
-  if (((-1 < param_1) && (param_1 < 5)) && (DAT_001896a8 != 0)) {
-    if (param_1 != DAT_00210d5c) {
-      if (*(int *)(&DAT_00210d64 + param_1 * 4) != 0) {
-        local_1c = *(int *)(&DAT_00210d64 + param_1 * 4);
+  if (((-1 < param_1) && (param_1 < 5)) && (g_player_ship != 0)) {
+    if (param_1 != g_space_fx_mode) {
+      if (*(int *)(&g_fx_texture_table + param_1 * 4) != 0) {
+        local_1c = *(int *)(&g_fx_texture_table + param_1 * 4);
       }
       else {
         runtime_b70af(param_1,local_14,10);
         strcpy(local_2c,"level");
         strcat(local_2c,local_14);
         strcat(local_2c,".dat");
-        *(undefined4 *)(&DAT_00210d64 + param_1 * 4) = resmgr_2160c(local_2c,(SCRIPT *)fvfaudio_16894());
-        if (*(int *)(&DAT_00210d64 + param_1 * 4) == 0) {
+        *(undefined4 *)(&g_fx_texture_table + param_1 * 4) = resmgr_2160c(local_2c,(SCRIPT *)fvfaudio_16894());
+        if (*(int *)(&g_fx_texture_table + param_1 * 4) == 0) {
           return;
         }
-        local_1c = *(int *)(&DAT_00210d64 + param_1 * 4);
+        local_1c = *(int *)(&g_fx_texture_table + param_1 * 4);
       }
-      for (local_30 = 0; local_30 < *(int *)(DAT_001896a8 + 0x24); local_30++) {
-        local_18 = *(int *)(DAT_001896a8 + 0x20) + local_30 * 0x9c;
+      for (local_30 = 0; local_30 < *(int *)(g_player_ship + 0x24); local_30++) {
+        local_18 = *(int *)(g_player_ship + 0x20) + local_30 * 0x9c;
         *(undefined4 *)(local_18 + 0x98) = *(undefined4 *)(local_30 * 4 + local_1c);
         *(undefined4 *)(local_18 + 0x90) = *(undefined4 *)(local_30 * 4 + local_1c);
       }
@@ -224,11 +287,11 @@ void fx_7a025(int param_1)
         sound_cue_play(4,0);
       }
       if ((param_1 < 4)) {
-        DAT_00210d61 = 0;
+        g_space_anim_b = 0;
         if ((*DAT_001896a4 == 0)) {
           iVar1 = *(int *)(DAT_001896a4[0x12] + 0xa4c);
           *(undefined1 *)(iVar1 + 1) = 0;
-          if ((DAT_00210e18 == 3) && (g_ui_mode == 7)) {
+          if ((g_space_init_mode == 3) && (g_ui_mode == 7)) {
             awayteam_315c7(iVar1);
           }
               }
@@ -240,11 +303,11 @@ void fx_7a025(int param_1)
       }
       puVar2 = *(undefined1 **)(DAT_001896a4[0x12] + (param_1 + 0x23) * 0x54 + 0x20);
       *puVar2 = 1;
-      if ((DAT_00210e18 == 3) && (g_ui_mode == 7)) {
+      if ((g_space_init_mode == 3) && (g_ui_mode == 7)) {
         awayteam_32073(puVar2);
       }
     }
-    DAT_00210d5c = param_1;
+    g_space_fx_mode = param_1;
   }
   return;
 }
@@ -263,26 +326,26 @@ void fx_7a2cc(int param_1)
   signed char local_14 [4];
   
   if ((-1 < param_1) && (param_1 < 5)) {
-    if (*(int *)(&DAT_00210d64 + param_1 * 4) != 0) {
-      local_1c = *(int *)(&DAT_00210d64 + param_1 * 4);
+    if (*(int *)(&g_fx_texture_table + param_1 * 4) != 0) {
+      local_1c = *(int *)(&g_fx_texture_table + param_1 * 4);
     }
     else {
       runtime_b70af(param_1,local_14,10);
       strcpy(local_2c,"level");
       strcat(local_2c,local_14);
       strcat(local_2c,".dat");
-      *(undefined4 *)(&DAT_00210d64 + param_1 * 4) = resmgr_2160c(local_2c,(SCRIPT *)fvfaudio_16894());
-      if (*(int *)(&DAT_00210d64 + param_1 * 4) == 0) {
+      *(undefined4 *)(&g_fx_texture_table + param_1 * 4) = resmgr_2160c(local_2c,(SCRIPT *)fvfaudio_16894());
+      if (*(int *)(&g_fx_texture_table + param_1 * 4) == 0) {
         return;
       }
-      local_1c = *(int *)(&DAT_00210d64 + param_1 * 4);
+      local_1c = *(int *)(&g_fx_texture_table + param_1 * 4);
     }
-    for (local_30 = 0; local_30 < *(int *)(DAT_001896a8 + 0x24); local_30++) {
-      local_18 = *(int *)(DAT_001896a8 + 0x20) + local_30 * 0x9c;
+    for (local_30 = 0; local_30 < *(int *)(g_player_ship + 0x24); local_30++) {
+      local_18 = *(int *)(g_player_ship + 0x20) + local_30 * 0x9c;
       *(undefined4 *)(local_18 + 0x98) = *(undefined4 *)(local_30 * 4 + local_1c);
       *(undefined4 *)(local_18 + 0x90) = *(undefined4 *)(local_30 * 4 + local_1c);
     }
-    if ((param_1 == 4) && (!(DAT_00210d61))) {
+    if ((param_1 == 4) && (!(g_space_anim_b))) {
       fx_7a560();
     }
     if (*DAT_001896a4 == 0) {
@@ -291,11 +354,11 @@ void fx_7a2cc(int param_1)
       }
       puVar1 = *(undefined1 **)(DAT_001896a4[0x12] + (param_1 + 0x23) * 0x54 + 0x20);
       *puVar1 = 1;
-      if ((DAT_00210e18 == 3) && (g_ui_mode == 7)) {
+      if ((g_space_init_mode == 3) && (g_ui_mode == 7)) {
         awayteam_32073(puVar1);
       }
     }
-    DAT_00210d5c = param_1;
+    g_space_fx_mode = param_1;
   }
   return;
 }
@@ -322,11 +385,11 @@ void fx_7a560(void)
   int iVar2;
   int local_14;
   
-  iVar1 = DAT_001896a8;
+  iVar1 = g_player_ship;
   if ((DAT_001896a4 != (int *)0x0) && (*DAT_001896a4 == 0)) {
     iVar2 = *(int *)(DAT_001896a4[0x12] + 0xa4c);
     *(undefined1 *)(iVar2 + 1) = 1;
-    if ((DAT_00210e18 == 3) && (g_ui_mode == 7)) {
+    if ((g_space_init_mode == 3) && (g_ui_mode == 7)) {
       awayteam_315c7(iVar2);
     }
     if (g_ui_mode == 7) {
@@ -336,7 +399,7 @@ void fx_7a560(void)
   for (local_14 = 0; local_14 < *(int *)(iVar1 + 0x24); local_14++) {
     iVar2 = *(int *)(iVar1 + 0x20) + local_14 * 0x9c;
     if ((*(int *)(iVar2 + 0x20) == 7) && (*(int *)(iVar2 + 0x60) == 0)) {
-      if (!(DAT_00210d58)) {
+      if (!(g_space_init_flag_b)) {
         *(undefined4 *)(iVar2 + 0x30) = *(undefined4 *)(iVar2 + 0x38);
       }
       *(undefined4 *)(iVar2 + 0x34) = *(undefined4 *)(iVar2 + 0x38);
@@ -347,12 +410,12 @@ void fx_7a560(void)
       }
     }
   }
-  if ((!(DAT_00210d61)) && ((g_ui_mode == 7 || (g_ui_mode == 9)))) {
+  if ((!(g_space_anim_b)) && ((g_ui_mode == 7 || (g_ui_mode == 9)))) {
     audio_7515c(0x18,0x1b4,0);
     audio_7515c(0x60,0x2d7,0);
   }
-  DAT_00210d61 = 1;
-  DAT_00210d58 = 1;
+  g_space_anim_b = 1;
+  g_space_init_flag_b = 1;
   return;
 }
 #undef DAT_001896a4
@@ -366,7 +429,7 @@ void fx_could_create_animated(int param_1)
   if (*(signed char *)(param_1 + 0x708) == (signed char)'\0') {
     *(byte *)(param_1 + 0x28) |= 8;
     *(byte *)(param_1 + 0x28) |= 0x10;
-    *(int **)(*(int *)(param_1 + 0x704) + 0x30) = texture_could_create_animtexture(*(int **)(&DAT_00210d78 + util_random_below(3) * 4),(size_t)("e->brd->txtr"));
+    *(int **)(*(int *)(param_1 + 0x704) + 0x30) = texture_could_create_animtexture(*(int **)(&g_explosion_anim_table + util_random_below(3) * 4),(size_t)("e->brd->txtr"));
     if (*(int *)(*(int *)(param_1 + 0x704) + 0x30) == 0) {
       mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n","Could not create animated texture\n", "..\\space\\fx.cpp",0xc3);
       *(undefined1 *)(param_1 + 0x708) = 0;
@@ -423,11 +486,11 @@ void fx_problem_creating_explosion(void)
   
   for (local_14 = 0; local_14 < 4; local_14++) {
     pTVar1 = anim_error_reading_anim((&PTR_s___BOOM_SPR_00165874)[local_14]);
-    *(T3DANIM **)(&DAT_00210d78 + local_14 * 4) = pTVar1;
-    if (*(int *)(&DAT_00210d78 + local_14 * 4) == 0) {
+    *(T3DANIM **)(&g_explosion_anim_table + local_14 * 4) = pTVar1;
+    if (*(int *)(&g_explosion_anim_table + local_14 * 4) == 0) {
       mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n","Problem creating explosion animation.\n", "..\\space\\fx.cpp",0x10c);
     }
-    anim_animation_already_decompressed(*(undefined4 *)(&DAT_00210d78 + local_14 * 4),"EXPLODE");
+    anim_animation_already_decompressed(*(undefined4 *)(&g_explosion_anim_table + local_14 * 4),"EXPLODE");
   }
   return;
 }
@@ -442,10 +505,10 @@ uint fx_7a9d3(void)
   
   fx_7c45d();
   for (local_14 = 0; local_14 < 4; local_14++) {
-    if (*(int *)(&DAT_00210d78 + local_14 * 4) != 0) {
-      anim_tried_delete_nonexistent(*(undefined4 *)(&DAT_00210d78 + local_14 * 4));
+    if (*(int *)(&g_explosion_anim_table + local_14 * 4) != 0) {
+      anim_tried_delete_nonexistent(*(undefined4 *)(&g_explosion_anim_table + local_14 * 4));
     }
-    *(undefined4 *)(&DAT_00210d78 + local_14 * 4) = 0;
+    *(undefined4 *)(&g_explosion_anim_table + local_14 * 4) = 0;
     uVar1 = local_14;
   }
   return uVar1;
@@ -929,7 +992,7 @@ void fx_ship_destroyed(int ship)
       runtime_bb504(&frame.effect->parts[frame.piece]);
     }
     frame.effect->billboards[frame.piece] = (ExplosionBillboard *)geoload_base_name("bboard");
-    frame.effect->billboards[frame.piece]->animation = (int)texture_could_create_animtexture(*(int **)(&DAT_00210d78 + util_random_below(3) * 4),(size_t)"dbrs->txt");
+    frame.effect->billboards[frame.piece]->animation = (int)texture_could_create_animtexture(*(int **)(&g_explosion_anim_table + util_random_below(3) * 4),(size_t)"dbrs->txt");
     frame.effect->billboards[frame.piece]->visible = 0;
     frame.effect->billboards[frame.piece]->appear_tick = util_random_below(0x246) + g_game_clock;
     texture_8927c(frame.effect->billboards[frame.piece]->model, frame.effect->billboards[frame.piece]->animation,"BOOM.LBM");
@@ -1097,12 +1160,12 @@ void fx_update_ship_explosions(void)
         *(undefined4 *)&g_Combat_211380->field_0x4 = 0;
         *(undefined4 *)(*(int *)(DAT_001896a4 + 0x98) + 0x30) = 0;
         *(undefined4 *)(*(int *)(DAT_001896a4 + 0x98) + 0x34) = 0;
-        DAT_00210e04 = 1;
+        g_flight_flag_c = 1;
       }
       frame.sound_kind = frame.effect->ship[0x18];
       switch(frame.sound_kind) {
       case 0:
-        if (!!(DAT_00167f90)) {
+        if (!!(g_ship_explosion_active)) {
           sound_cue_play(0x50,(unsigned char)1);
         }
         break;
@@ -1116,7 +1179,7 @@ void fx_update_ship_explosions(void)
         sound_cue_play(0x53,(unsigned char)1);
         break;
       case 4:
-        if (!!(DAT_00167f90)) {
+        if (!!(g_ship_explosion_active)) {
           sound_cue_play(0x4f,(unsigned char)1);
         }
         break;
@@ -1141,7 +1204,7 @@ void fx_update_ship_explosions(void)
         sounds_set_channel_mode(2,3);
         *(undefined4 *)&g_Combat_211380->field_0xc = 0;
         g_space_mode = 0x1fe;
-        DAT_00210df8 = 1;
+        g_reactor_warning_active = 1;
       }
       frame.node = frame.node->next;
       active_ship_explosions = (ShipExplosionNode *)lists_find_prev(active_ship_explosions, frame.effect);
@@ -1272,8 +1335,8 @@ void fx_7c834(void)
   float local_14;
   
   local_28 = (g_countdown_deadline - g_game_clock);
-  local_14 = (float)(int)local_28 / (float)(*(double *)&DAT_000f9af7);
-  if (local_14 < (float)(*(double *)&DAT_000f9aff)) {
+  local_14 = (float)(int)local_28 / (float)(*(double *)&g_fx_scale_divisor);
+  if (local_14 < (float)(*(double *)&g_fx_threshold)) {
     runtime_b0b03(local_24,"0%02.05f",(double)local_14);
   }
   else {
@@ -1286,16 +1349,16 @@ void fx_7c834(void)
     g_countdown_deadline = 0;
     runtime_b0b03(local_24,"%08d",0);  /* [asm] 0x7c8d9 */
   }
-  if ((local_14 < (*(float *)&DAT_000f9b1d)) && ((*(float *)&DAT_000f9b21) < local_14)) {
+  if ((local_14 < (*(float *)&g_fx_band1_hi)) && ((*(float *)&g_fx_band1_lo) < local_14)) {
     audio_7515c(0x58,0x123,0);
   }
-  if ((local_14 < (*(float *)&DAT_000f9b25)) && ((*(float *)&DAT_000f9b29) < local_14)) {
+  if ((local_14 < (*(float *)&g_fx_band2_hi)) && ((*(float *)&g_fx_band2_lo) < local_14)) {
     sound_cue_play(0x57,0);
   }
-  if ((local_14 < (*(float *)&DAT_000f9b2d)) && ((*(float *)&DAT_000f9b31) < local_14)) {
+  if ((local_14 < (*(float *)&g_fx_band3_hi)) && ((*(float *)&g_fx_band3_lo) < local_14)) {
     sound_cue_play(0x59,0);
   }
-  if ((DAT_00210e18 == 3) && (g_ui_mode == 7)) {
+  if ((g_space_init_mode == 3) && (g_ui_mode == 7)) {
     for (local_18 = 0; local_18 < 8; local_18++) {
       local_24[local_18] = local_24[local_18] + -0x30;
       if (((*(int *)(local_28 + local_18 + 1) >> 0x18 >= 0) && (9 >= *(int *)(local_28 + local_18 + 1) >> 0x18))) {

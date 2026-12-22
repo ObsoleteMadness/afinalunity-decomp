@@ -305,6 +305,9 @@ undefined4 tricord_log_next(void)
   return 0xffffffff;
 }
 
+/** Width and height at the start of a picture. */
+struct TricordPicture { short width, height; };
+
 /** @brief (not yet identified)
  *  @note DOS VA 0x4084e, 29 bytes. */
 undefined4 tricord_4084e(void)
@@ -314,97 +317,93 @@ undefined4 tricord_4084e(void)
 }
 
 #define DAT_0021008c (*(int **)&DAT_0021008c)
-/** @brief Draws the pane: picture on page 0, 20 px font-2 lines, font-3 counters; disables buttons at the ends
- *  @see docs/engine/vm-functions.md
- *  @note DOS VA 0x4086b, 1217 bytes. */
 undefined4 tricord_4086b(void)
-
 {
-  int *local_24;
-  int local_20;
-  undefined4 *local_1c;
-  short *local_18;
-  int local_14;
+  char **line;
+  int y;
+  int rows;
+  int row;
+  int half_width;
 
-  cpputils_fill_rect(*(int *)(g_tricord_log_window + 0x1e) >> 0x10,*(int *)(g_tricord_log_window + 0x20) >> 0x10, *(int *)(g_tricord_log_window + 0x22) >> 0x10,*(int *)(g_tricord_log_window + 0x24) >> 0x10, 0x80);
-  awayteam_update_span_bounds (*(int *)(g_tricord_log_window + 0x1e) >> 0x10,*(int *)(g_tricord_log_window + 0x20) >> 0x10, *(int *)(g_tricord_log_window + 0x22) >> 0x10,*(int *)(g_tricord_log_window + 0x24) >> 0x10);
-  local_24 = (int *)(g_tricord_page_item);
-  if (local_24 == (int *)0x0) {
-    return 0xffffffff;
+  cpputils_fill_rect((*(NewwinsWindow **)&g_tricord_log_window)->rect.left,(*(NewwinsWindow **)&g_tricord_log_window)->rect.top,(*(NewwinsWindow **)&g_tricord_log_window)->rect.right,(*(NewwinsWindow **)&g_tricord_log_window)->rect.bottom,0x80);
+  awayteam_update_span_bounds((*(NewwinsWindow **)&g_tricord_log_window)->rect.left,(*(NewwinsWindow **)&g_tricord_log_window)->rect.top,(*(NewwinsWindow **)&g_tricord_log_window)->rect.right,(*(NewwinsWindow **)&g_tricord_log_window)->rect.bottom);
+  line = (char **)g_tricord_page_item;
+  if (line == 0) {
+    return -1;
   }
-  local_20 = (*(int *)(g_tricord_log_window + 0x20) >> 0x10) + 8;
-  local_1c = (undefined4 *) ((((*(int *)(g_tricord_log_window + 0x1c) >> 0x10) - (*(int *)(g_tricord_log_window + 0x18) >> 0x10)) + -0x10) / 0x14 + 1);
-  if (((DAT_0021008c != (int *)0x0) && ((uint)(g_tricord_page_top) == (uint)(0)))) {
-    int * local_38;
-    int local_34;
-    int local_30;
-    int local_2c;
-    local_38 = (int *)(DAT_0021008c);
-    local_34 = *(short *)local_38;
-    local_30 = *local_38 >> 0x10;
-    local_2c = ((*(int *)(g_tricord_log_window + 0x22) >> 0x10) + ((*(int *)(g_tricord_log_window + 0x1e) >> 0x10) - local_34)) / 2;
-    screen_draw_image(local_2c,local_20 - 2,DAT_0021008c);
-    local_20 += local_30 + 6;
-    local_1c = (undefined4 *)(g_tricord_visible_rows);
+  y = (*(NewwinsWindow **)&g_tricord_log_window)->rect.top + 8;
+  rows = ((*(NewwinsWindow **)&g_tricord_log_window)->inner.bottom - (*(NewwinsWindow **)&g_tricord_log_window)->inner.top - 0x10) / 0x14 + 1;
+  if (DAT_0021008c != 0 && g_tricord_page_top == 0) {
+    TricordPicture *picture;
+    int width;
+    int height;
+    int x;
+
+    picture = (TricordPicture *)DAT_0021008c;
+    width = picture->width;
+    height = picture->height;
+    x = ((*(NewwinsWindow **)&g_tricord_log_window)->rect.left + (*(NewwinsWindow **)&g_tricord_log_window)->rect.right - width) / 2;
+    screen_draw_image(x,y - 2,DAT_0021008c);
+    y += height + 6;
+    rows = *(int *)&g_tricord_visible_rows;
   }
   else {
-    local_1c = (undefined4 *) ((((*(int *)(g_tricord_log_window + 0x1c) >> 0x10) - (*(int *)(g_tricord_log_window + 0x18) >> 0x10)) + -0x10) / 0x14 + 1);
+    rows = ((*(NewwinsWindow **)&g_tricord_log_window)->inner.bottom - (*(NewwinsWindow **)&g_tricord_log_window)->inner.top - 0x10) / 0x14 + 1;
+  }
+  for (row = 0; row < rows; ++row) {
+    if (*line == 0) {
+      break;
+    }
+    screen_draw_text((*(NewwinsWindow **)&g_tricord_log_window)->rect.left + 4,y,*line++);
+    y += 0x14;
   }
   {
-  signed char local_44 [12];
-  local_18 = (short *)0x0;
-  for (; (int)local_18 < (int)local_1c; local_18 = (short *)((int)local_18 + 1)) {
-    if (*local_24 == 0) break;
-    screen_draw_text((*(int *)(g_tricord_log_window + 0x1e) >> 0x10) + 4,local_20,(Menu *)*local_24++);
-    local_20 = local_20 + 0x14;
-  }
-  runtime_b0b03(local_44,"%d",g_tricord_page_top + 1);
+  char text[12];
+  runtime_b0b03(text,"%d",g_tricord_page_top + 1);
   awayteam_select_font(3);
-  local_14 = ((*(int *)(g_tricord_title_win + 0x22) >> 0x10) - (*(int *)(g_tricord_title_win + 0x1e) >> 0x10)) / 2;
-  screen_draw_text(((*(int *)(g_tricord_title_win + 0x1e) >> 0x10) + local_14) - (strlen(local_44) * 8) / 2,((*(int *)(g_tricord_title_win + 0x20) >> 0x10) + 3),((Menu *)local_44));
-  runtime_b0b03(local_44,"%d",g_tricord_page_prev + 1);
-  screen_draw_text((local_14 + (*(int *)(g_tricord_btn_prev_win + 0x1e) >> 0x10)) - (strlen(local_44) * 8) / 2,((*(int *)(g_tricord_btn_prev_win + 0x20) >> 0x10) + 3),((Menu *)local_44));
+  half_width = ((*(NewwinsWindow **)&g_tricord_title_win)->rect.right - (*(NewwinsWindow **)&g_tricord_title_win)->rect.left) / 2;
+  screen_draw_text((*(NewwinsWindow **)&g_tricord_title_win)->rect.left + half_width - (strlen(text) * 8) / 2,(*(NewwinsWindow **)&g_tricord_title_win)->rect.top + 3,text);
+  runtime_b0b03(text,"%d",g_tricord_page_prev + 1);
+  screen_draw_text(half_width + (*(NewwinsWindow **)&g_tricord_btn_prev_win)->rect.left - (strlen(text) * 8) / 2,(*(NewwinsWindow **)&g_tricord_btn_prev_win)->rect.top + 3,text);
   awayteam_update_span_bounds(0x32,0xa5,0x46,0xb6);
   awayteam_update_span_bounds(0x32,0x104,0x46,0x115);
   if (g_tricord_page_top == 0) {
-    *(ushort *)(g_tricord_button_a + 0x14) |= 0x1004;
+    (*(NewwinsWindow **)&g_tricord_button_a)->flags |= 0x1004;
   }
   else {
-    *(byte *)(g_tricord_button_a + 0x15) &= 0xef;
-    *(byte *)(g_tricord_button_a + 0x14) |= 4;
+    (*(NewwinsWindow **)&g_tricord_button_a)->flags &= ~0x1000;
+    (*(NewwinsWindow **)&g_tricord_button_a)->flags |= 4;
   }
   if (g_tricord_page_top == g_tricord_page_prev) {
-    {
-      *(ushort *)(g_tricord_button_b + 0x14) |= 0x1004;
-    }
+    (*(NewwinsWindow **)&g_tricord_button_b)->flags |= 0x1004;
   }
   else {
-    *(byte *)(g_tricord_button_b + 0x15) &= 0xef;
-    *(byte *)(g_tricord_button_b + 0x14) |= 4;
+    (*(NewwinsWindow **)&g_tricord_button_b)->flags &= ~0x1000;
+    (*(NewwinsWindow **)&g_tricord_button_b)->flags |= 4;
   }
-  runtime_b0b03(local_44,"%d",g_tricord_scroll + 1);
-  screen_draw_text(((*(int *)(g_tricord_btn_next_win + 0x1e) >> 0x10) + local_14) - (strlen(local_44) * 8) / 2,((*(int *)(g_tricord_btn_next_win + 0x20) >> 0x10) + 3),((Menu *)local_44));
-  runtime_b0b03(local_44,"%d",g_tricord_last_index + 1);
-  screen_draw_text((local_14 + (*(int *)(g_tricord_btn_close_win + 0x1e) >> 0x10)) - (strlen(local_44) * 8) / 2,((*(int *)(g_tricord_btn_close_win + 0x20) >> 0x10) + 3),((Menu *)local_44));
-  awayteam_update_span_bounds (*(int *)(g_tricord_btn_next_win + 0x1e) >> 0x10,*(int *)(g_tricord_btn_next_win + 0x20) >> 0x10, *(int *)(g_tricord_btn_next_win + 0x22) >> 0x10,*(int *)(g_tricord_btn_next_win + 0x24) >> 0x10);
-  awayteam_update_span_bounds (*(int *)(g_tricord_btn_close_win + 0x1e) >> 0x10,*(int *)(g_tricord_btn_close_win + 0x20) >> 0x10, *(int *)(g_tricord_btn_close_win + 0x22) >> 0x10,*(int *)(g_tricord_btn_close_win + 0x24) >> 0x10);
+  runtime_b0b03(text,"%d",g_tricord_scroll + 1);
+  screen_draw_text((*(NewwinsWindow **)&g_tricord_btn_next_win)->rect.left + half_width - (strlen(text) * 8) / 2,(*(NewwinsWindow **)&g_tricord_btn_next_win)->rect.top + 3,text);
+  runtime_b0b03(text,"%d",g_tricord_last_index + 1);
+  screen_draw_text(half_width + (*(NewwinsWindow **)&g_tricord_btn_close_win)->rect.left - (strlen(text) * 8) / 2,(*(NewwinsWindow **)&g_tricord_btn_close_win)->rect.top + 3,text);
+  awayteam_update_span_bounds((*(NewwinsWindow **)&g_tricord_btn_next_win)->rect.left,(*(NewwinsWindow **)&g_tricord_btn_next_win)->rect.top,(*(NewwinsWindow **)&g_tricord_btn_next_win)->rect.right,(*(NewwinsWindow **)&g_tricord_btn_next_win)->rect.bottom);
+  awayteam_update_span_bounds((*(NewwinsWindow **)&g_tricord_btn_close_win)->rect.left,(*(NewwinsWindow **)&g_tricord_btn_close_win)->rect.top,(*(NewwinsWindow **)&g_tricord_btn_close_win)->rect.right,(*(NewwinsWindow **)&g_tricord_btn_close_win)->rect.bottom);
   if (g_tricord_scroll == 0) {
-    *(ushort *)(g_tricord_button_c + 0x14) |= 0x1004;
+    (*(NewwinsWindow **)&g_tricord_button_c)->flags |= 0x1004;
   }
   else {
-    *(byte *)(g_tricord_button_c + 0x15) &= 0xef;
-    *(byte *)(g_tricord_button_c + 0x14) |= 4;
+    (*(NewwinsWindow **)&g_tricord_button_c)->flags &= ~0x1000;
+    (*(NewwinsWindow **)&g_tricord_button_c)->flags |= 4;
   }
   if (g_tricord_scroll == g_tricord_last_index) {
-    *(ushort *)(g_tricord_button_d + 0x14) |= 0x1004;
+    (*(NewwinsWindow **)&g_tricord_button_d)->flags |= 0x1004;
   }
   else {
-    *(byte *)(g_tricord_button_d + 0x15) &= 0xef;
-    *(byte *)(g_tricord_button_d + 0x14) |= 4;
-  }
+    (*(NewwinsWindow **)&g_tricord_button_d)->flags &= ~0x1000;
+    (*(NewwinsWindow **)&g_tricord_button_d)->flags |= 4;
   }
   awayteam_select_font(2);
-  return 0xffffffff;
+  }
+  return -1;
 }
 #undef DAT_0021008c
 

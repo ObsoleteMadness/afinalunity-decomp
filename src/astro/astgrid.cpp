@@ -325,7 +325,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
   int xy_second;
   int xz_start;
   int xz_second;
-  int xz_end;
+  short xz_end;
 
   point_count = (x_cells + y_cells + 2 + (z_cells + y_cells + 2) + (z_cells + x_cells + 2)) * 2;
   world_points = (AstroPoint *)util_alloc_zeroed_b(point_count * sizeof(AstroPoint), "..\\astro\\astgrid.cpp", 0x153);

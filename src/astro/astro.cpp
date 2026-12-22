@@ -4817,7 +4817,7 @@ void astro_build_space_boxes(void)
 {
   AstroSystem *system;
   int allegiance;
-  AstroStation *station;
+  char unused_flag;
   AstroBody *body;
   int filter;
   int n;
@@ -4826,12 +4826,13 @@ void astro_build_space_boxes(void)
   AstroBox *box;
   Object *object;
   AstroSector *sector;
+  unused_flag = 0;
   AstroCoordPair unused;
-  int colour;
+  AstroStation *station;
   ListNode *node;
   int *entry;
+  int colour;
 
-  char unused_flag = 0;
   if (g_astro_screen.boxes) {
     delete[] g_astro_screen.boxes;
     g_astro_screen.boxes = 0;

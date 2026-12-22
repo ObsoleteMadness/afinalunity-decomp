@@ -876,13 +876,14 @@ int adminmnu_key(void *window,int event,char *event_data)
  *  @note [asm] DOS VA 0x1200d, 1148 bytes. */
 int adminmnu_run(int in_game)
 {
+  if (0) return 0;
 
 
   g_options_changed = 0;
+  WinHandler item;
+  char names[9 * 0x1f];
   int i;
   uint *hum;
-  WinHandler item;
-  char names[0x11a];
   int ambient;
   int clock;
   g_lights_next_tick = 0;

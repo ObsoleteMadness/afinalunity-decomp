@@ -239,7 +239,7 @@ void texture_895f9(void);
 void texture_grid_zoom_out(void);
 void texture_grid_zoom_in(void);
 void texture_grid_plot_torpedoes(void);
-void texture_update_ship_motion(int ship_address, signed char scaled_steering);
+void texture_update_ship_motion(int ship_address, char scaled_steering);
 
 /** |x|, written out with x evaluated again in each branch (as the original). */
 #define TEXTURE_FABS(x) ((x) > 0 ? (x) : -(x))
@@ -1608,7 +1608,7 @@ struct TextureMotionUpdate {
 #define ship_throttle_curve ((const float *)&DAT_00167c8c)
 /** @brief Updates a ship's turn, position and renderer pose for the elapsed game time.
  *  @note DOS VA 0x8bc67, 1950 bytes. */
-void texture_update_ship_motion(int ship_address, signed char scaled_steering)
+void texture_update_ship_motion(int ship_address, char scaled_steering)
 {
   float travel_distance;
   float throttle_turn_scale;

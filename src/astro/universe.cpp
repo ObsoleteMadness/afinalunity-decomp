@@ -1125,7 +1125,7 @@ void universe_moon_orbit(AstroPoint pos, short planet, short scale, short moon, 
  *  others 5%).  The random generator is reseeded afterwards from a roll taken first, so the result does not
  *  disturb the rest of the system.  Returns whether it was made inhabited (or the moon roll when it has moons).
  *  @note DOS VA 0x5dcce [asm]; universe_gen_planets calls it. */
-int universe_set_inhabited(AstroPlanet *planet, int roll, short unused)
+int universe_set_inhabited(AstroPlanet *planet, int roll, int unused)
 {
   int inhabited;
   int save;
@@ -1298,13 +1298,11 @@ extern short DAT_00160638[2][14];            /**< the chance (percent) of that d
  *  @note DOS VA 0x5e254, 295 bytes. */
 void universe_5e254(uint param_1)
 {
-  int before;
-  bool unused;
   int system;
   int after;
-  char text[512];
   int kind;
-  int chance;
+  char text[512];
+  bool unused;
 
   text[0] = 0;
   switch (param_1) {
@@ -1319,9 +1317,9 @@ void universe_5e254(uint param_1)
   }
   unused = 1;
   for (system = 1; system < 14; system++) {
-    chance = DAT_00160638[kind][system];
+    int chance = DAT_00160638[kind][system];
     if ((ushort)diff_random(99) < chance) {
-      before = damage_cannot_perform_damagegetsystem(0,system);
+      int before = damage_cannot_perform_damagegetsystem(0,system);
       damage_unknown_ship_system(0,system,3);
       after = damage_cannot_perform_damagegetsystem(0,system);
       if (DAT_00160600[system] != 0) {

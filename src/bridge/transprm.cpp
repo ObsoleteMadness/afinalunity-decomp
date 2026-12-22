@@ -1,5 +1,9 @@
 /** @file transprm.cpp */
 
+#define NOPROTO_awayteam_3cc3c
+#define NOPROTO_resmgr_entry_ptr
+#define NOPROTO_energize_run_sprite_effect
+#define NOPROTO_awaycurs_idle_cursor_timer
 #define NOPROTO_transprm_scroll_callback
 #define NOPROTO_transprm_6a7fe
 #define NOPROTO_transprm_668f5
@@ -33,6 +37,11 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+class Sprite { public: ~Sprite(); byte data[0xb8]; };
+int awayteam_3cc3c(...);
+int resmgr_entry_ptr(int archive, short index);
+void energize_run_sprite_effect(int *sprites, int count, char beam_out, code *callback, char effect);
+void awaycurs_idle_cursor_timer(char enable);
 int transprm_scroll_callback(undefined4 window, undefined4 event_unused, undefined4 user_data);
 void transprm_6a7fe(void);
 
@@ -42,17 +51,17 @@ extern int g_transporter_dst_count; /**< DOS 0x210aa4. Number of transporter des
 int runtime_b0b03(...);
 int runtime_b595a(...);
 void transprm_668f5(void);
-void transprm_66995(int param_1,undefined4 param_2);
+void transprm_66995(int slot, char entering);
 undefined4 transprm_66bdd(void);
 undefined4 transprm_67015(void);
 undefined4 transprm_670f8(void);
 void transprm_redraw_destination_slots(void);
 undefined4 transprm_scroll_destinations_up(void);
 undefined4 transprm_scroll_destinations_down(void);
-undefined4 transprm_67449(undefined4 param_1,int param_2,int param_3);
-undefined4 transprm_67569(undefined4 param_1,int param_2,int param_3);
-undefined4 transprm_677bf(undefined4 param_1,int param_2,int param_3);
-undefined4 transprm_678c0(undefined4 param_1,undefined4 param_2,int param_3);
+undefined4 transprm_67449(undefined4 window, int control, int event);
+undefined4 transprm_67569(undefined4 window, int control, int event);
+undefined4 transprm_677bf(undefined4 window, int control, int event);
+undefined4 transprm_678c0(undefined4 window, undefined4 control, int event);
 undefined4 transprm_67a19(undefined4 param_1,char *param_2,int param_3);
 undefined4 transprm_67e6e(undefined4 param_1,undefined1 *param_2,int param_3);
 int transprm_68036(void);
@@ -70,36 +79,39 @@ extern char * PTR_s_Picard_spt_00161324;
 struct NEW_sprite_23ce6_b8 { char pad[184]; NEW_sprite_23ce6_b8(...); };
 #endif
 
-void transprm_picard_spt(undefined4 param_1,int param_2)
-
+/** @brief Assigns a crew member from the available list onto a transporter pad slot and spawns their sprite.
+ *  @note [asm] DOS VA 0x6659e, 492 bytes. */
+void transprm_picard_spt(undefined4 list_index, int pad_slot)
 {
-  Menu *pMVar1;
-  int iVar2;
-  int *local_20;
-  
-  DAT_00210a8c = DAT_00210a8c + -1;
-  pMVar1 = (Menu *)*(undefined4 *)lists_nth(DAT_00210a80,param_1);
-  DAT_00210aac = lists_2b5a2(DAT_00210aac,(Menu *)lists_2b8a7((Menu *)lists_find_node(DAT_00210a80,(Object *)pMVar1)));
-  DAT_00210a80 = (undefined4)((Menu *)lists_find_prev(DAT_00210a80,pMVar1));
-  if (DAT_00210a8c <= DAT_00210a84 + 4) {
-    DAT_00210a84 = DAT_00210a8c + -5;
+  void *list_node;
+  Menu *crew_entry;
+  Menu *copied_node;
+
+  DAT_00210a8c = (int)DAT_00210a8c - 1;
+  list_node = (void *)lists_nth(DAT_00210a80, list_index);
+  crew_entry = *(Menu **)list_node;
+  copied_node = (Menu *)lists_2b8a7((Menu *)lists_find_node(DAT_00210a80, (Object *)crew_entry));
+  DAT_00210aac = lists_2b5a2(DAT_00210aac, copied_node);
+  DAT_00210a80 = (undefined4)((Menu *)lists_find_prev(DAT_00210a80, crew_entry));
+  if ((int)DAT_00210a8c <= (int)DAT_00210a84 + 4) {
+    DAT_00210a84 = (int)DAT_00210a8c - 5;
   }
-  if (DAT_00210a8c <= DAT_00210a88) {
-    DAT_00210a88 = DAT_00210a8c + -1;
+  if ((int)DAT_00210a88 >= (int)DAT_00210a8c) {
+    DAT_00210a88 = (int)DAT_00210a8c - 1;
   }
-  *(undefined4 *)(&DAT_00160f80 + param_2 * 0x20) = *(undefined4 *)pMVar1;
+  *(undefined4 *)(&DAT_00160f80 + pad_slot * 0x20) = *(undefined4 *)crew_entry;
   if (g_vmstate->beamWorld != 6) {
-    local_20 = (int *)new("..\\bridge\\transprm.cpp",0x259) NEW_sprite_23ce6_b8((&PTR_s_Picard_spt_00161324)[*(int *)pMVar1],1);
-    *(int **)(&DAT_00160f88 + param_2 * 0x20) = local_20;
-    bridge_62b9c(*(undefined4 *)(&DAT_00160f88 + param_2 * 0x20),(Object *)pMVar1);
-    sprite_2421e(*(undefined4 *)(&DAT_00160f88 + param_2 * 0x20), *(undefined4 *)(&DAT_00160f74 + param_2 * 0x20), *(undefined4 *)(&DAT_00160f78 + param_2 * 0x20),0);
-    sprite_24749(*(undefined4 *)(&DAT_00160f88 + param_2 * 0x20), *(undefined4 *)(&DAT_00160f7c + param_2 * 0x20));
-    sprite_24492(*(undefined4 *)(&DAT_00160f88 + param_2 * 0x20),0x18);
+    *(int **)(&DAT_00160f88 + pad_slot * 0x20) =
+        (int *)new("..\\bridge\\transprm.cpp", 0x259) NEW_sprite_23ce6_b8((&PTR_s_Picard_spt_00161324)[*(int *)crew_entry], 1);
+    bridge_62b9c(*(undefined4 *)(&DAT_00160f88 + pad_slot * 0x20), (Object *)crew_entry);
+    sprite_2421e(*(undefined4 *)(&DAT_00160f88 + pad_slot * 0x20),
+                 *(undefined4 *)(&DAT_00160f74 + pad_slot * 0x20),
+                 *(undefined4 *)(&DAT_00160f78 + pad_slot * 0x20), 0);
+    sprite_24749(*(undefined4 *)(&DAT_00160f88 + pad_slot * 0x20),
+                 *(undefined4 *)(&DAT_00160f7c + pad_slot * 0x20));
+    sprite_24492(*(undefined4 *)(&DAT_00160f88 + pad_slot * 0x20), 0x18);
   }
-  (*(undefined1 *)((char *)&iVar2 + 0)) = pMVar1->field0_0x0;
-  (*(undefined1 *)((char *)&iVar2 + 1)) = pMVar1->field1_0x1;
-  (*(undefined2 *)((char *)&iVar2 + 2)) = pMVar1->field2_0x2;
-  if (iVar2 == 5) {
+  if (*(int *)crew_entry == 5) {
     if (DAT_00210ab8 == 0) {
       speeches_663e5(0x7004);
     }
@@ -108,48 +120,37 @@ void transprm_picard_spt(undefined4 param_1,int param_2)
     }
   }
   *(byte *)(DAT_00210a4c + 0x14) |= 2;
-  return;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x6678a, 363 bytes. */
-void transprm_6678a(int param_1)
-
+/** @brief Removes a crew member from a transporter pad slot, destroys their sprite, and returns them to the crew list.
+ *  @note [asm] DOS VA 0x6678a, 363 bytes. */
+void transprm_6678a(int pad_slot)
 {
-  int iVar2;
-  int iVar1;
-  int local_2c;
-  Menu *local_28;
-  int local_24;
-  Menu *local_20;
-  int local_1c;
-  int local_18;
-  int local_14;
-  
-  local_24 = 0;
-  DAT_00210a8c = DAT_00210a8c + 1;
-  if (*(int *)(&DAT_00160f80 + param_1 * 0x20) == -1) {
-    local_14 = *(int *)(&DAT_00160f84 + param_1 * 0x20);
+  Menu *node;
+  Menu *copied_node;
+  int *crew_entry;
+  int search_id;
+
+  copied_node = (Menu *)0;
+  DAT_00210a8c = (int)DAT_00210a8c + 1;
+  search_id = (*(int *)(&DAT_00160f80 + pad_slot * 0x20) == -1)
+                  ? *(int *)(&DAT_00160f84 + pad_slot * 0x20)
+                  : *(int *)(&DAT_00160f80 + pad_slot * 0x20);
+  for (node = (Menu *)DAT_00210aac; node != (Menu *)0; node = *(Menu **)((char *)node + 8)) {
+    crew_entry = *(int **)node;
+    if (*crew_entry == search_id) {
+      copied_node = node;
+      break;
+    }
   }
-  else {
-    local_14 = *(int *)(&DAT_00160f80 + param_1 * 0x20);
-  }
-  local_28 = (Menu *)(DAT_00210aac);
-  while ((local_28 != (Menu *)0x0 && (local_20 = *(Menu **)local_28, (*(undefined1 *)((char *)&iVar1 + 0)) = local_20->field0_0x0, (*(undefined1 *)((char *)&iVar1 + 1)) = local_20->field1_0x1, (*(undefined2 *)((char *)&iVar1 + 2)) = local_20->field2_0x2, iVar1 != local_14)) ) {
-    local_28 = *(Menu **)((int)&local_28->field5_0x6 + 2);
-  }
-  DAT_00210a80 = lists_2b5a2(DAT_00210a80,(Menu *)lists_2b8a7(local_28));
-  DAT_00210aac = (undefined4)((Menu *)lists_find_prev(DAT_00210aac,local_20));
-  *(undefined4 *)(&DAT_00160f84 + param_1 * 0x20) = 0xffffffff;
-  *(undefined4 *)(&DAT_00160f80 + param_1 * 0x20) = 0xffffffff;
-  if (*(int *)(&DAT_00160f88 + param_1 * 0x20) != 0) {
-    util_free((Menu *)sprite_destroy(*(int *)(&DAT_00160f88 + param_1 * 0x20),0));
-  }
-  *(undefined4 *)(&DAT_00160f88 + param_1 * 0x20) = 0;
-  (*(undefined1 *)((char *)&iVar2 + 0)) = local_20->field0_0x0;
-  (*(undefined1 *)((char *)&iVar2 + 1)) = local_20->field1_0x1;
-  (*(undefined2 *)((char *)&iVar2 + 2)) = local_20->field2_0x2;
-  if (iVar2 == 5) {
+  copied_node = (Menu *)lists_2b8a7(node);
+  DAT_00210a80 = lists_2b5a2(DAT_00210a80, copied_node);
+  DAT_00210aac = (undefined4)((Menu *)lists_find_prev(DAT_00210aac, crew_entry));
+  *(undefined4 *)(&DAT_00160f84 + pad_slot * 0x20) = 0xffffffff;
+  *(undefined4 *)(&DAT_00160f80 + pad_slot * 0x20) = 0xffffffff;
+  delete *(Sprite **)(&DAT_00160f88 + pad_slot * 0x20);
+  *(undefined4 *)(&DAT_00160f88 + pad_slot * 0x20) = 0;
+  if (*crew_entry == 5) {
     if (DAT_00210ab8 == 0) {
       speeches_66541(0x7004);
     }
@@ -158,43 +159,40 @@ void transprm_6678a(int param_1)
     }
   }
   *(byte *)(DAT_00210a4c + 0x14) |= 2;
-  return;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x668f5, 160 bytes. */
+/** @brief Polls all four transporter pad slots to finalize walk-off removals or settle idle pad animations.
+ *  @note [asm] DOS VA 0x668f5, 160 bytes. */
 void transprm_668f5(void)
-
 {
-  uint extraout_var;
-  uint extraout_var_00;
-  int local_14;
-  
-  for (local_14 = 0; local_14 < 4; local_14 = local_14 + 1) {
-    if (*(int *)(&DAT_00160f80 + local_14 * 0x20) == -1) {
-      if ((*(int *)(&DAT_00160f88 + local_14 * 0x20) != 0) && ((int)(awayteam_3cc3c(*(undefined4 *)(&DAT_00160f88 + local_14 * 0x20))) == 0)) {
-        transprm_6678a(local_14);
+  int pad_slot;
+
+  for (pad_slot = 0; pad_slot < 4; ++pad_slot) {
+    if (*(int *)(&DAT_00160f80 + pad_slot * 0x20) == -1) {
+      if (*(int *)(&DAT_00160f88 + pad_slot * 0x20) != 0) {
+        if (awayteam_3cc3c(*(undefined4 *)(&DAT_00160f88 + pad_slot * 0x20)) == 0) {
+          transprm_6678a(pad_slot);
+        }
       }
-    }
-    else {
-      if ((int)(awayteam_3cc3c(*(undefined4 *)(&DAT_00160f88 + local_14 * 0x20))) == 0) {
-        sprite_24492(*(undefined4 *)(&DAT_00160f88 + local_14 * 0x20),0x18);
+    } else {
+      if (awayteam_3cc3c(*(undefined4 *)(&DAT_00160f88 + pad_slot * 0x20)) == 0) {
+        sprite_24492(*(undefined4 *)(&DAT_00160f88 + pad_slot * 0x20), 0x18);
       }
     }
   }
-  return;
 }
 
-void transprm_66995(int param_1,undefined4 param_2)
-
+/** @brief Walks a crew sprite onto or off a transporter pad slot along a waypoint path.
+ *  @note [asm] DOS VA 0x66995, 584 bytes. */
+void transprm_66995(int slot, char entering)
 {
-  undefined4 uVar1;
-  
-  uVar1 = *(undefined4 *)(&DAT_00160f88 + param_1 * 0x20);
-  if ((signed char)param_2 != '\0') {
-    DAT_0016103c = *(int *)(&DAT_00160f74 + param_1 * 0x20);
-    DAT_00161040 = *(int *)(&DAT_00160f78 + param_1 * 0x20);
-    switch(param_1) {
+  undefined4 pad_sprite;
+
+  pad_sprite = *(undefined4 *)(&DAT_00160f88 + slot * 0x20);
+  if (entering != '\0') {
+    DAT_0016103c = *(int *)(&DAT_00160f74 + slot * 0x20);
+    DAT_00161040 = *(int *)(&DAT_00160f78 + slot * 0x20);
+    switch (slot) {
     case 0:
       DAT_00161024 = 0;
       DAT_00161034 = 9;
@@ -214,291 +212,278 @@ void transprm_66995(int param_1,undefined4 param_2)
       DAT_00161024 = 3;
       DAT_00161034 = 3;
       DAT_00161044 = 3;
+      break;
     }
-    DAT_0016104a = (ushort)(byte)(&DAT_00160f7c)[param_1 * 0x20];
-    DAT_0016102c = (DAT_0016103c - DAT_0016101c) / 2 + DAT_0016101c;
-    DAT_00161030 = (DAT_00161040 - DAT_00161020) / 2 + DAT_00161020 + -5;
-    sprite_2421e(uVar1,DAT_00160fec,DAT_00160ff0,0);
+    DAT_0016104a = (ushort)(uint)(byte)(&DAT_00160f7c)[slot * 0x20];
+    DAT_0016102c = ((int)DAT_0016103c - (int)DAT_0016101c) / 2 + (int)DAT_0016101c;
+    DAT_00161030 = ((int)DAT_00161040 - (int)DAT_00161020) / 2 + (int)DAT_00161020 - 5;
+    sprite_2421e(pad_sprite, DAT_00160fec, DAT_00160ff0, 0);
     speeches_66154();
-    newwins_20d30(uVar1);
-    sprite_24b72(uVar1,6,&DAT_00160fec,0);
-  }
-  else {
-    newwins_20d30(uVar1);
-    sprite_24492(uVar1,0);
-    DAT_0016104c = *(undefined4 *)(&DAT_00160f74 + param_1 * 0x20);
-    DAT_00161050 = *(undefined4 *)(&DAT_00160f78 + param_1 * 0x20);
-    DAT_0016105a = (ushort)(byte)(&DAT_00160f7c)[param_1 * 0x20];
-    if ((param_1 == 1) || (param_1 == 3)) {
+    newwins_20d30(pad_sprite);
+    sprite_24b72(pad_sprite, 6, &DAT_00160fec, 0);
+  } else {
+    newwins_20d30(pad_sprite);
+    sprite_24492(pad_sprite, 0);
+    DAT_0016104c = *(undefined4 *)(&DAT_00160f74 + slot * 0x20);
+    DAT_00161050 = *(undefined4 *)(&DAT_00160f78 + slot * 0x20);
+    DAT_0016105a = (ushort)(byte)(&DAT_00160f7c)[slot * 0x20];
+    if (slot == 1 || slot == 3) {
       DAT_00161064 = 9;
-    }
-    else {
+    } else {
       DAT_00161064 = 3;
     }
-    sprite_2421e(uVar1,DAT_0016104c,DAT_00161050,0);
-    sprite_24b72(uVar1,4,&DAT_0016104c,0);
+    sprite_2421e(pad_sprite, DAT_0016104c, DAT_00161050, 0);
+    sprite_24b72(pad_sprite, 4, &DAT_0016104c, 0);
   }
-  sprite_24de3(uVar1,0,transprm_668f5);
-  return;
+  sprite_24de3(pad_sprite, 0, transprm_668f5);
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x66bdd, 1080 bytes. */
+/** @brief Redraws the transporter room equipment and crew roster panels, portrait preview, and scroll buttons.
+ *  @note [asm] DOS VA 0x66bdd, 1080 bytes. */
 undefined4 transprm_66bdd(void)
-
 {
-  int local_24;
-  int local_20;
-  int local_1c;
-  int local_18;
-  int *local_14;
-  
-  if (DAT_00161320 == 0) {
-    awayteam_save_draw_state();
-    cpputils_fill_rect(0xcf,0x126,0x104,0x159,0x80);
-    awayteam_update_span_bounds(0xcf,0x126,0x104,0x159);
-    for (local_18 = 0; local_18 < 5; local_18 = local_18 + 1) {
-      cpputils_fill_rect(0x32,*(undefined4 *)(&DAT_00161280 + local_18 * 4),199, *(int *)(&DAT_00161284 + local_18 * 4) + -2,0x80);
-      if (local_18 < DAT_00210a94) {
-        if ((DAT_00210a98 + local_18 == DAT_00210a9c) && (DAT_00161318 == 0x32)) {
-          local_20 = lists_nth(DAT_00210a90,DAT_00210a98 + local_18);
-          if ((local_20 != 0)) {
-            local_20 = *(int *)(local_20 + 4);
-            if ((local_20 != 0)) {
-              sprite_2421e(local_20,0xeb,0x159,0);
-              if (DAT_00210a3c != 0) {
-                sprite_24090(DAT_00210a3c);
-              }
-              newwins_20d30(local_20);
-              DAT_00210a3c = local_20;
-                      }
-          }
-          awayteam_select_font(3);
-        }
-        else {
-          awayteam_select_font(2);
-        }
-        awayteam_33e06(0x37,*(int *)(&DAT_00161280 + local_18 * 4) + 5,(Menu *)transprm_6a4cf(DAT_00210a98 + local_18));
-      }
-    }
-    for (local_18 = 0; local_18 < 5; local_18 = local_18 + 1) {
-      cpputils_fill_rect(0x10b,*(undefined4 *)(&DAT_00161280 + local_18 * 4),0x1a0, *(int *)(&DAT_00161284 + local_18 * 4) + -2,0x80);
-      if (local_18 < DAT_00210a8c) {
-        if ((DAT_00210a84 + local_18 == DAT_00210a88) && (DAT_00161318 == 0x10b)) {
-          local_14 = (int *)lists_nth(DAT_00210a80,DAT_00210a84 + local_18);
-          if (local_14 != (int *)0x0) {
-            local_20 = *local_14;
-            local_1c = local_14[1];
-            if (local_1c != 0) {
-              sprite_2421e(local_1c,0xe7,0x159,0);
-              if (DAT_00210a3c != 0) {
-                sprite_24090(DAT_00210a3c);
-              }
-              newwins_20d30(local_1c);
-              DAT_00210a3c = local_1c;
-              awayteam_36e54(0xff,0x126, ((*(int *)(*(int *)(local_20 + 0x44) + 4) >> 0x18) * 100) / (*(int *)(*(int *)(local_20 + 0x44) + 3) >> 0x18), ((*(int *)(*(int *)(local_20 + 0x44) + 6) >> 0x18) * 100) / (*(int *)(*(int *)(local_20 + 0x44) + 3) >> 0x18));
-            }
-          }
-          awayteam_select_font(3);
-        }
-        else {
-          awayteam_select_font(2);
-        }
-        awayteam_33e06(0x110,*(int *)(&DAT_00161280 + local_18 * 4) + 5,(Menu *)transprm_6a514(DAT_00210a84 + local_18));
-      }
-    }
-    if (DAT_00161318 == 0x10b) {
-      if (DAT_00210a88 == 0) {
-        *(byte *)(DAT_00210a54 + 0x15) |= 0x10;
-        if (DAT_00210a8c <= 1) {
-          *(byte *)(DAT_00210a58 + 0x15) |= 0x10;
-        }
-        else {
-          *(byte *)(DAT_00210a58 + 0x15) &= 0xef;
-        }
-      }
-      else {
-        *(byte *)(DAT_00210a54 + 0x15) &= 0xef;
-        if (DAT_00210a8c + -1 == DAT_00210a88) {
-          *(byte *)(DAT_00210a58 + 0x15) |= 0x10;
-        }
-        else {
-          *(byte *)(DAT_00210a58 + 0x15) &= 0xef;
-        }
-      }
-    }
-    else if (DAT_00210a9c == 0) {
-      *(byte *)(DAT_00210a54 + 0x15) |= 0x10;
-      if (DAT_00210a94 <= 1) {
-        *(byte *)(DAT_00210a58 + 0x15) |= 0x10;
-      }
-      else {
-        *(byte *)(DAT_00210a58 + 0x15) &= 0xef;
-      }
-    }
-    else {
-      *(byte *)(DAT_00210a54 + 0x15) &= 0xef;
-      if (DAT_00210a94 + -1 == DAT_00210a9c) {
-        *(byte *)(DAT_00210a58 + 0x15) |= 0x10;
-      }
-      else {
-        *(byte *)(DAT_00210a58 + 0x15) &= 0xef;
-      }
-    }
-    *(byte *)(DAT_00210a54 + 0x14) |= 4;
-    *(byte *)(DAT_00210a58 + 0x14) |= 4;
-    awayteam_update_span_bounds(0x32,300,0x1a1,0x19e);
-    sprite_2769f();
-    awayteam_restore_draw_state();
+  int preview_sprite;
+  int row;
+  int *list_node;
+
+  if (DAT_00161320 != 0) {
+    return 0xffffffff;
   }
+  awayteam_save_draw_state();
+  cpputils_fill_rect(0xcf, 0x126, 0x104, 0x159, 0x80);
+  awayteam_update_span_bounds(0xcf, 0x126, 0x104, 0x159);
+  for (row = 0; row < 5; ++row) {
+    cpputils_fill_rect(0x32, *(undefined4 *)(&DAT_00161280 + row * 4), 199,
+                       *(int *)(&DAT_00161284 + row * 4) - 2, 0x80);
+    if (row < (int)DAT_00210a94) {
+      if ((int)DAT_00210a98 + row == (int)DAT_00210a9c && DAT_00161318 == 0x32) {
+        list_node = (int *)lists_nth(DAT_00210a90, (int)DAT_00210a98 + row);
+        if (list_node != (int *)0) {
+          preview_sprite = list_node[1];
+          if (preview_sprite != 0) {
+            sprite_2421e(preview_sprite, 0xeb, 0x159, 0);
+            if (DAT_00210a3c != 0) {
+              sprite_24090(DAT_00210a3c);
+            }
+            newwins_20d30(preview_sprite);
+            DAT_00210a3c = preview_sprite;
+          }
+        }
+        awayteam_select_font(3);
+      } else {
+        awayteam_select_font(2);
+      }
+      awayteam_33e06(0x37, *(int *)(&DAT_00161280 + row * 4) + 5,
+                     (Menu *)transprm_6a4cf((int)DAT_00210a98 + row));
+    }
+  }
+  for (row = 0; row < 5; ++row) {
+    cpputils_fill_rect(0x10b, *(undefined4 *)(&DAT_00161280 + row * 4), 0x1a0,
+                       *(int *)(&DAT_00161284 + row * 4) - 2, 0x80);
+    if (row < (int)DAT_00210a8c) {
+      if ((int)DAT_00210a84 + row == (int)DAT_00210a88 && DAT_00161318 == 0x10b) {
+        list_node = (int *)lists_nth(DAT_00210a80, (int)DAT_00210a84 + row);
+        if (list_node != (int *)0) {
+          int crew_record = list_node[0];
+          preview_sprite = list_node[1];
+          if (preview_sprite != 0) {
+            sprite_2421e(preview_sprite, 0xe7, 0x159, 0);
+            if (DAT_00210a3c != 0) {
+              sprite_24090(DAT_00210a3c);
+            }
+            newwins_20d30(preview_sprite);
+            DAT_00210a3c = preview_sprite;
+            awayteam_36e54(0xff, 0x126,
+                           ((*(int *)(*(int *)(crew_record + 0x44) + 4) >> 0x18) * 100) /
+                               (*(int *)(*(int *)(crew_record + 0x44) + 3) >> 0x18),
+                           ((*(int *)(*(int *)(crew_record + 0x44) + 6) >> 0x18) * 100) /
+                               (*(int *)(*(int *)(crew_record + 0x44) + 3) >> 0x18));
+          }
+        }
+        awayteam_select_font(3);
+      } else {
+        awayteam_select_font(2);
+      }
+      awayteam_33e06(0x110, *(int *)(&DAT_00161280 + row * 4) + 5,
+                     (Menu *)transprm_6a514((int)DAT_00210a84 + row));
+    }
+  }
+  if (DAT_00161318 == 0x10b) {
+    if (DAT_00210a88 == 0) {
+      *(byte *)(DAT_00210a54 + 0x15) |= 0x10;
+      if ((int)DAT_00210a8c <= 1) {
+        *(byte *)(DAT_00210a58 + 0x15) |= 0x10;
+      } else {
+        *(byte *)(DAT_00210a58 + 0x15) &= 0xef;
+      }
+    } else {
+      *(byte *)(DAT_00210a54 + 0x15) &= 0xef;
+      if ((int)DAT_00210a8c - 1 == (int)DAT_00210a88) {
+        *(byte *)(DAT_00210a58 + 0x15) |= 0x10;
+      } else {
+        *(byte *)(DAT_00210a58 + 0x15) &= 0xef;
+      }
+    }
+  } else if (DAT_00210a9c == 0) {
+    *(byte *)(DAT_00210a54 + 0x15) |= 0x10;
+    if ((int)DAT_00210a94 <= 1) {
+      *(byte *)(DAT_00210a58 + 0x15) |= 0x10;
+    } else {
+      *(byte *)(DAT_00210a58 + 0x15) &= 0xef;
+    }
+  } else {
+    *(byte *)(DAT_00210a54 + 0x15) &= 0xef;
+    if ((int)DAT_00210a94 - 1 == (int)DAT_00210a9c) {
+      *(byte *)(DAT_00210a58 + 0x15) |= 0x10;
+    } else {
+      *(byte *)(DAT_00210a58 + 0x15) &= 0xef;
+    }
+  }
+  *(byte *)(DAT_00210a54 + 0x14) |= 4;
+  *(byte *)(DAT_00210a58 + 0x14) |= 4;
+  awayteam_update_span_bounds(0x32, 300, 0x1a1, 0x19e);
+  sprite_2769f();
+  awayteam_restore_draw_state();
   return 0xffffffff;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x67015, 227 bytes. */
+/** @brief Moves the selection up one item in the active transporter crew or equipment list.
+ *  @note [asm] DOS VA 0x67015, 227 bytes. */
 undefined4 transprm_67015(void)
-
 {
-  int local_14;
-  
-  local_14 = 0;
+  int click_sound;
+
+  click_sound = 0;
   if (DAT_00161318 == 0x10b) {
     if (DAT_00210a88 == DAT_00210a84) {
-      if (0 < DAT_00210a84) {
-        local_14 = DAT_0021092c;
-        DAT_00210a88 = DAT_00210a88 + -1;
-        DAT_00210a84 = DAT_00210a84 + -1;
+      if ((int)DAT_00210a84 > 0) {
+        click_sound = DAT_0021092c;
+        DAT_00210a88 = (int)DAT_00210a88 - 1;
+        DAT_00210a84 = (int)DAT_00210a84 - 1;
       }
+    } else {
+      click_sound = DAT_0021092c;
+      DAT_00210a88 = (int)DAT_00210a88 - 1;
     }
-    else {
-      local_14 = DAT_0021092c;
-      DAT_00210a88 = DAT_00210a88 + -1;
-    }
-  }
-  else {
+  } else {
     if (DAT_00210a94 == 0) {
       DAT_00161318 = 0x10b;
       return 0xfffffffe;
     }
     if (DAT_00210a9c == DAT_00210a98) {
-      if (0 < DAT_00210a98) {
-        local_14 = DAT_0021092c;
-        DAT_00210a9c = DAT_00210a9c + -1;
-        DAT_00210a98 = DAT_00210a98 + -1;
+      if ((int)DAT_00210a98 > 0) {
+        click_sound = DAT_0021092c;
+        DAT_00210a9c = (int)DAT_00210a9c - 1;
+        DAT_00210a98 = (int)DAT_00210a98 - 1;
       }
-    }
-    else {
-      local_14 = DAT_0021092c;
-      DAT_00210a9c = DAT_00210a9c + -1;
+    } else {
+      click_sound = DAT_0021092c;
+      DAT_00210a9c = (int)DAT_00210a9c - 1;
     }
   }
-  if (local_14 != 0) {
-    sounds_play_sample(local_14,adminmnu_get_dat_102ac4());
+  if (click_sound != 0) {
+    sounds_play_sample(click_sound, adminmnu_get_dat_102ac4());
   }
   *(byte *)(DAT_00210a4c + 0x14) |= 2;
   return 0xfffffffe;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x670f8, 277 bytes. */
+/** @brief Moves the selection down one item in the active transporter crew or equipment list.
+ *  @note [asm] DOS VA 0x670f8, 277 bytes. */
 undefined4 transprm_670f8(void)
-
 {
-  int local_14;
-  
-  local_14 = 0;
+  int click_sound;
+
+  click_sound = 0;
   if (DAT_00161318 == 0x10b) {
-    if (DAT_00210a84 + 4 == DAT_00210a88) {
-      if (DAT_00210a88 < DAT_00210a8c + -1) {
-        local_14 = DAT_0021092c;
-        DAT_00210a88 = DAT_00210a88 + 1;
-        DAT_00210a84 = DAT_00210a84 + 1;
+    if ((int)DAT_00210a84 + 4 == (int)DAT_00210a88) {
+      if ((int)DAT_00210a88 < (int)DAT_00210a8c - 1) {
+        click_sound = DAT_0021092c;
+        DAT_00210a88 = (int)DAT_00210a88 + 1;
+        DAT_00210a84 = (int)DAT_00210a84 + 1;
       }
+    } else if ((int)DAT_00210a88 < (int)DAT_00210a8c - 1) {
+      click_sound = DAT_0021092c;
+      DAT_00210a88 = (int)DAT_00210a88 + 1;
     }
-    else if (DAT_00210a88 < DAT_00210a8c + -1) {
-      local_14 = DAT_0021092c;
-      DAT_00210a88 = DAT_00210a88 + 1;
-    }
-  }
-  else {
+  } else {
     if (DAT_00210a94 == 0) {
       DAT_00161318 = 0x10b;
       return 0xfffffffe;
     }
-    if (DAT_00210a98 + 4 == DAT_00210a9c) {
-      if (DAT_00210a9c < DAT_00210a94 + -1) {
-        local_14 = DAT_0021092c;
-        DAT_00210a9c = DAT_00210a9c + 1;
-        DAT_00210a98 = DAT_00210a98 + 1;
+    if ((int)DAT_00210a98 + 4 == (int)DAT_00210a9c) {
+      if ((int)DAT_00210a9c < (int)DAT_00210a94 - 1) {
+        click_sound = DAT_0021092c;
+        DAT_00210a9c = (int)DAT_00210a9c + 1;
+        DAT_00210a98 = (int)DAT_00210a98 + 1;
       }
-    }
-    else if (DAT_00210a9c < DAT_00210a94 + -1) {
-      local_14 = DAT_0021092c;
-      DAT_00210a9c = DAT_00210a9c + 1;
+    } else if ((int)DAT_00210a9c < (int)DAT_00210a94 - 1) {
+      click_sound = DAT_0021092c;
+      DAT_00210a9c = (int)DAT_00210a9c + 1;
     }
   }
-  if (local_14 != 0) {
-    sounds_play_sample(local_14,adminmnu_get_dat_102ac4());
+  if (click_sound != 0) {
+    sounds_play_sample(click_sound, adminmnu_get_dat_102ac4());
   }
   *(byte *)(DAT_00210a4c + 0x14) |= 2;
   return 0xfffffffe;
 }
 
-/** @brief Redraws the visible transporter slots and their scroll buttons.
- *  @note DOS VA 0x6720d. */
+/** @brief Redraws the visible transporter destination slots and updates their scroll button states.
+ *  @note [asm] DOS VA 0x6720d, 427 bytes. */
 void transprm_redraw_destination_slots(void)
 {
-  int iVar1;
-  int local_20;
-  int local_1c;
-  int local_18;
-  int local_14;
-  
-  local_20 = DAT_00210aa8;
-  local_14 = 0;
+  int icon_sprite;
+  int node;
+  int slot_idx;
+  int col;
+  int skipped;
+
+  node = DAT_00210aa8;
+  skipped = 0;
   if (g_transporter_dst_count != 0) {
-    for (; local_14 < g_transporter_dst_scroll; local_14 = local_14 + 1) {
-      sprite_24090(*(undefined4 *)(local_20 + 4));
-      local_20 = *(int *)(local_20 + 8);
+    while (skipped < g_transporter_dst_scroll) {
+      sprite_24090(*(undefined4 *)(node + 4));
+      node = *(int *)(node + 8);
+      skipped++;
     }
   }
-  local_18 = 0;
-  for (local_1c = 0; local_1c < 8; local_1c = local_1c + 1) {
-    if (local_1c == 4) {
-      local_18 = 5;
+  col = 0;
+  for (slot_idx = 0; slot_idx < 8; ++slot_idx, ++col) {
+    if (slot_idx == 4) {
+      col = 5;
     }
-    awayteam_32b99(*(undefined4 *)(&DAT_00161298 + local_18 * 4),0x1a8,resmgr_entry_ptr(DAT_00210a20,0xd));
-    awayteam_update_span_bounds (*(undefined4 *)(&DAT_00161298 + local_18 * 4),0x1a8, *(undefined4 *)(&DAT_0016129c + local_18 * 4),0x1d8);
-    if (local_20 != 0) {
-      iVar1 = *(int *)(local_20 + 4);
-      if (iVar1 != 0) {
-        sprite_2421e(iVar1,*(int *)(&DAT_00161298 + local_18 * 4) + 0x1a,0x1d8,0);
-        newwins_20d30(iVar1);
+    awayteam_32b99(*(undefined4 *)(&DAT_00161298 + col * 4), 0x1a8, resmgr_entry_ptr(DAT_00210a20, 0xd));
+    awayteam_update_span_bounds(*(undefined4 *)(&DAT_00161298 + col * 4), 0x1a8,
+                                *(undefined4 *)(&DAT_0016129c + col * 4), 0x1d8);
+    if (node != 0) {
+      icon_sprite = *(int *)(node + 4);
+      if (icon_sprite != 0) {
+        sprite_2421e(icon_sprite, *(int *)(&DAT_00161298 + col * 4) + 0x1a, 0x1d8, 0);
+        newwins_20d30(icon_sprite);
       }
-      local_20 = *(int *)(local_20 + 8);
+      node = *(int *)(node + 8);
     }
-    local_18 = local_18 + 1;
   }
-  for (; local_20 != 0; local_20 = *(int *)(local_20 + 8)) {
-    if (*(int *)(local_20 + 4) != 0) {
-      sprite_24090(*(int *)(local_20 + 4));
+  while (node != 0) {
+    icon_sprite = *(int *)(node + 4);
+    if (icon_sprite != 0) {
+      sprite_24090(icon_sprite);
     }
+    node = *(int *)(node + 8);
   }
   if (g_transporter_dst_scroll == 0) {
     *(byte *)(DAT_00210a5c + 0x15) |= 0x10;
-  }
-  else {
+  } else {
     *(byte *)(DAT_00210a5c + 0x15) &= 0xef;
   }
-  if (g_transporter_dst_scroll >= g_transporter_dst_count + -8) {
+  if (g_transporter_dst_scroll >= g_transporter_dst_count - 8) {
     *(byte *)(DAT_00210a60 + 0x15) |= 0x10;
-  }
-  else {
+  } else {
     *(byte *)(DAT_00210a60 + 0x15) &= 0xef;
   }
   *(byte *)(DAT_00210a5c + 0x14) |= 4;
   *(byte *)(DAT_00210a60 + 0x14) |= 4;
-  return;
 }
 
 /** @brief Scrolls the transporter destination list up one slot.
@@ -529,94 +514,89 @@ undefined4 transprm_scroll_destinations_down(void)
   return 0xffffffff;
 }
 
-undefined4 transprm_67449(undefined4 param_1,int param_2,int param_3)
-
+/** @brief Handles clicks and double-clicks on an equipment row in the transporter room.
+ *  @note [asm] DOS VA 0x67449, 288 bytes. */
+undefined4 transprm_67449(undefined4 window, int control, int event)
 {
-  undefined4 local_18;
-  int local_14;
-  
-  local_14 = param_3;
-  if (*(int *)(param_2 + 0xc) >= DAT_00210a94) {
-    local_18 = 0xffffffff;
+  int mouse_event;
+
+  mouse_event = event;
+  if (*(int *)(control + 0xc) >= (int)DAT_00210a94) {
+    return 0xffffffff;
   }
-  else {
-    sounds_play_sample(DAT_00210924,adminmnu_get_dat_102ac4());
-    if (DAT_00161318 != 0x32) {
-      DAT_00161318 = 0x32;
-    }
-    if (g_game_clock - DAT_00210ac0 < 0x7d) {
-      if (DAT_00210a94 != 0) {
-        speeches_662a2(DAT_00210a98 + *(int *)(param_2 + 0xc),0);
-      }
-      DAT_00210ac0 = -1;
-      local_18 = 0xfffffffe;
-    }
-    else {
-      if (DAT_00210a98 + *(int *)(param_2 + 0xc) < DAT_00210a94) {
-        DAT_00210a9c = *(int *)(param_2 + 0xc) + DAT_00210a98;
-      }
-      DAT_00210ab0 = 1;
-      *(byte *)(DAT_00210a4c + 0x14) |= 2;
-      DAT_0016131c = *(int *)(param_2 + 0xc) + DAT_00210a98;
-      DAT_00210ab2 = *(undefined2 *)(local_14 + 0xc);
-      DAT_00210ab4 = *(undefined2 *)(local_14 + 0x10);
-      DAT_00210a7c = 0;
-      DAT_00210ac0 = g_game_clock;
-      local_18 = 0xffffffff;
-    }
+  sounds_play_sample(DAT_00210924, adminmnu_get_dat_102ac4());
+  if (DAT_00161318 != 0x32) {
+    DAT_00161318 = 0x32;
   }
-  return local_18;
+  if ((int)(g_game_clock - DAT_00210ac0) < 0x7d) {
+    if (DAT_00210a94 != 0) {
+      speeches_662a2((int)DAT_00210a98 + *(int *)(control + 0xc), 0);
+    }
+    DAT_00210ac0 = -1;
+    return 0xfffffffe;
+  }
+  if ((int)DAT_00210a98 + *(int *)(control + 0xc) < (int)DAT_00210a94) {
+    DAT_00210a9c = (int)DAT_00210a98 + *(int *)(control + 0xc);
+  }
+  DAT_00210ab0 = 1;
+  *(byte *)(DAT_00210a4c + 0x14) |= 2;
+  DAT_0016131c = (int)DAT_00210a98 + *(int *)(control + 0xc);
+  *(ushort *)&DAT_00210ab2 = *(ushort *)(mouse_event + 0xc);
+  DAT_00210ab4 = *(undefined2 *)(mouse_event + 0x10);
+  DAT_00210a7c = 0;
+  DAT_00210ac0 = g_game_clock;
+  return 0xffffffff;
 }
 
-undefined4 transprm_67569(undefined4 param_1,int param_2,int param_3)
-
+/** @brief Handles clicks and double-clicks on a crew row in the transporter room, assigning double-clicked crew to an open pad.
+ *  @note [asm] DOS VA 0x67569, 470 bytes. */
+undefined4 transprm_67569(undefined4 window, int control, int event)
 {
-  undefined4 *local_28;
-  int local_2c;
-  int local_14;
-  int *local_24;
-  int local_20;
-  int local_1c;
-  int local_18;
-  undefined1 local_40 [20];
-  
-  local_14 = param_3;
-  if (*(int *)(param_2 + 0xc) < DAT_00210a8c) {
-    sounds_play_sample(DAT_00210924,adminmnu_get_dat_102ac4());
-    if (DAT_00161318 != 0x10b) {
-      DAT_00161318 = 0x10b;
-    }
-    if (g_game_clock - DAT_00210ac4 < 0x7d) {
-      if (DAT_00210a8c != 0) {
-        for (local_1c = 0; local_1c < 4; local_1c = local_1c + 1) {
-          if ((*(int *)(&DAT_00160f80 + local_1c * 0x20) == -1) && (*(int *)(&DAT_00160f84 + local_1c * 0x20) == -1)) {
-            local_2c = DAT_00210a84 + *(int *)(param_2 + 0xc);
-            local_28 = (undefined4 *)lists_nth(DAT_00210a80,local_2c);
-            local_24 = (int *)*local_28;
-            local_20 = *local_24;
-            runtime_b0b03(local_40,"fe09%04x.vac",*(undefined4 *)(&DAT_0016125c + local_20 * 4));
-            voice_play(local_40,1);
-            transprm_picard_spt(local_2c,local_1c);
-            transprm_66995(local_1c,1);
-            break;
-          }
+  int mouse_event;
+
+  mouse_event = event;
+  if (*(int *)(control + 0xc) >= (int)DAT_00210a8c) {
+    return 0xffffffff;
+  }
+  sounds_play_sample(DAT_00210924, adminmnu_get_dat_102ac4());
+  if (DAT_00161318 != 0x10b) {
+    DAT_00161318 = 0x10b;
+  }
+  if ((int)(g_game_clock - DAT_00210ac4) < 0x7d) {
+    if (DAT_00210a8c != 0) {
+      for (int pad_slot = 0; pad_slot < 4; ++pad_slot) {
+        if (*(int *)(&DAT_00160f80 + pad_slot * 0x20) == -1 &&
+            *(int *)(&DAT_00160f84 + pad_slot * 0x20) == -1) {
+          int crew_id;
+          int *crew_entry;
+          undefined4 *list_node;
+          int crew_index;
+          char voice_file[20];
+          crew_index = (int)DAT_00210a84 + *(int *)(control + 0xc);
+          list_node = (undefined4 *)lists_nth(DAT_00210a80, crew_index);
+          crew_entry = (int *)*list_node;
+          crew_id = *crew_entry;
+          runtime_b0b03(voice_file, "fe09%04x.vac", *(undefined4 *)(&DAT_0016125c + crew_id * 4));
+          voice_play(voice_file, 1);
+          transprm_picard_spt(crew_index, pad_slot);
+          transprm_66995(pad_slot, 1);
+          break;
         }
       }
-      DAT_00210ac4 = -1;
     }
-    else {
-      if (DAT_00210a84 + *(int *)(param_2 + 0xc) < DAT_00210a8c) {
-        DAT_00210a88 = *(int *)(param_2 + 0xc) + DAT_00210a84;
-      }
-      DAT_00210ab0 = 0;
-      *(byte *)(DAT_00210a4c + 0x14) |= 2;
-      DAT_0016131c = *(int *)(param_2 + 0xc) + DAT_00210a84;
-      DAT_00210ab2 = *(undefined2 *)(local_14 + 0xc);
-      DAT_00210ab4 = *(undefined2 *)(local_14 + 0x10);
-      DAT_00210a7c = 0;
-      DAT_00210ac4 = g_game_clock;
-    }
+    DAT_00210ac4 = -1;
+    return 0xffffffff;
   }
+  if ((int)DAT_00210a84 + *(int *)(control + 0xc) < (int)DAT_00210a8c) {
+    DAT_00210a88 = (int)DAT_00210a84 + *(int *)(control + 0xc);
+  }
+  DAT_00210ab0 = 0;
+  *(byte *)(DAT_00210a4c + 0x14) |= 2;
+  DAT_0016131c = (int)DAT_00210a84 + *(int *)(control + 0xc);
+  *(ushort *)&DAT_00210ab2 = *(ushort *)(mouse_event + 0xc);
+  DAT_00210ab4 = *(undefined2 *)(mouse_event + 0x10);
+  DAT_00210a7c = 0;
+  DAT_00210ac4 = g_game_clock;
   return 0xffffffff;
 }
 
@@ -656,71 +636,72 @@ int transprm_scroll_callback(undefined4 window, undefined4 event_unused, undefin
   return -2;
 }
 
-undefined4 transprm_677bf(undefined4 param_1,int param_2,int param_3)
-
+/** @brief Handles clicks and double-clicks on a transporter pad slot, walking double-clicked crew off the pad.
+ *  @note [asm] DOS VA 0x677bf, 257 bytes. */
+undefined4 transprm_677bf(undefined4 window, int control, int event)
 {
-  uint extraout_var;
-  int local_18;
-  int local_14;
-  
-  local_14 = param_3;
-  if (*(int *)(&DAT_00160f80 + *(int *)(param_2 + 0xc) * 0x20) != -1) {
-    if (g_game_clock - DAT_00210ac8 < 0x7d) {
-      if ((int)(awayteam_3cc3c(*(undefined4 *)(&DAT_00160f88 + *(int *)(param_2 + 0xc) * 0x20))) == 0) {
-        transprm_66995(*(undefined4 *)(param_2 + 0xc),0);
-        *(undefined4 *)(&DAT_00160f84 + *(int *)(param_2 + 0xc) * 0x20) =
-             *(undefined4 *)(&DAT_00160f80 + *(int *)(param_2 + 0xc) * 0x20);
-        *(undefined4 *)(&DAT_00160f80 + *(int *)(param_2 + 0xc) * 0x20) = 0xffffffff;
-      }
-      DAT_00210ac8 = -1;
-    }
-    else {
-      DAT_00210ab0 = 2;
-      DAT_0016131c = *(undefined4 *)(param_2 + 0xc);
-      DAT_00210ab2 = *(undefined2 *)(local_14 + 0xc);
-      DAT_00210ab4 = *(undefined2 *)(local_14 + 0x10);
-      DAT_00210a7c = 0;
-      DAT_00210ac8 = g_game_clock;
-    }
+  int mouse_event;
+
+  mouse_event = event;
+  if (*(int *)(&DAT_00160f80 + *(int *)(control + 0xc) * 0x20) == -1) {
+    return 0xffffffff;
   }
+  if ((int)(g_game_clock - DAT_00210ac8) < 0x7d) {
+    if (awayteam_3cc3c(*(undefined4 *)(&DAT_00160f88 + *(int *)(control + 0xc) * 0x20)) == 0) {
+      transprm_66995(*(int *)(control + 0xc), 0);
+      *(undefined4 *)(&DAT_00160f84 + *(int *)(control + 0xc) * 0x20) =
+          *(undefined4 *)(&DAT_00160f80 + *(int *)(control + 0xc) * 0x20);
+      *(undefined4 *)(&DAT_00160f80 + *(int *)(control + 0xc) * 0x20) = 0xffffffff;
+    }
+    DAT_00210ac8 = -1;
+    return 0xffffffff;
+  }
+  DAT_00210ab0 = 2;
+  DAT_0016131c = *(undefined4 *)(control + 0xc);
+  *(ushort *)&DAT_00210ab2 = *(ushort *)(mouse_event + 0xc);
+  DAT_00210ab4 = *(undefined2 *)(mouse_event + 0x10);
+  DAT_00210a7c = 0;
+  DAT_00210ac8 = g_game_clock;
   return 0xffffffff;
 }
 
-undefined4 transprm_678c0(undefined4 param_1,undefined4 param_2,int param_3)
-
+/** @brief Handles clicks and double-clicks on the transporter destination strip.
+ *  @note [asm] DOS VA 0x678c0, 345 bytes. */
+undefined4 transprm_678c0(undefined4 window, undefined4 control, int event)
 {
-  int local_20;
-  int local_1c;
-  int local_18;
-  int local_14;
-  
-  local_1c = param_3;
-  local_14 = -1;
-  for (local_18 = 0; local_18 < 4; local_18 = local_18 + 1) {
-    if ((*(int *)(&DAT_00161298 + local_18 * 4) <= *(int *)(local_1c + 0xc)) && (*(int *)(local_1c + 0xc) < *(int *)(&DAT_0016129c + local_18 * 4))) {
-      local_14 = local_18;
+  int mouse_event;
+  int idx;
+  int selected_slot;
+
+  mouse_event = event;
+  selected_slot = -1;
+  for (idx = 0; idx < 4; ++idx) {
+    if (*(int *)(mouse_event + 0xc) >= *(int *)(&DAT_00161298 + idx * 4) &&
+        *(int *)(mouse_event + 0xc) < *(int *)(&DAT_0016129c + idx * 4)) {
+      selected_slot = idx;
     }
   }
-  for (local_18 = 0; local_18 < 4; local_18 = local_18 + 1) {
-    if (((int)(&DAT_001612ac)[local_18] <= *(int *)(local_1c + 0xc)) && (*(int *)(local_1c + 0xc) < (int)(&DAT_001612b0)[local_18])) {
-      local_14 = local_18 + 4;
+  for (idx = 0; idx < 4; ++idx) {
+    if (*(int *)(mouse_event + 0xc) >= (int)(&DAT_001612ac)[idx] &&
+        *(int *)(mouse_event + 0xc) < (int)(&DAT_001612b0)[idx]) {
+      selected_slot = idx + 4;
     }
   }
-  if ((local_14 != -1) && (local_14 < g_transporter_dst_count)) {
-    sounds_play_sample(DAT_00210924,adminmnu_get_dat_102ac4());
-    if (g_game_clock - DAT_00210acc < 0x7d) {
-      speeches_66442(g_transporter_dst_scroll + local_14,0);
-      DAT_00210acc = -1;
-    }
-    else {
-      DAT_00210ab0 = 3;
-      DAT_0016131c = local_14;
-      DAT_00210ab2 = *(undefined2 *)(local_1c + 0xc);
-      DAT_00210ab4 = *(undefined2 *)(local_1c + 0x10);
-      DAT_00210a7c = 0;
-      DAT_00210acc = g_game_clock;
-    }
+  if (selected_slot == -1 || selected_slot >= g_transporter_dst_count) {
+    return 0xffffffff;
   }
+  sounds_play_sample(DAT_00210924, adminmnu_get_dat_102ac4());
+  if ((int)(g_game_clock - DAT_00210acc) < 0x7d) {
+    speeches_66442(g_transporter_dst_scroll + selected_slot, 0);
+    DAT_00210acc = -1;
+    return 0xffffffff;
+  }
+  DAT_00210ab0 = 3;
+  DAT_0016131c = selected_slot;
+  *(ushort *)&DAT_00210ab2 = *(ushort *)(mouse_event + 0xc);
+  DAT_00210ab4 = *(undefined2 *)(mouse_event + 0x10);
+  DAT_00210a7c = 0;
+  DAT_00210acc = g_game_clock;
   return 0xffffffff;
 }
 
@@ -822,49 +803,51 @@ LAB_00067b64:
   return 0xffffffff;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x67e6e, 428 bytes. */
-undefined4 transprm_67e6e(undefined4 param_1,undefined1 *param_2,int param_3)
-
+/** @brief Handles mouse press, drag, and hover events on the transporter energize console bar.
+ *  @note [asm] DOS VA 0x67e6e, 456 bytes. */
+undefined4 transprm_67e6e(undefined4 window, undefined1 *control, int event)
 {
-  uint extraout_var;
-  undefined4 local_20;
-  int local_18;
-  
-  switch(*param_2) {
+  int mouse_event;
+  int pad_slot;
+
+  mouse_event = event;
+  switch (*control) {
+  case 6:
+    *(short *)&DAT_002109dc = -1;
+    *((short *)&DAT_002109dc + 1) = -1;
+    awaycurs_select_cursor(3, 1);
+    return 0xffffffff;
+  case 7:
+    *(short *)&DAT_002109dc = -1;
+    *((short *)&DAT_002109dc + 1) = -1;
+    awaycurs_select_cursor(0xffffffff, 0);
+    return 0xffffffff;
   case 1:
-    if ((((DAT_002109dc >> 0x10 != -1) && (DAT_00210a40 != 0)) && ((DAT_00161320 == 0 || ((DAT_00210a38 != 0 && ((sttng_142c8(DAT_00210a38) & 1) != 0)))))) && (0x14 < runtime_b595a((DAT_002109dc >> 0x10) - *(int *)(param_3 + 0x10)))) {
-      for (local_18 = 0; local_18 < 4; local_18 = local_18 + 1) {
-        if ((*(int *)(&DAT_00160f80 + local_18 * 0x20) != -1) && ((int)(awayteam_3cc3c(*(undefined4 *)(&DAT_00160f88 + local_18 * 0x20))) != 0)) {
-          return 0xfffffffe;
-        }
-      }
-      for (local_18 = 0; local_18 < 4; local_18 = local_18 + 1) {
-        if (*(int *)(&DAT_00160f80 + local_18 * 0x20) != -1) {
-          return 0xb;
+    if (((int)DAT_002109dc >> 0x10) != -1 && DAT_00210a40 != 0) {
+      if (DAT_00161320 == 0 || (DAT_00210a38 != 0 && (sttng_142c8(DAT_00210a38) & 1) != 0)) {
+        if (runtime_b595a(((int)DAT_002109dc >> 0x10) - *(int *)(mouse_event + 0x10)) > 0x14) {
+          for (pad_slot = 0; pad_slot < 4; ++pad_slot) {
+            if (*(int *)(&DAT_00160f80 + pad_slot * 0x20) != -1) {
+              if (awayteam_3cc3c(*(undefined4 *)(&DAT_00160f88 + pad_slot * 0x20)) != 0) {
+                return 0xfffffffe;
+              }
+            }
+          }
+          for (pad_slot = 0; pad_slot < 4; ++pad_slot) {
+            if (*(int *)(&DAT_00160f80 + pad_slot * 0x20) != -1) {
+              return 0xb;
+            }
+          }
         }
       }
     }
-    local_20 = 0xffffffff;
-    break;
-  default:
-    local_20 = 0xfffffffe;
-    break;
+    return 0xffffffff;
   case 3:
-    DAT_002109dc = CONCAT22(*(undefined2 *)(param_3 + 0x10),*(undefined2 *)(param_3 + 0xc));
-    local_20 = 0xffffffff;
-    break;
-  case 6:
-    DAT_002109dc = -1;
-    awaycurs_select_cursor(3,1);
-    local_20 = 0xffffffff;
-    break;
-  case 7:
-    DAT_002109dc = -1;
-    awaycurs_select_cursor(0xffffffff,0);
-    local_20 = 0xffffffff;
+    *(short *)&DAT_002109dc = *(short *)(mouse_event + 0xc);
+    *((short *)&DAT_002109dc + 1) = *(short *)(mouse_event + 0x10);
+    return 0xffffffff;
   }
-  return local_20;
+  return 0xfffffffe;
 }
 
 extern char * PTR_s_Bridge_00161348;
@@ -908,213 +891,159 @@ int transprm_68036(void)
   return local_2c;
 }
 
-undefined4 transprm_6810a(int param_1,undefined4 param_2,undefined4 param_3)
-
+/** @brief Per-frame tick for the transporter map scanlines and ambient speech cues.
+ *  @note [asm] DOS VA 0x6810a, 514 bytes. */
+undefined4 transprm_6810a(int tick_speech, undefined4 unused_a, undefined4 unused_b)
 {
-  int local_1c;
-  uint local_18;
-  uint local_14;
-  
-  local_14 = false;
-  if ((DAT_00210a24 != 0) && ((sttng_142c8(DAT_00210a24) & 1) != 0)) {
-    if (DAT_00210ad0 < g_game_clock) {
-      if (DAT_00210a64 < DAT_00210a68) {
-        sprite_2421e(DAT_00210a34,0xeb,DAT_00210a64,0);
-        DAT_00210a64 = DAT_00210a64 + 2;
-      }
-      else if (DAT_001612c0 >> 0x10 == DAT_00210a68) {
+  int scan_complete;
+
+  scan_complete = 0;
+  if (DAT_00210a24 != 0 && (sttng_142c8(DAT_00210a24) & 1) != 0) {
+    if ((int)DAT_00210ad0 < (int)g_game_clock) {
+      if ((int)DAT_00210a64 < (int)DAT_00210a68) {
+        sprite_2421e(DAT_00210a34, 0xeb, DAT_00210a64, 0);
+        DAT_00210a64 = (int)DAT_00210a64 + 2;
+      } else if (((int)DAT_001612c0 >> 0x10) == (int)DAT_00210a68) {
         DAT_00210a64 = 0x129;
-      }
-      else {
+      } else {
         if (DAT_00210a74 == 0) {
-          sprite_2421e(DAT_00210a34,0xeb,DAT_00210a68,0);
+          sprite_2421e(DAT_00210a34, 0xeb, DAT_00210a68, 0);
           DAT_00210a74 = 1;
           if (DAT_00210a78 != 0) {
-            local_14 = true;
+            scan_complete = 1;
           }
         }
-        if (DAT_00210a6c < DAT_00210a70) {
-          sprite_2421e(DAT_00210a28,DAT_00210a6c,0x19e,0);
-          DAT_00210a6c = DAT_00210a6c + 3;
-        }
-        else if (DAT_00210a78 == 0) {
-          sprite_2421e(DAT_00210a28,DAT_00210a70,0x19e,0);
+        if ((int)DAT_00210a6c < (int)DAT_00210a70) {
+          sprite_2421e(DAT_00210a28, DAT_00210a6c, 0x19e, 0);
+          DAT_00210a6c = (int)DAT_00210a6c + 3;
+        } else if (DAT_00210a78 == 0) {
+          sprite_2421e(DAT_00210a28, DAT_00210a70, 0x19e, 0);
           DAT_00210a78 = 1;
           if (DAT_00210a74 != 0) {
-            local_14 = true;
+            scan_complete = 1;
           }
         }
       }
       DAT_00210ad0 = g_game_clock + 0x14;
     }
-    if (local_14) {
-      sprite_2421e(DAT_00210a38,DAT_00210a70,DAT_00210a68 + 0x12,0);
+    if (scan_complete) {
+      sprite_2421e(DAT_00210a38, DAT_00210a70, (int)DAT_00210a68 + 0x12, 0);
       newwins_20d30(DAT_00210a38);
-      sprite_24492(DAT_00210a38,1);
+      sprite_24492(DAT_00210a38, 1);
       sounds_tried_stop_null(DAT_001612ec);
-      voice_play("fe0900b3.vac",1);
+      voice_play("fe0900b3.vac", 1);
     }
   }
-  if ((param_1 != 0)) {
-    local_18 = speeches_66098();
-    if ((local_18 != 0)) {
-      if (local_18 <= 1) {
-        speeches_66154();
-      }
-      else if (local_18 == 3) {
-        speeches_661f2();
-      }
-      }
+  if (tick_speech == 0) {
+    return 0xffffffff;
+  }
+  switch (speeches_66098()) {
+  case 1:
+    speeches_66154();
+    break;
+  case 3:
+    speeches_661f2();
+    break;
   }
   return 0xffffffff;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x6830c, 73 bytes. */
+/** @brief Event filter that swallows clicks while the destination planet map overlay is visible.
+ *  @note [asm] DOS VA 0x6830c, 73 bytes. */
 undefined4 transprm_6830c(void)
-
 {
-  
-  if ((DAT_00210a24 == 0) || ((sttng_142c8(DAT_00210a24) & 1) == 0)) {
-    return 0xffffffff;
-  }
-  return 0xfffffffe;
+  return (DAT_00210a24 != 0 && (sttng_142c8(DAT_00210a24) & 1) != 0) ? 0xfffffffe : 0xffffffff;
 }
 
-undefined4 transprm_68355(int param_1,int param_2,undefined4 param_3)
-
+/** @brief Switches the transporter console between the crew/equipment roster and the destination map view.
+ *  @note [asm] DOS VA 0x68355, 1371 bytes. */
+undefined4 transprm_68355(int play_click, int control, undefined4 unused_event)
 {
-  undefined1 local_64 [12];
-  undefined4 local_58;
-  code *local_54;
-  void *local_50;
-  void *local_4c;
-  void *local_48;
-  void *local_44;
-  void *local_40;
-  void *local_3c;
-  void *local_38;
-  void *local_34;
-  int *local_30;
-  int *local_2c;
-  int *local_28;
-  int *local_24;
-  int local_20;
-  int local_18;
-  int local_14;
-  undefined4 uVar1;
-  
-  if (param_1 != 0) {
-    uVar1 = adminmnu_get_dat_102ac4();
-    sounds_play_sample(DAT_00210938,uVar1);
+  int btn_left_art;
+  int btn_right_art;
+
+  if (play_click != 0) {
+    sounds_play_sample(DAT_00210938, adminmnu_get_dat_102ac4());
   }
   sounds_tried_stop_null(DAT_001612ec);
-  DAT_00161320 = *(int *)(param_2 + 0xc);
+  DAT_00161320 = *(int *)(control + 0xc);
   if (DAT_00161320 == 0) {
-    local_18 = resmgr_entry_ptr(DAT_00210a20,0xf);
-    local_14 = resmgr_entry_ptr(DAT_00210a20,0x10);
+    btn_left_art = resmgr_entry_ptr(DAT_00210a20, 0xf);
+    btn_right_art = resmgr_entry_ptr(DAT_00210a20, 0x10);
     if (DAT_00210a24 != 0) {
       sprite_24090(DAT_00210a34);
       sprite_24090(DAT_00210a28);
       sprite_24090(DAT_00210a38);
-      newwins_run_window_events(&DAT_0018aa44,0);
+      newwins_run_window_events(&DAT_0018aa44, 0);
       sprite_24090(DAT_00210a24);
     }
     *(byte *)(DAT_00210a4c + 0x14) |= 2;
-  }
-  else {
-    local_18 = resmgr_entry_ptr(DAT_00210a20,0xe);
-    local_14 = resmgr_entry_ptr(DAT_00210a20,0x11);
-    local_20 = g_vmstate->beamWorld;
-    if (local_20 == -1) {
-      local_20 = 0;
+  } else {
+    btn_left_art = resmgr_entry_ptr(DAT_00210a20, 0xe);
+    btn_right_art = resmgr_entry_ptr(DAT_00210a20, 0x11);
+    int world_idx = g_vmstate->beamWorld;
+    if (world_idx == -1) {
+      world_idx = 0;
     }
     if (DAT_00210a24 == 0) {
-      local_50 = util_alloc_zeroed(0xb8,"..\\bridge\\transprm.cpp",0x664);
-      local_4c = local_50;
-      if (local_50 != (void *)0x0) {
-        local_30 = sprite_23ce6(local_50,"tmaps.spr",1);
-      }
-      else {
-        local_30 = (int *)0x0;
-      }
-      DAT_00210a24 = (undefined4)(local_30);
-      *(byte *)((char *)local_30 + 0x15) |= 0x20;
-      local_64[0] = 3;
-      local_58 = 0;
-      local_54 = (code *)(transprm_6830c);
-      newwins_add_item(DAT_00210a24,local_64);
-      local_64[0] = 4;
-      local_58 = 0;
-      local_54 = (code *)(transprm_6830c);
-      newwins_add_item(DAT_00210a24,local_64);
-      local_64[0] = 1;
-      local_58 = 0;
-      local_54 = (code *)(transprm_6830c);
-      newwins_add_item(DAT_00210a24,local_64);
-      sprite_24492(DAT_00210a24,local_20);
-      local_48 = util_alloc_zeroed(0xb8,"..\\bridge\\transprm.cpp",0x66d);
-      local_44 = local_48;
-      if (local_48 != (void *)0x0) {
-        local_2c = sprite_23ce6(local_48,"beamvert.spr",1);
-      }
-      else {
-        local_2c = (int *)0x0;
-      }
-      DAT_00210a28 = (undefined4)(local_2c);
-      *(byte *)((char *)local_2c + 0x15) |= 4;
-      local_40 = util_alloc_zeroed(0xb8,"..\\bridge\\transprm.cpp",0x66f);
-      local_3c = local_40;
-      if (local_40 != (void *)0x0) {
-        local_28 = sprite_23ce6(local_40,"beamhori.spr",1);
-      }
-      else {
-        local_28 = (int *)0x0;
-      }
-      DAT_00210a34 = (undefined4)(local_28);
-      *(byte *)((char *)local_28 + 0x15) |= 4;
-      local_38 = util_alloc_zeroed(0xb8,"..\\bridge\\transprm.cpp",0x671);
-      local_34 = local_38;
-      if (local_38 != (void *)0x0) {
-        local_24 = sprite_23ce6(local_38,"tranblip.spr",1);
-      }
-      else {
-        local_24 = (int *)0x0;
-      }
-      DAT_00210a38 = (undefined4)(local_24);
-      *(byte *)((char *)local_24 + 0x15) |= 0x20;
-      adminmnu_124b8(DAT_00210a24,0xfffffc13);
-      adminmnu_124b8(DAT_00210a38,0xfffffc12);
-      adminmnu_124b8(DAT_00210a34,0xfffffc11);
-      adminmnu_124b8(DAT_00210a28,0xfffffc11);
+      byte event_item[12];
+      undefined4 event_arg;
+      code *event_cb;
+      DAT_00210a24 = (undefined4)new("..\\bridge\\transprm.cpp", 0x664) NEW_sprite_23ce6_b8("tmaps.spr", 1);
+      *(byte *)(DAT_00210a24 + 0x15) |= 0x20;
+      event_item[0] = 3;
+      event_arg = 0;
+      event_cb = (code *)transprm_6830c;
+      newwins_add_item(DAT_00210a24, event_item);
+      event_item[0] = 4;
+      event_arg = 0;
+      event_cb = (code *)transprm_6830c;
+      newwins_add_item(DAT_00210a24, event_item);
+      event_item[0] = 1;
+      event_arg = 0;
+      event_cb = (code *)transprm_6830c;
+      newwins_add_item(DAT_00210a24, event_item);
+      sprite_24492(DAT_00210a24, world_idx);
+      DAT_00210a28 = (undefined4)new("..\\bridge\\transprm.cpp", 0x66d) NEW_sprite_23ce6_b8("beamvert.spr", 1);
+      *(byte *)(DAT_00210a28 + 0x15) |= 4;
+      DAT_00210a34 = (undefined4)new("..\\bridge\\transprm.cpp", 0x66f) NEW_sprite_23ce6_b8("beamhori.spr", 1);
+      *(byte *)(DAT_00210a34 + 0x15) |= 4;
+      DAT_00210a38 = (undefined4)new("..\\bridge\\transprm.cpp", 0x671) NEW_sprite_23ce6_b8("tranblip.spr", 1);
+      *(byte *)(DAT_00210a38 + 0x15) |= 0x20;
+      adminmnu_124b8(DAT_00210a24, 0xfffffc13);
+      adminmnu_124b8(DAT_00210a38, 0xfffffc12);
+      adminmnu_124b8(DAT_00210a34, 0xfffffc11);
+      adminmnu_124b8(DAT_00210a28, 0xfffffc11);
     }
     sprite_24090(DAT_00210a38);
     sprite_24090(DAT_00210a28);
     sprite_24090(DAT_00210a34);
-    sprite_2421e(DAT_00210a34,0xeb,0x129,0);
-    sprite_2421e(DAT_00210a28,0x33,0x19e,0);
-    sprite_24492(DAT_00210a24,local_20);
+    sprite_2421e(DAT_00210a34, 0xeb, 0x129, 0);
+    sprite_2421e(DAT_00210a28, 0x33, 0x19e, 0);
+    sprite_24492(DAT_00210a24, world_idx);
     newwins_20d30(DAT_00210a24);
-    newwins_run_window_events(&DAT_0018aa44,0);
+    newwins_run_window_events(&DAT_0018aa44, 0);
     newwins_20d30(DAT_00210a28);
     newwins_20d30(DAT_00210a34);
     DAT_00210a74 = 0;
     DAT_00210a78 = 0;
     DAT_00210a64 = 0x129;
     DAT_00210a6c = 0x33;
-    DAT_00210a68 = (&DAT_001612c0)[local_20] >> 0x10;
-    DAT_00210a70 = *(int *)(&DAT_001612be + local_20 * 4) >> 0x10;
+    DAT_00210a68 = ((int *)&DAT_001612c0)[world_idx] >> 0x10;
+    DAT_00210a70 = *(int *)(&DAT_001612be + world_idx * 4) >> 0x10;
     if (DAT_001612ec != 0) {
-      sounds_play_sample(DAT_001612ec,DAT_00102ac4 / 3);
+      sounds_play_sample(DAT_001612ec, (int)DAT_00102ac4 / 3);
     }
-    if (DAT_001612c0 >> 0x10 == DAT_00210a68) {
-      voice_play("fe0900b0.vac",0);
+    if (((int)DAT_001612c0 >> 0x10) == (int)DAT_00210a68) {
+      voice_play("fe0900b0.vac", 0);
     }
   }
-  awayteam_32b99(*(int *)(DAT_00210a44 + 0x1e) >> 0x10,*(int *)(DAT_00210a44 + 0x20) >> 0x10,local_18) ;
-  awayteam_32b99(*(int *)(DAT_00210a48 + 0x1e) >> 0x10,*(int *)(DAT_00210a48 + 0x20) >> 0x10,local_14) ;
-  awayteam_update_span_bounds (*(int *)(DAT_00210a44 + 0x1e) >> 0x10,*(int *)(DAT_00210a44 + 0x20) >> 0x10, *(int *)(DAT_00210a44 + 0x22) >> 0x10,*(int *)(DAT_00210a44 + 0x24) >> 0x10);
-  awayteam_update_span_bounds (*(int *)(DAT_00210a48 + 0x1e) >> 0x10,*(int *)(DAT_00210a48 + 0x20) >> 0x10, *(int *)(DAT_00210a48 + 0x22) >> 0x10,*(int *)(DAT_00210a48 + 0x24) >> 0x10);
+  awayteam_32b99(*(int *)(DAT_00210a44 + 0x1e) >> 0x10, *(int *)(DAT_00210a44 + 0x20) >> 0x10, btn_left_art);
+  awayteam_32b99(*(int *)(DAT_00210a48 + 0x1e) >> 0x10, *(int *)(DAT_00210a48 + 0x20) >> 0x10, btn_right_art);
+  awayteam_update_span_bounds(*(int *)(DAT_00210a44 + 0x1e) >> 0x10, *(int *)(DAT_00210a44 + 0x20) >> 0x10,
+                              *(int *)(DAT_00210a44 + 0x22) >> 0x10, *(int *)(DAT_00210a44 + 0x24) >> 0x10);
+  awayteam_update_span_bounds(*(int *)(DAT_00210a48 + 0x1e) >> 0x10, *(int *)(DAT_00210a48 + 0x20) >> 0x10,
+                              *(int *)(DAT_00210a48 + 0x22) >> 0x10, *(int *)(DAT_00210a48 + 0x24) >> 0x10);
   return 0xfffffffe;
 }
 
@@ -1447,76 +1376,68 @@ void transprm_build_room_controls(undefined4 screen_window)
   return;
 }
 
-/** @brief (not yet identified)
- *  @note Mac TrekGame.ppc: 0x180460.
- *  @note DOS VA 0x694db, 129 bytes. */
+/** @brief Collects all occupied transporter pad sprites and runs the beam-out energize effect.
+ *  @note [asm] DOS VA 0x694db, 129 bytes. Mac TrekGame.ppc: 0x180460. */
 void transprm_694db(void)
-
 {
-  undefined4 local_28 [4];
-  int local_18;
-  int local_14;
-  
-  local_18 = 0;
-  newwins_run_window_events(&DAT_0018aa44,0);
-  for (local_14 = 0; local_14 < 4; local_14 = local_14 + 1) {
-    if (*(int *)(&DAT_00160f80 + local_14 * 0x20) != -1) {
-      local_28[local_18] = *(undefined4 *)(&DAT_00160f88 + local_14 * 0x20);
-      local_18 = local_18 + 1;
+  undefined4 pad_sprites[4];
+  int sprite_count;
+  int pad_slot;
+
+  sprite_count = 0;
+  newwins_run_window_events(&DAT_0018aa44, 0);
+  for (pad_slot = 0; pad_slot < 4; ++pad_slot) {
+    if (*(int *)(&DAT_00160f80 + pad_slot * 0x20) != -1) {
+      pad_sprites[sprite_count++] = *(undefined4 *)(&DAT_00160f88 + pad_slot * 0x20);
     }
   }
-  energize_run_sprite_effect((int *)(local_28),local_18,1,(code *)(0),0);
-  return;
+  energize_run_sprite_effect((int *)pad_sprites, sprite_count, 1, (code *)0, 0);
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x6955c, 279 bytes. */
+/** @brief Animates the three transporter console energy sliders upward while playing the energize sound.
+ *  @note [asm] DOS VA 0x6955c, 279 bytes. */
 void transprm_6955c(void)
-
 {
-  int local_1c;
-  int local_18;
-  int local_14;
-  
+  int slider_idx;
+  int slider_y;
+  int next_tick;
+
   if (DAT_00161310 != 0) {
-    sounds_play_sample(DAT_00161310,DAT_00102ac4);
+    sounds_play_sample(DAT_00161310, DAT_00102ac4);
   }
-  local_14 = g_game_clock + 3;
-  local_18 = 0x18c;
-  while (0x124 < local_18) {
-    if (local_14 < g_game_clock) {
-      for (local_1c = 0; local_1c < 3; local_1c = local_1c + 1) {
-        awayteam_32b99(local_1c * 0x2e + 0x1a6,local_18,resmgr_entry_ptr(DAT_00210a20,0xc));
+  next_tick = g_game_clock + 3;
+  slider_y = 0x18c;
+  while (slider_y > 0x124) {
+    if (next_tick < (int)g_game_clock) {
+      for (slider_idx = 0; slider_idx < 3; ++slider_idx) {
+        awayteam_32b99(slider_idx * 0x2e + 0x1a6, slider_y, resmgr_entry_ptr(DAT_00210a20, 0xc));
       }
-      awayteam_update_span_bounds(0x1a6,local_18,0x230,local_18 + 3);
-      local_18 = local_18 + -3;
-      if ((local_18 < 0x169) && (0x15a < local_18)) {
-        local_18 = 0x15a;
+      awayteam_update_span_bounds(0x1a6, slider_y, 0x230, slider_y + 3);
+      slider_y -= 3;
+      if (slider_y < 0x169 && slider_y > 0x15a) {
+        slider_y = 0x15a;
       }
-      newwins_run_window_events(&DAT_0018aa44,0);
+      newwins_run_window_events(&DAT_0018aa44, 0);
       sprite_2769f();
-      local_14 = g_game_clock + 3;
+      next_tick = g_game_clock + 3;
     }
   }
   while (sound_is_playing(DAT_00161310)) {
     sounds_sound_confused();
   }
-  return;
 }
 
-void transprm_69673(Menu *self)
-
+/** @brief Destroys and clears all preview sprites attached to a transporter list.
+ *  @note [asm] DOS VA 0x69673, 104 bytes. */
+void transprm_69673(Menu *node)
 {
-  Menu *this_00;
-  
-  for (; self != (Menu *)0x0; self = *(Menu **)((int)&self->field5_0x6 + 2)) {
-    if ((*(int *)&self->field_0x4 != 0) && (*(int *)&self->field_0x4 != 0)) {
-      this_00 = (Menu *)sprite_destroy(*(int *)&self->field_0x4,0);
-      util_free(this_00);
+  while (node != (Menu *)0) {
+    if (*(Sprite **)&node->field_0x4 != (Sprite *)0) {
+      delete *(Sprite **)&node->field_0x4;
     }
-    *(undefined4 *)&self->field_0x4 = 0;
+    *(undefined4 *)&node->field_0x4 = 0;
+    node = *(Menu **)((int)&node->field5_0x6 + 2);
   }
-  return;
 }
 
 /** One of the four transporter pad slots (0x20 bytes each, DOS 0x160f80). */
@@ -1896,131 +1817,105 @@ undefined * transprm_6a0f9(char *param_1)
   return &DAT_002109e0;
 }
 
+/** @brief Populates the transporter equipment and crew lists, creates their preview sprites, and updates phaser charge.
+ *  @note [asm] DOS VA 0x6a163, 876 bytes. */
 void transprm_sprite_obj(void)
-
 {
-  void *pvVar5;
-  Object *self;
-  int local_48;
-  int *local_44;
-  int local_40;
-  int local_3c;
-  int *local_38;
-  int local_34;
-  char *local_30;
-  undefined4 *local_2c;
-  int local_28;
-  Menu *local_24;
-  int local_20;
-  int *local_1c;
-  uint local_18;
-  Menu *local_14;
-  
+  Menu *tricorder;
+  int i;
+  Menu *list_node;
+  undefined4 *item_obj;
+  int *phaser_map;
+  int hide_tricorder;
+  Menu *obj_handle;
+
   DAT_00210a90 = (undefined4)(g_vmstate->shipInventory);
   DAT_00210a94 = 0;
-  local_14 = (Menu *)object_find(0x7002);
-  if (lists_find_node(DAT_00210a90,(Object *)local_14) != (int *)0x0) {
-    DAT_00210a90 = (undefined4)((Menu *)lists_find_prev(DAT_00210a90,local_14));
+  obj_handle = (Menu *)object_find(0x7002);
+  if (lists_find_node(DAT_00210a90, (Object *)obj_handle) != (int *)0) {
+    DAT_00210a90 = (undefined4)((Menu *)lists_find_prev(DAT_00210a90, obj_handle));
   }
-  local_18 = true;
-  local_1c = loader_load_phaser_map(g_vmstate->beamWorld);
-  if (local_1c != (int *)0x0) {
-    for (local_28 = 0; local_28 < *local_1c; local_28 = local_28 + 1) {
-      if (local_1c[local_28 + 1] >> 0x10 != 0) {
-        local_18 = false;
+  hide_tricorder = 1;
+  phaser_map = loader_load_phaser_map(g_vmstate->beamWorld);
+  if (phaser_map != (int *)0) {
+    for (i = 0; i < *phaser_map; ++i) {
+      if (phaser_map[i + 1] >> 0x10 != 0) {
+        hide_tricorder = 0;
         break;
       }
     }
-    sprite_free(local_1c,"..\\bridge\\transprm.cpp",0x889);
+    sprite_free(phaser_map, "..\\bridge\\transprm.cpp", 0x889);
   }
-  if (local_18) {
-    local_14 = (Menu *)object_find(0x7003);
-    if (lists_find_node(DAT_00210a90,(Object *)local_14) != (int *)0x0) {
-      DAT_00210a90 = (undefined4)((Menu *)lists_find_prev(DAT_00210a90,local_14));
+  if (hide_tricorder) {
+    tricorder = (Menu *)object_find(0x7003);
+    if (lists_find_node(DAT_00210a90, (Object *)tricorder) != (int *)0) {
+      DAT_00210a90 = (undefined4)((Menu *)lists_find_prev(DAT_00210a90, tricorder));
     }
   }
-  for (local_24 = (Menu *)(DAT_00210a90); local_24 != (Menu *)0x0;
-      local_24 = *(Menu **)((int)&local_24->field5_0x6 + 2)) {
-    local_2c = *(undefined4 **)local_24;
-    *(undefined1 *)(local_2c + 0xc) = 0xff;
-    *(byte *)(local_2c + 1) |= 0x40;
-    DAT_00210a94 = DAT_00210a94 + 1;
-    pvVar5 = util_alloc_zeroed(0xb8,"..\\bridge\\transprm.cpp",0x89a);
-    if (pvVar5 != (void *)0x0) {
-      local_38 = sprite_23ce6(pvVar5,newwins_1cb23(*local_2c),0);
-    }
-    else {
-      local_38 = (int *)0x0;
-    }
-    *(int **)&local_24->field_0x4 = local_38;
-    sprite_24090(*(undefined4 *)&local_24->field_0x4);
-    mono_print("SPRITE FOR OBJ: %x\n",**(undefined4 **)local_24);
+  for (list_node = (Menu *)DAT_00210a90; list_node != (Menu *)0;
+       list_node = *(Menu **)((int)&list_node->field5_0x6 + 2)) {
+    item_obj = *(undefined4 **)list_node;
+    *(undefined1 *)(item_obj + 0xc) = 0xff;
+    *(byte *)(item_obj + 1) |= 0x40;
+    DAT_00210a94 = (int)DAT_00210a94 + 1;
+    *(int **)&list_node->field_0x4 =
+        (int *)new("..\\bridge\\transprm.cpp", 0x89a) NEW_sprite_23ce6_b8(newwins_1cb23(*item_obj), 0);
+    sprite_24090(*(undefined4 *)&list_node->field_0x4);
+    mono_print("SPRITE FOR OBJ: %x\n", **(undefined4 **)list_node);
   }
   DAT_00210a8c = 0;
   DAT_00210a80 = (undefined4)(g_vmstate->crewAboard);
-  for (local_24 = (Menu *)DAT_00210a80; local_24 != (Menu *)0x0;
-      local_24 = *(Menu **)((char *)local_24 + 8)) {
-    self = *(Object **)local_24;
-    DAT_00210a8c = DAT_00210a8c + 1;
-    pvVar5 = util_alloc_zeroed(0xb8,"..\\bridge\\transprm.cpp",0x8a9);
-    if (pvVar5 != (void *)0x0) {
-      local_44 = sprite_23ce6(pvVar5,newwins_1cb23(self->id),0);
-    }
-    else {
-      local_44 = (int *)0x0;
-    }
-    *(int **)((char *)local_24 + 4) = local_44;
-    sprite_24090(*(undefined4 *)((char *)local_24 + 4));
-    self->region = 0xffffffff;
-    if (self->phaser != (void *)0x0) {
-      if (*(signed char *)((char *)self->phaser + 7) < *(signed char *)((char *)self->phaser + 6)) {
-        local_20 = (g_game_clock - *(int *)((char *)self->phaser + 0x20)) / 0x4434;
-        if (*(int *)((char *)self->phaser + 6) >> 0x18 < local_20 + (*(int *)((char *)self->phaser + 4) >> 0x18)) {
-          local_48 = (signed char)local_20;
-          local_30 = (char *)((int)self->phaser + 7);
-          *local_30 = *local_30 + local_48;
-        }
-        else {
-          *(signed char *)((char *)self->phaser + 7) = *(signed char *)((char *)self->phaser + 9) + '\x03';
+  for (list_node = (Menu *)DAT_00210a80; list_node != (Menu *)0;
+       list_node = *(Menu **)((char *)list_node + 8)) {
+    Object *crew = *(Object **)list_node;
+    DAT_00210a8c = (int)DAT_00210a8c + 1;
+    *(int **)((char *)list_node + 4) =
+        (int *)new("..\\bridge\\transprm.cpp", 0x8a9) NEW_sprite_23ce6_b8(newwins_1cb23(crew->id), 0);
+    sprite_24090(*(undefined4 *)((char *)list_node + 4));
+    crew->region = 0xffffffff;
+    if (crew->phaser != (void *)0) {
+      if (*(signed char *)((char *)crew->phaser + 7) < *(signed char *)((char *)crew->phaser + 6)) {
+        int recharge = (int)(g_game_clock - *(int *)((char *)crew->phaser + 0x20)) / 0x4434;
+        if (*(int *)((char *)crew->phaser + 6) >> 0x18 < recharge + (*(int *)((char *)crew->phaser + 4) >> 0x18)) {
+          *(signed char *)((char *)crew->phaser + 7) += (signed char)recharge;
+        } else {
+          *(signed char *)((char *)crew->phaser + 7) = *(signed char *)((char *)crew->phaser + 9) + 3;
         }
         if (g_vmstate->beamWorld == 6) {
-          *(undefined1 *)((char *)self->phaser + 7) = *(undefined1 *)((char *)self->phaser + 6);
+          *(undefined1 *)((char *)crew->phaser + 7) = *(undefined1 *)((char *)crew->phaser + 6);
         }
-        if (*(signed char *)((char *)self->phaser + 6) < *(signed char *)((char *)self->phaser + 7)) {
-          *(undefined1 *)((char *)self->phaser + 7) = *(undefined1 *)((char *)self->phaser + 6);
+        if (*(signed char *)((char *)crew->phaser + 6) < *(signed char *)((char *)crew->phaser + 7)) {
+          *(undefined1 *)((char *)crew->phaser + 7) = *(undefined1 *)((char *)crew->phaser + 6);
         }
-        diff_record_phaser(self);
+        diff_record_phaser(crew);
       }
-      *(int *)((char *)self->phaser + 0x20) = g_game_clock;
+      *(int *)((char *)crew->phaser + 0x20) = g_game_clock;
     }
   }
-  return;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x6a4cf, 69 bytes. */
-undefined * transprm_6a4cf(undefined4 param_1)
-
+/** @brief Returns the truncated display name of the Nth item in the available equipment list.
+ *  @note [asm] DOS VA 0x6a4cf, 69 bytes. */
+undefined * transprm_6a4cf(undefined4 index)
 {
-  undefined *puVar2;
-  int *piVar1;
-  
-  piVar1 = (int *)lists_nth(DAT_00210a90,param_1);
-  puVar2 = transprm_6a0f9(*piVar1 + 0x48);
-  return puVar2;
+  int obj;
+  int *node;
+
+  node = (int *)lists_nth(DAT_00210a90, index);
+  obj = *node;
+  return transprm_6a0f9((char *)(obj + 0x48));
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x6a514, 69 bytes. */
-undefined * transprm_6a514(undefined4 param_1)
-
+/** @brief Returns the truncated display name of the Nth member in the available crew list.
+ *  @note [asm] DOS VA 0x6a514, 69 bytes. */
+undefined * transprm_6a514(undefined4 index)
 {
-  undefined *puVar2;
-  int *piVar1;
-  
-  piVar1 = (int *)lists_nth(DAT_00210a80,param_1);
-  puVar2 = transprm_6a0f9(*piVar1 + 0x48);
-  return puVar2;
+  int obj;
+  int *node;
+
+  node = (int *)lists_nth(DAT_00210a80, index);
+  obj = *node;
+  return transprm_6a0f9((char *)(obj + 0x48));
 }
 
 undefined4 transprm_6a559(int param_1)

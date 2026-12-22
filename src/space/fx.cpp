@@ -10,6 +10,8 @@
 #define NOPROTO_fx_update_ship_explosions
 #define NOPROTO_fx_7c834
 #define NOPROTO_fx_7cb69
+#define NOPROTO_fx_skipping_instanced_textures
+#define NOPROTO_units_control_audio
 
 #include "platform.h"
 #include "types.h"
@@ -98,10 +100,12 @@ int runtime_bb658(...);
 int runtime_bb69c(...);
 void fx_7a560(void);
 void fx_problem_creating_explosion(void);
-uint fx_7a9d3(void);
+void fx_7a9d3(void);
+void fx_skipping_instanced_textures(int *dmg_tex, char verbose);
 void fx_update_ship_explosions(void);
 void fx_7c834(void);
 void fx_7cb69(int param_1,undefined4 param_2);
+void units_control_audio(char *name, int a, int b, unsigned char c, int d);
 
 #define DAT_001896a4 (*(int **)&DAT_001896a4)
 
@@ -248,8 +252,9 @@ void fx_7a025(int param_1)
   int local_18;
   signed char local_14 [4];
   
-  if (((-1 < param_1) && (param_1 < 5)) && (g_player_ship != 0)) {
-    if (param_1 != g_space_fx_mode) {
+  if (param_1 >= 0 && param_1 <= 4) {
+    if (g_player_ship != 0) {
+      if (param_1 != g_space_fx_mode) {
       if (*(int *)(&g_fx_texture_table + param_1 * 4) != 0) {
         local_1c = *(int *)(&g_fx_texture_table + param_1 * 4);
       }
@@ -299,15 +304,17 @@ void fx_7a025(int param_1)
     }
     if (*DAT_001896a4 == 0) {
       for (local_30 = 0; local_30 < 5; local_30++) {
-        **(undefined1 **)(DAT_001896a4[0x12] + (local_30 + 0x23) * 0x54 + 0x20) = 0;
+        puVar2 = *(undefined1 **)((local_30 + 0x23) * 0x54 + DAT_001896a4[0x12] + 0x20);
+        *puVar2 = 0;
       }
-      puVar2 = *(undefined1 **)(DAT_001896a4[0x12] + (param_1 + 0x23) * 0x54 + 0x20);
+      puVar2 = *(undefined1 **)((param_1 + 0x23) * 0x54 + DAT_001896a4[0x12] + 0x20);
       *puVar2 = 1;
       if ((g_space_init_mode == 3) && (g_ui_mode == 7)) {
         awayteam_32073(puVar2);
       }
     }
     g_space_fx_mode = param_1;
+    }
   }
   return;
 }
@@ -325,7 +332,7 @@ void fx_7a2cc(int param_1)
   int local_18;
   signed char local_14 [4];
   
-  if ((-1 < param_1) && (param_1 < 5)) {
+  if (param_1 >= 0 && param_1 <= 4) {
     if (*(int *)(&g_fx_texture_table + param_1 * 4) != 0) {
       local_1c = *(int *)(&g_fx_texture_table + param_1 * 4);
     }
@@ -350,9 +357,10 @@ void fx_7a2cc(int param_1)
     }
     if (*DAT_001896a4 == 0) {
       for (local_30 = 0; local_30 < 5; local_30++) {
-        **(undefined1 **)(DAT_001896a4[0x12] + (local_30 + 0x23) * 0x54 + 0x20) = 0;
+        puVar1 = *(undefined1 **)((local_30 + 0x23) * 0x54 + DAT_001896a4[0x12] + 0x20);
+        *puVar1 = 0;
       }
-      puVar1 = *(undefined1 **)(DAT_001896a4[0x12] + (param_1 + 0x23) * 0x54 + 0x20);
+      puVar1 = *(undefined1 **)((param_1 + 0x23) * 0x54 + DAT_001896a4[0x12] + 0x20);
       *puVar1 = 1;
       if ((g_space_init_mode == 3) && (g_ui_mode == 7)) {
         awayteam_32073(puVar1);
@@ -378,140 +386,132 @@ void fx_load_space_background(const char *picture_name)
 }
 
 #define DAT_001896a4 (*(int **)&DAT_001896a4)
+/** @brief Raises player ship shields to 100%, updates engineering shield units, and plays shield-up cues.
+ *  @note [asm] DOS VA 0x7a560, 371 bytes. */
 void fx_7a560(void)
-
 {
-  int iVar1;
-  int iVar2;
-  int local_14;
-  
-  iVar1 = g_player_ship;
-  if ((DAT_001896a4 != (int *)0x0) && (*DAT_001896a4 == 0)) {
-    iVar2 = *(int *)(DAT_001896a4[0x12] + 0xa4c);
-    *(undefined1 *)(iVar2 + 1) = 1;
-    if ((g_space_init_mode == 3) && (g_ui_mode == 7)) {
-      awayteam_315c7(iVar2);
+  int ship;
+  int btn;
+  int unit;
+  int idx;
+
+  ship = g_player_ship;
+  if (DAT_001896a4 != (int *)0 && *DAT_001896a4 == 0) {
+    btn = *(int *)(DAT_001896a4[0x12] + 0xa4c);
+    *(undefined1 *)(btn + 1) = 1;
+    if (g_space_init_mode == 3 && g_ui_mode == 7) {
+      awayteam_315c7(btn);
     }
     if (g_ui_mode == 7) {
-      scanner_92bc8(2,"Shields raised to 100%");
+      scanner_92bc8(2, "Shields raised to 100%");
     }
   }
-  for (local_14 = 0; local_14 < *(int *)(iVar1 + 0x24); local_14++) {
-    iVar2 = *(int *)(iVar1 + 0x20) + local_14 * 0x9c;
-    if ((*(int *)(iVar2 + 0x20) == 7) && (*(int *)(iVar2 + 0x60) == 0)) {
-      if (!(g_space_init_flag_b)) {
-        *(undefined4 *)(iVar2 + 0x30) = *(undefined4 *)(iVar2 + 0x38);
-      }
-      *(undefined4 *)(iVar2 + 0x34) = *(undefined4 *)(iVar2 + 0x38);
-      *(undefined4 *)(iVar2 + 0x98) = *(undefined4 *)(iVar2 + 0x38);
-      *(undefined4 *)(iVar2 + 0x90) = 0;
-      if (*(int *)(iVar2 + 0x88) != 0) {
-        **(undefined4 **)(iVar2 + 0x88) = 100;
+  for (idx = 0; idx < *(int *)(ship + 0x24); idx++) {
+    unit = *(int *)(ship + 0x20) + idx * 0x9c;
+    if (*(int *)(unit + 0x20) == 7) {
+      if (*(int *)(unit + 0x60) == 0) {
+        if ((byte)g_space_init_flag_b == 0) {
+          *(undefined4 *)(unit + 0x30) = *(undefined4 *)(unit + 0x38);
+        }
+        *(undefined4 *)(unit + 0x34) = *(undefined4 *)(unit + 0x38);
+        *(undefined4 *)(unit + 0x98) = *(undefined4 *)(unit + 0x38);
+        *(undefined4 *)(unit + 0x90) = 0;
+        if (*(int *)(unit + 0x88) != 0) {
+          **(undefined4 **)(unit + 0x88) = 100;
+        }
       }
     }
   }
-  if ((!(g_space_anim_b)) && ((g_ui_mode == 7 || (g_ui_mode == 9)))) {
-    audio_7515c(0x18,0x1b4,0);
-    audio_7515c(0x60,0x2d7,0);
+  if (!g_space_anim_b && (g_ui_mode == 7 || g_ui_mode == 9)) {
+    audio_7515c(0x18, 0x1b4, 0);
+    audio_7515c(0x60, 0x2d7, 0);
   }
   g_space_anim_b = 1;
   g_space_init_flag_b = 1;
-  return;
 }
 #undef DAT_001896a4
 
-
-extern char s_1_EXPLO_MAC_000f9564;
-void fx_could_create_animated(int param_1)
-
+/** @brief Starts an animated billboard explosion on a ship and triggers a random explosion sound.
+ *  @note [asm] DOS VA 0x7a6e0, 326 bytes. */
+void fx_could_create_animated(int ship)
 {
-  
-  if (*(signed char *)(param_1 + 0x708) == (signed char)'\0') {
-    *(byte *)(param_1 + 0x28) |= 8;
-    *(byte *)(param_1 + 0x28) |= 0x10;
-    *(int **)(*(int *)(param_1 + 0x704) + 0x30) = texture_could_create_animtexture(*(int **)(&g_explosion_anim_table + util_random_below(3) * 4),(size_t)("e->brd->txtr"));
-    if (*(int *)(*(int *)(param_1 + 0x704) + 0x30) == 0) {
-      mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n","Could not create animated texture\n", "..\\space\\fx.cpp",0xc3);
-      *(undefined1 *)(param_1 + 0x708) = 0;
-    }
-    else {
-      texture_8927c(*(undefined4 *)(*(int *)(param_1 + 0x704) + 0xb0), *(undefined4 *)(*(int *)(param_1 + 0x704) + 0x30),"BOOM.LBM");
-      s_1_EXPLO_MAC_000f9564 = (signed char)util_random_below(4) + '0';
-                    /* WARNING: Read-only address (ram,0x000f9564) is written */
-      units_control_audio("1_EXPLO.MAC",2,8,1,shiploop_get_dat_102ac4());
-      *(undefined4 *)(*(int *)(param_1 + 0x704) + 4) = *(undefined4 *)(param_1 + 300);
-      *(undefined4 *)(*(int *)(param_1 + 0x704) + 8) = *(undefined4 *)(param_1 + 0x130);
-      *(undefined4 *)(*(int *)(param_1 + 0x704) + 0xc) = *(undefined4 *)(param_1 + 0x134);
-      *(undefined1 *)(param_1 + 0x708) = 1;
+  char *snd_name;
+
+  snd_name = "1_EXPLO.MAC";
+  if (*(signed char *)(ship + 0x708) == (signed char)'\0') {
+    *(byte *)(ship + 0x28) |= 8;
+    *(byte *)(ship + 0x28) |= 0x10;
+    *(int **)(*(int *)(ship + 0x704) + 0x30) = texture_could_create_animtexture(*(int **)(&g_explosion_anim_table + util_random_below(3) * 4), (size_t)"e->brd->txtr");
+    if (*(int *)(*(int *)(ship + 0x704) + 0x30) == 0) {
+      mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Could not create animated texture\n", "..\\space\\fx.cpp", 0xc3);
+      *(undefined1 *)(ship + 0x708) = 0;
+    } else {
+      texture_8927c(*(undefined4 *)(*(int *)(ship + 0x704) + 0xb0), *(undefined4 *)(*(int *)(ship + 0x704) + 0x30), "BOOM.LBM");
+      snd_name[0] = (char)util_random_below(4) + '0';
+      units_control_audio(snd_name, 2, 8, (unsigned char)1, shiploop_get_dat_102ac4());
+      *(float *)(*(int *)(ship + 0x704) + 4) = *(float *)(ship + 300);
+      *(float *)(*(int *)(ship + 0x704) + 8) = *(float *)(ship + 0x130);
+      *(float *)(*(int *)(ship + 0x704) + 0xc) = *(float *)(ship + 0x134);
+      *(undefined1 *)(ship + 0x708) = 1;
     }
   }
-  return;
 }
 
-/** @brief (inferred [inf]) contains the string "Explosion texture is NULL!\\n"
- *  @note DOS VA 0x7a826, 283 bytes. */
-void fx_explosion_texture_null(int param_1)
-
+/** @brief Advances a ship's billboard explosion animation, freeing it when complete.
+ *  @note [asm] DOS VA 0x7a826, 283 bytes. */
+void fx_explosion_texture_null(int ship)
 {
-  
-  if (*(int *)(*(int *)(param_1 + 0x704) + 0x30) == 0) {
-    mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n","Explosion texture is NULL!\n","..\\space\\fx.cpp", 0xdb);
-    *(undefined1 *)(param_1 + 0x708) = 0;
-  }
-  else {
-    if (texture_cannot_play_null(*(undefined4 *)(*(int *)(param_1 + 0x704) + 0x30)) == 0) {
-      texture_tried_free_null(*(undefined4 *)(*(int *)(param_1 + 0x704) + 0x30));
-      *(undefined4 *)(*(int *)(param_1 + 0x704) + 0x30) = 0;
-      *(undefined1 *)(param_1 + 0x708) = 0;
-    }
-    else {
-      if ((*(int *)(**(int **)(*(int *)(param_1 + 0x704) + 0x30) + 0xc) + -1 == *(int *)(*(int *)(*(int *)(param_1 + 0x704) + 0x30) + 0x14)) && (*(int *)(param_1 + 0x11c) != 0)) {
-        fx_invalid_texture_id(param_1,util_random_below(**(int **)(param_1 + 0x11c) + -1));
+  if (*(int *)(*(int *)(ship + 0x704) + 0x30) == 0) {
+    mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Explosion texture is NULL!\n", "..\\space\\fx.cpp", 0xdb);
+    *(undefined1 *)(ship + 0x708) = 0;
+  } else {
+    if (texture_cannot_play_null(*(undefined4 *)(*(int *)(ship + 0x704) + 0x30)) == 0) {
+      texture_tried_free_null(*(undefined4 *)(*(int *)(ship + 0x704) + 0x30));
+      *(undefined4 *)(*(int *)(ship + 0x704) + 0x30) = 0;
+      *(undefined1 *)(ship + 0x708) = 0;
+    } else {
+      if (*(int *)(**(int **)(*(int *)(ship + 0x704) + 0x30) + 0xc) - 1 == *(int *)(*(int *)(*(int *)(ship + 0x704) + 0x30) + 0x14)) {
+        if (*(int *)(ship + 0x11c) != 0) {
+          fx_invalid_texture_id(ship, util_random_below(**(int **)(ship + 0x11c) - 1));
+        }
       }
-      texture_8c45b(*(undefined4 *)(param_1 + 0x704));
+      texture_8c45b(*(undefined4 *)(ship + 0x704));
       if (g_ui_mode == 7) {
-        runtime_bb504(*(undefined4 *)(*(int *)(param_1 + 0x704) + 0xb0));
+        runtime_bb504(*(undefined4 *)(*(int *)(ship + 0x704) + 0xb0));
       }
     }
   }
-  return;
 }
 
 extern char * PTR_s___BOOM_SPR_00165874;
+/** @brief Loads and decompresses the four explosion sprite animations into g_explosion_anim_table.
+ *  @note [asm] DOS VA 0x7a941, 146 bytes. */
 void fx_problem_creating_explosion(void)
-
 {
-  T3DANIM *pTVar1;
-  uint local_14;
-  
-  for (local_14 = 0; local_14 < 4; local_14++) {
-    pTVar1 = anim_error_reading_anim((&PTR_s___BOOM_SPR_00165874)[local_14]);
-    *(T3DANIM **)(&g_explosion_anim_table + local_14 * 4) = pTVar1;
-    if (*(int *)(&g_explosion_anim_table + local_14 * 4) == 0) {
-      mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n","Problem creating explosion animation.\n", "..\\space\\fx.cpp",0x10c);
+  uint idx;
+
+  for (idx = 0; idx < 4; idx++) {
+    *(T3DANIM **)(&g_explosion_anim_table + idx * 4) = anim_error_reading_anim((&PTR_s___BOOM_SPR_00165874)[idx]);
+    if (*(int *)(&g_explosion_anim_table + idx * 4) == 0) {
+      mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Problem creating explosion animation.\n", "..\\space\\fx.cpp", 0x10c);
     }
-    anim_animation_already_decompressed(*(undefined4 *)(&g_explosion_anim_table + local_14 * 4),"EXPLODE");
+    anim_animation_already_decompressed(*(undefined4 *)(&g_explosion_anim_table + idx * 4), "EXPLODE");
   }
-  return;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x7a9d3, 98 bytes. */
-uint fx_7a9d3(void)
-
+/** @brief Frees all active explosion debris and the four explosion sprite animations.
+ *  @note [asm] DOS VA 0x7a9d3, 98 bytes. */
+void fx_7a9d3(void)
 {
-  uint uVar1;
-  uint local_14;
-  
+  uint idx;
+
   fx_7c45d();
-  for (local_14 = 0; local_14 < 4; local_14++) {
-    if (*(int *)(&g_explosion_anim_table + local_14 * 4) != 0) {
-      anim_tried_delete_nonexistent(*(undefined4 *)(&g_explosion_anim_table + local_14 * 4));
+  for (idx = 0; idx < 4; idx++) {
+    if (*(int *)(&g_explosion_anim_table + idx * 4) != 0) {
+      anim_tried_delete_nonexistent(*(undefined4 *)(&g_explosion_anim_table + idx * 4));
     }
-    *(undefined4 *)(&g_explosion_anim_table + local_14 * 4) = 0;
-    uVar1 = local_14;
+    *(undefined4 *)(&g_explosion_anim_table + idx * 4) = 0;
   }
-  return uVar1;
 }
 
 Damage * fx_texture_info(undefined4 param_1)
@@ -570,124 +570,127 @@ Damage * fx_texture_info(undefined4 param_1)
   return local_2c;
 }
 
-/** @brief (not yet identified)
- *  @note Mac TrekGame.ppc: 0x140e28.
- *  @note DOS VA 0x7acea, 223 bytes. */
-void fx_7acea(int param_1)
+struct FxMaterialPart {
+  byte reserved_00[4];
+  undefined4 cloak_level;
+  byte reserved_08[0x1c];
+};
 
+/** @brief Restores original ship textures and resets material cloak levels to 0.
+ *  @note [asm] Mac TrekGame.ppc: 0x140e28; DOS VA 0x7acea, 223 bytes. */
+void fx_7acea(int ship)
 {
-  int *piVar1;
-  int local_18;
-  int local_14;
-  
-  if (*(int *)(param_1 + 0x11c) != 0) {
-    piVar1 = *(int **)(param_1 + 0x11c);
-    for (local_14 = 0; local_14 < *piVar1; local_14++) {
-      if ((*(int *)(piVar1[2] + local_14 * 4) != 0) && (*(int *)(piVar1[3] + local_14 * 4) != 0)) {
-        **(undefined4 **)(piVar1[3] + local_14 * 4) = *(undefined4 *)(local_14 * 4 + piVar1[2]);
+  int *dmg_tex;
+  FxMaterialPart *mat;
+  int idx;
+
+  if (*(int *)(ship + 0x11c) != 0) {
+    dmg_tex = *(int **)(ship + 0x11c);
+    for (idx = 0; idx < *dmg_tex; idx++) {
+      if (*(int *)(dmg_tex[2] + idx * 4) != 0 && *(int *)(dmg_tex[3] + idx * 4) != 0) {
+        **(undefined4 **)(dmg_tex[3] + idx * 4) = ((undefined4 **)dmg_tex)[2][idx];
       }
     }
   }
-  local_18 = *(int *)(*(int *)(*(int *)(*(int *)(param_1 + 0xc4) + 0x18) + 8) + 0xc);
-  for (local_14 = 0; local_14 < *(int *)(param_1 + 0x118); local_14++) {
-    if (local_18 != 0) {
-      *(undefined4 *)(local_18 + 4) = 0;
+  mat = *(FxMaterialPart **)(*(int *)(*(int *)(*(int *)(ship + 0xc4) + 0x18) + 8) + 0xc);
+  for (idx = 0; idx < *(int *)(ship + 0x118); idx++) {
+    if (mat != (FxMaterialPart *)0) {
+      mat->cloak_level = 0;
     }
-    local_18 = local_18 + 0x24;
+    mat++;
   }
-  return;
 }
 
-void fx_7adc9(int param_1)
-
+/** @brief Applies damaged ship textures and current ship cloak level to all mesh materials.
+ *  @note [asm] DOS VA 0x7adc9, 317 bytes. */
+void fx_7adc9(int ship)
 {
-  int local_1c;
-  int *local_18;
-  int local_14;
-  
-  if (*(int *)(param_1 + 0x11c) != 0) {
-    local_18 = *(int **)(param_1 + 0x11c);
-    for (local_14 = 0; local_14 < *local_18; local_14++) {
-      if ((*(int *)(local_18[1] + local_14 * 4) != 0) && (*(int *)(local_18[3] + local_14 * 4) != 0)) {
-        **(undefined4 **)(local_18[3] + local_14 * 4) = *(undefined4 *)(local_14 * 4 + local_18[1]);
+  FxMaterialPart *mat;
+  int *dmg_tex;
+  int idx;
+
+  if (*(int *)(ship + 0x11c) != 0) {
+    dmg_tex = *(int **)(ship + 0x11c);
+    for (idx = 0; idx < *dmg_tex; idx++) {
+      if (*(int *)(dmg_tex[1] + idx * 4) != 0 && *(int *)(dmg_tex[3] + idx * 4) != 0) {
+        **(undefined4 **)(dmg_tex[3] + idx * 4) = ((undefined4 **)dmg_tex)[1][idx];
       }
     }
   }
-  if (*(int *)(param_1 + 0x110) != 0) {
-    local_1c = *(int *)(*(int *)(*(int *)(*(int *)(param_1 + 0xc4) + 0x18) + 8) + 0xc);
-    if (local_1c == 0) {
-      mono_print("%s\n","No material.");
-      mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\fx.cpp",0x1a8);
-      sttng_fatal_error(0,"No material.",config_error_exit_code());
+  if (*(int *)(ship + 0x110) != 0) {
+    mat = *(FxMaterialPart **)(*(int *)(*(int *)(*(int *)(ship + 0xc4) + 0x18) + 8) + 0xc);
+    if (mat == (FxMaterialPart *)0) {
+      mono_print("%s\n", "No material.");
+      mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\fx.cpp", 0x1a8);
+      sttng_fatal_error(0, "No material.", config_error_exit_code());
     }
-    for (local_14 = 0; local_14 < *(int *)(param_1 + 0x118); local_14++) {
-      if (local_1c != 0) {
-        *(undefined4 *)(local_1c + 4) = *(undefined4 *)(param_1 + 0x110);
+    for (idx = 0; idx < *(int *)(ship + 0x118); idx++) {
+      if (mat != (FxMaterialPart *)0) {
+        mat->cloak_level = *(undefined4 *)(ship + 0x110);
       }
-      local_1c = local_1c + 0x24;
+      mat++;
     }
   }
-  return;
 }
 
-/** @brief (inferred [inf]) contains the string "Skipping instanced textures\\n"
- *  @note DOS VA 0x7af06, 298 bytes. */
-void fx_skipping_instanced_textures(int *param_1,undefined4 param_2)
-
+/** @brief Restores swapped textures and frees a ship's damage-texture descriptor.
+ *  @note [asm] DOS VA 0x7af06, 298 bytes. */
+void fx_skipping_instanced_textures(int *dmg_tex, char verbose)
 {
-  int local_14;
-  
-  if (param_1 != (int *)0x0) {
-    if ((signed char)param_2 != '\0') {
+  int idx;
+
+  if (dmg_tex != (int *)0) {
+    if (verbose) {
       mono_print("Skipping instanced textures\n");
     }
-    for (local_14 = 0; local_14 < *param_1; local_14++) {
-      if ((*(int *)(param_1[2] + local_14 * 4) != 0) && (*(int *)(param_1[3] + local_14 * 4) != 0)) {
-        **(undefined4 **)(param_1[3] + local_14 * 4) = *(undefined4 *)(local_14 * 4 + param_1[2]);
+    for (idx = 0; idx < *dmg_tex; idx++) {
+      if (*(int *)(dmg_tex[2] + idx * 4) != 0 && *(int *)(dmg_tex[3] + idx * 4) != 0) {
+        **(undefined4 **)(dmg_tex[3] + idx * 4) = ((undefined4 **)dmg_tex)[2][idx];
       }
-      if (*(int *)(param_1[1] + local_14 * 4) != 0) {
-        texture_88f50(*(undefined4 *)(param_1[1] + local_14 * 4));
+      if (*(int *)(dmg_tex[1] + idx * 4) != 0) {
+        texture_88f50(*(undefined4 *)(dmg_tex[1] + idx * 4));
       }
     }
-    sprite_free(param_1[1],"..\\space\\fx.cpp",0x1c9);
-    sprite_free(param_1[2],"..\\space\\fx.cpp",0x1ca);
-    sprite_free(param_1[3],"..\\space\\fx.cpp",0x1cb);
-    sprite_free(param_1,"..\\space\\fx.cpp",0x1cc);
+    sprite_free(dmg_tex[1], "..\\space\\fx.cpp", 0x1c9);
+    sprite_free(dmg_tex[2], "..\\space\\fx.cpp", 0x1ca);
+    sprite_free(dmg_tex[3], "..\\space\\fx.cpp", 0x1cb);
+    sprite_free(dmg_tex, "..\\space\\fx.cpp", 0x1cc);
   }
-  return;
 }
 
-void fx_invalid_texture_id(int param_1,int param_2)
-
+/** @brief Swaps a damaged texture onto a ship's material slot by index.
+ *  @note [asm] DOS VA 0x7b030, 407 bytes. */
+void fx_invalid_texture_id(int ship, int tex_idx)
 {
-  int *piVar1;
-  int iVar3;
-  
-  if ((*(unsigned *)(param_1 + 0x29) & 8) != 0) {
-    piVar1 = *(int **)(param_1 + 0x11c);
-    if (piVar1 == (int *)0x0) {
-      mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n","No damage texture available.\n", "..\\space\\fx.cpp",0x1df,0);
+  int mat;
+  int *dmg_tex;
+
+  mat = 0;
+  if (((*(unsigned *)(ship + 0x29) & 8) == 0) ? 1 : 0) {
+    return;
+  }
+  dmg_tex = *(int **)(ship + 0x11c);
+  if (dmg_tex == (int *)0) {
+    mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "No damage texture available.\n", "..\\space\\fx.cpp", 0x1df);
+  } else if (tex_idx >= *dmg_tex) {
+    mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Invalid texture id for swap.\n", "..\\space\\fx.cpp", 0x1e5);
+  } else {
+    mat = *(int *)(*(int *)(*(int *)(*(int *)(ship + 0xc4) + 0x18) + 8) + 0xc);
+    if (mat == 0) {
+      mono_print("%s\n", "No material.");
+      mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\fx.cpp", 0x1eb);
+      sttng_fatal_error(0, "No material.", config_error_exit_code());
     }
-    else if (param_2 >= *piVar1) {
-      mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n","Invalid texture id for swap.\n", "..\\space\\fx.cpp",0x1e5,0);
-    }
-    else {
-      iVar3 = *(int *)(*(int *)(*(int *)(*(int *)(param_1 + 0xc4) + 0x18) + 8) + 0xc);
-      if (iVar3 == 0) {
-        mono_print("%s\n","No material.");
-        mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\fx.cpp",0x1eb);
-        sttng_fatal_error(0,"No material.",config_error_exit_code());
-      }
-      if ((*(int *)(piVar1[1] + param_2 * 4) != 0) && (*(int *)(piVar1[2] + param_2 * 4) == 0)) {
-        *(undefined4 *)(piVar1[2] + param_2 * 4) = *(undefined4 *)(param_2 * 0x24 + iVar3 + 0xc);
-        *(undefined4 *)(param_2 * 0x24 + iVar3 + 0xc) = *(undefined4 *)(piVar1[1] + param_2 * 4);
-        *(int *)(piVar1[3] + param_2 * 4) = iVar3 + param_2 * 0x24 + 0xc;
+    if (*(int *)(dmg_tex[1] + tex_idx * 4) != 0) {
+      if (*(int *)(dmg_tex[2] + tex_idx * 4) == 0) {
+        *(undefined4 *)(dmg_tex[2] + tex_idx * 4) = *(undefined4 *)(tex_idx * 0x24 + mat + 0xc);
+        *(undefined4 *)(tex_idx * 0x24 + mat + 0xc) = *(undefined4 *)(dmg_tex[1] + tex_idx * 4);
+        *(int *)(dmg_tex[3] + tex_idx * 4) = mat + tex_idx * 0x24 + 0xc;
         dbgmenu_tools_memory_sanity_check();
-        mono_print("Swapped %s\n",param_2 * 0x24 + iVar3 + 0x10);
+        mono_print("Swapped %s\n", tex_idx * 0x24 + mat + 0x10);
       }
     }
   }
-  return;
 }
 
 extern const char *ship_debris_prefixes[]; /* DOS 0x165840 */
@@ -1214,31 +1217,29 @@ void fx_update_ship_explosions(void)
   }
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x7c554, 91 bytes. */
-void fx_7c554(int param_1)
-
+/** @brief Begins cloaking a ship if it has a cloaking device and is not yet fully cloaked.
+ *  @note [asm] DOS VA 0x7c554, 91 bytes. */
+void fx_7c554(int ship)
 {
-  if ((*(int *)(param_1 + 0x110) != 0x4000) && ((*(unsigned *)(param_1 + 0x29) & 0x20) != 0)) {
-    *(undefined4 *)(param_1 + 0x114) = 0x444;
-    sound_cue_play(0x3e,0);
+  if (*(int *)(ship + 0x110) != 0x4000) {
+    if (((*(unsigned *)(ship + 0x29) & 0x20) != 0) ? 1 : 0) {
+      *(undefined4 *)(ship + 0x114) = 0x444;
+      sound_cue_play(0x3e, 0);
+    }
   }
-  return;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x7c5af, 101 bytes. */
-void fx_7c5af(int param_1)
-
+/** @brief Begins decloaking a ship and clears its cloak-expiration timer.
+ *  @note [asm] DOS VA 0x7c5af, 101 bytes. */
+void fx_7c5af(int ship)
 {
-  if (*(int *)(param_1 + 0x110) != 0) {
-    if ((*(unsigned *)(param_1 + 0x29) & 0x20) != 0) {
-      *(undefined4 *)(param_1 + 0x114) = 0xfffffbbc;
-      sound_cue_play(0x3f,0);
+  if (*(int *)(ship + 0x110) != 0) {
+    if (((*(unsigned *)(ship + 0x29) & 0x20) != 0) ? 1 : 0) {
+      *(undefined4 *)(ship + 0x114) = 0xfffffbbc;
+      sound_cue_play(0x3f, 0);
     }
-    *(undefined4 *)(param_1 + 0x7c0) = 0;
+    *(undefined4 *)(ship + 0x7c0) = 0;
   }
-  return;
 }
 
 /** The cloak level stored in each ship mesh part. */
@@ -1298,143 +1299,130 @@ void fx_set_cloak_level(int ship, undefined4 cloak_level)
   *(undefined4 *)(ship + 0x110) = cloak_level;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x7c78b, 169 bytes. */
-void fx_7c78b(int param_1)
-
+/** @brief Forces a ship to decloak and drains its shields once its cloak timer expires.
+ *  @note [asm] DOS VA 0x7c78b, 169 bytes. */
+void fx_7c78b(int ship)
 {
-  int iVar1;
-  int local_18;
-  uint local_14;
-  
-  if (*(int *)(param_1 + 0x7c0) <= g_game_clock) {
-    fx_7c5af(param_1);
-    iVar1 = *(int *)(param_1 + 0x564);
-    for (local_14 = 0; local_14 < *(uint *)(iVar1 + 0x24); local_14++) {
-      local_18 = *(int *)(iVar1 + 0x20) + local_14 * 0x9c;
-      if (*(int *)(local_18 + 0x20) == 7) {
+  int eng;
+  int unit;
+  uint idx;
+
+  if (*(int *)(ship + 0x7c0) <= (int)g_game_clock) {
+    fx_7c5af(ship);
+    eng = *(int *)(ship + 0x564);
+    for (idx = 0; idx < *(uint *)(eng + 0x24); idx++) {
+      unit = *(int *)(eng + 0x20) + idx * 0x9c;
+      if (*(int *)(unit + 0x20) == 7) {
         do {
-          *(uint *)(local_18 + 0x30) = util_random_below(0x14);
-          local_14++;
-          local_18 = *(int *)(iVar1 + 0x20) + local_14 * 0x9c;
-        } while (*(int *)(local_18 + 0x20) == 7);
+          *(uint *)(unit + 0x30) = util_random_below(0x14);
+          ++idx;
+          unit = *(int *)(eng + 0x20) + idx * 0x9c;
+        } while (*(int *)(unit + 0x20) == 7);
         return;
       }
     }
   }
-  return;
 }
 
+/** @brief Updates the self-destruct digital countdown timer display and triggers warnings/detonation.
+ *  @note [asm] DOS VA 0x7c834, 537 bytes. */
 void fx_7c834(void)
-
 {
-  byte *pbVar1;
-  int local_28;
-  signed char local_24 [12];
-  int local_18;
-  float local_14;
-  
-  local_28 = (g_countdown_deadline - g_game_clock);
-  local_14 = (float)(int)local_28 / (float)(*(double *)&g_fx_scale_divisor);
-  if (local_14 < (float)(*(double *)&g_fx_threshold)) {
-    runtime_b0b03(local_24,"0%02.05f",(double)local_14);
+  signed char digits[12];
+  int idx;
+  float secs;
+
+  secs = (float)(int)(g_countdown_deadline - g_game_clock);
+  secs = secs / *(double *)&g_fx_scale_divisor;
+  if (secs >= *(double *)&g_fx_threshold) {
+    runtime_b0b03(digits, "%03.05f", (double)secs);
+  } else {
+    runtime_b0b03(digits, "0%02.05f", (double)secs);
   }
-  else {
-    runtime_b0b03(local_24,"%03.05f",(double)local_14);
-  }
-  if (g_countdown_deadline < g_game_clock) {
-    pbVar1 = (byte *)(*(int *)&g_Combat_211380->field_0xc + 0x2a);
-    *pbVar1 = *pbVar1 | 8;
+  if ((int)g_game_clock > (int)g_countdown_deadline) {
+    *(byte *)(*(int *)&g_Combat_211380->field_0xc + 0x2a) |= 8;
     fx_ship_destroyed(*(undefined4 *)&g_Combat_211380->field_0xc);
     g_countdown_deadline = 0;
-    runtime_b0b03(local_24,"%08d",0);  /* [asm] 0x7c8d9 */
+    runtime_b0b03(digits, "%08d", 0);
   }
-  if ((local_14 < (*(float *)&g_fx_band1_hi)) && ((*(float *)&g_fx_band1_lo) < local_14)) {
-    audio_7515c(0x58,0x123,0);
+  if (secs < (*(float *)&g_fx_band1_hi) && secs > (*(float *)&g_fx_band1_lo)) {
+    audio_7515c(0x58, 0x123, 0);
   }
-  if ((local_14 < (*(float *)&g_fx_band2_hi)) && ((*(float *)&g_fx_band2_lo) < local_14)) {
-    sound_cue_play(0x57,0);
+  if (secs < (*(float *)&g_fx_band2_hi) && secs > (*(float *)&g_fx_band2_lo)) {
+    sound_cue_play(0x57, 0);
   }
-  if ((local_14 < (*(float *)&g_fx_band3_hi)) && ((*(float *)&g_fx_band3_lo) < local_14)) {
-    sound_cue_play(0x59,0);
+  if (secs < (*(float *)&g_fx_band3_hi) && secs > (*(float *)&g_fx_band3_lo)) {
+    sound_cue_play(0x59, 0);
   }
-  if ((g_space_init_mode == 3) && (g_ui_mode == 7)) {
-    for (local_18 = 0; local_18 < 8; local_18++) {
-      local_24[local_18] = local_24[local_18] + -0x30;
-      if (((*(int *)(local_28 + local_18 + 1) >> 0x18 >= 0) && (9 >= *(int *)(local_28 + local_18 + 1) >> 0x18))) {
-        awayteam_329bc(local_18 * 0xe + 0x96,0x1b7, *(undefined4 *) (*(int *)(DAT_001896a4 + 0xc) + (*(int *)(local_28 + local_18 + 1) >> 0x18) * 4 + 0x1cc));
-      }
-      else {
-        awayteam_329bc(local_18 * 0xe + 0x96,0x1b7, *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x200));
+  if (g_space_init_mode == 3 && g_ui_mode == 7) {
+    for (idx = 0; idx < 8; idx++) {
+      digits[idx] -= '0';
+      if (digits[idx] >= 0 && digits[idx] <= 9) {
+        awayteam_329bc(idx * 0xe + 0x96, 0x1b7, *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + digits[idx] * 4 + 0x1cc));
+      } else {
+        awayteam_329bc(idx * 0xe + 0x96, 0x1b7, *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x200));
       }
     }
-    awayteam_update_span_bounds(0x91,0x1aa,0xff,0x1be);
+    awayteam_update_span_bounds(0x91, 0x1aa, 0xff, 0x1be);
   }
-  return;
 }
 
-void fx_7cb69(int param_1,undefined4 param_2)
-
+/** @brief Steps a ship's multi-part animated sub-mesh (e.g., morphing/opening hull) forward or backward.
+ *  @note [asm] DOS VA 0x7cb69, 505 bytes. */
+void fx_7cb69(int ship, undefined4 reverse)
 {
-  int local_18;
-  int local_14;
-  
-  if (*(int *)(param_1 + 0x110) == 0) {
-    if ((*(int *)(param_1 + 0x7e4) < 0) || (6 < *(int *)(param_1 + 0x7e4))) {
-      *(undefined4 *)(param_1 + 0x7e4) = 0;
+  int idx;
+  int base;
+
+  if (*(int *)(ship + 0x110) == 0) {
+    if (*(int *)(ship + 0x7e4) < 0 || *(int *)(ship + 0x7e4) > 6) {
+      *(undefined4 *)(ship + 0x7e4) = 0;
     }
-    if (*(int *)(param_1 + 0x7e8) <= g_game_clock) {
-      camera_8f3d6(param_1,0xc);
-      *(int *)(param_1 + 0x7e8) = g_game_clock + 0x91 >> 1;
-      if ((signed char)param_2 == '\0') {
-        if (*(int *)(param_1 + 0x7e4) == 6) {
-          *(byte *)(param_1 + 0x2b) &= 0xef;
+    if (*(int *)(ship + 0x7e8) <= (int)g_game_clock) {
+      camera_8f3d6(ship, 0xc);
+      *(int *)(ship + 0x7e8) = ((int)g_game_clock + 0x91) >> 1;
+      if ((byte)reverse == 0) {
+        if (*(int *)(ship + 0x7e4) == 6) {
+          *(byte *)(ship + 0x2b) &= 0xef;
           return;
         }
-        local_14 = *(int *)(param_1 + 0x7e4);
-        *(int *)(param_1 + 0x7e4) = *(int *)(param_1 + 0x7e4) + 1;
-        for (local_18 = 0; local_18 < 9; local_18++) {
-          runtime_bb498(*(undefined4 *)(*(int *)(*(int *)(param_1 + 0xc4) + 0x18) + 8), local_18 + local_14 * 9 + 0xc);
+        base = (*(int *)(ship + 0x7e4))++ * 9 + 0xc;
+        for (idx = 0; idx < 9; idx++) {
+          runtime_bb498(*(undefined4 *)(*(int *)(*(int *)(ship + 0xc4) + 0x18) + 8), idx + base);
         }
-        local_14 = *(int *)(param_1 + 0x7e4);
-        for (local_18 = 0; local_18 < 9; local_18++) {
-          runtime_bb4cc(*(undefined4 *)(*(int *)(*(int *)(param_1 + 0xc4) + 0x18) + 8), local_18 + local_14 * 9 + 0xc);
+        base = *(int *)(ship + 0x7e4) * 9 + 0xc;
+        for (idx = 0; idx < 9; idx++) {
+          runtime_bb4cc(*(undefined4 *)(*(int *)(*(int *)(ship + 0xc4) + 0x18) + 8), idx + base);
         }
-      }
-      else {
-        if (*(int *)(param_1 + 0x7e4) == 0) {
-          *(byte *)(param_1 + 0x2b) &= 0xef;
+      } else {
+        if (*(int *)(ship + 0x7e4) == 0) {
+          *(byte *)(ship + 0x2b) &= 0xef;
           return;
         }
-        local_14 = *(int *)(param_1 + 0x7e4);
-        *(int *)(param_1 + 0x7e4) = *(int *)(param_1 + 0x7e4) + -1;
-        for (local_18 = 0; local_18 < 9; local_18++) {
-          runtime_bb498(*(undefined4 *)(*(int *)(*(int *)(param_1 + 0xc4) + 0x18) + 8), local_18 + local_14 * 9 + 0xc);
+        base = (*(int *)(ship + 0x7e4))-- * 9 + 0xc;
+        for (idx = 0; idx < 9; idx++) {
+          runtime_bb498(*(undefined4 *)(*(int *)(*(int *)(ship + 0xc4) + 0x18) + 8), idx + base);
         }
-        local_14 = *(int *)(param_1 + 0x7e4);
-        for (local_18 = 0; local_18 < 9; local_18++) {
-          runtime_bb4cc(*(undefined4 *)(*(int *)(*(int *)(param_1 + 0xc4) + 0x18) + 8), local_18 + local_14 * 9 + 0xc);
+        base = *(int *)(ship + 0x7e4) * 9 + 0xc;
+        for (idx = 0; idx < 9; idx++) {
+          runtime_bb4cc(*(undefined4 *)(*(int *)(*(int *)(ship + 0xc4) + 0x18) + 8), idx + base);
         }
       }
-      *(byte *)(param_1 + 0x2b) |= 0x10;
+      *(byte *)(ship + 0x2b) |= 0x10;
     }
   }
-  return;
 }
 
-/** @brief (not yet identified)
- *  @note Mac TrekGame.ppc: 0x143060.
- *  @note DOS VA 0x7cd62, 122 bytes. */
-void fx_7cd62(int param_1)
-
+/** @brief Resets a ship's morphing sub-mesh visibility to its initial frame (parts 0x0c..0x14).
+ *  @note [asm] Mac TrekGame.ppc: 0x143060; DOS VA 0x7cd62, 122 bytes. */
+void fx_7cd62(int ship)
 {
-  int local_14;
-  
-  for (local_14 = 0xc; local_14 < 0x4b; local_14++) {
-    runtime_bb498(*(undefined4 *)(*(int *)(*(int *)(param_1 + 0xc4) + 0x18) + 8),local_14);
+  int idx;
+
+  for (idx = 0xc; idx <= 0x4a; idx++) {
+    runtime_bb498(*(undefined4 *)(*(int *)(*(int *)(ship + 0xc4) + 0x18) + 8), idx);
   }
-  for (local_14 = 0; local_14 < 9; local_14++) {
-    runtime_bb4cc(*(undefined4 *)(*(int *)(*(int *)(param_1 + 0xc4) + 0x18) + 8),local_14 + 0xc);
+  for (idx = 0; idx < 9; idx++) {
+    runtime_bb4cc(*(undefined4 *)(*(int *)(*(int *)(ship + 0xc4) + 0x18) + 8), idx + 0xc);
   }
-  return;
 }

@@ -335,7 +335,7 @@ void astromap_50ef5(Menu *param_1)
       pMStack_18 = *(Menu **)((int)&pMStack_18->field5_0x6 + 2)) {
     sprite_free(*(undefined4 *)(*(int *)pMStack_18 + 0x10),"..\\astro\\astromap.cpp",0xcb);
   }
-  Menu::lists_for_each(param_1,sprite_free);
+  Menu::lists_free(param_1,sprite_free);
   return;
 }
 

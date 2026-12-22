@@ -197,7 +197,7 @@ undefined4 saveio_screen_regions(undefined4 f, int size)
     }
   }
   else {
-    lists_for_each(g_vmstate->regionList, (ListRelease)sprite_free);
+    lists_free(g_vmstate->regionList, (ListRelease)sprite_free);
     g_vmstate->regionList = 0;
     while (1) {
       if (runtime_b0dcd(&len, 4, 1, f) != 1) {

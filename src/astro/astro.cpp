@@ -222,7 +222,7 @@
  *  Assembled from the drafts by tools/src/assemble_module.py; being retyped and matched by hand (tools/src/verify_trek.py). */
 
 #define NOPROTO_astro_load_state
-#define NOPROTO_sound_play_sample
+#define NOPROTO_sound_open_stream
 #define NOPROTO_astro_50900
 #define NOPROTO_astro_50930
 #define NOPROTO_astro_coord_pair_destroy_in_place
@@ -388,7 +388,7 @@
 #include "trigger.h"
 #include "newwins.h"
 
-void *sound_play_sample(int id, char *name, char loop, int pan, int volume);   /**< DOS 0x22708 */
+void *sound_open_stream(int id, char *name, char loop, int pan, int volume);   /**< DOS 0x22708 */
 void astgrid_draw_centered_text(short x,short y,char *text);
 #define NOPROTO_draw_line
 void draw_line(int x1,int y1,int x2,int y2,int color);  /**< DOS 0x34e62 (lowlevel.asm), clipped to 0x159518 */
@@ -758,7 +758,7 @@ void voice_play(char *name,int wait)
   if (g_current_voice != 0) {
     sound_free_sample(g_current_voice);
   }
-  g_current_voice = (undefined4)sound_play_sample(0,name,0,0,g_sound_volume);
+  g_current_voice = (undefined4)sound_open_stream(0,name,0,0,g_sound_volume);
   if (wait != 0) {
     if (g_current_voice != 0) {
       do {
@@ -2779,7 +2779,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
     g_astro_panel_b = 0;
   }
   sounds_set_channel_mode(2,3);
-  sounds_22ce4(0);
+  sounds_enable_ambient(0);
   fractal_5afc1(&g_globe_gen_params);
   astro_close_resources();
   resmgr_free(g_sectors);
@@ -4316,7 +4316,7 @@ void astro_draw_space_map(void)
       points[i].z = p.z;
       box++;
     }
-    sounds_sound_confused();
+    sounds_service();
     astgrid_renderpoints_transformed_buffer(g_box_count,points,screen);
     box = g_astro_screen.boxes;
     for (i = 0; i < g_box_count; i++) {

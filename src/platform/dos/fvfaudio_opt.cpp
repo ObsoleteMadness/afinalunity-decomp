@@ -18,7 +18,7 @@
 /** Word whose high byte (at +2) selects the title screen variant. [inf] Was Ghidra DAT_00189554 (DOS 0x189554). */
 #define g_admin_title_param (DAT_00189554)
 
-/** Copy of g_sound_driver_handle kept by sounds_21cf0. [inf] Was Ghidra DAT_0020ef34 (DOS 0x20ef34). */
+/** Copy of g_sound_driver_handle kept by sounds_init. [inf] Was Ghidra DAT_0020ef34 (DOS 0x20ef34). */
 #define g_sound_driver_handle_copy (DAT_0020ef34)
 
 /** Sound driver/card id (8 and above = streaming-capable). [inf] Was Ghidra DAT_0018eec8 (DOS 0x18eec8). */

@@ -7,19 +7,18 @@ Where `MERGED.tsv` lists an address, its source supplies the score. The module b
 
 | scope | functions | bytes | functions covered | bytes covered | exact functions | exact bytes | close | weighted |
 |---|---|---|---|---|---|---|---|---|
-| **game code** | 1832 | 650492 | 1832/1832 (100.0%) | 100.0% | 1386/1832 | 52.6% | 79.2% | 94.7% |
+| **game code** | 1832 | 650492 | 1832/1832 (100.0%) | 100.0% | 1409/1832 | 53.1% | 79.9% | 95.1% |
 | runtime library | 1129 | 213186 | 362/1129 (32.1%) | 37.1% | 324/1129 | 28.3% | 29.9% | 34.7% |
 
 ## By module (game code), worst first
 
 | module | functions | bytes | functions covered | bytes covered | exact functions | exact bytes | close | weighted |
 |---|---|---|---|---|---|---|---|---|
-| sounds | 33 | 8142 | 33/33 (100.0%) | 100.0% | 7/33 | 5.0% | 8.4% | 57.1% |
 | energize | 1 | 1681 | 1/1 (100.0%) | 100.0% | 0/1 | 0.0% | 0.0% | 61.8% |
 | fvfaudio | 31 | 6358 | 31/31 (100.0%) | 100.0% | 8/31 | 14.0% | 31.4% | 73.5% |
+| sounds | 33 | 8142 | 33/33 (100.0%) | 100.0% | 20/33 | 26.2% | 45.0% | 82.6% |
 | encountr | 13 | 3386 | 13/13 (100.0%) | 100.0% | 5/13 | 19.0% | 19.0% | 84.3% |
 | cpputils | 17 | 2323 | 17/17 (100.0%) | 100.0% | 11/17 | 68.7% | 68.7% | 84.3% |
-| lists | 19 | 3034 | 19/19 (100.0%) | 100.0% | 9/19 | 40.7% | 55.7% | 84.7% |
 | phasanim | 17 | 4567 | 17/17 (100.0%) | 100.0% | 10/17 | 7.5% | 7.5% | 85.7% |
 | adminmnu | 23 | 9427 | 23/23 (100.0%) | 100.0% | 10/23 | 7.6% | 30.3% | 86.0% |
 | win | 79 | 21678 | 79/79 (100.0%) | 100.0% | 35/79 | 21.2% | 47.4% | 87.0% |
@@ -72,6 +71,7 @@ Where `MERGED.tsv` lists an address, its source supplies the score. The module b
 | holodeck | 10 | 3540 | 10/10 (100.0%) | 100.0% | 10/10 | 100.0% | 100.0% | 100.0% |
 | config | 4 | 3176 | 4/4 (100.0%) | 100.0% | 4/4 | 100.0% | 100.0% | 100.0% |
 | resmgr | 15 | 3058 | 15/15 (100.0%) | 100.0% | 15/15 | 100.0% | 100.0% | 100.0% |
+| lists | 19 | 3034 | 19/19 (100.0%) | 100.0% | 19/19 | 100.0% | 100.0% | 100.0% |
 | speeches | 11 | 2573 | 11/11 (100.0%) | 100.0% | 11/11 | 100.0% | 100.0% | 100.0% |
 | audio | 11 | 2418 | 11/11 (100.0%) | 100.0% | 11/11 | 100.0% | 100.0% | 100.0% |
 | shiploop | 13 | 2283 | 13/13 (100.0%) | 100.0% | 13/13 | 100.0% | 100.0% | 100.0% |
@@ -96,20 +96,20 @@ The 20 highest ranked game routines by original size × (1 − instruction simil
 | `0x1e3d0` | `newwins_1e3d0` | [lib/newwins.cpp](lib/newwins.cpp) | 2058 | 75.55% |
 | `0x3e793` | `awaycurs_3e793` | [objects/awaycurs.cpp](objects/awaycurs.cpp) | 2308 | 79.90% |
 | `0x179a0` | `fvf_open` | [platform/dos/fvfaudio_opt.cpp](platform/dos/fvfaudio_opt.cpp) | 1582 | 71.55% |
-| `0x22e70` | `sounds_fill_playback_buffer` | [lib/sounds_opt.cpp](lib/sounds_opt.cpp) | 954 | 54.35% |
 | `0x2cd5d` | `win_2cd5d` | [lib/win.cpp](lib/win.cpp) | 1061 | 59.06% |
 | `0x4828f` | `astro_run` | [astro/astro.cpp](astro/astro.cpp) | 3127 | 86.11% |
 | `0x91ebb` | `scanner_chodak_warship` | [space/scanner.cpp](space/scanner.cpp) | 2002 | 81.00% |
+| `0x22e70` | `sounds_fill_playback_buffer` | [lib/sounds_opt.cpp](lib/sounds_opt.cpp) | 954 | 60.24% |
 | `0x8743d` | `weapons_engaging_auto_defenses` | [space/weapons.cpp](space/weapons.cpp) | 1743 | 79.45% |
 | `0x115fe` | `adminmnu_115fe` | [main/adminmnu.cpp](main/adminmnu.cpp) | 2056 | 83.09% |
 | `0x3bcf1` | `away_mission_loop` | [objects/awayteam.cpp](objects/awayteam.cpp) | 1579 | 77.99% |
-| `0x2322c` | `sounds_2322c` | [lib/sounds_opt.cpp](lib/sounds_opt.cpp) | 632 | 45.02% |
 | `0x37263` | `awayteam_37263` | [objects/awayteam.cpp](objects/awayteam.cpp) | 932 | 65.34% |
 | `0x1ffb2` | `newwins_1ffb2` | [lib/newwins.cpp](lib/newwins.cpp) | 1699 | 81.02% |
 | `0x882a1` | `weapons_could_load_phaser` | [space/weapons.cpp](space/weapons.cpp) | 1273 | 74.96% |
 | `0x897a2` | `texture_draw_tactical_grid` | [space/texture.cpp](space/texture.cpp) | 1193 | 73.55% |
 | `0x1f09b` | `newwins_1f09b` | [lib/newwins.cpp](lib/newwins.cpp) | 935 | 66.88% |
 | `0x67a19` | `transprm_67a19` | [bridge/transprm.cpp](bridge/transprm.cpp) | 1109 | 72.08% |
+| `0x82e27` | `spcutil_82e27` | [space/spcutil.cpp](space/spcutil.cpp) | 1368 | 78.77% |
 
 ## Excluded catalog entries
 

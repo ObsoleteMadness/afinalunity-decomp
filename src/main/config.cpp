@@ -269,7 +269,7 @@ undefined4 config_error_exit_code(void)
 void  result_move_object(int id, int where);
 void  diff_record_screen_move(Object *o, int screen);
 char  load_world(int world, char reload);
-void  sounds_22ce4(unsigned char a);
+void  sounds_enable_ambient(unsigned char a);
 
 /** @brief Returns to the ship after an away mission (or after game over): restores stunned crew and away team,
  *  unloads temporary sprites/stunned objects, transfers inventory to the ship, and reloads world 0.
@@ -286,7 +286,7 @@ void config_return_to_ship(int world)
     n = (int *)n[2];
     result_move_object((int)o, 0);
   }
-  g_vmstate->crewAboard = lists_2b5a2(g_vmstate->crewAboard, g_vmstate->awayTeam);
+  g_vmstate->crewAboard = lists_concat(g_vmstate->crewAboard, g_vmstate->awayTeam);
   g_vmstate->awayTeam = 0;
   for (n = (int *)g_vmstate->crewAboard; n != 0; n = (int *)n[2]) {
     o = (Object *)*n;
@@ -311,11 +311,11 @@ void config_return_to_ship(int world)
       *((char *)o->phaser + 7) = *((char *)o->phaser + 6);
     }
   }
-  lists_for_each(g_vmstate->lists[L_ORIGINAL_TEAM], 0);
+  lists_free(g_vmstate->lists[L_ORIGINAL_TEAM], 0);
   g_vmstate->lists[L_ORIGINAL_TEAM] = 0;
   while (g_vmstate->lists[L_STUNNED] != 0) {
     o = *(Object **)g_vmstate->lists[L_STUNNED];
-    g_vmstate->lists[L_STUNNED] = lists_find_prev(g_vmstate->lists[L_STUNNED], o);
+    g_vmstate->lists[L_STUNNED] = lists_remove(g_vmstate->lists[L_STUNNED], o);
     o->unload();
   }
   g_vmstate->lists[L_STUNNED] = 0;
@@ -328,9 +328,9 @@ void config_return_to_ship(int world)
       *(byte *)&o->flags.packed &= 0xbf;
     }
   }
-  g_vmstate->lists[L_SHIP_INVENTORY] = lists_2b5a2(g_vmstate->lists[L_SHIP_INVENTORY], g_vmstate->lists[L_INVENTORY]);
+  g_vmstate->lists[L_SHIP_INVENTORY] = lists_concat(g_vmstate->lists[L_SHIP_INVENTORY], g_vmstate->lists[L_INVENTORY]);
   g_vmstate->lists[L_INVENTORY] = 0;
   g_vmstate->world = 0;
   load_world(0, 0);
-  sounds_22ce4(0);
+  sounds_enable_ambient(0);
 }

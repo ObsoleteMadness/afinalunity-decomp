@@ -974,7 +974,7 @@ uint adminmnu_title(undefined4 param_1)
   g_admin_event_pending = 0;
   g_admin_slot = 0;
   awaycurs_cursor_stack(1);
-  sounds_22ce4(0);
+  sounds_enable_ambient(0);
   local_34 = (int)(*(undefined4 *)((char *)&g_admin_title_param + 2)) >> 0x18;
   (*(undefined4 *)((char *)&g_admin_title_param + 2)) = (*(undefined4 *)((char *)&g_admin_title_param + 2)) & 0xffffff;
   local_30 = g_game_clock;
@@ -985,7 +985,7 @@ uint adminmnu_title(undefined4 param_1)
     sprite_2754c(&g_sprite_list,iVar2);
     (*(undefined4 *)((char *)&g_admin_title_param + 2)) = CONCAT13((undefined1)local_34,(*(undefined4 *)((char *)&g_admin_title_param + 2)));
     if ((local_1c & 0xff) != 0xfe) {
-      sounds_22ce4(1);
+      sounds_enable_ambient(1);
     }
   }
   else {
@@ -994,7 +994,7 @@ uint adminmnu_title(undefined4 param_1)
     g_title_flag_c = 1;
     (*(undefined4 *)((char *)&g_admin_title_param + 2)) = CONCAT13((undefined1)local_34,(*(undefined4 *)((char *)&g_admin_title_param + 2)));
     sounds_load_ambient_track((char *)(&g_title_music_name),0,0,0x3fff);
-    sounds_22ce4(1);
+    sounds_enable_ambient(1);
   }
   awaycurs_cursor_stack(0);
   awayteam_restore_draw_state();

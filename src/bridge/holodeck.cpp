@@ -15,7 +15,7 @@
 
 int   damage_6f508(int systemId);
 void  voice_play(const char *name, int mode);
-void *sound_play_sample(int id, const char *name, char loop, int pan, int volume);
+void *sound_open_stream(int id, const char *name, char loop, int pan, int volume);
 void *sound_load_sample(const char *name, char mode, char flags);
 char  sound_is_playing(void *sample);
 void  sounds_234a4(void);
@@ -91,7 +91,7 @@ int holodeck_run(void)
     void *doorSample;
 
     window = new (HOLODECK_FILE, 0x59) NewwinsWindow(g_main_window, 0, 0, 1, 1, 0);
-    doorSample = sound_play_sample(0x15, "holodoor.mac", 0, 0, g_sound_volume);
+    doorSample = sound_open_stream(0x15, "holodoor.mac", 0, 0, g_sound_volume);
     soundOff = sound_load_sample("holooff.mac", 0, 0);
     soundOn = sound_load_sample("holoon.mac", 0, 0);
     soundAck = sound_load_sample("baknwlgd.mac", 0, 0);

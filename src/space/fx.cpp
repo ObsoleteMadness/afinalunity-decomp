@@ -191,7 +191,7 @@ void fx_7c45d(void)
     }
     sprite_free(iVar1,"..\\space\\fx.cpp",0x414);
   }
-  lists_for_each(g_fx_list_a,0);
+  lists_free(g_fx_list_a,0);
   g_fx_list_a = (undefined4)((Menu *)0x0);
   return;
 }
@@ -231,10 +231,10 @@ void fx_7ce40(void)
   }
   exit_reset();
   if (g_fx_list_b != 0) {
-    lists_for_each(g_fx_list_b,0);
+    lists_free(g_fx_list_b,0);
   }
   if (g_tactics_scripts != 0) {
-    lists_for_each(g_tactics_scripts,0);
+    lists_free(g_tactics_scripts,0);
   }
   g_tactics_scripts = (undefined4)((Menu *)0x0);
   g_fx_list_b = (undefined4)((Menu *)0x0);
@@ -1210,7 +1210,7 @@ void fx_update_ship_explosions(void)
         g_reactor_warning_active = 1;
       }
       frame.node = frame.node->next;
-      active_ship_explosions = (ShipExplosionNode *)lists_find_prev(active_ship_explosions, frame.effect);
+      active_ship_explosions = (ShipExplosionNode *)lists_remove(active_ship_explosions, frame.effect);
       sprite_free(frame.effect,"..\\space\\fx.cpp",0x3f1);
       if (frame.node == 0) return;
     }

@@ -219,7 +219,7 @@ void tricord_41b53(void *sprite, Object *shooter, ScreenPoint *muzzle, int *fram
 int transprm_6a910(void *sprite);                      /**< DOS 0x6a910 [inf] the sprite's current frame */
 void newwins_run_window_events(void *window, int mode);
 void sprite_2769f();
-void *sound_play_sample(int id, char *name, char loop, int pan, int volume);   /**< DOS 0x22708 */
+void *sound_open_stream(int id, char *name, char loop, int pan, int volume);   /**< DOS 0x22708 */
 char sound_is_playing(void *sample);                   /**< DOS 0x225b8 */
 void sound_free_sample(void *sample);                  /**< DOS 0x221b8 */
 extern int g_effects_volume;                           /**< DOS 0x102ac4 */
@@ -435,7 +435,7 @@ void object_move_in_galaxy()
             elapsed = g_game_clock - move->start;
             if (elapsed >= move->duration) {
                 *(GalaxyPoint *)&object->universeX = move->to;
-                g_galaxy_moves = lists_find_prev(g_galaxy_moves, move);
+                g_galaxy_moves = lists_remove(g_galaxy_moves, move);
                 util_free(move);
                 return;
             }
@@ -493,7 +493,7 @@ void object_rebuild_presence(Object *object)
         }
     } else {
         if (lists_find_node(g_vmstate->lists[L_STUNNED], object)) {
-            g_vmstate->lists[L_STUNNED] = lists_find_prev(g_vmstate->lists[L_STUNNED], object);
+            g_vmstate->lists[L_STUNNED] = lists_remove(g_vmstate->lists[L_STUNNED], object);
         }
     }
     if ((object->id >> 16) == g_vmstate->world && object->screen == g_vmstate->screen && IS_SET(object->flags.packed, 0x20)
@@ -585,7 +585,7 @@ void object_rebuild_presence(Object *object)
         }
         if (!object_test_flag(object, 0x40)) {
             if (lists_find_node(g_vmstate->lists[L_INVENTORY], object)) {
-                g_vmstate->lists[L_INVENTORY] = lists_find_prev(g_vmstate->lists[L_INVENTORY], object);
+                g_vmstate->lists[L_INVENTORY] = lists_remove(g_vmstate->lists[L_INVENTORY], object);
             }
         }
     }
@@ -616,10 +616,10 @@ void object_rebuild_presence(Object *object)
         }
     } else {
         if (lists_find_node(g_vmstate->lists[L_LIST_90], object)) {
-            g_vmstate->lists[L_LIST_90] = lists_find_prev(g_vmstate->lists[L_LIST_90], object);
+            g_vmstate->lists[L_LIST_90] = lists_remove(g_vmstate->lists[L_LIST_90], object);
         }
         if (lists_find_node(g_vmstate->lists[L_LIST_A0], object)) {
-            g_vmstate->lists[L_LIST_A0] = lists_find_prev(g_vmstate->lists[L_LIST_A0], object);
+            g_vmstate->lists[L_LIST_A0] = lists_remove(g_vmstate->lists[L_LIST_A0], object);
         }
     }
     if (object->timer != -1) {
@@ -632,7 +632,7 @@ void object_rebuild_presence(Object *object)
             }
         } else {
             if (lists_find_node(g_vmstate->lists[L_TIMED], object)) {
-                g_vmstate->lists[L_TIMED] = lists_find_prev(g_vmstate->lists[L_TIMED], object);
+                g_vmstate->lists[L_TIMED] = lists_remove(g_vmstate->lists[L_TIMED], object);
             }
         }
     }
@@ -710,33 +710,33 @@ void Object::unload()
             record_diffs();
         }
     }
-    g_loaded_objects = lists_find_prev(g_loaded_objects, this);
+    g_loaded_objects = lists_remove(g_loaded_objects, this);
     if (lists_find_node(g_vmstate->lists[L_LIST_90], this)) {
-        g_vmstate->lists[L_LIST_90] = lists_find_prev(g_vmstate->lists[L_LIST_90], this);
+        g_vmstate->lists[L_LIST_90] = lists_remove(g_vmstate->lists[L_LIST_90], this);
     }
     if (lists_find_node(g_vmstate->lists[L_LIST_94], this)) {
-        g_vmstate->lists[L_LIST_94] = lists_find_prev(g_vmstate->lists[L_LIST_94], this);
+        g_vmstate->lists[L_LIST_94] = lists_remove(g_vmstate->lists[L_LIST_94], this);
     }
     if (lists_find_node(g_vmstate->lists[L_LIST_98], this)) {
-        g_vmstate->lists[L_LIST_98] = lists_find_prev(g_vmstate->lists[L_LIST_98], this);
+        g_vmstate->lists[L_LIST_98] = lists_remove(g_vmstate->lists[L_LIST_98], this);
     }
     if (lists_find_node(g_vmstate->lists[L_LIST_9C], this)) {
-        g_vmstate->lists[L_LIST_9C] = lists_find_prev(g_vmstate->lists[L_LIST_9C], this);
+        g_vmstate->lists[L_LIST_9C] = lists_remove(g_vmstate->lists[L_LIST_9C], this);
     }
     if (lists_find_node(g_vmstate->lists[L_LIST_A0], this)) {
-        g_vmstate->lists[L_LIST_A0] = lists_find_prev(g_vmstate->lists[L_LIST_A0], this);
+        g_vmstate->lists[L_LIST_A0] = lists_remove(g_vmstate->lists[L_LIST_A0], this);
     }
     if (lists_find_node(g_vmstate->lists[L_ORIGINAL_TEAM], this)) {
-        g_vmstate->lists[L_ORIGINAL_TEAM] = lists_find_prev(g_vmstate->lists[L_ORIGINAL_TEAM], this);
+        g_vmstate->lists[L_ORIGINAL_TEAM] = lists_remove(g_vmstate->lists[L_ORIGINAL_TEAM], this);
     }
     if (lists_find_node(g_vmstate->lists[L_STUNNED], this)) {
-        g_vmstate->lists[L_STUNNED] = lists_find_prev(g_vmstate->lists[L_STUNNED], this);
+        g_vmstate->lists[L_STUNNED] = lists_remove(g_vmstate->lists[L_STUNNED], this);
     }
     if (lists_find_node(g_vmstate->lists[L_LIST_AC], this)) {
-        g_vmstate->lists[L_LIST_AC] = lists_find_prev(g_vmstate->lists[L_LIST_AC], this);
+        g_vmstate->lists[L_LIST_AC] = lists_remove(g_vmstate->lists[L_LIST_AC], this);
     }
     if (this->descriptions != 0) {
-        lists_for_each(this->descriptions, (ListRelease)sprite_free);
+        lists_free(this->descriptions, (ListRelease)sprite_free);
     }
     if (this->phaser != 0) {
         if (this->phaser->entries[0] != 0) {
@@ -760,7 +760,7 @@ void Object::unload()
         this->spriteKind = -1;
     }
     if (lists_find_node(g_vmstate->lists[L_TIMED], this)) {
-        g_vmstate->lists[L_TIMED] = lists_find_prev(g_vmstate->lists[L_TIMED], this);
+        g_vmstate->lists[L_TIMED] = lists_remove(g_vmstate->lists[L_TIMED], this);
     }
     result_free_entry_list(this->entries[ENT_USE]);
     result_free_entry_list(this->entries[ENT_GET]);
@@ -783,7 +783,7 @@ void object_unload_all()
             node = node->next;
             object->unload();
         }
-        lists_for_each(g_loaded_objects, 0);
+        lists_free(g_loaded_objects, 0);
         g_loaded_objects = 0;
     }
 }
@@ -1300,7 +1300,7 @@ void object_queue_op(Object *object, int op)
                 return;
             }
             node = node->next;
-            g_delayed_actions = lists_find_prev(g_delayed_actions, entry);
+            g_delayed_actions = lists_remove(g_delayed_actions, entry);
             trace("[QUEUE] ");
             if (entry->who >= 0x10) {
                 who = g_vmstate->selectedId;
@@ -1321,7 +1321,7 @@ void object_queue_op(Object *object, int op)
                         other = (CTX *)node->data;
                         if (other->who == entry->who) {
                             node = node->next;
-                            g_delayed_actions = lists_find_prev(g_delayed_actions, other);
+                            g_delayed_actions = lists_remove(g_delayed_actions, other);
                             sprite_free(other, "..\\newobj\\object.cpp", 0x6e5);
                         } else {
                             node = node->next;
@@ -1355,7 +1355,7 @@ void object_queue_op(Object *object, int op)
                 return;
             }
             trace("[QUEUE FLUSH] ");
-            g_delayed_actions = lists_find_prev(g_delayed_actions, entry);
+            g_delayed_actions = lists_remove(g_delayed_actions, entry);
             sprite_free(entry, "..\\newobj\\object.cpp", 0x713);
         }
     case QUEUE_RUN:
@@ -1371,18 +1371,18 @@ void object_queue_op(Object *object, int op)
             g_vmstate->selectedId = who;
             object_perform_action(entry->my, entry->action, entry->who, entry->other, entry->x, entry->y);
             g_vmstate->selectedId = saved;
-            g_object_queue = lists_find_prev(g_object_queue, entry);
+            g_object_queue = lists_remove(g_object_queue, entry);
             sprite_free(entry, "..\\newobj\\object.cpp", 0x72b);
         }
         break;
     case QUEUE_CLEAR:
         trace("[QUEUE CLEARED] ");
         if (g_delayed_actions) {
-            lists_for_each(g_delayed_actions, (ListRelease)sprite_free);
+            lists_free(g_delayed_actions, (ListRelease)sprite_free);
             g_delayed_actions = 0;
         }
         if (g_object_queue) {
-            lists_for_each(g_object_queue, (ListRelease)sprite_free);
+            lists_free(g_object_queue, (ListRelease)sprite_free);
             g_object_queue = 0;
         }
         break;
@@ -1505,34 +1505,34 @@ void vmstate_free()
 {
     if (g_vmstate) {
         if (g_vmstate->lists[L_LIST_90]) {
-            lists_for_each(g_vmstate->lists[L_LIST_90], 0);
+            lists_free(g_vmstate->lists[L_LIST_90], 0);
         }
         if (g_vmstate->lists[L_ACTION_SQUARES]) {
-            lists_for_each(g_vmstate->lists[L_ACTION_SQUARES], 0);
+            lists_free(g_vmstate->lists[L_ACTION_SQUARES], 0);
         }
         if (g_vmstate->lists[L_LIST_9C]) {
-            lists_for_each(g_vmstate->lists[L_LIST_9C], 0);
+            lists_free(g_vmstate->lists[L_LIST_9C], 0);
         }
         if (g_vmstate->lists[L_LIST_A0]) {
-            lists_for_each(g_vmstate->lists[L_LIST_A0], 0);
+            lists_free(g_vmstate->lists[L_LIST_A0], 0);
         }
         if (g_vmstate->lists[L_ORIGINAL_TEAM]) {
-            lists_for_each(g_vmstate->lists[L_ORIGINAL_TEAM], 0);
+            lists_free(g_vmstate->lists[L_ORIGINAL_TEAM], 0);
         }
         if (g_vmstate->lists[L_INVENTORY]) {
-            lists_for_each(g_vmstate->lists[L_INVENTORY], 0);
+            lists_free(g_vmstate->lists[L_INVENTORY], 0);
         }
         if (g_vmstate->lists[L_TIMED]) {
-            lists_for_each(g_vmstate->lists[L_TIMED], 0);
+            lists_free(g_vmstate->lists[L_TIMED], 0);
         }
         if (g_vmstate->lists[L_STUNNED]) {
-            lists_for_each(g_vmstate->lists[L_STUNNED], 0);
+            lists_free(g_vmstate->lists[L_STUNNED], 0);
         }
         if (g_vmstate->lists[L_LIST_AC]) {
-            lists_for_each(g_vmstate->lists[L_LIST_AC], 0);
+            lists_free(g_vmstate->lists[L_LIST_AC], 0);
         }
         if (g_vmstate->list_b0) {
-            lists_for_each(g_vmstate->list_b0, 0);
+            lists_free(g_vmstate->list_b0, 0);
         }
         sprite_free(g_vmstate, "..\\newobj\\object.cpp", 0x7e6);
     }
@@ -1799,9 +1799,9 @@ void object_fire_phaser(Object *shooter, Object *target)
             newwins_run_window_events(g_main_window, 8);
             sprite_2769f();
         }
-        sample = sound_play_sample(0, "hphaser.rac", 0, 0, g_effects_volume);
+        sample = sound_open_stream(0, "hphaser.rac", 0, 0, g_effects_volume);
     } else {
-        sample = sound_play_sample(0, "c_phaser.mac", 0, 0, g_effects_volume);
+        sample = sound_open_stream(0, "c_phaser.mac", 0, 0, g_effects_volume);
     }
     tricord_41b53(shooter->sprite, shooter, &muzzle, &frame, direction);
     from.set_x(x);

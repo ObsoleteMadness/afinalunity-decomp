@@ -515,7 +515,7 @@ Trigger *trigger_create_dynamic(int kind, int payload)
 void trigger_remove_dynamic(Trigger *trigger)
 {
     if (trigger->payload != 0) {
-        g_triggers = (ListNode *)lists_find_prev(g_triggers, trigger);
+        g_triggers = (ListNode *)lists_remove(g_triggers, trigger);
         sprite_free(trigger, "..\\newobj\\trigger.cpp", 0x2d0);
     }
 }
@@ -533,7 +533,7 @@ void trigger_remove_all_dynamic()
             trigger = (Trigger *)node->data;
             if (trigger->payload) {
                 node = node->next;
-                g_triggers = (ListNode *)lists_find_prev(g_triggers, trigger);
+                g_triggers = (ListNode *)lists_remove(g_triggers, trigger);
             } else {
                 node = node->next;
             }
@@ -559,7 +559,7 @@ void trigger_free_all()
             resmgr_free(g_trigger_data);
             g_trigger_data = 0;
         }
-        lists_for_each(g_triggers, 0);
+        lists_free(g_triggers, 0);
         g_triggers = 0;
     }
 }

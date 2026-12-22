@@ -40,7 +40,7 @@ void movie_19ec1(int movie);
 void cpputils_148f8();
 void cpputils_14964(int unknown);
 void awayteam_update_span_bounds(int left, int top, int right, int bottom);
-void sounds_futility_rac(int sound);
+void sounds_play_cue_blocking(int sound);
 void astro_505e4(int index);
 void bridge_628e0(int index);
 void damage_unknown_ship_system(int unknown1, int system, int unknown2);
@@ -335,7 +335,7 @@ int result_alter(CTX *ctx, AlterR *result)
             object->timerDeadline = 0;
             object->timer = -1;
             if (lists_find_node(g_vmstate->lists[L_TIMED], object) != 0) {
-                g_vmstate->lists[L_TIMED] = lists_find_prev(g_vmstate->lists[L_TIMED], object);
+                g_vmstate->lists[L_TIMED] = lists_remove(g_vmstate->lists[L_TIMED], object);
             }
         } else {
             object->timer = result->flags.fields.timer;
@@ -583,9 +583,9 @@ int result_reaction(CTX *ctx, ReactR *result)
                     for (i = 0; i < count; i++) {
                         if (result->dest_world == 0) {
                             object = newwins_20cec(sprites[i]);
-                            g_vmstate->awayTeam = lists_find_prev(g_vmstate->awayTeam, object);
-                            g_vmstate->stunnedCrew = lists_find_prev(g_vmstate->stunnedCrew, object);
-                            g_vmstate->lists[L_ORIGINAL_TEAM] = lists_find_prev(g_vmstate->lists[L_ORIGINAL_TEAM], object);
+                            g_vmstate->awayTeam = lists_remove(g_vmstate->awayTeam, object);
+                            g_vmstate->stunnedCrew = lists_remove(g_vmstate->stunnedCrew, object);
+                            g_vmstate->lists[L_ORIGINAL_TEAM] = lists_remove(g_vmstate->lists[L_ORIGINAL_TEAM], object);
                             g_vmstate->crewAboard = lists_append(g_vmstate->crewAboard, object);
                             if (object != 0) {
                                 object->sprite = 0;
@@ -959,7 +959,7 @@ int result_general(CTX *ctx, GeneralR *result)
         }
     }
     if (result->sound_id != -1) {
-        sounds_futility_rac(result->sound_id);
+        sounds_play_cue_blocking(result->sound_id);
     }
     if (result->unknown_18 != -1) {
         if (result->unknown_18) {
@@ -1235,7 +1235,7 @@ void result_free_entry_list(void *entries)
             MajorOrd *entry = (MajorOrd *)node->data;
 
             if (entry->results != 0) {
-                lists_for_each(entry->results, (ListRelease)sprite_free);
+                lists_free(entry->results, (ListRelease)sprite_free);
             }
             entry->results = 0;
             if (entry->condition != 0) {
@@ -1243,7 +1243,7 @@ void result_free_entry_list(void *entries)
             }
             entry->condition = 0;
         }
-        lists_for_each(entries, (ListRelease)sprite_free);
+        lists_free(entries, (ListRelease)sprite_free);
     }
 }
 
@@ -1277,7 +1277,7 @@ void result_alter_drop_object(Object *object)
     object->screen = (byte)g_vmstate->screen;
     object->flags.fields.low &= 0xbf;
     awayteam_39be9(object->id);
-    g_vmstate->lists[L_INVENTORY] = lists_find_prev(g_vmstate->lists[L_INVENTORY], object);
+    g_vmstate->lists[L_INVENTORY] = lists_remove(g_vmstate->lists[L_INVENTORY], object);
     object_rebuild_presence(object);
     trace("Object %x is Dropped\n", object->id);
 }
@@ -1293,7 +1293,7 @@ void result_move_object(Object *object, int stand)
             object->phaser->field_0a = 0;
         }
         if (lists_find_node(g_vmstate->stunnedCrew, object) != 0) {
-            g_vmstate->stunnedCrew = lists_find_prev(g_vmstate->stunnedCrew, object);
+            g_vmstate->stunnedCrew = lists_remove(g_vmstate->stunnedCrew, object);
         }
         if (lists_find_node(g_vmstate->awayTeam, object) == 0) {
             g_vmstate->awayTeam = lists_append(g_vmstate->awayTeam, object);
@@ -1316,7 +1316,7 @@ void result_reaction_beam(Object *object)
             g_vmstate->stunnedCrew = lists_append(g_vmstate->stunnedCrew, object);
         }
         if (lists_find_node(g_vmstate->awayTeam, object) != 0) {
-            g_vmstate->awayTeam = lists_find_prev(g_vmstate->awayTeam, object);
+            g_vmstate->awayTeam = lists_remove(g_vmstate->awayTeam, object);
         }
         if (object->sprite != 0 && object->spriteKind == 1) {
             object_queue_op(object, 2);
@@ -1354,13 +1354,13 @@ void result_alter_deactivate(Object *object)
     object->flags.fields.low &= 0xdf;
     object->flags.fields.low &= 0xbf;
     if (lists_find_node(g_vmstate->lists[L_TIMED], object) != 0) {
-        g_vmstate->lists[L_TIMED] = lists_find_prev(g_vmstate->lists[L_TIMED], object);
+        g_vmstate->lists[L_TIMED] = lists_remove(g_vmstate->lists[L_TIMED], object);
     }
     if (lists_find_node(g_vmstate->lists[L_ACTION_SQUARES], object) != 0) {
-        g_vmstate->lists[L_ACTION_SQUARES] = lists_find_prev(g_vmstate->lists[L_ACTION_SQUARES], object);
+        g_vmstate->lists[L_ACTION_SQUARES] = lists_remove(g_vmstate->lists[L_ACTION_SQUARES], object);
     }
     if (lists_find_node(g_vmstate->lists[L_SHIP_INVENTORY], object) != 0) {
-        g_vmstate->lists[L_SHIP_INVENTORY] = lists_find_prev(g_vmstate->lists[L_SHIP_INVENTORY], object);
+        g_vmstate->lists[L_SHIP_INVENTORY] = lists_remove(g_vmstate->lists[L_SHIP_INVENTORY], object);
     }
     trace("Object %x is Deactivated\n", object->id);
     if (held) {
@@ -1400,7 +1400,7 @@ void result_alter_stun(Object *object)
         object->flags.fields.high |= 0x80;
         object_rebuild_presence(object);
     }
-    g_vmstate->lists[L_ORIGINAL_TEAM] = lists_find_prev(g_vmstate->lists[L_ORIGINAL_TEAM], object);
+    g_vmstate->lists[L_ORIGINAL_TEAM] = lists_remove(g_vmstate->lists[L_ORIGINAL_TEAM], object);
 }
 
 /** @brief ALTER flag 0x10: ends the object's stun.
@@ -1415,7 +1415,7 @@ void result_alter_unstun(Object *object)
         }
     }
     if (object->id < 0x10) {
-        g_vmstate->awayTeam = lists_find_prev(g_vmstate->awayTeam, object);
+        g_vmstate->awayTeam = lists_remove(g_vmstate->awayTeam, object);
     } else {
         object_rebuild_presence(object);
     }
@@ -1702,7 +1702,7 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
                 if ((signed char)member->screen == g_vmstate->screen) {
                     if (check->x == member->x && check->y == member->y) {
                         status |= 0x40;
-                        lists_for_each(crew, 0);
+                        lists_free(crew, 0);
                         return status;
                     }
                 }
@@ -1710,7 +1710,7 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
         }
     }
     if (crew != 0) {
-        lists_for_each(crew, 0);
+        lists_free(crew, 0);
     }
     if (ctx->other == 0x7001) {
         if (g_tricorder_sound == 0) {

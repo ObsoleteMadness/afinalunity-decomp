@@ -2867,10 +2867,10 @@ public:
     static int FUN_0002b1e3(...);  // 0x2b1e3
     static int lists_push_front(...);  // 0x2b4c5
     static int lists_append(...);  // 0x2b4fa
-    static int lists_for_each(...);  // 0x2b5fd
+    static int lists_free(...);  // 0x2b5fd
     static int lists_nth(...);  // 0x2b68e
     static int FUN_0002b6da(...);  // 0x2b6da
-    static int lists_find_prev(...);  // 0x2b76f
+    static int lists_remove(...);  // 0x2b76f
     static int lists_find_node(...);  // 0x2b80e
     static int FUN_0002b8a7(...);  // 0x2b8a7
     static int FUN_00033cdc(...);  // 0x33cdc

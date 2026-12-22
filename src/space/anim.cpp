@@ -932,7 +932,7 @@ void anim_79a9b(void)
   int widget;
   int idx;
 
-  if ((int)g_menu_scroll + 7 < (int)lists_2b6da(g_menu_list)) {
+  if ((int)g_menu_scroll + 7 < (int)lists_count(g_menu_list)) {
     g_menu_scroll = (int)g_menu_scroll + 1;
   } else if ((int)g_menu_selected < 6) {
     g_menu_selected = (int)g_menu_selected + 1;

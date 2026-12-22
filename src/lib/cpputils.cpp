@@ -9,7 +9,7 @@
 #include "classes.h"
 #include "globals.h"
 #define NOPROTO_univrtns_cvt_string
-#define NOPROTO_sound_play_sample
+#define NOPROTO_sound_open_stream
 #include "protos_loose.h"
 #include "draft_compat.h"
 
@@ -31,7 +31,7 @@ char *runtime_b290c(const char *s, int c);
 }
 
 char **univrtns_cvt_string(char *text, short font, short width);
-Menu *sound_play_sample(int id, char *name, unsigned char loop, int flags, undefined4 volume);
+Menu *sound_open_stream(int id, char *name, unsigned char loop, int flags, undefined4 volume);
 
 struct BubbleBounds {
   short top;
@@ -80,7 +80,7 @@ void cpputils_142e8(char *text_res, char *audio_res)
   line_count = 0;
   for (line_ptr = lines; *line_ptr != 0; line_ptr++, line_count++) {
   }
-  sample = sound_play_sample(0, audio_res, 0, 0, g_music_volume);
+  sample = sound_open_stream(0, audio_res, 0, 0, g_music_volume);
   page_deadline = g_game_clock + 0x451;
   draw_y = 0x19;
   for (idx = 0; idx < line_count; ++idx) {
@@ -105,7 +105,7 @@ void cpputils_142e8(char *text_res, char *audio_res)
         sounds_set_channel_mode(1, 2);
         skipped = 0;
         while ((int)g_game_clock < page_deadline) {
-          sounds_sound_confused();
+          sounds_service();
           if ((int)key_read() > 0) {
             skipped = 1;
             break;
@@ -146,7 +146,7 @@ void cpputils_142e8(char *text_res, char *audio_res)
   }
   if (sample != 0) {
     while (sound_is_playing(sample)) {
-      sounds_sound_confused();
+      sounds_service();
     }
     sound_free_sample(sample);
   }

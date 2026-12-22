@@ -669,7 +669,7 @@ uint mech_run_engineering_panels(void)
   }
   g_space_mode = 0x1fe;
 stop_ambient_sound:
-  sounds_22ce4(0);
+  sounds_enable_ambient(0);
   frame.return_mode = g_space_mode;
   return frame.return_mode;
 }

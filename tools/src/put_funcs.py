@@ -4,7 +4,7 @@
 CHUNKS is a text file of sections. `//@ name` replaces function `name` (its doc comment to its closing brace in column 0) with the text that
 follows; `//@ old -> new` also renames it (trek/, MERGED.tsv, tools/re/labels.txt). `//@top` text goes before the first function's comment once.
 A function whose similarity would drop is left as it was unless --force. The file is written only if it compiles."""
-import csv, pathlib, re, subprocess, sys
+import csv, pathlib, re, subprocess, sys, time
 R = pathlib.Path(__file__).resolve().parents[2]; PY = sys.executable
 
 def span(s, name):
@@ -28,18 +28,34 @@ def report(f):
     if "COMPILE ERROR" in o or "OBJECT ERROR" in o: return None, o
     return {r["name"]: (float(r["similarity"]), int(r["exact"])) for r in csv.DictReader(open(rep, encoding="utf-8"), delimiter="\t")}, o
 
-def rename(old, new):
-    pat = re.compile(r"(?<![\w])(NOPROTO_|HAVE_)?%s(?!\w)" % re.escape(old))
-    if any(re.search(r"(?<!\w)%s(?!\w)" % re.escape(new), p.read_text("utf-8", "replace")) for p in [R / "trek/MERGED.tsv"]): sys.exit(f"{new} already exists")
+def put_bytes(p, b):
+    """write_bytes, retried while another program (editor, indexer) holds the file"""
+    for k in range(20):
+        try: return p.write_bytes(b)
+        except OSError:
+            if k == 19: raise
+            time.sleep(0.1)
+
+def rename(*pairs):
+    """Rename functions over trek/, the reports and labels.txt in one pass; pairs of (old, new). Safe to repeat after an interruption."""
+    pairs = dict(pairs); rows = [l.split("\t") for l in (R / "trek/MERGED.tsv").read_text("utf-8").splitlines()]; have = {r[1] for r in rows if len(r) > 1}
+    for o, n in pairs.items():
+        if n in have and o in have: sys.exit(f"{n} already exists")
+    pat = re.compile(r"(?<!\w)(NOPROTO_|HAVE_)?(%s)(?!\w)" % "|".join(map(re.escape, pairs)))
     for p in [*(R / "trek").rglob("*")]:
         if p.suffix in (".cpp", ".c", ".h", ".asm", ".tsv", ".txt") or p.name == "GAPS.md":
-            b = p.read_bytes(); t = b.decode("utf-8", "surrogateescape"); u = pat.sub(lambda m: (m.group(1) or "") + new, t)
-            if u != t: p.write_bytes(u.encode("utf-8", "surrogateescape"))
-    va = next(l.split("\t")[0] for l in (R / "trek/MERGED.tsv").read_text("utf-8").splitlines() if l.split("\t")[1:2] == [new])
+            t = p.read_bytes().decode("utf-8", "surrogateescape"); u = pat.sub(lambda m: (m.group(1) or "") + pairs[m.group(2)], t)
+            if u != t: put_bytes(p, u.encode("utf-8", "surrogateescape"))
+    va = {pairs.get(r[1], r[1]): r[0] for r in rows if len(r) > 1}
     lab = R / "tools/re/labels.txt"; t = lab.read_text("utf-8")
-    if not re.search(r"^%s\s" % va, t, re.M | re.I): lab.write_text(t.rstrip("\n") + f"\n{va} {new}   # [asm]\n", "utf-8", newline="\n")
+    for n in pairs.values():
+        if n in va and not re.search(r"^%s\s" % va[n], t, re.M | re.I): t = t.rstrip("\n") + f"\n{va[n]} {n}   # [asm]\n"
+    put_bytes(lab, t.encode("utf-8"))
 
 def main():
+    if sys.argv[1] == "--rename":                  # put_funcs.py --rename old=new ...
+        rename(*[x.split("=") for x in sys.argv[2:]])
+        return
     f, chunks = sys.argv[1:3]; force = "--force" in sys.argv
     p = R / "trek" / f; raw = p.read_bytes(); crlf = b"\r\n" in raw; base = raw.decode("utf-8").replace("\r\n", "\n")
     text = pathlib.Path(chunks).read_text("utf-8").replace("\r\n", "\n")
@@ -48,7 +64,7 @@ def main():
     if before is None:                             # a shared struct changed under the old bodies: score against the last full report
         print("base does not compile; comparing with build/w10/match_rows.tsv")
         before = {r["name"]: (float(r["similarity"]), int(r["exact"])) for r in csv.DictReader(open(R / "build/w10/match_rows.tsv", encoding="utf-8"), delimiter="\t") if r["file"] == f}
-    def write(s): p.write_bytes(s.replace("\n", "\r\n").encode("utf-8") if crlf else s.encode("utf-8"))
+    def write(s): put_bytes(p, s.replace("\n", "\r\n").encode("utf-8") if crlf else s.encode("utf-8"))
     def build(skip=()):
         s = base; ren = []
         for h, body in zip(parts[::2], parts[1::2]):
@@ -84,7 +100,7 @@ def main():
         if n not in skip: print(f"  {n}: {before.get(n, (0,0))[0]:.4f} -> {'EXACT' if after[n][1] else '%.4f' % after[n][0]}")
     for n in after:
         if n not in names and after[n] != before.get(n): print(f"  side effect {n}: {before.get(n)} -> {after[n]}")
-    for a, b in ren: rename(a, b)
+    if ren: rename(*ren)
     if ren:
         r, o = report(f)
         if r is None: print("RENAME BROKE THE BUILD\n" + o); return 1

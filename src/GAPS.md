@@ -11,7 +11,7 @@ Made exact (byte-identical after normalisation):
   form loads the base before the index; the original computes the index first, which only a typed struct
   array (`win->items[*cur].a1c`, `g->r84[i].w[0]`) produces. One table of item/record structs and a generated
   builder per item kind fixed 19 functions. `sound_is_playing` must return `char` (a `bool` prototype adds a store).
-- `lists_find_prev` 0x2b76f (two-return form, `prev` declared before `node`), `lists_2b8eb` 0x2b8eb (the swap
+- `lists_remove` 0x2b76f (two-return form, `prev` declared before `node`), `lists_sort` 0x2b8eb (the swap
   temporaries are block-scoped inside the `if`, which puts the return temp above them).
 - `damage_6eca1` 0x6eca1, `damage_6f8d1` 0x6f8d1, `astromap_521aa`, `astromap_51b4d`, `astromap_51caa`
   (6-byte `#pragma pack(1)` records copied member-wise give `movsd; movsw`), `win_2d61c` (a `switch` with the
@@ -19,11 +19,11 @@ Made exact (byte-identical after normalisation):
   (typed `recs[i + 0x23]`), `universe_5da4a` (returns `char`, one block-scoped bool per branch),
   `ai_unknown_room_id` (a `switch` with case 9 before case 7), `util_28a66/28aef/28b78`.
 
-Later in the pass, also exact: `lists_2b5a2`, `damage_6f99f`, `damage_6f1f1`, `ai_76705/76794/76827`,
+Later in the pass, also exact: `lists_concat`, `damage_6f99f`, `damage_6f1f1`, `ai_76705/76794/76827`,
 `units_74194/74283` (typed `UnitRec74` array; declaration order found by experiment), `units_73f02`
 (nested `if`s instead of `&&` on the clock/level tests, `step` declared after `gauge`).
 
-Tried two rounds and moved on: `lists_2b1e3` (307 vs 309, the `do/while` trampoline), `computer_entry_ptr` (53 vs 55),
+Tried two rounds and moved on: `lists_free_node` (307 vs 309, the `do/while` trampoline), `computer_entry_ptr` (53 vs 55),
 `adminmnu_11e46` (437 vs 455, compare tree), `cpputils_14874` (register scheduling).
 
 Near misses left, with the reason (each had two or more rounds):
@@ -479,7 +479,7 @@ Progress, seventh pass on 2026-12-14: the diff module (0xabd08–0xafc61) and li
   (`object_diff_alloc`), `Object::apply_diffs`/`record_diffs`, the chain read/write, the counter save/restore and the chain add/remove
   moved there from object.cpp, and `diff_load` was rewritten against its disassembly.  Two functions nothing calls were added for the
   layout: `diff_screen_move_direction` (0xad13a) and `diff_run_triggers` (0xafbf4).  A static `free_queue` wrapper that the
-  original does not have was removed (it passes `sprite_free` straight to `lists_for_each`).
+  original does not have was removed (it passes `sprite_free` straight to `lists_free`).
 - **Link order matters.** A jump table's alignment is relative to the start of the object file, so the functions must come in the
   original's address order, with no extra and no missing functions before the switch.  diff.cpp and object.cpp are now in address
   order (declarations first, then a forward-declaration block, then the functions).  `diff_random` needed an `unsigned short` return.

@@ -1,6 +1,6 @@
 /** @file units.cpp */
 
-#define NOPROTO_sound_play_sample
+#define NOPROTO_sound_open_stream
 #define NOPROTO_sounds_load_ambient_track
 
 #include "platform.h"
@@ -467,7 +467,7 @@ int units_fire_phaser_banks(int param_1,float param_2,int param_3,char param_4)
 /** Index (0..2) of the channel new queued cues chain onto. [asm] Was Ghidra DAT_00164be0 (DOS 0x164be0). */
 #define g_last_unit_audio_slot DAT_00164be0
 
-void *sound_play_sample(int slot, char *res, unsigned char loop, int flags, unsigned long volume);
+void *sound_open_stream(int slot, char *res, unsigned char loop, int flags, unsigned long volume);
 void sounds_load_ambient_track(char *res, unsigned char loop, int flags, unsigned long volume);
 
 /** Play, replace, or release audio in the shared unit sound slots.
@@ -492,8 +492,8 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned int pr
       g_last_unit_audio_slot = -1;
       return 0;
     }
-    sounds_226b0(0, g_unit_speaker_volumes[speaker]);
-    g_unit_audio_slots[slot].sample = sound_play_sample(0, resource, 1, 0, volume);
+    sound_set_volume(0, g_unit_speaker_volumes[speaker]);
+    g_unit_audio_slots[slot].sample = sound_open_stream(0, resource, 1, 0, volume);
     g_unit_audio_slots[slot].state = mode;
     g_unit_audio_slots[slot].start_time = g_game_clock;
     g_unit_audio_slots[slot].speaker_id = speaker;
@@ -512,7 +512,7 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned int pr
         g_unit_audio_slots[slot].speaker_id = -1;
         g_unit_audio_slots[slot].state = -1;
         if (g_unit_audio_slots[slot].queue != 0) {
-          lists_for_each(g_unit_audio_slots[slot].queue, sprite_free);
+          lists_free(g_unit_audio_slots[slot].queue, sprite_free);
         }
         g_unit_audio_slots[slot].queue = 0;
         g_unit_audio_slots[slot].sample = 0;
@@ -536,7 +536,7 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned int pr
       g_last_unit_audio_slot = -1;
       return 0;
     }
-    sounds_226b0(0, g_unit_speaker_volumes[speaker]);
+    sound_set_volume(0, g_unit_speaker_volumes[speaker]);
     sounds_play_sample(resource, volume);
     g_unit_audio_slots[slot].sample = resource;
     g_unit_audio_slots[slot].state = 1;
@@ -554,8 +554,8 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned int pr
       g_last_unit_audio_slot = -1;
       return 0;
     }
-    sounds_226b0(0, g_unit_speaker_volumes[speaker]);
-    g_unit_audio_slots[slot].sample = sound_play_sample(0, resource, 0, 0, volume);
+    sound_set_volume(0, g_unit_speaker_volumes[speaker]);
+    g_unit_audio_slots[slot].sample = sound_open_stream(0, resource, 0, 0, volume);
     g_unit_audio_slots[slot].state = mode;
     g_unit_audio_slots[slot].start_time = g_game_clock;
     g_unit_audio_slots[slot].speaker_id = speaker;
@@ -573,11 +573,11 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned int pr
       g_unit_audio_slots[slot].speaker_id = -1;
       g_unit_audio_slots[slot].state = -1;
       if (g_unit_audio_slots[slot].queue != 0) {
-        lists_for_each(g_unit_audio_slots[slot].queue, sprite_free);
+        lists_free(g_unit_audio_slots[slot].queue, sprite_free);
       }
       g_unit_audio_slots[slot].queue = 0;
     }
-    lists_for_each(g_delayed_cues, sprite_free);
+    lists_free(g_delayed_cues, sprite_free);
     g_delayed_cues = 0;
     g_last_unit_audio_slot = -1;
     return 0;

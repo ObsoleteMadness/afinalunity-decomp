@@ -610,7 +610,7 @@ short computer_run(Computer *self,undefined4 param_2,undefined4 param_3)
   computer_free_bitmaps(self);
   computer_free_sounds(self);
   sounds_set_channel_mode(2,3);
-  sounds_22ce4(0);
+  sounds_enable_ambient(0);
   delete (NewwinsWindow *)g_computer_hilite_entry;
   switch (result) {
   case 1:

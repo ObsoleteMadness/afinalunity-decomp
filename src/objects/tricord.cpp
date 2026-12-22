@@ -157,7 +157,7 @@ undefined4 tricord_4021c(int param_1,char *param_2)
     g_tricord_active = (g_tricord_active == 0);
     if (g_tricord_active != 0) {
       g_tricord_scroll = 0;
-      g_tricord_last_index = lists_2b6da(g_tricord_log_list) + -1;
+      g_tricord_last_index = lists_count(g_tricord_log_list) + -1;
       local_20 = (char *)converse_run_chorus(g_tricord_scroll);
       if (local_20 == (char *)0x0) {
         g_tricord_last_index = 0;

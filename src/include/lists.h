@@ -11,24 +11,24 @@ struct ListNode {
 typedef int (*ListCompare)(const ListNode *, const ListNode *);
 typedef void (*ListRelease)(void *);
 
-void lists_2adfc();
-void lists_2ae75();
-ListNode *lists_2b000();
+void lists_free_pools();
+void lists_add_pool();
+ListNode *lists_alloc_node();
 void lists_validate_pools();
-void lists_2b1e3(ListNode *node);
-void lists_2b318();
+void lists_free_node(ListNode *node);
+void lists_compact_pools();
 void *lists_push_front(void *head, void *data);
 void *lists_append(void *head, void *data);
 ListNode *lists_insert_after(ListNode *after, void *data);
-void *lists_2b5a2(void *first, void *second);
-void lists_for_each(void *head, ListRelease release);
+void *lists_concat(void *first, void *second);
+void lists_free(void *head, ListRelease release);
 ListNode *lists_nth(void *head, int index);
-int lists_2b6da(void *head);
-int lists_2b71a(void *head, void *data);
-void *lists_find_prev(void *head, void *data);
+int lists_count(void *head);
+int lists_index_of(void *head, void *data);
+void *lists_remove(void *head, void *data);
 void *lists_find_node(void *head, void *data);
 ListNode *lists_find_matching(ListNode *head, void *key, int (*compare)(void *, void *));
-ListNode *lists_2b8a7(const ListNode *node);
-ListNode *lists_2b8eb(ListNode **head, ListCompare compare);
+ListNode *lists_copy_node(const ListNode *node);
+ListNode *lists_sort(ListNode **head, ListCompare compare);
 
 #endif

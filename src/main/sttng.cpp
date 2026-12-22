@@ -14,7 +14,7 @@
 #include "globals.h"
 #include "sprite.h"
 #include "uvbelib.h"
-#define NOPROTO_lists_2adfc   /* declared below with its real (void) signature */
+#define NOPROTO_lists_free_pools   /* declared below with its real (void) signature */
 #define NOPROTO_sttng_shutdown
 #define NOPROTO_awayteam_35498
 #define NOPROTO_awayteam_354b3
@@ -54,7 +54,7 @@ void sttng_shutdown(void);
 void sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
 undefined4 sttng_142a8(int rec);
 undefined4 sttng_142c8(int rec);
-void lists_2adfc();
+void lists_free_pools();
 void awayteam_330a9(unsigned char mode);
 void awayteam_35498(unsigned short min_x, unsigned short max_x);
 void awayteam_354b3(unsigned short min_y, unsigned short max_y);
@@ -142,7 +142,7 @@ void startup_init(void)
     sprite_24492(legal_sprite, 0);
   }
   resmgr_20fb9(boot_legal_pump);
-  sounds_21cf0();
+  sounds_init();
   if (legal_res != 0) {
     int i;
     for (i = 0; i < 10; ++i) {
@@ -212,7 +212,7 @@ void sttng_shutdown(void)
   newwins_1aa2e();
   movie_19ccd();
   sprite_23c9f();
-  sounds_21ee8();
+  sounds_shutdown();
   fvfaudio_167a1();
   awaycurs_3d61a();
   resmgr_21595();
@@ -221,7 +221,7 @@ void sttng_shutdown(void)
   awayteam_342db();
   awayteam_362a4();
   mono_debug_shutdown();
-  lists_2adfc();
+  lists_free_pools();
   awayteam_358be(0);
   awayteam_3585e();
   awayteam_36aff();

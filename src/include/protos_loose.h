@@ -2622,32 +2622,32 @@ undefined1 * keypad_held_list(...);
 #ifndef NOPROTO_lib3d_stock_fail_line
 undefined * lib3d_stock_fail_line(...);
 #endif
-#ifndef NOPROTO_lists_2adfc
-void lists_2adfc(...);
+#ifndef NOPROTO_lists_free_pools
+void lists_free_pools(...);
 #endif
-#ifndef NOPROTO_lists_2ae75
-void lists_2ae75(...);
+#ifndef NOPROTO_lists_add_pool
+void lists_add_pool(...);
 #endif
-#ifndef NOPROTO_lists_2b000
-int * lists_2b000(...);
+#ifndef NOPROTO_lists_alloc_node
+int * lists_alloc_node(...);
 #endif
-#ifndef NOPROTO_lists_2b318
-void lists_2b318(...);
+#ifndef NOPROTO_lists_compact_pools
+void lists_compact_pools(...);
 #endif
-#ifndef NOPROTO_lists_2b5a2
-int lists_2b5a2(...);
+#ifndef NOPROTO_lists_concat
+int lists_concat(...);
 #endif
-#ifndef NOPROTO_lists_2b6da
-int lists_2b6da(...);
+#ifndef NOPROTO_lists_count
+int lists_count(...);
 #endif
-#ifndef NOPROTO_lists_2b71a
-int lists_2b71a(...);
+#ifndef NOPROTO_lists_index_of
+int lists_index_of(...);
 #endif
-#ifndef NOPROTO_lists_2b8a7
-int * lists_2b8a7(...);
+#ifndef NOPROTO_lists_copy_node
+int * lists_copy_node(...);
 #endif
-#ifndef NOPROTO_lists_2b8eb
-int lists_2b8eb(...);
+#ifndef NOPROTO_lists_sort
+int lists_sort(...);
 #endif
 #ifndef NOPROTO_lists_append
 undefined4 * lists_append(...);
@@ -2655,11 +2655,11 @@ undefined4 * lists_append(...);
 #ifndef NOPROTO_lists_find_node
 int * lists_find_node(...);
 #endif
-#ifndef NOPROTO_lists_find_prev
-int * lists_find_prev(...);
+#ifndef NOPROTO_lists_remove
+int * lists_remove(...);
 #endif
-#ifndef NOPROTO_lists_for_each
-void lists_for_each(...);
+#ifndef NOPROTO_lists_free
+void lists_free(...);
 #endif
 #ifndef NOPROTO_lists_free_corrupt_list
 void lists_free_corrupt_list(...);
@@ -3646,36 +3646,36 @@ bool sound_is_playing(...);
 undefined4 * sound_load_sample(char *param_1,char param_2,char param_3);
 #endif
 undefined4 *
-sound_play_sample(...);
+sound_open_stream(...);
 #ifndef NOPROTO_sounds_21bab
 bool sounds_21bab(...);
 #endif
-#ifndef NOPROTO_sounds_21c24
-void sounds_21c24(...);
+#ifndef NOPROTO_sounds_lock_streamer
+void sounds_lock_streamer(...);
 #endif
-#ifndef NOPROTO_sounds_21c58
-void sounds_21c58(...);
+#ifndef NOPROTO_sounds_unlock_streamer
+void sounds_unlock_streamer(...);
 #endif
-#ifndef NOPROTO_sounds_21c8c
-byte sounds_21c8c(char *name);
+#ifndef NOPROTO_sounds_format_of_name
+byte sounds_format_of_name(char *name);
 #endif
-#ifndef NOPROTO_sounds_21cf0
-undefined4 sounds_21cf0(...);
+#ifndef NOPROTO_sounds_init
+undefined4 sounds_init(...);
 #endif
-#ifndef NOPROTO_sounds_21ee8
-void sounds_21ee8(...);
+#ifndef NOPROTO_sounds_shutdown
+void sounds_shutdown(...);
 #endif
 #ifndef NOPROTO_sounds_2232c
 int sounds_2232c(Menu *sample);
 #endif
-#ifndef NOPROTO_sounds_226b0
-void sounds_226b0(...);
+#ifndef NOPROTO_sound_set_volume
+void sound_set_volume(...);
 #endif
 #ifndef NOPROTO_sounds_load_ambient_track
 void sounds_load_ambient_track(char *filename, char repeat, int file_offset, int volume);
 #endif
-#ifndef NOPROTO_sounds_22ce4
-void sounds_22ce4(char param_1);
+#ifndef NOPROTO_sounds_enable_ambient
+void sounds_enable_ambient(char param_1);
 #endif
 #ifndef NOPROTO_sounds_22e50
 bool sounds_22e50(...);
@@ -3683,17 +3683,17 @@ bool sounds_22e50(...);
 #ifndef NOPROTO_sounds_fill_playback_buffer
 undefined4 sounds_fill_playback_buffer(...);
 #endif
-#ifndef NOPROTO_sounds_2322c
-void sounds_2322c(...);
+#ifndef NOPROTO_sounds_start_stream
+void sounds_start_stream(...);
 #endif
-#ifndef NOPROTO_sounds_235bc
-void sounds_235bc(...);
+#ifndef NOPROTO_sounds_stream_callback
+void sounds_stream_callback(...);
 #endif
-#ifndef NOPROTO_sounds_23724
-void sounds_23724(...);
+#ifndef NOPROTO_sounds_lock_timer
+void sounds_lock_timer(...);
 #endif
-#ifndef NOPROTO_sounds_23758
-void sounds_23758(...);
+#ifndef NOPROTO_sounds_unlock_timer
+void sounds_unlock_timer(...);
 #endif
 #ifndef NOPROTO_sounds_2378c
 void sounds_2378c(...);
@@ -3707,14 +3707,14 @@ void sounds_237a0(...);
 #ifndef NOPROTO_sounds_237d8
 void sounds_237d8(...);
 #endif
-#ifndef NOPROTO_sounds_2388c
-undefined4 sounds_2388c(...);
+#ifndef NOPROTO_sounds_fade_step
+undefined4 sounds_fade_step(...);
 #endif
-#ifndef NOPROTO_sounds_239d8
-SpriteSound * sounds_239d8(char param_1,char param_2,char *param_3);
+#ifndef NOPROTO_sounds_play_sprite_sound
+SpriteSound * sounds_play_sprite_sound(char param_1,char param_2,char *param_3);
 #endif
-#ifndef NOPROTO_sounds_futility_rac
-void sounds_futility_rac(...);
+#ifndef NOPROTO_sounds_play_cue_blocking
+void sounds_play_cue_blocking(...);
 #endif
 #ifndef NOPROTO_sounds_play_sample
 void sounds_play_sample(...);
@@ -3722,8 +3722,8 @@ void sounds_play_sample(...);
 #ifndef NOPROTO_sounds_set_channel_mode
 void sounds_set_channel_mode(...);
 #endif
-#ifndef NOPROTO_sounds_sound_confused
-void sounds_sound_confused(...);
+#ifndef NOPROTO_sounds_service
+void sounds_service(...);
 #endif
 #ifndef NOPROTO_sounds_tried_stop_null
 void sounds_tried_stop_null(...);

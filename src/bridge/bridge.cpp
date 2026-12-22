@@ -178,7 +178,7 @@ uint bridge_60fac(undefined4 unusedWindow,char *event,int *eventKey);
 undefined4 bridge_616d9(void);
 uint bridge_61ae7(undefined4 unusedWindow,undefined4 unusedEvent,int *idleMode);
 void bridge_brdgworf_spr(void);
-undefined4 *sound_play_sample(undefined4 id, char *name, char loop, undefined4 flags, undefined4 volume);
+undefined4 *sound_open_stream(undefined4 id, char *name, char loop, undefined4 flags, undefined4 volume);
 int resmgr_entry_ptr(int archive, short entry);
 unsigned object_perform_action(Object *object, char action, int who, int other, int x, int y);
 undefined4 bridge_viewscreen_session(signed char mode, undefined4 target);
@@ -346,7 +346,7 @@ undefined4 bridge_5f5b1(int button,char *event,int transition)
   if (*event == '\x03') {
     sounds_play_sample(g_bridge_beep,adminmnu_get_dat_102ac4());
     while (sound_is_playing(g_bridge_beep)) {
-      sounds_sound_confused();
+      sounds_service();
     }
     sounds_set_channel_mode(2,3);
   }
@@ -623,7 +623,7 @@ undefined4 bridge_5fe31(undefined4 world, int room, undefined4 action, undefined
     }
   }
   if (rooms != 0) {
-    lists_for_each(rooms, sprite_free);
+    lists_free(rooms, sprite_free);
   }
   return result;
 }
@@ -829,7 +829,7 @@ undefined4 bridge_60823(undefined4 unusedWindow,int event)
   int *entry;
 
   sounds_play_sample(g_bridge_beep,adminmnu_get_dat_102ac4());
-  if ((int)(*(int *)(event + 0xc) + g_bridge_course_scroll) < (int)lists_2b6da(g_bridge_course_list)) {
+  if ((int)(*(int *)(event + 0xc) + g_bridge_course_scroll) < (int)lists_count(g_bridge_course_list)) {
     entry = (int *)lists_nth(g_bridge_course_list,*(int *)(event + 0xc) + g_bridge_course_scroll);
     int destinationRecord = *entry;
     if (g_computer_rect_valid == 0) {
@@ -953,7 +953,7 @@ char *converse_replay_text(int index);
  */
 void bridge_previous_conversation(void)
 {
-  int count = lists_2b6da(g_tricord_log_list);
+  int count = lists_count(g_tricord_log_list);
   if (count != 0) {
     char text[10][30];
     ReplayMenuItem items[10];
@@ -1374,7 +1374,7 @@ uint bridge_loop(int toggleViewOnEntry, Object *initialObject)
     }
     result = bridge_viewscreen_session(result == 2 ? (signed char)0 : (signed char)1, g_hail_target);
   }
-  sounds_22ce4(0);
+  sounds_enable_ambient(0);
   delete (MrgFile *)g_bridge_transporter_resources;
   delete (MrgFile *)g_bridge_panel_resources;
   bridge_6231d(0);
@@ -1480,7 +1480,7 @@ void bridge_625c7(undefined4 *nextEvent)
         g_bridge_sector_cue = 0;
       }
       if (*(signed char *)(g_ast_stat + 0x23c) == (signed char)'\0') {
-        g_bridge_sector_cue = (undefined4)sound_play_sample(0, (&PTR_s_fe090078_vac_00159e2c)[(short)music], (char)0, 0, g_sound_volume);
+        g_bridge_sector_cue = (undefined4)sound_open_stream(0, (&PTR_s_fe090078_vac_00159e2c)[(short)music], (char)0, 0, g_sound_volume);
         if (g_bridge_sector_cue != 0) {
           while (sound_is_playing(g_bridge_sector_cue)) {
             newwins_run_window_events(&g_main_window, 0);

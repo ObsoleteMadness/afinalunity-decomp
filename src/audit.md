@@ -678,7 +678,7 @@ The static call/global comparison using [semantic_check.py](../tools/src/semanti
 | `0x2b68e` | `lists_nth` | [lib/lists.cpp](lib/lists.cpp) | 76/73 | 0.5902 | +0x11 `+0xf mov dword ptr [ebp - 4], eax [89 45 fc]` → `+0xf mov dword ptr [ebp - 8], eax [89 45 f8]` | alternate |
 | `0x2b6da` | `lists_2b6da` | [lib/lists.cpp](lib/lists.cpp) | 64/63 | 0.6923 | +0xe `+0xc mov dword ptr [ebp - 4], 0 [c7 45 fc 00 00 00 00]` → `+0xc mov dword ptr [ebp - 8], 0 [c7 45 f8 00 00 00 00]` | alternate |
 | `0x2b71a` | `lists_2b71a` | [lib/lists.cpp](lib/lists.cpp) | 85/82 | 0.7692 | +0xe `+0xc mov dword ptr [ebp - 4], 0 [c7 45 fc 00 00 00 00]` → `+0xc mov dword ptr [ebp - 8], 0 [c7 45 f8 00 00 00 00]` | alternate |
-| `0x2b76f` | `lists_find_prev` | [lib/lists.cpp](lib/lists.cpp) | 159/116 | 0.4902 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` | alternate |
+| `0x2b76f` | `lists_remove` | [lib/lists.cpp](lib/lists.cpp) | 159/116 | 0.4902 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` | alternate |
 | `0x2b80e` | `lists_find_node` | [lib/lists.cpp](lib/lists.cpp) | 72/63 | 0.7931 | +0x12 `+0x12 jmp 0x1d [eb 09]` → `+0x12 cmp dword ptr [ebp - 4], 0 [83 7d fc 00]` | alternate |
 | `0x2b8eb` | `lists_2b8eb` | [lib/lists.cpp](lib/lists.cpp) | 235/252 | 0.4693 | +0x8 `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` → `+0x6 sub esp, 0x20 [81 ec 20 00 00 00]` | alternate |
 | `0x2b9e4` | `mono_debug_init` | [lib/win_near.cpp](lib/win_near.cpp) | 1333/1288 | 0.9458 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |

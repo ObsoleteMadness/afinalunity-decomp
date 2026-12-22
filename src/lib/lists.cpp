@@ -58,23 +58,37 @@ static inline ListPool *first_pool()
 }
 
 /** @brief Releases every list pool during shutdown.
- *  @note [dec] DOS 0x2adfc, Mac 0x189288. */
-void lists_2adfc()
+ *  @note [asm] DOS 0x2adfc, Mac 0x189288. */
+void lists_free_pools()
 {
-    ListPool *pool = first_pool();
+  ListPool *pool;
+  ListPool *next;
+  if (current_pool != 0) {
+    pool = current_pool;
+    while (pool->previous != 0) {
+      ;
+      pool = pool->previous;
+    }
     while (pool != 0) {
-        ListPool *next = pool->next;
-        sprite_free(pool, list_file, 0x99);
-        pool = next;
+      next = pool->next;
+      sprite_free(pool, list_file, 0x99);
+      pool = next;
     }
     current_pool = 0;
+  }
 }
 
-/** @brief Allocates a pool and appends it to the pool chain.
- *  @note [dec] DOS 0x2ae75, Mac 0x189314. */
-void lists_2ae75()
+/** @brief Allocates a pool, appends it to the pool chain and makes it current.
+ *  @note [asm] DOS 0x2ae75, Mac 0x189314. */
+void lists_add_pool()
 {
-    ListPool *pool = (ListPool *)_ncalloc(sizeof(ListPool), "LIST_MEM", list_file, 0xaa);
+    int index;
+    ListPool *pool;
+    ListPool *tail;
+
+    pool = 0;
+    tail = 0;
+    pool = (ListPool *)_ncalloc(sizeof(ListPool), "LIST_MEM", list_file, 0xaa);
     if (pool == 0) {
 #if defined(PLATFORM_MAC)
         mac_fatal_error(1, "No memory for list pool.");
@@ -84,36 +98,40 @@ void lists_2ae75()
         sttng_fatal_error(0, "No memory for list pool.", config_error_exit_code());
 #endif
     }
-    ListPool *tail = current_pool;
-    if (tail != 0) {
+    if (current_pool != 0) {
+        tail = current_pool;
         while (tail->next != 0)
             tail = tail->next;
         tail->next = pool;
+        pool->previous = tail;
+        pool->next = 0;
         tail->reclaimable = 1;
     }
-    pool->previous = tail;
-    pool->next = 0;
+    else {
+        pool->next = 0;
+        pool->previous = 0;
+    }
     pool->reclaimable = 0;
     pool->free_count = list_pool_slots;
     pool->cursor = 0;
-    pool->last_tick = diff_game_clock();
+    pool->last_tick = g_game_clock;
     pool->first_node = (dword)&pool->slots[0].node;
-    pool->end_node = pool->first_node + sizeof(pool->slots);
-    for (int index = 0; index < list_pool_slots; ++index)
+    pool->end_node = (dword)&pool->slots[list_pool_slots].node;
+    for (index = 0; index < list_pool_slots; index++)
         pool->slots[index].tag = list_slot_free;
     current_pool = pool;
 }
 
 /** @brief Reserves one node and stamps the pool with the game clock.
  *  @note [dec] DOS 0x2b000, Mac 0x189474. */
-ListNode *lists_2b000()
+ListNode *lists_alloc_node()
 {
     if (current_pool == 0)
-        lists_2ae75();
+        lists_add_pool();
     ListSlot *slot;
     do {
         if (current_pool->free_count < 0x14 || current_pool->cursor > 0x1ec)
-            lists_2b318();
+            lists_compact_pools();
         slot = &current_pool->slots[current_pool->cursor];
         ++current_pool->cursor;
     } while (slot->tag != list_slot_free);
@@ -154,7 +172,7 @@ void lists_validate_pools()
 /** @brief Returns a node to its pool and clears its fields.
  *  @note [dec] DOS 0x2b1e3, Mac 0x189550. The recovered body checks
  *  pool bounds and slot alignment before reading the tag. */
-void lists_2b1e3(ListNode *node)
+void lists_free_node(ListNode *node)
 {
     int found;
     ListSlot *slot;
@@ -183,41 +201,58 @@ void lists_2b1e3(ListNode *node)
             slot->node.reserved_04 = 0;
             slot->node.next = 0;
             found = 1;
+            break;
         }
         pool = pool->next;
     } while (pool != 0 && found == 0);
     if (found == 0)
         trace("ERROR: %s\nFILE: %s\nLINE: %d\n",
-              "Couldn’t find list in allocation table\n", list_file, 0x147);
+              "Couldn't find list in allocation table\n", list_file, 0x147);
 }
 
-/** @brief Reclaims empty older pools and selects a pool for the next allocation.
- *  @note [dec] DOS 0x2b318, Mac 0x18966c. The empty-chain case follows
- *  the Mac implementation and allocates the initial pool. */
-void lists_2b318()
+/** @brief Frees pools that are empty and no longer the newest, and selects the pool with clearly the most free nodes for the next allocation.
+ *  @note [asm] DOS 0x2b318, Mac 0x18966c. */
+void lists_compact_pools()
 {
-    ListPool *pool = first_pool();
-    while (pool != 0) {
+    int pool_count;
+    int used;
+    ListPool *other;
+    ListPool *pool;
+
+    pool_count = 0;
+    used = 0;
+    pool = 0;
+    for (other = current_pool; other != 0; other = other->previous)
+        pool = other;
+    if (pool == 0) {
+        current_pool->cursor = 0;
+        return;
+    }
+    do {
         if (pool->free_count == list_pool_slots && pool->reclaimable) {
-            ListPool *previous = pool->previous;
-            ListPool *next = pool->next;
-            if (previous != 0)
-                previous->next = next;
-            if (next != 0)
-                next->previous = previous;
-            ListPool *resume = previous == 0 ? next : previous;
+            if (pool->previous != 0)
+                pool->previous->next = pool->next;
+            if (pool->next != 0)
+                pool->next->previous = pool->previous;
+            used += list_pool_slots - pool->free_count;
+            if (pool->previous != 0)
+                other = pool->previous;
+            else
+                other = pool->next;
             if (current_pool == pool)
-                current_pool = resume;
+                current_pool = other;
             sprite_free(pool, list_file, list_reclaim_line);
-            pool = resume;
-        } else {
+            pool = other;
+        }
+        else {
             if (pool->free_count > current_pool->free_count + 0x40)
                 current_pool = pool;
+            used += list_pool_slots - pool->free_count;
             pool = pool->next;
         }
-    }
+    } while (pool != 0);
     if (current_pool == 0 || current_pool->free_count < 0x40)
-        lists_2ae75();
+        lists_add_pool();
     current_pool->cursor = 0;
 }
 
@@ -225,25 +260,30 @@ void lists_2b318()
  *  @note [dec] DOS 0x2b4c5, Mac 0x1897e8. */
 void *lists_push_front(void *head, void *data)
 {
-    ListNode *node = lists_2b000();
+    ListNode *node = lists_alloc_node();
     node->data = data;
     node->next = (ListNode *)head;
     return node;
 }
 
 /** @brief Appends a new node and returns the head.
- *  @note [dec] DOS 0x2b4fa, Mac 0x189830. */
+ *  @note [asm] DOS 0x2b4fa, Mac 0x189830. */
 void *lists_append(void *head, void *data)
 {
-    ListNode *node = lists_2b000();
+    ListNode *node;
+    ListNode *tail;
+
+    node = lists_alloc_node();
     node->data = data;
     node->next = 0;
-    if (head == 0)
-        return node;
-    ListNode *tail = (ListNode *)head;
-    while (tail->next != 0)
-        tail = tail->next;
-    tail->next = node;
+    if (head == 0) {
+        head = node;
+    }
+    else {
+        for (tail = (ListNode *)head; tail->next != 0; tail = tail->next)
+            ;
+        tail->next = node;
+    }
     return head;
 }
 
@@ -253,7 +293,7 @@ void *lists_append(void *head, void *data)
  *  @note [dec] DOS 0x2b561, 65 bytes. */
 ListNode *lists_insert_after(ListNode *after, void *data)
 {
-    ListNode *node = lists_2b000();
+    ListNode *node = lists_alloc_node();
     node->data = data;
     node->next = after->next;
     after->next = node;
@@ -262,7 +302,7 @@ ListNode *lists_insert_after(ListNode *after, void *data)
 
 /** @brief Concatenates two chains and returns the resulting head.
  *  @note [dec] DOS 0x2b5a2, Mac 0x1898b4. */
-void *lists_2b5a2(void *first, void *second)
+void *lists_concat(void *first, void *second)
 {
     ListNode *tail;
     if (first == 0)
@@ -275,54 +315,66 @@ void *lists_2b5a2(void *first, void *second)
     return first;
 }
 
-/** @brief Calls an optional payload callback and releases every node.
- *  @note [dec] DOS 0x2b5fd, Mac 0x1898f8. */
-void lists_for_each(void *head, ListRelease release)
+/** @brief Releases every node of a chain, passing each payload to @p release first when it is given.
+ *  @note [asm] DOS 0x2b5fd, Mac 0x1898f8. */
+void lists_free(void *head, ListRelease release)
 {
-    ListNode *node = (ListNode *)head;
-    if (node == 0)
-        return;
-    ListNode *next = node->next;
-    while (next != 0) {
+    ListNode *node;
+    ListNode *next;
+
+    if (head != 0) {
+        node = (ListNode *)head;
+        next = ((ListNode *)head)->next;
+        while (next != 0) {
+            if (release != 0)
+                release(node->data);
+            node->next = 0;
+            lists_free_node(node);
+            node = next;
+            next = next->next;
+        }
         if (release != 0)
             release(node->data);
         node->next = 0;
-        lists_2b1e3(node);
-        node = next;
-        next = node->next;
+        lists_free_node(node);
     }
-    if (release != 0)
-        release(node->data);
-    node->next = 0;
-    lists_2b1e3(node);
 }
 
-/** @brief Returns the node at the given zero-based index.
- *  @note [dec] DOS 0x2b68e, Mac 0x1899b0. */
+/** @brief Returns the node at the given zero-based index, or 0 when the chain is shorter.
+ *  @note [asm] DOS 0x2b68e, Mac 0x1899b0. */
 ListNode *lists_nth(void *head, int index)
 {
-    ListNode *node = (ListNode *)head;
-    for (int step = 0; step < index && node != 0; ++step)
+    int step;
+    ListNode *node;
+
+    node = (ListNode *)head;
+    for (step = 0; step < index && node != 0; step++)
         node = node->next;
     return node;
 }
 
 /** @brief Counts the nodes in a chain.
- *  @note [dec] DOS 0x2b6da, Mac 0x1899ec. */
-int lists_2b6da(void *head)
+ *  @note [asm] DOS 0x2b6da, Mac 0x1899ec. */
+int lists_count(void *head)
 {
-    int count = 0;
-    for (ListNode *node = (ListNode *)head; node != 0; node = node->next)
-        ++count;
+    ListNode *node;
+    int count;
+
+    count = 0;
+    for (node = (ListNode *)head; node != 0; count++, node = node->next)
+        ;
     return count;
 }
 
 /** @brief Returns the index of a payload or -1 if it is absent.
- *  @note [dec] DOS 0x2b71a, Mac 0x189a20. */
-int lists_2b71a(void *head, void *data)
+ *  @note [asm] DOS 0x2b71a, Mac 0x189a20. */
+int lists_index_of(void *head, void *data)
 {
-    int index = 0;
-    for (ListNode *node = (ListNode *)head; node != 0; node = node->next, ++index) {
+    ListNode *node;
+    int index;
+
+    index = 0;
+    for (node = (ListNode *)head; node != 0; index++, node = node->next) {
         if (node->data == data)
             return index;
     }
@@ -331,7 +383,7 @@ int lists_2b71a(void *head, void *data)
 
 /** @brief Removes the first node containing the given payload and returns the head.
  *  @note [dec] DOS 0x2b76f, Mac 0x189a68. The payload remains owned by the caller. */
-void *lists_find_prev(void *head, void *data)
+void *lists_remove(void *head, void *data)
 {
     ListNode *prev;
     ListNode *node;
@@ -350,18 +402,21 @@ void *lists_find_prev(void *head, void *data)
     else
         prev->next = node->next;
     node->next = 0;
-    lists_2b1e3(node);
+    lists_free_node(node);
     return head;
 }
 
 /** @brief Returns the first node containing the given payload.
- *  @note [dec] DOS 0x2b80e, Mac 0x189b20. */
+ *  @note [asm] DOS 0x2b80e, Mac 0x189b20. */
 void *lists_find_node(void *head, void *data)
 {
-    ListNode *node = (ListNode *)head;
-    while (node != 0 && node->data != data)
-        node = node->next;
-    return node;
+    ListNode *node;
+
+    for (node = (ListNode *)head; node != 0; node = node->next) {
+        if (node->data == data)
+            return node;
+    }
+    return 0;
 }
 
 /** @brief Searches @p head for a node whose payload satisfies @p compare(node->data, key) == 0.
@@ -382,9 +437,9 @@ ListNode *lists_find_matching(ListNode *head, void *key, int (*compare)(void *, 
 
 /** @brief Copies one node without linking it to the original chain.
  *  @note [dec] DOS 0x2b8a7, Mac 0x189b58. */
-ListNode *lists_2b8a7(const ListNode *original)
+ListNode *lists_copy_node(const ListNode *original)
 {
-    ListNode *node = lists_2b000();
+    ListNode *node = lists_alloc_node();
     node->next = 0;
     node->data = original->data;
     node->reserved_04 = original->reserved_04;
@@ -394,7 +449,7 @@ ListNode *lists_2b8a7(const ListNode *original)
 /** @brief Orders list nodes in place using the supplied comparison.
  *  @note [dec] DOS 0x2b8eb, Mac 0x189bac. Both exchange links in
  *  the same order, including the special case for adjacent nodes. */
-ListNode *lists_2b8eb(ListNode **head, ListCompare compare)
+ListNode *lists_sort(ListNode **head, ListCompare compare)
 {
     ListNode **first;
     ListNode **next;

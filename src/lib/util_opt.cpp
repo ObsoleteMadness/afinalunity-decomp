@@ -110,7 +110,7 @@ void *_ncalloc(size_t size, const char *tag, const char *file, int line)
  *  @note [asm] DOS VA 0x27714, 24 bytes. */
 undefined1 sprite_free(undefined4 ptr, undefined4 file, undefined4 line)
 {
-  sounds_sound_confused();
+  sounds_service();
   runtime_b2ba2((void *)ptr);
   return 1;
 }

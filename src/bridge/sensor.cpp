@@ -162,7 +162,7 @@ undefined4 saveio_travel_history(FILE *f, int size)
       }
     }
   } else {
-    lists_for_each(g_travel_history, free_travel_entry);
+    lists_free(g_travel_history, free_travel_entry);
     g_travel_history = 0;
     if (runtime_b560f(f) == 0) {
       size--;

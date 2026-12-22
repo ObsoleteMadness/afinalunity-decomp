@@ -547,7 +547,7 @@ CounterDiff *object_find_counter(Diff *diff, int order, int slot)
 void object_free_diffs()
 {
     if (g_diff_chain != 0) {
-        lists_for_each(g_diff_allocations, (ListRelease)sprite_free);
+        lists_free(g_diff_allocations, (ListRelease)sprite_free);
         g_diff_allocations = 0;
         g_diff_chain = 0;
     }
@@ -1224,46 +1224,46 @@ void diff_unload_before_load()
 {
     SavedListNode *node;
 
-    lists_for_each(g_vmstate->crewAboard, 0);
+    lists_free(g_vmstate->crewAboard, 0);
     g_vmstate->crewAboard = 0;
-    lists_for_each(g_vmstate->awayTeam, 0);
+    lists_free(g_vmstate->awayTeam, 0);
     g_vmstate->awayTeam = 0;
-    lists_for_each(g_vmstate->stunnedCrew, 0);
+    lists_free(g_vmstate->stunnedCrew, 0);
     g_vmstate->stunnedCrew = 0;
     for (node = (SavedListNode *)g_vmstate->lists[L_INVENTORY]; node != 0; node = node->next) {
         awayteam_39be9(((Object *)node->data)->id);
         ((Object *)node->data)->unload();
     }
-    lists_for_each(g_vmstate->lists[L_INVENTORY], 0);
+    lists_free(g_vmstate->lists[L_INVENTORY], 0);
     g_vmstate->lists[L_INVENTORY] = 0;
-    lists_for_each(g_vmstate->lists[L_SHIP_INVENTORY], 0);
+    lists_free(g_vmstate->lists[L_SHIP_INVENTORY], 0);
     g_vmstate->lists[L_SHIP_INVENTORY] = 0;
     while (g_vmstate->lists[L_STUNNED] != 0) {
         Object *object = (Object *)((SavedListNode *)g_vmstate->lists[L_STUNNED])->data;
-        g_vmstate->lists[L_STUNNED] = lists_find_prev(g_vmstate->lists[L_STUNNED], object);
+        g_vmstate->lists[L_STUNNED] = lists_remove(g_vmstate->lists[L_STUNNED], object);
         object->unload();
     }
-    lists_for_each(g_vmstate->lists[L_LIST_90], 0);
+    lists_free(g_vmstate->lists[L_LIST_90], 0);
     g_vmstate->lists[L_LIST_90] = 0;
-    lists_for_each(g_vmstate->lists[L_LIST_94], 0);
+    lists_free(g_vmstate->lists[L_LIST_94], 0);
     g_vmstate->lists[L_LIST_94] = 0;
-    lists_for_each(g_vmstate->lists[L_LIST_98], 0);
+    lists_free(g_vmstate->lists[L_LIST_98], 0);
     g_vmstate->lists[L_LIST_98] = 0;
-    lists_for_each(g_vmstate->lists[L_ACTION_SQUARES], 0);
+    lists_free(g_vmstate->lists[L_ACTION_SQUARES], 0);
     g_vmstate->lists[L_ACTION_SQUARES] = 0;
-    lists_for_each(g_vmstate->lists[L_LIST_9C], 0);
+    lists_free(g_vmstate->lists[L_LIST_9C], 0);
     g_vmstate->lists[L_LIST_9C] = 0;
-    lists_for_each(g_vmstate->lists[L_LIST_A0], 0);
+    lists_free(g_vmstate->lists[L_LIST_A0], 0);
     g_vmstate->lists[L_LIST_A0] = 0;
-    lists_for_each(g_vmstate->lists[L_ORIGINAL_TEAM], 0);
+    lists_free(g_vmstate->lists[L_ORIGINAL_TEAM], 0);
     g_vmstate->lists[L_ORIGINAL_TEAM] = 0;
-    lists_for_each(g_vmstate->lists[L_TIMED], 0);
+    lists_free(g_vmstate->lists[L_TIMED], 0);
     g_vmstate->lists[L_TIMED] = 0;
-    lists_for_each(g_vmstate->lists[L_LIST_AC], 0);
+    lists_free(g_vmstate->lists[L_LIST_AC], 0);
     g_vmstate->lists[L_LIST_AC] = 0;
-    lists_for_each(g_vmstate->list_b0, 0);
+    lists_free(g_vmstate->list_b0, 0);
     g_vmstate->list_b0 = 0;
-    lists_for_each(g_vmstate->list_b4, 0);
+    lists_free(g_vmstate->list_b4, 0);
     g_vmstate->list_b4 = 0;
 }
 
@@ -1758,9 +1758,9 @@ void diff_fix_list_pointers(FILE *file)
     QueuedAction *action;
     dword tag;
 
-    lists_for_each(g_walk_queue, (ListRelease)sprite_free);
+    lists_free(g_walk_queue, (ListRelease)sprite_free);
     g_walk_queue = 0;
-    lists_for_each(g_action_queue, (ListRelease)sprite_free);
+    lists_free(g_action_queue, (ListRelease)sprite_free);
     g_action_queue = 0;
 
     fread(&tag, sizeof(tag), 1, file);

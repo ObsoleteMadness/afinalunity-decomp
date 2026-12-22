@@ -50,11 +50,11 @@ void tactics_7cf24(int param_1)
   uint local_14;
   
   if (*(int *)(param_1 + 0x6c) != 0) {
-    lists_for_each(*(Menu **)(param_1 + 0x6c),0);
+    lists_free(*(Menu **)(param_1 + 0x6c),0);
   }
   *(undefined4 *)(param_1 + 0x6c) = 0;
   for (local_14 = 0; local_14 <= *(uint *)(param_1 + 0x54); local_14++) {
-    lists_for_each(*(Menu **)(local_14 * 4 + param_1 + 0x2c),0);
+    lists_free(*(Menu **)(local_14 * 4 + param_1 + 0x2c),0);
     *(undefined4 *)(local_14 * 4 + param_1 + 0x2c) = 0;
   }
   if (*(signed char *)(param_1 + 0x18) == (signed char)'\0') {
@@ -244,7 +244,7 @@ void tactics_step(int script)
   if (*(unsigned int *)(script + 0xc) >= *(unsigned int *)(script + 8)) {
     if (*(int *)(script + 0x6c) != 0) {
       address = **(char ***)(script + 0x6c);
-      *(int **)(script + 0x6c) = (int *)lists_find_prev(*(Menu **)(script + 0x6c), address);
+      *(int **)(script + 0x6c) = (int *)lists_remove(*(Menu **)(script + 0x6c), address);
       *(char **)(script + 0xc) = address;
       if (g_tactic_trace)
         mono_print("TACTIC> Returning to address (%p) (%s)\n", *(char **)(script + 0xc), g_tactic_owner);
@@ -326,7 +326,7 @@ void tactics_step(int script)
     *(int *)(script + 0x58) = 0;
     if (*(int *)(script + 0x6c) != 0) {
       address = **(char ***)(script + 0x6c);
-      *(int **)(script + 0x6c) = (int *)lists_find_prev(*(Menu **)(script + 0x6c), address);
+      *(int **)(script + 0x6c) = (int *)lists_remove(*(Menu **)(script + 0x6c), address);
       *(char **)(script + 0xc) = address;
       if (g_tactic_trace)
         mono_print("TACTIC> Returning to address (%p) (%s)\n", *(char **)(script + 0xc), g_tactic_owner);
@@ -391,14 +391,14 @@ void tactics_run_when_list(int script)
           tactics_tactic_branch(script);
           break;
         case 5:
-          TACTIC_QUEUE(script) = lists_find_prev(TACTIC_QUEUE(script), entry);
+          TACTIC_QUEUE(script) = lists_remove(TACTIC_QUEUE(script), entry);
           tactics_tactic_branch(script);
           break;
         case 0x21:
           tactics_tactic_subroutine(script);
           break;
         case 0x22:
-          TACTIC_QUEUE(script) = lists_find_prev(TACTIC_QUEUE(script), entry);
+          TACTIC_QUEUE(script) = lists_remove(TACTIC_QUEUE(script), entry);
           tactics_tactic_subroutine(script);
           break;
         case 0x2d: {
@@ -487,14 +487,14 @@ void tactics_run_when(int script)
         tactics_tactic_branch(script);
         break;
       case 5:
-        TACTIC_QUEUE(script) = lists_find_prev(TACTIC_QUEUE(script), entry);
+        TACTIC_QUEUE(script) = lists_remove(TACTIC_QUEUE(script), entry);
         tactics_tactic_branch(script);
         break;
       case 0x21:
         tactics_tactic_subroutine(script);
         break;
       case 0x22:
-        TACTIC_QUEUE(script) = lists_find_prev(TACTIC_QUEUE(script), entry);
+        TACTIC_QUEUE(script) = lists_remove(TACTIC_QUEUE(script), entry);
         tactics_tactic_subroutine(script);
         break;
       case 6:
@@ -576,7 +576,7 @@ void tactics_7e149(int param_1)
   if ((param_1 != 0) && (*(int *)(param_1 + 0x6c) != 0)) {
     for (local_14 = 0; local_14 < 10; local_14++) {
       if (*(int *)(local_14 * 4 + param_1 + 0x2c) != 0) {
-        lists_for_each(*(Menu **)(local_14 * 4 + param_1 + 0x2c),0);
+        lists_free(*(Menu **)(local_14 * 4 + param_1 + 0x2c),0);
         *(undefined4 *)(local_14 * 4 + param_1 + 0x2c) = 0;
       }
     }
@@ -585,7 +585,7 @@ void tactics_7e149(int param_1)
         local_1c = (undefined4 *)local_1c[2]) {
     }
     local_18 = *local_1c;
-    lists_for_each(*(Menu **)(param_1 + 0x6c),0);
+    lists_free(*(Menu **)(param_1 + 0x6c),0);
     *(undefined4 *)(param_1 + 0x6c) = 0;
     *(undefined4 *)(param_1 + 0xc) = local_18;
   }
@@ -624,14 +624,14 @@ void tactics_tactic_queue_type(int script)
     if (g_tactic_trace)
       mono_print("TACTIC> Queue flushed. (%s)\n", g_tactic_owner);
     if (TACTIC_QUEUE(script) != 0)
-      lists_for_each((Menu *)TACTIC_QUEUE(script), 0);
+      lists_free((Menu *)TACTIC_QUEUE(script), 0);
     TACTIC_QUEUE(script) = 0;
     break;
   case 1:
     if (g_tactic_trace)
       mono_print("TACTIC> Buttons flushed.\n");
     if (g_tactic_buttons != 0)
-      lists_for_each((Menu *)g_tactic_buttons, 0);
+      lists_free((Menu *)g_tactic_buttons, 0);
     g_tactic_buttons = 0;
     break;
   default:
@@ -641,7 +641,7 @@ void tactics_tactic_queue_type(int script)
       entry = (int *)node[0];
       if (entry[1] == *operand) {
         node = (int *)node[2];
-        head = lists_find_prev(head, node);
+        head = lists_remove(head, node);
       }
     }
     TACTIC_QUEUE(script) = head;
@@ -716,7 +716,7 @@ void tactics_tactic_queue_pushed(int script)
     *(unsigned int *)(script + 0x54) = 9;
   }
   if (TACTIC_QUEUE(script) != 0)
-    lists_for_each((Menu *)TACTIC_QUEUE(script), 0);
+    lists_free((Menu *)TACTIC_QUEUE(script), 0);
   TACTIC_QUEUE(script) = 0;
 }
 
@@ -729,7 +729,7 @@ void tactics_tactic_returning_idle(int script)
 
   if (*(int *)(script + 0x6c) != 0) {
     address = **(char ***)(script + 0x6c);
-    *(int **)(script + 0x6c) = (int *)lists_find_prev(*(Menu **)(script + 0x6c), address);
+    *(int **)(script + 0x6c) = (int *)lists_remove(*(Menu **)(script + 0x6c), address);
     *(char **)(script + 0xc) = address;
     mono_print("TACTIC> Returning to address (%p) (%s)\n", *(char **)(script + 0xc), g_tactic_owner);
   } else if (*(int *)(script + 0x10) != 0) {
@@ -753,7 +753,7 @@ void tactics_tactic_queue_popped(int param_1)
     sttng_fatal_error(0,"Event queue.\n",config_error_exit_code());
   }
   if (*(int *)(*(int *)(param_1 + 0x54) * 4 + param_1 + 0x2c) != 0) {
-    lists_for_each(*(Menu **)(*(int *)(param_1 + 0x54) * 4 + param_1 + 0x2c),0);
+    lists_free(*(Menu **)(*(int *)(param_1 + 0x54) * 4 + param_1 + 0x2c),0);
   }
   *(undefined4 *)(*(int *)(param_1 + 0x54) * 4 + param_1 + 0x2c) = 0;
   if (*(int *)(param_1 + 0x54) == 0) {

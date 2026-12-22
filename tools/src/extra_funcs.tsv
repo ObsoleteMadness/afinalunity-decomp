@@ -79,3 +79,4 @@ c04a8	0	c04b8 jump table
 20cde	0	newwins static dtor record
 42d14	0	phasanim static dtor and ScreenPoint typesig
 16894	29	fvfaudio_16894
+2232c	8	sounds_2232c

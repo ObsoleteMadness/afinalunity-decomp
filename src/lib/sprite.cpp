@@ -1160,7 +1160,7 @@ void sprite_run_script(int sprite)
         else {
           *(char * *)&local_80 = "hack";
         }
-        *(SpriteSound **)(sprite + 0xa0) = sounds_239d8(cursor + 8,length + -8, *(char * *)&local_80);
+        *(SpriteSound **)(sprite + 0xa0) = sounds_play_sprite_sound(cursor + 8,length + -8, *(char * *)&local_80);
       }
       else {
         *(undefined4 *)(sprite + 0xa0) = 0;
@@ -1179,7 +1179,7 @@ void sprite_run_script(int sprite)
       }
       if (g_sprite_script_enabled == 0) {
         if (*(int *)(sprite + 0xa0) == 0) {
-          *(undefined4 **)(sprite + 0xa0) = sound_play_sample(0,block + 0x10, *(int *)(block + 9) >> 0x18,0, (*(int *)(block + 8) * 0x7fff) / 100);
+          *(undefined4 **)(sprite + 0xa0) = sound_open_stream(0,block + 0x10, *(int *)(block + 9) >> 0x18,0, (*(int *)(block + 8) * 0x7fff) / 100);
         }
         else {
           sounds_tried_stop_null(*(undefined4 *)(sprite + 0xa0));

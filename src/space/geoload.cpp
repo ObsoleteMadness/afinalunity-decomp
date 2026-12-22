@@ -924,7 +924,7 @@ void geoload_combat_world_found(void)
     sttng_fatal_error(0,"Out of memory.",config_error_exit_code());
   }
   if (g_geoload_sprites != 0) {
-    lists_for_each(g_geoload_sprites,sprite_free);
+    lists_free(g_geoload_sprites,sprite_free);
     g_geoload_sprites = (undefined4)((Menu *)0x0);
   }
   g_geoload_sprites = (undefined4)((Menu *)screen_load_world_tables(0x10));
@@ -946,7 +946,7 @@ void geoload_956e6(void)
 
 {
   if ((g_Combat_211380 != 0) && (g_geoload_sprites != 0)) {
-    lists_for_each(g_geoload_sprites,sprite_free);
+    lists_free(g_geoload_sprites,sprite_free);
     g_geoload_sprites = (undefined4)((Menu *)0x0);
     sprite_free(g_Combat_211380,"..\\space\\geoload.cpp",0x50b);
     g_Combat_211380 = (Combat *)0x0;
@@ -1258,7 +1258,7 @@ load_ship:
                  *(int *)((int)&frame.marker->field16_0x2c + 3) >> 0x18;
             *(Object **)(frame.entity + 0xcc) = frame.marker;
             frame.ship_count++;
-            sounds_sound_confused();
+            sounds_service();
           }
         }
       }
@@ -1274,9 +1274,9 @@ load_ship:
       mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\geoload.cpp",0x680);
       sttng_fatal_error(0,"Screen has no enterprise alias.",config_error_exit_code());
     }
-    sounds_sound_confused();
+    sounds_service();
     runtime_c00c8(**(undefined4 **) (*(int *)(*(int *)(*(int *)&g_Combat_211380->field_0xc + 0xc4) + 0x18) + 8));
-    sounds_sound_confused();
+    sounds_service();
     *(float *)&g_Camera_211344->field_0x1c = frame.camera_x;
     *(float *)&g_Camera_211344->field_0x20 = frame.camera_z - frame.camera_offset;
     *(float *)&g_Camera_211344->field_0x24 = -frame.camera_y;

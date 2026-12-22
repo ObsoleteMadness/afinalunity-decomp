@@ -933,7 +933,7 @@ int awaycurs_3e2a9(int param_1,int *param_2,int param_3,int param_4,char *param_
       }
     }
     if (local_50 == 999999999) break;
-    local_14 = (Menu *)lists_find_prev(local_14,local_5c);
+    local_14 = (Menu *)lists_remove(local_14,local_5c);
     if ((*(int *)(*param_2 * 0x10 + param_1 + -0x10) != local_48) || (*(int *)(*param_2 * 0x10 + param_1 + -0xc) != local_44)) {
       *(short *)(*param_2 * 0x10 + param_1 + 0xc) = (short)(signed char)local_30;
       *(undefined4 *)param_5 = local_30;
@@ -944,7 +944,7 @@ int awaycurs_3e2a9(int param_1,int *param_2,int param_3,int param_4,char *param_
     }
   }
   *(short *)(*param_2 * 0x10 + param_1 + 0xc) = (short)*param_5;
-  lists_for_each(local_14,0);
+  lists_free(local_14,0);
   return local_24;
 }
 

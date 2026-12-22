@@ -724,61 +724,61 @@ void gl_71750(SHIPUNIT *self)
 {
   if (((uint)(self->field46_0x4c) == (uint)(0)) || ((uint)(self) == (uint)(DAT_001896a8))) {
     if (self->field34_0x28 != (Menu *)0x0) {
-      lists_for_each(self->field34_0x28,0);
+      lists_free(self->field34_0x28,0);
     }
     self->field34_0x28 = (Menu *)0x0;
     if (self->field40_0x40 != (Menu *)0x0) {
-      lists_for_each(self->field40_0x40,0);
+      lists_free(self->field40_0x40,0);
     }
     self->field40_0x40 = (Menu *)0x0;
     if (self->field35_0x2c != (Menu *)0x0) {
-      lists_for_each(self->field35_0x2c,0);
+      lists_free(self->field35_0x2c,0);
     }
     self->field35_0x2c = (Menu *)0x0;
     if (self->field41_0x44 != (Menu *)0x0) {
-      lists_for_each(self->field41_0x44,0);
+      lists_free(self->field41_0x44,0);
     }
     self->field41_0x44 = (Menu *)0x0;
     if (self->field36_0x30 != (Menu *)0x0) {
-      lists_for_each(self->field36_0x30,0);
+      lists_free(self->field36_0x30,0);
     }
     self->field36_0x30 = (Menu *)0x0;
     if (self->field38_0x38 != (Menu *)0x0) {
-      lists_for_each(self->field38_0x38,0);
+      lists_free(self->field38_0x38,0);
     }
     self->field38_0x38 = (Menu *)0x0;
     if (self->field39_0x3c != (Menu *)0x0) {
-      lists_for_each(self->field39_0x3c,0);
+      lists_free(self->field39_0x3c,0);
     }
     self->field39_0x3c = (Menu *)0x0;
     if (self->field37_0x34 != (Menu *)0x0) {
-      lists_for_each(self->field37_0x34,0);
+      lists_free(self->field37_0x34,0);
     }
     self->field37_0x34 = (Menu *)0x0;
   }
   else {
     if (self->field34_0x28 != (Menu *)0x0) {
-      lists_for_each(self->field34_0x28,0);
+      lists_free(self->field34_0x28,0);
     }
     self->field34_0x28 = (Menu *)0x0;
     if (self->field39_0x3c != (Menu *)0x0) {
-      lists_for_each(self->field39_0x3c,0);
+      lists_free(self->field39_0x3c,0);
     }
     self->field39_0x3c = (Menu *)0x0;
     if (self->field38_0x38 != (Menu *)0x0) {
-      lists_for_each(self->field38_0x38,0);
+      lists_free(self->field38_0x38,0);
     }
     self->field38_0x38 = (Menu *)0x0;
     if (self->field35_0x2c != (Menu *)0x0) {
-      lists_for_each(self->field35_0x2c,0);
+      lists_free(self->field35_0x2c,0);
     }
     self->field35_0x2c = (Menu *)0x0;
     if (self->field37_0x34 != (Menu *)0x0) {
-      lists_for_each(self->field37_0x34,0);
+      lists_free(self->field37_0x34,0);
     }
     self->field37_0x34 = (Menu *)0x0;
     if (self->field36_0x30 != (Menu *)0x0) {
-      lists_for_each(self->field36_0x30,0);
+      lists_free(self->field36_0x30,0);
     }
     self->field36_0x30 = (Menu *)0x0;
   }

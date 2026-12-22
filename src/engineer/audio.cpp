@@ -60,7 +60,7 @@ struct AudioCueDef {
 #define g_current_channel  (*(int *)&DAT_00164be0)
 /** The 3 voice channels (sample, speaker, state, start time, chained queue). DOS 0x164be4 (DAT_00164be4). */
 #define g_audio_channels   ((AudioChannel *)&DAT_00164be4)
-/** Per-speaker volume passed to sounds_226b0 before playback. DOS 0x164c20 (DAT_00164c20). */
+/** Per-speaker volume passed to sound_set_volume before playback. DOS 0x164c20 (DAT_00164c20). */
 #define g_speaker_vols     ((int *)&DAT_00164c20)
 /** Cue table, 0x84 entries of AudioCueDef (speaker, wav name, preload, cooldown). DOS 0x164c4c (DAT_00164c4c). */
 #define g_audio_cues       ((AudioCueDef *)&DAT_00164c4c)
@@ -71,7 +71,7 @@ struct AudioCueDef {
 #define COMBAT_IS_PAUSED() \
   (((*(unsigned *)(*(int *)&g_Combat_211380->field_0xc + 0x28) & 0x80) != 0) ? 1 : 0)
 
-undefined4 *sound_play_sample(int, char *, unsigned char, int, int);
+undefined4 *sound_open_stream(int, char *, unsigned char, int, int);
 
 void audio_7515c(int cue_id, int delay_ticks, unsigned char flags);
 void audio_751e0(int cue_id);
@@ -128,7 +128,7 @@ void audio_75217(int speaker_id)
         }
         g_audio_channels[ch].sample = 0;
         if (g_audio_channels[ch].queue != 0) {
-          lists_for_each(g_audio_channels[ch].queue, sprite_free);
+          lists_free(g_audio_channels[ch].queue, sprite_free);
         }
         g_audio_channels[ch].queue = 0;
       }
@@ -149,7 +149,7 @@ void audio_752e0(void)
     if (cue->play_time < (int)g_game_clock) {
       sound_cue_play(cue->cue_id, cue->flags);
       node = node->next;
-      g_delayed_cues = (AudioListNode *)lists_find_prev(g_delayed_cues, cue);
+      g_delayed_cues = (AudioListNode *)lists_remove(g_delayed_cues, cue);
       sprite_free(cue, "..\\engineer\\audio.cpp", 0x31a);
       if (node != 0) goto retry;
       break;
@@ -202,7 +202,7 @@ void audio_75451(void)
       g_audio_channels[ch].state = -1;
       if (g_audio_channels[ch].queue != 0) {
         cue = (QueuedAudioCue *)g_audio_channels[ch].queue->data;
-        g_audio_channels[ch].queue = (AudioListNode *)lists_find_prev(g_audio_channels[ch].queue, cue);
+        g_audio_channels[ch].queue = (AudioListNode *)lists_remove(g_audio_channels[ch].queue, cue);
         g_queued_cue_count--;
         def = &g_audio_cues[cue->cue_id];
         speaker_id = g_audio_cues[cue->cue_id].speaker_id;
@@ -210,13 +210,13 @@ void audio_75451(void)
         if (def->cooldown_until <= (int)g_game_clock) {
           if (!audio_759d9(def->speaker_id)) {
             if (def->preloaded_sample != 0) {
-              sounds_226b0(def->preloaded_sample, g_speaker_vols[speaker_id]);
+              sound_set_volume(def->preloaded_sample, g_speaker_vols[speaker_id]);
               sounds_play_sample(def->preloaded_sample, adminmnu_get_dat_102ac4());
               g_audio_channels[ch].sample = def->preloaded_sample;
               g_audio_channels[ch].state = 1;
             } else {
-              sounds_226b0(0, g_speaker_vols[speaker_id]);
-              g_audio_channels[ch].sample = sound_play_sample(0, def->filename, (unsigned char)0, 0, g_sound_volume);
+              sound_set_volume(0, g_speaker_vols[speaker_id]);
+              g_audio_channels[ch].sample = sound_open_stream(0, def->filename, (unsigned char)0, 0, g_sound_volume);
               g_audio_channels[ch].state = 2;
             }
             g_audio_channels[ch].speaker_id = speaker_id;
@@ -247,7 +247,7 @@ void audio_75693(void)
 void audio_756a4(void)
 {
   if (g_audio_enabled) {
-    sounds_sound_confused();
+    sounds_service();
     if (g_Combat_211380 != (Combat *)0) {
       if (*(int *)&g_Combat_211380->field_0xc != 0) {
         if (COMBAT_IS_PAUSED()) {
@@ -286,7 +286,7 @@ int audio_75719(unsigned char force)
       g_audio_channels[ch].speaker_id = -1;
       g_audio_channels[ch].state = -1;
       if (g_audio_channels[ch].queue != 0) {
-        lists_for_each(g_audio_channels[ch].queue, sprite_free);
+        lists_free(g_audio_channels[ch].queue, sprite_free);
       }
       g_audio_channels[ch].queue = 0;
       return ch;
@@ -319,7 +319,7 @@ int audio_75719(unsigned char force)
       g_audio_channels[best_ch].sample = 0;
     }
     if (g_audio_channels[best_ch].queue != 0) {
-      lists_for_each(g_audio_channels[best_ch].queue, sprite_free);
+      lists_free(g_audio_channels[best_ch].queue, sprite_free);
       g_audio_channels[best_ch].queue = 0;
     }
     if (g_audio_channels[best_ch].state == 2 || g_audio_channels[best_ch].state == 5) {

@@ -381,7 +381,7 @@ void menu_96f8d(int data_ptr)
       }
     }
     if (found != (Menu *)0) {
-      *(int **)(heading + 0xc) = lists_find_prev(*(Menu **)(heading + 0xc), found);
+      *(int **)(heading + 0xc) = lists_remove(*(Menu **)(heading + 0xc), found);
       sprite_free(found, "..\\space\\menu.cpp", 0x165);
     }
     menu_971aa();
@@ -421,8 +421,8 @@ void menu_970d5(int target_id)
       }
     }
     if (found != (Menu *)0) {
-      g_menu_items = (undefined4)((Menu *)lists_find_prev(g_menu_items, found));
-      lists_for_each((Menu *)found->field7_0xc, sprite_free);
+      g_menu_items = (undefined4)((Menu *)lists_remove(g_menu_items, found));
+      lists_free((Menu *)found->field7_0xc, sprite_free);
       sprite_free(found, "..\\space\\menu.cpp", 0x1ab);
     }
     if (g_Menu_2113c8 == found) {
@@ -444,7 +444,7 @@ void menu_971aa(void)
   int *local_18;
   undefined4 *local_14;
   
-  lists_for_each(g_menu_list,0);
+  lists_free(g_menu_list,0);
   g_menu_list = (undefined4)((Menu *)0x0);
   if (g_menu_items != 0) {
     for (local_18 = (int *)(g_menu_items); local_18 != (int *)0x0; local_18 = (int *)local_18[2]) {
@@ -634,10 +634,10 @@ void exit_reset(void)
       rec = (int *)*(int *)node;
       *rec = 0;
       rec[1] = 0;
-      lists_for_each((Menu *)rec[3], sprite_free);
+      lists_free((Menu *)rec[3], sprite_free);
       rec[3] = 0;
     }
-    lists_for_each((Menu *)g_menu_items, sprite_free);
+    lists_free((Menu *)g_menu_items, sprite_free);
     g_menu_items = 0;
     g_menu_list = 0;
     g_menu_selected = 0xffffffff;

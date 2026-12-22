@@ -590,7 +590,7 @@ void MajorOrd::loader_read_entry(char **cursor)
         break;
     }
     if (results != 0) {
-        lists_2b8eb((ListNode **)&results, (ListCompare)loader_compare_results);
+        lists_sort((ListNode **)&results, (ListCompare)loader_compare_results);
     }
     *cursor = p;
 }
@@ -698,16 +698,16 @@ Object *loader_load_object_file(const char *filename)
                     break;
                 }
                 case OBJECT_USE:
-                    object->entries[ENT_USE] = lists_2b5a2(object->entries[ENT_USE], loader_read_entry_list(&p));
+                    object->entries[ENT_USE] = lists_concat(object->entries[ENT_USE], loader_read_entry_list(&p));
                     break;
                 case OBJECT_GET:
-                    object->entries[ENT_GET] = lists_2b5a2(object->entries[ENT_GET], loader_read_entry_list(&p));
+                    object->entries[ENT_GET] = lists_concat(object->entries[ENT_GET], loader_read_entry_list(&p));
                     break;
                 case OBJECT_LOOK:
-                    object->entries[ENT_LOOK] = lists_2b5a2(object->entries[ENT_LOOK], loader_read_entry_list(&p));
+                    object->entries[ENT_LOOK] = lists_concat(object->entries[ENT_LOOK], loader_read_entry_list(&p));
                     break;
                 case OBJECT_TIMER:
-                    object->entries[ENT_TIMER] = lists_2b5a2(object->entries[ENT_TIMER], loader_read_entry_list(&p));
+                    object->entries[ENT_TIMER] = lists_concat(object->entries[ENT_TIMER], loader_read_entry_list(&p));
                     break;
                 default:
                     trace("Record type: %x\n", LE16(((short *)p)[-1]));

@@ -16,7 +16,7 @@ DECL = re.compile(r"^[ \t]+(?!return\b|goto\b|break\b|delete\b|else\b|case\b)(?:
 class Target:
     def __init__(s, f, func):
         s.f, s.func = f, func; s.p = V.T / f
-        le = le_loader.LE(str(R / "original/stunity/cd/STTNGINS/STTNG.OVL")); s.fixes = set(le.fix)
+        le = le_loader.LE(str(R / "original/stunity/cd/STTNGINS/STTNG.OVL")); s.fixes = set(le.fix); s.le = le
         s.va = next(int(l.split("\t")[0], 16) for l in (V.T / "MERGED.tsv").read_text("utf-8").splitlines()[1:] if l.split("\t")[1:3] == [func, f])
         size = {}
         for t in ("build/dos/funcs.tsv", "tools/src/extra_funcs.tsv"):
@@ -41,10 +41,10 @@ class Target:
         ok, _ = V.compile_obj(src, obj)
         if not ok or not obj.is_file(): return [(0.0, False)] * len(bodies)
         code, mask = V.omf_text(obj)
-        fl = [(o, n.strip("_")) for o, n in V.omf_publics(obj)] if s.f.endswith(".c") else V.disasm_funcs(obj)
+        fl = sorted(V.omf_publics(obj))                # the versions are the last functions of the file, and public: no disassembler run needed
         out = [(0.0, False)] * len(bodies)
         for i, (o, n) in enumerate(fl):
-            m = re.fullmatch(re.escape(s.func) + r"__v(\d{3})", n)
+            m = re.search(r"(?<!\w)(?:W\?)?_?" + re.escape(s.func) + r"__v(\d{3})(?!\w)", n)
             if m: out[int(m.group(1))] = s.grade(code, mask, o, next((q for q, _ in fl[i + 1:] if q > o), len(code)))
         return out
     def wanted(s, text, tmp):
@@ -70,11 +70,29 @@ class Target:
     def grade(s, code, mask, a, e):
         m = code[a:e]
         if 0 < len(m) - len(s.raw) <= 3: m = m[:len(s.raw)]
+        elif 0 < len(m) - len(s.raw) <= 256:           # the next function's jump table (see verify_module)
+            x = m[len(s.raw):]; there = s.le.read(s.va + len(s.raw), len(x))
+            if len(there) == len(x) and all(p == q or (a + len(s.raw) + i) in mask for i, (p, q) in enumerate(zip(x, there))): m = m[:len(s.raw)]
         m = V.normalize(s.va, s.raw, s.fixes, a, m, mask)[1]
         if m == s.orig: return 1.0, True
         t = V._tokens(m)
-        if len(t) == len(s.ot): return sum(x == y for x, y in zip(t, s.ot)) / len(t), False
-        return min(V.similarity(s.orig, m), 0.9999), False
+        q = min(V.similarity(s.orig, m), 0.9999)
+        return max(q, min(sum(x == y for x, y in zip(t, s.ot)) / len(t), 0.9999)) if len(t) == len(s.ot) else q, False
+
+def shorten(head):
+    """`head` with the bodies of ordinary functions left out (a declaration stays), so that the many compiles of a search are quick."""
+    out = []; i = 0
+    for m in re.finditer(r"^[A-Za-z_][^\n;{}=#]*\([^;{}#]*\)[^\n;{}()]*\n?\{[^\n]*\n.*?^\}[ \t]*\n", head, re.M | re.S):
+        t = m.group(); sig = t[:t.index("{")].rstrip()
+        if m.start() < i or re.search(r"\binline\b|\bpragma\b", sig) or "#" in t: continue
+        out.append(head[i:m.start()]); i = m.end()
+        out.append("" if "::" in sig else re.sub(r"//[^\n]*", "", sig) + ";\n")
+    return "".join(out) + head[i:]
+
+def quick_head(t, head, body, tmp):
+    """The shortened head when the function still scores the same after it, else the full one."""
+    h = shorten(head); a, b = t.score_many(head, [body], tmp, 0)[0], t.score_many(h, [body], tmp, 0)[0]
+    return h if a == b else head
 
 def s_f_is_asm(f): return f.endswith((".asm", ".c"))
 
@@ -95,14 +113,14 @@ def solve(f, func, seconds=45, dry=False, quiet=False):
     with tempfile.TemporaryDirectory(prefix="slots_", dir=R / "build/w10", ignore_cleanup_errors=True) as tmp, ThreadPoolExecutor(W) as pool:
         best = t.score(join(lines), tmp, 0); start = best[0]
         if not start: print(f"{func}: does not compile or not found"); return best
-        tried = {tuple(lines)}
+        tried = {tuple(lines)}; head = quick_head(t, s[:a], "\n".join(lines), tmp)
         def batch(cands):
             nonlocal lines, best
             up = False; cands = [c for c in cands if tuple(c) not in tried]
             for q in range(0, len(cands), 24 * W):
                 if best[1] or time.time() - t0 > seconds: break
                 part = cands[q:q + 24 * W]; tried.update(map(tuple, part)); sub = [part[x:x + 24] for x in range(0, len(part), 24)]
-                res = pool.map(lambda kc: t.score_many(s[:a], ["\n".join(c) for c in kc[1]], tmp, kc[0]), enumerate(sub))
+                res = pool.map(lambda kc: t.score_many(head, ["\n".join(c) for c in kc[1]], tmp, kc[0]), enumerate(sub))
                 for cs, rs in zip(sub, res):
                     for c, r in zip(cs, rs):
                         if r > best: best, lines, up = r, c, True

@@ -351,9 +351,9 @@ void transprm_picard_spt(undefined4 list_index, int pad_slot)
   g_transporter_busy_count = (int)g_transporter_busy_count - 1;
   list_node = (void *)lists_nth(DAT_00210a80, list_index);
   crew_entry = *(Menu **)list_node;
-  copied_node = (Menu *)lists_2b8a7((Menu *)lists_find_node(DAT_00210a80, (Object *)crew_entry));
-  DAT_00210aac = lists_2b5a2(DAT_00210aac, copied_node);
-  DAT_00210a80 = (undefined4)((Menu *)lists_find_prev(DAT_00210a80, crew_entry));
+  copied_node = (Menu *)lists_copy_node((Menu *)lists_find_node(DAT_00210a80, (Object *)crew_entry));
+  DAT_00210aac = lists_concat(DAT_00210aac, copied_node);
+  DAT_00210a80 = (undefined4)((Menu *)lists_remove(DAT_00210a80, crew_entry));
   if ((int)g_transporter_busy_count <= (int)g_transporter_dst_btn + 4) {
     g_transporter_dst_btn = (int)g_transporter_busy_count - 5;
   }
@@ -404,9 +404,9 @@ void transprm_6678a(int pad_slot)
       break;
     }
   }
-  copied_node = (Menu *)lists_2b8a7(node);
-  DAT_00210a80 = lists_2b5a2(DAT_00210a80, copied_node);
-  DAT_00210aac = (undefined4)((Menu *)lists_find_prev(DAT_00210aac, crew_entry));
+  copied_node = (Menu *)lists_copy_node(node);
+  DAT_00210a80 = lists_concat(DAT_00210a80, copied_node);
+  DAT_00210aac = (undefined4)((Menu *)lists_remove(DAT_00210aac, crew_entry));
   *(undefined4 *)(&g_pad_slot_84 + pad_slot * 0x20) = 0xffffffff;
   *(undefined4 *)(&g_away_team_slots + pad_slot * 0x20) = 0xffffffff;
   delete *(Sprite **)(&g_pad_slot_88 + pad_slot * 0x20);
@@ -1689,7 +1689,7 @@ void transprm_6955c(void)
     }
   }
   while (sound_is_playing(g_transporter_flag_310)) {
-    sounds_sound_confused();
+    sounds_service();
   }
 }
 
@@ -1854,7 +1854,7 @@ int transporter_room_loop(void)
     tricorder->flags |= 0x20;
   }
   if (g_vmstate->beamWorld == TRANSP_WORLD_NO_TRICORD) {
-    g_vmstate->shipInventory = lists_find_prev(g_vmstate->shipInventory, tricorder);
+    g_vmstate->shipInventory = lists_remove(g_vmstate->shipInventory, tricorder);
   }
   else if (lists_find_node(g_vmstate->shipInventory, tricorder) == 0) {
     g_vmstate->shipInventory = lists_append(g_vmstate->shipInventory, tricorder);
@@ -1897,7 +1897,7 @@ int transporter_room_loop(void)
         newwins_run_window_events(&g_main_window, 0);
         sprite_2769f();
         transprm_6810a(0, 0, 0);
-        sounds_sound_confused();
+        sounds_service();
       }
     }
   }
@@ -1966,8 +1966,8 @@ int transporter_room_loop(void)
     transprm_69673(g_transp_equip_avail);
     /* Preserve the DOS cancellation check before merging the inventories. */
     if ((result_code & 0xff) != 0xff00) {
-      g_vmstate->crewAboard = (void *)lists_2b5a2((void *)g_transp_crew_avail,(void *)g_transp_crew_away);
-      g_vmstate->shipInventory = (void *)lists_2b5a2((void *)g_transp_equip_avail,(void *)g_transp_equip_away);
+      g_vmstate->crewAboard = (void *)lists_concat((void *)g_transp_crew_avail,(void *)g_transp_crew_away);
+      g_vmstate->shipInventory = (void *)lists_concat((void *)g_transp_equip_avail,(void *)g_transp_equip_away);
     }
   }
 
@@ -2109,7 +2109,7 @@ void transprm_sprite_obj(void)
   g_transporter_src_count = 0;
   obj_handle = (Menu *)object_find(0x7002);
   if (lists_find_node(g_transporter_src_list, (Object *)obj_handle) != (int *)0) {
-    g_transporter_src_list = (undefined4)((Menu *)lists_find_prev(g_transporter_src_list, obj_handle));
+    g_transporter_src_list = (undefined4)((Menu *)lists_remove(g_transporter_src_list, obj_handle));
   }
   hide_tricorder = 1;
   phaser_map = loader_load_phaser_map(g_vmstate->beamWorld);
@@ -2125,7 +2125,7 @@ void transprm_sprite_obj(void)
   if (hide_tricorder) {
     tricorder = (Menu *)object_find(0x7003);
     if (lists_find_node(g_transporter_src_list, (Object *)tricorder) != (int *)0) {
-      g_transporter_src_list = (undefined4)((Menu *)lists_find_prev(g_transporter_src_list, tricorder));
+      g_transporter_src_list = (undefined4)((Menu *)lists_remove(g_transporter_src_list, tricorder));
     }
   }
   for (list_node = (Menu *)g_transporter_src_list; list_node != (Menu *)0;

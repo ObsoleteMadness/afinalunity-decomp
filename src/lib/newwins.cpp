@@ -1126,7 +1126,7 @@ dispatch_events:
       sprite_update_all(&g_sprite_list,g_window_sprite_mode);
     }
     newwins_refresh_and_paint(&frame.result);
-    sounds_sound_confused();
+    sounds_service();
   }
 after_left_button:
   if (frame.result >= 0 || frame.result == -3) goto finish_dispatch;
@@ -1145,7 +1145,7 @@ after_left_button:
       sprite_update_all(&g_sprite_list,g_window_sprite_mode);
     }
     newwins_refresh_and_paint(&frame.result);
-    sounds_sound_confused();
+    sounds_service();
   }
 after_right_button:
   if (frame.result >= 0 || frame.result == -3) goto finish_dispatch;
@@ -1206,7 +1206,7 @@ finish_dispatch:
         sprite_2769f();
       }
     }
-    sounds_sound_confused();
+    sounds_service();
   }
   g_window_sprite_mode = frame.saved_sprite_mode;
   return frame.result;
@@ -1655,7 +1655,7 @@ undefined4 newwins_1d575(undefined4 param_1,int param_2,int param_3)
   if (*(int *)(ev + 0x1c) != 0) {
     while (g_dialog_done == 0) {
       mouse_poll(&g_dialog_mouse);
-      sounds_sound_confused();
+      sounds_service();
     }
     g_dialog_done = 0;
   }
@@ -2036,7 +2036,7 @@ undefined4 newwins_dialog_event(undefined4 param_1,char *param_2,int *param_3)
       newwins_1e0f6(*(undefined4 *)(param_2 + 0xc));
       while (g_dialog_done == 0) {
         mouse_poll(&g_dialog_mouse);
-        sounds_sound_confused();
+        sounds_service();
       }
       g_dialog_done = 0;
     }
@@ -2263,7 +2263,7 @@ int * newwins_1e3d0(int *param_1,int param_2,int param_3,char *param_4,int param
     param_1[0x51] = (int)sound_load_sample((char *)(param_6),0,0);
     sounds_play_sample(param_1[0x51],g_sound_volume);
     for (local_84 = 0; local_84 < 100; local_84 = local_84 + 1) {
-      sounds_sound_confused();
+      sounds_service();
       if (sound_is_playing(param_1[0x51])) {
         return param_1;
       }
@@ -2964,7 +2964,7 @@ int * newwins_1ffb2(int *param_1,int param_2,int param_3,char *param_4,int param
     param_1[0x51] = (int)sound_load_sample((char *)(param_7),0,0);
     sounds_play_sample(param_1[0x51],g_sound_volume);
     for (local_94 = 0; local_94 < 100; local_94 = local_94 + 1) {
-      sounds_sound_confused();
+      sounds_service();
       if (sound_is_playing(param_1[0x51])) break;
     }
   }

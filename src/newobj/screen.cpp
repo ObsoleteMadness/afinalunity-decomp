@@ -52,7 +52,7 @@ void object_queue_op(Object *object, int operation);       /**< DOS 0xaa4bf */
 void object_queue_delayed(CTX *ctx, int unknown);          /**< DOS 0xaa8fa */
 void object_unload(Object *object);                        /**< DOS 0xa8ae4 */
 Object *object_find_loaded(int id);                        /**< DOS 0xa9023 */
-void sounds_22ce4(char unknown);
+void sounds_enable_ambient(char unknown);
 void sounds_237a0(int volume);
 void newwins_1bdea(void *window);
 void regions_cannot_load_screen(int world, int screen);    /**< DOS 0x3fbb7 */
@@ -141,7 +141,7 @@ char load_world(int world, char reload)
     }
     if (g_vmstate->world != world || g_world_screens == 0 || reload) {
         if (g_world_screens != 0) {
-            lists_for_each(g_world_screens, (ListRelease)sprite_free);
+            lists_free(g_world_screens, (ListRelease)sprite_free);
         }
         g_world_screens = screen_load_world_tables(world);
         if (g_world_screens == 0) {
@@ -294,12 +294,12 @@ void load_screen(int screen, char reload)
         g_screen_objects = 0;
     }
     object_queue_op(0, 3);
-    lists_for_each(g_vmstate->textLog, (ListRelease)sprite_free);
+    lists_free(g_vmstate->textLog, (ListRelease)sprite_free);
     g_vmstate->textLog = 0;
     if (g_vmstate->world == 0 || g_vmstate->world == 0x5f) {
         while (g_vmstate->lists[L_STUNNED] != 0) {
             object = (Object *)((ListNode *)g_vmstate->lists[L_STUNNED])->data;
-            g_vmstate->lists[L_STUNNED] = lists_find_prev(g_vmstate->lists[L_STUNNED], object);
+            g_vmstate->lists[L_STUNNED] = lists_remove(g_vmstate->lists[L_STUNNED], object);
             object_unload(object);
         }
         g_vmstate->lists[L_STUNNED] = 0;
@@ -327,7 +327,7 @@ void load_screen(int screen, char reload)
             changed_world = 1;
         }
         g_vmstate->flag0 = 0;
-        sounds_22ce4(0);
+        sounds_enable_ambient(0);
         sounds_237a0(0x7fff);
         newwins_1bdea(g_main_window);
         current = 0;
@@ -374,7 +374,7 @@ void load_screen(int screen, char reload)
             screen_place_away_team(g_vmstate->lists[L_STUNNED], current->argument_20, place, 0);
             screen_place_away_team(g_vmstate->lists[L_ORIGINAL_TEAM], current->argument_20, 0, 0);
             if (!reload) {
-                position = lists_2b71a(g_vmstate->awayTeam, g_vmstate->selected);
+                position = lists_index_of(g_vmstate->awayTeam, g_vmstate->selected);
                 if (position < 0) {
                     position = 0;
                 }
@@ -660,7 +660,7 @@ void screen_unload_objects(WorldScreen *entry, int screen)
     object = 0;
     world = 0;
     if (g_vmstate->lists[L_ACTION_SQUARES] != 0) {
-        lists_for_each(g_vmstate->lists[L_ACTION_SQUARES], 0);
+        lists_free(g_vmstate->lists[L_ACTION_SQUARES], 0);
         g_vmstate->lists[L_ACTION_SQUARES] = 0;
     }
     for (i = 0; i < entry->count; i++) {

@@ -856,7 +856,7 @@ void awayteam_3bc19(uint param_1)
 {
   
   if ((param_1 & 1) != 0) {
-    sounds_sound_confused();
+    sounds_service();
     if ((!sounds_22e50()) && (!!(g_ambient_audio_enabled))) {
       awayteam_3bbf3();
     }

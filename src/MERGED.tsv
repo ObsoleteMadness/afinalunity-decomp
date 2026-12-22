@@ -143,25 +143,25 @@ a030b	loader_skip_result_b	newobj/loader.cpp	166178
 a0328	loader_read_object_header	newobj/loader.cpp	166180
 a06b9	loader_load_phaser_file	newobj/loader.cpp	1665e0
 a0a45	loader_load_phaser_map	newobj/loader.cpp	16695c
-2adfc	lists_2adfc	lib/lists.cpp	189288
-2ae75	lists_2ae75	lib/lists.cpp	189314
-2b000	lists_2b000	lib/lists.cpp	189474
+2adfc	lists_free_pools	lib/lists.cpp	189288
+2ae75	lists_add_pool	lib/lists.cpp	189314
+2b000	lists_alloc_node	lib/lists.cpp	189474
 2b0a4	lists_validate_pools	lib/lists.cpp	
-2b1e3	lists_2b1e3	lib/lists.cpp	189550
-2b318	lists_2b318	lib/lists.cpp	18966c
+2b1e3	lists_free_node	lib/lists.cpp	189550
+2b318	lists_compact_pools	lib/lists.cpp	18966c
 2b4c5	lists_push_front	lib/lists.cpp	1897e8
 2b4fa	lists_append	lib/lists.cpp	189830
 2b561	lists_insert_after	lib/lists.cpp	
-2b5a2	lists_2b5a2	lib/lists.cpp	1898b4
-2b5fd	lists_for_each	lib/lists.cpp	1898f8
+2b5a2	lists_concat	lib/lists.cpp	1898b4
+2b5fd	lists_free	lib/lists.cpp	1898f8
 2b68e	lists_nth	lib/lists.cpp	1899b0
-2b6da	lists_2b6da	lib/lists.cpp	1899ec
-2b71a	lists_2b71a	lib/lists.cpp	189a20
-2b76f	lists_find_prev	lib/lists.cpp	189a68
+2b6da	lists_count	lib/lists.cpp	1899ec
+2b71a	lists_index_of	lib/lists.cpp	189a20
+2b76f	lists_remove	lib/lists.cpp	189a68
 2b80e	lists_find_node	lib/lists.cpp	189b20
 2b856	lists_find_matching	lib/lists.cpp	
-2b8a7	lists_2b8a7	lib/lists.cpp	189b58
-2b8eb	lists_2b8eb	lib/lists.cpp	189bac
+2b8a7	lists_copy_node	lib/lists.cpp	189b58
+2b8eb	lists_sort	lib/lists.cpp	189bac
 9e294	loader_compare_results	newobj/loader.cpp	163990
 9e2d1	MajorOrd::loader_read_entry	newobj/loader.cpp	1639c0
 9f02e	loader_read_condition	newobj/loader.cpp	164a68
@@ -563,13 +563,13 @@ afbf4	diff_run_triggers	newobj/diff.cpp
 5060d	astro_at_location	astro/astro.cpp	
 62be4	energize_run_sprite_effect	bridge/energize.cpp	17b63c
 24d94	sprite_24d94	lib/sprite.cpp	19450c
-21c8c	sounds_21c8c	lib/sounds_opt.cpp	100000
+21c8c	sounds_format_of_name	lib/sounds_opt.cpp	100000
 221b8	sound_free_sample	lib/sounds_opt.cpp	100684
 2232c	sounds_2232c	lib/sounds_opt.cpp	1007a0
 22350	sounds_play_sample	lib/sounds_opt.cpp	1007b4
 22474	sounds_tried_stop_null	lib/sounds_opt.cpp	100960
 225b8	sound_is_playing	lib/sounds_opt.cpp	100a80
-226b0	sounds_226b0	lib/sounds_opt.cpp	100b5c
+226b0	sound_set_volume	lib/sounds_opt.cpp	100b5c
 16cec	fvfaudio_16cec	platform/dos/fvfaudio_opt.cpp	
 17110	fvfaudio_17110	platform/dos/fvfaudio_opt.cpp	
 172bc	fvfaudio_172bc	platform/dos/fvfaudio_opt.cpp	
@@ -1051,31 +1051,31 @@ c065c	inverse_build	3d/palette.c
 21b24	resmgr_free_entry_data	lib/resmgr.cpp	
 21b52	resmgr_entry_ptr	lib/resmgr.cpp	
 21bab	sounds_21bab	lib/sounds.cpp	
-21c24	sounds_21c24	lib/sounds_opt.cpp	
-21c58	sounds_21c58	lib/sounds_opt.cpp	
-21cf0	sounds_21cf0	lib/sounds_opt.cpp	
-21ee8	sounds_21ee8	lib/sounds_opt.cpp	
+21c24	sounds_lock_streamer	lib/sounds_opt.cpp	
+21c58	sounds_unlock_streamer	lib/sounds_opt.cpp	
+21cf0	sounds_init	lib/sounds_opt.cpp	
+21ee8	sounds_shutdown	lib/sounds_opt.cpp	
 21f54	sound_load_sample	lib/sounds_opt.cpp	
 2267c	sounds_2267c	lib/sounds_opt.cpp	
 22698	sounds_22698	lib/sounds_opt.cpp	
-22708	sound_play_sample	lib/sounds_opt.cpp	
+22708	sound_open_stream	lib/sounds_opt.cpp	
 22828	sounds_load_ambient_track	lib/sounds_opt.cpp	
-22ce4	sounds_22ce4	lib/sounds_opt.cpp	
+22ce4	sounds_enable_ambient	lib/sounds_opt.cpp	
 22e50	sounds_22e50	lib/sounds_opt.cpp	
 22e70	sounds_fill_playback_buffer	lib/sounds_opt.cpp	
-2322c	sounds_2322c	lib/sounds_opt.cpp	
-234a4	sounds_sound_confused	lib/sounds_opt.cpp	
-235bc	sounds_235bc	lib/sounds_opt.cpp	
-23724	sounds_23724	lib/sounds_opt.cpp	
-23758	sounds_23758	lib/sounds_opt.cpp	
+2322c	sounds_start_stream	lib/sounds_opt.cpp	
+234a4	sounds_service	lib/sounds_opt.cpp	
+235bc	sounds_stream_callback	lib/sounds_opt.cpp	
+23724	sounds_lock_timer	lib/sounds_opt.cpp	
+23758	sounds_unlock_timer	lib/sounds_opt.cpp	
 2378c	sounds_2378c	lib/sounds_opt.cpp	
 2379c	sounds_2379c	lib/sounds_opt.cpp	
 237a0	sounds_237a0	lib/sounds_opt.cpp	
 237d8	sounds_237d8	lib/sounds_opt.cpp	
-2388c	sounds_2388c	lib/sounds_opt.cpp	
+2388c	sounds_fade_step	lib/sounds_opt.cpp	
 23940	sounds_set_channel_mode	lib/sounds_opt.cpp	
-239d8	sounds_239d8	lib/sounds_opt.cpp	
-23b58	sounds_futility_rac	lib/sounds_opt.cpp	
+239d8	sounds_play_sprite_sound	lib/sounds_opt.cpp	
+23b58	sounds_play_cue_blocking	lib/sounds_opt.cpp	
 23bcc	sprite_sprite_lst	lib/sprite.cpp	
 23c9f	sprite_23c9f	lib/sprite.cpp	
 23ce6	sprite_23ce6	lib/sprite.cpp	

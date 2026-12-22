@@ -229,7 +229,7 @@ void damage_shield_holding_at(int engineering_address, int shield_number, int hi
             if (state.play_audio)
               damage_6f793((int)state.damaged_unit);
           }
-          lists_for_each(state.units, 0);
+          lists_free(state.units, 0);
           state.units = 0;
         }
         state.unit_group++;

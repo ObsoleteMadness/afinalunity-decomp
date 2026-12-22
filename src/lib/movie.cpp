@@ -369,7 +369,7 @@ void movie_play(undefined4 filename)
   if (key_read() == 0x1b) {
     return;
   }
-  sounds_22ce4(0);
+  sounds_enable_ambient(0);
   byte mouse_state[48];
   mouse_poll(mouse_state);
   mouse_hide();
@@ -553,7 +553,7 @@ done_blit_setup:
   mouse_state[0] = 1;
   util_27e1f(mouse_state);
   mouse_poll(mouse_state);
-  sounds_22ce4(1);
+  sounds_enable_ambient(1);
 }
 
 /** @brief Static initializer for the full-screen movie window and exit handler.

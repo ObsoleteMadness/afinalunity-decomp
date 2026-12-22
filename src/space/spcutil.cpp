@@ -302,7 +302,7 @@ undefined4 spcutil_827c4(void)
       anim_7865d();
     }
     if (g_reactor_warning_active != 0) {
-      sounds_22ce4(0);
+      sounds_enable_ambient(0);
       return g_space_mode;
     }
   } while( true );

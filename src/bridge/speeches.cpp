@@ -262,7 +262,7 @@ void speeches_66154(void)
       newwins_run_window_events(&g_main_window, 0);
       sprite_2769f();
       transprm_6810a(0, 0, 0);
-      sounds_sound_confused();
+      sounds_service();
     }
     g_transporter_anim_state = 1;
   }
@@ -283,7 +283,7 @@ void speeches_661f2(void)
     newwins_run_window_events(&g_main_window, 0);
     sprite_2769f();
     transprm_6810a(0, 0, 0);
-    sounds_sound_confused();
+    sounds_service();
   }
   g_transporter_anim_state = 3;
 }
@@ -311,9 +311,9 @@ void speeches_662a2(int index, int silent)
       g_transporter_flag_7000 = 1;
     }
   }
-  moved_node = (TransporterListNode *)lists_2b8a7((Menu *)lists_find_node(g_transporter_src_list, (Object *)item));
-  g_transporter_dst_list = (TransporterListNode *)lists_2b5a2(g_transporter_dst_list, (Menu *)moved_node);
-  g_transporter_src_list = (TransporterListNode *)lists_find_prev(g_transporter_src_list, item);
+  moved_node = (TransporterListNode *)lists_copy_node((Menu *)lists_find_node(g_transporter_src_list, (Object *)item));
+  g_transporter_dst_list = (TransporterListNode *)lists_concat(g_transporter_dst_list, (Menu *)moved_node);
+  g_transporter_src_list = (TransporterListNode *)lists_remove(g_transporter_src_list, item);
   if (g_transporter_src_scroll + 4 >= g_transporter_src_count) {
     g_transporter_src_scroll = g_transporter_src_count - 5;
     if (g_transporter_src_scroll < 0) {
@@ -376,9 +376,9 @@ void speeches_66442(int index, int silent)
   if (node->sprite != 0) {
     sprite_24090(node->sprite);
   }
-  moved_node = (TransporterListNode *)lists_2b8a7((Menu *)lists_find_node(g_transporter_dst_list, (Object *)item));
-  g_transporter_src_list = (TransporterListNode *)lists_2b5a2(g_transporter_src_list, (Menu *)moved_node);
-  g_transporter_dst_list = (TransporterListNode *)lists_find_prev(g_transporter_dst_list, item);
+  moved_node = (TransporterListNode *)lists_copy_node((Menu *)lists_find_node(g_transporter_dst_list, (Object *)item));
+  g_transporter_src_list = (TransporterListNode *)lists_concat(g_transporter_src_list, (Menu *)moved_node);
+  g_transporter_dst_list = (TransporterListNode *)lists_remove(g_transporter_dst_list, item);
   *(unsigned char *)(g_transporter_panel + 0x14) |= 2;
   transprm_redraw_destination_slots();
 }

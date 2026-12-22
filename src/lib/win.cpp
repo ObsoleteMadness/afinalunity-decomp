@@ -307,13 +307,13 @@ void mono_debug_shutdown(void)
         local_14 = (undefined4 *)local_14[2]) {
       win_2c033(*local_14);
     }
-    lists_for_each(*(Menu **)&g_WinSCREEN_20fc58->field_0x4,0);
+    lists_free(*(Menu **)&g_WinSCREEN_20fc58->field_0x4,0);
     *(undefined4 *)&g_WinSCREEN_20fc58->field_0x4 = 0;
     for (local_14 = *(undefined4 **)g_WinSCREEN_20fc58; local_14 != (undefined4 *)0x0;
         local_14 = (undefined4 *)local_14[2]) {
       win_2cb56((WinWINDOW *)*local_14);
     }
-    lists_for_each(*(Menu **)g_WinSCREEN_20fc58,0);
+    lists_free(*(Menu **)g_WinSCREEN_20fc58,0);
     for (local_14 = (undefined4 *)(g_mono_menu_list); local_14 != (undefined4 *)0x0;
         local_14 = (undefined4 *)local_14[2]) {
       win_2ef65(*local_14,0);
@@ -735,9 +735,9 @@ void win_2cb56(WinWINDOW *self)
     (*(undefined2 *)((char *)&uVar1 + 2)) = local_14->field2_0x2;
     win_sprite_free_wrapper(uVar1);
   }
-  lists_for_each(self->field42_0x54,0);
+  lists_free(self->field42_0x54,0);
   self->field42_0x54 = (Menu *)0x0;
-  *(int **)g_WinSCREEN_20fc58 = lists_find_prev(*(Menu **)g_WinSCREEN_20fc58,(Menu *)self);
+  *(int **)g_WinSCREEN_20fc58 = lists_remove(*(Menu **)g_WinSCREEN_20fc58,(Menu *)self);
   sprite_free(self,"..\\lib\\win.cpp",0x476);
   return;
 }
@@ -768,7 +768,7 @@ void win_2cc33(WinWINDOW *self)
 {
   
   if (*(int *)g_WinSCREEN_20fc58 != 0) {
-    *(int **)g_WinSCREEN_20fc58 = lists_find_prev(*(Menu **)g_WinSCREEN_20fc58,(Menu *)self);
+    *(int **)g_WinSCREEN_20fc58 = lists_remove(*(Menu **)g_WinSCREEN_20fc58,(Menu *)self);
     *(undefined4 **)g_WinSCREEN_20fc58 = lists_append(*(Menu **)g_WinSCREEN_20fc58,self);
     mono_redraw_all();
   }
@@ -783,7 +783,7 @@ void win_2cc8a(void)
   Menu *pMVar1;
   
   pMVar1 = (Menu *)**(undefined4 **)g_WinSCREEN_20fc58;
-  *(int **)g_WinSCREEN_20fc58 = (int *)(Menu::lists_find_prev(*(Menu **)g_WinSCREEN_20fc58,pMVar1));
+  *(int **)g_WinSCREEN_20fc58 = (int *)(Menu::lists_remove(*(Menu **)g_WinSCREEN_20fc58,pMVar1));
   *(undefined4 **)g_WinSCREEN_20fc58 = (undefined4 *)(Menu::lists_append(*(Menu **)g_WinSCREEN_20fc58,pMVar1));
   mono_redraw_all();
   return;
@@ -1047,7 +1047,7 @@ void win_2d5c5(WinWINDOW *self)
 {
   
   if (*(int *)g_WinSCREEN_20fc58 != 0) {
-    *(int **)g_WinSCREEN_20fc58 = lists_find_prev(*(Menu **)g_WinSCREEN_20fc58,(Menu *)self);
+    *(int **)g_WinSCREEN_20fc58 = lists_remove(*(Menu **)g_WinSCREEN_20fc58,(Menu *)self);
     *(int **)g_WinSCREEN_20fc58 = lists_push_front(*(Menu **)g_WinSCREEN_20fc58,self);
     mono_redraw_all();
   }
@@ -1873,13 +1873,13 @@ void win_2ef65(Menu *param_1,int param_2)
 {
   
   if (param_2 != 0) {
-    *(int **)(param_2 + 0x1c) = lists_find_prev(*(Menu **)(param_2 + 0x1c),param_1);
+    *(int **)(param_2 + 0x1c) = lists_remove(*(Menu **)(param_2 + 0x1c),param_1);
   }
   else {
     if (lists_find_node(g_mono_menu_list,(Object *)param_1) != (int *)0x0) {
-      lists_for_each((Menu *)param_1->field12_0x1c,win_2efe3);
+      lists_free((Menu *)param_1->field12_0x1c,win_2efe3);
       param_1->field12_0x1c = (undefined *)0x0;
-      g_mono_menu_list = (undefined4)((Menu *)lists_find_prev(g_mono_menu_list,param_1));
+      g_mono_menu_list = (undefined4)((Menu *)lists_remove(g_mono_menu_list,param_1));
     }
   }
   return;
@@ -1892,7 +1892,7 @@ void win_2efe3(int param_1)
 {
   *(undefined4 *)(param_1 + 0x18) = 0;
   if (*(int *)(param_1 + 0x1c) != 0) {
-    lists_for_each(*(Menu **)(param_1 + 0x1c),win_2efe3);
+    lists_free(*(Menu **)(param_1 + 0x1c),win_2efe3);
   }
   *(undefined4 *)(param_1 + 0x1c) = 0;
   sprite_free(param_1,"..\\lib\\win.cpp",0x98e);

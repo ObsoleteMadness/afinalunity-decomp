@@ -45,8 +45,8 @@ int   sprite_275d0(void *sprite);
 void  sprite_2769f();
 void  sprite_update_all(void *table, int mode);
 int   sttng_142c8(void *sprite);                                     /**< DOS 0x142c8: the sprite's state flags */
-void  sounds_226b0(int channel, int pan);                            /**< DOS 0x226b0: sets the stereo pan of the next voice [inf] */
-void *sound_play_sample(int id, char *name, char loop, int pan, int volume);   /**< DOS 0x22708 */
+void  sound_set_volume(int channel, int pan);                            /**< DOS 0x226b0: sets the stereo pan of the next voice [inf] */
+void *sound_open_stream(int id, char *name, char loop, int pan, int volume);   /**< DOS 0x22708 */
 char  sound_is_playing(void *sample);                                /**< DOS 0x225b8 */
 void  sound_free_sample(void *sample);                               /**< DOS 0x221b8 */
 int   key_read();                                                    /**< DOS 0x283d0 */
@@ -436,7 +436,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
     }
     if (*texts[choice]) {
         if (speaker_object != 0)
-            sounds_226b0(0, (speaker_object->x - 0x140) * 0x4c + 0x8000);
+            sound_set_volume(0, (speaker_object->x - 0x140) * 0x4c + 0x8000);
         newwins_run_window_events(g_main_window, 8);
         SpeechWindow *bubble = new (CONVERSE_FILE, 0x17e) SpeechWindow(0x140, 200, texts[choice], speaker,
             talk_b04fb(0, speaker, voice_group, voice_subgroup, voice_id), g_talk_animation, g_idle_animation);
@@ -519,7 +519,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
                     }
                 }
                 if (responder != 0)
-                    sounds_226b0(0, (responder->x - 0x140) * 0x4c + 0x8000);
+                    sound_set_volume(0, (responder->x - 0x140) * 0x4c + 0x8000);
                 newwins_run_window_events(g_main_window, 8);
                 SpeechWindow *bubble = new (CONVERSE_FILE, 0x1fa) SpeechWindow(0x140, 200, reply, who,
                     talk_b04fb(0, who, text->voice.group, text->voice.subgroup, text->voice.id), talk, idle);
@@ -896,7 +896,7 @@ void converse_replay_close()
         *header = g_replay_used;
         while ((node = lists_nth(g_replay_list, 9)) != 0) {
             oldest = node->data;
-            g_replay_list = lists_find_prev(g_replay_list, oldest);
+            g_replay_list = lists_remove(g_replay_list, oldest);
             sprite_free(oldest, CONVERSE_FILE, 0x3ef);
         }
         g_replay_list = lists_push_front(g_replay_list, g_replay_record);
@@ -1031,7 +1031,7 @@ Conversation *converse_run(int world, int conversation, int situation, int speak
 void converse_replay_free_all()
 {
     converse_replay_close();
-    lists_for_each(g_replay_list, (ListRelease)sprite_free);
+    lists_free(g_replay_list, (ListRelease)sprite_free);
     g_replay_list = 0;
     *g_last_voices[0] = 0;
     *g_last_voices[1] = 0;
@@ -1048,7 +1048,7 @@ void converse_replay_last_voices()
     for (i = 2; i >= 0; i -= 1) {
         if (*g_last_voices[i]) {
             if (resmgr_215b4(g_last_voices[i])) {
-                sample = sound_play_sample(0, g_last_voices[i], 0, 0, g_sound_volume);
+                sample = sound_open_stream(0, g_last_voices[i], 0, 0, g_sound_volume);
                 if (sample != 0) {
                     do {
                         if (!sound_is_playing(sample))
@@ -1227,7 +1227,7 @@ int saveio_conversations(FILE *file, int mode)
             for (i = 0; i < g_situation_count; ++i)
                 g_situations[i].states = g_response_states + g_situations[i].state_offset;
         }
-        lists_for_each(g_replay_list, (ListRelease)sprite_free);
+        lists_free(g_replay_list, (ListRelease)sprite_free);
         g_replay_list = 0;
         fread(&i, 4, 1, file);
         while (i--) {
@@ -1255,7 +1255,7 @@ int saveio_conversations(FILE *file, int mode)
         fwrite(g_conversations, g_conversation_count, sizeof(Conversation), file);
         fwrite(g_situations, g_situation_count, sizeof(ConvSituation), file);
         fwrite(g_response_states, g_state_count, 1, file);
-        i = lists_2b6da(g_replay_list);
+        i = lists_count(g_replay_list);
         fwrite(&i, 4, 1, file);
         for (node = (ListNode *)g_replay_list; node != 0; node = node->next) {
             int length;

@@ -81,7 +81,7 @@ def lift(c, va, regs=False):
         if x.id and x.mnemonic[0] == "j" and x.operands and x.operands[0].type == X.X86_OP_IMM: labels.add(x.operands[0].imm & 0xffffffff)
     for L in tables.values(): labels.update(L)
     r = {k: k for k in ("eax", "ebx", "ecx", "edx", "esi", "edi")}; r.update(ebp="ebp", esp="esp")
-    out = []; stack = []; fp = []; cmpv = None; pend = [None]; frame = [0]
+    out = []; stack = []; fp = []; cmpv = None; pend = [None]; frame = [0]; tmpn = [0]; nsave = [0]
     P = lambda e: e if re.fullmatch(r"[\w.\"\\:]+|\w+\(.*\)|\*?\(.*\)", e) and e.count("(") <= 1 else f"({e})"
     def flush():
         if pend[0]: out.append("  " + pend[0] + ";"); pend[0] = None
@@ -92,6 +92,10 @@ def lift(c, va, regs=False):
     def addr(x, m):
         d = m.disp & 0xffffffff
         parts = []
+        if m.base and x.reg_name(m.base) == "esp" and not ebpframe and not m.index:
+            o = d - 4 * len(stack) - frame[0] - 4 * npush - 4
+            if o >= 0: return f"a{o // 4 + 1}" + (f"+{o % 4}" if o % 4 else ""), True
+            return f"s{d - 4 * len(stack):x}", True
         if m.base:
             b = x.reg_name(m.base)
             if b == "ebp" and ebpframe and not m.index:
@@ -156,12 +160,13 @@ def lift(c, va, regs=False):
         m = x.mnemonic; ops = x.operands
         try:
             if m == "push":
-                if x.address < va + 6 and ops[0].type == X.X86_OP_REG: continue
+                if x.address < va + 6 and ops[0].type == X.X86_OP_REG and (ebpframe or x in code[:npush]): continue
                 stack.append(val(x, ops[0]))
             elif m == "pop":
                 rn = x.reg_name(ops[0].reg)
-                if stack: r[rn] = stack.pop()
+                if stack and ebpframe: r[rn] = stack.pop()
             elif m in ("ret", "leave", "nop", "cld", "wait", "fwait") : 
+                if m == "ret" and not ebpframe: stack.clear()
                 if m == "ret": flush(); out.append(f"  ret  /* eax={r['eax'][:70]} */")
             elif m == "mov" and x.op_str in ("ebp, esp", "esp, ebp"): pass
             elif m in ("mov", "movzx", "movsx"):
@@ -235,7 +240,10 @@ def lift(c, va, regs=False):
                     j += 1
                 args = [use(q) for q in reversed(stack[len(stack) - n:])] if n else []
                 if pend[0]: flush()
-                e = f"{f}({', '.join(args)})"; r["eax"] = e; pend[0] = e; r["edx"] = "edx?"; r["ecx"] = "ecx?"
+                e = f"{f}({', '.join(args)})"
+                if ebpframe: r["eax"] = e; pend[0] = e
+                else: tmpn[0] += 1; r["eax"] = f"t{tmpn[0]}"; out.append(f"  t{tmpn[0]} = {e};")   # optimised code keeps results in registers
+                r["edx"] = "edx?"; r["ecx"] = "ecx?"
             elif m[0] == "j":
                 t = ops[0]
                 if m == "jmp":

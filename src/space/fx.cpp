@@ -908,7 +908,7 @@ void fx_ship_destroyed(int ship)
         mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\fx.cpp",0x2d7);
         sttng_fatal_error(0,"No material.",config_error_exit_code());
       }
-      effect->spin[piece][0] = -0x564 + util_random_below(0xa80);
+      effect->spin[piece][0] = util_random_below(0xa80) + -0x564;
       effect->spin[piece][1] = util_random_below(0xa80) - 0x564;
       effect->spin[piece][2] = util_random_below(0xa80) - 0x564;
       effect->rotations[piece][0] = *(undefined4 *)(ship + 0x150);
@@ -1030,8 +1030,8 @@ update_effect:
           runtime_bb504(&effect->parts[piece]);
         }
         if (effect->billboards[piece]->visible) {
-          if (effect->billboards[piece]->animation) {
-            if (!texture_cannot_play_null(effect->billboards[piece]->animation)) {
+          if (!effect->billboards[piece]->animation) continue;
+          { if (!texture_cannot_play_null(effect->billboards[piece]->animation)) {
               texture_tried_free_null(effect->billboards[piece]->animation);
               effect->billboards[piece]->animation = 0;
             }

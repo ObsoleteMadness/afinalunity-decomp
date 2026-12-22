@@ -14,6 +14,7 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+#include "space_env.h"
 #include "math3d.h"
 #include "tactics.h"
 
@@ -186,13 +187,13 @@ struct StatusGauge {
 };
 
 /** The combat panel's items and gauges, in the space environment. */
-struct CombatPanel {
+struct GaugePanel {
   char pad[0x84];
   PanelItem *items;      /**< +0x84 */
   StatusGauge *gauges;   /**< +0x88 */
 };
 
-extern CombatPanel *g_combat_panel;       /**< DOS 0x1896a4: g_space_env */
+extern GaugePanel *g_combat_panel;       /**< DOS 0x1896a4: g_space_env */
 
 /** One background star (12 bytes): colour and its position on the 1920 x 1920 sky (wrapped to +-960). */
 struct Star {
@@ -1234,185 +1235,180 @@ bool weapons_launcher_can_fire(int ship, int launcher)
   return launcher == side;
 }
 
-void weapons_engaging_auto_defenses(int param_1)
-
+void weapons_engaging_auto_defenses(int ship)
 {
-  byte *pbVar1;
-  uint uVar4;
-  float local_68 [3];
-  float local_5c;
-  uint local_58;
-  uint local_54;
-  uint local_50;
-  undefined4 local_4c;
-  uint local_48;
-  uint local_44;
-  float local_40;
-  uint local_3c;
-  int local_38;
-  undefined4 *local_34;
-  float local_30;
-  uint local_2c;
-  undefined4 local_28;
-  undefined4 local_24;
-  int local_20;
-  float local_1c;
-  int local_18;
-  signed char local_14;
-  
-  local_38 = 0;
-  local_34 = (undefined4 *)0x0;
-  local_14 = '\0';
-  if (((((param_1 != 0) && (*(int *)(param_1 + 0x548) != 0)) && (*(int *)(*(int *)(param_1 + 0x548) + 0x24) == 0)) && ((!(texture_8ac6f(*(undefined4 *)(param_1 + 0x548))) && (*(int *)(param_1 + 0x110) != 0x4000))))) {
-    local_3c = (uint)((*(unsigned *)(param_1 + 0x29) & 2) == 0);
-    if ((local_3c == 0 && (*(int *)(param_1 + 0x594) == 0))) {
-      local_18 = 0;
-      if (*(int *)(param_1 + 0x15) >> 0x18 == 2) {
-        local_18 = 1;
-        if (*(int *)(*(int *)(param_1 + 0x548) + 0x15) >> 0x18 == 6) {
-          if (*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x7c4) == 0) {
-            *(uint *)(*(int *)&g_Combat_211380->field_0xc + 0x7c4) = g_game_clock + util_random_below(0x369) + 0x5af;
-          }
-          weapons_engaging_auto_defenses(*(undefined4 *)(*(int *)&g_Combat_211380->field_0xc + 0x548));
+  int panel;
+  int *launcher;
+  char missed;
+  int i;
+  int target_heading;
+  int target_pitch;
+  int hit_chance;
+  float distance;
+  float target_radius;
+  int by_player;
+
+  panel = 0;
+  launcher = 0;
+  missed = 0;
+  if (ship == 0 || *(int *)(ship + 0x548) == 0) {
+    return;
+  }
+  if (*(int *)(*(int *)(ship + 0x548) + 0x24) != 0) {
+    return;
+  }
+  if (texture_8ac6f(*(undefined4 *)(ship + 0x548)) || *(int *)(ship + 0x110) == 0x4000) {
+    return;
+  }
+  if ((!(bool)(*(int *)(ship + 0x29) & 2)) ? 1 : 0) {
+    return;
+  }
+  if (*(int *)(ship + 0x594) != 0) {
+    return;
+  }
+  by_player = 0;
+  if (*(int *)(ship + 0x15) >> 0x18 == 2) {
+    by_player = 1;
+    if (*(int *)(*(int *)(ship + 0x548) + 0x15) >> 0x18 == 6) {
+      if (*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x7c4) == 0) {
+        *(int *)(*(int *)&g_Combat_211380->field_0xc + 0x7c4) = *(int *)&g_game_clock + (util_random_below(0x369) + 0x5af);
+      }
+      weapons_engaging_auto_defenses(*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x548));
+    }
+  }
+  else {
+    if (*(int *)(ship + 0x15) >> 0x18 == 6) {
+      scanner_92bc8(*(undefined4 *)(ship + 0x1c),"Engaging auto-defenses.");
+    }
+    if (*(char *)(g_space_env_ptr + 0x75) != '\0' && (g_space_fx_mode != 4 || (int)g_space_anim_a == 0)) {
+      g_space_anim_a = 1;
+      anim_794f3(g_space_anim_a);
+      anim_79164();
+      panel = *(int *)(*(int *)(g_space_env_ptr + 0x28) + 0xe3c);
+      *(int *)(panel + 4) = 100;
+      panel = *(int *)(*(int *)(g_space_env_ptr + 0x28) + 0xe90);
+      *(int *)(panel + 4) = 100;
+      if (g_space_fx_mode != 4) {
+        fx_7a2cc(4);
+      }
+    }
+  }
+  hit_chance = texture_hit_chance(ship);
+  target_heading = *(int *)(*(int *)(ship + 0x548) + 0x150);
+  target_pitch = *(int *)(*(int *)(ship + 0x548) + 0x154);
+  *(int *)&target_radius = *(int *)(*(int *)(ship + 0x548) + 0x2c);
+  if (g_ai_active == 0) {
+    anim_785e7();
+  }
+  distance = runtime_b81ec((float *)(ship + 300),(float *)(*(int *)(ship + 0x548) + 300));
+  if (distance > 11250.0f) {
+    if (by_player != 0) {
+      sound_cue_play(0x28,0);
+    }
+    if (*(int *)(ship + 0x15) >> 0x18 != 6) {
+      return;
+    }
+  }
+  for (i = 0; i < *(uint *)(ship + 0x590); i++) {
+    if (by_player != 0) {
+      panel = *(int *)(g_space_env_ptr + 0x88) + i * 0x30;
+    }
+    launcher = (int *)(ship + 0x59c + i * 0x3c);
+    if (launcher[0xe] == 0) {
+      launcher[0xd] = *(int *)&g_game_clock;
+      if (launcher[1] != 0) {
+        if (*(int *)launcher[1] > 0 && *(int *)(launcher[1] + 4) > 0 && weapons_launcher_can_fire(ship,i)) {
+          launcher[0xe] = 1;
         }
+      }
+      else if (weapons_launcher_can_fire(ship,i) && launcher[3] != 0 && *(int *)(launcher[3] + 0x30) > 0x19) {
+        launcher[0xe] = 1;
+      }
+      if (launcher[0xe] != 0) {
+        if (by_player != 0) {
+          launcher[0xb] = *(int *)(panel + 4);
+        }
+        else {
+          launcher[0xc] = *(int *)&g_game_clock + 0x369 + util_random_below(g_difficulty * 0x246);
+        }
+        launcher[2] = (int)texture_could_create_animtexture(*(int **)(ship + 0x598),"Fp->txtr");
+        if (launcher[2] != 0) {
+          texture_8927c(launcher[0],launcher[2],"PHASER1.LBM");
+        }
+        *(int *)(ship + 0x594) += 1;
+        if ((int)util_random_below(100) >= hit_chance) {
+          int yaw;
+          int pitch;
+          int swap;
+
+          missed = 1;
+          *(char *)(launcher + 7) = 1;
+          yaw = 0x564 - util_random_below(0xa80);
+          pitch = 0x2b2 - util_random_below(0x564);
+          yaw &= 0x3fff;
+          pitch &= 0x3fff;
+          runtime_b8190((float *)(launcher + 8),target_radius * 0.75,yaw,pitch);
+          swap = launcher[9];
+          *(float *)&launcher[9] = -*(float *)&launcher[10];
+          launcher[10] = swap;
+          launcher[0xc] = *(int *)&g_game_clock + 0x123;
+        }
+        else {
+          *(char *)(launcher + 7) = 0;
+        }
+      }
+    }
+  }
+  if (missed && by_player != 0) {
+    audio_7515c(0x1c,0x91,0);
+  }
+  if (*(int *)(ship + 0x594) != 0) {
+    if ((!(bool)(*(int *)(ship + 0x28) & 4)) ? 1 : 0) {
+      if (by_player != 0) {
+        ai_770b2(ship,2);
+        ai_770b2(*(undefined4 *)(ship + 0x548),2);
       }
       else {
-        if (*(int *)(param_1 + 0x15) >> 0x18 == 6) {
-          scanner_92bc8(*(undefined4 *)(param_1 + 0x1c),"Engaging auto-defenses.");
-        }
-        if ((*(signed char *)(g_space_env_ptr + 0x75) != (signed char)'\0') && ((g_space_fx_mode != 4 || (!(g_space_anim_a))))) {
-          g_space_anim_a = '\x01';
-          anim_794f3(1);
-          anim_79164();
-          *(undefined4 *)(*(int *)(*(int *)(g_space_env_ptr + 0x28) + 0xe3c) + 4) = 100;
-          local_38 = *(int *)(*(int *)(g_space_env_ptr + 0x28) + 0xe90);
-          *(undefined4 *)(local_38 + 4) = 100;
-          if (g_space_fx_mode != 4) {
-            fx_7a2cc(4);
-          }
-        }
+        ai_770b2(ship,3);
+        ai_770b2(*(undefined4 *)(ship + 0x548),3);
       }
-      local_20 = texture_hit_chance(param_1);
-      local_28 = *(undefined4 *)(*(int *)(param_1 + 0x548) + 0x150);
-      local_24 = *(undefined4 *)(*(int *)(param_1 + 0x548) + 0x154);
-      local_1c = *(float *)(*(int *)(param_1 + 0x548) + 0x2c);
-      if (g_ai_active == 0) {
-        anim_785e7();
+      *(byte *)(ship + 0x28) |= 4;
+    }
+    *(int *)(*(int *)(ship + 0x564) + 0xc0) = 1;
+    *(int *)(*(int *)(*(int *)(ship + 0x548) + 0x564) + 0xc0) = 2;
+    if (((bool)(*(int *)(ship + 0x2b) & 8)) ? 1 : 0) {
+      *(byte *)(ship + 0x2b) &= 0xf7;
+    }
+    if ((!(bool)(*(int *)(*(int *)(ship + 0x548) + 0x28) & 1)) ? 1 : 0) {
+      *(byte *)(*(int *)(ship + 0x548) + 0x28) |= 2;
+      *(byte *)(*(int *)(ship + 0x548) + 0x28) |= 1;
+    }
+    else {
+      *(byte *)(*(int *)(ship + 0x548) + 0x28) &= 0xfd;
+    }
+    if (by_player != 0) {
+      sound_cue_play(0x1e,0);
+    }
+    else {
+      sound_cue_play(0x1a,0);
+    }
+    if (*(int *)(ship + 0x120) != 0) {
+      float volume = *(int *)&g_sound_volume;
+      float camera[3];
+      float range;
+
+      runtime_b968c(camera);
+      range = runtime_b81ec((float *)(ship + 300),camera);
+      if (range > 8500.0) {
+        volume = 0.0f;
       }
-      local_40 = runtime_b81ec((float *)(param_1 + 300),(float *)(*(int *)(param_1 + 0x548) + 300));
-      local_30 = local_40;
-      if ((*(float *)&g_autodefense_min_distance) < local_40) {
-        if (local_18 != 0) {
-          sound_cue_play(0x28,0);
-        }
-        if (*(int *)(param_1 + 0x15) >> 0x18 != 6) {
-          return;
-        }
+      else {
+        volume = *(int *)&g_sound_volume * ((8500.0 - range) / 8500.0);
       }
-      for (local_2c = 0; local_2c < *(uint *)(param_1 + 0x590); local_2c++) {
-        if (local_18 != 0) {
-          local_38 = *(int *)(g_space_env_ptr + 0x88) + local_2c * 0x30;
-        }
-        local_34 = (undefined4 *)(param_1 + 0x59c + local_2c * 0x3c);
-        if (local_34[0xe] == 0) {
-          local_34[0xd] = g_game_clock;
-          if (local_34[1] == 0) {
-            if (((weapons_launcher_can_fire(param_1,local_2c)) && (local_34[3] != 0)) && (0x19 < *(int *)(local_34[3] + 0x30))) {
-              local_34[0xe] = 1;
-            }
-          }
-          else if (((0 < *(int *)local_34[1]) && (0 < *(int *)(local_34[1] + 4))) && (weapons_launcher_can_fire(param_1,local_2c))) {
-            local_34[0xe] = 1;
-          }
-          if (local_34[0xe] != 0) {
-            if (local_18 != 0) {
-              local_34[0xb] = *(undefined4 *)(local_38 + 4);
-            }
-            else {
-              local_34[0xc] = (g_game_clock + 0x369) + util_random_below(g_difficulty * 0x246);
-            }
-            local_34[2] = (undefined4)(texture_could_create_animtexture(*(int **)(param_1 + 0x598),0xfbd12));
-            if (local_34[2] != 0) {
-              texture_8927c(*local_34,local_34[2],"PHASER1.LBM");
-            }
-            *(int *)(param_1 + 0x594) = *(int *)(param_1 + 0x594) + 1;
-            if ((int)util_random_below(100) >= local_20) {
-              local_14 = '\x01';
-              *(undefined1 *)(local_34 + 7) = 1;
-              local_44 = util_random_below(0xa80);
-              local_44 = 0x564 - local_44;
-              uVar4 = util_random_below(0x564);
-              local_44 = local_44 & 0x3fff;
-              local_48 = 0x2b2 - uVar4 & 0x3fff;
-              runtime_b8190((float *)(local_34 + 8),local_1c * (float)(*(double *)&g_autodefense_scale),local_44,local_48);
-              local_4c = local_34[9];
-              local_34[9] = -(float)local_34[10];
-              local_34[10] = local_4c;
-              local_34[0xc] = g_game_clock + 0x123;
-            }
-            else {
-              *(undefined1 *)(local_34 + 7) = 0;
-            }
-          }
-        }
-      }
-      if ((!!(local_14)) && (local_18 != 0)) {
-        audio_7515c(0x1c,0x91,0);
-      }
-      if (*(int *)(param_1 + 0x594) != 0) {
-        local_50 = (uint)((*(unsigned *)(param_1 + 0x28) & 4) == 0);
-        if (local_50 != 0) {
-          if (local_18 != 0) {
-            ai_770b2(param_1,2);
-            ai_770b2(*(undefined4 *)(param_1 + 0x548),2);
-          }
-          else {
-            ai_770b2(param_1,3);
-            ai_770b2(*(undefined4 *)(param_1 + 0x548),3);
-          }
-          *(byte *)(param_1 + 0x28) |= 4;
-        }
-        *(undefined4 *)(*(int *)(param_1 + 0x564) + 0xc0) = 1;
-        *(undefined4 *)(*(int *)(*(int *)(param_1 + 0x548) + 0x564) + 0xc0) = 2;
-        local_54 = (uint)((*(unsigned *)(param_1 + 0x2b) & 8) != 0);
-        if (local_54 != 0) {
-          *(byte *)(param_1 + 0x2b) &= 0xf7;
-        }
-        local_58 = (uint)((*(unsigned *)(*(int *)(param_1 + 0x548) + 0x28) & 1) == 0);
-        if (local_58 != 0) {
-          pbVar1 = (byte *)(*(int *)(param_1 + 0x548) + 0x28);
-          *pbVar1 = *pbVar1 | 2;
-          pbVar1 = (byte *)(*(int *)(param_1 + 0x548) + 0x28);
-          *pbVar1 = *pbVar1 | 1;
-        }
-        else {
-          pbVar1 = (byte *)(*(int *)(param_1 + 0x548) + 0x28);
-          *pbVar1 = *pbVar1 & 0xfd;
-        }
-        if (local_18 != 0) {
-          sound_cue_play(0x1e,0);
-        }
-        else {
-          sound_cue_play(0x1a,0);
-        }
-        if (*(int *)(param_1 + 0x120) != 0) {
-          local_5c = (float)g_sound_volume;
-          runtime_b968c(local_68);
-          local_40 = runtime_b81ec((float *)(param_1 + 300),local_68);
-          if (local_40 > (float)(*(double *)&g_autodefense_max_distance)) {
-            local_5c = 0.0;
-          }
-          else {
-            local_5c = (float)g_sound_volume * (((float)(*(double *)&g_autodefense_audio_range) - local_40) / (float)(*(double *)&g_autodefense_audio_range));
-          }
-          local_40 = (float)(int)ROUND(__CHP(g_x87_lost));
-          units_control_audio(*(char **)(param_1 + 0x120),1,8,0,local_40);
-        }
-        camera_try_increasing_camera(param_1,0,*(uint *)(param_1 + 200) | 0x4000);
-      }
-      }
+      units_control_audio(*(char **)(ship + 0x120),1,8,0,(int)volume);
+    }
+    camera_try_increasing_camera(ship,0,*(uint *)(ship + 200) | 0x4000);
   }
-  return;
 }
 
 /** @brief (not yet identified)
@@ -1613,128 +1609,165 @@ void weapons_88250(int param_1,undefined4 param_2,int param_3)
   return;
 }
 
-undefined1 weapons_could_load_phaser(int param_1,undefined4 param_2)
+/** One engineering unit of the ship's list, as far as the weapons use it. */
+struct UnitRecord9c { byte unknown_00[0x9c]; };
+/** The 3D object drawn for a beam (0x7c bytes). */
+struct PhaserObject { byte unknown_00[0x18]; undefined4 *node; byte unknown_1c[0x60]; };
+/** A ship's beam weapon as it is loaded (same record as BeamSlot). */
+struct PhaserSlot {
+  PhaserObject *object;
+  PanelGauge *gauge;             /**< +0x04: charge gauge, player's ship only */
+  int effect;                    /**< +0x08 */
+  UnitRecord9c *unit;            /**< +0x0c */
+  Vec3 origin;                   /**< +0x10 */
+  byte unknown_1c[0x20];
+};
+/** The weapon part of a combat ship (offsets from the ship record). [asm] weapons_could_load_phaser */
+struct CombatShipWeapons {
+  byte unknown_000[0x564];
+  char *body;                    /**< +0x564: owner; its +0x20 is the engineering unit list */
+  byte unknown_568[4];
+  Vec3 hardpoints[3];            /**< +0x56c: where the beams end up on the hull */
+  unsigned beam_count;           /**< +0x590 */
+  int beams_firing;              /**< +0x594 */
+  T3DANIM *beam_texture;         /**< +0x598 */
+  PhaserSlot beams[1];           /**< +0x59c: beam_count entries */
+};
 
+/** Load a ship's phasers: copy the hardpoints and beam origins of its type, then make a 3D object for every beam,
+ *  bind it to its engineering unit (and gauge for the player's ship), and load the beam animation `anim_name`.
+ *  @return 1, or 0 for an unknown ship type. @note [asm] DOS VA 0x882a1, 1273 bytes. */
+undefined1 weapons_could_load_phaser(int param_1,undefined4 anim_name)
 {
-  T3DANIM *pTVar5;
-  uint uVar6;
-  undefined4 *puVar4;
-  undefined4 *puVar3;
-  undefined *local_2c;
-  void *pvVar1;
-  uint local_24;
-  uint local_20;
-  int local_1c;
-  undefined *local_28;
+  undefined4 *node;
+  undefined4 *model;
+  Vec3 *hardpoints;
+  Vec3 *origins;
+  unsigned hardpoint_count;
+  unsigned beam_count;
 
-  switch (*(undefined1 *)(param_1 + 0x18)) {
+  hardpoints = 0;
+  char *unit;
+  unsigned i;
+
+  origins = 0;
+  hardpoint_count = 0;
+  beam_count = 0;
+  switch (*(byte *)(param_1 + 0x18)) {
     case 0:
-      local_2c = &g_phaser_bank_a_primary;
-      local_28 = &g_phaser_bank_a_secondary;
-      local_20 = 2;
+      hardpoints = (Vec3 *)&g_phaser_bank_a_primary;
+      hardpoint_count = 2;
+      origins = (Vec3 *)&g_phaser_bank_a_secondary;
+      beam_count = 2;
       break;
     case 1:
-      local_2c = &g_phaser_bank_b_primary;
-      local_28 = &g_phaser_bank_b_secondary;
-      local_20 = 2;
+      hardpoints = (Vec3 *)&g_phaser_bank_b_primary;
+      hardpoint_count = 2;
+      origins = (Vec3 *)&g_phaser_bank_b_secondary;
+      beam_count = 2;
       break;
     case 2:
-      local_2c = &g_phaser_bank_c_primary;
-      local_28 = &g_phaser_bank_c_secondary;
-      local_20 = 6;
+      hardpoints = (Vec3 *)&g_phaser_bank_c_primary;
+      hardpoint_count = 2;
+      origins = (Vec3 *)&g_phaser_bank_c_secondary;
+      beam_count = 6;
       break;
     case 3:
     case 9:
-      local_2c = &g_phaser_bank_d_primary;
-      local_28 = &g_phaser_bank_d_secondary;
-      local_20 = 2;
+      hardpoints = (Vec3 *)&g_phaser_bank_d_primary;
+      hardpoint_count = 2;
+      origins = (Vec3 *)&g_phaser_bank_d_secondary;
+      beam_count = 2;
       break;
     case 4:
-      local_2c = &g_phaser_bank_e_primary;
-      local_28 = &g_phaser_bank_e_secondary;
-      local_20 = 2;
+      hardpoints = (Vec3 *)&g_phaser_bank_e_primary;
+      hardpoint_count = 2;
+      origins = (Vec3 *)&g_phaser_bank_e_secondary;
+      beam_count = 2;
       break;
     case 5:
-      local_2c = &g_phaser_bank_f_primary;
-      local_28 = &g_phaser_bank_f_secondary;
-      local_20 = 2;
+      hardpoints = (Vec3 *)&g_phaser_bank_f_primary;
+      hardpoint_count = 2;
+      origins = (Vec3 *)&g_phaser_bank_f_secondary;
+      beam_count = 2;
       break;
     case 6:
-      local_2c = &g_phaser_bank_c_primary;
-      local_28 = &g_phaser_bank_c_secondary;
-      local_20 = 2;
+      hardpoints = (Vec3 *)&g_phaser_bank_c_primary;
+      hardpoint_count = 2;
+      origins = (Vec3 *)&g_phaser_bank_c_secondary;
+      beam_count = 2;
       break;
     case 7:
-      local_2c = &g_phaser_bank_g_primary;
-      local_28 = &g_phaser_bank_g_secondary;
-      local_20 = 2;
+      hardpoints = (Vec3 *)&g_phaser_bank_g_primary;
+      hardpoint_count = 2;
+      origins = (Vec3 *)&g_phaser_bank_g_secondary;
+      beam_count = 2;
       break;
     case 8:
-      local_2c = &g_phaser_bank_h_primary;
-      local_28 = &g_phaser_bank_h_secondary;
-      local_20 = 2;
+      hardpoints = (Vec3 *)&g_phaser_bank_h_primary;
+      hardpoint_count = 2;
+      origins = (Vec3 *)&g_phaser_bank_h_secondary;
+      beam_count = 2;
       break;
     default:
-      mono_print("Unknown ship type\n",*(undefined1 *)(param_1 + 0x18),0);
+      mono_print("Unknown ship type\n");
       return 0;
   }
-  uVar6 = 2;
-  for (local_24 = 0; local_24 < uVar6; local_24++) {
-    memcpy((void *)(local_24 * 0xc + param_1 + 0x56c),local_2c + local_24 * 0xc,0xc);
-  }
-  if (local_20 != 0) {
-    for (local_24 = 0; local_24 < local_20; local_24 = local_24 + 1) {
-      memcpy((void *)(local_24 * 0x3c + param_1 + 0x5ac),local_28 + local_24 * 0xc,0xc);
+  if (hardpoint_count != 0) {
+    for (i = 0; i < hardpoint_count; i++) {
+      memcpy(&((CombatShipWeapons *)param_1)->hardpoints[i], &hardpoints[i], sizeof(Vec3));
     }
   }
-  *(uint *)(param_1 + 0x590) = local_20;
+  if (beam_count != 0) {
+    for (i = 0; i < beam_count; i++) {
+      memcpy(&((CombatShipWeapons *)param_1)->beams[i].origin, &origins[i], sizeof(Vec3));
+    }
+  }
+  ((CombatShipWeapons *)param_1)->beam_count = beam_count;
   if (*(int *)(param_1 + 0x15) >> 0x18 == 2) {
-    local_1c = *(int *)(*(int *)(param_1 + 0x564) + 0x20) + 0x7ec;
+    unit = *(char **)(((CombatShipWeapons *)param_1)->body + 0x20) + 0x7ec;
   }
   else {
-    local_1c = *(int *)(*(int *)(param_1 + 0x564) + 0x20) + 0x4e0;
+    unit = *(char **)(((CombatShipWeapons *)param_1)->body + 0x20) + 0x4e0;
   }
-  for (local_24 = 0; local_24 < *(uint *)(param_1 + 0x590); local_24++) {
-    pvVar1 = _ncalloc(0x7c,"p->obj","..\\space\\weapons.cpp",0x7b0);
-    *(void **)(local_24 * 0x3c + param_1 + 0x59c) = pvVar1;
-    if (*(int *)(local_24 * 0x3c + param_1 + 0x59c) == 0) {
-      mono_print("%s\n","No memory");
-      mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\weapons.cpp",0x7b1);
-      sttng_fatal_error(0,"No memory",config_error_exit_code());
+  for (i = 0; i < ((CombatShipWeapons *)param_1)->beam_count; i++) {
+    ((CombatShipWeapons *)param_1)->beams[i].object = (PhaserObject *)_ncalloc(0x7c, "p->obj", "..\\space\\weapons.cpp", 0x7b0);
+    if (((CombatShipWeapons *)param_1)->beams[i].object == 0) {
+      mono_print("%s\n", "No memory");
+      mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\weapons.cpp", 0x7b1);
+      sttng_fatal_error(0, "No memory", config_error_exit_code());
     }
-    puVar3 = (undefined4 *)(runtime_ba4a4("PHASER.3DV"));
-    if (puVar3 == (undefined4 *)0x0) {
-      mono_print("%s\n","Couldn\'t load PHASER.3DV");
-      mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\weapons.cpp",0x7b4);
-      sttng_fatal_error(0,"Couldn\'t load PHASER.3DV",config_error_exit_code());
+    model = (undefined4 *)runtime_ba4a4("PHASER.3DV");
+    if (model == 0) {
+      mono_print("%s\n", "Couldn't load PHASER.3DV");
+      mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\weapons.cpp", 0x7b4);
+      sttng_fatal_error(0, "Couldn't load PHASER.3DV", config_error_exit_code());
     }
-    puVar4 = (undefined4 *)(_ncalloc(0x68,"OBJLIST","..\\space\\weapons.cpp",0x7b6));
-    *puVar4 = 0x3e800;
-    puVar4[1] = 0x300;
-    puVar4[2] = (undefined4)(puVar3);
-    puVar4[0xd] = 0;
-    puVar4[0xe] = 0;
-    puVar4[0xf] = (undefined4)(puVar3);
-    *(undefined4 **)(*(int *)(local_24 * 0x3c + param_1 + 0x59c) + 0x18) = puVar4;
-    runtime_baacc(*(undefined4 *)(*(int *)(*(int *)(local_24 * 0x3c + param_1 + 0x59c) + 0x18) + 8), "PHASER.MTL");
+    node = (undefined4 *)_ncalloc(0x68, "OBJLIST", "..\\space\\weapons.cpp", 0x7b6);
+    node[0] = 0x3e800;
+    node[1] = 0x300;
+    node[2] = (undefined4)model;
+    node[0xd] = 0;
+    node[0xe] = 0;
+    node[0xf] = (undefined4)model;
+    ((CombatShipWeapons *)param_1)->beams[i].object->node = node;
+    runtime_baacc(((CombatShipWeapons *)param_1)->beams[i].object->node[2], "PHASER.MTL");
     if (*(int *)(param_1 + 0x15) >> 0x18 == 2) {
-      *(uint *)(local_24 * 0x3c + param_1 + 0x5a0) = local_24 * 0x30 + *(int *)(g_space_env_ptr + 0x88)
-      ;
+      ((CombatShipWeapons *)param_1)->beams[i].gauge = &g_space->gauges[i];
     }
     else {
-      *(undefined4 *)(local_24 * 0x3c + param_1 + 0x5a0) = 0;
+      ((CombatShipWeapons *)param_1)->beams[i].gauge = 0;
     }
-    *(uint *)(local_24 * 0x3c + param_1 + 0x5a8) = local_1c + local_24 * 0x9c;
-    *(undefined4 *)(local_24 * 0x3c + param_1 + 0x5a4) = 0;
+    ((CombatShipWeapons *)param_1)->beams[i].unit = &((UnitRecord9c *)unit)[i];
+    ((CombatShipWeapons *)param_1)->beams[i].effect = 0;
   }
-  pTVar5 = anim_error_reading_anim(param_2);
-  *(T3DANIM **)(param_1 + 0x598) = pTVar5;
-  if (*(int *)(param_1 + 0x598) == 0) {
-    mono_print("%s\n","Could not load phaser animation");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\weapons.cpp",2000);
-    sttng_fatal_error(0,"Could not load phaser animation",config_error_exit_code());
+  ((CombatShipWeapons *)param_1)->beam_texture = anim_error_reading_anim(anim_name);
+  if (((CombatShipWeapons *)param_1)->beam_texture == 0) {
+    mono_print("%s\n", "Could not load phaser animation");
+    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\weapons.cpp", 2000);
+    sttng_fatal_error(0, "Could not load phaser animation", config_error_exit_code());
   }
-  anim_animation_already_decompressed(*(undefined4 *)(param_1 + 0x598),"PHASER");
+  anim_animation_already_decompressed((undefined4)((CombatShipWeapons *)param_1)->beam_texture, "PHASER");
   return 1;
 }
 

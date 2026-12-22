@@ -30,6 +30,7 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+#include "space_env.h"
 #include "math3d.h"
 #include "tactics.h"
 
@@ -1031,7 +1032,7 @@ void anim_79bf4(undefined4 unused_arg)
     for (idx = 0; idx < *(uint *)g_Combat_211380; idx++) {
       *(undefined1 *)(*(int *)(idx * 4 + (char *)g_Combat_211380 + 0x10) + 0x711) = 0;
     }
-    panel_draw(g_space_init_mode * 0x10 + (g_space_env_ptr + 0x14));
+    panel_draw((int)&g_space->panels[(*(int *)&DAT_00210e18)]);
     awayteam_update_span_bounds(0, 0, 0x27f, 0x1df);
   }
   g_flight_flag_c = 1;

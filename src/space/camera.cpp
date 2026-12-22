@@ -562,7 +562,7 @@ void camera_8f924(void)
         }
         g_camera_cut_counter_a = 0;
       }
-      ship = ((int *)&g_Combat_211380->field_0x10)[g_camera_cut_counter_a];
+      ship = ((int *)&g_Combat_211380->field_0x10)[(*(int *)&DAT_0021130c)];
       if (ship != 0 && *(int *)(ship + 0x24) != 0) {
         ship = 0;
       }

@@ -1,3 +1,4 @@
+#define NOPROTO_runtime_b81ec
 /** @file spcutil.cpp */
 
 #define NOPROTO_spcutil_833f1
@@ -17,6 +18,54 @@
 #include "flight_controls.h"
 #include "space_env.h"
 #include "draft_compat.h"
+#include "resmgr.h"
+
+/** A global read as a signed number. */
+#define INT(global) (*(int *)&(global))
+
+/** One button of a helm panel (0x54 bytes). Field use [asm] 0x82e27. */
+#pragma pack(1)
+struct HelmButton {
+  char enabled;                     /* +0x00 */
+  char field_0x1[3];
+  int x0;                           /* +0x04 */
+  int y0;                           /* +0x08 */
+  int x1;                           /* +0x0c */
+  int y1;                           /* +0x10 */
+  char field_0x14[8];
+  int kind;                         /* +0x1c: 1 button, 5 page switch, 7 toggle */
+  int control;                      /* +0x20: the on-screen control */
+  char *sound;                      /* +0x24: played by a click */
+  int next_click;                   /* +0x28: game clock before which clicks are ignored */
+  char field_0x2c[8];
+  void (*on_over)(HelmButton *);    /* +0x34 */
+  void (*on_press)(int);            /* +0x38 */
+  void (*on_click)(int);            /* +0x3c */
+  void (*on_release)(int);          /* +0x40 */
+  int item_type;                    /* +0x44 */
+  char has_hover;                   /* +0x48 */
+  char field_0x49[3];
+  void (*on_hover)(int);            /* +0x4c */
+  int field_0x50;
+};
+/** The buttons of one helm page. */
+struct HelmButtonList {
+  uint count;
+  HelmButton *items;
+};
+/** The buttons of the six helm pages, inside the space environment. [asm] 0x82859 */
+/** The ships of the running combat. */
+struct SpaceShipList {
+  uint count;
+  uint field_0x4[3];
+  int ships[8];                     /* +0x10 */
+};
+struct HelmPageTable {
+  char field_0x0[0x14];
+  struct { HelmButtonList buttons; int field_0x8[2]; } pages[6];
+};
+#pragma pack()
+
 
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra DAT_001896a4 (DOS 0x1896a4). */
 #define g_space_env_ptr (DAT_001896a4)
@@ -165,12 +214,13 @@
 /** Constant 0x3abf stored by spcutil_84ec5. [inf] Was Ghidra DAT_001683a4 (DOS 0x1683a4). */
 #define g_space_init_const (DAT_001683a4)
 void spcutil_833f1(void);
+float runtime_b81ec(float *a, float *b);
 
 int thunk_FUN_00033e06(...);
 
 int runtime_b0b03(...);
 int runtime_b1b79(...);
-int runtime_b81ec(...);
+float runtime_b81ec(float *a, float *b);
 int runtime_bcd34(...);
 int runtime_bdc60(...);
 undefined4 spcutil_827c4(void);
@@ -180,24 +230,17 @@ void spcutil_84e3d(void);
 void spcutil_84ec5(void);
 
 undefined4 spcutil_827c4(void)
-
 {
-  int local_40;
-  int local_3c;
-  int local_38;
-  int local_34;
-  int local_30;
-  int local_28;
-  int local_20;
-  int local_1c;
-  int local_2c;
-  uint local_24;
-  signed char local_14;
-  int local_18;
+  char leave;
+  float distance;
+  int player_alive;
 
-  local_24 = true;
-  if ((g_space_init_mode < 0) || (5 < (int)g_space_init_mode)) {
-    g_space_init_mode = 3;
+  HelmButtonList *buttons = 0;
+  leave = 0;
+  player_alive = 1;
+  int i = 0;
+  if (INT(g_space_init_mode) <= -1 || INT(g_space_init_mode) >= 6) {
+    INT(g_space_init_mode) = 3;
   }
   g_reactor_warning_active = 0;
   g_scanner_dorsal_active = 1;
@@ -205,45 +248,41 @@ undefined4 spcutil_827c4(void)
   mono_mouse_reset(g_engineering_env + 4);
   mouse_wait_release(g_engineering_env + 4);
   do {
-    local_1c = g_space_env_ptr + 0x14 + g_space_init_mode * 0x10;
+    buttons = &((HelmPageTable *)g_space_env_ptr)->pages[g_space_init_mode].buttons;
     util_2891e(*(undefined4 *)(g_space_env_ptr + 0x7c),6);
-    *(undefined1 * )(g_space_init_mode * 0x40 + *(int * )(g_space_env_ptr + 0x7c)) = 1;
+    *(char *)(*(int *)(g_space_env_ptr + 0x7c) + INT(g_space_init_mode) * 0x40) = 1;
     spcutil_833f1();
-    if (g_space_init_mode == 1) {
-      runtime_b0b03(*(undefined4 *)(*(int *)(*(int *)(g_space_env_ptr + 0x28) + 0x9f8) + 0x10),"%-2d", g_space_saved_block / 0x2e);
+    if (INT(g_space_init_mode) == 1) {
+      int panel = *(int *)(*(int *)(g_space_env_ptr + 0x28) + 0x9f8);
+      runtime_b0b03(*(undefined4 *)(panel + 0x10),"%-2d",INT(g_space_saved_block) / 0x2e);
     }
-    panel_draw(local_1c);
-    local_14 = '\0';
-    g_flight_flag_c = '\0';
-    g_space_last_tick = g_game_clock;
+    panel_draw((int)buttons);
+    leave = 0;
+    g_flight_flag_c = 0;
+    INT(g_shield_decay_divisor) = 0;
+    INT(g_space_last_tick) = INT(g_game_clock);
     g_ui_mode = 7;
-    while ( true ) {
-      local_30 = g_game_clock - g_space_last_tick;
-      g_space_last_tick = g_game_clock;
-      if (local_30 < 2) {
-        local_30 = 1;
-      }
-      if (local_30 < 0x123) {
-        local_34 = local_30;
-      }
-      else {
-        local_34 = 0x123;
-      }
-      g_shield_decay_divisor = local_34;
-      g_space_ratio = (float)local_34 / (*(float *)&g_space_ratio_divisor);
-      cpputils_fill_rect(g_menu_rect_x0,g_menu_rect_y0,g_menu_rect_x1 + -1,g_menu_rect_y1 + -1,0);
-      awayteam_update_span_bounds(g_menu_rect_x0,g_menu_rect_y0,g_menu_rect_x1 + -1,g_menu_rect_y1 + -1);
+    while (1) {
+      INT(g_shield_decay_divisor) = INT(g_game_clock) - INT(g_space_last_tick);
+      INT(g_space_last_tick) = INT(g_game_clock);
+      INT(g_shield_decay_divisor) = INT(g_shield_decay_divisor) > 1 ? INT(g_shield_decay_divisor) : 1;
+      INT(g_shield_decay_divisor) = INT(g_shield_decay_divisor) < 0x123 ? INT(g_shield_decay_divisor) : 0x123;
+      *(float *)&g_space_ratio = INT(g_shield_decay_divisor) / 291.0f;
+      cpputils_fill_rect(g_menu_rect_x0,g_menu_rect_y0,INT(g_menu_rect_x1) - 1,INT(g_menu_rect_y1) - 1,0);
+      awayteam_update_span_bounds(g_menu_rect_x0,g_menu_rect_y0,INT(g_menu_rect_x1) - 1,INT(g_menu_rect_y1) - 1);
       stars_update();
       runtime_bcd34();
       camera_8f7cc();
-      for (local_18 = 0; local_18 < *(uint *)g_Combat_211380; local_18++) {
-        geoload_update_ship(*(undefined4 *)(&g_Combat_211380->field_0x10 + local_18 * 4));
+      for (i = 0; i < *(uint *)g_Combat_211380; i++) {
+        geoload_update_ship(((SpaceShipList *)g_Combat_211380)->ships[i]);
       }
-      if (((*(int *)&g_Combat_211380->field_0xc == 0) || ((*(unsigned *)(*(int *)&g_Combat_211380->field_0xc + 0x28) & 0x80) != 0)) || (*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x24) != 0)) {
-        local_24 = false;
+      if (*(int *)&g_Combat_211380->field_0xc == 0 || (((bool)(*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x28) & 0x80)) ? 1 : 0) ||
+          *(int *)(*(int *)&g_Combat_211380->field_0xc + 0x24) != 0) {
+        player_alive = 0;
       }
-      if (*(int * ) & g_Combat_211380->field_0x4 != 0) {
-        if ((*(float * ) & g_space_threshold_a) < runtime_b81ec((float * )(*(int * ) & g_Combat_211380->field_0x4 + 300),(float * )(*(int * ) & g_Combat_211380->field_0xc + 300))) {
+      if (*(int *)&g_Combat_211380->field_0x4 != 0) {
+        distance = runtime_b81ec((float *)(*(int *)&g_Combat_211380->field_0x4 + 300),(float *)(*(int *)&g_Combat_211380->field_0xc + 300));
+        if (distance > 110000.0f) {
           stars_class_cue();
         }
       }
@@ -256,33 +295,35 @@ undefined4 spcutil_827c4(void)
       if (g_space_flag_e90 != 0) {
         weapons_868ee();
       }
-      if (1 < g_space_init_flag_a) {
+      if (INT(g_space_init_flag_a) >= 2) {
         runtime_bdc60();
       }
-      if ((*(signed char *)(g_space_env_ptr + 0x74) != (signed char)'\0') && (local_24)) {
+      if (*(char *)(g_space_env_ptr + 0x74) != '\0' && player_alive != 0) {
         texture_895f9();
       }
       weapons_torpedo_gauges_update(g_space_init_mode);
       weapons_shield_gauges_update(g_space_init_mode);
-      if ((local_24) && (!(g_flight_flag_c))) {
-        if (g_space_init_mode < 3) {
-          if (g_space_init_mode == 2) {
+      if (player_alive != 0 && !g_flight_flag_c) {
+        switch (INT(g_space_init_mode)) {
+          case 2:
             scanner_chodak_warship(0);
-          }
-        }
-        else if (g_space_init_mode <= 3) {
-          if (g_countdown_deadline != 0) {
-            fx_7c834();
-          }
-        }
-        else if (g_space_init_mode == 5) {
-          scanner_chodak_warship(1);
+            break;
+          case 5:
+            scanner_chodak_warship(1);
+            break;
+          case 3:
+            if (g_countdown_deadline != 0) {
+              fx_7c834();
+            }
+            break;
+          default:
+            break;
         }
         scanner_dorsal_fore();
       }
       sprite_2769f();
-      if (!!(g_palette)) {
-        g_palette = '\0';
+      if (g_palette) {
+        g_palette = 0;
         g_palette_c0_g = 0;
         g_palette_c0_b = 0;
         g_palette_c172_r = 7;
@@ -291,140 +332,128 @@ undefined4 spcutil_827c4(void)
         awayteam_33bda(&g_palette,1,0);
         awayteam_33bda(&g_palette,1,0xac);
       }
-      if ((!(local_14)) && (local_24)) {
-        local_14 = (signed char)spcutil_82e27(local_1c);
+      if (!leave && player_alive != 0) {
+        leave = spcutil_82e27(buttons);
       }
       mono_show_frame_rate(g_shield_decay_divisor);
-      if (((g_countdown_deadline != 0) && (g_countdown_deadline < g_game_clock)) && (local_24)) {
+      if (g_countdown_deadline != 0) if (INT(g_countdown_deadline) < INT(g_game_clock) && player_alive != 0) {
         fx_ship_destroyed(*(undefined4 *)&g_Combat_211380->field_0xc);
       }
       audio_756a4();
-      if (((!!(local_14)) || (!!(g_flight_flag_c))) || (g_reactor_warning_active != 0)) {
+      if (leave || g_flight_flag_c || g_reactor_warning_active != 0) {
         break;
       }
     }
     scanner_chodak_warship(0x10);
-    if (*(uint *)g_Combat_211380 < 2) {
+    if (*(uint *)g_Combat_211380 <= 1) {
       g_flight_flag_d = 0;
       anim_7865d();
     }
-    if (g_reactor_warning_active != 0) {
-      sounds_enable_ambient(0);
-      return g_space_mode;
-    }
-  } while ( true );
+  } while (g_reactor_warning_active == 0);
+  sounds_enable_ambient(0);
+  return g_space_mode;
 }
 
 void spcutil_82ca1(void)
-
 {
-  int local_24;
-  int local_1c;
-  uint local_18;
-  int local_20;
+  int i;
+  int player_alive = 1;
 
-  local_18 = true;
-  if (((*(int *)&g_Combat_211380->field_0xc == 0) || ((*(unsigned *)(*(int *)&g_Combat_211380->field_0xc + 0x28) & 0x80) != 0)) || (*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x24) != 0)) {
-    {
-      local_18 = false;
-    }
+  if (*(int *)&g_Combat_211380->field_0xc == 0 || (((bool)(*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x28) & 0x80)) ? 1 : 0) ||
+      *(int *)(*(int *)&g_Combat_211380->field_0xc + 0x24) != 0) {
+    player_alive = 0;
   }
-  for (local_1c = 0; local_1c < *(uint *)g_Combat_211380; local_1c++) {
-    geoload_update_ship(*(undefined4 *)(&g_Combat_211380->field_0x10 + local_1c * 4));
+  for (i = 0; (uint)i < *(uint *)g_Combat_211380; i++) {
+    geoload_update_ship(((SpaceShipList *)g_Combat_211380)->ships[i]);
   }
-  if (*(int * ) & g_Combat_211380->field_0x4 != 0) {
-    if ((*(float * ) & g_space_threshold_b) < runtime_b81ec((float * )(*(int * ) & g_Combat_211380->field_0x4 + 300),(float * )(*(int * ) & g_Combat_211380->field_0xc + 300))) {
+  if (*(int *)&g_Combat_211380->field_0x4 != 0) {
+    float distance = runtime_b81ec((float *)(*(int *)&g_Combat_211380->field_0x4 + 300),(float *)(*(int *)&g_Combat_211380->field_0xc + 300));
+    if (distance > *(float *)&g_space_threshold_b) {
       stars_class_cue();
     }
   }
-  {
-    if (g_fx_list_a != 0) {
-      fx_update_ship_explosions();
-    }
-    if (g_space_flag_e90 != 0) {
-      weapons_868ee();
-    }
-    if (!!(g_palette)) {
-      g_palette = '\0';
-      g_palette_c0_g = 0;
-      g_palette_c0_b = 0;
-      g_palette_c172_r = 7;
-      g_palette_c172_g = 0x1d;
-      g_palette_c172_b = 0x2e;
-      awayteam_33bda(&g_palette,1,0);
-      awayteam_33bda(&g_palette,1,0xac);
-    }
-    if (((g_countdown_deadline != 0) && (g_countdown_deadline < g_game_clock)) && (local_18)) {
-      fx_ship_destroyed(*(undefined4 *)&g_Combat_211380->field_0xc);
-    }
+  if (g_fx_list_a != 0) {
+    fx_update_ship_explosions();
   }
-  return;
-  {
-    int local_14;
+  if (g_space_flag_e90 != 0) {
+    weapons_868ee();
+  }
+  if (g_palette) {
+    g_palette = 0;
+    g_palette_c0_g = 0;
+    g_palette_c0_b = 0;
+    g_palette_c172_r = 7;
+    g_palette_c172_g = 0x1d;
+    g_palette_c172_b = 0x2e;
+    awayteam_33bda(&g_palette,1,0);
+    awayteam_33bda(&g_palette,1,0xac);
+  }
+  if (g_countdown_deadline != 0) if (INT(g_countdown_deadline) < INT(g_game_clock) && player_alive != 0) {
+    fx_ship_destroyed(*(undefined4 *)&g_Combat_211380->field_0xc);
   }
 }
 
-unsigned char spcutil_82e27(uint *param_1)
-
+unsigned char spcutil_82e27(HelmButtonList *list)
 {
-  uint local_34;
-  int local_30;
-  uint local_24;
-  int local_28;
-  uint local_2c;
-  int local_20;
-  uint local_1c;
-  int local_18;
-  bool local_14;
+  HelmButton *hit;
+  uint press_until;
+  uint repeat_until;
 
-  local_14 = false;
+  press_until = 0;
+  repeat_until = 0;
+  char leave;
+  uint i;
+
+  leave = 0;
   mouse_poll(&g_space_mouse);
-  local_28 = 0;
+  hit = 0;
   space_flight_keys((FlightControlState *)(*(int *)&g_Combat_211380->field_0xc + 0x15c));
-  for (local_1c = 0; local_1c < *param_1; local_1c++) {
-    if ((((g_space_mouse_x > *(int * )(param_1[1] + local_1c * 0x54 + 4)) && (g_space_mouse_y > *(int * )(param_1[1] + local_1c * 0x54 + 8))) && (g_space_mouse_x < *(int * )(param_1[1] + local_1c * 0x54 + 0xc))) && ((g_space_mouse_y < *(int * )(param_1[1] + local_1c * 0x54 + 0x10) && (*(signed char * )(param_1[1] + local_1c * 0x54) != (signed char)'\0')))) {
-      local_28 = param_1[1] + local_1c * 0x54;
-      if (*(signed char *)(param_1[1] + local_1c * 0x54 + 0x48) != (signed char)'\0') {
-        (**(code * *)(0x4c + param_1[1] + local_1c * 0x54)) (*(undefined4 *)(param_1[1] + local_1c * 0x54 + 0x20));
+  for (i = 0; i < list->count; i++) {
+    if (INT(g_space_mouse_x) > list->items[i].x0 && INT(g_space_mouse_y) > list->items[i].y0 && INT(g_space_mouse_x) < list->items[i].x1 &&
+        INT(g_space_mouse_y) < list->items[i].y1 && list->items[i].enabled) {
+      hit = &list->items[i];
+      if (list->items[i].has_hover) {
+        list->items[i].on_hover(list->items[i].control);
       }
-      if (*(int *)(local_28 + 0x34) != 0) {
-        (**(code **)(local_28 + 0x34))(local_28);
+      if (hit->on_over != 0) {
+        hit->on_over(hit);
       }
-      if (*(int *)(local_28 + 0x1c) == 1) {
+      if (hit->kind == 1) {
         break;
       }
     }
   }
-  if ((!!(g_space_mouse_btn_b)) || (!!(g_space_mouse_btn_a))) {
-    if (local_28 != 0) {
-      if (*(int *)(local_28 + 0x28) < g_game_clock) {
-        if (*(int *)(local_28 + 0x24) != 0) {
-          units_control_audio(*(char **)(local_28 + 0x24),1,8,0,shiploop_get_dat_102ac4());
+  if (g_space_mouse_btn_b || g_space_mouse_btn_a) {
+    if (hit != 0) {
+      if (INT(g_game_clock) > hit->next_click) {
+        if (hit->sound != 0) {
+          units_control_audio(hit->sound,1,8,0,shiploop_get_dat_102ac4());
         }
-        if (*(int *)(local_28 + 0x38) != 0) {
-          (**(code **)(local_28 + 0x38))(*(undefined4 *)(local_28 + 0x20));
+        if (hit->on_press != 0) {
+          hit->on_press(hit->control);
         }
-        if (*(int *)(local_28 + 0x44) != 0) {
-          screenio_undefined_item_type(local_28);
+        if (hit->item_type != 0) {
+          screenio_undefined_item_type(hit);
         }
-        if (*(int *)(local_28 + 0x3c) != 0) {
-          (**(code **)(local_28 + 0x3c))(*(undefined4 *)(local_28 + 0x20));
+        if (hit->on_click != 0) {
+          hit->on_click(hit->control);
         }
-        if (*(int *)(local_28 + 0x40) != 0) {
-          (**(code **)(local_28 + 0x40))(*(undefined4 *)(local_28 + 0x20));
+        if (hit->on_release != 0) {
+          hit->on_release(hit->control);
         }
-        local_14 = *(int *)(local_28 + 0x1c) == 5;
-        if (local_14) {
-          g_space_init_mode = util_288ff(*(undefined4 *)(local_28 + 0x20));
+        if (hit->kind == 5) {
+          INT(g_space_init_mode) = util_288ff(hit->control);
+          leave = 1;
         }
-        if (*(int *)(local_28 + 0x1c) == 1) {
-          *(int *)(local_28 + 0x28) = g_game_clock + 0x48;
+        if (hit->kind == 1) {
+          hit->next_click = INT(g_game_clock) + 0x48;
         }
-        if ((g_space_init_mode == 4) && (*(int *)(local_28 + 0x1c) == 1)) {
-          *(int *)(local_28 + 0x28) = g_game_clock + 0x24;
+        if (INT(g_space_init_mode) == 4) {
+          if (hit->kind == 1) {
+            hit->next_click = INT(g_game_clock) + 0x24;
+          }
         }
-        g_space_mouse_btn_b = '\0';
-        g_space_mouse_btn_c = '\0';
+        g_space_mouse_btn_c = g_space_mouse_btn_b = 0;
         g_space_click_pending = 0;
       }
       else {
@@ -432,80 +461,99 @@ unsigned char spcutil_82e27(uint *param_1)
       }
     }
     else {
-      if ((*(signed char *)(g_space_env_ptr + 0x74) != (signed char)'\0')) {
-        local_24 = spcutil_84f9c(&g_space_mouse);
-        if ((local_24 != 0xffffffff)) {
-          geoload_select_target(local_24);
+      if (*(char *)(g_space_env_ptr + 0x74) != '\0') {
+        int ship = spcutil_84f9c(&g_space_mouse);
+        if (ship != -1) {
+          geoload_select_target(ship);
         }
       }
-      if ((!!(g_space_mouse_btn_c)) || (!!(g_space_mouse_btn_a))) {
-        g_space_mouse_btn_b = '\0';
-        g_space_mouse_btn_c = '\0';
+      if (g_space_mouse_btn_c || g_space_mouse_btn_a) {
+        g_space_mouse_btn_c = g_space_mouse_btn_b = 0;
         g_space_click_pending = 0;
       }
     }
   }
-  for (local_1c = 0; local_1c < *param_1; local_1c++) {
-    if ((*(int *)(param_1[1] + local_1c * 0x54 + 0x1c) == 1)) {
-      local_20 = button_release_if_due(*(undefined4 *)(param_1[1] + local_1c * 0x54 + 0x20));
-      local_2c = g_space_flags;
-      if ((!!(local_20))) {
-        if (local_1c == 0) {
-          if (((g_space_flags & 1) != 0) && ((g_space_flags & 2) == 0)) {
-            mech_engineering_reduced();
-          }
-          g_reactor_warning_active = 1;
-          g_space_mode = 0;
-          local_14 = true;
-        }
-        else if (local_1c == 1) {
-          if ((*(int *)&g_Combat_211380->field_0xc == 0) || (*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x24) != 0)) {
-            g_space_mode = 0x1fe;
+  /* The two timers are never started in this version. [asm] 0x830fa */
+  if (press_until != 0) {
+    if (g_game_clock > press_until) {
+      press_until = 0;
+    }
+  }
+  if (repeat_until != 0) {
+    if (g_game_clock > repeat_until) {
+      repeat_until = 0;
+    }
+  }
+  for (i = 0; i < list->count; i++) {
+    if (list->items[i].kind == 1) {
+      if ((char)button_release_if_due(list->items[i].control)) {
+        int result;
+
+        switch (i) {
+          case 0:
+            if ((bool)(g_space_flags & 1) && !(bool)(g_space_flags & 2)) {
+              mech_engineering_reduced();
+            }
             g_reactor_warning_active = 1;
-            local_14 = true;
-          }
-          else if ((g_space_flags & 2) != 0) {
-            g_reactor_warning_active = 1;
-            g_space_mode = 9;
-            local_14 = true;
-          }
-          else {
-            g_space_flags = g_space_flags | 8;
-            if ((local_2c & 1) != 0) {
-              cpputils_clear_screen(0);
-              cpputils_show_picture("eng00a.pic",0x61);
-              awayteam_update_span_bounds(0,0,0x27f,0x1df);
-              local_34 = mech_run_engineering_panels();
+            g_space_mode = 0;
+            leave = 1;
+            break;
+          case 1:
+            if (*(int *)&g_Combat_211380->field_0xc == 0 || *(int *)(*(int *)&g_Combat_211380->field_0xc + 0x24) != 0) {
+              g_space_mode = 0x1fe;
+              g_reactor_warning_active = 1;
+              leave = 1;
+              break;
+            }
+            if ((bool)(g_space_flags & 2)) {
+              g_reactor_warning_active = 1;
+              g_space_mode = 9;
+              leave = 1;
             }
             else {
-              local_34 = mech_engineering_frame();
+              *(byte *)&g_space_flags |= 8;
+              if ((bool)(g_space_flags & 1)) {
+                cpputils_clear_screen(0);
+                cpputils_show_picture("eng00a.pic",0x61);
+                awayteam_update_span_bounds(0,0,0x27f,0x1df);
+                result = mech_run_engineering_panels();
+              }
+              else {
+                result = mech_engineering_frame();
+              }
+              if (result == 0) {
+                g_reactor_warning_active = 1;
+                g_space_mode = 0;
+                leave = 1;
+              }
+              else if ((result & 0xfe) == 0xfe) {
+                INT(g_space_mode) = result;
+                g_reactor_warning_active = 1;
+                leave = 1;
+              }
+              else {
+                cpputils_clear_screen(0);
+                cpputils_show_picture("spc00a.pic",0x61);
+                awayteam_update_span_bounds(0,0,0x27f,0x1df);
+                units_control_audio("ENTERPRI.RAC",0,8,1,shiploop_get_dat_102ac4());
+                g_flight_flag_c = 1;
+              }
             }
-            if (local_34 == 0) {
-              g_reactor_warning_active = 1;
-              g_space_mode = 0;
-              local_14 = true;
-            }
-            else if ((local_34 & 0xfe) == 0xfe) {
-              g_space_mode = local_34;
-              g_reactor_warning_active = 1;
-              local_14 = true;
-            }
-            else {
-              cpputils_clear_screen(0);
-              cpputils_show_picture("spc00a.pic",0x61);
-              awayteam_update_span_bounds(0,0,0x27f,0x1df);
-              units_control_audio("ENTERPRI.RAC",0,8,1,shiploop_get_dat_102ac4());
-              g_flight_flag_c = 1;
-            }
-          }
+            break;
+          default:
+            break;
         }
       }
     }
-    if (((*(int *)(param_1[1] + local_1c * 0x54 + 0x1c) == 7) && (!!(toggle_release_if_due(*(undefined4 *)(param_1[1] + local_1c * 0x54 + 0x20))))) && (local_1c == 0x22)) {
-      mech_6b9c3(*(undefined4 *)(g_space_env_ptr + 0x90));
+    if (list->items[i].kind == 7) {
+      if ((char)toggle_release_if_due(list->items[i].control)) {
+        if (i == 0x22) {
+          mech_6b9c3(*(undefined4 *)(g_space_env_ptr + 0x90));
+        }
+      }
     }
   }
-  return (int)(local_14);
+  return leave;
 }
 
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
@@ -837,56 +885,39 @@ unsigned char spcutil_initialize_combat_panels(void)
 struct NEW_resmgr_21aa9_10 { char pad[16]; NEW_resmgr_21aa9_10(...); };
 #endif
 void spcutil_84cd6(void)
-
 {
-  void *pvVar2;
+  uint i;
+  int count;
 
-  {
-    Menu *self;
-    uint local_20;
-    int sVar1;
-
-    if (g_space_flag_dfc != 0) {
-      if (g_space_flag_dfc != 0) {
-        self = (Menu *)resmgr_free_entry_data(g_space_flag_dfc,0);
-        util_free(self);
-      }
-      g_space_flag_dfc = 0;
-    }
-    g_space_flag_dfc = (undefined4)new("..\\space\\spcutil.cpp",0x542) NEW_resmgr_21aa9_10("SPACE.MRG");
-    sVar1 = phasanim_42d80(g_space_flag_dfc);
-    pvVar2 = _ncalloc((int)sVar1 << 2,"BITMAPS","..\\space\\spcutil.cpp",0x546);
-    *(void **)(g_space_env_ptr + 0xc) = pvVar2;
-    if (*(int *)(g_space_env_ptr + 0xc) == 0) {
-      mono_print("%s\n","Out of memory!");
-      mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\spcutil.cpp",0x549);
-      sttng_fatal_error(0,"Out of memory!",config_error_exit_code());
-    }
-    for (local_20 = 0; local_20 < (uint)(int)sVar1; local_20 = local_20 + 1) {
-      {
-        *(int *)(*(int *)(g_space_env_ptr + 0xc) + local_20 * 4) = resmgr_entry_ptr(g_space_flag_dfc,(int)(short)local_20);
-      }
-    }
+  if (g_space_flag_dfc != 0) {
+    delete *(MrgFile **)&g_space_flag_dfc;
+    g_space_flag_dfc = 0;
   }
-  return;
+  *(MrgFile **)&g_space_flag_dfc = new ("..\\space\\spcutil.cpp",0x542) MrgFile("SPACE.MRG");
+  count = (short)phasanim_42d80(g_space_flag_dfc);
+  *(void **)(g_space_env_ptr + 0xc) = _ncalloc(count << 2,"BITMAPS","..\\space\\spcutil.cpp",0x546);
+  if (*(int *)(g_space_env_ptr + 0xc) == 0) {
+    mono_print("%s\n","Out of memory!");
+    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\spcutil.cpp",0x549);
+    sttng_fatal_error(0,"Out of memory!",config_error_exit_code());
+  }
+  for (i = 0; i < count; i++) {
+    *(int *)(*(int *)(g_space_env_ptr + 0xc) + i * 4) = resmgr_entry_ptr(g_space_flag_dfc,(int)(short)i);
+  }
 }
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x84e3d, 136 bytes. */
 void spcutil_84e3d(void)
-
 {
   if (*(int *)(g_space_env_ptr + 0xc) != 0) {
     sprite_free(*(undefined4 *)(g_space_env_ptr + 0xc),"..\\space\\spcutil.cpp",0x556);
   }
   *(undefined4 *)(g_space_env_ptr + 0xc) = 0;
   if (g_space_flag_dfc != 0) {
-    if (g_space_flag_dfc != 0) {
-      util_free(((Menu *)resmgr_free_entry_data(g_space_flag_dfc,0)));
-    }
+    delete *(MrgFile **)&g_space_flag_dfc;
   }
   g_space_flag_dfc = 0;
-  return;
 }
 
 void spcutil_84ec5(void)
@@ -922,29 +953,19 @@ void spcutil_84ec5(void)
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x84f9c, 187 bytes. */
-uint spcutil_84f9c(int param_1)
-
+int spcutil_84f9c(int mouse)
 {
-  int local_1c;
-  int local_18;
-  int local_14;
+  int i;
+  int x;
+  int y;
 
-  for (local_1c = 0;  true ; local_1c++) {
-    if (local_1c < *(uint * )g_Combat_211380) {
-      local_18 = *(int *)(*(int *)(&g_Combat_211380->field_0x10 + local_1c * 4) + 0x71c);
-      local_14 = *(int *)(*(int *)(&g_Combat_211380->field_0x10 + local_1c * 4) + 0x720);
-      if (((local_18 + -8 < *(int * )(param_1 + 0xc)) && (*(int * )(param_1 + 0xc) < local_18 + 8)) && (local_14 + -8 < *(int * )(param_1 + 0x10))) {
-        if (*(int * )(param_1 + 0x10) < local_14 + 8) {
-          break;
-        }
-      }
-    }
-    else {
-      return 0xffffffff;
+  for (i = 0; (uint)i < *(uint *)g_Combat_211380; i++) {
+    x = *(int *)(((SpaceShipList *)g_Combat_211380)->ships[i] + 0x71c);
+    y = *(int *)(((SpaceShipList *)g_Combat_211380)->ships[i] + 0x720);
+    if (x - 8 < *(int *)(mouse + 0xc) && *(int *)(mouse + 0xc) < x + 8 && y - 8 < *(int *)(mouse + 0x10) && *(int *)(mouse + 0x10) < y + 8) {
+      return i;
     }
   }
-  {
-    return local_1c;
-    int local_20;
-  }
+  return -1;
 }
+

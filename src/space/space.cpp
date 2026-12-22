@@ -23,6 +23,13 @@
 #include "math3d.h"
 #include "tactics.h"
 
+/** The ships of the running combat. */
+struct SpaceShipList {
+  uint count;
+  uint field_0x4[3];
+  int ships[8];                     /* +0x10 */
+};
+
 /** Script argument (0xffffffff = none) handed to the viewscreen/flight movie code. [inf] Was Ghidra DAT_00167f8c (DOS 0x167f8c). */
 #define g_viewscr_trigger_arg (DAT_00167f8c)
 
@@ -492,92 +499,98 @@ bool space_80e37(undefined4 *param_1)
 
 #define DAT_001896a4 (*(int **)&DAT_001896a4)
 int space_80e90(void)
-
 {
-  int local_28;
-  int local_20;
+  int i;
+  int other_ships;
 
-  {
-    int local_1c;
-    int local_18;
-    uint local_14;
-
-    local_14 = false;
-    space_initialization_failed_program();
-    if (g_difficulty != g_last_difficulty) {
-      if (g_difficulty == 0) {
-        *(undefined1 *)((char *)DAT_001896a4 + 0x75) = 1;
-      }
-      else if (g_difficulty < 2) {
-        *(undefined1 *)((char *)DAT_001896a4 + 0x75) = 0;
-      }
-      else if (g_difficulty == 2) {
-        *(undefined1 *)((char *)DAT_001896a4 + 0x75) = 0;
-      }
-      g_last_difficulty = g_difficulty;
+  other_ships = 0;
+  space_initialization_failed_program();
+  if (g_difficulty != g_last_difficulty) {
+    switch (g_difficulty) {
+      case 0:
+        *((char *)DAT_001896a4 + 0x75) = 1;
+        break;
+      case 1:
+        *((char *)DAT_001896a4 + 0x75) = 0;
+        break;
+      case 2:
+        *((char *)DAT_001896a4 + 0x75) = 0;
+        break;
+      default:
+        break;
     }
-    if ((DAT_001896a4 != (int *)0x0) && (*DAT_001896a4 == 0)) {
-      mech_space_toggle_button(DAT_001896a4[0x24]);
-    }
-    if (((*(signed char *)((char *)DAT_001896a4 + 0x75) != (signed char)'\0') && (g_Combat_211380 != (Combat *)0x0)) && (1 < *(uint *)g_Combat_211380)) {
-      for (local_18 = 1; local_18 < *(uint *)g_Combat_211380; local_18++) {
-        if ((*(unsigned *)(*(int *)(&g_Combat_211380->field_0x10 + local_18 * 4) + 0x2b) & 8) == 0) {
-          local_14 = true;
+    g_last_difficulty = g_difficulty;
+  }
+  if (DAT_001896a4 != 0 && *DAT_001896a4 == 0) {
+    mech_space_toggle_button(DAT_001896a4[0x24]);
+  }
+  if (*((char *)DAT_001896a4 + 0x75) != '\0') {
+    if (g_Combat_211380 != 0 && *(uint *)g_Combat_211380 > 1) {
+      for (i = 1; (uint)i < *(uint *)g_Combat_211380; i++) {
+        if ((!(bool)(*(int *)(((SpaceShipList *)g_Combat_211380)->ships[i] + 0x2b) & 8)) ? 1 : 0) {
+          other_ships = 1;
         }
       }
-      if (local_14) {
+      if (other_ships != 0) {
+        int panel;
+
         fx_7a560();
         g_space_anim_a = 0;
         anim_794a0();
         anim_79164();
-        *(undefined4 *)(*(int *)(DAT_001896a4[10] + 0xe3c) + 4) = 100;
-        *(undefined4 *)(*(int *)(DAT_001896a4[10] + 0xe90) + 4) = 100;
+        panel = *(int *)(DAT_001896a4[10] + 0xe3c);
+        *(int *)(panel + 4) = 100;
+        panel = *(int *)(DAT_001896a4[10] + 0xe90);
+        *(int *)(panel + 4) = 100;
         if (g_space_fx_mode != 4) {
           fx_7a2cc(4);
         }
       }
     }
-    camera_8f5ed();
-    g_space_mode = 7;
-    g_reactor_warning_active = 0;
-    if (g_ai_active != 0) {
-      anim_785e7();
-    }
-    else {
-      anim_7865d();
-    }
-    if (1 < *(uint *)g_Combat_211380) {
-      geoload_select_target(*(int *)g_Combat_211380 + -1);
-    }
-    scanner_932db();
-    camera_8f86e();
   }
+  camera_8f5ed();
+  g_space_mode = 7;
+  g_reactor_warning_active = 0;
+  if (g_ai_active != 0) {
+    anim_785e7();
+  }
+  else {
+    anim_7865d();
+  }
+  if (*(uint *)g_Combat_211380 > 1) {
+    /* The original tests the player's target here but does nothing with the result. [asm] 0x81046 */
+    if (*(int *)&g_Combat_211380->field_0xc != 0 && *(int *)(*(int *)&g_Combat_211380->field_0xc + 0x548) != 0) {
+    }
+    geoload_select_target(*(int *)g_Combat_211380 - 1);
+  }
+  scanner_932db();
+  camera_8f86e();
   camera_8f3d6(*(undefined4 *)&g_Combat_211380->field_0xc,0);
-  if ((DAT_001896a4 != (int *)0x0) && ((uint)(*DAT_001896a4) == (uint)(0))) {
+  if (DAT_001896a4 != 0 && *DAT_001896a4 == 0) {
     mech_space_toggle_button(DAT_001896a4[0x24]);
   }
-  anim_794f3((uint)g_space_anim_a);
-  anim_79303((uint)g_space_anim_b);
+  anim_794f3(g_space_anim_a);
+  anim_79303(g_space_anim_b);
   fx_7a025(g_space_fx_mode);
   anim_select_target(*(undefined4 *)&g_Combat_211380->field_0xc);
   if (*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x548) != 0) {
-    *(undefined4 *)&g_Combat_211380->field_0x4 =
-         *(undefined4 *)(*(int *)&g_Combat_211380->field_0xc + 0x548);
+    *(int *)&g_Combat_211380->field_0x4 = *(int *)(*(int *)&g_Combat_211380->field_0xc + 0x548);
   }
   spcutil_827c4();
-  if (((g_space_flags & 1) != 0) && ((g_space_flags & 2) == 0)) {
+  if ((bool)(g_space_flags & 1) && !(bool)(g_space_flags & 2)) {
     mech_engineering_reduced();
   }
-  if (((g_space_flags & 2) == 0) || (g_space_mode != 9)) {
-    space_space_combat_reduced();
-    gl_71e95();
-    g_ui_mode = g_space_mode;
+  if ((bool)(g_space_flags & 2)) {
+    if (g_space_mode == 9) {
+      return g_space_mode;
+    }
   }
+  space_space_combat_reduced();
+  gl_71e95();
+  g_ui_mode = g_space_mode;
   return g_space_mode;
-  {
-    int local_24;
-  }
 }
+
 #undef DAT_001896a4
 
 SpcEnv * space_error_couldn_t(void)

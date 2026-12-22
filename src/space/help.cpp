@@ -432,9 +432,9 @@ void help_run_flight_preview(void)
   frame_fraction = 0.0;
   key_event = (undefined *)0x0;
   g_help_ship_index = 0;
-  preview_ship = (int)((HelpCombatShips *)g_Combat_211380)->ships[g_help_ship_index];
+  preview_ship = (int)((HelpCombatShips *)g_Combat_211380)->ships[(*(int *)&DAT_00211494)];
   model_position = *(float **)(preview_ship + 0xc4);
-  g_help_ship_value = *(uint *)(*(int *)(*(int *)(((HelpCombatShips *)g_Combat_211380)->ships[g_help_ship_index] + 0xc4) + 0x18) + 4);
+  g_help_ship_value = *(uint *)(*(int *)(*(int *)(((HelpCombatShips *)g_Combat_211380)->ships[(*(int *)&DAT_00211494)] + 0xc4) + 0x18) + 4);
   memcpy(&g_help_bindings_backup,&g_help_bindings,0x40);
   camera_position[2] = 0;
   camera_position[1] = camera_position[2];
@@ -442,7 +442,7 @@ void help_run_flight_preview(void)
   vec_to_renderer(model_position, camera_position);
   object_set_angles((Object3D *)model_position, pitch, yaw, roll);
   camera_position[0] = *model_position;
-  camera_position[1] = model_position[1] - *(float *)(((HelpCombatShips *)g_Combat_211380)->ships[g_help_ship_index] + 0x2c) * 1.2;
+  camera_position[1] = model_position[1] - *(float *)(((HelpCombatShips *)g_Combat_211380)->ships[(*(int *)&DAT_00211494)] + 0x2c) * 1.2;
   camera_position[2] = model_position[2];
   camera_set_position(camera_position);
   camera_set_angles(0, 0, 0);
@@ -647,16 +647,16 @@ void help_run_flight_preview(void)
           if (g_help_ship_index >= ((HelpCombatShips *)g_Combat_211380)->ship_count) {
             g_help_ship_index = 0;
           }
-          preview_ship = (int)((HelpCombatShips *)g_Combat_211380)->ships[g_help_ship_index];
+          preview_ship = (int)((HelpCombatShips *)g_Combat_211380)->ships[(*(int *)&DAT_00211494)];
           model_position = *(float **)(preview_ship + 0xc4);
           *(undefined4 *)(((int *)model_position)[6] + 4) = g_help_saved_render_flags;
-          if (0x2000 <= *(int *)(((HelpCombatShips *)g_Combat_211380)->ships[g_help_ship_index] + 0x110)) {
+          if (0x2000 <= *(int *)(((HelpCombatShips *)g_Combat_211380)->ships[(*(int *)&DAT_00211494)] + 0x110)) {
             HelpMeshPart *mesh_part;
 
             mesh_part = 0;
             mesh_part = *(HelpMeshPart **)(*(int *)(((int *)model_position)[6] + 8) + 0xc);
             for (index = 0;
-                (int)index < *(int *)(((HelpCombatShips *)g_Combat_211380)->ships[g_help_ship_index] + 0x118);
+                (int)index < *(int *)(((HelpCombatShips *)g_Combat_211380)->ships[(*(int *)&DAT_00211494)] + 0x118);
                 index++) {
               if (mesh_part != 0) {
                 mesh_part->cloak_level = 0x2000;
@@ -670,7 +670,7 @@ void help_run_flight_preview(void)
           vec_to_renderer(model_position, camera_position);
           object_set_angles((Object3D *)model_position, pitch, yaw, roll);
           camera_position[0] = *model_position;
-          camera_position[1] = model_position[1] - *(float *)(((HelpCombatShips *)g_Combat_211380)->ships[g_help_ship_index] + 0x2c ) * 1.2;
+          camera_position[1] = model_position[1] - *(float *)(((HelpCombatShips *)g_Combat_211380)->ships[(*(int *)&DAT_00211494)] + 0x2c ) * 1.2;
           camera_position[2] = model_position[2];
           camera_set_position(camera_position);
           camera_set_angles(0, 0, 0);

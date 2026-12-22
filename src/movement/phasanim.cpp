@@ -253,7 +253,7 @@ void phasanim_start_beam(PhaserBeam *self,ScreenPoint *from,ScreenPoint *to)
  *  @note DOS VA 0x423a9, 2366 bytes. */
 void phasanim_draw_beam(PhaserBeam *beam, char defer_next_draw)
 {
-  int impact_frame;
+  short impact_frame;
   int segment;
 
   if (beam->active) {
@@ -326,7 +326,7 @@ void phasanim_draw_beam(PhaserBeam *beam, char defer_next_draw)
           break;
       }
       /* Draw the impact sprite and mark both touched rectangles for refresh. */
-      impact_frame = (short)(beam->impact_image_count * (beam->cycle * 4 + beam->pulse) / 16);
+      impact_frame = (beam->cycle * 4 + beam->pulse) * beam->impact_image_count / 16;
       cpputils_update_rect(0,0,g_screen_width - 1,g_screen_height - 1);
       awayteam_32c44(beam->start_x,beam->start_y,beam->impact_images[(short)impact_frame], beam->impact_blend,0x80, -0x38, -0x30);
       awayteam_update_span_bounds (beam->start_x + -0x38,beam->start_y + -0x30,beam->start_x + 0x38, beam->start_y + 0x30);

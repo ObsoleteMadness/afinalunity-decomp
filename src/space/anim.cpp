@@ -34,12 +34,13 @@
 #include "space_env.h"
 #include "math3d.h"
 #include "tactics.h"
+#include "engineering_env.h"
 
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
 
 
 /** Engineering environment record (freed by mech_engineering_destroy); +0xac is a toggled byte flag here. [asm] (DOS 0x1896a0) */
-extern undefined4 g_engineering_env;  /**< DOS 0x1896a0 */
+extern EngEnv *g_engineering_env;  /**< DOS 0x1896a0 */
 
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
 extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
@@ -137,7 +138,7 @@ void anim_alert_box_clicked(void);
  *  @note [asm] DOS VA 0x78046, 241 bytes. */
 int anim_weakest_shield(SHIPUNIT *ship_eng)
 {
-  int section;
+  EngineeringUnit *section;
   int idx;
   int min_power;
   int best_idx;
@@ -149,17 +150,17 @@ int anim_weakest_shield(SHIPUNIT *ship_eng)
   }
   if (ship_eng == g_player_ship) {
     for (idx = 0; idx <= 7; idx++) {
-      section = (int)&ship_eng->units[idx];
-      if (*(int *)(section + 0x30) < min_power) {
-        min_power = *(int *)(section + 0x30);
+      section = &ship_eng->units[idx];
+      if (section->power < min_power) {
+        min_power = section->power;
         best_idx = idx;
       }
     }
   } else {
     for (idx = 0; idx <= 1; idx++) {
-      section = (int)&ship_eng->units[idx];
-      if (*(int *)(section + 0x30) < min_power) {
-        min_power = *(int *)(section + 0x30);
+      section = &ship_eng->units[idx];
+      if (section->power < min_power) {
+        min_power = section->power;
         best_idx = idx;
       }
     }
@@ -204,7 +205,7 @@ void anim_face_strongest_shield(CombatShip *ship)
  *  @note [asm] DOS VA 0x7821d, 256 bytes. */
 int anim_strongest_shield(SHIPUNIT *ship_eng)
 {
-  int section;
+  EngineeringUnit *section;
   int idx;
   int max_power;
   int best_idx;
@@ -216,17 +217,17 @@ int anim_strongest_shield(SHIPUNIT *ship_eng)
   }
   if (ship_eng == g_player_ship) {
     for (idx = 0; idx <= 7; idx++) {
-      section = (int)&ship_eng->units[idx];
-      if (*(int *)(section + 0x30) > max_power) {
-        max_power = *(int *)(section + 0x30);
+      section = &ship_eng->units[idx];
+      if (section->power > max_power) {
+        max_power = section->power;
         best_idx = idx;
       }
     }
   } else {
     for (idx = 0; idx <= 1; idx++) {
-      section = (int)&ship_eng->units[idx];
-      if (*(int *)(section + 0x30) > max_power) {
-        max_power = *(int *)(section + 0x30);
+      section = &ship_eng->units[idx];
+      if (section->power > max_power) {
+        max_power = section->power;
         best_idx = idx;
       }
     }
@@ -561,15 +562,6 @@ void anim_copy_frame(int *anim, void *pixels, int frame_idx)
   }
 }
 
-/** A button of a combat panel (0x54 bytes). */
-struct HudButton {
-  char reserved_00[0x40];
-  code *on_click;          /**< +0x40 */
-  char reserved_44[0x10];
-};
-/** The panels of the combat screen: a row of 0x10-byte records from +0x18 of the space environment. */
-struct HudPanel { HudButton *buttons; char reserved_04[0xc]; };
-struct HudPages { char reserved_00[0x18]; HudPanel pages[6]; };
 
 /** @brief Registers all tactical/engineering space HUD button callbacks.
  *  @note [asm] DOS VA 0x78e8c, 728 bytes. */
@@ -577,41 +569,41 @@ void anim_register_callbacks(void)
 {
   uint idx;
 
-  *(code **)(*(int *)((*(undefined4 *)&g_space_env) + 0x18) + 0x9c4) = (code *)(anim_sliders_full);
-  *(code **)(*(int *)((*(undefined4 *)&g_space_env) + 0x18) + 0xa18) = (code *)(anim_sliders_zero);
-  *(code **)(*(int *)((*(undefined4 *)&g_space_env) + 0x28) + 0xb14) = (code *)(anim_speed_button);
-  *(code **)(*(int *)((*(undefined4 *)&g_space_env) + 0x28) + 0xb68) = (code *)(anim_speed_button);
-  *(code **)(*(int *)((*(undefined4 *)&g_space_env) + 0x28) + 0xbbc) = (code *)(anim_speed_button);
-  *(code **)(*(int *)((*(undefined4 *)&g_space_env) + 0x28) + 0xc10) = (code *)(anim_speed_button);
-  *(code **)(*(int *)((*(undefined4 *)&g_space_env) + 0x28) + 0xc64) = (code *)(anim_speed_button);
-  *(code **)(*(int *)((*(undefined4 *)&g_space_env) + 0x28) + 0xcb8) = (code *)(anim_speed_button);
-  *(code **)(*(int *)((*(undefined4 *)&g_space_env) + 0x28) + 0xd0c) = (code *)(anim_speed_button);
-  *(code **)(*(int *)((*(undefined4 *)&g_space_env) + 0x28) + 0xd60) = (code *)(anim_speed_button);
-  *(code **)(*(int *)((*(undefined4 *)&g_space_env) + 0x28) + 0xdb4) = (code *)(anim_speed_button);
-  *(code **)(*(int *)((*(undefined4 *)&g_space_env) + 0x28) + 0xe08) = (code *)(anim_speed_button);
-  *(code **)(*(int *)((*(undefined4 *)&g_space_env) + 0x58) + 0xc64) = (code *)(anim_menu_scroll_up);
-  *(code **)(*(int *)((*(undefined4 *)&g_space_env) + 0x58) + 0xcb8) = (code *)(anim_menu_scroll_down);
-  *(code **)(*(int *)((*(undefined4 *)&g_space_env) + 0x58) + 0xd0c) = (code *)(anim_engage_menu_item);
+  g_space_env->panels[0].items[29].on_release = (code *)(anim_sliders_full);
+  g_space_env->panels[0].items[30].on_release = (code *)(anim_sliders_zero);
+  g_space_env->panels[1].items[33].on_release = (code *)(anim_speed_button);
+  g_space_env->panels[1].items[34].on_release = (code *)(anim_speed_button);
+  g_space_env->panels[1].items[35].on_release = (code *)(anim_speed_button);
+  g_space_env->panels[1].items[36].on_release = (code *)(anim_speed_button);
+  g_space_env->panels[1].items[37].on_release = (code *)(anim_speed_button);
+  g_space_env->panels[1].items[38].on_release = (code *)(anim_speed_button);
+  g_space_env->panels[1].items[39].on_release = (code *)(anim_speed_button);
+  g_space_env->panels[1].items[40].on_release = (code *)(anim_speed_button);
+  g_space_env->panels[1].items[41].on_release = (code *)(anim_speed_button);
+  g_space_env->panels[1].items[42].on_release = (code *)(anim_speed_button);
+  g_space_env->panels[4].items[37].on_release = (code *)(anim_menu_scroll_up);
+  g_space_env->panels[4].items[38].on_release = (code *)(anim_menu_scroll_down);
+  g_space_env->panels[4].items[39].on_release = (code *)(anim_engage_menu_item);
   for (idx = 0; idx < 7; idx++) {
-    (*(HudButton **)((*(undefined4 *)&g_space_env) + 0x58))[idx + 0x1e].on_click = (code *)(anim_menu_row_clicked);
+    g_space_env->panels[4].items[idx + 0x1e].on_release = (code *)(anim_menu_row_clicked);
   }
-  *(code **)(*(int *)((*(undefined4 *)&g_space_env) + 0x48) + 0xb14) = (code *)(anim_toggle_self_destruct);
-  *(code **)(*(int *)((*(undefined4 *)&g_space_env) + 0x48) + 0xa6c) = (code *)(anim_toggle_shields);
-  *(code **)(*(int *)((*(undefined4 *)&g_space_env) + 0x48) + 0xac0) = (code *)(anim_toggle_weapons);
-  *(code **)(*(int *)((*(undefined4 *)&g_space_env) + 0x48) + 0xbbc) = (code *)(anim_alert_box_clicked);
-  *(code **)(*(int *)((*(undefined4 *)&g_space_env) + 0x48) + 0xc10) = (code *)(anim_alert_box_clicked);
-  *(code **)(*(int *)((*(undefined4 *)&g_space_env) + 0x48) + 0xc64) = (code *)(anim_alert_box_clicked);
-  *(code **)(*(int *)((*(undefined4 *)&g_space_env) + 0x48) + 0xcb8) = (code *)(anim_alert_box_clicked);
-  *(code **)(*(int *)((*(undefined4 *)&g_space_env) + 0x48) + 0xd0c) = (code *)(anim_alert_box_clicked);
+  g_space_env->panels[3].items[33].on_release = (code *)(anim_toggle_self_destruct);
+  g_space_env->panels[3].items[31].on_release = (code *)(anim_toggle_shields);
+  g_space_env->panels[3].items[32].on_release = (code *)(anim_toggle_weapons);
+  g_space_env->panels[3].items[35].on_release = (code *)(anim_alert_box_clicked);
+  g_space_env->panels[3].items[36].on_release = (code *)(anim_alert_box_clicked);
+  g_space_env->panels[3].items[37].on_release = (code *)(anim_alert_box_clicked);
+  g_space_env->panels[3].items[38].on_release = (code *)(anim_alert_box_clicked);
+  g_space_env->panels[3].items[39].on_release = (code *)(anim_alert_box_clicked);
   for (idx = 0; idx < 6; idx++) {
-    (*(HudPages **)&(*(undefined4 *)&g_space_env))->pages[idx].buttons[20].on_click = (code *)(anim_toggle_full_view);
-    (*(HudPages **)&(*(undefined4 *)&g_space_env))->pages[idx].buttons[19].on_click = (code *)(anim_next_camera);
-    (*(HudPages **)&(*(undefined4 *)&g_space_env))->pages[idx].buttons[18].on_click = (code *)(anim_fire_all);
-    (*(HudPages **)&(*(undefined4 *)&g_space_env))->pages[idx].buttons[17].on_click = (code *)(anim_fire_torpedo);
-    (*(HudPages **)&(*(undefined4 *)&g_space_env))->pages[idx].buttons[16].on_click = (code *)(anim_fire_phasers);
-    (*(HudPages **)&(*(undefined4 *)&g_space_env))->pages[idx].buttons[26].on_click = (code *)(texture_grid_zoom_in);
-    (*(HudPages **)&(*(undefined4 *)&g_space_env))->pages[idx].buttons[27].on_click = (code *)(texture_grid_zoom_out);
-    (*(HudPages **)&(*(undefined4 *)&g_space_env))->pages[idx].buttons[28].on_click = (code *)(anim_hail_target);
+    g_space_env->panels[idx].items[20].on_release = (code *)(anim_toggle_full_view);
+    g_space_env->panels[idx].items[19].on_release = (code *)(anim_next_camera);
+    g_space_env->panels[idx].items[18].on_release = (code *)(anim_fire_all);
+    g_space_env->panels[idx].items[17].on_release = (code *)(anim_fire_torpedo);
+    g_space_env->panels[idx].items[16].on_release = (code *)(anim_fire_phasers);
+    g_space_env->panels[idx].items[26].on_release = (code *)(texture_grid_zoom_in);
+    g_space_env->panels[idx].items[27].on_release = (code *)(texture_grid_zoom_out);
+    g_space_env->panels[idx].items[28].on_release = (code *)(anim_hail_target);
   }
 }
 
@@ -623,7 +615,7 @@ void anim_sliders_full(void)
   int slider;
 
   for (idx = 0x1f; idx <= 0x24; idx++) {
-    slider = *(int *)(*(int *)((*(undefined4 *)&g_space_env) + 0x18) + idx * 0x54 + 0x20);
+    slider = (int)g_space_env->panels[0].items[idx].widget;
     *(undefined4 *)(slider + 4) = 100;
   }
   g_space_redraw = 1;
@@ -660,7 +652,7 @@ void anim_sliders_zero(void)
   int slider;
 
   for (idx = 0x1f; idx <= 0x24; idx++) {
-    slider = *(int *)(*(int *)((*(undefined4 *)&g_space_env) + 0x18) + idx * 0x54 + 0x20);
+    slider = (int)g_space_env->panels[0].items[idx].widget;
     *(undefined4 *)(slider + 4) = 0;
   }
   g_space_redraw = 1;
@@ -687,7 +679,7 @@ void anim_set_shields(char raise)
   SHIPUNIT *ship_eng;
 
   ship_eng = g_combat_state->player->systems;
-  widget_or_sec = *(int *)(*(int *)((*(undefined4 *)&g_space_env) + 0x48) + 0xa4c);
+  widget_or_sec = (int)g_space_env->panels[3].items[31].widget;
   if (raise != '\0') {
     *(undefined1 *)(widget_or_sec + 1) = 1;
     if (g_space_init_mode == 3 && g_ui_mode == 7) {
@@ -696,23 +688,23 @@ void anim_set_shields(char raise)
     scanner_add_message(2, "Shields raised to 100%");
     first_raise = 0;
     if ((((g_combat_state->player->flags & 0x4000000) == 0) ? 1 : 0) != 0) {
-      if (*(byte *)(g_engineering_env + 0xac)) {
+      if (g_engineering_env->delegate_on) {
         first_raise = 1;
         g_combat_state->player->flags |= 0x4000000;
       }
     }
     for (idx = 0; idx < (int)ship_eng->unit_count; idx++) {
-      int section = (int)&ship_eng->units[idx];
-      if (*(int *)(section + 0x20) == 7) {
-        if (*(int *)(section + 0x60) == 0) {
-          *(undefined4 *)(section + 0x34) = *(undefined4 *)(section + 0x38);
-          *(undefined4 *)(section + 0x98) = *(undefined4 *)(section + 0x38);
-          *(undefined4 *)(section + 0x90) = *(undefined4 *)(section + 0x38);
+      EngineeringUnit *section = &ship_eng->units[idx];
+      if (section->type == 7) {
+        if (section->damage == 0) {
+          section->power_setting = section->max_power;
+          section->requested_power = section->max_power;
+          section->power_limit = section->max_power;
           if (first_raise) {
-            *(undefined4 *)(section + 0x30) = *(undefined4 *)(section + 0x38);
+            section->power = section->max_power;
           }
-          if (*(int *)(section + 0x88) != 0) {
-            **(undefined4 **)(section + 0x88) = 100;
+          if (section->power_gauge != 0) {
+            section->power_gauge->marker = 100;
           }
         }
       }
@@ -748,7 +740,7 @@ void anim_set_weapons(char arm)
   SHIPUNIT *ship_eng;
   int widget;
 
-  widget = *(int *)(*(int *)((*(undefined4 *)&g_space_env) + 0x48) + 0xaa0);
+  widget = (int)g_space_env->panels[3].items[32].widget;
   if (arm != '\0') {
     *(undefined1 *)(widget + 1) = 1;
     if (g_space_init_mode == 3 && g_ui_mode == 7) {
@@ -767,12 +759,12 @@ void anim_set_weapons(char arm)
       }
     } else {
       for (i = 0; i < (int)ship_eng->unit_count; i++) {
-        int section = (int)&ship_eng->units[i];
-        if (*(int *)(section + 0x20) == 1 || *(int *)(section + 0x20) == 2) {
-          if (*(int *)(section + 0x60) == 0) {
-            *(undefined4 *)(section + 0x34) = *(undefined4 *)(section + 0x38);
-            *(undefined4 *)(section + 0x98) = *(undefined4 *)(section + 0x38);
-            *(undefined4 *)(section + 0x90) = *(undefined4 *)(section + 0x38);
+        EngineeringUnit *section = &ship_eng->units[i];
+        if (section->type == 1 || section->type == 2) {
+          if (section->damage == 0) {
+            section->power_setting = section->max_power;
+            section->requested_power = section->max_power;
+            section->power_limit = section->max_power;
           }
         }
       }
@@ -809,40 +801,27 @@ void anim_fire_torpedo(void)
   return;
 }
 
-struct AnimHudBtn {
-  byte pad0[0x20];
-  undefined4 widget;
-  byte pad1[0x14];
-  code *on_press;
-  undefined4 pad2;
-  code *on_click;
-  byte pad3[0x10];
-};
-struct AnimHudSlot {
-  AnimHudBtn *btns;
-  byte pad0[0xc];
-};
 
 /** @brief Fires both phaser and photon torpedo callbacks for the active HUD console.
  *  @note [asm] DOS VA 0x7970f, 169 bytes. */
 void anim_fire_all(void)
 {
-  AnimHudBtn *phaser_btn;
-  AnimHudBtn *torp_btn;
+  PanelItem *phaser_btn;
+  PanelItem *torp_btn;
 
-  phaser_btn = (AnimHudBtn *)((char *)((AnimHudSlot *)((*(undefined4 *)&g_space_env) + 0x18))[g_space_init_mode].btns + 0x540);
-  torp_btn = (AnimHudBtn *)((char *)((AnimHudSlot *)((*(undefined4 *)&g_space_env) + 0x18))[g_space_init_mode].btns + 0x594);
+  phaser_btn = &((Panel *)(int)g_space_env->panels)[g_space_init_mode].items[16];
+  torp_btn = &((Panel *)(int)g_space_env->panels)[g_space_init_mode].items[17];
   if (phaser_btn->on_press != (code *)0) {
-    (*phaser_btn->on_press)(phaser_btn->widget);
+    (*phaser_btn->on_press)((unsigned long)phaser_btn->widget);
   }
-  if (phaser_btn->on_click != (code *)0) {
-    (*phaser_btn->on_click)(phaser_btn->widget);
+  if (phaser_btn->on_release != (code *)0) {
+    (*phaser_btn->on_release)((unsigned long)phaser_btn->widget);
   }
   if (torp_btn->on_press != (code *)0) {
-    (*torp_btn->on_press)(torp_btn->widget);
+    (*torp_btn->on_press)((unsigned long)torp_btn->widget);
   }
-  if (torp_btn->on_click != (code *)0) {
-    (*torp_btn->on_click)(torp_btn->widget);
+  if (torp_btn->on_release != (code *)0) {
+    (*torp_btn->on_release)((unsigned long)torp_btn->widget);
   }
 }
 
@@ -860,12 +839,12 @@ void anim_speed_button(int button)
     button_press(button);
   }
   for (idx = 0x21; idx <= 0x2a; idx++) {
-    if (*(int *)(*(int *)((*(undefined4 *)&g_space_env) + 0x28) + idx * 0x54 + 0x20) == button) {
+    if ((int)g_space_env->panels[1].items[idx].widget == button) {
       speed_pct = (idx - 0x21) * 5;
       break;
     }
   }
-  readout = *(undefined4 **)(*(int *)((*(undefined4 *)&g_space_env) + 0x28) + 0x9f8);
+  readout = (unsigned long *)g_space_env->panels[1].items[30].widget;
   cpputils_fill_rect(*readout, readout[1], readout[2], readout[3], 0);
   crt_sprintf(readout[4], "%-2d", speed_pct);
   g_space_saved_block = speed_pct * 0x2e;
@@ -900,7 +879,7 @@ void anim_engage_menu_item(int button)
     sound_cue_play(0xf, 0);
   } else {
     sound_cue_play(0xe, 0);
-    item_widget = *(int *)(((int)g_menu_selected + 0x1e) * 0x54 + *(int *)((*(undefined4 *)&g_space_env) + 0x58) + 0x20);
+    item_widget = (int)g_space_env->panels[4].items[((int)g_menu_selected + 0x1e)].widget;
     entry = *(uint **)(item_widget + 0x40);
     if (entry != 0) {
       switch (*entry) {
@@ -939,10 +918,10 @@ void anim_menu_scroll_up(void)
     g_menu_selected = 0;
   }
   for (idx = 0; idx < 7; idx++) {
-    widget = *(int *)((idx + 0x1e) * 0x54 + *(int *)((*(undefined4 *)&g_space_env) + 0x58) + 0x20);
+    widget = (int)g_space_env->panels[4].items[(idx + 0x1e)].widget;
     *(undefined1 *)(widget + 1) = 0;
   }
-  widget = *(int *)(((int)g_menu_selected + 0x1e) * 0x54 + *(int *)((*(undefined4 *)&g_space_env) + 0x58) + 0x20);
+  widget = (int)g_space_env->panels[4].items[((int)g_menu_selected + 0x1e)].widget;
   *(undefined1 *)(widget + 1) = 1;
   menu_draw_list();
 }
@@ -962,10 +941,10 @@ void anim_menu_scroll_down(void)
     g_menu_selected = 6;
   }
   for (idx = 0; idx < 7; idx++) {
-    widget = *(int *)((idx + 0x1e) * 0x54 + *(int *)((*(undefined4 *)&g_space_env) + 0x58) + 0x20);
+    widget = (int)g_space_env->panels[4].items[(idx + 0x1e)].widget;
     *(undefined1 *)(widget + 1) = 0;
   }
-  widget = *(int *)(((int)g_menu_selected + 0x1e) * 0x54 + *(int *)((*(undefined4 *)&g_space_env) + 0x58) + 0x20);
+  widget = (int)g_space_env->panels[4].items[((int)g_menu_selected + 0x1e)].widget;
   *(undefined1 *)(widget + 1) = 1;
   menu_draw_list();
 }
@@ -980,7 +959,7 @@ void anim_menu_row_clicked(int clicked_widget)
 
   selected = -1;
   for (idx = 0; idx < 7; idx++) {
-    row_widget = *(int *)((idx + 0x1e) * 0x54 + *(int *)((*(undefined4 *)&g_space_env) + 0x58) + 0x20);
+    row_widget = (int)g_space_env->panels[4].items[(idx + 0x1e)].widget;
     if (clicked_widget == row_widget) {
       selected = idx;
       *(undefined1 *)(row_widget + 1) = 1;
@@ -1002,8 +981,8 @@ void anim_toggle_full_view(undefined4 unused_arg)
 {
   int idx;
 
-  if (*(byte *)((*(undefined4 *)&g_space_env) + 0x74)) {
-    *(undefined1 *)((*(undefined4 *)&g_space_env) + 0x74) = 0;
+  if (g_space_env->full_view) {
+    g_space_env->full_view = 0;
     g_view_left = 0;
     g_view_top = 0x13;
     g_view_right = 0x280;
@@ -1012,15 +991,15 @@ void anim_toggle_full_view(undefined4 unused_arg)
     g_view_height = 0x116;
     g_viewport_pixel_offset = 0x2f80;
     for (idx = 0; (unsigned)idx < 6; idx++) {
-      *(undefined1 * )(*(int * )(((*(undefined4 *)&g_space_env) + 0x18) + idx * 0x10) + 0x888) = 0;
-      *(undefined1 * )(*(int * )(((*(undefined4 *)&g_space_env) + 0x18) + idx * 0x10) + 0x8dc) = 0;
+      ((SpcEnv *)((Panel *)g_space_env + idx))->panels[0].items[26].visible = 0;
+      ((SpcEnv *)((Panel *)g_space_env + idx))->panels[0].items[27].visible = 0;
     }
     help_setup_viewport();
     camera_set_scale(g_space_view_scale);
     viewport_set(0, 0, 1.0f, 1.0f, 0.5f, 0.5f, 0xaab);
   }
   else {
-    *(undefined1 *)((*(undefined4 *)&g_space_env) + 0x74) = 1;
+    g_space_env->full_view = 1;
     g_view_left = 0x13f;
     g_view_top = 0x17;
     g_view_right = 0x27f;
@@ -1036,8 +1015,8 @@ void anim_toggle_full_view(undefined4 unused_arg)
     cpputils_fill_rect(0x7d, 0x12e, 0x1dd, 0x1da, 0);
     screen_mark_dirty(0x7d, 0x12e, 0x1dd, 0x1da);
     for (idx = 0; (unsigned)idx < 6; idx++) {
-      *(undefined1 * )(*(int * )(((*(undefined4 *)&g_space_env) + 0x18) + idx * 0x10) + 0x888) = 1;
-      *(undefined1 *)(*(int *)(0x18 + (*(undefined4 *)&g_space_env) + idx * 0x10) + 0x8dc) = 1;
+      ((SpcEnv *)((Panel *)g_space_env + idx))->panels[0].items[26].visible = 1;
+      ((SpcEnv *)((Panel *)g_space_env + idx))->panels[0].items[27].visible = 1;
     }
     for (idx = 0; idx < g_combat_state->ship_count; idx++) {
       ((Combat *)(idx * 4 + (char *)g_combat_state))->ships[0]->marker_drawn = 0;  /* ships[idx], in the operand order of the original */
@@ -1084,9 +1063,6 @@ void anim_hail_target(void)
 
 /** @brief Applies the alert level whose box is lit.
  *  @note DOS VA 0x79fb9, 108 bytes. */
-struct AlertLight { char reserved_00[0x20]; char *name; char reserved_24[0x30]; };
-struct AlertLightTable { char pad[0x48]; AlertLight *recs; };
-/** @brief Applies the alert level whose box is lit. */
 void anim_alert_box_clicked(void)
 {
   char *name;
@@ -1094,7 +1070,7 @@ void anim_alert_box_clicked(void)
   int found;
   found = -1;
   for (i = 0; i < 5; i++) {
-    name = (*(AlertLightTable **)&(*(undefined4 *)&g_space_env))->recs[i + 0x23].name;
+    name = (char *)g_space_env->panels[3].items[i + 35].widget;
     if (*name != (char)0) {
       found = i;
       break;

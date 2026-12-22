@@ -30,6 +30,7 @@
 #include "math3d.h"
 #include "sprite.h"
 #include "mouse_poll.h"
+#include "space_env.h"
 extern void *g_frame_buffer;  /**< DOS 0x10534c */
 extern undefined1 *g_help_key_names;  /**< DOS 0x16821c */
 extern char *g_text_pitch_down;  /**< DOS 0x168344 */
@@ -38,7 +39,7 @@ extern char *g_text_pitch_down;  /**< DOS 0x168344 */
 #pragma pack()
 
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
-extern undefined4 g_space_env;  /**< DOS 0x1896a4 */
+extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
 extern undefined1 g_main_window;  /**< DOS 0x18aa44 */
@@ -477,14 +478,14 @@ void help_run_flight_preview(void)
       }
     }
     if (g_help_saved_menu_enabled != 0) {
-      screen_draw_image_clipped(sprite_x,0x105,*(undefined4 *)(*(int *)(g_space_env + 0xc) + 0x21c));
+      screen_draw_image_clipped(sprite_x,0x105,(int)g_space_env->art[135]);
       if (next_x_step_tick < (int)g_game_clock) {
         next_x_step_tick = g_game_clock + util_random_below(0x48);
         sprite_x += x_step;
         sprite_x = sprite_x > 0x197 ? sprite_x : 0x197;
         sprite_x = sprite_x < 0x21b ? sprite_x : 0x21b;
       }
-      screen_draw_image_clipped(0x21e,sprite_y,*(undefined4 *)(*(int *)(g_space_env + 0xc) + 0x214));
+      screen_draw_image_clipped(0x21e,sprite_y,(int)g_space_env->art[133]);
       if (next_y_step_tick < (int)g_game_clock) {
         next_y_step_tick = g_game_clock + util_random_below(0x48);
         sprite_y += y_step;
@@ -765,7 +766,7 @@ void help_draw_binding_row(int row,Menu *key_text,Menu *action_text,unsigned cha
 void help_restore_combat_view(void)
 
 {
-  if (*(signed char *)(g_space_env + 0x74) != (signed char)'\0') {
+  if (g_space_env->full_view != (signed char)'\0') {
     g_view_left = 0x13f;
     g_view_top = 0x17;
     g_view_right = 0x27f;

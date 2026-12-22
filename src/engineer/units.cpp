@@ -13,9 +13,10 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+#include "engineering_env.h"
 
 /** Engineering environment record (freed by mech_engineering_destroy); +0xac is a toggled byte flag here. [asm] (DOS 0x1896a0) */
-extern undefined4 g_engineering_env;  /**< DOS 0x1896a0 */
+extern EngEnv *g_engineering_env;  /**< DOS 0x1896a0 */
 
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
 extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
@@ -40,18 +41,18 @@ extern undefined4 g_delayed_cues;  /**< DOS 0x210d4c */
  *  @note DOS VA 0x73f02, 658 bytes. */
 void units_update_reactor(SHIPUNIT *ship, EngineeringUnit *unit)
 {
-  StatusGauge *gauge;
+  Gauge *gauge;
   int step;
 
   gauge = unit->power_gauge;
   if (unit->damage > 0) {
     if (gauge != 0) {
+      gauge->marker = 0;
       gauge->value = 0;
-      gauge->shown_value = 0;
     }
     return;
   }
-  if (ship != g_player_ship || *(char *)(g_engineering_env + 0xac) != (char)0)
+  if (ship != g_player_ship || (char)g_engineering_env->delegate_on != (char)0)
   if ((int)g_game_clock > unit->next_tick) {
     if (unit->requested_power != 0 && unit->requested_power != unit->power) {
       if (unit->power_limit != 0)
@@ -79,9 +80,9 @@ void units_update_reactor(SHIPUNIT *ship, EngineeringUnit *unit)
     }
   }
   if (gauge != 0) {
-    gauge->shown_value = (int)(unit->power / (double)unit->max_power * 100.0);
-    if (*(char *)(g_engineering_env + 0xac) != (char)0)
-      gauge->value = (int)(unit->power_setting / (double)unit->max_power * 100.0);
+    gauge->value = (int)(unit->power / (double)unit->max_power * 100.0);
+    if ((char)g_engineering_env->delegate_on != (char)0)
+      gauge->marker = (int)(unit->power_setting / (double)unit->max_power * 100.0);
   }
 }
 
@@ -241,7 +242,7 @@ void reactor_warning(int side, int countdown, unsigned int stage)
 
 /** @brief Updates a unit's actual power gauge (+4) from its current power level (+0x30).
  *  @note [asm] DOS VA 0x74653, 176 bytes. */
-void units_update_power_gauge(EngineeringUnit *unit, StatusGauge *gauge)
+void units_update_power_gauge(EngineeringUnit *unit, Gauge *gauge)
 {
   int diff;
   int cur;
@@ -249,18 +250,18 @@ void units_update_power_gauge(EngineeringUnit *unit, StatusGauge *gauge)
 
   limit = (int)(1.0 / unit->max_power * 100.0);
   cur = (int)(unit->power / (double)unit->max_power * 100.0);
-  diff = gauge->value - cur;
+  diff = gauge->marker - cur;
   if (diff != 0) {
     if (((diff > 0) ? diff : -diff) < limit) {
       cur += (diff > 0) ? 1 : ((diff < 0) ? -1 : 0);
     }
   }
-  gauge->shown_value = cur;
+  gauge->value = cur;
 }
 
 /** @brief Updates a unit's requested power gauge (+0) from its target power level (+0x34).
  *  @note [asm] DOS VA 0x74703, 176 bytes. */
-void units_update_request_gauge(EngineeringUnit *unit, StatusGauge *gauge)
+void units_update_request_gauge(EngineeringUnit *unit, Gauge *gauge)
 {
   int diff;
   int cur;
@@ -268,13 +269,13 @@ void units_update_request_gauge(EngineeringUnit *unit, StatusGauge *gauge)
 
   limit = (int)(1.0 / unit->max_power * 100.0);
   cur = (int)(unit->power_setting / (double)unit->max_power * 100.0);
-  diff = gauge->shown_value - cur;
+  diff = gauge->value - cur;
   if (diff != 0) {
     if (((diff > 0) ? diff : -diff) < limit) {
       cur += (diff > 0) ? 1 : ((diff < 0) ? -1 : 0);
     }
   }
-  gauge->value = cur;
+  gauge->marker = cur;
 }
 
 int units_clear_damage(...);

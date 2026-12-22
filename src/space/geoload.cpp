@@ -591,7 +591,7 @@ void geoload_update_ship(CombatShip *ship)
       ship->think_count = 0;
     }
     if (ship->ship_class == SHIP_ENTERPRISE) {
-      if ((*(signed char *)((*(undefined4 *)&g_space_env) + 0x75) != (signed char)'\0') && (!!g_tactic_unlocked)) {
+      if ((g_space_env->delegate_on != (signed char)'\0') && (!!g_tactic_unlocked)) {
         ai_update_combat_tactics(ship);
       }
       else {
@@ -745,8 +745,8 @@ CombatShip *geoload_cycle_target(int direction)
   } while ((selected_ship == 0) && (attempts <= 8));
   if (selected_ship == 0) {
     g_combat_state->target = 0;
-    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x98) + 0x30) = 0;
-    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x98) + 0x34) = 0;
+    g_space_env->sensors->left_image = 0;
+    g_space_env->sensors->right_image = 0;
     g_space_redraw = 1;
   }
   return selected_ship;
@@ -908,7 +908,7 @@ void geoload_load_combat_screen(int room_id)
   int heading;
   char *scanner_sample;
   undefined *tactics;
-  int entity;
+  CombatShip *entity;
 
   found = 0;
   ship_flags = 0;
@@ -1009,11 +1009,11 @@ void geoload_load_combat_screen(int room_id)
               g_combat_state->target = geoload_create_combat_ship(ship_type,ship_flags,tactics,ship_count);
               g_combat_state->target->slot = ship_count;
               g_combat_state->ships[ship_count] = ((Combat *)g_combat_state)->target;
-              entity = (int)g_combat_state->target;
-              effect_scale = (*(float *)(entity + 0x30) + *(float *)(entity + 0x34) + *(float *)(entity + 0x38)) / combat_dimension_count;
+              entity = g_combat_state->target;
+              effect_scale = (entity->dimensions[0] + entity->dimensions[1] + entity->dimensions[2]) / combat_dimension_count;
               effect_scale = effect_scale / combat_effect_scale;
-              menu_scale_model((Object3D *)*(int *)(*(int *)(entity + 0x704) + 0xb0),effect_scale);
-              menu_scale_model((Object3D *)*(int *)(*(int *)(entity + 0x70c) + 0xb0),effect_scale);
+              menu_scale_model(entity->explosion->object,effect_scale);
+              menu_scale_model(entity->shield_bubble->object,effect_scale);
               slot = ship_count;
               ai_restore_ship_units(g_combat_state->target);
               switch (ship_type) {
@@ -1046,11 +1046,11 @@ void geoload_load_combat_screen(int room_id)
                   break;
               }
             }
-            entity = (int)((Combat *)g_combat_state)->ships[slot];
+            entity = ((Combat *)g_combat_state)->ships[slot];
             if ((*(int *)&marker->anim) >> 0x10 != -1) {
               heading = (int)((double)marker->spriteId / ship_heading_degrees * ship_heading_units);
             }
-            geoload_set_ship_angles((CombatShip *)entity,heading,0,0);
+            geoload_set_ship_angles(entity,heading,0,0);
             int coordinate;
             float position[3];
 
@@ -1064,53 +1064,53 @@ void geoload_load_combat_screen(int room_id)
               camera[0] = position[0] * combat_camera_scale;
               camera[1] = position[1] * combat_camera_scale;
               camera[2] = position[2] * combat_camera_scale;
-              dimensions = (float *)(*(int *)(*(int *)(*(int *)(entity + 0xc4) + 0x18) + 8) + 0x10);
+              dimensions = (float *)((int)entity->model->lods->model + 0x10);
               camera_offset = MAX(MAX(dimensions[0], dimensions[1]), dimensions[2]) * combat_camera_extent;
             }
             geoload_place_ship(entity,position);
             if (marker->talk[0]) {
-              *(char **)(entity + 0x14) = util_strdup(marker->talk);
+              entity->talk = util_strdup(marker->talk);
             }
             else {
-              *(undefined4 *)(entity + 0x14) = 0;
+              entity->talk = 0;
             }
             // The screen marker stores shield level and cloak timing in its packed state.
             if ((*(int *)&marker->flagsHi >> 24) > 0 &&
                 (*(int *)&marker->flagsHi >> 24) < 6) {
-              *(int *)(entity + 0x3c) = (*(int *)&marker->flagsHi >> 24) - 1;
+              entity->alert_level = (*(int *)&marker->flagsHi >> 24) - 1;
               if (slot == 0) {
-                fx_set_alert_level(*(undefined4 *)(entity + 0x3c));
+                fx_set_alert_level(entity->alert_level);
               }
             }
             else if (slot == 0) {
               g_alert_level = 0;
             }
             else {
-              *(undefined4 *)(entity + 0x3c) = 0;
+              entity->alert_level = 0;
             }
             if ((*(int *)&marker->state >> 16) != -1 &&
                 (*(int *)&marker->state >> 16) != 0) {
-              fx_set_cloak_level((CombatShip *)entity,0x4000);
-              *(int *)(entity + 0x7c0) = g_game_clock + (*(int *)&marker->state >> 16) * 0x123;
-              *(int *)(entity + 0x7b8) = g_game_clock + (*(int *)&marker->state >> 16) * 0x91;
+              fx_set_cloak_level(entity,0x4000);
+              entity->countdown_tick = g_game_clock + (*(int *)&marker->state >> 16) * 0x123;
+              entity->advice_tick = g_game_clock + (*(int *)&marker->state >> 16) * 0x91;
               if ((*(int *)&marker->state >> 16) < 2) {
                 audio_cue_schedule(0x3f,0x123,0);
               }
             }
             else if ((*(int *)&marker->state >> 16) == -1 ||
                      (*(int *)&marker->state >> 16) == 0) {
-              *(undefined4 *)(entity + 0x110) = 0;
+              entity->cloak_level = 0;
             }
             if (marker->phaser != (PhaserData *)(void *)0x0) {
               strength_scale = (int)marker->phaser->initial_stun_health;
               effect_scale = (float)strength_scale / combat_hull_divisor;
-              *(int *)(entity + 0x40) = (int)((float)strength_scale * effect_scale);
-              *(undefined4 *)(entity + 0x44) = 100;
+              entity->max_strength = (int)((float)strength_scale * effect_scale);
+              entity->strength = 100;
               strength_scale = (unsigned char)marker->phaser->max_health;
             }
             else {
-              *(undefined4 *)(entity + 0x40) = 0x32;
-              *(undefined4 *)(entity + 0x44) = 100;
+              entity->max_strength = 0x32;
+              entity->strength = 100;
               strength_scale = 100;
             }
             if (ship_type != SHIP_ENTERPRISE) {
@@ -1124,18 +1124,18 @@ void geoload_load_combat_screen(int room_id)
                   break;
               }
               if (strength_scale != 100) {
-                gl_units_scale_power((SHIPUNIT *)*(undefined4 *)(entity + 0x564),0x100e,strength_scale);
+                gl_units_scale_power(entity->systems,0x100e,strength_scale);
                 mono_print("Scaled ship system %d\n",strength_scale);
               }
             }
             if (marker->lookEntries != (void *)0x0) {
               geoload_set_battle_scripts(entity,marker->lookEntries);
             }
-            *(int *)(*(int *)(entity + 0x564) + 0xd0) =
+            entity->systems->report[4] =
                  *(int *)((int)&marker->unused_2c + 2) >> 0x18;
-            *(int *)(*(int *)(entity + 0x564) + 0xd4) =
+            entity->systems->report[5] =
                  *(int *)((int)&marker->unused_2c + 3) >> 0x18;
-            *(Object **)(entity + 0xcc) = marker;
+            entity->object = marker;
             ship_count++;
             sounds_service();
           }
@@ -1152,7 +1152,7 @@ void geoload_load_combat_screen(int room_id)
       sttng_fatal_error(0,"Screen has no enterprise alias.",config_error_exit_code());
     }
     sounds_service();
-    palette_set(*(unsigned long *)g_combat_state->player->model->lods->model);
+    palette_set(g_combat_state->player->model->lods->model->palette);
     sounds_service();
     g_camera->position_x = camera[0];
     g_camera->position_y = camera[2] - camera_offset;
@@ -1168,14 +1168,14 @@ void geoload_load_combat_screen(int room_id)
       ai_use_object(g_combat_state->enter_marker);
     }
     exit_error_unknown_engage(2);
-    if (*(*(int **)((undefined4 *)&g_space_env)) == 0) {
+    if (*(*(int * *)&g_space_env) == 0) {
       unsigned char *shield_indicator;
 
       for (object_index = 0; object_index < 5; object_index++) {
-        shield_indicator = (unsigned char *)g_space_env->panels[3].controls[object_index + 0x23].indicator;
+        shield_indicator = (unsigned char *)g_space_env->panels[3].items[object_index + 0x23].widget;
         *shield_indicator = 0;
       }
-      shield_indicator = *(undefined1 * *)((char *)(*(int **)((undefined4 *)&g_space_env))[0x12] + (g_alert_level + 0x23) * 0x54 + 0x20);
+      shield_indicator = *(undefined1 * *)((char *)(*(int * *)&g_space_env)[0x12] + (g_alert_level + 0x23) * 0x54 + 0x20);
       *shield_indicator = 1;
     }
     if (g_combat_state->player != 0) {

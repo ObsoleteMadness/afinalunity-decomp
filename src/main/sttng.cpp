@@ -20,15 +20,17 @@
 #define NOPROTO_mouse_set_range_y
 #define NOPROTO_blit_set_transparent_color
 #include "protos_loose.h"
+#include "engineering_env.h"
+#include "space_env.h"
 
 /** Screen-doubling option flag; the target pointer of g_options[13] in the INI table. [dec] (DOS 0x158398) */
 extern undefined4 g_screen_double_flag;  /**< DOS 0x158398 */
 
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
-extern undefined4 g_space_env;  /**< DOS 0x1896a4 */
+extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
 
 /** Engineering environment record (freed by mech_engineering_destroy); +0xac is a toggled byte flag here. [asm] (DOS 0x1896a0) */
-extern undefined4 g_engineering_env;  /**< DOS 0x1896a0 */
+extern EngEnv *g_engineering_env;  /**< DOS 0x1896a0 */
 
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
 extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
@@ -156,13 +158,13 @@ void startup_init(void)
   astro_load_state();
   newwins_icon_map();
   phasanim_load_impact_images(&g_phaser_beam);
-  g_engineering_env = (int)mech_engineering_create();
+  g_engineering_env = mech_engineering_create();
   if (g_engineering_env == 0) {
     mono_print("%s\n", "Couldn\'t create engineering.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\main\\sttng.cpp", 0x1a6);
     sttng_fatal_error(0, "Couldn\'t create engineering.", config_error_exit_code());
   }
-  g_space_env = (int)space_environment_create();
+  g_space_env = space_environment_create();
   if (g_space_env == 0) {
     mono_print("%s\n", "Couldn\'t create space combat.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\main\\sttng.cpp", 0x1ab);

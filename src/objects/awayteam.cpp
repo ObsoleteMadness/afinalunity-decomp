@@ -120,6 +120,7 @@
 #include "lists.h"
 #include "away.h"
 #include "choice_window.h"
+#include "panel.h"
 extern char *g_text_object_struct;  /**< DOS 0x103b4c */
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
@@ -232,7 +233,7 @@ void awayteam_inventory_remove(int id);
 int awayteam_screen_tick(NewwinsWindow *window, WinHandler *handler, void *input);
 int awayteam_sprite_has_path(void *sprite);
 void awayteam_create_hud_windows(NewwinsWindow *screen);
-void awayteam_draw_animated_image(AnimatedImage *image);
+void awayteam_draw_animated_image(PanelAnimation *image);
 void gauge_draw_icons(Gauge *gauge);
 void gauge_draw_ten(Gauge *gauge);
 void gauge_draw_segments(Gauge *gauge);
@@ -252,17 +253,17 @@ void awayteam_draw_object_boxes(void);
 void awayteam_draw_object_origins(void);
 extern signed char g_ctype_table[];          /**< DOS 0x102880 the C library's character classes; 0xe0: a letter or digit */
 void awaycurs_idle_cursor_timer(char enable);
-void awayteam_draw_image_item(ImageItem *item);
-void awayteam_draw_lamp(LampItem *lamp);
-void awayteam_draw_image_pair(ImagePair *pair);
+void awayteam_draw_image_item(PanelImage *item);
+void awayteam_draw_lamp(PanelLamp *lamp);
+void awayteam_draw_image_pair(PanelSensor *pair);
 void panel_button_draw(PanelButton *button);
-void panel_button_draw_text(PanelButton *button);
-void panel_slider_reset(PanelSlider *slider);
+void panel_button_draw_text(PanelTextButton *button);
+void panel_slider_reset(PanelToggle *slider);
 void awayteam_draw_frame(ShortRect *rect);
-void label_draw(LabelItem *label);
-void label_draw_highlighted(LabelItem *label);
+void label_draw(PanelLabel *label);
+void label_draw_highlighted(PanelLabel *label);
 void gauge_draw_wide(Gauge *gauge);
-void color_box_draw(ColorBox *box);
+void color_box_draw(PanelCheckbox *box);
 void combat_clear_view(void);
 void awayteam_draw_panel_text(int x, int y, char *text);
 void awayteam_show_panel_text(char *text);
@@ -396,7 +397,7 @@ void panel_draw(Panel *panel)
         panel_button_draw((PanelButton *)panel->items[i].widget);
         break;
       case PANEL_LABEL:
-        label_draw((LabelItem *)panel->items[i].widget);
+        label_draw((PanelLabel *)panel->items[i].widget);
         break;
       case PANEL_FRAME:
         awayteam_draw_frame((ShortRect *)panel->items[i].widget);
@@ -405,28 +406,28 @@ void panel_draw(Panel *panel)
         gauge_draw((Gauge *)panel->items[i].widget);
         break;
       case PANEL_LAMP:
-        awayteam_draw_lamp((LampItem *)panel->items[i].widget);
+        awayteam_draw_lamp((PanelLamp *)panel->items[i].widget);
         break;
       case PANEL_IMAGE:
-        awayteam_draw_image_item((ImageItem *)panel->items[i].widget);
+        awayteam_draw_image_item((PanelImage *)panel->items[i].widget);
         break;
-      case PANEL_SLIDER:
-        panel_slider_reset((PanelSlider *)panel->items[i].widget);
+      case PANEL_TOGGLE:
+        panel_slider_reset((PanelToggle *)panel->items[i].widget);
         break;
       case PANEL_ANIMATION:
-        awayteam_draw_animated_image((AnimatedImage *)panel->items[i].widget);
+        awayteam_draw_animated_image((PanelAnimation *)panel->items[i].widget);
         break;
-      case PANEL_IMAGE_PAIR:
-        awayteam_draw_image_pair((ImagePair *)panel->items[i].widget);
+      case PANEL_SENSOR:
+        awayteam_draw_image_pair((PanelSensor *)panel->items[i].widget);
         break;
-      case PANEL_COLOR_BOX:
-        color_box_draw((ColorBox *)panel->items[i].widget);
+      case PANEL_CHECKBOX:
+        color_box_draw((PanelCheckbox *)panel->items[i].widget);
         break;
       case PANEL_TEXT_BUTTON:
-        panel_button_draw_text((PanelButton *)panel->items[i].widget);
+        panel_button_draw_text((PanelTextButton *)panel->items[i].widget);
         break;
       case PANEL_SMALL_LABEL:
-        label_draw_highlighted((LabelItem *)panel->items[i].widget);
+        label_draw_highlighted((PanelLabel *)panel->items[i].widget);
         break;
       default:
         mono_print("Undefined type for item[%d] (type: %d?)\n", i, panel->items[i].type);
@@ -438,32 +439,32 @@ void panel_draw(Panel *panel)
 
 /** @brief Draws a panel image, if it has one.
  *  @note DOS VA 0x3136a, 82 bytes. */
-void awayteam_draw_image_item(ImageItem *item)
+void awayteam_draw_image_item(PanelImage *item)
 {
   if (item->image != 0) {
-    screen_draw_transparent(item->x, item->y, item->image);
-    screen_mark_dirty(item->x, item->y, item->right, item->bottom);
+    screen_draw_transparent(item->left, item->top, item->image);
+    screen_mark_dirty(item->left, item->top, item->right, item->bottom);
   }
 }
 
 /** @brief Draws a two-state indicator: one image lit, another unlit.
  *  @note DOS VA 0x313bc, 131 bytes. */
-void awayteam_draw_lamp(LampItem *lamp)
+void awayteam_draw_lamp(PanelLamp *lamp)
 {
   if (lamp->lit_image != 0 && lamp->unlit_image != 0) {
     if (lamp->lit) {
-      screen_draw_transparent(lamp->x, lamp->y, lamp->lit_image);
+      screen_draw_transparent(lamp->left, lamp->top, lamp->lit_image);
     }
     else {
-      screen_draw_transparent(lamp->x, lamp->y, lamp->unlit_image);
+      screen_draw_transparent(lamp->left, lamp->top, lamp->unlit_image);
     }
-    screen_mark_dirty(lamp->x, lamp->y, lamp->right, lamp->bottom);
+    screen_mark_dirty(lamp->left, lamp->top, lamp->right, lamp->bottom);
   }
 }
 
 /** @brief Draws two images side by side at fixed places (134,314) and (254,314).
  *  @note DOS VA 0x3143f, 141 bytes. */
-void awayteam_draw_image_pair(ImagePair *pair)
+void awayteam_draw_image_pair(PanelSensor *pair)
 {
   if (pair->left_image != 0 && pair->right_image != 0) {
     screen_draw_transparent(0x86, 0x13a, pair->left_image);
@@ -482,55 +483,55 @@ void panel_button_draw(PanelButton *button)
     if (button->pressed_image == 0) {
       return;
     }
-    screen_draw_transparent(button->x, button->y, button->pressed_image);
+    screen_draw_transparent(button->left, button->top, button->pressed_image);
   }
   else {
     if (button->image == 0) {
       return;
     }
-    screen_draw_transparent(button->x, button->y, button->image);
+    screen_draw_transparent(button->left, button->top, button->image);
   }
-  screen_mark_dirty(button->x, button->y, button->right, button->bottom);
+  screen_mark_dirty(button->left, button->top, button->right, button->bottom);
 }
 
 /** @brief Draws a panel button with its text; the text moves right when there is an icon.
  *  @note DOS VA 0x31649, 262 bytes. */
-void panel_button_draw_text(PanelButton *button)
+void panel_button_draw_text(PanelTextButton *button)
 {
-  cpputils_fill_rect(button->x + 1, button->y + 1, button->right, button->bottom, 0);
+  cpputils_fill_rect(button->left + 1, button->top + 1, button->right, button->bottom, 0);
   if (button->pressed) {
     if (button->pressed_image == 0) {
       return;
     }
-    screen_draw_transparent(button->x, button->y, button->pressed_image);
+    screen_draw_transparent(button->left, button->top, button->pressed_image);
   }
   else {
     if (button->image == 0) {
       return;
     }
-    screen_draw_transparent(button->x, button->y, button->image);
+    screen_draw_transparent(button->left, button->top, button->image);
   }
   if (button->text != 0) {
     screen_select_font(2);
-    if (button->has_icon != 0) {
+    if (button->selectable != 0) {
       screen_draw_string(button->text_x + 0xf, button->text_y, button->text);
     }
     else {
       screen_draw_string(button->text_x, button->text_y, button->text);
     }
   }
-  screen_mark_dirty(button->x, button->y, button->right, button->bottom);
+  screen_mark_dirty(button->left, button->top, button->right, button->bottom);
 }
 
 /** @brief Draws a slider with its knob at rest and marks it as not dragged.
  *  @note DOS VA 0x3174f, 117 bytes. */
-void panel_slider_reset(PanelSlider *slider)
+void panel_slider_reset(PanelToggle *slider)
 {
-  screen_draw_transparent(slider->x, slider->y, slider->image);
-  screen_draw_transparent(slider->knob_x, slider->knob_y, slider->knob_image);
-  slider->dragging = 0;
-  slider->offset = 0;
-  screen_mark_dirty(slider->x, slider->y, slider->right, slider->bottom);
+  screen_draw_transparent(slider->left, slider->top, slider->image);
+  screen_draw_transparent(slider->light_x, slider->light_y, slider->light);
+  slider->pressed = 0;
+  slider->time = 0;
+  screen_mark_dirty(slider->left, slider->top, slider->right, slider->bottom);
 }
 
 /** @brief Draws a grey frame along a rectangle.
@@ -546,43 +547,43 @@ void awayteam_draw_frame(ShortRect *rect)
 
 /** @brief Draws a label in the panel font.
  *  @note DOS VA 0x318a5, 120 bytes. */
-void label_draw(LabelItem *label)
+void label_draw(PanelLabel *label)
 {
   screen_save_text_state();
   screen_select_font(2);
   if (label->text != 0) {
-    screen_draw_string(label->x + 1, label->y + 2, label->text);
+    screen_draw_string(label->left + 1, label->top + 2, label->text);
   }
-  screen_mark_dirty(label->x + 1, label->y + 2, label->right + 1, label->bottom + 2);
+  screen_mark_dirty(label->left + 1, label->top + 2, label->right + 1, label->bottom + 2);
   screen_restore_text_state();
 }
 
 /** @brief Draws a label in the small font, highlighted.
  *  @note DOS VA 0x3191d, 135 bytes. */
-void label_draw_highlighted(LabelItem *label)
+void label_draw_highlighted(PanelLabel *label)
 {
   screen_save_text_state();
   screen_select_font(0);
   screen_set_text_colors(0xad, 0);
   if (label->text != 0) {
-    screen_draw_string(label->x + 1, label->y + 2, label->text);
+    screen_draw_string(label->left + 1, label->top + 2, label->text);
   }
-  screen_mark_dirty(label->x + 1, label->y + 2, label->right + 1, label->bottom + 2);
+  screen_mark_dirty(label->left + 1, label->top + 2, label->right + 1, label->bottom + 2);
   screen_restore_text_state();
 }
 
 /** @brief Fills a colour box; the selected one is drawn as a smaller black square.
  *  @note Mac TrekGame.ppc: 0x186950.
  *  @note DOS VA 0x32073, 163 bytes. */
-void color_box_draw(ColorBox *box)
+void color_box_draw(PanelCheckbox *box)
 {
-  if (box->selected) {
-    cpputils_fill_rect(box->x + 6, box->y + 6, box->right - 6, box->bottom - 6, 0);
+  if (box->on) {
+    cpputils_fill_rect(box->left + 6, box->top + 6, box->right - 6, box->bottom - 6, 0);
   }
   else {
-    cpputils_fill_rect(box->x + 2, box->y + 2, box->right - 2, box->bottom - 2, box->color);
+    cpputils_fill_rect(box->left + 2, box->top + 2, box->right - 2, box->bottom - 2, box->color);
   }
-  screen_mark_dirty(box->x, box->y, box->right, box->bottom);
+  screen_mark_dirty(box->left, box->top, box->right, box->bottom);
 }
 
 /** @brief Blanks the tactical view and the strip to its left.
@@ -863,25 +864,25 @@ void dbgmenu_combat_toggle_debug(void)
 
 /** @brief Draws one of an image's three frames.
  *  @note DOS VA 0x314cc, 251 bytes. */
-void awayteam_draw_animated_image(AnimatedImage *image)
+void awayteam_draw_animated_image(PanelAnimation *image)
 {
   if (image->frames[0] != 0 && image->frames[1] != 0 && image->frames[2] != 0) {
     switch (image->frame) {
     case 0:
-      screen_draw_transparent(image->x, image->y, image->frames[0]);
+      screen_draw_transparent(image->left, image->top, image->frames[0]);
       break;
     case 1:
-      screen_draw_transparent(image->x, image->y, image->frames[1]);
+      screen_draw_transparent(image->left, image->top, image->frames[1]);
       break;
     case 2:
-      screen_draw_transparent(image->x, image->y, image->frames[2]);
+      screen_draw_transparent(image->left, image->top, image->frames[2]);
       break;
     default:
       image->frame = 0;
-      screen_draw_transparent(image->x, image->y, image->frames[0]);
+      screen_draw_transparent(image->left, image->top, image->frames[0]);
       break;
     }
-    screen_mark_dirty(image->x, image->y, image->right, image->bottom);
+    screen_mark_dirty(image->left, image->top, image->right, image->bottom);
   }
 }
 
@@ -898,26 +899,26 @@ void gauge_draw_icons(Gauge *gauge)
     gauge->value = 0;
   }
   for (i = 0; i < gauge->value; i++) {
-    screen_draw_transparent(gauge->x + i * 10, gauge->y, gauge->image);
-    screen_draw_vline(gauge->x + 1 + i * 10, gauge->y, gauge->y + 0x12, 0);
-    screen_draw_vline(gauge->x + 11 + i * 10, gauge->y, gauge->y + 0x12, 0);
+    screen_draw_transparent(gauge->left + i * 10, gauge->top, gauge->image);
+    screen_draw_vline(gauge->left + 1 + i * 10, gauge->top, gauge->top + 0x12, 0);
+    screen_draw_vline(gauge->left + 11 + i * 10, gauge->top, gauge->top + 0x12, 0);
   }
-  screen_draw_hline(gauge->y - 1, gauge->x, gauge->x + 0x67, 0);
-  screen_draw_hline(gauge->y - 2, gauge->x, gauge->x + 0x67, 0);
-  screen_draw_hline(gauge->y, gauge->x, gauge->x + 0x67, 0);
-  screen_draw_hline(gauge->y + 0x12, gauge->x, gauge->x + 0x67, 0);
-  screen_draw_hline(gauge->y + 0x11, gauge->x, gauge->x + 0x67, 0);
+  screen_draw_hline(gauge->top - 1, gauge->left, gauge->left + 0x67, 0);
+  screen_draw_hline(gauge->top - 2, gauge->left, gauge->left + 0x67, 0);
+  screen_draw_hline(gauge->top, gauge->left, gauge->left + 0x67, 0);
+  screen_draw_hline(gauge->top + 0x12, gauge->left, gauge->left + 0x67, 0);
+  screen_draw_hline(gauge->top + 0x11, gauge->left, gauge->left + 0x67, 0);
   if (gauge->value < 10) {
     for (i = gauge->value; i < 10; i++) {
-      cpputils_fill_rect(gauge->x + i * 10, gauge->y, gauge->x + 9 + i * 10, gauge->y + 15, 0);
-      cpputils_fill_rect(gauge->x + 1 + i * 10, gauge->y, gauge->x + 8 + i * 10, gauge->y + 14, 0x84);
+      cpputils_fill_rect(gauge->left + i * 10, gauge->top, gauge->left + 9 + i * 10, gauge->top + 15, 0);
+      cpputils_fill_rect(gauge->left + 1 + i * 10, gauge->top, gauge->left + 8 + i * 10, gauge->top + 14, 0x84);
     }
   }
   if (gauge->marker != 0) {
-    screen_draw_vline(gauge->x + gauge->marker * 10, gauge->y, gauge->y + 0x11, 0xad);
-    screen_draw_vline(gauge->x - 9 + gauge->marker * 10, gauge->y, gauge->y + 0x11, 0xad);
-    screen_draw_hline(gauge->y, gauge->x - 9 + gauge->marker * 10, gauge->x + gauge->marker * 10, 0xad);
-    screen_draw_hline(gauge->y + 0x11, gauge->x - 9 + gauge->marker * 10, gauge->x + gauge->marker * 10, 0xad);
+    screen_draw_vline(gauge->left + gauge->marker * 10, gauge->top, gauge->top + 0x11, 0xad);
+    screen_draw_vline(gauge->left - 9 + gauge->marker * 10, gauge->top, gauge->top + 0x11, 0xad);
+    screen_draw_hline(gauge->top, gauge->left - 9 + gauge->marker * 10, gauge->left + gauge->marker * 10, 0xad);
+    screen_draw_hline(gauge->top + 0x11, gauge->left - 9 + gauge->marker * 10, gauge->left + gauge->marker * 10, 0xad);
   }
 }
 
@@ -940,17 +941,17 @@ void gauge_draw_wide(Gauge *gauge)
     gauge->value = 0;
   }
   if (gauge->image != 0) {
-    screen_draw_transparent(gauge->x, gauge->y, gauge->image);
+    screen_draw_transparent(gauge->left, gauge->top, gauge->image);
   }
   for (i = gauge->marker; i < 10; i++) {
-    cpputils_fill_rect(gauge->x + 2 + i * 12, gauge->y + 2, gauge->x + 10 + i * 12, gauge->y + 0x14, 0x82);
+    cpputils_fill_rect(gauge->left + 2 + i * 12, gauge->top + 2, gauge->left + 10 + i * 12, gauge->top + 0x14, 0x82);
   }
   if (gauge->value != 0) {
     for (i = 0; i < gauge->value; i++) {
-      screen_draw_vline(gauge->x + i * 12, gauge->y + 1, gauge->y + 0x16, 0xaf);
-      screen_draw_vline(gauge->x + (i + 1) * 12, gauge->y + 1, gauge->y + 0x16, 0xaf);
-      screen_draw_hline(gauge->y + 1, gauge->x + i * 12, gauge->x + (i + 1) * 12, 0xaf);
-      screen_draw_hline(gauge->y + 0x16, gauge->x + i * 12, gauge->x + (i + 1) * 12, 0xaf);
+      screen_draw_vline(gauge->left + i * 12, gauge->top + 1, gauge->top + 0x16, 0xaf);
+      screen_draw_vline(gauge->left + (i + 1) * 12, gauge->top + 1, gauge->top + 0x16, 0xaf);
+      screen_draw_hline(gauge->top + 1, gauge->left + i * 12, gauge->left + (i + 1) * 12, 0xaf);
+      screen_draw_hline(gauge->top + 0x16, gauge->left + i * 12, gauge->left + (i + 1) * 12, 0xaf);
     }
   }
 }
@@ -974,19 +975,19 @@ void gauge_draw_ten(Gauge *gauge)
     gauge->value = 0;
   }
   if (gauge->image != 0) {
-    screen_draw_transparent(gauge->x, gauge->y, gauge->image);
+    screen_draw_transparent(gauge->left, gauge->top, gauge->image);
   }
   for (i = gauge->value; i < 10; i++) {
-    cpputils_fill_rect(gauge->x + 1 + i * 10, gauge->y + 1, gauge->x + 9 + i * 10, gauge->y + 0x11, 0x84);
-    cpputils_fill_rect(gauge->x + 2 + i * 10, gauge->y + 2, gauge->x + 8 + i * 10, gauge->y + 0x10, 0x87);
-    cpputils_fill_rect(gauge->x + 3 + i * 10, gauge->y + 3, gauge->x + 7 + i * 10, gauge->y + 0xf, 0x85);
+    cpputils_fill_rect(gauge->left + 1 + i * 10, gauge->top + 1, gauge->left + 9 + i * 10, gauge->top + 0x11, 0x84);
+    cpputils_fill_rect(gauge->left + 2 + i * 10, gauge->top + 2, gauge->left + 8 + i * 10, gauge->top + 0x10, 0x87);
+    cpputils_fill_rect(gauge->left + 3 + i * 10, gauge->top + 3, gauge->left + 7 + i * 10, gauge->top + 0xf, 0x85);
   }
   if (gauge->marker != gauge->value && gauge->marker > 0) {
     i = gauge->marker - 1;
-    screen_draw_vline(gauge->x + i * 10, gauge->y + 1, gauge->y + 0x11, 0xad);
-    screen_draw_vline(gauge->x + (i + 1) * 10, gauge->y + 1, gauge->y + 0x11, 0xad);
-    screen_draw_hline(gauge->y + 1, gauge->x + i * 10, gauge->x + (i + 1) * 10, 0xad);
-    screen_draw_hline(gauge->y + 0x12, gauge->x + i * 10, gauge->x + (i + 1) * 10, 0xad);
+    screen_draw_vline(gauge->left + i * 10, gauge->top + 1, gauge->top + 0x11, 0xad);
+    screen_draw_vline(gauge->left + (i + 1) * 10, gauge->top + 1, gauge->top + 0x11, 0xad);
+    screen_draw_hline(gauge->top + 1, gauge->left + i * 10, gauge->left + (i + 1) * 10, 0xad);
+    screen_draw_hline(gauge->top + 0x12, gauge->left + i * 10, gauge->left + (i + 1) * 10, 0xad);
   }
 }
 
@@ -997,20 +998,20 @@ void gauge_draw_segments(Gauge *gauge)
   unsigned i;
   int count;
 
-  cpputils_fill_rect(gauge->x, gauge->y, gauge->x + 0x79, gauge->y + 0x13, 0);
+  cpputils_fill_rect(gauge->left, gauge->top, gauge->left + 0x79, gauge->top + 0x13, 0);
   if (gauge->value != 0) {
     count = gauge->value / 5;
     for (i = 0; i < count; i++) {
-      cpputils_fill_rect(gauge->x + i * 6, gauge->y, gauge->x + 6 + i * 6, gauge->y + 0x11, 0xaf);
+      cpputils_fill_rect(gauge->left + i * 6, gauge->top, gauge->left + 6 + i * 6, gauge->top + 0x11, 0xaf);
     }
   }
   count = gauge->marker / 5;
   for (i = 0; i < count; i++) {
-    cpputils_fill_rect(gauge->x + 1 + i * 6, gauge->y + 1, gauge->x + 5 + i * 6, gauge->y + 0x10, 0xad);
+    cpputils_fill_rect(gauge->left + 1 + i * 6, gauge->top + 1, gauge->left + 5 + i * 6, gauge->top + 0x10, 0xad);
   }
   if (count < 20) {
     for (i = count; i < 20; i++) {
-      cpputils_fill_rect(gauge->x + 1 + i * 6, gauge->y + 1, gauge->x + 5 + i * 6, gauge->y + 0x10, 0x84);
+      cpputils_fill_rect(gauge->left + 1 + i * 6, gauge->top + 1, gauge->left + 5 + i * 6, gauge->top + 0x10, 0x84);
     }
   }
 }
@@ -1025,7 +1026,7 @@ void gauge_draw(Gauge *gauge)
   int full;
   int rest;
   float length;
-  GaugeTarget *target;
+  EngineeringUnit *target;
 
   if (gauge->value > 100) {
     gauge->value = 100;
@@ -1039,85 +1040,85 @@ void gauge_draw(Gauge *gauge)
   if (gauge->marker < 0) {
     gauge->marker = 0;
   }
-  if (gauge->flags & GAUGE_SEGMENTS) {
+  if ((unsigned long)gauge->flags & GAUGE_SEGMENTS) {
     gauge_draw_segments(gauge);
-    screen_mark_dirty(gauge->x, gauge->y, gauge->x + 0x77, gauge->y + 0x13);
+    screen_mark_dirty(gauge->left, gauge->top, gauge->left + 0x77, gauge->top + 0x13);
   }
-  else if (gauge->flags & GAUGE_WIDE) {
+  else if ((unsigned long)gauge->flags & GAUGE_WIDE) {
     gauge_draw_wide(gauge);
-    screen_mark_dirty(gauge->x, gauge->y, gauge->x + 0x7d, gauge->y + 0x19);
+    screen_mark_dirty(gauge->left, gauge->top, gauge->left + 0x7d, gauge->top + 0x19);
   }
-  else if (gauge->flags & GAUGE_TEN) {
+  else if ((unsigned long)gauge->flags & GAUGE_TEN) {
     gauge_draw_ten(gauge);
-    screen_mark_dirty(gauge->x, gauge->y, gauge->x + 0x65, gauge->y + 0x13);
+    screen_mark_dirty(gauge->left, gauge->top, gauge->left + 0x65, gauge->top + 0x13);
   }
   else {
-    screen_draw_vline(gauge->x - 4, gauge->y, gauge->y + 15, 0xad);
-    screen_draw_vline(gauge->x - 3, gauge->y, gauge->y + 15, 0xad);
-    if (gauge->flags & GAUGE_ICONS) {
+    screen_draw_vline(gauge->left - 4, gauge->top, gauge->top + 15, 0xad);
+    screen_draw_vline(gauge->left - 3, gauge->top, gauge->top + 15, 0xad);
+    if ((unsigned long)gauge->flags & GAUGE_ICONS) {
       gauge_draw_icons(gauge);
-      screen_mark_dirty(gauge->x, gauge->y, gauge->x + 0x6c, gauge->y + 0x13);
+      screen_mark_dirty(gauge->left, gauge->top, gauge->left + 0x6c, gauge->top + 0x13);
     }
     else {
-      screen_draw_transparent(gauge->x, gauge->y, gauge->image);
+      screen_draw_transparent(gauge->left, gauge->top, gauge->image);
       full = gauge->value / 5;
       rest = gauge->value % 5;
       if (full < 20) {
         for (i = full + 1; i < 20; i++) {
-          cpputils_fill_rect(gauge->x + i * 6, gauge->y, gauge->x + 4 + i * 6, gauge->y + 15, 0x84);
+          cpputils_fill_rect(gauge->left + i * 6, gauge->top, gauge->left + 4 + i * 6, gauge->top + 15, 0x84);
         }
         if (rest >= 0) {
           for (i = rest; i < 5; i++) {
-            screen_draw_vline(gauge->x + full * 6 + i, gauge->y, gauge->y + 15, 0x84);
+            screen_draw_vline(gauge->left + full * 6 + i, gauge->top, gauge->top + 15, 0x84);
           }
         }
       }
       if (gauge->value == 0) {
-        screen_draw_vline(gauge->x - 2, gauge->y, gauge->y + 15, 0);
-        screen_draw_vline(gauge->x - 1, gauge->y, gauge->y + 15, 0);
+        screen_draw_vline(gauge->left - 2, gauge->top, gauge->top + 15, 0);
+        screen_draw_vline(gauge->left - 1, gauge->top, gauge->top + 15, 0);
       }
       if (gauge->marker != 0) {
         length = gauge->marker / 100.0;
         length = length * 118.0;
-        end = (int)length + gauge->x;
-        if (end > gauge->x) {
+        end = (int)length + gauge->left;
+        if (end > gauge->left) {
           for (i = 0; i < 7; i++) {
-            screen_draw_hline(gauge->y + i, gauge->x - 2, end, 0xad);
+            screen_draw_hline(gauge->top + i, gauge->left - 2, end, 0xad);
           }
-          if (gauge->x + 4 <= end) {
-            screen_draw_hline(gauge->y + 6, gauge->x - 2, end - 5, 0xa9);
+          if (gauge->left + 4 <= end) {
+            screen_draw_hline(gauge->top + 6, gauge->left - 2, end - 5, 0xa9);
           }
-          if (gauge->x + 3 < end) {
-            screen_draw_hline(gauge->y + 6, end - 4, end, 0xad);
+          if (gauge->left + 3 < end) {
+            screen_draw_hline(gauge->top + 6, end - 4, end, 0xad);
           }
-          if (gauge->x + 2 < end) {
-            screen_draw_hline(gauge->y + 7, end - 3, end, 0xad);
+          if (gauge->left + 2 < end) {
+            screen_draw_hline(gauge->top + 7, end - 3, end, 0xad);
           }
-          if (gauge->x + 1 < end) {
-            screen_draw_hline(gauge->y + 8, end - 2, end, 0xad);
+          if (gauge->left + 1 < end) {
+            screen_draw_hline(gauge->top + 8, end - 2, end, 0xad);
           }
-          if (end > gauge->x) {
-            screen_draw_hline(gauge->y + 9, end - 1, end, 0xad);
+          if (end > gauge->left) {
+            screen_draw_hline(gauge->top + 9, end - 1, end, 0xad);
           }
         }
-        screen_draw_vline(end, gauge->y, gauge->y + 10, 0xae);
+        screen_draw_vline(end, gauge->top, gauge->top + 10, 0xae);
       }
-      if (gauge->flags & GAUGE_TARGET) if (gauge->target != 0) {
-        target = gauge->target;
-        cpputils_fill_rect(gauge->x, gauge->y + 0x13, gauge->x + 4, gauge->y + 0x17, 0xd);
-        end = target->value / 5;
+      if ((unsigned long)gauge->flags & GAUGE_TARGET) if (gauge->unit != 0) {
+        target = gauge->unit;
+        cpputils_fill_rect(gauge->left, gauge->top + 0x13, gauge->left + 4, gauge->top + 0x17, 0xd);
+        end = target->stability / 5;
         if (end < 1) {
           end = 1;
         }
         for (i = 1; i <= end; i++) {
-          cpputils_fill_rect(gauge->x + i * 6, gauge->y + 0x13, gauge->x + 4 + i * 6, gauge->y + 0x17, 0x23);
+          cpputils_fill_rect(gauge->left + i * 6, gauge->top + 0x13, gauge->left + 4 + i * 6, gauge->top + 0x17, 0x23);
         }
         for (i = end; i < 20; i++) {
-          cpputils_fill_rect(gauge->x + i * 6, gauge->y + 0x13, gauge->x + 4 + i * 6, gauge->y + 0x17, 0x10);
+          cpputils_fill_rect(gauge->left + i * 6, gauge->top + 0x13, gauge->left + 4 + i * 6, gauge->top + 0x17, 0x10);
         }
-        screen_mark_dirty(gauge->x, gauge->y + 0x13, gauge->x + 0x77, gauge->y + 0x1a);
+        screen_mark_dirty(gauge->left, gauge->top + 0x13, gauge->left + 0x77, gauge->top + 0x1a);
       }
-      screen_mark_dirty(gauge->x, gauge->y, gauge->x + 0x77, gauge->y + 0x11);
+      screen_mark_dirty(gauge->left, gauge->top, gauge->left + 0x77, gauge->top + 0x11);
     }
   }
 }

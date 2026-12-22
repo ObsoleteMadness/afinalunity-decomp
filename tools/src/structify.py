@@ -38,7 +38,7 @@ def flt(v):
 class Scope:
     def __init__(self, T): self.T = T; self.v = {}; self.f = {}
 
-ARRAYS = {'ObjectRec', 'Material', 'EngineeringUnit', 'CameraShot', 'ShipBeam', 'StatusGauge'}      # records that lie in arrays: an offset past the end names another element
+ARRAYS = {'ObjectRec', 'Material', 'EngineeringUnit', 'CameraShot', 'ShipBeam', 'Gauge', 'PanelItem', 'PanelLabel', 'PanelButton', 'PanelTextButton', 'PanelLamp', 'PanelImage', 'PanelAnimation', 'PanelSensor'}      # records that lie in arrays: an offset past the end names another element
 class Rewriter:
     def __init__(self, text, T, oldv, newv, funcs, ret, level=1, oldT=None):
         self.t = text; self.T = T; self.oT = oldT or T; self.ov = oldv; self.nv = newv; self.f = funcs; self.ret = ret; self.level = level
@@ -844,9 +844,10 @@ class Project:
         q = 0; out = []
         for a, c, s in sorted(reps, key=lambda z: (z[0], z[1])): out.append(t[q:a]); out.append(s); q = c
         return "".join(out) + t[q:]
-    def strip_alias(self, t):
+    def strip_alias(self, t, header=False):
         """Remove the definitions of structs that a shared one replaces, with their comment."""
         for a in self.alias:
+            if header and a == self.alias[a]: continue
             b = X.blank(t); m = re.search(r"^(?:typedef\s+)?(?:struct|class)\s+%s\s*\{" % a, b, re.M)
             if m:
                 e = X.match(b, m.end() - 1); e = b.index(";", e) + 1
@@ -886,7 +887,7 @@ class Project:
         for h in HDR:
             if h.parent.name != "include" or "trek" not in h.as_posix() or h.name in self.keep_headers: continue
             t = h.read_bytes().decode() if h not in self.hdr else self.hdr[h]
-            u = self.strip_alias(self.fix_outside(t, h, True))
+            u = self.strip_alias(self.fix_outside(t, h, True), True)
             if u.encode() != h.read_bytes(): put_bytes(h, u.encode())
         return n
     post = []; stop = False; kept = {}; emitted = {}; extra_old = ("combat_env.h",); hdr = {}; keep_headers = ("combat.h",); rel = None

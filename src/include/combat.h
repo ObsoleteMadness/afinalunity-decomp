@@ -5,6 +5,7 @@
 #ifndef COMBAT_H
 #define COMBAT_H
 #include "lib3d_types.h"
+#include "panel.h"
 #pragma pack(1)
 
 class Object;
@@ -28,14 +29,6 @@ struct AnimTexture {   /* 0x20 bytes */
     unsigned char reserved_1d[3];
 };
 
-/** A power or damage bar of the engineering and tactical panels. */
-struct StatusGauge {   /* 0x30 bytes */
-    int value;                     /**< +0x00 the value to show */
-    int shown_value;               /**< +0x04 the value drawn last */
-    int reserved_08[8];
-    void *image;                   /**< +0x28 */
-    EngineeringUnit *unit;         /**< +0x2c the unit it shows */
-};
 
 /** One engineering unit of a ship: a phaser bank, a shield section, a reactor... */
 struct EngineeringUnit {   /* 0x9c bytes */
@@ -64,8 +57,8 @@ struct EngineeringUnit {   /* 0x9c bytes */
     int stability;                 /**< +0x78 */
     int reserved_7c[2];
     int weight;                    /**< +0x84 its share of the ship's condition and of the damage a hit does */
-    StatusGauge *power_gauge;      /**< +0x88 */
-    StatusGauge *damage_gauge;     /**< +0x8c */
+    Gauge *power_gauge;      /**< +0x88 */
+    Gauge *damage_gauge;     /**< +0x8c */
     int power_limit;               /**< +0x90 */
     int repair_target;             /**< +0x94 */
     int requested_power;           /**< +0x98 */
@@ -126,7 +119,7 @@ struct ShipSteering {   /* 0x18 bytes */
 /** A phaser beam of a ship. */
 struct ShipBeam {   /* 0x3c bytes */
     Object3D *object;              /**< +0x00 */
-    StatusGauge *drain;            /**< +0x04 the gauge it drains, player's ship only */
+    Gauge *drain;            /**< +0x04 the gauge it drains, player's ship only */
     AnimTexture *effect;           /**< +0x08 */
     EngineeringUnit *unit;         /**< +0x0c the phaser bank that fires it */
     float origin[3];               /**< +0x10 */

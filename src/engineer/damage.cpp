@@ -186,8 +186,8 @@ void damage_apply_beam_hit(SHIPUNIT *engineering_address, int shield_number, int
             hit_power -= state.damaged_unit->weight;
             state.damaged_unit->weight = 1;
             if (state.damaged_unit->power_gauge) {
+              state.damaged_unit->power_gauge->marker = 0;
               state.damaged_unit->power_gauge->value = 0;
-              state.damaged_unit->power_gauge->shown_value = 0;
             }
             if (state.play_audio)
               damage_play_unit_alert(state.damaged_unit);
@@ -213,7 +213,7 @@ void damage_apply_torpedo_hit(SHIPUNIT *ship_ptr, int shield_num, undefined4 unu
   uint unit_idx;
   int found_shields;
   uint shield_idx;
-  int shield_unit;
+  EngineeringUnit *shield_unit;
   EngineeringUnit *hit_unit;
   int unused_14;
   EngineeringUnit *concussed_unit;
@@ -239,7 +239,7 @@ void damage_apply_torpedo_hit(SHIPUNIT *ship_ptr, int shield_num, undefined4 unu
   for (unit_idx = 0; unit_idx < ship_ptr->unit_count; unit_idx++) {
     if (ship_ptr->units[unit_idx].type == UNIT_SHIELD) {
       if (found_shields == shield_num) {
-        shield_unit = (int)&ship_ptr->units[unit_idx];
+        shield_unit = &ship_ptr->units[unit_idx];
         shield_idx = unit_idx;
         break;
       }
@@ -249,7 +249,7 @@ void damage_apply_torpedo_hit(SHIPUNIT *ship_ptr, int shield_num, undefined4 unu
   if (shield_unit == 0) {
     return;
   }
-  if (*(int *)(shield_unit + 0x30) < 0x14) {
+  if (shield_unit->power < 0x14) {
     int roll;
     if (*(int *)(&g_unit_damage_deadlines + g_scanner_channel * 4) < (int)g_game_clock) {
       crt_sprintf(msg_buf, "Photon torpedo penetrated %s\n", shield_unit);
@@ -257,7 +257,7 @@ void damage_apply_torpedo_hit(SHIPUNIT *ship_ptr, int shield_num, undefined4 unu
       *(uint *)(&g_unit_damage_deadlines + g_scanner_channel * 4) = g_game_clock + 0x246;
     }
     roll = util_random_below(100);
-    if (*(int *)(shield_unit + 0x70) * 2 < *(int *)(shield_unit + 0x60)) {
+    if (shield_unit->damage_capacity * 2 < shield_unit->damage) {
       roll += 0x19;
     }
     if (ship_obj->damage_effects != 0) {
@@ -271,7 +271,7 @@ void damage_apply_torpedo_hit(SHIPUNIT *ship_ptr, int shield_num, undefined4 unu
       }
     }
     int deck_group;
-    if (*(int *)(shield_unit + 0x60) >= *(int *)(shield_unit + 0x70) - 5 &&
+    if (shield_unit->damage >= shield_unit->damage_capacity - 5 &&
         ((0.0f < ship_obj->speed) ? ship_obj->speed : -ship_obj->speed) < 1.0) {
       if (roll < 0x32) {
         camera_request(ship_obj, 2, ship_obj->view_flags | 0x40000);
@@ -344,9 +344,9 @@ void damage_apply_torpedo_hit(SHIPUNIT *ship_ptr, int shield_num, undefined4 unu
     scanner_add_message(g_scanner_channel, msg_buf);
     camera_request(ship_obj, 3, ship_obj->view_flags | 0x8000);
   } else {
-    *(int *)(shield_unit + 0x30) -= 0x19;
+    shield_unit->power -= 0x19;
     if (*(int *)(&g_unit_damage_deadlines + g_scanner_channel * 4) < (int)g_game_clock) {
-      crt_sprintf(msg_buf, "Photon torpedo repelled by %s\n", shield_unit, *(undefined4 *)(shield_unit + 0x30));
+      crt_sprintf(msg_buf, "Photon torpedo repelled by %s\n", shield_unit, (unsigned long)shield_unit->power);
       scanner_add_message(g_scanner_channel, msg_buf);
       *(uint *)(&g_unit_damage_deadlines + g_scanner_channel * 4) = g_game_clock + 0x246;
     }
@@ -378,8 +378,8 @@ EngineeringUnit *damage_unit_concussion(Menu *slot)
   unit->damage += amount;
   unit->power = 0;
   if (unit->power_gauge != 0) {
+    unit->power_gauge->marker = 0;
     unit->power_gauge->value = 0;
-    unit->power_gauge->shown_value = 0;
   }
   crt_sprintf(msg_buf, "Unit %s damaged by concussion.", unit);
   scanner_add_message(g_scanner_channel, msg_buf);
@@ -395,7 +395,7 @@ EngineeringUnit *damage_unit_concussion(Menu *slot)
 void damage_roll_system_failures(SHIPUNIT *ship_ptr, int check_fps)
 {
   CombatShip *ship_obj;
-  int unit;
+  EngineeringUnit *unit;
   uint unit_idx;
   bool is_player = false;
 
@@ -420,16 +420,16 @@ void damage_roll_system_failures(SHIPUNIT *ship_ptr, int check_fps)
       sound_cue_play(0x37, 0);
     }
     for (unit_idx = 0; unit_idx < ship_ptr->unit_count; unit_idx++) {
-      unit = (int)&ship_ptr->units[unit_idx];
-      if (*(int *)(unit + 0x20) == 7) {
-        *(undefined4 *)(unit + 0x30) = 0;
-        *(undefined4 *)(unit + 0x34) = 0;
+      unit = &ship_ptr->units[unit_idx];
+      if (unit->type == 7) {
+        unit->power = 0;
+        unit->power_setting = 0;
         if (util_random_below(8) == 3) {
-          *(uint *)(unit + 0x60) = util_random_below(*(undefined4 *)(unit + 0x70));
+          unit->damage = util_random_below((unsigned long)unit->damage_capacity);
         }
-        if (*(int *)(unit + 0x88) != 0) {
-          **(undefined4 **)(unit + 0x88) = 0;
-          *(undefined4 *)(*(int *)(unit + 0x88) + 4) = 0;
+        if (unit->power_gauge != 0) {
+          unit->power_gauge->marker = 0;
+          unit->power_gauge->value = 0;
         }
       }
     }
@@ -437,17 +437,17 @@ void damage_roll_system_failures(SHIPUNIT *ship_ptr, int check_fps)
   if ((int)util_random_below(100) < 0x14) {
     scanner_add_message(g_scanner_channel, "Phasers offline");
     for (unit_idx = 0; unit_idx < ship_ptr->unit_count; unit_idx++) {
-      unit = (int)&ship_ptr->units[unit_idx];
-      if (*(int *)(unit + 0x20) == 1) {
-        *(undefined4 *)(unit + 0x30) = 0;
-        *(undefined4 *)(unit + 0x34) = 0;
-        *(undefined4 *)(unit + 0x60) = *(undefined4 *)(unit + 0x70);
+      unit = &ship_ptr->units[unit_idx];
+      if (unit->type == 1) {
+        unit->power = 0;
+        unit->power_setting = 0;
+        unit->damage = unit->damage_capacity;
         if (ship_obj->damage_effects != 0) {
           fx_apply_damage_texture(ship_obj, util_random_below(ship_obj->damage_effects->count - 1));
         }
-        if (*(int *)(unit + 0x88) != 0) {
-          **(undefined4 **)(unit + 0x88) = 0;
-          *(undefined4 *)(*(int *)(unit + 0x88) + 4) = 0;
+        if (unit->power_gauge != 0) {
+          unit->power_gauge->marker = 0;
+          unit->power_gauge->value = 0;
         }
       }
     }
@@ -465,28 +465,28 @@ void damage_roll_system_failures(SHIPUNIT *ship_ptr, int check_fps)
       sound_cue_play(0x36, 0);
     }
     for (unit_idx = 0; unit_idx < ship_ptr->unit_count; unit_idx++) {
-      unit = (int)&ship_ptr->units[unit_idx];
+      unit = &ship_ptr->units[unit_idx];
       if (ship_obj->damage_effects != 0) {
         fx_apply_damage_texture(ship_obj, util_random_below(ship_obj->damage_effects->count - 1));
         fx_apply_damage_texture(ship_obj, util_random_below(ship_obj->damage_effects->count - 1));
       }
-      if (*(int *)(unit + 0x20) != 0xd && *(int *)(unit + 0x20) != 6 &&
-          *(int *)(unit + 0x20) != 5 && *(int *)(unit + 0x20) != 3 &&
-          *(int *)(unit + 0x20) != 10 && *(int *)(unit + 0x20) != 4) {
-        *(undefined4 *)(unit + 0x30) = 0;
-        *(undefined4 *)(unit + 0x34) = 0;
-        *(undefined4 *)(unit + 0x60) = *(undefined4 *)(unit + 0x70);
-        if (*(int *)(unit + 0x88) != 0) {
-          **(undefined4 **)(unit + 0x88) = 0;
-          *(undefined4 *)(*(int *)(unit + 0x88) + 4) = 0;
+      if (unit->type != 0xd && unit->type != 6 &&
+          unit->type != 5 && unit->type != 3 &&
+          unit->type != 10 && unit->type != 4) {
+        unit->power = 0;
+        unit->power_setting = 0;
+        unit->damage = unit->damage_capacity;
+        if (unit->power_gauge != 0) {
+          unit->power_gauge->marker = 0;
+          unit->power_gauge->value = 0;
         }
       } else {
-        *(undefined4 *)(unit + 0x30) = 0;
-        *(undefined4 *)(unit + 0x34) = 0;
-        *(uint *)(unit + 0x60) = util_random_below(*(int *)(unit + 0x70) >> 1);
-        if (*(int *)(unit + 0x88) != 0) {
-          **(undefined4 **)(unit + 0x88) = 0;
-          *(undefined4 *)(*(int *)(unit + 0x88) + 4) = 0;
+        unit->power = 0;
+        unit->power_setting = 0;
+        unit->damage = util_random_below(unit->damage_capacity >> 1);
+        if (unit->power_gauge != 0) {
+          unit->power_gauge->marker = 0;
+          unit->power_gauge->value = 0;
         }
       }
     }
@@ -495,38 +495,38 @@ void damage_roll_system_failures(SHIPUNIT *ship_ptr, int check_fps)
     scanner_add_message(g_scanner_channel, "Warp reactor down");
     camera_request(ship_ptr->ship, 3, ship_obj->view_flags | 0x8000);
     if (ship_ptr->ship_class == SHIP_ENTERPRISE) {
-      unit = (int)&ship_ptr->units[34];
+      unit = &ship_ptr->units[34];
     } else {
-      unit = (int)&ship_ptr->units[19];
+      unit = &ship_ptr->units[19];
     }
-    *(undefined4 *)(unit + 0x30) = 0;
-    *(undefined4 *)(unit + 0x34) = 0;
-    *(undefined4 *)(unit + 0x60) = *(undefined4 *)(unit + 0x70);
+    unit->power = 0;
+    unit->power_setting = 0;
+    unit->damage = unit->damage_capacity;
     if (is_player) {
       sound_cue_play(0x49, 0);
     }
-    if (*(int *)(unit + 0x88) != 0) {
-      **(undefined4 **)(unit + 0x88) = 0;
-      *(undefined4 *)(*(int *)(unit + 0x88) + 4) = 0;
+    if (unit->power_gauge != 0) {
+      unit->power_gauge->marker = 0;
+      unit->power_gauge->value = 0;
     }
   }
   if ((int)util_random_below(100) < 0x14) {
     scanner_add_message(g_scanner_channel, "Fusion reactor down");
     camera_request(ship_ptr->ship, 3, ship_obj->view_flags | 0x8000);
     if (ship_ptr->ship_class == SHIP_ENTERPRISE) {
-      unit = (int)&ship_ptr->units[33];
+      unit = &ship_ptr->units[33];
     } else {
-      unit = (int)&ship_ptr->units[18];
+      unit = &ship_ptr->units[18];
     }
-    *(undefined4 *)(unit + 0x30) = 0;
-    *(undefined4 *)(unit + 0x34) = 0;
-    *(undefined4 *)(unit + 0x60) = *(undefined4 *)(unit + 0x70);
+    unit->power = 0;
+    unit->power_setting = 0;
+    unit->damage = unit->damage_capacity;
     if (is_player) {
       sound_cue_play(0x49, 0);
     }
-    if (*(int *)(unit + 0x88) != 0) {
-      **(undefined4 **)(unit + 0x88) = 0;
-      *(undefined4 *)(*(int *)(unit + 0x88) + 4) = 0;
+    if (unit->power_gauge != 0) {
+      unit->power_gauge->marker = 0;
+      unit->power_gauge->value = 0;
     }
   }
   if ((int)util_random_below(100) < 0xf) {
@@ -643,29 +643,29 @@ int damage_get_system_average(SHIPUNIT *ship_ptr, int system_type)
 void damage_apply_command(SHIPUNIT *ship_ptr, int unit_idx, int cmd)
 {
   EngineeringUnit *units;
-  char *unit;
+  EngineeringUnit *unit;
 
   if (ship_ptr == 0) {
     ship_ptr = g_player_ship;
   }
   units = ship_ptr->units;
-  unit = (char *)&units[unit_idx];
+  unit = &units[unit_idx];
   if (unit_idx > -1 && unit_idx < (int)ship_ptr->unit_count) {
     if ((cmd & 0xf00) != 0) {
-      *(int *)(unit + 0x60) = (int)((float)*(int *)(unit + 0x70) * (float)(cmd & 0xff));
+      unit->damage = (int)((float)unit->damage_capacity * (float)(cmd & 0xff));
     } else {
       switch (cmd) {
       case DAMAGE_REPAIR:
-        *(int *)(unit + 0x60) = 0;
+        unit->damage = 0;
         break;
       case DAMAGE_DESTROY:
-        *(int *)(unit + 0x60) = *(int *)(unit + 0x70);
+        unit->damage = unit->damage_capacity;
         break;
       case DAMAGE_ADD:
-        *(int *)(unit + 0x60) += (int)(*(int *)(unit + 0x70) * 3.0f);
+        unit->damage += (int)(unit->damage_capacity * 3.0f);
         break;
       case DAMAGE_REMOVE:
-        *(int *)(unit + 0x60) -= (int)((float)*(int *)(unit + 0x70) * 3.0f);
+        unit->damage -= (int)((float)unit->damage_capacity * 3.0f);
         break;
       }
     }
@@ -714,9 +714,9 @@ Menu * damage_list_damaged_units(SHIPUNIT *self)
 }
 
 /** @brief Returns the unit's current power as a percentage of its maximum. */
-int damage_unit_power_percent(int unit)
+int damage_unit_power_percent(EngineeringUnit *unit)
 {
-  return (int)(*(int *)(unit + 0x30) / (double)*(int *)(unit + 0x38) * 100.0);
+  return (int)(unit->power / (double)unit->max_power * 100.0);
 }
 
 #define DMG_MAX(a, b) ((a) > (b) ? (a) : (b))
@@ -741,20 +741,20 @@ int damage_propulsion_rating(SHIPUNIT *ship_ptr)
     ship_ptr = g_player_ship;
   }
   if (ship_ptr == g_player_ship) {
-    reactor_a = damage_unit_power_percent((int)&ship_ptr->units[34]);
+    reactor_a = damage_unit_power_percent(&ship_ptr->units[34]);
     reactor_a += (reactor_a >> 2) + (reactor_a >> 3);
-    control_a = damage_unit_power_percent((int)&ship_ptr->units[27]);
-    control_b = damage_unit_power_percent((int)&ship_ptr->units[28]);
-    reactor_b = damage_unit_power_percent((int)&ship_ptr->units[33]);
+    control_a = damage_unit_power_percent(&ship_ptr->units[27]);
+    control_b = damage_unit_power_percent(&ship_ptr->units[28]);
+    reactor_b = damage_unit_power_percent(&ship_ptr->units[33]);
     reactor_b += (reactor_b >> 2) + (reactor_b >> 3);
-    engine_a = damage_unit_power_percent((int)&ship_ptr->units[29]);
-    engine_b = damage_unit_power_percent((int)&ship_ptr->units[30]);
-    engine_c = damage_unit_power_percent((int)&ship_ptr->units[31]);
+    engine_a = damage_unit_power_percent(&ship_ptr->units[29]);
+    engine_b = damage_unit_power_percent(&ship_ptr->units[30]);
+    engine_c = damage_unit_power_percent(&ship_ptr->units[31]);
   } else {
-    engine_a = engine_b = engine_c = damage_unit_power_percent((int)&ship_ptr->units[16]);
-    control_a = control_b = damage_unit_power_percent((int)&ship_ptr->units[15]);
-    reactor_b = damage_unit_power_percent((int)&ship_ptr->units[18]);
-    reactor_a = damage_unit_power_percent((int)&ship_ptr->units[19]);
+    engine_a = engine_b = engine_c = damage_unit_power_percent(&ship_ptr->units[16]);
+    control_a = control_b = damage_unit_power_percent(&ship_ptr->units[15]);
+    reactor_b = damage_unit_power_percent(&ship_ptr->units[18]);
+    reactor_a = damage_unit_power_percent(&ship_ptr->units[19]);
   }
   base_rating = ((control_a + control_b >> 1) * reactor_a) / 100;
   base_rating = DMG_MIN(base_rating, 100);
@@ -776,12 +776,12 @@ int damage_shield_rating(SHIPUNIT *ship_ptr)
   if (ship_ptr == 0) {
     ship_ptr = g_player_ship;
   }
-  rating = damage_unit_power_percent((int)&ship_ptr->units[9]);
+  rating = damage_unit_power_percent(&ship_ptr->units[9]);
   rating <<= 2;
-  rating += damage_unit_power_percent((int)&ship_ptr->units[8]);
-  rating += damage_unit_power_percent((int)&ship_ptr->units[10]);
-  rating += damage_unit_power_percent((int)&ship_ptr->units[11]);
-  rating += damage_unit_power_percent((int)&ship_ptr->units[12]);
+  rating += damage_unit_power_percent(&ship_ptr->units[8]);
+  rating += damage_unit_power_percent(&ship_ptr->units[10]);
+  rating += damage_unit_power_percent(&ship_ptr->units[11]);
+  rating += damage_unit_power_percent(&ship_ptr->units[12]);
   rating >>= 3;
   return rating;
 }
@@ -798,9 +798,9 @@ int damage_best_computer_core(SHIPUNIT *ship_ptr)
   if (ship_ptr == 0) {
     ship_ptr = g_player_ship;
   }
-  u_a = damage_unit_power_percent((int)&ship_ptr->units[24]);
-  u_b = damage_unit_power_percent((int)&ship_ptr->units[25]);
-  u_c = damage_unit_power_percent((int)&ship_ptr->units[26]);
+  u_a = damage_unit_power_percent(&ship_ptr->units[24]);
+  u_b = damage_unit_power_percent(&ship_ptr->units[25]);
+  u_c = damage_unit_power_percent(&ship_ptr->units[26]);
   return DMG_MAX(DMG_MAX(u_a, u_b), u_c);
 }
 

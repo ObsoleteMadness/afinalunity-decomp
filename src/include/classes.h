@@ -131,17 +131,7 @@ public:
     unsigned char reserved_05[0x3];
 };
 
-/** @brief Allocator tag: EngEnv. sizeof = 0xcc. Globals: [] */
-class EngEnv {   /* 0xcc bytes */
-public:
-    unsigned char reserved_00[0x84];
-    unsigned char images;              /**< +0x84 */
-    unsigned char reserved_85[0x3];
-    unsigned char panel_change_sound;  /**< +0x88 */
-    unsigned char reserved_89[0x23];
-    unsigned char delegate_on;         /**< +0xac */
-    unsigned char reserved_ad[0x1f];
-};
+/* EngEnv: see engineering_env.h. */
 
 /** @brief Allocator tag: FIELD. sizeof = 0x54. Globals: [] */
 class FIELD {   /* 0x54 bytes */
@@ -324,35 +314,7 @@ public:
     unsigned char reserved_00[0x1c];
 };
 
-/** @brief Allocator tag: SpcEnv. sizeof = 0xac. Globals: [] */
-class SpcEnv {   /* 0xac bytes */
-public:
-    unsigned char reserved_00[0xc];
-    unsigned char art;                 /**< +0x0c */
-    unsigned char reserved_0d[0x68];
-    unsigned char delegate_on;         /**< +0x75 */
-    unsigned char reserved_76[0x2];
-    unsigned char pictures;            /**< +0x78 */
-    unsigned char reserved_79[0x3];
-    unsigned char tabs;                /**< +0x7c */
-    unsigned char reserved_7d[0x3];
-    unsigned char unused_80;           /**< +0x80 */
-    unsigned char reserved_81[0x3];
-    unsigned char scanner_rows;        /**< +0x84 */
-    unsigned char reserved_85[0x3];
-    unsigned char gauges;              /**< +0x88 */
-    unsigned char reserved_89[0x3];
-    unsigned char buttons;             /**< +0x8c */
-    unsigned char reserved_8d[0x3];
-    unsigned char lights;              /**< +0x90 */
-    unsigned char reserved_91[0x3];
-    unsigned char cyclers;             /**< +0x94 */
-    unsigned char reserved_95[0x3];
-    unsigned char scanner;             /**< +0x98 */
-    unsigned char reserved_99[0xf];
-    unsigned char unused_a8;           /**< +0xa8 */
-    unsigned char reserved_a9[0x3];
-};
+/* SpcEnv: see space_env.h. */
 
 /** @brief Allocator tag: sprite sound. sizeof = 0x88. Globals: [] */
 class SpriteSound {   /* 0x88 bytes */

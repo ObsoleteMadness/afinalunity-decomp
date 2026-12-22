@@ -12,6 +12,16 @@
 
 #include "runtime.h"
 /* Types that the prototypes below only point to. */
+struct PanelItem;
+struct Panel;
+struct PanelLabel;
+struct PanelImage;
+struct PanelCheckbox;
+struct PanelLamp;
+struct PanelToggle;
+struct PanelAnimation;
+struct PanelSensor;
+struct PanelTextButton;
 struct AdminWindow;
 struct AlterR;
 struct AlterRecord;
@@ -22,7 +32,6 @@ struct AstroSystem;
 struct BeamR;
 struct BeamdownRecord;
 struct CTX;
-struct CheckBox;
 struct ChoiceR;
 struct ChoiceRecord;
 struct CommR;
@@ -52,10 +61,6 @@ struct FvfVideoParams;
 struct Gauge;
 struct GeneralR;
 struct GeneralRecord;
-struct HelmButtonList;
-struct ImageItem;
-struct LabelItem;
-struct LampItem;
 struct ListNode;
 class MajorOrd;
 class Menu;
@@ -70,7 +75,6 @@ class NewwinsWindow;
 struct Object;
 struct ObjectRecord;
 struct PanelButton;
-struct PanelSlider;
 struct PathPoint;
 struct PathR;
 struct PathRecord;
@@ -113,7 +117,6 @@ struct TacticSystemAction;
 struct TacticSystemCondition;
 struct TacticWayCondition;
 class TalkWindow;
-struct ToggleButton;
 struct Trigger;
 struct TriggerR;
 struct TriggerRecord;
@@ -669,10 +672,10 @@ void awaycurs_entrance_position(int entrance,int person,int position,int *out_x,
 undefined4 awaycurs_get_hint_section(void);
 #endif
 #ifndef NOPROTO_awayteam_draw_image_item
-void awayteam_draw_image_item(ImageItem *item);
+void awayteam_draw_image_item(PanelImage *item);
 #endif
 #ifndef NOPROTO_awayteam_draw_lamp
-void awayteam_draw_lamp(LampItem *lamp);
+void awayteam_draw_lamp(PanelLamp *lamp);
 #endif
 #ifndef NOPROTO_awayteam_draw_image_pair
 void awayteam_draw_image_pair(...);
@@ -687,7 +690,7 @@ void panel_button_draw(...);
 void panel_button_draw_text(...);
 #endif
 #ifndef NOPROTO_panel_slider_reset
-void panel_slider_reset(PanelSlider *slider);
+void panel_slider_reset(PanelToggle *slider);
 #endif
 #ifndef NOPROTO_awayteam_draw_frame
 void awayteam_draw_frame(ShortRect *rect);
@@ -696,7 +699,7 @@ void awayteam_draw_frame(ShortRect *rect);
 void label_draw(...);
 #endif
 #ifndef NOPROTO_label_draw_highlighted
-void label_draw_highlighted(LabelItem *label);
+void label_draw_highlighted(PanelLabel *label);
 #endif
 #ifndef NOPROTO_gauge_draw_icons
 void gauge_draw_icons(Gauge *gauge);
@@ -1652,7 +1655,7 @@ void cpputils_fill_rect(int left,int top,int right,int bottom,int colour);
 int damage_leak_chance(unsigned int mode, int value);
 #endif
 #ifndef NOPROTO_damage_unit_power_percent
-int damage_unit_power_percent(int unit);
+int damage_unit_power_percent(EngineeringUnit *unit);
 #endif
 #ifndef NOPROTO_damage_propulsion_rating
 int damage_propulsion_rating(SHIPUNIT *ship_ptr);
@@ -2479,10 +2482,10 @@ void mech_space_toggle_button(...);
 void mech_autopower_button(...);
 #endif
 #ifndef NOPROTO_mech_toggle_tactical_delegate
-void mech_toggle_tactical_delegate(int button);
+void mech_toggle_tactical_delegate(PanelToggle *button);
 #endif
 #ifndef NOPROTO_mech_toggle_engineering_delegate
-void mech_toggle_engineering_delegate(int button);
+void mech_toggle_engineering_delegate(PanelToggle *button);
 #endif
 #ifndef NOPROTO_mech_engineering_free
 void mech_engineering_free(void);
@@ -3463,7 +3466,7 @@ undefined4 spcutil_combat_loop(void);
 void spcutil_combat_step(void);
 #endif
 #ifndef NOPROTO_spcutil_handle_input
-unsigned char spcutil_handle_input(HelmButtonList *list);
+unsigned char spcutil_handle_input(Panel *list);
 #endif
 #ifndef NOPROTO_spcutil_clear_panel
 void spcutil_clear_panel(void);
@@ -4214,7 +4217,7 @@ void util_tabs_clear(...);
 void checkbox_switch_off(...);
 #endif
 #ifndef NOPROTO_checkbox_switch_on
-void checkbox_switch_on(CheckBox *box);
+void checkbox_switch_on(PanelCheckbox *box);
 #endif
 #ifndef NOPROTO_util_gauge_drag_percent
 void util_gauge_drag_percent(int gauge);
@@ -4241,7 +4244,7 @@ undefined1 toggle_release_if_due(...);
 void toggle_draw_released(...);
 #endif
 #ifndef NOPROTO_toggle_draw_pressed
-void toggle_draw_pressed(ToggleButton *button);
+void toggle_draw_pressed(PanelToggle *button);
 #endif
 #ifndef NOPROTO_util_alloc_zeroed
 void * util_alloc_zeroed(...);

@@ -110,16 +110,6 @@ enum TacticSystemField { SYSTEM_DAMAGE = 0, SYSTEM_POWER = 1 };
 /** Which side of a ship a point lies on (texture_ship_side_of_point): one bit per dividing plane. */
 enum { SIDE_PLANE_1 = 1, SIDE_PLANE_2 = 2, SIDE_PLANE_3 = 4 };
 
-/** Screen item kinds stored by the engineering UI. */
-enum EngineeringScreenItemKind {
-  ENG_ITEM_IMAGE_BUTTON = 1,
-  ENG_ITEM_RECT_CONTROL = 2,
-  ENG_ITEM_HOTSPOT = 3,
-  ENG_ITEM_GAUGE = 4,
-  ENG_ITEM_PANEL_BUTTON = 5,
-  ENG_ITEM_LABEL = 6,
-  ENG_ITEM_MODE_SWITCH = 7
-};
 
 /** A line of the tactical menu. */
 enum TacticMenuItem { MENU_ITEM_BUTTON = 1, MENU_ITEM_HEADING = 2 };

@@ -18,11 +18,12 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "space_env.h"
+#include "engineering_env.h"
 extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
 extern undefined1 g_pal_queue_buf;  /**< DOS 0x210b38 */
 
 /** Engineering environment record (freed by mech_engineering_destroy); +0xac is a toggled byte flag here. [asm] (DOS 0x1896a0) */
-extern undefined4 g_engineering_env;  /**< DOS 0x1896a0 */
+extern EngEnv *g_engineering_env;  /**< DOS 0x1896a0 */
 
 /** Mouse pointer X. [asm] (DOS 0x158384) */
 extern undefined4 g_mouse_x;  /**< DOS 0x158384 */
@@ -338,7 +339,7 @@ extern int g_shield_unit_order[8];    /**< DOS 0x164bac: shield gauge i shows un
 void gl_link_unit_gauges(SHIPUNIT *self)
 {
   EngineeringUnit *units;
-  StatusGauge *gauges;
+  Gauge *gauges;
   int power_gauge;
   int damage_gauge;
   unsigned int i;
@@ -346,7 +347,7 @@ void gl_link_unit_gauges(SHIPUNIT *self)
   int value;
 
   units = self->units;
-  gauges = (StatusGauge *)g_unit_gauges;
+  gauges = (Gauge *)g_unit_gauges;
   if (self->ship == 0 || self == g_player_ship) {
     for (i = 0; i < self->unit_count; i++) {
       if (i <= 7)
@@ -358,13 +359,13 @@ void gl_link_unit_gauges(SHIPUNIT *self)
       units[unit].power_gauge = &gauges[power_gauge];
       units[unit].damage_gauge = &gauges[damage_gauge];
       value = (float)units[unit].power / units[unit].max_power * 100.0;
-      gauges[power_gauge].shown_value = value;
-      value = (float)units[unit].power_setting / units[unit].max_power * 100.0;
       gauges[power_gauge].value = value;
+      value = (float)units[unit].power_setting / units[unit].max_power * 100.0;
+      gauges[power_gauge].marker = value;
       value = units[unit].damage_shown / 180.0 * 100.0;
-      gauges[damage_gauge].value = value;
+      gauges[damage_gauge].marker = value;
       value = units[unit].damage / 180.0 * 100.0;
-      gauges[damage_gauge].shown_value = value;
+      gauges[damage_gauge].value = value;
       gauges[power_gauge].unit = &units[unit];
       gauges[damage_gauge].unit = &units[unit];
     }
@@ -386,8 +387,8 @@ void gl_ship_unlink_gauges(SHIPUNIT *self)
 
 {
   uint i;
-  StatusGauge *power_gauge;
-  StatusGauge *damage_gauge;
+  Gauge *power_gauge;
+  Gauge *damage_gauge;
   EngineeringUnit *units;
   
   units = self->units;
@@ -436,7 +437,7 @@ SHIPUNIT * gl_ship_create(CombatShip *ship)
     self->unit_count = 0x23;
     if (is_new) {
       units = (EngineeringUnit *)mem_alloc(0x1554,"Units","..\\engineer\\gl.cpp",0xf9);
-      if (units == (void *)0x0) {
+      if (units == (EngineeringUnit *)(void *)0x0) {
         mono_print("%s\n","Could not create system units.");
         mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\gl.cpp",0xfa);
         sttng_fatal_error(0,"Could not create system units.",config_error_exit_code());
@@ -454,7 +455,7 @@ SHIPUNIT * gl_ship_create(CombatShip *ship)
       sttng_fatal_error(0,"Could not create ship system.",config_error_exit_code());
     }
     units = (EngineeringUnit *)mem_alloc(0xc30,"GenUnits","..\\engineer\\gl.cpp",0x108);
-    if (units == (void *)0x0) {
+    if (units == (EngineeringUnit *)(void *)0x0) {
       mono_print("%s\n","Could not create system units.");
       mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\gl.cpp",0x109);
       sttng_fatal_error(0,"Could not create system units.",config_error_exit_code());
@@ -497,18 +498,18 @@ SHIPUNIT * gl_ship_create(CombatShip *ship)
  *  @note DOS VA 0x708ba. */
 void gl_units_scale_power(SHIPUNIT *ship, int unit_type, int percent)
 {
-  int unit;
+  EngineeringUnit *unit;
   float scale;
   unsigned i;
 
   scale = percent / 100.0;
   for (i = 0; i < ship->unit_count; i++) {
-    unit = (int)&ship->units[i];
-    if (unit_type == 0x100e || *(int *)(unit + 0x20) == unit_type) {
-      *(int *)(unit + 0x30) = *(int *)(unit + 0x30) * scale;
-      *(int *)(unit + 0x38) = *(int *)(unit + 0x38) * scale;
-      *(int *)(unit + 0x98) = *(int *)(unit + 0x38);
-      *(int *)(unit + 0x60) = 0;
+    unit = &ship->units[i];
+    if (unit_type == 0x100e || unit->type == unit_type) {
+      unit->power = unit->power * scale;
+      unit->max_power = unit->max_power * scale;
+      unit->requested_power = unit->max_power;
+      unit->damage = 0;
     }
   }
 }
@@ -811,7 +812,7 @@ void gl_free_zone_lists(SHIPUNIT *self)
 void gl_reset_timers(SHIPUNIT *self)
 
 {
-  int unit;
+  EngineeringUnit *unit;
   int i;
   
   if (self == 0x0) {
@@ -819,9 +820,9 @@ void gl_reset_timers(SHIPUNIT *self)
   }
   if (self != 0x0) {
     for (i = 0; i < (int)self->unit_count; i++) {
-      unit = (int)&self->units[i];
-      *(undefined4 *)(unit + 0x58) = 0;
-      *(undefined4 *)(unit + 0x5c) = 0;
+      unit = &self->units[i];
+      unit->next_tick = 0;
+      unit->repair_tick = 0;
     }
     for (i = 0; i < 0x46; i++) {
       *(undefined4 *)(&g_gl_slot_table + i * 0x30) = 0;
@@ -915,16 +916,16 @@ void gl_palette_rotate(int from, int to)
 
 /** @brief Colours each unit's part of the ship diagram: red when damaged, green when not.
  *  @note DOS VA 0x71c37, 246 bytes. */
-void gl_update_diagram_colors(uint *page)
+void gl_update_diagram_colors(Panel *page)
 {
   int gauge;
   int unit;
   uint i;
   int color;
 
-  for (i = 0; i < *page; i++) {
-    if (*(int *)(page[1] + i * 0x54 + 0x1c) == 4) {
-      gauge = *(int *)(page[1] + i * 0x54 + 0x20);
+  for (i = 0; i < page->count; i++) {
+    if (page->items[i].type == 4) {
+      gauge = (int)page->items[i].widget;
       if (*(int *)(gauge + 0x2c) != 0 && (bool)(*(byte *)(gauge + 0x18) & 0x10)) {
         unit = *(int *)(gauge + 0x2c);
         if (*(int *)(unit + 0x60) > 0) {
@@ -1195,7 +1196,7 @@ void mech_draw_unit_info(char *unit, char redraw);   /**< DOS 0x6d22c: second ar
  *  ship power, the panel and the pool, blinks three panel lights every 0x12 ticks and updates the screen.
  *  A gauge with +0x18 bit 0x800 is fixed.
  *  @note DOS VA 0x72440 [asm]. */
-void gl_gauge_drag(SHIPUNIT *ship, int panel, int *gauge)
+void gl_gauge_drag(SHIPUNIT *ship, Panel *panel, int *gauge)
 {
   EngineeringUnit *unit;
   ShipPower *pool;
@@ -1391,7 +1392,7 @@ void gl_update_ship_power(SHIPUNIT *ship)
   ship->power.surplus = 0;
   ship->power.used = 0;
   if (ship->alarm_tick < (int)g_game_clock) {
-    if (ship != g_player_ship || *(byte *)(g_engineering_env + 0xac)) {
+    if (ship != g_player_ship || g_engineering_env->delegate_on) {
       if (ship->ship != 0) {
         ai_update_ship_condition(ship);
       }
@@ -1493,7 +1494,7 @@ void gl_update_ship_power(SHIPUNIT *ship)
 struct ReactorTickFrame {
   int tick_delta;
   EngineeringUnit *system;
-  StatusGauge *gauge;
+  Gauge *gauge;
   ShipPower *state;
   float load;
   float condition;
@@ -1684,24 +1685,24 @@ void ship_reactor_tick(SHIPUNIT *ship_address)
   frame.system->power = frame.state->reserve;
   if (frame.system->power_gauge) {
     frame.gauge = frame.system->power_gauge;
-    frame.gauge->shown_value = (int)(frame.system->power / (float)frame.system->max_power * reactor_gauge_scale);
-    if (frame.gauge->shown_value > 97) {
-      frame.gauge->shown_value = 100;
+    frame.gauge->value = (int)(frame.system->power / (float)frame.system->max_power * reactor_gauge_scale);
+    if (frame.gauge->value > 97) {
+      frame.gauge->value = 100;
     }
   }
 }
 
 /** @brief Redraws the gauges of a page whose values have changed.
  *  @note DOS VA 0x733b0, 162 bytes. */
-void gl_draw_changed_gauges(uint *page)
+void gl_draw_changed_gauges(Panel *page)
 
 {
   uint i;
   int *gauge;
   
-  for (i = 0; i < *page; i++) {
-    if (*(int *)(page[1] + i * 0x54 + 0x1c) == 4) {
-      gauge = *(int **)(page[1] + i * 0x54 + 0x20);
+  for (i = 0; i < page->count; i++) {
+    if (page->items[i].type == 4) {
+      gauge = (int *)page->items[i].widget;
       if (((gauge[2] != *gauge) || (gauge[3] != gauge[1])) || ((*(unsigned *)((char *)gauge + 0x19) & 2) != 0)) {
         gauge_draw(gauge);
       }
@@ -1721,8 +1722,8 @@ void gl_draw_changed_gauges(uint *page)
  *  @note DOS VA 0x73452 [asm]. */
 void gl_unit_damage_tick(SHIPUNIT *ship, EngineeringUnit *unit)
 {
-  StatusGauge *gauge;
-  StatusGauge *power_gauge;
+  Gauge *gauge;
+  Gauge *power_gauge;
   ShipPower *pools;
   int step;
   char player;
@@ -1733,7 +1734,7 @@ void gl_unit_damage_tick(SHIPUNIT *ship, EngineeringUnit *unit)
   power_gauge = unit->power_gauge;
   if (ship == g_player_ship)
     player = 1;
-  if (ship != g_player_ship || *(char *)(g_engineering_env + 0xac) != (char)0)
+  if (ship != g_player_ship || (char)g_engineering_env->delegate_on != (char)0)
   if (unit->repair_target != unit->damage) {
     unit->damage_shown > unit->repair_target ? unit->damage_shown-- :
       unit->damage_shown < unit->repair_target ? unit->damage_shown++ : unit->damage_shown;
@@ -1745,11 +1746,11 @@ void gl_unit_damage_tick(SHIPUNIT *ship, EngineeringUnit *unit)
   if (unit->damage > unit->damage_capacity)
     unit->damage = unit->damage_capacity;
   if (player) {
-    if (*(char *)(g_engineering_env + 0xac) != (char)0) {
+    if ((char)g_engineering_env->delegate_on != (char)0) {
       unit->damage_shown = unit->damage;
       if (gauge != 0) {
-        gauge->shown_value = (float)unit->damage / unit->damage_capacity * 100.0;
-        gauge->value = (float)unit->damage_shown / unit->damage_capacity * 100.0;
+        gauge->value = (float)unit->damage / unit->damage_capacity * 100.0;
+        gauge->marker = (float)unit->damage_shown / unit->damage_capacity * 100.0;
       }
     }
   } else {
@@ -1775,13 +1776,13 @@ void gl_unit_damage_tick(SHIPUNIT *ship, EngineeringUnit *unit)
       pools->reactors[0].delta = pools->reactors[0].delta > 0 ? pools->reactors[0].delta : 0;
       pools->reactors[1].delta = pools->reactors[1].delta > 0 ? pools->reactors[1].delta : 0;
       if (unit->damage == 0 && power_gauge != 0)
-        power_gauge->value = (float)unit->power_setting / unit->max_power * 100.0;
+        power_gauge->marker = (float)unit->power_setting / unit->max_power * 100.0;
       unit->repair_tick = g_game_clock + 0x123;
     }
   }
   if (gauge != 0) {
-    gauge->shown_value = (float)unit->damage / unit->damage_capacity * 100.0;
-    gauge->value = (float)unit->damage_shown / unit->damage_capacity * 100.0;
+    gauge->value = (float)unit->damage / unit->damage_capacity * 100.0;
+    gauge->marker = (float)unit->damage_shown / unit->damage_capacity * 100.0;
   }
   pools->surplus += unit->damage_shown;
   pools->used += unit->damage_shown;
@@ -1800,19 +1801,19 @@ void gl_unit_damage_tick(SHIPUNIT *ship, EngineeringUnit *unit)
  *  @note DOS VA 0x7382e [asm]. */
 void gl_unit_power_tick(SHIPUNIT *ship, EngineeringUnit *unit)
 {
-  StatusGauge *gauge;
+  Gauge *gauge;
   ShipPower *pool;
 
   pool = &ship->power;
   gauge = unit->power_gauge;
   if (unit->damage > 0) {
     if (gauge != 0) {
+      gauge->marker = 0;
       gauge->value = 0;
-      gauge->shown_value = 0;
     }
     return;
   }
-  if (ship != g_player_ship || *(char *)(g_engineering_env + 0xac) != (char)0) {
+  if (ship != g_player_ship || (char)g_engineering_env->delegate_on != (char)0) {
     if ((int)g_game_clock > unit->next_tick) {
       if (unit->requested_power != unit->power) {
         if (unit->power_limit != 0)
@@ -1856,9 +1857,9 @@ void gl_unit_power_tick(SHIPUNIT *ship, EngineeringUnit *unit)
     }
   }
   if (gauge != 0) {
-    gauge->shown_value = (float)unit->power / unit->max_power * 10.0;
-    if (*(char *)(g_engineering_env + 0xac) != (char)0)
-      gauge->value = (float)unit->power_setting / unit->max_power * 10.0;
+    gauge->value = (float)unit->power / unit->max_power * 10.0;
+    if ((char)g_engineering_env->delegate_on != (char)0)
+      gauge->marker = (float)unit->power_setting / unit->max_power * 10.0;
   }
 }
 #undef U
@@ -1872,7 +1873,7 @@ void gl_unit_power_tick(SHIPUNIT *ship, EngineeringUnit *unit)
  *  @note DOS VA 0x73afc [asm]. */
 void gl_unit_power_step(SHIPUNIT *ship, EngineeringUnit *unit)
 {
-  StatusGauge *gauge;
+  Gauge *gauge;
   ShipPower *pools;
   int step;
   char player;
@@ -1884,8 +1885,8 @@ void gl_unit_power_step(SHIPUNIT *ship, EngineeringUnit *unit)
     player = 1;
   if (unit->damage > 0) {
     if (gauge != 0) {
+      gauge->marker = 0;
       gauge->value = 0;
-      gauge->shown_value = 0;
     }
     return;
   }
@@ -1906,7 +1907,7 @@ void gl_unit_power_step(SHIPUNIT *ship, EngineeringUnit *unit)
       unit->drain_tick = g_game_clock;
     }
   }
-  if (ship != g_player_ship || *(char *)(g_engineering_env + 0xac) != (char)0)
+  if (ship != g_player_ship || (char)g_engineering_env->delegate_on != (char)0)
   if ((int)g_game_clock > unit->next_tick) {
     if (unit->requested_power != unit->power) {
       if (unit->power_limit != 0)

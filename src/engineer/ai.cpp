@@ -15,7 +15,8 @@
 #include "protos_loose.h"
 #include "space_env.h"
 #include "draft_compat.h"
-extern undefined4 g_engineering_env;  /**< DOS 0x1896a0 */
+#include "engineering_env.h"
+extern EngEnv *g_engineering_env;  /**< DOS 0x1896a0 */
 extern undefined1 g_hail_type;
 
 #ifndef INT
@@ -217,8 +218,8 @@ int ai_enemy_condition(SHIPUNIT *units)
 
 /** Readiness calculations and display targets for one ship status update. */
 struct ShipStatusFrame {
-  int second_indicator;
-  int first_indicator;
+  EngineeringUnit *second_indicator;
+  EngineeringUnit *first_indicator;
   int score_ceiling;
   int score_floor;
   int display_band;
@@ -367,8 +368,8 @@ int ship_status_report(SHIPUNIT *systems, char update_display)
     frame.score_ceiling = 100;
   frame.reactor_balance = frame.score_ceiling;
   // The indicators carry their full-scale value and the current display value.
-  frame.first_indicator = (int)&frame.dashboard[34];
-  frame.second_indicator = (int)&frame.dashboard[33];
+  frame.first_indicator = &frame.dashboard[34];
+  frame.second_indicator = &frame.dashboard[33];
   if (update_display && frame.reactor_balance < 20) {
     if (frame.reactor_balance < 15) {
       ai_units_hold_power(frame.dashboard,&g_ai_all_units);
@@ -379,24 +380,24 @@ int ship_status_report(SHIPUNIT *systems, char update_display)
     if (!frame.first_indicator || !frame.second_indicator) {
       ai_units_reduce_power(frame.dashboard,&g_ai_reserve_units,0x3e800000);
     }
-    *(int *)(frame.first_indicator + 0x98) = *(int *)(frame.first_indicator + 0x38);
-    *(int *)(frame.second_indicator + 0x98) = *(int *)(frame.second_indicator + 0x38);
+    frame.first_indicator->requested_power = frame.first_indicator->max_power;
+    frame.second_indicator->requested_power = frame.second_indicator->max_power;
   }
   else {
-    *(int *)(frame.first_indicator + 0x98) =
+    frame.first_indicator->requested_power =
          (int)(frame.subsystem_status->reactors[1].override_level / readiness_display_scale *
-               *(int *)(frame.first_indicator + 0x38));
-    *(int *)(frame.second_indicator + 0x98) =
+               frame.first_indicator->max_power);
+    frame.second_indicator->requested_power =
          (int)(frame.subsystem_status->reactors[0].override_level / readiness_display_scale *
-               *(int *)(frame.second_indicator + 0x38));
+               frame.second_indicator->max_power);
   }
   if (update_display && frame.subsystem_status->reactors[1].override_level < 15) {
-    *(int *)(frame.first_indicator + 0x98) =
-         *(int *)(frame.first_indicator + 0x38) * first_indicator_minimum;
+    frame.first_indicator->requested_power =
+         frame.first_indicator->max_power * first_indicator_minimum;
   }
   if (update_display && frame.subsystem_status->reactors[0].override_level < 15) {
-    *(int *)(frame.second_indicator + 0x98) =
-         *(int *)(frame.second_indicator + 0x38) * second_indicator_minimum;
+    frame.second_indicator->requested_power =
+         frame.second_indicator->max_power * second_indicator_minimum;
   }
   mono_print("enterprise hps: %d\n",frame.reactor_balance);
   return frame.reactor_balance;
@@ -555,7 +556,7 @@ void ai_power_policy_10(EngineeringUnit *self)
 void ai_units_reduce_power(EngineeringUnit *base, int list, float f)
 {
   int v;
-  int u;
+  EngineeringUnit *u;
   int idx;
   int i;
   i = 0;
@@ -563,13 +564,13 @@ void ai_units_reduce_power(EngineeringUnit *base, int list, float f)
     idx = *(int *)(i++ * 4 + list);
     if (idx == 0x23)
       break;
-    u = (int)&base[idx];
-    *(int *)(u + 0x98) -= (int)(*(int *)(u + 0x98) * f);
-    if (*(int *)(u + 0x98) > 0)
-      v = *(int *)(u + 0x98);
+    u = &base[idx];
+    u->requested_power -= (int)(u->requested_power * f);
+    if (u->requested_power > 0)
+      v = u->requested_power;
     else
       v = 0;
-    *(int *)(u + 0x98) = v;
+    u->requested_power = v;
   }
 }
 
@@ -578,7 +579,7 @@ void ai_units_reduce_power(EngineeringUnit *base, int list, float f)
 void ai_units_raise_power(EngineeringUnit *base, int list, float f)
 {
   int v;
-  int u;
+  EngineeringUnit *u;
   int idx;
   int i;
   i = 0;
@@ -586,13 +587,13 @@ void ai_units_raise_power(EngineeringUnit *base, int list, float f)
     idx = *(int *)(i++ * 4 + list);
     if (idx == 0x23)
       break;
-    u = (int)&base[idx];
-    *(int *)(u + 0x98) = (int)(*(int *)(u + 0x38) * f);
-    if (*(int *)(u + 0x98) > *(int *)(u + 0x90))
-      v = *(int *)(u + 0x98);
+    u = &base[idx];
+    u->requested_power = (int)(u->max_power * f);
+    if (u->requested_power > u->power_limit)
+      v = u->requested_power;
     else
-      v = *(int *)(u + 0x90);
-    *(int *)(u + 0x98) = v;
+      v = u->power_limit;
+    u->requested_power = v;
   }
 }
 
@@ -601,7 +602,7 @@ void ai_units_raise_power(EngineeringUnit *base, int list, float f)
 void ai_units_hold_power(EngineeringUnit *base, int list)
 {
   int v;
-  int u;
+  EngineeringUnit *u;
   int idx;
   int i;
   i = 0;
@@ -609,13 +610,13 @@ void ai_units_hold_power(EngineeringUnit *base, int list)
     idx = *(int *)(i++ * 4 + list);
     if (idx == 0x23)
       break;
-    u = (int)&base[idx];
-    *(int *)(u + 0x98) = (int)(double)*(int *)(u + 0x30);
-    if (*(int *)(u + 0x98) > *(int *)(u + 0x90))
-      v = *(int *)(u + 0x98);
+    u = &base[idx];
+    u->requested_power = (int)(double)u->power;
+    if (u->requested_power > u->power_limit)
+      v = u->requested_power;
     else
-      v = *(int *)(u + 0x90);
-    *(int *)(u + 0x98) = v;
+      v = u->power_limit;
+    u->requested_power = v;
   }
 }
 
@@ -943,13 +944,13 @@ void ai_set_delegate(uint screen,char enabled)
     if (g_engineering_env != 0) {
       *((char *)(g_engineering_env) + 0xac) = enabled;
       if (*(char *)(g_engineering_env) == (char)0)
-        mech_autopower_button(*(int *)(g_engineering_env + 200));
+        mech_autopower_button(g_engineering_env->delegate_switch);
     }
     break;
   case SCREEN_ENGINEERING_A:
-    if ((*(undefined4 *)&g_space_env) != 0) {
-      *(char *)((*(undefined4 *)&g_space_env) + 0x75) = enabled;
-      mech_space_toggle_button(*(int *)((*(undefined4 *)&g_space_env) + 0x90));
+    if (g_space_env != 0) {
+      g_space_env->delegate_on = enabled;
+      mech_space_toggle_button(g_space_env->toggles);
     }
     break;
   default:
@@ -1138,7 +1139,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
               yaw_or_spread++;
             }
             for (spread_control_index = 0x21; spread_control_index <= 0x2a; spread_control_index++) {
-              spread_control = *(int *)(*(int *)((*(undefined4 *)&g_space_env) + 0x28) + spread_control_index * 0x54 + 0x20);
+              spread_control = (int)g_space_env->panels[1].items[spread_control_index].widget;
               if (*(signed char *)(spread_control + 1) != (signed char)'\0') {
                 *(undefined1 *)(spread_control + 1) = 0;
                 if (g_space_init_mode == 1) {
@@ -1150,11 +1151,11 @@ void ai_update_combat_tactics(CombatShip *ship_address)
             yaw_or_spread = yaw_or_spread < 9 ? yaw_or_spread : 9;
             yaw_or_spread = yaw_or_spread > 0 ? yaw_or_spread : 0;
             g_space_saved_block = yaw_or_spread * 0xe6;
-            spread_control = (int)g_space_env->panels[1].controls[yaw_or_spread + 0x21].indicator;
+            spread_control = (int)g_space_env->panels[1].items[yaw_or_spread + 0x21].widget;
             *(undefined1 *)(spread_control + 1) = 1;
             if (g_space_init_mode == 1) {
               panel_button_draw(spread_control);
-              spread_label = *(undefined4 **)(*(int *)((*(undefined4 *)&g_space_env) + 0x28) + 0x9f8);
+              spread_label = (unsigned long *)g_space_env->panels[1].items[30].widget;
               cpputils_fill_rect(*spread_label,spread_label[1],spread_label[2],spread_label[3],0);
               crt_sprintf(spread_label[4],"%-2d",yaw_or_spread * 5);
               mono_print("spread: %d\n",yaw_or_spread * 5);

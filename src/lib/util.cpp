@@ -43,6 +43,8 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+#include "panel.h"
+#include "space_env.h"
 
 /** Mouse pointer X. [asm] (DOS 0x158384) */
 extern undefined4 g_mouse_x;  /**< DOS 0x158384 */
@@ -104,88 +106,10 @@ struct KeyState {
   int scan;                       /**< +0x08 scan code in bits 8-15 */
   signed char *held;              /**< +0x0c list of held keypad keys, ended by -1; 0 when none */
 };
-/** An on/off box of an engineering panel. */
-struct CheckBox {
-  char on;                        /**< +0x00 */
-  char reserved_01[0x17];
-  int time;                       /**< +0x18 clock time from which it can change again */
-};
-/** A menu record as the buttons use it. */
-struct ButtonMenu { int reserved_00; int open; };
-/** A panel button that lights up when it is clicked. */
-struct PanelButton {
-  char locked;                    /**< +0x00 stays lit, or blinks */
-  char lit;                       /**< +0x01 */
-  short reserved_02;
-  int time;                       /**< +0x04 clock time of the next change */
-  int left;                       /**< +0x08 */
-  int top;
-  int right;
-  int bottom;
-  int reserved_18[8];
-  int image;                      /**< +0x38 */
-  int lit_image;                  /**< +0x3c */
-  ButtonMenu *menu;               /**< +0x40 */
-  int item;                       /**< +0x44 becomes g_menu_selected */
-  int selectable;                 /**< +0x48 0: the button only opens its menu */
-  char *text;                     /**< +0x4c */
-  int text_x;
-  int text_y;
-};
-/** A panel button with a lamp (0x68 bytes). */
-struct ToggleButton {
-  char pressed;                   /**< +0x00 */
-  char reserved_01[3];
-  int time;                       /**< +0x04 clock time of the release */
-  int left;                       /**< +0x08 */
-  int top;
-  int right;
-  int bottom;
-  int light_x;                    /**< +0x18 position of the lamp */
-  int light_y;
-  int reserved_20[4];
-  int area_left;                  /**< +0x30 rectangle that takes clicks */
-  int area_top;
-  int area_right;
-  int area_bottom;
-  int reserved_40[2];
-  int image;                      /**< +0x48 */
-  int pressed_image;              /**< +0x4c */
-  int reserved_50[4];
-  int light;                      /**< +0x60 image of the lamp */
-  int pressed_light;              /**< +0x64 */
-};
-/** One entry of a list of click areas (0x54 bytes). */
-struct ClickArea {
-  int reserved_00;
-  int left;                       /**< +0x04 */
-  int top;
-  int right;
-  int bottom;
-  int reserved_14[2];
-  int kind;                       /**< +0x1c 7: toggle button */
-  void *object;                   /**< +0x20 passed to the callback */
-  int reserved_24[3];
-  char *text;                     /**< +0x30 help text */
-  int reserved_34;
-  void *callback;                 /**< +0x38 */
-  int reserved_3c[6];
-};
-struct ClickAreaList { int reserved_00; ClickArea *areas; };
-/** The panel images that the toggle uses. */
-struct PanelImages { char reserved_00[0x38]; int light_on; int light_off; };
-/** The part of the panel data (DOS 0x1896a4) that this file uses. */
-struct PanelData {
-  char reserved_00[0xc];
-  PanelImages *images;            /**< +0x0c */
-  char reserved_10[0x65];
-  char option;                    /**< +0x75 the debug option */
-  char reserved_76[0x1a];
-  ToggleButton *toggles;          /**< +0x90 */
-};
+
 
 /** The panel data. [asm] DOS 0x1896a4. */
-extern PanelData *g_space_env;  /**< DOS 0x1896a4 */
+extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
 /** The debug monitor's window. */
 #define g_mono_window (*(WinWINDOW **)&g_mono_print_window)
 /** Text formatted by mono_print, 0x100 bytes. [asm] DOS 0x20fa5c. */
@@ -227,9 +151,9 @@ void mouse_set_range_y(short top,short bottom);
 void mouse_clear_buttons(MouseState *mouse);
 void cheat_word_matcher(int key);
 void button_draw_released(PanelButton *button);
-void menu_button_draw_released(PanelButton *button);
-void toggle_draw_released(ToggleButton *button);
-void toggle_draw_pressed(ToggleButton *button);
+void menu_button_draw_released(PanelTextButton *button);
+void toggle_draw_released(PanelToggle *button);
+void toggle_draw_pressed(PanelToggle *button);
 
 /** @brief Resets the mouse record: pointer in the middle of the screen, no buttons, full-screen limits; shows the pointer.
  *  @note [asm] DOS VA 0x27a54, 160 bytes. */
@@ -695,29 +619,29 @@ void cheat_word_matcher(int key)
 
 /** @brief Clears a panel control and enables it.
  *  @note DOS VA 0x28834, 203 bytes. */
-void util_control_init(undefined1 *control)
+void util_control_init(PanelItem *control)
 
 {
-  *control = 1;
-  *(undefined4 *)(control + 4) = 0;
-  *(undefined4 *)(control + 8) = 0;
-  *(undefined4 *)(control + 0xc) = 0;
-  *(undefined4 *)(control + 0x10) = 0;
-  *(undefined4 *)(control + 0x1c) = 0;
-  *(undefined4 *)(control + 0x20) = 0;
-  *(undefined4 *)(control + 0x24) = 0;
-  control[0x2c] = 0;
-  control[0x2d] = 0;
-  *(undefined4 *)(control + 0x30) = 0;
-  *(undefined4 *)(control + 0x34) = 0;
-  *(undefined4 *)(control + 0x38) = 0;
-  *(undefined4 *)(control + 0x3c) = 0;
-  *(undefined4 *)(control + 0x40) = 0;
-  *(undefined4 *)(control + 0x44) = 0;
-  *(undefined2 *)(control + 0x50) = 0;
-  *(undefined4 *)(control + 0x28) = 0;
-  control[0x48] = 0;
-  *(undefined4 *)(control + 0x4c) = 0;
+  control->visible = 1;
+  control->left = 0;
+  control->top = 0;
+  control->right = 0;
+  control->bottom = 0;
+  control->type = 0;
+  control->widget = 0;
+  control->sound = 0;
+  control->enabled = 0;
+  ((unsigned char *)control)[0x2d] = 0;
+  control->help_text = 0;
+  control->on_over = 0;
+  control->on_press = 0;
+  control->on_click = 0;
+  control->on_release = 0;
+  control->next_in_ring = 0;
+  *(undefined2 *)((unsigned char *)control + 0x50) = 0;
+  control->next_click = 0;
+  control->has_draw = 0;
+  control->draw = 0;
   return;
 }
 
@@ -731,20 +655,20 @@ undefined4 util_control_get_value(int control)
 
 /** @brief Clears the pressed state of n page tabs.
  *  @note DOS VA 0x2891e, 56 bytes. */
-void util_tabs_clear(int tabs,uint count)
+void util_tabs_clear(PanelLamp *tabs,uint count)
 
 {
   uint i;
   
   for (i = 0; i < count; i++) {
-    *(undefined1 *)(i * 0x40 + tabs) = 0;
+    tabs[i].lit = 0;
   }
   return;
 }
 
 /** @brief Switches a check box off (at most every 0x24 clock units) and redraws it.
  *  @note [asm] DOS VA 0x28956, 136 bytes. */
-void checkbox_switch_off(CheckBox *box)
+void checkbox_switch_off(PanelCheckbox *box)
 {
   int wait;
 
@@ -766,7 +690,7 @@ void checkbox_switch_off(CheckBox *box)
 
 /** @brief Switches a check box on (at most every 0x24 clock units) and redraws it.
  *  @note [asm] DOS VA 0x289de, 136 bytes. */
-void checkbox_switch_on(CheckBox *box)
+void checkbox_switch_on(PanelCheckbox *box)
 {
   int wait;
 
@@ -854,7 +778,7 @@ char button_release_if_due(PanelButton *button)
 {
   int wait;
 
-  if (button->lit == (char)0) {
+  if ((char)button->pressed == (char)0) {
     return 0;
   }
   if (button->locked != (char)0) {
@@ -884,7 +808,7 @@ void button_draw_released(PanelButton *button)
   screen_draw_transparent(button->left,button->top,button->image);
   screen_mark_dirty(button->left,button->top,button->right,button->bottom);
   button->time = g_clock + 0x48;
-  button->lit = 0;
+  button->pressed = 0;
 }
 
 /** @brief Lights a button; a locked button blinks instead.
@@ -893,22 +817,22 @@ void button_press(PanelButton *button)
 {
   if (button->locked != (char)0) {
     if (button->time < g_clock) {
-      if (button->lit != (char)0) {
+      if ((char)button->pressed != (char)0) {
         screen_draw_transparent(button->left,button->top,button->image);
         screen_mark_dirty(button->left,button->top - 1,button->right,button->bottom);
-        button->lit = 0;
+        button->pressed = 0;
       }
       else {
-        screen_draw_transparent(button->left,button->top,button->lit_image);
+        screen_draw_transparent(button->left,button->top,button->pressed_image);
         screen_mark_dirty(button->left,button->top - 1,button->right,button->bottom);
-        button->lit = 1;
+        button->pressed = 1;
       }
     }
   }
   else {
-    screen_draw_transparent(button->left,button->top,button->lit_image);
+    screen_draw_transparent(button->left,button->top,button->pressed_image);
     screen_mark_dirty(button->left,button->top - 1,button->right,button->bottom);
-    button->lit = 1;
+    button->pressed = 1;
   }
   button->time = g_clock + 0x91;
 }
@@ -916,11 +840,11 @@ void button_press(PanelButton *button)
 /** @brief Draws a lit menu button released when its time is over, and redraws its menu.
  *  @return 1 when it was redrawn
  *  @note [asm] DOS VA 0x28e39, 214 bytes. */
-char menu_button_release_if_due(PanelButton *button)
+char menu_button_release_if_due(PanelTextButton *button)
 {
   int wait;
 
-  if (button->lit == (char)0) {
+  if ((char)button->pressed == (char)0) {
     return 0;
   }
   if (button->time - g_clock > 0) {
@@ -952,7 +876,7 @@ char menu_button_release_if_due(PanelButton *button)
 
 /** @brief Draws a menu button released, with its text.
  *  @note [asm] DOS VA 0x28f0f, 255 bytes. */
-void menu_button_draw_released(PanelButton *button)
+void menu_button_draw_released(PanelTextButton *button)
 {
   int wait;
 
@@ -977,12 +901,12 @@ void menu_button_draw_released(PanelButton *button)
   }
   screen_mark_dirty(button->left,button->top,button->right,button->bottom);
   button->time = g_clock + 0x48;
-  button->lit = 0;
+  button->pressed = 0;
 }
 
 /** @brief Presses a menu button: opens its menu, or selects it (and blinks it when it is locked).
  *  @note [asm] DOS VA 0x2900e, 702 bytes. */
-void menu_button_press(PanelButton *button)
+void menu_button_press(PanelTextButton *button)
 {
   int wait;
 
@@ -1014,7 +938,7 @@ void menu_button_press(PanelButton *button)
         }
       }
       button->time = g_clock + 0x48;
-      button->lit = 0;
+      button->pressed = 0;
       screen_mark_dirty(button->left,button->top,button->right,button->bottom);
       g_menu_selected = -1;
     }
@@ -1022,23 +946,23 @@ void menu_button_press(PanelButton *button)
   else {
     if (button->locked != (char)0) {
       if (button->time < g_clock) {
-        if (button->lit != (char)0) {
+        if ((char)button->pressed != (char)0) {
           screen_draw_transparent(button->left,button->top,button->image);
           screen_mark_dirty(button->left,button->top,button->right,button->bottom);
-          button->lit = 0;
+          button->pressed = 0;
           exit_error_unknown_engage(0);
         }
         else {
-          screen_draw_transparent(button->left,button->top,button->lit_image);
+          screen_draw_transparent(button->left,button->top,button->pressed_image);
           screen_mark_dirty(button->left,button->top,button->right,button->bottom);
-          button->lit = 1;
+          button->pressed = 1;
         }
       }
     }
     else {
-      screen_draw_transparent(button->left,button->top,button->lit_image);
+      screen_draw_transparent(button->left,button->top,button->pressed_image);
       screen_mark_dirty(button->left,button->top,button->right,button->bottom);
-      button->lit = 1;
+      button->pressed = 1;
     }
     if (button->text != 0) {
       screen_select_font(2);
@@ -1057,7 +981,7 @@ void menu_button_press(PanelButton *button)
 /** @brief Draws a pressed toggle button released when its time is over.
  *  @return 1 when it was redrawn
  *  @note [asm] DOS VA 0x292cc, 143 bytes. */
-char toggle_release_if_due(ToggleButton *button)
+char toggle_release_if_due(PanelToggle *button)
 {
   int wait;
 
@@ -1082,7 +1006,7 @@ char toggle_release_if_due(ToggleButton *button)
 
 /** @brief Draws a toggle button and its lamp released.
  *  @note [asm] DOS VA 0x2935b, 117 bytes; Mac TrekGame.ppc 0x192040. */
-void toggle_draw_released(ToggleButton *button)
+void toggle_draw_released(PanelToggle *button)
 {
   screen_draw_transparent(button->left,button->top,button->image);
   screen_draw_transparent(button->light_x,button->light_y,button->light);
@@ -1093,7 +1017,7 @@ void toggle_draw_released(ToggleButton *button)
 
 /** @brief Draws a toggle button and its lamp pressed.
  *  @note [asm] DOS VA 0x293d0, 125 bytes. */
-void toggle_draw_pressed(ToggleButton *button)
+void toggle_draw_pressed(PanelToggle *button)
 {
   screen_draw_transparent(button->left,button->top,button->pressed_image);
   screen_draw_transparent(button->light_x - 1,button->light_y + 1,button->pressed_light);
@@ -1104,16 +1028,16 @@ void toggle_draw_pressed(ToggleButton *button)
 
 /** @brief Click callback of the debug toggle: flips the option, chooses the matching images and redraws the button.
  *  @note [asm] DOS VA 0x2944d, 146 bytes. */
-void toggle_debug_option(ToggleButton *button)
+void toggle_debug_option(PanelToggle *button)
 {
-  g_space_env->option = !g_space_env->option;
-  if (g_space_env->option != (char)0) {
-    button->light = g_space_env->images->light_on;
-    button->pressed_light = g_space_env->images->light_off;
+  g_space_env->delegate_on = !g_space_env->delegate_on;
+  if ((char)g_space_env->delegate_on != (char)0) {
+    button->light = g_space_env->art[14];
+    button->pressed_light = g_space_env->art[15];
   }
   else {
-    button->light = g_space_env->images->light_off;
-    button->pressed_light = g_space_env->images->light_on;
+    button->light = g_space_env->art[15];
+    button->pressed_light = g_space_env->art[14];
   }
   toggle_draw_released(button);
 }
@@ -1121,23 +1045,23 @@ void toggle_debug_option(ToggleButton *button)
 /** @brief Adds toggle buttons first..last of the panel to a click-area list, released and with the debug callback.
  *  @param count number of areas in the list, updated
  *  @note [asm] DOS VA 0x294df, 322 bytes. */
-void toggle_add_click_areas(ClickAreaList *list,unsigned first,unsigned last,int *count)
+void toggle_add_click_areas(Panel *list,unsigned first,unsigned last,int *count)
 {
   unsigned i;
-  ToggleButton *button;
+  PanelToggle *button;
 
   for (i = first; i <= last; i++) {
     button = &g_space_env->toggles[i];
     button->pressed = 0;
     button->time = 0;
-    list->areas[*count].kind = 7;
-    list->areas[*count].object = button;
-    list->areas[*count].left = g_space_env->toggles[i].area_left;
-    list->areas[*count].top = g_space_env->toggles[i].area_top;
-    list->areas[*count].right = g_space_env->toggles[i].area_right;
-    list->areas[*count].bottom = g_space_env->toggles[i].area_bottom;
-    list->areas[*count].text = "DEBUG: Toggle";
-    list->areas[*count].callback = toggle_draw_pressed;
+    list->items[*count].type = 7;
+    list->items[*count].widget = button;
+    list->items[*count].left = g_space_env->toggles[i].area_left;
+    list->items[*count].top = g_space_env->toggles[i].area_top;
+    list->items[*count].right = g_space_env->toggles[i].area_right;
+    list->items[*count].bottom = g_space_env->toggles[i].area_bottom;
+    list->items[*count].help_text = "DEBUG: Toggle";
+    list->items[*count].on_press = (code *)toggle_draw_pressed;
     ++*count;
   }
 }

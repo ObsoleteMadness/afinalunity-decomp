@@ -1,0 +1,161 @@
+/** @file panel.h  The controls of the tactical, engineering and away screens: a panel is a list of items, each of which
+ *  shows one control.  panel_draw (DOS 0x31144) draws them, screenio_add_* (0x29621...) build the tactical panels and
+ *  mech_build_panel_items the engineering ones. */
+#ifndef TREK_PANEL_H
+#define TREK_PANEL_H
+#include "types.h"
+struct EngineeringUnit;
+class Menu;
+/** A heading of the drop-down menus, with the list of the buttons under it. */
+struct MenuHeading {
+    int kind;                      /**< +0x00 1 button, 2 heading */
+    int open;                      /**< +0x04 its buttons are shown */
+    int item;                      /**< +0x08 what it stands for: the operands of the tactics action that added it */
+    Menu *buttons;                 /**< +0x0c list of its buttons */
+};
+#pragma pack(1)
+
+/** What an item shows (PanelItem::type). */
+enum PanelItemType {
+    PANEL_BUTTON = 1,              /**< PanelButton */
+    PANEL_LABEL = 2,               /**< PanelLabel */
+    PANEL_FRAME = 3,               /**< ShortRect */
+    PANEL_GAUGE = 4,               /**< Gauge */
+    PANEL_LAMP = 5,                /**< PanelLamp; the page tabs are lamps */
+    PANEL_IMAGE = 6,               /**< PanelImage */
+    PANEL_TOGGLE = 7,              /**< PanelToggle */
+    PANEL_ANIMATION = 8,           /**< PanelAnimation */
+    PANEL_SENSOR = 9,              /**< PanelSensor */
+    PANEL_CHECKBOX = 10,           /**< PanelCheckbox */
+    PANEL_TEXT_BUTTON = 11,        /**< PanelTextButton */
+    PANEL_SMALL_LABEL = 12         /**< PanelLabel */
+};
+
+/** One item of a panel. */
+struct PanelItem {   /* 0x54 bytes */
+    signed char visible;           /**< +0x00 */
+    byte reserved_01[3];
+    int left, top, right, bottom;  /**< +0x04 where a click hits it */
+    int reserved_14[2];
+    int type;                      /**< +0x1c PanelItemType */
+    void *widget;                  /**< +0x20 the control */
+    void *sound;                   /**< +0x24 played by a click, or 0 */
+    int next_click;                /**< +0x28 game clock before which clicks are ignored */
+    signed char enabled;           /**< +0x2c the control's state at the start, from the difficulty */
+    byte reserved_2d[3];
+    const char *help_text;         /**< +0x30 */
+    code *on_over;                 /**< +0x34 */
+    code *on_press;                /**< +0x38 */
+    code *on_click;                /**< +0x3c before on_press */
+    code *on_release;              /**< +0x40 after on_press */
+    void *next_in_ring;            /**< +0x44 the next of a group of which only one can be on */
+    char has_draw;                 /**< +0x48 draw is set */
+    byte reserved_49[3];
+    code *draw;                    /**< +0x4c drawn while the pointer is on it */
+    int reserved_50;
+};
+
+/** A panel: its items, counted. */
+struct Panel {   /* 0x10 bytes */
+    unsigned count;
+    PanelItem *items;              /**< +0x04 */
+    int reserved_08[2];
+};
+
+/** A button with two pictures. */
+struct PanelButton {   /* 0x40 bytes */
+    char locked;                   /**< +0x00 stays lit, or blinks */
+    signed char pressed;           /**< +0x01 */
+    byte reserved_02[2];
+    int time;                      /**< +0x04 clock time of the next change */
+    int left, top, right, bottom;  /**< +0x08 the picture */
+    int reserved_18[2];
+    int area_left, area_top, area_right, area_bottom;   /**< +0x20 takes the clicks */
+    int reserved_30[2];
+    void *image;                   /**< +0x38 */
+    void *pressed_image;           /**< +0x3c */
+};
+
+/** A button with a text, for the tactical menu. */
+struct PanelTextButton : PanelButton {   /* 0x58 bytes */
+    MenuHeading *menu;             /**< +0x40 the heading it opens */
+    int item;                      /**< +0x44 becomes g_menu_selected */
+    int selectable;                /**< +0x48 0: it only opens its menu; else an icon stands before the text */
+    char *text;                    /**< +0x4c */
+    int text_x, text_y;            /**< +0x50 */
+};
+
+struct PanelLabel { int left, top, right, bottom; char *text; };                                     /* 0x14 bytes */
+struct ShortRect { short left, top, right, bottom; };
+struct PanelImage { int left, top, right, bottom; int reserved_10[2]; void *image; };                /* 0x1c bytes */
+struct PanelCheckbox { char on; byte reserved_01[3]; int left, top, right, bottom; int color; int time; };   /* 0x1c bytes */
+
+/** A lamp or page tab: one picture lit, another unlit. */
+struct PanelLamp {   /* 0x40 bytes */
+    char lit;                      /**< +0x00 */
+    byte reserved_01[3];
+    void *lit_image, *unlit_image; /**< +0x04 */
+    int panel;                     /**< +0x0c the page a tab stands for */
+    int left, top, right, bottom;  /**< +0x10 */
+    int reserved_20[2];
+    int area_left, area_top, area_right, area_bottom;   /**< +0x28 */
+    int reserved_38[2];
+};
+
+/** A button with a lamp of its own. */
+struct PanelToggle {   /* 0x68 bytes */
+    char pressed;                  /**< +0x00 */
+    byte reserved_01[3];
+    int time;                      /**< +0x04 clock time of the release */
+    int left, top, right, bottom;  /**< +0x08 */
+    int light_x, light_y;          /**< +0x18 */
+    int reserved_20[4];
+    int area_left, area_top, area_right, area_bottom;   /**< +0x30 */
+    int reserved_40[2];
+    void *image, *pressed_image;   /**< +0x48 */
+    int reserved_50[4];
+    void *light, *pressed_light;   /**< +0x60 */
+};
+
+/** One of three pictures. */
+struct PanelAnimation {   /* 0x40 bytes */
+    int left, top, right, bottom;
+    int reserved_10[2];
+    int area_left, area_top, area_right, area_bottom;   /**< +0x18 */
+    int reserved_28[2];
+    void *frames[3];               /**< +0x30 */
+    unsigned frame;                /**< +0x3c */
+};
+
+/** The sensor view of a ship: two pictures side by side. */
+struct PanelSensor {   /* 0x68 bytes */
+    int reserved_00[6];
+    int area_left, area_top, area_right, area_bottom;   /**< +0x18 */
+    int reserved_28[2];
+    void *left_image, *right_image;   /**< +0x30 */
+    void *units[12];               /**< +0x38 the engineering units it lights up (camera_map_scanner_units) */
+};
+
+/** A bar for a value with a pointer at a second one.  Drawn by gauge_draw (DOS 0x3228c). */
+struct Gauge {   /* 0x30 bytes */
+    int marker;                    /**< +0x00 the value asked for */
+    int value;                     /**< +0x04 the bar */
+    int drawn_marker, drawn_value; /**< +0x08 what is drawn, -1 for nothing */
+    int left, top;                 /**< +0x10 */
+    int flags;                     /**< +0x18 GAUGE_* */
+    int reserved_1c[2];
+    int unused_24;
+    void *image;                   /**< +0x28 the bar at its full length, or the icon */
+    EngineeringUnit *unit;         /**< +0x2c the unit it shows */
+};
+/** Gauge::flags. */
+enum {
+    GAUGE_SMALL_KNOB = 0x10, GAUGE_LARGE_KNOB = 0x20,
+    GAUGE_WIDE = 0x40,             /**< ten wide boxes */
+    GAUGE_ICONS = 0x100,           /**< one icon a point, 0..10 */
+    GAUGE_TARGET = 0x200,          /**< a second bar for the unit's stability */
+    GAUGE_SEGMENTS = 0x400,        /**< twenty segments, both values in per cent */
+    GAUGE_TEN = 0x1000             /**< ten boxes */
+};
+#pragma pack()
+#endif

@@ -1,0 +1,30 @@
+/** @file engineering_env.h  The engineering screen's record (g_engineering_env, DOS 0x1896a0). */
+#ifndef ENGINEERING_ENV_H
+#define ENGINEERING_ENV_H
+#include "panel.h"
+#include "mouse_poll.h"
+#pragma pack(1)
+
+/** The class name is the original's (allocator tag "EngEnv"). */
+class EngEnv {   /* 0xcc bytes */
+public:
+    int open;                      /**< +0x00 */
+    MousePollState mouse;          /**< +0x04 */
+    Panel panels[5];               /**< +0x34 */
+    void **images;                 /**< +0x84 the entries of eng01b.mrg */
+    void *panel_change_sound;      /**< +0x88 */
+    void *button_sound;            /**< +0x8c */
+    byte reserved_90[0x1c];
+    signed char delegate_on;       /**< +0xac power is shared out automatically */
+    byte reserved_ad[3];
+    PanelImage *pictures;          /**< +0xb0 */
+    PanelLamp *tabs;               /**< +0xb4 one per panel */
+    ShortRect *frames;             /**< +0xb8 */
+    PanelLabel *labels;            /**< +0xbc */
+    Gauge *gauges;                 /**< +0xc0 */
+    PanelButton *buttons;          /**< +0xc4 */
+    PanelToggle *delegate_switch;  /**< +0xc8 */
+};
+#pragma pack()
+extern EngEnv *g_engineering_env;   /**< DOS 0x1896a0 */
+#endif

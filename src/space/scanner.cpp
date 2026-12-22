@@ -49,7 +49,7 @@ extern undefined1 g_scanner_row_table;  /**< DOS 0x166434 */
 extern CombatShip *g_scanner_target;  /**< DOS 0x211348 */
 
 /** Scanner ship pointer A (texture/AI info tested before drawing). [inf] (DOS 0x211378) */
-extern undefined4 g_player_sensor_view;  /**< DOS 0x211378 */
+extern PanelSensor *g_player_sensor_view;  /**< DOS 0x211378 */
 
 /** 0x21-byte scanner line buffer (current). [inf] (DOS 0x21134c) */
 extern undefined1 g_scanner_line_cur;  /**< DOS 0x21134c */
@@ -58,7 +58,7 @@ extern undefined1 g_scanner_line_cur;  /**< DOS 0x21134c */
 extern undefined1 g_scanner_line_prev;  /**< DOS 0x20f9c7 */
 
 /** Scanner ship pointer B. [inf] (DOS 0x211374) */
-extern undefined4 g_target_sensor_view;  /**< DOS 0x211374 */
+extern PanelSensor *g_target_sensor_view;  /**< DOS 0x211374 */
 
 /** Double divisor in the 'Pwr: %3.2f MW' readout. [inf] (DOS 0xfc72a) */
 extern undefined1 g_scanner_power_divisor;  /**< DOS 0xfc72a */
@@ -127,7 +127,7 @@ void scanner_queue_ship_texts(void);
  *  @param view 0 the enemy, 1 the player's ship, 0x10 forget the last target. @note [asm] DOS VA 0x91ebb, 2002 bytes. */
 void scanner_draw_readout(int view)
 {
-  int gauge;
+  PanelSensor *gauge;
   char *rows;
   CombatShip *target;
   CombatShip *other;
@@ -281,61 +281,61 @@ void scanner_draw_shields(void)
   CombatShip *target;
   CombatShip *own;
   EngineeringUnit *units;
-  PanelTextRow *rows;
+  PanelLabel *rows;
   int facing;
 
   target = SCANNER_TARGET;
   own = SCANNER_OWN;
   if (target == 0 || own == 0) {
-    g_space_env->cyclers[0].state = 2;
-    g_space_env->cyclers[1].state = 2;
-    g_space_env->cyclers[2].state = 2;
-    g_space_env->cyclers[3].state = 2;
-    g_space_env->cyclers[4].state = 2;
-    g_space_env->cyclers[5].state = 2;
-    g_space_env->cyclers[6].state = 2;
-    g_space_env->cyclers[7].state = 2;
+    g_space_env->animations[0].frame = 2;
+    g_space_env->animations[1].frame = 2;
+    g_space_env->animations[2].frame = 2;
+    g_space_env->animations[3].frame = 2;
+    g_space_env->animations[4].frame = 2;
+    g_space_env->animations[5].frame = 2;
+    g_space_env->animations[6].frame = 2;
+    g_space_env->animations[7].frame = 2;
   }
   if (g_scanner_dorsal_active != 0) {
     units = g_player_ship->units;
     if (units[13].damage != 0) {
-      g_space_env->cyclers[0].state = 1;
+      g_space_env->animations[0].frame = 1;
     }
     if (units[14].damage != 0) {
-      g_space_env->cyclers[1].state = 1;
+      g_space_env->animations[1].frame = 1;
     }
     if (units[15].damage != 0) {
-      g_space_env->cyclers[2].state = 1;
+      g_space_env->animations[2].frame = 1;
     }
     if (units[16].damage != 0) {
-      g_space_env->cyclers[3].state = 1;
+      g_space_env->animations[3].frame = 1;
     }
     if (units[17].damage != 0) {
-      g_space_env->cyclers[4].state = 1;
+      g_space_env->animations[4].frame = 1;
     }
     if (units[18].damage != 0) {
-      g_space_env->cyclers[5].state = 1;
+      g_space_env->animations[5].frame = 1;
     }
     if (units[19].damage != 0) {
-      g_space_env->cyclers[6].state = 1;
+      g_space_env->animations[6].frame = 1;
     }
     if (units[20].damage != 0) {
-      g_space_env->cyclers[7].state = 1;
+      g_space_env->animations[7].frame = 1;
     }
-    awayteam_draw_animated_image(g_space_env->cyclers);
-    awayteam_draw_animated_image(&g_space_env->cyclers[1]);
-    awayteam_draw_animated_image(&g_space_env->cyclers[2]);
-    awayteam_draw_animated_image(&g_space_env->cyclers[3]);
-    awayteam_draw_animated_image(&g_space_env->cyclers[4]);
-    awayteam_draw_animated_image(&g_space_env->cyclers[5]);
-    awayteam_draw_animated_image(&g_space_env->cyclers[6]);
-    awayteam_draw_animated_image(&g_space_env->cyclers[7]);
-    panel_button_draw(g_space_env->panels[*(int *)&g_space_init_mode].controls[16].indicator);
-    panel_button_draw(g_space_env->panels[*(int *)&g_space_init_mode].controls[17].indicator);
-    panel_button_draw(g_space_env->panels[*(int *)&g_space_init_mode].controls[18].indicator);
+    awayteam_draw_animated_image(g_space_env->animations);
+    awayteam_draw_animated_image(&g_space_env->animations[1]);
+    awayteam_draw_animated_image(&g_space_env->animations[2]);
+    awayteam_draw_animated_image(&g_space_env->animations[3]);
+    awayteam_draw_animated_image(&g_space_env->animations[4]);
+    awayteam_draw_animated_image(&g_space_env->animations[5]);
+    awayteam_draw_animated_image(&g_space_env->animations[6]);
+    awayteam_draw_animated_image(&g_space_env->animations[7]);
+    panel_button_draw(g_space_env->panels[*(int *)&g_space_init_mode].items[16].widget);
+    panel_button_draw(g_space_env->panels[*(int *)&g_space_init_mode].items[17].widget);
+    panel_button_draw(g_space_env->panels[*(int *)&g_space_init_mode].items[18].widget);
   }
   if (own != 0) {
-    rows = (PanelTextRow *)&g_scanner_row_table;
+    rows = (PanelLabel *)&g_scanner_row_table;
     screen_save_text_state();
     screen_select_font(0);
     screen_set_text_colors(0xad,0);
@@ -470,15 +470,15 @@ void scanner_draw_messages(int ship_index)
 
 /** @brief Draws a number in a table cell.
  *  @note DOS VA 0x92ec0, 163 bytes. */
-void scanner_draw_number_cell(int *cell,undefined4 value,undefined4 color)
+void scanner_draw_number_cell(PanelLabel *cell,undefined4 value,undefined4 color)
 
 {
-  crt_sprintf(cell[4],"%d",value);
-  cpputils_fill_rect(*cell + 1,cell[1] + 1,cell[2],cell[3],color);
-  if (cell[4] != 0) {
-    screen_draw_string(*cell + 1,cell[1] + 2,cell[4]);
+  crt_sprintf(cell->text,"%d",value);
+  cpputils_fill_rect(cell->left + 1,cell->top + 1,cell->right,cell->bottom,color);
+  if (cell->text != 0) {
+    screen_draw_string(cell->left + 1,cell->top + 2,cell->text);
   }
-  screen_mark_dirty(*cell + 1,cell[1] + 2,cell[2] + 1,cell[3] + 2);
+  screen_mark_dirty(cell->left + 1,cell->top + 2,cell->right + 1,cell->bottom + 2);
   return;
 }
 
@@ -487,14 +487,14 @@ void scanner_draw_number_cell(int *cell,undefined4 value,undefined4 color)
  *  @note DOS VA 0x92f63, 134 bytes.
  *  @note Merged from the DOS and Mac builds (control flow 94% identical). Mac call -> DOS call: compat_mac_19a068 -> screen_mark_dirty, inflate_1874fc -> screen_draw_string.
  */
-void scanner_draw_text_cell(int *cell,Menu *text,undefined4 color)
+void scanner_draw_text_cell(PanelLabel *cell,Menu *text,undefined4 color)
 
 {
-  cpputils_fill_rect(*cell + 1,cell[1] + 1,cell[2],cell[3],color);
+  cpputils_fill_rect(cell->left + 1,cell->top + 1,cell->right,cell->bottom,color);
   if (text != 0x0) {
-    screen_draw_string(*cell + 1,cell[1] + 2,text);
+    screen_draw_string(cell->left + 1,cell->top + 2,text);
   }
-  screen_mark_dirty(*cell + 1,cell[1] + 2,cell[2] + 1,cell[3] + 2);
+  screen_mark_dirty(cell->left + 1,cell->top + 2,cell->right + 1,cell->bottom + 2);
   return;
 }
 
@@ -521,46 +521,46 @@ uint scanner_show_target_side(void)
     mono_print("<%d>\n",side);
   }
   g_scanner_last_value = side;
-  *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x3c) = 2;
-  *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x7c) = 2;
-  *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0xbc) = 2;
-  *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0xfc) = 2;
-  *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x13c) = 2;
-  *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x17c) = 2;
-  *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x1bc) = 2;
-  *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x1fc) = 2;
+  g_space_env->animations->frame = 2;
+  g_space_env->animations[1].frame = 2;
+  g_space_env->animations[2].frame = 2;
+  g_space_env->animations[3].frame = 2;
+  g_space_env->animations[4].frame = 2;
+  g_space_env->animations[5].frame = 2;
+  g_space_env->animations[6].frame = 2;
+  g_space_env->animations[7].frame = 2;
   switch(side) {
   case 0:
-    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x3c) = 0;
-    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0xbc) = 0;
-    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x1bc) = 0;
+    g_space_env->animations->frame = 0;
+    g_space_env->animations[2].frame = 0;
+    g_space_env->animations[6].frame = 0;
     break;
   case 1:
-    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x7c) = 0;
-    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0xbc) = 0;
-    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x1bc) = 0;
+    g_space_env->animations[1].frame = 0;
+    g_space_env->animations[2].frame = 0;
+    g_space_env->animations[6].frame = 0;
     break;
   case 2:
-    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x13c) = 0;
+    g_space_env->animations[4].frame = 0;
     break;
   case 3:
   case 5:
-    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x7c) = 0;
-    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0xfc) = 0;
-    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x1fc) = 0;
+    g_space_env->animations[1].frame = 0;
+    g_space_env->animations[3].frame = 0;
+    g_space_env->animations[7].frame = 0;
     break;
   case 4:
-    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x17c) = 0;
+    g_space_env->animations[5].frame = 0;
     break;
   case 6:
-    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x3c) = 0;
-    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0xfc) = 0;
-    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x1fc) = 0;
+    g_space_env->animations->frame = 0;
+    g_space_env->animations[3].frame = 0;
+    g_space_env->animations[7].frame = 0;
     break;
   case 7:
-    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x7c) = 0;
-    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0xfc) = 0;
-    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x1fc) = 0;
+    g_space_env->animations[1].frame = 0;
+    g_space_env->animations[3].frame = 0;
+    g_space_env->animations[7].frame = 0;
     break;
   }
   return side;

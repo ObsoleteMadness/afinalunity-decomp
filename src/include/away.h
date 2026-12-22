@@ -5,6 +5,7 @@
 #include "newwins.h"
 #include "object.h"
 #include "resmgr.h"
+#include "panel.h"
 
 /** The verb the next click performs (g_away_verb; keys L, W, T, U). */
 enum AwayVerb { VERB_LOOK = 0, VERB_WALK = 1, VERB_TALK = 2, VERB_USE = 3 };   /* Watcom stores it in one byte */
@@ -27,95 +28,6 @@ struct AwayVerbButton {
     NewwinsWindow *window;
     void *image;                   /**< +0x04 */
     void *selected_image;          /**< +0x08 drawn for the current verb */
-};
-
-/** The parts of the combat and engineering panels, drawn by the first functions of awayteam.cpp. */
-struct ImageItem { int x, y, right, bottom, reserved_10, reserved_14; void *image; };
-struct LampItem {
-    char lit;                      /**< +0x00 */
-    byte pad_01[3];
-    void *lit_image, *unlit_image; /**< +0x04 */
-    int reserved_0c;
-    int x, y, right, bottom;       /**< +0x10 */
-};
-struct ImagePair { int reserved_00[12]; void *left_image, *right_image; };
-struct PanelButton {
-    char reserved_00;
-    signed char pressed;           /**< +0x01 */
-    byte pad_02[2];
-    int reserved_04;
-    int x, y, right, bottom;       /**< +0x08 */
-    int reserved_18[8];
-    void *image, *pressed_image;   /**< +0x38 */
-    int reserved_40[2];
-    int has_icon;                  /**< +0x48 leaves room before the text */
-    char *text;                    /**< +0x4c */
-    int text_x, text_y;            /**< +0x50 */
-};
-struct PanelSlider {
-    char dragging;                 /**< +0x00 [inf] */
-    byte pad_01[3];
-    int offset;                    /**< +0x04 [inf] */
-    int x, y, right, bottom;       /**< +0x08 */
-    int knob_x, knob_y;            /**< +0x18 */
-    int reserved_20[10];
-    void *image;                   /**< +0x48 */
-    int reserved_4c[5];
-    void *knob_image;              /**< +0x60 */
-};
-struct ShortRect { short left, top, right, bottom; };
-struct LabelItem { int x, y, right, bottom; char *text; };
-struct ColorBox { char selected; byte pad_01[3]; int x, y, right, bottom, color; };
-
-/** A panel: a list of widgets, drawn by panel_draw (DOS 0x31144). */
-#define PANEL_BUTTON        1   /* PanelButton */
-#define PANEL_LABEL         2   /* LabelItem */
-#define PANEL_FRAME         3   /* ShortRect */
-#define PANEL_GAUGE         4   /* Gauge */
-#define PANEL_LAMP          5   /* LampItem */
-#define PANEL_IMAGE         6   /* ImageItem */
-#define PANEL_SLIDER        7   /* PanelSlider */
-#define PANEL_ANIMATION     8   /* AnimatedImage */
-#define PANEL_IMAGE_PAIR    9   /* ImagePair */
-#define PANEL_COLOR_BOX    10   /* ColorBox */
-#define PANEL_TEXT_BUTTON  11   /* PanelButton */
-#define PANEL_SMALL_LABEL  12   /* LabelItem */
-struct PanelItem {
-    signed char visible;           /**< +0x00 */
-    byte reserved_01[0x1b];
-    int type;                      /**< +0x1c PANEL_* */
-    void *widget;                  /**< +0x20 */
-    byte reserved_24[0x30];
-};
-struct Panel { unsigned count; PanelItem *items; };
-
-/** A HUD gauge: a bar for a value with a pointer at a second one.  Drawn by gauge_draw (DOS 0x3228c). */
-#define GAUGE_WIDE 0x40            /* ten wide boxes */
-#define GAUGE_ICONS 0x100          /* one icon a point, 0..10 */
-#define GAUGE_TARGET 0x200         /* a second bar for Gauge::target */
-#define GAUGE_SEGMENTS 0x400       /* twenty segments, both values in per cent */
-#define GAUGE_TEN 0x1000           /* ten boxes */
-struct GaugeTarget {
-    byte reserved_00[0x78];
-    int value;                     /**< +0x78 per cent */
-};
-struct Gauge {
-    int marker;                    /**< +0x00 */
-    int value;                     /**< +0x04 */
-    int reserved_08[2];
-    int x, y;                      /**< +0x10 */
-    unsigned long flags;           /**< +0x18 GAUGE_* */
-    int reserved_1c[3];
-    void *image;                   /**< +0x28 the bar at its full length, or the icon */
-    GaugeTarget *target;           /**< +0x2c */
-};
-
-/** An image with three frames.  Drawn by awayteam_draw_animated_image (DOS 0x314cc). */
-struct AnimatedImage {
-    int x, y, right, bottom;
-    int reserved_10[8];
-    void *frames[3];               /**< +0x30 */
-    unsigned frame;                /**< +0x3c */
 };
 
 struct ScreenPoint { short x, y; };

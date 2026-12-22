@@ -43,6 +43,7 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+#include "space_env.h"
 extern undefined *g_camera_update_funcs;  /**< DOS 0x167e98 */
 extern undefined *g_camera_fly_by_func;  /**< DOS 0x167ed8 */
 extern undefined4 g_camera_shots;  /**< DOS 0x211340 */
@@ -55,7 +56,7 @@ extern CameraLifetime g_camera_lifetimes[];  /**< DOS 0x167df8 */
 
 
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
-extern undefined4 g_space_env;  /**< DOS 0x1896a4 */
+extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
 
 /** Upper 128 colours of g_palette (g_palette + 0x180). [asm] (DOS 0x20f868) */
 extern undefined4 g_palette_upper_half;  /**< DOS 0x20f868 */
@@ -76,10 +77,10 @@ extern undefined1 g_ship_explosion_active;  /**< DOS 0x167f90 */
 extern undefined4 g_course_pending;  /**< DOS 0x210350 */
 
 /** Scanner ship pointer A (texture/AI info tested before drawing). [inf] (DOS 0x211378) */
-extern undefined4 g_player_sensor_view;  /**< DOS 0x211378 */
+extern PanelSensor *g_player_sensor_view;  /**< DOS 0x211378 */
 
 /** Scanner ship pointer B. [inf] (DOS 0x211374) */
-extern undefined4 g_target_sensor_view;  /**< DOS 0x211374 */
+extern PanelSensor *g_target_sensor_view;  /**< DOS 0x211374 */
 
 /** Default value 0x2da stored by camera_try_warp_out. [inf] (DOS 0x210354) */
 extern undefined4 g_course_warp;  /**< DOS 0x210354 */
@@ -380,7 +381,7 @@ void camera_request(CombatShip *ship, int mode, int priority)
   int ship_slot;
 
   free_slot = 0;
-  if (*(char *)(g_space_env + 0x75) == '\0') {
+  if ((char)g_space_env->delegate_on == '\0') {
     return;
   }
   if (ship == 0 || ship->destroyed != 0) {
@@ -508,7 +509,7 @@ void camera_update(void)
   if (active != (CameraShot *)(int *)0) {
     if (active->update != 0) {
       (*active->update)();
-      if (*(signed char *)(g_space_env + 0x75) != (signed char)'\0') {
+      if (g_space_env->delegate_on != (signed char)'\0') {
         if (camera_ship_in_range() != 0) {
           active->expires = 0;
           active->priority = 0;
@@ -520,7 +521,7 @@ void camera_update(void)
       camera_pick_from_stack();
     }
   } else {
-    if (*(signed char *)(g_space_env + 0x75) != (signed char)'\0') {
+    if (g_space_env->delegate_on != (signed char)'\0') {
       camera_cut_to(g_combat_state->player, 0);
     } else {
       camera_aim_at_target();
@@ -1315,25 +1316,25 @@ void camera_bind_scanner_ship(CombatShip *ship)
 
   eng = 0;
   if (g_target_sensor_view == 0) {
-    g_target_sensor_view = *(int *)(g_space_env + 0x98);
+    g_target_sensor_view = g_space_env->sensors;
   }
   if (g_player_sensor_view == 0) {
-    g_player_sensor_view = *(int *)(g_space_env + 0x98) + 0x68;
+    g_player_sensor_view = (PanelSensor *)((int)g_space_env->sensors + 0x68);
   }
-  gfx_tbl = *(int *)(g_space_env + 0xc);
-  *(undefined4 *)(g_player_sensor_view + 0x38) = (unsigned long)g_combat_state->player;
-  *(undefined4 *)(g_player_sensor_view + 0x30) = *(undefined4 *)(gfx_tbl + 0x17c);
-  *(undefined4 *)(g_player_sensor_view + 0x34) = *(undefined4 *)(gfx_tbl + 0x180);
+  gfx_tbl = (int)g_space_env->art;
+  g_player_sensor_view->units[0] = g_combat_state->player;
+  g_player_sensor_view->left_image = (void *)*(undefined4 *)(gfx_tbl + 0x17c);
+  g_player_sensor_view->right_image = (void *)*(undefined4 *)(gfx_tbl + 0x180);
   if (ship != 0 && !texture_ship_is_cloaked(ship)) {
     eng = ship->systems;
     if (g_target_sensor_view != 0 && eng != 0) {
-      *(int *)(g_target_sensor_view + 0x38) = (int)ship;
+      g_target_sensor_view->units[0] = ship;
       g_combat_state->target = ship;
       g_combat_state->player->target = ship;
       switch (ship->ship_class) {
       case SHIP_CHODAK:
-        *(undefined4 *)(g_target_sensor_view + 0x30) = *(undefined4 *)(gfx_tbl + 0x15c);
-        *(undefined4 *)(g_target_sensor_view + 0x34) = *(undefined4 *)(gfx_tbl + 0x160);
+        g_target_sensor_view->left_image = (void *)*(undefined4 *)(gfx_tbl + 0x15c);
+        g_target_sensor_view->right_image = (void *)*(undefined4 *)(gfx_tbl + 0x160);
         audio_speaker_stop(7);
         if (g_ship_explosion_active) {
           sound_cue_queue(0x41, 0);
@@ -1342,27 +1343,27 @@ void camera_bind_scanner_ship(CombatShip *ship)
         }
         break;
       case SHIP_ROMULAN:
-        *(undefined4 *)(g_target_sensor_view + 0x30) = *(undefined4 *)(gfx_tbl + 0x154);
-        *(undefined4 *)(g_target_sensor_view + 0x34) = *(undefined4 *)(gfx_tbl + 0x158);
+        g_target_sensor_view->left_image = (void *)*(undefined4 *)(gfx_tbl + 0x154);
+        g_target_sensor_view->right_image = (void *)*(undefined4 *)(gfx_tbl + 0x158);
         audio_speaker_stop(7);
         sound_cue_queue(0x45, 0);
         break;
       case SHIP_KLINGON:
       case SHIP_MOTHER:
-        *(undefined4 *)(g_target_sensor_view + 0x30) = *(undefined4 *)(gfx_tbl + 0x16c);
-        *(undefined4 *)(g_target_sensor_view + 0x34) = *(undefined4 *)(gfx_tbl + 0x170);
+        g_target_sensor_view->left_image = (void *)*(undefined4 *)(gfx_tbl + 0x16c);
+        g_target_sensor_view->right_image = (void *)*(undefined4 *)(gfx_tbl + 0x170);
         audio_speaker_stop(7);
         sound_cue_queue(0x44, 0);
         break;
       case SHIP_FERENGI:
-        *(undefined4 *)(g_target_sensor_view + 0x30) = *(undefined4 *)(gfx_tbl + 0x174);
-        *(undefined4 *)(g_target_sensor_view + 0x34) = *(undefined4 *)(gfx_tbl + 0x178);
+        g_target_sensor_view->left_image = (void *)*(undefined4 *)(gfx_tbl + 0x174);
+        g_target_sensor_view->right_image = (void *)*(undefined4 *)(gfx_tbl + 0x178);
         audio_speaker_stop(7);
         sound_cue_queue(0x42, 0);
         break;
       case SHIP_PROBE:
-        *(undefined4 *)(g_target_sensor_view + 0x30) = *(undefined4 *)(gfx_tbl + 0x164);
-        *(undefined4 *)(g_target_sensor_view + 0x34) = *(undefined4 *)(gfx_tbl + 0x168);
+        g_target_sensor_view->left_image = (void *)*(undefined4 *)(gfx_tbl + 0x164);
+        g_target_sensor_view->right_image = (void *)*(undefined4 *)(gfx_tbl + 0x168);
         audio_speaker_stop(7);
         if (g_ship_explosion_active) {
           sound_cue_queue(0x40, 0);
@@ -1371,32 +1372,32 @@ void camera_bind_scanner_ship(CombatShip *ship)
         }
         break;
       case SHIP_ENTERPRISE:
-        *(undefined4 *)(g_target_sensor_view + 0x30) = *(undefined4 *)(gfx_tbl + 0x17c);
-        *(undefined4 *)(g_target_sensor_view + 0x34) = *(undefined4 *)(gfx_tbl + 0x180);
+        g_target_sensor_view->left_image = (void *)*(undefined4 *)(gfx_tbl + 0x17c);
+        g_target_sensor_view->right_image = (void *)*(undefined4 *)(gfx_tbl + 0x180);
         audio_speaker_stop(7);
         sound_cue_queue(0x46, 0);
         break;
       case SHIP_STARBASE:
-        *(undefined4 *)(g_target_sensor_view + 0x30) = *(undefined4 *)(gfx_tbl + 400);
-        *(undefined4 *)(g_target_sensor_view + 0x34) = *(undefined4 *)(gfx_tbl + 0x194);
+        g_target_sensor_view->left_image = (void *)*(undefined4 *)(gfx_tbl + 400);
+        g_target_sensor_view->right_image = (void *)*(undefined4 *)(gfx_tbl + 0x194);
         audio_speaker_stop(7);
         sound_cue_queue(0x46, 0);
         break;
       case SHIP_GARIDIAN:
-        *(undefined4 *)(g_target_sensor_view + 0x30) = *(undefined4 *)(gfx_tbl + 0x154);
-        *(undefined4 *)(g_target_sensor_view + 0x34) = *(undefined4 *)(gfx_tbl + 0x158);
+        g_target_sensor_view->left_image = (void *)*(undefined4 *)(gfx_tbl + 0x154);
+        g_target_sensor_view->right_image = (void *)*(undefined4 *)(gfx_tbl + 0x158);
         audio_speaker_stop(7);
         sound_cue_queue(0x43, 0);
         break;
       case SHIP_SHUTTLE:
-        *(undefined4 *)(g_target_sensor_view + 0x30) = *(undefined4 *)(gfx_tbl + 0x188);
-        *(undefined4 *)(g_target_sensor_view + 0x34) = *(undefined4 *)(gfx_tbl + 0x18c);
+        g_target_sensor_view->left_image = (void *)*(undefined4 *)(gfx_tbl + 0x188);
+        g_target_sensor_view->right_image = (void *)*(undefined4 *)(gfx_tbl + 0x18c);
         audio_speaker_stop(7);
         sound_cue_queue(0x46, 0);
         break;
       default:
-        *(undefined4 *)(g_target_sensor_view + 0x30) = 0;
-        *(undefined4 *)(g_target_sensor_view + 0x34) = 0;
+        g_target_sensor_view->left_image = 0;
+        g_target_sensor_view->right_image = 0;
         audio_speaker_stop(7);
         sound_cue_queue(0x46, 0);
         break;
@@ -1555,14 +1556,14 @@ void camera_clear_scanner_ships(void)
 
 {
   if (g_target_sensor_view != 0) {
-    *(undefined4 *)(g_target_sensor_view + 0x38) = 0;
-    *(undefined4 *)(g_target_sensor_view + 0x30) = 0;
-    *(undefined4 *)(g_target_sensor_view + 0x34) = 0;
+    g_target_sensor_view->units[0] = 0;
+    g_target_sensor_view->left_image = 0;
+    g_target_sensor_view->right_image = 0;
   }
   if (g_player_sensor_view != 0) {
-    *(undefined4 *)(g_player_sensor_view + 0x38) = 0;
-    *(undefined4 *)(g_player_sensor_view + 0x30) = 0;
-    *(undefined4 *)(g_player_sensor_view + 0x34) = 0;
+    g_player_sensor_view->units[0] = 0;
+    g_player_sensor_view->left_image = 0;
+    g_player_sensor_view->right_image = 0;
   }
   g_target_sensor_view = 0;
   g_player_sensor_view = 0;

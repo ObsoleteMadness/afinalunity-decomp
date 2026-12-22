@@ -165,20 +165,9 @@ struct Vec3 { float v[3]; };
 extern Vec3 g_axis_a;   /**< DOS 0x167768: (256, 0, 0), the x axis for weapons_matrix_to_angles */
 extern Vec3 g_axis_b;   /**< DOS 0x167774: (0, 0, 256), the z axis */
 
-/** A space-panel item (0x14 bytes); +0x10 is its label text. */
-struct PanelItem {
-  char pad[0x10];
-  char *text;
-};
 
 
 
-/** The combat panel's items and gauges, in the space environment. */
-struct GaugePanel {
-  char pad[0x84];
-  PanelItem *items;      /**< +0x84 */
-  StatusGauge *gauges;   /**< +0x88 */
-};
 
 
 /** One background star (12 bytes): colour and its position on the 1920 x 1920 sky (wrapped to +-960). */
@@ -575,7 +564,7 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
         if (shots <= 0) {
           if (ship->ship_class == SHIP_ENTERPRISE) {
             if (SPACE_LAUNCHERS[6].selected == 0 && SPACE_LAUNCHERS[7].selected == 0) {
-              if (!*(byte *)((*(undefined4 *)&g_space_env) + 0x75)) {
+              if (!g_space_env->delegate_on) {
                 sound_cue_play(0x20,0);
               }
             }
@@ -584,7 +573,7 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
         else {
           if (vec_distance(ship->position,ship->target->position) < 1000.0f) {
             if (ship->ship_class == SHIP_ENTERPRISE) {
-              if (!*(byte *)((*(undefined4 *)&g_space_env) + 0x75)) {
+              if (!g_space_env->delegate_on) {
                 sound_cue_play(0x27,0);
               }
             }
@@ -919,15 +908,15 @@ void weapons_ship_hardpoint(CombatShip *ship, float *out, int index)
  *  (current / maximum * 10), with the previous value equal so it is not redrawn as a change.
  *  @note DOS VA 0x86f39 [asm].
  *  @note DOS VA 0x86f39, 115 bytes. */
-void weapons_gauge_init_tenths(StatusGauge *gauge, int unit)
+void weapons_gauge_init_tenths(Gauge *gauge, int unit)
 {
   EngineeringUnit *units;
-  StatusGauge *unused;
+  Gauge *unused;
 
   units = g_player_ship->units;
   unused = units->power_gauge;
-  gauge->value = (float)units[unit].power / units[unit].max_power * 10.0;
-  gauge->shown_value = gauge->value;
+  gauge->marker = (float)units[unit].power / units[unit].max_power * 10.0;
+  gauge->value = gauge->marker;
   gauge->unit = (EngineeringUnit *)units[unit].name;
 }
 
@@ -940,31 +929,31 @@ extern char g_torpedo_gauge_text[];    /**< DOS 0x210e58: number text for the to
  *  @note DOS VA 0x86fac [asm]. */
 void weapons_torpedo_gauges_update(int init)
 {
-  StatusGauge *gauge;
+  Gauge *gauge;
   EngineeringUnit *unit;
 
   if (init != 1) {
-    g_space_env->gauges[6].value = g_space_env->gauges[6].unit->power;
-    g_space_env->gauges[7].value = g_space_env->gauges[7].unit->power;
+    g_space_env->gauges[6].marker = g_space_env->gauges[6].unit->power;
+    g_space_env->gauges[7].marker = g_space_env->gauges[7].unit->power;
   }
   else {
     gauge = &g_space_env->gauges[6];
     unit = gauge->unit;
-    gauge->value = unit->power;
+    gauge->marker = unit->power;
     if (unit->power != g_torpedo_gauge_level[0])
       gauge_draw(gauge);
     g_torpedo_gauge_level[0] = unit->power;
-    crt_sprintf(g_torpedo_gauge_text, "%d", gauge->shown_value);
+    crt_sprintf(g_torpedo_gauge_text, "%d", gauge->value);
     cpputils_fill_rect(0x10c, 0x164, 0x122, 0x178, 0);
     screen_mark_dirty(0x10c, 0x164, 0x122, 0x178);
     awayteam_draw_panel_text(0x10c, 0x164, g_torpedo_gauge_text);
     gauge = &g_space_env->gauges[7];
     unit = gauge->unit;
-    gauge->value = unit->power;
+    gauge->marker = unit->power;
     if (unit->power != g_torpedo_gauge_level[1])
       gauge_draw(gauge);
     g_torpedo_gauge_level[1] = unit->power;
-    crt_sprintf(g_torpedo_gauge_text, "%d", gauge->shown_value);
+    crt_sprintf(g_torpedo_gauge_text, "%d", gauge->value);
     cpputils_fill_rect(0x10c, 0x19e, 0x122, 0x1b2, 0);
     screen_mark_dirty(0x10c, 0x19e, 0x122, 0x1b2);
     awayteam_draw_panel_text(0x10c, 0x19e, g_torpedo_gauge_text);
@@ -1054,7 +1043,7 @@ bool weapons_launcher_can_fire(CombatShip *ship, int launcher)
   int side;
 
   if (ship->ship_class == SHIP_ENTERPRISE)
-    return *(int *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + launcher * 0x40 + 0x3c) == 0;
+    return (int)g_space_env->animations[launcher].frame == 0;
   if (ship->target == 0)
     return false;
   switch (texture_ship_side_of_point(ship, ship->target->position)) {
@@ -1116,13 +1105,13 @@ void weapons_fire_phasers(CombatShip *ship)
     if (ship->ship_class == SHIP_STARBASE) {
       scanner_add_message(ship->slot,"Engaging auto-defenses.");
     }
-    if (*(char *)((*(undefined4 *)&g_space_env) + 0x75) != '\0' && (g_alert_level != 4 || g_weapons_armed == 0)) {
+    if ((char)g_space_env->delegate_on != '\0' && (g_alert_level != 4 || g_weapons_armed == 0)) {
       g_weapons_armed = 1;
       anim_set_weapons(g_weapons_armed);
       anim_sliders_full();
-      panel = *(int *)(*(int *)((*(undefined4 *)&g_space_env) + 0x28) + 0xe3c);
+      panel = (int)g_space_env->panels[1].items[43].widget;
       *(int *)(panel + 4) = 100;
-      panel = *(int *)(*(int *)((*(undefined4 *)&g_space_env) + 0x28) + 0xe90);
+      panel = (int)g_space_env->panels[1].items[44].widget;
       *(int *)(panel + 4) = 100;
       if (g_alert_level != 4) {
         fx_set_alert_level_quiet(4);
@@ -1147,13 +1136,13 @@ void weapons_fire_phasers(CombatShip *ship)
   }
   for (i = 0; i < ship->beam_count; i++) {
     if (by_player != 0) {
-      panel = *(int *)((*(undefined4 *)&g_space_env) + 0x88) + i * 0x30;
+      panel = (int)&g_space_env->gauges[i].marker;
     }
     launcher = &ship->beams[i];
     if (launcher->active == 0) {
       launcher->start_time = g_game_clock;
       if (launcher->drain != 0) {
-        if (launcher->drain->value > 0 && launcher->drain->shown_value > 0 && weapons_launcher_can_fire(ship,i)) {
+        if (launcher->drain->marker > 0 && launcher->drain->value > 0 && weapons_launcher_can_fire(ship,i)) {
           launcher->active = 1;
         }
       }
@@ -1278,7 +1267,7 @@ void weapons_beams_update(CombatShip *ship)
       beam = &ship->beams[i];
       if (beam->active != 0) {
         if (beam->drain != 0)
-          beam->drain->shown_value = beam->restore;
+          beam->drain->value = beam->restore;
         beam->start_time = 0;
         beam->end_time = 0;
         beam->active = 0;
@@ -1297,18 +1286,18 @@ void weapons_beams_update(CombatShip *ship)
 
           drain = (int)(g_game_clock - beam->start_time) * 0.057214;
           drain = drain > 1 ? drain : 1;
+          beam->drain->marker -= drain;
           beam->drain->value -= drain;
-          beam->drain->shown_value -= drain;
-          if (beam->drain->shown_value < 0)
-            beam->drain->shown_value = 0;
           if (beam->drain->value < 0)
             beam->drain->value = 0;
+          if (beam->drain->marker < 0)
+            beam->drain->marker = 0;
           if (beam->drain->unit->power > 0)
-            beam->drain->unit->power = beam->drain->unit->max_power * (beam->drain->value / 100.0);
+            beam->drain->unit->power = beam->drain->unit->max_power * (beam->drain->marker / 100.0);
           else
             beam->drain->unit->power = 0;
-          if (beam->drain->value == 0 || beam->drain->shown_value == 0 || ((char)beam->timed != (char)0 && beam->end_time < (int)g_game_clock)) {
-            beam->drain->shown_value = beam->restore;
+          if (beam->drain->marker == 0 || beam->drain->value == 0 || ((char)beam->timed != (char)0 && beam->end_time < (int)g_game_clock)) {
+            beam->drain->value = beam->restore;
             beam->start_time = 0;
             beam->end_time = 0;
             beam->active = 0;
@@ -1598,13 +1587,13 @@ void weapons_free_phasers(CombatShip *ship,int keep_model)
 /** As weapons_gauge_init_tenths, with the level as a percentage (current / maximum * 100).
  *  @note DOS VA 0x888b2 [asm].
  *  @note DOS VA 0x888b2, 103 bytes. */
-void weapons_gauge_init_percent(StatusGauge *gauge, int unit)
+void weapons_gauge_init_percent(Gauge *gauge, int unit)
 {
   EngineeringUnit *units;
 
   units = g_player_ship->units;
-  gauge->value = (float)units[unit].power / units[unit].max_power * 100.0;
-  gauge->shown_value = gauge->value;
+  gauge->marker = (float)units[unit].power / units[unit].max_power * 100.0;
+  gauge->value = gauge->marker;
   gauge->unit = (EngineeringUnit *)units[unit].name;
 }
 
@@ -1620,7 +1609,7 @@ void weapons_shield_gauges_update(int init)
 {
   unsigned i;
   char * text;
-  StatusGauge *gauge;
+  Gauge *gauge;
   EngineeringUnit *unit;
 
   if (init != 0) {
@@ -1628,23 +1617,23 @@ void weapons_shield_gauges_update(int init)
       gauge = &g_space_env->gauges[i];
       unit = gauge->unit;
       g_shield_gauge_unit_level[i] = gauge->unit->power;
-      gauge->value = (float)unit->power / unit->max_power * 100.0;
-      g_shield_gauge_value[i] = gauge->value;
-      text = (*(GaugePanel * *)&g_space_env)->items[i + 10].text;
-      crt_sprintf(text, "%3d %%", gauge->value);
+      gauge->marker = (float)unit->power / unit->max_power * 100.0;
+      g_shield_gauge_value[i] = gauge->marker;
+      text = g_space_env->labels[i + 10].text;
+      crt_sprintf(text, "%3d %%", gauge->marker);
     }
   }
   else {
     for (i = 0; i < 6; i++) {
       gauge = &g_space_env->gauges[i];
       unit = gauge->unit;
-      if (unit->power != g_shield_gauge_unit_level[i] || gauge->value != g_shield_gauge_value[i]) {
-        gauge->value = (float)unit->power / unit->max_power * 100.0;
+      if (unit->power != g_shield_gauge_unit_level[i] || gauge->marker != g_shield_gauge_value[i]) {
+        gauge->marker = (float)unit->power / unit->max_power * 100.0;
         g_shield_gauge_unit_level[i] = unit->power;
-        g_shield_gauge_value[i] = gauge->value;
-        text = (*(GaugePanel * *)&g_space_env)->items[i + 10].text;
-        crt_sprintf(text, "%3d %%", gauge->value);
-        label_draw(&(*(GaugePanel * *)&g_space_env)->items[i + 10]);
+        g_shield_gauge_value[i] = gauge->marker;
+        text = g_space_env->labels[i + 10].text;
+        crt_sprintf(text, "%3d %%", gauge->marker);
+        label_draw(&g_space_env->labels[i + 10]);
         gauge_draw(gauge);
       }
     }

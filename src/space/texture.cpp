@@ -46,12 +46,13 @@ extern TacticalGridLine g_tactical_grid[];
 extern FlightVec3 g_grid_previous_position;
 extern "C" {
 #include "../3d/lib3d.h"
+#include "space_env.h"
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
 extern undefined4 g_screen_width;  /**< DOS 0x105340 */
 
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
-extern undefined4 g_space_env;  /**< DOS 0x1896a4 */
+extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
 
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
 extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
@@ -909,7 +910,7 @@ void texture_grid_zoom_out(void)
   int i;
 
   if (g_grid_view.detail > 4) {
-    if (*(char *)(g_space_env + 0x74) != (char)0) {
+    if ((char)g_space_env->full_view != (char)0) {
       texture_draw_tactical_grid(g_combat_state->ships, g_combat_state->ship_count);
       texture_grid_erase_ships(g_combat_state->ships, g_combat_state->ship_count);
     }
@@ -947,7 +948,7 @@ void texture_grid_zoom_in(void)
   int i;
 
   if (g_grid_view.detail < 0x40) {
-    if (*(char *)(g_space_env + 0x74) != (char)0) {
+    if ((char)g_space_env->full_view != (char)0) {
       texture_draw_tactical_grid(g_combat_state->ships, g_combat_state->ship_count);
       texture_grid_erase_ships(g_combat_state->ships, g_combat_state->ship_count);
     }
@@ -984,7 +985,7 @@ void texture_grid_erase_ship(CombatShip *ship)
   icon_sz = g_tex_ship_list;
   half_sz = (int)g_tex_ship_list >> 1;
   if ((signed char)ship->marker_visible != (signed char)'\0') {
-    if ((signed char)ship->marker_drawn != (signed char)'\0' && *(byte *)(g_space_env + 0x74) == 1 && g_ui_mode == 7) {
+    if ((signed char)ship->marker_drawn != (signed char)'\0' && (unsigned char)g_space_env->full_view == 1 && g_ui_mode == 7) {
       screen_draw_vline(ship->marker_x, ship->marker_y + g_tex_ship_list, ship->marker_ground_y, 0x82);
       cpputils_fill_rect(ship->marker_x - g_tex_ship_list, ship->marker_y - g_tex_ship_list, ship->marker_x + g_tex_ship_list, ship->marker_y + g_tex_ship_list, 0x82);
     }
@@ -1327,7 +1328,7 @@ void texture_avoid_collision(CombatShip *ship)
     frame.player_ship = 1;
   }
   if ((!frame.player_ship || (frame.player_ship && ship->autopilot)) ||
-      (frame.player_ship && *(byte *)(g_space_env + 0x75))) {
+      (frame.player_ship && g_space_env->delegate_on)) {
     frame.automatic_steering = 1;
   }
 
@@ -2214,18 +2215,18 @@ void space_flight_keys(FlightControlState *controls)
     controls->last_roll_tick = g_game_clock;
   }
   if (manual_input && ((signed char)g_combat_state->player->autopilot != (signed char)'\0')) {
-    int engage_panel = *(int *)(g_space_env + 0x90);
+    int engage_panel = (int)g_space_env->toggles;
 
     exit_engage_command(0);
-    if (*(signed char *)(g_space_env + 0x75) != (signed char)'\0') {
+    if (g_space_env->delegate_on != (signed char)'\0') {
       mech_toggle_tactical_delegate(0);
     }
     if ((g_space_init_mode == 3) && (g_ui_mode == 7)) {
       mech_space_toggle_button(engage_panel);
     }
     else {
-      *(undefined4 *)(engage_panel + 0x60) = *(undefined4 *)(*(int *)(g_space_env + 0xc) + 0x3c);
-      *(undefined4 *)(engage_panel + 100) = *(undefined4 *)(*(int *)(g_space_env + 0xc) + 0x38);
+      *(undefined4 *)(engage_panel + 0x60) = (int)g_space_env->art[15];
+      *(undefined4 *)(engage_panel + 100) = (int)g_space_env->art[14];
     }
     if ((signed char)g_combat_state->player->autopilot == (signed char)'\0') {
       sound_cue_play(0xb,0);

@@ -16,6 +16,8 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+#include "panel.h"
+#include "space_env.h"
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
 extern undefined4 g_screen_width;  /**< DOS 0x105340 */
@@ -24,7 +26,7 @@ extern undefined4 g_screen_width;  /**< DOS 0x105340 */
 extern undefined4 g_screen_height;  /**< DOS 0x105344 */
 
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
-extern undefined4 g_space_env;  /**< DOS 0x1896a4 */
+extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
 
 /** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
 extern undefined1 g_space_redraw;  /**< DOS 0x210e04 */
@@ -216,7 +218,7 @@ void menu_draw_target_arrow(void)
         draw_y = (draw_y > -half_h) ? draw_y : -half_h;
         draw_x += (int)(g_view_left + g_view_right) >> 1;
         draw_y += (int)(g_view_top + g_view_bottom) >> 1;
-        screen_draw_image_clipped(draw_x, draw_y, *(undefined4 *)(*(int *)(g_space_env + 0xc) + sprite_id * 4));
+        screen_draw_image_clipped(draw_x, draw_y, *(undefined4 *)((int)g_space_env->art + sprite_id * 4));
       }
     }
   }
@@ -340,13 +342,6 @@ void menu_heading_close(int button)
   return;
 }
 
-/** A heading of the pop-up menu, or one of its buttons (0x10 bytes). */
-struct MenuHeading {
-  int kind;                        /**< +0x00 1 button, 2 heading */
-  int open;                        /**< +0x04 its buttons are shown */
-  int item;                        /**< +0x08 what it stands for: the operands of the tactics action that added it */
-  Menu *buttons;                   /**< +0x0c list of its buttons */
-};
 #define g_open_heading (*(MenuHeading **)&g_combat_menu)
 
 /** @brief Appends a new button item to the currently active menu heading.
@@ -490,7 +485,7 @@ void menu_draw_list(void)
   btn_data = 0;
   heading_data = 0;
   for (idx = 0; idx < 7; idx++) {
-    slot = *(int *)((char *)((idx + 0x1e) * 0x54) + *(int *)(g_space_env + 0x58) + 0x20);
+    slot = (int)g_space_env->panels[4].items[(idx + 0x1e)].widget;
     list_node = (int *)lists_nth(g_menu_list, idx + g_menu_scroll);
     if (list_node != 0 && slot != 0) {
       item = (uint *)*list_node;
@@ -501,12 +496,12 @@ void menu_draw_list(void)
           text_ptr = heading_data + 0x10;
           *(undefined4 *)(slot + 0x48) = 0;
           if (item[1] != 0) {
-            *(undefined4 *)(slot + 0x38) = *(undefined4 *)(*(int *)(g_space_env + 0xc) + 0x1b0);
-            *(undefined4 *)(slot + 0x3c) = *(undefined4 *)(*(int *)(g_space_env + 0xc) + 0x1ac);
+            *(undefined4 *)(slot + 0x38) = (int)g_space_env->art[108];
+            *(undefined4 *)(slot + 0x3c) = (int)g_space_env->art[107];
           }
           else {
-            *(undefined4 *)(slot + 0x38) = *(undefined4 *)(*(int *)(g_space_env + 0xc) + 0x1b8);
-            *(undefined4 *)(slot + 0x3c) = *(undefined4 *)(*(int *)(g_space_env + 0xc) + 0x1b4);
+            *(undefined4 *)(slot + 0x38) = (int)g_space_env->art[110];
+            *(undefined4 *)(slot + 0x3c) = (int)g_space_env->art[109];
           }
           *(undefined4 *)(slot + 0x44) = 0xffffffff;
           break;
@@ -515,8 +510,8 @@ void menu_draw_list(void)
           text_len = *(int *)(btn_data + 0xc);
           text_ptr = btn_data + 0x10;
           *(undefined4 *)(slot + 0x48) = 1;
-          *(undefined4 *)(slot + 0x38) = *(undefined4 *)(*(int *)(g_space_env + 0xc) + 0x1c0);
-          *(undefined4 *)(slot + 0x3c) = *(undefined4 *)(*(int *)(g_space_env + 0xc) + 0x1bc);
+          *(undefined4 *)(slot + 0x38) = (int)g_space_env->art[112];
+          *(undefined4 *)(slot + 0x3c) = (int)g_space_env->art[111];
           *(uint *)(slot + 0x44) = idx;
           break;
         default:
@@ -528,15 +523,15 @@ void menu_draw_list(void)
         *(uint **)(slot + 0x40) = item;
       }
       else {
-        *(undefined4 *)(slot + 0x38) = *(undefined4 *)(*(int *)(g_space_env + 0xc) + 0x1c0);
-        *(undefined4 *)(slot + 0x3c) = *(undefined4 *)(*(int *)(g_space_env + 0xc) + 0x1bc);
+        *(undefined4 *)(slot + 0x38) = (int)g_space_env->art[112];
+        *(undefined4 *)(slot + 0x3c) = (int)g_space_env->art[111];
         *(undefined4 *)(slot + 0x4c) = 0;
         *(undefined4 *)(slot + 0x40) = 0;
       }
     }
     else if (slot != 0) {
-      *(undefined4 *)(slot + 0x38) = *(undefined4 *)(*(int *)(g_space_env + 0xc) + 0x1c0);
-      *(undefined4 *)(slot + 0x3c) = *(undefined4 *)(*(int *)(g_space_env + 0xc) + 0x1bc);
+      *(undefined4 *)(slot + 0x38) = (int)g_space_env->art[112];
+      *(undefined4 *)(slot + 0x3c) = (int)g_space_env->art[111];
       *(undefined4 *)(slot + 0x4c) = 0;
       *(undefined4 *)(slot + 0x40) = 0;
     }
@@ -570,7 +565,7 @@ void exit_engage_command(undefined4 cmd)
   case 0:
     if (g_menu_engage_pending != 0)
       break;
-    engage_button = *(int *)((char *)(*(int *)((char *)g_space_env + 0x58)) + 0xcec);
+    engage_button = (int)g_space_env->panels[4].items[39].widget;
     if (g_space_init_mode == 4 && g_ui_mode == 7) {
       screen_draw_image_clipped((*(int *)((char *)engage_button + 0x18) >> 1) + *(int *)((char *)engage_button + 8), (*(int *)((char *)engage_button + 0x1c) >> 1) + *(int *)((char *)engage_button + 0xc), *(int *)((char *)engage_button + 0x38));
       screen_mark_dirty(*(int *)((char *)engage_button + 8), *(int *)((char *)engage_button + 0xc) + -1, *(int *)((char *)engage_button + 0x10), *(int *)((char *)engage_button + 0x14));
@@ -589,7 +584,7 @@ void exit_engage_command(undefined4 cmd)
   case 1:
     if (g_menu_engage_pending != 0)
       break;
-    engage_button = *(int *)((*(int *)((char *)g_space_env + 0x58)) + 0xcec);
+    engage_button = (int)g_space_env->panels[4].items[39].widget;
     if (g_space_init_mode == 4 && g_ui_mode == 7) {
       screen_draw_image_clipped((*(int *)(engage_button + 0x18) >> 1) + *(int *)(engage_button + 8), (*(int *)(engage_button + 0x1c) >> 1) + *(int *)(engage_button + 0xc), *(int *)(engage_button + 0x3c));
       screen_mark_dirty(*(int *)(engage_button + 8), *(int *)(engage_button + 0xc) + -1, *(int *)(engage_button + 0x10), *(int *)(engage_button + 0x14));
@@ -618,18 +613,7 @@ void exit_engage_command(undefined4 cmd)
   }
 }
 
-struct SpaceMenuSlot {
-  char pad_00[0x20];
-  int button;
-  char pad_24[0x30];
-};
 
-/** One button of a space panel (0x54 bytes). */
-struct MenuButtonSlot {
-  char reserved_00[0x20];
-  int control;                      /* +0x20: the on-screen control */
-  char reserved_24[0x30];
-};
 /** @brief Clears the seven space menu button slots and frees the menu lists.
  *  @note [asm] DOS VA 0x977aa, 301 bytes. */
 void exit_reset(void)
@@ -640,7 +624,7 @@ void exit_reset(void)
   unsigned i;
 
   for (i = 0; i < 7; i++) {
-    button = (*(MenuButtonSlot **)(g_space_env + 0x58))[i + 0x1e].control;
+    button = (int)g_space_env->panels[4].items[i + 0x1e].widget;
     *(int *)(button + 4) = 0;
     *(int *)(button + 0x44) = 0xffffffff;
     *((char *)button + 1) = 0;

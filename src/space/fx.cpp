@@ -22,9 +22,10 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+#include "space_env.h"
 extern void *g_frame_buffer;  /**< DOS 0x10534c */
 extern char *g_text_boom_spr;  /**< DOS 0x165874 */
-extern undefined4 g_space_env;  /**< DOS 0x1896a4 */
+extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
 
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
 extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
@@ -252,7 +253,7 @@ void fx_set_alert_level(int level)
   int i;
   signed char file_name [16];
   int powers;
-  int unit;
+  EngineeringUnit *unit;
   signed char digits [4];
   
   if (level >= 0 && level <= 4) {
@@ -273,9 +274,9 @@ void fx_set_alert_level(int level)
         powers = *(int *)(&g_fx_texture_table + level * 4);
       }
       for (i = 0; i < (int)g_player_ship->unit_count; i++) {
-        unit = (int)&g_player_ship->units[i];
-        *(undefined4 *)(unit + 0x98) = *(undefined4 *)(i * 4 + powers);
-        *(undefined4 *)(unit + 0x90) = *(undefined4 *)(i * 4 + powers);
+        unit = &g_player_ship->units[i];
+        unit->requested_power = *(undefined4 *)(i * 4 + powers);
+        unit->power_limit = *(undefined4 *)(i * 4 + powers);
       }
       switch(level) {
       case 0:
@@ -297,8 +298,8 @@ void fx_set_alert_level(int level)
       }
       if (level < 4) {
         g_shields_raised = 0;
-        if (*(*(int **)&g_space_env) == 0) {
-          shield_button = *(int *)((*(int **)&g_space_env)[0x12] + 0xa4c);
+        if (g_space_env->open == 0) {
+          shield_button = (int)g_space_env->panels[3].items[31].widget;
           *(undefined1 *)(shield_button + 1) = 0;
           if ((g_space_init_mode == 3) && (g_ui_mode == 7)) {
             panel_button_draw(shield_button);
@@ -306,12 +307,12 @@ void fx_set_alert_level(int level)
               }
       }
     }
-    if (*(*(int **)&g_space_env) == 0) {
+    if (g_space_env->open == 0) {
       for (i = 0; i < 5; i++) {
-        light = *(undefined1 **)((i + 0x23) * 0x54 + (*(int **)&g_space_env)[0x12] + 0x20);
+        light = (unsigned char *)g_space_env->panels[3].items[(i + 0x23)].widget;
         *light = 0;
       }
-      light = *(undefined1 **)((level + 0x23) * 0x54 + (*(int **)&g_space_env)[0x12] + 0x20);
+      light = (unsigned char *)g_space_env->panels[3].items[(level + 0x23)].widget;
       *light = 1;
       if ((g_space_init_mode == 3) && (g_ui_mode == 7)) {
         color_box_draw(light);
@@ -332,7 +333,7 @@ void fx_set_alert_level_quiet(int level)
   int i;
   signed char file_name [16];
   int powers;
-  int unit;
+  EngineeringUnit *unit;
   signed char digits [4];
   
   if (level >= 0 && level <= 4) {
@@ -351,19 +352,19 @@ void fx_set_alert_level_quiet(int level)
       powers = *(int *)(&g_fx_texture_table + level * 4);
     }
     for (i = 0; i < (int)g_player_ship->unit_count; i++) {
-      unit = (int)&g_player_ship->units[i];
-      *(undefined4 *)(unit + 0x98) = *(undefined4 *)(i * 4 + powers);
-      *(undefined4 *)(unit + 0x90) = *(undefined4 *)(i * 4 + powers);
+      unit = &g_player_ship->units[i];
+      unit->requested_power = *(undefined4 *)(i * 4 + powers);
+      unit->power_limit = *(undefined4 *)(i * 4 + powers);
     }
     if ((level == 4) && (!g_shields_raised)) {
       fx_raise_shields_full();
     }
-    if (*(*(int **)&g_space_env) == 0) {
+    if (g_space_env->open == 0) {
       for (i = 0; i < 5; i++) {
-        light = *(undefined1 **)((i + 0x23) * 0x54 + (*(int **)&g_space_env)[0x12] + 0x20);
+        light = (unsigned char *)g_space_env->panels[3].items[(i + 0x23)].widget;
         *light = 0;
       }
-      light = *(undefined1 **)((level + 0x23) * 0x54 + (*(int **)&g_space_env)[0x12] + 0x20);
+      light = (unsigned char *)g_space_env->panels[3].items[(level + 0x23)].widget;
       *light = 1;
       if ((g_space_init_mode == 3) && (g_ui_mode == 7)) {
         color_box_draw(light);
@@ -393,12 +394,12 @@ void fx_raise_shields_full(void)
 {
   SHIPUNIT *ship;
   int btn;
-  int unit;
+  EngineeringUnit *unit;
   int idx;
 
   ship = g_player_ship;
-  if ((*(int **)&g_space_env) != 0 && *(*(int **)&g_space_env) == 0) {
-    btn = *(int *)((*(int **)&g_space_env)[0x12] + 0xa4c);
+  if (g_space_env != 0 && g_space_env->open == 0) {
+    btn = (int)g_space_env->panels[3].items[31].widget;
     *(undefined1 *)(btn + 1) = 1;
     if (g_space_init_mode == 3 && g_ui_mode == 7) {
       panel_button_draw(btn);
@@ -408,17 +409,17 @@ void fx_raise_shields_full(void)
     }
   }
   for (idx = 0; idx < (int)ship->unit_count; idx++) {
-    unit = (int)&ship->units[idx];
-    if (*(int *)(unit + 0x20) == 7) {
-      if (*(int *)(unit + 0x60) == 0) {
+    unit = &ship->units[idx];
+    if (unit->type == 7) {
+      if (unit->damage == 0) {
         if ((byte)g_shields_raised_full == 0) {
-          *(undefined4 *)(unit + 0x30) = *(undefined4 *)(unit + 0x38);
+          unit->power = unit->max_power;
         }
-        *(undefined4 *)(unit + 0x34) = *(undefined4 *)(unit + 0x38);
-        *(undefined4 *)(unit + 0x98) = *(undefined4 *)(unit + 0x38);
-        *(undefined4 *)(unit + 0x90) = 0;
-        if (*(int *)(unit + 0x88) != 0) {
-          **(undefined4 **)(unit + 0x88) = 100;
+        unit->power_setting = unit->max_power;
+        unit->requested_power = unit->max_power;
+        unit->power_limit = 0;
+        if (unit->power_gauge != 0) {
+          unit->power_gauge->marker = 100;
         }
       }
     }
@@ -1062,8 +1063,8 @@ update_effect:
       }
       if (g_combat_state->ship_count == 1) {
         g_combat_state->target = 0;
-        *(undefined4 *)(*(int *)(g_space_env + 0x98) + 0x30) = 0;
-        *(undefined4 *)(*(int *)(g_space_env + 0x98) + 0x34) = 0;
+        g_space_env->sensors->left_image = 0;
+        g_space_env->sensors->right_image = 0;
         g_space_redraw = 1;
       }
       switch (effect->ship->ship_class) {
@@ -1202,20 +1203,20 @@ void fx_set_cloak_level(CombatShip *ship, undefined4 cloak_level)
 void fx_cloak_expire(CombatShip *ship)
 {
   SHIPUNIT *eng;
-  int unit;
+  EngineeringUnit *unit;
   uint idx;
 
   if (ship->countdown_tick <= (int)g_game_clock) {
     fx_decloak_begin(ship);
     eng = ship->systems;
     for (idx = 0; idx < eng->unit_count; idx++) {
-      unit = (int)&eng->units[idx];
-      if (*(int *)(unit + 0x20) == 7) {
+      unit = &eng->units[idx];
+      if (unit->type == 7) {
         do {
-          *(uint *)(unit + 0x30) = util_random_below(0x14);
+          unit->power = util_random_below(0x14);
           ++idx;
-          unit = (int)&eng->units[idx];
-        } while (*(int *)(unit + 0x20) == 7);
+          unit = &eng->units[idx];
+        } while (unit->type == 7);
         return;
       }
     }
@@ -1256,9 +1257,9 @@ void fx_update_self_destruct(void)
     for (idx = 0; idx < 8; idx++) {
       digits[idx] -= '0';
       if (digits[idx] >= 0 && digits[idx] <= 9) {
-        screen_draw_image_clipped(idx * 0xe + 0x96, 0x1b7, *(undefined4 *)(*(int *)(g_space_env + 0xc) + digits[idx] * 4 + 0x1cc));
+        screen_draw_image_clipped(idx * 0xe + 0x96, 0x1b7, *(undefined4 *)((int)g_space_env->art + digits[idx] * 4 + 0x1cc));
       } else {
-        screen_draw_image_clipped(idx * 0xe + 0x96, 0x1b7, *(undefined4 *)(*(int *)(g_space_env + 0xc) + 0x200));
+        screen_draw_image_clipped(idx * 0xe + 0x96, 0x1b7, (int)g_space_env->art[128]);
       }
     }
     screen_mark_dirty(0x91, 0x1aa, 0xff, 0x1be);

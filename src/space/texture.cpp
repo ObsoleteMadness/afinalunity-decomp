@@ -224,9 +224,9 @@ void texture_890af(void);
 
 int runtime_b1809(...);
 int runtime_b2860(...);
-int runtime_b80bc(...);
+int runtime_b80bc(float a, float b);
 int runtime_b8190(...);
-int runtime_b81ec(...);
+float runtime_b81ec(float *a, float *b);
 int runtime_b8228(...);
 int runtime_b82c0(...);
 int runtime_b83b8(...);
@@ -249,13 +249,22 @@ void texture_update_ship_motion(int ship_address, undefined4 scaled_steering);
  *  @note DOS VA 0x88bfa [asm]; weapons.cpp calls it. */
 int texture_hit_chance(int ship)
 {
-  float distance = vec_distance((float *)(ship + 0x12c), (float *)(*(int *)(ship + 0x548) + 0x12c));
-  float radius = *(float *)(*(int *)(ship + 0x548) + 0x2c);
-  float speed = *(float *)(*(int *)(ship + 0x548) + 0x194) / 1000.0;
-  float size_factor = radius / 2460.0 * 0.3 + 0.7;
-  float range_factor = (11255.0 - distance) / 11255.0 * 0.1 + 0.9;
-  float speed_abs = TEXTURE_FABS(speed);
-  return TEXTURE_FABS(1 - speed_abs * TEXTURE_FABS(1 - size_factor * range_factor)) * 100.0;
+  int result;
+  float speed_abs;
+  float range_factor;
+  float size_factor;
+  float speed;
+  float radius;
+  float distance;
+
+  distance = vec_distance((float *)(ship + 0x12c), (float *)(*(int *)(ship + 0x548) + 0x12c));
+  radius = *(float *)(*(int *)(ship + 0x548) + 0x2c);
+  speed = *(float *)(*(int *)(ship + 0x548) + 0x194) / 1000.0;
+  size_factor = radius / 2460.0 * 0.3 + 0.7;
+  range_factor = (11255.0 - distance) / 11255.0 * 0.1 + 0.9;
+  speed_abs = TEXTURE_FABS(speed);
+  result = TEXTURE_FABS(1 - speed_abs * TEXTURE_FABS(1 - size_factor * range_factor)) * 100.0;
+  return result;
 }
 
 undefined4 * texture_88da0(char *param_1)
@@ -329,162 +338,163 @@ void texture_88f50(int param_1)
   return;
 }
 
-int texture_88fa4(int param_1,undefined4 param_2)
-
+/** @brief Searches a 3D mesh's material table (0x24-byte entries) for the named texture slot.
+ *  @note [asm] DOS VA 0x88fa4, 100 bytes. */
+struct MaterialSlot {
+  undefined4 field_0x0;
+  undefined4 field_0x4;
+  undefined4 field_0x8;
+  undefined4 tex;
+  char name[0x14];
+};
+int texture_88fa4(int mesh, undefined4 name)
 {
-  uint uVar1;
-  int local_14;
-  
-  local_14 = *(int *)(param_1 + 0xc);
-  while( true ) {
-    if (*(int *)(local_14 + 0xc) == 0) {
-      return 0;
+  MaterialSlot *found;
+  MaterialSlot *entry;
+
+  found = (MaterialSlot *)0;
+  entry = (MaterialSlot *)0;
+  entry = *(MaterialSlot **)(mesh + 0xc);
+  while (entry->tex != 0) {
+    if (runtime_b2860(entry->name, name) == 0) {
+      found = entry;
+      break;
     }
-    uVar1 = runtime_b2860(local_14 + 0x10,param_2);
-    if ((int)uVar1 == 0) break;
-    local_14 = local_14 + 0x24;
+    entry++;
   }
-  return local_14;
+  return (int)found;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
- *  @note DOS VA 0x89008, 88 bytes. */
-void texture_89008(int param_1,undefined4 param_2,undefined4 *param_3,undefined4 param_4)
-
+/** @brief Replaces a named texture on a 3D object's mesh, optionally returning the previous texture.
+ *  @note [asm] DOS VA 0x89008, 88 bytes. */
+void texture_89008(int obj_wrapper, undefined4 new_tex, undefined4 *old_tex_out, undefined4 name)
 {
-  int iVar1;
-  
-  iVar1 = texture_88fa4(*(undefined4 *)(*(int *)(param_1 + 0x18) + 8),param_4);
-  if (iVar1 != 0) {
-    if (param_3 != (undefined4 *)0x0) {
-      *param_3 = *(undefined4 *)(iVar1 + 0xc);
+  int obj;
+  int mesh;
+  int entry;
+
+  obj = *(int *)(obj_wrapper + 0x18);
+  mesh = *(int *)(obj + 8);
+  entry = texture_88fa4(mesh, name);
+  if (entry != 0) {
+    if (old_tex_out != (undefined4 *)0) {
+      *old_tex_out = *(undefined4 *)(entry + 0xc);
     }
-    *(undefined4 *)(iVar1 + 0xc) = param_2;
+    *(undefined4 *)(entry + 0xc) = new_tex;
   }
-  return;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
- *  @note DOS VA 0x89060, 79 bytes. */
-void texture_89060(int param_1,int param_2,undefined4 param_3)
-
+/** @brief Assigns a non-null texture pointer to a named material slot on a 3D object's mesh.
+ *  @note [asm] DOS VA 0x89060, 79 bytes. */
+void texture_89060(int obj_wrapper, int new_tex, undefined4 name)
 {
-  int iVar1;
-  
-  iVar1 = texture_88fa4(*(undefined4 *)(*(int *)(param_1 + 0x18) + 8),param_3);
-  if ((iVar1 != 0) && (param_2 != 0)) {
-    *(int *)(iVar1 + 0xc) = param_2;
+  int obj;
+  int mesh;
+  int entry;
+
+  obj = *(int *)(obj_wrapper + 0x18);
+  mesh = *(int *)(obj + 8);
+  entry = texture_88fa4(mesh, name);
+  if (entry != 0 && new_tex != 0) {
+    *(int *)(entry + 0xc) = new_tex;
   }
-  return;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
- *  @note DOS VA 0x890af, 17 bytes. */
+/** @brief No-op stub.
+ *  @note [asm] DOS VA 0x890af, 17 bytes. */
 void texture_890af(void)
-
 {
-  return;
 }
 
-int * texture_could_create_animtexture(int *param_1,size_t param_2)
-
+/** @brief Allocates and initializes an ANIMTEXTURE wrapper around a validated 'SPRT' animation asset.
+ *  @note [asm] DOS VA 0x890c0, 444 bytes. */
+int * texture_could_create_animtexture(int *sprt, size_t tag)
 {
-  void *pvVar1;
-  int *local_18;
-  
-  if (*param_1 != 0x53505254) {
-    mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n","Animation seems corrupt!\n", "..\\space\\texture.cpp",0x165);
-    local_18 = (int *)0x0;
+  int *anim;
+
+  if (*sprt != 0x53505254) {
+    mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Animation seems corrupt!\n", "..\\space\\texture.cpp", 0x165);
+    return (int *)0;
   }
-  else {
-    local_18 = (int *)_ncalloc(0x20,(const char *)param_2,"..\\space\\texture.cpp",0x16a);
-    if ((signed char)param_1[0x21] != '\0') {
-      pvVar1 = _ncalloc(param_1[5] * param_1[6] + 0x14,"expand","..\\space\\texture.cpp",0x16e);
-      local_18[6] = (int)pvVar1;
-      *(undefined1 *)(local_18 + 7) = 1;
-    }
-    else {
-      local_18[6] = 0;
-      *(undefined1 *)(local_18 + 7) = 0;
-    }
-    if (local_18 == (int *)0x0) {
-      mono_print("Could not create ANIMTEXTURE struct! \n");
-      local_18 = (int *)0x0;
-    }
-    else {
-      pvVar1 = _ncalloc(0x1c,(const char *)param_2,"..\\space\\texture.cpp",0x17d);
-      local_18[2] = (int)pvVar1;
-      if (local_18[2] == 0) {
-        mono_print("Could not create ANIMTEXTURE struct! \n");
-        sprite_free(local_18,"..\\space\\texture.cpp",0x182);
-        local_18 = (int *)0x0;
-      }
-      else {
-        *local_18 = (int)param_1;
-        local_18[3] = 0;
-        local_18[5] = 0;
-        local_18[4] = 0;
-        *(undefined4 *)local_18[2] = 0;
-        *(undefined4 *)(local_18[2] + 4) = 0;
-        *(undefined4 *)(local_18[2] + 8) = 0;
-        *(int *)(local_18[2] + 0xc) = param_1[5];
-        *(int *)(local_18[2] + 0x10) = param_1[6];
-        *(undefined4 *)(local_18[2] + 0x14) = *(undefined4 *)(*local_18 + 0x1c);
-      }
-    }
+  anim = (int *)_ncalloc(0x20, (const char *)tag, "..\\space\\texture.cpp", 0x16a);
+  if (*(byte *)((char *)sprt + 0x84)) {
+    anim[6] = (int)_ncalloc(sprt[5] * sprt[6] + 0x14, "expand", "..\\space\\texture.cpp", 0x16e);
+    *(byte *)(anim + 7) = 1;
+  } else {
+    anim[6] = 0;
+    *(byte *)(anim + 7) = 0;
   }
-  return local_18;
+  if (anim == (int *)0) {
+    mono_print("Could not create ANIMTEXTURE struct! \n");
+    return (int *)0;
+  }
+  anim[2] = (int)_ncalloc(0x1c, (const char *)tag, "..\\space\\texture.cpp", 0x17d);
+  if (anim[2] == 0) {
+    mono_print("Could not create ANIMTEXTURE struct! \n");
+    sprite_free(anim, "..\\space\\texture.cpp", 0x182);
+    return (int *)0;
+  }
+  *anim = (int)sprt;
+  anim[3] = 0;
+  anim[5] = 0;
+  anim[4] = 0;
+  *(undefined4 *)anim[2] = 0;
+  *(undefined4 *)(anim[2] + 4) = 0;
+  *(undefined4 *)(anim[2] + 8) = 0;
+  *(int *)(anim[2] + 0xc) = sprt[5];
+  *(int *)(anim[2] + 0x10) = sprt[6];
+  *(undefined4 *)(anim[2] + 0x14) = *(undefined4 *)(*anim + 0x1c);
+  return anim;
 }
 
-/** @brief (not yet identified)
- *  @note Mac TrekGame.ppc: 0x158b64.
- *  @note DOS VA 0x8927c, 134 bytes. */
-bool texture_8927c(int param_1,int param_2,undefined4 param_3)
-
+/** @brief Binds an animated texture object to a named material slot on a 3D ship mesh.
+ *  @note [asm] Mac TrekGame.ppc: 0x158b64; DOS VA 0x8927c, 134 bytes. */
+bool texture_8927c(int obj_wrapper, int anim_tex, undefined4 name)
 {
-  int iVar1;
-  
-  iVar1 = texture_88fa4(*(undefined4 *)(*(int *)(param_1 + 0x18) + 8),param_3);
-  if (iVar1 != 0) {
-    *(undefined4 *)(param_2 + 0xc) = *(undefined4 *)(iVar1 + 0xc);
-    *(int *)(param_2 + 4) = iVar1 + 0xc;
-    **(undefined4 **)(param_2 + 4) = *(undefined4 *)(param_2 + 8);
+  int obj;
+  int mesh;
+  int entry;
+
+  obj = 0;
+  mesh = 0;
+  entry = 0;
+  obj = *(int *)(obj_wrapper + 0x18);
+  mesh = *(int *)(obj + 8);
+  entry = texture_88fa4(mesh, name);
+  if (entry != 0) {
+    *(undefined4 *)(anim_tex + 0xc) = *(undefined4 *)(entry + 0xc);
+    *(int *)(anim_tex + 4) = entry + 0xc;
+    **(undefined4 **)(anim_tex + 4) = *(undefined4 *)(anim_tex + 8);
+    return 1;
   }
-  return iVar1 != 0;
+  return 0;
 }
 
-/** @brief (inferred [inf]) contains the string "Cannot play null texture.\\n"
- *  @note DOS VA 0x89302, 281 bytes. */
-int texture_cannot_play_null(int *param_1)
-
+/** @brief Advances an animated texture to its next frame when its frame timer elapses.
+ *  @note [asm] DOS VA 0x89302, 281 bytes. */
+int texture_cannot_play_null(int *anim)
 {
-  int local_14;
-  
-  if (param_1 == (int *)0x0) {
-    mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n","Cannot play null texture.\n", "..\\space\\texture.cpp",0x1c2);
-    local_14 = 0;
+  if (anim == (int *)0) {
+    mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Cannot play null texture.\n", "..\\space\\texture.cpp", 0x1c2);
+    return 0;
   }
-  else {
-    if ((signed char)param_1[7] != '\0') {
-      awayteam_333ad(*(undefined4 *)(*param_1 + 0x14),*(undefined4 *)(*param_1 + 0x18), *(undefined4 *)(*param_1 + param_1[5] * 4 + 0x1c),(Menu *)param_1[6]);
-      *(int *)(param_1[2] + 0x14) = param_1[6];
-    }
-    else {
-      *(undefined4 *)(param_1[2] + 0x14) = *(undefined4 *)(param_1[5] * 4 + *param_1 + 0x1c);
-    }
-    if (param_1[4] + *(int *)(*param_1 + 4) < g_game_clock) {
-      param_1[5] = param_1[5] + 1;
-      param_1[4] = g_game_clock;
-    }
-    if ((param_1[5] < 0) || (*(int *)(*param_1 + 0xc) <= param_1[5])) {
-      param_1[5] = 0;
-    }
-    if (param_1[1] != 0) {
-      *(int *)param_1[1] = param_1[2];
-    }
-    local_14 = param_1[5];
+  if (*(byte *)((char *)anim + 0x1c)) {
+    awayteam_333ad(*(undefined4 *)(*anim + 0x14), *(undefined4 *)(*anim + 0x18), *(undefined4 *)(*anim + anim[5] * 4 + 0x1c), (Menu *)anim[6]);
+    *(int *)(anim[2] + 0x14) = anim[6];
+  } else {
+    *(undefined4 *)(anim[2] + 0x14) = *(undefined4 *)(*anim + anim[5] * 4 + 0x1c);
   }
-  return local_14;
+  if ((int)(anim[4] + *(int *)(*anim + 4)) < (int)g_game_clock) {
+    anim[5]++;
+    anim[4] = g_game_clock;
+  }
+  if (anim[5] < 0 || anim[5] >= *(int *)(*anim + 0xc)) {
+    anim[5] = 0;
+  }
+  if (anim[1] != 0) {
+    *(int *)anim[1] = anim[2];
+  }
+  return anim[5];
 }
 
 /** @brief (inferred [inf]) contains the string "Tried to free a null texture!\\n"
@@ -508,18 +518,19 @@ void texture_tried_free_null(int param_1)
   return;
 }
 
+/** @brief Initializes tactical grid tracking state for all combat ships and resets grid lines.
+ *  @note [asm] DOS VA 0x894b4, 167 bytes. */
 void texture_894b4(void)
-
 {
-  uint local_18;
-  int local_14;
-  
-  for (local_18 = 0; local_18 < *(uint *)g_Combat_211380; local_18++) {
-    texture_8955b(*(undefined4 *)(&g_Combat_211380->field_0x10 + local_18 * 4), *(undefined4 *) (&g_tex_ship_table + (*(int *)(*(int *)(&g_Combat_211380->field_0x10 + local_18 * 4) + 0x15) >> 0x18) * 4),*(undefined4 *) (&g_tex_ship_table + (*(int *)(*(int *)(&g_Combat_211380->field_0x10 + local_18 * 4) + 0x15) >> 0x18) * 4));
+  uint idx;
+  int color;
+
+  for (idx = 0; idx < *(uint *)g_Combat_211380; idx++) {
+    color = *(int *)(&g_tex_ship_table + (*(int *)(*(int *)(&g_Combat_211380->field_0x10 + idx * 4) + 0x15) >> 0x18) * 4);
+    texture_8955b(*(undefined4 *)(&g_Combat_211380->field_0x10 + idx * 4), color, color);
   }
-  memset(&DAT_002110d0,0,0x1a4);
-  memcpy(&DAT_002110b8,(void *)(*(int *)&g_Combat_211380->field_0xc + 300),0xc);
-  return;
+  memset(&DAT_002110d0, 0, 0x1a4);
+  memcpy(&DAT_002110b8, (void *)(*(int *)&g_Combat_211380->field_0xc + 300), 0xc);
 }
 
 void texture_8955b(int param_1,undefined4 param_2,undefined4 param_3)
@@ -639,8 +650,6 @@ struct FlightVec3 {
 
 /** Ship position, grid spacing, and projection scratch for rendering the grid. */
 struct TacticalGridFrame {
-  unsigned int index;
-  double scratch;
   FlightVec3 position;
   int cell_count;
   int spacing;
@@ -653,6 +662,7 @@ struct TacticalGridFrame {
  *  @note DOS VA 0x897a2, 1193 bytes. */
 void texture_draw_tactical_grid(undefined4 view, undefined4 scene)
 {
+  unsigned int index;
   TacticalGridFrame frame;
 
   frame.line_count = 0;
@@ -671,15 +681,9 @@ void texture_draw_tactical_grid(undefined4 view, undefined4 scene)
   g_grid_camera_delta.x = g_grid_previous_position.x - frame.position.x;
   g_grid_camera_delta.y = g_grid_previous_position.y - frame.position.y;
   g_grid_camera_delta.z = g_grid_previous_position.z - frame.position.z;
-  frame.scratch = g_grid_offset_x;
-  frame.scratch -= g_grid_camera_delta.x * *(double *)&g_grid_scale_x * frame.spacing;
-  g_grid_offset_x = (float)frame.scratch;
-  frame.scratch = g_grid_offset_y;
-  frame.scratch -= g_grid_camera_delta.z * *(double *)&g_grid_scale_x * frame.spacing;
-  g_grid_offset_y = (float)frame.scratch;
-  frame.scratch = g_grid_offset_depth;
-  frame.scratch -= g_grid_camera_delta.y / *(double *)&g_grid_scale_y * frame.spacing;
-  g_grid_offset_depth = (float)frame.scratch;
+  g_grid_offset_x -= g_grid_camera_delta.x * *(double *)&g_grid_scale_x * frame.spacing;
+  g_grid_offset_y -= g_grid_camera_delta.z * *(double *)&g_grid_scale_x * frame.spacing;
+  g_grid_offset_depth -= g_grid_camera_delta.y / *(double *)&g_grid_scale_y * frame.spacing;
 
   while (frame.spacing < g_grid_offset_x) {
     g_grid_offset_x -= frame.spacing;
@@ -703,13 +707,13 @@ void texture_draw_tactical_grid(undefined4 view, undefined4 scene)
   g_grid_pixel_x = (int)g_grid_offset_x;
   g_grid_pixel_y = (int)g_grid_offset_y;
   g_grid_pixel_depth = (int)g_grid_offset_depth;
-  for (frame.index = 0; frame.index < frame.cell_count; frame.index++) {
-    awayteam_350ce(frame.index * frame.spacing + 0x51 + g_grid_pixel_x,0x1c,0xdc,0x83);
-    awayteam_35106(frame.index * frame.spacing + 0x1c + g_grid_pixel_y,0x51,0x111,0x83);
+  for (index = 0; index < frame.cell_count; index++) {
+    awayteam_350ce(index * frame.spacing + 0x51 + g_grid_pixel_x,0x1c,0xdc,0x83);
+    awayteam_35106(index * frame.spacing + 0x1c + g_grid_pixel_y,0x51,0x111,0x83);
   }
   frame.line_count = 0;
-  for (frame.index = 0; frame.index < (uint)((int)frame.cell_count >> 1); frame.index++) {
-    frame.depth_row = frame.index * (frame.spacing >> 1) + (g_grid_pixel_depth >> 1);
+  for (index = 0; index < (uint)((int)frame.cell_count >> 1); index++) {
+    frame.depth_row = index * (frame.spacing >> 1) + (g_grid_pixel_depth >> 1);
     frame.depth_inset = (int)(frame.depth_row * 1.6041666);
     frame.depth_row = frame.depth_row + 0xdc;
     if (0xdc < frame.depth_row) {
@@ -874,25 +878,25 @@ void texture_89ef5(int param_1,uint param_2)
   return;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x8a4a4, 315 bytes. */
-void texture_8a4a4(int param_1,uint param_2)
-
+/** @brief Erases ship icon markers on the tactical grid for all visible ships.
+ *  @note [asm] DOS VA 0x8a4a4, 315 bytes. */
+void texture_8a4a4(int ships, uint count)
 {
-  uint local_1c;
-  int local_18;
-  int local_14;
-  
-  for (local_1c = 0; local_1c < param_2; local_1c++) {
-    if (*(signed char *)(*(int *)(local_1c * 4 + param_1) + 0x7a4) != (signed char)'\0') {
-      if (*(signed char *)(*(int *)(local_1c * 4 + param_1) + 0x711) != (signed char)'\0') {
-        awayteam_350ce(*(undefined4 *)(*(int *)(local_1c * 4 + param_1) + 0x71c), *(int *)(*(int *)(local_1c * 4 + param_1) + 0x720) + g_tex_ship_list, *(undefined4 *)(*(int *)(local_1c * 4 + param_1) + 0x728),0x82);
-        cpputils_fill_rect(*(int *)(*(int *)(local_1c * 4 + param_1) + 0x71c) - g_tex_ship_list, *(int *)(*(int *)(local_1c * 4 + param_1) + 0x720) - g_tex_ship_list, *(int *)(*(int *)(local_1c * 4 + param_1) + 0x71c) + g_tex_ship_list, *(int *)(*(int *)(local_1c * 4 + param_1) + 0x720) + g_tex_ship_list,0x82);
+  uint idx;
+  int icon_sz;
+  int half_sz;
+
+  icon_sz = g_tex_ship_list;
+  half_sz = (int)g_tex_ship_list >> 1;
+  for (idx = 0; idx < count; idx++) {
+    if (*(signed char *)(*(int *)(idx * 4 + ships) + 0x7a4) != (signed char)'\0') {
+      if (*(signed char *)(*(int *)(idx * 4 + ships) + 0x711) != (signed char)'\0') {
+        awayteam_350ce(*(undefined4 *)(*(int *)(idx * 4 + ships) + 0x71c), *(int *)(*(int *)(idx * 4 + ships) + 0x720) + g_tex_ship_list, *(undefined4 *)(*(int *)(idx * 4 + ships) + 0x728), 0x82);
+        cpputils_fill_rect(*(int *)(*(int *)(idx * 4 + ships) + 0x71c) - g_tex_ship_list, *(int *)(*(int *)(idx * 4 + ships) + 0x720) - g_tex_ship_list, *(int *)(*(int *)(idx * 4 + ships) + 0x71c) + g_tex_ship_list, *(int *)(*(int *)(idx * 4 + ships) + 0x720) + g_tex_ship_list, 0x82);
       }
-      *(undefined1 *)(*(int *)(local_1c * 4 + param_1) + 0x711) = 0;
+      *(undefined1 *)(*(int *)(idx * 4 + ships) + 0x711) = 0;
     }
   }
-  return;
 }
 
 /** Zoom the tactical grid out: erase the ship markers, double the grid size and scales, halve the detail
@@ -912,7 +916,7 @@ void texture_grid_zoom_out(void)
     }
     g_grid_view.zoom = 2.0f;
     g_grid_view.size = g_grid_view.size * g_grid_view.zoom;
-    g_grid_view.detail = g_grid_view.detail * (1 / g_grid_view.zoom);
+    g_grid_view.detail = g_grid_view.detail * (1.0f / g_grid_view.zoom);
     g_grid_view.scale_x = g_grid_view.zoom * g_grid_view.scale_x;
     g_grid_view.scale_depth = g_grid_view.zoom * g_grid_view.scale_depth;
     g_grid_view.scale_height = g_grid_view.zoom * g_grid_view.scale_height;
@@ -950,7 +954,7 @@ void texture_grid_zoom_in(void)
     }
     g_grid_view.zoom = 0.5f;
     g_grid_view.size = g_grid_view.size * g_grid_view.zoom;
-    g_grid_view.detail = g_grid_view.detail * (1 / g_grid_view.zoom);
+    g_grid_view.detail = g_grid_view.detail * (1.0f / g_grid_view.zoom);
     g_grid_view.scale_x = g_grid_view.zoom * g_grid_view.scale_x;
     g_grid_view.scale_depth = g_grid_view.zoom * g_grid_view.scale_depth;
     g_grid_view.scale_height = g_grid_view.zoom * g_grid_view.scale_height;
@@ -971,20 +975,23 @@ void texture_grid_zoom_in(void)
   }
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x8a9c5, 252 bytes. */
-void texture_8a9c5(int param_1)
-
+/** @brief Erases a single ship's tactical grid marker when the tactical display is active.
+ *  @note [asm] DOS VA 0x8a9c5, 252 bytes. */
+void texture_8a9c5(int ship)
 {
-  if (*(signed char *)(param_1 + 0x7a4) != (signed char)'\0') {
-    if (((*(signed char *)(param_1 + 0x711) != (signed char)'\0') && (*(signed char *)(g_space_env_ptr + 0x74) == '\x01')) && (g_ui_mode == 7)) {
-      awayteam_350ce(*(undefined4 *)(param_1 + 0x71c),*(int *)(param_1 + 0x720) + g_tex_ship_list, *(undefined4 *)(param_1 + 0x728),0x82);
-      cpputils_fill_rect(*(int *)(param_1 + 0x71c) - g_tex_ship_list, *(int *)(param_1 + 0x720) - g_tex_ship_list, *(int *)(param_1 + 0x71c) + g_tex_ship_list, *(int *)(param_1 + 0x720) + g_tex_ship_list,0x82);
+  int icon_sz;
+  int half_sz;
+
+  icon_sz = g_tex_ship_list;
+  half_sz = (int)g_tex_ship_list >> 1;
+  if (*(signed char *)(ship + 0x7a4) != (signed char)'\0') {
+    if (*(signed char *)(ship + 0x711) != (signed char)'\0' && *(byte *)(g_space_env_ptr + 0x74) == 1 && g_ui_mode == 7) {
+      awayteam_350ce(*(undefined4 *)(ship + 0x71c), *(int *)(ship + 0x720) + g_tex_ship_list, *(undefined4 *)(ship + 0x728), 0x82);
+      cpputils_fill_rect(*(int *)(ship + 0x71c) - g_tex_ship_list, *(int *)(ship + 0x720) - g_tex_ship_list, *(int *)(ship + 0x71c) + g_tex_ship_list, *(int *)(ship + 0x720) + g_tex_ship_list, 0x82);
     }
-    *(undefined1 *)(param_1 + 0x711) = 0;
-    awayteam_update_span_bounds(4,0x17,0x111,0x10b);
+    *(undefined1 *)(ship + 0x711) = 0;
+    awayteam_update_span_bounds(4, 0x17, 0x111, 0x10b);
   }
-  return;
 }
 
 /** Which side of a ship a point lies on: the point relative to the ship (x, -z, y) is tested
@@ -993,15 +1000,15 @@ void texture_8a9c5(int param_1)
  *  @note DOS VA 0x8aac1 [asm]. */
 uint texture_8aac1(char *ship, float *point)
 {
+  float swap;
   float rel[3];
-  float n0[3];
-  float n1[3];
   float n2[3];
+  float n1[3];
+  float n0[3];
   float planes[3][3];
   float m[12];
   uint side;
   int unused;
-  float swap;
 
   side = 0;
   unused = 0;
@@ -1036,29 +1043,20 @@ uint texture_8aac1(char *ship, float *point)
   return side;
 }
 
-/** @brief (not yet identified)
- *  @note Mac TrekGame.ppc: 0x14b8d0.
- *  @note DOS VA 0x8ac6f, 104 bytes. */
-undefined1 texture_8ac6f(int param_1)
-
+/** @brief Returns 1 if the ship is cloaked/invisible to enemy sensors.
+ *  @note [asm] Mac TrekGame.ppc: 0x14b8d0; DOS VA 0x8ac6f, 104 bytes. */
+char texture_8ac6f(int ship)
 {
-  undefined1 local_14;
-  
-  if (*(int *)(param_1 + 0x110) != 0x4000) {
-    local_14 = 0;
+  if (*(int *)(ship + 0x110) != 0x4000) {
+    return 0;
   }
-  else {
-    if (*(int *)(param_1 + 0x15) >> 0x18 == 2) {
-      local_14 = 0;
-    }
-    else if ((*(unsigned *)(param_1 + 0x29) & 0x20) == 0) {
-      local_14 = 0;
-    }
-    else {
-      local_14 = 1;
-    }
+  if (*(int *)(ship + 0x15) >> 0x18 == 2) {
+    return 0;
   }
-  return local_14;
+  if (((*(unsigned *)(ship + 0x29) & 0x20) == 0) ? 1 : 0) {
+    return 0;
+  }
+  return 1;
 }
 
 #define PTR_DAT_0010534c (*(char **)&PTR_DAT_0010534c)
@@ -1906,14 +1904,15 @@ void texture_update_ship_motion(int ship_address, undefined4 scaled_steering)
 
 int texture_motion_helper_a(...);
 int texture_motion_helper_b(...);
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
- *  @note DOS VA 0x8c405, 86 bytes. */
-void texture_8c405(int param_1)
-
+/** @brief Syncs a ship's position and Euler angles into its 3D render object.
+ *  @note [asm] DOS VA 0x8c405, 86 bytes. */
+void texture_8c405(int ship)
 {
-  texture_motion_helper_a(*(undefined4 *)(param_1 + 0xc4),param_1 + 300);
-  texture_motion_helper_b(*(undefined4 *)(param_1 + 0xc4),*(undefined4 *)(param_1 + 0x150), *(undefined4 *)(param_1 + 0x154),*(undefined4 *)(param_1 + 0x158));
-  return;
+  int motion;
+
+  motion = ship + 300;
+  texture_motion_helper_a(*(undefined4 *)(ship + 0xc4), motion);
+  texture_motion_helper_b(*(undefined4 *)(ship + 0xc4), *(undefined4 *)(motion + 0x24), *(undefined4 *)(motion + 0x28), *(undefined4 *)(motion + 0x2c));
 }
 
 /** @brief (not yet identified)
@@ -1928,22 +1927,22 @@ void texture_8c45b(int param_1)
   return;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x8c4b1, 170 bytes. */
-void texture_8c4b1(uint *param_1,float param_2,float param_3,float param_4,float param_5,
-                 float param_6,float param_7)
-
+/** @brief Computes masked 14-bit yaw and pitch angles from point (x1,y1,z1) to (x2,y2,z2).
+ *  @note [asm] DOS VA 0x8c4b1, 170 bytes. */
+void texture_8c4b1(uint *out_angles, float x1, float y1, float z1, float x2, float y2, float z2)
 {
-  float fVar1;
-  
-  *param_1 = runtime_b80bc(param_2 - param_5,param_3 - param_6);
-  fVar1 = param_4 - param_7;
-  param_7 = 0.0;
-  param_4 = 0.0;
-  param_1[1] = runtime_b80bc(fVar1,runtime_b81ec(&param_2,&param_5));
-  *param_1 = *param_1 & 0x3fff;
-  param_1[1] = param_1[1] & 0x3fff;
-  return;
+  float dx;
+  float dy;
+
+  dx = x1 - x2;
+  dy = y1 - y2;
+  *out_angles = runtime_b80bc(dx, dy);
+  dx = z1 - z2;
+  z1 = z2 = 0.0f;
+  dy = runtime_b81ec(&x1, &x2);
+  out_angles[1] = runtime_b80bc(dx, dy);
+  *out_angles &= 0x3fff;
+  out_angles[1] &= 0x3fff;
 }
 
 void texture_8c55b(int param_1,float *param_2,float *param_3)

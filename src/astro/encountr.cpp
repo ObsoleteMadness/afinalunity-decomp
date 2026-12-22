@@ -16,6 +16,24 @@
 #include "astro.h"
 #include "trigger.h"
 
+/** Per-body ushort flag table (index = body id at +2); bit 0 = route encounter already visited. [inf] Was Ghidra DAT_00210758 (DOS 0x210758). */
+#define g_body_visited_flags (DAT_00210758)
+
+/** Multiplier applied to the scaled height sample in encountr_584c4 (terrain/encounter noise). [inf] Was Ghidra DAT_002107fc (DOS 0x2107fc). */
+#define g_fractal_scale_mul (DAT_002107fc)
+
+/** Right shift applied to the encountr_584c4 scaled sum. [inf] Was Ghidra DAT_00210800 (DOS 0x210800). */
+#define g_fractal_scale_shift (DAT_00210800)
+
+/** Fixed-point (16.16) map dimension used for wrap tests in encountr_584c4/58614. [inf] Was Ghidra DAT_00210802 (DOS 0x210802). */
+#define g_fractal_map_dim (DAT_00210802)
+
+/** Byte height map, 256 per row (same buffer as fractal.cpp g_fractal_map). [inf] Was Ghidra DAT_00210808 (DOS 0x210808). */
+#define g_fractal_height_map (DAT_00210808)
+
+/** Upper bound the computed height is clamped below. [inf] Was Ghidra DAT_0015a4c8 (DOS 0x15a4c8). */
+#define g_fractal_height_limit (DAT_0015a4c8)
+
 int crt_rand(...);
 int runtime_b595a(...);
 
@@ -144,7 +162,7 @@ void encountr_schedule_route_triggers(const AstroPoint *origin, const void *cour
       if (frame.distance_units < frame.scaled_radius &&
           frame.nearest.x >= frame.minimum_x && frame.nearest.x <= frame.maximum_x &&
           frame.required_radius <= frame.scaled_radius - 1) {
-        if ((unsigned short)(*(unsigned short *)(((*(int *)((char *)frame.body + 2) >> 16) * 2) + DAT_00210758) & 1) == (unsigned short)1)
+        if ((unsigned short)(*(unsigned short *)(((*(int *)((char *)frame.body + 2) >> 16) * 2) + g_body_visited_flags) & 1) == (unsigned short)1)
           frame.visited = 1;
         else
           frame.visited = 0;
@@ -155,7 +173,7 @@ void encountr_schedule_route_triggers(const AstroPoint *origin, const void *cour
           frame.nullable = frame.allocated;
           if (frame.nullable != 0) {
             frame.visible = 1;
-            if ((unsigned short)(*(unsigned short *)(((*(int *)((char *)frame.body + 2) >> 16) * 2) + DAT_00210758) & 1) == (unsigned short)1)
+            if ((unsigned short)(*(unsigned short *)(((*(int *)((char *)frame.body + 2) >> 16) * 2) + g_body_visited_flags) & 1) == (unsigned short)1)
               frame.visited_byte = 1;
             else
               frame.visited_byte = 0;
@@ -390,24 +408,24 @@ uint encountr_584c4(int param_1,int param_2,int param_3,int param_4,int param_5,
   uint local_14;
   
   uVar1 = crt_rand();
-  iVar4 = DAT_002107fc * (uVar1 - 0x3fff);
+  iVar4 = g_fractal_scale_mul * (uVar1 - 0x3fff);
   iVar2 = runtime_b595a(param_1 - param_5);
   iVar3 = runtime_b595a(param_2 - param_6);
-  local_14 = (iVar4 * (iVar3 + iVar2) >> (DAT_00210800 & 0x1f)) + ((int)((uint)*(byte *)(param_6 * 0x100 + param_5 + DAT_00210808) + (uint)*(byte *)(DAT_00210808 + param_1 + param_2 * 0x100) + 1) >> 1);
+  local_14 = (iVar4 * (iVar3 + iVar2) >> (g_fractal_scale_shift & 0x1f)) + ((int)((uint)*(byte *)(param_6 * 0x100 + param_5 + g_fractal_height_map) + (uint)*(byte *)(g_fractal_height_map + param_1 + param_2 * 0x100) + 1) >> 1);
   if ((int)local_14 < 1) {
     local_14 = 1;
   }
-  if (DAT_0015a4c8 <= (int)local_14) {
-    local_14 = DAT_0015a4c8 - 1;
+  if (g_fractal_height_limit <= (int)local_14) {
+    local_14 = g_fractal_height_limit - 1;
   }
-  iVar2 = DAT_00210802 >> 0x10;
-  if ((iVar2 + -1 == param_3) && (param_4 <= iVar2 - (DAT_00210802 >> 0x1f) >> 1)) {
-    local_14 = (uint)*(byte *)(param_4 * 0x100 + DAT_00210808);
+  iVar2 = g_fractal_map_dim >> 0x10;
+  if ((iVar2 + -1 == param_3) && (param_4 <= iVar2 - (g_fractal_map_dim >> 0x1f) >> 1)) {
+    local_14 = (uint)*(byte *)(param_4 * 0x100 + g_fractal_height_map);
   }
-  else if ((param_3 == 0) && (iVar2 - (DAT_00210802 >> 0x1f) >> 1 <= param_4)) {
-    local_14 = (uint)*(byte *)(DAT_00210808 + param_4 * 0x100 + iVar2 + -1);
+  else if ((param_3 == 0) && (iVar2 - (g_fractal_map_dim >> 0x1f) >> 1 <= param_4)) {
+    local_14 = (uint)*(byte *)(g_fractal_height_map + param_4 * 0x100 + iVar2 + -1);
   }
-  *(undefined1 *)(DAT_00210808 + param_4 * 0x100 + param_3) = (undefined1)local_14;
+  *(undefined1 *)(g_fractal_height_map + param_4 * 0x100 + param_3) = (undefined1)local_14;
   return local_14;
 }
 
@@ -426,37 +444,37 @@ void encountr_58614(int param_1,int param_2,int param_3,int param_4)
   if ((1 < param_3 - param_1) || (1 < param_4 - param_2)) {
     local_20 = param_1 + param_3 >> 1;
     local_1c = param_2 + param_4 >> 1;
-    local_18 = (uint)*(byte *)(param_2 * 0x100 + local_20 + DAT_00210808);
+    local_18 = (uint)*(byte *)(param_2 * 0x100 + local_20 + g_fractal_height_map);
     if (local_18 == 0) {
       local_18 = encountr_584c4(param_1,param_2,local_20,param_2,param_3,param_2);
     }
     local_14 = local_18;
-    local_18 = (uint)*(byte *)(DAT_00210808 + local_1c * 0x100 + param_3);
+    local_18 = (uint)*(byte *)(g_fractal_height_map + local_1c * 0x100 + param_3);
     if (local_18 == 0) {
       local_18 = encountr_584c4(param_3,param_2,param_3,local_1c,param_3,param_4);
     }
     iVar1 = local_14 + local_18;
-    local_18 = (uint)*(byte *)(DAT_00210808 + param_4 * 0x100 + local_20);
+    local_18 = (uint)*(byte *)(g_fractal_height_map + param_4 * 0x100 + local_20);
     if (local_18 == 0) {
       local_18 = encountr_584c4(param_1,param_4,local_20,param_4,param_3,param_4);
     }
     iVar1 = iVar1 + local_18;
-    local_18 = (uint)*(byte *)(DAT_00210808 + local_1c * 0x100 + param_1);
+    local_18 = (uint)*(byte *)(g_fractal_height_map + local_1c * 0x100 + param_1);
     if (local_18 == 0) {
       local_18 = encountr_584c4(param_1,param_2,param_1,local_1c,param_1,param_4);
     }
-    if (*(signed char *)(DAT_00210808 + local_20 + local_1c * 0x100) == (signed char)'\0') {
-      iVar5 = DAT_00210802 >> 0x10;
-      if ((iVar5 + -1 == local_20) && (local_1c <= iVar5 - (DAT_00210802 >> 0x1f) >> 1)) {
-        *(undefined1 *)(local_1c * 0x100 + local_20 + DAT_00210808) =
-             *(undefined1 *)(local_1c * 0x100 + DAT_00210808);
+    if (*(signed char *)(g_fractal_height_map + local_20 + local_1c * 0x100) == (signed char)'\0') {
+      iVar5 = g_fractal_map_dim >> 0x10;
+      if ((iVar5 + -1 == local_20) && (local_1c <= iVar5 - (g_fractal_map_dim >> 0x1f) >> 1)) {
+        *(undefined1 *)(local_1c * 0x100 + local_20 + g_fractal_height_map) =
+             *(undefined1 *)(local_1c * 0x100 + g_fractal_height_map);
       }
-      else if ((local_20 == 0) && (iVar5 - (DAT_00210802 >> 0x1f) >> 1 <= local_1c)) {
-        *(undefined1 *)(local_1c * 0x100 + DAT_00210808) =
-             *(undefined1 *)(local_1c * 0x100 + iVar5 + DAT_00210808 + -1);
+      else if ((local_20 == 0) && (iVar5 - (g_fractal_map_dim >> 0x1f) >> 1 <= local_1c)) {
+        *(undefined1 *)(local_1c * 0x100 + g_fractal_height_map) =
+             *(undefined1 *)(local_1c * 0x100 + iVar5 + g_fractal_height_map + -1);
       }
       else {
-        *(signed char *)(DAT_00210808 + local_20 + local_1c * 0x100) = (signed char)((int)(iVar1 + local_18 + 2) >> 2);
+        *(signed char *)(g_fractal_height_map + local_20 + local_1c * 0x100) = (signed char)((int)(iVar1 + local_18 + 2) >> 2);
       }
     }
     encountr_58614(param_1,param_2,local_20,local_1c);

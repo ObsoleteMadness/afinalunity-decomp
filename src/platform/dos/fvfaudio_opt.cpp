@@ -178,19 +178,19 @@ extern dword  g_game_clock;
 #define g_sound_driver_copy   (*(int *)&DAT_0020ef34)
 
 /* ---- the rest of the game ---- */
-extern "C" void *_ncalloc(unsigned bytes, const char *tag, const char *file, int line);
-void  sprite_free(void *p, const char *file, int line);
-int   resmgr_21699(char *name, int *size);
-uint  resmgr_216d2(int file, void *buffer, uint bytes);
-void  resmgr_2170f(int file, dword offset, int origin);
-void  resmgr_2173a(int file);
-int   awayteam_35934(void (*code)(void), int bytes);        /* DPMI-lock code */
-int   awayteam_35979(void (*code)(void), int bytes);        /* DPMI-unlock code */
-int   awayteam_359be(void *data, int bytes);        /* DPMI-lock data */
-int   awayteam_dpmi_int31(void *data, int bytes);   /* DPMI-unlock data */
-int   awayteam_36320(void);                         /* copy the decoded frame to the screen through VBE */
-extern "C" int runtime_b30c0(void);                 /* fvf_unlock_memory */
-extern "C" int runtime_b3248(int chipset);          /* svga_select_bank_switch */
+extern "C" void *mem_alloc(unsigned bytes, const char *tag, const char *file, int line);
+void  mem_free(void *p, const char *file, int line);
+int   resmgr_stream_open(char *name, int *size);
+uint  resmgr_stream_read(int file, void *buffer, uint bytes);
+void  resmgr_stream_seek(int file, dword offset, int origin);
+void  resmgr_stream_close(int file);
+int   lock_code_region(void (*code)(void), int bytes);        /* DPMI-lock code */
+int   unlock_code_region(void (*code)(void), int bytes);        /* DPMI-unlock code */
+int   lock_data_region(void *data, int bytes);        /* DPMI-lock data */
+int   unlock_data_region(void *data, int bytes);   /* DPMI-unlock data */
+int   movie_double_present(void);                         /* copy the decoded frame to the screen through VBE */
+extern "C" int fvf_unlock_memory(void);                 /* fvf_unlock_memory */
+extern "C" int svga_select_bank_switch(int chipset);          /* svga_select_bank_switch */
 extern "C" void fvf_queue_pcm(uint samples, char *pcm);
 #pragma aux fvf_queue_pcm "fvf_queue_pcm" parm caller [] modify exact [eax ecx edx];
 
@@ -217,9 +217,9 @@ FvfMovie::FvfMovie(int min_chunks, int max_chunks)
 {
     chunk_count = 0;
     while (chunk_count < max_chunks) {
-        if ((chunks[chunk_count].buffer = (ChunkHeader *)_ncalloc(ChunkBufferBytes, "bcs", "..\\lib\\fvfaudio.cpp", 0xb6)) == 0)
+        if ((chunks[chunk_count].buffer = (ChunkHeader *)mem_alloc(ChunkBufferBytes, "bcs", "..\\lib\\fvfaudio.cpp", 0xb6)) == 0)
             break;
-        awayteam_359be(chunks[chunk_count].buffer, ChunkBufferBytes);
+        lock_data_region(chunks[chunk_count].buffer, ChunkBufferBytes);
         chunks[chunk_count].next = &chunks[chunk_count + 1];
         chunks[chunk_count].prev = &chunks[chunk_count - 1];
         chunks[chunk_count].frame = (FrameHeader *)(chunks[chunk_count].buffer + 1);
@@ -229,8 +229,8 @@ FvfMovie::FvfMovie(int min_chunks, int max_chunks)
     if (chunk_count < min_chunks) {
         while (chunk_count) {
             chunk_count--;
-            awayteam_dpmi_int31(chunks[chunk_count].buffer, ChunkBufferBytes);
-            sprite_free(chunks[chunk_count].buffer, "..\\lib\\fvfaudio.cpp", 200);
+            unlock_data_region(chunks[chunk_count].buffer, ChunkBufferBytes);
+            mem_free(chunks[chunk_count].buffer, "..\\lib\\fvfaudio.cpp", 200);
             chunks[chunk_count].buffer = 0;
         }
     } else {
@@ -247,8 +247,8 @@ FvfMovie::~FvfMovie()
 {
     while (chunk_count) {
         chunk_count--;
-        awayteam_dpmi_int31(chunks[chunk_count].buffer, ChunkBufferBytes);
-        sprite_free(chunks[chunk_count].buffer, "..\\lib\\fvfaudio.cpp", 0xd9);
+        unlock_data_region(chunks[chunk_count].buffer, ChunkBufferBytes);
+        mem_free(chunks[chunk_count].buffer, "..\\lib\\fvfaudio.cpp", 0xd9);
     }
 }
 
@@ -260,34 +260,34 @@ int fvf_open_file(FvfMovie *movie, char *name)
     uint bytes;
     ChunkHeader *buffer;
 
-    movie->file = resmgr_21699(name, &size);
-    if (resmgr_216d2(movie->file, &movie->header, 0x60) != 0x60)
+    movie->file = resmgr_stream_open(name, &size);
+    if (resmgr_stream_read(movie->file, &movie->header, 0x60) != 0x60)
         return -1;
-    resmgr_2170f(movie->file, movie->header.video_header, 0);
-    if (resmgr_216d2(movie->file, &movie->video, 0x2c) != 0x2c)
+    resmgr_stream_seek(movie->file, movie->header.video_header, 0);
+    if (resmgr_stream_read(movie->file, &movie->video, 0x2c) != 0x2c)
         return -1;
-    resmgr_2170f(movie->file, movie->header.audio_header, 0);
-    if (resmgr_216d2(movie->file, &movie->audio, 0x10) != 0x10)
+    resmgr_stream_seek(movie->file, movie->header.audio_header, 0);
+    if (resmgr_stream_read(movie->file, &movie->audio, 0x10) != 0x10)
         return -1;
-    resmgr_2170f(movie->file, movie->video.palette_offset, 0);
+    resmgr_stream_seek(movie->file, movie->video.palette_offset, 0);
     bytes = movie->video.palette_count * 3;
-    if (resmgr_216d2(movie->file, movie->palette, bytes) != bytes)
+    if (resmgr_stream_read(movie->file, movie->palette, bytes) != bytes)
         return -1;
     buffer = movie->chunks[0].buffer;
-    resmgr_2170f(movie->file, movie->header.first_chunk, 0);
-    if (resmgr_216d2(movie->file, buffer, 0x10) != 0x10)
+    resmgr_stream_seek(movie->file, movie->header.first_chunk, 0);
+    if (resmgr_stream_read(movie->file, buffer, 0x10) != 0x10)
         return -1;
-    resmgr_2170f(movie->file, movie->header.first_chunk, 0);
+    resmgr_stream_seek(movie->file, movie->header.first_chunk, 0);
     bytes = buffer->bytes;
-    if (resmgr_216d2(movie->file, buffer, bytes) != bytes)
+    if (resmgr_stream_read(movie->file, buffer, bytes) != bytes)
         return -1;
     buffer = movie->chunks[0].buffer;
-    resmgr_2170f(movie->file, movie->header.second_chunk, 0);
-    if (resmgr_216d2(movie->file, buffer, 0x10) != 0x10)
+    resmgr_stream_seek(movie->file, movie->header.second_chunk, 0);
+    if (resmgr_stream_read(movie->file, buffer, 0x10) != 0x10)
         return -1;
-    resmgr_2170f(movie->file, movie->header.second_chunk, 0);
+    resmgr_stream_seek(movie->file, movie->header.second_chunk, 0);
     bytes = buffer->bytes;
-    if (resmgr_216d2(movie->file, buffer, bytes) != bytes)
+    if (resmgr_stream_read(movie->file, buffer, bytes) != bytes)
         return -1;
     buffer = movie->chunks[0].buffer;
     movie->chunks[0].state = ChunkReading;
@@ -299,7 +299,7 @@ int fvf_open_file(FvfMovie *movie, char *name)
  *  @note [asm] DOS VA 0x16cd8, 20 bytes. */
 void fvf_close_file(FvfMovie *movie)
 {
-    resmgr_2173a(movie->file);
+    resmgr_stream_close(movie->file);
 }
 
 /** @brief Read at most one block of the next chunk, so the disk never holds up a frame for long.
@@ -317,7 +317,7 @@ void fvf_read_ahead(FvfMovie *movie)
             return;
         }
         g_fvf_read_bytes = g_fvf_next_bytes > ReadBlockBytes ? ReadBlockBytes : g_fvf_next_bytes;
-        if (resmgr_216d2(movie->file, chunk->buffer, g_fvf_read_bytes) != g_fvf_read_bytes) {
+        if (resmgr_stream_read(movie->file, chunk->buffer, g_fvf_read_bytes) != g_fvf_read_bytes) {
             chunk->state = ChunkEnd;
             g_fvf_reading = 0;
             return;
@@ -330,7 +330,7 @@ void fvf_read_ahead(FvfMovie *movie)
     if (g_fvf_read_bytes > 0) {
         if (g_fvf_read_bytes > ReadBlockBytes)
             g_fvf_read_bytes = ReadBlockBytes;
-        if (resmgr_216d2(movie->file, (byte *)chunk->buffer + g_fvf_read_offset, g_fvf_read_bytes) != g_fvf_read_bytes) {
+        if (resmgr_stream_read(movie->file, (byte *)chunk->buffer + g_fvf_read_offset, g_fvf_read_bytes) != g_fvf_read_bytes) {
             chunk->state = ChunkEnd;
             g_fvf_reading = 0;
             return;
@@ -354,7 +354,7 @@ int fvf_set_video_mode(FvfVideoParams *params)
     void (*bank)(void) = 0;
 
     if (params->blit_callback == 0 && params->mode != 2) {
-        bank = (void (*)(void))runtime_b3248(params->field_0e);
+        bank = (void (*)(void))svga_select_bank_switch(params->field_0e);
         if (bank == 0)
             return 1;
     }
@@ -411,10 +411,10 @@ short fvf_audio_create_ring(void)
     g_fvf_ring_bytes = AudioRingSamples;
     if (g_fvf_16bit)
         g_fvf_ring_bytes = AudioRingSamples * 2;
-    g_fvf_ring = (byte *)_ncalloc(g_fvf_ring_bytes, "audio_hook", "..\\lib\\fvfaudio.cpp", 0x1c6);
+    g_fvf_ring = (byte *)mem_alloc(g_fvf_ring_bytes, "audio_hook", "..\\lib\\fvfaudio.cpp", 0x1c6);
     if (!g_fvf_ring)
         return 1;
-    awayteam_359be(g_fvf_ring, g_fvf_ring_bytes);
+    lock_data_region(g_fvf_ring, g_fvf_ring_bytes);
     g_fvf_blocks_played = 0;
     g_fvf_sample->dwSampleSize = AudioBlockSamples;
     g_fvf_sample->lpSamplePtr = (LPSTR)g_fvf_ring;
@@ -474,8 +474,8 @@ void fvf_audio_stop(void)
 void fvf_audio_free_ring(void)
 {
     if (g_fvf_ring) {
-        awayteam_dpmi_int31(g_fvf_ring, g_fvf_ring_bytes);
-        sprite_free(g_fvf_ring, "..\\lib\\fvfaudio.cpp", 0x20d);
+        unlock_data_region(g_fvf_ring, g_fvf_ring_bytes);
+        mem_free(g_fvf_ring, "..\\lib\\fvfaudio.cpp", 0x20d);
         g_fvf_ring = 0;
         g_fvf_sample->lpSamplePtr = 0;
         g_fvf_sample->lpCallback = 0;
@@ -495,14 +495,14 @@ void fvf_close(void)
         g_fvf_is_open = 0;
         if (g_fvf_blocks_played)
             sosDIGIStopSample(g_fvf_driver, g_fvf_sample_handle);
-        awayteam_dpmi_int31(&g_fvf_data_lock_start, &g_fvf_data_lock_end - &g_fvf_data_lock_start);
-        awayteam_dpmi_int31(&g_fvf_bss_lock_start, &g_fvf_bss_lock_end - &g_fvf_bss_lock_start);
-        awayteam_35979(fvf_lock_start, (char *)fvf_lock_end - (char *)fvf_lock_start);
+        unlock_data_region(&g_fvf_data_lock_start, &g_fvf_data_lock_end - &g_fvf_data_lock_start);
+        unlock_data_region(&g_fvf_bss_lock_start, &g_fvf_bss_lock_end - &g_fvf_bss_lock_start);
+        unlock_code_region(fvf_lock_start, (char *)fvf_lock_end - (char *)fvf_lock_start);
         FvdClose();
         if (g_sound_driver_loaded)
             fvf_audio_free_ring();
         fvf_close_file(g_fvf_state);
-        awayteam_dpmi_int31(g_fvf_state, MovieStateBytes);
+        unlock_data_region(g_fvf_state, MovieStateBytes);
         delete g_fvf_state;
     }
 }
@@ -668,10 +668,10 @@ void __far __pascal fvf_audio_callback(void)
  *  @note [asm] DOS VA 0x178b8, 51 bytes. */
 void *fvf_locked_alloc(int bytes)
 {
-    int *block = (int *)_ncalloc(bytes + 4, "fvf", "..\\lib\\fvfaudio.cpp", 0x360);
+    int *block = (int *)mem_alloc(bytes + 4, "fvf", "..\\lib\\fvfaudio.cpp", 0x360);
 
     *block = bytes;
-    awayteam_359be(block + 1, bytes);
+    lock_data_region(block + 1, bytes);
     return block + 1;
 }
 
@@ -681,8 +681,8 @@ void fvf_locked_free(void *data)
 {
     int *block = (int *)data - 1;
 
-    awayteam_dpmi_int31(data, *block);
-    sprite_free(block, "..\\lib\\fvfaudio.cpp", 0x36b);
+    unlock_data_region(data, *block);
+    mem_free(block, "..\\lib\\fvfaudio.cpp", 0x36b);
 }
 
 /** @brief Decode the next frame and show it unless skip is set; starts the sound after the first one.
@@ -696,7 +696,7 @@ void fvf_show_frame(word skip)
         if (g_fvf_frame.data) {
             FvdProcessVideoFrame(&g_fvf_frame, &g_fvf_codec_result);
             if (g_fvf_use_vbe && skip == 0)
-                awayteam_36320();
+                movie_double_present();
             if (g_fvf_audio_pending) {
                 fvf_audio_start();
                 g_fvf_audio_pending = 0;
@@ -731,7 +731,7 @@ short fvf_open(char *filename, FvfVideoParams *params)
     if (params->buffer_chunks > 1 && params->buffer_chunks < 21)
         chunks = (word)params->buffer_chunks;
     g_fvf_state = new("..\\lib\\fvfaudio.cpp", 0x3cb) FvfMovie(2, chunks);
-    awayteam_359be(g_fvf_state, MovieStateBytes);
+    lock_data_region(g_fvf_state, MovieStateBytes);
     if (fvf_open_file(g_fvf_state, filename) == -1)
         return -1;
     while (g_fvf_state->writer->next->state == ChunkFree)
@@ -742,7 +742,7 @@ short fvf_open(char *filename, FvfVideoParams *params)
     if (params->frame_delay_override)
         g_fvf_frame_delay = params->frame_delay_override + 1;
     if (g_fvf_state->header.magic != 0x20465646) {
-        awayteam_dpmi_int31(g_fvf_state, MovieStateBytes);
+        unlock_data_region(g_fvf_state, MovieStateBytes);
         delete g_fvf_state;
         return -7;
     }
@@ -836,10 +836,10 @@ short fvf_open(char *filename, FvfVideoParams *params)
     }
     result = FvdInit(&g_fvf_settings);
     if (result != 0) {
-        runtime_b30c0();
+        fvf_unlock_memory();
 release_movie:
         fvf_close_file(g_fvf_state);
-        awayteam_dpmi_int31(g_fvf_state, MovieStateBytes);
+        unlock_data_region(g_fvf_state, MovieStateBytes);
         delete g_fvf_state;
     } else {
         if (g_sound_driver_loaded && g_fvf_state->audio.channels && !g_fvf_audio_state) {
@@ -848,9 +848,9 @@ release_movie:
         }
         g_fvf_frame_count = -1;
         if (result == 0) {
-            awayteam_35934(fvf_lock_start, (char *)fvf_lock_end - (char *)fvf_lock_start);
-            awayteam_359be(&g_fvf_bss_lock_start, &g_fvf_bss_lock_end - &g_fvf_bss_lock_start);
-            awayteam_359be(&g_fvf_data_lock_start, &g_fvf_data_lock_end - &g_fvf_data_lock_start);
+            lock_code_region(fvf_lock_start, (char *)fvf_lock_end - (char *)fvf_lock_start);
+            lock_data_region(&g_fvf_bss_lock_start, &g_fvf_bss_lock_end - &g_fvf_bss_lock_start);
+            lock_data_region(&g_fvf_data_lock_start, &g_fvf_data_lock_end - &g_fvf_data_lock_start);
         }
         g_fvf_is_open = 1;
         g_fvf_start_clock = *(volatile int *)&g_game_clock;   /* the timer interrupt advances it */

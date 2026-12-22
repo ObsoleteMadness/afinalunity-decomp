@@ -1,21 +1,21 @@
 /** @file help.cpp */
 
-#define NOPROTO_help_97f53
-#define NOPROTO_help_could_save
-#define NOPROTO_help_9a5dd
-#define NOPROTO_help_9a6a0
+#define NOPROTO_help_reset_bindings
+#define NOPROTO_help_save_options
+#define NOPROTO_help_format_float
+#define NOPROTO_help_fatal_exit
 #define NOPROTO_f1_help_screen
-#define NOPROTO_help_98042
-#define NOPROTO_help_98288
+#define NOPROTO_help_draw_screen
+#define NOPROTO_help_draw_bindings
 #define NOPROTO_help_run_flight_preview
-#define NOPROTO_help_99555
-#define NOPROTO_help_9980f
-#define NOPROTO_help_99c17
-#define NOPROTO_help_996e9
-#define NOPROTO_help_error_duplicates_allowed
-#define NOPROTO_help_gouraud_shading_off
-#define NOPROTO_help_9a387
-#define NOPROTO_help_9a6cf
+#define NOPROTO_help_draw_binding_row
+#define NOPROTO_help_bottom_buttons
+#define NOPROTO_help_option_switches
+#define NOPROTO_help_restore_combat_view
+#define NOPROTO_help_find_duplicates
+#define NOPROTO_help_draw_detail_status
+#define NOPROTO_help_load_options
+#define NOPROTO_help_setup_viewport
 #define NOPROTO_units_control_audio
 
 #include "platform.h"
@@ -96,7 +96,7 @@ struct SpaceShipList {
 /** 0x21-byte scanner line buffer (previous copy). [inf] Was Ghidra DAT_0020f9c7 (DOS 0x20f9c7). */
 #define g_scanner_line_prev (DAT_0020f9c7)
 
-/** Constant 0x3abf stored by spcutil_84ec5. [inf] Was Ghidra DAT_001683a4 (DOS 0x1683a4). */
+/** Constant 0x3abf stored by spcutil_setup_screen. [inf] Was Ghidra DAT_001683a4 (DOS 0x1683a4). */
 #define g_space_init_const (DAT_001683a4)
 
 /** Loaded WARNINGC sample played by the help/flight preview. [dec] Was Ghidra DAT_00211498 (DOS 0x211498). */
@@ -144,7 +144,7 @@ struct SpaceShipList {
 /** Flag cleared by the help screens. [inf] Was Ghidra DAT_00168388 (DOS 0x168388). */
 #define g_help_flag_388 (DAT_00168388)
 
-/** Game-clock deadline used by help_99c17. [inf] Was Ghidra DAT_002113e4 (DOS 0x2113e4). */
+/** Game-clock deadline used by help_option_switches. [inf] Was Ghidra DAT_002113e4 (DOS 0x2113e4). */
 #define g_help_deadline (DAT_002113e4)
 
 /** Per-slot game-clock deadlines (dword array). [inf] Was Ghidra DAT_002113e8 (DOS 0x2113e8). */
@@ -180,37 +180,37 @@ void vec_to_renderer(float *out, float *in);
 void object_set_angles(Object3D *object, int x, int y, int z);
 void object_draw(Object3D *object);
 void lib3d_frame_begin(void);
-void lib3d_bcd68(void);
+void lib3d_present_double(void);
 void screen_double(void);
 }
-int runtime_b0b03(...);
-int runtime_b0d1e(...);
-int runtime_b0f7e(...);
-int runtime_b1123(...);
-int runtime_b1bbd(...);
-int runtime_bccf8(...);
-void help_97f53(void);
-void help_could_save(void);
-void help_9a5dd(undefined4 param_1,undefined4 param_2,float param_3);
-void help_9a6a0(void);
+int crt_sprintf(...);
+int crt_fopen(...);
+int crt_fclose(...);
+int crt_fwrite(...);
+int crt_exit(...);
+int lib3d_shutdown(...);
+void help_reset_bindings(void);
+void help_save_options(void);
+void help_format_float(undefined4 param_1,undefined4 param_2,float param_3);
+void help_fatal_exit(void);
 
-int runtime_b0dcd(...);
-int runtime_b966c(...);
-int runtime_b9744(...);
-int runtime_bcc68(...);
+int crt_fread(...);
+int camera_set_scale(...);
+int viewport_set(...);
+int zbuf_alloc(...);
 void f1_help_screen(void);
-void help_98042(void);
-void help_98288(void);
-char help_9980f(int mouse_state);
-void help_99c17(int mouse_state);
+void help_draw_screen(void);
+void help_draw_bindings(void);
+char help_bottom_buttons(int mouse_state);
+void help_option_switches(int mouse_state);
 void help_run_flight_preview(void);
-void help_99555(int param_1,Menu *param_2,Menu *param_3,unsigned char param_4);
+void help_draw_binding_row(int param_1,Menu *param_2,Menu *param_3,unsigned char param_4);
 void units_control_audio(char *res, int mode, int speaker, unsigned char prio, int vol);
-void help_996e9(void);
-bool help_error_duplicates_allowed(void);
-void help_gouraud_shading_off(void);
-void help_9a387(void);
-void help_9a6cf(void);
+void help_restore_combat_view(void);
+bool help_find_duplicates(void);
+void help_draw_detail_status(void);
+void help_load_options(void);
+void help_setup_viewport(void);
 
 void f1_help_screen(void)
 
@@ -220,22 +220,22 @@ void f1_help_screen(void)
   
   if (!!(g_menu_dirty)) {
     local_14 = g_game_clock;
-    awayteam_save_draw_state();
-    awayteam_select_font(0);
+    screen_save_text_state();
+    screen_select_font(0);
     g_cheat_enabled = 0;
     memcpy(local_314,&g_palette,0x300);
     g_warning_sample = (undefined4)((Menu *)sound_load_sample("WARNINGC.MAC",0,0));
     g_help_env_c = g_space_env_c;
     g_help_env_a = g_space_env_a;
-    awayteam_set_text_colors(0xad,0xa9);
-    help_98042();
+    screen_set_text_colors(0xad,0xa9);
+    help_draw_screen();
     memset(&g_scanner_line_prev,0,0x21);
     cpputils_show_palette();
     units_control_audio(0,3,8,0,shiploop_get_dat_102ac4());
     help_run_flight_preview();
     units_control_audio(0,3,8,0,shiploop_get_dat_102ac4());
-    help_996e9();
-    awayteam_restore_draw_state();
+    help_restore_combat_view();
+    screen_restore_text_state();
     sound_free_sample(g_warning_sample);
     memcpy(&g_palette,local_314,0x300);
     g_game_clock = local_14;
@@ -243,10 +243,10 @@ void f1_help_screen(void)
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Restores the default key bindings.
  *  @note Mac TrekGame.ppc: 0x146678.
  *  @note DOS VA 0x97f53, 66 bytes. */
-void help_97f53(void)
+void help_reset_bindings(void)
 
 {
   int local_14;
@@ -271,7 +271,7 @@ int key_to_binding_slot(int param_1)
 
 /** @brief Looks up the display label string for a key command code in the binding table.
  *  @note [asm] Mac TrekGame.ppc: 0x146714; DOS VA 0x97fec, 86 bytes. */
-undefined * help_97fec(int param_1)
+undefined * help_key_label(int param_1)
 {
   uint idx;
 
@@ -283,7 +283,8 @@ undefined * help_97fec(int param_1)
   return (undefined *)0;
 }
 
-void help_98042(void)
+/** @brief Draws the options screen and prepares its 3D view. */
+void help_draw_screen(void)
 {
   uint i;
   Sprite *background;
@@ -292,7 +293,7 @@ void help_98042(void)
   sprite_place(background,0x140,0x1a2,0x29a);
   newwins_sprite_show(background);
   newwins_run_window_events(&g_main_window,0);
-  awayteam_update_span_bounds(0,0,0x27f,0x1df);
+  screen_mark_dirty(0,0,0x27f,0x1df);
   delete background;
   cpputils_fill_rect(0x55,0x74,0x77,0x154,0xa8);
   for (i = 0; i < 0x11; i++) {
@@ -301,7 +302,7 @@ void help_98042(void)
   screen_draw_hline(0x74,0x55,0xff,0xaa);
   screen_draw_hline(0x154,0x55,0xff,0xaa);
   cpputils_fill_rect(399,0x80,0x222,0x10d,0);
-  help_98288();
+  help_draw_bindings();
   screen_draw_vline(0x55,0x74,0x154,0xaa);
   screen_draw_vline(0xff,0x74,0x154,0xaa);
   screen_draw_vline(0x78,0x74,0x154,0xaa);
@@ -312,15 +313,15 @@ void help_98042(void)
   g_menu_icon_w = 0x94;
   g_menu_icon_h = 0x8d;
   g_space_init_const = *(int *)&g_menu_rect_y0 * 0x280 + *(int *)&g_menu_rect_x0;
-  help_9a6cf();
-  runtime_b966c(g_space_init_flag_a);
-  runtime_b9744(0,0,0x3f800000,0x3f800000,0x3f000000,0x3f000000,0xaab);  /* scale 1.0, center 0.5 as floats */
+  help_setup_viewport();
+  camera_set_scale(g_space_init_flag_a);
+  viewport_set(0,0,1.0f,1.0f,0.5f,0.5f,0xaab);  /* scale 1.0, center 0.5 as floats */
 }
 
 extern char * PTR_s_Pitch_Down_00168344;
 /** @brief Redraws all 16 key-binding rows and clears the help status message line.
  *  @note [asm] DOS VA 0x98288, 252 bytes. */
-void help_98288(void)
+void help_draw_bindings(void)
 {
   undefined *label;
   int idx;
@@ -328,17 +329,17 @@ void help_98288(void)
 
   for (idx = 0; idx < 0x10; idx++) {
     key = (&g_help_bindings)[idx];
-    label = help_97fec(key);
+    label = help_key_label(key);
     if (label != (undefined *)0) {
-      help_99555(idx, (Menu *)label, (Menu *)((&PTR_s_Pitch_Down_00168344)[idx]), 0);
+      help_draw_binding_row(idx, (Menu *)label, (Menu *)((&PTR_s_Pitch_Down_00168344)[idx]), 0);
     }
   }
   screen_draw_vline(0x55,0x74,0x154,0xaa);
   screen_draw_vline(0xff,0x74,0x154,0xaa);
   screen_draw_vline(0x78,0x74,0x154,0xaa);
-  awayteam_update_span_bounds(0x55,0x74,0xff,0x154);
+  screen_mark_dirty(0x55,0x74,0xff,0x154);
   cpputils_fill_rect(0x57,0x156,0xff,0x161,0);
-  awayteam_update_span_bounds(0x57,0x156,0xff,0x161);
+  screen_mark_dirty(0x57,0x156,0xff,0x161);
 }
 
 extern char * PTR_s_Pitch_Down_00168344;
@@ -447,27 +448,27 @@ void help_run_flight_preview(void)
   switch (g_help_ship_value) {
   case 0:
     g_help_flag_388 = 0;
-    screen_draw_text_alias(0x1b6, 300, (Menu *)"High");
+    screen_draw_string(0x1b6, 300, (Menu *)"High");
     break;
   case 0x3000:
     g_help_flag_388 = 1;
-    screen_draw_text_alias(0x1b6, 300, (Menu *)"Medium");
+    screen_draw_string(0x1b6, 300, (Menu *)"Medium");
     break;
   case 0x3800:
     g_help_flag_388 = 2;
-    screen_draw_text_alias(0x1b6, 300, (Menu *)"Low");
+    screen_draw_string(0x1b6, 300, (Menu *)"Low");
     break;
   default:
     g_help_flag_388 = 0;
-    screen_draw_text_alias(0x1b6, 300, (Menu *)"High");
+    screen_draw_string(0x1b6, 300, (Menu *)"High");
     break;
   }
 
-  help_gouraud_shading_off();
-  awayteam_update_span_bounds(0x19a,0x119,0x21a,0x137);
-  help_99f74(0x82,0x90,g_help_gouraud_on,"Off","On");
-  help_99f74(0xac,0xba,g_help_saved_flag,"1x","2x");
-  help_99f74(0xd6,0xe4,g_help_saved_menu_enabled,"Off","On");
+  help_draw_detail_status();
+  screen_mark_dirty(0x19a,0x119,0x21a,0x137);
+  help_draw_switch(0x82,0x90,g_help_gouraud_on,"Off","On");
+  help_draw_switch(0xac,0xba,g_help_saved_flag,"1x","2x");
+  help_draw_switch(0xd6,0xe4,g_help_saved_menu_enabled,"Off","On");
   previous_tick = g_game_clock;
   do {
     frame_ticks = previous_tick - g_game_clock;
@@ -476,12 +477,12 @@ void help_run_flight_preview(void)
     frame_fraction = (float)frame_ticks / 291.0f;
     previous_tick = g_game_clock;
     cpputils_fill_rect(399,0x80,0x223,0x10d,0);
-    awayteam_update_span_bounds(399,0x80,0x223,0x10d);
+    screen_mark_dirty(399,0x80,0x223,0x10d);
     if (g_help_gouraud_on != 0) {
       for (index = 0; (int)index < 0x50; index++) {
         column_x = (int)stars[index] >> 0x10;
         row_y = stars[index] & 0xffff;
-        awayteam_3508c(column_x,row_y,0x87);
+        screen_put_pixel(column_x,row_y,0x87);
       }
     }
     if (g_help_saved_menu_enabled != 0) {
@@ -509,10 +510,10 @@ void help_run_flight_preview(void)
       }
     }
     lib3d_frame_begin();
-    fx_7adc9(preview_ship);
+    fx_apply_damage_textures(preview_ship);
     object_draw((Object3D *)model_position);
-    fx_7acea(preview_ship);
-    lib3d_bcd68();
+    fx_restore_textures(preview_ship);
+    lib3d_present_double();
     mouse_poll(&mouse);
     if (((last_mouse_x - (int)mouse.x) > 0 ? (last_mouse_x - (int)mouse.x) : 0 - (last_mouse_x - (int)mouse.x)) < 10 &&
         ((last_mouse_y - (int)mouse.y) > 0 ? (last_mouse_y - (int)mouse.y) : 0 - (last_mouse_y - (int)mouse.y)) < 10) {
@@ -534,17 +535,17 @@ void help_run_flight_preview(void)
         column_x = 0x78;
         row_y = (selected_binding * 0xe) + 0x74;
         if (flash_active != 0) {
-          awayteam_set_text_colors(0xa9,0xac);
+          screen_set_text_colors(0xa9,0xac);
           cpputils_fill_rect(0x56,row_y + 1,column_x + -1,row_y + 0xd,0xac);
-          screen_draw_text_alias(0x5a,row_y + 3,(Menu *)"????");
-          awayteam_set_text_colors(0xa8,0xae);
-          screen_draw_text_alias(column_x + 5,row_y + 3,(Menu *)(&PTR_s_Pitch_Down_00168344)[selected_binding]) ;
+          screen_draw_string(0x5a,row_y + 3,(Menu *)"????");
+          screen_set_text_colors(0xa8,0xae);
+          screen_draw_string(column_x + 5,row_y + 3,(Menu *)(&PTR_s_Pitch_Down_00168344)[selected_binding]) ;
         }
         else {
           cpputils_fill_rect(0x56, row_y + 1, column_x - 1, row_y + 0xd, 0xac);
           cpputils_fill_rect(column_x + 1,row_y + 1,column_x + 0x87,row_y + 0xd,0xae);
         }
-        awayteam_update_span_bounds(0x55,row_y,0xff,row_y + 0xe);
+        screen_mark_dirty(0x55,row_y,0xff,row_y + 0xe);
         next_flash_tick = g_game_clock + 0x48;
       }
     }
@@ -553,15 +554,15 @@ void help_run_flight_preview(void)
           (int)mouse.y > 0x74 && (int)mouse.y < 0x154) {
         selected_binding = (int)mouse.y - 0x74;
         selected_binding /= 0xe;
-        help_9a1f3(1);
-        help_98288();
+        help_play_sound(1);
+        help_draw_bindings();
         if (selected_binding < 0 || 0x10 < selected_binding) {
           next_flash_tick = 0;
         }
         else {
-          binding_label = help_97fec((&g_help_bindings)[selected_binding]);
+          binding_label = help_key_label((&g_help_bindings)[selected_binding]);
           if (binding_label != (undefined *)0x0) {
-            help_99555(selected_binding,(Menu *)(binding_label),(Menu *)((&PTR_s_Pitch_Down_00168344)[selected_binding]),(signed char)1);
+            help_draw_binding_row(selected_binding,(Menu *)(binding_label),(Menu *)((&PTR_s_Pitch_Down_00168344)[selected_binding]),(signed char)1);
           }
         }
         screen_draw_vline(0x55,0x74,0x154,0xaa);
@@ -572,11 +573,11 @@ void help_run_flight_preview(void)
       else {
         next_flash_tick = 0;
         if (flash_active != 0) {
-          help_98288();
+          help_draw_bindings();
         }
       }
-      help_99c17((int)&mouse);
-      exit_requested = help_9980f((int)&mouse);
+      help_option_switches((int)&mouse);
+      exit_requested = help_bottom_buttons((int)&mouse);
     }
     key_event = key_read_struct();
     command = key_to_command_code(key_event);
@@ -589,24 +590,24 @@ void help_run_flight_preview(void)
       binding_conflict = 1;
       for (index = 0; index < 0x4a; index++) {
         if (command == (undefined *)0x3b00) {
-          help_9a1f3(0);
-          awayteam_set_text_colors(0xa7,0);
+          help_play_sound(0);
+          screen_set_text_colors(0xa7,0);
           cpputils_fill_rect(0x57,0x15a,0xff,0x163,0);
-          screen_draw_text_alias(0x57,0x15a,(Menu *)"ERROR: F1 cannot be reassigned.");
-          awayteam_update_span_bounds(0x55,0x74,0xff,0x168);
+          screen_draw_string(0x57,0x15a,(Menu *)"ERROR: F1 cannot be reassigned.");
+          screen_mark_dirty(0x55,0x74,0xff,0x168);
           break;
         }
         if (command == (undefined *)0x100) {
-          help_9a1f3(0);
-          awayteam_set_text_colors(0xa7,0);
+          help_play_sound(0);
+          screen_set_text_colors(0xa7,0);
           cpputils_fill_rect(0x57,0x15a,0xff,0x163,0);
-          screen_draw_text_alias(0x57,0x15a,(Menu *)"ERROR: ESC cannot be reassigned.");
-          awayteam_update_span_bounds(0x55,0x74,0xff,0x168);
+          screen_draw_string(0x57,0x15a,(Menu *)"ERROR: ESC cannot be reassigned.");
+          screen_mark_dirty(0x55,0x74,0xff,0x168);
           break;
         }
         if (command == *(undefined **)(&g_help_bindings_default + index * 4)) {
           (&g_help_bindings)[selected_binding] = (undefined4)(command);
-          help_98288();
+          help_draw_bindings();
           screen_draw_vline(0x55,0x74,0x154,0xaa);
           screen_draw_vline(0xff,0x74,0x154,0xaa);
           screen_draw_vline(0x78,0x74,0x154,0xaa);
@@ -690,11 +691,11 @@ void help_run_flight_preview(void)
           break;
         }
         if (redraw_selection != 0) {
-          help_9a1f3(1);
-          help_98288();
-          binding_label = help_97fec((&g_help_bindings)[selected_binding]);
+          help_play_sound(1);
+          help_draw_bindings();
+          binding_label = help_key_label((&g_help_bindings)[selected_binding]);
           if (binding_label != (undefined *)0x0) {
-            help_99555(selected_binding,(Menu *)(binding_label),(Menu *)((&PTR_s_Pitch_Down_00168344)[selected_binding]),(signed char)1);
+            help_draw_binding_row(selected_binding,(Menu *)(binding_label),(Menu *)((&PTR_s_Pitch_Down_00168344)[selected_binding]),(signed char)1);
           }
           screen_draw_vline(0x55,0x74,0x154,0xaa);
           screen_draw_vline(0xff,0x74,0x154,0xaa);
@@ -712,8 +713,8 @@ void help_run_flight_preview(void)
     if (screen_scale >= 2) {
       screen_double();
     }
-    sprite_2769f();
-    audio_756a4();
+    screen_update_frame();
+    audio_update();
     if ((g_cheat_enabled != 0 && g_cheat_match_index != -1) &&
         (((int)g_geoload_flag_block >> 0x18) == 0 && g_difficulty == 1)) {
       float spawn_position[3];
@@ -730,11 +731,11 @@ void help_run_flight_preview(void)
       spawn_index = (*(int *)g_Combat_211380)++;
       ((HelpCombatShips *)g_Combat_211380)->ships[spawn_index] = geoload_create_combat_ship(10,0x5000,"BX.BIN",spawn_index);
       if (spawn_index == 0) {
-        scanner_92bc8(spawn_index,"Hey, Mike Rhing. How\'s Florida?");
+        scanner_add_message(spawn_index,"Hey, Mike Rhing. How\'s Florida?");
       }
       if (spawn_index == 6) {
-        scanner_92bc8(spawn_index,"Every picture tells a lie.");
-        scanner_92bc8(spawn_index,"Polygonal problems attributed to Steve Speer.");
+        scanner_add_message(spawn_index,"Every picture tells a lie.");
+        scanner_add_message(spawn_index,"Polygonal problems attributed to Steve Speer.");
       }
       geoload_place_ship(((HelpCombatShips *)g_Combat_211380)->ships[spawn_index],spawn_position);
     }
@@ -743,7 +744,7 @@ void help_run_flight_preview(void)
 
 /** @brief Draws one key-binding row in normal or highlighted style.
  *  @note [asm] DOS VA 0x99555, 404 bytes. */
-void help_99555(int param_1,Menu *param_2,Menu *param_3,unsigned char param_4)
+void help_draw_binding_row(int param_1,Menu *param_2,Menu *param_3,unsigned char param_4)
 {
   int col_x;
   int row_y;
@@ -753,24 +754,25 @@ void help_99555(int param_1,Menu *param_2,Menu *param_3,unsigned char param_4)
   if (param_4) {
     cpputils_fill_rect(0x55, row_y, col_x - 1, row_y + 0xe, 0xac);
     cpputils_fill_rect(col_x, row_y, col_x + 0x87, row_y + 0xe, 0xae);
-    awayteam_set_text_colors(0xa9, 0xac);
-    screen_draw_text_alias(0x5a, row_y + 3, param_2);
-    awayteam_set_text_colors(0xa8, 0xae);
-    screen_draw_text_alias(col_x + 5, row_y + 3, param_3);
+    screen_set_text_colors(0xa9, 0xac);
+    screen_draw_string(0x5a, row_y + 3, param_2);
+    screen_set_text_colors(0xa8, 0xae);
+    screen_draw_string(col_x + 5, row_y + 3, param_3);
   }
   else {
     cpputils_fill_rect(0x55, row_y, col_x - 1, row_y + 0xe, 0xa8);
     cpputils_fill_rect(col_x, row_y, col_x + 0x87, row_y + 0xe, 0xa9);
-    awayteam_set_text_colors(0xac, 0xa8);
-    screen_draw_text_alias(0x5a, row_y + 3, param_2);
-    awayteam_set_text_colors(0xad, 0xa9);
-    screen_draw_text_alias(col_x + 5, row_y + 3, param_3);
+    screen_set_text_colors(0xac, 0xa8);
+    screen_draw_string(0x5a, row_y + 3, param_2);
+    screen_set_text_colors(0xad, 0xa9);
+    screen_draw_string(col_x + 5, row_y + 3, param_3);
   }
   screen_draw_hline(row_y, 0x55, 0xff, 0xaa);
   screen_draw_hline(row_y + 0xe, 0x55, 0xff, 0xaa);
 }
 
-void help_996e9(void)
+/** @brief Restores the 3D view of the tactical screen, small or full, and redraws it. */
+void help_restore_combat_view(void)
 
 {
   if (*(signed char *)(g_space_env_ptr + 0x74) != (signed char)'\0') {
@@ -781,9 +783,9 @@ void help_996e9(void)
     g_menu_icon_w = 0x140;
     g_menu_icon_h = 0xdc;
     g_space_init_const = 0x3abf;
-    help_9a6cf();
-    runtime_b966c(g_space_init_flag_a);
-    runtime_b9744(0,0,0x3f800000,0x3f800000,0x3f000000,0x3f000000,0xaab);
+    help_setup_viewport();
+    camera_set_scale(g_space_init_flag_a);
+    viewport_set(0,0,1.0f,1.0f,0.5f,0.5f,0xaab);
   }
   else {
     g_menu_rect_x0 = 0;
@@ -793,18 +795,18 @@ void help_996e9(void)
     g_menu_icon_w = 0x281;
     g_menu_icon_h = 0x116;
     g_space_init_const = 0x2f80;
-    help_9a6cf();
-    runtime_b966c(g_space_init_flag_a);
-    runtime_b9744(0,0,0x3f800000,0x3f800000,0x3f000000,0x3f000000,0xaab);
+    help_setup_viewport();
+    camera_set_scale(g_space_init_flag_a);
+    viewport_set(0,0,1.0f,1.0f,0.5f,0.5f,0xaab);
   }
-  ai_77265();
+  ai_restore_combat_screen();
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Handles clicks on the default, cancel and accept buttons of the options screen.
  *  @note Mac TrekGame.ppc: 0x14812c.
  *  @note DOS VA 0x9980f, 583 bytes. */
-char help_9980f(int mouse)
+char help_bottom_buttons(int mouse)
 {
   int i;
 
@@ -822,8 +824,8 @@ char help_9980f(int mouse)
     g_gouraud_disabled = 0;
     g_combat_model_render_flags = 0;
     g_space_menu_enabled = 1;
-    help_9a1f3(2);
-    help_could_save();
+    help_play_sound(2);
+    help_save_options();
     return 1;
   }
   if (*(int *)(mouse + 0xc) > 0x103 && *(int *)(mouse + 0xc) < 0x17b) {
@@ -831,11 +833,11 @@ char help_9980f(int mouse)
     for (i = 0; (uint)i < *(uint *)g_Combat_211380; i++) {
       *(int *)(*(int *)(*(int *)(((SpaceShipList *)g_Combat_211380)->ships[i] + 0xc4) + 0x18) + 4) = g_help_ship_value;
     }
-    help_9a1f3(2);
+    help_play_sound(2);
     return 1;
   }
   if (*(int *)(mouse + 0xc) > 0x1b3 && *(int *)(mouse + 0xc) < 0x22a) {
-    if ((char)help_error_duplicates_allowed()) {
+    if ((char)help_find_duplicates()) {
       return 0;
     }
     for (i = 0; (uint)i < *(uint *)g_Combat_211380; i++) {
@@ -845,8 +847,8 @@ char help_9980f(int mouse)
     g_gouraud_disabled = (*(int *)&g_help_gouraud_on == 0) ? 1 : 0;
     g_combat_model_render_flags = g_help_saved_render_flags;
     g_space_menu_enabled = *(char *)&g_help_saved_menu_enabled;
-    help_9a1f3(2);
-    help_could_save();
+    help_play_sound(2);
+    help_save_options();
     return 1;
   }
   return 0;
@@ -854,7 +856,7 @@ char help_9980f(int mouse)
 
 /** @brief Checks the 16 key bindings for duplicates, highlighting any conflicting pair.
  *  @note [asm] DOS VA 0x99a56, 221 bytes. */
-bool help_error_duplicates_allowed(void)
+bool help_find_duplicates(void)
 {
   int i;
   int j;
@@ -871,12 +873,12 @@ bool help_error_duplicates_allowed(void)
     if (dup != -1) break;
   }
   if (dup != -1) {
-    help_9a1f3(0);
-    help_99b33(i);
-    help_99b33(j);
-    awayteam_set_text_colors(0xa7, 0);
-    screen_draw_text_alias(0x57, 0x15a, (Menu *)"ERROR: Duplicates not allowed.");
-    awayteam_update_span_bounds(0x55, 0x74, 0xff, 0x168);
+    help_play_sound(0);
+    help_mark_duplicate(i);
+    help_mark_duplicate(j);
+    screen_set_text_colors(0xa7, 0);
+    screen_draw_string(0x57, 0x15a, (Menu *)"ERROR: Duplicates not allowed.");
+    screen_mark_dirty(0x55, 0x74, 0xff, 0x168);
     return 1;
   }
   return 0;
@@ -885,7 +887,7 @@ bool help_error_duplicates_allowed(void)
 extern char * PTR_s_Pitch_Down_00168344;
 /** @brief Highlights a key-binding row in error colors to flag a duplicate binding.
  *  @note [asm] DOS VA 0x99b33, 228 bytes. */
-void help_99b33(int param_1)
+void help_mark_duplicate(int param_1)
 {
   Menu *label;
   int col_x;
@@ -893,18 +895,19 @@ void help_99b33(int param_1)
   int key;
 
   key = (&g_help_bindings)[param_1];
-  label = (Menu *)help_97fec(key);
+  label = (Menu *)help_key_label(key);
   row_y = param_1 * 0xe + 0x74;
   col_x = 0x78;
   cpputils_fill_rect(0x56, row_y + 1, col_x - 1, row_y + 0xd, 0xa2);
   cpputils_fill_rect(col_x + 1, row_y + 1, col_x + 0x87, row_y + 0xd, 0xa7);
-  awayteam_set_text_colors(0xa4, 0xa2);
-  screen_draw_text_alias(0x5a, row_y + 3, label);
-  awayteam_set_text_colors(0xa2, 0xa7);
-  screen_draw_text_alias(col_x + 5, row_y + 3, (Menu *)(&PTR_s_Pitch_Down_00168344)[param_1]);
+  screen_set_text_colors(0xa4, 0xa2);
+  screen_draw_string(0x5a, row_y + 3, label);
+  screen_set_text_colors(0xa2, 0xa7);
+  screen_draw_string(col_x + 5, row_y + 3, (Menu *)(&PTR_s_Pitch_Down_00168344)[param_1]);
 }
 
-void help_99c17(int mouse)
+/** @brief Handles clicks on the shading, resolution, menu and detail switches of the options screen. */
+void help_option_switches(int mouse)
 {
   int *render_flags;
   int on;
@@ -919,8 +922,8 @@ void help_99c17(int mouse)
     }
     if (*(int *)(mouse + 0x10) > 0x82 && *(int *)(mouse + 0x10) < 0x90) {
       g_help_gouraud_on = on;
-      help_9a1f3(1);
-      help_99f74(0x82,0x90,on,"Off","On");
+      help_play_sound(1);
+      help_draw_switch(0x82,0x90,on,"Off","On");
       if (g_help_gouraud_on != 0) {
         sound_cue_play(0xc,0);
       }
@@ -930,19 +933,19 @@ void help_99c17(int mouse)
     }
     if (*(int *)(mouse + 0x10) > 0xac && *(int *)(mouse + 0x10) < 0xba) {
       g_help_saved_flag = on;
-      help_9a1f3(1);
-      runtime_b966c(g_help_saved_flag);
-      help_99f74(0xac,0xba,on,"1x","2x");
+      help_play_sound(1);
+      camera_set_scale(g_help_saved_flag);
+      help_draw_switch(0xac,0xba,on,"1x","2x");
     }
     if (*(int *)(mouse + 0x10) > 0xd6 && *(int *)(mouse + 0x10) < 0xe4) {
       g_help_saved_menu_enabled = on;
-      help_9a1f3(1);
-      help_99f74(0xd6,0xe4,on,"Off","On");
+      help_play_sound(1);
+      help_draw_switch(0xd6,0xe4,on,"Off","On");
     }
   }
   else if (*(int *)(mouse + 0xc) > 0x19a && *(int *)(mouse + 0xc) < 0x21a && *(int *)(mouse + 0x10) > 0x119 && *(int *)(mouse + 0x10) < 0x137) {
     if ((int)g_help_deadline <= (int)g_game_clock) {
-      help_9a1f3(1);
+      help_play_sound(1);
       render_flags = (int *)(*(int *)(*(int *)(((HelpCombatShips *)g_Combat_211380)->ships[g_help_ship_index] + 0xc4) + 0x18) + 4);
       g_help_deadline = g_game_clock + 0x48;
       g_help_flag_388++;
@@ -950,79 +953,80 @@ void help_99c17(int mouse)
         g_help_flag_388 = 0;
       }
       cpputils_fill_rect(0x19b,0x12a,0x219,0x136,0xa9);
-      awayteam_set_text_colors(0xad,0xa9);
+      screen_set_text_colors(0xad,0xa9);
       switch (g_help_flag_388) {
         case 0:
-          screen_draw_text_alias(0x1b6,300,(Menu *)"High");
+          screen_draw_string(0x1b6,300,(Menu *)"High");
           g_help_saved_render_flags = 0;
           *render_flags = g_help_saved_render_flags;
           break;
         case 1:
-          screen_draw_text_alias(0x1b6,300,(Menu *)"Medium");
+          screen_draw_string(0x1b6,300,(Menu *)"Medium");
           g_help_saved_render_flags = 0x3000;
           *render_flags = g_help_saved_render_flags;
           break;
         case 2:
-          screen_draw_text_alias(0x1b6,300,(Menu *)"Low");
+          screen_draw_string(0x1b6,300,(Menu *)"Low");
           g_help_saved_render_flags = 0x3800;
           *render_flags = g_help_saved_render_flags;
           break;
       }
-      awayteam_update_span_bounds(0x19a,0x119,0x21a,0x137);
-      help_gouraud_shading_off();
+      screen_mark_dirty(0x19a,0x119,0x21a,0x137);
+      help_draw_detail_status();
     }
   }
 }
 
-void help_99f74(int param_1,int param_2,int param_3,Menu *param_4,Menu *param_5)
+/** @brief Draws a two-way switch with its chosen side lit. */
+void help_draw_switch(int param_1,int param_2,int param_3,Menu *param_4,Menu *param_5)
 
 {
   cpputils_fill_rect(0x117,param_1 + 1,0x173,param_2 + -1,0xa8);
   if (param_3 != 0) {
     cpputils_fill_rect(0x145,param_1 + 1,0x173,param_2 + -1,0xa9);
-    awayteam_set_text_colors(0xac,0xa8);
-    screen_draw_text_alias(0x11e,param_1 + 3,param_4);
-    awayteam_set_text_colors(0xad,0xa9);
-    screen_draw_text_alias(0x14c,param_1 + 3,param_5);
+    screen_set_text_colors(0xac,0xa8);
+    screen_draw_string(0x11e,param_1 + 3,param_4);
+    screen_set_text_colors(0xad,0xa9);
+    screen_draw_string(0x14c,param_1 + 3,param_5);
   }
   else {
     cpputils_fill_rect(0x117,param_1 + 1,0x143,param_2 + -1,0xa9);
-    awayteam_set_text_colors(0xac,0xa8);
-    screen_draw_text_alias(0x14c,param_1 + 3,param_5);
-    awayteam_set_text_colors(0xad,0xa9);
-    screen_draw_text_alias(0x11e,param_1 + 3,param_4);
+    screen_set_text_colors(0xac,0xa8);
+    screen_draw_string(0x14c,param_1 + 3,param_5);
+    screen_set_text_colors(0xad,0xa9);
+    screen_draw_string(0x11e,param_1 + 3,param_4);
   }
   screen_draw_vline(0x144,param_1,param_2,0xaa);
-  awayteam_update_span_bounds(0x116,param_1,0x174,param_2);
+  screen_mark_dirty(0x116,param_1,0x174,param_2);
   return;
 }
 
 /** @brief Displays the Gouraud shading and texture mapping status for the current detail preset.
  *  @note [asm] DOS VA 0x9a0cc, 295 bytes. */
-void help_gouraud_shading_off(void)
+void help_draw_detail_status(void)
 {
-  awayteam_set_text_colors(0xac,0);
+  screen_set_text_colors(0xac,0);
   cpputils_fill_rect(0x193,0x13c,0x21d,0x152,0xa8);
   switch (g_help_flag_388) {
   case 0:
-    screen_draw_text_alias(0x198,0x13c,(Menu *)"Gouraud Shading On");
-    screen_draw_text_alias(0x198,0x148,(Menu *)"Texture Mapping On");
+    screen_draw_string(0x198,0x13c,(Menu *)"Gouraud Shading On");
+    screen_draw_string(0x198,0x148,(Menu *)"Texture Mapping On");
     break;
   case 1:
-    screen_draw_text_alias(0x198,0x13c,(Menu *)"Gouraud Shading On");
-    screen_draw_text_alias(0x198,0x148,(Menu *)"Texture Mapping Off");
+    screen_draw_string(0x198,0x13c,(Menu *)"Gouraud Shading On");
+    screen_draw_string(0x198,0x148,(Menu *)"Texture Mapping Off");
     break;
   case 2:
-    screen_draw_text_alias(0x198,0x13c,(Menu *)"Gouraud Shading Off");
-    screen_draw_text_alias(0x198,0x148,(Menu *)"Texture Mapping Off");
+    screen_draw_string(0x198,0x13c,(Menu *)"Gouraud Shading Off");
+    screen_draw_string(0x198,0x148,(Menu *)"Texture Mapping Off");
     break;
   }
-  awayteam_update_span_bounds(0x193,0x13c,0x21d,0x153);
+  screen_mark_dirty(0x193,0x13c,0x21d,0x153);
 }
 
 /** @brief Plays a debounced help-screen UI sound cue by slot index.
  *  @note [asm] DOS VA 0x9a1f3, 132 bytes. */
-void help_9a1f3(int param_1)
+void help_play_sound(int param_1)
 {
   if (*(int *)(&g_help_deadlines + param_1 * 4) < (int)g_game_clock) {
     units_control_audio((char *)(&g_warning_sample)[param_1],1,8,0,shiploop_get_dat_102ac4());
@@ -1033,7 +1037,8 @@ void help_9a1f3(int param_1)
   }
 }
 
-void help_could_save(void)
+/** @brief Writes options.dat. */
+void help_save_options(void)
 
 {
   undefined1 local_118 [256];
@@ -1041,17 +1046,17 @@ void help_could_save(void)
   undefined4 local_14;
   
   local_14 = 0x41322314;
-  runtime_b0b03(local_118,"%ssavegame\\options.dat",&g_install_path);
-  local_18 = runtime_b0d1e(local_118,"wb");
+  crt_sprintf(local_118,"%ssavegame\\options.dat",&g_install_path);
+  local_18 = crt_fopen(local_118,"wb");
   if (local_18 != 0) {
-    runtime_b1123(&local_14,4,1,local_18);
-    runtime_b1123(&g_help_saved_flag,4,1,local_18);
-    runtime_b1123(&g_help_gouraud_on,4,1,local_18);
-    runtime_b1123(&g_help_saved_render_flags,4,1,local_18);
-    runtime_b1123(&g_help_saved_menu_enabled,4,1,local_18);
-    runtime_b1123(&g_help_bindings,4,0x10,local_18);
-    runtime_b1123(&local_14,4,1,local_18);
-    runtime_b0f7e(local_18);
+    crt_fwrite(&local_14,4,1,local_18);
+    crt_fwrite(&g_help_saved_flag,4,1,local_18);
+    crt_fwrite(&g_help_gouraud_on,4,1,local_18);
+    crt_fwrite(&g_help_saved_render_flags,4,1,local_18);
+    crt_fwrite(&g_help_saved_menu_enabled,4,1,local_18);
+    crt_fwrite(&g_help_bindings,4,0x10,local_18);
+    crt_fwrite(&local_14,4,1,local_18);
+    crt_fclose(local_18);
   }
   else {
     mono_print("Could not save to %s\n",local_118);
@@ -1059,7 +1064,8 @@ void help_could_save(void)
   return;
 }
 
-void help_9a387(void)
+/** @brief Loads options.dat and applies it. */
+void help_load_options(void)
 
 {
   undefined1 local_220 [256];
@@ -1070,28 +1076,28 @@ void help_9a387(void)
   int local_14;
 
   local_18 = 0;
-  runtime_b0b03(local_120,"%ssavegame\\options.dat",&g_install_path);
-  local_14 = runtime_b0d1e(local_120,"rb");
+  crt_sprintf(local_120,"%ssavegame\\options.dat",&g_install_path);
+  local_14 = crt_fopen(local_120,"rb");
   if (local_14 != 0) {
-    runtime_b0dcd(&local_1c,4,1,local_14);
+    crt_fread(&local_1c,4,1,local_14);
     if (local_1c != 0x41322314) {
       local_18 = 1;
     }
     else {
-      runtime_b0dcd(&g_help_saved_flag,4,1,local_14);
-      runtime_b0dcd(&g_help_gouraud_on,4,1,local_14);
-      runtime_b0dcd(&g_help_saved_render_flags,4,1,local_14);
-      runtime_b0dcd(&g_help_saved_menu_enabled,4,1,local_14);
-      runtime_b0dcd(&g_help_bindings,4,0x10,local_14);
-      runtime_b0dcd(&local_1c,4,1,local_14);
+      crt_fread(&g_help_saved_flag,4,1,local_14);
+      crt_fread(&g_help_gouraud_on,4,1,local_14);
+      crt_fread(&g_help_saved_render_flags,4,1,local_14);
+      crt_fread(&g_help_saved_menu_enabled,4,1,local_14);
+      crt_fread(&g_help_bindings,4,0x10,local_14);
+      crt_fread(&local_1c,4,1,local_14);
       if (local_1c != 0x41322314) {
         local_18 = 1;
       }
     }
-    runtime_b0f7e(local_14);
+    crt_fclose(local_14);
   }
   if (local_18 != 0) {
-    runtime_b0b03(local_220,"%s is unreadable.  Please delete it before retrying.",local_120);
+    crt_sprintf(local_220,"%s is unreadable.  Please delete it before retrying.",local_120);
     mono_print("%s\n",local_220);
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\help.cpp",0x6d7);
     sttng_fatal_error(0,local_220,config_error_exit_code());
@@ -1106,42 +1112,46 @@ void help_9a387(void)
   return;
 }
 
-void help_9a5b8(undefined4 param_1,undefined4 param_2,undefined4 param_3)
+/** @brief Formats a message with one string. */
+void help_format_string(undefined4 param_1,undefined4 param_2,undefined4 param_3)
 
 {
-  runtime_b0b03(param_1,param_2,param_3);
+  crt_sprintf(param_1,param_2,param_3);
   return;
 }
 
-void help_9a5dd(undefined4 param_1,undefined4 param_2,float param_3)
+/** @brief Formats a message with one float. */
+void help_format_float(undefined4 param_1,undefined4 param_2,float param_3)
 
 {
-  runtime_b0b03(param_1,param_2,(double)param_3);
+  crt_sprintf(param_1,param_2,(double)param_3);
   return;
 }
 
-void help_9a607(undefined4 param_1,undefined4 param_2,undefined4 param_3)
+/** @brief Formats a message with one integer. */
+void help_format_int(undefined4 param_1,undefined4 param_2,undefined4 param_3)
 
 {
-  runtime_b0b03(param_1,param_2,param_3);
+  crt_sprintf(param_1,param_2,param_3);
   return;
 }
 
-void help_9a6a0(void)
+/** @brief Shuts the renderer and the display down and ends the program with code 1. */
+void help_fatal_exit(void)
 
 {
-  runtime_bccf8();
-  awayteam_35490();
-  awayteam_342db();
-  awayteam_3585e();
-  runtime_b1bbd(1);
+  lib3d_shutdown();
+  mouse_reset();
+  display_shutdown();
+  timer_remove();
+  crt_exit(1);
   return;
 }
 
 #define PTR_DAT_0010534c (*(char **)&PTR_DAT_0010534c)
 /** @brief Configures the 3D renderer viewport dimensions and framebuffer pointer.
  *  @note [asm] DOS VA 0x9a6cf, 117 bytes. */
-void help_9a6cf(void)
+void help_setup_viewport(void)
 {
   g_help_view_enabled = 1;
   g_help_view_x = 0;
@@ -1151,8 +1161,8 @@ void help_9a6cf(void)
   *(undefined4 *)&g_help_view_scale_lo = 0;
   g_help_view_scale_hi = 0x3ff00000;
   g_help_view_framebuffer = *(int *)&PTR_DAT_0010534c + g_space_init_const;
-  if (runtime_bcc68() != 0) {
-    help_9a6a0();
+  if (zbuf_alloc() != 0) {
+    help_fatal_exit();
   }
 }
 #undef PTR_DAT_0010534c

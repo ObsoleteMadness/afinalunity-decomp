@@ -18,8 +18,8 @@
 undefined4 config_error_exit_code();
 void sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
 void *sprite_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
-void sprite_free(void *data, const char *file, int line);                          /**< DOS 0x27714 */
-void *resmgr_2160c(char *name, int *length);                                        /**< DOS 0x2160c loads a resource file */
+void mem_free(void *data, const char *file, int line);                          /**< DOS 0x27714 */
+void *resmgr_load(char *name, int *length);                                        /**< DOS 0x2160c loads a resource file */
 void resmgr_free(void *data);                                                       /**< DOS 0x21655 */
 char astro_at_location(int x, int y, int z);                                        /**< DOS 0x5060d */
 void univrtns_call_handler(void *handler);                                          /**< DOS 0x5f2c1 */
@@ -241,7 +241,7 @@ void trigger_load_dat()
     int offset;
 
     offset = 0;
-    g_trigger_data = (char *)resmgr_2160c("TRIGGER.DAT", &length);
+    g_trigger_data = (char *)resmgr_load("TRIGGER.DAT", &length);
     do {
         trigger = (Trigger *)(g_trigger_data + offset);
         trigger->payload = 0;
@@ -388,7 +388,7 @@ void trigger_load_saved(FILE *file)
         trigger_error("Tail chunk of trigger data not found.\n", 0x221);
         return;
     }
-    sprite_free(buffer, "..\\newobj\\trigger.cpp", 0x225);
+    mem_free(buffer, "..\\newobj\\trigger.cpp", 0x225);
     trace("Save game data loaded without error.\n");
 }
 
@@ -420,7 +420,7 @@ void trigger_write_static(Trigger *trigger, int op, FILE *file)
         }
         marker = 0x6060606;
         fwrite(&marker, 4, 1, file);
-        sprite_free(g_trigger_states, "..\\newobj\\trigger.cpp", 0x252);
+        mem_free(g_trigger_states, "..\\newobj\\trigger.cpp", 0x252);
         g_trigger_states = 0;
         g_trigger_state_count = 0;
     }
@@ -476,7 +476,7 @@ void trigger_write_dynamic(Trigger *trigger, int op, FILE *file)
         }
         marker = 0x6060606;
         fwrite(&marker, 4, 1, file);
-        sprite_free(g_trigger_buffer, "..\\newobj\\trigger.cpp", 0x29e);
+        mem_free(g_trigger_buffer, "..\\newobj\\trigger.cpp", 0x29e);
         g_trigger_buffer = 0;
         g_trigger_buffer_end = 0;
     }
@@ -516,7 +516,7 @@ void trigger_remove_dynamic(Trigger *trigger)
 {
     if (trigger->payload != 0) {
         g_triggers = (ListNode *)lists_remove(g_triggers, trigger);
-        sprite_free(trigger, "..\\newobj\\trigger.cpp", 0x2d0);
+        mem_free(trigger, "..\\newobj\\trigger.cpp", 0x2d0);
     }
 }
 
@@ -552,7 +552,7 @@ void trigger_free_all()
         for (node = g_triggers; node; node = node->next) {
             trigger = (Trigger *)node->data;
             if (trigger->payload) {
-                sprite_free(trigger, "..\\newobj\\trigger.cpp", 0x2fb);
+                mem_free(trigger, "..\\newobj\\trigger.cpp", 0x2fb);
             }
         }
         if (g_trigger_data) {

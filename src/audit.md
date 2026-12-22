@@ -27,7 +27,7 @@ All 13 formerly unmeasured callable entries now have indexed source and saved as
 | `0x3d1f6` | `awaycurs_idle_chatter` in [objects/awaycurs.cpp](objects/awaycurs.cpp) | Exact |
 | `0x7ca4d` | `fx_detonation_countdown` in [space/fx.cpp](space/fx.cpp) | Exact |
 | `0x6773f` | `transprm_scroll_callback` in [bridge/transprm.cpp](bridge/transprm.cpp) | Exact |
-| `0x276ec` | `_ncalloc` in [lib/util_opt.cpp](lib/util_opt.cpp) | Exact |
+| `0x276ec` | `mem_alloc` in [lib/util_opt.cpp](lib/util_opt.cpp) | Exact |
 | `0x52338`, `0x52354` | `aststruc_identity_a`, `aststruc_identity_b` in [astro/aststruc.cpp](astro/aststruc.cpp) | Exact |
 
 The old byte sweep also found the sprite allocation lookup at `0x2772c`, the heap check at `0x278cc`, and the allocation stub at `0x276e4`. All three are now indexed in `lib/util_opt.cpp`. The saved lookup is 69.57% similar. The 216-byte heap check body, its separately indexed one-byte return at `0x279a4`, and the six-byte stub are normalized exact. The 212-byte sprite dispatch table at `0x260ac` is excluded from the standalone function denominator and remains within a copied range in the saved hybrid. The original code-object lead-in and the astrogation type and constant records also appear in that build's range list. [Source index](MERGED.tsv) · [Catalog exclusions](MATCH.md#excluded-catalog-entries)
@@ -65,7 +65,7 @@ The following measurements and ledgers describe the earlier source, catalog, and
 | `0x7ca4d–0x7cb69` | 284 | `fx_7ca4d` | Original copy | Effect routine called by 0x94c83. The extent includes its relocated switch table. The older decompile covers a shorter body. |
 | `0x260ac–0x26180` | 212 | `sprite_260ac` | Original copy | Sprite decoder dispatch data. FourCC keys are followed by relocated case addresses. The decoder starting at 0x25029 is split across several catalog entries. |
 | `0x6773f–0x677bf` | 128 | `transprm_6773f` | Original copy | Transporter callback. The original takes its address at 0x68e93 and the draft retains the reference. |
-| `0x276ec–0x27714` | 40 | `_ncalloc` | Original copy | Embedded allocation wrapper used by many game modules. The body starts by forwarding its stack arguments. This library-like wrapper sits inside the game address band. |
+| `0x276ec–0x27714` | 40 | `mem_alloc` | Original copy | Embedded allocation wrapper used by many game modules. The body starts by forwarding its stack arguments. This library-like wrapper sits inside the game address band. |
 | `0x52338–0x52354` | 28 | `aststruc_52338` | Original copy | Identity helper returning its sole argument. The astromap draft references both entries. |
 | `0x52354–0x52370` | 28 | `aststruc_52354` | Original copy | Second identity helper with an identical 28-byte body. |
 
@@ -393,7 +393,7 @@ The static call/global comparison using [semantic_check.py](../tools/src/semanti
 | `0x52454` | `astgrid_drawgrids_screen_points` | 2473/2488 | 0.5562 | +0x8 `+0x6 sub esp, 0x54 [81 ec 54 00 00 00]` → `+0x6 sub esp, 0x60 [81 ec 60 00 00 00]` |
 | `0x50f54` | `astromap_50f54` | 2893/3177 | 0.6212 | +0x8 `+0x6 sub esp, 0x7c [81 ec 7c 00 00 00]` → `+0x6 sub esp, 0x98 [81 ec 98 00 00 00]` |
 | `0x62be4` | `energize_teffect_spr` | 1681/1864 | 0.3507 | +0x8 `+0x6 sub esp, 0x54 [83 ec 54]` → `+0x6 sub esp, 0x74 [83 ec 74]` |
-| `0x6d830` | `damage_shield_holding_at` | 1735/1598 | 0.3975 | +0x8 `+0x6 sub esp, 0x8c [81 ec 8c 00 00 00]` → `+0x6 sub esp, 0x88 [81 ec 88 00 00 00]` |
+| `0x6d830` | `damage_apply_beam_hit` | 1735/1598 | 0.3975 | +0x8 `+0x6 sub esp, 0x8c [81 ec 8c 00 00 00]` → `+0x6 sub esp, 0x88 [81 ec 88 00 00 00]` |
 | `0x8bc67` | `texture_8bc67` | 1950/2507 | 0.4882 | +0x8 `+0x6 sub esp, 0xac [81 ec ac 00 00 00]` → `+0x6 sub esp, 0xc0 [81 ec c0 00 00 00]` |
 | `0x72df2` | `ship_reactor_tick` | 1470/1608 | 0.3624 | +0x8 `+0x6 sub esp, 0x48 [81 ec 48 00 00 00]` → `+0x6 sub esp, 0x54 [81 ec 54 00 00 00]` |
 
@@ -418,15 +418,15 @@ The static call/global comparison using [semantic_check.py](../tools/src/semanti
 | `0x11e06` | `adminmnu_11e06` | [main/adminmnu_near.cpp](main/adminmnu_near.cpp) | 64/65 | 0.7556 | +0xc `+0xc mov eax, dword ptr [0] [a1 00 00 00 00]` → `+0xc xor eax, eax [31 c0]` | alternate |
 | `0x11e46` | `adminmnu_11e46` | [main/adminmnu_near.cpp](main/adminmnu_near.cpp) | 455/489 | 0.5376 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
 | `0x1200d` | `adminmnu_title` | [main/adminmnu_near.cpp](main/adminmnu_near.cpp) | 1148/1143 | 0.8278 | +0x8 `+0x6 sub esp, 0x178 [81 ec 78 01 00 00]` → `+0x6 sub esp, 0x16c [81 ec 6c 01 00 00]` | alternate |
-| `0x124fc` | `adminmnu_set_dat_102c14` | [main/adminmnu_near.cpp](main/adminmnu_near.cpp) | 27/27 | 0.8800 | +0xc `+0xc mov dword ptr [0], 0 [c7 05 00 00 00 00 00 00 00 00]` → `+0xc mov eax, 0 [b8 00 00 00 00]` | alternate |
+| `0x124fc` | `adminmnu_bind_doubling_option` | [main/adminmnu_near.cpp](main/adminmnu_near.cpp) | 27/27 | 0.8800 | +0xc `+0xc mov dword ptr [0], 0 [c7 05 00 00 00 00 00 00 00 00]` → `+0xc mov eax, 0 [b8 00 00 00 00]` | alternate |
 | `0x12517` | `config_read` | [main/config.cpp](main/config.cpp) | 1472/1275 | 0.6493 | +0x8 `+0x6 sub esp, 0x684 [81 ec 84 06 00 00]` → `+0x6 sub esp, 0x67c [81 ec 7c 06 00 00]` | alternate |
 | `0x12ad7` | `config_write_defaults` | [main/config.cpp](main/config.cpp) | 893/889 | 0.9365 | +0x8 `+0x6 sub esp, 0xb4 [81 ec b4 00 00 00]` → `+0x6 sub esp, 0xb8 [81 ec b8 00 00 00]` | alternate |
 | `0x12e8c` | `config_return_to_ship` | [main/config.cpp](main/config.cpp) | 782/749 | 0.8104 | +0x8 `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` → `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` | alternate |
 | `0x1319a` | `main_loop` | [main/shiploop.cpp](main/shiploop.cpp) | 1824/1711 | 0.6325 | +0x44 `+0x43 je 0x55 [74 10]` → `+0x43 je 0x56 [74 11]` | alternate |
 | `0x13c99` | `startup_init` | [main/sttng.cpp](main/sttng.cpp) | 1247/1202 | 0.8691 | +0x24 `+0x22 lea eax, [ebp - 0xb8] [8d 85 48 ff ff ff]` → `+0x22 lea eax, [ebp - 0xd0] [8d 85 30 ff ff ff]` | alternate |
-| `0x142e8` | `cpputils_142e8` | [lib/cpputils_near.cpp](lib/cpputils_near.cpp) | 824/805 | 0.8600 | +0xa7 `+0xa7 mov eax, 8 [b8 08 00 00 00]` → `+0xa7 push 8 [6a 08]` | alternate |
-| `0x14620` | `cpputils_14620` | [lib/cpputils_near.cpp](lib/cpputils_near.cpp) | 152/149 | 0.9072 | +0x1c `+0x1c mov word ptr [0], 0x32 [66 c7 05 00 00 00 00 32 00]` → `+0x1c mov dword ptr [0], 0x1c70032 [c7 05 00 00 00 00 32 00 c7 01]` | alternate |
-| `0x146b8` | `cpputils_146b8` | [lib/cpputils_near.cpp](lib/cpputils_near.cpp) | 287/250 | 0.7865 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
+| `0x142e8` | `cpputils_show_credits` | [lib/cpputils_near.cpp](lib/cpputils_near.cpp) | 824/805 | 0.8600 | +0xa7 `+0xa7 mov eax, 8 [b8 08 00 00 00]` → `+0xa7 push 8 [6a 08]` | alternate |
+| `0x14620` | `cpputils_end_game` | [lib/cpputils_near.cpp](lib/cpputils_near.cpp) | 152/149 | 0.9072 | +0x1c `+0x1c mov word ptr [0], 0x32 [66 c7 05 00 00 00 00 32 00]` → `+0x1c mov dword ptr [0], 0x1c70032 [c7 05 00 00 00 00 32 00 c7 01]` | alternate |
+| `0x146b8` | `cpputils_run_ending` | [lib/cpputils_near.cpp](lib/cpputils_near.cpp) | 287/250 | 0.7865 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
 | `0x14804` | `cpputils_14804` | [lib/cpputils_near_opt.cpp](lib/cpputils_near_opt.cpp) | 59/4 | 0.0000 | +0x0 `+0x0 push ebx [53]` → `+0x0 jmp 0 [eb fe]` | alternate |
 | `0x14840` | `cpputils_14840` | [lib/cpputils_near_opt.cpp](lib/cpputils_near_opt.cpp) | 50/50 | 0.3333 | +0x0 `+0x0 mov eax, dword ptr [esp + 4] [8b 44 24 04]` → `+0x0 mov al, byte ptr [esp + 4] [8a 44 24 04]` | alternate |
 | `0x14874` | `cpputils_14874` | [lib/cpputils_near_opt.cpp](lib/cpputils_near_opt.cpp) | 129/176 | 0.2883 | +0x3 `+0x3 push ebp [55]` → `+0x3 mov eax, dword ptr [esp + 0x10] [8b 44 24 10]` | alternate |
@@ -443,11 +443,11 @@ The static call/global comparison using [semantic_check.py](../tools/src/semanti
 | `0x1602c` | `zip_add_entry` | [lib/dounzip.cpp](lib/dounzip.cpp) | 644/624 | 0.8482 | +0x18 `+0x16 jl 0x141 [0f 8c 25 01 00 00]` → `+0x16 jl 0x144 [0f 8c 28 01 00 00]` | alternate |
 | `0x162b0` | `zip_add_file` | [lib/dounzip.cpp](lib/dounzip.cpp) | 188/152 | 0.7051 | +0x19 `+0x18 mov edx, dword ptr [esp + 0x14] [8b 54 24 14]` → `+0x18 mov ebx, dword ptr [esp + 0x14] [8b 5c 24 14]` | alternate |
 | `0x165e0` | `zip_fread` | [lib/dounzip.cpp](lib/dounzip.cpp) | 345/342 | 0.9720 | +0x60 `+0x5f je 0xc7 [74 66]` → `+0x5f je 0xc4 [74 63]` | alternate |
-| `0x1673c` | `fvfaudio_1673c` | [platform/dos/fvfaudio_near.cpp](platform/dos/fvfaudio_near.cpp) | 101/103 | 0.9730 | +0x0 `+0x0 push esi [56]` → `+0x0 push ebx [53]` | alternate |
-| `0x167a1` | `fvfaudio_167a1` | [platform/dos/fvfaudio_near.cpp](platform/dos/fvfaudio_near.cpp) | 73/75 | 0.8846 | +0x0 `+0x0 push esi [56]` → `+0x0 push ebx [53]` | alternate |
-| `0x167ea` | `fvfaudio_167ea` | [platform/dos/fvfaudio_near.cpp](platform/dos/fvfaudio_near.cpp) | 58/64 | 0.8302 | +0x0 `+0x0 push esi [56]` → `+0x0 push ebx [53]` | alternate |
-| `0x16824` | `fvfaudio_16824` | [platform/dos/fvfaudio_near.cpp](platform/dos/fvfaudio_near.cpp) | 94/94 | 0.8219 | +0x22 `+0x20 mov eax, dword ptr [ebp - 8] [8b 45 f8]` → `+0x20 mov eax, dword ptr [ebp + 0x18] [8b 45 18]` | alternate |
-| `0x16894` | `fvfaudio_16894` | [platform/dos/fvfaudio_near.cpp](platform/dos/fvfaudio_near.cpp) | 48/29 | 0.7179 | +0x1d `+0x1d add byte ptr [eax], al [00 00]` → `end of span` | alternate |
+| `0x1673c` | `fonts_load` | [platform/dos/fvfaudio_near.cpp](platform/dos/fvfaudio_near.cpp) | 101/103 | 0.9730 | +0x0 `+0x0 push esi [56]` → `+0x0 push ebx [53]` | alternate |
+| `0x167a1` | `fonts_free` | [platform/dos/fvfaudio_near.cpp](platform/dos/fvfaudio_near.cpp) | 73/75 | 0.8846 | +0x0 `+0x0 push esi [56]` → `+0x0 push ebx [53]` | alternate |
+| `0x167ea` | `string_to_upper` | [platform/dos/fvfaudio_near.cpp](platform/dos/fvfaudio_near.cpp) | 58/64 | 0.8302 | +0x0 `+0x0 push esi [56]` → `+0x0 push ebx [53]` | alternate |
+| `0x16824` | `string_fit_width` | [platform/dos/fvfaudio_near.cpp](platform/dos/fvfaudio_near.cpp) | 94/94 | 0.8219 | +0x22 `+0x20 mov eax, dword ptr [ebp - 8] [8b 45 f8]` → `+0x20 mov eax, dword ptr [ebp + 0x18] [8b 45 18]` | alternate |
+| `0x16894` | `resource_size_unused` | [platform/dos/fvfaudio_near.cpp](platform/dos/fvfaudio_near.cpp) | 48/29 | 0.7179 | +0x1d `+0x1d add byte ptr [eax], al [00 00]` → `end of span` | alternate |
 | `0x168c4` | `fvfaudio_168c4` | [platform/dos/fvfaudio_near_opt.cpp](platform/dos/fvfaudio_near_opt.cpp) | 386/376 | 0.7500 | +0x1e `+0x1c jle 0xd5 [0f 8e b3 00 00 00]` → `+0x1c jle 0xcb [0f 8e a9 00 00 00]` | alternate |
 | `0x16a48` | `fvfaudio_16a48` | [platform/dos/fvfaudio_near_opt.cpp](platform/dos/fvfaudio_near_opt.cpp) | 94/94 | 0.6429 | +0x10 `+0xf mov ecx, dword ptr [ebx + 0x1b8] [8b 8b b8 01 00 00]` → `+0xf mov eax, dword ptr [ebx + 0x1b8] [8b 83 b8 01 00 00]` | alternate |
 | `0x16cec` | `fvfaudio_16cec` | [platform/dos/fvfaudio_opt.cpp](platform/dos/fvfaudio_opt.cpp) | 363/272 | 0.3655 | +0x4 `+0x4 mov edi, dword ptr [0] [8b 3d 00 00 00 00]` → `+0x4 sub esp, 4 [83 ec 04]` | alternate |
@@ -470,15 +470,15 @@ The static call/global comparison using [semantic_check.py](../tools/src/semanti
 | `0x179a0` | `fvf_open` | [platform/dos/fvfaudio_near_opt.cpp](platform/dos/fvfaudio_near_opt.cpp) | 1582/1759 | 0.5450 | +0xd `+0xd mov ecx, 0x63 [b9 63 00 00 00]` → `+0xd mov edx, 0x63 [ba 63 00 00 00]` | alternate |
 | `0x17fd0` | `fvfaudio_17fd0` | [platform/dos/fvfaudio_opt.cpp](platform/dos/fvfaudio_opt.cpp) | 125/112 | 0.8250 | +0x3 `+0x3 push ebp [55]` → `+0x3 cmp dword ptr [0], 0 [83 3d 00 00 00 00 00]` | alternate |
 | `0x19024` | `inflate_dynamic` | [lib/inflate.cpp](lib/inflate.cpp) | 1888/1920 | 0.8977 | +0x6 `+0x4 sub esp, 0x2c [83 ec 2c]` → `+0x4 sub esp, 0x30 [83 ec 30]` | alternate |
-| `0x19998` | `movie_movie_map` | [lib/movie_near.cpp](lib/movie_near.cpp) | 821/1002 | 0.5521 | +0x8 `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` → `+0x6 sub esp, 0x38 [81 ec 38 00 00 00]` | alternate |
+| `0x19998` | `movie_table_load` | [lib/movie_near.cpp](lib/movie_near.cpp) | 821/1002 | 0.5521 | +0x8 `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` → `+0x6 sub esp, 0x38 [81 ec 38 00 00 00]` | alternate |
 | `0x19d0a` | `saveio_videos` | [lib/movie_near.cpp](lib/movie_near.cpp) | 183/178 | 0.8264 | +0x11 `+0x10 je 0x6d [74 5b]` → `+0x10 je 0x69 [74 57]` | alternate |
-| `0x19dc1` | `movie_19dc1` | [lib/movie_near.cpp](lib/movie_near.cpp) | 115/109 | 0.6420 | +0x13 `+0x13 jmp 0x18 [eb 03]` → `+0x13 mov eax, dword ptr [0] [a1 00 00 00 00]` | alternate |
-| `0x19e34` | `movie_19e34` | [lib/movie_near.cpp](lib/movie_near.cpp) | 141/130 | 0.7579 | +0x1c `+0x1c jmp 0x21 [eb 03]` → `+0x1c mov eax, dword ptr [ebp - 4] [8b 45 fc]` | alternate |
-| `0x19ec1` | `movie_19ec1` | [lib/movie_near.cpp](lib/movie_near.cpp) | 92/83 | 0.6875 | +0x13 `+0x13 jmp 0x18 [eb 03]` → `+0x13 mov eax, dword ptr [0] [a1 00 00 00 00]` | alternate |
+| `0x19dc1` | `movie_filename_by_id` | [lib/movie_near.cpp](lib/movie_near.cpp) | 115/109 | 0.6420 | +0x13 `+0x13 jmp 0x18 [eb 03]` → `+0x13 mov eax, dword ptr [0] [a1 00 00 00 00]` | alternate |
+| `0x19e34` | `movie_list_seen` | [lib/movie_near.cpp](lib/movie_near.cpp) | 141/130 | 0.7579 | +0x1c `+0x1c jmp 0x21 [eb 03]` → `+0x1c mov eax, dword ptr [ebp - 4] [8b 45 fc]` | alternate |
+| `0x19ec1` | `movie_play_by_id` | [lib/movie_near.cpp](lib/movie_near.cpp) | 92/83 | 0.6875 | +0x13 `+0x13 jmp 0x18 [eb 03]` → `+0x13 mov eax, dword ptr [0] [a1 00 00 00 00]` | alternate |
 | `0x19f1d` | `movie_mark_seen` | [lib/movie_near.cpp](lib/movie_near.cpp) | 97/88 | 0.7059 | +0x13 `+0x13 jmp 0x18 [eb 03]` → `+0x13 mov eax, dword ptr [0] [a1 00 00 00 00]` | alternate |
 | `0x19f7e` | `movie_play_cinematic_sequence` | [lib/movie_near.cpp](lib/movie_near.cpp) | 584/599 | 0.7577 | +0x8 `+0x6 sub esp, 0x44 [81 ec 44 00 00 00]` → `+0x6 sub esp, 0x50 [81 ec 50 00 00 00]` | alternate |
 | `0x1a1c6` | `movie_play` | [lib/movie_near.cpp](lib/movie_near.cpp) | 1590/1586 | 0.6685 | +0x36 `+0x36 je 0x62f [0f 84 f3 05 00 00]` → `+0x36 jne 0x47 [75 0f]` | alternate |
-| `0x1a808` | `movie_1a808` | [lib/movie_near.cpp](lib/movie_near.cpp) | 84/70 | 0.8571 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0 [81 ec 00 00 00 00]` | alternate |
+| `0x1a808` | `movie_static_init` | [lib/movie_near.cpp](lib/movie_near.cpp) | 84/70 | 0.8571 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0 [81 ec 00 00 00 00]` | alternate |
 | `0x1a85c` | `newwins_icon_map` | [lib/newwins_near.cpp](lib/newwins_near.cpp) | 466/525 | 0.6923 | +0x8 `+0x6 sub esp, 0x12c [81 ec 2c 01 00 00]` → `+0x6 sub esp, 0x138 [81 ec 38 01 00 00]` | alternate |
 | `0x1aa2e` | `newwins_1aa2e` | [lib/newwins_near.cpp](lib/newwins_near.cpp) | 130/122 | 0.8219 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
 | `0x1aab0` | `newwins_1aab0` | [lib/newwins_near.cpp](lib/newwins_near.cpp) | 917/949 | 0.7832 | +0x8 `+0x6 sub esp, 0x30 [81 ec 30 00 00 00]` → `+0x6 sub esp, 0x40 [81 ec 40 00 00 00]` | alternate |
@@ -533,14 +533,14 @@ The static call/global comparison using [semantic_check.py](../tools/src/semanti
 | `0x20cde` | `newwins_20cde` | [lib/newwins_near_opt.cpp](lib/newwins_near_opt.cpp) | 14/46 | 0.0000 | +0x0 `+0x0 add eax, dword ptr [eax] [03 00]` → `+0x0 push ebx [53]` | alternate |
 | `0x20e1b` | `newwins_20e1b` | [lib/newwins_near.cpp](lib/newwins_near.cpp) | 246/237 | 0.7468 | +0x8 `+0x6 sub esp, 0x150 [81 ec 50 01 00 00]` → `+0x6 sub esp, 0xd8 [81 ec d8 00 00 00]` | alternate |
 | `0x20f11` | `newwins_20f11` | [lib/newwins_near.cpp](lib/newwins_near.cpp) | 168/162 | 0.8596 | +0x8 `+0x6 sub esp, 0x1d8 [81 ec d8 01 00 00]` → `+0x6 sub esp, 0x130 [81 ec 30 01 00 00]` | alternate |
-| `0x215b4` | `resmgr_215b4` | [lib/resmgr_near.cpp](lib/resmgr_near.cpp) | 88/87 | 0.9565 | +0x2c `+0x2c mov eax, 0 [b8 00 00 00 00]` → `+0x2c push 0x18aafc [68 fc aa 18 00]` | alternate |
-| `0x21699` | `resmgr_21699` | [lib/resmgr_near.cpp](lib/resmgr_near.cpp) | 57/53 | 0.9796 | +0x25 `+0x25 cmp dword ptr [ebp - 4], 0 [83 7d fc 00]` → `+0x25 mov eax, dword ptr [ebp - 4] [8b 45 fc]` | alternate |
-| `0x216d2` | `resmgr_216d2` | [lib/resmgr_near.cpp](lib/resmgr_near.cpp) | 61/57 | 0.9811 | +0x29 `+0x29 cmp dword ptr [ebp - 4], 0 [83 7d fc 00]` → `+0x29 mov eax, dword ptr [ebp - 4] [8b 45 fc]` | alternate |
-| `0x2175d` | `resmgr_2175d` | [lib/resmgr_near.cpp](lib/resmgr_near.cpp) | 291/285 | 0.9048 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
-| `0x21880` | `resmgr_bad_read_bg` | [lib/resmgr_near.cpp](lib/resmgr_near.cpp) | 506/519 | 0.8071 | +0x8 `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` → `+0x6 sub esp, 0x24 [81 ec 24 00 00 00]` | alternate |
-| `0x21aa9` | `resmgr_21aa9` | [lib/resmgr_near.cpp](lib/resmgr_near.cpp) | 123/111 | 0.8293 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
+| `0x215b4` | `resmgr_exists` | [lib/resmgr_near.cpp](lib/resmgr_near.cpp) | 88/87 | 0.9565 | +0x2c `+0x2c mov eax, 0 [b8 00 00 00 00]` → `+0x2c push 0x18aafc [68 fc aa 18 00]` | alternate |
+| `0x21699` | `resmgr_stream_open` | [lib/resmgr_near.cpp](lib/resmgr_near.cpp) | 57/53 | 0.9796 | +0x25 `+0x25 cmp dword ptr [ebp - 4], 0 [83 7d fc 00]` → `+0x25 mov eax, dword ptr [ebp - 4] [8b 45 fc]` | alternate |
+| `0x216d2` | `resmgr_stream_read` | [lib/resmgr_near.cpp](lib/resmgr_near.cpp) | 61/57 | 0.9811 | +0x29 `+0x29 cmp dword ptr [ebp - 4], 0 [83 7d fc 00]` → `+0x29 mov eax, dword ptr [ebp - 4] [8b 45 fc]` | alternate |
+| `0x2175d` | `resmgr_background_start` | [lib/resmgr_near.cpp](lib/resmgr_near.cpp) | 291/285 | 0.9048 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
+| `0x21880` | `resmgr_background_read` | [lib/resmgr_near.cpp](lib/resmgr_near.cpp) | 506/519 | 0.8071 | +0x8 `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` → `+0x6 sub esp, 0x24 [81 ec 24 00 00 00]` | alternate |
+| `0x21aa9` | `resmgr_mrg_open` | [lib/resmgr_near.cpp](lib/resmgr_near.cpp) | 123/111 | 0.8293 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
 | `0x21b52` | `resmgr_entry_ptr` | [lib/resmgr_near.cpp](lib/resmgr_near.cpp) | 89/86 | 0.6571 | +0xe `+0xc mov eax, dword ptr [ebp + 0x18] [8b 45 18]` → `+0xc mov eax, dword ptr [ebp + 0x14] [8b 45 14]` | alternate |
-| `0x21bab` | `sounds_21bab` | [lib/sounds_near.cpp](lib/sounds_near.cpp) | 101/119 | 0.6829 | +0x8 `+0x6 sub esp, 0x98 [81 ec 98 00 00 00]` → `+0x6 sub esp, 0xa0 [81 ec a0 00 00 00]` | alternate |
+| `0x21bab` | `sounds_savegame_exists` | [lib/sounds_near.cpp](lib/sounds_near.cpp) | 101/119 | 0.6829 | +0x8 `+0x6 sub esp, 0x98 [81 ec 98 00 00 00]` → `+0x6 sub esp, 0xa0 [81 ec a0 00 00 00]` | alternate |
 | `0x21c24` | `sounds_21c24` | [lib/sounds_near_opt.cpp](lib/sounds_near_opt.cpp) | 49/36 | 0.6087 | +0x0 `+0x0 mov eax, 0 [b8 00 00 00 00]` → `+0x0 push 0 [6a 00]` | alternate |
 | `0x21c58` | `sounds_21c58` | [lib/sounds_near_opt.cpp](lib/sounds_near_opt.cpp) | 49/36 | 0.6087 | +0x0 `+0x0 mov eax, 0 [b8 00 00 00 00]` → `+0x0 push 0 [6a 00]` | alternate |
 | `0x21c8c` | `sounds_21c8c` | [lib/sounds_opt.cpp](lib/sounds_opt.cpp) | 100/100 | 0.6742 | +0x14 `+0x14 lea esi, [ecx - 1] [8d 71 ff]` → `+0x14 mov esi, ecx [89 ce]` | alternate |
@@ -614,12 +614,12 @@ The static call/global comparison using [semantic_check.py](../tools/src/semanti
 | `0x261bc` | `sprite_261bc` | [lib/sprite_near.cpp](lib/sprite_near.cpp) | 412/415 | 0.8258 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
 | `0x26358` | `sprite_26358` | [lib/sprite_near.cpp](lib/sprite_near.cpp) | 1074/1047 | 0.7939 | +0x8 `+0x6 sub esp, 0x3c [81 ec 3c 00 00 00]` → `+0x6 sub esp, 0x40 [81 ec 40 00 00 00]` | alternate |
 | `0x2678a` | `sprite_2678a` | [lib/sprite_near.cpp](lib/sprite_near.cpp) | 3522/3586 | 0.5140 | +0x8 `+0x6 sub esp, 0xa0 [81 ec a0 00 00 00]` → `+0x6 sub esp, 0xa4 [81 ec a4 00 00 00]` | alternate |
-| `0x276b5` | `sprite_276b5` | [lib/sprite_near.cpp](lib/sprite_near.cpp) | 21/17 | 0.9565 | +0xc `+0xc cmp dword ptr [ebp + 0x14], 0 [83 7d 14 00]` → `+0xc pop ebp [5d]` | alternate |
-| `0x27714` | `sprite_free` | [lib/sprite_exact_opt.cpp](lib/sprite_exact_opt.cpp) | 21/20 | 0.9231 | +0x14 `+0x14 ret [c3]` → `end of span` | alternate |
+| `0x276b5` | `sprite_debug_stub_c` | [lib/sprite_near.cpp](lib/sprite_near.cpp) | 21/17 | 0.9565 | +0xc `+0xc cmp dword ptr [ebp + 0x14], 0 [83 7d 14 00]` → `+0xc pop ebp [5d]` | alternate |
+| `0x27714` | `mem_free` | [lib/sprite_exact_opt.cpp](lib/sprite_exact_opt.cpp) | 21/20 | 0.9231 | +0x14 `+0x14 ret [c3]` → `end of span` | alternate |
 | `0x27754` | `dbgmenu_tools_memory_usage` | [lib/util_exact_opt.cpp](lib/util_exact_opt.cpp) | 63/64 | 0.9444 | +0x3e `+0x3e ret [c3]` → `+0x3e mov eax, eax [8b c0]` | alternate |
 | `0x27794` | `dbgmenu_tools_memory_avail` | [lib/util_near_opt.cpp](lib/util_near_opt.cpp) | 272/260 | 0.9615 | +0x21 `+0x21 mov eax, 0 [b8 00 00 00 00]` → `+0x21 lea eax, [esp + 0x1c] [8d 44 24 1c]` | alternate |
-| `0x278a8` | `util_278a8` | [lib/util_exact_opt.cpp](lib/util_exact_opt.cpp) | 34/36 | 0.9000 | +0x21 `+0x21 ret [c3]` → `+0x21 lea eax, [eax] [8d 40 00]` | alternate |
-| `0x27a08` | `util_27a08` | [lib/util_near_opt.cpp](lib/util_near_opt.cpp) | 75/70 | 0.1231 | +0x0 `+0x0 push esi [56]` → `+0x0 push ebx [53]` | alternate |
+| `0x278a8` | `util_heap_print_header` | [lib/util_exact_opt.cpp](lib/util_exact_opt.cpp) | 34/36 | 0.9000 | +0x21 `+0x21 ret [c3]` → `+0x21 lea eax, [eax] [8d 40 00]` | alternate |
+| `0x27a08` | `util_strdup` | [lib/util_near_opt.cpp](lib/util_near_opt.cpp) | 75/70 | 0.1231 | +0x0 `+0x0 push esi [56]` → `+0x0 push ebx [53]` | alternate |
 | `0x27a54` | `mono_mouse_reset` | [lib/util_near.cpp](lib/util_near.cpp) | 160/156 | 0.8723 | +0x79 `+0x79 mov eax, 0x27f [b8 7f 02 00 00]` → `+0x79 push 0x27f [68 7f 02 00 00]` | alternate |
 | `0x27af4` | `util_27af4` | [lib/util_near.cpp](lib/util_near.cpp) | 106/101 | 0.8571 | +0x19 `+0x19 lea eax, [ebp - 0x10] [8d 45 f0]` → `+0x19 cmp dword ptr [0], 0 [83 3d 00 00 00 00 00]` | alternate |
 | `0x27b5e` | `util_27b5e` | [lib/util_near.cpp](lib/util_near.cpp) | 161/145 | 0.9600 | +0x26 `+0x26 and eax, 0xffff [25 ff ff 00 00]` → `+0x26 lea eax, [ebp - 0xc] [8d 45 f4]` | alternate |
@@ -637,9 +637,9 @@ The static call/global comparison using [semantic_check.py](../tools/src/semanti
 | `0x28659` | `cheat_word_matcher` | [lib/util_near.cpp](lib/util_near.cpp) | 461/470 | 0.8145 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
 | `0x28956` | `util_28956` | [lib/util_near.cpp](lib/util_near.cpp) | 136/138 | 0.9130 | +0x18 `+0x18 test eax, eax [85 c0]` → `+0x18 cmp eax, 1 [83 f8 01]` | alternate |
 | `0x289de` | `util_289de` | [lib/util_near.cpp](lib/util_near.cpp) | 136/138 | 0.9130 | +0x18 `+0x18 test eax, eax [85 c0]` → `+0x18 cmp eax, 1 [83 f8 01]` | alternate |
-| `0x28a66` | `util_28a66` | [lib/util_near.cpp](lib/util_near.cpp) | 137/129 | 0.5517 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
-| `0x28aef` | `util_28aef` | [lib/util_near.cpp](lib/util_near.cpp) | 137/129 | 0.5517 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
-| `0x28b78` | `util_28b78` | [lib/util_near.cpp](lib/util_near.cpp) | 137/129 | 0.5517 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
+| `0x28a66` | `util_gauge_drag_percent` | [lib/util_near.cpp](lib/util_near.cpp) | 137/129 | 0.5517 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
+| `0x28aef` | `util_gauge_drag_speed` | [lib/util_near.cpp](lib/util_near.cpp) | 137/129 | 0.5517 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
+| `0x28b78` | `util_gauge_drag_impulse` | [lib/util_near.cpp](lib/util_near.cpp) | 137/129 | 0.5517 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
 | `0x28c01` | `util_28c01` | [lib/util_near.cpp](lib/util_near.cpp) | 161/171 | 0.8545 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
 | `0x28d24` | `util_28d24` | [lib/util_near.cpp](lib/util_near.cpp) | 277/276 | 0.7312 | +0x12 `+0x12 je 0xbd [0f 84 a5 00 00 00]` → `+0x12 jne 0x5c [75 48]` | alternate |
 | `0x28e39` | `util_28e39` | [lib/util_near.cpp](lib/util_near.cpp) | 214/221 | 0.8750 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
@@ -649,25 +649,25 @@ The static call/global comparison using [semantic_check.py](../tools/src/semanti
 | `0x2944d` | `util_2944d` | [lib/util_near.cpp](lib/util_near.cpp) | 146/132 | 0.8211 | +0x38 `+0x37 je 0x5d [74 24]` → `+0x37 je 0x4f [74 16]` | alternate |
 | `0x294df` | `util_294df` | [lib/util_near.cpp](lib/util_near.cpp) | 322/302 | 0.6354 | +0x22 `+0x20 ja 0x13b [0f 87 15 01 00 00]` → `+0x20 ja 0x127 [0f 87 01 01 00 00]` | alternate |
 | `0x29621` | `screenio_debug_tristate` | [platform/dos/screenio_near.cpp](platform/dos/screenio_near.cpp) | 365/353 | 0.7265 | +0x22 `+0x20 ja 0x166 [0f 87 40 01 00 00]` → `+0x20 ja 0x15a [0f 87 34 01 00 00]` | alternate |
-| `0x2978e` | `screenio_2978e` | [platform/dos/screenio_near.cpp](platform/dos/screenio_near.cpp) | 334/320 | 0.6863 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0 [81 ec 00 00 00 00]` | alternate |
+| `0x2978e` | `screenio_add_tristate` | [platform/dos/screenio_near.cpp](platform/dos/screenio_near.cpp) | 334/320 | 0.6863 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0 [81 ec 00 00 00 00]` | alternate |
 | `0x298dc` | `screenio_other_screen_selection` | [platform/dos/screenio_near.cpp](platform/dos/screenio_near.cpp) | 338/314 | 0.6449 | +0x22 `+0x20 ja 0x14b [0f 87 25 01 00 00]` → `+0x20 ja 0x133 [0f 87 0d 01 00 00]` | alternate |
 | `0x29a2e` | `screenio_debug_hilight` | [platform/dos/screenio_near.cpp](platform/dos/screenio_near.cpp) | 322/302 | 0.6354 | +0x22 `+0x20 ja 0x13b [0f 87 15 01 00 00]` → `+0x20 ja 0x127 [0f 87 01 01 00 00]` | alternate |
-| `0x29b70` | `screenio_29b70` | [platform/dos/screenio_near.cpp](platform/dos/screenio_near.cpp) | 366/343 | 0.6545 | +0x13 `+0x12 jmp 0x1a [eb 06]` → `+0x12 jmp 0x17 [eb 03]` | alternate |
+| `0x29b70` | `screenio_add_buttons` | [platform/dos/screenio_near.cpp](platform/dos/screenio_near.cpp) | 366/343 | 0.6545 | +0x13 `+0x12 jmp 0x1a [eb 06]` → `+0x12 jmp 0x17 [eb 03]` | alternate |
 | `0x29cde` | `screenio_debug_txtbutton` | [platform/dos/screenio_near.cpp](platform/dos/screenio_near.cpp) | 396/370 | 0.5625 | +0x22 `+0x20 ja 0x185 [0f 87 5f 01 00 00]` → `+0x20 ja 0x16b [0f 87 45 01 00 00]` | alternate |
-| `0x29e6a` | `screenio_29e6a` | [platform/dos/screenio_near.cpp](platform/dos/screenio_near.cpp) | 300/277 | 0.5810 | +0x22 `+0x20 ja 0x125 [0f 87 ff 00 00 00]` → `+0x20 ja 0x10e [0f 87 e8 00 00 00]` | alternate |
-| `0x29f96` | `screenio_29f96` | [platform/dos/screenio_near.cpp](platform/dos/screenio_near.cpp) | 267/244 | 0.5283 | +0x10 `+0xf imul edx, dword ptr [eax], 0x54 [6b 10 54]` → `+0xf imul eax, dword ptr [eax], 0x54 [6b 00 54]` | alternate |
-| `0x2a0a1` | `screenio_2a0a1` | [platform/dos/screenio_near.cpp](platform/dos/screenio_near.cpp) | 300/277 | 0.5810 | +0x22 `+0x20 ja 0x125 [0f 87 ff 00 00 00]` → `+0x20 ja 0x10e [0f 87 e8 00 00 00]` | alternate |
-| `0x2a1cd` | `screenio_2a1cd` | [platform/dos/screenio_near.cpp](platform/dos/screenio_near.cpp) | 267/244 | 0.5283 | +0x10 `+0xf imul edx, dword ptr [eax], 0x54 [6b 10 54]` → `+0xf imul eax, dword ptr [eax], 0x54 [6b 00 54]` | alternate |
+| `0x29e6a` | `screenio_add_texts` | [platform/dos/screenio_near.cpp](platform/dos/screenio_near.cpp) | 300/277 | 0.5810 | +0x22 `+0x20 ja 0x125 [0f 87 ff 00 00 00]` → `+0x20 ja 0x10e [0f 87 e8 00 00 00]` | alternate |
+| `0x29f96` | `screenio_add_text` | [platform/dos/screenio_near.cpp](platform/dos/screenio_near.cpp) | 267/244 | 0.5283 | +0x10 `+0xf imul edx, dword ptr [eax], 0x54 [6b 10 54]` → `+0xf imul eax, dword ptr [eax], 0x54 [6b 00 54]` | alternate |
+| `0x2a0a1` | `screenio_add_live_texts` | [platform/dos/screenio_near.cpp](platform/dos/screenio_near.cpp) | 300/277 | 0.5810 | +0x22 `+0x20 ja 0x125 [0f 87 ff 00 00 00]` → `+0x20 ja 0x10e [0f 87 e8 00 00 00]` | alternate |
+| `0x2a1cd` | `screenio_add_live_text` | [platform/dos/screenio_near.cpp](platform/dos/screenio_near.cpp) | 267/244 | 0.5283 | +0x10 `+0xf imul edx, dword ptr [eax], 0x54 [6b 10 54]` → `+0xf imul eax, dword ptr [eax], 0x54 [6b 00 54]` | alternate |
 | `0x2a2d8` | `screenio_debug_gauge` | [platform/dos/screenio_near.cpp](platform/dos/screenio_near.cpp) | 417/401 | 0.7500 | +0x22 `+0x20 ja 0x19a [0f 87 74 01 00 00]` → `+0x20 ja 0x18a [0f 87 64 01 00 00]` | alternate |
 | `0x2a479` | `screenio_debug_toggle` | [platform/dos/screenio_near.cpp](platform/dos/screenio_near.cpp) | 291/271 | 0.5977 | +0x1c `+0x1b add edx, eax [01 c2]` → `+0x1b add eax, edx [01 d0]` | alternate |
-| `0x2a59c` | `screenio_2a59c` | [platform/dos/screenio_near.cpp](platform/dos/screenio_near.cpp) | 307/283 | 0.6122 | +0x29 `+0x28 imul edx, dword ptr [eax], 0x54 [6b 10 54]` → `+0x28 imul eax, dword ptr [eax], 0x54 [6b 00 54]` | alternate |
+| `0x2a59c` | `screenio_add_tag` | [platform/dos/screenio_near.cpp](platform/dos/screenio_near.cpp) | 307/283 | 0.6122 | +0x29 `+0x28 imul edx, dword ptr [eax], 0x54 [6b 10 54]` → `+0x28 imul eax, dword ptr [eax], 0x54 [6b 00 54]` | alternate |
 | `0x2a6cf` | `screenio_debug_pic` | [platform/dos/screenio_near.cpp](platform/dos/screenio_near.cpp) | 252/229 | 0.5283 | +0x10 `+0xf imul edx, dword ptr [eax], 0x54 [6b 10 54]` → `+0xf imul eax, dword ptr [eax], 0x54 [6b 00 54]` | alternate |
-| `0x2a7cb` | `screenio_2a7cb` | [platform/dos/screenio_near.cpp](platform/dos/screenio_near.cpp) | 335/315 | 0.6305 | +0x37 `+0x36 imul edx, dword ptr [eax], 0x54 [6b 10 54]` → `+0x36 imul eax, dword ptr [eax], 0x54 [6b 00 54]` | alternate |
-| `0x2a91a` | `screenio_2a91a` | [platform/dos/screenio_near.cpp](platform/dos/screenio_near.cpp) | 365/339 | 0.5243 | +0x5d `+0x5c imul edx, dword ptr [eax], 0x54 [6b 10 54]` → `+0x5c imul eax, dword ptr [eax], 0x54 [6b 00 54]` | alternate |
+| `0x2a7cb` | `screenio_add_button` | [platform/dos/screenio_near.cpp](platform/dos/screenio_near.cpp) | 335/315 | 0.6305 | +0x37 `+0x36 imul edx, dword ptr [eax], 0x54 [6b 10 54]` → `+0x36 imul eax, dword ptr [eax], 0x54 [6b 00 54]` | alternate |
+| `0x2a91a` | `screenio_add_text_button` | [platform/dos/screenio_near.cpp](platform/dos/screenio_near.cpp) | 365/339 | 0.5243 | +0x5d `+0x5c imul edx, dword ptr [eax], 0x54 [6b 10 54]` → `+0x5c imul eax, dword ptr [eax], 0x54 [6b 00 54]` | alternate |
 | `0x2aa87` | `screenio_debug_sensor` | [platform/dos/screenio_near.cpp](platform/dos/screenio_near.cpp) | 268/245 | 0.5283 | +0x10 `+0xf imul edx, dword ptr [eax], 0x54 [6b 10 54]` → `+0xf imul eax, dword ptr [eax], 0x54 [6b 00 54]` | alternate |
-| `0x2ab93` | `screenio_2ab93` | [platform/dos/screenio_near.cpp](platform/dos/screenio_near.cpp) | 101/97 | 0.8780 | +0x22 `+0x21 jb 0x43 [72 20]` → `+0x21 jb 0x41 [72 1e]` | alternate |
+| `0x2ab93` | `screenio_link_ring` | [platform/dos/screenio_near.cpp](platform/dos/screenio_near.cpp) | 101/97 | 0.8780 | +0x22 `+0x21 jb 0x43 [72 20]` → `+0x21 jb 0x41 [72 1e]` | alternate |
 | `0x2abf8` | `screenio_undefined_item_type` | [platform/dos/screenio_near.cpp](platform/dos/screenio_near.cpp) | 337/343 | 0.5556 | +0x14 `+0x12 mov dword ptr [ebp - 0x10], eax [89 45 f0]` → `+0x12 mov dword ptr [ebp - 0x14], eax [89 45 ec]` | alternate |
-| `0x2ad49` | `screenio_2ad49` | [platform/dos/screenio_near.cpp](platform/dos/screenio_near.cpp) | 167/150 | 0.8211 | +0x41 `+0x40 je 0x6c [74 2a]` → `+0x40 je 0x5b [74 19]` | alternate |
+| `0x2ad49` | `screenio_toggle_delegate` | [platform/dos/screenio_near.cpp](platform/dos/screenio_near.cpp) | 167/150 | 0.8211 | +0x41 `+0x40 je 0x6c [74 2a]` → `+0x40 je 0x5b [74 19]` | alternate |
 | `0x2adfc` | `lists_2adfc` | [lib/lists.cpp](lib/lists.cpp) | 121/86 | 0.6377 | +0xc `+0xc cmp dword ptr [0], 0 [83 3d 00 00 00 00 00]` → `+0xc call 0x11 [e8 00 00 00 00]` | alternate |
 | `0x2ae75` | `lists_2ae75` | [lib/lists.cpp](lib/lists.cpp) | 395/353 | 0.6154 | +0xc `+0xc mov dword ptr [ebp - 8], 0 [c7 45 f8 00 00 00 00]` → `+0xc push 0xaa [68 aa 00 00 00]` | alternate |
 | `0x2b1e3` | `lists_2b1e3` | [lib/lists.cpp](lib/lists.cpp) | 309/285 | 0.5747 | +0xc `+0xc mov dword ptr [ebp - 0x10], 0 [c7 45 f0 00 00 00 00]` → `+0xc call 0x11 [e8 00 00 00 00]` | alternate |
@@ -779,11 +779,11 @@ The static call/global comparison using [semantic_check.py](../tools/src/semanti
 | `0x3c99a` | `awayteam_3c99a` | [objects/awayteam_near.cpp](objects/awayteam_near.cpp) | 319/320 | 0.9865 | +0x34 `+0x34 mov eax, dword ptr [ebp - 0x28] [8b 45 d8]` → `+0x34 mov dword ptr [ebp - 0x2c], 0 [c7 45 d4 00 00 00 00]` | alternate |
 | `0x3cad9` | `awayteam_3cad9` | [objects/awayteam_near.cpp](objects/awayteam_near.cpp) | 285/292 | 0.8528 | +0x34 `+0x34 mov eax, dword ptr [ebp - 0x28] [8b 45 d8]` → `+0x34 mov dword ptr [ebp - 0x2c], 0 [c7 45 d4 00 00 00 00]` | alternate |
 | `0x3cc3c` | `awayteam_3cc3c` | [objects/awayteam_near.cpp](objects/awayteam_near.cpp) | 56/50 | 0.7143 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` | alternate |
-| `0x3ccc4` | `awaycurs_bad_timer_val` | [objects/awaycurs_near.cpp](objects/awaycurs_near.cpp) | 273/220 | 0.7651 | +0x26 `+0x26 mov eax, dword ptr [ebp + 0x14] [8b 45 14]` → `+0x26 cmp dword ptr [ebp + 0x14], -2 [83 7d 14 fe]` | alternate |
+| `0x3ccc4` | `awaycurs_set_hint_timer` | [objects/awaycurs_near.cpp](objects/awaycurs_near.cpp) | 273/220 | 0.7651 | +0x26 `+0x26 mov eax, dword ptr [ebp + 0x14] [8b 45 14]` → `+0x26 cmp dword ptr [ebp + 0x14], -2 [83 7d 14 fe]` | alternate |
 | `0x3cdf3` | `awaycurs_3cdf3` | [objects/awaycurs_near.cpp](objects/awaycurs_near.cpp) | 99/106 | 0.7561 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
 | `0x3ce56` | `awaycurs_3ce56` | [objects/awaycurs_near.cpp](objects/awaycurs_near.cpp) | 68/70 | 0.7333 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
 | `0x3ce9a` | `awaycurs_3ce9a` | [objects/awaycurs_near.cpp](objects/awaycurs_near.cpp) | 271/266 | 0.8449 | +0x21 `+0x21 je 0xe2 [0f 84 bb 00 00 00]` → `+0x21 jne 0x4e [75 2b]` | alternate |
-| `0x3cfa9` | `awaycurs_3cfa9` | [objects/awaycurs_near.cpp](objects/awaycurs_near.cpp) | 589/620 | 0.8533 | +0x8 `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` → `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` | alternate |
+| `0x3cfa9` | `awaycurs_find_hint` | [objects/awaycurs_near.cpp](objects/awaycurs_near.cpp) | 589/620 | 0.8533 | +0x8 `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` → `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` | alternate |
 | `0x3d380` | `awaycurs_3d380` | [objects/awaycurs_near.cpp](objects/awaycurs_near.cpp) | 175/177 | 0.9592 | +0x53 `+0x53 mov dword ptr [0], eax [a3 00 00 00 00]` → `+0x53 mov word ptr [0], ax [66 a3 00 00 00 00]` | alternate |
 | `0x3d483` | `awaycurs_3d483` | [objects/awaycurs_near.cpp](objects/awaycurs_near.cpp) | 407/387 | 0.8835 | +0xd `+0xc push 0x80 [68 80 00 00 00]` → `+0xc push 0xf463c [68 3c 46 0f 00]` | alternate |
 | `0x3d691` | `awaycurs_3d691` | [objects/awaycurs_near.cpp](objects/awaycurs_near.cpp) | 256/214 | 0.5103 | +0x12 `+0x12 jmp 0x71 [eb 5d]` → `+0x12 cmp dword ptr [ebp + 0x14], 1 [83 7d 14 01]` | alternate |
@@ -793,53 +793,53 @@ The static call/global comparison using [semantic_check.py](../tools/src/semanti
 | `0x3dcd0` | `awaycurs_3dcd0` | [objects/awaycurs_near.cpp](objects/awaycurs_near.cpp) | 374/357 | 0.4941 | +0x8 `+0x6 sub esp, 0x2c [81 ec 2c 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
 | `0x3de46` | `awaycurs_3de46` | [objects/awaycurs_near.cpp](objects/awaycurs_near.cpp) | 322/371 | 0.5301 | +0x1f `+0x1d mov edx, dword ptr [ebp + 0x20] [8b 55 20]` → `+0x1d mov edx, dword ptr [ebp + 0x2c] [8b 55 2c]` | alternate |
 | `0x3df88` | `awaycurs_3df88` | [objects/awaycurs_near.cpp](objects/awaycurs_near.cpp) | 93/122 | 0.5455 | +0x8 `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` → `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` | alternate |
-| `0x3dfe5` | `awaycurs_3dfe5` | [objects/awaycurs_near.cpp](objects/awaycurs_near.cpp) | 283/282 | 0.4184 | +0x13 `+0x13 jmp 0x18 [eb 03]` → `+0x13 mov eax, dword ptr [ebp + 0x1c] [8b 45 1c]` | alternate |
+| `0x3dfe5` | `awaycurs_snap_to_region_cell` | [objects/awaycurs_near.cpp](objects/awaycurs_near.cpp) | 283/282 | 0.4184 | +0x13 `+0x13 jmp 0x18 [eb 03]` → `+0x13 mov eax, dword ptr [ebp + 0x1c] [8b 45 1c]` | alternate |
 | `0x3e100` | `awaycurs_3e100` | [objects/awaycurs_near.cpp](objects/awaycurs_near.cpp) | 425/420 | 0.8767 | +0x8 `+0x6 sub esp, 0x34 [81 ec 34 00 00 00]` → `+0x6 sub esp, 0x38 [81 ec 38 00 00 00]` | alternate |
-| `0x3e2a9` | `awaycurs_3e2a9` | [objects/awaycurs_near.cpp](objects/awaycurs_near.cpp) | 947/1047 | 0.8266 | +0x8 `+0x6 sub esp, 0x58 [81 ec 58 00 00 00]` → `+0x6 sub esp, 0x70 [81 ec 70 00 00 00]` | alternate |
+| `0x3e2a9` | `awaycurs_avoid_walkers` | [objects/awaycurs_near.cpp](objects/awaycurs_near.cpp) | 947/1047 | 0.8266 | +0x8 `+0x6 sub esp, 0x58 [81 ec 58 00 00 00]` → `+0x6 sub esp, 0x70 [81 ec 70 00 00 00]` | alternate |
 | `0x3e65c` | `awaycurs_3e65c` | [objects/awaycurs_near.cpp](objects/awaycurs_near.cpp) | 311/317 | 0.9083 | +0x13 `+0x12 jle 0x5c [7e 48]` → `+0x12 jle 0x27 [7e 13]` | alternate |
-| `0x3e793` | `awaycurs_3e793` | [objects/awaycurs_near.cpp](objects/awaycurs_near.cpp) | 2308/2318 | 0.7990 | +0x8 `+0x6 sub esp, 0x54 [81 ec 54 00 00 00]` → `+0x6 sub esp, 0x5c [81 ec 5c 00 00 00]` | alternate |
+| `0x3e793` | `awaycurs_search_regions` | [objects/awaycurs_near.cpp](objects/awaycurs_near.cpp) | 2308/2318 | 0.7990 | +0x8 `+0x6 sub esp, 0x54 [81 ec 54 00 00 00]` → `+0x6 sub esp, 0x5c [81 ec 5c 00 00 00]` | alternate |
 | `0x3f097` | `awaycurs_3f097` | [objects/awaycurs_near.cpp](objects/awaycurs_near.cpp) | 102/129 | 0.7907 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` | alternate |
-| `0x3f0fd` | `awaycurs_3f0fd` | [objects/awaycurs_near.cpp](objects/awaycurs_near.cpp) | 743/713 | 0.7767 | +0x15 `+0x14 lea eax, [ebp - 0x408] [8d 85 f8 fb ff ff]` → `+0x14 lea eax, [ebp - 0x14] [8d 45 ec]` | alternate |
+| `0x3f0fd` | `awaycurs_plan_path` | [objects/awaycurs_near.cpp](objects/awaycurs_near.cpp) | 743/713 | 0.7767 | +0x15 `+0x14 lea eax, [ebp - 0x408] [8d 85 f8 fb ff ff]` → `+0x14 lea eax, [ebp - 0x14] [8d 45 ec]` | alternate |
 | `0x3f3e4` | `awaycurs_3f3e4` | [objects/awaycurs_near.cpp](objects/awaycurs_near.cpp) | 301/295 | 0.8502 | +0xc `+0xc mov dword ptr [ebp - 4], 0 [c7 45 fc 00 00 00 00]` → `+0xc mov byte ptr [ebp - 4], 0 [c6 45 fc 00]` | alternate |
-| `0x3f511` | `awaycurs_3f511` | [objects/awaycurs_near.cpp](objects/awaycurs_near.cpp) | 676/662 | 0.7663 | +0x8 `+0x6 sub esp, 0x2c [81 ec 2c 00 00 00]` → `+0x6 sub esp, 0x3c [81 ec 3c 00 00 00]` | alternate |
-| `0x3f7b5` | `awaycurs_entrance_slot` | [objects/awaycurs_near.cpp](objects/awaycurs_near.cpp) | 211/201 | 0.7092 | +0x21 `+0x21 jmp 0x26 [eb 03]` → `+0x21 mov eax, dword ptr [ebp - 0xc] [8b 45 f4]` | alternate |
-| `0x3f888` | `awaycurs_3f888` | [objects/awaycurs_near.cpp](objects/awaycurs_near.cpp) | 473/368 | 0.5662 | +0x8 `+0x6 sub esp, 0x48 [81 ec 48 00 00 00]` → `+0x6 sub esp, 0x54 [81 ec 54 00 00 00]` | alternate |
-| `0x3fa61` | `awaycurs_3fa61` | [objects/awaycurs_near.cpp](objects/awaycurs_near.cpp) | 342/358 | 0.9099 | +0x8 `+0x6 sub esp, 0x74 [81 ec 74 00 00 00]` → `+0x6 sub esp, 0x78 [81 ec 78 00 00 00]` | alternate |
+| `0x3f511` | `awaycurs_find_region_at` | [objects/awaycurs_near.cpp](objects/awaycurs_near.cpp) | 676/662 | 0.7663 | +0x8 `+0x6 sub esp, 0x2c [81 ec 2c 00 00 00]` → `+0x6 sub esp, 0x3c [81 ec 3c 00 00 00]` | alternate |
+| `0x3f7b5` | `awaycurs_entrance_position` | [objects/awaycurs_near.cpp](objects/awaycurs_near.cpp) | 211/201 | 0.7092 | +0x21 `+0x21 jmp 0x26 [eb 03]` → `+0x21 mov eax, dword ptr [ebp - 0xc] [8b 45 f4]` | alternate |
+| `0x3f888` | `awaycurs_region_depth` | [objects/awaycurs_near.cpp](objects/awaycurs_near.cpp) | 473/368 | 0.5662 | +0x8 `+0x6 sub esp, 0x48 [81 ec 48 00 00 00]` → `+0x6 sub esp, 0x54 [81 ec 54 00 00 00]` | alternate |
+| `0x3fa61` | `awaycurs_depth_scale_at` | [objects/awaycurs_near.cpp](objects/awaycurs_near.cpp) | 342/358 | 0.9099 | +0x8 `+0x6 sub esp, 0x74 [81 ec 74 00 00 00]` → `+0x6 sub esp, 0x78 [81 ec 78 00 00 00]` | alternate |
 | `0x3fbb7` | `regions_load_screen` | [objects/regions.cpp](objects/regions.cpp) | 635/619 | 0.6961 | +0x8 `+0x6 sub esp, 0x20 [81 ec 20 00 00 00]` → `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` | alternate |
 | `0x3fe32` | `regions_find_index` | [objects/regions.cpp](objects/regions.cpp) | 108/99 | 0.6757 | +0x19 `+0x17 mov dword ptr [ebp - 4], eax [89 45 fc]` → `+0x17 mov dword ptr [ebp - 8], eax [89 45 f8]` | alternate |
 | `0x3fe9e` | `regions_flag_ptr` | [objects/regions.cpp](objects/regions.cpp) | 162/191 | 0.7869 | +0x1a `+0x1a jmp 0x25 [eb 09]` → `+0x1a cmp dword ptr [ebp - 8], 0 [83 7d f8 00]` | alternate |
 | `0x3ff9c` | `saveio_screen_regions` | [objects/regions.cpp](objects/regions.cpp) | 433/437 | 0.7925 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
-| `0x40180` | `regions_40180` | [objects/regions.cpp](objects/regions.cpp) | 156/152 | 0.8352 | +0x16 `+0x16 mov eax, dword ptr [0] [a1 00 00 00 00]` → `+0x16 mov dword ptr [0], 0 [c7 05 00 00 00 00 00 00 00 00]` | alternate |
-| `0x4021c` | `tricord_4021c` | [objects/tricord_near.cpp](objects/tricord_near.cpp) | 529/518 | 0.8732 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
+| `0x40180` | `regions_count_replay_pages` | [objects/regions.cpp](objects/regions.cpp) | 156/152 | 0.8352 | +0x16 `+0x16 mov eax, dword ptr [0] [a1 00 00 00 00]` → `+0x16 mov dword ptr [0], 0 [c7 05 00 00 00 00 00 00 00 00]` | alternate |
+| `0x4021c` | `tricord_mode_switch` | [objects/tricord_near.cpp](objects/tricord_near.cpp) | 529/518 | 0.8732 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
 | `0x4042d` | `tricord_4042d` | [objects/tricord_near.cpp](objects/tricord_near.cpp) | 215/195 | 0.6349 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
 | `0x40504` | `tricord_40504` | [objects/tricord_near.cpp](objects/tricord_near.cpp) | 200/180 | 0.8034 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
 | `0x405cc` | `tricord_405cc` | [objects/tricord_near.cpp](objects/tricord_near.cpp) | 323/315 | 0.9231 | +0x13 `+0x13 jne 0x21 [75 0c]` → `+0x13 je 0x12a [0f 84 11 01 00 00]` | alternate |
 | `0x4070f` | `tricord_4070f` | [objects/tricord_near.cpp](objects/tricord_near.cpp) | 319/319 | 0.9349 | +0x18 `+0x17 jge 0x12e [0f 8d 11 01 00 00]` → `+0x17 jae 0x12e [0f 83 11 01 00 00]` | alternate |
-| `0x4086b` | `tricord_4086b` | [objects/tricord_near.cpp](objects/tricord_near.cpp) | 1217/1243 | 0.8664 | +0x8 `+0x6 sub esp, 0x34 [81 ec 34 00 00 00]` → `+0x6 sub esp, 0x38 [81 ec 38 00 00 00]` | alternate |
-| `0x40d2c` | `tricord_40d2c` | [objects/tricord_near.cpp](objects/tricord_near.cpp) | 1534/1532 | 0.7813 | +0x22 `+0x21 mov dword ptr [ebp - 0x80], eax [89 45 80]` → `+0x21 mov dword ptr [ebp - 0x84], eax [89 85 7c ff ff ff]` | alternate |
-| `0x4132a` | `tricord_4132a` | [objects/tricord_near.cpp](objects/tricord_near.cpp) | 611/676 | 0.8000 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x20 [81 ec 20 00 00 00]` | alternate |
-| `0x4158d` | `tricord_4158d` | [objects/tricord_near.cpp](objects/tricord_near.cpp) | 821/833 | 0.7457 | +0x8 `+0x6 sub esp, 0x48 [81 ec 48 00 00 00]` → `+0x6 sub esp, 0x58 [81 ec 58 00 00 00]` | alternate |
-| `0x41ae0` | `tricord_41ae0` | [objects/tricord_near.cpp](objects/tricord_near.cpp) | 66/52 | 0.8182 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0 [81 ec 00 00 00 00]` | alternate |
-| `0x41b53` | `tricord_41b53` | [objects/tricord_near.cpp](objects/tricord_near.cpp) | 496/487 | 0.8652 | +0x30 `+0x2e jg 0xd0 [0f 8f 9c 00 00 00]` → `+0x2e jg 0xc4 [0f 8f 90 00 00 00]` | alternate |
+| `0x4086b` | `tricord_draw_page` | [objects/tricord_near.cpp](objects/tricord_near.cpp) | 1217/1243 | 0.8664 | +0x8 `+0x6 sub esp, 0x34 [81 ec 34 00 00 00]` → `+0x6 sub esp, 0x38 [81 ec 38 00 00 00]` | alternate |
+| `0x40d2c` | `tricord_create_controls` | [objects/tricord_near.cpp](objects/tricord_near.cpp) | 1534/1532 | 0.7813 | +0x22 `+0x21 mov dword ptr [ebp - 0x80], eax [89 45 80]` → `+0x21 mov dword ptr [ebp - 0x84], eax [89 85 7c ff ff ff]` | alternate |
+| `0x4132a` | `tricord_show_reading` | [objects/tricord_near.cpp](objects/tricord_near.cpp) | 611/676 | 0.8000 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x20 [81 ec 20 00 00 00]` | alternate |
+| `0x4158d` | `tricord_run` | [objects/tricord_near.cpp](objects/tricord_near.cpp) | 821/833 | 0.7457 | +0x8 `+0x6 sub esp, 0x48 [81 ec 48 00 00 00]` → `+0x6 sub esp, 0x58 [81 ec 58 00 00 00]` | alternate |
+| `0x41ae0` | `tricord_static_init` | [objects/tricord_near.cpp](objects/tricord_near.cpp) | 66/52 | 0.8182 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0 [81 ec 00 00 00 00]` | alternate |
+| `0x41b53` | `tricord_phaser_origin` | [objects/tricord_near.cpp](objects/tricord_near.cpp) | 496/487 | 0.8652 | +0x30 `+0x2e jg 0xd0 [0f 8f 9c 00 00 00]` → `+0x2e jg 0xc4 [0f 8f 90 00 00 00]` | alternate |
 | `0x41d43` | `phasanim_41d43` | [movement/phasanim_near.cpp](movement/phasanim_near.cpp) | 374/406 | 0.7338 | +0x8 `+0x6 sub esp, 0x58 [81 ec 58 00 00 00]` → `+0x6 sub esp, 0x60 [81 ec 60 00 00 00]` | alternate |
 | `0x41eb9` | `phasanim_41eb9` | [movement/phasanim_near.cpp](movement/phasanim_near.cpp) | 91/88 | 0.6087 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
-| `0x41f14` | `phasanim_phaseranimcl_initialize_blast` | [movement/phasanim_near.cpp](movement/phasanim_near.cpp) | 266/260 | 0.8603 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
+| `0x41f14` | `phasanim_load_impact_images` | [movement/phasanim_near.cpp](movement/phasanim_near.cpp) | 266/260 | 0.8603 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
 | `0x4201e` | `phasanim_4201e` | [movement/phasanim_near.cpp](movement/phasanim_near.cpp) | 907/897 | 0.8020 | +0x8 `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` → `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` | alternate |
 | `0x423a9` | `phasanim_423a9` | [movement/phasanim_near.cpp](movement/phasanim_near.cpp) | 2366/2486 | 0.6524 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` | alternate |
 | `0x42d14` | `phasanim_42d14` | [movement/phasanim_near_opt.cpp](movement/phasanim_near_opt.cpp) | 32/144 | 0.0000 | +0x0 `+0x0 add eax, dword ptr [eax] [03 00]` → `+0x0 push ebx [53]` | alternate |
 | `0x42d34` | `phasanim_42d34` | [movement/phasanim_near.cpp](movement/phasanim_near.cpp) | 74/59 | 0.8421 | +0xe `+0xe mov eax, dword ptr [ebp + 0x14] [8b 45 14]` → `+0xe push 0 [6a 00]` | alternate |
-| `0x42e30` | `phasanim_42e30` | [movement/phasanim_near.cpp](movement/phasanim_near.cpp) | 31/45 | 0.7568 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
+| `0x42e30` | `screen_point_get_x` | [movement/phasanim_near.cpp](movement/phasanim_near.cpp) | 31/45 | 0.7568 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
 | `0x42ee4` | `phasanim_42ee4` | [movement/phasanim_near.cpp](movement/phasanim_near.cpp) | 146/108 | 0.7692 | +0x8 `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` → `+0x6 sub esp, 0 [81 ec 00 00 00 00]` | alternate |
 | `0x42f76` | `astro_load_state` | [astro/astro_near.cpp](astro/astro_near.cpp) | 105/105 | 0.8889 | +0x8 `+0x6 sub esp, 0 [81 ec 00 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
 | `0x43197` | `voice_play` | [astro/astro_near.cpp](astro/astro_near.cpp) | 158/159 | 0.9375 | +0x2b `+0x2b xor eax, eax [31 c0]` → `+0x2b push 0 [6a 00]` | alternate |
 | `0x43235` | `astro_43235` | [astro/astro_near.cpp](astro/astro_near.cpp) | 96/112 | 0.5846 | +0x8 `+0x6 sub esp, 0 [81 ec 00 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
-| `0x43295` | `astro_43295` | [astro/astro_near.cpp](astro/astro_near.cpp) | 1245/1250 | 0.6371 | +0x8 `+0x6 sub esp, 0x40 [81 ec 40 00 00 00]` → `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` | alternate |
-| `0x43772` | `astro_43772` | [astro/astro_near.cpp](astro/astro_near.cpp) | 97/96 | 0.9492 | +0x14 `+0x14 cmp byte ptr [0], 0 [80 3d 00 00 00 00 00]` → `+0x14 movsx eax, byte ptr [ebp + 0x14] [0f be 45 14]` | alternate |
+| `0x43295` | `astro_open` | [astro/astro_near.cpp](astro/astro_near.cpp) | 1245/1250 | 0.6371 | +0x8 `+0x6 sub esp, 0x40 [81 ec 40 00 00 00]` → `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` | alternate |
+| `0x43772` | `astro_set_impulse_only` | [astro/astro_near.cpp](astro/astro_near.cpp) | 97/96 | 0.9492 | +0x14 `+0x14 cmp byte ptr [0], 0 [80 3d 00 00 00 00 00]` → `+0x14 movsx eax, byte ptr [ebp + 0x14] [0f be 45 14]` | alternate |
 | `0x437d3` | `astro_idle_tick` | [astro/astro.cpp](astro/astro.cpp) | 674/676 | 0.9888 | +0x1c `+0x1a je 0x14f [0f 84 2f 01 00 00]` → `+0x1a je 0x151 [0f 84 31 01 00 00]` | alternate |
-| `0x437d3` | `astro_437d3` | [astro/astro_near.cpp](astro/astro_near.cpp) | 674/682 | 0.4543 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` | alternate |
+| `0x437d3` | `astro_idle_tick` | [astro/astro_near.cpp](astro/astro_near.cpp) | 674/682 | 0.4543 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` | alternate |
 | `0x43a75` | `astro_43a75` | [astro/astro_near.cpp](astro/astro_near.cpp) | 162/149 | 0.6374 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
-| `0x43b17` | `astro_43b17` | [astro/astro_near.cpp](astro/astro_near.cpp) | 247/245 | 0.9290 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` | alternate |
-| `0x43c0e` | `astro_43c0e` | [astro/astro_near.cpp](astro/astro_near.cpp) | 226/226 | 0.9881 | +0x58 `+0x58 jmp 0x81 [eb 27]` → `+0x58 mov eax, eax [8b c0]` | alternate |
+| `0x43b17` | `astro_draw_screen_tabs` | [astro/astro_near.cpp](astro/astro_near.cpp) | 247/245 | 0.9290 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` | alternate |
+| `0x43c0e` | `astro_draw_tab_image` | [astro/astro_near.cpp](astro/astro_near.cpp) | 226/226 | 0.9881 | +0x58 `+0x58 jmp 0x81 [eb 27]` → `+0x58 mov eax, eax [8b c0]` | alternate |
 | `0x43cf0` | `astro_43cf0` | [astro/astro_near.cpp](astro/astro_near.cpp) | 748/761 | 0.6174 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` | alternate |
 | `0x43fdc` | `astro_43fdc` | [astro/astro_near.cpp](astro/astro_near.cpp) | 251/224 | 0.6825 | +0x8 `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` → `+0x6 sub esp, 0 [81 ec 00 00 00 00]` | alternate |
 | `0x440d7` | `astro_440d7` | [astro/astro_near.cpp](astro/astro_near.cpp) | 127/147 | 0.5250 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
@@ -857,11 +857,11 @@ The static call/global comparison using [semantic_check.py](../tools/src/semanti
 | `0x45e3d` | `astro_45e3d` | [astro/astro_near.cpp](astro/astro_near.cpp) | 198/202 | 0.9051 | +0x8 `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` → `+0x6 sub esp, 0x20 [81 ec 20 00 00 00]` | alternate |
 | `0x45f25` | `astro_45f25` | [astro/astro_near.cpp](astro/astro_near.cpp) | 309/294 | 0.8369 | +0x1a `+0x1a jge 0x26 [7d 0a]` → `+0x1a jae 0x26 [73 0a]` | alternate |
 | `0x4605a` | `astro_4605a` | [astro/astro_near.cpp](astro/astro_near.cpp) | 306/291 | 0.8652 | +0x1a `+0x1a jge 0x26 [7d 0a]` → `+0x1a jae 0x26 [73 0a]` | alternate |
-| `0x4618c` | `astro_4618c` | [astro/astro_near.cpp](astro/astro_near.cpp) | 274/300 | 0.8727 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
+| `0x4618c` | `astro_can_engage` | [astro/astro_near.cpp](astro/astro_near.cpp) | 274/300 | 0.8727 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
 | `0x4629e` | `astro_engage` | [astro/astro.cpp](astro/astro.cpp) | 712/712 | 0.9363 | +0x87 `+0x87 mov edx, dword ptr [0] [8b 15 00 00 00 00]` → `+0x87 mov eax, dword ptr [0] [a1 00 00 00 00]` | alternate |
 | `0x4629e` | `astro_4629e` | [astro/astro_near.cpp](astro/astro_near.cpp) | 712/938 | 0.2516 | +0x8 `+0x6 sub esp, 0x44 [81 ec 44 00 00 00]` → `+0x6 sub esp, 0x58 [81 ec 58 00 00 00]` | alternate |
-| `0x46566` | `astro_gas_supergiant_within` | [astro/astro.cpp](astro/astro.cpp) | 737/744 | 0.8048 | +0x8 `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` → `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` | alternate |
-| `0x46566` | `astro_gas_supergiant_within` | [astro/astro_near.cpp](astro/astro_near.cpp) | 737/741 | 0.7762 | +0x8 `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` → `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` | alternate |
+| `0x46566` | `astro_engage_pressed` | [astro/astro.cpp](astro/astro.cpp) | 737/744 | 0.8048 | +0x8 `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` → `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` | alternate |
+| `0x46566` | `astro_engage_pressed` | [astro/astro_near.cpp](astro/astro_near.cpp) | 737/741 | 0.7762 | +0x8 `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` → `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` | alternate |
 | `0x4688e` | `astro_open_course_panel` | [astro/astro.cpp](astro/astro.cpp) | 1215/1215 | 0.9909 | +0x479 `+0x479 jne 0x487 [75 0c]` → `+0x479 je 0x487 [74 0c]` | alternate |
 | `0x4688e` | `astro_4688e` | [astro/astro_near.cpp](astro/astro_near.cpp) | 1215/1206 | 0.7742 | +0x15 `+0x13 jne 0x411 [0f 85 f8 03 00 00]` → `+0x13 jne 0x402 [0f 85 e9 03 00 00]` | alternate |
 | `0x46d4d` | `astro_open_display_panel` | [astro/astro.cpp](astro/astro.cpp) | 2284/2287 | 0.7337 | +0x1c `+0x1a mov dword ptr [ebp - 0x10], eax [89 45 f0]` → `+0x1a mov dword ptr [ebp - 0x14], eax [89 45 ec]` | alternate |
@@ -871,7 +871,7 @@ The static call/global comparison using [semantic_check.py](../tools/src/semanti
 | `0x481fb` | `astro_481fb` | [astro/astro_near.cpp](astro/astro_near.cpp) | 148/132 | 0.7442 | +0x14 `+0x13 je 0x4f [74 3a]` → `+0x13 je 0x47 [74 32]` | alternate |
 | `0x4828f` | `astro_run` | [astro/astro.cpp](astro/astro.cpp) | 3127/3157 | 0.8587 | +0x8 `+0x6 sub esp, 0xb4 [81 ec b4 00 00 00]` → `+0x6 sub esp, 0xb8 [81 ec b8 00 00 00]` | alternate |
 | `0x4828f` | `astro_updating_records_per` | [astro/astro_near.cpp](astro/astro_near.cpp) | 3127/3129 | 0.7511 | +0x18 `+0x16 or byte ptr [ebp - 4], 1 [80 4d fc 01]` → `+0x16 or byte ptr [ebp - 0xc], 1 [80 4d f4 01]` | alternate |
-| `0x48ec6` | `astro_48ec6` | [astro/astro_near.cpp](astro/astro_near.cpp) | 170/175 | 0.8926 | +0x8 `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` → `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` | alternate |
+| `0x48ec6` | `astro_sector_name` | [astro/astro_near.cpp](astro/astro_near.cpp) | 170/175 | 0.8926 | +0x8 `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` → `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` | alternate |
 | `0x48f70` | `astro_selection_to_cursor` | [astro/astro.cpp](astro/astro.cpp) | 667/666 | 0.9953 | +0xb5 `+0xb3 je 0x1b2 [0f 84 f9 00 00 00]` → `+0xb3 je 0x1b1 [0f 84 f8 00 00 00]` | alternate |
 | `0x48f70` | `astro_48f70` | [astro/astro_near.cpp](astro/astro_near.cpp) | 667/655 | 0.6651 | +0x8 `+0x6 sub esp, 0x50 [81 ec 50 00 00 00]` → `+0x6 sub esp, 0x58 [81 ec 58 00 00 00]` | alternate |
 | `0x4920b` | `astro_4920b` | [astro/astro_near.cpp](astro/astro_near.cpp) | 298/299 | 0.7094 | +0xe `+0xc lea edi, [ebp - 0x20] [8d 7d e0]` → `+0xc lea edi, [ebp - 0x14] [8d 7d ec]` | alternate |
@@ -892,8 +892,8 @@ The static call/global comparison using [semantic_check.py](../tools/src/semanti
 | `0x4cd7f` | `astro_4cd7f` | [astro/astro_near.cpp](astro/astro_near.cpp) | 333/301 | 0.6904 | +0x58 `+0x57 sar eax, 0x10 [c1 f8 10]` → `+0x57 shr eax, 0x10 [c1 e8 10]` | alternate |
 | `0x4cecc` | `astro_4cecc` | [astro/astro_near.cpp](astro/astro_near.cpp) | 403/425 | 0.6350 | +0xc `+0xc lea edi, [ebp - 0x20] [8d 7d e0]` → `+0xc mov eax, dword ptr [0] [a1 00 00 00 00]` | alternate |
 | `0x4d05f` | `astro_4d05f` | [astro/astro_near.cpp](astro/astro_near.cpp) | 1964/2066 | 0.6053 | +0x8 `+0x6 sub esp, 0x88 [81 ec 88 00 00 00]` → `+0x6 sub esp, 0x80 [81 ec 80 00 00 00]` | alternate |
-| `0x4d80b` | `astro_4d80b` | [astro/astro.cpp](astro/astro.cpp) | 923/821 | 0.8636 | +0x8 `+0x6 sub esp, 0xfc [81 ec fc 00 00 00]` → `+0x6 sub esp, 0xec [81 ec ec 00 00 00]` | alternate |
-| `0x4d80b` | `astro_4d80b` | [astro/astro_near.cpp](astro/astro_near.cpp) | 923/816 | 0.8571 | +0x8 `+0x6 sub esp, 0xfc [81 ec fc 00 00 00]` → `+0x6 sub esp, 0xec [81 ec ec 00 00 00]` | alternate |
+| `0x4d80b` | `astro_redraw_sector_grid` | [astro/astro.cpp](astro/astro.cpp) | 923/821 | 0.8636 | +0x8 `+0x6 sub esp, 0xfc [81 ec fc 00 00 00]` → `+0x6 sub esp, 0xec [81 ec ec 00 00 00]` | alternate |
+| `0x4d80b` | `astro_redraw_sector_grid` | [astro/astro_near.cpp](astro/astro_near.cpp) | 923/816 | 0.8571 | +0x8 `+0x6 sub esp, 0xfc [81 ec fc 00 00 00]` → `+0x6 sub esp, 0xec [81 ec ec 00 00 00]` | alternate |
 | `0x4dba6` | `astro_4dba6` | [astro/astro_near.cpp](astro/astro_near.cpp) | 366/342 | 0.6339 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
 | `0x4dd14` | `astro_4dd14` | [astro/astro_near.cpp](astro/astro_near.cpp) | 173/164 | 0.6780 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
 | `0x4ddc1` | `astro_4ddc1` | [astro/astro_near.cpp](astro/astro_near.cpp) | 231/224 | 0.7515 | +0x8 `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` → `+0x6 sub esp, 0x24 [81 ec 24 00 00 00]` | alternate |
@@ -906,31 +906,31 @@ The static call/global comparison using [semantic_check.py](../tools/src/semanti
 | `0x4e51f` | `astro_4e51f` | [astro/astro_near.cpp](astro/astro_near.cpp) | 1743/1579 | 0.8127 | +0x8 `+0x6 sub esp, 0x78 [81 ec 78 00 00 00]` → `+0x6 sub esp, 0x60 [81 ec 60 00 00 00]` | alternate |
 | `0x4ebee` | `astro_build_sector_boxes` | [astro/astro.cpp](astro/astro.cpp) | 1320/1322 | 0.9987 | +0x11b `+0x119 jge 0x307 [0f 8d e8 01 00 00]` → `+0x119 jge 0x309 [0f 8d ea 01 00 00]` | alternate |
 | `0x4ebee` | `astro_4ebee` | [astro/astro_near.cpp](astro/astro_near.cpp) | 1320/1176 | 0.8390 | +0x8 `+0x6 sub esp, 0x5c [81 ec 5c 00 00 00]` → `+0x6 sub esp, 0x4c [81 ec 4c 00 00 00]` | alternate |
-| `0x4f116` | `astro_4f116` | [astro/astro_near.cpp](astro/astro_near.cpp) | 1502/1467 | 0.4698 | +0x8 `+0x6 sub esp, 0x6c [81 ec 6c 00 00 00]` → `+0x6 sub esp, 0x74 [81 ec 74 00 00 00]` | alternate |
+| `0x4f116` | `astro_build_system_boxes` | [astro/astro_near.cpp](astro/astro_near.cpp) | 1502/1467 | 0.4698 | +0x8 `+0x6 sub esp, 0x6c [81 ec 6c 00 00 00]` → `+0x6 sub esp, 0x74 [81 ec 74 00 00 00]` | alternate |
 | `0x4f6f4` | `astro_4f6f4` | [astro/astro_near.cpp](astro/astro_near.cpp) | 248/239 | 0.5780 | +0x8 `+0x6 sub esp, 0x20 [81 ec 20 00 00 00]` → `+0x6 sub esp, 0x24 [81 ec 24 00 00 00]` | alternate |
-| `0x4f7ec` | `astro_4f7ec` | [astro/astro_near.cpp](astro/astro_near.cpp) | 163/149 | 0.8506 | +0x13 `+0x13 jmp 0x1b [eb 06]` → `+0x13 cmp dword ptr [ebp - 4], 0x16 [83 7d fc 16]` | alternate |
+| `0x4f7ec` | `astro_set_ship_place` | [astro/astro_near.cpp](astro/astro_near.cpp) | 163/149 | 0.8506 | +0x13 `+0x13 jmp 0x1b [eb 06]` → `+0x13 cmp dword ptr [ebp - 4], 0x16 [83 7d fc 16]` | alternate |
 | `0x4f88f` | `astro_its_current_destination` | [astro/astro_near.cpp](astro/astro_near.cpp) | 1162/1126 | 0.7330 | +0x8 `+0x6 sub esp, 0xc0 [81 ec c0 00 00 00]` → `+0x6 sub esp, 0xc8 [81 ec c8 00 00 00]` | alternate |
 | `0x4fd19` | `astro_4fd19` | [astro/astro_near.cpp](astro/astro_near.cpp) | 272/264 | 0.6383 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
-| `0x4fe29` | `astro_4fe29` | [astro/astro_near.cpp](astro/astro_near.cpp) | 790/863 | 0.5766 | +0x8 `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
+| `0x4fe29` | `astro_journey_tick` | [astro/astro_near.cpp](astro/astro_near.cpp) | 790/863 | 0.5766 | +0x8 `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
 | `0x5013f` | `astro_5013f` | [astro/astro_near.cpp](astro/astro_near.cpp) | 165/167 | 0.9630 | +0x18 `+0x18 cmp byte ptr [ebp + 0x14], 0 [80 7d 14 00]` → `+0x18 movsx edx, byte ptr [ebp + 0x14] [0f be 55 14]` | alternate |
-| `0x5028f` | `astro_5028f` | [astro/astro_near.cpp](astro/astro_near.cpp) | 137/137 | 0.9130 | +0x2a `+0x2a je 0x52 [74 26]` → `+0x2a jne 0x37 [75 0b]` | alternate |
-| `0x5036d` | `astro_5036d` | [astro/astro_near.cpp](astro/astro_near.cpp) | 631/647 | 0.7094 | +0x8 `+0x6 sub esp, 0x24 [81 ec 24 00 00 00]` → `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` | alternate |
-| `0x505e4` | `astro_505e4` | [astro/astro_near.cpp](astro/astro_near.cpp) | 41/50 | 0.6667 | +0x8 `+0x6 sub esp, 0 [81 ec 00 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
+| `0x5028f` | `astro_origin_kind` | [astro/astro_near.cpp](astro/astro_near.cpp) | 137/137 | 0.9130 | +0x2a `+0x2a je 0x52 [74 26]` → `+0x2a jne 0x37 [75 0b]` | alternate |
+| `0x5036d` | `astro_pick_remark` | [astro/astro_near.cpp](astro/astro_near.cpp) | 631/647 | 0.7094 | +0x8 `+0x6 sub esp, 0x24 [81 ec 24 00 00 00]` → `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` | alternate |
+| `0x505e4` | `astro_mark_body` | [astro/astro_near.cpp](astro/astro_near.cpp) | 41/50 | 0.6667 | +0x8 `+0x6 sub esp, 0 [81 ec 00 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
 | `0x5060d` | `astro_at_location` | [astro/astro_near.cpp](astro/astro_near.cpp) | 147/176 | 0.6214 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
 | `0x50998` | `astro_50998` | [astro/astro_near.cpp](astro/astro_near.cpp) | 45/39 | 0.9500 | +0x1c `+0x1a mov dword ptr [ebp + 0x14], eax [89 45 14]` → `+0x1a mov dword ptr [ebp - 4], eax [89 45 fc]` | alternate |
 | `0x509c8` | `astro_509c8` | [astro/astro_near.cpp](astro/astro_near.cpp) | 49/43 | 0.9048 | +0x1a `+0x18 mov dword ptr [ebp + 0x14], eax [89 45 14]` → `+0x18 mov dword ptr [ebp - 4], eax [89 45 fc]` | alternate |
 | `0x50b58` | `astromap_50b58` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 427/372 | 0.3175 | +0x8 `+0x6 sub esp, 0x138 [81 ec 38 01 00 00]` → `+0x6 sub esp, 0x128 [81 ec 28 01 00 00]` | alternate |
-| `0x50d03` | `astromap_50d03` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 498/480 | 0.7917 | +0x15 `+0x12 cmp dword ptr [ebp + 0x14], 0xa0 [81 7d 14 a0 00 00 00]` → `+0x12 cmp dword ptr [ebp + 0x14], 0x9f [81 7d 14 9f 00 00 00]` | alternate |
-| `0x50ef5` | `astromap_50ef5` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 95/89 | 0.8056 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
+| `0x50d03` | `astromap_find_system_images` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 498/480 | 0.7917 | +0x15 `+0x12 cmp dword ptr [ebp + 0x14], 0xa0 [81 7d 14 a0 00 00 00]` → `+0x12 cmp dword ptr [ebp + 0x14], 0x9f [81 7d 14 9f 00 00 00]` | alternate |
+| `0x50ef5` | `astromap_free_images` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 95/89 | 0.8056 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
 | `0x50f54` | `astromap_50f54` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 2893/3177 | 0.6212 | +0x8 `+0x6 sub esp, 0x7c [81 ec 7c 00 00 00]` → `+0x6 sub esp, 0x98 [81 ec 98 00 00 00]` | alternate |
-| `0x51b4d` | `astromap_51b4d` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 52/78 | 0.5357 | +0xd `+0xc mov edi, dword ptr [ebp + 0x14] [8b 7d 14]` → `+0xc mov eax, dword ptr [ebp + 0x18] [8b 45 18]` | alternate |
-| `0x51c4f` | `astromap_51c4f` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 91/88 | 0.8767 | +0x3e `+0x3e xor eax, eax [31 c0]` → `+0x3e push 0 [6a 00]` | alternate |
-| `0x51caa` | `astromap_51caa` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 52/78 | 0.5357 | +0xd `+0xc mov edi, dword ptr [ebp + 0x14] [8b 7d 14]` → `+0xc mov eax, dword ptr [ebp + 0x18] [8b 45 18]` | alternate |
-| `0x51cde` | `astromap_51cde` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 61/73 | 0.6557 | +0xd `+0xc mov edi, dword ptr [ebp + 0x14] [8b 7d 14]` → `+0xc mov eax, dword ptr [ebp + 0x18] [8b 45 18]` | alternate |
-| `0x51d1b` | `astromap_51d1b` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 61/71 | 0.6333 | +0xd `+0xc mov edi, dword ptr [ebp + 0x14] [8b 7d 14]` → `+0xc mov eax, dword ptr [ebp + 0x18] [8b 45 18]` | alternate |
-| `0x51d58` | `astromap_51d58` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 92/84 | 0.9014 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
-| `0x51dc5` | `astromap_51dc5` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 135/113 | 0.5977 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
-| `0x521aa` | `astromap_521aa` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 147/144 | 0.4946 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
+| `0x51b4d` | `astromap_copy_point_a` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 52/78 | 0.5357 | +0xd `+0xc mov edi, dword ptr [ebp + 0x14] [8b 7d 14]` → `+0xc mov eax, dword ptr [ebp + 0x18] [8b 45 18]` | alternate |
+| `0x51c4f` | `astromap_box_from_corner` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 91/88 | 0.8767 | +0x3e `+0x3e xor eax, eax [31 c0]` → `+0x3e push 0 [6a 00]` | alternate |
+| `0x51caa` | `astromap_copy_point_b` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 52/78 | 0.5357 | +0xd `+0xc mov edi, dword ptr [ebp + 0x14] [8b 7d 14]` → `+0xc mov eax, dword ptr [ebp + 0x18] [8b 45 18]` | alternate |
+| `0x51cde` | `astromap_box_set_first` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 61/73 | 0.6557 | +0xd `+0xc mov edi, dword ptr [ebp + 0x14] [8b 7d 14]` → `+0xc mov eax, dword ptr [ebp + 0x18] [8b 45 18]` | alternate |
+| `0x51d1b` | `astromap_box_set_second` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 61/71 | 0.6333 | +0xd `+0xc mov edi, dword ptr [ebp + 0x14] [8b 7d 14]` → `+0xc mov eax, dword ptr [ebp + 0x18] [8b 45 18]` | alternate |
+| `0x51d58` | `astromap_boxes_equal` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 92/84 | 0.9014 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
+| `0x51dc5` | `astromap_read_box` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 135/113 | 0.5977 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
+| `0x521aa` | `astromap_ship_record_init` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 147/144 | 0.4946 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
 | `0x52454` | `astgrid_drawgrids_screen_points` | [astro/astgrid_near.cpp](astro/astgrid_near.cpp) | 2473/2488 | 0.5562 | +0x8 `+0x6 sub esp, 0x54 [81 ec 54 00 00 00]` → `+0x6 sub esp, 0x60 [81 ec 60 00 00 00]` | alternate |
 | `0x52dfd` | `astgrid_52dfd` | [astro/astgrid_near.cpp](astro/astgrid_near.cpp) | 463/527 | 0.7584 | +0x3e `+0x3b cmp dword ptr [ebp - 4], 7 [83 7d fc 07]` → `+0x3b cmp dword ptr [ebp - 4], 8 [83 7d fc 08]` | alternate |
 | `0x52fcc` | `astgrid_drawselgrids_screen_points` | [astro/astgrid_near.cpp](astro/astgrid_near.cpp) | 3621/3522 | 0.4985 | +0x8 `+0x6 sub esp, 0x58 [81 ec 58 00 00 00]` → `+0x6 sub esp, 0x64 [81 ec 64 00 00 00]` | alternate |
@@ -939,12 +939,12 @@ The static call/global comparison using [semantic_check.py](../tools/src/semanti
 | `0x53f9c` | `astgrid_53f9c` | [astro/astgrid_near.cpp](astro/astgrid_near.cpp) | 145/150 | 0.7327 | +0x8 `+0x6 sub esp, 0x20 [81 ec 20 00 00 00]` → `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` | alternate |
 | `0x5402d` | `astgrid_5402d` | [astro/astgrid_near.cpp](astro/astgrid_near.cpp) | 145/150 | 0.7184 | +0x8 `+0x6 sub esp, 0x20 [81 ec 20 00 00 00]` → `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` | alternate |
 | `0x540be` | `astgrid_540be` | [astro/astgrid_near.cpp](astro/astgrid_near.cpp) | 266/235 | 0.5096 | +0x8 `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
-| `0x541c8` | `astgrid_541c8` | [astro/astgrid_near.cpp](astro/astgrid_near.cpp) | 358/471 | 0.6992 | +0x8 `+0x6 sub esp, 0x20 [81 ec 20 00 00 00]` → `+0x6 sub esp, 0x54 [81 ec 54 00 00 00]` | alternate |
+| `0x541c8` | `astgrid_point_along_line` | [astro/astgrid_near.cpp](astro/astgrid_near.cpp) | 358/471 | 0.6992 | +0x8 `+0x6 sub esp, 0x20 [81 ec 20 00 00 00]` → `+0x6 sub esp, 0x54 [81 ec 54 00 00 00]` | alternate |
 | `0x5432e` | `astgrid_5432e` | [astro/astgrid_near.cpp](astro/astgrid_near.cpp) | 2015/1805 | 0.5402 | +0x8 `+0x6 sub esp, 0x120 [81 ec 20 01 00 00]` → `+0x6 sub esp, 0x13c [81 ec 3c 01 00 00]` | alternate |
 | `0x54ba8` | `computer_54ba8` | [astro/computer_near.cpp](astro/computer_near.cpp) | 109/99 | 0.6111 | +0x13 `+0x13 jmp 0x1b [eb 06]` → `+0x13 cmp dword ptr [ebp - 4], 0x22 [83 7d fc 22]` | alternate |
 | `0x54c15` | `computer_54c15` | [astro/computer_near.cpp](astro/computer_near.cpp) | 109/99 | 0.6111 | +0x13 `+0x13 jmp 0x1b [eb 06]` → `+0x13 cmp dword ptr [ebp - 4], 0x22 [83 7d fc 22]` | alternate |
 | `0x54c82` | `computer_54c82` | [astro/computer_near.cpp](astro/computer_near.cpp) | 109/99 | 0.6111 | +0x13 `+0x13 jmp 0x1b [eb 06]` → `+0x13 cmp dword ptr [ebp - 4], 0x22 [83 7d fc 22]` | alternate |
-| `0x54cef` | `computer_54cef` | [astro/computer_near.cpp](astro/computer_near.cpp) | 70/65 | 0.7308 | +0x13 `+0x13 jmp 0x1b [eb 06]` → `+0x13 cmp dword ptr [ebp - 8], 0x22 [83 7d f8 22]` | alternate |
+| `0x54cef` | `computer_has_reading` | [astro/computer_near.cpp](astro/computer_near.cpp) | 70/65 | 0.7308 | +0x13 `+0x13 jmp 0x1b [eb 06]` → `+0x13 cmp dword ptr [ebp - 8], 0x22 [83 7d f8 22]` | alternate |
 | `0x54dbf` | `computer_54dbf` | [astro/computer_near.cpp](astro/computer_near.cpp) | 299/273 | 0.7826 | +0x8 `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` → `+0x6 sub esp, 0x20 [81 ec 20 00 00 00]` | alternate |
 | `0x54fe3` | `computer_54fe3` | [astro/computer_near.cpp](astro/computer_near.cpp) | 171/213 | 0.7928 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
 | `0x5508e` | `computer_5508e` | [astro/computer_near.cpp](astro/computer_near.cpp) | 209/250 | 0.7634 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
@@ -1009,33 +1009,33 @@ The static call/global comparison using [semantic_check.py](../tools/src/semanti
 | `0x5b514` | `fractal_5b514` | [astro/fractal_near.cpp](astro/fractal_near.cpp) | 251/272 | 0.7059 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` | alternate |
 | `0x5b60f` | `fractal_5b60f` | [astro/fractal_near.cpp](astro/fractal_near.cpp) | 105/102 | 0.8235 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` | alternate |
 | `0x5b678` | `universe_5b678` | [astro/universe_near.cpp](astro/universe_near.cpp) | 847/792 | 0.7176 | +0x8 `+0x6 sub esp, 0x38 [81 ec 38 00 00 00]` → `+0x6 sub esp, 0x48 [81 ec 48 00 00 00]` | alternate |
-| `0x5b9c7` | `universe_5b9c7` | [astro/universe_near.cpp](astro/universe_near.cpp) | 58/56 | 0.6000 | +0x17 `+0x17 sar dword ptr [ebp + 0x14], 3 [c1 7d 14 03]` → `+0x17 mov edx, dword ptr [ebp + 0x14] [8b 55 14]` | alternate |
+| `0x5b9c7` | `universe_unpack_sector` | [astro/universe_near.cpp](astro/universe_near.cpp) | 58/56 | 0.6000 | +0x17 `+0x17 sar dword ptr [ebp + 0x14], 3 [c1 7d 14 03]` → `+0x17 mov edx, dword ptr [ebp + 0x14] [8b 55 14]` | alternate |
 | `0x5ba01` | `universe_nplanets` | [astro/universe_near.cpp](astro/universe_near.cpp) | 217/227 | 0.6761 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
 | `0x5bada` | `universe_gen_planets` | [astro/universe_near.cpp](astro/universe_near.cpp) | 889/899 | 0.7036 | +0x8 `+0x6 sub esp, 0x38 [81 ec 38 00 00 00]` → `+0x6 sub esp, 0x44 [81 ec 44 00 00 00]` | alternate |
 | `0x5be53` | `universe_5be53` | [astro/universe_near.cpp](astro/universe_near.cpp) | 224/218 | 0.9855 | +0x15 `+0x13 je 0xd9 [0f 84 c0 00 00 00]` → `+0x13 je 0xd3 [0f 84 ba 00 00 00]` | alternate |
 | `0x5bf33` | `universe_5bf33` | [astro/universe_near.cpp](astro/universe_near.cpp) | 58/50 | 0.7907 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0 [81 ec 00 00 00 00]` | alternate |
-| `0x5bf6d` | `universe_5bf6d` | [astro/universe_near.cpp](astro/universe_near.cpp) | 61/67 | 0.9259 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
-| `0x5bfaa` | `universe_subspace_distortion_danger` | [astro/universe_near.cpp](astro/universe_near.cpp) | 613/610 | 0.9642 | +0x15 `+0x13 jne 0x25e [0f 85 45 02 00 00]` → `+0x13 jne 0x25b [0f 85 42 02 00 00]` | alternate |
+| `0x5bf6d` | `universe_system_uninhabited` | [astro/universe_near.cpp](astro/universe_near.cpp) | 61/67 | 0.9259 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
+| `0x5bfaa` | `universe_describe_phenomenon` | [astro/universe_near.cpp](astro/universe_near.cpp) | 613/610 | 0.9642 | +0x15 `+0x13 jne 0x25e [0f 85 45 02 00 00]` → `+0x13 jne 0x25b [0f 85 42 02 00 00]` | alternate |
 | `0x5c20f` | `universe_system_text` | [astro/universe_near.cpp](astro/universe_near.cpp) | 1191/1119 | 0.9194 | +0x15 `+0x13 jne 0x4a0 [0f 85 87 04 00 00]` → `+0x13 jne 0x458 [0f 85 3f 04 00 00]` | alternate |
-| `0x5c6b6` | `universe_gas_supergiant_planet` | [astro/universe_near.cpp](astro/universe_near.cpp) | 408/357 | 0.8368 | +0x13 `+0x13 jne 0x191 [0f 85 78 01 00 00]` → `+0x13 jne 0x2b [75 16]` | alternate |
-| `0x5c84e` | `universe_5c84e` | [astro/universe_near.cpp](astro/universe_near.cpp) | 179/187 | 0.9541 | +0x8 `+0x6 sub esp, 0 [81 ec 00 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
-| `0x5c901` | `universe_current_status_this` | [astro/universe_near.cpp](astro/universe_near.cpp) | 816/733 | 0.8445 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
+| `0x5c6b6` | `universe_describe_planet` | [astro/universe_near.cpp](astro/universe_near.cpp) | 408/357 | 0.8368 | +0x13 `+0x13 jne 0x191 [0f 85 78 01 00 00]` → `+0x13 jne 0x2b [75 16]` | alternate |
+| `0x5c84e` | `universe_describe_moon` | [astro/universe_near.cpp](astro/universe_near.cpp) | 179/187 | 0.9541 | +0x8 `+0x6 sub esp, 0 [81 ec 00 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
+| `0x5c901` | `universe_describe_station` | [astro/universe_near.cpp](astro/universe_near.cpp) | 816/733 | 0.8445 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
 | `0x5cc31` | `universe_binary_star` | [astro/universe_near.cpp](astro/universe_near.cpp) | 297/258 | 0.7514 | +0x15 `+0x13 je 0x124 [0f 84 0b 01 00 00]` → `+0x13 je 0xfd [0f 84 e4 00 00 00]` | alternate |
 | `0x5ce05` | `universe_5ce05` | [astro/universe_near.cpp](astro/universe_near.cpp) | 117/157 | 0.6739 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x20 [81 ec 20 00 00 00]` | alternate |
-| `0x5ce7a` | `universe_5ce7a` | [astro/universe_near.cpp](astro/universe_near.cpp) | 219/192 | 0.8092 | +0x8 `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
+| `0x5ce7a` | `universe_count_inhabited` | [astro/universe_near.cpp](astro/universe_near.cpp) | 219/192 | 0.8092 | +0x8 `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
 | `0x5cf55` | `universe_planet_init` | [astro/universe_near.cpp](astro/universe_near.cpp) | 1024/1006 | 0.6931 | +0x8 `+0x6 sub esp, 0xac [81 ec ac 00 00 00]` → `+0x6 sub esp, 0xa0 [81 ec a0 00 00 00]` | alternate |
 | `0x5d355` | `universe_planet_class` | [astro/universe_near.cpp](astro/universe_near.cpp) | 1082/1074 | 0.6158 | +0x8 `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` → `+0x6 sub esp, 0x24 [81 ec 24 00 00 00]` | alternate |
 | `0x5d78f` | `universe_class_budget` | [astro/universe_near.cpp](astro/universe_near.cpp) | 341/359 | 0.6266 | +0x8 `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` → `+0x6 sub esp, 0x24 [81 ec 24 00 00 00]` | alternate |
 | `0x5d980` | `universe_combine_coords` | [astro/universe_near.cpp](astro/universe_near.cpp) | 74/56 | 0.6275 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
 | `0x5d9ca` | `universe_5d9ca` | [astro/universe_near.cpp](astro/universe_near.cpp) | 128/140 | 0.7126 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
-| `0x5da4a` | `universe_5da4a` | [astro/universe_near.cpp](astro/universe_near.cpp) | 210/294 | 0.3713 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x20 [81 ec 20 00 00 00]` | alternate |
+| `0x5da4a` | `universe_random_chance` | [astro/universe_near.cpp](astro/universe_near.cpp) | 210/294 | 0.3713 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x20 [81 ec 20 00 00 00]` | alternate |
 | `0x5db1c` | `universe_5db1c` | [astro/universe_near.cpp](astro/universe_near.cpp) | 141/138 | 0.8000 | +0x22 `+0x22 mov dword ptr [ebp - 4], edx [89 55 fc]` → `+0x22 mov ebx, 0xa [bb 0a 00 00 00]` | alternate |
 | `0x5dbac` | `universe_moon_orbit` | [astro/universe_near.cpp](astro/universe_near.cpp) | 290/292 | 0.6633 | +0x1d `+0x1c jmp 0x7b [eb 5d]` → `+0x1c jmp 0x75 [eb 57]` | alternate |
 | `0x5dcce` | `universe_set_inhabited` | [astro/universe_near.cpp](astro/universe_near.cpp) | 531/473 | 0.6144 | +0x8 `+0x6 sub esp, 0x20 [81 ec 20 00 00 00]` → `+0x6 sub esp, 0x24 [81 ec 24 00 00 00]` | alternate |
 | `0x5dee1` | `universe_moon_class` | [astro/universe_near.cpp](astro/universe_near.cpp) | 407/443 | 0.4961 | +0x8 `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` → `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` | alternate |
 | `0x5e078` | `universe_5e078` | [astro/universe_near.cpp](astro/universe_near.cpp) | 147/135 | 0.6337 | +0x1c `+0x19 cmp dword ptr [ebp - 0x14], 0x23 [83 7d ec 23]` → `+0x19 cmp dword ptr [ebp - 0x14], 0x22 [83 7d ec 22]` | alternate |
 | `0x5e10b` | `universe_5e10b` | [astro/universe_near.cpp](astro/universe_near.cpp) | 62/68 | 0.8148 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
-| `0x5e254` | `universe_5e254` | [astro/universe_near.cpp](astro/universe_near.cpp) | 295/228 | 0.5526 | +0x8 `+0x6 sub esp, 0x21c [81 ec 1c 02 00 00]` → `+0x6 sub esp, 0x24 [81 ec 24 00 00 00]` | alternate |
+| `0x5e254` | `universe_hazard_damage` | [astro/universe_near.cpp](astro/universe_near.cpp) | 295/228 | 0.5526 | +0x8 `+0x6 sub esp, 0x21c [81 ec 1c 02 00 00]` → `+0x6 sub esp, 0x24 [81 ec 24 00 00 00]` | alternate |
 | `0x5e59c` | `universe_5e59c` | [astro/universe_near.cpp](astro/universe_near.cpp) | 109/143 | 0.7470 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
 | `0x5e609` | `universe_5e609` | [astro/universe_near.cpp](astro/universe_near.cpp) | 108/84 | 0.5000 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
 | `0x5e675` | `universe_5e675` | [astro/universe_near.cpp](astro/universe_near.cpp) | 89/87 | 0.8235 | +0xe `+0xc mov eax, dword ptr [ebp + 0x14] [8b 45 14]` → `+0xc mov eax, dword ptr [ebp + 0x18] [8b 45 18]` | alternate |
@@ -1044,15 +1044,15 @@ The static call/global comparison using [semantic_check.py](../tools/src/semanti
 | `0x5e73d` | `universe_star_value` | [astro/universe_near.cpp](astro/universe_near.cpp) | 187/187 | 0.9559 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
 | `0x5e7f8` | `universe_5e7f8` | [astro/universe_near.cpp](astro/universe_near.cpp) | 64/56 | 0.7600 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
 | `0x5e838` | `universe_5e838` | [astro/universe_near.cpp](astro/universe_near.cpp) | 103/93 | 0.5946 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0 [81 ec 00 00 00 00]` | alternate |
-| `0x5e89f` | `univrtns_subspace_communications_relay` | [astro/universe_near.cpp](astro/universe_near.cpp) | 550/525 | 0.8387 | +0xc `+0xc xor eax, eax [31 c0]` → `+0xc movsx eax, byte ptr [ebp + 0x14] [0f be 45 14]` | alternate |
+| `0x5e89f` | `univrtns_station_type_text` | [astro/universe_near.cpp](astro/universe_near.cpp) | 550/525 | 0.8387 | +0xc `+0xc xor eax, eax [31 c0]` → `+0xc movsx eax, byte ptr [ebp + 0x14] [0f be 45 14]` | alternate |
 | `0x5eac5` | `universe_star_class_str` | [astro/universe_near.cpp](astro/universe_near.cpp) | 313/320 | 0.8835 | +0xf5 `+0xf5 imul eax, dword ptr [ebp - 8], 0xa [6b 45 f8 0a]` → `+0xf5 movsx edx, word ptr [ebp + 0x14] [0f bf 55 14]` | alternate |
 | `0x5efac` | `univrtns_wrap_text` | [astro/univrtns.cpp](astro/univrtns.cpp) | 694/716 | 0.8961 | +0x64 `+0x64 test byte ptr [eax], 2 [f6 80 00 00 00 00 02]` → `+0x64 mov al, byte ptr [eax] [8a 80 00 00 00 00]` | alternate |
-| `0x5fe31` | `bridge_5fe31` | [bridge/bridge_near.cpp](bridge/bridge.cpp) | 888/888 | 0.7548 | +0xe `+0xc mov dword ptr [ebp - 0x1c], 0 [c7 45 e4 00 00 00 00]` → `+0xc mov dword ptr [ebp - 0x14], 0 [c7 45 ec 00 00 00 00]` | alternate |
+| `0x5fe31` | `bridge_choose_occupant` | [bridge/bridge_near.cpp](bridge/bridge.cpp) | 888/888 | 0.7548 | +0xe `+0xc mov dword ptr [ebp - 0x1c], 0 [c7 45 e4 00 00 00 00]` → `+0xc mov dword ptr [ebp - 0x14], 0 [c7 45 ec 00 00 00 00]` | alternate |
 | `0x61d75` | `bridge_loop` | [bridge/bridge_near.cpp](bridge/bridge.cpp) | 1448/1448 | 0.8589 | +0x39 `+0x37 mov dword ptr [ebp - 0x54], eax [89 45 ac]` → `+0x37 mov dword ptr [ebp - 0x4c], eax [89 45 b4]` | alternate |
 | `0x62be4` | `energize_teffect_spr` | [bridge/energize.cpp](bridge/energize.cpp) | 1681/1864 | 0.3507 | +0x8 `+0x6 sub esp, 0x54 [83 ec 54]` → `+0x6 sub esp, 0x74 [83 ec 74]` | alternate |
 | `0x63278` | `bridge_viewscreen_session` | [bridge/viewscr_near.cpp](bridge/viewscr_near.cpp) | 630/615 | 0.8136 | +0x8 `+0x6 sub esp, 0x32c [81 ec 2c 03 00 00]` → `+0x6 sub esp, 0x328 [81 ec 28 03 00 00]` | alternate |
 | `0x634ee` | `viewscr_pick_sprite` | [bridge/viewscr_near.cpp](bridge/viewscr_near.cpp) | 269/277 | 0.9617 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
-| `0x635fb` | `viewscr_635fb` | [bridge/viewscr_near.cpp](bridge/viewscr_near.cpp) | 305/303 | 0.8744 | +0x26 `+0x24 mov dword ptr [ebp - 0x10], eax [89 45 f0]` → `+0x24 mov dword ptr [ebp - 0x14], eax [89 45 ec]` | alternate |
+| `0x635fb` | `viewscr_run_transmission` | [bridge/viewscr_near.cpp](bridge/viewscr_near.cpp) | 305/303 | 0.8744 | +0x26 `+0x24 mov dword ptr [ebp - 0x10], eax [89 45 f0]` → `+0x24 mov dword ptr [ebp - 0x14], eax [89 45 ec]` | alternate |
 | `0x6372c` | `viewscr_hail` | [bridge/viewscr_near.cpp](bridge/viewscr_near.cpp) | 323/312 | 0.8796 | +0x8 `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
 | `0x63929` | `viewscr_63929` | [bridge/viewscr_near.cpp](bridge/viewscr_near.cpp) | 311/374 | 0.4078 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0x20 [81 ec 20 00 00 00]` | alternate |
 | `0x63a60` | `viewscr_63a60` | [bridge/viewscr_near.cpp](bridge/viewscr_near.cpp) | 663/607 | 0.7548 | +0x8 `+0x6 sub esp, 0x30 [81 ec 30 00 00 00]` → `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` | alternate |
@@ -1067,86 +1067,86 @@ The static call/global comparison using [semantic_check.py](../tools/src/semanti
 | `0x647e7` | `holodeck_647e7` | [bridge/holodeck_near.cpp](bridge/holodeck_near.cpp) | 100/106 | 0.9429 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
 | `0x6484b` | `holodeck_6484b` | [bridge/holodeck_near.cpp](bridge/holodeck_near.cpp) | 587/602 | 0.6055 | +0xc `+0xc mov dword ptr [ebp - 0x1c], 0 [c7 45 e4 00 00 00 00]` → `+0xc mov eax, dword ptr [ebp + 0x18] [8b 45 18]` | alternate |
 | `0x64a96` | `holodeck_64a96` | [bridge/holodeck_near.cpp](bridge/holodeck_near.cpp) | 421/475 | 0.7301 | +0x8 `+0x6 sub esp, 0x34 [81 ec 34 00 00 00]` → `+0x6 sub esp, 0x48 [81 ec 48 00 00 00]` | alternate |
-| `0x64c7d` | `holodeck_64c7d` | [bridge/holodeck.cpp](bridge/holodeck.cpp) | 151/152 | 0.9720 | +0x2c `+0x2b je 0x84 [74 57]` → `+0x2b je 0x85 [74 58]` | alternate |
+| `0x64c7d` | `holodeck_create_exit_button` | [bridge/holodeck.cpp](bridge/holodeck.cpp) | 151/152 | 0.9720 | +0x2c `+0x2b je 0x84 [74 57]` → `+0x2b je 0x85 [74 58]` | alternate |
 | `0x64d14` | `holodeck_run` | [bridge/holodeck.cpp](bridge/holodeck.cpp) | 1460/1280 | 0.6107 | +0x8 `+0x6 sub esp, 0x2e4 [81 ec e4 02 00 00]` → `+0x6 sub esp, 0x2b0 [81 ec b0 02 00 00]` | alternate |
 | `0x65544` | `saveio_travel_history` | [bridge/sensor.cpp](bridge/sensor.cpp) | 649/656 | 0.9409 | +0x8 `+0x6 sub esp, 0x20 [81 ec 20 00 00 00]` → `+0x6 sub esp, 0x24 [81 ec 24 00 00 00]` | alternate |
-| `0x659b0` | `speeches_enterprise_picked_up` | [bridge/speeches_near.cpp](bridge/speeches_near.cpp) | 957/849 | 0.3992 | +0x13 `+0x11 mov byte ptr [ebp - 4], al [88 45 fc]` → `+0x11 mov byte ptr [ebp - 8], al [88 45 f8]` | alternate |
-| `0x65d98` | `speeches_65d98` | [bridge/speeches_near.cpp](bridge/speeches_near.cpp) | 223/214 | 0.7662 | +0x8 `+0x6 sub esp, 0x30 [81 ec 30 00 00 00]` → `+0x6 sub esp, 0x3c [81 ec 3c 00 00 00]` | alternate |
-| `0x66098` | `speeches_66098` | [bridge/speeches_near.cpp](bridge/speeches_near.cpp) | 188/195 | 0.9107 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` | alternate |
-| `0x66154` | `speeches_66154` | [bridge/speeches_near.cpp](bridge/speeches_near.cpp) | 158/147 | 0.9451 | +0x15 `+0x13 je 0x99 [0f 84 80 00 00 00]` → `+0x13 je 0x8e [0f 84 75 00 00 00]` | alternate |
-| `0x661f2` | `speeches_661f2` | [bridge/speeches_near.cpp](bridge/speeches_near.cpp) | 176/165 | 0.9505 | +0x15 `+0x13 je 0xab [0f 84 92 00 00 00]` → `+0x13 je 0xa0 [0f 84 87 00 00 00]` | alternate |
-| `0x662a2` | `speeches_662a2` | [bridge/speeches_near.cpp](bridge/speeches_near.cpp) | 323/331 | 0.7614 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` | alternate |
-| `0x663e5` | `speeches_663e5` | [bridge/speeches_near.cpp](bridge/speeches_near.cpp) | 93/80 | 0.7536 | +0x1b `+0x1b jmp 0x26 [eb 09]` → `+0x1b cmp dword ptr [ebp - 0xc], 0 [83 7d f4 00]` | alternate |
-| `0x66442` | `speeches_66442` | [bridge/speeches_near.cpp](bridge/speeches_near.cpp) | 255/306 | 0.6914 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` | alternate |
-| `0x66541` | `speeches_66541` | [bridge/speeches_near.cpp](bridge/speeches_near.cpp) | 93/80 | 0.7536 | +0x1b `+0x1b jmp 0x26 [eb 09]` → `+0x1b cmp dword ptr [ebp - 8], 0 [83 7d f8 00]` | alternate |
-| `0x6659e` | `transprm_picard_spt` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 492/512 | 0.8803 | +0x24 `+0x24 mov dword ptr [ebp - 0xc], eax [89 45 f4]` → `+0x24 mov eax, dword ptr [eax] [8b 00]` | alternate |
-| `0x6678a` | `transprm_6678a` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 363/408 | 0.7602 | +0x8 `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` → `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` | alternate |
-| `0x668f5` | `transprm_668f5` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 160/172 | 0.9333 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
-| `0x66995` | `transprm_66995` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 584/540 | 0.7712 | +0x1b `+0x1b cmp byte ptr [ebp + 0x18], 0 [80 7d 18 00]` → `+0x1b movsx eax, byte ptr [ebp + 0x18] [0f be 45 18]` | alternate |
-| `0x66bdd` | `transprm_66bdd` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 1080/1072 | 0.9239 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
-| `0x67015` | `transprm_67015` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 227/227 | 0.9661 | +0x33 `+0x33 jle 0x49 [7e 14]` → `+0x33 jbe 0x49 [76 14]` | alternate |
-| `0x670f8` | `transprm_670f8` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 277/277 | 0.9452 | +0x3b `+0x3b jle 0x51 [7e 14]` → `+0x3b jbe 0x51 [76 14]` | alternate |
+| `0x659b0` | `speeches_announce_hail` | [bridge/speeches_near.cpp](bridge/speeches_near.cpp) | 957/849 | 0.3992 | +0x13 `+0x11 mov byte ptr [ebp - 4], al [88 45 fc]` → `+0x11 mov byte ptr [ebp - 8], al [88 45 f8]` | alternate |
+| `0x65d98` | `speeches_confirm_dialog` | [bridge/speeches_near.cpp](bridge/speeches_near.cpp) | 223/214 | 0.7662 | +0x8 `+0x6 sub esp, 0x30 [81 ec 30 00 00 00]` → `+0x6 sub esp, 0x3c [81 ec 3c 00 00 00]` | alternate |
+| `0x66098` | `speeches_transporter_mode` | [bridge/speeches_near.cpp](bridge/speeches_near.cpp) | 188/195 | 0.9107 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` | alternate |
+| `0x66154` | `speeches_transporter_open` | [bridge/speeches_near.cpp](bridge/speeches_near.cpp) | 158/147 | 0.9451 | +0x15 `+0x13 je 0x99 [0f 84 80 00 00 00]` → `+0x13 je 0x8e [0f 84 75 00 00 00]` | alternate |
+| `0x661f2` | `speeches_transporter_close` | [bridge/speeches_near.cpp](bridge/speeches_near.cpp) | 176/165 | 0.9505 | +0x15 `+0x13 je 0xab [0f 84 92 00 00 00]` → `+0x13 je 0xa0 [0f 84 87 00 00 00]` | alternate |
+| `0x662a2` | `speeches_item_take` | [bridge/speeches_near.cpp](bridge/speeches_near.cpp) | 323/331 | 0.7614 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` | alternate |
+| `0x663e5` | `speeches_item_take_by_id` | [bridge/speeches_near.cpp](bridge/speeches_near.cpp) | 93/80 | 0.7536 | +0x1b `+0x1b jmp 0x26 [eb 09]` → `+0x1b cmp dword ptr [ebp - 0xc], 0 [83 7d f4 00]` | alternate |
+| `0x66442` | `speeches_item_return` | [bridge/speeches_near.cpp](bridge/speeches_near.cpp) | 255/306 | 0.6914 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` | alternate |
+| `0x66541` | `speeches_item_return_by_id` | [bridge/speeches_near.cpp](bridge/speeches_near.cpp) | 93/80 | 0.7536 | +0x1b `+0x1b jmp 0x26 [eb 09]` → `+0x1b cmp dword ptr [ebp - 8], 0 [83 7d f8 00]` | alternate |
+| `0x6659e` | `transprm_pad_assign_crew` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 492/512 | 0.8803 | +0x24 `+0x24 mov dword ptr [ebp - 0xc], eax [89 45 f4]` → `+0x24 mov eax, dword ptr [eax] [8b 00]` | alternate |
+| `0x6678a` | `transprm_pad_clear` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 363/408 | 0.7602 | +0x8 `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` → `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` | alternate |
+| `0x668f5` | `transprm_pads_update` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 160/172 | 0.9333 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
+| `0x66995` | `transprm_walk_crew` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 584/540 | 0.7712 | +0x1b `+0x1b cmp byte ptr [ebp + 0x18], 0 [80 7d 18 00]` → `+0x1b movsx eax, byte ptr [ebp + 0x18] [0f be 45 18]` | alternate |
+| `0x66bdd` | `transprm_draw_panels` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 1080/1072 | 0.9239 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
+| `0x67015` | `transprm_selection_up` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 227/227 | 0.9661 | +0x33 `+0x33 jle 0x49 [7e 14]` → `+0x33 jbe 0x49 [76 14]` | alternate |
+| `0x670f8` | `transprm_selection_down` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 277/277 | 0.9452 | +0x3b `+0x3b jle 0x51 [7e 14]` → `+0x3b jbe 0x51 [76 14]` | alternate |
 | `0x6720d` | `transprm_6720d` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 427/420 | 0.8852 | +0x23 `+0x22 je 0x4e [74 2a]` → `+0x22 je 0x4d [74 29]` | alternate |
 | `0x673b8` | `transprm_673b8` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 69/69 | 0.9565 | +0x13 `+0x13 jle 0x34 [7e 1f]` → `+0x13 jbe 0x34 [76 1f]` | alternate |
 | `0x673fd` | `transprm_673fd` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 76/76 | 0.9600 | +0x1a `+0x1a jle 0x3b [7e 1f]` → `+0x1a jbe 0x3b [76 1f]` | alternate |
-| `0x67449` | `transprm_67449` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 288/286 | 0.7517 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
-| `0x67569` | `transprm_67569` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 470/443 | 0.7837 | +0x8 `+0x6 sub esp, 0x30 [81 ec 30 00 00 00]` → `+0x6 sub esp, 0x34 [81 ec 34 00 00 00]` | alternate |
-| `0x677bf` | `transprm_677bf` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 257/245 | 0.7246 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` | alternate |
-| `0x678c0` | `transprm_678c0` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 345/330 | 0.7282 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
-| `0x67a19` | `transprm_67a19` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 1109/1040 | 0.7184 | +0x8 `+0x6 sub esp, 0x3c [81 ec 3c 00 00 00]` → `+0x6 sub esp, 0x50 [81 ec 50 00 00 00]` | alternate |
-| `0x67e6e` | `transprm_67e6e` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 456/464 | 0.6844 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
-| `0x68036` | `transprm_68036` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 212/191 | 0.7536 | +0x8 `+0x6 sub esp, 0x20 [81 ec 20 00 00 00]` → `+0x6 sub esp, 0x2c [81 ec 2c 00 00 00]` | alternate |
-| `0x6810a` | `transprm_6810a` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 514/495 | 0.8490 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` | alternate |
-| `0x6830c` | `transprm_6830c` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 73/65 | 0.8571 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
-| `0x68355` | `transprm_68355` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 1371/1354 | 0.8655 | +0x8 `+0x6 sub esp, 0x54 [81 ec 54 00 00 00]` → `+0x6 sub esp, 0x58 [81 ec 58 00 00 00]` | alternate |
+| `0x67449` | `transprm_equipment_clicked` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 288/286 | 0.7517 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
+| `0x67569` | `transprm_crew_clicked` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 470/443 | 0.7837 | +0x8 `+0x6 sub esp, 0x30 [81 ec 30 00 00 00]` → `+0x6 sub esp, 0x34 [81 ec 34 00 00 00]` | alternate |
+| `0x677bf` | `transprm_pad_clicked` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 257/245 | 0.7246 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` | alternate |
+| `0x678c0` | `transprm_destination_clicked` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 345/330 | 0.7282 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
+| `0x67a19` | `transprm_window_mouse` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 1109/1040 | 0.7184 | +0x8 `+0x6 sub esp, 0x3c [81 ec 3c 00 00 00]` → `+0x6 sub esp, 0x50 [81 ec 50 00 00 00]` | alternate |
+| `0x67e6e` | `transprm_energize_bar_mouse` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 456/464 | 0.6844 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
+| `0x68036` | `transprm_exit_menu` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 212/191 | 0.7536 | +0x8 `+0x6 sub esp, 0x20 [81 ec 20 00 00 00]` → `+0x6 sub esp, 0x2c [81 ec 2c 00 00 00]` | alternate |
+| `0x6810a` | `transprm_map_tick` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 514/495 | 0.8490 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` | alternate |
+| `0x6830c` | `transprm_map_swallow_click` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 73/65 | 0.8571 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
+| `0x68355` | `transprm_toggle_map` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 1371/1354 | 0.8655 | +0x8 `+0x6 sub esp, 0x54 [81 ec 54 00 00 00]` → `+0x6 sub esp, 0x58 [81 ec 58 00 00 00]` | alternate |
 | `0x688b0` | `transprm_688b0` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 3115/3094 | 0.7461 | +0x8 `+0x6 sub esp, 0x100 [81 ec 00 01 00 00]` → `+0x6 sub esp, 0xe8 [81 ec e8 00 00 00]` | alternate |
-| `0x694db` | `transprm_694db` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 129/128 | 0.9451 | +0x4d `+0x4d inc dword ptr [ebp - 8] [ff 45 f8]` → `+0x4d shl edx, 2 [c1 e2 02]` | alternate |
-| `0x6955c` | `transprm_6955c` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 279/275 | 0.9682 | +0x44 `+0x42 jle 0xf7 [0f 8e af 00 00 00]` → `+0x42 jle 0xf3 [0f 8e ab 00 00 00]` | alternate |
-| `0x69673` | `transprm_69673` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 104/99 | 0.6842 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
+| `0x694db` | `transprm_beam_out` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 129/128 | 0.9451 | +0x4d `+0x4d inc dword ptr [ebp - 8] [ff 45 f8]` → `+0x4d shl edx, 2 [c1 e2 02]` | alternate |
+| `0x6955c` | `transprm_animate_sliders` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 279/275 | 0.9682 | +0x44 `+0x42 jle 0xf7 [0f 8e af 00 00 00]` → `+0x42 jle 0xf3 [0f 8e ab 00 00 00]` | alternate |
+| `0x69673` | `transprm_free_previews` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 104/99 | 0.6842 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
 | `0x6a163` | `transprm_sprite_obj` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 876/879 | 0.7748 | +0x8 `+0x6 sub esp, 0x38 [81 ec 38 00 00 00]` → `+0x6 sub esp, 0x40 [81 ec 40 00 00 00]` | alternate |
-| `0x6a4cf` | `transprm_6a4cf` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 69/69 | 0.9286 | +0x26 `+0x26 mov dword ptr [ebp - 8], eax [89 45 f8]` → `+0x26 add eax, 0x48 [83 c0 48]` | alternate |
-| `0x6a514` | `transprm_6a514` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 69/69 | 0.9286 | +0x26 `+0x26 mov dword ptr [ebp - 8], eax [89 45 f8]` → `+0x26 add eax, 0x48 [83 c0 48]` | alternate |
-| `0x6a559` | `transprm_6a559` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 677/666 | 0.7003 | +0x8 `+0x6 sub esp, 0x20 [81 ec 20 00 00 00]` → `+0x6 sub esp, 0x2c [81 ec 2c 00 00 00]` | alternate |
-| `0x6a934` | `mech_could_create_engineering` | [engineer/mech_near.cpp](engineer/mech_near.cpp) | 205/193 | 0.9355 | +0xd `+0xc push 0x143 [68 43 01 00 00]` → `+0xc push 0xf7755 [68 55 77 0f 00]` | alternate |
-| `0x6aa01` | `mech_engineering_reduced` | [engineer/mech_near.cpp](engineer/mech_near.cpp) | 81/80 | 0.7843 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
-| `0x6aa52` | `mech_engineering_structure_seems` | [engineer/mech_near.cpp](engineer/mech_near.cpp) | 319/352 | 0.8513 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` | alternate |
-| `0x6ab91` | `mech_engineering_destroyed` | [engineer/mech_near.cpp](engineer/mech_near.cpp) | 90/108 | 0.7500 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
+| `0x6a4cf` | `transprm_equipment_name` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 69/69 | 0.9286 | +0x26 `+0x26 mov dword ptr [ebp - 8], eax [89 45 f8]` → `+0x26 add eax, 0x48 [83 c0 48]` | alternate |
+| `0x6a514` | `transprm_crew_name` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 69/69 | 0.9286 | +0x26 `+0x26 mov dword ptr [ebp - 8], eax [89 45 f8]` → `+0x26 add eax, 0x48 [83 c0 48]` | alternate |
+| `0x6a559` | `transprm_apply_mission_team` | [bridge/transprm_near.cpp](bridge/transprm_near.cpp) | 677/666 | 0.7003 | +0x8 `+0x6 sub esp, 0x20 [81 ec 20 00 00 00]` → `+0x6 sub esp, 0x2c [81 ec 2c 00 00 00]` | alternate |
+| `0x6a934` | `mech_engineering_create` | [engineer/mech_near.cpp](engineer/mech_near.cpp) | 205/193 | 0.9355 | +0xd `+0xc push 0x143 [68 43 01 00 00]` → `+0xc push 0xf7755 [68 55 77 0f 00]` | alternate |
+| `0x6aa01` | `mech_engineering_close` | [engineer/mech_near.cpp](engineer/mech_near.cpp) | 81/80 | 0.7843 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
+| `0x6aa52` | `mech_engineering_open` | [engineer/mech_near.cpp](engineer/mech_near.cpp) | 319/352 | 0.8513 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` | alternate |
+| `0x6ab91` | `mech_engineering_destroy` | [engineer/mech_near.cpp](engineer/mech_near.cpp) | 90/108 | 0.7500 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
 | `0x6abeb` | `mech_6abeb` | [engineer/mech_near.cpp](engineer/mech_near.cpp) | 303/297 | 0.7013 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
 | `0x6ad1a` | `mech_6ad1a` | [engineer/mech_near.cpp](engineer/mech_near.cpp) | 2988/3068 | 0.7087 | +0x8 `+0x6 sub esp, 0x8c [81 ec 8c 00 00 00]` → `+0x6 sub esp, 0xa4 [81 ec a4 00 00 00]` | alternate |
 | `0x6b8c6` | `mech_6b8c6` | [engineer/mech_near.cpp](engineer/mech_near.cpp) | 119/105 | 0.7848 | +0x16 `+0x15 je 0x3b [74 24]` → `+0x15 je 0x2d [74 16]` | alternate |
 | `0x6b93d` | `mech_6b93d` | [engineer/mech_near.cpp](engineer/mech_near.cpp) | 134/117 | 0.7848 | +0x19 `+0x18 je 0x44 [74 2a]` → `+0x18 je 0x33 [74 19]` | alternate |
-| `0x6b9c3` | `mech_6b9c3` | [engineer/mech_near.cpp](engineer/mech_near.cpp) | 541/481 | 0.9084 | +0x19 `+0x17 je 0x216 [0f 84 f9 01 00 00]` → `+0x17 je 0x1da [0f 84 bd 01 00 00]` | alternate |
-| `0x6bbe0` | `mech_6bbe0` | [engineer/mech_near.cpp](engineer/mech_near.cpp) | 166/143 | 0.8817 | +0x15 `+0x13 je 0x9f [0f 84 86 00 00 00]` → `+0x13 je 0x88 [0f 84 6f 00 00 00]` | alternate |
-| `0x6bc86` | `mech_could_allocate_enough` | [engineer/mech_near.cpp](engineer/mech_near.cpp) | 2429/2421 | 0.9093 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
+| `0x6b9c3` | `mech_toggle_tactical_delegate` | [engineer/mech_near.cpp](engineer/mech_near.cpp) | 541/481 | 0.9084 | +0x19 `+0x17 je 0x216 [0f 84 f9 01 00 00]` → `+0x17 je 0x1da [0f 84 bd 01 00 00]` | alternate |
+| `0x6bbe0` | `mech_toggle_engineering_delegate` | [engineer/mech_near.cpp](engineer/mech_near.cpp) | 166/143 | 0.8817 | +0x15 `+0x13 je 0x9f [0f 84 86 00 00 00]` → `+0x13 je 0x88 [0f 84 6f 00 00 00]` | alternate |
+| `0x6bc86` | `mech_build_controls` | [engineer/mech_near.cpp](engineer/mech_near.cpp) | 2429/2421 | 0.9093 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
 | `0x6c603` | `mech_6c603` | [engineer/mech_near.cpp](engineer/mech_near.cpp) | 2308/2195 | 0.4976 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` | alternate |
 | `0x6cf07` | `mech_6cf07` | [engineer/mech_near.cpp](engineer/mech_near.cpp) | 238/225 | 0.8088 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
-| `0x6cff5` | `mech_oops_could_create` | [engineer/mech_near.cpp](engineer/mech_near.cpp) | 327/308 | 0.6911 | +0x8 `+0x6 sub esp, 0x24 [81 ec 24 00 00 00]` → `+0x6 sub esp, 0x30 [81 ec 30 00 00 00]` | alternate |
+| `0x6cff5` | `mech_load_bitmaps` | [engineer/mech_near.cpp](engineer/mech_near.cpp) | 327/308 | 0.6911 | +0x8 `+0x6 sub esp, 0x24 [81 ec 24 00 00 00]` → `+0x6 sub esp, 0x30 [81 ec 30 00 00 00]` | alternate |
 | `0x6d13c` | `mech_6d13c` | [engineer/mech_near.cpp](engineer/mech_near.cpp) | 120/114 | 0.8767 | +0x20 `+0x1f jge 0x6a [7d 49]` → `+0x1f jge 0x64 [7d 43]` | alternate |
 | `0x6d1b4` | `mech_6d1b4` | [engineer/mech_near.cpp](engineer/mech_near.cpp) | 120/114 | 0.8767 | +0x20 `+0x1f jge 0x6a [7d 49]` → `+0x1f jge 0x64 [7d 43]` | alternate |
-| `0x6d22c` | `mech_6d22c` | [engineer/mech_near.cpp](engineer/mech_near.cpp) | 1396/1438 | 0.8519 | +0x8 `+0x6 sub esp, 0x34 [81 ec 34 00 00 00]` → `+0x6 sub esp, 0x3c [81 ec 3c 00 00 00]` | alternate |
-| `0x6d7a0` | `mech_6d7a0` | [engineer/mech_near.cpp](engineer/mech_near.cpp) | 97/99 | 0.9091 | +0x2e `+0x2d je 0x51 [74 22]` → `+0x2d je 0x40 [74 11]` | alternate |
-| `0x6d830` | `damage_shield_holding_at` | [engineer/damage_near.cpp](engineer/damage_near.cpp) | 1735/1598 | 0.3975 | +0x8 `+0x6 sub esp, 0x8c [81 ec 8c 00 00 00]` → `+0x6 sub esp, 0x88 [81 ec 88 00 00 00]` | alternate |
-| `0x6def7` | `damage_unit_damaged_by` | [engineer/damage_near.cpp](engineer/damage_near.cpp) | 1659/1672 | 0.7493 | +0x8 `+0x6 sub esp, 0x84 [81 ec 84 00 00 00]` → `+0x6 sub esp, 0x8c [81 ec 8c 00 00 00]` | alternate |
-| `0x6e572` | `damage_unit_damaged_by_6e572` | [engineer/damage_near.cpp](engineer/damage_near.cpp) | 222/228 | 0.9028 | +0x8 `+0x6 sub esp, 0x5c [81 ec 5c 00 00 00]` → `+0x6 sub esp, 0x60 [81 ec 60 00 00 00]` | alternate |
-| `0x6e650` | `damage_shields_temporarily_offline` | [engineer/damage_near.cpp](engineer/damage_near.cpp) | 1617/1579 | 0.8540 | +0x8 `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` → `+0x6 sub esp, 0x20 [81 ec 20 00 00 00]` | alternate |
-| `0x6eca1` | `damage_6eca1` | [engineer/damage_near.cpp](engineer/damage_near.cpp) | 161/68 | 0.4156 | +0xc `+0xc fild dword ptr [ebp + 0x18] [db 45 18]` → `+0xc push dword ptr [0] [ff 35 00 00 00 00]` | alternate |
-| `0x6ed42` | `damage_unknown_ship_system` | [engineer/damage_near.cpp](engineer/damage_near.cpp) | 481/513 | 0.7574 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x2c [81 ec 2c 00 00 00]` | alternate |
-| `0x6ef23` | `damage_cannot_perform_damagegetsystem` | [engineer/damage_near.cpp](engineer/damage_near.cpp) | 201/201 | 0.9524 | +0x8 `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` → `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` | alternate |
-| `0x6efec` | `damage_6efec` | [engineer/damage_near.cpp](engineer/damage_near.cpp) | 127/342 | 0.4429 | +0x1a `+0x1a mov eax, dword ptr [ebp + 0x14] [8b 45 14]` → `+0x1a imul edx, dword ptr [ebp + 0x18], 0x9c [69 55 18 9c 00 00 00]` | alternate |
+| `0x6d22c` | `mech_draw_unit_info` | [engineer/mech_near.cpp](engineer/mech_near.cpp) | 1396/1438 | 0.8519 | +0x8 `+0x6 sub esp, 0x34 [81 ec 34 00 00 00]` → `+0x6 sub esp, 0x3c [81 ec 3c 00 00 00]` | alternate |
+| `0x6d7a0` | `mech_check_game_over` | [engineer/mech_near.cpp](engineer/mech_near.cpp) | 97/99 | 0.9091 | +0x2e `+0x2d je 0x51 [74 22]` → `+0x2d je 0x40 [74 11]` | alternate |
+| `0x6d830` | `damage_apply_beam_hit` | [engineer/damage_near.cpp](engineer/damage_near.cpp) | 1735/1598 | 0.3975 | +0x8 `+0x6 sub esp, 0x8c [81 ec 8c 00 00 00]` → `+0x6 sub esp, 0x88 [81 ec 88 00 00 00]` | alternate |
+| `0x6def7` | `damage_apply_torpedo_hit` | [engineer/damage_near.cpp](engineer/damage_near.cpp) | 1659/1672 | 0.7493 | +0x8 `+0x6 sub esp, 0x84 [81 ec 84 00 00 00]` → `+0x6 sub esp, 0x8c [81 ec 8c 00 00 00]` | alternate |
+| `0x6e572` | `damage_unit_concussion` | [engineer/damage_near.cpp](engineer/damage_near.cpp) | 222/228 | 0.9028 | +0x8 `+0x6 sub esp, 0x5c [81 ec 5c 00 00 00]` → `+0x6 sub esp, 0x60 [81 ec 60 00 00 00]` | alternate |
+| `0x6e650` | `damage_roll_system_failures` | [engineer/damage_near.cpp](engineer/damage_near.cpp) | 1617/1579 | 0.8540 | +0x8 `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` → `+0x6 sub esp, 0x20 [81 ec 20 00 00 00]` | alternate |
+| `0x6eca1` | `damage_leak_chance` | [engineer/damage_near.cpp](engineer/damage_near.cpp) | 161/68 | 0.4156 | +0xc `+0xc fild dword ptr [ebp + 0x18] [db 45 18]` → `+0xc push dword ptr [0] [ff 35 00 00 00 00]` | alternate |
+| `0x6ed42` | `damage_modify_system` | [engineer/damage_near.cpp](engineer/damage_near.cpp) | 481/513 | 0.7574 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x2c [81 ec 2c 00 00 00]` | alternate |
+| `0x6ef23` | `damage_get_system_average` | [engineer/damage_near.cpp](engineer/damage_near.cpp) | 201/201 | 0.9524 | +0x8 `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` → `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` | alternate |
+| `0x6efec` | `damage_apply_command` | [engineer/damage_near.cpp](engineer/damage_near.cpp) | 127/342 | 0.4429 | +0x1a `+0x1a mov eax, dword ptr [ebp + 0x14] [8b 45 14]` → `+0x1a imul edx, dword ptr [ebp + 0x18], 0x9c [69 55 18 9c 00 00 00]` | alternate |
 | `0x6f06b` | `damage_6f06b` | [engineer/damage_near_opt.cpp](engineer/damage_near_opt.cpp) | 15/12 | 0.2857 | +0x1 `+0x0 mov eax, dword ptr [ebp - 4] [8b 45 fc]` → `+0x0 mov eax, dword ptr [eax - 4] [8b 40 fc]` | alternate |
 | `0x6f07a` | `damage_6f07a` | [engineer/damage_near_opt.cpp](engineer/damage_near_opt.cpp) | 14/12 | 0.4000 | +0x1 `+0x0 mov eax, dword ptr [ebp - 4] [8b 45 fc]` → `+0x0 mov eax, dword ptr [eax - 4] [8b 40 fc]` | alternate |
 | `0x6f088` | `damage_6f088` | [engineer/damage_near_opt.cpp](engineer/damage_near_opt.cpp) | 31/72 | 0.0588 | +0x0 `+0x0 mov eax, dword ptr [ebp - 4] [8b 45 fc]` → `+0x0 push ebx [53]` | alternate |
 | `0x6f0a7` | `damage_6f0a7` | [engineer/damage_near_opt.cpp](engineer/damage_near_opt.cpp) | 75/72 | 0.0400 | +0x0 `+0x0 mov eax, dword ptr [ebp - 4] [8b 45 fc]` → `+0x0 push ebx [53]` | alternate |
 | `0x6f0f2` | `damage_6f0f2` | [engineer/damage_near_opt.cpp](engineer/damage_near_opt.cpp) | 7/1 | 0.2857 | +0x0 `+0x0 mov esp, ebp [89 ec]` → `+0x0 ret [c3]` | alternate |
-| `0x6f0f9` | `damage_6f0f9` | [engineer/damage_near.cpp](engineer/damage_near.cpp) | 120/122 | 0.7294 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
-| `0x6f1f1` | `damage_6f1f1` | [engineer/damage_near.cpp](engineer/damage_near.cpp) | 50/62 | 0.6512 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
-| `0x6f223` | `damage_6f223` | [engineer/damage_near.cpp](engineer/damage_near.cpp) | 576/557 | 0.7805 | +0x8 `+0x6 sub esp, 0x3c [81 ec 3c 00 00 00]` → `+0x6 sub esp, 0x40 [81 ec 40 00 00 00]` | alternate |
-| `0x6f463` | `damage_6f463` | [engineer/damage_near.cpp](engineer/damage_near.cpp) | 165/155 | 0.8288 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
-| `0x6f508` | `damage_6f508` | [engineer/damage_near.cpp](engineer/damage_near.cpp) | 177/161 | 0.7049 | +0x8 `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` → `+0x6 sub esp, 0x20 [81 ec 20 00 00 00]` | alternate |
+| `0x6f0f9` | `damage_get_unit_damage` | [engineer/damage_near.cpp](engineer/damage_near.cpp) | 120/122 | 0.7294 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
+| `0x6f1f1` | `damage_unit_power_percent` | [engineer/damage_near.cpp](engineer/damage_near.cpp) | 50/62 | 0.6512 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
+| `0x6f223` | `damage_propulsion_rating` | [engineer/damage_near.cpp](engineer/damage_near.cpp) | 576/557 | 0.7805 | +0x8 `+0x6 sub esp, 0x3c [81 ec 3c 00 00 00]` → `+0x6 sub esp, 0x40 [81 ec 40 00 00 00]` | alternate |
+| `0x6f463` | `damage_shield_rating` | [engineer/damage_near.cpp](engineer/damage_near.cpp) | 165/155 | 0.8288 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
+| `0x6f508` | `damage_best_computer_core` | [engineer/damage_near.cpp](engineer/damage_near.cpp) | 177/161 | 0.7049 | +0x8 `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` → `+0x6 sub esp, 0x20 [81 ec 20 00 00 00]` | alternate |
 | `0x6f5b9` | `damage_6f5b9` | [engineer/damage_near.cpp](engineer/damage_near.cpp) | 474/355 | 0.3889 | +0x8 `+0x6 sub esp, 0x30 [81 ec 30 00 00 00]` → `+0x6 sub esp, 0x5c [81 ec 5c 00 00 00]` | alternate |
-| `0x6f793` | `damage_6f793` | [engineer/damage_near.cpp](engineer/damage_near.cpp) | 318/304 | 0.7456 | +0x12 `+0x10 je 0x137 [0f 84 21 01 00 00]` → `+0x10 je 0x129 [0f 84 13 01 00 00]` | alternate |
-| `0x6f8d1` | `damage_6f8d1` | [engineer/damage_near.cpp](engineer/damage_near.cpp) | 206/143 | 0.4906 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
-| `0x6f99f` | `damage_6f99f` | [engineer/damage_near.cpp](engineer/damage_near.cpp) | 140/119 | 0.5610 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
+| `0x6f793` | `damage_play_unit_alert` | [engineer/damage_near.cpp](engineer/damage_near.cpp) | 318/304 | 0.7456 | +0x12 `+0x10 je 0x137 [0f 84 21 01 00 00]` → `+0x10 je 0x129 [0f 84 13 01 00 00]` | alternate |
+| `0x6f8d1` | `damage_shield_power_percent` | [engineer/damage_near.cpp](engineer/damage_near.cpp) | 206/143 | 0.4906 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
+| `0x6f99f` | `damage_reactor_power_percent` | [engineer/damage_near.cpp](engineer/damage_near.cpp) | 140/119 | 0.5610 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
 | `0x6fa2b` | `gl_6fa2b` | [engineer/gl_near.cpp](engineer/gl_near.cpp) | 164/128 | 0.5333 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
 | `0x6facf` | `gl_6facf` | [engineer/gl_near.cpp](engineer/gl_near.cpp) | 116/105 | 0.5000 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
 | `0x6fb43` | `ship_shield_percent` | [engineer/gl_near.cpp](engineer/gl_near.cpp) | 268/175 | 0.4923 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
@@ -1157,171 +1157,171 @@ The static call/global comparison using [semantic_check.py](../tools/src/semanti
 | `0x6ff5f` | `gl_6ff5f` | [engineer/gl_near.cpp](engineer/gl_near.cpp) | 156/160 | 0.7143 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` | alternate |
 | `0x6fffb` | `gl_6fffb` | [engineer/gl_near.cpp](engineer/gl_near.cpp) | 376/335 | 0.4757 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
 | `0x70220` | `gl_70220` | [engineer/gl_near.cpp](engineer/gl_near.cpp) | 528/553 | 0.5103 | +0x8 `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` → `+0x6 sub esp, 0x24 [81 ec 24 00 00 00]` | alternate |
-| `0x70513` | `gl_could_create_global` | [engineer/gl_near.cpp](engineer/gl_near.cpp) | 935/899 | 0.8821 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
-| `0x708ba` | `gl_708ba` | [engineer/gl_near.cpp](engineer/gl_near.cpp) | 162/200 | 0.7273 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
-| `0x70a96` | `gl_70a96` | [engineer/gl_near.cpp](engineer/gl_near.cpp) | 3258/3132 | 0.9735 | +0x2f `+0x2d jne 0x7a3 [0f 85 70 07 00 00]` → `+0x2d jne 0x75b [0f 85 28 07 00 00]` | alternate |
+| `0x70513` | `gl_ship_create` | [engineer/gl_near.cpp](engineer/gl_near.cpp) | 935/899 | 0.8821 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
+| `0x708ba` | `gl_units_scale_power` | [engineer/gl_near.cpp](engineer/gl_near.cpp) | 162/200 | 0.7273 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
+| `0x70a96` | `gl_build_zone_lists` | [engineer/gl_near.cpp](engineer/gl_near.cpp) | 3258/3132 | 0.9735 | +0x2f `+0x2d jne 0x7a3 [0f 85 70 07 00 00]` → `+0x2d jne 0x75b [0f 85 28 07 00 00]` | alternate |
 | `0x71a4c` | `gl_71a4c` | [engineer/gl_near.cpp](engineer/gl_near.cpp) | 124/172 | 0.6737 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
 | `0x71ac8` | `gl_71ac8` | [engineer/gl_near.cpp](engineer/gl_near.cpp) | 49/52 | 0.9444 | +0x29 `+0x29 mov byte ptr [eax], 0 [c6 00 00]` → `+0x29 mov dword ptr [eax], 0 [c7 00 00 00 00 00]` | alternate |
-| `0x71af9` | `gl_71af9` | [engineer/gl_near.cpp](engineer/gl_near.cpp) | 45/44 | 0.8966 | +0x20 `+0x20 mov eax, dword ptr [0] [a1 00 00 00 00]` → `+0x20 mov byte ptr [0], 0 [c6 05 00 00 00 00 00]` | alternate |
+| `0x71af9` | `gl_palette_queue_init` | [engineer/gl_near.cpp](engineer/gl_near.cpp) | 45/44 | 0.8966 | +0x20 `+0x20 mov eax, dword ptr [0] [a1 00 00 00 00]` → `+0x20 mov byte ptr [0], 0 [c6 05 00 00 00 00 00]` | alternate |
 | `0x71b26` | `gl_71b26` | [engineer/gl_near.cpp](engineer/gl_near.cpp) | 273/277 | 0.8705 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
-| `0x71c37` | `gl_71c37` | [engineer/gl_near.cpp](engineer/gl_near.cpp) | 246/266 | 0.9114 | +0x25 `+0x23 jae 0xdd [0f 83 b4 00 00 00]` → `+0x23 jae 0xf1 [0f 83 c8 00 00 00]` | alternate |
+| `0x71c37` | `gl_update_diagram_colors` | [engineer/gl_near.cpp](engineer/gl_near.cpp) | 246/266 | 0.9114 | +0x25 `+0x23 jae 0xdd [0f 83 b4 00 00 00]` → `+0x23 jae 0xf1 [0f 83 c8 00 00 00]` | alternate |
 | `0x71d68` | `gl_71d68` | [engineer/gl_near.cpp](engineer/gl_near.cpp) | 267/267 | 0.8649 | +0xf `+0xc cmp dword ptr [ebp + 0x14], 1 [83 7d 14 01]` → `+0xc cmp dword ptr [ebp + 0x14], 0 [83 7d 14 00]` | alternate |
-| `0x7205a` | `gl_7205a` | [engineer/gl_near.cpp](engineer/gl_near.cpp) | 998/1106 | 0.8960 | +0x29 `+0x28 jmp 0x38 [eb 0e]` → `+0x28 jmp 0x3c [eb 12]` | alternate |
+| `0x7205a` | `gl_draw_power_columns` | [engineer/gl_near.cpp](engineer/gl_near.cpp) | 998/1106 | 0.8960 | +0x29 `+0x28 jmp 0x38 [eb 0e]` → `+0x28 jmp 0x3c [eb 12]` | alternate |
 | `0x72440` | `gauge_drag_gl_072440` | [engineer/gl_near.cpp](engineer/gl_near.cpp) | 902/906 | 0.6377 | +0x8 `+0x6 sub esp, 0x2c [81 ec 2c 00 00 00]` → `+0x6 sub esp, 0x38 [81 ec 38 00 00 00]` | alternate |
 | `0x727c6` | `gl_727c6` | [engineer/gl_near.cpp](engineer/gl_near.cpp) | 1580/1572 | 0.6884 | +0x8 `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` → `+0x6 sub esp, 0x30 [81 ec 30 00 00 00]` | alternate |
 | `0x72df2` | `ship_reactor_tick` | [engineer/gl_near.cpp](engineer/gl_near.cpp) | 1470/1608 | 0.3624 | +0x8 `+0x6 sub esp, 0x48 [81 ec 48 00 00 00]` → `+0x6 sub esp, 0x54 [81 ec 54 00 00 00]` | alternate |
 | `0x73452` | `gl_73452` | [engineer/gl_near.cpp](engineer/gl_near.cpp) | 988/1027 | 0.5530 | +0x8 `+0x6 sub esp, 0x40 [81 ec 40 00 00 00]` → `+0x6 sub esp, 0x5c [81 ec 5c 00 00 00]` | alternate |
 | `0x7382e` | `gl_7382e` | [engineer/gl_near.cpp](engineer/gl_near.cpp) | 718/717 | 0.6383 | +0x8 `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` → `+0x6 sub esp, 0x2c [81 ec 2c 00 00 00]` | alternate |
 | `0x73afc` | `gl_unit_power_step` | [engineer/gl_near.cpp](engineer/gl_near.cpp) | 1030/1033 | 0.6297 | +0x8 `+0x6 sub esp, 0x40 [81 ec 40 00 00 00]` → `+0x6 sub esp, 0x44 [81 ec 44 00 00 00]` | alternate |
-| `0x73f02` | `units_73f02` | [engineer/units_near.cpp](engineer/units_near.cpp) | 658/637 | 0.6806 | +0x8 `+0x6 sub esp, 0x24 [81 ec 24 00 00 00]` → `+0x6 sub esp, 0x30 [81 ec 30 00 00 00]` | alternate |
-| `0x74194` | `units_74194` | [engineer/units_near.cpp](engineer/units_near.cpp) | 239/236 | 0.7571 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
-| `0x74283` | `units_74283` | [engineer/units_near.cpp](engineer/units_near.cpp) | 216/244 | 0.6667 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
+| `0x73f02` | `units_update_reactor` | [engineer/units_near.cpp](engineer/units_near.cpp) | 658/637 | 0.6806 | +0x8 `+0x6 sub esp, 0x24 [81 ec 24 00 00 00]` → `+0x6 sub esp, 0x30 [81 ec 30 00 00 00]` | alternate |
+| `0x74194` | `units_command_power_by_type` | [engineer/units_near.cpp](engineer/units_near.cpp) | 239/236 | 0.7571 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
+| `0x74283` | `units_set_target_by_type` | [engineer/units_near.cpp](engineer/units_near.cpp) | 216/244 | 0.6667 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
 | `0x7435b` | `reactor_warning` | [engineer/units_near.cpp](engineer/units_near.cpp) | 760/641 | 0.4379 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0 [81 ec 00 00 00 00]` | alternate |
-| `0x74653` | `units_74653` | [engineer/units_near.cpp](engineer/units_near.cpp) | 176/217 | 0.4094 | +0x8 `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` → `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` | alternate |
-| `0x74703` | `units_74703` | [engineer/units_near.cpp](engineer/units_near.cpp) | 176/217 | 0.4094 | +0x8 `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` → `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` | alternate |
-| `0x747c0` | `units_747c0` | [engineer/units_near.cpp](engineer/units_near.cpp) | 133/118 | 0.7500 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` | alternate |
-| `0x74897` | `units_74897` | [engineer/units_near.cpp](engineer/units_near.cpp) | 275/277 | 0.8444 | +0x8 `+0x6 sub esp, 0x24 [81 ec 24 00 00 00]` → `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` | alternate |
-| `0x749e7` | `units_749e7` | [engineer/units_near.cpp](engineer/units_near.cpp) | 98/93 | 0.8421 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
+| `0x74653` | `units_update_power_gauge` | [engineer/units_near.cpp](engineer/units_near.cpp) | 176/217 | 0.4094 | +0x8 `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` → `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` | alternate |
+| `0x74703` | `units_update_request_gauge` | [engineer/units_near.cpp](engineer/units_near.cpp) | 176/217 | 0.4094 | +0x8 `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` → `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` | alternate |
+| `0x747c0` | `units_create` | [engineer/units_near.cpp](engineer/units_near.cpp) | 133/118 | 0.7500 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` | alternate |
+| `0x74897` | `units_pick_random_target` | [engineer/units_near.cpp](engineer/units_near.cpp) | 275/277 | 0.8444 | +0x8 `+0x6 sub esp, 0x24 [81 ec 24 00 00 00]` → `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` | alternate |
+| `0x749e7` | `units_filter_by_zone` | [engineer/units_near.cpp](engineer/units_near.cpp) | 98/93 | 0.8421 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
 | `0x74aa0` | `units_74aa0` | [engineer/units_near.cpp](engineer/units_near.cpp) | 263/268 | 0.6289 | +0x8 `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` → `+0x6 sub esp, 0x24 [81 ec 24 00 00 00]` | alternate |
 | `0x74bb4` | `units_74bb4` | [engineer/units_near.cpp](engineer/units_near.cpp) | 1244/1247 | 0.5757 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
 | `0x75090` | `sound_cue_play` | [engineer/units_near.cpp](engineer/units_near.cpp) | 204/234 | 0.6714 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
-| `0x7515c` | `audio_7515c` | [engineer/audio_near.cpp](engineer/audio_near.cpp) | 132/122 | 0.8506 | +0x14 `+0x13 je 0x7d [74 68]` → `+0x13 je 0x1b [74 06]` | alternate |
-| `0x751e0` | `audio_751e0` | [engineer/audio_near.cpp](engineer/audio_near.cpp) | 55/44 | 0.8205 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0 [81 ec 00 00 00 00]` | alternate |
-| `0x752e0` | `audio_752e0` | [engineer/audio_near.cpp](engineer/audio_near.cpp) | 163/212 | 0.7705 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` | alternate |
+| `0x7515c` | `audio_cue_schedule` | [engineer/audio_near.cpp](engineer/audio_near.cpp) | 132/122 | 0.8506 | +0x14 `+0x13 je 0x7d [74 68]` → `+0x13 je 0x1b [74 06]` | alternate |
+| `0x751e0` | `audio_cue_stop_speaker` | [engineer/audio_near.cpp](engineer/audio_near.cpp) | 55/44 | 0.8205 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0 [81 ec 00 00 00 00]` | alternate |
+| `0x752e0` | `audio_delayed_cues_poll` | [engineer/audio_near.cpp](engineer/audio_near.cpp) | 163/212 | 0.7705 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` | alternate |
 | `0x75383` | `sound_cue_queue` | [engineer/audio_near.cpp](engineer/audio_near.cpp) | 206/188 | 0.7458 | +0xc `+0xc mov dword ptr [ebp - 4], 0 [c7 45 fc 00 00 00 00]` → `+0xc cmp byte ptr [0], 0 [80 3d 00 00 00 00 00]` | alternate |
-| `0x75451` | `audio_75451` | [engineer/audio_near.cpp](engineer/audio_near.cpp) | 561/591 | 0.8214 | +0x13 `+0x13 jmp 0x1b [eb 06]` → `+0x13 cmp dword ptr [ebp - 8], 2 [83 7d f8 02]` | alternate |
-| `0x756a4` | `audio_756a4` | [engineer/audio_near.cpp](engineer/audio_near.cpp) | 117/121 | 0.8333 | +0x14 `+0x13 je 0x6e [74 59]` → `+0x13 je 0x54 [74 3f]` | alternate |
-| `0x75719` | `audio_75719` | [engineer/audio_near.cpp](engineer/audio_near.cpp) | 704/713 | 0.5988 | +0x13 `+0x13 jmp 0x1b [eb 06]` → `+0x13 cmp dword ptr [ebp - 4], 2 [83 7d fc 02]` | alternate |
-| `0x759d9` | `audio_759d9` | [engineer/audio_near.cpp](engineer/audio_near.cpp) | 245/221 | 0.8276 | +0x44 `+0x44 je 0x4f [74 09]` → `+0x44 jne 0x54 [75 0e]` | alternate |
-| `0x75adc` | `ai_entity_pointer_within` | [engineer/ai_near.cpp](engineer/ai_near.cpp) | 348/346 | 0.8476 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
-| `0x75c38` | `ai_enemy_hps` | [engineer/ai_near.cpp](engineer/ai_near.cpp) | 294/252 | 0.8103 | +0x8 `+0x6 sub esp, 0x24 [81 ec 24 00 00 00]` → `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` | alternate |
+| `0x75451` | `audio_channels_advance` | [engineer/audio_near.cpp](engineer/audio_near.cpp) | 561/591 | 0.8214 | +0x13 `+0x13 jmp 0x1b [eb 06]` → `+0x13 cmp dword ptr [ebp - 8], 2 [83 7d f8 02]` | alternate |
+| `0x756a4` | `audio_update` | [engineer/audio_near.cpp](engineer/audio_near.cpp) | 117/121 | 0.8333 | +0x14 `+0x13 je 0x6e [74 59]` → `+0x13 je 0x54 [74 3f]` | alternate |
+| `0x75719` | `audio_channel_find_free` | [engineer/audio_near.cpp](engineer/audio_near.cpp) | 704/713 | 0.5988 | +0x13 `+0x13 jmp 0x1b [eb 06]` → `+0x13 cmp dword ptr [ebp - 4], 2 [83 7d fc 02]` | alternate |
+| `0x759d9` | `audio_speaker_is_busy` | [engineer/audio_near.cpp](engineer/audio_near.cpp) | 245/221 | 0.8276 | +0x44 `+0x44 je 0x4f [74 09]` → `+0x44 jne 0x54 [75 0e]` | alternate |
+| `0x75adc` | `ai_update_ship_condition` | [engineer/ai_near.cpp](engineer/ai_near.cpp) | 348/346 | 0.8476 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
+| `0x75c38` | `ai_enemy_condition` | [engineer/ai_near.cpp](engineer/ai_near.cpp) | 294/252 | 0.8103 | +0x8 `+0x6 sub esp, 0x24 [81 ec 24 00 00 00]` → `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` | alternate |
 | `0x75d5e` | `ship_status_report` | [engineer/ai_near.cpp](engineer/ai_near.cpp) | 1250/1313 | 0.5156 | +0x8 `+0x6 sub esp, 0x54 [81 ec 54 00 00 00]` → `+0x6 sub esp, 0x58 [81 ec 58 00 00 00]` | alternate |
-| `0x76705` | `ai_76705` | [engineer/ai_near.cpp](engineer/ai_near.cpp) | 143/170 | 0.7021 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
-| `0x76794` | `ai_76794` | [engineer/ai_near.cpp](engineer/ai_near.cpp) | 147/177 | 0.6531 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
-| `0x76827` | `ai_76827` | [engineer/ai_near.cpp](engineer/ai_near.cpp) | 144/177 | 0.6598 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
-| `0x768b7` | `ai_768b7` | [engineer/ai_near.cpp](engineer/ai_near.cpp) | 183/187 | 0.7154 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
-| `0x7696e` | `ai_7696e` | [engineer/ai_near.cpp](engineer/ai_near.cpp) | 63/64 | 0.8889 | +0x11 `+0x10 je 0x35 [74 23]` → `+0x10 je 0x1e [74 0c]` | alternate |
-| `0x769ad` | `ai_769ad` | [engineer/ai_near.cpp](engineer/ai_near.cpp) | 317/350 | 0.8821 | +0x8 `+0x6 sub esp, 0x3c [81 ec 3c 00 00 00]` → `+0x6 sub esp, 0x48 [81 ec 48 00 00 00]` | alternate |
-| `0x76b95` | `ai_76b95` | [engineer/ai_near.cpp](engineer/ai_near.cpp) | 211/213 | 0.9323 | +0x76 `+0x75 jne 0xae [75 37]` → `+0x75 jne 0x80 [75 09]` | alternate |
-| `0x76ca6` | `ai_76ca6` | [engineer/ai_near.cpp](engineer/ai_near.cpp) | 787/828 | 0.8424 | +0x8 `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
-| `0x76fb9` | `ai_76fb9` | [engineer/ai_near.cpp](engineer/ai_near.cpp) | 129/127 | 0.8172 | +0x17 `+0x16 je 0x7a [74 62]` → `+0x16 je 0x27 [74 0f]` | alternate |
-| `0x7703a` | `ai_7703a` | [engineer/ai_near.cpp](engineer/ai_near.cpp) | 120/108 | 0.8916 | +0x1a `+0x19 je 0x71 [74 56]` → `+0x19 je 0x27 [74 0c]` | alternate |
-| `0x770b2` | `ai_770b2` | [engineer/ai_near.cpp](engineer/ai_near.cpp) | 244/268 | 0.8859 | +0x25 `+0x23 je 0xed [0f 84 c4 00 00 00]` → `+0x23 je 0x105 [0f 84 dc 00 00 00]` | alternate |
-| `0x771a6` | `ai_unknown_room_id` | [engineer/ai_near.cpp](engineer/ai_near.cpp) | 191/174 | 0.5472 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0 [81 ec 00 00 00 00]` | alternate |
+| `0x76705` | `ai_units_reduce_power` | [engineer/ai_near.cpp](engineer/ai_near.cpp) | 143/170 | 0.7021 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
+| `0x76794` | `ai_units_raise_power` | [engineer/ai_near.cpp](engineer/ai_near.cpp) | 147/177 | 0.6531 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
+| `0x76827` | `ai_units_hold_power` | [engineer/ai_near.cpp](engineer/ai_near.cpp) | 144/177 | 0.6598 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
+| `0x768b7` | `ai_battle_report_number` | [engineer/ai_near.cpp](engineer/ai_near.cpp) | 183/187 | 0.7154 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
+| `0x7696e` | `ai_use_object` | [engineer/ai_near.cpp](engineer/ai_near.cpp) | 63/64 | 0.8889 | +0x11 `+0x10 je 0x35 [74 23]` → `+0x10 je 0x1e [74 0c]` | alternate |
+| `0x769ad` | `ai_run_ship_script` | [engineer/ai_near.cpp](engineer/ai_near.cpp) | 317/350 | 0.8821 | +0x8 `+0x6 sub esp, 0x3c [81 ec 3c 00 00 00]` → `+0x6 sub esp, 0x48 [81 ec 48 00 00 00]` | alternate |
+| `0x76b95` | `ai_ship_reports` | [engineer/ai_near.cpp](engineer/ai_near.cpp) | 211/213 | 0.9323 | +0x76 `+0x75 jne 0xae [75 37]` → `+0x75 jne 0x80 [75 09]` | alternate |
+| `0x76ca6` | `ai_handle_pending_screen` | [engineer/ai_near.cpp](engineer/ai_near.cpp) | 787/828 | 0.8424 | +0x8 `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
+| `0x76fb9` | `ai_run_destroyed_script` | [engineer/ai_near.cpp](engineer/ai_near.cpp) | 129/127 | 0.8172 | +0x17 `+0x16 je 0x7a [74 62]` → `+0x16 je 0x27 [74 0f]` | alternate |
+| `0x7703a` | `ai_run_damaged_script` | [engineer/ai_near.cpp](engineer/ai_near.cpp) | 120/108 | 0.8916 | +0x1a `+0x19 je 0x71 [74 56]` → `+0x19 je 0x27 [74 0c]` | alternate |
+| `0x770b2` | `ai_run_battle_script` | [engineer/ai_near.cpp](engineer/ai_near.cpp) | 244/268 | 0.8859 | +0x25 `+0x23 je 0xed [0f 84 c4 00 00 00]` → `+0x23 je 0x105 [0f 84 dc 00 00 00]` | alternate |
+| `0x771a6` | `ai_set_delegate` | [engineer/ai_near.cpp](engineer/ai_near.cpp) | 191/174 | 0.5472 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0 [81 ec 00 00 00 00]` | alternate |
 | `0x77324` | `ai_77324` | [engineer/ai_near.cpp](engineer/ai_near.cpp) | 2955/2965 | 0.6905 | +0x8 `+0x6 sub esp, 0xb8 [81 ec b8 00 00 00]` → `+0x6 sub esp, 0xbc [81 ec bc 00 00 00]` | alternate |
-| `0x77ee9` | `ai_77ee9` | [engineer/ai_near.cpp](engineer/ai_near.cpp) | 349/388 | 0.5381 | +0x8 `+0x6 sub esp, 0x58 [81 ec 58 00 00 00]` → `+0x6 sub esp, 0x64 [81 ec 64 00 00 00]` | alternate |
-| `0x78046` | `anim_78046` | [space/anim_near.cpp](space/anim_near.cpp) | 241/245 | 0.8917 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
-| `0x78137` | `anim_78137` | [space/anim_near.cpp](space/anim_near.cpp) | 230/223 | 0.6562 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
-| `0x7821d` | `anim_7821d` | [space/anim_near.cpp](space/anim_near.cpp) | 256/260 | 0.8000 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
-| `0x7831d` | `anim_7831d` | [space/anim_near.cpp](space/anim_near.cpp) | 291/269 | 0.8712 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
+| `0x77ee9` | `ai_aim_beside_target` | [engineer/ai_near.cpp](engineer/ai_near.cpp) | 349/388 | 0.5381 | +0x8 `+0x6 sub esp, 0x58 [81 ec 58 00 00 00]` → `+0x6 sub esp, 0x64 [81 ec 64 00 00 00]` | alternate |
+| `0x78046` | `anim_weakest_shield` | [space/anim_near.cpp](space/anim_near.cpp) | 241/245 | 0.8917 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
+| `0x78137` | `anim_face_strongest_shield` | [space/anim_near.cpp](space/anim_near.cpp) | 230/223 | 0.6562 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
+| `0x7821d` | `anim_strongest_shield` | [space/anim_near.cpp](space/anim_near.cpp) | 256/260 | 0.8000 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
+| `0x7831d` | `anim_sudden_impact` | [space/anim_near.cpp](space/anim_near.cpp) | 291/269 | 0.8712 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
 | `0x78440` | `anim_78440` | [space/anim_near.cpp](space/anim_near.cpp) | 423/371 | 0.3051 | +0x8 `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` → `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` | alternate |
-| `0x785e7` | `anim_785e7` | [space/anim_near.cpp](space/anim_near.cpp) | 118/138 | 0.8052 | +0x14 `+0x13 jne 0x71 [75 5c]` → `+0x13 jne 0x3f [75 2a]` | alternate |
-| `0x7865d` | `anim_7865d` | [space/anim_near.cpp](space/anim_near.cpp) | 80/94 | 0.8077 | +0x14 `+0x13 jne 0x4b [75 36]` → `+0x13 jne 0x59 [75 44]` | alternate |
-| `0x786bc` | `anim_error_reading_anim` | [space/anim_near.cpp](space/anim_near.cpp) | 372/363 | 0.9658 | +0xc `+0xc push 0x31 [6a 31]` → `+0xc push 0xf900e [68 0e 90 0f 00]` | alternate |
-| `0x78830` | `anim_too_many_frames` | [space/anim_near.cpp](space/anim_near.cpp) | 347/323 | 0.7163 | +0x8 `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` → `+0x6 sub esp, 0x24 [81 ec 24 00 00 00]` | alternate |
-| `0x789b4` | `anim_tried_delete_nonexistent` | [space/anim_near.cpp](space/anim_near.cpp) | 257/263 | 0.9756 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
-| `0x78ab5` | `anim_78ab5` | [space/anim_near.cpp](space/anim_near.cpp) | 315/325 | 0.9083 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
-| `0x78c0b` | `anim_78c0b` | [space/anim_near.cpp](space/anim_near.cpp) | 63/69 | 0.7778 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
-| `0x78c4a` | `anim_animation_already_decompressed` | [space/anim_near.cpp](space/anim_near.cpp) | 403/386 | 0.9048 | +0x15 `+0x13 je 0x18c [0f 84 73 01 00 00]` → `+0x13 je 0x17b [0f 84 62 01 00 00]` | alternate |
-| `0x78ddd` | `anim_78ddd` | [space/anim_near.cpp](space/anim_near.cpp) | 163/167 | 0.9310 | +0x37 `+0x36 jmp 0x9e [eb 66]` → `+0x36 jmp 0xa2 [eb 6a]` | alternate |
-| `0x78e8c` | `anim_78e8c` | [space/anim_near.cpp](space/anim_near.cpp) | 728/727 | 0.8754 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
-| `0x79164` | `anim_79164` | [space/anim_near.cpp](space/anim_near.cpp) | 79/73 | 0.8889 | +0x1e `+0x1b cmp dword ptr [ebp - 8], 0x24 [83 7d f8 24]` → `+0x1b cmp dword ptr [ebp - 8], 0x25 [83 7d f8 25]` | alternate |
-| `0x79251` | `anim_79251` | [space/anim_near.cpp](space/anim_near.cpp) | 79/73 | 0.8889 | +0x1e `+0x1b cmp dword ptr [ebp - 8], 0x24 [83 7d f8 24]` → `+0x1b cmp dword ptr [ebp - 8], 0x25 [83 7d f8 25]` | alternate |
-| `0x792a0` | `anim_792a0` | [space/anim_near.cpp](space/anim_near.cpp) | 99/86 | 0.8000 | +0x16 `+0x16 jne 0x28 [75 10]` → `+0x16 je 0x1e [74 06]` | alternate |
-| `0x79303` | `anim_79303` | [space/anim_near.cpp](space/anim_near.cpp) | 413/404 | 0.7107 | +0x1c `+0x1a mov dword ptr [ebp - 4], eax [89 45 fc]` → `+0x1a mov dword ptr [ebp - 8], eax [89 45 f8]` | alternate |
-| `0x794a0` | `anim_794a0` | [space/anim_near.cpp](space/anim_near.cpp) | 83/69 | 0.7692 | +0xc `+0xc xor eax, eax [31 c0]` → `+0xc cmp byte ptr [0], 0 [80 3d 00 00 00 00 00]` | alternate |
-| `0x794f3` | `anim_794f3` | [space/anim_near.cpp](space/anim_near.cpp) | 469/430 | 0.8421 | +0x1d `+0x1d cmp byte ptr [ebp + 0x14], 0 [80 7d 14 00]` → `+0x1d movsx eax, byte ptr [ebp + 0x14] [0f be 45 14]` | alternate |
-| `0x7970f` | `anim_7970f` | [space/anim_near.cpp](space/anim_near.cpp) | 169/191 | 0.7679 | +0x11 `+0x11 mov edx, dword ptr [0] [8b 15 00 00 00 00]` → `+0x11 shl eax, 4 [c1 e0 04]` | alternate |
-| `0x797b8` | `anim_797b8` | [space/anim_near.cpp](space/anim_near.cpp) | 249/254 | 0.7665 | +0x39 `+0x39 jmp 0x41 [eb 06]` → `+0x39 cmp dword ptr [ebp - 8], 0x2a [83 7d f8 2a]` | alternate |
-| `0x798ce` | `anim_798ce` | [space/anim_near.cpp](space/anim_near.cpp) | 304/290 | 0.7407 | +0x2c `+0x2b jne 0x49 [75 1c]` → `+0x2b jne 0x48 [75 1b]` | alternate |
-| `0x799fe` | `anim_799fe` | [space/anim_near.cpp](space/anim_near.cpp) | 157/146 | 0.7872 | +0x13 `+0x13 jle 0x1d [7e 08]` → `+0x13 jbe 0x1d [76 08]` | alternate |
-| `0x79a9b` | `anim_79a9b` | [space/anim_near.cpp](space/anim_near.cpp) | 184/173 | 0.7593 | +0xc `+0xc mov ebx, dword ptr [0] [8b 1d 00 00 00 00]` → `+0xc push dword ptr [0] [ff 35 00 00 00 00]` | alternate |
-| `0x79b53` | `anim_79b53` | [space/anim_near.cpp](space/anim_near.cpp) | 161/161 | 0.9464 | +0x28 `+0x28 mov eax, dword ptr [ebp - 8] [8b 45 f8]` → `+0x28 mov eax, dword ptr [0] [a1 00 00 00 00]` | alternate |
-| `0x79bf4` | `anim_79bf4` | [space/anim_near.cpp](space/anim_near.cpp) | 648/638 | 0.8733 | +0x17 `+0x15 je 0xec [0f 84 d1 00 00 00]` → `+0x15 je 0xe7 [0f 84 cc 00 00 00]` | alternate |
-| `0x79e7c` | `anim_hail_type_had` | [space/anim_near.cpp](space/anim_near.cpp) | 317/288 | 0.6919 | +0x2a `+0x29 jmp 0x4f [eb 24]` → `+0x29 jmp 0x39 [eb 0e]` | alternate |
-| `0x79fb9` | `anim_79fb9` | [space/anim_near.cpp](space/anim_near.cpp) | 108/99 | 0.5195 | +0x1a `+0x1a jmp 0x22 [eb 06]` → `+0x1a cmp dword ptr [ebp - 8], 4 [83 7d f8 04]` | alternate |
-| `0x7a025` | `fx_7a025` | [space/fx_near.cpp](space/fx_near.cpp) | 679/658 | 0.9187 | +0xf `+0xc cmp dword ptr [ebp + 0x14], 0 [83 7d 14 00]` → `+0xc cmp dword ptr [ebp + 0x14], -1 [83 7d 14 ff]` | alternate |
-| `0x7a2cc` | `fx_7a2cc` | [space/fx_near.cpp](space/fx_near.cpp) | 459/453 | 0.9504 | +0xf `+0xc cmp dword ptr [ebp + 0x14], 0 [83 7d 14 00]` → `+0xc cmp dword ptr [ebp + 0x14], -1 [83 7d 14 ff]` | alternate |
+| `0x785e7` | `anim_tactical_ai_enable` | [space/anim_near.cpp](space/anim_near.cpp) | 118/138 | 0.8052 | +0x14 `+0x13 jne 0x71 [75 5c]` → `+0x13 jne 0x3f [75 2a]` | alternate |
+| `0x7865d` | `anim_tactical_ai_disable` | [space/anim_near.cpp](space/anim_near.cpp) | 80/94 | 0.8077 | +0x14 `+0x13 jne 0x4b [75 36]` → `+0x13 jne 0x59 [75 44]` | alternate |
+| `0x786bc` | `anim_load` | [space/anim_near.cpp](space/anim_near.cpp) | 372/363 | 0.9658 | +0xc `+0xc push 0x31 [6a 31]` → `+0xc push 0xf900e [68 0e 90 0f 00]` | alternate |
+| `0x78830` | `anim_parse_frames` | [space/anim_near.cpp](space/anim_near.cpp) | 347/323 | 0.7163 | +0x8 `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` → `+0x6 sub esp, 0x24 [81 ec 24 00 00 00]` | alternate |
+| `0x789b4` | `anim_free` | [space/anim_near.cpp](space/anim_near.cpp) | 257/263 | 0.9756 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
+| `0x78ab5` | `anim_draw_frame` | [space/anim_near.cpp](space/anim_near.cpp) | 315/325 | 0.9083 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
+| `0x78c0b` | `anim_get_frame` | [space/anim_near.cpp](space/anim_near.cpp) | 63/69 | 0.7778 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
+| `0x78c4a` | `anim_decompress_frames` | [space/anim_near.cpp](space/anim_near.cpp) | 403/386 | 0.9048 | +0x15 `+0x13 je 0x18c [0f 84 73 01 00 00]` → `+0x13 je 0x17b [0f 84 62 01 00 00]` | alternate |
+| `0x78ddd` | `anim_copy_frame` | [space/anim_near.cpp](space/anim_near.cpp) | 163/167 | 0.9310 | +0x37 `+0x36 jmp 0x9e [eb 66]` → `+0x36 jmp 0xa2 [eb 6a]` | alternate |
+| `0x78e8c` | `anim_register_callbacks` | [space/anim_near.cpp](space/anim_near.cpp) | 728/727 | 0.8754 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
+| `0x79164` | `anim_sliders_full` | [space/anim_near.cpp](space/anim_near.cpp) | 79/73 | 0.8889 | +0x1e `+0x1b cmp dword ptr [ebp - 8], 0x24 [83 7d f8 24]` → `+0x1b cmp dword ptr [ebp - 8], 0x25 [83 7d f8 25]` | alternate |
+| `0x79251` | `anim_sliders_zero` | [space/anim_near.cpp](space/anim_near.cpp) | 79/73 | 0.8889 | +0x1e `+0x1b cmp dword ptr [ebp - 8], 0x24 [83 7d f8 24]` → `+0x1b cmp dword ptr [ebp - 8], 0x25 [83 7d f8 25]` | alternate |
+| `0x792a0` | `anim_toggle_shields` | [space/anim_near.cpp](space/anim_near.cpp) | 99/86 | 0.8000 | +0x16 `+0x16 jne 0x28 [75 10]` → `+0x16 je 0x1e [74 06]` | alternate |
+| `0x79303` | `anim_set_shields` | [space/anim_near.cpp](space/anim_near.cpp) | 413/404 | 0.7107 | +0x1c `+0x1a mov dword ptr [ebp - 4], eax [89 45 fc]` → `+0x1a mov dword ptr [ebp - 8], eax [89 45 f8]` | alternate |
+| `0x794a0` | `anim_toggle_weapons` | [space/anim_near.cpp](space/anim_near.cpp) | 83/69 | 0.7692 | +0xc `+0xc xor eax, eax [31 c0]` → `+0xc cmp byte ptr [0], 0 [80 3d 00 00 00 00 00]` | alternate |
+| `0x794f3` | `anim_set_weapons` | [space/anim_near.cpp](space/anim_near.cpp) | 469/430 | 0.8421 | +0x1d `+0x1d cmp byte ptr [ebp + 0x14], 0 [80 7d 14 00]` → `+0x1d movsx eax, byte ptr [ebp + 0x14] [0f be 45 14]` | alternate |
+| `0x7970f` | `anim_fire_all` | [space/anim_near.cpp](space/anim_near.cpp) | 169/191 | 0.7679 | +0x11 `+0x11 mov edx, dword ptr [0] [8b 15 00 00 00 00]` → `+0x11 shl eax, 4 [c1 e0 04]` | alternate |
+| `0x797b8` | `anim_speed_button` | [space/anim_near.cpp](space/anim_near.cpp) | 249/254 | 0.7665 | +0x39 `+0x39 jmp 0x41 [eb 06]` → `+0x39 cmp dword ptr [ebp - 8], 0x2a [83 7d f8 2a]` | alternate |
+| `0x798ce` | `anim_engage_menu_item` | [space/anim_near.cpp](space/anim_near.cpp) | 304/290 | 0.7407 | +0x2c `+0x2b jne 0x49 [75 1c]` → `+0x2b jne 0x48 [75 1b]` | alternate |
+| `0x799fe` | `anim_menu_scroll_up` | [space/anim_near.cpp](space/anim_near.cpp) | 157/146 | 0.7872 | +0x13 `+0x13 jle 0x1d [7e 08]` → `+0x13 jbe 0x1d [76 08]` | alternate |
+| `0x79a9b` | `anim_menu_scroll_down` | [space/anim_near.cpp](space/anim_near.cpp) | 184/173 | 0.7593 | +0xc `+0xc mov ebx, dword ptr [0] [8b 1d 00 00 00 00]` → `+0xc push dword ptr [0] [ff 35 00 00 00 00]` | alternate |
+| `0x79b53` | `anim_menu_row_clicked` | [space/anim_near.cpp](space/anim_near.cpp) | 161/161 | 0.9464 | +0x28 `+0x28 mov eax, dword ptr [ebp - 8] [8b 45 f8]` → `+0x28 mov eax, dword ptr [0] [a1 00 00 00 00]` | alternate |
+| `0x79bf4` | `anim_toggle_full_view` | [space/anim_near.cpp](space/anim_near.cpp) | 648/638 | 0.8733 | +0x17 `+0x15 je 0xec [0f 84 d1 00 00 00]` → `+0x15 je 0xe7 [0f 84 cc 00 00 00]` | alternate |
+| `0x79e7c` | `anim_hail_target` | [space/anim_near.cpp](space/anim_near.cpp) | 317/288 | 0.6919 | +0x2a `+0x29 jmp 0x4f [eb 24]` → `+0x29 jmp 0x39 [eb 0e]` | alternate |
+| `0x79fb9` | `anim_alert_box_clicked` | [space/anim_near.cpp](space/anim_near.cpp) | 108/99 | 0.5195 | +0x1a `+0x1a jmp 0x22 [eb 06]` → `+0x1a cmp dword ptr [ebp - 8], 4 [83 7d f8 04]` | alternate |
+| `0x7a025` | `fx_set_alert_level` | [space/fx_near.cpp](space/fx_near.cpp) | 679/658 | 0.9187 | +0xf `+0xc cmp dword ptr [ebp + 0x14], 0 [83 7d 14 00]` → `+0xc cmp dword ptr [ebp + 0x14], -1 [83 7d 14 ff]` | alternate |
+| `0x7a2cc` | `fx_set_alert_level_quiet` | [space/fx_near.cpp](space/fx_near.cpp) | 459/453 | 0.9504 | +0xf `+0xc cmp dword ptr [ebp + 0x14], 0 [83 7d 14 00]` → `+0xc cmp dword ptr [ebp + 0x14], -1 [83 7d 14 ff]` | alternate |
 | `0x7a4f4` | `fx_7a4f4` | [space/fx_near.cpp](space/fx_near.cpp) | 108/110 | 0.9744 | +0x26 `+0x26 movsx eax, al [0f be c0]` → `+0x26 and eax, 0xff [25 ff 00 00 00]` | alternate |
-| `0x7a560` | `fx_7a560` | [space/fx_near.cpp](space/fx_near.cpp) | 371/371 | 0.9023 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
-| `0x7a6e0` | `fx_could_create_animated` | [space/fx_near.cpp](space/fx_near.cpp) | 326/312 | 0.8508 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0 [81 ec 00 00 00 00]` | alternate |
-| `0x7a826` | `fx_explosion_texture_null` | [space/fx_near.cpp](space/fx_near.cpp) | 283/285 | 0.9818 | +0xb6 `+0xb5 jne 0xe5 [75 2e]` → `+0xb5 jne 0xc3 [75 0c]` | alternate |
-| `0x7a941` | `fx_problem_creating_explosion` | [space/fx_near.cpp](space/fx_near.cpp) | 146/152 | 0.9583 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
-| `0x7a9d3` | `fx_7a9d3` | [space/fx_near.cpp](space/fx_near.cpp) | 98/116 | 0.8857 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
-| `0x7aa35` | `fx_texture_info` | [space/fx_near.cpp](space/fx_near.cpp) | 693/639 | 0.7953 | +0x4f `+0x4d mov dword ptr [ebp - 0x1c], 0 [c7 45 e4 00 00 00 00]` → `+0x4d mov dword ptr [ebp - 0x10], 0 [c7 45 f0 00 00 00 00]` | alternate |
-| `0x7acea` | `fx_7acea` | [space/fx_near.cpp](space/fx_near.cpp) | 223/218 | 0.9733 | +0x18 `+0x16 je 0x8d [0f 84 71 00 00 00]` → `+0x16 je 0x8b [0f 84 6f 00 00 00]` | alternate |
-| `0x7adc9` | `fx_7adc9` | [space/fx_near.cpp](space/fx_near.cpp) | 317/312 | 0.9804 | +0x18 `+0x16 je 0x8d [0f 84 71 00 00 00]` → `+0x16 je 0x8b [0f 84 6f 00 00 00]` | alternate |
-| `0x7af06` | `fx_skipping_instanced_textures` | [space/fx_near.cpp](space/fx_near.cpp) | 298/298 | 0.9700 | +0x16 `+0x16 cmp byte ptr [ebp + 0x18], 0 [80 7d 18 00]` → `+0x16 movsx eax, byte ptr [ebp + 0x18] [0f be 45 18]` | alternate |
-| `0x7b030` | `fx_invalid_texture_id` | [space/fx_near.cpp](space/fx_near.cpp) | 407/380 | 0.8784 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
+| `0x7a560` | `fx_raise_shields_full` | [space/fx_near.cpp](space/fx_near.cpp) | 371/371 | 0.9023 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
+| `0x7a6e0` | `fx_explosion_start` | [space/fx_near.cpp](space/fx_near.cpp) | 326/312 | 0.8508 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0 [81 ec 00 00 00 00]` | alternate |
+| `0x7a826` | `fx_explosion_step` | [space/fx_near.cpp](space/fx_near.cpp) | 283/285 | 0.9818 | +0xb6 `+0xb5 jne 0xe5 [75 2e]` → `+0xb5 jne 0xc3 [75 0c]` | alternate |
+| `0x7a941` | `fx_load_explosions` | [space/fx_near.cpp](space/fx_near.cpp) | 146/152 | 0.9583 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
+| `0x7a9d3` | `fx_free_explosions` | [space/fx_near.cpp](space/fx_near.cpp) | 98/116 | 0.8857 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
+| `0x7aa35` | `fx_load_damage_textures` | [space/fx_near.cpp](space/fx_near.cpp) | 693/639 | 0.7953 | +0x4f `+0x4d mov dword ptr [ebp - 0x1c], 0 [c7 45 e4 00 00 00 00]` → `+0x4d mov dword ptr [ebp - 0x10], 0 [c7 45 f0 00 00 00 00]` | alternate |
+| `0x7acea` | `fx_restore_textures` | [space/fx_near.cpp](space/fx_near.cpp) | 223/218 | 0.9733 | +0x18 `+0x16 je 0x8d [0f 84 71 00 00 00]` → `+0x16 je 0x8b [0f 84 6f 00 00 00]` | alternate |
+| `0x7adc9` | `fx_apply_damage_textures` | [space/fx_near.cpp](space/fx_near.cpp) | 317/312 | 0.9804 | +0x18 `+0x16 je 0x8d [0f 84 71 00 00 00]` → `+0x16 je 0x8b [0f 84 6f 00 00 00]` | alternate |
+| `0x7af06` | `fx_free_damage_textures` | [space/fx_near.cpp](space/fx_near.cpp) | 298/298 | 0.9700 | +0x16 `+0x16 cmp byte ptr [ebp + 0x18], 0 [80 7d 18 00]` → `+0x16 movsx eax, byte ptr [ebp + 0x18] [0f be 45 18]` | alternate |
+| `0x7b030` | `fx_apply_damage_texture` | [space/fx_near.cpp](space/fx_near.cpp) | 407/380 | 0.8784 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
 | `0x7b1c7` | `fx_ship_destroyed` | [space/fx_near.cpp](space/fx_near.cpp) | 3023/3245 | 0.7876 | +0x8 `+0x6 sub esp, 0xac [81 ec ac 00 00 00]` → `+0x6 sub esp, 0xd8 [81 ec d8 00 00 00]` | alternate |
 | `0x7bd96` | `fx_7bd96` | [space/fx_near.cpp](space/fx_near.cpp) | 1735/1804 | 0.5464 | +0x8 `+0x6 sub esp, 0x3c [81 ec 3c 00 00 00]` → `+0x6 sub esp, 0x60 [81 ec 60 00 00 00]` | alternate |
-| `0x7c554` | `fx_7c554` | [space/fx_near.cpp](space/fx_near.cpp) | 91/68 | 0.7778 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0 [81 ec 00 00 00 00]` | alternate |
-| `0x7c5af` | `fx_7c5af` | [space/fx_near.cpp](space/fx_near.cpp) | 101/76 | 0.8070 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0 [81 ec 00 00 00 00]` | alternate |
+| `0x7c554` | `fx_cloak_begin` | [space/fx_near.cpp](space/fx_near.cpp) | 91/68 | 0.7778 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0 [81 ec 00 00 00 00]` | alternate |
+| `0x7c5af` | `fx_decloak_begin` | [space/fx_near.cpp](space/fx_near.cpp) | 101/76 | 0.8070 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0 [81 ec 00 00 00 00]` | alternate |
 | `0x7c614` | `fx_7c614` | [space/fx_near.cpp](space/fx_near.cpp) | 263/253 | 0.9552 | +0xc `+0xc mov dword ptr [ebp - 4], 0 [c7 45 fc 00 00 00 00]` → `+0xc mov eax, dword ptr [ebp + 0x14] [8b 45 14]` | alternate |
 | `0x7c71b` | `fx_7c71b` | [space/fx_near.cpp](space/fx_near.cpp) | 112/102 | 0.9730 | +0xc `+0xc mov dword ptr [ebp - 4], 0 [c7 45 fc 00 00 00 00]` → `+0xc mov eax, dword ptr [ebp + 0x14] [8b 45 14]` | alternate |
-| `0x7c78b` | `fx_7c78b` | [space/fx_near.cpp](space/fx_near.cpp) | 169/172 | 0.9735 | +0x1c `+0x1b jg 0xa2 [0f 8f 81 00 00 00]` → `+0x1b ja 0xa5 [0f 87 84 00 00 00]` | alternate |
-| `0x7c834` | `fx_7c834` | [space/fx_near.cpp](space/fx_near.cpp) | 537/543 | 0.7784 | +0x8 `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` → `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` | alternate |
-| `0x7cb69` | `fx_7cb69` | [space/fx_near.cpp](space/fx_near.cpp) | 505/504 | 0.8362 | +0x18 `+0x16 jne 0x1f2 [0f 85 d6 01 00 00]` → `+0x16 jne 0x1f1 [0f 85 d5 01 00 00]` | alternate |
-| `0x7cd62` | `fx_7cd62` | [space/fx_near.cpp](space/fx_near.cpp) | 122/122 | 0.9535 | +0x1e `+0x1b cmp dword ptr [ebp - 4], 0x4a [83 7d fc 4a]` → `+0x1b cmp dword ptr [ebp - 4], 0x4b [83 7d fc 4b]` | alternate |
+| `0x7c78b` | `fx_cloak_expire` | [space/fx_near.cpp](space/fx_near.cpp) | 169/172 | 0.9735 | +0x1c `+0x1b jg 0xa2 [0f 8f 81 00 00 00]` → `+0x1b ja 0xa5 [0f 87 84 00 00 00]` | alternate |
+| `0x7c834` | `fx_update_self_destruct` | [space/fx_near.cpp](space/fx_near.cpp) | 537/543 | 0.7784 | +0x8 `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` → `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` | alternate |
+| `0x7cb69` | `fx_morph_step` | [space/fx_near.cpp](space/fx_near.cpp) | 505/504 | 0.8362 | +0x18 `+0x16 jne 0x1f2 [0f 85 d6 01 00 00]` → `+0x16 jne 0x1f1 [0f 85 d5 01 00 00]` | alternate |
+| `0x7cd62` | `fx_morph_reset` | [space/fx_near.cpp](space/fx_near.cpp) | 122/122 | 0.9535 | +0x1e `+0x1b cmp dword ptr [ebp - 4], 0x4a [83 7d fc 4a]` → `+0x1b cmp dword ptr [ebp - 4], 0x4b [83 7d fc 4b]` | alternate |
 | `0x7cfdf` | `tactics_cannot_attach_tactic` | [space/tactics_near.cpp](space/tactics_near.cpp) | 145/143 | 0.8041 | +0x21 `+0x20 jmp 0x8a [eb 68]` → `+0x20 jmp 0x88 [eb 66]` | alternate |
 | `0x7d0c1` | `tactics_7d0c1` | [space/tactics_near.cpp](space/tactics_near.cpp) | 919/872 | 0.7370 | +0xc `+0xc mov dword ptr [ebp - 8], 0 [c7 45 f8 00 00 00 00]` → `+0xc push 0xf9cd7 [68 d7 9c 0f 00]` | alternate |
 | `0x7d458` | `tactics_tactic_source_buffer` | [space/tactics_near.cpp](space/tactics_near.cpp) | 262/264 | 0.9804 | +0x41 `+0x40 jne 0x52 [75 10]` → `+0x40 jne 0x4b [75 09]` | alternate |
 | `0x7d59e` | `tactics_tactic_queue_empty` | [space/tactics_near.cpp](space/tactics_near.cpp) | 1044/991 | 0.6041 | +0x8 `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` → `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` | alternate |
 | `0x7d9b2` | `tactics_7d9b2` | [space/tactics_near.cpp](space/tactics_near.cpp) | 962/828 | 0.5240 | +0xe `+0xc mov dword ptr [ebp - 0x1c], 0 [c7 45 e4 00 00 00 00]` → `+0xc mov dword ptr [ebp - 4], 0 [c7 45 fc 00 00 00 00]` | alternate |
 | `0x7dd74` | `tactics_7dd74` | [space/tactics_near.cpp](space/tactics_near.cpp) | 874/755 | 0.5010 | +0x17 `+0x15 mov eax, dword ptr [ebp + 0x14] [8b 45 14]` → `+0x15 mov eax, dword ptr [ebp - 0x10] [8b 45 f0]` | alternate |
-| `0x7e0de` | `tactics_tactic_return_address` | [space/tactics_near.cpp](space/tactics_near.cpp) | 107/99 | 0.8571 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
-| `0x7e20e` | `tactics_7e20e` | [space/tactics_near.cpp](space/tactics_near.cpp) | 128/108 | 0.8462 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0 [81 ec 00 00 00 00]` | alternate |
-| `0x7e28e` | `tactics_tactic_queue_type` | [space/tactics_near.cpp](space/tactics_near.cpp) | 379/352 | 0.8087 | +0x20 `+0x20 jmp 0x25 [e9 00 00 00 00]` → `+0x20 cmp dword ptr [ebp - 4], 0 [83 7d fc 00]` | alternate |
-| `0x7e443` | `tactics_tactic_set_idle` | [space/tactics_near.cpp](space/tactics_near.cpp) | 189/187 | 0.8819 | +0x12 `+0x12 add eax, 0xc [83 c0 0c]` → `+0x12 mov dword ptr [ebp - 8], eax [89 45 f8]` | alternate |
-| `0x7e5d1` | `tactics_tactic_queue_pushed` | [space/tactics_near.cpp](space/tactics_near.cpp) | 153/153 | 0.9592 | +0x35 `+0x32 cmp dword ptr [eax + 0x54], 9 [83 78 54 09]` → `+0x32 cmp dword ptr [eax + 0x54], 8 [83 78 54 08]` | alternate |
-| `0x7e66a` | `tactics_tactic_returning_idle` | [space/tactics_near.cpp](space/tactics_near.cpp) | 175/175 | 0.9344 | +0x9d `+0x9c mov edx, dword ptr [eax + 4] [8b 50 04]` → `+0x9c mov eax, dword ptr [eax + 4] [8b 40 04]` | alternate |
-| `0x7e85f` | `tactics_tactic_set_speed` | [space/tactics_near.cpp](space/tactics_near.cpp) | 444/476 | 0.7591 | +0xc `+0xc mov dword ptr [ebp - 4], 0 [c7 45 fc 00 00 00 00]` → `+0xc cmp dword ptr [0], 0 [83 3d 00 00 00 00 00]` | alternate |
-| `0x7ea1b` | `tactics_tactic_set_position` | [space/tactics_near.cpp](space/tactics_near.cpp) | 596/564 | 0.7089 | +0x8 `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` → `+0x6 sub esp, 0x38 [81 ec 38 00 00 00]` | alternate |
-| `0x7ec6f` | `tactics_tactic_set_way` | [space/tactics_near.cpp](space/tactics_near.cpp) | 695/659 | 0.7359 | +0x8 `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` → `+0x6 sub esp, 0x3c [81 ec 3c 00 00 00]` | alternate |
+| `0x7e0de` | `tactics_push_return` | [space/tactics_near.cpp](space/tactics_near.cpp) | 107/99 | 0.8571 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
+| `0x7e20e` | `tactics_do_retreat` | [space/tactics_near.cpp](space/tactics_near.cpp) | 128/108 | 0.8462 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0 [81 ec 00 00 00 00]` | alternate |
+| `0x7e28e` | `tactics_do_flush` | [space/tactics_near.cpp](space/tactics_near.cpp) | 379/352 | 0.8087 | +0x20 `+0x20 jmp 0x25 [e9 00 00 00 00]` → `+0x20 cmp dword ptr [ebp - 4], 0 [83 7d fc 00]` | alternate |
+| `0x7e443` | `tactics_do_idle` | [space/tactics_near.cpp](space/tactics_near.cpp) | 189/187 | 0.8819 | +0x12 `+0x12 add eax, 0xc [83 c0 0c]` → `+0x12 mov dword ptr [ebp - 8], eax [89 45 f8]` | alternate |
+| `0x7e5d1` | `tactics_do_push` | [space/tactics_near.cpp](space/tactics_near.cpp) | 153/153 | 0.9592 | +0x35 `+0x32 cmp dword ptr [eax + 0x54], 9 [83 78 54 09]` → `+0x32 cmp dword ptr [eax + 0x54], 8 [83 78 54 08]` | alternate |
+| `0x7e66a` | `tactics_do_return` | [space/tactics_near.cpp](space/tactics_near.cpp) | 175/175 | 0.9344 | +0x9d `+0x9c mov edx, dword ptr [eax + 4] [8b 50 04]` → `+0x9c mov eax, dword ptr [eax + 4] [8b 40 04]` | alternate |
+| `0x7e85f` | `tactics_do_speed` | [space/tactics_near.cpp](space/tactics_near.cpp) | 444/476 | 0.7591 | +0xc `+0xc mov dword ptr [ebp - 4], 0 [c7 45 fc 00 00 00 00]` → `+0xc cmp dword ptr [0], 0 [83 3d 00 00 00 00 00]` | alternate |
+| `0x7ea1b` | `tactics_do_position` | [space/tactics_near.cpp](space/tactics_near.cpp) | 596/564 | 0.7089 | +0x8 `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` → `+0x6 sub esp, 0x38 [81 ec 38 00 00 00]` | alternate |
+| `0x7ec6f` | `tactics_do_waypoint` | [space/tactics_near.cpp](space/tactics_near.cpp) | 695/659 | 0.7359 | +0x8 `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` → `+0x6 sub esp, 0x3c [81 ec 3c 00 00 00]` | alternate |
 | `0x7ef26` | `tactics_7ef26` | [space/tactics_near.cpp](space/tactics_near.cpp) | 160/161 | 0.8571 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` | alternate |
-| `0x7efc6` | `tactics_tactic_set_orientation` | [space/tactics_near.cpp](space/tactics_near.cpp) | 747/794 | 0.7149 | +0x8 `+0x6 sub esp, 0x38 [81 ec 38 00 00 00]` → `+0x6 sub esp, 0x48 [81 ec 48 00 00 00]` | alternate |
-| `0x7f2b1` | `tactics_tactic_set_system` | [space/tactics_near.cpp](space/tactics_near.cpp) | 546/518 | 0.6975 | +0x8 `+0x6 sub esp, 0x110 [81 ec 10 01 00 00]` → `+0x6 sub esp, 0x208 [81 ec 08 02 00 00]` | alternate |
-| `0x7f53f` | `tactics_tactic_acquire` | [space/tactics_near.cpp](space/tactics_near.cpp) | 148/142 | 0.8367 | +0x2f `+0x2f jmp 0x37 [eb 06]` → `+0x2f mov eax, dword ptr [0] [a1 00 00 00 00]` | alternate |
-| `0x7f653` | `tactics_tactic_fire` | [space/tactics_near.cpp](space/tactics_near.cpp) | 185/149 | 0.7719 | +0x45 `+0x44 jne 0x67 [75 21]` → `+0x44 jne 0x51 [75 0b]` | alternate |
+| `0x7efc6` | `tactics_do_orientation` | [space/tactics_near.cpp](space/tactics_near.cpp) | 747/794 | 0.7149 | +0x8 `+0x6 sub esp, 0x38 [81 ec 38 00 00 00]` → `+0x6 sub esp, 0x48 [81 ec 48 00 00 00]` | alternate |
+| `0x7f2b1` | `tactics_do_system` | [space/tactics_near.cpp](space/tactics_near.cpp) | 546/518 | 0.6975 | +0x8 `+0x6 sub esp, 0x110 [81 ec 10 01 00 00]` → `+0x6 sub esp, 0x208 [81 ec 08 02 00 00]` | alternate |
+| `0x7f53f` | `tactics_do_acquire` | [space/tactics_near.cpp](space/tactics_near.cpp) | 148/142 | 0.8367 | +0x2f `+0x2f jmp 0x37 [eb 06]` → `+0x2f mov eax, dword ptr [0] [a1 00 00 00 00]` | alternate |
+| `0x7f653` | `tactics_do_fire` | [space/tactics_near.cpp](space/tactics_near.cpp) | 185/149 | 0.7719 | +0x45 `+0x44 jne 0x67 [75 21]` → `+0x44 jne 0x51 [75 0b]` | alternate |
 | `0x7f70c` | `tactics_bad_tactic_branch` | [space/tactics_near.cpp](space/tactics_near.cpp) | 384/390 | 0.8583 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
-| `0x7f8a7` | `tactics_tactic_button` | [space/tactics_near.cpp](space/tactics_near.cpp) | 216/219 | 0.9252 | +0x42 `+0x42 add eax, 0xc [83 c0 0c]` → `+0x42 mov dword ptr [ebp - 8], eax [89 45 f8]` | alternate |
-| `0x7f9f5` | `tactics_tactic_engage` | [space/tactics_near.cpp](space/tactics_near.cpp) | 216/214 | 0.9929 | +0x15 `+0x13 je 0x96 [0f 84 7d 00 00 00]` → `+0x13 je 0x94 [0f 84 7b 00 00 00]` | alternate |
-| `0x7facd` | `tactics_tactic_branch` | [space/tactics_near.cpp](space/tactics_near.cpp) | 185/183 | 0.9120 | +0x12 `+0x12 add eax, 0xc [83 c0 0c]` → `+0x12 mov dword ptr [ebp - 4], eax [89 45 fc]` | alternate |
-| `0x7fb86` | `tactics_tactic_subroutine` | [space/tactics_near.cpp](space/tactics_near.cpp) | 163/161 | 0.9009 | +0x1e `+0x1e add eax, 0xc [83 c0 0c]` → `+0x1e mov dword ptr [ebp - 4], eax [89 45 fc]` | alternate |
-| `0x7fc29` | `tactics_tactic_when_fired` | [space/tactics_near.cpp](space/tactics_near.cpp) | 88/72 | 0.8070 | +0x2d `+0x2c je 0x37 [74 09]` → `+0x2c je 0x34 [74 06]` | alternate |
+| `0x7f8a7` | `tactics_do_button` | [space/tactics_near.cpp](space/tactics_near.cpp) | 216/219 | 0.9252 | +0x42 `+0x42 add eax, 0xc [83 c0 0c]` → `+0x42 mov dword ptr [ebp - 8], eax [89 45 f8]` | alternate |
+| `0x7f9f5` | `tactics_do_engage` | [space/tactics_near.cpp](space/tactics_near.cpp) | 216/214 | 0.9929 | +0x15 `+0x13 je 0x96 [0f 84 7d 00 00 00]` → `+0x13 je 0x94 [0f 84 7b 00 00 00]` | alternate |
+| `0x7facd` | `tactics_do_goto` | [space/tactics_near.cpp](space/tactics_near.cpp) | 185/183 | 0.9120 | +0x12 `+0x12 add eax, 0xc [83 c0 0c]` → `+0x12 mov dword ptr [ebp - 4], eax [89 45 fc]` | alternate |
+| `0x7fb86` | `tactics_do_gosub` | [space/tactics_near.cpp](space/tactics_near.cpp) | 163/161 | 0.9009 | +0x1e `+0x1e add eax, 0xc [83 c0 0c]` → `+0x1e mov dword ptr [ebp - 4], eax [89 45 fc]` | alternate |
+| `0x7fc29` | `tactics_when_fired_upon` | [space/tactics_near.cpp](space/tactics_near.cpp) | 88/72 | 0.8070 | +0x2d `+0x2c je 0x37 [74 09]` → `+0x2c je 0x34 [74 06]` | alternate |
 | `0x7fc81` | `tactics_7fc81` | [space/tactics_near.cpp](space/tactics_near.cpp) | 40/44 | 0.7895 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
-| `0x7fca9` | `tactics_tactic_when_story` | [space/tactics_near.cpp](space/tactics_near.cpp) | 49/53 | 0.8095 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
-| `0x7fcda` | `tactics_tactic_when_system` | [space/tactics_near.cpp](space/tactics_near.cpp) | 706/723 | 0.5536 | +0x8 `+0x6 sub esp, 0x12c [81 ec 2c 01 00 00]` → `+0x6 sub esp, 0x224 [81 ec 24 02 00 00]` | alternate |
-| `0x7ff9c` | `space_tactic_when_position` | [space/space_near.cpp](space/space_near.cpp) | 772/2189 | 0.3166 | +0x8 `+0x6 sub esp, 0x44 [81 ec 44 00 00 00]` → `+0x6 sub esp, 0x110 [81 ec 10 01 00 00]` | alternate |
-| `0x802a0` | `space_tactic_when_way` | [space/space_near.cpp](space/space_near.cpp) | 1120/1093 | 0.5950 | +0x8 `+0x6 sub esp, 0x70 [81 ec 70 00 00 00]` → `+0x6 sub esp, 0x6c [81 ec 6c 00 00 00]` | alternate |
+| `0x7fca9` | `tactics_when_story` | [space/tactics_near.cpp](space/tactics_near.cpp) | 49/53 | 0.8095 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
+| `0x7fcda` | `tactics_when_system` | [space/tactics_near.cpp](space/tactics_near.cpp) | 706/723 | 0.5536 | +0x8 `+0x6 sub esp, 0x12c [81 ec 2c 01 00 00]` → `+0x6 sub esp, 0x224 [81 ec 24 02 00 00]` | alternate |
+| `0x7ff9c` | `tactics_when_position` | [space/space_near.cpp](space/space_near.cpp) | 772/2189 | 0.3166 | +0x8 `+0x6 sub esp, 0x44 [81 ec 44 00 00 00]` → `+0x6 sub esp, 0x110 [81 ec 10 01 00 00]` | alternate |
+| `0x802a0` | `tactics_when_waypoint` | [space/space_near.cpp](space/space_near.cpp) | 1120/1093 | 0.5950 | +0x8 `+0x6 sub esp, 0x70 [81 ec 70 00 00 00]` → `+0x6 sub esp, 0x6c [81 ec 6c 00 00 00]` | alternate |
 | `0x80700` | `space_80700` | [space/space_near.cpp](space/space_near.cpp) | 672/734 | 0.6318 | +0x8 `+0x6 sub esp, 0x40 [81 ec 40 00 00 00]` → `+0x6 sub esp, 0x78 [81 ec 78 00 00 00]` | alternate |
 | `0x809a0` | `space_809a0` | [space/space_near.cpp](space/space_near.cpp) | 49/53 | 0.8095 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
-| `0x809d1` | `space_tactic_when_speed` | [space/space_near.cpp](space/space_near.cpp) | 531/1724 | 0.2939 | +0x8 `+0x6 sub esp, 0x30 [81 ec 30 00 00 00]` → `+0x6 sub esp, 0xd0 [81 ec d0 00 00 00]` | alternate |
-| `0x80be4` | `space_tactic_proximity` | [space/space_near.cpp](space/space_near.cpp) | 472/1708 | 0.2226 | +0x8 `+0x6 sub esp, 0x2c [81 ec 2c 00 00 00]` → `+0x6 sub esp, 0xd0 [81 ec d0 00 00 00]` | alternate |
-| `0x80dbc` | `space_tactic_when_delta` | [space/space_near.cpp](space/space_near.cpp) | 123/141 | 0.8222 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
-| `0x80e90` | `space_80e90` | [space/space_near.cpp](space/space_near.cpp) | 747/681 | 0.8184 | +0x8 `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` → `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` | alternate |
-| `0x8117b` | `space_error_couldn_t` | [space/space_near.cpp](space/space_near.cpp) | 299/287 | 0.9333 | +0xd `+0xc push 0x16d [68 6d 01 00 00]` → `+0xc push 0xfb063 [68 63 b0 0f 00]` | alternate |
-| `0x812a6` | `space_space_structure_seems` | [space/space_near.cpp](space/space_near.cpp) | 196/198 | 0.9123 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
-| `0x8136a` | `space_space_combat_reduced` | [space/space_near.cpp](space/space_near.cpp) | 770/794 | 0.9129 | +0x8 `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` → `+0x6 sub esp, 0x38 [81 ec 38 00 00 00]` | alternate |
-| `0x8166c` | `space_initialization_failed_program` | [space/space_near.cpp](space/space_near.cpp) | 1093/1088 | 0.9514 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
-| `0x81f3e` | `space_bad_file_load` | [space/space_near.cpp](space/space_near.cpp) | 1894/1883 | 0.9721 | +0x115 `+0x113 jne 0x4ba [0f 85 a1 03 00 00]` → `+0x113 jne 0x4c2 [0f 85 a9 03 00 00]` | alternate |
+| `0x809d1` | `tactics_when_speed` | [space/space_near.cpp](space/space_near.cpp) | 531/1724 | 0.2939 | +0x8 `+0x6 sub esp, 0x30 [81 ec 30 00 00 00]` → `+0x6 sub esp, 0xd0 [81 ec d0 00 00 00]` | alternate |
+| `0x80be4` | `tactics_when_proximity` | [space/space_near.cpp](space/space_near.cpp) | 472/1708 | 0.2226 | +0x8 `+0x6 sub esp, 0x2c [81 ec 2c 00 00 00]` → `+0x6 sub esp, 0xd0 [81 ec d0 00 00 00]` | alternate |
+| `0x80dbc` | `tactics_when_delay` | [space/space_near.cpp](space/space_near.cpp) | 123/141 | 0.8222 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
+| `0x80e90` | `space_run_combat` | [space/space_near.cpp](space/space_near.cpp) | 747/681 | 0.8184 | +0x8 `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` → `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` | alternate |
+| `0x8117b` | `space_environment_create` | [space/space_near.cpp](space/space_near.cpp) | 299/287 | 0.9333 | +0xd `+0xc push 0x16d [68 6d 01 00 00]` → `+0xc push 0xfb063 [68 63 b0 0f 00]` | alternate |
+| `0x812a6` | `space_environment_destroy` | [space/space_near.cpp](space/space_near.cpp) | 196/198 | 0.9123 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
+| `0x8136a` | `space_combat_close` | [space/space_near.cpp](space/space_near.cpp) | 770/794 | 0.9129 | +0x8 `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` → `+0x6 sub esp, 0x38 [81 ec 38 00 00 00]` | alternate |
+| `0x8166c` | `space_combat_open` | [space/space_near.cpp](space/space_near.cpp) | 1093/1088 | 0.9514 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
+| `0x81f3e` | `space_load_block` | [space/space_near.cpp](space/space_near.cpp) | 1894/1883 | 0.9721 | +0x115 `+0x113 jne 0x4ba [0f 85 a1 03 00 00]` → `+0x113 jne 0x4c2 [0f 85 a9 03 00 00]` | alternate |
 | `0x826a4` | `space_826a4` | [space/space_near.cpp](space/space_near.cpp) | 91/89 | 0.7742 | +0x20 `+0x1f jge 0x4d [7d 2c]` → `+0x1f jge 0x4b [7d 2a]` | alternate |
 | `0x826ff` | `space_826ff` | [space/space_near.cpp](space/space_near.cpp) | 91/89 | 0.7742 | +0x20 `+0x1f jge 0x4d [7d 2c]` → `+0x1f jge 0x4b [7d 2a]` | alternate |
-| `0x827c4` | `spcutil_827c4` | [space/spcutil_near.cpp](space/spcutil_near.cpp) | 1245/1159 | 0.7484 | +0x8 `+0x6 sub esp, 0x30 [81 ec 30 00 00 00]` → `+0x6 sub esp, 0x38 [81 ec 38 00 00 00]` | alternate |
-| `0x82ca1` | `spcutil_82ca1` | [space/spcutil_near.cpp](space/spcutil_near.cpp) | 390/366 | 0.8995 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
-| `0x82e27` | `spcutil_82e27` | [space/spcutil_near.cpp](space/spcutil_near.cpp) | 1368/1324 | 0.7850 | +0x8 `+0x6 sub esp, 0x24 [81 ec 24 00 00 00]` → `+0x6 sub esp, 0x2c [81 ec 2c 00 00 00]` | alternate |
+| `0x827c4` | `spcutil_combat_loop` | [space/spcutil_near.cpp](space/spcutil_near.cpp) | 1245/1159 | 0.7484 | +0x8 `+0x6 sub esp, 0x30 [81 ec 30 00 00 00]` → `+0x6 sub esp, 0x38 [81 ec 38 00 00 00]` | alternate |
+| `0x82ca1` | `spcutil_combat_step` | [space/spcutil_near.cpp](space/spcutil_near.cpp) | 390/366 | 0.8995 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
+| `0x82e27` | `spcutil_handle_input` | [space/spcutil_near.cpp](space/spcutil_near.cpp) | 1368/1324 | 0.7850 | +0x8 `+0x6 sub esp, 0x24 [81 ec 24 00 00 00]` → `+0x6 sub esp, 0x2c [81 ec 2c 00 00 00]` | alternate |
 | `0x83436` | `spcutil_83436` | [space/spcutil_near.cpp](space/spcutil_near.cpp) | 6304/6279 | 0.8847 | +0x8 `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` → `+0x6 sub esp, 0x24 [81 ec 24 00 00 00]` | alternate |
-| `0x84cd6` | `spcutil_84cd6` | [space/spcutil_near.cpp](space/spcutil_near.cpp) | 359/343 | 0.7814 | +0x14 `+0x13 je 0x4f [74 3a]` → `+0x13 je 0x47 [74 32]` | alternate |
-| `0x84e3d` | `spcutil_84e3d` | [space/spcutil_near.cpp](space/spcutil_near.cpp) | 136/130 | 0.8000 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
-| `0x84ec5` | `spcutil_84ec5` | [space/spcutil_near.cpp](space/spcutil_near.cpp) | 215/212 | 0.9796 | +0x8e `+0x8e mov dword ptr [0], 0x3abf [c7 05 00 00 00 00 bf 3a 00 00]` → `+0x8e mov byte ptr [0], 0xbf [c6 05 00 00 00 00 bf]` | alternate |
-| `0x84f9c` | `spcutil_84f9c` | [space/spcutil_near.cpp](space/spcutil_near.cpp) | 187/185 | 0.7937 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
+| `0x84cd6` | `spcutil_load_bitmaps` | [space/spcutil_near.cpp](space/spcutil_near.cpp) | 359/343 | 0.7814 | +0x14 `+0x13 je 0x4f [74 3a]` → `+0x13 je 0x47 [74 32]` | alternate |
+| `0x84e3d` | `spcutil_free_bitmaps` | [space/spcutil_near.cpp](space/spcutil_near.cpp) | 136/130 | 0.8000 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
+| `0x84ec5` | `spcutil_setup_screen` | [space/spcutil_near.cpp](space/spcutil_near.cpp) | 215/212 | 0.9796 | +0x8e `+0x8e mov dword ptr [0], 0x3abf [c7 05 00 00 00 00 bf 3a 00 00]` → `+0x8e mov byte ptr [0], 0xbf [c6 05 00 00 00 00 bf]` | alternate |
+| `0x84f9c` | `spcutil_ship_at_mouse` | [space/spcutil_near.cpp](space/spcutil_near.cpp) | 187/185 | 0.7937 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
 | `0x853ab` | `weapons_853ab` | [space/weapons_near.cpp](space/weapons_near.cpp) | 625/838 | 0.5078 | +0x8 `+0x6 sub esp, 0x50 [81 ec 50 00 00 00]` → `+0x6 sub esp, 0x70 [81 ec 70 00 00 00]` | alternate |
-| `0x8561c` | `weapons_8561c` | [space/weapons_near.cpp](space/weapons_near.cpp) | 650/651 | 0.9744 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
+| `0x8561c` | `weapons_draw_star` | [space/weapons_near.cpp](space/weapons_near.cpp) | 650/651 | 0.9744 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
 | `0x858a6` | `weapons_858a6` | [space/weapons_near.cpp](space/weapons_near.cpp) | 172/198 | 0.8281 | +0xc `+0xc lea edi, [ebp - 0xc] [8d 7d f4]` → `+0xc mov eax, dword ptr [0] [a1 00 00 00 00]` | alternate |
 | `0x85952` | `weapons_85952` | [space/weapons_near.cpp](space/weapons_near.cpp) | 287/332 | 0.5818 | +0x8 `+0x6 sub esp, 0x34 [81 ec 34 00 00 00]` → `+0x6 sub esp, 0x44 [81 ec 44 00 00 00]` | alternate |
-| `0x85b38` | `weapons_torpedo_billboard_load` | [space/weapons_near.cpp](space/weapons_near.cpp) | 548/531 | 0.8889 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` | alternate |
-| `0x85e1a` | `weapons_target_cloaked_no` | [space/weapons_near.cpp](space/weapons_near.cpp) | 2772/3303 | 0.7872 | +0x8 `+0x6 sub esp, 0x8c [81 ec 8c 00 00 00]` → `+0x6 sub esp, 0xc0 [81 ec c0 00 00 00]` | alternate |
-| `0x868ee` | `weapons_868ee` | [space/weapons_near.cpp](space/weapons_near.cpp) | 1383/1388 | 0.8390 | +0x8 `+0x6 sub esp, 0x4c [81 ec 4c 00 00 00]` → `+0x6 sub esp, 0x44 [81 ec 44 00 00 00]` | alternate |
+| `0x85b38` | `weapons_load_torpedo` | [space/weapons_near.cpp](space/weapons_near.cpp) | 548/531 | 0.8889 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` | alternate |
+| `0x85e1a` | `weapons_fire_torpedo` | [space/weapons_near.cpp](space/weapons_near.cpp) | 2772/3303 | 0.7872 | +0x8 `+0x6 sub esp, 0x8c [81 ec 8c 00 00 00]` → `+0x6 sub esp, 0xc0 [81 ec c0 00 00 00]` | alternate |
+| `0x868ee` | `weapons_torpedoes_update` | [space/weapons_near.cpp](space/weapons_near.cpp) | 1383/1388 | 0.8390 | +0x8 `+0x6 sub esp, 0x4c [81 ec 4c 00 00 00]` → `+0x6 sub esp, 0x44 [81 ec 44 00 00 00]` | alternate |
 | `0x86e55` | `weapons_86e55` | [space/weapons_near.cpp](space/weapons_near.cpp) | 138/146 | 0.8913 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` | alternate |
 | `0x86edf` | `weapons_86edf` | [space/weapons_near.cpp](space/weapons_near.cpp) | 90/87 | 0.9231 | +0x3b `+0x3b mov edx, dword ptr [ebp + 0x14] [8b 55 14]` → `+0x3b add eax, dword ptr [ebp + 0x14] [03 45 14]` | alternate |
 | `0x86f39` | `weapons_86f39` | [space/weapons_near.cpp](space/weapons_near.cpp) | 115/107 | 0.7027 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
@@ -1330,101 +1330,101 @@ The static call/global comparison using [semantic_check.py](../tools/src/semanti
 | `0x87290` | `weapons_87290` | [space/weapons_near.cpp](space/weapons_near.cpp) | 90/90 | 0.7826 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
 | `0x872ea` | `weapons_872ea` | [space/weapons_near.cpp](space/weapons_near.cpp) | 138/130 | 0.9425 | +0x62 `+0x61 jge 0x83 [7d 20]` → `+0x61 jge 0x7b [7d 18]` | alternate |
 | `0x87374` | `weapons_87374` | [space/weapons_near.cpp](space/weapons_near.cpp) | 201/198 | 0.7669 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
-| `0x8743d` | `weapons_engaging_auto_defenses` | [space/weapons_near.cpp](space/weapons_near.cpp) | 1743/1868 | 0.7849 | +0x8 `+0x6 sub esp, 0x5c [81 ec 5c 00 00 00]` → `+0x6 sub esp, 0x7c [81 ec 7c 00 00 00]` | alternate |
+| `0x8743d` | `weapons_fire_phasers` | [space/weapons_near.cpp](space/weapons_near.cpp) | 1743/1868 | 0.7849 | +0x8 `+0x6 sub esp, 0x5c [81 ec 5c 00 00 00]` → `+0x6 sub esp, 0x7c [81 ec 7c 00 00 00]` | alternate |
 | `0x87b0c` | `weapons_87b0c` | [space/weapons_near.cpp](space/weapons_near.cpp) | 955/961 | 0.8083 | +0x8 `+0x6 sub esp, 0x20 [81 ec 20 00 00 00]` → `+0x6 sub esp, 0x24 [81 ec 24 00 00 00]` | alternate |
 | `0x87ec7` | `weapons_87ec7` | [space/weapons_near.cpp](space/weapons_near.cpp) | 905/1015 | 0.5359 | +0x8 `+0x6 sub esp, 0x44 [81 ec 44 00 00 00]` → `+0x6 sub esp, 0x58 [81 ec 58 00 00 00]` | alternate |
-| `0x882a1` | `weapons_could_load_phaser` | [space/weapons_near.cpp](space/weapons_near.cpp) | 1273/1164 | 0.7205 | +0x8 `+0x6 sub esp, 0x2c [81 ec 2c 00 00 00]` → `+0x6 sub esp, 0x34 [81 ec 34 00 00 00]` | alternate |
+| `0x882a1` | `weapons_load_phasers` | [space/weapons_near.cpp](space/weapons_near.cpp) | 1273/1164 | 0.7205 | +0x8 `+0x6 sub esp, 0x2c [81 ec 2c 00 00 00]` → `+0x6 sub esp, 0x34 [81 ec 34 00 00 00]` | alternate |
 | `0x888b2` | `weapons_888b2` | [space/weapons_near.cpp](space/weapons_near.cpp) | 103/101 | 0.7246 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` | alternate |
 | `0x88919` | `weapons_88919` | [space/weapons_near.cpp](space/weapons_near.cpp) | 473/478 | 0.6232 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x24 [81 ec 24 00 00 00]` | alternate |
 | `0x88af2` | `weapons_88af2` | [space/weapons_near.cpp](space/weapons_near.cpp) | 139/82 | 0.5067 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` | alternate |
 | `0x88b7d` | `weapons_88b7d` | [space/weapons_near.cpp](space/weapons_near.cpp) | 125/135 | 0.5000 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
 | `0x88bfa` | `texture_88bfa` | [space/texture_near.cpp](space/texture_near.cpp) | 407/74 | 0.2514 | +0x8 `+0x6 sub esp, 0x38 [81 ec 38 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
-| `0x88da0` | `texture_88da0` | [space/texture_near.cpp](space/texture_near.cpp) | 432/425 | 0.8201 | +0x49 `+0x47 mov dword ptr [ebp - 0xc], 0 [c7 45 f4 00 00 00 00]` → `+0x47 mov dword ptr [ebp - 0x28], 0 [c7 45 d8 00 00 00 00]` | alternate |
-| `0x88fa4` | `texture_88fa4` | [space/texture_near.cpp](space/texture_near.cpp) | 100/89 | 0.7945 | +0xc `+0xc mov dword ptr [ebp - 8], 0 [c7 45 f8 00 00 00 00]` → `+0xc mov eax, dword ptr [ebp + 0x14] [8b 45 14]` | alternate |
-| `0x89008` | `texture_89008` | [space/texture_near.cpp](space/texture_near.cpp) | 88/75 | 0.8060 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
-| `0x89060` | `texture_89060` | [space/texture_near.cpp](space/texture_near.cpp) | 79/66 | 0.7869 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
-| `0x890c0` | `texture_could_create_animtexture` | [space/texture_near.cpp](space/texture_near.cpp) | 444/419 | 0.8154 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
-| `0x8927c` | `texture_8927c` | [space/texture_near.cpp](space/texture_near.cpp) | 134/112 | 0.7333 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
-| `0x89302` | `texture_cannot_play_null` | [space/texture_near.cpp](space/texture_near.cpp) | 281/289 | 0.8923 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
-| `0x894b4` | `texture_894b4` | [space/texture_near.cpp](space/texture_near.cpp) | 167/188 | 0.8644 | +0x27 `+0x26 jae 0x6d [73 45]` → `+0x26 jae 0x82 [73 5a]` | alternate |
-| `0x895f9` | `texture_895f9` | [space/texture_near.cpp](space/texture_near.cpp) | 425/458 | 0.8052 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` | alternate |
+| `0x88da0` | `texture_load_file` | [space/texture_near.cpp](space/texture_near.cpp) | 432/425 | 0.8201 | +0x49 `+0x47 mov dword ptr [ebp - 0xc], 0 [c7 45 f4 00 00 00 00]` → `+0x47 mov dword ptr [ebp - 0x28], 0 [c7 45 d8 00 00 00 00]` | alternate |
+| `0x88fa4` | `texture_find_slot` | [space/texture_near.cpp](space/texture_near.cpp) | 100/89 | 0.7945 | +0xc `+0xc mov dword ptr [ebp - 8], 0 [c7 45 f8 00 00 00 00]` → `+0xc mov eax, dword ptr [ebp + 0x14] [8b 45 14]` | alternate |
+| `0x89008` | `texture_replace` | [space/texture_near.cpp](space/texture_near.cpp) | 88/75 | 0.8060 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
+| `0x89060` | `texture_assign` | [space/texture_near.cpp](space/texture_near.cpp) | 79/66 | 0.7869 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
+| `0x890c0` | `texture_anim_create` | [space/texture_near.cpp](space/texture_near.cpp) | 444/419 | 0.8154 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
+| `0x8927c` | `texture_bind_animation` | [space/texture_near.cpp](space/texture_near.cpp) | 134/112 | 0.7333 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
+| `0x89302` | `texture_anim_step` | [space/texture_near.cpp](space/texture_near.cpp) | 281/289 | 0.8923 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
+| `0x894b4` | `texture_grid_init` | [space/texture_near.cpp](space/texture_near.cpp) | 167/188 | 0.8644 | +0x27 `+0x26 jae 0x6d [73 45]` → `+0x26 jae 0x82 [73 5a]` | alternate |
+| `0x895f9` | `texture_grid_draw` | [space/texture_near.cpp](space/texture_near.cpp) | 425/458 | 0.8052 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` | alternate |
 | `0x897a2` | `texture_897a2` | [space/texture_near.cpp](space/texture_near.cpp) | 1193/1461 | 0.6132 | +0x8 `+0x6 sub esp, 0x2c [81 ec 2c 00 00 00]` → `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` | alternate |
 | `0x89c4b` | `texture_89c4b` | [space/texture_near.cpp](space/texture_near.cpp) | 682/761 | 0.4286 | +0x8 `+0x6 sub esp, 0x54 [81 ec 54 00 00 00]` → `+0x6 sub esp, 0x44 [81 ec 44 00 00 00]` | alternate |
-| `0x89ef5` | `texture_89ef5` | [space/texture_near.cpp](space/texture_near.cpp) | 1455/1456 | 0.9760 | +0x19 `+0x19 jle 0x2b [7e 10]` → `+0x19 ja 0x2e [77 13]` | alternate |
-| `0x8a4a4` | `texture_8a4a4` | [space/texture_near.cpp](space/texture_near.cpp) | 315/297 | 0.9724 | +0xc `+0xc mov eax, dword ptr [0] [a1 00 00 00 00]` → `+0xc mov dword ptr [ebp - 0xc], 0 [c7 45 f4 00 00 00 00]` | alternate |
+| `0x89ef5` | `texture_grid_plot_ships` | [space/texture_near.cpp](space/texture_near.cpp) | 1455/1456 | 0.9760 | +0x19 `+0x19 jle 0x2b [7e 10]` → `+0x19 ja 0x2e [77 13]` | alternate |
+| `0x8a4a4` | `texture_grid_erase_ships` | [space/texture_near.cpp](space/texture_near.cpp) | 315/297 | 0.9724 | +0xc `+0xc mov eax, dword ptr [0] [a1 00 00 00 00]` → `+0xc mov dword ptr [ebp - 0xc], 0 [c7 45 f4 00 00 00 00]` | alternate |
 | `0x8a5df` | `texture_8a5df` | [space/texture_near.cpp](space/texture_near.cpp) | 499/562 | 0.6403 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
 | `0x8a7d2` | `texture_8a7d2` | [space/texture_near.cpp](space/texture_near.cpp) | 499/562 | 0.6403 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
-| `0x8a9c5` | `texture_8a9c5` | [space/texture_near.cpp](space/texture_near.cpp) | 252/230 | 0.9104 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0 [81 ec 00 00 00 00]` | alternate |
-| `0x8aac1` | `texture_8aac1` | [space/texture_near.cpp](space/texture_near.cpp) | 430/352 | 0.5909 | +0x8 `+0x6 sub esp, 0x94 [81 ec 94 00 00 00]` → `+0x6 sub esp, 0x98 [81 ec 98 00 00 00]` | alternate |
-| `0x8ac6f` | `texture_8ac6f` | [space/texture_near.cpp](space/texture_near.cpp) | 104/88 | 0.8986 | +0x20 `+0x1f jmp 0x5e [eb 3d]` → `+0x1f jmp 0x48 [eb 27]` | alternate |
+| `0x8a9c5` | `texture_grid_erase_ship` | [space/texture_near.cpp](space/texture_near.cpp) | 252/230 | 0.9104 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0 [81 ec 00 00 00 00]` | alternate |
+| `0x8aac1` | `texture_ship_side_of_point` | [space/texture_near.cpp](space/texture_near.cpp) | 430/352 | 0.5909 | +0x8 `+0x6 sub esp, 0x94 [81 ec 94 00 00 00]` → `+0x6 sub esp, 0x98 [81 ec 98 00 00 00]` | alternate |
+| `0x8ac6f` | `texture_ship_is_cloaked` | [space/texture_near.cpp](space/texture_near.cpp) | 104/88 | 0.8986 | +0x20 `+0x1f jmp 0x5e [eb 3d]` → `+0x1f jmp 0x48 [eb 27]` | alternate |
 | `0x8acd7` | `texture_8acd7` | [space/texture_near.cpp](space/texture_near.cpp) | 1781/2180 | 0.6469 | +0x8 `+0x6 sub esp, 0x90 [81 ec 90 00 00 00]` → `+0x6 sub esp, 0x98 [81 ec 98 00 00 00]` | alternate |
 | `0x8b3cc` | `texture_8b3cc` | [space/texture_near.cpp](space/texture_near.cpp) | 603/652 | 0.4759 | +0x8 `+0x6 sub esp, 0x4c [81 ec 4c 00 00 00]` → `+0x6 sub esp, 0x74 [81 ec 74 00 00 00]` | alternate |
-| `0x8b634` | `texture_collision_imminent` | [space/texture_near.cpp](space/texture_near.cpp) | 1587/1427 | 0.6599 | +0x8 `+0x6 sub esp, 0x48 [81 ec 48 00 00 00]` → `+0x6 sub esp, 0x50 [81 ec 50 00 00 00]` | alternate |
+| `0x8b634` | `texture_avoid_collision` | [space/texture_near.cpp](space/texture_near.cpp) | 1587/1427 | 0.6599 | +0x8 `+0x6 sub esp, 0x48 [81 ec 48 00 00 00]` → `+0x6 sub esp, 0x50 [81 ec 50 00 00 00]` | alternate |
 | `0x8bc67` | `texture_8bc67` | [space/texture_near.cpp](space/texture_near.cpp) | 1950/2507 | 0.4882 | +0x8 `+0x6 sub esp, 0xac [81 ec ac 00 00 00]` → `+0x6 sub esp, 0xc0 [81 ec c0 00 00 00]` | alternate |
-| `0x8c405` | `texture_8c405` | [space/texture_near.cpp](space/texture_near.cpp) | 86/87 | 0.7119 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0 [81 ec 00 00 00 00]` | alternate |
-| `0x8c4b1` | `texture_8c4b1` | [space/texture_near.cpp](space/texture_near.cpp) | 170/142 | 0.6481 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
-| `0x8c55b` | `texture_8c55b` | [space/texture_near.cpp](space/texture_near.cpp) | 785/795 | 0.7222 | +0x16 `+0x14 mov dword ptr [ebp - 0xc], eax [89 45 f4]` → `+0x14 mov dword ptr [ebp - 4], eax [89 45 fc]` | alternate |
+| `0x8c405` | `texture_sync_ship_model` | [space/texture_near.cpp](space/texture_near.cpp) | 86/87 | 0.7119 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0 [81 ec 00 00 00 00]` | alternate |
+| `0x8c4b1` | `texture_angles_to_point` | [space/texture_near.cpp](space/texture_near.cpp) | 170/142 | 0.6481 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
+| `0x8c55b` | `texture_turn_towards` | [space/texture_near.cpp](space/texture_near.cpp) | 785/795 | 0.7222 | +0x16 `+0x14 mov dword ptr [ebp - 0xc], eax [89 45 f4]` → `+0x14 mov dword ptr [ebp - 4], eax [89 45 fc]` | alternate |
 | `0x8c86c` | `space_flight_keys` | [space/texture_near.cpp](space/texture_near.cpp) | 4868/4291 | 0.6245 | +0x8 `+0x6 sub esp, 0xec [81 ec ec 00 00 00]` → `+0x6 sub esp, 0xa0 [81 ec a0 00 00 00]` | alternate |
-| `0x8dbbf` | `flight_8dbbf` | [space/flight_near.cpp](space/flight_near.cpp) | 246/258 | 0.5970 | +0x8 `+0x6 sub esp, 0x20 [81 ec 20 00 00 00]` → `+0x6 sub esp, 0x24 [81 ec 24 00 00 00]` | alternate |
-| `0x8dcb5` | `flight_8dcb5` | [space/flight_near.cpp](space/flight_near.cpp) | 207/223 | 0.4444 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
-| `0x8dd84` | `flight_8dd84` | [space/flight_near.cpp](space/flight_near.cpp) | 705/656 | 0.6040 | +0x8 `+0x6 sub esp, 0x38 [81 ec 38 00 00 00]` → `+0x6 sub esp, 0x34 [81 ec 34 00 00 00]` | alternate |
-| `0x8e045` | `flight_8e045` | [space/flight_near.cpp](space/flight_near.cpp) | 946/929 | 0.5798 | +0x8 `+0x6 sub esp, 0x60 [81 ec 60 00 00 00]` → `+0x6 sub esp, 0x40 [81 ec 40 00 00 00]` | alternate |
-| `0x8e3f7` | `flight_8e3f7` | [space/flight_near.cpp](space/flight_near.cpp) | 426/484 | 0.6620 | +0x8 `+0x6 sub esp, 0xc4 [81 ec c4 00 00 00]` → `+0x6 sub esp, 0xc8 [81 ec c8 00 00 00]` | alternate |
-| `0x8e5a1` | `flight_8e5a1` | [space/flight_near.cpp](space/flight_near.cpp) | 800/919 | 0.5250 | +0x8 `+0x6 sub esp, 0x64 [81 ec 64 00 00 00]` → `+0x6 sub esp, 0x78 [81 ec 78 00 00 00]` | alternate |
+| `0x8dbbf` | `flight_smooth_value` | [space/flight_near.cpp](space/flight_near.cpp) | 246/258 | 0.5970 | +0x8 `+0x6 sub esp, 0x20 [81 ec 20 00 00 00]` → `+0x6 sub esp, 0x24 [81 ec 24 00 00 00]` | alternate |
+| `0x8dcb5` | `flight_update_engine_draw` | [space/flight_near.cpp](space/flight_near.cpp) | 207/223 | 0.4444 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
+| `0x8dd84` | `flight_update_max_speed` | [space/flight_near.cpp](space/flight_near.cpp) | 705/656 | 0.6040 | +0x8 `+0x6 sub esp, 0x38 [81 ec 38 00 00 00]` → `+0x6 sub esp, 0x34 [81 ec 34 00 00 00]` | alternate |
+| `0x8e045` | `flight_smooth_controls` | [space/flight_near.cpp](space/flight_near.cpp) | 946/929 | 0.5798 | +0x8 `+0x6 sub esp, 0x60 [81 ec 60 00 00 00]` → `+0x6 sub esp, 0x40 [81 ec 40 00 00 00]` | alternate |
+| `0x8e3f7` | `flight_apply_rotation` | [space/flight_near.cpp](space/flight_near.cpp) | 426/484 | 0.6620 | +0x8 `+0x6 sub esp, 0xc4 [81 ec c4 00 00 00]` → `+0x6 sub esp, 0xc8 [81 ec c8 00 00 00]` | alternate |
+| `0x8e5a1` | `flight_ships_too_close` | [space/flight_near.cpp](space/flight_near.cpp) | 800/919 | 0.5250 | +0x8 `+0x6 sub esp, 0x64 [81 ec 64 00 00 00]` → `+0x6 sub esp, 0x78 [81 ec 78 00 00 00]` | alternate |
 | `0x8e8c1` | `flight_combined_reactor_output` | [space/flight_near.cpp](space/flight_near.cpp) | 1639/1749 | 0.6182 | +0x8 `+0x6 sub esp, 0xa0 [81 ec a0 00 00 00]` → `+0x6 sub esp, 0xb8 [81 ec b8 00 00 00]` | alternate |
-| `0x8ef28` | `camera_8ef28` | [space/camera_near.cpp](space/camera_near.cpp) | 716/728 | 0.7343 | +0x8 `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` → `+0x6 sub esp, 0x3c [81 ec 3c 00 00 00]` | alternate |
-| `0x8f210` | `camera_8f210` | [space/camera_near.cpp](space/camera_near.cpp) | 62/96 | 0.6984 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` | alternate |
-| `0x8f250` | `camera_out_memory` | [space/camera_near.cpp](space/camera_near.cpp) | 285/261 | 0.9000 | +0x1b `+0x1a push 0x134 [68 34 01 00 00]` → `+0x1a push 0xfc5a4 [68 a4 c5 0f 00]` | alternate |
-| `0x8f3d6` | `camera_8f3d6` | [space/camera_near.cpp](space/camera_near.cpp) | 134/140 | 0.9011 | +0x19 `+0x18 jmp 0x7f [eb 65]` → `+0x18 jmp 0x20 [eb 06]` | alternate |
-| `0x8f45c` | `camera_try_increasing_camera` | [space/camera_near.cpp](space/camera_near.cpp) | 401/351 | 0.8230 | +0x1c `+0x1c je 0x18a [0f 84 68 01 00 00]` → `+0x1c je 0x24 [74 06]` | alternate |
-| `0x8f692` | `camera_8f692` | [space/camera_near.cpp](space/camera_near.cpp) | 314/349 | 0.8148 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
-| `0x8f7cc` | `camera_8f7cc` | [space/camera_near.cpp](space/camera_near.cpp) | 162/162 | 0.7692 | +0x1b `+0x1b je 0x72 [74 55]` → `+0x1b jne 0x48 [75 2b]` | alternate |
-| `0x8f924` | `camera_8f924` | [space/camera_near.cpp](space/camera_near.cpp) | 288/340 | 0.7647 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
+| `0x8ef28` | `camera_try_warp_out` | [space/camera_near.cpp](space/camera_near.cpp) | 716/728 | 0.7343 | +0x8 `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` → `+0x6 sub esp, 0x3c [81 ec 3c 00 00 00]` | alternate |
+| `0x8f210` | `camera_within_distance` | [space/camera_near.cpp](space/camera_near.cpp) | 62/96 | 0.6984 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` | alternate |
+| `0x8f250` | `camera_create` | [space/camera_near.cpp](space/camera_near.cpp) | 285/261 | 0.9000 | +0x1b `+0x1a push 0x134 [68 34 01 00 00]` → `+0x1a push 0xfc5a4 [68 a4 c5 0f 00]` | alternate |
+| `0x8f3d6` | `camera_cut_to` | [space/camera_near.cpp](space/camera_near.cpp) | 134/140 | 0.9011 | +0x19 `+0x18 jmp 0x7f [eb 65]` → `+0x18 jmp 0x20 [eb 06]` | alternate |
+| `0x8f45c` | `camera_request` | [space/camera_near.cpp](space/camera_near.cpp) | 401/351 | 0.8230 | +0x1c `+0x1c je 0x18a [0f 84 68 01 00 00]` → `+0x1c je 0x24 [74 06]` | alternate |
+| `0x8f692` | `camera_pick_from_stack` | [space/camera_near.cpp](space/camera_near.cpp) | 314/349 | 0.8148 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
+| `0x8f7cc` | `camera_update` | [space/camera_near.cpp](space/camera_near.cpp) | 162/162 | 0.7692 | +0x1b `+0x1b je 0x72 [74 55]` → `+0x1b jne 0x48 [75 2b]` | alternate |
+| `0x8f924` | `camera_auto_cycle` | [space/camera_near.cpp](space/camera_near.cpp) | 288/340 | 0.7647 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
 | `0x8fa44` | `camera_ship_in_range` | [space/camera_near.cpp](space/camera_near.cpp) | 180/170 | 0.6000 | +0x8 `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` → `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` | alternate |
-| `0x8faf8` | `camera_8faf8` | [space/camera_near.cpp](space/camera_near.cpp) | 154/164 | 0.9423 | +0x18 `+0x18 je 0x93 [74 79]` → `+0x18 je 0x9d [0f 84 7f 00 00 00]` | alternate |
-| `0x8fb92` | `camera_8fb92` | [space/camera_near.cpp](space/camera_near.cpp) | 152/150 | 0.8837 | +0x17 `+0x17 test eax, eax [85 c0]` → `+0x17 cmp eax, 1 [83 f8 01]` | alternate |
-| `0x8fc2a` | `camera_8fc2a` | [space/camera_near.cpp](space/camera_near.cpp) | 35/30 | 0.9286 | +0xf `+0xf mov dword ptr [0], eax [a3 00 00 00 00]` → `+0xf and eax, 0x3fff [25 ff 3f 00 00]` | alternate |
-| `0x8fc4d` | `camera_8fc4d` | [space/camera_near.cpp](space/camera_near.cpp) | 439/441 | 0.8689 | +0x9b `+0x9b fld dword ptr [ebp - 0x14] [d9 45 ec]` → `+0x9b fld qword ptr [0] [dd 05 00 00 00 00]` | alternate |
-| `0x8fe04` | `camera_8fe04` | [space/camera_near.cpp](space/camera_near.cpp) | 113/114 | 0.8451 | +0x51 `+0x4f sub esp, 4 [83 ec 04]` → `+0x4f sub esp, 8 [83 ec 08]` | alternate |
-| `0x8fe75` | `camera_8fe75` | [space/camera_near.cpp](space/camera_near.cpp) | 124/132 | 0.8205 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` | alternate |
-| `0x8fef1` | `camera_8fef1` | [space/camera_near.cpp](space/camera_near.cpp) | 111/118 | 0.7887 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
-| `0x8ff60` | `camera_8ff60` | [space/camera_near.cpp](space/camera_near.cpp) | 123/123 | 0.7632 | +0x41 `+0x41 fld dword ptr [0] [d9 05 00 00 00 00]` → `+0x41 push 0 [6a 00]` | alternate |
-| `0x8ffdb` | `camera_8ffdb` | [space/camera_near.cpp](space/camera_near.cpp) | 126/123 | 0.7632 | +0x41 `+0x41 fld dword ptr [0] [d9 05 00 00 00 00]` → `+0x41 push 1 [6a 01]` | alternate |
-| `0x90059` | `camera_90059` | [space/camera_near.cpp](space/camera_near.cpp) | 120/120 | 0.7632 | +0x41 `+0x41 fld dword ptr [0] [d9 05 00 00 00 00]` → `+0x41 push 0 [6a 00]` | alternate |
-| `0x900d1` | `camera_900d1` | [space/camera_near.cpp](space/camera_near.cpp) | 123/123 | 0.7632 | +0x41 `+0x41 fld dword ptr [0] [d9 05 00 00 00 00]` → `+0x41 push 0 [6a 00]` | alternate |
-| `0x9014c` | `camera_9014c` | [space/camera_near.cpp](space/camera_near.cpp) | 466/464 | 0.8881 | +0xc `+0xc and dword ptr [ebp + 0x18], 0x3fff [81 65 18 ff 3f 00 00]` → `+0xc call 0x11 [e8 00 00 00 00]` | alternate |
-| `0x9031e` | `camera_9031e` | [space/camera_near.cpp](space/camera_near.cpp) | 537/532 | 0.8167 | +0x8 `+0x6 sub esp, 0xb4 [81 ec b4 00 00 00]` → `+0x6 sub esp, 0xb8 [81 ec b8 00 00 00]` | alternate |
-| `0x90537` | `camera_90537` | [space/camera_near.cpp](space/camera_near.cpp) | 363/369 | 0.9000 | +0x8 `+0x6 sub esp, 0x38 [81 ec 38 00 00 00]` → `+0x6 sub esp, 0x3c [81 ec 3c 00 00 00]` | alternate |
-| `0x907ae` | `camera_907ae` | [space/camera_near.cpp](space/camera_near.cpp) | 722/756 | 0.8219 | +0x8 `+0x6 sub esp, 0x30 [81 ec 30 00 00 00]` → `+0x6 sub esp, 0x38 [81 ec 38 00 00 00]` | alternate |
-| `0x90a80` | `camera_90a80` | [space/camera_near.cpp](space/camera_near.cpp) | 231/247 | 0.8320 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x20 [81 ec 20 00 00 00]` | alternate |
-| `0x90b67` | `camera_90b67` | [space/camera_near.cpp](space/camera_near.cpp) | 228/250 | 0.7805 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x20 [81 ec 20 00 00 00]` | alternate |
-| `0x90c4b` | `camera_90c4b` | [space/camera_near.cpp](space/camera_near.cpp) | 76/83 | 0.7458 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
-| `0x90c97` | `camera_90c97` | [space/camera_near.cpp](space/camera_near.cpp) | 456/454 | 0.7863 | +0xc `+0xc and dword ptr [ebp + 0x18], 0x3fff [81 65 18 ff 3f 00 00]` → `+0xc lea eax, [ebp - 0x48] [8d 45 b8]` | alternate |
-| `0x90e5f` | `camera_90e5f` | [space/camera_near.cpp](space/camera_near.cpp) | 75/76 | 0.9091 | +0x3d `+0x3d mov byte ptr [ebp - 4], 0 [c6 45 fc 00]` → `+0x3d xor al, al [30 c0]` | alternate |
-| `0x90eaa` | `camera_90eaa` | [space/camera_near.cpp](space/camera_near.cpp) | 565/565 | 0.8081 | +0x19 `+0x17 mov dword ptr [ebp - 8], eax [89 45 f8]` → `+0x17 mov dword ptr [ebp - 0xc], eax [89 45 f4]` | alternate |
-| `0x910df` | `camera_910df` | [space/camera_near.cpp](space/camera_near.cpp) | 75/76 | 0.9091 | +0x3d `+0x3d mov byte ptr [ebp - 4], 0 [c6 45 fc 00]` → `+0x3d xor al, al [30 c0]` | alternate |
-| `0x9112a` | `camera_9112a` | [space/camera_near.cpp](space/camera_near.cpp) | 75/76 | 0.9091 | +0x3d `+0x3d mov byte ptr [ebp - 4], 0 [c6 45 fc 00]` → `+0x3d xor al, al [30 c0]` | alternate |
-| `0x91175` | `camera_91175` | [space/camera_near.cpp](space/camera_near.cpp) | 484/484 | 0.8421 | +0x8 `+0x6 sub esp, 0x2c [81 ec 2c 00 00 00]` → `+0x6 sub esp, 0x30 [81 ec 30 00 00 00]` | alternate |
-| `0x91368` | `camera_91368` | [space/camera_near.cpp](space/camera_near.cpp) | 1032/1017 | 0.9600 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
-| `0x91770` | `camera_91770` | [space/camera_near.cpp](space/camera_near.cpp) | 281/229 | 0.8608 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0 [81 ec 00 00 00 00]` | alternate |
+| `0x8faf8` | `camera_push_out_of_ship` | [space/camera_near.cpp](space/camera_near.cpp) | 154/164 | 0.9423 | +0x18 `+0x18 je 0x93 [74 79]` → `+0x18 je 0x9d [0f 84 7f 00 00 00]` | alternate |
+| `0x8fb92` | `camera_step_orbit` | [space/camera_near.cpp](space/camera_near.cpp) | 152/150 | 0.8837 | +0x17 `+0x17 test eax, eax [85 c0]` → `+0x17 cmp eax, 1 [83 f8 01]` | alternate |
+| `0x8fc2a` | `camera_set_orbit` | [space/camera_near.cpp](space/camera_near.cpp) | 35/30 | 0.9286 | +0xf `+0xf mov dword ptr [0], eax [a3 00 00 00 00]` → `+0xf and eax, 0x3fff [25 ff 3f 00 00]` | alternate |
+| `0x8fc4d` | `camera_aim_at_target` | [space/camera_near.cpp](space/camera_near.cpp) | 439/441 | 0.8689 | +0x9b `+0x9b fld dword ptr [ebp - 0x14] [d9 45 ec]` → `+0x9b fld qword ptr [0] [dd 05 00 00 00 00]` | alternate |
+| `0x8fe04` | `camera_mode_rear_chase` | [space/camera_near.cpp](space/camera_near.cpp) | 113/114 | 0.8451 | +0x51 `+0x4f sub esp, 4 [83 ec 04]` → `+0x4f sub esp, 8 [83 ec 08]` | alternate |
+| `0x8fe75` | `camera_mode_turret` | [space/camera_near.cpp](space/camera_near.cpp) | 124/132 | 0.8205 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` | alternate |
+| `0x8fef1` | `camera_mode_front` | [space/camera_near.cpp](space/camera_near.cpp) | 111/118 | 0.7887 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
+| `0x8ff60` | `camera_mode_port` | [space/camera_near.cpp](space/camera_near.cpp) | 123/123 | 0.7632 | +0x41 `+0x41 fld dword ptr [0] [d9 05 00 00 00 00]` → `+0x41 push 0 [6a 00]` | alternate |
+| `0x8ffdb` | `camera_mode_starboard` | [space/camera_near.cpp](space/camera_near.cpp) | 126/123 | 0.7632 | +0x41 `+0x41 fld dword ptr [0] [d9 05 00 00 00 00]` → `+0x41 push 1 [6a 01]` | alternate |
+| `0x90059` | `camera_mode_top` | [space/camera_near.cpp](space/camera_near.cpp) | 120/120 | 0.7632 | +0x41 `+0x41 fld dword ptr [0] [d9 05 00 00 00 00]` → `+0x41 push 0 [6a 00]` | alternate |
+| `0x900d1` | `camera_mode_bottom` | [space/camera_near.cpp](space/camera_near.cpp) | 123/123 | 0.7632 | +0x41 `+0x41 fld dword ptr [0] [d9 05 00 00 00 00]` → `+0x41 push 0 [6a 00]` | alternate |
+| `0x9014c` | `camera_place_vertical` | [space/camera_near.cpp](space/camera_near.cpp) | 466/464 | 0.8881 | +0xc `+0xc and dword ptr [ebp + 0x18], 0x3fff [81 65 18 ff 3f 00 00]` → `+0xc call 0x11 [e8 00 00 00 00]` | alternate |
+| `0x9031e` | `camera_place_behind_turret` | [space/camera_near.cpp](space/camera_near.cpp) | 537/532 | 0.8167 | +0x8 `+0x6 sub esp, 0xb4 [81 ec b4 00 00 00]` → `+0x6 sub esp, 0xb8 [81 ec b8 00 00 00]` | alternate |
+| `0x90537` | `camera_mode_torpedo` | [space/camera_near.cpp](space/camera_near.cpp) | 363/369 | 0.9000 | +0x8 `+0x6 sub esp, 0x38 [81 ec 38 00 00 00]` → `+0x6 sub esp, 0x3c [81 ec 3c 00 00 00]` | alternate |
+| `0x907ae` | `camera_mode_fly_in` | [space/camera_near.cpp](space/camera_near.cpp) | 722/756 | 0.8219 | +0x8 `+0x6 sub esp, 0x30 [81 ec 30 00 00 00]` → `+0x6 sub esp, 0x38 [81 ec 38 00 00 00]` | alternate |
+| `0x90a80` | `camera_mode_roll_orbit` | [space/camera_near.cpp](space/camera_near.cpp) | 231/247 | 0.8320 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x20 [81 ec 20 00 00 00]` | alternate |
+| `0x90b67` | `camera_mode_yaw_orbit` | [space/camera_near.cpp](space/camera_near.cpp) | 228/250 | 0.7805 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x20 [81 ec 20 00 00 00]` | alternate |
+| `0x90c4b` | `camera_mode_user_orbit` | [space/camera_near.cpp](space/camera_near.cpp) | 76/83 | 0.7458 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
+| `0x90c97` | `camera_place_horizontal` | [space/camera_near.cpp](space/camera_near.cpp) | 456/454 | 0.7863 | +0xc `+0xc and dword ptr [ebp + 0x18], 0x3fff [81 65 18 ff 3f 00 00]` → `+0xc lea eax, [ebp - 0x48] [8d 45 b8]` | alternate |
+| `0x90e5f` | `camera_mode_hold` | [space/camera_near.cpp](space/camera_near.cpp) | 75/76 | 0.9091 | +0x3d `+0x3d mov byte ptr [ebp - 4], 0 [c6 45 fc 00]` → `+0x3d xor al, al [30 c0]` | alternate |
+| `0x90eaa` | `camera_mode_over_shoulder` | [space/camera_near.cpp](space/camera_near.cpp) | 565/565 | 0.8081 | +0x19 `+0x17 mov dword ptr [ebp - 8], eax [89 45 f8]` → `+0x17 mov dword ptr [ebp - 0xc], eax [89 45 f4]` | alternate |
+| `0x910df` | `camera_mode_static_a` | [space/camera_near.cpp](space/camera_near.cpp) | 75/76 | 0.9091 | +0x3d `+0x3d mov byte ptr [ebp - 4], 0 [c6 45 fc 00]` → `+0x3d xor al, al [30 c0]` | alternate |
+| `0x9112a` | `camera_mode_static_b` | [space/camera_near.cpp](space/camera_near.cpp) | 75/76 | 0.9091 | +0x3d `+0x3d mov byte ptr [ebp - 4], 0 [c6 45 fc 00]` → `+0x3d xor al, al [30 c0]` | alternate |
+| `0x91175` | `camera_frame_all_ships` | [space/camera_near.cpp](space/camera_near.cpp) | 484/484 | 0.8421 | +0x8 `+0x6 sub esp, 0x2c [81 ec 2c 00 00 00]` → `+0x6 sub esp, 0x30 [81 ec 30 00 00 00]` | alternate |
+| `0x91368` | `camera_bind_scanner_ship` | [space/camera_near.cpp](space/camera_near.cpp) | 1032/1017 | 0.9600 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
+| `0x91770` | `camera_map_scanner_units` | [space/camera_near.cpp](space/camera_near.cpp) | 281/229 | 0.8608 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0 [81 ec 00 00 00 00]` | alternate |
 | `0x91889` | `camera_91889` | [space/camera_near.cpp](space/camera_near.cpp) | 542/542 | 0.6577 | +0x8 `+0x6 sub esp, 0x20 [81 ec 20 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
 | `0x91aa7` | `camera_91aa7` | [space/camera_near.cpp](space/camera_near.cpp) | 465/465 | 0.7464 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` | alternate |
 | `0x91cf7` | `camera_91cf7` | [space/camera_near.cpp](space/camera_near.cpp) | 452/380 | 0.7883 | +0x8 `+0x6 sub esp, 0x34 [81 ec 34 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
-| `0x91ebb` | `scanner_chodak_warship` | [space/scanner_near.cpp](space/scanner_near.cpp) | 2002/2240 | 0.7829 | +0x8 `+0x6 sub esp, 0x108 [81 ec 08 01 00 00]` → `+0x6 sub esp, 0x118 [81 ec 18 01 00 00]` | alternate |
-| `0x9268d` | `scanner_dorsal_fore` | [space/scanner_near.cpp](space/scanner_near.cpp) | 1217/1223 | 0.9614 | +0xdd `+0xdb je 0x311 [0f 84 30 02 00 00]` → `+0xdb je 0x30b [0f 84 2a 02 00 00]` | alternate |
-| `0x92b4e` | `scanner_92b4e` | [space/scanner_near.cpp](space/scanner_near.cpp) | 70/58 | 0.8261 | +0xd `+0xc push 0x3d6 [68 d6 03 00 00]` → `+0xc push 0xfc799 [68 99 c7 0f 00]` | alternate |
-| `0x92bc8` | `scanner_92bc8` | [space/scanner_near.cpp](space/scanner_near.cpp) | 183/197 | 0.8624 | +0x1d `+0x1d mov eax, 1 [b8 01 00 00 00]` → `+0x1d and cl, 0x1f [80 e1 1f]` | alternate |
+| `0x91ebb` | `scanner_draw_readout` | [space/scanner_near.cpp](space/scanner_near.cpp) | 2002/2240 | 0.7829 | +0x8 `+0x6 sub esp, 0x108 [81 ec 08 01 00 00]` → `+0x6 sub esp, 0x118 [81 ec 18 01 00 00]` | alternate |
+| `0x9268d` | `scanner_draw_shields` | [space/scanner_near.cpp](space/scanner_near.cpp) | 1217/1223 | 0.9614 | +0xdd `+0xdb je 0x311 [0f 84 30 02 00 00]` → `+0xdb je 0x30b [0f 84 2a 02 00 00]` | alternate |
+| `0x92b4e` | `scanner_messages_create` | [space/scanner_near.cpp](space/scanner_near.cpp) | 70/58 | 0.8261 | +0xd `+0xc push 0x3d6 [68 d6 03 00 00]` → `+0xc push 0xfc799 [68 99 c7 0f 00]` | alternate |
+| `0x92bc8` | `scanner_add_message` | [space/scanner_near.cpp](space/scanner_near.cpp) | 183/197 | 0.8624 | +0x1d `+0x1d mov eax, 1 [b8 01 00 00 00]` → `+0x1d and cl, 0x1f [80 e1 1f]` | alternate |
 | `0x92c7f` | `scanner_92c7f` | [space/scanner_near.cpp](space/scanner_near.cpp) | 33/35 | 0.7500 | +0xf `+0xf mov eax, 1 [b8 01 00 00 00]` → `+0xf and cl, 0x1f [80 e1 1f]` | alternate |
 | `0x92ca0` | `scanner_92ca0` | [space/scanner_near.cpp](space/scanner_near.cpp) | 35/37 | 0.7059 | +0xf `+0xf mov eax, 1 [b8 01 00 00 00]` → `+0xf and cl, 0x1f [80 e1 1f]` | alternate |
-| `0x92cc3` | `scanner_92cc3` | [space/scanner_near.cpp](space/scanner_near.cpp) | 509/532 | 0.9118 | +0x15 `+0x13 je 0x1f6 [0f 84 dd 01 00 00]` → `+0x13 je 0x20d [0f 84 f4 01 00 00]` | alternate |
-| `0x92fe9` | `scanner_92fe9` | [space/scanner_near.cpp](space/scanner_near.cpp) | 754/741 | 0.9904 | +0x1a `+0x1a mov dword ptr [ebp - 4], 0 [c7 45 fc 00 00 00 00]` → `+0x1a mov eax, dword ptr [0] [a1 00 00 00 00]` | alternate |
-| `0x932db` | `scanner_932db` | [space/scanner_near.cpp](space/scanner_near.cpp) | 242/269 | 0.8187 | +0x8 `+0x6 sub esp, 0x110 [81 ec 10 01 00 00]` → `+0x6 sub esp, 0x114 [81 ec 14 01 00 00]` | alternate |
+| `0x92cc3` | `scanner_draw_messages` | [space/scanner_near.cpp](space/scanner_near.cpp) | 509/532 | 0.9118 | +0x15 `+0x13 je 0x1f6 [0f 84 dd 01 00 00]` → `+0x13 je 0x20d [0f 84 f4 01 00 00]` | alternate |
+| `0x92fe9` | `scanner_show_target_side` | [space/scanner_near.cpp](space/scanner_near.cpp) | 754/741 | 0.9904 | +0x1a `+0x1a mov dword ptr [ebp - 4], 0 [c7 45 fc 00 00 00 00]` → `+0x1a mov eax, dword ptr [0] [a1 00 00 00 00]` | alternate |
+| `0x932db` | `scanner_queue_ship_texts` | [space/scanner_near.cpp](space/scanner_near.cpp) | 242/269 | 0.8187 | +0x8 `+0x6 sub esp, 0x110 [81 ec 10 01 00 00]` → `+0x6 sub esp, 0x114 [81 ec 14 01 00 00]` | alternate |
 | `0x933cd` | `scanner_933cd` | [space/scanner_near.cpp](space/scanner_near.cpp) | 351/355 | 0.5764 | +0x8 `+0x6 sub esp, 0x6c [81 ec 6c 00 00 00]` → `+0x6 sub esp, 0x64 [81 ec 64 00 00 00]` | alternate |
 | `0x93538` | `scanner_93538` | [space/scanner_near.cpp](space/scanner_near.cpp) | 184/184 | 0.8769 | +0x32 `+0x30 mov dword ptr [ebp - 8], 0 [c7 45 f8 00 00 00 00]` → `+0x30 mov dword ptr [ebp - 4], 0 [c7 45 fc 00 00 00 00]` | alternate |
 | `0x935f0` | `scanner_935f0` | [space/scanner_near.cpp](space/scanner_near.cpp) | 82/88 | 0.9375 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
 | `0x93a0d` | `geoload_93a0d` | [space/geoload_near.cpp](space/geoload_near.cpp) | 122/128 | 0.8718 | +0x8 `+0x6 sub esp, 0 [81 ec 00 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
 | `0x93ac8` | `geoload_looks_friendly` | [space/geoload_near.cpp](space/geoload_near.cpp) | 2865/3511 | 0.7168 | +0x8 `+0x6 sub esp, 0xbc [81 ec bc 00 00 00]` → `+0x6 sub esp, 0xd4 [81 ec d4 00 00 00]` | alternate |
-| `0x945f9` | `geoload_instance_skipped` | [space/geoload_near.cpp](space/geoload_near.cpp) | 1483/1461 | 0.8886 | +0x8 `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` → `+0x6 sub esp, 0x2c [81 ec 2c 00 00 00]` | alternate |
+| `0x945f9` | `geoload_remove_ship` | [space/geoload_near.cpp](space/geoload_near.cpp) | 1483/1461 | 0.8886 | +0x8 `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` → `+0x6 sub esp, 0x2c [81 ec 2c 00 00 00]` | alternate |
 | `0x94bc4` | `geoload_94bc4` | [space/geoload_near.cpp](space/geoload_near.cpp) | 109/109 | 0.8333 | +0xf `+0xf fld dword ptr [eax] [d9 00]` → `+0xf mov edx, dword ptr [eax] [8b 10]` | alternate |
 | `0x94c83` | `geoload_94c83` | [space/geoload_near.cpp](space/geoload_near.cpp) | 982/959 | 0.8084 | +0x8 `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` → `+0x6 sub esp, 0x2c [81 ec 2c 00 00 00]` | alternate |
 | `0x95059` | `geoload_95059` | [space/geoload_near.cpp](space/geoload_near.cpp) | 307/313 | 0.9294 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
@@ -1432,42 +1432,42 @@ The static call/global comparison using [semantic_check.py](../tools/src/semanti
 | `0x951c1` | `geoload_951c1` | [space/geoload_near.cpp](space/geoload_near.cpp) | 215/215 | 0.9841 | +0x52 `+0x51 mov edx, dword ptr [0] [8b 15 00 00 00 00]` → `+0x51 mov eax, dword ptr [ebp - 8] [8b 45 f8]` | alternate |
 | `0x95298` | `geoload_base_name` | [space/geoload_near.cpp](space/geoload_near.cpp) | 616/592 | 0.9492 | +0x3c `+0x3c inc dword ptr [0] [ff 05 00 00 00 00]` → `+0x3c inc byte ptr [0] [fe 05 00 00 00 00]` | alternate |
 | `0x95500` | `geoload_95500` | [space/geoload_near.cpp](space/geoload_near.cpp) | 149/149 | 0.9783 | +0x54 `+0x54 dec dword ptr [0] [ff 0d 00 00 00 00]` → `+0x54 dec byte ptr [0] [fe 0d 00 00 00 00]` | alternate |
-| `0x95595` | `geoload_combat_world_found` | [space/geoload_near.cpp](space/geoload_near.cpp) | 337/325 | 0.9556 | +0x2f `+0x2e push 0x4eb [68 eb 04 00 00]` → `+0x2e push 0xfce77 [68 77 ce 0f 00]` | alternate |
+| `0x95595` | `geoload_create_combat` | [space/geoload_near.cpp](space/geoload_near.cpp) | 337/325 | 0.9556 | +0x2f `+0x2e push 0x4eb [68 eb 04 00 00]` → `+0x2e push 0xfce77 [68 77 ce 0f 00]` | alternate |
 | `0x95753` | `geoload_screen_contains_multiple` | [space/geoload_near.cpp](space/geoload_near.cpp) | 2836/3407 | 0.7255 | +0x8 `+0x6 sub esp, 0x88 [81 ec 88 00 00 00]` → `+0x6 sub esp, 0xd0 [81 ec d0 00 00 00]` | alternate |
 | `0x96267` | `geoload_96267` | [space/geoload_near.cpp](space/geoload_near.cpp) | 131/127 | 0.9545 | +0x13 `+0x13 mov dword ptr [ebp - 4], 0 [c7 45 fc 00 00 00 00]` → `+0x13 jmp 0x1b [eb 06]` | alternate |
 | `0x962ea` | `geoload_962ea` | [space/geoload_near.cpp](space/geoload_near.cpp) | 288/373 | 0.6971 | +0x8 `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` → `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` | alternate |
 | `0x964d2` | `geoload_964d2` | [space/geoload_near.cpp](space/geoload_near.cpp) | 593/599 | 0.9888 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
 | `0x96723` | `geoload_tybak_bin` | [space/geoload_near.cpp](space/geoload_near.cpp) | 90/96 | 0.8125 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
-| `0x9677d` | `menu_9677d` | [space/menu_near.cpp](space/menu_near.cpp) | 463/469 | 0.8926 | +0x8 `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` → `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` | alternate |
-| `0x9694c` | `menu_9694c` | [space/menu_near.cpp](space/menu_near.cpp) | 807/776 | 0.6681 | +0x23 `+0x23 je 0x320 [0f 84 f7 02 00 00]` → `+0x23 je 0x2e [74 09]` | alternate |
-| `0x96d18` | `menu_96d18` | [space/menu_near.cpp](space/menu_near.cpp) | 101/88 | 0.7606 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
-| `0x96d7d` | `menu_96d7d` | [space/menu_near.cpp](space/menu_near.cpp) | 104/91 | 0.7671 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
-| `0x96de5` | `menu_96de5` | [space/menu_near.cpp](space/menu_near.cpp) | 137/118 | 0.8000 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
-| `0x96eea` | `menu_96eea` | [space/menu_near.cpp](space/menu_near.cpp) | 163/157 | 0.9000 | +0x35 `+0x34 jmp 0x9c [eb 66]` → `+0x34 jmp 0x96 [eb 60]` | alternate |
-| `0x96f8d` | `menu_96f8d` | [space/menu_near.cpp](space/menu_near.cpp) | 205/191 | 0.8921 | +0x1c `+0x1a je 0xc6 [0f 84 a6 00 00 00]` → `+0x1a je 0xb8 [0f 84 98 00 00 00]` | alternate |
-| `0x9705a` | `menu_9705a` | [space/menu_near.cpp](space/menu_near.cpp) | 123/124 | 0.8205 | +0xd `+0xc push 0x17a [68 7a 01 00 00]` → `+0xc push 0xfd33d [68 3d d3 0f 00]` | alternate |
-| `0x970d5` | `menu_970d5` | [space/menu_near.cpp](space/menu_near.cpp) | 213/209 | 0.9645 | +0x15 `+0x13 je 0xce [0f 84 b5 00 00 00]` → `+0x13 je 0xca [0f 84 b1 00 00 00]` | alternate |
-| `0x97260` | `menu_unknown_menu_item` | [space/menu_near.cpp](space/menu_near.cpp) | 741/724 | 0.7464 | +0x28 `+0x28 jmp 0x30 [eb 06]` → `+0x28 cmp dword ptr [ebp - 0x24], 6 [83 7d dc 06]` | alternate |
+| `0x9677d` | `menu_update_pickup` | [space/menu_near.cpp](space/menu_near.cpp) | 463/469 | 0.8926 | +0x8 `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` → `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` | alternate |
+| `0x9694c` | `menu_draw_target_arrow` | [space/menu_near.cpp](space/menu_near.cpp) | 807/776 | 0.6681 | +0x23 `+0x23 je 0x320 [0f 84 f7 02 00 00]` → `+0x23 je 0x2e [74 09]` | alternate |
+| `0x96d18` | `menu_find_heading` | [space/menu_near.cpp](space/menu_near.cpp) | 101/88 | 0.7606 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
+| `0x96d7d` | `menu_find_heading_by_id` | [space/menu_near.cpp](space/menu_near.cpp) | 104/91 | 0.7671 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
+| `0x96de5` | `menu_find_button` | [space/menu_near.cpp](space/menu_near.cpp) | 137/118 | 0.8000 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` | alternate |
+| `0x96eea` | `menu_add_button` | [space/menu_near.cpp](space/menu_near.cpp) | 163/157 | 0.9000 | +0x35 `+0x34 jmp 0x9c [eb 66]` → `+0x34 jmp 0x96 [eb 60]` | alternate |
+| `0x96f8d` | `menu_remove_button` | [space/menu_near.cpp](space/menu_near.cpp) | 205/191 | 0.8921 | +0x1c `+0x1a je 0xc6 [0f 84 a6 00 00 00]` → `+0x1a je 0xb8 [0f 84 98 00 00 00]` | alternate |
+| `0x9705a` | `menu_add_heading` | [space/menu_near.cpp](space/menu_near.cpp) | 123/124 | 0.8205 | +0xd `+0xc push 0x17a [68 7a 01 00 00]` → `+0xc push 0xfd33d [68 3d d3 0f 00]` | alternate |
+| `0x970d5` | `menu_remove_heading` | [space/menu_near.cpp](space/menu_near.cpp) | 213/209 | 0.9645 | +0x15 `+0x13 je 0xce [0f 84 b5 00 00 00]` → `+0x13 je 0xca [0f 84 b1 00 00 00]` | alternate |
+| `0x97260` | `menu_draw_list` | [space/menu_near.cpp](space/menu_near.cpp) | 741/724 | 0.7464 | +0x28 `+0x28 jmp 0x30 [eb 06]` → `+0x28 cmp dword ptr [ebp - 0x24], 6 [83 7d dc 06]` | alternate |
 | `0x97545` | `exit_engage_command` | [space/exit.cpp](space/exit.cpp) | 613/613 | 1.0000 | +0x20 `+0x1e jne 0x25e [0f 85 3a 02 00 00]` → `+0x1e jne 0x113 [0f 85 ef 00 00 00]` | alternate |
 | `0x977aa` | `exit_reset` | [space/exit.cpp](space/exit.cpp) | 301/301 | 0.9615 | +0x22 `+0x21 mov eax, dword ptr [ebp - 4] [8b 45 fc]` → `+0x21 mov edx, dword ptr [ebp - 4] [8b 55 fc]` | alternate |
 | `0x978e4` | `exit_esc_menu` | [space/exit.cpp](space/exit.cpp) | 990/984 | 0.7184 | +0x8 `+0x6 sub esp, 0x58 [81 ec 58 00 00 00]` → `+0x6 sub esp, 0x60 [81 ec 60 00 00 00]` | alternate |
 | `0x97cc2` | `exit_load_art` | [space/exit.cpp](space/exit.cpp) | 351/347 | 0.8279 | +0x14 `+0x13 je 0x4f [74 3a]` → `+0x13 je 0x50 [74 3b]` | alternate |
 | `0x97e30` | `f1_help_screen` | [space/help_near.cpp](space/help_near.cpp) | 291/289 | 0.9176 | +0x15 `+0x13 je 0x11c [0f 84 03 01 00 00]` → `+0x13 je 0x11a [0f 84 01 01 00 00]` | alternate |
 | `0x97f95` | `key_to_binding_slot` | [space/help_near.cpp](space/help_near.cpp) | 87/85 | 0.7636 | +0x16 `+0x16 jmp 0x1e [eb 06]` → `+0x16 cmp dword ptr [0], 0xf [83 3d 00 00 00 00 0f]` | alternate |
-| `0x97fec` | `help_97fec` | [space/help_near.cpp](space/help_near.cpp) | 86/81 | 0.7667 | +0x13 `+0x13 jmp 0x1b [eb 06]` → `+0x13 cmp dword ptr [ebp - 4], 0x49 [83 7d fc 49]` | alternate |
-| `0x98042` | `help_98042` | [space/help_near.cpp](space/help_near.cpp) | 582/545 | 0.8763 | +0x8 `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` → `+0x6 sub esp, 0x24 [81 ec 24 00 00 00]` | alternate |
-| `0x98288` | `help_98288` | [space/help_near.cpp](space/help_near.cpp) | 252/244 | 0.9079 | +0x20 `+0x1f jge 0x66 [7d 45]` → `+0x1f jge 0x5e [7d 3d]` | alternate |
+| `0x97fec` | `help_key_label` | [space/help_near.cpp](space/help_near.cpp) | 86/81 | 0.7667 | +0x13 `+0x13 jmp 0x1b [eb 06]` → `+0x13 cmp dword ptr [ebp - 4], 0x49 [83 7d fc 49]` | alternate |
+| `0x98042` | `help_draw_screen` | [space/help_near.cpp](space/help_near.cpp) | 582/545 | 0.8763 | +0x8 `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` → `+0x6 sub esp, 0x24 [81 ec 24 00 00 00]` | alternate |
+| `0x98288` | `help_draw_bindings` | [space/help_near.cpp](space/help_near.cpp) | 252/244 | 0.9079 | +0x20 `+0x1f jge 0x66 [7d 45]` → `+0x1f jge 0x5e [7d 3d]` | alternate |
 | `0x98384` | `help_polygonal_problems_attributed` | [space/help_near.cpp](space/help_near.cpp) | 4561/4859 | 0.5795 | +0x8 `+0x6 sub esp, 0x258 [81 ec 58 02 00 00]` → `+0x6 sub esp, 0x248 [81 ec 48 02 00 00]` | alternate |
-| `0x99555` | `help_99555` | [space/help_near.cpp](space/help_near.cpp) | 404/387 | 0.7769 | +0x10 `+0x10 add eax, 0x74 [83 c0 74]` → `+0x10 mov dword ptr [ebp - 4], eax [89 45 fc]` | alternate |
-| `0x996e9` | `help_996e9` | [space/help_near.cpp](space/help_near.cpp) | 294/285 | 0.9643 | +0x17 `+0x15 je 0x9e [0f 84 83 00 00 00]` → `+0x15 je 0x98 [0f 84 7d 00 00 00]` | alternate |
-| `0x9980f` | `help_9980f` | [space/help_near.cpp](space/help_near.cpp) | 583/583 | 0.7871 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
-| `0x99a56` | `help_error_duplicates_allowed` | [space/help_near.cpp](space/help_near.cpp) | 221/252 | 0.7582 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` | alternate |
-| `0x99b33` | `help_99b33` | [space/help_near.cpp](space/help_near.cpp) | 228/204 | 0.7075 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
-| `0x99c17` | `help_99c17` | [space/help_near.cpp](space/help_near.cpp) | 861/834 | 0.8610 | +0x17 `+0x17 test eax, eax [85 c0]` → `+0x17 cmp eax, 1 [83 f8 01]` | alternate |
-| `0x9a0cc` | `help_gouraud_shading_off` | [space/help_near.cpp](space/help_near.cpp) | 295/271 | 0.8442 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0 [81 ec 00 00 00 00]` | alternate |
-| `0x9a1f3` | `help_9a1f3` | [space/help_near.cpp](space/help_near.cpp) | 132/131 | 0.9157 | +0x1e `+0x1e jge 0x58 [7d 38]` → `+0x1e jae 0x57 [73 37]` | alternate |
-| `0x9a387` | `help_9a387` | [space/help_near.cpp](space/help_near.cpp) | 516/516 | 0.9936 | +0x1d9 `+0x1d8 mov edx, dword ptr [0] [8b 15 00 00 00 00]` → `+0x1d8 mov eax, dword ptr [ebp - 0x10] [8b 45 f0]` | alternate |
-| `0x9a6cf` | `help_9a6cf` | [space/help_near.cpp](space/help_near.cpp) | 117/115 | 0.8571 | +0x3e `+0x3e mov dword ptr [0], 0 [c7 05 00 00 00 00 00 00 00 00]` → `+0x3e mov byte ptr [0], 0 [c6 05 00 00 00 00 00]` | alternate |
+| `0x99555` | `help_draw_binding_row` | [space/help_near.cpp](space/help_near.cpp) | 404/387 | 0.7769 | +0x10 `+0x10 add eax, 0x74 [83 c0 74]` → `+0x10 mov dword ptr [ebp - 4], eax [89 45 fc]` | alternate |
+| `0x996e9` | `help_restore_combat_view` | [space/help_near.cpp](space/help_near.cpp) | 294/285 | 0.9643 | +0x17 `+0x15 je 0x9e [0f 84 83 00 00 00]` → `+0x15 je 0x98 [0f 84 7d 00 00 00]` | alternate |
+| `0x9980f` | `help_bottom_buttons` | [space/help_near.cpp](space/help_near.cpp) | 583/583 | 0.7871 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
+| `0x99a56` | `help_find_duplicates` | [space/help_near.cpp](space/help_near.cpp) | 221/252 | 0.7582 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` | alternate |
+| `0x99b33` | `help_mark_duplicate` | [space/help_near.cpp](space/help_near.cpp) | 228/204 | 0.7075 | +0x8 `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
+| `0x99c17` | `help_option_switches` | [space/help_near.cpp](space/help_near.cpp) | 861/834 | 0.8610 | +0x17 `+0x17 test eax, eax [85 c0]` → `+0x17 cmp eax, 1 [83 f8 01]` | alternate |
+| `0x9a0cc` | `help_draw_detail_status` | [space/help_near.cpp](space/help_near.cpp) | 295/271 | 0.8442 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 0 [81 ec 00 00 00 00]` | alternate |
+| `0x9a1f3` | `help_play_sound` | [space/help_near.cpp](space/help_near.cpp) | 132/131 | 0.9157 | +0x1e `+0x1e jge 0x58 [7d 38]` → `+0x1e jae 0x57 [73 37]` | alternate |
+| `0x9a387` | `help_load_options` | [space/help_near.cpp](space/help_near.cpp) | 516/516 | 0.9936 | +0x1d9 `+0x1d8 mov edx, dword ptr [0] [8b 15 00 00 00 00]` → `+0x1d8 mov eax, dword ptr [ebp - 0x10] [8b 45 f0]` | alternate |
+| `0x9a6cf` | `help_setup_viewport` | [space/help_near.cpp](space/help_near.cpp) | 117/115 | 0.8571 | +0x3e `+0x3e mov dword ptr [0], 0 [c7 05 00 00 00 00 00 00 00 00]` → `+0x3e mov byte ptr [0], 0 [c6 05 00 00 00 00 00]` | alternate |
 | `0x9a7ed` | `sttng3d_open` | [3d/sttng3d.cpp](3d/sttng3d.cpp) | 270/273 | 0.9689 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 0x10 [81 ec 10 00 00 00]` | alternate |
 | `0x9a9ce` | `sttng3d_read` | [3d/sttng3d.cpp](3d/sttng3d.cpp) | 234/235 | 0.4930 | +0x8 `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` → `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` | alternate |
 | `0x9ab8b` | `sttng3d_9ab8b` | [3d/sttng3d_near.cpp](3d/sttng3d_near.cpp) | 131/147 | 0.7156 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
@@ -1475,11 +1475,11 @@ The static call/global comparison using [semantic_check.py](../tools/src/semanti
 | `0xa92ee` | `object_perform_action` | [newobj/object.cpp](newobj/object.cpp) | 4514/4517 | 0.9981 | +0xdbf `+0xdbd je 0xf83 [0f 84 c0 01 00 00]` → `+0xdbd je 0xf87 [0f 84 c4 01 00 00]` | alternate |
 | `0xaa4bf` | `object_queue_op` | [newobj/object.cpp](newobj/object.cpp) | 1083/1080 | 0.9984 | +0x27 `+0x25 je 0x434 [0f 84 09 04 00 00]` → `+0x25 je 0x431 [0f 84 06 04 00 00]` | alternate |
 | `0xafc64` | `talk_show_line` | [newobj/talk_near.cpp](newobj/talk_near.cpp) | 251/213 | 0.7081 | +0x8 `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` → `+0x6 sub esp, 0x24 [81 ec 24 00 00 00]` | alternate |
-| `0xafd5f` | `talk_string` | [newobj/talk_near.cpp](newobj/talk_near.cpp) | 1948/2109 | 0.6146 | +0x8 `+0x6 sub esp, 0x2b4 [81 ec b4 02 00 00]` → `+0x6 sub esp, 0x2b0 [81 ec b0 02 00 00]` | alternate |
-| `0xb04fb` | `talk_b04fb` | [newobj/talk_near.cpp](newobj/talk_near.cpp) | 329/319 | 0.8113 | +0x8 `+0x6 sub esp, 0x24 [81 ec 24 00 00 00]` → `+0x6 sub esp, 0x2c [81 ec 2c 00 00 00]` | alternate |
-| `0xb0644` | `talk_cannot_find_attext` | [newobj/talk_near.cpp](newobj/talk_near.cpp) | 560/652 | 0.6298 | +0x8 `+0x6 sub esp, 0xfc [81 ec fc 00 00 00]` → `+0x6 sub esp, 0x10c [81 ec 0c 01 00 00]` | alternate |
+| `0xafd5f` | `talk_dispatch_line` | [newobj/talk_near.cpp](newobj/talk_near.cpp) | 1948/2109 | 0.6146 | +0x8 `+0x6 sub esp, 0x2b4 [81 ec b4 02 00 00]` → `+0x6 sub esp, 0x2b0 [81 ec b0 02 00 00]` | alternate |
+| `0xb04fb` | `talk_format_voice_name` | [newobj/talk_near.cpp](newobj/talk_near.cpp) | 329/319 | 0.8113 | +0x8 `+0x6 sub esp, 0x24 [81 ec 24 00 00 00]` → `+0x6 sub esp, 0x2c [81 ec 2c 00 00 00]` | alternate |
+| `0xb0644` | `talk_show_text_overlay` | [newobj/talk_near.cpp](newobj/talk_near.cpp) | 560/652 | 0.6298 | +0x8 `+0x6 sub esp, 0xfc [81 ec fc 00 00 00]` → `+0x6 sub esp, 0x10c [81 ec 0c 01 00 00]` | alternate |
 | `0xb0874` | `lib3d_stock_fail_line` | [newobj/talk_near.cpp](newobj/talk_near.cpp) | 363/302 | 0.7513 | +0x8 `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` → `+0x6 sub esp, 0x2c [81 ec 2c 00 00 00]` | alternate |
-| `0xb09df` | `talk_b09df` | [newobj/talk_near.cpp](newobj/talk_near.cpp) | 225/275 | 0.6047 | +0x8 `+0x6 sub esp, 0x30 [81 ec 30 00 00 00]` → `+0x6 sub esp, 0x38 [81 ec 38 00 00 00]` | alternate |
+| `0xb09df` | `talk_parse_reference` | [newobj/talk_near.cpp](newobj/talk_near.cpp) | 225/275 | 0.6047 | +0x8 `+0x6 sub esp, 0x30 [81 ec 30 00 00 00]` → `+0x6 sub esp, 0x38 [81 ec 38 00 00 00]` | alternate |
 
 </details>
 
@@ -1520,8 +1520,8 @@ The static call/global comparison using [semantic_check.py](../tools/src/semanti
 | `0xbb504` | `object_draw` | [3d/load3d.c](3d/load3d.c) | 308/308 | 0.9368 | +0xdb `+0xda mov ebp, dword ptr [ebx + 8] [8b 6b 08]` → `+0xda mov eax, dword ptr [ebx + 8] [8b 43 08]` | alternate |
 | `0xbbbe8` | `part_draw` | [3d/load3d.c](3d/load3d.c) | 3307/3307 | 0.8785 | +0x7b `+0x79 movsx edx, dx [0f bf d2]` → `+0x79 movsx esi, dx [0f bf f2]` | alternate |
 | `0xbc8e8` | `poly_flush` | [3d/load3d.c](3d/load3d.c) | 743/743 | 0.9309 | +0xf6 `+0xf3 mov dword ptr [esp + 8], edi [89 7c 24 08]` → `+0xf3 mov dword ptr [esp + 4], edi [89 7c 24 04]` | alternate |
-| `0xbcd70` | `lib3d_bcd70` | [3d/render.c](3d/render.c) | 325/324 | 0.9231 | +0x24 `+0x22 je 0x13e [0f 84 16 01 00 00]` → `+0x22 je 0x13a [0f 84 12 01 00 00]` | alternate |
-| `0xbceb8` | `lib3d_bceb8` | [3d/render.c](3d/render.c) | 269/269 | 0.9595 | +0xc4 `+0xc3 mov edi, dword ptr [0] [8b 3d 00 00 00 00]` → `+0xc3 mov ecx, dword ptr [0] [8b 0d 00 00 00 00]` | alternate |
+| `0xbcd70` | `lib3d_fill_polygon_depth` | [3d/render.c](3d/render.c) | 325/324 | 0.9231 | +0x24 `+0x22 je 0x13e [0f 84 16 01 00 00]` → `+0x22 je 0x13a [0f 84 12 01 00 00]` | alternate |
+| `0xbceb8` | `lib3d_fill_polygon` | [3d/render.c](3d/render.c) | 269/269 | 0.9595 | +0xc4 `+0xc3 mov edi, dword ptr [0] [8b 3d 00 00 00 00]` → `+0xc3 mov ecx, dword ptr [0] [8b 0d 00 00 00 00]` | alternate |
 | `0xbcfc8` | `tri_setup` | [3d/render.c](3d/render.c) | 309/309 | 0.1888 | +0x5 `+0x4 mov edx, dword ptr [0] [8b 15 00 00 00 00]` → `+0x4 mov ebx, dword ptr [0] [8b 1d 00 00 00 00]` | alternate |
 | `0xbd12c` | `lib3d_bd12c` | [3d/lib3d_near_opt.cpp](3d/lib3d_near_opt.cpp) | 171/173 | 0.9053 | +0x6 `+0x6 mov edx, eax [89 c2]` → `+0x6 mov ebx, dword ptr [0] [8b 1d 00 00 00 00]` | alternate |
 | `0xbd58c` | `tri_grad_uv` | [3d/render.c](3d/render.c) | 602/620 | 0.6624 | +0x6 `+0x4 sub esp, 0xc [83 ec 0c]` → `+0x4 sub esp, 0x10 [83 ec 10]` | alternate |
@@ -1539,10 +1539,10 @@ The static call/global comparison using [semantic_check.py](../tools/src/semanti
 
 | VA | Function | Source | Original/compiled | Similarity | First change, original bytes → compiled bytes |
 |---|---|---|---|---|---|
-| `0x16894` | `fvfaudio_16894` | [platform/dos/fvfaudio_exact.cpp](platform/dos/fvfaudio_exact.cpp) | 48/29 | 0.7179 | +0x1d `00 00 00 00 00 00 00 00` → `end` |
+| `0x16894` | `resource_size_unused` | [platform/dos/fvfaudio_exact.cpp](platform/dos/fvfaudio_exact.cpp) | 48/29 | 0.7179 | +0x1d `00 00 00 00 00 00 00 00` → `end` |
 | `0x3327b` | `awayteam_3327b` | [objects/awayteam_near_opt.cpp](objects/awayteam_near_opt.cpp) | 55/408 | 0.0241 | +0x0 `83 7d f8 00 0f 8e ed 00` → `53 56 57 55 83 ec 18 8b` |
 | `0x3366a` | `awayteam_3366a` | [objects/awayteam_near_opt.cpp](objects/awayteam_near_opt.cpp) | 55/636 | 0.0264 | +0x0 `8b 45 f8 8b 5d f4 8b 75` → `56 55 83 ec 04 8b 73 f4` |
-| `0x34ecf` | `awayteam_34ecf` | [objects/awayteam_near_opt.cpp](objects/awayteam_near_opt.cpp) | 37/10 | 0.0000 | +0x0 `55 53 56 57 66 8c da 66` → `a2 00 00 00 00 e9 00 00` |
+| `0x34ecf` | `line_draw_solid` | [objects/awayteam_near_opt.cpp](objects/awayteam_near_opt.cpp) | 37/10 | 0.0000 | +0x0 `55 53 56 57 66 8c da 66` → `a2 00 00 00 00 e9 00 00` |
 | `0x9c05f` | `converse_load_situation` | [newobj/converse_near.cpp](newobj/converse_near.cpp) | 2462/2473 | 0.4663 | +0x8 `60 01 00 00 c7 45 f0 00` → `78 01 00 00 c7 45 a8 00` |
 | `0x9c9fd` | `converse_free_situation` | [newobj/converse_near.cpp](newobj/converse_near.cpp) | 695/735 | 0.7619 | +0x8 `34 00 00 00 8b 45 14 8b` → `30 00 00 00 8b 45 14 8b` |
 | `0x9ccb4` | `converse_open_situation` | [newobj/converse_near.cpp](newobj/converse_near.cpp) | 194/201 | 0.7826 | +0x8 `0c 00 00 00 c7 45 fc 00` → `10 00 00 00 c7 45 fc 00` |
@@ -1574,8 +1574,8 @@ The static call/global comparison using [semantic_check.py](../tools/src/semanti
 | `0xa4b4f` | `result_communicate` | [newobj/result_near.cpp](newobj/result_near.cpp) | 389/405 | 0.9633 | +0x8 `14 00 00 00 8b 45 18 8b` → `1c 00 00 00 8b 45 18 8b` |
 | `0xa4cd4` | `result_conversation` | [newobj/result_near.cpp](newobj/result_near.cpp) | 189/193 | 0.9496 | +0x8 `08 00 00 00 8b 45 18 8b` → `0c 00 00 00 8b 45 18 8b` |
 | `0xa4d91` | `result_choice` | [newobj/result_near.cpp](newobj/result_near.cpp) | 407/424 | 0.9037 | +0x8 `30 00 00 00 c7 45 e4 00` → `38 00 00 00 c7 45 e4 00` |
-| `0xa4f28` | `result_a4f28` | [newobj/result_near.cpp](newobj/result_near.cpp) | 192/185 | 0.8333 | +0x31 `8b 40 14 89 45 fc eb 46` → `83 78 14 00 75 34 8b 45` |
-| `0xa4fe8` | `result_a4fe8` | [newobj/result_near.cpp](newobj/result_near.cpp) | 95/101 | 0.9444 | +0x8 `04 00 00 00 8b 45 18 8b` → `08 00 00 00 8b 45 18 8b` |
+| `0xa4f28` | `result_ship` | [newobj/result_near.cpp](newobj/result_near.cpp) | 192/185 | 0.8333 | +0x31 `8b 40 14 89 45 fc eb 46` → `83 78 14 00 75 34 8b 45` |
+| `0xa4fe8` | `result_game` | [newobj/result_near.cpp](newobj/result_near.cpp) | 95/101 | 0.9444 | +0x8 `04 00 00 00 8b 45 18 8b` → `08 00 00 00 8b 45 18 8b` |
 | `0xa5047` | `result_planet` | [newobj/result_near.cpp](newobj/result_near.cpp) | 95/101 | 0.9444 | +0x8 `04 00 00 00 8b 45 18 8b` → `08 00 00 00 8b 45 18 8b` |
 | `0xa5193` | `result_alter_get_object` | [newobj/result_near.cpp](newobj/result_near.cpp) | 162/170 | 0.9541 | +0xf `f6 40 04 40 0f 85 84 00` → `8a 40 04 24 40 25 ff 00` |
 | `0xa52f8` | `result_move_object` | [newobj/result_near.cpp](newobj/result_near.cpp) | 285/366 | 0.8079 | +0x8 `04 00 00 00 8b 45 14 83` → `10 00 00 00 8b 45 14 8a` |
@@ -1583,7 +1583,7 @@ The static call/global comparison using [semantic_check.py](../tools/src/semanti
 | `0xa557d` | `result_alter_deactivate` | [newobj/result_near.cpp](newobj/result_near.cpp) | 294/286 | 0.9195 | +0xf `f6 40 04 40 74 06 c6 45` → `8a 40 04 88 45 fc 8b 45` |
 | `0xa570c` | `result_alter_stun` | [newobj/result_near.cpp](newobj/result_near.cpp) | 161/163 | 0.9720 | +0x13 `52 8b 45 14 50 a1 00 00` → `54 8b 45 14 50 a1 00 00` |
 | `0xa57ad` | `result_alter_unstun` | [newobj/result_near.cpp](newobj/result_near.cpp) | 214/216 | 0.9787 | +0x5f `3e 8b 45 14 50 a1 00 00` → `1b 8b 45 14 50 a1 00 00` |
-| `0xa5883` | `result_a5883` | [newobj/result_near.cpp](newobj/result_near.cpp) | 95/74 | 0.8276 | +0x2f `66 83 7d 18 00 75 10 b8` → `0f bf 45 18 85 c0 75 0e` |
+| `0xa5883` | `result_queue_beam` | [newobj/result_near.cpp](newobj/result_near.cpp) | 95/74 | 0.8276 | +0x2f `66 83 7d 18 00 75 10 b8` → `0f bf 45 18 85 c0 75 0e` |
 | `0xa58e2` | `result_within_distance` | [newobj/result_near.cpp](newobj/result_near.cpp) | 87/89 | 0.4412 | +0x8 `10 00 00 00 8b 45 14 0f` → `08 00 00 00 8b 55 1c 2b` |
 | `0xa5939` | `result_check_condition` | [newobj/result_near.cpp](newobj/result_near.cpp) | 2515/2564 | 0.7374 | +0x8 `68 00 00 00 c7 45 ec 00` → `70 00 00 00 c7 45 ec 00` |
 | `0xa64e4` | `trigger_tick` | [newobj/trigger_near.cpp](newobj/trigger_near.cpp) | 344/334 | 0.8700 | +0x8 `14 00 00 00 83 3d 00 00` → `1c 00 00 00 83 3d 00 00` |
@@ -1599,16 +1599,16 @@ The static call/global comparison using [semantic_check.py](../tools/src/semanti
 | `0xa74bd` | `trigger_remove_dynamic` | [newobj/trigger_near.cpp](newobj/trigger_near.cpp) | 78/72 | 0.9286 | +0xf `8a 40 04 25 ff 00 00 00` → `80 78 04 00 74 2e 8b 45` |
 | `0xa7573` | `trigger_free_all` | [newobj/trigger_near.cpp](newobj/trigger_near.cpp) | 158/153 | 0.9348 | +0x15 `7e 00 00 00 a1 00 00 00` → `79 00 00 00 a1 00 00 00` |
 | `0xa7611` | `trigger_resume_after_pause` | [newobj/trigger_near.cpp](newobj/trigger_near.cpp) | 184/186 | 0.6777 | +0xc `8a 45 14 3a 05 00 00 00` → `0f be 55 14 31 c0 a0 00` |
-| `0xa7748` | `object_a7748` | [newobj/object_near.cpp](newobj/object_near.cpp) | 108/96 | 0.8919 | +0xd `bb 00 00 00 b8 00 00 00` → `fd 04 10 00 6a 0c e8 00` |
-| `0xa77b4` | `object_a77b4` | [newobj/object_near.cpp](newobj/object_near.cpp) | 89/83 | 0.9706 | +0x24 `2d 8b 45 f8 8b 00 89 45` → `27 8b 45 f8 8b 00 8b 40` |
-| `0xa780d` | `object_a780d` | [newobj/object_near.cpp](newobj/object_near.cpp) | 152/176 | 0.7414 | +0x8 `14 00 00 00 c6 45 f8 00` → `1c 00 00 00 8b 45 14 50` |
+| `0xa7748` | `object_alert_add` | [newobj/object_near.cpp](newobj/object_near.cpp) | 108/96 | 0.8919 | +0xd `bb 00 00 00 b8 00 00 00` → `fd 04 10 00 6a 0c e8 00` |
+| `0xa77b4` | `object_alert_free` | [newobj/object_near.cpp](newobj/object_near.cpp) | 89/83 | 0.9706 | +0x24 `2d 8b 45 f8 8b 00 89 45` → `27 8b 45 f8 8b 00 8b 40` |
+| `0xa780d` | `object_test_flags` | [newobj/object_near.cpp](newobj/object_near.cpp) | 152/176 | 0.7414 | +0x8 `14 00 00 00 c6 45 f8 00` → `1c 00 00 00 8b 45 14 50` |
 | `0xa78a5` | `object_who_can` | [newobj/object_near.cpp](newobj/object_near.cpp) | 406/205 | 0.5731 | +0x8 `14 00 00 00 c7 45 fc 00` → `18 00 00 00 c7 45 fc 00` |
 | `0xa7be9` | `object_timer_tick` | [newobj/object_near.cpp](newobj/object_near.cpp) | 196/190 | 0.8814 | +0x1a `9f 00 00 00 c7 45 fc 00` → `99 00 00 00 c7 45 fc 00` |
 | `0xa7cad` | `object_move_in_galaxy` | [newobj/object_near.cpp](newobj/object_near.cpp) | 511/618 | 0.5805 | +0x8 `38 00 00 00 83 3d 00 00` → `24 00 00 00 83 3d 00 00` |
 | `0xa7eac` | `object_rebuild_presence` | [newobj/object_near.cpp](newobj/object_near.cpp) | 2848/3772 | 0.7295 | +0x8 `68 00 00 00 8b 45 14 8b` → `c8 00 00 00 8b 45 14 8b` |
-| `0xa89dd` | `object_a89dd` | [newobj/object_near.cpp](newobj/object_near.cpp) | 157/145 | 0.9000 | +0x3d `f8 00 00 00 00 eb 4f 68` → `fc 00 00 00 00 eb 3d 68` |
-| `0xa9143` | `object_a9143` | [newobj/object_near.cpp](newobj/object_near.cpp) | 93/81 | 0.7941 | +0x8 `0c 00 00 00 83 3d 00 00` → `10 00 00 00 83 3d 00 00` |
-| `0xa91a0` | `object_a91a0` | [newobj/object_near.cpp](newobj/object_near.cpp) | 59/55 | 0.9565 | +0x14 `14 8b 45 14 50 b8 00 00` → `1d 8b 45 14 50 b8 00 00` |
+| `0xa89dd` | `object_create` | [newobj/object_near.cpp](newobj/object_near.cpp) | 157/145 | 0.9000 | +0x3d `f8 00 00 00 00 eb 4f 68` → `fc 00 00 00 00 eb 3d 68` |
+| `0xa9143` | `object_any_has_flags` | [newobj/object_near.cpp](newobj/object_near.cpp) | 93/81 | 0.7941 | +0x8 `0c 00 00 00 83 3d 00 00` → `10 00 00 00 83 3d 00 00` |
+| `0xa91a0` | `object_debug_message` | [newobj/object_near.cpp](newobj/object_near.cpp) | 59/55 | 0.9565 | +0x14 `14 8b 45 14 50 b8 00 00` → `1d 8b 45 14 50 b8 00 00` |
 | `0xa91db` | `object_find_action_square` | [newobj/object_near.cpp](newobj/object_near.cpp) | 92/86 | 0.6061 | +0x8 `0c 00 00 00 a1 00 00 00` → `10 00 00 00 a1 00 00 00` |
 | `0xa9237` | `object_walk_done` | [newobj/object_near.cpp](newobj/object_near.cpp) | 183/172 | 0.7619 | +0x8 `08 00 00 00 8b 45 14 89` → `04 00 00 00 6a 4e 8b 45` |
 | `0xa92ee` | `object_perform_action` | [newobj/object_near.cpp](newobj/object_near.cpp) | 4514/4552 | 0.6865 | +0x8 `c0 00 00 00 c7 45 fc 00` → `f8 00 00 00 c7 45 e0 00` |
@@ -1617,7 +1617,7 @@ The static call/global comparison using [semantic_check.py](../tools/src/semanti
 | `0xaaa9c` | `vmstate_create` | [newobj/object_near.cpp](newobj/object_near.cpp) | 861/849 | 0.9742 | +0xd `72 07 00 00 b8 00 00 00` → `2d 0c 10 00 68 ec 00 00` |
 | `0xaaf8e` | `object_talk_fallback` | [newobj/object_near.cpp](newobj/object_near.cpp) | 363/360 | 0.7196 | +0x8 `20 01 00 00 c7 45 fc 00` → `24 01 00 00 c7 45 f4 00` |
 | `0xab0f9` | `object_first_crew` | [newobj/object_near.cpp](newobj/object_near.cpp) | 141/195 | 0.5763 | +0x8 `0c 00 00 00 c7 45 f8 00` → `18 00 00 00 c7 45 f8 00` |
-| `0xab1b7` | `object_ab1b7` | [newobj/object_near.cpp](newobj/object_near.cpp) | 64/70 | 0.6667 | +0x1a `f4 8b 45 f4 8b 40 04 85` → `f8 8b 45 18 8b 55 f8 85` |
+| `0xab1b7` | `object_has_flags` | [newobj/object_near.cpp](newobj/object_near.cpp) | 64/70 | 0.6667 | +0x1a `f4 8b 45 f4 8b 40 04 85` → `f8 8b 45 18 8b 55 f8 85` |
 | `0xab260` | `object_crew_hit_effect` | [newobj/object_near.cpp](newobj/object_near.cpp) | 297/296 | 0.9315 | +0x48 `26 8b 45 fc 8b 18 c1 fb` → `44 8b 45 fc 8b 18 c1 fb` |
 | `0xab389` | `object_phaser_hit` | [newobj/object_near.cpp](newobj/object_near.cpp) | 469/507 | 0.8718 | +0x8 `18 00 00 00 83 7d 14 00` → `24 00 00 00 83 7d 14 00` |
 | `0xab55e` | `object_fire_phaser` | [newobj/object_near.cpp](newobj/object_near.cpp) | 1816/2095 | 0.6881 | +0x8 `70 00 00 00 8d 45 dc 50` → `98 00 00 00 8d 45 dc 50` |
@@ -2034,9 +2034,9 @@ In the library band, Binary Ninja reports 705 starts in the existing gaps. All 7
 | `0xb0b36–0xb0bec` | 182 | unattributed-runtime | `FUN_000b0b36` |
 | `0xb0bec–0xb0cef` | 259 | unattributed-runtime | `FUN_000b0bec` |
 | `0xb0cef–0xb0d1e` | 47 | unattributed-runtime | `FUN_000b0cef` |
-| `0xb0d1e–0xb0d35` | 23 | unattributed-runtime | `FUN_000b0d1e` |
-| `0xb0dcd–0xb0f7e` | 433 | unattributed-runtime | `FUN_000b0dcd` |
-| `0xb0f7e–0xb0fab` | 45 | unattributed-runtime | `FUN_000b0f7e` |
+| `0xb0d1e–0xb0d35` | 23 | unattributed-runtime | `crt_fopen` |
+| `0xb0dcd–0xb0f7e` | 433 | unattributed-runtime | `crt_fread` |
+| `0xb0f7e–0xb0fab` | 45 | unattributed-runtime | `crt_fclose` |
 | `0xb0fab–0xb0fd1` | 38 | watcom-identified | `__shutdown_stream` |
 | `0xb0fd1–0xb0fe1` | 16 | unattributed-runtime | `FUN_000b0fd1` |
 | `0xb0fe1–0xb105a` | 121 | unattributed-runtime | `FUN_000b0fe1` |
@@ -2045,17 +2045,17 @@ In the library band, Binary Ninja reports 705 starts in the existing gaps. All 7
 | `0xb1123–0xb1312` | 495 | unattributed-runtime | `FUN_000b1123` |
 | `0xb1312–0xb1346` | 52 | watcom-identified | `ftell` |
 | `0xb1346–0xb138d` | 71 | unattributed-runtime | `FUN_000b1346` |
-| `0xb138d–0xb14e0` | 339 | unattributed-runtime | `FUN_000b138d` |
+| `0xb138d–0xb14e0` | 339 | unattributed-runtime | `crt_fseek` |
 | `0xb14e0–0xb14f9` | 25 | watcom-identified | `strlen` |
 | `0xb14f9–0xb151e` | 37 | watcom-identified | `strcpy` |
 | `0xb151e–0xb1557` | 57 | watcom-identified | `strcat` |
 | `0xb1560–0xb1582` | 34 | watcom-identified | `memset` |
 | `0xb1595–0xb16c5` | 304 | unattributed-runtime | `FUN_000b1595` |
 | `0xb16c5–0xb1739` | 116 | unattributed-runtime | `FUN_000b16c5` |
-| `0xb1739–0xb1794` | 91 | unattributed-runtime | `FUN_000b1739` |
+| `0xb1739–0xb1794` | 91 | unattributed-runtime | `crt_getenv` |
 | `0xb1794–0xb1809` | 117 | unattributed-runtime | `FUN_000b1794` |
 | `0xb1809–0xb186c` | 99 | unattributed-runtime | `FUN_000b1809` |
-| `0xb186c–0xb18a1` | 53 | unattributed-runtime | `FUN_000b186c` |
+| `0xb186c–0xb18a1` | 53 | unattributed-runtime | `crt_strncmp` |
 | `0xb18a1–0xb19e7` | 326 | unattributed-runtime | `FUN_000b18a1` |
 | `0xb19ea–0xb1a03` | 25 | unattributed-runtime | `FUN_000b19ea` |
 | `0xb1a03–0xb1a08` | 5 | unattributed-runtime | `FUN_000b1a03` |
@@ -2068,7 +2068,7 @@ In the library band, Binary Ninja reports 705 starts in the existing gaps. All 7
 | `0xb1b79–0xb1b89` | 16 | watcom-identified | `FUN_000b1b79` |
 | `0xb1b89–0xb1bbc` | 51 | watcom-identified | `puts` |
 | `0xb1bbc–0xb1bbd` | 1 | unattributed-runtime | `FUN_000b1bbc` |
-| `0xb1bbd–0xb1bd7` | 26 | unattributed-runtime | `FUN_000b1bbd` |
+| `0xb1bbd–0xb1bd7` | 26 | unattributed-runtime | `crt_exit` |
 | `0xb1bd7–0xb1bf0` | 25 | unattributed-runtime | `FUN_000b1bd7` |
 | `0xb1bf0–0xb1c2c` | 60 | unattributed-runtime | `FUN_000b1bf0` |
 | `0xb1c2c–0xb1ccc` | 160 | scitech-uvbelib | `FUN_000b1c2c` |
@@ -2085,32 +2085,32 @@ In the library band, Binary Ninja reports 705 starts in the existing gaps. All 7
 | `0xb25ca–0xb25ce` | 4 | unattributed-runtime | `FUN_000b25ca` |
 | `0xb25ce–0xb27e8` | 538 | unattributed-runtime | `FUN_000b25ce` |
 | `0xb27e8–0xb2820` | 56 | watcom-identified | `__do_exit_with_msg__` |
-| `0xb2820–0xb2829` | 9 | unattributed-runtime | `FUN_000b2820` |
+| `0xb2820–0xb2829` | 9 | unattributed-runtime | `fvf_restore_ds` |
 | `0xb2829–0xb2852` | 41 | watcom-identified | `memcpy` |
 | `0xb2860–0xb290c` | 172 | unattributed-runtime | `FUN_000b2860` |
 | `0xb290c–0xb292a` | 30 | unattributed-runtime | `FUN_000b290c` |
-| `0xb292a–0xb294c` | 34 | unattributed-runtime | `FUN_000b292a` |
+| `0xb292a–0xb294c` | 34 | unattributed-runtime | `crt_open` |
 | `0xb294c–0xb2b28` | 476 | unattributed-runtime | `FUN_000b294c` |
-| `0xb2b94–0xb2ba2` | 14 | unattributed-runtime | `FUN_000b2b94` |
-| `0xb2ba2–0xb2bb0` | 14 | unattributed-runtime | `FUN_000b2ba2` |
+| `0xb2b94–0xb2ba2` | 14 | unattributed-runtime | `crt_plib_malloc` |
+| `0xb2ba2–0xb2bb0` | 14 | unattributed-runtime | `crt_plib_free` |
 | `0xb2bb0–0xb2c0e` | 94 | unattributed-runtime | `FUN_000b2bb0` |
 | `0xb2c0e–0xb2c2c` | 30 | watcom-identified | `strrchr` |
-| `0xb2c2c–0xb2d45` | 281 | unattributed-runtime | `FUN_000b2c2c` |
-| `0xb2d5f–0xb2daa` | 75 | unattributed-runtime | `FUN_000b2d5f` |
-| `0xb2daa–0xb2ddb` | 49 | unattributed-runtime | `FUN_000b2daa` |
+| `0xb2c2c–0xb2d45` | 281 | unattributed-runtime | `crt_read` |
+| `0xb2d5f–0xb2daa` | 75 | unattributed-runtime | `crt_lseek` |
+| `0xb2daa–0xb2ddb` | 49 | unattributed-runtime | `crt_strncpy` |
 | `0xb2de9–0xb2dfb` | 18 | watcom-identified | `toupper` |
 | `0xb2dfb–0xb2e10` | 21 | unattributed-runtime | `FUN_000b2dfb` |
 | `0xb2e10–0xb2e51` | 65 | unattributed-runtime | `FUN_000b2e10` |
-| `0xb379b–0xb37ac` | 17 | hmi-sos | `FUN_000b379b` |
+| `0xb379b–0xb37ac` | 17 | hmi-sos | `sosDIGIStart_Start` |
 | `0xb37ac–0xb3dc0` | 1556 | hmi-sos | `sosDIGIStartSample` |
 | `0xb3dc0–0xb3e6d` | 173 | hmi-sos | `sosDIGIStopSample` |
 | `0xb3e6d–0xb41d5` | 872 | hmi-sos | `sosDIGIContinueSample` |
-| `0xb41d5–0xb41e6` | 17 | hmi-sos | `FUN_000b41d5` |
-| `0xb4f5b–0xb4f6c` | 17 | hmi-sos | `FUN_000b4f5b` |
+| `0xb41d5–0xb41e6` | 17 | hmi-sos | `sosDIGIStart_End` |
+| `0xb4f5b–0xb4f6c` | 17 | hmi-sos | `sosDIGICntl_Start` |
 | `0xb5167–0xb51ca` | 99 | hmi-sos | `sosDIGIGetBytesProcessed` |
 | `0xb5231–0xb52b4` | 131 | hmi-sos | `sosDIGISetSampleVolume` |
 | `0xb5577–0xb55a7` | 48 | hmi-sos | `sosDIGISetMasterVolume` |
-| `0xb55a7–0xb55b8` | 17 | hmi-sos | `FUN_000b55a7` |
+| `0xb55a7–0xb55b8` | 17 | hmi-sos | `sosDIGICntl_End` |
 | `0xb55b8–0xb560f` | 87 | unattributed-runtime | `FUN_000b55b8` |
 | `0xb560f–0xb569a` | 139 | unattributed-runtime | `FUN_000b560f` |
 | `0xb569a–0xb56c9` | 47 | unattributed-runtime | `FUN_000b569a` |
@@ -2132,7 +2132,7 @@ In the library band, Binary Ninja reports 705 starts in the existing gaps. All 7
 | `0xb59b6–0xb59d9` | 35 | unattributed-runtime | `FUN_000b59b6` |
 | `0xb59d9–0xb59fc` | 35 | unattributed-runtime | `FUN_000b59d9` |
 | `0xb5a0a–0xb5a1c` | 18 | watcom-identified | `tolower` |
-| `0xb5a1c–0xb5a2d` | 17 | hmi-sos | `FUN_000b5a1c` |
+| `0xb5a1c–0xb5a2d` | 17 | hmi-sos | `sosDIGIInit_Start` |
 | `0xb5a2d–0xb5bd7` | 426 | hmi-sos | `FUN_000b5a2d` |
 | `0xb5bd7–0xb5d81` | 426 | hmi-sos | `FUN_000b5bd7` |
 | `0xb5d81–0xb5ded` | 108 | hmi-sos | `sosDIGIInitSystem` |
@@ -2142,19 +2142,19 @@ In the library band, Binary Ninja reports 705 starts in the existing gaps. All 7
 | `0xb6917–0xb69ef` | 216 | hmi-sos | `FUN_000b6917` |
 | `0xb69ef–0xb6b06` | 279 | hmi-sos | `FUN_000b69ef` |
 | `0xb6b06–0xb6b7d` | 119 | hmi-sos | `FUN_000b6b06` |
-| `0xb6b7d–0xb6b8e` | 17 | hmi-sos | `FUN_000b6b7d` |
-| `0xb6b8e–0xb6b9f` | 17 | hmi-sos | `FUN_000b6b8e` |
+| `0xb6b7d–0xb6b8e` | 17 | hmi-sos | `sosDIGIInit_End` |
+| `0xb6b8e–0xb6b9f` | 17 | hmi-sos | `sosDIGICaps_Start` |
 | `0xb6b9f–0xb6c4d` | 174 | hmi-sos | `FUN_000b6b9f` |
-| `0xb6c4d–0xb6c5e` | 17 | hmi-sos | `FUN_000b6c4d` |
-| `0xb6c5e–0xb6c6f` | 17 | hmi-sos | `FUN_000b6c5e` |
+| `0xb6c4d–0xb6c5e` | 17 | hmi-sos | `sosDIGICaps_End` |
+| `0xb6c5e–0xb6c6f` | 17 | hmi-sos | `sosDIGIDone_Start` |
 | `0xb6c6f–0xb6cc5` | 86 | hmi-sos | `sosDIGISampleDone` |
-| `0xb6d3f–0xb6d50` | 17 | hmi-sos | `FUN_000b6d3f` |
+| `0xb6d3f–0xb6d50` | 17 | hmi-sos | `sosDIGIDone_End` |
 | `0xb6d50–0xb6d8a` | 58 | watcom-identified | `sqrt` |
 | `0xb6d8c–0xb6dca` | 62 | watcom-identified | `__@DSQRT` |
 | `0xb6dca–0xb6de7` | 29 | unattributed-runtime | `__CHP` |
 | `0xb6de8–0xb6ded` | 5 | unattributed-runtime | `__sys_init_387_emulator` |
 | `0xb6ded–0xb6df2` | 5 | unattributed-runtime | `thunk_FUN_000c6d8d` |
-| `0xb6df2–0xb6e00` | 14 | unattributed-runtime | `FUN_000b6df2` |
+| `0xb6df2–0xb6e00` | 14 | unattributed-runtime | `crt_malloc` |
 | `0xb6e00–0xb6eee` | 238 | unattributed-runtime | `FUN_000b6e00` |
 | `0xb6eee–0xb6f11` | 35 | watcom-identified | `int386x` |
 | `0xb6f11–0xb6f28` | 23 | unattributed-runtime | `FUN_000b6f11` |
@@ -2180,7 +2180,7 @@ In the library band, Binary Ninja reports 705 starts in the existing gaps. All 7
 | `0xb75f9–0xb7697` | 158 | unattributed-runtime | `FUN_000b75f9` |
 | `0xb769d–0xb76b2` | 21 | unattributed-runtime | `FUN_000b769d` |
 | `0xb76b6–0xb76bf` | 9 | unattributed-runtime | `FUN_000b76b6` |
-| `0xb76c0–0xb7702` | 66 | unattributed-runtime | `FUN_000b76c0` |
+| `0xb76c0–0xb7702` | 66 | unattributed-runtime | `crt_wcpp_2_dtor_array` |
 | `0xb7702–0xb770d` | 11 | unattributed-runtime | `FUN_000b7702` |
 | `0xb7716–0xb7720` | 10 | unattributed-runtime | `FUN_000b7716` |
 | `0xb7720–0xb774c` | 44 | unattributed-runtime | `FUN_000b7720` |
@@ -2276,7 +2276,7 @@ In the library band, Binary Ninja reports 705 starts in the existing gaps. All 7
 | `0xc2d18–0xc2d2e` | 22 | unattributed-runtime | `FUN_000c2d18` |
 | `0xc2d2e–0xc2dc1` | 147 | unattributed-runtime | `FUN_000c2d2e` |
 | `0xc2dc1–0xc2dc8` | 7 | unattributed-runtime | `FUN_000c2dc1` |
-| `0xc2dd0–0xc2df3` | 35 | unattributed-runtime | `FUN_000c2dd0` |
+| `0xc2dd0–0xc2df3` | 35 | unattributed-runtime | `crt_printf` |
 | `0xc2df3–0xc2e4c` | 89 | watcom-identified | `__CMain` |
 | `0xc2e4c–0xc2e97` | 75 | unattributed-runtime | `FUN_000c2e4c` |
 | `0xc2e97–0xc2ee6` | 79 | unattributed-runtime | `FUN_000c2e97` |
@@ -2290,7 +2290,7 @@ In the library band, Binary Ninja reports 705 starts in the existing gaps. All 7
 | `0xc31c0–0xc3263` | 163 | unattributed-runtime | `FUN_000c31c0` |
 | `0xc3268–0xc3373` | 267 | unattributed-runtime | `FUN_000c3268` |
 | `0xc3373–0xc33a1` | 46 | watcom-identified | `int386` |
-| `0xc33a1–0xc33d3` | 50 | unattributed-runtime | `FUN_000c33a1` |
+| `0xc33a1–0xc33d3` | 50 | unattributed-runtime | `crt_fmemcpy` |
 | `0xc33e0–0xc34aa` | 202 | unattributed-runtime | `FUN_000c33e0` |
 | `0xc34aa–0xc34c7` | 29 | unattributed-runtime | `FUN_000c34aa` |
 | `0xc352d–0xc3564` | 55 | watcom-identified | `__flushall` |
@@ -2317,9 +2317,9 @@ In the library band, Binary Ninja reports 705 starts in the existing gaps. All 7
 | `0xc43ed–0xc441c` | 47 | unattributed-runtime | `FUN_000c43ed` |
 | `0xc441c–0xc4443` | 39 | unattributed-runtime | `FUN_000c441c` |
 | `0xc4444–0xc4457` | 19 | unattributed-runtime | `__doserror` |
-| `0xc4457–0xc4468` | 17 | hmi-sos | `FUN_000c4457` |
-| `0xc448d–0xc449e` | 17 | hmi-sos | `FUN_000c448d` |
-| `0xc44a0–0xc44a1` | 1 | hmi-sos | `FUN_000c44a0` |
+| `0xc4457–0xc4468` | 17 | hmi-sos | `sosDIGIErr_Start` |
+| `0xc448d–0xc449e` | 17 | hmi-sos | `sosDIGIErr_End` |
+| `0xc44a0–0xc44a1` | 1 | hmi-sos | `sosDIGIDrv_Start` |
 | `0xc44a1–0xc44ce` | 45 | hmi-sos | `FUN_000c44a1` |
 | `0xc44ce–0xc44fb` | 45 | hmi-sos | `FUN_000c44ce` |
 | `0xc44fb–0xc457f` | 132 | hmi-sos | `FUN_000c44fb` |
@@ -2348,27 +2348,27 @@ In the library band, Binary Ninja reports 705 starts in the existing gaps. All 7
 | `0xc4cc5–0xc4cef` | 42 | hmi-sos | `FUN_000c4cc5` |
 | `0xc4cf7–0xc4d34` | 61 | hmi-sos | `FUN_000c4cf7` |
 | `0xc4d34–0xc4d71` | 61 | hmi-sos | `FUN_000c4d34` |
-| `0xc4d71–0xc4d72` | 1 | hmi-sos | `FUN_000c4d71` |
-| `0xc4d72–0xc4d83` | 17 | hmi-sos | `FUN_000c4d72` |
+| `0xc4d71–0xc4d72` | 1 | hmi-sos | `sosDIGIDrv_End` |
+| `0xc4d72–0xc4d83` | 17 | hmi-sos | `sosDIGILoad_Start` |
 | `0xc4d83–0xc4fa5` | 546 | hmi-sos | `FUN_000c4d83` |
 | `0xc4fa5–0xc5077` | 210 | hmi-sos | `FUN_000c4fa5` |
 | `0xc5077–0xc5251` | 474 | hmi-sos | `FUN_000c5077` |
-| `0xc5251–0xc52e6` | 149 | hmi-sos | `FUN_000c5251` |
-| `0xc5303–0xc5314` | 17 | hmi-sos | `FUN_000c5303` |
-| `0xc5314–0xc5325` | 17 | hmi-sos | `FUN_000c5314` |
-| `0xc5382–0xc5393` | 17 | hmi-sos | `FUN_000c5382` |
-| `0xc5393–0xc53a4` | 17 | hmi-sos | `FUN_000c5393` |
-| `0xc5400–0xc5411` | 17 | hmi-sos | `FUN_000c5400` |
-| `0xc5411–0xc5422` | 17 | hmi-sos | `FUN_000c5411` |
-| `0xc5aad–0xc5b73` | 198 | hmi-sos | `FUN_000c5aad` |
+| `0xc5251–0xc52e6` | 149 | hmi-sos | `sosDIGIUnLoadTimer` |
+| `0xc5303–0xc5314` | 17 | hmi-sos | `sosDIGILoad_End` |
+| `0xc5314–0xc5325` | 17 | hmi-sos | `sosDIGIPlyng_Start` |
+| `0xc5382–0xc5393` | 17 | hmi-sos | `sosDIGIPlyng_End` |
+| `0xc5393–0xc53a4` | 17 | hmi-sos | `sosDIGIRate_Start` |
+| `0xc5400–0xc5411` | 17 | hmi-sos | `sosDIGIRate_End` |
+| `0xc5411–0xc5422` | 17 | hmi-sos | `sosDIGITmr_Start` |
+| `0xc5aad–0xc5b73` | 198 | hmi-sos | `sosTIMERHandler` |
 | `0xc5b73–0xc5b89` | 22 | hmi-sos | `FUN_000c5b73` |
-| `0xc5b89–0xc5b9a` | 17 | hmi-sos | `FUN_000c5b89` |
-| `0xc5b9a–0xc5bab` | 17 | hmi-sos | `FUN_000c5b9a` |
-| `0xc685f–0xc6870` | 17 | hmi-sos | `FUN_000c685f` |
-| `0xc6870–0xc6871` | 1 | hmi-sos | `FUN_000c6870` |
-| `0xc6871–0xc68e3` | 114 | unattributed-runtime | `FUN_000c6871` |
-| `0xc6ad4–0xc6b16` | 66 | unattributed-runtime | `FUN_000c6ad4` |
-| `0xc6b16–0xc6b17` | 1 | unattributed-runtime | `FUN_000c6b16` |
+| `0xc5b89–0xc5b9a` | 17 | hmi-sos | `sosDIGITmr_End` |
+| `0xc5b9a–0xc5bab` | 17 | hmi-sos | `sosDIGIDetec_Start` |
+| `0xc685f–0xc6870` | 17 | hmi-sos | `sosDIGIDetec_End` |
+| `0xc6870–0xc6871` | 1 | hmi-sos | `sosDIGITimer_Start` |
+| `0xc6871–0xc68e3` | 114 | unattributed-runtime | `_sosTIMERDRVInterrupt` |
+| `0xc6ad4–0xc6b16` | 66 | unattributed-runtime | `_sosTIMERDRVRestoreStack` |
+| `0xc6b16–0xc6b17` | 1 | unattributed-runtime | `sosDIGITimer_End` |
 | `0xc6b17–0xc6b5c` | 69 | watcom-identified | `_fstrcpy` |
 | `0xc6b5c–0xc6bee` | 146 | unattributed-runtime | `FUN_000c6b5c` |
 | `0xc6bee–0xc6c07` | 25 | unattributed-runtime | `FUN_000c6bee` |

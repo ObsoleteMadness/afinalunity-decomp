@@ -161,11 +161,11 @@ extern char g_cd_path[];    /**< DOS 0x1895f0: the CD's data directory */
 ush   makeword(uch *b);                                     /**< DOS 0x14bb0 (cpputils) */
 ulg   makelong(uch *sig);                                   /**< DOS 0x14bc4 (cpputils) */
 void *sprite_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
-void  sprite_free(void *p, const char *file, int line);                          /**< DOS 0x27714 */
+void  mem_free(void *p, const char *file, int line);                          /**< DOS 0x27714 */
 void *util_alloc_zeroed_b(unsigned size, const char *file, int line);            /**< DOS 0x279e0 */
 void  util_free(void *p);                                                       /**< DOS 0x279d0 */
-char *util_27a08(const char *s);                                                /**< DOS 0x27a08: copy of a string */
-void  sounds_234a4(void);                                                       /**< DOS 0x234a4: keeps the sound going */
+char *util_strdup(const char *s);                                                /**< DOS 0x27a08: copy of a string */
+void  sounds_service(void);                                                       /**< DOS 0x234a4: keeps the sound going */
 int   inflate(void);                                                            /**< DOS 0x198f4 (inflate.cpp) */
 int   inflate_free(void);                                                       /**< DOS 0x1995c (inflate.cpp) */
 
@@ -358,14 +358,14 @@ int zip_load(ZipDir *z, char *name, uch **data, ulg *size)
         if ((outbuf = (uch *)sprite_alloc(e->ucsize + strlen(name) + 1, name, DOUNZIP_FILE, 590)) == NULL)
             return -1;
         outcnt = 0;
-        sounds_234a4();
+        sounds_service();
         lseek(zipfd, e->offset, SEEK_SET);
         if (zip_extract(e->method, e->csize) != 0) {
             free(outbuf);
             return -1;
         }
         strcpy((char *)outbuf + e->ucsize, name);
-        sounds_234a4();
+        sounds_service();
     }
     *data = outbuf;
     if (size != NULL)
@@ -405,7 +405,7 @@ int zip_extract(unsigned method, long ucsize)
             read(zipfd, p, n);
             ucsize -= n;
             p += n;
-            sounds_234a4();
+            sounds_service();
         } while (ucsize > 0);
         unzip_busy = 0;
         return error;
@@ -469,10 +469,10 @@ int readbuf(char *buf, unsigned size)
  *  @note [asm] DOS 0x15890. */
 int readbyte(void)
 {
-    sounds_234a4();
+    sounds_service();
     if ((incnt = read(zipfd, (char *)inbuf, inbufsiz)) <= 0)
         return EOF;
-    sounds_234a4();
+    sounds_service();
     cur_zipfile_bufstart += inbufsiz;
     inptr = inbuf;
     --incnt;
@@ -806,7 +806,7 @@ int zip_fopen(ZipDir *z, char *name, ulg *size)
         if (zip_load(z, name, &z->open[i].data, size) == -1)
             return -1;
     }
-    z->open[i].name = util_27a08(name);
+    z->open[i].name = util_strdup(name);
     z->open[i].pos = 0;
     *size = z->open[i].size;
     return i;
@@ -817,12 +817,12 @@ int zip_fopen(ZipDir *z, char *name, ulg *size)
 void zip_fclose(ZipDir *z, int slot)
 {
     if (z->open[slot].fd == -1)
-        sprite_free(z->open[slot].data, DOUNZIP_FILE, 1431);
+        mem_free(z->open[slot].data, DOUNZIP_FILE, 1431);
     else if (z->open[slot].base == 0)
         close(z->open[slot].fd);
     z->open[slot].size = 0;
     if (z->open[slot].name != NULL)
-        sprite_free(z->open[slot].name, DOUNZIP_FILE, 1440);
+        mem_free(z->open[slot].name, DOUNZIP_FILE, 1440);
 }
 
 /** @brief Moves a slot's read position (SEEK_SET / SEEK_CUR; SEEK_END moves back from the current position).
@@ -850,7 +850,7 @@ ulg zip_fread(ZipDir *z, int slot, void *buf, ulg n)
 {
   long here;
 
-  sounds_234a4();
+  sounds_service();
   if (z->open[slot].fd == -1) {
     memcpy(buf, z->open[slot].data + z->open[slot].pos, n);
   }
@@ -868,6 +868,6 @@ ulg zip_fread(ZipDir *z, int slot, void *buf, ulg n)
     n = read(z->open[slot].fd, buf, n);
   }
   z->open[slot].pos += n;
-  sounds_234a4();
+  sounds_service();
   return n;
 }

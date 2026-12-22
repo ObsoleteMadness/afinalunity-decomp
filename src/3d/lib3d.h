@@ -231,12 +231,12 @@ extern int g_render_flags;              /**< DOS 0x236980: renderer option bits 
 extern SharedTexture *g_shared_textures;    /**< DOS 0x236998: textures shared by materials, newest first */
 
 /* the game's glue, trek/3d/sttng3d.cpp and the debug monitor */
-void sttng3d_9a767(void);                            /**< DOS 0x9a767 */
+void sttng3d_debug_enter_stub(void);                            /**< DOS 0x9a767 */
 void sttng3d_mono_print_wrapper(const char *s);      /**< DOS 0x9a744 */
 void bios_key_wait(void);                            /**< DOS 0x9a660 */
-void sttng3d_9a778(void);                            /**< DOS 0x9a778 */
-void help_9a6a0(void);                               /**< DOS 0x9a6a0: exits the program */
-void help_9a5b8(char *buf, char *fmt, char *arg);    /**< DOS 0x9a5b8: sprintf with one argument */
+void sttng3d_debug_leave_stub(void);                            /**< DOS 0x9a778 */
+void help_fatal_exit(void);                               /**< DOS 0x9a6a0: exits the program */
+void help_format_string(char *buf, char *fmt, char *arg);    /**< DOS 0x9a5b8: sprintf with one argument */
 unsigned sttng3d_read(void *dest, unsigned count);   /**< DOS 0x9a9ce */
 unsigned sttng3d_getc(void);                         /**< DOS 0x9a950: next byte of the open file, 0xffffffff at its end */
 void *sttng3d_alloc(unsigned size);                  /**< DOS 0x9a789 */
@@ -279,9 +279,9 @@ int texture_share(char *path, Material *m);          /**< DOS 0xbb2b8 */
 void bitmap_free(Bitmap *bm);                        /**< DOS 0xbb430 */
 void shared_texture_add(Bitmap *bm, char *path);     /**< DOS 0xbb384 */
 
-void lib3d_c8670(void);                              /**< DOS 0xc8670 */
-int lib3d_c86c0(float *pos, float *centre);          /**< DOS 0xc86c0: visibility test [inf] */
-void lib3d_c87b8(ScreenVertex *v);                   /**< DOS 0xc87b8: project [inf] */
+void raster_reset_flag(void);                              /**< DOS 0xc8670 */
+int sphere_is_visible(float *pos, float *centre);          /**< DOS 0xc86c0: visibility test [inf] */
+void vertex_project(ScreenVertex *v);                   /**< DOS 0xc87b8: project [inf] */
 void model_draw(Model *m, int flags);                /**< DOS 0xbb7ec */
 void part_cull(ModelPoly *p);                        /**< DOS 0xbb938 */
 void part_draw(ModelPoly *p);                        /**< DOS 0xbbbe8 */
@@ -289,9 +289,9 @@ void poly_flush(int n);                              /**< DOS 0xbc8e8 */
 int zbuf_alloc(void);                                /**< DOS 0xbcc68 */
 void screen_double(void);                              /**< DOS 0xbdc60 */
 int fog_mix(int level, int c);                       /**< DOS 0xc0154: 5:5:5 colour moved toward the fog colour */
-PolyVertex *lib3d_c8fb8(int mode, int *n);           /**< DOS 0xc8fb8: clip g_poly_verts; 0 when nothing is left */
-void lib3d_bcd70(PolyVertex *v, void *src, int mode, int n, int colour);    /**< DOS 0xbcd70: fill a polygon */
-void lib3d_bceb8(PolyVertex *v, void *src, int mode, int n, int colour);    /**< DOS 0xbceb8: fill a polygon (flag 0x8000) */
+PolyVertex *polygon_clip(int mode, int *n);           /**< DOS 0xc8fb8: clip g_poly_verts; 0 when nothing is left */
+void lib3d_fill_polygon_depth(PolyVertex *v, void *src, int mode, int n, int colour);    /**< DOS 0xbcd70: fill a polygon */
+void lib3d_fill_polygon(PolyVertex *v, void *src, int mode, int n, int colour);    /**< DOS 0xbceb8: fill a polygon (flag 0x8000) */
 void mesh_transform_used(Mesh *mesh);                /**< DOS 0xbb74c */
 void material_lib_release(Material *mats);           /**< DOS 0xbb0a0 */
 void bitmap_release(Bitmap *bm);                     /**< DOS 0xbb2fc */
@@ -305,11 +305,11 @@ MaterialLib *material_lib_find(char *name);          /**< DOS 0xbb1c4 */
 void model_release(Model *m);                        /**< DOS 0xba96c */
 void model_add(Model *m, char *name);                /**< DOS 0xba9f4 */
 ModelEntry *model_find(char *name);                  /**< DOS 0xbaa70 */
-int sttng3d_9ab62(char *a, char *b);                 /**< DOS 0x9ab62: stricmp */
+int sttng3d_compare_names(char *a, char *b);                 /**< DOS 0x9ab62: stricmp */
 unsigned sttng3d_seek(unsigned offset, unsigned whence);    /**< DOS 0x9aae3 */
-void help_9a5dd(char *buf, char *fmt, float arg);    /**< DOS 0x9a5dd: sprintf with one float argument */
-void help_9a607(char *buf, char *fmt, int arg);      /**< DOS 0x9a607: sprintf with one int argument */
-void lib3d_c7d84(void **blocks, int flag);           /**< DOS 0xc7d84 */
+void help_format_float(char *buf, char *fmt, float arg);    /**< DOS 0x9a5dd: sprintf with one float argument */
+void help_format_int(char *buf, char *fmt, int arg);      /**< DOS 0x9a607: sprintf with one int argument */
+void model_commands_run(void **blocks, int flag);           /**< DOS 0xc7d84 */
 
 /** @brief memset as an inline `rep stosd` / `rep stosb` sequence, the form in model_load [asm 0xba93f]; Watcom 10.0a's
  *  own memset intrinsic (`#pragma intrinsic(memset)`) is a `rep stosw` sequence instead. */

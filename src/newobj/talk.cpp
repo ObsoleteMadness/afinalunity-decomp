@@ -14,7 +14,7 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 
-/** Object currently speaking in talk_string (saved and restored around a line). [dec] Was Ghidra DAT_002115c0 (DOS 0x2115c0). */
+/** Object currently speaking in talk_dispatch_line (saved and restored around a line). [dec] Was Ghidra DAT_002115c0 (DOS 0x2115c0). */
 #define g_talk_speaker (DAT_002115c0)
 
 /** Set to 1 while a talk line is being shown, cleared afterwards. [inf] Was Ghidra DAT_001683c0 (DOS 0x1683c0). */
@@ -71,7 +71,7 @@ void talk_show_line(Object *self, int text, undefined4 voice)
  * @brief Dispatch a tagged dialogue/action string ('!', '@', '^', '~', '|', or plain speech).
  * @note [asm] DOS VA 0xafd5f
  */
-void talk_string(int world, Object *actor, undefined *speaker_id, char *str,
+void talk_dispatch_line(int world, Object *actor, undefined *speaker_id, char *str,
                  undefined4 voice_group, undefined4 voice_subgroup, undefined4 voice_id)
 {
   Object *speaker_obj;
@@ -106,20 +106,20 @@ void talk_string(int world, Object *actor, undefined *speaker_id, char *str,
       int advice_len;
       char advice_buf[512];
       if (actor != (Object *)0) {
-        topic = awaycurs_get_dat_20fdcc();
+        topic = awaycurs_get_hint_section();
         level = ((bool)isdigit(p[1])) ? ((signed char)p[1] - '0') : 2;
         can_advise = (level == 3 || topic == -1) ? (signed char)0 : (signed char)1;
         speaker_id = ((int)actor->id < 15) ? actor->id : (undefined *)15;
         mono_print("Fire Advice %d, Level %d by %05x\n", topic, level, speaker_id);
         advice = (char *)0;
         if (can_advise != 0) {
-          advice = awaycurs_3cfa9(speaker_id, level, &advice_len, advice_flag);
+          advice = awaycurs_find_hint(speaker_id, level, &advice_len, advice_flag);
         }
         if (advice != (char *)0) {
           memcpy(advice_buf, advice, advice_len);
           advice_buf[advice_len] = '\0';
           if (advice_buf[0] != '@') {
-            talk_show_line(actor, (int)advice_buf, talk_b04fb('h', (uint)speaker_id, g_vmstate->world, level, topic));
+            talk_show_line(actor, (int)advice_buf, talk_format_voice_name('h', (uint)speaker_id, g_vmstate->world, level, topic));
             return;
           }
           p = advice_buf;
@@ -194,14 +194,14 @@ void talk_string(int world, Object *actor, undefined *speaker_id, char *str,
       if (token == '!' && !talked) {
         if (lists_find_node(g_vmstate->awayTeam, actor)) {
           if (next_ch != '0') {
-            talk_string(world, actor, actor->id, "@95,34,42", -1, -1, -1);
+            talk_dispatch_line(world, actor, actor->id, "@95,34,42", -1, -1, -1);
           }
         }
         else {
           g_talk_active = 0;
           char *fail_line = (char *)lib3d_stock_fail_line(5, (int)speaker_obj->id, 0x4000);
           if (fail_line != (char *)0) {
-            talk_string(world, (Object *)0, speaker_obj->id, fail_line, -1, -1, -1);
+            talk_dispatch_line(world, (Object *)0, speaker_obj->id, fail_line, -1, -1, -1);
           }
           g_talk_active = 1;
         }
@@ -210,18 +210,18 @@ void talk_string(int world, Object *actor, undefined *speaker_id, char *str,
     }
     break;
   case '^':
-    talk_cannot_find_attext(g_vmstate->world, g_vmstate->screen, atoi((char *)(p + 1)));
-    g_vmstate->textLog = lists_append(g_vmstate->textLog, util_27a08((char *)p));
+    talk_show_text_overlay(g_vmstate->world, g_vmstate->screen, atoi((char *)(p + 1)));
+    g_vmstate->textLog = lists_append(g_vmstate->textLog, util_strdup((char *)p));
     break;
   case '~':
-    tricord_4158d(g_vmstate->world, atoi(str + 1));
+    tricord_run(g_vmstate->world, atoi(str + 1));
     break;
   case '|':
     sound_set_pan(0, (speaker_obj->x - 0x140) * 0x4c + 0x8000);
     {
       SpeechWindow *bubble = new (TALK_FILE, 0xf6) SpeechWindow(
         g_screen_width >> 1, g_screen_height >> 1, str + 1, (int)speaker_id,
-        talk_b04fb('l', (uint)speaker_id, voice_group, voice_subgroup, voice_id), 0x1e, 0x20);
+        talk_format_voice_name('l', (uint)speaker_id, voice_group, voice_subgroup, voice_id), 0x1e, 0x20);
       newwins_run_window_events(bubble, 1);
       converse_replay_add_line((int *)speaker_obj, str + 1);
       delete bubble;
@@ -232,7 +232,7 @@ void talk_string(int world, Object *actor, undefined *speaker_id, char *str,
     {
       SpeechWindow *bubble = new (TALK_FILE, 0x101) SpeechWindow(
         g_screen_width >> 1, g_screen_height >> 1, str, (int)speaker_id,
-        talk_b04fb('t', (uint)speaker_id, voice_group, voice_subgroup, voice_id), -1, -1);
+        talk_format_voice_name('t', (uint)speaker_id, voice_group, voice_subgroup, voice_id), -1, -1);
       newwins_run_window_events(bubble, 1);
       converse_replay_add_line((int *)speaker_obj, str);
       delete bubble;
@@ -245,7 +245,7 @@ void talk_string(int world, Object *actor, undefined *speaker_id, char *str,
  * @brief Format a voice (.vac) filename into the static buffer and rotate the 3-slot history ring.
  * @note [asm] DOS VA 0xb04fb
  */
-undefined * talk_b04fb(int prefix_char, uint speaker_id, int group, int subgroup, int line_id)
+undefined * talk_format_voice_name(int prefix_char, uint speaker_id, int group, int subgroup, int line_id)
 {
   if (line_id == -1 || subgroup == -1 || line_id == -1) {
     return (undefined *)0;
@@ -274,7 +274,7 @@ undefined * talk_b04fb(int prefix_char, uint speaker_id, int group, int subgroup
  * @brief Load and render an away-team text overlay (t_XXYY00.bst) matching the requested entry ID.
  * @note [asm] DOS VA 0xb0644
  */
-void talk_cannot_find_attext(undefined4 world, undefined4 screen, int text_id)
+void talk_show_text_overlay(undefined4 world, undefined4 screen, int text_id)
 {
   char filename[80];
   int id;
@@ -288,7 +288,7 @@ void talk_cannot_find_attext(undefined4 world, undefined4 screen, int text_id)
   int size;
 
   sprintf(filename, "t_%02x%02x00.bst", world, screen);
-  buf = (char *)resmgr_2160c(filename, (SCRIPT *)&size);
+  buf = (char *)resmgr_load(filename, (SCRIPT *)&size);
   if (buf == (char *)0) {
     mono_print("Cannot find attext file");
   }
@@ -323,9 +323,9 @@ void talk_cannot_find_attext(undefined4 world, undefined4 screen, int text_id)
           p++;
         }
         else {
-          awayteam_select_font(font);
+          screen_select_font(font);
           cpputils_fill_rect(x, y, x + w, y + h, 0x80);
-          awayteam_update_span_bounds(x, y, x + w, y + h);
+          screen_mark_dirty(x, y, x + w, y + h);
           while (*p != '@') {
             char line[132];
             char *dst;
@@ -422,7 +422,7 @@ undefined * lib3d_stock_fail_line(int action, int obj_id, uint flags)
  * @brief Parse an "@conv,resp" dialogue reference string into two integer IDs.
  * @note [asm] DOS VA 0xb09df
  */
-void talk_b09df(char *str, int *out_conv, int *out_resp)
+void talk_parse_reference(char *str, int *out_conv, int *out_resp)
 {
   char buf2[16];
   char buf1[16];

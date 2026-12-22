@@ -1,14 +1,14 @@
 /** @file space.cpp */
 
-#define NOPROTO_space_809a0
-#define NOPROTO_space_tactic_when_orientation_stub
-#define NOPROTO_space_80e90
-#define NOPROTO_space_error_couldn_t
-#define NOPROTO_space_space_structure_seems
-#define NOPROTO_space_space_combat_reduced
-#define NOPROTO_space_initialization_failed_program
-#define NOPROTO_space_826a4
-#define NOPROTO_space_826ff
+#define NOPROTO_tactics_when_orientation_old
+#define NOPROTO_tactics_when_orientation_old
+#define NOPROTO_space_run_combat
+#define NOPROTO_space_environment_create
+#define NOPROTO_space_environment_destroy
+#define NOPROTO_space_combat_close
+#define NOPROTO_space_combat_open
+#define NOPROTO_space_panels_hide
+#define NOPROTO_space_panels_show
 #define NOPROTO_space_panels_hide
 #define NOPROTO_space_panels_show
 
@@ -49,19 +49,19 @@ struct SpaceShipList {
 /** Set to 1 by reactor_warning while the warning is showing. [inf] Was Ghidra DAT_00210df8 (DOS 0x210df8). */
 #define g_reactor_warning_active (DAT_00210df8)
 
-/** Last difficulty value seen by space_80e90 (detects a change). [inf] Was Ghidra DAT_0016642c (DOS 0x16642c). */
+/** Last difficulty value seen by space_run_combat (detects a change). [inf] Was Ghidra DAT_0016642c (DOS 0x16642c). */
 #define g_last_difficulty (DAT_0016642c)
 
-/** Space animation selector, 0 = none (passed to anim_794f3). [inf] Was Ghidra DAT_00210d60 (DOS 0x210d60). */
+/** Space animation selector, 0 = none (passed to anim_set_weapons). [inf] Was Ghidra DAT_00210d60 (DOS 0x210d60). */
 #define g_space_anim_a (DAT_00210d60)
 
-/** Space effect mode passed to fx_7a025; 4 = none. [inf] Was Ghidra DAT_00210d5c (DOS 0x210d5c). */
+/** Space effect mode passed to fx_set_alert_level; 4 = none. [inf] Was Ghidra DAT_00210d5c (DOS 0x210d5c). */
 #define g_space_fx_mode (DAT_00210d5c)
 
-/** Space animation byte (passed to anim_79303, saved with the combat state). [inf] Was Ghidra DAT_00210d61 (DOS 0x210d61). */
+/** Space animation byte (passed to anim_set_shields, saved with the combat state). [inf] Was Ghidra DAT_00210d61 (DOS 0x210d61). */
 #define g_space_anim_b (DAT_00210d61)
 
-/** Space combat state flags (bit 0 and bit 1 tested in space_80e90). [inf] Was Ghidra DAT_00210df4 (DOS 0x210df4). */
+/** Space combat state flags (bit 0 and bit 1 tested in space_run_combat). [inf] Was Ghidra DAT_00210df4 (DOS 0x210df4). */
 #define g_space_flags (DAT_00210df4)
 
 /** Target/selection id, 0xffffffff = none. [inf] Was Ghidra DAT_00166430 (DOS 0x166430). */
@@ -85,24 +85,24 @@ struct SpaceShipList {
 /** Cleared during space initialisation. [inf] Was Ghidra DAT_00210d58 (DOS 0x210d58). */
 #define g_space_init_flag_b (DAT_00210d58)
 
-/** Block read/written with the save game by space_81ab1/bad_file_load (4 bytes). [inf] Was Ghidra DAT_00210e94 (DOS 0x210e94). */
+/** Block read/written with the save game by space_save_block/bad_file_load (4 bytes). [inf] Was Ghidra DAT_00210e94 (DOS 0x210e94). */
 #define g_space_saved_block (DAT_00210e94)
-int runtime_b1123(...);
+int crt_fwrite(...);
 
-int runtime_b0dcd(...);
-int runtime_b81ec(...);
-int runtime_b9744(...);
-int runtime_bb480(...);
+int crt_fread(...);
+int vec_distance(...);
+int viewport_set(...);
+int render_flags_set(...);
 int runtime_bcbdc(...);
-int runtime_bccf8(...);
-int runtime_bd8f0(...);
-int runtime_bd8fc(...);
-bool space_tactic_when_orientation_stub(void);
-int space_80e90(void);
-SpcEnv * space_error_couldn_t(void);
-char space_space_structure_seems(void);
-char space_space_combat_reduced(void);
-bool space_initialization_failed_program(void);
+int lib3d_shutdown(...);
+int light_set_ambient(...);
+int light_add_dir(...);
+bool tactics_when_orientation_old(void);
+int space_run_combat(void);
+SpcEnv * space_environment_create(void);
+char space_environment_destroy(void);
+char space_combat_close(void);
+bool space_combat_open(void);
 void space_panels_hide(void);
 void space_panels_show(void);
 
@@ -119,7 +119,7 @@ struct TacticPositionCondition {
  *  coordinate of the ship itself (25) or its target (24, 26); a zero value takes the subject's coordinate.  Relation 1
  *  ">", 2 ">=", 3 "=", 4 "<", 5 "<=", 6 "!=".
  *  @note DOS VA 0x7ff9c [asm]. */
-bool space_tactic_when_position(TacticPositionCondition *condition)
+bool tactics_when_position(TacticPositionCondition *condition)
 {
   float *ship_position;
   float *subject_position;
@@ -215,7 +215,7 @@ struct TacticWayCondition {
  *  6 "!=" by 0.0005).  For the X axis the original stores the distance in the value instead of the measure, so the
  *  measure is unset; kept as the original.
  *  @note DOS VA 0x802a0 [asm]. */
-bool space_tactic_when_way(TacticWayCondition *condition)
+bool tactics_when_waypoint(TacticWayCondition *condition)
 {
   float dx;
   float dy;
@@ -289,7 +289,7 @@ struct TacticOrientationCondition {
 /** Evaluate a tactics orientation trigger: one of the ship's orientation angles against a value or another ship's
  *  angle.  Unknown subjects, axes or relations print an error (and an unknown relation is false).
  *  @note DOS VA 0x80700 [asm]. */
-bool space_tactic_when_orientation(TacticOrientationCondition *condition)
+bool tactics_when_orientation(TacticOrientationCondition *condition)
 {
   int *ship_angles;
   int *subject_angles;
@@ -368,7 +368,7 @@ bool space_tactic_when_orientation(TacticOrientationCondition *condition)
 
 /** An old "when orientation" trigger handler: only the trace line, never true.
  *  @note DOS VA 0x809a0 [asm]. */
-bool space_tactic_when_orientation_stub(void)
+bool tactics_when_orientation_old(void)
 {
   if (g_tactic_trace)
     mono_print("TACTIC> When Orientation\n");
@@ -385,7 +385,7 @@ struct TacticSpeedCondition {
 /** Evaluate a tactics speed trigger: the subject's speed against the ship's own speed (float at +0x190).  Relation 1
  *  is "value < ship speed", 2 "<=", 3 "==", 4 ">", 5 ">=".  Unknown subjects or relations print an error.
  *  @note DOS VA 0x809d1 [asm]. */
-bool space_tactic_when_speed(TacticSpeedCondition *condition)
+bool tactics_when_speed(TacticSpeedCondition *condition)
 {
   int speed;
   int negate;
@@ -443,7 +443,7 @@ struct TacticProximityCondition {
  *  The comparison for each relation is the original's (1 is "distance <= value", 2 ">", 3 ">=", 4 "==", 5 "<"), one
  *  step off the trace names.  Unknown relations print an error and are false.
  *  @note DOS VA 0x80be4 [asm]. */
-bool space_tactic_proximity(TacticProximityCondition *condition)
+bool tactics_when_proximity(TacticProximityCondition *condition)
 {
   float *ship_position;
   float *target_position;
@@ -481,7 +481,7 @@ struct TacticDeltaCondition {
 
 /** Evaluate a tactics delay trigger: arm it on first use, true (and disarmed) once the game clock reaches the deadline.
  *  @note DOS VA 0x80dbc [asm]. */
-bool space_tactic_when_delta(TacticDeltaCondition *condition)
+bool tactics_when_delay(TacticDeltaCondition *condition)
 {
   if (g_tactic_trace) {
     mono_print("TACTIC> When Delta\n");
@@ -496,9 +496,9 @@ bool space_tactic_when_delta(TacticDeltaCondition *condition)
   return false;
 }
 
-/** @brief (not yet identified)
+/** @brief Returns true once in n times, at random.
  *  @note DOS VA 0x80e37, 60 bytes. */
-bool space_80e37(undefined4 *param_1)
+bool tactics_when_random(undefined4 *param_1)
 
 {
   uint uVar1;
@@ -508,13 +508,14 @@ bool space_80e37(undefined4 *param_1)
 }
 
 #define DAT_001896a4 (*(int **)&DAT_001896a4)
-int space_80e90(void)
+/** @brief Runs a battle: sets it up, runs the tactical and engineering screens, and returns the next screen. */
+int space_run_combat(void)
 {
   int i;
   int other_ships;
 
   other_ships = 0;
-  space_initialization_failed_program();
+  space_combat_open();
   if (g_difficulty != g_last_difficulty) {
     switch (g_difficulty) {
       case 0:
@@ -544,28 +545,28 @@ int space_80e90(void)
       if (other_ships != 0) {
         int panel;
 
-        fx_7a560();
+        fx_raise_shields_full();
         g_space_anim_a = 0;
-        anim_794a0();
-        anim_79164();
+        anim_toggle_weapons();
+        anim_sliders_full();
         panel = *(int *)(DAT_001896a4[10] + 0xe3c);
         *(int *)(panel + 4) = 100;
         panel = *(int *)(DAT_001896a4[10] + 0xe90);
         *(int *)(panel + 4) = 100;
         if (g_space_fx_mode != 4) {
-          fx_7a2cc(4);
+          fx_set_alert_level_quiet(4);
         }
       }
     }
   }
-  camera_8f5ed();
+  camera_stack_clear();
   g_space_mode = 7;
   g_reactor_warning_active = 0;
   if (g_ai_active != 0) {
-    anim_785e7();
+    anim_tactical_ai_enable();
   }
   else {
-    anim_7865d();
+    anim_tactical_ai_disable();
   }
   if (*(uint *)g_Combat_211380 > 1) {
     /* The original tests the player's target here but does nothing with the result. [asm] 0x81046 */
@@ -573,42 +574,43 @@ int space_80e90(void)
     }
     geoload_select_target(*(int *)g_Combat_211380 - 1);
   }
-  scanner_932db();
-  camera_8f86e();
-  camera_8f3d6(*(undefined4 *)&g_Combat_211380->field_0xc,0);
+  scanner_queue_ship_texts();
+  camera_reset_view();
+  camera_cut_to(*(undefined4 *)&g_Combat_211380->field_0xc,0);
   if (DAT_001896a4 != 0 && *DAT_001896a4 == 0) {
     mech_space_toggle_button(DAT_001896a4[0x24]);
   }
-  anim_794f3(g_space_anim_a);
-  anim_79303(g_space_anim_b);
-  fx_7a025(g_space_fx_mode);
+  anim_set_weapons(g_space_anim_a);
+  anim_set_shields(g_space_anim_b);
+  fx_set_alert_level(g_space_fx_mode);
   anim_select_target(*(undefined4 *)&g_Combat_211380->field_0xc);
   if (*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x548) != 0) {
     *(int *)&g_Combat_211380->field_0x4 = *(int *)(*(int *)&g_Combat_211380->field_0xc + 0x548);
   }
-  spcutil_827c4();
+  spcutil_combat_loop();
   if ((bool)(g_space_flags & 1) && !(bool)(g_space_flags & 2)) {
-    mech_engineering_reduced();
+    mech_engineering_close();
   }
   if ((bool)(g_space_flags & 2)) {
     if (g_space_mode == 9) {
       return g_space_mode;
     }
   }
-  space_space_combat_reduced();
-  gl_71e95();
+  space_combat_close();
+  gl_debug_stub_c();
   g_ui_mode = g_space_mode;
   return g_space_mode;
 }
 
 #undef DAT_001896a4
 
-SpcEnv * space_error_couldn_t(void)
+/** @brief Allocates the tactical screen's environment. */
+SpcEnv * space_environment_create(void)
 
 {
   SpcEnv *pSVar1;
   
-  pSVar1 = (SpcEnv *)(_ncalloc(0xac,"SpcEnv","..\\space\\space.cpp",0x16d));
+  pSVar1 = (SpcEnv *)(mem_alloc(0xac,"SpcEnv","..\\space\\space.cpp",0x16d));
   if (pSVar1 == (SpcEnv *)0x0) {
     mono_print("%s\n","Error: Couldn\'t create space combat environment!\n");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x16e);
@@ -636,7 +638,8 @@ SpcEnv * space_error_couldn_t(void)
 }
 
 #define DAT_001896a4 (*(int **)&DAT_001896a4)
-char space_space_structure_seems(void)
+/** @brief Closes the battle if it is running and frees the tactical screen's environment. */
+char space_environment_destroy(void)
 {
   if (DAT_001896a4 == 0) {
     return 0;
@@ -647,10 +650,10 @@ char space_space_structure_seems(void)
     sttng_fatal_error(0,"Space structure seems corrupt.",config_error_exit_code());
   }
   if (*DAT_001896a4 == 0) {
-    space_space_combat_reduced();
+    space_combat_close();
   }
   *(undefined1 *)(DAT_001896a4 + 0x2a) = 0;
-  sprite_free(DAT_001896a4,"..\\space\\space.cpp",0x19f);
+  mem_free(DAT_001896a4,"..\\space\\space.cpp",0x19f);
   DAT_001896a4 = 0;
   return 1;
 }
@@ -658,18 +661,18 @@ char space_space_structure_seems(void)
 #undef DAT_001896a4
 
 #define DAT_001896a4 (*(int **)&DAT_001896a4)
-/** @brief (inferred [inf]) contains the string "SPACE COMBAT REDUCED.\\n"
+/** @brief Ends a battle: runs the destroyed ships' scripts and frees ships, effects and pictures.
  *  @note DOS VA 0x8136a, 770 bytes. */
-char space_space_combat_reduced(void)
+char space_combat_close(void)
 {
   struct HelmPages { char field_0x0[0x14]; struct { int count; int buttons; int field_0x8[2]; } pages[6]; };
   int i;
 
-  sprite_free(*(undefined4 *)(DAT_001896a4[0x21] + 0x10),"..\\space\\space.cpp",0x1ae);
+  mem_free(*(undefined4 *)(DAT_001896a4[0x21] + 0x10),"..\\space\\space.cpp",0x1ae);
   dbgmenu_tools_memory_sanity_check();
   key_disable_held();
   units_control_audio(0,3,8,0,shiploop_get_dat_102ac4());
-  audio_75693();
+  audio_shutdown_stub();
   if (!(g_mono_modal_flag)) {
     for (i = 0; (uint)i < *(uint *)g_Combat_211380; i++) {
       int ship = ((SpaceShipList *)g_Combat_211380)->ships[i];
@@ -682,20 +685,20 @@ char space_space_combat_reduced(void)
         event.value = 0;
         event.target = -1;
         event.timer = -1;
-        ai_76fb9(&event);
+        ai_run_destroyed_script(&event);
       }
     }
   }
-  fx_7a9d3();
+  fx_free_explosions();
   while (*(uint *)g_Combat_211380 > 0) {
-    geoload_instance_skipped(((SpaceShipList *)g_Combat_211380)->ships[0]);
+    geoload_remove_ship(((SpaceShipList *)g_Combat_211380)->ships[0]);
   }
-  fx_7ce40();
-  camera_91c78();
+  fx_free_tactics();
+  camera_clear_scanner_ships();
   stars_free();
-  weapons_85b0f();
-  scanner_92b94();
-  fx_7a497();
+  weapons_free_torpedoes();
+  scanner_messages_free();
+  fx_free_alert_levels();
   if (*(int *)(DAT_001896a4[0x29] + 0x18) != 0) {
     sound_free_sample(*(Menu **)(DAT_001896a4[0x29] + 0x18));
   }
@@ -714,15 +717,15 @@ char space_space_combat_reduced(void)
   *(int *)DAT_001896a4[0x29] = 0;
   *(int *)(DAT_001896a4[0x29] + 0xc) = 0;
   dbgmenu_tools_memory_sanity_check();
-  sprite_free(DAT_001896a4[0x29],"..\\space\\space.cpp",0x206);
+  mem_free(DAT_001896a4[0x29],"..\\space\\space.cpp",0x206);
   for (i = 0; i < 6; i++) {
-    sprite_free(((HelmPages *)DAT_001896a4)->pages[i].buttons,"..\\space\\space.cpp",0x20f);
+    mem_free(((HelmPages *)DAT_001896a4)->pages[i].buttons,"..\\space\\space.cpp",0x20f);
   }
-  spcutil_84e3d();
+  spcutil_free_bitmaps();
   geoload_update_ship_map_cells();
-  geoload_956e6();
-  camera_8f36d();
-  runtime_bccf8();
+  geoload_free_combat();
+  camera_free();
+  lib3d_shutdown();
   *(byte *)&g_space_flags &= 0xf7;
   *(byte *)&g_space_flags &= 0xfb;
   g_ai_active = 0;
@@ -735,37 +738,38 @@ char space_space_combat_reduced(void)
 #undef DAT_001896a4
 
 #define DAT_001896a4 (*(int **)&DAT_001896a4)
-bool space_initialization_failed_program(void)
+/** @brief Prepares a battle: loads the tactical screen, the ships and their effects. */
+bool space_combat_open(void)
 
 {
   g_flight_flag_d = 0;
-  bridge_6231d(1);
-  audio_75682();
+  bridge_cleanup_sprites(1);
+  audio_init_stub();
   key_enable_held();
   if ((DAT_001896a4 == 0) || ((*(unsigned char *)(DAT_001896a4 + 0x2a) & 0xff) != 0xcf)) {
     mono_print("%s\n","Not a valid environment pointer!");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x240);
     sttng_fatal_error(0,"Not a valid environment pointer!",config_error_exit_code());
   }
-  camera_out_memory();
+  camera_create();
   if (runtime_bcbdc() != 0) {
     mono_print("%s\n","Not enough memory! Program is aborted.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x24b);
     sttng_fatal_error(0,"Not enough memory! Program is aborted.",config_error_exit_code());
   }
-  help_9a6cf();
-  runtime_bd8f0(0x3f0ccccd);
-  spcutil_84cd6();
+  help_setup_viewport();
+  light_set_ambient(0x3f0ccccd);
+  spcutil_load_bitmaps();
   if (DAT_001896a4[3] == 0) {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n","Initialization failed! Program is aborted.", "..\\space\\space.cpp",600);
-    runtime_bccf8();
+    lib3d_shutdown();
     mono_print("%s\n","Combat initialization failed!\n");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x25c);
     sttng_fatal_error(0,"Combat initialization failed!\n",config_error_exit_code());
   }
-  spcutil_84ec5();
+  spcutil_setup_screen();
   stars_enough_memory_star();
-  DAT_001896a4[0x29] = (int)_ncalloc(0x1c,"SndPtr","..\\space\\space.cpp",0x274);
+  DAT_001896a4[0x29] = (int)mem_alloc(0x1c,"SndPtr","..\\space\\space.cpp",0x274);
   if (DAT_001896a4[0x29] == 0) {
     mono_print("%s\n","Couldn\'t create a table of sound pointers");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x277);
@@ -781,13 +785,13 @@ bool space_initialization_failed_program(void)
   g_space_flags = g_space_flags | 4;
   g_space_init_flag_a = 0;
   g_space_init_mode = 3;
-  if (!spcutil_initialize_combat_panels()) {
+  if (!spcutil_init_panels()) {
     mono_print("%s\n","LoadScreens failed");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x28d);
     sttng_fatal_error(0,"LoadScreens failed",config_error_exit_code());
   }
   units_control_audio("ENTERPRI.RAC",0,8,1,shiploop_get_dat_102ac4());
-  geoload_combat_world_found();
+  geoload_create_combat();
   if (((g_viewscr_trigger_arg != -1) && (g_viewscr_trigger_arg != 0x50))) {
     g_ai_active = 1;
     geoload_load_combat_screen(g_viewscr_trigger_arg);
@@ -801,28 +805,28 @@ bool space_initialization_failed_program(void)
       geoload_load_combat_screen(0x50);
     }
   }
-  runtime_b9744(0,0,0x3f800000,0x3f800000,0x3f000000,0x3f000000,0xaab);
-  runtime_bb480(0x4000);
-  runtime_bd8fc(0,0xbf800000,0x3f800000);
-  weapons_torpedo_creation_failed();
-  texture_894b4();
-  fx_problem_creating_explosion();
+  viewport_set(0,0,1.0f,1.0f,0.5f,0.5f,0xaab);
+  render_flags_set(0x4000);
+  light_add_dir(0,0xbf800000,0x3f800000);
+  weapons_create_torpedoes();
+  texture_grid_init();
+  fx_load_explosions();
   cpputils_update_rect(0,0,0x27f,0x1df);
   weapons_shield_gauges_update(1);
   weapons_torpedo_gauges_update(1);
   g_space_flags = g_space_flags | 4;
   *DAT_001896a4 = 0;
-  help_97f53();
-  help_9a387();
+  help_reset_bindings();
+  help_load_options();
   g_space_init_flag_b = 0;
   return true;
 }
 #undef DAT_001896a4
 
 #define DAT_001896a8 (*(SHIPUNIT **)&DAT_001896a8)
-/** @brief (not yet identified)
+/** @brief Writes the ship and battle state to a saved game.
  *  @note DOS VA 0x81ab1, 1165 bytes. */
-void space_81ab1(undefined4 param_1)
+void space_save_block(undefined4 param_1)
 
 {
   int iVar1;
@@ -831,80 +835,80 @@ void space_81ab1(undefined4 param_1)
   undefined4 local_14;
   
   local_14 = 0x8080808;
-  runtime_b1123(&local_14,4,1,param_1);
-  runtime_b1123(&g_ai_active,4,1,param_1);
-  runtime_b1123(&g_viewscr_trigger_arg,4,1,param_1);
+  crt_fwrite(&local_14,4,1,param_1);
+  crt_fwrite(&g_ai_active,4,1,param_1);
+  crt_fwrite(&g_viewscr_trigger_arg,4,1,param_1);
   if (DAT_001896a8 != 0) {
     local_14 = 0xa0a0a0a;
-    runtime_b1123(&local_14,4,1,param_1);
-    runtime_b1123(DAT_001896a8,0x1e,1,param_1);
-    runtime_b1123(&DAT_001896a8->field33_0x24,4,1,param_1);
-    runtime_b1123(&DAT_001896a8->field_0x50,4,1,param_1);
-    runtime_b1123(&DAT_001896a8->field_0x58,0x68,1,param_1);
-    runtime_b1123(&DAT_001896a8->field_0xc0,0x38,1,param_1);
+    crt_fwrite(&local_14,4,1,param_1);
+    crt_fwrite(DAT_001896a8,0x1e,1,param_1);
+    crt_fwrite(&DAT_001896a8->field33_0x24,4,1,param_1);
+    crt_fwrite(&DAT_001896a8->field_0x50,4,1,param_1);
+    crt_fwrite(&DAT_001896a8->field_0x58,0x68,1,param_1);
+    crt_fwrite(&DAT_001896a8->field_0xc0,0x38,1,param_1);
     gl_link_unit_gauges(DAT_001896a8);
     for (local_1c = 0; local_1c < (int)DAT_001896a8->field33_0x24; local_1c++) {
       iVar1 = DAT_001896a8->field32_0x20 + local_1c * 0x9c;
-      runtime_b1123(iVar1 + 0x30,4,1,param_1);
-      runtime_b1123(iVar1 + 0x34,4,1,param_1);
-      runtime_b1123(iVar1 + 0x38,4,1,param_1);
-      runtime_b1123(iVar1 + 0x3c,4,1,param_1);
-      runtime_b1123(iVar1 + 0x4c,4,1,param_1);
-      runtime_b1123(iVar1 + 0x60,4,1,param_1);
-      runtime_b1123(iVar1 + 100,4,1,param_1);
-      runtime_b1123(iVar1 + 0x68,4,1,param_1);
-      runtime_b1123(iVar1 + 0x6c,4,1,param_1);
-      runtime_b1123(iVar1 + 0x70,4,1,param_1);
-      runtime_b1123(iVar1 + 0x84,4,1,param_1);
-      runtime_b1123(iVar1 + 0x90,4,1,param_1);
-      runtime_b1123(iVar1 + 0x98,4,1,param_1);
-      runtime_b1123(iVar1 + 0x94,4,1,param_1);
+      crt_fwrite(iVar1 + 0x30,4,1,param_1);
+      crt_fwrite(iVar1 + 0x34,4,1,param_1);
+      crt_fwrite(iVar1 + 0x38,4,1,param_1);
+      crt_fwrite(iVar1 + 0x3c,4,1,param_1);
+      crt_fwrite(iVar1 + 0x4c,4,1,param_1);
+      crt_fwrite(iVar1 + 0x60,4,1,param_1);
+      crt_fwrite(iVar1 + 100,4,1,param_1);
+      crt_fwrite(iVar1 + 0x68,4,1,param_1);
+      crt_fwrite(iVar1 + 0x6c,4,1,param_1);
+      crt_fwrite(iVar1 + 0x70,4,1,param_1);
+      crt_fwrite(iVar1 + 0x84,4,1,param_1);
+      crt_fwrite(iVar1 + 0x90,4,1,param_1);
+      crt_fwrite(iVar1 + 0x98,4,1,param_1);
+      crt_fwrite(iVar1 + 0x94,4,1,param_1);
       if (*(int *)(iVar1 + 0x88) != 0) {
         local_18 = **(undefined4 **)(iVar1 + 0x88);
       }
       else {
         local_18 = 0xffffffff;
       }
-      runtime_b1123(&local_18,4,1,param_1);
+      crt_fwrite(&local_18,4,1,param_1);
       if (*(int *)(iVar1 + 0x88) != 0) {
         local_18 = *(undefined4 *)(*(int *)(iVar1 + 0x88) + 4);
       }
       else {
         local_18 = 0xffffffff;
       }
-      runtime_b1123(&local_18,4,1,param_1);
+      crt_fwrite(&local_18,4,1,param_1);
       if (*(int *)(iVar1 + 0x8c) != 0) {
         local_18 = **(undefined4 **)(iVar1 + 0x8c);
       }
       else {
         local_18 = 0xffffffff;
       }
-      runtime_b1123(&local_18,4,1,param_1);
+      crt_fwrite(&local_18,4,1,param_1);
       if (*(int *)(iVar1 + 0x8c) != 0) {
         local_18 = *(undefined4 *)(*(int *)(iVar1 + 0x8c) + 4);
       }
       else {
         local_18 = 0xffffffff;
       }
-      runtime_b1123(&local_18,4,1,param_1);
+      crt_fwrite(&local_18,4,1,param_1);
     }
-    gl_70430(DAT_001896a8);
+    gl_ship_unlink_gauges(DAT_001896a8);
     local_14 = 0xa0a0a0a0;
-    runtime_b1123(&local_14,4,1,param_1);
+    crt_fwrite(&local_14,4,1,param_1);
   }
   local_14 = 0xb0b0b0b;
-  runtime_b1123(&local_14,4,1,param_1);
-  runtime_b1123(&g_space_anim_a,1,1,param_1);
-  runtime_b1123(&g_space_saved_block,4,1,param_1);
-  runtime_b1123(&g_space_anim_b,1,1,param_1);
-  runtime_b1123(DAT_001896a0 + 0xac,1,1,param_1);
-  runtime_b1123(DAT_001896a4 + 0x75,1,1,param_1);
-  runtime_b1123(DAT_001896a4 + 0x74,1,1,param_1);
-  runtime_b1123(&g_space_fx_mode,4,1,param_1);
+  crt_fwrite(&local_14,4,1,param_1);
+  crt_fwrite(&g_space_anim_a,1,1,param_1);
+  crt_fwrite(&g_space_saved_block,4,1,param_1);
+  crt_fwrite(&g_space_anim_b,1,1,param_1);
+  crt_fwrite(DAT_001896a0 + 0xac,1,1,param_1);
+  crt_fwrite(DAT_001896a4 + 0x75,1,1,param_1);
+  crt_fwrite(DAT_001896a4 + 0x74,1,1,param_1);
+  crt_fwrite(&g_space_fx_mode,4,1,param_1);
   local_14 = 0xb0b0b0b0;
-  runtime_b1123(&local_14,4,1,param_1);
+  crt_fwrite(&local_14,4,1,param_1);
   local_14 = 0x80808080;
-  runtime_b1123(&local_14,4,1,param_1);
+  crt_fwrite(&local_14,4,1,param_1);
   return;
 }
 #undef DAT_001896a8
@@ -912,7 +916,8 @@ void space_81ab1(undefined4 param_1)
 #define DAT_001896a0 (*(char **)&DAT_001896a0)
 #define DAT_001896a4 (*(int **)&DAT_001896a4)
 #define DAT_001896a8 (*(SHIPUNIT **)&DAT_001896a8)
-void space_bad_file_load(undefined4 param_1)
+/** @brief Reads the ship and battle state from a saved game. */
+void space_load_block(undefined4 param_1)
 
 {
   undefined4 local_34;
@@ -932,111 +937,111 @@ void space_bad_file_load(undefined4 param_1)
     *(undefined4 *)&g_Combat_211380->field_0x3c = 0xffffffff;
   }
   if (DAT_001896a8 != 0) {
-    gl_70a3c(DAT_001896a8);
+    gl_ship_free(DAT_001896a8);
     DAT_001896a8 = (undefined4)((SHIPUNIT *)0x0);
   }
-  runtime_b0dcd(&local_24,4,1,param_1);
+  crt_fread(&local_24,4,1,param_1);
   if (local_24 != 0x8080808) {
     mono_print("%s\n","Bad file load.  Try deleting all saved games.\n");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x361);
     sttng_fatal_error(0,"Bad file load.  Try deleting all saved games.\n",config_error_exit_code());
   }
-  runtime_b0dcd(&g_ai_active,4,1,param_1);
-  runtime_b0dcd(&g_viewscr_trigger_arg,4,1,param_1);
-  runtime_b0dcd(&local_24,4,1,param_1);
+  crt_fread(&g_ai_active,4,1,param_1);
+  crt_fread(&g_viewscr_trigger_arg,4,1,param_1);
+  crt_fread(&local_24,4,1,param_1);
   if (local_24 == 0xa0a0a0a) {
     if (DAT_001896a8 == 0) {
-      DAT_001896a8 = (SHIPUNIT *)((undefined4)(gl_could_create_global(0)));
+      DAT_001896a8 = (SHIPUNIT *)((undefined4)(gl_ship_create(0)));
     }
-    runtime_b0dcd(DAT_001896a8,0x1e,1,param_1);
-    runtime_b0dcd(&DAT_001896a8->field33_0x24,4,1,param_1);
-    runtime_b0dcd(&DAT_001896a8->field_0x50,4,1,param_1);
+    crt_fread(DAT_001896a8,0x1e,1,param_1);
+    crt_fread(&DAT_001896a8->field33_0x24,4,1,param_1);
+    crt_fread(&DAT_001896a8->field_0x50,4,1,param_1);
     local_34 = *(undefined4 *)&DAT_001896a8->field_0x70;
     local_30 = *(undefined4 *)&DAT_001896a8->field_0x8c;
     local_2c = *(undefined4 *)&DAT_001896a8->field_0x9c;
-    runtime_b0dcd(&DAT_001896a8->field_0x58,0x68,1,param_1);
+    crt_fread(&DAT_001896a8->field_0x58,0x68,1,param_1);
     *(undefined4 *)&DAT_001896a8->field_0x70 = local_34;
     *(undefined4 *)&DAT_001896a8->field_0x8c = local_30;
     *(undefined4 *)&DAT_001896a8->field_0x9c = local_2c;
-    runtime_b0dcd(&DAT_001896a8->field_0xc0,0x38,1,param_1);
+    crt_fread(&DAT_001896a8->field_0xc0,0x38,1,param_1);
     gl_link_unit_gauges(DAT_001896a8);
     for (local_20 = 0; local_20 < (int)DAT_001896a8->field33_0x24; local_20++) {
       local_28 = DAT_001896a8->field32_0x20 + local_20 * 0x9c;
-      runtime_b0dcd(local_28 + 0x30,4,1,param_1);
-      runtime_b0dcd(local_28 + 0x34,4,1,param_1);
-      runtime_b0dcd(local_18,4,1,param_1);
-      runtime_b0dcd(local_18,4,1,param_1);
-      runtime_b0dcd(local_28 + 0x4c,4,1,param_1);
+      crt_fread(local_28 + 0x30,4,1,param_1);
+      crt_fread(local_28 + 0x34,4,1,param_1);
+      crt_fread(local_18,4,1,param_1);
+      crt_fread(local_18,4,1,param_1);
+      crt_fread(local_28 + 0x4c,4,1,param_1);
       *(undefined4 *)(local_28 + 0x48) = 0;
       *(undefined4 *)(local_28 + 0x58) = 0;
       *(undefined4 *)(local_28 + 0x5c) = 0;
-      runtime_b0dcd(local_28 + 0x60,4,1,param_1);
-      runtime_b0dcd(local_28 + 100,4,1,param_1);
+      crt_fread(local_28 + 0x60,4,1,param_1);
+      crt_fread(local_28 + 100,4,1,param_1);
       if (*(int *)(local_28 + 0x60) != 0) {
         *(undefined4 *)(local_28 + 0x30) = 0;
       }
-      runtime_b0dcd(local_18,4,1,param_1);
-      runtime_b0dcd(local_18,4,1,param_1);
-      runtime_b0dcd(local_18,4,1,param_1);
-      runtime_b0dcd(local_18,4,1,param_1);
-      runtime_b0dcd(local_28 + 0x90,4,1,param_1);
-      runtime_b0dcd(local_28 + 0x98,4,1,param_1);
-      runtime_b0dcd(local_28 + 0x94,4,1,param_1);
-      runtime_b0dcd(&local_1c,4,1,param_1);
+      crt_fread(local_18,4,1,param_1);
+      crt_fread(local_18,4,1,param_1);
+      crt_fread(local_18,4,1,param_1);
+      crt_fread(local_18,4,1,param_1);
+      crt_fread(local_28 + 0x90,4,1,param_1);
+      crt_fread(local_28 + 0x98,4,1,param_1);
+      crt_fread(local_28 + 0x94,4,1,param_1);
+      crt_fread(&local_1c,4,1,param_1);
       if (local_1c != -1) {
         if (*(int * )(local_28 + 0x88) != 0) {
           **(int **)(local_28 + 0x88) = local_1c;
         }
       }
-      runtime_b0dcd(&local_1c,4,1,param_1);
+      crt_fread(&local_1c,4,1,param_1);
       if (local_1c != -1) {
         if (*(int * )(local_28 + 0x88) != 0) {
           *(int *)(*(int *)(local_28 + 0x88) + 4) = local_1c;
         }
       }
-      runtime_b0dcd(&local_1c,4,1,param_1);
+      crt_fread(&local_1c,4,1,param_1);
       if (local_1c != -1) {
         if (*(int * )(local_28 + 0x8c) != 0) {
           **(int **)(local_28 + 0x8c) = local_1c;
         }
       }
-      runtime_b0dcd(&local_1c,4,1,param_1);
+      crt_fread(&local_1c,4,1,param_1);
       if (local_1c != -1) {
         if (*(int * )(local_28 + 0x8c) != 0) {
           *(int *)(*(int *)(local_28 + 0x8c) + 4) = local_1c;
         }
       }
     }
-    gl_70430(DAT_001896a8);
-    runtime_b0dcd(&local_24,4,1,param_1);
+    gl_ship_unlink_gauges(DAT_001896a8);
+    crt_fread(&local_24,4,1,param_1);
     if (local_24 != -0x5f5f5f60) {
       mono_print("Bad file load in LoadSpaceCombat().\n");
     }
   }
   else if (DAT_001896a8 == 0) {
-    DAT_001896a8 = (SHIPUNIT *)(gl_could_create_global(0));
+    DAT_001896a8 = (SHIPUNIT *)(gl_ship_create(0));
   }
-  runtime_b0dcd(&local_24,4,1,param_1);
+  crt_fread(&local_24,4,1,param_1);
   if (local_24 != 0xb0b0b0b) {
     mono_print("%s\n","Bad file load.  Try deleting all saved games.\n");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x3c9);
     sttng_fatal_error(0,"Bad file load.  Try deleting all saved games.\n",config_error_exit_code());
   }
-  runtime_b0dcd(&g_space_anim_a,1,1,param_1);
-  runtime_b0dcd(&g_space_saved_block,4,1,param_1);
-  runtime_b0dcd(&g_space_anim_b,1,1,param_1);
-  runtime_b0dcd(local_14,1,1,param_1);
-  runtime_b0dcd(local_14,1,1,param_1);
-  runtime_b0dcd(DAT_001896a4 + 0x1d,1,1,param_1);
-  runtime_b0dcd(&g_space_fx_mode,4,1,param_1);
-  fx_7a025(g_space_fx_mode);
-  runtime_b0dcd(&local_24,4,1,param_1);
+  crt_fread(&g_space_anim_a,1,1,param_1);
+  crt_fread(&g_space_saved_block,4,1,param_1);
+  crt_fread(&g_space_anim_b,1,1,param_1);
+  crt_fread(local_14,1,1,param_1);
+  crt_fread(local_14,1,1,param_1);
+  crt_fread(DAT_001896a4 + 0x1d,1,1,param_1);
+  crt_fread(&g_space_fx_mode,4,1,param_1);
+  fx_set_alert_level(g_space_fx_mode);
+  crt_fread(&local_24,4,1,param_1);
   if (local_24 != -0x4f4f4f50) {
     mono_print("%s\n","Bad file load.  Try deleting all saved games.\n");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x3dc);
     sttng_fatal_error(0,"Bad file load.  Try deleting all saved games.\n",config_error_exit_code());
   }
-  runtime_b0dcd(&local_24,4,1,param_1);
+  crt_fread(&local_24,4,1,param_1);
   if (local_24 != -0x7f7f7f80) {
     mono_print("%s\n","Bad file load.  Try deleting all saved games.\n");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x3e1);
@@ -1123,10 +1128,10 @@ undefined4 saveio_enterprise(undefined4 param_1,int param_2)
 
 {
   if (param_2 != 0) {
-    space_bad_file_load(param_1);
+    space_load_block(param_1);
   }
   else {
-    space_81ab1(param_1);
+    space_save_block(param_1);
   }
   return 1;
 }

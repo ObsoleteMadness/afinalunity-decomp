@@ -1,12 +1,12 @@
 /** @file awaycurs.cpp */
 
 #define NOPROTO_awaycurs_idle_cursor_timer
-#define NOPROTO_awaycurs_get_dat_20fdcc
+#define NOPROTO_awaycurs_get_hint_section
 #define NOPROTO_awaycurs_idle_chatter
-#define NOPROTO_awaycurs_3d61a
+#define NOPROTO_awaycurs_free_cursors
 #define NOPROTO_awaycurs_load_cursors
 
-#define NOPROTO_awaycurs_3e793
+#define NOPROTO_awaycurs_search_regions
 #define NOPROTO_awayteam_sprite_has_path
 #include "platform.h"
 #include "types.h"
@@ -63,13 +63,13 @@ struct WalkerNode {
 /** Non-zero while an item is being laid out. [inf] Was Ghidra DAT_0020feac (DOS 0x20feac). */
 #define g_window_item_busy (DAT_0020feac)
 
-/** Cursor slot table, stride 8: field +0 = cursor id searched by awaycurs_3cfa9. [inf] Was Ghidra DAT_0015983c (DOS 0x15983c). */
+/** Cursor slot table, stride 8: field +0 = cursor id searched by awaycurs_find_hint. [inf] Was Ghidra DAT_0015983c (DOS 0x15983c). */
 #define g_cursor_slot_ids (DAT_0015983c)
 
 /** Default cursor image record; awaycurs_set_cursor skips reinstalling it. [inf] Was Ghidra DAT_001583e8 (DOS 0x1583e8). */
 #define g_cursor_default_image (DAT_001583e8)
 
-/** Argument passed to awayteam_dpmi_int31 when changing the hardware cursor. [inf] Was Ghidra DAT_0020fea4 (DOS 0x20fea4). */
+/** Argument passed to unlock_data_region when changing the hardware cursor. [inf] Was Ghidra DAT_0020fea4 (DOS 0x20fea4). */
 #define g_cursor_dpmi_arg (DAT_0020fea4)
 
 /** Cursor hot-spot X (from the cursor header word). [inf] Was Ghidra DAT_001583a8 (DOS 0x1583a8). */
@@ -174,17 +174,18 @@ struct WalkerNode {
 /** Cursor buffer B (16-byte entries). [inf] Was Ghidra DAT_00210030 (DOS 0x210030). */
 #define g_cursor_buf_b (DAT_00210030)
 /* rand() (DOS 0xb1b57, clib3s.lib) is declared extern "C" in <stdlib.h>. */
-undefined4 awaycurs_get_dat_20fdcc(void);
+undefined4 awaycurs_get_hint_section(void);
 void awaycurs_idle_chatter(void);
-void awaycurs_3d61a(void);
+void awaycurs_free_cursors(void);
 
-int runtime_b1809(...);
-int runtime_b186c(...);
-int runtime_b55b8(...);
-int runtime_b595a(...);
+int crt_strnicmp(...);
+int crt_strncmp(...);
+int crt_atoi(...);
+int crt_abs(...);
 void awaycurs_load_cursors(void);
 
-void awaycurs_bad_timer_val(int section,int seconds)
+/** @brief Chooses the hint section and the delay before the next hint; -1 keeps a value, -2 clears it. */
+void awaycurs_set_hint_timer(int section,int seconds)
 {
   int listed = -1;
   int length;
@@ -205,7 +206,7 @@ void awaycurs_bad_timer_val(int section,int seconds)
     DAT_0020fdd0 = 0;
     return;
   case -1:
-    awaycurs_3cfa9(-1,*(int *)&g_vmstate->field_0xe4,&length,&listed);
+    awaycurs_find_hint(-1,*(int *)&g_vmstate->field_0xe4,&length,&listed);
     if (listed == -1) {
       mono_print("Bad timer val in advice timer for %d\n",section);
       return;
@@ -220,9 +221,9 @@ void awaycurs_bad_timer_val(int section,int seconds)
   }
 }
 
-/** @brief (inferred [inf]) contains the string "[dec] trivial body: return DAT_0020fdcc"
+/** @brief Returns the current section of the hint file, -1 for none.
  *  @note DOS VA 0x3cdd5, 30 bytes. */
-undefined4 awaycurs_get_dat_20fdcc(void)
+undefined4 awaycurs_get_hint_section(void)
 
 {
   return DAT_0020fdcc;
@@ -265,12 +266,12 @@ undefined4 awaycurs_find_section(undefined4 param_1,int param_2,undefined4 param
   undefined4 local_14;
 
   local_14 = param_1;
-  while (runtime_b55b8(local_14) != param_2) {
+  while (crt_atoi(local_14) != param_2) {
     if (awaycurs_skip_line(&local_14,param_3) == 0) {
       return 0;
     }
     while (awaycurs_find_char_in_line(local_14,0x23) == (char *)0x0) {
-      if (runtime_b186c(local_14,"EOF",3) == 0) {
+      if (crt_strncmp(local_14,"EOF",3) == 0) {
         return 0;
       }
       if (awaycurs_skip_line(&local_14,param_3) == 0) {
@@ -280,7 +281,7 @@ undefined4 awaycurs_find_section(undefined4 param_1,int param_2,undefined4 param
     if (awaycurs_skip_line(&local_14,param_3) == 0) {
       return 0;
     }
-    if (runtime_b186c(local_14,"EOF",3) == 0) {
+    if (crt_strncmp(local_14,"EOF",3) == 0) {
       return 0;
     }
   }
@@ -291,9 +292,9 @@ undefined4 awaycurs_find_section(undefined4 param_1,int param_2,undefined4 param
 }
 
 extern char * PTR_s_ANYONE_00159838;
-/** @brief (not yet identified)
+/** @brief Finds a speaker's hint line for the current section of the hint file, at the given help level; returns its text, length and delay.
  *  @note DOS VA 0x3cfa9, 589 bytes. */
-char * awaycurs_3cfa9(int speaker,int level,int *length,int *seconds)
+char * awaycurs_find_hint(int speaker,int level,int *length,int *seconds)
 {
   char *line;
   char *end;
@@ -306,13 +307,13 @@ char * awaycurs_3cfa9(int speaker,int level,int *length,int *seconds)
   end = *(char **)&g_vmstate->field_0xdc + *(int *)&g_vmstate->field_0xe0;
   line = (char *)awaycurs_find_section(*(undefined4 *)&g_vmstate->field_0xdc,DAT_0020fdcc,(int)end);
   if (line != 0) {
-    *seconds = runtime_b55b8(line);
+    *seconds = crt_atoi(line);
     skip = level == 2 ? 1 : 0;
     if (awaycurs_skip_line(&line,(int)end) != 0) {
       i = 0;
       while (i != skip) {
         while (awaycurs_find_char_in_line(line,'~') == 0) {
-          if (runtime_b186c(line,"EOF",3) == 0 || awaycurs_skip_line(&line,(int)end) == 0) {
+          if (crt_strncmp(line,"EOF",3) == 0 || awaycurs_skip_line(&line,(int)end) == 0) {
             return 0;
           }
         }
@@ -327,7 +328,7 @@ char * awaycurs_3cfa9(int speaker,int level,int *length,int *seconds)
       }
       while (*line != '#' && *line != '~') {
         for (i = 0; (uint)i < 10; ++i) {
-          if (runtime_b1809(line,(&PTR_s_ANYONE_00159838)[i * 2],strlen((char *)(&PTR_s_ANYONE_00159838)[i * 2])) == 0) {
+          if (crt_strnicmp(line,(&PTR_s_ANYONE_00159838)[i * 2],strlen((char *)(&PTR_s_ANYONE_00159838)[i * 2])) == 0) {
             if (*(int *)(&g_cursor_slot_ids + i * 8) == speaker) {
               comma++;
               while (*comma == ' ') {
@@ -357,7 +358,7 @@ char * awaycurs_3cfa9(int speaker,int level,int *length,int *seconds)
 
 enum { AWAYCURS_TICKS_PER_SECOND = 0x123 };
 /** @brief Periodic idle chatter trigger for away-team members: when the idle timer expires,
- *  picks a random away-team member who has an eligible idle remark and speaks it via talk_string().
+ *  picks a random away-team member who has an eligible idle remark and speaks it via talk_dispatch_line().
  *  @note [asm] DOS VA 0x3d1f6, 379 bytes. */
 void awaycurs_idle_chatter(void)
 
@@ -388,7 +389,7 @@ void awaycurs_idle_chatter(void)
   }
   for (remaining = party_count - 1; remaining >= 0; --remaining) {
     chosen_idx = rand() % (remaining + 1);
-    if (awaycurs_3cfa9(party_ids[chosen_idx], *(undefined4 *)((char *)g_vmstate + 0xe4), &screen_x, &screen_y) != 0) {
+    if (awaycurs_find_hint(party_ids[chosen_idx], *(undefined4 *)((char *)g_vmstate + 0xe4), &screen_x, &screen_y) != 0) {
       break;
     }
     party_ids[chosen_idx] = party_ids[remaining];
@@ -396,7 +397,7 @@ void awaycurs_idle_chatter(void)
   if ((remaining >= 0) & (party_count == 4)) {
     crew_obj = (undefined1 *)object_find(party_ids[chosen_idx]);
     if (crew_obj != (undefined1 *)0x0) {
-      talk_string(*(undefined4 *)((char *)g_vmstate + 0x24), crew_obj, party_ids[chosen_idx], "!0", -1, -1, -1);
+      talk_dispatch_line(*(undefined4 *)((char *)g_vmstate + 0x24), crew_obj, party_ids[chosen_idx], "!0", -1, -1, -1);
     }
   }
   g_next_chatter_tick = g_game_clock + g_chatter_interval_sec * AWAYCURS_TICKS_PER_SECOND;
@@ -407,7 +408,7 @@ void awaycurs_set_cursor(int *param_1)
 {
   mouse_hide();
   if (PTR_DAT_001583b8 != &g_cursor_default_image) {
-    awayteam_dpmi_int31((Menu *)PTR_DAT_001583b8,g_cursor_dpmi_arg);
+    unlock_data_region((Menu *)PTR_DAT_001583b8,g_cursor_dpmi_arg);
   }
   g_cursor_hot_x = (int)(short)*param_1;
   g_cursor_hot_y = *param_1 >> 0x10;
@@ -416,15 +417,15 @@ void awaycurs_set_cursor(int *param_1)
   PTR_DAT_001583b8 = (undefined *)param_1[2];
   g_cursor_dpmi_arg = g_cursor_hot_x * g_cursor_hot_y * 2;
   if ((Menu *)PTR_DAT_001583b8 != (Menu *)&g_cursor_default_image) {
-    awayteam_359be((Menu *)PTR_DAT_001583b8,g_cursor_dpmi_arg);
+    lock_data_region((Menu *)PTR_DAT_001583b8,g_cursor_dpmi_arg);
   }
   mouse_show();
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Copies the current cursor (hot spot, size and picture) to a cursor record.
  *  @note DOS VA 0x3d42f, 84 bytes. */
-void awaycurs_3d42f(undefined2 *param_1)
+void awaycurs_save_cursor(undefined2 *param_1)
 
 {
   *param_1 = (undefined2)g_cursor_hot_x;
@@ -444,19 +445,19 @@ void awaycurs_load_cursors(void)
   Menu *local_18;
   Menu *local_14;
   
-  g_cursor_bitmaps = (undefined4)(_ncalloc(0xc7c8,"cursor","..\\objects\\awaycurs.cpp",0x80));
+  g_cursor_bitmaps = (undefined4)(mem_alloc(0xc7c8,"cursor","..\\objects\\awaycurs.cpp",0x80));
   if (g_cursor_bitmaps != 0) {
     local_1c = (void *)(g_cursor_bitmaps);
-    local_18 = (Menu *)resmgr_2160c("cursor.dat",(SCRIPT *)local_20);
+    local_18 = (Menu *)resmgr_load("cursor.dat",(SCRIPT *)local_20);
     local_14 = local_18;
     for (local_24 = 0; local_24 < 0xc; local_24++) {
       *(void **)(&g_cursor_slot_image + local_24 * 0xc) = local_1c;
-      awayteam_33cdc(local_14,*(undefined4 *)(&g_cursor_slot_image + local_24 * 0xc));
+      image_to_masked_words(local_14,*(undefined4 *)(&g_cursor_slot_image + local_24 * 0xc));
       local_14 = (Menu *)((int)&local_14->field728_0x354 + 3);
       local_1c = (void *)((int)local_1c + 0x6a6);
     }
     resmgr_free(local_18);
-    local_18 = (Menu *)resmgr_2160c("waitcurs.dat",(SCRIPT *)local_20);
+    local_18 = (Menu *)resmgr_load("waitcurs.dat",(SCRIPT *)local_20);
     local_14 = local_18;
     for (local_24 = 0; local_24 < 0xf; local_24++) {
       *(void **)(&g_cursor_slot_bitmap + local_24 * 0xc) = local_1c;
@@ -464,7 +465,7 @@ void awaycurs_load_cursors(void)
       *(undefined2 *)(&g_cursor_slot_h + local_24 * 0xc) = 0x20;
       *(undefined2 *)(&g_cursor_slot_hot_x + local_24 * 0xc) = 0x10;
       *(undefined2 *)(&g_cursor_slot_hot_y + local_24 * 0xc) = 0x10;
-      awayteam_33cdc(local_14,*(undefined4 *)(&g_cursor_slot_bitmap + local_24 * 0xc));
+      image_to_masked_words(local_14,*(undefined4 *)(&g_cursor_slot_bitmap + local_24 * 0xc));
       local_14 = (Menu *)&local_14[1].field_0xac;
       local_1c = (void *)((int)local_1c + 0x800);
     }
@@ -478,16 +479,16 @@ void awaycurs_load_cursors(void)
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Frees the cursor pictures and restores the previous cursor.
  *  @note DOS VA 0x3d61a, 119 bytes. */
-void awaycurs_3d61a(void)
+void awaycurs_free_cursors(void)
 
 {
   if (g_cursor_bitmaps != 0) {
-    sprite_free(g_cursor_bitmaps,"..\\objects\\awaycurs.cpp",0xae);
+    mem_free(g_cursor_bitmaps,"..\\objects\\awaycurs.cpp",0xae);
     g_cursor_bitmaps = 0;
     if (g_cursor_installed != 0) {
-      sprite_free(g_cursor_installed,"..\\objects\\awaycurs.cpp",0xb3);
+      mem_free(g_cursor_installed,"..\\objects\\awaycurs.cpp",0xb3);
       g_cursor_installed = 0;
     }
     awaycurs_set_cursor(&g_cursor_cur_hot_x);
@@ -550,7 +551,7 @@ int awaycurs_cursor_stack(int param_1)
     }
     *(int *)(&g_cursor_stack_state + g_cursor_depth * 4) = g_window_item_busy;
     g_window_item_busy = 0;
-    awaycurs_3d42f(&g_cursor_stack + g_cursor_depth++ * 0xc);
+    awaycurs_save_cursor(&g_cursor_stack + g_cursor_depth++ * 0xc);
     if (g_cursor_cur_image != 0) {
       awaycurs_set_cursor(&g_cursor_cur_hot_x);
     }
@@ -607,7 +608,7 @@ void awaycurs_install_cursor(int param_1,undefined4 param_2)
         *(undefined4 *)(&g_cursor_stack_image + i * 0xc) = 0;
       }
     }
-    sprite_free(g_cursor_installed,"..\\objects\\awaycurs.cpp",0x12e);
+    mem_free(g_cursor_installed,"..\\objects\\awaycurs.cpp",0x12e);
     g_cursor_installed = 0;
   }
   g_cursor_locked = param_2;
@@ -618,7 +619,7 @@ void awaycurs_install_cursor(int param_1,undefined4 param_2)
         sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
       }
     }
-    entry_ptr = (int *)awaycurs_3dcb0(param_1);
+    entry_ptr = (int *)sprite_get_hot_spot(param_1);
     g_cursor_cur.w = (short)sprite_get_width(param_1);
     g_cursor_cur.h = (short)sprite_get_height(param_1);
     if (*(short *)entry_ptr != (short)0) {
@@ -635,24 +636,24 @@ void awaycurs_install_cursor(int param_1,undefined4 param_2)
       hot_y = sprite_get_height(param_1) / 2;
     }
     g_cursor_cur.hot_y = (short)hot_y;
-    g_cursor_installed = (undefined4)_ncalloc(CURSOR_H * CURSOR_W * 2,"cursor image","..\\objects\\awaycurs.cpp",0x140);
+    g_cursor_installed = (undefined4)mem_alloc(CURSOR_H * CURSOR_W * 2,"cursor image","..\\objects\\awaycurs.cpp",0x140);
     if (g_cursor_installed == 0) {
       sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
     }
-    pixels = (char *)awaycurs_3dc90(param_1);
+    pixels = (char *)sprite_get_pixels(param_1);
     if (pixels == 0) {
       sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
     }
     self = (Menu *)util_alloc_zeroed_b(CURSOR_H * CURSOR_W + 0x14,"..\\objects\\awaycurs.cpp",0x147);
-    awayteam_333ad(CURSOR_W,CURSOR_H,pixels,self);
-    awayteam_33cdc(self,g_cursor_installed);
+    image_unpack(CURSOR_W,CURSOR_H,pixels,self);
+    image_to_masked_words(self,g_cursor_installed);
     awaycurs_set_cursor(&DAT_0020febc);
     g_cursor_saved = g_cursor_cur;
     util_free(self);
   }
   else {
     if (g_cursor_cur_image == 0) {
-      awaycurs_3d42f(&g_cursor_cur_hot_x);
+      awaycurs_save_cursor(&g_cursor_cur_hot_x);
     }
     g_cursor_pending = 0;
     awaycurs_set_cursor(&g_cursor_cur_hot_x);
@@ -676,9 +677,9 @@ void awaycurs_idle_cursor_timer(unsigned char mode)
     }
     break;
   case 2:
-    if (g_window_item_busy != 0 && (int)g_window_item_busy < (int)g_game_clock && awayteam_3575c()) {
+    if (g_window_item_busy != 0 && (int)g_window_item_busy < (int)g_game_clock && mouse_is_visible()) {
           if (*(char *)&g_cursor_hidden == (char)0) {
-            awaycurs_3d42f(&g_cursor_idle_anim);
+            awaycurs_save_cursor(&g_cursor_idle_anim);
             g_cursor_hidden = 1;
           }
           g_window_item_busy = g_game_clock + 100;
@@ -689,17 +690,17 @@ void awaycurs_idle_cursor_timer(unsigned char mode)
   }
 }
 
-/** @brief (not yet identified)
+/** @brief Returns the address of the sprite's picture (+0x58).
  *  @note DOS VA 0x3dc90, 31 bytes. */
-undefined4 awaycurs_3dc90(int param_1)
+undefined4 sprite_get_pixels(int param_1)
 
 {
   return *(undefined4 *)(param_1 + 0x58);
 }
 
-/** @brief (not yet identified)
+/** @brief Returns the address of the sprite's hot spot (+0x64).
  *  @note DOS VA 0x3dcb0, 31 bytes. */
-int awaycurs_3dcb0(int param_1)
+int sprite_get_hot_spot(int param_1)
 
 {
   return param_1 + 100;
@@ -799,7 +800,7 @@ int awaycurs_distance(int param_1,int param_2,int param_3,int param_4)
  *  awaycurs_point_in_polygon accepts replaces it.
  *  @return 1, or 0 when none is found.
  *  @note DOS VA 0x3dfe5 [asm]. */
-int awaycurs_3dfe5(int *x, int *y, char *screen)
+int awaycurs_snap_to_region_cell(int *x, int *y, char *screen)
 {
   int i;
   int dx;
@@ -862,7 +863,7 @@ short * awaycurs_nearest_region_edge(undefined4 *param_1,undefined4 *param_2)
           x = out_x;
           y = out_y;
           best = region;
-          awaycurs_3dfe5(&x,&y,(char *)best);
+          awaycurs_snap_to_region_cell(&x,&y,(char *)best);
         }
       }
     }
@@ -872,9 +873,9 @@ short * awaycurs_nearest_region_edge(undefined4 *param_1,undefined4 *param_2)
   return best;
 }
 
-/** @brief (not yet identified)
+/** @brief Adds points to a path so that it goes round the standing people between its last point and the goal; returns how many.
  *  @note DOS VA 0x3e2a9, 947 bytes. */
-int awaycurs_3e2a9(WalkPathPoint *path,int *count,int to_x,int to_y,int *depth,int walker_id)
+int awaycurs_avoid_walkers(WalkPathPoint *path,int *count,int to_x,int to_y,int *depth,int walker_id)
 {
   Walker *walker;
   Walker *nearest;
@@ -927,9 +928,9 @@ int awaycurs_3e2a9(WalkPathPoint *path,int *count,int to_x,int to_y,int *depth,i
       if (hit_x != -1) {
         distance = (hit_x - from_x) * (hit_x - from_x) + (hit_y - from_y) * (hit_y - from_y);
         if (distance < best_distance) {
-          if (runtime_b595a(to_x - left) < runtime_b595a(to_x - right)) {
+          if (crt_abs(to_x - left) < crt_abs(to_x - right)) {
             x = left - 1;
-            if (runtime_b595a(walker->y - 1 - to_y) < runtime_b595a(walker->y + 1 - to_y)) {
+            if (crt_abs(walker->y - 1 - to_y) < crt_abs(walker->y + 1 - to_y)) {
               y = walker->y - 1;
             }
             else {
@@ -938,7 +939,7 @@ int awaycurs_3e2a9(WalkPathPoint *path,int *count,int to_x,int to_y,int *depth,i
           }
           else {
             x = right + 1;
-            if (runtime_b595a(walker->y - 1 - to_y) < runtime_b595a(walker->y + 1 - to_y)) {
+            if (crt_abs(walker->y - 1 - to_y) < crt_abs(walker->y + 1 - to_y)) {
               y = walker->y - 1;
             }
             else {
@@ -946,7 +947,7 @@ int awaycurs_3e2a9(WalkPathPoint *path,int *count,int to_x,int to_y,int *depth,i
             }
           }
           if (from_x != x || from_y != y) {
-            RoomRegion *region = (RoomRegion *)awaycurs_3f511(x,y,0);
+            RoomRegion *region = (RoomRegion *)awaycurs_find_region_at(x,y,0);
             if (region != 0) {
               flag = (signed char *)regions_flag_ptr(region->id);
               if (flag != 0 && *flag == 1) {
@@ -1004,7 +1005,7 @@ int awaycurs_path_append(int param_1,int *param_2,int param_3,int param_4,undefi
     }
   }
   start = *param_2 - 1;
-  count = awaycurs_3e2a9((WalkPathPoint *)param_1,param_2,param_3,param_4,(int *)&param_5,param_6);
+  count = awaycurs_avoid_walkers((WalkPathPoint *)param_1,param_2,param_3,param_4,(int *)&param_5,param_6);
   *(short *)(*param_2 * 0x10 + param_1 + 0xc) = (short)(signed char)param_5;
   *(int *)(*param_2 * 0x10 + param_1) = param_3;
   *(int *)(*param_2 * 0x10 + param_1 + 4) = param_4;
@@ -1035,7 +1036,7 @@ struct RegionLinks {
  *  @param path the steps so far, *count of them; put back before it returns.
  *  @return 1 when the target region was reached from this region itself.
  *  @note DOS VA 0x3e793, 2308 bytes. */
-int awaycurs_3e793(ScreenRegion *region, ScreenRegion *target, int depth, int *count, WalkPathPoint *path, int to_x, int to_y, int person)
+int awaycurs_search_regions(ScreenRegion *region, ScreenRegion *target, int depth, int *count, WalkPathPoint *path, int to_x, int to_y, int person)
 {
   int i;
   int j;
@@ -1138,7 +1139,7 @@ int awaycurs_3e793(ScreenRegion *region, ScreenRegion *target, int depth, int *c
             y = y2;
           }
         }
-        awaycurs_3dfe5(&x, &y, (char *)&regions->regions[next]);
+        awaycurs_snap_to_region_cell(&x, &y, (char *)&regions->regions[next]);
         flag = (int *)regions_flag_ptr(regions->regions[next].id);
         if (flag != 0 && (*flag & 1) != 0) {
           region->shape->visited = (char)depth + 1;
@@ -1150,7 +1151,7 @@ int awaycurs_3e793(ScreenRegion *region, ScreenRegion *target, int depth, int *c
             memcpy(g_cursor_buf_b, g_cursor_src_buf, *count * sizeof(WalkPathPoint));
           }
           if (regions->regions[next].shape->count >= 0) {
-            result = awaycurs_3e793(&regions->regions[next], target, depth + 1, count, path, to_x, to_y, person);
+            result = awaycurs_search_regions(&regions->regions[next], target, depth + 1, count, path, to_x, to_y, person);
           }
           *count -= added;
           region->shape->visited = 0;
@@ -1170,7 +1171,7 @@ int awaycurs_3e793(ScreenRegion *region, ScreenRegion *target, int depth, int *c
       g_cursor_buf_b_cap = length;
       memcpy(g_cursor_buf_b, g_cursor_src_buf, *count * sizeof(WalkPathPoint));
       g_cursor_buf_b_count = *count;
-      if (awaycurs_3dfe5(&x1, &y1, (char *)region) != 0) {
+      if (awaycurs_snap_to_region_cell(&x1, &y1, (char *)region) != 0) {
         extended = 1;
         g_path_closest[*count].x = x1;
         g_path_closest[*count].y = y1;
@@ -1196,16 +1197,16 @@ undefined1 awaycurs_point_in_region(undefined4 param_1,undefined4 param_2,undefi
   base = *(int *)&g_vmstate->field_0xd4;
   idx = regions_find_index(param_3);
   if (idx >= 0) {
-    if (awaycurs_3dfe5(param_1,param_2,(char *)(base + 2 + idx * 8))) {
+    if (awaycurs_snap_to_region_cell(param_1,param_2,(char *)(base + 2 + idx * 8))) {
       return 1;
     }
   }
   return 0;
 }
 
-/** @brief (not yet identified)
+/** @brief Plans a walk from one point to another over the screen's walk regions.
  *  @note DOS VA 0x3f0fd, 743 bytes. */
-void awaycurs_3f0fd(undefined4 param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4,
+void awaycurs_plan_path(undefined4 param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4,
                  int *param_5,void *param_6,Object *param_7)
 
 {
@@ -1233,7 +1234,7 @@ void awaycurs_3f0fd(undefined4 param_1,undefined4 param_2,undefined4 param_3,und
     local_820 = (short *)0x0;
     local_14 = -1;
     if (param_7->sprite != (void *)0x0) {
-      local_14 = regions_4015c(param_7->sprite);
+      local_14 = sprite_get_region(param_7->sprite);
     }
     if (local_14 != -1) {
       if (awaycurs_point_in_region(&param_1,&param_2,local_14)) {
@@ -1248,10 +1249,10 @@ void awaycurs_3f0fd(undefined4 param_1,undefined4 param_2,undefined4 param_3,und
       }
     }
     if ((local_820 == (short *)0x0) || (((int)param_7->id < 0x10 && ((signed char)*(char *)regions_flag_ptr(*(undefined4 *)local_820) != 1)))) {
-      local_820 = awaycurs_3f511(param_1,param_2,2);
+      local_820 = awaycurs_find_region_at(param_1,param_2,2);
     }
     if (local_820 != (short *)0x0) {
-      local_824 = awaycurs_3f511(param_3,param_4,0);
+      local_824 = awaycurs_find_region_at(param_3,param_4,0);
       if (local_824 == (short *)0x0) {
         local_824 = awaycurs_nearest_region_edge(&param_3,&param_4);
       }
@@ -1261,7 +1262,7 @@ void awaycurs_3f0fd(undefined4 param_1,undefined4 param_2,undefined4 param_3,und
       *(short *)((char *)local_418 + *param_5 * 0x10 + 8) = 6;
       *param_5 = *param_5 + 1;
       if (**(int **)(local_820 + 2) >> 0x18 >= 0) {
-        awaycurs_3e793((ScreenRegion *)local_820,(ScreenRegion *)local_824,1,param_5,(WalkPathPoint *)local_418,param_3,param_4,param_7->id);
+        awaycurs_search_regions((ScreenRegion *)local_820,(ScreenRegion *)local_824,1,param_5,(WalkPathPoint *)local_418,param_3,param_4,param_7->id);
       }
       if (g_cursor_buf_a_count == 0) {
         memcpy(g_cursor_buf_a,local_818,g_cursor_buf_b_count << 4);
@@ -1308,7 +1309,8 @@ int awaycurs_point_in_polygon(int *param_1,int param_2,int param_3)
 struct AwayRegion { int key; int poly; };
 struct AwayRegionList { short count; AwayRegion e[1]; };
 #pragma pack()
-short * awaycurs_3f511(int param_1,int param_2,signed char param_3)
+/** @brief Finds the walk region at a point; the mode says whether closed regions and the 10 pixels around count. */
+short * awaycurs_find_region_at(int param_1,int param_2,signed char param_3)
 {
   int j;
   int y;
@@ -1378,7 +1380,8 @@ short * awaycurs_3f511(int param_1,int param_2,signed char param_3)
   return (short *)cand;
 }
 
-void awaycurs_entrance_slot(int param_1,int param_2,int param_3,int *param_4,int *param_5)
+/** @brief Looks up where person n stands for one of an entrance's four positions. */
+void awaycurs_entrance_position(int param_1,int param_2,int param_3,int *param_4,int *param_5)
 
 {
   short *list;
@@ -1403,7 +1406,7 @@ void awaycurs_entrance_slot(int param_1,int param_2,int param_3,int *param_4,int
 }
 
 /** Evaluate the region's depth plane at the sprite's position. DOS 0x3f888 [asm]. */
-int awaycurs_3f888(int coordinates, int count, int x, int y)
+int awaycurs_region_depth(int coordinates, int count, int x, int y)
 {
   int i;
   RoomPlane plane;
@@ -1446,7 +1449,7 @@ int awaycurs_3f888(int coordinates, int count, int x, int y)
  *  @see docs/engine/away-mission.md
  *  @note Mac TrekGame.ppc: 0x135540.
  *  @note DOS VA 0x3fa61, 342 bytes. */
-undefined4 awaycurs_3fa61(signed char kind,int x,int y,int *region_id,int *scale)
+undefined4 awaycurs_depth_scale_at(signed char kind,int x,int y,int *region_id,int *scale)
 {
   int regions = *(int *)&g_vmstate->field_0xd4;
   RoomRegion *region;
@@ -1460,7 +1463,7 @@ undefined4 awaycurs_3fa61(signed char kind,int x,int y,int *region_id,int *scale
     }
     return 1;
   }
-  region = (RoomRegion *)awaycurs_3f511(x,y,kind);
+  region = (RoomRegion *)awaycurs_find_region_at(x,y,kind);
   if (region != 0) {
     if (region_id != 0) {
       *region_id = region->id;
@@ -1475,7 +1478,7 @@ undefined4 awaycurs_3fa61(signed char kind,int x,int y,int *region_id,int *scale
         corners[i].y = region->outline->corners[i][1];
         corners[i].z = region->outline->corners[i][2];
       }
-      depth = awaycurs_3f888((int)corners,region->outline->count,x,y);
+      depth = awaycurs_region_depth((int)corners,region->outline->count,x,y);
       if (depth > 300) {
         depth = 0x100;
       }

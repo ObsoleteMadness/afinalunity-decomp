@@ -43,7 +43,7 @@
 #define NOPROTO_awayteam_draw_object_boxes
 #define NOPROTO_awayteam_draw_object_origins
 
-#define NOPROTO_awaycurs_3fa61
+#define NOPROTO_awaycurs_depth_scale_at
 #define NOPROTO_awayteam_draw_health_bar
 #define NOPROTO_awayteam_object_at
 #define NOPROTO_awayteam_pick_object
@@ -191,7 +191,7 @@ extern char g_health_row_ok[12];             /**< DOS 0x159768 between the stun 
 extern char g_health_row_stunned[12];        /**< DOS 0x159774 below the stun level */
 char *newwins_icon_file(int id);
 int newwins_get_layer(void *sprite);
-int awaycurs_3fa61(char mode, int x, int y, dword *region, int unknown);
+int awaycurs_depth_scale_at(char mode, int x, int y, dword *region, int unknown);
 void *resmgr_entry_ptr(MrgFile *archive, short index);
 void *sound_load_sample(char *name, char unknown, char unknown2);
 int newwins_run_window_events(void *window, int count);
@@ -280,7 +280,7 @@ void awayteam_sprite_pause_walk(Sprite *sprite);
 int awayteam_walk_speed(void);
 void panel_draw(Panel *panel);
 int crt_rand(...);
-int runtime_b0b03(...);
+int crt_sprintf(...);
 void dbgmenu_combat_enterprise_kill(void);
 void dbgmenu_combat_exit_result(void);
 void dbgmenu_combat_enter_result(void);
@@ -290,12 +290,12 @@ void awayteam_toggle_objs_on(void);
 void awayteam_toggle_bitmaps_on(void);
 void awayteam_start_arrival_track(void);
 
-int runtime_b2860(...);
-int runtime_b55b8(...);
-int runtime_b5935(...);
-int runtime_b595a(...);
-int runtime_b700e(...);
-int runtime_b70af(...);
+int crt_strcmp(...);
+int crt_atoi(...);
+int crt_sscanf(...);
+int crt_abs(...);
+int crt_atan(...);
+int crt_itoa(...);
 void awayteam_update_crew(void);
 int awayteam_inventory_hover(NewwinsWindow *window, WinHandler *handler, WinInput *input);
 int awayteam_screen_hover(NewwinsWindow *window, WinHandler *handler, void *input);
@@ -328,7 +328,7 @@ void dbgmenu_combat_enterprise_kill(void)
     }
     else if (*(int *)(*(int *)(*(int *)&g_Combat_211380->field_0xc + 0xcc) + 0x44) == 0) {
       mono_message("ERROR: Seems that Steve Tsai has not updated PHASER.MAP!");
-      runtime_b0b03(local_64,"NOTE: Object id %d\n", **(undefined4 **)(*(int *)&g_Combat_211380->field_0x4 + 0xcc));
+      crt_sprintf(local_64,"NOTE: Object id %d\n", **(undefined4 **)(*(int *)&g_Combat_211380->field_0x4 + 0xcc));
       mono_message(local_64);
     }
     else {
@@ -338,7 +338,7 @@ void dbgmenu_combat_enterprise_kill(void)
       local_1c = 0;
       local_18 = 0xffffffff;
       local_14 = 0xffffffff;
-      ai_76fb9(local_28);
+      ai_run_destroyed_script(local_28);
     }
   }
   return;
@@ -354,7 +354,7 @@ void dbgmenu_combat_exit_result(void)
     mono_message("ERROR: No exit object.");
   }
   else {
-    ai_7696e(*(undefined4 *)&g_Combat_211380->field_0x34);
+    ai_use_object(*(undefined4 *)&g_Combat_211380->field_0x34);
   }
   return;
 }
@@ -369,7 +369,7 @@ void dbgmenu_combat_enter_result(void)
     mono_message("ERROR: No enter object.");
   }
   else {
-    ai_7696e(*(undefined4 *)&g_Combat_211380->field_0x30);
+    ai_use_object(*(undefined4 *)&g_Combat_211380->field_0x30);
   }
   return;
 }
@@ -381,7 +381,7 @@ void dbgmenu_break_out(void)
   return;
 }
 
-/** @brief (inferred [inf]) contains the string "Undefined type for item[%d] (type: %d?)\\n"
+/** @brief (not yet identified)
  *  @note DOS VA 0x31144, 502 bytes. */
 void panel_draw(Panel *panel)
 {
@@ -440,7 +440,7 @@ void awayteam_draw_image_item(ImageItem *item)
 {
   if (item->image != 0) {
     screen_draw_transparent(item->x, item->y, item->image);
-    awayteam_update_span_bounds(item->x, item->y, item->right, item->bottom);
+    screen_mark_dirty(item->x, item->y, item->right, item->bottom);
   }
 }
 
@@ -455,7 +455,7 @@ void awayteam_draw_lamp(LampItem *lamp)
     else {
       screen_draw_transparent(lamp->x, lamp->y, lamp->unlit_image);
     }
-    awayteam_update_span_bounds(lamp->x, lamp->y, lamp->right, lamp->bottom);
+    screen_mark_dirty(lamp->x, lamp->y, lamp->right, lamp->bottom);
   }
 }
 
@@ -465,9 +465,9 @@ void awayteam_draw_image_pair(ImagePair *pair)
 {
   if (pair->left_image != 0 && pair->right_image != 0) {
     screen_draw_transparent(0x86, 0x13a, pair->left_image);
-    awayteam_update_span_bounds(0x86, 0x13a, 0xf5, 0x1a2);
+    screen_mark_dirty(0x86, 0x13a, 0xf5, 0x1a2);
     screen_draw_transparent(0xfe, 0x13a, pair->right_image);
-    awayteam_update_span_bounds(0xfe, 0x13a, 0x16d, 0x1a2);
+    screen_mark_dirty(0xfe, 0x13a, 0x16d, 0x1a2);
   }
 }
 
@@ -488,7 +488,7 @@ void panel_button_draw(PanelButton *button)
     }
     screen_draw_transparent(button->x, button->y, button->image);
   }
-  awayteam_update_span_bounds(button->x, button->y, button->right, button->bottom);
+  screen_mark_dirty(button->x, button->y, button->right, button->bottom);
 }
 
 /** @brief Draws a panel button with its text; the text moves right when there is an icon.
@@ -509,15 +509,15 @@ void panel_button_draw_text(PanelButton *button)
     screen_draw_transparent(button->x, button->y, button->image);
   }
   if (button->text != 0) {
-    awayteam_select_font(2);
+    screen_select_font(2);
     if (button->has_icon != 0) {
-      screen_draw_text_alias(button->text_x + 0xf, button->text_y, button->text);
+      screen_draw_string(button->text_x + 0xf, button->text_y, button->text);
     }
     else {
-      screen_draw_text_alias(button->text_x, button->text_y, button->text);
+      screen_draw_string(button->text_x, button->text_y, button->text);
     }
   }
-  awayteam_update_span_bounds(button->x, button->y, button->right, button->bottom);
+  screen_mark_dirty(button->x, button->y, button->right, button->bottom);
 }
 
 /** @brief Draws a slider with its knob at rest and marks it as not dragged.
@@ -528,7 +528,7 @@ void panel_slider_reset(PanelSlider *slider)
   screen_draw_transparent(slider->knob_x, slider->knob_y, slider->knob_image);
   slider->dragging = 0;
   slider->offset = 0;
-  awayteam_update_span_bounds(slider->x, slider->y, slider->right, slider->bottom);
+  screen_mark_dirty(slider->x, slider->y, slider->right, slider->bottom);
 }
 
 /** @brief Draws a grey frame along a rectangle.
@@ -539,34 +539,34 @@ void awayteam_draw_frame(ShortRect *rect)
   screen_draw_vline(rect->right, rect->top, rect->bottom, 0x84);
   screen_draw_hline(rect->top, rect->left, rect->right, 0x84);
   screen_draw_hline(rect->bottom, rect->left, rect->right, 0x84);
-  awayteam_update_span_bounds(rect->left - 1, rect->top - 1, rect->right + 1, rect->bottom + 1);
+  screen_mark_dirty(rect->left - 1, rect->top - 1, rect->right + 1, rect->bottom + 1);
 }
 
 /** @brief Draws a label in the panel font.
  *  @note DOS VA 0x318a5, 120 bytes. */
 void label_draw(LabelItem *label)
 {
-  awayteam_save_draw_state();
-  awayteam_select_font(2);
+  screen_save_text_state();
+  screen_select_font(2);
   if (label->text != 0) {
-    screen_draw_text_alias(label->x + 1, label->y + 2, label->text);
+    screen_draw_string(label->x + 1, label->y + 2, label->text);
   }
-  awayteam_update_span_bounds(label->x + 1, label->y + 2, label->right + 1, label->bottom + 2);
-  awayteam_restore_draw_state();
+  screen_mark_dirty(label->x + 1, label->y + 2, label->right + 1, label->bottom + 2);
+  screen_restore_text_state();
 }
 
 /** @brief Draws a label in the small font, highlighted.
  *  @note DOS VA 0x3191d, 135 bytes. */
 void label_draw_highlighted(LabelItem *label)
 {
-  awayteam_save_draw_state();
-  awayteam_select_font(0);
-  awayteam_set_text_colors(0xad, 0);
+  screen_save_text_state();
+  screen_select_font(0);
+  screen_set_text_colors(0xad, 0);
   if (label->text != 0) {
-    screen_draw_text_alias(label->x + 1, label->y + 2, label->text);
+    screen_draw_string(label->x + 1, label->y + 2, label->text);
   }
-  awayteam_update_span_bounds(label->x + 1, label->y + 2, label->right + 1, label->bottom + 2);
-  awayteam_restore_draw_state();
+  screen_mark_dirty(label->x + 1, label->y + 2, label->right + 1, label->bottom + 2);
+  screen_restore_text_state();
 }
 
 /** @brief Fills a colour box; the selected one is drawn as a smaller black square.
@@ -580,7 +580,7 @@ void color_box_draw(ColorBox *box)
   else {
     cpputils_fill_rect(box->x + 2, box->y + 2, box->right - 2, box->bottom - 2, box->color);
   }
-  awayteam_update_span_bounds(box->x, box->y, box->right, box->bottom);
+  screen_mark_dirty(box->x, box->y, box->right, box->bottom);
 }
 
 /** @brief Blanks the tactical view and the strip to its left.
@@ -589,19 +589,19 @@ void combat_clear_view(void)
 {
   cpputils_fill_rect(0xfe, 0x1b, 0x27b, 0x165, 0);
   cpputils_fill_rect(0xf5, 0x14, 0xf8, 0xc4, 0);
-  awayteam_update_span_bounds(0xf5, 0x14, 0xf8, 0xc4);
-  awayteam_update_span_bounds(0xfe, 0x1b, 0x27b, 0x165);
+  screen_mark_dirty(0xf5, 0x14, 0xf8, 0xc4);
+  screen_mark_dirty(0xfe, 0x1b, 0x27b, 0x165);
 }
 
 /** @brief Draws a text in the panel font and marks 100 by 20 pixels as changed.
  *  @note DOS VA 0x328f5, 87 bytes. */
 void awayteam_draw_panel_text(int x, int y, char *text)
 {
-  awayteam_save_draw_state();
-  awayteam_select_font(2);
-  screen_draw_text_alias(x, y, text);
-  awayteam_restore_draw_state();
-  awayteam_update_span_bounds(x, y, x + 100, y + 0x14);
+  screen_save_text_state();
+  screen_select_font(2);
+  screen_draw_string(x, y, text);
+  screen_restore_text_state();
+  screen_mark_dirty(x, y, x + 100, y + 0x14);
 }
 
 /** @brief Shows a text in the lower left panel at once.
@@ -611,12 +611,12 @@ void awayteam_show_panel_text(char *text)
   if (text != 0) {
     cpputils_fill_rect(0x3e, 0x186, 0xf0, 0x1dc, 0);
     awayteam_draw_panel_text(0x3e, 400, text);
-    awayteam_update_span_bounds(0x3e, 0x186, 0xf0, 0x1dc);
-    sprite_2769f();
+    screen_mark_dirty(0x3e, 0x186, 0xf0, 0x1dc);
+    screen_update_frame();
   }
 }
 
-int awayteam_36f51(...);
+int awayteam_current_person_set(...);
 /** @brief Makes a crew member the current one.
  *  @note DOS VA 0x388ab, 35 bytes. */
 void awayteam_select_person(int id)
@@ -646,10 +646,10 @@ int awayteam_draw_status_line(NewwinsWindow *window)
 {
   cpputils_fill_rect(window->rect.left, window->rect.top, window->rect.right, window->rect.bottom, 0x80);
   if (g_away_status_text != 0) {
-    awayteam_save_draw_state();
-    awayteam_select_font(2);
+    screen_save_text_state();
+    screen_select_font(2);
     screen_draw_text(window->rect.left, window->rect.top, g_away_status_text);
-    awayteam_restore_draw_state();
+    screen_restore_text_state();
   }
   return -1;
 }
@@ -672,14 +672,14 @@ void awayteam_redraw_inventory(void)
 int awayteam_inventory_scroll_down(void)
 {
   if (g_away_first_item + 6U < g_away_items_used) {
-    sound_play(g_space_env_c, adminmnu_get_dat_102ac4());
+    sound_play(g_space_env_c, sound_get_volume());
     g_away_first_item = g_away_first_item + 1;
     awayteam_redraw_inventory();
   }
   return -2;
 }
 
-/** @brief (inferred [inf]) contains the string "Toggle Polys   ON"
+/** @brief (not yet identified)
  *  @note DOS VA 0x3aedb, 134 bytes. */
 void awayteam_toggle_polys_on(void)
 
@@ -698,7 +698,7 @@ void awayteam_toggle_polys_on(void)
   return;
 }
 
-/** @brief (inferred [inf]) contains the string "Toggle Objs    ON"
+/** @brief (not yet identified)
  *  @note DOS VA 0x3af61, 134 bytes. */
 void awayteam_toggle_objs_on(void)
 
@@ -717,7 +717,7 @@ void awayteam_toggle_objs_on(void)
   return;
 }
 
-/** @brief (inferred [inf]) contains the string "Toggle Bitmaps ON"
+/** @brief (not yet identified)
  *  @note DOS VA 0x3afe7, 134 bytes. */
 void awayteam_toggle_bitmaps_on(void)
 
@@ -771,7 +771,7 @@ void awayteam_start_arrival_track(void)
   }
   local_14 = (*(int *)(&g_away_range_hi + local_1c * 0xc) - *(int *)(&g_away_range_lo + local_1c * 0xc)) + 1;
   local_18 = (int)crt_rand() % local_14;
-  runtime_b0b03(local_ac,*(undefined4 *)(&g_away_range_fmt + local_1c * 0xc), *(int *)(&g_away_range_lo + local_1c * 0xc) + local_18);
+  crt_sprintf(local_ac,*(undefined4 *)(&g_away_range_fmt + local_1c * 0xc), *(int *)(&g_away_range_lo + local_1c * 0xc) + local_18);
   sounds_load_ambient_track((char *)(local_ac),0,0,0x3fff);
   g_ambience_arrival_started = 1;
   return;
@@ -807,8 +807,8 @@ void awayteam_pump(unsigned what)
  *  @note DOS VA 0x3c59c, 61 bytes. */
 void awayteam_draw_debug_label(char *text, int x, int y)
 {
-  awayteam_set_text_colors(0x14, 0);
-  awayteam_select_font(1);
+  screen_set_text_colors(0x14, 0);
+  screen_select_font(1);
   screen_draw_text((short)x, (short)y, text);
 }
 
@@ -847,7 +847,7 @@ void dbgmenu_combat_toggle_debug(void)
     int *flag;
 
     if (mono_prompt("Which ship id?", 0, text, 4) != 0) {
-      ship = runtime_b55b8(text);
+      ship = crt_atoi(text);
       if ((int)ship < 0 || ship > ((CombatShips *)g_Combat_211380)->count) {
         mono_message("ERROR: Illegal ship type");
       }
@@ -879,7 +879,7 @@ void awayteam_draw_animated_image(AnimatedImage *image)
       screen_draw_transparent(image->x, image->y, image->frames[0]);
       break;
     }
-    awayteam_update_span_bounds(image->x, image->y, image->right, image->bottom);
+    screen_mark_dirty(image->x, image->y, image->right, image->bottom);
   }
 }
 
@@ -1039,22 +1039,22 @@ void gauge_draw(Gauge *gauge)
   }
   if (gauge->flags & GAUGE_SEGMENTS) {
     gauge_draw_segments(gauge);
-    awayteam_update_span_bounds(gauge->x, gauge->y, gauge->x + 0x77, gauge->y + 0x13);
+    screen_mark_dirty(gauge->x, gauge->y, gauge->x + 0x77, gauge->y + 0x13);
   }
   else if (gauge->flags & GAUGE_WIDE) {
     gauge_draw_wide(gauge);
-    awayteam_update_span_bounds(gauge->x, gauge->y, gauge->x + 0x7d, gauge->y + 0x19);
+    screen_mark_dirty(gauge->x, gauge->y, gauge->x + 0x7d, gauge->y + 0x19);
   }
   else if (gauge->flags & GAUGE_TEN) {
     gauge_draw_ten(gauge);
-    awayteam_update_span_bounds(gauge->x, gauge->y, gauge->x + 0x65, gauge->y + 0x13);
+    screen_mark_dirty(gauge->x, gauge->y, gauge->x + 0x65, gauge->y + 0x13);
   }
   else {
     screen_draw_vline(gauge->x - 4, gauge->y, gauge->y + 15, 0xad);
     screen_draw_vline(gauge->x - 3, gauge->y, gauge->y + 15, 0xad);
     if (gauge->flags & GAUGE_ICONS) {
       gauge_draw_icons(gauge);
-      awayteam_update_span_bounds(gauge->x, gauge->y, gauge->x + 0x6c, gauge->y + 0x13);
+      screen_mark_dirty(gauge->x, gauge->y, gauge->x + 0x6c, gauge->y + 0x13);
     }
     else {
       screen_draw_transparent(gauge->x, gauge->y, gauge->image);
@@ -1113,9 +1113,9 @@ void gauge_draw(Gauge *gauge)
         for (i = end; i < 20; i++) {
           cpputils_fill_rect(gauge->x + i * 6, gauge->y + 0x13, gauge->x + 4 + i * 6, gauge->y + 0x17, 0x10);
         }
-        awayteam_update_span_bounds(gauge->x, gauge->y + 0x13, gauge->x + 0x77, gauge->y + 0x1a);
+        screen_mark_dirty(gauge->x, gauge->y + 0x13, gauge->x + 0x77, gauge->y + 0x1a);
       }
-      awayteam_update_span_bounds(gauge->x, gauge->y, gauge->x + 0x77, gauge->y + 0x11);
+      screen_mark_dirty(gauge->x, gauge->y, gauge->x + 0x77, gauge->y + 0x11);
     }
   }
 }
@@ -1157,7 +1157,7 @@ void awayteam_draw_health_bar(int x, int y, int health, int stunned)
     }
   }
   screen_draw_image(x, y, &bar);
-  awayteam_update_span_bounds(x, y, x + 4, y + 49);
+  screen_mark_dirty(x, y, x + 4, y + 49);
 }
 
 /** @brief Makes the next crew member the current one (or keeps the current one) and draws the portrait.
@@ -1235,7 +1235,7 @@ void awayteam_say_fail_line(undefined4 result, undefined4 action)
   g_talk_active = 0;
   line = lib3d_stock_fail_line(action, g_away_person, result);
   if (line != 0) {
-    talk_string(g_vmstate->world, g_vmstate->teamLead, g_away_person, line, -1, -1, -1);
+    talk_dispatch_line(g_vmstate->world, g_vmstate->teamLead, g_away_person, line, -1, -1, -1);
   }
   g_talk_active = 1;
 }
@@ -1256,7 +1256,7 @@ void awayteam_update_crew(void)
   for (index = 0; (node = (ListNode *)lists_nth(g_vmstate->awayTeam, index)) != 0; ++index) {
     walker = (Object *)node->data;
     if (walker->region == -1) {
-      awaycurs_3fa61((char)2, walker->x, walker->y, &walker->region, 0);
+      awaycurs_depth_scale_at((char)2, walker->x, walker->y, &walker->region, 0);
       if (walker->region != -1) {
         for (entry = (ListNode *)g_vmstate->lists[L_ACTION_SQUARES]; entry != 0; entry = entry->next) {
           square = (Object *)entry->data;
@@ -1474,10 +1474,10 @@ void awayteam_describe_use(Object *tool, Object *target)
     preposition = preposition_text;
   }
   if (target && *preposition) {
-    runtime_b0b03(g_away_status_buffer, "%s %s %s %s", verb, tool->name, preposition, target->name);
+    crt_sprintf(g_away_status_buffer, "%s %s %s %s", verb, tool->name, preposition, target->name);
   }
   else {
-    runtime_b0b03(g_away_status_buffer, "%s %s", verb, tool->name);
+    crt_sprintf(g_away_status_buffer, "%s %s", verb, tool->name);
   }
 }
 
@@ -1508,7 +1508,7 @@ int awayteam_inventory_hover(NewwinsWindow *window, WinHandler *handler, WinInpu
       }
     case VERB_LOOK:
       awaycurs_select_cursor(g_away_verb, 1);
-      runtime_b0b03(g_away_status_buffer, "%s %s", g_away_verb_names[g_away_verb], object->name);
+      crt_sprintf(g_away_status_buffer, "%s %s", g_away_verb_names[g_away_verb], object->name);
       g_away_status_text = g_away_status_buffer;
       g_away_status_window->flags |= WIN_REDRAW;
       break;
@@ -1540,7 +1540,7 @@ int awayteam_screen_hover(NewwinsWindow *window, WinHandler *handler, void *inpu
     g_away_status_window->flags |= WIN_REDRAW;
     g_away_hover_id = -1;
     if (g_away_verb == VERB_WALK) {
-      awaycurs_select_cursor(g_away_verb, awaycurs_3fa61((char)0, mouse->x, mouse->y, 0, 0));
+      awaycurs_select_cursor(g_away_verb, awaycurs_depth_scale_at((char)0, mouse->x, mouse->y, 0, 0));
     }
     else {
       awaycurs_select_cursor(g_away_verb, 0);
@@ -1562,7 +1562,7 @@ int awayteam_screen_hover(NewwinsWindow *window, WinHandler *handler, void *inpu
       }
       else if (strlen(object->name)) {
         if (g_away_verb != VERB_USE) {
-          runtime_b0b03(g_away_status_buffer, "%s %s", g_away_verb_names[g_away_verb], object->name);
+          crt_sprintf(g_away_status_buffer, "%s %s", g_away_verb_names[g_away_verb], object->name);
         }
         else if (object->id > LAST_CREW_ID) {
           awayteam_describe_use(object, 0);
@@ -1716,7 +1716,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, voi
                     g_away_tricorder_sound = sound_load_sample("tricordr.rac", 0, 0);
                   }
                   if (!sound_is_playing(g_away_tricorder_sound)) {
-                    sound_play(g_away_tricorder_sound, adminmnu_get_dat_102ac4());
+                    sound_play(g_away_tricorder_sound, sound_get_volume());
                   }
                 }
                 else {
@@ -1816,7 +1816,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, voi
               g_away_tricorder_sound = sound_load_sample("tricordr.rac", 0, 0);
             }
             if (!sound_is_playing(g_away_tricorder_sound)) {
-              sound_play(g_away_tricorder_sound, adminmnu_get_dat_102ac4());
+              sound_play(g_away_tricorder_sound, sound_get_volume());
             }
           }
           else {
@@ -1970,7 +1970,7 @@ int awayteam_contact_ship(void)
   if (g_away_combadge_sound == 0) {
     g_away_combadge_sound = sound_load_sample("combadge.rac", 0, 0);
   }
-  sound_play(g_away_combadge_sound, adminmnu_get_dat_102ac4());
+  sound_play(g_away_combadge_sound, sound_get_volume());
   {
   QuestionWindow *question = new ("..\\objects\\awayteam.cpp", 0x553)
       QuestionWindow(0x140, 200, "Do you wish to contact the ship?", g_away_contact_answers, TOOL_COMMBADGE, 0);
@@ -1997,7 +1997,7 @@ int awayteam_draw_verbs(NewwinsWindow *window, WinHandler *handler, WinInput *in
     screen_draw_image(g_away_verb_buttons[verb].window->rect.left, g_away_verb_buttons[verb].window->rect.top,
                    g_away_verb == verb ? g_away_verb_buttons[verb].selected_image : g_away_verb_buttons[verb].image);
 
-    awayteam_update_span_bounds(g_away_verb_buttons[verb].window->rect.left, g_away_verb_buttons[verb].window->rect.top,
+    screen_mark_dirty(g_away_verb_buttons[verb].window->rect.left, g_away_verb_buttons[verb].window->rect.top,
                                 g_away_verb_buttons[verb].window->rect.right, g_away_verb_buttons[verb].window->rect.bottom);
   }
   return -1;
@@ -2138,16 +2138,16 @@ int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, void *i
   case 3:
     if (handler->arg < g_away_items_used) {
       Sprite *icon = g_away_items[g_away_first_item + handler->arg].sprite;
-      if (sttng_142c8(icon) & 1) {
+      if (sprite_get_flags(icon) & 1) {
         if (g_away_selected_item == 0 && g_away_verb == VERB_LOOK && g_away_items[g_away_first_item + handler->arg].id == TOOL_TRICORDER) {
-          tricord_4158d(g_vmstate->world, 0x8000);
+          tricord_run(g_vmstate->world, 0x8000);
         }
         else if ((g_away_selected_item != 0 && g_away_verb == VERB_USE) || g_away_verb == VERB_LOOK) {
           awayteam_handle_action_event(0, 0, object_find(g_away_items[g_away_first_item + handler->arg].id));
         }
         else {
           for (int i = g_away_first_item; i < g_away_items_used && g_away_first_item + 5 > i; ++i) {
-            if (!(sttng_142c8(g_away_items[i].sprite) & 1)) {
+            if (!(sprite_get_flags(g_away_items[i].sprite) & 1)) {
               newwins_sprite_show(g_away_items[i].sprite);
             }
           }
@@ -2171,7 +2171,7 @@ int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, void *i
   case 4:
     if (handler->arg < g_away_items_used) {
       Sprite *icon = g_away_items[g_away_first_item + handler->arg].sprite;
-      if (!(sttng_142c8(icon) & 1)) {
+      if (!(sprite_get_flags(icon) & 1)) {
         Object *target = (Object *)object_find(g_away_items[g_away_first_item + handler->arg].id);
         g_vmstate->selectedId = g_away_person;
         g_vmstate->selected = (Object *)object_find(g_away_person);
@@ -2189,7 +2189,7 @@ int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, void *i
 int awayteam_inventory_scroll_up(void)
 {
   if (g_away_first_item > 0) {
-    sound_play(g_space_env_c, adminmnu_get_dat_102ac4());
+    sound_play(g_space_env_c, sound_get_volume());
     g_away_first_item--;
     awayteam_redraw_inventory();
   }
@@ -2671,7 +2671,7 @@ void away_ui_build(void)
     else {
       screen_draw_image(g_away_phaser_panel->rect.left + 1, g_away_phaser_panel->rect.top, resmgr_entry_ptr(g_away_images, 0x16));
     }
-    awayteam_update_span_bounds(0, 0, g_screen_width - 1, g_screen_height - 1);
+    screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
     awayteam_redraw_inventory();
     awayteam_draw_verbs(0, 0, 0);
     if (g_vmstate->selectedId != -1) {
@@ -2695,7 +2695,7 @@ void away_ui_build(void)
     mono_menubar_draw();
   }
   newwins_run_window_events(&g_main_window, 3);
-  awayteam_update_span_bounds(0, 0, g_screen_width - 1, g_screen_height - 1);
+  screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
   if (g_away_polys_on != 0) {
     awayteam_draw_regions();
   }
@@ -2898,7 +2898,7 @@ int awayteam_screen_tick(NewwinsWindow *window, WinHandler *handler, void *input
   if (g_away_in_tick == 0) {
     g_away_in_tick = 1;
     if (event->key != 1) {
-      viewscr_638c7();
+      viewscr_refresh();
       trigger_tick(1);
     }
     g_away_in_tick = 0;
@@ -3080,7 +3080,7 @@ int awayteam_walk_to(Object *walker, ScreenPoint *destination, void *done)
   if (walker == 0 || walker->sprite == 0) {
     return 1;
   }
-  awaycurs_3f0fd(walker->x, walker->y, destination->x, destination->y, &count, path, walker);
+  awaycurs_plan_path(walker->x, walker->y, destination->x, destination->y, &count, path, walker);
   if (count > 1) {
     if (count == 2) {
       if (path[0].x == path[1].x && path[0].y == path[1].y) {
@@ -3116,7 +3116,7 @@ void dbgmenu_objects_display_object(void)
   else {
     return;
   }
-  runtime_b5935(text, "%x", &id);
+  crt_sscanf(text, "%x", &id);
   object = (Object *)object_find(id);
   *(byte *)&g_away_bitmaps_on ^= 1;
   if (object != 0) {
@@ -3157,7 +3157,7 @@ void awayteam_label_region(ScreenRegion *region)
       bottom = region->shape->points[i].y;
     }
   }
-  runtime_b70af(region->id, text, 10);
+  crt_itoa(region->id, text, 10);
   awayteam_draw_debug_label(text, (short)((right - left) / 2 + left), (short)((bottom - top) / 2 + top));
 }
 
@@ -3175,11 +3175,11 @@ void awayteam_draw_path(int count, PathPoint *path)
   clip.bottom = g_screen_height - 1;
   screen_set_clip(&clip);
   screen_data = g_vmstate->screenData;
-  awayteam_update_span_bounds(0, 0, g_screen_width - 1, g_screen_height - 1);
+  screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
   for (i = 0; i < count - 1; i++) {
     screen_draw_line(path[i].x, path[i].y, path[i + 1].x, path[i + 1].y, 0xa0);
   }
-  sprite_2769f();
+  screen_update_frame();
 }
 
 /** @brief Debug overlay "Toggle Polys": outlines the screen's walk regions, the open ones in another colour, with their numbers.

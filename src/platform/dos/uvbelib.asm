@@ -142,18 +142,18 @@ ENDM
                 EXTRN   DAT_00211608:BYTE
                 EXTRN   DAT_0021160c:BYTE
                 EXTRN   DAT_00211610:BYTE
-                EXTRN   FUN_000b0d1e:NEAR
-                EXTRN   FUN_000b0dcd:NEAR
-                EXTRN   FUN_000b0f7e:NEAR
-                EXTRN   FUN_000b1312:NEAR
-                EXTRN   FUN_000b138d:NEAR
-                EXTRN   FUN_000b186c:NEAR
-                EXTRN   FUN_000b1bbd:NEAR
-                EXTRN   FUN_000b2ba2:NEAR
-                EXTRN   FUN_000b2c0e:NEAR
-                EXTRN   FUN_000b2daa:NEAR
-                EXTRN   FUN_000b6df2:NEAR
-                EXTRN   FUN_000c2dd0:NEAR
+                EXTRN   crt_fopen:NEAR
+                EXTRN   crt_fread:NEAR
+                EXTRN   crt_fclose:NEAR
+                EXTRN   crt_ftell:NEAR
+                EXTRN   crt_fseek:NEAR
+                EXTRN   crt_strncmp:NEAR
+                EXTRN   crt_exit:NEAR
+                EXTRN   crt_plib_free:NEAR
+                EXTRN   crt_strrchr:NEAR
+                EXTRN   crt_strncpy:NEAR
+                EXTRN   crt_malloc:NEAR
+                EXTRN   crt_printf:NEAR
                 EXTRN   PM_allocRealSeg:NEAR
                 EXTRN   PM_getBIOSSelector:NEAR
                 EXTRN   PM_getLong:NEAR
@@ -188,7 +188,7 @@ _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 PUBLIC  VBEdetectInt
                 PUBLIC  FATAL_noVBE
                 PUBLIC  UVsetDACWidth
-                PUBLIC  uvbelib_b2008
+                PUBLIC  UV_getDirectory
                 PUBLIC  UV_exit
                 PUBLIC  disableLowResModes
                 PUBLIC  UV_install
@@ -203,22 +203,22 @@ fileSize:       push    ebx
                 push    edi
                 mov     edi, dword ptr [esp+10h]
                 push    edi
-                call    FUN_000b1312
+                call    crt_ftell
                 add     esp, 4
                 push    2
                 push    0
                 push    edi
                 mov     esi, eax
-                call    FUN_000b138d
+                call    crt_fseek
                 add     esp, 0ch
                 push    edi
-                call    FUN_000b1312
+                call    crt_ftell
                 add     esp, 4
                 push    0
                 push    esi
                 push    edi
                 mov     ebx, eax
-                call    FUN_000b138d
+                call    crt_fseek
                 add     esp, 0ch
                 mov     eax, ebx
                 pop     edi
@@ -290,7 +290,7 @@ UVisInstalled:  push    ebx
                 mov     edx, 4f00h
                 push    eax
                 mov     word ptr [esp+25ch], dx
-                call    FUN_000b2daa
+                call    crt_strncpy
                 add     esp, 0ch
                 push    200h
                 lea     eax, [esp+4]
@@ -309,7 +309,7 @@ Lb1d25:         push    4
                 push    offset s_VESA_00101770
                 lea     eax, [esp+8]
                 push    eax
-                call    FUN_000b186c
+                call    crt_strncmp
                 add     esp, 0ch
                 test    eax, eax
                 je      short Lb1d48
@@ -343,7 +343,7 @@ Lb1d48:         mov     eax, dword ptr [esp+6]
                 push    offset s_Universal_VESA_VBE_00101778
                 lea     eax, [esp+208h]
                 push    eax
-                call    FUN_000b186c
+                call    crt_strncmp
                 add     esp, 0ch
                 test    eax, eax
                 je      short Lb1dba
@@ -407,7 +407,7 @@ VBEdetectInt:   push    ebx
                 mov     edx, 4f00h
                 push    eax
                 mov     word ptr [esp+20ch], dx
-                call    FUN_000b2daa
+                call    crt_strncpy
                 add     esp, 0ch
                 push    200h
                 lea     eax, [esp+4]
@@ -426,7 +426,7 @@ Lb1eb8:         push    4
                 push    offset s_VESA_00101770
                 lea     eax, [esp+8]
                 push    eax
-                call    FUN_000b186c
+                call    crt_strncmp
                 add     esp, 0ch
                 test    eax, eax
                 je      short Lb1eda
@@ -468,34 +468,34 @@ Lb1f3f:         add     esp, 218h
 
 ;; FATAL_noVBE  (DOS VA 0xb1f48, 128 bytes)
 FATAL_noVBE:    push    offset s_In_order_for_this_program_to_be_a_0010178c
-                call    FUN_000c2dd0
+                call    crt_printf
                 add     esp, 4
                 push    offset DAT_001017d8
-                call    FUN_000c2dd0
+                call    crt_printf
                 add     esp, 4
                 push    offset DAT_00101824
-                call    FUN_000c2dd0
+                call    crt_printf
                 add     esp, 4
                 push    offset s_attempting_to_run_this_program_a_00101870
-                call    FUN_000c2dd0
+                call    crt_printf
                 add     esp, 4
                 push    offset s_Your_VESA_driver_will_be_a_progr_00101898
-                call    FUN_000c2dd0
+                call    crt_printf
                 add     esp, 4
                 push    offset s_similar_and_will_be_located_in_y_001018e4
-                call    FUN_000c2dd0
+                call    crt_printf
                 add     esp, 4
                 push    offset DAT_00101934
-                call    FUN_000c2dd0
+                call    crt_printf
                 add     esp, 4
                 push    offset s_as_we_may_have_a_suitable_TSR_fo_00101980
-                call    FUN_000c2dd0
+                call    crt_printf
                 add     esp, 4
                 push    offset DAT_001019cc
-                call    FUN_000c2dd0
+                call    crt_printf
                 add     esp, 4
                 push    1
-                call    FUN_000b1bbd
+                call    crt_exit
                 add     esp, 4
                 ret
 
@@ -523,12 +523,12 @@ UVsetDACWidth:  push    ebx
 Lb2006:         pop     ebx
                 ret
 
-;; uvbelib_b2008  (DOS VA 0xb2008, 45 bytes)
-uvbelib_b2008:  push    esi
+;; UV_getDirectory  (DOS VA 0xb2008, 45 bytes)
+UV_getDirectory:  push    esi
                 mov     esi, dword ptr [esp+8]
                 push    5ch
                 push    esi
-                call    FUN_000b2c0e
+                call    crt_strrchr
                 lea     ebx, [eax+1]
                 add     esp, 8
                 sub     ebx, esi
@@ -536,7 +536,7 @@ uvbelib_b2008:  push    esi
                 push    esi
                 mov     edx, dword ptr [esp+14h]
                 push    edx
-                call    FUN_000b2daa
+                call    crt_strncpy
                 add     esp, 0ch
                 add     ebx, dword ptr [esp+0ch]
                 mov     byte ptr [ebx], 0
@@ -636,7 +636,7 @@ Lb2122:         pop     edi
                 push    offset s_rb_00101a24
                 lea     eax, [esp+4]
                 push    eax
-                call    FUN_000b0d1e
+                call    crt_fopen
                 add     esp, 8
                 mov     ebx, eax
                 test    eax, eax
@@ -647,41 +647,41 @@ Lb2122:         pop     edi
                 mov     edi, eax
                 add     eax, 10h
                 push    eax
-                call    FUN_000b6df2
+                call    crt_malloc
                 add     esp, 4
                 mov     ebp, eax
                 test    eax, eax
                 jne     short Lb2173
                 push    offset DAT_00101a28
-                call    FUN_000c2dd0
+                call    crt_printf
                 add     esp, 4
                 push    1
-                call    FUN_000b1bbd
+                call    crt_exit
                 add     esp, 4
 Lb2173:         push    ebx
                 push    edi
                 push    1
                 push    ebp
-                call    FUN_000b0dcd
+                call    crt_fread
                 add     esp, 10h
                 push    ebx
-                call    FUN_000b0f7e
+                call    crt_fclose
                 add     esp, 4
                 push    12h
                 push    offset s_Universal_VESA_VBE_00101778
                 push    ebp
                 mov     esi, ebp
-                call    FUN_000b186c
+                call    crt_strncmp
                 add     esp, 0ch
                 test    eax, eax
                 je      short Lb21b9
                 mov     eax, esp
                 push    eax
                 push    offset DAT_00101a5c
-                call    FUN_000c2dd0
+                call    crt_printf
                 add     esp, 8
                 push    1
-                call    FUN_000b1bbd
+                call    crt_exit
                 add     esp, 4
 Lb21b9:         call    UV_getMinorVersion
                 push    eax
@@ -706,20 +706,20 @@ Lb21b9:         call    UV_getMinorVersion
                 cmp     dl, byte ptr [eax]
                 jae     short Lb2220
 Lb2209:         push    offset DAT_00101a94
-                call    FUN_000c2dd0
+                call    crt_printf
                 add     esp, 4
                 push    1
-                call    FUN_000b1bbd
+                call    crt_exit
                 add     esp, 4
 Lb2220:         xor     eax, eax
                 mov     ax, word ptr [esi+172h]
                 cmp     eax, 0ffffh
                 jne     short Lb2247
                 push    offset DAT_00101ac8
-                call    FUN_000c2dd0
+                call    crt_printf
                 add     esp, 4
                 push    1
-                call    FUN_000b1bbd
+                call    crt_exit
                 add     esp, 4
 Lb2247:         xor     eax, eax
                 mov     ax, word ptr [esi+172h]
@@ -752,10 +752,10 @@ Lb22a2:         push    offset DAT_002115fc
                 test    eax, eax
                 jne     short Lb22da
                 push    offset DAT_00101b08
-                call    FUN_000c2dd0
+                call    crt_printf
                 add     esp, 4
                 push    1
-                call    FUN_000b1bbd
+                call    crt_exit
                 add     esp, 4
 Lb22da:         push    offset DAT_00168a20
                 push    10h
@@ -814,7 +814,7 @@ Lb22da:         push    offset DAT_00168a20
                 add     esp, 8
                 push    offset DAT_00101b38
                 mov     edi, eax
-                call    FUN_000c2dd0
+                call    crt_printf
                 add     esp, 4
                 call    UV_getReleaseDate
                 push    eax
@@ -823,25 +823,25 @@ Lb22da:         push    offset DAT_00168a20
                 call    UV_getMajorVersion
                 push    eax
                 push    offset DAT_00101b7c
-                call    FUN_000c2dd0
+                call    crt_printf
                 add     esp, 10h
                 call    UV_getCopyrightStr
                 push    eax
                 push    offset DAT_00101ba8
-                call    FUN_000c2dd0
+                call    crt_printf
                 add     esp, 8
                 push    offset DAT_00101bac
-                call    FUN_000c2dd0
+                call    crt_printf
                 add     esp, 4
                 lea     eax, [esi+48h]
                 push    eax
                 push    offset DAT_00101bb0
-                call    FUN_000c2dd0
+                call    crt_printf
                 add     esp, 8
                 lea     eax, [esi+98h]
                 push    eax
                 push    offset DAT_00101bc0
-                call    FUN_000c2dd0
+                call    crt_printf
                 add     esp, 8
 Lb246a:         xor     eax, eax
                 push    6ch
@@ -886,7 +886,7 @@ Lb2486:         mov     word ptr [esi+123h], 1
                 call    PM_setWord
                 add     esp, 0ch
 Lb2506:         push    ebp
-                call    FUN_000b2ba2
+                call    crt_plib_free
                 mov     eax, 1
                 add     esp, 4
                 add     esp, 94h
@@ -895,7 +895,7 @@ Lb2506:         push    ebp
                 pop     esi
                 ret
 Lb251e:         push    ebp
-                call    FUN_000b2ba2
+                call    crt_plib_free
                 add     esp, 4
 Lb2527:         xor     eax, eax
 Lb2529:         add     esp, 94h

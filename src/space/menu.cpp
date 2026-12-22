@@ -1,9 +1,9 @@
 /** @file menu.cpp */
 
-#define NOPROTO_menu_96c73
-#define NOPROTO_menu_971aa
-#define NOPROTO_menu_9694c
-#define NOPROTO_menu_unknown_menu_item
+#define NOPROTO_menu_scale_model
+#define NOPROTO_menu_rebuild_list
+#define NOPROTO_menu_draw_target_arrow
+#define NOPROTO_menu_draw_list
 #define NOPROTO_exit_engage_command
 #define NOPROTO_exit_reset
 
@@ -31,16 +31,16 @@
 /** Movie playback mode byte (0 = normal; other values select teaser/silent variants). [inf] Was Ghidra DAT_0018955b (DOS 0x18955b). */
 #define g_movie_mode (DAT_0018955b)
 
-/** Space effect mode passed to fx_7a025; 4 = none. [inf] Was Ghidra DAT_00210d5c (DOS 0x210d5c). */
+/** Space effect mode passed to fx_set_alert_level; 4 = none. [inf] Was Ghidra DAT_00210d5c (DOS 0x210d5c). */
 #define g_space_fx_mode (DAT_00210d5c)
 
 /** Set to 3 during space initialisation. [inf] Was Ghidra DAT_00210e18 (DOS 0x210e18). */
 #define g_space_init_mode (DAT_00210e18)
 
-/** Double threshold compared in menu_9677d. [inf] Was Ghidra DAT_000fd1a7 (DOS 0xfd1a7). */
+/** Double threshold compared in menu_update_pickup. [inf] Was Ghidra DAT_000fd1a7 (DOS 0xfd1a7). */
 #define g_menu_threshold (DAT_000fd1a7)
 
-/** Float offset added to the parent's +0x12c value in menu_9677d. [inf] Was Ghidra DAT_000fd1af (DOS 0xfd1af). */
+/** Float offset added to the parent's +0x12c value in menu_update_pickup. [inf] Was Ghidra DAT_000fd1af (DOS 0xfd1af). */
 #define g_menu_offset (DAT_000fd1af)
 
 /** Flag required (with Combat +4 set) before the space menu is drawn. [inf] Was Ghidra DAT_00167f91 (DOS 0x167f91). */
@@ -81,41 +81,41 @@
 
 /** Selected menu item, 0xffffffff = none. [inf] Was Ghidra DAT_001680f0 (DOS 0x1680f0). */
 #define g_menu_selected (DAT_001680f0)
-void menu_96c73(int param_1,float param_2);
-void menu_971aa(void);
+void menu_scale_model(int param_1,float param_2);
+void menu_rebuild_list(void);
 
-int runtime_b80bc(float a, float b);
-float runtime_b81ec(float *a, float *b);
-float runtime_b8228(float *vec);
-int runtime_b83b8(...);
-int runtime_b84b8(...);
-int runtime_c0a56(...);
-void menu_9694c(void);
-void menu_unknown_menu_item(void);
+int angle_atan2(float a, float b);
+float vec_distance(float *a, float *b);
+float vec_length(float *vec);
+int euler_to_matrix_zxy(...);
+int vec_mul_matrix(...);
+int crt_sleep(...);
+void menu_draw_target_arrow(void);
+void menu_draw_list(void);
 
 /** @brief Advances a rotating space object and triggers the docking/pickup movie when the player ship nears it.
  *  @note [asm] DOS VA 0x9677d, 463 bytes. */
-void menu_9677d(int obj)
+void menu_update_pickup(int obj)
 {
   undefined1 movie_name[16];
 
   if (*(int *)(obj + 0x7cc) <= (int)g_game_clock) {
     *(int *)(obj + 0x7cc) = g_game_clock + 0x12;
     *(int *)(obj + 0x150) += 0x10;
-    if (runtime_b81ec((float *)(obj + 300), (float *)(*(int *)&g_Combat_211380->field_0xc + 300)) < *(double *)&g_menu_threshold) {
+    if (vec_distance((float *)(obj + 300), (float *)(*(int *)&g_Combat_211380->field_0xc + 300)) < *(double *)&g_menu_threshold) {
       int player = *(int *)&g_Combat_211380->field_0xc;
       if (*(int *)(player + 0x24) == 0) {
         sounds_fade(2, 2);
-        movie_19dc1(0x13, movie_name);
+        movie_filename_by_id(0x13, movie_name);
         movie_play(movie_name);
         if (!g_movie_mode) {
-          runtime_c0a56(3);
+          crt_sleep(3);
         }
-        ai_77265();
+        ai_restore_combat_screen();
         cpputils_show_palette();
-        awayteam_update_span_bounds(0, 0, g_screen_width - 1, g_screen_height - 1);
+        screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
         g_flight_flag_c = 1;
-        damage_unknown_ship_system(0, 0x100e, 1);
+        damage_modify_system(0, 0x100e, 1);
         *(float *)(player + 300) = *(float *)(obj + 300) + (*(float *)&g_menu_offset);
         *(float *)(player + 0x130) = *(float *)(obj + 0x130);
         *(float *)(player + 0x134) = *(float *)(obj + 0x134);
@@ -128,7 +128,7 @@ void menu_9677d(int obj)
         *(undefined4 *)(player + 0x158) = 0;
         *(undefined4 *)(player + 0x16c) = 0;
         memset((void *)(player + 0x1c8), 0, 0x2d0);
-        camera_8f3d6(*(undefined4 *)&g_Combat_211380->field_0xc, 0);
+        camera_cut_to(*(undefined4 *)&g_Combat_211380->field_0xc, 0);
       }
     }
   }
@@ -136,7 +136,7 @@ void menu_9677d(int obj)
 
 /** @brief Draws the directional off-screen target indicator arrow around the tactical HUD border.
  *  @note [asm] DOS VA 0x9694c, 807 bytes. */
-void menu_9694c(void)
+void menu_draw_target_arrow(void)
 {
   undefined1 rot_mat[48];
   float rotated[3];
@@ -163,19 +163,19 @@ void menu_9694c(void)
       diff[0] = target_pos[0] - player_pos[0];
       diff[1] = player_pos[2] - target_pos[2];
       diff[2] = target_pos[1] - player_pos[1];
-      runtime_b83b8(*(undefined4 *)((char *)player_pos + 0x24), *(undefined4 *)((char *)player_pos + 0x28), *(undefined4 *)((char *)player_pos + 0x2c), rot_mat);
-      runtime_b84b8(rotated, diff, rot_mat);
+      euler_to_matrix_zxy(*(undefined4 *)((char *)player_pos + 0x24), *(undefined4 *)((char *)player_pos + 0x28), *(undefined4 *)((char *)player_pos + 0x2c), rot_mat);
+      vec_mul_matrix(rotated, diff, rot_mat);
       diff[0] = rotated[0];
       diff[2] = rotated[2];
       diff[1] = 0.0f;
-      yaw = runtime_b80bc(rotated[0], rotated[2]);
+      yaw = angle_atan2(rotated[0], rotated[2]);
       if (yaw > 0x2000) {
         yaw -= 0x4000;
       }
       if (yaw < 0) {
         yaw_neg = 1;
       }
-      pitch = runtime_b80bc(-rotated[1], runtime_b8228(diff));
+      pitch = angle_atan2(-rotated[1], vec_length(diff));
       if (pitch > 0x2000) {
         pitch -= 0x4000;
       }
@@ -221,10 +221,10 @@ void menu_9694c(void)
   }
 }
 
-/** @brief (not yet identified)
+/** @brief Scales all vertices of an object's model.
  *  @note Mac TrekGame.ppc: 0x14646c.
  *  @note DOS VA 0x96c73, 150 bytes. */
-void menu_96c73(int param_1,float param_2)
+void menu_scale_model(int param_1,float param_2)
 
 {
   int iVar1;
@@ -248,7 +248,7 @@ void menu_96c73(int param_1,float param_2)
 
 /** @brief Finds a menu heading record in g_menu_items matching the given data pointer.
  *  @note [asm] DOS VA 0x96d18, 101 bytes. */
-int menu_96d18(int data_ptr)
+int menu_find_heading(int data_ptr)
 {
   int item;
   int *node;
@@ -267,7 +267,7 @@ int menu_96d18(int data_ptr)
 
 /** @brief Finds a menu heading record in g_menu_items whose descriptor ID (+4) matches target_id.
  *  @note [asm] Mac TrekGame.ppc: 0x196ee0; DOS VA 0x96d7d, 104 bytes. */
-int menu_96d7d(int target_id)
+int menu_find_heading_by_id(int target_id)
 {
   int item;
   int *node;
@@ -286,7 +286,7 @@ int menu_96d7d(int target_id)
 
 /** @brief Searches all menu heading sub-lists for a button record matching data_ptr.
  *  @note [asm] DOS VA 0x96de5, 137 bytes. */
-int menu_96de5(int data_ptr)
+int menu_find_button(int data_ptr)
 {
   int btn;
   int heading;
@@ -308,59 +308,59 @@ int menu_96de5(int data_ptr)
   return 0;
 }
 
-/** @brief (not yet identified)
+/** @brief Opens a menu heading and rebuilds the visible list.
  *  @note DOS VA 0x96e6e, 57 bytes. */
-void menu_96e6e(int param_1)
+void menu_heading_open(int param_1)
 
 {
   int iVar1;
   
-  iVar1 = menu_96d18(*(undefined4 *)(param_1 + 8));
+  iVar1 = menu_find_heading(*(undefined4 *)(param_1 + 8));
   if (iVar1 != 0) {
     *(undefined4 *)(iVar1 + 4) = 1;
-    menu_971aa();
+    menu_rebuild_list();
   }
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Closes a menu heading and rebuilds the visible list.
  *  @note DOS VA 0x96ea7, 67 bytes. */
-void menu_96ea7(int param_1)
+void menu_heading_close(int param_1)
 
 {
   int iVar1;
   
-  iVar1 = menu_96d18(*(undefined4 *)(param_1 + 8));
+  iVar1 = menu_find_heading(*(undefined4 *)(param_1 + 8));
   if (iVar1 != 0) {
     *(undefined4 *)(iVar1 + 4) = 0;
     g_menu_scroll = 0;
-    menu_971aa();
+    menu_rebuild_list();
   }
   return;
 }
 
 /** @brief Appends a new button item to the currently active menu heading.
  *  @note [asm] DOS VA 0x96eea, 163 bytes. */
-void menu_96eea(undefined4 data_ptr)
+void menu_add_button(undefined4 data_ptr)
 {
   undefined4 *btn;
 
   if (g_Menu_2113c8 == (Menu *)0) {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "No current menu heading. Cannot add button yet.\n", "..\\space\\menu.cpp", 0x12d);
   } else {
-    btn = (undefined4 *)(_ncalloc(0x10, "Button", "..\\space\\menu.cpp", 0x131));
+    btn = (undefined4 *)(mem_alloc(0x10, "Button", "..\\space\\menu.cpp", 0x131));
     *btn = 1;
     btn[2] = data_ptr;
     btn[1] = 0;
     btn[3] = 0;
     g_Menu_2113c8->field7_0xc = (undefined *)lists_append((Menu *)g_Menu_2113c8->field7_0xc, btn);
-    menu_971aa();
+    menu_rebuild_list();
   }
 }
 
 /** @brief Removes and frees a button matching data_ptr from its parent menu heading.
  *  @note [asm] DOS VA 0x96f8d, 205 bytes. */
-void menu_96f8d(int data_ptr)
+void menu_remove_button(int data_ptr)
 {
   int heading;
   Menu *item;
@@ -382,31 +382,31 @@ void menu_96f8d(int data_ptr)
     }
     if (found != (Menu *)0) {
       *(int **)(heading + 0xc) = lists_remove(*(Menu **)(heading + 0xc), found);
-      sprite_free(found, "..\\space\\menu.cpp", 0x165);
+      mem_free(found, "..\\space\\menu.cpp", 0x165);
     }
-    menu_971aa();
+    menu_rebuild_list();
   }
 }
 
 /** @brief Creates and appends a new menu heading item and sets it as the current heading.
  *  @note [asm] DOS VA 0x9705a, 123 bytes. */
-void menu_9705a(undefined4 data_ptr)
+void menu_add_heading(undefined4 data_ptr)
 {
   Menu *heading;
 
-  heading = (Menu *)(_ncalloc(0x10, "Menu", "..\\space\\menu.cpp", 0x17a));
+  heading = (Menu *)(mem_alloc(0x10, "Menu", "..\\space\\menu.cpp", 0x17a));
   *(undefined4 *)((int)&heading->field5_0x6 + 2) = data_ptr;
   *(undefined4 *)&heading->field_0x4 = 0;
   heading->field7_0xc = (undefined *)0;
   *(undefined4 *)heading = 2;
   g_menu_items = (undefined4)((Menu *)lists_append(g_menu_items, heading));
   g_Menu_2113c8 = heading;
-  menu_971aa();
+  menu_rebuild_list();
 }
 
 /** @brief Removes a menu heading matching target_id, frees its buttons, and updates the active heading.
  *  @note [asm] DOS VA 0x970d5, 213 bytes. */
-void menu_970d5(int target_id)
+void menu_remove_heading(int target_id)
 {
   Menu *candidate;
   Menu *found;
@@ -422,22 +422,22 @@ void menu_970d5(int target_id)
     }
     if (found != (Menu *)0) {
       g_menu_items = (undefined4)((Menu *)lists_remove(g_menu_items, found));
-      lists_free((Menu *)found->field7_0xc, sprite_free);
-      sprite_free(found, "..\\space\\menu.cpp", 0x1ab);
+      lists_free((Menu *)found->field7_0xc, mem_free);
+      mem_free(found, "..\\space\\menu.cpp", 0x1ab);
     }
     if (g_Menu_2113c8 == found) {
       for (node = (Menu *)(g_menu_items); node != (Menu *)0; node = *(Menu **)((int)&node->field5_0x6 + 2)) {
         g_Menu_2113c8 = *(Menu **)node;
       }
     }
-    menu_971aa();
+    menu_rebuild_list();
   }
 }
 
-/** @brief (not yet identified)
+/** @brief Rebuilds the list of visible menu rows from the headings and the open ones' buttons.
  *  @note Mac TrekGame.ppc: 0x149648.
  *  @note DOS VA 0x971aa, 182 bytes. */
-void menu_971aa(void)
+void menu_rebuild_list(void)
 
 {
   int iVar1;
@@ -457,14 +457,14 @@ void menu_971aa(void)
         }
       }
     }
-    menu_unknown_menu_item();
+    menu_draw_list();
   }
   return;
 }
 
 /** @brief Populates the seven visible space menu UI slots from g_menu_list starting at g_menu_scroll.
  *  @note [asm] DOS VA 0x97260, 741 bytes. */
-void menu_unknown_menu_item(void)
+void menu_draw_list(void)
 {
   uint idx;
   int *list_node;
@@ -538,9 +538,9 @@ void menu_unknown_menu_item(void)
     }
   }
   if (heading_data != 0 && btn_data != 0) {
-    menu_96d18(heading_data);
-    menu_96d7d(0);
-    menu_96de5(btn_data);
+    menu_find_heading(heading_data);
+    menu_find_heading_by_id(0);
+    menu_find_button(btn_data);
   }
   if (g_space_init_mode == 4 && g_ui_mode == 7) {
     if (active_slot != 0) {
@@ -565,13 +565,13 @@ void exit_engage_command(undefined4 cmd)
     engage_button = MENU_I(MENU_I(g_space_env_ptr, 0x58), 0xcec);
     if (g_space_init_mode == 4 && g_ui_mode == 7) {
       screen_draw_image_clipped((MENU_I(engage_button, 0x18) >> 1) + MENU_I(engage_button, 8), (MENU_I(engage_button, 0x1c) >> 1) + MENU_I(engage_button, 0xc), MENU_I(engage_button, 0x38));
-      awayteam_update_span_bounds(MENU_I(engage_button, 8), MENU_I(engage_button, 0xc) + -1, MENU_I(engage_button, 0x10), MENU_I(engage_button, 0x14));
+      screen_mark_dirty(MENU_I(engage_button, 8), MENU_I(engage_button, 0xc) + -1, MENU_I(engage_button, 0x10), MENU_I(engage_button, 0x14));
     }
     MENU_B(engage_button, 1) = 0;
     MENU_B(*(int *)&g_Combat_211380->field_0xc, 0x554) = 0;
     if (g_menu_engage_pending == 0) {
       if (MENU_I(*(int *)&g_Combat_211380->field_0xc, 0x550) != 0) {
-        tactics_7e149(MENU_I(*(int *)&g_Combat_211380->field_0xc, 0x550));
+        tactics_reset(MENU_I(*(int *)&g_Combat_211380->field_0xc, 0x550));
       }
     }
     MENU_I(*(int *)&g_Combat_211380->field_0xc, 0x160) = 0;
@@ -584,13 +584,13 @@ void exit_engage_command(undefined4 cmd)
     engage_button = MENU_I(MENU_I(g_space_env_ptr, 0x58), 0xcec);
     if (g_space_init_mode == 4 && g_ui_mode == 7) {
       screen_draw_image_clipped((MENU_I(engage_button, 0x18) >> 1) + MENU_I(engage_button, 8), (MENU_I(engage_button, 0x1c) >> 1) + MENU_I(engage_button, 0xc), MENU_I(engage_button, 0x3c));
-      awayteam_update_span_bounds(MENU_I(engage_button, 8), MENU_I(engage_button, 0xc) + -1, MENU_I(engage_button, 0x10), MENU_I(engage_button, 0x14));
+      screen_mark_dirty(MENU_I(engage_button, 8), MENU_I(engage_button, 0xc) + -1, MENU_I(engage_button, 0x10), MENU_I(engage_button, 0x14));
     }
     MENU_B(engage_button, 1) = 1;
     MENU_B(*(int *)&g_Combat_211380->field_0xc, 0x554) = 1;
     if (g_menu_engage_pending == 0) {
       if (MENU_I(*(int *)&g_Combat_211380->field_0xc, 0x550) != 0) {
-        tactics_7e149(MENU_I(*(int *)&g_Combat_211380->field_0xc, 0x550));
+        tactics_reset(MENU_I(*(int *)&g_Combat_211380->field_0xc, 0x550));
       }
     }
     break;
@@ -600,7 +600,7 @@ void exit_engage_command(undefined4 cmd)
   case 3:
     if (*(char *)&g_menu_dirty != '\0') {
       if (g_space_fx_mode == 4) {
-        tactics_7d55e(MENU_I(*(int *)&g_Combat_211380->field_0xc, 0x550));
+        tactics_delegate(MENU_I(*(int *)&g_Combat_211380->field_0xc, 0x550));
       }
     }
     g_menu_engage_pending = 0;
@@ -645,10 +645,10 @@ void exit_reset(void)
       rec = (int *)*(int *)node;
       *rec = 0;
       rec[1] = 0;
-      lists_free((Menu *)rec[3], sprite_free);
+      lists_free((Menu *)rec[3], mem_free);
       rec[3] = 0;
     }
-    lists_free((Menu *)g_menu_items, sprite_free);
+    lists_free((Menu *)g_menu_items, mem_free);
     g_menu_items = 0;
     g_menu_list = 0;
     g_menu_selected = 0xffffffff;

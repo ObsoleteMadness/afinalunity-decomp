@@ -2,11 +2,11 @@
 
 #define NOPROTO_scanner_set_flag
 #define NOPROTO_scanner_clear_flag
-#define NOPROTO_scanner_92b94
-#define NOPROTO_scanner_dorsal_fore
-#define NOPROTO_scanner_92b4e
-#define NOPROTO_scanner_92fe9
-#define NOPROTO_scanner_932db
+#define NOPROTO_scanner_messages_free
+#define NOPROTO_scanner_draw_shields
+#define NOPROTO_scanner_messages_create
+#define NOPROTO_scanner_show_target_side
+#define NOPROTO_scanner_queue_ship_texts
 
 #include "platform.h"
 #include "types.h"
@@ -46,7 +46,7 @@ struct ScannerMessages {
 /** Non-zero while ship explosions need updating. [inf] Was Ghidra DAT_00167f90 (DOS 0x167f90). */
 #define g_ship_explosion_active (DAT_00167f90)
 
-/** Scanner row/entry table used by scanner_chodak_warship and scanner_dorsal_fore. [inf] Was Ghidra DAT_00166434 (DOS 0x166434). */
+/** Scanner row/entry table used by scanner_draw_readout and scanner_draw_shields. [inf] Was Ghidra DAT_00166434 (DOS 0x166434). */
 #define g_scanner_row_table (DAT_00166434)
 
 /** Currently displayed scanner target (cleared when it changes). [inf] Was Ghidra DAT_00211348 (DOS 0x211348). */
@@ -106,31 +106,31 @@ struct ScannerMessages {
 /** Bit set of scanner flags (scanner_set_flag / scanner_clear_flag). [dec] Was Ghidra DAT_0021137c (DOS 0x21137c). */
 #define g_scanner_flags (DAT_0021137c)
 
-/** Last value shown by scanner_92fe9 (change detection). [inf] Was Ghidra DAT_00167ee8 (DOS 0x167ee8). */
+/** Last value shown by scanner_show_target_side (change detection). [inf] Was Ghidra DAT_00167ee8 (DOS 0x167ee8). */
 #define g_scanner_last_value (DAT_00167ee8)
-int runtime_b0b03(...);
-void scanner_92b94(void);
+int crt_sprintf(...);
+void scanner_messages_free(void);
 
-int runtime_b2daa(...);
-float runtime_b7f00(int angle);
-int runtime_b80bc(float x, float y);
-float runtime_b81ec(float *a, float *b);
-float runtime_b8228(float *v);
-int runtime_b83b8(...);
-int runtime_b84b8(...);
-int runtime_b884c(...);
-int runtime_bfbd0(...);
-void scanner_dorsal_fore(void);
-void scanner_92b4e(void);
-uint scanner_92fe9(void);
-void scanner_932db(void);
+int crt_strncpy(...);
+float angle_to_degrees(int angle);
+int angle_atan2(float x, float y);
+float vec_distance(float *a, float *b);
+float vec_length(float *v);
+int euler_to_matrix_zxy(...);
+int vec_mul_matrix(...);
+int vec_dot_sign(...);
+int crt_strstr(...);
+void scanner_draw_shields(void);
+void scanner_messages_create(void);
+uint scanner_show_target_side(void);
+void scanner_queue_ship_texts(void);
 
 extern char * PTR_s_Chodak_Warship_00167ef0;
 
 /** Draws one side's readout of the scanner: ship name, the unit the weapon points at with its power, range, heading, relative
  *  speed, own speed and shields, then the glow of the eleven system gauges (palette entries, reloaded when one changed).
  *  @param view 0 the enemy, 1 the player's ship, 0x10 forget the last target. @note [asm] DOS VA 0x91ebb, 2002 bytes. */
-void scanner_chodak_warship(int view)
+void scanner_draw_readout(int view)
 {
   int gauge;
   char *rows;
@@ -152,9 +152,9 @@ void scanner_chodak_warship(int view)
     g_scanner_target = 0;
     return;
   }
-  awayteam_save_draw_state();
-  awayteam_select_font(0);
-  awayteam_set_text_colors(0xad,0);
+  screen_save_text_state();
+  screen_select_font(0);
+  screen_set_text_colors(0xad,0);
   if (view == 0) {
     target = *(int *)&g_Combat_211380->field_0xc;
     other = *(int *)&g_Combat_211380->field_0x4;
@@ -167,13 +167,13 @@ void scanner_chodak_warship(int view)
     }
     units = *(int *)(*(int *)(target + 0x564) + 0x20);
     camera_target_system_gauges(units,system_gauges);
-    scanner_92f63(rows + 0xa0,(Menu *)(&PTR_s_Chodak_Warship_00167ef0)[*(int *)(target + 0x15) >> 0x18],0);
+    scanner_draw_text_cell(rows + 0xa0,(Menu *)(&PTR_s_Chodak_Warship_00167ef0)[*(int *)(target + 0x15) >> 0x18],0);
   }
   else {
     target = *(int *)&g_Combat_211380->field_0x4;
     other = *(int *)&g_Combat_211380->field_0xc;
     gauge = g_scanner_ship_b;
-    if (target == 0 || gauge == 0 || *(int *)(target + 0x564) == 0 || texture_8ac6f(target) || *(int *)(target + 0x24) != 0 ||
+    if (target == 0 || gauge == 0 || *(int *)(target + 0x564) == 0 || texture_ship_is_cloaked(target) || *(int *)(target + 0x24) != 0 ||
         (((bool)(*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x2a) & 0x80)) ? 1 : 0)) {
       memset(&g_scanner_line_cur,0,0x21);
       memcpy(&g_scanner_line_prev,&g_scanner_line_cur,0x21);
@@ -186,59 +186,59 @@ void scanner_chodak_warship(int view)
     cpputils_fill_rect(0x102,0x1a6,0x17c,0x1ae,0);
     if (*(int *)(target + 0x15) >> 0x18 == 0 || *(int *)(target + 0x15) >> 0x18 == 4) {
       if (g_ship_explosion_active) {
-        scanner_92f63(rows + 0xa0,(Menu *)(&PTR_s_Chodak_Warship_00167ef0)[*(int *)(target + 0x15) >> 0x18],0);
+        scanner_draw_text_cell(rows + 0xa0,(Menu *)(&PTR_s_Chodak_Warship_00167ef0)[*(int *)(target + 0x15) >> 0x18],0);
       }
       else {
-        scanner_92f63(rows + 0xa0,(Menu *)"Alien vessel",0);
+        scanner_draw_text_cell(rows + 0xa0,(Menu *)"Alien vessel",0);
       }
     }
     else {
-      scanner_92f63(rows + 0xa0,(Menu *)(&PTR_s_Chodak_Warship_00167ef0)[*(int *)(target + 0x15) >> 0x18],0);
+      scanner_draw_text_cell(rows + 0xa0,(Menu *)(&PTR_s_Chodak_Warship_00167ef0)[*(int *)(target + 0x15) >> 0x18],0);
     }
     if (cell >= 0 && cell <= 5) {
-      runtime_b0b03(text,"%s",(char *)(cell * 0x9c + units));
-      screen_draw_text_alias(0xea,0x1a6,(Menu *)text);
-      runtime_b0b03(text,"Pwr: %3.2f MW",*(int *)(cell * 0x9c + units + 0x30) / 1.334);
-      screen_draw_text_alias(0x140,0x1a6,(Menu *)text);
-      awayteam_update_span_bounds(0x102,0x1a6,0x17c,0x1ae);
+      crt_sprintf(text,"%s",(char *)(cell * 0x9c + units));
+      screen_draw_string(0xea,0x1a6,(Menu *)text);
+      crt_sprintf(text,"Pwr: %3.2f MW",*(int *)(cell * 0x9c + units + 0x30) / 1.334);
+      screen_draw_string(0x140,0x1a6,(Menu *)text);
+      screen_mark_dirty(0x102,0x1a6,0x17c,0x1ae);
     }
     if (((bool)(*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x2b) & 1)) ? 1 : 0) {
       memset(&system_gauges[18],0,0x38);
     }
   }
   if (other != 0) {
-    float range = runtime_b81ec((float *)(target + 300),(float *)(other + 300));
+    float range = vec_distance((float *)(target + 300),(float *)(other + 300));
     float mark;
     float bearing;
     Vec3f delta;
     float speed;
 
-    runtime_b0b03(text,"%d",(int)(range * 27.0f));
-    scanner_92f63(rows + 0x64,(Menu *)text,0xa9);
-    screen_draw_text_alias(0x1bd,0x153,(Menu *)"Km");
+    crt_sprintf(text,"%d",(int)(range * 27.0f));
+    scanner_draw_text_cell(rows + 0x64,(Menu *)text,0xa9);
+    screen_draw_string(0x1bd,0x153,(Menu *)"Km");
     scanner_bearing_to_ship(other,target,&bearing,&mark);
-    runtime_b0b03(text,"%3d",(int)runtime_b7f00(*(int *)(target + 0x150)));
-    scanner_92f63(rows + 0x78,(Menu *)text,0xa9);
-    screen_draw_text_alias(0x1a5,0x18b,(Menu *)"MK");
-    runtime_b0b03(text,"%3d",(int)runtime_b7f00(*(int *)(target + 0x154)));
-    screen_draw_text_alias(0x1b8,0x18b,(Menu *)text);
+    crt_sprintf(text,"%3d",(int)angle_to_degrees(*(int *)(target + 0x150)));
+    scanner_draw_text_cell(rows + 0x78,(Menu *)text,0xa9);
+    screen_draw_string(0x1a5,0x18b,(Menu *)"MK");
+    crt_sprintf(text,"%3d",(int)angle_to_degrees(*(int *)(target + 0x154)));
+    screen_draw_string(0x1b8,0x18b,(Menu *)text);
     delta.x = *(float *)(other + 0x138) - *(float *)(target + 0x138);
     delta.y = *(float *)(other + 0x13c) - *(float *)(target + 0x13c);
     delta.z = *(float *)(other + 0x140) - *(float *)(target + 0x140);
-    speed = runtime_b8228((float *)&delta);
-    if (runtime_b884c(other + 0x138,target + 0x138) == 1) {
+    speed = vec_length((float *)&delta);
+    if (vec_dot_sign(other + 0x138,target + 0x138) == 1) {
       speed = -speed;
     }
-    runtime_b0b03(text,"%1.2f",speed / 1000.0);
-    scanner_92f63(rows + 0x8c,(Menu *)text,0xa9);
-    runtime_b0b03(text,"%.2f",*(float *)(target + 0x194) / 1000.0);
-    screen_draw_text_alias(0x1a0,0x1c3,(Menu *)&g_scanner_label_a);
-    screen_draw_text_alias(0x1af,0x1c3,(Menu *)&g_scanner_label_b);
-    screen_draw_text_alias(0x1b8,0x1c3,(Menu *)text);
-    screen_draw_text_alias(0x1cb,0x1c3,(Menu *)&g_scanner_label_c);
-    scanner_92cc3(*(undefined4 *)(target + 0x1c));
+    crt_sprintf(text,"%1.2f",speed / 1000.0);
+    scanner_draw_text_cell(rows + 0x8c,(Menu *)text,0xa9);
+    crt_sprintf(text,"%.2f",*(float *)(target + 0x194) / 1000.0);
+    screen_draw_string(0x1a0,0x1c3,(Menu *)&g_scanner_label_a);
+    screen_draw_string(0x1af,0x1c3,(Menu *)&g_scanner_label_b);
+    screen_draw_string(0x1b8,0x1c3,(Menu *)text);
+    screen_draw_string(0x1cb,0x1c3,(Menu *)&g_scanner_label_c);
+    scanner_draw_messages(*(undefined4 *)(target + 0x1c));
   }
-  awayteam_restore_draw_state();
+  screen_restore_text_state();
   if (g_scanner_target != target) {
     g_scanner_target = target;
     changed = 1;
@@ -300,7 +300,7 @@ struct ScannerUnit {
 /** @brief Draws the tactical screen's shield lamps and buttons (when they are active), then the scanner rows of our ship:
  *  the energy of the shield facing the target, heading, mark and speed.
  *  @note [asm] DOS VA 0x9268d, 1217 bytes. */
-void scanner_dorsal_fore(void)
+void scanner_draw_shields(void)
 {
   char text[52];
   ScannerShip *target;
@@ -361,56 +361,57 @@ void scanner_dorsal_fore(void)
   }
   if (own != 0) {
     rows = (PanelTextRow *)&g_scanner_row_table;
-    awayteam_save_draw_state();
-    awayteam_select_font(0);
-    awayteam_set_text_colors(0xad,0);
+    screen_save_text_state();
+    screen_select_font(0);
+    screen_set_text_colors(0xad,0);
     if (SCANNER_TARGET != 0 && SCANNER_TARGET->destroyed == 0) {
-      facing = scanner_92fe9();
-      scanner_92f63(rows,(&PTR_s_Dorsal_Fore_00167f3c)[facing],0xa9);
+      facing = scanner_show_target_side();
+      scanner_draw_text_cell(rows,(&PTR_s_Dorsal_Fore_00167f3c)[facing],0xa9);
       units = (*(ScannerShip **)&g_player_ship)->units;
-      runtime_b0b03(text,"%4.2f",units[((int *)&g_scanner_grid_cells)[facing]].power / (*(double *)&g_scanner_dorsal_divisor));
-      scanner_92f63(&rows[1],text,0xa9);
-      screen_draw_text_alias(0x23e,0x140,"MW");
+      crt_sprintf(text,"%4.2f",units[((int *)&g_scanner_grid_cells)[facing]].power / (*(double *)&g_scanner_dorsal_divisor));
+      scanner_draw_text_cell(&rows[1],text,0xa9);
+      screen_draw_string(0x23e,0x140,"MW");
     }
-    scanner_92ec0(&rows[2],(int)runtime_b7f00(own->bearing),0xa9);
-    scanner_92ec0(&rows[3],(int)runtime_b7f00(own->mark),0xa9);
-    runtime_b0b03(text,"%.2f",own->speed / *(double *)&g_scanner_dorsal_unit_divisor);
-    scanner_92f63(&rows[4],text,0xa9);
-    screen_draw_text_alias(0x233,0x161,(char *)&g_scanner_dorsal_label);
-    awayteam_restore_draw_state();
+    scanner_draw_number_cell(&rows[2],(int)angle_to_degrees(own->bearing),0xa9);
+    scanner_draw_number_cell(&rows[3],(int)angle_to_degrees(own->mark),0xa9);
+    crt_sprintf(text,"%.2f",own->speed / *(double *)&g_scanner_dorsal_unit_divisor);
+    scanner_draw_text_cell(&rows[4],text,0xa9);
+    screen_draw_string(0x233,0x161,(char *)&g_scanner_dorsal_label);
+    screen_restore_text_state();
   }
 }
 
-/** @brief (not yet identified)
+/** @brief Allocates the scanner's message queues.
  *  @note DOS VA 0x92b4e, 70 bytes. */
-void scanner_92b4e(void)
+void scanner_messages_create(void)
 
 {
-  g_scanner_msg_queue = (undefined4)(_ncalloc(0x2184,"MsgQ","..\\space\\scanner.cpp",0x3d6));
+  g_scanner_msg_queue = (undefined4)(mem_alloc(0x2184,"MsgQ","..\\space\\scanner.cpp",0x3d6));
   memset(g_scanner_msg_queue,0,4);
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Frees the scanner's message queues.
  *  @note DOS VA 0x92b94, 52 bytes. */
-void scanner_92b94(void)
+void scanner_messages_free(void)
 
 {
-  sprite_free(g_scanner_msg_queue,"..\\space\\scanner.cpp",0x3e5);
+  mem_free(g_scanner_msg_queue,"..\\space\\scanner.cpp",0x3e5);
   g_scanner_msg_queue = 0;
   return;
 }
 
-void scanner_92bc8(int ship,char *text)
+/** @brief Adds a line to a ship's message queue (15 lines, the oldest is dropped). */
+void scanner_add_message(int ship,char *text)
 {
   ScannerMessages *log;
 
   if (g_scanner_msg_queue == 0) {
-    scanner_92b4e();
+    scanner_messages_create();
   }
   if ((*(int *)&g_scanner_flags & 1 << ship) == 0) {
     log = (ScannerMessages *)(g_scanner_msg_queue + ship * 0x30c);
-    runtime_b2daa(log->text[log->next],text,0x32);
+    crt_strncpy(log->text[log->next],text,0x32);
     ++log->next;
     if (log->next >= 15) {
       log->next -= 15;
@@ -436,7 +437,8 @@ void scanner_clear_flag(int param_1)
   *(uint *)&g_scanner_flags &= ~(1 << param_1);
 }
 
-void scanner_92cc3(int param_1)
+/** @brief Draws the last three messages of a ship and scrolls them on. */
+void scanner_draw_messages(int param_1)
 
 {
   int local_20;
@@ -454,16 +456,16 @@ void scanner_92cc3(int param_1)
     if (local_14 < 0) {
       local_14 += 0xf;
     }
-    awayteam_update_span_bounds(0x82,0x1b8,0x17f,0x1da);
+    screen_mark_dirty(0x82,0x1b8,0x17f,0x1da);
     cpputils_fill_rect(0x82,0x1b8,0x17f,0x1da,0);
     if (*(signed char *)(*(int *)(local_1c + 0x308) * 0x33 + local_1c) != (signed char)'\0') {
-      screen_draw_text_alias(0x82,0x1d0,(Menu *)(*(int *)(local_1c + 0x308) * 0x33 + local_1c));
+      screen_draw_string(0x82,0x1d0,(Menu *)(*(int *)(local_1c + 0x308) * 0x33 + local_1c));
     }
     if (*(signed char *)(local_18 * 0x33 + local_1c) != (signed char)'\0') {
-      screen_draw_text_alias(0x82,0x1c4,(Menu *)(local_18 * 0x33 + local_1c));
+      screen_draw_string(0x82,0x1c4,(Menu *)(local_18 * 0x33 + local_1c));
     }
     if (*(signed char *)(local_14 * 0x33 + local_1c) != (signed char)'\0') {
-      screen_draw_text_alias(0x82,0x1b8,(Menu *)(local_14 * 0x33 + local_1c));
+      screen_draw_string(0x82,0x1b8,(Menu *)(local_14 * 0x33 + local_1c));
     }
     if ((int)(*(int *)(local_1c + 0x300) - g_game_clock) > 0) {
       local_20 = *(int *)(local_1c + 0x300) - g_game_clock;
@@ -491,39 +493,39 @@ void scanner_92cc3(int param_1)
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Draws a number in a table cell.
  *  @note DOS VA 0x92ec0, 163 bytes. */
-void scanner_92ec0(int *param_1,undefined4 param_2,undefined4 param_3)
+void scanner_draw_number_cell(int *param_1,undefined4 param_2,undefined4 param_3)
 
 {
-  runtime_b0b03(param_1[4],"%d",param_2);
+  crt_sprintf(param_1[4],"%d",param_2);
   cpputils_fill_rect(*param_1 + 1,param_1[1] + 1,param_1[2],param_1[3],param_3);
   if (param_1[4] != 0) {
-    screen_draw_text_alias(*param_1 + 1,param_1[1] + 2,(Menu *)param_1[4]);
+    screen_draw_string(*param_1 + 1,param_1[1] + 2,(Menu *)param_1[4]);
   }
-  awayteam_update_span_bounds(*param_1 + 1,param_1[1] + 2,param_1[2] + 1,param_1[3] + 2);
+  screen_mark_dirty(*param_1 + 1,param_1[1] + 2,param_1[2] + 1,param_1[3] + 2);
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Draws a text in a table cell.
  *  @note Mac TrekGame.ppc: 0x14de9c.
  *  @note DOS VA 0x92f63, 134 bytes.
- *  @note Merged from the DOS and Mac builds (control flow 94% identical). Mac call -> DOS call: compat_mac_19a068 -> awayteam_update_span_bounds, inflate_1874fc -> screen_draw_text_alias.
+ *  @note Merged from the DOS and Mac builds (control flow 94% identical). Mac call -> DOS call: compat_mac_19a068 -> screen_mark_dirty, inflate_1874fc -> screen_draw_string.
  */
-void scanner_92f63(int *param_1,Menu *param_2,undefined4 param_3)
+void scanner_draw_text_cell(int *param_1,Menu *param_2,undefined4 param_3)
 
 {
   cpputils_fill_rect(*param_1 + 1,param_1[1] + 1,param_1[2],param_1[3],param_3);
   if (param_2 != (Menu *)0x0) {
-    screen_draw_text_alias(*param_1 + 1,param_1[1] + 2,param_2);
+    screen_draw_string(*param_1 + 1,param_1[1] + 2,param_2);
   }
-  awayteam_update_span_bounds(*param_1 + 1,param_1[1] + 2,param_1[2] + 1,param_1[3] + 2);
+  screen_mark_dirty(*param_1 + 1,param_1[1] + 2,param_1[2] + 1,param_1[3] + 2);
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Lights the indicators for the side of the player's ship on which the target lies.
  *  @note DOS VA 0x92fe9, 721 bytes. */
-uint scanner_92fe9(void)
+uint scanner_show_target_side(void)
 
 {
   int local_1c;
@@ -539,7 +541,7 @@ uint scanner_92fe9(void)
   if (*(int *)&g_Combat_211380->field_0xc != 0) {
     local_18 = *(undefined4 *)&g_Combat_211380->field_0xc;
   }
-  uVar1 = texture_8aac1(local_18,local_1c);
+  uVar1 = texture_ship_side_of_point(local_18,local_1c);
   if (g_scanner_last_value != uVar1) {
     mono_print("<%d>\n",uVar1);
   }
@@ -589,9 +591,9 @@ uint scanner_92fe9(void)
   return uVar1;
 }
 
-/** @brief (not yet identified)
+/** @brief Queues every ship's scan text, line by line, as scanner messages.
  *  @note DOS VA 0x932db, 242 bytes. */
-void scanner_932db(void)
+void scanner_queue_ship_texts(void)
 {
   char *line;
   int ship;
@@ -604,11 +606,11 @@ void scanner_932db(void)
     if (*(int *)(ship + 0x14) != 0) {
       strcpy(text,*(char **)(ship + 0x14));
       line = text;
-      while ((end = (char *)runtime_bfbd0(line,"\\n")) != 0) {
+      while ((end = (char *)crt_strstr(line,"\\n")) != 0) {
         *end++ = 0;
         *end++ = 0;
         if (*line) {
-          scanner_92bc8(*(undefined4 *)(ship + 0x1c),line);
+          scanner_add_message(*(undefined4 *)(ship + 0x1c),line);
         }
         while (*end == ' ') {
           *end++ = 0;
@@ -616,7 +618,7 @@ void scanner_932db(void)
         line = end;
       }
       if (*line) {
-        scanner_92bc8(*(undefined4 *)(ship + 0x1c),line);
+        scanner_add_message(*(undefined4 *)(ship + 0x1c),line);
       }
     }
   }
@@ -643,20 +645,20 @@ void scanner_bearing_to_ship(int param_1,int param_2,int *param_3,int *param_4)
   b[0] = a[2];
   b[1] = 0.0;
   b[2] = -a[0];
-  runtime_b83b8(*(undefined4 *)((char *)pos1 + 0x24),*(undefined4 *)((char *)pos1 + 0x28),*(undefined4 *)((char *)pos1 + 0x2c),m);
-  runtime_b84b8(r1,a,m);
-  runtime_b84b8(r2,b,m);
+  euler_to_matrix_zxy(*(undefined4 *)((char *)pos1 + 0x24),*(undefined4 *)((char *)pos1 + 0x28),*(undefined4 *)((char *)pos1 + 0x2c),m);
+  vec_mul_matrix(r1,a,m);
+  vec_mul_matrix(r2,b,m);
   a[0] = r1[0];
   a[2] = r1[2];
   a[1] = 0.0;
-  *param_3 = runtime_b80bc(r1[0],r1[2]);
+  *param_3 = angle_atan2(r1[0],r1[2]);
   if (0x2000 < *param_3) {
     *param_3 = *param_3 + -0x4000;
   }
   if (*param_3 < 0) {
     *param_3 = *param_3 + 0x4000;
   }
-  *param_4 = runtime_b80bc(-r1[1],runtime_b8228(a));
+  *param_4 = angle_atan2(-r1[1],vec_length(a));
   if (0x2000 < *param_4) {
     *param_4 = *param_4 + -0x4000;
   }
@@ -674,7 +676,7 @@ uint scanner_grid_cell_class(undefined4 param_1,int param_2)
 {
   int idx;
 
-  idx = texture_8aac1(param_1,param_2 + 300);
+  idx = texture_ship_side_of_point(param_1,param_2 + 300);
   if ((idx < 0) || (7 < idx)) {
     return 0;
   }
@@ -703,7 +705,7 @@ undefined4 scanner_grid_cell_value(undefined4 param_1,int param_2)
 {
   int idx;
 
-  idx = texture_8aac1(param_1,param_2 + 300);
+  idx = texture_ship_side_of_point(param_1,param_2 + 300);
   if ((idx < 0) || (7 < idx)) {
     return 0;
   }

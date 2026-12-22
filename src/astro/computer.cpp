@@ -103,11 +103,11 @@ undefined4 computer_on_list_down(void);
 undefined4 computer_on_first_idle(void);
 
 int crt_rand(...);
-int runtime_b0dcd(...);
-int runtime_b1123(...);
-int runtime_b1b79(...);
-int runtime_b2daa(...);
-int runtime_b55b8(...);
+int crt_fread(...);
+int crt_fwrite(...);
+int crt_srand(...);
+int crt_strncpy(...);
+int crt_atoi(...);
 undefined4 computer_on_set_course(void);
 undefined4 computer_on_text_up(void);
 undefined4 computer_on_text_down(void);
@@ -217,7 +217,7 @@ Computer *computer_init_state(Computer *self)
   int size;
   void *state;
 
-  state = (void *)resmgr_2160c("COMPSTAT",(SCRIPT *)&size);
+  state = (void *)resmgr_load("COMPSTAT",(SCRIPT *)&size);
   memcpy(self->hidden,state,0x21c);
   resmgr_free((Menu *)state);
   return self;
@@ -227,7 +227,7 @@ Computer *computer_init_state(Computer *self)
  *  @note [asm] DOS VA 0x54d8c, 51 bytes. */
 undefined4 computer_on_exit(void)
 {
-  sound_play(g_computer->exit_sound,adminmnu_get_dat_102ac4());
+  sound_play(g_computer->exit_sound,sound_get_volume());
   return 1;
 }
 
@@ -235,7 +235,7 @@ undefined4 computer_on_exit(void)
  *  @note [asm] DOS VA 0x54eea, 51 bytes. */
 undefined4 computer_on_astrogation(void)
 {
-  sound_play(g_computer->exit_sound,adminmnu_get_dat_102ac4());
+  sound_play(g_computer->exit_sound,sound_get_volume());
   return 3;
 }
 
@@ -247,7 +247,7 @@ undefined4 computer_on_list_up(void)
     g_computer->list_scroll -= 1;
   }
   computer_list_children(g_computer);
-  sound_play(g_space_env_c,adminmnu_get_dat_102ac4());
+  sound_play(g_space_env_c,sound_get_volume());
   *(byte *)(g_computer_hilite_entry + 0x14) |= 4;
   return 0xfffffffc;
 }
@@ -260,7 +260,7 @@ undefined4 computer_on_list_down(void)
     g_computer->list_scroll += 1;
   }
   computer_list_children(g_computer);
-  sound_play(g_space_env_c,adminmnu_get_dat_102ac4());
+  sound_play(g_space_env_c,sound_get_volume());
   *(byte *)(g_computer_hilite_entry + 0x14) |= 4;
   return 0xfffffffc;
 }
@@ -317,7 +317,7 @@ void computer_record_indexed_reading(undefined4 computer,int script_index)
   
   reading_id = computer_reading_of_entry(*(int *)(&g_computer_entry_ids + script_index * 2) >> 0x10);
   reading_sprite = computer_record_reading(computer,reading_id);
-  sprite_free(reading_sprite,"..\\astro\\computer.cpp",0x67f);
+  mem_free(reading_sprite,"..\\astro\\computer.cpp",0x67f);
 }
 
 /** @brief Frees the selection sound loaded by computer_load_sounds.
@@ -422,7 +422,7 @@ int computer_reading_of_entry(int entry_id)
 /** @brief Returns 1 if param_2 is a valid reading ID in the computer index table, 0 otherwise.
  *  @see docs/engine/vm-functions.md
  *  @note [asm] DOS VA 0x54cef, 70 bytes. */
-undefined1 computer_54cef(undefined4 param_1,int param_2)
+undefined1 computer_has_reading(undefined4 param_1,int param_2)
 {
   int idx;
 
@@ -438,7 +438,7 @@ undefined1 computer_54cef(undefined4 param_1,int param_2)
  *  @note [asm] DOS VA 0x54dbf, 299 bytes. */
 undefined4 computer_on_set_course(void)
 {
-  sound_play(g_computer->exit_sound,adminmnu_get_dat_102ac4());
+  sound_play(g_computer->exit_sound,sound_get_volume());
   if (g_computer->entry->has_position) {
     int sector_x;
     int sector_y;
@@ -448,19 +448,19 @@ undefined4 computer_on_set_course(void)
     char *text;
 
     text = (char *)g_computer->entry->picture;
-    sector_x = runtime_b55b8(text);
+    sector_x = crt_atoi(text);
     while (*text != ' ') text++;
     text++;
-    sector_y = runtime_b55b8(text);
+    sector_y = crt_atoi(text);
     while (*text != ' ') text++;
     text++;
-    sector_z = runtime_b55b8(text);
+    sector_z = crt_atoi(text);
     while (*text != ' ') text++;
     text++;
-    pos_x = runtime_b55b8(text);
+    pos_x = crt_atoi(text);
     while (*text != ' ') text++;
     text++;
-    pos_y = runtime_b55b8(text);
+    pos_y = crt_atoi(text);
     g_computer_course[0] = sector_x;
     g_computer_course[1] = sector_y;
     g_computer_course[2] = sector_z;
@@ -475,7 +475,7 @@ undefined4 computer_on_set_course(void)
  *  @note [asm] DOS VA 0x54fe3, 171 bytes. */
 undefined4 computer_on_text_up(void)
 {
-  sound_play(g_space_env_c,adminmnu_get_dat_102ac4());
+  sound_play(g_space_env_c,sound_get_volume());
   if (g_computer->text_scroll > 0) {
     g_computer->text_scroll -= 1;
     computer_draw_entry(g_computer,g_computer->entry);
@@ -499,7 +499,7 @@ undefined4 computer_on_text_up(void)
  *  @note [asm] DOS VA 0x5508e, 209 bytes. */
 undefined4 computer_on_text_down(void)
 {
-  sound_play(g_space_env_c,adminmnu_get_dat_102ac4());
+  sound_play(g_space_env_c,sound_get_volume());
   if (g_computer->text_scroll <= g_computer->body_lines - g_computer->text_rows) {
     g_computer->text_scroll += 1;
     computer_draw_entry(g_computer,g_computer->entry);
@@ -525,9 +525,9 @@ undefined4 computer_select_database_entry(int button,int selection)
 
 {
   
-  sound_play(*(undefined4 *)(DAT_002107d8 + 0x1c),adminmnu_get_dat_102ac4());
+  sound_play(*(undefined4 *)(DAT_002107d8 + 0x1c),sound_get_volume());
   screen_draw_image_clipped((*(int *)(button + 0x1e) >> 0x10) + ((*(int *)(button + 0x22) >> 0x10) - (*(int *)(button + 0x1e) >> 0x10)) / 2, (*(int *)(button + 0x20) >> 0x10) + ((*(int *)(button + 0x24) >> 0x10) - (*(int *)(button + 0x20) >> 0x10)) / 2,**(undefined4 **)(DAT_002107d8 + 4));
-  awayteam_update_span_bounds (*(int *)(button + 0x1e) >> 0x10,*(int *)(button + 0x20) >> 0x10, *(int *)(button + 0x22) >> 0x10,*(int *)(button + 0x24) >> 0x10);
+  screen_mark_dirty (*(int *)(button + 0x1e) >> 0x10,*(int *)(button + 0x20) >> 0x10, *(int *)(button + 0x22) >> 0x10,*(int *)(button + 0x24) >> 0x10);
   computer_select_row(DAT_002107d8,*(int *)(selection + 10) >> 0x10);
   *(byte *)(g_computer_hilite_entry + 0x14) |= 4;
   return 0xfffffffe;
@@ -565,7 +565,7 @@ undefined4 computer_paint(void)
   if (g_computer->entry != 0) {
     computer_draw_entry(g_computer,g_computer->entry);
   }
-  awayteam_update_span_bounds(0,0,g_screen_width - 1,g_screen_height - 1);
+  screen_mark_dirty(0,0,g_screen_width - 1,g_screen_height - 1);
   return 0xffffffff;
 }
 
@@ -586,8 +586,8 @@ short computer_run(Computer *self,undefined4 param_2,undefined4 param_3)
   newwins_add_item(g_computer_hilite_entry,&event);
   computer_load_bitmaps(self);
   cpputils_show_picture("compupnl.ast",3);
-  awayteam_update_span_bounds(0,0,g_screen_width - 1,g_screen_height - 1);
-  self->damage_percent = damage_6f508(0);
+  screen_mark_dirty(0,0,g_screen_width - 1,g_screen_height - 1);
+  self->damage_percent = damage_best_computer_core(0);
   computer_load_sounds(self);
   computer_load_database(self);
   computer_link_database(self);
@@ -636,7 +636,7 @@ void computer_load_bitmaps(Computer *self)
   short i;
 
   self->picture_archive = new("..\\astro\\computer.cpp",0x2ba) MrgFile("compute1.pic");
-  self->bitmap_count = phasanim_42d80(self->picture_archive);
+  self->bitmap_count = mrg_entry_count(self->picture_archive);
   self->bitmaps = (void **)util_alloc_zeroed_b(self->bitmap_count << 2,"..\\astro\\computer.cpp",0x2bf);
   if (self->bitmaps == 0) {
     sttng_fatal_error(6,"LOADCOMPUTERBITMAPS() - BMTABLE",config_error_exit_code());
@@ -666,7 +666,7 @@ void computer_load_database(Computer *self)
 {
   int size;
 
-  self->database = (int *)resmgr_2160c("computer.db",(SCRIPT *)&size);
+  self->database = (int *)resmgr_load("computer.db",(SCRIPT *)&size);
   self->lines = (ComputerTextLine *)util_alloc_zeroed_b(0x2000,"..\\astro\\computer.cpp",0x2ed);
   if (self->lines == 0) {
     sttng_fatal_error(6,"ALLOCATELINES()",config_error_exit_code());
@@ -689,16 +689,16 @@ void computer_draw_database_heading(Computer *self,int row,char *text,ComputerRo
   int left;
   unsigned char title[128];
 
-  awayteam_save_draw_state();
+  screen_save_text_state();
   strcpy((char *)title,text);
   if (!item->is_child) {
     self->text_y = row * 5 + 0x19;
     left = self->text_y;
-    awayteam_select_font(2);
+    screen_select_font(2);
   }
   else {
     left = self->text_y + 5;
-    awayteam_select_font(3);
+    screen_select_font(3);
   }
   p = title;
   while (*p) {
@@ -731,9 +731,9 @@ void computer_draw_database_heading(Computer *self,int row,char *text,ComputerRo
     screen_draw_line(0xa1,bottom - 6,0xa4,bottom - 3,0xff);
   }
   width = 0xa1 - left - 2;
-  fvfaudio_16824((Menu *)title,width);
+  string_fit_width((Menu *)title,width);
   screen_draw_text(left,(short)row * 0x17 + 0x3d,(Menu *)title);
-  awayteam_restore_draw_state();
+  screen_restore_text_state();
 }
 
 /** @brief Shows the database root: row 0 is the root entry, the rows below list its visible children.
@@ -781,11 +781,11 @@ void computer_draw_list(Computer *self)
   short i;
 
   cpputils_fill_rect(0xe,0x2e,0xa7,0x34,0x80);
-  awayteam_update_span_bounds(0xe,0x2e,0xa7,0x34);
+  screen_mark_dirty(0xe,0x2e,0xa7,0x34);
   screen_set_clip(&g_computer_rect_table);
   for (i = 0; i < (short)0xf; i++) {
     cpputils_fill_rect(0xf,i * 0x17 + 0x37,0xa7,i * 0x17 + 0x4c,0x80);
-    awayteam_update_span_bounds(0xf,i * 0x17 + 0x37,0xa7,i * 0x17 + 0x4c);
+    screen_mark_dirty(0xf,i * 0x17 + 0x37,0xa7,i * 0x17 + 0x4c);
     row = &self->rows[i];
     if (row->visible) {
       if (!(*(int *)((char *)row->entry + 2) & 0xc)) {
@@ -834,7 +834,7 @@ void computer_draw_list(Computer *self)
     *(ushort *)(g_computer_button_a + 0x14) |= 0x1004;
     *(ushort *)(g_computer_button_b + 0x14) |= 0x1004;
   }
-  awayteam_update_span_bounds(0xf,0x37,0xa7,0x18e);
+  screen_mark_dirty(0xf,0x37,0xa7,0x18e);
 }
 
 /** @brief Selects a list row: a heading reopens that folder, a folder row opens it below the path, an entry row is highlighted. Shows the entry's text.
@@ -939,20 +939,20 @@ void computer_draw_entry(Computer *self,ComputerDbEntry *entry)
   short length;
   short i;
 
-  awayteam_save_draw_state();
-  awayteam_select_font(2);
+  screen_save_text_state();
+  screen_select_font(2);
   if (entry != self->entry) {
     self->entry = entry;
     computer_index_page_lines(self,entry);
   }
   cpputils_fill_rect(0xc4,0x37,0x27f,0x164,0x80);
-  awayteam_update_span_bounds(0xc4,0x37,0x27f,0x164);
+  screen_mark_dirty(0xc4,0x37,0x27f,0x164);
   y = 0x3e;
   i = 0;
   while (i < self->heading_lines && y < 0x156) {
     text = self->lines[i].text;
     length = self->lines[i].length;
-    runtime_b2daa(line,text,length);
+    crt_strncpy(line,text,length);
     line[length] = 0;
     astgrid_draw_centered_text(0x19f,y,(Menu *)line);
     y += 0x11;
@@ -972,7 +972,7 @@ void computer_draw_entry(Computer *self,ComputerDbEntry *entry)
     height = picture[1];
     left = 0x19f - width / 2;
     screen_draw_image(left,y,image);
-    awayteam_update_span_bounds(left,y,left + width,y + height);
+    screen_mark_dirty(left,y,left + width,y + height);
     y += height + 10;
     g_computer->text_rows = 0x10 - (height + 8) / 0x11;
   }
@@ -984,14 +984,14 @@ void computer_draw_entry(Computer *self,ComputerDbEntry *entry)
   while (i < self->body_lines && y < 0x156) {
     text = self->lines[i + self->heading_lines].text;
     length = self->lines[i + self->heading_lines].length;
-    runtime_b2daa(line,text,length);
+    crt_strncpy(line,text,length);
     line[length] = 0;
     screen_draw_text(200,y,(Menu *)line);
     y += 0x11;
     i++;
   }
-  awayteam_restore_draw_state();
-  awayteam_update_span_bounds(0xc0,0x37,0x280,0x166);
+  screen_restore_text_state();
+  screen_mark_dirty(0xc0,0x37,0x280,0x166);
 }
 
 /** @brief Splits an entry's heading and description into lines of at most 53 characters (broken at a space), as pointers into the entry.
@@ -1115,9 +1115,9 @@ void *computer_wrap_tricorder_text(Computer *self,ComputerDbEntry *entry,int pix
         length--;
       }
     }
-    runtime_b2daa(buffer,line,length);
+    crt_strncpy(buffer,line,length);
     buffer[length] = 0;
-    lines[count++] = util_27a08(buffer);
+    lines[count++] = util_strdup(buffer);
     line += length;
     remaining -= length;
   }
@@ -1154,9 +1154,9 @@ void *computer_wrap_tricorder_text(Computer *self,ComputerDbEntry *entry,int pix
     else {
       length = 1;
     }
-    runtime_b2daa(buffer,line,length);
+    crt_strncpy(buffer,line,length);
     buffer[length] = 0;
-    lines[count++] = util_27a08(buffer);
+    lines[count++] = util_strdup(buffer);
     line += length;
     remaining -= length;
   }
@@ -1253,7 +1253,7 @@ void computer_link_database(Computer *self)
   char hidden;
   unsigned char bits;
 
-  runtime_b1b79(0x139);
+  crt_srand(0x139);
   for (i = 0; i < self->entry_count; i++) {
     offset = self->entry_offsets[i];
     bits = self->hidden[i >> 3];
@@ -1293,12 +1293,12 @@ int saveio_compstat(undefined4 param_1,int param_2)
 
   result = -1;
   if (param_2 == 0) {
-    if (runtime_b1123(DAT_002107d8 + 300, 0x21c, 1, param_1) == 1) {
+    if (crt_fwrite(DAT_002107d8 + 300, 0x21c, 1, param_1) == 1) {
       result = 0x21c;
     }
   }
   else if (param_2 == 0x21c) {
-    if (runtime_b0dcd(DAT_002107d8 + 300, param_2, 1, param_1) == 1) {
+    if (crt_fread(DAT_002107d8 + 300, param_2, 1, param_1) == 1) {
       result = param_2;
     }
   }
@@ -1364,16 +1364,16 @@ void *computer_record_reading(Computer *self,int reading_id)
     }
     self->readings[0].id = reading_id;
   }
-  file = resmgr_21699("computer.db",&size);
-  resmgr_216d2(file,&self->entry_count,4);
-  resmgr_2170f(file,entry_id * 4 + 4,0);
-  resmgr_216d2(file,&start,4);
-  resmgr_216d2(file,&end,4);
+  file = resmgr_stream_open("computer.db",&size);
+  resmgr_stream_read(file,&self->entry_count,4);
+  resmgr_stream_seek(file,entry_id * 4 + 4,0);
+  resmgr_stream_read(file,&start,4);
+  resmgr_stream_read(file,&end,4);
   size = end - start;
-  entry = (char *)_ncalloc(size,"CMPENTRY","..\\astro\\computer.cpp",0x738);
-  resmgr_2170f(file,(self->entry_count + 1) * 4 + 4 + start,0);
-  resmgr_216d2(file,entry,size);
-  resmgr_2173a(file);
+  entry = (char *)mem_alloc(size,"CMPENTRY","..\\astro\\computer.cpp",0x738);
+  resmgr_stream_seek(file,(self->entry_count + 1) * 4 + 4 + start,0);
+  resmgr_stream_read(file,entry,size);
+  resmgr_stream_close(file);
   if (((int *)entry)[1] != 0) ((int *)entry)[1] += (int)entry - start;
   if (((int *)entry)[2] != 0) ((int *)entry)[2] += (int)entry - start;
   if (((int *)entry)[3] != 0) ((int *)entry)[3] += (int)entry - start;

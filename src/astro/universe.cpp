@@ -1,10 +1,10 @@
 /** @file universe.cpp */
 
-#define NOPROTO_universe_voice_play_wrapper
-#define NOPROTO_universe_voice_play_wrapper_5e199
-#define NOPROTO_universe_subspace_distortion_danger
-#define NOPROTO_universe_5c84e
-#define NOPROTO_universe_current_status_this
+#define NOPROTO_universe_play_voice_fe0900bf
+#define NOPROTO_universe_play_voice_fe0900bd
+#define NOPROTO_universe_describe_phenomenon
+#define NOPROTO_universe_describe_moon
+#define NOPROTO_universe_describe_station
 #define NOPROTO_universe_roll_rarity
 
 #include "platform.h"
@@ -53,19 +53,19 @@
 /** 3000-byte text buffer for the system/body description text. [asm] Was Ghidra DAT_00210698 (DOS 0x210698). */
 #define g_universe_text_buf (DAT_00210698)
 
-/** Scratch byte copied from the body record (+0x2c) by universe_5d956. [inf] Was Ghidra DAT_00210850 (DOS 0x210850). */
+/** Scratch byte copied from the body record (+0x2c) by universe_set_text_defaults. [inf] Was Ghidra DAT_00210850 (DOS 0x210850). */
 #define g_universe_text_byte (DAT_00210850)
 
 /** Shared buffer returned by the universe_*_class_str helpers ("star", "planet", "moon", "Outpost", spectral class). [asm] Was Ghidra DAT_00210870 (DOS 0x210870). */
 #define g_class_str_buf (DAT_00210870)
-void universe_voice_play_wrapper(void);
-void universe_voice_play_wrapper_5e199(void);
+void universe_play_voice_fe0900bf(void);
+void universe_play_voice_fe0900bd(void);
 
 int crt_rand(...);
-int runtime_b1b79(...);
-void universe_subspace_distortion_danger(int param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4);
-void universe_5c84e(int param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4);
-void universe_current_status_this(int param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4,int param_5);
+int crt_srand(...);
+void universe_describe_phenomenon(int param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4);
+void universe_describe_moon(int param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4);
+void universe_describe_station(int param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4,int param_5);
 int universe_roll_rarity(void);
 
 extern signed char g_planet_budget;   /**< DOS 0x1604f8: planet-class budget left while a system is made */
@@ -94,7 +94,7 @@ void universe_load(AstroSector **out)
   AstroStation *st2;
   char *strings;
 
-  *out = (AstroSector *)resmgr_2160c("astro.db", &size);
+  *out = (AstroSector *)resmgr_load("astro.db", &size);
   sectors = *out;
   sys = (AstroSystem *)&sectors[0x200];
   sec = sectors;
@@ -177,10 +177,10 @@ void universe_load(AstroSector **out)
   }
 }
 
-/** @brief (not yet identified)
+/** @brief Splits a packed sector number into its three 3-bit coordinates.
  *  @note Mac TrekGame.ppc: 0x11992c.
  *  @note DOS VA 0x5b9c7, 58 bytes. */
-void universe_5b9c7(int packed,uint *low,uint *middle,uint *high)
+void universe_unpack_sector(int packed,uint *low,uint *middle,uint *high)
 {
   *low = packed & 7;
   packed >>= 3;
@@ -195,7 +195,7 @@ void universe_5b9c7(int packed,uint *low,uint *middle,uint *high)
  *  @note DOS VA 0x5ba01 [asm]; universe_gen_planets calls it. */
 void universe_nplanets(AstroSystem *sys)
 {
-  runtime_b1b79(sys->seed);
+  crt_srand(sys->seed);
   if (sys->bits.bit_01) {
     if (diff_random(99) >= 0x5a)
       sys->planet_count = 1;
@@ -233,7 +233,7 @@ void universe_gen_planets(AstroSystem *sys, int sector)
   unsigned short roll3;
   unsigned short roll1;
 
-  runtime_b1b79(sys->seed);
+  crt_srand(sys->seed);
   g_planet_budget = 0x22;
   roll3 = sector + diff_random(999);
   roll1 = diff_random(1);
@@ -241,7 +241,7 @@ void universe_gen_planets(AstroSystem *sys, int sector)
   if (sys->planets == 0) {
     universe_nplanets(sys);
     if (sys->planet_count != 0) {
-      universe_5d956(sys);
+      universe_set_text_defaults(sys);
       made = (AstroPlanet *)util_alloc_zeroed_b(sys->planet_count * 0x34, "..\\astro\\universe.cpp", 0x157);
       sys->planets = made;
       for (i = 0; i < sys->planet_count; ++i) {
@@ -287,7 +287,7 @@ void universe_gen_planets(AstroSystem *sys, int sector)
         int k = (signed char)sys->string_34[0] - '0';
         if (k < 0 || k >= sys->planet_count)
           sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
-        sys->planets[k].name = util_27a08(sys->string_34 + 2);
+        sys->planets[k].name = util_strdup(sys->string_34 + 2);
       }
     }
     p = sys->planets;
@@ -314,12 +314,12 @@ void universe_free_planets(AstroSystem *system)
       if (planet->moon_count != 0) {
         moon = planet->moons;
         for (moon_index = 0; moon_index < planet->moon_count; moon_index++) {
-          sprite_free(moon->name, "..\\astro\\universe.cpp", 0x1ba);
+          mem_free(moon->name, "..\\astro\\universe.cpp", 0x1ba);
           moon++;
         }
         util_free((Menu *)planet->moons);
       }
-      sprite_free(planet->name, "..\\astro\\universe.cpp", 0x1bf);
+      mem_free(planet->name, "..\\astro\\universe.cpp", 0x1bf);
       planet++;
     }
     util_free((Menu *)system->planets);
@@ -334,14 +334,14 @@ void universe_free_text(void *place)
   AstroStation *p = (AstroStation *)place;
 
   if (p->text) {
-    univrtns_5f262((Doab *)p->text);
+    univrtns_free_lines((Doab *)p->text);
     p->text = 0;
   }
 }
 
-/** @brief (not yet identified)
+/** @brief Returns 1 when the system's inhabited flag is clear and its value at +0x24 is below 60. [inf]
  *  @note DOS VA 0x5bf6d, 61 bytes. */
-undefined1 universe_5bf6d(int param_1)
+undefined1 universe_system_uninhabited(int param_1)
 
 {
   if ((*(unsigned *)(param_1 + 0x20) & 1) != 0) {
@@ -366,7 +366,8 @@ extern char * PTR_s_drive_with_care____strong_warp_d_00103198;
 extern char * PTR_s_light_year_001031b8;
 extern char * PTR_s_light_years_001031bc;
 extern char * PTR_s_stress__possible_coil_failure__0010319c;
-void universe_subspace_distortion_danger(int param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4)
+/** @brief Builds the description text of a nebula, anomaly or other deep-space object once. */
+void universe_describe_phenomenon(int param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4)
 
 {
   int local_14;
@@ -374,7 +375,7 @@ void universe_subspace_distortion_danger(int param_1,undefined4 param_2,undefine
   if (*(int *)(param_1 + 0x18) == 0) {
     local_14 = *(unsigned char *)(param_1 + 6);
     (*(undefined2 *)((char *)&g_universe_text_arg + 0)) = (undefined2)param_4;
-    runtime_b1b79(*(undefined4 *)(param_1 + 8));
+    crt_srand(*(undefined4 *)(param_1 + 8));
     memset(g_universe_text_buf,0,3000);
     strcpy(g_universe_text_buf,*(char **)(param_1 + 0x1c));
     if (local_14 == 'C') {
@@ -448,7 +449,7 @@ void universe_system_text (int param_1,undefined4 param_2,undefined4 param_3,und
   if (*(int *)(param_1 + 0x18) == 0) {
     (*(undefined2 *)((char *)&g_universe_text_arg + 0)) = (undefined2)param_5;
     memset(g_universe_text_buf,0,3000);
-    runtime_b1b79(*(undefined4 *)(param_1 + 8));
+    crt_srand(*(undefined4 *)(param_1 + 8));
     strcpy(g_universe_text_buf,PTR_s_This_is_a_class_001031c0);
     strcat(g_universe_text_buf,universe_star_class_str(*(int *)(param_1 + 0x22) >> 0x10));
     if ((*(unsigned *)(param_1 + 0x20) & 1) != 0) {
@@ -476,7 +477,7 @@ void universe_system_text (int param_1,undefined4 param_2,undefined4 param_3,und
     }
     else if (((bool)((*(short **)&g_body_visited_flags)[*(int *)(param_1 + 2) >> 0x10] & 8) ? 1 : 0) != 0) {
       universe_gen_planets(param_1,param_2);
-      runtime_b1b79(*(undefined4 *)(param_1 + 8));
+      crt_srand(*(undefined4 *)(param_1 + 8));
       if (*(int *)(param_1 + 0x2c) == 0) {
         strcat(g_universe_text_buf,PTR_s_It_possesses_no_planets__001031e0);
       }
@@ -489,7 +490,7 @@ void universe_system_text (int param_1,undefined4 param_2,undefined4 param_3,und
         strcat(g_universe_text_buf,PTR_s_planets__001031e8);
       }
       if (*(int *)(param_1 + 0x2c) != 0) {
-        int inhabited = universe_5ce7a(param_1);
+        int inhabited = universe_count_inhabited(param_1);
         if (*(int *)(param_1 + 0x2c) == 1) {
           if (inhabited == 0) {
             strcat(g_universe_text_buf,PTR_s_which_is_known_to_be_uninhabited_001031ec);
@@ -532,7 +533,7 @@ void universe_system_text (int param_1,undefined4 param_2,undefined4 param_3,und
         strcat(g_universe_text_buf,*(char **)(station + 0x1c));
         strcat(g_universe_text_buf,PTR_s_orbits_this_system__00103208);
       }
-      if ((signed char)universe_any_planet_bit1(param_1)) {
+      if ((signed char)universe_has_flagged_planet(param_1)) {
         strcat(g_universe_text_buf,PTR_s_This_star_system_has_an_asteroid_0010320c);
       }
       universe_free_planets((AstroSystem *)param_1);
@@ -543,7 +544,8 @@ void universe_system_text (int param_1,undefined4 param_2,undefined4 param_3,und
 }
 
 extern char * PTR_s_Gas_supergiant_planet_within_its_00159e68;
-void universe_gas_supergiant_planet(undefined4 param_1,int planet,int *body,undefined4 param_4,short width,short font,int text_arg)
+/** @brief Builds a planet's description text once. */
+void universe_describe_planet(undefined4 param_1,int planet,int *body,undefined4 param_4,short width,short font,int text_arg)
 {
   int number;
 
@@ -561,7 +563,7 @@ void universe_gas_supergiant_planet(undefined4 param_1,int planet,int *body,unde
       }
     }
     *(short *)&g_universe_text_arg = text_arg;
-    runtime_b1b79(body[2]);
+    crt_srand(body[2]);
     memset(g_universe_text_buf,0,3000);
     strcpy(g_universe_text_buf,(&PTR_s_Gas_supergiant_planet_within_its_00159e68)[*(int *)((char *)body + 0x21) >> 0x18]);
     body[6] = univrtns_cvt_string((char *)g_universe_text_buf,width,font);
@@ -570,12 +572,13 @@ void universe_gas_supergiant_planet(undefined4 param_1,int planet,int *body,unde
 
 extern char * PTR_s_This_is_a_class_0010326c;
 extern char * PTR_s_moon__00103270;
-void universe_5c84e(int param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4)
+/** @brief Builds a moon's description text ("This is a class X moon") once. */
+void universe_describe_moon(int param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4)
 
 {
   if (*(int *)(param_1 + 0x18) == 0) {
     (*(undefined2 *)((char *)&g_universe_text_arg + 0)) = (undefined2)param_4;
-    runtime_b1b79(*(undefined4 *)(param_1 + 8));
+    crt_srand(*(undefined4 *)(param_1 + 8));
     memset(g_universe_text_buf,0,3000);
     strcpy(g_universe_text_buf,PTR_s_This_is_a_class_0010326c);
     strcat(g_universe_text_buf,(char *)univrtns_class_letter(*(int *)(param_1 + 0x1f) >> 0x18));
@@ -597,11 +600,12 @@ extern char * PTR_s_Relay_destroyed_by_Romulan_fleet_001032a0;
 extern char * PTR_s_This_is_a_Federation_00103274;
 extern char * PTR_s_Unknown____contact_lost__00103290;
 extern char * PTR_s_stardate_46254_5__00103294;
-void universe_current_status_this(int station,short width,short font,int text_arg,int planet)
+/** @brief Builds a station's description text once: its type and its state. */
+void universe_describe_station(int station,short width,short font,int text_arg,int planet)
 {
   if (*(int *)(station + 0x18) == 0) {
     *(short *)&g_universe_text_arg = text_arg;
-    runtime_b1b79(*(undefined4 *)(station + 8));
+    crt_srand(*(undefined4 *)(station + 8));
     memset(g_universe_text_buf,0,3000);
     if (planet != 0 && *(int *)(planet + 0x38) != 0 && **(char **)(planet + 0x38) == 'm' &&
         (((bool)((*(short **)&g_body_visited_flags)[*(int *)(planet + 2) >> 0x10] & 0x10)) ? 1 : 0)) {
@@ -610,7 +614,7 @@ void universe_current_status_this(int station,short width,short font,int text_ar
       return;
     }
     strcpy(g_universe_text_buf,PTR_s_This_is_a_Federation_00103274);
-    strcat(g_universe_text_buf,(char *)univrtns_subspace_communications_relay(*(byte *)(station + 6)));
+    strcat(g_universe_text_buf,(char *)univrtns_station_type_text(*(byte *)(station + 6)));
     strcat(g_universe_text_buf,".  ");
     if (!((((bool)(*(*(short **)&g_body_visited_flags + (*(int *)(station + 2) >> 0x10)) & 0x10)) ? 1 : 0))) {
       if (*(byte *)(station + 6) == 0x83 || *(byte *)(station + 6) == 0x84 || *(byte *)(station + 6) == 0x80) {
@@ -661,7 +665,7 @@ void universe_binary_star(int param_1,short *param_2,undefined2 *param_3)
 
 {
   if ((*(unsigned *)(param_1 + 0x20) & 2) != 0) {
-    runtime_b1b79(*(undefined4 *)(param_1 + 8));
+    crt_srand(*(undefined4 *)(param_1 + 8));
     if ((diff_random(99) & 0xffff) >= 0x23) {
       *param_2 = (short)diff_random(9) + 0x3c;
     }
@@ -682,9 +686,9 @@ void universe_binary_star(int param_1,short *param_2,undefined2 *param_3)
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Returns the moon's own name, or its catalogue name when it has none.
  *  @note DOS VA 0x5cd5a, 57 bytes. */
-undefined4 universe_5cd5a(int param_1)
+undefined4 universe_moon_name(int param_1)
 
 {
   undefined4 local_14;
@@ -698,9 +702,9 @@ undefined4 universe_5cd5a(int param_1)
   return local_14;
 }
 
-/** @brief (not yet identified)
+/** @brief Returns the planet's own name, or its catalogue name when it has none.
  *  @note DOS VA 0x5cd93, 57 bytes. */
-undefined4 universe_5cd93(int param_1)
+undefined4 universe_planet_name(int param_1)
 
 {
   undefined4 local_14;
@@ -714,9 +718,9 @@ undefined4 universe_5cd93(int param_1)
   return local_14;
 }
 
-/** @brief (not yet identified)
+/** @brief Returns the system's own name, or its catalogue name when it has none.
  *  @note DOS VA 0x5cdcc, 57 bytes. */
-undefined4 universe_5cdcc(int param_1)
+undefined4 universe_system_name(int param_1)
 
 {
   undefined4 local_14;
@@ -732,7 +736,7 @@ undefined4 universe_5cdcc(int param_1)
 
 /** Whether any of a system's planets has bit 1 of its flags.
  *  @note DOS VA 0x5ce05 [asm]. */
-bool universe_any_planet_bit1(AstroSystem *sys)
+bool universe_has_flagged_planet(AstroSystem *sys)
 {
   AstroPlanet *p;
   int found;
@@ -749,10 +753,10 @@ bool universe_any_planet_bit1(AstroSystem *sys)
   return found != 0;
 }
 
-/** @brief (not yet identified)
+/** @brief Counts the inhabited planets of a system; the system at (88,45,41) counts as inhabited once it has been visited.
  *  @note Mac TrekGame.ppc: 0x11ad0c.
  *  @note DOS VA 0x5ce7a, 219 bytes. */
-int universe_5ce7a(int param_1)
+int universe_count_inhabited(int param_1)
 {
   int count;
   AstroPlanet *planet;
@@ -807,7 +811,7 @@ void universe_planet_init(AstroSystem *sys, AstroPlanet *planet)
     strcpy(name, "");
   strcat(name, " ");
   strcat(name, g_planet_numerals[planet->index]);
-  planet->name = util_27a08(name);
+  planet->name = util_strdup(name);
   if (g_moon_budget <= 0 || diff_random(99) >= 0x3c) {
     planet->moon_count = 0;
     planet->moons = 0;
@@ -834,7 +838,7 @@ void universe_planet_init(AstroSystem *sys, AstroPlanet *planet)
       if (!(last == 'X' || last == 'V' || last == 'I'))
         strcat(name, " ");
       strcat(name, g_moon_letters[i]);
-      planet->moons[i].name = util_27a08(name);
+      planet->moons[i].name = util_strdup(name);
       planet->moons[i].size = universe_moon_class(sys, planet->moons[i].pos, planet->size);
     }
   }
@@ -1002,10 +1006,10 @@ int universe_class_cost(int planet_class)
   return cost;
 }
 
-/** @brief (not yet identified)
+/** @brief Sets the description parameters to their defaults and copies the system's class byte.
  *  @note Mac TrekGame.ppc: 0x11b7d4.
  *  @note DOS VA 0x5d956, 42 bytes. */
-void universe_5d956(int param_1)
+void universe_set_text_defaults(int param_1)
 
 {
   (*(undefined1 *)((char *)&g_universe_text_arg + 2)) = 0;
@@ -1042,9 +1046,9 @@ int universe_roll_rarity(void)
   return 0;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Rolls a random yes or no; the odds depend on the kind (0: 40%, 1: 60%, others 5% or 20%).
  *  @note DOS VA 0x5da4a, 210 bytes. */
-char universe_5da4a(int param_1, short param_2)
+char universe_random_chance(int param_1, short param_2)
 {
   if (param_1 == 0) {
     char c;
@@ -1163,7 +1167,7 @@ int universe_set_inhabited(AstroPlanet *planet, int roll, int unused)
       }
     }
   }
-  runtime_b1b79(save);
+  crt_srand(save);
   return inhabited;
 }
 
@@ -1216,7 +1220,7 @@ int universe_moon_class(AstroSystem *sys, AstroPoint pos, int planet_class)
 /** First body-state index of each sector (513 entries). [asm] Was Ghidra DAT_0021075c (DOS 0x21075c). */
 #define g_sector_body_base (*(short **)&DAT_0021075c)  /**< DOS 0x21075c: first body-state index of each sector (513 entries) */
 
-/** Mark every body of a sector known (body-state bit 1) once the 0x23 threshold of damage_6f463(0) is reached.
+/** Mark every body of a sector known (body-state bit 1) once the 0x23 threshold of damage_shield_rating(0) is reached.
  *  @note DOS VA 0x5e078 [asm]; astro and the bridge call it for the current sector. */
 void universe_mark_sector(int sector)
 {
@@ -1226,7 +1230,7 @@ void universe_mark_sector(int sector)
   unsigned short *state;
   int i;
 
-  level = damage_6f463(0);
+  level = damage_shield_rating(0);
   if (level >= 0x23) {
     first = g_sector_body_base[sector];
     count = g_sector_body_base[sector + 1] - g_sector_body_base[sector];
@@ -1236,21 +1240,21 @@ void universe_mark_sector(int sector)
   }
 }
 
-/** Mark a system's body state 0xc (visited/known) once the 0x23 threshold of damage_6f463(0) is reached.
+/** Mark a system's body state 0xc (visited/known) once the 0x23 threshold of damage_shield_rating(0) is reached.
  *  @note DOS VA 0x5e10b [asm]; astro calls it for the system the ship left. */
 void universe_mark_system(int id)
 {
-  int level = damage_6f463(0);
+  int level = damage_shield_rating(0);
 
   if (id != -1 && level >= 0x23)
     g_body_states[id] |= 0xc;
 }
 
 extern char * PTR_s_fe0900bf_vac_00159e58;
-/** @brief (inferred [inf]) contains the string "[dec] trivial body: voice_play(PTR_s_fe0900bf_vac_00159e58,1)"
+/** @brief Plays the voice line fe0900bf.
  *  @note Mac TrekGame.ppc: 0x11cbf8.
  *  @note DOS VA 0x5e178, 33 bytes. */
-void universe_voice_play_wrapper(void)
+void universe_play_voice_fe0900bf(void)
 
 {
   voice_play(PTR_s_fe0900bf_vac_00159e58,1);
@@ -1258,10 +1262,10 @@ void universe_voice_play_wrapper(void)
 }
 
 extern char * PTR_s_fe0900bd_vac_00159e50;
-/** @brief (inferred [inf]) contains the string "[dec] trivial body: voice_play(PTR_s_fe0900bd_vac_00159e50,1)"
+/** @brief Plays the voice line fe0900bd.
  *  @note Mac TrekGame.ppc: 0x11cc28.
  *  @note DOS VA 0x5e199, 33 bytes. */
-void universe_voice_play_wrapper_5e199(void)
+void universe_play_voice_fe0900bd(void)
 
 {
   voice_play(PTR_s_fe0900bd_vac_00159e50,1);
@@ -1269,34 +1273,36 @@ void universe_voice_play_wrapper_5e199(void)
 }
 
 extern char * PTR_s_fe0900c0_vac_00159e5c;
-void universe_5e1ba(undefined4 param_1)
+/** @brief Plays the first hazard's voice line and damages the ship when the hazard is active and not yet done. */
+void universe_hazard_first(undefined4 param_1)
 
 {
   
   voice_play(PTR_s_fe0900c0_vac_00159e5c,1);
-  if ((!(universe_5e57c(param_1))) && (!!(universe_5e55c(param_1)))) {
-    universe_5e254(0x44);
+  if ((!(universe_hazard_is_done(param_1))) && (!!(universe_hazard_is_active(param_1)))) {
+    universe_hazard_damage(0x44);
   }
   return;
 }
 
 extern char * PTR_s_fe0900be_vac_00159e54;
-void universe_5e207(undefined4 param_1)
+/** @brief Plays the second hazard's voice line and damages the ship when the hazard is active and not yet done. */
+void universe_hazard_second(undefined4 param_1)
 
 {
   
   voice_play(PTR_s_fe0900be_vac_00159e54,1);
-  if ((!(universe_5e57c(param_1))) && (!!(universe_5e55c(param_1)))) {
-    universe_5e254(0x45);
+  if ((!(universe_hazard_is_done(param_1))) && (!!(universe_hazard_is_active(param_1)))) {
+    universe_hazard_damage(0x45);
   }
   return;
 }
 
 extern int DAT_00160600[14];                /**< the voice line of each ship system when an encounter damages it */
 extern short DAT_00160638[2][14];            /**< the chance (percent) of that damage, for encounter kinds 0x44 and 0x45 */
-/** @brief (not yet identified)
+/** @brief Damages ship systems at random with the hazard's odds per system, and plays the voice line of each damaged one.
  *  @note DOS VA 0x5e254, 295 bytes. */
-void universe_5e254(uint param_1)
+void universe_hazard_damage(uint param_1)
 {
   int system;
   int after;
@@ -1319,9 +1325,9 @@ void universe_5e254(uint param_1)
   for (system = 1; system < 14; system++) {
     int chance = DAT_00160638[kind][system];
     if ((ushort)diff_random(99) < chance) {
-      int before = damage_cannot_perform_damagegetsystem(0,system);
-      damage_unknown_ship_system(0,system,3);
-      after = damage_cannot_perform_damagegetsystem(0,system);
+      int before = damage_get_system_average(0,system);
+      damage_modify_system(0,system,3);
+      after = damage_get_system_average(0,system);
       if (DAT_00160600[system] != 0) {
         voice_play(DAT_00160600[system],1);
       }
@@ -1329,17 +1335,17 @@ void universe_5e254(uint param_1)
   }
 }
 
-/** @brief (not yet identified)
+/** @brief Returns the hazard's active byte (+0x24). [inf]
  *  @note DOS VA 0x5e55c, 31 bytes. */
-undefined1 universe_5e55c(int param_1)
+undefined1 universe_hazard_is_active(int param_1)
 
 {
   return *(undefined1 *)(param_1 + 0x24);
 }
 
-/** @brief (not yet identified)
+/** @brief Returns the hazard's done byte (+0x23). [inf]
  *  @note DOS VA 0x5e57c, 31 bytes. */
-undefined1 universe_5e57c(int param_1)
+undefined1 universe_hazard_is_done(int param_1)
 
 {
   return *(undefined1 *)(param_1 + 0x23);
@@ -1472,7 +1478,8 @@ void universe_value_dms(unsigned long v, unsigned short *deg, unsigned short *mi
   *sec = r;
 }
 
-undefined * univrtns_subspace_communications_relay(unsigned char param_1)
+/** @brief Returns the text for a type of space station. */
+undefined * univrtns_station_type_text(unsigned char param_1)
 
 {
   if ((unsigned char)param_1 == ' ') {

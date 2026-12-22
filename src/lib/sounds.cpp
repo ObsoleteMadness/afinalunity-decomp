@@ -19,7 +19,7 @@ extern "C" {
 /** @brief Returns true if `<g_install_path>SAVEGAME\<filename>` exists and can be opened for reading.
  *  @param filename  savegame file basename inside the SAVEGAME directory.
  *  @note [asm] DOS VA 0x21bab, 101 bytes. */
-bool sounds_21bab(undefined4 filename)
+bool sounds_savegame_exists(undefined4 filename)
 {
   char path[144];
   int fd;

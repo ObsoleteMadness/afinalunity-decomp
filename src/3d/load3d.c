@@ -14,13 +14,13 @@
 
 /** @brief The library's fatal error: print, wait for a key on the debug monitor, and exit [asm: object_list_load]. */
 #define LIB3D_FATAL(print) {                                                \
-    sttng3d_9a767();                                                        \
+    sttng3d_debug_enter_stub();                                                        \
     print;                                                                  \
     sttng3d_mono_print_wrapper("\nPress any key to continue...\n");         \
     bios_key_wait();                                                        \
     sttng3d_mono_print_wrapper("\nProgram is terminated!\n");               \
-    sttng3d_9a778();                                                        \
-    help_9a6a0();                                                           \
+    sttng3d_debug_leave_stub();                                                        \
+    help_fatal_exit();                                                           \
 }
 
 /** @brief Free a model (its +0 block, its +0xc through material_lib_release, itself) [asm: the same code in model_free 0xbaaa0,
@@ -218,7 +218,7 @@ void lib3d_reset(void)
     g_models = 0;
     g_lib3d_blocks = 0;
     g_textures = 0;
-    lib3d_c8670();
+    raster_reset_flag();
 }
 
 /** @brief Free every loaded block, model, material file, shared texture and texture record.  @note DOS VA 0xba098 [asm]. */
@@ -301,13 +301,13 @@ ObjectRec *object_list_load(char *name)
         n = sttng3d_open(path, "rb");
     }
     if (n == 0)
-        LIB3D_FATAL(help_9a5b8(msg, "Can not open file %s\n", path); sttng3d_mono_print_wrapper(msg))
+        LIB3D_FATAL(help_format_string(msg, "Can not open file %s\n", path); sttng3d_mono_print_wrapper(msg))
     sttng3d_read(&n, 4);
     size = (n + 1) * sizeof(ObjectRec);
     list = sttng3d_alloc(size);
     if (list == 0) {
         sttng3d_close();
-        LIB3D_FATAL(help_9a5b8(msg, "Can not allocate memory for %s\n", path); sttng3d_mono_print_wrapper(msg))
+        LIB3D_FATAL(help_format_string(msg, "Can not allocate memory for %s\n", path); sttng3d_mono_print_wrapper(msg))
     }
     sttng3d_read(list, size);
     sttng3d_close();
@@ -390,34 +390,34 @@ Model *model_load(char *name)
         n = sttng3d_open(path, "rb");
     }
     if (n == 0)
-        LIB3D_FATAL(help_9a5b8(msg, "Can not open file %s\n", path); sttng3d_mono_print_wrapper(msg))
+        LIB3D_FATAL(help_format_string(msg, "Can not open file %s\n", path); sttng3d_mono_print_wrapper(msg))
     sttng3d_read(&size, 4);
     m = sttng3d_alloc(size);
     if (m == 0) {
         sttng3d_close();
-        LIB3D_FATAL(help_9a5b8(msg, "Can not allocate memory for %s\n", path); sttng3d_mono_print_wrapper(msg))
+        LIB3D_FATAL(help_format_string(msg, "Can not allocate memory for %s\n", path); sttng3d_mono_print_wrapper(msg))
     }
     n = 0;
     sttng3d_read(&n, 2);
     if (n != 110) {
         sttng3d_close();
         ver = n * 0.01;
-        LIB3D_FATAL(help_9a5dd(msg, "Incompatible object format (v %.2f)!\n", ver); sttng3d_mono_print_wrapper(msg);
-                    help_9a5dd(msg, "Current object format is v %.2f!\n", 1.1f); sttng3d_mono_print_wrapper(msg))
+        LIB3D_FATAL(help_format_float(msg, "Incompatible object format (v %.2f)!\n", ver); sttng3d_mono_print_wrapper(msg);
+                    help_format_float(msg, "Current object format is v %.2f!\n", 1.1f); sttng3d_mono_print_wrapper(msg))
     }
     n = 0;
     sttng3d_read(&n, 2);
     if (n > 5000) {
         sttng3d_close();
-        LIB3D_FATAL(help_9a607(msg, "Too many vertices (%d) per object!\n", n); sttng3d_mono_print_wrapper(msg);
-                    help_9a607(msg, "Max vertices allowed per object is %d\n", 5000); sttng3d_mono_print_wrapper(msg))
+        LIB3D_FATAL(help_format_int(msg, "Too many vertices (%d) per object!\n", n); sttng3d_mono_print_wrapper(msg);
+                    help_format_int(msg, "Max vertices allowed per object is %d\n", 5000); sttng3d_mono_print_wrapper(msg))
     }
     n = 0;
     sttng3d_read(&n, 2);
     if (n > 5000) {
         sttng3d_close();
-        LIB3D_FATAL(help_9a607(msg, "Too many surfaces (%d) per object!\n", n); sttng3d_mono_print_wrapper(msg);
-                    help_9a607(msg, "Max surfaces allowed per object is %d\n", 5000); sttng3d_mono_print_wrapper(msg))
+        LIB3D_FATAL(help_format_int(msg, "Too many surfaces (%d) per object!\n", n); sttng3d_mono_print_wrapper(msg);
+                    help_format_int(msg, "Max surfaces allowed per object is %d\n", 5000); sttng3d_mono_print_wrapper(msg))
     }
     sttng3d_seek(30, 0);
     sttng3d_read(m, size);
@@ -457,7 +457,7 @@ Model *model_load(char *name)
     if (m->count < 0) {
         b = m->blocks;
         lib3d_memset(b[0], 0, -m->count);
-        lib3d_c7d84(b, 0);
+        model_commands_run(b, 0);
     }
     return m;
 }
@@ -511,7 +511,7 @@ ModelEntry *model_find(char *name)
     ModelEntry *e;
 
     for (e = g_models; e != 0; e = e->next)
-        if (sttng3d_9ab62(e->path, name) == 0)
+        if (sttng3d_compare_names(e->path, name) == 0)
             return e;
     return 0;
 }
@@ -553,12 +553,12 @@ void material_load(Model *model, char *name)
         n = sttng3d_open(path, "rb");
     }
     if (n == 0)
-        LIB3D_FATAL(help_9a5b8(msg, "Can not open file %s\n", path); sttng3d_mono_print_wrapper(msg))
+        LIB3D_FATAL(help_format_string(msg, "Can not open file %s\n", path); sttng3d_mono_print_wrapper(msg))
     sttng3d_read(&size, 4);
     mats = sttng3d_alloc(size);
     if (mats == 0) {
         sttng3d_close();
-        LIB3D_FATAL(help_9a5b8(msg, "Can not allocate memory for %s\n", path); sttng3d_mono_print_wrapper(msg))
+        LIB3D_FATAL(help_format_string(msg, "Can not allocate memory for %s\n", path); sttng3d_mono_print_wrapper(msg))
     }
     sttng3d_read(&count, 4);
     n = 0;
@@ -566,8 +566,8 @@ void material_load(Model *model, char *name)
     if (n != 110) {
         sttng3d_close();
         ver = n * 0.01;
-        LIB3D_FATAL(help_9a5dd(msg, "Incompatible material format (v %.2f)!\n", ver); sttng3d_mono_print_wrapper(msg);
-                    help_9a5dd(msg, "Current material format is v %.2f!\n", 1.1f); sttng3d_mono_print_wrapper(msg))
+        LIB3D_FATAL(help_format_float(msg, "Incompatible material format (v %.2f)!\n", ver); sttng3d_mono_print_wrapper(msg);
+                    help_format_float(msg, "Current material format is v %.2f!\n", 1.1f); sttng3d_mono_print_wrapper(msg))
     }
     sttng3d_seek(30, 0);
     sttng3d_read(mats, size);
@@ -634,7 +634,7 @@ MaterialLib *material_lib_find(char *name)
     MaterialLib *l;
 
     for (l = g_material_libs; l != 0; l = l->next)
-        if (sttng3d_9ab62(l->path, name) == 0)
+        if (sttng3d_compare_names(l->path, name) == 0)
             return l;
     return 0;
 }
@@ -738,7 +738,7 @@ SharedTexture *shared_texture_find(char *path)
     SharedTexture *st;
 
     for (st = g_shared_textures; st != 0; st = st->next)
-        if (sttng3d_9ab62(st->path, path) == 0)
+        if (sttng3d_compare_names(st->path, path) == 0)
             return st;
     return 0;
 }
@@ -836,12 +836,12 @@ void object_draw(Object3D *obj)
     for (lod = obj->lods; lod->distance != 0; lod++) {
         if (lod->distance > g_obj_dist && (m = lod->model) != 0) {
             vec_mul_matrix(c, m->centre, g_obj_matrix);
-            if (lib3d_c86c0(g_obj_cam, c))
+            if (sphere_is_visible(g_obj_cam, c))
                 model_draw(lod->model, lod->unknown4);
             break;
         }
     }
-    lib3d_c8670();
+    raster_reset_flag();
 }
 
 /** @brief Renderer axes (x, -z, y) to world axes.  @note DOS VA 0xbb638 [asm]. */
@@ -896,7 +896,7 @@ void mesh_transform(Mesh *mesh)
         v->cam.v[0] += g_obj_cam[0];
         v->cam.v[1] += g_obj_cam[1];
         v->cam.v[2] += g_obj_cam[2];
-        lib3d_c87b8(v);
+        vertex_project(v);
         in += 3;
         v++;
     }
@@ -924,7 +924,7 @@ void mesh_transform_used(Mesh *mesh)
             v->cam.v[0] += g_obj_cam[0];
             v->cam.v[1] += g_obj_cam[1];
             v->cam.v[2] += g_obj_cam[2];
-            lib3d_c87b8(v);
+            vertex_project(v);
         }
         v++;
         in += 3;
@@ -950,7 +950,7 @@ void model_draw(Model *m, int flags)
         n = -n;
         skip = b[0];
         lib3d_memset(skip, 0, n);
-        lib3d_c7d84(b, 1);
+        model_commands_run(b, 1);
     } else {
         skip = (char *)m->blocks;
     }
@@ -1373,20 +1373,20 @@ void part_draw(ModelPoly *p)
                 if (g_clip_or != 0) {
                     *cv = g_clip_verts[0];
                     i = nv;
-                    pv = lib3d_c8fb8(mode, &i);
+                    pv = polygon_clip(mode, &i);
                     if (pv == 0)
                         goto clipped;
                     dirty_add_vertices(pv, i);
                     if (fl & 0x8000)
-                        lib3d_bceb8(pv, src, mode, i, colour);
+                        lib3d_fill_polygon(pv, src, mode, i, colour);
                     else
-                        lib3d_bcd70(pv, src, mode, i, colour);
+                        lib3d_fill_polygon_depth(pv, src, mode, i, colour);
                 } else {
                     dirty_add_vertices(g_poly_verts, nv);
                     if (fl & 0x8000)
-                        lib3d_bceb8(g_poly_verts, src, mode, nv, colour);
+                        lib3d_fill_polygon(g_poly_verts, src, mode, nv, colour);
                     else
-                        lib3d_bcd70(g_poly_verts, src, mode, nv, colour);
+                        lib3d_fill_polygon_depth(g_poly_verts, src, mode, nv, colour);
                 }
             }
         } else {
@@ -1474,15 +1474,15 @@ void poly_flush(int n)
     if (g_clip_or != 0) {
         g_clip_verts[n] = g_clip_verts[0];
         cnt = n;
-        pv = lib3d_c8fb8(mode, &cnt);
+        pv = polygon_clip(mode, &cnt);
         if (pv == 0)
             goto clipped;
         if (g_part_flags & 0x8000)
-            lib3d_bceb8(pv, src, mode, cnt, g_poly_fill);
+            lib3d_fill_polygon(pv, src, mode, cnt, g_poly_fill);
         else
-            lib3d_bcd70(pv, src, mode, cnt, g_poly_fill);
+            lib3d_fill_polygon_depth(pv, src, mode, cnt, g_poly_fill);
     } else if (g_part_flags & 0x8000)
-        lib3d_bceb8(g_poly_verts, src, mode, n, g_poly_fill);
+        lib3d_fill_polygon(g_poly_verts, src, mode, n, g_poly_fill);
     else
-        lib3d_bcd70(g_poly_verts, src, mode, n, g_poly_fill);
+        lib3d_fill_polygon_depth(g_poly_verts, src, mode, n, g_poly_fill);
 }

@@ -9,16 +9,16 @@
 #include <math.h>
 #include "classes.h"
 #include "globals.h"
-#define NOPROTO_audio_7515c
-#define NOPROTO_audio_751e0
-#define NOPROTO_audio_75217
-#define NOPROTO_audio_752e0
-#define NOPROTO_audio_75451
-#define NOPROTO_audio_75682
-#define NOPROTO_audio_75693
-#define NOPROTO_audio_756a4
-#define NOPROTO_audio_75719
-#define NOPROTO_audio_759d9
+#define NOPROTO_audio_cue_schedule
+#define NOPROTO_audio_cue_stop_speaker
+#define NOPROTO_audio_speaker_stop
+#define NOPROTO_audio_delayed_cues_poll
+#define NOPROTO_audio_channels_advance
+#define NOPROTO_audio_init_stub
+#define NOPROTO_audio_shutdown_stub
+#define NOPROTO_audio_update
+#define NOPROTO_audio_channel_find_free
+#define NOPROTO_audio_speaker_is_busy
 #define NOPROTO_sound_cue_queue
 #include "protos_loose.h"
 #include "draft_compat.h"
@@ -64,7 +64,7 @@ struct AudioCueDef {
 #define g_speaker_vols     ((int *)&DAT_00164c20)
 /** Cue table, 0x84 entries of AudioCueDef (speaker, wav name, preload, cooldown). DOS 0x164c4c (DAT_00164c4c). */
 #define g_audio_cues       ((AudioCueDef *)&DAT_00164c4c)
-/** Current sound volume used for streamed cues (also read via adminmnu_get_dat_102ac4). DOS 0x102ac4 (DAT_00102ac4).
+/** Current sound volume used for streamed cues (also read via sound_get_volume). DOS 0x102ac4 (DAT_00102ac4).
  *  Lives in the admin-menu/sound-settings area, not engineering audio proper. */
 #define g_sound_volume     (DAT_00102ac4)
 
@@ -73,27 +73,27 @@ struct AudioCueDef {
 
 undefined4 *sound_open_stream(int, char *, unsigned char, int, int);
 
-void audio_7515c(int cue_id, int delay_ticks, unsigned char flags);
-void audio_751e0(int cue_id);
-void audio_75217(int speaker_id);
-void audio_752e0(void);
+void audio_cue_schedule(int cue_id, int delay_ticks, unsigned char flags);
+void audio_cue_stop_speaker(int cue_id);
+void audio_speaker_stop(int speaker_id);
+void audio_delayed_cues_poll(void);
 void sound_cue_queue(int cue_id, unsigned char flags);
-void audio_75451(void);
-void audio_75682(void);
-void audio_75693(void);
-void audio_756a4(void);
-int audio_75719(unsigned char force);
-unsigned char audio_759d9(int speaker_id);
+void audio_channels_advance(void);
+void audio_init_stub(void);
+void audio_shutdown_stub(void);
+void audio_update(void);
+int audio_channel_find_free(unsigned char force);
+unsigned char audio_speaker_is_busy(int speaker_id);
 
 /** @brief Schedule an audio cue to play after a delay in game clock ticks.
  *  @note [asm] DOS VA 0x7515c, 132 bytes. */
-void audio_7515c(int cue_id, int delay_ticks, unsigned char flags)
+void audio_cue_schedule(int cue_id, int delay_ticks, unsigned char flags)
 {
   DelayedAudioCue *cue;
 
   if (g_audio_enabled) {
     if (cue_id >= 0 && cue_id <= 0x83) {
-      cue = (DelayedAudioCue *)_ncalloc(sizeof(DelayedAudioCue), "delay", "..\\engineer\\audio.cpp", 0x2b8);
+      cue = (DelayedAudioCue *)mem_alloc(sizeof(DelayedAudioCue), "delay", "..\\engineer\\audio.cpp", 0x2b8);
       cue->cue_id = cue_id;
       cue->play_time = delay_ticks + g_game_clock;
       cue->flags = flags;
@@ -104,19 +104,19 @@ void audio_7515c(int cue_id, int delay_ticks, unsigned char flags)
 
 /** @brief Stop any active or queued audio belonging to the speaker of the given cue.
  *  @note [asm] DOS VA 0x751e0, 55 bytes. */
-void audio_751e0(int cue_id)
+void audio_cue_stop_speaker(int cue_id)
 {
   AudioCueDef *cue;
 
   if (g_audio_enabled) {
     cue = &g_audio_cues[cue_id];
-    audio_75217(cue->speaker_id);
+    audio_speaker_stop(cue->speaker_id);
   }
 }
 
 /** @brief Stop and clear all channels currently assigned to a given speaker ID.
  *  @note [asm] DOS VA 0x75217, 201 bytes. */
-void audio_75217(int speaker_id)
+void audio_speaker_stop(int speaker_id)
 {
   unsigned int ch;
 
@@ -128,7 +128,7 @@ void audio_75217(int speaker_id)
         }
         g_audio_channels[ch].sample = 0;
         if (g_audio_channels[ch].queue != 0) {
-          lists_free(g_audio_channels[ch].queue, sprite_free);
+          lists_free(g_audio_channels[ch].queue, mem_free);
         }
         g_audio_channels[ch].queue = 0;
       }
@@ -138,7 +138,7 @@ void audio_75217(int speaker_id)
 
 /** @brief Poll the delayed audio cue list and trigger any cues whose time has elapsed.
  *  @note [asm] DOS VA 0x752e0, 163 bytes. */
-void audio_752e0(void)
+void audio_delayed_cues_poll(void)
 {
   DelayedAudioCue *cue;
   AudioListNode *node;
@@ -150,7 +150,7 @@ void audio_752e0(void)
       sound_cue_play(cue->cue_id, cue->flags);
       node = node->next;
       g_delayed_cues = (AudioListNode *)lists_remove(g_delayed_cues, cue);
-      sprite_free(cue, "..\\engineer\\audio.cpp", 0x31a);
+      mem_free(cue, "..\\engineer\\audio.cpp", 0x31a);
       if (node != 0) goto retry;
       break;
     }
@@ -170,7 +170,7 @@ void sound_cue_queue(int cue_id, unsigned char flags)
         sound_cue_play(cue_id, flags);
       } else {
         g_queued_cue_count++;
-        cue = (QueuedAudioCue *)_ncalloc(sizeof(QueuedAudioCue), "chain", "..\\engineer\\audio.cpp", 0x340);
+        cue = (QueuedAudioCue *)mem_alloc(sizeof(QueuedAudioCue), "chain", "..\\engineer\\audio.cpp", 0x340);
         cue->flags = flags;
         cue->cue_id = cue_id;
         cue->expire_time = g_game_clock + 0x5af;
@@ -182,7 +182,7 @@ void sound_cue_queue(int cue_id, unsigned char flags)
 
 /** @brief Advance queued audio cues across all 3 channels when a channel finishes playing.
  *  @note [asm] DOS VA 0x75451, 561 bytes. */
-void audio_75451(void)
+void audio_channels_advance(void)
 {
   AudioCueDef *def;
   QueuedAudioCue *cue;
@@ -206,12 +206,12 @@ void audio_75451(void)
         g_queued_cue_count--;
         def = &g_audio_cues[cue->cue_id];
         speaker_id = g_audio_cues[cue->cue_id].speaker_id;
-        sprite_free(cue, "..\\engineer\\audio.cpp", 0x381);
+        mem_free(cue, "..\\engineer\\audio.cpp", 0x381);
         if (def->cooldown_until <= (int)g_game_clock) {
-          if (!audio_759d9(def->speaker_id)) {
+          if (!audio_speaker_is_busy(def->speaker_id)) {
             if (def->preloaded_sample != 0) {
               sound_set_pan(def->preloaded_sample, g_speaker_vols[speaker_id]);
-              sound_play(def->preloaded_sample, adminmnu_get_dat_102ac4());
+              sound_play(def->preloaded_sample, sound_get_volume());
               g_audio_channels[ch].sample = def->preloaded_sample;
               g_audio_channels[ch].state = 1;
             } else {
@@ -231,20 +231,20 @@ void audio_75451(void)
 
 /** @brief No-op audio lifecycle stub.
  *  @note [asm] DOS VA 0x75682, 17 bytes. */
-void audio_75682(void)
+void audio_init_stub(void)
 {
 }
 
 /** @brief No-op audio lifecycle stub.
  *  @note [asm] DOS VA 0x75693, 17 bytes. */
-void audio_75693(void)
+void audio_shutdown_stub(void)
 {
 }
 
 /** @brief Per-frame audio update: services sound driver, channel queues, and delayed cues.
  *  @note Mac TrekGame.ppc: 0x121ac8.
  *  @note [asm] DOS VA 0x756a4, 117 bytes. */
-void audio_756a4(void)
+void audio_update(void)
 {
   if (g_audio_enabled) {
     sounds_service();
@@ -256,17 +256,17 @@ void audio_756a4(void)
       }
     }
     if (g_queued_cue_count != 0) {
-      audio_75451();
+      audio_channels_advance();
     }
     if (g_delayed_cues != 0) {
-      audio_752e0();
+      audio_delayed_cues_poll();
     }
   }
 }
 
 /** @brief Find a free audio channel, optionally evicting the most recently started non-queued channel.
  *  @note [asm] DOS VA 0x75719, 704 bytes. */
-int audio_75719(unsigned char force)
+int audio_channel_find_free(unsigned char force)
 {
   int ch;
 
@@ -286,7 +286,7 @@ int audio_75719(unsigned char force)
       g_audio_channels[ch].speaker_id = -1;
       g_audio_channels[ch].state = -1;
       if (g_audio_channels[ch].queue != 0) {
-        lists_free(g_audio_channels[ch].queue, sprite_free);
+        lists_free(g_audio_channels[ch].queue, mem_free);
       }
       g_audio_channels[ch].queue = 0;
       return ch;
@@ -319,7 +319,7 @@ int audio_75719(unsigned char force)
       g_audio_channels[best_ch].sample = 0;
     }
     if (g_audio_channels[best_ch].queue != 0) {
-      lists_free(g_audio_channels[best_ch].queue, sprite_free);
+      lists_free(g_audio_channels[best_ch].queue, mem_free);
       g_audio_channels[best_ch].queue = 0;
     }
     if (g_audio_channels[best_ch].state == 2 || g_audio_channels[best_ch].state == 5) {
@@ -337,7 +337,7 @@ int audio_75719(unsigned char force)
 
 /** @brief Check whether a given speaker is suppressed or already speaking on an active channel.
  *  @note [asm] DOS VA 0x759d9, 245 bytes. */
-unsigned char audio_759d9(int speaker_id)
+unsigned char audio_speaker_is_busy(int speaker_id)
 {
   unsigned int ch;
 
@@ -350,7 +350,7 @@ unsigned char audio_759d9(int speaker_id)
   if (COMBAT_IS_PAUSED() || *(int *)(*(int *)&g_Combat_211380->field_0xc + 0x24) != 0) {
     return 1;
   }
-  if (speaker_id == 7 && (ch = damage_6f508(0)) == 0) {
+  if (speaker_id == 7 && (ch = damage_best_computer_core(0)) == 0) {
     return 1;
   }
   for (ch = 0; ch < 3; ch++) {

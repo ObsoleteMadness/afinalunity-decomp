@@ -1,9 +1,9 @@
 #define NOPROTO_object_perform_action
 /** @file ai.cpp */
 
-#define NOPROTO_ai_76c68
-#define NOPROTO_ai_77265
-#define NOPROTO_ai_76ca6
+#define NOPROTO_ai_clear_hail
+#define NOPROTO_ai_restore_combat_screen
+#define NOPROTO_ai_handle_pending_screen
 
 #include "platform.h"
 #include "types.h"
@@ -85,7 +85,7 @@ struct SpaceShipList {
 /** Set to 3 during space initialisation. [inf] Was Ghidra DAT_00210e18 (DOS 0x210e18). */
 #define g_space_init_mode (DAT_00210e18)
 
-/** Block read/written with the save game by space_81ab1/bad_file_load (4 bytes). [inf] Was Ghidra DAT_00210e94 (DOS 0x210e94). */
+/** Block read/written with the save game by space_save_block/bad_file_load (4 bytes). [inf] Was Ghidra DAT_00210e94 (DOS 0x210e94). */
 #define g_space_saved_block (DAT_00210e94)
 
 /** Left of the menu layout rectangle. [inf] Was Ghidra DAT_0016838c (DOS 0x16838c). */
@@ -103,19 +103,19 @@ struct SpaceShipList {
 /** Byte flag set when the menu needs redrawing. [inf] Was Ghidra DAT_00210d95 (DOS 0x210d95). */
 #define g_menu_dirty (DAT_00210d95)
 
-/** Dashboard text record drawn by ai_76827 for the ship status report. [inf] Was Ghidra DAT_001657bc (DOS 0x1657bc). */
+/** Dashboard text record drawn by ai_units_hold_power for the ship status report. [inf] Was Ghidra DAT_001657bc (DOS 0x1657bc). */
 #define g_ai_dash_text (DAT_001657bc)
 
-/** Dashboard gauge A, drawn by ai_76705 with step 0.1 (0x3dcccccd). [inf] Was Ghidra DAT_001656d4 (DOS 0x1656d4). */
+/** Dashboard gauge A, drawn by ai_units_reduce_power with step 0.1 (0x3dcccccd). [inf] Was Ghidra DAT_001656d4 (DOS 0x1656d4). */
 #define g_ai_dash_bar_a (DAT_001656d4)
 
-/** Dashboard gauge B, drawn by ai_76705 with step 0.05. [inf] Was Ghidra DAT_001656f4 (DOS 0x1656f4). */
+/** Dashboard gauge B, drawn by ai_units_reduce_power with step 0.05. [inf] Was Ghidra DAT_001656f4 (DOS 0x1656f4). */
 #define g_ai_dash_bar_b (DAT_001656f4)
 
-/** Dashboard gauge C, drawn by ai_76705 with step 0.05. [inf] Was Ghidra DAT_00165718 (DOS 0x165718). */
+/** Dashboard gauge C, drawn by ai_units_reduce_power with step 0.05. [inf] Was Ghidra DAT_00165718 (DOS 0x165718). */
 #define g_ai_dash_bar_c (DAT_00165718)
 
-/** Dashboard meter A, drawn by ai_76794 (full scale 1.0). [inf] Was Ghidra DAT_0016576c (DOS 0x16576c). */
+/** Dashboard meter A, drawn by ai_units_raise_power (full scale 1.0). [inf] Was Ghidra DAT_0016576c (DOS 0x16576c). */
 #define g_ai_dash_meter_a (DAT_0016576c)
 
 /** Dashboard meter B (full scale 1.0). [inf] Was Ghidra DAT_00165730 (DOS 0x165730). */
@@ -133,25 +133,26 @@ struct SpaceShipList {
 /** Dashboard meter F (full scale 0.8, 0x3f4ccccd). [inf] Was Ghidra DAT_0016575c (DOS 0x16575c). */
 #define g_ai_dash_meter_f (DAT_0016575c)
 
-/** Hail state byte; 0xff = none (ai_76c68/76ca6 reset it). [inf] Was Ghidra DAT_00211584 (DOS 0x211584). */
+/** Hail state byte; 0xff = none (ai_clear_hail/76ca6 reset it). [inf] Was Ghidra DAT_00211584 (DOS 0x211584). */
 #define g_hail_state (DAT_00211584)
 
 /** Hail target id; 0xffffffff = none. [inf] Was Ghidra DAT_0021157c (DOS 0x21157c). */
 #define g_hail_target_id (DAT_0021157c)
-void ai_76c68(void);
+void ai_clear_hail(void);
 unsigned object_perform_action(Object *target, char action, int actor, int tool, int x, int y);
-void ai_77265(void);
+void ai_restore_combat_screen(void);
 
-int runtime_b0b03(...);
-int runtime_b80bc(...);
-int runtime_b81ec(...);
-int runtime_b8228(...);
-int runtime_b82c0(...);
-int runtime_b83b8(...);
-int runtime_b84b8(...);
-undefined1 ai_76ca6(void);
+int crt_sprintf(...);
+int angle_atan2(...);
+int vec_distance(...);
+int vec_length(...);
+int euler_to_matrix(...);
+int euler_to_matrix_zxy(...);
+int vec_mul_matrix(...);
+undefined1 ai_handle_pending_screen(void);
 
-void ai_entity_pointer_within(int units)
+/** @brief Works out a ship's condition; an enemy that cannot flee starts its self-destruct when it falls below 20%. */
+void ai_update_ship_condition(int units)
 {
   int ship;
   AiShipReport *report;
@@ -173,15 +174,15 @@ void ai_entity_pointer_within(int units)
       health = ship_status_report(units,1);
     }
     else {
-      health = ai_enemy_hps(units);
+      health = ai_enemy_condition(units);
     }
     if (!is_player && *(float *)(ship + 0x1a8) == 0.0f) {
       if (health < 0x14 && *(int *)(ship + 0x7a8) == 0) {
         if (*(int *)(ship + 0x7c4) == 0) {
-          scanner_92bc8(*(undefined4 *)(ship + 0x1c),"Engaging self-destruct mechanism.");
+          scanner_add_message(*(undefined4 *)(ship + 0x1c),"Engaging self-destruct mechanism.");
           *(int *)(ship + 0x7a8) = INT(g_game_clock) + 0x16bc;
-          audio_7515c(0x80,0x246,1);
-          audio_7515c(0x80,0x5af,1);
+          audio_cue_schedule(0x80,0x246,1);
+          audio_cue_schedule(0x80,0x5af,1);
         }
       }
     }
@@ -190,9 +191,9 @@ void ai_entity_pointer_within(int units)
   }
 }
 
-/** @brief (inferred [inf]) contains the string "enemy hps: %d\\n"
+/** @brief Returns the condition of an enemy ship in percent.
  *  @note DOS VA 0x75c38, 294 bytes. */
-int ai_enemy_hps(int units)
+int ai_enemy_condition(int units)
 {
   int shields;
   int weapons;
@@ -202,13 +203,13 @@ int ai_enemy_hps(int units)
   int ship;
 
   ship = *(int *)(units + 0x4c);
-  shields = damage_6f8d1(units);
-  weapons = damage_6f99f(units);
+  shields = damage_shield_power_percent(units);
+  weapons = damage_reactor_power_percent(units);
   engines = ship_units08_11_percent(units);
   hull = ship_units15_16_percent(units);
   shields > 0 ? (((AiShipFlags *)(ship + 0x28))->no_shields = 0, *((AiShipFlags *)(ship + 0x28))) : (((AiShipFlags *)(ship + 0x28))->no_shields = 1, *((AiShipFlags *)(ship + 0x28)));
   engines > 0 ? (((AiShipFlags *)(ship + 0x28))->no_engines = 0, *((AiShipFlags *)(ship + 0x28))) : (((AiShipFlags *)(ship + 0x28))->no_engines = 1, *((AiShipFlags *)(ship + 0x28)));
-  if ((char)texture_8ac6f(ship)) {
+  if ((char)texture_ship_is_cloaked(ship)) {
     *(byte *)(ship + 0x2b) |= 2;
   }
   else {
@@ -299,7 +300,7 @@ int ship_status_report(int systems, char update_display)
       *(byte *)(frame.ship + 0x2a) |= 0x40;
       frame.weapon_flags = frame.ship + 0x28;
     }
-    if (!!(texture_8ac6f(frame.ship))) {
+    if (!!(texture_ship_is_cloaked(frame.ship))) {
       *(byte *)(frame.ship + 0x2b) |= 2;
     }
     else {
@@ -335,16 +336,16 @@ int ship_status_report(int systems, char update_display)
     }
   }
   if ((update_display) && (frame.power < 10)) {
-    ai_76827(frame.dashboard,&g_ai_dash_text);
-    ai_76705(frame.dashboard,&g_ai_dash_bar_a,0x3dcccccd);
-    ai_76705(frame.dashboard,&g_ai_dash_bar_b,0x3d4ccccd);
+    ai_units_hold_power(frame.dashboard,&g_ai_dash_text);
+    ai_units_reduce_power(frame.dashboard,&g_ai_dash_bar_a,0x3dcccccd);
+    ai_units_reduce_power(frame.dashboard,&g_ai_dash_bar_b,0x3d4ccccd);
     if (frame.power == 0) {
-      ai_76705(frame.dashboard,&g_ai_dash_bar_c,0x3d4ccccd);
+      ai_units_reduce_power(frame.dashboard,&g_ai_dash_bar_c,0x3d4ccccd);
     }
   }
   if (frame.shield < 10) {
     if (update_display) {
-      ai_76794(frame.dashboard,&g_ai_dash_meter_a,0x3f800000);
+      ai_units_raise_power(frame.dashboard,&g_ai_dash_meter_a,0x3f800000);
     }
     if ((frame.power < 5) && (*(int *)(frame.reactor_status + 0x30) < 5)) {
       if (*(int *)(frame.ship + 0x7d4) != 0 &&
@@ -363,7 +364,7 @@ int ship_status_report(int systems, char update_display)
     }
   }
   if ((update_display) && (frame.weapon < 10)) {
-    ai_76794(frame.dashboard,&g_ai_dash_meter_b,0x3f800000);
+    ai_units_raise_power(frame.dashboard,&g_ai_dash_meter_b,0x3f800000);
   }
   frame.reactor_balance += frame.shield * 2;
   frame.reactor_balance += frame.power * 2;
@@ -385,13 +386,13 @@ int ship_status_report(int systems, char update_display)
   frame.second_indicator = frame.dashboard + 0x141c;
   if (update_display && frame.reactor_balance < 20) {
     if (frame.reactor_balance < 15) {
-      ai_76827(frame.dashboard,&g_ai_dash_text);
+      ai_units_hold_power(frame.dashboard,&g_ai_dash_text);
     }
     else if (!frame.first_indicator || !frame.second_indicator) {
-      ai_76827(frame.dashboard,&g_ai_dash_text);
+      ai_units_hold_power(frame.dashboard,&g_ai_dash_text);
     }
     if (!frame.first_indicator || !frame.second_indicator) {
-      ai_76705(frame.dashboard,&g_ai_dash_bar_a,0x3e800000);
+      ai_units_reduce_power(frame.dashboard,&g_ai_dash_bar_a,0x3e800000);
     }
     *(int *)(frame.first_indicator + 0x98) = *(int *)(frame.first_indicator + 0x38);
     *(int *)(frame.second_indicator + 0x98) = *(int *)(frame.second_indicator + 0x38);
@@ -416,11 +417,11 @@ int ship_status_report(int systems, char update_display)
   return frame.reactor_balance;
 }
 
-/** @brief (not yet identified)
+/** @brief Makes each unit's present power its commanded level.
  *  @relates SHIPUNIT
  *  @note Mac TrekGame.ppc: 0x11e6d0.
  *  @note DOS VA 0x76240, 114 bytes. */
-void ai_76240(SHIPUNIT *self)
+void ai_hold_current_power(SHIPUNIT *self)
 
 {
   uint local_18;
@@ -436,137 +437,137 @@ void ai_76240(SHIPUNIT *self)
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Automatic power, readiness 0-9%: cuts the reserve units, the power units and the weapon units to nothing.
  *  @note DOS VA 0x762b2, 86 bytes. */
-void ai_762b2(undefined4 param_1)
+void ai_power_policy_0(undefined4 param_1)
 
 {
-  ai_76705(param_1,&g_ai_dash_bar_a,0x3f800000);
-  ai_76705(param_1,&g_ai_dash_bar_b,0x3f800000);
-  ai_76705(param_1,&g_ai_dash_bar_c,0x3f800000);
+  ai_units_reduce_power(param_1,&g_ai_dash_bar_a,0x3f800000);
+  ai_units_reduce_power(param_1,&g_ai_dash_bar_b,0x3f800000);
+  ai_units_reduce_power(param_1,&g_ai_dash_bar_c,0x3f800000);
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Automatic power, readiness 10-19%: cuts the reserve units by 100%, the drive and weapon units by 80% and the rest by 60%.
  *  @note DOS VA 0x76308, 86 bytes. */
-void ai_76308(undefined4 param_1)
+void ai_power_policy_1(undefined4 param_1)
 
 {
-  ai_76705(param_1,&g_ai_dash_bar_a,0x3f800000);
-  ai_76705(param_1,&g_ai_dash_bar_b,0x3f4ccccd);
-  ai_76705(param_1,&g_ai_dash_bar_c,0x3f19999a);
+  ai_units_reduce_power(param_1,&g_ai_dash_bar_a,0x3f800000);
+  ai_units_reduce_power(param_1,&g_ai_dash_bar_b,0x3f4ccccd);
+  ai_units_reduce_power(param_1,&g_ai_dash_bar_c,0x3f19999a);
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Automatic power, readiness 20-29%: cuts the reserve, drive and weapon units by 80%.
  *  @note DOS VA 0x7635e, 63 bytes. */
-void ai_7635e(undefined4 param_1)
+void ai_power_policy_2(undefined4 param_1)
 
 {
-  ai_76705(param_1,&g_ai_dash_bar_a,0x3f4ccccd);
-  ai_76705(param_1,&g_ai_dash_bar_b,0x3f4ccccd);
+  ai_units_reduce_power(param_1,&g_ai_dash_bar_a,0x3f4ccccd);
+  ai_units_reduce_power(param_1,&g_ai_dash_bar_b,0x3f4ccccd);
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Automatic power, readiness 30-39%: full power to the shields and the main weapons.
  *  @note DOS VA 0x7639d, 63 bytes. */
-void ai_7639d(undefined4 param_1)
+void ai_power_policy_3(undefined4 param_1)
 
 {
-  ai_76794(param_1,&g_ai_dash_meter_a,0x3f800000);
-  ai_76794(param_1,&g_ai_dash_meter_b,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_dash_meter_a,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_dash_meter_b,0x3f800000);
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Automatic power, readiness 40-49%: full power to shields, weapons, impulse engines and secondary weapons.
  *  @note DOS VA 0x763dc, 109 bytes. */
-void ai_763dc(undefined4 param_1)
+void ai_power_policy_4(undefined4 param_1)
 
 {
-  ai_76794(param_1,&g_ai_dash_meter_a,0x3f800000);
-  ai_76794(param_1,&g_ai_dash_meter_c,0x3f800000);
-  ai_76794(param_1,&g_ai_dash_meter_b,0x3f800000);
-  ai_76794(param_1,&g_ai_dash_meter_d,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_dash_meter_a,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_dash_meter_c,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_dash_meter_b,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_dash_meter_d,0x3f800000);
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Automatic power, readiness 50-59%: full power to shields, weapons, impulse and warp engines.
  *  @note DOS VA 0x76449, 132 bytes. */
-void ai_76449(undefined4 param_1)
+void ai_power_policy_5(undefined4 param_1)
 
 {
-  ai_76794(param_1,&g_ai_dash_meter_a,0x3f800000);
-  ai_76794(param_1,&g_ai_dash_meter_c,0x3f800000);
-  ai_76794(param_1,&g_ai_dash_meter_e,0x3f800000);
-  ai_76794(param_1,&g_ai_dash_meter_b,0x3f800000);
-  ai_76794(param_1,&g_ai_dash_meter_d,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_dash_meter_a,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_dash_meter_c,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_dash_meter_e,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_dash_meter_b,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_dash_meter_d,0x3f800000);
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Automatic power, readiness 60-69%: shields 80%, weapons 100%, impulse 70%, warp and secondary weapons 60%.
  *  @note DOS VA 0x764cd, 132 bytes. */
-void ai_764cd(undefined4 param_1)
+void ai_power_policy_6(undefined4 param_1)
 
 {
-  ai_76794(param_1,&g_ai_dash_meter_a,0x3f4ccccd);
-  ai_76794(param_1,&g_ai_dash_meter_c,0x3f333333);
-  ai_76794(param_1,&g_ai_dash_meter_e,0x3f19999a);
-  ai_76794(param_1,&g_ai_dash_meter_b,0x3f800000);
-  ai_76794(param_1,&g_ai_dash_meter_d,0x3f19999a);
+  ai_units_raise_power(param_1,&g_ai_dash_meter_a,0x3f4ccccd);
+  ai_units_raise_power(param_1,&g_ai_dash_meter_c,0x3f333333);
+  ai_units_raise_power(param_1,&g_ai_dash_meter_e,0x3f19999a);
+  ai_units_raise_power(param_1,&g_ai_dash_meter_b,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_dash_meter_d,0x3f19999a);
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Automatic power, readiness 70-79%: like policy 6 with full shields and the reserve units on.
  *  @note DOS VA 0x76551, 155 bytes. */
-void ai_76551(undefined4 param_1)
+void ai_power_policy_7(undefined4 param_1)
 
 {
-  ai_76794(param_1,&g_ai_dash_meter_a,0x3f800000);
-  ai_76794(param_1,&g_ai_dash_meter_c,0x3f4ccccd);
-  ai_76794(param_1,&g_ai_dash_meter_e,0x3f19999a);
-  ai_76794(param_1,&g_ai_dash_meter_b,0x3f800000);
-  ai_76794(param_1,&g_ai_dash_meter_d,0x3f333333);
-  ai_76794(param_1,&g_ai_dash_bar_a,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_dash_meter_a,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_dash_meter_c,0x3f4ccccd);
+  ai_units_raise_power(param_1,&g_ai_dash_meter_e,0x3f19999a);
+  ai_units_raise_power(param_1,&g_ai_dash_meter_b,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_dash_meter_d,0x3f333333);
+  ai_units_raise_power(param_1,&g_ai_dash_bar_a,0x3f800000);
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Automatic power, readiness 80-89%: nearly full power everywhere.
  *  @note DOS VA 0x765ec, 201 bytes. */
-void ai_765ec(undefined4 param_1)
+void ai_power_policy_8(undefined4 param_1)
 
 {
-  ai_76794(param_1,&g_ai_dash_meter_a,0x3f800000);
-  ai_76794(param_1,&g_ai_dash_meter_c,0x3f666666);
-  ai_76794(param_1,&g_ai_dash_meter_e,0x3f4ccccd);
-  ai_76794(param_1,&g_ai_dash_meter_b,0x3f800000);
-  ai_76794(param_1,&g_ai_dash_meter_d,0x3f666666);
-  ai_76794(param_1,&g_ai_dash_meter_f,0x3f4ccccd);
-  ai_76794(param_1,&g_ai_dash_bar_a,0x3f800000);
-  ai_76794(param_1,&g_ai_dash_bar_b,0x3f666666);
+  ai_units_raise_power(param_1,&g_ai_dash_meter_a,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_dash_meter_c,0x3f666666);
+  ai_units_raise_power(param_1,&g_ai_dash_meter_e,0x3f4ccccd);
+  ai_units_raise_power(param_1,&g_ai_dash_meter_b,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_dash_meter_d,0x3f666666);
+  ai_units_raise_power(param_1,&g_ai_dash_meter_f,0x3f4ccccd);
+  ai_units_raise_power(param_1,&g_ai_dash_bar_a,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_dash_bar_b,0x3f666666);
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Automatic power, readiness 90-99%: full power to every unit.
  *  @note DOS VA 0x766b5, 40 bytes. */
-void ai_766b5(undefined4 param_1)
+void ai_power_policy_9(undefined4 param_1)
 
 {
-  ai_76794(param_1,&g_ai_dash_text,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_dash_text,0x3f800000);
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Automatic power, readiness 100%: full power to every unit.
  *  @note DOS VA 0x766dd, 40 bytes. */
-void ai_766dd(undefined4 param_1)
+void ai_power_policy_10(undefined4 param_1)
 
 {
-  ai_76794(param_1,&g_ai_dash_text,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_dash_text,0x3f800000);
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Lowers the commanded power of the listed units by a fraction. The list holds unit indices and ends with 0x23.
  *  @note DOS VA 0x76705, 143 bytes. */
-void ai_76705(int base, int list, float f)
+void ai_units_reduce_power(int base, int list, float f)
 {
   int v;
   int u;
@@ -587,9 +588,9 @@ void ai_76705(int base, int list, float f)
   }
 }
 
-/** @brief (not yet identified)
+/** @brief Sets the commanded power of the listed units to a fraction of their maximum, never below the reserved level.
  *  @note DOS VA 0x76794, 147 bytes. */
-void ai_76794(int base, int list, float f)
+void ai_units_raise_power(int base, int list, float f)
 {
   int v;
   int u;
@@ -610,9 +611,9 @@ void ai_76794(int base, int list, float f)
   }
 }
 
-/** @brief (not yet identified)
+/** @brief Sets the commanded power of the listed units to their current power, never below the reserved level.
  *  @note DOS VA 0x76827, 144 bytes. */
-void ai_76827(int base, int list)
+void ai_units_hold_power(int base, int list)
 {
   int v;
   int u;
@@ -633,10 +634,10 @@ void ai_76827(int base, int list)
   }
 }
 
-/** @brief (not yet identified)
+/** @brief Picks which battle report fits: compares the hull values of the ship and its opponent (5 even, 6-10 ahead or behind).
  *  @note Mac TrekGame.ppc: 0x11ed28.
  *  @note DOS VA 0x768b7, 183 bytes. */
-undefined4 ai_768b7(int param_1)
+undefined4 ai_battle_report_number(int param_1)
 {
   int target;
   int own;
@@ -666,19 +667,19 @@ undefined4 ai_768b7(int param_1)
   return 6;
 }
 
-/** @brief (not yet identified)
+/** @brief Runs an object's use script, then handles any screen change it asked for.
  *  @note DOS VA 0x7696e, 63 bytes. */
-void ai_7696e(Object *object)
+void ai_use_object(Object *object)
 {
   if (object != 0) if (object->useEntries != 0) {
     object_perform_action(object,0,0,-1,-1,-1);
   }
-  ai_76ca6();
+  ai_handle_pending_screen();
 }
 
-/** @brief (not yet identified)
+/** @brief Runs the ship object's n-th script entry once, and handles any screen change it asked for.
  *  @note DOS VA 0x769ad, 317 bytes. */
-char ai_769ad(int ship,int number)
+char ai_run_ship_script(int ship,int number)
 {
   AiShipReport *report;
   int object;
@@ -719,16 +720,16 @@ char ai_769ad(int ship,int number)
         else {
           screen_run_entry_results(&event,script[1]);
         }
-        changed = ai_76ca6();
+        changed = ai_handle_pending_screen();
       }
     }
   }
   return changed;
 }
 
-/** @brief (not yet identified)
+/** @brief Repairs every unit of a ship and sets it to full power.
  *  @note DOS VA 0x76aea, 171 bytes. */
-void ai_76aea(int param_1)
+void ai_restore_ship_units(int param_1)
 
 {
   int local_20;
@@ -749,10 +750,10 @@ void ai_76aea(int param_1)
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Runs the scripts that a fighting ship owes: the first-damage one, then the one for the balance of the battle.
  *  @note Mac TrekGame.ppc: 0x11f000.
  *  @note DOS VA 0x76b95, 211 bytes. */
-void ai_76b95(int param_1)
+void ai_ship_reports(int param_1)
 
 {
   undefined1 local_28 [4];
@@ -772,20 +773,20 @@ void ai_76b95(int param_1)
     if (*(int * )(param_1 + 0x24) == 0) {
       if (0 < *(int * )(param_1 + 0x44) && *(int * )(param_1 + 0x44) < *(int * )(param_1 + 0x40)) {
         if (((*(signed char * )(*(int * )(*(int * )(param_1 + 0xcc) + 0x44) + 10) == (signed char)'\0'))) {
-          ai_7703a(local_28);
+          ai_run_damaged_script(local_28);
         }
       }
     }
-    ai_770b2(param_1,ai_768b7(param_1));
-    ai_76ca6();
+    ai_run_battle_script(param_1,ai_battle_report_number(param_1));
+    ai_handle_pending_screen();
   }
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Clears the pending hail, its target and the viewscreen argument.
  *  @note Mac TrekGame.ppc: 0x11f104.
  *  @note DOS VA 0x76c68, 62 bytes. */
-void ai_76c68(void)
+void ai_clear_hail(void)
 
 {
   (*(undefined2 *)((char *)&g_hail_info + 0)) = 0xffff;
@@ -796,14 +797,15 @@ void ai_76c68(void)
   return;
 }
 
-undefined1 ai_76ca6(void)
+/** @brief Acts on the screen or hail that a script asked for during a battle; returns 1 when the viewscreen was shown. */
+undefined1 ai_handle_pending_screen(void)
 {
   char changed = 0;
   int i;
 
   if (g_vmstate->screen == 0xfe) if (g_vmstate->world == 0 || g_vmstate->world == 0x5f) {
     g_flight_flag_d = 0;
-    anim_7865d();
+    anim_tactical_ai_disable();
     g_flight_flag_d = 1;
     INT(g_space_mode) = (int)g_vmstate->f_28 << 8 | 0xfe;
     g_reactor_warning_active = 1;
@@ -815,18 +817,18 @@ undefined1 ai_76ca6(void)
       bridge_viewscreen_session(1,g_hail_target_id);
       if (g_vmstate->screen == 0xfe) if (g_vmstate->world == 0 || g_vmstate->world == 0x5f) {
         g_flight_flag_d = 0;
-        anim_7865d();
+        anim_tactical_ai_disable();
         INT(g_space_mode) = (int)g_vmstate->f_28 << 8 | 0xfe;
         g_flight_flag_d = 1;
         g_reactor_warning_active = 1;
       }
     } while (HAIL_STATE == 7 && g_reactor_warning_active == 0);
-    ai_77265();
+    ai_restore_combat_screen();
     changed = 1;
     if (HAIL_STATE != 13) break;
   case 13:
     g_flight_flag_d = 0;
-    anim_7865d();
+    anim_tactical_ai_disable();
     *(short *)&g_hail_info = -1;
     *(char *)&g_hail_state = -1;
     *(short *)((char *)&g_hail_info + 2) = -1;
@@ -841,35 +843,35 @@ undefined1 ai_76ca6(void)
     sound_cue_play(0x5a,1);
     break;
   case 10:
-    ai_76c68();
+    ai_clear_hail();
     break;
   case 11:
     g_flight_flag_d = 0;
-    anim_7865d();
+    anim_tactical_ai_disable();
     g_flight_flag_d = 1;
     INT(g_viewscr_trigger_arg) = *(short *)&g_hail_info;
-    ai_76c68();
+    ai_clear_hail();
     break;
   case 12:
     g_flight_flag_d = 0;
-    anim_7865d();
+    anim_tactical_ai_disable();
     g_flight_flag_d = 1;
-    ai_76c68();
+    ai_clear_hail();
     break;
   case 14:
     break;
   case 15:
     g_flight_flag_d = 0;
-    anim_785e7();
+    anim_tactical_ai_enable();
     g_flight_flag_d = 1;
     g_ai_active = 1;
-    ai_76c68();
+    ai_clear_hail();
     break;
   case 16:
     g_flight_flag_d = 0;
-    anim_7865d();
+    anim_tactical_ai_disable();
     g_flight_flag_d = 1;
-    ai_76c68();
+    ai_clear_hail();
     for (i = 0; (uint)i < *(uint *)g_Combat_211380; i++) {
       if (*(int *)(((SpaceShipList *)g_Combat_211380)->ships[i] + 0x7c4) == 0) {
         *(int *)(((SpaceShipList *)g_Combat_211380)->ships[i] + 0x7c4) = INT(g_game_clock) + (3 - i) * 0x5af;
@@ -877,42 +879,42 @@ undefined1 ai_76ca6(void)
     }
     break;
   default:
-    ai_76c68();
+    ai_clear_hail();
     break;
   }
   return changed;
 }
 
-/** @brief (not yet identified)
+/** @brief Runs an object's destroyed script once.
  *  @note DOS VA 0x76fb9, 129 bytes. */
-void ai_76fb9(int event)
+void ai_run_destroyed_script(int event)
 {
   if (*(int *)(*(int *)(event + 4) + 0x44) != 0) if (*(int *)(*(int *)(*(int *)(event + 4) + 0x44) + 0x18) != 0)
       if ((((bool)(*(int *)(*(int *)(event + 4) + 5) & 0x40)) ? 1 : 0) == 0) {
     screen_run_entry_list(event,*(undefined4 *)(*(int *)(*(int *)(event + 4) + 0x44) + 0x18));
     *(byte *)(*(int *)(event + 4) + 5) |= 0x40;
     *(byte *)(*(int *)(event + 4) + 4) &= 0xdf;
-    ai_76ca6();
+    ai_handle_pending_screen();
   }
 }
 
-/** @brief (not yet identified)
+/** @brief Runs an object's first-damage script once.
  *  @note Mac TrekGame.ppc: 0x11f548.
  *  @note DOS VA 0x7703a, 120 bytes. */
-void ai_7703a(int event)
+void ai_run_damaged_script(int event)
 {
   if (*(int *)(*(int *)(*(int *)(event + 4) + 0x44) + 0x10) != 0) if ((((bool)(*(int *)(*(int *)(event + 4) + 4) & 0x80)) ? 1 : 0) == 0) {
     screen_run_entry_list(event,*(undefined4 *)(*(int *)(*(int *)(event + 4) + 0x44) + 0x10));
     *(byte *)(*(int *)(event + 4) + 4) |= 0x80;
     *(char *)(*(int *)(*(int *)(event + 4) + 0x44) + 10) = 1;
-    ai_76ca6();
+    ai_handle_pending_screen();
   }
 }
 
-/** @brief (not yet identified)
+/** @brief Runs the ship's n-th battle script once.
  *  @note Mac TrekGame.ppc: 0x11f5e8.
  *  @note DOS VA 0x770b2, 244 bytes. */
-void ai_770b2(int ship,int number)
+void ai_run_battle_script(int ship,int number)
 {
   AiShipReport *report;
   uint status = 0;
@@ -942,15 +944,15 @@ void ai_770b2(int ship,int number)
       else {
         screen_run_entry_results(&event,script[1]);
       }
-      ai_76ca6();
+      ai_handle_pending_screen();
     }
   }
 }
 
 #define DAT_001896a0 (*(int **)&DAT_001896a0)
-/** @brief (inferred [inf]) contains the string "Unknown room id.\\n"
+/** @brief Turns automatic control on or off for a screen: 7 tactical, 9 engineering.
  *  @note DOS VA 0x771a6, 191 bytes. */
-void ai_unknown_room_id(uint param_1,char param_2)
+void ai_set_delegate(uint param_1,char param_2)
 {
   switch (param_1) {
   case 9:
@@ -973,7 +975,8 @@ void ai_unknown_room_id(uint param_1,char param_2)
 }
 #undef DAT_001896a0
 
-void ai_77265(void)
+/** @brief Redraws the tactical or engineering screen after a viewscreen session. */
+void ai_restore_combat_screen(void)
 
 {
   sounds_set_master_volume(0x7fff);
@@ -984,9 +987,9 @@ void ai_77265(void)
   else if (g_ui_mode == 7) {
     cpputils_show_picture("spc00a.pic",0x21);
     cpputils_fill_rect(g_menu_rect_x0,g_menu_rect_y0,g_menu_rect_x1 + -1,g_menu_rect_y1 + -1,0);
-    awayteam_update_span_bounds(g_menu_rect_x0,g_menu_rect_y0,g_menu_rect_x1 + -1,g_menu_rect_y1 + -1);
+    screen_mark_dirty(g_menu_rect_x0,g_menu_rect_y0,g_menu_rect_x1 + -1,g_menu_rect_y1 + -1);
   }
-  awayteam_update_span_bounds(0,0,0x27f,0x1df);
+  screen_mark_dirty(0,0,0x27f,0x1df);
   g_flight_flag_c = 1;
   return;
 }
@@ -1034,11 +1037,11 @@ extern const float combat_retreat_range;  /* DOS 0xf8f3d */
 extern const float combat_pursuit_range;  /* DOS 0xf8f8b */
 extern const float combat_maneuver_range;  /* DOS 0xf8f8f */
 
-int runtime_b80bc(float y, float x);
-float runtime_b81ec(float *position, float *target);
-float runtime_b8228(float *vector);
-void ai_77ee9(int ship_address, int distance);
-undefined1 texture_8ac6f(int ship_address);
+int angle_atan2(float y, float x);
+float vec_distance(float *position, float *target);
+float vec_length(float *vector);
+void ai_aim_beside_target(int ship_address, int distance);
+undefined1 texture_ship_is_cloaked(int ship_address);
 
 /** Reassess combat targets, aim, advise the player, and schedule tactics updates.
  *  @note DOS VA 0x77324, 2955 bytes. */
@@ -1074,7 +1077,7 @@ void ai_update_combat_tactics(int ship_address)
           if (candidate != ((CombatAiShip *)ship_address)->target) {
             if (candidate != ship_address) {
               if (!(((CombatAiShip *)candidate)->status & 0x08000000 ? 1 : 0)) {
-                if (!texture_8ac6f(candidate)) {
+                if (!texture_ship_is_cloaked(candidate)) {
                   if (((CombatAiShip *)candidate)->strength - ((CombatAiShip *)((CombatAiShip *)ship_address)->target)->strength > 0x28) {
                     ((CombatAiShip *)ship_address)->target = candidate;
                     break;
@@ -1088,7 +1091,7 @@ void ai_update_combat_tactics(int ship_address)
           anim_select_target(ship_address);
         }
         if (((CombatAiShip *)ship_address)->target != 0) {
-          camera_91368(((CombatAiShip *)ship_address)->target);
+          camera_bind_scanner_ship(((CombatAiShip *)ship_address)->target);
         }
       }
       target = ((CombatAiShip *)ship_address)->target;
@@ -1098,22 +1101,22 @@ void ai_update_combat_tactics(int ship_address)
         }
       }
       /* Compute the target range before handling aim and advice. */
-      distance = runtime_b81ec(((CombatAiShip *)ship_address)->position,((CombatAiShip *)target)->position);
+      distance = vec_distance(((CombatAiShip *)ship_address)->position,((CombatAiShip *)target)->position);
       if ((((CombatAiShip *)ship_address)->advice_tick < (int)g_game_clock) && !target_unavailable) {
         ((CombatAiShip *)ship_address)->advice_tick = g_game_clock + 0x5af;
         if (distance < combat_advice_range) {
           if (!player_ship) {
             if (g_difficulty == 0) {
               if (util_random_below(3) == 1) {
-                weapons_engaging_auto_defenses(ship_address);
+                weapons_fire_phasers(ship_address);
               }
             }
             else {
-              weapons_engaging_auto_defenses(ship_address);
+              weapons_fire_phasers(ship_address);
             }
           }
           else {
-            weapons_engaging_auto_defenses(ship_address);
+            weapons_fire_phasers(ship_address);
           }
         }
         int yaw_or_spread;
@@ -1134,17 +1137,17 @@ void ai_update_combat_tactics(int ship_address)
         lateral[0] = delta[2];
         lateral[1] = 0.0;
         lateral[2] = -delta[0];
-        runtime_b83b8(((int *)position)[9],((int *)position)[10], ((int *)position)[11],rotation);
-        runtime_b84b8(&transformed_delta[0],&delta[0],rotation);
-        runtime_b84b8(transformed_lateral,&lateral[0],rotation);
+        euler_to_matrix_zxy(((int *)position)[9],((int *)position)[10], ((int *)position)[11],rotation);
+        vec_mul_matrix(&transformed_delta[0],&delta[0],rotation);
+        vec_mul_matrix(transformed_lateral,&lateral[0],rotation);
         delta[0] = transformed_delta[0];
         delta[2] = transformed_delta[2];
         delta[1] = 0.0;
-        yaw_or_spread = runtime_b80bc(transformed_delta[0],transformed_delta[2]);
-        pitch = runtime_b80bc(-transformed_delta[1],runtime_b8228(&delta[0]));
-        runtime_b83b8(yaw_or_spread,pitch,0,rotation);
-        runtime_b84b8(&lateral[0],transformed_lateral,rotation);
-        bank = runtime_b80bc(lateral[1],lateral[0]);
+        yaw_or_spread = angle_atan2(transformed_delta[0],transformed_delta[2]);
+        pitch = angle_atan2(-transformed_delta[1],vec_length(&delta[0]));
+        euler_to_matrix_zxy(yaw_or_spread,pitch,0,rotation);
+        vec_mul_matrix(&lateral[0],transformed_lateral,rotation);
+        bank = angle_atan2(lateral[1],lateral[0]);
         aim_aligned = '\0';
         if (yaw_or_spread > 0x1e00 && yaw_or_spread < 0x2200) {
           if (pitch < 0x200 || pitch > 0x3e00) {
@@ -1165,15 +1168,15 @@ void ai_update_combat_tactics(int ship_address)
           if (!player_ship) {
             if (g_difficulty == 0) {
               if (util_random_below(3) == 1) {
-                weapons_target_cloaked_no(ship_address,1,yaw_or_spread);
+                weapons_fire_torpedo(ship_address,1,yaw_or_spread);
               }
             }
             else {
-              weapons_target_cloaked_no(ship_address,1,yaw_or_spread);
+              weapons_fire_torpedo(ship_address,1,yaw_or_spread);
             }
           }
           else {
-            weapons_target_cloaked_no(ship_address,1,yaw_or_spread);
+            weapons_fire_torpedo(ship_address,1,yaw_or_spread);
           }
           if (player_ship) {
             undefined4 *spread_label;
@@ -1203,7 +1206,7 @@ void ai_update_combat_tactics(int ship_address)
               panel_button_draw(spread_control);
               spread_label = *(undefined4 **)(*(int *)(g_space_env_ptr + 0x28) + 0x9f8);
               cpputils_fill_rect(*spread_label,spread_label[1],spread_label[2],spread_label[3],0);
-              runtime_b0b03(spread_label[4],"%-2d",yaw_or_spread * 5);
+              crt_sprintf(spread_label[4],"%-2d",yaw_or_spread * 5);
               mono_print("spread: %d\n",yaw_or_spread * 5);
               label_draw(spread_label);
             }
@@ -1211,16 +1214,16 @@ void ai_update_combat_tactics(int ship_address)
         }
       }
       if (((distance > combat_ai_release_range) && (g_ai_active != 0))) {
-        anim_7865d();
+        anim_tactical_ai_disable();
       }
       else if (distance < combat_ai_engage_range && !target_unavailable) {
         if (g_ai_active == 0) {
-          anim_785e7();
+          anim_tactical_ai_enable();
         }
       }
       else {
         ((CombatAiShip *)ship_address)->tactics_resume_tick = g_game_clock + 0x16bc;
-        if ((!(texture_8ac6f(target))) && !target_unavailable) {
+        if ((!(texture_ship_is_cloaked(target))) && !target_unavailable) {
           ((CombatAiShip *)ship_address)->pursuit_position[0] = ((CombatAiShip *)target)->position[0];
           ((CombatAiShip *)ship_address)->pursuit_position[1] = ((CombatAiShip *)target)->position[1];
           ((CombatAiShip *)ship_address)->pursuit_position[2] = ((CombatAiShip *)target)->position[2];
@@ -1231,9 +1234,9 @@ void ai_update_combat_tactics(int ship_address)
       if (((CombatAiShip *)ship_address)->assessment_tick < (int)g_game_clock) {
         ((CombatAiShip *)ship_address)->assessment_tick = g_game_clock + 0x5af;
         if (((CombatAiShip *)target)->strength > ((CombatAiShip *)ship_address)->strength * 3 && ((CombatAiShip *)ship_address)->strength <= 0x28) {
-          if (runtime_b81ec(((CombatAiShip *)ship_address)->position,((CombatAiShip *)target)->position) < combat_retreat_range) {
+          if (vec_distance(((CombatAiShip *)ship_address)->position,((CombatAiShip *)target)->position) < combat_retreat_range) {
           if (((!!(player_ship)) && !target_unavailable)) {
-            ai_77eaf(ship_address);
+            ai_warp_out_if_target_alive(ship_address);
           }
           else {
             mono_print("Get me outa here.\n");
@@ -1245,11 +1248,11 @@ void ai_update_combat_tactics(int ship_address)
         if (((CombatAiShip *)target)->retreat_tick != 0) {
           ((CombatAiShip *)ship_address)->tactics_resume_tick = g_game_clock + 0xb5e;
           if (!target_unavailable && (0x5af < ((CombatAiShip *)target)->retreat_tick - (int)g_game_clock)) {
-            anim_7831d(ship_address);
-            weapons_target_cloaked_no(ship_address,1,0x38e);
+            anim_sudden_impact(ship_address);
+            weapons_fire_torpedo(ship_address,1,0x38e);
           }
           else if (player_ship) {
-            ai_77eaf(ship_address);
+            ai_warp_out_if_target_alive(ship_address);
           }
           else {
             mono_print("Get me outa here.\n");
@@ -1257,12 +1260,12 @@ void ai_update_combat_tactics(int ship_address)
         }
         else if (((((CombatAiShip *)ship_address)->status & 0x00100000 ? 1 : 0) && !target_unavailable)) {
           mono_print("%s is gonna be nuked.\n",ship_address);
-          anim_78137(ship_address);
+          anim_face_strongest_shield(ship_address);
           ((CombatAiShip *)ship_address)->tactics_resume_tick = g_game_clock + 0xb5e;
         }
         else if (((((CombatAiShip *)target)->status & 0x00100000 ? 1 : 0) && !target_unavailable)) {
           mono_print("%s is lame.\n",target);
-          anim_7831d(ship_address);
+          anim_sudden_impact(ship_address);
           ((CombatAiShip *)ship_address)->tactics_resume_tick = g_game_clock + 0xb5e;
         }
         else {
@@ -1278,12 +1281,12 @@ void ai_update_combat_tactics(int ship_address)
           }
           else if (player_ship) {
             if (((CombatAiShip *)ship_address)->tactics_buffer && g_menu_dirty) {
-              tactics_7d55e(((CombatAiShip *)*(int *)&g_Combat_211380->field_0xc)->tactics_buffer);
+              tactics_delegate(((CombatAiShip *)*(int *)&g_Combat_211380->field_0xc)->tactics_buffer);
             }
           }
           if (distance > combat_pursuit_range) {
             ((CombatAiShip *)ship_address)->tactics_resume_tick = g_game_clock + 0xb5e;
-            if ((!(texture_8ac6f(target))) && !target_unavailable) {
+            if ((!(texture_ship_is_cloaked(target))) && !target_unavailable) {
               ((CombatAiShip *)ship_address)->pursuit_position[0] = ((CombatAiShip *)target)->position[0];
               ((CombatAiShip *)ship_address)->pursuit_position[1] = ((CombatAiShip *)target)->position[1];
               ((CombatAiShip *)ship_address)->pursuit_position[2] = ((CombatAiShip *)target)->position[2];
@@ -1294,7 +1297,7 @@ void ai_update_combat_tactics(int ship_address)
           }
           if ((distance > combat_maneuver_range) && !target_unavailable) {
             ((CombatAiShip *)ship_address)->desired_speed = 500.0f;
-            ai_77ee9(ship_address,(int)distance);
+            ai_aim_beside_target(ship_address,(int)distance);
                 return;
           }
         }
@@ -1314,9 +1317,9 @@ void ai_update_combat_tactics(int ship_address)
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Takes the ship out of the battle at warp while its target still exists.
  *  @note DOS VA 0x77eaf, 58 bytes. */
-void ai_77eaf(int param_1)
+void ai_warp_out_if_target_alive(int param_1)
 
 {
   if ((*(int *)(param_1 + 0x548) != 0) && (*(int *)(*(int *)(param_1 + 0x548) + 0x24) == 0)) {
@@ -1325,9 +1328,9 @@ void ai_77eaf(int param_1)
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Gives the ship a destination beside its target, on the side of the target's weakest shield.
  *  @note DOS VA 0x77ee9, 349 bytes. */
-void ai_77ee9(int ship, int amount)
+void ai_aim_beside_target(int ship, int amount)
 {
   float out[3];
   char mat[48];
@@ -1340,8 +1343,8 @@ void ai_77ee9(int ship, int amount)
   if (t == 0 || *(int *)(t + 0x24) != 0 || ((*(int *)(t + 0x28) & 0x80) ? 1 : 0)) return;
   {
     {
-      if (!texture_8ac6f(t)) {
-        bits = anim_78046(*(int *)(t + 0x564));
+      if (!texture_ship_is_cloaked(t)) {
+        bits = anim_weakest_shield(*(int *)(t + 0x564));
         if (bits & 1) {
           v[0] = (float)amount;
         }
@@ -1363,8 +1366,8 @@ void ai_77ee9(int ship, int amount)
           n = -amount;
           v[2] = (float)n;
         }
-        runtime_b82c0(*(int *)(t + 0x150), *(int *)(t + 0x154), *(int *)(t + 0x158), mat);
-        runtime_b84b8(out, v, mat);
+        euler_to_matrix(*(int *)(t + 0x150), *(int *)(t + 0x154), *(int *)(t + 0x158), mat);
+        vec_mul_matrix(out, v, mat);
         *(float *)(ship + 0x1b8) = *(float *)(t + 0x12c) + out[0];
         *(float *)(ship + 0x1bc) = *(float *)(t + 0x130) + out[2];
         *(float *)(ship + 0x1c0) = *(float *)(t + 0x134) - out[1];

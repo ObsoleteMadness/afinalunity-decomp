@@ -4,7 +4,7 @@
  *  The DOS build prints trace lines to the mono debug monitor with `mono_print` (0x27eac, "Diff added.\n" and the like).  The Mac build
  *  compiles the same call sites to a stub that takes no arguments (TrekGame.ppc 0x96d7d), so traces are a build-time platform
  *  choice, not game logic.  `trace` is that platform call: DOS maps it to `mono_print`, other targets drop it.
- *  [dec] seen in object_diff_chain_add: DOS `mono_print("Diff added.\n")` is `menu_96d7d()` on Mac. */
+ *  [dec] seen in object_diff_chain_add: DOS `mono_print("Diff added.\n")` is `menu_find_heading_by_id()` on Mac. */
 #ifndef TREK_TRACE_H
 #define TREK_TRACE_H
 #if defined(PLATFORM_DOS)

@@ -1472,7 +1472,7 @@ public:
     unsigned char field_0x5;
     unsigned char field_0x6;
     unsigned char field_0x7;
-    static int FUN_0005f262(...);  // 0x5f262
+    static int univrtns_free_lines(...);  // 0x5f262
 };
 
 /** @brief Allocator tag: EngEnv. sizeof = 0xcc. Globals: [] */
@@ -1766,7 +1766,7 @@ public:
     unsigned char field_0x51;
     unsigned char field_0x52;
     unsigned char field_0x53;
-    static int FUN_0002ec73(...);  // 0x2ec73
+    static int mono_field_bind(...);  // 0x2ec73
 };
 
 /** @brief Allocator tag: fract. sizeof = 0xf0. Globals: [] */
@@ -2852,46 +2852,46 @@ public:
     unsigned char field_0x352;
     unsigned char field_0x353;
     int field728_0x354;  // +0x354
-    static int FUN_000167ea(...);  // 0x167ea
-    static int FUN_00016824(...);  // 0x16824
-    static int FUN_00016a48(...);  // 0x16a48
-    static int FUN_00016aa8(...);  // 0x16aa8
-    static int FUN_00016cd8(...);  // 0x16cd8
-    static int FUN_00016cec(...);  // 0x16cec
+    static int string_to_upper(...);  // 0x167ea
+    static int string_fit_width(...);  // 0x16824
+    static int FvfMovie_destructor(...);  // 0x16a48
+    static int fvf_open_file(...);  // 0x16aa8
+    static int fvf_close_file(...);  // 0x16cd8
+    static int fvf_read_ahead(...);  // 0x16cec
     static int resmgr_free(...);  // 0x21655
     static int sound_free_sample(...);  // 0x221b8
-    static int FUN_0002232c(...);  // 0x2232c
-    static int FUN_00022e70(...);  // 0x22e70
-    static int FUN_0002322c(...);  // 0x2322c
+    static int sound_name(...);  // 0x2232c
+    static int sounds_fill_playback_buffer(...);  // 0x22e70
+    static int sounds_start_stream(...);  // 0x2322c
     static int util_free(...);  // 0x279d0
-    static int FUN_0002b1e3(...);  // 0x2b1e3
+    static int lists_free_node(...);  // 0x2b1e3
     static int lists_push_front(...);  // 0x2b4c5
     static int lists_append(...);  // 0x2b4fa
     static int lists_free(...);  // 0x2b5fd
     static int lists_nth(...);  // 0x2b68e
-    static int FUN_0002b6da(...);  // 0x2b6da
+    static int lists_count(...);  // 0x2b6da
     static int lists_remove(...);  // 0x2b76f
     static int lists_find_node(...);  // 0x2b80e
-    static int FUN_0002b8a7(...);  // 0x2b8a7
-    static int FUN_00033cdc(...);  // 0x33cdc
-    static int FUN_00033d30(...);  // 0x33d30
-    static int FUN_000359be(...);  // 0x359be
-    static int awayteam_dpmi_int31(...);  // 0x35a03
-    static int FUN_00042e10(...);  // 0x42e10
-    static int FUN_00042e30(...);  // 0x42e30
-    static int FUN_00055723(...);  // 0x55723
-    static int FUN_000559c8(...);  // 0x559c8
-    static int FUN_00055ace(...);  // 0x55ace
-    static int FUN_00055b4f(...);  // 0x55b4f
-    static int FUN_00055bf5(...);  // 0x55bf5
-    static int FUN_00056011(...);  // 0x56011
-    static int FUN_000567b9(...);  // 0x567b9
-    static int FUN_00057381(...);  // 0x57381
-    static int FUN_00057574(...);  // 0x57574
-    static int FUN_000575b9(...);  // 0x575b9
-    static int FUN_00069673(...);  // 0x69673
-    static int FUN_0006e572(...);  // 0x6e572
-    static int FUN_00074897(...);  // 0x74897
+    static int lists_copy_node(...);  // 0x2b8a7
+    static int image_to_masked_words(...);  // 0x33cdc
+    static int text_pixel_width(...);  // 0x33d30
+    static int lock_data_region(...);  // 0x359be
+    static int unlock_data_region(...);  // 0x35a03
+    static int screen_point_get_y(...);  // 0x42e10
+    static int screen_point_get_x(...);  // 0x42e30
+    static int computer_run(...);  // 0x55723
+    static int computer_load_bitmaps(...);  // 0x559c8
+    static int computer_free_bitmaps(...);  // 0x55ace
+    static int computer_load_database(...);  // 0x55b4f
+    static int computer_free_database(...);  // 0x55bf5
+    static int computer_reset_list(...);  // 0x56011
+    static int computer_draw_entry(...);  // 0x567b9
+    static int computer_link_database(...);  // 0x57381
+    static int computer_load_sounds(...);  // 0x57574
+    static int computer_free_sounds(...);  // 0x575b9
+    static int transprm_free_previews(...);  // 0x69673
+    static int damage_unit_concussion(...);  // 0x6e572
+    static int units_pick_random_target(...);  // 0x74897
     static int result_reaction_beam(...);  // 0xa5415
     static int object_unload(...);  // 0xa8ae4
     static int object_first_crew(...);  // 0xab0f9
@@ -3210,11 +3210,11 @@ public:
     unsigned char field_0x105;
     unsigned char field_0x106;
     unsigned char field_0x107;
-    static int FUN_00037607(...);  // 0x37607
-    static int FUN_00037778(...);  // 0x37778
-    static int FUN_000378c4(...);  // 0x378c4
-    static int FUN_0003c405(...);  // 0x3c405
-    static int FUN_00096723(...);  // 0x96723
+    static int awayteam_object_at(...);  // 0x37607
+    static int awayteam_pick_object(...);  // 0x37778
+    static int awayteam_describe_use(...);  // 0x378c4
+    static int awayteam_walk_to(...);  // 0x3c405
+    static int geoload_tactics_file(...);  // 0x96723
     static int result_alter_get_object(...);  // 0xa5193
     static int result_alter_drop_object(...);  // 0xa5235
     static int result_alter_activate(...);  // 0xa5546
@@ -5069,14 +5069,14 @@ public:
     unsigned char field_0xf5;
     unsigned char field_0xf6;
     unsigned char field_0xf7;
-    static int FUN_00070220(...);  // 0x70220
-    static int FUN_00070430(...);  // 0x70430
-    static int FUN_00070a3c(...);  // 0x70a3c
-    static int FUN_00070a96(...);  // 0x70a96
-    static int FUN_00071750(...);  // 0x71750
-    static int FUN_00071968(...);  // 0x71968
-    static int FUN_00071eb4(...);  // 0x71eb4
-    static int FUN_00076240(...);  // 0x76240
+    static int gl_link_unit_gauges(...);  // 0x70220
+    static int gl_ship_unlink_gauges(...);  // 0x70430
+    static int gl_ship_free(...);  // 0x70a3c
+    static int gl_build_zone_lists(...);  // 0x70a96
+    static int gl_free_zone_lists(...);  // 0x71750
+    static int gl_reset_timers(...);  // 0x71968
+    static int gl_init_power_block(...);  // 0x71eb4
+    static int ai_hold_current_power(...);  // 0x76240
 };
 
 /** @brief Allocator tag: screenR. sizeof = 0x48. Globals: [] */
@@ -5635,7 +5635,7 @@ public:
     unsigned char field_0x85;
     unsigned char field_0x86;
     unsigned char field_0x87;
-    static int FUN_00078830(...);  // 0x78830
+    static int anim_parse_frames(...);  // 0x78830
 };
 
 /** @brief Allocator tag: triggerR. sizeof = 0x1c. Globals: [] */
@@ -6780,29 +6780,29 @@ public:
     unsigned char field_0x52;
     unsigned char field_0x53;
     Menu *field42_0x54;  // +0x54
-    static int FUN_0002cac9(...);  // 0x2cac9
-    static int FUN_0002cb56(...);  // 0x2cb56
-    static int FUN_0002cbdf(...);  // 0x2cbdf
-    static int FUN_0002cc33(...);  // 0x2cc33
-    static int FUN_0002cce5(...);  // 0x2cce5
-    static int FUN_0002cd0e(...);  // 0x2cd0e
-    static int FUN_0002cd5d(...);  // 0x2cd5d
-    static int FUN_0002d289(...);  // 0x2d289
-    static int FUN_0002d5c5(...);  // 0x2d5c5
-    static int FUN_0002d61c(...);  // 0x2d61c
-    static int FUN_0002d752(...);  // 0x2d752
-    static int FUN_0002d9ab(...);  // 0x2d9ab
-    static int FUN_0002daab(...);  // 0x2daab
-    static int FUN_0002e292(...);  // 0x2e292
-    static int FUN_0002e583(...);  // 0x2e583
-    static int FUN_0002e7cf(...);  // 0x2e7cf
-    static int FUN_0002eaac(...);  // 0x2eaac
-    static int FUN_0002eafb(...);  // 0x2eafb
-    static int FUN_0002eb41(...);  // 0x2eb41
-    static int FUN_0002ecbb(...);  // 0x2ecbb
-    static int FUN_0002f64c(...);  // 0x2f64c
-    static int FUN_0002f836(...);  // 0x2f836
-    static int FUN_0002fa69(...);  // 0x2fa69
+    static int mono_window_close(...);  // 0x2cac9
+    static int mono_window_free(...);  // 0x2cb56
+    static int mono_window_draw(...);  // 0x2cbdf
+    static int mono_window_to_front(...);  // 0x2cc33
+    static int mono_window_minimize(...);  // 0x2cce5
+    static int mono_window_restore(...);  // 0x2cd0e
+    static int mono_window_draw_framed(...);  // 0x2cd5d
+    static int mono_window_visible_rect(...);  // 0x2d289
+    static int mono_window_to_back(...);  // 0x2d5c5
+    static int mono_window_store_values(...);  // 0x2d61c
+    static int mono_window_read_values(...);  // 0x2d752
+    static int mono_window_resize(...);  // 0x2d9ab
+    static int mono_window_drag(...);  // 0x2daab
+    static int mono_dialog_draw(...);  // 0x2e292
+    static int mono_field_draw(...);  // 0x2e583
+    static int mono_fields_draw(...);  // 0x2e7cf
+    static int mono_field_highlight(...);  // 0x2eaac
+    static int mono_field_edit(...);  // 0x2eafb
+    static int mono_text_window_draw(...);  // 0x2eb41
+    static int mono_field_at_pointer(...);  // 0x2ecbb
+    static int mono_window_scroll_drag(...);  // 0x2f64c
+    static int mono_window_update_scroll(...);  // 0x2f836
+    static int mono_window_draw_scrollbars(...);  // 0x2fa69
 };
 
 /** @brief Allocator tag: WorldObj. sizeof = 0xec. Globals: [002115b8] */

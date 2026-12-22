@@ -110,34 +110,34 @@ Made exact (byte-identical after normalisation):
   builder per item kind fixed 19 functions. `sound_is_playing` must return `char` (a `bool` prototype adds a store).
 - `lists_remove` 0x2b76f (two-return form, `prev` declared before `node`), `lists_sort` 0x2b8eb (the swap
   temporaries are block-scoped inside the `if`, which puts the return temp above them).
-- `damage_6eca1` 0x6eca1, `damage_6f8d1` 0x6f8d1, `astromap_521aa`, `astromap_51b4d`, `astromap_51caa`
+- `damage_leak_chance` 0x6eca1, `damage_shield_power_percent` 0x6f8d1, `astromap_ship_record_init`, `astromap_copy_point_a`, `astromap_copy_point_b`
   (6-byte `#pragma pack(1)` records copied member-wise give `movsd; movsw`), `mono_window_store_values` (a `switch` with the
-  cases in code order 7, 3-4, 0, 5, 8; `atof` declared `double`), `win mono_menubar_click`, `anim_79fb9`
-  (typed `recs[i + 0x23]`), `universe_5da4a` (returns `char`, one block-scoped bool per branch),
-  `ai_unknown_room_id` (a `switch` with case 9 before case 7), `util_28a66/28aef/28b78`.
+  cases in code order 7, 3-4, 0, 5, 8; `atof` declared `double`), `win mono_menubar_click`, `anim_alert_box_clicked`
+  (typed `recs[i + 0x23]`), `universe_random_chance` (returns `char`, one block-scoped bool per branch),
+  `ai_set_delegate` (a `switch` with case 9 before case 7), `util_gauge_drag_percent/28aef/28b78`.
 
-Later in the pass, also exact: `lists_concat`, `damage_6f99f`, `damage_6f1f1`, `ai_76705/76794/76827`,
-`units_74194/74283` (typed `UnitRec74` array; declaration order found by experiment), `units_73f02`
+Later in the pass, also exact: `lists_concat`, `damage_reactor_power_percent`, `damage_unit_power_percent`, `ai_units_reduce_power/76794/76827`,
+`units_command_power_by_type/74283` (typed `UnitRec74` array; declaration order found by experiment), `units_update_reactor`
 (nested `if`s instead of `&&` on the clock/level tests, `step` declared after `gauge`).
 
 Tried two rounds and moved on: `lists_free_node` (307 vs 309, the `do/while` trampoline), `computer_entry_ptr` (53 vs 55),
 `adminmnu_key` (437 vs 455, compare tree), `cpputils_set_palette` (register scheduling).
 
 Near misses left, with the reason (each had two or more rounds):
-- `units_74653`, `units_74703` (now ~99%), `awaycurs_3f511` (678 vs 676 bytes), `ai_77ee9` (351 vs 349):
+- `units_update_power_gauge`, `units_update_request_gauge` (now ~99%), `awaycurs_find_region_at` (678 vs 676 bytes), `ai_aim_beside_target` (351 vs 349):
   the only difference is `-x` stored through a temp. The original negates in a register (`mov eax,x; neg eax;
   mov [t],eax`); Watcom 10.0a emits `mov [t],eax; neg [t]` for `-x`, `0 - x`, `~x + 1`, and a block-scoped copy.
   `x * -1` emits `imul`. No source spelling found.
-- `ai_77ee9` also: the original tests `b == 0` then `!texture_8ac6f()` with a `je/jmp` trampoline that
+- `ai_aim_beside_target` also: the original tests `b == 0` then `!texture_ship_is_cloaked()` with a `je/jmp` trampoline that
   neither `&&` nor nested ifs reproduced.
 - `adminmnu_key` (437 vs 455): the key filter's compare tree (`jb/jbe` pairs on 0x7c..0x7e) is not what a
   `switch` with the nine reject cases gives. Probably an `if` chain on a byte copy; not found.
 - `cpputils_set_palette`, `cpputils_show_picture` (optimised `-oneatx` code): register choice and the order of the two
   `count * 3` products differ; four variants each, no match.
 - Signed vs unsigned (the recurring cause): Watcom `char` is unsigned. A `movsx` load in the original means
-  `signed char` (`screenio_undefined_item_type` flag bytes, `awaycurs_3f511` region flags, the `adminmnu_key`
+  `signed char` (`screenio_undefined_item_type` flag bytes, `awaycurs_find_region_at` region flags, the `adminmnu_key`
   key buffer); a plain `cmp byte ptr [x], k` needs `x == (char)k`; a `jb/jbe` pair means an unsigned
-  switch/parameter (`damage_6eca1`, `ai_unknown_room_id`); `jl/jg` after a `movzx`-free load means `int`.
+  switch/parameter (`damage_leak_chance`, `ai_set_delegate`); `jl/jg` after a `movzx`-free load means `int`.
 
 ## Highest-drift routines
 
@@ -444,7 +444,7 @@ tags. The catalog count still includes this entry while the surrounding split fu
 
 A targeted `semantic_check.py` run on `viewscr_near.cpp`, `viewscr_exact.cpp`, `sensor.cpp` and `audio_near.cpp` flagged
 seven of 26 checked functions. Four had fully resolved symbols in the comparison: `bridge_viewscreen_session` and
-`audio_75451` differed in globals, `sound_cue_queue` differed in reference counts, and `audio_75719` differed in call order
+`audio_channels_advance` differed in globals, `sound_cue_queue` differed in reference counts, and `audio_channel_find_free` differed in call order
 and reference counts. The flags describe the static fingerprints. They need runtime evidence to establish a behavior difference.
 
 The hand-merged [energize.cpp](bridge/energize.cpp) scores 35.1% for the transporter effect at DOS 0x62be4.
@@ -512,7 +512,7 @@ Tenth pass, 2026-12-14: astro at 73 of 86 byte-identical, size-weighted similari
   `(long)a + 0x3c > (long)g_game_clock` is signed (`jle`). An `unsigned n` index into a table of 8-byte entries gives
   `add eax,eax; shl eax,2`; an `int` folds it to `shl 3`. `switch ((unsigned long)x)` gives `jb`/`jbe` compare chains.
 - **An original bug kept.** `astro_plot_course` passes `&station` (the address of its own local) to
-  `universe_current_status_this`, which takes an `AstroStation *` [asm 0x44e57].
+  `universe_describe_station`, which takes an `AstroStation *` [asm 0x44e57].
 - **Remaining gaps.** `astro_plot_course` (0.968): two slots swapped (-4/-8) and an esi/edx choice in the `origin_space`
   copy. `astro_draw_distance_line` (0.89): slot ties among its `ScreenPoint`s and their constructor temps.
   `astro_selection_to_cursor` (0.995): jump-table padding only. `astro_engage`, `astro_build_space_boxes`, `astro_idle_tick`
@@ -576,7 +576,7 @@ Progress, seventh pass on 2026-12-14: the diff module (0xabd08–0xafc61) and li
   (`object_diff_alloc`), `Object::apply_diffs`/`record_diffs`, the chain read/write, the counter save/restore and the chain add/remove
   moved there from object.cpp, and `diff_load` was rewritten against its disassembly.  Two functions nothing calls were added for the
   layout: `diff_screen_move_direction` (0xad13a) and `diff_run_triggers` (0xafbf4).  A static `free_queue` wrapper that the
-  original does not have was removed (it passes `sprite_free` straight to `lists_free`).
+  original does not have was removed (it passes `mem_free` straight to `lists_free`).
 - **Link order matters.** A jump table's alignment is relative to the start of the object file, so the functions must come in the
   original's address order, with no extra and no missing functions before the switch.  diff.cpp and object.cpp are now in address
   order (declarations first, then a forward-declaration block, then the functions).  `diff_random` needed an `unsigned short` return.
@@ -594,7 +594,7 @@ Progress, sixth pass on 2026-12-14: the object module (0xa7748–0xabd08).
   - `object_perform_action` (0.997): one instruction.  The original negates in a register before it stores the TALK walk offset
     (`neg eax; mov [t],eax`); this compiler stores and then negates the slot (`neg dword [t]`) for every spelling tried (`-w`, `0 - w`,
     casts on the arm or the whole conditional, an `if`/`else` into a variable).  `w * -1` gives the right order but `imul`.
-    The same single instruction is all that separates `space_tactic_when_speed` (0x809d1) and `space_tactic_when_orientation`
+    The same single instruction is all that separates `tactics_when_speed` (0x809d1) and `tactics_when_orientation`
     (0x80700, both 0.991) from the original: `switch (s > 0 ? s : -s)`.  Retested 2026-12-20 with 10.0a and 9.5, `-d1`/`-d2`/`-d3`,
     `-3s`/`-5s`, `abs`/`labs`, `0 - s`, an unsigned arm: all store, then `neg dword [t]`.
   - `object_queue_op` (0.998): byte-identical code; its switch jump table sits one byte later because `object_perform_action`, just
@@ -627,7 +627,7 @@ Progress, fourth pass on 2026-12-14: 74.8% → 75.3%; 695 functions byte-identic
 Progress, third pass on 2026-12-14: 73.8% → 74.8%; 671 functions byte-identical.
 - **newobj/loader.cpp** was rewritten against its disassembly: 21 of 24 functions byte-identical (the module was 0.38).  The packed file
   records (`RecordHeader`, `ConditionRecord`, `AlterRecord` … `ObjectRecord`) are now real structs.  The list comparator 0x9e294 (formerly
-  `converse_9e294`) is the module's first function, `loader_compare_results`.  The three that differed (all fixed in the eighth pass:
+  `loader_compare_results`) is the module's first function, `loader_compare_results`.  The three that differed (all fixed in the eighth pass:
   `while (n--)`, `(bool)isspace`, and the declaration order):
   - `loader_read_entry_list` (0.99): the original has `dec [count]` where this compiler emits `add [count],-1` for `--count != -1`.
   - `loader_load_phaser_map` (0.98): the original has `test byte [__IsTable+c],2` for `isspace(c)`, but this compiler loads, masks and tests.
@@ -657,10 +657,10 @@ Progress on 2026-12-14: 67.9% → 72.9%; coverage 91.2% → 98.6% as more decomp
 - **Function list, again.** Two Ghidra "functions" are address tables (0x42d20: the code starts at 0x42d34; 0x508d0); `func_extents.py` drops
   any start with three relocations 4 bytes apart, and finds functions after such a table by Watcom's `push ebx/esi/edi/ebp; mov ebp,esp`
   (9 more).  ExportNew.java decompiles a seed that lies inside a dropped table.
-- **BIOS keyboard.** help_9a62c/help_9a660 are `bios_key_poll`/`bios_key_wait` (trek/platform/dos/keyboard_bios.cpp), byte-identical: the INT 16h
+- **BIOS keyboard.** bios_key_poll/bios_key_wait are `bios_key_poll`/`bios_key_wait` (trek/platform/dos/keyboard_bios.cpp), byte-identical: the INT 16h
   sequence is inline code (`66 89 c2` is Watcom's encoding of `mov dx,ax`), rebuilt as a `#pragma aux` byte sequence.
 - **x87 leftovers.** `NAN()`, `SUB84()`, `CONCAT44()` have compile-only stand-ins (draft_compat.h); `undefined8` locals and returns that
-  hold doubles are `double` (astro_4a017 is now byte-identical).
+  hold doubles are `double` (astro_get_zero_constant is now byte-identical).
 - **Pointer retypes only where the line dereferences.** An integer global (`g_game_clock`) is no longer made a pointer because another global
   on its line is indexed; `tools/src/globals.txt` types win; `(*G)(…)` makes G a code pointer.
 - **Void results.** `v = (T)mono_print(…)`: mono_print sets no EAX [asm 0x27eac-0x28006], so only the call is kept.

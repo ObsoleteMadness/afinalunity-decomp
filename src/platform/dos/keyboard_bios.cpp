@@ -28,7 +28,7 @@ int bios_drain_keys(void);
 /** @brief Drains the BIOS keyboard buffer and returns the last key in it.
  *  @return The last key (AH = scan code, AL = ASCII) in the low word, or 0 when no key was waiting.
  *          The upper word is whatever EAX held: the original returns EAX after `mov ax,dx`.
- *  @note [asm] DOS 0x9a62c (help_9a62c).  Byte-identical. */
+ *  @note [asm] DOS 0x9a62c (bios_key_poll).  Byte-identical. */
 int bios_key_poll(void)
 {
     return bios_drain_keys();
@@ -36,7 +36,7 @@ int bios_key_poll(void)
 
 /** @brief Waits for a key: drains the BIOS keyboard buffer until it held at least one key.
  *  @return The last key read (AH = scan code, AL = ASCII in the low word).
- *  @note [asm] DOS 0x9a660 (help_9a660): the INT 16h sequence in a `do ... while (key == 0)` loop.  The `[ebp-8]`
+ *  @note [asm] DOS 0x9a660 (bios_key_wait): the INT 16h sequence in a `do ... while (key == 0)` loop.  The `[ebp-8]`
  *        copy before the return is Watcom's return temporary.  Byte-identical. */
 int bios_key_wait(void)
 {

@@ -1,12 +1,12 @@
-#define NOPROTO_runtime_b81ec
+#define NOPROTO_vec_distance
 /** @file spcutil.cpp */
 
-#define NOPROTO_spcutil_833f1
-#define NOPROTO_spcutil_827c4
-#define NOPROTO_spcutil_82ca1
-#define NOPROTO_spcutil_84cd6
-#define NOPROTO_spcutil_84e3d
-#define NOPROTO_spcutil_84ec5
+#define NOPROTO_spcutil_clear_panel
+#define NOPROTO_spcutil_combat_loop
+#define NOPROTO_spcutil_combat_step
+#define NOPROTO_spcutil_load_bitmaps
+#define NOPROTO_spcutil_free_bitmaps
+#define NOPROTO_spcutil_setup_screen
 
 #include "platform.h"
 #include "types.h"
@@ -70,7 +70,7 @@ struct HelmPageTable {
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra DAT_001896a4 (DOS 0x1896a4). */
 #define g_space_env_ptr (DAT_001896a4)
 
-/** Engineering environment record (freed by mech_engineering_destroyed); +0xac is a toggled byte flag here. [asm] Was Ghidra DAT_001896a0 (DOS 0x1896a0). */
+/** Engineering environment record (freed by mech_engineering_destroy); +0xac is a toggled byte flag here. [asm] Was Ghidra DAT_001896a0 (DOS 0x1896a0). */
 #define g_engineering_env (DAT_001896a0)
 
 /** Divisor of 0x123 (1 second) that gives the shield decay time limit; > 30 ticks required. [asm] Was Ghidra DAT_00210e10 (DOS 0x210e10). */
@@ -103,7 +103,7 @@ struct HelmPageTable {
 /** Set to 1 by reactor_warning while the warning is showing. [inf] Was Ghidra DAT_00210df8 (DOS 0x210df8). */
 #define g_reactor_warning_active (DAT_00210df8)
 
-/** Space combat state flags (bit 0 and bit 1 tested in space_80e90). [inf] Was Ghidra DAT_00210df4 (DOS 0x210df4). */
+/** Space combat state flags (bit 0 and bit 1 tested in space_run_combat). [inf] Was Ghidra DAT_00210df4 (DOS 0x210df4). */
 #define g_space_flags (DAT_00210df4)
 
 /** Cleared during space initialisation. [inf] Was Ghidra DAT_00210e08 (DOS 0x210e08). */
@@ -112,10 +112,10 @@ struct HelmPageTable {
 /** Set to 3 during space initialisation. [inf] Was Ghidra DAT_00210e18 (DOS 0x210e18). */
 #define g_space_init_mode (DAT_00210e18)
 
-/** Block read/written with the save game by space_81ab1/bad_file_load (4 bytes). [inf] Was Ghidra DAT_00210e94 (DOS 0x210e94). */
+/** Block read/written with the save game by space_save_block/bad_file_load (4 bytes). [inf] Was Ghidra DAT_00210e94 (DOS 0x210e94). */
 #define g_space_saved_block (DAT_00210e94)
 
-/** Linked list of active effects, walked and freed by fx_7c45d. [inf] Was Ghidra DAT_00210d88 (DOS 0x210d88). */
+/** Linked list of active effects, walked and freed by fx_free_ship_explosions. [inf] Was Ghidra DAT_00210d88 (DOS 0x210d88). */
 #define g_fx_list_a (DAT_00210d88)
 
 /** Width of a menu icon; centred as (w >> 1) - 6. [inf] Was Ghidra DAT_0016839c (DOS 0x16839c). */
@@ -136,28 +136,28 @@ struct HelmPageTable {
 /** Bottom of the menu layout rectangle. [inf] Was Ghidra DAT_00168398 (DOS 0x168398). */
 #define g_menu_rect_y1 (DAT_00168398)
 
-/** Scanner row/entry table used by scanner_chodak_warship and scanner_dorsal_fore. [inf] Was Ghidra DAT_00166434 (DOS 0x166434). */
+/** Scanner row/entry table used by scanner_draw_readout and scanner_draw_shields. [inf] Was Ghidra DAT_00166434 (DOS 0x166434). */
 #define g_scanner_row_table (DAT_00166434)
 
 /** Non-zero when the dorsal/fore scanner is active. [inf] Was Ghidra DAT_00167eec (DOS 0x167eec). */
 #define g_scanner_dorsal_active (DAT_00167eec)
 
-/** Game clock at the last spcutil_827c4 update. [inf] Was Ghidra DAT_00210e0c (DOS 0x210e0c). */
+/** Game clock at the last spcutil_combat_loop update. [inf] Was Ghidra DAT_00210e0c (DOS 0x210e0c). */
 #define g_space_last_tick (DAT_00210e0c)
 
-/** Float ratio computed by spcutil_827c4. [inf] Was Ghidra DAT_00210e00 (DOS 0x210e00). */
+/** Float ratio computed by spcutil_combat_loop. [inf] Was Ghidra DAT_00210e00 (DOS 0x210e00). */
 #define g_space_ratio (DAT_00210e00)
 
 /** Float divisor used for g_space_ratio. [inf] Was Ghidra DAT_000fb7a2 (DOS 0xfb7a2). */
 #define g_space_ratio_divisor (DAT_000fb7a2)
 
-/** Float threshold compared with the target distance in spcutil_827c4. [inf] Was Ghidra DAT_000fb7a6 (DOS 0xfb7a6). */
+/** Float threshold compared with the target distance in spcutil_combat_loop. [inf] Was Ghidra DAT_000fb7a6 (DOS 0xfb7a6). */
 #define g_space_threshold_a (DAT_000fb7a6)
 
-/** Non-zero when the space HUD state is active (spcutil_827c4/82ca1). [inf] Was Ghidra DAT_00210e90 (DOS 0x210e90). */
+/** Non-zero when the space HUD state is active (spcutil_combat_loop/82ca1). [inf] Was Ghidra DAT_00210e90 (DOS 0x210e90). */
 #define g_space_flag_e90 (DAT_00210e90)
 
-/** Float threshold compared with the target distance in spcutil_82ca1. [inf] Was Ghidra DAT_000fb7aa (DOS 0xfb7aa). */
+/** Float threshold compared with the target distance in spcutil_combat_step. [inf] Was Ghidra DAT_000fb7aa (DOS 0xfb7aa). */
 #define g_space_threshold_b (DAT_000fb7aa)
 
 /** Mouse state record filled by mouse_poll in the space UI. [asm] Was Ghidra DAT_00210dc4 (DOS 0x210dc4). */
@@ -208,28 +208,28 @@ struct HelmPageTable {
 /** Static panel table stored at space env +0xa0. [dec] Was Ghidra DAT_00166c9c (DOS 0x166c9c). */
 #define g_space_panel_a0 (DAT_00166c9c)
 
-/** Non-zero flag tested by spcutil_84cd6/84e3d. [inf] Was Ghidra DAT_00210dfc (DOS 0x210dfc). */
+/** Non-zero flag tested by spcutil_load_bitmaps/84e3d. [inf] Was Ghidra DAT_00210dfc (DOS 0x210dfc). */
 #define g_space_flag_dfc (DAT_00210dfc)
 
-/** Constant 0x3abf stored by spcutil_84ec5. [inf] Was Ghidra DAT_001683a4 (DOS 0x1683a4). */
+/** Constant 0x3abf stored by spcutil_setup_screen. [inf] Was Ghidra DAT_001683a4 (DOS 0x1683a4). */
 #define g_space_init_const (DAT_001683a4)
-void spcutil_833f1(void);
-float runtime_b81ec(float *a, float *b);
+void spcutil_clear_panel(void);
+float vec_distance(float *a, float *b);
 
-int thunk_FUN_00033e06(...);
 
-int runtime_b0b03(...);
-int runtime_b1b79(...);
-float runtime_b81ec(float *a, float *b);
-int runtime_bcd34(...);
-int runtime_bdc60(...);
-undefined4 spcutil_827c4(void);
-void spcutil_82ca1(void);
-void spcutil_84cd6(void);
-void spcutil_84e3d(void);
-void spcutil_84ec5(void);
+int crt_sprintf(...);
+int crt_srand(...);
+float vec_distance(float *a, float *b);
+int lib3d_frame_begin(...);
+int screen_double(...);
+undefined4 spcutil_combat_loop(void);
+void spcutil_combat_step(void);
+void spcutil_load_bitmaps(void);
+void spcutil_free_bitmaps(void);
+void spcutil_setup_screen(void);
 
-undefined4 spcutil_827c4(void)
+/** @brief The tactical screen's main loop. */
+undefined4 spcutil_combat_loop(void)
 {
   char leave;
   float distance;
@@ -249,12 +249,12 @@ undefined4 spcutil_827c4(void)
   mouse_wait_release(g_engineering_env + 4);
   do {
     buttons = (HelmButtonList *)&g_space->panels[INT(g_space_init_mode)];
-    util_2891e(g_space->tabs,6);
+    util_tabs_clear(g_space->tabs,6);
     g_space->tabs[INT(g_space_init_mode)].state = 1;
-    spcutil_833f1();
+    spcutil_clear_panel();
     if (INT(g_space_init_mode) == 1) {
       PanelTextRow *row = (PanelTextRow *)g_space->panels[1].controls[30].indicator;
-      runtime_b0b03(row->text,"%-2d",INT(g_space_saved_block) / 0x2e);
+      crt_sprintf(row->text,"%-2d",INT(g_space_saved_block) / 0x2e);
     }
     panel_draw((int)buttons);
     leave = 0;
@@ -269,10 +269,10 @@ undefined4 spcutil_827c4(void)
       INT(g_shield_decay_divisor) = INT(g_shield_decay_divisor) < 0x123 ? INT(g_shield_decay_divisor) : 0x123;
       *(float *)&g_space_ratio = INT(g_shield_decay_divisor) / 291.0f;
       cpputils_fill_rect(g_menu_rect_x0,g_menu_rect_y0,INT(g_menu_rect_x1) - 1,INT(g_menu_rect_y1) - 1,0);
-      awayteam_update_span_bounds(g_menu_rect_x0,g_menu_rect_y0,INT(g_menu_rect_x1) - 1,INT(g_menu_rect_y1) - 1);
+      screen_mark_dirty(g_menu_rect_x0,g_menu_rect_y0,INT(g_menu_rect_x1) - 1,INT(g_menu_rect_y1) - 1);
       stars_update();
-      runtime_bcd34();
-      camera_8f7cc();
+      lib3d_frame_begin();
+      camera_update();
       for (i = 0; i < *(uint *)g_Combat_211380; i++) {
         geoload_update_ship(((SpaceShipList *)g_Combat_211380)->ships[i]);
       }
@@ -281,7 +281,7 @@ undefined4 spcutil_827c4(void)
         player_alive = 0;
       }
       if (*(int *)&g_Combat_211380->field_0x4 != 0) {
-        distance = runtime_b81ec((float *)(*(int *)&g_Combat_211380->field_0x4 + 300),(float *)(*(int *)&g_Combat_211380->field_0xc + 300));
+        distance = vec_distance((float *)(*(int *)&g_Combat_211380->field_0x4 + 300),(float *)(*(int *)&g_Combat_211380->field_0xc + 300));
         if (distance > 110000.0f) {
           stars_class_cue();
         }
@@ -293,35 +293,35 @@ undefined4 spcutil_827c4(void)
         break;
       }
       if (g_space_flag_e90 != 0) {
-        weapons_868ee();
+        weapons_torpedoes_update();
       }
       if (INT(g_space_init_flag_a) >= 2) {
-        runtime_bdc60();
+        screen_double();
       }
       if (*(char *)&g_space->unknown_74 != (char)0 && player_alive != 0) {
-        texture_895f9();
+        texture_grid_draw();
       }
       weapons_torpedo_gauges_update(g_space_init_mode);
       weapons_shield_gauges_update(g_space_init_mode);
       if (player_alive != 0 && !g_flight_flag_c) {
         switch (INT(g_space_init_mode)) {
           case 2:
-            scanner_chodak_warship(0);
+            scanner_draw_readout(0);
             break;
           case 5:
-            scanner_chodak_warship(1);
+            scanner_draw_readout(1);
             break;
           case 3:
             if (g_countdown_deadline != 0) {
-              fx_7c834();
+              fx_update_self_destruct();
             }
             break;
           default:
             break;
         }
-        scanner_dorsal_fore();
+        scanner_draw_shields();
       }
-      sprite_2769f();
+      screen_update_frame();
       if (g_palette) {
         g_palette = 0;
         g_palette_c0_g = 0;
@@ -329,32 +329,33 @@ undefined4 spcutil_827c4(void)
         g_palette_c172_r = 7;
         g_palette_c172_g = 0x1d;
         g_palette_c172_b = 0x2e;
-        awayteam_33bda(&g_palette,1,0);
-        awayteam_33bda(&g_palette,1,0xac);
+        palette_write(&g_palette,1,0);
+        palette_write(&g_palette,1,0xac);
       }
       if (!leave && player_alive != 0) {
-        leave = spcutil_82e27(buttons);
+        leave = spcutil_handle_input(buttons);
       }
       mono_show_frame_rate(g_shield_decay_divisor);
       if (g_countdown_deadline != 0) if (INT(g_countdown_deadline) < INT(g_game_clock) && player_alive != 0) {
         fx_ship_destroyed(*(undefined4 *)&g_Combat_211380->field_0xc);
       }
-      audio_756a4();
+      audio_update();
       if (leave || g_flight_flag_c || g_reactor_warning_active != 0) {
         break;
       }
     }
-    scanner_chodak_warship(0x10);
+    scanner_draw_readout(0x10);
     if (*(uint *)g_Combat_211380 <= 1) {
       g_flight_flag_d = 0;
-      anim_7865d();
+      anim_tactical_ai_disable();
     }
   } while (g_reactor_warning_active == 0);
   sounds_enable_ambient(0);
   return g_space_mode;
 }
 
-void spcutil_82ca1(void)
+/** @brief Advances the battle by one frame without drawing the tactical screen (used while engineering is open). */
+void spcutil_combat_step(void)
 {
   int i;
   int player_alive = 1;
@@ -367,7 +368,7 @@ void spcutil_82ca1(void)
     geoload_update_ship(((SpaceShipList *)g_Combat_211380)->ships[i]);
   }
   if (*(int *)&g_Combat_211380->field_0x4 != 0) {
-    float distance = runtime_b81ec((float *)(*(int *)&g_Combat_211380->field_0x4 + 300),(float *)(*(int *)&g_Combat_211380->field_0xc + 300));
+    float distance = vec_distance((float *)(*(int *)&g_Combat_211380->field_0x4 + 300),(float *)(*(int *)&g_Combat_211380->field_0xc + 300));
     if (distance > *(float *)&g_space_threshold_b) {
       stars_class_cue();
     }
@@ -376,7 +377,7 @@ void spcutil_82ca1(void)
     fx_update_ship_explosions();
   }
   if (g_space_flag_e90 != 0) {
-    weapons_868ee();
+    weapons_torpedoes_update();
   }
   if (g_palette) {
     g_palette = 0;
@@ -385,15 +386,16 @@ void spcutil_82ca1(void)
     g_palette_c172_r = 7;
     g_palette_c172_g = 0x1d;
     g_palette_c172_b = 0x2e;
-    awayteam_33bda(&g_palette,1,0);
-    awayteam_33bda(&g_palette,1,0xac);
+    palette_write(&g_palette,1,0);
+    palette_write(&g_palette,1,0xac);
   }
   if (g_countdown_deadline != 0) if (INT(g_countdown_deadline) < INT(g_game_clock) && player_alive != 0) {
     fx_ship_destroyed(*(undefined4 *)&g_Combat_211380->field_0xc);
   }
 }
 
-unsigned char spcutil_82e27(HelmButtonList *list)
+/** @brief Handles mouse and keys of the tactical screen; returns 1 when the page or the screen must change. */
+unsigned char spcutil_handle_input(HelmButtonList *list)
 {
   HelmButton *hit;
   uint press_until;
@@ -442,7 +444,7 @@ unsigned char spcutil_82e27(HelmButtonList *list)
           hit->on_release(hit->control);
         }
         if (hit->kind == 5) {
-          INT(g_space_init_mode) = util_288ff(hit->control);
+          INT(g_space_init_mode) = util_control_get_value(hit->control);
           leave = 1;
         }
         if (hit->kind == 1) {
@@ -462,7 +464,7 @@ unsigned char spcutil_82e27(HelmButtonList *list)
     }
     else {
       if (*(char *)(g_space_env_ptr + 0x74) != '\0') {
-        int ship = spcutil_84f9c(&g_space_mouse);
+        int ship = spcutil_ship_at_mouse(&g_space_mouse);
         if (ship != -1) {
           geoload_select_target(ship);
         }
@@ -492,7 +494,7 @@ unsigned char spcutil_82e27(HelmButtonList *list)
         switch (i) {
           case 0:
             if ((bool)(g_space_flags & 1) && !(bool)(g_space_flags & 2)) {
-              mech_engineering_reduced();
+              mech_engineering_close();
             }
             g_reactor_warning_active = 1;
             g_space_mode = 0;
@@ -515,7 +517,7 @@ unsigned char spcutil_82e27(HelmButtonList *list)
               if ((bool)(g_space_flags & 1)) {
                 cpputils_clear_screen(0);
                 cpputils_show_picture("eng00a.pic",0x61);
-                awayteam_update_span_bounds(0,0,0x27f,0x1df);
+                screen_mark_dirty(0,0,0x27f,0x1df);
                 result = mech_run_engineering_panels();
               }
               else {
@@ -534,7 +536,7 @@ unsigned char spcutil_82e27(HelmButtonList *list)
               else {
                 cpputils_clear_screen(0);
                 cpputils_show_picture("spc00a.pic",0x61);
-                awayteam_update_span_bounds(0,0,0x27f,0x1df);
+                screen_mark_dirty(0,0,0x27f,0x1df);
                 units_control_audio("ENTERPRI.RAC",0,8,1,shiploop_get_dat_102ac4());
                 g_flight_flag_c = 1;
               }
@@ -548,7 +550,7 @@ unsigned char spcutil_82e27(HelmButtonList *list)
     if (list->items[i].kind == 7) {
       if ((char)toggle_release_if_due(list->items[i].control)) {
         if (i == 0x22) {
-          mech_6b9c3(*(undefined4 *)(g_space_env_ptr + 0x90));
+          mech_toggle_tactical_delegate(*(undefined4 *)(g_space_env_ptr + 0x90));
         }
       }
     }
@@ -556,29 +558,29 @@ unsigned char spcutil_82e27(HelmButtonList *list)
   return leave;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Draws a centred line of text below the view.
  *  @note DOS VA 0x8337f, 114 bytes. */
-void spcutil_8337f(Menu *param_1)
+void spcutil_draw_status_line(Menu *param_1)
 
 {
   if (param_1 != (Menu *)0x0) {
-    awayteam_save_draw_state();
-    awayteam_select_font(2);
+    screen_save_text_state();
+    screen_select_font(2);
     cpputils_fill_rect(0,0x10a,0x133,0x125,0);
-    thunk_FUN_00033e06(0,0x117,param_1);
-    awayteam_update_span_bounds(0,0x10a,0x133,0x125);
-    awayteam_restore_draw_state();
+    screen_draw_text(0,0x117,param_1);
+    screen_mark_dirty(0,0x10a,0x133,0x125);
+    screen_restore_text_state();
   }
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Clears the panel in the middle of the tactical screen.
  *  @note DOS VA 0x833f1, 69 bytes. */
-void spcutil_833f1(void)
+void spcutil_clear_panel(void)
 
 {
   cpputils_fill_rect(0x7d,0x12e,0x1dd,0x1da,0);
-  awayteam_update_span_bounds(0x7d,0x12e,0x1dd,0x1da);
+  screen_mark_dirty(0x7d,0x12e,0x1dd,0x1da);
   return;
 }
 
@@ -591,7 +593,7 @@ struct CombatPanelInitFrame {
   unsigned char *indicator;
 };
 
-void *_ncalloc(size_t size, const char *tag, const char *file, int line);
+void *mem_alloc(size_t size, const char *tag, const char *file, int line);
 
 /** One screenio control record in the DOS combat interface. */
 struct CombatPanelControl {
@@ -613,7 +615,7 @@ struct CombatPanelPage {
 /** Binds the combat panel controls to their loaded art and initializes their default state.
  *  @note DOS VA 0x83436, 6304 bytes.
  */
-unsigned char spcutil_initialize_combat_panels(void)
+unsigned char spcutil_init_panels(void)
 {
   CombatPanelInitFrame frame;
 
@@ -636,7 +638,7 @@ unsigned char spcutil_initialize_combat_panels(void)
   g_space->panels[4].control_count = 0x28;
   g_space->panels[5].control_count = 0x23;
   for (frame.panel_index = 0; frame.panel_index < 6; frame.panel_index++) {
-    g_space->panels[frame.panel_index].controls = (PanelControl *)_ncalloc(g_space->panels[frame.panel_index].control_count * sizeof(PanelControl),
+    g_space->panels[frame.panel_index].controls = (PanelControl *)mem_alloc(g_space->panels[frame.panel_index].control_count * sizeof(PanelControl),
                   "Screen","..\\space\\spcutil.cpp",0x3b3);
     if (g_space->panels[frame.panel_index].controls == 0) {
       mono_print("%s\n","Out of memory!");
@@ -645,7 +647,7 @@ unsigned char spcutil_initialize_combat_panels(void)
     }
     for (frame.control_index = 0; frame.control_index < g_space->panels[frame.panel_index].control_count;
         frame.control_index++) {
-      util_28834(&g_space->panels[frame.panel_index].controls[frame.control_index]);
+      util_control_init(&g_space->panels[frame.panel_index].controls[frame.control_index]);
     }
   }
   // Bind panel records to art already loaded in the combat resource table.
@@ -790,7 +792,7 @@ unsigned char spcutil_initialize_combat_panels(void)
   g_space->pictures[7].image = g_space->art[125];
   g_space->pictures[8].image = g_space->art[13];
   g_space->pictures[9].image = g_space->art[106];
-  frame.text_storage = (char *)_ncalloc(0x3b1,"POOL","..\\space\\spcutil.cpp",0x467);
+  frame.text_storage = (char *)mem_alloc(0x3b1,"POOL","..\\space\\spcutil.cpp",0x467);
   for (frame.control_index = 0; frame.control_index < 0x15; frame.control_index++) {
     g_space->scanner_rows[frame.control_index].text = &frame.text_storage[frame.control_index * 0x2d];
   }
@@ -805,17 +807,17 @@ unsigned char spcutil_initialize_combat_panels(void)
   for (frame.control_index = 0; frame.control_index < 6; frame.control_index++) {
     frame.next_control = 0;
     g_space->tabs[frame.control_index].state = 0;
-    screenio_29b70(&g_space->panels[frame.control_index],0,1,&frame.next_control);
+    screenio_add_buttons(&g_space->panels[frame.control_index],0,1,&frame.next_control);
     screenio_other_screen_selection(&g_space->panels[frame.control_index],0,5,&frame.next_control);
     screenio_debug_tristate(&g_space->panels[frame.control_index],0,7,&frame.next_control);
-    screenio_2a7cb(&g_space->panels[frame.control_index],0xf,&frame.next_control);
-    screenio_2a7cb(&g_space->panels[frame.control_index],0x10,&frame.next_control);
-    screenio_2a7cb(&g_space->panels[frame.control_index],0x11,&frame.next_control);
-    screenio_2a7cb(&g_space->panels[frame.control_index],0xe,&frame.next_control);
-    screenio_2a7cb(&g_space->panels[frame.control_index],0x18,&frame.next_control);
-    screenio_2a0a1(&g_space->panels[frame.control_index],0,4,&frame.next_control);
-    screenio_29b70(&g_space->panels[frame.control_index],0x19,0x1a,&frame.next_control);
-    screenio_2a7cb(&g_space->panels[frame.control_index],0x1b,&frame.next_control);
+    screenio_add_button(&g_space->panels[frame.control_index],0xf,&frame.next_control);
+    screenio_add_button(&g_space->panels[frame.control_index],0x10,&frame.next_control);
+    screenio_add_button(&g_space->panels[frame.control_index],0x11,&frame.next_control);
+    screenio_add_button(&g_space->panels[frame.control_index],0xe,&frame.next_control);
+    screenio_add_button(&g_space->panels[frame.control_index],0x18,&frame.next_control);
+    screenio_add_live_texts(&g_space->panels[frame.control_index],0,4,&frame.next_control);
+    screenio_add_buttons(&g_space->panels[frame.control_index],0x19,0x1a,&frame.next_control);
+    screenio_add_button(&g_space->panels[frame.control_index],0x1b,&frame.next_control);
     g_space->panels[frame.control_index].controls[19].image = g_space->images[0];
     g_space->panels[frame.control_index].controls[0].image = g_space->images[2];
     g_space->panels[frame.control_index].controls[16].image = 0;
@@ -825,10 +827,10 @@ unsigned char spcutil_initialize_combat_panels(void)
   }
   // The first 29 controls are common to all six panels.
   frame.next_control = 0x1d;
-  screenio_29b70(&g_space->panels[0],2,3,&frame.next_control);
+  screenio_add_buttons(&g_space->panels[0],2,3,&frame.next_control);
   screenio_debug_gauge(&g_space->panels[0],0,5,&frame.next_control);
   screenio_debug_pic(&g_space->panels[0],9,&frame.next_control);
-  screenio_29e6a(&g_space->panels[0],10,0xf,&frame.next_control);
+  screenio_add_texts(&g_space->panels[0],10,0xf,&frame.next_control);
   weapons_gauge_init_percent(g_space->gauges,0xd);
   weapons_gauge_init_percent(&g_space->gauges[1],0xe);
   weapons_gauge_init_percent(&g_space->gauges[2],0xf);
@@ -837,39 +839,39 @@ unsigned char spcutil_initialize_combat_panels(void)
   weapons_gauge_init_percent(&g_space->gauges[5],0x12);
   frame.next_control = 0x1d;
   screenio_debug_pic(&g_space->panels[1],1,&frame.next_control);
-  screenio_29f96(&g_space->panels[1],9,&frame.next_control);
+  screenio_add_text(&g_space->panels[1],9,&frame.next_control);
   screenio_debug_pic(&g_space->panels[1],2,&frame.next_control);
   screenio_debug_pic(&g_space->panels[1],3,&frame.next_control);
-  screenio_29b70(&g_space->panels[1],4,0xd,&frame.next_control);
+  screenio_add_buttons(&g_space->panels[1],4,0xd,&frame.next_control);
   screenio_debug_gauge(&g_space->panels[1],6,7,&frame.next_control);
   weapons_gauge_init_tenths(&g_space->gauges[6],0x13);
   weapons_gauge_init_tenths(&g_space->gauges[7],0x14);
-  screenio_2ab93(&g_space->panels[1],0x21,0x2a);
+  screenio_link_ring(&g_space->panels[1],0x21,0x2a);
   frame.next_control = 0x1d;
   screenio_debug_sensor(&g_space->panels[2],1,&frame.next_control);
   screenio_debug_pic(&g_space->panels[2],4,&frame.next_control);
-  screenio_2a0a1(&g_space->panels[2],5,7,&frame.next_control);
+  screenio_add_live_texts(&g_space->panels[2],5,7,&frame.next_control);
   frame.next_control = 0x1d;
   screenio_debug_pic(&g_space->panels[3],5,&frame.next_control);
   screenio_debug_pic(&g_space->panels[3],6,&frame.next_control);
-  screenio_2a7cb(&g_space->panels[3],0x12,&frame.next_control);
-  screenio_2a7cb(&g_space->panels[3],0x13,&frame.next_control);
-  screenio_2a7cb(&g_space->panels[3],0x14,&frame.next_control);
+  screenio_add_button(&g_space->panels[3],0x12,&frame.next_control);
+  screenio_add_button(&g_space->panels[3],0x13,&frame.next_control);
+  screenio_add_button(&g_space->panels[3],0x14,&frame.next_control);
   screenio_debug_toggle(&g_space->panels[3],0,&frame.next_control);
   g_space->panels[frame.control_index].controls[34].state = g_space->unknown_75;
   screenio_debug_hilight(&g_space->panels[3],0,4,&frame.next_control);
   screenio_debug_pic(&g_space->panels[3],8,&frame.next_control);
   g_space->panels[3].controls[33].image = g_space->images[6];
-  screenio_2ab93(&g_space->panels[3],0x23,0x27);
+  screenio_link_ring(&g_space->panels[3],0x23,0x27);
   frame.next_control = 0x1d;
   screenio_debug_pic(&g_space->panels[4],7,&frame.next_control);
   screenio_debug_txtbutton(&g_space->panels[4],0,6,&frame.next_control);
-  screenio_29b70(&g_space->panels[4],0x15,0x17,&frame.next_control);
+  screenio_add_buttons(&g_space->panels[4],0x15,0x17,&frame.next_control);
   frame.next_control = 0x1d;
   screenio_debug_sensor(&g_space->panels[5],0,&frame.next_control);
   screenio_debug_pic(&g_space->panels[5],4,&frame.next_control);
-  screenio_2a0a1(&g_space->panels[5],5,8,&frame.next_control);
-  anim_78e8c();
+  screenio_add_live_texts(&g_space->panels[5],5,8,&frame.next_control);
+  anim_register_callbacks();
   for (frame.control_index = 0; frame.control_index < 5; frame.control_index++) {
     frame.indicator = g_space->panels[3].controls[frame.control_index + 0x23].indicator;
     *frame.indicator = 0;
@@ -884,7 +886,8 @@ unsigned char spcutil_initialize_combat_panels(void)
 #define HAVE_NEW_resmgr_21aa9_10 1
 struct NEW_resmgr_21aa9_10 { char pad[16]; NEW_resmgr_21aa9_10(...); };
 #endif
-void spcutil_84cd6(void)
+/** @brief Opens SPACE.MRG and makes the table of its pictures. */
+void spcutil_load_bitmaps(void)
 {
   uint i;
   int count;
@@ -894,8 +897,8 @@ void spcutil_84cd6(void)
     g_space_flag_dfc = 0;
   }
   *(MrgFile **)&g_space_flag_dfc = new ("..\\space\\spcutil.cpp",0x542) MrgFile("SPACE.MRG");
-  count = (short)phasanim_42d80(g_space_flag_dfc);
-  *(void **)(g_space_env_ptr + 0xc) = _ncalloc(count << 2,"BITMAPS","..\\space\\spcutil.cpp",0x546);
+  count = (short)mrg_entry_count(g_space_flag_dfc);
+  *(void **)(g_space_env_ptr + 0xc) = mem_alloc(count << 2,"BITMAPS","..\\space\\spcutil.cpp",0x546);
   if (*(int *)(g_space_env_ptr + 0xc) == 0) {
     mono_print("%s\n","Out of memory!");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\spcutil.cpp",0x549);
@@ -906,12 +909,12 @@ void spcutil_84cd6(void)
   }
 }
 
-/** @brief (not yet identified)
+/** @brief Frees SPACE.MRG and the table of its pictures.
  *  @note DOS VA 0x84e3d, 136 bytes. */
-void spcutil_84e3d(void)
+void spcutil_free_bitmaps(void)
 {
   if (*(int *)(g_space_env_ptr + 0xc) != 0) {
-    sprite_free(*(undefined4 *)(g_space_env_ptr + 0xc),"..\\space\\spcutil.cpp",0x556);
+    mem_free(*(undefined4 *)(g_space_env_ptr + 0xc),"..\\space\\spcutil.cpp",0x556);
   }
   *(undefined4 *)(g_space_env_ptr + 0xc) = 0;
   if (g_space_flag_dfc != 0) {
@@ -920,7 +923,8 @@ void spcutil_84e3d(void)
   g_space_flag_dfc = 0;
 }
 
-void spcutil_84ec5(void)
+/** @brief Draws the tactical screen's background and sets up its 3D view. */
+void spcutil_setup_screen(void)
 
 {
   undefined4 local_20;
@@ -943,17 +947,17 @@ void spcutil_84ec5(void)
   g_menu_icon_w = 0x140;
   g_menu_icon_h = 0xdc;
   g_space_init_const = 0x3abf;
-  help_9a6cf();
-  awayteam_update_span_bounds(0,0,0x27f,0x1df);
-  sprite_2769f();
+  help_setup_viewport();
+  screen_mark_dirty(0,0,0x27f,0x1df);
+  screen_update_frame();
   mono_clear();
-  runtime_b1b79(g_game_clock & 0xff);
+  crt_srand(g_game_clock & 0xff);
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Returns the number of the ship whose tactical grid mark is under the pointer, or -1.
  *  @note DOS VA 0x84f9c, 187 bytes. */
-int spcutil_84f9c(int mouse)
+int spcutil_ship_at_mouse(int mouse)
 {
   int i;
   int x;

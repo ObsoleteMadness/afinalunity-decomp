@@ -12,11 +12,8 @@
 
 #include "runtime.h"
 
-#ifndef NOPROTO__ncalloc
-void * _ncalloc(...);
-#endif
-#ifndef NOPROTO_adminmnu_10003
-void adminmnu_10003(...);
+#ifndef NOPROTO_mem_alloc
+void * mem_alloc(...);
 #endif
 #ifndef NOPROTO_adminmnu_toggle_text
 undefined4 adminmnu_toggle_text(...);
@@ -51,8 +48,8 @@ undefined4 adminmnu_key(...);
 #ifndef NOPROTO_adminmnu_set_layer
 void adminmnu_set_layer(...);
 #endif
-#ifndef NOPROTO_adminmnu_get_dat_102ac4
-undefined4 adminmnu_get_dat_102ac4(...);
+#ifndef NOPROTO_sound_get_volume
+undefined4 sound_get_volume(...);
 #endif
 #ifndef NOPROTO_adminmnu_handle_panel_click
 undefined4 adminmnu_handle_panel_click(...);
@@ -69,8 +66,8 @@ undefined4 adminmnu_select_slot_save(...);
 #ifndef NOPROTO_adminmnu_select_sound_volume
 undefined4 adminmnu_select_sound_volume(...);
 #endif
-#ifndef NOPROTO_adminmnu_set_dat_102c14
-void adminmnu_set_dat_102c14(...);
+#ifndef NOPROTO_adminmnu_bind_doubling_option
+void adminmnu_bind_doubling_option(...);
 #endif
 #ifndef NOPROTO_adminmnu_start_new_game
 undefined4 adminmnu_start_new_game(...);
@@ -78,194 +75,194 @@ undefined4 adminmnu_start_new_game(...);
 #ifndef NOPROTO_adminmnu_run
 uint adminmnu_run(...);
 #endif
-#ifndef NOPROTO_ai_76240
-void ai_76240(...);
+#ifndef NOPROTO_ai_hold_current_power
+void ai_hold_current_power(...);
 #endif
-#ifndef NOPROTO_ai_762b2
-void ai_762b2(...);
+#ifndef NOPROTO_ai_power_policy_0
+void ai_power_policy_0(...);
 #endif
-#ifndef NOPROTO_ai_76308
-void ai_76308(...);
+#ifndef NOPROTO_ai_power_policy_1
+void ai_power_policy_1(...);
 #endif
-#ifndef NOPROTO_ai_7635e
-void ai_7635e(...);
+#ifndef NOPROTO_ai_power_policy_2
+void ai_power_policy_2(...);
 #endif
-#ifndef NOPROTO_ai_7639d
-void ai_7639d(...);
+#ifndef NOPROTO_ai_power_policy_3
+void ai_power_policy_3(...);
 #endif
-#ifndef NOPROTO_ai_763dc
-void ai_763dc(...);
+#ifndef NOPROTO_ai_power_policy_4
+void ai_power_policy_4(...);
 #endif
-#ifndef NOPROTO_ai_76449
-void ai_76449(...);
+#ifndef NOPROTO_ai_power_policy_5
+void ai_power_policy_5(...);
 #endif
-#ifndef NOPROTO_ai_764cd
-void ai_764cd(...);
+#ifndef NOPROTO_ai_power_policy_6
+void ai_power_policy_6(...);
 #endif
-#ifndef NOPROTO_ai_76551
-void ai_76551(...);
+#ifndef NOPROTO_ai_power_policy_7
+void ai_power_policy_7(...);
 #endif
-#ifndef NOPROTO_ai_765ec
-void ai_765ec(...);
+#ifndef NOPROTO_ai_power_policy_8
+void ai_power_policy_8(...);
 #endif
-#ifndef NOPROTO_ai_766b5
-void ai_766b5(...);
+#ifndef NOPROTO_ai_power_policy_9
+void ai_power_policy_9(...);
 #endif
-#ifndef NOPROTO_ai_766dd
-void ai_766dd(...);
+#ifndef NOPROTO_ai_power_policy_10
+void ai_power_policy_10(...);
 #endif
-#ifndef NOPROTO_ai_76705
-void ai_76705(...);
+#ifndef NOPROTO_ai_units_reduce_power
+void ai_units_reduce_power(...);
 #endif
-#ifndef NOPROTO_ai_76794
-void ai_76794(...);
+#ifndef NOPROTO_ai_units_raise_power
+void ai_units_raise_power(...);
 #endif
-#ifndef NOPROTO_ai_76827
-void ai_76827(...);
+#ifndef NOPROTO_ai_units_hold_power
+void ai_units_hold_power(...);
 #endif
-#ifndef NOPROTO_ai_768b7
-undefined4 ai_768b7(...);
+#ifndef NOPROTO_ai_battle_report_number
+undefined4 ai_battle_report_number(...);
 #endif
-#ifndef NOPROTO_ai_7696e
-void ai_7696e(...);
+#ifndef NOPROTO_ai_use_object
+void ai_use_object(...);
 #endif
-#ifndef NOPROTO_ai_769ad
-undefined4 ai_769ad(...);
+#ifndef NOPROTO_ai_run_ship_script
+undefined4 ai_run_ship_script(...);
 #endif
-#ifndef NOPROTO_ai_76aea
-void ai_76aea(...);
+#ifndef NOPROTO_ai_restore_ship_units
+void ai_restore_ship_units(...);
 #endif
-#ifndef NOPROTO_ai_76b95
-void ai_76b95(...);
+#ifndef NOPROTO_ai_ship_reports
+void ai_ship_reports(...);
 #endif
-#ifndef NOPROTO_ai_76c68
-void ai_76c68(...);
+#ifndef NOPROTO_ai_clear_hail
+void ai_clear_hail(...);
 #endif
-#ifndef NOPROTO_ai_76ca6
-undefined1 ai_76ca6(...);
+#ifndef NOPROTO_ai_handle_pending_screen
+undefined1 ai_handle_pending_screen(...);
 #endif
-#ifndef NOPROTO_ai_76fb9
-void ai_76fb9(...);
+#ifndef NOPROTO_ai_run_destroyed_script
+void ai_run_destroyed_script(...);
 #endif
-#ifndef NOPROTO_ai_7703a
-void ai_7703a(...);
+#ifndef NOPROTO_ai_run_damaged_script
+void ai_run_damaged_script(...);
 #endif
-#ifndef NOPROTO_ai_770b2
-void ai_770b2(...);
+#ifndef NOPROTO_ai_run_battle_script
+void ai_run_battle_script(...);
 #endif
-#ifndef NOPROTO_ai_77265
-void ai_77265(...);
+#ifndef NOPROTO_ai_restore_combat_screen
+void ai_restore_combat_screen(...);
 #endif
 #ifndef NOPROTO_ai_update_combat_tactics
 void ai_update_combat_tactics(int ship_address);
 #endif
-#ifndef NOPROTO_ai_77eaf
-void ai_77eaf(...);
+#ifndef NOPROTO_ai_warp_out_if_target_alive
+void ai_warp_out_if_target_alive(...);
 #endif
-#ifndef NOPROTO_ai_77ee9
-void ai_77ee9(...);
+#ifndef NOPROTO_ai_aim_beside_target
+void ai_aim_beside_target(...);
 #endif
-#ifndef NOPROTO_ai_enemy_hps
-int ai_enemy_hps(...);
+#ifndef NOPROTO_ai_enemy_condition
+int ai_enemy_condition(...);
 #endif
-#ifndef NOPROTO_ai_entity_pointer_within
-void ai_entity_pointer_within(...);
+#ifndef NOPROTO_ai_update_ship_condition
+void ai_update_ship_condition(...);
 #endif
-#ifndef NOPROTO_ai_unknown_room_id
-void ai_unknown_room_id(...);
+#ifndef NOPROTO_ai_set_delegate
+void ai_set_delegate(...);
 #endif
-#ifndef NOPROTO_anim_78046
-int anim_78046(...);
+#ifndef NOPROTO_anim_weakest_shield
+int anim_weakest_shield(...);
 #endif
-#ifndef NOPROTO_anim_78137
-void anim_78137(...);
+#ifndef NOPROTO_anim_face_strongest_shield
+void anim_face_strongest_shield(...);
 #endif
-#ifndef NOPROTO_anim_7821d
-int anim_7821d(...);
+#ifndef NOPROTO_anim_strongest_shield
+int anim_strongest_shield(...);
 #endif
-#ifndef NOPROTO_anim_7831d
-void anim_7831d(...);
+#ifndef NOPROTO_anim_sudden_impact
+void anim_sudden_impact(...);
 #endif
 #ifndef NOPROTO_anim_select_target
 void anim_select_target(...);
 #endif
-#ifndef NOPROTO_anim_785e7
-void anim_785e7(...);
+#ifndef NOPROTO_anim_tactical_ai_enable
+void anim_tactical_ai_enable(...);
 #endif
-#ifndef NOPROTO_anim_7865d
-void anim_7865d(...);
+#ifndef NOPROTO_anim_tactical_ai_disable
+void anim_tactical_ai_disable(...);
 #endif
-#ifndef NOPROTO_anim_78e8c
-uint anim_78e8c(...);
+#ifndef NOPROTO_anim_register_callbacks
+uint anim_register_callbacks(...);
 #endif
-#ifndef NOPROTO_anim_79164
-void anim_79164(...);
+#ifndef NOPROTO_anim_sliders_full
+void anim_sliders_full(...);
 #endif
-#ifndef NOPROTO_anim_791b3
-void anim_791b3(...);
+#ifndef NOPROTO_anim_toggle_self_destruct
+void anim_toggle_self_destruct(...);
 #endif
-#ifndef NOPROTO_anim_79251
-void anim_79251(...);
+#ifndef NOPROTO_anim_sliders_zero
+void anim_sliders_zero(...);
 #endif
-#ifndef NOPROTO_anim_792a0
-void anim_792a0(...);
+#ifndef NOPROTO_anim_toggle_shields
+void anim_toggle_shields(...);
 #endif
-#ifndef NOPROTO_anim_79303
-void anim_79303(...);
+#ifndef NOPROTO_anim_set_shields
+void anim_set_shields(...);
 #endif
-#ifndef NOPROTO_anim_794a0
-void anim_794a0(...);
+#ifndef NOPROTO_anim_toggle_weapons
+void anim_toggle_weapons(...);
 #endif
-#ifndef NOPROTO_anim_794f3
-void anim_794f3(...);
+#ifndef NOPROTO_anim_set_weapons
+void anim_set_weapons(...);
 #endif
-#ifndef NOPROTO_anim_796c8
-void anim_796c8(...);
+#ifndef NOPROTO_anim_fire_phasers
+void anim_fire_phasers(...);
 #endif
-#ifndef NOPROTO_anim_796e9
-void anim_796e9(...);
+#ifndef NOPROTO_anim_fire_torpedo
+void anim_fire_torpedo(...);
 #endif
-#ifndef NOPROTO_anim_7970f
-void anim_7970f(...);
+#ifndef NOPROTO_anim_fire_all
+void anim_fire_all(...);
 #endif
-#ifndef NOPROTO_anim_797b8
-void anim_797b8(...);
+#ifndef NOPROTO_anim_speed_button
+void anim_speed_button(...);
 #endif
-#ifndef NOPROTO_anim_798b1
-void anim_798b1(...);
+#ifndef NOPROTO_anim_next_camera
+void anim_next_camera(...);
 #endif
-#ifndef NOPROTO_anim_798ce
-void anim_798ce(...);
+#ifndef NOPROTO_anim_engage_menu_item
+void anim_engage_menu_item(...);
 #endif
-#ifndef NOPROTO_anim_799fe
-void anim_799fe(...);
+#ifndef NOPROTO_anim_menu_scroll_up
+void anim_menu_scroll_up(...);
 #endif
-#ifndef NOPROTO_anim_79a9b
-void anim_79a9b(...);
+#ifndef NOPROTO_anim_menu_scroll_down
+void anim_menu_scroll_down(...);
 #endif
-#ifndef NOPROTO_anim_79b53
-void anim_79b53(...);
+#ifndef NOPROTO_anim_menu_row_clicked
+void anim_menu_row_clicked(...);
 #endif
-#ifndef NOPROTO_anim_79bf4
-void anim_79bf4(...);
+#ifndef NOPROTO_anim_toggle_full_view
+void anim_toggle_full_view(...);
 #endif
-#ifndef NOPROTO_anim_79fb9
-void anim_79fb9(...);
+#ifndef NOPROTO_anim_alert_box_clicked
+void anim_alert_box_clicked(...);
 #endif
-#ifndef NOPROTO_anim_animation_already_decompressed
-void anim_animation_already_decompressed(...);
+#ifndef NOPROTO_anim_decompress_frames
+void anim_decompress_frames(...);
 #endif
-#ifndef NOPROTO_anim_error_reading_anim
-T3DANIM * anim_error_reading_anim(...);
+#ifndef NOPROTO_anim_load
+T3DANIM * anim_load(...);
 #endif
-#ifndef NOPROTO_anim_hail_type_had
-void anim_hail_type_had(...);
+#ifndef NOPROTO_anim_hail_target
+void anim_hail_target(...);
 #endif
-#ifndef NOPROTO_anim_too_many_frames
-undefined1 anim_too_many_frames(...);
+#ifndef NOPROTO_anim_parse_frames
+undefined1 anim_parse_frames(...);
 #endif
-#ifndef NOPROTO_anim_tried_delete_nonexistent
-undefined1 anim_tried_delete_nonexistent(...);
+#ifndef NOPROTO_anim_free
+undefined1 anim_free(...);
 #endif
 #ifndef NOPROTO_astgrid_draw_projected_outline
 void astgrid_draw_projected_outline(...);
@@ -288,155 +285,47 @@ void astgrid_draw_centered_text(short param_1,undefined4 param_2,Menu *param_3);
 #ifndef NOPROTO_astgrid_renderpoints_transformed_buffer
 void astgrid_renderpoints_transformed_buffer(...);
 #endif
-#ifndef NOPROTO_astro_43235
-int astro_43235(...);
+#ifndef NOPROTO_astro_open
+void astro_open(...);
 #endif
-#ifndef NOPROTO_astro_43295
-void astro_43295(...);
+#ifndef NOPROTO_astro_set_impulse_only
+void astro_set_impulse_only(char param_1);
 #endif
-#ifndef NOPROTO_astro_43772
-void astro_43772(char param_1);
+#ifndef NOPROTO_astro_idle_tick
+undefined4 astro_idle_tick(...);
 #endif
-#ifndef NOPROTO_astro_437d3
-undefined4 astro_437d3(...);
+#ifndef NOPROTO_astro_draw_screen_tabs
+undefined4 astro_draw_screen_tabs(...);
 #endif
-#ifndef NOPROTO_astro_43a75
-undefined4 astro_43a75(...);
+#ifndef NOPROTO_astro_draw_tab_image
+undefined4 astro_draw_tab_image(...);
 #endif
-#ifndef NOPROTO_astro_43b17
-undefined4 astro_43b17(...);
+#ifndef NOPROTO_astro_redraw_space_cells
+undefined4 astro_redraw_space_cells(...);
 #endif
-#ifndef NOPROTO_astro_43c0e
-undefined4 astro_43c0e(...);
+#ifndef NOPROTO_astro_result_space
+undefined4 astro_result_space(...);
 #endif
-#ifndef NOPROTO_astro_43cf0
-undefined4 astro_43cf0(...);
+#ifndef NOPROTO_astro_result_sector
+undefined4 astro_result_sector(...);
 #endif
-#ifndef NOPROTO_astro_43fdc
-void astro_43fdc(...);
+#ifndef NOPROTO_astro_result_system
+undefined4 astro_result_system(...);
 #endif
-#ifndef NOPROTO_astro_440d7
-undefined4 astro_440d7(...);
+#ifndef NOPROTO_astro_toggle_warp_impulse
+undefined4 astro_toggle_warp_impulse(...);
 #endif
-#ifndef NOPROTO_astro_44156
-undefined4 astro_44156(...);
+#ifndef NOPROTO_astro_speed_window_draw
+undefined4 astro_speed_window_draw(...);
 #endif
-#ifndef NOPROTO_astro_441d5
-undefined4 astro_441d5(...);
+#ifndef NOPROTO_astro_can_engage
+undefined1 astro_can_engage(...);
 #endif
-#ifndef NOPROTO_astro_44254
-undefined4 astro_44254(...);
+#ifndef NOPROTO_astro_stop_pressed
+undefined4 astro_stop_pressed(...);
 #endif
-#ifndef NOPROTO_astro_442d3
-undefined4 astro_442d3(...);
-#endif
-#ifndef NOPROTO_astro_44352
-undefined4 astro_44352(...);
-#endif
-#ifndef NOPROTO_astro_443d1
-undefined4 astro_443d1(...);
-#endif
-#ifndef NOPROTO_astro_443fd
-undefined4 astro_443fd(...);
-#endif
-#ifndef NOPROTO_astro_44607
-undefined4 astro_44607(...);
-#endif
-#ifndef NOPROTO_astro_44624
-undefined4 astro_44624(...);
-#endif
-#ifndef NOPROTO_astro_44641
-undefined4 astro_44641(...);
-#endif
-#ifndef NOPROTO_astro_4465e
-undefined4 astro_4465e(...);
-#endif
-#ifndef NOPROTO_astro_44776
-void astro_44776(...);
-#endif
-#ifndef NOPROTO_astro_44880
-void astro_44880(...);
-#endif
-#ifndef NOPROTO_astro_45952
-undefined4 astro_45952(...);
-#endif
-#ifndef NOPROTO_astro_45a23
-undefined4 astro_45a23(...);
-#endif
-#ifndef NOPROTO_astro_45e3d
-void astro_45e3d(...);
-#endif
-#ifndef NOPROTO_astro_45f03
-undefined4 astro_45f03(...);
-#endif
-#ifndef NOPROTO_astro_45f25
-undefined4 astro_45f25(...);
-#endif
-#ifndef NOPROTO_astro_4605a
-undefined4 astro_4605a(...);
-#endif
-#ifndef NOPROTO_astro_4618c
-undefined1 astro_4618c(...);
-#endif
-#ifndef NOPROTO_astro_4629e
-undefined4 astro_4629e(char param_1);
-#endif
-#ifndef NOPROTO_astro_46847
-undefined4 astro_46847(...);
-#endif
-#ifndef NOPROTO_astro_4688e
-undefined4 astro_4688e(...);
-#endif
-#ifndef NOPROTO_astro_46d4d
-undefined4 astro_46d4d(...);
-#endif
-#ifndef NOPROTO_astro_47639
-void astro_47639(...);
-#endif
-#ifndef NOPROTO_astro_480d3
-void astro_480d3(...);
-#endif
-#ifndef NOPROTO_astro_481fb
-void astro_481fb(...);
-#endif
-#ifndef NOPROTO_astro_48ec6
-char * astro_48ec6(...);
-#endif
-#ifndef NOPROTO_astro_48f70
-void astro_48f70(...);
-#endif
-#ifndef NOPROTO_astro_4920b
-void astro_4920b(...);
-#endif
-#ifndef NOPROTO_astro_49b40
-int astro_49b40(...);
-#endif
-#ifndef NOPROTO_astro_49d90
-uint astro_49d90(...);
-#endif
-#ifndef NOPROTO_astro_49e6a
-void astro_49e6a(...);
-#endif
-#ifndef NOPROTO_astro_4a040
-void astro_4a040(...);
-#endif
-#ifndef NOPROTO_astro_4a141
-undefined4 * astro_4a141(...);
-#endif
-#ifndef NOPROTO_astro_4a1b3
-double astro_4a1b3(...);
-#endif
-#ifndef NOPROTO_astro_4a23f
-void astro_4a23f(int param_1,int param_2,char param_3);
-#endif
-#ifndef NOPROTO_astro_4a388
-void astro_4a388(...);
-#endif
-#ifndef NOPROTO_astro_4aa60
-void astro_4aa60(...);
-#endif
-#ifndef NOPROTO_astro_4aefd
-undefined4 astro_4aefd(...);
+#ifndef NOPROTO_astro_sector_name
+char * astro_sector_name(...);
 #endif
 #ifndef NOPROTO_astro_draw_sector_cursor
 void astro_draw_sector_cursor(...);
@@ -444,80 +333,29 @@ void astro_draw_sector_cursor(...);
 #ifndef NOPROTO_astro_draw_sector_view
 void astro_draw_sector_view(...);
 #endif
-#ifndef NOPROTO_astro_4cd7f
-void astro_4cd7f(...);
+#ifndef NOPROTO_astro_redraw_sector_grid
+void astro_redraw_sector_grid(...);
 #endif
-#ifndef NOPROTO_astro_4cecc
-void astro_4cecc(...);
+#ifndef NOPROTO_astro_build_system_boxes
+void astro_build_system_boxes(...);
 #endif
-#ifndef NOPROTO_astro_4d05f
-void astro_4d05f(...);
+#ifndef NOPROTO_astro_set_ship_place
+void astro_set_ship_place(...);
 #endif
-#ifndef NOPROTO_astro_4d80b
-void astro_4d80b(...);
+#ifndef NOPROTO_astro_journey_tick
+void astro_journey_tick(...);
 #endif
-#ifndef NOPROTO_astro_4dba6
-int astro_4dba6(...);
+#ifndef NOPROTO_astro_reset_status
+void astro_reset_status(...);
 #endif
-#ifndef NOPROTO_astro_4dd14
-uint astro_4dd14(...);
+#ifndef NOPROTO_astro_origin_kind
+void astro_origin_kind(...);
 #endif
-#ifndef NOPROTO_astro_4ddc1
-undefined4 astro_4ddc1(...);
+#ifndef NOPROTO_astro_pick_remark
+void astro_pick_remark(...);
 #endif
-#ifndef NOPROTO_astro_4dea8
-undefined4 astro_4dea8(...);
-#endif
-#ifndef NOPROTO_astro_4df8b
-void astro_4df8b(...);
-#endif
-#ifndef NOPROTO_astro_4e115
-void astro_4e115(...);
-#endif
-#ifndef NOPROTO_astro_4e4e8
-undefined4 astro_4e4e8(...);
-#endif
-#ifndef NOPROTO_astro_4e51f
-void astro_4e51f(...);
-#endif
-#ifndef NOPROTO_astro_4ebee
-void astro_4ebee(...);
-#endif
-#ifndef NOPROTO_astro_4f116
-void astro_4f116(...);
-#endif
-#ifndef NOPROTO_astro_4f6f4
-int astro_4f6f4(...);
-#endif
-#ifndef NOPROTO_astro_4f7ec
-void astro_4f7ec(...);
-#endif
-#ifndef NOPROTO_astro_4fd19
-undefined1 astro_4fd19(...);
-#endif
-#ifndef NOPROTO_astro_4fe29
-void astro_4fe29(...);
-#endif
-#ifndef NOPROTO_astro_5013f
-void astro_5013f(char param_1);
-#endif
-#ifndef NOPROTO_astro_501e4
-void astro_501e4(...);
-#endif
-#ifndef NOPROTO_astro_5028f
-void astro_5028f(...);
-#endif
-#ifndef NOPROTO_astro_5036d
-void astro_5036d(...);
-#endif
-#ifndef NOPROTO_astro_505e4
-void astro_505e4(...);
-#endif
-#ifndef NOPROTO_astro_508d0
-void astro_508d0(...);
-#endif
-#ifndef NOPROTO_astro_508ec
-undefined4 astro_508ec(...);
+#ifndef NOPROTO_astro_mark_body
+void astro_mark_body(...);
 #endif
 #ifndef NOPROTO_astro_coord_pair_destroy_in_place
 undefined4 astro_coord_pair_destroy_in_place(...);
@@ -525,121 +363,88 @@ undefined4 astro_coord_pair_destroy_in_place(...);
 #ifndef NOPROTO_astro_coord_pair_init_defaults
 int astro_coord_pair_init_defaults(...);
 #endif
-#ifndef NOPROTO_astro_509fc
-void astro_509fc(...);
+#ifndef NOPROTO_astro_set_record_text
+void astro_set_record_text(...);
 #endif
-#ifndef NOPROTO_astro_50a18
-undefined4 astro_50a18(...);
+#ifndef NOPROTO_astro_get_record_text
+undefined4 astro_get_record_text(...);
 #endif
-#ifndef NOPROTO_astro_50a38
-undefined4 astro_50a38(...);
+#ifndef NOPROTO_astro_default_view_scale
+undefined4 astro_default_view_scale(...);
 #endif
-#ifndef NOPROTO_astro_50a58
-int astro_50a58(...);
+#ifndef NOPROTO_astro_get_embedded_record
+int astro_get_embedded_record(...);
 #endif
-#ifndef NOPROTO_astro_50a7c
-void astro_50a7c(...);
+#ifndef NOPROTO_astro_set_globe_picture
+void astro_set_globe_picture(...);
 #endif
-#ifndef NOPROTO_astro_50a98
-void astro_50a98(...);
+#ifndef NOPROTO_astro_set_globe_system
+void astro_set_globe_system(...);
 #endif
-#ifndef NOPROTO_astro_50ab4
-void astro_50ab4(...);
+#ifndef NOPROTO_astro_set_globe_kind
+void astro_set_globe_kind(...);
 #endif
-#ifndef NOPROTO_astro_50ad4
-undefined1 astro_50ad4(...);
+#ifndef NOPROTO_astro_course_default_flag
+undefined1 astro_course_default_flag(...);
 #endif
-#ifndef NOPROTO_astro_50af0
-undefined4 astro_50af0(...);
+#ifndef NOPROTO_astro_box_destructor
+undefined4 astro_box_destructor(...);
 #endif
-#ifndef NOPROTO_astro_50b0c
-undefined4 astro_50b0c(...);
-#endif
-#ifndef NOPROTO_astro_asteroid_belt
-char * astro_asteroid_belt(...);
+#ifndef NOPROTO_astro_coord_pair_destructor
+undefined4 astro_coord_pair_destructor(...);
 #endif
 #ifndef NOPROTO_astro_at_location
 undefined4 astro_at_location(...);
 #endif
-#ifndef NOPROTO_astro_gas_supergiant_within
-undefined4 astro_gas_supergiant_within(...);
-#endif
-#ifndef NOPROTO_astro_its_current_destination
-int astro_its_current_destination(int *param_1,char param_2,char param_3,undefined4 param_4);
+#ifndef NOPROTO_astro_engage_pressed
+undefined4 astro_engage_pressed(...);
 #endif
 #ifndef NOPROTO_astro_load_state
 void astro_load_state(...);
 #endif
-#ifndef NOPROTO_astro_this_sector_aligned
-void astro_this_sector_aligned(...);
-#endif
-#ifndef NOPROTO_astro_unscanned_star_system
-void astro_unscanned_star_system(...);
-#endif
 #ifndef NOPROTO_astro_updating_records_per
 int astro_updating_records_per(...);
 #endif
-#ifndef NOPROTO_astromap_50b28
-undefined2 * astromap_50b28(undefined2 *param_1,char param_2,char param_3);
+#ifndef NOPROTO_astromap_coord3a_init
+void astromap_coord3a_init(void *self,unsigned short x,unsigned short y,unsigned short z);
 #endif
-#ifndef NOPROTO_astromap_51ad4
-int astromap_51ad4(...);
+#ifndef NOPROTO_astromap_coord3b_init
+void astromap_coord3b_init(void *self,unsigned short x,unsigned short y,unsigned short z);
 #endif
-#ifndef NOPROTO_astromap_51b81
-void astromap_51b81(int param_1,char param_2,char param_3,char param_4,char param_5,char param_6,char param_7);
-#endif
-#ifndef NOPROTO_astromap_51e4c
-void astromap_51e4c(void *self,unsigned short x,unsigned short y,unsigned short z);
-#endif
-#ifndef NOPROTO_astromap_51ed8
-void astromap_51ed8(void *self,unsigned short x,unsigned short y,unsigned short z);
-#endif
-#ifndef NOPROTO_astromap_51f64
-undefined4 astromap_51f64(...);
-#endif
-#ifndef NOPROTO_astromap_51f8c
-undefined2 * astromap_51f8c(...);
-#endif
-#ifndef NOPROTO_astromap_5204c
-void astromap_5204c(...);
-#endif
-#ifndef NOPROTO_astromap_520c9
-void astromap_520c9(...);
-#endif
-#ifndef NOPROTO_astromap_5213e
-void astromap_5213e(...);
+#ifndef NOPROTO_astromap_pos_clear
+void astromap_pos_clear(...);
 #endif
 undefined4 *
-astromap_5223d(...);
-#ifndef NOPROTO_audio_7515c
-void audio_7515c(int param_1,int param_2,char param_3);
+astromap_desc_init(...);
+#ifndef NOPROTO_audio_cue_schedule
+void audio_cue_schedule(int param_1,int param_2,char param_3);
 #endif
-#ifndef NOPROTO_audio_751e0
-void audio_751e0(...);
+#ifndef NOPROTO_audio_cue_stop_speaker
+void audio_cue_stop_speaker(...);
 #endif
-#ifndef NOPROTO_audio_75217
-void audio_75217(...);
+#ifndef NOPROTO_audio_speaker_stop
+void audio_speaker_stop(...);
 #endif
-#ifndef NOPROTO_audio_752e0
-void audio_752e0(...);
+#ifndef NOPROTO_audio_delayed_cues_poll
+void audio_delayed_cues_poll(...);
 #endif
-#ifndef NOPROTO_audio_75451
-void audio_75451(...);
+#ifndef NOPROTO_audio_channels_advance
+void audio_channels_advance(...);
 #endif
-#ifndef NOPROTO_audio_75682
-void audio_75682(...);
+#ifndef NOPROTO_audio_init_stub
+void audio_init_stub(...);
 #endif
-#ifndef NOPROTO_audio_75693
-void audio_75693(...);
+#ifndef NOPROTO_audio_shutdown_stub
+void audio_shutdown_stub(...);
 #endif
-#ifndef NOPROTO_audio_756a4
-void audio_756a4(...);
+#ifndef NOPROTO_audio_update
+void audio_update(...);
 #endif
-#ifndef NOPROTO_audio_75719
-int audio_75719(...);
+#ifndef NOPROTO_audio_channel_find_free
+int audio_channel_find_free(...);
 #endif
-#ifndef NOPROTO_audio_759d9
-undefined1 audio_759d9(...);
+#ifndef NOPROTO_audio_speaker_is_busy
+undefined1 audio_speaker_is_busy(...);
 #endif
 #ifndef NOPROTO_away_mission_loop
 uint away_mission_loop(...);
@@ -656,8 +461,8 @@ uint awaycurs_skip_line(...);
 #ifndef NOPROTO_awaycurs_find_section
 undefined4 awaycurs_find_section(...);
 #endif
-#ifndef NOPROTO_awaycurs_3cfa9
-char * awaycurs_3cfa9(...);
+#ifndef NOPROTO_awaycurs_find_hint
+char * awaycurs_find_hint(...);
 #endif
 #ifndef NOPROTO_awaycurs_idle_chatter
 void awaycurs_idle_chatter(...);
@@ -665,14 +470,14 @@ void awaycurs_idle_chatter(...);
 #ifndef NOPROTO_awaycurs_set_cursor
 void awaycurs_set_cursor(...);
 #endif
-#ifndef NOPROTO_awaycurs_3d42f
-void awaycurs_3d42f(...);
+#ifndef NOPROTO_awaycurs_save_cursor
+void awaycurs_save_cursor(...);
 #endif
 #ifndef NOPROTO_awaycurs_load_cursors
 void awaycurs_load_cursors(...);
 #endif
-#ifndef NOPROTO_awaycurs_3d61a
-void awaycurs_3d61a(...);
+#ifndef NOPROTO_awaycurs_free_cursors
+void awaycurs_free_cursors(...);
 #endif
 #ifndef NOPROTO_awaycurs_select_cursor
 void awaycurs_select_cursor(...);
@@ -686,11 +491,11 @@ void awaycurs_install_cursor(...);
 #ifndef NOPROTO_awaycurs_idle_cursor_timer
 void awaycurs_idle_cursor_timer(...);
 #endif
-#ifndef NOPROTO_awaycurs_3dc90
-undefined4 awaycurs_3dc90(...);
+#ifndef NOPROTO_sprite_get_pixels
+undefined4 sprite_get_pixels(...);
 #endif
-#ifndef NOPROTO_awaycurs_3dcb0
-int awaycurs_3dcb0(...);
+#ifndef NOPROTO_sprite_get_hot_spot
+int sprite_get_hot_spot(...);
 #endif
 #ifndef NOPROTO_awaycurs_dist_to_segment
 int awaycurs_dist_to_segment(...);
@@ -701,47 +506,47 @@ void awaycurs_segment_intersect(...);
 #ifndef NOPROTO_awaycurs_distance
 int awaycurs_distance(...);
 #endif
-#ifndef NOPROTO_awaycurs_3dfe5
-undefined4 awaycurs_3dfe5(...);
+#ifndef NOPROTO_awaycurs_snap_to_region_cell
+undefined4 awaycurs_snap_to_region_cell(...);
 #endif
 #ifndef NOPROTO_awaycurs_nearest_region_edge
 short * awaycurs_nearest_region_edge(...);
 #endif
-#ifndef NOPROTO_awaycurs_3e2a9
-int awaycurs_3e2a9(...);
+#ifndef NOPROTO_awaycurs_avoid_walkers
+int awaycurs_avoid_walkers(...);
 #endif
 #ifndef NOPROTO_awaycurs_path_append
 int awaycurs_path_append(...);
 #endif
 undefined4
-awaycurs_3e793(...);
+awaycurs_search_regions(...);
 #ifndef NOPROTO_awaycurs_point_in_region
 undefined1 awaycurs_point_in_region(...);
 #endif
-#ifndef NOPROTO_awaycurs_3f0fd
-void awaycurs_3f0fd(...);
+#ifndef NOPROTO_awaycurs_plan_path
+void awaycurs_plan_path(...);
 #endif
 #ifndef NOPROTO_awaycurs_point_in_polygon
 int awaycurs_point_in_polygon(...);
 #endif
-#ifndef NOPROTO_awaycurs_3f511
-short * awaycurs_3f511(int x, int y, signed char mode);
+#ifndef NOPROTO_awaycurs_find_region_at
+short * awaycurs_find_region_at(int x, int y, signed char mode);
 #endif
-#ifndef NOPROTO_awaycurs_3f888
-int awaycurs_3f888(...);
+#ifndef NOPROTO_awaycurs_region_depth
+int awaycurs_region_depth(...);
 #endif
-#ifndef NOPROTO_awaycurs_3fa61
+#ifndef NOPROTO_awaycurs_depth_scale_at
 undefined4
-awaycurs_3fa61(...);
+awaycurs_depth_scale_at(...);
 #endif
-#ifndef NOPROTO_awaycurs_bad_timer_val
-void awaycurs_bad_timer_val(...);
+#ifndef NOPROTO_awaycurs_set_hint_timer
+void awaycurs_set_hint_timer(...);
 #endif
-#ifndef NOPROTO_awaycurs_entrance_slot
-void awaycurs_entrance_slot(...);
+#ifndef NOPROTO_awaycurs_entrance_position
+void awaycurs_entrance_position(...);
 #endif
-#ifndef NOPROTO_awaycurs_get_dat_20fdcc
-undefined4 awaycurs_get_dat_20fdcc(...);
+#ifndef NOPROTO_awaycurs_get_hint_section
+undefined4 awaycurs_get_hint_section(...);
 #endif
 #ifndef NOPROTO_awayteam_draw_image_item
 void awayteam_draw_image_item(...);
@@ -800,191 +605,179 @@ void awayteam_draw_panel_text(...);
 #ifndef NOPROTO_screen_draw_image_clipped
 void screen_draw_image_clipped(...);
 #endif
-#ifndef NOPROTO_awayteam_32a00
-double awayteam_32a00(...);
+#ifndef NOPROTO_blit_clip
+double blit_clip(...);
 #endif
-#ifndef NOPROTO_awayteam_32b3e
-double awayteam_32b3e(...);
+#ifndef NOPROTO_blit_copy_transparent
+double blit_copy_transparent(...);
 #endif
 #ifndef NOPROTO_screen_draw_image
 void screen_draw_image(...);
 #endif
-#ifndef NOPROTO_awayteam_32bb4
-void awayteam_32bb4(...);
+#ifndef NOPROTO_blit_copy_opaque
+void blit_copy_opaque(...);
 #endif
-#ifndef NOPROTO_awayteam_32c44
-void awayteam_32c44(...);
+#ifndef NOPROTO_screen_draw_scaled
+void screen_draw_scaled(...);
 #endif
-#ifndef NOPROTO_awayteam_32c81
-void awayteam_32c81(...);
+#ifndef NOPROTO_scaled_draw
+void scaled_draw(...);
 #endif
-#ifndef NOPROTO_awayteam_32cfc
-void awayteam_32cfc(...);
+#ifndef NOPROTO_scaled_setup
+void scaled_setup(...);
 #endif
-#ifndef NOPROTO_awayteam_32f3b
-void awayteam_32f3b(...);
+#ifndef NOPROTO_scaled_blit
+void scaled_blit(...);
 #endif
-#ifndef NOPROTO_awayteam_32fb0
-short awayteam_32fb0(...);
+#ifndef NOPROTO_scaled_skip_steps
+short scaled_skip_steps(...);
 #endif
-#ifndef NOPROTO_awayteam_32fcb
-void awayteam_32fcb(...);
+#ifndef NOPROTO_scaled_fill_steps
+void scaled_fill_steps(...);
 #endif
-#ifndef NOPROTO_awayteam_330b6
-void awayteam_330b6(...);
+#ifndef NOPROTO_screen_grab_rect
+void screen_grab_rect(...);
 #endif
-#ifndef NOPROTO_awayteam_33115
-void awayteam_33115(...);
+#ifndef NOPROTO_rle_fill_run_exact
+int rle_fill_run_exact(...);
 #endif
-#ifndef NOPROTO_awayteam_33160
-int awayteam_33160(...);
+#ifndef NOPROTO_rle_fill_block
+void rle_fill_block(...);
 #endif
-#ifndef NOPROTO_awayteam_331d6
-void awayteam_331d6(...);
+#ifndef NOPROTO_image_unpack
+void image_unpack(...);
 #endif
-#ifndef NOPROTO_awayteam_3327b
-void awayteam_3327b(...);
+#ifndef NOPROTO_screen_draw_packed
+void screen_draw_packed(...);
 #endif
-#ifndef NOPROTO_awayteam_333ad
-void awayteam_333ad(...);
+#ifndef NOPROTO_palette_write_queue
+void palette_write_queue(...);
 #endif
-#ifndef NOPROTO_awayteam_3366a
-void awayteam_3366a(...);
+#ifndef NOPROTO_palette_write_registers
+undefined1 palette_write_registers(...);
 #endif
-#ifndef NOPROTO_awayteam_337df
-void awayteam_337df(...);
+#ifndef NOPROTO_vga_wait_retrace
+undefined2 vga_wait_retrace(...);
 #endif
-#ifndef NOPROTO_awayteam_33afa
-void awayteam_33afa(...);
+#ifndef NOPROTO_palette_write
+void palette_write(...);
 #endif
-#ifndef NOPROTO_awayteam_33b38
-undefined1 awayteam_33b38(...);
+#ifndef NOPROTO_image_to_masked_words
+void image_to_masked_words(...);
 #endif
-#ifndef NOPROTO_awayteam_33b72
-undefined2 awayteam_33b72(...);
+#ifndef NOPROTO_text_pixel_width
+uint text_pixel_width(...);
 #endif
-#ifndef NOPROTO_awayteam_33bda
-void awayteam_33bda(...);
-#endif
-#ifndef NOPROTO_awayteam_33cdc
-void awayteam_33cdc(...);
-#endif
-#ifndef NOPROTO_awayteam_33d30
-uint awayteam_33d30(...);
-#endif
-#ifndef NOPROTO_screen_draw_text_alias
-void screen_draw_text_alias(...);
+#ifndef NOPROTO_screen_draw_string
+void screen_draw_string(...);
 #endif
 #ifndef NOPROTO_screen_draw_text
 void screen_draw_text(...);
 #endif
-#ifndef NOPROTO_awayteam_33e76
-void awayteam_33e76(...);
+#ifndef NOPROTO_text_draw_clipped
+void text_draw_clipped(...);
 #endif
-#ifndef NOPROTO_awayteam_33f6d
-void awayteam_33f6d(...);
+#ifndef NOPROTO_text_draw_chars
+void text_draw_chars(...);
 #endif
-#ifndef NOPROTO_awayteam_34050
-void awayteam_34050(...);
+#ifndef NOPROTO_screen_xor_frame
+void screen_xor_frame(...);
 #endif
-#ifndef NOPROTO_awayteam_340bb
-void awayteam_340bb(undefined1 param_1);
+#ifndef NOPROTO_vesa_invert_hline
+void vesa_invert_hline(undefined1 param_1);
 #endif
-#ifndef NOPROTO_awayteam_341b5
-void awayteam_341b5(...);
+#ifndef NOPROTO_vesa_invert_vline
+void vesa_invert_vline(...);
 #endif
-#ifndef NOPROTO_awayteam_34240
-undefined4 awayteam_34240(...);
+#ifndef NOPROTO_display_init
+undefined4 display_init(...);
 #endif
-#ifndef NOPROTO_awayteam_342db
-undefined4 awayteam_342db(...);
+#ifndef NOPROTO_display_shutdown
+undefined4 display_shutdown(...);
 #endif
-#ifndef NOPROTO_awayteam_34320
-int awayteam_34320(...);
+#ifndef NOPROTO_display_set_movie_mode
+int display_set_movie_mode(...);
 #endif
-#ifndef NOPROTO_awayteam_3432f
-undefined4 awayteam_3432f(...);
+#ifndef NOPROTO_display_mode_320x200x256
+undefined4 display_mode_320x200x256(...);
 #endif
-#ifndef NOPROTO_awayteam_3433f
-undefined2 awayteam_3433f(...);
+#ifndef NOPROTO_display_mode_640x480x256
+undefined2 display_mode_640x480x256(...);
 #endif
-#ifndef NOPROTO_awayteam_34345
-undefined2 awayteam_34345(...);
+#ifndef NOPROTO_display_mode_320x200x32k
+undefined2 display_mode_320x200x32k(...);
 #endif
-#ifndef NOPROTO_awayteam_3434b
-undefined2 awayteam_3434b(...);
+#ifndef NOPROTO_display_mode_640x480x32k
+undefined2 display_mode_640x480x32k(...);
 #endif
-#ifndef NOPROTO_awayteam_34351
-undefined2 awayteam_34351(...);
+#ifndef NOPROTO_display_mode_320x200x64k
+undefined2 display_mode_320x200x64k(...);
 #endif
-#ifndef NOPROTO_awayteam_34357
-undefined2 awayteam_34357(...);
+#ifndef NOPROTO_display_mode_640x480x64k
+undefined2 display_mode_640x480x64k(...);
 #endif
-#ifndef NOPROTO_awayteam_3435d
-undefined2 awayteam_3435d(...);
+#ifndef NOPROTO_display_mode_320x200x16m
+undefined2 display_mode_320x200x16m(...);
 #endif
-#ifndef NOPROTO_awayteam_34363
-undefined2 awayteam_34363(...);
+#ifndef NOPROTO_display_mode_640x480x16m
+undefined2 display_mode_640x480x16m(...);
 #endif
-#ifndef NOPROTO_awayteam_343e7
-void awayteam_343e7(...);
+#ifndef NOPROTO_display_restore_mode
+void display_restore_mode(...);
 #endif
-#ifndef NOPROTO_awayteam_343ee
-void awayteam_343ee(...);
+#ifndef NOPROTO_display_update
+void display_update(...);
 #endif
-#ifndef NOPROTO_awayteam_34512
-void awayteam_34512(...);
+#ifndef NOPROTO_cursor_draw_row
+void cursor_draw_row(...);
 #endif
-#ifndef NOPROTO_awayteam_34600
-void awayteam_34600(...);
+#ifndef NOPROTO_cursor_draw
+void cursor_draw(...);
 #endif
-#ifndef NOPROTO_awayteam_34726
-void awayteam_34726(...);
+#ifndef NOPROTO_cursor_erase
+void cursor_erase(...);
 #endif
-#ifndef NOPROTO_awayteam_34789
-void awayteam_34789(byte *param_1,undefined1 param_2);
+#ifndef NOPROTO_vesa_draw_cursor_row
+void vesa_draw_cursor_row(byte *param_1,undefined1 param_2);
 #endif
-#ifndef NOPROTO_awayteam_3484d
-void awayteam_3484d(undefined1 param_1);
+#ifndef NOPROTO_vesa_copy_row
+void vesa_copy_row(undefined1 param_1);
 #endif
-#ifndef NOPROTO_awayteam_348d3
-int awayteam_348d3(...);
+#ifndef NOPROTO_vesa_set_write_bank
+int vesa_set_write_bank(...);
 #endif
-#ifndef NOPROTO_awayteam_348e9
-void awayteam_348e9(...);
+#ifndef NOPROTO_vesa_set_bank
+void vesa_set_bank(...);
 #endif
-#ifndef NOPROTO_awayteam_34a33
-undefined4 awayteam_34a33(...);
+#ifndef NOPROTO_cursor_redraw_moved
+undefined4 cursor_redraw_moved(...);
 #endif
-#ifndef NOPROTO_awayteam_34a74
-undefined4 awayteam_34a74(...);
+#ifndef NOPROTO_cursor_erase_moved
+undefined4 cursor_erase_moved(...);
 #endif
-#ifndef NOPROTO_awayteam_34a87
-uint awayteam_34a87(...);
+#ifndef NOPROTO_vesa_detect_mode
+uint vesa_detect_mode(...);
 #endif
-#ifndef NOPROTO_awayteam_34cb5
-void awayteam_34cb5(...);
+#ifndef NOPROTO_vesa_free_dos_memory
+void vesa_free_dos_memory(...);
 #endif
-#ifndef NOPROTO_awayteam_34cc3
-undefined4 awayteam_34cc3(...);
+#ifndef NOPROTO_vesa_set_mode
+undefined4 vesa_set_mode(...);
 #endif
-#ifndef NOPROTO_awayteam_34ce2
-void awayteam_34ce2(undefined1 param_1);
+#ifndef NOPROTO_vesa_copy_row_dwords
+void vesa_copy_row_dwords(undefined1 param_1);
 #endif
-#ifndef NOPROTO_awayteam_34ecf
-void awayteam_34ecf(...);
+#ifndef NOPROTO_line_draw_core
+void line_draw_core(...);
 #endif
-#ifndef NOPROTO_awayteam_34ef4
-void awayteam_34ef4(...);
-#endif
-#ifndef NOPROTO_awayteam_35007
-void awayteam_35007(...);
+#ifndef NOPROTO_line_fill_row
+void line_fill_row(...);
 #endif
 #ifndef NOPROTO_screen_set_clip
 void screen_set_clip(...);
 #endif
-#ifndef NOPROTO_awayteam_3508c
-void awayteam_3508c(...);
+#ifndef NOPROTO_screen_put_pixel
+void screen_put_pixel(...);
 #endif
 #ifndef NOPROTO_screen_draw_vline
 void screen_draw_vline(...);
@@ -992,137 +785,137 @@ void screen_draw_vline(...);
 #ifndef NOPROTO_screen_draw_hline
 void screen_draw_hline(...);
 #endif
-#ifndef NOPROTO_awayteam_35490
-void awayteam_35490(...);
+#ifndef NOPROTO_mouse_reset
+void mouse_reset(...);
 #endif
-#ifndef NOPROTO_awayteam_35498
-void awayteam_35498(...);
+#ifndef NOPROTO_mouse_set_range_x
+void mouse_set_range_x(...);
 #endif
-#ifndef NOPROTO_awayteam_354b3
-void awayteam_354b3(...);
+#ifndef NOPROTO_mouse_set_range_y
+void mouse_set_range_y(...);
 #endif
-#ifndef NOPROTO_awayteam_354ce
-void awayteam_354ce(...);
+#ifndef NOPROTO_mouse_set_position
+void mouse_set_position(...);
 #endif
-#ifndef NOPROTO_awayteam_3575c
-bool awayteam_3575c(...);
+#ifndef NOPROTO_mouse_is_visible
+bool mouse_is_visible(...);
 #endif
-#ifndef NOPROTO_awayteam_3576c
-void awayteam_3576c(...);
+#ifndef NOPROTO_interrupt_hook
+void interrupt_hook(...);
 #endif
-#ifndef NOPROTO_awayteam_357a2
-void awayteam_357a2(...);
+#ifndef NOPROTO_interrupt_restore
+void interrupt_restore(...);
 #endif
-#ifndef NOPROTO_awayteam_357ae
-int awayteam_357ae(...);
+#ifndef NOPROTO_timer_install
+int timer_install(...);
 #endif
-#ifndef NOPROTO_awayteam_3585e
-void awayteam_3585e(...);
+#ifndef NOPROTO_timer_remove
+void timer_remove(...);
 #endif
-#ifndef NOPROTO_awayteam_358be
-void awayteam_358be(...);
+#ifndef NOPROTO_timer_set_rate
+void timer_set_rate(...);
 #endif
-#ifndef NOPROTO_awayteam_358e7
-double awayteam_358e7(...);
+#ifndef NOPROTO_timer_interrupt
+double timer_interrupt(...);
 #endif
-#ifndef NOPROTO_awayteam_35934
-undefined4 awayteam_35934(...);
+#ifndef NOPROTO_lock_code_region
+undefined4 lock_code_region(...);
 #endif
-#ifndef NOPROTO_awayteam_35979
-undefined4 awayteam_35979(...);
+#ifndef NOPROTO_unlock_code_region
+undefined4 unlock_code_region(...);
 #endif
-#ifndef NOPROTO_awayteam_359be
-undefined4 awayteam_359be(...);
+#ifndef NOPROTO_lock_data_region
+undefined4 lock_data_region(...);
 #endif
-#ifndef NOPROTO_awayteam_35a48
-void awayteam_35a48(...);
+#ifndef NOPROTO_dpmi_disable_interrupts
+void dpmi_disable_interrupts(...);
 #endif
-#ifndef NOPROTO_awayteam_35a4f
-void awayteam_35a4f(...);
+#ifndef NOPROTO_dpmi_restore_interrupts
+void dpmi_restore_interrupts(...);
 #endif
-#ifndef NOPROTO_awayteam_35b38
-void awayteam_35b38(...);
+#ifndef NOPROTO_adpcm_decode_mono
+void adpcm_decode_mono(...);
 #endif
-#ifndef NOPROTO_awayteam_35e15
-void awayteam_35e15(...);
+#ifndef NOPROTO_adpcm_decode_stereo
+void adpcm_decode_stereo(...);
 #endif
 #ifndef NOPROTO_screen_draw_transparent
 void screen_draw_transparent(...);
 #endif
-#ifndef NOPROTO_awayteam_36248
-void awayteam_36248(...);
+#ifndef NOPROTO_critical_error_install
+void critical_error_install(...);
 #endif
-#ifndef NOPROTO_awayteam_362a4
-void awayteam_362a4(...);
+#ifndef NOPROTO_critical_error_remove
+void critical_error_remove(...);
 #endif
-#ifndef NOPROTO_awayteam_362f2
-undefined1 awayteam_362f2(...);
+#ifndef NOPROTO_critical_error_handler
+undefined1 critical_error_handler(...);
 #endif
-#ifndef NOPROTO_awayteam_36304
-void awayteam_36304(...);
+#ifndef NOPROTO_movie_double_page_address
+void movie_double_page_address(...);
 #endif
-#ifndef NOPROTO_awayteam_36320
-int awayteam_36320(...);
+#ifndef NOPROTO_movie_double_present
+int movie_double_present(...);
 #endif
-#ifndef NOPROTO_awayteam_36327
-double awayteam_36327(...);
+#ifndef NOPROTO_movie_double_8bit_split
+double movie_double_8bit_split(...);
 #endif
-#ifndef NOPROTO_awayteam_36485
-double awayteam_36485(...);
+#ifndef NOPROTO_movie_double_8bit
+double movie_double_8bit(...);
 #endif
-#ifndef NOPROTO_awayteam_3653d
-double awayteam_3653d(...);
+#ifndef NOPROTO_movie_double_16bit_split
+double movie_double_16bit_split(...);
 #endif
-#ifndef NOPROTO_awayteam_366e1
-double awayteam_366e1(...);
+#ifndef NOPROTO_movie_double_16bit
+double movie_double_16bit(...);
 #endif
-#ifndef NOPROTO_awayteam_367c0
-undefined4 awayteam_367c0(...);
+#ifndef NOPROTO_movie_double_init
+undefined4 movie_double_init(...);
 #endif
-#ifndef NOPROTO_awayteam_3687b
-int awayteam_3687b(...);
+#ifndef NOPROTO_movie_double_close
+int movie_double_close(...);
 #endif
-#ifndef NOPROTO_awayteam_3688c
-double awayteam_3688c(...);
+#ifndef NOPROTO_movie_double_build_banks
+double movie_double_build_banks(...);
 #endif
-#ifndef NOPROTO_awayteam_36932
-double awayteam_36932(...);
+#ifndef NOPROTO_movie_double_lock_code
+double movie_double_lock_code(...);
 #endif
-#ifndef NOPROTO_awayteam_3698a
-double awayteam_3698a(...);
+#ifndef NOPROTO_movie_double_lock_data
+double movie_double_lock_data(...);
 #endif
-#ifndef NOPROTO_awayteam_369e2
-double awayteam_369e2(...);
+#ifndef NOPROTO_movie_double_unlock_code
+double movie_double_unlock_code(...);
 #endif
-#ifndef NOPROTO_awayteam_36a1b
-double awayteam_36a1b(...);
+#ifndef NOPROTO_movie_double_unlock_data
+double movie_double_unlock_data(...);
 #endif
-#ifndef NOPROTO_awayteam_36a54
-void awayteam_36a54(...);
+#ifndef NOPROTO_keyboard_install
+void keyboard_install(...);
 #endif
-#ifndef NOPROTO_awayteam_36aff
-void awayteam_36aff(...);
+#ifndef NOPROTO_keyboard_remove
+void keyboard_remove(...);
 #endif
-#ifndef NOPROTO_awayteam_36b7e
-void awayteam_36b7e(...);
+#ifndef NOPROTO_keypad_capture_start
+void keypad_capture_start(...);
 #endif
-#ifndef NOPROTO_awayteam_36c56
-double awayteam_36c56(...);
+#ifndef NOPROTO_keyboard_save_leds
+double keyboard_save_leds(...);
 #endif
-#ifndef NOPROTO_awayteam_36cb3
-double awayteam_36cb3(...);
+#ifndef NOPROTO_keyboard_restore_leds
+double keyboard_restore_leds(...);
 #endif
-#ifndef NOPROTO_awayteam_36cf7
-void awayteam_36cf7(...);
+#ifndef NOPROTO_keyboard_wait_ready
+void keyboard_wait_ready(...);
 #endif
-#ifndef NOPROTO_awayteam_36d03
-undefined1 awayteam_36d03(...);
+#ifndef NOPROTO_keyboard_send_byte
+undefined1 keyboard_send_byte(...);
 #endif
-#ifndef NOPROTO_awayteam_36d3f
-undefined4 awayteam_36d3f(...);
+#ifndef NOPROTO_keyboard_interrupt
+undefined4 keyboard_interrupt(...);
 #endif
-#ifndef NOPROTO_awayteam_36e52
-void awayteam_36e52(...);
+#ifndef NOPROTO_ctrl_break_interrupt
+void ctrl_break_interrupt(...);
 #endif
 #ifndef NOPROTO_awayteam_draw_health_bar
 void awayteam_draw_health_bar(...);
@@ -1268,32 +1061,32 @@ void awayteam_describe_use(...);
 #ifndef NOPROTO_awayteam_current_person_set
 void awayteam_current_person_set(...);
 #endif
-#ifndef NOPROTO_awayteam_dpmi_int31
-undefined4 awayteam_dpmi_int31(...);
+#ifndef NOPROTO_unlock_data_region
+undefined4 unlock_data_region(...);
 #endif
-#ifndef NOPROTO_awayteam_restore_draw_state
-void awayteam_restore_draw_state(...);
+#ifndef NOPROTO_screen_restore_text_state
+void screen_restore_text_state(...);
 #endif
-#ifndef NOPROTO_awayteam_save_draw_state
-void awayteam_save_draw_state(...);
+#ifndef NOPROTO_screen_save_text_state
+void screen_save_text_state(...);
 #endif
 #ifndef NOPROTO_awayteam_say_fail_line
 void awayteam_say_fail_line(...);
 #endif
-#ifndef NOPROTO_awayteam_select_font
-void awayteam_select_font(...);
+#ifndef NOPROTO_screen_select_font
+void screen_select_font(...);
 #endif
-#ifndef NOPROTO_awayteam_set_dat_1041b0
-void awayteam_set_dat_1041b0(char param_1);
+#ifndef NOPROTO_blit_set_transparent_color
+void blit_set_transparent_color(char param_1);
 #endif
-#ifndef NOPROTO_awayteam_set_dat_15955c
-void awayteam_set_dat_15955c(...);
+#ifndef NOPROTO_timer_set_callback
+void timer_set_callback(...);
 #endif
-#ifndef NOPROTO_awayteam_set_dat_1595f6
-void awayteam_set_dat_1595f6(...);
+#ifndef NOPROTO_keypad_capture_stop
+void keypad_capture_stop(...);
 #endif
-#ifndef NOPROTO_awayteam_set_text_colors
-void awayteam_set_text_colors(...);
+#ifndef NOPROTO_screen_set_text_colors
+void screen_set_text_colors(...);
 #endif
 #ifndef NOPROTO_awayteam_toggle_bitmaps_on
 void awayteam_toggle_bitmaps_on(...);
@@ -1307,8 +1100,8 @@ void awayteam_toggle_polys_on(...);
 #ifndef NOPROTO_panel_draw
 void panel_draw(...);
 #endif
-#ifndef NOPROTO_awayteam_update_span_bounds
-void awayteam_update_span_bounds(...);
+#ifndef NOPROTO_screen_mark_dirty
+void screen_mark_dirty(...);
 #endif
 #ifndef NOPROTO_bios_kbd_access
 uint bios_kbd_access(...);
@@ -1322,76 +1115,76 @@ void boot_main(...);
 #ifndef NOPROTO_boot_sequence
 void boot_sequence(...);
 #endif
-#ifndef NOPROTO_bridge_5f33c
-void bridge_5f33c(...);
+#ifndef NOPROTO_bridge_load_sounds
+void bridge_load_sounds(...);
 #endif
-#ifndef NOPROTO_bridge_5f3fc
-void bridge_5f3fc(...);
+#ifndef NOPROTO_bridge_free_sounds
+void bridge_free_sounds(...);
 #endif
-#ifndef NOPROTO_bridge_5f459
-undefined4 bridge_5f459(...);
+#ifndef NOPROTO_bridge_update_hover_label
+undefined4 bridge_update_hover_label(...);
 #endif
-#ifndef NOPROTO_bridge_5f566
-void bridge_5f566(...);
+#ifndef NOPROTO_bridge_enable_hotspots
+void bridge_enable_hotspots(...);
 #endif
-#ifndef NOPROTO_bridge_5f5b1
-undefined4 bridge_5f5b1(...);
+#ifndef NOPROTO_bridge_toggle_viewscreen
+undefined4 bridge_toggle_viewscreen(...);
 #endif
-#ifndef NOPROTO_bridge_5fcf2
-void bridge_5fcf2(...);
+#ifndef NOPROTO_bridge_refresh_viewscreen_ship
+void bridge_refresh_viewscreen_ship(...);
 #endif
 undefined4
-bridge_5fe31(...);
-#ifndef NOPROTO_bridge_60725
-uint bridge_60725(...);
+bridge_choose_occupant(...);
+#ifndef NOPROTO_bridge_admin_pressed
+uint bridge_admin_pressed(...);
 #endif
-#ifndef NOPROTO_bridge_6076d
-undefined4 bridge_6076d(...);
+#ifndef NOPROTO_bridge_course_scroll_up
+undefined4 bridge_course_scroll_up(...);
 #endif
-#ifndef NOPROTO_bridge_607c8
-undefined4 bridge_607c8(...);
+#ifndef NOPROTO_bridge_course_scroll_down
+undefined4 bridge_course_scroll_down(...);
 #endif
-#ifndef NOPROTO_bridge_60823
-undefined4 bridge_60823(...);
+#ifndef NOPROTO_bridge_course_select
+undefined4 bridge_course_select(...);
 #endif
-#ifndef NOPROTO_bridge_608f1
-undefined4 bridge_608f1(...);
+#ifndef NOPROTO_bridge_draw_course_row
+undefined4 bridge_draw_course_row(...);
 #endif
-#ifndef NOPROTO_bridge_60ac3
-undefined4 bridge_60ac3(...);
+#ifndef NOPROTO_bridge_draw_navigation
+undefined4 bridge_draw_navigation(...);
 #endif
-#ifndef NOPROTO_bridge_60fac
-uint bridge_60fac(...);
+#ifndef NOPROTO_bridge_key_pressed
+uint bridge_key_pressed(...);
 #endif
-#ifndef NOPROTO_bridge_61012
-void bridge_61012(...);
+#ifndef NOPROTO_bridge_create_controls
+void bridge_create_controls(...);
 #endif
-#ifndef NOPROTO_bridge_616d9
-undefined4 bridge_616d9(...);
+#ifndef NOPROTO_bridge_dispatch_pending
+undefined4 bridge_dispatch_pending(...);
 #endif
-#ifndef NOPROTO_bridge_61ae7
-uint bridge_61ae7(...);
+#ifndef NOPROTO_bridge_tick
+uint bridge_tick(...);
 #endif
-#ifndef NOPROTO_bridge_6231d
-void bridge_6231d(short param_1);
+#ifndef NOPROTO_bridge_cleanup_sprites
+void bridge_cleanup_sprites(short param_1);
 #endif
-#ifndef NOPROTO_bridge_625c7
-void bridge_625c7(undefined4 *result);
+#ifndef NOPROTO_bridge_on_arrival
+void bridge_on_arrival(undefined4 *result);
 #endif
-#ifndef NOPROTO_bridge_628e0
-void bridge_628e0(...);
+#ifndef NOPROTO_bridge_wait_ticks
+void bridge_wait_ticks(...);
 #endif
-#ifndef NOPROTO_bridge_62b7c
-undefined4 bridge_62b7c(...);
+#ifndef NOPROTO_bridge_sprite_get_data
+undefined4 bridge_sprite_get_data(...);
 #endif
-#ifndef NOPROTO_bridge_62b9c
-void bridge_62b9c(...);
+#ifndef NOPROTO_bridge_sprite_set_object
+void bridge_sprite_set_object(...);
 #endif
-#ifndef NOPROTO_bridge_62bbc
-void bridge_62bbc(...);
+#ifndef NOPROTO_bridge_sprite_clear_field
+void bridge_sprite_clear_field(...);
 #endif
-#ifndef NOPROTO_bridge_brdgworf_spr
-void bridge_brdgworf_spr(...);
+#ifndef NOPROTO_bridge_create_crew_sprites
+void bridge_create_crew_sprites(...);
 #endif
 #ifndef NOPROTO_bridge_loop
 uint bridge_loop(...);
@@ -1405,143 +1198,122 @@ int bridge_room_empty(...);
 #ifndef NOPROTO_bridge_viewscreen_session
 undefined4 bridge_viewscreen_session(...);
 #endif
-#ifndef NOPROTO_camera_8ef28
-void camera_8ef28(...);
+#ifndef NOPROTO_camera_try_warp_out
+void camera_try_warp_out(...);
 #endif
-#ifndef NOPROTO_camera_8f210
-undefined4 camera_8f210(float *param_1,float *param_2,float param_3);
+#ifndef NOPROTO_camera_within_distance
+undefined4 camera_within_distance(float *param_1,float *param_2,float param_3);
 #endif
-#ifndef NOPROTO_camera_8f36d
-void camera_8f36d(...);
+#ifndef NOPROTO_camera_free
+void camera_free(...);
 #endif
-#ifndef NOPROTO_camera_8f3d6
-int camera_8f3d6(...);
+#ifndef NOPROTO_camera_cut_to
+int camera_cut_to(...);
 #endif
-#ifndef NOPROTO_camera_8f5ed
-void camera_8f5ed(...);
+#ifndef NOPROTO_camera_stack_clear
+void camera_stack_clear(...);
 #endif
-#ifndef NOPROTO_camera_8f619
-void camera_8f619(...);
+#ifndef NOPROTO_camera_remove_ship
+void camera_remove_ship(...);
 #endif
-#ifndef NOPROTO_camera_8f692
-void camera_8f692(...);
+#ifndef NOPROTO_camera_pick_from_stack
+void camera_pick_from_stack(...);
 #endif
-#ifndef NOPROTO_camera_8f7cc
-void camera_8f7cc(...);
+#ifndef NOPROTO_camera_update
+void camera_update(...);
 #endif
-#ifndef NOPROTO_camera_8f86e
-void camera_8f86e(...);
+#ifndef NOPROTO_camera_reset_view
+void camera_reset_view(...);
 #endif
-#ifndef NOPROTO_camera_8f924
-uint camera_8f924(...);
+#ifndef NOPROTO_camera_auto_cycle
+uint camera_auto_cycle(...);
 #endif
 #ifndef NOPROTO_camera_ship_in_range
 uint camera_ship_in_range(...);
 #endif
-#ifndef NOPROTO_camera_8faf8
-void camera_8faf8(...);
+#ifndef NOPROTO_camera_push_out_of_ship
+void camera_push_out_of_ship(...);
 #endif
-#ifndef NOPROTO_camera_8fb92
-void camera_8fb92(...);
+#ifndef NOPROTO_camera_step_orbit
+void camera_step_orbit(...);
 #endif
-#ifndef NOPROTO_camera_8fc4d
-void camera_8fc4d(...);
+#ifndef NOPROTO_camera_aim_at_target
+void camera_aim_at_target(...);
 #endif
-#ifndef NOPROTO_camera_8fe04
-uint camera_8fe04(...);
+#ifndef NOPROTO_camera_mode_rear_chase
+uint camera_mode_rear_chase(...);
 #endif
-#ifndef NOPROTO_camera_8fe75
-uint camera_8fe75(...);
+#ifndef NOPROTO_camera_mode_turret
+uint camera_mode_turret(...);
 #endif
-#ifndef NOPROTO_camera_8fef1
-uint camera_8fef1(...);
+#ifndef NOPROTO_camera_mode_front
+uint camera_mode_front(...);
 #endif
-#ifndef NOPROTO_camera_8ff60
-uint camera_8ff60(...);
+#ifndef NOPROTO_camera_mode_port
+uint camera_mode_port(...);
 #endif
-#ifndef NOPROTO_camera_8ffdb
-uint camera_8ffdb(...);
+#ifndef NOPROTO_camera_mode_starboard
+uint camera_mode_starboard(...);
 #endif
-#ifndef NOPROTO_camera_90059
-uint camera_90059(...);
+#ifndef NOPROTO_camera_mode_top
+uint camera_mode_top(...);
 #endif
-#ifndef NOPROTO_camera_900d1
-uint camera_900d1(...);
+#ifndef NOPROTO_camera_mode_bottom
+uint camera_mode_bottom(...);
 #endif
-#ifndef NOPROTO_camera_9014c
-int camera_9014c(...);
+#ifndef NOPROTO_camera_place_vertical
+int camera_place_vertical(...);
 #endif
-#ifndef NOPROTO_camera_9031e
-uint camera_9031e(...);
+#ifndef NOPROTO_camera_place_behind_turret
+uint camera_place_behind_turret(...);
 #endif
-#ifndef NOPROTO_camera_90537
-undefined1 camera_90537(...);
+#ifndef NOPROTO_camera_mode_torpedo
+undefined1 camera_mode_torpedo(...);
 #endif
-#ifndef NOPROTO_camera_906a2
-bool camera_906a2(...);
+#ifndef NOPROTO_camera_mode_all_ships
+bool camera_mode_all_ships(...);
 #endif
-#ifndef NOPROTO_camera_907ae
-undefined4 camera_907ae(...);
+#ifndef NOPROTO_camera_mode_fly_in
+undefined4 camera_mode_fly_in(...);
 #endif
-#ifndef NOPROTO_camera_90a80
-undefined4 camera_90a80(...);
+#ifndef NOPROTO_camera_mode_roll_orbit
+undefined4 camera_mode_roll_orbit(...);
 #endif
-#ifndef NOPROTO_camera_90b67
-undefined4 camera_90b67(...);
+#ifndef NOPROTO_camera_mode_yaw_orbit
+undefined4 camera_mode_yaw_orbit(...);
 #endif
-#ifndef NOPROTO_camera_90c4b
-uint camera_90c4b(...);
+#ifndef NOPROTO_camera_mode_user_orbit
+uint camera_mode_user_orbit(...);
 #endif
-#ifndef NOPROTO_camera_90c97
-int camera_90c97(...);
+#ifndef NOPROTO_camera_place_horizontal
+int camera_place_horizontal(...);
 #endif
-#ifndef NOPROTO_camera_90e5f
-uint camera_90e5f(...);
+#ifndef NOPROTO_camera_mode_hold
+uint camera_mode_hold(...);
 #endif
-#ifndef NOPROTO_camera_90eaa
-undefined1 camera_90eaa(...);
+#ifndef NOPROTO_camera_mode_over_shoulder
+undefined1 camera_mode_over_shoulder(...);
 #endif
-#ifndef NOPROTO_camera_910df
-uint camera_910df(...);
+#ifndef NOPROTO_camera_mode_static_a
+uint camera_mode_static_a(...);
 #endif
-#ifndef NOPROTO_camera_9112a
-uint camera_9112a(...);
+#ifndef NOPROTO_camera_mode_static_b
+uint camera_mode_static_b(...);
 #endif
-#ifndef NOPROTO_camera_91175
-void camera_91175(...);
+#ifndef NOPROTO_camera_frame_all_ships
+void camera_frame_all_ships(...);
 #endif
-#ifndef NOPROTO_camera_91368
-void camera_91368(...);
+#ifndef NOPROTO_camera_bind_scanner_ship
+void camera_bind_scanner_ship(...);
 #endif
-#ifndef NOPROTO_camera_91889
-void camera_target_system_gauges(...);
+#ifndef NOPROTO_camera_clear_scanner_ships
+void camera_clear_scanner_ships(...);
 #endif
-#ifndef NOPROTO_camera_91aa7
-void camera_own_system_gauges(...);
+#ifndef NOPROTO_camera_create
+void camera_create(...);
 #endif
-#ifndef NOPROTO_camera_91c78
-void camera_91c78(...);
-#endif
-#ifndef NOPROTO_camera_91cf7
-void camera_unit_group_gauge(...);
-#endif
-#ifndef NOPROTO_camera_out_memory
-void camera_out_memory(...);
-#endif
-#ifndef NOPROTO_camera_try_increasing_camera
-void camera_try_increasing_camera(...);
-#endif
-#ifndef NOPROTO_caseD_0
-void caseD_0(...);
-#endif
-#ifndef NOPROTO_caseD_4
-void caseD_4(...);
-#endif
-#ifndef NOPROTO_caseD_8
-void caseD_8(...);
-#endif
-#ifndef NOPROTO_caseD_c
-void caseD_c(...);
+#ifndef NOPROTO_camera_request
+void camera_request(...);
 #endif
 #ifndef NOPROTO_cheat_word_matcher
 void cheat_word_matcher(...);
@@ -1555,8 +1327,8 @@ undefined4 computer_folder_of_reading(...);
 #ifndef NOPROTO_computer_reading_of_entry
 undefined4 computer_reading_of_entry(...);
 #endif
-#ifndef NOPROTO_computer_54cef
-undefined1 computer_54cef(...);
+#ifndef NOPROTO_computer_has_reading
+undefined1 computer_has_reading(...);
 #endif
 #ifndef NOPROTO_computer_init_state
 int computer_init_state(...);
@@ -1670,29 +1442,14 @@ void computer_load_bitmaps(...);
 #ifndef NOPROTO_computer_free_sounds
 void computer_free_sounds(...);
 #endif
-#ifndef NOPROTO_config_12e8c
-void config_12e8c(...);
-#endif
-#ifndef NOPROTO_config_bad_option
-void config_bad_option(...);
-#endif
 #ifndef NOPROTO_config_error_exit_code
 undefined4 config_error_exit_code(...);
-#endif
-#ifndef NOPROTO_config_stdio_failure
-void config_stdio_failure(...);
-#endif
-#ifndef NOPROTO_converse_9e294
-int converse_9e294(...);
 #endif
 #ifndef NOPROTO_converse_copy_response_text
 void converse_copy_response_text(...);
 #endif
 #ifndef NOPROTO_converse_free_situation
 void converse_free_situation(...);
-#endif
-#ifndef NOPROTO_converse_invalid_escape_code
-int converse_invalid_escape_code(...);
 #endif
 #ifndef NOPROTO_converse_load_situation
 void converse_load_situation(...);
@@ -1720,14 +1477,14 @@ int converse_run(int param_1,int param_2,int param_3,undefined4 param_4,char par
 #ifndef NOPROTO_converse_run_chorus
 int converse_run_chorus(...);
 #endif
-#ifndef NOPROTO_cpputils_142e8
-void cpputils_142e8(...);
+#ifndef NOPROTO_cpputils_show_credits
+void cpputils_show_credits(...);
 #endif
-#ifndef NOPROTO_cpputils_14620
-uint cpputils_14620(...);
+#ifndef NOPROTO_cpputils_end_game
+uint cpputils_end_game(...);
 #endif
-#ifndef NOPROTO_cpputils_146b8
-uint cpputils_146b8(...);
+#ifndef NOPROTO_cpputils_run_ending
+uint cpputils_run_ending(...);
 #endif
 #ifndef NOPROTO_cpputils_delay
 void cpputils_delay(char param_1);
@@ -1771,47 +1528,47 @@ void cpputils_close_data_file(...);
 #ifndef NOPROTO_cpputils_fill_rect
 void cpputils_fill_rect(...);
 #endif
-#ifndef NOPROTO_damage_6eca1
-int damage_6eca1(...);
+#ifndef NOPROTO_damage_leak_chance
+int damage_leak_chance(...);
 #endif
-#ifndef NOPROTO_damage_6f1f1
-int damage_6f1f1(...);
+#ifndef NOPROTO_damage_unit_power_percent
+int damage_unit_power_percent(...);
 #endif
-#ifndef NOPROTO_damage_6f223
-int damage_6f223(...);
+#ifndef NOPROTO_damage_propulsion_rating
+int damage_propulsion_rating(...);
 #endif
-#ifndef NOPROTO_damage_6f463
-int damage_6f463(...);
+#ifndef NOPROTO_damage_shield_rating
+int damage_shield_rating(...);
 #endif
-#ifndef NOPROTO_damage_6f508
-int damage_6f508(...);
+#ifndef NOPROTO_damage_best_computer_core
+int damage_best_computer_core(...);
 #endif
-#ifndef NOPROTO_damage_6f793
-void damage_6f793(...);
+#ifndef NOPROTO_damage_play_unit_alert
+void damage_play_unit_alert(...);
 #endif
-#ifndef NOPROTO_damage_6f8d1
-int damage_6f8d1(...);
+#ifndef NOPROTO_damage_shield_power_percent
+int damage_shield_power_percent(...);
 #endif
-#ifndef NOPROTO_damage_6f99f
-int damage_6f99f(...);
+#ifndef NOPROTO_damage_reactor_power_percent
+int damage_reactor_power_percent(...);
 #endif
-#ifndef NOPROTO_damage_cannot_perform_damagegetsystem
-int damage_cannot_perform_damagegetsystem(...);
+#ifndef NOPROTO_damage_get_system_average
+int damage_get_system_average(...);
 #endif
-#ifndef NOPROTO_damage_shield_holding_at
-void damage_shield_holding_at(...);
+#ifndef NOPROTO_damage_apply_beam_hit
+void damage_apply_beam_hit(...);
 #endif
-#ifndef NOPROTO_damage_shields_temporarily_offline
-void damage_shields_temporarily_offline(...);
+#ifndef NOPROTO_damage_roll_system_failures
+void damage_roll_system_failures(...);
 #endif
-#ifndef NOPROTO_damage_unit_damaged_by
-void damage_unit_damaged_by(...);
+#ifndef NOPROTO_damage_apply_torpedo_hit
+void damage_apply_torpedo_hit(...);
 #endif
-#ifndef NOPROTO_damage_unit_damaged_by_6e572
-int damage_unit_damaged_by_6e572(...);
+#ifndef NOPROTO_damage_unit_concussion
+int damage_unit_concussion(...);
 #endif
-#ifndef NOPROTO_damage_unknown_ship_system
-uint damage_unknown_ship_system(...);
+#ifndef NOPROTO_damage_modify_system
+uint damage_modify_system(...);
 #endif
 #ifndef NOPROTO_dbgmenu_break_out
 void dbgmenu_break_out(...);
@@ -1972,65 +1729,11 @@ void diff_write_list_member(...);
 #ifndef NOPROTO_diff_write_lists
 void diff_write_lists(...);
 #endif
-#ifndef NOPROTO_dounzip_14c48
-undefined4 dounzip_14c48(...);
+#ifndef NOPROTO_readbyte
+uint readbyte(...);
 #endif
-#ifndef NOPROTO_dounzip_150d8
-undefined4 dounzip_150d8(...);
-#endif
-#ifndef NOPROTO_dounzip_1520c
-void dounzip_1520c(...);
-#endif
-#ifndef NOPROTO_dounzip_154bc
-undefined4 dounzip_154bc(...);
-#endif
-#ifndef NOPROTO_dounzip_156d4
-int dounzip_156d4(...);
-#endif
-#ifndef NOPROTO_dounzip_15708
-undefined4 dounzip_15708(...);
-#endif
-#ifndef NOPROTO_dounzip_157bc
-uint dounzip_157bc(...);
-#endif
-#ifndef NOPROTO_dounzip_15890
-uint dounzip_15890(...);
-#endif
-#ifndef NOPROTO_dounzip_15908
-undefined4 dounzip_15908(...);
-#endif
-#ifndef NOPROTO_dounzip_15cdc
-undefined4 dounzip_15cdc(...);
-#endif
-#ifndef NOPROTO_dounzip_15e0c
-bool dounzip_15e0c(...);
-#endif
-#ifndef NOPROTO_dounzip_15f48
-undefined4 dounzip_15f48(...);
-#endif
-#ifndef NOPROTO_dounzip_15f90
-int dounzip_15f90(...);
-#endif
-#ifndef NOPROTO_dounzip_15fe0
-void dounzip_15fe0(...);
-#endif
-#ifndef NOPROTO_dounzip_1602c
-void dounzip_1602c(...);
-#endif
-#ifndef NOPROTO_dounzip_162b0
-void dounzip_162b0(...);
-#endif
-#ifndef NOPROTO_dounzip_1636c
-int dounzip_1636c(...);
-#endif
-#ifndef NOPROTO_dounzip_16500
-void dounzip_16500(...);
-#endif
-#ifndef NOPROTO_dounzip_16594
-void dounzip_16594(...);
-#endif
-#ifndef NOPROTO_dounzip_165e0
-uint dounzip_165e0(...);
+#ifndef NOPROTO_flush
+undefined4 flush(...);
 #endif
 #ifndef NOPROTO_encountr_schedule_route_triggers
 struct AstroPoint;
@@ -2052,8 +1755,8 @@ uint encountr_fractal_midpoint(...);
 #ifndef NOPROTO_encountr_fractal_subdivide
 void encountr_fractal_subdivide(...);
 #endif
-#ifndef NOPROTO_encountr_588b0
-undefined1 * encountr_588b0(...);
+#ifndef NOPROTO_encountr_globe_params_init
+undefined1 * encountr_globe_params_init(...);
 #endif
 #ifndef NOPROTO_energize_run_sprite_effect
 void energize_run_sprite_effect(int *sprites,int count,char beamOut,code *callback,signed char effect);
@@ -2061,146 +1764,62 @@ void energize_run_sprite_effect(int *sprites,int count,char beamOut,code *callba
 #ifndef NOPROTO_esc_exit_menu
 bool esc_exit_menu(...);
 #endif
-#ifndef NOPROTO_exit_977aa
-void exit_977aa(...);
-#endif
 #ifndef NOPROTO_exit_error_unknown_engage
 void exit_error_unknown_engage(...);
-#endif
-#ifndef NOPROTO_exit_out_memory
-void exit_out_memory(...);
 #endif
 #ifndef NOPROTO_f1_help_screen
 void f1_help_screen(...);
 #endif
-#ifndef NOPROTO_flight_8dbbf
-undefined4 flight_8dbbf(float *param_1,float param_2,float param_3);
+#ifndef NOPROTO_flight_smooth_value
+undefined4 flight_smooth_value(float *param_1,float param_2,float param_3);
 #endif
-#ifndef NOPROTO_flight_8dcb5
-void flight_8dcb5(...);
+#ifndef NOPROTO_flight_update_engine_draw
+void flight_update_engine_draw(...);
 #endif
-#ifndef NOPROTO_flight_8dd84
-void flight_8dd84(...);
+#ifndef NOPROTO_flight_update_max_speed
+void flight_update_max_speed(...);
 #endif
-#ifndef NOPROTO_flight_8e045
-void flight_8e045(float *param_1,float *param_2,float *param_3,float *param_4,float *param_5);
+#ifndef NOPROTO_flight_smooth_controls
+void flight_smooth_controls(float *param_1,float *param_2,float *param_3,float *param_4,float *param_5);
 #endif
-#ifndef NOPROTO_flight_8e3f7
-void flight_8e3f7(...);
+#ifndef NOPROTO_flight_apply_rotation
+void flight_apply_rotation(...);
 #endif
-#ifndef NOPROTO_flight_8e5a1
-undefined1 flight_8e5a1(...);
+#ifndef NOPROTO_flight_ships_too_close
+undefined1 flight_ships_too_close(...);
 #endif
 #ifndef NOPROTO_flight_combined_reactor_output
 void flight_combined_reactor_output(...);
 #endif
-#ifndef NOPROTO_fractal_588fb
-void fractal_plasma(...);
-#endif
-#ifndef NOPROTO_fractal_58a35
-void fractal_generate_planet(int param_1,char param_2);
-#endif
-#ifndef NOPROTO_fractal_58d9e
-void fractal_set_color(...);
-#endif
-#ifndef NOPROTO_fractal_58de8
-void fractal_build_palette(...);
-#endif
 #ifndef NOPROTO_fractal_shade_terrain
 void fractal_shade_terrain(int texture);
 #endif
-#ifndef NOPROTO_fractal_59642
-void fractal_halve_heights(...);
+#ifndef NOPROTO_fractal_free_buffer
+void fractal_free_buffer(...);
 #endif
-#ifndef NOPROTO_fractal_596aa
-void fractal_crater(...);
+#ifndef NOPROTO_fractal_image_pixels
+int fractal_image_pixels(...);
 #endif
-#ifndef NOPROTO_fractal_59767
-void fractal_mound(...);
-#endif
-#ifndef NOPROTO_fractal_59880
-void fractal_erode_walk(...);
-#endif
-#ifndef NOPROTO_fractal_5999a
-void fractal_draw_craters(...);
-#endif
-#ifndef NOPROTO_fractal_59d67
-void fractal_blur_rows(...);
-#endif
-#ifndef NOPROTO_fractal_59eb5
-void fractal_smooth(...);
-#endif
-#ifndef NOPROTO_fractal_5a182
-void fractal_soft_bands(...);
-#endif
-#ifndef NOPROTO_fractal_5a2ff
-void fractal_banded(...);
-#endif
-#ifndef NOPROTO_fractal_5a569
-void fractal_eroded_bands(...);
-#endif
-#ifndef NOPROTO_fractal_5a6e9
-void fractal_draw_clouds(...);
-#endif
-#ifndef NOPROTO_fractal_5a9ea
-void fractal_build_globe_tables(...);
-#endif
-#ifndef NOPROTO_fractal_5abf4
-short * fractal_render_globe(int param_1,char param_2);
-#endif
-#ifndef NOPROTO_fractal_5af40
-void fractal_spin(...);
-#endif
-#ifndef NOPROTO_fractal_5af61
-void fractal_alloc_surface(...);
-#endif
-#ifndef NOPROTO_fractal_5afc1
-void fractal_5afc1(...);
-#endif
-#ifndef NOPROTO_fractal_5affe
-int fractal_5affe(...);
-#endif
-#ifndef NOPROTO_fractal_5b03d
-void fractal_remap_surface(...);
-#endif
-#ifndef NOPROTO_fractal_5b1f0
-undefined1 fractal_5b1f0(...);
-#endif
-#ifndef NOPROTO_fractal_5b20c
-void fractal_euler_matrix(short yaw, short pitch, short roll, float *m);
-#endif
-#ifndef NOPROTO_fractal_5b2fa
-void fractal_sin_cos(...);
-#endif
-#ifndef NOPROTO_fractal_5b3ec
-void fractal_vec_mul_matrix(...);
-#endif
-#ifndef NOPROTO_fractal_memset_wrapper
-void fractal_fill_row(...);
+#ifndef NOPROTO_fractal_no_fade
+undefined1 fractal_no_fade(...);
 #endif
 #ifndef NOPROTO_fvf_pump_frame
 undefined4 fvf_pump_frame(void);
 #endif
-#ifndef NOPROTO_fvfaudio_1673c
-void fvfaudio_1673c(...);
+#ifndef NOPROTO_fonts_load
+void fonts_load(...);
 #endif
-#ifndef NOPROTO_fvfaudio_167a1
-void fvfaudio_167a1(...);
+#ifndef NOPROTO_fonts_free
+void fonts_free(...);
 #endif
-#ifndef NOPROTO_fvfaudio_167ea
-void fvfaudio_167ea(...);
+#ifndef NOPROTO_string_to_upper
+void string_to_upper(...);
 #endif
-#ifndef NOPROTO_fvfaudio_16824
-void fvfaudio_16824(...);
+#ifndef NOPROTO_string_fit_width
+void string_fit_width(...);
 #endif
-#ifndef NOPROTO_fvfaudio_16894
-undefined4 fvfaudio_16894(...);
-#endif
-#ifndef NOPROTO_fvfaudio_168c4
-int * fvfaudio_168c4(...);
-#endif
-#ifndef NOPROTO_fvfaudio_16a48
-int fvfaudio_16a48(...);
+#ifndef NOPROTO_resource_size_unused
+undefined4 resource_size_unused(...);
 #endif
 #ifndef NOPROTO_fvf_open_file
 undefined4 fvf_open_file(...);
@@ -2262,41 +1881,41 @@ uint fvf_show_frame(...);
 #ifndef NOPROTO_fvf_sync_frames
 void fvf_sync_frames(...);
 #endif
-#ifndef NOPROTO_fx_7a025
-void fx_7a025(...);
+#ifndef NOPROTO_fx_set_alert_level
+void fx_set_alert_level(...);
 #endif
-#ifndef NOPROTO_fx_7a2cc
-void fx_7a2cc(...);
+#ifndef NOPROTO_fx_set_alert_level_quiet
+void fx_set_alert_level_quiet(...);
 #endif
-#ifndef NOPROTO_fx_7a497
-void fx_7a497(...);
+#ifndef NOPROTO_fx_free_alert_levels
+void fx_free_alert_levels(...);
 #endif
 #ifndef NOPROTO_fx_load_space_background
 void fx_load_space_background(const char *picture_name);
 #endif
-#ifndef NOPROTO_fx_7a560
-void fx_7a560(...);
+#ifndef NOPROTO_fx_raise_shields_full
+void fx_raise_shields_full(...);
 #endif
-#ifndef NOPROTO_fx_7a9d3
-uint fx_7a9d3(...);
+#ifndef NOPROTO_fx_free_explosions
+uint fx_free_explosions(...);
 #endif
-#ifndef NOPROTO_fx_7acea
-void fx_7acea(...);
+#ifndef NOPROTO_fx_restore_textures
+void fx_restore_textures(...);
 #endif
-#ifndef NOPROTO_fx_7adc9
-void fx_7adc9(...);
+#ifndef NOPROTO_fx_apply_damage_textures
+void fx_apply_damage_textures(...);
 #endif
 #ifndef NOPROTO_fx_update_ship_explosions
 void fx_update_ship_explosions(void);
 #endif
-#ifndef NOPROTO_fx_7c45d
-int fx_7c45d(...);
+#ifndef NOPROTO_fx_free_ship_explosions
+int fx_free_ship_explosions(...);
 #endif
-#ifndef NOPROTO_fx_7c554
-void fx_7c554(...);
+#ifndef NOPROTO_fx_cloak_begin
+void fx_cloak_begin(...);
 #endif
-#ifndef NOPROTO_fx_7c5af
-void fx_7c5af(...);
+#ifndef NOPROTO_fx_decloak_begin
+void fx_decloak_begin(...);
 #endif
 #ifndef NOPROTO_fx_update_cloak
 void fx_update_cloak(int ship);
@@ -2304,32 +1923,32 @@ void fx_update_cloak(int ship);
 #ifndef NOPROTO_fx_set_cloak_level
 void fx_set_cloak_level(int ship, undefined4 cloak_level);
 #endif
-#ifndef NOPROTO_fx_7c78b
-void fx_7c78b(...);
+#ifndef NOPROTO_fx_cloak_expire
+void fx_cloak_expire(...);
 #endif
-#ifndef NOPROTO_fx_7c834
-void fx_7c834(...);
+#ifndef NOPROTO_fx_update_self_destruct
+void fx_update_self_destruct(...);
 #endif
-#ifndef NOPROTO_fx_7cb69
-void fx_7cb69(int param_1,char param_2);
+#ifndef NOPROTO_fx_morph_step
+void fx_morph_step(int param_1,char param_2);
 #endif
-#ifndef NOPROTO_fx_7cd62
-void fx_7cd62(...);
+#ifndef NOPROTO_fx_morph_reset
+void fx_morph_reset(...);
 #endif
-#ifndef NOPROTO_fx_7ce40
-void fx_7ce40(...);
+#ifndef NOPROTO_fx_free_tactics
+void fx_free_tactics(...);
 #endif
-#ifndef NOPROTO_fx_could_create_animated
-void fx_could_create_animated(...);
+#ifndef NOPROTO_fx_explosion_start
+void fx_explosion_start(...);
 #endif
-#ifndef NOPROTO_fx_explosion_texture_null
-void fx_explosion_texture_null(...);
+#ifndef NOPROTO_fx_explosion_step
+void fx_explosion_step(...);
 #endif
-#ifndef NOPROTO_fx_invalid_texture_id
-void fx_invalid_texture_id(...);
+#ifndef NOPROTO_fx_apply_damage_texture
+void fx_apply_damage_texture(...);
 #endif
-#ifndef NOPROTO_fx_problem_creating_explosion
-void fx_problem_creating_explosion(...);
+#ifndef NOPROTO_fx_load_explosions
+void fx_load_explosions(...);
 #endif
 #ifndef NOPROTO_fx_seconds_until_detonation
 uint fx_seconds_until_detonation(...);
@@ -2337,26 +1956,26 @@ uint fx_seconds_until_detonation(...);
 #ifndef NOPROTO_fx_ship_destroyed
 int fx_ship_destroyed(...);
 #endif
-#ifndef NOPROTO_fx_skipping_instanced_textures
-void fx_skipping_instanced_textures(...);
+#ifndef NOPROTO_fx_free_damage_textures
+void fx_free_damage_textures(...);
 #endif
-#ifndef NOPROTO_fx_texture_info
-Damage * fx_texture_info(...);
+#ifndef NOPROTO_fx_load_damage_textures
+Damage * fx_load_damage_textures(...);
 #endif
 #ifndef NOPROTO_gl_gauge_drag
 void gl_gauge_drag(...);
 #endif
-#ifndef NOPROTO_geoload_load_shield_anim
-void geoload_load_shield_anim(...);
+#ifndef NOPROTO_geoload_load_shield_animation
+void geoload_load_shield_animation(...);
 #endif
-#ifndef NOPROTO_geoload_93a87
-void geoload_93a87(...);
+#ifndef NOPROTO_geoload_free_ship_animation
+void geoload_free_ship_animation(...);
 #endif
 #ifndef NOPROTO_geoload_place_ship
 void geoload_place_ship(...);
 #endif
-#ifndef NOPROTO_geoload_94c31
-void geoload_94c31(...);
+#ifndef NOPROTO_geoload_set_ship_angles
+void geoload_set_ship_angles(...);
 #endif
 #ifndef NOPROTO_geoload_update_ship
 void geoload_update_ship(...);
@@ -2370,11 +1989,11 @@ uint geoload_cycle_target(...);
 #ifndef NOPROTO_geoload_free_billboard
 void geoload_free_billboard(...);
 #endif
-#ifndef NOPROTO_geoload_956e6
-void geoload_956e6(...);
+#ifndef NOPROTO_geoload_free_combat
+void geoload_free_combat(...);
 #endif
-#ifndef NOPROTO_geoload_collect_marker_ids
-void geoload_collect_marker_ids(...);
+#ifndef NOPROTO_geoload_set_battle_scripts
+void geoload_set_battle_scripts(...);
 #endif
 #ifndef NOPROTO_geoload_update_ship_map_cells
 void geoload_update_ship_map_cells(...);
@@ -2388,11 +2007,11 @@ bool geoload_type_has_several(int);
 #ifndef NOPROTO_geoload_base_name
 void * geoload_base_name(...);
 #endif
-#ifndef NOPROTO_geoload_combat_world_found
-void geoload_combat_world_found(...);
+#ifndef NOPROTO_geoload_create_combat
+void geoload_create_combat(...);
 #endif
-#ifndef NOPROTO_geoload_instance_skipped
-void geoload_instance_skipped(...);
+#ifndef NOPROTO_geoload_remove_ship
+void geoload_remove_ship(...);
 #endif
 #ifndef NOPROTO_geoload_create_combat_ship
 char * geoload_create_combat_ship(...);
@@ -2400,50 +2019,29 @@ char * geoload_create_combat_ship(...);
 #ifndef NOPROTO_geoload_load_combat_screen
 void geoload_load_combat_screen(int room_id);
 #endif
-#ifndef NOPROTO_geoload_space_combat_settings
-void geoload_space_combat_settings(...);
+#ifndef NOPROTO_geoload_print_settings
+void geoload_print_settings(...);
 #endif
 #ifndef NOPROTO_geoload_tactics_file
 const char * geoload_tactics_file(Object *);
 #endif
-#ifndef NOPROTO_gl_6fa2b
-int ship_units08_11_percent(...);
+#ifndef NOPROTO_gl_ship_unlink_gauges
+void gl_ship_unlink_gauges(...);
 #endif
-#ifndef NOPROTO_gl_6facf
-int ship_units15_16_percent(...);
+#ifndef NOPROTO_gl_units_scale_power
+void gl_units_scale_power(...);
 #endif
-#ifndef NOPROTO_gl_6fce9
-int ship_weapons_percent(...);
+#ifndef NOPROTO_gl_ship_free
+void gl_ship_free(...);
 #endif
-#ifndef NOPROTO_gl_6fdcb
-int ship_engines_percent(...);
+#ifndef NOPROTO_gl_build_zone_lists
+void gl_build_zone_lists(...);
 #endif
-#ifndef NOPROTO_gl_6fe95
-int ship_units08_12_percent(...);
+#ifndef NOPROTO_gl_free_zone_lists
+void gl_free_zone_lists(...);
 #endif
-#ifndef NOPROTO_gl_6ff5f
-int ship_total_power_percent(...);
-#endif
-#ifndef NOPROTO_gl_70220
-void gl_link_unit_gauges(...);
-#endif
-#ifndef NOPROTO_gl_70430
-void gl_70430(...);
-#endif
-#ifndef NOPROTO_gl_708ba
-void gl_708ba(...);
-#endif
-#ifndef NOPROTO_gl_70a3c
-void gl_70a3c(...);
-#endif
-#ifndef NOPROTO_gl_70a96
-void gl_70a96(...);
-#endif
-#ifndef NOPROTO_gl_71750
-void gl_71750(...);
-#endif
-#ifndef NOPROTO_gl_71968
-void gl_71968(...);
+#ifndef NOPROTO_gl_reset_timers
+void gl_reset_timers(...);
 #endif
 #ifndef NOPROTO_gl_palette_queue
 void gl_palette_queue(...);
@@ -2451,35 +2049,35 @@ void gl_palette_queue(...);
 #ifndef NOPROTO_gl_palette_flush
 void gl_palette_flush(...);
 #endif
-#ifndef NOPROTO_gl_71af9
-void gl_71af9(...);
+#ifndef NOPROTO_gl_palette_queue_init
+void gl_palette_queue_init(...);
 #endif
 #ifndef NOPROTO_gl_palette_rotate
 void gl_palette_rotate(...);
 #endif
-#ifndef NOPROTO_gl_71c37
-void gl_71c37(...);
+#ifndef NOPROTO_gl_update_diagram_colors
+void gl_update_diagram_colors(...);
 #endif
-#ifndef NOPROTO_gl_71d2d
-void gl_71d2d(...);
+#ifndef NOPROTO_gl_diagram_slot_store
+void gl_diagram_slot_store(...);
 #endif
 #ifndef NOPROTO_gl_panel_light
 void gl_panel_light(...);
 #endif
-#ifndef NOPROTO_gl_71e95
-void gl_71e95(...);
+#ifndef NOPROTO_gl_debug_stub_c
+void gl_debug_stub_c(...);
 #endif
-#ifndef NOPROTO_gl_71eb4
-void gl_71eb4(...);
+#ifndef NOPROTO_gl_init_power_block
+void gl_init_power_block(...);
 #endif
-#ifndef NOPROTO_gl_7205a
-void gl_7205a(...);
+#ifndef NOPROTO_gl_draw_power_columns
+void gl_draw_power_columns(...);
 #endif
 #ifndef NOPROTO_gl_update_ship_power
 void gl_update_ship_power(...);
 #endif
-#ifndef NOPROTO_gl_733b0
-void gl_733b0(...);
+#ifndef NOPROTO_gl_draw_changed_gauges
+void gl_draw_changed_gauges(...);
 #endif
 #ifndef NOPROTO_gl_unit_damage_tick
 void gl_unit_damage_tick(...);
@@ -2487,112 +2085,110 @@ void gl_unit_damage_tick(...);
 #ifndef NOPROTO_gl_unit_power_tick
 void gl_unit_power_tick(...);
 #endif
-#ifndef NOPROTO_gl_could_create_global
-SHIPUNIT * gl_could_create_global(...);
+#ifndef NOPROTO_gl_ship_create
+SHIPUNIT * gl_ship_create(...);
 #endif
-#ifndef NOPROTO_gl_damage_reset
-void gl_damage_reset(...);
+#ifndef NOPROTO_gl_reset_all_damage
+void gl_reset_all_damage(...);
 #endif
 #ifndef NOPROTO_gl_unit_power_step
 void gl_unit_power_step(...);
 #endif
-#ifndef NOPROTO_help_97f53
-void help_97f53(...);
+#ifndef NOPROTO_help_reset_bindings
+void help_reset_bindings(...);
 #endif
-#ifndef NOPROTO_help_97fec
-undefined * help_97fec(...);
+#ifndef NOPROTO_help_key_label
+undefined * help_key_label(...);
 #endif
-#ifndef NOPROTO_help_98042
-void help_98042(...);
+#ifndef NOPROTO_help_draw_screen
+void help_draw_screen(...);
 #endif
-#ifndef NOPROTO_help_98288
-void help_98288(...);
+#ifndef NOPROTO_help_draw_bindings
+void help_draw_bindings(...);
 #endif
-#ifndef NOPROTO_help_99555
-void help_99555(int param_1,Menu *param_2,Menu *param_3,char param_4);
+#ifndef NOPROTO_help_draw_binding_row
+void help_draw_binding_row(int param_1,Menu *param_2,Menu *param_3,char param_4);
 #endif
-#ifndef NOPROTO_help_996e9
-void help_996e9(...);
+#ifndef NOPROTO_help_restore_combat_view
+void help_restore_combat_view(...);
 #endif
-#ifndef NOPROTO_help_9980f
-undefined1 help_9980f(...);
+#ifndef NOPROTO_help_bottom_buttons
+undefined1 help_bottom_buttons(...);
 #endif
-#ifndef NOPROTO_help_99b33
-void help_99b33(...);
+#ifndef NOPROTO_help_mark_duplicate
+void help_mark_duplicate(...);
 #endif
-#ifndef NOPROTO_help_99c17
-void help_99c17(...);
+#ifndef NOPROTO_help_option_switches
+void help_option_switches(...);
 #endif
-#ifndef NOPROTO_help_99f74
-void help_99f74(...);
+#ifndef NOPROTO_help_draw_switch
+void help_draw_switch(...);
 #endif
-#ifndef NOPROTO_help_9a1f3
-void help_9a1f3(...);
+#ifndef NOPROTO_help_play_sound
+void help_play_sound(...);
 #endif
-#ifndef NOPROTO_help_9a387
-int help_9a387(...);
+#ifndef NOPROTO_help_load_options
+int help_load_options(...);
 #endif
-#ifndef NOPROTO_help_9a5b8
-void help_9a5b8(...);
+#ifndef NOPROTO_help_format_string
+void help_format_string(...);
 #endif
-#ifndef NOPROTO_help_9a5dd
-void help_9a5dd(undefined4 param_1,undefined4 param_2,float param_3);
+#ifndef NOPROTO_help_format_float
+void help_format_float(undefined4 param_1,undefined4 param_2,float param_3);
 #endif
-#ifndef NOPROTO_help_9a607
-void help_9a607(...);
+#ifndef NOPROTO_help_format_int
+void help_format_int(...);
 #endif
-#ifndef NOPROTO_help_9a660
-int help_9a660(...);
+#ifndef NOPROTO_bios_key_wait
+int bios_key_wait(...);
 #endif
-#ifndef NOPROTO_help_9a6a0
-void help_9a6a0(...);
+#ifndef NOPROTO_help_fatal_exit
+void help_fatal_exit(...);
 #endif
-#ifndef NOPROTO_help_9a6cf
-void help_9a6cf(...);
+#ifndef NOPROTO_help_setup_viewport
+void help_setup_viewport(...);
 #endif
-#ifndef NOPROTO_help_could_save
-void help_could_save(...);
+#ifndef NOPROTO_help_save_options
+void help_save_options(...);
 #endif
-#ifndef NOPROTO_help_error_duplicates_allowed
-bool help_error_duplicates_allowed(...);
+#ifndef NOPROTO_help_find_duplicates
+bool help_find_duplicates(...);
 #endif
-#ifndef NOPROTO_help_gouraud_shading_off
-void help_gouraud_shading_off(...);
+#ifndef NOPROTO_help_draw_detail_status
+void help_draw_detail_status(...);
 #endif
-#ifndef NOPROTO_holodeck_64c60
-undefined4 holodeck_64c60(...);
+#ifndef NOPROTO_holodeck_menu_cancel
+undefined4 holodeck_menu_cancel(...);
 #endif
-#ifndef NOPROTO_holodeck_64c7d
-void holodeck_64c7d(...);
+#ifndef NOPROTO_holodeck_create_exit_button
+void holodeck_create_exit_button(...);
 #endif
-#ifndef NOPROTO_holodeck_64d14
-undefined4 holodeck_64d14(...);
+#ifndef NOPROTO_holodeck_run
+undefined4 holodeck_run(...);
 #endif
-undefined4
-inflate_18050(...);
-#ifndef NOPROTO_inflate_18714
-undefined4 inflate_18714(...);
+#ifndef NOPROTO_huft_free
+undefined4 huft_free(...);
 #endif
-#ifndef NOPROTO_inflate_18744
-undefined4 inflate_18744(...);
+#ifndef NOPROTO_inflate_codes
+undefined4 inflate_codes(...);
 #endif
-#ifndef NOPROTO_inflate_18ca0
-undefined4 inflate_18ca0(...);
+#ifndef NOPROTO_inflate_stored
+undefined4 inflate_stored(...);
 #endif
-#ifndef NOPROTO_inflate_18ee0
-uint inflate_18ee0(...);
+#ifndef NOPROTO_inflate_fixed
+uint inflate_fixed(...);
 #endif
-#ifndef NOPROTO_inflate_19024
-int inflate_19024(...);
+#ifndef NOPROTO_inflate_dynamic
+int inflate_dynamic(...);
 #endif
-#ifndef NOPROTO_inflate_19784
-uint inflate_19784(...);
+#ifndef NOPROTO_inflate_block
+uint inflate_block(...);
 #endif
-#ifndef NOPROTO_inflate_198f4
-uint inflate_198f4(...);
+#ifndef NOPROTO_inflate
+uint inflate(...);
 #endif
-#ifndef NOPROTO_inflate_1995c
-undefined4 inflate_1995c(...);
+#ifndef NOPROTO_inflate_free
+undefined4 inflate_free(...);
 #endif
 #ifndef NOPROTO_key_poll_raw
 uint key_poll_raw(...);
@@ -2662,9 +2258,6 @@ int * lists_remove(...);
 #endif
 #ifndef NOPROTO_lists_free
 void lists_free(...);
-#endif
-#ifndef NOPROTO_lists_free_corrupt_list
-void lists_free_corrupt_list(...);
 #endif
 #ifndef NOPROTO_lists_nth
 int lists_nth(...);
@@ -2765,11 +2358,11 @@ void mech_space_toggle_button(...);
 #ifndef NOPROTO_mech_autopower_button
 void mech_autopower_button(...);
 #endif
-#ifndef NOPROTO_mech_6b9c3
-void mech_6b9c3(...);
+#ifndef NOPROTO_mech_toggle_tactical_delegate
+void mech_toggle_tactical_delegate(...);
 #endif
-#ifndef NOPROTO_mech_6bbe0
-void mech_6bbe0(...);
+#ifndef NOPROTO_mech_toggle_engineering_delegate
+void mech_toggle_engineering_delegate(...);
 #endif
 #ifndef NOPROTO_mech_engineering_free
 void mech_engineering_free(...);
@@ -2780,71 +2373,71 @@ void mech_panels_hide(...);
 #ifndef NOPROTO_mech_panels_show
 void mech_panels_show(...);
 #endif
-#ifndef NOPROTO_mech_6d22c
-void mech_6d22c(...);
+#ifndef NOPROTO_mech_draw_unit_info
+void mech_draw_unit_info(...);
 #endif
-#ifndef NOPROTO_mech_6d7a0
-undefined4 mech_6d7a0(...);
+#ifndef NOPROTO_mech_check_game_over
+undefined4 mech_check_game_over(...);
 #endif
-#ifndef NOPROTO_mech_could_allocate_enough
-undefined4 mech_could_allocate_enough(...);
+#ifndef NOPROTO_mech_build_controls
+undefined4 mech_build_controls(...);
 #endif
-#ifndef NOPROTO_mech_could_create_engineering
-EngEnv * mech_could_create_engineering(...);
+#ifndef NOPROTO_mech_engineering_create
+EngEnv * mech_engineering_create(...);
 #endif
-#ifndef NOPROTO_mech_engineering_destroyed
-bool mech_engineering_destroyed(...);
+#ifndef NOPROTO_mech_engineering_destroy
+bool mech_engineering_destroy(...);
 #endif
-#ifndef NOPROTO_mech_engineering_reduced
-undefined4 mech_engineering_reduced(...);
+#ifndef NOPROTO_mech_engineering_close
+undefined4 mech_engineering_close(...);
 #endif
-#ifndef NOPROTO_mech_engineering_structure_seems
-undefined4 mech_engineering_structure_seems(...);
+#ifndef NOPROTO_mech_engineering_open
+undefined4 mech_engineering_open(...);
 #endif
-#ifndef NOPROTO_mech_oops_could_create
-void * mech_oops_could_create(...);
+#ifndef NOPROTO_mech_load_bitmaps
+void * mech_load_bitmaps(...);
 #endif
-#ifndef NOPROTO_menu_9677d
-void menu_9677d(...);
+#ifndef NOPROTO_menu_update_pickup
+void menu_update_pickup(...);
 #endif
-#ifndef NOPROTO_menu_9694c
-void menu_9694c(...);
+#ifndef NOPROTO_menu_draw_target_arrow
+void menu_draw_target_arrow(...);
 #endif
-#ifndef NOPROTO_menu_96c73
-void menu_96c73(int param_1,float param_2);
+#ifndef NOPROTO_menu_scale_model
+void menu_scale_model(int param_1,float param_2);
 #endif
-#ifndef NOPROTO_menu_96d18
-int menu_96d18(...);
+#ifndef NOPROTO_menu_find_heading
+int menu_find_heading(...);
 #endif
-#ifndef NOPROTO_menu_96d7d
-int menu_96d7d(...);
+#ifndef NOPROTO_menu_find_heading_by_id
+int menu_find_heading_by_id(...);
 #endif
-#ifndef NOPROTO_menu_96de5
-int menu_96de5(...);
+#ifndef NOPROTO_menu_find_button
+int menu_find_button(...);
 #endif
-#ifndef NOPROTO_menu_96e6e
-void menu_96e6e(...);
+#ifndef NOPROTO_menu_heading_open
+void menu_heading_open(...);
 #endif
-#ifndef NOPROTO_menu_96ea7
-void menu_96ea7(...);
+#ifndef NOPROTO_menu_heading_close
+void menu_heading_close(...);
 #endif
-#ifndef NOPROTO_menu_96eea
-void menu_96eea(...);
+#ifndef NOPROTO_menu_add_button
+void menu_add_button(...);
 #endif
-#ifndef NOPROTO_menu_96f8d
-void menu_96f8d(...);
+#ifndef NOPROTO_menu_remove_button
+void menu_remove_button(...);
 #endif
-#ifndef NOPROTO_menu_9705a
-void menu_9705a(...);
+#ifndef NOPROTO_menu_add_heading
+void menu_add_heading(...);
 #endif
-#ifndef NOPROTO_menu_970d5
-void menu_970d5(...);
+#ifndef NOPROTO_menu_remove_heading
+void menu_remove_heading(...);
 #endif
-#ifndef NOPROTO_menu_971aa
-void menu_971aa(...);
+#ifndef NOPROTO_menu_rebuild_list
+void menu_rebuild_list(...);
 #endif
-#ifndef NOPROTO_menu_unknown_menu_item
-void menu_unknown_menu_item(...);
+#ifndef NOPROTO_menu_draw_list
+void menu_draw_list(...);
 #endif
 #ifndef NOPROTO_mono_debug_enabled
 undefined1 mono_debug_enabled(...);
@@ -2912,26 +2505,26 @@ ushort mouse_release_info(char param_1,ushort *param_2,ushort *param_3,undefined
 #ifndef NOPROTO_mouse_show
 void mouse_show(...);
 #endif
-#ifndef NOPROTO_movie_19ccd
-void movie_19ccd(...);
+#ifndef NOPROTO_movie_table_free
+void movie_table_free(...);
 #endif
-#ifndef NOPROTO_movie_19dc1
-void movie_19dc1(...);
+#ifndef NOPROTO_movie_filename_by_id
+void movie_filename_by_id(...);
 #endif
-#ifndef NOPROTO_movie_19e34
-void movie_19e34(...);
+#ifndef NOPROTO_movie_list_seen
+void movie_list_seen(...);
 #endif
-#ifndef NOPROTO_movie_19ec1
-void movie_19ec1(...);
+#ifndef NOPROTO_movie_play_by_id
+void movie_play_by_id(...);
 #endif
-#ifndef NOPROTO_movie_1a808
-void movie_1a808(...);
+#ifndef NOPROTO_movie_static_init
+void movie_static_init(...);
 #endif
 #ifndef NOPROTO_movie_mark_seen
 void movie_mark_seen(...);
 #endif
-#ifndef NOPROTO_movie_movie_map
-void movie_movie_map(...);
+#ifndef NOPROTO_movie_table_load
+void movie_table_load(...);
 #endif
 #ifndef NOPROTO_movie_play
 void movie_play(...);
@@ -3109,9 +2702,6 @@ int * newwins_question_open(...);
 #ifndef NOPROTO_newwins_question_close
 int * newwins_question_close(...);
 #endif
-#ifndef NOPROTO_newwins_20cde
-undefined4 newwins_20cde(...);
-#endif
 #ifndef NOPROTO_newwins_sprite_get_object
 undefined4 newwins_sprite_get_object(...);
 #endif
@@ -3147,15 +2737,6 @@ void newwins_register_resource(...);
 #endif
 #ifndef NOPROTO_newwins_icon_map
 void newwins_icon_map(...);
-#endif
-#ifndef NOPROTO_object_abca4
-undefined1 object_abca4(...);
-#endif
-#ifndef NOPROTO_object_abcc4
-int object_abcc4(...);
-#endif
-#ifndef NOPROTO_object_abce4
-int object_abce4(...);
 #endif
 #ifndef NOPROTO_object_apply_diffs
 void object_apply_diffs(...);
@@ -3257,107 +2838,89 @@ void phasanim_start_beam(...);
 struct PhaserBeam;
 void phasanim_draw_beam(PhaserBeam *beam, char defer_next_draw);
 #endif
-#ifndef NOPROTO_phasanim_42d14
-int phasanim_42d14(...);
+#ifndef NOPROTO_mrg_entry_count
+undefined2 mrg_entry_count(...);
 #endif
-#ifndef NOPROTO_phasanim_42d20
-int phasanim_42d20(...);
+#ifndef NOPROTO_screen_point_assign
+undefined2 * screen_point_assign(...);
 #endif
-#ifndef NOPROTO_phasanim_42d80
-undefined2 phasanim_42d80(...);
+#ifndef NOPROTO_screen_point_set_y
+void screen_point_set_y(...);
 #endif
-#ifndef NOPROTO_phasanim_42da0
-undefined2 * phasanim_42da0(...);
+#ifndef NOPROTO_screen_point_set_x
+void screen_point_set_x(...);
 #endif
-#ifndef NOPROTO_phasanim_42dd8
-void phasanim_42dd8(...);
+#ifndef NOPROTO_screen_point_get_y
+short screen_point_get_y(...);
 #endif
-#ifndef NOPROTO_phasanim_42df4
-void phasanim_42df4(...);
+#ifndef NOPROTO_screen_point_get_x
+short screen_point_get_x(...);
 #endif
-#ifndef NOPROTO_phasanim_42e10
-short phasanim_42e10(...);
+#ifndef NOPROTO_screen_point_destructor
+undefined4 screen_point_destructor(...);
 #endif
-#ifndef NOPROTO_phasanim_42e30
-short phasanim_42e30(...);
+#ifndef NOPROTO_screen_point_init
+undefined2 * screen_point_init(...);
 #endif
-#ifndef NOPROTO_phasanim_42e50
-undefined4 phasanim_42e50(...);
+#ifndef NOPROTO_sprite_get_y
+int sprite_get_y(...);
 #endif
-#ifndef NOPROTO_phasanim_42e6c
-undefined2 * phasanim_42e6c(...);
-#endif
-#ifndef NOPROTO_phasanim_42e9c
-int phasanim_42e9c(...);
-#endif
-#ifndef NOPROTO_phasanim_42ec0
-int phasanim_42ec0(...);
+#ifndef NOPROTO_sprite_get_x
+int sprite_get_x(...);
 #endif
 #ifndef NOPROTO_phasanim_static_init
 void phasanim_static_init(...);
 #endif
-#ifndef NOPROTO_phasanim_phaseranimcl_initialize_blast
-void phasanim_phaseranimcl_initialize_blast(...);
+#ifndef NOPROTO_phasanim_load_impact_images
+void phasanim_load_impact_images(...);
 #endif
 #ifndef NOPROTO_reactor_warning
 void reactor_warning(...);
 #endif
-#ifndef NOPROTO_regions_3fe32
-int regions_3fe32(...);
+#ifndef NOPROTO_sprite_get_region
+undefined4 sprite_get_region(...);
 #endif
-#ifndef NOPROTO_regions_3fe9e
-int regions_3fe9e(...);
-#endif
-#ifndef NOPROTO_regions_3ff40
-void regions_3ff40(...);
-#endif
-#ifndef NOPROTO_regions_3ff6e
-void regions_3ff6e(...);
-#endif
-#ifndef NOPROTO_regions_4015c
-undefined4 regions_4015c(...);
-#endif
-#ifndef NOPROTO_regions_40180
-void regions_40180(...);
+#ifndef NOPROTO_regions_count_replay_pages
+void regions_count_replay_pages(...);
 #endif
 #ifndef NOPROTO_regions_cannot_load_screen
 void regions_cannot_load_screen(...);
 #endif
-#ifndef NOPROTO_resmgr_21595
-void resmgr_21595(...);
+#ifndef NOPROTO_resmgr_close_archive
+void resmgr_close_archive(...);
 #endif
-#ifndef NOPROTO_resmgr_215b4
-bool resmgr_215b4(...);
+#ifndef NOPROTO_resmgr_exists
+bool resmgr_exists(...);
 #endif
-#ifndef NOPROTO_resmgr_2160c
-undefined4 resmgr_2160c(...);
+#ifndef NOPROTO_resmgr_load
+undefined4 resmgr_load(...);
 #endif
-#ifndef NOPROTO_resmgr_21699
-int resmgr_21699(...);
+#ifndef NOPROTO_resmgr_stream_open
+int resmgr_stream_open(...);
 #endif
-#ifndef NOPROTO_resmgr_216d2
-uint resmgr_216d2(...);
+#ifndef NOPROTO_resmgr_stream_read
+uint resmgr_stream_read(...);
 #endif
-#ifndef NOPROTO_resmgr_2170f
-void resmgr_2170f(...);
+#ifndef NOPROTO_resmgr_stream_seek
+void resmgr_stream_seek(...);
 #endif
-#ifndef NOPROTO_resmgr_2173a
-void resmgr_2173a(...);
+#ifndef NOPROTO_resmgr_stream_close
+void resmgr_stream_close(...);
 #endif
-#ifndef NOPROTO_resmgr_2175d
-void * resmgr_2175d(...);
+#ifndef NOPROTO_resmgr_background_start
+void * resmgr_background_start(...);
 #endif
-#ifndef NOPROTO_resmgr_21a7a
-void resmgr_21a7a(...);
+#ifndef NOPROTO_resmgr_background_finish
+void resmgr_background_finish(...);
 #endif
-#ifndef NOPROTO_resmgr_21aa9
-int resmgr_21aa9(...);
+#ifndef NOPROTO_resmgr_mrg_open
+int resmgr_mrg_open(...);
 #endif
-#ifndef NOPROTO_resmgr_bad_read_bg
-bool resmgr_bad_read_bg(...);
+#ifndef NOPROTO_resmgr_background_read
+bool resmgr_background_read(...);
 #endif
-#ifndef NOPROTO_resmgr_cannot_open_resource
-void resmgr_cannot_open_resource(...);
+#ifndef NOPROTO_resmgr_init
+void resmgr_init(...);
 #endif
 #ifndef NOPROTO_resmgr_entry_ptr
 int resmgr_entry_ptr(...);
@@ -3365,8 +2928,8 @@ int resmgr_entry_ptr(...);
 #ifndef NOPROTO_resmgr_free
 void resmgr_free(...);
 #endif
-#ifndef NOPROTO_resmgr_free_entry_data
-int resmgr_free_entry_data(...);
+#ifndef NOPROTO_resmgr_mrg_close
+int resmgr_mrg_close(...);
 #endif
 #ifndef NOPROTO_result_alter
 undefined4 result_alter(...);
@@ -3473,14 +3036,14 @@ undefined4 saveio_travel_history(...);
 #ifndef NOPROTO_saveio_videos
 undefined4 saveio_videos(...);
 #endif
-#ifndef NOPROTO_scanner_92b4e
-void scanner_92b4e(...);
+#ifndef NOPROTO_scanner_messages_create
+void scanner_messages_create(...);
 #endif
-#ifndef NOPROTO_scanner_92b94
-void scanner_92b94(...);
+#ifndef NOPROTO_scanner_messages_free
+void scanner_messages_free(...);
 #endif
-#ifndef NOPROTO_scanner_92bc8
-int scanner_92bc8(...);
+#ifndef NOPROTO_scanner_add_message
+int scanner_add_message(...);
 #endif
 #ifndef NOPROTO_scanner_set_flag
 void scanner_set_flag(...);
@@ -3488,20 +3051,20 @@ void scanner_set_flag(...);
 #ifndef NOPROTO_scanner_clear_flag
 void scanner_clear_flag(...);
 #endif
-#ifndef NOPROTO_scanner_92cc3
-void scanner_92cc3(...);
+#ifndef NOPROTO_scanner_draw_messages
+void scanner_draw_messages(...);
 #endif
-#ifndef NOPROTO_scanner_92ec0
-void scanner_92ec0(...);
+#ifndef NOPROTO_scanner_draw_number_cell
+void scanner_draw_number_cell(...);
 #endif
-#ifndef NOPROTO_scanner_92f63
-void scanner_92f63(...);
+#ifndef NOPROTO_scanner_draw_text_cell
+void scanner_draw_text_cell(...);
 #endif
-#ifndef NOPROTO_scanner_92fe9
-uint scanner_92fe9(...);
+#ifndef NOPROTO_scanner_show_target_side
+uint scanner_show_target_side(...);
 #endif
-#ifndef NOPROTO_scanner_932db
-void scanner_932db(...);
+#ifndef NOPROTO_scanner_queue_ship_texts
+void scanner_queue_ship_texts(...);
 #endif
 #ifndef NOPROTO_scanner_bearing_to_ship
 void scanner_bearing_to_ship(...);
@@ -3509,11 +3072,11 @@ void scanner_bearing_to_ship(...);
 #ifndef NOPROTO_scanner_grid_cell_class
 uint scanner_grid_cell_class(...);
 #endif
-#ifndef NOPROTO_scanner_chodak_warship
-void scanner_chodak_warship(...);
+#ifndef NOPROTO_scanner_draw_readout
+void scanner_draw_readout(...);
 #endif
-#ifndef NOPROTO_scanner_dorsal_fore
-void scanner_dorsal_fore(...);
+#ifndef NOPROTO_scanner_draw_shields
+void scanner_draw_shields(...);
 #endif
 #ifndef NOPROTO_screen_build_object_list
 int * screen_build_object_list(...);
@@ -3539,23 +3102,23 @@ uint screen_run_entry_list(...);
 #ifndef NOPROTO_screen_run_entry_results
 int screen_run_entry_results(...);
 #endif
-#ifndef NOPROTO_screenio_29b70
-void screenio_29b70(...);
+#ifndef NOPROTO_screenio_add_buttons
+void screenio_add_buttons(...);
 #endif
-#ifndef NOPROTO_screenio_29e6a
-void screenio_29e6a(...);
+#ifndef NOPROTO_screenio_add_texts
+void screenio_add_texts(...);
 #endif
-#ifndef NOPROTO_screenio_29f96
-void screenio_29f96(...);
+#ifndef NOPROTO_screenio_add_text
+void screenio_add_text(...);
 #endif
-#ifndef NOPROTO_screenio_2a0a1
-void screenio_2a0a1(...);
+#ifndef NOPROTO_screenio_add_live_texts
+void screenio_add_live_texts(...);
 #endif
-#ifndef NOPROTO_screenio_2a7cb
-void screenio_2a7cb(...);
+#ifndef NOPROTO_screenio_add_button
+void screenio_add_button(...);
 #endif
-#ifndef NOPROTO_screenio_2ab93
-void screenio_2ab93(...);
+#ifndef NOPROTO_screenio_link_ring
+void screenio_link_ring(...);
 #endif
 #ifndef NOPROTO_screenio_debug_gauge
 void screenio_debug_gauge(...);
@@ -3584,12 +3147,6 @@ void screenio_other_screen_selection(...);
 #ifndef NOPROTO_screenio_undefined_item_type
 void screenio_undefined_item_type(...);
 #endif
-#ifndef NOPROTO_sensor_652ec
-void sensor_652ec(...);
-#endif
-#ifndef NOPROTO_shields_93831
-void shields_93831(...);
-#endif
 #ifndef NOPROTO_shields_could_create_shield
 void shields_could_create_shield(...);
 #endif
@@ -3605,29 +3162,29 @@ int ship_shield_percent(...);
 #ifndef NOPROTO_ship_status_report
 int ship_status_report(int systems, char update_display);
 #endif
-#ifndef NOPROTO_shiploop_13ab4
-undefined4 shiploop_13ab4(...);
+#ifndef NOPROTO_shiploop_default_body
+undefined4 shiploop_default_body(...);
 #endif
-#ifndef NOPROTO_shiploop_13ad4
-undefined4 shiploop_13ad4(...);
+#ifndef NOPROTO_shiploop_default_station
+undefined4 shiploop_default_station(...);
 #endif
-#ifndef NOPROTO_shiploop_13af4
-undefined4 shiploop_13af4(...);
+#ifndef NOPROTO_shiploop_default_moon
+undefined4 shiploop_default_moon(...);
 #endif
-#ifndef NOPROTO_shiploop_13b14
-undefined4 shiploop_13b14(...);
+#ifndef NOPROTO_shiploop_default_planet
+undefined4 shiploop_default_planet(...);
 #endif
-#ifndef NOPROTO_shiploop_13b34
-undefined4 shiploop_13b34(...);
+#ifndef NOPROTO_shiploop_default_system
+undefined4 shiploop_default_system(...);
 #endif
-#ifndef NOPROTO_shiploop_13b54
-undefined4 shiploop_13b54(...);
+#ifndef NOPROTO_shiploop_default_sector
+undefined4 shiploop_default_sector(...);
 #endif
-#ifndef NOPROTO_shiploop_13b94
-undefined4 shiploop_13b94(...);
+#ifndef NOPROTO_shiploop_default_subtopic
+undefined4 shiploop_default_subtopic(...);
 #endif
-#ifndef NOPROTO_shiploop_13bb4
-undefined4 shiploop_13bb4(...);
+#ifndef NOPROTO_shiploop_default_topic
+undefined4 shiploop_default_topic(...);
 #endif
 #ifndef NOPROTO_shiploop_get_dat_102ac4
 undefined4 shiploop_get_dat_102ac4(...);
@@ -3649,8 +3206,8 @@ undefined4 * sound_load_sample(char *param_1,char param_2,char param_3);
 #endif
 undefined4 *
 sound_open_stream(...);
-#ifndef NOPROTO_sounds_21bab
-bool sounds_21bab(...);
+#ifndef NOPROTO_sounds_savegame_exists
+bool sounds_savegame_exists(...);
 #endif
 #ifndef NOPROTO_sounds_lock_streamer
 void sounds_lock_streamer(...);
@@ -3730,20 +3287,17 @@ void sounds_service(...);
 #ifndef NOPROTO_sound_stop
 void sound_stop(...);
 #endif
-#ifndef NOPROTO_space_80700
-undefined4 space_80700(...);
+#ifndef NOPROTO_tactics_when_orientation_old
+uint tactics_when_orientation_old(...);
 #endif
-#ifndef NOPROTO_space_tactic_when_orientation_stub
-uint space_tactic_when_orientation_stub(...);
+#ifndef NOPROTO_tactics_when_random
+bool tactics_when_random(...);
 #endif
-#ifndef NOPROTO_space_80e37
-bool space_80e37(...);
+#ifndef NOPROTO_space_run_combat
+int space_run_combat(...);
 #endif
-#ifndef NOPROTO_space_80e90
-int space_80e90(...);
-#endif
-#ifndef NOPROTO_space_81ab1
-void space_81ab1(...);
+#ifndef NOPROTO_space_save_block
+void space_save_block(...);
 #endif
 #ifndef NOPROTO_space_panels_hide
 void space_panels_hide(...);
@@ -3751,93 +3305,93 @@ void space_panels_hide(...);
 #ifndef NOPROTO_space_panels_show
 void space_panels_show(...);
 #endif
-#ifndef NOPROTO_space_bad_file_load
-void space_bad_file_load(...);
+#ifndef NOPROTO_space_load_block
+void space_load_block(...);
 #endif
-#ifndef NOPROTO_space_error_couldn_t
-SpcEnv * space_error_couldn_t(...);
+#ifndef NOPROTO_space_environment_create
+SpcEnv * space_environment_create(...);
 #endif
-#ifndef NOPROTO_space_initialization_failed_program
-bool space_initialization_failed_program(...);
+#ifndef NOPROTO_space_combat_open
+bool space_combat_open(...);
 #endif
-#ifndef NOPROTO_space_space_combat_reduced
-undefined4 space_space_combat_reduced(...);
+#ifndef NOPROTO_space_combat_close
+undefined4 space_combat_close(...);
 #endif
-#ifndef NOPROTO_space_space_structure_seems
-undefined1 space_space_structure_seems(...);
+#ifndef NOPROTO_space_environment_destroy
+undefined1 space_environment_destroy(...);
 #endif
-#ifndef NOPROTO_space_tactic_proximity
-undefined4 space_tactic_proximity(...);
+#ifndef NOPROTO_tactics_when_proximity
+undefined4 tactics_when_proximity(...);
 #endif
-#ifndef NOPROTO_space_tactic_when_delta
-bool space_tactic_when_delta(...);
+#ifndef NOPROTO_tactics_when_delay
+bool tactics_when_delay(...);
 #endif
-#ifndef NOPROTO_space_tactic_when_position
+#ifndef NOPROTO_tactics_when_position
 struct TacticPositionCondition;
-unsigned char space_tactic_when_position(const TacticPositionCondition *condition);
+unsigned char tactics_when_position(const TacticPositionCondition *condition);
 #endif
-#ifndef NOPROTO_space_tactic_when_speed
-undefined4 space_tactic_when_speed(...);
+#ifndef NOPROTO_tactics_when_speed
+undefined4 tactics_when_speed(...);
 #endif
-#ifndef NOPROTO_space_tactic_when_way
-bool space_tactic_when_way(...);
+#ifndef NOPROTO_tactics_when_waypoint
+bool tactics_when_waypoint(...);
 #endif
-#ifndef NOPROTO_spcutil_827c4
-undefined4 spcutil_827c4(...);
+#ifndef NOPROTO_spcutil_combat_loop
+undefined4 spcutil_combat_loop(...);
 #endif
-#ifndef NOPROTO_spcutil_82ca1
-void spcutil_82ca1(...);
+#ifndef NOPROTO_spcutil_combat_step
+void spcutil_combat_step(...);
 #endif
-#ifndef NOPROTO_spcutil_82e27
-undefined4 spcutil_82e27(...);
+#ifndef NOPROTO_spcutil_handle_input
+undefined4 spcutil_handle_input(...);
 #endif
-#ifndef NOPROTO_spcutil_833f1
-void spcutil_833f1(...);
+#ifndef NOPROTO_spcutil_clear_panel
+void spcutil_clear_panel(...);
 #endif
-#ifndef NOPROTO_spcutil_initialize_combat_panels
-unsigned char spcutil_initialize_combat_panels(void);
+#ifndef NOPROTO_spcutil_init_panels
+unsigned char spcutil_init_panels(void);
 #endif
-#ifndef NOPROTO_spcutil_84cd6
-void spcutil_84cd6(...);
+#ifndef NOPROTO_spcutil_load_bitmaps
+void spcutil_load_bitmaps(...);
 #endif
-#ifndef NOPROTO_spcutil_84e3d
-void spcutil_84e3d(...);
+#ifndef NOPROTO_spcutil_free_bitmaps
+void spcutil_free_bitmaps(...);
 #endif
-#ifndef NOPROTO_spcutil_84ec5
-void spcutil_84ec5(...);
+#ifndef NOPROTO_spcutil_setup_screen
+void spcutil_setup_screen(...);
 #endif
-#ifndef NOPROTO_spcutil_84f9c
-uint spcutil_84f9c(...);
+#ifndef NOPROTO_spcutil_ship_at_mouse
+uint spcutil_ship_at_mouse(...);
 #endif
-#ifndef NOPROTO_speeches_66058
-undefined4 speeches_66058(...);
+#ifndef NOPROTO_speeches_toggle_team_cursor
+undefined4 speeches_toggle_team_cursor(...);
 #endif
-#ifndef NOPROTO_speeches_66098
-undefined4 speeches_66098(...);
+#ifndef NOPROTO_speeches_transporter_mode
+undefined4 speeches_transporter_mode(...);
 #endif
-#ifndef NOPROTO_speeches_66154
-void speeches_66154(...);
+#ifndef NOPROTO_speeches_transporter_open
+void speeches_transporter_open(...);
 #endif
-#ifndef NOPROTO_speeches_661f2
-void speeches_661f2(...);
+#ifndef NOPROTO_speeches_transporter_close
+void speeches_transporter_close(...);
 #endif
-#ifndef NOPROTO_speeches_662a2
-void speeches_662a2(...);
+#ifndef NOPROTO_speeches_item_take
+void speeches_item_take(...);
 #endif
-#ifndef NOPROTO_speeches_663e5
-void speeches_663e5(...);
+#ifndef NOPROTO_speeches_item_take_by_id
+void speeches_item_take_by_id(...);
 #endif
-#ifndef NOPROTO_speeches_66442
-void speeches_66442(...);
+#ifndef NOPROTO_speeches_item_return
+void speeches_item_return(...);
 #endif
-#ifndef NOPROTO_speeches_66541
-void speeches_66541(...);
+#ifndef NOPROTO_speeches_item_return_by_id
+void speeches_item_return_by_id(...);
 #endif
-#ifndef NOPROTO_speeches_enterprise_picked_up
-bool speeches_enterprise_picked_up(...);
+#ifndef NOPROTO_speeches_announce_hail
+bool speeches_announce_hail(...);
 #endif
-#ifndef NOPROTO_speeches_talk_string_wrapper
-void speeches_talk_string_wrapper(undefined4 param_1,char param_2,short param_3,undefined4 param_4);
+#ifndef NOPROTO_speeches_say_line
+void speeches_say_line(undefined4 param_1,char param_2,short param_3,undefined4 param_4);
 #endif
 #ifndef NOPROTO_sprite_free_names
 void sprite_free_names(...);
@@ -3884,92 +3438,8 @@ undefined * sprite_file_name(...);
 #ifndef NOPROTO_sprite_update_object
 void sprite_update_object(...);
 #endif
-#ifndef NOPROTO_sprite_25029
-void sprite_run_script(...);
-#endif
 #ifndef NOPROTO_sprite_25105
 void sprite_25105(...);
-#endif
-#ifndef NOPROTO_sprite_2511a
-void sprite_2511a(...);
-#endif
-#ifndef NOPROTO_sprite_2514f
-void sprite_2514f(...);
-#endif
-#ifndef NOPROTO_sprite_25181
-void sprite_25181(...);
-#endif
-#ifndef NOPROTO_sprite_251b6
-void sprite_251b6(...);
-#endif
-#ifndef NOPROTO_sprite_25244
-void sprite_25244(...);
-#endif
-#ifndef NOPROTO_sprite_252d0
-void sprite_252d0(...);
-#endif
-#ifndef NOPROTO_sprite_252f7
-void sprite_252f7(...);
-#endif
-#ifndef NOPROTO_sprite_2534d
-void sprite_2534d(...);
-#endif
-#ifndef NOPROTO_sprite_25368
-void sprite_25368(...);
-#endif
-#ifndef NOPROTO_sprite_2538a
-void sprite_2538a(...);
-#endif
-#ifndef NOPROTO_sprite_253ac
-void sprite_253ac(...);
-#endif
-#ifndef NOPROTO_sprite_25663
-void sprite_25663(...);
-#endif
-#ifndef NOPROTO_sprite_25829
-void sprite_25829(...);
-#endif
-#ifndef NOPROTO_sprite_25908
-void sprite_25908(...);
-#endif
-#ifndef NOPROTO_sprite_25ae8
-void sprite_25ae8(...);
-#endif
-#ifndef NOPROTO_sprite_25b67
-void sprite_25b67(...);
-#endif
-#ifndef NOPROTO_sprite_25c6f
-void sprite_25c6f(...);
-#endif
-#ifndef NOPROTO_sprite_25c9d
-void sprite_25c9d(...);
-#endif
-#ifndef NOPROTO_sprite_25cd2
-void sprite_25cd2(...);
-#endif
-#ifndef NOPROTO_sprite_25cf6
-void sprite_25cf6(...);
-#endif
-#ifndef NOPROTO_sprite_25d33
-void sprite_25d33(...);
-#endif
-#ifndef NOPROTO_sprite_25d9c
-void sprite_25d9c(...);
-#endif
-#ifndef NOPROTO_sprite_25e3c
-void sprite_25e3c(...);
-#endif
-#ifndef NOPROTO_sprite_25ffc
-void sprite_25ffc(...);
-#endif
-#ifndef NOPROTO_sprite_2609f
-void sprite_2609f(...);
-#endif
-#ifndef NOPROTO_sprite_26180
-void sprite_26180(...);
-#endif
-#ifndef NOPROTO_sprite_26193
-void sprite_26193(...);
 #endif
 #ifndef NOPROTO_sprite_26198
 void sprite_26198(...);
@@ -3989,8 +3459,8 @@ void sprite_update_all(void *table, int mode);
 #ifndef NOPROTO_sprite_shift_clock
 void sprite_shift_clock(...);
 #endif
-#ifndef NOPROTO_sprite_27589
-void sprite_27589(...);
+#ifndef NOPROTO_sprite_wait_animation
+void sprite_wait_animation(...);
 #endif
 #ifndef NOPROTO_sprite_get_animation
 undefined4 sprite_get_animation(...);
@@ -4004,32 +3474,17 @@ int sprite_get_height(...);
 #ifndef NOPROTO_sprite_get_width
 int sprite_get_width(...);
 #endif
-#ifndef NOPROTO_sprite_2769f
-void sprite_2769f(...);
+#ifndef NOPROTO_screen_update_frame
+void screen_update_frame(...);
 #endif
 #ifndef NOPROTO_sprite_destroy
 int * sprite_destroy(...);
 #endif
-#ifndef NOPROTO_sprite_free
-undefined1 sprite_free(...);
+#ifndef NOPROTO_mem_free
+undefined1 mem_free(...);
 #endif
 #ifndef NOPROTO_sprite_load_names
 void sprite_load_names(...);
-#endif
-#ifndef NOPROTO_stars_85057
-void stars_85057(...);
-#endif
-#ifndef NOPROTO_stars_8512e
-void stars_8512e(...);
-#endif
-#ifndef NOPROTO_stars_8529c
-void stars_8529c(...);
-#endif
-#ifndef NOPROTO_stars_852bb
-uint * stars_852bb(...);
-#endif
-#ifndef NOPROTO_stars_85356
-void stars_85356(...);
 #endif
 #ifndef NOPROTO_stars_enough_memory_star
 void stars_enough_memory_star(...);
@@ -4037,29 +3492,14 @@ void stars_enough_memory_star(...);
 #ifndef NOPROTO_startup_init
 void startup_init(...);
 #endif
-#ifndef NOPROTO_sttng3d_9a767
-void sttng3d_9a767(...);
+#ifndef NOPROTO_sttng3d_debug_enter_stub
+void sttng3d_debug_enter_stub(...);
 #endif
-#ifndef NOPROTO_sttng3d_9a778
-void sttng3d_9a778(...);
+#ifndef NOPROTO_sttng3d_debug_leave_stub
+void sttng3d_debug_leave_stub(...);
 #endif
-#ifndef NOPROTO_sttng3d_9a7bf
-void sttng3d_9a7bf(...);
-#endif
-#ifndef NOPROTO_sttng3d_9a8fb
-void sttng3d_9a8fb(...);
-#endif
-#ifndef NOPROTO_sttng3d_9a950
-uint sttng3d_9a950(...);
-#endif
-#ifndef NOPROTO_sttng3d_9a9ce
-size_t sttng3d_9a9ce(...);
-#endif
-#ifndef NOPROTO_sttng3d_9aae3
-undefined4 sttng3d_9aae3(...);
-#endif
-#ifndef NOPROTO_sttng3d_9ab62
-ulonglong sttng3d_9ab62(...);
+#ifndef NOPROTO_sttng3d_compare_names
+ulonglong sttng3d_compare_names(...);
 #endif
 #ifndef NOPROTO_sttng3d_alloc
 void * sttng3d_alloc(...);
@@ -4076,191 +3516,170 @@ void sttng3d_strcat_wrapper(...);
 #ifndef NOPROTO_sttng3d_strcpy_wrapper
 void sttng3d_strcpy_wrapper(...);
 #endif
-#ifndef NOPROTO_sttng_14178
-void sttng_14178(...);
+#ifndef NOPROTO_sprite_get_end_time
+undefined4 sprite_get_end_time(...);
 #endif
-#ifndef NOPROTO_sttng_142a8
-undefined4 sttng_142a8(...);
-#endif
-#ifndef NOPROTO_sttng_142c8
-undefined4 sttng_142c8(...);
+#ifndef NOPROTO_sprite_get_flags
+undefined4 sprite_get_flags(...);
 #endif
 #ifndef NOPROTO_sttng_fatal_error
 void sttng_fatal_error(...);
 #endif
-#ifndef NOPROTO_tactics_7cf24
-void tactics_7cf24(...);
+#ifndef NOPROTO_tactics_free
+void tactics_free(...);
 #endif
-#ifndef NOPROTO_tactics_7d0c1
-SCRIPT * tactics_7d0c1(...);
+#ifndef NOPROTO_tactics_delegate
+void tactics_delegate(...);
 #endif
-#ifndef NOPROTO_tactics_7d55e
-void tactics_7d55e(...);
+#ifndef NOPROTO_tactics_reset
+void tactics_reset(...);
 #endif
-#ifndef NOPROTO_tactics_7d9b2
-void tactics_7d9b2(...);
+#ifndef NOPROTO_tactics_do_retreat
+void tactics_do_retreat(...);
 #endif
-#ifndef NOPROTO_tactics_7dd74
-void tactics_7dd74(...);
+#ifndef NOPROTO_tactics_do_cloak
+void tactics_do_cloak(...);
 #endif
-#ifndef NOPROTO_tactics_7e149
-void tactics_7e149(...);
-#endif
-#ifndef NOPROTO_tactics_7e20e
-void tactics_7e20e(...);
-#endif
-#ifndef NOPROTO_tactics_7ef26
-undefined1 tactics_7ef26(...);
-#endif
-#ifndef NOPROTO_tactics_7f5d3
-void tactics_7f5d3(...);
-#endif
-#ifndef NOPROTO_tactics_7fc81
-uint tactics_7fc81(...);
-#endif
-#ifndef NOPROTO_tactics_tactic_switch
-void tactics_tactic_switch(...);
+#ifndef NOPROTO_tactics_do_switch
+void tactics_do_switch(...);
 #endif
 #ifndef NOPROTO_tactics_attach
 void tactics_attach(...);
 #endif
-#ifndef NOPROTO_tactics_cannot_dettach_tactic
-void tactics_cannot_dettach_tactic(...);
+#ifndef NOPROTO_tactics_detach
+void tactics_detach(...);
 #endif
-#ifndef NOPROTO_tactics_mono_print_wrapper
-void tactics_mono_print_wrapper(...);
+#ifndef NOPROTO_tactics_do_unknown
+void tactics_do_unknown(...);
 #endif
-#ifndef NOPROTO_tactics_mono_print_wrapper_7f4d3
-void tactics_mono_print_wrapper_7f4d3(...);
+#ifndef NOPROTO_tactics_do_debug_print
+void tactics_do_debug_print(...);
 #endif
-#ifndef NOPROTO_tactics_set_dat_210d90
-void tactics_set_dat_210d90(...);
+#ifndef NOPROTO_tactics_do_enable
+void tactics_do_enable(...);
 #endif
-#ifndef NOPROTO_tactics_tactic_acquire
-void tactics_tactic_acquire(...);
+#ifndef NOPROTO_tactics_do_acquire
+void tactics_do_acquire(...);
 #endif
-#ifndef NOPROTO_tactics_tactic_branch
-void tactics_tactic_branch(...);
+#ifndef NOPROTO_tactics_do_goto
+void tactics_do_goto(...);
 #endif
-#ifndef NOPROTO_tactics_tactic_button
-void tactics_tactic_button(...);
+#ifndef NOPROTO_tactics_do_button
+void tactics_do_button(...);
 #endif
-#ifndef NOPROTO_tactics_tactic_engage
-void tactics_tactic_engage(...);
+#ifndef NOPROTO_tactics_do_engage
+void tactics_do_engage(...);
 #endif
-#ifndef NOPROTO_tactics_tactic_fire
-void tactics_tactic_fire(...);
+#ifndef NOPROTO_tactics_do_fire
+void tactics_do_fire(...);
 #endif
-#ifndef NOPROTO_tactics_tactic_menu
-void tactics_tactic_menu(...);
+#ifndef NOPROTO_tactics_do_menu
+void tactics_do_menu(...);
 #endif
-#ifndef NOPROTO_tactics_tactic_message
-void tactics_tactic_message(...);
+#ifndef NOPROTO_tactics_do_message
+void tactics_do_message(...);
 #endif
-#ifndef NOPROTO_tactics_tactic_oppose
-void tactics_tactic_oppose(...);
+#ifndef NOPROTO_tactics_do_oppose
+void tactics_do_oppose(...);
 #endif
-#ifndef NOPROTO_tactics_tactic_queue_empty
-void tactics_tactic_queue_empty(...);
+#ifndef NOPROTO_tactics_do_pop
+void tactics_do_pop(...);
 #endif
-#ifndef NOPROTO_tactics_tactic_queue_popped
-void tactics_tactic_queue_popped(...);
+#ifndef NOPROTO_tactics_do_push
+void tactics_do_push(...);
 #endif
-#ifndef NOPROTO_tactics_tactic_queue_pushed
-void tactics_tactic_queue_pushed(...);
+#ifndef NOPROTO_tactics_do_flush
+void tactics_do_flush(...);
 #endif
-#ifndef NOPROTO_tactics_tactic_queue_type
-void tactics_tactic_queue_type(...);
+#ifndef NOPROTO_tactics_push_return
+void tactics_push_return(...);
 #endif
-#ifndef NOPROTO_tactics_tactic_return_address
-void tactics_tactic_return_address(...);
+#ifndef NOPROTO_tactics_do_return
+void tactics_do_return(...);
 #endif
-#ifndef NOPROTO_tactics_tactic_returning_idle
-void tactics_tactic_returning_idle(...);
+#ifndef NOPROTO_tactics_do_bearing
+void tactics_do_bearing(...);
 #endif
-#ifndef NOPROTO_tactics_tactic_set_bearing
-void tactics_tactic_set_bearing(...);
+#ifndef NOPROTO_tactics_do_idle
+void tactics_do_idle(...);
 #endif
-#ifndef NOPROTO_tactics_tactic_set_idle
-void tactics_tactic_set_idle(...);
+#ifndef NOPROTO_tactics_do_orientation
+void tactics_do_orientation(...);
 #endif
-#ifndef NOPROTO_tactics_tactic_set_orientation
-void tactics_tactic_set_orientation(...);
+#ifndef NOPROTO_tactics_do_position
+void tactics_do_position(...);
 #endif
-#ifndef NOPROTO_tactics_tactic_set_position
-void tactics_tactic_set_position(...);
+#ifndef NOPROTO_tactics_do_speed
+void tactics_do_speed(...);
 #endif
-#ifndef NOPROTO_tactics_tactic_set_speed
-void tactics_tactic_set_speed(...);
+#ifndef NOPROTO_tactics_do_story
+void tactics_do_story(...);
 #endif
-#ifndef NOPROTO_tactics_tactic_set_story
-void tactics_tactic_set_story(...);
+#ifndef NOPROTO_tactics_do_system
+void tactics_do_system(...);
 #endif
-#ifndef NOPROTO_tactics_tactic_set_system
-void tactics_tactic_set_system(...);
-#endif
-#ifndef NOPROTO_tactics_tactic_set_way
-void tactics_tactic_set_way(...);
+#ifndef NOPROTO_tactics_do_waypoint
+void tactics_do_waypoint(...);
 #endif
 #ifndef NOPROTO_tactics_run
 void tactics_run(...);
 #endif
-#ifndef NOPROTO_tactics_tactic_subroutine
-void tactics_tactic_subroutine(...);
+#ifndef NOPROTO_tactics_do_gosub
+void tactics_do_gosub(...);
 #endif
-#ifndef NOPROTO_tactics_tactic_user_branch
-void tactics_tactic_user_branch(...);
+#ifndef NOPROTO_tactics_do_user_branch
+void tactics_do_user_branch(...);
 #endif
-#ifndef NOPROTO_tactics_tactic_way_point
-void tactics_tactic_way_point(...);
+#ifndef NOPROTO_tactics_do_clear_waypoint
+void tactics_do_clear_waypoint(...);
 #endif
-#ifndef NOPROTO_tactics_tactic_when_fired
-bool tactics_tactic_when_fired(...);
+#ifndef NOPROTO_tactics_when_fired_upon
+bool tactics_when_fired_upon(...);
 #endif
-#ifndef NOPROTO_tactics_tactic_when_story
-uint tactics_tactic_when_story(...);
+#ifndef NOPROTO_tactics_when_story
+uint tactics_when_story(...);
 #endif
-#ifndef NOPROTO_tactics_tactic_when_system
-undefined4 tactics_tactic_when_system(...);
+#ifndef NOPROTO_tactics_when_system
+undefined4 tactics_when_system(...);
 #endif
-#ifndef NOPROTO_talk_b04fb
-undefined * talk_b04fb(...);
+#ifndef NOPROTO_talk_format_voice_name
+undefined * talk_format_voice_name(...);
 #endif
-#ifndef NOPROTO_talk_b09df
-void talk_b09df(...);
+#ifndef NOPROTO_talk_parse_reference
+void talk_parse_reference(...);
 #endif
-#ifndef NOPROTO_talk_cannot_find_attext
-void talk_cannot_find_attext(...);
+#ifndef NOPROTO_talk_show_text_overlay
+void talk_show_text_overlay(...);
 #endif
 #ifndef NOPROTO_talk_show_line
 void talk_show_line(...);
 #endif
-#ifndef NOPROTO_talk_string
-void talk_string(...);
+#ifndef NOPROTO_talk_dispatch_line
+void talk_dispatch_line(...);
 #endif
 #ifndef NOPROTO_texture_hit_chance
 int texture_hit_chance(...);
 #endif
-#ifndef NOPROTO_texture_88da0
-undefined4 * texture_88da0(...);
+#ifndef NOPROTO_texture_load_file
+undefined4 * texture_load_file(...);
 #endif
-#ifndef NOPROTO_texture_88f50
-void texture_88f50(...);
+#ifndef NOPROTO_texture_free
+void texture_free(...);
 #endif
-#ifndef NOPROTO_texture_88fa4
-int texture_88fa4(...);
+#ifndef NOPROTO_texture_find_slot
+int texture_find_slot(...);
 #endif
-#ifndef NOPROTO_texture_8927c
-bool texture_8927c(...);
+#ifndef NOPROTO_texture_bind_animation
+bool texture_bind_animation(...);
 #endif
-#ifndef NOPROTO_texture_894b4
-void texture_894b4(...);
+#ifndef NOPROTO_texture_grid_init
+void texture_grid_init(...);
 #endif
-#ifndef NOPROTO_texture_8955b
-void texture_8955b(...);
+#ifndef NOPROTO_texture_grid_init_ship
+void texture_grid_init_ship(...);
 #endif
-#ifndef NOPROTO_texture_895f9
-void texture_895f9(...);
+#ifndef NOPROTO_texture_grid_draw
+void texture_grid_draw(...);
 #endif
 #ifndef NOPROTO_texture_draw_tactical_grid
 void texture_draw_tactical_grid(...);
@@ -4268,11 +3687,11 @@ void texture_draw_tactical_grid(...);
 #ifndef NOPROTO_texture_grid_place_ships
 void texture_grid_place_ships(...);
 #endif
-#ifndef NOPROTO_texture_89ef5
-void texture_89ef5(...);
+#ifndef NOPROTO_texture_grid_plot_ships
+void texture_grid_plot_ships(...);
 #endif
-#ifndef NOPROTO_texture_8a4a4
-void texture_8a4a4(...);
+#ifndef NOPROTO_texture_grid_erase_ships
+void texture_grid_erase_ships(...);
 #endif
 #ifndef NOPROTO_texture_grid_zoom_out
 void texture_grid_zoom_out(...);
@@ -4280,14 +3699,14 @@ void texture_grid_zoom_out(...);
 #ifndef NOPROTO_texture_grid_zoom_in
 void texture_grid_zoom_in(...);
 #endif
-#ifndef NOPROTO_texture_8a9c5
-void texture_8a9c5(...);
+#ifndef NOPROTO_texture_grid_erase_ship
+void texture_grid_erase_ship(...);
 #endif
-#ifndef NOPROTO_texture_8aac1
-uint texture_8aac1(...);
+#ifndef NOPROTO_texture_ship_side_of_point
+uint texture_ship_side_of_point(...);
 #endif
-#ifndef NOPROTO_texture_8ac6f
-undefined1 texture_8ac6f(...);
+#ifndef NOPROTO_texture_ship_is_cloaked
+undefined1 texture_ship_is_cloaked(...);
 #endif
 #ifndef NOPROTO_texture_draw_tactical_track
 void texture_draw_tactical_track(int ship, int points, unsigned char color);
@@ -4295,48 +3714,48 @@ void texture_draw_tactical_track(int ship, int points, unsigned char color);
 #ifndef NOPROTO_texture_grid_plot_torpedoes
 void texture_grid_plot_torpedoes(...);
 #endif
-#ifndef NOPROTO_texture_8c45b
-void texture_8c45b(...);
+#ifndef NOPROTO_texture_move_billboard
+void texture_move_billboard(...);
 #endif
-#ifndef NOPROTO_texture_8c4b1
+#ifndef NOPROTO_texture_angles_to_point
 struct Vec3f { float x, y, z; };   /* a point or vector, passed by value */
-void texture_8c4b1(uint *angles, Vec3f from, Vec3f to);
+void texture_angles_to_point(uint *angles, Vec3f from, Vec3f to);
 #endif
-#ifndef NOPROTO_texture_8c55b
-void texture_8c55b(...);
+#ifndef NOPROTO_texture_turn_towards
+void texture_turn_towards(...);
 #endif
-#ifndef NOPROTO_texture_cannot_play_null
-int texture_cannot_play_null(...);
+#ifndef NOPROTO_texture_anim_step
+int texture_anim_step(...);
 #endif
-#ifndef NOPROTO_texture_collision_imminent
-void texture_collision_imminent(...);
+#ifndef NOPROTO_texture_avoid_collision
+void texture_avoid_collision(...);
 #endif
-#ifndef NOPROTO_texture_could_create_animtexture
-int * texture_could_create_animtexture(...);
+#ifndef NOPROTO_texture_anim_create
+int * texture_anim_create(...);
 #endif
-#ifndef NOPROTO_texture_tried_free_null
-void texture_tried_free_null(...);
+#ifndef NOPROTO_texture_anim_free
+void texture_anim_free(...);
 #endif
 #ifndef NOPROTO_transporter_room_loop
 int transporter_room_loop(...);
 #endif
-#ifndef NOPROTO_transprm_6678a
-void transprm_6678a(...);
+#ifndef NOPROTO_transprm_pad_clear
+void transprm_pad_clear(...);
 #endif
-#ifndef NOPROTO_transprm_668f5
-void transprm_668f5(...);
+#ifndef NOPROTO_transprm_pads_update
+void transprm_pads_update(...);
 #endif
-#ifndef NOPROTO_transprm_66995
-void transprm_66995(int param_1,char param_2);
+#ifndef NOPROTO_transprm_walk_crew
+void transprm_walk_crew(int param_1,char param_2);
 #endif
-#ifndef NOPROTO_transprm_66bdd
-undefined4 transprm_66bdd(...);
+#ifndef NOPROTO_transprm_draw_panels
+undefined4 transprm_draw_panels(...);
 #endif
-#ifndef NOPROTO_transprm_67015
-undefined4 transprm_67015(...);
+#ifndef NOPROTO_transprm_selection_up
+undefined4 transprm_selection_up(...);
 #endif
-#ifndef NOPROTO_transprm_670f8
-undefined4 transprm_670f8(...);
+#ifndef NOPROTO_transprm_selection_down
+undefined4 transprm_selection_down(...);
 #endif
 #ifndef NOPROTO_transprm_redraw_destination_slots
 void transprm_redraw_destination_slots(void);
@@ -4347,77 +3766,77 @@ undefined4 transprm_scroll_destinations_up(...);
 #ifndef NOPROTO_transprm_scroll_destinations_down
 undefined4 transprm_scroll_destinations_down(...);
 #endif
-#ifndef NOPROTO_transprm_67449
-undefined4 transprm_67449(...);
+#ifndef NOPROTO_transprm_equipment_clicked
+undefined4 transprm_equipment_clicked(...);
 #endif
-#ifndef NOPROTO_transprm_67569
-undefined4 transprm_67569(...);
+#ifndef NOPROTO_transprm_crew_clicked
+undefined4 transprm_crew_clicked(...);
 #endif
 #ifndef NOPROTO_transprm_scroll_callback
 undefined4 transprm_scroll_callback(...);
 #endif
-#ifndef NOPROTO_transprm_677bf
-undefined4 transprm_677bf(...);
+#ifndef NOPROTO_transprm_pad_clicked
+undefined4 transprm_pad_clicked(...);
 #endif
-#ifndef NOPROTO_transprm_678c0
-undefined4 transprm_678c0(...);
+#ifndef NOPROTO_transprm_destination_clicked
+undefined4 transprm_destination_clicked(...);
 #endif
-#ifndef NOPROTO_transprm_67a19
-undefined4 transprm_67a19(...);
+#ifndef NOPROTO_transprm_window_mouse
+undefined4 transprm_window_mouse(...);
 #endif
-#ifndef NOPROTO_transprm_67e6e
-undefined4 transprm_67e6e(...);
+#ifndef NOPROTO_transprm_energize_bar_mouse
+undefined4 transprm_energize_bar_mouse(...);
 #endif
-#ifndef NOPROTO_transprm_68036
-int transprm_68036(...);
+#ifndef NOPROTO_transprm_exit_menu
+int transprm_exit_menu(...);
 #endif
-#ifndef NOPROTO_transprm_6810a
-undefined4 transprm_6810a(...);
+#ifndef NOPROTO_transprm_map_tick
+undefined4 transprm_map_tick(...);
 #endif
-#ifndef NOPROTO_transprm_6830c
-undefined4 transprm_6830c(...);
+#ifndef NOPROTO_transprm_map_swallow_click
+undefined4 transprm_map_swallow_click(...);
 #endif
-#ifndef NOPROTO_transprm_68355
-undefined4 transprm_68355(...);
+#ifndef NOPROTO_transprm_toggle_map
+undefined4 transprm_toggle_map(...);
 #endif
 #ifndef NOPROTO_transprm_build_room_controls
 void transprm_build_room_controls(...);
 #endif
-#ifndef NOPROTO_transprm_694db
-void transprm_694db(...);
+#ifndef NOPROTO_transprm_beam_out
+void transprm_beam_out(...);
 #endif
-#ifndef NOPROTO_transprm_6955c
-void transprm_6955c(...);
+#ifndef NOPROTO_transprm_animate_sliders
+void transprm_animate_sliders(...);
 #endif
-#ifndef NOPROTO_transprm_69673
-void transprm_69673(...);
+#ifndef NOPROTO_transprm_free_previews
+void transprm_free_previews(...);
 #endif
-#ifndef NOPROTO_transprm_6a0f9
-undefined * transprm_6a0f9(...);
+#ifndef NOPROTO_transprm_truncate_name
+undefined * transprm_truncate_name(...);
 #endif
-#ifndef NOPROTO_transprm_6a4cf
-undefined * transprm_6a4cf(...);
+#ifndef NOPROTO_transprm_equipment_name
+undefined * transprm_equipment_name(...);
 #endif
-#ifndef NOPROTO_transprm_6a514
-undefined * transprm_6a514(...);
+#ifndef NOPROTO_transprm_crew_name
+undefined * transprm_crew_name(...);
 #endif
-#ifndef NOPROTO_transprm_6a559
-undefined4 transprm_6a559(...);
+#ifndef NOPROTO_transprm_apply_mission_team
+undefined4 transprm_apply_mission_team(...);
 #endif
-#ifndef NOPROTO_transprm_6a7fe
-void transprm_6a7fe(...);
+#ifndef NOPROTO_transprm_take_equipment
+void transprm_take_equipment(...);
 #endif
-#ifndef NOPROTO_transprm_6a910
-undefined4 transprm_6a910(...);
+#ifndef NOPROTO_transprm_sprite_frame
+undefined4 transprm_sprite_frame(...);
 #endif
-#ifndef NOPROTO_transprm_picard_spt
-void transprm_picard_spt(...);
+#ifndef NOPROTO_transprm_pad_assign_crew
+void transprm_pad_assign_crew(...);
 #endif
 #ifndef NOPROTO_transprm_sprite_obj
 void transprm_sprite_obj(...);
 #endif
-#ifndef NOPROTO_tricord_4021c
-undefined4 tricord_4021c(...);
+#ifndef NOPROTO_tricord_mode_switch
+undefined4 tricord_mode_switch(...);
 #endif
 #ifndef NOPROTO_tricord_page_up
 undefined4 tricord_page_up(...);
@@ -4431,32 +3850,32 @@ undefined4 tricord_log_prev(...);
 #ifndef NOPROTO_tricord_log_next
 undefined4 tricord_log_next(...);
 #endif
-#ifndef NOPROTO_tricord_4084e
-undefined4 tricord_4084e(...);
+#ifndef NOPROTO_tricord_result_close
+undefined4 tricord_result_close(...);
 #endif
-#ifndef NOPROTO_tricord_4086b
-undefined4 tricord_4086b(...);
+#ifndef NOPROTO_tricord_draw_page
+undefined4 tricord_draw_page(...);
 #endif
-#ifndef NOPROTO_tricord_40d2c
-void tricord_40d2c(...);
+#ifndef NOPROTO_tricord_create_controls
+void tricord_create_controls(...);
 #endif
-#ifndef NOPROTO_tricord_4132a
-void tricord_4132a(...);
+#ifndef NOPROTO_tricord_show_reading
+void tricord_show_reading(...);
 #endif
-#ifndef NOPROTO_tricord_4158d
-void tricord_4158d(...);
+#ifndef NOPROTO_tricord_run
+void tricord_run(...);
 #endif
-#ifndef NOPROTO_tricord_41abc
-int tricord_41abc(...);
+#ifndef NOPROTO_computer_entry_list
+int computer_entry_list(...);
 #endif
-#ifndef NOPROTO_tricord_41ae0
-void tricord_41ae0(...);
+#ifndef NOPROTO_tricord_static_init
+void tricord_static_init(...);
 #endif
-#ifndef NOPROTO_tricord_41b22
-undefined4 tricord_41b22(...);
+#ifndef NOPROTO_tricord_draw_phaser_beam
+undefined4 tricord_draw_phaser_beam(...);
 #endif
-#ifndef NOPROTO_tricord_41b53
-void tricord_41b53(...);
+#ifndef NOPROTO_tricord_phaser_origin
+void tricord_phaser_origin(...);
 #endif
 #ifndef NOPROTO_trigger_create_dynamic
 void * trigger_create_dynamic(...);
@@ -4509,96 +3928,66 @@ void trigger_write_dynamic(...);
 #ifndef NOPROTO_trigger_write_static
 void trigger_write_static(...);
 #endif
-#ifndef NOPROTO_units_73f02
-void units_73f02(...);
+#ifndef NOPROTO_units_update_reactor
+void units_update_reactor(...);
 #endif
-#ifndef NOPROTO_units_74653
-void units_74653(...);
+#ifndef NOPROTO_units_update_power_gauge
+void units_update_power_gauge(...);
 #endif
-#ifndef NOPROTO_units_74703
-void units_74703(...);
+#ifndef NOPROTO_units_update_request_gauge
+void units_update_request_gauge(...);
 #endif
-#ifndef NOPROTO_units_74897
-int units_74897(...);
+#ifndef NOPROTO_units_pick_random_target
+int units_pick_random_target(...);
 #endif
-#ifndef NOPROTO_units_749e7
-int * units_749e7(...);
+#ifndef NOPROTO_units_filter_by_zone
+int * units_filter_by_zone(...);
 #endif
 #ifndef NOPROTO_units_control_audio
 char *units_control_audio(char *resource, int mode, int speaker, unsigned char priority, unsigned long volume);
 #endif
-#ifndef NOPROTO_universe_5b678
-void universe_load(...);
-#endif
-#ifndef NOPROTO_universe_5b9c7
-void universe_5b9c7(...);
+#ifndef NOPROTO_universe_unpack_sector
+void universe_unpack_sector(...);
 #endif
 #ifndef NOPROTO_universe_free_planets
 struct AstroSystem;
 void universe_free_planets(AstroSystem *system);
 #endif
-#ifndef NOPROTO_universe_5bf33
-void universe_free_text(...);
+#ifndef NOPROTO_universe_system_uninhabited
+undefined1 universe_system_uninhabited(...);
 #endif
-#ifndef NOPROTO_universe_5bf6d
-undefined1 universe_5bf6d(...);
+#ifndef NOPROTO_universe_describe_moon
+void universe_describe_moon(int param_1,char param_2,char param_3,undefined4 param_4);
 #endif
-#ifndef NOPROTO_universe_5c84e
-void universe_5c84e(int param_1,char param_2,char param_3,undefined4 param_4);
+#ifndef NOPROTO_universe_moon_name
+undefined4 universe_moon_name(...);
 #endif
-#ifndef NOPROTO_universe_5cd5a
-undefined4 universe_5cd5a(...);
+#ifndef NOPROTO_universe_planet_name
+undefined4 universe_planet_name(...);
 #endif
-#ifndef NOPROTO_universe_5cd93
-undefined4 universe_5cd93(...);
+#ifndef NOPROTO_universe_system_name
+undefined4 universe_system_name(...);
 #endif
-#ifndef NOPROTO_universe_5cdcc
-undefined4 universe_5cdcc(...);
+#ifndef NOPROTO_universe_count_inhabited
+int universe_count_inhabited(...);
 #endif
-#ifndef NOPROTO_universe_5ce05
-undefined4 universe_any_planet_bit1(...);
+#ifndef NOPROTO_universe_set_text_defaults
+void universe_set_text_defaults(...);
 #endif
-#ifndef NOPROTO_universe_5ce7a
-int universe_5ce7a(...);
+#ifndef NOPROTO_universe_hazard_first
+void universe_hazard_first(...);
 #endif
-#ifndef NOPROTO_universe_5d8e4
-int universe_class_cost(...);
+#ifndef NOPROTO_universe_hazard_second
+void universe_hazard_second(...);
 #endif
-#ifndef NOPROTO_universe_5d956
-void universe_5d956(...);
+#ifndef NOPROTO_universe_hazard_damage
+void universe_hazard_damage(...);
 #endif
-#ifndef NOPROTO_universe_5db1c
-void universe_orbit_position(...);
+#ifndef NOPROTO_universe_hazard_is_active
+undefined1 universe_hazard_is_active(...);
 #endif
-#ifndef NOPROTO_universe_5e078
-void universe_mark_sector(...);
-#endif
-#ifndef NOPROTO_universe_5e10b
-void universe_mark_system(...);
-#endif
-#ifndef NOPROTO_universe_5e1ba
-void universe_5e1ba(...);
-#endif
-#ifndef NOPROTO_universe_5e207
-void universe_5e207(...);
-#endif
-#ifndef NOPROTO_universe_5e254
-void universe_5e254(...);
-#endif
-#ifndef NOPROTO_universe_5e55c
-undefined1 universe_5e55c(...);
-#endif
-#ifndef NOPROTO_universe_5e57c
-undefined1 universe_5e57c(...);
-#endif
-#ifndef NOPROTO_universe_5e59c
-int universe_sector_music(...);
-#endif
-#ifndef NOPROTO_universe_5e609
-int universe_sector_of(...);
-#endif
-#ifndef NOPROTO_universe_5e675
-int universe_sector_index(...);
+#ifndef NOPROTO_universe_hazard_is_done
+undefined1 universe_hazard_is_done(...);
 #endif
 #ifndef NOPROTO_universe_binary_star
 void universe_binary_star(...);
@@ -4609,11 +3998,11 @@ int universe_class_budget(...);
 #ifndef NOPROTO_universe_combine_coords
 long universe_combine_coords(...);
 #endif
-#ifndef NOPROTO_universe_current_status_this
-void universe_current_status_this(int param_1,char param_2,char param_3,undefined4 param_4,int param_5);
+#ifndef NOPROTO_universe_describe_station
+void universe_describe_station(int param_1,char param_2,char param_3,undefined4 param_4,int param_5);
 #endif
-#ifndef NOPROTO_universe_gas_supergiant_planet
-void universe_gas_supergiant_planet(undefined4 param_1,int param_2,int *param_3,undefined4 param_4,char param_5,char param_6,undefined4 param_7);
+#ifndef NOPROTO_universe_describe_planet
+void universe_describe_planet(undefined4 param_1,int param_2,int *param_3,undefined4 param_4,char param_5,char param_6,undefined4 param_7);
 #endif
 #ifndef NOPROTO_universe_gen_planets
 void universe_gen_planets(...);
@@ -4641,44 +4030,32 @@ undefined * universe_star_class_str(...);
 #ifndef NOPROTO_universe_star_value
 short universe_star_value(...);
 #endif
-#ifndef NOPROTO_universe_subspace_distortion_danger
-void universe_subspace_distortion_danger(int param_1,char param_2,char param_3,undefined4 param_4);
+#ifndef NOPROTO_universe_describe_phenomenon
+void universe_describe_phenomenon(int param_1,char param_2,char param_3,undefined4 param_4);
 #endif
-#ifndef NOPROTO_universe_voice_play_wrapper
-void universe_voice_play_wrapper(...);
+#ifndef NOPROTO_universe_play_voice_fe0900bf
+void universe_play_voice_fe0900bf(...);
 #endif
-#ifndef NOPROTO_universe_voice_play_wrapper_5e199
-void universe_voice_play_wrapper_5e199(...);
+#ifndef NOPROTO_universe_play_voice_fe0900bd
+void universe_play_voice_fe0900bd(...);
 #endif
-#ifndef NOPROTO_univrtns_5ebfe
-undefined * univrtns_5ebfe(...);
+#ifndef NOPROTO_univrtns_free_lines
+void univrtns_free_lines(...);
 #endif
-#ifndef NOPROTO_univrtns_5ecb2
-void univrtns_5ecb2(...);
-#endif
-#ifndef NOPROTO_univrtns_5ed87
-undefined * univrtns_5ed87(...);
-#endif
-#ifndef NOPROTO_univrtns_5f262
-void univrtns_5f262(...);
-#endif
-#ifndef NOPROTO_univrtns_5f2c1
-void univrtns_5f2c1(...);
-#endif
-#ifndef NOPROTO_univrtns_5f31c
-undefined4 univrtns_5f31c(...);
+#ifndef NOPROTO_univrtns_get_handler
+undefined4 univrtns_get_handler(...);
 #endif
 #ifndef NOPROTO_univrtns_cvt_string
 int univrtns_cvt_string(char *param_1,undefined4 param_2,short param_3);
 #endif
-#ifndef NOPROTO_univrtns_subspace_communications_relay
-undefined * univrtns_subspace_communications_relay(...);
+#ifndef NOPROTO_univrtns_station_type_text
+undefined * univrtns_station_type_text(...);
 #endif
-#ifndef NOPROTO_util_278a4
-void util_278a4(...);
+#ifndef NOPROTO_util_heap_check_stub
+void util_heap_check_stub(...);
 #endif
-#ifndef NOPROTO_util_27a08
-char * util_27a08(...);
+#ifndef NOPROTO_util_strdup
+char * util_strdup(...);
 #endif
 #ifndef NOPROTO_mouse_wait_release
 void mouse_wait_release(...);
@@ -4686,8 +4063,8 @@ void mouse_wait_release(...);
 #ifndef NOPROTO_mouse_clear_buttons
 void mouse_clear_buttons(...);
 #endif
-#ifndef NOPROTO_util_27e1f
-void util_27e1f(...);
+#ifndef NOPROTO_mouse_restore_state
+void mouse_restore_state(...);
 #endif
 #ifndef NOPROTO_mouse_state_show
 void mouse_state_show(...);
@@ -4710,14 +4087,14 @@ void key_enable_held(...);
 #ifndef NOPROTO_key_disable_held
 void key_disable_held(...);
 #endif
-#ifndef NOPROTO_util_28834
-void util_28834(...);
+#ifndef NOPROTO_util_control_init
+void util_control_init(...);
 #endif
-#ifndef NOPROTO_util_288ff
-undefined4 util_288ff(...);
+#ifndef NOPROTO_util_control_get_value
+undefined4 util_control_get_value(...);
 #endif
-#ifndef NOPROTO_util_2891e
-void util_2891e(...);
+#ifndef NOPROTO_util_tabs_clear
+void util_tabs_clear(...);
 #endif
 #ifndef NOPROTO_checkbox_switch_off
 void checkbox_switch_off(...);
@@ -4725,11 +4102,11 @@ void checkbox_switch_off(...);
 #ifndef NOPROTO_checkbox_switch_on
 void checkbox_switch_on(...);
 #endif
-#ifndef NOPROTO_util_28a66
-void util_28a66(...);
+#ifndef NOPROTO_util_gauge_drag_percent
+void util_gauge_drag_percent(...);
 #endif
-#ifndef NOPROTO_util_28aef
-void util_28aef(...);
+#ifndef NOPROTO_util_gauge_drag_speed
+void util_gauge_drag_speed(...);
 #endif
 #ifndef NOPROTO_button_release_if_due
 undefined1 button_release_if_due(...);
@@ -4764,17 +4141,17 @@ int util_free(...);
 #ifndef NOPROTO_util_random_below
 uint util_random_below(...);
 #endif
-#ifndef NOPROTO_viewscr_635fb
-void viewscr_635fb(...);
+#ifndef NOPROTO_viewscr_run_transmission
+void viewscr_run_transmission(...);
 #endif
-#ifndef NOPROTO_viewscr_638a8
-void viewscr_638a8(...);
+#ifndef NOPROTO_viewscr_reset_range
+void viewscr_reset_range(...);
 #endif
-#ifndef NOPROTO_viewscr_638c7
-void viewscr_638c7(...);
+#ifndef NOPROTO_viewscr_refresh
+void viewscr_refresh(...);
 #endif
-#ifndef NOPROTO_viewscr_638dd
-undefined4 * viewscr_638dd(...);
+#ifndef NOPROTO_viewscr_range_init
+undefined4 * viewscr_range_init(...);
 #endif
 #ifndef NOPROTO_viewscr_hail
 void viewscr_hail(...);
@@ -4794,8 +4171,8 @@ void voice_play(...);
 #ifndef NOPROTO_weapons_draw_starfield
 void weapons_draw_starfield(...);
 #endif
-#ifndef NOPROTO_weapons_8561c
-void weapons_8561c(...);
+#ifndef NOPROTO_weapons_draw_star
+void weapons_draw_star(...);
 #endif
 #ifndef NOPROTO_weapons_camera_rotate
 void weapons_camera_rotate(...);
@@ -4803,14 +4180,14 @@ void weapons_camera_rotate(...);
 #ifndef NOPROTO_weapons_matrix_to_angles
 void weapons_matrix_to_angles(unsigned *heading, unsigned *pitch, unsigned *roll, float *m);
 #endif
-#ifndef NOPROTO_weapons_85b0f
-void weapons_85b0f(...);
+#ifndef NOPROTO_weapons_free_torpedoes
+void weapons_free_torpedoes(...);
 #endif
-#ifndef NOPROTO_weapons_85d5c
-void weapons_85d5c(...);
+#ifndef NOPROTO_weapons_free_torpedo_model
+void weapons_free_torpedo_model(...);
 #endif
-#ifndef NOPROTO_weapons_868ee
-void weapons_868ee(...);
+#ifndef NOPROTO_weapons_torpedoes_update
+void weapons_torpedoes_update(...);
 #endif
 #ifndef NOPROTO_weapons_turn_step
 int weapons_turn_step(...);
@@ -4839,14 +4216,11 @@ bool weapons_launcher_can_fire(...);
 #ifndef NOPROTO_weapons_beams_update
 void weapons_beams_update(...);
 #endif
-#ifndef NOPROTO_weapons_87ec7
-void weapons_fire_beams(...);
+#ifndef NOPROTO_weapons_mount_offset
+void weapons_mount_offset(...);
 #endif
-#ifndef NOPROTO_weapons_88250
-void weapons_88250(...);
-#endif
-#ifndef NOPROTO_weapons_8879a
-void weapons_8879a(...);
+#ifndef NOPROTO_weapons_free_phasers
+void weapons_free_phasers(...);
 #endif
 #ifndef NOPROTO_weapons_gauge_init_percent
 void weapons_gauge_init_percent(...);
@@ -4854,26 +4228,20 @@ void weapons_gauge_init_percent(...);
 #ifndef NOPROTO_weapons_shield_gauges_update
 void weapons_shield_gauges_update(...);
 #endif
-#ifndef NOPROTO_weapons_88af2
-int weapons_beam_hit_roll(...);
+#ifndef NOPROTO_weapons_load_phasers
+undefined1 weapons_load_phasers(...);
 #endif
-#ifndef NOPROTO_weapons_88b7d
-int weapons_beam_damage(...);
+#ifndef NOPROTO_weapons_fire_phasers
+void weapons_fire_phasers(...);
 #endif
-#ifndef NOPROTO_weapons_could_load_phaser
-undefined1 weapons_could_load_phaser(...);
+#ifndef NOPROTO_weapons_fire_torpedo
+void weapons_fire_torpedo(int param_1,char param_2,int param_3);
 #endif
-#ifndef NOPROTO_weapons_engaging_auto_defenses
-void weapons_engaging_auto_defenses(...);
+#ifndef NOPROTO_weapons_load_torpedo
+void weapons_load_torpedo(...);
 #endif
-#ifndef NOPROTO_weapons_target_cloaked_no
-void weapons_target_cloaked_no(int param_1,char param_2,int param_3);
-#endif
-#ifndef NOPROTO_weapons_torpedo_billboard_load
-void weapons_torpedo_billboard_load(...);
-#endif
-#ifndef NOPROTO_weapons_torpedo_creation_failed
-void weapons_torpedo_creation_failed(...);
+#ifndef NOPROTO_weapons_create_torpedoes
+void weapons_create_torpedoes(...);
 #endif
 #ifndef NOPROTO_mono_pool_free
 void mono_pool_free(...);
@@ -5015,14 +4383,8 @@ void write_savegame_index(...);
 
 /* renamed functions (tools/re/labels.txt) */
 /* tools/re/labels.txt name of None */
-#ifndef NOPROTO_awaycurs_region_at
-int awaycurs_region_at(...);
-#endif
 /* tools/re/labels.txt name of awaycurs_idle_cursor_timer */
-#ifndef NOPROTO_awaycurs_set_busy
-int awaycurs_set_busy(...);
-#endif
-/* tools/re/labels.txt name of awayteam_34ecf */
+/* tools/re/labels.txt name of line_draw_solid */
 #ifndef NOPROTO_screen_draw_line
 int screen_draw_line(...);
 #endif
@@ -5043,137 +4405,92 @@ uint makeword(...);
 uint makelong(...);
 #endif
 /* tools/re/labels.txt name of debug_load_object */
-#ifndef NOPROTO_dbgmenu_objects_load_object
-int dbgmenu_objects_load_object(...);
-#endif
 /* tools/re/labels.txt name of debug_load_screen */
-#ifndef NOPROTO_dbgmenu_objects_load_screen
-int dbgmenu_objects_load_screen(...);
-#endif
 /* tools/re/labels.txt name of debug_load_world */
-#ifndef NOPROTO_dbgmenu_objects_load_world
-int dbgmenu_objects_load_world(...);
-#endif
 /* tools/re/labels.txt name of debug_save_alert_level */
-#ifndef NOPROTO_dbgmenu_objects_save_alert_level
-int dbgmenu_objects_save_alert_level(...);
-#endif
-/* tools/re/labels.txt name of dounzip_14c48 */
+/* tools/re/labels.txt name of zip_open */
 #ifndef NOPROTO_zip_open
 undefined4 zip_open(...);
 #endif
-/* tools/re/labels.txt name of dounzip_150d8 */
+/* tools/re/labels.txt name of zip_close */
 #ifndef NOPROTO_zip_close
 undefined4 zip_close(...);
 #endif
-/* tools/re/labels.txt name of dounzip_1520c */
+/* tools/re/labels.txt name of zip_entry_path */
 #ifndef NOPROTO_zip_entry_path
 int zip_entry_path(...);
 #endif
-/* tools/re/labels.txt name of dounzip_154bc */
+/* tools/re/labels.txt name of zip_load */
 #ifndef NOPROTO_zip_load
 undefined4 zip_load(...);
 #endif
-/* tools/re/labels.txt name of dounzip_156d4 */
+/* tools/re/labels.txt name of process_cdir_file_hdr */
 #ifndef NOPROTO_process_cdir_file_hdr
 int process_cdir_file_hdr(...);
 #endif
-/* tools/re/labels.txt name of dounzip_15708 */
+/* tools/re/labels.txt name of zip_extract */
 #ifndef NOPROTO_zip_extract
 undefined4 zip_extract(...);
 #endif
-/* tools/re/labels.txt name of dounzip_157bc */
+/* tools/re/labels.txt name of readbuf */
 #ifndef NOPROTO_readbuf
 uint readbuf(...);
 #endif
-/* tools/re/labels.txt name of dounzip_15890 */
-#ifndef NOPROTO_readbyte
-uint readbyte(...);
-#endif
-/* tools/re/labels.txt name of dounzip_15908 */
-#ifndef NOPROTO_flush
-undefined4 flush(...);
-#endif
-/* tools/re/labels.txt name of dounzip_15cdc */
+/* tools/re/labels.txt name of readbyte */
+/* tools/re/labels.txt name of flush */
+/* tools/re/labels.txt name of get_cdir_file_hdr */
 #ifndef NOPROTO_get_cdir_file_hdr
 undefined4 get_cdir_file_hdr(...);
 #endif
-/* tools/re/labels.txt name of dounzip_15e0c */
+/* tools/re/labels.txt name of do_string */
 #ifndef NOPROTO_do_string
 bool do_string(...);
 #endif
-/* tools/re/labels.txt name of dounzip_15f48 */
+/* tools/re/labels.txt name of zip_hash */
 #ifndef NOPROTO_zip_hash
 undefined4 zip_hash(...);
 #endif
-/* tools/re/labels.txt name of dounzip_15f90 */
+/* tools/re/labels.txt name of zip_find */
 #ifndef NOPROTO_zip_find
 int zip_find(...);
 #endif
-/* tools/re/labels.txt name of dounzip_15fe0 */
+/* tools/re/labels.txt name of zip_set_path */
 #ifndef NOPROTO_zip_set_path
 int zip_set_path(...);
 #endif
-/* tools/re/labels.txt name of dounzip_1602c */
+/* tools/re/labels.txt name of zip_add_entry */
 #ifndef NOPROTO_zip_add_entry
 int zip_add_entry(...);
 #endif
-/* tools/re/labels.txt name of dounzip_162b0 */
+/* tools/re/labels.txt name of zip_add_file */
 #ifndef NOPROTO_zip_add_file
 int zip_add_file(...);
 #endif
-/* tools/re/labels.txt name of dounzip_1636c */
+/* tools/re/labels.txt name of zip_fopen */
 #ifndef NOPROTO_zip_fopen
 int zip_fopen(...);
 #endif
-/* tools/re/labels.txt name of dounzip_16500 */
+/* tools/re/labels.txt name of zip_fclose */
 #ifndef NOPROTO_zip_fclose
 int zip_fclose(...);
 #endif
-/* tools/re/labels.txt name of dounzip_16594 */
+/* tools/re/labels.txt name of zip_fseek */
 #ifndef NOPROTO_zip_fseek
 int zip_fseek(...);
 #endif
-/* tools/re/labels.txt name of dounzip_165e0 */
+/* tools/re/labels.txt name of zip_fread */
 #ifndef NOPROTO_zip_fread
 uint zip_fread(...);
 #endif
-/* tools/re/labels.txt name of help_9a660 */
-#ifndef NOPROTO_bios_key_wait
-int bios_key_wait(...);
-#endif
-/* tools/re/labels.txt name of inflate_18714 */
-#ifndef NOPROTO_huft_free
-undefined4 huft_free(...);
-#endif
-/* tools/re/labels.txt name of inflate_18744 */
-#ifndef NOPROTO_inflate_codes
-undefined4 inflate_codes(...);
-#endif
-/* tools/re/labels.txt name of inflate_18ca0 */
-#ifndef NOPROTO_inflate_stored
-undefined4 inflate_stored(...);
-#endif
-/* tools/re/labels.txt name of inflate_18ee0 */
-#ifndef NOPROTO_inflate_fixed
-uint inflate_fixed(...);
-#endif
-/* tools/re/labels.txt name of inflate_19024 */
-#ifndef NOPROTO_inflate_dynamic
-int inflate_dynamic(...);
-#endif
-/* tools/re/labels.txt name of inflate_19784 */
-#ifndef NOPROTO_inflate_block
-uint inflate_block(...);
-#endif
-/* tools/re/labels.txt name of inflate_198f4 */
-#ifndef NOPROTO_inflate
-uint inflate(...);
-#endif
-/* tools/re/labels.txt name of inflate_1995c */
-#ifndef NOPROTO_inflate_free
-undefined4 inflate_free(...);
-#endif
+/* tools/re/labels.txt name of bios_key_wait */
+/* tools/re/labels.txt name of huft_free */
+/* tools/re/labels.txt name of inflate_codes */
+/* tools/re/labels.txt name of inflate_stored */
+/* tools/re/labels.txt name of inflate_fixed */
+/* tools/re/labels.txt name of inflate_dynamic */
+/* tools/re/labels.txt name of inflate_block */
+/* tools/re/labels.txt name of inflate */
+/* tools/re/labels.txt name of inflate_free */
 /* tools/re/labels.txt name of memset */
 #ifndef NOPROTO_huft_build
 int huft_build(...);
@@ -5183,9 +4500,6 @@ int huft_build(...);
 int universe_system_text(...);
 #endif
 /* tools/re/labels.txt name of mono_poll_ui */
-#ifndef NOPROTO_mono_cursor_cell
-int mono_cursor_cell(...);
-#endif
 /* tools/re/labels.txt name of mono_print */
 #ifndef NOPROTO_converse_apply_change_act
 int converse_apply_change_act(...);
@@ -5194,19 +4508,19 @@ int converse_apply_change_act(...);
 #ifndef NOPROTO_object_perform_action
 int object_perform_action(...);
 #endif
-/* tools/re/labels.txt name of object_abca4 */
+/* tools/re/labels.txt name of object_byte_1a */
 #ifndef NOPROTO_object_byte_1a
 undefined1 object_byte_1a(...);
 #endif
-/* tools/re/labels.txt name of object_abcc4 */
+/* tools/re/labels.txt name of object_sprite_70 */
 #ifndef NOPROTO_object_sprite_70
 int object_sprite_70(...);
 #endif
-/* tools/re/labels.txt name of object_abce4 */
+/* tools/re/labels.txt name of object_address_a8 */
 #ifndef NOPROTO_object_address_a8
 int object_address_a8(...);
 #endif
-/* tools/re/labels.txt name of phasanim_42e6c */
+/* tools/re/labels.txt name of screen_point_init */
 #ifndef NOPROTO_screen_point_ctor
 undefined2 * screen_point_ctor(...);
 #endif
@@ -5223,208 +4537,337 @@ uint result_run_entries(...);
 int result_run_list(...);
 #endif
 /* tools/re/labels.txt name of ship_reactor_tick */
-#ifndef NOPROTO_reactor_step_gl_072df2
-int reactor_step_gl_072df2(...);
-#endif
-/* trek/MERGED.tsv name of astromap_50b28 */
+/* trek/MERGED.tsv name of astromap_coord2_init */
 #ifndef NOPROTO_astromap_coord2_init
-undefined2 * astromap_coord2_init(...);
+undefined2 * astromap_coord2_init(undefined2 *param_1,char param_2,char param_3);
 #endif
-/* trek/MERGED.tsv name of astromap_51ad4 */
+/* trek/MERGED.tsv name of astromap_pos_from_defaults */
 #ifndef NOPROTO_astromap_pos_from_defaults
 int astromap_pos_from_defaults(...);
 #endif
-/* trek/MERGED.tsv name of astromap_51b81 */
+/* trek/MERGED.tsv name of astromap_pos_set */
 #ifndef NOPROTO_astromap_pos_set
-int astromap_pos_set(...);
+void astromap_pos_set(int param_1,char param_2,char param_3,char param_4,char param_5,char param_6,char param_7);
 #endif
-/* trek/MERGED.tsv name of astromap_51e4c */
-#ifndef NOPROTO_astromap_coord3a_init
-int astromap_coord3a_init(...);
-#endif
-/* trek/MERGED.tsv name of astromap_51ed8 */
-#ifndef NOPROTO_astromap_coord3b_init
-int astromap_coord3b_init(...);
-#endif
-/* trek/MERGED.tsv name of astromap_51f64 */
+/* trek/MERGED.tsv name of astromap_coord3a_init */
+/* trek/MERGED.tsv name of astromap_coord3b_init */
+/* trek/MERGED.tsv name of astromap_pos_construct */
 #ifndef NOPROTO_astromap_pos_construct
 undefined4 astromap_pos_construct(...);
 #endif
-/* trek/MERGED.tsv name of astromap_51f8c */
+/* trek/MERGED.tsv name of astromap_pos_copy */
 #ifndef NOPROTO_astromap_pos_copy
 undefined2 * astromap_pos_copy(...);
 #endif
-/* trek/MERGED.tsv name of astromap_5204c */
-#ifndef NOPROTO_astromap_pos_clear
-int astromap_pos_clear(...);
-#endif
-/* trek/MERGED.tsv name of astromap_520c9 */
+/* trek/MERGED.tsv name of astromap_pos_clear */
+/* trek/MERGED.tsv name of astromap_pos_clear_at2 */
 #ifndef NOPROTO_astromap_pos_clear_at2
 int astromap_pos_clear_at2(...);
 #endif
-/* trek/MERGED.tsv name of astromap_5213e */
+/* trek/MERGED.tsv name of astromap_pos_clear_at4 */
 #ifndef NOPROTO_astromap_pos_clear_at4
 int astromap_pos_clear_at4(...);
 #endif
-/* trek/MERGED.tsv name of config_12e8c */
+/* trek/MERGED.tsv name of config_return_to_ship */
 #ifndef NOPROTO_config_return_to_ship
 int config_return_to_ship(...);
 #endif
-/* trek/MERGED.tsv name of converse_9e294 */
+/* trek/MERGED.tsv name of loader_compare_results */
 #ifndef NOPROTO_loader_compare_results
 int loader_compare_results(...);
 #endif
-/* trek/MERGED.tsv name of diff_ad13a */
+/* trek/MERGED.tsv name of diff_screen_move_direction */
 #ifndef NOPROTO_diff_screen_move_direction
 int diff_screen_move_direction(...);
 #endif
-/* trek/MERGED.tsv name of diff_afbf4 */
+/* trek/MERGED.tsv name of diff_run_triggers */
 #ifndef NOPROTO_diff_run_triggers
 int diff_run_triggers(...);
 #endif
-/* trek/MERGED.tsv name of dounzip_15954 */
+/* trek/MERGED.tsv name of find_end_central_dir */
 #ifndef NOPROTO_find_end_central_dir
 int find_end_central_dir(...);
 #endif
-/* trek/MERGED.tsv name of exit_977aa */
+/* trek/MERGED.tsv name of exit_reset */
 #ifndef NOPROTO_exit_reset
 int exit_reset(...);
 #endif
-/* trek/MERGED.tsv name of help_9a62c */
+/* trek/MERGED.tsv name of bios_key_poll */
 #ifndef NOPROTO_bios_key_poll
 int bios_key_poll(...);
 #endif
-/* trek/MERGED.tsv name of holodeck_64d14 */
-#ifndef NOPROTO_holodeck_run
-undefined4 holodeck_run(...);
-#endif
-/* trek/MERGED.tsv name of object_a7748 */
+/* trek/MERGED.tsv name of holodeck_run */
+/* trek/MERGED.tsv name of object_alert_add */
 #ifndef NOPROTO_object_alert_add
 int object_alert_add(...);
 #endif
-/* trek/MERGED.tsv name of object_a77b4 */
+/* trek/MERGED.tsv name of object_alert_free */
 #ifndef NOPROTO_object_alert_free
 int object_alert_free(...);
 #endif
-/* trek/MERGED.tsv name of object_a780d */
+/* trek/MERGED.tsv name of object_test_flags */
 #ifndef NOPROTO_object_test_flags
 int object_test_flags(...);
 #endif
-/* trek/MERGED.tsv name of object_a89cc */
+/* trek/MERGED.tsv name of object_nothing */
 #ifndef NOPROTO_object_nothing
 int object_nothing(...);
 #endif
-/* trek/MERGED.tsv name of object_a89dd */
+/* trek/MERGED.tsv name of object_create */
 #ifndef NOPROTO_object_create
 int object_create(...);
 #endif
-/* trek/MERGED.tsv name of object_a9143 */
+/* trek/MERGED.tsv name of object_any_has_flags */
 #ifndef NOPROTO_object_any_has_flags
 int object_any_has_flags(...);
 #endif
-/* trek/MERGED.tsv name of object_a91a0 */
+/* trek/MERGED.tsv name of object_debug_message */
 #ifndef NOPROTO_object_debug_message
 int object_debug_message(...);
 #endif
-/* trek/MERGED.tsv name of object_ab1b7 */
+/* trek/MERGED.tsv name of object_has_flags */
 #ifndef NOPROTO_object_has_flags
 int object_has_flags(...);
 #endif
-/* trek/MERGED.tsv name of regions_3fe32 */
+/* trek/MERGED.tsv name of regions_find_index */
 #ifndef NOPROTO_regions_find_index
 int regions_find_index(...);
 #endif
-/* trek/MERGED.tsv name of regions_3fe9e */
+/* trek/MERGED.tsv name of regions_flag_ptr */
 #ifndef NOPROTO_regions_flag_ptr
 int regions_flag_ptr(...);
 #endif
-/* trek/MERGED.tsv name of regions_3ff40 */
+/* trek/MERGED.tsv name of regions_enable */
 #ifndef NOPROTO_regions_enable
 int regions_enable(...);
 #endif
-/* trek/MERGED.tsv name of regions_3ff6e */
+/* trek/MERGED.tsv name of regions_disable */
 #ifndef NOPROTO_regions_disable
 int regions_disable(...);
 #endif
-/* trek/MERGED.tsv name of result_a4f28 */
+/* trek/MERGED.tsv name of result_ship */
 #ifndef NOPROTO_result_ship
 int result_ship(...);
 #endif
-/* trek/MERGED.tsv name of result_a4fe8 */
+/* trek/MERGED.tsv name of result_game */
 #ifndef NOPROTO_result_game
 int result_game(...);
 #endif
-/* trek/MERGED.tsv name of result_a5883 */
+/* trek/MERGED.tsv name of result_queue_beam */
 #ifndef NOPROTO_result_queue_beam
 int result_queue_beam(...);
 #endif
-/* trek/MERGED.tsv name of sensor_652ec */
+/* trek/MERGED.tsv name of sensor_add_entry */
 #ifndef NOPROTO_sensor_add_entry
 int sensor_add_entry(...);
 #endif
-/* trek/MERGED.tsv name of shields_93831 */
+/* trek/MERGED.tsv name of shields_update */
 #ifndef NOPROTO_shields_update
 int shields_update(...);
 #endif
-/* trek/MERGED.tsv name of stars_85057 */
+/* trek/MERGED.tsv name of stars_save_level_file */
 #ifndef NOPROTO_stars_save_level_file
 int stars_save_level_file(...);
 #endif
-/* trek/MERGED.tsv name of stars_8512e */
+/* trek/MERGED.tsv name of stars_class_cue */
 #ifndef NOPROTO_stars_class_cue
 int stars_class_cue(...);
 #endif
-/* trek/MERGED.tsv name of stars_8529c */
+/* trek/MERGED.tsv name of stars_free */
 #ifndef NOPROTO_stars_free
 int stars_free(...);
 #endif
-/* trek/MERGED.tsv name of stars_852bb */
+/* trek/MERGED.tsv name of stars_randomize */
 #ifndef NOPROTO_stars_randomize
 uint * stars_randomize(...);
 #endif
-/* trek/MERGED.tsv name of stars_85356 */
+/* trek/MERGED.tsv name of stars_update */
 #ifndef NOPROTO_stars_update
 int stars_update(...);
 #endif
-/* trek/MERGED.tsv name of sttng3d_9a7bf */
+/* trek/MERGED.tsv name of sttng3d_free */
 #ifndef NOPROTO_sttng3d_free
 int sttng3d_free(...);
 #endif
-/* trek/MERGED.tsv name of sttng3d_9a8fb */
+/* trek/MERGED.tsv name of sttng3d_close */
 #ifndef NOPROTO_sttng3d_close
 int sttng3d_close(...);
 #endif
-/* trek/MERGED.tsv name of sttng3d_9a950 */
+/* trek/MERGED.tsv name of sttng3d_getc */
 #ifndef NOPROTO_sttng3d_getc
 uint sttng3d_getc(...);
 #endif
-/* trek/MERGED.tsv name of sttng3d_9a9ce */
+/* trek/MERGED.tsv name of sttng3d_read */
 #ifndef NOPROTO_sttng3d_read
 size_t sttng3d_read(...);
 #endif
-/* trek/MERGED.tsv name of sttng3d_9aae3 */
+/* trek/MERGED.tsv name of sttng3d_seek */
 #ifndef NOPROTO_sttng3d_seek
 undefined4 sttng3d_seek(...);
 #endif
-/* trek/MERGED.tsv name of sttng_14178 */
+/* trek/MERGED.tsv name of sttng_shutdown */
 #ifndef NOPROTO_sttng_shutdown
 int sttng_shutdown(...);
 #endif
-/* trek/MERGED.tsv name of univrtns_5ebfe */
+/* trek/MERGED.tsv name of univrtns_format_fixed */
 #ifndef NOPROTO_univrtns_format_fixed
 undefined * univrtns_format_fixed(...);
 #endif
-/* trek/MERGED.tsv name of univrtns_5ecb2 */
+/* trek/MERGED.tsv name of univrtns_append_number */
 #ifndef NOPROTO_univrtns_append_number
 int univrtns_append_number(...);
 #endif
-/* trek/MERGED.tsv name of univrtns_5ed87 */
+/* trek/MERGED.tsv name of univrtns_class_letter */
 #ifndef NOPROTO_univrtns_class_letter
 undefined * univrtns_class_letter(...);
 #endif
-/* trek/MERGED.tsv name of univrtns_5f2c1 */
+/* trek/MERGED.tsv name of univrtns_call_handler */
 #ifndef NOPROTO_univrtns_call_handler
 int univrtns_call_handler(...);
 #endif
 
+#ifndef NOPROTO_camera_target_system_gauges
+void camera_target_system_gauges(...);
+#endif
+#ifndef NOPROTO_camera_own_system_gauges
+void camera_own_system_gauges(...);
+#endif
+#ifndef NOPROTO_camera_unit_group_gauge
+void camera_unit_group_gauge(...);
+#endif
+#ifndef NOPROTO_fractal_plasma
+void fractal_plasma(...);
+#endif
+#ifndef NOPROTO_fractal_set_color
+void fractal_set_color(...);
+#endif
+#ifndef NOPROTO_fractal_build_palette
+void fractal_build_palette(...);
+#endif
+#ifndef NOPROTO_fractal_halve_heights
+void fractal_halve_heights(...);
+#endif
+#ifndef NOPROTO_fractal_crater
+void fractal_crater(...);
+#endif
+#ifndef NOPROTO_fractal_mound
+void fractal_mound(...);
+#endif
+#ifndef NOPROTO_fractal_erode_walk
+void fractal_erode_walk(...);
+#endif
+#ifndef NOPROTO_fractal_draw_craters
+void fractal_draw_craters(...);
+#endif
+#ifndef NOPROTO_fractal_blur_rows
+void fractal_blur_rows(...);
+#endif
+#ifndef NOPROTO_fractal_smooth
+void fractal_smooth(...);
+#endif
+#ifndef NOPROTO_fractal_soft_bands
+void fractal_soft_bands(...);
+#endif
+#ifndef NOPROTO_fractal_banded
+void fractal_banded(...);
+#endif
+#ifndef NOPROTO_fractal_eroded_bands
+void fractal_eroded_bands(...);
+#endif
+#ifndef NOPROTO_fractal_draw_clouds
+void fractal_draw_clouds(...);
+#endif
+#ifndef NOPROTO_fractal_build_globe_tables
+void fractal_build_globe_tables(...);
+#endif
+#ifndef NOPROTO_fractal_spin
+void fractal_spin(...);
+#endif
+#ifndef NOPROTO_fractal_alloc_surface
+void fractal_alloc_surface(...);
+#endif
+#ifndef NOPROTO_fractal_remap_surface
+void fractal_remap_surface(...);
+#endif
+#ifndef NOPROTO_fractal_sin_cos
+void fractal_sin_cos(...);
+#endif
+#ifndef NOPROTO_fractal_vec_mul_matrix
+void fractal_vec_mul_matrix(...);
+#endif
+#ifndef NOPROTO_fractal_fill_row
+void fractal_fill_row(...);
+#endif
+#ifndef NOPROTO_ship_units08_11_percent
+int ship_units08_11_percent(...);
+#endif
+#ifndef NOPROTO_ship_units15_16_percent
+int ship_units15_16_percent(...);
+#endif
+#ifndef NOPROTO_ship_weapons_percent
+int ship_weapons_percent(...);
+#endif
+#ifndef NOPROTO_ship_engines_percent
+int ship_engines_percent(...);
+#endif
+#ifndef NOPROTO_ship_units08_12_percent
+int ship_units08_12_percent(...);
+#endif
+#ifndef NOPROTO_ship_total_power_percent
+int ship_total_power_percent(...);
+#endif
+#ifndef NOPROTO_gl_link_unit_gauges
+void gl_link_unit_gauges(...);
+#endif
+#ifndef NOPROTO_sprite_run_script
+void sprite_run_script(...);
+#endif
+#ifndef NOPROTO_universe_load
+void universe_load(...);
+#endif
+#ifndef NOPROTO_universe_free_text
+void universe_free_text(...);
+#endif
+#ifndef NOPROTO_universe_has_flagged_planet
+undefined4 universe_has_flagged_planet(...);
+#endif
+#ifndef NOPROTO_universe_class_cost
+int universe_class_cost(...);
+#endif
+#ifndef NOPROTO_universe_orbit_position
+void universe_orbit_position(...);
+#endif
+#ifndef NOPROTO_universe_mark_sector
+void universe_mark_sector(...);
+#endif
+#ifndef NOPROTO_universe_mark_system
+void universe_mark_system(...);
+#endif
+#ifndef NOPROTO_universe_sector_music
+int universe_sector_music(...);
+#endif
+#ifndef NOPROTO_universe_sector_of
+int universe_sector_of(...);
+#endif
+#ifndef NOPROTO_universe_sector_index
+int universe_sector_index(...);
+#endif
+#ifndef NOPROTO_weapons_fire_beams
+void weapons_fire_beams(...);
+#endif
+#ifndef NOPROTO_weapons_beam_hit_roll
+int weapons_beam_hit_roll(...);
+#endif
+#ifndef NOPROTO_weapons_beam_damage
+int weapons_beam_damage(...);
+#endif
+#ifndef NOPROTO_fractal_euler_matrix
+void fractal_euler_matrix(short yaw, short pitch, short roll, float *m);
+#endif
+#ifndef NOPROTO_fractal_render_globe
+short * fractal_render_globe(int param_1,char param_2);
+#endif
+#ifndef NOPROTO_fractal_generate_planet
+void fractal_generate_planet(int param_1,char param_2);
+#endif
 #endif

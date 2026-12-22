@@ -43,14 +43,14 @@ extern uch     *slide;      /**< DOS 0x1896cc: the 32K output window */
 extern uch     *inptr;      /**< DOS 0x1896d0: next input byte */
 extern int      incnt;      /**< DOS 0x1896d4: bytes left in the input buffer */
 extern long     csize;      /**< DOS 0x1896dc: compressed bytes left in this entry */
-int  readbyte(void);                                        /**< DOS 0x15890 (dounzip_15890): refills the input buffer */
-int  flush(uch *rawbuf, ulg size, int unshrink);            /**< DOS 0x15908 (dounzip_15908): writes size bytes of the window */
+int  readbyte(void);                                        /**< DOS 0x15890 (readbyte): refills the input buffer */
+int  flush(uch *rawbuf, ulg size, int unshrink);            /**< DOS 0x15908 (flush): writes size bytes of the window */
 void *sprite_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
-void  sprite_free(void *p, const char *file, int line);                          /**< DOS 0x27714 */
+void  mem_free(void *p, const char *file, int line);                          /**< DOS 0x27714 */
 
 /* The game's allocator, with the line numbers of the original inflate.cpp [asm 0x18440: push 0x1f7; 0x1871f: push 0x247] */
 #define MALLOC_HUFT(n)  sprite_alloc((n), "huft", "..\\lib\\inflate.cpp", 503)
-#define FREE_HUFT(p)    sprite_free((p), "..\\lib\\inflate.cpp", 583)
+#define FREE_HUFT(p)    mem_free((p), "..\\lib\\inflate.cpp", 583)
 
 #define WSIZE 0x8000
 #define EOF (-1)
@@ -117,7 +117,7 @@ static unsigned v[N_MAX];       /* values in order of bit length (static since c
 
 /** @brief Builds the multi-level Huffman decoding tables for a set of code lengths.
  *  @return 0 on success, 1 if the code set is incomplete (the tables are still built), 2 for invalid input, 3 if out of memory.
- *  @note [asm] DOS 0x18050 (inflate_18050). */
+ *  @note [asm] DOS 0x18050 (huft_build). */
 int huft_build(unsigned *b, unsigned n, unsigned s, ush *d, ush *e, struct huft **t, int *m)
 /* b: code lengths in bits (all assumed <= BMAX); n: number of codes (assumed <= N_MAX); s: number of simple-valued codes (0..s-1);
    d: list of base values for non-simple codes; e: list of extra bits for non-simple codes; t: result: starting table;
@@ -306,7 +306,7 @@ int huft_build(unsigned *b, unsigned n, unsigned s, ush *d, ush *e, struct huft 
 
 
 /** @brief Frees the tables huft_build() made: a linked list through a dummy first entry of each table.
- *  @note [asm] DOS 0x18714 (inflate_18714). */
+ *  @note [asm] DOS 0x18714 (huft_free). */
 int huft_free(struct huft *t)
 {
   register struct huft *p, *q;
@@ -327,7 +327,7 @@ int huft_free(struct huft *t)
 /** @brief Inflates (decompresses) the codes of one deflated block.
  *  @param tl,td literal/length and distance decoder tables.  @param bl,bd number of bits decoded by tl[] and td[].
  *  @return 0 at the end of the block, 1 on bad data or end of input.
- *  @note [asm] DOS 0x18744 (inflate_18744). */
+ *  @note [asm] DOS 0x18744 (inflate_codes). */
 int inflate_codes(struct huft *tl, struct huft *td, int bl, int bd)
 {
   register unsigned e;  /* table entry flag/number of extra bits */
@@ -430,7 +430,7 @@ int inflate_codes(struct huft *tl, struct huft *td, int bl, int bd)
 
 
 /** @brief "Decompresses" a stored (type 0) block.
- *  @note [asm] DOS 0x18ca0 (inflate_18ca0). */
+ *  @note [asm] DOS 0x18ca0 (inflate_stored). */
 int inflate_stored(void)
 {
   unsigned n;           /* number of bytes in block */
@@ -485,7 +485,7 @@ int inflate_stored(void)
 static unsigned l[288];         /* length list for huft_build (static since c14c; DOS 0x189c5c) */
 
 /** @brief Decompresses a block coded with the fixed Huffman codes (type 1); builds the fixed tables the first time.
- *  @note [asm] DOS 0x18ee0 (inflate_18ee0). */
+ *  @note [asm] DOS 0x18ee0 (inflate_fixed). */
 int inflate_fixed(void)
 {
   /* if first time, set up tables for fixed blocks */
@@ -532,7 +532,7 @@ int inflate_fixed(void)
 static unsigned ll[288+32];     /* literal/length and distance code lengths (static since c14c) */
 
 /** @brief Decompresses a block coded with dynamic Huffman codes (type 2).
- *  @note [asm] DOS 0x19024 (inflate_19024).
+ *  @note [asm] DOS 0x19024 (inflate_dynamic).
  *  @note NEAR (similarity 0.90): same statements, calls and globals as the original; 10.0a allocates the registers differently in the
  *        NEEDBITS expansions (the original keeps NEXTBYTE's result in eax, the input pointer in edx) and spills one more dword
  *        (frame 0x30 against 0x2c).  The ll[] / local-static and declaration-order variants tried did not change it. */
@@ -664,7 +664,7 @@ int inflate_dynamic(void)
 
 /** @brief Decompresses one deflated block of any type.  @param e set to the last-block flag.
  *  @return 0 on success, 2 for a bad block type, otherwise the block decoder's error.
- *  @note [asm] DOS 0x19784 (inflate_19784). */
+ *  @note [asm] DOS 0x19784 (inflate_block). */
 int inflate_block(int *e)
 {
   unsigned t;           /* block type */
@@ -709,7 +709,7 @@ int inflate_block(int *e)
 
 
 /** @brief Decompresses a deflated entry into the window, flushing it as it fills.  @return 0 on success, else the block error.
- *  @note [asm] DOS 0x198f4 (inflate_198f4). */
+ *  @note [asm] DOS 0x198f4 (inflate). */
 int inflate(void)
 {
   int e;                /* last block flag */
@@ -744,7 +744,7 @@ int inflate(void)
 
 
 /** @brief Frees the cached fixed-code tables.
- *  @note [asm] DOS 0x1995c (inflate_1995c). */
+ *  @note [asm] DOS 0x1995c (inflate_free). */
 int inflate_free(void)
 {
   if (fixed_tl != (struct huft *)NULL)

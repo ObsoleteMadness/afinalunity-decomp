@@ -54,11 +54,11 @@ extern volatile long g_game_clock;           /**< DOS 0x159554: 18.2 Hz BIOS tic
 
 /** Re-entrancy guard toggled by cpputils_load_standard_palette/1499c. [inf] Was Ghidra DAT_001896b0 (DOS 0x1896b0). */
 #define g_palette_busy (DAT_001896b0)
-int runtime_b2b94(...);
+int crt_plib_malloc(...);
 void cpputils_show_palette(void);
 void cpputils_close_data_file(void);
 
-int runtime_b292a(...);
+int crt_open(...);
 void cpputils_delay(undefined4 param_1);
 void cpputils_load_standard_palette(void);
 void cpputils_set_palette(void *colours,int count,int first,char temporary);
@@ -104,16 +104,16 @@ void cpputils_set_palette(void *colours,int count,int first,char temporary)
   if (!temporary) {
     memcpy(target,colours,size);
     if (!g_palette_dirty) {
-      awayteam_33bda(&g_palette,count,first);
+      palette_write(&g_palette,count,first);
     }
     else {
       g_palette_dirty = 0;
-      awayteam_33bda(&g_palette,0x100,0);
+      palette_write(&g_palette,0x100,0);
     }
   }
   else {
     g_palette_dirty = 1;
-    awayteam_33bda(colours,count,first);
+    palette_write(colours,count,first);
   }
 }
 
@@ -122,7 +122,7 @@ void cpputils_set_palette(void *colours,int count,int first,char temporary)
 void cpputils_show_palette(void)
 
 {
-  awayteam_33bda(&g_palette,0x100,0);
+  palette_write(&g_palette,0x100,0);
   return;
 }
 
@@ -131,7 +131,7 @@ void cpputils_show_palette(void)
 void cpputils_load_standard_palette(void)
 {
   if (g_palette_busy == 0) {
-    void *colours = (void *)resmgr_2160c("STANDARD.PAL",0);
+    void *colours = (void *)resmgr_load("STANDARD.PAL",0);
 
     memcpy(&g_palette_upper_half,colours,0x180);
     resmgr_free(colours);
@@ -143,8 +143,8 @@ void cpputils_clear_screen(int param_1)
 
 {
   memset(PTR_DAT_0010534c,param_1,0x4b000);
-  awayteam_update_span_bounds(0,0,0x27f,0x1df);
-  sprite_2769f();
+  screen_mark_dirty(0,0,0x27f,0x1df);
+  screen_update_frame();
   return;
 }
 
@@ -162,7 +162,7 @@ void cpputils_show_picture(char *name,int flags)
     g_palette_busy = 0;
   }
   cpputils_load_standard_palette();
-  file = (char *)resmgr_2160c(name,&size);
+  file = (char *)resmgr_load(name,&size);
   if (!(flags & 0x40)) {
     cpputils_clear_screen(0x80);
   }
@@ -233,7 +233,7 @@ int cpputils_grow_array(void **array,int *capacity,int index,int item_size,const
       count = (count * item_size + 0x1ff) / item_size;
       size = count * item_size;
     }
-    void *grown = (void *)_ncalloc(size,tag,"..\\lib\\cpputils.cpp",0xee);
+    void *grown = (void *)mem_alloc(size,tag,"..\\lib\\cpputils.cpp",0xee);
     if (grown == 0) {
       sttng_fatal_error(1,"can't alloc",-1);
     }
@@ -242,7 +242,7 @@ int cpputils_grow_array(void **array,int *capacity,int index,int item_size,const
     }
     *capacity = count;
     if (*array != 0) {
-      sprite_free(*array,"..\\lib\\cpputils.cpp",0xf9);
+      mem_free(*array,"..\\lib\\cpputils.cpp",0xf9);
     }
     *array = grown;
   }
@@ -270,7 +270,7 @@ void cpputils_open_data_file(void)
   long deadline;
 
   for (;;) {
-    zipfd = runtime_b292a(zipfn, 0x200);
+    zipfd = crt_open(zipfn, 0x200);
     if (zipfd >= 0) {
       break;
     }
@@ -285,7 +285,7 @@ void cpputils_open_data_file(void)
 void cpputils_close_data_file(void)
 
 {
-  runtime_b2b94(zipfd);
+  crt_plib_malloc(zipfd);
   zipfd = -1;
   return;
 }

@@ -26,8 +26,8 @@
 #define g_music_volume (DAT_00102ac0)
 
 extern "C" {
-int runtime_b2860(const char *a, const char *b);
-char *runtime_b290c(const char *s, int c);
+int crt_strcmp(const char *a, const char *b);
+char *crt_strchr(const char *s, int c);
 }
 
 char **univrtns_cvt_string(char *text, short font, short width);
@@ -46,7 +46,7 @@ struct BubbleBounds {
 
 /** @brief Display paginated credits text from a resource file while playing a theme audio track.
  *  @note [asm] DOS VA 0x142e8, 824 bytes. */
-void cpputils_142e8(char *text_res, char *audio_res)
+void cpputils_show_credits(char *text_res, char *audio_res)
 {
   char **lines;
   int idx;
@@ -63,7 +63,7 @@ void cpputils_142e8(char *text_res, char *audio_res)
   int draw_y;
   int skipped;
 
-  raw_text = (char *)resmgr_2160c(text_res, (SCRIPT *)&res_size);
+  raw_text = (char *)resmgr_load(text_res, (SCRIPT *)&res_size);
   sample = 0;
   unused_flag = 0;
   sounds_load_ambient_track((char *)&g_ambient_track_name, 0, 0, 0);
@@ -73,8 +73,8 @@ void cpputils_142e8(char *text_res, char *audio_res)
   memcpy(&g_audio_settings, &g_audio_settings_default, 0x18);
   cpputils_show_palette();
   sounds_fade(2, 2);
-  awayteam_save_draw_state();
-  awayteam_select_font(8);
+  screen_save_text_state();
+  screen_select_font(8);
   raw_text[res_size - 1] = '\0';
   lines = univrtns_cvt_string(raw_text, 8, 0x2c6);
   line_count = 0;
@@ -93,15 +93,15 @@ void cpputils_142e8(char *text_res, char *audio_res)
       break;
     }
     if (*cur_line) {
-      if (runtime_b2860(cur_line, "NL1.5") == 0) {
+      if (crt_strcmp(cur_line, "NL1.5") == 0) {
         draw_y += 0x1f;
       }
-      else if (runtime_b2860(cur_line, "NL") == 0) {
+      else if (crt_strcmp(cur_line, "NL") == 0) {
         draw_y += 0x15;
       }
-      else if (runtime_b2860(cur_line, "NEWPAGE") == 0) {
-        awayteam_update_span_bounds(10, 0x19, 0x26c, 0x1c7);
-        sprite_2769f();
+      else if (crt_strcmp(cur_line, "NEWPAGE") == 0) {
+        screen_mark_dirty(10, 0x19, 0x26c, 0x1c7);
+        screen_update_frame();
         sounds_fade(1, 2);
         skipped = 0;
         while ((int)g_game_clock < page_deadline) {
@@ -131,7 +131,7 @@ void cpputils_142e8(char *text_res, char *audio_res)
         else {
           indent_x = 0;
         }
-        tab_pos = runtime_b290c(cur_line, '\t');
+        tab_pos = crt_strchr(cur_line, '\t');
         if (tab_pos != 0) {
           *tab_pos = '\0';
           screen_draw_text(indent_x + 10, draw_y, (Menu *)cur_line);
@@ -150,14 +150,14 @@ void cpputils_142e8(char *text_res, char *audio_res)
     }
     sound_free_sample(sample);
   }
-  univrtns_5f262((Doab *)lines);
-  awayteam_restore_draw_state();
+  univrtns_free_lines((Doab *)lines);
+  screen_restore_text_state();
   mouse_show();
 }
 
 /** @brief Play an endgame narration speech and open the main title/admin menu.
  *  @note [asm] DOS VA 0x14620, 152 bytes. */
-uint cpputils_14620(undefined4 speech_tag)
+uint cpputils_end_game(undefined4 speech_tag)
 {
   uint menu_result;
   int *endgame_obj;
@@ -169,7 +169,7 @@ uint cpputils_14620(undefined4 speech_tag)
   g_bubble_bounds.bottom = 0x1c7;
   endgame_obj = object_find(0x5f0106);
   *(byte *)(endgame_obj + 1) |= 0x20;
-  talk_string(0x5f, (Object *)0, 0, speech_tag, 0xffffffff, 0xffffffff, 0xffffffff);
+  talk_dispatch_line(0x5f, (Object *)0, 0, speech_tag, 0xffffffff, 0xffffffff, 0xffffffff);
   g_bubble_bounds = saved_bounds;
   do {
     menu_result = adminmnu_run(0);
@@ -179,7 +179,7 @@ uint cpputils_14620(undefined4 speech_tag)
 
 /** @brief Run the game ending sequence or credits based on the ending code.
  *  @note [asm] DOS VA 0x146b8, 287 bytes. */
-uint cpputils_146b8(uint ending_code)
+uint cpputils_run_ending(uint ending_code)
 {
   uint result;
 
@@ -187,25 +187,25 @@ uint cpputils_146b8(uint ending_code)
   }
   switch (ending_code) {
   case 3:
-    cpputils_142e8("credit1.txt", "theme.rac");
+    cpputils_show_credits("credit1.txt", "theme.rac");
     result = 0xff;
     break;
   case 0x20:
-    cpputils_142e8("credit1.txt", "theme.rac");
+    cpputils_show_credits("credit1.txt", "theme.rac");
     result = 0xff;
     break;
   case 4:
     ending_code = 1;
   default:
     cpputils_show_picture("endgame.rm", 0x23);
-    awayteam_update_span_bounds(0, 0, g_screen_w_int - 1, g_screen_h_int - 1);
+    screen_mark_dirty(0, 0, g_screen_w_int - 1, g_screen_h_int - 1);
     {
       int i;
       for (i = 0; i < 0xe; ++i) {
         converse_apply_change_act(0x5f, 0x22, 0x2b, i, 3);
       }
       converse_apply_change_act(0x5f, 0x22, 0x2b, ending_code - 1, 2);
-      result = cpputils_14620((undefined4)"@95,34,43");
+      result = cpputils_end_game((undefined4)"@95,34,43");
     }
     break;
   }

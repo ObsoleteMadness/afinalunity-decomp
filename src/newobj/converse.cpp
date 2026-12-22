@@ -27,12 +27,12 @@
 
 /* ---- what this file needs from the rest of the engine ---- */
 class SCRIPT;
-undefined4 resmgr_2160c(undefined4 name, SCRIPT *info);              /**< DOS 0x2160c: loads a resource, returns its data and length */
+undefined4 resmgr_load(undefined4 name, SCRIPT *info);              /**< DOS 0x2160c: loads a resource, returns its data and length */
 void  resmgr_free(void *data);                                       /**< DOS 0x21655 */
-char  resmgr_215b4(char *name);                                      /**< DOS 0x215b4: tests whether a resource exists [inf] */
+char  resmgr_exists(char *name);                                      /**< DOS 0x215b4: tests whether a resource exists [inf] */
 void *util_alloc_zeroed_b(unsigned size, const char *file, int line); /**< DOS 0x279e0, the same allocator for another module */
 void *sprite_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
-void  sprite_free(void *p, const char *file, int line);              /**< DOS 0x27714 */
+void  mem_free(void *p, const char *file, int line);              /**< DOS 0x27714 */
 void  cpputils_grow_array(void *buffer, int *capacity, int needed, int item_size, const char *tag);   /**< DOS 0x14ae8: grows a buffer */
 void *loader_read_entry_list(char **cursor);
 void  result_free_entry_list(void *entries);                          /**< DOS 0xa50f3 */                         /**< DOS 0x9e983 */
@@ -42,15 +42,15 @@ void *newwins_sprite_get_object(void *sprite);                                  
 int   newwins_sprite_get_flags(void *sprite);                                   /**< DOS 0x20d10: the sprite's state flags [inf] */
 void  sprite_set_animation(void *sprite, int animation);
 int   sprite_get_animation(void *sprite);
-void  sprite_2769f();
+void  screen_update_frame();
 void  sprite_update_all(void *table, int mode);
-int   sttng_142c8(void *sprite);                                     /**< DOS 0x142c8: the sprite's state flags */
+int   sprite_get_flags(void *sprite);                                     /**< DOS 0x142c8: the sprite's state flags */
 void  sound_set_pan(int channel, int pan);                            /**< DOS 0x226b0: sets the stereo pan of the next voice [inf] */
 void *sound_open_stream(int id, char *name, char loop, int pan, int volume);   /**< DOS 0x22708 */
 char  sound_is_playing(void *sample);                                /**< DOS 0x225b8 */
 void  sound_free_sample(void *sample);                               /**< DOS 0x221b8 */
 int   key_read();                                                    /**< DOS 0x283d0 */
-void *talk_b04fb(int type, int speaker, int group, int subgroup, int id);   /**< DOS 0xb04fb: the voice file name of a line */
+void *talk_format_voice_name(int type, int speaker, int group, int subgroup, int id);   /**< DOS 0xb04fb: the voice file name of a line */
 extern Object *g_action_object;                                      /**< DOS 0x2115c0 the object of the outermost action */
 extern byte g_main_window[];                                         /**< DOS 0x18aa44 */
 extern int g_sound_volume;                                           /**< DOS 0x102ac4 */
@@ -331,7 +331,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
             if ((*conv_ref)->world > 0 && (*conv_ref)->world < 0x10) {
                 if (responder != 0 && responder->screen == g_vmstate->screen) {
                     g_turned_sprite = speaker_object->sprite;
-                    if (g_turned_sprite != 0 && (sttng_142c8(g_turned_sprite) & 1)) {
+                    if (g_turned_sprite != 0 && (sprite_get_flags(g_turned_sprite) & 1)) {
                         if (((Object *)newwins_sprite_get_object(g_turned_sprite))->y >= responder->y - 3) {
                             if (((Object *)newwins_sprite_get_object(g_turned_sprite))->x < responder->x) {
                                 animation = 0x29;
@@ -347,7 +347,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
                             sprite_set_animation(g_turned_sprite, animation);
                             while (sprite_get_animation(g_turned_sprite) == animation) {
                                 newwins_run_window_events(g_turned_sprite, 8);
-                                sprite_2769f();
+                                screen_update_frame();
                             }
                         } else {
                             g_turned_idle = 0x4d;
@@ -387,7 +387,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
         sprite_set_animation(g_turned_sprite, animation);
         while (sprite_get_animation(g_turned_sprite) == animation) {
             newwins_run_window_events(g_turned_sprite, 8);
-            sprite_2769f();
+            screen_update_frame();
         }
         break;
     case VOICE_TURN_RIGHT:
@@ -398,10 +398,10 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
         if (g_turned_sprite == 0)
             g_turned_sprite = speaker_object->sprite;
         sprite_set_animation(g_turned_sprite, animation);
-        if (g_turned_sprite != 0 && (sttng_142c8(g_turned_sprite) & 1)) {
+        if (g_turned_sprite != 0 && (sprite_get_flags(g_turned_sprite) & 1)) {
             while (sprite_get_animation(g_turned_sprite) == animation) {
                 newwins_run_window_events(g_turned_sprite, 8);
-                sprite_2769f();
+                screen_update_frame();
             }
         }
         break;
@@ -439,7 +439,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
             sound_set_pan(0, (speaker_object->x - 0x140) * 0x4c + 0x8000);
         newwins_run_window_events(g_main_window, 8);
         SpeechWindow *bubble = new (CONVERSE_FILE, 0x17e) SpeechWindow(0x140, 200, texts[choice], speaker,
-            talk_b04fb(0, speaker, voice_group, voice_subgroup, voice_id), g_talk_animation, g_idle_animation);
+            talk_format_voice_name(0, speaker, voice_group, voice_subgroup, voice_id), g_talk_animation, g_idle_animation);
         newwins_run_window_events(bubble, 6);
         delete bubble;
     }
@@ -522,7 +522,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
                     sound_set_pan(0, (responder->x - 0x140) * 0x4c + 0x8000);
                 newwins_run_window_events(g_main_window, 8);
                 SpeechWindow *bubble = new (CONVERSE_FILE, 0x1fa) SpeechWindow(0x140, 200, reply, who,
-                    talk_b04fb(0, who, text->voice.group, text->voice.subgroup, text->voice.id), talk, idle);
+                    talk_format_voice_name(0, who, text->voice.group, text->voice.subgroup, text->voice.id), talk, idle);
                 newwins_run_window_events(bubble, 6);
                 delete bubble;
             }
@@ -574,7 +574,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
         CONV_LINK(*conv_ref, situation);
     }
     newwins_run_window_events(g_main_window, 8);
-    sprite_2769f();
+    screen_update_frame();
     *first = 0;
     return response->next_situation;
     }
@@ -597,7 +597,7 @@ void converse_load_situation(Conversation *conv, int first)
 
     unused = 0;
     sprintf(name, "w%03xc%03d.bst", (int)conv->world, (int)conv->id);
-    data = (char *)resmgr_2160c((undefined4)name, (SCRIPT *)&length);
+    data = (char *)resmgr_load((undefined4)name, (SCRIPT *)&length);
     if (data != 0) {
         end = data + length;
         p = data;
@@ -897,7 +897,7 @@ void converse_replay_close()
         while ((node = lists_nth(g_replay_list, 9)) != 0) {
             oldest = node->data;
             g_replay_list = lists_remove(g_replay_list, oldest);
-            sprite_free(oldest, CONVERSE_FILE, 0x3ef);
+            mem_free(oldest, CONVERSE_FILE, 0x3ef);
         }
         g_replay_list = lists_push_front(g_replay_list, g_replay_record);
         g_replay_record = 0;
@@ -993,7 +993,7 @@ Conversation *converse_run(int world, int conversation, int situation, int speak
     if (record) {
         if (g_converse_active == 0) {
             if (g_replay_used == 4) {
-                sprite_free(g_replay_record, CONVERSE_FILE, 0x45a);
+                mem_free(g_replay_record, CONVERSE_FILE, 0x45a);
                 g_replay_record = 0;
                 *ran = 0;
             } else {
@@ -1002,10 +1002,10 @@ Conversation *converse_run(int world, int conversation, int situation, int speak
             if (g_turned_sprite != 0 && g_turned_idle != -1) {
                 sprite_set_animation(g_turned_sprite, g_turned_idle);
                 if (g_turned_idle > 0xb) {
-                    if (g_turned_sprite != 0 && (sttng_142c8(g_turned_sprite) & 1)) {
+                    if (g_turned_sprite != 0 && (sprite_get_flags(g_turned_sprite) & 1)) {
                         while (sprite_get_animation(g_turned_sprite) == g_turned_idle) {
                             newwins_run_window_events(g_turned_sprite, 4);
-                            sprite_2769f();
+                            screen_update_frame();
                         }
                     }
                 }
@@ -1031,7 +1031,7 @@ Conversation *converse_run(int world, int conversation, int situation, int speak
 void converse_replay_free_all()
 {
     converse_replay_close();
-    lists_free(g_replay_list, (ListRelease)sprite_free);
+    lists_free(g_replay_list, (ListRelease)mem_free);
     g_replay_list = 0;
     *g_last_voices[0] = 0;
     *g_last_voices[1] = 0;
@@ -1047,14 +1047,14 @@ void converse_replay_last_voices()
 
     for (i = 2; i >= 0; i -= 1) {
         if (*g_last_voices[i]) {
-            if (resmgr_215b4(g_last_voices[i])) {
+            if (resmgr_exists(g_last_voices[i])) {
                 sample = sound_open_stream(0, g_last_voices[i], 0, 0, g_sound_volume);
                 if (sample != 0) {
                     do {
                         if (!sound_is_playing(sample))
                             break;
                         newwins_run_window_events(g_main_window, 9);
-                        sprite_2769f();
+                        screen_update_frame();
                     } while (key_read() == 0);
                     sound_free_sample(sample);
                 }
@@ -1180,17 +1180,17 @@ int saveio_conversations(FILE *file, int mode)
         if (fgetc(file))
             return -1;
         if (g_response_states != 0)
-            sprite_free(g_response_states, CONVERSE_FILE, 0x52e);
+            mem_free(g_response_states, CONVERSE_FILE, 0x52e);
         g_response_states = 0;
         g_state_capacity = 0;
         g_state_count = 0;
         if (g_situations != 0)
-            sprite_free(g_situations, CONVERSE_FILE, 0x534);
+            mem_free(g_situations, CONVERSE_FILE, 0x534);
         g_situations = 0;
         g_situation_capacity = 0;
         g_situation_count = 0;
         if (g_conversations != 0)
-            sprite_free(g_conversations, CONVERSE_FILE, 0x53a);
+            mem_free(g_conversations, CONVERSE_FILE, 0x53a);
         g_conversations = 0;
         g_conversation_capacity = 0;
         g_conversation_count = 0;
@@ -1227,7 +1227,7 @@ int saveio_conversations(FILE *file, int mode)
             for (i = 0; i < g_situation_count; ++i)
                 g_situations[i].states = g_response_states + g_situations[i].state_offset;
         }
-        lists_free(g_replay_list, (ListRelease)sprite_free);
+        lists_free(g_replay_list, (ListRelease)mem_free);
         g_replay_list = 0;
         fread(&i, 4, 1, file);
         while (i--) {

@@ -103,11 +103,11 @@ The 20 highest ranked game routines by original size × (1 − instruction simil
 | `0x8c86c` | `space_flight_keys` | [space/texture.cpp](space/texture.cpp) | 4868 | 99.49% |
 | `0x14c48` | `zip_open` | [lib/dounzip.cpp](lib/dounzip.cpp) | 1168 | 98.04% |
 | `0x8bc67` | `texture_update_ship_motion` | [space/texture.cpp](space/texture.cpp) | 1950 | 98.91% |
-| `0x9694c` | `menu_9694c` | [space/menu.cpp](space/menu.cpp) | 807 | 97.46% |
+| `0x9694c` | `menu_draw_target_arrow` | [space/menu.cpp](space/menu.cpp) | 807 | 97.46% |
 | `0x98384` | `help_run_flight_preview` | [space/help.cpp](space/help.cpp) | 4561 | 99.65% |
 | `0x52fcc` | `astgrid_draw_selected_slices` | [astro/astgrid.cpp](astro/astgrid.cpp) | 3621 | 99.58% |
 | `0x44880` | `astro_plot_course` | [astro/astro.cpp](astro/astro.cpp) | 4306 | 99.76% |
-| `0x77ee9` | `ai_77ee9` | [engineer/ai.cpp](engineer/ai.cpp) | 349 | 97.17% |
+| `0x77ee9` | `ai_aim_beside_target` | [engineer/ai.cpp](engineer/ai.cpp) | 349 | 97.17% |
 | `0x70220` | `gl_link_unit_gauges` | [engineer/gl.cpp](engineer/gl.cpp) | 528 | 98.27% |
 | `0x2b9e4` | `mono_debug_init` | [lib/win.cpp](lib/win.cpp) | 1333 | 99.42% |
 
@@ -120,11 +120,11 @@ The catalog lists these addresses separately. Their contents are data, padding, 
 | `0x10003` | 13 | _TEXT alignment nops |
 | `0x20cde` | 14 | newwins static dtor record |
 | `0x42d14` | 32 | phasanim static dtor and ScreenPoint typesig |
-| `0x6f06b` | 15 | damage_6efec case 1 |
-| `0x6f07a` | 14 | damage_6efec case 2 |
-| `0x6f088` | 31 | damage_6efec case 3 |
-| `0x6f0a7` | 75 | damage_6efec case 4 |
-| `0x6f0f2` | 7 | damage_6efec epilogue |
+| `0x6f06b` | 15 | damage_apply_command case 1 |
+| `0x6f07a` | 14 | damage_apply_command case 2 |
+| `0x6f088` | 31 | damage_apply_command case 3 |
+| `0x6f0a7` | 75 | damage_apply_command case 4 |
+| `0x6f0f2` | 7 | damage_apply_command epilogue |
 | `0xb8fbe` | 22 | rotate_axis case 1 |
 | `0xb8fd4` | 22 | rotate_axis case 2 |
 | `0xb8fea` | 22 | rotate_axis case 4 |

@@ -30,10 +30,10 @@ void sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
 #endif
 
 void *sprite_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
-void  sprite_free(void *p, const char *file, int line);   /**< DOS 0x27714 */
+void  mem_free(void *p, const char *file, int line);   /**< DOS 0x27714 */
 extern void *g_diff_allocations; /* DOS 0x2115dc, Mac 0x100032b8 */
 
-extern "C" void *_ncalloc(unsigned bytes, const char *tag, const char *file, int line);
+extern "C" void *mem_alloc(unsigned bytes, const char *tag, const char *file, int line);
 
 #if defined(PLATFORM_MAC)
 void mac_fatal_error(int code, char *message);
@@ -187,10 +187,10 @@ extern ActionQueueNode *g_walk_queue;   /* DOS 0x2115c8, Mac TOC reference 0x100
 extern ActionQueueNode *g_action_queue; /* DOS 0x2115c4, Mac TOC reference 0x10001480 */
 enum { SAVE_WALK_QUEUE = 0x40404040, SAVE_ACTION_QUEUE = 0x04040404 };
 
-void sprite_free(void *item, const char *file, int line);
+void mem_free(void *item, const char *file, int line);
 void trigger_tick(signed char on_mission);   /* DOS 0xa64e4 */
 
-extern "C" void *_ncalloc(unsigned bytes, const char *tag, const char *file, int line);
+extern "C" void *mem_alloc(unsigned bytes, const char *tag, const char *file, int line);
 
 void object_save_all_diffs();
 void object_write_diff(FILE *file);
@@ -214,11 +214,11 @@ void sprite_place(void *sprite, int x, int y, dword region);
 void sprite_set_animation(void *sprite, int animation);
 void sprite_step(void *sprite);
 void sprite_hide(void *sprite);
-int awaycurs_3fa61(char mode, int x, int y, dword *region, int *scale);
+int awaycurs_depth_scale_at(char mode, int x, int y, dword *region, int *scale);
 void sprite_set_scale(void *sprite, int scale);
 void sprite_update_all(void *table, int mode);
 void trigger_load_saved(FILE *file);
-void talk_string(int world, Object *speaker, void *context, char *line,
+void talk_dispatch_line(int world, Object *speaker, void *context, char *line,
                  undefined4 object, undefined4 entry, undefined4 response);
 extern dword g_away_selected_id;    /* DOS 0x20fda4, Mac TOC reference 0x10000b14 */
 extern byte g_screen_sprites[];     /* DOS 0x20fa10, Mac TOC reference 0x100005e4 */
@@ -230,9 +230,9 @@ extern byte g_sprite_window[];      /* Mac TOC reference 0x10000308 */
 #else
 void adminmnu_set_layer(void *sprite, int depth);
 void newwins_sprite_show(void *sprite);
-void bridge_62b9c(void *sprite, Object *object);       /**< DOS 0x62b9c: links the sprite to its object (Mac: sprite +0xa4) */
-int sttng_142c8(void *sprite);                          /**< DOS 0x142c8: the sprite's state flags */
-#define SPRITE_FLAGS(sprite) sttng_142c8(sprite)
+void bridge_sprite_set_object(void *sprite, Object *object);       /**< DOS 0x62b9c: links the sprite to its object (Mac: sprite +0xa4) */
+int sprite_get_flags(void *sprite);                          /**< DOS 0x142c8: the sprite's state flags */
+#define SPRITE_FLAGS(sprite) sprite_get_flags(sprite)
 #endif
 
 /* Defined later in this file, in the original link order. */
@@ -547,7 +547,7 @@ CounterDiff *object_find_counter(Diff *diff, int order, int slot)
 void object_free_diffs()
 {
     if (g_diff_chain != 0) {
-        lists_free(g_diff_allocations, (ListRelease)sprite_free);
+        lists_free(g_diff_allocations, (ListRelease)mem_free);
         g_diff_allocations = 0;
         g_diff_chain = 0;
     }
@@ -1318,7 +1318,7 @@ void diff_load(FILE *file)
     fread(&g_vmstate->beamWorld, 4, 1, file);
     fread(&g_vmstate->beamEntrance, 4, 1, file);
     if (g_vmstate->phaser_map != 0) {
-        sprite_free(g_vmstate->phaser_map, "..\\newobj\\diff.cpp", 0x5e9);
+        mem_free(g_vmstate->phaser_map, "..\\newobj\\diff.cpp", 0x5e9);
     }
     g_vmstate->phaser_map = loader_load_phaser_map(0);
     if (g_vmstate->teamLeadId != 0xffffffff && g_vmstate->world < 10) {
@@ -1525,7 +1525,7 @@ void diff_load(FILE *file)
 #if defined(PLATFORM_MAC)
                     *(Object **)((char *)object->sprite + 0xa4) = object;
 #else
-                    bridge_62b9c(object->sprite, object);
+                    bridge_sprite_set_object(object->sprite, object);
 #endif
                     if (object->screen != g_vmstate->screen) {
                         sprite_place(object->sprite, object->x, object->y, object->region);
@@ -1545,7 +1545,7 @@ void diff_load(FILE *file)
                     int scale;
 
                     sprite_place(object->sprite, object->x, object->y, object->region);
-                    awaycurs_3fa61(2, object->x, object->y, &object->region, &scale);
+                    awaycurs_depth_scale_at(2, object->x, object->y, &object->region, &scale);
                     sprite_set_scale(object->sprite, scale);
                 }
 #if defined(PLATFORM_MAC)
@@ -1580,9 +1580,9 @@ void diff_load(FILE *file)
         if (value == 0xffffffff) {
             break;
         }
-        line = (char *)_ncalloc(value, "txtdraw", "..\\newobj\\diff.cpp", 0x71c);
+        line = (char *)mem_alloc(value, "txtdraw", "..\\newobj\\diff.cpp", 0x71c);
         fread(line, value, 1, file);
-        talk_string(g_vmstate->world, 0, 0, line, 0xffffffff, 0xffffffff, 0xffffffff);
+        talk_dispatch_line(g_vmstate->world, 0, 0, line, 0xffffffff, 0xffffffff, 0xffffffff);
         g_vmstate->textLog = lists_append(g_vmstate->textLog, line);
     }
 }
@@ -1758,9 +1758,9 @@ void diff_fix_list_pointers(FILE *file)
     QueuedAction *action;
     dword tag;
 
-    lists_free(g_walk_queue, (ListRelease)sprite_free);
+    lists_free(g_walk_queue, (ListRelease)mem_free);
     g_walk_queue = 0;
-    lists_free(g_action_queue, (ListRelease)sprite_free);
+    lists_free(g_action_queue, (ListRelease)mem_free);
     g_action_queue = 0;
 
     fread(&tag, sizeof(tag), 1, file);
@@ -1772,7 +1772,7 @@ void diff_fix_list_pointers(FILE *file)
     fread(&count, sizeof(count), 1, file);
     if (count != 0) {
         for (index = 0; index < count; index++) {
-            action = (QueuedAction *)_ncalloc(sizeof(QueuedAction), "CTX", "..\\newobj\\diff.cpp", 0x81f);
+            action = (QueuedAction *)mem_alloc(sizeof(QueuedAction), "CTX", "..\\newobj\\diff.cpp", 0x81f);
             fread(&record, sizeof(record), 1, file);
             action->object = record.object_id != -1 ? object_find(record.object_id) : 0;
             action->kind = record.kind;
@@ -1793,7 +1793,7 @@ void diff_fix_list_pointers(FILE *file)
     fread(&count, sizeof(count), 1, file);
     if (count != 0) {
         for (index = 0; index < count; index++) {
-            action = (QueuedAction *)_ncalloc(sizeof(QueuedAction), "CTX", "..\\newobj\\diff.cpp", 0x839);
+            action = (QueuedAction *)mem_alloc(sizeof(QueuedAction), "CTX", "..\\newobj\\diff.cpp", 0x839);
             fread(&record, sizeof(record), 1, file);
             action->object = object_find(record.object_id);
             action->kind = record.kind;

@@ -12,7 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-/** Sound volume setting (read by adminmnu_get_dat_102ac4 / shiploop_get_dat_102ac4). Lives in the INI/options data area. [asm] Was Ghidra DAT_00102ac4 (DOS 0x102ac4). */
+/** Sound volume setting (read by sound_get_volume / shiploop_get_dat_102ac4). Lives in the INI/options data area. [asm] Was Ghidra DAT_00102ac4 (DOS 0x102ac4). */
 #define g_sound_volume (DAT_00102ac4)
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] Was Ghidra DAT_0018aa44 (DOS 0x18aa44). */
@@ -43,9 +43,9 @@ void sprite_grab_picture(int sprite, ushort *bitmap, undefined4 *bounds);
 void sprite_set_image(int sprite, ushort *bitmap);
 void sprite_free_path(int sprite);
 void sprite_update_all(void *table, int mode);
-void sprite_2769f(void);
+void screen_update_frame(void);
 int newwins_run_window_events(undefined4 window, int mode);
-undefined4 awaycurs_3fa61(undefined4 mode, undefined4 x, undefined4 y, undefined4 *region, int *scale);
+undefined4 awaycurs_depth_scale_at(undefined4 mode, undefined4 x, undefined4 y, undefined4 *region, int *scale);
 undefined4 *sound_load_sample(char *name, undefined4 mode, undefined4 flags);
 void sound_play(uint *sample, uint volume);
 bool sound_is_playing(int *sample);
@@ -118,7 +118,7 @@ static void pumpEffect(code *callback)
     newwins_run_window_events((undefined4)&g_main_window, 0);
     if (callback)
         callback();
-    sprite_2769f();
+    screen_update_frame();
 }
 
 static void drawEffect(BeamSprite &beam, int phase)
@@ -166,7 +166,7 @@ extern BeamSoundPair beam_in_samples[];    /**< DOS 0x160d30 */
 #define DOS_BEAM_REFRESH() \
     newwins_run_window_events((undefined4)&g_main_window, 0); \
     if (callback) callback(); \
-    sprite_2769f()
+    screen_update_frame()
 /** Marks a sprite for redraw: clears draw flags 0x23c, sets 0x1c and the visible bit. */
 inline void beamPrepareDraw(Sprite *sprite)
 {
@@ -237,7 +237,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
         Sprite *target = beam->target;
         int scale;
         if (beamCoordinate(target, Width) > beamCoordinate(target, Height)) {
-            awaycurs_3fa61(2, beamCoordinate(target, ScreenX), beamCoordinate(target, ScreenY), 0, &scale);
+            awaycurs_depth_scale_at(2, beamCoordinate(target, ScreenX), beamCoordinate(target, ScreenY), 0, &scale);
             sprite_set_scale((int)beam->overlay, scale);
         } else {
             sprite_set_scale((int)beam->overlay, BEAM_VALUE(target, Scale));
@@ -413,7 +413,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
 #endif
         if (spriteShort(target, Height) < spriteShort(target, Width)) {
             int scale;
-            awaycurs_3fa61(2, spriteShort(target, ScreenX), spriteShort(target, ScreenY), 0, &scale);
+            awaycurs_depth_scale_at(2, spriteShort(target, ScreenX), spriteShort(target, ScreenY), 0, &scale);
             sprite_set_scale((int)beam.overlay, scale);
         } else {
             sprite_set_scale((int)beam.overlay, spriteInt(target, Scale));

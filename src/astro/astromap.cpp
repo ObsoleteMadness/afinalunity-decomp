@@ -23,7 +23,6 @@ int    aststruc_zero_b0(void);
 int    aststruc_zero_b1(void);
 int    aststruc_zero_b2(void);
 }
-char *util_strdup(...);
 void *astromap_dup_string(...);
 
 /** A two-short coordinate.  [dec] */
@@ -195,7 +194,7 @@ AstroDesc *astromap_desc_init(AstroDesc *self, int name, int p3, int p4, int p5,
   return self;
 }
 
-#define NOPROTO_astromap_51db4
+#define NOPROTO_astromap_nop
 
 #include "platform.h"
 #include "types.h"
@@ -207,7 +206,7 @@ AstroDesc *astromap_desc_init(AstroDesc *self, int name, int p3, int p4, int p5,
 #include "draft_compat.h"
 #include "resmgr.h"
 #include "astro.h"
-void astromap_51db4(void);
+void astromap_nop(void);
 
 int crt_rand(...);
 
@@ -276,9 +275,9 @@ void astromap_remap_image(short *image, signed char *palette, int count, int fir
 }
 
 Menu *astromap_build_system_images(AstroSystem *system);
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Reads the sector that holds a cell from astromap.db and builds the images of the system at that cell; 0 when there is none.
  *  @note DOS VA 0x50d03, 498 bytes. */
-undefined4 astromap_50d03(int x,int y,int z)
+undefined4 astromap_find_system_images(int x,int y,int z)
 {
   int first;
   int next;
@@ -300,15 +299,15 @@ undefined4 astromap_50d03(int x,int y,int z)
     sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
   }
   cell = x / 20 + y / 20 * 8 + z / 20 * 64;
-  file = resmgr_21699("astromap.db",&size);
-  resmgr_2170f(file,cell << 2,0);
-  resmgr_216d2(file,&first,4);
-  resmgr_216d2(file,&next,4);
+  file = resmgr_stream_open("astromap.db",&size);
+  resmgr_stream_seek(file,cell << 2,0);
+  resmgr_stream_read(file,&first,4);
+  resmgr_stream_read(file,&next,4);
   size = next - first;
-  sector = (AstroSector *)_ncalloc(size,"astromap","..\\astro\\astromap.cpp",0xad);
-  resmgr_2170f(file,first,0);
-  resmgr_216d2(file,sector,size);
-  resmgr_2173a(file);
+  sector = (AstroSector *)mem_alloc(size,"astromap","..\\astro\\astromap.cpp",0xad);
+  resmgr_stream_seek(file,first,0);
+  resmgr_stream_read(file,sector,size);
+  resmgr_stream_close(file);
   unused = 0;
   system = (AstroSystem *)(sector + 1);
   for (i = 0; i < sector->system_count; i++) {
@@ -317,22 +316,22 @@ undefined4 astromap_50d03(int x,int y,int z)
     }
     system++;
   }
-  sprite_free(sector,"..\\astro\\astromap.cpp",0xbe);
+  mem_free(sector,"..\\astro\\astromap.cpp",0xbe);
   return 0;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Frees a list of system images with their bitmaps.
  *  @note DOS VA 0x50ef5, 95 bytes. */
-void astromap_50ef5(Menu *param_1)
+void astromap_free_images(Menu *param_1)
 {
   int *node;
   int entry;
 
   for (node = (int *)param_1; node != 0; node = (int *)node[2]) {
     entry = *node;
-    sprite_free(*(undefined4 *)(entry + 0x10),"..\\astro\\astromap.cpp",0xcb);
+    mem_free(*(undefined4 *)(entry + 0x10),"..\\astro\\astromap.cpp",0xcb);
   }
-  Menu::lists_free(param_1,sprite_free);
+  Menu::lists_free(param_1,mem_free);
 }
 
 extern double _DAT_000f6069;
@@ -369,7 +368,7 @@ struct MrgArchive;
 Menu *astromap_build_system_images(AstroSystem *system)
 {
   void *lists_push_front(void *head, void *data);
-  undefined4 resmgr_2160c(undefined4 name, SCRIPT *size);
+  undefined4 resmgr_load(undefined4 name, SCRIPT *size);
   int resmgr_entry_ptr(int resource, undefined4 entry);
   void resmgr_free(Menu *buffer);
   void universe_gen_planets(int system_address, undefined4 sector_index);
@@ -382,11 +381,11 @@ Menu *astromap_build_system_images(AstroSystem *system)
   AstroMoon *moon;
 
   images = 0;
-  image = (AstromapBodyImage *)_ncalloc(sizeof(AstromapBodyImage), "astromap", "..\\astro\\astromap.cpp", 0xe2);
+  image = (AstromapBodyImage *)mem_alloc(sizeof(AstromapBodyImage), "astromap", "..\\astro\\astromap.cpp", 0xe2);
   image->position.z = 0;
   image->position.y = image->position.z;
   image->position.x = image->position.y;
-  image->bitmap = (short *)_ncalloc(0x2714, "astromap", "..\\astro\\astromap.cpp", 0xe4);
+  image->bitmap = (short *)mem_alloc(0x2714, "astromap", "..\\astro\\astromap.cpp", 0xe4);
   AstroPoint planet_position;
 
   short *star_dimensions = image->bitmap;
@@ -405,14 +404,14 @@ Menu *astromap_build_system_images(AstroSystem *system)
   memcpy(image->bitmap, star_picture, 0x2714);
   delete stars_archive;
   screen_draw_image(0, 0, image->bitmap);
-  awayteam_update_span_bounds(0, 0, 0x78, 0x78);
-  sprite_2769f();
-  Menu *palette = (Menu *)resmgr_2160c((undefined4)"STANDARD.PAL", (SCRIPT *)fvfaudio_16894());
+  screen_mark_dirty(0, 0, 0x78, 0x78);
+  screen_update_frame();
+  Menu *palette = (Menu *)resmgr_load((undefined4)"STANDARD.PAL", (SCRIPT *)resource_size_unused());
   astromap_remap_image(image->bitmap, (signed char *)palette, 0x80, 0x80);
   resmgr_free(palette);
   screen_draw_image(0, 0, image->bitmap);
-  awayteam_update_span_bounds(0, 0, 0x78, 0x78);
-  sprite_2769f();
+  screen_mark_dirty(0, 0, 0x78, 0x78);
+  screen_update_frame();
   images = (Menu *)lists_push_front(images, image);
   sector_index = system->pos.y * 8 + system->pos.x + system->pos.z * 0x40;
   system->name = 0;
@@ -421,8 +420,8 @@ Menu *astromap_build_system_images(AstroSystem *system)
   fractal_alloc_surface(&g_globe_gen_params);
   for (planet_index = 0; planet_index < system->planet_count; planet_index++) {
     planet = &system->planets[planet_index];
-    image = (AstromapBodyImage *)_ncalloc(sizeof(AstromapBodyImage), "astromap", "..\\astro\\astromap.cpp", 0x124);
-    image->bitmap = (short *)_ncalloc(0x3844, "astromap", "..\\astro\\astromap.cpp", 0x125);
+    image = (AstromapBodyImage *)mem_alloc(sizeof(AstromapBodyImage), "astromap", "..\\astro\\astromap.cpp", 0x124);
+    image->bitmap = (short *)mem_alloc(0x3844, "astromap", "..\\astro\\astromap.cpp", 0x125);
     short *planet_dimensions = image->bitmap;
     *planet_dimensions++ = 0x78;
     *planet_dimensions = 0x78;
@@ -453,23 +452,23 @@ Menu *astromap_build_system_images(AstroSystem *system)
     int planet_radius_variation = (int)crt_rand() % 500;
     planet_radius_variation += 750;
     image->radius = image->radius * planet_radius_variation / 1000;
-    astro_50ab4(&g_globe_gen_params, *(int *)((char *)planet + 0x21) >> 24);
-    astro_50a98(&g_globe_gen_params, (short)((planet->picture & 0xf00) >> 8));
-    astro_50a7c(&g_globe_gen_params, (short)(((unsigned short)planet->picture) & 0xff));
+    astro_set_globe_kind(&g_globe_gen_params, *(int *)((char *)planet + 0x21) >> 24);
+    astro_set_globe_system(&g_globe_gen_params, (short)((planet->picture & 0xf00) >> 8));
+    astro_set_globe_picture(&g_globe_gen_params, (short)(((unsigned short)planet->picture) & 0xff));
     g_globe_gen_params = 1;
     g_globe_gen_ready = 1;
     fractal_generate_planet((int)&g_globe_gen_params, 1);
     fractal_render_globe((int)&g_globe_gen_params, 0xd);
-    memcpy(image->bitmap, (void *)fractal_5affe(&g_globe_gen_params), 0x3844);
+    memcpy(image->bitmap, (void *)fractal_image_pixels(&g_globe_gen_params), 0x3844);
     screen_draw_image(0, 0, image->bitmap);
-    awayteam_update_span_bounds(0, 0, 0x78, 0x78);
-    sprite_2769f();
+    screen_mark_dirty(0, 0, 0x78, 0x78);
+    screen_update_frame();
     images = (Menu *)lists_push_front(images, image);
     planet_position = image->position;
     for (moon_index = 0; moon_index < planet->moon_count; moon_index++) {
       moon = &planet->moons[moon_index];
-      image = (AstromapBodyImage *)_ncalloc(sizeof(AstromapBodyImage), "astromap", "..\\astro\\astromap.cpp", 0x17f);
-      image->bitmap = (short *)_ncalloc(0x3844, "astromap", "..\\astro\\astromap.cpp", 0x180);
+      image = (AstromapBodyImage *)mem_alloc(sizeof(AstromapBodyImage), "astromap", "..\\astro\\astromap.cpp", 0x17f);
+      image->bitmap = (short *)mem_alloc(0x3844, "astromap", "..\\astro\\astromap.cpp", 0x180);
       short *moon_dimensions;
 
       moon_dimensions = image->bitmap;
@@ -506,106 +505,107 @@ Menu *astromap_build_system_images(AstroSystem *system)
       int moon_radius_variation = (int)crt_rand() % 500;
       moon_radius_variation += 750;
       image->radius = image->radius * moon_radius_variation / 1000;
-      astro_50ab4(&g_globe_gen_params, *(int *)((char *)moon + 0x1f) >> 24);
-      astro_50a98(&g_globe_gen_params, (short)((moon->picture & 0xf00) >> 8));
-      astro_50a7c(&g_globe_gen_params, (short)(((unsigned short)moon->picture) & 0xff));
+      astro_set_globe_kind(&g_globe_gen_params, *(int *)((char *)moon + 0x1f) >> 24);
+      astro_set_globe_system(&g_globe_gen_params, (short)((moon->picture & 0xf00) >> 8));
+      astro_set_globe_picture(&g_globe_gen_params, (short)(((unsigned short)moon->picture) & 0xff));
       g_globe_gen_params = 1;
       g_globe_gen_ready = 1;
       fractal_generate_planet((int)&g_globe_gen_params, 1);
       fractal_render_globe((int)&g_globe_gen_params, 0xd);
-      memcpy(image->bitmap, (void *)fractal_5affe(&g_globe_gen_params), 0x3844);
+      memcpy(image->bitmap, (void *)fractal_image_pixels(&g_globe_gen_params), 0x3844);
       screen_draw_image(0, 0, image->bitmap);
-      awayteam_update_span_bounds(0, 0, 0x78, 0x78);
-      sprite_2769f();
+      screen_mark_dirty(0, 0, 0x78, 0x78);
+      screen_update_frame();
       images = (Menu *)lists_push_front(images, image);
     }
   }
-  fractal_5afc1(&g_globe_gen_params);
+  fractal_free_buffer(&g_globe_gen_params);
   universe_free_planets(system);
   return images;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Copy constructor of a pair of points.
  *  @note DOS VA 0x51b4d, 52 bytes. */
 #pragma pack(1)
 struct AstroPt6 { int a; short b; };
 struct AstroPt12 { AstroPt6 p; AstroPt6 q; };
 #pragma pack()
-AstroPt12 *astromap_51b4d(AstroPt12 *dst, AstroPt12 *src)
+/** @brief Copy constructor of a pair of points. */
+AstroPt12 *astromap_copy_point_a(AstroPt12 *dst, AstroPt12 *src)
 {
   dst->p = src->p;
   dst->q = src->q;
   return dst;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Builds a box from two corners.
  *  @note DOS VA 0x51bd7, 120 bytes. */
-void astromap_51bd7(int param_1,ushort *param_2,ushort *param_3)
+void astromap_box_from_corners(int param_1,ushort *param_2,ushort *param_3)
 
 {
-  astromap_51e4c((void *)param_1,(uint)*param_2,(uint)param_2[1],(uint)param_2[2]);
-  astromap_51ed8((undefined2 *)(param_1 + 6),(uint)*param_3,(uint)param_3[1],(uint)param_3[2]);
+  astromap_coord3a_init((void *)param_1,(uint)*param_2,(uint)param_2[1],(uint)param_2[2]);
+  astromap_coord3b_init((undefined2 *)(param_1 + 6),(uint)*param_3,(uint)param_3[1],(uint)param_3[2]);
   return;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Builds a box from its first corner; the second is (0,0,0).
  *  @note DOS VA 0x51c4f, 91 bytes. */
-void astromap_51c4f(int param_1,ushort *param_2)
+void astromap_box_from_corner(int param_1,ushort *param_2)
 
 {
-  astromap_51e4c((void *)param_1,(uint)*param_2,(uint)param_2[1],(uint)param_2[2]);
-  astromap_51ed8((undefined2 *)(param_1 + 6),0,0,0);
+  astromap_coord3a_init((void *)param_1,(uint)*param_2,(uint)param_2[1],(uint)param_2[2]);
+  astromap_coord3b_init((undefined2 *)(param_1 + 6),0,0,0);
   return;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Copy constructor of a pair of points (second copy of the inline function).
  *  @note DOS VA 0x51caa, 52 bytes. */
-AstroPt12 *astromap_51caa(AstroPt12 *dst, AstroPt12 *src)
+AstroPt12 *astromap_copy_point_b(AstroPt12 *dst, AstroPt12 *src)
 {
   dst->p = src->p;
   dst->q = src->q;
   return dst;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Copies the first corner and clears the second.
  *  @note DOS VA 0x51cde, 61 bytes. */
-undefined4 * astromap_51cde(undefined4 *param_1,undefined4 *param_2)
+undefined4 * astromap_box_set_first(undefined4 *param_1,undefined4 *param_2)
 {
   *(Coord3 *)param_1 = *(Coord3 *)param_2;
-  astromap_51ed8((undefined2 *)((int)param_1 + 6),0,0,0);
+  astromap_coord3b_init((undefined2 *)((int)param_1 + 6),0,0,0);
   return param_1;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Copies the second corner and clears the first.
  *  @note DOS VA 0x51d1b, 61 bytes. */
-int astromap_51d1b(int param_1,undefined4 *param_2)
+int astromap_box_set_second(int param_1,undefined4 *param_2)
 {
   ((Coord3 *)param_1)[1] = *(Coord3 *)param_2;
-  astromap_51e4c((void *)param_1,0,0,0);
+  astromap_coord3a_init((void *)param_1,0,0,0);
   return param_1;
 }
 
-int astromap_51e7a(...);
-int astromap_51f06(...);
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+int astromap_corner_equal_a(...);
+int astromap_corner_equal_b(...);
+/** @brief Returns 1 when both corners of two boxes are the same.
  *  @note DOS VA 0x51d58, 92 bytes. */
-undefined4 astromap_51d58(int param_1,int param_2)
+undefined4 astromap_boxes_equal(int param_1,int param_2)
 
 {
-  return astromap_51e7a(param_1,param_2) != 0 && astromap_51f06(param_1 + 6,param_2 + 6) != 0 ? 1 : 0;
+  return astromap_corner_equal_a(param_1,param_2) != 0 && astromap_corner_equal_b(param_1 + 6,param_2 + 6) != 0 ? 1 : 0;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Does nothing (an empty inline function).
  *  @note DOS VA 0x51db4, 17 bytes. */
-void astromap_51db4(void)
+void astromap_nop(void)
 
 {
   return;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Reads the six shorts of a box and returns the address after them.
  *  @note DOS VA 0x51dc5, 135 bytes. */
-undefined2 * astromap_51dc5(undefined2 *param_1,undefined2 *param_2)
+undefined2 * astromap_read_box(undefined2 *param_1,undefined2 *param_2)
 {
   short *in = (short *)param_2;
 
@@ -618,9 +618,9 @@ undefined2 * astromap_51dc5(undefined2 *param_1,undefined2 *param_2)
   return (undefined2 *)in;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Returns 1 when two (x,y,z) corners are the same.
  *  @note DOS VA 0x51e7a, 94 bytes. */
-undefined4 astromap_51e7a(short *param_1,short *param_2)
+undefined4 astromap_corner_equal_a(short *param_1,short *param_2)
 
 {
   undefined4 uStack_14;
@@ -634,9 +634,9 @@ undefined4 astromap_51e7a(short *param_1,short *param_2)
   return uStack_14;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Returns 1 when two (x,y,z) corners are the same (second copy of the inline function).
  *  @note DOS VA 0x51f06, 94 bytes. */
-undefined4 astromap_51f06(short *param_1,short *param_2)
+undefined4 astromap_corner_equal_b(short *param_1,short *param_2)
 
 {
   undefined4 uStack_14;
@@ -652,9 +652,9 @@ undefined4 astromap_51f06(short *param_1,short *param_2)
 
 int aststruc_identity_a(...);
 int aststruc_identity_b(...);
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Constructor of the ship record: no owner, all ids -1.
  *  @note DOS VA 0x521aa, 147 bytes. */
-int astromap_521aa(int *self)
+int astromap_ship_record_init(int *self)
 {
   *self = 0;
   self = (int *)(aststruc_identity_a(self + 1) - 4);

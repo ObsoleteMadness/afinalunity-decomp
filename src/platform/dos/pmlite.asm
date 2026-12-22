@@ -124,7 +124,7 @@ ENDM
                 EXTRN   DAT_0026049c:BYTE
                 EXTRN   DAT_002604a0:BYTE
                 EXTRN   DAT_002604a4:BYTE
-                EXTRN   FUN_000b1560:NEAR
+                EXTRN   crt_memset:NEAR
 
 DGROUP          GROUP   _DATA
 _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
@@ -139,26 +139,26 @@ _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 PUBLIC  _PM_setRMvect
                 PUBLIC  DPMI_mapPhysicalToLinear
                 PUBLIC  DPMI_setSelectorBase
-                PUBLIC  pmlite_c2200
+                PUBLIC  DPMI_readSelectorBase
                 PUBLIC  DPMI_setSelectorLimit
-                PUBLIC  pmlite_c228c
+                PUBLIC  DPMI_mapPhysicalAddr
                 PUBLIC  DPMI_createSelector
-                PUBLIC  DPMI_getSelectorBase
-                PUBLIC  pmlite_c23b4
-                PUBLIC  pmlite_c2510
+                PUBLIC  DPMI_freeSelector
+                PUBLIC  PM_callRealMode
+                PUBLIC  PM_mapPhysicalAddr
                 PUBLIC  PM_mapRealPointer
                 PUBLIC  PM_allocRealSeg
-                PUBLIC  pmlite_c25d8
+                PUBLIC  PM_freeRealSeg
                 PUBLIC  PM_int86
                 PUBLIC  PM_int86x
                 PUBLIC  PM_createSelector
-                PUBLIC  pmlite_c2824
-                PUBLIC  pmlite_c2832
-                PUBLIC  pmlite_c2846
+                PUBLIC  PM_freeSelector
+                PUBLIC  PM_getByte
+                PUBLIC  PM_getWord
                 PUBLIC  PM_getLong
-                PUBLIC  pmlite_c286b
+                PUBLIC  PM_setByte
                 PUBLIC  PM_setWord
-                PUBLIC  pmlite_c2897
+                PUBLIC  PM_setLong
                 PUBLIC  PM_memcpynf
                 PUBLIC  PM_memcpyfn
                 PUBLIC  PM_segread
@@ -361,8 +361,8 @@ DPMI_setSelectorBase: push    ebx
                 ret
                 db      90h
 
-;; pmlite_c2200  (DOS VA 0xc2200, 61 bytes)
-pmlite_c2200:   push    ebx
+;; DPMI_readSelectorBase  (DOS VA 0xc2200, 61 bytes)
+DPMI_readSelectorBase:   push    ebx
                 sub     esp, 1ch
                 mov     eax, dword ptr [esp+24h]
                 mov     word ptr [esp+4], ax
@@ -411,8 +411,8 @@ DPMI_setSelectorLimit: push    ebx
                 ret
                 db      90h
 
-;; pmlite_c228c  (DOS VA 0xc228c, 88 bytes)
-pmlite_c228c:   push    ebx
+;; DPMI_mapPhysicalAddr  (DOS VA 0xc228c, 88 bytes)
+DPMI_mapPhysicalAddr:   push    ebx
                 push    esi
                 sub     esp, 0ch
                 mov     edx, dword ptr [esp+1ch]
@@ -439,7 +439,7 @@ pmlite_c228c:   push    ebx
                 xor     eax, eax
                 mov     ax, word ptr [esp+6]
                 push    eax
-                call    pmlite_c2200
+                call    DPMI_readSelectorBase
                 sub     esi, eax
                 add     esp, 4
                 mov     eax, esi
@@ -511,8 +511,8 @@ Lc2380:         add     esp, 1ch
                 ret
                 db      90h
 
-;; DPMI_getSelectorBase  (DOS VA 0xc2388, 42 bytes)
-DPMI_getSelectorBase: push    ebx
+;; DPMI_freeSelector  (DOS VA 0xc2388, 42 bytes)
+DPMI_freeSelector: push    ebx
                 sub     esp, 1ch
                 mov     eax, dword ptr [esp+24h]
                 mov     word ptr [esp+4], ax
@@ -529,8 +529,8 @@ DPMI_getSelectorBase: push    ebx
                 ret
                 db      8bh,0c0h
 
-;; pmlite_c23b4  (DOS VA 0xc23b4, 346 bytes)
-pmlite_c23b4:   push    esi
+;; PM_callRealMode  (DOS VA 0xc23b4, 346 bytes)
+PM_callRealMode:   push    esi
                 push    edi
                 push    ebp
                 sub     esp, 8
@@ -582,7 +582,7 @@ Lc23fe:         xor     eax, eax
                 push    eax
                 mov     edx, dword ptr [esp+8]
                 push    edx
-                call    pmlite_c2846
+                call    PM_getWord
                 add     esp, 8
                 mov     esi, eax
                 mov     eax, dword ptr [esp]
@@ -590,7 +590,7 @@ Lc23fe:         xor     eax, eax
                 push    eax
                 mov     ebx, dword ptr [esp+8]
                 push    ebx
-                call    pmlite_c2846
+                call    PM_getWord
                 mov     edi, eax
                 mov     ax, word ptr [DAT_002604a0]
                 add     esp, 8
@@ -647,14 +647,14 @@ Lc23fe:         xor     eax, eax
                 ret
                 db      8bh,0c0h
 
-;; pmlite_c2510  (DOS VA 0xc2510, 26 bytes)
-pmlite_c2510:   mov     eax, dword ptr [esp+4]
+;; PM_mapPhysicalAddr  (DOS VA 0xc2510, 26 bytes)
+PM_mapPhysicalAddr:   mov     eax, dword ptr [esp+4]
                 cmp     eax, 100000h
                 jbe     short Lc2529
                 mov     edx, dword ptr [esp+8]
                 push    edx
                 push    eax
-                call    pmlite_c228c
+                call    DPMI_mapPhysicalAddr
                 add     esp, 8
 Lc2529:         ret
                 db      8bh,0c0h
@@ -715,8 +715,8 @@ Lc25a0:         xor     eax, eax
                 ret
                 db      8bh,0c0h
 
-;; pmlite_c25d8  (DOS VA 0xc25d8, 40 bytes)
-pmlite_c25d8:   sub     esp, 1ch
+;; PM_freeRealSeg  (DOS VA 0xc25d8, 40 bytes)
+PM_freeRealSeg:   sub     esp, 1ch
                 mov     eax, dword ptr [esp+20h]
                 mov     word ptr [esp+0ch], ax
                 mov     eax, esp
@@ -739,7 +739,7 @@ PM_int86:       push    esi
                 push    0
                 lea     eax, [esp+8]
                 push    eax
-                call    FUN_000b1560
+                call    crt_memset
                 xor     eax, eax
                 add     esp, 0ch
                 mov     ax, word ptr [ebx]
@@ -817,7 +817,7 @@ PM_int86x:      push    esi
                 push    0
                 lea     eax, [esp+8]
                 push    eax
-                call    FUN_000b1560
+                call    crt_memset
                 xor     eax, eax
                 add     esp, 0ch
                 mov     ax, word ptr [ebx]
@@ -907,15 +907,15 @@ PM_createSelector: mov     edx, dword ptr [esp+8]
                 ret
                 db      90h
 
-;; pmlite_c2824  (DOS VA 0xc2824, 14 bytes)
-pmlite_c2824:   mov     edx, dword ptr [esp+4]
+;; PM_freeSelector  (DOS VA 0xc2824, 14 bytes)
+PM_freeSelector:   mov     edx, dword ptr [esp+4]
                 push    edx
-                call    DPMI_getSelectorBase
+                call    DPMI_freeSelector
                 add     esp, 4
                 ret
 
-;; pmlite_c2832  (DOS VA 0xc2832, 20 bytes)
-pmlite_c2832:   add     byte ptr [eax], al
+;; PM_getByte  (DOS VA 0xc2832, 20 bytes)
+PM_getByte:   add     byte ptr [eax], al
 Lc2834:         push    ebp
                 mov_r   ebp, esp
                 push    ds
@@ -927,8 +927,8 @@ Lc2834:         push    ebp
                 pop     ebp
                 ret
 
-;; pmlite_c2846  (DOS VA 0xc2846, 19 bytes)
-pmlite_c2846:   push    ebp
+;; PM_getWord  (DOS VA 0xc2846, 19 bytes)
+PM_getWord:   push    ebp
                 mov_r   ebp, esp
                 push    ds
                 mov     ax, word ptr [ebp+8]
@@ -951,8 +951,8 @@ PM_getLong:     push    ebp
                 pop     ebp
                 ret
 
-;; pmlite_c286b  (DOS VA 0xc286b, 21 bytes)
-pmlite_c286b:   push    ebp
+;; PM_setByte  (DOS VA 0xc286b, 21 bytes)
+PM_setByte:   push    ebp
                 mov_r   ebp, esp
                 push    ds
                 mov     ax, word ptr [ebp+8]
@@ -977,8 +977,8 @@ PM_setWord:     push    ebp
                 pop     ebp
                 ret
 
-;; pmlite_c2897  (DOS VA 0xc2897, 21 bytes)
-pmlite_c2897:   push    ebp
+;; PM_setLong  (DOS VA 0xc2897, 21 bytes)
+PM_setLong:   push    ebp
                 mov_r   ebp, esp
                 push    ds
                 mov     ax, word ptr [ebp+8]

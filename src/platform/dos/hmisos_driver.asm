@@ -197,15 +197,15 @@ ENDM
                 EXTRN   DAT_0026062a:BYTE
                 EXTRN   DAT_0026062c:BYTE
                 EXTRN   DAT_00260630:BYTE
-                EXTRN   FUN_000b14f9:NEAR
-                EXTRN   FUN_000b151e:NEAR
-                EXTRN   FUN_000b1739:NEAR
-                EXTRN   FUN_000b2820:NEAR
-                EXTRN   FUN_000b292a:NEAR
-                EXTRN   FUN_000b2b94:NEAR
-                EXTRN   FUN_000b2c2c:NEAR
-                EXTRN   FUN_000b2d5f:NEAR
-                EXTRN   FUN_000df0e2:NEAR
+                EXTRN   crt_strcpy:NEAR
+                EXTRN   crt_strcat:NEAR
+                EXTRN   crt_getenv:NEAR
+                EXTRN   fvf_restore_ds:NEAR
+                EXTRN   crt_open:NEAR
+                EXTRN   crt_plib_malloc:NEAR
+                EXTRN   crt_read:NEAR
+                EXTRN   crt_lseek:NEAR
+                EXTRN   crt_dos_read:NEAR
                 EXTRN   FUN_00187824:BYTE
                 EXTRN   PTR_DAT_0018782e:BYTE
                 EXTRN   SUB_00187361:BYTE
@@ -213,10 +213,10 @@ ENDM
 DGROUP          GROUP   _DATA
 _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 ASSUME  CS:_TEXT, DS:DGROUP, SS:DGROUP
-                PUBLIC  FUN_000c4457
-                PUBLIC  sos_c4468
-                PUBLIC  FUN_000c448d
-                PUBLIC  FUN_000c44a0
+                PUBLIC  sosDIGIErr_Start
+                PUBLIC  sosGetErrorString
+                PUBLIC  sosDIGIErr_End
+                PUBLIC  sosDIGIDrv_Start
                 PUBLIC  _sosDRVLockMemory
                 PUBLIC  _sosDRVUnLockMemory
                 PUBLIC  _sosAllocateFarMem
@@ -241,7 +241,7 @@ _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 PUBLIC  _sosDIGIHandleVDS
                 PUBLIC  _sosDIGIInitForWindows
                 PUBLIC  _sosDIGIUnInitForWindows
-                PUBLIC  sos_c49e1
+                PUBLIC  sosDetDRVEnvStringInit
                 PUBLIC  _sosDetDRVGetEnvString
                 PUBLIC  _sosDetDRVSetEnvString
                 PUBLIC  _sosDRVSetupCallFunctions
@@ -253,58 +253,58 @@ _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 PUBLIC  _sosDRVVDSFreeBuffer
                 PUBLIC  _sosDRVMakeDMASelector
                 PUBLIC  _sosDRVFreeDMASelector
-                PUBLIC  sos_c4cef
-                PUBLIC  sos_c4cf3
-                PUBLIC  sos_c4cf7
-                PUBLIC  sos_c4d34
-                PUBLIC  FUN_000c4d71
-                PUBLIC  FUN_000c4d72
+                PUBLIC  _sosGetDS
+                PUBLIC  _sosGetCS
+                PUBLIC  _sosLockLinearRegion
+                PUBLIC  _sosUnLockLinearRegion
+                PUBLIC  sosDIGIDrv_End
+                PUBLIC  sosDIGILoad_Start
                 PUBLIC  sosDIGILoadDriver
                 PUBLIC  sosDIGIUnLoadDriver
                 PUBLIC  sosDIGILoadTimer
-                PUBLIC  FUN_000c5251
-                PUBLIC  sos_c52e6
-                PUBLIC  FUN_000c5303
-                PUBLIC  FUN_000c5314
+                PUBLIC  sosDIGIUnLoadTimer
+                PUBLIC  sosDIGISetActiveTimer
+                PUBLIC  sosDIGILoad_End
+                PUBLIC  sosDIGIPlyng_Start
                 PUBLIC  sosDIGISamplesPlaying
-                PUBLIC  FUN_000c5382
-                PUBLIC  FUN_000c5393
+                PUBLIC  sosDIGIPlyng_End
+                PUBLIC  sosDIGIRate_Start
                 PUBLIC  sosDIGISetOutputRate
-                PUBLIC  FUN_000c5400
-                PUBLIC  FUN_000c5411
-                PUBLIC  sos_c5422
+                PUBLIC  sosDIGIRate_End
+                PUBLIC  sosDIGITmr_Start
+                PUBLIC  sosTIMERInitSystem
                 PUBLIC  sosTIMERUnInitSystem
                 PUBLIC  sosTIMERRegisterEvent
-                PUBLIC  sos_c5739
-                PUBLIC  sos_c58ab
+                PUBLIC  sosTIMERAlterEventRate
+                PUBLIC  sosTIMERRemoveEvent
                 PUBLIC  sosTIMERGetEventRate
                 PUBLIC  sosTIMERSetRate
-                PUBLIC  FUN_000c5aad
+                PUBLIC  sosTIMERHandler
                 PUBLIC  sosTIMEROldHandler
-                PUBLIC  FUN_000c5b89
-                PUBLIC  FUN_000c5b9a
-                PUBLIC  sos_c5bab
-                PUBLIC  sos_c5ceb
-                PUBLIC  sos_c5d5a
-                PUBLIC  sos_c5fe9
-                PUBLIC  sos_c6180
-                PUBLIC  sos_c63df
+                PUBLIC  sosDIGITmr_End
+                PUBLIC  sosDIGIDetec_Start
+                PUBLIC  sosDIGIDetectInit
+                PUBLIC  sosDIGIDetectUnInit
+                PUBLIC  sosDIGIDetectFindHardware
+                PUBLIC  sosDIGIDetectGetCaps
+                PUBLIC  sosDIGIDetectFindFirst
+                PUBLIC  sosDIGIDetectFindNext
                 PUBLIC  sosDIGIDetectGetSettings
                 PUBLIC  sosDIGIDetectVerifySettings
-                PUBLIC  FUN_000c685f
-                PUBLIC  FUN_000c6870
-                PUBLIC  FUN_000c6871
+                PUBLIC  sosDIGIDetec_End
+                PUBLIC  sosDIGITimer_Start
+                PUBLIC  _sosTIMERDRVInterrupt
                 PUBLIC  _sosTIMERDRVFHandler
                 PUBLIC  _sosTIMERDRVSetRate
                 PUBLIC  _sosTIMERDRVInit
                 PUBLIC  _sosTIMERDRVDisable
                 PUBLIC  _sosTIMERDRVEnable
                 PUBLIC  _sosTIMERDRVUnInit
-                PUBLIC  FUN_000c6ad4
-                PUBLIC  FUN_000c6b16
+                PUBLIC  _sosTIMERDRVRestoreStack
+                PUBLIC  sosDIGITimer_End
 
-;; FUN_000c4457  (DOS VA 0xc4457, 17 bytes)
-FUN_000c4457:   push    ebx
+;; sosDIGIErr_Start  (DOS VA 0xc4457, 17 bytes)
+sosDIGIErr_Start:   push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -316,8 +316,8 @@ FUN_000c4457:   push    ebx
                 pop     ebx
                 ret
 
-;; sos_c4468  (DOS VA 0xc4468, 37 bytes)
-sos_c4468:      push    ebx
+;; sosGetErrorString  (DOS VA 0xc4468, 37 bytes)
+sosGetErrorString:      push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -335,8 +335,8 @@ sos_c4468:      push    ebx
                 pop     ebx
                 ret
 
-;; FUN_000c448d  (DOS VA 0xc448d, 17 bytes)
-FUN_000c448d:   push    ebx
+;; sosDIGIErr_End  (DOS VA 0xc448d, 17 bytes)
+sosDIGIErr_End:   push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -349,8 +349,8 @@ FUN_000c448d:   push    ebx
                 ret
                 db      0,0
 
-;; FUN_000c44a0  (DOS VA 0xc44a0, 1 bytes)
-FUN_000c44a0:   ret
+;; sosDIGIDrv_Start  (DOS VA 0xc44a0, 1 bytes)
+sosDIGIDrv_Start:   ret
 
 ;; _sosDRVLockMemory  (DOS VA 0xc44a1, 45 bytes)
 _sosDRVLockMemory: push    ebp
@@ -1101,8 +1101,8 @@ Lc49d6:         pop     es
                 pop     ebp
                 ret
 
-;; sos_c49e1  (DOS VA 0xc49e1, 63 bytes)
-sos_c49e1:      push    ebp
+;; sosDetDRVEnvStringInit  (DOS VA 0xc49e1, 63 bytes)
+sosDetDRVEnvStringInit:      push    ebp
                 mov_r   ebp, esp
                 push    esi
                 push    edi
@@ -1507,16 +1507,16 @@ _sosDRVFreeDMASelector: mov     ax, ds
                 pop     ebp
                 ret
 
-;; sos_c4cef  (DOS VA 0xc4cef, 4 bytes)
-sos_c4cef:      mov     ax, ds
+;; _sosGetDS  (DOS VA 0xc4cef, 4 bytes)
+_sosGetDS:      mov     ax, ds
                 ret
 
-;; sos_c4cf3  (DOS VA 0xc4cf3, 4 bytes)
-sos_c4cf3:      mov     ax, cs
+;; _sosGetCS  (DOS VA 0xc4cf3, 4 bytes)
+_sosGetCS:      mov     ax, cs
                 ret
 
-;; sos_c4cf7  (DOS VA 0xc4cf7, 61 bytes)
-sos_c4cf7:      push    ebp
+;; _sosLockLinearRegion  (DOS VA 0xc4cf7, 61 bytes)
+_sosLockLinearRegion:      push    ebp
                 mov_r   ebp, esp
                 push    esi
                 push    edi
@@ -1546,8 +1546,8 @@ sos_c4cf7:      push    ebp
                 pop     ebp
                 ret
 
-;; sos_c4d34  (DOS VA 0xc4d34, 61 bytes)
-sos_c4d34:      push    ebp
+;; _sosUnLockLinearRegion  (DOS VA 0xc4d34, 61 bytes)
+_sosUnLockLinearRegion:      push    ebp
                 mov_r   ebp, esp
                 push    esi
                 push    edi
@@ -1577,11 +1577,11 @@ sos_c4d34:      push    ebp
                 pop     ebp
                 ret
 
-;; FUN_000c4d71  (DOS VA 0xc4d71, 1 bytes)
-FUN_000c4d71:   ret
+;; sosDIGIDrv_End  (DOS VA 0xc4d71, 1 bytes)
+sosDIGIDrv_End:   ret
 
-;; FUN_000c4d72  (DOS VA 0xc4d72, 17 bytes)
-FUN_000c4d72:   push    ebx
+;; sosDIGILoad_Start  (DOS VA 0xc4d72, 17 bytes)
+sosDIGILoad_Start:   push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -1624,18 +1624,18 @@ Lc4df6:         mov     eax, offset DAT_00187492
                 push    eax
                 mov     eax, offset DAT_00187591
                 push    eax
-                call    FUN_000b14f9
+                call    crt_strcpy
                 add     esp, 8
                 mov     eax, offset DAT_001024ac
                 push    eax
                 mov     eax, offset DAT_00187591
                 push    eax
-                call    FUN_000b151e
+                call    crt_strcat
                 add     esp, 8
                 push    200h
                 mov     eax, offset DAT_00187591
                 push    eax
-                call    FUN_000b292a
+                call    crt_open
                 add     esp, 8
                 mov     dword ptr [ebp-4], eax
                 cmp     dword ptr [ebp-4], 0ffffffffh
@@ -1646,7 +1646,7 @@ Lc4e46:         push    dword ptr [ebp-0ch]
                 mov     eax, offset DAT_0026051c
                 push    eax
                 push    dword ptr [ebp-4]
-                call    FUN_000b2c2c
+                call    crt_read
                 add     esp, 0ch
 Lc4e5a:         mov     eax, dword ptr [ebp-18h]
                 cmp     eax, dword ptr [DAT_0026053c]
@@ -1658,7 +1658,7 @@ Lc4e70:         push    dword ptr [ebp-10h]
                 mov     eax, offset DAT_002604ec
                 push    eax
                 push    dword ptr [ebp-4]
-                call    FUN_000b2c2c
+                call    crt_read
                 add     esp, 0ch
                 mov     eax, dword ptr [DAT_00260510]
                 mov     dword ptr [ebp-8], eax
@@ -1692,7 +1692,7 @@ Lc4ea4:         mov     dword ptr [ebp-14h], 1
                 mov     ax, word ptr [ebp-28h]
                 push    eax
                 push    dword ptr [ebp-2ch]
-                call    sos_c4cf7
+                call    _sosLockLinearRegion
                 add     esp, 0ch
                 lea     eax, [ebp-20h]
                 push    eax
@@ -1702,7 +1702,7 @@ Lc4ea4:         mov     dword ptr [ebp-14h], 1
                 push    eax
                 push    dword ptr [ebp-2ch]
                 push    dword ptr [ebp-4]
-                call    FUN_000df0e2
+                call    crt_dos_read
                 add     esp, 14h
                 mov     eax, dword ptr [ebp-30h]
                 lgs     ecx, dword ptr [ebp+1ch]
@@ -1720,12 +1720,12 @@ Lc4ea4:         mov     dword ptr [ebp-14h], 1
 Lc4f40:         push    1
                 push    dword ptr [ebp-8]
                 push    dword ptr [ebp-4]
-                call    FUN_000b2d5f
+                call    crt_lseek
                 add     esp, 0ch
 Lc4f50:         inc     dword ptr [ebp-18h]
                 jmp     Lc4e5a
 Lc4f58:         push    dword ptr [ebp-4]
-                call    FUN_000b2b94
+                call    crt_plib_malloc
                 add     esp, 4
                 mov     edx, dword ptr [ebp+18h]
                 shl     edx, 2
@@ -1775,7 +1775,7 @@ Lc4fde:         mov     eax, dword ptr [ebp+14h]
                 mov     dx, word ptr [eax+DAT_00186980]
                 push    edx
                 push    dword ptr [eax+DAT_0018697c]
-                call    sos_c4d34
+                call    _sosUnLockLinearRegion
                 add     esp, 0ch
                 mov     eax, dword ptr [ebp+14h]
                 shl     eax, 2
@@ -1827,18 +1827,18 @@ Lc50bd:         mov     eax, offset DAT_00187492
                 push    eax
                 mov     eax, offset DAT_00187591
                 push    eax
-                call    FUN_000b14f9
+                call    crt_strcpy
                 add     esp, 8
                 mov     eax, offset DAT_001024ac
                 push    eax
                 mov     eax, offset DAT_00187591
                 push    eax
-                call    FUN_000b151e
+                call    crt_strcat
                 add     esp, 8
                 push    200h
                 mov     eax, offset DAT_00187591
                 push    eax
-                call    FUN_000b292a
+                call    crt_open
                 add     esp, 8
                 mov     dword ptr [ebp-4], eax
                 cmp     dword ptr [ebp-4], 0ffffffffh
@@ -1849,7 +1849,7 @@ Lc510d:         push    dword ptr [ebp-0ch]
                 mov     eax, offset DAT_0026051c
                 push    eax
                 push    dword ptr [ebp-4]
-                call    FUN_000b2c2c
+                call    crt_read
                 add     esp, 0ch
 Lc5121:         mov     eax, dword ptr [ebp-18h]
                 cmp     eax, dword ptr [DAT_0026053c]
@@ -1861,7 +1861,7 @@ Lc5137:         push    dword ptr [ebp-10h]
                 mov     eax, offset DAT_002604ec
                 push    eax
                 push    dword ptr [ebp-4]
-                call    FUN_000b2c2c
+                call    crt_read
                 add     esp, 0ch
                 mov     eax, dword ptr [DAT_00260510]
                 mov     dword ptr [ebp-8], eax
@@ -1896,7 +1896,7 @@ Lc516b:         mov     dword ptr [ebp-14h], 1
                 mov     ax, word ptr [ebp-28h]
                 push    eax
                 push    dword ptr [ebp-2ch]
-                call    sos_c4cf7
+                call    _sosLockLinearRegion
                 add     esp, 0ch
                 lea     eax, [ebp-20h]
                 push    eax
@@ -1906,7 +1906,7 @@ Lc516b:         mov     dword ptr [ebp-14h], 1
                 push    eax
                 push    dword ptr [ebp-2ch]
                 push    dword ptr [ebp-4]
-                call    FUN_000df0e2
+                call    crt_dos_read
                 add     esp, 14h
                 mov     eax, dword ptr [ebp-30h]
                 lgs     ecx, dword ptr [ebp+1ch]
@@ -1924,12 +1924,12 @@ Lc516b:         mov     dword ptr [ebp-14h], 1
 Lc520e:         push    1
                 push    dword ptr [ebp-8]
                 push    dword ptr [ebp-4]
-                call    FUN_000b2d5f
+                call    crt_lseek
                 add     esp, 0ch
 Lc521e:         inc     dword ptr [ebp-18h]
                 jmp     Lc5121
 Lc5226:         push    dword ptr [ebp-4]
-                call    FUN_000b2b94
+                call    crt_plib_malloc
                 add     esp, 4
                 mov     edx, dword ptr [ebp+18h]
                 shl     edx, 2
@@ -1944,8 +1944,8 @@ Lc5247:         mov     eax, dword ptr [ebp-24h]
                 pop     ebx
                 ret
 
-;; FUN_000c5251  (DOS VA 0xc5251, 149 bytes)
-FUN_000c5251:   push    ebx
+;; sosDIGIUnLoadTimer  (DOS VA 0xc5251, 149 bytes)
+sosDIGIUnLoadTimer:   push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -1959,7 +1959,7 @@ FUN_000c5251:   push    ebx
                 mov     dx, word ptr [eax+DAT_001869bc]
                 push    edx
                 push    dword ptr [eax+DAT_001869b8]
-                call    sos_c4d34
+                call    _sosUnLockLinearRegion
                 add     esp, 0ch
                 mov     eax, dword ptr [ebp+14h]
                 shl     eax, 2
@@ -1990,8 +1990,8 @@ FUN_000c5251:   push    ebx
                 pop     ebx
                 ret
 
-;; sos_c52e6  (DOS VA 0xc52e6, 29 bytes)
-sos_c52e6:      push    ebx
+;; sosDIGISetActiveTimer  (DOS VA 0xc52e6, 29 bytes)
+sosDIGISetActiveTimer:      push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -2006,8 +2006,8 @@ sos_c52e6:      push    ebx
                 pop     ebx
                 ret
 
-;; FUN_000c5303  (DOS VA 0xc5303, 17 bytes)
-FUN_000c5303:   push    ebx
+;; sosDIGILoad_End  (DOS VA 0xc5303, 17 bytes)
+sosDIGILoad_End:   push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -2019,8 +2019,8 @@ FUN_000c5303:   push    ebx
                 pop     ebx
                 ret
 
-;; FUN_000c5314  (DOS VA 0xc5314, 17 bytes)
-FUN_000c5314:   push    ebx
+;; sosDIGIPlyng_Start  (DOS VA 0xc5314, 17 bytes)
+sosDIGIPlyng_Start:   push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -2066,8 +2066,8 @@ Lc5372:         mov     eax, dword ptr [ebp-8]
                 pop     ebx
                 ret
 
-;; FUN_000c5382  (DOS VA 0xc5382, 17 bytes)
-FUN_000c5382:   push    ebx
+;; sosDIGIPlyng_End  (DOS VA 0xc5382, 17 bytes)
+sosDIGIPlyng_End:   push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -2079,8 +2079,8 @@ FUN_000c5382:   push    ebx
                 pop     ebx
                 ret
 
-;; FUN_000c5393  (DOS VA 0xc5393, 17 bytes)
-FUN_000c5393:   push    ebx
+;; sosDIGIRate_Start  (DOS VA 0xc5393, 17 bytes)
+sosDIGIRate_Start:   push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -2123,8 +2123,8 @@ Lc53f6:         mov     eax, dword ptr [ebp-4]
                 pop     ebx
                 ret
 
-;; FUN_000c5400  (DOS VA 0xc5400, 17 bytes)
-FUN_000c5400:   push    ebx
+;; sosDIGIRate_End  (DOS VA 0xc5400, 17 bytes)
+sosDIGIRate_End:   push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -2136,8 +2136,8 @@ FUN_000c5400:   push    ebx
                 pop     ebx
                 ret
 
-;; FUN_000c5411  (DOS VA 0xc5411, 17 bytes)
-FUN_000c5411:   push    ebx
+;; sosDIGITmr_Start  (DOS VA 0xc5411, 17 bytes)
+sosDIGITmr_Start:   push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -2149,8 +2149,8 @@ FUN_000c5411:   push    ebx
                 pop     ebx
                 ret
 
-;; sos_c5422  (DOS VA 0xc5422, 223 bytes)
-sos_c5422:      push    ebx
+;; sosTIMERInitSystem  (DOS VA 0xc5422, 223 bytes)
+sosTIMERInitSystem:      push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -2166,7 +2166,7 @@ Lc5444:         test    byte ptr [ebp+18h], 1
                 mov     byte ptr [DAT_00188840], 1
                 call    _sosTIMERDRVDisable
                 db      8ch,0c8h   ; mov eax, cs
-                mov     edx, offset FUN_000c5aad
+                mov     edx, offset sosTIMERHandler
                 and     eax, 0ffffh
                 push    eax
                 push    edx
@@ -2375,8 +2375,8 @@ Lc572f:         mov     eax, dword ptr [ebp-14h]
                 pop     ebx
                 ret
 
-;; sos_c5739  (DOS VA 0xc5739, 370 bytes)
-sos_c5739:      push    ebx
+;; sosTIMERAlterEventRate  (DOS VA 0xc5739, 370 bytes)
+sosTIMERAlterEventRate:      push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -2474,8 +2474,8 @@ Lc58a1:         mov     eax, dword ptr [ebp-8]
                 pop     ebx
                 ret
 
-;; sos_c58ab  (DOS VA 0xc58ab, 429 bytes)
-sos_c58ab:      push    ebx
+;; sosTIMERRemoveEvent  (DOS VA 0xc58ab, 429 bytes)
+sosTIMERRemoveEvent:      push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -2628,8 +2628,8 @@ sosTIMERSetRate: push    ebx
                 pop     ebx
                 ret
 
-;; FUN_000c5aad  (DOS VA 0xc5aad, 198 bytes)
-FUN_000c5aad:   push    ebx
+;; sosTIMERHandler  (DOS VA 0xc5aad, 198 bytes)
+sosTIMERHandler:   push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -2684,15 +2684,15 @@ sosTIMEROldHandler: push    ebx
                 push    ebp
                 mov     ebp, esp
                 db      81h,0ech,0,0,0,0   ; sub esp, 0
-                call    FUN_000c6ad4
+                call    _sosTIMERDRVRestoreStack
                 pop     ebp
                 pop     edi
                 pop     esi
                 pop     ebx
                 retf
 
-;; FUN_000c5b89  (DOS VA 0xc5b89, 17 bytes)
-FUN_000c5b89:   push    ebx
+;; sosDIGITmr_End  (DOS VA 0xc5b89, 17 bytes)
+sosDIGITmr_End:   push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -2704,8 +2704,8 @@ FUN_000c5b89:   push    ebx
                 pop     ebx
                 ret
 
-;; FUN_000c5b9a  (DOS VA 0xc5b9a, 17 bytes)
-FUN_000c5b9a:   push    ebx
+;; sosDIGIDetec_Start  (DOS VA 0xc5b9a, 17 bytes)
+sosDIGIDetec_Start:   push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -2717,8 +2717,8 @@ FUN_000c5b9a:   push    ebx
                 pop     ebx
                 ret
 
-;; sos_c5bab  (DOS VA 0xc5bab, 320 bytes)
-sos_c5bab:      push    ebx
+;; sosDIGIDetectInit  (DOS VA 0xc5bab, 320 bytes)
+sosDIGIDetectInit:      push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -2737,25 +2737,25 @@ Lc5be0:         mov     eax, dword ptr [ebp+14h]
                 push    eax
                 mov     eax, offset DAT_00187591
                 push    eax
-                call    FUN_000b14f9
+                call    crt_strcpy
                 add     esp, 8
                 mov     eax, offset DAT_001024b8
                 push    eax
                 mov     eax, offset DAT_00187591
                 push    eax
-                call    FUN_000b151e
+                call    crt_strcat
                 add     esp, 8
                 jmp     short Lc5c1c
 Lc5c08:         mov     eax, offset DAT_001024b8
                 push    eax
                 mov     eax, offset DAT_00187591
                 push    eax
-                call    FUN_000b14f9
+                call    crt_strcpy
                 add     esp, 8
 Lc5c1c:         push    200h
                 mov     eax, offset DAT_00187591
                 push    eax
-                call    FUN_000b292a
+                call    crt_open
                 add     esp, 8
                 mov     dword ptr [DAT_0026057c], eax
                 cmp     dword ptr [DAT_0026057c], 0ffffffffh
@@ -2766,7 +2766,7 @@ Lc5c49:         push    dword ptr [ebp-8]
                 mov     eax, offset DAT_002605f4
                 push    eax
                 push    dword ptr [DAT_0026057c]
-                call    FUN_000b2c2c
+                call    crt_read
                 add     esp, 0ch
                 mov     eax, dword ptr [DAT_0026061c]
                 mov     dword ptr [ebp-4], eax
@@ -2792,7 +2792,7 @@ Lc5c49:         push    dword ptr [ebp-8]
                 push    0
                 push    0
                 push    dword ptr [DAT_0026057c]
-                call    FUN_000b2d5f
+                call    crt_lseek
                 add     esp, 0ch
                 mov     dword ptr [DAT_0018780c], 0
                 mov     dword ptr [DAT_00187808], 1
@@ -2805,8 +2805,8 @@ Lc5ce1:         mov     eax, dword ptr [ebp-0ch]
                 pop     ebx
                 ret
 
-;; sos_c5ceb  (DOS VA 0xc5ceb, 111 bytes)
-sos_c5ceb:      push    ebx
+;; sosDIGIDetectUnInit  (DOS VA 0xc5ceb, 111 bytes)
+sosDIGIDetectUnInit:      push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -2814,7 +2814,7 @@ sos_c5ceb:      push    ebx
                 db      81h,0ech,4,0,0,0   ; sub esp, 4
                 mov     dword ptr [DAT_00187808], 0
                 push    dword ptr [DAT_0026057c]
-                call    FUN_000b2b94
+                call    crt_plib_malloc
                 add     esp, 4
                 push    dword ptr [DAT_002605f0]
                 xor     eax, eax
@@ -2839,8 +2839,8 @@ sos_c5ceb:      push    ebx
                 pop     ebx
                 ret
 
-;; sos_c5d5a  (DOS VA 0xc5d5a, 655 bytes)
-sos_c5d5a:      push    ebx
+;; sosDIGIDetectFindHardware  (DOS VA 0xc5d5a, 655 bytes)
+sosDIGIDetectFindHardware:      push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -2867,13 +2867,13 @@ Lc5db9:         mov     dword ptr [ebp-0ch], 0
                 push    0
                 push    0
                 push    dword ptr [DAT_0026057c]
-                call    FUN_000b2d5f
+                call    crt_lseek
                 add     esp, 0ch
                 push    2ch
                 mov     eax, offset DAT_002605f4
                 push    eax
                 push    dword ptr [DAT_0026057c]
-                call    FUN_000b2c2c
+                call    crt_read
                 add     esp, 0ch
 Lc5def:         mov     eax, dword ptr [ebp-8]
                 cmp     eax, dword ptr [DAT_00260614]
@@ -2884,14 +2884,14 @@ Lc5e00:         jmp     Lc5e96
 Lc5e05:         push    1
                 push    0
                 push    dword ptr [DAT_0026057c]
-                call    FUN_000b2d5f
+                call    crt_lseek
                 add     esp, 0ch
                 mov     dword ptr [ebp-18h], eax
                 push    dword ptr [ebp-14h]
                 mov     eax, offset DAT_0026054c
                 push    eax
                 push    dword ptr [DAT_0026057c]
-                call    FUN_000b2c2c
+                call    crt_read
                 add     esp, 0ch
                 mov     eax, dword ptr [DAT_00260570]
                 mov     dword ptr [ebp-4], eax
@@ -2910,13 +2910,13 @@ Lc5e4e:         mov     dword ptr [ebp-0ch], 1
                 push    eax
                 push    dword ptr [DAT_0026062c]
                 push    dword ptr [DAT_0026057c]
-                call    FUN_000df0e2
+                call    crt_dos_read
                 add     esp, 14h
                 jmp     short Lc5e8e
 Lc5e7b:         push    1
                 push    dword ptr [ebp-4]
                 push    dword ptr [DAT_0026057c]
-                call    FUN_000b2d5f
+                call    crt_lseek
                 add     esp, 0ch
 Lc5e8e:         inc     dword ptr [ebp-8]
                 jmp     Lc5def
@@ -2947,7 +2947,7 @@ Lc5e96:         cmp     dword ptr [ebp-0ch], 1
                 mov     ax, word ptr [DAT_0026062a]
                 push    eax
                 push    dword ptr [DAT_00260626]
-                call    sos_c49e1
+                call    sosDetDRVEnvStringInit
                 add     esp, 10h
                 mov     dword ptr [ebp-20h], 0
 Lc5f0b:         push    dword ptr [ebp-20h]
@@ -2959,7 +2959,7 @@ Lc5f0b:         push    dword ptr [ebp-20h]
                 call    _sosDetDRVGetEnvString
                 add     esp, 4
                 push    eax
-                call    FUN_000b1739
+                call    crt_getenv
                 add     esp, 4
                 mov     dword ptr [ebp-24h], eax
                 push    dword ptr [ebp-24h]
@@ -3017,8 +3017,8 @@ Lc5fdf:         mov     eax, dword ptr [ebp-28h]
                 pop     ebx
                 ret
 
-;; sos_c5fe9  (DOS VA 0xc5fe9, 407 bytes)
-sos_c5fe9:      push    ebx
+;; sosDIGIDetectGetCaps  (DOS VA 0xc5fe9, 407 bytes)
+sosDIGIDetectGetCaps:      push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -3043,13 +3043,13 @@ Lc603a:         mov     dword ptr [ebp-0ch], 0
                 push    0
                 push    0
                 push    dword ptr [DAT_0026057c]
-                call    FUN_000b2d5f
+                call    crt_lseek
                 add     esp, 0ch
                 push    2ch
                 mov     eax, offset DAT_002605f4
                 push    eax
                 push    dword ptr [DAT_0026057c]
-                call    FUN_000b2c2c
+                call    crt_read
                 add     esp, 0ch
 Lc6070:         mov     eax, dword ptr [ebp-8]
                 cmp     eax, dword ptr [DAT_00260614]
@@ -3060,14 +3060,14 @@ Lc6081:         jmp     Lc6117
 Lc6086:         push    1
                 push    0
                 push    dword ptr [DAT_0026057c]
-                call    FUN_000b2d5f
+                call    crt_lseek
                 add     esp, 0ch
                 mov     dword ptr [ebp-18h], eax
                 push    dword ptr [ebp-14h]
                 mov     eax, offset DAT_0026054c
                 push    eax
                 push    dword ptr [DAT_0026057c]
-                call    FUN_000b2c2c
+                call    crt_read
                 add     esp, 0ch
                 mov     eax, dword ptr [DAT_00260570]
                 mov     dword ptr [ebp-4], eax
@@ -3086,13 +3086,13 @@ Lc60cf:         mov     dword ptr [ebp-0ch], 1
                 push    eax
                 push    dword ptr [DAT_0026062c]
                 push    dword ptr [DAT_0026057c]
-                call    FUN_000df0e2
+                call    crt_dos_read
                 add     esp, 14h
                 jmp     short Lc610f
 Lc60fc:         push    1
                 push    dword ptr [ebp-4]
                 push    dword ptr [DAT_0026057c]
-                call    FUN_000b2d5f
+                call    crt_lseek
                 add     esp, 0ch
 Lc610f:         inc     dword ptr [ebp-8]
                 jmp     Lc6070
@@ -3129,8 +3129,8 @@ Lc6176:         mov     eax, dword ptr [ebp-20h]
                 pop     ebx
                 ret
 
-;; sos_c6180  (DOS VA 0xc6180, 607 bytes)
-sos_c6180:      push    ebx
+;; sosDIGIDetectFindFirst  (DOS VA 0xc6180, 607 bytes)
+sosDIGIDetectFindFirst:      push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -3152,13 +3152,13 @@ Lc61c1:         mov     dword ptr [ebp-0ch], 0
                 push    0
                 push    0
                 push    dword ptr [DAT_0026057c]
-                call    FUN_000b2d5f
+                call    crt_lseek
                 add     esp, 0ch
                 push    2ch
                 mov     eax, offset DAT_002605f4
                 push    eax
                 push    dword ptr [DAT_0026057c]
-                call    FUN_000b2c2c
+                call    crt_read
                 add     esp, 0ch
 Lc6201:         mov     eax, dword ptr [DAT_00187810]
                 cmp     eax, dword ptr [DAT_00260614]
@@ -3169,14 +3169,14 @@ Lc6214:         jmp     Lc63ce
 Lc6219:         push    1
                 push    0
                 push    dword ptr [DAT_0026057c]
-                call    FUN_000b2d5f
+                call    crt_lseek
                 add     esp, 0ch
                 mov     dword ptr [ebp-1ch], eax
                 push    dword ptr [ebp-14h]
                 lea     eax, [ebp-58h]
                 push    eax
                 push    dword ptr [DAT_0026057c]
-                call    FUN_000b2c2c
+                call    crt_read
                 add     esp, 0ch
                 mov     eax, dword ptr [ebp-34h]
                 mov     dword ptr [ebp-4], eax
@@ -3192,7 +3192,7 @@ Lc6219:         push    1
                 push    edx
                 push    dword ptr [DAT_0026062c]
                 push    dword ptr [DAT_0026057c]
-                call    FUN_000df0e2
+                call    crt_dos_read
                 add     esp, 14h
                 db      8ch,0d8h   ; mov eax, ds
                 mov     edx, offset DAT_00260584
@@ -3219,7 +3219,7 @@ Lc6219:         push    1
                 mov     ax, word ptr [DAT_0026062a]
                 push    eax
                 push    dword ptr [DAT_00260626]
-                call    sos_c49e1
+                call    sosDetDRVEnvStringInit
                 add     esp, 10h
                 mov     dword ptr [ebp-24h], 0
 Lc62ea:         push    dword ptr [ebp-24h]
@@ -3231,7 +3231,7 @@ Lc62ea:         push    dword ptr [ebp-24h]
                 call    _sosDetDRVGetEnvString
                 add     esp, 4
                 push    eax
-                call    FUN_000b1739
+                call    crt_getenv
                 add     esp, 4
                 mov     dword ptr [ebp-18h], eax
                 push    dword ptr [ebp-18h]
@@ -3282,7 +3282,7 @@ Lc63ae:         jmp     short Lc63c3
 Lc63b0:         push    1
                 push    dword ptr [ebp-4]
                 push    dword ptr [DAT_0026057c]
-                call    FUN_000b2d5f
+                call    crt_lseek
                 add     esp, 0ch
 Lc63c3:         inc     dword ptr [DAT_00187810]
                 jmp     Lc6201
@@ -3295,8 +3295,8 @@ Lc63d5:         mov     eax, dword ptr [ebp-28h]
                 pop     ebx
                 ret
 
-;; sos_c63df  (DOS VA 0xc63df, 557 bytes)
-sos_c63df:      push    ebx
+;; sosDIGIDetectFindNext  (DOS VA 0xc63df, 557 bytes)
+sosDIGIDetectFindNext:      push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -3323,14 +3323,14 @@ Lc6441:         jmp     Lc65fb
 Lc6446:         push    1
                 push    0
                 push    dword ptr [DAT_0026057c]
-                call    FUN_000b2d5f
+                call    crt_lseek
                 add     esp, 0ch
                 mov     dword ptr [ebp-1ch], eax
                 push    dword ptr [ebp-14h]
                 lea     eax, [ebp-58h]
                 push    eax
                 push    dword ptr [DAT_0026057c]
-                call    FUN_000b2c2c
+                call    crt_read
                 add     esp, 0ch
                 mov     eax, dword ptr [ebp-34h]
                 mov     dword ptr [ebp-4], eax
@@ -3346,7 +3346,7 @@ Lc6446:         push    1
                 push    edx
                 push    dword ptr [DAT_0026062c]
                 push    dword ptr [DAT_0026057c]
-                call    FUN_000df0e2
+                call    crt_dos_read
                 add     esp, 14h
                 db      8ch,0d8h   ; mov eax, ds
                 mov     edx, offset DAT_00260584
@@ -3373,7 +3373,7 @@ Lc6446:         push    1
                 mov     ax, word ptr [DAT_0026062a]
                 push    eax
                 push    dword ptr [DAT_00260626]
-                call    sos_c49e1
+                call    sosDetDRVEnvStringInit
                 add     esp, 10h
                 mov     dword ptr [ebp-24h], 0
 Lc6517:         push    dword ptr [ebp-24h]
@@ -3385,7 +3385,7 @@ Lc6517:         push    dword ptr [ebp-24h]
                 call    _sosDetDRVGetEnvString
                 add     esp, 4
                 push    eax
-                call    FUN_000b1739
+                call    crt_getenv
                 add     esp, 4
                 mov     dword ptr [ebp-18h], eax
                 push    dword ptr [ebp-18h]
@@ -3436,7 +3436,7 @@ Lc65db:         jmp     short Lc65f0
 Lc65dd:         push    1
                 push    dword ptr [ebp-4]
                 push    dword ptr [DAT_0026057c]
-                call    FUN_000b2d5f
+                call    crt_lseek
                 add     esp, 0ch
 Lc65f0:         inc     dword ptr [DAT_00187810]
                 jmp     Lc642e
@@ -3466,7 +3466,7 @@ sosDIGIDetectGetSettings: push    ebx
 Lc6638:         push    0
                 push    dword ptr [DAT_00260580]
                 push    dword ptr [DAT_0026057c]
-                call    FUN_000b2d5f
+                call    crt_lseek
                 add     esp, 0ch
                 mov     dword ptr [ebp-1ch], 0
 Lc6655:         lgs     eax, dword ptr [DAT_00260620]
@@ -3619,8 +3619,8 @@ Lc6855:         mov     eax, dword ptr [ebp-20h]
                 pop     ebx
                 ret
 
-;; FUN_000c685f  (DOS VA 0xc685f, 17 bytes)
-FUN_000c685f:   push    ebx
+;; sosDIGIDetec_End  (DOS VA 0xc685f, 17 bytes)
+sosDIGIDetec_End:   push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -3632,12 +3632,12 @@ FUN_000c685f:   push    ebx
                 pop     ebx
                 ret
 
-;; FUN_000c6870  (DOS VA 0xc6870, 1 bytes)
-FUN_000c6870:   ret
+;; sosDIGITimer_Start  (DOS VA 0xc6870, 1 bytes)
+sosDIGITimer_Start:   ret
 
-;; FUN_000c6871  (DOS VA 0xc6871, 114 bytes)
-FUN_000c6871:   push    ds
-                call    FUN_000b2820
+;; _sosTIMERDRVInterrupt  (DOS VA 0xc6871, 114 bytes)
+_sosTIMERDRVInterrupt:   push    ds
+                call    fvf_restore_ds
                 cmp     word ptr [DAT_0018883e], 1
                 pop     ds
                 je      short Lc68dc
@@ -3654,7 +3654,7 @@ FUN_000c6871:   push    ds
                 mov     dx, 20h
                 mov     al, 20h
                 out     dx, al
-                call    FUN_000b2820
+                call    fvf_restore_ds
                 push    ds
                 pop     es
                 mov     word ptr [DAT_0018883e], 1
@@ -3772,7 +3772,7 @@ _sosTIMERDRVInit: push    ebp
                 mov     word ptr [DAT_0018781c], cx
                 mov     ax, 205h
                 mov     bl, 8
-                mov     edx, offset FUN_000c6871
+                mov     edx, offset _sosTIMERDRVInterrupt
                 mov     cx, cs
                 int     31h
                 jmp     short Lc69db
@@ -3787,7 +3787,7 @@ Lc69b4:         mov     ax, 3508h
                 xor_r16 ax, ax
                 db      8eh,0c0h   ; mov es, eax
                 mov     ax, 2508h
-                mov     edx, offset FUN_000c6871
+                mov     edx, offset _sosTIMERDRVInterrupt
                 push    cs
                 pop     ds
                 int     21h
@@ -3934,8 +3934,8 @@ Lc6ac9:         pop     es
                 pop     ebp
                 ret
 
-;; FUN_000c6ad4  (DOS VA 0xc6ad4, 66 bytes)
-FUN_000c6ad4:   cmp     dword ptr [DAT_00188840], 0
+;; _sosTIMERDRVRestoreStack  (DOS VA 0xc6ad4, 66 bytes)
+_sosTIMERDRVRestoreStack:   cmp     dword ptr [DAT_00188840], 0
                 je      short Lc6b15
                 nop
                 nop
@@ -3963,8 +3963,8 @@ FUN_000c6ad4:   cmp     dword ptr [DAT_00188840], 0
                 retf
 Lc6b15:         ret
 
-;; FUN_000c6b16  (DOS VA 0xc6b16, 1 bytes)
-FUN_000c6b16:   ret
+;; sosDIGITimer_End  (DOS VA 0xc6b16, 1 bytes)
+sosDIGITimer_End:   ret
 _TEXT           ENDS
 _DATA           SEGMENT DWORD PUBLIC USE32 'DATA'
 _DATA           ENDS

@@ -5,9 +5,9 @@
 #define NOPROTO_sprite_free_names
 #define NOPROTO_sprite_free_sounds
 #define NOPROTO_dbgmenu_tools_start_frame_grabs
-#define NOPROTO_sprite_2767d
-#define NOPROTO_sprite_2768e
-#define NOPROTO_sprite_2769f
+#define NOPROTO_sprite_debug_stub_a
+#define NOPROTO_sprite_debug_stub_b
+#define NOPROTO_screen_update_frame
 #define NOPROTO_sprite_load_names
 #define NOPROTO_sprite_draw
 #define NOPROTO_newwins_add_item
@@ -17,9 +17,9 @@
 #define NOPROTO_sound_is_playing
 #define NOPROTO_sounds_play_sprite_sound
 #define NOPROTO_sound_name
-#define NOPROTO_awaycurs_3fa61
+#define NOPROTO_awaycurs_depth_scale_at
 #define NOPROTO_cpputils_set_palette
-#define NOPROTO_sprite_276b5
+#define NOPROTO_sprite_debug_stub_c
 
 #include "platform.h"
 #include "types.h"
@@ -43,7 +43,7 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 int crt_rand(...);
-int runtime_b2860(...);
+int crt_strcmp(...);
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] Was Ghidra DAT_00105340 (DOS 0x105340). */
 #define g_screen_width (DAT_00105340)
@@ -57,11 +57,11 @@ int runtime_b2860(...);
 void sprite_free_names(void);
 void sprite_free_sounds(void);
 void dbgmenu_tools_start_frame_grabs(void);
-void sprite_2767d(void);
-void sprite_2768e(void);
-void sprite_2769f(void);
+void sprite_debug_stub_a(void);
+void sprite_debug_stub_b(void);
+void screen_update_frame(void);
 
-int runtime_b290c(...);
+int crt_strchr(...);
 void sprite_load_names(void);
 int sprite_draw(NewwinsWindow *window,WinHandler *handler);
 int newwins_add_item(void *window,WinHandler *handler);
@@ -72,7 +72,7 @@ unsigned char sound_is_playing(void *sample);
 
 void *sounds_play_sprite_sound(char *data,int length,char *name);
 char *sound_name(void *sample);
-undefined4 awaycurs_3fa61(char mode,int x,int y,int *region,byte *scale);
+undefined4 awaycurs_depth_scale_at(char mode,int x,int y,int *region,byte *scale);
 void cpputils_set_palette(void *colors,int count,int first,char fade);
 void sprite_free_path(Sprite *sprite);
 void sprite_update_object(Sprite *sprite);
@@ -102,11 +102,11 @@ void sprite_load_names(void)
   char *name;
   int i;
 
-  g_sprite_lst = (int *)resmgr_2160c("SPRITE.LST",(SCRIPT *)fvfaudio_16894());
+  g_sprite_lst = (int *)resmgr_load("SPRITE.LST",(SCRIPT *)resource_size_unused());
   name = (char *)g_sprite_lst;
   g_sprite_name_count = *g_sprite_lst;
   name += 4;
-  g_sprite_name_table = (char **)_ncalloc(g_sprite_name_count << 2,"SprName","..\\lib\\sprite.cpp",0x3d);
+  g_sprite_name_table = (char **)mem_alloc(g_sprite_name_count << 2,"SprName","..\\lib\\sprite.cpp",0x3d);
   if (g_sprite_name_table == 0) {
     sttng_fatal_error(6,"SpriteFileName",g_sprite_name_count << 2);
   }
@@ -122,7 +122,7 @@ void sprite_load_names(void)
 void sprite_free_names(void)
 {
   if (g_sprite_name_table != 0) {
-    sprite_free(g_sprite_name_table,"..\\lib\\sprite.cpp",0x4f);
+    mem_free(g_sprite_name_table,"..\\lib\\sprite.cpp",0x4f);
   }
   if (g_sprite_lst != 0) {
     resmgr_free((Menu *)g_sprite_lst);
@@ -164,7 +164,7 @@ int *sprite_init(Sprite *sprite,char *file,int saves_background)
   sprite->cache = 0;
   sprite->cached_image = 0;
   if (file != 0) {
-    sprite->file = (char *)resmgr_2160c(file,(SCRIPT *)&size);
+    sprite->file = (char *)resmgr_load(file,(SCRIPT *)&size);
     if (sprite->file == 0) {
     }
     sprite->file_end = sprite->file + size;
@@ -286,7 +286,7 @@ int *sprite_destroy(Sprite *sprite,int)
     resmgr_free((Menu *)sprite->file);
   }
   if (sprite->cache != 0) {
-    sprite_free(sprite->cache,"..\\lib\\sprite.cpp",0xf6);
+    mem_free(sprite->cache,"..\\lib\\sprite.cpp",0xf6);
   }
   sprite = (Sprite *)newwins_window_destroy(sprite,1);
   return (int *)sprite;
@@ -398,16 +398,16 @@ void sprite_grab_picture(Sprite *sprite,short *picture,WindowBackingStore **save
   if ((sprite->state & SPRITE_FIXED_IMAGE) == 0) {
     if (sprite->state & SPRITE_IS_SCALED) {
       size = sprite->image_width * sprite->image_height + 4;
-      pixels = (byte *)_ncalloc(size + 0x10,"getpic","..\\lib\\sprite.cpp",0x16a);
-      awayteam_333ad(sprite->image_width,sprite->image_height,sprite->state & SPRITE_SPEAKING ? sprite->mark_image : sprite->image,pixels);
-      awayteam_32c44(sprite->saved->left,sprite->saved->top,pixels,size,sprite->scale,0,0);
-      sprite_free(pixels,"..\\lib\\sprite.cpp",0x177);
+      pixels = (byte *)mem_alloc(size + 0x10,"getpic","..\\lib\\sprite.cpp",0x16a);
+      image_unpack(sprite->image_width,sprite->image_height,sprite->state & SPRITE_SPEAKING ? sprite->mark_image : sprite->image,pixels);
+      screen_draw_scaled(sprite->saved->left,sprite->saved->top,pixels,size,sprite->scale,0,0);
+      mem_free(pixels,"..\\lib\\sprite.cpp",0x177);
     }
     else {
-      awayteam_337df(sprite->saved->left,sprite->saved->top,sprite->saved->width,sprite->saved->height,
+      screen_draw_packed(sprite->saved->left,sprite->saved->top,sprite->saved->width,sprite->saved->height,
                      sprite->state & SPRITE_SPEAKING ? sprite->mark_image : sprite->image);
     }
-    awayteam_330b6(sprite->saved->left,sprite->saved->top,sprite->width,sprite->height,picture + 2,0);
+    screen_grab_rect(sprite->saved->left,sprite->saved->top,sprite->width,sprite->height,picture + 2,0);
   }
   screen_draw_image(sprite->saved->left,sprite->saved->top,&sprite->saved->width);
   sprite->flags |= 0xc;
@@ -468,7 +468,7 @@ void sprite_set_path(Sprite *sprite,int count,SpriteWaypoint *points,int perspec
     for (i = 0; i < count; ++i) {
       if (i != 0) {
         byte scale;
-        awaycurs_3fa61(2,path->waypoints[i].x,path->waypoints[i].y,0,&scale);
+        awaycurs_depth_scale_at(2,path->waypoints[i].x,path->waypoints[i].y,0,&scale);
         path->waypoints[i].scale = scale;
       }
       else {
@@ -505,7 +505,7 @@ char *sprite_file_name(void *,int id,unsigned kind)
   char *space;
 
   strcpy(g_sprite_path_buf,g_sprite_name_table[id]);
-  space = (char *)runtime_b290c(g_sprite_path_buf,' ');
+  space = (char *)crt_strchr(g_sprite_path_buf,' ');
   if (space != 0) {
     *space = 0;
   }
@@ -811,7 +811,7 @@ void sprite_run_script(Sprite *sprite)
       break;
     case 'SNDF':
       if (sprite->sound != 0) {
-        if (runtime_b2860(&block->data[2],sound_name(sprite->sound)) != 0) {
+        if (crt_strcmp(&block->data[2],sound_name(sprite->sound)) != 0) {
           sound_free_sample(sprite->sound);
           sprite->sound = 0;
         }
@@ -822,7 +822,7 @@ void sprite_run_script(Sprite *sprite)
         }
         else {
           sound_stop(sprite->sound);
-          sound_play(sprite->sound,adminmnu_get_dat_102ac4());
+          sound_play(sprite->sound,sound_get_volume());
         }
       }
       else {
@@ -835,7 +835,7 @@ void sprite_run_script(Sprite *sprite)
       break;
     case 'PLAY':
       if (sprite->sound != 0) {
-        sound_play(sprite->sound,adminmnu_get_dat_102ac4());
+        sound_play(sprite->sound,sound_get_volume());
       }
       cursor += length;
       break;
@@ -940,7 +940,7 @@ void sprite_cache_image(Sprite *sprite,byte *image,int always)
   if (image != sprite->cached_image) {
     if (*type != 0xd) if (always == 0) {
       if (sprite->cache != 0) {
-        sprite_free(sprite->cache,"..\\lib\\sprite.cpp",0x3da);
+        mem_free(sprite->cache,"..\\lib\\sprite.cpp",0x3da);
       }
       sprite->cache = 0;
       sprite->cached_image = 0;
@@ -952,22 +952,22 @@ void sprite_cache_image(Sprite *sprite,byte *image,int always)
       if (cache == 0 || cache->capacity < size) {
         if (size > 0x10000) if (always == 0) {
           if (cache != 0) {
-            sprite_free(cache,"..\\lib\\sprite.cpp",0x3e9);
+            mem_free(cache,"..\\lib\\sprite.cpp",0x3e9);
             sprite->cache = 0;
             sprite->cached_image = 0;
           }
           return;
         }
         if (cache != 0) {
-          sprite_free(cache,"..\\lib\\sprite.cpp",0x3f1);
+          mem_free(cache,"..\\lib\\sprite.cpp",0x3f1);
         }
-        sprite->cache = (SpriteCache *)_ncalloc(size + 0x10,"cache","..\\lib\\sprite.cpp",0x3f3);
+        sprite->cache = (SpriteCache *)mem_alloc(size + 0x10,"cache","..\\lib\\sprite.cpp",0x3f3);
         cache = sprite->cache;
         cache->capacity = size;
       }
       cache->width = sprite->image_width;
       cache->height = sprite->image_height;
-      awayteam_333ad(sprite->image_width,sprite->image_height,image,&cache->width);
+      image_unpack(sprite->image_width,sprite->image_height,image,&cache->width);
       sprite->cache = cache;
       sprite->cached_image = image;
     }
@@ -1014,7 +1014,7 @@ int sprite_draw(NewwinsWindow *,WinHandler *handler)
           size = sprite->image_width * sprite->image_height + 4;
           if (size > 8) {
             sprite_cache_image(sprite,sprite->state & SPRITE_SPEAKING ? sprite->mark_image : sprite->image,1);
-            awayteam_32c44(left,top,&sprite->cache->width,size,sprite->scale,0,0);
+            screen_draw_scaled(left,top,&sprite->cache->width,size,sprite->scale,0,0);
           }
         }
         else {
@@ -1023,7 +1023,7 @@ int sprite_draw(NewwinsWindow *,WinHandler *handler)
             screen_draw_transparent(left,top,&sprite->cache->width);
           }
           else {
-            awayteam_337df(left,top,width,height,sprite->state & SPRITE_SPEAKING ? sprite->mark_image : sprite->image);
+            screen_draw_packed(left,top,width,height,sprite->state & SPRITE_SPEAKING ? sprite->mark_image : sprite->image);
           }
         }
       }
@@ -1031,17 +1031,17 @@ int sprite_draw(NewwinsWindow *,WinHandler *handler)
         byte *pixels;
         if (sprite->state & SPRITE_IS_SCALED) {
           size = sprite->image_width * sprite->image_height + 4;
-          pixels = (byte *)_ncalloc(size + 0x10,"sprt","..\\lib\\sprite.cpp",0x445);
-          awayteam_333ad(sprite->speech_width,sprite->speech_height,sprite->image,pixels);
+          pixels = (byte *)mem_alloc(size + 0x10,"sprt","..\\lib\\sprite.cpp",0x445);
+          image_unpack(sprite->speech_width,sprite->speech_height,sprite->image,pixels);
           int speech_width = SPRITE_SCALE(sprite, sprite->speech_width);
           int speech_height = SPRITE_SCALE(sprite, sprite->speech_height);
           if (speech_width > 2 && speech_height > 2) {
-            awayteam_32c44(sprite->speech_x - speech_width / 2,sprite->speech_y - speech_height,pixels,size,sprite->scale,0,0);
+            screen_draw_scaled(sprite->speech_x - speech_width / 2,sprite->speech_y - speech_height,pixels,size,sprite->scale,0,0);
           }
-          sprite_free(pixels,"..\\lib\\sprite.cpp",0x456);
+          mem_free(pixels,"..\\lib\\sprite.cpp",0x456);
         }
         else {
-          awayteam_337df(sprite->speech_x - sprite->speech_width / 2,sprite->speech_y - sprite->speech_height,sprite->speech_width,
+          screen_draw_packed(sprite->speech_x - sprite->speech_width / 2,sprite->speech_y - sprite->speech_height,sprite->speech_width,
                          sprite->speech_height,sprite->image);
         }
         sprite->state &= ~SPRITE_SPEECH_ONLY;
@@ -1236,7 +1236,7 @@ void sprite_update_all(void * /* table */, int mode)
           }
           if (sprite->saved != 0) {
             newwins_mark_overlapped(sprite, 2, &sprite->left, 0);
-            awayteam_update_span_bounds (sprite->inner_left,sprite->inner_top, sprite->inner_right,sprite->inner_bottom);
+            screen_mark_dirty (sprite->inner_left,sprite->inner_top, sprite->inner_right,sprite->inner_bottom);
           }
           if (0 < path->next_waypoint) {
             sprite->region = (int)path->waypoints[path->next_waypoint - 1].region;
@@ -1330,16 +1330,16 @@ void sprite_shift_clock(void *,int amount)
   }
 }
 
-/** @brief (not yet identified)
+/** @brief Runs the window events until the sprite's animation is finished.
  *  @note DOS VA 0x27589, 56 bytes. */
-void sprite_27589(undefined4 param_1,undefined4 param_2)
+void sprite_wait_animation(undefined4 param_1,undefined4 param_2)
 
 {
   
   while( true ) {
-    if ((sttng_142c8(param_2) & 4) != 0) break;
+    if ((sprite_get_flags(param_2) & 4) != 0) break;
     newwins_run_window_events(&g_main_window,9);
-    sprite_2769f();
+    screen_update_frame();
   }
   return;
 }
@@ -1378,35 +1378,35 @@ void dbgmenu_tools_start_frame_grabs(void)
   return;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Does nothing in this build.
  *  @note DOS VA 0x2767d, 17 bytes. */
-void sprite_2767d(void)
+void sprite_debug_stub_a(void)
 
 {
   return;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Does nothing in this build.
  *  @note DOS VA 0x2768e, 17 bytes. */
-void sprite_2768e(void)
+void sprite_debug_stub_b(void)
 
 {
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Copies the changed parts of the screen to the display.
  *  @note Mac TrekGame.ppc: 0x1876f4.
  *  @note DOS VA 0x2769f, 22 bytes. */
-void sprite_2769f(void)
+void screen_update_frame(void)
 
 {
-  awayteam_343ee();
+  display_update();
   return;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Does nothing with its argument in this build.
  *  @note DOS VA 0x276b5, 21 bytes. */
-void sprite_276b5(int value)
+void sprite_debug_stub_c(int value)
 {
   if (value == 0) {
   }

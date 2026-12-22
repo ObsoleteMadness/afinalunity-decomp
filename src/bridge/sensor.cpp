@@ -15,20 +15,20 @@
 #include "trace.h"
 
 extern "C" {
-void *_ncalloc(unsigned n, const char *tag, const char *file, int line);
-unsigned runtime_b1123(void *ptr, unsigned size, unsigned count, FILE *f);   /* fwrite */
-unsigned runtime_b0dcd(void *ptr, unsigned size, unsigned count, FILE *f);   /* fread */
-unsigned runtime_b560f(FILE *f);                                             /* fgetc */
+void *mem_alloc(unsigned n, const char *tag, const char *file, int line);
+unsigned crt_fwrite(void *ptr, unsigned size, unsigned count, FILE *f);   /* fwrite */
+unsigned crt_fread(void *ptr, unsigned size, unsigned count, FILE *f);   /* fread */
+unsigned crt_fgetc(FILE *f);                                             /* fgetc */
 }
 undefined4 config_error_exit_code(void);
 void  sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
-void  sensor_5846c(...);            /* copies a 0x30-byte state record */
-void sprite_free(void *data, const char *file, int line);
+void  encountr_copy_description(...);            /* copies a 0x30-byte state record */
+void mem_free(void *data, const char *file, int line);
 
 /** @brief Frees a single travel-history entry block. */
 static void free_travel_entry(void *data)
 {
-    sprite_free(data, "..\\bridge\\sensor.cpp", __LINE__);
+    mem_free(data, "..\\bridge\\sensor.cpp", __LINE__);
 }
 
 extern void *g_travel_history;     /**< 0x2109b8: list of TravelEntry */
@@ -73,7 +73,7 @@ void sensor_add_entry(char *name, char *text, int mode, int state, short *coords
   if (mode == 1) {
     size += 0xe;
   }
-  e = (TravelEntry *)_ncalloc(size + 0x28, "sensor", "..\\bridge\\sensor.cpp", 0x2e);
+  e = (TravelEntry *)mem_alloc(size + 0x28, "sensor", "..\\bridge\\sensor.cpp", 0x2e);
   if (e == 0) {
     trace("%s\n", "No mem");
     trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\bridge\\sensor.cpp", 0x2f);
@@ -83,7 +83,7 @@ void sensor_add_entry(char *name, char *text, int mode, int state, short *coords
     hdr = (char *)e + 8;
     copy = (char *)e + 0x28;
     e->name = copy + 0x30;
-    sensor_5846c(copy, state);
+    encountr_copy_description(copy, state);
     *(char **)(hdr + 0x10) = copy;
     *(short *)(hdr + 2) = 0x10;
   } else {
@@ -148,8 +148,8 @@ undefined4 saveio_travel_history(FILE *f, int size)
           len += strlen(e->text) + 1;
         }
         total = len + hdrSize;
-        if (runtime_b1123(&total, 4, 1, f) != 1) break;
-        if (runtime_b1123(e, hdrSize, 1, f) != 1) break;
+        if (crt_fwrite(&total, 4, 1, f) != 1) break;
+        if (crt_fwrite(e, hdrSize, 1, f) != 1) break;
         if (fputs(e->name, f) == -1) break;
         if (fputc(0, f) == -1) break;
         if (e->text != 0) {
@@ -164,14 +164,14 @@ undefined4 saveio_travel_history(FILE *f, int size)
   } else {
     lists_free(g_travel_history, free_travel_entry);
     g_travel_history = 0;
-    if (runtime_b560f(f) == 0) {
+    if (crt_fgetc(f) == 0) {
       size--;
       while (size > 0) {
-        if (runtime_b0dcd(&len, 4, 1, f) != 1) break;
+        if (crt_fread(&len, 4, 1, f) != 1) break;
         size -= 4;
-        e = (TravelEntry *)_ncalloc(len, "sens. rec", "..\\bridge\\sensor.cpp", 0xa2);
+        e = (TravelEntry *)mem_alloc(len, "sens. rec", "..\\bridge\\sensor.cpp", 0xa2);
         if (e == 0) break;
-        if (runtime_b0dcd(e, len, 1, f) != 1) break;
+        if (crt_fread(e, len, 1, f) != 1) break;
         size -= len;
         if (e->kind == (short)0x10) {
           char *copy = (char *)e + 0x28;

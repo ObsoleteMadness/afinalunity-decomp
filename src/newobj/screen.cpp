@@ -19,9 +19,9 @@
 
 undefined4 config_error_exit_code();
 void sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
-void sprite_free(void *data);
+void mem_free(void *data);
 void *sprite_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
-void *resmgr_2160c(char *name, int *length);                                        /**< DOS 0x2160c loads a resource file */
+void *resmgr_load(char *name, int *length);                                        /**< DOS 0x2160c loads a resource file */
 void resmgr_free(void *data);                                                       /**< DOS 0x21655 */
 void *loader_load_phaser_map(int world);                                            /**< DOS 0xa0a45 */
 
@@ -56,14 +56,14 @@ void sounds_enable_ambient(char unknown);
 void sounds_set_master_volume(int volume);
 void newwins_discard_backgrounds(void *window);
 void regions_cannot_load_screen(int world, int screen);    /**< DOS 0x3fbb7 */
-void awayteam_update_span_bounds(int left, int top, int right, int bottom);
-void awaycurs_bad_timer_val(int advice, int timer);        /**< DOS 0x3ccc4 */
+void screen_mark_dirty(int left, int top, int right, int bottom);
+void awaycurs_set_hint_timer(int advice, int timer);        /**< DOS 0x3ccc4 */
 char diff_find_startup(int screen);                        /**< DOS 0xad823 */
 int diff_find_screen(int object_id);                       /**< DOS 0xad7e4 the screen a diff moved the object to; -1 = none */
 int diff_add_object_to_screen(int screen, int world);      /**< DOS 0xad1e7 the next object a diff moved to the screen; -1 = none */
 Object *object_load(int id);                               /**< DOS 0xa7a3b */
 void result_move_object(Object *object, int stand);        /**< DOS 0xa52f8 */
-void awaycurs_3fa61(char mode, int x, int y, dword *region, short *out);
+void awaycurs_depth_scale_at(char mode, int x, int y, dword *region, short *out);
 void newwins_sprite_show(void *sprite);
 void sprite_set_scale(void *sprite, int region);
 void sprite_place(void *sprite, int x, int y, int region);
@@ -72,8 +72,8 @@ void adminmnu_set_layer(void *sprite, int depth);
 void sprite_free_path(void *sprite);
 void sprite_set_animation(void *sprite, int anim);
 int sprite_get_animation(void *sprite);
-void bridge_62b9c(void *sprite, Object *object);
-void awaycurs_entrance_slot(int screen, int entrance, int slot, int *x, int *y);   /**< DOS 0x3f7b5 */
+void bridge_sprite_set_object(void *sprite, Object *object);
+void awaycurs_entrance_position(int screen, int entrance, int slot, int *x, int *y);   /**< DOS 0x3f7b5 */
 void object_record_diffs(Object *object);                  /**< DOS 0xabe6a */
 unsigned object_perform_action(Object *object, char action, int who, int other, int x, int y);   /**< DOS 0xa92ee */
 extern signed char g_step_directions[3];                   /**< DOS 0x1683c8 -1, 0, 1 [inf] */
@@ -141,7 +141,7 @@ char load_world(int world, char reload)
     }
     if (g_vmstate->world != world || g_world_screens == 0 || reload) {
         if (g_world_screens != 0) {
-            lists_free(g_world_screens, (ListRelease)sprite_free);
+            lists_free(g_world_screens, (ListRelease)mem_free);
         }
         g_world_screens = screen_load_world_tables(world);
         if (g_world_screens == 0) {
@@ -181,7 +181,7 @@ WorldScreenNode *screen_load_world_tables(int world)
     list = 0;
     if (world < 10 && world != 0) {
         sprintf(filename, "sl%03d.scr", world);
-        if ((g_vmstate->screens = (short *)resmgr_2160c(filename, &length)) == 0) {
+        if ((g_vmstate->screens = (short *)resmgr_load(filename, &length)) == 0) {
             screen_fatal("Can't open screen entrance file", 0xd0);
         }
         table = g_vmstate->screens;
@@ -190,17 +190,17 @@ WorldScreenNode *screen_load_world_tables(int world)
             ((ScreenEntrance *)(table + 1))[i].offset = (int)table + *offset;
         }
         sprintf(filename, "w%03da000.dat", world);
-        if ((g_vmstate->advice = resmgr_2160c(filename, &g_vmstate->adviceLength)) == 0) {
+        if ((g_vmstate->advice = resmgr_load(filename, &g_vmstate->adviceLength)) == 0) {
             screen_fatal("Can't open advice file", 0xdc);
         }
     }
     sprintf(filename, "w_%02xstrt.bst", world);
-    startups = (char *)resmgr_2160c(filename, &length);
+    startups = (char *)resmgr_load(filename, &length);
     if (startups == 0) {
         screen_fatal("Can't open screen startup file", 0xe3);
     }
     sprintf(filename, "w_%02xscrn.bst", world);
-    screens = (char *)resmgr_2160c(filename, &length);
+    screens = (char *)resmgr_load(filename, &length);
     if (screens != 0) {
         screen = screens;
         screens_end = screen + length;
@@ -210,7 +210,7 @@ WorldScreenNode *screen_load_world_tables(int world)
             id = (int *)(screen + 2);
             if (*id != -1) {
                 sprintf(filename, "w%02x%02xobj.bst", world, *id);
-                objects = (char *)resmgr_2160c(filename, &length);
+                objects = (char *)resmgr_load(filename, &length);
                 if (objects != 0) {
                     int count;
                     int *object_id;
@@ -294,7 +294,7 @@ void load_screen(int screen, char reload)
         g_screen_objects = 0;
     }
     object_queue_op(0, 3);
-    lists_free(g_vmstate->textLog, (ListRelease)sprite_free);
+    lists_free(g_vmstate->textLog, (ListRelease)mem_free);
     g_vmstate->textLog = 0;
     if (g_vmstate->world == 0 || g_vmstate->world == 0x5f) {
         while (g_vmstate->lists[L_STUNNED] != 0) {
@@ -361,7 +361,7 @@ void load_screen(int screen, char reload)
         if (entrance != -1) {
             regions_cannot_load_screen(g_vmstate->world, g_vmstate->screen);
         }
-        awayteam_update_span_bounds(0, 0, g_screen_width - 1, g_screen_height - 1);
+        screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
         if (g_world_screens != 0) {
             g_screen_objects = screen_build_object_list(screen, g_world_screens);
         }
@@ -403,7 +403,7 @@ void load_screen(int screen, char reload)
                 }
             }
             if (g_screen_objects->startup.argument_1c != -1) {
-                awaycurs_bad_timer_val(g_screen_objects->startup.argument_1c, g_screen_objects->startup.argument_1e);
+                awaycurs_set_hint_timer(g_screen_objects->startup.argument_1c, g_screen_objects->startup.argument_1e);
             }
         }
     }
@@ -456,7 +456,7 @@ WorldScreen *screen_build_object_list(int screen, WorldScreenNode *screens)
                     int region;
 
                     newwins_sprite_show(object->sprite);
-                    awaycurs_3fa61(2, object->x, object->y, &object->region, (short *)&region);
+                    awaycurs_depth_scale_at(2, object->x, object->y, &object->region, (short *)&region);
                     sprite_set_scale(object->sprite, region);
                     if (object->x != -1 && object->y != -1) {
                         sprite_place(object->sprite, object->x, object->y, object->region);
@@ -539,7 +539,7 @@ void screen_place_away_team(void *team, char keep, char place, int position)
                 int x;
                 int y;
 
-                awaycurs_entrance_slot(g_vmstate->screen, g_vmstate->f_28 & 0xf, slot % 4, &x, &y);
+                awaycurs_entrance_position(g_vmstate->screen, g_vmstate->f_28 & 0xf, slot % 4, &x, &y);
                 member->x = x;
                 member->y = y;
                 if (member->id > 0x10) {
@@ -556,7 +556,7 @@ void screen_place_away_team(void *team, char keep, char place, int position)
                         sprite_place(member->sprite, member->x, member->y, member->region);
                     }
                     if (!IS_CLEAR(member->flags.packed, 0x40)) {
-                        awaycurs_3fa61(2, member->x, member->y, &member->region, (short *)&region);
+                        awaycurs_depth_scale_at(2, member->x, member->y, &member->region, (short *)&region);
                     }
                     sprite_set_scale(member->sprite, region);
                 }
@@ -565,7 +565,7 @@ void screen_place_away_team(void *team, char keep, char place, int position)
                 int region;
 
                 sprite_free_path(member->sprite);
-                awaycurs_3fa61(2, member->x, member->y, &member->region, (short *)&region);
+                awaycurs_depth_scale_at(2, member->x, member->y, &member->region, (short *)&region);
                 sprite_set_scale(member->sprite, region);
                 if (member->x != -1 && member->y != -1) {
                     sprite_place(member->sprite, member->x, member->y, member->region);
@@ -604,7 +604,7 @@ void screen_place_away_team(void *team, char keep, char place, int position)
                     sprite_set_animation(member->sprite, 0x4e);
                 }
                 adminmnu_set_layer(member->sprite, -member->y);
-                bridge_62b9c(member->sprite, member);
+                bridge_sprite_set_object(member->sprite, member);
                 member->spriteKind = 1;
                 newwins_sprite_show(member->sprite);
                 slot++;

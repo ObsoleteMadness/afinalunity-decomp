@@ -38,20 +38,20 @@ struct ShipShieldFlag { char pad[0x710]; char active; };
 #define B(p, off) (*(unsigned char *)((char *)(p) + (off)))
 
 int   crt_rand(void);
-int  *texture_890c0(int *a, const char *name);
-void  texture_8927c(int object, int texture, const char *name);
-int   texture_89302(int texture);
-void  texture_8941b(int texture);
+int  *texture_anim_create(int *a, const char *name);
+void  texture_bind_animation(int object, int texture, const char *name);
+int   texture_anim_step(int texture);
+void  texture_anim_free(int texture);
 struct Vec3i { int x, y, z; };
-void  texture_8c4b1(unsigned *out, Vec3i pos, int x, int y, int z);
+void  texture_angles_to_point(unsigned *out, Vec3i pos, int x, int y, int z);
 void  units_control_audio(const char *name, int a, int b, unsigned char c, int d);
-int   shiploop_13b74(void);
-void  camera_8f45c(int ship, int a, unsigned flags);
-void  awayteam_33bda(void *p, int a, int b);
-void  runtime_bb658(int obj, void *pos);
-void  runtime_bb69c(int obj, unsigned a, unsigned b, unsigned c);
-void  runtime_bb504(int obj);
-void  runtime_b8190(float *out, float a, unsigned b, unsigned c);
+int   shiploop_get_dat_102ac4(void);
+void  camera_request(int ship, int a, unsigned flags);
+void  palette_write(void *p, int a, int b);
+void  vec_to_renderer(int obj, void *pos);
+void  object_set_angles(int obj, unsigned a, unsigned b, unsigned c);
+void  object_draw(int obj);
+void  vec_from_angles(float *out, float a, unsigned b, unsigned c);
 extern unsigned char DAT_0020f6e8, DAT_0020f6e9, DAT_0020f6ea, DAT_0020f8ec, DAT_0020f8ed, DAT_0020f8ee;
 extern int DAT_00167744;
 
@@ -68,13 +68,13 @@ void shields_start(int ship, int pos, int side)
     F(I(ship, 0x70c), 8) = F(ship, 0x130);
     F(I(ship, 0x70c), 0xc) = F(ship, 0x134);
     if (0 < I(I(sys, 0x20) + side * 0x9c, 0x30)) {
-      I(I(ship, 0x70c), 0x30) = (int)texture_890c0((int *)I(I(ship, 0x70c), 0x2c), "SHIELD");
+      I(I(ship, 0x70c), 0x30) = (int)texture_anim_create((int *)I(I(ship, 0x70c), 0x2c), "SHIELD");
       if (I(I(ship, 0x70c), 0x30) == 0) {
         trace("ERROR: %s\nFILE: %s\nLINE: %d\n", "Could not create shield texture\n", "..\\space\\shields.cpp", 0x92);
       } else {
-        units_control_audio("SHELDHT2.MAC", 2, 8, 1, shiploop_13b74());
-        camera_8f45c(ship, 3, I(ship, 200) | 0x8000);
-        texture_8927c(I(I(ship, 0x70c), 0xb0), I(I(ship, 0x70c), 0x30), "SHIELD.LBM");
+        units_control_audio("SHELDHT2.MAC", 2, 8, 1, shiploop_get_dat_102ac4());
+        camera_request(ship, 3, I(ship, 200) | 0x8000);
+        texture_bind_animation(I(I(ship, 0x70c), 0xb0), I(I(ship, 0x70c), 0x30), "SHIELD.LBM");
         if ((I(ship, 0x15) >> 0x18) == 2) if (crt_rand() < 0x4000) {
           g_palette = 0x20;
           g_palette_c0_g = 0x10;
@@ -82,8 +82,8 @@ void shields_start(int ship, int pos, int side)
           g_palette_c172_r = 0;
           g_palette_c172_g = 0;
           g_palette_c172_b = 0;
-          awayteam_33bda(&g_palette, 1, 0);
-          awayteam_33bda(&g_palette, 1, 0xac);
+          palette_write(&g_palette, 1, 0);
+          palette_write(&g_palette, 1, 0xac);
         }
         I(I(I(ship, 0x70c), 0x2c), 0x10) = 0;
         I(I(ship, 0x70c), 0x1c) = pos;
@@ -105,24 +105,24 @@ void shields_update(int ship)
   q.x = *(int *)I(I(ship, 0x70c), 0x1c);
   q.y = I(I(I(ship, 0x70c), 0x1c), 4);
   q.z = I(I(I(ship, 0x70c), 0x1c), 8);
-  texture_8c4b1(abc, q, I(ship, 300), I(ship, 0x130), I(ship, 0x134));
+  texture_angles_to_point(abc, q, I(ship, 300), I(ship, 0x130), I(ship, 0x134));
   abc[2] = abc[2] & 0x3fff;
   abc[1] = abc[1] & 0x3fff;
   abc[0] = abc[0] & 0x3fff;
-  runtime_bb658(I(I(ship, 0x70c), 0xb0), (char *)ship + 300);
-  runtime_bb69c(I(I(ship, 0x70c), 0xb0), abc[0], abc[1], abc[2]);
+  vec_to_renderer(I(I(ship, 0x70c), 0xb0), (char *)ship + 300);
+  object_set_angles(I(I(ship, 0x70c), 0xb0), abc[0], abc[1], abc[2]);
   dummy = I(I(I(ship, 0xc4), 0x18), 8) + 0x10;
-  runtime_b8190(v, *(float *)((char *)ship + 0x2c), abc[0], abc[1]);
+  vec_from_angles(v, *(float *)((char *)ship + 0x2c), abc[0], abc[1]);
   *(float *)((char *)I(ship, 0x70c) + 4) = v[0] + *(float *)((char *)ship + 300);
   *(float *)((char *)I(ship, 0x70c) + 8) = v[1] + *(float *)((char *)ship + 0x130);
   *(float *)((char *)I(ship, 0x70c) + 0xc) = v[2] + *(float *)((char *)ship + 0x134);
-  runtime_bb658(I(I(ship, 0x70c), 0xb0), (char *)I(ship, 0x70c) + 4);
-  if (texture_89302(I(I(ship, 0x70c), 0x30)) == 0) {
-    texture_8941b(I(I(ship, 0x70c), 0x30));
+  vec_to_renderer(I(I(ship, 0x70c), 0xb0), (char *)I(ship, 0x70c) + 4);
+  if (texture_anim_step(I(I(ship, 0x70c), 0x30)) == 0) {
+    texture_anim_free(I(I(ship, 0x70c), 0x30));
     I(I(ship, 0x70c), 0x30) = 0;
     B(ship, 0x710) = 0;
   } else if (g_shield_mode == 7) {
-    runtime_bb504(I(I(ship, 0x70c), 0xb0));
+    object_draw(I(I(ship, 0x70c), 0xb0));
   }
   return;
 }

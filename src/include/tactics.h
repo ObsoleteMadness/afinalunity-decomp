@@ -35,7 +35,7 @@ bool tactics_point_near_ship(float *point);       /**< DOS 0x7ef26 */
 void tactics_run_when_list(int script);          /**< DOS 0x7d9b2 */
 void tactics_run_when(int script);               /**< DOS 0x7dd74 */
 void tactics_step(int script);                   /**< DOS 0x7d59e */
-void tactics_tactic_switch(int script);          /**< DOS 0x7f70c */
+void tactics_do_switch(int script);          /**< DOS 0x7f70c */
 class SCRIPT;
 SCRIPT *tactics_load(char *name);                /**< DOS 0x7d0c1 */
 /** A WHEN (trigger) handler: true when the condition after the entry header holds. */

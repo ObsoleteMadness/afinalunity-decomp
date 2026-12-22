@@ -10,8 +10,8 @@ void util_free(void *data);
 
 class MrgFile {
 public:
-    MrgFile(const char *name);                          /**< DOS 0x21aa9 resmgr_21aa9 */
-    ~MrgFile();                                         /**< DOS 0x21b24 resmgr_free_entry_data */
+    MrgFile(const char *name);                          /**< DOS 0x21aa9 resmgr_mrg_open */
+    ~MrgFile();                                         /**< DOS 0x21b24 resmgr_mrg_close */
     void *operator new(size_t size, const char *file, int line) { return util_alloc_zeroed(size, file, line); }
     void operator delete(void *p) { util_free(p); }
     byte data[0x10];

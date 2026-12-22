@@ -14,15 +14,15 @@
 #include "object.h"
 
 extern "C" {
-void *_ncalloc(unsigned n, const char *tag, const char *file, int line);
+void *mem_alloc(unsigned n, const char *tag, const char *file, int line);
 }
 void  resmgr_free(void *p);
 void  cpputils_show_picture(int a, int b);
-int   resmgr_2160c(int index, void *info);
-void  sprite_free(void *data, const char *file, int line);
+int   resmgr_load(int index, void *info);
+void  mem_free(void *data, const char *file, int line);
 
-unsigned runtime_b0dcd(void *ptr, unsigned size, unsigned count, undefined4 f);   /* fread */
-unsigned runtime_b1123(void *ptr, unsigned size, unsigned count, undefined4 f);   /* fwrite */
+unsigned crt_fread(void *ptr, unsigned size, unsigned count, undefined4 f);   /* fread */
+unsigned crt_fwrite(void *ptr, unsigned size, unsigned count, undefined4 f);   /* fwrite */
 undefined4 config_error_exit_code(void);
 void  sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
 
@@ -71,7 +71,7 @@ void regions_load_screen(int world, int screen)
     sttng_fatal_error(0, "No screen", config_error_exit_code());
   }
   cpputils_show_picture(index + 1, 3);
-  if ((g_vmstate->screenData = (short *)resmgr_2160c(index + 0xf, &info)) != 0) {
+  if ((g_vmstate->screenData = (short *)resmgr_load(index + 0xf, &info)) != 0) {
     int *node;
     RegionFlags *rf;
 
@@ -87,7 +87,7 @@ void regions_load_screen(int world, int screen)
       }
     }
     if (node == 0) {
-      rf = (RegionFlags *)_ncalloc(*table + 0x10, "vdata", "..\\objects\\regions.cpp", 0x3af);
+      rf = (RegionFlags *)mem_alloc(*table + 0x10, "vdata", "..\\objects\\regions.cpp", 0x3af);
       if (rf == 0) {
         trace("No mem\n");
       }
@@ -184,33 +184,33 @@ undefined4 saveio_screen_regions(undefined4 f, int size)
     for (node = (int *)g_vmstate->regionList; node != 0; node = (int *)node[2]) {
       rf = (RegionFlags *)*node;
       len = rf->count + 0xf;
-      if (runtime_b1123(&len, 4, 1, f) != 1) {
+      if (crt_fwrite(&len, 4, 1, f) != 1) {
         return 0xffffffff;
       }
-      if (runtime_b1123(rf, len, 1, f) != 1) {
+      if (crt_fwrite(rf, len, 1, f) != 1) {
         return 0xffffffff;
       }
     }
     len = 0xffffffff;
-    if (runtime_b1123(&len, 4, 1, f) != 1) {
+    if (crt_fwrite(&len, 4, 1, f) != 1) {
       return 0xffffffff;
     }
   }
   else {
-    lists_free(g_vmstate->regionList, (ListRelease)sprite_free);
+    lists_free(g_vmstate->regionList, (ListRelease)mem_free);
     g_vmstate->regionList = 0;
     while (1) {
-      if (runtime_b0dcd(&len, 4, 1, f) != 1) {
+      if (crt_fread(&len, 4, 1, f) != 1) {
         return 0xffffffff;
       }
       if (len == 0xffffffff) {
         break;
       }
-      rf = (RegionFlags *)_ncalloc(len, "regions", "..\\objects\\regions.cpp", 0x42a);
+      rf = (RegionFlags *)mem_alloc(len, "regions", "..\\objects\\regions.cpp", 0x42a);
       if (rf == 0) {
         return 0xffffffff;
       }
-      if (runtime_b0dcd(rf, len, 1, f) != 1) {
+      if (crt_fread(rf, len, 1, f) != 1) {
         return 0xffffffff;
       }
       g_vmstate->regionList = lists_append(g_vmstate->regionList, rf);
@@ -221,7 +221,7 @@ undefined4 saveio_screen_regions(undefined4 f, int size)
 
 /** @brief Returns the field at +0xac of a record.
  *  @note [asm] DOS VA 0x4015c, 34 bytes. */
-undefined4 regions_4015c(int rec)
+undefined4 sprite_get_region(int rec)
 {
   return *(undefined4 *)(rec + 0xac);
 }
@@ -235,7 +235,7 @@ extern int  *g_doab_list;    /**< 0x210088: pointer to zero-terminated array of 
 
 /** @brief Counts the pages of the conversation list ("doab"), resetting the cursor and page index.
  *  @note [asm] DOS VA 0x40180, 156 bytes. */
-void regions_40180(void)
+void regions_count_replay_pages(void)
 {
   int perpage;
   int n;

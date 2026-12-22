@@ -2,7 +2,7 @@
  *  @brief 3d\sttng3d.cpp: file and memory glue of the 3D library (the "3DALLOC" layer): the library calls these instead of the C runtime.
  *
  *  DOS STTNG.OVL 0x9a744-0x9ab7f.  The 3D code reads its model files through the game's resource manager: a file is opened by name from
- *  STTNG.ZIP (`sttng3d_open`), then read through a 4 KB buffer (`sttng3d_getc`, `sttng3d_read`).  Memory comes from `_ncalloc` tagged "3DALLOC" (the
+ *  STTNG.ZIP (`sttng3d_open`), then read through a 4 KB buffer (`sttng3d_getc`, `sttng3d_read`).  Memory comes from `mem_alloc` tagged "3DALLOC" (the
  *  read buffer "iobuf").  The empty stubs are debugging hooks compiled out of the retail build.  The logic is identical on DOS and
  *  Mac (Mac TrekGame.ppc 0x19b140..); no platform code here.  Compiled with Watcom 10.0a `-3s -od -d2 -s`, compared by
  *  tools/src/verify_trek.py. */
@@ -13,16 +13,16 @@
 #include "trace.h"
 
 extern "C" {
-void *_ncalloc(unsigned n, const char *tag, const char *file, int line);
+void *mem_alloc(unsigned n, const char *tag, const char *file, int line);
 }
-void  sprite_free(...);
-int   resmgr_21699(...);          /* open a resource by name, returns handle or <0 */
-int   resmgr_216d2(...);          /* read bytes from a resource handle */
-void  resmgr_2170f(...);          /* seek a resource handle */
-void  resmgr_2173a(...);          /* close a resource handle */
+void  mem_free(...);
+int   resmgr_stream_open(...);          /* open a resource by name, returns handle or <0 */
+int   resmgr_stream_read(...);          /* read bytes from a resource handle */
+void  resmgr_stream_seek(...);          /* seek a resource handle */
+void  resmgr_stream_close(...);          /* close a resource handle */
 undefined4 config_error_exit_code(void);
 void  sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
-undefined4 runtime_b2860(undefined4 a, undefined4 b);
+undefined4 crt_strcmp(undefined4 a, undefined4 b);
 
 extern int   g_3d_handle;          /**< 0x1683a8: resource handle of the open model file, -1 when none */
 extern char *g_3d_buffer;          /**< 0x2114cc: 4096-byte read buffer */
@@ -37,28 +37,28 @@ void sttng3d_mono_print_wrapper(undefined4 message)
 }
 
 /** @brief Debug hook, compiled out of the retail build.  [dec] 0x9a767 */
-void sttng3d_9a767(void)
+void sttng3d_debug_enter_stub(void)
 {
   return;
 }
 
 /** @brief Debug hook, compiled out of the retail build.  [dec] 0x9a778 */
-void sttng3d_9a778(void)
+void sttng3d_debug_leave_stub(void)
 {
   return;
 }
 
-/** @brief Allocates zeroed memory for the 3D library.  [dec] 0x9a789 (`_ncalloc` with the allocator tag "3DALLOC") */
+/** @brief Allocates zeroed memory for the 3D library.  [dec] 0x9a789 (`mem_alloc` with the allocator tag "3DALLOC") */
 void *sttng3d_alloc(unsigned size)
 {
-  return _ncalloc(size, "3DALLOC", "..\\3d\\sttng3d.cpp", 0x12f);
+  return mem_alloc(size, "3DALLOC", "..\\3d\\sttng3d.cpp", 0x12f);
 }
 
 /** @brief Frees memory allocated by the 3D library (no-op for null).  [dec] 0x9a7bf */
 void sttng3d_free(int p)
 {
   if (p != 0) {
-    sprite_free(p, "..\\3d\\sttng3d.cpp", 0x141);
+    mem_free(p, "..\\3d\\sttng3d.cpp", 0x141);
   }
   return;
 }
@@ -81,11 +81,11 @@ undefined4 sttng3d_open(char *path, int mode)
     sttng3d_mono_print_wrapper((undefined4)"File handle has already been used!\n");
     return 0;
   }
-  g_3d_handle = resmgr_21699(name, info);
+  g_3d_handle = resmgr_stream_open(name, info);
   if (g_3d_handle < 0) {
     return 0;
   }
-  g_3d_buffer = (char *)_ncalloc(0x1000, "iobuf", "..\\3d\\sttng3d.cpp", 0x169);
+  g_3d_buffer = (char *)mem_alloc(0x1000, "iobuf", "..\\3d\\sttng3d.cpp", 0x169);
   if (g_3d_buffer == 0) {
     trace("%s\n", "no mem");
     trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\3d\\sttng3d.cpp", 0x16b);
@@ -98,9 +98,9 @@ undefined4 sttng3d_open(char *path, int mode)
 /** @brief Closes the open 3D file and frees its buffer.  [dec] 0x9a8fb */
 void sttng3d_close(void)
 {
-  resmgr_2173a(g_3d_handle);
+  resmgr_stream_close(g_3d_handle);
   if (g_3d_buffer != 0) {
-    sprite_free(g_3d_buffer, "..\\3d\\sttng3d.cpp", 0x17f);
+    mem_free(g_3d_buffer, "..\\3d\\sttng3d.cpp", 0x17f);
     g_3d_buffer = 0;
   }
   g_3d_handle = 0xffffffff;
@@ -114,7 +114,7 @@ unsigned sttng3d_getc(void)
   unsigned char c;
 
   if (g_3d_left-- < 1) {
-    g_3d_left = resmgr_216d2(g_3d_handle, g_3d_buffer, 0x1000);
+    g_3d_left = resmgr_stream_read(g_3d_handle, g_3d_buffer, 0x1000);
     if (g_3d_left < 0) {
       return 0xffffffff;
     }
@@ -146,7 +146,7 @@ unsigned sttng3d_read(void *dest, int count)
     g_3d_left = 0;
     while (remaining != 0) {
       chunk = remaining < 0x1000 ? remaining : 0x1000;
-      got = resmgr_216d2(g_3d_handle, dst, chunk);
+      got = resmgr_stream_read(g_3d_handle, dst, chunk);
       if (got < 0) {
         return 0xffffffff;
       }
@@ -161,7 +161,7 @@ unsigned sttng3d_read(void *dest, int count)
 undefined4 sttng3d_seek(undefined4 offset, undefined4 whence)
 {
   g_3d_left = 0;
-  resmgr_2170f(g_3d_handle, offset, whence);
+  resmgr_stream_seek(g_3d_handle, offset, whence);
   return 1;
 }
 
@@ -180,9 +180,9 @@ void sttng3d_strcat_wrapper(char *dst, char *src)
 }
 
 /** @brief Wrapper for a runtime routine (0xb2860, two arguments, 32-bit result; Ghidra typed it 64-bit).  [dec] 0x9ab62 */
-undefined4 sttng3d_9ab62(undefined4 a, undefined4 b)
+undefined4 sttng3d_compare_names(undefined4 a, undefined4 b)
 {
-  return runtime_b2860(a, b);
+  return crt_strcmp(a, b);
 }
 
 /** @brief Read-only 3D file I/O write stub; prints a warning to the mono monitor and returns 0.

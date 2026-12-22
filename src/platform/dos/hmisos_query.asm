@@ -119,27 +119,27 @@ ENDM
 DGROUP          GROUP   _DATA
 _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 ASSUME  CS:_TEXT, DS:DGROUP, SS:DGROUP
-                PUBLIC  FUN_000b4f5b
+                PUBLIC  sosDIGICntl_Start
                 PUBLIC  sosDIGIGetDMAPosition
-                PUBLIC  sos_b4f93
-                PUBLIC  sos_b5016
-                PUBLIC  sos_b507d
-                PUBLIC  sos_b5100
+                PUBLIC  sosDIGISetSampleVolume
+                PUBLIC  sosDIGIGetSampleVolume
+                PUBLIC  sosDIGISetChannel
+                PUBLIC  sosDIGIGetChannel
                 PUBLIC  sosDIGIGetBytesProcessed
-                PUBLIC  sos_b51ca
+                PUBLIC  sosDIGIGetLoopCount
                 PUBLIC  sosDIGISetPanLocation
-                PUBLIC  sos_b52b4
-                PUBLIC  sos_b531b
-                PUBLIC  sos_b539e
-                PUBLIC  sos_b5405
+                PUBLIC  sosDIGIGetPanLocation
+                PUBLIC  sosDIGISetPanSpeed
+                PUBLIC  sosDIGIGetPanSpeed
+                PUBLIC  sosDIGISetPitch
                 PUBLIC  sosDIGIGetPitch
-                PUBLIC  sos_b54e6
+                PUBLIC  sosDIGIGetSampleID
                 PUBLIC  sosDIGIGetSampleHandle
                 PUBLIC  sosDIGISetMasterVolume
-                PUBLIC  FUN_000b55a7
+                PUBLIC  sosDIGICntl_End
 
-;; FUN_000b4f5b  (DOS VA 0xb4f5b, 17 bytes)
-FUN_000b4f5b:   push    ebx
+;; sosDIGICntl_Start  (DOS VA 0xb4f5b, 17 bytes)
+sosDIGICntl_Start:   push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -170,8 +170,8 @@ sosDIGIGetDMAPosition: push    ebx
                 pop     ebx
                 ret
 
-;; sos_b4f93  (DOS VA 0xb4f93, 131 bytes)
-sos_b4f93:      push    ebx
+;; sosDIGISetSampleVolume  (DOS VA 0xb4f93, 131 bytes)
+sosDIGISetSampleVolume:      push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -211,8 +211,8 @@ Lb500c:         mov     eax, dword ptr [ebp-8]
                 pop     ebx
                 ret
 
-;; sos_b5016  (DOS VA 0xb5016, 103 bytes)
-sos_b5016:      push    ebx
+;; sosDIGIGetSampleVolume  (DOS VA 0xb5016, 103 bytes)
+sosDIGIGetSampleVolume:      push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -246,8 +246,8 @@ Lb5073:         mov     eax, dword ptr [ebp-8]
                 pop     ebx
                 ret
 
-;; sos_b507d  (DOS VA 0xb507d, 131 bytes)
-sos_b507d:      push    ebx
+;; sosDIGISetChannel  (DOS VA 0xb507d, 131 bytes)
+sosDIGISetChannel:      push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -287,8 +287,8 @@ Lb50f6:         mov     eax, dword ptr [ebp-8]
                 pop     ebx
                 ret
 
-;; sos_b5100  (DOS VA 0xb5100, 103 bytes)
-sos_b5100:      push    ebx
+;; sosDIGIGetChannel  (DOS VA 0xb5100, 103 bytes)
+sosDIGIGetChannel:      push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -356,8 +356,8 @@ Lb51c0:         mov     eax, dword ptr [ebp-8]
                 pop     ebx
                 ret
 
-;; sos_b51ca  (DOS VA 0xb51ca, 103 bytes)
-sos_b51ca:      push    ebx
+;; sosDIGIGetLoopCount  (DOS VA 0xb51ca, 103 bytes)
+sosDIGIGetLoopCount:      push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -432,8 +432,8 @@ Lb52aa:         mov     eax, dword ptr [ebp-8]
                 pop     ebx
                 ret
 
-;; sos_b52b4  (DOS VA 0xb52b4, 103 bytes)
-sos_b52b4:      push    ebx
+;; sosDIGIGetPanLocation  (DOS VA 0xb52b4, 103 bytes)
+sosDIGIGetPanLocation:      push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -467,8 +467,8 @@ Lb5311:         mov     eax, dword ptr [ebp-8]
                 pop     ebx
                 ret
 
-;; sos_b531b  (DOS VA 0xb531b, 131 bytes)
-sos_b531b:      push    ebx
+;; sosDIGISetPanSpeed  (DOS VA 0xb531b, 131 bytes)
+sosDIGISetPanSpeed:      push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -508,8 +508,8 @@ Lb5394:         mov     eax, dword ptr [ebp-8]
                 pop     ebx
                 ret
 
-;; sos_b539e  (DOS VA 0xb539e, 103 bytes)
-sos_b539e:      push    ebx
+;; sosDIGIGetPanSpeed  (DOS VA 0xb539e, 103 bytes)
+sosDIGIGetPanSpeed:      push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -543,8 +543,8 @@ Lb53fb:         mov     eax, dword ptr [ebp-8]
                 pop     ebx
                 ret
 
-;; sos_b5405  (DOS VA 0xb5405, 126 bytes)
-sos_b5405:      push    ebx
+;; sosDIGISetPitch  (DOS VA 0xb5405, 126 bytes)
+sosDIGISetPitch:      push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -617,8 +617,8 @@ Lb54dc:         mov     eax, dword ptr [ebp-8]
                 pop     ebx
                 ret
 
-;; sos_b54e6  (DOS VA 0xb54e6, 53 bytes)
-sos_b54e6:      push    ebx
+;; sosDIGIGetSampleID  (DOS VA 0xb54e6, 53 bytes)
+sosDIGIGetSampleID:      push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -693,8 +693,8 @@ sosDIGISetMasterVolume: push    ebx
                 pop     ebx
                 ret
 
-;; FUN_000b55a7  (DOS VA 0xb55a7, 17 bytes)
-FUN_000b55a7:   push    ebx
+;; sosDIGICntl_End  (DOS VA 0xb55a7, 17 bytes)
+sosDIGICntl_End:   push    ebx
                 push    esi
                 push    edi
                 push    ebp

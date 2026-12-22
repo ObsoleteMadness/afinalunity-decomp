@@ -1,12 +1,12 @@
 /** @file gl.cpp */
 
-#define NOPROTO_gl_damage_reset
-#define NOPROTO_mech_6d22c
-#define NOPROTO_gl_71e73
-#define NOPROTO_gl_71e84
-#define NOPROTO_gl_71e95
+#define NOPROTO_gl_reset_all_damage
+#define NOPROTO_mech_draw_unit_info
+#define NOPROTO_gl_debug_stub_a
+#define NOPROTO_gl_debug_stub_b
+#define NOPROTO_gl_debug_stub_c
 #define NOPROTO_gl_palette_flush
-#define NOPROTO_gl_71af9
+#define NOPROTO_gl_palette_queue_init
 
 #include "platform.h"
 #include "types.h"
@@ -18,7 +18,7 @@
 #include "draft_compat.h"
 #include "space_env.h"
 
-/** Engineering environment record (freed by mech_engineering_destroyed); +0xac is a toggled byte flag here. [asm] Was Ghidra DAT_001896a0 (DOS 0x1896a0). */
+/** Engineering environment record (freed by mech_engineering_destroy); +0xac is a toggled byte flag here. [asm] Was Ghidra DAT_001896a0 (DOS 0x1896a0). */
 #define g_engineering_env (DAT_001896a0)
 
 /** Mouse pointer X. [asm] Was Ghidra DAT_00158384 (DOS 0x158384). */
@@ -42,13 +42,13 @@
 /** First data byte of the palette-change queue buffer. [inf] Was Ghidra DAT_00210b39 (DOS 0x210b39). */
 #define g_pal_queue_buf_data (DAT_00210b39)
 
-/** Table of 0x30-byte slot records cleared by gl_71968. [inf] Was Ghidra DAT_00161388 (DOS 0x161388). */
+/** Table of 0x30-byte slot records cleared by gl_reset_timers. [inf] Was Ghidra DAT_00161388 (DOS 0x161388). */
 #define g_gl_slot_table (DAT_00161388)
 
-/** Palette colour 1 onwards (g_palette + 3), queued by gl_71c37 (0xc bytes). [asm] Was Ghidra DAT_0020f6eb (DOS 0x20f6eb). */
+/** Palette colour 1 onwards (g_palette + 3), queued by gl_update_diagram_colors (0xc bytes). [asm] Was Ghidra DAT_0020f6eb (DOS 0x20f6eb). */
 #define g_palette_c1 (DAT_0020f6eb)
 
-/** Cached copy of object field +0x60 used to skip redundant updates in gl_7205a. [inf] Was Ghidra DAT_00164bd0 (DOS 0x164bd0). */
+/** Cached copy of object field +0x60 used to skip redundant updates in gl_draw_power_columns. [inf] Was Ghidra DAT_00164bd0 (DOS 0x164bd0). */
 #define g_gl_cached_param_a (DAT_00164bd0)
 
 /** Cached copy of object field +0x38. [inf] Was Ghidra DAT_00164bd4 (DOS 0x164bd4). */
@@ -65,15 +65,15 @@
 
 /** Set to 1 once the first power update has run. [inf] Was Ghidra DAT_00210d44 (DOS 0x210d44). */
 #define g_power_update_started (DAT_00210d44)
-void gl_damage_reset(void);
-void gl_71e73(void);
-void gl_71e84(void);
-void gl_71e95(void);
+void gl_reset_all_damage(void);
+void gl_debug_stub_a(void);
+void gl_debug_stub_b(void);
+void gl_debug_stub_c(void);
 
 
-int runtime_b0b03(...);
+int crt_sprintf(...);
 void gl_palette_flush(void);
-void gl_71af9(void);
+void gl_palette_queue_init(void);
 
 extern const byte enterprise_unit_defaults[35 * 0x9c];  /**< DOS 0x162a28 */
 extern const byte other_ship_unit_defaults[20 * 0x9c];  /**< DOS 0x163f7c */
@@ -306,19 +306,19 @@ void ship_set_power_requests(int ship)
   }
 }
 
-/** @brief (inferred [inf]) contains the string "\\n\\n\\n\\nDAMAGE RESET\\n\\n\\n\\n"
+/** @brief Puts all the player's units back in their starting state and the alert level to 0.
  *  @note DOS VA 0x70173, 129 bytes. */
-void gl_damage_reset(void)
+void gl_reset_all_damage(void)
 
 {
 #define DAT_001896a8 (*(SHIPUNIT **)&DAT_001896a8)
   if (DAT_001896a8 != 0) {
     memcpy((void *)DAT_001896a8->field32_0x20, enterprise_unit_defaults, DAT_001896a8->field33_0x24 * 0x9c);
   }
-  gl_71968(DAT_001896a8);
-  gl_71eb4(DAT_001896a8,&DAT_001896a8->field_0x58);
+  gl_reset_timers(DAT_001896a8);
+  gl_init_power_block(DAT_001896a8,&DAT_001896a8->field_0x58);
   mono_print("\n\n\n\nDAMAGE RESET\n\n\n\n");
-  fx_7a2cc(0);
+  fx_set_alert_level_quiet(0);
   g_flight_flag_c = 1;
   return;
 }
@@ -344,7 +344,7 @@ struct EngineeringUnitRecord {
 /** Link each engineering unit to its two gauges (0x30-byte records at 0x161364: gauge 2i+1 its power, gauge 2i its
  *  damage; gauges 0-15 show the shields in g_shield_unit_order) and fill them: power % (+0x30 / +0x38 at +4, +0x34 /
  *  +0x38 at +0) and damage (+0x64, +0x60 per 180, in percent).  Non-player ships that have a crew record (+0x4c) get
- *  no gauges.  Then rebuild the hit zones (gl_70a96) and gl_71968.
+ *  no gauges.  Then rebuild the hit zones (gl_build_zone_lists) and gl_reset_timers.
  *  @note DOS VA 0x70220 [asm]. */
 void gl_link_unit_gauges(SHIPUNIT *self)
 {
@@ -385,15 +385,15 @@ void gl_link_unit_gauges(SHIPUNIT *self)
       units[i].damage_gauge = 0;
     }
   }
-  gl_70a96(self);
-  gl_71968(self);
+  gl_build_zone_lists(self);
+  gl_reset_timers(self);
 }
 
-/** @brief (not yet identified)
+/** @brief Detaches the gauges from the ship's units and frees its zone lists.
  *  @relates SHIPUNIT
  *  @note Mac TrekGame.ppc: 0x12497c.
  *  @note DOS VA 0x70430, 227 bytes. */
-void gl_70430(SHIPUNIT *self)
+void gl_ship_unlink_gauges(SHIPUNIT *self)
 
 {
   uint local_20;
@@ -416,13 +416,14 @@ void gl_70430(SHIPUNIT *self)
       *(undefined4 *)(local_20 * 0x9c + local_14 + 0x8c) = 0;
     }
     self->field46_0x4c = 0;
-    gl_71968(self);
+    gl_reset_timers(self);
   }
-  gl_71750(self);
+  gl_free_zone_lists(self);
   return;
 }
 
-SHIPUNIT * gl_could_create_global(int param_1)
+/** @brief Creates a ship's engineering record and its units; the player's record is kept when it exists. */
+SHIPUNIT * gl_ship_create(int param_1)
 
 {
   SHIPUNIT *local_1c;
@@ -435,7 +436,7 @@ SHIPUNIT * gl_could_create_global(int param_1)
       bVar3 = 0;
     }
     else {
-      local_1c = (SHIPUNIT *)(_ncalloc(0xf8,"SHIP UNIT","..\\engineer\\gl.cpp",0xef));
+      local_1c = (SHIPUNIT *)(mem_alloc(0xf8,"SHIP UNIT","..\\engineer\\gl.cpp",0xef));
     }
     if (local_1c == (SHIPUNIT *)0x0) {
       mono_print("%s\n","Could not create global enterprise system.");
@@ -445,7 +446,7 @@ SHIPUNIT * gl_could_create_global(int param_1)
     *(undefined4 *)&local_1c->field_0x50 = 2;
     local_1c->field33_0x24 = 0x23;
     if (bVar3) {
-      pvVar2 = _ncalloc(0x1554,"Units","..\\engineer\\gl.cpp",0xf9);
+      pvVar2 = mem_alloc(0x1554,"Units","..\\engineer\\gl.cpp",0xf9);
       if (pvVar2 == (void *)0x0) {
         mono_print("%s\n","Could not create system units.");
         mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\gl.cpp",0xfa);
@@ -457,13 +458,13 @@ SHIPUNIT * gl_could_create_global(int param_1)
     strcpy((char *)local_1c,"Enterprise");
   }
   else {
-    local_1c = (SHIPUNIT *)(_ncalloc(0xf8,"SHIP UNIT","..\\engineer\\gl.cpp",0x105));
+    local_1c = (SHIPUNIT *)(mem_alloc(0xf8,"SHIP UNIT","..\\engineer\\gl.cpp",0x105));
     if (local_1c == (SHIPUNIT *)0x0) {
       mono_print("%s\n","Could not create ship system.");
       mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\gl.cpp",0x106);
       sttng_fatal_error(0,"Could not create ship system.",config_error_exit_code());
     }
-    pvVar2 = _ncalloc(0xc30,"GenUnits","..\\engineer\\gl.cpp",0x108);
+    pvVar2 = mem_alloc(0xc30,"GenUnits","..\\engineer\\gl.cpp",0x108);
     if (pvVar2 == (void *)0x0) {
       mono_print("%s\n","Could not create system units.");
       mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\gl.cpp",0x109);
@@ -475,7 +476,7 @@ SHIPUNIT * gl_could_create_global(int param_1)
     memcpy(pvVar2, other_ship_unit_defaults, local_1c->field33_0x24 * 0x9c);
   }
   if (bVar3) {
-    gl_71eb4(local_1c,&local_1c->field_0x58);
+    gl_init_power_block(local_1c,&local_1c->field_0x58);
     local_1c->field51_0x54 = 0;
     *(undefined4 *)&local_1c->field_0xc0 = 0;
     *(undefined4 *)&local_1c->field_0xc4 = 0;
@@ -499,13 +500,13 @@ SHIPUNIT * gl_could_create_global(int param_1)
   else {
     local_1c->field46_0x4c = 0;
   }
-  ai_76240(local_1c);
+  ai_hold_current_power(local_1c);
   return local_1c;
 }
 
 /** Scale the selected units' current and maximum power by a percentage.
  *  @note DOS VA 0x708ba. */
-void gl_708ba(int ship, int unit_type, int percent)
+void gl_units_scale_power(int ship, int unit_type, int percent)
 {
   int unit;
   float scale;
@@ -523,9 +524,9 @@ void gl_708ba(int ship, int unit_type, int percent)
   }
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Sets power, maximum and nominal power of all units of a type (0x100e: every type).
  *  @note DOS VA 0x7095c, 112 bytes. */
-void gl_7095c(int param_1,int param_2,undefined4 param_3,undefined4 param_4,undefined4 param_5)
+void gl_units_set_power(int param_1,int param_2,undefined4 param_3,undefined4 param_4,undefined4 param_5)
 
 {
   uint uStack_18;
@@ -542,9 +543,9 @@ void gl_7095c(int param_1,int param_2,undefined4 param_3,undefined4 param_4,unde
   return;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Sets damage and its limits for all units of a type (0x100e: every type).
  *  @note DOS VA 0x709cc, 112 bytes. */
-void gl_709cc(int param_1,int param_2,undefined4 param_3,undefined4 param_4,undefined4 param_5)
+void gl_units_set_damage(int param_1,int param_2,undefined4 param_3,undefined4 param_4,undefined4 param_5)
 
 {
   uint uStack_18;
@@ -561,15 +562,16 @@ void gl_709cc(int param_1,int param_2,undefined4 param_3,undefined4 param_4,unde
   return;
 }
 
-void gl_70a3c(SHIPUNIT *self)
+/** @brief Frees a ship's units and the ship's engineering record. */
+void gl_ship_free(SHIPUNIT *self)
 
 {
   if (self != (SHIPUNIT *)0x0) {
     if (self->field32_0x20 != 0) {
-      sprite_free(self->field32_0x20,"..\\engineer\\gl.cpp",0x188);
+      mem_free(self->field32_0x20,"..\\engineer\\gl.cpp",0x188);
     }
     self->field32_0x20 = 0;
-    sprite_free(self,"..\\engineer\\gl.cpp",0x18c);
+    mem_free(self,"..\\engineer\\gl.cpp",0x18c);
   }
   return;
 }
@@ -580,7 +582,7 @@ void gl_70a3c(SHIPUNIT *self)
 /** @brief Makes the eight lists of units that belong with this one [inf]; ships of kind 2 (or without a kind) get other sets than the rest.
  *  @relates SHIPUNIT
  *  @note DOS VA 0x70a96, 3258 bytes. */
-void gl_70a96(SHIPUNIT *self)
+void gl_build_zone_lists(SHIPUNIT *self)
 {
   int units;
   Menu *list;
@@ -744,11 +746,11 @@ void gl_70a96(SHIPUNIT *self)
   }
 }
 
-/** @brief (not yet identified)
+/** @brief Frees the eight zone lists of a ship.
  *  @relates SHIPUNIT
  *  @note Mac TrekGame.ppc: 0x125944.
  *  @note DOS VA 0x71750, 536 bytes. */
-void gl_71750(SHIPUNIT *self)
+void gl_free_zone_lists(SHIPUNIT *self)
 
 {
   if (((uint)(self->field46_0x4c) == (uint)(0)) || ((uint)(self) == (uint)(DAT_001896a8))) {
@@ -814,11 +816,11 @@ void gl_71750(SHIPUNIT *self)
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Clears the unit timers, the gauge table and the ship's power totals; 0 is the player's ship.
  *  @relates SHIPUNIT
  *  @note Mac TrekGame.ppc: 0x125b84.
  *  @note DOS VA 0x71968, 215 bytes. */
-void gl_71968(SHIPUNIT *self)
+void gl_reset_timers(SHIPUNIT *self)
 
 {
   int iVar1;
@@ -850,14 +852,14 @@ void gl_71968(SHIPUNIT *self)
 /** Pointer to the end of the palette-change queue buffer (g_pal_queue_buf + 1). [inf] Was Ghidra DAT_00210d3c (DOS 0x210d3c). */
 #define g_pal_queue_end (*(char **)&DAT_00210d3c)     /* DOS 0x210d3c: where the next entry goes */
 /** Queue a palette change for the next flush (gl_palette_flush): an entry of count, first colour and count RGB triples,
- *  starting the queue (gl_71af9) when it is empty.
+ *  starting the queue (gl_palette_queue_init) when it is empty.
  *  @note DOS VA 0x71a4c [asm]. */
 void gl_palette_queue(int first, int count, char *rgb)
 {
   int i;
 
   if (g_pal_queue_end == 0)
-    gl_71af9();
+    gl_palette_queue_init();
   (*g_pal_queue_count)++;
   *g_pal_queue_end++ = count;
   *g_pal_queue_end++ = first;
@@ -868,20 +870,20 @@ void gl_palette_queue(int first, int count, char *rgb)
 #undef g_pal_queue_end
 
 #define DAT_00210d38 (*(int **)&DAT_00210d38)
-/** Send the queued palette changes (DOS 0x210b38: count byte, then entries) to the display (awayteam_33afa)
+/** Send the queued palette changes (DOS 0x210b38: count byte, then entries) to the display (palette_write_queue)
  *  and empty the queue.
  *  @note DOS VA 0x71ac8 [asm]. */
 void gl_palette_flush(void)
 {
-  awayteam_33afa(&DAT_00210b38);
+  palette_write_queue(&DAT_00210b38);
   DAT_00210d3c = (undefined4)(&g_pal_queue_buf_data);
   **(char **)&DAT_00210d38 = 0;
 }
 #undef DAT_00210d38
 
-/** @brief (not yet identified)
+/** @brief Empties the palette queue.
  *  @note DOS VA 0x71af9, 45 bytes. */
-void gl_71af9(void)
+void gl_palette_queue_init(void)
 
 {
   DAT_00210d38 = (undefined4)(&DAT_00210b38);
@@ -927,9 +929,9 @@ void gl_palette_rotate(int from, int to)
   gl_palette_queue(from, to - from + 1, (char *)&g_gl_palette[from]);
 }
 
-/** @brief (not yet identified)
+/** @brief Colours each unit's part of the ship diagram: red when damaged, green when not.
  *  @note DOS VA 0x71c37, 246 bytes. */
-void gl_71c37(uint *param_1)
+void gl_update_diagram_colors(uint *param_1)
 {
   int gauge;
   int unit;
@@ -957,18 +959,18 @@ void gl_71c37(uint *param_1)
   gl_palette_queue(1,0xc,&g_palette_c1);
 }
 
-/** @brief (not yet identified)
+/** @brief Stores a unit's palette slot in the diagram.
  *  @note DOS VA 0x71d2d, 28 bytes. */
-void gl_71d2d(undefined4 *param_1,int param_2)
+void gl_diagram_slot_store(undefined4 *param_1,int param_2)
 
 {
   *param_1 = *(undefined4 *)(param_2 + 0x2c);
   return;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Returns a unit's palette slot in the diagram.
  *  @note DOS VA 0x71d49, 31 bytes. */
-undefined4 gl_71d49(int param_1)
+undefined4 gl_diagram_slot_get(int param_1)
 
 {
   return *(undefined4 *)(param_1 + 0x2c);
@@ -1019,31 +1021,32 @@ void gl_panel_light(int light, int on)
   gl_palette_queue(light, 1, (char *)g_gl_palette + i);
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Does nothing in this build.
  *  @note DOS VA 0x71e73, 17 bytes. */
-void gl_71e73(void)
+void gl_debug_stub_a(void)
 
 {
   return;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Does nothing in this build.
  *  @note DOS VA 0x71e84, 17 bytes. */
-void gl_71e84(void)
+void gl_debug_stub_b(void)
 
 {
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Does nothing in this build.
  *  @note DOS VA 0x71e95, 17 bytes. */
-void gl_71e95(void)
+void gl_debug_stub_c(void)
 
 {
   return;
 }
 
-void gl_71eb4(SHIPUNIT *self,undefined4 *param_2)
+/** @brief Sets the starting state of the ship's reactors and battery and clears the unit timers. */
+void gl_init_power_block(SHIPUNIT *self,undefined4 *param_2)
 
 {
   int iVar1;
@@ -1096,9 +1099,9 @@ void gl_71eb4(SHIPUNIT *self,undefined4 *param_2)
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Draws the three power columns (in use, free, needed for repairs) when a value has changed.
  *  @note DOS VA 0x7205a, 998 bytes. */
-void gl_7205a(int param_1)
+void gl_draw_power_columns(int param_1)
 
 {
   unsigned local_28;
@@ -1110,16 +1113,16 @@ void gl_7205a(int param_1)
     ;
   }
   else {
-    awayteam_save_draw_state();
-    awayteam_select_font(0);
+    screen_save_text_state();
+    screen_select_font(0);
     cpputils_fill_rect(0x94,0xee,0xee,0x164,0);
-    awayteam_set_text_colors(0xd,0);
+    screen_set_text_colors(0xd,0);
     local_18 = *(int *)(param_1 + 0x60);
     if (local_18 < 0) {
       strcpy(local_20,"---");
     }
     else {
-      runtime_b0b03(local_20,"%d",(int)(local_18 / 1.334));
+      crt_sprintf(local_20,"%d",(int)(local_18 / 1.334));
     }
     local_14 = 0;
     if (local_18 > 0) {
@@ -1132,14 +1135,14 @@ void gl_7205a(int param_1)
           screen_draw_hline(0x163 - local_28,0x9d,0xb1,0xd);
         }
       }
-      screen_draw_text_alias(0xa0,0x159 - local_14,(Menu *)local_20);
+      screen_draw_string(0xa0,0x159 - local_14,(Menu *)local_20);
     }
     else {
-      screen_draw_text_alias(0xa0,0x159,(Menu *)local_20);
+      screen_draw_string(0xa0,0x159,(Menu *)local_20);
     }
     local_18 = *(int *)(param_1 + 0x38) - *(int *)(param_1 + 0x60);
     if (local_18 > 0x960) {
-      runtime_b0b03(local_20,"%d+",0x707);
+      crt_sprintf(local_20,"%d+",0x707);
       local_18 = 0x960;
     }
     else {
@@ -1147,10 +1150,10 @@ void gl_7205a(int param_1)
         strcpy(local_20,"---");
       }
       else {
-        runtime_b0b03(local_20,"%d",(int)(local_18 / 1.334));
+        crt_sprintf(local_20,"%d",(int)(local_18 / 1.334));
       }
     }
-    awayteam_set_text_colors(0x10,0);
+    screen_set_text_colors(0x10,0);
     local_14 = 0;
     if (local_18 > 0) {
       local_14 = (int)(local_18 / 2400.0f * 100.0);
@@ -1162,17 +1165,17 @@ void gl_7205a(int param_1)
           screen_draw_hline(0x163 - local_28,0xb4,0xcf,0x10);
         }
       }
-      screen_draw_text_alias(0xb8,0x159 - local_14,(Menu *)local_20);
+      screen_draw_string(0xb8,0x159 - local_14,(Menu *)local_20);
     }
     else {
-      screen_draw_text_alias(0xb8,0x159,(Menu *)local_20);
+      screen_draw_string(0xb8,0x159,(Menu *)local_20);
     }
-    awayteam_set_text_colors(0x23,0);
+    screen_set_text_colors(0x23,0);
     if (*(int *)(param_1 + 100) < 0) {
       strcpy(local_20,"---");
     }
     else {
-      runtime_b0b03(local_20,"%d",(int)(*(int *)(param_1 + 100) / 1.334));
+      crt_sprintf(local_20,"%d",(int)(*(int *)(param_1 + 100) / 1.334));
     }
     local_14 = 0;
     if (*(int *)(param_1 + 100) > 0) {
@@ -1183,13 +1186,13 @@ void gl_7205a(int param_1)
           screen_draw_hline(0x163 - local_28,0xd2,0xe6,0x23);
         }
       }
-      screen_draw_text_alias(0xd2,0x159 - local_14,(Menu *)local_20);
+      screen_draw_string(0xd2,0x159 - local_14,(Menu *)local_20);
     }
     else {
-      screen_draw_text_alias(0xd2,0x159,(Menu *)local_20);
+      screen_draw_string(0xd2,0x159,(Menu *)local_20);
     }
-    awayteam_update_span_bounds(0x94,0xee,0xee,0x164);
-    awayteam_restore_draw_state();
+    screen_mark_dirty(0x94,0xee,0xee,0x164);
+    screen_restore_text_state();
     g_gl_cached_param_a = *(int *)(param_1 + 0x60);
     g_gl_cached_param_b = *(int *)(param_1 + 0x38);
     g_gl_cached_param_c = *(int *)(param_1 + 100);
@@ -1197,7 +1200,7 @@ void gl_7205a(int param_1)
   return;
 }
 
-void mech_6d22c(char *unit, char redraw);   /**< DOS 0x6d22c: second argument is a byte flag */
+void mech_draw_unit_info(char *unit, char redraw);   /**< DOS 0x6d22c: second argument is a byte flag */
 
 /** One 0x9c-byte engineering unit record, for indexing. */
 struct UnitRecord { char bytes[0x9c]; };
@@ -1310,8 +1313,8 @@ void gl_gauge_drag(int ship, int panel, int *gauge)
         *(int *)(unit + 0x34) = value;
       }
       gl_update_ship_power(ship);
-      gl_733b0(panel);
-      gl_7205a(pool);
+      gl_draw_changed_gauges(panel);
+      gl_draw_power_columns(pool);
       if (next_blink < (int)g_game_clock) {
         gl_palette_rotate(0x77, 0x7f);
         gl_palette_rotate(0x72, 0x68);
@@ -1319,9 +1322,9 @@ void gl_gauge_drag(int ship, int panel, int *gauge)
         next_blink = g_game_clock + 0x12;
         gl_palette_flush();
       }
-      mech_6d22c(unit, 0);
-      sprite_2769f();
-      audio_756a4();
+      mech_draw_unit_info(unit, 0);
+      screen_update_frame();
+      audio_update();
     }
     gauge[2] = gauge[0];
     gauge[3] = gauge[1];
@@ -1391,13 +1394,13 @@ void gl_update_ship_power(int ship)
       g_power_update_started == 0 ? (g_power_update_started = 1) : (g_power_update_started = 0);
       g_power_pause_deadline = g_game_clock + 0x48;
     }
-    awayteam_save_draw_state();
-    awayteam_select_font(0);
-    awayteam_set_text_colors(0xff, 0);
+    screen_save_text_state();
+    screen_select_font(0);
+    screen_set_text_colors(0xff, 0);
     if (g_power_update_started != 0) {
-      screen_draw_text_alias(0xa5, 0xe9, (Menu *)"Time Paused");
+      screen_draw_string(0xa5, 0xe9, (Menu *)"Time Paused");
     }
-    awayteam_update_span_bounds(0x94, 0xe6, 0xed, 0xf4);
+    screen_mark_dirty(0x94, 0xe6, 0xed, 0xf4);
     reactor[0x18] = 0;
     for (index = 0; index < *(unsigned int *)(ship + 0x24); index++) {
       unit = (EngineeringPowerUnit *)*(int *)(ship + 0x20) + index;
@@ -1412,7 +1415,7 @@ void gl_update_ship_power(int ship)
           break;
       }
     }
-    gl_7205a(reactor);
+    gl_draw_power_columns(reactor);
     return;
   }
 
@@ -1422,7 +1425,7 @@ void gl_update_ship_power(int ship)
   if (*(int *)(ship + 0x54) < (int)g_game_clock) {
     if (ship != DAT_001896a8 || *(byte *)(g_engineering_env + 0xac)) {
       if (*(int *)(ship + 0x4c) != 0) {
-        ai_entity_pointer_within(ship);
+        ai_update_ship_condition(ship);
       }
       else {
         ship_status_report(ship, 0);
@@ -1457,7 +1460,7 @@ void gl_update_ship_power(int ship)
     case 6:
       totals->available_power += unit->available_power;
       totals->reserve_power += unit->reserve_power;
-      units_73f02(ship, unit);
+      units_update_reactor(ship, unit);
       gl_unit_damage_tick(ship, (char *)unit);
       break;
     case 13:
@@ -1761,9 +1764,9 @@ void ship_reactor_tick(int ship_address)
   }
 }
 
-/** @brief (not yet identified)
+/** @brief Redraws the gauges of a page whose values have changed.
  *  @note DOS VA 0x733b0, 162 bytes. */
-void gl_733b0(uint *param_1)
+void gl_draw_changed_gauges(uint *param_1)
 
 {
   uint local_18;
@@ -1988,7 +1991,7 @@ void gl_unit_power_step(int ship, char *unit)
       *(int *)(unit + 0x34) = *(int *)(unit + 0x34) < *(int *)(unit + 0x38) ? *(int *)(unit + 0x34) : *(int *)(unit + 0x38);
     }
     if (*(int *)(unit + 0x88) != 0)
-      units_74703(unit, *(int *)(unit + 0x88));
+      units_update_request_gauge(unit, *(int *)(unit + 0x88));
   }
   if (*(int *)(unit + 0x34) > *(int *)(unit + 0x30)) {
     if (*(int *)(pools + 0x38) > 0)
@@ -2019,7 +2022,7 @@ void gl_unit_power_step(int ship, char *unit)
     }
   }
   if (gauge != 0)
-    units_74653(unit, gauge);
+    units_update_power_gauge(unit, gauge);
   *(int *)(pools + 0x60) += *(int *)(unit + 0x34) - *(int *)(unit + 0x30);
   *(int *)(pools + 0x64) += *(int *)(unit + 0x30);
 }

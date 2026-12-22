@@ -117,7 +117,7 @@ short fvf_unlock_memory(void)
 
 /** @brief Returns 1.  No caller and no reference anywhere in the binary [asm]: dead code that the original kept in this file.
  *  @note DOS VA 0xb322b, 29 bytes [asm]. */
-int fvflock_dead_b322b(void)
+int fvflock_unused_return_one(void)
 {
     return 1;
 }

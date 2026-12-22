@@ -9,9 +9,9 @@
 #include <math.h>
 #include "classes.h"
 #include "globals.h"
-#define NOPROTO_flight_8dbbf
-#define NOPROTO_flight_8e045
-#define NOPROTO_camera_8f210
+#define NOPROTO_flight_smooth_value
+#define NOPROTO_flight_smooth_controls
+#define NOPROTO_camera_within_distance
 #define NOPROTO_sound_cue_play
 #include "protos_loose.h"
 #include "draft_compat.h"
@@ -61,22 +61,22 @@ typedef struct FlightCombat {
   FlightShipPos *ships[16];
 } FlightCombat;
 
-int runtime_b80bc(float y, float x);
-void runtime_b8190(FlightVec3 *out, float dist, int yaw, int pitch);
-float runtime_b81ec(float *a, float *b);
-float runtime_b8228(void *vec);
-int runtime_b82c0(...);
-int runtime_b83b8(...);
-int runtime_b84b8(...);
-int runtime_b8510(...);
+int angle_atan2(float y, float x);
+void vec_from_angles(FlightVec3 *out, float dist, int yaw, int pitch);
+float vec_distance(float *a, float *b);
+float vec_length(void *vec);
+int euler_to_matrix(...);
+int euler_to_matrix_zxy(...);
+int vec_mul_matrix(...);
+int mat_mul(...);
 void sound_cue_play(int cue, unsigned char flags);
-unsigned char camera_8f210(void *p1, void *p2, float radius);
-unsigned char flight_8dbbf(float *history, float maxSpeed, float target);
-void flight_8e045(float *yawOut, float *pitchOut, float *rollOut, float *distOut, float *dirOut);
+unsigned char camera_within_distance(void *p1, void *p2, float radius);
+unsigned char flight_smooth_value(float *history, float maxSpeed, float target);
+void flight_smooth_controls(float *yawOut, float *pitchOut, float *rollOut, float *distOut, float *dirOut);
 
 /** @brief Smooths a ship control/speed value over a 3-sample history and clamps it.
  *  @note [asm] DOS VA 0x8dbbf, 246 bytes. */
-unsigned char flight_8dbbf(float *history, float maxSpeed, float target)
+unsigned char flight_smooth_value(float *history, float maxSpeed, float target)
 {
   unsigned char changed = 0;
   float avg;
@@ -98,7 +98,7 @@ unsigned char flight_8dbbf(float *history, float maxSpeed, float target)
 
 /** @brief Updates engine power draw from current speed ratio for Enterprise or other ships.
  *  @note [asm] DOS VA 0x8dcb5, 207 bytes. */
-void flight_8dcb5(int ship)
+void flight_update_engine_draw(int ship)
 {
   int sysTable;
   float speedRatio;
@@ -117,7 +117,7 @@ void flight_8dcb5(int ship)
 
 /** @brief Recomputes a ship's effective maximum speed from engine and reactor output.
  *  @note [asm] DOS VA 0x8dd84, 705 bytes. */
-void flight_8dd84(int ship)
+void flight_update_max_speed(int ship)
 {
   int powerTable;
   int sysTable;
@@ -166,7 +166,7 @@ void flight_8dd84(int ship)
 
 /** @brief Applies damped 4-channel flight control smoothing over a 4-frame history buffer.
  *  @note [asm] DOS VA 0x8e045, 946 bytes. */
-void flight_8e045(float *history, float *ch0, float *ch1, float *ch2, float *ch3)
+void flight_smooth_controls(float *history, float *ch0, float *ch1, float *ch2, float *ch3)
 {
   float smooth0;
   float smooth1;
@@ -224,7 +224,7 @@ void flight_8e045(float *history, float *ch0, float *ch1, float *ch2, float *ch3
 /** @brief Composes incremental yaw/pitch/roll deltas into a ship's orientation angles.
  *  @note Mac TrekGame.ppc: 0x13f7a4.
  *  @note [asm] DOS VA 0x8e3f7, 426 bytes. */
-void flight_8e3f7(int ship)
+void flight_apply_rotation(int ship)
 {
   FlightMat34 combinedMat;
   FlightVec3 rightVec = { 256.0f, 0.0f, 0.0f };
@@ -239,19 +239,19 @@ void flight_8e3f7(int ship)
     FlightVec3 rotFwd;
     FlightVec3 rotRight;
 
-    runtime_b82c0(*(int *)(ship + 0x18), *(int *)(ship + 0x1c), *(int *)(ship + 0x20), &deltaMat);
-    runtime_b82c0(*(int *)(ship + 0x24), *(int *)(ship + 0x28), *(int *)(ship + 0x2c), &curMat);
-    runtime_b8510(&combinedMat, &deltaMat, &curMat);
-    runtime_b84b8(&rotRight, &rightVec, &combinedMat);
-    runtime_b84b8(&rotFwd, &fwdVec, &combinedMat);
+    euler_to_matrix(*(int *)(ship + 0x18), *(int *)(ship + 0x1c), *(int *)(ship + 0x20), &deltaMat);
+    euler_to_matrix(*(int *)(ship + 0x24), *(int *)(ship + 0x28), *(int *)(ship + 0x2c), &curMat);
+    mat_mul(&combinedMat, &deltaMat, &curMat);
+    vec_mul_matrix(&rotRight, &rightVec, &combinedMat);
+    vec_mul_matrix(&rotFwd, &fwdVec, &combinedMat);
     fwdVec.x = rotFwd.x;
     fwdVec.z = rotFwd.z;
     fwdVec.y = 0.0f;
-    *(int *)(ship + 0x24) = runtime_b80bc(rotFwd.x, rotFwd.z);
-    *(int *)(ship + 0x28) = runtime_b80bc(-rotFwd.y, runtime_b8228(&fwdVec));
-    runtime_b83b8(*(int *)(ship + 0x24), *(int *)(ship + 0x28), 0, &combinedMat);
-    runtime_b84b8(&rightVec, &rotRight, &combinedMat);
-    *(int *)(ship + 0x2c) = runtime_b80bc(rightVec.y, rightVec.x);
+    *(int *)(ship + 0x24) = angle_atan2(rotFwd.x, rotFwd.z);
+    *(int *)(ship + 0x28) = angle_atan2(-rotFwd.y, vec_length(&fwdVec));
+    euler_to_matrix_zxy(*(int *)(ship + 0x24), *(int *)(ship + 0x28), 0, &combinedMat);
+    vec_mul_matrix(&rightVec, &rotRight, &combinedMat);
+    *(int *)(ship + 0x2c) = angle_atan2(rightVec.y, rightVec.x);
   }
 }
 
@@ -260,7 +260,7 @@ void flight_8e3f7(int ship)
 
 /** @brief Checks whether two ships are within collision/proximity thresholds.
  *  @note [asm] DOS VA 0x8e5a1, 800 bytes. */
-undefined1 flight_8e5a1(int ship1, int ship2)
+undefined1 flight_ships_too_close(int ship1, int ship2)
 {
   FlightVec3 relVel;
   FlightVec3 next2;
@@ -273,7 +273,7 @@ undefined1 flight_8e5a1(int ship1, int ship2)
   if (*(int *)(ship2 + 0x24) != 0 || ((*(unsigned int *)(ship2 + 0x28) & 0x80) ? 1 : 0)) {
     return 0;
   }
-  dist = runtime_b81ec((float *)(ship1 + 0x12c), (float *)(ship2 + 0x12c));
+  dist = vec_distance((float *)(ship1 + 0x12c), (float *)(ship2 + 0x12c));
   if (dist > 8000.0) {
     return 0;
   }
@@ -292,19 +292,19 @@ undefined1 flight_8e5a1(int ship1, int ship2)
   next2.x += *(float *)(ship2 + 0x138);
   next2.y += *(float *)(ship2 + 0x13c);
   next2.z += *(float *)(ship2 + 0x140);
-  threshold = FLIGHT_MAX(runtime_b8228((float *)(ship2 + 0x138)), runtime_b8228((float *)(ship1 + 0x138)));
+  threshold = FLIGHT_MAX(vec_length((float *)(ship2 + 0x138)), vec_length((float *)(ship1 + 0x138)));
   threshold = threshold * 4.5;
   threshold += FLIGHT_MAX(*(float *)(ship2 + 0x2c), *(float *)(ship1 + 0x2c));
-  if (camera_8f210(&pos1, &pos2, threshold)) {
+  if (camera_within_distance(&pos1, &pos2, threshold)) {
     return 1;
   }
-  if (camera_8f210(&next1, &next2, threshold)) {
+  if (camera_within_distance(&next1, &next2, threshold)) {
     return 1;
   }
   relVel.x = *(float *)(ship1 + 0x138) - *(float *)(ship2 + 0x138);
   relVel.y = *(float *)(ship1 + 0x13c) - *(float *)(ship2 + 0x13c);
   relVel.z = *(float *)(ship1 + 0x140) - *(float *)(ship2 + 0x140);
-  if (camera_8f210(&pos1, &pos2, runtime_b8228(&relVel) * 4.0)) {
+  if (camera_within_distance(&pos1, &pos2, vec_length(&relVel) * 4.0)) {
     return 1;
   }
   return 0;
@@ -359,7 +359,7 @@ void flight_combined_reactor_output(int ship)
     }
   }
   else {
-    reactorPct = damage_6f99f(shipData);
+    reactorPct = damage_reactor_power_percent(shipData);
     if (reactorPct < 25) {
       failed = 1;
     }
@@ -377,14 +377,14 @@ void flight_combined_reactor_output(int ship)
   if (failed) {
     if (g_flight_latch_a == 0) {
       if (isEnterprise) {
-        audio_7515c(0x81, 0x123, 0);
-        audio_7515c(0x82, 0x246, 1);
-        scanner_92bc8(*(int *)(ship + 0x1c), "Warp engage failed.");
+        audio_cue_schedule(0x81, 0x123, 0);
+        audio_cue_schedule(0x82, 0x246, 1);
+        scanner_add_message(*(int *)(ship + 0x1c), "Warp engage failed.");
         if (reactorPct < 50) {
-          scanner_92bc8(*(int *)(ship + 0x1c), "Combined reactor output inadequate.");
+          scanner_add_message(*(int *)(ship + 0x1c), "Combined reactor output inadequate.");
         }
         if (drivePct < 50) {
-          scanner_92bc8(*(int *)(ship + 0x1c), "Combined drive output inadequate.");
+          scanner_add_message(*(int *)(ship + 0x1c), "Combined drive output inadequate.");
         }
       }
     }
@@ -397,15 +397,15 @@ void flight_combined_reactor_output(int ship)
   sound_cue_play(0x71, 0);
   sounds_fade(2, 2);
   cpputils_clear_screen(0);
-  movie_19dc1(util_random_below(((int)g_movie_pick_range >> 0x18) - 1) + 0x15, movieName);
+  movie_filename_by_id(util_random_below(((int)g_movie_pick_range >> 0x18) - 1) + 0x15, movieName);
   movie_play(movieName);
   cpputils_clear_screen(0);
-  pal = (Menu *)resmgr_2160c("STANDARD.PAL", (SCRIPT *)fvfaudio_16894());
+  pal = (Menu *)resmgr_load("STANDARD.PAL", (SCRIPT *)resource_size_unused());
   memcpy(&g_palette_upper_half, pal, 0x180);
   resmgr_free(pal);
   cpputils_show_palette();
   cpputils_show_picture("cheap.pic", 0x21);
-  awayteam_update_span_bounds(0, 0, 0x27f, 0x1df);
+  screen_mark_dirty(0, 0, 0x27f, 0x1df);
   spr1 = new("..\\space\\flight.cpp", 0x75c) Sprite("viewscan.spr", 0);
   adminmnu_set_layer(spr1, 0xfffff830);
   newwins_sprite_show(spr1);
@@ -418,7 +418,7 @@ void flight_combined_reactor_output(int ship)
   endTime = g_game_clock + 0x369;
   do {
     newwins_run_window_events(&g_main_window, 0);
-    sprite_2769f();
+    screen_update_frame();
   } while ((int)g_game_clock < endTime);
   delete spr3;
   delete spr2;
@@ -429,7 +429,7 @@ void flight_combined_reactor_output(int ship)
   {
     FlightVec3 warpOffset;
 
-    runtime_b8190(&warpOffset, (float)(warpDist + (warpDist >> 2)), *(int *)(ship + 0x150), *(int *)(ship + 0x154));
+    vec_from_angles(&warpOffset, (float)(warpDist + (warpDist >> 2)), *(int *)(ship + 0x150), *(int *)(ship + 0x154));
     *(float *)(ship + 0x12c) += warpOffset.x;
     *(float *)(ship + 0x130) += warpOffset.y;
     *(float *)(ship + 0x134) += warpOffset.z;
@@ -440,12 +440,12 @@ void flight_combined_reactor_output(int ship)
     *(int *)(*(int *)(shipData + 0x20) + 0x1140) = 0;
     cpputils_clear_screen(0);
     cpputils_show_picture("spc00a.pic", 0x61);
-    awayteam_update_span_bounds(0, 0, 0x27f, 0x1df);
+    screen_mark_dirty(0, 0, 0x27f, 0x1df);
     g_viewscr_trigger_arg = 0xffffffff;
     g_flight_flag_c = 1;
     if (*(unsigned int *)g_Combat_211380 > 1) {
       for (i = 1; i < *(unsigned int *)g_Combat_211380; i++) {
-        float dist = runtime_b81ec(((FlightCombat *)g_Combat_211380)->ships[i]->pos, ((FlightCombat *)g_Combat_211380)->ships[0]->pos);
+        float dist = vec_distance(((FlightCombat *)g_Combat_211380)->ships[i]->pos, ((FlightCombat *)g_Combat_211380)->ships[0]->pos);
         if (dist < 110000.0f) {
           escapedAll = 0;
         }
@@ -453,7 +453,7 @@ void flight_combined_reactor_output(int ship)
     }
     if (escapedAll) {
       g_flight_flag_d = 0;
-      anim_7865d();
+      anim_tactical_ai_disable();
     }
   }
 }

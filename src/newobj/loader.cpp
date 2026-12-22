@@ -23,14 +23,14 @@
 #include <string.h>
 
 class SCRIPT;
-undefined4 resmgr_2160c(undefined4 name, SCRIPT *info);
+undefined4 resmgr_load(undefined4 name, SCRIPT *info);
 void resmgr_free(void *data);
-extern "C" void *_ncalloc(unsigned bytes, const char *tag, const char *file, int line);
+extern "C" void *mem_alloc(unsigned bytes, const char *tag, const char *file, int line);
 
 #if defined(PLATFORM_MAC)
 void mac_fatal_error(int code, char *message);
 #define loader_fatal(message, line) mac_fatal_error(1, (message))
-#define loader_alloc(bytes, tag, dos_line, mac_line) _ncalloc((bytes), (tag), "loader.cpp", (mac_line))
+#define loader_alloc(bytes, tag, dos_line, mac_line) mem_alloc((bytes), (tag), "loader.cpp", (mac_line))
 /* The resources are little-endian. */
 #define LE16(v) ((short)((((v) & 0xff) << 8) | (((v) >> 8) & 0xff)))
 #define LE32(v) ((((v) & 0xff) << 24) | (((v) & 0xff00) << 8) | (((v) >> 8) & 0xff00) | (((v) >> 24) & 0xff))
@@ -41,7 +41,7 @@ void sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
     trace("%s\n", (message)); \
     trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\newobj\\loader.cpp", (line)); \
     sttng_fatal_error(0, (message), config_error_exit_code())
-#define loader_alloc(bytes, tag, dos_line, mac_line) _ncalloc((bytes), (tag), "..\\newobj\\loader.cpp", (dos_line))
+#define loader_alloc(bytes, tag, dos_line, mac_line) mem_alloc((bytes), (tag), "..\\newobj\\loader.cpp", (dos_line))
 #define LE16(v) (v)
 #define LE32(v) (v)
 #endif
@@ -648,7 +648,7 @@ Object *loader_load_object_file(const char *filename)
     void *unused = 0;
     Object *object = 0;
 
-    data = (char *)resmgr_2160c((undefined4)filename, (SCRIPT *)&length);
+    data = (char *)resmgr_load((undefined4)filename, (SCRIPT *)&length);
     if (data != 0) {
         int more;
         int size;
@@ -1220,7 +1220,7 @@ PhaserData *loader_load_phaser_file(int id)
 
     phaser = (PhaserData *)loader_alloc(sizeof(PhaserData), "PhaserData", 0x443, 0x54c);
     sprintf(filename, "p_%06x.bst", id);
-    data = (char *)resmgr_2160c((undefined4)filename, (SCRIPT *)&length);
+    data = (char *)resmgr_load((undefined4)filename, (SCRIPT *)&length);
     if (data != 0) {
         end = data + length;
         p = data;
@@ -1293,7 +1293,7 @@ void *loader_load_phaser_map(int world)
     int i;
     long value;
 
-    data = (char *)resmgr_2160c((undefined4)"phaser.map", (SCRIPT *)&length);
+    data = (char *)resmgr_load((undefined4)"phaser.map", (SCRIPT *)&length);
     end = data + length;
     p = data;
     bytes = 8;

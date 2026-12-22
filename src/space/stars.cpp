@@ -14,13 +14,13 @@ extern "C" {
 char *itoa(int value, char *buf, int radix);          /* 0xb70af */
 void  srand(unsigned seed);                           /* 0xb1b79 */
 }
-int   runtime_b0d1e(const char *name, const char *mode);   /* fopen */
-unsigned runtime_b1123(void *ptr, unsigned size, unsigned count, int f);   /* fwrite */
-int   runtime_b0f7e(int f);                           /* fclose */
-void  message_2de29(...);
+int   crt_fopen(const char *name, const char *mode);   /* fopen */
+unsigned crt_fwrite(void *ptr, unsigned size, unsigned count, int f);   /* fwrite */
+int   crt_fclose(int f);                           /* fclose */
+void  mono_message(...);
 void stars_randomize(void);
 void  sound_cue_play(int cue, unsigned char flag);
-void  space_7865d(void);
+void  anim_tactical_ai_disable(void);
 struct Star;
 void  weapons_camera_rotate(int *rot);
 void  weapons_draw_starfield(Star *stars);
@@ -60,15 +60,15 @@ void stars_save_level_file(undefined4 level)
   strcpy(name, "level");
   strcat(name, digits);
   strcat(name, ".dat");
-  f = runtime_b0d1e(name, "wb");
+  f = crt_fopen(name, "wb");
   if (f == 0) {
-    message_2de29("Couldn't create file.");
+    mono_message("Couldn't create file.");
   } else {
     units = g_ship_units;
     for (i = 0; i < units->count; i++) {
-      runtime_b1123(&units->units[i].f34, 4, 1, f);
+      crt_fwrite(&units->units[i].f34, 4, 1, f);
     }
-    runtime_b0f7e(f);
+    crt_fclose(f);
   }
   return;
 }
@@ -98,7 +98,7 @@ void stars_class_cue(void)
     break;
   }
   g_stars_busy = 0;
-  space_7865d();
+  anim_tactical_ai_disable();
   return;
 }
 

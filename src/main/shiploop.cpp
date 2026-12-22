@@ -16,7 +16,7 @@
 #include "object.h"
 #include "sprite.h"
 
-/** Sound volume setting (read by adminmnu_get_dat_102ac4 / shiploop_get_dat_102ac4). Lives in the INI/options data area. [asm] Was Ghidra DAT_00102ac4 (DOS 0x102ac4). */
+/** Sound volume setting (read by sound_get_volume / shiploop_get_dat_102ac4). Lives in the INI/options data area. [asm] Was Ghidra DAT_00102ac4 (DOS 0x102ac4). */
 #define g_sound_volume (DAT_00102ac4)
 
 /** Window record pumped while legaleze.spr is on screen (boot_legal_pump). [inf] Was Ghidra DAT_0018aa44 (DOS 0x18aa44). */
@@ -41,7 +41,7 @@ public:
 };
 
 void  seed_random(unsigned int);                               /**< DOS 0xb1b79 (runtime: srand) */
-void  sttng_501e4(void);
+void  astro_reset_status(void);
 void  sprite_show(void *spr, int z);                           /**< DOS 0x124b8 */
 unsigned char file_exists(const char *name);                   /**< DOS 0x21bab */
 void  write_savegame(int slot);
@@ -53,15 +53,15 @@ unsigned transporter_room_loop(void);
 unsigned bridge_viewscreen_session(int mode, int arg);
 short astro_updating_records_per(short a, short b, short c, short d, short e, short f);
 short computer_run(Computer *comp, int a, int b);
-unsigned space_80e90(void);
+unsigned space_run_combat(void);
 unsigned mech_engineering_frame(void);
-short mech_6d7a0(short code);
+short mech_check_game_over(short code);
 void  units_control_audio(int a, int b, int c, unsigned char d, undefined4 e);
-unsigned holodeck_64d14(void);
-unsigned sttng_146b8(int arg);
+unsigned holodeck_run(void);
+unsigned cpputils_run_ending(int arg);
 void  converse_replay_free_all(void);
 void  sounds_fade(int ch, int mode);
-void  transporter_6231d(unsigned char flag);
+void  bridge_cleanup_sprites(unsigned char flag);
 char  load_world(int world, char reload);
 void  load_screen(int screen, unsigned char flag);
 void  away_ui_build(void);
@@ -86,20 +86,20 @@ void  movie_play(...);
 void  movie_mark_seen(...);
 void  cpputils_show_palette(...);
 void  newwins_run_window_events(...);
-void  sprite_2769f(...);
+void  screen_update_frame(...);
 void  startup_init(...);
 void  sttng_shutdown(void);
-void  runtime_b1bbd(...);
+void  crt_exit(...);
 
-undefined4 shiploop_13ab4(void);
-undefined4 shiploop_13ad4(void);
-undefined4 shiploop_13af4(void);
-undefined4 shiploop_13b14(void);
-undefined4 shiploop_13b34(void);
-undefined4 shiploop_13b54(void);
+undefined4 shiploop_default_body(void);
+undefined4 shiploop_default_station(void);
+undefined4 shiploop_default_moon(void);
+undefined4 shiploop_default_planet(void);
+undefined4 shiploop_default_system(void);
+undefined4 shiploop_default_sector(void);
 undefined4 shiploop_get_dat_102ac4(void);
-undefined4 shiploop_13b94(void);
-undefined4 shiploop_13bb4(void);
+undefined4 shiploop_default_subtopic(void);
+undefined4 shiploop_default_topic(void);
 
 /** Screen (mode) codes returned by the mode functions and kept in `g_vmstate->screen`.  [dec] shiploop 0x1319a. */
 enum Screen {
@@ -108,10 +108,10 @@ enum Screen {
     SCREEN_VIEWSCREEN = 2,       /**< bridge_viewscreen_session 0x63278 */
     SCREEN_ASTRO = 4,            /**< astro 0x4828f */
     SCREEN_COMPUTER = 5,         /**< computer 0x55723 */
-    SCREEN_ENGINEERING_A = 7,    /**< space_80e90 then mech_6d7a0 */
-    SCREEN_ENGINEERING_B = 9,    /**< mech_engineering_frame then mech_6d7a0 */
-    SCREEN_HOLODECK = 10,        /**< holodeck_64d14 */
-    SCREEN_ENDING = 0xfe,        /**< game ended; entrance = ending code (sttng_146b8) */
+    SCREEN_ENGINEERING_A = 7,    /**< space_run_combat then mech_check_game_over */
+    SCREEN_ENGINEERING_B = 9,    /**< mech_engineering_frame then mech_check_game_over */
+    SCREEN_HOLODECK = 10,        /**< holodeck_run */
+    SCREEN_ENDING = 0xfe,        /**< game ended; entrance = ending code (cpputils_run_ending) */
     SCREEN_QUIT = 0xff,
     SCREEN_AWAY_RESUME = 0xff00  /**< re-enter the away mission */
 };
@@ -133,7 +133,7 @@ void main_loop(void)
   lead = 0;
   g_computer = new("..\\main\\shiploop.cpp", 0xc4) Computer();
   seed_random(time(0));
-  sttng_501e4();
+  astro_reset_status();
   lastMode = 0;
   g_vmstate->world = 0x5f;
   if (next == 0) {
@@ -182,8 +182,8 @@ void main_loop(void)
     case SCREEN_ASTRO:
       lastMode = 4;
       if (arg == 0) {
-        next = astro_updating_records_per((short)shiploop_13b54(), (short)shiploop_13b34(), (short)shiploop_13b14(),
-                                          (short)shiploop_13af4(), (short)shiploop_13ad4(), (short)shiploop_13ab4());
+        next = astro_updating_records_per((short)shiploop_default_sector(), (short)shiploop_default_system(), (short)shiploop_default_planet(),
+                                          (short)shiploop_default_moon(), (short)shiploop_default_station(), (short)shiploop_default_body());
       } else if ((short)(g_astro_flags & 0xf0) == (short)0x40) {
         next = astro_updating_records_per(g_astro_x, g_astro_y, g_astro_z, -1, -1, g_astro_sel);
       } else {
@@ -193,7 +193,7 @@ void main_loop(void)
     case SCREEN_COMPUTER:
       lastMode = 0;
       if (arg == 0) {
-        next = computer_run(g_computer, shiploop_13bb4(), shiploop_13b94());
+        next = computer_run(g_computer, shiploop_default_topic(), shiploop_default_subtopic());
       } else {
         next = computer_run(g_computer, 1, arg - 1);
       }
@@ -204,8 +204,8 @@ void main_loop(void)
       lastMode = 7;
       g_mode_a = (short)lastMode;
       g_mode_b = 0;
-      next = space_80e90();
-      next = mech_6d7a0((short)next);
+      next = space_run_combat();
+      next = mech_check_game_over((short)next);
       if (g_vmstate->teamLead != 0) lead = g_vmstate->teamLead;
       units_control_audio(0, 3, 8, 0, shiploop_get_dat_102ac4());
       g_engineering_save = savedEngineering;
@@ -217,14 +217,14 @@ void main_loop(void)
       g_mode_a = (short)lastMode;
       g_mode_b = 0;
       next = mech_engineering_frame();
-      next = mech_6d7a0((short)next);
+      next = mech_check_game_over((short)next);
       if (g_vmstate->teamLead != 0) lead = g_vmstate->teamLead;
       units_control_audio(0, 3, 8, 0, shiploop_get_dat_102ac4());
       g_engineering_save = savedEngineering;
       break;
     case SCREEN_HOLODECK:
       lastMode = 0;
-      next = holodeck_64d14();
+      next = holodeck_run();
       break;
     case SCREEN_TRANSPORTER:
       lastMode = SCREEN_TRANSPORTER;
@@ -234,7 +234,7 @@ void main_loop(void)
       arg = (int)(next & 0xff00) >> 8;
       if (screen == 0xb) {
         lastMode = 0;
-        transporter_6231d(1);
+        bridge_cleanup_sprites(1);
         sounds_fade(2, 3);
         converse_replay_free_all();
         load_world(g_vmstate->beamWorld != 8 ? g_vmstate->beamWorld : 5, 0);
@@ -261,7 +261,7 @@ void main_loop(void)
       }
       break;
     case SCREEN_ENDING:
-      next = sttng_146b8(arg);
+      next = cpputils_run_ending(arg);
       lead = 0;
       g_vmstate->flag0 = 0;
       break;
@@ -288,23 +288,23 @@ void main_loop(void)
 /** @name Mode-parameter stubs
  *  Retail builds compile these away to constants; the call sites remain.  @{ */
 /** @brief Returns default astrogation body argument (-1). @note [asm] DOS VA 0x13ab4, 29 bytes. */
-undefined4 shiploop_13ab4(void) { return 0xffffffff; }
+undefined4 shiploop_default_body(void) { return 0xffffffff; }
 /** @brief Returns default astrogation station argument (-1). @note [asm] DOS VA 0x13ad4, 29 bytes. */
-undefined4 shiploop_13ad4(void) { return 0xffffffff; }
+undefined4 shiploop_default_station(void) { return 0xffffffff; }
 /** @brief Returns default astrogation moon argument (-1). @note [asm] DOS VA 0x13af4, 29 bytes. */
-undefined4 shiploop_13af4(void) { return 0xffffffff; }
+undefined4 shiploop_default_moon(void) { return 0xffffffff; }
 /** @brief Returns default astrogation planet argument (-1). @note [asm] DOS VA 0x13b14, 29 bytes. */
-undefined4 shiploop_13b14(void) { return 0xffffffff; }
+undefined4 shiploop_default_planet(void) { return 0xffffffff; }
 /** @brief Returns default astrogation system argument (-1). @note [asm] DOS VA 0x13b34, 29 bytes. */
-undefined4 shiploop_13b34(void) { return 0xffffffff; }
+undefined4 shiploop_default_system(void) { return 0xffffffff; }
 /** @brief Returns default astrogation sector argument (-1). @note [asm] DOS VA 0x13b54, 29 bytes. */
-undefined4 shiploop_13b54(void) { return 0xffffffff; }
+undefined4 shiploop_default_sector(void) { return 0xffffffff; }
 /** @brief UI sound parameter passed to the engineering mode's 0x74bb4 call. @note [asm] DOS VA 0x13b74, 30 bytes. */
 undefined4 shiploop_get_dat_102ac4(void) { return g_sound_volume; }
 /** @brief Returns default computer sub-topic (0). @note [asm] DOS VA 0x13b94, 29 bytes. */
-undefined4 shiploop_13b94(void) { return 0; }
+undefined4 shiploop_default_subtopic(void) { return 0; }
 /** @brief Returns default computer topic (0). @note [asm] DOS VA 0x13bb4, 29 bytes. */
-undefined4 shiploop_13bb4(void) { return 0; }
+undefined4 shiploop_default_topic(void) { return 0; }
 /** @} */
 
 /** @brief The program's `main`: banner, start-up, intro, game, shut-down.
@@ -318,7 +318,7 @@ void boot_main(undefined4 argc, undefined4 argv)
   startup_init();
   boot_sequence();
   sttng_shutdown();
-  runtime_b1bbd(0);
+  crt_exit(0);
 }
 
 /** @brief Plays the intro movies and enters the main loop.
@@ -337,5 +337,5 @@ void boot_sequence(void)
 void boot_legal_pump(undefined4 unused)
 {
   newwins_run_window_events(&g_main_window, 0);
-  sprite_2769f();
+  screen_update_frame();
 }

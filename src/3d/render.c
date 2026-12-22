@@ -120,7 +120,7 @@ void lib3d_frame_begin(void)
 }
 
 /** @brief Calls screen_double.  @note DOS VA 0xbcd68 [asm]. */
-void lib3d_bcd68(void)
+void lib3d_present_double(void)
 {
     screen_double();
 }
@@ -434,7 +434,7 @@ void grad_store(Fix64 *dx, Fix64 *e1, Fix64 *e2)
 /** @brief Fill a convex polygon of n vertices as a fan of triangles from v[0], testing and writing the per-pixel
  *  buffer.  A colour of 0x100 or more is a depth shade (shade << 8; 0x4000 draws nothing) that picks the colour tables
  *  and adds mode 0x20.  Counts the triangles drawn in g_lib3d_2369b8.  @note DOS VA 0xbcd70 [asm]. */
-void lib3d_bcd70(PolyVertex *v, void *src, int mode, int n, int colour)
+void lib3d_fill_polygon_depth(PolyVertex *v, void *src, int mode, int n, int colour)
 {
     PolyVertex *first;
     int y;
@@ -477,8 +477,8 @@ void lib3d_bcd70(PolyVertex *v, void *src, int mode, int n, int colour)
     } while (n-- != 0);
 }
 
-/** @brief lib3d_bcd70 without the per-pixel buffer (draw flag 0x8000).  @note DOS VA 0xbceb8 [asm]. */
-void lib3d_bceb8(PolyVertex *v, void *src, int mode, int n, int colour)
+/** @brief lib3d_fill_polygon_depth without the per-pixel buffer (draw flag 0x8000).  @note DOS VA 0xbceb8 [asm]. */
+void lib3d_fill_polygon(PolyVertex *v, void *src, int mode, int n, int colour)
 {
     PolyVertex *first;
     int y;

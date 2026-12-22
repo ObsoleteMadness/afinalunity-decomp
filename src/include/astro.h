@@ -35,7 +35,7 @@ struct AstroMoon {
     byte unknown_05[3];
     long picture;                  /**< +0x08 its picture (astro_draw_planet_image) [inf] */
     AstroPoint pos;                /**< +0x0c */
-    char **text;                   /**< +0x18 its description lines, made by universe_5c84e, ended by "\x02" */
+    char **text;                   /**< +0x18 its description lines, made by universe_describe_moon, ended by "\x02" */
     char *name;                    /**< +0x1c */
     byte moon_flags;               /**< +0x20 0x10 inhabited (universe_set_inhabited) */
     byte unknown_21;
@@ -51,7 +51,7 @@ struct AstroPlanet {
     byte unknown_06[2];
     long picture;                  /**< +0x08 its picture (astro_draw_planet_image) [inf] */
     AstroPoint pos;                /**< +0x0c */
-    char **text;                   /**< +0x18 its description lines (universe_gas_supergiant_planet) */
+    char **text;                   /**< +0x18 its description lines (universe_describe_planet) */
     char *name;                    /**< +0x1c */
     union {
         byte flags;                /**< +0x20 1 has a ring, 0x10 inhabited (system-view filter bit 1) */
@@ -80,7 +80,7 @@ struct AstroStation {
     unsigned char kind;            /**< +0x06 0x83 and 0x84 draw beside their planet in the system view */
     byte unknown_07[5];
     AstroPoint pos;                /**< +0x0c */
-    char **text;                   /**< +0x18 its description lines (universe_current_status_this) */
+    char **text;                   /**< +0x18 its description lines (universe_describe_station) */
     char *name;                    /**< +0x1c */
     union {
         long sector;               /**< +0x20 a station in open space: its sector */
@@ -100,7 +100,7 @@ struct AstroBody {
     char type;                     /**< +0x06 'A', 'B', 'D', 'E': which voice line a scanned body gets (astro_selection_to_cursor) */
     byte unknown_07[5];
     AstroPoint pos;                /**< +0x0c */
-    char **text;                   /**< +0x18 its description lines (universe_subspace_distortion_danger) */
+    char **text;                   /**< +0x18 its description lines (universe_describe_phenomenon) */
     char *name;                    /**< +0x1c */
     byte unknown_20[4];
     long unknown_24;               /**< +0x24 passed to the course record by astro_plot_course [asm] 0x4535e */
@@ -187,7 +187,7 @@ class AstroBox;
 enum AstroView { ASTRO_VIEW_SPACE, ASTRO_VIEW_SECTOR, ASTRO_VIEW_SYSTEM };
 
 /** The astrogation screen's settings: ast_stat.dat +0x25c, copied to DOS 0x210258 while the screen is open.
- *  The first 0x84 bytes are saved (AstroState.py); the spin fields after them are runtime only (astro_437d3). */
+ *  The first 0x84 bytes are saved (AstroState.py); the spin fields after them are runtime only (astro_idle_tick). */
 struct AstroScreen {
     AstroView which_screen;        /**< +0x00 0 space, 1 sector, 2 system */
     signed char which_panel;       /**< +0x01 0 info, 1 course, 2 display */
@@ -223,12 +223,12 @@ struct AstroScreen {
     short spin_azimuth_dir;        /**< +0x8e sign: which way azimuth turns, 0 = not */
     short spin_elevation;          /**< +0x90 */
     short spin_elevation_dir;      /**< +0x92 */
-    AstroBox *boxes;               /**< +0x94 (0x2102ec) the system view's click boxes, new[]'d by astro_4f116; g_selected follows at 0x2102f0 */
+    AstroBox *boxes;               /**< +0x94 (0x2102ec) the system view's click boxes, new[]'d by astro_build_system_boxes; g_selected follows at 0x2102f0 */
 };
 
 /** A click box on the astrogation system view (0x20 bytes): which place it selects and where it is.  Constructed by
  *  astromap's 0x51f64 (clears it: place -1, the rest 0); its empty inline destructor is emitted at 0x50af0, after astro.cpp's code.
- *  astro_4f116 builds an array of them with new[] (Watcom's array type signature at 0x508ec, element size 0x20). */
+ *  astro_build_system_boxes builds an array of them with new[] (Watcom's array type signature at 0x508ec, element size 0x20). */
 class AstroBox {
 public:
     AstroBox();                    /**< DOS 0x51f64 (astromap_pos_construct) */

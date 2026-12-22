@@ -64,7 +64,7 @@ struct EncounterVector {
 /** A star-map description (0x30 bytes, astromap.cpp): the name and place of a body, the payload of a route trigger. */
 class AstroCourse {
 public:
-  /** DOS 0x5223d (astromap_5223d) */
+  /** DOS 0x5223d (astromap_desc_init) */
   AstroCourse(char *name,AstroPoint from,AstroPoint to,long unknown_a,long unknown_b,short sector,signed char kind,
               short system,short planet,signed char flag,signed char unknown_c);
   ~AstroCourse();                                     /**< DOS 0x522e0 */
@@ -128,7 +128,7 @@ void encountr_schedule_route_triggers(const AstroPoint *origin, const void *cour
     maximum_x = start.x;
   }
   sector = sectors;
-  sensor_percent = damage_6f463(0);
+  sensor_percent = damage_shield_rating(0);
   for (sector_index = 0; sector_index < 512; sector_index++) {
     int required_radius;
     int scaled_radius;
@@ -407,9 +407,9 @@ void encountr_fractal_subdivide(int x0,int y0,int x1,int y1)
   encountr_fractal_subdivide(x0,mid_y,mid_x,y1);
 }
 
-/** @brief (not yet identified)
+/** @brief Constructor of the globe picture parameters.
  *  @note DOS VA 0x588b0, 75 bytes. */
-undefined1 * encountr_588b0(undefined1 *param_1)
+undefined1 * encountr_globe_params_init(undefined1 *param_1)
 
 {
   param_1[2] = 0;

@@ -128,28 +128,28 @@ extern int   g_no_palette_fade;         /**< DOS 0x151358: nonzero in high-colou
 extern int   g_palette_fade;            /**< DOS 0x15135c: 0 none, 1 in, 2 out */
 
 /* ---- the rest of the game ---- */
-extern "C" void *_ncalloc(unsigned size, const char *tag, const char *file, int line);
+extern "C" void *mem_alloc(unsigned size, const char *tag, const char *file, int line);
 SoundNode *lists_push_front(SoundNode *head, DosSample *data);
 SoundNode *lists_remove(SoundNode *head, DosSample *data);
-int   resmgr_21699(char *name, int *size);
-int   resmgr_216d2(int file, void *buffer, int bytes);
-void  resmgr_2170f(int file, int offset, int origin);
-void  resmgr_2173a(int file);
-void  sprite_free(void *p, const char *file, int line);
-void  sprite_2769f(void);
-void  awayteam_35b38(void *from, void *to, int bytes, SampleDecoderState *state);   /* decode mono ADPCM */
-void  awayteam_35e15(void *from, void *to, int bytes, SampleDecoderState *state);   /* decode stereo ADPCM */
-int   awayteam_35934(void *code, int bytes);        /* DPMI-lock code */
-int   awayteam_35979(void *code, int bytes);        /* DPMI-unlock code */
-int   awayteam_359be(void *data, int bytes);        /* DPMI-lock data */
-int   awayteam_dpmi_int31(void *data, int bytes);   /* DPMI-unlock data */
-void  awayteam_set_dat_15955c(void (*tick)(void));  /* routine the game's timer interrupt calls */
+int   resmgr_stream_open(char *name, int *size);
+int   resmgr_stream_read(int file, void *buffer, int bytes);
+void  resmgr_stream_seek(int file, int offset, int origin);
+void  resmgr_stream_close(int file);
+void  mem_free(void *p, const char *file, int line);
+void  screen_update_frame(void);
+void  adpcm_decode_mono(void *from, void *to, int bytes, SampleDecoderState *state);   /* decode mono ADPCM */
+void  adpcm_decode_stereo(void *from, void *to, int bytes, SampleDecoderState *state);   /* decode stereo ADPCM */
+int   lock_code_region(void *code, int bytes);        /* DPMI-lock code */
+int   unlock_code_region(void *code, int bytes);        /* DPMI-unlock code */
+int   lock_data_region(void *data, int bytes);        /* DPMI-lock data */
+int   unlock_data_region(void *data, int bytes);   /* DPMI-unlock data */
+void  timer_set_callback(void (*tick)(void));  /* routine the game's timer interrupt calls */
 void  awaycurs_idle_cursor_timer(int event);
 void  cpputils_set_palette(byte *colours, int count, int first, int wait);
 int   newwins_run_window_events(void *window, int flags);
 int   key_read(void);
 void  sttng_fatal_error(int code, ...);
-int runtime_b2860(...);  /* stricmp */
+int crt_strcmp(...);  /* stricmp */
 
 void streamer_code_start(void);
 void streamer_code_end(void);
@@ -170,16 +170,16 @@ void __far __cdecl sounds_stream_callback(WORD driver, WORD reason, WORD sample)
  *  @note [asm] DOS VA 0x21c24, 49 bytes. */
 void sounds_lock_streamer(void)
 {
-    awayteam_35934((char *)streamer_code_start, (char *)streamer_code_end - (char *)streamer_code_start);
-    awayteam_359be(&g_streamer_lock_start, &g_streamer_lock_end - &g_streamer_lock_start);
+    lock_code_region((char *)streamer_code_start, (char *)streamer_code_end - (char *)streamer_code_start);
+    lock_data_region(&g_streamer_lock_start, &g_streamer_lock_end - &g_streamer_lock_start);
 }
 
 /** @brief Undoes sounds_lock_streamer.
  *  @note [asm] DOS VA 0x21c58, 49 bytes. */
 void sounds_unlock_streamer(void)
 {
-    awayteam_35979((char *)streamer_code_start, (char *)streamer_code_end - (char *)streamer_code_start);
-    awayteam_dpmi_int31(&g_streamer_lock_start, &g_streamer_lock_end - &g_streamer_lock_start);
+    unlock_code_region((char *)streamer_code_start, (char *)streamer_code_end - (char *)streamer_code_start);
+    unlock_data_region(&g_streamer_lock_start, &g_streamer_lock_end - &g_streamer_lock_start);
 }
 
 /** @brief Sample format from the file extension: xxC is ADPCM, Mxx an effect (mono), Vxx a voice (mono, half volume).
@@ -214,7 +214,7 @@ int sounds_init(void)
 
   sounds_lock_timer();
   g_sound_driver_up = 0;
-  awayteam_set_dat_15955c(sounds_timer_tick);
+  timer_set_callback(sounds_timer_tick);
   if (!g_sound_card) {
     g_sound_on = 0;
     g_music_on = 0;
@@ -270,7 +270,7 @@ void sounds_shutdown(void)
 {
     int error;
 
-    awayteam_set_dat_15955c(0);
+    timer_set_callback(0);
     sounds_unlock_timer();
     if (g_sound_driver_up && g_sound_card != 0) {
         sosDIGIUnLockMemory();
@@ -299,23 +299,23 @@ DosSample *sound_load_sample(char *filename, char decode, char loop)
   if (g_sound_on == (char)0) {
     return 0;
   }
-  resource = resmgr_21699(filename, &size);
+  resource = resmgr_stream_open(filename, &size);
   if (resource < 0) {
     return 0;
   }
   format = sounds_format_of_name(filename);
   if (decode && (format & FormatAdpcm)) {
-    sample = (DosSample *)_ncalloc(size * 4 + sizeof(DosSample), filename, "..\\lib\\sounds.cpp", 0x231);
+    sample = (DosSample *)mem_alloc(size * 4 + sizeof(DosSample), filename, "..\\lib\\sounds.cpp", 0x231);
     if (sample == 0) {
       return 0;
     }
     sample->buffer = (char *)(sample + 1);
-    packed = _ncalloc(size, "tmp", "..\\lib\\sounds.cpp", 0x236);
+    packed = mem_alloc(size, "tmp", "..\\lib\\sounds.cpp", 0x236);
     if (packed == 0) {
-      sprite_free(sample, "..\\lib\\sounds.cpp", 0x238);
+      mem_free(sample, "..\\lib\\sounds.cpp", 0x238);
       return 0;
     }
-    resmgr_216d2(resource, packed, size);
+    resmgr_stream_read(resource, packed, size);
     size *= 4;
     state[0].flags = 0;
     state[0].codec = 7;
@@ -323,23 +323,23 @@ DosSample *sound_load_sample(char *filename, char decode, char loop)
     state[0].padding = 0;
     state[0].sample_bits = g_sound_caps.wBitsPerSample == 8 ? 8 : 16;
     if (format & FormatMono) {
-      awayteam_35b38(packed, sample->buffer, size, state);
+      adpcm_decode_mono(packed, sample->buffer, size, state);
     }
     else {
       state[1] = state[0];
-      awayteam_35e15(packed, sample->buffer, size, state);
+      adpcm_decode_stereo(packed, sample->buffer, size, state);
     }
-    sprite_free(packed, "..\\lib\\sounds.cpp", 0x250);
+    mem_free(packed, "..\\lib\\sounds.cpp", 0x250);
   }
   else {
-    sample = (DosSample *)_ncalloc(size + sizeof(DosSample), filename, "..\\lib\\sounds.cpp", 0x256);
+    sample = (DosSample *)mem_alloc(size + sizeof(DosSample), filename, "..\\lib\\sounds.cpp", 0x256);
     if (sample == 0) {
       return 0;
     }
     sample->buffer = (char *)(sample + 1);
-    resmgr_216d2(resource, sample->buffer, size);
+    resmgr_stream_read(resource, sample->buffer, size);
   }
-  resmgr_2173a(resource);
+  resmgr_stream_close(resource);
   sample->slot = -1;
   sample->resource = -1;
   sample->format = format;
@@ -380,7 +380,7 @@ void sound_free_sample(DosSample *handle)
         g_sprite_samples[1] = 0;
     if (sample->state == (char)Direct) {
         sosDIGIStopSample(g_sound_driver, sample->slot);
-        awayteam_dpmi_int31(sample, sample->length + sizeof(DosSample) + sizeof(_SOS_START_SAMPLE));
+        unlock_data_region(sample, sample->length + sizeof(DosSample) + sizeof(_SOS_START_SAMPLE));
     } else if (sample->slot != -1) {
         sosDIGIStopSample(g_sound_driver, g_slot_handles[sample->slot]);
         g_slot_requests[sample->slot][0].wSampleID = -1;
@@ -392,8 +392,8 @@ void sound_free_sample(DosSample *handle)
     }
     g_playing_samples = lists_remove(g_playing_samples, sample);
     if (sample->resource != -1)
-        resmgr_2173a(sample->resource);
-    sprite_free(sample, "..\\lib\\sounds.cpp", 0x2ad);
+        resmgr_stream_close(sample->resource);
+    mem_free(sample, "..\\lib\\sounds.cpp", 0x2ad);
 }
 
 /** @brief File name of a sample.
@@ -455,7 +455,7 @@ void sound_play(DosSample *handle, int volume)
         break;
     }
     if (sample->resource != -1)
-        resmgr_2170f(sample->resource, sample->loop_offset, 0);
+        resmgr_stream_seek(sample->resource, sample->loop_offset, 0);
     sounds_service();
 }
 
@@ -578,12 +578,12 @@ DosSample *sound_open_stream(int cue, char *name, char loop, int loop_offset, in
 
     if (g_sound_on == (char)0)
         return 0;
-    resource = resmgr_21699(name, &length);
+    resource = resmgr_stream_open(name, &length);
     if (resource < 0)
         return 0;
     size = length < VoiceBufferBytes ? length : VoiceBufferBytes;
     size += sizeof(DosSample);
-    sample = (DosSample *)_ncalloc(size, name, "..\\lib\\sounds.cpp", 0x3a5);
+    sample = (DosSample *)mem_alloc(size, name, "..\\lib\\sounds.cpp", 0x3a5);
     if (sample == 0)
         return 0;
     sample->slot = -1;
@@ -621,7 +621,7 @@ void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int
   void *handle;  /* the sample, as the other functions take it */
   DosSample *sample;
 
-  if (runtime_b2860(g_ambient_name, filename) == 0 && sounds_ambient_playing()) {
+  if (crt_strcmp(g_ambient_name, filename) == 0 && sounds_ambient_playing()) {
     return;
   }
   strcpy(g_ambient_name, filename);
@@ -635,7 +635,7 @@ void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int
     sound_free_sample(g_ambient_sample);
     g_ambient_sample = 0;
   }
-  resource = resmgr_21699(filename, &file_size);
+  resource = resmgr_stream_open(filename, &file_size);
   if (resource < 0) {
     return;
   }
@@ -647,7 +647,7 @@ void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int
       bytes = AmbientBufferBytes;
     }
     bytes += sizeof(DosSample);
-    handle = _ncalloc(bytes, filename, "..\\lib\\sounds.cpp", 0x3f6);
+    handle = mem_alloc(bytes, filename, "..\\lib\\sounds.cpp", 0x3f6);
     sample = (DosSample *)handle;
     if (handle == 0) {
       return;
@@ -672,7 +672,7 @@ void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int
     return;
   }
   sample_bytes = size + sizeof(DosSample);
-  handle = _ncalloc(size + sizeof(DosSample) + sizeof(_SOS_START_SAMPLE), filename, "..\\lib\\sounds.cpp", 0x415);
+  handle = mem_alloc(size + sizeof(DosSample) + sizeof(_SOS_START_SAMPLE), filename, "..\\lib\\sounds.cpp", 0x415);
   sample = (DosSample *)handle;
   if (handle == 0) {
     return;
@@ -692,31 +692,31 @@ void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int
   strcpy(sample->filename, filename);
   sample->loop_offset = loop_offset;
   if (format & FormatAdpcm) {
-    packed = _ncalloc(file_size, filename, "..\\lib\\sounds.cpp", 0x42c);
+    packed = mem_alloc(file_size, filename, "..\\lib\\sounds.cpp", 0x42c);
     if (packed == 0) {
-      sprite_free(handle, "..\\lib\\sounds.cpp", 0x42e);
+      mem_free(handle, "..\\lib\\sounds.cpp", 0x42e);
       return;
     }
-    resmgr_216d2(resource, packed, file_size);
+    resmgr_stream_read(resource, packed, file_size);
     sample->decode.flags = 0;
     sample->decode.codec = 7;
     sample->decode.reserved = 0;
     sample->decode.padding = 0;
     sample->decode.sample_bits = g_sound_caps.wBitsPerSample == 8 ? 8 : 16;
     if (format & FormatMono) {
-      awayteam_35b38(packed, sample->buffer, size, &sample->decode);
+      adpcm_decode_mono(packed, sample->buffer, size, &sample->decode);
     }
     else {
       sample->decode_copy = sample->decode;
-      awayteam_35e15(packed, sample->buffer, size, &sample->decode);
+      adpcm_decode_stereo(packed, sample->buffer, size, &sample->decode);
     }
-    sprite_free(packed, "..\\lib\\sounds.cpp", 0x442);
+    mem_free(packed, "..\\lib\\sounds.cpp", 0x442);
   }
   else {
-    resmgr_216d2(resource, sample->buffer, size);
+    resmgr_stream_read(resource, sample->buffer, size);
   }
-  awayteam_359be(sample, sample_bytes + sizeof(_SOS_START_SAMPLE));
-  resmgr_2173a(resource);
+  lock_data_region(sample, sample_bytes + sizeof(_SOS_START_SAMPLE));
+  resmgr_stream_close(resource);
   request = (_SOS_START_SAMPLE *)(1 + sample);
   memset(request, 0, sizeof(_SOS_START_SAMPLE));
   if (sample->format & FormatMono) {
@@ -831,10 +831,10 @@ int sounds_fill_playback_buffer(DosSample *sample)
       out_bytes = sample->remaining * 4 > SlotBufferBytes ? SlotBufferBytes : sample->remaining * 4;
       in_bytes = out_bytes / 4;
       if (sample->format & FormatMono) {
-        decode = awayteam_35b38;
+        decode = adpcm_decode_mono;
       }
       else {
-        decode = awayteam_35e15;
+        decode = adpcm_decode_stereo;
       }
       if (sample->state == (char)LoopPlaying || sample->state == (char)LoopQueued) {
         before_loop = sample->loop_offset - sample->buffered;
@@ -883,7 +883,7 @@ int sounds_fill_playback_buffer(DosSample *sample)
     if (sample->buffered == sample->length) {
       if (sample->state == (char)LoopPlaying) {
         if (sample->resource != -1) {
-          resmgr_2170f(sample->resource, sample->loop_offset, 0);
+          resmgr_stream_seek(sample->resource, sample->loop_offset, 0);
         }
         else {
           sample->buffer_size = sample->length;
@@ -911,7 +911,7 @@ int sounds_fill_playback_buffer(DosSample *sample)
     }
     if (sample->resource != -1) {
       int bytes = sample->length - sample->buffered > sample->buffer_size ? sample->buffer_size : sample->length - sample->buffered;
-      resmgr_216d2(sample->resource, sample->buffer, bytes);
+      resmgr_stream_read(sample->resource, sample->buffer, bytes);
       sample->remaining = bytes;
       sample->read = sample->buffer;
     }
@@ -1023,7 +1023,7 @@ void sounds_service(void)
             name = sound_name(sample);
             for (other = g_playing_samples; other != 0; other = other->next) {
                 DosSample *playing = other->sample;
-                if (playing != sample && (int)runtime_b2860(sound_name(playing), name) == 0) {
+                if (playing != sample && (int)crt_strcmp(sound_name(playing), name) == 0) {
                     if (playing->state == (char)Playing) {
                         g_playing_samples = lists_remove(g_playing_samples, sample);
                         break;
@@ -1127,16 +1127,16 @@ void streamer_code_end(void)
  *  @note [asm] DOS VA 0x23724, 49 bytes. */
 void sounds_lock_timer(void)
 {
-    awayteam_35934((char *)timer_code_start, (char *)sounds_timer_tick_end - (char *)timer_code_start);
-    awayteam_359be(&g_timer_lock_start, &g_timer_lock_end - &g_timer_lock_start);
+    lock_code_region((char *)timer_code_start, (char *)sounds_timer_tick_end - (char *)timer_code_start);
+    lock_data_region(&g_timer_lock_start, &g_timer_lock_end - &g_timer_lock_start);
 }
 
 /** @brief Undoes sounds_lock_timer.
  *  @note [asm] DOS VA 0x23758, 49 bytes. */
 void sounds_unlock_timer(void)
 {
-    awayteam_35979((char *)timer_code_start, (char *)sounds_timer_tick_end - (char *)timer_code_start);
-    awayteam_dpmi_int31(&g_timer_lock_start, &g_timer_lock_end - &g_timer_lock_start);
+    unlock_code_region((char *)timer_code_start, (char *)sounds_timer_tick_end - (char *)timer_code_start);
+    unlock_data_region(&g_timer_lock_start, &g_timer_lock_end - &g_timer_lock_start);
 }
 
 /** @brief Marks the start of the code sounds_lock_timer locks; shares the `ret` of sounds_unlock_timer.
@@ -1313,7 +1313,7 @@ DosSample *sounds_play_sprite_sound(int *chunk, int size, char *name)
   if (channel == -1) {
     return 0;
   }
-  sample = (DosSample *)_ncalloc(bytes, "sprite sound", "..\\lib\\sounds.cpp", 0x99c);
+  sample = (DosSample *)mem_alloc(bytes, "sprite sound", "..\\lib\\sounds.cpp", 0x99c);
   if (sample == 0) {
     return 0;
   }
@@ -1354,7 +1354,7 @@ void sounds_play_cue_blocking(int cue)
             if (sample != 0) {
                 do {
                     newwins_run_window_events(&g_main_window, 9);
-                    sprite_2769f();
+                    screen_update_frame();
                 } while (key_read() != 0x1b && sound_is_playing(sample));
                 sound_free_sample(sample);
             }

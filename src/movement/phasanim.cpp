@@ -29,7 +29,7 @@ void *operator new[](size_t size, const char *file, int line);
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] Was Ghidra DAT_0018aa44 (DOS 0x18aa44). */
 #define g_main_window (DAT_0018aa44)
 
-/** Global object constructed by the static initialiser phasanim_static_init (runtime_b58b5). Unrelated to phaser animation: C++ static-initialisation code placed in this module. [inf] Was Ghidra DAT_00159d5c (DOS 0x159d5c). */
+/** Global object constructed by the static initialiser phasanim_static_init (crt_wcpp_2_mod_register). Unrelated to phaser animation: C++ static-initialisation code placed in this module. [inf] Was Ghidra DAT_00159d5c (DOS 0x159d5c). */
 #define g_static_obj_a (DAT_00159d5c)
 
 /** Static-initialisation progress counter (1..3) written by phasanim_static_init (CRT-style init guard; unrelated to phaser animation). [inf] Was Ghidra DAT_00159d64 (DOS 0x159d64). */
@@ -44,8 +44,8 @@ void *operator new[](size_t size, const char *file, int line);
 /** Global coordinate pair (astro_coord_pair_init_defaults) built by phasanim_static_init. [inf] Was Ghidra DAT_00210338 (DOS 0x210338). */
 #define g_static_coord_pair (DAT_00210338)
 
-int runtime_b58b5(...);
-int runtime_b7100(...);
+int crt_wcpp_2_mod_register(...);
+int crt_wcpp_2_ctor_array(...);
 void phasanim_static_init(void);
 
 /** Screen coordinates and animation state for an active phaser beam. */
@@ -134,7 +134,7 @@ NewwinsWindow *phasanim_open_beam_window(ScreenPoint *from,ScreenPoint *to)
   window = new("..\\movement\\phasanim.cpp",0x1b8) NewwinsWindow(&g_main_window,left - 1,top - 1,right + 1,bottom + 1,1);
   item.event = WIN_DRAW;
   item.arg = 0;
-  item.callback = (void *)tricord_41b22;
+  item.callback = (void *)tricord_draw_phaser_beam;
   newwins_add_item(window,&item);
   return window;
 }
@@ -143,8 +143,8 @@ NewwinsWindow *phasanim_open_beam_window(ScreenPoint *from,ScreenPoint *to)
  *  @note [asm] DOS VA 0x41eb9, 91 bytes. */
 PhaserBeam *phasanim_beam_ctor(PhaserBeam *self)
 {
-  self = (PhaserBeam *)((char *)phasanim_42e6c((char *)self + 0x1c) - 0x1c);
-  self = (PhaserBeam *)((char *)phasanim_42e6c((char *)self + 0x20) - 0x20);
+  self = (PhaserBeam *)((char *)screen_point_init((char *)self + 0x1c) - 0x1c);
+  self = (PhaserBeam *)((char *)screen_point_init((char *)self + 0x20) - 0x20);
   self->image_initialized = 0;
   self->active = 0;
   self->skip_next_draw = 0;
@@ -153,7 +153,7 @@ PhaserBeam *phasanim_beam_ctor(PhaserBeam *self)
 
 /** @brief Loads the impact images from phaser.anm, once.
  *  @note [asm] DOS VA 0x41f14, 266 bytes (PhaserAnimCl::Initialize). */
-void phasanim_phaseranimcl_initialize_blast(PhaserBeam *self)
+void phasanim_load_impact_images(PhaserBeam *self)
 {
   MrgFile *images;
   short i;
@@ -162,7 +162,7 @@ void phasanim_phaseranimcl_initialize_blast(PhaserBeam *self)
     return;
   }
   images = new("..\\movement\\phasanim.cpp",0x1d9) MrgFile("phaser.anm");
-  self->impact_image_count = phasanim_42d80(images);
+  self->impact_image_count = mrg_entry_count(images);
   self->impact_images = (Menu **)util_alloc_zeroed_b(self->impact_image_count * 4,"..\\movement\\phasanim.cpp",0x1dd);
   if (self->impact_images == 0) {
     sttng_fatal_error(6,"PhaserAnimCl::Initialize() - blast_bm_table",config_error_exit_code());
@@ -183,8 +183,8 @@ void phasanim_start_beam(PhaserBeam *self,ScreenPoint *from,ScreenPoint *to)
   self->clipping_bounds[3] = g_screen_height - 1;
   screen_set_clip(self->clipping_bounds);
   {
-    phasanim_42da0(&self->source,from);
-    phasanim_42da0(&self->target,to);
+    screen_point_assign(&self->source,from);
+    screen_point_assign(&self->target,to);
     self->start_x = self->source.get_x();
     short i;
 
@@ -238,8 +238,8 @@ void phasanim_start_beam(PhaserBeam *self,ScreenPoint *from,ScreenPoint *to)
       }
       self->samples = new("..\\movement\\phasanim.cpp",0x235) ScreenPoint[self->sample_count + 1];
       for (i = 0; i <= self->sample_count; i++) {
-        phasanim_42df4(&self->samples[i],(short)(self->start_x + i * (self->end_x - self->start_x) / self->sample_count));
-        phasanim_42dd8(&self->samples[i],(short)(self->start_y + i * (self->end_y - self->start_y) / self->sample_count));
+        screen_point_set_x(&self->samples[i],(short)(self->start_x + i * (self->end_x - self->start_x) / self->sample_count));
+        screen_point_set_y(&self->samples[i],(short)(self->start_y + i * (self->end_y - self->start_y) / self->sample_count));
       }
       self->pulse = 0;
       self->cycle = 0;
@@ -328,9 +328,9 @@ void phasanim_draw_beam(PhaserBeam *beam, char defer_next_draw)
       /* Draw the impact sprite and mark both touched rectangles for refresh. */
       impact_frame = (beam->cycle * 4 + beam->pulse) * beam->impact_image_count / 16;
       cpputils_update_rect(0,0,g_screen_width - 1,g_screen_height - 1);
-      awayteam_32c44(beam->start_x,beam->start_y,beam->impact_images[(short)impact_frame], beam->impact_blend,0x80, -0x38, -0x30);
-      awayteam_update_span_bounds (beam->start_x + -0x38,beam->start_y + -0x30,beam->start_x + 0x38, beam->start_y + 0x30);
-      awayteam_update_span_bounds(beam->dirty_left,beam->dirty_top,beam->dirty_right,beam->dirty_bottom);
+      screen_draw_scaled(beam->start_x,beam->start_y,beam->impact_images[(short)impact_frame], beam->impact_blend,0x80, -0x38, -0x30);
+      screen_mark_dirty (beam->start_x + -0x38,beam->start_y + -0x30,beam->start_x + 0x38, beam->start_y + 0x30);
+      screen_mark_dirty(beam->dirty_left,beam->dirty_top,beam->dirty_right,beam->dirty_bottom);
       if (*(bool *)&defer_next_draw) {
         beam->skip_next_draw = 1;
       }
@@ -353,22 +353,22 @@ void phasanim_draw_beam(PhaserBeam *beam, char defer_next_draw)
  *  @note [asm] DOS VA 0x42d34, 74 bytes. */
 PhaserBeam *phasanim_beam_dtor(PhaserBeam *self)
 {
-  self = (PhaserBeam *)((char *)phasanim_42e50((char *)self + 0x20,0) - 0x20);
-  self = (PhaserBeam *)((char *)phasanim_42e50((char *)self + 0x1c,0) - 0x1c);
+  self = (PhaserBeam *)((char *)screen_point_destructor((char *)self + 0x20,0) - 0x20);
+  self = (PhaserBeam *)((char *)screen_point_destructor((char *)self + 0x1c,0) - 0x1c);
   return self;
 }
 
-/** @brief (not yet identified)
+/** @brief Returns the number of entries of an .MRG archive.
  *  @note DOS VA 0x42d80, 32 bytes. */
-undefined2 phasanim_42d80(int param_1)
+undefined2 mrg_entry_count(int param_1)
 
 {
   return *(undefined2 *)(param_1 + 4);
 }
 
-/** @brief (not yet identified)
+/** @brief Copies a screen point.
  *  @note DOS VA 0x42da0, 54 bytes. */
-undefined2 * phasanim_42da0(undefined2 *param_1,Menu *param_2)
+undefined2 * screen_point_assign(undefined2 *param_1,Menu *param_2)
 
 {
   *param_1 = *(undefined2 *)param_2;
@@ -376,53 +376,53 @@ undefined2 * phasanim_42da0(undefined2 *param_1,Menu *param_2)
   return param_1;
 }
 
-/** @brief (not yet identified)
+/** @brief Sets the y of a screen point.
  *  @note DOS VA 0x42dd8, 27 bytes. */
-void phasanim_42dd8(int param_1,undefined4 param_2)
+void screen_point_set_y(int param_1,undefined4 param_2)
 
 {
   *(undefined2 *)(param_1 + 2) = (undefined2)param_2;
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Sets the x of a screen point.
  *  @note DOS VA 0x42df4, 26 bytes. */
-void phasanim_42df4(undefined2 *param_1,undefined4 param_2)
+void screen_point_set_x(undefined2 *param_1,undefined4 param_2)
 
 {
   *param_1 = (undefined2)param_2;
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Returns the y of a screen point.
  *  @relates Menu
  *  @note DOS VA 0x42e10, 32 bytes. */
-short phasanim_42e10(Menu *self)
+short screen_point_get_y(Menu *self)
 
 {
   return self->field2_0x2;
 }
 
-/** @brief (not yet identified)
+/** @brief Returns the x of a screen point.
  *  @relates Menu
  *  @note DOS VA 0x42e30, 31 bytes. */
-short phasanim_42e30(Menu *self)
+short screen_point_get_x(Menu *self)
 
 {
   return *(short *)self;
 }
 
-/** @brief (not yet identified)
+/** @brief Destructor of a screen point: does nothing and returns it.
  *  @note DOS VA 0x42e50, 28 bytes. */
-undefined4 phasanim_42e50(undefined4 param_1,undefined4 param_2)
+undefined4 screen_point_destructor(undefined4 param_1,undefined4 param_2)
 
 {
   return param_1;
 }
 
-/** @brief (not yet identified)
+/** @brief Constructor of a screen point: (0,0).
  *  @note DOS VA 0x42e6c, 45 bytes. */
-undefined2 * phasanim_42e6c(undefined2 *param_1)
+undefined2 * screen_point_init(undefined2 *param_1)
 
 {
   *param_1 = 0;
@@ -430,17 +430,17 @@ undefined2 * phasanim_42e6c(undefined2 *param_1)
   return param_1;
 }
 
-/** @brief (not yet identified)
+/** @brief Returns the sprite's y on the screen.
  *  @note DOS VA 0x42e9c, 34 bytes. */
-int phasanim_42e9c(int param_1)
+int sprite_get_y(int param_1)
 
 {
   return *(int *)(param_1 + 0x50) >> 0x10;
 }
 
-/** @brief (not yet identified)
+/** @brief Returns the sprite's x on the screen.
  *  @note DOS VA 0x42ec0, 34 bytes. */
-int phasanim_42ec0(int param_1)
+int sprite_get_x(int param_1)
 
 {
   return *(int *)(param_1 + 0x4e) >> 0x10;
@@ -457,7 +457,7 @@ void phasanim_static_init(void)
   void *made_b;
   void *made_c;
 
-  runtime_b58b5(&g_static_obj_a);
+  crt_wcpp_2_mod_register(&g_static_obj_a);
   a = (void *)astromap_pos_construct(&g_static_astromap_pos_a);
   made_a = a;
   g_static_init_stage = 1;
@@ -467,5 +467,5 @@ void phasanim_static_init(void)
   c = (void *)astro_coord_pair_init_defaults(&g_static_coord_pair);
   made_c = c;
   g_static_init_stage = 3;
-  encountr_588b0(&g_globe_gen_params);
+  encountr_globe_params_init(&g_globe_gen_params);
 }

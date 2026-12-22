@@ -122,14 +122,14 @@ ENDM
 DGROUP          GROUP   _DATA
 _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 ASSUME  CS:_TEXT, DS:DGROUP, SS:DGROUP
-                PUBLIC  FUN_000b379b
+                PUBLIC  sosDIGIStart_Start
                 PUBLIC  sosDIGIStartSample
                 PUBLIC  sosDIGIStopSample
                 PUBLIC  sosDIGIContinueSample
-                PUBLIC  FUN_000b41d5
+                PUBLIC  sosDIGIStart_End
 
-;; FUN_000b379b  (DOS VA 0xb379b, 17 bytes)
-FUN_000b379b:   push    ebx
+;; sosDIGIStart_Start  (DOS VA 0xb379b, 17 bytes)
+sosDIGIStart_Start:   push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -748,8 +748,8 @@ Lb41cb:         mov     eax, dword ptr [ebp-4]
                 pop     ebx
                 ret
 
-;; FUN_000b41d5  (DOS VA 0xb41d5, 17 bytes)
-FUN_000b41d5:   push    ebx
+;; sosDIGIStart_End  (DOS VA 0xb41d5, 17 bytes)
+sosDIGIStart_End:   push    ebx
                 push    esi
                 push    edi
                 push    ebp

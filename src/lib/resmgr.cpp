@@ -3,11 +3,11 @@
  *  @note [asm] DOS STTNG.OVL 0x20fb9..0x21bab.
  */
 
-#define NOPROTO_resmgr_21595
-#define NOPROTO_resmgr_21a7a
-#define NOPROTO_resmgr_bad_read_bg
-#define NOPROTO_resmgr_21aa9
-#define NOPROTO_resmgr_free_entry_data
+#define NOPROTO_resmgr_close_archive
+#define NOPROTO_resmgr_background_finish
+#define NOPROTO_resmgr_background_read
+#define NOPROTO_resmgr_mrg_open
+#define NOPROTO_resmgr_mrg_close
 #define NOPROTO_resmgr_entry_ptr
 
 #include "platform.h"
@@ -22,7 +22,7 @@
 /** Open zip record for the game resource archive (sttng.zip) used by resmgr. [dec] Was Ghidra DAT_0018aafc (DOS 0x18aafc). */
 #define g_resource_zip (DAT_0018aafc)
 
-extern "C" int runtime_b0b03(char *dst, const char *fmt, ...);
+extern "C" int crt_sprintf(char *dst, const char *fmt, ...);
 
 struct MrgArchive {
   uint32_t vtbl_or_flags;
@@ -32,11 +32,11 @@ struct MrgArchive {
   int *offsets;
 };
 
-void resmgr_21595(void);
-void resmgr_21a7a(void);
-int resmgr_bad_read_bg(int target_ticks, int *bytes_loaded_out);
-MrgArchive *resmgr_21aa9(MrgArchive *mrg, int res_name);
-MrgArchive *resmgr_free_entry_data(MrgArchive *mrg, undefined4 dtor_flags);
+void resmgr_close_archive(void);
+void resmgr_background_finish(void);
+int resmgr_background_read(int target_ticks, int *bytes_loaded_out);
+MrgArchive *resmgr_mrg_open(MrgArchive *mrg, int res_name);
+MrgArchive *resmgr_mrg_close(MrgArchive *mrg, undefined4 dtor_flags);
 void *resmgr_entry_ptr(MrgArchive *mrg, short entry_index);
 
 /** Handle of the background file being streamed into memory by resmgr. [inf] Was Ghidra DAT_00102f78 (DOS 0x102f78). */
@@ -53,75 +53,75 @@ void *resmgr_entry_ptr(MrgArchive *mrg, short entry_index);
 
 /** @brief Open STTNG.ZIP and register all local and CD-ROM resource directory prefixes.
  *  @note [asm] DOS VA 0x20fb9, 1500 bytes. */
-void resmgr_cannot_open_resource(undefined4 cache_entries)
+void resmgr_init(undefined4 cache_entries)
 {
   char path_buf[144];
 
-  runtime_b0b03(path_buf, "%s%s", &g_data_dir_prefix, "sttng.zip");
+  crt_sprintf(path_buf, "%s%s", &g_data_dir_prefix, "sttng.zip");
   if (zip_open(&g_resource_zip, path_buf, cache_entries) != 0) {
     mono_print("%s\n", "Cannot open resource file");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\lib\\resmgr.cpp", 0xb1);
     sttng_fatal_error(0, "Cannot open resource file", config_error_exit_code());
   }
-  runtime_b0b03(path_buf, "%sMISC\\", &g_data_dir_prefix);
+  crt_sprintf(path_buf, "%sMISC\\", &g_data_dir_prefix);
   newwins_register_directory(path_buf, 0x21);
-  runtime_b0b03(path_buf, "%sVOICE\\", &g_data_dir_prefix);
+  crt_sprintf(path_buf, "%sVOICE\\", &g_data_dir_prefix);
   newwins_register_directory(path_buf, 0x22);
-  runtime_b0b03(path_buf, "%sSCR\\", &g_data_dir_prefix);
+  crt_sprintf(path_buf, "%sSCR\\", &g_data_dir_prefix);
   newwins_register_directory(path_buf, 0x25);
-  runtime_b0b03(path_buf, "%sBST\\", &g_data_dir_prefix);
+  crt_sprintf(path_buf, "%sBST\\", &g_data_dir_prefix);
   newwins_register_directory(path_buf, 0x26);
-  runtime_b0b03(path_buf, "%sVOICE.0\\", &g_data_dir_prefix);
+  crt_sprintf(path_buf, "%sVOICE.0\\", &g_data_dir_prefix);
   newwins_register_directory(path_buf, 0x28);
-  runtime_b0b03(path_buf, "%sVOICE.1\\", &g_data_dir_prefix);
+  crt_sprintf(path_buf, "%sVOICE.1\\", &g_data_dir_prefix);
   newwins_register_directory(path_buf, 0x29);
-  runtime_b0b03(path_buf, "%sVOICE.2\\", &g_data_dir_prefix);
+  crt_sprintf(path_buf, "%sVOICE.2\\", &g_data_dir_prefix);
   newwins_register_directory(path_buf, 0x2a);
-  runtime_b0b03(path_buf, "%sVOICE.3\\", &g_data_dir_prefix);
+  crt_sprintf(path_buf, "%sVOICE.3\\", &g_data_dir_prefix);
   newwins_register_directory(path_buf, 0x2b);
-  runtime_b0b03(path_buf, "%sVOICE.4\\", &g_data_dir_prefix);
+  crt_sprintf(path_buf, "%sVOICE.4\\", &g_data_dir_prefix);
   newwins_register_directory(path_buf, 0x2c);
-  runtime_b0b03(path_buf, "%sVOICE.5\\", &g_data_dir_prefix);
+  crt_sprintf(path_buf, "%sVOICE.5\\", &g_data_dir_prefix);
   newwins_register_directory(path_buf, 0x2d);
-  runtime_b0b03(path_buf, "%sVOICE.6\\", &g_data_dir_prefix);
+  crt_sprintf(path_buf, "%sVOICE.6\\", &g_data_dir_prefix);
   newwins_register_directory(path_buf, 0x2e);
-  runtime_b0b03(path_buf, "%sVOICE.7\\", &g_data_dir_prefix);
+  crt_sprintf(path_buf, "%sVOICE.7\\", &g_data_dir_prefix);
   newwins_register_directory(path_buf, 0x2f);
-  runtime_b0b03(path_buf, "%sVOICE.8\\", &g_data_dir_prefix);
+  crt_sprintf(path_buf, "%sVOICE.8\\", &g_data_dir_prefix);
   newwins_register_directory(path_buf, 0x30);
-  runtime_b0b03(path_buf, "%sVOICE.f\\", &g_data_dir_prefix);
+  crt_sprintf(path_buf, "%sVOICE.f\\", &g_data_dir_prefix);
   newwins_register_directory(path_buf, 0x31);
-  runtime_b0b03(path_buf, "%sVOICE.9\\", &g_data_dir_prefix);
+  crt_sprintf(path_buf, "%sVOICE.9\\", &g_data_dir_prefix);
   newwins_register_directory(path_buf, 0x32);
-  runtime_b0b03(path_buf, "%sMISC\\", &g_install_path);
+  crt_sprintf(path_buf, "%sMISC\\", &g_install_path);
   newwins_register_directory(path_buf, 0x41);
-  runtime_b0b03(path_buf, "%sVOICE\\", &g_install_path);
+  crt_sprintf(path_buf, "%sVOICE\\", &g_install_path);
   newwins_register_directory(path_buf, 0x42);
-  runtime_b0b03(path_buf, "%sSCR\\", &g_install_path);
+  crt_sprintf(path_buf, "%sSCR\\", &g_install_path);
   newwins_register_directory(path_buf, 0x45);
-  runtime_b0b03(path_buf, "%sBST\\", &g_install_path);
+  crt_sprintf(path_buf, "%sBST\\", &g_install_path);
   newwins_register_directory(path_buf, 0x46);
-  runtime_b0b03(path_buf, "%sVOICE.0\\", &g_install_path);
+  crt_sprintf(path_buf, "%sVOICE.0\\", &g_install_path);
   newwins_register_directory(path_buf, 0x50);
-  runtime_b0b03(path_buf, "%sVOICE.1\\", &g_install_path);
+  crt_sprintf(path_buf, "%sVOICE.1\\", &g_install_path);
   newwins_register_directory(path_buf, 0x51);
-  runtime_b0b03(path_buf, "%sVOICE.2\\", &g_install_path);
+  crt_sprintf(path_buf, "%sVOICE.2\\", &g_install_path);
   newwins_register_directory(path_buf, 0x52);
-  runtime_b0b03(path_buf, "%sVOICE.3\\", &g_install_path);
+  crt_sprintf(path_buf, "%sVOICE.3\\", &g_install_path);
   newwins_register_directory(path_buf, 0x53);
-  runtime_b0b03(path_buf, "%sVOICE.4\\", &g_install_path);
+  crt_sprintf(path_buf, "%sVOICE.4\\", &g_install_path);
   newwins_register_directory(path_buf, 0x54);
-  runtime_b0b03(path_buf, "%sVOICE.5\\", &g_install_path);
+  crt_sprintf(path_buf, "%sVOICE.5\\", &g_install_path);
   newwins_register_directory(path_buf, 0x55);
-  runtime_b0b03(path_buf, "%sVOICE.6\\", &g_install_path);
+  crt_sprintf(path_buf, "%sVOICE.6\\", &g_install_path);
   newwins_register_directory(path_buf, 0x56);
-  runtime_b0b03(path_buf, "%sVOICE.7\\", &g_install_path);
+  crt_sprintf(path_buf, "%sVOICE.7\\", &g_install_path);
   newwins_register_directory(path_buf, 0x57);
-  runtime_b0b03(path_buf, "%sVOICE.8\\", &g_install_path);
+  crt_sprintf(path_buf, "%sVOICE.8\\", &g_install_path);
   newwins_register_directory(path_buf, 0x58);
-  runtime_b0b03(path_buf, "%sVOICE.f\\", &g_install_path);
+  crt_sprintf(path_buf, "%sVOICE.f\\", &g_install_path);
   newwins_register_directory(path_buf, 0x59);
-  runtime_b0b03(path_buf, "%sVOICE.9\\", &g_install_path);
+  crt_sprintf(path_buf, "%sVOICE.9\\", &g_install_path);
   newwins_register_directory(path_buf, 0x5a);
   newwins_register_directory(&g_data_dir_prefix, 0x20);
   newwins_register_directory(&g_install_path, 0x40);
@@ -129,14 +129,14 @@ void resmgr_cannot_open_resource(undefined4 cache_entries)
 
 /** @brief Close the main STTNG.ZIP resource archive.
  *  @note [asm] DOS VA 0x21595, 31 bytes. */
-void resmgr_21595(void)
+void resmgr_close_archive(void)
 {
   zip_close(&g_resource_zip);
 }
 
 /** @brief Return true if a named resource exists in the archive or registered paths.
  *  @note [asm] DOS VA 0x215b4, 88 bytes. */
-bool resmgr_215b4(int res_name)
+bool resmgr_exists(int res_name)
 {
   if (res_name == 0) {
     sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
@@ -147,7 +147,7 @@ bool resmgr_215b4(int res_name)
 /** @brief Load an entire named resource into heap memory, returning NULL on failure.
  *  @note Mac TrekGame.ppc: 0x190b4c.
  *  @note [asm] DOS VA 0x2160c, 73 bytes. */
-undefined4 resmgr_2160c(undefined4 res_name, SCRIPT *out_size)
+undefined4 resmgr_load(undefined4 res_name, SCRIPT *out_size)
 {
   undefined4 buffer = 0;
 
@@ -164,13 +164,13 @@ void resmgr_free(Menu *res_buf)
   if (res_buf == 0) {
     sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
   }
-  sprite_free(res_buf, "..\\lib\\resmgr.cpp", 0x14a);
+  mem_free(res_buf, "..\\lib\\resmgr.cpp", 0x14a);
 }
 
 /** @brief Open a streaming resource handle inside STTNG.ZIP.
  *  @note Mac TrekGame.ppc: 0x190bfc.
  *  @note [asm] DOS VA 0x21699, 57 bytes. */
-int resmgr_21699(undefined4 res_name, undefined4 out_size)
+int resmgr_stream_open(undefined4 res_name, undefined4 out_size)
 {
   int handle = zip_fopen(&g_resource_zip, res_name, out_size);
   if (handle < 0) {
@@ -181,7 +181,7 @@ int resmgr_21699(undefined4 res_name, undefined4 out_size)
 
 /** @brief Read bytes from an open streaming resource handle.
  *  @note [asm] DOS VA 0x216d2, 61 bytes. */
-uint resmgr_216d2(undefined4 handle, undefined4 dst_buf, undefined4 byte_count)
+uint resmgr_stream_read(undefined4 handle, undefined4 dst_buf, undefined4 byte_count)
 {
   uint bytes_read = zip_fread(&g_resource_zip, handle, dst_buf, byte_count);
   if ((int)bytes_read < 0) {
@@ -193,7 +193,7 @@ uint resmgr_216d2(undefined4 handle, undefined4 dst_buf, undefined4 byte_count)
 /** @brief Seek within an open streaming resource handle.
  *  @note Mac TrekGame.ppc: 0x190ce0.
  *  @note [asm] DOS VA 0x2170f, 43 bytes. */
-void resmgr_2170f(undefined4 handle, undefined4 offset, undefined4 origin)
+void resmgr_stream_seek(undefined4 handle, undefined4 offset, undefined4 origin)
 {
   zip_fseek(&g_resource_zip, handle, offset, origin);
 }
@@ -201,14 +201,14 @@ void resmgr_2170f(undefined4 handle, undefined4 offset, undefined4 origin)
 /** @brief Close an open streaming resource handle.
  *  @note Mac TrekGame.ppc: 0x190d20.
  *  @note [asm] DOS VA 0x2173a, 35 bytes. */
-void resmgr_2173a(undefined4 handle)
+void resmgr_stream_close(undefined4 handle)
 {
   zip_fclose(&g_resource_zip, handle);
 }
 
 /** @brief Start asynchronous/chunked background loading of a named resource file.
  *  @note [asm] DOS VA 0x2175d, 291 bytes. */
-void *resmgr_2175d(undefined4 res_name)
+void *resmgr_background_start(undefined4 res_name)
 {
   int handle;
 
@@ -224,7 +224,7 @@ void *resmgr_2175d(undefined4 res_name)
   g_bg_handle = handle;
   g_bg_loaded = 0;
   g_bg_ticks_per_2k = -1;
-  g_bg_write_ptr = (char *)_ncalloc(g_bg_remaining, "bgload", "..\\lib\\resmgr.cpp", 0x199);
+  g_bg_write_ptr = (char *)mem_alloc(g_bg_remaining, "bgload", "..\\lib\\resmgr.cpp", 0x199);
   if (g_bg_write_ptr == 0) {
     mono_print("%s\n", "Couldn't allocate BG load memory");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\lib\\resmgr.cpp", 0x19a);
@@ -235,7 +235,7 @@ void *resmgr_2175d(undefined4 res_name)
 
 /** @brief Pump one time-sliced chunk of the active background resource read.
  *  @note [asm] DOS VA 0x21880, 506 bytes. */
-int resmgr_bad_read_bg(int target_ticks, int *bytes_loaded_out)
+int resmgr_background_read(int target_ticks, int *bytes_loaded_out)
 {
   int start_clock = g_clock_signed;
   int bytes_read;
@@ -288,7 +288,7 @@ int resmgr_bad_read_bg(int target_ticks, int *bytes_loaded_out)
 
 /** @brief Finish and close the active background resource stream.
  *  @note [asm] DOS VA 0x21a7a, 47 bytes. */
-void resmgr_21a7a(void)
+void resmgr_background_finish(void)
 {
   zip_fclose(&g_resource_zip, g_bg_handle);
   g_bg_handle = -1;
@@ -296,14 +296,14 @@ void resmgr_21a7a(void)
 
 /** @brief Construct an MrgArchive index wrapper by loading a .MRG table resource.
  *  @note [asm] DOS VA 0x21aa9, 123 bytes. */
-MrgArchive *resmgr_21aa9(MrgArchive *mrg, int res_name)
+MrgArchive *resmgr_mrg_open(MrgArchive *mrg, int res_name)
 {
   if (res_name == 0) {
     mrg->entry_count = 0;
     mrg->field_08 = 0;
     mrg->offsets = 0;
   } else {
-    char *raw_data = (char *)resmgr_2160c(res_name, (SCRIPT *)fvfaudio_16894());
+    char *raw_data = (char *)resmgr_load(res_name, (SCRIPT *)resource_size_unused());
     short *count_ptr = (short *)raw_data;
     int *offset_table = (int *)(raw_data + 2);
     mrg->entry_count = *count_ptr;
@@ -314,7 +314,7 @@ MrgArchive *resmgr_21aa9(MrgArchive *mrg, int res_name)
 
 /** @brief Destroy an MrgArchive wrapper and free its underlying .MRG resource buffer.
  *  @note [asm] DOS VA 0x21b24, 46 bytes. */
-MrgArchive *resmgr_free_entry_data(MrgArchive *mrg, undefined4 dtor_flags)
+MrgArchive *resmgr_mrg_close(MrgArchive *mrg, undefined4 dtor_flags)
 {
   resmgr_free((Menu *)((char *)mrg->offsets - 2));
   return mrg;

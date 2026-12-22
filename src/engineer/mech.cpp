@@ -7,14 +7,14 @@
 #include "classes.h"
 #include "globals.h"
 #include "resmgr.h"
-#define NOPROTO_mech_could_create_engineering
-#define NOPROTO_resmgr_free_entry_data
-#define NOPROTO_mech_engineering_reduced
-#define NOPROTO_mech_engineering_structure_seems
-#define NOPROTO_mech_engineering_destroyed
+#define NOPROTO_mech_engineering_create
+#define NOPROTO_resmgr_mrg_close
+#define NOPROTO_mech_engineering_close
+#define NOPROTO_mech_engineering_open
+#define NOPROTO_mech_engineering_destroy
 #define NOPROTO_mech_engineering_frame
 #define NOPROTO_mech_run_engineering_panels
-#define NOPROTO_mech_could_allocate_enough
+#define NOPROTO_mech_build_controls
 #define NOPROTO_dbgmenu_tools_memory_sanity_check
 #define NOPROTO_button_press
 #define NOPROTO_toggle_draw_pressed
@@ -40,13 +40,13 @@
 /** Set to 1 by reactor_warning while the warning is showing. [inf] Was Ghidra DAT_00210df8 (DOS 0x210df8). */
 #define g_reactor_warning_active (DAT_00210df8)
 
-/** Space animation selector, 0 = none (passed to anim_794f3). [inf] Was Ghidra DAT_00210d60 (DOS 0x210d60). */
+/** Space animation selector, 0 = none (passed to anim_set_weapons). [inf] Was Ghidra DAT_00210d60 (DOS 0x210d60). */
 #define g_space_anim_a (DAT_00210d60)
 
-/** Space effect mode passed to fx_7a025; 4 = none. [inf] Was Ghidra DAT_00210d5c (DOS 0x210d5c). */
+/** Space effect mode passed to fx_set_alert_level; 4 = none. [inf] Was Ghidra DAT_00210d5c (DOS 0x210d5c). */
 #define g_space_fx_mode (DAT_00210d5c)
 
-/** Space combat state flags (bit 0 and bit 1 tested in space_80e90). [inf] Was Ghidra DAT_00210df4 (DOS 0x210df4). */
+/** Space combat state flags (bit 0 and bit 1 tested in space_run_combat). [inf] Was Ghidra DAT_00210df4 (DOS 0x210df4). */
 #define g_space_flags (DAT_00210df4)
 
 /** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] Was Ghidra DAT_00210924 (DOS 0x210924). */
@@ -94,7 +94,7 @@
 /** Non-zero if engineering creation hit an allocation failure ('oops could not create'). [inf] Was Ghidra DAT_00210af0 (DOS 0x210af0). */
 #define g_mech_create_failed (DAT_00210af0)
 
-/** Cached system value of the last gauge redraw in mech_6d22c. [inf] Was Ghidra DAT_00210adc (DOS 0x210adc). */
+/** Cached system value of the last gauge redraw in mech_draw_unit_info. [inf] Was Ghidra DAT_00210adc (DOS 0x210adc). */
 #define g_mech_cache_value (DAT_00210adc)
 
 /** Cached field of the last redraw (change detection). [inf] Was Ghidra DAT_00210ad4 (DOS 0x210ad4). */
@@ -127,20 +127,20 @@
 /** Double divisor for the '%3.2f' power readout. [inf] Was Ghidra DAT_000f7b88 (DOS 0xf7b88). */
 #define g_mech_power_divisor (DAT_000f7b88)
 
-/** Float divisor of the ratio (+0x40) in mech_6d22c. [inf] Was Ghidra DAT_000f7b90 (DOS 0xf7b90). */
+/** Float divisor of the ratio (+0x40) in mech_draw_unit_info. [inf] Was Ghidra DAT_000f7b90 (DOS 0xf7b90). */
 #define g_mech_ratio_divisor_a (DAT_000f7b90)
 
-/** Second float divisor of the ratio in mech_6d22c. [inf] Was Ghidra DAT_000f7bcb (DOS 0xf7bcb). */
+/** Second float divisor of the ratio in mech_draw_unit_info. [inf] Was Ghidra DAT_000f7bcb (DOS 0xf7bcb). */
 #define g_mech_ratio_divisor_b (DAT_000f7bcb)
-int runtime_b0b03(...);
-int runtime_b1bbd(...);
-EngEnv * mech_could_create_engineering(void);
-bool mech_engineering_reduced(void);
-bool mech_engineering_structure_seems(void);
-bool mech_engineering_destroyed(void);
+int crt_sprintf(...);
+int crt_exit(...);
+EngEnv * mech_engineering_create(void);
+bool mech_engineering_close(void);
+bool mech_engineering_open(void);
+bool mech_engineering_destroy(void);
 int mech_engineering_frame(void);
 uint mech_run_engineering_panels(void);
-char mech_could_allocate_enough(void);
+char mech_build_controls(void);
 struct EngineeringPanel;
 void mech_build_panel_items(EngineeringPanel *, int, int, int, int, int, int, int, int);
 void mech_engineering_free(void);
@@ -150,12 +150,13 @@ void dbgmenu_tools_memory_sanity_check(void);
 void button_press(char *control);
 void toggle_draw_pressed(byte *control);
 
-EngEnv * mech_could_create_engineering(void)
+/** @brief Allocates the engineering environment. */
+EngEnv * mech_engineering_create(void)
 
 {
   EngEnv *pEVar1;
   
-  pEVar1 = (EngEnv *)(_ncalloc(0xcc,"EngEnv","..\\engineer\\mech.cpp",0x143));
+  pEVar1 = (EngEnv *)(mem_alloc(0xcc,"EngEnv","..\\engineer\\mech.cpp",0x143));
   if (pEVar1 == (EngEnv *)0x0) {
     mono_print("%s\n","Could not create the engineering structure.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\mech.cpp",0x146);
@@ -175,14 +176,14 @@ EngEnv * mech_could_create_engineering(void)
 
 #define DAT_001896a0 (*(int **)&DAT_001896a0)
 /** Drop engineering back to its reduced state: tidy its panels (mech_engineering_free), reset our ship's units display
- *  (gl_70430), clear the two engineering flags of DOS 0x210df4 (bits 1 and 0) and mark the environment
+ *  (gl_ship_unlink_gauges), clear the two engineering flags of DOS 0x210df4 (bits 1 and 0) and mark the environment
  *  reduced (its first byte).
  *  @return true.
  *  @note DOS VA 0x6aa01 [asm]. */
-bool mech_engineering_reduced(void)
+bool mech_engineering_close(void)
 {
   mech_engineering_free();
-  gl_70430(g_player_ship);
+  gl_ship_unlink_gauges(g_player_ship);
   *(unsigned char *)&g_space_flags &= ~2;
   *(unsigned char *)&g_space_flags &= ~1;
   *(char *)DAT_001896a0 = 1;
@@ -192,7 +193,8 @@ bool mech_engineering_reduced(void)
 #undef DAT_001896a0
 
 #define DAT_001896a0 (*(int **)&DAT_001896a0)
-bool mech_engineering_structure_seems(void)
+/** @brief Loads the engineering screen's controls and draws it. */
+bool mech_engineering_open(void)
 {
   int unused_a;
   int unused_b;
@@ -209,15 +211,15 @@ bool mech_engineering_structure_seems(void)
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\mech.cpp",0x176);
     sttng_fatal_error(0,"Engineering structure seems awfully null",config_error_exit_code());
   }
-  if (!(bool)mech_could_allocate_enough()) {
+  if (!(bool)mech_build_controls()) {
     mono_print("%s\n","Bye");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\mech.cpp",0x179);
     sttng_fatal_error(0,"Bye",config_error_exit_code());
   }
   mono_mouse_reset((int)DAT_001896a0 + 4);
   cpputils_show_picture("eng00a.pic",0x21);
-  awayteam_update_span_bounds(0,0,0x27f,0x1df);
-  sprite_2769f();
+  screen_mark_dirty(0,0,0x27f,0x1df);
+  screen_update_frame();
   gl_link_unit_gauges(g_player_ship);
   mouse_wait_release((int)DAT_001896a0 + 4);
   g_space_flags |= 1;
@@ -230,18 +232,18 @@ bool mech_engineering_structure_seems(void)
 /** Free the engineering environment (DOS 0x1896a0) if there is one.
  *  @return true when it was freed.
  *  @note DOS VA 0x6ab91 [asm]. */
-bool mech_engineering_destroyed(void)
+bool mech_engineering_destroy(void)
 {
   if (DAT_001896a0 == 0)
     return false;
-  sprite_free(DAT_001896a0, "..\\engineer\\mech.cpp", 0x1a3);
+  mem_free(DAT_001896a0, "..\\engineer\\mech.cpp", 0x1a3);
   DAT_001896a0 = 0;
   mono_print("Engineering destroyed.\n");
   return true;
 }
 
 /** One pass of the engineering screen: apply a changed difficulty to auto power (on for 0 and 1, off for 2),
- *  show the auto-power button, run auto power (fx_7a2cc) when on, update sound, animate (the AI's or the plain
+ *  show the auto-power button, run auto power (fx_set_alert_level_quiet) when on, update sound, animate (the AI's or the plain
  *  loop), run the panels and clear DOS 0x210df8. Combat reduced in the background (0x210df4 bit 2 without 3)
  *  is wound down; unless the space mode is 7 with bit 3 set, engineering is reduced and the UI returns to the
  *  space mode.
@@ -249,7 +251,7 @@ bool mech_engineering_destroyed(void)
  *  @note DOS VA 0x6abeb [asm]. */
 int mech_engineering_frame(void)
 {
-  mech_engineering_structure_seems();
+  mech_engineering_open();
   if (g_difficulty != g_last_difficulty_mech) {
     switch (g_difficulty) {
     case 0:
@@ -268,24 +270,24 @@ int mech_engineering_frame(void)
   }
   mech_autopower_button(*(char **)(DAT_001896a0 + 200));
   if (*(char *)(DAT_001896a0 + 0xac) != (char)0)
-    fx_7a2cc(g_space_fx_mode);
-  audio_756a4();
+    fx_set_alert_level_quiet(g_space_fx_mode);
+  audio_update();
   if (g_ai_active != 0)
-    anim_785e7();
+    anim_tactical_ai_enable();
   else
-    anim_7865d();
+    anim_tactical_ai_disable();
   mech_run_engineering_panels();
   g_reactor_warning_active = 0;
   if (*(int *)&g_space_flags & 4) {
     if ((*(int *)&g_space_flags & 8) == 0)
-      space_space_combat_reduced();
+      space_combat_close();
   }
   if (g_space_mode == 7) {
     if (*(int *)&g_space_flags & 8)
       return g_space_mode;
   }
-  mech_engineering_reduced();
-  gl_71e95();
+  mech_engineering_close();
+  gl_debug_stub_c();
   g_ui_mode = g_space_mode;
   return g_space_mode;
 }
@@ -386,7 +388,7 @@ uint mech_run_engineering_panels(void)
   while (engineering_open && g_reactor_warning_active == 0) {
     panel = &(*(EngineeringScreen **)&DAT_001896a0)->panels[panel_index];
     panel_entry_tick = (engineering_game_tick + 0x48) >> 1;
-    util_2891e(*(undefined4 *)(DAT_001896a0 + 0xb4),5);
+    util_tabs_clear(*(undefined4 *)(DAT_001896a0 + 0xb4),5);
     for (item_index = 5; item_index < 10; item_index++) {
       panel->items[item_index].next_activation_tick = panel->items[item_index].next_activation_tick > panel_entry_tick ? panel->items[item_index].next_activation_tick : panel_entry_tick;
     }
@@ -407,7 +409,7 @@ uint mech_run_engineering_panels(void)
         if (engineering_game_tick <= simulation_tick) {
           goto after_simulation;
         }
-        spcutil_82ca1();
+        spcutil_combat_step();
         simulation_tick = engineering_game_tick + 0x12;
       }
     after_simulation:
@@ -440,7 +442,7 @@ uint mech_run_engineering_panels(void)
         gl_palette_rotate(0x77,0x7f);
         gl_palette_rotate(0x72,0x68);
         gl_palette_rotate(0x48,0x52);
-        gl_71c37(panel_index * 0x10 + (DAT_001896a0 + 0x34));
+        gl_update_diagram_colors(panel_index * 0x10 + (DAT_001896a0 + 0x34));
         if (highlight != 0) {
           gl_panel_light((unsigned int)highlight,highlight_on);
         }
@@ -455,23 +457,23 @@ uint mech_run_engineering_panels(void)
       key_event = (int *)key_read_struct();
       if (*key_event == 0x1b) {
         esc_exit_menu();
-        sprite_2769f();
+        screen_update_frame();
         panel_done = '\x01';
       }
-      gl_7205a(g_player_ship + 0x58);
+      gl_draw_power_columns(g_player_ship + 0x58);
       gl_update_ship_power(g_player_ship);
-      gl_733b0(panel_index * 0x10 + (DAT_001896a0 + 0x34));
+      gl_draw_changed_gauges(panel_index * 0x10 + (DAT_001896a0 + 0x34));
       if (panel_index == 1) {
         char *ship_engineering;
 
         ship_engineering = (char *)g_player_ship + 0x58;
-        runtime_b0b03(reactor_display,"%d",*(undefined4 *)(ship_engineering + 0x48));
+        crt_sprintf(reactor_display,"%d",*(undefined4 *)(ship_engineering + 0x48));
         cpputils_fill_rect(0x15e,0x150,0x1a4,0x15e,0);
         awayteam_draw_panel_text(0x15e,0x150,reactor_display);
-        awayteam_update_span_bounds(0x15e,0x150,0x1a4,0x15e);
+        screen_mark_dirty(0x15e,0x150,0x1a4,0x15e);
       }
-      sprite_2769f();
-      audio_756a4();
+      screen_update_frame();
+      audio_update();
       /* Find the first visible control under the cursor. */
       hovered = 0;
       hover_index = 0xffffffff;
@@ -481,9 +483,9 @@ uint mech_run_engineering_panels(void)
           hover_index = item_index;
           if (hovered->kind == 4) {
             gauge = (int)hovered->control;
-            mech_6d22c(*(undefined4 *)(gauge + 0x2c),(uint)showing_gauge);
+            mech_draw_unit_info(*(undefined4 *)(gauge + 0x2c),(uint)showing_gauge);
             showing_gauge = 1;
-            gl_71d2d(&highlight,*(undefined4 *)(gauge + 0x2c));
+            gl_diagram_slot_store(&highlight,*(undefined4 *)(gauge + 0x2c));
           }
           else {
             highlight = 0;
@@ -494,7 +496,7 @@ uint mech_run_engineering_panels(void)
               cpputils_fill_rect(100,0x1b5,0xe6,0x1be,0);
               cpputils_fill_rect(100,0x1c2,0xe6,0x1cb,0);
               cpputils_fill_rect(100,0x1d3,0xe6,0x1dc,0xa1);
-              awayteam_update_span_bounds(0x62,0x189,0xfa,0x1de);
+              screen_mark_dirty(0x62,0x189,0xfa,0x1de);
               showing_gauge = 0;
             }
           }
@@ -522,7 +524,7 @@ uint mech_run_engineering_panels(void)
           hovered->next_activation_tick = engineering_game_tick + 0x91;
           switch (hovered->kind) {
           case 5:
-          panel_index = util_288ff(hovered->control);
+          panel_index = util_control_get_value(hovered->control);
           (*(EngineeringScreenItem **)(panel_index * 0x10 + (DAT_001896a0 + 0x38)))[hover_index].next_activation_tick = hovered->next_activation_tick;
           panel_done = 1;
           break;
@@ -557,7 +559,7 @@ uint mech_run_engineering_panels(void)
           switch (item_index) {
           case 0:
           if (((engineering_space_flags & 4) != 0) && ((engineering_space_flags & 8) == 0)) {
-            space_space_combat_reduced();
+            space_combat_close();
           }
           panel_done = '\x01';
           engineering_open = '\0';
@@ -576,12 +578,12 @@ uint mech_run_engineering_panels(void)
             g_power_screen_active = '\0';
             if ((engineering_space_flags & 4) != 0) {
               cpputils_show_picture("spc00a.pic",0x21);
-              awayteam_update_span_bounds(0,0,0x27f,0x1df);
+              screen_mark_dirty(0,0,0x27f,0x1df);
               g_flight_flag_c = '\x01';
-              combat_result = spcutil_827c4();
+              combat_result = spcutil_combat_loop();
             }
             else {
-              combat_result = space_80e90();
+              combat_result = space_run_combat();
             }
             if (combat_result == 0) {
               engineering_open = '\0';
@@ -595,7 +597,7 @@ uint mech_run_engineering_panels(void)
             else {
               g_reactor_warning_active = 0;
               cpputils_show_picture("eng00a.pic",0x21);
-              awayteam_update_span_bounds(0,0,0x27f,0x1df);
+              screen_mark_dirty(0,0,0x27f,0x1df);
               units_control_audio((char *)"ENGAMB.RAC",0,8,1,shiploop_get_dat_102ac4());
             }
             panel_done = '\x01';
@@ -617,8 +619,8 @@ uint mech_run_engineering_panels(void)
           if (item_index != 3) {
             continue;
           }
-          mech_6bbe0(*(undefined4 *)(DAT_001896a0 + 200));
-          ai_unknown_room_id(9,(uint)*(byte *)(DAT_001896a0 + 0xac));
+          mech_toggle_engineering_delegate(*(undefined4 *)(DAT_001896a0 + 200));
+          ai_set_delegate(9,(uint)*(byte *)(DAT_001896a0 + 0xac));
           panel_done = '\0';
           engineering_open = '\x01';
         }
@@ -684,10 +686,10 @@ void mech_autopower_button(char *item)
     toggle_draw_released(item);
 }
 
-/** @brief (not yet identified)
+/** @brief Switches the tactical computer on or off; switching it on with enemies near raises shields, arms weapons and goes to red alert.
  *  @note DOS VA 0x6b9c3, 541 bytes. */
 
-void mech_6b9c3(int param_1)
+void mech_toggle_tactical_delegate(int param_1)
 
 {
   bool local_14;
@@ -707,19 +709,19 @@ void mech_6b9c3(int param_1)
           }
         }
         if (local_14) {
-          fx_7a560();
+          fx_raise_shields_full();
           g_space_anim_a = 0;
-          anim_794a0();
-          anim_79164();
+          anim_toggle_weapons();
+          anim_sliders_full();
           gauge = *(int **)(*(int *)(g_space_env_ptr + 0x28) + 0xe3c);
           gauge[1] = 100;
           gauge = *(int **)(*(int *)(g_space_env_ptr + 0x28) + 0xe90);
           gauge[1] = 100;
           if (!!(g_menu_dirty)) {
-            tactics_7d55e(*(undefined4 *)(*(int *)&g_Combat_211380->field_0xc + 0x550));
+            tactics_delegate(*(undefined4 *)(*(int *)&g_Combat_211380->field_0xc + 0x550));
           }
           if (g_space_fx_mode != 4) {
-            fx_7a2cc(4);
+            fx_set_alert_level_quiet(4);
           }
         }
       }
@@ -742,10 +744,10 @@ void mech_6b9c3(int param_1)
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Switches automatic power control in engineering on or off.
  *  @note DOS VA 0x6bbe0, 166 bytes. */
 
-void mech_6bbe0(int param_1)
+void mech_toggle_engineering_delegate(int param_1)
 
 {
   if (DAT_001896a0 != 0) {
@@ -753,7 +755,7 @@ void mech_6bbe0(int param_1)
     if (*(signed char *)(DAT_001896a0 + 0xac) != (signed char)'\0') {
       sound_cue_play(6,0);
       sound_cue_queue(9,0);
-      fx_7a025(g_space_fx_mode);
+      fx_set_alert_level(g_space_fx_mode);
     }
     if (param_1 != 0) {
       mech_autopower_button(param_1);
@@ -860,12 +862,12 @@ enum { GAUGE_SMALL_KNOB = 0x10, GAUGE_LARGE_KNOB = 0x20, GAUGE_HIDDEN = 0x1000 }
 
 /** Loads the pictures of the engineering screen and fills in its control tables and the screen items of the five panels.
  *  @note DOS VA 0x6bc86, 2429 bytes. */
-char mech_could_allocate_enough(void)
+char mech_build_controls(void)
 {
   unsigned i;
   unsigned panel;
 
-  engineering_controls->images = (void **)mech_oops_could_create("eng01b.mrg");
+  engineering_controls->images = (void **)mech_load_bitmaps("eng01b.mrg");
   if (engineering_controls->images == 0) {
     mono_print("%s\n","Could not load bitmaps in CycleEngEnv()!");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\mech.cpp",0x44e);
@@ -884,13 +886,13 @@ char mech_could_allocate_enough(void)
   engineering_controls->panels[3].item_count = 0x23;
   engineering_controls->panels[4].item_count = 0x28;
   for (panel = 0; panel < 5; panel++) {
-    engineering_controls->panels[panel].items = (EngineeringScreenItem *)_ncalloc(engineering_controls->panels[panel].item_count * sizeof(EngineeringScreenItem),"Items?","..\\engineer\\mech.cpp",0x460);
+    engineering_controls->panels[panel].items = (EngineeringScreenItem *)mem_alloc(engineering_controls->panels[panel].item_count * sizeof(EngineeringScreenItem),"Items?","..\\engineer\\mech.cpp",0x460);
     if (engineering_controls->panels[panel].items == 0) {
       mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n","Could not allocate enough screen item space!", "..\\engineer\\mech.cpp",0x464);
-      runtime_b1bbd(0xffffffff);
+      crt_exit(0xffffffff);
     }
     for (i = 0; i < engineering_controls->panels[panel].item_count; i++) {
-      util_28834(&engineering_controls->panels[panel].items[i]);
+      util_control_init(&engineering_controls->panels[panel].items[i]);
     }
   }
   dbgmenu_tools_memory_sanity_check();
@@ -1081,7 +1083,7 @@ void mech_build_panel_items(EngineeringPanel *panel, int first_label, int second
 #undef engineering_controls
 
 struct MrgArchive;
-MrgArchive *resmgr_free_entry_data(MrgArchive *archive, int flags);   /**< DOS 0x21b24: free an archive's entries */
+MrgArchive *resmgr_mrg_close(MrgArchive *archive, int flags);   /**< DOS 0x21b24: free an archive's entries */
 
 /** One engineering panel's image record (0x10 bytes). */
 struct EngPanelImage {
@@ -1104,10 +1106,10 @@ void mech_engineering_free(void)
 
   for (i = 0; i < 5; i++) {
     if (g_eng_images->panels[i].image != 0)
-      sprite_free(g_eng_images->panels[i].image, "..\\engineer\\mech.cpp", 0x57f);
+      mem_free(g_eng_images->panels[i].image, "..\\engineer\\mech.cpp", 0x57f);
     g_eng_images->panels[i].image = 0;
   }
-  sprite_free(*(int *)(DAT_001896a0 + 0x84), "..\\engineer\\mech.cpp", 0x584);
+  mem_free(*(int *)(DAT_001896a0 + 0x84), "..\\engineer\\mech.cpp", 0x584);
   if (g_mech_create_failed != 0) {
     delete *(MrgFile **)&g_mech_create_failed;
     g_mech_create_failed = 0;
@@ -1115,7 +1117,8 @@ void mech_engineering_free(void)
   memset((void *)(DAT_001896a0 + 0x88), 0, 0x14);
 }
 
-void * mech_oops_could_create(undefined4 param_1)
+/** @brief Opens an .MRG archive and makes the table of its pictures. */
+void * mech_load_bitmaps(undefined4 param_1)
 {
   uint i;
   int *images;
@@ -1126,8 +1129,8 @@ void * mech_oops_could_create(undefined4 param_1)
     g_mech_create_failed = 0;
   }
   *(MrgFile **)&g_mech_create_failed = new ("..\\engineer\\mech.cpp",0x5aa) MrgFile((const char *)param_1);
-  count = (short)phasanim_42d80(g_mech_create_failed);
-  images = (int *)_ncalloc(count << 2,"BITMPS","..\\engineer\\mech.cpp",0x5ae);
+  count = (short)mrg_entry_count(g_mech_create_failed);
+  images = (int *)mem_alloc(count << 2,"BITMPS","..\\engineer\\mech.cpp",0x5ae);
   if (images == 0) {
     mono_print("Oops! Could not create bitmap lookup table!");
   }
@@ -1140,7 +1143,7 @@ void * mech_oops_could_create(undefined4 param_1)
 }
 
 /** Hide the five engineering panel windows: each window (panel image record +0) gets visible byte 0, hidden
- *  byte (+0xa8) 1 and the hail-style draw hook (+0xe8, anim_hail_type_had); then ask for a redraw.
+ *  byte (+0xa8) 1 and the hail-style draw hook (+0xe8, anim_hail_target); then ask for a redraw.
  *  @note DOS VA 0x6d13c [asm]. */
 void mech_panels_hide(void)
 {
@@ -1149,7 +1152,7 @@ void mech_panels_hide(void)
   for (i = 0; i < 5; i++) {
     *(char *)g_eng_images->panels[i].image = 0;
     *(char *)(g_eng_images->panels[i].image + 0xa8) = 1;
-    *(code **)(g_eng_images->panels[i].image + 0xe8) = (code *)(anim_hail_type_had);
+    *(code **)(g_eng_images->panels[i].image + 0xe8) = (code *)(anim_hail_target);
   }
   g_flight_flag_c = 1;
 }
@@ -1168,7 +1171,8 @@ void mech_panels_show(void)
   g_flight_flag_c = 1;
 }
 
-void mech_6d22c(Menu *unit,char force)
+/** @brief Draws the details of the unit under the pointer: power, charge times, state of repair. */
+void mech_draw_unit_info(Menu *unit,char force)
 {
   float ratio;
   float condition;
@@ -1200,71 +1204,71 @@ void mech_6d22c(Menu *unit,char force)
     (*(int *)&g_mech_cache_a) = *(int *)&unit->field17_0x30;
   }
   (*(int *)&g_mech_cache_b) = *(int *)&unit->field38_0x60;
-  awayteam_save_draw_state();
-  awayteam_select_font(0);
+  screen_save_text_state();
+  screen_select_font(0);
   cpputils_fill_rect(100,0x18d,0xe6,0x196,0xa9);
   cpputils_fill_rect(100,0x19d,0xe6,0x1a6,0);
   cpputils_fill_rect(100,0x1a9,0xe6,0x1b2,0);
   cpputils_fill_rect(100,0x1b5,0xe6,0x1be,0);
   cpputils_fill_rect(100,0x1c2,0xe6,0x1cb,0);
   cpputils_fill_rect(100,0x1d3,0xe6,0x1dc,0xa1);
-  awayteam_set_text_colors(0xad,0xa1);
-  screen_draw_text_alias(100,0x18d,unit);
+  screen_set_text_colors(0xad,0xa1);
+  screen_draw_string(100,0x18d,unit);
   if (unit->field38_0x60 != 0) {
-    awayteam_set_text_colors(0xff,0xa9);
+    screen_set_text_colors(0xff,0xa9);
     minutes = *(int *)&g_mech_cache_b / 60.0;
-    runtime_b0b03(text,"%3.4f minutes to repair",minutes);
-    screen_draw_text_alias(100,0x1d3,(Menu *)text);
+    crt_sprintf(text,"%3.4f minutes to repair",minutes);
+    screen_draw_string(100,0x1d3,(Menu *)text);
   }
   else {
-    awayteam_set_text_colors(0xad,0);
+    screen_set_text_colors(0xad,0);
     if (unit->field13_0x20 != 2) {
-      runtime_b0b03(text,"%3.2f",(int)unit->field22_0x38 / 1.334);
-      screen_draw_text_alias(100,0x19d,(Menu *)text);
-      screen_draw_text_alias(0x86,0x19d,(Menu *)"MW");
-      runtime_b0b03(text,"%3.2f",*(int *)&g_mech_cache_a / 1.334);
-      screen_draw_text_alias(100,0x1a9,(Menu *)text);
-      screen_draw_text_alias(0x86,0x1a9,(Menu *)"MW");
+      crt_sprintf(text,"%3.2f",(int)unit->field22_0x38 / 1.334);
+      screen_draw_string(100,0x19d,(Menu *)text);
+      screen_draw_string(0x86,0x19d,(Menu *)"MW");
+      crt_sprintf(text,"%3.2f",*(int *)&g_mech_cache_a / 1.334);
+      screen_draw_string(100,0x1a9,(Menu *)text);
+      screen_draw_string(0x86,0x1a9,(Menu *)"MW");
       ratio = *(int *)&unit->field24_0x40 / 291.0f;
       ratio = (int)unit->field22_0x38 * ratio;
-      runtime_b0b03(text,"%3.3f",ratio);
-      screen_draw_text_alias(100,0x1b5,(Menu *)text);
-      screen_draw_text_alias(0x86,0x1b5,(Menu *)"sec");
+      crt_sprintf(text,"%3.3f",ratio);
+      screen_draw_string(100,0x1b5,(Menu *)text);
+      screen_draw_string(0x86,0x1b5,(Menu *)"sec");
       ratio = *(int *)&unit->field25_0x44 / 291.0f;
       ratio = (int)unit->field22_0x38 * ratio;
-      runtime_b0b03(text,"%3.3f",ratio);
-      screen_draw_text_alias(100,0x1c2,(Menu *)text);
-      screen_draw_text_alias(0x86,0x1c2,(Menu *)"sec");
-      awayteam_set_text_colors(0xa3,0xa9);
-      screen_draw_text_alias(100,0x1d3,(Menu *)"100% OPERATIONAL");
+      crt_sprintf(text,"%3.3f",ratio);
+      screen_draw_string(100,0x1c2,(Menu *)text);
+      screen_draw_string(0x86,0x1c2,(Menu *)"sec");
+      screen_set_text_colors(0xa3,0xa9);
+      screen_draw_string(100,0x1d3,(Menu *)"100% OPERATIONAL");
     }
     else {
-      runtime_b0b03(text,"%d",unit->field22_0x38);
-      screen_draw_text_alias(100,0x19d,(Menu *)text);
-      screen_draw_text_alias(0x86,0x19d,(Menu *)"torps");
-      runtime_b0b03(text,"%d",g_mech_cache_a);
-      screen_draw_text_alias(100,0x1a9,(Menu *)text);
-      screen_draw_text_alias(0x86,0x1a9,(Menu *)"loaded");
+      crt_sprintf(text,"%d",unit->field22_0x38);
+      screen_draw_string(100,0x19d,(Menu *)text);
+      screen_draw_string(0x86,0x19d,(Menu *)"torps");
+      crt_sprintf(text,"%d",g_mech_cache_a);
+      screen_draw_string(100,0x1a9,(Menu *)text);
+      screen_draw_string(0x86,0x1a9,(Menu *)"loaded");
       ratio = *(int *)&unit->field24_0x40 / 291.0f;
       ratio = (int)unit->field22_0x38 * ratio;
-      runtime_b0b03(text,"%3.3f",ratio);
-      screen_draw_text_alias(100,0x1b5,(Menu *)text);
-      screen_draw_text_alias(0x86,0x1b5,(Menu *)"sec");
+      crt_sprintf(text,"%3.3f",ratio);
+      screen_draw_string(100,0x1b5,(Menu *)text);
+      screen_draw_string(0x86,0x1b5,(Menu *)"sec");
       strcpy(text,"2.35");
-      screen_draw_text_alias(100,0x1c2,(Menu *)text);
-      screen_draw_text_alias(0x86,0x1c2,(Menu *)"sec");
-      awayteam_set_text_colors(0xa3,0xa9);
-      screen_draw_text_alias(100,0x1d3,(Menu *)"100% OPERATIONAL");
+      screen_draw_string(100,0x1c2,(Menu *)text);
+      screen_draw_string(0x86,0x1c2,(Menu *)"sec");
+      screen_set_text_colors(0xa3,0xa9);
+      screen_draw_string(100,0x1d3,(Menu *)"100% OPERATIONAL");
     }
   }
-  awayteam_update_span_bounds(0x62,0x189,0xfa,0x1de);
-  awayteam_restore_draw_state();
+  screen_mark_dirty(0x62,0x189,0xfa,0x1de);
+  screen_restore_text_state();
 }
 
-/** @brief (not yet identified)
+/** @brief Returns the game-over code 0x1fe when the core breach countdown runs or life support has failed; otherwise the given code.
  *  @note DOS VA 0x6d7a0, 97 bytes. */
 
-undefined4 mech_6d7a0(undefined4 param_1)
+undefined4 mech_check_game_over(undefined4 param_1)
 
 {
   if (g_countdown_deadline != 0) {

@@ -12,36 +12,36 @@
 #include "trace.h"
 
 extern "C" {
-void *_ncalloc(unsigned n, const char *tag, const char *file, int line);
+void *mem_alloc(unsigned n, const char *tag, const char *file, int line);
 }
 void  screen_draw_image_clipped(...);                 /* blit a sprite */
-void  awayteam_update_span_bounds(...);
-void  awayteam_330a9(char mode);
-void  awayteam_330b6(short x, short y, short w, short h, void *buf, int flag); /* save screen rectangle */
+void  screen_mark_dirty(...);
+void  blit_set_transparent_color(char mode);
+void  screen_grab_rect(short x, short y, short w, short h, void *buf, int flag); /* save screen rectangle */
 void  screen_draw_image(int x, int y, void *buf); /* restore screen rectangle */
-void  tactics_7e149(...);
-void  tactics_7d55e(...);
+void  tactics_reset(...);
+void  tactics_delegate(...);
 void  mouse_wait_release(...);
-void  audio_756a4(...);
-short phasanim_42d80(...);
+void  audio_update(...);
+short mrg_entry_count(...);
 void  cpputils_fill_rect(...);
-void  sprite_2769f(...);
-void sprite_free(void *data, const char *file, int line);
+void  screen_update_frame(...);
+void mem_free(void *data, const char *file, int line);
 
 void *operator new(size_t size, const char *file, int line);
 void  operator delete(void *p);
 
 struct ExitMrg {
   char data[0x10];
-  ExitMrg(const char *name); /**< DOS 0x21aa9 resmgr_21aa9 */
-  ~ExitMrg();                /**< DOS 0x21b24 resmgr_free_entry_data */
+  ExitMrg(const char *name); /**< DOS 0x21aa9 resmgr_mrg_open */
+  ~ExitMrg();                /**< DOS 0x21b24 resmgr_mrg_close */
 };
 
 int   util_free(void *p);
 void *util_alloc_zeroed(int size, const char *file, int line);
-int   resmgr_21aa9(...);
+int   resmgr_mrg_open(...);
 int   resmgr_entry_ptr(...);
-void *resmgr_free_entry_data(...);
+void *resmgr_mrg_close(...);
 void *key_read_struct(void);
 void  mouse_poll(...);
 undefined4 config_error_exit_code(void);
@@ -76,21 +76,21 @@ bool exit_esc_menu(void)
     return 0;
   }
   saved = 0;
-  awayteam_330a9(0);
+  blit_set_transparent_color(0);
   exit_load_art();
-  saved = (short *)_ncalloc(0x1d884, "WinBuffer", "..\\space\\exit.cpp", 0x66);
-  awayteam_330b6(0x6e, 0x38, 0x1a4, 0x120, saved + 2, 0);
+  saved = (short *)mem_alloc(0x1d884, "WinBuffer", "..\\space\\exit.cpp", 0x66);
+  screen_grab_rect(0x6e, 0x38, 0x1a4, 0x120, saved + 2, 0);
   saved2 = saved;
   *saved2 = 0x1a4;
   saved2[1] = 0x120;
   cpputils_fill_rect(0x71, 0x3b, 0x20f, 0x155, 0);
   screen_draw_image_clipped(0x140, 200, *g_exit_art);
-  awayteam_update_span_bounds(0x6e, 0x38, 0x212, 0x158);
+  screen_mark_dirty(0x6e, 0x38, 0x212, 0x158);
   screen_draw_image_clipped(0xce, 0x137, g_exit_art[1]);
-  awayteam_update_span_bounds(0x6a, 0x123, 0x133, 0x14b);
+  screen_mark_dirty(0x6a, 0x123, 0x133, 0x14b);
   screen_draw_image_clipped(0x1b3, 0x137, g_exit_art[3]);
-  awayteam_update_span_bounds(0x178, 0x123, 0x1ee, 0x14b);
-  sprite_2769f();
+  screen_mark_dirty(0x178, 0x123, 0x1ee, 0x14b);
+  screen_update_frame();
   do {
     key = (int *)key_read_struct();
   } while (*key != 0);
@@ -104,22 +104,22 @@ bool exit_esc_menu(void)
     if (mouse.button != '\0') {
       if (mouse.x < 0x6e || 0x212 < mouse.x || mouse.y < 0x38 || 0x158 < mouse.y) {
         screen_draw_image_clipped(0x1b3, 0x137, g_exit_art[4]);
-        awayteam_update_span_bounds(0x178, 0x123, 0x1ee, 0x14b);
-        sprite_2769f();
+        screen_mark_dirty(0x178, 0x123, 0x1ee, 0x14b);
+        screen_update_frame();
         escape = 1;
         yes = 0;
       }
       if (mouse.x >= 0x6a && mouse.x <= 0x133 && mouse.y >= 0x123 && mouse.y <= 0x14b) {
         screen_draw_image_clipped(0xce, 0x137, g_exit_art[2]);
-        awayteam_update_span_bounds(0x6a, 0x123, 0x133, 0x14b);
-        sprite_2769f();
+        screen_mark_dirty(0x6a, 0x123, 0x133, 0x14b);
+        screen_update_frame();
         escape = 1;
         yes = 1;
       }
       if (mouse.x >= 0x178 && mouse.x <= 0x1ee && mouse.y >= 0x123 && mouse.y <= 0x14b) {
         screen_draw_image_clipped(0x1b3, 0x137, g_exit_art[4]);
-        awayteam_update_span_bounds(0x178, 0x123, 0x1ee, 0x14b);
-        sprite_2769f();
+        screen_mark_dirty(0x178, 0x123, 0x1ee, 0x14b);
+        screen_update_frame();
         escape = 1;
         yes = 0;
       }
@@ -127,14 +127,14 @@ bool exit_esc_menu(void)
       do {
       } while (g_clock < tick);
     }
-    audio_756a4();
+    audio_update();
   } while (escape == 0);
   screen_draw_image(0x6e, 0x38, saved);
-  awayteam_update_span_bounds(0x6e, 0x38, 0x212, 0x158);
-  sprite_free(saved, "..\\space\\exit.cpp", 0xc9);
+  screen_mark_dirty(0x6e, 0x38, 0x212, 0x158);
+  mem_free(saved, "..\\space\\exit.cpp", 0xc9);
   delete (ExitMrg *)g_exit_mrg;
   g_exit_mrg = 0;
-  awayteam_330a9(0xd);
+  blit_set_transparent_color(0xd);
   if (yes != 0) {
     g_mono_modal_flag = 1;
     sttng_fatal_error(0, "Program terminated.\n", config_error_exit_code());
@@ -153,8 +153,8 @@ void exit_load_art(void)
     g_exit_mrg = 0;
   }
   g_exit_mrg = (int)new("..\\space\\exit.cpp", 0xf6) ExitMrg("EXIT.MRG");
-  count = phasanim_42d80(g_exit_mrg);
-  g_exit_art = (int *)_ncalloc(count << 2, "BITMAPS", "..\\space\\exit.cpp", 0xfa);
+  count = mrg_entry_count(g_exit_mrg);
+  g_exit_art = (int *)mem_alloc(count << 2, "BITMAPS", "..\\space\\exit.cpp", 0xfa);
   if (g_exit_art == 0) {
     trace("%s\n", "Out of Memory!");
     trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\exit.cpp", 0xfd);

@@ -35,7 +35,7 @@ void sprite_set_animation(void *sprite, int anim);
 /* ---- what this file needs from the rest of the engine ---- */
 void  object_queue_op(Object *o, int op);              /**< 0xaa4bf */
 void  result_free_entry_list(void *entries);           /**< 0xa50f3 */
-void  sprite_free(void *p, const char *file, int line);/**< 0x27714 */
+void  mem_free(void *p, const char *file, int line);/**< 0x27714 */
 
 /** A window sprite (newwins.cpp); only its destructor is needed here. */
 class GameWindow {
@@ -91,12 +91,12 @@ struct GalaxyMove {
 extern void *g_galaxy_moves;                           /**< DOS 0x2115cc list of GalaxyMove */
 
 char object_test_flag(Object *object, dword mask);
-int awaycurs_3fa61(char mode, int x, int y, dword *region, int *scale);   /**< DOS 0x3fa61 [inf] mode 1: enter the region; mode 2: the region's sprite scale */
+int awaycurs_depth_scale_at(char mode, int x, int y, dword *region, int *scale);   /**< DOS 0x3fa61 [inf] mode 1: enter the region; mode 2: the region's sprite scale */
 void sprite_set_scale(void *sprite, int scale);            /**< DOS 0x24749 [inf] sets the sprite's scale (0x100 = 1) */
 void sprite_place(void *sprite, int x, int y, dword region);   /**< DOS 0x2421e [inf] places the sprite */
 void sprite_hide(void *sprite);                       /**< DOS 0x24090 */
 void newwins_sprite_show(void *sprite);                      /**< DOS 0x20d30 */
-void bridge_62b9c(void *sprite, Object *object);       /**< DOS 0x62b9c */
+void bridge_sprite_set_object(void *sprite, Object *object);       /**< DOS 0x62b9c */
 void adminmnu_set_layer(void *sprite, int depth);          /**< DOS 0x124b8 [inf] sets the drawing depth */
 extern byte g_main_window[];                           /**< DOS 0x18aa44 */
 
@@ -112,7 +112,7 @@ void object_talk_fallback(int speaker, Object *object);   /**< DOS 0xaaf8e */
 void object_fire_phaser(Object *shooter, Object *target); /**< DOS 0xab55e */
 void result_move_object(Object *object, int unknown);  /**< DOS 0xa52f8 */
 char result_within_distance(int distance, int x1, int y1, int x2, int y2);   /**< DOS 0xa58e2 */
-void talk_string(int world, Object *object, int speaker, char *text, int value4, int value8, int value0);   /**< DOS 0xafd5f */
+void talk_dispatch_line(int world, Object *object, int speaker, char *text, int value4, int value8, int value0);   /**< DOS 0xafd5f */
 char *lib3d_stock_fail_line(int kind, int who, int flags);   /**< DOS 0xb0874 */
 void awaycurs_idle_cursor_timer(char busy);                        /**< DOS 0x3db6a [inf] shows or hides the busy cursor */
 int awayteam_walk_to(Object *walker, void *to, void (*done)(void *walker));   /**< DOS 0x3c405 [inf] starts a walk; 0 when already there */
@@ -161,9 +161,9 @@ extern int g_crew_rank[9];                             /**< DOS 0x168448 crew id
 
 void screen_load_crew_and_inventory();                 /**< DOS 0xa248e */
 
-/** The speech of a description line, passed through to talk_string. */
+/** The speech of a description line, passed through to talk_dispatch_line. */
 struct SpeechRef {
-    int value0;           /**< +0x00 talk_string's last argument */
+    int value0;           /**< +0x00 talk_dispatch_line's last argument */
     int value4;           /**< +0x04 its fifth */
     short value8;         /**< +0x08 its sixth */
 };
@@ -175,7 +175,7 @@ struct ObjectDescription {
     SpeechRef speech;     /**< +0xa8 */
 };
 
-void talk_string(int world, Object *object, int speaker, char *text, int value4, int value8, int value0);   /**< DOS 0xafd5f */
+void talk_dispatch_line(int world, Object *object, int speaker, char *text, int value4, int value8, int value0);   /**< DOS 0xafd5f */
 char *lib3d_stock_fail_line(int kind, int who, int flags);                                           /**< DOS 0xb0874 */
 extern int g_talk_1683c0;                              /**< DOS 0x1683c0 cleared while a stock line is said [inf] */
 
@@ -188,14 +188,14 @@ struct SpriteAnim {
     int y;                /**< +0x14 */
 };
 
-int sprite_42ec0(void *sprite);                        /**< DOS 0x42ec0 [inf] the sprite's x */
-int sprite_42e9c(void *sprite);                        /**< DOS 0x42e9c [inf] the sprite's y */
+int sprite_get_x(void *sprite);                        /**< DOS 0x42ec0 [inf] the sprite's x */
+int sprite_get_y(void *sprite);                        /**< DOS 0x42e9c [inf] the sprite's y */
 void sprite_place(void *sprite, int x, int y, int region);
 SpriteAnim *newwins_sprite_get_object(void *sprite);
 void voice_play(char *name, int wait);                /**< DOS 0x43197 */
 extern short g_crew_hurt_voice[9];                     /**< DOS 0x16846c the voice line each crew member says when hit; -1 = none */
 unsigned result_run_entries(CTX *ctx, void *entries);  /**< DOS 0xa26ec */
-void phasanim_36f51(int unknown);                      /**< DOS 0x36f51 */
+void awayteam_current_person_set(int unknown);                      /**< DOS 0x36f51 */
 
 /** A screen point (phasanim.cpp); its members are out of line in this unoptimised build. */
 class ScreenPoint {
@@ -209,16 +209,16 @@ public:
     short x, y;
 };
 
-short *awaycurs_3dcb0(void *sprite);                   /**< DOS 0x3dcb0 [inf] the sprite's hot spot */
-int sttng_142c8(void *sprite);                        /**< DOS 0x142c8 [inf] the sprite's flags (2 = scaled, 4 = done) */
+short *sprite_get_hot_spot(void *sprite);                   /**< DOS 0x3dcb0 [inf] the sprite's hot spot */
+int sprite_get_flags(void *sprite);                        /**< DOS 0x142c8 [inf] the sprite's flags (2 = scaled, 4 = done) */
 int sprite_get_scale(void *sprite);                        /**< DOS 0x275f4 [inf] the sprite's scale (256 = 1) */
 int sprite_get_height(void *sprite);                        /**< DOS 0x27618 [inf] the sprite's height */
 int awayteam_sprite_has_path(void *sprite);
-void bridge_62bbc(void *sprite);
-void tricord_41b53(void *sprite, Object *shooter, ScreenPoint *muzzle, int *frame, int direction);
-int transprm_6a910(void *sprite);                      /**< DOS 0x6a910 [inf] the sprite's current frame */
+void bridge_sprite_clear_field(void *sprite);
+void tricord_phaser_origin(void *sprite, Object *shooter, ScreenPoint *muzzle, int *frame, int direction);
+int transprm_sprite_frame(void *sprite);                      /**< DOS 0x6a910 [inf] the sprite's current frame */
 void newwins_run_window_events(void *window, int mode);
-void sprite_2769f();
+void screen_update_frame();
 void *sound_open_stream(int id, char *name, char loop, int pan, int volume);   /**< DOS 0x22708 */
 char sound_is_playing(void *sample);                   /**< DOS 0x225b8 */
 void sound_free_sample(void *sample);                  /**< DOS 0x221b8 */
@@ -237,7 +237,7 @@ void sprite_update_all(void *table, int unknown);
 
 /** Scales a sprite offset by the sprite's scale (256 = 1, rounded) when the sprite is scaled. */
 #define SPRITE_SCALED(sprite, value) \
-    ((sttng_142c8(sprite) & 2) ? ((value) * sprite_get_scale(sprite) + 0x80) / 256 : (value))
+    ((sprite_get_flags(sprite) & 2) ? ((value) * sprite_get_scale(sprite) + 0x80) / 256 : (value))
 
 byte diff_object_has_any(int id);
 void object_rebuild_presence(Object *object);
@@ -272,7 +272,7 @@ void object_alert_free(int owner)
     for (node = (ListNode *)g_alerts; node; node = node->next) {
         alert = (ObjectAlert *)node->data;
         if (alert->owner == owner) {
-            sprite_free(node->data, "..\\newobj\\object.cpp", 0xd0);
+            mem_free(node->data, "..\\newobj\\object.cpp", 0xd0);
         }
     }
 }
@@ -474,7 +474,7 @@ void object_rebuild_presence(Object *object)
             Object *other;
             ListNode *node;
 
-            awaycurs_3fa61(1, object->x, object->y, &object->region, 0);
+            awaycurs_depth_scale_at(1, object->x, object->y, &object->region, 0);
             for (node = (ListNode *)g_vmstate->awayTeam; node;) {
                 other = (Object *)node->data;
                 if (object->region == other->region) {
@@ -524,7 +524,7 @@ void object_rebuild_presence(Object *object)
                 if (object->walkType == 1 && !g_vmstate->flag0) {
                     int scale;
 
-                    if (awaycurs_3fa61(2, object->x, object->y, &object->region, &scale)) {
+                    if (awaycurs_depth_scale_at(2, object->x, object->y, &object->region, &scale)) {
                         sprite_set_scale(object->sprite, scale);
                     }
                 } else {
@@ -546,7 +546,7 @@ void object_rebuild_presence(Object *object)
             } else {
                 sprite_set_animation(object->sprite, 0);
             }
-            bridge_62b9c(object->sprite, object);
+            bridge_sprite_set_object(object->sprite, object);
             if (object->f_0a == -1) {
                 adminmnu_set_layer(object->sprite, -object->y);
             } else {
@@ -736,7 +736,7 @@ void Object::unload()
         g_vmstate->lists[L_LIST_AC] = lists_remove(g_vmstate->lists[L_LIST_AC], this);
     }
     if (this->descriptions != 0) {
-        lists_free(this->descriptions, (ListRelease)sprite_free);
+        lists_free(this->descriptions, (ListRelease)mem_free);
     }
     if (this->phaser != 0) {
         if (this->phaser->entries[0] != 0) {
@@ -748,7 +748,7 @@ void Object::unload()
         if (this->phaser->entries[2] != 0) {
             result_free_entry_list(this->phaser->entries[2]);
         }
-        sprite_free(this->phaser, "..\\newobj\\object.cpp", 0x364);
+        mem_free(this->phaser, "..\\newobj\\object.cpp", 0x364);
     }
     if (this->sprite != 0) {
         if (this->spriteKind == 0) {
@@ -766,7 +766,7 @@ void Object::unload()
     result_free_entry_list(this->entries[ENT_GET]);
     result_free_entry_list(this->entries[ENT_LOOK]);
     result_free_entry_list(this->entries[ENT_TIMER]);
-    sprite_free(this, "..\\newobj\\object.cpp", 0x37c);
+    mem_free(this, "..\\newobj\\object.cpp", 0x37c);
 }
 
 /** @brief Unloads all currently loaded objects, then frees the list.
@@ -888,7 +888,7 @@ void object_walk_done(void *walker)
 
     object = (Object *)walker;
     sprite_set_animation(object->sprite, 0x4e);
-    awaycurs_3fa61(2, object->x, object->y, &object->region, 0);
+    awaycurs_depth_scale_at(2, object->x, object->y, &object->region, 0);
     square = object_find_action_square(object->region);
     if (square) {
         object_queue_op(object, 2);
@@ -1060,7 +1060,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
                     strcpy(text, "@95,34,4");
                 }
                 if (text[0]) {
-                    talk_string(ctx.my->id >> 16, ctx.my, ctx.who, text, -1, -1, -1);
+                    talk_dispatch_line(ctx.my->id >> 16, ctx.my, ctx.who, text, -1, -1, -1);
                 }
                 status = 0x8000;
                 break;
@@ -1216,13 +1216,13 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
                 }
             } else if (object) {
                 if (object->talk[0]) {
-                    talk_string(object->id >> 16, object,
+                    talk_dispatch_line(object->id >> 16, object,
                                 object->talk[0] == '@' || object->talk[0] == '!' ? ctx.who : object->id, object->talk,
                                 object->f_38, object->f_3c, object->f_34);
                 }
             }
         } else if (object) {
-            talk_string(object->id >> 16, object, g_vmstate->selectedId, object->talk, object->f_38, object->f_3c, object->f_34);
+            talk_dispatch_line(object->id >> 16, object, g_vmstate->selectedId, object->talk, object->f_38, object->f_3c, object->f_34);
         }
         break;
     case 3:
@@ -1322,7 +1322,7 @@ void object_queue_op(Object *object, int op)
                         if (other->who == entry->who) {
                             node = node->next;
                             g_delayed_actions = lists_remove(g_delayed_actions, other);
-                            sprite_free(other, "..\\newobj\\object.cpp", 0x6e5);
+                            mem_free(other, "..\\newobj\\object.cpp", 0x6e5);
                         } else {
                             node = node->next;
                         }
@@ -1331,7 +1331,7 @@ void object_queue_op(Object *object, int op)
                     node = (ListNode *)g_delayed_actions;
                 }
             }
-            sprite_free(entry, "..\\newobj\\object.cpp", 0x6f1);
+            mem_free(entry, "..\\newobj\\object.cpp", 0x6f1);
         }
         break;
     case QUEUE_FLUSH:
@@ -1356,7 +1356,7 @@ void object_queue_op(Object *object, int op)
             }
             trace("[QUEUE FLUSH] ");
             g_delayed_actions = lists_remove(g_delayed_actions, entry);
-            sprite_free(entry, "..\\newobj\\object.cpp", 0x713);
+            mem_free(entry, "..\\newobj\\object.cpp", 0x713);
         }
     case QUEUE_RUN:
         while (g_object_queue) {
@@ -1372,17 +1372,17 @@ void object_queue_op(Object *object, int op)
             object_perform_action(entry->my, entry->action, entry->who, entry->other, entry->x, entry->y);
             g_vmstate->selectedId = saved;
             g_object_queue = lists_remove(g_object_queue, entry);
-            sprite_free(entry, "..\\newobj\\object.cpp", 0x72b);
+            mem_free(entry, "..\\newobj\\object.cpp", 0x72b);
         }
         break;
     case QUEUE_CLEAR:
         trace("[QUEUE CLEARED] ");
         if (g_delayed_actions) {
-            lists_free(g_delayed_actions, (ListRelease)sprite_free);
+            lists_free(g_delayed_actions, (ListRelease)mem_free);
             g_delayed_actions = 0;
         }
         if (g_object_queue) {
-            lists_free(g_object_queue, (ListRelease)sprite_free);
+            lists_free(g_object_queue, (ListRelease)mem_free);
             g_object_queue = 0;
         }
         break;
@@ -1534,7 +1534,7 @@ void vmstate_free()
         if (g_vmstate->list_b0) {
             lists_free(g_vmstate->list_b0, 0);
         }
-        sprite_free(g_vmstate, "..\\newobj\\object.cpp", 0x7e6);
+        mem_free(g_vmstate, "..\\newobj\\object.cpp", 0x7e6);
     }
 }
 
@@ -1574,10 +1574,10 @@ void object_talk_fallback(int speaker, Object *object)
         fallback.value8 = -1;
         speech = &fallback;
         g_talk_1683c0 = 0;
-        talk_string(g_vmstate->world, 0, speaker, text, speech->value4, speech->value8, speech->value0);
+        talk_dispatch_line(g_vmstate->world, 0, speaker, text, speech->value4, speech->value8, speech->value0);
         g_talk_1683c0 = 1;
     } else {
-        talk_string(g_vmstate->world, 0, speaker, text, speech->value4, speech->value8, speech->value0);
+        talk_dispatch_line(g_vmstate->world, 0, speaker, text, speech->value4, speech->value8, speech->value0);
     }
 }
 
@@ -1645,7 +1645,7 @@ void object_crew_hit_effect(void *sprite, int crew, int effect)
 
     origin = (short *)object_address_a8((byte *)sprite);
     sprite_free_path(sprite);
-    if (abs(origin[0] - sprite_42ec0(sprite)) < 10 && abs(origin[1] - sprite_42e9c(sprite)) < 10) {
+    if (abs(origin[0] - sprite_get_x(sprite)) < 10 && abs(origin[1] - sprite_get_y(sprite)) < 10) {
         sprite_place(sprite, origin[0], origin[1], 0);
     }
     anim = newwins_sprite_get_object(sprite);
@@ -1678,7 +1678,7 @@ void object_phaser_hit(Object *object, int effect, char damage)
     ctx.y = -1;
     object->phaser->field_07 -= damage;
     if (object->id < 0x10) {
-        phasanim_36f51(0);
+        awayteam_current_person_set(0);
     }
     if (effect < 0) {
         effect = 6;
@@ -1740,15 +1740,15 @@ void object_fire_phaser(Object *shooter, Object *target)
 
     x = -1;
     if (target->sprite && target->spriteKind == 1) {
-        hot = awaycurs_3dcb0(target->sprite);
+        hot = sprite_get_hot_spot(target->sprite);
         origin = (short *)object_sprite_70((byte *)target->sprite);
         if (hot[0] || hot[1]) {
             ox = SPRITE_SCALED(target->sprite, hot[0]);
             oy = SPRITE_SCALED(target->sprite, hot[1]);
             hx = SPRITE_SCALED(target->sprite, origin[0]);
             hy = SPRITE_SCALED(target->sprite, origin[1]);
-            x = sprite_42ec0(target->sprite) + ox - hx;
-            y = sprite_42e9c(target->sprite) + oy - hy;
+            x = sprite_get_x(target->sprite) + ox - hx;
+            y = sprite_get_y(target->sprite) + oy - hy;
         }
     }
     if (x == -1) {
@@ -1786,24 +1786,24 @@ void object_fire_phaser(Object *shooter, Object *target)
             direction = 5;
         }
         if (shooter->sprite && shooter->spriteKind == 1) {
-            bridge_62bbc(shooter->sprite);
+            bridge_sprite_clear_field(shooter->sprite);
             sprite_set_animation(shooter->sprite, direction + 0xc);
         } else {
             trace("User of phaser does not have correct sprite.\n");
             return;
         }
     }
-    tricord_41b53(shooter->sprite, shooter, &muzzle, &frame, direction);
+    tricord_phaser_origin(shooter->sprite, shooter, &muzzle, &frame, direction);
     if (shooter->id < 0x10) {
-        while (transprm_6a910(shooter->sprite) <= frame && !(sttng_142c8(shooter->sprite) & 4)) {
+        while (transprm_sprite_frame(shooter->sprite) <= frame && !(sprite_get_flags(shooter->sprite) & 4)) {
             newwins_run_window_events(g_main_window, 8);
-            sprite_2769f();
+            screen_update_frame();
         }
         sample = sound_open_stream(0, "hphaser.rac", 0, 0, g_effects_volume);
     } else {
         sample = sound_open_stream(0, "c_phaser.mac", 0, 0, g_effects_volume);
     }
-    tricord_41b53(shooter->sprite, shooter, &muzzle, &frame, direction);
+    tricord_phaser_origin(shooter->sprite, shooter, &muzzle, &frame, direction);
     from.set_x(x);
     from.set_y(y);
     to.set_x(muzzle.get_x());
@@ -1824,7 +1824,7 @@ void object_fire_phaser(Object *shooter, Object *target)
             next += 6;
             beam->flags |= 8;
             newwins_run_window_events(g_main_window, 8);
-            sprite_2769f();
+            screen_update_frame();
             phasanim_draw_beam((PhaserBeam *)g_phaser_beam, 0);
         }
     }
@@ -1832,7 +1832,7 @@ void object_fire_phaser(Object *shooter, Object *target)
     if (sample) {
         while (sound_is_playing(sample)) {
             newwins_run_window_events(g_main_window, 8);
-            sprite_2769f();
+            screen_update_frame();
         }
         sound_free_sample(sample);
     }

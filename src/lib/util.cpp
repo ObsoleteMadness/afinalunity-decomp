@@ -12,8 +12,8 @@
 #define NOPROTO_key_poll_raw
 
 #define NOPROTO_mono_print
-#define NOPROTO_awayteam_35498
-#define NOPROTO_awayteam_354b3
+#define NOPROTO_mouse_set_range_x
+#define NOPROTO_mouse_set_range_y
 #define NOPROTO_mouse_wait_release
 #define NOPROTO_mouse_clear_buttons
 #define NOPROTO_util_random_below
@@ -216,7 +216,7 @@ void key_enable_held(void);
 void key_disable_held(void);
 
 int crt_rand(...);
-int runtime_b6f28(...);
+int crt_vsprintf(...);
 unsigned char *mono_newline(void);
 short key_read_one(void);
 short key_read_last(void);
@@ -224,8 +224,8 @@ int key_read_scancode(void);
 KeyState *key_read_struct(void);
 int key_poll_raw(void);
 void mono_print(char *format,...);
-void awayteam_35498(short left,short right);
-void awayteam_354b3(short top,short bottom);
+void mouse_set_range_x(short left,short right);
+void mouse_set_range_y(short top,short bottom);
 void mouse_clear_buttons(MouseState *mouse);
 void cheat_word_matcher(int key);
 void button_draw_released(PanelButton *button);
@@ -249,8 +249,8 @@ void mono_mouse_reset(MouseState *mouse)
   mouse->unknown_20[3] = 0;
   mouse->unknown_20[2] = 0;
   mouse_state_show(mouse);
-  awayteam_35498(0,0x27f);
-  awayteam_354b3(0,0x1df);
+  mouse_set_range_x(0,0x27f);
+  mouse_set_range_y(0,0x1df);
 }
 
 /** @brief Waits (at most 500 polls) until no mouse button is down, then clears the mouse record.
@@ -295,12 +295,12 @@ void mouse_clear_buttons(MouseState *mouse)
   mouse->unknown_20[2] = 0;
 }
 
-/** @brief (not yet identified)
+/** @brief Puts the pointer back where it was and shows or hides it.
  *  @note DOS VA 0x27e1f, 71 bytes. */
-void util_27e1f(char *param_1)
+void mouse_restore_state(char *param_1)
 
 {
-  awayteam_354ce((uint)*(ushort *)(param_1 + 0xc),(uint)*(ushort *)(param_1 + 0x10));
+  mouse_set_position((uint)*(ushort *)(param_1 + 0xc),(uint)*(ushort *)(param_1 + 0x10));
   if (*param_1 != '\0') {
     mouse_show();
   }
@@ -346,7 +346,7 @@ void mono_print(char *format,...)
     va_end(args);
     return;
   }
-  length = runtime_b6f28(g_mono_text,format,args);
+  length = crt_vsprintf(g_mono_text,format,args);
   if (length > 0xff) {
     sttng_fatal_error(7,"MonoPrint buffer compromised.",7);
   }
@@ -479,13 +479,13 @@ unsigned util_random_below(unsigned limit)
 /** @brief (not yet identified)
  *  @note Mac TrekGame.ppc: 0x1996f8.
  *  @note DOS VA 0x28274, 32 bytes.
- *  @note Merged from the DOS and Mac builds (control flow 90% identical). Mac call -> DOS call: compat_mac_199390 -> awayteam_36b7e.
+ *  @note Merged from the DOS and Mac builds (control flow 90% identical). Mac call -> DOS call: compat_mac_199390 -> keypad_capture_start.
  */
 void key_enable_held(void)
 
 {
   g_key_polling = 1;
-  awayteam_36b7e();
+  keypad_capture_start();
   return;
 }
 
@@ -495,7 +495,7 @@ void key_disable_held(void)
 
 {
   g_key_polling = 0;
-  awayteam_set_dat_1595f6();
+  keypad_capture_stop();
   return;
 }
 
@@ -695,9 +695,9 @@ void cheat_word_matcher(int key)
   }
 }
 
-/** @brief (not yet identified)
+/** @brief Clears a panel control and enables it.
  *  @note DOS VA 0x28834, 203 bytes. */
-void util_28834(undefined1 *param_1)
+void util_control_init(undefined1 *param_1)
 
 {
   *param_1 = 1;
@@ -723,17 +723,17 @@ void util_28834(undefined1 *param_1)
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Returns the value at +0x0c of a control: for a tab, its page number.
  *  @note DOS VA 0x288ff, 31 bytes. */
-undefined4 util_288ff(int param_1)
+undefined4 util_control_get_value(int param_1)
 
 {
   return *(undefined4 *)(param_1 + 0xc);
 }
 
-/** @brief (not yet identified)
+/** @brief Clears the pressed state of n page tabs.
  *  @note DOS VA 0x2891e, 56 bytes. */
-void util_2891e(int param_1,uint param_2)
+void util_tabs_clear(int param_1,uint param_2)
 
 {
   uint local_14;
@@ -788,7 +788,8 @@ void checkbox_switch_on(CheckBox *box)
   }
 }
 
-void util_28a66(int param_1)
+/** @brief Mouse handler: sets a gauge to 0-100 from the pointer's position along its 113 pixels. */
+void util_gauge_drag_percent(int param_1)
 {
   int a;
   int b;
@@ -807,7 +808,8 @@ void util_28a66(int param_1)
   gauge_draw(param_1);
 }
 
-void util_28aef(int param_1)
+/** @brief Mouse handler: sets a gauge to 0-10 from the pointer's position along its 113 pixels. */
+void util_gauge_drag_speed(int param_1)
 {
   int a;
   int b;
@@ -826,10 +828,9 @@ void util_28aef(int param_1)
   gauge_draw(param_1);
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Mouse handler: sets a gauge to 0-10 from the pointer's position along its 95 pixels.
  *  @note DOS VA 0x28b78, 137 bytes. */
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
-void util_28b78(int param_1)
+void util_gauge_drag_impulse(int param_1)
 {
   int a;
   int b;
@@ -883,7 +884,7 @@ void button_draw_released(PanelButton *button)
 {
   cpputils_fill_rect(button->left,button->top,button->right,button->bottom,0);
   screen_draw_transparent(button->left,button->top,button->image);
-  awayteam_update_span_bounds(button->left,button->top,button->right,button->bottom);
+  screen_mark_dirty(button->left,button->top,button->right,button->bottom);
   button->time = g_clock + 0x48;
   button->lit = 0;
 }
@@ -896,19 +897,19 @@ void button_press(PanelButton *button)
     if (button->time < g_clock) {
       if (button->lit != (char)0) {
         screen_draw_transparent(button->left,button->top,button->image);
-        awayteam_update_span_bounds(button->left,button->top - 1,button->right,button->bottom);
+        screen_mark_dirty(button->left,button->top - 1,button->right,button->bottom);
         button->lit = 0;
       }
       else {
         screen_draw_transparent(button->left,button->top,button->lit_image);
-        awayteam_update_span_bounds(button->left,button->top - 1,button->right,button->bottom);
+        screen_mark_dirty(button->left,button->top - 1,button->right,button->bottom);
         button->lit = 1;
       }
     }
   }
   else {
     screen_draw_transparent(button->left,button->top,button->lit_image);
-    awayteam_update_span_bounds(button->left,button->top - 1,button->right,button->bottom);
+    screen_mark_dirty(button->left,button->top - 1,button->right,button->bottom);
     button->lit = 1;
   }
   button->time = g_clock + 0x91;
@@ -938,10 +939,10 @@ char menu_button_release_if_due(PanelButton *button)
   }
   if (button->selectable == 0) {
     if (button->menu->field1_0x4 != 0) {
-      menu_96ea7(button->menu);
+      menu_heading_close(button->menu);
     }
     else {
-      menu_96e6e(button->menu);
+      menu_heading_open(button->menu);
     }
   }
   else if (button->locked != (char)0) {
@@ -968,15 +969,15 @@ void menu_button_draw_released(PanelButton *button)
   }
   screen_draw_transparent(button->left,button->top,button->image);
   if (button->text != 0) {
-    awayteam_select_font(2);
+    screen_select_font(2);
     if (button->selectable != 0) {
-      screen_draw_text_alias(button->text_x + 0xf,button->text_y,button->text);
+      screen_draw_string(button->text_x + 0xf,button->text_y,button->text);
     }
     else {
-      screen_draw_text_alias(button->text_x,button->text_y,button->text);
+      screen_draw_string(button->text_x,button->text_y,button->text);
     }
   }
-  awayteam_update_span_bounds(button->left,button->top,button->right,button->bottom);
+  screen_mark_dirty(button->left,button->top,button->right,button->bottom);
   button->time = g_clock + 0x48;
   button->lit = 0;
 }
@@ -999,24 +1000,24 @@ void menu_button_press(PanelButton *button)
   if (button->selectable == 0) {
     if (button->time < g_clock) {
       if (button->menu->field1_0x4 != 0) {
-        menu_96ea7(button->menu);
+        menu_heading_close(button->menu);
       }
       else {
-        menu_96e6e(button->menu);
+        menu_heading_open(button->menu);
       }
       screen_draw_transparent(button->left,button->top,button->image);
       if (button->text != 0) {
-        awayteam_select_font(2);
+        screen_select_font(2);
         if (button->selectable != 0) {
-          screen_draw_text_alias(button->text_x + 0xf,button->text_y,button->text);
+          screen_draw_string(button->text_x + 0xf,button->text_y,button->text);
         }
         else {
-          screen_draw_text_alias(button->text_x,button->text_y,button->text);
+          screen_draw_string(button->text_x,button->text_y,button->text);
         }
       }
       button->time = g_clock + 0x48;
       button->lit = 0;
-      awayteam_update_span_bounds(button->left,button->top,button->right,button->bottom);
+      screen_mark_dirty(button->left,button->top,button->right,button->bottom);
       g_menu_selected = -1;
     }
   }
@@ -1025,29 +1026,29 @@ void menu_button_press(PanelButton *button)
       if (button->time < g_clock) {
         if (button->lit != (char)0) {
           screen_draw_transparent(button->left,button->top,button->image);
-          awayteam_update_span_bounds(button->left,button->top,button->right,button->bottom);
+          screen_mark_dirty(button->left,button->top,button->right,button->bottom);
           button->lit = 0;
           exit_error_unknown_engage(0);
         }
         else {
           screen_draw_transparent(button->left,button->top,button->lit_image);
-          awayteam_update_span_bounds(button->left,button->top,button->right,button->bottom);
+          screen_mark_dirty(button->left,button->top,button->right,button->bottom);
           button->lit = 1;
         }
       }
     }
     else {
       screen_draw_transparent(button->left,button->top,button->lit_image);
-      awayteam_update_span_bounds(button->left,button->top,button->right,button->bottom);
+      screen_mark_dirty(button->left,button->top,button->right,button->bottom);
       button->lit = 1;
     }
     if (button->text != 0) {
-      awayteam_select_font(2);
+      screen_select_font(2);
       if (button->selectable != 0) {
-        screen_draw_text_alias(button->text_x + 0xf,button->text_y,button->text);
+        screen_draw_string(button->text_x + 0xf,button->text_y,button->text);
       }
       else {
-        screen_draw_text_alias(button->text_x,button->text_y,button->text);
+        screen_draw_string(button->text_x,button->text_y,button->text);
       }
     }
     button->time = g_clock + 0x48;
@@ -1087,7 +1088,7 @@ void toggle_draw_released(ToggleButton *button)
 {
   screen_draw_transparent(button->left,button->top,button->image);
   screen_draw_transparent(button->light_x,button->light_y,button->light);
-  awayteam_update_span_bounds(button->left,button->top,button->right,button->bottom);
+  screen_mark_dirty(button->left,button->top,button->right,button->bottom);
   button->time = 0;
   button->pressed = 0;
 }
@@ -1098,7 +1099,7 @@ void toggle_draw_pressed(ToggleButton *button)
 {
   screen_draw_transparent(button->left,button->top,button->pressed_image);
   screen_draw_transparent(button->light_x - 1,button->light_y + 1,button->pressed_light);
-  awayteam_update_span_bounds(button->left,button->top,button->right,button->bottom);
+  screen_mark_dirty(button->left,button->top,button->right,button->bottom);
   button->time = g_clock + 0x24;
   button->pressed = 1;
 }

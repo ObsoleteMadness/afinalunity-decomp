@@ -24,11 +24,11 @@ extern float g_matrix_stack[32][12];    /**< DOS 0x211834: matrix_push/matrix_po
 extern int g_matrix_depth;              /**< DOS 0x16cacc: entries on g_matrix_stack */
 
 
-void sttng3d_9a767(void);                       /**< DOS 0x9a767 */
+void sttng3d_debug_enter_stub(void);                       /**< DOS 0x9a767 */
 void sttng3d_mono_print_wrapper(const char *s);  /**< DOS 0x9a744 */
 void bios_key_wait(void);                        /**< DOS 0x9a660 */
-void sttng3d_9a778(void);                        /**< DOS 0x9a778 */
-void help_9a6a0(void);                           /**< DOS 0x9a6a0 */
+void sttng3d_debug_leave_stub(void);                        /**< DOS 0x9a778 */
+void help_fatal_exit(void);                           /**< DOS 0x9a6a0 */
 
 /** @brief Clamp a double to -1..1 before asin/acos. */
 #define CLAMP1(x) if ((x) < -1.0) (x) = -1.0; else if (1.0 < (x)) (x) = 1.0
@@ -447,13 +447,13 @@ void matrix_load(float *m)
 void matrix_push(void)
 {
     if (g_matrix_depth >= 32) {
-        sttng3d_9a767();
+        sttng3d_debug_enter_stub();
         sttng3d_mono_print_wrapper("Matrix Stack is overflow! Program is terminated...\n");
         sttng3d_mono_print_wrapper("\nPress any key to continue...\n");
         bios_key_wait();
         sttng3d_mono_print_wrapper("\nProgram is terminated!\n");
-        sttng3d_9a778();
-        help_9a6a0();
+        sttng3d_debug_leave_stub();
+        help_fatal_exit();
     }
     memcpy(g_matrix_stack[g_matrix_depth], g_matrix, sizeof(g_matrix));
     g_matrix_depth++;

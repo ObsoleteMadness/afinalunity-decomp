@@ -8,44 +8,44 @@
 #include <string.h>
 #include "classes.h"
 #include "globals.h"
-#define NOPROTO_fvfaudio_1673c
-#define NOPROTO_fvfaudio_167a1
-#define NOPROTO_fvfaudio_16894
+#define NOPROTO_fonts_load
+#define NOPROTO_fonts_free
+#define NOPROTO_resource_size_unused
 #include "protos_loose.h"
 
-/** Table of loaded font handles (resmgr_2160c); index = font id, picked by awayteam_select_font. Unrelated to FVF audio: font loading that sits in this module. [inf] Was Ghidra DAT_001052fc (DOS 0x1052fc). */
+/** Table of loaded font handles (resmgr_load); index = font id, picked by screen_select_font. Unrelated to FVF audio: font loading that sits in this module. [inf] Was Ghidra DAT_001052fc (DOS 0x1052fc). */
 #define g_font_table (DAT_001052fc)
 
 /** Currently selected font handle. Unrelated to FVF audio: font loading that sits in this module. [dec] Was Ghidra DAT_001052f8 (DOS 0x1052f8). */
 #define g_current_font (DAT_001052f8)
 
 extern "C" {
-int runtime_b0b03(char *dst, const char *fmt, ...);
+int crt_sprintf(char *dst, const char *fmt, ...);
 int toupper(int c);
 }
 
-void fvfaudio_1673c(void);
-void fvfaudio_167a1(void);
-undefined4 fvfaudio_16894(void);
+void fonts_load(void);
+void fonts_free(void);
+undefined4 resource_size_unused(void);
 
 /** @brief Load the ten game font resources (FONT0.FON..FONT9.FON) and select font 0 as active.
  *  @note Mac TrekGame.ppc: 0x1871fc.
  *  @note [asm] DOS VA 0x1673c, 101 bytes. */
-void fvfaudio_1673c(void)
+void fonts_load(void)
 {
   char font_name[20];
   int i;
 
   for (i = 0; i < 10; ++i) {
-    runtime_b0b03(font_name, "FONT%d.FON", i);
-    (&g_font_table)[i] = resmgr_2160c(font_name, (SCRIPT *)fvfaudio_16894());
+    crt_sprintf(font_name, "FONT%d.FON", i);
+    (&g_font_table)[i] = resmgr_load(font_name, (SCRIPT *)resource_size_unused());
   }
   g_current_font = g_font_table;
 }
 
 /** @brief Release all loaded bitmap font resources in reverse order.
  *  @note [asm] DOS VA 0x167a1, 73 bytes. */
-void fvfaudio_167a1(void)
+void fonts_free(void)
 {
   int i;
 
@@ -58,7 +58,7 @@ void fvfaudio_167a1(void)
 
 /** @brief Convert a NUL-terminated string to uppercase in place.
  *  @note [asm] DOS VA 0x167ea, 58 bytes. */
-void fvfaudio_167ea(Menu *self)
+void string_to_upper(Menu *self)
 {
   signed char *p = (signed char *)self;
   while (*p) {
@@ -68,21 +68,21 @@ void fvfaudio_167ea(Menu *self)
 
 /** @brief Truncate a string one character at a time until its rendered pixel width fits max_width.
  *  @note [asm] DOS VA 0x16824, 94 bytes. */
-void fvfaudio_16824(Menu *self, int max_width)
+void string_fit_width(Menu *self, int max_width)
 {
-  int cur_width = awayteam_33d30(self, 500);
+  int cur_width = text_pixel_width(self, 500);
   size_t len;
 
   while (cur_width > max_width) {
     len = strlen((const char *)self);
     ((char *)self)[len - 1] = '\0';
-    cur_width = awayteam_33d30(self, 500);
+    cur_width = text_pixel_width(self, 500);
   }
 }
 
 /** @brief Return a null resource-size output pointer (0).
  *  @note [asm] DOS VA 0x16894, 29 bytes. */
-undefined4 fvfaudio_16894(void)
+undefined4 resource_size_unused(void)
 {
   return 0;
 }

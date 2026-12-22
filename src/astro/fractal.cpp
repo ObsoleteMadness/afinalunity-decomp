@@ -1,9 +1,9 @@
 /** @file fractal.cpp */
 
-#define NOPROTO_fractal_5b1f0
-#define NOPROTO_fractal_58a35
-#define NOPROTO_fractal_5abf4
-#define NOPROTO_fractal_5b20c
+#define NOPROTO_fractal_no_fade
+#define NOPROTO_fractal_generate_planet
+#define NOPROTO_fractal_render_globe
+#define NOPROTO_fractal_euler_matrix
 
 #include "platform.h"
 #include "types.h"
@@ -16,11 +16,11 @@
 
 /** Height at or below which the terrain shading band is forced to flat (50): the water/lowland level. [inf] Was Ghidra DAT_0015c4f0 (DOS 0x15c4f0). */
 #define g_terrain_flat_height (DAT_0015c4f0)
-undefined1 fractal_5b1f0(void);
+undefined1 fractal_no_fade(void);
 
 int crt_rand(...);
-int runtime_b1b79(...);
-int runtime_b700e(...);
+int crt_srand(...);
+int crt_atan(...);
 void fractal_generate_planet(int planet, char show);
 void fractal_render_globe(int planet, char background);
 void fractal_euler_matrix(short yaw, short pitch, short roll, float *m);
@@ -102,11 +102,11 @@ void fractal_generate_planet(int planet, char show)
   if (cls->kind == 's')
     cls->kind = 'c';
   if (cls->kind != 'n') {
-    *(void **)(planet + 0x308) = _ncalloc(*(short *)(planet + 0xa) * *(short *)(planet + 0xa), "fract",
+    *(void **)(planet + 0x308) = mem_alloc(*(short *)(planet + 0xa) * *(short *)(planet + 0xa), "fract",
                                           "..\\astro\\fractal.cpp", 0x461);
     memset(*(void **)(planet + 0x308), 0, 0x10000);
   }
-  runtime_b1b79(*(int *)(planet + 0x10));
+  crt_srand(*(int *)(planet + 0x10));
   switch (cls->kind) {
   case 's':
     g_fractal_map = *(char **)(planet + 0x308);
@@ -139,7 +139,7 @@ void fractal_generate_planet(int planet, char show)
   }
   awayteam_pump(1);
   if (*(int *)(planet + 0x308) != 0) {
-    sprite_free(*(void **)(planet + 0x308), "..\\astro\\fractal.cpp", 0x48f);
+    mem_free(*(void **)(planet + 0x308), "..\\astro\\fractal.cpp", 0x48f);
     *(int *)(planet + 0x308) = 0;
   }
   palette = (unsigned char *)(planet + 0x184);
@@ -151,7 +151,7 @@ void fractal_generate_planet(int planet, char show)
   if (show != (char)0)
     fractal_remap_surface(planet);
   else
-    cpputils_set_palette(planet + 0x187, 0x7f, 1, (signed char)fractal_5b1f0());
+    cpputils_set_palette(planet + 0x187, 0x7f, 1, (signed char)fractal_no_fade());
 }
 
 /** Set palette entry index of the planet's 128-colour palette (+0x184, RGB bytes).
@@ -187,7 +187,7 @@ void fractal_build_palette(int planet, short detail)
   unsigned sat;
   int val;
 
-  runtime_b1b79(*(int *)(planet + 0x10));
+  crt_srand(*(int *)(planet + 0x10));
   if (detail < (short)8000) {
     src = g_planet_palettes[detail];
     for (i = 0; i < 0x80; i++) {
@@ -833,7 +833,7 @@ void fractal_draw_clouds(int planet)
 
   g_fractal_scale *= 1.5;
   (*(int *)(planet + 0x10))++;
-  runtime_b1b79(*(int *)(planet + 0x10));
+  crt_srand(*(int *)(planet + 0x10));
   g_fractal_map = *(char **)(planet + 0x308);
   fractal_plasma(planet);
   g_fractal_map = *(char **)(planet + 0x304);
@@ -900,7 +900,7 @@ void fractal_build_globe_tables(int planet)
   short *rows;
 
   for (x = 0; x < 60; x++) {
-    *(short **)(x * 4 + planet + 0x94) = (short *)_ncalloc(0xf0, "fract", "..\\astro\\fractal.cpp", 0x7fe);
+    *(short **)(x * 4 + planet + 0x94) = (short *)mem_alloc(0xf0, "fract", "..\\astro\\fractal.cpp", 0x7fe);
     if (*(short **)(x * 4 + planet + 0x94) == 0)
       return;
   }
@@ -1034,38 +1034,38 @@ void fractal_alloc_surface(int planet)
   short *p;
 
   size = 0x10004;
-  *(void **)(planet + 0x14) = _ncalloc(size, "fract", "..\\astro\\fractal.cpp", 0x8bc);
+  *(void **)(planet + 0x14) = mem_alloc(size, "fract", "..\\astro\\fractal.cpp", 0x8bc);
   p = *(short **)(planet + 0x14);
   *p++ = 0x100;
   *p++ = 0xa8;
 }
 
-/** @brief (not yet identified)
+/** @brief Frees the generator's work buffer.
  *  @note Mac TrekGame.ppc: 0x1183cc.
  *  @note DOS VA 0x5afc1, 61 bytes.
  *  @note Merged from the DOS and Mac builds (control flow 97% identical).
  */
-void fractal_5afc1(int param_1)
+void fractal_free_buffer(int param_1)
 
 {
   if (*(int *)(param_1 + 0x14) != 0) {
-    sprite_free(*(undefined4 *)(param_1 + 0x14),"..\\astro\\fractal.cpp",0x8cf);
+    mem_free(*(undefined4 *)(param_1 + 0x14),"..\\astro\\fractal.cpp",0x8cf);
     *(undefined4 *)(param_1 + 0x14) = 0;
   }
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Returns the finished picture inside the work buffer (+0xa804).
  *  @note DOS VA 0x5affe, 36 bytes. */
-int fractal_5affe(int param_1)
+int fractal_image_pixels(int param_1)
 
 {
   return *(int *)(param_1 + 0x14) + 0xa804;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Adds an amount to the globe's rotation.
  *  @note DOS VA 0x5b022, 27 bytes. */
-void fractal_5b022(int param_1,short param_2)
+void fractal_advance_rotation(int param_1,short param_2)
 
 {
   *(short *)(param_1 + 0xe) = *(short *)(param_1 + 0xe) + param_2;
@@ -1129,9 +1129,9 @@ void fractal_remap_surface(int planet)
     *p++ = map[*p];
 }
 
-/** @brief (not yet identified)
+/** @brief Returns 0: the palette is set without a fade.
  *  @note DOS VA 0x5b1f0, 26 bytes. */
-undefined1 fractal_5b1f0(void)
+undefined1 fractal_no_fade(void)
 
 {
   return 0;

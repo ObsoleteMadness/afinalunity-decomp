@@ -321,167 +321,167 @@ DGROUP          GROUP   _DATA
 _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 ASSUME  CS:_TEXT, DS:DGROUP, SS:DGROUP
                 PUBLIC  screen_draw_image_clipped
-                PUBLIC  awayteam_32a00
-                PUBLIC  awayteam_32b3e
+                PUBLIC  blit_clip
+                PUBLIC  blit_copy_transparent
                 PUBLIC  screen_draw_image
-                PUBLIC  awayteam_32bb4
-                PUBLIC  FUN_00032bed
-                PUBLIC  awayteam_32c44
-                PUBLIC  awayteam_32c81
-                PUBLIC  awayteam_32cfc
-                PUBLIC  awayteam_32f3b
-                PUBLIC  awayteam_32fb0
-                PUBLIC  awayteam_32fcb
-                PUBLIC  FUN_00032fe2
-                PUBLIC  FUN_00033055
-                PUBLIC  FUN_0003307f
-                PUBLIC  awayteam_set_dat_1041b0
-                PUBLIC  awayteam_330b6
-                PUBLIC  FUN_00033115
-                PUBLIC  awayteam_33160
-                PUBLIC  awayteam_331d6
-                PUBLIC  FUN_0003327b
-                PUBLIC  FUN_000332b2
-                PUBLIC  FUN_000332d4
-                PUBLIC  FUN_000332e7
-                PUBLIC  FUN_00033344
-                PUBLIC  awayteam_333ad
-                PUBLIC  FUN_0003366a
-                PUBLIC  FUN_000336a1
-                PUBLIC  FUN_000336c2
-                PUBLIC  FUN_000336e9
-                PUBLIC  FUN_00033718
-                PUBLIC  awayteam_337df
-                PUBLIC  FUN_00033a90
-                PUBLIC  FUN_00033ab1
-                PUBLIC  FUN_00033adf
-                PUBLIC  awayteam_33afa
-                PUBLIC  awayteam_33b38
-                PUBLIC  awayteam_33b72
-                PUBLIC  FUN_00033b89
-                PUBLIC  FUN_00033bbb
-                PUBLIC  awayteam_33bda
-                PUBLIC  FUN_00033bf3
-                PUBLIC  FUN_00033c33
-                PUBLIC  FUN_00033c4c
-                PUBLIC  FUN_00033c90
-                PUBLIC  FUN_00033cb6
-                PUBLIC  FUN_00033cdc
-                PUBLIC  awayteam_set_text_colors
-                PUBLIC  FUN_00033d30
-                PUBLIC  awayteam_save_draw_state
-                PUBLIC  awayteam_restore_draw_state
-                PUBLIC  awayteam_select_font
-                PUBLIC  screen_draw_text_alias
+                PUBLIC  blit_copy_opaque
+                PUBLIC  screen_grab_planar
+                PUBLIC  screen_draw_scaled
+                PUBLIC  scaled_draw
+                PUBLIC  scaled_setup
+                PUBLIC  scaled_blit
+                PUBLIC  scaled_skip_steps
+                PUBLIC  scaled_fill_steps
+                PUBLIC  screen_put_planar
+                PUBLIC  blit_set_clip
+                PUBLIC  blit_get_clip
+                PUBLIC  blit_set_transparent_color
+                PUBLIC  screen_grab_rect
+                PUBLIC  rle_fill_run
+                PUBLIC  rle_fill_run_exact
+                PUBLIC  rle_fill_block
+                PUBLIC  rle_image_next_code
+                PUBLIC  rle_image_long_run
+                PUBLIC  rle_image_pixel
+                PUBLIC  rle_image_short_run
+                PUBLIC  rle_image_run
+                PUBLIC  image_unpack
+                PUBLIC  rle_screen_next_code
+                PUBLIC  rle_screen_skip_run
+                PUBLIC  rle_screen_pixel
+                PUBLIC  rle_screen_short_run
+                PUBLIC  rle_screen_run
+                PUBLIC  screen_draw_packed
+                PUBLIC  palette_get_upper_default
+                PUBLIC  screen_remap_colors
+                PUBLIC  palette_write_mono_default
+                PUBLIC  palette_write_queue
+                PUBLIC  palette_write_registers
+                PUBLIC  vga_wait_retrace
+                PUBLIC  palette_write_bios
+                PUBLIC  screen_set_high_bits
+                PUBLIC  palette_write
+                PUBLIC  palette_write_from
+                PUBLIC  palette_write_via_bios
+                PUBLIC  screen_pack_second_page
+                PUBLIC  screen_mask_high_nibbles
+                PUBLIC  screen_shift_high_nibbles
+                PUBLIC  image_to_masked_words
+                PUBLIC  screen_set_text_colors
+                PUBLIC  text_pixel_width
+                PUBLIC  screen_save_text_state
+                PUBLIC  screen_restore_text_state
+                PUBLIC  screen_select_font
+                PUBLIC  screen_draw_string
                 PUBLIC  screen_draw_text
-                PUBLIC  awayteam_33e76
-                PUBLIC  awayteam_33f6d
-                PUBLIC  FUN_00034041
-                PUBLIC  awayteam_34050
-                PUBLIC  awayteam_340bb
-                PUBLIC  awayteam_341b5
-                PUBLIC  awayteam_34240
-                PUBLIC  awayteam_342db
-                PUBLIC  awayteam_34320
-                PUBLIC  awayteam_3432f
-                PUBLIC  awayteam_3433f
-                PUBLIC  awayteam_34345
-                PUBLIC  awayteam_3434b
-                PUBLIC  awayteam_34351
-                PUBLIC  awayteam_34357
-                PUBLIC  awayteam_3435d
-                PUBLIC  awayteam_34363
-                PUBLIC  awayteam_343e7
-                PUBLIC  awayteam_343ee
-                PUBLIC  awayteam_34512
-                PUBLIC  FUN_00034582
-                PUBLIC  awayteam_update_span_bounds
-                PUBLIC  awayteam_34600
-                PUBLIC  awayteam_34726
-                PUBLIC  awayteam_34789
-                PUBLIC  awayteam_3484d
-                PUBLIC  awayteam_348d3
-                PUBLIC  awayteam_348e9
+                PUBLIC  text_draw_clipped
+                PUBLIC  text_draw_chars
+                PUBLIC  font_height
+                PUBLIC  screen_xor_frame
+                PUBLIC  vesa_invert_hline
+                PUBLIC  vesa_invert_vline
+                PUBLIC  display_init
+                PUBLIC  display_shutdown
+                PUBLIC  display_set_movie_mode
+                PUBLIC  display_mode_320x200x256
+                PUBLIC  display_mode_640x480x256
+                PUBLIC  display_mode_320x200x32k
+                PUBLIC  display_mode_640x480x32k
+                PUBLIC  display_mode_320x200x64k
+                PUBLIC  display_mode_640x480x64k
+                PUBLIC  display_mode_320x200x16m
+                PUBLIC  display_mode_640x480x16m
+                PUBLIC  display_restore_mode
+                PUBLIC  display_update
+                PUBLIC  cursor_draw_row
+                PUBLIC  screen_mark_row_dirty
+                PUBLIC  screen_mark_dirty
+                PUBLIC  cursor_draw
+                PUBLIC  cursor_erase
+                PUBLIC  vesa_draw_cursor_row
+                PUBLIC  vesa_copy_row
+                PUBLIC  vesa_set_write_bank
+                PUBLIC  vesa_set_bank
                 PUBLIC  mouse_callback
-                PUBLIC  awayteam_34a33
-                PUBLIC  awayteam_34a74
-                PUBLIC  awayteam_34a87
-                PUBLIC  awayteam_34cb5
-                PUBLIC  awayteam_34cc3
-                PUBLIC  awayteam_34ce2
-                PUBLIC  FUN_00034d6c
-                PUBLIC  FUN_00034dd7
+                PUBLIC  cursor_redraw_moved
+                PUBLIC  cursor_erase_moved
+                PUBLIC  vesa_detect_mode
+                PUBLIC  vesa_free_dos_memory
+                PUBLIC  vesa_set_mode
+                PUBLIC  vesa_copy_row_dwords
+                PUBLIC  vesa_copy_image
+                PUBLIC  vesa_copy_row_15bit
                 PUBLIC  screen_draw_line
-                PUBLIC  FUN_00034ecf
-                PUBLIC  awayteam_34ef4
-                PUBLIC  awayteam_35007
+                PUBLIC  line_draw_solid
+                PUBLIC  line_draw_core
+                PUBLIC  line_fill_row
                 PUBLIC  screen_set_clip
-                PUBLIC  awayteam_3508c
+                PUBLIC  screen_put_pixel
                 PUBLIC  screen_draw_vline
                 PUBLIC  screen_draw_hline
-                PUBLIC  FUN_00035148
-                PUBLIC  FUN_00035169
-                PUBLIC  FUN_0003518a
-                PUBLIC  FUN_00035199
-                PUBLIC  FUN_000351b0
-                PUBLIC  FUN_000351cd
-                PUBLIC  FUN_0003537f
+                PUBLIC  draw_save_colors
+                PUBLIC  draw_restore_colors
+                PUBLIC  draw_set_color
+                PUBLIC  draw_set_dash_colors
+                PUBLIC  line_draw_dashed
+                PUBLIC  line_draw_dashed_core
+                PUBLIC  screen_put_star
                 PUBLIC  mouse_init
-                PUBLIC  awayteam_35490
-                PUBLIC  awayteam_35498
-                PUBLIC  awayteam_354b3
-                PUBLIC  awayteam_354ce
-                PUBLIC  FUN_00035503
+                PUBLIC  mouse_reset
+                PUBLIC  mouse_set_range_x
+                PUBLIC  mouse_set_range_y
+                PUBLIC  mouse_set_position
+                PUBLIC  mouse_swap_buttons
                 PUBLIC  mouse_press_info
                 PUBLIC  mouse_release_info
                 PUBLIC  mouse_show
                 PUBLIC  mouse_hide
-                PUBLIC  awayteam_3575c
-                PUBLIC  awayteam_3576c
-                PUBLIC  awayteam_357a2
-                PUBLIC  awayteam_357ae
-                PUBLIC  awayteam_3585e
-                PUBLIC  awayteam_set_dat_15955c
-                PUBLIC  awayteam_358be
-                PUBLIC  awayteam_358e7
-                PUBLIC  awayteam_35934
-                PUBLIC  awayteam_35979
-                PUBLIC  FUN_000359be
-                PUBLIC  awayteam_dpmi_int31
-                PUBLIC  awayteam_35a48
-                PUBLIC  awayteam_35a4f
-                PUBLIC  awayteam_35b38
-                PUBLIC  awayteam_35e15
+                PUBLIC  mouse_is_visible
+                PUBLIC  interrupt_hook
+                PUBLIC  interrupt_restore
+                PUBLIC  timer_install
+                PUBLIC  timer_remove
+                PUBLIC  timer_set_callback
+                PUBLIC  timer_set_rate
+                PUBLIC  timer_interrupt
+                PUBLIC  lock_code_region
+                PUBLIC  unlock_code_region
+                PUBLIC  lock_data_region
+                PUBLIC  unlock_data_region
+                PUBLIC  dpmi_disable_interrupts
+                PUBLIC  dpmi_restore_interrupts
+                PUBLIC  adpcm_decode_mono
+                PUBLIC  adpcm_decode_stereo
                 PUBLIC  screen_draw_transparent
-                PUBLIC  awayteam_36248
-                PUBLIC  awayteam_362a4
-                PUBLIC  awayteam_362f2
-                PUBLIC  awayteam_36304
-                PUBLIC  awayteam_36320
-                PUBLIC  awayteam_36327
-                PUBLIC  awayteam_36485
-                PUBLIC  awayteam_3653d
-                PUBLIC  awayteam_366e1
-                PUBLIC  awayteam_367c0
-                PUBLIC  awayteam_3687b
-                PUBLIC  awayteam_3688c
-                PUBLIC  awayteam_36932
-                PUBLIC  awayteam_3698a
-                PUBLIC  awayteam_369e2
-                PUBLIC  awayteam_36a1b
-                PUBLIC  awayteam_36a54
-                PUBLIC  awayteam_36aff
-                PUBLIC  awayteam_36b7e
-                PUBLIC  awayteam_set_dat_1595f6
-                PUBLIC  FUN_00036ba6
+                PUBLIC  critical_error_install
+                PUBLIC  critical_error_remove
+                PUBLIC  critical_error_handler
+                PUBLIC  movie_double_page_address
+                PUBLIC  movie_double_present
+                PUBLIC  movie_double_8bit_split
+                PUBLIC  movie_double_8bit
+                PUBLIC  movie_double_16bit_split
+                PUBLIC  movie_double_16bit
+                PUBLIC  movie_double_init
+                PUBLIC  movie_double_close
+                PUBLIC  movie_double_build_banks
+                PUBLIC  movie_double_lock_code
+                PUBLIC  movie_double_lock_data
+                PUBLIC  movie_double_unlock_code
+                PUBLIC  movie_double_unlock_data
+                PUBLIC  keyboard_install
+                PUBLIC  keyboard_remove
+                PUBLIC  keypad_capture_start
+                PUBLIC  keypad_capture_stop
+                PUBLIC  keypad_capture_active
                 PUBLIC  keypad_held_list
                 PUBLIC  bios_kbd_access
-                PUBLIC  awayteam_36c56
-                PUBLIC  awayteam_36cb3
-                PUBLIC  awayteam_36cf7
-                PUBLIC  awayteam_36d03
-                PUBLIC  awayteam_36d3f
-                PUBLIC  awayteam_36e52
+                PUBLIC  keyboard_save_leds
+                PUBLIC  keyboard_restore_leds
+                PUBLIC  keyboard_wait_ready
+                PUBLIC  keyboard_send_byte
+                PUBLIC  keyboard_interrupt
+                PUBLIC  ctrl_break_interrupt
                 db      1,0,0,0,2,0,0,0,0ffh,0ffh,0ffh,0ffh
 
 ;; screen_draw_image_clipped  (DOS VA 0x329bc, 68 bytes)
@@ -493,7 +493,7 @@ screen_draw_image_clipped: push    ebp
                 movsx   ebx, word ptr [ebp+8]
                 movsx   edi, word ptr [ebp+0ch]
                 mov     esi, dword ptr [ebp+10h]
-                call    awayteam_32a00
+                call    blit_clip
                 jb      short L329fb
                 add     esi, 4
                 movsx   ecx, word ptr [DAT_001041cc]
@@ -501,15 +501,15 @@ screen_draw_image_clipped: push    ebp
                 movsx   ebp, word ptr [DAT_001041ce]
                 mov     cx, word ptr [DAT_001041d0]
                 movsx   edx, word ptr [DAT_001041d2]
-                call    awayteam_32b3e
+                call    blit_copy_transparent
 L329fb:         pop     edi
                 pop     esi
                 pop     ebx
                 pop     ebp
                 ret
 
-;; awayteam_32a00  (DOS VA 0x32a00, 318 bytes)
-awayteam_32a00: mov     word ptr [DAT_001041cc], 0
+;; blit_clip  (DOS VA 0x32a00, 318 bytes)
+blit_clip: mov     word ptr [DAT_001041cc], 0
                 movsx   eax, word ptr [esi]
                 shr     eax, 1
                 mov_r   edx, ebx
@@ -591,8 +591,8 @@ L32b36:         movsx   edi, di
                 stc
                 ret
 
-;; awayteam_32b3e  (DOS VA 0x32b3e, 91 bytes)
-awayteam_32b3e: push    edx
+;; blit_copy_transparent  (DOS VA 0x32b3e, 91 bytes)
+blit_copy_transparent: push    edx
                 ror     ebp, 10h
                 or_r    ecx, ebp
                 ror     ebp, 10h
@@ -643,15 +643,15 @@ screen_draw_image: push    ebp
                 movsx   ebx, word ptr [ebp+8]
                 movsx   edi, word ptr [ebp+0ch]
                 mov     esi, dword ptr [ebp+10h]
-                call    awayteam_32bb4
+                call    blit_copy_opaque
                 pop     edi
                 pop     esi
                 pop     ebx
                 pop     ebp
                 ret
 
-;; awayteam_32bb4  (DOS VA 0x32bb4, 57 bytes)
-awayteam_32bb4: lodsd
+;; blit_copy_opaque  (DOS VA 0x32bb4, 57 bytes)
+blit_copy_opaque: lodsd
                 movzx   ebp, ax
                 mov_r   ecx, eax
                 rol     ecx, 10h
@@ -674,8 +674,8 @@ L32bde:         mov_r   ecx, ebp
                 jne     short L32bde
                 ret
 
-;; FUN_00032bed  (DOS VA 0x32bed, 87 bytes)
-FUN_00032bed:   push    ebp
+;; screen_grab_planar  (DOS VA 0x32bed, 87 bytes)
+screen_grab_planar:   push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
@@ -720,8 +720,8 @@ L32c1d:         mov     al, byte ptr [esi]
                 pop     ebp
                 ret
 
-;; awayteam_32c44  (DOS VA 0x32c44, 61 bytes)
-awayteam_32c44: push    ebp
+;; screen_draw_scaled  (DOS VA 0x32c44, 61 bytes)
+screen_draw_scaled: push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
@@ -743,7 +743,7 @@ awayteam_32c44: push    ebp
                 push    dword ptr [ebp+18h]
                 push    edi
                 push    ebx
-                call    awayteam_32c81
+                call    scaled_draw
                 add     esp, 20h
                 pop     edi
                 pop     esi
@@ -751,8 +751,8 @@ awayteam_32c44: push    ebp
                 pop     ebp
                 ret
 
-;; awayteam_32c81  (DOS VA 0x32c81, 123 bytes)
-awayteam_32c81: push    ebp
+;; scaled_draw  (DOS VA 0x32c81, 123 bytes)
+scaled_draw: push    ebp
                 mov_r   ebp, esp
                 movsx   ebx, word ptr [ebp+10h]
                 movsx   eax, word ptr [ebp+14h]
@@ -769,7 +769,7 @@ awayteam_32c81: push    ebp
                 movsx   ebx, word ptr [ebp+0ch]
                 movsx   edx, word ptr [ebp+1ch]
                 movsx   ebp, word ptr [ebp+20h]
-                call    awayteam_32cfc
+                call    scaled_setup
                 jb      short L32cfa
                 mov     esi, dword ptr [DAT_001041b4]
                 movsx   ecx, word ptr [DAT_001041e2]
@@ -778,12 +778,12 @@ awayteam_32c81: push    ebp
                 movsx   edi, word ptr [DAT_001041e6]
                 mov     eax, offset DAT_001041f4
                 mov     edx, offset DAT_001049f4
-                call    awayteam_32f3b
+                call    scaled_blit
 L32cfa:         pop     ebp
                 ret
 
-;; awayteam_32cfc  (DOS VA 0x32cfc, 575 bytes)
-awayteam_32cfc: mov     word ptr [DAT_001041e4], ax
+;; scaled_setup  (DOS VA 0x32cfc, 575 bytes)
+scaled_setup: mov     word ptr [DAT_001041e4], ax
                 mov     word ptr [DAT_001041e6], bx
                 mov     word ptr [DAT_001041e8], dx
                 mov     word ptr [DAT_001041ea], bp
@@ -882,31 +882,31 @@ L32ead:         movsx   ebx, word ptr [DAT_001041dc]
                 movsx   edx, word ptr [DAT_001041ec]
                 movsx   ecx, word ptr [DAT_001041f0]
                 mov     esi, 1
-                call    awayteam_32fb0
+                call    scaled_skip_steps
                 mov     edi, offset DAT_001041f4
                 movsx   ebx, word ptr [DAT_001041dc]
                 movsx   edx, word ptr [DAT_001041ec]
                 movsx   ecx, word ptr [DAT_001041e0]
                 mov     esi, 1
-                call    awayteam_32fcb
+                call    scaled_fill_steps
                 movsx   ebx, word ptr [DAT_001041de]
                 movsx   edx, word ptr [DAT_001041ee]
                 movsx   ecx, word ptr [DAT_001041f2]
                 movsx   esi, word ptr [DAT_001041dc]
-                call    awayteam_32fb0
+                call    scaled_skip_steps
                 mov     edi, offset DAT_001049f4
                 movsx   ebx, word ptr [DAT_001041de]
                 movsx   edx, word ptr [DAT_001041ee]
                 movsx   ecx, word ptr [DAT_001041e2]
                 movsx   esi, word ptr [DAT_001041dc]
-                call    awayteam_32fcb
+                call    scaled_fill_steps
                 clc
                 ret
 L32f39:         stc
                 ret
 
-;; awayteam_32f3b  (DOS VA 0x32f3b, 117 bytes)
-awayteam_32f3b: mov     dword ptr [DAT_001041c8], esi
+;; scaled_blit  (DOS VA 0x32f3b, 117 bytes)
+scaled_blit: mov     dword ptr [DAT_001041c8], esi
                 mov     dword ptr [DAT_001041c0], eax
                 mov     dword ptr [DAT_001041c4], edx
                 mov     edi, dword ptr [edi*4+DAT_00150350]
@@ -948,8 +948,8 @@ L32f85:         add     edi, dword ptr [DAT_00105340]
                 add     esp, 14h
                 ret
 
-;; awayteam_32fb0  (DOS VA 0x32fb0, 27 bytes)
-awayteam_32fb0: sub_r16 ax, ax
+;; scaled_skip_steps  (DOS VA 0x32fb0, 27 bytes)
+scaled_skip_steps: sub_r16 ax, ax
                 jcxz    L32fca
                 mov_r16 bp, dx
 L32fb9:         sub_r16 dx, bx
@@ -961,8 +961,8 @@ L32fc6:         dec     cx
                 jne     short L32fb9
 L32fca:         ret
 
-;; awayteam_32fcb  (DOS VA 0x32fcb, 23 bytes)
-awayteam_32fcb: mov_r16 bp, dx
+;; scaled_fill_steps  (DOS VA 0x32fcb, 23 bytes)
+scaled_fill_steps: mov_r16 bp, dx
 L32fce:         stosw
                 sub_r16 dx, bx
                 jg      short L32fdd
@@ -973,8 +973,8 @@ L32fdd:         dec     cx
                 jne     short L32fce
                 ret
 
-;; FUN_00032fe2  (DOS VA 0x32fe2, 115 bytes)
-FUN_00032fe2:   push    ebp
+;; screen_put_planar  (DOS VA 0x32fe2, 115 bytes)
+screen_put_planar:   push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
@@ -1037,8 +1037,8 @@ L33050:         pop     edi
                 pop     ebp
                 ret
 
-;; FUN_00033055  (DOS VA 0x33055, 42 bytes)
-FUN_00033055:   push    ebp
+;; blit_set_clip  (DOS VA 0x33055, 42 bytes)
+blit_set_clip:   push    ebp
                 mov_r   ebp, esp
                 push    esi
                 mov     esi, dword ptr [ebp+8]
@@ -1054,8 +1054,8 @@ FUN_00033055:   push    ebp
                 pop     ebp
                 ret
 
-;; FUN_0003307f  (DOS VA 0x3307f, 42 bytes)
-FUN_0003307f:   push    ebp
+;; blit_get_clip  (DOS VA 0x3307f, 42 bytes)
+blit_get_clip:   push    ebp
                 mov_r   ebp, esp
                 push    edi
                 mov     edi, dword ptr [ebp+8]
@@ -1071,16 +1071,16 @@ FUN_0003307f:   push    ebp
                 pop     ebp
                 ret
 
-;; awayteam_set_dat_1041b0  (DOS VA 0x330a9, 13 bytes)
-awayteam_set_dat_1041b0: push    ebp
+;; blit_set_transparent_color  (DOS VA 0x330a9, 13 bytes)
+blit_set_transparent_color: push    ebp
                 mov_r   ebp, esp
                 mov     al, byte ptr [ebp+8]
                 mov     byte ptr [DAT_001041b0], al
                 pop     ebp
                 ret
 
-;; awayteam_330b6  (DOS VA 0x330b6, 95 bytes)
-awayteam_330b6: push    ebp
+;; screen_grab_rect  (DOS VA 0x330b6, 95 bytes)
+screen_grab_rect: push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
@@ -1124,8 +1124,8 @@ L33103:         mov_r   ecx, edx
                 pop     ebp
                 ret
 
-;; FUN_00033115  (DOS VA 0x33115, 75 bytes)
-FUN_00033115:   mov_r   ebx, edi
+;; rle_fill_run  (DOS VA 0x33115, 75 bytes)
+rle_fill_run:   mov_r   ebx, edi
                 and     ebx, 3
                 je      short L3312a
                 mov     dword ptr [edi], eax
@@ -1138,7 +1138,7 @@ FUN_00033115:   mov_r   ebx, edi
 L3312a:         mov_r   ebx, ecx
                 sub     ecx, 80h
                 jle     short L33141
-                call    awayteam_331d6
+                call    rle_fill_block
                 add     edi, 80h
                 jmp     short L3312a
 L33141:         push    ebx
@@ -1146,15 +1146,15 @@ L33141:         push    ebx
                 shr     ecx, 2
                 mov_r   ebx, ecx
                 db      8dh,8ch,4bh   ; lea ecx, [ebx + ecx*2 + 0x331d6]
-                dd      awayteam_331d6
+                dd      rle_fill_block
                 mov     dword ptr [DAT_00103f84], ecx
                 call    dword ptr [DAT_00103f84]
                 pop     ebx
                 add_r   edi, ebx
                 ret
 
-;; awayteam_33160  (DOS VA 0x33160, 118 bytes)
-awayteam_33160: mov_r   edx, ecx
+;; rle_fill_run_exact  (DOS VA 0x33160, 118 bytes)
+rle_fill_run_exact: mov_r   edx, ecx
                 cmp     edx, 3
                 jle     short L331ba
                 mov_r   edx, edi
@@ -1167,7 +1167,7 @@ awayteam_33160: mov_r   edx, ecx
 L33177:         mov_r   edx, ecx
                 sub     ecx, 80h
                 jle     short L3318e
-                call    awayteam_331d6
+                call    rle_fill_block
                 add     edi, 80h
                 jmp     short L33177
 L3318e:         neg     ecx
@@ -1175,7 +1175,7 @@ L3318e:         neg     ecx
                 shr     ecx, 2
                 mov_r   esi, ecx
                 db      8dh,8ch,4eh   ; lea ecx, [esi + ecx*2 + 0x331d6]
-                dd      awayteam_331d6
+                dd      rle_fill_block
                 mov     dword ptr [DAT_00103f84], ecx
                 call    dword ptr [DAT_00103f84]
                 mov_r   ecx, edx
@@ -1197,8 +1197,8 @@ L331d2:         mov     byte ptr [edi], al
                 inc     edi
 L331d5:         ret
 
-;; awayteam_331d6  (DOS VA 0x331d6, 97 bytes)
-awayteam_331d6: mov     dword ptr [edi+7ch], eax
+;; rle_fill_block  (DOS VA 0x331d6, 97 bytes)
+rle_fill_block: mov     dword ptr [edi+7ch], eax
                 mov     dword ptr [edi+78h], eax
                 mov     dword ptr [edi+74h], eax
                 mov     dword ptr [edi+70h], eax
@@ -1237,8 +1237,8 @@ L33240:         db      8bh,5dh,10h,8dh,43h,4,89h,45h,0fch,8bh,3,8ah,0e0h,66h,8b
                 db      0ch,66h,89h,7,66h,89h,5fh,2,83h,0c7h,4,0fh,0afh,0c3h,89h,45h
                 db      0f8h,0beh,0,0,0,0,0bah,0,0,0,0
 
-;; FUN_0003327b  (DOS VA 0x3327b, 55 bytes)
-FUN_0003327b:   cmp     dword ptr [ebp-8], 0
+;; rle_image_next_code  (DOS VA 0x3327b, 55 bytes)
+rle_image_next_code:   cmp     dword ptr [ebp-8], 0
                 jle     L33372
                 mov     ebx, dword ptr [ebp-4]
 L33288:         cmp     edx, 18h
@@ -1257,8 +1257,8 @@ L332a1:         mov     dword ptr [ebp-4], ebx
                 and     ebx, 0fffffffch
                 jmp     dword ptr [ebx+switchdataD_00104188]
 
-;; FUN_000332b2  (DOS VA 0x332b2, 34 bytes)
-FUN_000332b2:   mov_r   ecx, esi
+;; rle_image_long_run  (DOS VA 0x332b2, 34 bytes)
+rle_image_long_run:   mov_r   ecx, esi
                 shr     ecx, 16h
                 and     ecx, 0ffh
                 inc     ecx
@@ -1266,21 +1266,21 @@ FUN_000332b2:   mov_r   ecx, esi
                 mov     eax, dword ptr [ebp-0ch]
                 sub     edx, 0ah
                 shl     esi, 0ah
-                push    offset FUN_0003327b
-                jmp     FUN_00033115
+                push    offset rle_image_next_code
+                jmp     rle_fill_run
 
-;; FUN_000332d4  (DOS VA 0x332d4, 19 bytes)
-FUN_000332d4:   dec     dword ptr [ebp-8]
+;; rle_image_pixel  (DOS VA 0x332d4, 19 bytes)
+rle_image_pixel:   dec     dword ptr [ebp-8]
                 mov_r   eax, esi
                 shr     eax, 16h
                 mov     byte ptr [edi], al
                 inc     edi
                 sub     edx, 0ah
                 shl     esi, 0ah
-                jmp     short FUN_0003327b
+                jmp     short rle_image_next_code
 
-;; FUN_000332e7  (DOS VA 0x332e7, 93 bytes)
-FUN_000332e7:   mov_r   eax, esi
+;; rle_image_short_run  (DOS VA 0x332e7, 93 bytes)
+rle_image_short_run:   mov_r   eax, esi
                 shr     eax, 16h
                 mov_r8  ah, al
                 mov_r16 bx, ax
@@ -1301,21 +1301,21 @@ L33308:         cmp     ecx, 4
                 mov     word ptr [edi], ax
                 mov     byte ptr [edi+2], al
                 add     edi, 3
-                jmp     FUN_0003327b
+                jmp     rle_image_next_code
 L33322:         mov     byte ptr [edi], al
                 inc     edi
-                jmp     FUN_0003327b
+                jmp     rle_image_next_code
 L3332a:         mov     word ptr [edi], ax
                 add     edi, 2
-                jmp     FUN_0003327b
+                jmp     rle_image_next_code
 L33335:         mov     dword ptr [edi], eax
                 add     edi, 4
                 sub     ecx, 4
                 jne     short L33308
-                jmp     FUN_0003327b
+                jmp     rle_image_next_code
 
-;; FUN_00033344  (DOS VA 0x33344, 105 bytes)
-FUN_00033344:   mov_r   ecx, esi
+;; rle_image_run  (DOS VA 0x33344, 105 bytes)
+rle_image_run:   mov_r   ecx, esi
                 shr     ecx, 0eh
                 and     ecx, 0ffh
                 inc     ecx
@@ -1328,8 +1328,8 @@ FUN_00033344:   mov_r   ecx, esi
                 mov_r16 ax, bx
                 sub     edx, 12h
                 shl     esi, 12h
-                push    offset FUN_0003327b
-                jmp     FUN_00033115
+                push    offset rle_image_next_code
+                jmp     rle_fill_run
 L33372:         pop     edi
                 pop     esi
                 pop     ebx
@@ -1364,8 +1364,8 @@ L333a4:         inc     edi
                 leave
                 ret
 
-;; awayteam_333ad  (DOS VA 0x333ad, 596 bytes)
-awayteam_333ad: push    ebp
+;; image_unpack  (DOS VA 0x333ad, 596 bytes)
+image_unpack: push    ebp
                 mov_r   ebp, esp
                 add     esp, 0ffffffe8h
                 push    ebx
@@ -1436,7 +1436,7 @@ L3345c:         mov     dword ptr [ebp-8], eax
                 shl     dword ptr [ebp-4], 7
                 sub     dword ptr [ebp-8], 7
                 push    offset L33430
-                jmp     FUN_00033115
+                jmp     rle_fill_run
                 mov     eax, dword ptr [ebp-4]
                 shr     eax, 0ah
                 and     eax, 0ffh
@@ -1454,7 +1454,7 @@ L3345c:         mov     dword ptr [ebp-8], eax
                 shl     dword ptr [ebp-4], 16h
                 sub     dword ptr [ebp-8], 16h
                 push    offset L33430
-                jmp     FUN_00033115
+                jmp     rle_fill_run
                 mov     eax, dword ptr [ebp-4]
                 shr     eax, 10h
                 and     eax, 0fh
@@ -1489,7 +1489,7 @@ L3345c:         mov     dword ptr [ebp-8], eax
                 shl     dword ptr [ebp-4], 9
                 sub     dword ptr [ebp-8], 9
                 push    offset L33430
-                jmp     FUN_00033115
+                jmp     rle_fill_run
                 mov     eax, dword ptr [ebp-4]
                 shr     eax, 15h
                 and     eax, 1
@@ -1579,8 +1579,8 @@ L3360a:         db      8bh,5dh,18h,8dh,43h,4,89h,45h,0f4h,8bh,3,8ah,0e0h,66h,8b
                 dd      DAT_00150350
                 db      89h,7dh,0e4h,8bh,3fh,3,7dh,8,8bh,45h,10h,89h,45h,0e0h
 
-;; FUN_0003366a  (DOS VA 0x3366a, 55 bytes)
-FUN_0003366a:   mov     eax, dword ptr [ebp-8]
+;; rle_screen_next_code  (DOS VA 0x3366a, 55 bytes)
+rle_screen_next_code:   mov     eax, dword ptr [ebp-8]
                 mov     ebx, dword ptr [ebp-0ch]
                 mov     esi, dword ptr [ebp-4]
 L33673:         cmp     eax, 18h
@@ -1600,8 +1600,8 @@ L3368c:         mov     dword ptr [ebp-8], eax
                 and     esi, 0fffffffch
                 jmp     dword ptr [esi+switchdataD_00104198]
 
-;; FUN_000336a1  (DOS VA 0x336a1, 33 bytes)
-FUN_000336a1:   mov     eax, dword ptr [ebp-4]
+;; rle_screen_skip_run  (DOS VA 0x336a1, 33 bytes)
+rle_screen_skip_run:   mov     eax, dword ptr [ebp-4]
                 shr     eax, 16h
                 and     eax, 0ffh
                 inc     eax
@@ -1612,8 +1612,8 @@ FUN_000336a1:   mov     eax, dword ptr [ebp-4]
                 sub     dword ptr [ebp-8], 0ah
                 jmp     L33746
 
-;; FUN_000336c2  (DOS VA 0x336c2, 39 bytes)
-FUN_000336c2:   mov     ecx, 1
+;; rle_screen_pixel  (DOS VA 0x336c2, 39 bytes)
+rle_screen_pixel:   mov     ecx, 1
                 mov     eax, dword ptr [ebp-4]
                 shr     eax, 16h
                 and     eax, 0ffh
@@ -1626,8 +1626,8 @@ FUN_000336c2:   mov     ecx, 1
                 sub     dword ptr [ebp-8], 0ah
                 jmp     short L33746
 
-;; FUN_000336e9  (DOS VA 0x336e9, 47 bytes)
-FUN_000336e9:   mov     eax, dword ptr [ebp-4]
+;; rle_screen_short_run  (DOS VA 0x336e9, 47 bytes)
+rle_screen_short_run:   mov     eax, dword ptr [ebp-4]
                 shr     eax, 16h
                 and     eax, 0ffh
                 mov_r8  ah, al
@@ -1645,8 +1645,8 @@ FUN_000336e9:   mov     eax, dword ptr [ebp-4]
                 sub     dword ptr [ebp-8], 0dh
                 jmp     short L33746
 
-;; FUN_00033718  (DOS VA 0x33718, 199 bytes)
-FUN_00033718:   mov     eax, dword ptr [ebp-4]
+;; rle_screen_run  (DOS VA 0x33718, 199 bytes)
+rle_screen_run:   mov     eax, dword ptr [ebp-4]
                 shr     eax, 0eh
                 and     eax, 0ffh
                 inc     eax
@@ -1670,14 +1670,14 @@ L33746:         mov     eax, dword ptr [ebp-10h]
                 cmp     eax, dword ptr [ebp-14h]
                 jne     short L33761
                 add_r   edi, ecx
-                jmp     FUN_0003366a
-L33761:         push    offset FUN_0003366a
-                jmp     awayteam_33160
+                jmp     rle_screen_next_code
+L33761:         push    offset rle_screen_next_code
+                jmp     rle_fill_run_exact
 L3376b:         mov     ebx, dword ptr [ebp+10h]
                 mov     dword ptr [ebp-20h], ebx
                 cmp     eax, dword ptr [ebp-14h]
                 je      short L3377b
-                call    awayteam_33160
+                call    rle_fill_run_exact
 L3377b:         dec     dword ptr [ebp-18h]
                 jle     short L337da
                 mov     edi, dword ptr [ebp-1ch]
@@ -1685,13 +1685,13 @@ L3377b:         dec     dword ptr [ebp-18h]
                 mov     dword ptr [ebp-1ch], edi
                 mov     edi, dword ptr [edi]
                 add     edi, dword ptr [ebp+8]
-                jmp     FUN_0003366a
+                jmp     rle_screen_next_code
 L33793:         add_r   ebx, ecx
                 sub_r   ecx, ebx
                 xchg    ebx, ecx
                 cmp     eax, dword ptr [ebp-14h]
                 je      short L337a3
-                call    awayteam_33160
+                call    rle_fill_run_exact
 L337a3:         mov_r   ecx, ebx
                 dec     dword ptr [ebp-18h]
                 jle     short L337da
@@ -1708,17 +1708,17 @@ L337a3:         mov_r   ecx, ebx
                 cmp     eax, dword ptr [ebp-14h]
                 jne     short L337d0
                 add_r   edi, ecx
-                jmp     FUN_0003366a
-L337d0:         push    offset FUN_0003366a
-                jmp     awayteam_33160
+                jmp     rle_screen_next_code
+L337d0:         push    offset rle_screen_next_code
+                jmp     rle_fill_run_exact
 L337da:         pop     edi
                 pop     esi
                 pop     ebx
                 leave
                 ret
 
-;; awayteam_337df  (DOS VA 0x337df, 686 bytes)
-awayteam_337df: push    ebp
+;; screen_draw_packed  (DOS VA 0x337df, 686 bytes)
+screen_draw_packed: push    ebp
                 mov_r   ebp, esp
                 add     esp, 0ffffffe0h
                 push    ebx
@@ -1907,12 +1907,12 @@ L339f4:         mov     eax, dword ptr [ebp-10h]
                 add_r   edi, ecx
                 jmp     L33877
 L33a0f:         push    offset L33877
-                jmp     awayteam_33160
+                jmp     rle_fill_run_exact
 L33a19:         mov     ebx, dword ptr [ebp+10h]
                 mov     dword ptr [ebp-20h], ebx
                 cmp     eax, dword ptr [ebp-14h]
                 je      short L33a29
-                call    awayteam_33160
+                call    rle_fill_run_exact
 L33a29:         dec     dword ptr [ebp-18h]
                 jle     short L33a88
                 mov     edi, dword ptr [ebp-1ch]
@@ -1926,7 +1926,7 @@ L33a41:         add_r   ebx, ecx
                 xchg    ebx, ecx
                 cmp     eax, dword ptr [ebp-14h]
                 je      short L33a51
-                call    awayteam_33160
+                call    rle_fill_run_exact
 L33a51:         mov_r   ecx, ebx
                 dec     dword ptr [ebp-18h]
                 jle     short L33a88
@@ -1945,7 +1945,7 @@ L33a51:         mov_r   ecx, ebx
                 add_r   edi, ecx
                 jmp     L33877
 L33a7e:         push    offset L33877
-                jmp     awayteam_33160
+                jmp     rle_fill_run_exact
 L33a88:         pop     edi
                 pop     esi
                 pop     ebx
@@ -1953,8 +1953,8 @@ L33a88:         pop     edi
                 ret
                 db      0,0,0
 
-;; FUN_00033a90  (DOS VA 0x33a90, 33 bytes)
-FUN_00033a90:   push    ebp
+;; palette_get_upper_default  (DOS VA 0x33a90, 33 bytes)
+palette_get_upper_default:   push    ebp
                 mov_r   ebp, esp
                 push    esi
                 push    edi
@@ -1970,8 +1970,8 @@ FUN_00033a90:   push    ebp
                 pop     ebp
                 ret
 
-;; FUN_00033ab1  (DOS VA 0x33ab1, 46 bytes)
-FUN_00033ab1:   push    ebp
+;; screen_remap_colors  (DOS VA 0x33ab1, 46 bytes)
+screen_remap_colors:   push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
@@ -1993,28 +1993,28 @@ L33ace:         mov     bl, byte ptr [edi]
                 pop     ebx
                 ret
 
-;; FUN_00033adf  (DOS VA 0x33adf, 27 bytes)
-FUN_00033adf:   push    ebx
+;; palette_write_mono_default  (DOS VA 0x33adf, 27 bytes)
+palette_write_mono_default:   push    ebx
                 push    esi
                 push    edi
                 mov     esi, offset DAT_00104ff8
                 mov     ebx, 80h
                 mov     ecx, 10h
-                call    awayteam_33bda
+                call    palette_write
                 pop     edi
                 pop     esi
                 pop     ebx
                 ret
 
-;; awayteam_33afa  (DOS VA 0x33afa, 62 bytes)
-awayteam_33afa: push    ebp
+;; palette_write_queue  (DOS VA 0x33afa, 62 bytes)
+palette_write_queue: push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
                 mov     esi, dword ptr [ebp+8]
                 movzx   ebx, byte ptr [esi]
                 inc     esi
-                call    awayteam_33b72
+                call    vga_wait_retrace
                 mov     dword ptr [DAT_00151358], 1
 L33b15:         lodsb
                 mov_r8  ah, al
@@ -2035,13 +2035,13 @@ L33b20:         outsb
                 leave
                 ret
 
-;; awayteam_33b38  (DOS VA 0x33b38, 58 bytes)
-awayteam_33b38: movzx   edx, bx
+;; palette_write_registers  (DOS VA 0x33b38, 58 bytes)
+palette_write_registers: movzx   edx, bx
                 add_r16 dx, bx
                 add_r16 dx, bx
                 add_r   esi, edx
                 movzx   ecx, cx
-                call    awayteam_33b72
+                call    vga_wait_retrace
                 mov     dword ptr [DAT_00151358], 1
                 mov_r16 ax, bx
                 mov     dx, 3c8h
@@ -2057,8 +2057,8 @@ L33b5f:         lodsb
                 mov     dword ptr [DAT_00151358], 0
                 ret
 
-;; awayteam_33b72  (DOS VA 0x33b72, 23 bytes)
-awayteam_33b72: push    dx
+;; vga_wait_retrace  (DOS VA 0x33b72, 23 bytes)
+vga_wait_retrace: push    dx
                 push    ax
                 mov     dx, 3dah
 L33b7a:         in      al, dx
@@ -2071,8 +2071,8 @@ L33b7f:         in      al, dx
                 pop     dx
                 ret
 
-;; FUN_00033b89  (DOS VA 0x33b89, 50 bytes)
-FUN_00033b89:   pushad
+;; palette_write_bios  (DOS VA 0x33b89, 50 bytes)
+palette_write_bios:   pushad
                 mov     ax, ds
                 push    eax
                 mov     ax, es
@@ -2095,8 +2095,8 @@ FUN_00033b89:   pushad
                 popad
                 ret
 
-;; FUN_00033bbb  (DOS VA 0x33bbb, 31 bytes)
-FUN_00033bbb:   push    edi
+;; screen_set_high_bits  (DOS VA 0x33bbb, 31 bytes)
+screen_set_high_bits:   push    edi
                 mov     ecx, dword ptr [DAT_00105348]
                 mov     edi, dword ptr [PTR_DAT_0010534c]
                 sar     ecx, 2
@@ -2108,22 +2108,22 @@ L33bd0:         or      dword ptr [edi], eax
                 pop     edi
                 ret
 
-;; awayteam_33bda  (DOS VA 0x33bda, 25 bytes)
-awayteam_33bda: push    ebp
+;; palette_write  (DOS VA 0x33bda, 25 bytes)
+palette_write: push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
                 mov     esi, dword ptr [ebp+8]
                 mov     cx, word ptr [ebp+0ch]
                 mov     bx, word ptr [ebp+10h]
-                call    awayteam_33b38
+                call    palette_write_registers
                 pop     esi
                 pop     ebx
                 pop     ebp
                 ret
 
-;; FUN_00033bf3  (DOS VA 0x33bf3, 64 bytes)
-FUN_00033bf3:   push    ebp
+;; palette_write_from  (DOS VA 0x33bf3, 64 bytes)
+palette_write_from:   push    ebp
                 mov_r   ebp, esp
                 push    edx
                 push    ecx
@@ -2133,7 +2133,7 @@ FUN_00033bf3:   push    ebp
                 mov     esi, dword ptr [ebp+8]
                 mov     ecx, dword ptr [ebp+0ch]
                 mov     eax, dword ptr [ebp+10h]
-                call    awayteam_33b72
+                call    vga_wait_retrace
                 mov     dword ptr [DAT_00151358], 1
                 mov     dx, 3c8h
                 out     dx, al
@@ -2154,22 +2154,22 @@ L33c1a:         lodsb
                 leave
                 ret
 
-;; FUN_00033c33  (DOS VA 0x33c33, 25 bytes)
-FUN_00033c33:   push    ebp
+;; palette_write_via_bios  (DOS VA 0x33c33, 25 bytes)
+palette_write_via_bios:   push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
                 mov     esi, dword ptr [ebp+8]
                 mov     cx, word ptr [ebp+0ch]
                 mov     bx, word ptr [ebp+10h]
-                call    FUN_00033b89
+                call    palette_write_bios
                 pop     esi
                 pop     ebx
                 pop     ebp
                 ret
 
-;; FUN_00033c4c  (DOS VA 0x33c4c, 68 bytes)
-FUN_00033c4c:   push    ebp
+;; screen_pack_second_page  (DOS VA 0x33c4c, 68 bytes)
+screen_pack_second_page:   push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
@@ -2198,8 +2198,8 @@ L33c6b:         add     esi, dword ptr [DAT_00105348]
                 pop     ebp
                 ret
 
-;; FUN_00033c90  (DOS VA 0x33c90, 38 bytes)
-FUN_00033c90:   push    edi
+;; screen_mask_high_nibbles  (DOS VA 0x33c90, 38 bytes)
+screen_mask_high_nibbles:   push    edi
                 mov     ecx, dword ptr [DAT_00105348]
                 mov     edi, dword ptr [PTR_DAT_0010534c]
                 sar     ecx, 2
@@ -2213,8 +2213,8 @@ L33caa:         and     dword ptr [edi], eax
                 pop     edi
                 ret
 
-;; FUN_00033cb6  (DOS VA 0x33cb6, 38 bytes)
-FUN_00033cb6:   push    edi
+;; screen_shift_high_nibbles  (DOS VA 0x33cb6, 38 bytes)
+screen_shift_high_nibbles:   push    edi
                 mov     ecx, dword ptr [DAT_00105348]
                 mov     edi, dword ptr [PTR_DAT_0010534c]
                 sar     ecx, 2
@@ -2229,8 +2229,8 @@ L33ccb:         mov     eax, dword ptr [edi]
                 pop     edi
                 ret
 
-;; FUN_00033cdc  (DOS VA 0x33cdc, 49 bytes)
-FUN_00033cdc:   push    ebp
+;; image_to_masked_words  (DOS VA 0x33cdc, 49 bytes)
+image_to_masked_words:   push    ebp
                 mov_r   ebp, esp
                 push    esi
                 push    edi
@@ -2258,8 +2258,8 @@ L33d00:         xchg    ah, al
                 ret
                 db      0,0,0,0ebh,0
 
-;; awayteam_set_text_colors  (DOS VA 0x33d12, 28 bytes)
-awayteam_set_text_colors: push    ebp
+;; screen_set_text_colors  (DOS VA 0x33d12, 28 bytes)
+screen_set_text_colors: push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 mov     ax, word ptr [ebp+8]
@@ -2272,8 +2272,8 @@ awayteam_set_text_colors: push    ebp
                 ret
                 db      0ebh,0
 
-;; FUN_00033d30  (DOS VA 0x33d30, 82 bytes)
-FUN_00033d30:   push    ebp
+;; text_pixel_width  (DOS VA 0x33d30, 82 bytes)
+text_pixel_width:   push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
@@ -2309,8 +2309,8 @@ L33d7b:         mov_r   eax, ebx
                 ret
                 db      0ebh,0
 
-;; awayteam_save_draw_state  (DOS VA 0x33d84, 43 bytes)
-awayteam_save_draw_state: mov     eax, dword ptr [DAT_001052f8]
+;; screen_save_text_state  (DOS VA 0x33d84, 43 bytes)
+screen_save_text_state: mov     eax, dword ptr [DAT_001052f8]
                 mov     dword ptr [DAT_00105324], eax
                 movzx   eax, byte ptr [DAT_0010532e]
                 mov     byte ptr [DAT_00105330], al
@@ -2321,8 +2321,8 @@ awayteam_save_draw_state: mov     eax, dword ptr [DAT_001052f8]
                 ret
                 db      0ebh,0
 
-;; awayteam_restore_draw_state  (DOS VA 0x33db1, 43 bytes)
-awayteam_restore_draw_state: mov     eax, dword ptr [DAT_00105324]
+;; screen_restore_text_state  (DOS VA 0x33db1, 43 bytes)
+screen_restore_text_state: mov     eax, dword ptr [DAT_00105324]
                 mov     dword ptr [DAT_001052f8], eax
                 movzx   eax, byte ptr [DAT_00105330]
                 mov     byte ptr [DAT_0010532e], al
@@ -2333,8 +2333,8 @@ awayteam_restore_draw_state: mov     eax, dword ptr [DAT_00105324]
                 ret
                 db      0ebh,0
 
-;; awayteam_select_font  (DOS VA 0x33dde, 38 bytes)
-awayteam_select_font: push    ebp
+;; screen_select_font  (DOS VA 0x33dde, 38 bytes)
+screen_select_font: push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 mov     bx, word ptr [ebp+8]
@@ -2347,8 +2347,8 @@ awayteam_select_font: push    ebp
                 pop     ebp
                 ret
 
-;; screen_draw_text_alias  (DOS VA 0x33e04, 2 bytes)
-screen_draw_text_alias: jmp     short screen_draw_text
+;; screen_draw_string  (DOS VA 0x33e04, 2 bytes)
+screen_draw_string: jmp     short screen_draw_text
 
 ;; screen_draw_text  (DOS VA 0x33e06, 112 bytes)
 screen_draw_text: push    ebp
@@ -2374,9 +2374,9 @@ L33e2d:         mov     al, byte ptr [DAT_0010532d]
                 mov     ah, byte ptr ds:[ebp+7]
                 test    ah, 1
                 je      short L33e48
-                call    awayteam_33e76
+                call    text_draw_clipped
                 jmp     short L33e4d
-L33e48:         call    awayteam_33f6d
+L33e48:         call    text_draw_chars
 L33e4d:         pop     edi
                 pop     esi
                 pop     ebx
@@ -2385,9 +2385,9 @@ L33e50:         mov     ebp, dword ptr [DAT_001052f8]
                 mov     ah, byte ptr ds:[ebp+7]
                 test    ah, 1
                 je      short L33e6b
-                call    awayteam_33e76
+                call    text_draw_clipped
                 jmp     short L33e70
-L33e6b:         call    awayteam_33f6d
+L33e6b:         call    text_draw_chars
 L33e70:         pop     ebp
                 pop     edi
                 pop     esi
@@ -2395,8 +2395,8 @@ L33e70:         pop     ebp
                 pop     ebp
                 ret
 
-;; awayteam_33e76  (DOS VA 0x33e76, 247 bytes)
-awayteam_33e76: push    ebp
+;; text_draw_clipped  (DOS VA 0x33e76, 247 bytes)
+text_draw_clipped: push    ebp
                 push    ebx
                 push    esi
                 push    edi
@@ -2480,8 +2480,8 @@ L33f68:         pop     edi
                 pop     ebp
                 ret
 
-;; awayteam_33f6d  (DOS VA 0x33f6d, 212 bytes)
-awayteam_33f6d: push    ebp
+;; text_draw_chars  (DOS VA 0x33f6d, 212 bytes)
+text_draw_chars: push    ebp
                 push    ebx
                 push    esi
                 push    edi
@@ -2560,8 +2560,8 @@ L3403c:         pop     edi
                 pop     ebp
                 ret
 
-;; FUN_00034041  (DOS VA 0x34041, 14 bytes)
-FUN_00034041:   push    edi
+;; font_height  (DOS VA 0x34041, 14 bytes)
+font_height:   push    edi
                 mov     edi, dword ptr [DAT_001052f8]
                 xor_r   eax, eax
                 mov     al, byte ptr [edi+1]
@@ -2569,8 +2569,8 @@ FUN_00034041:   push    edi
                 ret
                 db      0
 
-;; awayteam_34050  (DOS VA 0x34050, 107 bytes)
-awayteam_34050: push    ebp
+;; screen_xor_frame  (DOS VA 0x34050, 107 bytes)
+screen_xor_frame: push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
@@ -2582,28 +2582,28 @@ awayteam_34050: push    ebp
                 mov     ecx, dword ptr [ebp+14h]
                 sub_r   ecx, ebx
                 jl      short L34073
-                call    awayteam_341b5
+                call    vesa_invert_vline
 L34073:         mov     eax, dword ptr [ebp+8]
                 inc     eax
                 mov     ebx, dword ptr [ebp+14h]
                 mov     ecx, dword ptr [ebp+10h]
                 sub_r   ecx, eax
                 jl      short L34086
-                call    awayteam_340bb
+                call    vesa_invert_hline
 L34086:         mov     eax, dword ptr [ebp+10h]
                 mov     ebx, dword ptr [ebp+14h]
                 dec     ebx
                 mov     ecx, dword ptr [ebp+0ch]
                 sub_r   ecx, ebx
                 jg      short L34099
-                call    awayteam_341b5
+                call    vesa_invert_vline
 L34099:         mov     eax, dword ptr [ebp+10h]
                 dec     eax
                 mov     ebx, dword ptr [ebp+0ch]
                 mov     ecx, dword ptr [ebp+8]
                 sub_r   ecx, eax
                 jg      short L340ac
-                call    awayteam_340bb
+                call    vesa_invert_hline
 L340ac:         mov     dword ptr [DAT_00151358], 0
                 pop     edi
                 pop     esi
@@ -2611,8 +2611,8 @@ L340ac:         mov     dword ptr [DAT_00151358], 0
                 leave
                 ret
 
-;; awayteam_340bb  (DOS VA 0x340bb, 250 bytes)
-awayteam_340bb: or_r    ecx, ecx
+;; vesa_invert_hline  (DOS VA 0x340bb, 250 bytes)
+vesa_invert_hline: or_r    ecx, ecx
                 jge     short L340c3
                 neg     ecx
                 sub_r   eax, ecx
@@ -2690,8 +2690,8 @@ L341ad:         pop     edx
                 call    dword ptr [PTR_FUN_00157426]
 L341b4:         ret
 
-;; awayteam_341b5  (DOS VA 0x341b5, 139 bytes)
-awayteam_341b5: or_r    ecx, ecx
+;; vesa_invert_vline  (DOS VA 0x341b5, 139 bytes)
+vesa_invert_vline: or_r    ecx, ecx
                 jge     short L341bd
                 neg     ecx
                 sub_r   ebx, ecx
@@ -2730,8 +2730,8 @@ L34232:         not     byte ptr [edi]
                 pop     ebp
 L3423f:         ret
 
-;; awayteam_34240  (DOS VA 0x34240, 155 bytes)
-awayteam_34240: push    ebx
+;; display_init  (DOS VA 0x34240, 155 bytes)
+display_init: push    ebx
                 call    dword ptr [PTR_FUN_00157416]
                 jae     short L34250
                 mov     eax, 0ffffffffh
@@ -2757,12 +2757,12 @@ L3426f:         mov     dword ptr [ebx*4+DAT_00150350], eax
                 pop     ebx
                 ret
 L342aa:         push    433h
-                push    offset awayteam_34600
-                call    awayteam_35934
+                push    offset cursor_draw
+                call    lock_code_region
                 add     esp, 8
                 push    532a8h
                 push    offset DAT_00105340
-                call    FUN_000359be
+                call    lock_data_region
                 add     esp, 8
                 xor_r   eax, eax
                 not     eax
@@ -2771,17 +2771,17 @@ L342aa:         push    433h
                 pop     ebx
                 ret
 
-;; awayteam_342db  (DOS VA 0x342db, 69 bytes)
-awayteam_342db: mov     eax, dword ptr [DAT_001594e8]
+;; display_shutdown  (DOS VA 0x342db, 69 bytes)
+display_shutdown: mov     eax, dword ptr [DAT_001594e8]
                 or_r    eax, eax
                 je      short L3431d
                 push    532a8h
                 push    offset DAT_00105340
-                call    awayteam_dpmi_int31
+                call    unlock_data_region
                 add     esp, 8
                 push    433h
-                push    offset awayteam_34600
-                call    awayteam_35979
+                push    offset cursor_draw
+                call    unlock_code_region
                 add     esp, 8
                 mov     ax, 3
                 int     10h
@@ -2793,46 +2793,46 @@ awayteam_342db: mov     eax, dword ptr [DAT_001594e8]
 L3431d:         xor_r   eax, eax
                 ret
 
-;; awayteam_34320  (DOS VA 0x34320, 15 bytes)
-awayteam_34320: push    ebp
+;; display_set_movie_mode  (DOS VA 0x34320, 15 bytes)
+display_set_movie_mode: push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    edi
                 mov     eax, dword ptr [ebp+8]
                 jmp     dword ptr [eax*4+PTR_FUN_001594ec]
 
-;; awayteam_3432f  (DOS VA 0x3432f, 16 bytes)
-awayteam_3432f: mov     ax, 13h
+;; display_mode_320x200x256  (DOS VA 0x3432f, 16 bytes)
+display_mode_320x200x256: mov     ax, 13h
                 int     10h
                 mov     eax, 140h
                 jmp     L343e3
 
-;; awayteam_3433f  (DOS VA 0x3433f, 6 bytes)
-awayteam_3433f: mov     bx, vbe_640x480x256
+;; display_mode_640x480x256  (DOS VA 0x3433f, 6 bytes)
+display_mode_640x480x256: mov     bx, vbe_640x480x256
                 jmp     short L34367
 
-;; awayteam_34345  (DOS VA 0x34345, 6 bytes)
-awayteam_34345: mov     bx, vbe_320x200x32k
+;; display_mode_320x200x32k  (DOS VA 0x34345, 6 bytes)
+display_mode_320x200x32k: mov     bx, vbe_320x200x32k
                 jmp     short L34367
 
-;; awayteam_3434b  (DOS VA 0x3434b, 6 bytes)
-awayteam_3434b: mov     bx, vbe_640x480x32k
+;; display_mode_640x480x32k  (DOS VA 0x3434b, 6 bytes)
+display_mode_640x480x32k: mov     bx, vbe_640x480x32k
                 jmp     short L34367
 
-;; awayteam_34351  (DOS VA 0x34351, 6 bytes)
-awayteam_34351: mov     bx, vbe_320x200x64k
+;; display_mode_320x200x64k  (DOS VA 0x34351, 6 bytes)
+display_mode_320x200x64k: mov     bx, vbe_320x200x64k
                 jmp     short L34367
 
-;; awayteam_34357  (DOS VA 0x34357, 6 bytes)
-awayteam_34357: mov     bx, vbe_640x480x64k
+;; display_mode_640x480x64k  (DOS VA 0x34357, 6 bytes)
+display_mode_640x480x64k: mov     bx, vbe_640x480x64k
                 jmp     short L34367
 
-;; awayteam_3435d  (DOS VA 0x3435d, 6 bytes)
-awayteam_3435d: mov     bx, vbe_320x200x16m
+;; display_mode_320x200x16m  (DOS VA 0x3435d, 6 bytes)
+display_mode_320x200x16m: mov     bx, vbe_320x200x16m
                 jmp     short L34367
 
-;; awayteam_34363  (DOS VA 0x34363, 132 bytes)
-awayteam_34363: mov     bx, vbe_640x480x16m
+;; display_mode_640x480x16m  (DOS VA 0x34363, 132 bytes)
+display_mode_640x480x16m: mov     bx, vbe_640x480x16m
 L34367:         mov     eax, VBE_SET_MODE
                 push    bx
                 int     10h
@@ -2870,12 +2870,12 @@ L343e3:         pop     edi
                 pop     ebp
                 ret
 
-;; awayteam_343e7  (DOS VA 0x343e7, 7 bytes)
-awayteam_343e7: call    dword ptr [PTR_FUN_0015741e]
+;; display_restore_mode  (DOS VA 0x343e7, 7 bytes)
+display_restore_mode: call    dword ptr [PTR_FUN_0015741e]
                 ret
 
-;; awayteam_343ee  (DOS VA 0x343ee, 292 bytes)
-awayteam_343ee: push    es
+;; display_update  (DOS VA 0x343ee, 292 bytes)
+display_update: push    es
                 push    ebp
                 push    ebx
                 push    esi
@@ -2897,8 +2897,8 @@ L34422:         push    ecx
                 jg      short L34453
                 cmp     dword ptr [DAT_0015839c], 0
                 je      L344f9
-                call    awayteam_34a74
-                call    awayteam_34a33
+                call    cursor_erase_moved
+                call    cursor_redraw_moved
                 jmp     L344f9
 L34453:         mov     esi, dword ptr [ebx*4+DAT_00150350]
                 add_r   esi, eax
@@ -2939,11 +2939,11 @@ L344c2:         push    ebp
                 call    dword ptr [PTR_FUN_00157422]
                 pop     edx
                 pop     ebp
-                call    awayteam_34512
+                call    cursor_draw_row
                 jmp     short L344e3
-L344d3:         call    awayteam_34a74
+L344d3:         call    cursor_erase_moved
                 call    dword ptr [PTR_FUN_00157422]
-                call    awayteam_34a33
+                call    cursor_redraw_moved
 L344e3:         mov     dword ptr [ebx*4+DAT_00151380], 0ffffh
                 mov     dword ptr [ebx*4+DAT_00152380], 0
 L344f9:         inc     ebx
@@ -2958,8 +2958,8 @@ L34502:         mov     dword ptr [DAT_00151358], 0
                 pop     es
                 ret
 
-;; awayteam_34512  (DOS VA 0x34512, 112 bytes)
-awayteam_34512: push    es
+;; cursor_draw_row  (DOS VA 0x34512, 112 bytes)
+cursor_draw_row: push    es
                 push    ebx
                 push    esi
                 push    edi
@@ -2996,8 +2996,8 @@ L3457d:         pop     edi
                 pop     es
                 ret
 
-;; FUN_00034582  (DOS VA 0x34582, 56 bytes)
-FUN_00034582:   push    ebp
+;; screen_mark_row_dirty  (DOS VA 0x34582, 56 bytes)
+screen_mark_row_dirty:   push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 mov     ebx, dword ptr [ebp+8]
@@ -3016,8 +3016,8 @@ L345b7:         pop     ebx
                 pop     ebp
                 ret
 
-;; awayteam_update_span_bounds  (DOS VA 0x345ba, 70 bytes)
-awayteam_update_span_bounds: push    ebp
+;; screen_mark_dirty  (DOS VA 0x345ba, 70 bytes)
+screen_mark_dirty: push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 mov     eax, dword ptr [ebp+8]
@@ -3042,8 +3042,8 @@ L345f5:         add     ebx, 1
                 pop     ebp
                 ret
 
-;; awayteam_34600  (DOS VA 0x34600, 294 bytes)
-awayteam_34600: push    es
+;; cursor_draw  (DOS VA 0x34600, 294 bytes)
+cursor_draw: push    es
                 push    ebx
                 push    esi
                 push    edi
@@ -3120,8 +3120,8 @@ L34721:         pop     edi
                 pop     es
                 ret
 
-;; awayteam_34726  (DOS VA 0x34726, 99 bytes)
-awayteam_34726: push    es
+;; cursor_erase  (DOS VA 0x34726, 99 bytes)
+cursor_erase: push    es
                 push    ebx
                 push    esi
                 push    edi
@@ -3153,8 +3153,8 @@ L34784:         pop     edi
                 pop     es
                 ret
 
-;; awayteam_34789  (DOS VA 0x34789, 196 bytes)
-awayteam_34789: add     eax, dword ptr [ebx*4+DAT_00157484]
+;; vesa_draw_cursor_row  (DOS VA 0x34789, 196 bytes)
+vesa_draw_cursor_row: add     eax, dword ptr [ebx*4+DAT_00157484]
                 mov     edx, dword ptr [ebx*4+DAT_00157c04]
                 mov_r   ebx, edi
                 mov_r   edi, eax
@@ -3225,8 +3225,8 @@ L34839:         mov     dl, byte ptr es:[edi]
                 pop     eax
                 ret
 
-;; awayteam_3484d  (DOS VA 0x3484d, 134 bytes)
-awayteam_3484d: mov     edi, dword ptr [ebx*4+DAT_00157484]
+;; vesa_copy_row  (DOS VA 0x3484d, 134 bytes)
+vesa_copy_row: mov     edi, dword ptr [ebx*4+DAT_00157484]
                 add_r   edi, eax
                 mov     edx, dword ptr [ebx*4+DAT_00157c04]
                 test    edx, 8000h
@@ -3269,8 +3269,8 @@ L348ce:         rep movsb
                 pop     eax
                 ret
 
-;; awayteam_348d3  (DOS VA 0x348d3, 22 bytes)
-awayteam_348d3: push    edx
+;; vesa_set_write_bank  (DOS VA 0x348d3, 22 bytes)
+vesa_set_write_bank: push    edx
                 mov     dword ptr [DAT_00157436], edx
                 mov     ax, VBE_WINDOW_CONTROL
                 mov     bx, word ptr [DAT_00157448]
@@ -3278,8 +3278,8 @@ awayteam_348d3: push    edx
                 pop     edx
                 ret
 
-;; awayteam_348e9  (DOS VA 0x348e9, 20 bytes)
-awayteam_348e9: mov     ax, VBE_WINDOW_CONTROL
+;; vesa_set_bank  (DOS VA 0x348e9, 20 bytes)
+vesa_set_bank: mov     ax, VBE_WINDOW_CONTROL
                 mov     bx, word ptr [DAT_0015744a]
                 int     10h
                 mov     dword ptr [DAT_00157436], edx
@@ -3351,8 +3351,8 @@ L349ec:         test    ax, 1
                 jne     short L34a27
                 pushfd
                 cld
-                call    awayteam_34726
-                call    awayteam_34600
+                call    cursor_erase
+                call    cursor_draw
                 popfd
 L34a25:         pop     ds
                 retf
@@ -3360,8 +3360,8 @@ L34a27:         mov     dword ptr [DAT_0015839c], 1
                 pop     ds
                 retf
 
-;; awayteam_34a33  (DOS VA 0x34a33, 65 bytes)
-awayteam_34a33: push    eax
+;; cursor_redraw_moved  (DOS VA 0x34a33, 65 bytes)
+cursor_redraw_moved: push    eax
                 cmp     dword ptr [DAT_0015839c], 0
                 je      short L34a72
                 cmp     dword ptr [DAT_00151354], 0
@@ -3373,22 +3373,22 @@ awayteam_34a33: push    eax
                 mov     dword ptr [DAT_00158388], eax
                 cmp     dword ptr [DAT_001583c0], 0
                 jne     short L34a72
-                call    awayteam_34600
+                call    cursor_draw
 L34a72:         pop     eax
                 ret
 
-;; awayteam_34a74  (DOS VA 0x34a74, 19 bytes)
-awayteam_34a74: push    eax
+;; cursor_erase_moved  (DOS VA 0x34a74, 19 bytes)
+cursor_erase_moved: push    eax
                 push    ecx
                 cmp     dword ptr [DAT_0015839c], 0
                 je      short L34a84
-                call    awayteam_34726
+                call    cursor_erase
 L34a84:         pop     ecx
                 pop     eax
                 ret
 
-;; awayteam_34a87  (DOS VA 0x34a87, 558 bytes)
-awayteam_34a87: push    es
+;; vesa_detect_mode  (DOS VA 0x34a87, 558 bytes)
+vesa_detect_mode: push    es
                 push    ebx
                 push    esi
                 push    edi
@@ -3537,14 +3537,14 @@ L34cb0:         pop     edi
                 pop     es
                 ret
 
-;; awayteam_34cb5  (DOS VA 0x34cb5, 14 bytes)
-awayteam_34cb5: mov     ax, 101h
+;; vesa_free_dos_memory  (DOS VA 0x34cb5, 14 bytes)
+vesa_free_dos_memory: mov     ax, 101h
                 mov     dx, word ptr [DAT_00157446]
                 int     31h
                 ret
 
-;; awayteam_34cc3  (DOS VA 0x34cc3, 31 bytes)
-awayteam_34cc3: push    ebx
+;; vesa_set_mode  (DOS VA 0x34cc3, 31 bytes)
+vesa_set_mode: push    ebx
                 mov     ax, VBE_SET_MODE
                 mov     bx, vbe_640x480x256
                 int     10h
@@ -3555,13 +3555,13 @@ awayteam_34cc3: push    ebx
                 pop     ebx
                 ret
 L34cd8:         xor_r   edx, edx
-                call    awayteam_348d3
+                call    vesa_set_write_bank
                 clc
                 pop     ebx
                 ret
 
-;; awayteam_34ce2  (DOS VA 0x34ce2, 138 bytes)
-awayteam_34ce2: mov     edi, dword ptr [ebx*4+DAT_00157484]
+;; vesa_copy_row_dwords  (DOS VA 0x34ce2, 138 bytes)
+vesa_copy_row_dwords: mov     edi, dword ptr [ebx*4+DAT_00157484]
                 add_r   edi, eax
                 mov     edx, dword ptr [ebx*4+DAT_00157c04]
                 test    edx, 8000h
@@ -3604,8 +3604,8 @@ L34d66:         shr     ecx, 2
                 rep movsd
                 ret
 
-;; FUN_00034d6c  (DOS VA 0x34d6c, 107 bytes)
-FUN_00034d6c:   push    ebp
+;; vesa_copy_image  (DOS VA 0x34d6c, 107 bytes)
+vesa_copy_image:   push    ebp
                 mov_r   ebp, esp
                 add     esp, 0fffffff8h
                 push    ebx
@@ -3627,7 +3627,7 @@ FUN_00034d6c:   push    ebp
                 shl     dword ptr [ebp-4], 1
 L34da6:         mov     eax, dword ptr [ebp+8]
                 mov     ecx, dword ptr [ebp-4]
-                call    FUN_00034dd7
+                call    vesa_copy_row_15bit
                 add     ebx, 4
                 dec     dword ptr [ebp-8]
                 jne     short L34da6
@@ -3639,7 +3639,7 @@ L34da6:         mov     eax, dword ptr [ebp+8]
 L34dbe:         mov     ebx, dword ptr [ebp+0ch]
 L34dc1:         mov     eax, dword ptr [ebp+8]
                 mov     ecx, dword ptr [ebp-4]
-                call    awayteam_34ce2
+                call    vesa_copy_row_dwords
                 inc     ebx
                 dec     dword ptr [ebp-8]
                 jne     short L34dc1
@@ -3649,8 +3649,8 @@ L34dc1:         mov     eax, dword ptr [ebp+8]
                 leave
                 ret
 
-;; FUN_00034dd7  (DOS VA 0x34dd7, 136 bytes)
-FUN_00034dd7:   mov     edi, dword ptr [ebx+DAT_001585e8]
+;; vesa_copy_row_15bit  (DOS VA 0x34dd7, 136 bytes)
+vesa_copy_row_15bit:   mov     edi, dword ptr [ebx+DAT_001585e8]
                 add_r   edi, eax
                 mov     edx, dword ptr [ebx+DAT_00158d68]
                 test    edx, 8000h
@@ -3724,7 +3724,7 @@ screen_draw_line: push    ebp
                 cmp     ax, word ptr [DAT_0015951e]
                 jg      short L34ec9
                 mov     al, byte ptr [esi+10h]
-                call    FUN_00034ecf
+                call    line_draw_solid
 L34ec9:         pop     ds
                 pop     ebx
                 pop     edi
@@ -3732,8 +3732,8 @@ L34ec9:         pop     ds
                 pop     ebp
                 ret
 
-;; FUN_00034ecf  (DOS VA 0x34ecf, 37 bytes)
-FUN_00034ecf:   push    ebp
+;; line_draw_solid  (DOS VA 0x34ecf, 37 bytes)
+line_draw_solid:   push    ebp
                 push    ebx
                 push    esi
                 push    edi
@@ -3744,15 +3744,15 @@ FUN_00034ecf:   push    ebp
                 rol     edx, 10h
                 mov_r16 dx, ax
                 mov     dword ptr [DAT_00159526], edx
-                call    awayteam_34ef4
+                call    line_draw_core
                 pop     edi
                 pop     esi
                 pop     ebx
                 pop     ebp
                 ret
 
-;; awayteam_34ef4  (DOS VA 0x34ef4, 275 bytes)
-awayteam_34ef4: mov     eax, dword ptr [esi]
+;; line_draw_core  (DOS VA 0x34ef4, 275 bytes)
+line_draw_core: mov     eax, dword ptr [esi]
                 mov     ecx, dword ptr [esi+4]
                 mov     ebp, dword ptr [esi+8]
                 mov     ebx, dword ptr [esi+0ch]
@@ -3840,7 +3840,7 @@ L34fcf:         mov     ecx, dword ptr [esi+8]
                 xchg    ecx, ebx
 L34fda:         mov     edi, dword ptr [esi+4]
                 mov     edi, dword ptr [edi*4+DAT_00150350]
-                call    awayteam_35007
+                call    line_fill_row
                 ret
 L34fea:         inc     ecx
                 mov     edi, dword ptr [edi*4+DAT_00150350]
@@ -3854,8 +3854,8 @@ L35000:         stosb
                 jne     short L35000
                 ret
 
-;; awayteam_35007  (DOS VA 0x35007, 91 bytes)
-awayteam_35007: push    ebp
+;; line_fill_row  (DOS VA 0x35007, 91 bytes)
+line_fill_row: push    ebp
                 push    ebx
                 push    esi
                 push    edi
@@ -3916,8 +3916,8 @@ screen_set_clip: push    ebp
                 ret
                 db      0ebh,0
 
-;; awayteam_3508c  (DOS VA 0x3508c, 64 bytes)
-awayteam_3508c: push    ebp
+;; screen_put_pixel  (DOS VA 0x3508c, 64 bytes)
+screen_put_pixel: push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    edi
@@ -4005,8 +4005,8 @@ screen_draw_hline: push    ebp
                 pop     ebp
                 ret
 
-;; FUN_00035148  (DOS VA 0x35148, 33 bytes)
-FUN_00035148:   jmp     short L3514a
+;; draw_save_colors  (DOS VA 0x35148, 33 bytes)
+draw_save_colors:   jmp     short L3514a
 L3514a:         mov     al, byte ptr [DAT_00159522]
                 mov     byte ptr [DAT_00159523], al
                 mov     al, byte ptr [DAT_00159524]
@@ -4015,8 +4015,8 @@ L3514a:         mov     al, byte ptr [DAT_00159522]
                 mov     dword ptr [DAT_00159514], eax
                 ret
 
-;; FUN_00035169  (DOS VA 0x35169, 33 bytes)
-FUN_00035169:   jmp     short L3516b
+;; draw_restore_colors  (DOS VA 0x35169, 33 bytes)
+draw_restore_colors:   jmp     short L3516b
 L3516b:         mov     al, byte ptr [DAT_00159523]
                 mov     byte ptr [DAT_00159522], al
                 mov     al, byte ptr [DAT_00159525]
@@ -4025,8 +4025,8 @@ L3516b:         mov     al, byte ptr [DAT_00159523]
                 mov     dword ptr [DAT_00159526], eax
                 ret
 
-;; FUN_0003518a  (DOS VA 0x3518a, 15 bytes)
-FUN_0003518a:   jmp     short L3518c
+;; draw_set_color  (DOS VA 0x3518a, 15 bytes)
+draw_set_color:   jmp     short L3518c
 L3518c:         push    ebp
                 mov_r   ebp, esp
                 mov     al, byte ptr [ebp+8]
@@ -4034,8 +4034,8 @@ L3518c:         push    ebp
                 pop     ebp
                 ret
 
-;; FUN_00035199  (DOS VA 0x35199, 23 bytes)
-FUN_00035199:   jmp     short L3519b
+;; draw_set_dash_colors  (DOS VA 0x35199, 23 bytes)
+draw_set_dash_colors:   jmp     short L3519b
 L3519b:         push    ebp
                 mov_r   ebp, esp
                 mov     al, byte ptr [ebp+8]
@@ -4045,8 +4045,8 @@ L3519b:         push    ebp
                 pop     ebp
                 ret
 
-;; FUN_000351b0  (DOS VA 0x351b0, 29 bytes)
-FUN_000351b0:   jmp     short L351b2
+;; line_draw_dashed  (DOS VA 0x351b0, 29 bytes)
+line_draw_dashed:   jmp     short L351b2
 L351b2:         push    ebp
                 mov_r   ebp, esp
                 push    ebx
@@ -4056,7 +4056,7 @@ L351b2:         push    ebp
                 db      66h,8eh,0c0h   ; mov es, ax
                 mov     esi, dword ptr [ebp+8]
                 push    ebp
-                call    FUN_000351cd
+                call    line_draw_dashed_core
                 pop     ebp
                 pop     edi
                 pop     esi
@@ -4064,8 +4064,8 @@ L351b2:         push    ebp
                 pop     ebp
                 ret
 
-;; FUN_000351cd  (DOS VA 0x351cd, 434 bytes)
-FUN_000351cd:   mov     eax, dword ptr [esi]
+;; line_draw_dashed_core  (DOS VA 0x351cd, 434 bytes)
+line_draw_dashed_core:   mov     eax, dword ptr [esi]
                 mov     ecx, dword ptr [esi+4]
                 mov     ebp, dword ptr [esi+8]
                 mov     ebx, dword ptr [esi+0ch]
@@ -4218,8 +4218,8 @@ L35374:         inc     edi
                 jmp     short L3535d
 L3537e:         ret
 
-;; FUN_0003537f  (DOS VA 0x3537f, 122 bytes)
-FUN_0003537f:   jmp     short L35381
+;; screen_put_star  (DOS VA 0x3537f, 122 bytes)
+screen_put_star:   jmp     short L35381
 L35381:         push    ebp
                 mov_r   ebp, esp
                 push    ebx
@@ -4286,13 +4286,13 @@ L3540f:         push    es
                 dec     eax
                 push    eax
                 push    0
-                call    awayteam_35498
+                call    mouse_set_range_x
                 add     esp, 8
                 mov     eax, dword ptr [DAT_00105344]
                 dec     eax
                 push    eax
                 push    0
-                call    awayteam_354b3
+                call    mouse_set_range_y
                 add     esp, 8
                 mov     ax, 0fh
                 mov     cx, 8
@@ -4306,7 +4306,7 @@ L3540f:         push    es
                 mov     eax, dword ptr [DAT_00105340]
                 shr     eax, 1
                 push    eax
-                call    awayteam_354ce
+                call    mouse_set_position
                 add     esp, 8
                 mov     ax, 24h
                 int     33h
@@ -4319,15 +4319,15 @@ L3548c:         pop     ebx
                 xor_r   eax, eax
                 ret
 
-;; awayteam_35490  (DOS VA 0x35490, 8 bytes)
-awayteam_35490: push    ebx
+;; mouse_reset  (DOS VA 0x35490, 8 bytes)
+mouse_reset: push    ebx
                 xor_r16 ax, ax
                 int     33h
                 pop     ebx
                 ret
 
-;; awayteam_35498  (DOS VA 0x35498, 27 bytes)
-awayteam_35498: push    ebp
+;; mouse_set_range_x  (DOS VA 0x35498, 27 bytes)
+mouse_set_range_x: push    ebp
                 mov_r   ebp, esp
                 mov     ax, 7
                 mov     cx, word ptr [ebp+8]
@@ -4338,8 +4338,8 @@ awayteam_35498: push    ebp
                 pop     ebp
                 ret
 
-;; awayteam_354b3  (DOS VA 0x354b3, 27 bytes)
-awayteam_354b3: push    ebp
+;; mouse_set_range_y  (DOS VA 0x354b3, 27 bytes)
+mouse_set_range_y: push    ebp
                 mov_r   ebp, esp
                 mov     ax, 8
                 mov     cx, word ptr [ebp+8]
@@ -4350,8 +4350,8 @@ awayteam_354b3: push    ebp
                 pop     ebp
                 ret
 
-;; awayteam_354ce  (DOS VA 0x354ce, 53 bytes)
-awayteam_354ce: push    ebp
+;; mouse_set_position  (DOS VA 0x354ce, 53 bytes)
+mouse_set_position: push    ebp
                 mov_r   ebp, esp
                 call    mouse_hide
                 xor_r   ecx, ecx
@@ -4368,8 +4368,8 @@ awayteam_354ce: push    ebp
                 pop     ebp
                 ret
 
-;; FUN_00035503  (DOS VA 0x35503, 79 bytes)
-FUN_00035503:   mov     ax, 900h
+;; mouse_swap_buttons  (DOS VA 0x35503, 79 bytes)
+mouse_swap_buttons:   mov     ax, 900h
                 int     31h
                 push    eax
                 mov     eax, dword ptr [DAT_001583c4]
@@ -4531,7 +4531,7 @@ L35703:         pop     ebx
 mouse_show:     cmp     dword ptr [DAT_001583c0], 0
                 je      short L35732
                 mov     dword ptr [DAT_00151358], 1
-                call    awayteam_34600
+                call    cursor_draw
                 mov     dword ptr [DAT_00151358], 0
                 mov     dword ptr [DAT_001583c0], 0
 L35732:         ret
@@ -4540,20 +4540,20 @@ L35732:         ret
 mouse_hide:     cmp     dword ptr [DAT_001583c0], 0
                 jne     short L35755
                 mov     dword ptr [DAT_00151358], 1
-                call    awayteam_34726
+                call    cursor_erase
                 mov     dword ptr [DAT_00151358], 0
 L35755:         inc     dword ptr [DAT_001583c0]
                 ret
 
-;; awayteam_3575c  (DOS VA 0x3575c, 16 bytes)
-awayteam_3575c: mov     eax, 1
+;; mouse_is_visible  (DOS VA 0x3575c, 16 bytes)
+mouse_is_visible: mov     eax, 1
                 mov     ecx, dword ptr [DAT_001583c0]
                 jecxz   short L3576b
                 xor_r   eax, eax
 L3576b:         ret
 
-;; awayteam_3576c  (DOS VA 0x3576c, 54 bytes)
-awayteam_3576c: push    es
+;; interrupt_hook  (DOS VA 0x3576c, 54 bytes)
+interrupt_hook: push    es
                 push    esi
                 push    edi
                 push    eax
@@ -4585,8 +4585,8 @@ awayteam_3576c: push    es
                 pop     es
                 ret
 
-;; awayteam_357a2  (DOS VA 0x357a2, 12 bytes)
-awayteam_357a2: push    ds
+;; interrupt_restore  (DOS VA 0x357a2, 12 bytes)
+interrupt_restore: push    ds
                 xchg    edx, ebx
                 db      66h,8eh,0d9h   ; mov ds, cx
                 mov     ah, 25h
@@ -4594,10 +4594,10 @@ awayteam_357a2: push    ds
                 pop     ds
                 ret
 
-;; awayteam_357ae  (DOS VA 0x357ae, 176 bytes)
-awayteam_357ae: push    es
+;; timer_install  (DOS VA 0x357ae, 176 bytes)
+timer_install: push    es
                 push    ebx
-                call    awayteam_35a48
+                call    dpmi_disable_interrupts
                 push    eax
                 mov     eax, dword ptr [DAT_00159550]
                 or_r    eax, eax
@@ -4625,17 +4625,17 @@ L357f6:         xor_r   eax, eax
                 mov     al, 10h
                 mov     dword ptr [DAT_00159560], eax
                 db      68h,4dh,0,0,0   ; push 0x4d
-                push    offset awayteam_358e7
-                call    awayteam_35934
+                push    offset timer_interrupt
+                call    lock_code_region
                 add     esp, 8
                 db      68h,20h,0,0,0   ; push 0x20
                 push    offset DAT_00159550
-                call    FUN_000359be
+                call    lock_data_region
                 add     esp, 8
                 mov     ax, 8
-                mov     ebx, offset awayteam_358e7
+                mov     ebx, offset timer_interrupt
                 mov     cx, cs
-                call    awayteam_3576c
+                call    interrupt_hook
                 mov     dword ptr [SUB_00159564], ebx
                 mov     word ptr [DAT_00159568], cx
                 mov     dword ptr [DAT_0015956c], edx
@@ -4643,13 +4643,13 @@ L357f6:         xor_r   eax, eax
                 not     eax
                 mov     dword ptr [DAT_00159550], eax
 L35855:         pop     eax
-                call    awayteam_35a4f
+                call    dpmi_restore_interrupts
                 pop     ebx
                 pop     es
                 ret
 
-;; awayteam_3585e  (DOS VA 0x3585e, 83 bytes)
-awayteam_3585e: push    ebx
+;; timer_remove  (DOS VA 0x3585e, 83 bytes)
+timer_remove: push    ebx
                 mov     eax, dword ptr [DAT_00159550]
                 or_r    eax, eax
                 je      short L358af
@@ -4659,28 +4659,28 @@ awayteam_3585e: push    ebx
                 mov     ebx, dword ptr [SUB_00159564]
                 mov     cx, word ptr [DAT_00159568]
                 mov     edx, dword ptr [DAT_0015956c]
-                call    awayteam_357a2
+                call    interrupt_restore
                 db      68h,20h,0,0,0   ; push 0x20
                 push    offset DAT_00159550
-                call    awayteam_dpmi_int31
+                call    unlock_data_region
                 add     esp, 8
                 db      68h,4dh,0,0,0   ; push 0x4d
-                push    offset awayteam_358e7
-                call    awayteam_35979
+                push    offset timer_interrupt
+                call    unlock_code_region
                 add     esp, 8
 L358af:         pop     ebx
                 ret
 
-;; awayteam_set_dat_15955c  (DOS VA 0x358b1, 13 bytes)
-awayteam_set_dat_15955c: push    ebp
+;; timer_set_callback  (DOS VA 0x358b1, 13 bytes)
+timer_set_callback: push    ebp
                 mov_r   ebp, esp
                 mov     eax, dword ptr [ebp+8]
                 mov     dword ptr [DAT_0015955c], eax
                 pop     ebp
                 ret
 
-;; awayteam_358be  (DOS VA 0x358be, 41 bytes)
-awayteam_358be: push    ebp
+;; timer_set_rate  (DOS VA 0x358be, 41 bytes)
+timer_set_rate: push    ebp
                 mov_r   ebp, esp
                 push    eax
                 mov     eax, dword ptr [DAT_00159554]
@@ -4700,8 +4700,8 @@ awayteam_358be: push    ebp
                 pop     ebp
                 ret
 
-;; awayteam_358e7  (DOS VA 0x358e7, 75 bytes)
-awayteam_358e7: pushad
+;; timer_interrupt  (DOS VA 0x358e7, 75 bytes)
+timer_interrupt: pushad
                 push    ds
                 mov     ds, word ptr cs:[L35932]
                 add     dword ptr [DAT_00159554], 4
@@ -4728,8 +4728,8 @@ L3592f:         pop     ds
                 iretd
 L35932:         db      0,0
 
-;; awayteam_35934  (DOS VA 0x35934, 69 bytes)
-awayteam_35934: push    ebp
+;; lock_code_region  (DOS VA 0x35934, 69 bytes)
+lock_code_region: push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
@@ -4757,8 +4757,8 @@ L35974:         pop     edi
                 pop     ebp
                 ret
 
-;; awayteam_35979  (DOS VA 0x35979, 69 bytes)
-awayteam_35979: push    ebp
+;; unlock_code_region  (DOS VA 0x35979, 69 bytes)
+unlock_code_region: push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
@@ -4786,8 +4786,8 @@ L359b9:         pop     edi
                 pop     ebp
                 ret
 
-;; FUN_000359be  (DOS VA 0x359be, 69 bytes)
-FUN_000359be:   push    ebp
+;; lock_data_region  (DOS VA 0x359be, 69 bytes)
+lock_data_region:   push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
@@ -4815,8 +4815,8 @@ L359fe:         pop     edi
                 pop     ebp
                 ret
 
-;; awayteam_dpmi_int31  (DOS VA 0x35a03, 69 bytes)
-awayteam_dpmi_int31: push    ebp
+;; unlock_data_region  (DOS VA 0x35a03, 69 bytes)
+unlock_data_region: push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
@@ -4844,13 +4844,13 @@ L35a43:         pop     edi
                 pop     ebp
                 ret
 
-;; awayteam_35a48  (DOS VA 0x35a48, 7 bytes)
-awayteam_35a48: mov     ax, 900h
+;; dpmi_disable_interrupts  (DOS VA 0x35a48, 7 bytes)
+dpmi_disable_interrupts: mov     ax, 900h
                 int     31h
                 ret
 
-;; awayteam_35a4f  (DOS VA 0x35a4f, 233 bytes)
-awayteam_35a4f: int     31h
+;; dpmi_restore_interrupts  (DOS VA 0x35a4f, 233 bytes)
+dpmi_restore_interrupts: int     31h
                 ret
 L35a52:         db      0ffh,0ffh,0ffh,0ffh,2,4,6,8,0ffh,0ffh,0ffh,0ffh,2,4,6,8
 L35a62:         db      7,0,8,0,9,0,0ah,0,0bh,0,0ch,0,0dh,0,0eh,0
@@ -4868,8 +4868,8 @@ L35a62:         db      7,0,8,0,9,0,0ah,0,0bh,0,0ch,0,0dh,0,0eh,0
                 db      55h,51h,8bh,0ech,53h,0b8h,10h,15h,0,0,8bh,4dh,0ch,8bh,5dh,10h
                 db      0cdh,2fh,5bh,59h,5dh,0c3h
 
-;; awayteam_35b38  (DOS VA 0x35b38, 733 bytes)
-awayteam_35b38: push    ebp
+;; adpcm_decode_mono  (DOS VA 0x35b38, 733 bytes)
+adpcm_decode_mono: push    ebp
                 mov_r   ebp, esp
                 sub     esp, 0ch
                 push    edi
@@ -5078,8 +5078,8 @@ L35dfd:         mov     di, word ptr [ebp-8]
                 pop     ebp
                 ret
 
-;; awayteam_35e15  (DOS VA 0x35e15, 766 bytes)
-awayteam_35e15: push    ebp
+;; adpcm_decode_stereo  (DOS VA 0x35e15, 766 bytes)
+adpcm_decode_stereo: push    ebp
                 mov_r   ebp, esp
                 sub     esp, 8
                 push    edi
@@ -5438,29 +5438,29 @@ L36241:         pop     ebx
                 pop     ebp
                 ret
 
-;; awayteam_36248  (DOS VA 0x36248, 92 bytes)
-awayteam_36248: cmp     dword ptr [DAT_00159570], 0ffffffffh
+;; critical_error_install  (DOS VA 0x36248, 92 bytes)
+critical_error_install: cmp     dword ptr [DAT_00159570], 0ffffffffh
                 jne     short L362a3
                 push    es
                 push    ds
                 pushad
                 mov     eax, 0fh
                 push    eax
-                mov     eax, offset awayteam_362f2
+                mov     eax, offset critical_error_handler
                 push    eax
-                call    awayteam_35934
+                call    lock_code_region
                 add     esp, 8
                 mov     eax, 6
                 push    eax
                 mov     eax, offset DAT_00159570
                 push    eax
-                call    FUN_000359be
+                call    lock_data_region
                 add     esp, 8
                 mov     ax, 3524h
                 int     21h
                 mov     dword ptr [DAT_00159570], ebx
                 mov     word ptr [DAT_00159574], es
-                mov     edx, offset awayteam_362f2
+                mov     edx, offset critical_error_handler
                 mov     bx, cs
                 db      66h,8eh,0dbh   ; mov ds, bx
                 mov     ax, 2524h
@@ -5470,8 +5470,8 @@ awayteam_36248: cmp     dword ptr [DAT_00159570], 0ffffffffh
                 pop     es
 L362a3:         ret
 
-;; awayteam_362a4  (DOS VA 0x362a4, 78 bytes)
-awayteam_362a4: cmp     dword ptr [DAT_00159570], 0ffffffffh
+;; critical_error_remove  (DOS VA 0x362a4, 78 bytes)
+critical_error_remove: cmp     dword ptr [DAT_00159570], 0ffffffffh
                 je      short L362f1
                 pushad
                 push    ds
@@ -5483,21 +5483,21 @@ awayteam_362a4: cmp     dword ptr [DAT_00159570], 0ffffffffh
                 pop     ds
                 mov     eax, 0fh
                 push    eax
-                mov     eax, offset awayteam_362f2
+                mov     eax, offset critical_error_handler
                 push    eax
-                call    awayteam_35979
+                call    unlock_code_region
                 add     esp, 8
                 mov     eax, 6
                 push    eax
                 mov     eax, offset DAT_00159570
                 push    eax
-                call    awayteam_dpmi_int31
+                call    unlock_data_region
                 add     esp, 8
                 popad
 L362f1:         ret
 
-;; awayteam_362f2  (DOS VA 0x362f2, 15 bytes)
-awayteam_362f2: test    ah, 80h
+;; critical_error_handler  (DOS VA 0x362f2, 15 bytes)
+critical_error_handler: test    ah, 80h
                 je      short L362fe
                 db      2eh,0ffh,2dh   ; jmp fword ptr cs:[DAT_00159570] (bytes: WASM would take the fixup frame from CS)
                 dd      DAT_00159570
@@ -5505,8 +5505,8 @@ L362fe:         mov     al, 3
                 iretd
                 db      0,0,0
 
-;; awayteam_36304  (DOS VA 0x36304, 28 bytes)
-awayteam_36304: cmp     edi, 0a0000h
+;; movie_double_page_address  (DOS VA 0x36304, 28 bytes)
+movie_double_page_address: cmp     edi, 0a0000h
                 je      short L36319
                 mov     edi, dword ptr [DAT_0015957c]
                 add     edi, 20000h
@@ -5514,12 +5514,12 @@ awayteam_36304: cmp     edi, 0a0000h
 L36319:         mov     edi, dword ptr [DAT_0015957c]
                 ret
 
-;; awayteam_36320  (DOS VA 0x36320, 7 bytes)
-awayteam_36320: call    dword ptr [PTR_FUN_00159578]
+;; movie_double_present  (DOS VA 0x36320, 7 bytes)
+movie_double_present: call    dword ptr [PTR_FUN_00159578]
                 ret
 
-;; awayteam_36327  (DOS VA 0x36327, 350 bytes)
-awayteam_36327: pushad
+;; movie_double_8bit_split  (DOS VA 0x36327, 350 bytes)
+movie_double_8bit_split: pushad
                 push    es
                 mov     ax, ds
                 db      66h,8eh,0c0h   ; mov es, ax
@@ -5630,8 +5630,8 @@ L36482:         pop     es
                 popad
                 ret
 
-;; awayteam_36485  (DOS VA 0x36485, 184 bytes)
-awayteam_36485: pushad
+;; movie_double_8bit  (DOS VA 0x36485, 184 bytes)
+movie_double_8bit: pushad
                 push    es
                 mov     ax, ds
                 db      66h,8eh,0c0h   ; mov es, ax
@@ -5688,8 +5688,8 @@ L364c9:         mov     edx, dword ptr [esi]
                 popad
                 ret
 
-;; awayteam_3653d  (DOS VA 0x3653d, 420 bytes)
-awayteam_3653d: pushad
+;; movie_double_16bit_split  (DOS VA 0x3653d, 420 bytes)
+movie_double_16bit_split: pushad
                 push    es
                 mov     ax, ds
                 db      66h,8eh,0c0h   ; mov es, ax
@@ -5818,8 +5818,8 @@ L366de:         pop     es
                 popad
                 ret
 
-;; awayteam_366e1  (DOS VA 0x366e1, 223 bytes)
-awayteam_366e1: pushad
+;; movie_double_16bit  (DOS VA 0x366e1, 223 bytes)
+movie_double_16bit: pushad
                 push    es
                 mov     ax, ds
                 db      66h,8eh,0c0h   ; mov es, ax
@@ -5885,15 +5885,15 @@ L36725:         mov     eax, dword ptr [esi]
                 popad
                 ret
 
-;; awayteam_367c0  (DOS VA 0x367c0, 187 bytes)
-awayteam_367c0: push    ebp
+;; movie_double_init  (DOS VA 0x367c0, 187 bytes)
+movie_double_init: push    ebp
                 mov_r   ebp, esp
                 push    ebx
-                call    awayteam_36932
+                call    movie_double_lock_code
                 jb      short L367d7
-                call    awayteam_3698a
+                call    movie_double_lock_data
                 jae     short L367f0
-                call    awayteam_369e2
+                call    movie_double_unlock_code
 L367d7:         xor_r   eax, eax
                 mov     dword ptr [DAT_001595d0], 0ffffffffh
                 mov     dword ptr [DAT_001595d8], 0ffffffffh
@@ -5904,7 +5904,7 @@ L367f0:         mov     eax, dword ptr [ebp+10h]
                 mov     word ptr [DAT_0015958c], ax
                 mov     eax, dword ptr [ebp+0ch]
                 mov     ebx, dword ptr [ebp+8]
-                call    awayteam_3688c
+                call    movie_double_build_banks
                 mov     eax, dword ptr [ebp+14h]
                 mov     dword ptr [DAT_0015957c], eax
                 add     eax, 10000h
@@ -5914,12 +5914,12 @@ L367f0:         mov     eax, dword ptr [ebp+10h]
                 neg     ebx
                 cmp     ebx, 8
                 je      short L36831
-                mov     dword ptr [PTR_FUN_00159578], offset awayteam_366e1
+                mov     dword ptr [PTR_FUN_00159578], offset movie_double_16bit
                 mov     eax, 1
                 pop     ebx
                 leave
                 ret
-L36831:         mov     dword ptr [PTR_FUN_00159578], offset awayteam_36485
+L36831:         mov     dword ptr [PTR_FUN_00159578], offset movie_double_8bit
                 mov     eax, 1
                 pop     ebx
                 leave
@@ -5928,28 +5928,28 @@ L36843:         cmp     ebx, 8
                 je      short L36864
                 add     eax, 10000h
                 mov     dword ptr [DAT_00159580], eax
-                mov     dword ptr [PTR_FUN_00159578], offset awayteam_3653d
+                mov     dword ptr [PTR_FUN_00159578], offset movie_double_16bit_split
                 mov     eax, 1
                 pop     ebx
                 leave
                 ret
 L36864:         mov     dword ptr [DAT_00159580], eax
-                mov     dword ptr [PTR_FUN_00159578], offset awayteam_36327
+                mov     dword ptr [PTR_FUN_00159578], offset movie_double_8bit_split
                 mov     eax, 1
                 pop     ebx
                 leave
                 ret
 
-;; awayteam_3687b  (DOS VA 0x3687b, 17 bytes)
-awayteam_3687b: xor_r   eax, eax
-                call    awayteam_369e2
+;; movie_double_close  (DOS VA 0x3687b, 17 bytes)
+movie_double_close: xor_r   eax, eax
+                call    movie_double_unlock_code
                 adc_r   eax, eax
-                call    awayteam_36a1b
+                call    movie_double_unlock_data
                 adc_r   eax, eax
                 ret
 
-;; awayteam_3688c  (DOS VA 0x3688c, 166 bytes)
-awayteam_3688c: pushad
+;; movie_double_build_banks  (DOS VA 0x3688c, 166 bytes)
+movie_double_build_banks: pushad
                 or_r    ebx, ebx
                 jg      short L368a6
                 neg     ebx
@@ -6006,15 +6006,15 @@ L36928:         add_r   eax, ebp
                 popad
                 ret
 
-;; awayteam_36932  (DOS VA 0x36932, 88 bytes)
-awayteam_36932: pushad
+;; movie_double_lock_code  (DOS VA 0x36932, 88 bytes)
+movie_double_lock_code: pushad
                 mov     bx, cs
                 mov     ax, 6
                 int     31h
                 jb      short L36988
                 mov_r16 bx, cx
                 mov_r16 cx, dx
-                mov     dword ptr [DAT_001595d0], offset awayteam_36304
+                mov     dword ptr [DAT_001595d0], offset movie_double_page_address
                 add     cx, word ptr [DAT_001595d0]
                 adc     bx, word ptr [DAT_001595d2]
                 mov     word ptr [DAT_001595d0], cx
@@ -6027,8 +6027,8 @@ awayteam_36932: pushad
 L36988:         popad
                 ret
 
-;; awayteam_3698a  (DOS VA 0x3698a, 88 bytes)
-awayteam_3698a: pushad
+;; movie_double_lock_data  (DOS VA 0x3698a, 88 bytes)
+movie_double_lock_data: pushad
                 mov     bx, ds
                 mov     ax, 6
                 int     31h
@@ -6050,8 +6050,8 @@ awayteam_3698a: pushad
 L369e0:         popad
                 ret
 
-;; awayteam_369e2  (DOS VA 0x369e2, 57 bytes)
-awayteam_369e2: pushad
+;; movie_double_unlock_code  (DOS VA 0x369e2, 57 bytes)
+movie_double_unlock_code: pushad
                 cmp     dword ptr [DAT_001595d0], 0ffffffffh
                 stc
                 je      short L36a19
@@ -6065,8 +6065,8 @@ awayteam_369e2: pushad
 L36a19:         popad
                 ret
 
-;; awayteam_36a1b  (DOS VA 0x36a1b, 57 bytes)
-awayteam_36a1b: pushad
+;; movie_double_unlock_data  (DOS VA 0x36a1b, 57 bytes)
+movie_double_unlock_data: pushad
                 cmp     dword ptr [DAT_001595d8], 0ffffffffh
                 stc
                 je      short L36a52
@@ -6080,8 +6080,8 @@ awayteam_36a1b: pushad
 L36a52:         popad
                 ret
 
-;; awayteam_36a54  (DOS VA 0x36a54, 171 bytes)
-awayteam_36a54: push    es
+;; keyboard_install  (DOS VA 0x36a54, 171 bytes)
+keyboard_install: push    es
                 push    ds
                 pushad
                 mov     word ptr [DAT_00159748], 0
@@ -6089,27 +6089,27 @@ awayteam_36a54: push    es
                 and     eax, dword ptr [DAT_001595e0]
                 cmp     eax, 0ffffffffh
                 jne     L36afb
-                call    awayteam_36c56
+                call    keyboard_save_leds
                 mov     word ptr [DAT_001595f4], ds
                 mov     word ptr [DAT_001595f6], 0
                 mov     eax, 114h
                 push    eax
-                mov     eax, offset awayteam_36d3f
+                mov     eax, offset keyboard_interrupt
                 push    eax
-                call    awayteam_35934
+                call    lock_code_region
                 add     esp, 8
                 mov     eax, 162h
                 push    eax
                 mov     eax, offset DAT_001595e6
                 push    eax
-                call    FUN_000359be
+                call    lock_data_region
                 add     esp, 8
                 mov     ax, 3523h
                 int     21h
                 mov     dword ptr [DAT_001595e0], ebx
                 mov     word ptr [DAT_001595e4], es
                 push    ds
-                mov     edx, offset awayteam_36e52
+                mov     edx, offset ctrl_break_interrupt
                 mov     bx, cs
                 db      66h,8eh,0dbh   ; mov ds, bx
                 mov     ax, 2523h
@@ -6119,7 +6119,7 @@ awayteam_36a54: push    es
                 int     21h
                 mov     dword ptr [DAT_001595e6], ebx
                 mov     word ptr [DAT_001595ea], es
-                mov     edx, offset awayteam_36d3f
+                mov     edx, offset keyboard_interrupt
                 mov     bx, cs
                 db      66h,8eh,0dbh   ; mov ds, bx
                 mov     ax, 2509h
@@ -6129,8 +6129,8 @@ L36afb:         popad
                 pop     es
                 ret
 
-;; awayteam_36aff  (DOS VA 0x36aff, 127 bytes)
-awayteam_36aff: pushad
+;; keyboard_remove  (DOS VA 0x36aff, 127 bytes)
+keyboard_remove: pushad
                 mov     word ptr [DAT_001595f6], 0
                 xor_r   ebx, ebx
                 mov     edx, 0ffffffffh
@@ -6143,7 +6143,7 @@ awayteam_36aff: pushad
                 mov     ax, 2509h
                 int     21h
                 pop     ds
-                call    awayteam_36cb3
+                call    keyboard_restore_leds
 L36b30:         mov     edx, 0ffffffffh
                 xchg    dword ptr [DAT_001595e0], edx
                 cmp     edx, 0ffffffffh
@@ -6158,31 +6158,31 @@ L36b50:         or_r    ebx, ebx
                 je      short L36b7c
                 mov     eax, 114h
                 push    eax
-                mov     eax, offset awayteam_36d3f
+                mov     eax, offset keyboard_interrupt
                 push    eax
-                call    awayteam_35979
+                call    unlock_code_region
                 add     esp, 8
                 mov     eax, 162h
                 push    eax
                 mov     eax, offset DAT_001595e6
                 push    eax
-                call    awayteam_dpmi_int31
+                call    unlock_data_region
                 add     esp, 8
 L36b7c:         popad
                 ret
 
-;; awayteam_36b7e  (DOS VA 0x36b7e, 30 bytes)
-awayteam_36b7e: mov     dword ptr [DAT_001595ec], 0
+;; keypad_capture_start  (DOS VA 0x36b7e, 30 bytes)
+keypad_capture_start: mov     dword ptr [DAT_001595ec], 0
                 mov     dword ptr [DAT_001595f0], 0
                 mov     word ptr [DAT_001595f6], 1
                 ret
 
-;; awayteam_set_dat_1595f6  (DOS VA 0x36b9c, 10 bytes)
-awayteam_set_dat_1595f6: mov     word ptr [DAT_001595f6], 0
+;; keypad_capture_stop  (DOS VA 0x36b9c, 10 bytes)
+keypad_capture_stop: mov     word ptr [DAT_001595f6], 0
                 ret
 
-;; FUN_00036ba6  (DOS VA 0x36ba6, 9 bytes)
-FUN_00036ba6:   xor_r   eax, eax
+;; keypad_capture_active  (DOS VA 0x36ba6, 9 bytes)
+keypad_capture_active:   xor_r   eax, eax
                 mov     ax, word ptr [DAT_001595f6]
                 ret
 
@@ -6248,8 +6248,8 @@ L36c44:         mov     word ptr ds:[41ah], ax
                 leave
                 ret
 
-;; awayteam_36c56  (DOS VA 0x36c56, 93 bytes)
-awayteam_36c56: pushad
+;; keyboard_save_leds  (DOS VA 0x36c56, 93 bytes)
+keyboard_save_leds: pushad
                 mov     byte ptr [DAT_0015975a], 0
                 test    byte ptr ds:[417h], 70h
                 je      short L36cb1
@@ -6262,52 +6262,52 @@ awayteam_36c56: pushad
                 and     al, 7
                 mov     byte ptr [DAT_00159759], al
                 and     byte ptr ds:[497h], 0f8h
-                call    awayteam_36cf7
+                call    keyboard_wait_ready
                 mov     al, 0adh
                 out     64h, al
                 mov     al, 0edh
-                call    awayteam_36d03
+                call    keyboard_send_byte
                 xor_r8  al, al
-                call    awayteam_36d03
-                call    awayteam_36cf7
+                call    keyboard_send_byte
+                call    keyboard_wait_ready
                 mov     al, 0aeh
                 out     64h, al
 L36cb1:         popad
                 ret
 
-;; awayteam_36cb3  (DOS VA 0x36cb3, 68 bytes)
-awayteam_36cb3: pushad
+;; keyboard_restore_leds  (DOS VA 0x36cb3, 68 bytes)
+keyboard_restore_leds: pushad
                 cmp     byte ptr [DAT_0015975a], 0ffh
                 jne     short L36cf5
                 mov     al, byte ptr [DAT_00159758]
                 mov     byte ptr ds:[417h], al
                 mov     al, byte ptr [DAT_00159759]
                 and     byte ptr ds:[497h], al
-                call    awayteam_36cf7
+                call    keyboard_wait_ready
                 mov     al, 0adh
                 out     64h, al
                 mov     al, 0edh
-                call    awayteam_36d03
+                call    keyboard_send_byte
                 mov     al, byte ptr [DAT_00159759]
-                call    awayteam_36d03
-                call    awayteam_36cf7
+                call    keyboard_send_byte
+                call    keyboard_wait_ready
                 mov     al, 0aeh
                 out     64h, al
 L36cf5:         popad
                 ret
 
-;; awayteam_36cf7  (DOS VA 0x36cf7, 12 bytes)
-awayteam_36cf7: mov     ecx, 10000h
+;; keyboard_wait_ready  (DOS VA 0x36cf7, 12 bytes)
+keyboard_wait_ready: mov     ecx, 10000h
 L36cfc:         in      al, 64h
                 test    al, 2
                 loopne  L36cfc
                 ret
 
-;; awayteam_36d03  (DOS VA 0x36d03, 60 bytes)
-awayteam_36d03: mov_r8  ah, al
+;; keyboard_send_byte  (DOS VA 0x36d03, 60 bytes)
+keyboard_send_byte: mov_r8  ah, al
                 mov     ebx, 3
 L36d0a:         and     byte ptr ds:[497h], 4fh
-                call    awayteam_36cf7
+                call    keyboard_wait_ready
                 mov_r8  al, ah
                 out     60h, al
                 mov     ecx, dword ptr ds:[46ch]
@@ -6321,8 +6321,8 @@ L36d23:         test    byte ptr ds:[497h], 10h
                 or      byte ptr ds:[497h], 80h
 L36d3e:         ret
 
-;; awayteam_36d3f  (DOS VA 0x36d3f, 275 bytes)
-awayteam_36d3f: push    eax
+;; keyboard_interrupt  (DOS VA 0x36d3f, 275 bytes)
+keyboard_interrupt: push    eax
                 push    ds
                 db      66h,2eh,8eh,1dh   ; mov ds, word ptr cs:[DAT_001595f4] (bytes: WASM would take the fixup frame from CS)
                 dd      DAT_001595f4
@@ -6413,8 +6413,8 @@ L36e41:         in      al, 61h
                 pop     eax
                 iretd
 
-;; awayteam_36e52  (DOS VA 0x36e52, 1 bytes)
-awayteam_36e52: iretd
+;; ctrl_break_interrupt  (DOS VA 0x36e52, 1 bytes)
+ctrl_break_interrupt: iretd
                 db      0
 _TEXT           ENDS
 _DATA           SEGMENT DWORD PUBLIC USE32 'DATA'

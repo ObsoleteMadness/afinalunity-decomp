@@ -10,12 +10,12 @@
 #include <string.h>
 
 extern "C" {
-void *_ncalloc(unsigned n, const char *tag, const char *file, int line);
-void  runtime_b70af(int value, char *buf, int radix);                  /* itoa */
+void *mem_alloc(unsigned n, const char *tag, const char *file, int line);
+void  crt_itoa(int value, char *buf, int radix);                  /* itoa */
 }
 void  cpputils_grow_array(int *array, int *capacity, int count, int size, const char *tag);   /* grows a pointer array */
-int   awayteam_33d30(char *text, unsigned len);                         /* pixel width of the first len characters */
-void  sprite_free(void *p, const char *file, int line);
+int   text_pixel_width(char *text, unsigned len);                         /* pixel width of the first len characters */
+void  mem_free(void *p, const char *file, int line);
 extern char g_numbuf[];               /**< 0x210870: shared result buffer */
 
 /** @brief Appends the decimal digits of @p v (1 to 6) to @p out.
@@ -27,7 +27,7 @@ void univrtns_append_number(short v, char *out)
   if (v < 0) {
     strcat(out, "-");
   }
-  runtime_b70af((int)v, digits, 10);
+  crt_itoa((int)v, digits, 10);
   strncat(out, digits, v < 10 ? 1 : v < 100 ? 2 : v < 1000 ? 3 : v < 10000 ? 4 : v < 100000 ? 5 : 6);
 }
 
@@ -100,14 +100,14 @@ char **univrtns_wrap_text(char *text, int unused, short width)
     p++;
   }
   if (!*p) {
-    lines[count] = (char *)_ncalloc(1, "empty", "..\\astro\\univrtns.cpp", 0x286);
+    lines[count] = (char *)mem_alloc(1, "empty", "..\\astro\\univrtns.cpp", 0x286);
     *lines[count] = 0;
     count++;
   }
   while (*p) {
     n = 1;
     q = p;
-    while ((int)awayteam_33d30(p, n) < (int)width) {
+    while ((int)text_pixel_width(p, n) < (int)width) {
       n++;
       q++;
       if (!*q) break;
@@ -127,14 +127,14 @@ char **univrtns_wrap_text(char *text, int unused, short width)
       }
     }
     cpputils_grow_array((int *)&lines, &capacity, count + 1, 4, "cvt string");
-    lines[count] = (char *)_ncalloc(n + 1, "string", "..\\astro\\univrtns.cpp", 0x2a4);
+    lines[count] = (char *)mem_alloc(n + 1, "string", "..\\astro\\univrtns.cpp", 0x2a4);
     memcpy(lines[count], p, n);
     lines[count][n] = 0;
     count++;
     p += n;
     if (*q == '\r' || *q == '\n') {
       cpputils_grow_array((int *)&lines, &capacity, count + 1, 4, "cvt string");
-      lines[count] = (char *)_ncalloc(1, "crlf", "..\\astro\\univrtns.cpp", 0x2ae);
+      lines[count] = (char *)mem_alloc(1, "crlf", "..\\astro\\univrtns.cpp", 0x2ae);
       *lines[count] = 0;
       count++;
     }
@@ -156,15 +156,15 @@ void univrtns_free_lines(void **lines)
   if (lines != 0) {
     p = lines;
     while (*p != 0) {
-      sprite_free(*p, "..\\astro\\univrtns.cpp", 0x32d);
+      mem_free(*p, "..\\astro\\univrtns.cpp", 0x32d);
       p++;
     }
-    sprite_free(lines, "..\\astro\\univrtns.cpp", 0x331);
+    mem_free(lines, "..\\astro\\univrtns.cpp", 0x331);
   }
   return;
 }
 
-int univrtns_5f31c(int obj);
+int univrtns_get_handler(int obj);
 
 /** @brief Calls the handler stored at +0x2c of @p obj, if any, with @p obj.
  *  @note [asm] DOS VA 0x5f2c1, 56 bytes. */
@@ -174,7 +174,7 @@ void univrtns_call_handler(int obj)
   void (*fn)(int);
 
   o = obj;
-  fn = (void (*)(int))univrtns_5f31c(o);
+  fn = (void (*)(int))univrtns_get_handler(o);
   if (fn != 0) {
     fn(o);
   }
@@ -183,7 +183,7 @@ void univrtns_call_handler(int obj)
 
 /** @brief Returns the handler pointer stored at +0x2c of @p obj.
  *  @note [asm] DOS VA 0x5f31c, 31 bytes. */
-int univrtns_5f31c(int obj)
+int univrtns_get_handler(int obj)
 {
   return *(int *)(obj + 0x2c);
 }

@@ -64,7 +64,7 @@
 /** Framebuffer height in pixels. [asm] Was Ghidra DAT_00105344 (DOS 0x105344). */
 #define g_screen_height (DAT_00105344)
 
-/** Sound volume setting (read by adminmnu_get_dat_102ac4 / shiploop_get_dat_102ac4). Lives in the INI/options data area. [asm] Was Ghidra DAT_00102ac4 (DOS 0x102ac4). */
+/** Sound volume setting (read by sound_get_volume / shiploop_get_dat_102ac4). Lives in the INI/options data area. [asm] Was Ghidra DAT_00102ac4 (DOS 0x102ac4). */
 #define g_sound_volume (DAT_00102ac4)
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] Was Ghidra DAT_0018aa44 (DOS 0x18aa44). */
@@ -188,10 +188,10 @@ char **univrtns_cvt_string(char *text,short margin,short width);
 void *sound_load_sample(char *file,char loop,char unknown);
 void newwins_frame_build(FramedWindow *window,int *width,int *height,WindowBorderTheme *theme);
 int newwins_get_layer(NewwinsWindow *window);
-int runtime_b0b03(...);
-int runtime_b290c(...);
-int runtime_b5935(...);
-int runtime_b595a(...);
+int crt_sprintf(...);
+int crt_strchr(...);
+int crt_sscanf(...);
+int crt_abs(...);
 void newwins_icon_map(void);
 void newwins_free_images(void);
 int newwins_compare_order(undefined4 *param_1,undefined4 *param_2);
@@ -237,23 +237,23 @@ void newwins_icon_map(void)
   char *names;
 
   size = 0;
-  file = (char *)resmgr_2160c("icon.map", (SCRIPT *)&length);
+  file = (char *)resmgr_load("icon.map", (SCRIPT *)&length);
   end = file + length;
   line = file;
   g_icon_count = 0;
   do {
     if (*line != '#') {
-      runtime_b5935(line, "%lx %s", &id, name);
+      crt_sscanf(line, "%lx %s", &id, name);
       size += strlen(name) + 9;
       ++g_icon_count;
     }
-    line = (char *)runtime_b290c(line, 10);
+    line = (char *)crt_strchr(line, 10);
     if (line == 0) {
       break;
     }
     line++;
   } while (line < end);
-  g_icon_map = (IconName *)_ncalloc(size, "readicon", "..\\lib\\newwins.cpp", 0xa7);
+  g_icon_map = (IconName *)mem_alloc(size, "readicon", "..\\lib\\newwins.cpp", 0xa7);
   if (g_icon_map == 0) {
     sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
   }
@@ -262,13 +262,13 @@ void newwins_icon_map(void)
   i = 0;
   while (i < g_icon_count) {
     if (*line != '#') {
-      runtime_b5935(line, "%lx %s", &g_icon_map[i].id, names);
+      crt_sscanf(line, "%lx %s", &g_icon_map[i].id, names);
       g_icon_map[i].file = names;
       while (*names++) {
       }
       i++;
     }
-    line = (char *)(runtime_b290c(line, 10) + 1);
+    line = (char *)(crt_strchr(line, 10) + 1);
   }
   resmgr_free((Menu *)file);
 }
@@ -282,7 +282,7 @@ void newwins_free_images(void)
     g_dialog_images = 0;
   }
   if (g_icon_map != 0) {
-    sprite_free(g_icon_map, "..\\lib\\newwins.cpp", 0xc4);
+    mem_free(g_icon_map, "..\\lib\\newwins.cpp", 0xc4);
     g_icon_map = 0;
   }
 }
@@ -714,7 +714,7 @@ void newwins_restore_background(int param_1,short *param_2)
   rect.bottom = y2;
   newwins_mark_overlapped(param_1, 4, (int *)&rect, 0);
   newwins_restore_saved(*(WindowBackingStore **)(param_1 + 0x34), &rect);
-  awayteam_update_span_bounds(x1, y1, x2, y2);
+  screen_mark_dirty(x1, y1, x2, y2);
   if ((*(unsigned *)(param_1 + 0x14) & 0x20) != 0) {
     util_free(*(Menu **)(param_1 + 0x34));
     *(undefined4 *)(param_1 + 0x34) = 0;
@@ -844,7 +844,7 @@ void newwins_refresh_and_paint(int *result)
             (int)window->saved->width != width ||
             (int)window->saved->height != height) {
           capture_window = window;
-          awayteam_330b6((int)window->saved->left,
+          screen_grab_rect((int)window->saved->left,
                          (int)window->saved->top,
                          (int)(short)width, (int)(short)height, window->saved->pixels, 0);
           window->saved->width = (short)width;
@@ -864,7 +864,7 @@ void newwins_refresh_and_paint(int *result)
           return;
         }
         if ((window->flags & 4) != 0 && *result != -2) {
-          awayteam_update_span_bounds(window->rect.left, window->rect.top, window->rect.right, window->rect.bottom);
+          screen_mark_dirty(window->rect.left, window->rect.top, window->rect.right, window->rect.bottom);
         }
       }
     }
@@ -994,7 +994,7 @@ dispatch_events:
   if (g_window_events_busy == 0) {
     sprite_update_all(&g_sprite_list,g_window_sprite_mode);
     newwins_refresh_and_paint(&result);
-    sprite_2769f();
+    screen_update_frame();
     if (result < 0) {
       if (g_talk_tick) {
         result = (*g_talk_tick)(context, 0, 0);
@@ -1085,7 +1085,7 @@ after_right_button:
     if (key_event[2] == 0x3b00) {
     }
     if (*key_event > 0 || key_event[2] != 0) {
-      if ((g_window_last_key != *key_event) || (0x48 < runtime_b595a(g_window_last_key - g_game_clock))) {
+      if ((g_window_last_key != *key_event) || (0x48 < crt_abs(g_window_last_key - g_game_clock))) {
         g_window_last_key = g_game_clock;
         result = newwins_dispatch((NewwinsWindow *)&g_main_window,WIN_KEY,key_event,3);
         if (result >= 0 || result == -3) goto finish_dispatch;
@@ -1117,7 +1117,7 @@ finish_dispatch:
         result = post_update_result;
       }
       if (mode != 5) {
-        sprite_2769f();
+        screen_update_frame();
       }
     }
     sounds_service();
@@ -1192,10 +1192,10 @@ undefined4 newwins_button_draw(int param_1,undefined4 param_2,int param_3)
   if (local_14 != 0) {
     screen_draw_transparent(*(int *)(local_18 + 0x1e) >> 0x10,*(int *)(local_18 + 0x20) >> 0x10,local_14);
   }
-  awayteam_update_span_bounds (*(int *)(local_18 + 0x1e) >> 0x10,*(int *)(local_18 + 0x20) >> 0x10, *(int *)(local_18 + 0x22) >> 0x10,*(int *)(local_18 + 0x24) >> 0x10);
+  screen_mark_dirty (*(int *)(local_18 + 0x1e) >> 0x10,*(int *)(local_18 + 0x20) >> 0x10, *(int *)(local_18 + 0x22) >> 0x10,*(int *)(local_18 + 0x24) >> 0x10);
   if (((*(unsigned *)(local_18 + 0x15) & 0x10) == 0) && (param_3 != 0)) {
     *(byte *)(local_18 + 0x14) |= 4;
-    sprite_2769f();
+    screen_update_frame();
   }
   return 0xffffffff;
 }
@@ -1390,7 +1390,7 @@ int newwins_draw_themed_frame(NewwinsWindow *window)
                     window->rect.top + theme->top.height,
                     window->rect.right - theme->right.width,
                     window->rect.bottom - theme->bottom.height, 0x80);
-  awayteam_set_dat_1041b0(0xd);
+  blit_set_transparent_color(0xd);
   end = window->rect.right - theme->right.width -
               theme->top.width / 2 + 1;
   for (position = window->rect.left + theme->left.width +
@@ -1419,7 +1419,7 @@ int newwins_draw_themed_frame(NewwinsWindow *window)
   screen_draw_image_clipped(window->rect.right - theme->lower_right.width / 2 + 1,
                  window->rect.bottom - theme->lower_right.height / 2,
                  resmgr_entry_ptr(g_dialog_images, theme->lower_right.sprite));
-  awayteam_update_span_bounds(window->rect.left, window->rect.top,
+  screen_mark_dirty(window->rect.left, window->rect.top,
                              window->rect.right, window->rect.bottom);
   return -1;
 }
@@ -1452,10 +1452,10 @@ undefined4 newwins_frame_drag(undefined4 param_1,int param_2,int param_3)
   else if ((*(int *)(local_20 + 0x20) >> 0x10) + local_14 + (*(int *)(local_20 + 0x78) >> 0x10) < 0) {
     local_14 = -((*(int *)(local_20 + 0x20) >> 0x10) + (*(int *)(local_20 + 0x78) >> 0x10));
   }
-  awayteam_34050((*(int *)(local_20 + 0x1e) >> 0x10) + *(int *)(local_20 + 0x48), (*(int *)(local_20 + 0x20) >> 0x10) + *(int *)(local_20 + 0x4c), (*(int *)(local_20 + 0x22) >> 0x10) + *(int *)(local_20 + 0x48), (*(int *)(local_20 + 0x24) >> 0x10) + *(int *)(local_20 + 0x4c));
+  screen_xor_frame((*(int *)(local_20 + 0x1e) >> 0x10) + *(int *)(local_20 + 0x48), (*(int *)(local_20 + 0x20) >> 0x10) + *(int *)(local_20 + 0x4c), (*(int *)(local_20 + 0x22) >> 0x10) + *(int *)(local_20 + 0x48), (*(int *)(local_20 + 0x24) >> 0x10) + *(int *)(local_20 + 0x4c));
   *(int *)(local_20 + 0x48) = local_18;
   *(int *)(local_20 + 0x4c) = local_14;
-  awayteam_34050((*(int *)(local_20 + 0x1e) >> 0x10) + *(int *)(local_20 + 0x48), (*(int *)(local_20 + 0x20) >> 0x10) + *(int *)(local_20 + 0x4c), (*(int *)(local_20 + 0x22) >> 0x10) + *(int *)(local_20 + 0x48), (*(int *)(local_20 + 0x24) >> 0x10) + *(int *)(local_20 + 0x4c));
+  screen_xor_frame((*(int *)(local_20 + 0x1e) >> 0x10) + *(int *)(local_20 + 0x48), (*(int *)(local_20 + 0x20) >> 0x10) + *(int *)(local_20 + 0x4c), (*(int *)(local_20 + 0x22) >> 0x10) + *(int *)(local_20 + 0x48), (*(int *)(local_20 + 0x24) >> 0x10) + *(int *)(local_20 + 0x4c));
   return 0xfffffffe;
 }
 
@@ -1480,7 +1480,7 @@ int newwins_frame_drop(NewwinsWindow *, WinHandler *handler, WinInput *input)
     child->flags |= 0x1c;
     child = (NewwinsWindow *)newwins_get_next(child);
   }
-  awayteam_34050(frame->rect.left + frame->drag_dx, frame->rect.top + frame->drag_dy, frame->rect.right + frame->drag_dx,
+  screen_xor_frame(frame->rect.left + frame->drag_dx, frame->rect.top + frame->drag_dy, frame->rect.right + frame->drag_dx,
                  frame->rect.bottom + frame->drag_dy);
   frame->inner.left += frame->drag_dx;
   frame->inner.top += frame->drag_dy;
@@ -1512,7 +1512,7 @@ int newwins_frame_grab(NewwinsWindow *, WinHandler *handler, WinInput *input)
   frame->drag_x = mouse->x;
   frame->drag_y = mouse->y;
   mouse_state_hide(mouse);
-  awayteam_34050(frame->rect.left, frame->rect.top, frame->rect.right, frame->rect.bottom);
+  screen_xor_frame(frame->rect.left, frame->rect.top, frame->rect.right, frame->rect.bottom);
   frame->drag_dx = 0;
   frame->drag_dy = 0;
   g_window_events_busy = 1;
@@ -1583,17 +1583,17 @@ int newwins_popup_draw_row(NewwinsWindow *window, WinHandler *handler)
   int lit;
 
   frame = (FramedWindow *)newwins_get_parent(window);
-  awayteam_save_draw_state();
+  screen_save_text_state();
   if (handler->event == WIN_ENTER || (handler->event != WIN_LEAVE && (window->flags & WIN_ENTERED))) {
     lit = 1;
   }
   else {
     lit = 0;
   }
-  awayteam_select_font(frame->font + lit);
+  screen_select_font(frame->font + lit);
   screen_draw_text(frame->margin / 2 + window->rect.left, window->rect.top, (char *)handler->arg);
-  awayteam_update_span_bounds(window->rect.left, window->rect.top, window->rect.right, window->rect.bottom);
-  awayteam_restore_draw_state();
+  screen_mark_dirty(window->rect.left, window->rect.top, window->rect.right, window->rect.bottom);
+  screen_restore_text_state();
   return -1;
 }
 
@@ -1633,8 +1633,8 @@ int *newwins_build_popup_menu(PopupMenuWindow *self, int left, int top, PopupMen
   self_ref = &self;
   box = self;
   frame = self;
-  awayteam_save_draw_state();
-  awayteam_select_font(self->font);
+  screen_save_text_state();
+  screen_select_font(self->font);
   frame->left_margin = frame->margin / 4;
   frame->right_margin = frame->left_margin;
   frame->top_margin = frame->line_height / 4;
@@ -1646,7 +1646,7 @@ int *newwins_build_popup_menu(PopupMenuWindow *self, int left, int top, PopupMen
   height = 0;
   width = 0;
   for (index = 0; index < row_count; ++index) {
-    row_width = awayteam_33d30(rows[index].label, strlen(rows[index].label));
+    row_width = text_pixel_width(rows[index].label, strlen(rows[index].label));
     if (width < row_width) {
       width = row_width;
     }
@@ -1704,7 +1704,7 @@ int *newwins_build_popup_menu(PopupMenuWindow *self, int left, int top, PopupMen
   g_popup_sel_a = 0xffffffff;
   g_popup_sel_b = 0xffffffff;
   awaycurs_cursor_stack(1);
-  awayteam_restore_draw_state();
+  screen_restore_text_state();
   return (int *)self;
 }
 
@@ -1749,8 +1749,8 @@ int newwins_draw_lines(NewwinsWindow *window, WinHandler *handler)
 
   frame = (FramedWindow *)newwins_get_parent(window);
   line = (char **)handler->arg;
-  awayteam_save_draw_state();
-  awayteam_select_font(frame->font);
+  screen_save_text_state();
+  screen_select_font(frame->font);
   y = frame->top_margin + window->rect.top;
   x = frame->left_margin + window->rect.left;
   while (*line != 0) {
@@ -1758,8 +1758,8 @@ int newwins_draw_lines(NewwinsWindow *window, WinHandler *handler)
     y += frame->line_height + frame->line_gap;
     line++;
   }
-  awayteam_update_span_bounds(window->rect.left, window->rect.top, window->rect.right, window->rect.bottom);
-  awayteam_restore_draw_state();
+  screen_mark_dirty(window->rect.left, window->rect.top, window->rect.right, window->rect.bottom);
+  screen_restore_text_state();
   return -1;
 }
 
@@ -1818,7 +1818,7 @@ void newwins_talk_stop(TalkWindow *self)
         }
       }
     }
-    if (sprite != 0 && (sttng_142c8(sprite) & 1) && self->rest_animation >= 0) {
+    if (sprite != 0 && (sprite_get_flags(sprite) & 1) && self->rest_animation >= 0) {
       sprite_set_animation(sprite, self->rest_animation);
     }
   }
@@ -1952,7 +1952,7 @@ int *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int speaker, 
         }
       }
     }
-    if (sprite != 0 && (sttng_142c8(sprite) & 1) && self->talk_animation >= 0) {
+    if (sprite != 0 && (sprite_get_flags(sprite) & 1) && self->talk_animation >= 0) {
       sprite_set_animation(sprite, self->talk_animation);
     }
   }
@@ -1975,8 +1975,8 @@ int *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int speaker, 
     int height;
     int width;
     char **line;
-    awayteam_save_draw_state();
-    awayteam_select_font(self->font);
+    screen_save_text_state();
+    screen_select_font(self->font);
     frame->left_margin = 0x1d;
     frame->right_margin = self->margin;
     frame->top_margin = self->line_height;
@@ -1988,7 +1988,7 @@ int *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int speaker, 
     width = 0;
     line = self->lines;
     while (*line != 0) {
-      int text_width = awayteam_33d30(*line, strlen(*line));
+      int text_width = text_pixel_width(*line, strlen(*line));
       if (width < text_width) {
         width = text_width;
       }
@@ -2037,7 +2037,7 @@ int *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int speaker, 
     box->inner.right = x + width - 1;
     box->inner.bottom = y + height - 1;
     box->flags |= 0x1c;
-    awayteam_restore_draw_state();
+    screen_restore_text_state();
     awaycurs_cursor_stack(1);
   }
   else {
@@ -2051,7 +2051,7 @@ int *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int speaker, 
       awaycurs_cursor_stack(1);
     }
   }
-  if (g_voices_on && voice != 0 && resmgr_215b4(voice)) {
+  if (g_voices_on && voice != 0 && resmgr_exists(voice)) {
     self->voice = sound_load_sample(voice, 0, 0);
     sound_play(self->voice, g_sound_volume);
     for (int i = 0; i < 100; ++i) {
@@ -2080,12 +2080,12 @@ int *newwins_talk_close(TalkWindow *self, int)
   }
   newwins_talk_stop(self);
   if (self->lines != 0) {
-    univrtns_5f262((Doab *)self->lines);
+    univrtns_free_lines((Doab *)self->lines);
   }
   delete self->click_window;
   if (!g_admin_option_toggle) {
     cpputils_fill_rect(self->portrait.left, self->portrait.top, self->portrait.right, self->portrait.bottom, 0x80);
-    awayteam_update_span_bounds(self->portrait.left, self->portrait.top, self->portrait.right, self->portrait.bottom);
+    screen_mark_dirty(self->portrait.left, self->portrait.top, self->portrait.right, self->portrait.bottom);
     self->portrait.flags &= ~0x2400;
     newwins_mark_overlapped((NewwinsWindow *)&self->portrait, 4, (WindowRect *)&self->portrait.left, 1);
   }
@@ -2154,7 +2154,7 @@ undefined4 newwins_scroll_up(undefined4 param_1)
       *(undefined4 *)(iVar2 + 0x90) = 0;
     }
   }
-  sound_play(g_space_env_c,adminmnu_get_dat_102ac4());
+  sound_play(g_space_env_c,sound_get_volume());
   *(byte *)(iVar2 + 0x14) |= 4;
   newwins_mark_overlapped(iVar2,4,iVar2 + 0x20,0);
   return 0xfffffffc;
@@ -2180,7 +2180,7 @@ undefined4 newwins_scroll_down(undefined4 param_1)
   else {
     *(int *)(iVar1 + 0x90) = *(int *)(iVar1 + 0x90) + 1;
   }
-  sound_play(g_space_env_c,adminmnu_get_dat_102ac4());
+  sound_play(g_space_env_c,sound_get_volume());
   *(byte *)(iVar1 + 0x14) |= 4;
   newwins_mark_overlapped(iVar1,4,iVar1 + 0x20,0);
   return 0xfffffffc;
@@ -2219,8 +2219,8 @@ int newwins_scroll_draw(NewwinsWindow *window, WinHandler *, int *hover)
   if (hover != 0) {
     self->hover = *hover;
   }
-  awayteam_save_draw_state();
-  awayteam_select_font(frame->font);
+  screen_save_text_state();
+  screen_select_font(frame->font);
   while (newwins_get_child(self->text_window) != 0) {
     delete (NewwinsWindow *)newwins_get_child(self->text_window);
   }
@@ -2265,14 +2265,14 @@ int newwins_scroll_draw(NewwinsWindow *window, WinHandler *, int *hover)
       }
     }
     if (self->hover == paragraph && self->count != 1) {
-      awayteam_select_font(frame->font + 1);
+      screen_select_font(frame->font + 1);
     }
     screen_draw_text(window->rect.left + x, window->rect.top + y, text);
-    awayteam_select_font(frame->font);
+    screen_select_font(frame->font);
     y += frame->line_height + frame->line_gap;
     row++;
   }
-  awayteam_update_span_bounds(window->rect.left, window->rect.top, window->rect.right, window->rect.bottom);
+  screen_mark_dirty(window->rect.left, window->rect.top, window->rect.right, window->rect.bottom);
   if (self->first_paragraph == 0 && self->first_line == 0) {
     self->up_button->flags |= WIN_DISABLED;
   }
@@ -2287,7 +2287,7 @@ int newwins_scroll_draw(NewwinsWindow *window, WinHandler *, int *hover)
   }
   self->down_button->flags |= WIN_REDRAW;
   self->up_button->flags |= WIN_REDRAW;
-  awayteam_restore_draw_state();
+  screen_restore_text_state();
   return -2;
 }
 
@@ -2334,8 +2334,8 @@ int *newwins_create_scrolling_text(ScrollTextWindow *self, int left, int top, ch
     left = g_scroll_box_x;
     top = g_scroll_box_y;
   }
-  awayteam_save_draw_state();
-  awayteam_select_font(self->font);
+  screen_save_text_state();
+  screen_select_font(self->font);
   frame->left_margin = self->margin;
   frame->right_margin = self->margin + 0x1d;
   frame->top_margin = self->line_height;
@@ -2389,7 +2389,7 @@ int *newwins_create_scrolling_text(ScrollTextWindow *self, int left, int top, ch
 
       line = self->paragraphs[index];
       while (*line != 0) {
-        int line_width = awayteam_33d30(*line, strlen(*line));
+        int line_width = text_pixel_width(*line, strlen(*line));
         if (width < line_width) {
           width = line_width;
         }
@@ -2453,7 +2453,7 @@ int *newwins_create_scrolling_text(ScrollTextWindow *self, int left, int top, ch
   box->inner.right = left + width - 1;
   box->inner.bottom = top + height - 1;
   box->flags |= 0x1c;
-  awayteam_restore_draw_state();
+  screen_restore_text_state();
   awaycurs_cursor_stack(1);
   g_popup_sel_a = 0xffffffff;
   g_popup_sel_b = 0xffffffff;
@@ -2467,7 +2467,7 @@ int *newwins_scroll_close(ScrollTextWindow *self, int)
   int i;
 
   for (i = 0; i < self->count; i = i + 1) {
-    univrtns_5f262((Doab *)self->paragraphs[i]);
+    univrtns_free_lines((Doab *)self->paragraphs[i]);
   }
   util_free(self->paragraphs);
   if (newwins_frame_get_drag_x((int)self) != -1) {
@@ -2490,16 +2490,16 @@ int newwins_draw_answer(NewwinsWindow *window, WinHandler *handler)
   int x;
 
   frame = (FramedWindow *)newwins_get_parent((NewwinsWindow *)newwins_get_parent(window));
-  awayteam_save_draw_state();
+  screen_save_text_state();
   if (handler->event == WIN_ENTER || (handler->event != WIN_LEAVE && (window->flags & WIN_ENTERED))) {
     lit = 1;
   }
   else {
     lit = 0;
   }
-  awayteam_select_font(frame->font + lit);
+  screen_select_font(frame->font + lit);
   text = (char *)handler->arg;
-  width = (awayteam_33d30(text, strlen(text)) + 0x21) + frame->margin / 2;
+  width = (text_pixel_width(text, strlen(text)) + 0x21) + frame->margin / 2;
   x = ((window->rect.right - window->rect.left) - width) / 2;
   if (x < 0) {
     x = 0;
@@ -2507,8 +2507,8 @@ int newwins_draw_answer(NewwinsWindow *window, WinHandler *handler)
   x += window->rect.left;
   screen_draw_image_clipped(x + 0xb, window->rect.top + 5, resmgr_entry_ptr(g_dialog_images, (lit != 0) ? (short)9 : (short)10));
   screen_draw_text(frame->margin / 2 + x + 0x16, window->rect.top, text);
-  awayteam_update_span_bounds(window->rect.left, window->rect.top - 4, window->rect.right, window->rect.bottom);
-  awayteam_restore_draw_state();
+  screen_mark_dirty(window->rect.left, window->rect.top - 4, window->rect.right, window->rect.bottom);
+  screen_restore_text_state();
   return -1;
 }
 
@@ -2547,8 +2547,8 @@ int *newwins_portrait_question_open(TalkWindow *self, int x, int y, char *text, 
   sprite_set_animation(&self->portrait, 0);
   newwins_sprite_show(&self->portrait);
   adminmnu_set_layer(&self->portrait, newwins_get_layer(self) - 10);
-  awayteam_save_draw_state();
-  awayteam_select_font(self->font);
+  screen_save_text_state();
+  screen_select_font(self->font);
   frame->left_margin = 0x1d;
   frame->right_margin = self->margin;
   frame->top_margin = self->line_height;
@@ -2560,7 +2560,7 @@ int *newwins_portrait_question_open(TalkWindow *self, int x, int y, char *text, 
   width = 0;
   line = self->lines;
   while (*line != 0) {
-    text_width = awayteam_33d30(*line, strlen(*line));
+    text_width = text_pixel_width(*line, strlen(*line));
     if (width < text_width) {
       width = text_width;
     }
@@ -2577,7 +2577,7 @@ int *newwins_portrait_question_open(TalkWindow *self, int x, int y, char *text, 
   height += 0x14;
   widest = 0;
   for (count = 0; answers[count] != 0; ++count) {
-    text_width = awayteam_33d30(answers[count], strlen(answers[count]));
+    text_width = text_pixel_width(answers[count], strlen(answers[count]));
     if (widest < text_width) {
       widest = text_width;
     }
@@ -2639,7 +2639,7 @@ int *newwins_portrait_question_open(TalkWindow *self, int x, int y, char *text, 
   box->inner.right = x + width - 1;
   box->inner.bottom = y + height - 1;
   box->flags |= 0x1c;
-  if (g_voices_on && voice != 0 && resmgr_215b4(voice)) {
+  if (g_voices_on && voice != 0 && resmgr_exists(voice)) {
     self->voice = sound_load_sample(voice, 0, 0);
     sound_play(self->voice, g_sound_volume);
     for (int k = 0; k < 100; ++k) {
@@ -2649,7 +2649,7 @@ int *newwins_portrait_question_open(TalkWindow *self, int x, int y, char *text, 
       }
     }
   }
-  awayteam_restore_draw_state();
+  screen_restore_text_state();
   awaycurs_cursor_stack(1);
   return (int *)self;
 }
@@ -2662,7 +2662,7 @@ int *newwins_portrait_question_close(TalkWindow *self, int)
     sound_free_sample(self->voice);
   }
   g_talk_tick = 0;
-  univrtns_5f262((Doab *)self->lines);
+  univrtns_free_lines((Doab *)self->lines);
   awaycurs_cursor_stack(0);
   self = (TalkWindow *)((char *)sprite_destroy(&self->portrait, 0) - 0x8c);
   self = (TalkWindow *)newwins_frame_destroy((int)self, 1);
@@ -2693,8 +2693,8 @@ int *newwins_question_open(QuestionFrame *self, int x, int y, char *text, char *
   base_self = &self;
   box = self;
   frame = self;
-  awayteam_save_draw_state();
-  awayteam_select_font(self->font);
+  screen_save_text_state();
+  screen_select_font(self->font);
   frame->left_margin = 0x1d;
   frame->right_margin = self->margin;
   frame->top_margin = self->line_height;
@@ -2706,7 +2706,7 @@ int *newwins_question_open(QuestionFrame *self, int x, int y, char *text, char *
   width = 0;
   line = self->lines;
   while (*line != 0) {
-    text_width = awayteam_33d30(*line, strlen(*line));
+    text_width = text_pixel_width(*line, strlen(*line));
     if (width < text_width) {
       width = text_width;
     }
@@ -2723,7 +2723,7 @@ int *newwins_question_open(QuestionFrame *self, int x, int y, char *text, char *
   height += 0x14;
   widest = 0;
   for (count = 0; answers[count] != 0; ++count) {
-    text_width = awayteam_33d30(answers[count], strlen(answers[count]));
+    text_width = text_pixel_width(answers[count], strlen(answers[count]));
     if (widest < text_width) {
       widest = text_width;
     }
@@ -2781,7 +2781,7 @@ int *newwins_question_open(QuestionFrame *self, int x, int y, char *text, char *
   box->inner.right = x + width - 1;
   box->inner.bottom = y + height - 1;
   box->flags |= 0x1c;
-  awayteam_restore_draw_state();
+  screen_restore_text_state();
   awaycurs_cursor_stack(1);
   return (int *)self;
 }
@@ -2790,7 +2790,7 @@ int *newwins_question_open(QuestionFrame *self, int x, int y, char *text, char *
  *  @note [asm] DOS VA 0x20c2d, 72 bytes. */
 int *newwins_question_close(QuestionFrame *self, int)
 {
-  univrtns_5f262((Doab *)self->lines);
+  univrtns_free_lines((Doab *)self->lines);
   awaycurs_cursor_stack(0);
   self = (QuestionFrame *)newwins_frame_destroy((int)self, 1);
   return (int *)self;
@@ -2890,7 +2890,7 @@ void newwins_register_directory(int directory_path, undefined4 directory_code)
   if (directory_path == 0) {
     sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
   }
-  runtime_b0b03(pattern, "%s*.*", directory_path);
+  crt_sprintf(pattern, "%s*.*", directory_path);
   result = _dos_findfirst(pattern, 0, &found);
   while (result == 0) {
     result = _dos_findnext(&found);
@@ -2916,7 +2916,7 @@ void newwins_register_resource(char *name)
   char path[256];
 
   if (name != 0) {
-    runtime_b0b03(path, "%s%s", &g_data_dir_prefix, name);
+    crt_sprintf(path, "%s%s", &g_data_dir_prefix, name);
     stat(path, &info);
     strcpy(resource.name, name);
     resource.directory = 0x20;

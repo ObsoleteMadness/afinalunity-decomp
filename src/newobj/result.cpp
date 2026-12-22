@@ -29,27 +29,27 @@
 
 undefined4 config_error_exit_code();
 void sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
-void sprite_free(void *data, const char *file, int line);
+void mem_free(void *data, const char *file, int line);
 void *util_alloc_zeroed(unsigned size, const char *file, int line);
 void util_free(void *data);
 
 void regions_enable(int region);
 void regions_disable(int region);
 void sprite_set_path(void *sprite, int count, PathStep *steps, int unknown);
-void movie_19ec1(int movie);
+void movie_play_by_id(int movie);
 void cpputils_show_palette();
 void cpputils_clear_screen(int unknown);
-void awayteam_update_span_bounds(int left, int top, int right, int bottom);
+void screen_mark_dirty(int left, int top, int right, int bottom);
 void sounds_play_cue_blocking(int sound);
-void astro_505e4(int index);
-void bridge_628e0(int index);
-void damage_unknown_ship_system(int unknown1, int system, int unknown2);
-void gl_damage_reset();
+void astro_mark_body(int index);
+void bridge_wait_ticks(int index);
+void damage_modify_system(int unknown1, int system, int unknown2);
+void gl_reset_all_damage();
 void computer_record_indexed_reading(void *computer, int index);
 void computer_hide_indexed_entry(void *computer, int index);
 void computer_show_indexed_entry(void *computer, int index);
-int speeches_enterprise_picked_up();
-void talk_b09df(char *talk, short *conversation, short *situation);
+int speeches_announce_hail();
+void talk_parse_reference(char *talk, short *conversation, short *situation);
 void converse_apply_change_act(int world, int conversation, int response, int state, int action);
 unsigned object_perform_action(Object *object, char action, int who, int other, int x, int y);
 
@@ -71,14 +71,14 @@ extern byte g_main_window[];     /**< DOS 0x18aa44 */
 void object_rebuild_presence(Object *object);
 void object_queue_op(Object *object, int operation);
 void object_talk_fallback(int who, Object *object);
-void talk_string(int world, Object *my, int who, char *text, int voice_group, int voice_subgroup, int voice_id);
+void talk_dispatch_line(int world, Object *my, int who, char *text, int voice_group, int voice_subgroup, int voice_id);
 int diff_find_screen(int object_id);
 void diff_remove_screen(int object_id);
 void diff_record_screen_move(Object *object, int screen);
 void awayteam_inventory_add(int id);
 void awayteam_inventory_remove(int id);
 void awayteam_current_person_set(int unknown);
-void awaycurs_3fa61(char mode, int x, int y, dword *region, short *out);
+void awaycurs_depth_scale_at(char mode, int x, int y, dword *region, short *out);
 /* sprite.cpp and the window code */
 void sprite_set_scale(void *sprite, int region);
 void sprite_place(void *sprite, int x, int y, int unknown);
@@ -86,16 +86,16 @@ void sprite_hide(void *sprite);
 void sprite_set_animation(void *sprite, int anim);
 void sprite_free_path(void *sprite);
 int sprite_get_animation(void *sprite);
-void sprite_2769f();
-int sttng_142c8(void *sprite);
+void screen_update_frame();
+int sprite_get_flags(void *sprite);
 void newwins_sprite_show(void *sprite);
 void adminmnu_set_layer(void *sprite, int depth);
-void astro_4f7ec(int position);
-void bridge_5fcf2();
+void astro_set_ship_place(int position);
+void bridge_refresh_viewscreen_ship();
 
 void awayteam_walk_to(Object *member, short *position, int unknown);
 void awayteam_set_combadge_state(int unknown1, int unknown2);
-void awaycurs_bad_timer_val(int advice, int timer);
+void awaycurs_set_hint_timer(int advice, int timer);
 void sounds_fade(int channel, int mode);
 
 extern int g_2114dc;             /**< DOS 0x2114dc cleared when a SCREEN result goes to world 0 */
@@ -104,7 +104,7 @@ extern int g_astro_jump;         /**< DOS 0x210350 set when an ALTER moves the E
 extern int g_astro_jump_x;       /**< DOS 0x210354 */
 extern void *g_universe_moves;   /**< DOS 0x2115cc list of UniverseMove */
 
-void sounds_234a4();
+void sounds_service();
 
 /* the condition test's helpers */
 Object *object_find_loaded(int id);                       /**< DOS 0xa9023 */
@@ -114,7 +114,7 @@ int util_random_below(int limit);                          /**< DOS 0x281dd */
 void *sound_load_sample(const char *name, char unknown1, char unknown2);   /**< DOS 0x21f54 */
 char sound_is_playing(void *sample);                       /**< DOS 0x225b8 */
 void sound_play(void *sample, int volume);         /**< DOS 0x22350 */
-int adminmnu_get_dat_102ac4();                             /**< DOS 0x124dc the effects volume [inf] */
+int sound_get_volume();                             /**< DOS 0x124dc the effects volume [inf] */
 extern void *g_tricorder_sound;                            /**< DOS 0x20fd8c */
 
 /** A result handler: `result` is the record its Result::type names. */
@@ -161,7 +161,7 @@ int result_run_list(CTX *ctx, void *results)
     int status = 0;
 
     for (node = (ListNode *)results; node != 0 && status == 0; node = node->next) {
-        sounds_234a4();
+        sounds_service();
         result = (Result *)node->data;
         if (result->type < 0 || result->type > RESULT_ENCOUNTER) {
             CTX *c;
@@ -185,7 +185,7 @@ int result_run_list(CTX *ctx, void *results)
 Object *newwins_sprite_get_object(void *sprite);
 void object_phaser_hit(Object *object, int direction, int damage);
 void object_fire_phaser(Object *my, Object *target);
-void awaycurs_entrance_slot(int screen, int entrance, int slot, int *x, int *y);
+void awaycurs_entrance_position(int screen, int entrance, int slot, int *x, int *y);
 
 /** The original's fatal-error idiom: logs the message, the file and line, and ends the game. */
 #define result_fatal(message, line)                                                 \
@@ -251,7 +251,7 @@ int result_alter(CTX *ctx, AlterR *result)
                 if (!g_vmstate->flag0) {
                     short region;
 
-                    awaycurs_3fa61(2, object->x, object->y, &object->region, &region);
+                    awaycurs_depth_scale_at(2, object->x, object->y, &object->region, &region);
                     sprite_set_scale(object->sprite, region);
                 } else {
                     object->region = -1;
@@ -273,7 +273,7 @@ int result_alter(CTX *ctx, AlterR *result)
             int position;
 
             position = result->universe_x * 1000000 + result->universe_y * 1000 + result->universe_z;
-            astro_4f7ec(position);
+            astro_set_ship_place(position);
             g_astro_jump = 1;
             if (result->x != -1) {
                 g_astro_jump_x = result->x;
@@ -375,18 +375,18 @@ int result_alter(CTX *ctx, AlterR *result)
                         if (result->anim != anim) {
                             do {
                                 ((QuestionWindow *)g_main_window)->run(9);
-                                sprite_2769f();
-                                if (sttng_142c8(object->sprite) & 4) {
+                                screen_update_frame();
+                                if (sprite_get_flags(object->sprite) & 4) {
                                     break;
                                 }
-                            } while (sprite_get_animation(object->sprite) == anim && (sttng_142c8(object->sprite) & 4) == 0);
+                            } while (sprite_get_animation(object->sprite) == anim && (sprite_get_flags(object->sprite) & 4) == 0);
                         }
                     }
                 } else {
                     trace("Bad bitmap value.  No sprite");
                 }
             } else if (object->id == 0x5f0100) {
-                bridge_5fcf2();
+                bridge_refresh_viewscreen_ship();
             }
         }
     }
@@ -400,9 +400,9 @@ int result_alter(CTX *ctx, AlterR *result)
                 } else {
                     who = ctx->who;
                 }
-                talk_string(ctx->my->id >> 16, ctx->my, who, result->hail + 1, ctx->my->f_38, ctx->my->f_3c, ctx->my->f_34);
+                talk_dispatch_line(ctx->my->id >> 16, ctx->my, who, result->hail + 1, ctx->my->f_38, ctx->my->f_3c, ctx->my->f_34);
             } else if (IS_SET(object->flags.packed, 0x20)) {
-                talk_string(ctx->my->id >> 16, ctx->my, result->target, result->hail + 1, result->voice_group,
+                talk_dispatch_line(ctx->my->id >> 16, ctx->my, result->target, result->hail + 1, result->voice_group,
                             result->voice_subgroup, result->voice_id);
             }
         } else {
@@ -611,7 +611,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                     energize_run_sprite_effect((int *)sprites, count, 1, 0, effect);
                     for (i = 0; i < count; ++i) {
                         if (result->dest_world != 0) {
-                            awaycurs_entrance_slot(result->dest_screen, result->dest_entrance, i, &x, &y);
+                            awaycurs_entrance_position(result->dest_screen, result->dest_entrance, i, &x, &y);
                             sprite_place(sprites[i], x, y, 0);
                         } else {
                             x = 0x140;
@@ -637,14 +637,14 @@ int result_reaction(CTX *ctx, ReactR *result)
                 } else {
                     for (i = 0; i < count; ++i) {
                         if (result->dest_world != 0) {
-                            awaycurs_entrance_slot(g_vmstate->screen, result->dest_entrance, i, &x, &y);
+                            awaycurs_entrance_position(g_vmstate->screen, result->dest_entrance, i, &x, &y);
                             sprite_place(sprites[i], x, y, 0);
                         }
                         object = newwins_sprite_get_object(sprites[i]);
                         if (object != 0) {
                             object->screen = (byte)result->dest_screen;
                             if (result->dest_world != 0) {
-                                awaycurs_3fa61(2, x, y, &object->region, (short *)&region);
+                                awaycurs_depth_scale_at(2, x, y, &object->region, (short *)&region);
                             }
                             if ((signed char)object->walkType == 1) {
                                 sprite_set_scale(object->sprite, region);
@@ -677,7 +677,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                 if (moved != 0) {
                     moved->x = result->dest_x;
                     moved->y = result->dest_y;
-                    awaycurs_3fa61(2, moved->x, moved->y, &moved->region, (short *)&moved_region);
+                    awaycurs_depth_scale_at(2, moved->x, moved->y, &moved->region, (short *)&moved_region);
                     if ((signed char)moved->walkType == 1) {
                         sprite_set_scale(moved->sprite, moved_region);
                     }
@@ -853,7 +853,7 @@ int result_screen(CTX *ctx, ScreenR *result)
         }
     } else if (result->new_advice_id != -1) {
         trace("DoChangeAdvice -- temp change -- to %d.\n", result->new_advice_id);
-        awaycurs_bad_timer_val(result->new_advice_id, result->new_advice_timer);
+        awaycurs_set_hint_timer(result->new_advice_id, result->new_advice_timer);
     }
     if (result->startup.screen != -1) {
         diff_record_startup(&result->startup);
@@ -949,10 +949,10 @@ int result_general(CTX *ctx, GeneralR *result)
 {
     RESULT_TRACE("General", result);
     if (result->movie_id != -1 && g_movies_enabled) {
-        movie_19ec1(result->movie_id);
+        movie_play_by_id(result->movie_id);
         if (g_vmstate->world == 0 || g_vmstate->world == 0x5f || !g_vmstate->flag0) {
             cpputils_show_palette();
-            awayteam_update_span_bounds(0, 0, g_screen_width - 1, g_screen_height - 1);
+            screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
         } else {
             cpputils_show_palette();
             cpputils_clear_screen(0x80);
@@ -983,17 +983,17 @@ int result_general(CTX *ctx, GeneralR *result)
             g_end_game = 1;
             break;
         case 2:
-            astro_505e4(index);
+            astro_mark_body(index);
             break;
         case 3:
-            bridge_628e0(index);
+            bridge_wait_ticks(index);
             break;
         case 4:
             trigger_restart_timers();
             break;
         case 7:
-            damage_unknown_ship_system(0, 0x100e, 1);
-            gl_damage_reset();
+            damage_modify_system(0, 0x100e, 1);
+            gl_reset_all_damage();
             break;
         case 8:
             computer_record_indexed_reading(g_computer, index);
@@ -1095,7 +1095,7 @@ int result_communicate(CTX *ctx, CommR *result)
                 short situation;
                 short conversation;
 
-                talk_b09df(target->talk, &conversation, &situation);
+                talk_parse_reference(target->talk, &conversation, &situation);
                 g_hail_conversation = conversation;
                 g_hail_situation = situation;
                 g_pending_hail_target = target->id;
@@ -1107,7 +1107,7 @@ int result_communicate(CTX *ctx, CommR *result)
             g_hail_type = result->hail_type;
         }
     }
-    unused = speeches_enterprise_picked_up();
+    unused = speeches_announce_hail();
     if (result->stop_here) {
         trace("Stop Here.\n");
         return RESULT_STOP_HERE;
@@ -1175,10 +1175,10 @@ int result_ship(CTX *ctx, ShipR *result)
     RESULT_TRACE("Ship", result);
     switch (result->kind) {
     case 0:
-        movie_19ec1(result->movie_id);
+        movie_play_by_id(result->movie_id);
         cpputils_show_palette();
-        awayteam_update_span_bounds(0, 0, g_screen_width - 1, g_screen_height - 1);
-        sprite_2769f();
+        screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
+        screen_update_frame();
         break;
     case 1:
         trace("Computer Show not supported yet\n");
@@ -1235,15 +1235,15 @@ void result_free_entry_list(void *entries)
             MajorOrd *entry = (MajorOrd *)node->data;
 
             if (entry->results != 0) {
-                lists_free(entry->results, (ListRelease)sprite_free);
+                lists_free(entry->results, (ListRelease)mem_free);
             }
             entry->results = 0;
             if (entry->condition != 0) {
-                sprite_free(entry->condition, "..\\newobj\\result.cpp", 0x6cd);
+                mem_free(entry->condition, "..\\newobj\\result.cpp", 0x6cd);
             }
             entry->condition = 0;
         }
-        lists_free(entries, (ListRelease)sprite_free);
+        lists_free(entries, (ListRelease)mem_free);
     }
 }
 
@@ -1717,7 +1717,7 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
             g_tricorder_sound = sound_load_sample("tricordr.rac", 0, 0);
         }
         if (!sound_is_playing(g_tricorder_sound)) {
-            sound_play(g_tricorder_sound, adminmnu_get_dat_102ac4());
+            sound_play(g_tricorder_sound, sound_get_volume());
         }
     }
     status |= 0x8000;

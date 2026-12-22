@@ -11,7 +11,7 @@
 #define NOPROTO_debug_save_alert_level
 #define NOPROTO_debug_load_object
 #define NOPROTO_debug_load_screen
-#define NOPROTO_win_306f0
+#define NOPROTO_win_nop
 #define NOPROTO_dbgmenu_combat_target_table
 #define NOPROTO_dbgmenu_combat_target_stun
 #define NOPROTO_dbgmenu_combat_target_kill
@@ -211,11 +211,11 @@ extern MonoFrameChars DAT_00103388;
 #define g_window_template DAT_001034bc
 #define g_field_template DAT_00103504
 
-int runtime_b0b03(...);
-int runtime_b0d1e(...);
-int runtime_b0f7e(...);
-int runtime_b1794(...);
-int runtime_b55b8(...);
+int crt_sprintf(...);
+int crt_fopen(...);
+int crt_fclose(...);
+int crt_fgets(...);
+int crt_atoi(...);
 extern "C" int getch(void); /**< DOS 0xb6fd1 (clib3s.lib): DOS int 21h/AH=08h read char without echo */
 void mono_debug_shutdown(void);
 void mono_draw_background(void);
@@ -228,19 +228,18 @@ void dbgmenu_windows_update_changes(void);
 void debug_save_alert_level(void);
 void debug_load_object(void);
 void debug_load_screen(void);
-void win_306f0(void);
+void win_nop(void);
 void dbgmenu_combat_target_table(void);
 void dbgmenu_combat_target_stun(void);
 void dbgmenu_combat_target_kill(void);
 void dbgmenu_combat_enterprise_table(void);
 void dbgmenu_combat_enterprise_stun(void);
 
-int runtime_b1af5(...);
-int runtime_b5935(...);
-double runtime_b6fa1(...);
-int runtime_b6fec(...);
-int runtime_b6ff1(...);
-int runtime_b6ffb(...);
+int crt_fprintf(...);
+int crt_sscanf(...);
+double crt_atof(...);
+int crt_outp(...);
+int crt_inp(...);
 void mono_debug_init(void);
 void mono_redraw_all(void);
 undefined1 mono_menu_modal_loop(void);
@@ -312,11 +311,11 @@ void mono_debug_init(void)
   MonoMenu *menu;
 
   if (mono_debug_enabled() != (char)0) {
-    g_mono_screen = (MonoScreen *)_ncalloc(8,"winSCREEN","..\\lib\\win.cpp",0x214);
+    g_mono_screen = (MonoScreen *)mem_alloc(8,"winSCREEN","..\\lib\\win.cpp",0x214);
     g_mono_screen->windows = 0;
     g_mono_screen->pools = 0;
-    pool = (MonoPool *)_ncalloc(0xc,"winDATA","..\\lib\\win.cpp",0x219);
-    pool->start = (char *)_ncalloc(0x400,"winPOOL","..\\lib\\win.cpp",0x21b);
+    pool = (MonoPool *)mem_alloc(0xc,"winDATA","..\\lib\\win.cpp",0x219);
+    pool->start = (char *)mem_alloc(0x400,"winPOOL","..\\lib\\win.cpp",0x21b);
     memset(pool->start,0,0x400);
     pool->left = 0x400;
     pool->next = pool->start;
@@ -325,7 +324,7 @@ void mono_debug_init(void)
     g_print_window->kind = 2;
     g_print_window->percent_y = 0x5a;
     g_print_window->percent_x = 0;
-    g_mono_stdio_buf = (int)_ncalloc(4000,"Stdio","..\\lib\\win.cpp",0x22b);
+    g_mono_stdio_buf = (int)mem_alloc(4000,"Stdio","..\\lib\\win.cpp",0x22b);
     menu = mono_menu_add("File",0,0);
     mono_menu_add("Save to file",(void *)dbgmenu_file_save_to_file,menu);
     mono_menu_add("View file",(void *)dbgmenu_file_view_file,menu);
@@ -396,7 +395,7 @@ void mono_debug_shutdown(void)
     g_mono_screen->windows = 0;
     g_print_window = 0;
     g_mono_stdio_buf = 0;
-    sprite_free(g_mono_screen,"..\\lib\\win.cpp",0x290);
+    mem_free(g_mono_screen,"..\\lib\\win.cpp",0x290);
     memset((void *)0xb0000,0,4000);
   }
 }
@@ -405,11 +404,11 @@ void mono_debug_shutdown(void)
  *  @note [asm] DOS VA 0x2c033, 94 bytes. */
 void mono_pool_free(MonoPool *pool)
 {
-  sprite_free(pool->start,"..\\lib\\win.cpp",0x298);
+  mem_free(pool->start,"..\\lib\\win.cpp",0x298);
   pool->start = 0;
   pool->left = 0;
   pool->next = 0;
-  sprite_free(pool,"..\\lib\\win.cpp",0x29e);
+  mem_free(pool,"..\\lib\\win.cpp",0x29e);
 }
 
 /** @brief Takes memory for a field value from the newest pool, or from a new pool when it is too small.
@@ -422,8 +421,8 @@ char *mono_pool_alloc(unsigned size)
 
   pool = (MonoPool *)g_mono_screen->pools->data;
   if (pool->left < size) {
-    added = (MonoPool *)_ncalloc(0xc,"winDATA","..\\lib\\win.cpp",0x2ad);
-    added->start = (char *)_ncalloc(0x400,"winPOOL","..\\lib\\win.cpp",0x2af);
+    added = (MonoPool *)mem_alloc(0xc,"winDATA","..\\lib\\win.cpp",0x2ad);
+    added->start = (char *)mem_alloc(0x400,"winPOOL","..\\lib\\win.cpp",0x2af);
     added->left = 0x400;
     added->next = added->start;
     g_mono_screen->pools = (MonoNode *)lists_push_front(g_mono_screen->pools,added);
@@ -707,7 +706,7 @@ MonoWindow *mono_window_alloc(int left,int top,int width,int height,char *title)
 {
   MonoWindow *window;
 
-  window = (MonoWindow *)_ncalloc(0x58,"winWINDOW","..\\lib\\win.cpp",0x413);
+  window = (MonoWindow *)mem_alloc(0x58,"winWINDOW","..\\lib\\win.cpp",0x413);
   if (window == 0) {
     return 0;
   }
@@ -777,7 +776,7 @@ void mono_window_close(MonoWindow *window)
   mono_window_free(window);
   if (window == g_print_window) {
     g_print_window = 0;
-    sprite_free(g_mono_stdio_buf,"..\\lib\\win.cpp",0x460);
+    mem_free(g_mono_stdio_buf,"..\\lib\\win.cpp",0x460);
     g_mono_stdio_buf = 0;
   }
   mono_redraw_all();
@@ -795,7 +794,7 @@ void mono_window_free(MonoWindow *window)
   lists_free(window->fields,0);
   window->fields = 0;
   g_mono_screen->windows = (MonoNode *)lists_remove(g_mono_screen->windows,window);
-  sprite_free(window,"..\\lib\\win.cpp",0x476);
+  mem_free(window,"..\\lib\\win.cpp",0x476);
 }
 
 /** @brief (not yet identified)
@@ -1091,17 +1090,17 @@ void mono_window_store_values(MonoWindow *window)
       continue;
     switch ((unsigned)field->type) {
     case 7:
-      runtime_b5935(field->value, "%x", field->data);
+      crt_sscanf(field->value, "%x", field->data);
       break;
     case 3:
     case 4:
-      *(int *)field->data = runtime_b55b8(field->value);
+      *(int *)field->data = crt_atoi(field->value);
       break;
     case 0:
-      *field->data = runtime_b55b8(field->value);
+      *field->data = crt_atoi(field->value);
       break;
     case 5:
-      *(float *)field->data = (float)runtime_b6fa1(field->value);
+      *(float *)field->data = (float)crt_atof(field->value);
       break;
     case 8:
       strcpy((char *)field->data, field->value);
@@ -1141,7 +1140,7 @@ void mono_window_read_values(MonoWindow *window)
         break;
       case 7:
         if (field->data != 0) {
-          runtime_b0b03(field->value,field->format,*(int *)field->data);
+          crt_sprintf(field->value,field->format,*(int *)field->data);
         }
         else {
           strcpy(field->value,"NULL");
@@ -1149,7 +1148,7 @@ void mono_window_read_values(MonoWindow *window)
         break;
       case 8:
         if (field->data != 0) {
-          runtime_b0b03(field->value,"%s",field->data);
+          crt_sprintf(field->value,"%s",field->data);
         }
         break;
       case 0xa:
@@ -1164,20 +1163,20 @@ void mono_window_read_values(MonoWindow *window)
         }
         break;
       case 2:
-        runtime_b0b03(field->value,field->format,*(short *)field->data);
+        crt_sprintf(field->value,field->format,*(short *)field->data);
         break;
       case 3:
       case 4:
       case 5:
       case 9:
       case 0xb:
-        runtime_b0b03(field->value,field->format,*(int *)field->data);
+        crt_sprintf(field->value,field->format,*(int *)field->data);
         break;
       case 6:
-        runtime_b0b03(field->value,field->format,*(double *)field->data);
+        crt_sprintf(field->value,field->format,*(double *)field->data);
         break;
       case 0:
-        runtime_b0b03(field->value,field->format,*field->data);
+        crt_sprintf(field->value,field->format,*field->data);
         break;
       default:
         break;
@@ -1467,7 +1466,7 @@ MonoField *mono_field_alloc(int x,int y,int width,char *label)
 {
   MonoField *field;
 
-  field = (MonoField *)_ncalloc(0x54,"FIELD","..\\lib\\win.cpp",0x7c5);
+  field = (MonoField *)mem_alloc(0x54,"FIELD","..\\lib\\win.cpp",0x7c5);
   if (field == 0) {
     return 0;
   }
@@ -1501,7 +1500,7 @@ MonoField *mono_field_alloc(int x,int y,int width,char *label)
  *  @note [asm] DOS VA 0x2e55b, 40 bytes. */
 void mono_field_free(void *field)
 {
-  sprite_free(field,"..\\lib\\win.cpp",0x7f5);
+  mem_free(field,"..\\lib\\win.cpp",0x7f5);
 }
 
 /** @brief Draws one field of a window, cut off at the window's edges.
@@ -1788,7 +1787,7 @@ MonoMenu *mono_menu_add(char *label,void *action,MonoMenu *parent)
   if (g_mono_screen == 0) {
     return 0;
   }
-  menu = (MonoMenu *)_ncalloc(0x20,"MENU","..\\lib\\win.cpp",0x95c);
+  menu = (MonoMenu *)mem_alloc(0x20,"MENU","..\\lib\\win.cpp",0x95c);
   if (menu == 0) {
     mono_print("%s\n","Could not allocate menu item.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\lib\\win.cpp",0x95f);
@@ -1838,7 +1837,7 @@ void mono_menu_free(int param_1)
     lists_free(*(Menu **)(param_1 + 0x1c),mono_menu_free);
   }
   *(undefined4 *)(param_1 + 0x1c) = 0;
-  sprite_free(param_1,"..\\lib\\win.cpp",0x98e);
+  mem_free(param_1,"..\\lib\\win.cpp",0x98e);
   return;
 }
 
@@ -2456,17 +2455,17 @@ void dbgmenu_file_view_file(void)
   if (g_mono_print_window != 0) {
     local_14 = (signed char)mono_prompt("File name to read","SAVE0001.TXT","SAVE0001.TXT",0xc);
     if (!!(local_14)) {
-      local_18 = runtime_b0d1e("SAVE0001.TXT","rt");
+      local_18 = crt_fopen("SAVE0001.TXT","rt");
       if (local_18 == 0) {
         mono_message("Could not open file!");
       }
       else {
         do {
-          if (runtime_b1794(local_68,0x50,local_18) != 0) {
+          if (crt_fgets(local_68,0x50,local_18) != 0) {
             mono_print("%s",local_68);
           }
         } while ((*(unsigned *)(local_18 + 0xc) & 0x10) == 0);
-        runtime_b0f7e(local_18);
+        crt_fclose(local_18);
       }
     }
   }
@@ -2492,31 +2491,31 @@ void dbgmenu_file_save_to_file(void)
       window = (MonoWindow *)node->data;
     }
     if (window->active != 0) {
-      file = runtime_b0d1e("SAVE0001.TXT","w+t");
+      file = crt_fopen("SAVE0001.TXT","w+t");
       if (file == 0) {
         mono_message("Could not open file!");
         return;
       }
-      runtime_b1af5(file,"\xda\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xbf\n");
-      runtime_b1af5(file,"\xb3 SAVED WINDOW [%12s]              \xb3\n",window->title);
-      runtime_b1af5(file,"\xc0\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xd9\xb1\n");
-      runtime_b1af5(file,"  \xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\n\n");
+      crt_fprintf(file,"\xda\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xbf\n");
+      crt_fprintf(file,"\xb3 SAVED WINDOW [%12s]              \xb3\n",window->title);
+      crt_fprintf(file,"\xc0\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xd9\xb1\n");
+      crt_fprintf(file,"  \xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\xb1\n\n");
       if (window->kind == 0) {
         for (node = window->fields; node != 0; node = node->next) {
           field = (MonoField *)node->data;
-          runtime_b1af5(file,"%s %s\n",field->label,field->value);
+          crt_fprintf(file,"%s %s\n",field->label,field->value);
         }
       }
       else if (window->kind == 2) {
         for (row = 0; row < 0x19; row++) {
           for (column = 0; column < 0x50; column++) {
             cell = (char *)(g_mono_stdio_buf + (column * 2 + row * 0xa0));
-            runtime_b1af5(file,"%c",*(signed char *)cell);
+            crt_fprintf(file,"%c",*(signed char *)cell);
           }
-          runtime_b1af5(file,"\n");
+          crt_fprintf(file,"\n");
         }
       }
-      runtime_b0f7e(file);
+      crt_fclose(file);
     }
   }
 }
@@ -2563,7 +2562,7 @@ void dbgmenu_tools_memory_find_name(void)
   char name[24];
 
   if (mono_prompt("Allocation name to find?",0,name,0x17) != 0) {
-    util_278a4(name);
+    util_heap_check_stub(name);
   }
 }
 
@@ -2574,7 +2573,7 @@ void dbgmenu_tools_memory_find_min(void)
   char size[24];
 
   if (mono_prompt("Allocation sizes less than...",0,size,0x17) != 0) {
-    util_278a4(runtime_b55b8(size));
+    util_heap_check_stub(crt_atoi(size));
   }
 }
 
@@ -2585,7 +2584,7 @@ void dbgmenu_tools_memory_find_max(void)
   char size[24];
 
   if (mono_prompt("Allocation sizes greater than...",0,size,0x17) != 0) {
-    util_278a4(runtime_b55b8(size));
+    util_heap_check_stub(crt_atoi(size));
   }
 }
 
@@ -2596,7 +2595,7 @@ void debug_save_alert_level(void)
   int local_14;
   
   if (mono_prompt("Which level?",0,local_1c,7) != 0) {
-    local_14 = runtime_b55b8(local_1c);
+    local_14 = crt_atoi(local_1c);
     if ((local_14 < 0) || (4 < local_14)) {
       mono_message("Only levels 0-4 are supported");
     }
@@ -2615,7 +2614,7 @@ void debug_load_object(void)
   int *local_14;
   
   if (mono_prompt("Object file?",0,local_2c,0x17) != 0) {
-    local_14 = object_load(runtime_b55b8(local_2c));
+    local_14 = object_load(crt_atoi(local_2c));
   }
   mono_window_from_template((MonoTemplate *)&PTR_s_OBJECT_STRUCT_00103b4c,(char *)local_14);
   return;
@@ -2628,7 +2627,7 @@ void debug_load_world(void)
   char number[24];
 
   if (mono_prompt("Which world?",0,number,0x17) != 0) {
-    load_world(runtime_b55b8(number),0);
+    load_world(crt_atoi(number),0);
   }
 }
 
@@ -2638,14 +2637,14 @@ void debug_load_screen(void)
   char local_28 [24];
   
   if (mono_prompt("Which screen?",0,local_28,0x17) != 0) {
-    load_screen(runtime_b55b8(local_28),0);
+    load_screen(crt_atoi(local_28),0);
   }
   return;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Does nothing (an empty inline function).
  *  @note DOS VA 0x306f0, 17 bytes. */
-void win_306f0(void)
+void win_nop(void)
 
 {
   return;
@@ -2660,13 +2659,13 @@ char mono_debug_enabled(void)
   if (g_mono_enabled == 0) {
     return 0;
   }
-  runtime_b6ff1(0x3b4,0xf);
-  old = runtime_b6ffb(0x3b5);
-  runtime_b6ff1(0x3b5,0x2a);
-  if (runtime_b6ffb(0x3b5) == 0x2a) {
+  crt_outp(0x3b4,0xf);
+  old = crt_inp(0x3b5);
+  crt_outp(0x3b5,0x2a);
+  if (crt_inp(0x3b5) == 0x2a) {
     return 1;
   }
-  runtime_b6ff1(0x3b5,old);
+  crt_outp(0x3b5,old);
   return 0;
 }
 
@@ -2697,7 +2696,7 @@ void dbgmenu_objects_display_object_name(void)
   else {
     return;
   }
-  runtime_b5935(number,"%x",&id);
+  crt_sscanf(number,"%x",&id);
   object = (void *)object_find(id);
   if (object != 0) {
     mono_print("[OBJECT %lx -- %s ] \n");
@@ -2721,7 +2720,7 @@ void mono_show_frame_rate(int ticks)
   if (ticks != 0) {
     ticks = 0x123 / ticks;
   }
-  runtime_b0b03(g_mono_counter_text,"%4d",ticks);
+  crt_sprintf(g_mono_counter_text,"%4d",ticks);
   g_mono_counter_cell = (char *)0xb0000;
   *g_mono_counter_cell = g_mono_counter_text[0];
   g_mono_counter_cell = (char *)0xb0002;
@@ -2774,12 +2773,12 @@ void dbgmenu_combat_target_table(void)
   }
   else {
     if (mono_prompt("Which result order (1-12)?",0,local_1c,4) != 0) {
-      local_14 = runtime_b55b8(local_1c);
+      local_14 = crt_atoi(local_1c);
       if ((local_14 < 1) || (0xc < local_14)) {
         mono_message("ERROR: Order must be between 1 & 12");
       }
       else {
-        ai_770b2(*(undefined4 *)&g_Combat_211380->field_0x4,local_14);
+        ai_run_battle_script(*(undefined4 *)&g_Combat_211380->field_0x4,local_14);
       }
     }
   }
@@ -2812,7 +2811,7 @@ void dbgmenu_combat_target_stun(void)
     }
     else if (*(int *)(*(int *)(*(int *)&g_Combat_211380->field_0x4 + 0xcc) + 0x44) == 0) {
       mono_message("ERROR: Seems that Steve Tsai has not updated PHASER.MAP!");
-      runtime_b0b03(local_64,"NOTE: Object id %d\n", **(undefined4 **)(*(int *)&g_Combat_211380->field_0x4 + 0xcc));
+      crt_sprintf(local_64,"NOTE: Object id %d\n", **(undefined4 **)(*(int *)&g_Combat_211380->field_0x4 + 0xcc));
       mono_message(local_64);
     }
     else {
@@ -2822,7 +2821,7 @@ void dbgmenu_combat_target_stun(void)
       local_1c = 0;
       local_18 = 0xffffffff;
       local_14 = 0xffffffff;
-      ai_7703a(local_28);
+      ai_run_damaged_script(local_28);
     }
   }
   return;
@@ -2854,7 +2853,7 @@ void dbgmenu_combat_target_kill(void)
     }
     else if (*(int *)(*(int *)(*(int *)&g_Combat_211380->field_0x4 + 0xcc) + 0x44) == 0) {
       mono_message("ERROR: Seems that Steve Tsai has not updated PHASER.MAP!");
-      runtime_b0b03(local_64,"NOTE: Object id %d\n", **(undefined4 **)(*(int *)&g_Combat_211380->field_0x4 + 0xcc));
+      crt_sprintf(local_64,"NOTE: Object id %d\n", **(undefined4 **)(*(int *)&g_Combat_211380->field_0x4 + 0xcc));
       mono_message(local_64);
     }
     else {
@@ -2864,7 +2863,7 @@ void dbgmenu_combat_target_kill(void)
       local_1c = 0;
       local_18 = 0xffffffff;
       local_14 = 0xffffffff;
-      ai_76fb9(local_28);
+      ai_run_destroyed_script(local_28);
     }
   }
   return;
@@ -2887,12 +2886,12 @@ void dbgmenu_combat_enterprise_table(void)
   }
   else {
     if (mono_prompt("Which result order (1-12)?",0,local_1c,4) != 0) {
-      local_14 = runtime_b55b8(local_1c);
+      local_14 = crt_atoi(local_1c);
       if ((local_14 < 1) || (0xc < local_14)) {
         mono_message("ERROR: Order must be between 1 & 12");
       }
       else {
-        ai_770b2(*(undefined4 *)&g_Combat_211380->field_0xc,runtime_b55b8(local_1c));
+        ai_run_battle_script(*(undefined4 *)&g_Combat_211380->field_0xc,crt_atoi(local_1c));
       }
     }
   }
@@ -2925,7 +2924,7 @@ void dbgmenu_combat_enterprise_stun(void)
     }
     else if (*(int *)(*(int *)(*(int *)&g_Combat_211380->field_0xc + 0xcc) + 0x44) == 0) {
       mono_message("ERROR: Seems that Steve Tsai has not updated PHASER.MAP!");
-      runtime_b0b03(local_64,"NOTE: Object id %d\n", **(undefined4 **)(*(int *)&g_Combat_211380->field_0x4 + 0xcc));
+      crt_sprintf(local_64,"NOTE: Object id %d\n", **(undefined4 **)(*(int *)&g_Combat_211380->field_0x4 + 0xcc));
       mono_message(local_64);
     }
     else {
@@ -2935,7 +2934,7 @@ void dbgmenu_combat_enterprise_stun(void)
       local_1c = 0;
       local_18 = 0xffffffff;
       local_14 = 0xffffffff;
-      ai_7703a(local_28);
+      ai_run_damaged_script(local_28);
     }
   }
   return;

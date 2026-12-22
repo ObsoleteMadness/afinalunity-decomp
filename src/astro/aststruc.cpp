@@ -9,7 +9,7 @@
 #include "types.h"
 #include "classes.h"
 
-void  sprite_free(void *p, const char *file, int line);   /**< 0x27714 */
+void  mem_free(void *p, const char *file, int line);   /**< 0x27714 */
 short *point16_init(short *p);                            /**< 0x42e6c: zeroes a two-short point, returns it */
 
 /** @brief A two-short point; astro uses it for map coordinates (get x / get y are 0x42e30 / 0x42e10). */
@@ -24,7 +24,7 @@ Point16 g_aststruc_point;
 int *aststruc_free_buffer(int *s, int /*delete_flag*/)
 {
     if (*s != 0)
-        sprite_free((void *)*s, "..\\astro\\aststruc.cpp", 0x177);
+        mem_free((void *)*s, "..\\astro\\aststruc.cpp", 0x177);
     return s;
 }
 

@@ -9,7 +9,7 @@
 struct RegionPoint { short x, y, unknown_04; };
 struct RegionShape {
     byte unknown_00;
-    char visited;                  /**< +0x01 depth of the path search that is in it, 0 for none (awaycurs_3e793) */
+    char visited;                  /**< +0x01 depth of the path search that is in it, 0 for none (awaycurs_search_regions) */
     byte unknown_02;
     signed char count;             /**< +0x03 */
     RegionPoint points[1];         /**< +0x04 */

@@ -99,7 +99,7 @@ void mouse_poll(MousePollState *state)
     }
   }
 
-  state->hover_flag = awayteam_3575c();
+  state->hover_flag = mouse_is_visible();
   if ((total_presses != 0) || (state->buttons != 0)) {
     state->active = 1;
     if (state->dbl_armed) {

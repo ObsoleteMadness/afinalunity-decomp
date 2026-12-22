@@ -3,8 +3,8 @@
  *  @note [asm] DOS STTNG.OVL 0x63278..0x63929.
  */
 
-#define NOPROTO_viewscr_638a8
-#define NOPROTO_viewscr_638c7
+#define NOPROTO_viewscr_reset_range
+#define NOPROTO_viewscr_refresh
 #define NOPROTO_viewscr_pick_sprite
 
 #include "platform.h"
@@ -27,13 +27,13 @@
 /** Script argument (0xffffffff = none) handed to the viewscreen/flight movie code. [inf] Was Ghidra DAT_00167f8c (DOS 0x167f8c). */
 #define g_viewscr_trigger_arg (DAT_00167f8c)
 
-/** Record passed to viewscr_638dd. [inf] Was Ghidra DAT_00210980 (DOS 0x210980). */
+/** Record passed to viewscr_range_init. [inf] Was Ghidra DAT_00210980 (DOS 0x210980). */
 #define g_viewscr_record (DAT_00210980)
 
-extern "C" int runtime_b0b03(char *dst, const char *fmt, ...);
+extern "C" int crt_sprintf(char *dst, const char *fmt, ...);
 
-void viewscr_638a8(void);
-void viewscr_638c7(void);
+void viewscr_reset_range(void);
+void viewscr_refresh(void);
 char *viewscr_pick_sprite(undefined4 obj_id);
 
 struct BubbleBounds {
@@ -66,7 +66,7 @@ undefined4 bridge_viewscreen_session(int is_scripted, undefined4 target_id)
   uint8_t saved_palette[768];
   memcpy(saved_palette, &g_palette, 0x300);
   cpputils_show_picture("viewscr.rm", 0x23);
-  awayteam_update_span_bounds(0, 0, g_screen_w_int - 1, g_screen_h_int - 1);
+  screen_mark_dirty(0, 0, g_screen_w_int - 1, g_screen_h_int - 1);
   BubbleBounds saved_bubble;
   Sprite *scan_sprite = new("..\\bridge\\viewscr.cpp", 0x59) Sprite((void *)"viewscan.spr", 0);
   newwins_sprite_show(scan_sprite);
@@ -77,7 +77,7 @@ undefined4 bridge_viewscreen_session(int is_scripted, undefined4 target_id)
   g_speech_bubble_pos.x = 0x140;
   g_speech_bubble_pos.y = 0x1b8;
   if (is_scripted != 0) {
-    viewscr_635fb(target_id);
+    viewscr_run_transmission(target_id);
   } else {
     viewscr_hail(target_id);
   }
@@ -126,7 +126,7 @@ char *viewscr_pick_sprite(undefined4 obj_id)
 
 /** @brief Run a scripted incoming viewscreen transmission using the pending trigger parameters.
  *  @note [asm] DOS VA 0x635fb, 305 bytes. */
-void viewscr_635fb(undefined4 unused_target)
+void viewscr_run_transmission(undefined4 unused_target)
 {
   char cmd_buf[52];
   Sprite *contact_sprite;
@@ -136,10 +136,10 @@ void viewscr_635fb(undefined4 unused_target)
   adminmnu_set_layer(contact_sprite, 1000);
   newwins_talk_set_stand_in(contact_sprite, g_viewscr_trigger.object_id);
   newwins_run_window_events(&g_main_window, 0);
-  runtime_b0b03(cmd_buf, "@%d,%d,%d", 0x5f, (int)g_viewscr_trigger.script_arg0, (int)g_viewscr_trigger.script_arg1);
+  crt_sprintf(cmd_buf, "@%d,%d,%d", 0x5f, (int)g_viewscr_trigger.script_arg0, (int)g_viewscr_trigger.script_arg1);
   g_viewscr_trigger.script_arg0 = -1;
   g_viewscr_trigger.action = 0xff;
-  talk_string(0x5f, (Object *)object_find(g_viewscr_trigger.object_id), 0, cmd_buf, 0xffffffff, 0xffffffff, 0xffffffff);
+  talk_dispatch_line(0x5f, (Object *)object_find(g_viewscr_trigger.object_id), 0, cmd_buf, 0xffffffff, 0xffffffff, 0xffffffff);
   delete contact_sprite;
 }
 
@@ -150,7 +150,7 @@ void viewscr_hail(undefined4 target_id)
   Object *contact = (Object *)object_find(target_id);
 
   if (contact == 0) {
-    speeches_talk_string_wrapper((undefined4)"We've lost their signal, sir", 0x60, 0x189, 4);
+    speeches_say_line((undefined4)"We've lost their signal, sir", 0x60, 0x189, 4);
   } else {
     Sprite *contact_sprite = new("..\\bridge\\viewscr.cpp", 0xc9) Sprite(viewscr_pick_sprite((undefined4)contact->id), 0);
     sprite_set_animation(contact_sprite, 0);
@@ -158,7 +158,7 @@ void viewscr_hail(undefined4 target_id)
     newwins_talk_set_stand_in(contact_sprite, contact->id);
     newwins_run_window_events(&g_main_window, 0);
     g_vmstate->world = 0x5f;
-    talk_string(0x5f, contact, 0, contact->talk, contact->field22_0x38,
+    talk_dispatch_line(0x5f, contact, 0, contact->talk, contact->field22_0x38,
                 *(short *)((char *)&contact->field22_0x38 + 4), contact->field21_0x34);
     delete contact_sprite;
   }
@@ -166,21 +166,21 @@ void viewscr_hail(undefined4 target_id)
 
 /** @brief Initialize the global viewscreen range state with default limits.
  *  @note [asm] DOS VA 0x638a8, 31 bytes. */
-void viewscr_638a8(void)
+void viewscr_reset_range(void)
 {
-  viewscr_638dd(&g_viewscr_record);
+  viewscr_range_init(&g_viewscr_record);
 }
 
 /** @brief Refresh the astrogation viewscreen state.
  *  @note [asm] DOS VA 0x638c7, 22 bytes. */
-void viewscr_638c7(void)
+void viewscr_refresh(void)
 {
-  astro_4fe29();
+  astro_journey_tick();
 }
 
 /** @brief Populate a viewscreen range configuration block with default distances and active flag.
  *  @note [asm] DOS VA 0x638dd, 76 bytes. */
-undefined4 *viewscr_638dd(undefined4 *range_cfg)
+undefined4 *viewscr_range_init(undefined4 *range_cfg)
 {
   range_cfg[0] = 200000000;
   range_cfg[1] = 2000000000;

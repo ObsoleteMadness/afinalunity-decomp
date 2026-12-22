@@ -198,9 +198,9 @@ ENDM
                 EXTRN   DAT_00211818:BYTE
                 EXTRN   DAT_00211824:BYTE
                 EXTRN   DAT_00211830:BYTE
-                EXTRN   FUN_000c33a1:NEAR
-                EXTRN   FUN_000c5251:NEAR
-                EXTRN   FUN_000c6b17:NEAR
+                EXTRN   crt_fmemcpy:NEAR
+                EXTRN   sosDIGIUnLoadTimer:NEAR
+                EXTRN   crt_fstrcpy:NEAR
                 EXTRN   _sosDIGIInitForWindows:NEAR
                 EXTRN   _sosDIGIUnInitForWindows:NEAR
                 EXTRN   _sosDRVAllocVDSStruct:NEAR
@@ -227,13 +227,13 @@ ENDM
                 EXTRN   sosDIGILoadDriver:NEAR
                 EXTRN   sosDIGILoadTimer:NEAR
                 EXTRN   sosDIGIUnLoadDriver:NEAR
-                EXTRN   sos_c4cf7:NEAR
-                EXTRN   sos_c4d34:NEAR
+                EXTRN   _sosLockLinearRegion:NEAR
+                EXTRN   _sosUnLockLinearRegion:NEAR
 
 DGROUP          GROUP   _DATA
 _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 ASSUME  CS:_TEXT, DS:DGROUP, SS:DGROUP
-                PUBLIC  FUN_000b5a1c
+                PUBLIC  sosDIGIInit_Start
                 PUBLIC  sosDIGILockMemory
                 PUBLIC  sosDIGIUnLockMemory
                 PUBLIC  sosDIGIInitSystem
@@ -243,17 +243,17 @@ _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 PUBLIC  sosDIGIAllocateBuffer
                 PUBLIC  sosAllocVDSPage
                 PUBLIC  sosFreeVDSPage
-                PUBLIC  FUN_000b6b7d
-                PUBLIC  FUN_000b6b8e
+                PUBLIC  sosDIGIInit_End
+                PUBLIC  sosDIGICaps_Start
                 PUBLIC  sosDIGIGetDeviceCaps
-                PUBLIC  FUN_000b6c4d
-                PUBLIC  FUN_000b6c5e
+                PUBLIC  sosDIGICaps_End
+                PUBLIC  sosDIGIDone_Start
                 PUBLIC  sosDIGISampleDone
                 PUBLIC  sosDIGISampleFilling
-                PUBLIC  FUN_000b6d3f
+                PUBLIC  sosDIGIDone_End
 
-;; FUN_000b5a1c  (DOS VA 0xb5a1c, 17 bytes)
-FUN_000b5a1c:   push    ebx
+;; sosDIGIInit_Start  (DOS VA 0xb5a1c, 17 bytes)
+sosDIGIInit_Start:   push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -280,28 +280,28 @@ sosDIGILockMemory:   push    ebx
                 push    eax
                 call    _sosDRVLockMemory
                 add     esp, 8
-                mov     eax, offset FUN_000b6b8e
-                mov     edx, offset FUN_000b6c4d
+                mov     eax, offset sosDIGICaps_Start
+                mov     edx, offset sosDIGICaps_End
                 sub     edx, eax
                 push    edx
-                mov     eax, offset FUN_000b6b8e
+                mov     eax, offset sosDIGICaps_Start
                 push    eax
                 call    _sosDRVLockMemory
                 add     esp, 8
-                mov     eax, offset FUN_000b6c5e
-                mov     edx, offset FUN_000b6d3f
+                mov     eax, offset sosDIGIDone_Start
+                mov     edx, offset sosDIGIDone_End
                 sub     edx, eax
                 mov     eax, edx
                 push    eax
-                mov     eax, offset FUN_000b6c5e
+                mov     eax, offset sosDIGIDone_Start
                 push    eax
                 call    _sosDRVLockMemory
                 add     esp, 8
-                mov     eax, offset FUN_000b5a1c
-                mov     edx, offset FUN_000b6b7d
+                mov     eax, offset sosDIGIInit_Start
+                mov     edx, offset sosDIGIInit_End
                 sub     edx, eax
                 push    edx
-                mov     eax, offset FUN_000b5a1c
+                mov     eax, offset sosDIGIInit_Start
                 push    eax
                 call    _sosDRVLockMemory
                 add     esp, 8
@@ -415,28 +415,28 @@ sosDIGIUnLockMemory:   push    ebx
                 push    eax
                 call    _sosDRVUnLockMemory
                 add     esp, 8
-                mov     eax, offset FUN_000b6b8e
-                mov     edx, offset FUN_000b6c4d
+                mov     eax, offset sosDIGICaps_Start
+                mov     edx, offset sosDIGICaps_End
                 sub     edx, eax
                 push    edx
-                mov     eax, offset FUN_000b6b8e
+                mov     eax, offset sosDIGICaps_Start
                 push    eax
                 call    _sosDRVUnLockMemory
                 add     esp, 8
-                mov     eax, offset FUN_000b6c5e
-                mov     edx, offset FUN_000b6d3f
+                mov     eax, offset sosDIGIDone_Start
+                mov     edx, offset sosDIGIDone_End
                 sub     edx, eax
                 mov     eax, edx
                 push    eax
-                mov     eax, offset FUN_000b6c5e
+                mov     eax, offset sosDIGIDone_Start
                 push    eax
                 call    _sosDRVUnLockMemory
                 add     esp, 8
-                mov     eax, offset FUN_000b5a1c
-                mov     edx, offset FUN_000b6b7d
+                mov     eax, offset sosDIGIInit_Start
+                mov     edx, offset sosDIGIInit_End
                 sub     edx, eax
                 push    edx
-                mov     eax, offset FUN_000b5a1c
+                mov     eax, offset sosDIGIInit_Start
                 push    eax
                 call    _sosDRVUnLockMemory
                 add     esp, 8
@@ -558,7 +558,7 @@ Lb5db3:         xor     eax, eax
                 and     eax, 0ffffh
                 push    eax
                 push    edx
-                call    FUN_000c6b17
+                call    crt_fstrcpy
                 add     esp, 10h
                 jmp     short Lb5ddc
 Lb5dd5:         mov     byte ptr [DAT_00187492], 0
@@ -783,7 +783,7 @@ Lb60d0:         push    dword ptr [ebp-4]
                 mov     ax, word ptr [ebp-5ch]
                 push    eax
                 push    dword ptr [ebp-60h]
-                call    sos_c4cf7
+                call    _sosLockLinearRegion
                 add     esp, 0ch
                 db      6bh,55h,0d4h,6   ; imul edx, dword ptr [ebp - 0x2c], 6
                 mov     eax, dword ptr [ebp-5ch]
@@ -1232,7 +1232,7 @@ Lb6739:         db      6bh,55h,14h,6   ; imul edx, dword ptr [ebp + 0x14], 6
                 mov     ax, word ptr [ebp-8]
                 push    eax
                 push    dword ptr [ebp-0ch]
-                call    sos_c4d34
+                call    _sosUnLockLinearRegion
                 add     esp, 0ch
                 call    _sosDRVIsWindowsActive
                 and     eax, 0ffh
@@ -1308,7 +1308,7 @@ Lb67d8:         db      6bh,55h,14h,6   ; imul edx, dword ptr [ebp + 0x14], 6
                 call    sosDIGIUnLoadDriver
                 add     esp, 4
                 push    dword ptr [ebp+14h]
-                call    FUN_000c5251
+                call    sosDIGIUnLoadTimer
                 add     esp, 4
 Lb6873:         db      6bh,45h,14h,6   ; imul eax, dword ptr [ebp + 0x14], 6
                 mov     word ptr [eax+DAT_00186980], 0
@@ -1470,7 +1470,7 @@ Lb6a56:         xor     edx, edx
                 and     eax, 0ffffh
                 push    eax
                 push    edx
-                call    FUN_000c33a1
+                call    crt_fmemcpy
                 add     esp, 14h
                 push    dword ptr [ebp-4]
                 push    dword ptr [ebp-0ch]
@@ -1536,7 +1536,7 @@ sosFreeVDSPage: push    ebx
                 mov     dx, word ptr [ebp-0ch]
                 push    edx
                 push    dword ptr [ebp-10h]
-                call    FUN_000c33a1
+                call    crt_fmemcpy
                 add     esp, 14h
                 push    dword ptr [ebp-8]
                 call    _sosDRVVDSFreeBuffer
@@ -1552,8 +1552,8 @@ sosFreeVDSPage: push    ebx
                 pop     ebx
                 ret
 
-;; FUN_000b6b7d  (DOS VA 0xb6b7d, 17 bytes)
-FUN_000b6b7d:   push    ebx
+;; sosDIGIInit_End  (DOS VA 0xb6b7d, 17 bytes)
+sosDIGIInit_End:   push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -1565,8 +1565,8 @@ FUN_000b6b7d:   push    ebx
                 pop     ebx
                 ret
 
-;; FUN_000b6b8e  (DOS VA 0xb6b8e, 17 bytes)
-FUN_000b6b8e:   push    ebx
+;; sosDIGICaps_Start  (DOS VA 0xb6b8e, 17 bytes)
+sosDIGICaps_Start:   push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -1633,8 +1633,8 @@ Lb6c43:         mov     eax, dword ptr [ebp-4]
                 pop     ebx
                 ret
 
-;; FUN_000b6c4d  (DOS VA 0xb6c4d, 17 bytes)
-FUN_000b6c4d:   push    ebx
+;; sosDIGICaps_End  (DOS VA 0xb6c4d, 17 bytes)
+sosDIGICaps_End:   push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -1646,8 +1646,8 @@ FUN_000b6c4d:   push    ebx
                 pop     ebx
                 ret
 
-;; FUN_000b6c5e  (DOS VA 0xb6c5e, 17 bytes)
-FUN_000b6c5e:   push    ebx
+;; sosDIGIDone_Start  (DOS VA 0xb6c5e, 17 bytes)
+sosDIGIDone_Start:   push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -1727,8 +1727,8 @@ Lb6d35:         mov     eax, dword ptr [ebp-4]
                 pop     ebx
                 ret
 
-;; FUN_000b6d3f  (DOS VA 0xb6d3f, 17 bytes)
-FUN_000b6d3f:   push    ebx
+;; sosDIGIDone_End  (DOS VA 0xb6d3f, 17 bytes)
+sosDIGIDone_End:   push    ebx
                 push    esi
                 push    edi
                 push    ebp

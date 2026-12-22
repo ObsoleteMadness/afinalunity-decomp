@@ -1,26 +1,26 @@
 /** @file anim.cpp */
 
-#define NOPROTO_anim_796c8
-#define NOPROTO_anim_796e9
-#define NOPROTO_anim_798b1
-#define NOPROTO_anim_785e7
-#define NOPROTO_anim_7865d
-#define NOPROTO_anim_78e8c
-#define NOPROTO_anim_79164
-#define NOPROTO_anim_79251
-#define NOPROTO_anim_792a0
-#define NOPROTO_anim_79303
-#define NOPROTO_anim_794a0
-#define NOPROTO_anim_794f3
-#define NOPROTO_anim_7970f
-#define NOPROTO_anim_797b8
-#define NOPROTO_anim_798ce
-#define NOPROTO_anim_799fe
-#define NOPROTO_anim_79a9b
-#define NOPROTO_anim_79b53
-#define NOPROTO_anim_79bf4
-#define NOPROTO_anim_hail_type_had
-#define NOPROTO_anim_79fb9
+#define NOPROTO_anim_fire_phasers
+#define NOPROTO_anim_fire_torpedo
+#define NOPROTO_anim_next_camera
+#define NOPROTO_anim_tactical_ai_enable
+#define NOPROTO_anim_tactical_ai_disable
+#define NOPROTO_anim_register_callbacks
+#define NOPROTO_anim_sliders_full
+#define NOPROTO_anim_sliders_zero
+#define NOPROTO_anim_toggle_shields
+#define NOPROTO_anim_set_shields
+#define NOPROTO_anim_toggle_weapons
+#define NOPROTO_anim_set_weapons
+#define NOPROTO_anim_fire_all
+#define NOPROTO_anim_speed_button
+#define NOPROTO_anim_engage_menu_item
+#define NOPROTO_anim_menu_scroll_up
+#define NOPROTO_anim_menu_scroll_down
+#define NOPROTO_anim_menu_row_clicked
+#define NOPROTO_anim_toggle_full_view
+#define NOPROTO_anim_hail_target
+#define NOPROTO_anim_alert_box_clicked
 
 #include "platform.h"
 #include "types.h"
@@ -37,7 +37,7 @@
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra DAT_001896a4 (DOS 0x1896a4). */
 #define g_space_env_ptr (DAT_001896a4)
 
-/** Engineering environment record (freed by mech_engineering_destroyed); +0xac is a toggled byte flag here. [asm] Was Ghidra DAT_001896a0 (DOS 0x1896a0). */
+/** Engineering environment record (freed by mech_engineering_destroy); +0xac is a toggled byte flag here. [asm] Was Ghidra DAT_001896a0 (DOS 0x1896a0). */
 #define g_engineering_env (DAT_001896a0)
 
 /** Current ship object compared against in the damage_* routines. [asm] Was Ghidra DAT_001896a8 (DOS 0x1896a8). */
@@ -52,13 +52,13 @@
 /** Current hail request record (who is being hailed and the response state) used by the bridge speech code. [inf] Was Ghidra DAT_00211580 (DOS 0x211580). */
 #define g_hail_info (DAT_00211580)
 
-/** Space animation selector, 0 = none (passed to anim_794f3). [inf] Was Ghidra DAT_00210d60 (DOS 0x210d60). */
+/** Space animation selector, 0 = none (passed to anim_set_weapons). [inf] Was Ghidra DAT_00210d60 (DOS 0x210d60). */
 #define g_space_anim_a (DAT_00210d60)
 
-/** Space animation byte (passed to anim_79303, saved with the combat state). [inf] Was Ghidra DAT_00210d61 (DOS 0x210d61). */
+/** Space animation byte (passed to anim_set_shields, saved with the combat state). [inf] Was Ghidra DAT_00210d61 (DOS 0x210d61). */
 #define g_space_anim_b (DAT_00210d61)
 
-/** Space combat state flags (bit 0 and bit 1 tested in space_80e90). [inf] Was Ghidra DAT_00210df4 (DOS 0x210df4). */
+/** Space combat state flags (bit 0 and bit 1 tested in space_run_combat). [inf] Was Ghidra DAT_00210df4 (DOS 0x210df4). */
 #define g_space_flags (DAT_00210df4)
 
 /** Cleared during space initialisation. [inf] Was Ghidra DAT_00210e08 (DOS 0x210e08). */
@@ -67,7 +67,7 @@
 /** Set to 3 during space initialisation. [inf] Was Ghidra DAT_00210e18 (DOS 0x210e18). */
 #define g_space_init_mode (DAT_00210e18)
 
-/** Block read/written with the save game by space_81ab1/bad_file_load (4 bytes). [inf] Was Ghidra DAT_00210e94 (DOS 0x210e94). */
+/** Block read/written with the save game by space_save_block/bad_file_load (4 bytes). [inf] Was Ghidra DAT_00210e94 (DOS 0x210e94). */
 #define g_space_saved_block (DAT_00210e94)
 
 /** Width of a menu icon; centred as (w >> 1) - 6. [inf] Was Ghidra DAT_0016839c (DOS 0x16839c). */
@@ -100,41 +100,41 @@
 /** Lower clip bound compared against param+4 in button_press/28e39/28f0f. [inf] Was Ghidra DAT_00159554 (DOS 0x159554). */
 #define g_util_clip_limit (DAT_00159554)
 
-/** Constant 0x3abf stored by spcutil_84ec5. [inf] Was Ghidra DAT_001683a4 (DOS 0x1683a4). */
+/** Constant 0x3abf stored by spcutil_setup_screen. [inf] Was Ghidra DAT_001683a4 (DOS 0x1683a4). */
 #define g_space_init_const (DAT_001683a4)
 
-/** Float distance above which anim_7831d takes the far branch. [inf] Was Ghidra DAT_000f8ff4 (DOS 0xf8ff4). */
+/** Float distance above which anim_sudden_impact takes the far branch. [inf] Was Ghidra DAT_000f8ff4 (DOS 0xf8ff4). */
 #define g_anim_distance_threshold (DAT_000f8ff4)
-void anim_796c8(void);
-void anim_796e9(void);
-void anim_798b1(void);
+void anim_fire_phasers(void);
+void anim_fire_torpedo(void);
+void anim_next_camera(void);
 
-int runtime_b0b03(...);
-float runtime_b81ec(...);
-int runtime_b966c(...);
-int runtime_b9744(...);
-void anim_785e7(void);
-void anim_7865d(void);
-void anim_78e8c(void);
-void anim_79164(void);
-void anim_79251(void);
-void anim_792a0(void);
-void anim_79303(char enable);
-void anim_794a0(void);
-void anim_794f3(char enable);
-void anim_7970f(void);
-void anim_797b8(int param_1);
-void anim_798ce(int param_1);
-void anim_799fe(void);
-void anim_79a9b(void);
-void anim_79b53(int param_1);
-void anim_79bf4(undefined4 param_1);
-void anim_hail_type_had(void);
-void anim_79fb9(void);
+int crt_sprintf(...);
+float vec_distance(...);
+int camera_set_scale(...);
+int viewport_set(...);
+void anim_tactical_ai_enable(void);
+void anim_tactical_ai_disable(void);
+void anim_register_callbacks(void);
+void anim_sliders_full(void);
+void anim_sliders_zero(void);
+void anim_toggle_shields(void);
+void anim_set_shields(char enable);
+void anim_toggle_weapons(void);
+void anim_set_weapons(char enable);
+void anim_fire_all(void);
+void anim_speed_button(int param_1);
+void anim_engage_menu_item(int param_1);
+void anim_menu_scroll_up(void);
+void anim_menu_scroll_down(void);
+void anim_menu_row_clicked(int param_1);
+void anim_toggle_full_view(undefined4 param_1);
+void anim_hail_target(void);
+void anim_alert_box_clicked(void);
 
 /** @brief Finds the weakest shield index on a ship (8 shields for player, 2 for enemy).
  *  @note [asm] DOS VA 0x78046, 241 bytes. */
-int anim_78046(int ship_eng)
+int anim_weakest_shield(int ship_eng)
 {
   int section;
   int idx;
@@ -169,7 +169,7 @@ int anim_78046(int ship_eng)
 
 /** @brief Orients an AI ship to present its strongest shield toward its current target.
  *  @note [asm] DOS VA 0x78137, 230 bytes. */
-void anim_78137(int ship)
+void anim_face_strongest_shield(int ship)
 {
   int target;
   float *rot_cmd;
@@ -179,8 +179,8 @@ void anim_78137(int ship)
   rot_cmd = (float *)(ship + 0x160);
   if (target != 0 && *(int *)(target + 0x24) == 0 &&
       (((*(unsigned *)(target + 0x28) & 0x80) != 0) ? 1 : 0) == 0) {
-    shield_diff = anim_7821d(*(undefined4 *)(ship + 0x564));
-    shield_diff ^= texture_8aac1(ship, target + 300);
+    shield_diff = anim_strongest_shield(*(undefined4 *)(ship + 0x564));
+    shield_diff ^= texture_ship_side_of_point(ship, target + 300);
     if ((shield_diff & 1) != 0) {
       rot_cmd[1] = 75.0f;
     } else {
@@ -201,7 +201,7 @@ void anim_78137(int ship)
 
 /** @brief Finds the strongest shield index on a ship (8 shields for player, 2 for enemy).
  *  @note [asm] DOS VA 0x7821d, 256 bytes. */
-int anim_7821d(int ship_eng)
+int anim_strongest_shield(int ship_eng)
 {
   int section;
   int idx;
@@ -239,30 +239,30 @@ int anim_7821d(int ship_eng)
 
 /** @brief Executes the AI "sudden impact" attack maneuver toward a ship's target.
  *  @note [asm] DOS VA 0x7831d, 291 bytes. */
-void anim_7831d(int ship)
+void anim_sudden_impact(int ship)
 {
   float dist;
 
   mono_print("%s performing sudden impact.\n", ship);
-  dist = runtime_b81ec((float *)(ship + 300), (float *)(*(int *)(ship + 0x548) + 300));
+  dist = vec_distance((float *)(ship + 300), (float *)(*(int *)(ship + 0x548) + 300));
   *(float *)(ship + 0x1b8) = *(float *)(*(int *)(ship + 0x548) + 300);
   *(float *)(ship + 0x1bc) = *(float *)(*(int *)(ship + 0x548) + 0x130);
   *(float *)(ship + 0x1c0) = *(float *)(*(int *)(ship + 0x548) + 0x134);
   *(undefined1 *)(ship + 0x1c4) = 1;
   if (dist > (*(float *)&g_anim_distance_threshold)) {
     *(undefined4 *)(ship + 400) = 0x43fa0000;
-    weapons_target_cloaked_no(ship, 1, 0);
+    weapons_fire_torpedo(ship, 1, 0);
   } else {
     *(undefined4 *)(ship + 400) = 0;
     if ((((*(unsigned *)(*(int *)(ship + 0x548) + 0x2b) & 8) == 0) ? 1 : 0) != 0) {
-      weapons_target_cloaked_no(ship, 1, 0);
-      weapons_engaging_auto_defenses(ship);
+      weapons_fire_torpedo(ship, 1, 0);
+      weapons_fire_phasers(ship);
     }
   }
 }
 
 /** Pick a new target for a ship (+0x548): the first combat ship (not the ship, not its target) that is visible, within
- *  18000 and accepted by texture_8ac6f, when the ship has none yet or the candidate is more than 0x28 ahead (+0x44).
+ *  18000 and accepted by texture_ship_is_cloaked, when the ship has none yet or the candidate is more than 0x28 ahead (+0x44).
  *  Ships without flag 4 (+0x28) take none here.  Failing that, with more than one ship, fall back to the last candidate
  *  (type-2 ships) or the player's ship.  Then tell geoload_select_target the target's id.
  *  @note DOS VA 0x78440 [asm]; fx and geoload call it for the player's ship. */
@@ -294,7 +294,7 @@ void anim_select_target(int ship)
           if (((*(int *)(other + 0x2b) & 8) ? 1 : 0) == 0) {
             if ((((*(int *)(ship + 0x28) & 4) == 0) ? 1 : 0) == 0) {
               if (vec_distance((float *)(ship + 0x12c), (float *)(other + 0x12c)) <= 18000.0f) {
-                if (!texture_8ac6f(other)) {
+                if (!texture_ship_is_cloaked(other)) {
                   if (*(char **)(ship + 0x548) == 0 || *(int *)(other + 0x44) - *(int *)(*(char **)(ship + 0x548) + 0x44) > 0x28) {
                     *(char **)(ship + 0x548) = other;
                     break;
@@ -317,7 +317,7 @@ void anim_select_target(int ship)
 
 /** @brief Enables tactical AI mode and hides space/engineering HUD panels when allowed.
  *  @note [asm] DOS VA 0x785e7, 118 bytes. Mac TrekGame.ppc: 0x120c7c. */
-void anim_785e7(void)
+void anim_tactical_ai_enable(void)
 {
   if (!g_flight_flag_d) {
     if (g_Combat_211380 != (Combat *)0) {
@@ -342,7 +342,7 @@ void anim_785e7(void)
 
 /** @brief Disables tactical AI mode and restores space/engineering HUD panels.
  *  @note [asm] DOS VA 0x7865d, 80 bytes. Mac TrekGame.ppc: 0x120d48. */
-void anim_7865d(void)
+void anim_tactical_ai_disable(void)
 {
   if (!g_flight_flag_d) {
     if ((*(int *)&g_space_flags & 4) != 0) {
@@ -358,19 +358,20 @@ void anim_7865d(void)
   }
 }
 
-T3DANIM * anim_error_reading_anim(undefined4 param_1)
+/** @brief Loads and parses an animation (SPRT) file. */
+T3DANIM * anim_load(undefined4 param_1)
 
 {
   T3DANIM *self;
   int local_14;
   
-  self = (T3DANIM *)(_ncalloc(0x88,"3DANIM","..\\space\\anim.cpp",0x31));
+  self = (T3DANIM *)(mem_alloc(0x88,"3DANIM","..\\space\\anim.cpp",0x31));
   if (self == (T3DANIM *)0x0) {
     mono_print("%s\n","Out of memory.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\anim.cpp",0x34);
     sttng_fatal_error(0,"Out of memory.",config_error_exit_code());
   }
-  self->field115_0x7c = (int *)resmgr_2160c(param_1,(SCRIPT *)&local_14);
+  self->field115_0x7c = (int *)resmgr_load(param_1,(SCRIPT *)&local_14);
   if (self->field115_0x7c == (int *)0x0) {
     mono_print("%s\n","ERROR! Reading Anim failed.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\anim.cpp",0x3a);
@@ -380,7 +381,7 @@ T3DANIM * anim_error_reading_anim(undefined4 param_1)
   *(undefined4 *)&self->field_0x10 = 0;
   *(undefined4 *)&self->field_0x8 = 0;
   *(undefined4 *)&self->field_0x4 = 0x1e;
-  if (!(anim_too_many_frames(self))) {
+  if (!(anim_parse_frames(self))) {
     mono_print("%s\n","Parsing Anim failed.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\anim.cpp",0x49);
     sttng_fatal_error(0,"Parsing Anim failed.",config_error_exit_code());
@@ -392,7 +393,7 @@ T3DANIM * anim_error_reading_anim(undefined4 param_1)
 
 /** @brief Parses a loaded SPRT animation buffer into per-frame pointers and dimensions.
  *  @note [asm] DOS VA 0x78830, 347 bytes. */
-undefined1 anim_too_many_frames(T3DANIM *self)
+undefined1 anim_parse_frames(T3DANIM *self)
 {
   uint *cursor;
   uint *reader;
@@ -435,18 +436,18 @@ undefined1 anim_too_many_frames(T3DANIM *self)
   return 1;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Loads a resource (passes straight to resmgr_load).
  *  @note DOS VA 0x7898b, 41 bytes. */
-undefined4 anim_7898b(undefined4 param_1,SCRIPT *param_2)
+undefined4 anim_load_resource(undefined4 param_1,SCRIPT *param_2)
 
 {
   
-  return resmgr_2160c(param_1,param_2);
+  return resmgr_load(param_1,param_2);
 }
 
 /** @brief Validates and frees a 3D animation object and its backing file buffer.
  *  @note [asm] DOS VA 0x789b4, 257 bytes. */
-undefined1 anim_tried_delete_nonexistent(int *anim)
+undefined1 anim_free(int *anim)
 {
   if (anim == (int *)0 || *anim != 0x53505254) {
     mono_print("%s\n", "Tried to delete a nonexistent Anim!\n");
@@ -463,14 +464,14 @@ undefined1 anim_tried_delete_nonexistent(int *anim)
   }
   resmgr_free((Menu *)anim[0x1f]);
   anim[0x1f] = 0;
-  sprite_free(anim, "..\\space\\anim.cpp", 0xcf);
+  mem_free(anim, "..\\space\\anim.cpp", 0xcf);
   return 1;
 }
 
 extern undefined4 DAT_00159554;
 /** @brief Draws the current frame of a 3D animation at (x, y) and advances its frame counter on schedule.
  *  @note [asm] DOS VA 0x78ab5, 315 bytes. */
-undefined1 anim_78ab5(int *anim, int x, int y)
+undefined1 anim_draw_frame(int *anim, int x, int y)
 {
   if (*anim != 0x53505254 || anim[3] < 1) {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Bad sprite data!\n", "..\\space\\anim.cpp", 0xdb);
@@ -480,11 +481,11 @@ undefined1 anim_78ab5(int *anim, int x, int y)
     anim[4] = 0;
   }
   if (*(byte *)(anim + 0x21)) {
-    awayteam_337df(x, y, anim[5], anim[6], anim[anim[4] + 7]);
+    screen_draw_packed(x, y, anim[5], anim[6], anim[anim[4] + 7]);
   } else {
     screen_draw_image(x, y, anim[anim[4] + 7]);
   }
-  awayteam_update_span_bounds(x, y, x + anim[5], y + anim[6]);
+  screen_mark_dirty(x, y, x + anim[5], y + anim[6]);
   if (anim[2] + anim[1] < (int)g_util_clip_limit) {
     anim[4]++;
     anim[2] = g_util_clip_limit;
@@ -498,14 +499,14 @@ undefined1 anim_78ab5(int *anim, int x, int y)
 
 /** @brief Resets a 3D animation back to frame 0.
  *  @note [asm] DOS VA 0x78bf0, 27 bytes. */
-void anim_78bf0(int anim)
+void anim_reset(int anim)
 {
   *(undefined4 *)(anim + 0x10) = 0;
 }
 
 /** @brief Returns the frame data pointer for a given frame index, or NULL if out of range.
  *  @note [asm] DOS VA 0x78c0b, 63 bytes. */
-undefined4 anim_78c0b(int anim, int frame_idx)
+undefined4 anim_get_frame(int anim, int frame_idx)
 {
   if (frame_idx < 0 || frame_idx >= *(int *)(anim + 0xc)) {
     return 0;
@@ -515,7 +516,7 @@ undefined4 anim_78c0b(int anim, int frame_idx)
 
 /** @brief Decompresses all RLE frames of a 3D animation into a flat memory buffer.
  *  @note [asm] DOS VA 0x78c4a, 403 bytes. */
-void anim_animation_already_decompressed(int *anim, size_t tag)
+void anim_decompress_frames(int *anim, size_t tag)
 {
   size_t total_bytes;
   Menu *buffer;
@@ -530,17 +531,17 @@ void anim_animation_already_decompressed(int *anim, size_t tag)
     } else {
       total_bytes = (anim[5] * anim[6] + 0x10) * anim[3] + anim[3] * 4;
       if (tag != 0) {
-        buffer = (Menu *)_ncalloc(total_bytes, (const char *)tag, "..\\space\\anim.cpp", 0x12e);
+        buffer = (Menu *)mem_alloc(total_bytes, (const char *)tag, "..\\space\\anim.cpp", 0x12e);
       } else {
-        buffer = (Menu *)_ncalloc(total_bytes, "DECOMP", "..\\space\\anim.cpp", 0x130);
+        buffer = (Menu *)mem_alloc(total_bytes, "DECOMP", "..\\space\\anim.cpp", 0x130);
       }
       cursor = buffer;
       for (frame_idx = 0; frame_idx < anim[3]; frame_idx++) {
-        awayteam_333ad(anim[5], anim[6], anim[frame_idx + 7], cursor);
+        image_unpack(anim[5], anim[6], anim[frame_idx + 7], cursor);
         anim[frame_idx + 7] = (int)&cursor->field_0x4;
         cursor = (Menu *)((char *)cursor + anim[5] * anim[6] + 0x10);
       }
-      sprite_free(anim[0x1f], "..\\space\\anim.cpp", 0x13b);
+      mem_free(anim[0x1f], "..\\space\\anim.cpp", 0x13b);
       anim[0x1f] = (int)buffer;
       anim[0x20] = (int)(&buffer->field0_0x0 + total_bytes);
       *(undefined1 *)(anim + 0x21) = 0;
@@ -550,7 +551,7 @@ void anim_animation_already_decompressed(int *anim, size_t tag)
 
 /** @brief Copies raw pixel data into a decompressed animation frame slot.
  *  @note [asm] DOS VA 0x78ddd, 163 bytes. */
-void anim_78ddd(int *anim, void *pixels, int frame_idx)
+void anim_copy_frame(int *anim, void *pixels, int frame_idx)
 {
   if (*anim != 0x53505254) {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Animation seems corrupt!\n", "..\\space\\anim.cpp", 0x149);
@@ -573,51 +574,51 @@ struct HudPages { char field_0x0[0x18]; HudPanel pages[6]; };
 
 /** @brief Registers all tactical/engineering space HUD button callbacks.
  *  @note [asm] DOS VA 0x78e8c, 728 bytes. */
-void anim_78e8c(void)
+void anim_register_callbacks(void)
 {
   uint idx;
 
-  *(code **)(*(int *)(g_space_env_ptr + 0x18) + 0x9c4) = (code *)(anim_79164);
-  *(code **)(*(int *)(g_space_env_ptr + 0x18) + 0xa18) = (code *)(anim_79251);
-  *(code **)(*(int *)(g_space_env_ptr + 0x28) + 0xb14) = (code *)(anim_797b8);
-  *(code **)(*(int *)(g_space_env_ptr + 0x28) + 0xb68) = (code *)(anim_797b8);
-  *(code **)(*(int *)(g_space_env_ptr + 0x28) + 0xbbc) = (code *)(anim_797b8);
-  *(code **)(*(int *)(g_space_env_ptr + 0x28) + 0xc10) = (code *)(anim_797b8);
-  *(code **)(*(int *)(g_space_env_ptr + 0x28) + 0xc64) = (code *)(anim_797b8);
-  *(code **)(*(int *)(g_space_env_ptr + 0x28) + 0xcb8) = (code *)(anim_797b8);
-  *(code **)(*(int *)(g_space_env_ptr + 0x28) + 0xd0c) = (code *)(anim_797b8);
-  *(code **)(*(int *)(g_space_env_ptr + 0x28) + 0xd60) = (code *)(anim_797b8);
-  *(code **)(*(int *)(g_space_env_ptr + 0x28) + 0xdb4) = (code *)(anim_797b8);
-  *(code **)(*(int *)(g_space_env_ptr + 0x28) + 0xe08) = (code *)(anim_797b8);
-  *(code **)(*(int *)(g_space_env_ptr + 0x58) + 0xc64) = (code *)(anim_799fe);
-  *(code **)(*(int *)(g_space_env_ptr + 0x58) + 0xcb8) = (code *)(anim_79a9b);
-  *(code **)(*(int *)(g_space_env_ptr + 0x58) + 0xd0c) = (code *)(anim_798ce);
+  *(code **)(*(int *)(g_space_env_ptr + 0x18) + 0x9c4) = (code *)(anim_sliders_full);
+  *(code **)(*(int *)(g_space_env_ptr + 0x18) + 0xa18) = (code *)(anim_sliders_zero);
+  *(code **)(*(int *)(g_space_env_ptr + 0x28) + 0xb14) = (code *)(anim_speed_button);
+  *(code **)(*(int *)(g_space_env_ptr + 0x28) + 0xb68) = (code *)(anim_speed_button);
+  *(code **)(*(int *)(g_space_env_ptr + 0x28) + 0xbbc) = (code *)(anim_speed_button);
+  *(code **)(*(int *)(g_space_env_ptr + 0x28) + 0xc10) = (code *)(anim_speed_button);
+  *(code **)(*(int *)(g_space_env_ptr + 0x28) + 0xc64) = (code *)(anim_speed_button);
+  *(code **)(*(int *)(g_space_env_ptr + 0x28) + 0xcb8) = (code *)(anim_speed_button);
+  *(code **)(*(int *)(g_space_env_ptr + 0x28) + 0xd0c) = (code *)(anim_speed_button);
+  *(code **)(*(int *)(g_space_env_ptr + 0x28) + 0xd60) = (code *)(anim_speed_button);
+  *(code **)(*(int *)(g_space_env_ptr + 0x28) + 0xdb4) = (code *)(anim_speed_button);
+  *(code **)(*(int *)(g_space_env_ptr + 0x28) + 0xe08) = (code *)(anim_speed_button);
+  *(code **)(*(int *)(g_space_env_ptr + 0x58) + 0xc64) = (code *)(anim_menu_scroll_up);
+  *(code **)(*(int *)(g_space_env_ptr + 0x58) + 0xcb8) = (code *)(anim_menu_scroll_down);
+  *(code **)(*(int *)(g_space_env_ptr + 0x58) + 0xd0c) = (code *)(anim_engage_menu_item);
   for (idx = 0; idx < 7; idx++) {
-    (*(HudButton **)(g_space_env_ptr + 0x58))[idx + 0x1e].on_click = (code *)(anim_79b53);
+    (*(HudButton **)(g_space_env_ptr + 0x58))[idx + 0x1e].on_click = (code *)(anim_menu_row_clicked);
   }
-  *(code **)(*(int *)(g_space_env_ptr + 0x48) + 0xb14) = (code *)(anim_791b3);
-  *(code **)(*(int *)(g_space_env_ptr + 0x48) + 0xa6c) = (code *)(anim_792a0);
-  *(code **)(*(int *)(g_space_env_ptr + 0x48) + 0xac0) = (code *)(anim_794a0);
-  *(code **)(*(int *)(g_space_env_ptr + 0x48) + 0xbbc) = (code *)(anim_79fb9);
-  *(code **)(*(int *)(g_space_env_ptr + 0x48) + 0xc10) = (code *)(anim_79fb9);
-  *(code **)(*(int *)(g_space_env_ptr + 0x48) + 0xc64) = (code *)(anim_79fb9);
-  *(code **)(*(int *)(g_space_env_ptr + 0x48) + 0xcb8) = (code *)(anim_79fb9);
-  *(code **)(*(int *)(g_space_env_ptr + 0x48) + 0xd0c) = (code *)(anim_79fb9);
+  *(code **)(*(int *)(g_space_env_ptr + 0x48) + 0xb14) = (code *)(anim_toggle_self_destruct);
+  *(code **)(*(int *)(g_space_env_ptr + 0x48) + 0xa6c) = (code *)(anim_toggle_shields);
+  *(code **)(*(int *)(g_space_env_ptr + 0x48) + 0xac0) = (code *)(anim_toggle_weapons);
+  *(code **)(*(int *)(g_space_env_ptr + 0x48) + 0xbbc) = (code *)(anim_alert_box_clicked);
+  *(code **)(*(int *)(g_space_env_ptr + 0x48) + 0xc10) = (code *)(anim_alert_box_clicked);
+  *(code **)(*(int *)(g_space_env_ptr + 0x48) + 0xc64) = (code *)(anim_alert_box_clicked);
+  *(code **)(*(int *)(g_space_env_ptr + 0x48) + 0xcb8) = (code *)(anim_alert_box_clicked);
+  *(code **)(*(int *)(g_space_env_ptr + 0x48) + 0xd0c) = (code *)(anim_alert_box_clicked);
   for (idx = 0; idx < 6; idx++) {
-    (*(HudPages **)&g_space_env_ptr)->pages[idx].buttons[20].on_click = (code *)(anim_79bf4);
-    (*(HudPages **)&g_space_env_ptr)->pages[idx].buttons[19].on_click = (code *)(anim_798b1);
-    (*(HudPages **)&g_space_env_ptr)->pages[idx].buttons[18].on_click = (code *)(anim_7970f);
-    (*(HudPages **)&g_space_env_ptr)->pages[idx].buttons[17].on_click = (code *)(anim_796e9);
-    (*(HudPages **)&g_space_env_ptr)->pages[idx].buttons[16].on_click = (code *)(anim_796c8);
+    (*(HudPages **)&g_space_env_ptr)->pages[idx].buttons[20].on_click = (code *)(anim_toggle_full_view);
+    (*(HudPages **)&g_space_env_ptr)->pages[idx].buttons[19].on_click = (code *)(anim_next_camera);
+    (*(HudPages **)&g_space_env_ptr)->pages[idx].buttons[18].on_click = (code *)(anim_fire_all);
+    (*(HudPages **)&g_space_env_ptr)->pages[idx].buttons[17].on_click = (code *)(anim_fire_torpedo);
+    (*(HudPages **)&g_space_env_ptr)->pages[idx].buttons[16].on_click = (code *)(anim_fire_phasers);
     (*(HudPages **)&g_space_env_ptr)->pages[idx].buttons[26].on_click = (code *)(texture_grid_zoom_in);
     (*(HudPages **)&g_space_env_ptr)->pages[idx].buttons[27].on_click = (code *)(texture_grid_zoom_out);
-    (*(HudPages **)&g_space_env_ptr)->pages[idx].buttons[28].on_click = (code *)(anim_hail_type_had);
+    (*(HudPages **)&g_space_env_ptr)->pages[idx].buttons[28].on_click = (code *)(anim_hail_target);
   }
 }
 
 /** @brief Sets all six engineering power sliders to 100%.
  *  @note [asm] DOS VA 0x79164, 79 bytes. Mac TrekGame.ppc: 0x13a630. */
-void anim_79164(void)
+void anim_sliders_full(void)
 {
   uint idx;
   int slider;
@@ -629,9 +630,9 @@ void anim_79164(void)
   g_flight_flag_c = 1;
 }
 
-/** @brief (not yet identified)
+/** @brief Button callback: starts the 20-second self-destruct countdown, or cancels it.
  *  @note DOS VA 0x791b3, 158 bytes. */
-void anim_791b3(int param_1)
+void anim_toggle_self_destruct(int param_1)
 
 {
   *(undefined4 *)(param_1 + 4) = 0;
@@ -639,14 +640,14 @@ void anim_791b3(int param_1)
     g_countdown_deadline = 0;
     *(undefined1 *)(param_1 + 1) = 1;
     g_flight_flag_c = 1;
-    audio_751e0(0x56);
-    audio_7515c(0x56,0x246,1);
+    audio_cue_stop_speaker(0x56);
+    audio_cue_schedule(0x56,0x246,1);
   }
   else {
     g_countdown_deadline = g_game_clock + 0x16bc;
     *(undefined1 *)(param_1 + 1) = 0;
-    audio_751e0(0x56);
-    audio_7515c(0x55,0x246,1);
+    audio_cue_stop_speaker(0x56);
+    audio_cue_schedule(0x55,0x246,1);
   }
   button_press(param_1);
   return;
@@ -654,7 +655,7 @@ void anim_791b3(int param_1)
 
 /** @brief Sets all six engineering power sliders to 0%.
  *  @note [asm] DOS VA 0x79251, 79 bytes. */
-void anim_79251(void)
+void anim_sliders_zero(void)
 {
   uint idx;
   int slider;
@@ -668,18 +669,18 @@ void anim_79251(void)
 
 /** @brief Toggles the player ship's shields on or off and plays the shield toggle cue.
  *  @note [asm] DOS VA 0x792a0, 99 bytes. */
-void anim_792a0(void)
+void anim_toggle_shields(void)
 {
   (g_space_anim_b == 1) ? (g_space_anim_b = 0) : (g_space_anim_b = 1);
   if ((bool)g_space_anim_b) {
     sound_cue_play(0x18, 0);
   }
-  anim_79303(g_space_anim_b);
+  anim_set_shields(g_space_anim_b);
 }
 
 /** @brief Raises or lowers the player ship's shields and updates the tactical HUD indicator.
  *  @note [asm] DOS VA 0x79303, 413 bytes. */
-void anim_79303(char raise)
+void anim_set_shields(char raise)
 {
   int idx;
   char first_raise;
@@ -693,7 +694,7 @@ void anim_79303(char raise)
     if (g_space_init_mode == 3 && g_ui_mode == 7) {
       panel_button_draw(widget_or_sec);
     }
-    scanner_92bc8(2, "Shields raised to 100%");
+    scanner_add_message(2, "Shields raised to 100%");
     first_raise = 0;
     if ((((*(unsigned *)(*(int *)&g_Combat_211380->field_0xc + 0x2b) & 4) == 0) ? 1 : 0) != 0) {
       if (*(byte *)(g_engineering_env + 0xac)) {
@@ -729,16 +730,16 @@ void anim_79303(char raise)
 
 /** @brief Toggles the player ship's weapon-arming state and updates tactical indicators.
  *  @note [asm] DOS VA 0x794a0, 83 bytes. */
-void anim_794a0(void)
+void anim_toggle_weapons(void)
 {
   (g_space_anim_a == 0) ? (g_space_anim_a = 1) : (g_space_anim_a = 0);
-  anim_794f3(g_space_anim_a);
+  anim_set_weapons(g_space_anim_a);
   g_flight_flag_c = 1;
 }
 
 /** @brief Arms or disarms the player ship's weapons and updates the tactical HUD button.
  *  @note [asm] DOS VA 0x794f3, 469 bytes. Mac TrekGame.ppc: 0x13aa64. */
-void anim_794f3(char arm)
+void anim_set_weapons(char arm)
 {
   int local_2c;
   int local_28;
@@ -779,7 +780,7 @@ void anim_794f3(char arm)
       sound_cue_queue(0x1b, 0);
       if (*(int *)&g_Combat_211380->field_0x4 != 0) {
         if (*(int *)(*(int *)&g_Combat_211380->field_0x4 + 0xd0) != 0) {
-          ai_770b2(*(undefined4 *)&g_Combat_211380->field_0x4, 0);
+          ai_run_battle_script(*(undefined4 *)&g_Combat_211380->field_0x4, 0);
         }
       }
     }
@@ -791,21 +792,21 @@ void anim_794f3(char arm)
   }
 }
 
-/** @brief (not yet identified)
+/** @brief Button callback: fires the player's phasers.
  *  @note DOS VA 0x796c8, 33 bytes. */
-void anim_796c8(void)
+void anim_fire_phasers(void)
 
 {
-  weapons_engaging_auto_defenses(*(undefined4 *)&g_Combat_211380->field_0xc);
+  weapons_fire_phasers(*(undefined4 *)&g_Combat_211380->field_0xc);
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Button callback: fires a photon torpedo.
  *  @note DOS VA 0x796e9, 38 bytes. */
-void anim_796e9(void)
+void anim_fire_torpedo(void)
 
 {
-  weapons_target_cloaked_no(*(undefined4 *)&g_Combat_211380->field_0xc,0,0);
+  weapons_fire_torpedo(*(undefined4 *)&g_Combat_211380->field_0xc,0,0);
   return;
 }
 
@@ -825,7 +826,7 @@ struct AnimHudSlot {
 
 /** @brief Fires both phaser and photon torpedo callbacks for the active HUD console.
  *  @note [asm] DOS VA 0x7970f, 169 bytes. */
-void anim_7970f(void)
+void anim_fire_all(void)
 {
   AnimHudBtn *phaser_btn;
   AnimHudBtn *torp_btn;
@@ -848,7 +849,7 @@ void anim_7970f(void)
 
 /** @brief Handles clicks on the 10 helm impulse speed buttons and updates the speed readout.
  *  @note [asm] DOS VA 0x797b8, 249 bytes. */
-void anim_797b8(int button)
+void anim_speed_button(int button)
 {
   undefined4 *readout;
   uint idx;
@@ -867,7 +868,7 @@ void anim_797b8(int button)
   }
   readout = *(undefined4 **)(*(int *)(g_space_env_ptr + 0x28) + 0x9f8);
   cpputils_fill_rect(*readout, readout[1], readout[2], readout[3], 0);
-  runtime_b0b03(readout[4], "%-2d", speed_pct);
+  crt_sprintf(readout[4], "%-2d", speed_pct);
   g_space_saved_block = speed_pct * 0x2e;
   label_draw(readout);
   if (speed_pct == 0) {
@@ -880,15 +881,15 @@ void anim_797b8(int button)
 
 /** @brief Cycles the space combat camera target/view and marks the HUD dirty.
  *  @note [asm] DOS VA 0x798b1, 29 bytes. */
-void anim_798b1(void)
+void anim_next_camera(void)
 {
-  camera_8f924();
+  camera_auto_cycle();
   g_flight_flag_c = 1;
 }
 
 /** @brief Engages or cancels the currently highlighted tactical computer menu item.
  *  @note [asm] DOS VA 0x798ce, 304 bytes. */
-void anim_798ce(int button)
+void anim_engage_menu_item(int button)
 {
   int item_widget;
   uint *entry;
@@ -906,15 +907,15 @@ void anim_798ce(int button)
       switch (*entry) {
       case 2:
         if (entry[1] != 0) {
-          menu_96ea7(entry);
+          menu_heading_close(entry);
         } else {
-          menu_96e6e(entry);
+          menu_heading_open(entry);
         }
         break;
       case 1:
         mono_print("Branch %s\n", *(undefined4 *)(item_widget + 0x4c));
         exit_error_unknown_engage(1);
-        tactics_tactic_user_branch(*(undefined4 *)(*(int *)&g_Combat_211380->field_0xc + 0x550), entry[2]);
+        tactics_do_user_branch(*(undefined4 *)(*(int *)&g_Combat_211380->field_0xc + 0x550), entry[2]);
         *(undefined1 *)(*(int *)&g_Combat_211380->field_0xc + 0x554) = 1;
         break;
       }
@@ -926,7 +927,7 @@ void anim_798ce(int button)
 
 /** @brief Scrolls the tactical computer menu selection upward by one row.
  *  @note [asm] DOS VA 0x799fe, 157 bytes. */
-void anim_799fe(void)
+void anim_menu_scroll_up(void)
 {
   int widget;
   int idx;
@@ -944,12 +945,12 @@ void anim_799fe(void)
   }
   widget = *(int *)(((int)g_menu_selected + 0x1e) * 0x54 + *(int *)(g_space_env_ptr + 0x58) + 0x20);
   *(undefined1 *)(widget + 1) = 1;
-  menu_unknown_menu_item();
+  menu_draw_list();
 }
 
 /** @brief Scrolls the tactical computer menu selection downward by one row.
  *  @note [asm] DOS VA 0x79a9b, 184 bytes. */
-void anim_79a9b(void)
+void anim_menu_scroll_down(void)
 {
   int widget;
   int idx;
@@ -967,12 +968,12 @@ void anim_79a9b(void)
   }
   widget = *(int *)(((int)g_menu_selected + 0x1e) * 0x54 + *(int *)(g_space_env_ptr + 0x58) + 0x20);
   *(undefined1 *)(widget + 1) = 1;
-  menu_unknown_menu_item();
+  menu_draw_list();
 }
 
 /** @brief Highlights the clicked tactical computer menu row and clears all other rows.
  *  @note [asm] DOS VA 0x79b53, 161 bytes. */
-void anim_79b53(int clicked_widget)
+void anim_menu_row_clicked(int clicked_widget)
 {
   int row_widget;
   int idx;
@@ -998,7 +999,7 @@ void anim_79b53(int clicked_widget)
 
 /** @brief Toggles between full-screen viewscreen mode and tactical console split-screen mode.
  *  @note [asm] DOS VA 0x79bf4, 648 bytes. */
-void anim_79bf4(undefined4 unused_arg)
+void anim_toggle_full_view(undefined4 unused_arg)
 {
   int idx;
 
@@ -1015,9 +1016,9 @@ void anim_79bf4(undefined4 unused_arg)
       *(undefined1 * )(*(int * )((g_space_env_ptr + 0x18) + idx * 0x10) + 0x888) = 0;
       *(undefined1 * )(*(int * )((g_space_env_ptr + 0x18) + idx * 0x10) + 0x8dc) = 0;
     }
-    help_9a6cf();
-    runtime_b966c(g_space_init_flag_a);
-    runtime_b9744(0, 0, 0x3f800000, 0x3f800000, 0x3f000000, 0x3f000000, 0xaab);
+    help_setup_viewport();
+    camera_set_scale(g_space_init_flag_a);
+    viewport_set(0, 0, 1.0f, 1.0f, 0.5f, 0.5f, 0xaab);
   }
   else {
     *(undefined1 *)(g_space_env_ptr + 0x74) = 1;
@@ -1029,12 +1030,12 @@ void anim_79bf4(undefined4 unused_arg)
     g_menu_icon_h = 0xdc;
     g_space_init_const = 0x3abf;
     cpputils_fill_rect(0, 0, 0x27f, 0x1df, 0);
-    help_9a6cf();
-    runtime_b966c(g_space_init_flag_a);
-    runtime_b9744(0, 0, 0x3f800000, 0x3f800000, 0x3f000000, 0x3f000000, 0xaab);
+    help_setup_viewport();
+    camera_set_scale(g_space_init_flag_a);
+    viewport_set(0, 0, 1.0f, 1.0f, 0.5f, 0.5f, 0xaab);
     fx_load_space_background("spc00a.pic");
     cpputils_fill_rect(0x7d, 0x12e, 0x1dd, 0x1da, 0);
-    awayteam_update_span_bounds(0x7d, 0x12e, 0x1dd, 0x1da);
+    screen_mark_dirty(0x7d, 0x12e, 0x1dd, 0x1da);
     for (idx = 0; (unsigned)idx < 6; idx++) {
       *(undefined1 * )(*(int * )((g_space_env_ptr + 0x18) + idx * 0x10) + 0x888) = 1;
       *(undefined1 *)(*(int *)(0x18 + g_space_env_ptr + idx * 0x10) + 0x8dc) = 1;
@@ -1043,14 +1044,14 @@ void anim_79bf4(undefined4 unused_arg)
       *(undefined1 *)(*(int *)(idx * 4 + (char *)g_Combat_211380 + 0x10) + 0x711) = 0;
     }
     panel_draw((int)&g_space->panels[(*(int *)&DAT_00210e18)]);
-    awayteam_update_span_bounds(0, 0, 0x27f, 0x1df);
+    screen_mark_dirty(0, 0, 0x27f, 0x1df);
   }
   g_flight_flag_c = 1;
 }
 
 /** @brief Initiates a hail to the currently targeted ship in space combat.
  *  @note [asm] DOS VA 0x79e7c, 317 bytes. */
-void anim_hail_type_had(void)
+void anim_hail_target(void)
 {
   signed char hailed;
 
@@ -1066,14 +1067,14 @@ void anim_hail_type_had(void)
           (*(int *)((char *)&g_hail_info + 1) >> 0x18) == 0xe) {
         (*(undefined1 *)((char *)&g_hail_info + 4)) = 7;
         mono_print("Hail type had been previously set\n");
-        hailed = ai_76ca6();
+        hailed = ai_handle_pending_screen();
       }
     } else if (*(int *)&g_Combat_211380->field_0x4 != 0 &&
                *(int *)(*(int *)&g_Combat_211380->field_0x4 + 0xcc) != 0) {
       if (*(int *)(*(int *)(*(int *)&g_Combat_211380->field_0x4 + 0xcc) + 0xd8) != 0) {
         mono_print("Hail type had been previously set\n");
-        int kind = ai_768b7(*(undefined4 *)&g_Combat_211380->field_0x4);
-        hailed = (signed char)ai_769ad(*(undefined4 *)&g_Combat_211380->field_0x4, kind);
+        int kind = ai_battle_report_number(*(undefined4 *)&g_Combat_211380->field_0x4);
+        hailed = (signed char)ai_run_ship_script(*(undefined4 *)&g_Combat_211380->field_0x4, kind);
       }
     }
     if (!hailed) {
@@ -1082,11 +1083,12 @@ void anim_hail_type_had(void)
   }
 }
 
-/** @brief (not yet identified)
+/** @brief Applies the alert level whose box is lit.
  *  @note DOS VA 0x79fb9, 108 bytes. */
 struct Anim79fb9Rec { char pad[0x20]; char *name; char pad2[0x30]; };
 struct Anim79fb9Holder { char pad[0x48]; Anim79fb9Rec *recs; };
-void anim_79fb9(void)
+/** @brief Applies the alert level whose box is lit. */
+void anim_alert_box_clicked(void)
 {
   char *name;
   int i;
@@ -1100,5 +1102,5 @@ void anim_79fb9(void)
     }
   }
   if (found != -1)
-    fx_7a025(found);
+    fx_set_alert_level(found);
 }

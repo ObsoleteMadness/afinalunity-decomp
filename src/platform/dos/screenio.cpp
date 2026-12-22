@@ -13,7 +13,7 @@
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra DAT_001896a4 (DOS 0x1896a4). */
 #define g_space_env_ptr (DAT_001896a4)
 
-/** Engineering environment record (freed by mech_engineering_destroyed); +0xac is a toggled byte flag here. [asm] Was Ghidra DAT_001896a0 (DOS 0x1896a0). */
+/** Engineering environment record (freed by mech_engineering_destroy); +0xac is a toggled byte flag here. [asm] Was Ghidra DAT_001896a0 (DOS 0x1896a0). */
 #define g_engineering_env (DAT_001896a0)
 
 char sound_is_playing(...);
@@ -27,7 +27,7 @@ struct ScrRec58 { int w[0x58 / 4]; };
 struct ScrRec68 { int w[0x68 / 4]; };
 struct ScrGlobal { char p0[0x78]; ScrRec1c *r78; ScrRec40 *r7c; char p80[4]; ScrRec14 *r84; ScrRec30 *r88; ScrRec40 *r8c; ScrRec68 *r90; ScrRec40 *r94; ScrRec68 *r98; ScrRec1c *r9c; ScrRec58 *ra0; int *ia4; };
 
-/** @brief (inferred [inf]) contains the string "DEBUG: Tristate"
+/** @brief (not yet identified)
  *  @note Mac TrekGame.ppc: 0x19215c.
  *  @note DOS VA 0x29621, 365 bytes. */
 void screenio_debug_tristate(ScrWin *win, unsigned int lo, unsigned int hi, int *cur)
@@ -51,9 +51,9 @@ void screenio_debug_tristate(ScrWin *win, unsigned int lo, unsigned int hi, int 
   }
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Adds a three-state indicator to a panel.
  *  @note DOS VA 0x2978e, 334 bytes. */
-void screenio_2978e(ScrWin *win, int index, int *cur)
+void screenio_add_tristate(ScrWin *win, int index, int *cur)
 {
   ScrRec40 *p;
   p = &(*(ScrGlobal **)&g_space_env_ptr)->r94[index];
@@ -71,7 +71,7 @@ void screenio_2978e(ScrWin *win, int index, int *cur)
   (*cur)++;
 }
 
-/** @brief (inferred [inf]) contains the string "Other screen selection"
+/** @brief (not yet identified)
  *  @note Mac TrekGame.ppc: 0x1922d0.
  *  @note DOS VA 0x298dc, 338 bytes. */
 void screenio_other_screen_selection(ScrWin *win, unsigned int lo, unsigned int hi, int *cur)
@@ -94,7 +94,7 @@ void screenio_other_screen_selection(ScrWin *win, unsigned int lo, unsigned int 
   }
 }
 
-/** @brief (inferred [inf]) contains the string "DEBUG: Hilight"
+/** @brief (not yet identified)
  *  @note Mac TrekGame.ppc: 0x19244c.
  *  @note DOS VA 0x29a2e, 322 bytes. */
 void screenio_debug_hilight(ScrWin *win, unsigned int lo, unsigned int hi, int *cur)
@@ -117,10 +117,10 @@ void screenio_debug_hilight(ScrWin *win, unsigned int lo, unsigned int hi, int *
   }
 }
 
-/** @brief (not yet identified)
+/** @brief Adds a range of buttons to a panel.
  *  @note Mac TrekGame.ppc: 0x192598.
  *  @note DOS VA 0x29b70, 366 bytes. */
-void screenio_29b70(ScrWin *win, unsigned int lo, unsigned int hi, int *cur)
+void screenio_add_buttons(ScrWin *win, unsigned int lo, unsigned int hi, int *cur)
 {
   unsigned int i;
   ScrRec40 *p;
@@ -141,7 +141,7 @@ void screenio_29b70(ScrWin *win, unsigned int lo, unsigned int hi, int *cur)
   }
 }
 
-/** @brief (inferred [inf]) contains the string "DEBUG: TxtButton"
+/** @brief (not yet identified)
  *  @note DOS VA 0x29cde, 396 bytes. */
 void screenio_debug_txtbutton(ScrWin *win, unsigned int lo, unsigned int hi, int *cur)
 {
@@ -168,9 +168,9 @@ void screenio_debug_txtbutton(ScrWin *win, unsigned int lo, unsigned int hi, int
   }
 }
 
-/** @brief (not yet identified)
+/** @brief Adds a range of text fields to a panel.
  *  @note DOS VA 0x29e6a, 300 bytes. */
-void screenio_29e6a(ScrWin *win, unsigned int lo, unsigned int hi, int *cur)
+void screenio_add_texts(ScrWin *win, unsigned int lo, unsigned int hi, int *cur)
 {
   unsigned int i;
   for (i = lo; i <= hi; i++) {
@@ -186,9 +186,9 @@ void screenio_29e6a(ScrWin *win, unsigned int lo, unsigned int hi, int *cur)
   }
 }
 
-/** @brief (not yet identified)
+/** @brief Adds one text field to a panel.
  *  @note DOS VA 0x29f96, 267 bytes. */
-void screenio_29f96(ScrWin *win, int index, int *cur)
+void screenio_add_text(ScrWin *win, int index, int *cur)
 {
   win->items[*cur].a1c = 2;
   win->items[*cur].a20 = &(*(ScrGlobal **)&g_space_env_ptr)->r84[index];
@@ -201,10 +201,10 @@ void screenio_29f96(ScrWin *win, int index, int *cur)
   (*cur)++;
 }
 
-/** @brief (not yet identified)
+/** @brief Adds a range of text fields of kind 12 to a panel.
  *  @note Mac TrekGame.ppc: 0x192890.
  *  @note DOS VA 0x2a0a1, 300 bytes. */
-void screenio_2a0a1(ScrWin *win, unsigned int lo, unsigned int hi, int *cur)
+void screenio_add_live_texts(ScrWin *win, unsigned int lo, unsigned int hi, int *cur)
 {
   unsigned int i;
   for (i = lo; i <= hi; i++) {
@@ -220,9 +220,9 @@ void screenio_2a0a1(ScrWin *win, unsigned int lo, unsigned int hi, int *cur)
   }
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Adds one text field of kind 12 to a panel.
  *  @note DOS VA 0x2a1cd, 267 bytes. */
-void screenio_2a1cd(ScrWin *win, int index, int *cur)
+void screenio_add_live_text(ScrWin *win, int index, int *cur)
 {
   win->items[*cur].a1c = 12;
   win->items[*cur].a20 = &(*(ScrGlobal **)&g_space_env_ptr)->r84[index];
@@ -235,7 +235,7 @@ void screenio_2a1cd(ScrWin *win, int index, int *cur)
   (*cur)++;
 }
 
-/** @brief (inferred [inf]) contains the string "DEBUG: Gauge"
+/** @brief (not yet identified)
  *  @note Mac TrekGame.ppc: 0x192c44.
  *  @note DOS VA 0x2a2d8, 417 bytes. */
 void screenio_debug_gauge(ScrWin *win, unsigned int lo, unsigned int hi, int *cur)
@@ -258,14 +258,14 @@ void screenio_debug_gauge(ScrWin *win, unsigned int lo, unsigned int hi, int *cu
     win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env_ptr)->r88[i].w[5] + 0x11;
     win->items[*cur].a30 = "DEBUG: Gauge";
     if (((*(ScrGlobal **)&g_space_env_ptr)->r88[i].w[6] & 0x40) != 0)
-      win->items[*cur].a38 = (int)util_28aef;
+      win->items[*cur].a38 = (int)util_gauge_drag_speed;
     else
-      win->items[*cur].a38 = (int)util_28a66;
+      win->items[*cur].a38 = (int)util_gauge_drag_percent;
     (*cur)++;
   }
 }
 
-/** @brief (inferred [inf]) contains the string "DEBUG: Toggle"
+/** @brief (not yet identified)
  *  @note Mac TrekGame.ppc: 0x192df4.
  *  @note DOS VA 0x2a479, 291 bytes. */
 void screenio_debug_toggle(ScrWin *win, int index, int *cur)
@@ -285,9 +285,9 @@ void screenio_debug_toggle(ScrWin *win, int index, int *cur)
   (*cur)++;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Adds a page tag to a panel.
  *  @note DOS VA 0x2a59c, 307 bytes. */
-void screenio_2a59c(ScrWin *win, int index, int *cur)
+void screenio_add_tag(ScrWin *win, int index, int *cur)
 {
   ScrRec40 *p;
   p = &(*(ScrGlobal **)&g_space_env_ptr)->r7c[index];
@@ -304,7 +304,7 @@ void screenio_2a59c(ScrWin *win, int index, int *cur)
   (*cur)++;
 }
 
-/** @brief (inferred [inf]) contains the string "DEBUG: Pic"
+/** @brief (not yet identified)
  *  @note Mac TrekGame.ppc: 0x192f34.
  *  @note DOS VA 0x2a6cf, 252 bytes. */
 void screenio_debug_pic(ScrWin *win, int index, int *cur)
@@ -320,10 +320,10 @@ void screenio_debug_pic(ScrWin *win, int index, int *cur)
   (*cur)++;
 }
 
-/** @brief (not yet identified)
+/** @brief Adds one button to a panel.
  *  @note Mac TrekGame.ppc: 0x192704.
  *  @note DOS VA 0x2a7cb, 335 bytes. */
-void screenio_2a7cb(ScrWin *win, int index, int *cur)
+void screenio_add_button(ScrWin *win, int index, int *cur)
 {
   ScrRec40 *p;
   p = &(*(ScrGlobal **)&g_space_env_ptr)->r8c[index];
@@ -341,9 +341,9 @@ void screenio_2a7cb(ScrWin *win, int index, int *cur)
   (*cur)++;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Adds one text button to a panel.
  *  @note DOS VA 0x2a91a, 365 bytes. */
-void screenio_2a91a(ScrWin *win, int index, int *cur)
+void screenio_add_text_button(ScrWin *win, int index, int *cur)
 {
   ScrRec58 *p;
   p = &(*(ScrGlobal **)&g_space_env_ptr)->ra0[index];
@@ -365,7 +365,7 @@ void screenio_2a91a(ScrWin *win, int index, int *cur)
   (*cur)++;
 }
 
-/** @brief (inferred [inf]) contains the string "DEBUG: Sensor"
+/** @brief (not yet identified)
  *  @note Mac TrekGame.ppc: 0x1931b8.
  *  @note DOS VA 0x2aa87, 268 bytes. */
 void screenio_debug_sensor(ScrWin *win, int index, int *cur)
@@ -381,9 +381,9 @@ void screenio_debug_sensor(ScrWin *win, int index, int *cur)
   (*cur)++;
 }
 
-/** @brief (not yet identified)
+/** @brief Links a range of panel items in a ring.
  *  @note DOS VA 0x2ab93, 101 bytes. */
-void screenio_2ab93(ScrWin *win, unsigned int lo, unsigned int hi)
+void screenio_link_ring(ScrWin *win, unsigned int lo, unsigned int hi)
 {
   unsigned int i;
   for (i = lo; i <= hi - 1U; i++)
@@ -391,7 +391,7 @@ void screenio_2ab93(ScrWin *win, unsigned int lo, unsigned int hi)
   win->items[hi].a44 = &win->items[lo];
 }
 
-/** @brief (inferred [inf]) contains the string "Undefined item type!"
+/** @brief (not yet identified)
  *  @note Mac TrekGame.ppc: 0x193340.
  *  @note DOS VA 0x2abf8, 337 bytes. */
 void screenio_undefined_item_type(ScrItem *self)
@@ -404,7 +404,7 @@ void screenio_undefined_item_type(ScrItem *self)
   for (; cur != self; cur = (ScrItem *)cur->a44) {
     if (cur->a24 != 0) {
       if (!sound_is_playing(cur->a24))
-        sound_play(cur->a24, adminmnu_get_dat_102ac4());
+        sound_play(cur->a24, sound_get_volume());
     }
     switch ((unsigned int)cur->a1c) {
     case 1:
@@ -440,9 +440,9 @@ void screenio_undefined_item_type(ScrItem *self)
 #define HAVE_BLK_8 1
 struct BLK_8 { unsigned long d[2]; };
 #endif
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Switches automatic power control and shows the matching picture on its button.
  *  @note DOS VA 0x2ad49, 167 bytes. */
-void screenio_2ad49(int param_1)
+void screenio_toggle_delegate(int param_1)
 
 {
   *(bool *)(g_engineering_env + 0xac) = *(signed char *)(g_engineering_env + 0xac) == (signed char)'\0';

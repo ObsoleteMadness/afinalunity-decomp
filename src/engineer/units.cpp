@@ -13,7 +13,7 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 
-/** Engineering environment record (freed by mech_engineering_destroyed); +0xac is a toggled byte flag here. [asm] Was Ghidra DAT_001896a0 (DOS 0x1896a0). */
+/** Engineering environment record (freed by mech_engineering_destroy); +0xac is a toggled byte flag here. [asm] Was Ghidra DAT_001896a0 (DOS 0x1896a0). */
 #define g_engineering_env (DAT_001896a0)
 
 /** Current ship object compared against in the damage_* routines. [asm] Was Ghidra DAT_001896a8 (DOS 0x1896a8). */
@@ -35,9 +35,9 @@
 #define g_delayed_cues (DAT_00210d4c)
 
 
-/** @brief (not yet identified)
+/** @brief Moves a reactor unit's power one step towards its target and updates its gauge.
  *  @note DOS VA 0x73f02, 658 bytes. */
-void units_73f02(int ship, int unit)
+void units_update_reactor(int ship, int unit)
 {
   int *gauge;
   int step;
@@ -84,12 +84,12 @@ void units_73f02(int ship, int unit)
   }
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Sets the commanded power of all undamaged units of a type to a percentage of their maximum, at most the reserved level.
  *  @note DOS VA 0x74194, 239 bytes. */
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 struct UnitRec74 { char p0[0x20]; int k20; char p24[0x14]; int f38; char p3c[0x24]; int f60; char p64[0xc]; int f70; char p74[0x1c]; int f90; int f94; int f98; };
 struct UnitSys74 { char p0[0x20]; UnitRec74 *units; int count; };
-void units_74194(UnitSys74 *sys, int key, int amount)
+/** @brief Sets the commanded power of all undamaged units of a type to a percentage of their maximum, at most the reserved level. */
+void units_command_power_by_type(UnitSys74 *sys, int key, int amount)
 {
   UnitRec74 *u;
   int v;
@@ -117,10 +117,9 @@ void units_74194(UnitSys74 *sys, int key, int amount)
   }
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Sets the target power of all units of a type to a percentage of their maximum.
  *  @note DOS VA 0x74283, 216 bytes. */
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
-void units_74283(UnitSys74 *sys, int key, int amount)
+void units_set_target_by_type(UnitSys74 *sys, int key, int amount)
 {
   UnitRec74 *u;
   int t;
@@ -246,7 +245,7 @@ void reactor_warning(int side, int countdown, unsigned int stage)
 
 /** @brief Updates a unit's actual power gauge (+4) from its current power level (+0x30).
  *  @note [asm] DOS VA 0x74653, 176 bytes. */
-void units_74653(int unit, int *gauge)
+void units_update_power_gauge(int unit, int *gauge)
 {
   int diff;
   int cur;
@@ -265,7 +264,7 @@ void units_74653(int unit, int *gauge)
 
 /** @brief Updates a unit's requested power gauge (+0) from its target power level (+0x34).
  *  @note [asm] DOS VA 0x74703, 176 bytes. */
-void units_74703(int unit, int *gauge)
+void units_update_request_gauge(int unit, int *gauge)
 {
   int diff;
   int cur;
@@ -282,35 +281,35 @@ void units_74703(int unit, int *gauge)
   gauge[0] = cur;
 }
 
-int units_749aa(...);
+int units_clear_damage(...);
 /** @brief Allocates and initializes an array of system unit records.
  *  @note [asm] DOS VA 0x747c0, 133 bytes. */
-void * units_747c0(int count)
+void * units_create(int count)
 {
   void *units;
   int bytes;
 
   units = (void *)0;
   bytes = count * 0x9c;
-  units = _ncalloc(bytes, "SYSUNIT", "..\\engineer\\units.cpp", 0x2b);
+  units = mem_alloc(bytes, "SYSUNIT", "..\\engineer\\units.cpp", 0x2b);
   if (units == (void *)0) {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "MALLOC of System Units failed!", "..\\engineer\\units.cpp", 0x2f);
     return (void *)0;
   }
-  units_749aa(units, count);
+  units_clear_damage(units, count);
   return units;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Frees a ship's unit array; 0 is the player's ship.
  *  @note DOS VA 0x74845, 82 bytes. */
-void units_74845(int param_1)
+void units_free(int param_1)
 
 {
   if (param_1 == 0) {
     param_1 = g_player_ship;
   }
   if (*(int *)(param_1 + 0x20) != 0) {
-    sprite_free(*(undefined4 *)(param_1 + 0x20),"..\\engineer\\units.cpp",0x42);
+    mem_free(*(undefined4 *)(param_1 + 0x20),"..\\engineer\\units.cpp",0x42);
     *(undefined4 *)(param_1 + 0x20) = 0;
     *(undefined4 *)(param_1 + 0x24) = 0;
   }
@@ -319,7 +318,7 @@ void units_74845(int param_1)
 
 /** @brief Picks a random undamaged unit from a linked list weighted by unit size (+0x84), or 0 on a dud roll.
  *  @note [asm] DOS VA 0x74897, 275 bytes. */
-int units_74897(Menu *self)
+int units_pick_random_target(Menu *self)
 {
   int hi;
   uint roll;
@@ -362,9 +361,9 @@ int units_74897(Menu *self)
   return chosen;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Clears the damage of the first n units of an array.
  *  @note DOS VA 0x749aa, 61 bytes. */
-void units_749aa(int param_1,uint param_2)
+void units_clear_damage(int param_1,uint param_2)
 
 {
   uint uStack_14;
@@ -377,7 +376,7 @@ void units_749aa(int param_1,uint param_2)
 
 /** @brief Filters a linked list of system units, returning a new list of units matching deck/zone param_2.
  *  @note [asm] Mac TrekGame.ppc: 0x12ca68; DOS VA 0x749e7, 98 bytes. */
-int * units_749e7(int *param_1,int param_2)
+int * units_filter_by_zone(int *param_1,int param_2)
 {
   int unit;
   int *node;
@@ -393,9 +392,9 @@ int * units_749e7(int *param_1,int param_2)
   return (int *)result;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Clears the damage of all units but the first; 0 is the player's ship.
  *  @note DOS VA 0x74a49, 87 bytes. */
-void units_74a49(int param_1)
+void units_repair_all(int param_1)
 
 {
   uint uStack_18;
@@ -472,7 +471,7 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned char p
     if (resource == 0) {
       return 0;
     }
-    slot = audio_75719(priority);
+    slot = audio_channel_find_free(priority);
     if (slot == -1) {
       g_last_unit_audio_slot = -1;
       return 0;
@@ -497,7 +496,7 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned char p
         g_unit_audio_slots[slot].speaker_id = -1;
         g_unit_audio_slots[slot].state = -1;
         if (g_unit_audio_slots[slot].queue != 0) {
-          lists_free(g_unit_audio_slots[slot].queue, sprite_free);
+          lists_free(g_unit_audio_slots[slot].queue, mem_free);
         }
         g_unit_audio_slots[slot].queue = 0;
         g_unit_audio_slots[slot].sample = 0;
@@ -516,7 +515,7 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned char p
     if (resource == 0) {
       return 0;
     }
-    slot = audio_75719(priority);
+    slot = audio_channel_find_free(priority);
     if (slot == -1) {
       g_last_unit_audio_slot = -1;
       return 0;
@@ -534,7 +533,7 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned char p
     if (resource == 0) {
       return 0;
     }
-    slot = audio_75719(priority);
+    slot = audio_channel_find_free(priority);
     if (slot == -1) {
       g_last_unit_audio_slot = -1;
       return 0;
@@ -558,11 +557,11 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned char p
       g_unit_audio_slots[slot].speaker_id = -1;
       g_unit_audio_slots[slot].state = -1;
       if (g_unit_audio_slots[slot].queue != 0) {
-        lists_free(g_unit_audio_slots[slot].queue, sprite_free);
+        lists_free(g_unit_audio_slots[slot].queue, mem_free);
       }
       g_unit_audio_slots[slot].queue = 0;
     }
-    lists_free(g_delayed_cues, sprite_free);
+    lists_free(g_delayed_cues, mem_free);
     g_delayed_cues = 0;
     g_last_unit_audio_slot = -1;
     break;
@@ -582,7 +581,7 @@ void sound_cue_play(int cue, unsigned char flags)
     if (cue >= 0 && cue <= 0x83) {
       c = (UnitCue *)((char *)g_unit_cues + cue * 0x14);
       if (c->next_time <= (int)g_game_clock)
-        if (!audio_759d9(c->id)) {
+        if (!audio_speaker_is_busy(c->id)) {
           if (c->sample != 0)
             units_control_audio(c->sample, 1, c->id, flags, shiploop_get_dat_102ac4());
           else

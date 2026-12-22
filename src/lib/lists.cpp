@@ -4,8 +4,8 @@
 #include "trace.h"
 #include <stddef.h>
 
-extern "C" void *_ncalloc(unsigned bytes, const char *tag, const char *file, int line);
-void sprite_free(void *data, const char *file, int line);
+extern "C" void *mem_alloc(unsigned bytes, const char *tag, const char *file, int line);
+void mem_free(void *data, const char *file, int line);
 
 #if defined(PLATFORM_MAC)
 void mac_fatal_error(int code, char *message);
@@ -71,7 +71,7 @@ void lists_free_pools()
     }
     while (pool != 0) {
       next = pool->next;
-      sprite_free(pool, list_file, 0x99);
+      mem_free(pool, list_file, 0x99);
       pool = next;
     }
     current_pool = 0;
@@ -88,7 +88,7 @@ void lists_add_pool()
 
     pool = 0;
     tail = 0;
-    pool = (ListPool *)_ncalloc(sizeof(ListPool), "LIST_MEM", list_file, 0xaa);
+    pool = (ListPool *)mem_alloc(sizeof(ListPool), "LIST_MEM", list_file, 0xaa);
     if (pool == 0) {
 #if defined(PLATFORM_MAC)
         mac_fatal_error(1, "No memory for list pool.");
@@ -241,7 +241,7 @@ void lists_compact_pools()
                 other = pool->next;
             if (current_pool == pool)
                 current_pool = other;
-            sprite_free(pool, list_file, list_reclaim_line);
+            mem_free(pool, list_file, list_reclaim_line);
             pool = other;
         }
         else {

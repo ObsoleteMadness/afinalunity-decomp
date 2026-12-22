@@ -1,14 +1,24 @@
-/** @file cpputils_opt.cpp */
+/** @file cpputils_opt.cpp
+ *  @brief Optimised part of lib/cpputils.cpp: delays, the shadow palette, full-screen pictures, growing arrays, the data file.
+ *  Built without inline expansion: the original calls its own small helpers.
+ *  @cflags -5s -onatx -s
+ */
 
-#define NOPROTO_cpputils_148f8
-#define NOPROTO_cpputils_14c28
-#define NOPROTO_cpputils_14804
-#define NOPROTO_cpputils_14910
-#define NOPROTO_cpputils_14bf0
+#define NOPROTO_cpputils_show_palette
+#define NOPROTO_cpputils_close_data_file
+#define NOPROTO_cpputils_delay
+#define NOPROTO_cpputils_load_standard_palette
+#define NOPROTO_cpputils_set_palette
+#define NOPROTO_cpputils_show_picture
+#define NOPROTO_cpputils_wait_ticks
+#define NOPROTO_cpputils_grow_array
+#define NOPROTO_cpputils_fill_rect
+#define NOPROTO_cpputils_open_data_file
 
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
+#include <string.h>
 #include <math.h>
 #include "classes.h"
 #define g_game_clock g_game_clock_untyped   /* globals.h types it undefined4; this file needs it volatile */
@@ -27,7 +37,7 @@ extern volatile long g_game_clock;           /**< DOS 0x159554: 18.2 Hz BIOS tic
 /** Upper 128 colours of g_palette (g_palette + 0x180). [asm] Was Ghidra DAT_0020f868 (DOS 0x20f868). */
 #define g_palette_upper_half (DAT_0020f868)
 
-/** Clip/update rectangle left, set by cpputils_14840 and passed (as a rect) to awayteam_35064. [inf] Was Ghidra DAT_001896b4 (DOS 0x1896b4). */
+/** Clip/update rectangle left, set by cpputils_update_rect and passed (as a rect) to awayteam_35064. [inf] Was Ghidra DAT_001896b4 (DOS 0x1896b4). */
 #define g_clip_rect_left (DAT_001896b4)
 
 /** Clip/update rectangle top. [inf] Was Ghidra DAT_001896b8 (DOS 0x1896b8). */
@@ -39,25 +49,26 @@ extern volatile long g_game_clock;           /**< DOS 0x159554: 18.2 Hz BIOS tic
 /** Clip/update rectangle bottom. [inf] Was Ghidra DAT_001896c0 (DOS 0x1896c0). */
 #define g_clip_rect_bottom (DAT_001896c0)
 
-/** Palette update pending flag (set by cpputils_1499c, tested by cpputils_14874). [inf] Was Ghidra DAT_001896c4 (DOS 0x1896c4). */
+/** Palette update pending flag (set by cpputils_show_picture, tested by cpputils_set_palette). [inf] Was Ghidra DAT_001896c4 (DOS 0x1896c4). */
 #define g_palette_dirty (DAT_001896c4)
 
-/** Re-entrancy guard toggled by cpputils_14910/1499c. [inf] Was Ghidra DAT_001896b0 (DOS 0x1896b0). */
+/** Re-entrancy guard toggled by cpputils_load_standard_palette/1499c. [inf] Was Ghidra DAT_001896b0 (DOS 0x1896b0). */
 #define g_palette_busy (DAT_001896b0)
 int runtime_b2b94(...);
-void cpputils_148f8(void);
-void cpputils_14c28(void);
+void cpputils_show_palette(void);
+void cpputils_close_data_file(void);
 
 int runtime_b292a(...);
-void cpputils_14804(undefined4 param_1);
-void cpputils_14910(void);
-void cpputils_14bf0(void);
+void cpputils_delay(undefined4 param_1);
+void cpputils_load_standard_palette(void);
+void cpputils_set_palette(void *colours,int count,int first,char temporary);
+void cpputils_open_data_file(void);
 extern int zipfd;
 extern char zipfn[0x40];
 
 /** @brief Busy-wait for a delay of (units * 0x123 / 10) game ticks.
  *  @note [asm] DOS VA 0x14804, 59 bytes. */
-void cpputils_14804(short units)
+void cpputils_delay(short units)
 {
   unsigned short elapsed = 0;
   unsigned long ticks = units * 0x123 / 10;
@@ -70,7 +81,7 @@ void cpputils_14804(short units)
   } while (!elapsed);
 }
 
-void cpputils_14840(undefined4 param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4)
+void cpputils_update_rect(undefined4 param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4)
 
 {
   g_clip_rect_left = param_1;
@@ -81,81 +92,54 @@ void cpputils_14840(undefined4 param_1,undefined4 param_2,undefined4 param_3,und
   return;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x14874, 129 bytes. */
-void cpputils_14874(undefined4 *param_1,int param_2,int param_3,undefined4 param_4)
-
+/** @brief Copies colours into the shadow palette and shows them, or shows them only until the next call.
+ *  @param colours 3 bytes for each colour
+ *  @param temporary nonzero: show the colours without storing them; the next stored change then restores all 256
+ *  @note [asm] DOS VA 0x14874, 129 bytes. */
+void cpputils_set_palette(void *colours,int count,int first,char temporary)
 {
-  uint uVar1;
-  undefined4 *puVar2;
-  
-  if ((signed char)param_4 == '\0') {
-    puVar2 = (undefined4 *)(&g_palette + param_3 * 3);
-    for (uVar1 = (uint)(param_2 * 3) >> 2; uVar1 != 0; uVar1 = uVar1 - 1) {
-      *puVar2 = *param_1;
-      param_1 = param_1 + 1;
-      puVar2 = puVar2 + 1;
-    }
-    for (uVar1 = param_2 * 3 & 3; uVar1 != 0; uVar1 = uVar1 - 1) {
-      *(undefined1 *)puVar2 = *(undefined1 *)param_1;
-      param_1 = (undefined4 *)((int)param_1 + 1);
-      puVar2 = (undefined4 *)((int)puVar2 + 1);
-    }
-    if (!(g_palette_dirty)) {
-      param_1 = (undefined4 *)&g_palette;
+  char *target = (char *)&g_palette + first * 3;
+  int size = count * 3;
+
+  if (!temporary) {
+    memcpy(target,colours,size);
+    if (!g_palette_dirty) {
+      awayteam_33bda(&g_palette,count,first);
     }
     else {
-      param_3 = 0;
-      param_2 = 0x100;
-      param_1 = (undefined4 *)&g_palette;
-      g_palette_dirty = (signed char)param_4;
+      g_palette_dirty = 0;
+      awayteam_33bda(&g_palette,0x100,0);
     }
   }
   else {
-    g_palette_dirty = '\x01';
+    g_palette_dirty = 1;
+    awayteam_33bda(colours,count,first);
   }
-  awayteam_33bda(param_1,param_2,param_3);
-  return;
 }
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x148f8, 21 bytes. */
-void cpputils_148f8(void)
+void cpputils_show_palette(void)
 
 {
   awayteam_33bda(&g_palette,0x100,0);
   return;
 }
 
-void cpputils_14910(void)
-
+/** @brief Loads STANDARD.PAL into the upper half of the shadow palette, once.
+ *  @note [asm] DOS VA 0x14910, 81 bytes. */
+void cpputils_load_standard_palette(void)
 {
-  char *pcVar3;
-  Menu *pMVar2;
-  int iVar1;
-  Menu *self;
-  
   if (g_palette_busy == 0) {
-    self = (Menu *)resmgr_2160c("STANDARD.PAL",(SCRIPT *)0x0);
-    pMVar2 = self;
-    pcVar3 = (char *)&g_palette_upper_half;
-    for (iVar1 = 0x60; iVar1 != 0; iVar1--) {
-      *(undefined4 *)pcVar3 = *(undefined4 *)pMVar2;
-      pMVar2 = (Menu *)&pMVar2->field_0x4;
-      pcVar3 = pcVar3 + 4;
-    }
-    for (iVar1 = 0; iVar1 != 0; iVar1--) {
-      *pcVar3 = pMVar2->field0_0x0;
-      pMVar2 = (Menu *)&pMVar2->field1_0x1;
-      pcVar3++;
-    }
-    resmgr_free(self);
+    void *colours = (void *)resmgr_2160c("STANDARD.PAL",0);
+
+    memcpy(&g_palette_upper_half,colours,0x180);
+    resmgr_free(colours);
     g_palette_busy = 1;
   }
-  return;
 }
 
-void cpputils_14964(int param_1)
+void cpputils_clear_screen(int param_1)
 
 {
   memset(PTR_DAT_0010534c,param_1,0x4b000);
@@ -164,151 +148,124 @@ void cpputils_14964(int param_1)
   return;
 }
 
-void cpputils_1499c(undefined4 param_1,uint param_2)
-
+/** @brief Shows a full-screen picture file: an optional palette followed by the pixels.
+ *  @param flags 1 the file starts with a palette, 2 of 128 colours instead of 256, 0x20 reload the standard
+ *         palette, 0x40 do not clear the screen first, 0x80 skip the file's palette
+ *  @note [asm] DOS VA 0x1499c, 217 bytes. */
+void cpputils_show_picture(char *name,int flags)
 {
-  Menu *self;
-  uint uVar1;
-  int iVar2;
-  char *pcVar3;
-  char *pcVar4;
-  int local_14;
-  
-  if ((param_2 & 0x20) != 0) {
+  int size;
+  char *file;
+  int skip;
+
+  if (flags & 0x20) {
     g_palette_busy = 0;
   }
-  cpputils_14910();
-  self = (Menu *)resmgr_2160c(param_1,(SCRIPT *)&local_14);
-  if ((param_2 & 0x40) == 0) {
-    cpputils_14964(0x80);
+  cpputils_load_standard_palette();
+  file = (char *)resmgr_2160c(name,&size);
+  if (!(flags & 0x40)) {
+    cpputils_clear_screen(0x80);
   }
-  uVar1 = (param_2 & 0xff) << 8;
-  if ((((uVar1 & 0x100) != 0) && ((param_2 & 0x80) == 0))) {
-    iVar2 = 0x100;
-    if ((uVar1 & 0x200) != 0) {
-      iVar2 = 0x80;
+  if ((flags & 1) && !(flags & 0x80)) {
+    skip = 0x100;
+    if (flags & 2) {
+      skip = 0x80;
     }
-    if ((param_2 & 0x20) != 0) {
+    if (flags & 0x20) {
       g_palette_dirty = 1;
     }
-    cpputils_14874(self,0x80,0,0);
-    iVar2 = iVar2 * 3;
+    cpputils_set_palette(file,0x80,0,0);
+    skip *= 3;
+  }
+  else if ((flags & 1) && (flags & 0x80)) {
+    skip = 0x300;
+    if (flags & 2) {
+      skip = 0x180;
+    }
   }
   else {
-    uVar1 = (param_2 & 0xff) << 8;
-    if ((((uVar1 & 0x100) != 0) && ((param_2 & 0x80) != 0))) {
-      iVar2 = 0x300;
-      if ((uVar1 & 0x200) != 0) {
-        iVar2 = 0x180;
-      }
-    }
-    else {
-      iVar2 = 0;
-    }
+    skip = 0;
   }
-  pcVar3 = &self->field0_0x0 + iVar2;
-  pcVar4 = (char *)(PTR_DAT_0010534c);
-  for (uVar1 = (uint)(local_14 - iVar2) >> 2; uVar1 != 0; uVar1 = uVar1 - 1) {
-    *(undefined4 *)pcVar4 = *(undefined4 *)pcVar3;
-    pcVar3 = pcVar3 + 4;
-    pcVar4 = pcVar4 + 4;
-  }
-  for (uVar1 = local_14 - iVar2 & 3; uVar1 != 0; uVar1 = uVar1 - 1) {
-    *pcVar4 = *pcVar3;
-    pcVar3 = pcVar3 + 1;
-    pcVar4 = pcVar4 + 1;
-  }
-  resmgr_free(self);
-  return;
+  memcpy(*(char **)&PTR_DAT_0010534c,file + skip,size - skip);
+  resmgr_free(file);
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x14a78, 26 bytes. */
-void cpputils_14a78(int param_1)
-
+/** @brief Waits for a number of clock ticks.
+ *  @note [asm] DOS VA 0x14a78, 26 bytes. */
+void cpputils_wait_ticks(int ticks)
 {
-  do {
-  } while (g_game_clock < g_game_clock + param_1);
-  return;
-}
+  int end = g_game_clock + ticks;
 
-#define PTR_DAT_0010534c (*(char **)&PTR_DAT_0010534c)
-void cpputils_fill_rect(int param_1,int param_2,int param_3,int param_4,int param_5)
-
-{
-  undefined *s;
-  undefined *puVar1;
-  
-  puVar1 = (undefined *)(PTR_DAT_0010534c + param_1 + param_4 * g_screen_width);
-  for (s = (undefined *)(PTR_DAT_0010534c + param_1 + param_2 * g_screen_width); s <= puVar1; s = s + g_screen_width) {
-    memset(s,param_5,(param_3 - param_1) + 1);
+  while (g_game_clock < end) {
   }
-  return;
 }
-#undef PTR_DAT_0010534c
 
-undefined4 cpputils_14ae8(int *param_1,int *param_2,int param_3,int param_4,size_t param_5)
-
+/** @brief Fills a rectangle (all edges included) of the screen buffer with one colour.
+ *  @note [asm] DOS VA 0x14a94, 83 bytes. */
+void cpputils_fill_rect(int left,int top,int right,int bottom,int colour)
 {
-  int iVar1;
-  undefined4 *puVar2;
-  uint uVar3;
-  size_t in_EDX;
-  undefined4 *puVar4;
-  uint uVar5;
-  undefined4 *puVar6;
-  
-  iVar1 = *param_2;
-  if (iVar1 <= param_3) {
-    uVar5 = iVar1 * param_4;
-    while (iVar1 <= param_3) {
-      iVar1 = (iVar1 * param_4 + 0x1ff) / param_4;
-      in_EDX = iVar1 * param_4;
+  char *row = *(char **)&PTR_DAT_0010534c + top * g_screen_width + left;
+  char *last = *(char **)&PTR_DAT_0010534c + bottom * g_screen_width + left;
+  int width = right - left + 1;
+
+  while (row <= last) {
+    memset(row,colour,width);
+    row += g_screen_width;
+  }
+}
+
+/** @brief Grows an array so that an index fits; the new size is rounded up by 0x1ff bytes at a time.
+ *  @param array address of the pointer to the items
+ *  @param capacity number of items allocated, updated
+ *  @param index the item that must fit
+ *  @param item_size bytes for each item
+ *  @param tag name of the allocation
+ *  @return 1
+ *  @note [asm] DOS VA 0x14ae8, 192 bytes. */
+int cpputils_grow_array(void **array,int *capacity,int index,int item_size,const char *tag)
+{
+  if (index >= *capacity) {
+    int count = *capacity;
+    int old_size = count * item_size;
+    int size;
+
+    while (index >= count) {
+      count = (count * item_size + 0x1ff) / item_size;
+      size = count * item_size;
     }
-    puVar2 = (undefined4 *)_ncalloc(in_EDX,(const char *)param_5,"..\\lib\\cpputils.cpp",0xee);
-    if (puVar2 == (undefined4 *)0x0) {
-      sttng_fatal_error(1,"can\'t alloc",0xffffffff);
+    void *grown = (void *)_ncalloc(size,tag,"..\\lib\\cpputils.cpp",0xee);
+    if (grown == 0) {
+      sttng_fatal_error(1,"can't alloc",-1);
     }
-    if (0 < (int)uVar5) {
-      puVar4 = (undefined4 *)*param_1;
-      puVar6 = puVar2;
-      for (uVar3 = uVar5 >> 2; uVar3 != 0; uVar3 = uVar3 - 1) {
-        *puVar6 = *puVar4;
-        puVar4 = puVar4 + 1;
-        puVar6 = puVar6 + 1;
-      }
-      for (uVar5 = uVar5 & 3; uVar5 != 0; uVar5 = uVar5 - 1) {
-        *(undefined1 *)puVar6 = *(undefined1 *)puVar4;
-        puVar4 = (undefined4 *)((int)puVar4 + 1);
-        puVar6 = (undefined4 *)((int)puVar6 + 1);
-      }
+    if (old_size > 0) {
+      memcpy(grown,*array,old_size);
     }
-    *param_2 = iVar1;
-    if (*param_1 != 0) {
-      sprite_free(*param_1,"..\\lib\\cpputils.cpp",0xf9);
+    *capacity = count;
+    if (*array != 0) {
+      sprite_free(*array,"..\\lib\\cpputils.cpp",0xf9);
     }
-    *param_1 = (int)puVar2;
+    *array = grown;
   }
   return 1;
 }
 
 /** @brief Read a little-endian 16-bit value from an unaligned byte pointer.
  *  @note [asm] DOS VA 0x14bb0, 19 bytes. */
-unsigned short cpputils_14bb0(unsigned char *bytes)
+unsigned short cpputils_read_u16(unsigned char *bytes)
 {
   return (unsigned short)((bytes[1] << 8) | bytes[0]);
 }
 
 /** @brief Read a little-endian 32-bit value from an unaligned byte pointer.
  *  @note [asm] DOS VA 0x14bc4, 44 bytes. */
-unsigned long cpputils_14bc4(unsigned char *bytes)
+unsigned long cpputils_read_u32(unsigned char *bytes)
 {
   return ((unsigned long)bytes[3] << 24) | ((unsigned long)bytes[2] << 16) | ((unsigned long)bytes[1] << 8) | bytes[0];
 }
 
 /** @brief Open the data file (retrying every 0xc0 ticks until it succeeds), storing the handle in a global.
  *  @note [asm] DOS VA 0x14bf0, 55 bytes. */
-void cpputils_14bf0(void)
+void cpputils_open_data_file(void)
 {
   long deadline;
 
@@ -325,7 +282,7 @@ void cpputils_14bf0(void)
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x14c28, 29 bytes. */
-void cpputils_14c28(void)
+void cpputils_close_data_file(void)
 
 {
   runtime_b2b94(zipfd);

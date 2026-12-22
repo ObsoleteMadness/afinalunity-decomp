@@ -11,6 +11,27 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 
+/** Engineering environment record (freed by mech_engineering_destroyed); +0xac is a toggled byte flag here. [asm] Was Ghidra DAT_001896a0 (DOS 0x1896a0). */
+#define g_engineering_env (DAT_001896a0)
+
+/** Current ship object compared against in the damage_* routines. [asm] Was Ghidra DAT_001896a8 (DOS 0x1896a8). */
+#define g_player_ship (DAT_001896a8)
+
+/** Playback volume used for the streamed audio resource at start-up (sibling of g_sound_volume 0x102ac4). [inf] Was Ghidra DAT_00102ac0 (DOS 0x102ac0). */
+#define g_music_volume (DAT_00102ac0)
+
+/** Set to 1 by reactor_warning while the warning is showing. [inf] Was Ghidra DAT_00210df8 (DOS 0x210df8). */
+#define g_reactor_warning_active (DAT_00210df8)
+
+/** Master flag: non-zero when the sound driver is up and cues may be scheduled (g_unit_audio_enabled in globals.txt). [asm] Was Ghidra DAT_00189558 (DOS 0x189558). */
+#define g_audio_enabled (DAT_00189558)
+
+/** Ambient/background audio enabled flag checked in units_control_audio. [inf] Was Ghidra DAT_00189559 (DOS 0x189559). */
+#define g_ambient_audio_enabled (DAT_00189559)
+
+/** Head of the list of DelayedAudioCue nodes waiting for their play_time. [asm] Was Ghidra DAT_00210d4c (DOS 0x210d4c). */
+#define g_delayed_cues (DAT_00210d4c)
+
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x73f02, 658 bytes. */
@@ -27,7 +48,7 @@ void units_73f02(int ship, int unit)
     }
     return;
   }
-  if (ship != DAT_001896a8 || *(char *)(DAT_001896a0 + 0xac) != (char)0)
+  if (ship != g_player_ship || *(char *)(g_engineering_env + 0xac) != (char)0)
   if ((int)g_game_clock > *(int *)(unit + 0x58)) {
     if (*(int *)(unit + 0x98) != 0 && *(int *)(unit + 0x98) != *(int *)(unit + 0x30)) {
       if (*(int *)(unit + 0x90) != 0)
@@ -56,7 +77,7 @@ void units_73f02(int ship, int unit)
   }
   if (gauge != 0) {
     gauge[1] = (int)((double)*(int *)(unit + 0x30) / (double)*(int *)(unit + 0x38) * 100.0);
-    if (*(char *)(DAT_001896a0 + 0xac) != (char)0)
+    if (*(char *)(g_engineering_env + 0xac) != (char)0)
       gauge[0] = (int)((double)*(int *)(unit + 0x34) / (double)*(int *)(unit + 0x38) * 100.0);
   }
 }
@@ -189,7 +210,7 @@ void reactor_warning(int side, int countdown, unsigned int stage)
     sound_cue_queue(0x47, 0);
     sound_cue_queue(0x4e, 0);
     g_space_mode = 0x1fe;
-    DAT_00210df8 = 1;
+    g_reactor_warning_active = 1;
     break;
   default:
     break;
@@ -303,7 +324,7 @@ void units_74845(int param_1)
 
 {
   if (param_1 == 0) {
-    param_1 = DAT_001896a8;
+    param_1 = g_player_ship;
   }
   if (*(int *)(param_1 + 0x20) != 0) {
     sprite_free(*(undefined4 *)(param_1 + 0x20),"..\\engineer\\units.cpp",0x42);
@@ -402,7 +423,7 @@ void units_74a49(int param_1)
   int local_14;
   
   if (param_1 == 0) {
-    param_1 = DAT_001896a8;
+    param_1 = g_player_ship;
   }
   local_14 = *(int *)(param_1 + 0x20);
   for (uStack_18 = 1; uStack_18 < *(uint *)(param_1 + 0x24); uStack_18++) {
@@ -449,18 +470,21 @@ int units_fire_phaser_banks(int param_1,float param_2,int param_3,char param_4)
   return total >> 2;
 }
 
+/** The 3 voice channels (sample, speaker, state, start time, queue). [asm] Was Ghidra DAT_00164be4 (DOS 0x164be4). */
 #define g_unit_audio_slots ((AudioChannel *)&DAT_00164be4)
+/** Per-speaker volume table. [asm] Was Ghidra DAT_00164c20 (DOS 0x164c20). */
 #define g_unit_speaker_volumes ((unsigned int *)&DAT_00164c20)
+/** Index (0..2) of the channel new queued cues chain onto. [asm] Was Ghidra DAT_00164be0 (DOS 0x164be0). */
 #define g_last_unit_audio_slot DAT_00164be0
 
 /** Play, replace, or release audio in the shared unit sound slots.
  *  @note DOS VA 0x74bb4, 1244 bytes. */
 char *units_control_audio(char *resource, int mode, int speaker, unsigned int priority, unsigned long volume)
 {
-  if (mode == 0 && !DAT_00189559) {
+  if (mode == 0 && !g_ambient_audio_enabled) {
     return 0;
   }
-  if (!DAT_00189558) {
+  if (!g_audio_enabled) {
     return 0;
   }
 
@@ -507,7 +531,7 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned int pr
     if (resource == 0 || !*resource) {
       return 0;
     }
-    sounds_load_ambient_track(resource, 1, 0, DAT_00102ac0);
+    sounds_load_ambient_track(resource, 1, 0, g_music_volume);
     g_last_unit_audio_slot = -1;
     return 0;
   case 1:
@@ -560,8 +584,8 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned int pr
       }
       g_unit_audio_slots[slot].queue = 0;
     }
-    lists_for_each(DAT_00210d4c, sprite_free);
-    DAT_00210d4c = 0;
+    lists_for_each(g_delayed_cues, sprite_free);
+    g_delayed_cues = 0;
     g_last_unit_audio_slot = -1;
     break;
   }

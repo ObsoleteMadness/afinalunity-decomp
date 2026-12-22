@@ -79,6 +79,63 @@
 
 /** Block read/written with the save game by space_81ab1/bad_file_load (4 bytes). [inf] Was Ghidra DAT_00210e94 (DOS 0x210e94). */
 #define g_space_saved_block (DAT_00210e94)
+
+/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra g_space_env_ptr (DOS 0x1896a4). */
+#define g_space_env_ptr (DAT_001896a4)
+
+/** Engineering environment record (freed by mech_engineering_destroyed); +0xac is a toggled byte flag here. [asm] Was Ghidra g_engineering_env (DOS 0x1896a0). */
+#define g_engineering_env (DAT_001896a0)
+
+/** Current ship object compared against in the damage_* routines. [asm] Was Ghidra g_player_ship (DOS 0x1896a8). */
+#define g_player_ship (DAT_001896a8)
+
+/** Script argument (0xffffffff = none) handed to the viewscreen/flight movie code. [inf] Was Ghidra g_viewscr_trigger_arg (DOS 0x167f8c). */
+#define g_viewscr_trigger_arg (DAT_00167f8c)
+
+/** Flag cleared in flight_combined_reactor_output. [inf] Was Ghidra g_flight_flag_d (DOS 0x210d54). */
+#define g_flight_flag_d (DAT_00210d54)
+
+/** Set to 1 by reactor_warning while the warning is showing. [inf] Was Ghidra g_reactor_warning_active (DOS 0x210df8). */
+#define g_reactor_warning_active (DAT_00210df8)
+
+/** Last difficulty value seen by space_80e90 (detects a change). [inf] Was Ghidra g_last_difficulty (DOS 0x16642c). */
+#define g_last_difficulty (DAT_0016642c)
+
+/** Space animation selector, 0 = none (passed to anim_794f3). [inf] Was Ghidra g_space_anim_a (DOS 0x210d60). */
+#define g_space_anim_a (DAT_00210d60)
+
+/** Space effect mode passed to fx_7a025; 4 = none. [inf] Was Ghidra g_space_fx_mode (DOS 0x210d5c). */
+#define g_space_fx_mode (DAT_00210d5c)
+
+/** Space animation byte (passed to anim_79303, saved with the combat state). [inf] Was Ghidra g_space_anim_b (DOS 0x210d61). */
+#define g_space_anim_b (DAT_00210d61)
+
+/** Space combat state flags (bit 0 and bit 1 tested in space_80e90). [inf] Was Ghidra g_space_flags (DOS 0x210df4). */
+#define g_space_flags (DAT_00210df4)
+
+/** Target/selection id, 0xffffffff = none. [inf] Was Ghidra g_space_target_id (DOS 0x166430). */
+#define g_space_target_id (DAT_00166430)
+
+/** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] Was Ghidra g_space_env_a (DOS 0x210924). */
+#define g_space_env_a (DAT_00210924)
+
+/** Value copied into the sub-record at +8. [inf] Was Ghidra g_space_env_b (DOS 0x210930). */
+#define g_space_env_b (DAT_00210930)
+
+/** Value copied into the sub-record at +0xc. [inf] Was Ghidra g_space_env_c (DOS 0x21092c). */
+#define g_space_env_c (DAT_0021092c)
+
+/** Cleared during space initialisation. [inf] Was Ghidra g_space_init_flag_a (DOS 0x210e08). */
+#define g_space_init_flag_a (DAT_00210e08)
+
+/** Set to 3 during space initialisation. [inf] Was Ghidra g_space_init_mode (DOS 0x210e18). */
+#define g_space_init_mode (DAT_00210e18)
+
+/** Cleared during space initialisation. [inf] Was Ghidra g_space_init_flag_b (DOS 0x210d58). */
+#define g_space_init_flag_b (DAT_00210d58)
+
+/** Block read/written with the save game by space_81ab1/bad_file_load (4 bytes). [inf] Was Ghidra g_space_saved_block (DOS 0x210e94). */
+#define g_space_saved_block (DAT_00210e94)
 int runtime_b1123(...);
 
 int runtime_b0dcd(...);
@@ -499,7 +556,7 @@ bool space_80e37(undefined4 *param_1)
   return uVar1 == 1;
 }
 
-/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra DAT_001896a4 (DOS 0x1896a4). */
+/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra g_space_env_ptr (DOS 0x1896a4). */
 #define DAT_001896a4 (*(int **)&DAT_001896a4)
 int space_80e90(void)
 
@@ -617,7 +674,7 @@ SpcEnv * space_error_couldn_t(void)
   return pSVar1;
 }
 
-/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra DAT_001896a4 (DOS 0x1896a4). */
+/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra g_space_env_ptr (DOS 0x1896a4). */
 #define DAT_001896a4 (*(int **)&DAT_001896a4)
 undefined1 space_space_structure_seems(void)
 
@@ -645,7 +702,7 @@ undefined1 space_space_structure_seems(void)
 }
 #undef g_space_env_ptr
 
-/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra DAT_001896a4 (DOS 0x1896a4). */
+/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra g_space_env_ptr (DOS 0x1896a4). */
 #define DAT_001896a4 (*(int **)&DAT_001896a4)
 /** @brief (inferred [inf]) contains the string "SPACE COMBAT REDUCED.\\n"
  *  @note DOS VA 0x8136a, 770 bytes. */
@@ -729,7 +786,7 @@ undefined4 space_space_combat_reduced(void)
 }
 #undef g_space_env_ptr
 
-/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra DAT_001896a4 (DOS 0x1896a4). */
+/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra g_space_env_ptr (DOS 0x1896a4). */
 #define DAT_001896a4 (*(int **)&DAT_001896a4)
 undefined4 space_initialization_failed_program(void)
 
@@ -819,7 +876,7 @@ undefined4 space_initialization_failed_program(void)
 }
 #undef g_space_env_ptr
 
-/** Current ship object compared against in the damage_* routines. [asm] Was Ghidra DAT_001896a8 (DOS 0x1896a8). */
+/** Current ship object compared against in the damage_* routines. [asm] Was Ghidra g_player_ship (DOS 0x1896a8). */
 #define DAT_001896a8 (*(SHIPUNIT **)&DAT_001896a8)
 /** @brief (not yet identified)
  *  @note DOS VA 0x81ab1, 1165 bytes. */
@@ -910,11 +967,11 @@ void space_81ab1(undefined4 param_1)
 }
 #undef g_player_ship
 
-/** Engineering environment record (freed by mech_engineering_destroyed); +0xac is a toggled byte flag here. [asm] Was Ghidra DAT_001896a0 (DOS 0x1896a0). */
+/** Engineering environment record (freed by mech_engineering_destroyed); +0xac is a toggled byte flag here. [asm] Was Ghidra g_engineering_env (DOS 0x1896a0). */
 #define DAT_001896a0 (*(char **)&DAT_001896a0)
-/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra DAT_001896a4 (DOS 0x1896a4). */
+/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra g_space_env_ptr (DOS 0x1896a4). */
 #define DAT_001896a4 (*(int **)&DAT_001896a4)
-/** Current ship object compared against in the damage_* routines. [asm] Was Ghidra DAT_001896a8 (DOS 0x1896a8). */
+/** Current ship object compared against in the damage_* routines. [asm] Was Ghidra g_player_ship (DOS 0x1896a8). */
 #define DAT_001896a8 (*(SHIPUNIT **)&DAT_001896a8)
 void space_bad_file_load(undefined4 param_1)
 

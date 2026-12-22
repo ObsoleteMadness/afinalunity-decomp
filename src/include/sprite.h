@@ -13,7 +13,7 @@ void util_free(void *data);
 /** The sprite table of the away-mission screen (DOS 0x20fa10). */
 extern byte g_game_sprites[];
 /** Finds a sprite's animation data by id in a sprite table.  DOS 0x24e12 [inf] */
-void *sprite_file_name(void *table, int id, int unknown);
+void *sprite_file_name(void *table, int id, int kind);
 
 struct Object;
 struct WindowBackingStore;
@@ -62,7 +62,7 @@ struct SpriteCache {
 
 class Sprite {
 public:
-    Sprite(void *data, int unknown);                     /**< DOS 0x23ce6 */
+    Sprite(void *data, int visible);                     /**< DOS 0x23ce6 */
     ~Sprite();                                          /**< DOS 0x240f2 sprite_destroy */
     void *operator new(size_t size, const char *file, int line) { return util_alloc_zeroed(size, file, line); }
     void operator delete(void *p) { util_free(p); }

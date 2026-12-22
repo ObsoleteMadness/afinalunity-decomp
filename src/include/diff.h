@@ -89,7 +89,7 @@ dword diff_game_clock();
 #if defined(PLATFORM_MAC)
 /* Clock base and TickCount anchor at TOC references 0x10000374 and 0x10000370. */
 extern dword g_mac_clock_base, g_mac_tick_base;
-dword compat_mac_19734c(void);
+dword compat_mac_ticks(void);
 #endif
 #endif
 

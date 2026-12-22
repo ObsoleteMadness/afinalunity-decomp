@@ -791,7 +791,7 @@ void mono_window_free(MonoWindow *window)
   mem_free(window,"..\\lib\\win.cpp",0x476);
 }
 
-/** @brief (not yet identified)
+/** @brief Draws a debug window: brings an inactive one to the front, otherwise redraws it as a dialog or a framed text window.
  *  @relates MonoWindow
  *  @note DOS VA 0x2cbdf, 84 bytes. */
 void mono_window_draw(MonoWindow *self)
@@ -832,7 +832,7 @@ void mono_window_cycle(void)
   mono_redraw_all();
 }
 
-/** @brief (not yet identified)
+/** @brief Minimizes a debug window, sends it to the back and redraws the screen.
  *  @relates MonoWindow
  *  @note DOS VA 0x2cce5, 41 bytes. */
 void mono_window_minimize(MonoWindow *self)
@@ -844,7 +844,7 @@ void mono_window_minimize(MonoWindow *self)
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Restores a minimized debug window; one that is not minimized grows to the full screen.
  *  @relates MonoWindow
  *  @note DOS VA 0x2cd0e, 79 bytes. */
 void mono_window_restore(MonoWindow *self)
@@ -1715,7 +1715,7 @@ void mono_field_bind(MonoField *field,int type,void *data)
   field->data = (signed char *)data;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Clears a dialog field's two pointers at +0x34 and +0x38.
  *  @note DOS VA 0x2ec96, 37 bytes. */
 void mono_field_unbind(int field)
 
@@ -1821,7 +1821,7 @@ void mono_menu_remove(MonoMenu *menu,MonoMenu *parent)
   }
 }
 
-/** @brief (not yet identified)
+/** @brief Frees a debug menu and, recursively, its submenus.
  *  @note DOS VA 0x2efe3, 89 bytes. */
 void mono_menu_free(int menu)
 
@@ -2724,8 +2724,6 @@ void mono_show_frame_rate(int ticks)
   *g_mono_counter_cell = g_mono_counter_text[5];
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
- *  @note DOS VA 0x30933, 107 bytes. */
 /** @brief Writes up to 40 characters at the start of the monochrome screen.
  *  @note [asm] DOS VA 0x30933, 107 bytes. */
 void mono_show_status(char *text)

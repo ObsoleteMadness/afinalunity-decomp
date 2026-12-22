@@ -55,7 +55,7 @@ extern int  *g_exit_art;            /**< DOS 0x2113dc: sprite table of EXIT.MRG 
 extern int   g_game_clock;               /**< DOS 0x159554 */
 extern char  g_mono_modal_flag;
 
-struct MouseState { char b0; char button; char pad2[10]; int x; int y; char pad14[0x1c]; };   /**< 0x30 bytes [inf] */
+struct MouseState { char visible; char button; char reserved_02[10]; int x; int y; char reserved_14[0x1c]; };   /**< 0x30 bytes [inf] */
 
 /** @brief Esc in space combat: draws the "exit the game?" box (EXIT.MRG) and waits for Yes/No/Esc.  [dec] 0x978e4
  *  @return true if the player confirmed (the program is terminated through sttng_fatal_error in that case).

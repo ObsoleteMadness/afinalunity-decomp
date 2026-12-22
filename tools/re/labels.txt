@@ -1523,7 +1523,7 @@ b5bd7 sosDIGIUnLockMemory  # [asm] no arguments; locks/unlocks the driver code a
 5ce7a universe_count_inhabited   # [dec] Counts the inhabited planets of a system; the system at (88,45,41) counts as inhabited once it has been visited.
 5d956 universe_set_text_defaults   # [dec] Sets the description parameters to their defaults and copies the system's class byte.
 5da4a universe_random_chance   # [dec] Rolls a random yes or no; the odds depend on the kind (0: 40%, 1: 60%, others 5% or 20%).
-5e199 universe_play_voice_fe0900bd   # [dec] Plays the voice line fe0900bd.
+5e199 universe_play_uncalled_line_2   # [dec] Plays the voice line fe0900bd.
 5e1ba universe_hazard_first   # [dec] Plays the first hazard's voice line and damages the ship when the hazard is active and not yet done.
 5e207 universe_hazard_second   # [dec] Plays the second hazard's voice line and damages the ship when the hazard is active and not yet done.
 5e254 universe_hazard_damage   # [dec] Damages ship systems at random with the hazard's odds per system, and plays the voice line of each damaged one.
@@ -1940,7 +1940,7 @@ b0644 talk_show_text_overlay   # [dec]
 5bfaa universe_describe_phenomenon   # [dec] Builds the description text of a nebula, anomaly or other deep-space object once.
 5c6b6 universe_describe_planet   # [dec] Builds a planet's description text once.
 5c901 universe_describe_station   # [dec] Builds a station's description text once: its type and its state.
-5e178 universe_play_voice_fe0900bf   # [dec] Plays the voice line fe0900bf.
+5e178 universe_play_uncalled_line_1   # [dec] Plays the voice line fe0900bf.
 6659e transprm_pad_assign_crew   # [dec]
 6a934 mech_engineering_create   # [dec] Allocates the engineering environment.
 6aa52 mech_engineering_open   # [dec] Loads the engineering screen's controls and draws it.
@@ -2220,7 +2220,7 @@ bfbd0 crt_strstr   # [dec]
 c0a56 crt_sleep   # [dec]
 652ec sensor_add_entry   # [dec]
 93831 shields_update   # [dec]
-13b74 shiploop_get_dat_102ac4   # [dec]
+13b74 shiploop_get_sound_volume   # [dec]
 85057 stars_save_level_file   # [dec]
 8512e stars_class_cue   # [dec]
 8529c stars_free   # [dec]

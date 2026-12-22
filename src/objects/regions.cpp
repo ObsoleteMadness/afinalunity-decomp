@@ -231,7 +231,7 @@ extern int  *g_tricord_page_item;       /**< 0x210084 */
 extern int   g_tricord_page_prev;    /**< 0x2101b0 */
 extern int   g_tricord_visible_rows; /**< 0x2101bc */
 extern char *g_tricord_log_window;     /**< 0x210078 */
-extern int  *g_doab_list;    /**< 0x210088: pointer to zero-terminated array of dword entries */
+extern int  *g_tricord_topics;    /**< 0x210088: pointer to zero-terminated array of dword entries */
 
 /** @brief Counts the pages of the conversation list ("doab"), resetting the cursor and page index.
  *  @note [asm] DOS VA 0x40180, 156 bytes. */
@@ -242,10 +242,10 @@ void regions_count_replay_pages(void)
   int *p;
 
   g_tricord_page_top = 0;
-  g_tricord_page_item = g_doab_list;
+  g_tricord_page_item = g_tricord_topics;
   perpage = g_tricord_visible_rows;
   n = 0;
-  p = g_doab_list;
+  p = g_tricord_topics;
   g_tricord_page_prev = 0;
   while (*p++ != 0) {
     n++;

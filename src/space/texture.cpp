@@ -112,19 +112,19 @@ extern undefined4 g_tex_ship_list;  /**< DOS 0x167b04 */
 extern undefined1 g_collision_speed_low;  /**< DOS 0xfc204 */
 
 /** Double gain applied below the lower threshold. [inf] (DOS 0xfc20c) */
-extern undefined1 g_collision_gain_a;  /**< DOS 0xfc20c */
+extern undefined1 g_escape_speed_gain;  /**< DOS 0xfc20c */
 
 /** Double gain applied below the lower threshold (second axis). [inf] (DOS 0xfc214) */
-extern undefined1 g_collision_gain_b;  /**< DOS 0xfc214 */
+extern undefined1 g_escape_set_speed_gain;  /**< DOS 0xfc214 */
 
 /** Double upper speed threshold. [inf] (DOS 0xfc21c) */
 extern undefined1 g_collision_speed_high;  /**< DOS 0xfc21c */
 
 /** Double gain applied above the upper threshold. [inf] (DOS 0xfc224) */
-extern undefined1 g_collision_gain_c;  /**< DOS 0xfc224 */
+extern undefined1 g_escape_speed_loss;  /**< DOS 0xfc224 */
 
 /** Double gain applied above the upper threshold (second axis). [inf] (DOS 0xfc22c) */
-extern undefined1 g_collision_gain_d;  /**< DOS 0xfc22c */
+extern undefined1 g_escape_set_speed_loss;  /**< DOS 0xfc22c */
 
 /** Double divisor converting elapsed ticks to seconds. [inf] (DOS 0xfc24f) */
 extern undefined1 g_motion_tick_divisor;  /**< DOS 0xfc24f */
@@ -1411,13 +1411,13 @@ void texture_avoid_collision(int ship)
       frame.steering_axis[2] = (float)frame.axis_step;
       frame.steering->throttle = 100.0f;
       if (*(float *)(ship + 0x194) < *(double *)&g_collision_speed_low) {
-        *(float *)(ship + 0x194) += *(float *)&g_frame_seconds * *(double *)&g_collision_gain_a;
-        *(float *)(ship + 0x190) += *(float *)&g_frame_seconds * *(double *)&g_collision_gain_b;
+        *(float *)(ship + 0x194) += *(float *)&g_frame_seconds * *(double *)&g_escape_speed_gain;
+        *(float *)(ship + 0x190) += *(float *)&g_frame_seconds * *(double *)&g_escape_set_speed_gain;
       }
       else {
         if (*(float *)(ship + 0x194) > *(double *)&g_collision_speed_high) {
-          *(float *)(ship + 0x194) -= *(float *)&g_frame_seconds * *(double *)&g_collision_gain_c;
-          *(float *)(ship + 0x190) -= *(float *)&g_frame_seconds * *(double *)&g_collision_gain_d;
+          *(float *)(ship + 0x194) -= *(float *)&g_frame_seconds * *(double *)&g_escape_speed_loss;
+          *(float *)(ship + 0x190) -= *(float *)&g_frame_seconds * *(double *)&g_escape_set_speed_loss;
         }
         frame.steering->throttle = 0.0f;
       }

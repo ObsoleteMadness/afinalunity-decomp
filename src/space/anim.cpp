@@ -62,7 +62,7 @@ extern undefined1 g_shields_raised;  /**< DOS 0x210d61 */
 extern undefined1 g_space_flags;  /**< DOS 0x210df4 */
 
 /** Cleared during space initialisation. [inf] (DOS 0x210e08) */
-extern undefined4 g_space_init_flag_a;  /**< DOS 0x210e08 */
+extern undefined4 g_space_view_scale;  /**< DOS 0x210e08 */
 
 /** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
 extern undefined4 g_space_init_mode;  /**< DOS 0x210e18 */
@@ -1016,7 +1016,7 @@ void anim_toggle_full_view(undefined4 unused_arg)
       *(undefined1 * )(*(int * )(((*(undefined4 *)&g_space_env) + 0x18) + idx * 0x10) + 0x8dc) = 0;
     }
     help_setup_viewport();
-    camera_set_scale(g_space_init_flag_a);
+    camera_set_scale(g_space_view_scale);
     viewport_set(0, 0, 1.0f, 1.0f, 0.5f, 0.5f, 0xaab);
   }
   else {
@@ -1030,7 +1030,7 @@ void anim_toggle_full_view(undefined4 unused_arg)
     g_viewport_pixel_offset = 0x3abf;
     cpputils_fill_rect(0, 0, 0x27f, 0x1df, 0);
     help_setup_viewport();
-    camera_set_scale(g_space_init_flag_a);
+    camera_set_scale(g_space_view_scale);
     viewport_set(0, 0, 1.0f, 1.0f, 0.5f, 0.5f, 0xaab);
     fx_load_space_background("spc00a.pic");
     cpputils_fill_rect(0x7d, 0x12e, 0x1dd, 0x1da, 0);
@@ -1084,8 +1084,8 @@ void anim_hail_target(void)
 
 /** @brief Applies the alert level whose box is lit.
  *  @note DOS VA 0x79fb9, 108 bytes. */
-struct Anim79fb9Rec { char pad[0x20]; char *name; char pad2[0x30]; };
-struct Anim79fb9Holder { char pad[0x48]; Anim79fb9Rec *recs; };
+struct AlertLight { char reserved_00[0x20]; char *name; char reserved_24[0x30]; };
+struct AlertLightTable { char pad[0x48]; AlertLight *recs; };
 /** @brief Applies the alert level whose box is lit. */
 void anim_alert_box_clicked(void)
 {
@@ -1094,7 +1094,7 @@ void anim_alert_box_clicked(void)
   int found;
   found = -1;
   for (i = 0; i < 5; i++) {
-    name = (*(Anim79fb9Holder **)&(*(undefined4 *)&g_space_env))->recs[i + 0x23].name;
+    name = (*(AlertLightTable **)&(*(undefined4 *)&g_space_env))->recs[i + 0x23].name;
     if (*name != (char)0) {
       found = i;
       break;

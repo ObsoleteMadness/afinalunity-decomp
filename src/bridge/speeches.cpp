@@ -63,7 +63,7 @@ struct TransporterListNode {
 extern HailInfo g_hail_conversation;  /**< DOS 0x211580 */
 /** Array of away-team member slots shown by the transporter screen. [inf] (DOS 0x160f80) */
 extern AwayTeamSlot g_transp_pads[];  /**< DOS 0x160f80 */
-/** Sound volume setting (read by sound_get_volume / shiploop_get_dat_102ac4). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
+/** Sound volume setting (read by sound_get_volume / shiploop_get_sound_volume). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
 extern int g_sound_volume;  /**< DOS 0x102ac4 */
 
 /** Frame/state counter of the transporter room animation. [inf] (DOS 0x161314) */

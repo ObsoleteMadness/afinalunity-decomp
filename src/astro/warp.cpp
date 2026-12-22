@@ -220,13 +220,13 @@ extern ushort g_high_warp_delay_units[];          /**< DOS 0x160f58. */
 
 /** Fine-time scale applied to the leftover distance (after whole years/months/days)
  *  before it is split into hours/minutes/seconds in astro_estimate_travel_time.
- *  Was Ghidra DAT_000f6ed8 (DOS 0xf6ed8, double). [inf] value not readable from flat.bin (zero there). */
+ *  DOS 0xf6ed8, double. [inf] value not readable from flat.bin (zero there). */
 extern double g_travel_remainder_time_scale;  /**< DOS 0xf6ed8 */
 /** Fine-time scale applied to a sub-unit trip (distance < distance_per_unit) before the
- *  hours/minutes/seconds split. Was Ghidra DAT_000f6ee0 (DOS 0xf6ee0, double). [inf] */
+ *  hours/minutes/seconds split. DOS 0xf6ee0, double. [inf] */
 extern double g_short_trip_time_scale;  /**< DOS 0xf6ee0 */
 /** Extra engine-charge hours for whole warp 1..8, indexed whole_warp-1 (8 x ushort).
- *  Was Ghidra DAT_00160f46 + 2, i.e. DOS 0x160f48; ends where g_high_warp_delay_units (0x160f58) begins. [inf] */
+ *  DOS 0x160f48; ends where g_high_warp_delay_units (0x160f58) begins. [inf] */
 extern short g_low_warp_delay_hours[];  /**< DOS 0x160f48 */
 
 

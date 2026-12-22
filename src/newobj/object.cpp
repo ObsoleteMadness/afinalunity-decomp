@@ -195,7 +195,7 @@ SpriteAnim *newwins_sprite_get_object(void *sprite);
 void voice_play(char *name, int wait);                /**< DOS 0x43197 */
 extern short g_crew_hurt_voice[9];                     /**< DOS 0x16846c the voice line each crew member says when hit; -1 = none */
 unsigned result_run_entries(CTX *ctx, void *entries);  /**< DOS 0xa26ec */
-void awayteam_current_person_set(int unknown);                      /**< DOS 0x36f51 */
+void awayteam_current_person_set(int next);                      /**< DOS 0x36f51 */
 
 /** A screen point (phasanim.cpp); its members are out of line in this unoptimised build. */
 class ScreenPoint {
@@ -233,7 +233,7 @@ void awayteam_sprite_pause_walk(void *sprite);
 void awayteam_sprite_stop_walk(void *sprite);
 struct PhaserBeam;
 void phasanim_draw_beam(PhaserBeam *beam, char defer_next_draw);
-void sprite_update_all(void *table, int unknown);
+void sprite_update_all(void *table, int unused);
 
 /** Scales a sprite offset by the sprite's scale (256 = 1, rounded) when the sprite is scaled. */
 #define SPRITE_SCALED(sprite, value) \

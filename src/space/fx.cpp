@@ -54,7 +54,7 @@ extern undefined1 g_shields_raised_full;  /**< DOS 0x210d58 */
 extern undefined1 g_fx_texture_table;  /**< DOS 0x210d64 */
 
 /** Linked list of active effects, walked and freed by fx_free_ship_explosions. [inf] (DOS 0x210d88) */
-extern undefined4 g_fx_list_a;  /**< DOS 0x210d88 */
+extern undefined4 g_fx_explosion_list;  /**< DOS 0x210d88 */
 
 /** Second linked list of effects freed by fx_free_tactics. [inf] (DOS 0x210dac) */
 extern undefined4 g_tactic_buttons;  /**< DOS 0x210dac */
@@ -182,7 +182,7 @@ void fx_free_ship_explosions(void)
   Menu *node;
   int part;
   
-  for (node = (Menu *)(g_fx_list_a); node != (Menu *)0x0;
+  for (node = (Menu *)(g_fx_explosion_list); node != (Menu *)0x0;
       node = node->next) {
     explosion = *(int *)node;
     for (part = 0; part < 6; part++) {
@@ -194,8 +194,8 @@ void fx_free_ship_explosions(void)
     }
     mem_free(explosion,"..\\space\\fx.cpp",0x414);
   }
-  lists_free(g_fx_list_a,0);
-  g_fx_list_a = (undefined4)((Menu *)0x0);
+  lists_free(g_fx_explosion_list,0);
+  g_fx_explosion_list = (undefined4)((Menu *)0x0);
   return;
 }
 
@@ -448,7 +448,7 @@ void fx_explosion_start(int ship)
     } else {
       texture_bind_animation(*(undefined4 *)(*(int *)(ship + 0x704) + 0xb0), *(undefined4 *)(*(int *)(ship + 0x704) + 0x30), "BOOM.LBM");
       snd_name[0] = (char)util_random_below(4) + '0';
-      units_control_audio(snd_name, 2, 8, (unsigned char)1, shiploop_get_dat_102ac4());
+      units_control_audio(snd_name, 2, 8, (unsigned char)1, shiploop_get_sound_volume());
       *(float *)(*(int *)(ship + 0x704) + 4) = *(float *)(ship + 300);
       *(float *)(*(int *)(ship + 0x704) + 8) = *(float *)(ship + 0x130);
       *(float *)(*(int *)(ship + 0x704) + 0xc) = *(float *)(ship + 0x134);

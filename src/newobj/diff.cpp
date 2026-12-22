@@ -22,7 +22,7 @@ void mac_fatal_error(int code, char *message);  /* 0x176f50 */
 
 dword diff_game_clock()
 {
-    return g_mac_clock_base + (compat_mac_19734c() - g_mac_tick_base) * 5;
+    return g_mac_clock_base + (compat_mac_ticks() - g_mac_tick_base) * 5;
 }
 #else
 void sttng_fatal_error(undefined4 code, char *message, undefined4 unused);

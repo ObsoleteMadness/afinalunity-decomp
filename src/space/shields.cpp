@@ -45,7 +45,7 @@ void  texture_anim_free(int texture);
 struct Vec3i { int x, y, z; };
 void  texture_angles_to_point(unsigned *out, Vec3i pos, int x, int y, int z);
 void  units_control_audio(const char *name, int a, int b, unsigned char c, int d);
-int   shiploop_get_dat_102ac4(void);
+int   shiploop_get_sound_volume(void);
 void  camera_request(int ship, int a, unsigned flags);
 void  palette_write(void *p, int a, int b);
 void  vec_to_renderer(int obj, void *pos);
@@ -70,7 +70,7 @@ void shields_start(int ship, int pos, int side)
       if (I(I(ship, 0x70c), 0x30) == 0) {
         trace("ERROR: %s\nFILE: %s\nLINE: %d\n", "Could not create shield texture\n", "..\\space\\shields.cpp", 0x92);
       } else {
-        units_control_audio("SHELDHT2.MAC", 2, 8, 1, shiploop_get_dat_102ac4());
+        units_control_audio("SHELDHT2.MAC", 2, 8, 1, shiploop_get_sound_volume());
         camera_request(ship, 3, I(ship, 200) | 0x8000);
         texture_bind_animation(I(I(ship, 0x70c), 0xb0), I(I(ship, 0x70c), 0x30), "SHIELD.LBM");
         if ((I(ship, 0x15) >> 0x18) == 2) if (crt_rand() < 0x4000) {

@@ -166,9 +166,9 @@ void damage_apply_beam_hit(int engineering_address, int shield_number, int hit_p
         fx_apply_damage_texture((int)state.ship, util_random_below(*state.ship->damage_effects - 1));
       if (state.play_audio) {
         if (*(volatile int *)&g_game_clock & 1)
-          units_control_audio("hullhit1.mac", 2, 8, 1, shiploop_get_dat_102ac4());
+          units_control_audio("hullhit1.mac", 2, 8, 1, shiploop_get_sound_volume());
         else
-          units_control_audio("hullhit2.mac", 2, 8, 1, shiploop_get_dat_102ac4());
+          units_control_audio("hullhit2.mac", 2, 8, 1, shiploop_get_sound_volume());
       }
 
       hit_power -= state.shield->shield_power;
@@ -303,9 +303,9 @@ void damage_apply_torpedo_hit(int ship_ptr, int shield_num, undefined4 unused_ar
     }
     if (is_player) {
       if (*(volatile int *)&g_game_clock & 1) {
-        units_control_audio("hullhit1.mac", 2, 8, 1, shiploop_get_dat_102ac4());
+        units_control_audio("hullhit1.mac", 2, 8, 1, shiploop_get_sound_volume());
       } else {
-        units_control_audio("hullhit2.mac", 2, 8, 1, shiploop_get_dat_102ac4());
+        units_control_audio("hullhit2.mac", 2, 8, 1, shiploop_get_sound_volume());
       }
     }
     int deck_group;

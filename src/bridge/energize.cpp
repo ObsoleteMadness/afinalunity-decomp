@@ -12,7 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-/** Sound volume setting (read by sound_get_volume / shiploop_get_dat_102ac4). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
+/** Sound volume setting (read by sound_get_volume / shiploop_get_sound_volume). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
 extern dword g_sound_volume;  /**< DOS 0x102ac4 */
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */

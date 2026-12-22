@@ -35,15 +35,15 @@ void util_free(void *data);
 
 void regions_enable(int region);
 void regions_disable(int region);
-void sprite_set_path(void *sprite, int count, PathStep *steps, int unknown);
+void sprite_set_path(void *sprite, int count, PathStep *steps, int perspective);
 void movie_play_by_id(int movie);
 void cpputils_show_palette();
-void cpputils_clear_screen(int unknown);
+void cpputils_clear_screen(int color);
 void screen_mark_dirty(int left, int top, int right, int bottom);
 void sounds_play_cue_blocking(int sound);
 void astro_mark_body(int index);
 void bridge_wait_ticks(int index);
-void damage_modify_system(int unknown1, int system, int unknown2);
+void damage_modify_system(int ship, int system, int command);
 void gl_reset_all_damage();
 void computer_record_indexed_reading(void *computer, int index);
 void computer_hide_indexed_entry(void *computer, int index);
@@ -75,11 +75,11 @@ void diff_remove_screen(int object_id);
 void diff_record_screen_move(Object *object, int screen);
 void awayteam_inventory_add(int id);
 void awayteam_inventory_remove(int id);
-void awayteam_current_person_set(int unknown);
+void awayteam_current_person_set(int next);
 void awaycurs_depth_scale_at(char mode, int x, int y, dword *region, short *out);
 /* sprite.cpp and the window code */
 void sprite_set_scale(void *sprite, int region);
-void sprite_place(void *sprite, int x, int y, int unknown);
+void sprite_place(void *sprite, int x, int y, int unused);
 void sprite_hide(void *sprite);
 void sprite_set_animation(void *sprite, int anim);
 void sprite_free_path(void *sprite);
@@ -91,8 +91,8 @@ void adminmnu_set_layer(void *sprite, int depth);
 void astro_set_ship_place(int position);
 void bridge_refresh_viewscreen_ship();
 
-void awayteam_walk_to(Object *member, short *position, int unknown);
-void awayteam_set_combadge_state(int unknown1, int unknown2);
+void awayteam_walk_to(Object *member, short *position, int on_arrival);
+void awayteam_set_combadge_state(int hidden, int can_call_ship);
 void awaycurs_set_hint_timer(int advice, int timer);
 void sounds_fade(int channel, int mode);
 
@@ -106,10 +106,10 @@ void sounds_service();
 
 /* the condition test's helpers */
 Object *object_find_loaded(int id);                       /**< DOS 0xa9023 */
-void object_queue_delayed(CTX *ctx, int unknown);          /**< DOS 0xaa8fa */
+void object_queue_delayed(CTX *ctx, int queue);          /**< DOS 0xaa8fa */
 void *object_who_can(int mask);                            /**< DOS 0xa78a5 list of the crew members */
 int util_random_below(int limit);                          /**< DOS 0x281dd */
-void *sound_load_sample(const char *name, char unknown1, char unknown2);   /**< DOS 0x21f54 */
+void *sound_load_sample(const char *name, char decode, char loop);   /**< DOS 0x21f54 */
 char sound_is_playing(void *sample);                       /**< DOS 0x225b8 */
 void sound_play(void *sample, int volume);         /**< DOS 0x22350 */
 int sound_get_volume();                             /**< DOS 0x124dc the effects volume [inf] */

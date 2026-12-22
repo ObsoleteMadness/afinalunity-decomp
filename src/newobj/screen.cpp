@@ -47,7 +47,7 @@ extern int g_screen_width;               /**< DOS 0x105340 */
 extern int g_screen_height;              /**< DOS 0x105344 */
 
 void object_queue_op(Object *object, int operation);       /**< DOS 0xaa4bf */
-void object_queue_delayed(CTX *ctx, int unknown);          /**< DOS 0xaa8fa */
+void object_queue_delayed(CTX *ctx, int queue);          /**< DOS 0xaa8fa */
 void object_unload(Object *object);                        /**< DOS 0xa8ae4 */
 Object *object_find_loaded(int id);                        /**< DOS 0xa9023 */
 void sounds_enable_ambient(char unknown);

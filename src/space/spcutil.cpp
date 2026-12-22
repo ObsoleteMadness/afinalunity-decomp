@@ -107,7 +107,7 @@ extern undefined4 g_reactor_warning_active;  /**< DOS 0x210df8 */
 extern undefined1 g_space_flags;  /**< DOS 0x210df4 */
 
 /** Cleared during space initialisation. [inf] (DOS 0x210e08) */
-extern undefined4 g_space_init_flag_a;  /**< DOS 0x210e08 */
+extern undefined4 g_space_view_scale;  /**< DOS 0x210e08 */
 
 /** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
 extern undefined4 g_space_init_mode;  /**< DOS 0x210e18 */
@@ -151,14 +151,12 @@ extern undefined4 g_frame_seconds;  /**< DOS 0x210e00 */
 /** Float divisor used for g_frame_seconds. [inf] (DOS 0xfb7a2) */
 extern undefined1 g_space_ratio_divisor;  /**< DOS 0xfb7a2 */
 
-/** Float threshold compared with the target distance in spcutil_combat_loop. [inf] (DOS 0xfb7a6) */
-extern undefined1 g_space_threshold_a;  /**< DOS 0xfb7a6 */
 
 /** Non-zero when the space HUD state is active (spcutil_combat_loop/82ca1). [inf] (DOS 0x210e90) */
 extern undefined4 g_torpedo_count;  /**< DOS 0x210e90 */
 
 /** Float threshold compared with the target distance in spcutil_combat_step. [inf] (DOS 0xfb7aa) */
-extern undefined1 g_space_threshold_b;  /**< DOS 0xfb7aa */
+extern undefined1 g_combat_leave_distance;  /**< DOS 0xfb7aa */
 
 /** Mouse state record filled by mouse_poll in the space UI. [asm] (DOS 0x210dc4) */
 extern undefined1 g_space_mouse;  /**< DOS 0x210dc4 */
@@ -170,13 +168,13 @@ extern undefined4 g_space_mouse_x;  /**< DOS 0x210dd0 */
 extern undefined4 g_space_mouse_y;  /**< DOS 0x210dd4 */
 
 /** Mouse button B state byte. [inf] (DOS 0x210dc6) */
-extern undefined1 g_space_mouse_btn_b;  /**< DOS 0x210dc6 */
+extern undefined1 g_space_mouse_double_click;  /**< DOS 0x210dc6 */
 
 /** Mouse button A state byte. [inf] (DOS 0x210dc5) */
-extern undefined1 g_space_mouse_btn_a;  /**< DOS 0x210dc5 */
+extern undefined1 g_space_mouse_active;  /**< DOS 0x210dc5 */
 
 /** Mouse button C state byte. [inf] (DOS 0x210dc7) */
-extern undefined1 g_space_mouse_btn_c;  /**< DOS 0x210dc7 */
+extern undefined1 g_space_mouse_double_click_armed;  /**< DOS 0x210dc7 */
 
 /** Cleared once a space-screen click has been handled. [inf] (DOS 0x210dcc) */
 extern undefined4 g_space_click_pending;  /**< DOS 0x210dcc */
@@ -203,13 +201,13 @@ extern undefined1 g_space_panel_cyclers;  /**< DOS 0x166734 */
 extern undefined1 g_space_panel_scanner;  /**< DOS 0x166664 */
 
 /** Static panel table stored at space env +0x9c. [dec] (DOS 0x1665d8) */
-extern undefined1 g_space_panel_9c;  /**< DOS 0x1665d8 */
+extern undefined1 g_space_unused_panel;  /**< DOS 0x1665d8 */
 
 /** Static panel table stored at space env +0xa0. [dec] (DOS 0x166c9c) */
 extern undefined1 g_space_panel_tab_buttons;  /**< DOS 0x166c9c */
 
 /** Non-zero flag tested by spcutil_load_bitmaps/84e3d. [inf] (DOS 0x210dfc) */
-extern undefined4 g_space_flag_dfc;  /**< DOS 0x210dfc */
+extern undefined4 g_space_mrg;  /**< DOS 0x210dfc */
 
 /** Constant 0x3abf stored by spcutil_setup_screen. [inf] (DOS 0x1683a4) */
 extern undefined4 g_viewport_pixel_offset;  /**< DOS 0x1683a4 */
@@ -244,7 +242,7 @@ undefined4 spcutil_combat_loop(void)
   }
   g_reactor_warning_active = 0;
   g_scanner_dorsal_active = 1;
-  units_control_audio("ENTERPRI.RAC",0,8,1,shiploop_get_dat_102ac4());
+  units_control_audio("ENTERPRI.RAC",0,8,1,shiploop_get_sound_volume());
   mono_mouse_reset(g_engineering_env + 4);
   mouse_wait_release(g_engineering_env + 4);
   do {
@@ -295,7 +293,7 @@ undefined4 spcutil_combat_loop(void)
       if (g_torpedo_count != 0) {
         weapons_torpedoes_update();
       }
-      if (INT(g_space_init_flag_a) >= 2) {
+      if (INT(g_space_view_scale) >= 2) {
         screen_double();
       }
       if (*(char *)&g_space_env->drawn != (char)0 && player_alive != 0) {
@@ -369,7 +367,7 @@ void spcutil_combat_step(void)
   }
   if (*(int *)&g_combat_state->target != 0) {
     float distance = vec_distance((float *)(*(int *)&g_combat_state->target + 300),(float *)(*(int *)&g_combat_state->player + 300));
-    if (distance > *(float *)&g_space_threshold_b) {
+    if (distance > *(float *)&g_combat_leave_distance) {
       stars_class_cue();
     }
   }
@@ -425,11 +423,11 @@ unsigned char spcutil_handle_input(HelmButtonList *list)
       }
     }
   }
-  if (g_space_mouse_btn_b || g_space_mouse_btn_a) {
+  if (g_space_mouse_double_click || g_space_mouse_active) {
     if (hit != 0) {
       if (INT(g_game_clock) > hit->next_click) {
         if (hit->sound != 0) {
-          units_control_audio(hit->sound,1,8,0,shiploop_get_dat_102ac4());
+          units_control_audio(hit->sound,1,8,0,shiploop_get_sound_volume());
         }
         if (hit->on_press != 0) {
           hit->on_press(hit->control);
@@ -455,7 +453,7 @@ unsigned char spcutil_handle_input(HelmButtonList *list)
             hit->next_click = INT(g_game_clock) + 0x24;
           }
         }
-        g_space_mouse_btn_c = g_space_mouse_btn_b = 0;
+        g_space_mouse_double_click_armed = g_space_mouse_double_click = 0;
         g_space_click_pending = 0;
       }
       else {
@@ -469,8 +467,8 @@ unsigned char spcutil_handle_input(HelmButtonList *list)
           geoload_select_target(ship);
         }
       }
-      if (g_space_mouse_btn_c || g_space_mouse_btn_a) {
-        g_space_mouse_btn_c = g_space_mouse_btn_b = 0;
+      if (g_space_mouse_double_click_armed || g_space_mouse_active) {
+        g_space_mouse_double_click_armed = g_space_mouse_double_click = 0;
         g_space_click_pending = 0;
       }
     }
@@ -537,7 +535,7 @@ unsigned char spcutil_handle_input(HelmButtonList *list)
                 cpputils_clear_screen(0);
                 cpputils_show_picture("spc00a.pic",0x61);
                 screen_mark_dirty(0,0,0x27f,0x1df);
-                units_control_audio("ENTERPRI.RAC",0,8,1,shiploop_get_dat_102ac4());
+                units_control_audio("ENTERPRI.RAC",0,8,1,shiploop_get_sound_volume());
                 g_space_redraw = 1;
               }
             }
@@ -629,7 +627,7 @@ unsigned char spcutil_init_panels(void)
   g_space_env->pictures = (PanelPicture *)&g_space_panel_pictures;
   g_space_env->cyclers = (PanelCycler *)&g_space_panel_cyclers;
   g_space_env->scanner = (PanelScanner *)&g_space_panel_scanner;
-  g_space_env->unused_9c = (void *)&g_space_panel_9c;
+  g_space_env->unused_9c = (void *)&g_space_unused_panel;
   g_space_env->tab_buttons = (PanelTabButton *)&g_space_panel_tab_buttons;
   g_space_env->panels[0].control_count = 0x2c;
   g_space_env->panels[1].control_count = 0x2d;
@@ -882,22 +880,18 @@ unsigned char spcutil_init_panels(void)
 #undef combat_panel_pages
 #undef combat_panel_address
 
-#ifndef HAVE_NEW_resmgr_21aa9_10
-#define HAVE_NEW_resmgr_21aa9_10 1
-struct NEW_resmgr_21aa9_10 { char pad[16]; NEW_resmgr_21aa9_10(...); };
-#endif
 /** @brief Opens SPACE.MRG and makes the table of its pictures. */
 void spcutil_load_bitmaps(void)
 {
   uint i;
   int count;
 
-  if (g_space_flag_dfc != 0) {
-    delete *(MrgFile **)&g_space_flag_dfc;
-    g_space_flag_dfc = 0;
+  if (g_space_mrg != 0) {
+    delete *(MrgFile **)&g_space_mrg;
+    g_space_mrg = 0;
   }
-  *(MrgFile **)&g_space_flag_dfc = new ("..\\space\\spcutil.cpp",0x542) MrgFile("SPACE.MRG");
-  count = (short)mrg_entry_count(g_space_flag_dfc);
+  *(MrgFile **)&g_space_mrg = new ("..\\space\\spcutil.cpp",0x542) MrgFile("SPACE.MRG");
+  count = (short)mrg_entry_count(g_space_mrg);
   *(void **)((*(undefined4 *)&g_space_env) + 0xc) = mem_alloc(count << 2,"BITMAPS","..\\space\\spcutil.cpp",0x546);
   if (*(int *)((*(undefined4 *)&g_space_env) + 0xc) == 0) {
     mono_print("%s\n","Out of memory!");
@@ -905,7 +899,7 @@ void spcutil_load_bitmaps(void)
     sttng_fatal_error(0,"Out of memory!",config_error_exit_code());
   }
   for (i = 0; i < count; i++) {
-    *(int *)(*(int *)((*(undefined4 *)&g_space_env) + 0xc) + i * 4) = resmgr_entry_ptr(g_space_flag_dfc,(int)(short)i);
+    *(int *)(*(int *)((*(undefined4 *)&g_space_env) + 0xc) + i * 4) = resmgr_entry_ptr(g_space_mrg,(int)(short)i);
   }
 }
 
@@ -917,10 +911,10 @@ void spcutil_free_bitmaps(void)
     mem_free(*(undefined4 *)((*(undefined4 *)&g_space_env) + 0xc),"..\\space\\spcutil.cpp",0x556);
   }
   *(undefined4 *)((*(undefined4 *)&g_space_env) + 0xc) = 0;
-  if (g_space_flag_dfc != 0) {
-    delete *(MrgFile **)&g_space_flag_dfc;
+  if (g_space_mrg != 0) {
+    delete *(MrgFile **)&g_space_mrg;
   }
-  g_space_flag_dfc = 0;
+  g_space_mrg = 0;
 }
 
 /** @brief Draws the tactical screen's background and sets up its 3D view. */

@@ -308,7 +308,7 @@ void mouse_restore_state(char *state)
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Marks the mouse state visible and shows the pointer.
  *  @note Mac TrekGame.ppc: 0x1906ec.
  *  @note DOS VA 0x27e66, 28 bytes. */
 void mouse_state_show(undefined1 *state)
@@ -319,7 +319,7 @@ void mouse_state_show(undefined1 *state)
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Marks the mouse state hidden and hides the pointer.
  *  @note DOS VA 0x27e82, 28 bytes. */
 void mouse_state_hide(undefined1 *state)
 
@@ -396,7 +396,7 @@ unsigned char *mono_newline(void)
   }
 }
 
-/** @brief (not yet identified)
+/** @brief Scrolls the monochrome text page (or its RAM copy) up one row and blanks the last row.
  *  @note DOS VA 0x28090, 127 bytes. */
 void mono_scroll(void)
 
@@ -412,7 +412,7 @@ void mono_scroll(void)
   return;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Sets the column and row where mono_print writes next.
  *  @note DOS VA 0x2810f, 33 bytes. */
 void mono_set_cursor(undefined1 column,undefined1 row)
 
@@ -422,7 +422,7 @@ void mono_set_cursor(undefined1 column,undefined1 row)
   return;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief Sets the text attribute kept for monochrome output.
  *  @note DOS VA 0x28130, 25 bytes. */
 void mono_set_attribute(undefined1 attribute)
 
@@ -431,7 +431,7 @@ void mono_set_attribute(undefined1 attribute)
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Clears the monochrome text page, homes its cursor and redraws the text window unless it is minimized.
  *  @note DOS VA 0x28149, 148 bytes. */
 void mono_clear(void)
 
@@ -487,7 +487,7 @@ void key_enable_held(void)
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Stops key capture and polling.
  *  @note DOS VA 0x28294, 32 bytes. */
 void key_disable_held(void)
 

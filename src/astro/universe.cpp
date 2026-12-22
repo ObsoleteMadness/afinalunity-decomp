@@ -1,7 +1,7 @@
 /** @file universe.cpp */
 
-#define NOPROTO_universe_play_voice_fe0900bf
-#define NOPROTO_universe_play_voice_fe0900bd
+#define NOPROTO_universe_play_uncalled_line_1
+#define NOPROTO_universe_play_uncalled_line_2
 #define NOPROTO_universe_describe_phenomenon
 #define NOPROTO_universe_describe_moon
 #define NOPROTO_universe_describe_station
@@ -68,9 +68,9 @@ extern char *g_text_neither;  /**< DOS 0x10329c */
 extern char *g_text_relay_destroyed_by_romulan_fleet;  /**< DOS 0x1032a0 */
 extern char *g_text_outpost_destroyed_by_romulan_fle;  /**< DOS 0x1032a4 */
 extern char *g_text_federation_outpost_destroyed_by_a;  /**< DOS 0x1032a8 */
-extern char *g_voice_fe0900bd;  /**< DOS 0x159e50 */
+extern char *g_voice_uncalled_line_2;  /**< DOS 0x159e50 */
 extern char *g_voice_hazard_second_warning;  /**< DOS 0x159e54 */
-extern char *g_voice_fe0900bf;  /**< DOS 0x159e58 */
+extern char *g_voice_uncalled_line_1;  /**< DOS 0x159e58 */
 extern char *g_voice_hazard_first_warning;  /**< DOS 0x159e5c */
 extern char *g_text_gas_supergiant_planet_within_its;  /**< DOS 0x159e68 */
 extern int g_damage_voice_files[14];  /**< DOS 0x160600 */
@@ -113,12 +113,12 @@ extern undefined4 g_universe_text_arg;  /**< DOS 0x21084c */
 extern undefined4 g_universe_text_buf;  /**< DOS 0x210698 */
 
 /** Scratch byte copied from the body record (+0x2c) by universe_set_text_defaults. [inf] (DOS 0x210850) */
-extern undefined1 g_universe_text_byte;  /**< DOS 0x210850 */
+extern undefined1 g_universe_text_planet_count;  /**< DOS 0x210850 */
 
 /** Shared buffer returned by the universe_*_class_str helpers ("star", "planet", "moon", "Outpost", spectral class). [asm] (DOS 0x210870) */
 extern undefined1 g_universe_number_text;  /**< DOS 0x210870 */
-void universe_play_voice_fe0900bf(void);
-void universe_play_voice_fe0900bd(void);
+void universe_play_uncalled_line_1(void);
+void universe_play_uncalled_line_2(void);
 
 int crt_rand(...);
 int crt_srand(...);
@@ -129,7 +129,7 @@ int universe_roll_rarity(void);
 
 extern signed char g_planet_budget;   /**< DOS 0x1604f8: planet-class budget left while a system is made */
 
-extern long g_body_type_values[];   /**< DOS 0x160458: per body type byte, the value kept in AstroBody::unknown_24 */
+extern long g_body_type_values[];   /**< DOS 0x160458: per body type byte, the value kept in AstroBody +0x24 */
 
 /** Load astro.db and turn it into the universe tables: 512 sectors (0x24 bytes), then every sector's systems
  *  (0x44) and open-space bodies (0x28), then two counted runs of stations (open-space ones, one per sector,
@@ -1023,7 +1023,7 @@ void universe_set_text_defaults(int system)
 {
   (*(undefined1 *)((char *)&g_universe_text_arg + 2)) = 0;
   (*(undefined1 *)((char *)&g_universe_text_arg + 3)) = 10;
-  g_universe_text_byte = *(undefined1 *)(system + 0x2c);
+  g_universe_text_planet_count = *(undefined1 *)(system + 0x2c);
   return;
 }
 
@@ -1259,23 +1259,23 @@ void universe_mark_system(int id)
     g_body_states[id] |= 0xc;
 }
 
-/** @brief Plays the voice line fe0900bf.
+/** @brief Plays the voice line fe0900bf.  Nothing calls it directly in the original.
  *  @note Mac TrekGame.ppc: 0x11cbf8.
  *  @note DOS VA 0x5e178, 33 bytes. */
-void universe_play_voice_fe0900bf(void)
+void universe_play_uncalled_line_1(void)
 
 {
-  voice_play(g_voice_fe0900bf,1);
+  voice_play(g_voice_uncalled_line_1,1);
   return;
 }
 
-/** @brief Plays the voice line fe0900bd.
+/** @brief Plays the voice line fe0900bd.  Nothing calls it directly in the original.
  *  @note Mac TrekGame.ppc: 0x11cc28.
  *  @note DOS VA 0x5e199, 33 bytes. */
-void universe_play_voice_fe0900bd(void)
+void universe_play_uncalled_line_2(void)
 
 {
-  voice_play(g_voice_fe0900bd,1);
+  voice_play(g_voice_uncalled_line_2,1);
   return;
 }
 

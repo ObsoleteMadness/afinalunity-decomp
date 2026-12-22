@@ -85,10 +85,10 @@ extern undefined1 g_ship_explosion_active;  /**< DOS 0x167f90 */
 extern undefined4 g_course_pending;  /**< DOS 0x210350 */
 
 /** Scanner ship pointer A (texture/AI info tested before drawing). [inf] (DOS 0x211378) */
-extern undefined4 g_scanner_ship_a;  /**< DOS 0x211378 */
+extern undefined4 g_player_sensor_view;  /**< DOS 0x211378 */
 
 /** Scanner ship pointer B. [inf] (DOS 0x211374) */
-extern undefined4 g_scanner_ship_b;  /**< DOS 0x211374 */
+extern undefined4 g_target_sensor_view;  /**< DOS 0x211374 */
 
 /** Default value 0x2da stored by camera_try_warp_out. [inf] (DOS 0x210354) */
 extern undefined4 g_course_warp;  /**< DOS 0x210354 */
@@ -96,7 +96,7 @@ extern undefined4 g_course_warp;  /**< DOS 0x210354 */
 /** Per-camera-mode game-clock deadlines (dword array) before it may be chosen again. [inf] (DOS 0x2112e8) */
 extern undefined1 g_camera_cooldowns;  /**< DOS 0x2112e8 */
 
-/** Per-camera-mode priority values (dword array) compared with param_3. [inf] (DOS 0x2112c8) */
+/** Per-camera-mode priority values (dword array) compared with the request's priority. [inf] (DOS 0x2112c8) */
 extern undefined1 g_camera_priorities;  /**< DOS 0x2112c8 */
 
 /** Per-camera-mode parameter table (dword per mode). [inf] (DOS 0x167da4) */
@@ -109,10 +109,10 @@ extern undefined4 g_camera_zoom;  /**< DOS 0x167ee4 */
 extern undefined4 g_camera_cut_deadline;  /**< DOS 0x211308 */
 
 /** Counter incremented per camera update. [inf] (DOS 0x21130c) */
-extern undefined4 g_camera_cut_counter_a;  /**< DOS 0x21130c */
+extern undefined4 g_camera_tour_ship;  /**< DOS 0x21130c */
 
 /** Second counter incremented per camera update. [inf] (DOS 0x211310) */
-extern undefined4 g_camera_cut_counter_b;  /**< DOS 0x211310 */
+extern undefined4 g_camera_tour_shot;  /**< DOS 0x211310 */
 
 /** Divisor of a ship's radius (field 0x2c) when testing whether it is in range of the camera focus. [dec] (DOS 0xfc6c4) */
 extern undefined1 g_camera_radius_divisor;  /**< DOS 0xfc6c4 */
@@ -123,7 +123,7 @@ extern undefined4 g_camera_hold_deadline;  /**< DOS 0x211318 */
 /** Ship the camera is currently holding. [inf] (DOS 0x211314) */
 extern undefined4 g_camera_held_ship;  /**< DOS 0x211314 */
 
-/** Accumulated camera time (adds param_1 each call). [inf] (DOS 0x21133c) */
+/** Accumulated camera time (adds the frame time each call). [inf] (DOS 0x21133c) */
 extern undefined4 g_camera_time_accum;  /**< DOS 0x21133c */
 
 /** Double upper bound of the camera distance test in camera_aim_at_target. [inf] (DOS 0xfc6cc) */
@@ -133,10 +133,10 @@ extern undefined1 g_camera_dist_max;  /**< DOS 0xfc6cc */
 extern undefined1 g_camera_dist_min;  /**< DOS 0xfc6d4 */
 
 /** Float scale of the radius for the camera offset in camera_mode_rear_chase. [inf] (DOS 0xfc6dc) */
-extern undefined1 g_camera_offset_scale_a;  /**< DOS 0xfc6dc */
+extern undefined1 g_camera_rear_chase_radii;  /**< DOS 0xfc6dc */
 
 /** Double scale of the radius for the camera offset in camera_place_behind_turret. [inf] (DOS 0xfc6e0) */
-extern undefined1 g_camera_offset_scale_b;  /**< DOS 0xfc6e0 */
+extern undefined1 g_camera_follow_radii;  /**< DOS 0xfc6e0 */
 
 /** Float minimum distance in camera_mode_torpedo. [inf] (DOS 0xfc6e8) */
 extern undefined1 g_camera_min_distance;  /**< DOS 0xfc6e8 */
@@ -151,19 +151,19 @@ extern undefined4 g_camera_distance;  /**< DOS 0x21131c */
 extern undefined1 g_camera_dist_lower;  /**< DOS 0xfc6ec */
 
 /** Float factor applied in camera_mode_fly_in. [inf] (DOS 0xfc6f4) */
-extern undefined1 g_camera_scale_a;  /**< DOS 0xfc6f4 */
+extern undefined1 g_camera_glide_rate_late;  /**< DOS 0xfc6f4 */
 
 /** Float factor applied in camera_mode_fly_in. [inf] (DOS 0xfc6f8) */
-extern undefined1 g_camera_scale_b;  /**< DOS 0xfc6f8 */
+extern undefined1 g_camera_glide_rate_middle;  /**< DOS 0xfc6f8 */
 
 /** Float factor applied in camera_mode_fly_in. [inf] (DOS 0xfc6fc) */
-extern undefined1 g_camera_scale_c;  /**< DOS 0xfc6fc */
+extern undefined1 g_camera_glide_rate_early;  /**< DOS 0xfc6fc */
 
 /** Camera state value cleared by camera_mode_roll_orbit. [inf] (DOS 0x211328) */
 extern undefined4 g_camera_roll_orbit_steps;  /**< DOS 0x211328 */
 
 /** Scaled radius of the first focus ship. [inf] (DOS 0x21132c) */
-extern undefined4 g_camera_scaled_radius_a;  /**< DOS 0x21132c */
+extern undefined4 g_camera_roll_orbit_radius;  /**< DOS 0x21132c */
 
 /** Camera state value cleared by camera_mode_roll_orbit. [inf] (DOS 0x211324) */
 extern undefined4 g_camera_roll_orbit_angle;  /**< DOS 0x211324 */
@@ -172,19 +172,19 @@ extern undefined4 g_camera_roll_orbit_angle;  /**< DOS 0x211324 */
 extern undefined4 g_camera_yaw_orbit_steps;  /**< DOS 0x211338 */
 
 /** Scaled radius of the second focus ship. [inf] (DOS 0x211330) */
-extern undefined4 g_camera_scaled_radius_b;  /**< DOS 0x211330 */
+extern undefined4 g_camera_yaw_orbit_radius;  /**< DOS 0x211330 */
 
 /** Camera state value cleared by camera_mode_yaw_orbit. [inf] (DOS 0x211334) */
 extern undefined4 g_camera_yaw_orbit_angle;  /**< DOS 0x211334 */
 
 /** Float blend factor in camera_frame_all_ships. [inf] (DOS 0xfc700) */
-extern undefined1 g_camera_blend_a;  /**< DOS 0xfc700 */
+extern undefined1 g_camera_bounds_half;  /**< DOS 0xfc700 */
 
 /** Float blend factor in camera_frame_all_ships. [inf] (DOS 0xfc704) */
-extern undefined1 g_camera_blend_b;  /**< DOS 0xfc704 */
+extern undefined1 g_camera_bounds_height;  /**< DOS 0xfc704 */
 
 /** Float blend factor in camera_frame_all_ships. [inf] (DOS 0xfc708) */
-extern undefined1 g_camera_blend_c;  /**< DOS 0xfc708 */
+extern undefined1 g_camera_overview_height;  /**< DOS 0xfc708 */
 int matrix_to_euler(...);
 int matrix_from_dir_up(...);
 int camera_matrix(...);
@@ -284,8 +284,8 @@ void camera_try_warp_out(int ship)
     else {
       astro_set_ship_place(0);
     }
-    if (*(int *)&g_combat_state->marker_20000 != 0) {
-      g_vmstate->teamLead = *(Object **)&g_combat_state->marker_20000;
+    if (*(int *)&g_combat_state->warp_marker != 0) {
+      g_vmstate->teamLead = *(Object **)&g_combat_state->warp_marker;
     }
     cpputils_clear_screen(0);
     palette = (void *)resmgr_load("STANDARD.PAL",resource_size_unused());
@@ -581,22 +581,22 @@ void camera_auto_cycle(void)
   } else {
     g_camera_cut_deadline = g_game_clock + 0x48;
     do {
-      g_camera_cut_counter_a++;
-      if (g_camera_cut_counter_a >= *(uint *)g_combat_state) {
-        g_camera_cut_counter_b++;
-        if ((int)g_camera_cut_counter_b > 0x13) {
-          g_camera_cut_counter_b = 0;
+      g_camera_tour_ship++;
+      if (g_camera_tour_ship >= *(uint *)g_combat_state) {
+        g_camera_tour_shot++;
+        if ((int)g_camera_tour_shot > 0x13) {
+          g_camera_tour_shot = 0;
         }
-        g_camera_cut_counter_a = 0;
+        g_camera_tour_ship = 0;
       }
-      ship = ((int *)&g_combat_state->ships)[(*(int *)&g_camera_cut_counter_a)];
+      ship = ((int *)&g_combat_state->ships)[(*(int *)&g_camera_tour_ship)];
       if (ship != 0 && *(int *)(ship + 0x24) != 0) {
         ship = 0;
       }
       attempts++;
     } while (ship == 0 && attempts <= *(uint *)g_combat_state);
     if (ship != 0) {
-      camera_cut_to(ship, g_camera_cut_counter_b);
+      camera_cut_to(ship, g_camera_tour_shot);
     }
   }
 }
@@ -720,7 +720,7 @@ char camera_mode_rear_chase(void)
   *(uint *)(ship + 0x150) &= 0x3fff;
   *(uint *)(ship + 0x154) &= 0x3fff;
   *(uint *)(ship + 0x158) &= 0x3fff;
-  camera_place_horizontal(ship, 0, -(*(float *)(ship + 0x2c) * (*(float *)&g_camera_offset_scale_a)));
+  camera_place_horizontal(ship, 0, -(*(float *)(ship + 0x2c) * (*(float *)&g_camera_rear_chase_radii)));
   return 0;
 }
 
@@ -901,7 +901,7 @@ char camera_place_behind_turret(void)
   mat_mul(mat, pitch_mat, ship_mat);
   in_vec[0] = 0.0f;
   in_vec[1] = 0.0f;
-  in_vec[2] = -(*(float *)(ship + 0x2c) * *(double *)&g_camera_offset_scale_b);
+  in_vec[2] = -(*(float *)(ship + 0x2c) * *(double *)&g_camera_follow_radii);
   vec_mul_matrix(offset, in_vec, mat);
   *(float *)&g_camera->position_x = pos_x + offset[0];
   *(float *)&g_camera->position_y = pos_y + offset[2];
@@ -1040,13 +1040,13 @@ char camera_mode_fly_in(void)
   if ((int)g_camera_dist_valid < 300) {
     step_len = vec_length(diff);
     if ((int)g_camera_dist_valid > 0xc8) {
-      step_len *= *(float *)&g_camera_scale_a;
+      step_len *= *(float *)&g_camera_glide_rate_late;
     }
     else if ((int)g_camera_dist_valid > 0x64) {
-      step_len *= *(float *)&g_camera_scale_b;
+      step_len *= *(float *)&g_camera_glide_rate_middle;
     }
     else {
-      step_len *= *(float *)&g_camera_scale_c;
+      step_len *= *(float *)&g_camera_glide_rate_early;
     }
     vec_from_angles(diff, step_len, *(undefined4 *)&g_camera->angle_x, *(undefined4 *)&g_camera->angle_y);
     *(float *)&g_camera->position_x += diff[0];
@@ -1074,7 +1074,7 @@ char camera_mode_roll_orbit(void)
   if (*state == 0) {
     g_camera_roll_orbit_steps = 0;
     *state = 1;
-    *(float *)&g_camera_scaled_radius_a = (*(float *)&g_camera_zoom) * *(float *)(ship + 0x2c);
+    *(float *)&g_camera_roll_orbit_radius = (*(float *)&g_camera_zoom) * *(float *)(ship + 0x2c);
     g_camera_roll_orbit_angle = 0;
   } else {
     g_camera_roll_orbit_angle += 0x100;
@@ -1083,7 +1083,7 @@ char camera_mode_roll_orbit(void)
       *state = 0;
     }
   }
-  camera_place_vertical(ship, g_camera_roll_orbit_angle, (*(float *)&g_camera_scaled_radius_a), '\0');
+  camera_place_vertical(ship, g_camera_roll_orbit_angle, (*(float *)&g_camera_roll_orbit_radius), '\0');
   return *state == 0;
 }
 
@@ -1102,7 +1102,7 @@ char camera_mode_yaw_orbit(void)
   if (*state == 0) {
     g_camera_yaw_orbit_steps = 0;
     *state = 1;
-    *(float *)&g_camera_scaled_radius_b = (*(float *)&g_camera_zoom) * *(float *)(ship + 0x2c);
+    *(float *)&g_camera_yaw_orbit_radius = (*(float *)&g_camera_zoom) * *(float *)(ship + 0x2c);
     g_camera_yaw_orbit_angle = 0;
   } else {
     g_camera_yaw_orbit_angle += 0x100;
@@ -1111,7 +1111,7 @@ char camera_mode_yaw_orbit(void)
       *state = 0;
     }
   }
-  camera_place_horizontal(ship, g_camera_yaw_orbit_angle, (*(float *)&g_camera_scaled_radius_b));
+  camera_place_horizontal(ship, g_camera_yaw_orbit_angle, (*(float *)&g_camera_yaw_orbit_radius));
   return *state == 0;
 }
 
@@ -1294,14 +1294,14 @@ void camera_frame_all_ships(void)
         max_z = z;
       }
     }
-    x = (max_x - min_x) * (*(float *)&g_camera_blend_a);
-    y = (max_y - min_y) * (*(float *)&g_camera_blend_a);
+    x = (max_x - min_x) * (*(float *)&g_camera_bounds_half);
+    y = (max_y - min_y) * (*(float *)&g_camera_bounds_half);
     if (x > y) {
       z = x;
     } else {
       z = y;
     }
-    z *= (*(float *)&g_camera_blend_b);
+    z *= (*(float *)&g_camera_bounds_height);
     *(float *)&g_camera->position_x = x + min_x;
     *(float *)&g_camera->position_y = y + min_y;
     *(float *)&g_camera->position_z = z + max_z;
@@ -1310,7 +1310,7 @@ void camera_frame_all_ships(void)
     *(float *)&g_camera->position_x = *(float *)(ship + 300);
     *(float *)&g_camera->position_y = *(float *)(ship + 0x130);
     *(float *)&g_camera->position_z =
-        *(float *)(*(int *)&g_combat_state->player + 0x2c) * (*(float *)&g_camera_blend_c) +
+        *(float *)(*(int *)&g_combat_state->player + 0x2c) * (*(float *)&g_camera_overview_height) +
         *(float *)(ship + 0x134);
   }
 }
@@ -1323,26 +1323,26 @@ void camera_bind_scanner_ship(int ship)
   int gfx_tbl;
 
   eng = 0;
-  if (g_scanner_ship_b == 0) {
-    g_scanner_ship_b = *(int *)(g_space_env + 0x98);
+  if (g_target_sensor_view == 0) {
+    g_target_sensor_view = *(int *)(g_space_env + 0x98);
   }
-  if (g_scanner_ship_a == 0) {
-    g_scanner_ship_a = *(int *)(g_space_env + 0x98) + 0x68;
+  if (g_player_sensor_view == 0) {
+    g_player_sensor_view = *(int *)(g_space_env + 0x98) + 0x68;
   }
   gfx_tbl = *(int *)(g_space_env + 0xc);
-  *(undefined4 *)(g_scanner_ship_a + 0x38) = *(undefined4 *)&g_combat_state->player;
-  *(undefined4 *)(g_scanner_ship_a + 0x30) = *(undefined4 *)(gfx_tbl + 0x17c);
-  *(undefined4 *)(g_scanner_ship_a + 0x34) = *(undefined4 *)(gfx_tbl + 0x180);
+  *(undefined4 *)(g_player_sensor_view + 0x38) = *(undefined4 *)&g_combat_state->player;
+  *(undefined4 *)(g_player_sensor_view + 0x30) = *(undefined4 *)(gfx_tbl + 0x17c);
+  *(undefined4 *)(g_player_sensor_view + 0x34) = *(undefined4 *)(gfx_tbl + 0x180);
   if (ship != 0 && !texture_ship_is_cloaked(ship)) {
     eng = *(int *)(ship + 0x564);
-    if (g_scanner_ship_b != 0 && eng != 0) {
-      *(int *)(g_scanner_ship_b + 0x38) = ship;
+    if (g_target_sensor_view != 0 && eng != 0) {
+      *(int *)(g_target_sensor_view + 0x38) = ship;
       *(int *)&g_combat_state->target = ship;
       *(int *)(*(int *)&g_combat_state->player + 0x548) = ship;
       switch (*(byte *)(ship + 0x18)) {
       case 0:
-        *(undefined4 *)(g_scanner_ship_b + 0x30) = *(undefined4 *)(gfx_tbl + 0x15c);
-        *(undefined4 *)(g_scanner_ship_b + 0x34) = *(undefined4 *)(gfx_tbl + 0x160);
+        *(undefined4 *)(g_target_sensor_view + 0x30) = *(undefined4 *)(gfx_tbl + 0x15c);
+        *(undefined4 *)(g_target_sensor_view + 0x34) = *(undefined4 *)(gfx_tbl + 0x160);
         audio_speaker_stop(7);
         if (g_ship_explosion_active) {
           sound_cue_queue(0x41, 0);
@@ -1351,27 +1351,27 @@ void camera_bind_scanner_ship(int ship)
         }
         break;
       case 1:
-        *(undefined4 *)(g_scanner_ship_b + 0x30) = *(undefined4 *)(gfx_tbl + 0x154);
-        *(undefined4 *)(g_scanner_ship_b + 0x34) = *(undefined4 *)(gfx_tbl + 0x158);
+        *(undefined4 *)(g_target_sensor_view + 0x30) = *(undefined4 *)(gfx_tbl + 0x154);
+        *(undefined4 *)(g_target_sensor_view + 0x34) = *(undefined4 *)(gfx_tbl + 0x158);
         audio_speaker_stop(7);
         sound_cue_queue(0x45, 0);
         break;
       case 3:
       case 9:
-        *(undefined4 *)(g_scanner_ship_b + 0x30) = *(undefined4 *)(gfx_tbl + 0x16c);
-        *(undefined4 *)(g_scanner_ship_b + 0x34) = *(undefined4 *)(gfx_tbl + 0x170);
+        *(undefined4 *)(g_target_sensor_view + 0x30) = *(undefined4 *)(gfx_tbl + 0x16c);
+        *(undefined4 *)(g_target_sensor_view + 0x34) = *(undefined4 *)(gfx_tbl + 0x170);
         audio_speaker_stop(7);
         sound_cue_queue(0x44, 0);
         break;
       case 5:
-        *(undefined4 *)(g_scanner_ship_b + 0x30) = *(undefined4 *)(gfx_tbl + 0x174);
-        *(undefined4 *)(g_scanner_ship_b + 0x34) = *(undefined4 *)(gfx_tbl + 0x178);
+        *(undefined4 *)(g_target_sensor_view + 0x30) = *(undefined4 *)(gfx_tbl + 0x174);
+        *(undefined4 *)(g_target_sensor_view + 0x34) = *(undefined4 *)(gfx_tbl + 0x178);
         audio_speaker_stop(7);
         sound_cue_queue(0x42, 0);
         break;
       case 4:
-        *(undefined4 *)(g_scanner_ship_b + 0x30) = *(undefined4 *)(gfx_tbl + 0x164);
-        *(undefined4 *)(g_scanner_ship_b + 0x34) = *(undefined4 *)(gfx_tbl + 0x168);
+        *(undefined4 *)(g_target_sensor_view + 0x30) = *(undefined4 *)(gfx_tbl + 0x164);
+        *(undefined4 *)(g_target_sensor_view + 0x34) = *(undefined4 *)(gfx_tbl + 0x168);
         audio_speaker_stop(7);
         if (g_ship_explosion_active) {
           sound_cue_queue(0x40, 0);
@@ -1380,38 +1380,38 @@ void camera_bind_scanner_ship(int ship)
         }
         break;
       case 2:
-        *(undefined4 *)(g_scanner_ship_b + 0x30) = *(undefined4 *)(gfx_tbl + 0x17c);
-        *(undefined4 *)(g_scanner_ship_b + 0x34) = *(undefined4 *)(gfx_tbl + 0x180);
+        *(undefined4 *)(g_target_sensor_view + 0x30) = *(undefined4 *)(gfx_tbl + 0x17c);
+        *(undefined4 *)(g_target_sensor_view + 0x34) = *(undefined4 *)(gfx_tbl + 0x180);
         audio_speaker_stop(7);
         sound_cue_queue(0x46, 0);
         break;
       case 6:
-        *(undefined4 *)(g_scanner_ship_b + 0x30) = *(undefined4 *)(gfx_tbl + 400);
-        *(undefined4 *)(g_scanner_ship_b + 0x34) = *(undefined4 *)(gfx_tbl + 0x194);
+        *(undefined4 *)(g_target_sensor_view + 0x30) = *(undefined4 *)(gfx_tbl + 400);
+        *(undefined4 *)(g_target_sensor_view + 0x34) = *(undefined4 *)(gfx_tbl + 0x194);
         audio_speaker_stop(7);
         sound_cue_queue(0x46, 0);
         break;
       case 7:
-        *(undefined4 *)(g_scanner_ship_b + 0x30) = *(undefined4 *)(gfx_tbl + 0x154);
-        *(undefined4 *)(g_scanner_ship_b + 0x34) = *(undefined4 *)(gfx_tbl + 0x158);
+        *(undefined4 *)(g_target_sensor_view + 0x30) = *(undefined4 *)(gfx_tbl + 0x154);
+        *(undefined4 *)(g_target_sensor_view + 0x34) = *(undefined4 *)(gfx_tbl + 0x158);
         audio_speaker_stop(7);
         sound_cue_queue(0x43, 0);
         break;
       case 8:
-        *(undefined4 *)(g_scanner_ship_b + 0x30) = *(undefined4 *)(gfx_tbl + 0x188);
-        *(undefined4 *)(g_scanner_ship_b + 0x34) = *(undefined4 *)(gfx_tbl + 0x18c);
+        *(undefined4 *)(g_target_sensor_view + 0x30) = *(undefined4 *)(gfx_tbl + 0x188);
+        *(undefined4 *)(g_target_sensor_view + 0x34) = *(undefined4 *)(gfx_tbl + 0x18c);
         audio_speaker_stop(7);
         sound_cue_queue(0x46, 0);
         break;
       default:
-        *(undefined4 *)(g_scanner_ship_b + 0x30) = 0;
-        *(undefined4 *)(g_scanner_ship_b + 0x34) = 0;
+        *(undefined4 *)(g_target_sensor_view + 0x30) = 0;
+        *(undefined4 *)(g_target_sensor_view + 0x34) = 0;
         audio_speaker_stop(7);
         sound_cue_queue(0x46, 0);
         break;
       }
       if (g_space_init_mode == 5 && g_ui_mode == 7) {
-        awayteam_draw_image_pair(g_scanner_ship_b);
+        awayteam_draw_image_pair(g_target_sensor_view);
       }
     }
   }
@@ -1563,18 +1563,18 @@ void camera_own_system_gauges(undefined4 ship,int gauges)
 void camera_clear_scanner_ships(void)
 
 {
-  if (g_scanner_ship_b != 0) {
-    *(undefined4 *)(g_scanner_ship_b + 0x38) = 0;
-    *(undefined4 *)(g_scanner_ship_b + 0x30) = 0;
-    *(undefined4 *)(g_scanner_ship_b + 0x34) = 0;
+  if (g_target_sensor_view != 0) {
+    *(undefined4 *)(g_target_sensor_view + 0x38) = 0;
+    *(undefined4 *)(g_target_sensor_view + 0x30) = 0;
+    *(undefined4 *)(g_target_sensor_view + 0x34) = 0;
   }
-  if (g_scanner_ship_a != 0) {
-    *(undefined4 *)(g_scanner_ship_a + 0x38) = 0;
-    *(undefined4 *)(g_scanner_ship_a + 0x30) = 0;
-    *(undefined4 *)(g_scanner_ship_a + 0x34) = 0;
+  if (g_player_sensor_view != 0) {
+    *(undefined4 *)(g_player_sensor_view + 0x38) = 0;
+    *(undefined4 *)(g_player_sensor_view + 0x30) = 0;
+    *(undefined4 *)(g_player_sensor_view + 0x34) = 0;
   }
-  g_scanner_ship_b = 0;
-  g_scanner_ship_a = 0;
+  g_target_sensor_view = 0;
+  g_player_sensor_view = 0;
   return;
 }
 

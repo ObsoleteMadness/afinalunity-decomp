@@ -30,7 +30,7 @@ extern undefined4 g_screen_height;  /**< DOS 0x105344 */
 extern undefined1 g_main_window;  /**< DOS 0x18aa44 */
 
 /** Global object constructed by the static initialiser phasanim_static_init (crt_wcpp_2_mod_register). Unrelated to phaser animation: C++ static-initialisation code placed in this module. [inf] (DOS 0x159d5c) */
-extern undefined1 g_static_obj_a;  /**< DOS 0x159d5c */
+extern undefined1 g_phasanim_static_obj;  /**< DOS 0x159d5c */
 
 /** Static-initialisation progress counter (1..3) written by phasanim_static_init (CRT-style init guard; unrelated to phaser animation). [inf] (DOS 0x159d64) */
 extern undefined4 g_static_init_stage;  /**< DOS 0x159d64 */
@@ -457,7 +457,7 @@ void phasanim_static_init(void)
   void *made_b;
   void *made_c;
 
-  crt_wcpp_2_mod_register(&g_static_obj_a);
+  crt_wcpp_2_mod_register(&g_phasanim_static_obj);
   a = (void *)astromap_pos_construct(&g_astro_selected_pos);
   made_a = a;
   g_static_init_stage = 1;

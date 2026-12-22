@@ -20,7 +20,7 @@ a8ae4	Object::unload	newobj/object.cpp
 13b14	shiploop_default_planet	main/shiploop.cpp	
 13b34	shiploop_default_system	main/shiploop.cpp	
 13b54	shiploop_default_sector	main/shiploop.cpp	
-13b74	shiploop_get_dat_102ac4	main/shiploop.cpp	
+13b74	shiploop_get_sound_volume	main/shiploop.cpp	
 13b94	shiploop_default_subtopic	main/shiploop.cpp	
 13bb4	shiploop_default_topic	main/shiploop.cpp	
 13bd4	boot_main	main/shiploop.cpp	
@@ -1559,8 +1559,8 @@ c065c	inverse_build	3d/palette.c
 5dee1	universe_moon_class	astro/universe.cpp	
 5e078	universe_mark_sector	astro/universe.cpp	
 5e10b	universe_mark_system	astro/universe.cpp	
-5e178	universe_play_voice_fe0900bf	astro/universe.cpp	
-5e199	universe_play_voice_fe0900bd	astro/universe.cpp	
+5e178	universe_play_uncalled_line_1	astro/universe.cpp	
+5e199	universe_play_uncalled_line_2	astro/universe.cpp	
 5e1ba	universe_hazard_first	astro/universe.cpp	
 5e207	universe_hazard_second	astro/universe.cpp	
 5e254	universe_hazard_damage	astro/universe.cpp	

@@ -58,7 +58,7 @@ extern undefined4 g_sound_click;  /**< DOS 0x210924 */
 extern undefined4 g_sound_button;  /**< DOS 0x21092c */
 
 /** Cleared during space initialisation. [inf] (DOS 0x210e08) */
-extern undefined4 g_space_init_flag_a;  /**< DOS 0x210e08 */
+extern undefined4 g_space_view_scale;  /**< DOS 0x210e08 */
 
 /** Flag required (with Combat +4 set) before the space menu is drawn. [inf] (DOS 0x167f91) */
 extern undefined1 g_space_menu_enabled;  /**< DOS 0x167f91 */
@@ -129,8 +129,8 @@ extern undefined4 g_help_ship_value;  /**< DOS 0x211490 */
 /** 0x40-byte backup of the key binding slots. [inf] (DOS 0x211444) */
 extern undefined1 g_help_bindings_backup;  /**< DOS 0x211444 */
 
-/** Saved copy of g_space_init_flag_a. [inf] (DOS 0x211488) */
-extern undefined4 g_help_saved_flag;  /**< DOS 0x211488 */
+/** Saved copy of g_space_view_scale. [inf] (DOS 0x211488) */
+extern undefined4 g_help_view_scale;  /**< DOS 0x211488 */
 
 /** Gouraud shading on (1) when g_stars_disabled is 0. [inf] (DOS 0x168384) */
 extern undefined4 g_help_gouraud_on;  /**< DOS 0x168384 */
@@ -234,9 +234,9 @@ void f1_help_screen(void)
     help_draw_screen();
     memset(&g_scanner_line_prev,0,0x21);
     cpputils_show_palette();
-    units_control_audio(0,3,8,0,shiploop_get_dat_102ac4());
+    units_control_audio(0,3,8,0,shiploop_get_sound_volume());
     help_run_flight_preview();
-    units_control_audio(0,3,8,0,shiploop_get_dat_102ac4());
+    units_control_audio(0,3,8,0,shiploop_get_sound_volume());
     help_restore_combat_view();
     screen_restore_text_state();
     sound_free_sample(g_warning_sample);
@@ -317,7 +317,7 @@ void help_draw_screen(void)
   g_view_height = 0x8d;
   g_viewport_pixel_offset = *(int *)&g_view_top * 0x280 + *(int *)&g_view_left;
   help_setup_viewport();
-  camera_set_scale(g_space_init_flag_a);
+  camera_set_scale(g_space_view_scale);
   viewport_set(0,0,1.0f,1.0f,0.5f,0.5f,0xaab);  /* scale 1.0, center 0.5 as floats */
 }
 
@@ -442,7 +442,7 @@ void help_run_flight_preview(void)
   for (index = 0; (int)index < 0x50; index++) {
     stars[index] = (util_random_below(g_view_width) + 399) * 0x10000 | util_random_below(g_view_height) + 0x80;
   }
-  g_help_saved_flag = g_space_init_flag_a;
+  g_help_view_scale = g_space_view_scale;
   g_help_gouraud_on = g_stars_disabled == 0 ? 1 : 0;
   g_help_saved_render_flags = g_combat_model_render_flags;
   g_help_saved_menu_enabled = (uint)g_space_menu_enabled;
@@ -468,7 +468,7 @@ void help_run_flight_preview(void)
   help_draw_detail_status();
   screen_mark_dirty(0x19a,0x119,0x21a,0x137);
   help_draw_switch(0x82,0x90,g_help_gouraud_on,"Off","On");
-  help_draw_switch(0xac,0xba,g_help_saved_flag,"1x","2x");
+  help_draw_switch(0xac,0xba,g_help_view_scale,"1x","2x");
   help_draw_switch(0xd6,0xe4,g_help_saved_menu_enabled,"Off","On");
   previous_tick = g_game_clock;
   do {
@@ -785,7 +785,7 @@ void help_restore_combat_view(void)
     g_view_height = 0xdc;
     g_viewport_pixel_offset = 0x3abf;
     help_setup_viewport();
-    camera_set_scale(g_space_init_flag_a);
+    camera_set_scale(g_space_view_scale);
     viewport_set(0,0,1.0f,1.0f,0.5f,0.5f,0xaab);
   }
   else {
@@ -797,7 +797,7 @@ void help_restore_combat_view(void)
     g_view_height = 0x116;
     g_viewport_pixel_offset = 0x2f80;
     help_setup_viewport();
-    camera_set_scale(g_space_init_flag_a);
+    camera_set_scale(g_space_view_scale);
     viewport_set(0,0,1.0f,1.0f,0.5f,0.5f,0xaab);
   }
   ai_restore_combat_screen();
@@ -821,7 +821,7 @@ char help_bottom_buttons(int mouse)
     for (i = 0; i < 16; i++) {
       ((int *)&g_help_bindings)[i] = ((int *)&g_help_bindings_default)[i];
     }
-    g_space_init_flag_a = 0;
+    g_space_view_scale = 0;
     g_stars_disabled = 0;
     g_combat_model_render_flags = 0;
     g_space_menu_enabled = 1;
@@ -844,7 +844,7 @@ char help_bottom_buttons(int mouse)
     for (i = 0; (uint)i < *(uint *)g_combat_state; i++) {
       *(int *)(*(int *)(*(int *)(((SpaceShipList *)g_combat_state)->ships[i] + 0xc4) + 0x18) + 4) = g_help_saved_render_flags;
     }
-    g_space_init_flag_a = g_help_saved_flag;
+    g_space_view_scale = g_help_view_scale;
     g_stars_disabled = (*(int *)&g_help_gouraud_on == 0) ? 1 : 0;
     g_combat_model_render_flags = g_help_saved_render_flags;
     g_space_menu_enabled = *(char *)&g_help_saved_menu_enabled;
@@ -932,9 +932,9 @@ void help_option_switches(int mouse)
       }
     }
     if (*(int *)(mouse + 0x10) > 0xac && *(int *)(mouse + 0x10) < 0xba) {
-      g_help_saved_flag = on;
+      g_help_view_scale = on;
       help_play_sound(1);
-      camera_set_scale(g_help_saved_flag);
+      camera_set_scale(g_help_view_scale);
       help_draw_switch(0xac,0xba,on,"1x","2x");
     }
     if (*(int *)(mouse + 0x10) > 0xd6 && *(int *)(mouse + 0x10) < 0xe4) {
@@ -1029,7 +1029,7 @@ void help_draw_detail_status(void)
 void help_play_sound(int sound)
 {
   if (*(int *)(&g_help_deadlines + sound * 4) < (int)g_game_clock) {
-    units_control_audio((char *)(&g_warning_sample)[sound],1,8,0,shiploop_get_dat_102ac4());
+    units_control_audio((char *)(&g_warning_sample)[sound],1,8,0,shiploop_get_sound_volume());
     *(int *)(&g_help_deadlines + sound * 4) = g_game_clock + 0x48;
   }
   else if (*(int *)(&g_help_deadlines + sound * 4) - (int)g_game_clock > 0x48) {
@@ -1050,7 +1050,7 @@ void help_save_options(void)
   file = crt_fopen(file_name,"wb");
   if (file != 0) {
     crt_fwrite(&marker,4,1,file);
-    crt_fwrite(&g_help_saved_flag,4,1,file);
+    crt_fwrite(&g_help_view_scale,4,1,file);
     crt_fwrite(&g_help_gouraud_on,4,1,file);
     crt_fwrite(&g_help_saved_render_flags,4,1,file);
     crt_fwrite(&g_help_saved_menu_enabled,4,1,file);
@@ -1084,7 +1084,7 @@ void help_load_options(void)
       failed = 1;
     }
     else {
-      crt_fread(&g_help_saved_flag,4,1,file);
+      crt_fread(&g_help_view_scale,4,1,file);
       crt_fread(&g_help_gouraud_on,4,1,file);
       crt_fread(&g_help_saved_render_flags,4,1,file);
       crt_fread(&g_help_saved_menu_enabled,4,1,file);
@@ -1102,7 +1102,7 @@ void help_load_options(void)
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\help.cpp",0x6d7);
     sttng_fatal_error(0,message,config_error_exit_code());
   }
-  g_space_init_flag_a = g_help_saved_flag;
+  g_space_view_scale = g_help_view_scale;
   g_stars_disabled = (uint)(g_help_gouraud_on == 0);
   g_combat_model_render_flags = g_help_saved_render_flags;
   for (i = 0; i < *(uint *)g_combat_state; i++) {

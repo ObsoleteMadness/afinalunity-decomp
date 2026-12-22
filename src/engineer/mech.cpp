@@ -87,11 +87,7 @@ extern undefined1 g_engineering_panel_buttons;  /**< DOS 0x1627b4 */
 /** Static panel definition table stored at engineering env +0xb0. [dec] (DOS 0x162648) */
 extern undefined1 g_engineering_labels;  /**< DOS 0x162648 */
 
-/** Empty/placeholder string stored in the sub-record at +0xcfc. [inf] (DOS 0xf7a5f) */
-extern undefined1 g_engineering_text_a;  /**< DOS 0xf7a5f */
 
-/** Empty/placeholder string stored in the sub-record at +0xda4. [inf] (DOS 0xf7a60) */
-extern undefined1 g_engineering_text_b;  /**< DOS 0xf7a60 */
 
 /** Non-zero if engineering creation hit an allocation failure ('oops could not create'). [inf] (DOS 0x210af0) */
 extern undefined4 g_mech_create_failed;  /**< DOS 0x210af0 */
@@ -129,11 +125,7 @@ extern undefined1 g_mech_gauge_scale_2;  /**< DOS 0xf7b21 */
 /** Double divisor for the '%3.2f' power readout. [inf] (DOS 0xf7b88) */
 extern undefined1 g_mech_power_divisor;  /**< DOS 0xf7b88 */
 
-/** Float divisor of the ratio (+0x40) in mech_draw_unit_info. [inf] (DOS 0xf7b90) */
-extern undefined1 g_mech_ratio_divisor_a;  /**< DOS 0xf7b90 */
 
-/** Second float divisor of the ratio in mech_draw_unit_info. [inf] (DOS 0xf7bcb) */
-extern undefined1 g_mech_ratio_divisor_b;  /**< DOS 0xf7bcb */
 int crt_sprintf(...);
 int crt_exit(...);
 EngEnv * mech_engineering_create(void);
@@ -377,7 +369,7 @@ uint mech_run_engineering_panels(void)
   panel_index = 0;
   previous_panel = 4;
   engineering_open = '\x01';
-  units_control_audio((char *)"ENGAMB.RAC",0,8,1,shiploop_get_dat_102ac4());
+  units_control_audio((char *)"ENGAMB.RAC",0,8,1,shiploop_get_sound_volume());
   if ((g_difficulty == 0) && (g_ai_active != 0)) {
     g_power_screen_active = '\x01';
   }
@@ -506,7 +498,7 @@ uint mech_run_engineering_panels(void)
         if (hovered->next_activation_tick < (*(int *)&g_game_clock) || hovered->kind == 4) {
         if (*(char *)((*(undefined4 *)&g_engineering_env) + 6) || *(char *)((*(undefined4 *)&g_engineering_env) + 5)) {
           if (hovered->activation_sound != 0) {
-            units_control_audio((char *)hovered->activation_sound,1,8,0,shiploop_get_dat_102ac4());
+            units_control_audio((char *)hovered->activation_sound,1,8,0,shiploop_get_sound_volume());
           }
           if (hovered->before_activate != 0) {
             ((void (*)(void *))hovered->before_activate)(hovered->control);
@@ -594,7 +586,7 @@ uint mech_run_engineering_panels(void)
               g_reactor_warning_active = 0;
               cpputils_show_picture("eng00a.pic",0x21);
               screen_mark_dirty(0,0,0x27f,0x1df);
-              units_control_audio((char *)"ENGAMB.RAC",0,8,1,shiploop_get_dat_102ac4());
+              units_control_audio((char *)"ENGAMB.RAC",0,8,1,shiploop_get_sound_volume());
             }
             panel_done = '\x01';
             if ((g_difficulty == 0) && (g_ai_active != 0)) {
@@ -1083,7 +1075,7 @@ MrgArchive *resmgr_mrg_close(MrgArchive *archive, int flags);   /**< DOS 0x21b24
 /** One engineering panel's image record (0x10 bytes). */
 struct EngPanelImage {
   int image;
-  int unknown[3];
+  int reserved_04[3];
 };
 /** The engineering environment's five panel image records at +0x38. */
 struct EngPanelImages {

@@ -65,11 +65,9 @@ extern undefined4 g_computer_init_done;  /**< DOS 0x2107b8 */
 /** Table of ushort-indexed entry ids (high word of each dword) hidden/shown by computer_set_entry_hidden. [inf] (DOS 0x15a1f6) */
 extern undefined1 g_computer_entry_ids;  /**< DOS 0x15a1f6 */
 
-/** Computer index table, stride 0xc: field +4 (id lookup). [inf] (DOS 0x15a290) */
-extern undefined1 g_computer_index_table_b;  /**< DOS 0x15a290 */
 
 /** Computer index table, stride 0xc: field +0 (value lookup). [inf] (DOS 0x15a28c) */
-extern undefined1 g_computer_index_table_a;  /**< DOS 0x15a28c */
+extern undefined1 g_computer_reading_table_entry1;  /**< DOS 0x15a28c */
 
 /** Rectangle field written by computer_on_set_course (starts at 0x210340; this is +2). [inf] (DOS 0x210342) */
 extern undefined4 g_course_sector_word;  /**< DOS 0x210342 */
@@ -372,7 +370,7 @@ int computer_count_visible_children(Computer *self,ComputerDbEntry *entry)
 }
 
 /** 35 (reading, folder, entry) ID triples linking tricorder readings to computer.db. [asm] DOS 0x15a288. */
-#define g_computer_reading_table ((int *)((char *)&g_computer_index_table_a - 4))
+#define g_computer_reading_table ((int *)((char *)&g_computer_reading_table_entry1 - 4))
 
 /** @brief Maps a tricorder reading ID to its computer database entry ID (-1 and a fatal error if unknown).
  *  @note [asm] DOS VA 0x54ba8, 109 bytes. */

@@ -13,9 +13,9 @@ extern char *g_shade_near;              /**< DOS 0x236f14: the table for the pol
 extern char *g_shade_far;               /**< DOS 0x236f10: the table for 0x40 minus it */
 extern char *g_shade_near2;             /**< DOS 0x236f04: copy of g_shade_near for the span code */
 extern char *g_shade_far2;              /**< DOS 0x236f08 */
-extern PolyVertex *g_tri_a;             /**< DOS 0x236f2c: the triangle being filled; tri_setup sorts it top first */
-extern PolyVertex *g_tri_b;             /**< DOS 0x236f28 */
-extern PolyVertex *g_tri_c;             /**< DOS 0x236f24 */
+extern PolyVertex *g_tri_top;             /**< DOS 0x236f2c: the triangle being filled; tri_setup sorts it top first */
+extern PolyVertex *g_tri_middle;             /**< DOS 0x236f28 */
+extern PolyVertex *g_tri_bottom;             /**< DOS 0x236f24 */
 extern int g_dx_tb;                     /**< DOS 0x236f40: bottom.x - top.x */
 extern int g_dx_tm;                     /**< DOS 0x236f48: middle.x - top.x */
 extern int g_dx_mb;                     /**< DOS 0x236f38: bottom.x - middle.x */
@@ -125,7 +125,7 @@ void lib3d_present_double(void)
     screen_double();
 }
 
-/** @brief Sort the triangle g_tri_a/b/c top to bottom (rows tied: left to right), store its edge deltas and return
+/** @brief Sort the triangle g_tri_top/b/c top to bottom (rows tied: left to right), store its edge deltas and return
  *  its cross product (twice the signed area; 0 for a degenerate triangle, which is not drawn).
  *  @note DOS VA 0xbcfc8 [asm]. */
 int tri_setup(void)
@@ -135,9 +135,9 @@ int tri_setup(void)
     PolyVertex *bot;
     PolyVertex *t;
 
-    mid = g_tri_b;
-    bot = g_tri_c;
-    top = g_tri_a;
+    mid = g_tri_middle;
+    bot = g_tri_bottom;
+    top = g_tri_top;
     if (top->s.y > mid->s.y) {
         t = top;
         top = mid;
@@ -191,9 +191,9 @@ int tri_setup(void)
     g_dy_mb = bot->s.y - mid->s.y;
     g_dy_tb = bot->s.y - top->s.y;
     g_tri_cross = g_dy_tm * g_dx_tb - g_dy_tb * g_dx_tm;
-    g_tri_a = top;
-    g_tri_c = bot;
-    g_tri_b = mid;
+    g_tri_top = top;
+    g_tri_bottom = bot;
+    g_tri_middle = mid;
     return g_tri_cross;
 }
 
@@ -242,8 +242,8 @@ void tri_gradients(void)
  *  flat top, the middle vertex starts the left or right edge.  @note DOS VA 0xbd1d8 [asm]. */
 void tri_edges(void)
 {
-    g_fill_cur->x0 = g_fill_cur->x1 = g_tri_a->s.x << 16;
-    g_fill_cur->xm = g_tri_b->s.x << 16;
+    g_fill_cur->x0 = g_fill_cur->x1 = g_tri_top->s.x << 16;
+    g_fill_cur->xm = g_tri_middle->s.x << 16;
     g_fill_cur->dx_tb = fix_div(g_dx_tb, g_dy_tb);
     if (g_dy_tm != 0) {
         g_fill_cur->dx_tm = fix_div(g_dx_tm, g_dy_tm);
@@ -270,9 +270,9 @@ void tri_grad_z(void)
     int ca;
     int ba;
 
-    c = g_tri_c->s.z;
-    b = g_tri_b->s.z;
-    a = g_tri_a->s.z;
+    c = g_tri_bottom->s.z;
+    b = g_tri_middle->s.z;
+    a = g_tri_top->s.z;
     ca = c - a;
     ba = b - a;
     dx = g_dy_tb * (c - b) - g_dy_mb * ca;
@@ -303,10 +303,10 @@ void tri_grad_light(void)
     int ca;
     int ba;
 
-    a = (g_tri_a->light + 0x800) >> 12;
-    b = (g_tri_b->light + 0x800) >> 12;
+    a = (g_tri_top->light + 0x800) >> 12;
+    b = (g_tri_middle->light + 0x800) >> 12;
     ba = b - a;
-    c = (g_tri_c->light + 0x800) >> 12;
+    c = (g_tri_bottom->light + 0x800) >> 12;
     ca = c - a;
     dx = g_dy_tb * (c - b) - g_dy_mb * ca;
     dy = g_dx_tb * ba - ca * g_dx_tm;
@@ -334,10 +334,10 @@ void tri_grad_fade(void)
     int ca;
     int ba;
 
-    a = (g_tri_a->fade + 0x800) >> 12;
-    b = (g_tri_b->fade + 0x800) >> 12;
+    a = (g_tri_top->fade + 0x800) >> 12;
+    b = (g_tri_middle->fade + 0x800) >> 12;
     ba = b - a;
-    c = (g_tri_c->fade + 0x800) >> 12;
+    c = (g_tri_bottom->fade + 0x800) >> 12;
     ca = c - a;
     dx = g_dy_tb * (c - b) - g_dy_mb * ca;
     dy = g_dx_tb * ba - ca * g_dx_tm;
@@ -372,9 +372,9 @@ void tri_grad_uv(void)
 
     bm = g_fill_cur->src;
     w = bm->width;
-    ua = g_tri_a->u;
-    ub = (g_tri_b->u + 0x8000) >> 16;
-    uc = (g_tri_c->u + 0x8000) >> 16;
+    ua = g_tri_top->u;
+    ub = (g_tri_middle->u + 0x8000) >> 16;
+    uc = (g_tri_bottom->u + 0x8000) >> 16;
     ua = (ua + 0x8000) >> 16;
     ca = uc - ua;
     ba = ub - ua;
@@ -383,9 +383,9 @@ void tri_grad_uv(void)
     g_grad_dx = fix_mul14(dx, g_inv_cross);
     g_grad_dy = fix_mul14(dy, g_inv_cross);
     grad_store(&g_fill_cur->u_dx.f, &g_fill_cur->u_e1.f, &g_fill_cur->u_e2.f);
-    va = (g_tri_a->v + 0x8000) >> 16;
-    vb = (g_tri_b->v + 0x8000) >> 16;
-    vc = (g_tri_c->v + 0x8000) >> 16;
+    va = (g_tri_top->v + 0x8000) >> 16;
+    vb = (g_tri_middle->v + 0x8000) >> 16;
+    vc = (g_tri_bottom->v + 0x8000) >> 16;
     ca = vc - va;
     ba = vb - va;
     dx = g_dy_tb * (vc - vb) - g_dy_mb * ca;
@@ -458,19 +458,19 @@ void lib3d_fill_polygon_depth(PolyVertex *v, void *src, int mode, int n, int col
     g_shade_far2 = g_shade_far;
     v++;
     do {
-        g_tri_b = v;
+        g_tri_middle = v;
         v++;
-        g_tri_a = first;
-        g_tri_c = v;
+        g_tri_top = first;
+        g_tri_bottom = v;
         if (tri_setup()) {
             tri_gradients();
             tri_grad_z();
-            y = g_tri_a->s.y;
-            if (y < g_tri_c->s.y) {
+            y = g_tri_top->s.y;
+            if (y < g_tri_bottom->s.y) {
                 g_fill_dst = g_rb_pitch * y + g_screen_pixels + g_rb_offset;
                 g_fill_zbuf = (int *)g_zbuf_cur + g_rb_width2 * y;
                 g_fill_lines = &g_line_flags[y];
-                fill_rows_z(g_tri_c->s.y - y + 1);
+                fill_rows_z(g_tri_bottom->s.y - y + 1);
                 g_triangles_drawn++;
             }
         }
@@ -502,16 +502,16 @@ void lib3d_fill_polygon(PolyVertex *v, void *src, int mode, int n, int colour)
     g_shade_far2 = g_shade_far;
     v++;
     do {
-        g_tri_b = v;
+        g_tri_middle = v;
         v++;
-        g_tri_a = first;
-        g_tri_c = v;
+        g_tri_top = first;
+        g_tri_bottom = v;
         if (tri_setup()) {
             tri_gradients();
-            y = g_tri_a->s.y;
-            if (y < g_tri_c->s.y) {
+            y = g_tri_top->s.y;
+            if (y < g_tri_bottom->s.y) {
                 g_fill_dst = g_rb_pitch * y + g_screen_pixels + g_rb_offset;
-                fill_rows(g_tri_c->s.y - y + 1);
+                fill_rows(g_tri_bottom->s.y - y + 1);
                 g_triangles_drawn++;
             }
         }

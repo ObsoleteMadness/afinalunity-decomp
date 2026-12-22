@@ -16,17 +16,17 @@
 #include "object.h"
 #include "sprite.h"
 
-/** Sound volume setting (read by sound_get_volume / shiploop_get_dat_102ac4). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
+/** Sound volume setting (read by sound_get_volume / shiploop_get_sound_volume). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
 extern undefined4 g_sound_volume;  /**< DOS 0x102ac4 */
 
 /** Window record pumped while legaleze.spr is on screen (boot_legal_pump). [inf] (DOS 0x18aa44) */
 extern undefined1 g_main_window;  /**< DOS 0x18aa44 */
 
 /** Empty string literal passed as the first argument of ui_reset in main_loop. [inf] (DOS 0xf0872) */
-extern undefined1 g_empty_string_a;  /**< DOS 0xf0872 */
+extern undefined1 g_shiploop_empty_title;  /**< DOS 0xf0872 */
 
 /** Second empty string literal (ui_reset after the transporter room). [inf] (DOS 0xf0873) */
-extern undefined1 g_main_window, g_empty_string_a, g_empty_string_b;  /**< DOS 0xf0873 */
+extern undefined1 g_main_window, g_shiploop_empty_title, g_transporter_empty_title;  /**< DOS 0xf0873 */
 
 extern "C" {
 }
@@ -94,7 +94,7 @@ undefined4 shiploop_default_moon(void);
 undefined4 shiploop_default_planet(void);
 undefined4 shiploop_default_system(void);
 undefined4 shiploop_default_sector(void);
-undefined4 shiploop_get_dat_102ac4(void);
+undefined4 shiploop_get_sound_volume(void);
 undefined4 shiploop_default_subtopic(void);
 undefined4 shiploop_default_topic(void);
 
@@ -143,7 +143,7 @@ void main_loop(void)
   }
 
   while (!done) {
-    ui_reset(&g_empty_string_a, 0, 0, 0);
+    ui_reset(&g_shiploop_empty_title, 0, 0, 0);
     ui_set_mask(0x7fff);
     while (input_pending(0) > 0) { }
     screen = next & 0xff;
@@ -204,7 +204,7 @@ void main_loop(void)
       next = space_run_combat();
       next = mech_check_game_over((short)next);
       if (g_vmstate->teamLead != 0) lead = g_vmstate->teamLead;
-      units_control_audio(0, 3, 8, 0, shiploop_get_dat_102ac4());
+      units_control_audio(0, 3, 8, 0, shiploop_get_sound_volume());
       (*(undefined4 *)&g_game_clock) = savedEngineering;
       break;
     case SCREEN_ENGINEERING_B:
@@ -216,7 +216,7 @@ void main_loop(void)
       next = mech_engineering_frame();
       next = mech_check_game_over((short)next);
       if (g_vmstate->teamLead != 0) lead = g_vmstate->teamLead;
-      units_control_audio(0, 3, 8, 0, shiploop_get_dat_102ac4());
+      units_control_audio(0, 3, 8, 0, shiploop_get_sound_volume());
       (*(undefined4 *)&g_game_clock) = savedEngineering;
       break;
     case SCREEN_HOLODECK:
@@ -226,7 +226,7 @@ void main_loop(void)
     case SCREEN_TRANSPORTER:
       lastMode = SCREEN_TRANSPORTER;
       next = transporter_room_loop();
-      ui_reset(&g_empty_string_b, 0, 0, 0);
+      ui_reset(&g_transporter_empty_title, 0, 0, 0);
       screen = next & 0xff;
       arg = (int)(next & 0xff00) >> 8;
       if (screen == 0xb) {
@@ -297,7 +297,7 @@ undefined4 shiploop_default_system(void) { return 0xffffffff; }
 /** @brief Returns default astrogation sector argument (-1). @note [asm] DOS VA 0x13b54, 29 bytes. */
 undefined4 shiploop_default_sector(void) { return 0xffffffff; }
 /** @brief UI sound parameter passed to the engineering mode's 0x74bb4 call. @note [asm] DOS VA 0x13b74, 30 bytes. */
-undefined4 shiploop_get_dat_102ac4(void) { return g_sound_volume; }
+undefined4 shiploop_get_sound_volume(void) { return g_sound_volume; }
 /** @brief Returns default computer sub-topic (0). @note [asm] DOS VA 0x13b94, 29 bytes. */
 undefined4 shiploop_default_subtopic(void) { return 0; }
 /** @brief Returns default computer topic (0). @note [asm] DOS VA 0x13bb4, 29 bytes. */

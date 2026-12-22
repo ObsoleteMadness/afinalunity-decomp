@@ -1274,7 +1274,7 @@ int saveio_conversations(FILE *file, int mode)
 
 /** Tags of the globals save block. */
 enum {
-    GLOBAL_CHOICE_POSITION = 0, GLOBAL_BUBBLE_POSITION = 1, GLOBAL_211568 = 2, GLOBAL_ASTRO_UPDATED = 3,
+    GLOBAL_CHOICE_POSITION = 0, GLOBAL_BUBBLE_POSITION = 1, GLOBAL_UNUSED = 2, GLOBAL_ASTRO_UPDATED = 3,
     GLOBAL_WARP_VIDEO = 4, GLOBAL_PHASER_SETTING = 5, GLOBAL_END = -1
 };
 
@@ -1297,7 +1297,7 @@ int saveio_globals(FILE *file, int mode)
             case GLOBAL_BUBBLE_POSITION:
                 fread(&g_bubble_position, 4, 1, file);
                 break;
-            case GLOBAL_211568:
+            case GLOBAL_UNUSED:
                 fread(g_saved_unused_globals, 0x20, 1, file);
                 break;
             case GLOBAL_ASTRO_UPDATED:
@@ -1318,7 +1318,7 @@ int saveio_globals(FILE *file, int mode)
         tag = GLOBAL_BUBBLE_POSITION;
         fwrite(&tag, 4, 1, file);
         fwrite(&g_bubble_position, 4, 1, file);
-        tag = GLOBAL_211568;
+        tag = GLOBAL_UNUSED;
         fwrite(&tag, 4, 1, file);
         fwrite(g_saved_unused_globals, 0x20, 1, file);
         tag = GLOBAL_ASTRO_UPDATED;

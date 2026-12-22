@@ -9,9 +9,9 @@ struct CombatState {
     int reserved_08;
     char *enterprise;          /**< +0x0c the player's ship, also ships[0] */
     char *ships[8];            /**< +0x10 */
-    Object *marker_40000;      /**< +0x30 screen object with load flag 0x40000 */
-    Object *lead_marker;       /**< +0x34 load flag 0x10000; becomes the team lead */
-    Object *marker_20000;      /**< +0x38 load flag 0x20000 */
+    Object *enter_marker;      /**< +0x30 screen object with load flag 0x40000 */
+    Object *exit_marker;       /**< +0x34 load flag 0x10000; becomes the team lead */
+    Object *warp_marker;      /**< +0x38 load flag 0x20000 */
 };
 #pragma pack()
 #define g_combat (*(CombatState **)&g_combat_state)

@@ -6,7 +6,7 @@ typedef struct FvfChunk FvfChunk;
 
 #pragma pack(1)
 /** The codec settings the FVF player fills in (0x1c bytes; the player's copy is g_fvf_settings at 0x189768, the codec's own copy
- *  hangs off FvfCodec::settings).  Byte-packed: the palette pointer sits at +0x11 [dec b41f0: param_1 + 0x11]. */
+ *  hangs off FvfCodec::settings).  Byte-packed: the palette pointer sits at +0x11 [dec b41f0: state + 0x11]. */
 struct FvfSettings {
     unsigned char  colour;          /**< +0x00 nonzero: the movie has colour planes */
     unsigned char  codec;           /**< +0x01 copied from the movie header, then cleared */

@@ -120,11 +120,11 @@ public:
     unsigned char reserved_11[0x3];
     unsigned char second_ship;         /**< +0x14 */
     unsigned char reserved_15[0x1b];
-    unsigned char marker_40000;        /**< +0x30 */
+    unsigned char enter_marker;        /**< +0x30 */
     unsigned char reserved_31[0x3];
-    unsigned char lead_marker;         /**< +0x34 */
+    unsigned char exit_marker;         /**< +0x34 */
     unsigned char reserved_35[0x3];
-    unsigned char marker_20000;        /**< +0x38 */
+    unsigned char warp_marker;        /**< +0x38 */
     unsigned char reserved_39[0x3];
     unsigned char unused_3c;           /**< +0x3c */
     unsigned char reserved_3d[0x3];

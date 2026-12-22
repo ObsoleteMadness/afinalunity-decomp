@@ -3186,8 +3186,8 @@ undefined4 shiploop_default_subtopic(...);
 #ifndef NOPROTO_shiploop_default_topic
 undefined4 shiploop_default_topic(...);
 #endif
-#ifndef NOPROTO_shiploop_get_dat_102ac4
-undefined4 shiploop_get_dat_102ac4(...);
+#ifndef NOPROTO_shiploop_get_sound_volume
+undefined4 shiploop_get_sound_volume(...);
 #endif
 #ifndef NOPROTO_sound_cue_play
 void sound_cue_play(int cue, unsigned char flags);
@@ -3437,12 +3437,6 @@ undefined * sprite_file_name(...);
 #endif
 #ifndef NOPROTO_sprite_update_object
 void sprite_update_object(...);
-#endif
-#ifndef NOPROTO_sprite_25105
-void sprite_25105(...);
-#endif
-#ifndef NOPROTO_sprite_26198
-void sprite_26198(...);
 #endif
 #ifndef NOPROTO_sprite_step
 void sprite_step(...);
@@ -4033,11 +4027,11 @@ short universe_star_value(...);
 #ifndef NOPROTO_universe_describe_phenomenon
 void universe_describe_phenomenon(int body,char width,char font,undefined4 text_arg);
 #endif
-#ifndef NOPROTO_universe_play_voice_fe0900bf
-void universe_play_voice_fe0900bf(...);
+#ifndef NOPROTO_universe_play_uncalled_line_1
+void universe_play_uncalled_line_1(...);
 #endif
-#ifndef NOPROTO_universe_play_voice_fe0900bd
-void universe_play_voice_fe0900bd(...);
+#ifndef NOPROTO_universe_play_uncalled_line_2
+void universe_play_uncalled_line_2(...);
 #endif
 #ifndef NOPROTO_univrtns_free_lines
 void univrtns_free_lines(...);

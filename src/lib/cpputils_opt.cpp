@@ -119,7 +119,7 @@ void cpputils_set_palette(void *colours,int count,int first,char temporary)
   }
 }
 
-/** @brief (not yet identified)
+/** @brief Writes all 256 colours of the shadow palette to the display.
  *  @note DOS VA 0x148f8, 21 bytes. */
 void cpputils_show_palette(void)
 
@@ -282,7 +282,7 @@ void cpputils_open_data_file(void)
   }
 }
 
-/** @brief (not yet identified)
+/** @brief Closes the open archive file (zipfd) and marks it closed.
  *  @note DOS VA 0x14c28, 29 bytes. */
 void cpputils_close_data_file(void)
 

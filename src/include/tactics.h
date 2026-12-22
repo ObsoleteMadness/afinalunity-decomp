@@ -26,7 +26,7 @@ extern const char tactic_op_names[16][24];        /**< DOS 0x16604c: "*error*", 
 
 /** A ship's engineering record, as far as the tactics use it (0xf8 bytes; the trace passes one by value). */
 struct TacticEngineering {
-  char unknown0[0x20];
+  char reserved_00[0x20];
   char *units;             /**< +0x20: unit array, 0x9c bytes per unit */
   int unit_count;          /**< +0x24 */
   char reserved_28[0xf8 - 0x28];
@@ -53,8 +53,8 @@ extern TacticDoHandler tactic_do_handlers[];        /**< DOS 0x166374: by DO cod
 /** The part of the combat state (g_combat_state) the tactics use. */
 struct TacticCombat {
   unsigned int ship_count;
-  int unknown4;
-  int unknown8;
+  int reserved_04;
+  int reserved_08;
   char *player;            /**< +0xc: the player's ship */
   char *ships[1];          /**< +0x10: ship_count ships */
 };

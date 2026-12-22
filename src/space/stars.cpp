@@ -30,7 +30,7 @@ unsigned util_random_below(unsigned n);
 undefined4 config_error_exit_code(void);
 void  sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
 
-struct Unit { char pad[0x34]; int f34; char pad2[0x9c - 0x38]; };   /* 0x9c bytes */
+struct Unit { char pad[0x34]; int power_setting; char pad2[0x9c - 0x38]; };   /* 0x9c bytes */
 struct ShipUnits { int pad[8]; Unit *units; int count; };   /* +0x20 array of 0x9c-byte units, +0x24 count */
 struct CombatTarget { char pad[0x18]; unsigned char shipClass; };
 struct Combat { int pad; CombatTarget *target; };
@@ -66,7 +66,7 @@ void stars_save_level_file(undefined4 level)
   } else {
     units = g_player_ship;
     for (i = 0; i < units->count; i++) {
-      crt_fwrite(&units->units[i].f34, 4, 1, f);
+      crt_fwrite(&units->units[i].power_setting, 4, 1, f);
     }
     crt_fclose(f);
   }

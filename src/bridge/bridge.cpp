@@ -34,7 +34,7 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 extern void *g_frame_buffer;  /**< DOS 0x10534c */
-extern char *g_voice_fe090078;  /**< DOS 0x159e2c */
+extern char *g_voice_sector_alignment_lines;  /**< DOS 0x159e2c */
 extern char *g_text_transporter;  /**< DOS 0x160c98 */
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
@@ -43,7 +43,7 @@ extern undefined4 g_screen_width;  /**< DOS 0x105340 */
 /** Framebuffer height in pixels. [asm] (DOS 0x105344) */
 extern undefined4 g_screen_height;  /**< DOS 0x105344 */
 
-/** Sound volume setting (read by sound_get_volume / shiploop_get_dat_102ac4). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
+/** Sound volume setting (read by sound_get_volume / shiploop_get_sound_volume). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
 extern undefined4 g_sound_volume;  /**< DOS 0x102ac4 */
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
@@ -137,7 +137,7 @@ extern undefined4 g_bridge_course_row2_window;  /**< DOS 0x210910 */
 extern undefined4 g_bridge_navigation_window;  /**< DOS 0x210914 */
 
 /** Bridge state flag tested in bridge_tick. [inf] (DOS 0x2108d8) */
-extern undefined4 g_bridge_state_flag;  /**< DOS 0x2108d8 */
+extern undefined4 g_bridge_tick_busy;  /**< DOS 0x2108d8 */
 
 /** Bridge music/track id currently set. [inf] (DOS 0x160a90) */
 extern undefined4 g_bridge_music_cur;  /**< DOS 0x160a90 */
@@ -1213,8 +1213,8 @@ uint bridge_tick(undefined4 unusedWindow,undefined4 unusedEvent,int *idleMode)
   if (result != 0xffffffff) {
     return result;
   }
-  if (g_bridge_state_flag == 0) {
-    g_bridge_state_flag = 1;
+  if (g_bridge_tick_busy == 0) {
+    g_bridge_tick_busy = 1;
     if (g_bridge_music_cur != g_bridge_music_requested) {
       for (int i = 0; i < 3; ++i) {
         *(byte *)((&g_bridge_row_buttons)[i] + 0x14) |= 4;
@@ -1247,7 +1247,7 @@ uint bridge_tick(undefined4 unusedWindow,undefined4 unusedEvent,int *idleMode)
         }
       }
     }
-    g_bridge_state_flag = 0;
+    g_bridge_tick_busy = 0;
   }
   return result;
 }
@@ -1481,7 +1481,7 @@ void bridge_on_arrival(undefined4 *nextEvent)
         g_bridge_sector_cue = 0;
       }
       if (*(signed char *)(g_ast_stat + 0x23c) == (signed char)'\0') {
-        g_bridge_sector_cue = (undefined4)sound_open_stream(0, (&g_voice_fe090078)[(short)music], (char)0, 0, g_sound_volume);
+        g_bridge_sector_cue = (undefined4)sound_open_stream(0, (&g_voice_sector_alignment_lines)[(short)music], (char)0, 0, g_sound_volume);
         if (g_bridge_sector_cue != 0) {
           while (sound_is_playing(g_bridge_sector_cue)) {
             newwins_run_window_events(&g_main_window, 0);

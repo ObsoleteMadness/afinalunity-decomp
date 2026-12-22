@@ -192,9 +192,9 @@ extern char g_health_row_ok[12];             /**< DOS 0x159768 between the stun 
 extern char g_health_row_stunned[12];        /**< DOS 0x159774 below the stun level */
 char *newwins_icon_file(int id);
 int newwins_get_layer(void *sprite);
-int awaycurs_depth_scale_at(char mode, int x, int y, dword *region, int unknown);
+int awaycurs_depth_scale_at(char mode, int x, int y, dword *region, int scale);
 void *resmgr_entry_ptr(MrgFile *archive, short index);
-void *sound_load_sample(char *name, char unknown, char unknown2);
+void *sound_load_sample(char *name, char decode, char loop);
 int newwins_run_window_events(void *window, int count);
 void newwins_sprite_show(void *sprite);
 int newwins_add_item(void *window, WinHandler *handler);
@@ -204,7 +204,7 @@ void awayteam_current_person_set(int next);
 Object *awayteam_object_at(WinInput *click, ListNode *list);
 Object *awayteam_pick_object(WinInput *click);
 void awayteam_describe_use(Object *tool, Object *target);
-void trigger_tick(char unknown);
+void trigger_tick(char on_mission);
 extern char *g_away_contact_answers[];       /**< DOS 0x159780 */
 /** Puts the tool in hand back into the inventory row. */
 #define DESELECT_ITEM() \
@@ -351,11 +351,11 @@ void dbgmenu_combat_exit_result(void)
   if (g_combat_state == (Combat *)0x0) {
     mono_message("ERROR: Space combat not initialized yet.");
   }
-  else if (*(int *)&g_combat_state->lead_marker == 0) {
+  else if (*(int *)&g_combat_state->exit_marker == 0) {
     mono_message("ERROR: No exit object.");
   }
   else {
-    ai_use_object(*(undefined4 *)&g_combat_state->lead_marker);
+    ai_use_object(*(undefined4 *)&g_combat_state->exit_marker);
   }
   return;
 }
@@ -366,11 +366,11 @@ void dbgmenu_combat_enter_result(void)
   if (g_combat_state == (Combat *)0x0) {
     mono_message("ERROR: Space combat not initialized yet.");
   }
-  else if (*(int *)&g_combat_state->marker_40000 == 0) {
+  else if (*(int *)&g_combat_state->enter_marker == 0) {
     mono_message("ERROR: No enter object.");
   }
   else {
-    ai_use_object(*(undefined4 *)&g_combat_state->marker_40000);
+    ai_use_object(*(undefined4 *)&g_combat_state->enter_marker);
   }
   return;
 }
@@ -382,7 +382,7 @@ void dbgmenu_break_out(void)
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Draws the visible items of a panel, each by its type: button, label, frame, gauge, lamp, image and so on.
  *  @note DOS VA 0x31144, 502 bytes. */
 void panel_draw(Panel *panel)
 {
@@ -680,7 +680,7 @@ int awayteam_inventory_scroll_down(void)
   return -2;
 }
 
-/** @brief (not yet identified)
+/** @brief Debug menu: switches the walk polygons' display and updates the menu text.
  *  @note DOS VA 0x3aedb, 134 bytes. */
 void awayteam_toggle_polys_on(void)
 
@@ -699,7 +699,7 @@ void awayteam_toggle_polys_on(void)
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Debug menu: switches the objects' display and updates the menu text.
  *  @note DOS VA 0x3af61, 134 bytes. */
 void awayteam_toggle_objs_on(void)
 
@@ -718,7 +718,7 @@ void awayteam_toggle_objs_on(void)
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Debug menu: switches the bitmaps' display and updates the menu text.
  *  @note DOS VA 0x3afe7, 134 bytes. */
 void awayteam_toggle_bitmaps_on(void)
 
@@ -1850,8 +1850,6 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, voi
   return -2;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
- *  @note DOS VA 0x38913, 121 bytes. */
 /** @brief Enables or disables the WALK button; without it the verb falls back to LOOK.
  *  @note DOS VA 0x38913, 121 bytes. */
 void awayteam_enable_walk(char enabled)
@@ -2310,10 +2308,6 @@ void awayteam_unlock_cursor(int id)
   }
 }
 
-#ifndef HAVE_NEW_newwins_1ae45_38
-#define HAVE_NEW_newwins_1ae45_38 1
-struct NEW_newwins_1ae45_38 { char pad[56]; NEW_newwins_1ae45_38(...); };
-#endif
 /** @brief Takes a tool out of the inventory row (the last one fills its place); without the phaser its slider goes too.
  *  @param id  object id
  *  @note DOS VA 0x39be9, 545 bytes. */
@@ -2975,9 +2969,9 @@ int away_mission_loop(int beam_in)
     sound_free_sample(g_away_combadge_sound);
     g_away_combadge_sound = 0;
   }
-  if (g_away_sound_90 != 0) {
-    sound_free_sample(g_away_sound_90);
-    g_away_sound_90 = 0;
+  if (g_away_unused_sound != 0) {
+    sound_free_sample(g_away_unused_sound);
+    g_away_unused_sound = 0;
   }
   if (g_away_tricorder_sound != 0) {
     sound_free_sample(g_away_tricorder_sound);

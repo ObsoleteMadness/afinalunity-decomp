@@ -86,32 +86,32 @@ void units_update_reactor(int ship, int unit)
 
 /** @brief Sets the commanded power of all undamaged units of a type to a percentage of their maximum, at most the reserved level.
  *  @note DOS VA 0x74194, 239 bytes. */
-struct UnitRec74 { char p0[0x20]; int k20; char p24[0x14]; int f38; char p3c[0x24]; int f60; char p64[0xc]; int f70; char p74[0x1c]; int f90; int f94; int f98; };
-struct UnitSys74 { char p0[0x20]; UnitRec74 *units; int count; };
+struct PoweredUnit { char reserved_00[0x20]; int type; char reserved_24[0x14]; int max_power; char reserved_3c[0x24]; int damage; char reserved_64[0xc]; int repair_total; char reserved_74[0x1c]; int power_limit; int repair_target; int requested_power; };
+struct ShipUnitTable { char reserved_00[0x20]; PoweredUnit *units; int count; };
 /** @brief Sets the commanded power of all undamaged units of a type to a percentage of their maximum, at most the reserved level. */
-void units_command_power_by_type(UnitSys74 *sys, int key, int amount)
+void units_command_power_by_type(ShipUnitTable *sys, int key, int amount)
 {
-  UnitRec74 *u;
+  PoweredUnit *u;
   int v;
   int i;
   float f;
   f = (float)(double)amount / 100.0;
   for (i = 0; i < sys->count; i++) {
     u = &sys->units[i];
-    if (u->k20 == key) {
+    if (u->type == key) {
       do {
-        if (u->f60 == 0)
-          u->f98 = (int)(u->f38 * f);
-        if (u->f90 != 0) {
-          if (u->f98 < u->f90)
-            v = u->f98;
+        if (u->damage == 0)
+          u->requested_power = (int)(u->max_power * f);
+        if (u->power_limit != 0) {
+          if (u->requested_power < u->power_limit)
+            v = u->requested_power;
           else
-            v = u->f90;
-          u->f98 = v;
+            v = u->power_limit;
+          u->requested_power = v;
         }
         ++i;
         u = &sys->units[i];
-      } while (u->k20 == key);
+      } while (u->type == key);
       break;
     }
   }
@@ -119,9 +119,9 @@ void units_command_power_by_type(UnitSys74 *sys, int key, int amount)
 
 /** @brief Sets the target power of all units of a type to a percentage of their maximum.
  *  @note DOS VA 0x74283, 216 bytes. */
-void units_set_target_by_type(UnitSys74 *sys, int key, int amount)
+void units_set_target_by_type(ShipUnitTable *sys, int key, int amount)
 {
-  UnitRec74 *u;
+  PoweredUnit *u;
   int t;
   int i;
   float f;
@@ -129,19 +129,19 @@ void units_set_target_by_type(UnitSys74 *sys, int key, int amount)
   f = (float)(double)amount / 100.0;
   for (i = 0; i < sys->count; i++) {
     u = &sys->units[i];
-    if (u->k20 == key) {
+    if (u->type == key) {
       do {
-        if (u->f60 != 0) {
-          t = (int)(u->f70 * f);
-          if (u->f94 < t)
-            v = u->f94;
+        if (u->damage != 0) {
+          t = (int)(u->repair_total * f);
+          if (u->repair_target < t)
+            v = u->repair_target;
           else
-            v = (int)(u->f70 * f);
-          u->f94 = v;
+            v = (int)(u->repair_total * f);
+          u->repair_target = v;
         }
         ++i;
         u = &sys->units[i];
-      } while (u->k20 == key);
+      } while (u->type == key);
       break;
     }
   }
@@ -582,9 +582,9 @@ void sound_cue_play(int cue, unsigned char flags)
       if (c->next_time <= (int)g_game_clock)
         if (!audio_speaker_is_busy(c->id)) {
           if (c->sample != 0)
-            units_control_audio(c->sample, 1, c->id, flags, shiploop_get_dat_102ac4());
+            units_control_audio(c->sample, 1, c->id, flags, shiploop_get_sound_volume());
           else
-            units_control_audio(c->file, 2, c->id, flags, shiploop_get_dat_102ac4());
+            units_control_audio(c->file, 2, c->id, flags, shiploop_get_sound_volume());
           c->next_time = g_game_clock + 0x5af + c->gap;
         }
     }

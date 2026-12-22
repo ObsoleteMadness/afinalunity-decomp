@@ -27,7 +27,7 @@
  *  lib3d_free_all and model_release: a macro]. */
 #define MODEL_FREE(m) if ((m) != 0) {          \
     sttng3d_free((m)->palette);               \
-    material_lib_release((m)->unknownc);                \
+    material_lib_release((m)->materials);                \
     sttng3d_free(m);                           \
 }
 
@@ -96,11 +96,11 @@ Texture *texture_load(char *name)
             if (bm != 0) {
                 t = sttng3d_alloc(sizeof(Texture));
                 if (t != 0) {
-                    bm->unknown0 = 0;
+                    bm->unused_00 = 0;
                     bm->width = img.width;
                     bm->height = img.height;
                     bm->pixels = img.pixels;
-                    bm->unknown18 = 0;
+                    bm->extra_pixels = 0;
                     sttng3d_strcpy_wrapper(t->path, path);
                     t->bitmap = bm;
                     t->next = g_textures;
@@ -155,11 +155,11 @@ void texture_attach(char *name, Material *m, Model *model)
                     sttng3d_free(img.palette);
                 else
                     model->palette = img.palette;
-                bm->unknown0 = 0;
+                bm->unused_00 = 0;
                 bm->width = img.width;
                 bm->height = img.height;
                 bm->pixels = img.pixels;
-                bm->unknown18 = 0;
+                bm->extra_pixels = 0;
                 m->bitmap = bm;
                 shared_texture_add(bm, path);
                 return;
@@ -268,7 +268,7 @@ void lib3d_free_all(void)
         bm = g_shared_textures->bitmap;
         if (bm != 0) {
             sttng3d_free(bm->pixels);
-            sttng3d_free(bm->unknown18);
+            sttng3d_free(bm->extra_pixels);
             sttng3d_free(bm);
         }
         st = g_shared_textures;
@@ -542,7 +542,7 @@ void material_load(Model *model, char *name)
     found = material_lib_find(name);
     if (found != 0) {
         found->refs++;
-        model->unknownc = found->materials;
+        model->materials = found->materials;
         return;
     }
     sttng3d_strcpy_wrapper(path, g_object_dir);
@@ -574,7 +574,7 @@ void material_load(Model *model, char *name)
     sttng3d_close();
     mt = mats;
     material_lib_add(mats, count, name);
-    model->unknownc = mats;
+    model->materials = mats;
     for (n = 0; n < count; n++) {
         p = mt->texture;
         mt->bitmap = 0;
@@ -658,7 +658,7 @@ void materials_free(Material *mats, int count)
 /** @brief The bitmap of a model's material i.  @note DOS VA 0xbb230 [asm]. */
 Bitmap *model_material_bitmap(Model *m, int i)
 {
-    return ((Material *)m->unknownc)[i].bitmap;
+    return ((Material *)m->materials)[i].bitmap;
 }
 
 /** @brief Give a model's material i the texture t (sharing it by path) if the material is textured.
@@ -667,7 +667,7 @@ int model_material_set_texture(Model *m, Texture *t, int i)
 {
     Material *mt;
 
-    mt = &((Material *)m->unknownc)[i];
+    mt = &((Material *)m->materials)[i];
     if (mt->bitmap == 0)
         return 1;
     if (!texture_share(t->path, mt))
@@ -748,7 +748,7 @@ void bitmap_free(Bitmap *bm)
 {
     if (bm != 0) {
         sttng3d_free(bm->pixels);
-        sttng3d_free(bm->unknown18);
+        sttng3d_free(bm->extra_pixels);
         sttng3d_free(bm);
     }
 }
@@ -837,7 +837,7 @@ void object_draw(Object3D *obj)
         if (lod->distance > g_obj_dist && (m = lod->model) != 0) {
             vec_mul_matrix(c, m->centre, g_obj_matrix);
             if (sphere_is_visible(g_obj_cam, c))
-                model_draw(lod->model, lod->unknown4);
+                model_draw(lod->model, lod->draw_flags);
             break;
         }
     }
@@ -955,7 +955,7 @@ void model_draw(Model *m, int flags)
         skip = (char *)m->blocks;
     }
     p = m->polys;
-    g_part_materials = m->unknownc;
+    g_part_materials = m->materials;
     g_part_flags = flags | g_render_flags;
     while (n-- != 0) {
         if (*skip++ == 0) {
@@ -1131,7 +1131,7 @@ void part_draw(ModelPoly *p)
         c = *vis++;
         if (c != 0) {
             mat = &g_part_materials[(short)(*f & 0x7fff)];
-            mode = mat->unknown8;
+            mode = mat->shading;
             kind = mode & 0x1f;
             hi = mode & ~0x1f;
             f++;
@@ -1141,7 +1141,7 @@ void part_draw(ModelPoly *p)
             if (fl & 0x400)
                 colour = 0;
             else
-                colour = mat->unknown4;
+                colour = mat->colour;
             g_clip_and = -1;
             g_clip_or = 0;
             sv = g_poly_verts;
@@ -1275,7 +1275,7 @@ void part_draw(ModelPoly *p)
                 mode = hi | 3;
             case 3:
                 if (!(fl & 0xb00)) {
-                    src = (void *)mat->unknown0;
+                    src = (void *)mat->base_colour;
                     if (fl & 0x4000) {
                         while (k-- != 0) {
                             i = *f++;
@@ -1330,20 +1330,20 @@ void part_draw(ModelPoly *p)
             case 0:
                 if (fl & 0x100) {
                     if (fl & 0x4000)
-                        src = (void *)mat->unknown0;
+                        src = (void *)mat->base_colour;
                     else
                         {
                         DEPTH_FADE(fade, g_xverts[*f].cam.v);
-                        src = (void *)fog_mix(fade, mat->unknown0);
+                        src = (void *)fog_mix(fade, mat->base_colour);
                     }
                 } else {
                     if (c == 2) {
                         neg[0] = -nrm[0];
                         neg[1] = -nrm[1];
                         neg[2] = -nrm[2];
-                        light = light_colour(neg, mat->unknown0);
+                        light = light_colour(neg, mat->base_colour);
                     } else
-                        light = light_colour(nrm, mat->unknown0);
+                        light = light_colour(nrm, mat->base_colour);
                     if (fl & 0x4000)
                         src = (void *)light;
                     else

@@ -96,7 +96,7 @@ extern undefined4 g_tricord_log_prev_button;  /**< DOS 0x21005c */
 extern undefined4 g_tricord_log_next_button;  /**< DOS 0x210060 */
 
 /** Display mode byte of the tricorder screen. [inf] (DOS 0x210064) */
-extern undefined4 g_tricord_mode_byte;  /**< DOS 0x210064 */
+extern undefined4 g_tricord_close_button;  /**< DOS 0x210064 */
 
 /** Non-zero when an entry is selected. [inf] (DOS 0x210090) */
 extern undefined4 g_tricord_has_selection;  /**< DOS 0x210090 */
@@ -114,16 +114,12 @@ extern undefined4 g_tricord_cursor;  /**< DOS 0x210050 */
 extern undefined1 g_tricord_static_obj;  /**< DOS 0x159918 */
 
 /** Table of 6-byte cells (0x48 per row); first word doubles as an init stage. [inf] (DOS 0x159920) */
-extern undefined4 g_tricord_cell_table;  /**< DOS 0x159920 */
+extern undefined4 g_tricord_beam_constructed;  /**< DOS 0x159920 */
 
-/** Field +2 of a tricorder cell (>>16 = X). [inf] (DOS 0x159922) */
-extern undefined1 g_tricord_cell_a;  /**< DOS 0x159922 */
 
 /** Field +4 of a tricorder cell (>>16 = Y). [inf] (DOS 0x159924) */
-extern undefined1 g_tricord_cell_b;  /**< DOS 0x159924 */
+extern undefined1 g_phaser_muzzle_offsets;  /**< DOS 0x159924 */
 
-/** Field +6 of a tricorder cell (>>16 = Z). [inf] (DOS 0x159926) */
-extern undefined1 g_tricord_cell_c;  /**< DOS 0x159926 */
 undefined4 tricord_result_close(void);
 undefined4 tricord_draw_phaser_beam(void);
 
@@ -186,7 +182,7 @@ undefined4 tricord_mode_switch(int window,char *event)
   return 0xffffffff;
 }
 
-/** @brief (not yet identified)
+/** @brief Tricorder button: shows the previous page of the list.
  *  @note DOS VA 0x4042d, 215 bytes. */
 undefined4 tricord_page_up(void)
 
@@ -221,7 +217,7 @@ undefined4 tricord_page_up(void)
   return 0xffffffff;
 }
 
-/** @brief (not yet identified)
+/** @brief Tricorder button: shows the next page of the list.
  *  @note DOS VA 0x40504, 200 bytes. */
 undefined4 tricord_page_down(void)
 
@@ -253,7 +249,7 @@ struct TricordLogEntry {
 };
 extern TricordLogEntry g_tricord_log[]; /**< DOS 0x21009c: the reading log */
 
-/** @brief (not yet identified)
+/** @brief Tricorder button: shows the previous log entry, a reading or a replayed conversation.
  *  @note DOS VA 0x405cc, 323 bytes. */
 undefined4 tricord_log_prev(void)
 
@@ -281,7 +277,7 @@ undefined4 tricord_log_prev(void)
   return 0xffffffff;
 }
 
-/** @brief (not yet identified)
+/** @brief Tricorder button: shows the next log entry, a reading or a replayed conversation.
  *  @note DOS VA 0x4070f, 319 bytes. */
 undefined4 tricord_log_next(void)
 
@@ -418,7 +414,7 @@ void tricord_create_controls(undefined4 parent)
   *(NewwinsButton **)&g_tricord_page_down_button = new ("..\\objects\\tricord.cpp",0x190) NewwinsButton((void *)parent,0x30,0xc0,0x4a,0xe6,resmgr_entry_ptr(g_tricord_resource,6),resmgr_entry_ptr(g_tricord_resource,7),resmgr_entry_ptr(g_tricord_resource,5),(void *)tricord_page_down);
   *(NewwinsButton **)&g_tricord_log_prev_button = new ("..\\objects\\tricord.cpp",0x196) NewwinsButton((void *)parent,0xb3,0x145,0xd8,0x160,resmgr_entry_ptr(g_tricord_resource,9),resmgr_entry_ptr(g_tricord_resource,10),resmgr_entry_ptr(g_tricord_resource,8),(void *)tricord_log_prev);
   *(NewwinsButton **)&g_tricord_log_next_button = new ("..\\objects\\tricord.cpp",0x19c) NewwinsButton((void *)parent,0x103,0x145,0x128,0x160,resmgr_entry_ptr(g_tricord_resource,12),resmgr_entry_ptr(g_tricord_resource,13),resmgr_entry_ptr(g_tricord_resource,11),(void *)tricord_log_next);
-  *(NewwinsButton **)&g_tricord_mode_byte = new ("..\\objects\\tricord.cpp",0x1a2) NewwinsButton((void *)parent,0x100,0x1b3,0x178,0x1dc,resmgr_entry_ptr(g_tricord_resource,14),resmgr_entry_ptr(g_tricord_resource,15),0,(void *)tricord_result_close);
+  *(NewwinsButton **)&g_tricord_close_button = new ("..\\objects\\tricord.cpp",0x1a2) NewwinsButton((void *)parent,0x100,0x1b3,0x178,0x1dc,resmgr_entry_ptr(g_tricord_resource,14),resmgr_entry_ptr(g_tricord_resource,15),0,(void *)tricord_result_close);
   WinHandler handler;
   title = new ("..\\objects\\tricord.cpp",0x1a9) NewwinsWindow((void *)parent,0x31,0x12a,0x48,0x169,0);
   handler.event = WIN_PRESS;
@@ -580,7 +576,7 @@ void tricord_static_init(void)
   crt_wcpp_2_mod_register(&g_tricord_static_obj);
   tmp_a = phasanim_beam_ctor(&g_phaser_beam);
   tmp_b = tmp_a;
-  g_tricord_cell_table = 1;
+  g_tricord_beam_constructed = 1;
 }
 
 /** @brief Window callback: draws the phaser beam.
@@ -615,9 +611,9 @@ void tricord_phaser_origin(undefined4 sprite,int *object,undefined4 out_point,in
     scale = sprite_get_scale(sprite);
     origin_x = sprite_get_x(sprite);
     origin_y = sprite_get_y(sprite);
-    *out_frame = ((CellOffset (*)[12])(&g_tricord_cell_a + 2))[id][facing].frame;
-    dx = ((CellOffset (*)[12])(&g_tricord_cell_a + 2))[id][facing].x;
-    dy = ((CellOffset (*)[12])(&g_tricord_cell_a + 2))[id][facing].y;
+    *out_frame = ((CellOffset (*)[12])(&g_phaser_muzzle_offsets))[id][facing].frame;
+    dx = ((CellOffset (*)[12])(&g_phaser_muzzle_offsets))[id][facing].x;
+    dy = ((CellOffset (*)[12])(&g_phaser_muzzle_offsets))[id][facing].y;
     dx = (scale * dx) >> 8;
     dy = (scale * dy) >> 8;
     origin_x = origin_x + dx;

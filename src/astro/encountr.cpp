@@ -45,10 +45,6 @@ extern int g_fractal_random_range;  /**< DOS 0x15a4c8 */
 struct BodyDescriptionData { undefined4 word[12]; };
 
 int aststruc_free_buffer(...);
-#ifndef HAVE_NEW_astromap_5223d_30
-#define HAVE_NEW_astromap_5223d_30 1
-struct NEW_astromap_5223d_30 { char pad[48]; NEW_astromap_5223d_30(...); };
-#endif
 #ifndef HAVE_BLK_c
 #define HAVE_BLK_c 1
 struct BLK_c { unsigned long d[3]; };

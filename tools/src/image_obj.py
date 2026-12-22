@@ -67,6 +67,10 @@ class Omf:
         return b"".join(self.recs)
 
 
+# placeholder classes that stand for a constructor whose class is not declared in that file: the constructor's address
+PLACEHOLDER_CTORS = {"NEW_game_window": 0x1ae45, "NEW_newwins_button": 0x1c959, "NEW_mrg_file": 0x21aa9, "NEW_sprite": 0x23ce6,
+                     "NEW_astro_course": 0x5223d}
+
 def main():
     import argparse
     ap = argparse.ArgumentParser()
@@ -191,6 +195,7 @@ def main():
         if m and not b0.startswith("g_") and CODE_BASE <= int(m.group(1), 16) < DATA_BASE + data["vsize"]:
             return int(m.group(1), 16)
         if b0 in va_of: return va_of[b0]
+        if b0.lstrip("~") in PLACEHOLDER_CTORS: return PLACEHOLDER_CTORS[b0.lstrip("~")]
         m = re.match(r"~?NEW_\w+?_([0-9a-f]{5})_[0-9a-f]+$", b0)       # draft placeholder class: NEW_<module>_<ctor VA>_<size>
         if m: return int(m.group(1), 16)
         m = re.search(r"_([0-9a-fA-F]{5,8})$", b0)

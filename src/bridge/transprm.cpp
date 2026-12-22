@@ -60,7 +60,7 @@ struct TranspPadSlot {
 };
 extern TranspPadSlot g_transp_pads[];  /**< DOS 0x160f80: who stands on each transporter pad */
 
-/** Sound volume setting (read by sound_get_volume / shiploop_get_dat_102ac4). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
+/** Sound volume setting (read by sound_get_volume / shiploop_get_sound_volume). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
 extern undefined4 g_sound_volume;  /**< DOS 0x102ac4 */
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
@@ -116,77 +116,77 @@ extern undefined4 g_sound_button;  /**< DOS 0x21092c */
 extern undefined4 g_bridge_level21;  /**< DOS 0x210938 */
 
 /** Transporter pad slot table (stride 0x20), field at +0x0: x (hit-test left). [inf] (DOS 0x160f6c) */
-extern undefined1 g_pad_slot_6c;  /**< DOS 0x160f6c */
+extern undefined1 g_pad_slot_left;  /**< DOS 0x160f6c */
 
 /** Transporter pad slot table (stride 0x20), field at +0x4: y (hit-test top). [inf] (DOS 0x160f70) */
-extern undefined1 g_pad_slot_70;  /**< DOS 0x160f70 */
+extern undefined1 g_pad_slot_top;  /**< DOS 0x160f70 */
 
 /** Transporter pad slot table (stride 0x20), field at +0x8: centre x. [inf] (DOS 0x160f74) */
-extern undefined1 g_pad_slot_74;  /**< DOS 0x160f74 */
+extern undefined1 g_pad_slot_center_x;  /**< DOS 0x160f74 */
 
 /** Transporter pad slot table (stride 0x20), field at +0xc: centre y. [inf] (DOS 0x160f78) */
-extern undefined1 g_pad_slot_78;  /**< DOS 0x160f78 */
+extern undefined1 g_pad_slot_center_y;  /**< DOS 0x160f78 */
 
-/** Transporter pad slot table (stride 0x20), field at +0x10: crew id byte. [inf] (DOS 0x160f7c) */
-extern undefined1 g_pad_slot_7c;  /**< DOS 0x160f7c */
+/** Transporter pad slot table (stride 0x20), field at +0x10: sprite scale, 256ths. [inf] (DOS 0x160f7c) */
+extern undefined1 g_pad_slot_scale;  /**< DOS 0x160f7c */
 
 
 /** Transporter pad slot table (stride 0x20), field at +0x18: occupant crew id. [inf] (DOS 0x160f84) */
-extern undefined1 g_pad_slot_84;  /**< DOS 0x160f84 */
+extern undefined1 g_pad_slot_occupant;  /**< DOS 0x160f84 */
 
 /** Transporter pad slot table (stride 0x20), field at +0x1c: sprite pointer. [inf] (DOS 0x160f88) */
-extern undefined1 g_pad_slot_88;  /**< DOS 0x160f88 */
+extern undefined1 g_pad_slot_sprite;  /**< DOS 0x160f88 */
 
 /** Counter of active transporter operations (decremented as they finish). [inf] (DOS 0x210a8c) */
 extern undefined4 g_transporter_crew_count;  /**< DOS 0x210a8c */
 
-/** Pad beam effect centre X copied from the slot. [inf] (DOS 0x16103c) */
-extern undefined4 g_pad_effect_x;  /**< DOS 0x16103c */
+/** Walk onto the pad: last point, x. [inf] (DOS 0x16103c) */
+extern undefined4 g_pad_enter_end_x;  /**< DOS 0x16103c */
 
-/** Pad beam effect centre Y copied from the slot. [inf] (DOS 0x161040) */
-extern undefined4 g_pad_effect_y;  /**< DOS 0x161040 */
+/** Walk onto the pad: last point, y. [inf] (DOS 0x161040) */
+extern undefined4 g_pad_enter_end_y;  /**< DOS 0x161040 */
 
-/** Pad beam effect phase, cleared at start. [inf] (DOS 0x161024) */
-extern undefined2 g_pad_effect_phase;  /**< DOS 0x161024 */
+/** Walk onto the pad: direction at the fourth point. [inf] (DOS 0x161024) */
+extern undefined2 g_pad_enter_step4_direction;  /**< DOS 0x161024 */
 
-/** Frame count (9) of beam effect A. [inf] (DOS 0x161034) */
-extern undefined2 g_pad_effect_frames_a;  /**< DOS 0x161034 */
+/** Walk onto the pad: direction at the fifth point. [inf] (DOS 0x161034) */
+extern undefined2 g_pad_enter_step5_direction;  /**< DOS 0x161034 */
 
-/** Frame count (9) of beam effect B. [inf] (DOS 0x161044) */
-extern undefined2 g_pad_effect_frames_b;  /**< DOS 0x161044 */
+/** Walk onto the pad: direction at the last point. [inf] (DOS 0x161044) */
+extern undefined2 g_pad_enter_end_direction;  /**< DOS 0x161044 */
 
-/** Crew id word for beam effect A. [inf] (DOS 0x16104a) */
-extern undefined2 g_pad_effect_crew_a;  /**< DOS 0x16104a */
+/** Scale at the end of the walk onto the pad. [inf] (DOS 0x16104a) */
+extern undefined2 g_pad_enter_end_scale;  /**< DOS 0x16104a */
 
-/** Midpoint X of beam effect A. [inf] (DOS 0x16102c) */
-extern undefined4 g_pad_effect_mid_x;  /**< DOS 0x16102c */
+/** Walk onto the pad: fifth point, x. [inf] (DOS 0x16102c) */
+extern undefined4 g_pad_enter_step5_x;  /**< DOS 0x16102c */
 
-/** Left edge of the beam effect. [inf] (DOS 0x16101c) */
-extern undefined4 g_pad_effect_left;  /**< DOS 0x16101c */
+/** Walk onto the pad: fourth point, x. [inf] (DOS 0x16101c) */
+extern undefined4 g_pad_enter_step4_x;  /**< DOS 0x16101c */
 
-/** Midpoint Y of beam effect A (minus 5). [inf] (DOS 0x161030) */
-extern undefined4 g_pad_effect_mid_y;  /**< DOS 0x161030 */
+/** Walk onto the pad: fifth point, y. [inf] (DOS 0x161030) */
+extern undefined4 g_pad_enter_step5_y;  /**< DOS 0x161030 */
 
-/** Top edge of the beam effect. [inf] (DOS 0x161020) */
-extern undefined4 g_pad_effect_top;  /**< DOS 0x161020 */
+/** Walk onto the pad: fourth point, y. [inf] (DOS 0x161020) */
+extern undefined4 g_pad_enter_step4_y;  /**< DOS 0x161020 */
 
-/** X position of the pad sprite. [inf] (DOS 0x160fec) */
-extern undefined4 g_pad_sprite_x;  /**< DOS 0x160fec */
+/** Walk onto the pad: first of six SpriteWaypoints, x. [inf] (DOS 0x160fec) */
+extern undefined4 g_pad_enter_path_x;  /**< DOS 0x160fec */
 
-/** Y position of the pad sprite. [inf] (DOS 0x160ff0) */
-extern undefined4 g_pad_sprite_y;  /**< DOS 0x160ff0 */
+/** Walk onto the pad: first point, y. [inf] (DOS 0x160ff0) */
+extern undefined4 g_pad_enter_path_y;  /**< DOS 0x160ff0 */
 
-/** Pad beam effect B centre X. [inf] (DOS 0x16104c) */
-extern undefined4 g_pad_effect2_x;  /**< DOS 0x16104c */
+/** Walk off the pad: first of four SpriteWaypoints, x. [inf] (DOS 0x16104c) */
+extern undefined4 g_pad_exit_path_x;  /**< DOS 0x16104c */
 
-/** Pad beam effect B centre Y. [inf] (DOS 0x161050) */
-extern undefined4 g_pad_effect2_y;  /**< DOS 0x161050 */
+/** Walk off the pad: first point, y. [inf] (DOS 0x161050) */
+extern undefined4 g_pad_exit_path_y;  /**< DOS 0x161050 */
 
-/** Crew id word for beam effect B. [inf] (DOS 0x16105a) */
-extern undefined2 g_pad_effect_crew_b;  /**< DOS 0x16105a */
+/** Scale at the start of the walk off the pad. [inf] (DOS 0x16105a) */
+extern undefined2 g_pad_exit_path_scale;  /**< DOS 0x16105a */
 
-/** Frame count of beam effect B (9). [inf] (DOS 0x161064) */
-extern undefined2 g_pad_effect2_frames;  /**< DOS 0x161064 */
+/** Walk off the pad: direction at the second point. [inf] (DOS 0x161064) */
+extern undefined2 g_pad_exit_step2_direction;  /**< DOS 0x161064 */
 
 /** Non-zero when the transporter room is operational. [inf] (DOS 0x161320) */
 extern undefined4 g_transporter_enabled;  /**< DOS 0x161320 */
@@ -261,10 +261,10 @@ extern undefined4 g_transporter_selected_id;  /**< DOS 0x2109dc */
 extern undefined4 g_transporter_selection_valid;  /**< DOS 0x210a40 */
 
 /** Sound handle A tested by sprite_get_flags. [inf] (DOS 0x210a38) */
-extern undefined4 g_transporter_sound_a;  /**< DOS 0x210a38 */
+extern undefined4 g_transporter_blip_sprite;  /**< DOS 0x210a38 */
 
 /** Sound handle B tested by sprite_get_flags. [inf] (DOS 0x210a24) */
-extern undefined4 g_transporter_sound_b;  /**< DOS 0x210a24 */
+extern undefined4 g_transporter_map_sprite;  /**< DOS 0x210a24 */
 
 /** Deadline of the next animation step. [inf] (DOS 0x210ad0) */
 extern undefined4 g_transporter_anim_deadline;  /**< DOS 0x210ad0 */
@@ -303,10 +303,10 @@ extern undefined4 g_transporter_loop_sound;  /**< DOS 0x1612ec */
 extern undefined1 g_transporter_world_pos_table;  /**< DOS 0x1612be */
 
 /** Label window A (position at +0x1e/+0x20). [inf] (DOS 0x210a44) */
-extern undefined4 g_transporter_label_a;  /**< DOS 0x210a44 */
+extern undefined4 g_transporter_map_left_button;  /**< DOS 0x210a44 */
 
 /** Label window B. [inf] (DOS 0x210a48) */
-extern undefined4 g_transporter_label_b;  /**< DOS 0x210a48 */
+extern undefined4 g_transporter_map_right_button;  /**< DOS 0x210a48 */
 
 /** Room door button record. [inf] (DOS 0x210a2c) */
 extern undefined4 g_transporter_room_door;  /**< DOS 0x210a2c */
@@ -352,9 +352,9 @@ void transprm_animate_sliders(void);
 int transporter_room_loop(void);
 void transprm_sprite_obj(void);
 
-#ifndef HAVE_NEW_sprite_23ce6_b8
-#define HAVE_NEW_sprite_23ce6_b8 1
-struct NEW_sprite_23ce6_b8 { char pad[184]; NEW_sprite_23ce6_b8(...); };
+#ifndef HAVE_NEW_sprite
+#define HAVE_NEW_sprite 1
+struct NEW_sprite { char pad[184]; NEW_sprite(...); };
 #endif
 
 /** @brief Assigns a crew member from the available list onto a transporter pad slot and spawns their sprite.
@@ -379,15 +379,15 @@ void transprm_pad_assign_crew(undefined4 list_index, int pad_slot)
   }
   *(undefined4 *)((undefined1 *)g_transp_pads + pad_slot * 0x20) = *(undefined4 *)crew_entry;
   if (g_vmstate->beamWorld != 6) {
-    *(int **)(&g_pad_slot_88 + pad_slot * 0x20) =
-        (int *)new("..\\bridge\\transprm.cpp", 0x259) NEW_sprite_23ce6_b8((&g_text_picard_spt)[*(int *)crew_entry], 1);
-    bridge_sprite_set_object(*(undefined4 *)(&g_pad_slot_88 + pad_slot * 0x20), (Object *)crew_entry);
-    sprite_place(*(undefined4 *)(&g_pad_slot_88 + pad_slot * 0x20),
-                 *(undefined4 *)(&g_pad_slot_74 + pad_slot * 0x20),
-                 *(undefined4 *)(&g_pad_slot_78 + pad_slot * 0x20), 0);
-    sprite_set_scale(*(undefined4 *)(&g_pad_slot_88 + pad_slot * 0x20),
-                 *(undefined4 *)(&g_pad_slot_7c + pad_slot * 0x20));
-    sprite_set_animation(*(undefined4 *)(&g_pad_slot_88 + pad_slot * 0x20), 0x18);
+    *(int **)(&g_pad_slot_sprite + pad_slot * 0x20) =
+        (int *)new("..\\bridge\\transprm.cpp", 0x259) NEW_sprite((&g_text_picard_spt)[*(int *)crew_entry], 1);
+    bridge_sprite_set_object(*(undefined4 *)(&g_pad_slot_sprite + pad_slot * 0x20), (Object *)crew_entry);
+    sprite_place(*(undefined4 *)(&g_pad_slot_sprite + pad_slot * 0x20),
+                 *(undefined4 *)(&g_pad_slot_center_x + pad_slot * 0x20),
+                 *(undefined4 *)(&g_pad_slot_center_y + pad_slot * 0x20), 0);
+    sprite_set_scale(*(undefined4 *)(&g_pad_slot_sprite + pad_slot * 0x20),
+                 *(undefined4 *)(&g_pad_slot_scale + pad_slot * 0x20));
+    sprite_set_animation(*(undefined4 *)(&g_pad_slot_sprite + pad_slot * 0x20), 0x18);
   }
   if (*(int *)crew_entry == 5) {
     if (g_transporter_medkit_taken == 0) {
@@ -412,7 +412,7 @@ void transprm_pad_clear(int pad_slot)
   copied_node = (Menu *)0;
   g_transporter_crew_count = (int)g_transporter_crew_count + 1;
   search_id = (*(int *)((undefined1 *)g_transp_pads + pad_slot * 0x20) == -1)
-                  ? *(int *)(&g_pad_slot_84 + pad_slot * 0x20)
+                  ? *(int *)(&g_pad_slot_occupant + pad_slot * 0x20)
                   : *(int *)((undefined1 *)g_transp_pads + pad_slot * 0x20);
   for (node = (Menu *)g_transporter_crew_away; node != (Menu *)0; node = *(Menu **)((char *)node + 8)) {
     crew_entry = *(int **)node;
@@ -424,10 +424,10 @@ void transprm_pad_clear(int pad_slot)
   copied_node = (Menu *)lists_copy_node(node);
   g_transporter_crew_list = lists_concat(g_transporter_crew_list, copied_node);
   g_transporter_crew_away = (undefined4)((Menu *)lists_remove(g_transporter_crew_away, crew_entry));
-  *(undefined4 *)(&g_pad_slot_84 + pad_slot * 0x20) = 0xffffffff;
+  *(undefined4 *)(&g_pad_slot_occupant + pad_slot * 0x20) = 0xffffffff;
   *(undefined4 *)((undefined1 *)g_transp_pads + pad_slot * 0x20) = 0xffffffff;
-  delete *(Sprite **)(&g_pad_slot_88 + pad_slot * 0x20);
-  *(undefined4 *)(&g_pad_slot_88 + pad_slot * 0x20) = 0;
+  delete *(Sprite **)(&g_pad_slot_sprite + pad_slot * 0x20);
+  *(undefined4 *)(&g_pad_slot_sprite + pad_slot * 0x20) = 0;
   if (*crew_entry == 5) {
     if (g_transporter_medkit_taken == 0) {
       speeches_item_return_by_id(0x7004);
@@ -447,14 +447,14 @@ void transprm_pads_update(void)
 
   for (pad_slot = 0; pad_slot < 4; ++pad_slot) {
     if (*(int *)((undefined1 *)g_transp_pads + pad_slot * 0x20) == -1) {
-      if (*(int *)(&g_pad_slot_88 + pad_slot * 0x20) != 0) {
-        if (awayteam_sprite_has_path(*(undefined4 *)(&g_pad_slot_88 + pad_slot * 0x20)) == 0) {
+      if (*(int *)(&g_pad_slot_sprite + pad_slot * 0x20) != 0) {
+        if (awayteam_sprite_has_path(*(undefined4 *)(&g_pad_slot_sprite + pad_slot * 0x20)) == 0) {
           transprm_pad_clear(pad_slot);
         }
       }
     } else {
-      if (awayteam_sprite_has_path(*(undefined4 *)(&g_pad_slot_88 + pad_slot * 0x20)) == 0) {
-        sprite_set_animation(*(undefined4 *)(&g_pad_slot_88 + pad_slot * 0x20), 0x18);
+      if (awayteam_sprite_has_path(*(undefined4 *)(&g_pad_slot_sprite + pad_slot * 0x20)) == 0) {
+        sprite_set_animation(*(undefined4 *)(&g_pad_slot_sprite + pad_slot * 0x20), 0x18);
       }
     }
   }
@@ -466,52 +466,52 @@ void transprm_walk_crew(int slot, char entering)
 {
   undefined4 pad_sprite;
 
-  pad_sprite = *(undefined4 *)(&g_pad_slot_88 + slot * 0x20);
+  pad_sprite = *(undefined4 *)(&g_pad_slot_sprite + slot * 0x20);
   if (entering != '\0') {
-    g_pad_effect_x = *(int *)(&g_pad_slot_74 + slot * 0x20);
-    g_pad_effect_y = *(int *)(&g_pad_slot_78 + slot * 0x20);
+    g_pad_enter_end_x = *(int *)(&g_pad_slot_center_x + slot * 0x20);
+    g_pad_enter_end_y = *(int *)(&g_pad_slot_center_y + slot * 0x20);
     switch (slot) {
     case 0:
-      g_pad_effect_phase = 0;
-      g_pad_effect_frames_a = 9;
-      g_pad_effect_frames_b = 9;
+      g_pad_enter_step4_direction = 0;
+      g_pad_enter_step5_direction = 9;
+      g_pad_enter_end_direction = 9;
       break;
     case 1:
-      g_pad_effect_phase = 3;
-      g_pad_effect_frames_a = 3;
-      g_pad_effect_frames_b = 3;
+      g_pad_enter_step4_direction = 3;
+      g_pad_enter_step5_direction = 3;
+      g_pad_enter_end_direction = 3;
       break;
     case 2:
-      g_pad_effect_phase = 0;
-      g_pad_effect_frames_a = 9;
-      g_pad_effect_frames_b = 9;
+      g_pad_enter_step4_direction = 0;
+      g_pad_enter_step5_direction = 9;
+      g_pad_enter_end_direction = 9;
       break;
     case 3:
-      g_pad_effect_phase = 3;
-      g_pad_effect_frames_a = 3;
-      g_pad_effect_frames_b = 3;
+      g_pad_enter_step4_direction = 3;
+      g_pad_enter_step5_direction = 3;
+      g_pad_enter_end_direction = 3;
       break;
     }
-    g_pad_effect_crew_a = (short)(short)(byte)(&g_pad_slot_7c)[slot * 0x20];
-    g_pad_effect_mid_x = ((int)g_pad_effect_x - (int)g_pad_effect_left) / 2 + (int)g_pad_effect_left;
-    g_pad_effect_mid_y = ((int)g_pad_effect_y - (int)g_pad_effect_top) / 2 + (int)g_pad_effect_top - 5;
-    sprite_place(pad_sprite, g_pad_sprite_x, g_pad_sprite_y, 0);
+    g_pad_enter_end_scale = (short)(short)(byte)(&g_pad_slot_scale)[slot * 0x20];
+    g_pad_enter_step5_x = ((int)g_pad_enter_end_x - (int)g_pad_enter_step4_x) / 2 + (int)g_pad_enter_step4_x;
+    g_pad_enter_step5_y = ((int)g_pad_enter_end_y - (int)g_pad_enter_step4_y) / 2 + (int)g_pad_enter_step4_y - 5;
+    sprite_place(pad_sprite, g_pad_enter_path_x, g_pad_enter_path_y, 0);
     speeches_transporter_open();
     newwins_sprite_show(pad_sprite);
-    sprite_set_path(pad_sprite, 6, &g_pad_sprite_x, 0);
+    sprite_set_path(pad_sprite, 6, &g_pad_enter_path_x, 0);
   } else {
     newwins_sprite_show(pad_sprite);
     sprite_set_animation(pad_sprite, 0);
-    g_pad_effect2_x = *(undefined4 *)(&g_pad_slot_74 + slot * 0x20);
-    g_pad_effect2_y = *(undefined4 *)(&g_pad_slot_78 + slot * 0x20);
-    g_pad_effect_crew_b = (ushort)(byte)(&g_pad_slot_7c)[slot * 0x20];
+    g_pad_exit_path_x = *(undefined4 *)(&g_pad_slot_center_x + slot * 0x20);
+    g_pad_exit_path_y = *(undefined4 *)(&g_pad_slot_center_y + slot * 0x20);
+    g_pad_exit_path_scale = (ushort)(byte)(&g_pad_slot_scale)[slot * 0x20];
     if (slot == 1 || slot == 3) {
-      g_pad_effect2_frames = 9;
+      g_pad_exit_step2_direction = 9;
     } else {
-      g_pad_effect2_frames = 3;
+      g_pad_exit_step2_direction = 3;
     }
-    sprite_place(pad_sprite, g_pad_effect2_x, g_pad_effect2_y, 0);
-    sprite_set_path(pad_sprite, 4, &g_pad_effect2_x, 0);
+    sprite_place(pad_sprite, g_pad_exit_path_x, g_pad_exit_path_y, 0);
+    sprite_set_path(pad_sprite, 4, &g_pad_exit_path_x, 0);
   }
   sprite_set_path_callback(pad_sprite, 0, transprm_pads_update);
 }
@@ -847,7 +847,7 @@ undefined4 transprm_crew_clicked(undefined4 window, int control, int event)
         int crew_id;
 
         if (*(int *)((undefined1 *)g_transp_pads + pad_slot * 0x20) == -1 &&
-            *(int *)(&g_pad_slot_84 + pad_slot * 0x20) == -1) {
+            *(int *)(&g_pad_slot_occupant + pad_slot * 0x20) == -1) {
           undefined4 *list_node;
           int crew_index;
           char voice_file[20];
@@ -932,9 +932,9 @@ undefined4 transprm_pad_clicked(undefined4 window, int control, int event)
     return 0xffffffff;
   }
   if ((int)(g_game_clock - g_transporter_pad_click_time) < 0x7d) {
-    if (awayteam_sprite_has_path(*(undefined4 *)(&g_pad_slot_88 + *(int *)(control + 0xc) * 0x20)) == 0) {
+    if (awayteam_sprite_has_path(*(undefined4 *)(&g_pad_slot_sprite + *(int *)(control + 0xc) * 0x20)) == 0) {
       transprm_walk_crew(*(int *)(control + 0xc), 0);
-      *(undefined4 *)(&g_pad_slot_84 + *(int *)(control + 0xc) * 0x20) =
+      *(undefined4 *)(&g_pad_slot_occupant + *(int *)(control + 0xc) * 0x20) =
           *(undefined4 *)((undefined1 *)g_transp_pads + *(int *)(control + 0xc) * 0x20);
       *(undefined4 *)((undefined1 *)g_transp_pads + *(int *)(control + 0xc) * 0x20) = 0xffffffff;
     }
@@ -998,7 +998,7 @@ struct TransporterPad {
   int crew_coming;         /**< +0x18 object walking to it, -1 for none */
   int sprite;              /**< +0x1c */
 };
-#define g_pads ((TransporterPad *)&g_pad_slot_6c)
+#define g_pads ((TransporterPad *)&g_pad_slot_left)
 
 /** What the beam-down to a world needs (DOS 0x16119c, 0x18 bytes each): used to fill the pads and the hands automatically. */
 struct MissionParty {
@@ -1122,11 +1122,11 @@ undefined4 transprm_energize_bar_mouse(undefined4 window, undefined1 *control, i
     return 0xffffffff;
   case 1:
     if (((int)g_transporter_selected_id >> 0x10) != -1 && g_transporter_selection_valid != 0) {
-      if (g_transporter_enabled == 0 || (g_transporter_sound_a != 0 && (sprite_get_flags(g_transporter_sound_a) & 1) != 0)) {
+      if (g_transporter_enabled == 0 || (g_transporter_blip_sprite != 0 && (sprite_get_flags(g_transporter_blip_sprite) & 1) != 0)) {
         if (crt_abs(((int)g_transporter_selected_id >> 0x10) - *(int *)(mouse_event + 0x10)) > 0x14) {
           for (pad_slot = 0; pad_slot < 4; ++pad_slot) {
             if (*(int *)((undefined1 *)g_transp_pads + pad_slot * 0x20) != -1) {
-              if (awayteam_sprite_has_path(*(undefined4 *)(&g_pad_slot_88 + pad_slot * 0x20)) != 0) {
+              if (awayteam_sprite_has_path(*(undefined4 *)(&g_pad_slot_sprite + pad_slot * 0x20)) != 0) {
                 return 0xfffffffe;
               }
             }
@@ -1187,7 +1187,7 @@ undefined4 transprm_map_tick(int tick_speech, undefined4 unused_a, undefined4 un
   int scan_complete;
 
   scan_complete = 0;
-  if (g_transporter_sound_b != 0 && (sprite_get_flags(g_transporter_sound_b) & 1) != 0) {
+  if (g_transporter_map_sprite != 0 && (sprite_get_flags(g_transporter_map_sprite) & 1) != 0) {
     if ((int)g_transporter_anim_deadline < (int)g_game_clock) {
       if ((int)g_transporter_src_pos < (int)g_transporter_src_target) {
         sprite_place(g_transporter_src_sprite, 0xeb, g_transporter_src_pos, 0);
@@ -1216,9 +1216,9 @@ undefined4 transprm_map_tick(int tick_speech, undefined4 unused_a, undefined4 un
       g_transporter_anim_deadline = g_game_clock + 0x14;
     }
     if (scan_complete) {
-      sprite_place(g_transporter_sound_a, g_transporter_dst_target, (int)g_transporter_src_target + 0x12, 0);
-      newwins_sprite_show(g_transporter_sound_a);
-      sprite_set_animation(g_transporter_sound_a, 1);
+      sprite_place(g_transporter_blip_sprite, g_transporter_dst_target, (int)g_transporter_src_target + 0x12, 0);
+      newwins_sprite_show(g_transporter_blip_sprite);
+      sprite_set_animation(g_transporter_blip_sprite, 1);
       sound_stop(g_transporter_loop_sound);
       voice_play("fe0900b3.vac", 1);
     }
@@ -1241,7 +1241,7 @@ undefined4 transprm_map_tick(int tick_speech, undefined4 unused_a, undefined4 un
  *  @note [asm] DOS VA 0x6830c, 73 bytes. */
 undefined4 transprm_map_swallow_click(void)
 {
-  return (g_transporter_sound_b != 0 && (sprite_get_flags(g_transporter_sound_b) & 1) != 0) ? 0xfffffffe : 0xffffffff;
+  return (g_transporter_map_sprite != 0 && (sprite_get_flags(g_transporter_map_sprite) & 1) != 0) ? 0xfffffffe : 0xffffffff;
 }
 
 /** @brief Switches the transporter console between the crew/equipment roster and the destination map view.
@@ -1259,12 +1259,12 @@ undefined4 transprm_toggle_map(int play_click, int control, undefined4 unused_ev
   if (g_transporter_enabled == 0) {
     btn_left_art = resmgr_entry_ptr(g_transp_mrg, 0xf);
     btn_right_art = resmgr_entry_ptr(g_transp_mrg, 0x10);
-    if (g_transporter_sound_b != 0) {
+    if (g_transporter_map_sprite != 0) {
       sprite_hide(g_transporter_src_sprite);
       sprite_hide(g_transporter_dst_sprite);
-      sprite_hide(g_transporter_sound_a);
+      sprite_hide(g_transporter_blip_sprite);
       newwins_run_window_events(&g_main_window, 0);
-      sprite_hide(g_transporter_sound_b);
+      sprite_hide(g_transporter_map_sprite);
     }
     *(byte *)(g_transporter_panel + 0x14) |= 2;
   } else {
@@ -1274,43 +1274,43 @@ undefined4 transprm_toggle_map(int play_click, int control, undefined4 unused_ev
     if (world_idx == -1) {
       world_idx = 0;
     }
-    if (g_transporter_sound_b == 0) {
+    if (g_transporter_map_sprite == 0) {
       byte event_item[12];
       undefined4 event_arg;
       code *event_cb;
-      g_transporter_sound_b = (undefined4)new("..\\bridge\\transprm.cpp", 0x664) NEW_sprite_23ce6_b8("tmaps.spr", 1);
-      *(byte *)(g_transporter_sound_b + 0x15) |= 0x20;
+      g_transporter_map_sprite = (undefined4)new("..\\bridge\\transprm.cpp", 0x664) NEW_sprite("tmaps.spr", 1);
+      *(byte *)(g_transporter_map_sprite + 0x15) |= 0x20;
       event_item[0] = 3;
       event_arg = 0;
       event_cb = (code *)transprm_map_swallow_click;
-      newwins_add_item(g_transporter_sound_b, event_item);
+      newwins_add_item(g_transporter_map_sprite, event_item);
       event_item[0] = 4;
       event_arg = 0;
       event_cb = (code *)transprm_map_swallow_click;
-      newwins_add_item(g_transporter_sound_b, event_item);
+      newwins_add_item(g_transporter_map_sprite, event_item);
       event_item[0] = 1;
       event_arg = 0;
       event_cb = (code *)transprm_map_swallow_click;
-      newwins_add_item(g_transporter_sound_b, event_item);
-      sprite_set_animation(g_transporter_sound_b, world_idx);
-      g_transporter_dst_sprite = (undefined4)new("..\\bridge\\transprm.cpp", 0x66d) NEW_sprite_23ce6_b8("beamvert.spr", 1);
+      newwins_add_item(g_transporter_map_sprite, event_item);
+      sprite_set_animation(g_transporter_map_sprite, world_idx);
+      g_transporter_dst_sprite = (undefined4)new("..\\bridge\\transprm.cpp", 0x66d) NEW_sprite("beamvert.spr", 1);
       *(byte *)(g_transporter_dst_sprite + 0x15) |= 4;
-      g_transporter_src_sprite = (undefined4)new("..\\bridge\\transprm.cpp", 0x66f) NEW_sprite_23ce6_b8("beamhori.spr", 1);
+      g_transporter_src_sprite = (undefined4)new("..\\bridge\\transprm.cpp", 0x66f) NEW_sprite("beamhori.spr", 1);
       *(byte *)(g_transporter_src_sprite + 0x15) |= 4;
-      g_transporter_sound_a = (undefined4)new("..\\bridge\\transprm.cpp", 0x671) NEW_sprite_23ce6_b8("tranblip.spr", 1);
-      *(byte *)(g_transporter_sound_a + 0x15) |= 0x20;
-      adminmnu_set_layer(g_transporter_sound_b, 0xfffffc13);
-      adminmnu_set_layer(g_transporter_sound_a, 0xfffffc12);
+      g_transporter_blip_sprite = (undefined4)new("..\\bridge\\transprm.cpp", 0x671) NEW_sprite("tranblip.spr", 1);
+      *(byte *)(g_transporter_blip_sprite + 0x15) |= 0x20;
+      adminmnu_set_layer(g_transporter_map_sprite, 0xfffffc13);
+      adminmnu_set_layer(g_transporter_blip_sprite, 0xfffffc12);
       adminmnu_set_layer(g_transporter_src_sprite, 0xfffffc11);
       adminmnu_set_layer(g_transporter_dst_sprite, 0xfffffc11);
     }
-    sprite_hide(g_transporter_sound_a);
+    sprite_hide(g_transporter_blip_sprite);
     sprite_hide(g_transporter_dst_sprite);
     sprite_hide(g_transporter_src_sprite);
     sprite_place(g_transporter_src_sprite, 0xeb, 0x129, 0);
     sprite_place(g_transporter_dst_sprite, 0x33, 0x19e, 0);
-    sprite_set_animation(g_transporter_sound_b, world_idx);
-    newwins_sprite_show(g_transporter_sound_b);
+    sprite_set_animation(g_transporter_map_sprite, world_idx);
+    newwins_sprite_show(g_transporter_map_sprite);
     newwins_run_window_events(&g_main_window, 0);
     newwins_sprite_show(g_transporter_dst_sprite);
     newwins_sprite_show(g_transporter_src_sprite);
@@ -1327,12 +1327,12 @@ undefined4 transprm_toggle_map(int play_click, int control, undefined4 unused_ev
       voice_play("fe0900b0.vac", 0);
     }
   }
-  screen_draw_image(*(int *)(g_transporter_label_a + 0x1e) >> 0x10, *(int *)(g_transporter_label_a + 0x20) >> 0x10, btn_left_art);
-  screen_draw_image(*(int *)(g_transporter_label_b + 0x1e) >> 0x10, *(int *)(g_transporter_label_b + 0x20) >> 0x10, btn_right_art);
-  screen_mark_dirty(*(int *)(g_transporter_label_a + 0x1e) >> 0x10, *(int *)(g_transporter_label_a + 0x20) >> 0x10,
-                              *(int *)(g_transporter_label_a + 0x22) >> 0x10, *(int *)(g_transporter_label_a + 0x24) >> 0x10);
-  screen_mark_dirty(*(int *)(g_transporter_label_b + 0x1e) >> 0x10, *(int *)(g_transporter_label_b + 0x20) >> 0x10,
-                              *(int *)(g_transporter_label_b + 0x22) >> 0x10, *(int *)(g_transporter_label_b + 0x24) >> 0x10);
+  screen_draw_image(*(int *)(g_transporter_map_left_button + 0x1e) >> 0x10, *(int *)(g_transporter_map_left_button + 0x20) >> 0x10, btn_left_art);
+  screen_draw_image(*(int *)(g_transporter_map_right_button + 0x1e) >> 0x10, *(int *)(g_transporter_map_right_button + 0x20) >> 0x10, btn_right_art);
+  screen_mark_dirty(*(int *)(g_transporter_map_left_button + 0x1e) >> 0x10, *(int *)(g_transporter_map_left_button + 0x20) >> 0x10,
+                              *(int *)(g_transporter_map_left_button + 0x22) >> 0x10, *(int *)(g_transporter_map_left_button + 0x24) >> 0x10);
+  screen_mark_dirty(*(int *)(g_transporter_map_right_button + 0x1e) >> 0x10, *(int *)(g_transporter_map_right_button + 0x20) >> 0x10,
+                              *(int *)(g_transporter_map_right_button + 0x22) >> 0x10, *(int *)(g_transporter_map_right_button + 0x24) >> 0x10);
   return 0xfffffffe;
 }
 
@@ -1365,7 +1365,7 @@ void transprm_build_room_controls(undefined4 screen_window)
   /* Create the upper pane and the four transporter pad hotspots. */
   pad_pane = new ("..\\bridge\\transprm.cpp",0x6c0) NewwinsWindow((void *)screen_window,0,0,g_screen_width - 1,0x11f,0);
   for (i = 0; i < 4; ++i) {
-    child = new ("..\\bridge\\transprm.cpp",0x6c3) NewwinsWindow((void *)pad_pane, *(undefined4 *)(&g_pad_slot_6c + i * 0x20), *(undefined4 *)(&g_pad_slot_70 + i * 0x20), *(int *)(&g_pad_slot_6c + i * 0x20) + 0x32, *(int *)(&g_pad_slot_70 + i * 0x20) + 0x91, 0);
+    child = new ("..\\bridge\\transprm.cpp",0x6c3) NewwinsWindow((void *)pad_pane, *(undefined4 *)(&g_pad_slot_left + i * 0x20), *(undefined4 *)(&g_pad_slot_top + i * 0x20), *(int *)(&g_pad_slot_left + i * 0x20) + 0x32, *(int *)(&g_pad_slot_top + i * 0x20) + 0x91, 0);
     handler.event = WIN_PRESS;
     handler.arg = (undefined4)i;
     handler.callback = (void *)(transprm_pad_clicked);
@@ -1378,16 +1378,16 @@ void transprm_build_room_controls(undefined4 screen_window)
   handler.arg = 0;
   handler.callback = (void *)(transprm_draw_panels);
   newwins_add_item(g_transporter_panel,&handler);
-  g_transporter_label_b = (int)new ("..\\bridge\\transprm.cpp",0x6d6) NewwinsWindow((void *)control_pane,7,0x47,0x34,0x86,0);
+  g_transporter_map_right_button = (int)new ("..\\bridge\\transprm.cpp",0x6d6) NewwinsWindow((void *)control_pane,7,0x47,0x34,0x86,0);
   handler.event = WIN_PRESS;
   handler.arg = 1;
   handler.callback = (void *)(transprm_toggle_map);
-  newwins_add_item(g_transporter_label_b,&handler);
-  g_transporter_label_a = (int)new ("..\\bridge\\transprm.cpp",0x6d9) NewwinsWindow((void *)control_pane,7,0xc,0x34,0x4b,0);
+  newwins_add_item(g_transporter_map_right_button,&handler);
+  g_transporter_map_left_button = (int)new ("..\\bridge\\transprm.cpp",0x6d9) NewwinsWindow((void *)control_pane,7,0xc,0x34,0x4b,0);
   handler.event = WIN_PRESS;
   handler.arg = 0;
   handler.callback = (void *)(transprm_toggle_map);
-  newwins_add_item(g_transporter_label_a,&handler);
+  newwins_add_item(g_transporter_map_left_button,&handler);
   for (i = 0; i < 5; ++i) {
     child = new ("..\\bridge\\transprm.cpp",0x6dd) NewwinsWindow((void *)control_pane,0x3c,i * 0x17 + 0xc,0xc4,i * 0x17 + 0x22 ,0);
     handler.event = WIN_PRESS;
@@ -1465,7 +1465,7 @@ void transprm_beam_out(void)
   newwins_run_window_events(&g_main_window, 0);
   for (pad_slot = 0; pad_slot < 4; ++pad_slot) {
     if (*(int *)((undefined1 *)g_transp_pads + pad_slot * 0x20) != -1) {
-      pad_sprites[sprite_count++] = *(undefined4 *)(&g_pad_slot_88 + pad_slot * 0x20);
+      pad_sprites[sprite_count++] = *(undefined4 *)(&g_pad_slot_sprite + pad_slot * 0x20);
     }
   }
   energize_run_sprite_effect((int *)pad_sprites, sprite_count, 1, (code *)0, 0);
@@ -1612,8 +1612,8 @@ int transporter_room_loop(void)
   /* 4. Run either the world-6 auto-beam path or the full interactive transporter room UI. */
   if (g_vmstate->beamWorld == TRANSP_WORLD_AUTO_BEAM) {
     g_transporter_panel = 0;
-    g_transporter_label_b = 0;
-    g_transporter_label_a = 0;
+    g_transporter_map_right_button = 0;
+    g_transporter_map_left_button = 0;
     g_transporter_selection_down_button = 0;
     g_transporter_pad_window = 0;
     g_transporter_destinations_up_button = 0;
@@ -1642,7 +1642,7 @@ int transporter_room_loop(void)
     }
     else if (g_difficulty == 0) {
       /* Let the Ensign briefing animation finish before beaming. */
-      while (g_transporter_enabled == 1 && (g_transporter_sound_a != 0 && (sprite_get_flags(g_transporter_sound_a) & 1) == 0)) {
+      while (g_transporter_enabled == 1 && (g_transporter_blip_sprite != 0 && (sprite_get_flags(g_transporter_blip_sprite) & 1) == 0)) {
         newwins_run_window_events(&g_main_window, 0);
         screen_update_frame();
         transprm_map_tick(0, 0, 0);
@@ -1728,15 +1728,15 @@ int transporter_room_loop(void)
   }
 
   /* 6. Release transporter UI sprites, pad sprites, sound samples, transp.mrg, and window. */
-  if (g_transporter_sound_b != 0) {
-    delete (Sprite *)g_transporter_sound_b;
+  if (g_transporter_map_sprite != 0) {
+    delete (Sprite *)g_transporter_map_sprite;
     delete (Sprite *)g_transporter_dst_sprite;
     delete (Sprite *)g_transporter_src_sprite;
-    delete (Sprite *)g_transporter_sound_a;
-    g_transporter_sound_b = 0;
+    delete (Sprite *)g_transporter_blip_sprite;
+    g_transporter_map_sprite = 0;
     g_transporter_dst_sprite = 0;
     g_transporter_src_sprite = 0;
-    g_transporter_sound_a = 0;
+    g_transporter_blip_sprite = 0;
   }
   g_transporter_crew_list = g_transporter_src_list = g_transporter_dst_list = g_transporter_crew_away = 0;
 
@@ -1829,7 +1829,7 @@ void transprm_sprite_obj(void)
     *(byte *)((undefined4 *)crew + 1) |= 0x40;
     g_transporter_src_count = (int)g_transporter_src_count + 1;
     *(int **)&list_node->previous =
-        (int *)new("..\\bridge\\transprm.cpp", 0x89a) NEW_sprite_23ce6_b8(newwins_icon_file(*(undefined4 *)crew), 0);
+        (int *)new("..\\bridge\\transprm.cpp", 0x89a) NEW_sprite(newwins_icon_file(*(undefined4 *)crew), 0);
     sprite_hide(*(undefined4 *)&list_node->previous);
     mono_print("SPRITE FOR OBJ: %x\n", **(undefined4 **)list_node);
   }
@@ -1840,7 +1840,7 @@ void transprm_sprite_obj(void)
     crew = *(Object **)list_node;
     g_transporter_crew_count = (int)g_transporter_crew_count + 1;
     *(int **)((char *)list_node + 4) =
-        (int *)new("..\\bridge\\transprm.cpp", 0x8a9) NEW_sprite_23ce6_b8(newwins_icon_file(crew->id), 0);
+        (int *)new("..\\bridge\\transprm.cpp", 0x8a9) NEW_sprite(newwins_icon_file(crew->id), 0);
     sprite_hide(*(undefined4 *)((char *)list_node + 4));
     crew->region = 0xffffffff;
     if (crew->phaser != (void *)0) {

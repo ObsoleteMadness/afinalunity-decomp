@@ -21,13 +21,13 @@ typedef struct Image {
 
 /** @brief A texture's pixels, 0x1c bytes [asm: texture_load]. */
 typedef struct Bitmap {
-    int unknown0;       /**< zeroed */
-    int unknown4;
-    int unknown8;
+    int unused_00;      /**< zeroed, never read */
+    int reserved_04;
+    int reserved_08;
     int width;          /**< +0x0c */
     int height;         /**< +0x10 */
     void *pixels;       /**< +0x14 */
-    void *unknown18;    /**< zeroed; freed with the bitmap */
+    void *extra_pixels; /**< +0x18: zeroed; freed with the bitmap */
 } Bitmap;
 
 /** @brief A loaded texture, 0x58 bytes [asm: texture_load]. */
@@ -48,9 +48,9 @@ typedef struct SharedTexture {
 
 /** @brief A material, 0x24 bytes [asm: texture_attach, lib3d_free_all]. */
 typedef struct Material {
-    int unknown0;
-    int unknown4;           /**< +0x04: colour handed to the polygon filler (0 with flag 0x400) */
-    int unknown8;           /**< +0x08: bits 0-4 the shading kind, the rest drawing flags */
+    int base_colour;        /**< +0x00: the colour or shade table the lighting is applied to */
+    int colour;           /**< +0x04: colour handed to the polygon filler (0 with flag 0x400) */
+    int shading;           /**< +0x08: bits 0-4 the shading kind, the rest drawing flags */
     Bitmap *bitmap;         /**< +0x0c: 0 when untextured */
     char texture[0x14];     /**< +0x10: texture file name, empty for none */
 } Material;
@@ -80,7 +80,7 @@ typedef struct Model {
     void *palette;          /**< +0x00: zeroed on load; the first palette its textures bring (texture_attach) */
     int count;              /**< +0x04: polygons; negative for a model with a 4-pointer block at +0x28 */
     ModelPoly *polys;       /**< +0x08 */
-    void *unknownc;         /**< +0x0c: its materials (material_load); released by material_lib_release */
+    void *materials;         /**< +0x0c: its materials (material_load); released by material_lib_release */
     float centre[3];        /**< +0x10: tested for visibility by object_draw */
     int reserved_1c[3];
     void **blocks;          /**< +0x28 */
@@ -98,7 +98,7 @@ typedef struct ModelEntry {
  *  [asm: object_list_load]. */
 typedef struct ObjectRec {
     int distance;           /**< +0x00: used up to this distance from the camera; 0 ends the list */
-    int unknown4;           /**< +0x04: flags for model_draw */
+    int draw_flags;           /**< +0x04: flags for model_draw */
     Model *model;           /**< +0x08: set when loaded */
     char model_name[0x14];  /**< +0x0c */
     char material_name[0x14];   /**< +0x20 */
@@ -118,8 +118,8 @@ typedef struct Object3D {
  *  [asm: mesh_transform]. */
 typedef struct Mesh {
     int count;
-    int unknown4;
-    int unknown8;
+    int reserved_04;
+    int reserved_08;
     float *points;          /**< +0x0c: count x 3 floats */
 } Mesh;
 
@@ -392,7 +392,7 @@ typedef struct TexStep {
 
 /** @brief The polygon filler's state [asm: poly_fill, tri_setup, 0xbd12c]. */
 typedef struct FillState {
-    int unknown0;
+    int reserved_00;
     void *src;              /**< +0x04: texture bitmap or colour source */
     int mode;               /**< +0x08: bits 0-4 the shading, 0x20 depth-shaded, 0x40 set by 0xbd12c */
     int dy;                 /**< +0x0c */

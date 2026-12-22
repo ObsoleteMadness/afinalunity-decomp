@@ -21,7 +21,7 @@
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
 
 
-/** Sound volume setting (read by sound_get_volume / shiploop_get_dat_102ac4). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
+/** Sound volume setting (read by sound_get_volume / shiploop_get_sound_volume). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
 extern undefined4 g_sound_volume;  /**< DOS 0x102ac4 */
 
 /** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
@@ -151,7 +151,7 @@ int euler_to_matrix_zxy(...);
 int mat_mul(...);
 int camera_get_position(...);
 int model_load(...);
-int runtime_baacc(...);
+int material_load(...);
 int object_draw(...);
 int vec_to_renderer(...);
 void weapons_fire_torpedo(int firing_ship, char target_lock, int spread);
@@ -342,7 +342,7 @@ void weapons_draw_star(int x,int y,undefined4 kind)
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Turns the camera by a rotation relative to its base angles and stores the resulting angles.
  *  @note DOS VA 0x858a6, 172 bytes. */
 extern Vec3 g_axis_x2;   /**< DOS 0x167750: (256, 0, 0), copied but unused by weapons_camera_rotate */
 extern Vec3 g_axis_z2;   /**< DOS 0x16775c: (0, 0, 256) */
@@ -372,12 +372,11 @@ void weapons_camera_rotate(int *rot)
 #define HAVE_BLK_8 1
 struct BLK_8 { unsigned long d[2]; };
 #endif
-/** @brief (not yet identified)
- *  @note DOS VA 0x85952, 287 bytes. */
 /** Turn a rotation matrix into the camera's three 14-bit angles: transforms the two reference axes
  *  (g_axis_a, g_axis_b) by the matrix, takes heading and pitch from the second and roll from the first after
  *  undoing heading and pitch with euler_to_matrix_zxy.
- *  @note DOS VA 0x85952 [asm]. */
+ *  @note DOS VA 0x85952 [asm].
+ *  @note DOS VA 0x85952, 287 bytes. */
 void weapons_matrix_to_angles(unsigned *heading, unsigned *pitch, unsigned *roll, float *m)
 {
   float b[3];
@@ -451,7 +450,7 @@ void weapons_load_torpedo(int ship, int anim_file)
   list[0xe] = 0;
   list[0xf] = model;
   *(int **)(*(int *)(ship + 0x558) + 0x18) = list;
-  runtime_baacc(*(int *)(*(int *)(*(int *)(ship + 0x558) + 0x18) + 8), "PHOTON.MTL");
+  material_load(*(int *)(*(int *)(*(int *)(ship + 0x558) + 0x18) + 8), "PHOTON.MTL");
   *(T3DANIM **)(ship + 0x55c) = anim_load(anim_file);
   anim_decompress_frames(*(int *)(ship + 0x55c), "TORPEDO");
   if (*(int *)(ship + 0x55c) == 0) {
@@ -936,11 +935,10 @@ void weapons_torpedoes_update(void)
   } while (++slot < 100);
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x86e55, 138 bytes. */
 /** Turn step toward a 14-bit relative angle: the angle itself when it is within 0x170 (about 8 degrees) either
  *  way, otherwise 0x2b2 (0x422 beyond a quarter turn), signed toward the shorter side.
- *  @note DOS VA 0x86e55 [asm]. */
+ *  @note DOS VA 0x86e55 [asm].
+ *  @note DOS VA 0x86e55, 138 bytes. */
 int weapons_turn_step(int angle)
 {
   int negative;
@@ -967,11 +965,10 @@ int weapons_turn_step(int angle)
   return step;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x86edf, 90 bytes. */
 /** Rotate one of a ship's hardpoint offsets (ship +0x56c, a Vec3 each) by the ship's orientation (angles
  *  +0x150..+0x158) into out.
- *  @note DOS VA 0x86edf [asm]. */
+ *  @note DOS VA 0x86edf [asm].
+ *  @note DOS VA 0x86edf, 90 bytes. */
 void weapons_ship_hardpoint(char *ship, float *out, int index)
 {
   float m[12];
@@ -980,11 +977,10 @@ void weapons_ship_hardpoint(char *ship, float *out, int index)
   vec_mul_matrix(out, ((Vec3 *)(ship + 0x56c))[index].v, m);
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x86f39, 115 bytes. */
 /** Point a status gauge at an engineering unit of our ship and set its value to the unit's level in tenths
  *  (current / maximum * 10), with the previous value equal so it is not redrawn as a change.
- *  @note DOS VA 0x86f39 [asm]. */
+ *  @note DOS VA 0x86f39 [asm].
+ *  @note DOS VA 0x86f39, 115 bytes. */
 void weapons_gauge_init_tenths(int *gauge, int unit)
 {
   char *units;
@@ -1037,13 +1033,12 @@ void weapons_torpedo_gauges_update(int init)
   }
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x87185, 267 bytes. */
 /** Find a ship for a homing torpedo: the first ship other than ours (+0x15 top byte 2) whose bearing from the
  *  torpedo (texture_angles_to_point, from its position +0x24) is within 0x564 (about 30 degrees) of the torpedo's heading
  *  (+0x3c) and pitch (+0x40). Plays sound cue 0x26 when the torpedo's launcher (+0x4c) is of kind 2.
  *  @return the ship, or 0.
- *  @note DOS VA 0x87185 [asm]. */
+ *  @note DOS VA 0x87185 [asm].
+ *  @note DOS VA 0x87185, 267 bytes. */
 char *weapons_torpedo_find_target(char *torpedo)
 {
   char * ship;
@@ -1072,11 +1067,10 @@ char *weapons_torpedo_find_target(char *torpedo)
   return 0;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x87290, 88 bytes. */
 /** Pick the torpedo launcher that faces a target: texture_ship_side_of_point gives the target's side of the ship as three
  *  plane bits; sides 0, 1, 4 and 5 use launcher 6, the others launcher 7.
- *  @note DOS VA 0x87290 [asm]. */
+ *  @note DOS VA 0x87290 [asm].
+ *  @note DOS VA 0x87290, 88 bytes. */
 int weapons_torpedo_launcher_for(int ship, int target)
 {
   switch (texture_ship_side_of_point(ship, target + 300)) {
@@ -1090,11 +1084,10 @@ int weapons_torpedo_launcher_for(int ship, int target)
   }
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x872ea, 138 bytes. */
 /** Stop every torpedo in flight that ship `ship` fired (pool of 100 TorpedoFlight records at DOS 0x210e98,
  *  owner at +0x4c), then recount the active ones into DOS 0x210e90.
- *  @note DOS VA 0x872ea [asm]. */
+ *  @note DOS VA 0x872ea [asm].
+ *  @note DOS VA 0x872ea, 138 bytes. */
 void weapons_torpedoes_cancel_for(int ship)
 {
   TorpedoFlight *torpedo;
@@ -1113,13 +1106,11 @@ void weapons_torpedoes_cancel_for(int ship)
   }
 }
 
-/** @brief (not yet identified)
- *  @note Mac TrekGame.ppc: 0x15a8a8.
- *  @note DOS VA 0x87374, 199 bytes. */
 /** Can torpedo launcher `launcher` (0 fore, 1 aft) fire? For our ship (+0x15 top byte 2), when its panel
  *  launcher record (g_space_env +0x94, 0x40 bytes each) has +0x3c clear; for another ship, when it has a target
  *  (+0x548) on that launcher's side (as weapons_torpedo_launcher_for).
- *  @note DOS VA 0x87374 [asm]. */
+ *  @note DOS VA 0x87374 [asm].
+ *  @note Mac TrekGame.ppc: 0x15a8a8. */
 bool weapons_launcher_can_fire(int ship, int launcher)
 {
   int side;
@@ -1318,11 +1309,10 @@ void weapons_fire_phasers(int ship)
   }
 }
 
-/** @brief (not yet identified)
+/** A ship's beam weapon slot (0x3c bytes, ship +0x59c, count at +0x590, number firing at +0x594).
  *  @note DOS VA 0x87b0c, 955 bytes. */
-/** A ship's beam weapon slot (0x3c bytes, ship +0x59c, count at +0x590, number firing at +0x594). */
 struct BeamSlot {
-  int unknown0;
+  int reserved_00;
   StatusGauge *drain;    /**< +0x04: the gauge this beam drains, or 0 */
   int effect;            /**< +0x08: the beam's 3D effect (freed by texture_anim_free) */
   char *lock;            /**< +0x0c: object whose +0x30 is cleared when the beam ends */
@@ -1658,7 +1648,7 @@ undefined1 weapons_load_phasers(int ship,undefined4 anim_name)
     node[0xe] = 0;
     node[0xf] = (undefined4)model;
     ((CombatShipWeapons *)ship)->beams[i].object->node = node;
-    runtime_baacc(((CombatShipWeapons *)ship)->beams[i].object->node[2], "PHASER.MTL");
+    material_load(((CombatShipWeapons *)ship)->beams[i].object->node[2], "PHASER.MTL");
     if (*(int *)(ship + 0x15) >> 0x18 == 2) {
       ((CombatShipWeapons *)ship)->beams[i].gauge = &g_space_env->gauges[i];
     }
@@ -1706,10 +1696,9 @@ void weapons_free_phasers(int ship,int keep_model)
   return;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x888b2, 103 bytes. */
 /** As weapons_gauge_init_tenths, with the level as a percentage (current / maximum * 100).
- *  @note DOS VA 0x888b2 [asm]. */
+ *  @note DOS VA 0x888b2 [asm].
+ *  @note DOS VA 0x888b2, 103 bytes. */
 void weapons_gauge_init_percent(int *gauge, int unit)
 {
   char *units;

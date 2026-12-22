@@ -17,420 +17,463 @@ extern undefined4 g_space_env;  /**< DOS 0x1896a4 */
 extern undefined4 g_engineering_env;  /**< DOS 0x1896a0 */
 
 char sound_is_playing(...);
-struct ScrItem { char p0[4]; int a4; int a8; int ac; int a10; char p14[8]; int a1c; void *a20; int a24; char p28[8]; const char *a30; char p34[4]; int a38; char p3c[8]; void *a44; char a48; char p49[3]; void *a4c; char p50[4]; };
-struct ScrWin { char p[4]; ScrItem *items; };
-struct ScrRec14 { int w[0x14 / 4]; };
-struct ScrRec1c { int w[0x1c / 4]; };
-struct ScrRec30 { int w[0x30 / 4]; };
-struct ScrRec40 { int w[0x40 / 4]; };
-struct ScrRec58 { int w[0x58 / 4]; };
-struct ScrRec68 { int w[0x68 / 4]; };
-struct ScrGlobal { char p0[0x78]; ScrRec1c *r78; ScrRec40 *r7c; char p80[4]; ScrRec14 *r84; ScrRec30 *r88; ScrRec40 *r8c; ScrRec68 *r90; ScrRec40 *r94; ScrRec68 *r98; ScrRec1c *r9c; ScrRec58 *ra0; int *ia4; };
+/** One entry of a panel's list of click areas (0x54 bytes); util.cpp's ClickArea. */
+struct ScreenItem {
+  int reserved_00;
+  int left, top, right, bottom;  /**< +0x04 */
+  int reserved_14[2];
+  int kind;                      /**< +0x1c which record object is, see screenio_add_*: 1 button, 2 text, 4 gauge, 5 tab, 6 picture, 7 toggle, 8 animated image, 9 sensor, 10 checkbox, 11 text button, 12 live text */
+  void *object;                  /**< +0x20 */
+  int sound;                     /**< +0x24 played when pressed, or 0 */
+  int reserved_28[2];
+  const char *text;              /**< +0x30 help text */
+  int reserved_34;
+  int callback;                  /**< +0x38 */
+  int reserved_3c[2];
+  void *next_in_ring;            /**< +0x44 the next of a group of which only one can be on */
+  char has_draw;                 /**< +0x48 draw is set */
+  char reserved_49[3];
+  void *draw;                    /**< +0x4c */
+  int reserved_50;
+};
+struct ScreenPanel { int reserved_00; ScreenItem *items; };
+/* The parts of the panel records (SpaceEnv) that this file sets up. */
+struct ScreenText { int left, top, right, bottom; char *text; };                                                    /**< 0x14 bytes */
+struct ScreenPicture { int left, top, right, bottom; int reserved_10[3]; };                                         /**< 0x1c bytes */
+struct ScreenCheckbox { char on; char reserved_01[3]; int left, top, right, bottom; int reserved_14; int time; };   /**< 0x1c bytes */
+struct ScreenGauge {                                                                                                /**< 0x30 bytes */
+  int marker, value, drawn_marker, drawn_value, x, y, flags;
+  int reserved_1c[2];
+  int unused_24;                 /**< +0x24 only cleared here */
+  int image;
+  int target;                    /**< +0x2c */
+};
+struct ScreenButton { char locked, lit; char reserved_02[2]; int time; int reserved_08[6]; int left, top, right, bottom; int reserved_30[4]; };  /**< 0x40 bytes */
+struct ScreenTextButton { char locked, lit; char reserved_02[2]; int time; int reserved_08[6]; int left, top, right, bottom; int reserved_30[4]; int menu, item, selectable, text; int reserved_50[2]; };  /**< 0x58 bytes */
+struct ScreenTab { char pressed; char reserved_01[3]; int reserved_04[9]; int left, top, right, bottom; int reserved_38[2]; };  /**< 0x40 bytes */
+struct ScreenAnimatedImage { int reserved_00[6]; int left, top, right, bottom; int reserved_28[5]; int frame; };    /**< 0x40 bytes */
+struct ScreenToggle { char pressed; char reserved_01[3]; int time; int reserved_08[10]; int left, top, right, bottom; int reserved_40[10]; };  /**< 0x68 bytes */
+struct ScreenSensor { int reserved_00[6]; int left, top, right, bottom; int reserved_28[16]; };                     /**< 0x68 bytes */
+struct ScreenRecords {
+  char reserved_00[0x78];
+  ScreenPicture *pictures;       /**< +0x78 */
+  ScreenTab *tabs;
+  int reserved_80;
+  ScreenText *texts;             /**< +0x84 */
+  ScreenGauge *gauges;
+  ScreenButton *buttons;
+  ScreenToggle *toggles;         /**< +0x90 */
+  ScreenAnimatedImage *animated_images;
+  ScreenSensor *sensors;
+  ScreenCheckbox *checkboxes;
+  ScreenTextButton *text_buttons;  /**< +0xa0 */
+  int *sounds;
+};
 
-/** @brief (not yet identified)
+/** @brief Adds the space screen's animated images lo..hi to a window's item list.
  *  @note Mac TrekGame.ppc: 0x19215c.
  *  @note DOS VA 0x29621, 365 bytes. */
-void screenio_debug_tristate(ScrWin *win, unsigned int lo, unsigned int hi, int *cur)
+void screenio_debug_tristate(ScreenPanel *panel, unsigned int lo, unsigned int hi, int *count)
 {
   unsigned int i;
-  ScrRec40 *p;
+  ScreenAnimatedImage *record;
   for (i = lo; i <= hi; i++) {
-    p = &(*(ScrGlobal **)&g_space_env)->r94[i];
-    p->w[0xf] = 0;
-    win->items[*cur].a1c = 8;
-    win->items[*cur].a20 = p;
-    win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env)->r94[i].w[6];
-    win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env)->r94[i].w[7];
-    win->items[*cur].ac = (*(ScrGlobal **)&g_space_env)->r94[i].w[8];
-    win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env)->r94[i].w[9];
-    win->items[*cur].a30 = "DEBUG: Tristate";
-    win->items[*cur].a38 = 0;
-    win->items[*cur].a48 = 1;
-    win->items[*cur].a4c = (void *)awayteam_draw_animated_image;
-    (*cur)++;
+    record = &(*(ScreenRecords **)&g_space_env)->animated_images[i];
+    record->frame = 0;
+    panel->items[*count].kind = 8;
+    panel->items[*count].object = record;
+    panel->items[*count].left = (*(ScreenRecords **)&g_space_env)->animated_images[i].left;
+    panel->items[*count].top = (*(ScreenRecords **)&g_space_env)->animated_images[i].top;
+    panel->items[*count].right = (*(ScreenRecords **)&g_space_env)->animated_images[i].right;
+    panel->items[*count].bottom = (*(ScreenRecords **)&g_space_env)->animated_images[i].bottom;
+    panel->items[*count].text = "DEBUG: Tristate";
+    panel->items[*count].callback = 0;
+    panel->items[*count].has_draw = 1;
+    panel->items[*count].draw = (void *)awayteam_draw_animated_image;
+    (*count)++;
   }
 }
 
 /** @brief Adds a three-state indicator to a panel.
  *  @note DOS VA 0x2978e, 334 bytes. */
-void screenio_add_tristate(ScrWin *win, int index, int *cur)
+void screenio_add_tristate(ScreenPanel *panel, int index, int *count)
 {
-  ScrRec40 *p;
-  p = &(*(ScrGlobal **)&g_space_env)->r94[index];
-  p->w[0xf] = 0;
-  win->items[*cur].a1c = 8;
-  win->items[*cur].a20 = p;
-  win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env)->r94[index].w[6];
-  win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env)->r94[index].w[7];
-  win->items[*cur].ac = (*(ScrGlobal **)&g_space_env)->r94[index].w[8];
-  win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env)->r94[index].w[9];
-  win->items[*cur].a30 = "DEBUG: Tristate";
-  win->items[*cur].a38 = 0;
-  win->items[*cur].a48 = 1;
-  win->items[*cur].a4c = (void *)awayteam_draw_animated_image;
-  (*cur)++;
+  ScreenAnimatedImage *record;
+  record = &(*(ScreenRecords **)&g_space_env)->animated_images[index];
+  record->frame = 0;
+  panel->items[*count].kind = 8;
+  panel->items[*count].object = record;
+  panel->items[*count].left = (*(ScreenRecords **)&g_space_env)->animated_images[index].left;
+  panel->items[*count].top = (*(ScreenRecords **)&g_space_env)->animated_images[index].top;
+  panel->items[*count].right = (*(ScreenRecords **)&g_space_env)->animated_images[index].right;
+  panel->items[*count].bottom = (*(ScreenRecords **)&g_space_env)->animated_images[index].bottom;
+  panel->items[*count].text = "DEBUG: Tristate";
+  panel->items[*count].callback = 0;
+  panel->items[*count].has_draw = 1;
+  panel->items[*count].draw = (void *)awayteam_draw_animated_image;
+  (*count)++;
 }
 
-/** @brief (not yet identified)
+/** @brief Adds the screen selection buttons lo..hi to a window's item list.
  *  @note Mac TrekGame.ppc: 0x1922d0.
  *  @note DOS VA 0x298dc, 338 bytes. */
-void screenio_other_screen_selection(ScrWin *win, unsigned int lo, unsigned int hi, int *cur)
+void screenio_other_screen_selection(ScreenPanel *panel, unsigned int lo, unsigned int hi, int *count)
 {
   unsigned int i;
-  ScrRec40 *p;
+  ScreenTab *record;
   for (i = lo; i <= hi; i++) {
-    p = &(*(ScrGlobal **)&g_space_env)->r7c[i];
-    *(char *)p = 0;
-    win->items[*cur].a1c = 5;
-    win->items[*cur].a20 = p;
-    win->items[*cur].a24 = (*(ScrGlobal **)&g_space_env)->ia4[3];
-    win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env)->r7c[i].w[10];
-    win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env)->r7c[i].w[11];
-    win->items[*cur].ac = (*(ScrGlobal **)&g_space_env)->r7c[i].w[12];
-    win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env)->r7c[i].w[13];
-    win->items[*cur].a30 = "Other screen selection";
-    win->items[*cur].a38 = 0;
-    (*cur)++;
+    record = &(*(ScreenRecords **)&g_space_env)->tabs[i];
+    record->pressed = 0;
+    panel->items[*count].kind = 5;
+    panel->items[*count].object = record;
+    panel->items[*count].sound = (*(ScreenRecords **)&g_space_env)->sounds[3];
+    panel->items[*count].left = (*(ScreenRecords **)&g_space_env)->tabs[i].left;
+    panel->items[*count].top = (*(ScreenRecords **)&g_space_env)->tabs[i].top;
+    panel->items[*count].right = (*(ScreenRecords **)&g_space_env)->tabs[i].right;
+    panel->items[*count].bottom = (*(ScreenRecords **)&g_space_env)->tabs[i].bottom;
+    panel->items[*count].text = "Other screen selection";
+    panel->items[*count].callback = 0;
+    (*count)++;
   }
 }
 
-/** @brief (not yet identified)
+/** @brief Adds the highlight checkboxes lo..hi to a window's item list.
  *  @note Mac TrekGame.ppc: 0x19244c.
  *  @note DOS VA 0x29a2e, 322 bytes. */
-void screenio_debug_hilight(ScrWin *win, unsigned int lo, unsigned int hi, int *cur)
+void screenio_debug_hilight(ScreenPanel *panel, unsigned int lo, unsigned int hi, int *count)
 {
   unsigned int i;
-  ScrRec1c *p;
+  ScreenCheckbox *record;
   for (i = lo; i <= hi; i++) {
-    p = &(*(ScrGlobal **)&g_space_env)->r9c[i];
-    *(char *)p = 0;
-    p->w[6] = 0;
-    win->items[*cur].a1c = 10;
-    win->items[*cur].a20 = p;
-    win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env)->r9c[i].w[1];
-    win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env)->r9c[i].w[2];
-    win->items[*cur].ac = (*(ScrGlobal **)&g_space_env)->r9c[i].w[3];
-    win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env)->r9c[i].w[4];
-    win->items[*cur].a30 = "DEBUG: Hilight";
-    win->items[*cur].a38 = (int)checkbox_switch_on;
-    (*cur)++;
+    record = &(*(ScreenRecords **)&g_space_env)->checkboxes[i];
+    record->on = 0;
+    record->time = 0;
+    panel->items[*count].kind = 10;
+    panel->items[*count].object = record;
+    panel->items[*count].left = (*(ScreenRecords **)&g_space_env)->checkboxes[i].left;
+    panel->items[*count].top = (*(ScreenRecords **)&g_space_env)->checkboxes[i].top;
+    panel->items[*count].right = (*(ScreenRecords **)&g_space_env)->checkboxes[i].right;
+    panel->items[*count].bottom = (*(ScreenRecords **)&g_space_env)->checkboxes[i].bottom;
+    panel->items[*count].text = "DEBUG: Hilight";
+    panel->items[*count].callback = (int)checkbox_switch_on;
+    (*count)++;
   }
 }
 
 /** @brief Adds a range of buttons to a panel.
  *  @note Mac TrekGame.ppc: 0x192598.
  *  @note DOS VA 0x29b70, 366 bytes. */
-void screenio_add_buttons(ScrWin *win, unsigned int lo, unsigned int hi, int *cur)
+void screenio_add_buttons(ScreenPanel *panel, unsigned int lo, unsigned int hi, int *count)
 {
   unsigned int i;
-  ScrRec40 *p;
+  ScreenButton *record;
   for (i = lo; i <= hi; i++) {
-    p = &(*(ScrGlobal **)&g_space_env)->r8c[i];
-    ((char *)p)[1] = 0;
-    p->w[1] = 0;
-    win->items[*cur].a1c = 1;
-    win->items[*cur].a20 = p;
-    win->items[*cur].a24 = (*(ScrGlobal **)&g_space_env)->ia4[1];
-    win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env)->r8c[i].w[8];
-    win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env)->r8c[i].w[9];
-    win->items[*cur].ac = (*(ScrGlobal **)&g_space_env)->r8c[i].w[10];
-    win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env)->r8c[i].w[11];
-    win->items[*cur].a30 = "DEBUG: Button";
-    win->items[*cur].a38 = (int)button_press;
-    (*cur)++;
+    record = &(*(ScreenRecords **)&g_space_env)->buttons[i];
+    record->lit = 0;
+    record->time = 0;
+    panel->items[*count].kind = 1;
+    panel->items[*count].object = record;
+    panel->items[*count].sound = (*(ScreenRecords **)&g_space_env)->sounds[1];
+    panel->items[*count].left = (*(ScreenRecords **)&g_space_env)->buttons[i].left;
+    panel->items[*count].top = (*(ScreenRecords **)&g_space_env)->buttons[i].top;
+    panel->items[*count].right = (*(ScreenRecords **)&g_space_env)->buttons[i].right;
+    panel->items[*count].bottom = (*(ScreenRecords **)&g_space_env)->buttons[i].bottom;
+    panel->items[*count].text = "DEBUG: Button";
+    panel->items[*count].callback = (int)button_press;
+    (*count)++;
   }
 }
 
-/** @brief (not yet identified)
+/** @brief Adds the text buttons lo..hi to a window's item list, cleared to not pressed.
  *  @note DOS VA 0x29cde, 396 bytes. */
-void screenio_debug_txtbutton(ScrWin *win, unsigned int lo, unsigned int hi, int *cur)
+void screenio_debug_txtbutton(ScreenPanel *panel, unsigned int lo, unsigned int hi, int *count)
 {
   unsigned int i;
-  ScrRec58 *p;
+  ScreenTextButton *record;
   for (i = lo; i <= hi; i++) {
-    p = &(*(ScrGlobal **)&g_space_env)->ra0[i];
-    ((char *)p)[1] = 0;
-    p->w[1] = 0;
-    p->w[0x10] = 0;
-    p->w[0x11] = 0;
-    p->w[0x12] = 0;
-    p->w[0x13] = 0;
-    win->items[*cur].a1c = 11;
-    win->items[*cur].a20 = p;
-    win->items[*cur].a24 = (*(ScrGlobal **)&g_space_env)->ia4[1];
-    win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env)->ra0[i].w[8];
-    win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env)->ra0[i].w[9];
-    win->items[*cur].ac = (*(ScrGlobal **)&g_space_env)->ra0[i].w[10];
-    win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env)->ra0[i].w[11];
-    win->items[*cur].a30 = "DEBUG: TxtButton";
-    win->items[*cur].a38 = (int)menu_button_press;
-    (*cur)++;
+    record = &(*(ScreenRecords **)&g_space_env)->text_buttons[i];
+    record->lit = 0;
+    record->time = 0;
+    record->menu = 0;
+    record->item = 0;
+    record->selectable = 0;
+    record->text = 0;
+    panel->items[*count].kind = 11;
+    panel->items[*count].object = record;
+    panel->items[*count].sound = (*(ScreenRecords **)&g_space_env)->sounds[1];
+    panel->items[*count].left = (*(ScreenRecords **)&g_space_env)->text_buttons[i].left;
+    panel->items[*count].top = (*(ScreenRecords **)&g_space_env)->text_buttons[i].top;
+    panel->items[*count].right = (*(ScreenRecords **)&g_space_env)->text_buttons[i].right;
+    panel->items[*count].bottom = (*(ScreenRecords **)&g_space_env)->text_buttons[i].bottom;
+    panel->items[*count].text = "DEBUG: TxtButton";
+    panel->items[*count].callback = (int)menu_button_press;
+    (*count)++;
   }
 }
 
 /** @brief Adds a range of text fields to a panel.
  *  @note DOS VA 0x29e6a, 300 bytes. */
-void screenio_add_texts(ScrWin *win, unsigned int lo, unsigned int hi, int *cur)
+void screenio_add_texts(ScreenPanel *panel, unsigned int lo, unsigned int hi, int *count)
 {
   unsigned int i;
   for (i = lo; i <= hi; i++) {
-    win->items[*cur].a1c = 2;
-    win->items[*cur].a20 = &(*(ScrGlobal **)&g_space_env)->r84[i];
-    win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env)->r84[i].w[0];
-    win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env)->r84[i].w[1];
-    win->items[*cur].ac = (*(ScrGlobal **)&g_space_env)->r84[i].w[2];
-    win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env)->r84[i].w[3];
-    win->items[*cur].a30 = "DEBUG: Text";
-    win->items[*cur].a38 = 0;
-    (*cur)++;
+    panel->items[*count].kind = 2;
+    panel->items[*count].object = &(*(ScreenRecords **)&g_space_env)->texts[i];
+    panel->items[*count].left = (*(ScreenRecords **)&g_space_env)->texts[i].left;
+    panel->items[*count].top = (*(ScreenRecords **)&g_space_env)->texts[i].top;
+    panel->items[*count].right = (*(ScreenRecords **)&g_space_env)->texts[i].right;
+    panel->items[*count].bottom = (*(ScreenRecords **)&g_space_env)->texts[i].bottom;
+    panel->items[*count].text = "DEBUG: Text";
+    panel->items[*count].callback = 0;
+    (*count)++;
   }
 }
 
 /** @brief Adds one text field to a panel.
  *  @note DOS VA 0x29f96, 267 bytes. */
-void screenio_add_text(ScrWin *win, int index, int *cur)
+void screenio_add_text(ScreenPanel *panel, int index, int *count)
 {
-  win->items[*cur].a1c = 2;
-  win->items[*cur].a20 = &(*(ScrGlobal **)&g_space_env)->r84[index];
-  win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env)->r84[index].w[0];
-  win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env)->r84[index].w[1];
-  win->items[*cur].ac = (*(ScrGlobal **)&g_space_env)->r84[index].w[2];
-  win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env)->r84[index].w[3];
-  win->items[*cur].a30 = "DEBUG: Text";
-  win->items[*cur].a38 = 0;
-  (*cur)++;
+  panel->items[*count].kind = 2;
+  panel->items[*count].object = &(*(ScreenRecords **)&g_space_env)->texts[index];
+  panel->items[*count].left = (*(ScreenRecords **)&g_space_env)->texts[index].left;
+  panel->items[*count].top = (*(ScreenRecords **)&g_space_env)->texts[index].top;
+  panel->items[*count].right = (*(ScreenRecords **)&g_space_env)->texts[index].right;
+  panel->items[*count].bottom = (*(ScreenRecords **)&g_space_env)->texts[index].bottom;
+  panel->items[*count].text = "DEBUG: Text";
+  panel->items[*count].callback = 0;
+  (*count)++;
 }
 
 /** @brief Adds a range of text fields of kind 12 to a panel.
  *  @note Mac TrekGame.ppc: 0x192890.
  *  @note DOS VA 0x2a0a1, 300 bytes. */
-void screenio_add_live_texts(ScrWin *win, unsigned int lo, unsigned int hi, int *cur)
+void screenio_add_live_texts(ScreenPanel *panel, unsigned int lo, unsigned int hi, int *count)
 {
   unsigned int i;
   for (i = lo; i <= hi; i++) {
-    win->items[*cur].a1c = 12;
-    win->items[*cur].a20 = &(*(ScrGlobal **)&g_space_env)->r84[i];
-    win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env)->r84[i].w[0];
-    win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env)->r84[i].w[1];
-    win->items[*cur].ac = (*(ScrGlobal **)&g_space_env)->r84[i].w[2];
-    win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env)->r84[i].w[3];
-    win->items[*cur].a30 = "DEBUG: Text";
-    win->items[*cur].a38 = 0;
-    (*cur)++;
+    panel->items[*count].kind = 12;
+    panel->items[*count].object = &(*(ScreenRecords **)&g_space_env)->texts[i];
+    panel->items[*count].left = (*(ScreenRecords **)&g_space_env)->texts[i].left;
+    panel->items[*count].top = (*(ScreenRecords **)&g_space_env)->texts[i].top;
+    panel->items[*count].right = (*(ScreenRecords **)&g_space_env)->texts[i].right;
+    panel->items[*count].bottom = (*(ScreenRecords **)&g_space_env)->texts[i].bottom;
+    panel->items[*count].text = "DEBUG: Text";
+    panel->items[*count].callback = 0;
+    (*count)++;
   }
 }
 
 /** @brief Adds one text field of kind 12 to a panel.
  *  @note DOS VA 0x2a1cd, 267 bytes. */
-void screenio_add_live_text(ScrWin *win, int index, int *cur)
+void screenio_add_live_text(ScreenPanel *panel, int index, int *count)
 {
-  win->items[*cur].a1c = 12;
-  win->items[*cur].a20 = &(*(ScrGlobal **)&g_space_env)->r84[index];
-  win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env)->r84[index].w[0];
-  win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env)->r84[index].w[1];
-  win->items[*cur].ac = (*(ScrGlobal **)&g_space_env)->r84[index].w[2];
-  win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env)->r84[index].w[3];
-  win->items[*cur].a30 = "DEBUG: Text";
-  win->items[*cur].a38 = 0;
-  (*cur)++;
+  panel->items[*count].kind = 12;
+  panel->items[*count].object = &(*(ScreenRecords **)&g_space_env)->texts[index];
+  panel->items[*count].left = (*(ScreenRecords **)&g_space_env)->texts[index].left;
+  panel->items[*count].top = (*(ScreenRecords **)&g_space_env)->texts[index].top;
+  panel->items[*count].right = (*(ScreenRecords **)&g_space_env)->texts[index].right;
+  panel->items[*count].bottom = (*(ScreenRecords **)&g_space_env)->texts[index].bottom;
+  panel->items[*count].text = "DEBUG: Text";
+  panel->items[*count].callback = 0;
+  (*count)++;
 }
 
-/** @brief (not yet identified)
+/** @brief Adds the gauges lo..hi to a window's item list, with the speed or the percentage drag handler.
  *  @note Mac TrekGame.ppc: 0x192c44.
  *  @note DOS VA 0x2a2d8, 417 bytes. */
-void screenio_debug_gauge(ScrWin *win, unsigned int lo, unsigned int hi, int *cur)
+void screenio_debug_gauge(ScreenPanel *panel, unsigned int lo, unsigned int hi, int *count)
 {
   unsigned int i;
-  ScrRec30 *p;
+  ScreenGauge *record;
   for (i = lo; i <= hi; i++) {
-    p = &(*(ScrGlobal **)&g_space_env)->r88[i];
-    p->w[0] = 0;
-    p->w[1] = 0;
-    p->w[2] = -1;
-    p->w[3] = -1;
-    p->w[9] = 0;
-    p->w[0xb] = 0;
-    win->items[*cur].a1c = 4;
-    win->items[*cur].a20 = p;
-    win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env)->r88[i].w[4];
-    win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env)->r88[i].w[5];
-    win->items[*cur].ac = (*(ScrGlobal **)&g_space_env)->r88[i].w[4] + 0x77;
-    win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env)->r88[i].w[5] + 0x11;
-    win->items[*cur].a30 = "DEBUG: Gauge";
-    if (((*(ScrGlobal **)&g_space_env)->r88[i].w[6] & 0x40) != 0)
-      win->items[*cur].a38 = (int)util_gauge_drag_speed;
+    record = &(*(ScreenRecords **)&g_space_env)->gauges[i];
+    record->marker = 0;
+    record->value = 0;
+    record->drawn_marker = -1;
+    record->drawn_value = -1;
+    record->unused_24 = 0;
+    record->target = 0;
+    panel->items[*count].kind = 4;
+    panel->items[*count].object = record;
+    panel->items[*count].left = (*(ScreenRecords **)&g_space_env)->gauges[i].x;
+    panel->items[*count].top = (*(ScreenRecords **)&g_space_env)->gauges[i].y;
+    panel->items[*count].right = (*(ScreenRecords **)&g_space_env)->gauges[i].x + 0x77;
+    panel->items[*count].bottom = (*(ScreenRecords **)&g_space_env)->gauges[i].y + 0x11;
+    panel->items[*count].text = "DEBUG: Gauge";
+    if (((*(ScreenRecords **)&g_space_env)->gauges[i].flags & 0x40) != 0)
+      panel->items[*count].callback = (int)util_gauge_drag_speed;
     else
-      win->items[*cur].a38 = (int)util_gauge_drag_percent;
-    (*cur)++;
+      panel->items[*count].callback = (int)util_gauge_drag_percent;
+    (*count)++;
   }
 }
 
-/** @brief (not yet identified)
+/** @brief Adds one toggle switch to a window's item list.
  *  @note Mac TrekGame.ppc: 0x192df4.
  *  @note DOS VA 0x2a479, 291 bytes. */
-void screenio_debug_toggle(ScrWin *win, int index, int *cur)
+void screenio_debug_toggle(ScreenPanel *panel, int index, int *count)
 {
-  ScrRec68 *p;
-  p = &(*(ScrGlobal **)&g_space_env)->r90[index];
-  *(char *)p = 0;
-  p->w[1] = 0;
-  win->items[*cur].a1c = 7;
-  win->items[*cur].a20 = p;
-  win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env)->r90[index].w[12];
-  win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env)->r90[index].w[13];
-  win->items[*cur].ac = (*(ScrGlobal **)&g_space_env)->r90[index].w[14];
-  win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env)->r90[index].w[15];
-  win->items[*cur].a30 = "DEBUG: Toggle";
-  win->items[*cur].a38 = (int)toggle_draw_pressed;
-  (*cur)++;
+  ScreenToggle *record;
+  record = &(*(ScreenRecords **)&g_space_env)->toggles[index];
+  record->pressed = 0;
+  record->time = 0;
+  panel->items[*count].kind = 7;
+  panel->items[*count].object = record;
+  panel->items[*count].left = (*(ScreenRecords **)&g_space_env)->toggles[index].left;
+  panel->items[*count].top = (*(ScreenRecords **)&g_space_env)->toggles[index].top;
+  panel->items[*count].right = (*(ScreenRecords **)&g_space_env)->toggles[index].right;
+  panel->items[*count].bottom = (*(ScreenRecords **)&g_space_env)->toggles[index].bottom;
+  panel->items[*count].text = "DEBUG: Toggle";
+  panel->items[*count].callback = (int)toggle_draw_pressed;
+  (*count)++;
 }
 
 /** @brief Adds a page tag to a panel.
  *  @note DOS VA 0x2a59c, 307 bytes. */
-void screenio_add_tag(ScrWin *win, int index, int *cur)
+void screenio_add_tag(ScreenPanel *panel, int index, int *count)
 {
-  ScrRec40 *p;
-  p = &(*(ScrGlobal **)&g_space_env)->r7c[index];
-  *(char *)p = 0;
-  win->items[*cur].a1c = 5;
-  win->items[*cur].a20 = p;
-  win->items[*cur].a24 = (*(ScrGlobal **)&g_space_env)->ia4[3];
-  win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env)->r7c[index].w[10];
-  win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env)->r7c[index].w[11];
-  win->items[*cur].ac = (*(ScrGlobal **)&g_space_env)->r7c[index].w[12];
-  win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env)->r7c[index].w[13];
-  win->items[*cur].a30 = "DEBUG: Tag";
-  win->items[*cur].a38 = 0;
-  (*cur)++;
+  ScreenTab *record;
+  record = &(*(ScreenRecords **)&g_space_env)->tabs[index];
+  record->pressed = 0;
+  panel->items[*count].kind = 5;
+  panel->items[*count].object = record;
+  panel->items[*count].sound = (*(ScreenRecords **)&g_space_env)->sounds[3];
+  panel->items[*count].left = (*(ScreenRecords **)&g_space_env)->tabs[index].left;
+  panel->items[*count].top = (*(ScreenRecords **)&g_space_env)->tabs[index].top;
+  panel->items[*count].right = (*(ScreenRecords **)&g_space_env)->tabs[index].right;
+  panel->items[*count].bottom = (*(ScreenRecords **)&g_space_env)->tabs[index].bottom;
+  panel->items[*count].text = "DEBUG: Tag";
+  panel->items[*count].callback = 0;
+  (*count)++;
 }
 
-/** @brief (not yet identified)
+/** @brief Adds one picture to a window's item list.
  *  @note Mac TrekGame.ppc: 0x192f34.
  *  @note DOS VA 0x2a6cf, 252 bytes. */
-void screenio_debug_pic(ScrWin *win, int index, int *cur)
+void screenio_debug_pic(ScreenPanel *panel, int index, int *count)
 {
-  win->items[*cur].a1c = 6;
-  win->items[*cur].a20 = &(*(ScrGlobal **)&g_space_env)->r78[index];
-  win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env)->r78[index].w[0];
-  win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env)->r78[index].w[1];
-  win->items[*cur].ac = (*(ScrGlobal **)&g_space_env)->r78[index].w[2];
-  win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env)->r78[index].w[3];
-  win->items[*cur].a30 = "DEBUG: Pic";
-  win->items[*cur].a38 = 0;
-  (*cur)++;
+  panel->items[*count].kind = 6;
+  panel->items[*count].object = &(*(ScreenRecords **)&g_space_env)->pictures[index];
+  panel->items[*count].left = (*(ScreenRecords **)&g_space_env)->pictures[index].left;
+  panel->items[*count].top = (*(ScreenRecords **)&g_space_env)->pictures[index].top;
+  panel->items[*count].right = (*(ScreenRecords **)&g_space_env)->pictures[index].right;
+  panel->items[*count].bottom = (*(ScreenRecords **)&g_space_env)->pictures[index].bottom;
+  panel->items[*count].text = "DEBUG: Pic";
+  panel->items[*count].callback = 0;
+  (*count)++;
 }
 
 /** @brief Adds one button to a panel.
  *  @note Mac TrekGame.ppc: 0x192704.
  *  @note DOS VA 0x2a7cb, 335 bytes. */
-void screenio_add_button(ScrWin *win, int index, int *cur)
+void screenio_add_button(ScreenPanel *panel, int index, int *count)
 {
-  ScrRec40 *p;
-  p = &(*(ScrGlobal **)&g_space_env)->r8c[index];
-  ((char *)p)[1] = 0;
-  p->w[1] = 0;
-  win->items[*cur].a1c = 1;
-  win->items[*cur].a20 = p;
-  win->items[*cur].a24 = (*(ScrGlobal **)&g_space_env)->ia4[1];
-  win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env)->r8c[index].w[8];
-  win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env)->r8c[index].w[9];
-  win->items[*cur].ac = (*(ScrGlobal **)&g_space_env)->r8c[index].w[10];
-  win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env)->r8c[index].w[11];
-  win->items[*cur].a30 = "DEBUG: Button";
-  win->items[*cur].a38 = (int)button_press;
-  (*cur)++;
+  ScreenButton *record;
+  record = &(*(ScreenRecords **)&g_space_env)->buttons[index];
+  record->lit = 0;
+  record->time = 0;
+  panel->items[*count].kind = 1;
+  panel->items[*count].object = record;
+  panel->items[*count].sound = (*(ScreenRecords **)&g_space_env)->sounds[1];
+  panel->items[*count].left = (*(ScreenRecords **)&g_space_env)->buttons[index].left;
+  panel->items[*count].top = (*(ScreenRecords **)&g_space_env)->buttons[index].top;
+  panel->items[*count].right = (*(ScreenRecords **)&g_space_env)->buttons[index].right;
+  panel->items[*count].bottom = (*(ScreenRecords **)&g_space_env)->buttons[index].bottom;
+  panel->items[*count].text = "DEBUG: Button";
+  panel->items[*count].callback = (int)button_press;
+  (*count)++;
 }
 
 /** @brief Adds one text button to a panel.
  *  @note DOS VA 0x2a91a, 365 bytes. */
-void screenio_add_text_button(ScrWin *win, int index, int *cur)
+void screenio_add_text_button(ScreenPanel *panel, int index, int *count)
 {
-  ScrRec58 *p;
-  p = &(*(ScrGlobal **)&g_space_env)->ra0[index];
-  ((char *)p)[1] = 0;
-  p->w[1] = 0;
-  p->w[0x10] = 0;
-  p->w[0x11] = 0;
-  p->w[0x12] = 0;
-  p->w[0x13] = 0;
-  win->items[*cur].a1c = 11;
-  win->items[*cur].a20 = p;
-  win->items[*cur].a24 = (*(ScrGlobal **)&g_space_env)->ia4[1];
-  win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env)->ra0[index].w[8];
-  win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env)->ra0[index].w[9];
-  win->items[*cur].ac = (*(ScrGlobal **)&g_space_env)->ra0[index].w[10];
-  win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env)->ra0[index].w[11];
-  win->items[*cur].a30 = "DEBUG: TxtButton";
-  win->items[*cur].a38 = (int)menu_button_press;
-  (*cur)++;
+  ScreenTextButton *record;
+  record = &(*(ScreenRecords **)&g_space_env)->text_buttons[index];
+  record->lit = 0;
+  record->time = 0;
+  record->menu = 0;
+  record->item = 0;
+  record->selectable = 0;
+  record->text = 0;
+  panel->items[*count].kind = 11;
+  panel->items[*count].object = record;
+  panel->items[*count].sound = (*(ScreenRecords **)&g_space_env)->sounds[1];
+  panel->items[*count].left = (*(ScreenRecords **)&g_space_env)->text_buttons[index].left;
+  panel->items[*count].top = (*(ScreenRecords **)&g_space_env)->text_buttons[index].top;
+  panel->items[*count].right = (*(ScreenRecords **)&g_space_env)->text_buttons[index].right;
+  panel->items[*count].bottom = (*(ScreenRecords **)&g_space_env)->text_buttons[index].bottom;
+  panel->items[*count].text = "DEBUG: TxtButton";
+  panel->items[*count].callback = (int)menu_button_press;
+  (*count)++;
 }
 
-/** @brief (not yet identified)
+/** @brief Adds one sensor view to a window's item list.
  *  @note Mac TrekGame.ppc: 0x1931b8.
  *  @note DOS VA 0x2aa87, 268 bytes. */
-void screenio_debug_sensor(ScrWin *win, int index, int *cur)
+void screenio_debug_sensor(ScreenPanel *panel, int index, int *count)
 {
-  win->items[*cur].a1c = 9;
-  win->items[*cur].a20 = &(*(ScrGlobal **)&g_space_env)->r98[index];
-  win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env)->r98[index].w[6];
-  win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env)->r98[index].w[7];
-  win->items[*cur].ac = (*(ScrGlobal **)&g_space_env)->r98[index].w[8];
-  win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env)->r98[index].w[9];
-  win->items[*cur].a30 = "DEBUG: Sensor";
-  win->items[*cur].a38 = 0;
-  (*cur)++;
+  panel->items[*count].kind = 9;
+  panel->items[*count].object = &(*(ScreenRecords **)&g_space_env)->sensors[index];
+  panel->items[*count].left = (*(ScreenRecords **)&g_space_env)->sensors[index].left;
+  panel->items[*count].top = (*(ScreenRecords **)&g_space_env)->sensors[index].top;
+  panel->items[*count].right = (*(ScreenRecords **)&g_space_env)->sensors[index].right;
+  panel->items[*count].bottom = (*(ScreenRecords **)&g_space_env)->sensors[index].bottom;
+  panel->items[*count].text = "DEBUG: Sensor";
+  panel->items[*count].callback = 0;
+  (*count)++;
 }
 
 /** @brief Links a range of panel items in a ring.
  *  @note DOS VA 0x2ab93, 101 bytes. */
-void screenio_link_ring(ScrWin *win, unsigned int lo, unsigned int hi)
+void screenio_link_ring(ScreenPanel *panel, unsigned int lo, unsigned int hi)
 {
   unsigned int i;
   for (i = lo; i <= hi - 1U; i++)
-    win->items[i].a44 = &win->items[i + 1];
-  win->items[hi].a44 = &win->items[lo];
+    panel->items[i].next_in_ring = &panel->items[i + 1];
+  panel->items[hi].next_in_ring = &panel->items[lo];
 }
 
-/** @brief (not yet identified)
+/** @brief Releases the other items of a window's list when one is pressed, each by its type.
  *  @note Mac TrekGame.ppc: 0x193340.
  *  @note DOS VA 0x2abf8, 337 bytes. */
-void screenio_undefined_item_type(ScrItem *self)
+void screenio_undefined_item_type(ScreenItem *self)
 {
-  ScrItem *cur;
-  char *p1;
-  char *p10;
-  char *p11;
-  cur = (ScrItem *)self->a44;
-  for (; cur != self; cur = (ScrItem *)cur->a44) {
-    if (cur->a24 != 0) {
-      if (!sound_is_playing(cur->a24))
-        sound_play(cur->a24, sound_get_volume());
+  ScreenItem *cur;
+  char *button_record;
+  char *checkbox;
+  char *text_button;
+  cur = (ScreenItem *)self->next_in_ring;
+  for (; cur != self; cur = (ScreenItem *)cur->next_in_ring) {
+    if (cur->sound != 0) {
+      if (!sound_is_playing(cur->sound))
+        sound_play(cur->sound, sound_get_volume());
     }
-    switch ((unsigned int)cur->a1c) {
+    switch ((unsigned int)cur->kind) {
     case 1:
-      p1 = (char *)cur->a20;
-      if (p1[1] != (char)0) {
-        *(int *)(p1 + 4) = 0;
-        button_press(p1);
+      button_record = (char *)cur->object;
+      if (button_record[1] != (char)0) {
+        *(int *)(button_record + 4) = 0;
+        button_press(button_record);
       }
       break;
     case 10:
-      p10 = (char *)cur->a20;
-      if (*p10 != (char)0) {
-        *(int *)(p10 + 0x18) = 0;
-        checkbox_switch_off(p10);
+      checkbox = (char *)cur->object;
+      if (*checkbox != (char)0) {
+        *(int *)(checkbox + 0x18) = 0;
+        checkbox_switch_off(checkbox);
       }
       break;
     case 11:
-      p11 = (char *)cur->a20;
-      if (p11[1] != (char)0) {
-        *(int *)(p11 + 4) = 0;
-        menu_button_press(p11);
+      text_button = (char *)cur->object;
+      if (text_button[1] != (char)0) {
+        *(int *)(text_button + 4) = 0;
+        menu_button_press(text_button);
       }
       break;
     default:
       mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Undefined item type!", "..\\lib\\screenio.cpp", 0x45e);
-      mono_print("ITEM ID %d\n", cur->a1c);
+      mono_print("ITEM ID %d\n", cur->kind);
       return;
     }
   }

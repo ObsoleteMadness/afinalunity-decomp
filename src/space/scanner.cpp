@@ -55,7 +55,7 @@ extern undefined1 g_scanner_row_table;  /**< DOS 0x166434 */
 extern undefined4 g_scanner_target;  /**< DOS 0x211348 */
 
 /** Scanner ship pointer A (texture/AI info tested before drawing). [inf] (DOS 0x211378) */
-extern undefined4 g_scanner_ship_a;  /**< DOS 0x211378 */
+extern undefined4 g_player_sensor_view;  /**< DOS 0x211378 */
 
 /** 0x21-byte scanner line buffer (current). [inf] (DOS 0x21134c) */
 extern undefined1 g_scanner_line_cur;  /**< DOS 0x21134c */
@@ -64,7 +64,7 @@ extern undefined1 g_scanner_line_cur;  /**< DOS 0x21134c */
 extern undefined1 g_scanner_line_prev;  /**< DOS 0x20f9c7 */
 
 /** Scanner ship pointer B. [inf] (DOS 0x211374) */
-extern undefined4 g_scanner_ship_b;  /**< DOS 0x211374 */
+extern undefined4 g_target_sensor_view;  /**< DOS 0x211374 */
 
 /** Double divisor in the 'Pwr: %3.2f MW' readout. [inf] (DOS 0xfc72a) */
 extern undefined1 g_scanner_power_divisor;  /**< DOS 0xfc72a */
@@ -73,13 +73,13 @@ extern undefined1 g_scanner_power_divisor;  /**< DOS 0xfc72a */
 extern undefined1 g_scanner_unit_divisor;  /**< DOS 0xfc758 */
 
 /** Label text drawn at (0x1a0,0x1c3). [inf] (DOS 0xfc752) */
-extern undefined1 g_scanner_label_a;  /**< DOS 0xfc752 */
+extern undefined1 g_scanner_speed_prefix;  /**< DOS 0xfc752 */
 
 /** Label text drawn at (0x1af,0x1c3). [inf] (DOS 0xfc754) */
-extern undefined1 g_scanner_label_b;  /**< DOS 0xfc754 */
+extern undefined1 g_scanner_speed_colon;  /**< DOS 0xfc754 */
 
 /** Label text drawn at (0x1cb,0x1c3). [inf] (DOS 0xfc756) */
-extern undefined1 g_scanner_label_c;  /**< DOS 0xfc756 */
+extern undefined1 g_scanner_speed_suffix;  /**< DOS 0xfc756 */
 
 /** Per-row cached value A (compared before redrawing). [inf] (DOS 0x21134d) */
 extern undefined1 g_scanner_drawn_green;  /**< DOS 0x21134d */
@@ -159,7 +159,7 @@ void scanner_draw_readout(int view)
   if (view == 0) {
     target = *(int *)&g_combat_state->player;
     other = *(int *)&g_combat_state->target;
-    gauge = g_scanner_ship_a;
+    gauge = g_player_sensor_view;
     if (target == 0 || gauge == 0 || *(int *)(target + 0x564) == 0) {
       memset(&g_scanner_line_cur,0,0x21);
       memcpy(&g_scanner_line_prev,&g_scanner_line_cur,0x21);
@@ -173,7 +173,7 @@ void scanner_draw_readout(int view)
   else {
     target = *(int *)&g_combat_state->target;
     other = *(int *)&g_combat_state->player;
-    gauge = g_scanner_ship_b;
+    gauge = g_target_sensor_view;
     if (target == 0 || gauge == 0 || *(int *)(target + 0x564) == 0 || texture_ship_is_cloaked(target) || *(int *)(target + 0x24) != 0 ||
         (((bool)(*(int *)(*(int *)&g_combat_state->player + 0x2a) & 0x80)) ? 1 : 0)) {
       memset(&g_scanner_line_cur,0,0x21);
@@ -233,10 +233,10 @@ void scanner_draw_readout(int view)
     crt_sprintf(text,"%1.2f",speed / 1000.0);
     scanner_draw_text_cell(rows + 0x8c,(Menu *)text,0xa9);
     crt_sprintf(text,"%.2f",*(float *)(target + 0x194) / 1000.0);
-    screen_draw_string(0x1a0,0x1c3,(Menu *)&g_scanner_label_a);
-    screen_draw_string(0x1af,0x1c3,(Menu *)&g_scanner_label_b);
+    screen_draw_string(0x1a0,0x1c3,(Menu *)&g_scanner_speed_prefix);
+    screen_draw_string(0x1af,0x1c3,(Menu *)&g_scanner_speed_colon);
     screen_draw_string(0x1b8,0x1c3,(Menu *)text);
-    screen_draw_string(0x1cb,0x1c3,(Menu *)&g_scanner_label_c);
+    screen_draw_string(0x1cb,0x1c3,(Menu *)&g_scanner_speed_suffix);
     scanner_draw_messages(*(undefined4 *)(target + 0x1c));
   }
   screen_restore_text_state();
@@ -624,7 +624,7 @@ void scanner_queue_ship_texts(void)
   }
 }
 
-/** @brief (not yet identified)
+/** @brief Works out the heading and pitch from one ship to another, relative to the first ship's own orientation.
  *  @note DOS VA 0x933cd, 351 bytes. */
 void scanner_bearing_to_ship(int from_ship,int to_ship,int *out_heading,int *out_pitch)
 
@@ -668,7 +668,7 @@ void scanner_bearing_to_ship(int from_ship,int to_ship,int *out_heading,int *out
   return;
 }
 
-/** @brief (not yet identified)
+/** @brief Maps the side of the ship that faces another ship (0-7) to one of the shield grid's cells (0-5).
  *  @note Mac TrekGame.ppc: 0x14e478.
  *  @note DOS VA 0x93538, 150 bytes. */
 uint scanner_grid_cell_class(undefined4 ship,int other_ship)
@@ -698,7 +698,7 @@ uint scanner_grid_cell_class(undefined4 ship,int other_ship)
   return 0;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
+/** @brief The shield grid table entry for the side of the ship that faces another ship; 0 when there is none.
  *  @note DOS VA 0x935f0, 82 bytes. */
 undefined4 scanner_grid_cell_value(undefined4 ship,int other_ship)
 

@@ -583,7 +583,7 @@ void tactics_reset(int tactics)
   return;
 }
 
-/** Tactics action Tactics action: leaves the battle at warp (action 2: the special route of camera_try_warp_out).
+/** Tactics action: leaves the battle at warp (action 2: the special route of camera_try_warp_out).
  *  and while no countdown runs, call flight_combined_reactor_output, or camera_try_warp_out when the operand is 2.
  *  @note DOS VA 0x7e20e [asm]. */
 void tactics_do_retreat(int *action)
@@ -757,7 +757,7 @@ void tactics_do_pop(int tactics)
   return;
 }
 
-/** @brief Tactics action: reports an unknown or unimplemented DO command.*ERROR* Unknown or unimplemented DO comm"
+/** @brief Tactics action: reports an unknown or unimplemented DO command.
  *  @note DOS VA 0x7e7f0, 31 bytes. */
 void tactics_do_unknown(void)
 
@@ -1368,7 +1368,7 @@ void tactics_do_switch(int script)
   *(int *)(script + 0xc) = *(int *)(script + 4) + sw->offsets[choice];
 }
 
-/** @brief Tactics action: sets whether tactics run.*args"
+/** @brief Tactics action: sets whether tactics run.
  *  @note DOS VA 0x7f88c, 27 bytes. */
 void tactics_do_enable(undefined4 *args)
 

@@ -167,7 +167,7 @@ extern NewwinsWindow *g_away_scroll_down;    /**< DOS 0x20fd80 */
 extern unsigned char g_away_use_started;     /**< DOS 0x20fd84 [inf] USE was pressed on an object and not released yet */
 extern void *g_away_combadge_sound;          /**< DOS 0x20fd88 */
 extern void *g_away_tricorder_sound;         /**< DOS 0x20fd8c */
-extern void *g_away_sound_90;                /**< DOS 0x20fd90 never loaded [inf] */
+extern void *g_away_unused_sound;                /**< DOS 0x20fd90 never loaded [inf] */
 extern MrgFile *g_away_images;               /**< DOS 0x20fd94 */
 extern Sprite *g_away_person_sprite;         /**< DOS 0x20fd98 portrait of g_away_person */
 extern short g_away_drag_x;                  /**< DOS 0x20fd9c where USE was pressed, -1 for nowhere */

@@ -110,17 +110,17 @@ extern undefined1 g_cursor_slot_hot_x;  /**< DOS 0x20fdec */
 /** Per-slot cursor hot Y (0x10). [inf] (DOS 0x20fdee) */
 extern undefined1 g_cursor_slot_hot_y;  /**< DOS 0x20fdee */
 
-/** Hot X of the installed cursor. [inf] (DOS 0x20feb0) */
-extern undefined2 g_cursor_cur_hot_x;  /**< DOS 0x20feb0 */
+/** Width of the installed cursor. [inf] (DOS 0x20feb0) */
+extern undefined2 g_cursor_cur_width;  /**< DOS 0x20feb0 */
 
-/** Hot Y of the installed cursor. [inf] (DOS 0x20feb2) */
-extern undefined2 g_cursor_cur_hot_y;  /**< DOS 0x20feb2 */
+/** Height of the installed cursor. [inf] (DOS 0x20feb2) */
+extern undefined2 g_cursor_cur_height;  /**< DOS 0x20feb2 */
 
-/** Width of the installed cursor. [inf] (DOS 0x20feb4) */
-extern undefined2 g_cursor_cur_width;  /**< DOS 0x20feb4 */
+/** Hotspot x of the installed cursor. [inf] (DOS 0x20feb4) */
+extern undefined2 g_cursor_cur_hotspot_x;  /**< DOS 0x20feb4 */
 
-/** Height of the installed cursor. [inf] (DOS 0x20feb6) */
-extern undefined2 g_cursor_cur_height;  /**< DOS 0x20feb6 */
+/** Hotspot y of the installed cursor. [inf] (DOS 0x20feb6) */
+extern undefined2 g_cursor_cur_hotspot_y;  /**< DOS 0x20feb6 */
 
 /** Image pointer of the installed cursor. [inf] (DOS 0x20feb8) */
 extern undefined4 g_cursor_cur_image;  /**< DOS 0x20feb8 */
@@ -474,10 +474,10 @@ void awaycurs_load_cursors(void)
       words = (void *)((int)words + 0x800);
     }
     resmgr_free(file);
-    *(short *)&g_cursor_cur_hot_x = *(short *)&g_cursor_width;
-    *(short *)&g_cursor_cur_hot_y = *(short *)&g_cursor_height;
-    *(short *)&g_cursor_cur_width = *(short *)&g_cursor_hotspot_x;
-    *(short *)&g_cursor_cur_height = *(short *)&g_cursor_hotspot_y;
+    *(short *)&g_cursor_cur_width = *(short *)&g_cursor_width;
+    *(short *)&g_cursor_cur_height = *(short *)&g_cursor_height;
+    *(short *)&g_cursor_cur_hotspot_x = *(short *)&g_cursor_hotspot_x;
+    *(short *)&g_cursor_cur_hotspot_y = *(short *)&g_cursor_hotspot_y;
     g_cursor_cur_image = (undefined4)(g_cursor_shape);
   }
   return;
@@ -495,7 +495,7 @@ void awaycurs_free_cursors(void)
       mem_free(g_cursor_installed,"..\\objects\\awaycurs.cpp",0xb3);
       g_cursor_installed = 0;
     }
-    awaycurs_set_cursor(&g_cursor_cur_hot_x);
+    awaycurs_set_cursor(&g_cursor_cur_width);
   }
   return;
 }
@@ -526,7 +526,7 @@ void awaycurs_select_cursor(int kind,int highlighted)
     slot = kind;
     break;
   case -1:
-    awaycurs_set_cursor(&g_cursor_cur_hot_x);
+    awaycurs_set_cursor(&g_cursor_cur_width);
     return;
   }
   if (highlighted != 0) {
@@ -557,7 +557,7 @@ int awaycurs_cursor_stack(int push)
     g_window_item_busy = 0;
     awaycurs_save_cursor(&g_cursor_stack + g_cursor_depth++ * 0xc);
     if (g_cursor_cur_image != 0) {
-      awaycurs_set_cursor(&g_cursor_cur_hot_x);
+      awaycurs_set_cursor(&g_cursor_cur_width);
     }
   }
   else {
@@ -657,10 +657,10 @@ void awaycurs_install_cursor(int sprite,undefined4 locked_item)
   }
   else {
     if (g_cursor_cur_image == 0) {
-      awaycurs_save_cursor(&g_cursor_cur_hot_x);
+      awaycurs_save_cursor(&g_cursor_cur_width);
     }
     g_cursor_pending = 0;
-    awaycurs_set_cursor(&g_cursor_cur_hot_x);
+    awaycurs_set_cursor(&g_cursor_cur_width);
   }
 }
 

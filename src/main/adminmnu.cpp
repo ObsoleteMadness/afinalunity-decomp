@@ -37,7 +37,7 @@
 #include "resmgr.h"
 #include "sprite.h"
 
-/** Sound volume setting (read by sound_get_volume / shiploop_get_dat_102ac4). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
+/** Sound volume setting (read by sound_get_volume / shiploop_get_sound_volume). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
 extern undefined4 g_sound_volume;  /**< DOS 0x102ac4 */
 
 /** Flag byte inside the main window record (+0x15); energize ORs 0x40 into it. [inf] (DOS 0x18aa59) */
@@ -969,7 +969,7 @@ int adminmnu_run(int in_game)
   return result;
 }
 
-/** @brief (not yet identified)
+/** @brief Sets a window's or sprite's drawing layer (+0x10) and asks for the window list to be sorted again.
  *  @note Mac TrekGame.ppc: 0x193484.
  *  @note DOS VA 0x124b8, 33 bytes. */
 void adminmnu_set_layer(int window,undefined4 layer)

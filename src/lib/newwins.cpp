@@ -65,7 +65,7 @@ extern undefined4 g_screen_width;  /**< DOS 0x105340 */
 /** Framebuffer height in pixels. [asm] (DOS 0x105344) */
 extern undefined4 g_screen_height;  /**< DOS 0x105344 */
 
-/** Sound volume setting (read by sound_get_volume / shiploop_get_dat_102ac4). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
+/** Sound volume setting (read by sound_get_volume / shiploop_get_sound_volume). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
 extern undefined4 g_sound_volume;  /**< DOS 0x102ac4 */
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
@@ -117,17 +117,13 @@ extern undefined4 g_dialog_mouse;  /**< DOS 0x18aac0 */
 extern undefined1 g_popup_theme;  /**< DOS 0x102f34 */
 
 /** Selected index A, 0xffffffff = none. [inf] (DOS 0x18aacc) */
-extern undefined4 g_popup_sel_a;  /**< DOS 0x18aacc */
+extern undefined4 g_popup_unused_selection_1;  /**< DOS 0x18aacc */
 
 /** Selected index B, 0xffffffff = none. [inf] (DOS 0x18aad0) */
-extern undefined4 g_popup_sel_b;  /**< DOS 0x18aad0 */
+extern undefined4 g_popup_unused_selection_2;  /**< DOS 0x18aad0 */
 
 
-/** Word record of the first icon id (high word -1 = none). [inf] (DOS 0x102f16) */
-extern undefined4 g_window_icon_a;  /**< DOS 0x102f16 */
 
-/** Position of the window icon. [inf] (DOS 0x102f1a) */
-extern undefined2 g_window_icon_pos;  /**< DOS 0x102f1a */
 
 /** Non-zero while an item is being laid out. [inf] (DOS 0x20feac) */
 extern undefined4 g_window_item_busy;  /**< DOS 0x20feac */
@@ -136,13 +132,11 @@ extern undefined4 g_window_item_busy;  /**< DOS 0x20feac */
 extern undefined4 g_popup_scroll_bounds;  /**< DOS 0x102f6c */
 
 /** Bounds word B. [inf] (DOS 0x102f70) */
-extern undefined4 g_window_bounds_b;  /**< DOS 0x102f70 */
+extern undefined4 g_popup_scroll_bounds_end;  /**< DOS 0x102f70 */
 
 /** Bounds word C. [inf] (DOS 0x102f74) */
 extern undefined4 g_popup_button_bounds;  /**< DOS 0x102f74 */
 
-/** Word record of the second icon id (high word -1 = none). [inf] (DOS 0x102f12) */
-extern undefined4 g_window_icon_b;  /**< DOS 0x102f12 */
 
 
 /** sttng's dialog.mrg: the window border tiles, buttons and portrait frame. */
@@ -186,7 +180,7 @@ typedef int WinCallback(NewwinsWindow *window, WinHandler *handler, void *input)
 int newwins_dispatch(NewwinsWindow *window,WinEventType event,void *input,unsigned which);
 char *newwins_icon_file(int id);
 char **univrtns_cvt_string(char *text,short margin,short width);
-void *sound_load_sample(char *file,char loop,char unknown);
+void *sound_load_sample(char *file,char decode,char loop);
 void newwins_frame_build(FramedWindow *window,int *width,int *height,WindowBorderTheme *theme);
 int newwins_get_layer(NewwinsWindow *window);
 int crt_sprintf(...);
@@ -1702,8 +1696,8 @@ int *newwins_build_popup_menu(PopupMenuWindow *self, int left, int top, PopupMen
   handler.arg = 0;
   handler.callback = (void *)newwins_key_is_escape;
   newwins_add_item(box, &handler);
-  g_popup_sel_a = 0xffffffff;
-  g_popup_sel_b = 0xffffffff;
+  g_popup_unused_selection_1 = 0xffffffff;
+  g_popup_unused_selection_2 = 0xffffffff;
   awaycurs_cursor_stack(1);
   screen_restore_text_state();
   return (int *)self;
@@ -2124,8 +2118,8 @@ void newwins_scroll_set_area(undefined4 left,undefined4 top,undefined4 right,und
 {
   (*(undefined2 *)((char *)&g_popup_scroll_bounds + 0)) = (undefined2)left;
   (*(undefined2 *)((char *)&g_popup_scroll_bounds + 2)) = (undefined2)top;
-  (*(undefined2 *)((char *)&g_window_bounds_b + 0)) = (undefined2)right;
-  (*(undefined2 *)((char *)&g_window_bounds_b + 2)) = (undefined2)bottom;
+  (*(undefined2 *)((char *)&g_popup_scroll_bounds_end + 0)) = (undefined2)right;
+  (*(undefined2 *)((char *)&g_popup_scroll_bounds_end + 2)) = (undefined2)bottom;
   (*(undefined2 *)((char *)&g_popup_button_bounds + 0)) = (undefined2)buttons_x;
   (*(undefined2 *)((char *)&g_popup_button_bounds + 2)) = (undefined2)buttons_y;
   return;
@@ -2456,8 +2450,8 @@ int *newwins_create_scrolling_text(ScrollTextWindow *self, int left, int top, ch
   box->flags |= 0x1c;
   screen_restore_text_state();
   awaycurs_cursor_stack(1);
-  g_popup_sel_a = 0xffffffff;
-  g_popup_sel_b = 0xffffffff;
+  g_popup_unused_selection_1 = 0xffffffff;
+  g_popup_unused_selection_2 = 0xffffffff;
   return (int *)self;
 }
 

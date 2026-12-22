@@ -1856,7 +1856,7 @@ void gl_unit_damage_tick(int ship, char *unit)
   *(int *)(pools + 0x60) += *(int *)(unit + 0x64);
 }
 
-/** @brief (not yet identified)
+/** @brief Steps one engineering unit's power toward its setting.
  *  @note DOS VA 0x7382e, 718 bytes. */
 #define U(o) (*(int *)(unit + (o)))
 

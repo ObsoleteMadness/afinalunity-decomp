@@ -81,7 +81,7 @@ extern undefined4 g_sound_select;  /**< DOS 0x210930 */
 extern undefined4 g_sound_button;  /**< DOS 0x21092c */
 
 /** Cleared during space initialisation. [inf] (DOS 0x210e08) */
-extern undefined4 g_space_init_flag_a;  /**< DOS 0x210e08 */
+extern undefined4 g_space_view_scale;  /**< DOS 0x210e08 */
 
 /** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
 extern undefined4 g_space_init_mode;  /**< DOS 0x210e18 */
@@ -97,7 +97,7 @@ int crt_fread(...);
 int vec_distance(...);
 int viewport_set(...);
 int render_flags_set(...);
-int runtime_bcbdc(...);
+int lib3d_init(...);
 int lib3d_shutdown(...);
 int light_set_ambient(...);
 int light_add_dir(...);
@@ -670,7 +670,7 @@ char space_combat_close(void)
   mem_free(*(undefined4 *)((*(int **)((undefined4 *)&g_space_env))[0x21] + 0x10),"..\\space\\space.cpp",0x1ae);
   dbgmenu_tools_memory_sanity_check();
   key_disable_held();
-  units_control_audio(0,3,8,0,shiploop_get_dat_102ac4());
+  units_control_audio(0,3,8,0,shiploop_get_sound_volume());
   audio_shutdown_stub();
   if (!(g_mono_modal_flag)) {
     for (i = 0; (uint)i < *(uint *)g_combat_state; i++) {
@@ -749,7 +749,7 @@ bool space_combat_open(void)
     sttng_fatal_error(0,"Not a valid environment pointer!",config_error_exit_code());
   }
   camera_create();
-  if (runtime_bcbdc() != 0) {
+  if (lib3d_init() != 0) {
     mono_print("%s\n","Not enough memory! Program is aborted.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x24b);
     sttng_fatal_error(0,"Not enough memory! Program is aborted.",config_error_exit_code());
@@ -780,14 +780,14 @@ bool space_combat_open(void)
   *(undefined4 **)((*(int **)((undefined4 *)&g_space_env))[0x29] + 0x14) = sound_load_sample("klingon1.mac",0,0);
   *(undefined4 **)((*(int **)((undefined4 *)&g_space_env))[0x29] + 0x18) = sound_load_sample("computer.mac",0,0);
   g_space_flags = g_space_flags | 4;
-  g_space_init_flag_a = 0;
+  g_space_view_scale = 0;
   g_space_init_mode = 3;
   if (!spcutil_init_panels()) {
     mono_print("%s\n","LoadScreens failed");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x28d);
     sttng_fatal_error(0,"LoadScreens failed",config_error_exit_code());
   }
-  units_control_audio("ENTERPRI.RAC",0,8,1,shiploop_get_dat_102ac4());
+  units_control_audio("ENTERPRI.RAC",0,8,1,shiploop_get_sound_volume());
   geoload_create_combat();
   if (((g_viewscr_trigger_arg != -1) && (g_viewscr_trigger_arg != 0x50))) {
     g_ai_active = 1;
@@ -1074,12 +1074,12 @@ void space_load_block(undefined4 file)
 /** One of the six space-screen panels (records at g_space_env +0x18). */
 struct SpacePanel {
   char *window;            /**< its window: byte +0 visible, byte +0x930 hidden */
-  int unknown[3];
+  int reserved_04[3];
 };
 
 /** The part of the space environment these functions use. */
 struct SpaceEnvPanels {
-  char unknown0[0x18];
+  char reserved_00[0x18];
   SpacePanel panels[6];
 };
 

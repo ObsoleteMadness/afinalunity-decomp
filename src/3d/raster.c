@@ -16,7 +16,7 @@
 #include "lib3d.h"
 
 /** Rasterizer state flag, cleared by raster_reset_flag. [asm] (DOS 0x1888a8) */
-extern int g_raster_state_flag;  /**< DOS 0x1888a8 */
+extern int g_raster_unused_flag;  /**< DOS 0x1888a8 */
 
 typedef void (*SpanFn)(void);
 typedef int (*EdgeFn)(void);
@@ -687,7 +687,7 @@ void left_step_l(void)
 /** @brief Clears the rasterizer state flag at DOS 0x1888a8.  @note DOS VA 0xc8670 [asm], 9 bytes. */
 void raster_reset_flag(void)
 {
-    g_raster_state_flag = 0;
+    g_raster_unused_flag = 0;
 }
 
 /** @brief Flat: nothing to step.  @note DOS VA 0xbe9ec [asm]. */

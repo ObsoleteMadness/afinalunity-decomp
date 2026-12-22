@@ -56,9 +56,9 @@ void astromap_coord3b_init(Coord3 *self, int x, int y, int z)
 struct AstroPos {
   short a[6];       /**< +0x00: two Coord3 */
   long  extra;      /**< +0x0c */
-  short f10, f12;   /**< +0x10, +0x12 */
-  short pad14;
-  short f16, f18, f1a;
+  short unused_10, unused_12;   /**< +0x10, +0x12 */
+  short reserved_14;
+  short unused_16, unused_18, unused_1a;
 };
 
 void astromap_pos_clear(AstroPos *self);
@@ -73,11 +73,11 @@ AstroPos *astromap_pos_construct(AstroPos *self)
 /** @brief Copy of a position record.  [dec] 0x51f8c */
 AstroPos *astromap_pos_copy(AstroPos *self, AstroPos *src)
 {
-  self->f10 = src->f10;
-  self->f12 = src->f12;
-  self->f16 = src->f16;
-  self->f18 = src->f18;
-  self->f1a = src->f1a;
+  self->unused_10 = src->unused_10;
+  self->unused_12 = src->unused_12;
+  self->unused_16 = src->unused_16;
+  self->unused_18 = src->unused_18;
+  self->unused_1a = src->unused_1a;
   self->a[0] = src->a[0];
   self->a[1] = src->a[1];
   self->a[2] = src->a[2];
@@ -91,11 +91,11 @@ AstroPos *astromap_pos_copy(AstroPos *self, AstroPos *src)
 /** @brief Resets a position record: counters 0, positions 0xffff ("none").  [dec] 0x5204c */
 void astromap_pos_clear(AstroPos *self)
 {
-  self->f10 = 0;
-  self->f12 = 0;
-  self->f16 = 0;
-  self->f18 = 0;
-  self->f1a = 0;
+  self->unused_10 = 0;
+  self->unused_12 = 0;
+  self->unused_16 = 0;
+  self->unused_18 = 0;
+  self->unused_1a = 0;
   self->a[0] = (short)0xffff;
   self->a[1] = (short)0xffff;
   self->a[2] = (short)0xffff;
@@ -159,16 +159,16 @@ void astromap_pos_set(AstroPos *self, unsigned a, unsigned b, unsigned c, unsign
 struct Int3 { int a, b, c; };
 struct AstroDesc {
   char *name;      /**< +0x00 duplicated string */
-  Int3  t1;        /**< +0x04 */
-  Int3  t2;        /**< +0x10 */
-  int   f1c;       /**< +0x1c */
-  short f20;       /**< +0x20 */
-  char  f22, f23;  /**< +0x22, +0x23 */
-  char  f24;       /**< +0x24 */
-  char  pad25;
-  short f26, f28;  /**< +0x26, +0x28 */
-  short pad2a;
-  int   f2c;       /**< +0x2c */
+  Int3  from;        /**< +0x04 */
+  Int3  to;        /**< +0x10 */
+  int   unused_1c;       /**< +0x1c */
+  short sector;       /**< +0x20 */
+  char  kind, flag;  /**< +0x22, +0x23 */
+  char  unused_24;       /**< +0x24 */
+  char  reserved_25;
+  short system, planet;  /**< +0x26, +0x28 */
+  short reserved_2a;
+  int   type_value;       /**< +0x2c */
 };
 
 extern "C" char *astromap_strdup(...);   /* 0x27a08 */
@@ -177,16 +177,16 @@ AstroDesc *astromap_desc_init(AstroDesc *self, int name, int p3, int p4, int p5,
                               int p12, int p13, int p14, int p15, int p16)
 {
   if (name != 0) self->name = astromap_strdup(name); else self->name = 0;
-  self->t1 = *(Int3 *)&p3;
-  self->t2 = *(Int3 *)&p6;
-  self->f2c = p9;
-  self->f1c = p10;
-  self->f20 = (short)p11;
-  self->f22 = (char)p12;
-  self->f26 = (short)p13;
-  self->f28 = (short)p14;
-  self->f23 = (char)p15;
-  self->f24 = (char)p16;
+  self->from = *(Int3 *)&p3;
+  self->to = *(Int3 *)&p6;
+  self->type_value = p9;
+  self->unused_1c = p10;
+  self->sector = (short)p11;
+  self->kind = (char)p12;
+  self->system = (short)p13;
+  self->planet = (short)p14;
+  self->flag = (char)p15;
+  self->unused_24 = (char)p16;
   return self;
 }
 

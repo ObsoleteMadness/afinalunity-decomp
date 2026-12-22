@@ -38,15 +38,15 @@ extern int   g_travel_cursor;      /**< 0x2109bc */
 struct TravelEntry {
   char  *name;       /**< +0x00 first string (place name) */
   char  *text;       /**< +0x04 second string, may be null */
-  short  f8;         /**< +0x08 */
+  short  unused_08;         /**< +0x08 */
   short  kind;       /**< +0x0a 0x10 when a 0x30-byte state record follows the header */
   char  *shownText;  /**< +0x0c copy of `text` */
   char  *shownName;  /**< +0x10 copy of `name` */
-  int    f14;        /**< +0x14 */
+  int    unused_14;        /**< +0x14 */
   char  *state;      /**< +0x18 the state record, or the name */
-  short  f1c, f1e, f20;
-  short f22;
-  short  f24;
+  short  sector, system, planet;
+  short flags;
+  short  body;
 };
 
 /** @brief Adds an entry to the travel history.
@@ -101,19 +101,19 @@ void sensor_add_entry(char *name, char *text, int mode, int state, short *coords
     e->state = e->name;
     e->kind = 0;
   }
-  e->f8 = 0;
+  e->unused_08 = 0;
   e->shownText = e->text;
   e->shownName = e->name;
-  e->f14 = 0;
+  e->unused_14 = 0;
   if (coords != 0) {
-    e->f1c = coords[0];
-    e->f1e = coords[1];
-    e->f20 = coords[2];
-    e->f22 = (short)(signed char)flags;
-    if ((unsigned short)(e->f22 & 0xf0) == (unsigned short)0x40) {
-      e->f24 = coords[5];
+    e->sector = coords[0];
+    e->system = coords[1];
+    e->planet = coords[2];
+    e->flags = (short)(signed char)flags;
+    if ((unsigned short)(e->flags & 0xf0) == (unsigned short)0x40) {
+      e->body = coords[5];
     } else {
-      e->f24 = coords[4];
+      e->body = coords[4];
     }
   }
   g_travel_history = lists_push_front(g_travel_history, e);

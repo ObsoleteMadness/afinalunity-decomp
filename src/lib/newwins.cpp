@@ -25,6 +25,8 @@
 #define NOPROTO_newwins_1f09b
 #define NOPROTO_newwins_1f442
 #define NOPROTO_newwins_1fe10
+#define NOPROTO_resmgr_entry_ptr
+#define NOPROTO_sound_is_playing
 
 #include "platform.h"
 #include "types.h"
@@ -163,7 +165,9 @@ int newwins_compare_order(undefined4 *param_1,undefined4 *param_2);
 void newwins_1b6a1(int param_1,short *param_2);
 undefined4 newwins_1c7b5(int param_1,undefined4 param_2,int param_3);
 int newwins_1c889(int param_1,int param_2,undefined4 param_3);
-undefined4 newwins_1c917(undefined4 param_1,int param_2);
+undefined4 newwins_1c917(undefined4 param_1,int param_2,int param_3);
+void *resmgr_entry_ptr(int res, short idx);
+unsigned char sound_is_playing(int sample);
 
 undefined4 newwins_1d15b(undefined4 param_1,int param_2,int param_3);
 undefined4 newwins_1d339(undefined4 param_1,int param_2,undefined4 param_3);
@@ -247,25 +251,21 @@ void newwins_icon_map(void)
   return;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x1aa2e, 130 bytes. */
+/** @brief Frees the dialog resource manager and icon map table.
+ *  @note [asm] DOS VA 0x1aa2e, 130 bytes. */
 void newwins_1aa2e(void)
-
 {
-  Menu *self;
-  
+  int tmp;
+
   if (g_window_count != 0) {
-    if (g_window_count != 0) {
-      self = (Menu *)resmgr_free_entry_data(g_window_count,0);
-      util_free(self);
-    }
+    tmp = g_window_count;
+    (tmp != 0) ? util_free((Menu *)resmgr_free_entry_data(tmp, 0)) : 0;
     g_window_count = 0;
   }
   if (g_icon_map != 0) {
-    sprite_free(g_icon_map,"..\\lib\\newwins.cpp",0xc4);
+    sprite_free(g_icon_map, "..\\lib\\newwins.cpp", 0xc4);
     g_icon_map = 0;
   }
-  return;
 }
 
 /** @brief (not yet identified)
@@ -377,21 +377,13 @@ newwins_loop_ae3b:
   return local_38;
 }
 
+/** @brief Constructs a base window node, linking it into its parent and the managed window list.
+ *  @note [asm] DOS VA 0x1ae45, 332 bytes. */
 int * newwins_1ae45(int *param_1,int param_2,undefined4 param_3,undefined4 param_4,undefined4 param_5
                   ,undefined4 param_6,int param_7)
-
 {
-  int iVar1;
-  int local_14;
-  
   param_1[5] = 4;
-  if (param_2 != 0) {
-    local_14 = *(int *)(param_2 + 0x10) + -1;
-  }
-  else {
-    local_14 = -100;
-  }
-  adminmnu_124b8(param_1,local_14);
+  adminmnu_124b8(param_1, (param_2 != 0) ? (*(int *)(param_2 + 0x10) - 1) : -100);
   *(undefined2 *)(param_1 + 6) = (undefined2)param_3;
   *(undefined2 *)((char *)param_1 + 0x1a) = (undefined2)param_4;
   *(undefined2 *)(param_1 + 7) = (undefined2)param_5;
@@ -403,9 +395,7 @@ int * newwins_1ae45(int *param_1,int param_2,undefined4 param_3,undefined4 param
   if (param_7 != 0) {
     *(ushort *)(param_1 + 5) |= 0x110;
   }
-  iVar1 = DAT_0018a640;
-  DAT_0018a640 = DAT_0018a640 + 1;
-  *(int **)(&DAT_0018a644 + iVar1 * 4) = param_1;
+  *(int **)(&DAT_0018a644 + (DAT_0018a640++) * 4) = param_1;
   param_1[3] = 0;
   param_1[2] = 0;
   param_1[1] = 0;
@@ -427,15 +417,16 @@ int * newwins_1ae45(int *param_1,int param_2,undefined4 param_3,undefined4 param
   return param_1;
 }
 
+/** @brief Destroys a window, recursively deleting children, unlinking it, and restoring its backing store.
+ *  @note [asm] DOS VA 0x1af91, 405 bytes. */
 int * newwins_1af91(int *param_1,undefined4 param_2)
-
 {
-  Menu *self;
+  int child;
   undefined4 uVar1;
   int local_14;
-  
+
   if (param_1 != (int *)&g_main_window) {
-    for (local_14 = 0; local_14 < DAT_0018a640; local_14 = local_14 + 1) {
+    for (local_14 = 0; local_14 < (int)DAT_0018a640; ++local_14) {
       if (*(int **)(&DAT_0018a644 + local_14 * 4) == param_1) {
         *(int *)(&DAT_0018a644 + local_14 * 4) = (&DAT_0018a640)[DAT_0018a640];
         DAT_0018a640 = DAT_0018a640 + -1;
@@ -443,10 +434,8 @@ int * newwins_1af91(int *param_1,undefined4 param_2)
       }
     }
     while (param_1[3] != 0) {
-      if (param_1[3] != 0) {
-        self = (Menu *)newwins_1af91((int *)param_1[3],0);
-        util_free(self);
-      }
+      child = param_1[3];
+      (child != 0) ? util_free((Menu *)newwins_1af91((int *)child, 0)) : 0;
     }
     if (param_1[1] != 0) {
       *(int *)(param_1[1] + 8) = param_1[2];
@@ -721,27 +710,34 @@ void newwins_1b5dd(undefined4 *param_1,uint param_2,undefined4 param_3,code *par
   return;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x1b6a1, 230 bytes. */
+/** @brief Restores a window's saved background rectangle, updates screen bounds, and optionally frees the backing store.
+ *  @note [asm] DOS VA 0x1b6a1, 230 bytes. */
 void newwins_1b6a1(int param_1,short *param_2)
-
 {
   WindowRect rect;
-  rect.left = param_2[0];
-  rect.top = param_2[1];
-  rect.right = (short)(rect.left + param_2[2] - 1);
-  rect.bottom = (short)(rect.top + param_2[3] - 1);
-  if (param_2[1] < 0) {
+  short y1;
+  short x2;
+  short y2;
+  short x1;
+
+  x1 = param_2[0];
+  x2 = param_2[0] + param_2[2] - 1;
+  y1 = param_2[1];
+  y2 = param_2[1] + param_2[3] - 1;
+  if (y1 < 0) {
     sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
   }
+  rect.left = x1;
+  rect.top = y1;
+  rect.right = x2;
+  rect.bottom = y2;
   newwins_1b2e2(param_1, 4, (int *)&rect, 0);
   newwins_1b126(*(WindowBackingStore **)(param_1 + 0x34), &rect);
-  awayteam_update_span_bounds(rect.left, rect.top, rect.right, rect.bottom);
+  awayteam_update_span_bounds(x1, y1, x2, y2);
   if ((*(unsigned *)(param_1 + 0x14) & 0x20) != 0) {
     util_free(*(Menu **)(param_1 + 0x34));
     *(undefined4 *)(param_1 + 0x34) = 0;
   }
-  return;
 }
 
 /** The parent window position used when translating child rectangles. */
@@ -934,26 +930,21 @@ void newwins_refresh_and_paint(int *result)
   }
 }
 
-/** @brief (not yet identified)
- *  @note Mac TrekGame.ppc: 0x18ba74.
- *  @note DOS VA 0x1bdea, 99 bytes.
- *  @note Merged from the DOS and Mac builds (control flow 95% identical). Mac call -> DOS call: movie_189e58 -> util_free.
- */
+/** @brief Frees all managed windows' backing stores and marks them dirty for repaint.
+ *  @note [asm] Mac TrekGame.ppc: 0x18ba74; DOS VA 0x1bdea, 99 bytes. */
 void newwins_1bdea(undefined4 param_1)
-
 {
-  int local_18;
-  int local_14;
-  
-  for (local_18 = 0; local_18 < DAT_0018a640; local_18 = local_18 + 1) {
-    local_14 = *(int *)(&DAT_0018a644 + local_18 * 4);
-    if (*(int *)(local_14 + 0x34) != 0) {
-      util_free(*(Menu **)(local_14 + 0x34));
-      *(undefined4 *)(local_14 + 0x34) = 0;
-      *(byte *)(local_14 + 0x14) |= 0x14;
+  int idx;
+  int win;
+
+  for (idx = 0; idx < (int)DAT_0018a640; ++idx) {
+    win = *(int *)(&DAT_0018a644 + idx * 4);
+    if (*(int *)(win + 0x34) != 0) {
+      util_free(*(Menu **)(win + 0x34));
+      *(undefined4 *)(win + 0x34) = 0;
+      *(byte *)(win + 0x14) |= 0x14;
     }
   }
-  return;
 }
 
 #define DAT_0018aa8c (*(code **)&DAT_0018aa8c)
@@ -1271,28 +1262,20 @@ void newwins_remove_item(int param_1,int param_2)
   *(uint *)(param_1 + 0x2c) = mask;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x1c7b5, 212 bytes. */
+/** @brief Paints a button window using its disabled, pressed, or normal sprite.
+ *  @note [asm] DOS VA 0x1c7b5, 212 bytes. */
 undefined4 newwins_1c7b5(int param_1,undefined4 param_2,int param_3)
-
 {
-  int local_20;
-  int local_1c;
   int local_18;
   int local_14;
-  
+
   local_18 = param_1;
+  local_14 = 0;
   if ((*(unsigned *)(local_18 + 0x15) & 0x10) != 0) {
     local_14 = *(int *)(local_18 + 0x40);
   }
   else {
-    if (*(int *)(local_18 + 0x44) != 0) {
-      local_20 = *(int *)(local_18 + 0x3c);
-    }
-    else {
-      local_20 = *(int *)(local_18 + 0x38);
-    }
-    local_14 = local_20;
+    local_14 = (*(int *)(local_18 + 0x44) != 0) ? *(int *)(local_18 + 0x3c) : *(int *)(local_18 + 0x38);
   }
   if (local_14 != 0) {
     awayteam_36113(*(int *)(local_18 + 0x1e) >> 0x10,*(int *)(local_18 + 0x20) >> 0x10,local_14);
@@ -1305,29 +1288,34 @@ undefined4 newwins_1c7b5(int param_1,undefined4 param_2,int param_3)
   return 0xffffffff;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x1c889, 142 bytes. */
+/** @brief Handles a button press: draws pressed state, invokes callback, and resets if negative.
+ *  @note [asm] DOS VA 0x1c889, 142 bytes. */
 int newwins_1c889(int param_1,int param_2,undefined4 param_3)
-
 {
+  int self;
+  code *cb;
   int iVar1;
-  
-  *(undefined4 *)(param_1 + 0x44) = 1;
+
+  self = param_1;
+  *(undefined4 *)(self + 0x44) = 1;
   newwins_1c7b5(param_1,param_2,param_1);
   cpputils_14804(1);
-  iVar1 = (**(code **)(param_2 + 0xc))(param_1,param_2,param_3);
-  *(undefined4 *)(param_1 + 0x44) = 0;
+  cb = *(code **)(param_2 + 0xc);
+  iVar1 = (*cb)(param_1,param_2,param_3);
+  *(undefined4 *)(self + 0x44) = 0;
   if (iVar1 < 0) {
     newwins_1c7b5(param_1,param_2,0);
   }
   return iVar1;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x1c917, 66 bytes. */
-undefined4 newwins_1c917(undefined4 param_1,int param_2)
-
+/** @brief Pushes or pops the hover cursor when entering/leaving a button window.
+ *  @note [asm] DOS VA 0x1c917, 66 bytes. */
+undefined4 newwins_1c917(undefined4 param_1,int param_2,int param_3)
 {
+  int ev;
+
+  ev = param_3;
   if (*(int *)(param_2 + 0xc) == 0) {
     awaycurs_cursor_stack(1);
   }
@@ -1337,17 +1325,17 @@ undefined4 newwins_1c917(undefined4 param_1,int param_2)
   return 0xffffffff;
 }
 
-/** @brief (not yet identified)
- *  @note Mac TrekGame.ppc: 0x18c788.
- *  @note DOS VA 0x1c959, 260 bytes. */
+/** @brief Constructs a button window with normal/pressed/disabled sprites and click/hover handlers.
+ *  @note [asm] Mac TrekGame.ppc: 0x18c788; DOS VA 0x1c959, 260 bytes. */
 int * newwins_1c959(int *param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4,
                   undefined4 param_5,undefined4 param_6,int param_7,int param_8,int param_9,
                   undefined4 param_10)
-
 {
-  WinHandler handler = {0};
-  
+  WinHandler handler;
+  int **self_ref;
+
   param_1 = newwins_1ae45(param_1,param_2,param_3,param_4,param_5,param_6,0);
+  self_ref = &param_1;
   param_1[0xe] = param_7;
   param_1[0xf] = param_8;
   param_1[0x10] = param_9;
@@ -1367,6 +1355,7 @@ int * newwins_1c959(int *param_1,undefined4 param_2,undefined4 param_3,undefined
   newwins_add_item(param_1, &handler);
   handler.event = 7;
   handler.arg = 1;
+  handler.callback = (void *)newwins_1c917;
   newwins_add_item(param_1, &handler);
   return param_1;
 }
@@ -1397,73 +1386,67 @@ void newwins_1ca5d(int param_1,undefined4 *param_2,undefined4 *param_3,undefined
   return;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x1cad6, 77 bytes. */
+/** @brief Destroys a button window after restoring the cursor stack to its saved depth.
+ *  @note [asm] DOS VA 0x1cad6, 77 bytes. */
 int * newwins_1cad6(int param_1,undefined4 param_2)
-
 {
-  
-  while( true ) {
-    if (awaycurs_cursor_stack(0xffffffff) <= *(int *)(param_1 + 0x48)) break;
+  while (awaycurs_cursor_stack(0xffffffff) > *(int *)(param_1 + 0x48)) {
     awaycurs_cursor_stack(0);
   }
-  return newwins_1af91(param_1,1);
+  param_1 = (int)newwins_1af91(param_1, 1);
+  return (int *)param_1;
 }
 
-/** @brief (not yet identified)
- *  @note Mac TrekGame.ppc: 0x18c984.
- *  @note DOS VA 0x1cb23, 97 bytes. */
+/** @brief Looks up the sprite filename for a portrait/icon ID in the loaded icon map.
+ *  @note [asm] Mac TrekGame.ppc: 0x18c984; DOS VA 0x1cb23, 97 bytes. */
 char * newwins_1cb23(int param_1)
-
 {
-  int local_14;
-  
-  local_14 = 0;
-  while( true ) {
-    if (g_icon_map_loaded <= local_14) {
-      return "deficon.spr";
+  int idx;
+
+  for (idx = 0; idx < (int)g_icon_map_loaded; ++idx) {
+    if (*(int *)((int)g_icon_map + idx * 8) == param_1) {
+      return *(char **)((int)g_icon_map + idx * 8 + 4);
     }
-    if (*(int *)(local_14 * 8 + g_icon_map) == param_1) break;
-    local_14 = local_14 + 1;
   }
-  return *(char **)(local_14 * 8 + g_icon_map + 4);
+  return "deficon.spr";
 }
 
-int * newwins_1cb84(undefined4 param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4,
+/** @brief Constructs a themed modal dialog window with default font metrics and saves the game clock.
+ *  @note [asm] DOS VA 0x1cb84, 276 bytes. */
+int * newwins_1cb84(int *param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4,
                   int param_5)
-
 {
-  int *piVar1;
-  int iVar2;
-  
-  piVar1 = newwins_1ae45(param_1,param_2,param_3,param_4,param_3,param_4,1);
-  piVar1[0x16] = 2;
-  piVar1[0x17] = 8;
-  piVar1[0x18] = 0x10;
-  piVar1[0x19] = 0;
-  piVar1[0x1a] = 0;
-  piVar1[0x1b] = 0;
-  piVar1[0x1c] = 0;
-  piVar1[0x10] = -1;
-  piVar1[0x11] = -1;
-  iVar2 = piVar1[0x18] >> 0x1f;
-  piVar1[0x1d] = (int)((piVar1[0x18] + iVar2 * -4) - (uint)(iVar2 << 1 < 0)) >> 2;
-  *(short *)(piVar1 + 0x1e) = (short)param_3;
-  *(short *)((char *)piVar1 + 0x7a) = (short)param_4;
-  *(short *)(piVar1 + 0x1f) = (short)param_3;
-  *(short *)((char *)piVar1 + 0x7e) = (short)param_4;
-  piVar1[0x14] = param_5;
-  adminmnu_124b8(piVar1,0xfffff830);
-  *(byte *)((char *)piVar1 + 0x15) |= 0x28;
-  piVar1[0x20] = g_game_clock;
-  return piVar1;
+  int **self_ref;
+
+  param_1 = newwins_1ae45(param_1,param_2,param_3,param_4,param_3,param_4,1);
+  self_ref = &param_1;
+  param_1[0x16] = 2;
+  param_1[0x17] = 8;
+  param_1[0x18] = 0x10;
+  param_1[0x19] = 0;
+  param_1[0x1a] = 0;
+  param_1[0x1b] = 0;
+  param_1[0x1c] = 0;
+  param_1[0x10] = -1;
+  param_1[0x11] = -1;
+  param_1[0x1d] = param_1[0x18] / 4;
+  *(short *)(param_1 + 0x1e) = (short)param_3;
+  *(short *)((char *)param_1 + 0x7a) = (short)param_4;
+  *(short *)(param_1 + 0x1f) = (short)param_3;
+  *(short *)((char *)param_1 + 0x7e) = (short)param_4;
+  param_1[0x14] = param_5;
+  adminmnu_124b8(param_1,0xfffff830);
+  *(byte *)((char *)param_1 + 0x15) |= 0x28;
+  param_1[0x20] = g_game_clock;
+  return param_1;
 }
 
+/** @brief Destroys a modal dialog frame, restoring the game clock and advancing paused sprites.
+ *  @note [asm] DOS VA 0x1cc98, 133 bytes. */
 int * newwins_1cc98(int param_1,undefined4 param_2)
-
 {
   int iVar1;
-  
+
   *(byte *)(param_1 + 0x15) &= 0xdf;
   newwins_1b2e2(param_1,4,param_1 + 0x20,1);
   iVar1 = g_game_clock - *(int *)(param_1 + 0x80);
@@ -1471,7 +1454,8 @@ int * newwins_1cc98(int param_1,undefined4 param_2)
   do {
   } while (key_read() != 0);
   sprite_2754c(&g_sprite_list,iVar1);
-  return newwins_1af91(param_1,1);
+  param_1 = (int)newwins_1af91(param_1,1);
+  return (int *)param_1;
 }
 
 /** Sprite index and size from one tile in a window's border theme. */
@@ -1547,8 +1531,8 @@ undefined4 newwins_draw_themed_frame(BorderedWindow *window)
                    resmgr_entry_ptr(g_window_count, (short)theme->right.sprite));
   }
 
-  awayteam_329bc(BORDER_COORD(window, left) + (int)theme->upper_left.width / 2,
-                 (int)theme->upper_left.height / 2 + BORDER_COORD(window, top),
+  awayteam_329bc(BORDER_SIZE(theme->upper_left.width) / 2 + BORDER_COORD(window, left),
+                 BORDER_SIZE(theme->upper_left.height) / 2 + BORDER_COORD(window, top),
                  resmgr_entry_ptr(g_window_count, (short)theme->upper_left.sprite));
   awayteam_329bc(BORDER_COORD(window, right) - BORDER_SIZE(theme->upper_right.width) / 2 + 1,
                  BORDER_SIZE(theme->upper_right.height) / 2 + BORDER_COORD(window, top),
@@ -1568,35 +1552,30 @@ undefined4 newwins_draw_themed_frame(BorderedWindow *window)
 #undef BORDER_COORD
 #undef BORDER_SIZE
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x1d15b, 478 bytes. */
+/** @brief Updates the XOR drag outline while dragging a themed window across the screen.
+ *  @note [asm] DOS VA 0x1d15b, 478 bytes. */
 undefined4 newwins_1d15b(undefined4 param_1,int param_2,int param_3)
-
 {
-  int local_24;
   int local_20;
-  int local_1c;
+  int ev;
   int local_18;
   int local_14;
-  
+
   local_20 = *(int *)(param_2 + 0xc);
-  local_18 = *(int *)(param_3 + 0xc) - *(int *)(local_20 + 0x40);
-  local_14 = *(int *)(param_3 + 0x10) - *(int *)(local_20 + 0x44);
-  if ((*(int *)(local_20 + 0x7a) >> 0x10) + local_18 + (*(int *)(local_20 + 0x22) >> 0x10) >= g_screen_width) {
-    local_18 = ((g_screen_width - (*(int *)(local_20 + 0x22) >> 0x10)) - (*(int *)(local_20 + 0x7a) >> 0x10) ) + -1;
+  ev = param_3;
+  local_18 = *(int *)(ev + 0xc) - *(int *)(local_20 + 0x40);
+  local_14 = *(int *)(ev + 0x10) - *(int *)(local_20 + 0x44);
+  if ((*(int *)(local_20 + 0x22) >> 0x10) + local_18 + (*(int *)(local_20 + 0x7a) >> 0x10) >= (int)g_screen_width) {
+    local_18 = (((int)g_screen_width - (*(int *)(local_20 + 0x22) >> 0x10)) - (*(int *)(local_20 + 0x7a) >> 0x10)) - 1;
   }
-  else {
-    if ((*(int *)(local_20 + 0x76) >> 0x10) + local_18 + (*(int *)(local_20 + 0x1e) >> 0x10) < 0) {
-      local_18 = -((*(int *)(local_20 + 0x76) >> 0x10) + (*(int *)(local_20 + 0x1e) >> 0x10));
-    }
+  else if ((*(int *)(local_20 + 0x1e) >> 0x10) + local_18 + (*(int *)(local_20 + 0x76) >> 0x10) < 0) {
+    local_18 = -((*(int *)(local_20 + 0x1e) >> 0x10) + (*(int *)(local_20 + 0x76) >> 0x10));
   }
-  if ((*(int *)(local_20 + 0x7c) >> 0x10) + local_14 + (*(int *)(local_20 + 0x24) >> 0x10) >= g_screen_height) {
-    local_14 = ((g_screen_height - (*(int *)(local_20 + 0x24) >> 0x10)) - (*(int *)(local_20 + 0x7c) >> 0x10) ) + -1;
+  if ((*(int *)(local_20 + 0x24) >> 0x10) + local_14 + (*(int *)(local_20 + 0x7c) >> 0x10) >= (int)g_screen_height) {
+    local_14 = (((int)g_screen_height - (*(int *)(local_20 + 0x24) >> 0x10)) - (*(int *)(local_20 + 0x7c) >> 0x10)) - 1;
   }
-  else {
-    if ((*(int *)(local_20 + 0x78) >> 0x10) + local_14 + (*(int *)(local_20 + 0x20) >> 0x10) < 0) {
-      local_14 = -((*(int *)(local_20 + 0x78) >> 0x10) + (*(int *)(local_20 + 0x20) >> 0x10));
-    }
+  else if ((*(int *)(local_20 + 0x20) >> 0x10) + local_14 + (*(int *)(local_20 + 0x78) >> 0x10) < 0) {
+    local_14 = -((*(int *)(local_20 + 0x20) >> 0x10) + (*(int *)(local_20 + 0x78) >> 0x10));
   }
   awayteam_34050((*(int *)(local_20 + 0x1e) >> 0x10) + *(int *)(local_20 + 0x48), (*(int *)(local_20 + 0x20) >> 0x10) + *(int *)(local_20 + 0x4c), (*(int *)(local_20 + 0x22) >> 0x10) + *(int *)(local_20 + 0x48), (*(int *)(local_20 + 0x24) >> 0x10) + *(int *)(local_20 + 0x4c));
   *(int *)(local_20 + 0x48) = local_18;
@@ -1605,15 +1584,14 @@ undefined4 newwins_1d15b(undefined4 param_1,int param_2,int param_3)
   return 0xfffffffe;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x1d339, 328 bytes. */
+/** @brief Completes dragging a themed window, moving its coordinates and marking children dirty.
+ *  @note [asm] DOS VA 0x1d339, 328 bytes. */
 undefined4 newwins_1d339(undefined4 param_1,int param_2,undefined4 param_3)
-
 {
   int iVar1;
   undefined4 uVar2;
   int local_14;
-  
+
   iVar1 = *(int *)(param_2 + 0xc);
   newwins_remove_item(&g_main_window,*(undefined4 *)(iVar1 + 0x38));
   newwins_remove_item(&g_main_window,*(undefined4 *)(iVar1 + 0x3c));
@@ -1622,8 +1600,10 @@ undefined4 newwins_1d339(undefined4 param_1,int param_2,undefined4 param_3)
   *(byte *)(iVar1 + 0x15) &= 0xdf;
   newwins_1b2e2(iVar1,4,iVar1 + 0x20,1);
   *(undefined4 *)(iVar1 + 0x14) = uVar2;
-  for (local_14 = newwins_20d98(iVar1); local_14 != 0; local_14 = newwins_20db8(local_14)) {
+  local_14 = newwins_20d98(iVar1);
+  while (local_14 != 0) {
     *(byte *)(local_14 + 0x14) |= 0x1c;
+    local_14 = newwins_20db8(local_14);
   }
   awayteam_34050((*(int *)(iVar1 + 0x1e) >> 0x10) + *(int *)(iVar1 + 0x48), (*(int *)(iVar1 + 0x20) >> 0x10) + *(int *)(iVar1 + 0x4c), (*(int *)(iVar1 + 0x22) >> 0x10) + *(int *)(iVar1 + 0x48), (*(int *)(iVar1 + 0x24) >> 0x10) + *(int *)(iVar1 + 0x4c));
   *(short *)(iVar1 + 0x18) = *(short *)(iVar1 + 0x18) + *(short *)(iVar1 + 0x48);
@@ -1635,22 +1615,21 @@ undefined4 newwins_1d339(undefined4 param_1,int param_2,undefined4 param_3)
   return 0xfffffffe;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x1d481, 244 bytes. */
+/** @brief Begins dragging a themed window when the user clicks its border.
+ *  @note [asm] DOS VA 0x1d481, 244 bytes. */
 undefined4 newwins_1d481(undefined4 param_1,int param_2,int param_3)
-
 {
   undefined1 local_2c [12];
   int local_20;
   code *local_1c;
   int local_18;
   int local_14;
-  
+
   local_18 = param_3;
-  local_20 = *(int *)(param_2 + 0xc);
+  local_14 = *(int *)(param_2 + 0xc);
   local_2c[0] = 1;
+  local_20 = local_14;
   local_1c = (code *)(newwins_1d15b);
-  local_14 = local_20;
   *(undefined4 *)(local_14 + 0x38) = newwins_add_item(&g_main_window,local_2c);
   local_2c[0] = 4;
   local_20 = local_14;
@@ -1666,12 +1645,14 @@ undefined4 newwins_1d481(undefined4 param_1,int param_2,int param_3)
   return 0xfffffffe;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x1d575, 86 bytes. */
+/** @brief Handles a popup/dialog item click, waiting for button release if pressed.
+ *  @note [asm] DOS VA 0x1d575, 86 bytes. */
 undefined4 newwins_1d575(undefined4 param_1,int param_2,int param_3)
-
 {
-  if (*(int *)(param_3 + 0x1c) != 0) {
+  int ev;
+
+  ev = param_3;
+  if (*(int *)(ev + 0x1c) != 0) {
     while (g_dialog_done == 0) {
       mouse_poll(&g_dialog_mouse);
       sounds_sound_confused();
@@ -1695,11 +1676,11 @@ void newwins_1d5cb(int param_1,int *param_2,int *param_3,int param_4)
   int *local_44;
   
   local_48 = param_1;
-  *param_2 = (((*(int *)(param_4 + 10) >> 0x18) + -1 +
-              *(int *)(param_1 + 0x70) + *param_2 + *(int *)(param_1 + 0x6c)) /
-             (*(int *)(param_4 + 10) >> 0x18)) * (*(int *)(param_4 + 10) >> 0x18);
+  *param_2 = ((*param_2 + *(int *)(param_1 + 0x6c) + *(int *)(param_1 + 0x70) +
+               ((*(int *)(param_4 + 10) >> 0x18) - 1)) /
+              (*(int *)(param_4 + 10) >> 0x18)) * (*(int *)(param_4 + 10) >> 0x18);
   *param_3 = ((*param_3 + *(int *)(param_1 + 100) + *(int *)(param_1 + 0x68) +
-              (*(int *)(param_4 + 0x11) >> 0x18) + -1) / (*(int *)(param_4 + 0x11) >> 0x18)) * (*(int *)(param_4 + 0x11) >> 0x18);
+               ((*(int *)(param_4 + 0x11) >> 0x18) - 1)) / (*(int *)(param_4 + 0x11) >> 0x18)) * (*(int *)(param_4 + 0x11) >> 0x18);
   local_5c[0] = 8;
   local_50 = 0;
   local_4c = (code *)(newwins_draw_themed_frame);
@@ -1743,23 +1724,24 @@ undefined4 newwins_1d91a(int param_1,char *param_2)
     local_14 = 0;
   }
   awayteam_select_font(*(int *)(iVar1 + 0x58) + local_14);
-  awayteam_33e06((*(int *)(param_1 + 0x1e) >> 0x10) + (*(int *)(iVar1 + 0x5c) - (*(int *)(iVar1 + 0x5c) >> 0x1f) >> 1), *(int *)(param_1 + 0x20) >> 0x10,*(Menu **)(param_2 + 0xc));
+  awayteam_33e06(*(int *)(iVar1 + 0x5c) / 2 + (*(int *)(param_1 + 0x1e) >> 0x10), *(int *)(param_1 + 0x20) >> 0x10,*(Menu **)(param_2 + 0xc));
   awayteam_update_span_bounds (*(int *)(param_1 + 0x1e) >> 0x10,*(int *)(param_1 + 0x20) >> 0x10, *(int *)(param_1 + 0x22) >> 0x10,*(int *)(param_1 + 0x24) >> 0x10);
   awayteam_restore_draw_state();
   return 0xffffffff;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x1d9f6, 66 bytes. */
+/** @brief Returns -3 (cancel) on Escape or outside click, -2 on other keys.
+ *  @note [asm] DOS VA 0x1d9f6, 66 bytes. */
 undefined4 newwins_key_is_escape(undefined4 param_1,char *param_2,int *param_3)
-
 {
-  int ret;
   int *sel;
 
   sel = param_3;
-  if (*param_2 == 5 && *sel != 0x1b) {
-    return -2;
+  if (*param_2 == (char)5) {
+    int key = *sel;
+    if (key != 0x1b) {
+      return -2;
+    }
   }
   return -3;
 }
@@ -1925,22 +1907,18 @@ int *newwins_build_popup_menu(PopupMenu *menu, int left, int top, PopupMenuRow *
   return (int *)menu;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x1dece, 124 bytes. */
+/** @brief Destroys a popup menu window, deleting its backdrop and row array.
+ *  @note [asm] DOS VA 0x1dece, 124 bytes. */
 int * newwins_1dece(int param_1,undefined4 param_2)
-
 {
-  Menu *self;
-  int *piVar1;
-  
+  int backdrop;
+
   awaycurs_cursor_stack(0);
-  if (*(int *)(param_1 + 0x8c) != 0) {
-    self = (Menu *)newwins_1af91(*(int *)(param_1 + 0x8c),0);
-    util_free(self);
-  }
+  backdrop = *(int *)(param_1 + 0x8c);
+  (backdrop != 0) ? util_free((Menu *)newwins_1af91(backdrop, 0)) : 0;
   util_free(*(Menu **)(param_1 + 0x88));
-  piVar1 = newwins_1cc98(param_1,1);
-  return piVar1;
+  param_1 = (int)newwins_1cc98(param_1, 1);
+  return (int *)param_1;
 }
 
 /** @brief (not yet identified)
@@ -1965,47 +1943,44 @@ void newwins_1df75(undefined4 param_1,undefined4 param_2)
   return;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x1df96, 218 bytes. */
+/** @brief Paints wrapped dialog text lines into a child text window.
+ *  @note [asm] DOS VA 0x1df96, 218 bytes. */
 undefined4 newwins_1df96(int param_1,int param_2)
-
 {
-  int local_24;
   int local_20;
   int *local_1c;
   int local_18;
   int local_14;
-  
+
   local_20 = newwins_20dd8(param_1);
   local_1c = *(int **)(param_2 + 0xc);
   awayteam_save_draw_state();
   awayteam_select_font(*(undefined4 *)(local_20 + 0x58));
   local_18 = *(int *)(local_20 + 100) + (*(int *)(param_1 + 0x20) >> 0x10);
-  local_14 = *(int *)(param_1 + 0x1e);
-  local_24 = *(int *)(local_20 + 0x6c);
-  for (; *local_1c != 0; local_1c = local_1c + 1) {
-    awayteam_33e06(local_24 + (local_14 >> 0x10),local_18,(Menu *)*local_1c);
-    local_18 = local_18 + *(int *)(local_20 + 0x60) + *(int *)(local_20 + 0x74);
+  local_14 = *(int *)(local_20 + 0x6c) + (*(int *)(param_1 + 0x1e) >> 0x10);
+  while (*local_1c != 0) {
+    awayteam_33e06(local_14, local_18, (Menu *)*local_1c);
+    local_18 += *(int *)(local_20 + 0x60) + *(int *)(local_20 + 0x74);
+    local_1c++;
   }
   awayteam_update_span_bounds (*(int *)(param_1 + 0x1e) >> 0x10,*(int *)(param_1 + 0x20) >> 0x10, *(int *)(param_1 + 0x22) >> 0x10,*(int *)(param_1 + 0x24) >> 0x10);
   awayteam_restore_draw_state();
   return 0xffffffff;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x1e070, 134 bytes. */
+/** @brief Paints a dialog portrait frame and positions the animated portrait sprite inside it.
+ *  @note [asm] DOS VA 0x1e070, 134 bytes. */
 undefined4 newwins_1e070(int param_1,int param_2)
-
 {
   undefined4 uVar1;
   int iVar2;
   int iVar3;
-  
+
   uVar1 = *(undefined4 *)(param_2 + 0xc);
-  iVar2 = *(int *)(param_1 + 0x20) >> 0x10;
-  iVar3 = *(int *)(param_1 + 0x1e) >> 0x10;
-  awayteam_329bc(iVar3 + 0x1d,iVar2 + 0x1d,resmgr_entry_ptr(g_window_count,8));
-  sprite_2421e(uVar1,iVar3 + 0x1e,iVar2 + 0x36,0);
+  iVar2 = (*(int *)(param_1 + 0x20) >> 0x10) + 0x3a;
+  iVar3 = (*(int *)(param_1 + 0x1e) >> 0x10) + 0x1d;
+  awayteam_329bc(iVar3, iVar2 - 0x1d, resmgr_entry_ptr(g_window_count, 8));
+  sprite_2421e(uVar1, iVar3 + 1, iVar2 - 4, 0);
   return 0xffffffff;
 }
 
@@ -2068,8 +2043,8 @@ undefined4 newwins_dialog_event(undefined4 param_1,char *param_2,int *param_3)
   }
   else {
     {
-      int *ev = param_3;
       int iVar1;
+      int *ev = param_3;
       if (*ev == 8) {
         iVar1 = newwins_20dd8(param_1);
         if (*(int *)(iVar1 + 0x144) == 0) {
@@ -2082,30 +2057,23 @@ undefined4 newwins_dialog_event(undefined4 param_1,char *param_2,int *param_3)
   return 0;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x1e310, 192 bytes. */
+/** @brief Idle poll for a spoken dialog box: closes or stops speech once audio/timer finishes.
+ *  @note [asm] DOS VA 0x1e310, 192 bytes. */
 undefined4 newwins_1e310(int param_1)
-
 {
-  int local_28;
-  uint local_24;
-  int local_20;
   int local_1c;
-  int local_18;
+  int done;
   undefined4 local_14;
-  
+
   local_1c = param_1;
   if (*(int *)(local_1c + 0x144) != 0) {
-    local_24 = sound_is_playing(*(undefined4 *)(local_1c + 0x144));
+    done = !sound_is_playing(*(undefined4 *)(local_1c + 0x144));
   }
   else {
-    local_24 = g_game_clock <= *(int *)(local_1c + 0x88);
+    done = ((int)g_game_clock > *(int *)(local_1c + 0x88));
   }
-  if (local_24) {
-    local_14 = 0xffffffff;
-  }
-  else {
-    if (!!(g_admin_option_toggle)) {
+  if (done) {
+    if (g_admin_option_toggle) {
       local_14 = 0xffffffff;
     }
     else {
@@ -2113,6 +2081,9 @@ undefined4 newwins_1e310(int param_1)
     }
     newwins_1e0f6(local_1c);
     DAT_0018aa8c = 0;
+  }
+  else {
+    local_14 = 0xffffffff;
   }
   return local_14;
 }
@@ -2301,18 +2272,16 @@ int * newwins_1e3d0(int *param_1,int param_2,int param_3,char *param_4,int param
   return param_1;
 }
 
+/** @brief Destroys a spoken portrait dialog window, freeing its voice, backdrop, text, and portrait sprite.
+ *  @note [asm] DOS VA 0x1ebda, 494 bytes. */
 int * newwins_1ebda(int param_1,undefined4 param_2)
-
 {
-  Menu *self;
-  int local_20;
-  int local_1c;
   int local_18;
-  int local_14;
-  
+  int backdrop;
+
   local_18 = 0;
   DAT_0018aa8c = 0;
-  if ((((!!(g_admin_option_toggle)) || ((*(undefined4 *)((char *)&g_window_item_count + 2)) >> 0x10 == -1)) || (*(int *)(param_1 + 0x144) == 0) ) || (g_window_item_busy == 0)) {
+  if ((((!!(g_admin_option_toggle)) || ((*(int *)((char *)&g_window_item_count + 2)) >> 0x10 == -1)) || (*(int *)(param_1 + 0x144) == 0) ) || (g_window_item_busy == 0)) {
     awaycurs_cursor_stack(0);
   }
   if ((g_window_pos_y != 0) && (!(g_admin_option_toggle))) {
@@ -2322,10 +2291,8 @@ int * newwins_1ebda(int param_1,undefined4 param_2)
   if (*(int *)(param_1 + 0x148) != 0) {
     univrtns_5f262(*(Doab **)(param_1 + 0x148));
   }
-  if (*(int *)(param_1 + 0x14c) != 0) {
-    self = (Menu *)newwins_1af91(*(int *)(param_1 + 0x14c),0);
-    util_free(self);
-  }
+  backdrop = *(int *)(param_1 + 0x14c);
+  (backdrop != 0) ? util_free((Menu *)newwins_1af91(backdrop, 0)) : 0;
   if (!(g_admin_option_toggle)) {
     cpputils_fill_rect(*(int *)(param_1 + 0xaa) >> 0x10,*(int *)(param_1 + 0xac) >> 0x10, *(int *)(param_1 + 0xae) >> 0x10,*(int *)(param_1 + 0xb0) >> 0x10,0x80);
     awayteam_update_span_bounds (*(int *)(param_1 + 0xaa) >> 0x10,*(int *)(param_1 + 0xac) >> 0x10, *(int *)(param_1 + 0xae) >> 0x10,*(int *)(param_1 + 0xb0) >> 0x10);
@@ -2336,7 +2303,9 @@ int * newwins_1ebda(int param_1,undefined4 param_2)
     (*(undefined2 *)((char *)&g_window_icon_a + 2)) = *(undefined2 *)(param_1 + 0x20);
     g_window_icon_pos = *(undefined2 *)(param_1 + 0x22);
   }
-  return newwins_1cc98(sprite_destroy(param_1 + 0x8c,0) + -0x23,1);
+  param_1 = (int)sprite_destroy(param_1 + 0x8c, 0) - 0x8c;
+  param_1 = (int)newwins_1cc98(param_1, 1);
+  return (int *)param_1;
 }
 
 /** @brief (not yet identified)
@@ -2374,25 +2343,24 @@ void newwins_1ee3e(undefined4 param_1,undefined4 param_2,undefined4 param_3,unde
   return;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x1ee85, 241 bytes. */
+/** @brief Scrolls a scrolling text window up by one line (crossing paragraph boundaries).
+ *  @note [asm] DOS VA 0x1ee85, 241 bytes. */
 undefined4 newwins_1ee85(undefined4 param_1)
-
 {
-  int iVar1;
+  int line;
+  int row;
   int iVar2;
-  
+
   iVar2 = newwins_20dd8(param_1);
-  iVar1 = *(int *)(iVar2 + 0x90);
-  *(int *)(iVar2 + 0x90) = *(int *)(iVar2 + 0x90) + -1;
-  if (iVar1 == 0) {
+  if ((*(int *)(iVar2 + 0x90))-- == 0) {
     if (*(int *)(iVar2 + 0x8c) != 0) {
       *(int *)(iVar2 + 0x8c) = *(int *)(iVar2 + 0x8c) + -1;
-      iVar1 = *(int *)(*(int *)(iVar2 + 0x88) + *(int *)(iVar2 + 0x8c) * 4);
+      row = *(int *)(*(int *)(iVar2 + 0x88) + *(int *)(iVar2 + 0x8c) * 4);
       *(undefined4 *)(iVar2 + 0x90) = 0xffffffff;
       do {
         *(int *)(iVar2 + 0x90) = *(int *)(iVar2 + 0x90) + 1;
-      } while (*(int *)(*(int *)(iVar2 + 0x90) * 4 + iVar1) != 0);
+        line = *(int *)(*(int *)(iVar2 + 0x90) * 4 + row);
+      } while (line != 0);
       *(int *)(iVar2 + 0x90) = *(int *)(iVar2 + 0x90) + -1;
     }
     else {
@@ -2405,15 +2373,18 @@ undefined4 newwins_1ee85(undefined4 param_1)
   return 0xfffffffc;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x1ef76, 211 bytes. */
+/** @brief Scrolls a scrolling text window down by one line (crossing paragraph boundaries).
+ *  @note [asm] DOS VA 0x1ef76, 211 bytes. */
 undefined4 newwins_1ef76(undefined4 param_1)
-
 {
+  int next_line;
+  int row;
   int iVar1;
-  
+
   iVar1 = newwins_20dd8(param_1);
-  if (*(int *)(*(int *)(iVar1 + 0x90) * 4 + *(int *)(*(int *)(iVar1 + 0x88) + *(int *)(iVar1 + 0x8c) * 4) + 4) == 0) {
+  row = *(int *)(*(int *)(iVar1 + 0x88) + *(int *)(iVar1 + 0x8c) * 4);
+  next_line = *(int *)(*(int *)(iVar1 + 0x90) * 4 + row + 4);
+  if (next_line == 0) {
     if (*(int *)(*(int *)(iVar1 + 0x88) + *(int *)(iVar1 + 0x8c) * 4 + 4) != 0) {
       *(int *)(iVar1 + 0x8c) = *(int *)(iVar1 + 0x8c) + 1;
       *(undefined4 *)(iVar1 + 0x90) = 0;
@@ -2557,12 +2528,14 @@ undefined4 newwins_1f09b(int param_1,undefined4 param_2,undefined4 *param_3)
   } while( true );
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x1f442, 48 bytes. */
+/** @brief Replays the last spoken conversation voices when Backspace (key 8) is pressed.
+ *  @note [asm] DOS VA 0x1f442, 48 bytes. */
 undefined4 newwins_1f442(undefined4 param_1,undefined4 param_2,int *param_3)
-
 {
-  if (*param_3 == 8) {
+  int *ev;
+
+  ev = param_3;
+  if (*ev == 8) {
     converse_replay_last_voices();
   }
   return 0xfffffffe;
@@ -2774,11 +2747,12 @@ int *newwins_create_scrolling_text(int *window, int left, int top, undefined4 *p
   return window;
 }
 
+/** @brief Destroys a scrolling text window, freeing its wrapped paragraphs and saving its position.
+ *  @note [asm] DOS VA 0x1fd66, 170 bytes. */
 int * newwins_1fd66(int param_1,undefined4 param_2)
-
 {
   int local_14;
-  
+
   for (local_14 = 0; local_14 < *(int *)(param_1 + 0x84); local_14 = local_14 + 1) {
     univrtns_5f262(*(Doab **)(*(int *)(param_1 + 0x88) + local_14 * 4));
   }
@@ -2788,24 +2762,20 @@ int * newwins_1fd66(int param_1,undefined4 param_2)
     (*(undefined2 *)((char *)&g_window_icon_a + 0)) = *(undefined2 *)(param_1 + 0x22);
   }
   awaycurs_cursor_stack(0);
-  return newwins_1cc98(param_1,1);
+  param_1 = (int)newwins_1cc98(param_1, 1);
+  return (int *)param_1;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x1fe10, 418 bytes. */
+/** @brief Paints a centered dialog choice button with its highlight bullet icon and label.
+ *  @note [asm] DOS VA 0x1fe10, 418 bytes. */
 undefined4 newwins_1fe10(int param_1,char *param_2)
-
 {
-  Menu *self;
-  int local_2e;
-  int local_2c;
-  int local_28;
   int local_24;
   int local_20;
-  int local_1c;
-  int local_18;
+  Menu *self;
+  int width;
   int local_14;
-  
+
   local_24 = newwins_20dd8(newwins_20dd8(param_1));
   awayteam_save_draw_state();
   if ((*param_2 == '\x06') || ((*param_2 != '\a' && ((*(unsigned *)(param_1 + 0x14) & 1) != 0)))) {
@@ -2816,20 +2786,15 @@ undefined4 newwins_1fe10(int param_1,char *param_2)
   }
   awayteam_select_font(*(int *)(local_24 + 0x58) + local_20);
   self = *(Menu **)(param_2 + 0xc);
-  local_14 = (int)(((*(int *)(param_1 + 0x22) >> 0x10) - (*(int *)(param_1 + 0x1e) >> 0x10)) - (awayteam_33d30(self,strlen(&self->field0_0x0)) + 0x21 + ((*(int *)(local_24 + 0x5c)) - ((*(int *)(local_24 + 0x5c)) >> 0x1f) >> 1))) / 2;
+  width = (awayteam_33d30(self, strlen(&self->field0_0x0)) + 0x21) + *(int *)(local_24 + 0x5c) / 2;
+  local_14 = (((*(int *)(param_1 + 0x22) >> 0x10) - (*(int *)(param_1 + 0x1e) >> 0x10)) - width) / 2;
   if (local_14 < 0) {
     local_14 = 0;
   }
-  local_14 = local_14 + (*(int *)(param_1 + 0x1e) >> 0x10);
-  if (local_20 != 0) {
-    local_2c = 9;
-  }
-  else {
-    local_2c = 10;
-  }
-  awayteam_329bc(local_14 + 0xb,(*(int *)(param_1 + 0x20) >> 0x10) + 5,resmgr_entry_ptr(g_window_count,(int)local_2c));
-  awayteam_33e06((*(int *)(local_24 + 0x5c) - (*(int *)(local_24 + 0x5c) >> 0x1f) >> 1) + local_14 + 0x16, *(int *)(param_1 + 0x20) >> 0x10,self);
-  awayteam_update_span_bounds (*(int *)(param_1 + 0x1e) >> 0x10,(*(int *)(param_1 + 0x20) >> 0x10) + -4, *(int *)(param_1 + 0x22) >> 0x10, (int)(short)((uint)*(undefined4 *)(param_1 + 0x24) >> 0x10));
+  local_14 += *(int *)(param_1 + 0x1e) >> 0x10;
+  awayteam_329bc(local_14 + 0xb, (*(int *)(param_1 + 0x20) >> 0x10) + 5, resmgr_entry_ptr(g_window_count, (local_20 != 0) ? (short)9 : (short)10));
+  awayteam_33e06(*(int *)(local_24 + 0x5c) / 2 + local_14 + 0x16, *(int *)(param_1 + 0x20) >> 0x10, self);
+  awayteam_update_span_bounds(*(int *)(param_1 + 0x1e) >> 0x10, (*(int *)(param_1 + 0x20) >> 0x10) - 4, *(int *)(param_1 + 0x22) >> 0x10, *(int *)(param_1 + 0x24) >> 0x10);
   awayteam_restore_draw_state();
   return 0xffffffff;
 }
@@ -3008,19 +2973,19 @@ int * newwins_1ffb2(int *param_1,int param_2,int param_3,char *param_4,int param
   return param_1;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x20655, 138 bytes. */
+/** @brief Destroys a portrait choice dialog, freeing its voice sample, text, and sprite.
+ *  @note [asm] DOS VA 0x20655, 138 bytes. */
 int * newwins_20655(int param_1,undefined4 param_2)
-
 {
-  
   if (*(int *)(param_1 + 0x144) != 0) {
     sound_free_sample(*(Menu **)(param_1 + 0x144));
   }
   DAT_0018aa8c = 0;
   univrtns_5f262(*(Doab **)(param_1 + 0x148));
   awaycurs_cursor_stack(0);
-  return newwins_1cc98(sprite_destroy(param_1 + 0x8c,0) + -0x23,1);
+  param_1 = (int)sprite_destroy(param_1 + 0x8c, 0) - 0x8c;
+  param_1 = (int)newwins_1cc98(param_1, 1);
+  return (int *)param_1;
 }
 
 /** @brief (not yet identified)
@@ -3174,15 +3139,14 @@ int * newwins_206df(int *param_1,int param_2,int param_3,char *param_4,int param
   return param_1;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x20c2d, 72 bytes. */
+/** @brief Destroys a simple text choice dialog, freeing its wrapped text lines.
+ *  @note [asm] DOS VA 0x20c2d, 72 bytes. */
 int * newwins_20c2d(int param_1,undefined4 param_2)
-
 {
-  
   univrtns_5f262(*(Doab **)(param_1 + 0x84));
   awaycurs_cursor_stack(0);
-  return newwins_1cc98(param_1,1);
+  param_1 = (int)newwins_1cc98(param_1, 1);
+  return (int *)param_1;
 }
 
 /** @brief (not yet identified)

@@ -16,6 +16,12 @@
 #include "globals.h"
 #include "protos_loose.h"
 
+/** Data directory prefix prepended to sttng.zip, MISC\ and VOICE\ resource paths. [dec] Was Ghidra DAT_001895f0 (DOS 0x1895f0). */
+#define g_data_dir_prefix (DAT_001895f0)
+
+/** Open zip record for the game resource archive (sttng.zip) used by resmgr. [dec] Was Ghidra DAT_0018aafc (DOS 0x18aafc). */
+#define g_resource_zip (DAT_0018aafc)
+
 extern "C" int runtime_b0b03(char *dst, const char *fmt, ...);
 
 struct MrgArchive {
@@ -46,41 +52,41 @@ void resmgr_cannot_open_resource(undefined4 cache_entries)
 {
   char path_buf[144];
 
-  runtime_b0b03(path_buf, "%s%s", &DAT_001895f0, "sttng.zip");
-  if (zip_open(&DAT_0018aafc, path_buf, cache_entries) != 0) {
+  runtime_b0b03(path_buf, "%s%s", &g_data_dir_prefix, "sttng.zip");
+  if (zip_open(&g_resource_zip, path_buf, cache_entries) != 0) {
     mono_print("%s\n", "Cannot open resource file");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\lib\\resmgr.cpp", 0xb1);
     sttng_fatal_error(0, "Cannot open resource file", config_error_exit_code());
   }
-  runtime_b0b03(path_buf, "%sMISC\\", &DAT_001895f0);
+  runtime_b0b03(path_buf, "%sMISC\\", &g_data_dir_prefix);
   newwins_20e1b(path_buf, 0x21);
-  runtime_b0b03(path_buf, "%sVOICE\\", &DAT_001895f0);
+  runtime_b0b03(path_buf, "%sVOICE\\", &g_data_dir_prefix);
   newwins_20e1b(path_buf, 0x22);
-  runtime_b0b03(path_buf, "%sSCR\\", &DAT_001895f0);
+  runtime_b0b03(path_buf, "%sSCR\\", &g_data_dir_prefix);
   newwins_20e1b(path_buf, 0x25);
-  runtime_b0b03(path_buf, "%sBST\\", &DAT_001895f0);
+  runtime_b0b03(path_buf, "%sBST\\", &g_data_dir_prefix);
   newwins_20e1b(path_buf, 0x26);
-  runtime_b0b03(path_buf, "%sVOICE.0\\", &DAT_001895f0);
+  runtime_b0b03(path_buf, "%sVOICE.0\\", &g_data_dir_prefix);
   newwins_20e1b(path_buf, 0x28);
-  runtime_b0b03(path_buf, "%sVOICE.1\\", &DAT_001895f0);
+  runtime_b0b03(path_buf, "%sVOICE.1\\", &g_data_dir_prefix);
   newwins_20e1b(path_buf, 0x29);
-  runtime_b0b03(path_buf, "%sVOICE.2\\", &DAT_001895f0);
+  runtime_b0b03(path_buf, "%sVOICE.2\\", &g_data_dir_prefix);
   newwins_20e1b(path_buf, 0x2a);
-  runtime_b0b03(path_buf, "%sVOICE.3\\", &DAT_001895f0);
+  runtime_b0b03(path_buf, "%sVOICE.3\\", &g_data_dir_prefix);
   newwins_20e1b(path_buf, 0x2b);
-  runtime_b0b03(path_buf, "%sVOICE.4\\", &DAT_001895f0);
+  runtime_b0b03(path_buf, "%sVOICE.4\\", &g_data_dir_prefix);
   newwins_20e1b(path_buf, 0x2c);
-  runtime_b0b03(path_buf, "%sVOICE.5\\", &DAT_001895f0);
+  runtime_b0b03(path_buf, "%sVOICE.5\\", &g_data_dir_prefix);
   newwins_20e1b(path_buf, 0x2d);
-  runtime_b0b03(path_buf, "%sVOICE.6\\", &DAT_001895f0);
+  runtime_b0b03(path_buf, "%sVOICE.6\\", &g_data_dir_prefix);
   newwins_20e1b(path_buf, 0x2e);
-  runtime_b0b03(path_buf, "%sVOICE.7\\", &DAT_001895f0);
+  runtime_b0b03(path_buf, "%sVOICE.7\\", &g_data_dir_prefix);
   newwins_20e1b(path_buf, 0x2f);
-  runtime_b0b03(path_buf, "%sVOICE.8\\", &DAT_001895f0);
+  runtime_b0b03(path_buf, "%sVOICE.8\\", &g_data_dir_prefix);
   newwins_20e1b(path_buf, 0x30);
-  runtime_b0b03(path_buf, "%sVOICE.f\\", &DAT_001895f0);
+  runtime_b0b03(path_buf, "%sVOICE.f\\", &g_data_dir_prefix);
   newwins_20e1b(path_buf, 0x31);
-  runtime_b0b03(path_buf, "%sVOICE.9\\", &DAT_001895f0);
+  runtime_b0b03(path_buf, "%sVOICE.9\\", &g_data_dir_prefix);
   newwins_20e1b(path_buf, 0x32);
   runtime_b0b03(path_buf, "%sMISC\\", &g_install_path);
   newwins_20e1b(path_buf, 0x41);
@@ -112,7 +118,7 @@ void resmgr_cannot_open_resource(undefined4 cache_entries)
   newwins_20e1b(path_buf, 0x59);
   runtime_b0b03(path_buf, "%sVOICE.9\\", &g_install_path);
   newwins_20e1b(path_buf, 0x5a);
-  newwins_20e1b(&DAT_001895f0, 0x20);
+  newwins_20e1b(&g_data_dir_prefix, 0x20);
   newwins_20e1b(&g_install_path, 0x40);
 }
 
@@ -120,7 +126,7 @@ void resmgr_cannot_open_resource(undefined4 cache_entries)
  *  @note [asm] DOS VA 0x21595, 31 bytes. */
 void resmgr_21595(void)
 {
-  zip_close(&DAT_0018aafc);
+  zip_close(&g_resource_zip);
 }
 
 /** @brief Return true if a named resource exists in the archive or registered paths.
@@ -130,7 +136,7 @@ bool resmgr_215b4(int res_name)
   if (res_name == 0) {
     sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
   }
-  return zip_find(&DAT_0018aafc, res_name) != 0;
+  return zip_find(&g_resource_zip, res_name) != 0;
 }
 
 /** @brief Load an entire named resource into heap memory, returning NULL on failure.
@@ -140,7 +146,7 @@ undefined4 resmgr_2160c(undefined4 res_name, SCRIPT *out_size)
 {
   undefined4 buffer = 0;
 
-  if (zip_load(&DAT_0018aafc, res_name, &buffer, out_size) == -1) {
+  if (zip_load(&g_resource_zip, res_name, &buffer, out_size) == -1) {
     buffer = 0;
   }
   return buffer;
@@ -161,7 +167,7 @@ void resmgr_free(Menu *res_buf)
  *  @note [asm] DOS VA 0x21699, 57 bytes. */
 int resmgr_21699(undefined4 res_name, undefined4 out_size)
 {
-  int handle = zip_fopen(&DAT_0018aafc, res_name, out_size);
+  int handle = zip_fopen(&g_resource_zip, res_name, out_size);
   if (handle < 0) {
     /* Debug trace compiled out in release build. */
   }
@@ -172,7 +178,7 @@ int resmgr_21699(undefined4 res_name, undefined4 out_size)
  *  @note [asm] DOS VA 0x216d2, 61 bytes. */
 uint resmgr_216d2(undefined4 handle, undefined4 dst_buf, undefined4 byte_count)
 {
-  uint bytes_read = zip_fread(&DAT_0018aafc, handle, dst_buf, byte_count);
+  uint bytes_read = zip_fread(&g_resource_zip, handle, dst_buf, byte_count);
   if ((int)bytes_read < 0) {
     /* Debug trace compiled out in release build. */
   }
@@ -184,7 +190,7 @@ uint resmgr_216d2(undefined4 handle, undefined4 dst_buf, undefined4 byte_count)
  *  @note [asm] DOS VA 0x2170f, 43 bytes. */
 void resmgr_2170f(undefined4 handle, undefined4 offset, undefined4 origin)
 {
-  zip_fseek(&DAT_0018aafc, handle, offset, origin);
+  zip_fseek(&g_resource_zip, handle, offset, origin);
 }
 
 /** @brief Close an open streaming resource handle.
@@ -192,7 +198,7 @@ void resmgr_2170f(undefined4 handle, undefined4 offset, undefined4 origin)
  *  @note [asm] DOS VA 0x2173a, 35 bytes. */
 void resmgr_2173a(undefined4 handle)
 {
-  zip_fclose(&DAT_0018aafc, handle);
+  zip_fclose(&g_resource_zip, handle);
 }
 
 /** @brief Start asynchronous/chunked background loading of a named resource file.
@@ -204,7 +210,7 @@ void *resmgr_2175d(undefined4 res_name)
   if (g_bg_handle != -1) {
     return 0;
   }
-  handle = zip_fopen(&DAT_0018aafc, res_name, &g_bg_remaining);
+  handle = zip_fopen(&g_resource_zip, res_name, &g_bg_remaining);
   if (handle < 0) {
     mono_print("%s\n", "Couldn't open BG file");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\lib\\resmgr.cpp", 0x193);
@@ -242,7 +248,7 @@ int resmgr_bad_read_bg(int target_ticks, int *bytes_loaded_out)
       is_done = 1;
     } else {
       chunk_bytes = 0x800;
-      bytes_read = zip_fread(&DAT_0018aafc, g_bg_handle, g_bg_write_ptr, chunk_bytes);
+      bytes_read = zip_fread(&g_resource_zip, g_bg_handle, g_bg_write_ptr, chunk_bytes);
       if (bytes_read < 0) {
         mono_print("%s\n", "Bad read in BG res reader");
         mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\lib\\resmgr.cpp", 0x1b6);
@@ -260,7 +266,7 @@ int resmgr_bad_read_bg(int target_ticks, int *bytes_loaded_out)
       chunk_bytes = g_bg_remaining;
       is_done = 1;
     }
-    bytes_read = zip_fread(&DAT_0018aafc, g_bg_handle, g_bg_write_ptr, chunk_bytes);
+    bytes_read = zip_fread(&g_resource_zip, g_bg_handle, g_bg_write_ptr, chunk_bytes);
     if (bytes_read < 0) {
       mono_print("%s\n", "Bad read in BG res reader");
       mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\lib\\resmgr.cpp", 0x1c9);
@@ -279,7 +285,7 @@ int resmgr_bad_read_bg(int target_ticks, int *bytes_loaded_out)
  *  @note [asm] DOS VA 0x21a7a, 47 bytes. */
 void resmgr_21a7a(void)
 {
-  zip_fclose(&DAT_0018aafc, g_bg_handle);
+  zip_fclose(&g_resource_zip, g_bg_handle);
   g_bg_handle = -1;
 }
 

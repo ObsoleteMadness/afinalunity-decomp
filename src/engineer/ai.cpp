@@ -637,47 +637,33 @@ void ai_76827(int base, int list)
  *  @note Mac TrekGame.ppc: 0x11ed28.
  *  @note DOS VA 0x768b7, 183 bytes. */
 undefined4 ai_768b7(int param_1)
-
 {
-  int local_24;
-  undefined4 local_20;
-  int local_14;
-  int local_18;
-  int local_1c;
+  int target;
+  int own;
+  int turn;
 
   if (*(int *)(param_1 + 0x15) >> 0x18 == 2) {
-    local_1c = *(int *)(param_1 + 0x44);
-    local_18 = *(int *)(*(int *)(param_1 + 0x548) + 0x44);
+    target = *(int *)(param_1 + 0x44);
+    own = *(int *)(*(int *)(param_1 + 0x548) + 0x44);
   }
   else {
-    local_1c = *(int *)(*(int *)&g_Combat_211380->field_0xc + 0x44);
-    local_18 = *(int *)(param_1 + 0x44);
+    target = *(int *)(*(int *)&g_Combat_211380->field_0xc + 0x44);
+    own = *(int *)(param_1 + 0x44);
   }
-  local_1c = local_1c - local_18;
-  if (local_1c > 0) {
-    local_24 = local_1c;
+  turn = target - own;
+  if (((turn > 0) ? turn : -turn) < 0x1d) {
+    return 5;
   }
-  else {
-    local_24 = -local_1c;
-  }
-  if (local_24 < 0x1d) {
-    local_20 = 5;
-  }
-  else if (local_1c > 0) {
-    if (local_1c > 0x31) {
-      local_20 = 10;
+  if (turn > 0) {
+    if (turn > 0x31) {
+      return 10;
     }
-    else {
-      local_20 = 7;
-    }
+    return 7;
   }
-  else if (local_1c < -0x31) {
-    local_20 = 9;
+  if (turn < -0x31) {
+    return 9;
   }
-  else {
-    local_20 = 6;
-  }
-  return local_20;
+  return 6;
 }
 
 /** @brief (not yet identified)
@@ -1349,17 +1335,11 @@ void ai_77ee9(int ship, int amount)
   float v[3];
   int t;
   int bits;
-  int b;
 
   t = *(int *)(ship + 0x548);
-  if (t != 0 && *(int *)(t + 0x24) == 0) {
-    if (*(int *)(t + 0x28) & 0x80) {
-      b = 1;
-    }
-    else {
-      b = 0;
-    }
-    if (b == 0) {
+  if (t == 0 || *(int *)(t + 0x24) != 0 || ((*(int *)(t + 0x28) & 0x80) ? 1 : 0)) return;
+  {
+    {
       if (!texture_8ac6f(t)) {
         bits = anim_78046(*(int *)(t + 0x564));
         if (bits & 1) {

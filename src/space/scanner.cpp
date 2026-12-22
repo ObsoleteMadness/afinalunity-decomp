@@ -465,16 +465,16 @@ void scanner_92cc3(int param_1)
     if (*(signed char *)(local_14 * 0x33 + local_1c) != (signed char)'\0') {
       screen_draw_text_alias(0x82,0x1b8,(Menu *)(local_14 * 0x33 + local_1c));
     }
-    if (*(int *)(local_1c + 0x300) - g_game_clock <= 0) {
-      local_20 = -(*(int *)(local_1c + 0x300) - g_game_clock);
+    if ((int)(*(int *)(local_1c + 0x300) - g_game_clock) > 0) {
+      local_20 = *(int *)(local_1c + 0x300) - g_game_clock;
     }
     else {
-      local_20 = *(int *)(local_1c + 0x300) - g_game_clock;
+      local_20 = -(*(int *)(local_1c + 0x300) - g_game_clock);
     }
     if (0x8868 < local_20) {
       *(int *)(local_1c + 0x300) = g_game_clock;
     }
-    if (g_game_clock > *(int * )(local_1c + 0x300)) {
+    if ((int)g_game_clock > *(int *)(local_1c + 0x300)) {
       *(int *)(local_1c + 0x308) = *(int *)(local_1c + 0x308) + 1;
       if ((((*(int *)(local_1c + 0x308) == 0xf) && (*(int *)(local_1c + 0x304) == 0)) || (*(int *)(local_1c + 0x308) == *(int *)(local_1c + 0x304)))) {
         *(int *)(local_1c + 0x308) = *(int *)(local_1c + 0x308) + -1;

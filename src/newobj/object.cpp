@@ -116,7 +116,7 @@ void talk_string(int world, Object *object, int speaker, char *text, int value4,
 char *lib3d_stock_fail_line(int kind, int who, int flags);   /**< DOS 0xb0874 */
 void awaycurs_idle_cursor_timer(char busy);                        /**< DOS 0x3db6a [inf] shows or hides the busy cursor */
 int awayteam_walk_to(Object *walker, void *to, void (*done)(void *walker));   /**< DOS 0x3c405 [inf] starts a walk; 0 when already there */
-void load_screen(int screen, int restoring);           /**< DOS 0xa139a */
+void load_screen(int screen, char restoring);          /**< DOS 0xa139a */
 void away_ui_build();                                  /**< DOS 0x3b13f */
 
 extern int g_action_depth;                             /**< DOS 0x2115ac 1 while object_perform_action runs (it nests) */

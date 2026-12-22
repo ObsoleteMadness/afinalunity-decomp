@@ -767,6 +767,26 @@ struct TacticalGridView {
 extern TacticalGridView g_grid_view;   /**< DOS 0x167ae8 */
 extern float g_grid_turn;               /**< DOS 0x167ee4: advanced 0.75 by each grid zoom */
 
+/** The part of a combat ship that draws it on the tactical grid. */
+struct TacticalMark {
+  byte unknown_000[0x12c];
+  FlightVec3 position;                 /**< +0x12c */
+  byte unknown_138[0x5d9];
+  byte drawn;                          /**< +0x711 */
+  byte unknown_712[2];
+  union { int color; byte color_byte; }; /**< +0x714 */
+  int own_color;                       /**< +0x718 */
+  int x;                               /**< +0x71c: marker position on the screen */
+  int y;                               /**< +0x720 */
+  int unknown_724;
+  int ground_y;                        /**< +0x728: foot of the marker's stem */
+  FlightVec3 trail[5];                 /**< +0x72c: earlier positions, newest last */
+  byte unknown_768[0x3c];
+  signed char visible;                 /**< +0x7a4 */
+  byte unknown_7a5[0xb];
+  int next_trail_tick;                 /**< +0x7b0 */
+};
+
 /** Place each ship on the tactical grid: relative to the grid centre (the camera ship), a ship outside half the grid
  *  size or rejected by texture_8ac6f is hidden (+0x7a4 = 0); otherwise its marker rectangle (+0x71c..+0x728) is set and
  *  it is shown only when that lies inside the grid area.
@@ -830,56 +850,53 @@ void texture_grid_place_ships(char **ships, unsigned int count)
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x89ef5, 1455 bytes. */
-void texture_89ef5(int param_1,uint param_2)
+void texture_89ef5(TacticalMark **ships, uint count)
 
 {
-  uint local_18;
-  int local_14;
+  uint i;
+  int wait;
   
-  if (g_tex_flash_deadline_b - g_game_clock <= 0) {
-    local_14 = -(g_tex_flash_deadline_b - g_game_clock);
+  if ((int)(g_tex_flash_deadline_b - g_game_clock) > 0) {
+    wait = g_tex_flash_deadline_b - g_game_clock;
   }
   else {
-    local_14 = g_tex_flash_deadline_b - g_game_clock;
+    wait = -(g_tex_flash_deadline_b - g_game_clock);
   }
-  if (0x110d < local_14) {
+  if (0x110d < wait) {
     g_tex_flash_deadline_b = g_game_clock;
   }
-  for (local_18 = 0; local_18 < param_2; local_18++) {
-    if (*(signed char *)(*(int *)(local_18 * 4 + param_1) + 0x7a4) != (signed char)'\0') {
-      if (*(int *)(local_18 * 4 + param_1) == *(int *)&g_Combat_211380->field_0x4) {
+  for (i = 0; i < count; i++) {
+    if (ships[i]->visible != (signed char)'\0') {
+      if ((int)ships[i] == *(int *)&g_Combat_211380->field_0x4) {
         if (g_tex_flash_b_on != (undefined1)0) {
-          screen_draw_vline(*(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x71c), *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + g_tex_ship_list, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x728), *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x714));
-          cpputils_fill_rect(*(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) + g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + g_tex_ship_list, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x714));
+          screen_draw_vline(ships[i]->x, ships[i]->y + g_tex_ship_list, ships[i]->ground_y, ships[i]->color);
+          cpputils_fill_rect(ships[i]->x - g_tex_ship_list, ships[i]->y - g_tex_ship_list, ships[i]->x + g_tex_ship_list, ships[i]->y + g_tex_ship_list, ships[i]->color);
         }
         else {
-          screen_draw_vline(*(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x71c), *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + g_tex_ship_list, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x728),0x85);
-          cpputils_fill_rect(*(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) + g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + g_tex_ship_list,0x85) ;
+          screen_draw_vline(ships[i]->x, ships[i]->y + g_tex_ship_list, ships[i]->ground_y,0x85);
+          cpputils_fill_rect(ships[i]->x - g_tex_ship_list, ships[i]->y - g_tex_ship_list, ships[i]->x + g_tex_ship_list, ships[i]->y + g_tex_ship_list,0x85) ;
         }
       }
       else {
-        screen_draw_vline(*(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x71c), *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + g_tex_ship_list, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x728), *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x718));
-        screen_draw_vline(*(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + g_tex_ship_list, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x714));
-        screen_draw_vline(*(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) + g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + g_tex_ship_list, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x714));
-        screen_draw_hline(*(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) + g_tex_ship_list, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x714));
-        screen_draw_hline(*(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) + g_tex_ship_list, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x714));
+        screen_draw_vline(ships[i]->x, ships[i]->y + g_tex_ship_list, ships[i]->ground_y, ships[i]->own_color);
+        screen_draw_vline(ships[i]->x - g_tex_ship_list, ships[i]->y - g_tex_ship_list, ships[i]->y + g_tex_ship_list, ships[i]->color);
+        screen_draw_vline(ships[i]->x + g_tex_ship_list, ships[i]->y - g_tex_ship_list, ships[i]->y + g_tex_ship_list, ships[i]->color);
+        screen_draw_hline(ships[i]->y - g_tex_ship_list, ships[i]->x - g_tex_ship_list, ships[i]->x + g_tex_ship_list, ships[i]->color);
+        screen_draw_hline(ships[i]->y + g_tex_ship_list, ships[i]->x - g_tex_ship_list, ships[i]->x + g_tex_ship_list, ships[i]->color);
       }
-      awayteam_update_span_bounds (*(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) + g_tex_ship_list, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x728));
-      *(undefined1 *)(*(int *)(local_18 * 4 + param_1) + 0x711) = 1;
-      texture_draw_tactical_track(*(undefined4 *)(local_18 * 4 + param_1),*(int *)(local_18 * 4 + param_1) + 0x72c, (uint)*(byte *)(*(int *)(local_18 * 4 + param_1) + 0x714));
-      if (*(int *)(*(int *)(local_18 * 4 + param_1) + 0x7b0) < g_game_clock) {
-        memmove((void *)(*(int *)(local_18 * 4 + param_1) + 0x72c), (void *)(*(int *)(local_18 * 4 + param_1) + 0x738),0x30);
-        *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x75c) =
-             *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 300);
-        *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x760) =
-             *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x130);
-        *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x764) =
-             *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x134);
-        *(int *)(*(int *)(local_18 * 4 + param_1) + 0x7b0) = g_game_clock + 0x123;
+      awayteam_update_span_bounds (ships[i]->x - g_tex_ship_list, ships[i]->y - g_tex_ship_list, ships[i]->x + g_tex_ship_list, ships[i]->ground_y);
+      ships[i]->drawn = 1;
+      texture_draw_tactical_track((int)ships[i],(int)ships[i]->trail, (uint)ships[i]->color_byte);
+      if (ships[i]->next_trail_tick < (int)g_game_clock) {
+        memmove(&ships[i]->trail[0], &ships[i]->trail[1],0x30);
+        ships[i]->trail[4].x = ships[i]->position.x;
+        ships[i]->trail[4].y = ships[i]->position.y;
+        ships[i]->trail[4].z = ships[i]->position.z;
+        ships[i]->next_trail_tick = g_game_clock + 0x123;
       }
     }
   }
-  if (g_tex_flash_deadline_b < g_game_clock) {
+  if ((int)g_game_clock > (int)g_tex_flash_deadline_b) {
     g_tex_flash_b_on = g_tex_flash_b_on ^ 1;
     g_tex_flash_deadline_b = g_game_clock + 0x48;
   }
@@ -2157,7 +2174,7 @@ void space_flight_keys(FlightControlState *controls)
       awayteam_select_font(0);
       awayteam_set_text_colors(0xad,0);
       cpputils_fill_rect(10,0x113,0x109,0x122,0);
-      screen_draw_text_alias(10,0x113,(Menu *)0xfc34f);
+      screen_draw_text_alias(10,0x113,(Menu *)"<C>loak <T>orps <D>estroy <F>ix <W>arp <S>peed");
       g_flightkey_flag_a = '\x01';
       awayteam_update_span_bounds(10,0x113,0x109,0x122);
       if (((int)g_flight_latch_b > (int)g_game_clock) && ((int)g_flightkey_deadline_f < (int)g_game_clock)) {

@@ -248,8 +248,6 @@ void reactor_warning(int side, int countdown, unsigned int stage)
  *  @note [asm] DOS VA 0x74653, 176 bytes. */
 void units_74653(int unit, int *gauge)
 {
-  int step;
-  int t;
   int diff;
   int cur;
   int limit;
@@ -259,19 +257,7 @@ void units_74653(int unit, int *gauge)
   diff = gauge[0] - cur;
   if (diff != 0) {
     if (((diff > 0) ? diff : -diff) < limit) {
-      if (diff <= 0) {
-        if (diff < 0) {
-          t = -1;
-        }
-        else {
-          t = 0;
-        }
-        step = t;
-      }
-      else {
-        step = 1;
-      }
-      cur += step;
+      cur += (diff > 0) ? 1 : ((diff < 0) ? -1 : 0);
     }
   }
   gauge[1] = cur;
@@ -281,8 +267,6 @@ void units_74653(int unit, int *gauge)
  *  @note [asm] DOS VA 0x74703, 176 bytes. */
 void units_74703(int unit, int *gauge)
 {
-  int step;
-  int t;
   int diff;
   int cur;
   int limit;
@@ -292,19 +276,7 @@ void units_74703(int unit, int *gauge)
   diff = gauge[1] - cur;
   if (diff != 0) {
     if (((diff > 0) ? diff : -diff) < limit) {
-      if (diff <= 0) {
-        if (diff < 0) {
-          t = -1;
-        }
-        else {
-          t = 0;
-        }
-        step = t;
-      }
-      else {
-        step = 1;
-      }
-      cur += step;
+      cur += (diff > 0) ? 1 : ((diff < 0) ? -1 : 0);
     }
   }
   gauge[0] = cur;

@@ -815,7 +815,7 @@ int awaycurs_3dfe5(int *x, int *y, char *screen)
       for (dy = -i; dy <= i; ++dy) {
         tx = *x + dx;
         ty = *y + dy;
-        if ((signed char)awaycurs_point_in_polygon(*(int *)(screen + 4), tx, ty) != 0) {
+        if (awaycurs_point_in_polygon(*(int **)(screen + 4), tx, ty) != 0) {
           *x = tx;
           *y = ty;
           return 1;

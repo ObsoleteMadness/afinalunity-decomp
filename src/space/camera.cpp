@@ -495,13 +495,12 @@ void camera_8f692(void)
   }
   if (best_slot == (undefined4 *)0 || best_prio == -1) {
     best_slot = (undefined4 *)(DAT_00211340);
-    slot = best_slot;
-    slot[4] = g_game_clock + 0x369;
-    slot[1] = *(undefined4 *)&g_Combat_211380->field_0xc;
-    slot[2] = 0;
-    slot[3] = 1;
-    slot[5] = 0;
-    *slot = (undefined4)(PTR_FUN_00167e98);
+    best_slot[4] = g_game_clock + 0x369;
+    best_slot[1] = *(undefined4 *)&g_Combat_211380->field_0xc;
+    best_slot[2] = 0;
+    best_slot[3] = 1;
+    best_slot[5] = 0;
+    *best_slot = (undefined4)(PTR_FUN_00167e98);
   }
   *(undefined4 **)&g_Camera_211344->field_0x28 = best_slot;
   if (best_slot != (undefined4 *)0) {

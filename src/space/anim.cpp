@@ -32,6 +32,78 @@
 #include "draft_compat.h"
 #include "math3d.h"
 #include "tactics.h"
+
+/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra DAT_001896a4 (DOS 0x1896a4). */
+#define g_space_env_ptr (DAT_001896a4)
+
+/** Engineering environment record (freed by mech_engineering_destroyed); +0xac is a toggled byte flag here. [asm] Was Ghidra DAT_001896a0 (DOS 0x1896a0). */
+#define g_engineering_env (DAT_001896a0)
+
+/** Current ship object compared against in the damage_* routines. [asm] Was Ghidra DAT_001896a8 (DOS 0x1896a8). */
+#define g_player_ship (DAT_001896a8)
+
+/** Flag set to 1 in flight_combined_reactor_output. [inf] Was Ghidra DAT_00210e04 (DOS 0x210e04). */
+#define g_flight_flag_c (DAT_00210e04)
+
+/** Flag cleared in flight_combined_reactor_output. [inf] Was Ghidra DAT_00210d54 (DOS 0x210d54). */
+#define g_flight_flag_d (DAT_00210d54)
+
+/** Current hail request record (who is being hailed and the response state) used by the bridge speech code. [inf] Was Ghidra DAT_00211580 (DOS 0x211580). */
+#define g_hail_info (DAT_00211580)
+
+/** Space animation selector, 0 = none (passed to anim_794f3). [inf] Was Ghidra DAT_00210d60 (DOS 0x210d60). */
+#define g_space_anim_a (DAT_00210d60)
+
+/** Space animation byte (passed to anim_79303, saved with the combat state). [inf] Was Ghidra DAT_00210d61 (DOS 0x210d61). */
+#define g_space_anim_b (DAT_00210d61)
+
+/** Space combat state flags (bit 0 and bit 1 tested in space_80e90). [inf] Was Ghidra DAT_00210df4 (DOS 0x210df4). */
+#define g_space_flags (DAT_00210df4)
+
+/** Cleared during space initialisation. [inf] Was Ghidra DAT_00210e08 (DOS 0x210e08). */
+#define g_space_init_flag_a (DAT_00210e08)
+
+/** Set to 3 during space initialisation. [inf] Was Ghidra DAT_00210e18 (DOS 0x210e18). */
+#define g_space_init_mode (DAT_00210e18)
+
+/** Block read/written with the save game by space_81ab1/bad_file_load (4 bytes). [inf] Was Ghidra DAT_00210e94 (DOS 0x210e94). */
+#define g_space_saved_block (DAT_00210e94)
+
+/** Width of a menu icon; centred as (w >> 1) - 6. [inf] Was Ghidra DAT_0016839c (DOS 0x16839c). */
+#define g_menu_icon_w (DAT_0016839c)
+
+/** Height of a menu icon. [inf] Was Ghidra DAT_001683a0 (DOS 0x1683a0). */
+#define g_menu_icon_h (DAT_001683a0)
+
+/** Left of the menu layout rectangle. [inf] Was Ghidra DAT_0016838c (DOS 0x16838c). */
+#define g_menu_rect_x0 (DAT_0016838c)
+
+/** Right of the menu layout rectangle. [inf] Was Ghidra DAT_00168394 (DOS 0x168394). */
+#define g_menu_rect_x1 (DAT_00168394)
+
+/** Top of the menu layout rectangle. [inf] Was Ghidra DAT_00168390 (DOS 0x168390). */
+#define g_menu_rect_y0 (DAT_00168390)
+
+/** Bottom of the menu layout rectangle. [inf] Was Ghidra DAT_00168398 (DOS 0x168398). */
+#define g_menu_rect_y1 (DAT_00168398)
+
+/** Menu entry list (lists_nth by scroll + index). [inf] Was Ghidra DAT_002113d0 (DOS 0x2113d0). */
+#define g_menu_list (DAT_002113d0)
+
+/** Scroll offset into g_menu_list. [inf] Was Ghidra DAT_002113d4 (DOS 0x2113d4). */
+#define g_menu_scroll (DAT_002113d4)
+
+/** Selected menu item, 0xffffffff = none. [inf] Was Ghidra DAT_001680f0 (DOS 0x1680f0). */
+#define g_menu_selected (DAT_001680f0)
+
+/** Lower clip bound compared against param+4 in util_28d24/28e39/28f0f. [inf] Was Ghidra DAT_00159554 (DOS 0x159554). */
+#define g_util_clip_limit (DAT_00159554)
+
+/** Constant 0x3abf stored by spcutil_84ec5. [inf] Was Ghidra DAT_001683a4 (DOS 0x1683a4). */
+#define g_space_init_const (DAT_001683a4)
+
+/** Float distance above which anim_7831d takes the far branch. [inf] Was Ghidra DAT_000f8ff4 (DOS 0xf8ff4). */
+#define g_anim_distance_threshold (DAT_000f8ff4)
 void anim_796c8(void);
 void anim_796e9(void);
 void anim_798b1(void);
@@ -73,7 +145,7 @@ int anim_78046(int ship_eng)
   if (ship_eng == 0) {
     return -1;
   }
-  if (ship_eng == DAT_001896a8) {
+  if (ship_eng == g_player_ship) {
     for (idx = 0; idx <= 7; idx++) {
       section = *(int *)(ship_eng + 0x20) + idx * 0x9c;
       if (*(int *)(section + 0x30) < min_power) {
@@ -140,7 +212,7 @@ int anim_7821d(int ship_eng)
   if (ship_eng == 0) {
     return -1;
   }
-  if (ship_eng == DAT_001896a8) {
+  if (ship_eng == g_player_ship) {
     for (idx = 0; idx <= 7; idx++) {
       section = *(int *)(ship_eng + 0x20) + idx * 0x9c;
       if (*(int *)(section + 0x30) > max_power) {
@@ -176,7 +248,7 @@ void anim_7831d(int ship)
   *(float *)(ship + 0x1bc) = *(float *)(*(int *)(ship + 0x548) + 0x130);
   *(float *)(ship + 0x1c0) = *(float *)(*(int *)(ship + 0x548) + 0x134);
   *(undefined1 *)(ship + 0x1c4) = 1;
-  if (dist > (*(float *)&DAT_000f8ff4)) {
+  if (dist > (*(float *)&g_anim_distance_threshold)) {
     *(undefined4 *)(ship + 400) = 0x43fa0000;
     weapons_target_cloaked_no(ship, 1, 0);
   } else {
@@ -235,7 +307,7 @@ void anim_select_target(int ship)
  *  @note [asm] DOS VA 0x785e7, 118 bytes. Mac TrekGame.ppc: 0x120c7c. */
 void anim_785e7(void)
 {
-  if (!DAT_00210d54) {
+  if (!g_flight_flag_d) {
     if (g_Combat_211380 != (Combat *)0) {
       if (*(int *)g_Combat_211380 == 2) {
         if ((*(int *)(*(int *)&g_Combat_211380->field_0x14 + 0x15) >> 0x18) == 8) {
@@ -243,14 +315,14 @@ void anim_785e7(void)
         }
       }
     }
-    if ((*(int *)&DAT_00210df4 & 4) != 0) {
+    if ((*(int *)&g_space_flags & 4) != 0) {
       space_panels_hide();
     }
-    if ((*(int *)&DAT_00210df4 & 1) != 0) {
+    if ((*(int *)&g_space_flags & 1) != 0) {
       mech_panels_hide();
     }
     if (g_ai_active != 0) {
-      DAT_00210e04 = 1;
+      g_flight_flag_c = 1;
     }
     g_ai_active = 1;
   }
@@ -260,15 +332,15 @@ void anim_785e7(void)
  *  @note [asm] DOS VA 0x7865d, 80 bytes. Mac TrekGame.ppc: 0x120d48. */
 void anim_7865d(void)
 {
-  if (!DAT_00210d54) {
-    if ((*(int *)&DAT_00210df4 & 4) != 0) {
+  if (!g_flight_flag_d) {
+    if ((*(int *)&g_space_flags & 4) != 0) {
       space_panels_show();
     }
-    if ((*(int *)&DAT_00210df4 & 1) != 0) {
+    if ((*(int *)&g_space_flags & 1) != 0) {
       mech_panels_show();
     }
     if (g_ai_active != 0) {
-      DAT_00210e04 = 1;
+      g_flight_flag_c = 1;
     }
     g_ai_active = 0;
   }
@@ -401,9 +473,9 @@ undefined1 anim_78ab5(int *anim, int x, int y)
     awayteam_32b99(x, y, anim[anim[4] + 7]);
   }
   awayteam_update_span_bounds(x, y, x + anim[5], y + anim[6]);
-  if (anim[2] + anim[1] < (int)DAT_00159554) {
+  if (anim[2] + anim[1] < (int)g_util_clip_limit) {
     anim[4]++;
-    anim[2] = DAT_00159554;
+    anim[2] = g_util_clip_limit;
   }
   if (anim[4] >= anim[3]) {
     anim[4] = 0;
@@ -483,41 +555,41 @@ void anim_78e8c(void)
 {
   uint idx;
 
-  *(code **)(*(int *)(DAT_001896a4 + 0x18) + 0x9c4) = (code *)(anim_79164);
-  *(code **)(*(int *)(DAT_001896a4 + 0x18) + 0xa18) = (code *)(anim_79251);
-  *(code **)(*(int *)(DAT_001896a4 + 0x28) + 0xb14) = (code *)(anim_797b8);
-  *(code **)(*(int *)(DAT_001896a4 + 0x28) + 0xb68) = (code *)(anim_797b8);
-  *(code **)(*(int *)(DAT_001896a4 + 0x28) + 0xbbc) = (code *)(anim_797b8);
-  *(code **)(*(int *)(DAT_001896a4 + 0x28) + 0xc10) = (code *)(anim_797b8);
-  *(code **)(*(int *)(DAT_001896a4 + 0x28) + 0xc64) = (code *)(anim_797b8);
-  *(code **)(*(int *)(DAT_001896a4 + 0x28) + 0xcb8) = (code *)(anim_797b8);
-  *(code **)(*(int *)(DAT_001896a4 + 0x28) + 0xd0c) = (code *)(anim_797b8);
-  *(code **)(*(int *)(DAT_001896a4 + 0x28) + 0xd60) = (code *)(anim_797b8);
-  *(code **)(*(int *)(DAT_001896a4 + 0x28) + 0xdb4) = (code *)(anim_797b8);
-  *(code **)(*(int *)(DAT_001896a4 + 0x28) + 0xe08) = (code *)(anim_797b8);
-  *(code **)(*(int *)(DAT_001896a4 + 0x58) + 0xc64) = (code *)(anim_799fe);
-  *(code **)(*(int *)(DAT_001896a4 + 0x58) + 0xcb8) = (code *)(anim_79a9b);
-  *(code **)(*(int *)(DAT_001896a4 + 0x58) + 0xd0c) = (code *)(anim_798ce);
+  *(code **)(*(int *)(g_space_env_ptr + 0x18) + 0x9c4) = (code *)(anim_79164);
+  *(code **)(*(int *)(g_space_env_ptr + 0x18) + 0xa18) = (code *)(anim_79251);
+  *(code **)(*(int *)(g_space_env_ptr + 0x28) + 0xb14) = (code *)(anim_797b8);
+  *(code **)(*(int *)(g_space_env_ptr + 0x28) + 0xb68) = (code *)(anim_797b8);
+  *(code **)(*(int *)(g_space_env_ptr + 0x28) + 0xbbc) = (code *)(anim_797b8);
+  *(code **)(*(int *)(g_space_env_ptr + 0x28) + 0xc10) = (code *)(anim_797b8);
+  *(code **)(*(int *)(g_space_env_ptr + 0x28) + 0xc64) = (code *)(anim_797b8);
+  *(code **)(*(int *)(g_space_env_ptr + 0x28) + 0xcb8) = (code *)(anim_797b8);
+  *(code **)(*(int *)(g_space_env_ptr + 0x28) + 0xd0c) = (code *)(anim_797b8);
+  *(code **)(*(int *)(g_space_env_ptr + 0x28) + 0xd60) = (code *)(anim_797b8);
+  *(code **)(*(int *)(g_space_env_ptr + 0x28) + 0xdb4) = (code *)(anim_797b8);
+  *(code **)(*(int *)(g_space_env_ptr + 0x28) + 0xe08) = (code *)(anim_797b8);
+  *(code **)(*(int *)(g_space_env_ptr + 0x58) + 0xc64) = (code *)(anim_799fe);
+  *(code **)(*(int *)(g_space_env_ptr + 0x58) + 0xcb8) = (code *)(anim_79a9b);
+  *(code **)(*(int *)(g_space_env_ptr + 0x58) + 0xd0c) = (code *)(anim_798ce);
   for (idx = 0; idx < 7; idx++) {
-    *(code **)((idx + 0x1e) * 0x54 + *(int *)(DAT_001896a4 + 0x58) + 0x40) = (code *)(anim_79b53);
+    *(code **)((idx + 0x1e) * 0x54 + *(int *)(g_space_env_ptr + 0x58) + 0x40) = (code *)(anim_79b53);
   }
-  *(code **)(*(int *)(DAT_001896a4 + 0x48) + 0xb14) = (code *)(anim_791b3);
-  *(code **)(*(int *)(DAT_001896a4 + 0x48) + 0xa6c) = (code *)(anim_792a0);
-  *(code **)(*(int *)(DAT_001896a4 + 0x48) + 0xac0) = (code *)(anim_794a0);
-  *(code **)(*(int *)(DAT_001896a4 + 0x48) + 0xbbc) = (code *)(anim_79fb9);
-  *(code **)(*(int *)(DAT_001896a4 + 0x48) + 0xc10) = (code *)(anim_79fb9);
-  *(code **)(*(int *)(DAT_001896a4 + 0x48) + 0xc64) = (code *)(anim_79fb9);
-  *(code **)(*(int *)(DAT_001896a4 + 0x48) + 0xcb8) = (code *)(anim_79fb9);
-  *(code **)((*(uint *)(DAT_001896a4 + 0x48)) + 0xd0c) = (code *)(anim_79fb9);
+  *(code **)(*(int *)(g_space_env_ptr + 0x48) + 0xb14) = (code *)(anim_791b3);
+  *(code **)(*(int *)(g_space_env_ptr + 0x48) + 0xa6c) = (code *)(anim_792a0);
+  *(code **)(*(int *)(g_space_env_ptr + 0x48) + 0xac0) = (code *)(anim_794a0);
+  *(code **)(*(int *)(g_space_env_ptr + 0x48) + 0xbbc) = (code *)(anim_79fb9);
+  *(code **)(*(int *)(g_space_env_ptr + 0x48) + 0xc10) = (code *)(anim_79fb9);
+  *(code **)(*(int *)(g_space_env_ptr + 0x48) + 0xc64) = (code *)(anim_79fb9);
+  *(code **)(*(int *)(g_space_env_ptr + 0x48) + 0xcb8) = (code *)(anim_79fb9);
+  *(code **)((*(uint *)(g_space_env_ptr + 0x48)) + 0xd0c) = (code *)(anim_79fb9);
   for (idx = 0; idx < 6; idx++) {
-    *(code **)(*(int *)(idx * 0x10 + DAT_001896a4 + 0x18) + 0x6d0) = (code *)(anim_79bf4);
-    *(code **)(*(int *)(idx * 0x10 + DAT_001896a4 + 0x18) + 0x67c) = (code *)(anim_798b1);
-    *(code **)(*(int *)(idx * 0x10 + DAT_001896a4 + 0x18) + 0x628) = (code *)(anim_7970f);
-    *(code **)(*(int *)(idx * 0x10 + DAT_001896a4 + 0x18) + 0x5d4) = (code *)(anim_796e9);
-    *(code **)(*(int *)(idx * 0x10 + DAT_001896a4 + 0x18) + 0x580) = (code *)(anim_796c8);
-    *(code **)(*(int *)(idx * 0x10 + DAT_001896a4 + 0x18) + 0x8c8) = (code *)(texture_grid_zoom_in);
-    *(code **)(*(int *)(idx * 0x10 + DAT_001896a4 + 0x18) + 0x91c) = (code *)(texture_grid_zoom_out);
-    *(code **)(*(int *)(idx * 0x10 + DAT_001896a4 + 0x18) + 0x970) = (code *)(anim_hail_type_had);
+    *(code **)(*(int *)(idx * 0x10 + g_space_env_ptr + 0x18) + 0x6d0) = (code *)(anim_79bf4);
+    *(code **)(*(int *)(idx * 0x10 + g_space_env_ptr + 0x18) + 0x67c) = (code *)(anim_798b1);
+    *(code **)(*(int *)(idx * 0x10 + g_space_env_ptr + 0x18) + 0x628) = (code *)(anim_7970f);
+    *(code **)(*(int *)(idx * 0x10 + g_space_env_ptr + 0x18) + 0x5d4) = (code *)(anim_796e9);
+    *(code **)(*(int *)(idx * 0x10 + g_space_env_ptr + 0x18) + 0x580) = (code *)(anim_796c8);
+    *(code **)(*(int *)(idx * 0x10 + g_space_env_ptr + 0x18) + 0x8c8) = (code *)(texture_grid_zoom_in);
+    *(code **)(*(int *)(idx * 0x10 + g_space_env_ptr + 0x18) + 0x91c) = (code *)(texture_grid_zoom_out);
+    *(code **)(*(int *)(idx * 0x10 + g_space_env_ptr + 0x18) + 0x970) = (code *)(anim_hail_type_had);
   }
 }
 
@@ -529,10 +601,10 @@ void anim_79164(void)
   int slider;
 
   for (idx = 0x1f; idx <= 0x24; idx++) {
-    slider = *(int *)(*(int *)(DAT_001896a4 + 0x18) + idx * 0x54 + 0x20);
+    slider = *(int *)(*(int *)(g_space_env_ptr + 0x18) + idx * 0x54 + 0x20);
     *(undefined4 *)(slider + 4) = 100;
   }
-  DAT_00210e04 = 1;
+  g_flight_flag_c = 1;
 }
 
 /** @brief (not yet identified)
@@ -544,7 +616,7 @@ void anim_791b3(int param_1)
   if (g_countdown_deadline != 0) {
     g_countdown_deadline = 0;
     *(undefined1 *)(param_1 + 1) = 1;
-    DAT_00210e04 = 1;
+    g_flight_flag_c = 1;
     audio_751e0(0x56);
     audio_7515c(0x56,0x246,1);
   }
@@ -566,21 +638,21 @@ void anim_79251(void)
   int slider;
 
   for (idx = 0x1f; idx <= 0x24; idx++) {
-    slider = *(int *)(*(int *)(DAT_001896a4 + 0x18) + idx * 0x54 + 0x20);
+    slider = *(int *)(*(int *)(g_space_env_ptr + 0x18) + idx * 0x54 + 0x20);
     *(undefined4 *)(slider + 4) = 0;
   }
-  DAT_00210e04 = 1;
+  g_flight_flag_c = 1;
 }
 
 /** @brief Toggles the player ship's shields on or off and plays the shield toggle cue.
  *  @note [asm] DOS VA 0x792a0, 99 bytes. */
 void anim_792a0(void)
 {
-  (DAT_00210d61 == 1) ? (DAT_00210d61 = 0) : (DAT_00210d61 = 1);
-  if ((bool)DAT_00210d61) {
+  (g_space_anim_b == 1) ? (g_space_anim_b = 0) : (g_space_anim_b = 1);
+  if ((bool)g_space_anim_b) {
     sound_cue_play(0x18, 0);
   }
-  anim_79303(DAT_00210d61);
+  anim_79303(g_space_anim_b);
 }
 
 /** @brief Raises or lowers the player ship's shields and updates the tactical HUD indicator.
@@ -593,16 +665,16 @@ void anim_79303(char raise)
   int ship_eng;
 
   ship_eng = *(int *)(*(int *)&g_Combat_211380->field_0xc + 0x564);
-  widget_or_sec = *(int *)(*(int *)(DAT_001896a4 + 0x48) + 0xa4c);
+  widget_or_sec = *(int *)(*(int *)(g_space_env_ptr + 0x48) + 0xa4c);
   if (raise != '\0') {
     *(undefined1 *)(widget_or_sec + 1) = 1;
-    if (DAT_00210e18 == 3 && g_ui_mode == 7) {
+    if (g_space_init_mode == 3 && g_ui_mode == 7) {
       awayteam_315c7(widget_or_sec);
     }
     scanner_92bc8(2, "Shields raised to 100%");
     first_raise = 0;
     if ((((*(unsigned *)(*(int *)&g_Combat_211380->field_0xc + 0x2b) & 4) == 0) ? 1 : 0) != 0) {
-      if (*(byte *)(DAT_001896a0 + 0xac)) {
+      if (*(byte *)(g_engineering_env + 0xac)) {
         first_raise = 1;
         *(byte *)(*(int *)&g_Combat_211380->field_0xc + 0x2b) |= 4;
       }
@@ -626,7 +698,7 @@ void anim_79303(char raise)
     sound_cue_queue(0x60, 0);
   } else {
     *(undefined1 *)(widget_or_sec + 1) = 0;
-    if (DAT_00210e18 == 3 && g_ui_mode == 7) {
+    if (g_space_init_mode == 3 && g_ui_mode == 7) {
       awayteam_315c7(widget_or_sec);
     }
     sound_cue_play(0x61, 0);
@@ -637,9 +709,9 @@ void anim_79303(char raise)
  *  @note [asm] DOS VA 0x794a0, 83 bytes. */
 void anim_794a0(void)
 {
-  (DAT_00210d60 == 0) ? (DAT_00210d60 = 1) : (DAT_00210d60 = 0);
-  anim_794f3(DAT_00210d60);
-  DAT_00210e04 = 1;
+  (g_space_anim_a == 0) ? (g_space_anim_a = 1) : (g_space_anim_a = 0);
+  anim_794f3(g_space_anim_a);
+  g_flight_flag_c = 1;
 }
 
 /** @brief Arms or disarms the player ship's weapons and updates the tactical HUD button.
@@ -654,10 +726,10 @@ void anim_794f3(char arm)
   int ship_eng;
   int widget;
 
-  widget = *(int *)(*(int *)(DAT_001896a4 + 0x48) + 0xaa0);
+  widget = *(int *)(*(int *)(g_space_env_ptr + 0x48) + 0xaa0);
   if (arm != '\0') {
     *(undefined1 *)(widget + 1) = 1;
-    if (DAT_00210e18 == 3 && g_ui_mode == 7) {
+    if (g_space_init_mode == 3 && g_ui_mode == 7) {
       awayteam_315c7(widget);
     }
     ship_eng = *(int *)(*(int *)&g_Combat_211380->field_0xc + 0x564);
@@ -666,9 +738,9 @@ void anim_794f3(char arm)
         (((flags & 0x1000000) != 0) ? 1 : 0) != 0 ||
         *(uint *)g_Combat_211380 <= 1) {
       sound_cue_play(0x6b, 0);
-      DAT_00210d60 = 0;
+      g_space_anim_a = 0;
       *(undefined1 *)(widget + 1) = 0;
-      if (DAT_00210e18 == 3 && g_ui_mode == 7) {
+      if (g_space_init_mode == 3 && g_ui_mode == 7) {
         awayteam_315c7(widget);
       }
     } else {
@@ -691,7 +763,7 @@ void anim_794f3(char arm)
     }
   } else {
     *(undefined1 *)(widget + 1) = 0;
-    if (DAT_00210e18 == 3 && g_ui_mode == 7) {
+    if (g_space_init_mode == 3 && g_ui_mode == 7) {
       awayteam_315c7(widget);
     }
   }
@@ -736,8 +808,8 @@ void anim_7970f(void)
   AnimHudBtn *phaser_btn;
   AnimHudBtn *torp_btn;
 
-  phaser_btn = (AnimHudBtn *)((char *)((AnimHudSlot *)(DAT_001896a4 + 0x18))[DAT_00210e18].btns + 0x540);
-  torp_btn = (AnimHudBtn *)((char *)((AnimHudSlot *)(DAT_001896a4 + 0x18))[DAT_00210e18].btns + 0x594);
+  phaser_btn = (AnimHudBtn *)((char *)((AnimHudSlot *)(g_space_env_ptr + 0x18))[g_space_init_mode].btns + 0x540);
+  torp_btn = (AnimHudBtn *)((char *)((AnimHudSlot *)(g_space_env_ptr + 0x18))[g_space_init_mode].btns + 0x594);
   if (phaser_btn->on_press != (code *)0) {
     (*phaser_btn->on_press)(phaser_btn->widget);
   }
@@ -766,15 +838,15 @@ void anim_797b8(int button)
     util_28d24(button);
   }
   for (idx = 0x21; idx <= 0x2a; idx++) {
-    if (*(int *)(*(int *)(DAT_001896a4 + 0x28) + idx * 0x54 + 0x20) == button) {
+    if (*(int *)(*(int *)(g_space_env_ptr + 0x28) + idx * 0x54 + 0x20) == button) {
       speed_pct = (idx - 0x21) * 5;
       break;
     }
   }
-  readout = *(undefined4 **)(*(int *)(DAT_001896a4 + 0x28) + 0x9f8);
+  readout = *(undefined4 **)(*(int *)(g_space_env_ptr + 0x28) + 0x9f8);
   cpputils_fill_rect(*readout, readout[1], readout[2], readout[3], 0);
   runtime_b0b03(readout[4], "%-2d", speed_pct);
-  DAT_00210e94 = speed_pct * 0x2e;
+  g_space_saved_block = speed_pct * 0x2e;
   awayteam_318a5(readout);
   if (speed_pct == 0) {
     sound_cue_play(0x24, 0);
@@ -789,7 +861,7 @@ void anim_797b8(int button)
 void anim_798b1(void)
 {
   camera_8f924();
-  DAT_00210e04 = 1;
+  g_flight_flag_c = 1;
 }
 
 /** @brief Engages or cancels the currently highlighted tactical computer menu item.
@@ -799,14 +871,14 @@ void anim_798ce(int button)
   int item_widget;
   uint *entry;
 
-  if ((int)DAT_001680f0 == -1) {
+  if ((int)g_menu_selected == -1) {
     exit_error_unknown_engage(0);
   } else if (!*(byte *)(button + 1)) {
     exit_error_unknown_engage(0);
     sound_cue_play(0xf, 0);
   } else {
     sound_cue_play(0xe, 0);
-    item_widget = *(int *)(((int)DAT_001680f0 + 0x1e) * 0x54 + *(int *)(DAT_001896a4 + 0x58) + 0x20);
+    item_widget = *(int *)(((int)g_menu_selected + 0x1e) * 0x54 + *(int *)(g_space_env_ptr + 0x58) + 0x20);
     entry = *(uint **)(item_widget + 0x40);
     if (entry != (uint *)0) {
       switch (*entry) {
@@ -837,18 +909,18 @@ void anim_799fe(void)
   int widget;
   int idx;
 
-  if ((int)DAT_002113d4 > 0) {
-    DAT_002113d4 = (int)DAT_002113d4 - 1;
-  } else if ((int)DAT_001680f0 > 0) {
-    DAT_001680f0 = (int)DAT_001680f0 - 1;
+  if ((int)g_menu_scroll > 0) {
+    g_menu_scroll = (int)g_menu_scroll - 1;
+  } else if ((int)g_menu_selected > 0) {
+    g_menu_selected = (int)g_menu_selected - 1;
   } else {
-    DAT_001680f0 = 0;
+    g_menu_selected = 0;
   }
   for (idx = 0; idx < 7; idx++) {
-    widget = *(int *)((idx + 0x1e) * 0x54 + *(int *)(DAT_001896a4 + 0x58) + 0x20);
+    widget = *(int *)((idx + 0x1e) * 0x54 + *(int *)(g_space_env_ptr + 0x58) + 0x20);
     *(undefined1 *)(widget + 1) = 0;
   }
-  widget = *(int *)(((int)DAT_001680f0 + 0x1e) * 0x54 + *(int *)(DAT_001896a4 + 0x58) + 0x20);
+  widget = *(int *)(((int)g_menu_selected + 0x1e) * 0x54 + *(int *)(g_space_env_ptr + 0x58) + 0x20);
   *(undefined1 *)(widget + 1) = 1;
   menu_unknown_menu_item();
 }
@@ -860,18 +932,18 @@ void anim_79a9b(void)
   int widget;
   int idx;
 
-  if ((int)DAT_002113d4 + 7 < (int)lists_2b6da(DAT_002113d0)) {
-    DAT_002113d4 = (int)DAT_002113d4 + 1;
-  } else if ((int)DAT_001680f0 < 6) {
-    DAT_001680f0 = (int)DAT_001680f0 + 1;
-  } else if ((int)DAT_001680f0 == -1) {
-    DAT_001680f0 = 6;
+  if ((int)g_menu_scroll + 7 < (int)lists_2b6da(g_menu_list)) {
+    g_menu_scroll = (int)g_menu_scroll + 1;
+  } else if ((int)g_menu_selected < 6) {
+    g_menu_selected = (int)g_menu_selected + 1;
+  } else if ((int)g_menu_selected == -1) {
+    g_menu_selected = 6;
   }
   for (idx = 0; idx < 7; idx++) {
-    widget = *(int *)((idx + 0x1e) * 0x54 + *(int *)(DAT_001896a4 + 0x58) + 0x20);
+    widget = *(int *)((idx + 0x1e) * 0x54 + *(int *)(g_space_env_ptr + 0x58) + 0x20);
     *(undefined1 *)(widget + 1) = 0;
   }
-  widget = *(int *)(((int)DAT_001680f0 + 0x1e) * 0x54 + *(int *)(DAT_001896a4 + 0x58) + 0x20);
+  widget = *(int *)(((int)g_menu_selected + 0x1e) * 0x54 + *(int *)(g_space_env_ptr + 0x58) + 0x20);
   *(undefined1 *)(widget + 1) = 1;
   menu_unknown_menu_item();
 }
@@ -886,7 +958,7 @@ void anim_79b53(int clicked_widget)
 
   selected = -1;
   for (idx = 0; idx < 7; idx++) {
-    row_widget = *(int *)((idx + 0x1e) * 0x54 + *(int *)(DAT_001896a4 + 0x58) + 0x20);
+    row_widget = *(int *)((idx + 0x1e) * 0x54 + *(int *)(g_space_env_ptr + 0x58) + 0x20);
     if (clicked_widget == row_widget) {
       selected = idx;
       *(undefined1 *)(row_widget + 1) = 1;
@@ -898,7 +970,7 @@ void anim_79b53(int clicked_widget)
   }
   if (selected != -1) {
     exit_error_unknown_engage(0);
-    DAT_001680f0 = selected;
+    g_menu_selected = selected;
   }
 }
 
@@ -908,49 +980,49 @@ void anim_79bf4(undefined4 unused_arg)
 {
   uint idx;
 
-  if (*(byte *)(DAT_001896a4 + 0x74)) {
-    *(undefined1 *)(DAT_001896a4 + 0x74) = 0;
-    DAT_0016838c = 0;
-    DAT_00168390 = 0x13;
-    DAT_00168394 = 0x280;
-    DAT_00168398 = 0x128;
-    DAT_0016839c = 0x281;
-    DAT_001683a0 = 0x116;
-    DAT_001683a4 = 0x2f80;
+  if (*(byte *)(g_space_env_ptr + 0x74)) {
+    *(undefined1 *)(g_space_env_ptr + 0x74) = 0;
+    g_menu_rect_x0 = 0;
+    g_menu_rect_y0 = 0x13;
+    g_menu_rect_x1 = 0x280;
+    g_menu_rect_y1 = 0x128;
+    g_menu_icon_w = 0x281;
+    g_menu_icon_h = 0x116;
+    g_space_init_const = 0x2f80;
     for (idx = 0; idx < 6; idx++) {
-      *(undefined1 *)(*(int *)(idx * 0x10 + DAT_001896a4 + 0x18) + 0x888) = 0;
-      *(undefined1 *)(*(int *)(idx * 0x10 + DAT_001896a4 + 0x18) + 0x8dc) = 0;
+      *(undefined1 *)(*(int *)(idx * 0x10 + g_space_env_ptr + 0x18) + 0x888) = 0;
+      *(undefined1 *)(*(int *)(idx * 0x10 + g_space_env_ptr + 0x18) + 0x8dc) = 0;
     }
     help_9a6cf();
-    runtime_b966c(DAT_00210e08);
+    runtime_b966c(g_space_init_flag_a);
     runtime_b9744(0, 0, 0x3f800000, 0x3f800000, 0x3f000000, 0x3f000000, 0xaab);
   } else {
-    *(undefined1 *)(DAT_001896a4 + 0x74) = 1;
-    DAT_0016838c = 0x13f;
-    DAT_00168390 = 0x17;
-    DAT_00168394 = 0x27f;
-    DAT_00168398 = 0xf3;
-    DAT_0016839c = 0x140;
-    DAT_001683a0 = 0xdc;
-    DAT_001683a4 = 0x3abf;
+    *(undefined1 *)(g_space_env_ptr + 0x74) = 1;
+    g_menu_rect_x0 = 0x13f;
+    g_menu_rect_y0 = 0x17;
+    g_menu_rect_x1 = 0x27f;
+    g_menu_rect_y1 = 0xf3;
+    g_menu_icon_w = 0x140;
+    g_menu_icon_h = 0xdc;
+    g_space_init_const = 0x3abf;
     cpputils_fill_rect(0, 0, 0x27f, 0x1df, 0);
     help_9a6cf();
-    runtime_b966c(DAT_00210e08);
+    runtime_b966c(g_space_init_flag_a);
     runtime_b9744(0, 0, 0x3f800000, 0x3f800000, 0x3f000000, 0x3f000000, 0xaab);
     fx_load_space_background("spc00a.pic");
     cpputils_fill_rect(0x7d, 0x12e, 0x1dd, 0x1da, 0);
     awayteam_update_span_bounds(0x7d, 0x12e, 0x1dd, 0x1da);
     for (idx = 0; idx < 6; idx++) {
-      *(undefined1 *)(*(int *)(idx * 0x10 + DAT_001896a4 + 0x18) + 0x888) = 1;
-      *(undefined1 *)(*(int *)(idx * 0x10 + DAT_001896a4 + 0x18) + 0x8dc) = 1;
+      *(undefined1 *)(*(int *)(idx * 0x10 + g_space_env_ptr + 0x18) + 0x888) = 1;
+      *(undefined1 *)(*(int *)(idx * 0x10 + g_space_env_ptr + 0x18) + 0x8dc) = 1;
     }
     for (idx = 0; idx < *(uint *)g_Combat_211380; idx++) {
       *(undefined1 *)(*(int *)(&g_Combat_211380->field_0x10 + idx * 4) + 0x711) = 0;
     }
-    awayteam_undefined_type_item(DAT_001896a4 + 0x14 + DAT_00210e18 * 0x10);
+    awayteam_undefined_type_item(g_space_env_ptr + 0x14 + g_space_init_mode * 0x10);
     awayteam_update_span_bounds(0, 0, 0x27f, 0x1df);
   }
-  DAT_00210e04 = 1;
+  g_flight_flag_c = 1;
 }
 
 /** @brief Initiates a hail to the currently targeted ship in space combat.
@@ -965,11 +1037,11 @@ void anim_hail_type_had(void)
       (((*(unsigned *)(*(int *)&g_Combat_211380->field_0x4 + 0x28) & 0x80) != 0) ? 1 : 0) != 0) {
     sound_cue_play(0x5b, 0);
   } else {
-    if ((*(int *)((char *)&DAT_00211580 + 1) >> 0x18) != -1) {
-      if ((*(int *)((char *)&DAT_00211580 + 1) >> 0x18) == 7 ||
-          (*(int *)((char *)&DAT_00211580 + 1) >> 0x18) == 8 ||
-          (*(int *)((char *)&DAT_00211580 + 1) >> 0x18) == 0xe) {
-        (*(undefined1 *)((char *)&DAT_00211580 + 4)) = 7;
+    if ((*(int *)((char *)&g_hail_info + 1) >> 0x18) != -1) {
+      if ((*(int *)((char *)&g_hail_info + 1) >> 0x18) == 7 ||
+          (*(int *)((char *)&g_hail_info + 1) >> 0x18) == 8 ||
+          (*(int *)((char *)&g_hail_info + 1) >> 0x18) == 0xe) {
+        (*(undefined1 *)((char *)&g_hail_info + 4)) = 7;
         mono_print("Hail type had been previously set\n");
         hailed = ai_76ca6();
       }
@@ -998,7 +1070,7 @@ void anim_79fb9(void)
   int found;
   found = -1;
   for (i = 0; i < 5; i++) {
-    name = (*(Anim79fb9Holder **)&DAT_001896a4)->recs[i + 0x23].name;
+    name = (*(Anim79fb9Holder **)&g_space_env_ptr)->recs[i + 0x23].name;
     if (*name != (char)0) {
       found = i;
       break;

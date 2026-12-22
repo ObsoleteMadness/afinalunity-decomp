@@ -20,7 +20,7 @@
 #define g_sound_volume (DAT_00102ac4)
 
 /** Window record pumped while legaleze.spr is on screen (boot_legal_pump). [inf] Was Ghidra DAT_0018aa44 (DOS 0x18aa44). */
-#define g_legal_screen_window (DAT_0018aa44)
+#define g_main_window (DAT_0018aa44)
 
 /** Empty string literal passed as the first argument of ui_reset in main_loop. [inf] Was Ghidra DAT_000f0872 (DOS 0xf0872). */
 #define g_empty_string_a (DAT_000f0872)
@@ -336,6 +336,6 @@ void boot_sequence(void)
  *  @note [asm] DOS VA 0x13c73, 38 bytes. */
 void boot_legal_pump(undefined4 unused)
 {
-  newwins_run_window_events(&g_legal_screen_window, 0);
+  newwins_run_window_events(&g_main_window, 0);
   sprite_2769f();
 }

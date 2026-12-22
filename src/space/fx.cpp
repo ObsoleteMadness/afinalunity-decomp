@@ -518,7 +518,7 @@ void fx_7a9d3(void)
 Damage * fx_texture_info(undefined4 param_1)
 
 {
-  void *pvVar3;
+  void *materials;
   Damage *local_2c;
   void *pvVar1;
   int local_1c;
@@ -529,7 +529,7 @@ Damage * fx_texture_info(undefined4 param_1)
   local_1c = sttng3d_file_handle_has(param_1,"rb");
   if (local_1c == 0) {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n","No damage material file found.\n", "..\\space\\fx.cpp",0x13d);
-    local_2c = (Damage *)0x0;
+    return 0;
   }
   else {
     local_2c = (Damage *)(_ncalloc(0x10,"Damage","..\\space\\fx.cpp",0x141));
@@ -545,16 +545,14 @@ Damage * fx_texture_info(undefined4 param_1)
     sttng3d_seek(0x1e,0);
     sttng3d_read(pvVar1,local_18);
     sttng3d_close();
+    materials = pvVar1;
     *(int *)local_2c = local_14;
-    pvVar3 = _ncalloc(local_14 << 2,"GoodTxt","..\\space\\fx.cpp",0x157);
-    *(void **)&local_2c->field_0x4 = pvVar3;
-    pvVar3 = _ncalloc(local_14 << 2,"BadTxt","..\\space\\fx.cpp",0x158);
-    *(void **)&local_2c->field_0x8 = pvVar3;
-    pvVar3 = _ncalloc(local_14 << 2,"TxtPtr","..\\space\\fx.cpp",0x159);
-    *(void **)&local_2c->field_0xc = pvVar3;
+    *(void **)&local_2c->field_0x4 = _ncalloc(local_14 << 2,"GoodTxt","..\\space\\fx.cpp",0x157);
+    *(void **)&local_2c->field_0x8 = _ncalloc(local_14 << 2,"BadTxt","..\\space\\fx.cpp",0x158);
+    *(void **)&local_2c->field_0xc = _ncalloc(local_14 << 2,"TxtPtr","..\\space\\fx.cpp",0x159);
     for (local_1c = 0; local_1c < local_14; local_1c++) {
-      if (*(signed char *)((int)pvVar1 + local_1c * 0x24 + 0x10) != (signed char)'\0') {
-        *(undefined4 **)(*(int *)&local_2c->field_0x4 + local_1c * 4) = texture_88da0((char *)((int)pvVar1 + local_1c * 0x24 + 0x10));
+      if (*(signed char *)((int)materials + local_1c * 0x24 + 0x10) != (signed char)'\0') {
+        *(undefined4 **)(*(int *)&local_2c->field_0x4 + local_1c * 4) = texture_88da0((char *)((int)materials + local_1c * 0x24 + 0x10));
         *(undefined4 *)(*(int *)&local_2c->field_0x8 + local_1c * 4) = 0;
         *(undefined4 *)(*(int *)&local_2c->field_0xc + local_1c * 4) = 0;
         mono_print("Texture info:   %d\n", **(undefined4 **)(*(int *)&local_2c->field_0x4 + local_1c * 4));

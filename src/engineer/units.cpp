@@ -488,7 +488,7 @@ void sounds_load_ambient_track(char *res, unsigned char loop, int flags, unsigne
 
 /** Play, replace, or release audio in the shared unit sound slots.
  *  @note DOS VA 0x74bb4, 1244 bytes. */
-char *units_control_audio(char *resource, int mode, int speaker, unsigned int priority, unsigned long volume)
+char *units_control_audio(char *resource, int mode, int speaker, unsigned char priority, unsigned long volume)
 {
   if (mode == 0 && !g_ambient_audio_enabled) {
     return 0;
@@ -503,7 +503,7 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned int pr
     if (resource == 0) {
       return 0;
     }
-    slot = audio_75719((unsigned char)priority);
+    slot = audio_75719(priority);
     if (slot == -1) {
       g_last_unit_audio_slot = -1;
       return 0;
@@ -547,7 +547,7 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned int pr
     if (resource == 0) {
       return 0;
     }
-    slot = audio_75719((unsigned char)priority);
+    slot = audio_75719(priority);
     if (slot == -1) {
       g_last_unit_audio_slot = -1;
       return 0;
@@ -565,7 +565,7 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned int pr
     if (resource == 0) {
       return 0;
     }
-    slot = audio_75719((unsigned char)priority);
+    slot = audio_75719(priority);
     if (slot == -1) {
       g_last_unit_audio_slot = -1;
       return 0;

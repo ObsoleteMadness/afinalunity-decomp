@@ -1080,18 +1080,19 @@ void computer_index_page_lines(Computer *self,ComputerDbEntry *entry)
  *  @note [asm] DOS VA 0x56d4e, 815 bytes. */
 void *computer_wrap_tricorder_text(Computer *self,ComputerDbEntry *entry,int pixel_width)
 {
-  char *line;
-  char buffer[256];
-  char *scan;
-  char *lines[320];
-  int remaining;
-  short length;
   char *body;
+  char *line;
+  char *scan;
+  short length;
+  char *heading;
+  int remaining;
+  char *lines[320];
+  char buffer[256];
   int count;
   void *result;
 
   count = 0;
-  char *heading = entry->heading;
+  heading = entry->heading;
   line = heading;
   remaining = strlen(heading);
   line = heading;
@@ -1136,7 +1137,9 @@ void *computer_wrap_tricorder_text(Computer *self,ComputerDbEntry *entry,int pix
       do {
         length++;
         scan++;
-        if (*scan == ' ') unbroken = 0;
+        if (*scan == ' ') {
+          unbroken = 0;
+        }
       } while ((signed char)*scan != '\r' && length < pixel_width / 8 && (signed char)*scan != 0);
       if (length == pixel_width / 8) {
         while (*scan != ' ' && (signed char)*scan != 0 && !unbroken) {

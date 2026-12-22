@@ -85,7 +85,7 @@ int space_80e90(void);
 SpcEnv * space_error_couldn_t(void);
 undefined1 space_space_structure_seems(void);
 undefined4 space_space_combat_reduced(void);
-undefined4 space_initialization_failed_program(void);
+bool space_initialization_failed_program(void);
 void space_panels_hide(void);
 void space_panels_show(void);
 
@@ -659,7 +659,7 @@ undefined4 space_space_combat_reduced(void)
   sprite_free(*(undefined4 *)(DAT_001896a4[0x21] + 0x10),"..\\space\\space.cpp",0x1ae);
   dbgmenu_tools_memory_sanity_check();
   key_disable_held();
-  units_control_audio(0,3,8,(char)0,shiploop_get_dat_102ac4());
+  units_control_audio(0,3,8,0,shiploop_get_dat_102ac4());
   audio_75693();
   if (!(g_mono_modal_flag)) {
     for (local_18 = 0; local_18 < *(uint *)g_Combat_211380; local_18++) {
@@ -723,17 +723,14 @@ undefined4 space_space_combat_reduced(void)
 #undef DAT_001896a4
 
 #define DAT_001896a4 (*(int **)&DAT_001896a4)
-undefined4 space_initialization_failed_program(void)
+bool space_initialization_failed_program(void)
 
 {
-  undefined4 uVar1;
-  void *pvVar3;
-  
   g_flight_flag_d = 0;
   bridge_6231d(1);
   audio_75682();
   key_enable_held();
-  if ((DAT_001896a4 == 0) || (*(signed char *)(DAT_001896a4 + 0x2a) != -0x31)) {
+  if ((DAT_001896a4 == 0) || ((*(unsigned char *)(DAT_001896a4 + 0x2a) & 0xff) != 0xcf)) {
     mono_print("%s\n","Not a valid environment pointer!");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x240);
     sttng_fatal_error(0,"Not a valid environment pointer!",config_error_exit_code());
@@ -756,8 +753,7 @@ undefined4 space_initialization_failed_program(void)
   }
   spcutil_84ec5();
   stars_enough_memory_star();
-  pvVar3 = _ncalloc(0x1c,"SndPtr","..\\space\\space.cpp",0x274);
-  DAT_001896a4[0x29] = (int)(pvVar3);
+  DAT_001896a4[0x29] = (int)_ncalloc(0x1c,"SndPtr","..\\space\\space.cpp",0x274);
   if (DAT_001896a4[0x29] == 0) {
     mono_print("%s\n","Couldn\'t create a table of sound pointers");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x277);
@@ -805,9 +801,9 @@ undefined4 space_initialization_failed_program(void)
   g_space_flags = g_space_flags | 4;
   *DAT_001896a4 = 0;
   help_97f53();
-  uVar1 = help_9a387();
+  help_9a387();
   g_space_init_flag_b = 0;
-  return (int)(1);
+  return true;
 }
 #undef DAT_001896a4
 

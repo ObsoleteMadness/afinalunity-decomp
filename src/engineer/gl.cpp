@@ -1072,12 +1072,15 @@ void gl_71eb4(SHIPUNIT *self,undefined4 *param_2)
 void gl_7205a(int param_1)
 
 {
-  undefined *local_28;
-  signed char local_20 [8];
+  unsigned local_28;
+  char local_20 [8];
   int local_18;
-  undefined *local_14;
+  unsigned local_14;
   
-  if (((g_gl_cached_param_a != *(int *)(param_1 + 0x60)) || (g_gl_cached_param_b != *(int *)(param_1 + 0x38))) || (g_gl_cached_param_c != *(int *)(param_1 + 100))) {
+  if (g_gl_cached_param_a == *(int *)(param_1 + 0x60) && g_gl_cached_param_b == *(int *)(param_1 + 0x38) && g_gl_cached_param_c == *(int *)(param_1 + 100)) {
+    ;
+  }
+  else {
     awayteam_save_draw_state();
     awayteam_select_font(0);
     cpputils_fill_rect(0x94,0xee,0xee,0x164,0);
@@ -1087,20 +1090,20 @@ void gl_7205a(int param_1)
       strcpy(local_20,"---");
     }
     else {
-      runtime_b0b03(local_20,"%d",(int)ROUND(__CHP(g_x87_lost)));
+      runtime_b0b03(local_20,"%d",(int)(local_18 / 1.334));
     }
-    local_14 = (undefined *)0x0;
+    local_14 = 0;
     if (local_18 > 0) {
       if (0x960 < local_18) {
         local_18 = 0x960;
       }
-      local_14 = (undefined *)(int)ROUND(__CHP(g_x87_lost));
-      for (local_28 = (undefined *)0x0; local_28 < local_14; local_28++) {
-        if ((((uint)local_28 & 1) != 0) && (local_28 < (undefined *)0x64)) {
-          screen_draw_hline(0x163 - (int)local_28,0x9d,0xb1,0xd);
+      local_14 = (int)(local_18 / 2400.0f * 100.0);
+      for (local_28 = 0; local_28 < local_14; local_28++) {
+        if (((local_28 & 1) != 0) && (local_28 < 100)) {
+          screen_draw_hline(0x163 - local_28,0x9d,0xb1,0xd);
         }
       }
-      screen_draw_text_alias(0xa0,0x159 - (int)local_14,(Menu *)local_20);
+      screen_draw_text_alias(0xa0,0x159 - local_14,(Menu *)local_20);
     }
     else {
       screen_draw_text_alias(0xa0,0x159,(Menu *)local_20);
@@ -1115,22 +1118,22 @@ void gl_7205a(int param_1)
         strcpy(local_20,"---");
       }
       else {
-        runtime_b0b03(local_20,"%d",(int)ROUND(__CHP(g_x87_lost)));
+        runtime_b0b03(local_20,"%d",(int)(local_18 / 1.334));
       }
     }
     awayteam_set_text_colors(0x10,0);
-    local_14 = (undefined *)0x0;
+    local_14 = 0;
     if (local_18 > 0) {
-      local_14 = (undefined *)(int)ROUND(__CHP(g_x87_lost));
-      if (0x61 < (int)local_14) {
-        local_14 = (undefined *)0x64;
+      local_14 = (int)(local_18 / 2400.0f * 100.0);
+      if ((int)local_14 > 0x61) {
+        local_14 = 100;
       }
-      for (local_28 = (undefined *)0x0; local_28 < local_14; local_28++) {
-        if ((((uint)local_28 & 1) != 0) && (local_28 < (undefined *)0x64)) {
-          screen_draw_hline(0x163 - (int)local_28,0xb4,0xcf,0x10);
+      for (local_28 = 0; local_28 < local_14; local_28++) {
+        if (((local_28 & 1) != 0) && (local_28 < 100)) {
+          screen_draw_hline(0x163 - local_28,0xb4,0xcf,0x10);
         }
       }
-      screen_draw_text_alias(0xb8,0x159 - (int)local_14,(Menu *)local_20);
+      screen_draw_text_alias(0xb8,0x159 - local_14,(Menu *)local_20);
     }
     else {
       screen_draw_text_alias(0xb8,0x159,(Menu *)local_20);
@@ -1140,18 +1143,18 @@ void gl_7205a(int param_1)
       strcpy(local_20,"---");
     }
     else {
-      runtime_b0b03(local_20,"%d",(int)ROUND(__CHP(g_x87_lost)));
+      runtime_b0b03(local_20,"%d",(int)(*(int *)(param_1 + 100) / 1.334));
     }
-    local_14 = (undefined *)0x0;
+    local_14 = 0;
     if (*(int *)(param_1 + 100) > 0) {
-      local_14 = (undefined *)(int)ROUND(__CHP(g_x87_lost));
-      for (local_28 = (undefined *)0x0; (local_28 < local_14 && (local_28 < (undefined *)0x64));
+      local_14 = (int)(*(int *)(param_1 + 100) / 10380.0 * 100.0);
+      for (local_28 = 0; (local_28 < local_14 && (local_28 < 100));
           local_28++) {
-        if (((uint)local_28 & 1) != 0) {
-          screen_draw_hline(0x163 - (int)local_28,0xd2,0xe6,0x23);
+        if ((local_28 & 1) != 0) {
+          screen_draw_hline(0x163 - local_28,0xd2,0xe6,0x23);
         }
       }
-      screen_draw_text_alias(0xd2,0x159 - (int)local_14,(Menu *)local_20);
+      screen_draw_text_alias(0xd2,0x159 - local_14,(Menu *)local_20);
     }
     else {
       screen_draw_text_alias(0xd2,0x159,(Menu *)local_20);

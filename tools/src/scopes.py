@@ -180,16 +180,20 @@ def assign(root, loc, m):
 LOCK = None
 def init(l):
     global LOCK; LOCK = l
-def solve(f, func, seconds, dry=False):
+def solve(f, func, seconds, dry=False, extra=0):
     t = slots.Target(f, func); raw = t.p.read_bytes(); crlf = b"\r\n" in raw; s = raw.decode("utf-8").replace("\r\n", "\n"); a, b = span(s, func)
     try: hd, root, tail = split(s[a:b])
     except (PM.Bad, AssertionError, IndexError, AttributeError) as e: print(f"{func}: not parsed ({type(e).__name__})", flush=True); return
+    if extra:                                              # parameters nobody uses still take part in the sort: a wrong count moves the locals
+        i = hd.rindex(")"); j = hd.rindex("(", 0, i); old = hd[j + 1:i].strip()
+        if extra > 0: hd = hd[:j + 1] + ", ".join(([] if old in ("", "void") else [old]) + [f"int unused_arg{k + 1}" for k in range(extra)]) + hd[i:]
     make = lambda r: hd + "{\n" + body(r, 1) + "}" + tail
     t0 = time.time(); rnd = random.Random(len(func) * 7919 + int(t0)); n = 0
     with tempfile.TemporaryDirectory(prefix="scp_", dir=R / "build/w10", ignore_cleanup_errors=True) as tmp:
         first = t.score(s, tmp, 0); base = t.score(s[:a] + make(root) + s[b:], tmp, 0)
         if first[1]: return
-        if not base[0] or base[0] < first[0] - .03: print(f"{func}: rewritten form differs ({first[0]:.4f} vs {base[0]:.4f})", flush=True); return
+        if extra: first = (first[0], False)
+        if not base[0] or base[0] < first[0] - (.4 if extra else .03): print(f"{func}: rewritten form differs ({first[0]:.4f} vs {base[0]:.4f})", flush=True); return
         top = slots.quick_head(t, s[:a], make(root), tmp); pool = [(base[1], base[0], root)]; seen = {make(root)}; k = 0
         def run(part):
             r = measure(t, top, [x[0] for x in part], tmp, k)
@@ -218,8 +222,8 @@ def solve(f, func, seconds, dry=False):
                     if f: fixes.append(f)
             pool.sort(key=lambda x: (-x[0], -x[1])); pool = pool[:10]
         e = pool[0]; final = t.score(s[:a] + make(e[2]) + s[b:], tmp, 0)
-    good = final[1] or final[0] > first[0] + .002
-    print(f"{func}: {first[0]:.4f} -> {'EXACT' if final[1] else '%.4f' % final[0]} ({time.time() - t0:.0f}s, {n})", flush=True)
+    good = final[1] or not extra and final[0] > first[0] + .002
+    print(f"{func}{'+%d args' % extra if extra else ''}: {first[0]:.4f} -> {'EXACT' if final[1] else '%.4f' % final[0]} ({time.time() - t0:.0f}s, {n})", flush=True)
     if good and not dry:
         with LOCK or contextlib.nullcontext():
             cur = t.p.read_bytes().decode("utf-8").replace("\r\n", "\n"); a, b = span(cur, func); r = cur[:a] + make(e[2]) + cur[b:]; t.p.write_bytes((r.replace("\n", "\r\n") if crlf else r).encode("utf-8"))
@@ -228,11 +232,12 @@ def safe(a):
     except Exception as e: print(f"{a[1]}: {type(e).__name__}: {str(e)[:120]}", flush=True)
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0]); ap.add_argument("names", nargs="+"); ap.add_argument("--seconds", type=int, default=40); ap.add_argument("--jobs", type=int, default=5)
-    ap.add_argument("--dry", action="store_true"); ap.add_argument("--all", action="store_true"); ap.add_argument("--min", type=float, default=.85); ap.add_argument("--skip", help="file of VAs to leave out"); a = ap.parse_args()
+    ap.add_argument("--dry", action="store_true"); ap.add_argument("--all", action="store_true"); ap.add_argument("--args", type=int, default=0, help="also try with 1..N more (unused) parameters"); ap.add_argument("--min", type=float, default=.85); ap.add_argument("--skip", help="file of VAs to leave out"); a = ap.parse_args()
     if a.all:
         skip = set(open(a.skip).read().split()) if a.skip else set()
         rows = [r for r in csv.DictReader(open(R / "build/w10/match_rows.tsv", encoding="utf-8"), delimiter="\t") if r["exact"] != "1" and r["file"] in a.names and float(r["similarity"]) >= a.min and r["va"].lstrip("0") not in skip]
         work = [(r["file"], r["name"], a.seconds, a.dry) for r in rows]
     else: work = [(a.names[0], x, a.seconds, a.dry) for x in a.names[1:]]
+    if a.args: work = [w + (k,) for w in work for k in range(1, a.args + 1)]
     with multiprocessing.Pool(min(a.jobs, len(work) or 1), init, (multiprocessing.Lock(),)) as p:
         for _ in p.imap_unordered(safe, work, 1): pass

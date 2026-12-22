@@ -399,7 +399,7 @@ unsigned char spcutil_82e27(uint *param_1)
     if (local_28 != 0) {
       if (*(int *)(local_28 + 0x28) < g_game_clock) {
         if (*(int *)(local_28 + 0x24) != 0) {
-          units_control_audio(*(undefined4 *)(local_28 + 0x24),1,8,0,shiploop_get_dat_102ac4());
+          units_control_audio(*(char **)(local_28 + 0x24),1,8,0,shiploop_get_dat_102ac4());
         }
         if (*(int *)(local_28 + 0x38) != 0) {
           (**(code **)(local_28 + 0x38))(*(undefined4 *)(local_28 + 0x20));

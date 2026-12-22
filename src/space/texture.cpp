@@ -272,15 +272,15 @@ int texture_hit_chance(int ship)
 undefined4 * texture_88da0(char *param_1)
 
 {
-  int local_14;
-  short local_3a;
+  undefined4 local_30;
+  undefined4 local_2c;
   undefined4 *local_28;
   undefined4 *local_24;
   int local_20;
   uint local_1c;
 
   undefined1 local_18 [4];
-  undefined4 local_2c;
+  int local_14;
 
   local_24 = (undefined4 *)0x0;
   if (sttng3d_file_handle_has(param_1,"rb") == 0) {
@@ -288,7 +288,7 @@ undefined4 * texture_88da0(char *param_1)
   }
   else {
     short local_3c;
-    undefined4 local_30;
+    short local_3a;
 
     local_20 = strlen(param_1) - 3;
     for (local_1c = 0; local_1c < 3; local_1c = local_1c + 1) {
@@ -300,11 +300,15 @@ undefined4 * texture_88da0(char *param_1)
     if (runtime_b1809(local_18,"IMG",3) == 0) {
       local_14 = runtime_beb94(&local_3c);
     }
-    else if (runtime_b1809(local_18,"LBM",3) == 0) {
-      local_14 = runtime_bf428(&local_3c);
-    }
-    else if (runtime_b1809(local_18,"PCX",3) == 0) {
-      local_14 = runtime_bfa1c(&local_3c);
+    else {
+      {
+        if (runtime_b1809(local_18,"LBM",3) == 0) {
+          local_14 = runtime_bf428(&local_3c);
+        }
+        else if (runtime_b1809(local_18,"PCX",3) == 0) {
+          local_14 = runtime_bfa1c(&local_3c);
+        }
+      }
     }
     if ((short)local_14 == 0) {
       local_24 = (undefined4 *)_ncalloc(0x1c,(const char *)param_1,"..\\space\\texture.cpp",0x94);
@@ -1000,9 +1004,7 @@ void texture_8a9c5(int ship)
 uint texture_8aac1(char *ship, float *point)
 {
   float rel[3];
-  float n2[3];
-  float n1[3];
-  float n0[3];
+  float normals[3][3];
   uint side;
   float planes[3][3];
   float m[12];
@@ -1021,9 +1023,9 @@ uint texture_8aac1(char *ship, float *point)
   planes[2][0] = -0.5f;
   planes[2][1] = -0.70710677f;
   planes[2][2] = -0.5f;
-  vec_mul_matrix(n0, planes[0], m);
-  vec_mul_matrix(n1, planes[1], m);
-  vec_mul_matrix(n2, planes[2], m);
+  vec_mul_matrix(normals[0], planes[0], m);
+  vec_mul_matrix(normals[1], planes[1], m);
+  vec_mul_matrix(normals[2], planes[2], m);
   rel[0] = *(float *)(ship + 0x12c);
   rel[1] = *(float *)(ship + 0x130);
   rel[2] = *(float *)(ship + 0x134);
@@ -1033,13 +1035,13 @@ uint texture_8aac1(char *ship, float *point)
   swap = rel[1];
   rel[1] = -rel[2];
   rel[2] = swap;
-  if (runtime_b884c(n0, rel) == 1) {
+  if (runtime_b884c(normals[0], rel) == 1) {
     side |= 4;
   }
-  if (runtime_b884c(n1, rel) == 1) {
+  if (runtime_b884c(normals[1], rel) == 1) {
     side |= 2;
   }
-  if (runtime_b884c(n2, rel) == 1) {
+  if (runtime_b884c(normals[2], rel) == 1) {
     side |= 1;
   }
   return side;

@@ -2128,21 +2128,19 @@ void transprm_sprite_obj(void)
     sprite_free(phaser_map, "..\\bridge\\transprm.cpp", 0x889);
   }
   if (hide_tricorder) {
-    obj_handle = (Menu *)object_find(0x7003);
-    if (lists_find_node(g_transporter_src_list, (Object *)obj_handle) != (int *)0) {
-      g_transporter_src_list = (undefined4)((Menu *)lists_remove(g_transporter_src_list, obj_handle));
+    Menu *tricorder = (Menu *)object_find(0x7003);
+    if (lists_find_node(g_transporter_src_list, (Object *)tricorder) != (int *)0) {
+      g_transporter_src_list = (undefined4)((Menu *)lists_remove(g_transporter_src_list, tricorder));
     }
   }
   for (list_node = (Menu *)g_transporter_src_list; list_node != (Menu *)0;
        list_node = *(Menu **)((int)&list_node->field5_0x6 + 2)) {
-    undefined4 *item_obj;
-
-    item_obj = *(undefined4 **)list_node;
-    *(undefined1 *)(item_obj + 0xc) = 0xff;
-    *(byte *)(item_obj + 1) |= 0x40;
+    crew = *(Object **)list_node;
+    *(undefined1 *)((undefined4 *)crew + 0xc) = 0xff;
+    *(byte *)((undefined4 *)crew + 1) |= 0x40;
     g_transporter_src_count = (int)g_transporter_src_count + 1;
     *(int **)&list_node->field_0x4 =
-        (int *)new("..\\bridge\\transprm.cpp", 0x89a) NEW_sprite_23ce6_b8(newwins_icon_file(*item_obj), 0);
+        (int *)new("..\\bridge\\transprm.cpp", 0x89a) NEW_sprite_23ce6_b8(newwins_icon_file(*(undefined4 *)crew), 0);
     sprite_hide(*(undefined4 *)&list_node->field_0x4);
     mono_print("SPRITE FOR OBJ: %x\n", **(undefined4 **)list_node);
   }

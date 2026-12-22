@@ -865,12 +865,14 @@ int universe_class_budget(AstroSystem *sys, AstroPlanet *planet, int class_a, in
 int universe_planet_class(AstroSystem *sys, AstroPlanet *planet)
 {
   AstroPoint pos;
+  int r;
   long seed;
 
   pos = planet->pos;
   seed = universe_combine_coords(pos);
+  int zone;
   {
-    int zone = universe_star_value(sys->star_class, seed);
+    zone = universe_star_value(sys->star_class, seed);
     if (zone >= 1 && zone <= 3) {
       if (diff_random(99) >= 0x2d) {
         if (sys->star_class <= 0x19 || !sys->bits.bit_10) {
@@ -881,7 +883,7 @@ int universe_planet_class(AstroSystem *sys, AstroPlanet *planet)
         }
       }
       if (diff_random(99) >= 0x5a) {
-        int r = diff_random(2);
+        r = diff_random(2);
         if (r == 0) {
           return universe_class_budget(sys, planet, 2, 10);
         }
@@ -900,7 +902,7 @@ int universe_planet_class(AstroSystem *sys, AstroPlanet *planet)
           return universe_class_budget(sys, planet, 0xd, 10);
         }
       }
-      int r = diff_random(2);
+      r = diff_random(2);
       if (r == 0) {
         return universe_class_budget(sys, planet, 3, 10);
       }
@@ -936,7 +938,7 @@ int universe_planet_class(AstroSystem *sys, AstroPlanet *planet)
       if (diff_random(99) >= 0x61) {
         return universe_class_budget(sys, planet, 0xf, 1);
       }
-      int r = diff_random(2);
+      r = diff_random(2);
       if (r == 0) {
         return universe_class_budget(sys, planet, 7, 0xb);
       }

@@ -868,7 +868,7 @@ void weapons_target_cloaked_no(int firing_ship, char target_lock, int spread)
                 frame.audio_level = ((*(double *)&g_weapons_audio_range - frame.audio_distance) / *(double *)&g_weapons_audio_range) * (int)g_sound_volume;
               }
               frame.conversion.bits = (int)frame.audio_level;
-              units_control_audio(*(undefined4 *)(firing_ship + 0x124),1,8,0,frame.conversion.bits);
+              units_control_audio(*(char **)(firing_ship + 0x124),1,8,0,frame.conversion.bits);
             }
           }
         }
@@ -1406,7 +1406,7 @@ void weapons_engaging_auto_defenses(int param_1)
             local_5c = (float)g_sound_volume * (((float)(*(double *)&g_autodefense_audio_range) - local_40) / (float)(*(double *)&g_autodefense_audio_range));
           }
           local_40 = (float)(int)ROUND(__CHP(g_x87_lost));
-          units_control_audio(*(undefined4 *)(param_1 + 0x120),1,8,0,local_40);
+          units_control_audio(*(char **)(param_1 + 0x120),1,8,0,local_40);
         }
         camera_try_increasing_camera(param_1,0,*(uint *)(param_1 + 200) | 0x4000);
       }

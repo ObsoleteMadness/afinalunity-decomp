@@ -1029,7 +1029,7 @@ void anim_79bf4(undefined4 unused_arg)
       *(undefined1 *)(*(int *)(0x18 + g_space_env_ptr + idx * 0x10) + 0x8dc) = 1;
     }
     for (idx = 0; idx < *(uint *)g_Combat_211380; idx++) {
-      *(undefined1 *)(*(int *)(&g_Combat_211380->field_0x10 + idx * 4) + 0x711) = 0;
+      *(undefined1 *)(*(int *)(idx * 4 + (char *)g_Combat_211380 + 0x10) + 0x711) = 0;
     }
     panel_draw(g_space_init_mode * 0x10 + (g_space_env_ptr + 0x14));
     awayteam_update_span_bounds(0, 0, 0x27f, 0x1df);

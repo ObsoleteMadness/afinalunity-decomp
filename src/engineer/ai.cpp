@@ -11,6 +11,8 @@
 #include "classes.h"
 #include "globals.h"
 #include "protos_loose.h"
+#include "combat_env.h"
+#include "space_env.h"
 #include "draft_compat.h"
 
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra DAT_001896a4 (DOS 0x1896a4). */
@@ -1059,38 +1061,6 @@ struct CombatAiShip {
 };
 
 /** Temporary geometry and control state used while updating a ship's combat target. */
-struct CombatAiTickFrame {
-  int target_escape_flag;
-  int ship_escape_flag;
-  undefined4 *spread_label;
-  int minimum_spread;
-  int maximum_spread;
-  int spread_control;
-  unsigned int spread_control_index;
-  int spread_limit;
-  int bank;
-  int pitch;
-  int yaw_or_spread;  /**< DOS reuses the yaw slot for the spread setting. */
-  float transformed_lateral[3]; /**< Target direction in the aiming plane. */
-  float transformed_delta[3];
-  float rotation[12];
-  float lateral[3];
-  float delta[3];
-  float *position;
-  char aim_aligned;
-  char reserved_27[3];
-  int reserved_24;
-  int target_leaving;
-  int candidate_leaving;
-  int candidate;
-  int target;
-  float distance;
-  unsigned int ship_index;
-  char target_unavailable;
-  char reserved_07[3];
-  char player_ship;
-  char reserved_03[3];
-};
 
 extern const float combat_advice_range;  /* DOS 0xf8f20 */
 extern const float combat_ai_release_range;  /* DOS 0xf8f35 */
@@ -1109,15 +1079,18 @@ undefined1 texture_8ac6f(int ship_address);
  *  @note DOS VA 0x77324, 2955 bytes. */
 void ai_update_combat_tactics(int ship_address)
 {
-  CombatAiTickFrame frame;
+  int target;
+  float distance;
+  int ship_index;
+  char player_ship;
 
-  frame.player_ship = '\x01';
-  frame.target_unavailable = '\0';
+  player_ship = '\x01';
+  char target_unavailable = '\0';
   if (((CombatAiShip *)ship_address)->control_type != 6) {
     if (((((CombatAiShip *)ship_address)->target == 0) || (((CombatAiShip *)((CombatAiShip *)ship_address)->target)->inactive != 0)) || (g_space_target_id == 0x43)) {
-      if (((CombatAiShip * )ship_address)->tactics_enabled) {
-        if (((CombatAiShip * )ship_address)->tactics_buffer != 0) {
-          if (((CombatAiShip * )ship_address)->tactics_tick < (int)g_game_clock) {
+      if (((CombatAiShip *)ship_address)->tactics_enabled) {
+        if (((CombatAiShip *)ship_address)->tactics_buffer != 0) {
+          if (((CombatAiShip *)ship_address)->tactics_tick < (int)g_game_clock) {
             tactics_run(((CombatAiShip *)ship_address)->tactics_buffer);
             ((CombatAiShip *)ship_address)->tactics_tick = g_game_clock + 0x12;
           }
@@ -1126,23 +1099,22 @@ void ai_update_combat_tactics(int ship_address)
     }
     else if (((CombatAiShip *)ship_address)->combat_update_tick <= (int)g_game_clock) {
       if (((CombatAiShip *)ship_address)->control_type != 2) {
-        frame.player_ship = '\0';
+        player_ship = '\0';
       }
       else {
-        for (frame.ship_index = 0; frame.ship_index < *(uint *)g_Combat_211380; frame.ship_index++) {
-          frame.candidate = ((int *)&g_Combat_211380->field_0x10)[frame.ship_index];
-          if (frame.candidate != ((CombatAiShip * )ship_address)->target) {
-            if (frame.candidate != ship_address) {
-              if (((CombatAiShip *)frame.candidate)->status & 0x08000000) {
-                frame.candidate_leaving = 1;
-              }
-              else {
-                frame.candidate_leaving = 0;
-              }
-              if (!frame.candidate_leaving && !texture_8ac6f(frame.candidate) &&
-                ((CombatAiShip *)frame.candidate)->strength - ((CombatAiShip *)((CombatAiShip *)ship_address)->target)->strength > 0x28) {
-                ((CombatAiShip *)ship_address)->target = frame.candidate;
-                break;
+        for (ship_index = 0; ship_index < *(uint *)g_Combat_211380; ship_index++) {
+          int candidate;
+
+          candidate = (int)g_combat->ships[ship_index];
+          if (candidate != ((CombatAiShip *)ship_address)->target) {
+            if (candidate != ship_address) {
+              if (!(((CombatAiShip *)candidate)->status & 0x08000000 ? 1 : 0)) {
+                if (!texture_8ac6f(candidate)) {
+                  if (((CombatAiShip *)candidate)->strength - ((CombatAiShip *)((CombatAiShip *)ship_address)->target)->strength > 0x28) {
+                    ((CombatAiShip *)ship_address)->target = candidate;
+                    break;
+                  }
+                }
               }
             }
           }
@@ -1154,24 +1126,18 @@ void ai_update_combat_tactics(int ship_address)
           camera_91368(((CombatAiShip *)ship_address)->target);
         }
       }
-      frame.target = ((CombatAiShip *)ship_address)->target;
-      if (frame.player_ship) {
-        if (((CombatAiShip *)frame.target)->status & 0x08000000) {
-          frame.target_leaving = 1;
-        }
-        else {
-          frame.target_leaving = 0;
-        }
-        if (frame.target_leaving) {
-          frame.target_unavailable = '\x01';
+      target = ((CombatAiShip *)ship_address)->target;
+      if (player_ship) {
+        if (((CombatAiShip *)target)->status & 0x08000000 ? 1 : 0) {
+          target_unavailable = '\x01';
         }
       }
       /* Compute the target range before handling aim and advice. */
-      frame.distance = runtime_b81ec(((CombatAiShip *)ship_address)->position,((CombatAiShip *)frame.target)->position);
-      if ((((CombatAiShip *)ship_address)->advice_tick < (int)g_game_clock) && !frame.target_unavailable) {
+      distance = runtime_b81ec(((CombatAiShip *)ship_address)->position,((CombatAiShip *)target)->position);
+      if ((((CombatAiShip *)ship_address)->advice_tick < (int)g_game_clock) && !target_unavailable) {
         ((CombatAiShip *)ship_address)->advice_tick = g_game_clock + 0x5af;
-        if (frame.distance < combat_advice_range) {
-          if (!frame.player_ship) {
+        if (distance < combat_advice_range) {
+          if (!player_ship) {
             if (g_difficulty == 0) {
               if (util_random_below(3) == 1) {
                 weapons_engaging_auto_defenses(ship_address);
@@ -1185,201 +1151,193 @@ void ai_update_combat_tactics(int ship_address)
             weapons_engaging_auto_defenses(ship_address);
           }
         }
-        frame.position = ((CombatAiShip *)ship_address)->position;
-        frame.delta[0] = ((CombatAiShip *)frame.target)->position[0] - *frame.position;
-        frame.delta[1] = frame.position[2] - ((CombatAiShip *)frame.target)->position[2];
-        frame.delta[2] = ((CombatAiShip *)frame.target)->position[1] - frame.position[1];
-        frame.lateral[0] = frame.delta[2];
-        frame.lateral[1] = 0.0;
-        frame.lateral[2] = -frame.delta[0];
-        runtime_b83b8(((int *)frame.position)[9],((int *)frame.position)[10], ((int *)frame.position)[11],frame.rotation);
-        runtime_b84b8(&frame.transformed_delta[0],&frame.delta[0],frame.rotation);
-        runtime_b84b8(frame.transformed_lateral,&frame.lateral[0],frame.rotation);
-        frame.delta[0] = frame.transformed_delta[0];
-        frame.delta[2] = frame.transformed_delta[2];
-        frame.delta[1] = 0.0;
-        frame.yaw_or_spread = runtime_b80bc(frame.transformed_delta[0],frame.transformed_delta[2]);
-        frame.pitch = runtime_b80bc(-frame.transformed_delta[1],runtime_b8228(&frame.delta[0]));
-        runtime_b83b8(frame.yaw_or_spread,frame.pitch,0,frame.rotation);
-        runtime_b84b8(&frame.lateral[0],frame.transformed_lateral,frame.rotation);
-        frame.bank = runtime_b80bc(frame.lateral[1],frame.lateral[0]);
-        frame.aim_aligned = '\0';
-        if (frame.yaw_or_spread > 0x1e00 && frame.yaw_or_spread < 0x2200) {
-          if (frame.pitch < 0x200 || frame.pitch > 0x3e00) {
-            frame.aim_aligned = 1;
+        int yaw_or_spread;
+        int bank;
+        int pitch;
+        float transformed_lateral[3];
+        float transformed_delta[3];
+        float rotation[12];
+        float lateral[3];
+        float delta[3];
+        float *position;
+        char aim_aligned;
+
+        position = ((CombatAiShip *)ship_address)->position;
+        delta[0] = ((CombatAiShip *)target)->position[0] - *position;
+        delta[1] = position[2] - ((CombatAiShip *)target)->position[2];
+        delta[2] = ((CombatAiShip *)target)->position[1] - position[1];
+        lateral[0] = delta[2];
+        lateral[1] = 0.0;
+        lateral[2] = -delta[0];
+        runtime_b83b8(((int *)position)[9],((int *)position)[10], ((int *)position)[11],rotation);
+        runtime_b84b8(&transformed_delta[0],&delta[0],rotation);
+        runtime_b84b8(transformed_lateral,&lateral[0],rotation);
+        delta[0] = transformed_delta[0];
+        delta[2] = transformed_delta[2];
+        delta[1] = 0.0;
+        yaw_or_spread = runtime_b80bc(transformed_delta[0],transformed_delta[2]);
+        pitch = runtime_b80bc(-transformed_delta[1],runtime_b8228(&delta[0]));
+        runtime_b83b8(yaw_or_spread,pitch,0,rotation);
+        runtime_b84b8(&lateral[0],transformed_lateral,rotation);
+        bank = runtime_b80bc(lateral[1],lateral[0]);
+        aim_aligned = '\0';
+        if (yaw_or_spread > 0x1e00 && yaw_or_spread < 0x2200) {
+          if (pitch < 0x200 || pitch > 0x3e00) {
+            aim_aligned = 1;
           }
         }
-        else if ((frame.yaw_or_spread > 0x3e00 || frame.yaw_or_spread < 0x200) &&
-                 (frame.pitch < 0x200 || frame.pitch > 0x3e00)) {
-          frame.aim_aligned = 1;
+        else if (yaw_or_spread > 0x3e00 || yaw_or_spread < 0x200) {
+          if (pitch < 0x200 || pitch > 0x3e00) {
+            aim_aligned = 1;
+          }
         }
-        if (frame.aim_aligned) {
-          frame.yaw_or_spread = (frame.yaw_or_spread + frame.pitch) >> 1;
-          if (0x2000 < frame.yaw_or_spread) {
-            frame.yaw_or_spread = 0x4000 - frame.yaw_or_spread;
+        if (aim_aligned) {
+          yaw_or_spread = (yaw_or_spread + pitch) >> 1;
+          if (0x2000 < yaw_or_spread) {
+            yaw_or_spread = 0x4000 - yaw_or_spread;
           }
-          if (frame.yaw_or_spread < 0x800) {
-            frame.spread_limit = frame.yaw_or_spread;
-          }
-          else {
-            frame.spread_limit = 0x800;
-          }
-          frame.yaw_or_spread = frame.spread_limit;
-          if (!frame.player_ship) {
+          yaw_or_spread = yaw_or_spread < 0x800 ? yaw_or_spread : 0x800;
+          if (!player_ship) {
             if (g_difficulty == 0) {
               if (util_random_below(3) == 1) {
-                weapons_target_cloaked_no(ship_address,1,frame.yaw_or_spread);
+                weapons_target_cloaked_no(ship_address,1,yaw_or_spread);
               }
             }
             else {
-              weapons_target_cloaked_no(ship_address,1,frame.yaw_or_spread);
+              weapons_target_cloaked_no(ship_address,1,yaw_or_spread);
             }
           }
           else {
-            weapons_target_cloaked_no(ship_address,1,frame.yaw_or_spread);
+            weapons_target_cloaked_no(ship_address,1,yaw_or_spread);
           }
-          if (frame.player_ship) {
-            frame.yaw_or_spread /= 0xe6;
-            if (frame.yaw_or_spread != 0) {
-              frame.yaw_or_spread++;
+          if (player_ship) {
+            undefined4 *spread_label;
+            int spread_control;
+            unsigned int spread_control_index;
+
+            yaw_or_spread /= 0xe6;
+            if (yaw_or_spread != 0) {
+              yaw_or_spread++;
             }
-            for (frame.spread_control_index = 0x21; frame.spread_control_index <= 0x2a; frame.spread_control_index++) {
-              frame.spread_control = *(int *)(*(int *)(g_space_env_ptr + 0x28) + frame.spread_control_index * 0x54 + 0x20);
-              if (*(signed char *)(frame.spread_control + 1) != (signed char)'\0') {
-                *(undefined1 *)(frame.spread_control + 1) = 0;
+            for (spread_control_index = 0x21; spread_control_index <= 0x2a; spread_control_index++) {
+              spread_control = *(int *)(*(int *)(g_space_env_ptr + 0x28) + spread_control_index * 0x54 + 0x20);
+              if (*(signed char *)(spread_control + 1) != (signed char)'\0') {
+                *(undefined1 *)(spread_control + 1) = 0;
                 if (g_space_init_mode == 1) {
-                  panel_button_draw(frame.spread_control);
+                  panel_button_draw(spread_control);
                 }
                 break;
               }
             }
-            if (frame.yaw_or_spread < 9) {
-              frame.maximum_spread = frame.yaw_or_spread;
-            }
-            else {
-              frame.maximum_spread = 9;
-            }
-            frame.yaw_or_spread = frame.maximum_spread;
-            if (frame.yaw_or_spread > 0) {
-              frame.minimum_spread = frame.yaw_or_spread;
-            }
-            else {
-              frame.minimum_spread = 0;
-            }
-            frame.yaw_or_spread = frame.minimum_spread;
-            g_space_saved_block = frame.yaw_or_spread * 0xe6;
-            frame.spread_control = *(int *)(*(int *)(g_space_env_ptr + 0x28) + (frame.yaw_or_spread + 0x21) * 0x54 + 0x20);
-            *(undefined1 *)(frame.spread_control + 1) = 1;
+            yaw_or_spread = yaw_or_spread < 9 ? yaw_or_spread : 9;
+            yaw_or_spread = yaw_or_spread > 0 ? yaw_or_spread : 0;
+            g_space_saved_block = yaw_or_spread * 0xe6;
+            spread_control = (int)g_space->panels[1].controls[yaw_or_spread + 0x21].indicator;
+            *(undefined1 *)(spread_control + 1) = 1;
             if (g_space_init_mode == 1) {
-              panel_button_draw(frame.spread_control);
-              frame.spread_label = *(undefined4 **)(*(int *)(g_space_env_ptr + 0x28) + 0x9f8);
-              cpputils_fill_rect(*frame.spread_label,frame.spread_label[1],frame.spread_label[2],frame.spread_label[3],0);
-              runtime_b0b03(frame.spread_label[4],"%-2d",frame.yaw_or_spread * 5);
-              mono_print("spread: %d\n",frame.yaw_or_spread * 5);
-              label_draw(frame.spread_label);
+              panel_button_draw(spread_control);
+              spread_label = *(undefined4 **)(*(int *)(g_space_env_ptr + 0x28) + 0x9f8);
+              cpputils_fill_rect(*spread_label,spread_label[1],spread_label[2],spread_label[3],0);
+              runtime_b0b03(spread_label[4],"%-2d",yaw_or_spread * 5);
+              mono_print("spread: %d\n",yaw_or_spread * 5);
+              label_draw(spread_label);
             }
           }
         }
       }
-      if (((frame.distance > combat_ai_release_range) && (g_ai_active != 0))) {
+      if (((distance > combat_ai_release_range) && (g_ai_active != 0))) {
         anim_7865d();
       }
-      else if (frame.distance < combat_ai_engage_range && !frame.target_unavailable) {
+      else if (distance < combat_ai_engage_range && !target_unavailable) {
         if (g_ai_active == 0) {
           anim_785e7();
         }
       }
       else {
         ((CombatAiShip *)ship_address)->tactics_resume_tick = g_game_clock + 0x16bc;
-        if ((!(texture_8ac6f(frame.target))) && !frame.target_unavailable) {
-          ((CombatAiShip *)ship_address)->pursuit_position[0] = ((CombatAiShip *)frame.target)->position[0];
-          ((CombatAiShip *)ship_address)->pursuit_position[1] = ((CombatAiShip *)frame.target)->position[1];
-          ((CombatAiShip *)ship_address)->pursuit_position[2] = ((CombatAiShip *)frame.target)->position[2];
+        if ((!(texture_8ac6f(target))) && !target_unavailable) {
+          ((CombatAiShip *)ship_address)->pursuit_position[0] = ((CombatAiShip *)target)->position[0];
+          ((CombatAiShip *)ship_address)->pursuit_position[1] = ((CombatAiShip *)target)->position[1];
+          ((CombatAiShip *)ship_address)->pursuit_position[2] = ((CombatAiShip *)target)->position[2];
           ((CombatAiShip *)ship_address)->pursuit_position_valid = 1;
         }
         ((CombatAiShip *)ship_address)->desired_speed = 999.0f;
       }
       if (((CombatAiShip *)ship_address)->assessment_tick < (int)g_game_clock) {
         ((CombatAiShip *)ship_address)->assessment_tick = g_game_clock + 0x5af;
-        if (((((((CombatAiShip *)frame.target)->strength > ((CombatAiShip *)ship_address)->strength * 3) && (((CombatAiShip *)ship_address)->strength <= 0x28))) && (runtime_b81ec(((CombatAiShip *)ship_address)->position,((CombatAiShip *)frame.target)->position) < combat_retreat_range))) {
-          if (((!!(frame.player_ship)) && !frame.target_unavailable)) {
+        if (((CombatAiShip *)target)->strength > ((CombatAiShip *)ship_address)->strength * 3 && ((CombatAiShip *)ship_address)->strength <= 0x28) {
+          if (runtime_b81ec(((CombatAiShip *)ship_address)->position,((CombatAiShip *)target)->position) < combat_retreat_range) {
+          if (((!!(player_ship)) && !target_unavailable)) {
             ai_77eaf(ship_address);
           }
           else {
             mono_print("Get me outa here.\n");
           }
           ((CombatAiShip *)ship_address)->tactics_resume_tick = g_game_clock + 0x2223;
+          return;
+          }
         }
-        else if (((CombatAiShip *)frame.target)->retreat_tick != 0) {
+        if (((CombatAiShip *)target)->retreat_tick != 0) {
           ((CombatAiShip *)ship_address)->tactics_resume_tick = g_game_clock + 0xb5e;
-          if (!frame.target_unavailable && (0x5af < ((CombatAiShip *)frame.target)->retreat_tick - (int)g_game_clock)) {
+          if (!target_unavailable && (0x5af < ((CombatAiShip *)target)->retreat_tick - (int)g_game_clock)) {
             anim_7831d(ship_address);
             weapons_target_cloaked_no(ship_address,1,0x38e);
           }
-          else if (frame.player_ship) {
+          else if (player_ship) {
             ai_77eaf(ship_address);
           }
           else {
             mono_print("Get me outa here.\n");
           }
         }
+        else if (((((CombatAiShip *)ship_address)->status & 0x00100000 ? 1 : 0) && !target_unavailable)) {
+          mono_print("%s is gonna be nuked.\n",ship_address);
+          anim_78137(ship_address);
+          ((CombatAiShip *)ship_address)->tactics_resume_tick = g_game_clock + 0xb5e;
+        }
+        else if (((((CombatAiShip *)target)->status & 0x00100000 ? 1 : 0) && !target_unavailable)) {
+          mono_print("%s is lame.\n",target);
+          anim_7831d(ship_address);
+          ((CombatAiShip *)ship_address)->tactics_resume_tick = g_game_clock + 0xb5e;
+        }
         else {
-          if (((CombatAiShip *)ship_address)->status & 0x00100000) {
-            frame.ship_escape_flag = 1;
-          }
-          else {
-            frame.ship_escape_flag = 0;
-          }
-          if ((frame.ship_escape_flag && !frame.target_unavailable)) {
-            mono_print("%s is gonna be nuked.\n",ship_address);
-            anim_78137(ship_address);
-            ((CombatAiShip *)ship_address)->tactics_resume_tick = g_game_clock + 0xb5e;
-          }
-          else {
-            if (((CombatAiShip *)frame.target)->status & 0x00100000) {
-              frame.target_escape_flag = 1;
-            }
-            else {
-              frame.target_escape_flag = 0;
-            }
-            if ((frame.target_escape_flag && !frame.target_unavailable)) {
-              mono_print("%s is lame.\n",frame.target);
-              anim_7831d(ship_address);
-              ((CombatAiShip *)ship_address)->tactics_resume_tick = g_game_clock + 0xb5e;
-            }
-            else {
-              if (((CombatAiShip *)ship_address)->tactics_enabled) {
-                if (((CombatAiShip *)ship_address)->tactics_buffer && ((CombatAiShip *)ship_address)->tactics_resume_tick < (int)g_game_clock &&
-                      ((CombatAiShip *)ship_address)->tactics_tick < (int)g_game_clock) {
+          if (((CombatAiShip *)ship_address)->tactics_enabled) {
+            if (((CombatAiShip *)ship_address)->tactics_buffer) {
+              if (((CombatAiShip *)ship_address)->tactics_resume_tick < (int)g_game_clock) {
+                if (((CombatAiShip *)ship_address)->tactics_tick < (int)g_game_clock) {
                   ((CombatAiShip *)ship_address)->tactics_tick = g_game_clock + 0x12;
                   tactics_run(((CombatAiShip *)ship_address)->tactics_buffer);
                 }
               }
-              else if (frame.player_ship && ((CombatAiShip *)ship_address)->tactics_buffer && g_menu_dirty) {
-                tactics_7d55e(((CombatAiShip *)*(int *)&g_Combat_211380->field_0xc)->tactics_buffer);
-              }
-              if (frame.distance > combat_pursuit_range) {
-                ((CombatAiShip *)ship_address)->tactics_resume_tick = g_game_clock + 0xb5e;
-                if ((!(texture_8ac6f(frame.target))) && !frame.target_unavailable) {
-                  ((CombatAiShip *)ship_address)->pursuit_position[0] = ((CombatAiShip *)frame.target)->position[0];
-                  ((CombatAiShip *)ship_address)->pursuit_position[1] = ((CombatAiShip *)frame.target)->position[1];
-                  ((CombatAiShip *)ship_address)->pursuit_position[2] = ((CombatAiShip *)frame.target)->position[2];
-                  ((CombatAiShip *)ship_address)->pursuit_position_valid = 1;
-                }
-                ((CombatAiShip *)ship_address)->desired_speed = 700.0f;
-              }
-              else if ((frame.distance > combat_maneuver_range) && !frame.target_unavailable) {
-                ((CombatAiShip *)ship_address)->desired_speed = 500.0f;
-                ai_77ee9(ship_address,(int)frame.distance);
-              }
             }
+          }
+          else if (player_ship) {
+            if (((CombatAiShip *)ship_address)->tactics_buffer && g_menu_dirty) {
+              tactics_7d55e(((CombatAiShip *)*(int *)&g_Combat_211380->field_0xc)->tactics_buffer);
+            }
+          }
+          if (distance > combat_pursuit_range) {
+            ((CombatAiShip *)ship_address)->tactics_resume_tick = g_game_clock + 0xb5e;
+            if ((!(texture_8ac6f(target))) && !target_unavailable) {
+              ((CombatAiShip *)ship_address)->pursuit_position[0] = ((CombatAiShip *)target)->position[0];
+              ((CombatAiShip *)ship_address)->pursuit_position[1] = ((CombatAiShip *)target)->position[1];
+              ((CombatAiShip *)ship_address)->pursuit_position[2] = ((CombatAiShip *)target)->position[2];
+              ((CombatAiShip *)ship_address)->pursuit_position_valid = 1;
+            }
+            ((CombatAiShip *)ship_address)->desired_speed = 700.0f;
+            return;
+          }
+          if ((distance > combat_maneuver_range) && !target_unavailable) {
+            ((CombatAiShip *)ship_address)->desired_speed = 500.0f;
+            ai_77ee9(ship_address,(int)distance);
+                return;
           }
         }
       }
-      else if (((CombatAiShip * )ship_address)->tactics_enabled) {
-        if (((CombatAiShip * )ship_address)->tactics_buffer != 0) {
-          if (((CombatAiShip * )ship_address)->tactics_resume_tick < (int)g_game_clock) {
-            if (((CombatAiShip * )ship_address)->tactics_tick < (int)g_game_clock) {
+      else if (((CombatAiShip *)ship_address)->tactics_enabled) {
+        if (((CombatAiShip *)ship_address)->tactics_buffer != 0) {
+          if (((CombatAiShip *)ship_address)->tactics_resume_tick < (int)g_game_clock) {
+            if (((CombatAiShip *)ship_address)->tactics_tick < (int)g_game_clock) {
               ((CombatAiShip *)ship_address)->tactics_tick = g_game_clock + 0x12;
               tactics_run(((CombatAiShip *)ship_address)->tactics_buffer);
             }

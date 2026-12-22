@@ -569,7 +569,7 @@ char astro_can_engage(void);
 bool astro_engage(signed char under_way);
 undefined4 astro_gas_supergiant_within(int param_1,undefined4 param_2,undefined4 param_3);
 long astro_open_course_panel(WindowHead *window,WinEventRecord *ev,long arg);
-long astro_open_display_panel(void);
+long astro_open_display_panel(WindowHead *window,WinEventRecord *ev,long arg);
 void astro_open_resources(void);
 void astro_close_resources(void);
 void astro_selection_to_cursor(void);
@@ -639,7 +639,7 @@ bool astro_engage(signed char under_way);
 undefined4 astro_gas_supergiant_within(int param_1,undefined4 param_2,undefined4 param_3);
 undefined4 astro_46847(void);
 long astro_open_course_panel(WindowHead *window,WinEventRecord *ev,long arg);
-long astro_open_display_panel(void);
+long astro_open_display_panel(WindowHead *window,WinEventRecord *ev,long arg);
 void astro_create_windows(undefined4 param_1);
 void astro_open_resources(void);
 void astro_close_resources(void);
@@ -2296,9 +2296,12 @@ int display_delete_window(int *window); /* DOS 0x279d0 */
  *  first use (each calls astro_display_clicked with its filter number), makes the display panel current and draws it:
  *  the two panel frames, the filter names, and each filter's box lit (0x90) when its bit is set, else dim (0xac).
  *  @note [asm] DOS 0x46d4d. */
-long astro_open_display_panel(void)
+long astro_open_display_panel(WindowHead *window,WinEventRecord *ev,long arg)
 {
+  NewwinsWindow *filter;
+  WinHandler handler;
   int feature;
+  int y;
 
   if (g_astro_panel_a != 0) {
     delete (NewwinsWindow *)g_astro_panel_a;
@@ -2308,9 +2311,6 @@ long astro_open_display_panel(void)
     sprite_hide(g_engine_sprite);
   }
   if (g_astro_panel_b == 0) {
-    WinHandler handler;
-    NewwinsWindow *filter;
-
     g_astro_panel_b = (long)new (ASTRO_FILE,0xa14) NewwinsWindow(&g_main_window,0,0,1,1,0);
     filter = new (ASTRO_FILE,0xa16) NewwinsWindow((void *)g_astro_panel_b,0x18e,0x66,0x209,0x79,0);
     handler.event = WIN_PRESS;
@@ -2385,8 +2385,6 @@ long astro_open_display_panel(void)
     cpputils_fill_rect(0x18e,0x7e,0x208,0x90,0xac);
   }
   for (feature = 0; feature < 5; feature++) {
-    int y;
-
     y = feature * 0x18 + 0xa9;
     if ((*(int *)((char *)&g_astro_screen.show_systems - 2) >> 16) & 1 << feature) {
       cpputils_fill_rect(0x1a7,y,0x208,y + 0x12,0x90);

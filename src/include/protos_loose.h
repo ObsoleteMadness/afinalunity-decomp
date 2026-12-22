@@ -4525,7 +4525,7 @@ int units_74897(...);
 int * units_749e7(...);
 #endif
 #ifndef NOPROTO_units_control_audio
-char * units_control_audio(...);
+char *units_control_audio(char *resource, int mode, int speaker, unsigned char priority, unsigned long volume);
 #endif
 #ifndef NOPROTO_universe_5b678
 void universe_load(...);

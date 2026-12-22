@@ -365,12 +365,12 @@ void transprm_picard_spt(undefined4 list_index, int pad_slot)
     *(int **)(&g_pad_slot_88 + pad_slot * 0x20) =
         (int *)new("..\\bridge\\transprm.cpp", 0x259) NEW_sprite_23ce6_b8((&PTR_s_Picard_spt_00161324)[*(int *)crew_entry], 1);
     bridge_62b9c(*(undefined4 *)(&g_pad_slot_88 + pad_slot * 0x20), (Object *)crew_entry);
-    sprite_2421e(*(undefined4 *)(&g_pad_slot_88 + pad_slot * 0x20),
+    sprite_place(*(undefined4 *)(&g_pad_slot_88 + pad_slot * 0x20),
                  *(undefined4 *)(&g_pad_slot_74 + pad_slot * 0x20),
                  *(undefined4 *)(&g_pad_slot_78 + pad_slot * 0x20), 0);
-    sprite_24749(*(undefined4 *)(&g_pad_slot_88 + pad_slot * 0x20),
+    sprite_set_scale(*(undefined4 *)(&g_pad_slot_88 + pad_slot * 0x20),
                  *(undefined4 *)(&g_pad_slot_7c + pad_slot * 0x20));
-    sprite_24492(*(undefined4 *)(&g_pad_slot_88 + pad_slot * 0x20), 0x18);
+    sprite_set_animation(*(undefined4 *)(&g_pad_slot_88 + pad_slot * 0x20), 0x18);
   }
   if (*(int *)crew_entry == 5) {
     if (g_transporter_flag_7004 == 0) {
@@ -437,7 +437,7 @@ void transprm_668f5(void)
       }
     } else {
       if (awayteam_sprite_has_path(*(undefined4 *)(&g_pad_slot_88 + pad_slot * 0x20)) == 0) {
-        sprite_24492(*(undefined4 *)(&g_pad_slot_88 + pad_slot * 0x20), 0x18);
+        sprite_set_animation(*(undefined4 *)(&g_pad_slot_88 + pad_slot * 0x20), 0x18);
       }
     }
   }
@@ -478,13 +478,13 @@ void transprm_66995(int slot, char entering)
     g_pad_effect_crew_a = (ushort)(uint)(byte)(&g_pad_slot_7c)[slot * 0x20];
     g_pad_effect_mid_x = ((int)g_pad_effect_x - (int)g_pad_effect_left) / 2 + (int)g_pad_effect_left;
     g_pad_effect_mid_y = ((int)g_pad_effect_y - (int)g_pad_effect_top) / 2 + (int)g_pad_effect_top - 5;
-    sprite_2421e(pad_sprite, g_pad_sprite_x, g_pad_sprite_y, 0);
+    sprite_place(pad_sprite, g_pad_sprite_x, g_pad_sprite_y, 0);
     speeches_66154();
     newwins_sprite_show(pad_sprite);
-    sprite_24b72(pad_sprite, 6, &g_pad_sprite_x, 0);
+    sprite_set_path(pad_sprite, 6, &g_pad_sprite_x, 0);
   } else {
     newwins_sprite_show(pad_sprite);
-    sprite_24492(pad_sprite, 0);
+    sprite_set_animation(pad_sprite, 0);
     g_pad_effect2_x = *(undefined4 *)(&g_pad_slot_74 + slot * 0x20);
     g_pad_effect2_y = *(undefined4 *)(&g_pad_slot_78 + slot * 0x20);
     g_pad_effect_crew_b = (ushort)(byte)(&g_pad_slot_7c)[slot * 0x20];
@@ -493,10 +493,10 @@ void transprm_66995(int slot, char entering)
     } else {
       g_pad_effect2_frames = 3;
     }
-    sprite_2421e(pad_sprite, g_pad_effect2_x, g_pad_effect2_y, 0);
-    sprite_24b72(pad_sprite, 4, &g_pad_effect2_x, 0);
+    sprite_place(pad_sprite, g_pad_effect2_x, g_pad_effect2_y, 0);
+    sprite_set_path(pad_sprite, 4, &g_pad_effect2_x, 0);
   }
-  sprite_24de3(pad_sprite, 0, transprm_668f5);
+  sprite_set_path_callback(pad_sprite, 0, transprm_668f5);
 }
 
 /** @brief Redraws the transporter room equipment and crew roster panels, portrait preview, and scroll buttons.
@@ -522,9 +522,9 @@ undefined4 transprm_66bdd(void)
         if (list_node != (int *)0) {
           preview_sprite = list_node[1];
           if (preview_sprite != 0) {
-            sprite_2421e(preview_sprite, 0xeb, 0x159, 0);
+            sprite_place(preview_sprite, 0xeb, 0x159, 0);
             if (g_transporter_active_flag != 0) {
-              sprite_24090(g_transporter_active_flag);
+              sprite_hide(g_transporter_active_flag);
             }
             newwins_sprite_show(preview_sprite);
             g_transporter_active_flag = preview_sprite;
@@ -548,9 +548,9 @@ undefined4 transprm_66bdd(void)
           int crew_record = list_node[0];
           preview_sprite = list_node[1];
           if (preview_sprite != 0) {
-            sprite_2421e(preview_sprite, 0xe7, 0x159, 0);
+            sprite_place(preview_sprite, 0xe7, 0x159, 0);
             if (g_transporter_active_flag != 0) {
-              sprite_24090(g_transporter_active_flag);
+              sprite_hide(g_transporter_active_flag);
             }
             newwins_sprite_show(preview_sprite);
             g_transporter_active_flag = preview_sprite;
@@ -704,7 +704,7 @@ void transprm_redraw_destination_slots(void)
   skipped = 0;
   if (g_transporter_dst_count != 0) {
     while (skipped < g_transporter_dst_scroll) {
-      sprite_24090(*(undefined4 *)(node + 4));
+      sprite_hide(*(undefined4 *)(node + 4));
       node = *(int *)(node + 8);
       skipped++;
     }
@@ -720,7 +720,7 @@ void transprm_redraw_destination_slots(void)
     if (node != 0) {
       icon_sprite = *(int *)(node + 4);
       if (icon_sprite != 0) {
-        sprite_2421e(icon_sprite, *(int *)(&g_transporter_dst_icon_ids + col * 4) + 0x1a, 0x1d8, 0);
+        sprite_place(icon_sprite, *(int *)(&g_transporter_dst_icon_ids + col * 4) + 0x1a, 0x1d8, 0);
         newwins_sprite_show(icon_sprite);
       }
       node = *(int *)(node + 8);
@@ -729,7 +729,7 @@ void transprm_redraw_destination_slots(void)
   while (node != 0) {
     icon_sprite = *(int *)(node + 4);
     if (icon_sprite != 0) {
-      sprite_24090(icon_sprite);
+      sprite_hide(icon_sprite);
     }
     node = *(int *)(node + 8);
   }
@@ -1061,7 +1061,7 @@ undefined4 transprm_67a19(undefined4 param_1,char *param_2,int param_3)
       }
       pvVar4 = util_alloc_zeroed(0xb8,"..\\bridge\\transprm.cpp",0x589);
       if (pvVar4 != (void *)0x0) {
-        local_48 = sprite_23ce6(pvVar4,newwins_icon_file(local_40),0);
+        local_48 = sprite_init(pvVar4,newwins_icon_file(local_40),0);
       }
       else {
         local_48 = (int *)0x0;
@@ -1174,23 +1174,23 @@ undefined4 transprm_6810a(int tick_speech, undefined4 unused_a, undefined4 unuse
   if (g_transporter_sound_b != 0 && (sttng_142c8(g_transporter_sound_b) & 1) != 0) {
     if ((int)g_transporter_anim_deadline < (int)g_game_clock) {
       if ((int)g_transporter_src_pos < (int)g_transporter_src_target) {
-        sprite_2421e(g_transporter_src_sprite, 0xeb, g_transporter_src_pos, 0);
+        sprite_place(g_transporter_src_sprite, 0xeb, g_transporter_src_pos, 0);
         g_transporter_src_pos = (int)g_transporter_src_pos + 2;
       } else if (((int)g_transporter_slot_pos_table >> 0x10) == (int)g_transporter_src_target) {
         g_transporter_src_pos = 0x129;
       } else {
         if (g_transporter_flag_74 == 0) {
-          sprite_2421e(g_transporter_src_sprite, 0xeb, g_transporter_src_target, 0);
+          sprite_place(g_transporter_src_sprite, 0xeb, g_transporter_src_target, 0);
           g_transporter_flag_74 = 1;
           if (g_transporter_flag_78 != 0) {
             scan_complete = 1;
           }
         }
         if ((int)g_transporter_dst_pos < (int)g_transporter_dst_target) {
-          sprite_2421e(g_transporter_dst_sprite, g_transporter_dst_pos, 0x19e, 0);
+          sprite_place(g_transporter_dst_sprite, g_transporter_dst_pos, 0x19e, 0);
           g_transporter_dst_pos = (int)g_transporter_dst_pos + 3;
         } else if (g_transporter_flag_78 == 0) {
-          sprite_2421e(g_transporter_dst_sprite, g_transporter_dst_target, 0x19e, 0);
+          sprite_place(g_transporter_dst_sprite, g_transporter_dst_target, 0x19e, 0);
           g_transporter_flag_78 = 1;
           if (g_transporter_flag_74 != 0) {
             scan_complete = 1;
@@ -1200,9 +1200,9 @@ undefined4 transprm_6810a(int tick_speech, undefined4 unused_a, undefined4 unuse
       g_transporter_anim_deadline = g_game_clock + 0x14;
     }
     if (scan_complete) {
-      sprite_2421e(g_transporter_sound_a, g_transporter_dst_target, (int)g_transporter_src_target + 0x12, 0);
+      sprite_place(g_transporter_sound_a, g_transporter_dst_target, (int)g_transporter_src_target + 0x12, 0);
       newwins_sprite_show(g_transporter_sound_a);
-      sprite_24492(g_transporter_sound_a, 1);
+      sprite_set_animation(g_transporter_sound_a, 1);
       sound_stop(g_transporter_loop_sound);
       voice_play("fe0900b3.vac", 1);
     }
@@ -1244,11 +1244,11 @@ undefined4 transprm_68355(int play_click, int control, undefined4 unused_event)
     btn_left_art = resmgr_entry_ptr(DAT_00210a20, 0xf);
     btn_right_art = resmgr_entry_ptr(DAT_00210a20, 0x10);
     if (g_transporter_sound_b != 0) {
-      sprite_24090(g_transporter_src_sprite);
-      sprite_24090(g_transporter_dst_sprite);
-      sprite_24090(g_transporter_sound_a);
+      sprite_hide(g_transporter_src_sprite);
+      sprite_hide(g_transporter_dst_sprite);
+      sprite_hide(g_transporter_sound_a);
       newwins_run_window_events(&g_main_window, 0);
-      sprite_24090(g_transporter_sound_b);
+      sprite_hide(g_transporter_sound_b);
     }
     *(byte *)(g_transporter_panel + 0x14) |= 2;
   } else {
@@ -1276,7 +1276,7 @@ undefined4 transprm_68355(int play_click, int control, undefined4 unused_event)
       event_arg = 0;
       event_cb = (code *)transprm_6830c;
       newwins_add_item(g_transporter_sound_b, event_item);
-      sprite_24492(g_transporter_sound_b, world_idx);
+      sprite_set_animation(g_transporter_sound_b, world_idx);
       g_transporter_dst_sprite = (undefined4)new("..\\bridge\\transprm.cpp", 0x66d) NEW_sprite_23ce6_b8("beamvert.spr", 1);
       *(byte *)(g_transporter_dst_sprite + 0x15) |= 4;
       g_transporter_src_sprite = (undefined4)new("..\\bridge\\transprm.cpp", 0x66f) NEW_sprite_23ce6_b8("beamhori.spr", 1);
@@ -1288,12 +1288,12 @@ undefined4 transprm_68355(int play_click, int control, undefined4 unused_event)
       adminmnu_set_layer(g_transporter_src_sprite, 0xfffffc11);
       adminmnu_set_layer(g_transporter_dst_sprite, 0xfffffc11);
     }
-    sprite_24090(g_transporter_sound_a);
-    sprite_24090(g_transporter_dst_sprite);
-    sprite_24090(g_transporter_src_sprite);
-    sprite_2421e(g_transporter_src_sprite, 0xeb, 0x129, 0);
-    sprite_2421e(g_transporter_dst_sprite, 0x33, 0x19e, 0);
-    sprite_24492(g_transporter_sound_b, world_idx);
+    sprite_hide(g_transporter_sound_a);
+    sprite_hide(g_transporter_dst_sprite);
+    sprite_hide(g_transporter_src_sprite);
+    sprite_place(g_transporter_src_sprite, 0xeb, 0x129, 0);
+    sprite_place(g_transporter_dst_sprite, 0x33, 0x19e, 0);
+    sprite_set_animation(g_transporter_sound_b, world_idx);
     newwins_sprite_show(g_transporter_sound_b);
     newwins_run_window_events(&g_main_window, 0);
     newwins_sprite_show(g_transporter_dst_sprite);
@@ -1616,7 +1616,7 @@ void transprm_build_room_controls(undefined4 screen_window)
   frame.roomDoorStorage.allocated = (int *)util_alloc_zeroed(0xb8,"..\\bridge\\transprm.cpp",0x70e);
   frame.roomDoorStorage.checked = frame.roomDoorStorage.allocated;
   if (frame.roomDoorStorage.checked) {
-    frame.roomDoor = sprite_23ce6(frame.roomDoorStorage.allocated,"tdoor.spr",0);
+    frame.roomDoor = sprite_init(frame.roomDoorStorage.allocated,"tdoor.spr",0);
   }
   else {
     frame.roomDoor = frame.roomDoorStorage.checked;
@@ -1627,7 +1627,7 @@ void transprm_build_room_controls(undefined4 screen_window)
   frame.transporterDoorStorage.allocated = (int *)util_alloc_zeroed(0xb8,"..\\bridge\\transprm.cpp",0x712);
   frame.transporterDoorStorage.checked = frame.transporterDoorStorage.allocated;
   if (frame.transporterDoorStorage.checked) {
-    frame.transporterDoor = sprite_23ce6(frame.transporterDoorStorage.allocated,"trnsdoor.spr",0);
+    frame.transporterDoor = sprite_init(frame.transporterDoorStorage.allocated,"trnsdoor.spr",0);
   }
   else {
     frame.transporterDoor = frame.transporterDoorStorage.checked;
@@ -2143,7 +2143,7 @@ void transprm_sprite_obj(void)
     g_transporter_src_count = (int)g_transporter_src_count + 1;
     *(int **)&list_node->field_0x4 =
         (int *)new("..\\bridge\\transprm.cpp", 0x89a) NEW_sprite_23ce6_b8(newwins_icon_file(*item_obj), 0);
-    sprite_24090(*(undefined4 *)&list_node->field_0x4);
+    sprite_hide(*(undefined4 *)&list_node->field_0x4);
     mono_print("SPRITE FOR OBJ: %x\n", **(undefined4 **)list_node);
   }
   g_transporter_busy_count = 0;
@@ -2154,7 +2154,7 @@ void transprm_sprite_obj(void)
     g_transporter_busy_count = (int)g_transporter_busy_count + 1;
     *(int **)((char *)list_node + 4) =
         (int *)new("..\\bridge\\transprm.cpp", 0x8a9) NEW_sprite_23ce6_b8(newwins_icon_file(crew->id), 0);
-    sprite_24090(*(undefined4 *)((char *)list_node + 4));
+    sprite_hide(*(undefined4 *)((char *)list_node + 4));
     crew->region = 0xffffffff;
     if (crew->phaser != (void *)0) {
       if (*(signed char *)((char *)crew->phaser + 7) < *(signed char *)((char *)crew->phaser + 6)) {
@@ -2236,7 +2236,7 @@ undefined4 transprm_6a559(int param_1)
           if (*(int *)*local_20 == *local_1c) {
             transprm_picard_spt(local_14,local_28);
             if (*(int *)(&g_pad_slot_88 + local_28 * 0x20) != 0) {
-              sprite_24090(*(undefined4 *)(&g_pad_slot_88 + local_28 * 0x20));
+              sprite_hide(*(undefined4 *)(&g_pad_slot_88 + local_28 * 0x20));
               local_28 = local_28 + 1;
             }
             break;
@@ -2284,7 +2284,7 @@ transprm_label_6a68c:
   }
   return local_24;
 code_r0x0006a72e:
-  sprite_24492(*(undefined4 *)(&g_pad_slot_88 + local_28 * 0x20),0x18);
+  sprite_set_animation(*(undefined4 *)(&g_pad_slot_88 + local_28 * 0x20),0x18);
 transprm_label_6a769:
   local_28 = local_28 + 1;
   local_1c = local_1c + 1;

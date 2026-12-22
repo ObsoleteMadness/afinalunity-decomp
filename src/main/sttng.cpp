@@ -137,8 +137,8 @@ void startup_init(void)
       resmgr_21880(100, &stream_bytes);
     } while (stream_bytes < 64000);
     legal_sprite = new("..\\main\\sttng.cpp", 0x176) Sprite(0, 0);
-    sprite_23f6b(legal_sprite, legal_res);
-    sprite_24492(legal_sprite, 0);
+    sprite_set_file(legal_sprite, legal_res);
+    sprite_set_animation(legal_sprite, 0);
   }
   resmgr_20fb9(boot_legal_pump);
   sounds_init();
@@ -147,7 +147,7 @@ void startup_init(void)
     for (i = 0; i < 10; ++i) {
       resmgr_21880(200, &stream_bytes);
     }
-    sprite_24492(legal_sprite, 1);
+    sprite_set_animation(legal_sprite, 1);
     do {
       do {
         resmgr_21880(200, &stream_bytes);
@@ -210,7 +210,7 @@ void sttng_shutdown(void)
   object_free_diffs();
   newwins_free_images();
   movie_19ccd();
-  sprite_23c9f();
+  sprite_free_names();
   sounds_shutdown();
   fvfaudio_167a1();
   awaycurs_3d61a();

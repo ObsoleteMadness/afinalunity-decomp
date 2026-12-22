@@ -23,8 +23,8 @@ void sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
 
 /** 1 when any of `bits` is set in `value`, as a 0/1 value the original keeps in a temporary. */
 #define IS_SET(value, bits) (((value) & (bits)) ? 1 : 0)
-void sprite_24d94(void *sprite);
-void sprite_24492(void *sprite, int anim);
+void sprite_free_path(void *sprite);
+void sprite_set_animation(void *sprite, int anim);
 
 /** Logs a fatal error and stops the game, as each of object.cpp's checks does. */
 #define object_fatal(message, line)                                                \
@@ -92,9 +92,9 @@ extern void *g_galaxy_moves;                           /**< DOS 0x2115cc list of
 
 char object_test_flag(Object *object, dword mask);
 int awaycurs_3fa61(char mode, int x, int y, dword *region, int *scale);   /**< DOS 0x3fa61 [inf] mode 1: enter the region; mode 2: the region's sprite scale */
-void sprite_24749(void *sprite, int scale);            /**< DOS 0x24749 [inf] sets the sprite's scale (0x100 = 1) */
-void sprite_2421e(void *sprite, int x, int y, dword region);   /**< DOS 0x2421e [inf] places the sprite */
-void sprite_24090(void *sprite);                       /**< DOS 0x24090 */
+void sprite_set_scale(void *sprite, int scale);            /**< DOS 0x24749 [inf] sets the sprite's scale (0x100 = 1) */
+void sprite_place(void *sprite, int x, int y, dword region);   /**< DOS 0x2421e [inf] places the sprite */
+void sprite_hide(void *sprite);                       /**< DOS 0x24090 */
 void newwins_sprite_show(void *sprite);                      /**< DOS 0x20d30 */
 void bridge_62b9c(void *sprite, Object *object);       /**< DOS 0x62b9c */
 void adminmnu_set_layer(void *sprite, int depth);          /**< DOS 0x124b8 [inf] sets the drawing depth */
@@ -190,7 +190,7 @@ struct SpriteAnim {
 
 int sprite_42ec0(void *sprite);                        /**< DOS 0x42ec0 [inf] the sprite's x */
 int sprite_42e9c(void *sprite);                        /**< DOS 0x42e9c [inf] the sprite's y */
-void sprite_2421e(void *sprite, int x, int y, int region);
+void sprite_place(void *sprite, int x, int y, int region);
 SpriteAnim *newwins_sprite_get_object(void *sprite);
 void voice_play(char *name, int wait);                /**< DOS 0x43197 */
 extern short g_crew_hurt_voice[9];                     /**< DOS 0x16846c the voice line each crew member says when hit; -1 = none */
@@ -211,8 +211,8 @@ public:
 
 short *awaycurs_3dcb0(void *sprite);                   /**< DOS 0x3dcb0 [inf] the sprite's hot spot */
 int sttng_142c8(void *sprite);                        /**< DOS 0x142c8 [inf] the sprite's flags (2 = scaled, 4 = done) */
-int sprite_275f4(void *sprite);                        /**< DOS 0x275f4 [inf] the sprite's scale (256 = 1) */
-int sprite_27618(void *sprite);                        /**< DOS 0x27618 [inf] the sprite's height */
+int sprite_get_scale(void *sprite);                        /**< DOS 0x275f4 [inf] the sprite's scale (256 = 1) */
+int sprite_get_height(void *sprite);                        /**< DOS 0x27618 [inf] the sprite's height */
 int awayteam_sprite_has_path(void *sprite);
 void bridge_62bbc(void *sprite);
 void tricord_41b53(void *sprite, Object *shooter, ScreenPoint *muzzle, int *frame, int direction);
@@ -237,7 +237,7 @@ void sprite_update_all(void *table, int unknown);
 
 /** Scales a sprite offset by the sprite's scale (256 = 1, rounded) when the sprite is scaled. */
 #define SPRITE_SCALED(sprite, value) \
-    ((sttng_142c8(sprite) & 2) ? ((value) * sprite_275f4(sprite) + 0x80) / 256 : (value))
+    ((sttng_142c8(sprite) & 2) ? ((value) * sprite_get_scale(sprite) + 0x80) / 256 : (value))
 
 byte diff_object_has_any(int id);
 void object_rebuild_presence(Object *object);
@@ -500,7 +500,7 @@ void object_rebuild_presence(Object *object)
         && !object_test_flag(object, 0x40) && g_vmstate->world != -1) {
         if (object->sprite == 0 && object->id > 0xf) {
             if (object->spriteId != -1 && object->spriteId != -2 && object->x != -1) {
-                object->sprite = new ("..\\newobj\\object.cpp", 0x218) Sprite(sprite_24e12(g_game_sprites, object->spriteId, 0), 1);
+                object->sprite = new ("..\\newobj\\object.cpp", 0x218) Sprite(sprite_file_name(g_game_sprites, object->spriteId, 0), 1);
                 if (object->sprite == 0) {
                     trace("Couldn't construct sprite!\n");
                 } else {
@@ -525,26 +525,26 @@ void object_rebuild_presence(Object *object)
                     int scale;
 
                     if (awaycurs_3fa61(2, object->x, object->y, &object->region, &scale)) {
-                        sprite_24749(object->sprite, scale);
+                        sprite_set_scale(object->sprite, scale);
                     }
                 } else {
-                    sprite_24749(object->sprite, 0x100);
+                    sprite_set_scale(object->sprite, 0x100);
                 }
-                sprite_2421e(object->sprite, object->x, object->y, object->region);
+                sprite_place(object->sprite, object->x, object->y, object->region);
             }
             if (!(object->flags.packed & 0xa0)) {
-                sprite_24090(object->sprite);
+                sprite_hide(object->sprite);
             } else {
                 newwins_sprite_show(object->sprite);
             }
             if (object->anim != -1) {
                 if (object->anim >= 0) {
-                    sprite_24492(object->sprite, object->anim);
+                    sprite_set_animation(object->sprite, object->anim);
                 } else {
-                    sprite_24090(object->sprite);
+                    sprite_hide(object->sprite);
                 }
             } else {
-                sprite_24492(object->sprite, 0);
+                sprite_set_animation(object->sprite, 0);
             }
             bridge_62b9c(object->sprite, object);
             if (object->f_0a == -1) {
@@ -887,7 +887,7 @@ void object_walk_done(void *walker)
     Object *square;
 
     object = (Object *)walker;
-    sprite_24492(object->sprite, 0x4e);
+    sprite_set_animation(object->sprite, 0x4e);
     awaycurs_3fa61(2, object->x, object->y, &object->region, 0);
     square = object_find_action_square(object->region);
     if (square) {
@@ -1339,9 +1339,9 @@ void object_queue_op(Object *object, int op)
             break;
         }
         if (object->sprite && object->spriteKind == 1) {
-            sprite_24d94(object->sprite);
+            sprite_free_path(object->sprite);
             if (object->id < 0x10 && object->state != 3 && object->state != 2) {
-                sprite_24492(object->sprite, 0x4e);
+                sprite_set_animation(object->sprite, 0x4e);
             }
         }
         for (;;) {
@@ -1644,15 +1644,15 @@ void object_crew_hit_effect(void *sprite, int crew, int effect)
     short *origin;
 
     origin = (short *)object_address_a8((byte *)sprite);
-    sprite_24d94(sprite);
+    sprite_free_path(sprite);
     if (abs(origin[0] - sprite_42ec0(sprite)) < 10 && abs(origin[1] - sprite_42e9c(sprite)) < 10) {
-        sprite_2421e(sprite, origin[0], origin[1], 0);
+        sprite_place(sprite, origin[0], origin[1], 0);
     }
     anim = newwins_sprite_get_object(sprite);
     anim->x = origin[0];
     anim->y = origin[1];
     anim->frame = effect + 0x3c;
-    sprite_24492(sprite, anim->frame);
+    sprite_set_animation(sprite, anim->frame);
     if (g_crew_hurt_voice[crew] >= 0) {
         sprintf(name, "fe%02x%04x.vac", crew, g_crew_hurt_voice[crew]);
         voice_play(name, 0);
@@ -1754,13 +1754,13 @@ void object_fire_phaser(Object *shooter, Object *target)
     if (x == -1) {
         int half;
 
-        half = target->height ? target->height / 2 : (target->sprite ? sprite_27618(target->sprite) / 2 : 0);
+        half = target->height ? target->height / 2 : (target->sprite ? sprite_get_height(target->sprite) / 2 : 0);
         x = target->x;
         y = target->y - half;
     }
     if (shooter->id < 0x10) {
         if (awayteam_sprite_has_path(shooter->sprite)) {
-            sprite_24d94(shooter->sprite);
+            sprite_free_path(shooter->sprite);
         }
         if (y > shooter->y) {
             if (shooter->x - shooter->width / 2 > x) {
@@ -1787,7 +1787,7 @@ void object_fire_phaser(Object *shooter, Object *target)
         }
         if (shooter->sprite && shooter->spriteKind == 1) {
             bridge_62bbc(shooter->sprite);
-            sprite_24492(shooter->sprite, direction + 0xc);
+            sprite_set_animation(shooter->sprite, direction + 0xc);
         } else {
             trace("User of phaser does not have correct sprite.\n");
             return;

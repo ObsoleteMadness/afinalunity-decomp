@@ -1465,7 +1465,7 @@ undefined4 astro_44641(void)
  *  @note [asm] DOS 0x4465e. */
 long astro_close_course_panel(int unused1,int unused2,int unused3)
 {
-  sprite_24090(g_engine_sprite);
+  sprite_hide(g_engine_sprite);
   if (g_astro_panel_a != 0) {
     delete (NewwinsWindow *)g_astro_panel_a;
     g_astro_panel_a = 0;
@@ -1749,14 +1749,14 @@ undefined4 astro_45952(undefined4 param_1,int param_2,undefined4 param_3)
   undefined4 local_14;
   
   if (*(int *)(param_2 + 0xc) == 0) {
-    sprite_24492(DAT_00210674,0);
+    sprite_set_animation(DAT_00210674,0);
     g_astro_moving = 0;
     local_18 = *(undefined4 *)(DAT_00210668 + 0x11c);
     local_14 = *(undefined4 *)(DAT_00210668 + 0x120);
     newwins_button_swap_images(g_astro_flag_ac,&local_18,&local_14,0);
   }
   else {
-    sprite_24492(DAT_00210674,2);
+    sprite_set_animation(DAT_00210674,2);
     g_astro_moving = 1;
     local_18 = *(undefined4 *)(DAT_00210668 + 0x124);
     local_14 = *(undefined4 *)(DAT_00210668 + 0x128);
@@ -2343,7 +2343,7 @@ long astro_open_display_panel(void)
     g_astro_panel_a = 0;
     g_astro_flag_ac = 0;
     g_astro_course_window = 0;
-    sprite_24090(g_engine_sprite);
+    sprite_hide(g_engine_sprite);
   }
   if (g_astro_panel_b == 0) {
     BUILD_DISPLAY_WINDOW(root, &g_main_window, 0, 0, 1, 1, 0xa14)
@@ -2522,7 +2522,7 @@ void astro_open_resources(void)
   g_astro_mrg = new (ASTRO_FILE, 0xac1) MrgFile("astro.mrg");
   count = (short)phasanim_42d80(g_astro_mrg);
   g_engine_sprite = new (ASTRO_FILE, 0xac4) Sprite("engine.spr", 0);
-  sprite_24090(g_engine_sprite);
+  sprite_hide(g_engine_sprite);
   g_astro_images = (int *)util_alloc_zeroed_b(count << 2, ASTRO_FILE, 0xac8);
   for (i = 0; (short)i < count; i++)
     g_astro_images[i] = resmgr_entry_ptr(g_astro_mrg, i);

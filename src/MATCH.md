@@ -7,7 +7,7 @@ Where `MERGED.tsv` lists an address, its source supplies the score. The module b
 
 | scope | functions | bytes | functions covered | bytes covered | exact functions | exact bytes | close | weighted |
 |---|---|---|---|---|---|---|---|---|
-| **game code** | 1832 | 650490 | 1832/1832 (100.0%) | 100.0% | 1590/1832 | 64.8% | 91.4% | 97.7% |
+| **game code** | 1832 | 650490 | 1832/1832 (100.0%) | 100.0% | 1606/1832 | 66.9% | 92.8% | 98.0% |
 | runtime library | 1129 | 213186 | 362/1129 (32.1%) | 37.1% | 324/1129 | 28.3% | 29.9% | 34.7% |
 
 ## By module (game code), worst first
@@ -15,7 +15,6 @@ Where `MERGED.tsv` lists an address, its source supplies the score. The module b
 | module | functions | bytes | functions covered | bytes covered | exact functions | exact bytes | close | weighted |
 |---|---|---|---|---|---|---|---|---|
 | energize | 1 | 1681 | 1/1 (100.0%) | 100.0% | 0/1 | 0.0% | 0.0% | 61.1% |
-| sprite | 37 | 15129 | 37/37 (100.0%) | 100.0% | 21/37 | 7.7% | 40.8% | 88.6% |
 | tricord | 14 | 6442 | 14/14 (100.0%) | 100.0% | 7/14 | 16.1% | 54.0% | 89.3% |
 | scanner | 15 | 6011 | 15/15 (100.0%) | 100.0% | 9/15 | 18.4% | 62.7% | 91.6% |
 | spcutil | 10 | 10387 | 10/10 (100.0%) | 100.0% | 3/10 | 3.8% | 68.3% | 91.9% |
@@ -57,6 +56,7 @@ Where `MERGED.tsv` lists an address, its source supplies the score. The module b
 | fractal | 33 | 11607 | 33/33 (100.0%) | 100.0% | 31/33 | 96.0% | 100.0% | 99.9% |
 | damage | 18 | 8557 | 18/18 (100.0%) | 100.0% | 17/18 | 79.7% | 100.0% | 100.0% |
 | win | 79 | 21678 | 79/79 (100.0%) | 100.0% | 78/79 | 93.9% | 100.0% | 100.0% |
+| sprite | 37 | 15129 | 37/37 (100.0%) | 100.0% | 37/37 | 100.0% | 100.0% | 100.0% |
 | result | 29 | 14886 | 29/29 (100.0%) | 100.0% | 29/29 | 100.0% | 100.0% | 100.0% |
 | bridge | 27 | 13905 | 27/27 (100.0%) | 100.0% | 27/27 | 100.0% | 100.0% | 100.0% |
 | diff | 27 | 13538 | 27/27 (100.0%) | 100.0% | 27/27 | 100.0% | 100.0% | 100.0% |
@@ -90,7 +90,6 @@ The 20 highest ranked game routines by original size × (1 − instruction simil
 
 | address | function | source | original bytes | similarity |
 |---|---|---|---:|---:|
-| `0x25029` | `sprite_run_script` | [lib/sprite.cpp](lib/sprite.cpp) | 4470 | 84.31% |
 | `0x62be4` | `energize_run_sprite_effect` | [bridge/energize.cpp](bridge/energize.cpp) | 1681 | 61.11% |
 | `0x22828` | `sounds_load_ambient_track` | [lib/sounds_opt.cpp](lib/sounds_opt.cpp) | 1212 | 52.32% |
 | `0x3e793` | `awaycurs_3e793` | [objects/awaycurs.cpp](objects/awaycurs.cpp) | 2308 | 79.90% |
@@ -101,15 +100,16 @@ The 20 highest ranked game routines by original size × (1 − instruction simil
 | `0x827c4` | `spcutil_827c4` | [space/spcutil.cpp](space/spcutil.cpp) | 1245 | 79.81% |
 | `0x40d2c` | `tricord_40d2c` | [objects/tricord.cpp](objects/tricord.cpp) | 1534 | 83.76% |
 | `0x67a19` | `transprm_67a19` | [bridge/transprm.cpp](bridge/transprm.cpp) | 1109 | 77.80% |
-| `0x24492` | `sprite_24492` | [lib/sprite.cpp](lib/sprite.cpp) | 695 | 65.31% |
 | `0x83436` | `spcutil_initialize_combat_panels` | [space/spcutil.cpp](space/spcutil.cpp) | 6304 | 96.24% |
 | `0x82e27` | `spcutil_82e27` | [space/spcutil.cpp](space/spcutil.cpp) | 1368 | 83.58% |
 | `0x882a1` | `weapons_could_load_phaser` | [space/weapons.cpp](space/weapons.cpp) | 1273 | 82.95% |
 | `0x46d4d` | `astro_open_display_panel` | [astro/astro.cpp](astro/astro.cpp) | 2284 | 90.66% |
 | `0x4158d` | `tricord_4158d` | [objects/tricord.cpp](objects/tricord.cpp) | 821 | 74.57% |
-| `0x26358` | `sprite_26358` | [lib/sprite.cpp](lib/sprite.cpp) | 1074 | 81.16% |
 | `0x868ee` | `weapons_868ee` | [space/weapons.cpp](space/weapons.cpp) | 1383 | 85.78% |
 | `0x6d22c` | `mech_6d22c` | [engineer/mech.cpp](engineer/mech.cpp) | 1396 | 86.10% |
+| `0x6a559` | `transprm_6a559` | [bridge/transprm.cpp](bridge/transprm.cpp) | 677 | 72.50% |
+| `0x8ef28` | `camera_8ef28` | [space/camera.cpp](space/camera.cpp) | 716 | 75.36% |
+| `0x6bc86` | `mech_could_allocate_enough` | [engineer/mech.cpp](engineer/mech.cpp) | 2429 | 93.01% |
 
 ## Excluded catalog entries
 

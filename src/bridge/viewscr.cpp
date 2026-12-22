@@ -110,18 +110,18 @@ char *viewscr_pick_sprite(undefined4 obj_id)
   if (obj != 0 && *(short *)((char *)obj + 0xe) != -1 && *(short *)((char *)obj + 0xe) != -2) {
     obj[4] = 0x140;
     obj[5] = 0xf0;
-    return (char *)sprite_24e12(&g_sprite_list, *(short *)((char *)obj + 0xe), 0);
+    return (char *)sprite_file_name(&g_sprite_list, *(short *)((char *)obj + 0xe), 0);
   }
   obj = object_find(0x5f0100);
   if (*(short *)((char *)obj + 0xc) != -1) {
-    return (char *)sprite_24e12(&g_sprite_list, *(short *)((char *)obj + 0xc), 0);
+    return (char *)sprite_file_name(&g_sprite_list, *(short *)((char *)obj + 0xc), 0);
   }
   if (*(signed char *)(g_ast_stat + 0xc)) {
     if ((*(int *)(g_ast_stat + 0x23b) >> 0x18) == 0) {
-      return (char *)sprite_24e12(&g_sprite_list, 0x30b, 0);
+      return (char *)sprite_file_name(&g_sprite_list, 0x30b, 0);
     }
   }
-  return (char *)sprite_24e12(&g_sprite_list, 0x30f, 0);
+  return (char *)sprite_file_name(&g_sprite_list, 0x30f, 0);
 }
 
 /** @brief Run a scripted incoming viewscreen transmission using the pending trigger parameters.
@@ -132,7 +132,7 @@ void viewscr_635fb(undefined4 unused_target)
   Sprite *contact_sprite;
 
   contact_sprite = new("..\\bridge\\viewscr.cpp", 0xb0) Sprite(viewscr_pick_sprite(g_viewscr_trigger.object_id), 0);
-  sprite_24492(contact_sprite, 0);
+  sprite_set_animation(contact_sprite, 0);
   adminmnu_set_layer(contact_sprite, 1000);
   newwins_talk_set_stand_in(contact_sprite, g_viewscr_trigger.object_id);
   newwins_run_window_events(&g_main_window, 0);
@@ -153,7 +153,7 @@ void viewscr_hail(undefined4 target_id)
     speeches_talk_string_wrapper((undefined4)"We've lost their signal, sir", 0x60, 0x189, 4);
   } else {
     Sprite *contact_sprite = new("..\\bridge\\viewscr.cpp", 0xc9) Sprite(viewscr_pick_sprite((undefined4)contact->id), 0);
-    sprite_24492(contact_sprite, 0);
+    sprite_set_animation(contact_sprite, 0);
     adminmnu_set_layer(contact_sprite, 1000);
     newwins_talk_set_stand_in(contact_sprite, contact->id);
     newwins_run_window_events(&g_main_window, 0);

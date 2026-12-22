@@ -254,7 +254,7 @@ int speeches_66098(void)
 void speeches_66154(void)
 {
   if (g_transporter_anim_state != 1) {
-    sprite_24492(g_transporter_sprite, 1);
+    sprite_set_animation(g_transporter_sprite, 1);
     if (g_transporter_open_sfx != 0) {
       sound_play(g_transporter_open_sfx, g_sound_volume / 2);
     }
@@ -275,7 +275,7 @@ void speeches_661f2(void)
   if (g_transporter_anim_state == 3) {
     return;
   }
-  sprite_24492(g_transporter_sprite, 3);
+  sprite_set_animation(g_transporter_sprite, 3);
   if (g_transporter_close_sfx != 0) {
     sound_play(g_transporter_close_sfx, g_sound_volume / 2);
   }
@@ -374,7 +374,7 @@ void speeches_66442(int index, int silent)
     }
   }
   if (node->sprite != 0) {
-    sprite_24090(node->sprite);
+    sprite_hide(node->sprite);
   }
   moved_node = (TransporterListNode *)lists_copy_node((Menu *)lists_find_node(g_transporter_dst_list, (Object *)item));
   g_transporter_src_list = (TransporterListNode *)lists_concat(g_transporter_src_list, (Menu *)moved_node);

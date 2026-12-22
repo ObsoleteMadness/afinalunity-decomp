@@ -1363,7 +1363,7 @@ int * newwins_frame_destroy(int param_1,undefined4 param_2)
   g_game_clock = *(undefined4 *)(param_1 + 0x80);
   do {
   } while (key_read() != 0);
-  sprite_2754c(&g_sprite_list,iVar1);
+  sprite_shift_clock(&g_sprite_list,iVar1);
   param_1 = (int)newwins_window_destroy(param_1,1);
   return (int *)param_1;
 }
@@ -1782,7 +1782,7 @@ int newwins_draw_portrait(NewwinsWindow *window, WinHandler *handler)
   y = window->rect.top + 0x3a;
   x = window->rect.left + 0x1d;
   screen_draw_image_clipped(x, y - 0x1d, resmgr_entry_ptr(g_dialog_images, 8));
-  sprite_2421e(portrait, x + 1, y - 4, 0);
+  sprite_place(portrait, x + 1, y - 4, 0);
   return -1;
 }
 
@@ -1800,10 +1800,10 @@ void newwins_talk_stop(TalkWindow *self)
     self->voice = 0;
   }
   if (self->speaker != -1 && self->speaker == g_stand_in_speaker) {
-    sprite_24492(g_stand_in_sprite, 1);
+    sprite_set_animation(g_stand_in_sprite, 1);
   }
   else {
-    sprite_24492(&self->portrait, 1);
+    sprite_set_animation(&self->portrait, 1);
     if (self->speaker < 0x10) {
       if (g_turned_sprite != 0) {
         object = (Object *)newwins_sprite_get_object(g_turned_sprite);
@@ -1826,7 +1826,7 @@ void newwins_talk_stop(TalkWindow *self)
       }
     }
     if (sprite != 0 && (sttng_142c8(sprite) & 1) && self->rest_animation >= 0) {
-      sprite_24492(sprite, self->rest_animation);
+      sprite_set_animation(sprite, self->rest_animation);
     }
   }
 }
@@ -1917,7 +1917,7 @@ int *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int speaker, 
 
   self = (TalkWindow *)newwins_frame_init((int *)self, &g_main_window, x, y, &g_window_theme_default);
   base_self = &self;
-  self = (TalkWindow *)((char *)sprite_23ce6((int *)&self->portrait, (int)newwins_icon_file(speaker), 0) - 0x8c);
+  self = (TalkWindow *)((char *)sprite_init((int *)&self->portrait, (int)newwins_icon_file(speaker), 0) - 0x8c);
   portrait_self = &self;
   box = self;
   frame = self;
@@ -1929,11 +1929,11 @@ int *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int speaker, 
   self->talk_animation = -1;
   self->rest_animation = -1;
   if (speaker != -1 && speaker == g_stand_in_speaker) {
-    sprite_24492(g_stand_in_sprite, 2);
+    sprite_set_animation(g_stand_in_sprite, 2);
   }
   else {
     self->portrait.flags |= 0x2400;
-    sprite_24492(&self->portrait, 2);
+    sprite_set_animation(&self->portrait, 2);
     if (self->speaker < 0x10) {
       if (g_turned_sprite != 0) {
         object = (Object *)newwins_sprite_get_object(g_turned_sprite);
@@ -1960,7 +1960,7 @@ int *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int speaker, 
       }
     }
     if (sprite != 0 && (sttng_142c8(sprite) & 1) && self->talk_animation >= 0) {
-      sprite_24492(sprite, self->talk_animation);
+      sprite_set_animation(sprite, self->talk_animation);
     }
   }
   self->voice = 0;
@@ -2050,9 +2050,9 @@ int *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int speaker, 
   else {
     if (g_talk_x != -1) {
       if (g_talk_hidden_sprite != 0) {
-        sprite_24090(g_talk_hidden_sprite);
+        sprite_hide(g_talk_hidden_sprite);
       }
-      sprite_2421e(&self->portrait, g_talk_x, g_talk_y, 0);
+      sprite_place(&self->portrait, g_talk_x, g_talk_y, 0);
     }
     if (g_window_item_busy == 0) {
       awaycurs_cursor_stack(1);
@@ -2543,14 +2543,14 @@ int *newwins_portrait_question_open(TalkWindow *self, int x, int y, char *text, 
 
   self = (TalkWindow *)newwins_frame_init((int *)self, &g_main_window, x, y, &g_window_theme_default);
   base_self = &self;
-  self = (TalkWindow *)((char *)sprite_23ce6((int *)&self->portrait, (int)newwins_icon_file(speaker), 0) - 0x8c);
+  self = (TalkWindow *)((char *)sprite_init((int *)&self->portrait, (int)newwins_icon_file(speaker), 0) - 0x8c);
   portrait_self = &self;
   box = self;
   frame = self;
   self->speaker = speaker;
   self->close_time = g_game_clock + 0x898;
   self->voice = 0;
-  sprite_24492(&self->portrait, 0);
+  sprite_set_animation(&self->portrait, 0);
   newwins_sprite_show(&self->portrait);
   adminmnu_set_layer(&self->portrait, newwins_get_layer(self) - 10);
   awayteam_save_draw_state();
@@ -2818,7 +2818,7 @@ undefined4 newwins_sprite_get_flags(int param_1)
   return *(undefined4 *)(param_1 + 0x3c);
 }
 
-/** @brief Shows a sprite again (undoes sprite_24090) and has it drawn.
+/** @brief Shows a sprite again (undoes sprite_hide) and has it drawn.
  *  @note DOS VA 0x20d30, 40 bytes. */
 void newwins_sprite_show(int param_1)
 

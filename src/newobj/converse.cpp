@@ -40,8 +40,8 @@ unsigned result_run_entries(CTX *ctx, void *entries);                /**< DOS 0x
 short newwins_run_window_events(void *window, int mode);                         /**< DOS 0x1be4d: runs or updates a window */
 void *newwins_sprite_get_object(void *sprite);                                   /**< DOS 0x20cec: the sprite's object record [inf] */
 int   newwins_sprite_get_flags(void *sprite);                                   /**< DOS 0x20d10: the sprite's state flags [inf] */
-void  sprite_24492(void *sprite, int animation);
-int   sprite_275d0(void *sprite);
+void  sprite_set_animation(void *sprite, int animation);
+int   sprite_get_animation(void *sprite);
 void  sprite_2769f();
 void  sprite_update_all(void *table, int mode);
 int   sttng_142c8(void *sprite);                                     /**< DOS 0x142c8: the sprite's state flags */
@@ -344,8 +344,8 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
                                 g_talk_animation = 0x2f;
                                 g_idle_animation = 0x2e;
                             }
-                            sprite_24492(g_turned_sprite, animation);
-                            while (sprite_275d0(g_turned_sprite) == animation) {
+                            sprite_set_animation(g_turned_sprite, animation);
+                            while (sprite_get_animation(g_turned_sprite) == animation) {
                                 newwins_run_window_events(g_turned_sprite, 8);
                                 sprite_2769f();
                             }
@@ -384,8 +384,8 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
         g_idle_animation = 0x2e;
         if (g_turned_sprite == 0)
             g_turned_sprite = speaker_object->sprite;
-        sprite_24492(g_turned_sprite, animation);
-        while (sprite_275d0(g_turned_sprite) == animation) {
+        sprite_set_animation(g_turned_sprite, animation);
+        while (sprite_get_animation(g_turned_sprite) == animation) {
             newwins_run_window_events(g_turned_sprite, 8);
             sprite_2769f();
         }
@@ -397,9 +397,9 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
         g_idle_animation = 0x24;
         if (g_turned_sprite == 0)
             g_turned_sprite = speaker_object->sprite;
-        sprite_24492(g_turned_sprite, animation);
+        sprite_set_animation(g_turned_sprite, animation);
         if (g_turned_sprite != 0 && (sttng_142c8(g_turned_sprite) & 1)) {
-            while (sprite_275d0(g_turned_sprite) == animation) {
+            while (sprite_get_animation(g_turned_sprite) == animation) {
                 newwins_run_window_events(g_turned_sprite, 8);
                 sprite_2769f();
             }
@@ -507,7 +507,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
                     } else if (state & 4) {
                         idle = 1;
                     } else if (state & 0x10) {
-                        int current = sprite_275d0(responder->sprite);
+                        int current = sprite_get_animation(responder->sprite);
                         talk = -1;
                         idle = -1;
                         if (current > 0xc || (current > 3 && current < 9)) {
@@ -1000,10 +1000,10 @@ Conversation *converse_run(int world, int conversation, int situation, int speak
                 converse_replay_close();
             }
             if (g_turned_sprite != 0 && g_turned_idle != -1) {
-                sprite_24492(g_turned_sprite, g_turned_idle);
+                sprite_set_animation(g_turned_sprite, g_turned_idle);
                 if (g_turned_idle > 0xb) {
                     if (g_turned_sprite != 0 && (sttng_142c8(g_turned_sprite) & 1)) {
-                        while (sprite_275d0(g_turned_sprite) == g_turned_idle) {
+                        while (sprite_get_animation(g_turned_sprite) == g_turned_idle) {
                             newwins_run_window_events(g_turned_sprite, 4);
                             sprite_2769f();
                         }

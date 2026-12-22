@@ -1,5 +1,19 @@
 # Where trek/ does not yet match STTNG.OVL, and why
 
+## Sprites, 2026-12-22: 1606 of 1832 exact (66.9% of the bytes, weighted similarity 98.0%)
+`lib/sprite.cpp` went from 18 to 34 of 34 exact, on a real `Sprite` class (`include/sprite.h`) with `SpritePath`, `SpriteWaypoint` and
+`SpriteCache`. The four stubs 0x2767d, 0x2768e, 0x2769f and 0x276b5 are not named yet.
+- **`ORIG_KEEP.txt` is empty.** The link still takes from the original image the library code (160 ranges from 0xb0acc up), four small
+  gaps below it, and six 3D functions: `object_draw`, `part_draw`, `tri_gradients`, `fill_rows_z`, `fill_rows`, `palette_load`. The forced range 0x25029-0x261bc in
+  `tools/src/image_obj.py` (from when Ghidra had split the script's switch) is gone too.
+- Bugs of our draft, found by matching: `sprite_run_script` went on after EXIT, PAUS, TIME, RAND, OBJS and SETI, where the original returns;
+  `sprite_destroy` called `result_reaction_beam` instead of `sprite_free_path`.
+- **`if (s->width)`** compiles to `cmp word ptr [..],0`; `s->width != 0` loads and sign-extends first.
+- **`if (a) if (b && c) { ..; break; }`** followed by the other branch differs from `if (a && b && c) {..} else {..}` in one jump target only.
+- `(char *)list - 0xc + list[n]` fixes the order of the operands; `list[n] - 0xc + (char *)list` does not match.
+- Tested in DOSBox, all sprite code from trek/: the away screen of world 4 (looping animations), the bridge after NEW (speech image over Picard,
+  idle animations). Not tested: scaled sprites walking a path (needs a save with a crew; see `todo.md`).
+
 ## Windows and dialogs, 2026-12-22: 1590 of 1832 exact (64.8% of the bytes, weighted similarity 97.7%)
 `lib/newwins.cpp` went from 45 to 64 of 70 exact, with one class hierarchy in `include/newwins.h`: `NewwinsWindow`, `FramedWindow`, and on it
 `TalkWindow`, `QuestionFrame`, `ScrollTextWindow` and `PopupMenuWindow`. Every function has a name and a brief.

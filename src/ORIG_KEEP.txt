@@ -1,21 +1,2 @@
 # Functions that still come from the original image for the game to boot (dos_bisect.py reduce, 2026-12-22).
 # Everything else in trek/ links and boots. Remove an entry once trek's version is verified to boot.
-sprite_23c9f
-sprite_23ce6
-sprite_23f6b
-sprite_24025
-sprite_24090
-sprite_destroy
-sprite_2421e
-sprite_24492
-sprite_24749
-sprite_24809
-sprite_24b72
-sprite_24de3
-sprite_24e12
-sprite_261bc
-sprite_26358
-sprite_update_all
-sprite_2754c
-sprite_24809
-sprite_24f2f

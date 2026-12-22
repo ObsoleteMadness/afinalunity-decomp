@@ -372,7 +372,7 @@ undefined4 adminmnu_start_new_game(void)
   
   sound_play(g_sound_select,adminmnu_get_dat_102ac4());
   g_admin_title = "Start new game";
-  sprite_24492(g_admin_sprite,3);
+  sprite_set_animation(g_admin_sprite,3);
   g_admin_mode = 5;
   return 0xffffffff;
 }
@@ -383,7 +383,7 @@ undefined4 adminmnu_quit_game(void)
   
   sound_play(g_sound_select,adminmnu_get_dat_102ac4());
   g_admin_title = "Quit game";
-  sprite_24492(g_admin_sprite,4);
+  sprite_set_animation(g_admin_sprite,4);
   g_admin_mode = 6;
   return 0xffffffff;
 }
@@ -396,12 +396,12 @@ int adminmnu_select_sound_volume(void)
   sound_play(g_sound_select,adminmnu_get_dat_102ac4());
   g_admin_title = "Select sound volume";
   if (g_admin_mode == (char)4) {
-    sprite_24492(g_admin_sprite,0);
+    sprite_set_animation(g_admin_sprite,0);
     g_admin_mode = 0;
     g_admin_title = "Game paused";
   }
   else {
-    sprite_24492(g_admin_sprite,5);
+    sprite_set_animation(g_admin_sprite,5);
     g_admin_mode = 4;
   }
   return -1;
@@ -413,7 +413,7 @@ undefined4 adminmnu_select_game_load(void)
   
   sound_play(g_sound_select,adminmnu_get_dat_102ac4());
   g_admin_title = "Select game to load";
-  sprite_24492(g_admin_sprite,1);
+  sprite_set_animation(g_admin_sprite,1);
   g_admin_mode = 1;
   return 0xffffffff;
 }
@@ -424,7 +424,7 @@ undefined4 adminmnu_select_slot_save(void)
   
   sound_play(g_sound_select,adminmnu_get_dat_102ac4());
   g_admin_title = "Select slot to save";
-  sprite_24492(g_admin_sprite,2);
+  sprite_set_animation(g_admin_sprite,2);
   g_admin_mode = 3;
   g_admin_panel->flags |= 4;
   return 0xfffffffe;
@@ -440,7 +440,7 @@ void adminmnu_show_answer(int image,int left,int top,int right,int bottom)
   sprite_2769f();
   cpputils_delay(1);
   write_savegame_index();
-  sprite_24492(g_admin_sprite,0);
+  sprite_set_animation(g_admin_sprite,0);
   g_admin_title = "Game paused";
 }
 
@@ -932,7 +932,7 @@ int adminmnu_run(int in_game)
 
     elapsed = g_game_clock - clock;
     g_game_clock = clock;
-    sprite_2754c(&g_sprite_list,elapsed);
+    sprite_shift_clock(&g_sprite_list,elapsed);
     g_ambient_enabled = ambient;
     if ((result & 0xff) != 0xfe) {
       sounds_enable_ambient(1);

@@ -575,27 +575,27 @@ void awaycurs_install_cursor(int param_1,undefined4 param_2)
   }
   g_cursor_locked = param_2;
   if (param_1 != 0) {
-    if ((sprite_2763c(param_1) < 5) || (sprite_27618(param_1) < 5)) {
-      sprite_2619f(param_1);
-      if ((sprite_2763c(param_1) <= 5) || (sprite_27618(param_1) <= 5)) {
+    if ((sprite_get_width(param_1) < 5) || (sprite_get_height(param_1) < 5)) {
+      sprite_step(param_1);
+      if ((sprite_get_width(param_1) <= 5) || (sprite_get_height(param_1) <= 5)) {
         sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
       }
     }
     entry_ptr = (int *)awaycurs_3dcb0(param_1);
-    g_cursor_cur.w = (short)sprite_2763c(param_1);
-    g_cursor_cur.h = (short)sprite_27618(param_1);
+    g_cursor_cur.w = (short)sprite_get_width(param_1);
+    g_cursor_cur.h = (short)sprite_get_height(param_1);
     if (*(short *)entry_ptr != (short)0) {
       hot_x = *(short *)entry_ptr;
     }
     else {
-      hot_x = sprite_2763c(param_1) / 2;
+      hot_x = sprite_get_width(param_1) / 2;
     }
     g_cursor_cur.hot_x = (short)hot_x;
     if (*(short *)((char *)entry_ptr + 2) != (short)0) {
       hot_y = *entry_ptr >> 16;
     }
     else {
-      hot_y = sprite_27618(param_1) / 2;
+      hot_y = sprite_get_height(param_1) / 2;
     }
     g_cursor_cur.hot_y = (short)hot_y;
     g_cursor_installed = (undefined4)_ncalloc(CURSOR_H * CURSOR_W * 2,"cursor image","..\\objects\\awaycurs.cpp",0x140);

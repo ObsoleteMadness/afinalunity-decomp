@@ -29,8 +29,8 @@ import capstone
 OUT = R / "build/dos_link"
 LIB_LO, LIB_HI = 0xB0ACC, 0xE889A
 CODE_BASE, DATA_BASE = 0x10000, 0xF0000
-# The sprite dispatcher, its switch table, and its case blocks share one stack frame.
-SPRITE_DISPATCH = (0x25029, 0x261BC)
+# Ranges always taken from the original (a function Ghidra split, whose pieces share one stack frame); none now.
+FORCED_RANGES = []
 
 
 # ---------------------------------------------------------------- OMF writer
@@ -217,9 +217,9 @@ def main():
                     orig_names.append(name)
         orig_names = sorted(set(orig_names))
     forced = []                                   # (va, [mangled names]) taken from the original
-    forced_ranges = [SPRITE_DISPATCH]
+    forced_ranges = list(FORCED_RANGES)
     for va in list(trek_at):
-        if SPRITE_DISPATCH[0] <= va < SPRITE_DISPATCH[1]:
+        if any(lo <= va < hi for lo, hi in FORCED_RANGES):
             forced.append((va, sorted(bydef[base(trek_at.pop(va))])))
             exact.discard(va)
     for n in orig_names:

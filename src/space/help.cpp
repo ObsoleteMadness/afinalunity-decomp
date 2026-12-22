@@ -289,12 +289,12 @@ void help_98042(void)
 
   pvVar1 = util_alloc_zeroed(0xb8,"..\\space\\help.cpp",0x214);
   if (pvVar1 != (void *)0x0) {
-    local_18 = sprite_23ce6(pvVar1,"final.spr",0);
+    local_18 = sprite_init(pvVar1,"final.spr",0);
   }
   else {
     local_18 = (int *)0x0;
   }
-  sprite_2421e(local_18,0x140,0x1a2,0x29a);
+  sprite_place(local_18,0x140,0x1a2,0x29a);
   newwins_sprite_show(local_18);
   newwins_run_window_events(&g_main_window,0);
   awayteam_update_span_bounds(0,0,0x27f,0x1df);

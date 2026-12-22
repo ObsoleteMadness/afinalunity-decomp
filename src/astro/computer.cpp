@@ -603,7 +603,7 @@ short computer_run(Computer *self,undefined4 param_2,undefined4 param_3)
   result = newwins_run_window_events(g_computer_hilite_entry,2);
   int elapsed = g_game_clock - start_clock;
   g_game_clock = start_clock;
-  sprite_2754c(&g_sprite_list,elapsed);
+  sprite_shift_clock(&g_sprite_list,elapsed);
   newwins_remove_item(g_computer_hilite_entry,idle_item);
   self->entry = 0;
   computer_free_database(self);

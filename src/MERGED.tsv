@@ -562,7 +562,7 @@ afbf4	diff_run_triggers	newobj/diff.cpp
 505e4	astro_mark_body	astro/astro.cpp	
 5060d	astro_at_location	astro/astro.cpp	
 62be4	energize_run_sprite_effect	bridge/energize.cpp	17b63c
-24d94	sprite_24d94	lib/sprite.cpp	19450c
+24d94	sprite_free_path	lib/sprite.cpp	19450c
 21c8c	sounds_format_of_name	lib/sounds_opt.cpp	100000
 221b8	sound_free_sample	lib/sounds_opt.cpp	100684
 2232c	sound_name	lib/sounds_opt.cpp	1007a0
@@ -1076,34 +1076,34 @@ c065c	inverse_build	3d/palette.c
 23940	sounds_fade	lib/sounds_opt.cpp	
 239d8	sounds_play_sprite_sound	lib/sounds_opt.cpp	
 23b58	sounds_play_cue_blocking	lib/sounds_opt.cpp	
-23bcc	sprite_sprite_lst	lib/sprite.cpp	
-23c9f	sprite_23c9f	lib/sprite.cpp	
-23ce6	sprite_23ce6	lib/sprite.cpp	
-23f6b	sprite_23f6b	lib/sprite.cpp	
-24025	sprite_24025	lib/sprite.cpp	
-24090	sprite_24090	lib/sprite.cpp	
+23bcc	sprite_load_names	lib/sprite.cpp	
+23c9f	sprite_free_names	lib/sprite.cpp	
+23ce6	sprite_init	lib/sprite.cpp	
+23f6b	sprite_set_file	lib/sprite.cpp	
+24025	sprite_share_file	lib/sprite.cpp	
+24090	sprite_hide	lib/sprite.cpp	
 240f2	sprite_destroy	lib/sprite.cpp	
-2421e	sprite_2421e	lib/sprite.cpp	
-24492	sprite_24492	lib/sprite.cpp	
-24749	sprite_24749	lib/sprite.cpp	
-24809	sprite_24809	lib/sprite.cpp	
-24ab5	sprite_24ab5	lib/sprite.cpp	
-24b72	sprite_24b72	lib/sprite.cpp	
-24de3	sprite_24de3	lib/sprite.cpp	
-24e12	sprite_24e12	lib/sprite.cpp	
-24ed4	sprite_24ed4	lib/sprite.cpp	
-24f2f	sprite_24f2f	lib/sprite.cpp	
+2421e	sprite_place	lib/sprite.cpp	
+24492	sprite_set_animation	lib/sprite.cpp	
+24749	sprite_set_scale	lib/sprite.cpp	
+24809	sprite_grab_picture	lib/sprite.cpp	
+24ab5	sprite_set_image	lib/sprite.cpp	
+24b72	sprite_set_path	lib/sprite.cpp	
+24de3	sprite_set_path_callback	lib/sprite.cpp	
+24e12	sprite_file_name	lib/sprite.cpp	
+24ed4	sprite_free_sounds	lib/sprite.cpp	
+24f2f	sprite_update_object	lib/sprite.cpp	
 25029	sprite_run_script	lib/sprite.cpp	
-2619f	sprite_2619f	lib/sprite.cpp	
-261bc	sprite_261bc	lib/sprite.cpp	
-26358	sprite_26358	lib/sprite.cpp	
+2619f	sprite_step	lib/sprite.cpp	
+261bc	sprite_cache_image	lib/sprite.cpp	
+26358	sprite_draw	lib/sprite.cpp	
 2678a	sprite_update_all	lib/sprite.cpp	
-2754c	sprite_2754c	lib/sprite.cpp	
+2754c	sprite_shift_clock	lib/sprite.cpp	
 27589	sprite_27589	lib/sprite.cpp	
-275d0	sprite_275d0	lib/sprite.cpp	
-275f4	sprite_275f4	lib/sprite.cpp	
-27618	sprite_27618	lib/sprite.cpp	
-2763c	sprite_2763c	lib/sprite.cpp	
+275d0	sprite_get_animation	lib/sprite.cpp	
+275f4	sprite_get_scale	lib/sprite.cpp	
+27618	sprite_get_height	lib/sprite.cpp	
+2763c	sprite_get_width	lib/sprite.cpp	
 2766c	dbgmenu_tools_start_frame_grabs	lib/sprite.cpp	
 2767d	sprite_2767d	lib/sprite.cpp	
 2768e	sprite_2768e	lib/sprite.cpp	

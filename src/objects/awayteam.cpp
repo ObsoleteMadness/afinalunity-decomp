@@ -1207,8 +1207,8 @@ void awayteam_current_person_set(int next)
     delete g_away_person_sprite;
   }
   g_away_person_sprite = new ("..\\objects\\awayteam.cpp", 0x165) Sprite(newwins_icon_file(g_away_person), 0);
-  sprite_24492(g_away_person_sprite, 1);
-  sprite_2421e(g_away_person_sprite, 0x4b, 0x1dc, 0);
+  sprite_set_animation(g_away_person_sprite, 1);
+  sprite_place(g_away_person_sprite, 0x4b, 0x1dc, 0);
   int health = person->phaser->field_07;
   if (health < 0) {
     health = 0;
@@ -1601,7 +1601,7 @@ int awayteam_screen_drag(NewwinsWindow *window, WinHandler *handler, void *input
         char *icon_name = newwins_icon_file(id);
         if (strcmp(icon_name, "deficon.spr") != 0) {
           Sprite *icon = new ("..\\objects\\awayteam.cpp", 0x37b) Sprite(newwins_icon_file(id), 0);
-          sprite_2619f(icon);
+          sprite_step(icon);
           awaycurs_install_cursor(icon, id);
           g_away_dragging = 1;
           delete icon;
@@ -2148,7 +2148,7 @@ int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, void *i
               newwins_sprite_show(g_away_items[i].sprite);
             }
           }
-          sprite_24090(icon);
+          sprite_hide(icon);
           newwins_run_window_events(&g_main_window, 7);
           g_away_selected_item = &g_away_items[g_away_first_item + handler->arg];
           awaycurs_install_cursor(g_away_selected_item->sprite, g_away_selected_item->id);
@@ -2203,12 +2203,12 @@ int awayteam_draw_inventory_slot(NewwinsWindow *window, WinHandler *handler)
   for (i = 0; i < g_away_items_used; ++i) {
     icon = g_away_items[i].sprite;
     if (i < g_away_first_item || g_away_first_item + 6 <= i) {
-      sprite_24090(icon);
+      sprite_hide(icon);
     }
     else if (i - g_away_first_item == handler->arg) {
       screen_draw_image(window->rect.left, window->rect.top, resmgr_entry_ptr(g_away_images, 0xc));
       if (icon != 0) {
-        sprite_2421e(icon, (window->rect.right - window->rect.left) / 2 + window->rect.left, window->rect.bottom + 1, 0);
+        sprite_place(icon, (window->rect.right - window->rect.left) / 2 + window->rect.left, window->rect.bottom + 1, 0);
         if (&g_away_items[i] != g_away_selected_item) {
           newwins_sprite_show(icon);
         }
@@ -2297,7 +2297,7 @@ void awayteam_inventory_add(int id)
   items[g_away_items_used].unknown_04 = 0;
   icon = new ("..\\objects\\awayteam.cpp", 0x6dd) Sprite(newwins_icon_file(id), 0);
   items[g_away_items_used].sprite = icon;
-  sprite_24090(icon);
+  sprite_hide(icon);
   g_away_items_used++;
   g_away_first_item = g_away_items_used - 6;
   if (g_away_first_item < 0) {
@@ -3083,9 +3083,9 @@ int awayteam_walk_to(Object *walker, ScreenPoint *destination, void *done)
     if (g_away_polys_on != 0) {
       awayteam_draw_path(count, path);
     }
-    sprite_24b72(walker->sprite, count, path, awayteam_walk_speed());
+    sprite_set_path(walker->sprite, count, path, awayteam_walk_speed());
     if (done != 0) {
-      sprite_24de3(walker->sprite, 0, done);
+      sprite_set_path_callback(walker->sprite, 0, done);
     }
     return 1;
   }

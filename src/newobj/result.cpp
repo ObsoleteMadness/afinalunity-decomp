@@ -35,7 +35,7 @@ void util_free(void *data);
 
 void regions_enable(int region);
 void regions_disable(int region);
-void sprite_24b72(void *sprite, int count, PathStep *steps, int unknown);
+void sprite_set_path(void *sprite, int count, PathStep *steps, int unknown);
 void movie_19ec1(int movie);
 void cpputils_show_palette();
 void cpputils_clear_screen(int unknown);
@@ -80,12 +80,12 @@ void awayteam_inventory_remove(int id);
 void awayteam_current_person_set(int unknown);
 void awaycurs_3fa61(char mode, int x, int y, dword *region, short *out);
 /* sprite.cpp and the window code */
-void sprite_24749(void *sprite, int region);
-void sprite_2421e(void *sprite, int x, int y, int unknown);
-void sprite_24090(void *sprite);
-void sprite_24492(void *sprite, int anim);
-void sprite_24d94(void *sprite);
-int sprite_275d0(void *sprite);
+void sprite_set_scale(void *sprite, int region);
+void sprite_place(void *sprite, int x, int y, int unknown);
+void sprite_hide(void *sprite);
+void sprite_set_animation(void *sprite, int anim);
+void sprite_free_path(void *sprite);
+int sprite_get_animation(void *sprite);
 void sprite_2769f();
 int sttng_142c8(void *sprite);
 void newwins_sprite_show(void *sprite);
@@ -252,11 +252,11 @@ int result_alter(CTX *ctx, AlterR *result)
                     short region;
 
                     awaycurs_3fa61(2, object->x, object->y, &object->region, &region);
-                    sprite_24749(object->sprite, region);
+                    sprite_set_scale(object->sprite, region);
                 } else {
                     object->region = -1;
                 }
-                sprite_2421e(object->sprite, result->x, result->y, 0);
+                sprite_place(object->sprite, result->x, result->y, 0);
             } else if (object->spriteKind == 0) {
                 trace("window move attempted");
             }
@@ -361,7 +361,7 @@ int result_alter(CTX *ctx, AlterR *result)
             if (object->sprite != 0) {
                 if (object->spriteKind == 1) {
                     if (anim < 0) {
-                        sprite_24090(object->sprite);
+                        sprite_hide(object->sprite);
                     } else {
                         short width;
                         short height;
@@ -369,7 +369,7 @@ int result_alter(CTX *ctx, AlterR *result)
                         width = object->width;
                         height = object->height;
                         newwins_sprite_show(object->sprite);
-                        sprite_24492(object->sprite, anim);
+                        sprite_set_animation(object->sprite, anim);
                         object->width = width;
                         object->height = height;
                         if (result->anim != anim) {
@@ -379,7 +379,7 @@ int result_alter(CTX *ctx, AlterR *result)
                                 if (sttng_142c8(object->sprite) & 4) {
                                     break;
                                 }
-                            } while (sprite_275d0(object->sprite) == anim && (sttng_142c8(object->sprite) & 4) == 0);
+                            } while (sprite_get_animation(object->sprite) == anim && (sttng_142c8(object->sprite) & 4) == 0);
                         }
                     }
                 } else {
@@ -561,7 +561,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                 if (result->effect) {
                     object_fire_phaser(ctx->my, target);
                 }
-                object_phaser_hit(target, sprite_275d0(target->sprite) % 12, result->damage_amount);
+                object_phaser_hit(target, sprite_get_animation(target->sprite) % 12, result->damage_amount);
                 if (target->phaser != 0 && target->phaser->field_07 <= target->phaser->field_09) {
                     result_reaction_beam(target);
                 }
@@ -612,12 +612,12 @@ int result_reaction(CTX *ctx, ReactR *result)
                     for (i = 0; i < count; ++i) {
                         if (result->dest_world != 0) {
                             awaycurs_entrance_slot(result->dest_screen, result->dest_entrance, i, &x, &y);
-                            sprite_2421e(sprites[i], x, y, 0);
+                            sprite_place(sprites[i], x, y, 0);
                         } else {
                             x = 0x140;
                             y = 0xf0;
                         }
-                        sprite_24090(sprites[i]);
+                        sprite_hide(sprites[i]);
                         object = newwins_sprite_get_object(sprites[i]);
                         if (object != 0) {
                             object->screen = (byte)result->dest_screen;
@@ -631,14 +631,14 @@ int result_reaction(CTX *ctx, ReactR *result)
                                 }
                                 diff_record_screen_move(object, result->dest_screen);
                             }
-                            sprite_24090(object->sprite);
+                            sprite_hide(object->sprite);
                         }
                     }
                 } else {
                     for (i = 0; i < count; ++i) {
                         if (result->dest_world != 0) {
                             awaycurs_entrance_slot(g_vmstate->screen, result->dest_entrance, i, &x, &y);
-                            sprite_2421e(sprites[i], x, y, 0);
+                            sprite_place(sprites[i], x, y, 0);
                         }
                         object = newwins_sprite_get_object(sprites[i]);
                         if (object != 0) {
@@ -647,7 +647,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                                 awaycurs_3fa61(2, x, y, &object->region, (short *)&region);
                             }
                             if ((signed char)object->walkType == 1) {
-                                sprite_24749(object->sprite, region);
+                                sprite_set_scale(object->sprite, region);
                             }
                             if (object->id < 0x10) {
                                 result_move_object(object, 0);
@@ -672,14 +672,14 @@ int result_reaction(CTX *ctx, ReactR *result)
             int moved_region;
 
             for (i = 0; i < count; i++) {
-                sprite_2421e(sprites[i], result->dest_x, result->dest_y, 0);
+                sprite_place(sprites[i], result->dest_x, result->dest_y, 0);
                 moved = newwins_sprite_get_object(sprites[i]);
                 if (moved != 0) {
                     moved->x = result->dest_x;
                     moved->y = result->dest_y;
                     awaycurs_3fa61(2, moved->x, moved->y, &moved->region, (short *)&moved_region);
                     if ((signed char)moved->walkType == 1) {
-                        sprite_24749(moved->sprite, moved_region);
+                        sprite_set_scale(moved->sprite, moved_region);
                     }
                     moved->screen = (byte)g_vmstate->screen;
                     if (moved->id < 0x10) {
@@ -707,7 +707,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                     if (result->effect) {
                         object_fire_phaser(ctx->my, target);
                     }
-                    object_phaser_hit(target, sprite_275d0(target->sprite) % 12,
+                    object_phaser_hit(target, sprite_get_animation(target->sprite) % 12,
                                       target->phaser->field_07 - target->phaser->field_09 + 1);
                 }
                 if (target->phaser != 0 && target->phaser->field_07 <= target->phaser->field_09) {
@@ -723,7 +723,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                     if (result->effect) {
                         object_fire_phaser(ctx->my, target);
                     }
-                    object_phaser_hit(target, sprite_275d0(target->sprite) % 12, target->phaser->field_07);
+                    object_phaser_hit(target, sprite_get_animation(target->sprite) % 12, target->phaser->field_07);
                 }
                 if (target->phaser != 0 && target->phaser->field_07 <= target->phaser->field_09) {
                     result_reaction_beam(target);
@@ -812,7 +812,7 @@ int result_screen(CTX *ctx, ScreenR *result)
                 for (node = (ListNode *)g_vmstate->awayTeam; node != 0; node = node->next) {
                     member = (Object *)node->data;
                     if (member->sprite != 0) {
-                        sprite_24d94(member->sprite);
+                        sprite_free_path(member->sprite);
                     }
                 }
             }
@@ -932,7 +932,7 @@ int result_path(CTX *ctx, PathR *result)
             steps++;
         }
         if (ctx->my->sprite != 0 && ctx->my->spriteKind == 1) {
-            sprite_24b72(ctx->my->sprite, steps, result->steps, 0);
+            sprite_set_path(ctx->my->sprite, steps, result->steps, 0);
         }
     }
     if (result->stop_here) {
@@ -1288,7 +1288,7 @@ void result_move_object(Object *object, int stand)
 {
     if (object->id < 0x10) {
         if (stand) {
-            sprite_24492(object->sprite, sprite_275d0(object->sprite) < 0x42 ? 0x39 : 0x3a);
+            sprite_set_animation(object->sprite, sprite_get_animation(object->sprite) < 0x42 ? 0x39 : 0x3a);
             object->anim = 0x4e;
             object->phaser->field_0a = 0;
         }
@@ -1320,7 +1320,7 @@ void result_reaction_beam(Object *object)
         }
         if (object->sprite != 0 && object->spriteKind == 1) {
             object_queue_op(object, 2);
-            sprite_24d94(object->sprite);
+            sprite_free_path(object->sprite);
         }
         if (diff_find_screen(object->id) != -1) {
             diff_remove_screen(object->id);
@@ -1382,7 +1382,7 @@ void result_stop_walking(Object *object)
 {
     if (object->sprite != 0 && object->spriteKind == 1) {
         object_queue_op(object, 2);
-        sprite_24d94(object->sprite);
+        sprite_free_path(object->sprite);
     }
 }
 

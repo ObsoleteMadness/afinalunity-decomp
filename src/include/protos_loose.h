@@ -730,8 +730,10 @@ short * awaycurs_3f511(int x, int y, char mode);
 #ifndef NOPROTO_awaycurs_3f888
 int awaycurs_3f888(...);
 #endif
+#ifndef NOPROTO_awaycurs_3fa61
 undefined4
 awaycurs_3fa61(...);
+#endif
 #ifndef NOPROTO_awaycurs_bad_timer_val
 void awaycurs_bad_timer_val(...);
 #endif
@@ -3837,50 +3839,50 @@ bool speeches_enterprise_picked_up(...);
 #ifndef NOPROTO_speeches_talk_string_wrapper
 void speeches_talk_string_wrapper(undefined4 param_1,char param_2,short param_3,undefined4 param_4);
 #endif
-#ifndef NOPROTO_sprite_23c9f
-void sprite_23c9f(...);
+#ifndef NOPROTO_sprite_free_names
+void sprite_free_names(...);
 #endif
-#ifndef NOPROTO_sprite_23ce6
-int * sprite_23ce6(...);
+#ifndef NOPROTO_sprite_init
+int * sprite_init(...);
 #endif
-#ifndef NOPROTO_sprite_23f6b
-void sprite_23f6b(...);
+#ifndef NOPROTO_sprite_set_file
+void sprite_set_file(...);
 #endif
-#ifndef NOPROTO_sprite_24025
-void sprite_24025(...);
+#ifndef NOPROTO_sprite_share_file
+void sprite_share_file(...);
 #endif
-#ifndef NOPROTO_sprite_24090
-void sprite_24090(...);
+#ifndef NOPROTO_sprite_hide
+void sprite_hide(...);
 #endif
-#ifndef NOPROTO_sprite_2421e
-void sprite_2421e(...);
+#ifndef NOPROTO_sprite_place
+void sprite_place(...);
 #endif
-#ifndef NOPROTO_sprite_24492
-void sprite_24492(...);
+#ifndef NOPROTO_sprite_set_animation
+void sprite_set_animation(...);
 #endif
-#ifndef NOPROTO_sprite_24749
-void sprite_24749(...);
+#ifndef NOPROTO_sprite_set_scale
+void sprite_set_scale(...);
 #endif
-#ifndef NOPROTO_sprite_24809
-void sprite_24809(...);
+#ifndef NOPROTO_sprite_grab_picture
+void sprite_grab_picture(...);
 #endif
-#ifndef NOPROTO_sprite_24ab5
-void sprite_24ab5(...);
+#ifndef NOPROTO_sprite_set_image
+void sprite_set_image(...);
 #endif
-#ifndef NOPROTO_sprite_24b72
-void sprite_24b72(...);
+#ifndef NOPROTO_sprite_set_path
+void sprite_set_path(...);
 #endif
-#ifndef NOPROTO_sprite_24d94
-void sprite_24d94(...);
+#ifndef NOPROTO_sprite_free_path
+void sprite_free_path(...);
 #endif
-#ifndef NOPROTO_sprite_24de3
-void sprite_24de3(...);
+#ifndef NOPROTO_sprite_set_path_callback
+void sprite_set_path_callback(...);
 #endif
-#ifndef NOPROTO_sprite_24e12
-undefined * sprite_24e12(...);
+#ifndef NOPROTO_sprite_file_name
+undefined * sprite_file_name(...);
 #endif
-#ifndef NOPROTO_sprite_24f2f
-void sprite_24f2f(...);
+#ifndef NOPROTO_sprite_update_object
+void sprite_update_object(...);
 #endif
 #ifndef NOPROTO_sprite_25029
 void sprite_run_script(...);
@@ -3972,35 +3974,35 @@ void sprite_26193(...);
 #ifndef NOPROTO_sprite_26198
 void sprite_26198(...);
 #endif
-#ifndef NOPROTO_sprite_2619f
-void sprite_2619f(...);
+#ifndef NOPROTO_sprite_step
+void sprite_step(...);
 #endif
-#ifndef NOPROTO_sprite_261bc
-void sprite_261bc(...);
+#ifndef NOPROTO_sprite_cache_image
+void sprite_cache_image(...);
 #endif
-#ifndef NOPROTO_sprite_26358
-undefined4 sprite_26358(...);
+#ifndef NOPROTO_sprite_draw
+undefined4 sprite_draw(...);
 #endif
 #ifndef NOPROTO_sprite_update_all
 void sprite_update_all(void *table, int mode);
 #endif
-#ifndef NOPROTO_sprite_2754c
-void sprite_2754c(...);
+#ifndef NOPROTO_sprite_shift_clock
+void sprite_shift_clock(...);
 #endif
 #ifndef NOPROTO_sprite_27589
 void sprite_27589(...);
 #endif
-#ifndef NOPROTO_sprite_275d0
-undefined4 sprite_275d0(...);
+#ifndef NOPROTO_sprite_get_animation
+undefined4 sprite_get_animation(...);
 #endif
-#ifndef NOPROTO_sprite_275f4
-undefined4 sprite_275f4(...);
+#ifndef NOPROTO_sprite_get_scale
+undefined4 sprite_get_scale(...);
 #endif
-#ifndef NOPROTO_sprite_27618
-int sprite_27618(...);
+#ifndef NOPROTO_sprite_get_height
+int sprite_get_height(...);
 #endif
-#ifndef NOPROTO_sprite_2763c
-int sprite_2763c(...);
+#ifndef NOPROTO_sprite_get_width
+int sprite_get_width(...);
 #endif
 #ifndef NOPROTO_sprite_2769f
 void sprite_2769f(...);
@@ -4011,8 +4013,8 @@ int * sprite_destroy(...);
 #ifndef NOPROTO_sprite_free
 undefined1 sprite_free(...);
 #endif
-#ifndef NOPROTO_sprite_sprite_lst
-void sprite_sprite_lst(...);
+#ifndef NOPROTO_sprite_load_names
+void sprite_load_names(...);
 #endif
 #ifndef NOPROTO_stars_85057
 void stars_85057(...);

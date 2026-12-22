@@ -210,12 +210,12 @@ void awayteam_current_person_set(int person);
 void *loader_load_phaser_map(int world);               /**< DOS 0xa0a45 */
 Object *object_load(int id);                           /**< DOS 0xa7a3b */
 int awayteam_sprite_has_path(void *sprite);
-void sprite_2421e(void *sprite, int x, int y, dword region);
-void sprite_24492(void *sprite, int animation);
-void sprite_2619f(void *sprite);
-void sprite_24090(void *sprite);
+void sprite_place(void *sprite, int x, int y, dword region);
+void sprite_set_animation(void *sprite, int animation);
+void sprite_step(void *sprite);
+void sprite_hide(void *sprite);
 int awaycurs_3fa61(char mode, int x, int y, dword *region, int *scale);
-void sprite_24749(void *sprite, int scale);
+void sprite_set_scale(void *sprite, int scale);
 void sprite_update_all(void *table, int mode);
 void trigger_load_saved(FILE *file);
 void talk_string(int world, Object *speaker, void *context, char *line,
@@ -1520,7 +1520,7 @@ void diff_load(FILE *file)
             }
             if (object->sprite == 0) {
                 if (object->spriteId != -1) {
-                    object->sprite = new ("..\\newobj\\diff.cpp", 0x6e9) Sprite(sprite_24e12(g_screen_sprites, object->spriteId, 0), 1);
+                    object->sprite = new ("..\\newobj\\diff.cpp", 0x6e9) Sprite(sprite_file_name(g_screen_sprites, object->spriteId, 0), 1);
                     object->spriteKind = 1;
 #if defined(PLATFORM_MAC)
                     *(Object **)((char *)object->sprite + 0xa4) = object;
@@ -1528,15 +1528,15 @@ void diff_load(FILE *file)
                     bridge_62b9c(object->sprite, object);
 #endif
                     if (object->screen != g_vmstate->screen) {
-                        sprite_2421e(object->sprite, object->x, object->y, object->region);
+                        sprite_place(object->sprite, object->x, object->y, object->region);
                         if (object->anim >= 0) {
-                            sprite_24492(object->sprite, object->anim);
+                            sprite_set_animation(object->sprite, object->anim);
                             step = 0;
                             while (!(SPRITE_FLAGS(object->sprite) & 4) && step++ < 20) {
-                                sprite_2619f(object->sprite);
+                                sprite_step(object->sprite);
                             }
                         }
-                        sprite_24090(object->sprite);
+                        sprite_hide(object->sprite);
                     }
                 }
             }
@@ -1544,9 +1544,9 @@ void diff_load(FILE *file)
                 if (object->x != -1 && object->y != -1) {
                     int scale;
 
-                    sprite_2421e(object->sprite, object->x, object->y, object->region);
+                    sprite_place(object->sprite, object->x, object->y, object->region);
                     awaycurs_3fa61(2, object->x, object->y, &object->region, &scale);
-                    sprite_24749(object->sprite, scale);
+                    sprite_set_scale(object->sprite, scale);
                 }
 #if defined(PLATFORM_MAC)
                 *(int *)((char *)object->sprite + 0x10) = -object->y;
@@ -1561,14 +1561,14 @@ void diff_load(FILE *file)
 #else
                     newwins_sprite_show(object->sprite);
 #endif
-                    sprite_24492(object->sprite, object->anim);
+                    sprite_set_animation(object->sprite, object->anim);
                     step = 0;
                     while (!(SPRITE_FLAGS(object->sprite) & 4) && step++ < 20) {
-                        sprite_2619f(object->sprite);
+                        sprite_step(object->sprite);
                     }
                     sprite_update_all(g_screen_sprites, 1);
                 } else {
-                    sprite_24090(object->sprite);
+                    sprite_hide(object->sprite);
                 }
             }
             node = node->next;

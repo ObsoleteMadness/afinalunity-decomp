@@ -32,16 +32,16 @@ class Menu;
 void *util_alloc_zeroed_b(size_t bytes, undefined4 file, undefined4 line);
 void *util_alloc_zeroed(size_t bytes, undefined4 file, undefined4 line);
 void util_free(Menu *data);
-int *sprite_23ce6(int *storage, int data, undefined4 flags);
+int *sprite_init(int *storage, int data, undefined4 flags);
 int *sprite_destroy(int sprite, undefined4 flags);
-void sprite_24025(int sprite, int source);
-void sprite_24090(int sprite);
-void sprite_2421e(int sprite, int x, int y, undefined4 region);
-void sprite_24492(int sprite, int animation);
-void sprite_24749(int sprite, int scale);
-void sprite_24809(int sprite, ushort *bitmap, undefined4 *bounds);
-void sprite_24ab5(int sprite, ushort *bitmap);
-void sprite_24d94(int sprite);
+void sprite_share_file(int sprite, int source);
+void sprite_hide(int sprite);
+void sprite_place(int sprite, int x, int y, undefined4 region);
+void sprite_set_animation(int sprite, int animation);
+void sprite_set_scale(int sprite, int scale);
+void sprite_grab_picture(int sprite, ushort *bitmap, undefined4 *bounds);
+void sprite_set_image(int sprite, ushort *bitmap);
+void sprite_free_path(int sprite);
 void sprite_update_all(void *table, int mode);
 void sprite_2769f(void);
 int newwins_run_window_events(undefined4 window, int mode);
@@ -140,7 +140,7 @@ static void drawEffect(BeamSprite &beam, int phase)
             }
         }
     }
-    sprite_24ab5((int)beam.target, beam.work_bitmap);
+    sprite_set_image((int)beam.target, beam.work_bitmap);
 }
 
 #endif
@@ -182,10 +182,10 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
     srand(count);
     Sprite *template_sprite = (Sprite *)util_alloc_zeroed(sizeof(Sprite), (undefined4)"..\\bridge\\energize.cpp", 0x40);
     if (template_sprite)
-        template_sprite = (Sprite *)sprite_23ce6((int *)template_sprite, (int)beam_overlay_names[(signed char)effect], 0);
-    sprite_24492((int)template_sprite, 0);
+        template_sprite = (Sprite *)sprite_init((int *)template_sprite, (int)beam_overlay_names[(signed char)effect], 0);
+    sprite_set_animation((int)template_sprite, 0);
     BEAM_STATUS(template_sprite) |= 4;
-    sprite_24090((int)template_sprite);
+    sprite_hide((int)template_sprite);
     Sprite *overlay_template = template_sprite;
     BEAM_VALUE(template_sprite, Frame) = 0;
     // The two direction tables start one pointer apart and use the same stride.
@@ -224,32 +224,32 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
         }
         beam->animation = BEAM_VALUE(beam->target, Animation);
         BEAM_STATUS(beam->target) |= 4;
-        sprite_24d94((int)beam->target);
+        sprite_free_path((int)beam->target);
         // The original does not check the allocations here.
         Sprite *overlay = (Sprite *)util_alloc_zeroed(sizeof(Sprite), (undefined4)"..\\bridge\\energize.cpp", 100);
         if (overlay)
-            overlay = (Sprite *)sprite_23ce6((int *)overlay, 0, 1);
+            overlay = (Sprite *)sprite_init((int *)overlay, 0, 1);
         beam->overlay = overlay;
-        sprite_24025((int)overlay, (int)overlay_template);
-        sprite_2421e((int)beam->overlay, beamCoordinate(beam->target, ScreenX), beamCoordinate(beam->target, ScreenY), 0);
+        sprite_share_file((int)overlay, (int)overlay_template);
+        sprite_place((int)beam->overlay, beamCoordinate(beam->target, ScreenX), beamCoordinate(beam->target, ScreenY), 0);
         BEAM_VALUE(beam->overlay, DrawOrder) = BEAM_VALUE(beam->target, DrawOrder) - 1;
         g_main_window_flags |= 0x40;
         Sprite *target = beam->target;
         int scale;
         if (beamCoordinate(target, Width) > beamCoordinate(target, Height)) {
             awaycurs_3fa61(2, beamCoordinate(target, ScreenX), beamCoordinate(target, ScreenY), 0, &scale);
-            sprite_24749((int)beam->overlay, scale);
+            sprite_set_scale((int)beam->overlay, scale);
         } else {
-            sprite_24749((int)beam->overlay, BEAM_VALUE(target, Scale));
+            sprite_set_scale((int)beam->overlay, BEAM_VALUE(target, Scale));
         }
         beam->width = beamCoordinate(beam->target, Width);
         beam->height = beamCoordinate(beam->target, Height);
         beam->bitmap_bytes = beam->width * beam->height + 4;
         beam->original_bitmap = (ushort *)util_alloc_zeroed_b(beam->bitmap_bytes + 0x20, (undefined4)"..\\bridge\\energize.cpp", 0x7b);
         beam->work_bitmap = (ushort *)util_alloc_zeroed_b(beam->bitmap_bytes + 0x20, (undefined4)"..\\bridge\\energize.cpp", 0x7c);
-        sprite_24809((int)beam->target, beam->original_bitmap, &beam->bounds);
+        sprite_grab_picture((int)beam->target, beam->original_bitmap, &beam->bounds);
         if (!beamOut)
-            sprite_24090((int)beam->target);
+            sprite_hide((int)beam->target);
     }
     if (sample)
         sound_play((uint *)sample, g_sound_volume);
@@ -268,7 +268,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
 
     for (index = 0, beam = beams; index < count; index++, beam++) {
         if (beam->target) {
-            sprite_24492((int)beam->overlay, 1);
+            sprite_set_animation((int)beam->overlay, 1);
             BEAM_STATUS(beam->overlay) &= 0xdb;
             beamPrepareDraw(beam->overlay);
             beamPrepareDraw(beam->target);
@@ -309,7 +309,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
                             }
                         }
                     }
-                    sprite_24ab5((int)beam->target, beam->work_bitmap);
+                    sprite_set_image((int)beam->target, beam->work_bitmap);
                 }
             }
             DOS_BEAM_REFRESH();
@@ -321,11 +321,11 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
 
     for (index = 0, beam = beams; index < count; index++, beam++) {
         if (beam->target) {
-            sprite_24ab5((int)beam->target, 0);
+            sprite_set_image((int)beam->target, 0);
             BEAM_STATUS(beam->target) |= 1;
             BEAM_FLAGS(beam->target) &= 0xfdc3;
             BEAM_FLAGS_LOW(beam->target) |= 0x1c;
-            sprite_24492((int)beam->target, beam->animation);
+            sprite_set_animation((int)beam->target, beam->animation);
             BEAM_STATUS(beam->target) &= 0xdb;
             if (beam->overlay)
                 util_free((Menu *)sprite_destroy((int)beam->overlay, 0));
@@ -364,10 +364,10 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
         util_free((Menu *)beams);
         return;
     }
-    Sprite *overlay_template = (Sprite *)sprite_23ce6(storage, (int)overlayNames[effect], 0);
-    sprite_24492((int)overlay_template, 0);
+    Sprite *overlay_template = (Sprite *)sprite_init(storage, (int)overlayNames[effect], 0);
+    sprite_set_animation((int)overlay_template, 0);
     spriteStatus(overlay_template) |= 4;
-    sprite_24090((int)overlay_template);
+    sprite_hide((int)overlay_template);
     spriteInt(overlay_template, Frame) = 0;
     undefined4 *sample = sound_load_sample(sampleNames[effect][beamOut == 1], 0, 0);
 
@@ -394,7 +394,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
         beam.animation = spriteInt(target, Animation);
         SpriteStatus status = spriteStatus(target);
         spriteStatus(target) |= 4;
-        sprite_24d94((int)target);
+        sprite_free_path((int)target);
 
         storage = (int *)util_alloc_zeroed(sizeof(Sprite), (undefined4)sourceFile, 100);
         if (!storage) {
@@ -402,9 +402,9 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
             beam.target = 0;
             continue;
         }
-        beam.overlay = (Sprite *)sprite_23ce6(storage, 0, 1);
-        sprite_24025((int)beam.overlay, (int)overlay_template);
-        sprite_2421e((int)beam.overlay, spriteShort(target, ScreenX), spriteShort(target, ScreenY), 0);
+        beam.overlay = (Sprite *)sprite_init(storage, 0, 1);
+        sprite_share_file((int)beam.overlay, (int)overlay_template);
+        sprite_place((int)beam.overlay, spriteShort(target, ScreenX), spriteShort(target, ScreenY), 0);
         spriteInt(beam.overlay, DrawOrder) = spriteInt(target, DrawOrder) - 1;
 #if defined(PLATFORM_MAC)
         spriteInt((Sprite *)&g_main_window, DrawFlags) |= 0x4000;
@@ -414,9 +414,9 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
         if (spriteShort(target, Height) < spriteShort(target, Width)) {
             int scale;
             awaycurs_3fa61(2, spriteShort(target, ScreenX), spriteShort(target, ScreenY), 0, &scale);
-            sprite_24749((int)beam.overlay, scale);
+            sprite_set_scale((int)beam.overlay, scale);
         } else {
-            sprite_24749((int)beam.overlay, spriteInt(target, Scale));
+            sprite_set_scale((int)beam.overlay, spriteInt(target, Scale));
         }
         beam.width = spriteShort(target, Width);
         beam.height = spriteShort(target, Height);
@@ -431,9 +431,9 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
             beam.target = 0;
             continue;
         }
-        sprite_24809((int)target, beam.original_bitmap, &beam.bounds);
+        sprite_grab_picture((int)target, beam.original_bitmap, &beam.bounds);
         if (!beamOut)
-            sprite_24090((int)target);
+            sprite_hide((int)target);
     }
     if (sample)
         sound_play((uint *)sample, g_sound_volume);
@@ -449,7 +449,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
     for (i = 0; i < count; ++i) {
         BeamSprite &beam = beams[i];
         if (beam.target) {
-            sprite_24492((int)beam.overlay, 1);
+            sprite_set_animation((int)beam.overlay, 1);
             spriteStatus(beam.overlay) &= ~0x24;
             prepareDraw(beam.overlay);
             prepareDraw(beam.target);
@@ -472,9 +472,9 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
     for (i = 0; i < count; ++i) {
         BeamSprite &beam = beams[i];
         if (beam.target) {
-            sprite_24ab5((int)beam.target, 0);
+            sprite_set_image((int)beam.target, 0);
             prepareDraw(beam.target);
-            sprite_24492((int)beam.target, beam.animation);
+            sprite_set_animation((int)beam.target, beam.animation);
             spriteStatus(beam.target) &= ~0x24;
             util_free((Menu *)sprite_destroy((int)beam.overlay, 0));
             util_free((Menu *)beam.original_bitmap);

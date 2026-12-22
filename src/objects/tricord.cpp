@@ -657,7 +657,7 @@ void tricord_4158d(int param_1,int param_2)
   
   pvVar3 = util_alloc_zeroed(0xb8,"..\\objects\\tricord.cpp",0x209);
   if (pvVar3 != (void *)0x0) {
-    local_18 = sprite_23ce6(pvVar3,"tricord.spr",1);
+    local_18 = sprite_init(pvVar3,"tricord.spr",1);
   }
   else {
     local_18 = (int *)0x0;
@@ -782,7 +782,7 @@ void tricord_41b53(undefined4 param_1,int *param_2,undefined4 param_3,int *param
   local_14 = 6;
   iVar1 = *param_2;
   if (iVar1 <= 0xf) {
-    local_18 = sprite_275f4(param_1);
+    local_18 = sprite_get_scale(param_1);
     local_28 = phasanim_42ec0(param_1);
     local_24 = phasanim_42e9c(param_1);
     *param_4 = *(int *)(&g_tricord_cell_c + iVar1 * 0x48 + param_5 * 6) >> 0x10;

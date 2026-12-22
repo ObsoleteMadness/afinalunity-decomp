@@ -39,10 +39,15 @@ MrgArchive *resmgr_21aa9(MrgArchive *mrg, int res_name);
 MrgArchive *resmgr_free_entry_data(MrgArchive *mrg, undefined4 dtor_flags);
 void *resmgr_entry_ptr(MrgArchive *mrg, short entry_index);
 
+/** Handle of the background file being streamed into memory by resmgr. [inf] Was Ghidra DAT_00102f78 (DOS 0x102f78). */
 #define g_bg_handle       (*(int *)&DAT_00102f78)
+/** Ticks allowed per 2 KB of background loading. [inf] Was Ghidra DAT_00102f7c (DOS 0x102f7c). */
 #define g_bg_ticks_per_2k (*(int *)&DAT_00102f7c)
+/** Write pointer of the background load buffer. [inf] Was Ghidra DAT_0018ee68 (DOS 0x18ee68). */
 #define g_bg_write_ptr    (*(char **)&DAT_0018ee68)
+/** Bytes remaining to be background-loaded. [inf] Was Ghidra DAT_0018ee6c (DOS 0x18ee6c). */
 #define g_bg_remaining    (*(int *)&DAT_0018ee6c)
+/** Non-zero once the background load has finished. [inf] Was Ghidra DAT_0018ee70 (DOS 0x18ee70). */
 #define g_bg_loaded       (*(int *)&DAT_0018ee70)
 #define g_clock_signed    (*(int *)&g_game_clock)
 

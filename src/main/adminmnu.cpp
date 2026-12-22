@@ -876,16 +876,15 @@ int adminmnu_key(void *window,int event,char *event_data)
  *  @note [asm] DOS VA 0x1200d, 1148 bytes. */
 int adminmnu_run(int in_game)
 {
+
+
+  g_options_changed = 0;
   int i;
   uint *hum;
   WinHandler item;
   char names[0x11a];
   int ambient;
-
-  {
   int clock;
-
-  g_options_changed = 0;
   g_lights_next_tick = 0;
   hum = (uint *)sound_load_sample("rgcd.mac",0,0);
   if (hum != 0) {
@@ -968,7 +967,6 @@ int adminmnu_run(int in_game)
     ;
   }
   return result;
-  }
 }
 
 /** @brief (not yet identified)

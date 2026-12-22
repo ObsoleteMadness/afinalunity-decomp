@@ -906,7 +906,7 @@ void object_walk_done(void *walker)
  *  the world state asks for it, reloads the screen afterwards.
  *  @return the RESULT_* bits of what ran (0x4000: no talk string; 0x80000: the phaser could not fire).
  *  @note [asm] DOS 0xa92ee. */
-unsigned object_perform_action(Object *object, char action, int who, int other, int x, int y)
+unsigned object_perform_action(Object *object, char action, int who, unsigned other, unsigned x, int y)
 {
     unsigned status;
     Object *talker;

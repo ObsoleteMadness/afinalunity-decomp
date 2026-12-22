@@ -2310,6 +2310,8 @@ undefined4 newwins_scroll_key(undefined4 param_1,undefined4 param_2,int *param_3
  *  @note [asm] DOS VA 0x1f472, 2292 bytes. */
 int *newwins_create_scrolling_text(ScrollTextWindow *self, int left, int top, char **paragraphs, int count)
 {
+
+  self = (ScrollTextWindow *)newwins_frame_init((int *)self, &g_main_window, left, top, &g_window_theme_default);
   ScrollTextWindow **self_ref;
   NewwinsWindow *box;
   FramedWindow *frame;
@@ -2322,8 +2324,6 @@ int *newwins_create_scrolling_text(ScrollTextWindow *self, int left, int top, ch
   int width;
   int index;
   char **paragraph;
-
-  self = (ScrollTextWindow *)newwins_frame_init((int *)self, &g_main_window, left, top, &g_window_theme_default);
   self_ref = &self;
   box = self;
   frame = self;

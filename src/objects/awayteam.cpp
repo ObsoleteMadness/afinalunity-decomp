@@ -2808,6 +2808,7 @@ void awayteam_load_room_ambience(void)
       return;
     case 8:
     case 7:
+    case 12:
     case 13:
     default:
       sounds_load_ambient_track("lbctnear.rac", 1, 0x4896, 0x3fff);
@@ -2922,10 +2923,10 @@ int away_mission_loop(int beam_in)
   int i;
   int count;
   WinHandler handler;
-  int result;
 
   count = 0;
   g_away_hud_window = new ("..\\objects\\awayteam.cpp", 0x9e2) NewwinsWindow(&g_main_window, 0, 0, g_screen_width - 1, g_screen_height - 1, 0);
+  int result;
   g_away_images = new ("..\\objects\\awayteam.cpp", 0x9e6) MrgFile("awayteam.mrg");
   newwins_talk_set_position(0x4b, 0x1dc, 0);
   g_ambience_arrival_playing = 0;

@@ -205,6 +205,7 @@ AstroDesc *astromap_desc_init(AstroDesc *self, int name, int p3, int p4, int p5,
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+#include "resmgr.h"
 #include "astro.h"
 void astromap_51db4(void);
 
@@ -370,227 +371,165 @@ extern int astromap_body_radii[];  /**< DOS 0x15a1a8 */
 
 struct MrgArchive;
 
-/** Orbital parameters shared by a planet and the moons drawn around it. */
-struct AstromapOrbitState {
-  int moon_radius_variation;
-  int moon_angle;
-  int moon_distance;
-  short *moon_dimensions;
-  AstroPoint planet_position;
-  int planet_radius_variation;
-};
-/** Resources and scratch values used while building the system's image list. */
-struct AstromapBuildState {
-  int planet_angle;
-  int planet_distance;
-  short *planet_dimensions;
-  int archive_release_result;
-  int planet_index;
-  Menu *return_slot;  // Reserved by the DOS stack layout.
-  int sector_index;
-  Menu *images;
-  AstromapBodyImage *image;
-  AstroPlanet *planet;
-  AstroMoon *moon;
-  int moon_index;
-  short *star_dimensions;
-  int star_radius_variation;
-  MrgArchive *stars_archive;
-  MrgArchive *archive_test;
-  MrgArchive *archive_storage;
-  int *star_picture;
-  // The palette and archive are released before this storage holds a trigonometric result.
-  union {
-    struct { MrgArchive *archive_to_close; Menu *palette; };
-    double direction;
-  };
-};
 /** @brief Builds the image list for a star and its planets and moons.
  *  @note DOS VA 0x50f54, 2893 bytes. */
 Menu *astromap_build_system_images(AstroSystem *system)
 {
   void *lists_push_front(void *head, void *data);
-  void *util_alloc_zeroed(size_t bytes, undefined4 file, undefined4 line);
-  MrgArchive *resmgr_21aa9(MrgArchive *archive, int resource_name);
-  MrgArchive *resmgr_free_entry_data(MrgArchive *archive, undefined4 flags);
   undefined4 resmgr_2160c(undefined4 name, SCRIPT *size);
   int resmgr_entry_ptr(int resource, undefined4 entry);
   void resmgr_free(Menu *buffer);
   void universe_gen_planets(int system_address, undefined4 sector_index);
+  int planet_index;
+  int moon_index;
+  int sector_index;
+  Menu *images;
+  AstromapBodyImage *image;
+  AstroPlanet *planet;
+  AstroMoon *moon;
 
-  AstromapBuildState state;
-  state.images = 0;
-  state.image = (AstromapBodyImage *)_ncalloc(sizeof(AstromapBodyImage), "astromap", "..\\astro\\astromap.cpp", 0xe2);
-  state.image->position.z = 0;
-  state.image->position.y = state.image->position.z;
-  state.image->position.x = state.image->position.y;
-  state.image->bitmap = (short *)_ncalloc(0x2714, "astromap", "..\\astro\\astromap.cpp", 0xe4);
-  state.star_dimensions = state.image->bitmap;
-  *state.star_dimensions++ = 100;
-  *state.star_dimensions = 100;
-  state.image->radius = astromap_star_radii[(*(int *)((char *)system + 0x22) >> 16) / 10];
-  state.star_radius_variation = (int)crt_rand() % 0x140;
-  state.star_radius_variation += 0x348;
-  state.image->radius = state.image->radius * state.star_radius_variation / 1000;
+  images = 0;
+  image = (AstromapBodyImage *)_ncalloc(sizeof(AstromapBodyImage), "astromap", "..\\astro\\astromap.cpp", 0xe2);
+  image->position.z = 0;
+  image->position.y = image->position.z;
+  image->position.x = image->position.y;
+  image->bitmap = (short *)_ncalloc(0x2714, "astromap", "..\\astro\\astromap.cpp", 0xe4);
+  AstroPoint planet_position;
 
-  state.archive_storage = (MrgArchive *)util_alloc_zeroed(0x10, (undefined4)"..\\astro\\astromap.cpp", 0xf4);
-  state.archive_test = state.archive_storage;
-  if (state.archive_test != 0) {
-    state.stars_archive = resmgr_21aa9(state.archive_storage, (int)"bstars.mrg");
-  }
-  else {
-    state.stars_archive = state.archive_test;
-  }
+  short *star_dimensions = image->bitmap;
+  *star_dimensions++ = 100;
+  *star_dimensions = 100;
+  image->radius = astromap_star_radii[(*(int *)((char *)system + 0x22) >> 16) / 10];
+  int star_radius_variation = (int)crt_rand() % 0x140;
+  star_radius_variation += 0x348;
+  image->radius = image->radius * star_radius_variation / 1000;
+  MrgFile *stars_archive = new ("..\\astro\\astromap.cpp", 0xf4) MrgFile("bstars.mrg");
   if ((*(int *)((char *)system + 0x22) >> 16) / 10 < 0 ||
       (*(int *)((char *)system + 0x22) >> 16) / 10 > 6) {
     sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
   }
-  state.star_picture = (int *)resmgr_entry_ptr((int)state.stars_archive, (short)((*(int *)((char *)system + 0x22) >> 16) / 10));
-  memcpy(state.image->bitmap, state.star_picture, 0x2714);
-
-  state.archive_to_close = state.stars_archive;
-  if (state.archive_to_close != 0) {
-    state.archive_release_result = Menu::util_free((Menu *)resmgr_free_entry_data(state.archive_to_close, 0));
-  }
-  else {
-    state.archive_release_result = 0;
-  }
-  screen_draw_image(0, 0, state.image->bitmap);
+  int *star_picture = (int *)resmgr_entry_ptr((int)stars_archive, (short)((*(int *)((char *)system + 0x22) >> 16) / 10));
+  memcpy(image->bitmap, star_picture, 0x2714);
+  delete stars_archive;
+  screen_draw_image(0, 0, image->bitmap);
   awayteam_update_span_bounds(0, 0, 0x78, 0x78);
   sprite_2769f();
-  state.palette = (Menu *)resmgr_2160c((undefined4)"STANDARD.PAL", (SCRIPT *)fvfaudio_16894());
-  astromap_remap_image(state.image->bitmap, (signed char *)state.palette, 0x80, 0x80);
-  resmgr_free(state.palette);
-  screen_draw_image(0, 0, state.image->bitmap);
+  Menu *palette = (Menu *)resmgr_2160c((undefined4)"STANDARD.PAL", (SCRIPT *)fvfaudio_16894());
+  astromap_remap_image(image->bitmap, (signed char *)palette, 0x80, 0x80);
+  resmgr_free(palette);
+  screen_draw_image(0, 0, image->bitmap);
   awayteam_update_span_bounds(0, 0, 0x78, 0x78);
   sprite_2769f();
-  state.images = (Menu *)lists_push_front(state.images, state.image);
-
-  state.sector_index = system->pos.y * 8 + system->pos.x + system->pos.z * 0x40;
+  images = (Menu *)lists_push_front(images, image);
+  sector_index = system->pos.y * 8 + system->pos.x + system->pos.z * 0x40;
   system->name = 0;
   *(int *)((char *)system + 0x34) = 0;
-  universe_gen_planets((int)system, state.sector_index);
+  universe_gen_planets((int)system, sector_index);
   fractal_alloc_surface(&g_globe_gen_params);
-  for (state.planet_index = 0; state.planet_index < system->planet_count; state.planet_index++) {
-    state.planet = &system->planets[state.planet_index];
-    state.image = (AstromapBodyImage *)_ncalloc(sizeof(AstromapBodyImage), "astromap", "..\\astro\\astromap.cpp", 0x124);
-    state.image->bitmap = (short *)_ncalloc(0x3844, "astromap", "..\\astro\\astromap.cpp", 0x125);
-    state.planet_dimensions = state.image->bitmap;
-    *state.planet_dimensions++ = 0x78;
-    *state.planet_dimensions = 0x78;
-    state.planet_distance = state.planet->pos.z * 3600 + state.planet->pos.y * 60 + state.planet->pos.x;
-    state.planet_distance *= 300;
-    state.planet_angle = (int)crt_rand() % 360;
-    if (((state.planet_angle == 0 || state.planet_angle == 90) || state.planet_angle == 180) || state.planet_angle == 270) {
-      state.planet_angle++;
+  for (planet_index = 0; planet_index < system->planet_count; planet_index++) {
+    planet = &system->planets[planet_index];
+    image = (AstromapBodyImage *)_ncalloc(sizeof(AstromapBodyImage), "astromap", "..\\astro\\astromap.cpp", 0x124);
+    image->bitmap = (short *)_ncalloc(0x3844, "astromap", "..\\astro\\astromap.cpp", 0x125);
+    short *planet_dimensions = image->bitmap;
+    *planet_dimensions++ = 0x78;
+    *planet_dimensions = 0x78;
+    int planet_distance = planet->pos.z * 3600 + planet->pos.y * 60 + planet->pos.x;
+    planet_distance *= 300;
+    int planet_angle = (int)crt_rand() % 360;
+    if (((planet_angle == 0 || planet_angle == 90) || planet_angle == 180) || planet_angle == 270) {
+      planet_angle++;
     }
-    state.image->position.z = 0;
-    if (state.planet_angle < 90) {
-      state.direction = cos((double)state.planet_angle * _DAT_000f6069 / _DAT_000f6071);
-      state.image->position.x = (long)(state.planet_distance * state.direction);
-      state.direction = sin((double)state.planet_angle * _DAT_000f6069 / _DAT_000f6071);
-      state.image->position.y = (long)(state.planet_distance * state.direction);
+    image->position.z = 0;
+    if (planet_angle < 90) {
+      image->position.x = (long)(planet_distance * cos(planet_angle * 3.1415962 / 180.0));
+      image->position.y = (long)(planet_distance * sin(planet_angle * 3.1415962 / 180.0));
     }
-    else if (state.planet_angle < 180) {
-      state.direction = -cos((double)state.planet_angle * _DAT_000f6079 / _DAT_000f6081);
-      state.image->position.x = (long)(state.planet_distance * state.direction);
-      state.direction = sin((double)state.planet_angle * _DAT_000f6079 / _DAT_000f6081);
-      state.image->position.y = (long)(state.planet_distance * state.direction);
+    else if (planet_angle < 180) {
+      image->position.x = (long)(planet_distance * -cos(planet_angle * 3.1415962 / 180.0));
+      image->position.y = (long)(planet_distance * sin(planet_angle * 3.1415962 / 180.0));
     }
-    else if (state.planet_angle < 270) {
-      state.direction = -cos((double)state.planet_angle * _DAT_000f6089 / _DAT_000f6091);
-      state.image->position.x = (long)(state.planet_distance * state.direction);
-      state.direction = -sin((double)state.planet_angle * _DAT_000f6089 / _DAT_000f6091);
-      state.image->position.y = (long)(state.planet_distance * state.direction);
+    else if (planet_angle < 270) {
+      image->position.x = (long)(planet_distance * -cos(planet_angle * 3.1415962 / 180.0));
+      image->position.y = (long)(planet_distance * -sin(planet_angle * 3.1415962 / 180.0));
     }
     else {
-      state.direction = cos((double)state.planet_angle * _DAT_000f6099 / _DAT_000f60a1);
-      state.image->position.x = (long)(state.planet_distance * state.direction);
-      state.direction = -sin((double)state.planet_angle * _DAT_000f6099 / _DAT_000f60a1);
-      state.image->position.y = (long)(state.planet_distance * state.direction);
+      image->position.x = (long)(planet_distance * cos(planet_angle * 3.1415962 / 180.0));
+      image->position.y = (long)(planet_distance * -sin(planet_angle * 3.1415962 / 180.0));
     }
-    state.image->radius = astromap_body_radii[(*(int *)((char *)state.planet + 0x21) >> 24)];
-    AstromapOrbitState orbits;
-    orbits.planet_radius_variation = (int)crt_rand() % 500;
-    orbits.planet_radius_variation += 750;
-    state.image->radius = state.image->radius * orbits.planet_radius_variation / 1000;
-    astro_50ab4(&g_globe_gen_params, *(int *)((char *)state.planet + 0x21) >> 24);
-    astro_50a98(&g_globe_gen_params, (short)((state.planet->picture & 0xf00) >> 8));
-    astro_50a7c(&g_globe_gen_params, (short)(((unsigned short)state.planet->picture) & 0xff));
+    image->radius = astromap_body_radii[(*(int *)((char *)planet + 0x21) >> 24)];
+    int planet_radius_variation = (int)crt_rand() % 500;
+    planet_radius_variation += 750;
+    image->radius = image->radius * planet_radius_variation / 1000;
+    astro_50ab4(&g_globe_gen_params, *(int *)((char *)planet + 0x21) >> 24);
+    astro_50a98(&g_globe_gen_params, (short)((planet->picture & 0xf00) >> 8));
+    astro_50a7c(&g_globe_gen_params, (short)(((unsigned short)planet->picture) & 0xff));
     g_globe_gen_params = 1;
     g_globe_gen_ready = 1;
     fractal_generate_planet((int)&g_globe_gen_params, 1);
     fractal_render_globe((int)&g_globe_gen_params, 0xd);
-    memcpy(state.image->bitmap, (void *)fractal_5affe(&g_globe_gen_params), 0x3844);
-    screen_draw_image(0, 0, state.image->bitmap);
+    memcpy(image->bitmap, (void *)fractal_5affe(&g_globe_gen_params), 0x3844);
+    screen_draw_image(0, 0, image->bitmap);
     awayteam_update_span_bounds(0, 0, 0x78, 0x78);
     sprite_2769f();
-    state.images = (Menu *)lists_push_front(state.images, state.image);
-    orbits.planet_position = state.image->position;
+    images = (Menu *)lists_push_front(images, image);
+    planet_position = image->position;
+    for (moon_index = 0; moon_index < planet->moon_count; moon_index++) {
+      moon = &planet->moons[moon_index];
+      image = (AstromapBodyImage *)_ncalloc(sizeof(AstromapBodyImage), "astromap", "..\\astro\\astromap.cpp", 0x17f);
+      image->bitmap = (short *)_ncalloc(0x3844, "astromap", "..\\astro\\astromap.cpp", 0x180);
+      short *moon_dimensions;
 
-    for (state.moon_index = 0; state.moon_index < state.planet->moon_count; state.moon_index++) {
-      state.moon = &state.planet->moons[state.moon_index];
-      state.image = (AstromapBodyImage *)_ncalloc(sizeof(AstromapBodyImage), "astromap", "..\\astro\\astromap.cpp", 0x17f);
-      state.image->bitmap = (short *)_ncalloc(0x3844, "astromap", "..\\astro\\astromap.cpp", 0x180);
-      orbits.moon_dimensions = state.image->bitmap;
-      *orbits.moon_dimensions++ = 0x78;
-      *orbits.moon_dimensions = 0x78;
-      orbits.moon_distance = (state.moon->pos.z - state.planet->pos.z) * 3600 +
-                            (state.moon->pos.y - state.planet->pos.y) * 60 +
-                            state.moon->pos.x - state.planet->pos.x;
-      orbits.moon_distance *= 300;
-      orbits.moon_angle = (int)crt_rand() % 360;
-      if (((orbits.moon_angle == 0 || orbits.moon_angle == 90) || orbits.moon_angle == 180) || orbits.moon_angle == 270) {
-        orbits.moon_angle++;
+      moon_dimensions = image->bitmap;
+      *moon_dimensions++ = 0x78;
+      *moon_dimensions = 0x78;
+      int moon_distance = (moon->pos.z - planet->pos.z) * 3600 +
+                            (moon->pos.y - planet->pos.y) * 60 +
+                            moon->pos.x - planet->pos.x;
+      moon_distance *= 300;
+      int moon_angle = (int)crt_rand() % 360;
+      if (((moon_angle == 0 || moon_angle == 90) || moon_angle == 180) || moon_angle == 270) {
+        moon_angle++;
       }
-      state.image->position.z = 0;
-      if (orbits.moon_angle < 90) {
-        state.direction = cos((double)orbits.moon_angle * _DAT_000f60e7 / _DAT_000f60ef);
-      state.image->position.x = (long)(orbits.moon_distance * state.direction);
-        state.direction = sin((double)orbits.moon_angle * _DAT_000f60e7 / _DAT_000f60ef);
-      state.image->position.y = (long)(orbits.moon_distance * state.direction);
+      image->position.z = 0;
+      if (moon_angle < 90) {
+        image->position.x = (long)(moon_distance * cos(moon_angle * 3.1415962 / 180.0));
+        image->position.y = (long)(moon_distance * sin(moon_angle * 3.1415962 / 180.0));
       }
-      else if (orbits.moon_angle < 180) {
-        state.direction = -cos((double)orbits.moon_angle * _DAT_000f60f7 / _DAT_000f60ff);
-      state.image->position.x = (long)(orbits.moon_distance * state.direction);
-        state.direction = sin((double)orbits.moon_angle * _DAT_000f60f7 / _DAT_000f60ff);
-      state.image->position.y = (long)(orbits.moon_distance * state.direction);
+      else if (moon_angle < 180) {
+        image->position.x = (long)(moon_distance * -cos(moon_angle * 3.1415962 / 180.0));
+        image->position.y = (long)(moon_distance * sin(moon_angle * 3.1415962 / 180.0));
       }
-      else if (orbits.moon_angle < 270) {
-        state.direction = -cos((double)orbits.moon_angle * _DAT_000f6107 / _DAT_000f610f);
-      state.image->position.x = (long)(orbits.moon_distance * state.direction);
-        state.direction = -sin((double)orbits.moon_angle * _DAT_000f6107 / _DAT_000f610f);
-      state.image->position.y = (long)(orbits.moon_distance * state.direction);
+      else if (moon_angle < 270) {
+        image->position.x = (long)(moon_distance * -cos(moon_angle * 3.1415962 / 180.0));
+        image->position.y = (long)(moon_distance * -sin(moon_angle * 3.1415962 / 180.0));
       }
       else {
-        state.direction = cos((double)orbits.moon_angle * _DAT_000f6117 / _DAT_000f611f);
-      state.image->position.x = (long)(orbits.moon_distance * state.direction);
-        state.direction = -sin((double)orbits.moon_angle * _DAT_000f6117 / _DAT_000f611f);
-      state.image->position.y = (long)(orbits.moon_distance * state.direction);
+        image->position.x = (long)(moon_distance * cos(moon_angle * 3.1415962 / 180.0));
+        image->position.y = (long)(moon_distance * -sin(moon_angle * 3.1415962 / 180.0));
       }
-      state.image->position.x += orbits.planet_position.x;
-      state.image->position.y += orbits.planet_position.y;
-      state.image->radius = astromap_body_radii[(*(int *)((char *)state.moon + 0x1f) >> 24)];
-      orbits.moon_radius_variation = (int)crt_rand() % 500;
-      orbits.moon_radius_variation += 750;
-      state.image->radius = state.image->radius * orbits.moon_radius_variation / 1000;
-      astro_50ab4(&g_globe_gen_params, *(int *)((char *)state.moon + 0x1f) >> 24);
-      astro_50a98(&g_globe_gen_params, (short)((state.moon->picture & 0xf00) >> 8));
-      astro_50a7c(&g_globe_gen_params, (short)(((unsigned short)state.moon->picture) & 0xff));
+      image->position.x += planet_position.x;
+      image->position.y += planet_position.y;
+      image->radius = astromap_body_radii[(*(int *)((char *)moon + 0x1f) >> 24)];
+      int moon_radius_variation = (int)crt_rand() % 500;
+      moon_radius_variation += 750;
+      image->radius = image->radius * moon_radius_variation / 1000;
+      astro_50ab4(&g_globe_gen_params, *(int *)((char *)moon + 0x1f) >> 24);
+      astro_50a98(&g_globe_gen_params, (short)((moon->picture & 0xf00) >> 8));
+      astro_50a7c(&g_globe_gen_params, (short)(((unsigned short)moon->picture) & 0xff));
       g_globe_gen_params = 1;
       g_globe_gen_ready = 1;
       fractal_generate_planet((int)&g_globe_gen_params, 1);
       fractal_render_globe((int)&g_globe_gen_params, 0xd);
-      memcpy(state.image->bitmap, (void *)fractal_5affe(&g_globe_gen_params), 0x3844);
-      screen_draw_image(0, 0, state.image->bitmap);
+      memcpy(image->bitmap, (void *)fractal_5affe(&g_globe_gen_params), 0x3844);
+      screen_draw_image(0, 0, image->bitmap);
       awayteam_update_span_bounds(0, 0, 0x78, 0x78);
       sprite_2769f();
-      state.images = (Menu *)lists_push_front(state.images, state.image);
+      images = (Menu *)lists_push_front(images, image);
     }
   }
   fractal_5afc1(&g_globe_gen_params);
   universe_free_planets(system);
-  return state.images;
+  return images;
 }
 
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)

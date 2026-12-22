@@ -1696,7 +1696,7 @@ void astro_plot_course(signed char under_way)
       astro_509fc(&g_viewscr_record,course);
       encountr_schedule_route_triggers(&g_ast->current_space,course,g_sectors,g_astro_screen.warp);
     }
-    g_ast->origin_space = g_ast->current_space;
+    (*g_ast).origin_space = g_ast->current_space;
   }
   g_ast->destination_space.x = route.a[0];
   g_ast->destination_space.y = route.a[1];
@@ -2112,10 +2112,10 @@ bool astro_engage(signed char under_way)
     g_astro_screen.distance = distance;
     astro_update_travel_time();
     float days = g_astro_screen.distance_parts[0] * 360.0;
-    days += g_astro_screen.distance_parts[1] * 30.0;
+    days = days + g_astro_screen.distance_parts[1] * 30.0;
     days += g_astro_screen.distance_parts[2];
-    days += g_astro_screen.distance_parts[3] / 24.0;
-    days += g_astro_screen.distance_parts[4] / 1440.0;
+    days = days + g_astro_screen.distance_parts[3] / 24.0;
+    days = days + g_astro_screen.distance_parts[4] / 1440.0;
     days += g_astro_screen.distance_parts[5] / 86400.0;
     switch ((unsigned char)g_astro_screen.speed_mode) {
       case 0:
@@ -2135,7 +2135,7 @@ bool astro_engage(signed char under_way)
     long sy = g_ast->destination_space.y - g_ast->origin_space.y;
     sy *= sy;
     long sz = g_ast->destination_space.z - g_ast->origin_space.z;
-    sz *= sz;
+    sz = sz * sz;
     g_ast->journey_distance = sqrt((double)sx + sy + sz);
     astro_set_moving(1);
   }
@@ -2564,8 +2564,10 @@ extern char * PTR_s_UPDATING_RECORDS_PER_SENSOR_LOG_00159db8;
  *  @note [asm] DOS 0x4828f. */
 int astro_run(short sector,short system,short planet,short moon,short station,short body)
 {
+  AstroSystem *sys;
   util_278a4();
   dbgmenu_tools_memory_sanity_check();
+  if (0) return 0;
   AstroCoordPair unused_b;
   AstroCoordPair unused_a;
   AstroCoordPair unused_c;
@@ -2628,7 +2630,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
     g_selected.loc.body = body;
     g_astro_screen.which_screen = ASTRO_VIEW_SECTOR;
     kind = astro_selection_kind(&g_selected);
-    if ((unsigned char)kind != 0xff && (kind & 0x20)) {
+    if ((unsigned char)kind != 0xff && ((bool)(kind & 0x20))) {
       kind = astro_place_kind(&g_selected.loc);
       if (kind != -1) {
         g_astro_screen.which_screen = ASTRO_VIEW_SYSTEM;
@@ -2654,7 +2656,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
         g_astro_screen.which_screen = ASTRO_VIEW_SYSTEM;
       }
       kind = astro_selection_kind(&g_selected);
-      if ((unsigned char)kind != 0xff && (kind & 0x20)) {
+      if ((unsigned char)kind != 0xff && ((bool)(kind & 0x20))) {
         kind = astro_place_kind(&g_selected.loc);
         if (kind != -1) {
           g_astro_screen.which_screen = ASTRO_VIEW_SYSTEM;
@@ -2701,8 +2703,8 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
     astro_open_course_panel(0,0,0);
     AstroSector *sec = &g_sectors[g_selected.loc.sector];
     kind = astro_selection_kind(&g_selected);
-    if ((unsigned char)kind != 0xff && (kind & 0x20)) {
-      AstroSystem *sys = &sec->systems[g_selected.loc.system];
+    if ((unsigned char)kind != 0xff && ((bool)(kind & 0x20))) {
+      sys = &sec->systems[g_selected.loc.system];
       kind = astro_place_kind(&g_selected.loc);
       if (kind != -1) {
         universe_gen_planets(sys,g_selected.loc.sector);
@@ -2729,7 +2731,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
     }
     else if ((unsigned char)kind != 0xff && (char)(kind & 0x90) == (char)0x80) {
       if (kind == 0x83 || kind == 0x84) {
-        AstroSystem *sys = &sec->systems[g_selected.loc.system];
+        sys = &sec->systems[g_selected.loc.system];
         strcpy(g_place_name,sys->station->name);
       }
       else {
@@ -2737,7 +2739,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
         strcpy(g_place_name,st->name);
       }
     }
-    else if ((unsigned char)kind != 0xff && (kind & 0x40)) {
+    else if ((unsigned char)kind != 0xff && ((bool)(kind & 0x40))) {
       AstroBody *bd = &sec->bodies[g_selected.loc.body];
       if (((unsigned short)(g_body_states[bd->id] & 1) == (unsigned short)1) ? 1 : 0) {
         strcpy(g_place_name,bd->name);
@@ -3783,43 +3785,43 @@ extern "C" void *copy_sector_screen_point(short *destination, const short *point
  *  @note [asm] DOS VA 0x4b746, 2900 bytes. */
 void astro_draw_sector_view(void)
 {
+  float triangle_c_x;
+  AstroSystem *sys;
+  short i;
+  bool grid_behind;
+  long sector_idx;
+  AstroStation *station;
+  AstroBody *body;
+  AstroPoint origin;
+  int item_count;
+  int image;
+  AstroPoint corner;
+  signed char grid_flag;
+  float triangle_a_x;
+
   ScreenPoint screen_pt(0xc2,0xb8);
   ScreenPoint floor_tri[3];
-  int item_count;
-  AstroCoordPair temporary_box;
-  AstroPoint corner;
-  bool grid_behind;
-  AstroPoint origin;
-  AstroStation *station;
-  AstroSystem *sys;
-  float triangle_a_x;
-  int image;
-  short selection_x;
+  int scale;
+  SectorDrawItem *cur;
+  float triangle_b_x;
+  short kind;
+  short selection_y;
+  AstroSector *sector;
   float triangle_c_y;
   float triangle_a_y;
-  SectorDrawItem *cur;
-  int scale;
-  AstroSector *sector;
-  float triangle_c_x;
-  float interpolated_floor_y;
-  float triangle_b_x;
-  AstroBox *box;
-  AstroBody *body;
-  float depth;
-  SectorDrawItem *items;
   float triangle_b_y;
-  short ship_base_x;
-  short i;
-  short selection_y;
-  long sector_idx;
-  short kind;
-  signed char grid_flag;
+  AstroBox *box;
+  SectorDrawItem *items;
+  float depth;
+  short selection_x;
+  AstroBox temporary_box;
+  float interpolated_floor_y;
 
   /* Center the sector projection at the midpoint of the 20x20x20 sector cube. */
   origin.x = g_astro_screen.space_cell.x * SECTOR_UNITS_PER_CELL + 10;
   origin.y = g_astro_screen.space_cell.y * SECTOR_UNITS_PER_CELL + 10;
   origin.z = g_astro_screen.space_cell.z * SECTOR_UNITS_PER_CELL + 10;
-  astgrid_set_view(g_astro_screen.azimuth, g_astro_screen.elevation, &origin,screen_pt,0xd2);
+  astgrid_set_view(g_astro_screen.azimuth, g_astro_screen.elevation, &origin,ScreenPoint(screen_pt),0xd2);
   origin.x -= 10;
   origin.y -= 10;
   origin.z -= 10;
@@ -3937,7 +3939,7 @@ void astro_draw_sector_view(void)
 
     ship_x = screen_pt.get_x();
     short ship_y = screen_pt.get_y();
-    ship_base_x = 0;
+    short ship_base_x = 0;
     short ship_base_y = 0;
     if (SECTOR_GRID_VISIBLE) {
       origin.y = g_astro_screen.space_cell.y * SECTOR_UNITS_PER_CELL;

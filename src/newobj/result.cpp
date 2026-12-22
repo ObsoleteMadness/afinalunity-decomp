@@ -21,6 +21,12 @@
 #include <stdlib.h>
 #include <string.h>
 
+/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] Was Ghidra DAT_00105340 (DOS 0x105340). */
+#define g_screen_width (DAT_00105340)
+
+/** Framebuffer height in pixels. [asm] Was Ghidra DAT_00105344 (DOS 0x105344). */
+#define g_screen_height (DAT_00105344)
+
 undefined4 config_error_exit_code();
 void sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
 void sprite_free(void *data, const char *file, int line);
@@ -946,7 +952,7 @@ int result_general(CTX *ctx, GeneralR *result)
         movie_19ec1(result->movie_id);
         if (g_vmstate->world == 0 || g_vmstate->world == 0x5f || !g_vmstate->flag0) {
             cpputils_148f8();
-            awayteam_update_span_bounds(0, 0, DAT_00105340 - 1, DAT_00105344 - 1);
+            awayteam_update_span_bounds(0, 0, g_screen_width - 1, g_screen_height - 1);
         } else {
             cpputils_148f8();
             cpputils_14964(0x80);
@@ -1171,7 +1177,7 @@ int result_ship(CTX *ctx, ShipR *result)
     case 0:
         movie_19ec1(result->movie_id);
         cpputils_148f8();
-        awayteam_update_span_bounds(0, 0, DAT_00105340 - 1, DAT_00105344 - 1);
+        awayteam_update_span_bounds(0, 0, g_screen_width - 1, g_screen_height - 1);
         sprite_2769f();
         break;
     case 1:

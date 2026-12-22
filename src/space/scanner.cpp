@@ -274,87 +274,111 @@ void scanner_chodak_warship(int view)
 }
 
 extern char * PTR_s_Dorsal_Fore_00167f3c;
+/** A ship as the scanner reads it: only the fields used here have names. */
+struct ScannerUnit;
+struct ScannerShip {
+  byte unknown_000[0x20];
+  ScannerUnit *units;               /**< +0x20 its engineering units */
+  int destroyed;                    /**< +0x24 */
+  byte unknown_028[0x128];
+  int mark;                         /**< +0x150 heading angles */
+  int bearing;                      /**< +0x154 */
+  byte unknown_158[0x3c];
+  float speed;                      /**< +0x194 */
+};
+/** One engineering unit of a ship (0x9c bytes). */
+struct ScannerUnit {
+  byte unknown_00[0x30];
+  int power;                        /**< +0x30 */
+  byte unknown_34[0x2c];
+  int damage;                       /**< +0x60 */
+  byte unknown_64[0x38];
+};
+#define SCANNER_TARGET (*(ScannerShip **)&g_Combat_211380->field_0x4)
+#define SCANNER_OWN    (*(ScannerShip **)&g_Combat_211380->field_0xc)
+
+/** @brief Draws the tactical screen's shield lamps and buttons (when they are active), then the scanner rows of our ship:
+ *  the energy of the shield facing the target, heading, mark and speed.
+ *  @note [asm] DOS VA 0x9268d, 1217 bytes. */
 void scanner_dorsal_fore(void)
-
 {
-  undefined1 local_58 [52];
-  int local_24;
-  int local_20;
-  undefined4 *local_1c;
-  undefined *local_18;
-  void *local_14;
+  char text[52];
+  ScannerShip *target;
+  ScannerShip *own;
+  ScannerUnit *units;
+  PanelTextRow *rows;
+  int facing;
 
-  local_24 = *(int *)&g_Combat_211380->field_0x4;
-  local_20 = *(int *)&g_Combat_211380->field_0xc;
-  if ((local_24 == 0) || (local_20 == 0)) {
-    *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x3c) = 2;
-    *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x7c) = 2;
-    *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0xbc) = 2;
-    *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0xfc) = 2;
-    *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x13c) = 2;
-    *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x17c) = 2;
-    *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x1bc) = 2;
-    *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x1fc) = 2;
+  target = SCANNER_TARGET;
+  own = SCANNER_OWN;
+  if (target == 0 || own == 0) {
+    g_space->cyclers[0].state = 2;
+    g_space->cyclers[1].state = 2;
+    g_space->cyclers[2].state = 2;
+    g_space->cyclers[3].state = 2;
+    g_space->cyclers[4].state = 2;
+    g_space->cyclers[5].state = 2;
+    g_space->cyclers[6].state = 2;
+    g_space->cyclers[7].state = 2;
   }
   if (g_scanner_dorsal_active != 0) {
-    local_1c = *(undefined4 **)(g_player_ship + 0x20);
-    if (local_1c[0x213] != 0) {
-      *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x3c) = 1;
+    units = (*(ScannerShip **)&g_player_ship)->units;
+    if (units[13].damage != 0) {
+      g_space->cyclers[0].state = 1;
     }
-    if (local_1c[0x23a] != 0) {
-      *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x7c) = 1;
+    if (units[14].damage != 0) {
+      g_space->cyclers[1].state = 1;
     }
-    if (local_1c[0x261] != 0) {
-      *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0xbc) = 1;
+    if (units[15].damage != 0) {
+      g_space->cyclers[2].state = 1;
     }
-    if (local_1c[0x288] != 0) {
-      *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0xfc) = 1;
+    if (units[16].damage != 0) {
+      g_space->cyclers[3].state = 1;
     }
-    if (local_1c[0x2af] != 0) {
-      *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x13c) = 1;
+    if (units[17].damage != 0) {
+      g_space->cyclers[4].state = 1;
     }
-    if (local_1c[0x2d6] != 0) {
-      *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x17c) = 1;
+    if (units[18].damage != 0) {
+      g_space->cyclers[5].state = 1;
     }
-    if (local_1c[0x2fd] != 0) {
-      *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x1bc) = 1;
+    if (units[19].damage != 0) {
+      g_space->cyclers[6].state = 1;
     }
-    if (local_1c[0x324] != 0) {
-      *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x1fc) = 1;
+    if (units[20].damage != 0) {
+      g_space->cyclers[7].state = 1;
     }
-    awayteam_draw_animated_image(*(undefined4 *)(g_space_env_ptr + 0x94));
-    awayteam_draw_animated_image(*(int *)(g_space_env_ptr + 0x94) + 0x40);
-    awayteam_draw_animated_image(*(int *)(g_space_env_ptr + 0x94) + 0x80);
-    awayteam_draw_animated_image(*(int *)(g_space_env_ptr + 0x94) + 0xc0);
-    awayteam_draw_animated_image(*(int *)(g_space_env_ptr + 0x94) + 0x100);
-    awayteam_draw_animated_image(*(int *)(g_space_env_ptr + 0x94) + 0x140);
-    awayteam_draw_animated_image(*(int *)(g_space_env_ptr + 0x94) + 0x180);
-    awayteam_draw_animated_image(*(int *)(g_space_env_ptr + 0x94) + 0x1c0);
-    panel_button_draw(*(undefined4 *)((char *)((SpaceEnv *)(*(int *)&DAT_00210e18 * 0x10 + (char *)g_space))->panels[0].controls + 0x560));
-    panel_button_draw(*(undefined4 *)((char *)((SpaceEnv *)(*(int *)&DAT_00210e18 * 0x10 + (char *)g_space))->panels[0].controls + 0x5b4));
-    panel_button_draw(*(undefined4 *)((char *)g_space->panels[(*(int *)&DAT_00210e18)].controls + 0x608));
+    awayteam_draw_animated_image(g_space->cyclers);
+    awayteam_draw_animated_image(&g_space->cyclers[1]);
+    awayteam_draw_animated_image(&g_space->cyclers[2]);
+    awayteam_draw_animated_image(&g_space->cyclers[3]);
+    awayteam_draw_animated_image(&g_space->cyclers[4]);
+    awayteam_draw_animated_image(&g_space->cyclers[5]);
+    awayteam_draw_animated_image(&g_space->cyclers[6]);
+    awayteam_draw_animated_image(&g_space->cyclers[7]);
+    panel_button_draw(g_space->panels[*(int *)&g_space_init_mode].controls[16].indicator);
+    panel_button_draw(g_space->panels[*(int *)&g_space_init_mode].controls[17].indicator);
+    panel_button_draw(g_space->panels[*(int *)&g_space_init_mode].controls[18].indicator);
   }
-  if (local_20 != 0) {
-    local_18 = &g_scanner_row_table;
+  if (own != 0) {
+    rows = (PanelTextRow *)&g_scanner_row_table;
     awayteam_save_draw_state();
     awayteam_select_font(0);
     awayteam_set_text_colors(0xad,0);
-    if ((*(int *)&g_Combat_211380->field_0x4 != 0) && (*(int *)(*(int *)&g_Combat_211380->field_0x4 + 0x24) == 0)) {
-      local_14 = (void *)scanner_92fe9();
-      scanner_92f63(local_18,(Menu *)(&PTR_s_Dorsal_Fore_00167f3c)[(int)local_14],0xa9);
-      local_1c = *(undefined4 **)(g_player_ship + 0x20);
-      runtime_b0b03(local_58,"%4.2f", (double)*(int *)((int)local_1c + ((int *)&g_scanner_grid_cells)[(int)local_14] * 0x9c + 0x30) / (*(double *)&g_scanner_dorsal_divisor));
-      scanner_92f63(local_18 + 0x14,(Menu *)local_58,0xa9);
-      screen_draw_text_alias(0x23e,0x140,(Menu *)"MW");
+    if (SCANNER_TARGET != 0 && SCANNER_TARGET->destroyed == 0) {
+      facing = scanner_92fe9();
+      scanner_92f63(rows,(&PTR_s_Dorsal_Fore_00167f3c)[facing],0xa9);
+      units = (*(ScannerShip **)&g_player_ship)->units;
+      runtime_b0b03(text,"%4.2f",units[((int *)&g_scanner_grid_cells)[facing]].power / (*(double *)&g_scanner_dorsal_divisor));
+      scanner_92f63(&rows[1],text,0xa9);
+      screen_draw_text_alias(0x23e,0x140,"MW");
     }
-    scanner_92ec0(local_18 + 0x28,(int)runtime_b7f00(*(int *)(local_20 + 0x154)),0xa9);
-    scanner_92ec0(local_18 + 0x3c,(int)runtime_b7f00(*(int *)(local_20 + 0x150)),0xa9);
-    runtime_b0b03(local_58,"%.2f",(double)(*(float *)(local_20 + 0x194) / *(double *)&g_scanner_dorsal_unit_divisor));
-    scanner_92f63(local_18 + 0x50,(Menu *)local_58,0xa9);
-    screen_draw_text_alias(0x233,0x161,(Menu *)&g_scanner_dorsal_label);
+    scanner_92ec0(&rows[2],(int)runtime_b7f00(own->bearing),0xa9);
+    scanner_92ec0(&rows[3],(int)runtime_b7f00(own->mark),0xa9);
+    runtime_b0b03(text,"%.2f",own->speed / *(double *)&g_scanner_dorsal_unit_divisor);
+    scanner_92f63(&rows[4],text,0xa9);
+    screen_draw_text_alias(0x233,0x161,(char *)&g_scanner_dorsal_label);
     awayteam_restore_draw_state();
   }
-  return;
 }
 
 /** @brief (not yet identified)

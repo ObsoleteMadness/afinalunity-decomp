@@ -249,6 +249,7 @@ void texture_update_ship_motion(int ship_address, undefined4 scaled_steering);
  *  @note DOS VA 0x88bfa [asm]; weapons.cpp calls it. */
 int texture_hit_chance(int ship)
 {
+  int unused;                 /**< never used; it shifts the stack slots as in the original */
   float speed_abs;
   float range_factor;
   float size_factor;

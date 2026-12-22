@@ -160,7 +160,7 @@ void encountr_schedule_route_triggers(const AstroPoint *origin, const void *cour
           AstroCourse *payload;
 
           course = new ("..\\astro\\encountr.cpp",0xd3) AstroCourse(body->name,body_position,local_position,
-              body->unknown_24,-1,(short)sector_index,*(int *)((char *)body + 3) >> 24,(short)body_index,-1,
+              body->unknown_24,-1,(short)sector_index,*(signed char *)((char *)body + 6),(short)body_index,-1,
               ((ushort)((*(ushort **)&g_body_visited_flags)[*(int *)((char *)body + 2) >> 16] & 1) == (ushort)1 ? (signed char)1 : (signed char)0),1);
           trigger = trigger_create_dynamic(TRIGGER_PROXIMITY,strlen(body->name) + 0x31);
           payload = (AstroCourse *)((char *)trigger + 0x28);

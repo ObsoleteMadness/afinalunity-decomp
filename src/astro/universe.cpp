@@ -256,11 +256,10 @@ void universe_gen_planets(AstroSystem *sys, int sector)
         sys->planets[which].bits.bit_01 = 1;
       }
       if (sys->bits.bit_10) {
-        short state;
         int n = 0;
-        state = g_body_state_words[sys->id];
+        short state = g_body_state_words[sys->id];
         p = sys->planets;
-        state = (short)(state & 8) ? 1 : 0;
+        state = ((short)(state & 8) ? (short)1 : (short)0);
         if (sys->string_34 == 0) {
           int j;
           for (j = 0; j < sys->planet_count; j++) {

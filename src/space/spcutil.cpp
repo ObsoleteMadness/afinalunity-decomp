@@ -248,13 +248,13 @@ undefined4 spcutil_827c4(void)
   mono_mouse_reset(g_engineering_env + 4);
   mouse_wait_release(g_engineering_env + 4);
   do {
-    buttons = &(*(HelmPageTable **)&g_space_env_ptr)->pages[*(uint *)&g_space_init_mode].buttons;
-    util_2891e(*(undefined4 *)(g_space_env_ptr + 0x7c),6);
-    *(char *)(*(int *)(g_space_env_ptr + 0x7c) + INT(g_space_init_mode) * 0x40) = 1;
+    buttons = (HelmButtonList *)&g_space->panels[INT(g_space_init_mode)];
+    util_2891e(g_space->tabs,6);
+    g_space->tabs[INT(g_space_init_mode)].state = 1;
     spcutil_833f1();
     if (INT(g_space_init_mode) == 1) {
-      int panel = *(int *)(*(int *)(g_space_env_ptr + 0x28) + 0x9f8);
-      runtime_b0b03(*(undefined4 *)(panel + 0x10),"%-2d",INT(g_space_saved_block) / 0x2e);
+      PanelTextRow *row = (PanelTextRow *)g_space->panels[1].controls[30].indicator;
+      runtime_b0b03(row->text,"%-2d",INT(g_space_saved_block) / 0x2e);
     }
     panel_draw((int)buttons);
     leave = 0;
@@ -298,7 +298,7 @@ undefined4 spcutil_827c4(void)
       if (INT(g_space_init_flag_a) >= 2) {
         runtime_bdc60();
       }
-      if (*(char *)(g_space_env_ptr + 0x74) != '\0' && player_alive != 0) {
+      if (*(char *)&g_space->unknown_74 != (char)0 && player_alive != 0) {
         texture_895f9();
       }
       weapons_torpedo_gauges_update(g_space_init_mode);
@@ -740,35 +740,35 @@ unsigned char spcutil_initialize_combat_panels(void)
   g_space->cyclers[0].states[0] = g_space->art[49];
   g_space->cyclers[0].states[1] = g_space->art[50];
   g_space->cyclers[0].states[2] = g_space->art[51];
-  g_space->cyclers[0].unknown_3c = 0;
+  g_space->cyclers[0].state = 0;
   g_space->cyclers[1].states[0] = g_space->art[49];
   g_space->cyclers[1].states[1] = g_space->art[50];
   g_space->cyclers[1].states[2] = g_space->art[51];
-  g_space->cyclers[1].unknown_3c = 1;
+  g_space->cyclers[1].state = 1;
   g_space->cyclers[2].states[0] = g_space->art[49];
   g_space->cyclers[2].states[1] = g_space->art[50];
   g_space->cyclers[2].states[2] = g_space->art[51];
-  g_space->cyclers[2].unknown_3c = 2;
+  g_space->cyclers[2].state = 2;
   g_space->cyclers[3].states[0] = g_space->art[49];
   g_space->cyclers[3].states[1] = g_space->art[50];
   g_space->cyclers[3].states[2] = g_space->art[51];
-  g_space->cyclers[3].unknown_3c = 0;
+  g_space->cyclers[3].state = 0;
   g_space->cyclers[4].states[0] = g_space->art[49];
   g_space->cyclers[4].states[1] = g_space->art[50];
   g_space->cyclers[4].states[2] = g_space->art[51];
-  g_space->cyclers[4].unknown_3c = 1;
+  g_space->cyclers[4].state = 1;
   g_space->cyclers[5].states[0] = g_space->art[49];
   g_space->cyclers[5].states[1] = g_space->art[50];
   g_space->cyclers[5].states[2] = g_space->art[51];
-  g_space->cyclers[5].unknown_3c = 2;
+  g_space->cyclers[5].state = 2;
   g_space->cyclers[6].states[0] = g_space->art[56];
   g_space->cyclers[6].states[1] = g_space->art[57];
   g_space->cyclers[6].states[2] = g_space->art[58];
-  g_space->cyclers[6].unknown_3c = 0;
+  g_space->cyclers[6].state = 0;
   g_space->cyclers[7].states[0] = g_space->art[56];
   g_space->cyclers[7].states[1] = g_space->art[57];
   g_space->cyclers[7].states[2] = g_space->art[58];
-  g_space->cyclers[7].unknown_3c = 1;
+  g_space->cyclers[7].state = 1;
   g_space->lights[3].off = g_space->art[17];
   g_space->lights[3].on = g_space->art[16];
   g_space->lights[4].off = g_space->art[15];

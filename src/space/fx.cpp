@@ -761,10 +761,47 @@ extern unsigned int destruction_event_state;      /* DOS 0x211581 */
 void *_ncalloc(size_t size, const char *tag, const char *file, int line);
 
 
+struct FxMesh { byte unknown_00[0xc]; struct FadeMaterial *materials; };
+struct FxModelNode { byte unknown_00[4]; unsigned int owner; FxMesh *mesh; };
+struct FxModel { byte unknown_00[0x18]; FxModelNode *node; };
+struct FxShipSystems { byte unknown_00[0xc0]; int event_state[2]; unsigned int events_seen; /* +0xc8 bit per script event */ };
+/** A ship of the battle, as far as its destruction needs it. */
+struct FxShip {
+  byte unknown_000[0x18];
+  signed char ship_class;        /**< +0x18 2 = the Enterprise's class, 9 = its saucer section [inf] */
+  byte unknown_019[3];
+  int name;                      /**< +0x1c */
+  int units;                     /**< +0x20 */
+  int destroyed;                 /**< +0x24 */
+  unsigned int flags;            /**< +0x28 0x80 = already blown up */
+  float size;                    /**< +0x2c */
+  byte unknown_030[0x94];
+  FxModel *model;                /**< +0xc4 */
+  unsigned int view_flags;       /**< +0xc8 */
+  char *object;                  /**< +0xcc the story object, 0 if none */
+  int *scripts[16];              /**< +0xd0 by event; 11 = destroyed */
+  int fading;                    /**< +0x110 */
+  int unknown_114;
+  int material_count;            /**< +0x118 */
+  byte unknown_11c[0x10];
+  float position[3];             /**< +0x12c */
+  float velocity[3];             /**< +0x138 */
+  byte unknown_144[0xc];
+  int rotation[3];               /**< +0x150 */
+  byte unknown_15c[0x3ec];
+  FxShip *target;                /**< +0x548 */
+  byte unknown_54c[0x18];
+  FxShipSystems *systems;        /**< +0x564 */
+  byte unknown_568[0x240];
+  int explode_tick;              /**< +0x7a8 */
+  byte unknown_7ac[0x18];
+  int cutscene_tick;             /**< +0x7c4 */
+};
+
 /** Runs destruction scripts and starts timed debris and shockwave effects.
  *  @note DOS VA 0x7b1c7, 3023 bytes.
  */
-void fx_ship_destroyed(int ship)
+void fx_ship_destroyed(FxShip *ship)
 {
   char debris_file[16];
   char debris_prefix[12];
@@ -785,26 +822,26 @@ void fx_ship_destroyed(int ship)
   delayed_for_cutscene = '\0';
   model_scale = 0.0;
   material = 0;
-  if (ship != 0 && !(*(unsigned *)(ship + 0x28) & 0x80 ? 1 : 0) && *(int *)(ship + 0x24) == 0) {
+  if (ship != 0 && !(ship->flags & 0x80 ? 1 : 0) && ship->destroyed == 0) {
     camera_8f3d6(ship,0xc);
-    if (*(int *)(ship + 0x110) != 0) {
-      material = (FadeMaterial *)*(int *)(*(int *)(*(int *)(*(int *)(ship + 0xc4) + 0x18) + 8) + 0xc);
-      for (piece = 0; piece < *(int *)(ship + 0x118); piece++) {
+    if (ship->fading != 0) {
+      material = ship->model->node->mesh->materials;
+      for (piece = 0; piece < ship->material_count; piece++) {
         if (material != 0) {
           material->level = 0;
         }
         material++;
       }
-      *(undefined4 *)(ship + 0x110) = 0;
+      ship->fading = 0;
     }
-    if (*(int *)(ship + 0x15) >> 0x18 == 2) {
-      if (*(int *)(ship + 0x548) != 0 && ((*(unsigned *)(ship + 0x28) & 0x80) == 0 ? 1 : 0)) {
-        ai_770b2(*(undefined4 *)(ship + 0x548),7);
+    if (ship->ship_class == 2) {
+      if (ship->target != 0 && ((ship->flags & 0x80) == 0 ? 1 : 0)) {
+        ai_770b2(ship->target,7);
       }
       for (piece = 0; piece < *(uint *)g_Combat_211380; piece++) {
-        int current_ship = (int)g_combat->ships[piece];
-        if (*(int *)(current_ship + 0x15) >> 0x18 == 9) {
-          fx_7cb69(current_ship,(char)1);
+        FxShip *current_ship = (FxShip *)g_combat->ships[piece];
+        if (current_ship->ship_class == 9) {
+          fx_7cb69((int)current_ship,(char)1);
         }
       }
     }
@@ -818,18 +855,18 @@ void fx_ship_destroyed(int ship)
 
       script_result = 0;
       event_index = 0xb;
-      if ((*(int *)(ship + 0xcc) != 0) && (*(int *)(ship + 0xd0 + event_index * 4) != 0)) {
-        event_flags = *(int *)(ship + 0x564) + 0xc0;
+      if ((ship->object != 0) && (ship->scripts[event_index] != 0)) {
+        event_flags = (int)ship->systems + 0xc0;
         event_bit = 1U << event_index;
         if ((*(uint *)(event_flags + 8) & event_bit) == 0) {
           *(uint *)(event_flags + 8) |= event_bit;
           event.kind = 2;
-          event.ship_object = *(undefined4 *)(ship + 0xcc);
+          event.ship_object = (int)ship->object;
           event.source = 0xffffffff;
           event.value = 0;
           event.target = 0xffffffff;
           event.timer = 0xffffffff;
-          destroyed_script = *(int **)(ship + 0xd0 + event_index * 4);
+          destroyed_script = ship->scripts[event_index];
           if (*destroyed_script != 0) {
             script_result |= result_check_condition(&event,*destroyed_script);
             if ((script_result & 0xffff5fff) == 0) {
@@ -844,37 +881,37 @@ void fx_ship_destroyed(int ship)
           }
           ai_76ca6();
           if (((*(unsigned int *)(*(int *)(*(int *)&g_Combat_211380->field_0xc + 0xcc) + 4) & 0x20) == 0 ? 1 : 0) &&
-            ((*(unsigned *)(*(int *)&g_Combat_211380->field_0xc + 0x28) & 0x80) == 0 ? 1 : 0) && *(int *)(ship + 0x7a8) == 0) {
+            ((*(unsigned *)(*(int *)&g_Combat_211380->field_0xc + 0x28) & 0x80) == 0 ? 1 : 0) && ship->explode_tick == 0) {
             camera_8f3d6(ship,0xc);
-            *(int *)(ship + 0x7a8) = g_game_clock + 0xb5e;
+            ship->explode_tick = g_game_clock + 0xb5e;
             return;
           }
-          if (delayed_for_cutscene && *(int *)(ship + 0x7c4) == 0) {
+          if (delayed_for_cutscene && ship->cutscene_tick == 0) {
             camera_8f3d6(ship,0xc);
-            *(int *)(ship + 0x7c4) = g_game_clock + 0x5af;
+            ship->cutscene_tick = g_game_clock + 0x5af;
             return;
           }
         }
       }
     }
-    if (*(unsigned *)(ship + 0x29) & 0x10 ? 1 : 0) {
-      strcpy(debris_prefix,ship_debris_prefixes[*(int *)(ship + 0x15) >> 0x18]);
+    if (*(unsigned *)((char *)&ship->flags + 1) & 0x10 ? 1 : 0) {
+      strcpy(debris_prefix,ship_debris_prefixes[ship->ship_class]);
     }
     else {
       strcpy(debris_prefix,"generic");
-      model_scale = *(float *)(ship + 0x2c) / *(float *)(*(int *)&g_Combat_211380->field_0xc + 0x2c);
+      model_scale = ship->size / *(float *)(*(int *)&g_Combat_211380->field_0xc + 0x2c);
     }
     strcpy(fragment_suffix,".pc1");
     effect = (ShipExplosion *)_ncalloc(sizeof(ShipExplosion),"Debris","..\\space\\fx.cpp",0x29d);
-    camera_try_increasing_camera(ship,2,*(uint *)(ship + 200) | 0x40000);
-    *(undefined4 *)(ship + 0x24) = 1;
-    if (*(int *)(ship + 0xcc) != 0) {
-      *(byte *)(*(int *)(ship + 0xcc) + 4) &= 0xdf;
-      *(undefined4 *)(*(int *)(ship + 0xcc) + 0x104) = 2;
+    camera_try_increasing_camera(ship,2,ship->view_flags | 0x40000);
+    ship->destroyed = 1;
+    if (ship->object != 0) {
+      *(byte *)(ship->object + 4) &= 0xdf;
+      *(undefined4 *)(ship->object + 0x104) = 2;
     }
     fx_could_create_animated(ship);
     sound_cue_play(0x70,1);
-    mesh_owner = *(undefined4 *)(*(int *)(*(int *)(ship + 0xc4) + 0x18) + 4);
+    mesh_owner = ship->model->node->owner;
     for (piece = 0; piece < 6; piece++) {
       fragment_suffix[3] = fragment_digit + (signed char)piece;
       strcpy(debris_file,debris_prefix);
@@ -899,33 +936,28 @@ void fx_ship_destroyed(int ship)
       mesh_info[0xe] = 0;
       mesh_info[0xf] = (undefined4)(mesh_resource);
       effect->parts[piece].sprite = (int)mesh_info;
-      if (*(int *)(*(int *)(*(int *)(*(int *)(ship + 0xc4) + 0x18) + 8) + 0xc) != 0) {
-        *(undefined4 *)(*(int *)(effect->parts[piece].sprite + 8) + 0xc) =
-           *(undefined4 *)(*(int *)(*(int *)(*(int *)(ship + 0xc4) + 0x18) + 8) + 0xc);
+      if (ship->model->node->mesh->materials != 0) {
+        ((FxModelNode *)effect->parts[piece].sprite)->mesh->materials =
+           ship->model->node->mesh->materials;
       }
       else {
         mono_print("%s\n","No material.");
         mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\fx.cpp",0x2d7);
         sttng_fatal_error(0,"No material.",config_error_exit_code());
       }
-      effect->spin[piece][0] = util_random_below(0xa80) + -0x564;
+      effect->spin[piece][0] = util_random_below(0xa80) - 0x564;
       effect->spin[piece][1] = util_random_below(0xa80) - 0x564;
       effect->spin[piece][2] = util_random_below(0xa80) - 0x564;
-      effect->rotations[piece][0] = *(undefined4 *)(ship + 0x150);
-      effect->rotations[piece][1] = *(undefined4 *)(ship + 0x154);
-      effect->rotations[piece][2] = *(undefined4 *)(ship + 0x158);
-      effect->positions[piece][0] = *(float *)(ship + 0x12c);
-      effect->positions[piece][1] = *(float *)(ship + 0x130);
-      effect->positions[piece][2] = *(float *)(ship + 0x134);
-      double inherited_speed;
-
-      inherited_speed = *(float *)(ship + 0x138) * debris_inherited_speed;
-      effect->velocities[piece][0] = (int)util_random_below(500) + debris_velocity_offset + inherited_speed;
-      inherited_speed = *(float *)(ship + 0x13c) * debris_inherited_speed;
-      effect->velocities[piece][1] = (int)util_random_below(500) + debris_velocity_offset + inherited_speed;
-      inherited_speed = *(float *)(ship + 0x140) * debris_inherited_speed;
-      effect->velocities[piece][2] = (int)util_random_below(500) + debris_velocity_offset + inherited_speed;
-      runtime_bb658(&effect->parts[piece],ship + 0x12c);
+      effect->rotations[piece][0] = ship->rotation[0];
+      effect->rotations[piece][1] = ship->rotation[1];
+      effect->rotations[piece][2] = ship->rotation[2];
+      effect->positions[piece][0] = ship->position[0];
+      effect->positions[piece][1] = ship->position[1];
+      effect->positions[piece][2] = ship->position[2];
+      effect->velocities[piece][0] = ship->velocity[0] * debris_inherited_speed + ((float)(int)util_random_below(500) - 250.0);
+      effect->velocities[piece][1] = ship->velocity[1] * debris_inherited_speed + ((float)(int)util_random_below(500) - 250.0);
+      effect->velocities[piece][2] = ship->velocity[2] * debris_inherited_speed + ((float)(int)util_random_below(500) - 250.0);
+      runtime_bb658(&effect->parts[piece],ship->position);
       runtime_bb69c(&effect->parts[piece], effect->rotations[piece][0], effect->rotations[piece][1], effect->rotations[piece][2]);
       if (*(unsigned int *)&model_scale & 0x7fffffff) {
         menu_96c73((int)&effect->parts[piece],model_scale);
@@ -947,24 +979,24 @@ void fx_ship_destroyed(int ship)
     }
     effect->fade_tick = g_game_clock + 0x246;
     effect->expire_tick = g_game_clock + 0xb5e;
-    effect->fade_count = *(undefined4 *)(ship + 0x118);
+    effect->fade_count = ship->material_count;
     effect->ship = (char *)ship;
     active_ship_explosions = (ShipExplosionNode *)lists_push_front(active_ship_explosions,effect);
     audio_7515c(0x6c,0x246,0);
     audio_7515c(0x6d,0x369,0);
     audio_7515c(0x6e,0x48c,1);
     audio_7515c(0x6f,0x5af,0);
-    *(byte *)(ship + 0x28) |= 0x80;
-    if (*(unsigned int *)(ship + 0x2a) & 8 ? 1 : 0) {
-      if (*(int *)(ship + 0x548) != 0) {
+    ship->flags |= 0x80;
+    if (*(unsigned int *)((char *)&ship->flags + 2) & 8 ? 1 : 0) {
+      if (ship->target != 0) {
         unsigned int target_systems;
         int shield_index;
         int distance;
         int shield_damage;
 
-        target_systems = *(unsigned int *)(*(int *)(ship + 0x548) + 0x564);
-        shield_index = texture_8aac1(ship,*(int *)(ship + 0x548) + 300);
-        if (*(int *)(*(int *)(ship + 0x548) + 0x15) >> 0x18 != 2) {
+        target_systems = (unsigned int)ship->target->systems;
+        shield_index = texture_8aac1(ship,ship->target->position);
+        if (ship->target->ship_class != 2) {
           if (shield_index == 6) {
             shield_index = 5;
           }
@@ -972,16 +1004,16 @@ void fx_ship_destroyed(int ship)
             shield_index = 1;
           }
         }
-        distance = (int)runtime_b81ec((float *)(ship + 0x12c),(float *)(*(int *)(ship + 0x548) + 0x12c));
+        distance = (int)runtime_b81ec(ship->position,ship->target->position);
         distance >>= 1;
-        shield_damage = weapons_beam_damage(distance,ship_total_power_percent(*(undefined4 *)(ship + 0x564)) << 6);
+        shield_damage = weapons_beam_damage(distance,ship_total_power_percent(ship->systems) << 6);
         damage_shield_holding_at(target_systems,shield_index,shield_damage);
         damage_shield_holding_at(target_systems,shield_index,shield_damage);
         damage_shield_holding_at(target_systems,shield_index,shield_damage);
       }
     }
-    scanner_92bc8(*(undefined4 *)(ship + 0x1c),"SHIP DESTROYED");
-    scanner_set_flag(*(undefined4 *)(ship + 0x1c));
+    scanner_92bc8(ship->name,"SHIP DESTROYED");
+    scanner_set_flag(ship->name);
   }
 }
 

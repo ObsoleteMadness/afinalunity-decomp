@@ -694,10 +694,11 @@ void ai_7696e(Object *object)
  *  @note DOS VA 0x769ad, 317 bytes. */
 char ai_769ad(int ship,int number)
 {
+  AiShipReport *report;
   int object;
   uint mask;
   int *entry;
-  AiShipReport *report;
+  int *script;
   uint status;
   int count;
 
@@ -714,7 +715,6 @@ char ai_769ad(int ship,int number)
   for (entry = *(int **)(object + 0xd8); entry != 0; entry = (int *)entry[2]) {
     if (entry[0] != 0) {
       if (++count == number) {
-        int *script;
         AiScriptEvent event;
 
         event.kind = 6;

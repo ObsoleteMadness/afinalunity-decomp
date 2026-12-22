@@ -325,6 +325,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
   int xy_second;
   int xz_start;
   int xz_second;
+  int xz_end;
 
   point_count = (x_cells + y_cells + 2 + (z_cells + y_cells + 2) + (z_cells + x_cells + 2)) * 2;
   world_points = (AstroPoint *)util_alloc_zeroed_b(point_count * sizeof(AstroPoint), "..\\astro\\astgrid.cpp", 0x153);
@@ -399,7 +400,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
   }
   xz_start = yz_start + ((z_cells + y_cells) * 2 + 4);
   xz_second = xz_start + (z_cells * 2 + 2);
-  int xz_end = xz_start + ((z_cells + x_cells) * 2 + 4);
+  xz_end = xz_start + ((z_cells + x_cells) * 2 + 4);
   point_index = xz_start;
   x = 0;
   y = cell_y * 20 + 10;

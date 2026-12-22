@@ -25,7 +25,7 @@ struct PanelTab { byte state; byte unknown_01[3]; void *released, *pressed; int 
 struct PanelGauge { byte unknown_00[0x28]; void *image; int unknown_2c; };                       /**< 0x30 bytes */
 struct PanelPicture { byte unknown_00[0x18]; void *image; };                                     /**< 0x1c bytes */
 struct PanelTabButton { byte unknown_00[0x38]; void *released, *pressed; byte unknown_40[0x18]; };   /**< 0x58 bytes */
-struct PanelCycler { byte unknown_00[0x30]; void *states[3]; int unknown_3c; };                  /**< 0x40 bytes; three pictures */
+struct PanelCycler { byte unknown_00[0x30]; void *states[3]; int state; };                       /**< 0x40 bytes; three pictures and the one shown (+0x3c) */
 struct PanelLight { void *off, *on; byte unknown_08[0x10]; };                                     /**< 0x18 bytes */
 struct PanelScanner { byte unknown_00[0x98]; void *frame, *grid; void *combat_picture; };
 /** The record itself. */

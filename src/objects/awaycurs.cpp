@@ -14,6 +14,120 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+
+/** Non-zero while an item is being laid out. [inf] Was Ghidra DAT_0020feac (DOS 0x20feac). */
+#define g_window_item_busy (DAT_0020feac)
+
+/** Cursor slot table, stride 8: field +0 = cursor id searched by awaycurs_3cfa9. [inf] Was Ghidra DAT_0015983c (DOS 0x15983c). */
+#define g_cursor_slot_ids (DAT_0015983c)
+
+/** Default cursor image record; awaycurs_set_cursor skips reinstalling it. [inf] Was Ghidra DAT_001583e8 (DOS 0x1583e8). */
+#define g_cursor_default_image (DAT_001583e8)
+
+/** Argument passed to awayteam_dpmi_int31 when changing the hardware cursor. [inf] Was Ghidra DAT_0020fea4 (DOS 0x20fea4). */
+#define g_cursor_dpmi_arg (DAT_0020fea4)
+
+/** Cursor hot-spot X (from the cursor header word). [inf] Was Ghidra DAT_001583a8 (DOS 0x1583a8). */
+#define g_cursor_hot_x (DAT_001583a8)
+
+/** Cursor hot-spot Y. [inf] Was Ghidra DAT_001583ac (DOS 0x1583ac). */
+#define g_cursor_hot_y (DAT_001583ac)
+
+/** Cursor width. [inf] Was Ghidra DAT_001583b0 (DOS 0x1583b0). */
+#define g_cursor_width (DAT_001583b0)
+
+/** Cursor height. [inf] Was Ghidra DAT_001583b4 (DOS 0x1583b4). */
+#define g_cursor_height (DAT_001583b4)
+
+/** Allocated 0xc7c8-byte cursor bitmap store ("cursor"). [dec] Was Ghidra DAT_0020fe9c (DOS 0x20fe9c). */
+#define g_cursor_bitmaps (DAT_0020fe9c)
+
+/** Per-slot cursor image pointer (stride 0xc). [inf] Was Ghidra DAT_00159890 (DOS 0x159890). */
+#define g_cursor_slot_image (DAT_00159890)
+
+/** Per-slot cursor bitmap pointer (stride 0xc). [inf] Was Ghidra DAT_0020fdf0 (DOS 0x20fdf0). */
+#define g_cursor_slot_bitmap (DAT_0020fdf0)
+
+/** Per-slot cursor width (0x20 default, stride 0xc). [inf] Was Ghidra DAT_0020fde8 (DOS 0x20fde8). */
+#define g_cursor_slot_w (DAT_0020fde8)
+
+/** Per-slot cursor height (0x20). [inf] Was Ghidra DAT_0020fdea (DOS 0x20fdea). */
+#define g_cursor_slot_h (DAT_0020fdea)
+
+/** Per-slot cursor hot X (0x10). [inf] Was Ghidra DAT_0020fdec (DOS 0x20fdec). */
+#define g_cursor_slot_hot_x (DAT_0020fdec)
+
+/** Per-slot cursor hot Y (0x10). [inf] Was Ghidra DAT_0020fdee (DOS 0x20fdee). */
+#define g_cursor_slot_hot_y (DAT_0020fdee)
+
+/** Hot X of the installed cursor. [inf] Was Ghidra DAT_0020feb0 (DOS 0x20feb0). */
+#define g_cursor_cur_hot_x (DAT_0020feb0)
+
+/** Hot Y of the installed cursor. [inf] Was Ghidra DAT_0020feb2 (DOS 0x20feb2). */
+#define g_cursor_cur_hot_y (DAT_0020feb2)
+
+/** Width of the installed cursor. [inf] Was Ghidra DAT_0020feb4 (DOS 0x20feb4). */
+#define g_cursor_cur_width (DAT_0020feb4)
+
+/** Height of the installed cursor. [inf] Was Ghidra DAT_0020feb6 (DOS 0x20feb6). */
+#define g_cursor_cur_height (DAT_0020feb6)
+
+/** Image pointer of the installed cursor. [inf] Was Ghidra DAT_0020feb8 (DOS 0x20feb8). */
+#define g_cursor_cur_image (DAT_0020feb8)
+
+/** Non-zero when a cursor is installed. [inf] Was Ghidra DAT_0020fec4 (DOS 0x20fec4). */
+#define g_cursor_installed (DAT_0020fec4)
+
+/** Cursor lock; -1 = unlocked. [inf] Was Ghidra DAT_001597cc (DOS 0x1597cc). */
+#define g_cursor_locked (DAT_001597cc)
+
+/** Cursor slot table (stride 0xc: id, image at +8). [inf] Was Ghidra DAT_00159888 (DOS 0x159888). */
+#define g_cursor_slot_table (DAT_00159888)
+
+/** Currently selected cursor slot. [inf] Was Ghidra DAT_0020fea0 (DOS 0x20fea0). */
+#define g_cursor_current_slot (DAT_0020fea0)
+
+/** Per-depth saved cursor state (dword array). [inf] Was Ghidra DAT_0020ffc8 (DOS 0x20ffc8). */
+#define g_cursor_stack_state (DAT_0020ffc8)
+
+/** Cursor stack entries (stride 0xc, depth g_cursor_depth). [inf] Was Ghidra DAT_0020fed8 (DOS 0x20fed8). */
+#define g_cursor_stack (DAT_0020fed8)
+
+/** Image field of each cursor stack entry (+8). [inf] Was Ghidra DAT_0020fee0 (DOS 0x20fee0). */
+#define g_cursor_stack_image (DAT_0020fee0)
+
+/** Non-zero when the cursor is hidden. [inf] Was Ghidra DAT_0020fea8 (DOS 0x20fea8). */
+#define g_cursor_hidden (DAT_0020fea8)
+
+/** Cleared by awaycurs_install_cursor. [inf] Was Ghidra DAT_0020fed0 (DOS 0x20fed0). */
+#define g_cursor_pending (DAT_0020fed0)
+
+/** Idle cursor animation record (frame index at +0xc). [inf] Was Ghidra DAT_0020fdd8 (DOS 0x20fdd8). */
+#define g_cursor_idle_anim (DAT_0020fdd8)
+
+/** Idle cursor animation frame, cycles modulo 0xf. [inf] Was Ghidra DAT_0020fde4 (DOS 0x20fde4). */
+#define g_cursor_idle_frame (DAT_0020fde4)
+
+/** Capacity of cursor buffer A (compared with the incoming count). [inf] Was Ghidra DAT_00210018 (DOS 0x210018). */
+#define g_cursor_buf_a_cap (DAT_00210018)
+
+/** Entry count stored for cursor buffer A. [inf] Was Ghidra DAT_0021001c (DOS 0x21001c). */
+#define g_cursor_buf_a_count (DAT_0021001c)
+
+/** Cursor buffer A (16-byte entries). [inf] Was Ghidra DAT_00210028 (DOS 0x210028). */
+#define g_cursor_buf_a (DAT_00210028)
+
+/** Source buffer copied (16-byte entries) into A and B. [inf] Was Ghidra DAT_0021002c (DOS 0x21002c). */
+#define g_cursor_src_buf (DAT_0021002c)
+
+/** Capacity of cursor buffer B. [inf] Was Ghidra DAT_00210020 (DOS 0x210020). */
+#define g_cursor_buf_b_cap (DAT_00210020)
+
+/** Entry count stored for cursor buffer B. [inf] Was Ghidra DAT_00210024 (DOS 0x210024). */
+#define g_cursor_buf_b_count (DAT_00210024)
+
+/** Cursor buffer B (16-byte entries). [inf] Was Ghidra DAT_00210030 (DOS 0x210030). */
+#define g_cursor_buf_b (DAT_00210030)
 /* rand() (DOS 0xb1b57, clib3s.lib) is declared extern "C" in <stdlib.h>. */
 undefined4 awaycurs_get_dat_20fdcc(void);
 void awaycurs_idle_chatter(void);
@@ -176,7 +290,7 @@ char * awaycurs_3cfa9(int param_1,int param_2,undefined4 *param_3,int *param_4)
       while ((*local_20 != '#' && (*local_20 != '~'))) {
         for (local_18 = 0; local_18 < 10; local_18++) {
           if (runtime_b1809(local_20,(&PTR_s_ANYONE_00159838)[local_18 * 2],strlen((&PTR_s_ANYONE_00159838)[local_18 * 2])) == 0) {
-            if (*(int *)(&DAT_0015983c + local_18 * 8) == param_1) {
+            if (*(int *)(&g_cursor_slot_ids + local_18 * 8) == param_1) {
               do {
                 local_2c++;
               } while (*local_2c == ' ');
@@ -195,8 +309,11 @@ char * awaycurs_3cfa9(int param_1,int param_2,undefined4 *param_3,int *param_4)
   return (char *)0x0;
 }
 
+/** current away-team cursor mode (-1 = inactive). Was Ghidra DAT_0020fdcc (DOS 0x20fdcc). */
 #define g_away_cursor_mode     DAT_0020fdcc /**< DOS 0x20fdcc: current away-team cursor mode (-1 = inactive) */
+/** idle chatter interval in seconds (0 = disabled). Was Ghidra DAT_0020fdd0 (DOS 0x20fdd0). */
 #define g_chatter_interval_sec DAT_0020fdd0 /**< DOS 0x20fdd0: idle chatter interval in seconds (0 = disabled) */
+/** next g_game_clock tick to trigger idle chatter. Was Ghidra DAT_0020fdd4 (DOS 0x20fdd4). */
 #define g_next_chatter_tick    DAT_0020fdd4 /**< DOS 0x20fdd4: next g_game_clock tick to trigger idle chatter */
 
 enum { AWAYCURS_TICKS_PER_SECOND = 0x123 };
@@ -250,17 +367,17 @@ void awaycurs_set_cursor(int *param_1)
 
 {
   mouse_hide();
-  if (PTR_DAT_001583b8 != &DAT_001583e8) {
-    awayteam_dpmi_int31((Menu *)PTR_DAT_001583b8,DAT_0020fea4);
+  if (PTR_DAT_001583b8 != &g_cursor_default_image) {
+    awayteam_dpmi_int31((Menu *)PTR_DAT_001583b8,g_cursor_dpmi_arg);
   }
-  DAT_001583a8 = (int)(short)*param_1;
-  DAT_001583ac = *param_1 >> 0x10;
-  *(int *)&DAT_001583b0 = *(int *)((char *)param_1 + 2) >> 0x10;
-  *(int *)&DAT_001583b4 = param_1[1] >> 0x10;
+  g_cursor_hot_x = (int)(short)*param_1;
+  g_cursor_hot_y = *param_1 >> 0x10;
+  *(int *)&g_cursor_width = *(int *)((char *)param_1 + 2) >> 0x10;
+  *(int *)&g_cursor_height = param_1[1] >> 0x10;
   PTR_DAT_001583b8 = (undefined *)param_1[2];
-  DAT_0020fea4 = DAT_001583a8 * DAT_001583ac * 2;
-  if ((Menu *)PTR_DAT_001583b8 != (Menu *)&DAT_001583e8) {
-    awayteam_359be((Menu *)PTR_DAT_001583b8,DAT_0020fea4);
+  g_cursor_dpmi_arg = g_cursor_hot_x * g_cursor_hot_y * 2;
+  if ((Menu *)PTR_DAT_001583b8 != (Menu *)&g_cursor_default_image) {
+    awayteam_359be((Menu *)PTR_DAT_001583b8,g_cursor_dpmi_arg);
   }
   mouse_show();
   return;
@@ -271,10 +388,10 @@ void awaycurs_set_cursor(int *param_1)
 void awaycurs_3d42f(undefined2 *param_1)
 
 {
-  *param_1 = (undefined2)DAT_001583a8;
-  param_1[1] = (undefined2)DAT_001583ac;
-  param_1[2] = DAT_001583b0;
-  param_1[3] = DAT_001583b4;
+  *param_1 = (undefined2)g_cursor_hot_x;
+  param_1[1] = (undefined2)g_cursor_hot_y;
+  param_1[2] = g_cursor_width;
+  param_1[3] = g_cursor_height;
   *(undefined **)(param_1 + 4) = (undefined *)(PTR_DAT_001583b8);
   return;
 }
@@ -288,14 +405,14 @@ void awaycurs_load_cursors(void)
   Menu *local_18;
   Menu *local_14;
   
-  DAT_0020fe9c = (undefined4)(_ncalloc(0xc7c8,"cursor","..\\objects\\awaycurs.cpp",0x80));
-  if (DAT_0020fe9c != 0) {
-    local_1c = (void *)(DAT_0020fe9c);
+  g_cursor_bitmaps = (undefined4)(_ncalloc(0xc7c8,"cursor","..\\objects\\awaycurs.cpp",0x80));
+  if (g_cursor_bitmaps != 0) {
+    local_1c = (void *)(g_cursor_bitmaps);
     local_18 = (Menu *)resmgr_2160c("cursor.dat",(SCRIPT *)local_20);
     local_14 = local_18;
     for (local_24 = 0; local_24 < 0xc; local_24++) {
-      *(void **)(&DAT_00159890 + local_24 * 0xc) = local_1c;
-      awayteam_33cdc(local_14,*(undefined4 *)(&DAT_00159890 + local_24 * 0xc));
+      *(void **)(&g_cursor_slot_image + local_24 * 0xc) = local_1c;
+      awayteam_33cdc(local_14,*(undefined4 *)(&g_cursor_slot_image + local_24 * 0xc));
       local_14 = (Menu *)((int)&local_14->field728_0x354 + 3);
       local_1c = (void *)((int)local_1c + 0x6a6);
     }
@@ -303,21 +420,21 @@ void awaycurs_load_cursors(void)
     local_18 = (Menu *)resmgr_2160c("waitcurs.dat",(SCRIPT *)local_20);
     local_14 = local_18;
     for (local_24 = 0; local_24 < 0xf; local_24++) {
-      *(void **)(&DAT_0020fdf0 + local_24 * 0xc) = local_1c;
-      *(undefined2 *)(&DAT_0020fde8 + local_24 * 0xc) = 0x20;
-      *(undefined2 *)(&DAT_0020fdea + local_24 * 0xc) = 0x20;
-      *(undefined2 *)(&DAT_0020fdec + local_24 * 0xc) = 0x10;
-      *(undefined2 *)(&DAT_0020fdee + local_24 * 0xc) = 0x10;
-      awayteam_33cdc(local_14,*(undefined4 *)(&DAT_0020fdf0 + local_24 * 0xc));
+      *(void **)(&g_cursor_slot_bitmap + local_24 * 0xc) = local_1c;
+      *(undefined2 *)(&g_cursor_slot_w + local_24 * 0xc) = 0x20;
+      *(undefined2 *)(&g_cursor_slot_h + local_24 * 0xc) = 0x20;
+      *(undefined2 *)(&g_cursor_slot_hot_x + local_24 * 0xc) = 0x10;
+      *(undefined2 *)(&g_cursor_slot_hot_y + local_24 * 0xc) = 0x10;
+      awayteam_33cdc(local_14,*(undefined4 *)(&g_cursor_slot_bitmap + local_24 * 0xc));
       local_14 = (Menu *)&local_14[1].field_0xac;
       local_1c = (void *)((int)local_1c + 0x800);
     }
     resmgr_free(local_18);
-    *(short *)&DAT_0020feb0 = *(short *)&DAT_001583a8;
-    *(short *)&DAT_0020feb2 = *(short *)&DAT_001583ac;
-    *(short *)&DAT_0020feb4 = *(short *)&DAT_001583b0;
-    *(short *)&DAT_0020feb6 = *(short *)&DAT_001583b4;
-    DAT_0020feb8 = (undefined4)(PTR_DAT_001583b8);
+    *(short *)&g_cursor_cur_hot_x = *(short *)&g_cursor_hot_x;
+    *(short *)&g_cursor_cur_hot_y = *(short *)&g_cursor_hot_y;
+    *(short *)&g_cursor_cur_width = *(short *)&g_cursor_width;
+    *(short *)&g_cursor_cur_height = *(short *)&g_cursor_height;
+    g_cursor_cur_image = (undefined4)(PTR_DAT_001583b8);
   }
   return;
 }
@@ -327,14 +444,14 @@ void awaycurs_load_cursors(void)
 void awaycurs_3d61a(void)
 
 {
-  if (DAT_0020fe9c != 0) {
-    sprite_free(DAT_0020fe9c,"..\\objects\\awaycurs.cpp",0xae);
-    DAT_0020fe9c = 0;
-    if (DAT_0020fec4 != 0) {
-      sprite_free(DAT_0020fec4,"..\\objects\\awaycurs.cpp",0xb3);
-      DAT_0020fec4 = 0;
+  if (g_cursor_bitmaps != 0) {
+    sprite_free(g_cursor_bitmaps,"..\\objects\\awaycurs.cpp",0xae);
+    g_cursor_bitmaps = 0;
+    if (g_cursor_installed != 0) {
+      sprite_free(g_cursor_installed,"..\\objects\\awaycurs.cpp",0xb3);
+      g_cursor_installed = 0;
     }
-    awaycurs_set_cursor(&DAT_0020feb0);
+    awaycurs_set_cursor(&g_cursor_cur_hot_x);
   }
   return;
 }
@@ -350,7 +467,7 @@ void awaycurs_select_cursor(int param_1,int param_2)
     break;
   case 3:
     slot = 2;
-    if (DAT_001597cc != -1) return;
+    if (g_cursor_locked != -1) return;
     break;
   case 2:
     slot = 4;
@@ -365,21 +482,22 @@ void awaycurs_select_cursor(int param_1,int param_2)
     slot = param_1;
     break;
   case -1:
-    awaycurs_set_cursor(&DAT_0020feb0);
+    awaycurs_set_cursor(&g_cursor_cur_hot_x);
     return;
   }
   if (param_2 != 0) {
     slot++;
   }
-  entry = (char *)&DAT_00159888 + slot * 0xc;
-  if (slot == DAT_0020fea0 && PTR_DAT_001583b8 == *(undefined **)(entry + 8)) {
+  entry = (char *)&g_cursor_slot_table + slot * 0xc;
+  if (slot == g_cursor_current_slot && PTR_DAT_001583b8 == *(undefined **)(entry + 8)) {
   } else {
-    DAT_0020fea0 = slot;
+    g_cursor_current_slot = slot;
     awaycurs_set_cursor(entry);
   }
   return;
 }
 
+/** depth of the pushed-cursor stack (signed). Was Ghidra DAT_0020fed4 (DOS 0x20fed4). */
 #define g_cursor_depth (*(int *)&DAT_0020fed4)  /**< DOS 0x20fed4: depth of the pushed-cursor stack (signed) */
 
 /** @brief Push (param_1 > 0) or pop (param_1 == 0) the cursor stack, saving/restoring the idle timer; returns the depth.
@@ -391,23 +509,23 @@ int awaycurs_cursor_stack(int param_1)
     if (g_cursor_depth >= 0x14) {
       sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
     }
-    *(int *)(&DAT_0020ffc8 + g_cursor_depth * 4) = DAT_0020feac;
-    DAT_0020feac = 0;
-    awaycurs_3d42f(&DAT_0020fed8 + g_cursor_depth++ * 0xc);
-    if (DAT_0020feb8 != 0) {
-      awaycurs_set_cursor(&DAT_0020feb0);
+    *(int *)(&g_cursor_stack_state + g_cursor_depth * 4) = g_window_item_busy;
+    g_window_item_busy = 0;
+    awaycurs_3d42f(&g_cursor_stack + g_cursor_depth++ * 0xc);
+    if (g_cursor_cur_image != 0) {
+      awaycurs_set_cursor(&g_cursor_cur_hot_x);
     }
   }
   else {
     if (param_1 == 0) {
       if (0 < g_cursor_depth) {
         g_cursor_depth = g_cursor_depth + -1;
-        if (*(int *)(&DAT_0020fee0 + g_cursor_depth * 0xc) != 0) {
-          awaycurs_set_cursor(&DAT_0020fed8 + g_cursor_depth * 0xc);
+        if (*(int *)(&g_cursor_stack_image + g_cursor_depth * 0xc) != 0) {
+          awaycurs_set_cursor(&g_cursor_stack + g_cursor_depth * 0xc);
         }
-        DAT_0020feac = *(int *)(&DAT_0020ffc8 + g_cursor_depth * 4);
-        if (DAT_0020feac != 0 && !*(char *)&DAT_0020fea8) {
-          DAT_0020feac = 0;
+        g_window_item_busy = *(int *)(&g_cursor_stack_state + g_cursor_depth * 4);
+        if (g_window_item_busy != 0 && !*(char *)&g_cursor_hidden) {
+          g_window_item_busy = 0;
         }
       }
     }
@@ -423,9 +541,13 @@ struct CursorImage {
   short hot_y;   /**< hotspot y */
   void *pixels;  /**< pixel data */
 };
+/** the cursor being installed. Was Ghidra DAT_0020febc (DOS 0x20febc). */
 #define g_cursor_cur (*(CursorImage *)&DAT_0020febc)    /**< DOS 0x20febc: the cursor being installed */
+/** copy of the installed cursor. Was Ghidra DAT_0020fec8 (DOS 0x20fec8). */
 #define g_cursor_saved (*(CursorImage *)&DAT_0020fec8)  /**< DOS 0x20fec8: copy of the installed cursor */
+/** the cursor being installed. Was Ghidra DAT_0020febc (DOS 0x20febc). */
 #define CURSOR_W (*(int *)((char *)&DAT_0020febc - 2) >> 16)  /**< g_cursor_cur.w, loaded as the original does */
+/** the cursor being installed. Was Ghidra DAT_0020febc (DOS 0x20febc). */
 #define CURSOR_H (*(int *)&DAT_0020febc >> 16)                /**< g_cursor_cur.h */
 
 /** @brief Build and install the away-team cursor from sprite param_1 (0 restores the default arrow).
@@ -440,16 +562,16 @@ void awaycurs_install_cursor(int param_1,undefined4 param_2)
   char *pixels;
   int i;
 
-  if (DAT_0020fec4 != 0) {
+  if (g_cursor_installed != 0) {
     for (i = 0; i < (int)DAT_0020fed4; i = i + 1) {
-      if (*(int *)(&DAT_0020fee0 + i * 0xc) == (int)DAT_0020fec4) {
-        *(undefined4 *)(&DAT_0020fee0 + i * 0xc) = 0;
+      if (*(int *)(&g_cursor_stack_image + i * 0xc) == (int)g_cursor_installed) {
+        *(undefined4 *)(&g_cursor_stack_image + i * 0xc) = 0;
       }
     }
-    sprite_free(DAT_0020fec4,"..\\objects\\awaycurs.cpp",0x12e);
-    DAT_0020fec4 = 0;
+    sprite_free(g_cursor_installed,"..\\objects\\awaycurs.cpp",0x12e);
+    g_cursor_installed = 0;
   }
-  DAT_001597cc = param_2;
+  g_cursor_locked = param_2;
   if (param_1 != 0) {
     if ((sprite_2763c(param_1) < 5) || (sprite_27618(param_1) < 5)) {
       sprite_2619f(param_1);
@@ -474,8 +596,8 @@ void awaycurs_install_cursor(int param_1,undefined4 param_2)
       hot_y = sprite_27618(param_1) / 2;
     }
     g_cursor_cur.hot_y = (short)hot_y;
-    DAT_0020fec4 = (undefined4)_ncalloc(CURSOR_H * CURSOR_W * 2,"cursor image","..\\objects\\awaycurs.cpp",0x140);
-    if (DAT_0020fec4 == 0) {
+    g_cursor_installed = (undefined4)_ncalloc(CURSOR_H * CURSOR_W * 2,"cursor image","..\\objects\\awaycurs.cpp",0x140);
+    if (g_cursor_installed == 0) {
       sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
     }
     pixels = (char *)awaycurs_3dc90(param_1);
@@ -484,17 +606,17 @@ void awaycurs_install_cursor(int param_1,undefined4 param_2)
     }
     self = (Menu *)util_alloc_zeroed_b(CURSOR_H * CURSOR_W + 0x14,"..\\objects\\awaycurs.cpp",0x147);
     awayteam_333ad(CURSOR_W,CURSOR_H,pixels,self);
-    awayteam_33cdc(self,DAT_0020fec4);
+    awayteam_33cdc(self,g_cursor_installed);
     awaycurs_set_cursor(&DAT_0020febc);
     g_cursor_saved = g_cursor_cur;
     util_free(self);
   }
   else {
-    if (DAT_0020feb8 == 0) {
-      awaycurs_3d42f(&DAT_0020feb0);
+    if (g_cursor_cur_image == 0) {
+      awaycurs_3d42f(&g_cursor_cur_hot_x);
     }
-    DAT_0020fed0 = 0;
-    awaycurs_set_cursor(&DAT_0020feb0);
+    g_cursor_pending = 0;
+    awaycurs_set_cursor(&g_cursor_cur_hot_x);
   }
 }
 
@@ -503,26 +625,26 @@ void awaycurs_idle_cursor_timer(unsigned char mode)
 {
   switch (mode) {
   case 0:
-    if (*(char *)&DAT_0020fea8 != (char)0) {
-      awaycurs_set_cursor(&DAT_0020fdd8);
-      DAT_0020fea8 = 0;
+    if (*(char *)&g_cursor_hidden != (char)0) {
+      awaycurs_set_cursor(&g_cursor_idle_anim);
+      g_cursor_hidden = 0;
     }
-    DAT_0020feac = 0;
+    g_window_item_busy = 0;
     break;
   case 1:
-    if (DAT_0020feac == 0) {
-      DAT_0020feac = g_game_clock + 100;
+    if (g_window_item_busy == 0) {
+      g_window_item_busy = g_game_clock + 100;
     }
     break;
   case 2:
-    if (DAT_0020feac != 0 && (int)DAT_0020feac < (int)g_game_clock && awayteam_3575c()) {
-          if (*(char *)&DAT_0020fea8 == (char)0) {
-            awaycurs_3d42f(&DAT_0020fdd8);
-            DAT_0020fea8 = 1;
+    if (g_window_item_busy != 0 && (int)g_window_item_busy < (int)g_game_clock && awayteam_3575c()) {
+          if (*(char *)&g_cursor_hidden == (char)0) {
+            awaycurs_3d42f(&g_cursor_idle_anim);
+            g_cursor_hidden = 1;
           }
-          DAT_0020feac = g_game_clock + 100;
-          DAT_0020fde4 = ((int)DAT_0020fde4 + 1) % 0xf;
-          awaycurs_set_cursor(&DAT_0020fde8 + DAT_0020fde4 * 0xc);
+          g_window_item_busy = g_game_clock + 100;
+          g_cursor_idle_frame = ((int)g_cursor_idle_frame + 1) % 0xf;
+          awaycurs_set_cursor(&g_cursor_slot_w + g_cursor_idle_frame * 0xc);
     }
     break;
   }
@@ -898,10 +1020,10 @@ undefined4 awaycurs_3e793(int *param_1,int *param_2,int param_3,int *param_4,int
       for (local_50 = 0; local_50 < *param_4 + -1; local_50 = local_50 + 1) {
         local_28 = local_28 + awaycurs_distance(*(undefined4 *)(local_50 * 0x10 + param_5), *(undefined4 *)(local_50 * 0x10 + param_5 + 4), *(undefined4 *)(local_50 * 0x10 + param_5 + 0x10), *(undefined4 *)(local_50 * 0x10 + param_5 + 0x14));
       }
-      if (local_28 < DAT_00210018) {
-        DAT_00210018 = local_28;
-        DAT_0021001c = *param_4;
-        memcpy(DAT_00210028,DAT_0021002c,*param_4 << 4);
+      if (local_28 < g_cursor_buf_a_cap) {
+        g_cursor_buf_a_cap = local_28;
+        g_cursor_buf_a_count = *param_4;
+        memcpy(g_cursor_buf_a,g_cursor_src_buf,*param_4 << 4);
       }
       *param_4 = *param_4 - local_2c;
       local_54 = 1;
@@ -931,10 +1053,10 @@ undefined4 awaycurs_3e793(int *param_1,int *param_2,int param_3,int *param_4,int
         for (local_4c = 0; local_4c < *param_4 + -1; local_4c = local_4c + 1) {
           local_28 = local_28 + awaycurs_distance(*(undefined4 *)(local_4c * 0x10 + param_5), *(undefined4 *)(local_4c * 0x10 + param_5 + 4), *(undefined4 *)(local_4c * 0x10 + param_5 + 0x10), *(undefined4 *)(local_4c * 0x10 + param_5 + 0x14));
         }
-        if (local_28 < DAT_00210018) {
-          DAT_00210018 = local_28;
-          DAT_0021001c = *param_4;
-          memcpy(DAT_00210028,DAT_0021002c,*param_4 << 4);
+        if (local_28 < g_cursor_buf_a_cap) {
+          g_cursor_buf_a_cap = local_28;
+          g_cursor_buf_a_count = *param_4;
+          memcpy(g_cursor_buf_a,g_cursor_src_buf,*param_4 << 4);
         }
         *param_4 = *param_4 - local_2c;
         return 1;
@@ -967,10 +1089,10 @@ undefined4 awaycurs_3e793(int *param_1,int *param_2,int param_3,int *param_4,int
           *(signed char *)(param_1[1] + 1) = (signed char)param_3 + '\x01';
           local_2c = awaycurs_path_append(param_5,param_4,local_44,local_40, *(undefined4 *)(iVar1 * 8 + local_1c + 2),param_8);
           local_28 = awaycurs_distance(local_44,local_40,param_6,param_7);
-          if (local_28 < DAT_00210020) {
-            DAT_00210024 = *param_4;
-            DAT_00210020 = local_28;
-            memcpy(DAT_00210030,DAT_0021002c,*param_4 << 4);
+          if (local_28 < g_cursor_buf_b_cap) {
+            g_cursor_buf_b_count = *param_4;
+            g_cursor_buf_b_cap = local_28;
+            memcpy(g_cursor_buf_b,g_cursor_src_buf,*param_4 << 4);
           }
           if (-1 < **(int **)(iVar1 * 8 + local_1c + 6) >> 0x18) {
             local_24 = awaycurs_3e793((int *)(iVar1 * 8 + local_1c + 2),param_2,param_3 + 1,param_4, param_5,param_6,param_7,param_8);
@@ -985,21 +1107,21 @@ undefined4 awaycurs_3e793(int *param_1,int *param_2,int param_3,int *param_4,int
       local_3c = *(int *)(local_4c * 6 + param_1[1] + 2) >> 0x10;
       local_38 = *(int *)(local_4c * 6 + param_1[1] + 4) >> 0x10;
       local_28 = awaycurs_distance(local_3c,local_38,param_6,param_7);
-      if (local_28 < DAT_00210020) {
-        DAT_00210020 = local_28;
-        memcpy(DAT_00210030,DAT_0021002c,*param_4 << 4);
-        DAT_00210024 = *param_4;
+      if (local_28 < g_cursor_buf_b_cap) {
+        g_cursor_buf_b_cap = local_28;
+        memcpy(g_cursor_buf_b,g_cursor_src_buf,*param_4 << 4);
+        g_cursor_buf_b_count = *param_4;
         if (awaycurs_3dfe5(&local_3c,&local_38,param_1) != 0) {
           local_14 = 1;
-          *(int *)((int)DAT_00210030 + *param_4 * 0x10) = local_3c;
-          *(int *)((int)DAT_00210030 + *param_4 * 0x10 + 4) = local_38;
-          *(short *)((int)DAT_00210030 + *param_4 * 0x10 + 0xc) = (short)(signed char)*param_1;
-          *(short *)((int)DAT_00210030 + *param_4 * 0x10 + 8) = (short)(signed char)awayteam_facing_for_step(*(undefined4 *)((int)DAT_00210030 + *param_4 * 0x10 + -0x10), *(undefined4 *)((int)DAT_00210030 + *param_4 * 0x10 + -0xc), *(undefined4 *)((int)DAT_00210030 + *param_4 * 0x10), *(undefined4 *)((int)DAT_00210030 + *param_4 * 0x10 + 4));
+          *(int *)((int)g_cursor_buf_b + *param_4 * 0x10) = local_3c;
+          *(int *)((int)g_cursor_buf_b + *param_4 * 0x10 + 4) = local_38;
+          *(short *)((int)g_cursor_buf_b + *param_4 * 0x10 + 0xc) = (short)(signed char)*param_1;
+          *(short *)((int)g_cursor_buf_b + *param_4 * 0x10 + 8) = (short)(signed char)awayteam_facing_for_step(*(undefined4 *)((int)g_cursor_buf_b + *param_4 * 0x10 + -0x10), *(undefined4 *)((int)g_cursor_buf_b + *param_4 * 0x10 + -0xc), *(undefined4 *)((int)g_cursor_buf_b + *param_4 * 0x10), *(undefined4 *)((int)g_cursor_buf_b + *param_4 * 0x10 + 4));
         }
       }
     }
     if (local_14 != 0) {
-      DAT_00210024 = DAT_00210024 + 1;
+      g_cursor_buf_b_count = g_cursor_buf_b_count + 1;
     }
     local_54 = 0;
   }
@@ -1038,14 +1160,14 @@ void awaycurs_3f0fd(undefined4 param_1,undefined4 param_2,undefined4 param_3,und
   int local_18;
   int local_14;
   
-  DAT_00210028 = (undefined4)(param_6);
-  DAT_0021002c = (undefined4)(local_418);
-  DAT_0021001c = 0;
-  DAT_00210018 = 999999999;
+  g_cursor_buf_a = (undefined4)(param_6);
+  g_cursor_src_buf = (undefined4)(local_418);
+  g_cursor_buf_a_count = 0;
+  g_cursor_buf_a_cap = 999999999;
   *param_5 = 0;
-  DAT_00210030 = (undefined4)(local_818);
-  DAT_00210020 = 999999999;
-  DAT_00210024 = 0;
+  g_cursor_buf_b = (undefined4)(local_818);
+  g_cursor_buf_b_cap = 999999999;
+  g_cursor_buf_b_count = 0;
   psVar1 = *(short **)&g_vmstate->field_0xd4;
   if (psVar1 != (short *)0x0) {
     for (local_18 = 0; local_18 < *psVar1; local_18 = local_18 + 1) {
@@ -1084,12 +1206,12 @@ void awaycurs_3f0fd(undefined4 param_1,undefined4 param_2,undefined4 param_3,und
       if (-1 < **(int **)(local_820 + 2) >> 0x18) {
         awaycurs_3e793(local_820,local_824,1,param_5,local_418,param_3,param_4,param_7->id);
       }
-      if (DAT_0021001c == 0) {
-        memcpy(DAT_00210028,local_818,DAT_00210024 << 4);
-        *param_5 = DAT_00210024;
+      if (g_cursor_buf_a_count == 0) {
+        memcpy(g_cursor_buf_a,local_818,g_cursor_buf_b_count << 4);
+        *param_5 = g_cursor_buf_b_count;
       }
       else {
-        *param_5 = DAT_0021001c;
+        *param_5 = g_cursor_buf_a_count;
       }
     }
     else {

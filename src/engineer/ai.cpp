@@ -12,6 +12,87 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+
+/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra DAT_001896a4 (DOS 0x1896a4). */
+#define g_space_env_ptr (DAT_001896a4)
+
+/** Current ship object compared against in the damage_* routines. [asm] Was Ghidra DAT_001896a8 (DOS 0x1896a8). */
+#define g_player_ship (DAT_001896a8)
+
+/** Script argument (0xffffffff = none) handed to the viewscreen/flight movie code. [inf] Was Ghidra DAT_00167f8c (DOS 0x167f8c). */
+#define g_viewscr_trigger_arg (DAT_00167f8c)
+
+/** Flag set to 1 in flight_combined_reactor_output. [inf] Was Ghidra DAT_00210e04 (DOS 0x210e04). */
+#define g_flight_flag_c (DAT_00210e04)
+
+/** Flag cleared in flight_combined_reactor_output. [inf] Was Ghidra DAT_00210d54 (DOS 0x210d54). */
+#define g_flight_flag_d (DAT_00210d54)
+
+/** Set to 1 by reactor_warning while the warning is showing. [inf] Was Ghidra DAT_00210df8 (DOS 0x210df8). */
+#define g_reactor_warning_active (DAT_00210df8)
+
+/** Current hail request record (who is being hailed and the response state) used by the bridge speech code. [inf] Was Ghidra DAT_00211580 (DOS 0x211580). */
+#define g_hail_info (DAT_00211580)
+
+/** Target/selection id, 0xffffffff = none. [inf] Was Ghidra DAT_00166430 (DOS 0x166430). */
+#define g_space_target_id (DAT_00166430)
+
+/** Set to 3 during space initialisation. [inf] Was Ghidra DAT_00210e18 (DOS 0x210e18). */
+#define g_space_init_mode (DAT_00210e18)
+
+/** Block read/written with the save game by space_81ab1/bad_file_load (4 bytes). [inf] Was Ghidra DAT_00210e94 (DOS 0x210e94). */
+#define g_space_saved_block (DAT_00210e94)
+
+/** Left of the menu layout rectangle. [inf] Was Ghidra DAT_0016838c (DOS 0x16838c). */
+#define g_menu_rect_x0 (DAT_0016838c)
+
+/** Right of the menu layout rectangle. [inf] Was Ghidra DAT_00168394 (DOS 0x168394). */
+#define g_menu_rect_x1 (DAT_00168394)
+
+/** Top of the menu layout rectangle. [inf] Was Ghidra DAT_00168390 (DOS 0x168390). */
+#define g_menu_rect_y0 (DAT_00168390)
+
+/** Bottom of the menu layout rectangle. [inf] Was Ghidra DAT_00168398 (DOS 0x168398). */
+#define g_menu_rect_y1 (DAT_00168398)
+
+/** Byte flag set when the menu needs redrawing. [inf] Was Ghidra DAT_00210d95 (DOS 0x210d95). */
+#define g_menu_dirty (DAT_00210d95)
+
+/** Dashboard text record drawn by ai_76827 for the ship status report. [inf] Was Ghidra DAT_001657bc (DOS 0x1657bc). */
+#define g_ai_dash_text (DAT_001657bc)
+
+/** Dashboard gauge A, drawn by ai_76705 with step 0.1 (0x3dcccccd). [inf] Was Ghidra DAT_001656d4 (DOS 0x1656d4). */
+#define g_ai_dash_bar_a (DAT_001656d4)
+
+/** Dashboard gauge B, drawn by ai_76705 with step 0.05. [inf] Was Ghidra DAT_001656f4 (DOS 0x1656f4). */
+#define g_ai_dash_bar_b (DAT_001656f4)
+
+/** Dashboard gauge C, drawn by ai_76705 with step 0.05. [inf] Was Ghidra DAT_00165718 (DOS 0x165718). */
+#define g_ai_dash_bar_c (DAT_00165718)
+
+/** Dashboard meter A, drawn by ai_76794 (full scale 1.0). [inf] Was Ghidra DAT_0016576c (DOS 0x16576c). */
+#define g_ai_dash_meter_a (DAT_0016576c)
+
+/** Dashboard meter B (full scale 1.0). [inf] Was Ghidra DAT_00165730 (DOS 0x165730). */
+#define g_ai_dash_meter_b (DAT_00165730)
+
+/** Dashboard meter C (full scale 1.0). [inf] Was Ghidra DAT_0016579c (DOS 0x16579c). */
+#define g_ai_dash_meter_c (DAT_0016579c)
+
+/** Dashboard meter D (full scale 1.0). [inf] Was Ghidra DAT_00165748 (DOS 0x165748). */
+#define g_ai_dash_meter_d (DAT_00165748)
+
+/** Dashboard meter E (full scale 1.0). [inf] Was Ghidra DAT_001657ac (DOS 0x1657ac). */
+#define g_ai_dash_meter_e (DAT_001657ac)
+
+/** Dashboard meter F (full scale 0.8, 0x3f4ccccd). [inf] Was Ghidra DAT_0016575c (DOS 0x16575c). */
+#define g_ai_dash_meter_f (DAT_0016575c)
+
+/** Hail state byte; 0xff = none (ai_76c68/76ca6 reset it). [inf] Was Ghidra DAT_00211584 (DOS 0x211584). */
+#define g_hail_state (DAT_00211584)
+
+/** Hail target id; 0xffffffff = none. [inf] Was Ghidra DAT_0021157c (DOS 0x21157c). */
+#define g_hail_target_id (DAT_0021157c)
 void ai_76c68(void);
 void ai_77265(void);
 
@@ -33,7 +114,7 @@ void ai_entity_pointer_within(int param_1)
   bool bVar4;
   
   if (param_1 != 0) {
-    bVar4 = param_1 == DAT_001896a8;
+    bVar4 = param_1 == g_player_ship;
     iVar1 = *(int *)(param_1 + 0x4c);
     if (iVar1 == 0) {
       mono_print("%s\n","Entity pointer within system is null.");
@@ -213,16 +294,16 @@ int ship_status_report(int systems, char update_display)
     display_status_bands[frame.display_band](frame.dashboard);
   }
   if ((update_display) && (frame.power < 10)) {
-    ai_76827(frame.dashboard,&DAT_001657bc);
-    ai_76705(frame.dashboard,&DAT_001656d4,0x3dcccccd);
-    ai_76705(frame.dashboard,&DAT_001656f4,0x3d4ccccd);
+    ai_76827(frame.dashboard,&g_ai_dash_text);
+    ai_76705(frame.dashboard,&g_ai_dash_bar_a,0x3dcccccd);
+    ai_76705(frame.dashboard,&g_ai_dash_bar_b,0x3d4ccccd);
     if (frame.power == 0) {
-      ai_76705(frame.dashboard,&DAT_00165718,0x3d4ccccd);
+      ai_76705(frame.dashboard,&g_ai_dash_bar_c,0x3d4ccccd);
     }
   }
   if (frame.shield < 10) {
     if (update_display) {
-      ai_76794(frame.dashboard,&DAT_0016576c,0x3f800000);
+      ai_76794(frame.dashboard,&g_ai_dash_meter_a,0x3f800000);
     }
     if ((frame.power < 5) && (*(int *)(frame.reactor_status + 0x30) < 5)) {
       if (frame.ship != 0) {
@@ -236,12 +317,12 @@ int ship_status_report(int systems, char update_display)
       }
       else {
         g_space_mode = 0x1fe;
-        DAT_00210df8 = 1;
+        g_reactor_warning_active = 1;
       }
     }
   }
   if ((update_display) && (frame.weapon < 10)) {
-    ai_76794(frame.dashboard,&DAT_00165730,0x3f800000);
+    ai_76794(frame.dashboard,&g_ai_dash_meter_b,0x3f800000);
   }
   frame.reactor_balance += frame.shield * 2;
   frame.reactor_balance += frame.power * 2;
@@ -263,13 +344,13 @@ int ship_status_report(int systems, char update_display)
   frame.second_indicator = frame.dashboard + 0x141c;
   if (update_display && frame.reactor_balance < 20) {
     if (frame.reactor_balance < 15) {
-      ai_76827(frame.dashboard,&DAT_001657bc);
+      ai_76827(frame.dashboard,&g_ai_dash_text);
     }
     else if (!frame.first_indicator || !frame.second_indicator) {
-      ai_76827(frame.dashboard,&DAT_001657bc);
+      ai_76827(frame.dashboard,&g_ai_dash_text);
     }
     if (!frame.first_indicator || !frame.second_indicator) {
-      ai_76705(frame.dashboard,&DAT_001656d4,0x3e800000);
+      ai_76705(frame.dashboard,&g_ai_dash_bar_a,0x3e800000);
     }
     *(int *)(frame.first_indicator + 0x98) = *(int *)(frame.first_indicator + 0x38);
     *(int *)(frame.second_indicator + 0x98) = *(int *)(frame.second_indicator + 0x38);
@@ -319,9 +400,9 @@ void ai_76240(SHIPUNIT *self)
 void ai_762b2(undefined4 param_1)
 
 {
-  ai_76705(param_1,&DAT_001656d4,0x3f800000);
-  ai_76705(param_1,&DAT_001656f4,0x3f800000);
-  ai_76705(param_1,&DAT_00165718,0x3f800000);
+  ai_76705(param_1,&g_ai_dash_bar_a,0x3f800000);
+  ai_76705(param_1,&g_ai_dash_bar_b,0x3f800000);
+  ai_76705(param_1,&g_ai_dash_bar_c,0x3f800000);
   return;
 }
 
@@ -330,9 +411,9 @@ void ai_762b2(undefined4 param_1)
 void ai_76308(undefined4 param_1)
 
 {
-  ai_76705(param_1,&DAT_001656d4,0x3f800000);
-  ai_76705(param_1,&DAT_001656f4,0x3f4ccccd);
-  ai_76705(param_1,&DAT_00165718,0x3f19999a);
+  ai_76705(param_1,&g_ai_dash_bar_a,0x3f800000);
+  ai_76705(param_1,&g_ai_dash_bar_b,0x3f4ccccd);
+  ai_76705(param_1,&g_ai_dash_bar_c,0x3f19999a);
   return;
 }
 
@@ -341,8 +422,8 @@ void ai_76308(undefined4 param_1)
 void ai_7635e(undefined4 param_1)
 
 {
-  ai_76705(param_1,&DAT_001656d4,0x3f4ccccd);
-  ai_76705(param_1,&DAT_001656f4,0x3f4ccccd);
+  ai_76705(param_1,&g_ai_dash_bar_a,0x3f4ccccd);
+  ai_76705(param_1,&g_ai_dash_bar_b,0x3f4ccccd);
   return;
 }
 
@@ -351,8 +432,8 @@ void ai_7635e(undefined4 param_1)
 void ai_7639d(undefined4 param_1)
 
 {
-  ai_76794(param_1,&DAT_0016576c,0x3f800000);
-  ai_76794(param_1,&DAT_00165730,0x3f800000);
+  ai_76794(param_1,&g_ai_dash_meter_a,0x3f800000);
+  ai_76794(param_1,&g_ai_dash_meter_b,0x3f800000);
   return;
 }
 
@@ -361,10 +442,10 @@ void ai_7639d(undefined4 param_1)
 void ai_763dc(undefined4 param_1)
 
 {
-  ai_76794(param_1,&DAT_0016576c,0x3f800000);
-  ai_76794(param_1,&DAT_0016579c,0x3f800000);
-  ai_76794(param_1,&DAT_00165730,0x3f800000);
-  ai_76794(param_1,&DAT_00165748,0x3f800000);
+  ai_76794(param_1,&g_ai_dash_meter_a,0x3f800000);
+  ai_76794(param_1,&g_ai_dash_meter_c,0x3f800000);
+  ai_76794(param_1,&g_ai_dash_meter_b,0x3f800000);
+  ai_76794(param_1,&g_ai_dash_meter_d,0x3f800000);
   return;
 }
 
@@ -373,11 +454,11 @@ void ai_763dc(undefined4 param_1)
 void ai_76449(undefined4 param_1)
 
 {
-  ai_76794(param_1,&DAT_0016576c,0x3f800000);
-  ai_76794(param_1,&DAT_0016579c,0x3f800000);
-  ai_76794(param_1,&DAT_001657ac,0x3f800000);
-  ai_76794(param_1,&DAT_00165730,0x3f800000);
-  ai_76794(param_1,&DAT_00165748,0x3f800000);
+  ai_76794(param_1,&g_ai_dash_meter_a,0x3f800000);
+  ai_76794(param_1,&g_ai_dash_meter_c,0x3f800000);
+  ai_76794(param_1,&g_ai_dash_meter_e,0x3f800000);
+  ai_76794(param_1,&g_ai_dash_meter_b,0x3f800000);
+  ai_76794(param_1,&g_ai_dash_meter_d,0x3f800000);
   return;
 }
 
@@ -386,11 +467,11 @@ void ai_76449(undefined4 param_1)
 void ai_764cd(undefined4 param_1)
 
 {
-  ai_76794(param_1,&DAT_0016576c,0x3f4ccccd);
-  ai_76794(param_1,&DAT_0016579c,0x3f333333);
-  ai_76794(param_1,&DAT_001657ac,0x3f19999a);
-  ai_76794(param_1,&DAT_00165730,0x3f800000);
-  ai_76794(param_1,&DAT_00165748,0x3f19999a);
+  ai_76794(param_1,&g_ai_dash_meter_a,0x3f4ccccd);
+  ai_76794(param_1,&g_ai_dash_meter_c,0x3f333333);
+  ai_76794(param_1,&g_ai_dash_meter_e,0x3f19999a);
+  ai_76794(param_1,&g_ai_dash_meter_b,0x3f800000);
+  ai_76794(param_1,&g_ai_dash_meter_d,0x3f19999a);
   return;
 }
 
@@ -399,12 +480,12 @@ void ai_764cd(undefined4 param_1)
 void ai_76551(undefined4 param_1)
 
 {
-  ai_76794(param_1,&DAT_0016576c,0x3f800000);
-  ai_76794(param_1,&DAT_0016579c,0x3f4ccccd);
-  ai_76794(param_1,&DAT_001657ac,0x3f19999a);
-  ai_76794(param_1,&DAT_00165730,0x3f800000);
-  ai_76794(param_1,&DAT_00165748,0x3f333333);
-  ai_76794(param_1,&DAT_001656d4,0x3f800000);
+  ai_76794(param_1,&g_ai_dash_meter_a,0x3f800000);
+  ai_76794(param_1,&g_ai_dash_meter_c,0x3f4ccccd);
+  ai_76794(param_1,&g_ai_dash_meter_e,0x3f19999a);
+  ai_76794(param_1,&g_ai_dash_meter_b,0x3f800000);
+  ai_76794(param_1,&g_ai_dash_meter_d,0x3f333333);
+  ai_76794(param_1,&g_ai_dash_bar_a,0x3f800000);
   return;
 }
 
@@ -413,14 +494,14 @@ void ai_76551(undefined4 param_1)
 void ai_765ec(undefined4 param_1)
 
 {
-  ai_76794(param_1,&DAT_0016576c,0x3f800000);
-  ai_76794(param_1,&DAT_0016579c,0x3f666666);
-  ai_76794(param_1,&DAT_001657ac,0x3f4ccccd);
-  ai_76794(param_1,&DAT_00165730,0x3f800000);
-  ai_76794(param_1,&DAT_00165748,0x3f666666);
-  ai_76794(param_1,&DAT_0016575c,0x3f4ccccd);
-  ai_76794(param_1,&DAT_001656d4,0x3f800000);
-  ai_76794(param_1,&DAT_001656f4,0x3f666666);
+  ai_76794(param_1,&g_ai_dash_meter_a,0x3f800000);
+  ai_76794(param_1,&g_ai_dash_meter_c,0x3f666666);
+  ai_76794(param_1,&g_ai_dash_meter_e,0x3f4ccccd);
+  ai_76794(param_1,&g_ai_dash_meter_b,0x3f800000);
+  ai_76794(param_1,&g_ai_dash_meter_d,0x3f666666);
+  ai_76794(param_1,&g_ai_dash_meter_f,0x3f4ccccd);
+  ai_76794(param_1,&g_ai_dash_bar_a,0x3f800000);
+  ai_76794(param_1,&g_ai_dash_bar_b,0x3f666666);
   return;
 }
 
@@ -429,7 +510,7 @@ void ai_765ec(undefined4 param_1)
 void ai_766b5(undefined4 param_1)
 
 {
-  ai_76794(param_1,&DAT_001657bc,0x3f800000);
+  ai_76794(param_1,&g_ai_dash_text,0x3f800000);
   return;
 }
 
@@ -438,7 +519,7 @@ void ai_766b5(undefined4 param_1)
 void ai_766dd(undefined4 param_1)
 
 {
-  ai_76794(param_1,&DAT_001657bc,0x3f800000);
+  ai_76794(param_1,&g_ai_dash_text,0x3f800000);
   return;
 }
 
@@ -694,11 +775,11 @@ void ai_76b95(int param_1)
 void ai_76c68(void)
 
 {
-  (*(undefined2 *)((char *)&DAT_00211580 + 0)) = 0xffff;
-  DAT_00211584 = 0xff;
-  DAT_0021157c = 0xffffffff;
-  (*(undefined2 *)((char *)&DAT_00211580 + 2)) = 0xffff;
-  DAT_00167f8c = 0xffffffff;
+  (*(undefined2 *)((char *)&g_hail_info + 0)) = 0xffff;
+  g_hail_state = 0xff;
+  g_hail_target_id = 0xffffffff;
+  (*(undefined2 *)((char *)&g_hail_info + 2)) = 0xffff;
+  g_viewscr_trigger_arg = 0xffffffff;
   return;
 }
 
@@ -710,46 +791,46 @@ undefined1 ai_76ca6(void)
   
   local_14 = 0;
   if ((g_vmstate->screen == 0xfe) && ((g_vmstate->world == 0 || (g_vmstate->world == 0x5f)))) {
-    DAT_00210d54 = 0;
+    g_flight_flag_d = 0;
     anim_7865d();
-    DAT_00210d54 = 1;
+    g_flight_flag_d = 1;
     g_space_mode = g_vmstate->f_28 << 8 | 0xfe;
-    DAT_00210df8 = 1;
+    g_reactor_warning_active = 1;
   }
-  if (DAT_00211584 != -1) {
-    switch(DAT_00211584) {
+  if (g_hail_state != -1) {
+    switch(g_hail_state) {
     case '\a':
       if ((*(unsigned *)(*(int *)&g_Combat_211380->field_0xc + 0x28) & 0x80) != 0) {
         return 0;
       }
       do {
-        bridge_viewscreen_session(1,DAT_0021157c);
+        bridge_viewscreen_session(1,g_hail_target_id);
         if ((g_vmstate->screen == 0xfe) && ((g_vmstate->world == 0 || (g_vmstate->world == 0x5f)))) {
-          DAT_00210d54 = 0;
+          g_flight_flag_d = 0;
           anim_7865d();
           g_space_mode = g_vmstate->f_28 << 8 | 0xfe;
-          DAT_00210d54 = 1;
-          DAT_00210df8 = 1;
+          g_flight_flag_d = 1;
+          g_reactor_warning_active = 1;
         }
-      } while ((DAT_00211584 == '\a') && (DAT_00210df8 == 0));
+      } while ((g_hail_state == '\a') && (g_reactor_warning_active == 0));
       ai_77265();
       local_14 = 1;
-      if (DAT_00211584 != '\r') {
+      if (g_hail_state != '\r') {
         return 1;
       }
     case '\r':
-      DAT_00210d54 = 0;
+      g_flight_flag_d = 0;
       anim_7865d();
-      (*(undefined1 *)((char *)&DAT_00211580 + 0)) = 0xff;
-      (*(undefined1 *)((char *)&DAT_00211580 + 1)) = 0xff;
-      DAT_00211584 = -1;
-      (*(undefined2 *)((char *)&DAT_00211580 + 2)) = 0xffff;
-      DAT_0021157c = 0xffffffff;
-      DAT_00210df8 = 1;
+      (*(undefined1 *)((char *)&g_hail_info + 0)) = 0xff;
+      (*(undefined1 *)((char *)&g_hail_info + 1)) = 0xff;
+      g_hail_state = -1;
+      (*(undefined2 *)((char *)&g_hail_info + 2)) = 0xffff;
+      g_hail_target_id = 0xffffffff;
+      g_reactor_warning_active = 1;
       g_space_mode = 0;
       sounds_set_channel_mode(2,2);
       cpputils_14964(0);
-      DAT_00210d54 = 1;
+      g_flight_flag_d = 1;
       break;
     case '\b':
       sound_cue_play(0x5a,1);
@@ -761,31 +842,31 @@ undefined1 ai_76ca6(void)
       ai_76c68();
       break;
     case '\v':
-      DAT_00210d54 = 0;
+      g_flight_flag_d = 0;
       anim_7865d();
-      DAT_00210d54 = 1;
-      DAT_00167f8c = CONCAT13((*(undefined1 *)((char *)&DAT_00211580 + 1)), CONCAT12((undefined1)DAT_00211580,(short)(DAT_0021157c >> 0x10))) >> 0x10;
+      g_flight_flag_d = 1;
+      g_viewscr_trigger_arg = CONCAT13((*(undefined1 *)((char *)&g_hail_info + 1)), CONCAT12((undefined1)g_hail_info,(short)(g_hail_target_id >> 0x10))) >> 0x10;
       ai_76c68();
       break;
     case '\f':
-      DAT_00210d54 = 0;
+      g_flight_flag_d = 0;
       anim_7865d();
-      DAT_00210d54 = 1;
+      g_flight_flag_d = 1;
       ai_76c68();
       break;
     case '\x0e':
       break;
     case '\x0f':
-      DAT_00210d54 = 0;
+      g_flight_flag_d = 0;
       anim_785e7();
-      DAT_00210d54 = 1;
+      g_flight_flag_d = 1;
       g_ai_active = 1;
       ai_76c68();
       break;
     case '\x10':
-      DAT_00210d54 = 0;
+      g_flight_flag_d = 0;
       anim_7865d();
-      DAT_00210d54 = 1;
+      g_flight_flag_d = 1;
       ai_76c68();
       for (local_1c = 0; local_1c < *(uint *)g_Combat_211380; local_1c++) {
         if (*(int *)(*(int *)(&g_Combat_211380->field_0x10 + local_1c * 4) + 0x7c4) == 0) {
@@ -893,9 +974,9 @@ void ai_unknown_room_id(uint param_1,char param_2)
     }
     break;
   case 7:
-    if (DAT_001896a4 != 0) {
-      *(char *)(DAT_001896a4 + 0x75) = param_2;
-      mech_space_toggle_button(*(int *)(DAT_001896a4 + 0x90));
+    if (g_space_env_ptr != 0) {
+      *(char *)(g_space_env_ptr + 0x75) = param_2;
+      mech_space_toggle_button(*(int *)(g_space_env_ptr + 0x90));
     }
     break;
   default:
@@ -915,11 +996,11 @@ void ai_77265(void)
   }
   else if (g_ui_mode == 7) {
     cpputils_1499c("spc00a.pic",0x21);
-    cpputils_fill_rect(DAT_0016838c,DAT_00168390,DAT_00168394 + -1,DAT_00168398 + -1,0);
-    awayteam_update_span_bounds(DAT_0016838c,DAT_00168390,DAT_00168394 + -1,DAT_00168398 + -1);
+    cpputils_fill_rect(g_menu_rect_x0,g_menu_rect_y0,g_menu_rect_x1 + -1,g_menu_rect_y1 + -1,0);
+    awayteam_update_span_bounds(g_menu_rect_x0,g_menu_rect_y0,g_menu_rect_x1 + -1,g_menu_rect_y1 + -1);
   }
   awayteam_update_span_bounds(0,0,0x27f,0x1df);
-  DAT_00210e04 = 1;
+  g_flight_flag_c = 1;
   return;
 }
 
@@ -1012,7 +1093,7 @@ void ai_update_combat_tactics(int ship_address)
   frame.player_ship = '\x01';
   frame.target_unavailable = '\0';
   if (((CombatAiShip *)ship_address)->control_type != 6) {
-    if (((((CombatAiShip *)ship_address)->target == 0) || (((CombatAiShip *)((CombatAiShip *)ship_address)->target)->inactive != 0)) || (DAT_00166430 == 0x43)) {
+    if (((((CombatAiShip *)ship_address)->target == 0) || (((CombatAiShip *)((CombatAiShip *)ship_address)->target)->inactive != 0)) || (g_space_target_id == 0x43)) {
       if (((((CombatAiShip *)ship_address)->tactics_enabled != (signed char)'\0') && (((CombatAiShip *)ship_address)->tactics_buffer != 0)) && (((CombatAiShip *)ship_address)->tactics_tick < (int)g_game_clock)) {
         tactics_run(((CombatAiShip *)ship_address)->tactics_buffer);
         ((CombatAiShip *)ship_address)->tactics_tick = g_game_clock + 0x12;
@@ -1136,10 +1217,10 @@ void ai_update_combat_tactics(int ship_address)
               frame.yaw_or_spread++;
             }
             for (frame.spread_control_index = 0x21; frame.spread_control_index <= 0x2a; frame.spread_control_index++) {
-              frame.spread_control = *(int *)(*(int *)(DAT_001896a4 + 0x28) + frame.spread_control_index * 0x54 + 0x20);
+              frame.spread_control = *(int *)(*(int *)(g_space_env_ptr + 0x28) + frame.spread_control_index * 0x54 + 0x20);
               if (*(signed char *)(frame.spread_control + 1) != (signed char)'\0') {
                 *(undefined1 *)(frame.spread_control + 1) = 0;
-                if (DAT_00210e18 == 1) {
+                if (g_space_init_mode == 1) {
                   awayteam_315c7(frame.spread_control);
                 }
                 break;
@@ -1159,12 +1240,12 @@ void ai_update_combat_tactics(int ship_address)
               frame.minimum_spread = 0;
             }
             frame.yaw_or_spread = frame.minimum_spread;
-            DAT_00210e94 = frame.yaw_or_spread * 0xe6;
-            frame.spread_control = *(int *)(*(int *)(DAT_001896a4 + 0x28) + (frame.yaw_or_spread + 0x21) * 0x54 + 0x20);
+            g_space_saved_block = frame.yaw_or_spread * 0xe6;
+            frame.spread_control = *(int *)(*(int *)(g_space_env_ptr + 0x28) + (frame.yaw_or_spread + 0x21) * 0x54 + 0x20);
             *(undefined1 *)(frame.spread_control + 1) = 1;
-            if (DAT_00210e18 == 1) {
+            if (g_space_init_mode == 1) {
               awayteam_315c7(frame.spread_control);
-              frame.spread_label = *(undefined4 **)(*(int *)(DAT_001896a4 + 0x28) + 0x9f8);
+              frame.spread_label = *(undefined4 **)(*(int *)(g_space_env_ptr + 0x28) + 0x9f8);
               cpputils_fill_rect(*frame.spread_label,frame.spread_label[1],frame.spread_label[2],frame.spread_label[3],0);
               runtime_b0b03(frame.spread_label[4],"%-2d",frame.yaw_or_spread * 5);
               mono_print("spread: %d\n",frame.yaw_or_spread * 5);
@@ -1250,7 +1331,7 @@ void ai_update_combat_tactics(int ship_address)
                     tactics_run(((CombatAiShip *)ship_address)->tactics_buffer);
                   }
                 }
-                else if (frame.player_ship && ((CombatAiShip *)ship_address)->tactics_buffer && DAT_00210d95) {
+                else if (frame.player_ship && ((CombatAiShip *)ship_address)->tactics_buffer && g_menu_dirty) {
                   tactics_7d55e(((CombatAiShip *)*(int *)&g_Combat_211380->field_0xc)->tactics_buffer);
                 }
                 if (frame.distance > combat_pursuit_range) {

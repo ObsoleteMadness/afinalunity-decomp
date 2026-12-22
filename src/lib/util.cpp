@@ -19,6 +19,75 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+
+/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra DAT_001896a4 (DOS 0x1896a4). */
+#define g_space_env_ptr (DAT_001896a4)
+
+/** Mouse pointer X. [asm] Was Ghidra DAT_00158384 (DOS 0x158384). */
+#define g_mouse_x (DAT_00158384)
+
+/** Mouse pointer Y. [asm] Was Ghidra DAT_00158388 (DOS 0x158388). */
+#define g_mouse_y (DAT_00158388)
+
+/** Flag latched by flight_combined_reactor_output (also tested there). Note: this function mixes movie, palette and window code that has little to do with reactor output. [inf] Was Ghidra DAT_0020fb74 (DOS 0x20fb74). */
+#define g_flight_latch_a (DAT_0020fb74)
+
+/** Flag cleared by flight_combined_reactor_output. [inf] Was Ghidra DAT_0020fb78 (DOS 0x20fb78). */
+#define g_flight_latch_b (DAT_0020fb78)
+
+/** Selected menu item, 0xffffffff = none. [inf] Was Ghidra DAT_001680f0 (DOS 0x1680f0). */
+#define g_menu_selected (DAT_001680f0)
+
+/** Non-zero when the monochrome debug monitor output is enabled. [asm] Was Ghidra DAT_001896ac (DOS 0x1896ac). */
+#define g_mono_enabled (DAT_001896ac)
+
+/** Text buffer formatted by mono_print (runtime_b6f28 = vsprintf). [asm] Was Ghidra DAT_0020fa5c (DOS 0x20fa5c). */
+#define g_mono_print_buf (DAT_0020fa5c)
+
+/** Cursor column on the monochrome monitor (2 bytes per cell). [asm] Was Ghidra DAT_0020fb5c (DOS 0x20fb5c). */
+#define g_mono_cursor_x (DAT_0020fb5c)
+
+/** Cursor row on the monochrome monitor (0xa0 bytes per row, page at 0xb0000). [asm] Was Ghidra DAT_0020fb5d (DOS 0x20fb5d). */
+#define g_mono_cursor_y (DAT_0020fb5d)
+
+/** Saved text attribute byte for the monochrome monitor. [inf] Was Ghidra DAT_001032b8 (DOS 0x1032b8). */
+#define g_mono_saved_attr (DAT_001032b8)
+
+/** Set to 1 while key_poll_raw is waiting on the keyboard. [inf] Was Ghidra DAT_0020fb68 (DOS 0x20fb68). */
+#define g_key_polling (DAT_0020fb68)
+
+/** Last scan code from key_poll_raw (0 = none). [inf] Was Ghidra DAT_0020fb7c (DOS 0x20fb7c). */
+#define g_key_last_scan (DAT_0020fb7c)
+
+/** Keyboard struct field cleared by key_read_struct. [inf] Was Ghidra DAT_0020fb80 (DOS 0x20fb80). */
+#define g_key_struct_shift (DAT_0020fb80)
+
+/** Keyboard struct field cleared by key_read_struct. [inf] Was Ghidra DAT_0020fb84 (DOS 0x20fb84). */
+#define g_key_struct_ctrl (DAT_0020fb84)
+
+/** Keyboard struct field; takes the g_key_override value when set. [inf] Was Ghidra DAT_0020fb88 (DOS 0x20fb88). */
+#define g_key_struct_override (DAT_0020fb88)
+
+/** High byte of the last key code (key_to_command_code). [inf] Was Ghidra DAT_001032bc (DOS 0x1032bc). */
+#define g_key_command_high (DAT_001032bc)
+
+/** Cheat-word matcher active flag (1 = collecting letters). [inf] Was Ghidra DAT_0020fb64 (DOS 0x20fb64). */
+#define g_cheat_active (DAT_0020fb64)
+
+/** Cheat enable flag, copied from g_flight_latch_a state. [inf] Was Ghidra DAT_0020fb70 (DOS 0x20fb70). */
+#define g_cheat_enabled (DAT_0020fb70)
+
+/** Index of the cheat word being matched (-1 = none). [inf] Was Ghidra DAT_0010332c (DOS 0x10332c). */
+#define g_cheat_match_index (DAT_0010332c)
+
+/** Position in the current cheat word. [inf] Was Ghidra DAT_0020fb60 (DOS 0x20fb60). */
+#define g_cheat_pos (DAT_0020fb60)
+
+/** Cheat word table scanned by cheat_word_matcher (dword per letter, top byte = char). [inf] Was Ghidra DAT_00103309 (DOS 0x103309). */
+#define g_cheat_words (DAT_00103309)
+
+/** Lower clip bound compared against param+4 in util_28d24/28e39/28f0f. [inf] Was Ghidra DAT_00159554 (DOS 0x159554). */
+#define g_util_clip_limit (DAT_00159554)
 void util_28090(void);
 void util_28149(void);
 void util_28274(void);
@@ -146,31 +215,31 @@ void mono_print(int param_1,...)
   
   local_18 = 0;
   local_20 = &uStack00000008;
-  if ((param_1 != 0) && (DAT_001896ac != 0)) {
-    local_14 = runtime_b6f28(&DAT_0020fa5c,param_1,&local_20);
+  if ((param_1 != 0) && (g_mono_enabled != 0)) {
+    local_14 = runtime_b6f28(&g_mono_print_buf,param_1,&local_20);
     if (0xff < local_14) {
       sttng_fatal_error(7,"MonoPrint buffer compromised.",7);
     }
     local_20 = (undefined1 *)0x0;
     if (g_mono_stdio_buf != 0) {
-      local_1c = (undefined1 *) (g_mono_stdio_buf + (uint)DAT_0020fb5c * 2 + (uint)DAT_0020fb5d * 0xa0);
+      local_1c = (undefined1 *) (g_mono_stdio_buf + (uint)g_mono_cursor_x * 2 + (uint)g_mono_cursor_y * 0xa0);
     }
     else {
-      local_1c = (undefined1 *)((uint)DAT_0020fb5c * 2 + (uint)DAT_0020fb5d * 0xa0 + 0xb0000);
+      local_1c = (undefined1 *)((uint)g_mono_cursor_x * 2 + (uint)g_mono_cursor_y * 0xa0 + 0xb0000);
     }
-    while (!!((&DAT_0020fa5c)[local_18])) {
-      if ((&DAT_0020fa5c)[local_18] == '\n') {
+    while (!!((&g_mono_print_buf)[local_18])) {
+      if ((&g_mono_print_buf)[local_18] == '\n') {
         local_1c = (undefined1 *)util_28007();
       }
       else {
         puVar1 = local_1c + 1;
-        *local_1c = (&DAT_0020fa5c)[local_18];
+        *local_1c = (&g_mono_print_buf)[local_18];
         local_1c = local_1c + 2;
-        *puVar1 = DAT_001032b8;
+        *puVar1 = g_mono_saved_attr;
       }
       local_18 = local_18 + 1;
-      DAT_0020fb5c = DAT_0020fb5c + 1;
-      if (0x4f < DAT_0020fb5c) {
+      g_mono_cursor_x = g_mono_cursor_x + 1;
+      if (0x4f < g_mono_cursor_x) {
         local_1c = (undefined1 *)util_28007();
       }
     }
@@ -192,17 +261,17 @@ int util_28007(void)
 {
   int local_14;
   
-  DAT_0020fb5c = 0;
-  DAT_0020fb5d = DAT_0020fb5d + 1;
-  if (0x18 < DAT_0020fb5d) {
+  g_mono_cursor_x = 0;
+  g_mono_cursor_y = g_mono_cursor_y + 1;
+  if (0x18 < g_mono_cursor_y) {
     util_28090();
-    DAT_0020fb5d = 0x18;
+    g_mono_cursor_y = 0x18;
   }
   if (g_mono_stdio_buf != 0) {
-    local_14 = g_mono_stdio_buf + (uint)DAT_0020fb5c * 2 + (uint)DAT_0020fb5d * 0xa0;
+    local_14 = g_mono_stdio_buf + (uint)g_mono_cursor_x * 2 + (uint)g_mono_cursor_y * 0xa0;
   }
   else {
-    local_14 = (uint)DAT_0020fb5c * 2 + (uint)DAT_0020fb5d * 0xa0 + 0xb0000;
+    local_14 = (uint)g_mono_cursor_x * 2 + (uint)g_mono_cursor_y * 0xa0 + 0xb0000;
   }
   return local_14;
 }
@@ -228,8 +297,8 @@ void util_28090(void)
 void util_2810f(undefined1 param_1,undefined1 param_2)
 
 {
-  DAT_0020fb5c = param_1;
-  DAT_0020fb5d = param_2;
+  g_mono_cursor_x = param_1;
+  g_mono_cursor_y = param_2;
   return;
 }
 
@@ -238,7 +307,7 @@ void util_2810f(undefined1 param_1,undefined1 param_2)
 void util_28130(undefined1 param_1)
 
 {
-  DAT_001032b8 = param_1;
+  g_mono_saved_attr = param_1;
   return;
 }
 
@@ -248,15 +317,15 @@ void util_28130(undefined1 param_1)
 void util_28149(void)
 
 {
-  if (DAT_001896ac != 0) {
+  if (g_mono_enabled != 0) {
     if (g_mono_stdio_buf != 0) {
       memset(g_mono_stdio_buf,0,4000);
     }
     else {
       memset((void *)0xb0000,0,4000);
     }
-    DAT_0020fb5c = 0;
-    DAT_0020fb5d = 0;
+    g_mono_cursor_x = 0;
+    g_mono_cursor_y = 0;
     if (g_mono_print_window->field13_0x34 == 0) {
       win_2cc33(g_mono_print_window);
     }
@@ -291,7 +360,7 @@ uint util_random_below(uint param_1)
 void util_28274(void)
 
 {
-  DAT_0020fb68 = 1;
+  g_key_polling = 1;
   awayteam_36b7e();
   return;
 }
@@ -301,7 +370,7 @@ void util_28274(void)
 void util_28294(void)
 
 {
-  DAT_0020fb68 = 0;
+  g_key_polling = 0;
   awayteam_set_dat_1595f6();
   return;
 }
@@ -364,26 +433,26 @@ uint key_read_scancode(void)
 undefined * key_read_struct(void)
 
 {
-  DAT_0020fb7c = key_poll_raw();
-  if (DAT_0020fb7c == (undefined1)0) {
-    DAT_0020fb80 = 0;
-    DAT_0020fb84 = 0;
-    DAT_0020fb7c = 0;
-    DAT_0020fb88 = 0;
+  g_key_last_scan = key_poll_raw();
+  if (g_key_last_scan == (undefined1)0) {
+    g_key_struct_shift = 0;
+    g_key_struct_ctrl = 0;
+    g_key_last_scan = 0;
+    g_key_struct_override = 0;
   }
-  else if (DAT_0020fb7c >> 0x10 == 0xfedc) {
-    DAT_0020fb80 = 0;
-    DAT_0020fb84 = 0;
-    DAT_0020fb7c = DAT_0020fb7c & 0xffff;
-    DAT_0020fb88 = DAT_0020fb6c;
+  else if (g_key_last_scan >> 0x10 == 0xfedc) {
+    g_key_struct_shift = 0;
+    g_key_struct_ctrl = 0;
+    g_key_last_scan = g_key_last_scan & 0xffff;
+    g_key_struct_override = DAT_0020fb6c;
   }
   else {
-    DAT_0020fb80 = DAT_0020fb7c & 0xff;
-    DAT_0020fb84 = (int)DAT_0020fb7c >> 0x10 & 0xff00;
-    DAT_0020fb7c = (int)DAT_0020fb7c >> 0x10 & 0xff;
-    DAT_0020fb88 = 0;
+    g_key_struct_shift = g_key_last_scan & 0xff;
+    g_key_struct_ctrl = (int)g_key_last_scan >> 0x10 & 0xff00;
+    g_key_last_scan = (int)g_key_last_scan >> 0x10 & 0xff;
+    g_key_struct_override = 0;
   }
-  return (undefined1 *)&DAT_0020fb7c;
+  return (undefined1 *)&g_key_last_scan;
 }
 
 #define DAT_0020fb6c (*(int **)&DAT_0020fb6c)
@@ -395,7 +464,7 @@ uint key_poll_raw(void)
   uint local_14;
   
   DAT_0020fb6c = (undefined4)((char *)0x0);
-  if (DAT_0020fb68 == 0) {
+  if (g_key_polling == 0) {
     uVar1 = key_read_one();
     local_18 = bios_kbd_access(2);
     local_18 = (int)(short)uVar1 << 0x10 | local_18;
@@ -426,27 +495,27 @@ undefined * key_to_command_code(uint *param_1)
     param_1[3] = param_1[3] + 1;
     if (*pcVar1 == -1) {
       if (*param_1 != 0) {
-        DAT_001032bc = (undefined4)((undefined *)(*param_1 & 0xff00));
+        g_key_command_high = (undefined4)((undefined *)(*param_1 & 0xff00));
       }
       else {
-        DAT_001032bc = (undefined4)((undefined *)0x0);
+        g_key_command_high = (undefined4)((undefined *)0x0);
       }
       param_1[3] = 0;
     }
     else {
-      DAT_001032bc = (undefined4)((&PTR_DAT_001031a4)[*pcVar1]);
+      g_key_command_high = (undefined4)((&PTR_DAT_001031a4)[*pcVar1]);
     }
   }
   else {
     if (param_1[2] != 0) {
-      DAT_001032bc = (undefined4)((undefined *)param_1[2]);
+      g_key_command_high = (undefined4)((undefined *)param_1[2]);
       param_1[2] = 0;
     }
     else {
-      DAT_001032bc = (undefined4)((undefined *)0x0);
+      g_key_command_high = (undefined4)((undefined *)0x0);
     }
   }
-  return (undefined *)(DAT_001032bc);
+  return (undefined *)(g_key_command_high);
 }
 
 extern char * PTR_s_august13_00103330;
@@ -458,47 +527,47 @@ void cheat_word_matcher(int param_1)
   
   iVar1 = tolower(param_1);
   if (((0x60 < iVar1) && (iVar1 <= 0x7a)) || ((0x2f < iVar1 && (iVar1 <= 0x39)))) {
-    if (DAT_0020fb64 == 1) {
-      DAT_0020fb74 = 0;
-      DAT_0020fb70 = 0;
-      DAT_0010332c = -1;
-      DAT_0020fb60 = 0;
-      DAT_0020fb64 = 0;
+    if (g_cheat_active == 1) {
+      g_flight_latch_a = 0;
+      g_cheat_enabled = 0;
+      g_cheat_match_index = -1;
+      g_cheat_pos = 0;
+      g_cheat_active = 0;
     }
     else {
-      if (DAT_0020fb64 == 2) {
+      if (g_cheat_active == 2) {
         for (local_14 = 0; local_14 < 7; local_14++) {
           if ((signed char)*(&PTR_s_august13_00103330)[local_14] == iVar1) {
             strcpy("makeitso",(&PTR_s_august13_00103330)[local_14]);
-            DAT_0020fb64 = 0;
-            DAT_0010332c = local_14;
+            g_cheat_active = 0;
+            g_cheat_match_index = local_14;
             break;
           }
         }
-        if (DAT_0010332c == -1) {
-          DAT_0020fb64 = 1;
+        if (g_cheat_match_index == -1) {
+          g_cheat_active = 1;
         }
       }
-      if (*(int *)(&DAT_00103309 + DAT_0020fb60) >> 0x18 != iVar1) {
+      if (*(int *)(&g_cheat_words + g_cheat_pos) >> 0x18 != iVar1) {
         strcpy("makeitso","makeitso");
-        if (DAT_00103309 >> 0x18 == iVar1) {
-          DAT_0020fb60 = 1;
+        if (g_cheat_words >> 0x18 == iVar1) {
+          g_cheat_pos = 1;
         }
-        else if (DAT_0020fb78 < g_game_clock) {
-          DAT_0020fb64 = 1;
+        else if (g_flight_latch_b < g_game_clock) {
+          g_cheat_active = 1;
         }
       }
       else {
-        DAT_0020fb60++;
+        g_cheat_pos++;
         mono_print("%c\n",iVar1);
-        if (strlen("makeitso") <= DAT_0020fb60) {
-          if (DAT_0020fb74 == 0) {
-            DAT_0020fb64 = 2;
+        if (strlen("makeitso") <= g_cheat_pos) {
+          if (g_flight_latch_a == 0) {
+            g_cheat_active = 2;
           }
-          DAT_0020fb70 = (uint)(DAT_0020fb74 != 0);
-          DAT_0020fb74 = 1;
-          DAT_0020fb78 = 0;
-          DAT_0020fb60 = 0;
+          g_cheat_enabled = (uint)(g_flight_latch_a != 0);
+          g_flight_latch_a = 1;
+          g_flight_latch_b = 0;
+          g_cheat_pos = 0;
         }
       }
     }
@@ -608,8 +677,8 @@ void util_28a66(int param_1)
   int a;
   int b;
   float t;
-  a = *(int *)&DAT_00158384;
-  b = *(int *)&DAT_00158388;
+  a = *(int *)&g_mouse_x;
+  b = *(int *)&g_mouse_y;
   if (a <= *(int *)(param_1 + 0x10)) {
     *(int *)(param_1 + 4) = 0;
   } else if (*(int *)(param_1 + 0x10) + 0x71 <= a) {
@@ -627,8 +696,8 @@ void util_28aef(int param_1)
   int a;
   int b;
   float t;
-  a = *(int *)&DAT_00158384;
-  b = *(int *)&DAT_00158388;
+  a = *(int *)&g_mouse_x;
+  b = *(int *)&g_mouse_y;
   if (a <= *(int *)(param_1 + 0x10)) {
     *(int *)(param_1 + 4) = 0;
   } else if (*(int *)(param_1 + 0x10) + 3 >= a) {
@@ -649,8 +718,8 @@ void util_28b78(int param_1)
   int a;
   int b;
   float t;
-  a = *(int *)&DAT_00158384;
-  b = *(int *)&DAT_00158388;
+  a = *(int *)&g_mouse_x;
+  b = *(int *)&g_mouse_y;
   if (a <= *(int *)(param_1 + 0x10)) {
     *(int *)(param_1 + 4) = 0;
   } else if (*(int *)(param_1 + 0x10) + 0x60 <= a) {
@@ -751,16 +820,16 @@ undefined1 util_28e39(char *param_1)
     uStack_14 = 0;
   }
   else {
-    if (*(int *)(param_1 + 4) - DAT_00159554 <= 0) {
-      iStack_18 = -(*(int *)(param_1 + 4) - DAT_00159554);
+    if (*(int *)(param_1 + 4) - g_util_clip_limit <= 0) {
+      iStack_18 = -(*(int *)(param_1 + 4) - g_util_clip_limit);
     }
     else {
-      iStack_18 = *(int *)(param_1 + 4) - DAT_00159554;
+      iStack_18 = *(int *)(param_1 + 4) - g_util_clip_limit;
     }
     if (0x110d < iStack_18) {
-      *(int *)(param_1 + 4) = DAT_00159554;
+      *(int *)(param_1 + 4) = g_util_clip_limit;
     }
-    if (DAT_00159554 < *(int *)(param_1 + 4)) {
+    if (g_util_clip_limit < *(int *)(param_1 + 4)) {
       uStack_14 = 0;
     }
     else {
@@ -791,14 +860,14 @@ void util_28f0f(int param_1)
 {
   int iStack_14;
   
-  if (*(int *)(param_1 + 4) - DAT_00159554 > 0) {
-    iStack_14 = *(int *)(param_1 + 4) - DAT_00159554;
+  if (*(int *)(param_1 + 4) - g_util_clip_limit > 0) {
+    iStack_14 = *(int *)(param_1 + 4) - g_util_clip_limit;
   }
   else {
-    iStack_14 = -(*(int *)(param_1 + 4) - DAT_00159554);
+    iStack_14 = -(*(int *)(param_1 + 4) - g_util_clip_limit);
   }
   if (0x110d < iStack_14) {
-    *(int *)(param_1 + 4) = DAT_00159554;
+    *(int *)(param_1 + 4) = g_util_clip_limit;
   }
   awayteam_36113(*(undefined4 *)(param_1 + 8),*(undefined4 *)(param_1 + 0xc), *(undefined4 *)(param_1 + 0x38));
   if (*(int *)(param_1 + 0x4c) != 0) {
@@ -811,7 +880,7 @@ void util_28f0f(int param_1)
     }
   }
   awayteam_update_span_bounds (*(undefined4 *)(param_1 + 8),*(undefined4 *)(param_1 + 0xc), *(undefined4 *)(param_1 + 0x10),*(undefined4 *)(param_1 + 0x14));
-  *(int *)(param_1 + 4) = DAT_00159554 + 0x48;
+  *(int *)(param_1 + 4) = g_util_clip_limit + 0x48;
   *(undefined1 *)(param_1 + 1) = 0;
   return;
 }
@@ -853,7 +922,7 @@ void util_2900e(char *param_1)
       *(int *)(param_1 + 4) = g_game_clock + 0x48;
       param_1[1] = '\0';
       awayteam_update_span_bounds (*(undefined4 *)(param_1 + 8),*(undefined4 *)(param_1 + 0xc), *(undefined4 *)(param_1 + 0x10),*(undefined4 *)(param_1 + 0x14));
-      DAT_001680f0 = 0xffffffff;
+      g_menu_selected = 0xffffffff;
     }
   }
   else {
@@ -885,7 +954,7 @@ void util_2900e(char *param_1)
       }
     }
     *(int *)(param_1 + 4) = g_game_clock + 0x48;
-    DAT_001680f0 = *(undefined4 *)(param_1 + 0x44);
+    g_menu_selected = *(undefined4 *)(param_1 + 0x44);
   }
   return;
 }
@@ -958,13 +1027,13 @@ struct BLK_8 { unsigned long d[2]; };
 void util_2944d(int param_1)
 
 {
-  *(bool *)(DAT_001896a4 + 0x75) = *(signed char *)(DAT_001896a4 + 0x75) == (signed char)'\0';
-  if (*(signed char *)(DAT_001896a4 + 0x75) != (signed char)'\0') {
-    *(BLK_8 *)(param_1 + 0x60) = *(BLK_8 *)(*(int *)(DAT_001896a4 + 0xc) + 0x38);
+  *(bool *)(g_space_env_ptr + 0x75) = *(signed char *)(g_space_env_ptr + 0x75) == (signed char)'\0';
+  if (*(signed char *)(g_space_env_ptr + 0x75) != (signed char)'\0') {
+    *(BLK_8 *)(param_1 + 0x60) = *(BLK_8 *)(*(int *)(g_space_env_ptr + 0xc) + 0x38);
   }
   else {
-    *(undefined4 *)(param_1 + 0x60) = *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x3c);
-    *(undefined4 *)(param_1 + 100) = *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x38);
+    *(undefined4 *)(param_1 + 0x60) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x3c);
+    *(undefined4 *)(param_1 + 100) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x38);
   }
   util_2935b(param_1);
   return;
@@ -979,19 +1048,19 @@ void util_294df(int param_1,uint param_2,uint param_3,int *param_4)
   undefined1 *local_14;
   
   for (uStack_18 = param_2; uStack_18 <= param_3; uStack_18++) {
-    local_14 = (undefined1 *)(uStack_18 * 0x68 + *(int *)(DAT_001896a4 + 0x90));
+    local_14 = (undefined1 *)(uStack_18 * 0x68 + *(int *)(g_space_env_ptr + 0x90));
     *local_14 = 0;
     *(undefined4 *)(local_14 + 4) = 0;
     *(undefined4 *)(*(int *)(param_1 + 4) + *param_4 * 0x54 + 0x1c) = 7;
     *(undefined1 **)(*param_4 * 0x54 + *(int *)(param_1 + 4) + 0x20) = local_14;
     *(undefined4 *)(*param_4 * 0x54 + *(int *)(param_1 + 4) + 4) =
-         *(undefined4 *)(*(int *)(DAT_001896a4 + 0x90) + uStack_18 * 0x68 + 0x30);
+         *(undefined4 *)(*(int *)(g_space_env_ptr + 0x90) + uStack_18 * 0x68 + 0x30);
     *(undefined4 *)(*(int *)(param_1 + 4) + *param_4 * 0x54 + 8) =
-         *(undefined4 *)(uStack_18 * 0x68 + *(int *)(DAT_001896a4 + 0x90) + 0x34);
+         *(undefined4 *)(uStack_18 * 0x68 + *(int *)(g_space_env_ptr + 0x90) + 0x34);
     *(undefined4 *)(*(int *)(param_1 + 4) + *param_4 * 0x54 + 0xc) =
-         *(undefined4 *)(*(int *)(DAT_001896a4 + 0x90) + uStack_18 * 0x68 + 0x38);
+         *(undefined4 *)(*(int *)(g_space_env_ptr + 0x90) + uStack_18 * 0x68 + 0x38);
     *(undefined4 *)(*param_4 * 0x54 + *(int *)(param_1 + 4) + 0x10) =
-         *(undefined4 *)(*(int *)(DAT_001896a4 + 0x90) + uStack_18 * 0x68 + 0x3c);
+         *(undefined4 *)(*(int *)(g_space_env_ptr + 0x90) + uStack_18 * 0x68 + 0x3c);
     *(char **)(*param_4 * 0x54 + *(int *)(param_1 + 4) + 0x30) = "DEBUG: Toggle";
     *(code **)(*param_4 * 0x54 + *(int *)(param_1 + 4) + 0x38) = (code *)(util_293d0);
     *param_4 = *param_4 + 1;

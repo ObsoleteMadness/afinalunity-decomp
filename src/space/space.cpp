@@ -22,6 +22,54 @@
 #include "draft_compat.h"
 #include "math3d.h"
 #include "tactics.h"
+
+/** Script argument (0xffffffff = none) handed to the viewscreen/flight movie code. [inf] Was Ghidra DAT_00167f8c (DOS 0x167f8c). */
+#define g_viewscr_trigger_arg (DAT_00167f8c)
+
+/** Flag cleared in flight_combined_reactor_output. [inf] Was Ghidra DAT_00210d54 (DOS 0x210d54). */
+#define g_flight_flag_d (DAT_00210d54)
+
+/** Set to 1 by reactor_warning while the warning is showing. [inf] Was Ghidra DAT_00210df8 (DOS 0x210df8). */
+#define g_reactor_warning_active (DAT_00210df8)
+
+/** Last difficulty value seen by space_80e90 (detects a change). [inf] Was Ghidra DAT_0016642c (DOS 0x16642c). */
+#define g_last_difficulty (DAT_0016642c)
+
+/** Space animation selector, 0 = none (passed to anim_794f3). [inf] Was Ghidra DAT_00210d60 (DOS 0x210d60). */
+#define g_space_anim_a (DAT_00210d60)
+
+/** Space effect mode passed to fx_7a025; 4 = none. [inf] Was Ghidra DAT_00210d5c (DOS 0x210d5c). */
+#define g_space_fx_mode (DAT_00210d5c)
+
+/** Space animation byte (passed to anim_79303, saved with the combat state). [inf] Was Ghidra DAT_00210d61 (DOS 0x210d61). */
+#define g_space_anim_b (DAT_00210d61)
+
+/** Space combat state flags (bit 0 and bit 1 tested in space_80e90). [inf] Was Ghidra DAT_00210df4 (DOS 0x210df4). */
+#define g_space_flags (DAT_00210df4)
+
+/** Target/selection id, 0xffffffff = none. [inf] Was Ghidra DAT_00166430 (DOS 0x166430). */
+#define g_space_target_id (DAT_00166430)
+
+/** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] Was Ghidra DAT_00210924 (DOS 0x210924). */
+#define g_space_env_a (DAT_00210924)
+
+/** Value copied into the sub-record at +8. [inf] Was Ghidra DAT_00210930 (DOS 0x210930). */
+#define g_space_env_b (DAT_00210930)
+
+/** Value copied into the sub-record at +0xc. [inf] Was Ghidra DAT_0021092c (DOS 0x21092c). */
+#define g_space_env_c (DAT_0021092c)
+
+/** Cleared during space initialisation. [inf] Was Ghidra DAT_00210e08 (DOS 0x210e08). */
+#define g_space_init_flag_a (DAT_00210e08)
+
+/** Set to 3 during space initialisation. [inf] Was Ghidra DAT_00210e18 (DOS 0x210e18). */
+#define g_space_init_mode (DAT_00210e18)
+
+/** Cleared during space initialisation. [inf] Was Ghidra DAT_00210d58 (DOS 0x210d58). */
+#define g_space_init_flag_b (DAT_00210d58)
+
+/** Block read/written with the save game by space_81ab1/bad_file_load (4 bytes). [inf] Was Ghidra DAT_00210e94 (DOS 0x210e94). */
+#define g_space_saved_block (DAT_00210e94)
 int runtime_b1123(...);
 
 int runtime_b0dcd(...);
@@ -455,7 +503,7 @@ int space_80e90(void)
   
   local_14 = false;
   space_initialization_failed_program();
-  if (g_difficulty != DAT_0016642c) {
+  if (g_difficulty != g_last_difficulty) {
     if (g_difficulty == 0) {
       *(undefined1 *)((char *)DAT_001896a4 + 0x75) = 1;
     }
@@ -465,7 +513,7 @@ int space_80e90(void)
     else if (g_difficulty == 2) {
       *(undefined1 *)((char *)DAT_001896a4 + 0x75) = 0;
     }
-    DAT_0016642c = g_difficulty;
+    g_last_difficulty = g_difficulty;
   }
   if ((DAT_001896a4 != (int *)0x0) && (*DAT_001896a4 == 0)) {
     mech_space_toggle_button(DAT_001896a4[0x24]);
@@ -478,19 +526,19 @@ int space_80e90(void)
     }
     if (local_14) {
       fx_7a560();
-      DAT_00210d60 = 0;
+      g_space_anim_a = 0;
       anim_794a0();
       anim_79164();
       *(undefined4 *)(*(int *)(DAT_001896a4[10] + 0xe3c) + 4) = 100;
       *(undefined4 *)(*(int *)(DAT_001896a4[10] + 0xe90) + 4) = 100;
-      if (DAT_00210d5c != 4) {
+      if (g_space_fx_mode != 4) {
         fx_7a2cc(4);
       }
     }
   }
   camera_8f5ed();
   g_space_mode = 7;
-  DAT_00210df8 = 0;
+  g_reactor_warning_active = 0;
   if (g_ai_active != 0) {
     anim_785e7();
   }
@@ -506,19 +554,19 @@ int space_80e90(void)
   if ((DAT_001896a4 != (int *)0x0) && ((uint)(*DAT_001896a4) == (uint)(0))) {
     mech_space_toggle_button(DAT_001896a4[0x24]);
   }
-  anim_794f3((uint)DAT_00210d60);
-  anim_79303((uint)DAT_00210d61);
-  fx_7a025(DAT_00210d5c);
+  anim_794f3((uint)g_space_anim_a);
+  anim_79303((uint)g_space_anim_b);
+  fx_7a025(g_space_fx_mode);
   anim_select_target(*(undefined4 *)&g_Combat_211380->field_0xc);
   if (*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x548) != 0) {
     *(undefined4 *)&g_Combat_211380->field_0x4 =
          *(undefined4 *)(*(int *)&g_Combat_211380->field_0xc + 0x548);
   }
   spcutil_827c4();
-  if (((DAT_00210df4 & 1) != 0) && ((DAT_00210df4 & 2) == 0)) {
+  if (((g_space_flags & 1) != 0) && ((g_space_flags & 2) == 0)) {
     mech_engineering_reduced();
   }
-  if (((DAT_00210df4 & 2) == 0) || (g_space_mode != 9)) {
+  if (((g_space_flags & 2) == 0) || (g_space_mode != 9)) {
     space_space_combat_reduced();
     gl_71e95();
     g_ui_mode = g_space_mode;
@@ -660,10 +708,10 @@ undefined4 space_space_combat_reduced(void)
   geoload_956e6();
   camera_8f36d();
   runtime_bccf8();
-  DAT_00210df4 = DAT_00210df4 & 0xf3;
+  g_space_flags = g_space_flags & 0xf3;
   g_ai_active = 0;
   *DAT_001896a4 = 1;
-  DAT_00166430 = 0xffffffff;
+  g_space_target_id = 0xffffffff;
   mono_print("SPACE COMBAT REDUCED.\n");
   return (int)(1);
 }
@@ -676,7 +724,7 @@ undefined4 space_initialization_failed_program(void)
   undefined4 uVar1;
   void *pvVar3;
   
-  DAT_00210d54 = 0;
+  g_flight_flag_d = 0;
   bridge_6231d(1);
   audio_75682();
   util_28274();
@@ -710,16 +758,16 @@ undefined4 space_initialization_failed_program(void)
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x277);
     sttng_fatal_error(0,"Couldn\'t create a table of sound pointers",config_error_exit_code());
   }
-  *(undefined4 *)(DAT_001896a4[0x29] + 4) = DAT_00210924;
-  *(undefined4 *)(DAT_001896a4[0x29] + 8) = DAT_00210930;
-  *(undefined4 *)(DAT_001896a4[0x29] + 0xc) = DAT_0021092c;
+  *(undefined4 *)(DAT_001896a4[0x29] + 4) = g_space_env_a;
+  *(undefined4 *)(DAT_001896a4[0x29] + 8) = g_space_env_b;
+  *(undefined4 *)(DAT_001896a4[0x29] + 0xc) = g_space_env_c;
   *(undefined4 **)DAT_001896a4[0x29] = sound_load_sample("beep1.mac",0,0);
   *(undefined4 **)(DAT_001896a4[0x29] + 0x10) = sound_load_sample("photonto.mac",0,0);
   *(undefined4 **)(DAT_001896a4[0x29] + 0x14) = sound_load_sample("klingon1.mac",0,0);
   *(undefined4 **)(DAT_001896a4[0x29] + 0x18) = sound_load_sample("computer.mac",0,0);
-  DAT_00210df4 = DAT_00210df4 | 4;
-  DAT_00210e08 = 0;
-  DAT_00210e18 = 3;
+  g_space_flags = g_space_flags | 4;
+  g_space_init_flag_a = 0;
+  g_space_init_mode = 3;
   if (!spcutil_initialize_combat_panels()) {
     mono_print("%s\n","LoadScreens failed");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x28d);
@@ -727,13 +775,13 @@ undefined4 space_initialization_failed_program(void)
   }
   units_control_audio("ENTERPRI.RAC",0,8,1,shiploop_get_dat_102ac4());
   geoload_combat_world_found();
-  if (((DAT_00167f8c != -1) && (DAT_00167f8c != 0x50))) {
+  if (((g_viewscr_trigger_arg != -1) && (g_viewscr_trigger_arg != 0x50))) {
     g_ai_active = 1;
-    geoload_load_combat_screen(DAT_00167f8c);
+    geoload_load_combat_screen(g_viewscr_trigger_arg);
   }
   else {
     g_ai_active = 0;
-    if (DAT_00167f8c != 0x50) {
+    if (g_viewscr_trigger_arg != 0x50) {
       geoload_load_combat_screen(8);
     }
     else {
@@ -749,11 +797,11 @@ undefined4 space_initialization_failed_program(void)
   cpputils_14840(0,0,0x27f,0x1df);
   weapons_shield_gauges_update(1);
   weapons_torpedo_gauges_update(1);
-  DAT_00210df4 = DAT_00210df4 | 4;
+  g_space_flags = g_space_flags | 4;
   *DAT_001896a4 = 0;
   help_97f53();
   uVar1 = help_9a387();
-  DAT_00210d58 = 0;
+  g_space_init_flag_b = 0;
   return (int)(1);
 }
 #undef DAT_001896a4
@@ -772,7 +820,7 @@ void space_81ab1(undefined4 param_1)
   local_14 = 0x8080808;
   runtime_b1123(&local_14,4,1,param_1);
   runtime_b1123(&g_ai_active,4,1,param_1);
-  runtime_b1123(&DAT_00167f8c,4,1,param_1);
+  runtime_b1123(&g_viewscr_trigger_arg,4,1,param_1);
   if (DAT_001896a8 != 0) {
     local_14 = 0xa0a0a0a;
     runtime_b1123(&local_14,4,1,param_1);
@@ -833,13 +881,13 @@ void space_81ab1(undefined4 param_1)
   }
   local_14 = 0xb0b0b0b;
   runtime_b1123(&local_14,4,1,param_1);
-  runtime_b1123(&DAT_00210d60,1,1,param_1);
-  runtime_b1123(&DAT_00210e94,4,1,param_1);
-  runtime_b1123(&DAT_00210d61,1,1,param_1);
+  runtime_b1123(&g_space_anim_a,1,1,param_1);
+  runtime_b1123(&g_space_saved_block,4,1,param_1);
+  runtime_b1123(&g_space_anim_b,1,1,param_1);
   runtime_b1123(DAT_001896a0 + 0xac,1,1,param_1);
   runtime_b1123(DAT_001896a4 + 0x75,1,1,param_1);
   runtime_b1123(DAT_001896a4 + 0x74,1,1,param_1);
-  runtime_b1123(&DAT_00210d5c,4,1,param_1);
+  runtime_b1123(&g_space_fx_mode,4,1,param_1);
   local_14 = 0xb0b0b0b0;
   runtime_b1123(&local_14,4,1,param_1);
   local_14 = 0x80808080;
@@ -882,7 +930,7 @@ void space_bad_file_load(undefined4 param_1)
     sttng_fatal_error(0,"Bad file load.  Try deleting all saved games.\n",config_error_exit_code());
   }
   runtime_b0dcd(&g_ai_active,4,1,param_1);
-  runtime_b0dcd(&DAT_00167f8c,4,1,param_1);
+  runtime_b0dcd(&g_viewscr_trigger_arg,4,1,param_1);
   runtime_b0dcd(&local_24,4,1,param_1);
   if (local_24 == 0xa0a0a0a) {
     if (DAT_001896a8 == 0) {
@@ -954,14 +1002,14 @@ void space_bad_file_load(undefined4 param_1)
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x3c9);
     sttng_fatal_error(0,"Bad file load.  Try deleting all saved games.\n",config_error_exit_code());
   }
-  runtime_b0dcd(&DAT_00210d60,1,1,param_1);
-  runtime_b0dcd(&DAT_00210e94,4,1,param_1);
-  runtime_b0dcd(&DAT_00210d61,1,1,param_1);
+  runtime_b0dcd(&g_space_anim_a,1,1,param_1);
+  runtime_b0dcd(&g_space_saved_block,4,1,param_1);
+  runtime_b0dcd(&g_space_anim_b,1,1,param_1);
   runtime_b0dcd(local_14,1,1,param_1);
   runtime_b0dcd(local_14,1,1,param_1);
   runtime_b0dcd(DAT_001896a4 + 0x1d,1,1,param_1);
-  runtime_b0dcd(&DAT_00210d5c,4,1,param_1);
-  fx_7a025(DAT_00210d5c);
+  runtime_b0dcd(&g_space_fx_mode,4,1,param_1);
+  fx_7a025(g_space_fx_mode);
   runtime_b0dcd(&local_24,4,1,param_1);
   if (local_24 != -0x4f4f4f50) {
     mono_print("%s\n","Bad file load.  Try deleting all saved games.\n");

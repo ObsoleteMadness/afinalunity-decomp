@@ -27,10 +27,10 @@
 #include "draft_compat.h"
 #include "newwins.h"
 #include "resmgr.h"
-extern char *g_voice_fe090081;  /**< DOS 0x15a42c */
-extern char *g_voice_fe090082;  /**< DOS 0x15a430 */
-extern char *g_voice_fe0900aa;  /**< DOS 0x15a434 */
-extern char *g_voice_fe090098;  /**< DOS 0x15a438 */
+extern char *g_voice_computer_damaged;  /**< DOS 0x15a42c */
+extern char *g_voice_computer_offline;  /**< DOS 0x15a430 */
+extern char *g_voice_computer_impaired;  /**< DOS 0x15a434 */
+extern char *g_voice_computer_ready;  /**< DOS 0x15a438 */
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
 extern undefined4 g_screen_width;  /**< DOS 0x105340 */
@@ -87,16 +87,16 @@ extern undefined2 g_course_body;  /**< DOS 0x21034c */
 extern undefined4 g_course_pending;  /**< DOS 0x210350 */
 
 /** Menu button record A (flags at +0x14/+0x15) toggled by the computer screen. [inf] (DOS 0x2107e8) */
-extern undefined4 g_computer_button_a;  /**< DOS 0x2107e8 */
+extern undefined4 g_computer_text_up_button;  /**< DOS 0x2107e8 */
 
 /** Menu button record B. [inf] (DOS 0x2107ec) */
-extern undefined4 g_computer_button_b;  /**< DOS 0x2107ec */
+extern undefined4 g_computer_text_down_button;  /**< DOS 0x2107ec */
 
 /** Menu button record C (set in computer_create_buttons/56172). [inf] (DOS 0x2107e0) */
-extern undefined4 g_computer_button_c;  /**< DOS 0x2107e0 */
+extern undefined4 g_computer_list_up_button;  /**< DOS 0x2107e0 */
 
 /** Menu button record D. [inf] (DOS 0x2107e4) */
-extern undefined4 g_computer_button_d;  /**< DOS 0x2107e4 */
+extern undefined4 g_computer_list_down_button;  /**< DOS 0x2107e4 */
 
 /** Rectangle record passed to screen_set_clip in computer_draw_list. [inf] (DOS 0x15a1e8) */
 extern undefined1 g_computer_rect_table;  /**< DOS 0x15a1e8 */
@@ -339,17 +339,17 @@ void computer_play_greeting(Computer *self)
   if (*(signed char *)&self->greeted == (signed char)0) {
     self->greeted = 1;
     if (self->damage_percent != 0) {
-      voice_play(g_voice_fe090081,1);
+      voice_play(g_voice_computer_damaged,1);
     }
     cpputils_wait_ticks(0x3c);
     if (self->damage_percent == 100) {
-      voice_play(g_voice_fe090082,1);
+      voice_play(g_voice_computer_offline,1);
     }
     else if (self->damage_percent == 0) {
-      voice_play(g_voice_fe090098,1);
+      voice_play(g_voice_computer_ready,1);
     }
     else {
-      voice_play(g_voice_fe0900aa,1);
+      voice_play(g_voice_computer_impaired,1);
     }
     sounds_load_ambient_track("compute.rac",1,0x19740,0x3fff);
   }
@@ -480,17 +480,17 @@ undefined4 computer_on_text_up(void)
     g_computer_screen->text_scroll -= 1;
     computer_draw_entry(g_computer_screen,g_computer_screen->entry);
     if (g_computer_screen->text_scroll == 0) {
-      *(ushort *)(g_computer_button_a + 0x14) |= 0x1004;
+      *(ushort *)(g_computer_text_up_button + 0x14) |= 0x1004;
     }
     else {
-      *(byte *)(g_computer_button_a + 0x15) &= 0xef;
-      *(byte *)(g_computer_button_a + 0x14) |= 4;
+      *(byte *)(g_computer_text_up_button + 0x15) &= 0xef;
+      *(byte *)(g_computer_text_up_button + 0x14) |= 4;
     }
-    *(byte *)(g_computer_button_b + 0x15) &= 0xef;
-    *(byte *)(g_computer_button_b + 0x14) |= 4;
+    *(byte *)(g_computer_text_down_button + 0x15) &= 0xef;
+    *(byte *)(g_computer_text_down_button + 0x14) |= 4;
   }
   else {
-    *(ushort *)(g_computer_button_a + 0x14) |= 0x1004;
+    *(ushort *)(g_computer_text_up_button + 0x14) |= 0x1004;
   }
   return 0xfffffffc;
 }
@@ -504,17 +504,17 @@ undefined4 computer_on_text_down(void)
     g_computer_screen->text_scroll += 1;
     computer_draw_entry(g_computer_screen,g_computer_screen->entry);
     if (g_computer_screen->text_scroll > g_computer_screen->body_lines - g_computer_screen->text_rows) {
-      *(ushort *)(g_computer_button_b + 0x14) |= 0x1004;
+      *(ushort *)(g_computer_text_down_button + 0x14) |= 0x1004;
     }
     else {
-      *(byte *)(g_computer_button_b + 0x15) &= 0xef;
-      *(byte *)(g_computer_button_b + 0x14) |= 4;
+      *(byte *)(g_computer_text_down_button + 0x15) &= 0xef;
+      *(byte *)(g_computer_text_down_button + 0x14) |= 4;
     }
-    *(byte *)(g_computer_button_a + 0x15) &= 0xef;
-    *(byte *)(g_computer_button_a + 0x14) |= 4;
+    *(byte *)(g_computer_text_up_button + 0x15) &= 0xef;
+    *(byte *)(g_computer_text_up_button + 0x14) |= 4;
   }
   else {
-    *(ushort *)(g_computer_button_b + 0x14) |= 0x1004;
+    *(ushort *)(g_computer_text_down_button + 0x14) |= 0x1004;
   }
   return 0xfffffffc;
 }
@@ -548,10 +548,10 @@ void computer_create_buttons(undefined4 window)
     event.handler = (void *)computer_select_database_entry;
     newwins_add_item(button,&event);
   }
-  g_computer_button_c = (undefined4)new("..\\astro\\computer.cpp",0x216) NewwinsButton((void *)window,0x3d,0x19c,0x76,0x1b8,(long)g_computer_screen->bitmaps[2],(long)g_computer_screen->bitmaps[3],(long)g_computer_screen->bitmaps[12],(void *)computer_on_list_up);
-  g_computer_button_d = (undefined4)new("..\\astro\\computer.cpp",0x219) NewwinsButton((void *)window,0x3d,0x1b8,0x76,0x1d4,(long)g_computer_screen->bitmaps[4],(long)g_computer_screen->bitmaps[5],(long)g_computer_screen->bitmaps[13],(void *)computer_on_list_down);
-  g_computer_button_a = (undefined4)new("..\\astro\\computer.cpp",0x21c) NewwinsButton((void *)window,0xd9,0x19c,0x112,0x1b8,(long)g_computer_screen->bitmaps[2],(long)g_computer_screen->bitmaps[3],(long)g_computer_screen->bitmaps[12],(void *)computer_on_text_up);
-  g_computer_button_b = (undefined4)new("..\\astro\\computer.cpp",0x21f) NewwinsButton((void *)window,0xd9,0x1b8,0x112,0x1d4,(long)g_computer_screen->bitmaps[4],(long)g_computer_screen->bitmaps[5],(long)g_computer_screen->bitmaps[13],(void *)computer_on_text_down);
+  g_computer_list_up_button = (undefined4)new("..\\astro\\computer.cpp",0x216) NewwinsButton((void *)window,0x3d,0x19c,0x76,0x1b8,(long)g_computer_screen->bitmaps[2],(long)g_computer_screen->bitmaps[3],(long)g_computer_screen->bitmaps[12],(void *)computer_on_list_up);
+  g_computer_list_down_button = (undefined4)new("..\\astro\\computer.cpp",0x219) NewwinsButton((void *)window,0x3d,0x1b8,0x76,0x1d4,(long)g_computer_screen->bitmaps[4],(long)g_computer_screen->bitmaps[5],(long)g_computer_screen->bitmaps[13],(void *)computer_on_list_down);
+  g_computer_text_up_button = (undefined4)new("..\\astro\\computer.cpp",0x21c) NewwinsButton((void *)window,0xd9,0x19c,0x112,0x1b8,(long)g_computer_screen->bitmaps[2],(long)g_computer_screen->bitmaps[3],(long)g_computer_screen->bitmaps[12],(void *)computer_on_text_up);
+  g_computer_text_down_button = (undefined4)new("..\\astro\\computer.cpp",0x21f) NewwinsButton((void *)window,0xd9,0x1b8,0x112,0x1d4,(long)g_computer_screen->bitmaps[4],(long)g_computer_screen->bitmaps[5],(long)g_computer_screen->bitmaps[13],(void *)computer_on_text_down);
   button = new("..\\astro\\computer.cpp",0x223) NewwinsButton((void *)window,0x1ea,0x172,0x25a,0x190,(long)g_computer_screen->bitmaps[6],(long)g_computer_screen->bitmaps[7],0,(void *)computer_on_exit);
   button = new("..\\astro\\computer.cpp",0x224) NewwinsButton((void *)window,0x1ea,0x192,0x25a,0x1b0,(long)g_computer_screen->bitmaps[8],(long)g_computer_screen->bitmaps[9],0,(void *)computer_on_set_course);
   button = new("..\\astro\\computer.cpp",0x226) NewwinsButton((void *)window,0x1ea,0x1b2,0x25a,0x1d0,(long)g_computer_screen->bitmaps[10],(long)g_computer_screen->bitmaps[11],0,(void *)computer_on_astrogation);
@@ -800,39 +800,39 @@ void computer_draw_list(Computer *self)
     }
   }
   if (g_computer_screen->list_scroll == 0) {
-    *(ushort *)(g_computer_button_c + 0x14) |= 0x1004;
+    *(ushort *)(g_computer_list_up_button + 0x14) |= 0x1004;
   }
   else {
-    *(byte *)(g_computer_button_c + 0x15) &= 0xef;
-    *(byte *)(g_computer_button_c + 0x14) |= 4;
+    *(byte *)(g_computer_list_up_button + 0x15) &= 0xef;
+    *(byte *)(g_computer_list_up_button + 0x14) |= 4;
   }
   if (g_computer_screen->list_scroll < g_computer_screen->list_scroll_max) {
-    *(byte *)(g_computer_button_d + 0x15) &= 0xef;
-    *(byte *)(g_computer_button_d + 0x14) |= 4;
+    *(byte *)(g_computer_list_down_button + 0x15) &= 0xef;
+    *(byte *)(g_computer_list_down_button + 0x14) |= 4;
   }
   else {
-    *(ushort *)(g_computer_button_d + 0x14) |= 0x1004;
+    *(ushort *)(g_computer_list_down_button + 0x14) |= 0x1004;
   }
   if (self->selected_row != -1) {
     computer_highlight_row((int)self,self->selected_row,1);
     if (g_computer_screen->text_scroll == 0) {
-      *(ushort *)(g_computer_button_a + 0x14) |= 0x1004;
+      *(ushort *)(g_computer_text_up_button + 0x14) |= 0x1004;
     }
     else {
-      *(byte *)(g_computer_button_a + 0x15) &= 0xef;
-      *(byte *)(g_computer_button_a + 0x14) |= 4;
+      *(byte *)(g_computer_text_up_button + 0x15) &= 0xef;
+      *(byte *)(g_computer_text_up_button + 0x14) |= 4;
     }
     if (g_computer_screen->text_scroll <= g_computer_screen->body_lines - g_computer_screen->text_rows) {
-      *(byte *)(g_computer_button_b + 0x15) &= 0xef;
-      *(byte *)(g_computer_button_b + 0x14) |= 4;
+      *(byte *)(g_computer_text_down_button + 0x15) &= 0xef;
+      *(byte *)(g_computer_text_down_button + 0x14) |= 4;
     }
     else {
-      *(ushort *)(g_computer_button_b + 0x14) |= 0x1004;
+      *(ushort *)(g_computer_text_down_button + 0x14) |= 0x1004;
     }
   }
   else {
-    *(ushort *)(g_computer_button_a + 0x14) |= 0x1004;
-    *(ushort *)(g_computer_button_b + 0x14) |= 0x1004;
+    *(ushort *)(g_computer_text_up_button + 0x14) |= 0x1004;
+    *(ushort *)(g_computer_text_down_button + 0x14) |= 0x1004;
   }
   screen_mark_dirty(0xf,0x37,0xa7,0x18e);
 }

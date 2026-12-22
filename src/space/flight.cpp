@@ -24,10 +24,10 @@ extern undefined1 g_main_window;  /**< DOS 0x18aa44 */
 extern undefined4 g_palette_upper_half;  /**< DOS 0x20f868 */
 
 /** Flag latched by flight_combined_reactor_output (also tested there). Note: this function mixes movie, palette and window code that has little to do with reactor output. [inf] (DOS 0x20fb74) */
-extern undefined4 g_flight_latch_a;  /**< DOS 0x20fb74 */
+extern undefined4 g_flight_cheat_menu_active;  /**< DOS 0x20fb74 */
 
 /** Flag cleared by flight_combined_reactor_output. [inf] (DOS 0x20fb78) */
-extern undefined4 g_flight_latch_b;  /**< DOS 0x20fb78 */
+extern undefined4 g_flight_cheat_menu_deadline;  /**< DOS 0x20fb78 */
 
 /** Dword whose top byte bounds the random movie pick (+0x15) in flight_combined_reactor_output. [inf] (DOS 0x159eb9) */
 extern undefined4 g_movie_pick_range;  /**< DOS 0x159eb9 */
@@ -375,7 +375,7 @@ void flight_combined_reactor_output(int ship)
   }
   warpDist = nacelle1 * 30 + nacelle2 * 30 + drivePct * 100 + reactorPct * 300;
   if (failed) {
-    if (g_flight_latch_a == 0) {
+    if (g_flight_cheat_menu_active == 0) {
       if (isEnterprise) {
         audio_cue_schedule(0x81, 0x123, 0);
         audio_cue_schedule(0x82, 0x246, 1);
@@ -389,8 +389,8 @@ void flight_combined_reactor_output(int ship)
       }
     }
     else {
-      g_flight_latch_a = 0;
-      g_flight_latch_b = 0;
+      g_flight_cheat_menu_active = 0;
+      g_flight_cheat_menu_deadline = 0;
     }
     return;
   }

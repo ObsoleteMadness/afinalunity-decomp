@@ -28,10 +28,10 @@ extern undefined4 g_sound_volume;  /**< DOS 0x102ac4 */
 extern undefined4 g_player_ship;  /**< DOS 0x1896a8 */
 
 /** Space animation selector, 0 = none (passed to anim_set_weapons). [inf] (DOS 0x210d60) */
-extern undefined1 g_space_anim_a;  /**< DOS 0x210d60 */
+extern undefined1 g_weapons_armed;  /**< DOS 0x210d60 */
 
 /** Space effect mode passed to fx_set_alert_level; 4 = none. [inf] (DOS 0x210d5c) */
-extern undefined4 g_space_fx_mode;  /**< DOS 0x210d5c */
+extern undefined4 g_alert_level;  /**< DOS 0x210d5c */
 
 /** Block read/written with the save game by space_save_block/bad_file_load (4 bytes). [inf] (DOS 0x210e94) */
 extern undefined4 g_space_saved_block;  /**< DOS 0x210e94 */
@@ -40,7 +40,7 @@ extern undefined4 g_space_saved_block;  /**< DOS 0x210e94 */
 extern undefined4 g_frame_seconds;  /**< DOS 0x210e00 */
 
 /** Non-zero when the space HUD state is active (spcutil_combat_loop/82ca1). [inf] (DOS 0x210e90) */
-extern undefined4 g_space_flag_e90;  /**< DOS 0x210e90 */
+extern undefined4 g_torpedo_count;  /**< DOS 0x210e90 */
 
 /** Weapons state block (0x2260 bytes, allocated once). [dec] (DOS 0x210e98) */
 extern undefined4 g_torpedoes;  /**< DOS 0x210e98 */
@@ -668,10 +668,10 @@ void weapons_fire_torpedo(FiringShip *ship, char target_lock, int spread)
               target_lock = 0;
             }
             for (shot = 0; shot < shots; shot++) {
-              if ((int)g_space_flag_e90 > 0x62) {
+              if ((int)g_torpedo_count > 0x62) {
                 break;
               }
-              g_space_flag_e90 += 1;
+              g_torpedo_count += 1;
               for (slot = 0; slot < 100; slot++) {
                 if ((*(TorpedoFlight **)&g_torpedoes)[slot].active == (char)0) {
                   break;
@@ -720,7 +720,7 @@ void weapons_fire_torpedo(FiringShip *ship, char target_lock, int spread)
               torpedo->frame_count = *(undefined4 *)(*torpedo->animation + 0xc);
               torpedo->frame_index = (int)util_random_below(torpedo->frame_count - 1) > 0 ? (int)util_random_below(torpedo->frame_count - 1) : 0;
               if (player_firing) {
-                torpedo->lock_on = g_space_anim_a;
+                torpedo->lock_on = g_weapons_armed;
               }
               else {
                 torpedo->lock_on = 1;
@@ -848,13 +848,13 @@ void weapons_torpedoes_update(void)
               }
               damage_apply_torpedo_hit(*(undefined4 *)(torpedo->target_ship + 0x564), side, 1);
               torpedo->active = 0;
-              g_space_flag_e90--;
+              g_torpedo_count--;
               continue;
             }
           }
           if ((int)g_game_clock > (int)torpedo->expiry_tick || *(int *)(torpedo->target_ship + 0x24) != 0) {
             torpedo->active = 0;
-            g_space_flag_e90--;
+            g_torpedo_count--;
             if (*(int *)(torpedo->firing_ship + 0x1c) == 2) {
               sound_cue_play(0x1f,0);
             }
@@ -910,8 +910,8 @@ void weapons_torpedoes_update(void)
                   }
                 }
                 if ((float)range > *(float *)(torpedo->target_ship + 0x2c) * *(float *)&g_weapons_range_scale) {
-                  if (g_space_anim_a && ((turn_yaw > 0x564 && turn_yaw < 0x3b4c) || (turn_pitch > 0x564 && turn_pitch < 0x3b4c))) {
-                    if (g_space_anim_a) {
+                  if (g_weapons_armed && ((turn_yaw > 0x564 && turn_yaw < 0x3b4c) || (turn_pitch > 0x564 && turn_pitch < 0x3b4c))) {
+                    if (g_weapons_armed) {
                       found = (int)weapons_torpedo_find_target((char *)torpedo);
                       if (found != 0) {
                         torpedo->target_ship = found;
@@ -927,7 +927,7 @@ void weapons_torpedoes_update(void)
               }
             }
           }
-          if (seen >= g_space_flag_e90) {
+          if (seen >= g_torpedo_count) {
             slot = 100;
           }
         }
@@ -1105,11 +1105,11 @@ void weapons_torpedoes_cancel_for(int ship)
     if (torpedo->firing_ship == ship)
       torpedo->active = 0;
   }
-  g_space_flag_e90 = 0;
+  g_torpedo_count = 0;
   for (i = 0; i < 100; i++) {
     torpedo = &((TorpedoFlight *)g_torpedoes)[i];
     if (torpedo->active != (char)0)
-      g_space_flag_e90++;
+      g_torpedo_count++;
   }
 }
 
@@ -1187,15 +1187,15 @@ void weapons_fire_phasers(int ship)
     if (*(int *)(ship + 0x15) >> 0x18 == 6) {
       scanner_add_message(*(undefined4 *)(ship + 0x1c),"Engaging auto-defenses.");
     }
-    if (*(char *)((*(undefined4 *)&g_space_env) + 0x75) != '\0' && (g_space_fx_mode != 4 || (int)g_space_anim_a == 0)) {
-      g_space_anim_a = 1;
-      anim_set_weapons(g_space_anim_a);
+    if (*(char *)((*(undefined4 *)&g_space_env) + 0x75) != '\0' && (g_alert_level != 4 || (int)g_weapons_armed == 0)) {
+      g_weapons_armed = 1;
+      anim_set_weapons(g_weapons_armed);
       anim_sliders_full();
       panel = *(int *)(*(int *)((*(undefined4 *)&g_space_env) + 0x28) + 0xe3c);
       *(int *)(panel + 4) = 100;
       panel = *(int *)(*(int *)((*(undefined4 *)&g_space_env) + 0x28) + 0xe90);
       *(int *)(panel + 4) = 100;
-      if (g_space_fx_mode != 4) {
+      if (g_alert_level != 4) {
         fx_set_alert_level_quiet(4);
       }
     }

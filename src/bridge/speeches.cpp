@@ -94,9 +94,9 @@ extern int g_transporter_dst_count;
 /** Head of the 'beam to' name list. [inf] (DOS 0x210aa8) */
 extern TransporterListNode *g_transporter_dst_list;  /**< DOS 0x210aa8 */
 /** Transporter flag set by the trigger 0x7004. [inf] (DOS 0x210ab8) */
-extern int g_transporter_flag_7004;  /**< DOS 0x210ab8 */
+extern int g_transporter_medkit_taken;  /**< DOS 0x210ab8 */
 /** Transporter flag set by the trigger 0x7000. [inf] (DOS 0x210abc) */
-extern int g_transporter_flag_7000;  /**< DOS 0x210abc */
+extern int g_transporter_medtricorder_taken;  /**< DOS 0x210abc */
 
 int speeches_announce_hail(void);
 void speeches_say_line(undefined4 speaker, char unused1, short unused2, undefined4 text);
@@ -306,9 +306,9 @@ void speeches_item_take(int index, int silent)
   item = node->data;
   if (silent == 0) {
     if (item->id == 0x7004) {
-      g_transporter_flag_7004 = 1;
+      g_transporter_medkit_taken = 1;
     } else if (item->id == 0x7000) {
-      g_transporter_flag_7000 = 1;
+      g_transporter_medtricorder_taken = 1;
     }
   }
   moved_node = (TransporterListNode *)lists_copy_node((Menu *)lists_find_node(g_transporter_src_list, (Object *)item));
@@ -368,9 +368,9 @@ void speeches_item_return(int index, int silent)
   item = node->data;
   if (silent == 0) {
     if (item->id == 0x7004) {
-      g_transporter_flag_7004 = 1;
+      g_transporter_medkit_taken = 1;
     } else if (item->id == 0x7000) {
-      g_transporter_flag_7000 = 1;
+      g_transporter_medtricorder_taken = 1;
     }
   }
   if (node->sprite != 0) {

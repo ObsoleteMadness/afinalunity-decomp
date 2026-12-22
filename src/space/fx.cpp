@@ -39,16 +39,16 @@ extern undefined1 g_space_redraw;  /**< DOS 0x210e04 */
 extern undefined4 g_reactor_warning_active;  /**< DOS 0x210df8 */
 
 /** Space effect mode passed to fx_set_alert_level; 4 = none. [inf] (DOS 0x210d5c) */
-extern undefined4 g_space_fx_mode;  /**< DOS 0x210d5c */
+extern undefined4 g_alert_level;  /**< DOS 0x210d5c */
 
 /** Space animation byte (passed to anim_set_shields, saved with the combat state). [inf] (DOS 0x210d61) */
-extern undefined1 g_space_anim_b;  /**< DOS 0x210d61 */
+extern undefined1 g_shields_raised;  /**< DOS 0x210d61 */
 
 /** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
 extern undefined4 g_space_init_mode;  /**< DOS 0x210e18 */
 
 /** Cleared during space initialisation. [inf] (DOS 0x210d58) */
-extern undefined1 g_space_init_flag_b;  /**< DOS 0x210d58 */
+extern undefined1 g_shields_raised_full;  /**< DOS 0x210d58 */
 
 /** Table of loaded effect resources (freed by fx_set_alert_level/7a2cc/7a497). [inf] (DOS 0x210d64) */
 extern undefined1 g_fx_texture_table;  /**< DOS 0x210d64 */
@@ -72,22 +72,22 @@ extern undefined1 g_fx_scale_divisor;  /**< DOS 0xf9af7 */
 extern undefined1 g_fx_threshold;  /**< DOS 0xf9aff */
 
 /** Float upper bound of effect band 1 (fx_update_self_destruct). [inf] (DOS 0xf9b1d) */
-extern undefined1 g_fx_band1_hi;  /**< DOS 0xf9b1d */
+extern undefined1 g_destruct_band1_max_seconds;  /**< DOS 0xf9b1d */
 
 /** Float lower bound of effect band 1. [inf] (DOS 0xf9b21) */
-extern undefined1 g_fx_band1_lo;  /**< DOS 0xf9b21 */
+extern undefined1 g_destruct_band1_min_seconds;  /**< DOS 0xf9b21 */
 
 /** Float upper bound of effect band 2. [inf] (DOS 0xf9b25) */
-extern undefined1 g_fx_band2_hi;  /**< DOS 0xf9b25 */
+extern undefined1 g_destruct_band2_max_seconds;  /**< DOS 0xf9b25 */
 
 /** Float lower bound of effect band 2. [inf] (DOS 0xf9b29) */
-extern undefined1 g_fx_band2_lo;  /**< DOS 0xf9b29 */
+extern undefined1 g_destruct_band2_min_seconds;  /**< DOS 0xf9b29 */
 
 /** Float upper bound of effect band 3. [inf] (DOS 0xf9b2d) */
-extern undefined1 g_fx_band3_hi;  /**< DOS 0xf9b2d */
+extern undefined1 g_destruct_band3_max_seconds;  /**< DOS 0xf9b2d */
 
 /** Float lower bound of effect band 3. [inf] (DOS 0xf9b31) */
-extern undefined1 g_fx_band3_lo;  /**< DOS 0xf9b31 */
+extern undefined1 g_destruct_band3_min_seconds;  /**< DOS 0xf9b31 */
 int model_release(...);
 void fx_free_alert_levels(void);
 void fx_free_ship_explosions(void);
@@ -257,7 +257,7 @@ void fx_set_alert_level(int param_1)
   
   if (param_1 >= 0 && param_1 <= 4) {
     if (g_player_ship != 0) {
-      if (param_1 != g_space_fx_mode) {
+      if (param_1 != g_alert_level) {
       if (*(int *)(&g_fx_texture_table + param_1 * 4) != 0) {
         local_1c = *(int *)(&g_fx_texture_table + param_1 * 4);
       }
@@ -296,7 +296,7 @@ void fx_set_alert_level(int param_1)
         break;
       }
       if ((param_1 < 4)) {
-        g_space_anim_b = 0;
+        g_shields_raised = 0;
         if ((*(*(int **)&g_space_env) == 0)) {
           iVar1 = *(int *)((*(int **)&g_space_env)[0x12] + 0xa4c);
           *(undefined1 *)(iVar1 + 1) = 0;
@@ -317,7 +317,7 @@ void fx_set_alert_level(int param_1)
         color_box_draw(puVar2);
       }
     }
-    g_space_fx_mode = param_1;
+    g_alert_level = param_1;
     }
   }
   return;
@@ -355,7 +355,7 @@ void fx_set_alert_level_quiet(int param_1)
       *(undefined4 *)(local_18 + 0x98) = *(undefined4 *)(local_30 * 4 + local_1c);
       *(undefined4 *)(local_18 + 0x90) = *(undefined4 *)(local_30 * 4 + local_1c);
     }
-    if ((param_1 == 4) && (!(g_space_anim_b))) {
+    if ((param_1 == 4) && (!(g_shields_raised))) {
       fx_raise_shields_full();
     }
     if (*(*(int **)&g_space_env) == 0) {
@@ -369,7 +369,7 @@ void fx_set_alert_level_quiet(int param_1)
         color_box_draw(puVar1);
       }
     }
-    g_space_fx_mode = param_1;
+    g_alert_level = param_1;
   }
   return;
 }
@@ -411,7 +411,7 @@ void fx_raise_shields_full(void)
     unit = *(int *)(ship + 0x20) + idx * 0x9c;
     if (*(int *)(unit + 0x20) == 7) {
       if (*(int *)(unit + 0x60) == 0) {
-        if ((byte)g_space_init_flag_b == 0) {
+        if ((byte)g_shields_raised_full == 0) {
           *(undefined4 *)(unit + 0x30) = *(undefined4 *)(unit + 0x38);
         }
         *(undefined4 *)(unit + 0x34) = *(undefined4 *)(unit + 0x38);
@@ -423,12 +423,12 @@ void fx_raise_shields_full(void)
       }
     }
   }
-  if (!g_space_anim_b && (g_ui_mode == 7 || g_ui_mode == 9)) {
+  if (!g_shields_raised && (g_ui_mode == 7 || g_ui_mode == 9)) {
     audio_cue_schedule(0x18, 0x1b4, 0);
     audio_cue_schedule(0x60, 0x2d7, 0);
   }
-  g_space_anim_b = 1;
-  g_space_init_flag_b = 1;
+  g_shields_raised = 1;
+  g_shields_raised_full = 1;
 }
 
 /** @brief Starts an animated billboard explosion on a ship and triggers a random explosion sound.
@@ -1305,13 +1305,13 @@ void fx_update_self_destruct(void)
     g_countdown_deadline = 0;
     crt_sprintf(digits, "%08d", 0);
   }
-  if (secs < (*(float *)&g_fx_band1_hi) && secs > (*(float *)&g_fx_band1_lo)) {
+  if (secs < (*(float *)&g_destruct_band1_max_seconds) && secs > (*(float *)&g_destruct_band1_min_seconds)) {
     audio_cue_schedule(0x58, 0x123, 0);
   }
-  if (secs < (*(float *)&g_fx_band2_hi) && secs > (*(float *)&g_fx_band2_lo)) {
+  if (secs < (*(float *)&g_destruct_band2_max_seconds) && secs > (*(float *)&g_destruct_band2_min_seconds)) {
     sound_cue_play(0x57, 0);
   }
-  if (secs < (*(float *)&g_fx_band3_hi) && secs > (*(float *)&g_fx_band3_lo)) {
+  if (secs < (*(float *)&g_destruct_band3_max_seconds) && secs > (*(float *)&g_destruct_band3_min_seconds)) {
     sound_cue_play(0x59, 0);
   }
   if (g_space_init_mode == 3 && g_ui_mode == 7) {

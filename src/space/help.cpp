@@ -84,7 +84,7 @@ extern undefined4 g_view_bottom;  /**< DOS 0x168398 */
 /** Byte flag set when the menu needs redrawing. [inf] (DOS 0x210d95) */
 extern undefined1 g_tactic_unlocked;  /**< DOS 0x210d95 */
 
-/** Cheat enable flag, copied from g_flight_latch_a state. [inf] (DOS 0x20fb70) */
+/** Cheat enable flag, copied from g_flight_cheat_menu_active state. [inf] (DOS 0x20fb70) */
 extern undefined4 g_cheat_enabled;  /**< DOS 0x20fb70 */
 
 /** Index of the cheat word being matched (-1 = none). [inf] (DOS 0x10332c) */
@@ -100,16 +100,16 @@ extern undefined4 g_geoload_flag_block;  /**< DOS 0x2113fd */
 extern undefined1 g_scanner_line_prev;  /**< DOS 0x20f9c7 */
 
 /** Constant 0x3abf stored by spcutil_setup_screen. [inf] (DOS 0x1683a4) */
-extern undefined4 g_space_init_const;  /**< DOS 0x1683a4 */
+extern undefined4 g_viewport_pixel_offset;  /**< DOS 0x1683a4 */
 
 /** Loaded WARNINGC sample played by the help/flight preview. [dec] (DOS 0x211498) */
 extern undefined4 g_warning_sample;  /**< DOS 0x211498 */
 
 /** Copy of g_sound_button made by f1_help_screen. [inf] (DOS 0x21149c) */
-extern undefined4 g_help_env_c;  /**< DOS 0x21149c */
+extern undefined4 g_help_saved_button_sound;  /**< DOS 0x21149c */
 
 /** Copy of g_sound_click made by f1_help_screen. [inf] (DOS 0x2114a0) */
-extern undefined4 g_help_env_a;  /**< DOS 0x2114a0 */
+extern undefined4 g_help_saved_click_sound;  /**< DOS 0x2114a0 */
 
 /** Working copy of the key binding slots (16 dwords). [inf] (DOS 0x211404) */
 extern undefined4 g_help_bindings;  /**< DOS 0x211404 */
@@ -145,7 +145,7 @@ extern undefined4 g_help_saved_render_flags;  /**< DOS 0x21148c */
 extern undefined4 g_help_saved_menu_enabled;  /**< DOS 0x211484 */
 
 /** Flag cleared by the help screens. [inf] (DOS 0x168388) */
-extern undefined4 g_help_flag_388;  /**< DOS 0x168388 */
+extern undefined4 g_help_detail_level;  /**< DOS 0x168388 */
 
 /** Game-clock deadline used by help_option_switches. [inf] (DOS 0x2113e4) */
 extern undefined4 g_help_deadline;  /**< DOS 0x2113e4 */
@@ -228,8 +228,8 @@ void f1_help_screen(void)
     g_cheat_enabled = 0;
     memcpy(local_314,&g_palette,0x300);
     g_warning_sample = (undefined4)((Menu *)sound_load_sample("WARNINGC.MAC",0,0));
-    g_help_env_c = g_sound_button;
-    g_help_env_a = g_sound_click;
+    g_help_saved_button_sound = g_sound_button;
+    g_help_saved_click_sound = g_sound_click;
     screen_set_text_colors(0xad,0xa9);
     help_draw_screen();
     memset(&g_scanner_line_prev,0,0x21);
@@ -315,7 +315,7 @@ void help_draw_screen(void)
   g_view_bottom = 0x10d;
   g_view_width = 0x94;
   g_view_height = 0x8d;
-  g_space_init_const = *(int *)&g_view_top * 0x280 + *(int *)&g_view_left;
+  g_viewport_pixel_offset = *(int *)&g_view_top * 0x280 + *(int *)&g_view_left;
   help_setup_viewport();
   camera_set_scale(g_space_init_flag_a);
   viewport_set(0,0,1.0f,1.0f,0.5f,0.5f,0xaab);  /* scale 1.0, center 0.5 as floats */
@@ -448,19 +448,19 @@ void help_run_flight_preview(void)
   g_help_saved_menu_enabled = (uint)g_space_menu_enabled;
   switch (g_help_ship_value) {
   case 0:
-    g_help_flag_388 = 0;
+    g_help_detail_level = 0;
     screen_draw_string(0x1b6, 300, (Menu *)"High");
     break;
   case 0x3000:
-    g_help_flag_388 = 1;
+    g_help_detail_level = 1;
     screen_draw_string(0x1b6, 300, (Menu *)"Medium");
     break;
   case 0x3800:
-    g_help_flag_388 = 2;
+    g_help_detail_level = 2;
     screen_draw_string(0x1b6, 300, (Menu *)"Low");
     break;
   default:
-    g_help_flag_388 = 0;
+    g_help_detail_level = 0;
     screen_draw_string(0x1b6, 300, (Menu *)"High");
     break;
   }
@@ -783,7 +783,7 @@ void help_restore_combat_view(void)
     g_view_bottom = 0xf3;
     g_view_width = 0x140;
     g_view_height = 0xdc;
-    g_space_init_const = 0x3abf;
+    g_viewport_pixel_offset = 0x3abf;
     help_setup_viewport();
     camera_set_scale(g_space_init_flag_a);
     viewport_set(0,0,1.0f,1.0f,0.5f,0.5f,0xaab);
@@ -795,7 +795,7 @@ void help_restore_combat_view(void)
     g_view_bottom = 0x128;
     g_view_width = 0x281;
     g_view_height = 0x116;
-    g_space_init_const = 0x2f80;
+    g_viewport_pixel_offset = 0x2f80;
     help_setup_viewport();
     camera_set_scale(g_space_init_flag_a);
     viewport_set(0,0,1.0f,1.0f,0.5f,0.5f,0xaab);
@@ -948,13 +948,13 @@ void help_option_switches(int mouse)
       help_play_sound(1);
       render_flags = (int *)(*(int *)(*(int *)(((HelpCombatShips *)g_combat_state)->ships[g_help_ship_index] + 0xc4) + 0x18) + 4);
       g_help_deadline = g_game_clock + 0x48;
-      g_help_flag_388++;
-      if ((int)g_help_flag_388 > 2) {
-        g_help_flag_388 = 0;
+      g_help_detail_level++;
+      if ((int)g_help_detail_level > 2) {
+        g_help_detail_level = 0;
       }
       cpputils_fill_rect(0x19b,0x12a,0x219,0x136,0xa9);
       screen_set_text_colors(0xad,0xa9);
-      switch (g_help_flag_388) {
+      switch (g_help_detail_level) {
         case 0:
           screen_draw_string(0x1b6,300,(Menu *)"High");
           g_help_saved_render_flags = 0;
@@ -1007,7 +1007,7 @@ void help_draw_detail_status(void)
 {
   screen_set_text_colors(0xac,0);
   cpputils_fill_rect(0x193,0x13c,0x21d,0x152,0xa8);
-  switch (g_help_flag_388) {
+  switch (g_help_detail_level) {
   case 0:
     screen_draw_string(0x198,0x13c,(Menu *)"Gouraud Shading On");
     screen_draw_string(0x198,0x148,(Menu *)"Texture Mapping On");
@@ -1159,7 +1159,7 @@ void help_setup_viewport(void)
   g_canvas_height = g_view_height;
   *(undefined4 *)&g_screen_aspect = 0;
   g_help_view_scale_hi = 0x3ff00000;
-  g_screen_pixels = *(int *)&(*(char **)&g_frame_buffer) + g_space_init_const;
+  g_screen_pixels = *(int *)&(*(char **)&g_frame_buffer) + g_viewport_pixel_offset;
   if (zbuf_alloc() != 0) {
     help_fatal_exit();
   }

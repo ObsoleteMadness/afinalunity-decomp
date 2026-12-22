@@ -51,13 +51,13 @@ extern undefined1 g_gl_slot_table;  /**< DOS 0x161388 */
 extern undefined1 g_palette_c1;  /**< DOS 0x20f6eb */
 
 /** Cached copy of object field +0x60 used to skip redundant updates in gl_draw_power_columns. [inf] (DOS 0x164bd0) */
-extern undefined4 g_gl_cached_param_a;  /**< DOS 0x164bd0 */
+extern undefined4 g_gl_drawn_power_used;  /**< DOS 0x164bd0 */
 
 /** Cached copy of object field +0x38. [inf] (DOS 0x164bd4) */
-extern undefined4 g_gl_cached_param_b;  /**< DOS 0x164bd4 */
+extern undefined4 g_gl_drawn_power_available;  /**< DOS 0x164bd4 */
 
 /** Cached copy of object field +0x64. [inf] (DOS 0x164bd8) */
-extern undefined4 g_gl_cached_param_c;  /**< DOS 0x164bd8 */
+extern undefined4 g_gl_drawn_repair_power;  /**< DOS 0x164bd8 */
 
 /** Game-clock deadline until which the ship power update is paused. [inf] (DOS 0x210d48) */
 extern undefined4 g_power_pause_deadline;  /**< DOS 0x210d48 */
@@ -1105,7 +1105,7 @@ void gl_draw_power_columns(int param_1)
   int local_18;
   unsigned local_14;
   
-  if (g_gl_cached_param_a == *(int *)(param_1 + 0x60) && g_gl_cached_param_b == *(int *)(param_1 + 0x38) && g_gl_cached_param_c == *(int *)(param_1 + 100)) {
+  if (g_gl_drawn_power_used == *(int *)(param_1 + 0x60) && g_gl_drawn_power_available == *(int *)(param_1 + 0x38) && g_gl_drawn_repair_power == *(int *)(param_1 + 100)) {
     ;
   }
   else {
@@ -1189,9 +1189,9 @@ void gl_draw_power_columns(int param_1)
     }
     screen_mark_dirty(0x94,0xee,0xee,0x164);
     screen_restore_text_state();
-    g_gl_cached_param_a = *(int *)(param_1 + 0x60);
-    g_gl_cached_param_b = *(int *)(param_1 + 0x38);
-    g_gl_cached_param_c = *(int *)(param_1 + 100);
+    g_gl_drawn_power_used = *(int *)(param_1 + 0x60);
+    g_gl_drawn_power_available = *(int *)(param_1 + 0x38);
+    g_gl_drawn_repair_power = *(int *)(param_1 + 100);
   }
   return;
 }

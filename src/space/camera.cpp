@@ -160,22 +160,22 @@ extern undefined1 g_camera_scale_b;  /**< DOS 0xfc6f8 */
 extern undefined1 g_camera_scale_c;  /**< DOS 0xfc6fc */
 
 /** Camera state value cleared by camera_mode_roll_orbit. [inf] (DOS 0x211328) */
-extern undefined4 g_camera_state_a;  /**< DOS 0x211328 */
+extern undefined4 g_camera_roll_orbit_steps;  /**< DOS 0x211328 */
 
 /** Scaled radius of the first focus ship. [inf] (DOS 0x21132c) */
 extern undefined4 g_camera_scaled_radius_a;  /**< DOS 0x21132c */
 
 /** Camera state value cleared by camera_mode_roll_orbit. [inf] (DOS 0x211324) */
-extern undefined4 g_camera_state_b;  /**< DOS 0x211324 */
+extern undefined4 g_camera_roll_orbit_angle;  /**< DOS 0x211324 */
 
 /** Camera state value cleared by camera_mode_yaw_orbit. [inf] (DOS 0x211338) */
-extern undefined4 g_camera_state_c;  /**< DOS 0x211338 */
+extern undefined4 g_camera_yaw_orbit_steps;  /**< DOS 0x211338 */
 
 /** Scaled radius of the second focus ship. [inf] (DOS 0x211330) */
 extern undefined4 g_camera_scaled_radius_b;  /**< DOS 0x211330 */
 
 /** Camera state value cleared by camera_mode_yaw_orbit. [inf] (DOS 0x211334) */
-extern undefined4 g_camera_state_d;  /**< DOS 0x211334 */
+extern undefined4 g_camera_yaw_orbit_angle;  /**< DOS 0x211334 */
 
 /** Float blend factor in camera_frame_all_ships. [inf] (DOS 0xfc700) */
 extern undefined1 g_camera_blend_a;  /**< DOS 0xfc700 */
@@ -1072,18 +1072,18 @@ char camera_mode_roll_orbit(void)
   *(uint *)(ship + 0x158) &= 0x3fff;
   state = (int *)(*(int *)&g_camera->field_0x28 + 0x14);
   if (*state == 0) {
-    g_camera_state_a = 0;
+    g_camera_roll_orbit_steps = 0;
     *state = 1;
     *(float *)&g_camera_scaled_radius_a = (*(float *)&g_camera_zoom) * *(float *)(ship + 0x2c);
-    g_camera_state_b = 0;
+    g_camera_roll_orbit_angle = 0;
   } else {
-    g_camera_state_b += 0x100;
-    g_camera_state_a++;
-    if ((int)g_camera_state_a >= 0x3f) {
+    g_camera_roll_orbit_angle += 0x100;
+    g_camera_roll_orbit_steps++;
+    if ((int)g_camera_roll_orbit_steps >= 0x3f) {
       *state = 0;
     }
   }
-  camera_place_vertical(ship, g_camera_state_b, (*(float *)&g_camera_scaled_radius_a), '\0');
+  camera_place_vertical(ship, g_camera_roll_orbit_angle, (*(float *)&g_camera_scaled_radius_a), '\0');
   return *state == 0;
 }
 
@@ -1100,18 +1100,18 @@ char camera_mode_yaw_orbit(void)
   *(uint *)(ship + 0x158) &= 0x3fff;
   state = (int *)(*(int *)&g_camera->field_0x28 + 0x14);
   if (*state == 0) {
-    g_camera_state_c = 0;
+    g_camera_yaw_orbit_steps = 0;
     *state = 1;
     *(float *)&g_camera_scaled_radius_b = (*(float *)&g_camera_zoom) * *(float *)(ship + 0x2c);
-    g_camera_state_d = 0;
+    g_camera_yaw_orbit_angle = 0;
   } else {
-    g_camera_state_d += 0x100;
-    g_camera_state_c++;
-    if ((int)g_camera_state_c >= 0x3f) {
+    g_camera_yaw_orbit_angle += 0x100;
+    g_camera_yaw_orbit_steps++;
+    if ((int)g_camera_yaw_orbit_steps >= 0x3f) {
       *state = 0;
     }
   }
-  camera_place_horizontal(ship, g_camera_state_d, (*(float *)&g_camera_scaled_radius_b));
+  camera_place_horizontal(ship, g_camera_yaw_orbit_angle, (*(float *)&g_camera_scaled_radius_b));
   return *state == 0;
 }
 

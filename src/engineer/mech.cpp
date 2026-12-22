@@ -43,10 +43,10 @@ extern undefined1 g_space_resume_requested;  /**< DOS 0x210d54 */
 extern undefined4 g_reactor_warning_active;  /**< DOS 0x210df8 */
 
 /** Space animation selector, 0 = none (passed to anim_set_weapons). [inf] (DOS 0x210d60) */
-extern undefined1 g_space_anim_a;  /**< DOS 0x210d60 */
+extern undefined1 g_weapons_armed;  /**< DOS 0x210d60 */
 
 /** Space effect mode passed to fx_set_alert_level; 4 = none. [inf] (DOS 0x210d5c) */
-extern undefined4 g_space_fx_mode;  /**< DOS 0x210d5c */
+extern undefined4 g_alert_level;  /**< DOS 0x210d5c */
 
 /** Space combat state flags (bit 0 and bit 1 tested in space_run_combat). [inf] (DOS 0x210df4) */
 extern undefined1 g_space_flags;  /**< DOS 0x210df4 */
@@ -67,25 +67,25 @@ extern undefined1 g_tactic_unlocked;  /**< DOS 0x210d95 */
 extern undefined4 g_last_difficulty_mech;  /**< DOS 0x161360 */
 
 /** Static panel definition table stored at engineering env +0xc8. [dec] (DOS 0x162144) */
-extern undefined1 g_engineering_panel_c8;  /**< DOS 0x162144 */
+extern undefined1 g_engineering_mode_switches;  /**< DOS 0x162144 */
 
 /** Static panel definition table stored at engineering env +0xc4. [dec] (DOS 0x162084) */
-extern undefined1 g_engineering_panel_c4;  /**< DOS 0x162084 */
+extern undefined1 g_engineering_image_buttons;  /**< DOS 0x162084 */
 
 /** Static panel definition table stored at engineering env +0xbc. [dec] (DOS 0x1621ac) */
-extern undefined1 g_engineering_panel_bc;  /**< DOS 0x1621ac */
+extern undefined1 g_engineering_rect_controls;  /**< DOS 0x1621ac */
 
 /** Static panel definition table stored at engineering env +0xc0. [dec] (DOS 0x161364) */
 extern undefined1 g_unit_gauges;  /**< DOS 0x161364 */
 
 /** Static panel definition table stored at engineering env +0xb8. [dec] (DOS 0x1628f4) */
-extern undefined1 g_engineering_panel_b8;  /**< DOS 0x1628f4 */
+extern undefined1 g_engineering_hotspots;  /**< DOS 0x1628f4 */
 
 /** Static panel definition table stored at engineering env +0xb4. [dec] (DOS 0x1627b4) */
-extern undefined1 g_engineering_panel_b4;  /**< DOS 0x1627b4 */
+extern undefined1 g_engineering_panel_buttons;  /**< DOS 0x1627b4 */
 
 /** Static panel definition table stored at engineering env +0xb0. [dec] (DOS 0x162648) */
-extern undefined1 g_engineering_panel_b0;  /**< DOS 0x162648 */
+extern undefined1 g_engineering_labels;  /**< DOS 0x162648 */
 
 /** Empty/placeholder string stored in the sub-record at +0xcfc. [inf] (DOS 0xf7a5f) */
 extern undefined1 g_engineering_text_a;  /**< DOS 0xf7a5f */
@@ -97,13 +97,13 @@ extern undefined1 g_engineering_text_b;  /**< DOS 0xf7a60 */
 extern undefined4 g_mech_create_failed;  /**< DOS 0x210af0 */
 
 /** Cached system value of the last gauge redraw in mech_draw_unit_info. [inf] (DOS 0x210adc) */
-extern undefined4 g_mech_cache_value;  /**< DOS 0x210adc */
+extern undefined4 g_mech_drawn_unit;  /**< DOS 0x210adc */
 
 /** Cached field of the last redraw (change detection). [inf] (DOS 0x210ad4) */
-extern undefined4 g_mech_cache_a;  /**< DOS 0x210ad4 */
+extern undefined4 g_mech_drawn_unit_power;  /**< DOS 0x210ad4 */
 
 /** Second cached field of the last redraw. [inf] (DOS 0x210ad8) */
-extern undefined4 g_mech_cache_b;  /**< DOS 0x210ad8 */
+extern undefined4 g_mech_drawn_unit_damage;  /**< DOS 0x210ad8 */
 
 /** Double divisor normalising the gauge value (+0x78). [inf] (DOS 0xf7ae9) */
 extern undefined1 g_mech_gauge_divisor;  /**< DOS 0xf7ae9 */
@@ -268,7 +268,7 @@ int mech_engineering_frame(void)
   }
   mech_autopower_button(*(char **)((*(undefined4 *)&g_engineering_env) + 200));
   if (*(char *)((*(undefined4 *)&g_engineering_env) + 0xac) != (char)0)
-    fx_set_alert_level_quiet(g_space_fx_mode);
+    fx_set_alert_level_quiet(g_alert_level);
   audio_update();
   if (g_ai_active != 0)
     anim_tactical_ai_enable();
@@ -706,7 +706,7 @@ void mech_toggle_tactical_delegate(int param_1)
         }
         if (local_14) {
           fx_raise_shields_full();
-          g_space_anim_a = 0;
+          g_weapons_armed = 0;
           anim_toggle_weapons();
           anim_sliders_full();
           gauge = *(int **)(*(int *)(g_space_env + 0x28) + 0xe3c);
@@ -716,7 +716,7 @@ void mech_toggle_tactical_delegate(int param_1)
           if (!!(g_tactic_unlocked)) {
             tactics_delegate(*(undefined4 *)(*(int *)&g_combat_state->field_0xc + 0x550));
           }
-          if (g_space_fx_mode != 4) {
+          if (g_alert_level != 4) {
             fx_set_alert_level_quiet(4);
           }
         }
@@ -751,7 +751,7 @@ void mech_toggle_engineering_delegate(int param_1)
     if (*(signed char *)((*(undefined4 *)&g_engineering_env) + 0xac) != (signed char)'\0') {
       sound_cue_play(6,0);
       sound_cue_queue(9,0);
-      fx_set_alert_level(g_space_fx_mode);
+      fx_set_alert_level(g_alert_level);
     }
     if (param_1 != 0) {
       mech_autopower_button(param_1);
@@ -869,13 +869,13 @@ char mech_build_controls(void)
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\mech.cpp",0x44e);
     sttng_fatal_error(0,"Could not load bitmaps in CycleEngEnv()!",config_error_exit_code());
   }
-  g_engineering_env->mode_switch = (EngineeringModeSwitch *)&g_engineering_panel_c8;
-  g_engineering_env->image_buttons = (EngineeringImageButton *)&g_engineering_panel_c4;
-  g_engineering_env->rect_controls = (EngineeringRectControl *)&g_engineering_panel_bc;
+  g_engineering_env->mode_switch = (EngineeringModeSwitch *)&g_engineering_mode_switches;
+  g_engineering_env->image_buttons = (EngineeringImageButton *)&g_engineering_image_buttons;
+  g_engineering_env->rect_controls = (EngineeringRectControl *)&g_engineering_rect_controls;
   g_engineering_env->gauges = (EngineeringGauge *)&g_unit_gauges;
-  g_engineering_env->hotspots = (EngineeringPackedBounds *)&g_engineering_panel_b8;
-  g_engineering_env->panel_buttons = (EngineeringPanelButton *)&g_engineering_panel_b4;
-  g_engineering_env->labels = (EngineeringPanelLabel *)&g_engineering_panel_b0;
+  g_engineering_env->hotspots = (EngineeringPackedBounds *)&g_engineering_hotspots;
+  g_engineering_env->panel_buttons = (EngineeringPanelButton *)&g_engineering_panel_buttons;
+  g_engineering_env->labels = (EngineeringPanelLabel *)&g_engineering_labels;
   g_engineering_env->panels[0].item_count = 0x36;
   g_engineering_env->panels[1].item_count = 0x34;
   g_engineering_env->panels[2].item_count = 0x30;
@@ -1174,11 +1174,11 @@ void mech_draw_unit_info(Menu *unit,char force)
   float minutes;
   char text[40];
 
-  if (!(force || (int)g_mech_cache_value != (int)unit || (int)g_mech_cache_a != *(int *)&unit->field17_0x30 ||
-        (int)g_mech_cache_b != *(int *)&unit->field38_0x60)) {
+  if (!(force || (int)g_mech_drawn_unit != (int)unit || (int)g_mech_drawn_unit_power != *(int *)&unit->field17_0x30 ||
+        (int)g_mech_drawn_unit_damage != *(int *)&unit->field38_0x60)) {
     return;
   }
-  (*(int *)&g_mech_cache_value) = (int)unit;
+  (*(int *)&g_mech_drawn_unit) = (int)unit;
   if (unit->field13_0x20 == 6 || unit->field13_0x20 == 5) {
     ratio = (float)*(int *)&unit->field17_0x30 / (int)unit->field22_0x38;
     condition = *(int *)&unit->field_0x78 / 100.0;
@@ -1187,18 +1187,18 @@ void mech_draw_unit_info(Menu *unit,char force)
     if (ratio >= 0.95) {
       ratio = (ratio - 0.95) * 8.0 + 1.0;
     }
-    (*(int *)&g_mech_cache_a) = (int)(ratio * 100.0 * condition);
+    (*(int *)&g_mech_drawn_unit_power) = (int)(ratio * 100.0 * condition);
   }
   else if (unit->field13_0x20 == 5) {
     if (ratio >= 0.95) {
       ratio = (ratio - 0.95) * 16.0 + 1.0;
     }
-    (*(int *)&g_mech_cache_a) = (int)(ratio * 25.0 * condition);
+    (*(int *)&g_mech_drawn_unit_power) = (int)(ratio * 25.0 * condition);
   }
   else {
-    (*(int *)&g_mech_cache_a) = *(int *)&unit->field17_0x30;
+    (*(int *)&g_mech_drawn_unit_power) = *(int *)&unit->field17_0x30;
   }
-  (*(int *)&g_mech_cache_b) = *(int *)&unit->field38_0x60;
+  (*(int *)&g_mech_drawn_unit_damage) = *(int *)&unit->field38_0x60;
   screen_save_text_state();
   screen_select_font(0);
   cpputils_fill_rect(100,0x18d,0xe6,0x196,0xa9);
@@ -1211,7 +1211,7 @@ void mech_draw_unit_info(Menu *unit,char force)
   screen_draw_string(100,0x18d,unit);
   if (unit->field38_0x60 != 0) {
     screen_set_text_colors(0xff,0xa9);
-    minutes = *(int *)&g_mech_cache_b / 60.0;
+    minutes = *(int *)&g_mech_drawn_unit_damage / 60.0;
     crt_sprintf(text,"%3.4f minutes to repair",minutes);
     screen_draw_string(100,0x1d3,(Menu *)text);
   }
@@ -1221,7 +1221,7 @@ void mech_draw_unit_info(Menu *unit,char force)
       crt_sprintf(text,"%3.2f",(int)unit->field22_0x38 / 1.334);
       screen_draw_string(100,0x19d,(Menu *)text);
       screen_draw_string(0x86,0x19d,(Menu *)"MW");
-      crt_sprintf(text,"%3.2f",*(int *)&g_mech_cache_a / 1.334);
+      crt_sprintf(text,"%3.2f",*(int *)&g_mech_drawn_unit_power / 1.334);
       screen_draw_string(100,0x1a9,(Menu *)text);
       screen_draw_string(0x86,0x1a9,(Menu *)"MW");
       ratio = *(int *)&unit->field24_0x40 / 291.0f;
@@ -1241,7 +1241,7 @@ void mech_draw_unit_info(Menu *unit,char force)
       crt_sprintf(text,"%d",unit->field22_0x38);
       screen_draw_string(100,0x19d,(Menu *)text);
       screen_draw_string(0x86,0x19d,(Menu *)"torps");
-      crt_sprintf(text,"%d",g_mech_cache_a);
+      crt_sprintf(text,"%d",g_mech_drawn_unit_power);
       screen_draw_string(100,0x1a9,(Menu *)text);
       screen_draw_string(0x86,0x1a9,(Menu *)"loaded");
       ratio = *(int *)&unit->field24_0x40 / 291.0f;

@@ -53,10 +53,10 @@ extern undefined1 g_space_resume_requested;  /**< DOS 0x210d54 */
 extern undefined4 g_hail_conversation;  /**< DOS 0x211580 */
 
 /** Space animation selector, 0 = none (passed to anim_set_weapons). [inf] (DOS 0x210d60) */
-extern undefined1 g_space_anim_a;  /**< DOS 0x210d60 */
+extern undefined1 g_weapons_armed;  /**< DOS 0x210d60 */
 
 /** Space animation byte (passed to anim_set_shields, saved with the combat state). [inf] (DOS 0x210d61) */
-extern undefined1 g_space_anim_b;  /**< DOS 0x210d61 */
+extern undefined1 g_shields_raised;  /**< DOS 0x210d61 */
 
 /** Space combat state flags (bit 0 and bit 1 tested in space_run_combat). [inf] (DOS 0x210df4) */
 extern undefined1 g_space_flags;  /**< DOS 0x210df4 */
@@ -101,7 +101,7 @@ extern undefined4 g_menu_selected;  /**< DOS 0x1680f0 */
 extern undefined4 g_game_clock;  /**< DOS 0x159554 */
 
 /** Constant 0x3abf stored by spcutil_setup_screen. [inf] (DOS 0x1683a4) */
-extern undefined4 g_space_init_const;  /**< DOS 0x1683a4 */
+extern undefined4 g_viewport_pixel_offset;  /**< DOS 0x1683a4 */
 
 /** Float distance above which anim_sudden_impact takes the far branch. [inf] (DOS 0xf8ff4) */
 extern undefined1 g_anim_distance_threshold;  /**< DOS 0xf8ff4 */
@@ -670,11 +670,11 @@ void anim_sliders_zero(void)
  *  @note [asm] DOS VA 0x792a0, 99 bytes. */
 void anim_toggle_shields(void)
 {
-  (g_space_anim_b == 1) ? (g_space_anim_b = 0) : (g_space_anim_b = 1);
-  if ((bool)g_space_anim_b) {
+  (g_shields_raised == 1) ? (g_shields_raised = 0) : (g_shields_raised = 1);
+  if ((bool)g_shields_raised) {
     sound_cue_play(0x18, 0);
   }
-  anim_set_shields(g_space_anim_b);
+  anim_set_shields(g_shields_raised);
 }
 
 /** @brief Raises or lowers the player ship's shields and updates the tactical HUD indicator.
@@ -731,8 +731,8 @@ void anim_set_shields(char raise)
  *  @note [asm] DOS VA 0x794a0, 83 bytes. */
 void anim_toggle_weapons(void)
 {
-  (g_space_anim_a == 0) ? (g_space_anim_a = 1) : (g_space_anim_a = 0);
-  anim_set_weapons(g_space_anim_a);
+  (g_weapons_armed == 0) ? (g_weapons_armed = 1) : (g_weapons_armed = 0);
+  anim_set_weapons(g_weapons_armed);
   g_space_redraw = 1;
 }
 
@@ -760,7 +760,7 @@ void anim_set_weapons(char arm)
         (((flags & 0x1000000) != 0) ? 1 : 0) != 0 ||
         *(uint *)g_combat_state <= 1) {
       sound_cue_play(0x6b, 0);
-      g_space_anim_a = 0;
+      g_weapons_armed = 0;
       *(undefined1 *)(widget + 1) = 0;
       if (g_space_init_mode == 3 && g_ui_mode == 7) {
         panel_button_draw(widget);
@@ -1010,7 +1010,7 @@ void anim_toggle_full_view(undefined4 unused_arg)
     g_view_bottom = 0x128;
     g_view_width = 0x281;
     g_view_height = 0x116;
-    g_space_init_const = 0x2f80;
+    g_viewport_pixel_offset = 0x2f80;
     for (idx = 0; (unsigned)idx < 6; idx++) {
       *(undefined1 * )(*(int * )(((*(undefined4 *)&g_space_env) + 0x18) + idx * 0x10) + 0x888) = 0;
       *(undefined1 * )(*(int * )(((*(undefined4 *)&g_space_env) + 0x18) + idx * 0x10) + 0x8dc) = 0;
@@ -1027,7 +1027,7 @@ void anim_toggle_full_view(undefined4 unused_arg)
     g_view_bottom = 0xf3;
     g_view_width = 0x140;
     g_view_height = 0xdc;
-    g_space_init_const = 0x3abf;
+    g_viewport_pixel_offset = 0x3abf;
     cpputils_fill_rect(0, 0, 0x27f, 0x1df, 0);
     help_setup_viewport();
     camera_set_scale(g_space_init_flag_a);

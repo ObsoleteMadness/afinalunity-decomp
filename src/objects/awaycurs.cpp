@@ -159,25 +159,25 @@ extern undefined1 g_cursor_idle_anim;  /**< DOS 0x20fdd8 */
 extern undefined4 g_cursor_idle_frame;  /**< DOS 0x20fde4 */
 
 /** Capacity of cursor buffer A (compared with the incoming count). [inf] (DOS 0x210018) */
-extern int g_cursor_buf_a_cap;  /**< DOS 0x210018 */
+extern int g_walk_whole_length;  /**< DOS 0x210018 */
 
 /** Entry count stored for cursor buffer A. [inf] (DOS 0x21001c) */
-extern undefined4 g_cursor_buf_a_count;  /**< DOS 0x21001c */
+extern undefined4 g_walk_whole_count;  /**< DOS 0x21001c */
 
 /** Cursor buffer A (16-byte entries). [inf] (DOS 0x210028) */
-extern undefined4 g_cursor_buf_a;  /**< DOS 0x210028 */
+extern undefined4 g_walk_whole_path;  /**< DOS 0x210028 */
 
 /** Source buffer copied (16-byte entries) into A and B. [inf] (DOS 0x21002c) */
 extern undefined4 g_cursor_src_buf;  /**< DOS 0x21002c */
 
 /** Capacity of cursor buffer B. [inf] (DOS 0x210020) */
-extern int g_cursor_buf_b_cap;  /**< DOS 0x210020 */
+extern int g_walk_closest_length;  /**< DOS 0x210020 */
 
 /** Entry count stored for cursor buffer B. [inf] (DOS 0x210024) */
-extern undefined4 g_cursor_buf_b_count;  /**< DOS 0x210024 */
+extern undefined4 g_walk_closest_count;  /**< DOS 0x210024 */
 
 /** Cursor buffer B (16-byte entries). [inf] (DOS 0x210030) */
-extern undefined4 g_cursor_buf_b;  /**< DOS 0x210030 */
+extern undefined4 g_walk_closest_path;  /**< DOS 0x210030 */
 /* rand() (DOS 0xb1b57, clib3s.lib) is declared extern "C" in <stdlib.h>. */
 undefined4 awaycurs_get_hint_section(void);
 void awaycurs_idle_chatter(void);
@@ -1030,9 +1030,9 @@ struct RegionLinks {
 };
 
 /** The path tables of the search (DOS 0x210028..0x210030). */
-#define g_path_whole (*(WalkPathPoint **)&g_cursor_buf_a)
+#define g_path_whole (*(WalkPathPoint **)&g_walk_whole_path)
 #define g_path_work (*(WalkPathPoint **)&g_cursor_src_buf)
-#define g_path_closest (*(WalkPathPoint **)&g_cursor_buf_b)
+#define g_path_closest (*(WalkPathPoint **)&g_walk_closest_path)
 
 /** @brief Searches the walk regions, depth first, for the shortest path to a point.
  *  The shortest complete path is left in g_path_whole; if there is none, g_path_closest has the one that ends nearest to the point.
@@ -1072,10 +1072,10 @@ int awaycurs_search_regions(ScreenRegion *region, ScreenRegion *target, int dept
     for (i = 0; i < *count - 1; ++i) {
       length += awaycurs_distance(path[i].x, path[i].y, path[i + 1].x, path[i + 1].y);
     }
-    if (length < g_cursor_buf_a_cap) {
-      g_cursor_buf_a_cap = length;
-      g_cursor_buf_a_count = *count;
-      memcpy(g_cursor_buf_a, g_cursor_src_buf, *count * sizeof(WalkPathPoint));
+    if (length < g_walk_whole_length) {
+      g_walk_whole_length = length;
+      g_walk_whole_count = *count;
+      memcpy(g_walk_whole_path, g_cursor_src_buf, *count * sizeof(WalkPathPoint));
     }
     *count -= added;
     return 1;
@@ -1109,10 +1109,10 @@ int awaycurs_search_regions(ScreenRegion *region, ScreenRegion *target, int dept
       for (j = 0; j < *count - 1; ++j) {
         length += awaycurs_distance(path[j].x, path[j].y, path[j + 1].x, path[j + 1].y);
       }
-      if (length < g_cursor_buf_a_cap) {
-        g_cursor_buf_a_cap = length;
-        g_cursor_buf_a_count = *count;
-        memcpy(g_cursor_buf_a, g_cursor_src_buf, *count * sizeof(WalkPathPoint));
+      if (length < g_walk_whole_length) {
+        g_walk_whole_length = length;
+        g_walk_whole_count = *count;
+        memcpy(g_walk_whole_path, g_cursor_src_buf, *count * sizeof(WalkPathPoint));
       }
       *count -= added;
       return 1;
@@ -1149,10 +1149,10 @@ int awaycurs_search_regions(ScreenRegion *region, ScreenRegion *target, int dept
           region->shape->visited = (char)depth + 1;
           added = awaycurs_path_append((int)path, count, x, y, regions->regions[next].id, person);
           length = awaycurs_distance(x, y, to_x, to_y);
-          if (length < g_cursor_buf_b_cap) {
-            g_cursor_buf_b_cap = length;
-            g_cursor_buf_b_count = *count;
-            memcpy(g_cursor_buf_b, g_cursor_src_buf, *count * sizeof(WalkPathPoint));
+          if (length < g_walk_closest_length) {
+            g_walk_closest_length = length;
+            g_walk_closest_count = *count;
+            memcpy(g_walk_closest_path, g_cursor_src_buf, *count * sizeof(WalkPathPoint));
           }
           if (regions->regions[next].shape->count >= 0) {
             result = awaycurs_search_regions(&regions->regions[next], target, depth + 1, count, path, to_x, to_y, person);
@@ -1171,10 +1171,10 @@ int awaycurs_search_regions(ScreenRegion *region, ScreenRegion *target, int dept
     x1 = region->shape->points[j].x;
     y1 = region->shape->points[j].y;
     length = awaycurs_distance(x1, y1, to_x, to_y);
-    if (length < g_cursor_buf_b_cap) {
-      g_cursor_buf_b_cap = length;
-      memcpy(g_cursor_buf_b, g_cursor_src_buf, *count * sizeof(WalkPathPoint));
-      g_cursor_buf_b_count = *count;
+    if (length < g_walk_closest_length) {
+      g_walk_closest_length = length;
+      memcpy(g_walk_closest_path, g_cursor_src_buf, *count * sizeof(WalkPathPoint));
+      g_walk_closest_count = *count;
       if (awaycurs_snap_to_region_cell(&x1, &y1, (char *)region) != 0) {
         extended = 1;
         g_path_closest[*count].x = x1;
@@ -1185,7 +1185,7 @@ int awaycurs_search_regions(ScreenRegion *region, ScreenRegion *target, int dept
     }
   }
   if (extended != 0) {
-    g_cursor_buf_b_count++;
+    g_walk_closest_count++;
   }
   return 0;
 }
@@ -1222,14 +1222,14 @@ void awaycurs_plan_path(undefined4 param_1,undefined4 param_2,undefined4 param_3
   int local_18;
   int local_14;
   
-  g_cursor_buf_a = (undefined4)(param_6);
+  g_walk_whole_path = (undefined4)(param_6);
   g_cursor_src_buf = (undefined4)(local_418);
-  g_cursor_buf_a_count = 0;
-  g_cursor_buf_a_cap = 999999999;
+  g_walk_whole_count = 0;
+  g_walk_whole_length = 999999999;
   *param_5 = 0;
-  g_cursor_buf_b = (undefined4)(local_818);
-  g_cursor_buf_b_cap = 999999999;
-  g_cursor_buf_b_count = 0;
+  g_walk_closest_path = (undefined4)(local_818);
+  g_walk_closest_length = 999999999;
+  g_walk_closest_count = 0;
   psVar1 = *(short **)&g_vmstate->field_0xd4;
   if (psVar1 != (short *)0x0) {
     for (local_18 = 0; local_18 < *psVar1; local_18 = local_18 + 1) {
@@ -1268,12 +1268,12 @@ void awaycurs_plan_path(undefined4 param_1,undefined4 param_2,undefined4 param_3
       if (**(int **)(local_820 + 2) >> 0x18 >= 0) {
         awaycurs_search_regions((ScreenRegion *)local_820,(ScreenRegion *)local_824,1,param_5,(WalkPathPoint *)local_418,param_3,param_4,param_7->id);
       }
-      if (g_cursor_buf_a_count == 0) {
-        memcpy(g_cursor_buf_a,local_818,g_cursor_buf_b_count << 4);
-        *param_5 = g_cursor_buf_b_count;
+      if (g_walk_whole_count == 0) {
+        memcpy(g_walk_whole_path,local_818,g_walk_closest_count << 4);
+        *param_5 = g_walk_closest_count;
       }
       else {
-        *param_5 = g_cursor_buf_a_count;
+        *param_5 = g_walk_whole_count;
       }
     }
     else {

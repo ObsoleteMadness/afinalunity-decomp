@@ -63,6 +63,8 @@ def data_names():
         p = l.split("\t")
         if len(p) > 1 and re.fullmatch(r"[A-Za-z_]\w*", p[1]):
             out[int(p[0], 16)] = p[1]
+    for m in re.finditer(r"^([0-9a-fA-F]+)\s+([A-Za-z_]\w*)", (R / "tools/src/globals.txt").read_text("utf-8"), re.M):   # our names win
+        out[int(m[1], 16)] = m[2]
     return out
 
 # The original was assembled with MASM/TASM: a register-to-register ALU op uses the `op reg, r/m` opcode (8B /r for `mov ebp,esp`); WASM

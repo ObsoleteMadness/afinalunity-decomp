@@ -33,7 +33,7 @@ extern undefined1 g_space_redraw;  /**< DOS 0x210e04 */
 extern undefined1 g_space_resume_requested;  /**< DOS 0x210d54 */
 
 /** Space effect mode passed to fx_set_alert_level; 4 = none. [inf] (DOS 0x210d5c) */
-extern undefined4 g_space_fx_mode;  /**< DOS 0x210d5c */
+extern undefined4 g_alert_level;  /**< DOS 0x210d5c */
 
 /** Target/selection id, 0xffffffff = none. [inf] (DOS 0x166430) */
 extern undefined4 g_space_target_id;  /**< DOS 0x166430 */
@@ -1091,7 +1091,7 @@ void geoload_load_combat_screen(int room_id)
               }
             }
             else if (slot == 0) {
-              g_space_fx_mode = 0;
+              g_alert_level = 0;
             }
             else {
               *(undefined4 *)(entity + 0x3c) = 0;
@@ -1183,7 +1183,7 @@ void geoload_load_combat_screen(int room_id)
         shield_indicator = (unsigned char *)g_space_env->panels[3].controls[object_index + 0x23].indicator;
         *shield_indicator = 0;
       }
-      shield_indicator = *(undefined1 * *)((char *)(*(int **)((undefined4 *)&g_space_env))[0x12] + (g_space_fx_mode + 0x23) * 0x54 + 0x20);
+      shield_indicator = *(undefined1 * *)((char *)(*(int **)((undefined4 *)&g_space_env))[0x12] + (g_alert_level + 0x23) * 0x54 + 0x20);
       *shield_indicator = 1;
     }
     if (*(int *)&g_combat_state->field_0xc != 0) {

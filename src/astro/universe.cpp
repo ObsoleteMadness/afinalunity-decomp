@@ -69,9 +69,9 @@ extern char *g_text_relay_destroyed_by_romulan_fleet;  /**< DOS 0x1032a0 */
 extern char *g_text_outpost_destroyed_by_romulan_fle;  /**< DOS 0x1032a4 */
 extern char *g_text_federation_outpost_destroyed_by_a;  /**< DOS 0x1032a8 */
 extern char *g_voice_fe0900bd;  /**< DOS 0x159e50 */
-extern char *g_voice_fe0900be;  /**< DOS 0x159e54 */
+extern char *g_voice_hazard_second_warning;  /**< DOS 0x159e54 */
 extern char *g_voice_fe0900bf;  /**< DOS 0x159e58 */
-extern char *g_voice_fe0900c0;  /**< DOS 0x159e5c */
+extern char *g_voice_hazard_first_warning;  /**< DOS 0x159e5c */
 extern char *g_text_gas_supergiant_planet_within_its;  /**< DOS 0x159e68 */
 extern int g_damage_voice_files[14];  /**< DOS 0x160600 */
 extern short g_damage_chances[2][14];  /**< DOS 0x160638 */
@@ -1284,7 +1284,7 @@ void universe_hazard_first(undefined4 param_1)
 
 {
   
-  voice_play(g_voice_fe0900c0,1);
+  voice_play(g_voice_hazard_first_warning,1);
   if ((!(universe_hazard_is_done(param_1))) && (!!(universe_hazard_is_active(param_1)))) {
     universe_hazard_damage(0x44);
   }
@@ -1296,7 +1296,7 @@ void universe_hazard_second(undefined4 param_1)
 
 {
   
-  voice_play(g_voice_fe0900be,1);
+  voice_play(g_voice_hazard_second_warning,1);
   if ((!(universe_hazard_is_done(param_1))) && (!!(universe_hazard_is_active(param_1)))) {
     universe_hazard_damage(0x45);
   }

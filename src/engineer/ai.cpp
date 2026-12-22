@@ -106,34 +106,34 @@ extern undefined4 g_view_bottom;  /**< DOS 0x168398 */
 extern undefined1 g_tactic_unlocked;  /**< DOS 0x210d95 */
 
 /** Dashboard text record drawn by ai_units_hold_power for the ship status report. [inf] (DOS 0x1657bc) */
-extern undefined1 g_ai_dash_text;  /**< DOS 0x1657bc */
+extern undefined1 g_ai_all_units;  /**< DOS 0x1657bc */
 
 /** Dashboard gauge A, drawn by ai_units_reduce_power with step 0.1 (0x3dcccccd). [inf] (DOS 0x1656d4) */
-extern undefined1 g_ai_dash_bar_a;  /**< DOS 0x1656d4 */
+extern undefined1 g_ai_reserve_units;  /**< DOS 0x1656d4 */
 
 /** Dashboard gauge B, drawn by ai_units_reduce_power with step 0.05. [inf] (DOS 0x1656f4) */
-extern undefined1 g_ai_dash_bar_b;  /**< DOS 0x1656f4 */
+extern undefined1 g_ai_secondary_units;  /**< DOS 0x1656f4 */
 
 /** Dashboard gauge C, drawn by ai_units_reduce_power with step 0.05. [inf] (DOS 0x165718) */
-extern undefined1 g_ai_dash_bar_c;  /**< DOS 0x165718 */
+extern undefined1 g_ai_tertiary_units;  /**< DOS 0x165718 */
 
 /** Dashboard meter A, drawn by ai_units_raise_power (full scale 1.0). [inf] (DOS 0x16576c) */
-extern undefined1 g_ai_dash_meter_a;  /**< DOS 0x16576c */
+extern undefined1 g_ai_shield_units;  /**< DOS 0x16576c */
 
 /** Dashboard meter B (full scale 1.0). [inf] (DOS 0x165730) */
-extern undefined1 g_ai_dash_meter_b;  /**< DOS 0x165730 */
+extern undefined1 g_ai_weapon_units;  /**< DOS 0x165730 */
 
 /** Dashboard meter C (full scale 1.0). [inf] (DOS 0x16579c) */
-extern undefined1 g_ai_dash_meter_c;  /**< DOS 0x16579c */
+extern undefined1 g_ai_side_impulse_units;  /**< DOS 0x16579c */
 
 /** Dashboard meter D (full scale 1.0). [inf] (DOS 0x165748) */
-extern undefined1 g_ai_dash_meter_d;  /**< DOS 0x165748 */
+extern undefined1 g_ai_sensor_phaser_units;  /**< DOS 0x165748 */
 
 /** Dashboard meter E (full scale 1.0). [inf] (DOS 0x1657ac) */
-extern undefined1 g_ai_dash_meter_e;  /**< DOS 0x1657ac */
+extern undefined1 g_ai_computer_warp_units;  /**< DOS 0x1657ac */
 
 /** Dashboard meter F (full scale 0.8, 0x3f4ccccd). [inf] (DOS 0x16575c) */
-extern undefined1 g_ai_dash_meter_f;  /**< DOS 0x16575c */
+extern undefined1 g_ai_auxiliary_units;  /**< DOS 0x16575c */
 
 /** Hail state byte; 0xff = none (ai_clear_hail/76ca6 reset it). [inf] (DOS 0x211584) */
 extern undefined1 g_hail_type;  /**< DOS 0x211584 */
@@ -337,16 +337,16 @@ int ship_status_report(int systems, char update_display)
     }
   }
   if ((update_display) && (frame.power < 10)) {
-    ai_units_hold_power(frame.dashboard,&g_ai_dash_text);
-    ai_units_reduce_power(frame.dashboard,&g_ai_dash_bar_a,0x3dcccccd);
-    ai_units_reduce_power(frame.dashboard,&g_ai_dash_bar_b,0x3d4ccccd);
+    ai_units_hold_power(frame.dashboard,&g_ai_all_units);
+    ai_units_reduce_power(frame.dashboard,&g_ai_reserve_units,0x3dcccccd);
+    ai_units_reduce_power(frame.dashboard,&g_ai_secondary_units,0x3d4ccccd);
     if (frame.power == 0) {
-      ai_units_reduce_power(frame.dashboard,&g_ai_dash_bar_c,0x3d4ccccd);
+      ai_units_reduce_power(frame.dashboard,&g_ai_tertiary_units,0x3d4ccccd);
     }
   }
   if (frame.shield < 10) {
     if (update_display) {
-      ai_units_raise_power(frame.dashboard,&g_ai_dash_meter_a,0x3f800000);
+      ai_units_raise_power(frame.dashboard,&g_ai_shield_units,0x3f800000);
     }
     if ((frame.power < 5) && (*(int *)(frame.reactor_status + 0x30) < 5)) {
       if (*(int *)(frame.ship + 0x7d4) != 0 &&
@@ -365,7 +365,7 @@ int ship_status_report(int systems, char update_display)
     }
   }
   if ((update_display) && (frame.weapon < 10)) {
-    ai_units_raise_power(frame.dashboard,&g_ai_dash_meter_b,0x3f800000);
+    ai_units_raise_power(frame.dashboard,&g_ai_weapon_units,0x3f800000);
   }
   frame.reactor_balance += frame.shield * 2;
   frame.reactor_balance += frame.power * 2;
@@ -387,13 +387,13 @@ int ship_status_report(int systems, char update_display)
   frame.second_indicator = frame.dashboard + 0x141c;
   if (update_display && frame.reactor_balance < 20) {
     if (frame.reactor_balance < 15) {
-      ai_units_hold_power(frame.dashboard,&g_ai_dash_text);
+      ai_units_hold_power(frame.dashboard,&g_ai_all_units);
     }
     else if (!frame.first_indicator || !frame.second_indicator) {
-      ai_units_hold_power(frame.dashboard,&g_ai_dash_text);
+      ai_units_hold_power(frame.dashboard,&g_ai_all_units);
     }
     if (!frame.first_indicator || !frame.second_indicator) {
-      ai_units_reduce_power(frame.dashboard,&g_ai_dash_bar_a,0x3e800000);
+      ai_units_reduce_power(frame.dashboard,&g_ai_reserve_units,0x3e800000);
     }
     *(int *)(frame.first_indicator + 0x98) = *(int *)(frame.first_indicator + 0x38);
     *(int *)(frame.second_indicator + 0x98) = *(int *)(frame.second_indicator + 0x38);
@@ -443,9 +443,9 @@ void ai_hold_current_power(SHIPUNIT *self)
 void ai_power_policy_0(undefined4 param_1)
 
 {
-  ai_units_reduce_power(param_1,&g_ai_dash_bar_a,0x3f800000);
-  ai_units_reduce_power(param_1,&g_ai_dash_bar_b,0x3f800000);
-  ai_units_reduce_power(param_1,&g_ai_dash_bar_c,0x3f800000);
+  ai_units_reduce_power(param_1,&g_ai_reserve_units,0x3f800000);
+  ai_units_reduce_power(param_1,&g_ai_secondary_units,0x3f800000);
+  ai_units_reduce_power(param_1,&g_ai_tertiary_units,0x3f800000);
   return;
 }
 
@@ -454,9 +454,9 @@ void ai_power_policy_0(undefined4 param_1)
 void ai_power_policy_1(undefined4 param_1)
 
 {
-  ai_units_reduce_power(param_1,&g_ai_dash_bar_a,0x3f800000);
-  ai_units_reduce_power(param_1,&g_ai_dash_bar_b,0x3f4ccccd);
-  ai_units_reduce_power(param_1,&g_ai_dash_bar_c,0x3f19999a);
+  ai_units_reduce_power(param_1,&g_ai_reserve_units,0x3f800000);
+  ai_units_reduce_power(param_1,&g_ai_secondary_units,0x3f4ccccd);
+  ai_units_reduce_power(param_1,&g_ai_tertiary_units,0x3f19999a);
   return;
 }
 
@@ -465,8 +465,8 @@ void ai_power_policy_1(undefined4 param_1)
 void ai_power_policy_2(undefined4 param_1)
 
 {
-  ai_units_reduce_power(param_1,&g_ai_dash_bar_a,0x3f4ccccd);
-  ai_units_reduce_power(param_1,&g_ai_dash_bar_b,0x3f4ccccd);
+  ai_units_reduce_power(param_1,&g_ai_reserve_units,0x3f4ccccd);
+  ai_units_reduce_power(param_1,&g_ai_secondary_units,0x3f4ccccd);
   return;
 }
 
@@ -475,8 +475,8 @@ void ai_power_policy_2(undefined4 param_1)
 void ai_power_policy_3(undefined4 param_1)
 
 {
-  ai_units_raise_power(param_1,&g_ai_dash_meter_a,0x3f800000);
-  ai_units_raise_power(param_1,&g_ai_dash_meter_b,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_shield_units,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_weapon_units,0x3f800000);
   return;
 }
 
@@ -485,10 +485,10 @@ void ai_power_policy_3(undefined4 param_1)
 void ai_power_policy_4(undefined4 param_1)
 
 {
-  ai_units_raise_power(param_1,&g_ai_dash_meter_a,0x3f800000);
-  ai_units_raise_power(param_1,&g_ai_dash_meter_c,0x3f800000);
-  ai_units_raise_power(param_1,&g_ai_dash_meter_b,0x3f800000);
-  ai_units_raise_power(param_1,&g_ai_dash_meter_d,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_shield_units,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_side_impulse_units,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_weapon_units,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_sensor_phaser_units,0x3f800000);
   return;
 }
 
@@ -497,11 +497,11 @@ void ai_power_policy_4(undefined4 param_1)
 void ai_power_policy_5(undefined4 param_1)
 
 {
-  ai_units_raise_power(param_1,&g_ai_dash_meter_a,0x3f800000);
-  ai_units_raise_power(param_1,&g_ai_dash_meter_c,0x3f800000);
-  ai_units_raise_power(param_1,&g_ai_dash_meter_e,0x3f800000);
-  ai_units_raise_power(param_1,&g_ai_dash_meter_b,0x3f800000);
-  ai_units_raise_power(param_1,&g_ai_dash_meter_d,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_shield_units,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_side_impulse_units,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_computer_warp_units,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_weapon_units,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_sensor_phaser_units,0x3f800000);
   return;
 }
 
@@ -510,11 +510,11 @@ void ai_power_policy_5(undefined4 param_1)
 void ai_power_policy_6(undefined4 param_1)
 
 {
-  ai_units_raise_power(param_1,&g_ai_dash_meter_a,0x3f4ccccd);
-  ai_units_raise_power(param_1,&g_ai_dash_meter_c,0x3f333333);
-  ai_units_raise_power(param_1,&g_ai_dash_meter_e,0x3f19999a);
-  ai_units_raise_power(param_1,&g_ai_dash_meter_b,0x3f800000);
-  ai_units_raise_power(param_1,&g_ai_dash_meter_d,0x3f19999a);
+  ai_units_raise_power(param_1,&g_ai_shield_units,0x3f4ccccd);
+  ai_units_raise_power(param_1,&g_ai_side_impulse_units,0x3f333333);
+  ai_units_raise_power(param_1,&g_ai_computer_warp_units,0x3f19999a);
+  ai_units_raise_power(param_1,&g_ai_weapon_units,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_sensor_phaser_units,0x3f19999a);
   return;
 }
 
@@ -523,12 +523,12 @@ void ai_power_policy_6(undefined4 param_1)
 void ai_power_policy_7(undefined4 param_1)
 
 {
-  ai_units_raise_power(param_1,&g_ai_dash_meter_a,0x3f800000);
-  ai_units_raise_power(param_1,&g_ai_dash_meter_c,0x3f4ccccd);
-  ai_units_raise_power(param_1,&g_ai_dash_meter_e,0x3f19999a);
-  ai_units_raise_power(param_1,&g_ai_dash_meter_b,0x3f800000);
-  ai_units_raise_power(param_1,&g_ai_dash_meter_d,0x3f333333);
-  ai_units_raise_power(param_1,&g_ai_dash_bar_a,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_shield_units,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_side_impulse_units,0x3f4ccccd);
+  ai_units_raise_power(param_1,&g_ai_computer_warp_units,0x3f19999a);
+  ai_units_raise_power(param_1,&g_ai_weapon_units,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_sensor_phaser_units,0x3f333333);
+  ai_units_raise_power(param_1,&g_ai_reserve_units,0x3f800000);
   return;
 }
 
@@ -537,14 +537,14 @@ void ai_power_policy_7(undefined4 param_1)
 void ai_power_policy_8(undefined4 param_1)
 
 {
-  ai_units_raise_power(param_1,&g_ai_dash_meter_a,0x3f800000);
-  ai_units_raise_power(param_1,&g_ai_dash_meter_c,0x3f666666);
-  ai_units_raise_power(param_1,&g_ai_dash_meter_e,0x3f4ccccd);
-  ai_units_raise_power(param_1,&g_ai_dash_meter_b,0x3f800000);
-  ai_units_raise_power(param_1,&g_ai_dash_meter_d,0x3f666666);
-  ai_units_raise_power(param_1,&g_ai_dash_meter_f,0x3f4ccccd);
-  ai_units_raise_power(param_1,&g_ai_dash_bar_a,0x3f800000);
-  ai_units_raise_power(param_1,&g_ai_dash_bar_b,0x3f666666);
+  ai_units_raise_power(param_1,&g_ai_shield_units,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_side_impulse_units,0x3f666666);
+  ai_units_raise_power(param_1,&g_ai_computer_warp_units,0x3f4ccccd);
+  ai_units_raise_power(param_1,&g_ai_weapon_units,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_sensor_phaser_units,0x3f666666);
+  ai_units_raise_power(param_1,&g_ai_auxiliary_units,0x3f4ccccd);
+  ai_units_raise_power(param_1,&g_ai_reserve_units,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_secondary_units,0x3f666666);
   return;
 }
 
@@ -553,7 +553,7 @@ void ai_power_policy_8(undefined4 param_1)
 void ai_power_policy_9(undefined4 param_1)
 
 {
-  ai_units_raise_power(param_1,&g_ai_dash_text,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_all_units,0x3f800000);
   return;
 }
 
@@ -562,7 +562,7 @@ void ai_power_policy_9(undefined4 param_1)
 void ai_power_policy_10(undefined4 param_1)
 
 {
-  ai_units_raise_power(param_1,&g_ai_dash_text,0x3f800000);
+  ai_units_raise_power(param_1,&g_ai_all_units,0x3f800000);
   return;
 }
 

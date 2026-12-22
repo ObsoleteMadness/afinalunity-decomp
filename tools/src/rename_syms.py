@@ -43,8 +43,10 @@ def main():
     def va(o):
         if o in merged: return merged[o]
         m = re.search(r"_(?:0x)?([0-9a-fA-F]{5,8})$", o)
-        return int(m[1], 16) if m else next(iter(known[o])) if len(known.get(o, ())) == 1 else None
+        return int(m[1], 16) if m and int(m[1], 16) < 0x300000 else next(iter(known[o])) if len(known.get(o, ())) == 1 else None
     files = {p: p.read_bytes().decode("utf-8", "surrogateescape") for p in sources()}
+    for p, t in files.items():      # addresses given on the declaration: `extern T name;  /**< DOS 0xADDR */`
+        for m in re.finditer(r"^extern [^;\n]*?(\w+)\s*(?:\[[^;\n]*\])*\s*;[ \t]*/\*\*< DOS (0x[0-9a-fA-F]+)", t, re.M): known[m[1]].add(int(m[2], 16))
     words = collections.Counter(w for p, t in files.items() if p.suffix != ".md" for w in re.findall(r"\w+", t))
     bad = []; targets = collections.Counter(pairs.values())
     for o, n in pairs.items():

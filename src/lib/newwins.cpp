@@ -133,13 +133,13 @@ extern undefined2 g_window_icon_pos;  /**< DOS 0x102f1a */
 extern undefined4 g_window_item_busy;  /**< DOS 0x20feac */
 
 /** Bounds word A of the scrolling text window. [inf] (DOS 0x102f6c) */
-extern undefined4 g_window_bounds_a;  /**< DOS 0x102f6c */
+extern undefined4 g_popup_scroll_bounds;  /**< DOS 0x102f6c */
 
 /** Bounds word B. [inf] (DOS 0x102f70) */
 extern undefined4 g_window_bounds_b;  /**< DOS 0x102f70 */
 
 /** Bounds word C. [inf] (DOS 0x102f74) */
-extern undefined4 g_window_bounds_c;  /**< DOS 0x102f74 */
+extern undefined4 g_popup_button_bounds;  /**< DOS 0x102f74 */
 
 /** Word record of the second icon id (high word -1 = none). [inf] (DOS 0x102f12) */
 extern undefined4 g_window_icon_b;  /**< DOS 0x102f12 */
@@ -2122,12 +2122,12 @@ void newwins_scroll_set_area(undefined4 param_1,undefined4 param_2,undefined4 pa
                  undefined4 param_5,undefined4 param_6)
 
 {
-  (*(undefined2 *)((char *)&g_window_bounds_a + 0)) = (undefined2)param_1;
-  (*(undefined2 *)((char *)&g_window_bounds_a + 2)) = (undefined2)param_2;
+  (*(undefined2 *)((char *)&g_popup_scroll_bounds + 0)) = (undefined2)param_1;
+  (*(undefined2 *)((char *)&g_popup_scroll_bounds + 2)) = (undefined2)param_2;
   (*(undefined2 *)((char *)&g_window_bounds_b + 0)) = (undefined2)param_3;
   (*(undefined2 *)((char *)&g_window_bounds_b + 2)) = (undefined2)param_4;
-  (*(undefined2 *)((char *)&g_window_bounds_c + 0)) = (undefined2)param_5;
-  (*(undefined2 *)((char *)&g_window_bounds_c + 2)) = (undefined2)param_6;
+  (*(undefined2 *)((char *)&g_popup_button_bounds + 0)) = (undefined2)param_5;
+  (*(undefined2 *)((char *)&g_popup_button_bounds + 2)) = (undefined2)param_6;
   return;
 }
 

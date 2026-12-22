@@ -32,7 +32,7 @@ extern undefined1 g_space_redraw;  /**< DOS 0x210e04 */
 extern undefined1 g_movies_enabled;  /**< DOS 0x18955b */
 
 /** Space effect mode passed to fx_set_alert_level; 4 = none. [inf] (DOS 0x210d5c) */
-extern undefined4 g_space_fx_mode;  /**< DOS 0x210d5c */
+extern undefined4 g_alert_level;  /**< DOS 0x210d5c */
 
 /** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
 extern undefined4 g_space_init_mode;  /**< DOS 0x210e18 */
@@ -599,7 +599,7 @@ void exit_engage_command(undefined4 cmd)
     break;
   case 3:
     if (*(char *)&g_tactic_unlocked != '\0') {
-      if (g_space_fx_mode == 4) {
+      if (g_alert_level == 4) {
         tactics_delegate(MENU_I(*(int *)&g_combat_state->field_0xc, 0x550));
       }
     }

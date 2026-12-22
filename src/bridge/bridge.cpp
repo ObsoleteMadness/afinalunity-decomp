@@ -128,13 +128,13 @@ extern undefined1 g_bridge_hotspot_h;  /**< DOS 0x160aa8 */
 extern undefined1 g_bridge_hotspot_action;  /**< DOS 0x160ab4 */
 
 /** Bridge NewwinsWindow A (created at bridge.cpp:0x4cd). [dec] (DOS 0x21090c) */
-extern undefined4 g_bridge_window_a;  /**< DOS 0x21090c */
+extern undefined4 g_bridge_course_row_window;  /**< DOS 0x21090c */
 
 /** Bridge NewwinsWindow B (bridge.cpp:0x4d1). [dec] (DOS 0x210910) */
-extern undefined4 g_bridge_window_b;  /**< DOS 0x210910 */
+extern undefined4 g_bridge_course_row2_window;  /**< DOS 0x210910 */
 
 /** Bridge NewwinsWindow C (bridge.cpp:0x4d5). [dec] (DOS 0x210914) */
-extern undefined4 g_bridge_window_c;  /**< DOS 0x210914 */
+extern undefined4 g_bridge_navigation_window;  /**< DOS 0x210914 */
 
 /** Bridge state flag tested in bridge_tick. [inf] (DOS 0x2108d8) */
 extern undefined4 g_bridge_state_flag;  /**< DOS 0x2108d8 */
@@ -149,7 +149,7 @@ extern undefined4 g_bridge_music_requested;  /**< DOS 0x2109c0 */
 extern undefined4 g_bridge_music_state;  /**< DOS 0x160a8c */
 
 /** Cleared by bridge_loop/bridge_on_arrival. [inf] (DOS 0x210904) */
-extern undefined4 g_bridge_loop_flag;  /**< DOS 0x210904 */
+extern undefined4 g_bridge_journey_tick_deadline;  /**< DOS 0x210904 */
 
 /** Word holding the last played music id (+2). [inf] (DOS 0x210966) */
 extern undefined4 g_bridge_music_word;  /**< DOS 0x210966 */
@@ -158,10 +158,10 @@ extern undefined4 g_bridge_music_word;  /**< DOS 0x210966 */
 extern undefined2 g_bridge_speed_word;  /**< DOS 0x210900 */
 
 /** Bridge flag tested in bridge_on_arrival. [inf] (DOS 0x2108dc) */
-extern undefined4 g_bridge_flag_dc;  /**< DOS 0x2108dc */
+extern undefined4 g_bridge_journey_started;  /**< DOS 0x2108dc */
 
 /** Bridge flag tested in bridge_on_arrival. [inf] (DOS 0x210334) */
-extern undefined4 g_bridge_flag_334;  /**< DOS 0x210334 */
+extern undefined4 g_bridge_pending_log_text;  /**< DOS 0x210334 */
 int crt_rand(...);
 int crt_sprintf(...);
 void bridge_load_sounds(void);
@@ -1076,29 +1076,29 @@ void bridge_create_controls(undefined4 bridgeWindow)
   handler.arg = 0x0;
   handler.callback = (void *)(bridge_course_select);
   newwins_add_item(g_bridge_row_buttons,&handler);
-  *(NewwinsWindow **)&g_bridge_window_a = new("..\\bridge\\bridge.cpp",0x4cd) NewwinsWindow((void *)bridgeWindow,0xab,0x1bb,0x1d1,0x1ca,0);
+  *(NewwinsWindow **)&g_bridge_course_row_window = new("..\\bridge\\bridge.cpp",0x4cd) NewwinsWindow((void *)bridgeWindow,0xab,0x1bb,0x1d1,0x1ca,0);
   handler.event = WIN_DRAW;
   handler.arg = 0x1;
   handler.callback = (void *)(bridge_draw_course_row);
-  newwins_add_item(g_bridge_window_a,&handler);
+  newwins_add_item(g_bridge_course_row_window,&handler);
   handler.event = WIN_PRESS;
   handler.arg = 0x1;
   handler.callback = (void *)(bridge_course_select);
-  newwins_add_item(g_bridge_window_a,&handler);
-  *(NewwinsWindow **)&g_bridge_window_b = new("..\\bridge\\bridge.cpp",0x4d1) NewwinsWindow((void *)bridgeWindow,0xab,0x1cf,0x1d1,0x1de,0);
+  newwins_add_item(g_bridge_course_row_window,&handler);
+  *(NewwinsWindow **)&g_bridge_course_row2_window = new("..\\bridge\\bridge.cpp",0x4d1) NewwinsWindow((void *)bridgeWindow,0xab,0x1cf,0x1d1,0x1de,0);
   handler.event = WIN_DRAW;
   handler.arg = 0x2;
   handler.callback = (void *)(bridge_draw_course_row);
-  newwins_add_item(g_bridge_window_b,&handler);
+  newwins_add_item(g_bridge_course_row2_window,&handler);
   handler.event = WIN_PRESS;
   handler.arg = 0x2;
   handler.callback = (void *)(bridge_course_select);
-  newwins_add_item(g_bridge_window_b,&handler);
-  *(NewwinsWindow **)&g_bridge_window_c = new("..\\bridge\\bridge.cpp",0x4d5) NewwinsWindow((void *)bridgeWindow,3,0x183,0x1d2,0x1a0,0);
+  newwins_add_item(g_bridge_course_row2_window,&handler);
+  *(NewwinsWindow **)&g_bridge_navigation_window = new("..\\bridge\\bridge.cpp",0x4d5) NewwinsWindow((void *)bridgeWindow,3,0x183,0x1d2,0x1a0,0);
   handler.event = WIN_DRAW;
   handler.arg = 0x3;
   handler.callback = (void *)(bridge_draw_navigation);
-  newwins_add_item(g_bridge_window_c,&handler);
+  newwins_add_item(g_bridge_navigation_window,&handler);
   return;
 }
 
@@ -1306,7 +1306,7 @@ uint bridge_loop(int toggleViewOnEntry, Object *initialObject)
   uint result;
 
   result = 0xfffffffe;
-  g_bridge_loop_flag = 0;
+  g_bridge_journey_tick_deadline = 0;
   util_heap_check_stub();
   undefined4 handlerId;
   *(NewwinsWindow **)&g_bridge_window = new ("..\\bridge\\bridge.cpp", 0x5c1) NewwinsWindow(&g_main_window, 0, 0, 1, 1, 0);
@@ -1469,7 +1469,7 @@ void bridge_on_arrival(undefined4 *nextEvent)
   if (sector != g_bridge_current_sector) {
     g_bridge_current_sector = sector;
     universe_mark_sector(g_bridge_current_sector);
-    *(byte *)(g_bridge_window_c + 0x14) |= 4;
+    *(byte *)(g_bridge_navigation_window + 0x14) |= 4;
     int music = universe_sector_music((int)(short)sector);
     if ((short)music != *(short *)((char *)&g_bridge_music_word + 2) || (short)music == 1) {
       astro_pick_remark((int)(short)music, (int)g_bridge_music_word >> 16);
@@ -1499,33 +1499,33 @@ void bridge_on_arrival(undefined4 *nextEvent)
   speedSetting = ((int *)g_ast_stat)[4];
   if ((*(int *)((char *)&g_bridge_current_sector + 2) >> 16) != speedSetting) {
     *(short *)&g_bridge_speed_word = (short)speedSetting;
-    *(byte *)(g_bridge_window_c + 0x14) |= 4;
+    *(byte *)(g_bridge_navigation_window + 0x14) |= 4;
   }
   if (*(signed char *)(g_ast_stat + 0xc) != (signed char)'\0') {
-    if (g_bridge_flag_dc == 0) {
+    if (g_bridge_journey_started == 0) {
       int *ship = object_find(0x5f0100);
       if (ship != 0) {
         *(short *)(ship + 3) = -1;
       }
       g_viewscr_trigger_arg = 0xffffffff;
     }
-    g_bridge_flag_dc = 1;
-    if ((int)g_bridge_loop_flag < (int)g_game_clock) {
-      *(byte *)(g_bridge_window_c + 0x14) |= 4;
-      g_bridge_loop_flag = g_game_clock + 0x246;
+    g_bridge_journey_started = 1;
+    if ((int)g_bridge_journey_tick_deadline < (int)g_game_clock) {
+      *(byte *)(g_bridge_navigation_window + 0x14) |= 4;
+      g_bridge_journey_tick_deadline = g_game_clock + 0x246;
       g_bridge_speed_setting = (unsigned short)g_bridge_speed_setting == (unsigned short)0;
       astro_journey_tick();
     }
   }
-  else if (g_bridge_flag_dc != 0) {
-    g_bridge_flag_dc = 0;
+  else if (g_bridge_journey_started != 0) {
+    g_bridge_journey_started = 0;
     g_bridge_speed_setting = 0;
     for (int i = 0; i < 4; i++) {
       *(byte *)((&g_bridge_row_buttons)[i] + 0x14) |= 4;
     }
-    if (g_bridge_flag_334 != 0) {
-      mem_free(g_bridge_flag_334, "..\\bridge\\bridge.cpp", 0x6e2);
-      g_bridge_flag_334 = 0;
+    if (g_bridge_pending_log_text != 0) {
+      mem_free(g_bridge_pending_log_text, "..\\bridge\\bridge.cpp", 0x6e2);
+      g_bridge_pending_log_text = 0;
     }
     if (g_bridge_viewscreen_frame != 0 && (sprite_get_flags(g_bridge_viewscreen_frame) & 1) != 0) {
       event[0] = 3;

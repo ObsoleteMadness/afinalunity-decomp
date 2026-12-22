@@ -51,10 +51,10 @@ extern undefined4 g_mouse_x;  /**< DOS 0x158384 */
 extern undefined4 g_mouse_y;  /**< DOS 0x158388 */
 
 /** Flag latched by flight_combined_reactor_output (also tested there). Note: this function mixes movie, palette and window code that has little to do with reactor output. [inf] (DOS 0x20fb74) */
-extern undefined4 g_flight_latch_a;  /**< DOS 0x20fb74 */
+extern undefined4 g_flight_cheat_menu_active;  /**< DOS 0x20fb74 */
 
 /** Flag cleared by flight_combined_reactor_output. [inf] (DOS 0x20fb78) */
-extern undefined4 g_flight_latch_b;  /**< DOS 0x20fb78 */
+extern undefined4 g_flight_cheat_menu_deadline;  /**< DOS 0x20fb78 */
 
 /** Selected menu item, 0xffffffff = none. [inf] (DOS 0x1680f0) */
 extern undefined4 g_menu_selected;  /**< DOS 0x1680f0 */
@@ -71,7 +71,7 @@ extern undefined4 g_key_polling;  /**< DOS 0x20fb68 */
 /** Cheat-word matcher active flag (1 = collecting letters). [inf] (DOS 0x20fb64) */
 extern undefined4 g_cheat_active;  /**< DOS 0x20fb64 */
 
-/** Cheat enable flag, copied from g_flight_latch_a state. [inf] (DOS 0x20fb70) */
+/** Cheat enable flag, copied from g_flight_cheat_menu_active state. [inf] (DOS 0x20fb70) */
 extern undefined4 g_cheat_enabled;  /**< DOS 0x20fb70 */
 
 /** Index of the cheat word being matched (-1 = none). [inf] (DOS 0x10332c) */
@@ -647,7 +647,7 @@ void cheat_word_matcher(int key)
     return;
   }
   if (g_cheat_active == 1) {
-    g_flight_latch_a = 0;
+    g_flight_cheat_menu_active = 0;
     g_cheat_enabled = 0;
     g_cheat_match_index = -1;
     g_cheat_pos = 0;
@@ -672,7 +672,7 @@ void cheat_word_matcher(int key)
     if (g_cheat_word[0] == key) {
       g_cheat_pos = 1;
     }
-    else if (*(int *)&g_flight_latch_b < g_clock) {
+    else if (*(int *)&g_flight_cheat_menu_deadline < g_clock) {
       g_cheat_active = 1;
     }
     return;
@@ -680,15 +680,15 @@ void cheat_word_matcher(int key)
   ++g_cheat_pos;
   mono_print("%c\n",key);
   if (strlen((char *)g_cheat_word) <= g_cheat_pos) {
-    if (g_flight_latch_a != 0) {
+    if (g_flight_cheat_menu_active != 0) {
       g_cheat_enabled = 1;
     }
     else {
       g_cheat_enabled = 0;
       g_cheat_active = 2;
     }
-    g_flight_latch_a = 1;
-    g_flight_latch_b = 0;
+    g_flight_cheat_menu_active = 1;
+    g_flight_cheat_menu_deadline = 0;
     g_cheat_pos = 0;
   }
 }

@@ -57,13 +57,13 @@ extern undefined4 g_reactor_warning_active;  /**< DOS 0x210df8 */
 extern undefined4 g_last_difficulty;  /**< DOS 0x16642c */
 
 /** Space animation selector, 0 = none (passed to anim_set_weapons). [inf] (DOS 0x210d60) */
-extern undefined1 g_space_anim_a;  /**< DOS 0x210d60 */
+extern undefined1 g_weapons_armed;  /**< DOS 0x210d60 */
 
 /** Space effect mode passed to fx_set_alert_level; 4 = none. [inf] (DOS 0x210d5c) */
-extern undefined4 g_space_fx_mode;  /**< DOS 0x210d5c */
+extern undefined4 g_alert_level;  /**< DOS 0x210d5c */
 
 /** Space animation byte (passed to anim_set_shields, saved with the combat state). [inf] (DOS 0x210d61) */
-extern undefined1 g_space_anim_b;  /**< DOS 0x210d61 */
+extern undefined1 g_shields_raised;  /**< DOS 0x210d61 */
 
 /** Space combat state flags (bit 0 and bit 1 tested in space_run_combat). [inf] (DOS 0x210df4) */
 extern undefined1 g_space_flags;  /**< DOS 0x210df4 */
@@ -87,7 +87,7 @@ extern undefined4 g_space_init_flag_a;  /**< DOS 0x210e08 */
 extern undefined4 g_space_init_mode;  /**< DOS 0x210e18 */
 
 /** Cleared during space initialisation. [inf] (DOS 0x210d58) */
-extern undefined1 g_space_init_flag_b;  /**< DOS 0x210d58 */
+extern undefined1 g_shields_raised_full;  /**< DOS 0x210d58 */
 
 /** Block read/written with the save game by space_save_block/bad_file_load (4 bytes). [inf] (DOS 0x210e94) */
 extern undefined4 g_space_saved_block;  /**< DOS 0x210e94 */
@@ -549,14 +549,14 @@ int space_run_combat(void)
         int panel;
 
         fx_raise_shields_full();
-        g_space_anim_a = 0;
+        g_weapons_armed = 0;
         anim_toggle_weapons();
         anim_sliders_full();
         panel = *(int *)((*(int **)((undefined4 *)&g_space_env))[10] + 0xe3c);
         *(int *)(panel + 4) = 100;
         panel = *(int *)((*(int **)((undefined4 *)&g_space_env))[10] + 0xe90);
         *(int *)(panel + 4) = 100;
-        if (g_space_fx_mode != 4) {
+        if (g_alert_level != 4) {
           fx_set_alert_level_quiet(4);
         }
       }
@@ -583,9 +583,9 @@ int space_run_combat(void)
   if ((*(int **)((undefined4 *)&g_space_env)) != 0 && *(*(int **)((undefined4 *)&g_space_env)) == 0) {
     mech_space_toggle_button((*(int **)((undefined4 *)&g_space_env))[0x24]);
   }
-  anim_set_weapons(g_space_anim_a);
-  anim_set_shields(g_space_anim_b);
-  fx_set_alert_level(g_space_fx_mode);
+  anim_set_weapons(g_weapons_armed);
+  anim_set_shields(g_shields_raised);
+  fx_set_alert_level(g_alert_level);
   anim_select_target(*(undefined4 *)&g_combat_state->field_0xc);
   if (*(int *)(*(int *)&g_combat_state->field_0xc + 0x548) != 0) {
     *(int *)&g_combat_state->field_0x4 = *(int *)(*(int *)&g_combat_state->field_0xc + 0x548);
@@ -815,7 +815,7 @@ bool space_combat_open(void)
   *(*(int **)((undefined4 *)&g_space_env)) = 0;
   help_reset_bindings();
   help_load_options();
-  g_space_init_flag_b = 0;
+  g_shields_raised_full = 0;
   return true;
 }
 
@@ -893,13 +893,13 @@ void space_save_block(undefined4 param_1)
   }
   local_14 = 0xb0b0b0b;
   crt_fwrite(&local_14,4,1,param_1);
-  crt_fwrite(&g_space_anim_a,1,1,param_1);
+  crt_fwrite(&g_weapons_armed,1,1,param_1);
   crt_fwrite(&g_space_saved_block,4,1,param_1);
-  crt_fwrite(&g_space_anim_b,1,1,param_1);
+  crt_fwrite(&g_shields_raised,1,1,param_1);
   crt_fwrite(g_engineering_env + 0xac,1,1,param_1);
   crt_fwrite((*(undefined4 *)&g_space_env) + 0x75,1,1,param_1);
   crt_fwrite((*(undefined4 *)&g_space_env) + 0x74,1,1,param_1);
-  crt_fwrite(&g_space_fx_mode,4,1,param_1);
+  crt_fwrite(&g_alert_level,4,1,param_1);
   local_14 = 0xb0b0b0b0;
   crt_fwrite(&local_14,4,1,param_1);
   local_14 = 0x80808080;
@@ -1018,14 +1018,14 @@ void space_load_block(undefined4 param_1)
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x3c9);
     sttng_fatal_error(0,"Bad file load.  Try deleting all saved games.\n",config_error_exit_code());
   }
-  crt_fread(&g_space_anim_a,1,1,param_1);
+  crt_fread(&g_weapons_armed,1,1,param_1);
   crt_fread(&g_space_saved_block,4,1,param_1);
-  crt_fread(&g_space_anim_b,1,1,param_1);
+  crt_fread(&g_shields_raised,1,1,param_1);
   crt_fread(local_14,1,1,param_1);
   crt_fread(local_14,1,1,param_1);
   crt_fread((*(int **)((undefined4 *)&g_space_env)) + 0x1d,1,1,param_1);
-  crt_fread(&g_space_fx_mode,4,1,param_1);
-  fx_set_alert_level(g_space_fx_mode);
+  crt_fread(&g_alert_level,4,1,param_1);
+  fx_set_alert_level(g_alert_level);
   crt_fread(&local_24,4,1,param_1);
   if (local_24 != -0x4f4f4f50) {
     mono_print("%s\n","Bad file load.  Try deleting all saved games.\n");

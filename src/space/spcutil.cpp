@@ -155,7 +155,7 @@ extern undefined1 g_space_ratio_divisor;  /**< DOS 0xfb7a2 */
 extern undefined1 g_space_threshold_a;  /**< DOS 0xfb7a6 */
 
 /** Non-zero when the space HUD state is active (spcutil_combat_loop/82ca1). [inf] (DOS 0x210e90) */
-extern undefined4 g_space_flag_e90;  /**< DOS 0x210e90 */
+extern undefined4 g_torpedo_count;  /**< DOS 0x210e90 */
 
 /** Float threshold compared with the target distance in spcutil_combat_step. [inf] (DOS 0xfb7aa) */
 extern undefined1 g_space_threshold_b;  /**< DOS 0xfb7aa */
@@ -182,37 +182,37 @@ extern undefined1 g_space_mouse_btn_c;  /**< DOS 0x210dc7 */
 extern undefined4 g_space_click_pending;  /**< DOS 0x210dcc */
 
 /** Static panel table stored at space env +0x90. [dec] (DOS 0x166934) */
-extern undefined1 g_space_panel_90;  /**< DOS 0x166934 */
+extern undefined1 g_space_panel_lights;  /**< DOS 0x166934 */
 
 /** Static panel table stored at space env +0x8c. [dec] (DOS 0x166f04) */
-extern undefined1 g_space_panel_8c;  /**< DOS 0x166f04 */
+extern undefined1 g_space_panel_buttons;  /**< DOS 0x166f04 */
 
 /** Static panel table stored at space env +0x88. [dec] (DOS 0x16699c) */
-extern undefined1 g_space_panel_88;  /**< DOS 0x16699c */
+extern undefined1 g_space_panel_gauges;  /**< DOS 0x16699c */
 
 /** Static panel table stored at space env +0x7c. [dec] (DOS 0x166b1c) */
-extern undefined1 g_space_panel_7c;  /**< DOS 0x166b1c */
+extern undefined1 g_space_panel_tabs;  /**< DOS 0x166b1c */
 
 /** Static panel table stored at space env +0x78. [dec] (DOS 0x167604) */
-extern undefined1 g_space_panel_78;  /**< DOS 0x167604 */
+extern undefined1 g_space_panel_pictures;  /**< DOS 0x167604 */
 
 /** Static panel table stored at space env +0x94. [dec] (DOS 0x166734) */
-extern undefined1 g_space_panel_94;  /**< DOS 0x166734 */
+extern undefined1 g_space_panel_cyclers;  /**< DOS 0x166734 */
 
 /** Static panel table stored at space env +0x98. [dec] (DOS 0x166664) */
-extern undefined1 g_space_panel_98;  /**< DOS 0x166664 */
+extern undefined1 g_space_panel_scanner;  /**< DOS 0x166664 */
 
 /** Static panel table stored at space env +0x9c. [dec] (DOS 0x1665d8) */
 extern undefined1 g_space_panel_9c;  /**< DOS 0x1665d8 */
 
 /** Static panel table stored at space env +0xa0. [dec] (DOS 0x166c9c) */
-extern undefined1 g_space_panel_a0;  /**< DOS 0x166c9c */
+extern undefined1 g_space_panel_tab_buttons;  /**< DOS 0x166c9c */
 
 /** Non-zero flag tested by spcutil_load_bitmaps/84e3d. [inf] (DOS 0x210dfc) */
 extern undefined4 g_space_flag_dfc;  /**< DOS 0x210dfc */
 
 /** Constant 0x3abf stored by spcutil_setup_screen. [inf] (DOS 0x1683a4) */
-extern undefined4 g_space_init_const;  /**< DOS 0x1683a4 */
+extern undefined4 g_viewport_pixel_offset;  /**< DOS 0x1683a4 */
 void spcutil_clear_panel(void);
 float vec_distance(float *a, float *b);
 
@@ -292,7 +292,7 @@ undefined4 spcutil_combat_loop(void)
       if (g_reactor_warning_active != 0) {
         break;
       }
-      if (g_space_flag_e90 != 0) {
+      if (g_torpedo_count != 0) {
         weapons_torpedoes_update();
       }
       if (INT(g_space_init_flag_a) >= 2) {
@@ -376,7 +376,7 @@ void spcutil_combat_step(void)
   if (g_ship_explosions != 0) {
     fx_update_ship_explosions();
   }
-  if (g_space_flag_e90 != 0) {
+  if (g_torpedo_count != 0) {
     weapons_torpedoes_update();
   }
   if (g_palette) {
@@ -620,17 +620,17 @@ unsigned char spcutil_init_panels(void)
   CombatPanelInitFrame frame;
 
   frame.next_control = 0;
-  g_space_env->lights = (PanelLight *)&g_space_panel_90;
-  g_space_env->buttons = (PanelButton *)&g_space_panel_8c;
+  g_space_env->lights = (PanelLight *)&g_space_panel_lights;
+  g_space_env->buttons = (PanelButton *)&g_space_panel_buttons;
   g_space_env->scanner_rows = (PanelTextRow *)&g_scanner_row_table;
-  g_space_env->gauges = (PanelGauge *)&g_space_panel_88;
+  g_space_env->gauges = (PanelGauge *)&g_space_panel_gauges;
   g_space_env->unknown_80 = 0;
-  g_space_env->tabs = (PanelTab *)&g_space_panel_7c;
-  g_space_env->pictures = (PanelPicture *)&g_space_panel_78;
-  g_space_env->cyclers = (PanelCycler *)&g_space_panel_94;
-  g_space_env->scanner = (PanelScanner *)&g_space_panel_98;
+  g_space_env->tabs = (PanelTab *)&g_space_panel_tabs;
+  g_space_env->pictures = (PanelPicture *)&g_space_panel_pictures;
+  g_space_env->cyclers = (PanelCycler *)&g_space_panel_cyclers;
+  g_space_env->scanner = (PanelScanner *)&g_space_panel_scanner;
   g_space_env->unknown_9c = (void *)&g_space_panel_9c;
-  g_space_env->tab_buttons = (PanelTabButton *)&g_space_panel_a0;
+  g_space_env->tab_buttons = (PanelTabButton *)&g_space_panel_tab_buttons;
   g_space_env->panels[0].control_count = 0x2c;
   g_space_env->panels[1].control_count = 0x2d;
   g_space_env->panels[2].control_count = 0x22;
@@ -946,7 +946,7 @@ void spcutil_setup_screen(void)
   g_view_bottom = 0xf3;
   g_view_width = 0x140;
   g_view_height = 0xdc;
-  g_space_init_const = 0x3abf;
+  g_viewport_pixel_offset = 0x3abf;
   help_setup_viewport();
   screen_mark_dirty(0,0,0x27f,0x1df);
   screen_update_frame();

@@ -82,10 +82,10 @@ extern undefined1 g_scanner_label_b;  /**< DOS 0xfc754 */
 extern undefined1 g_scanner_label_c;  /**< DOS 0xfc756 */
 
 /** Per-row cached value A (compared before redrawing). [inf] (DOS 0x21134d) */
-extern undefined1 g_scanner_cache_a;  /**< DOS 0x21134d */
+extern undefined1 g_scanner_drawn_green;  /**< DOS 0x21134d */
 
 /** Per-row cached value B (cleared on redraw). [inf] (DOS 0x21134e) */
-extern undefined1 g_scanner_cache_b;  /**< DOS 0x21134e */
+extern undefined1 g_scanner_drawn_state;  /**< DOS 0x21134e */
 
 /** Non-zero when the dorsal/fore scanner is active. [inf] (DOS 0x167eec) */
 extern undefined4 g_scanner_dorsal_active;  /**< DOS 0x167eec */
@@ -262,11 +262,11 @@ void scanner_draw_readout(int view)
       (&g_scanner_line_cur)[entry] = red;
       changed = 1;
     }
-    if (green != *(char *)&(&g_scanner_cache_a)[entry]) {
-      (&g_scanner_cache_a)[entry] = green;
+    if (green != *(char *)&(&g_scanner_drawn_green)[entry]) {
+      (&g_scanner_drawn_green)[entry] = green;
       changed = 1;
     }
-    (&g_scanner_cache_b)[entry] = 0;
+    (&g_scanner_drawn_state)[entry] = 0;
   }
   if (changed != 0) {
     memcpy(&g_scanner_line_prev,&g_scanner_line_cur,0x21);

@@ -16,60 +16,6 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
-
-/** Engineering environment record (freed by mech_engineering_destroyed); +0xac is a toggled byte flag here. [asm] Was Ghidra DAT_001896a0 (DOS 0x1896a0). */
-#define g_engineering_env (DAT_001896a0)
-
-/** Mouse pointer X. [asm] Was Ghidra DAT_00158384 (DOS 0x158384). */
-#define g_mouse_x (DAT_00158384)
-
-/** Shadow VGA palette, 256 x 3 bytes (0x300). [asm] Was Ghidra DAT_0020f6e8 (DOS 0x20f6e8). */
-#define g_palette (DAT_0020f6e8)
-
-/** Green byte of palette colour 0 (g_palette + 1). [asm] Was Ghidra DAT_0020f6e9 (DOS 0x20f6e9). */
-#define g_palette_c0_g (DAT_0020f6e9)
-
-/** Blue byte of palette colour 0 (g_palette + 2). [asm] Was Ghidra DAT_0020f6ea (DOS 0x20f6ea). */
-#define g_palette_c0_b (DAT_0020f6ea)
-
-/** Flag set to 1 in flight_combined_reactor_output. [inf] Was Ghidra DAT_00210e04 (DOS 0x210e04). */
-#define g_flight_flag_c (DAT_00210e04)
-
-/** Set to 1 by reactor_warning while the warning is showing. [inf] Was Ghidra DAT_00210df8 (DOS 0x210df8). */
-#define g_reactor_warning_active (DAT_00210df8)
-
-/** Pointer to the next free byte of the palette-change queue (count byte at the head, cleared by gl_71968). [inf] Was Ghidra DAT_00210d38 (DOS 0x210d38). */
-#define g_pal_queue_count (DAT_00210d38)
-
-/** Pointer to the end of the palette-change queue buffer (g_pal_queue_buf + 1). [inf] Was Ghidra DAT_00210d3c (DOS 0x210d3c). */
-#define g_pal_queue_end (DAT_00210d3c)
-
-/** First data byte of the palette-change queue buffer. [inf] Was Ghidra DAT_00210b39 (DOS 0x210b39). */
-#define g_pal_queue_buf_data (DAT_00210b39)
-
-/** Table of 0x30-byte slot records cleared by gl_71968. [inf] Was Ghidra DAT_00161388 (DOS 0x161388). */
-#define g_gl_slot_table (DAT_00161388)
-
-/** Palette colour 1 onwards (g_palette + 3), queued by gl_71c37 (0xc bytes). [asm] Was Ghidra DAT_0020f6eb (DOS 0x20f6eb). */
-#define g_palette_c1 (DAT_0020f6eb)
-
-/** Cached copy of object field +0x60 used to skip redundant updates in gl_7205a. [inf] Was Ghidra DAT_00164bd0 (DOS 0x164bd0). */
-#define g_gl_cached_param_a (DAT_00164bd0)
-
-/** Cached copy of object field +0x38. [inf] Was Ghidra DAT_00164bd4 (DOS 0x164bd4). */
-#define g_gl_cached_param_b (DAT_00164bd4)
-
-/** Cached copy of object field +0x64. [inf] Was Ghidra DAT_00164bd8 (DOS 0x164bd8). */
-#define g_gl_cached_param_c (DAT_00164bd8)
-
-/** Game-clock deadline until which the ship power update is paused. [inf] Was Ghidra DAT_00210d48 (DOS 0x210d48). */
-#define g_power_pause_deadline (DAT_00210d48)
-
-/** Non-zero while the power screen is up (checked with ui mode 9). [inf] Was Ghidra DAT_00210ae4 (DOS 0x210ae4). */
-#define g_power_screen_active (DAT_00210ae4)
-
-/** Set to 1 once the first power update has run. [inf] Was Ghidra DAT_00210d44 (DOS 0x210d44). */
-#define g_power_update_started (DAT_00210d44)
 void gl_damage_reset(void);
 void gl_71e73(void);
 void gl_71e84(void);
@@ -324,7 +270,7 @@ void gl_damage_reset(void)
   gl_71eb4(DAT_001896a8,&DAT_001896a8->field_0x58);
   mono_print("\n\n\n\nDAMAGE RESET\n\n\n\n");
   fx_7a2cc(0);
-  g_flight_flag_c = 1;
+  DAT_00210e04 = 1;
   return;
 }
 #undef DAT_001896a8
@@ -811,7 +757,7 @@ void gl_71968(SHIPUNIT *self)
       *(undefined4 *)(iVar1 + 0x5c) = 0;
     }
     for (local_14 = 0; local_14 < 0x46; local_14++) {
-      *(undefined4 *)(&g_gl_slot_table + local_14 * 0x30) = 0;
+      *(undefined4 *)(&DAT_00161388 + local_14 * 0x30) = 0;
     }
     self->field51_0x54 = 0;
     self->field64_0x64 = 0;
@@ -823,9 +769,7 @@ void gl_71968(SHIPUNIT *self)
   return;
 }
 
-/** Pointer to the next free byte of the palette-change queue (count byte at the head, cleared by gl_71968). [inf] Was Ghidra DAT_00210d38 (DOS 0x210d38). */
 #define g_pal_queue_count (*(char **)&DAT_00210d38)   /* DOS 0x210d38: the queue's entry-count byte */
-/** Pointer to the end of the palette-change queue buffer (g_pal_queue_buf + 1). [inf] Was Ghidra DAT_00210d3c (DOS 0x210d3c). */
 #define g_pal_queue_end (*(char **)&DAT_00210d3c)     /* DOS 0x210d3c: where the next entry goes */
 /** Queue a palette change for the next flush (gl_palette_flush): an entry of count, first colour and count RGB triples,
  *  starting the queue (gl_71af9) when it is empty.
@@ -845,7 +789,6 @@ void gl_palette_queue(int first, int count, char *rgb)
 #undef g_pal_queue_count
 #undef g_pal_queue_end
 
-/** Pointer to the next free byte of the palette-change queue (count byte at the head, cleared by gl_71968). [inf] Was Ghidra DAT_00210d38 (DOS 0x210d38). */
 #define DAT_00210d38 (*(int **)&DAT_00210d38)
 /** Send the queued palette changes (DOS 0x210b38: count byte, then entries) to the display (awayteam_33afa)
  *  and empty the queue.
@@ -853,18 +796,18 @@ void gl_palette_queue(int first, int count, char *rgb)
 void gl_palette_flush(void)
 {
   awayteam_33afa(&DAT_00210b38);
-  g_pal_queue_end = (undefined4)(&g_pal_queue_buf_data);
-  **(char **)&g_pal_queue_count = 0;
+  DAT_00210d3c = (undefined4)(&DAT_00210b39);
+  **(char **)&DAT_00210d38 = 0;
 }
-#undef g_pal_queue_count
+#undef DAT_00210d38
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x71af9, 45 bytes. */
 void gl_71af9(void)
 
 {
-  g_pal_queue_count = (undefined4)(&DAT_00210b38);
-  g_pal_queue_end = (undefined4)(&g_pal_queue_buf_data);
+  DAT_00210d38 = (undefined4)(&DAT_00210b38);
+  DAT_00210d3c = (undefined4)(&DAT_00210b39);
   DAT_00210b38 = 0;
   return;
 }
@@ -925,12 +868,12 @@ void gl_71c37(uint *param_1)
         local_14 = 0x23;
       }
       local_14 = local_14 * 3;
-      (&g_palette)[*(int *)(iVar1 + 0x2c) * 3] = (&g_palette)[local_14];
-      (&g_palette_c0_g)[*(int *)(iVar1 + 0x2c) * 3] = (&g_palette_c0_g)[local_14];
-      (&g_palette_c0_b)[*(int *)(iVar1 + 0x2c) * 3] = (&g_palette_c0_b)[local_14];
+      (&DAT_0020f6e8)[*(int *)(iVar1 + 0x2c) * 3] = (&DAT_0020f6e8)[local_14];
+      (&DAT_0020f6e9)[*(int *)(iVar1 + 0x2c) * 3] = (&DAT_0020f6e9)[local_14];
+      (&DAT_0020f6ea)[*(int *)(iVar1 + 0x2c) * 3] = (&DAT_0020f6ea)[local_14];
     }
   }
-  gl_palette_queue(1,0xc,&g_palette_c1);
+  gl_palette_queue(1,0xc,&DAT_0020f6eb);
   return;
 }
 
@@ -1083,7 +1026,7 @@ void gl_7205a(int param_1)
   int local_18;
   undefined *local_14;
   
-  if (((g_gl_cached_param_a != *(int *)(param_1 + 0x60)) || (g_gl_cached_param_b != *(int *)(param_1 + 0x38))) || (g_gl_cached_param_c != *(int *)(param_1 + 100))) {
+  if (((DAT_00164bd0 != *(int *)(param_1 + 0x60)) || (DAT_00164bd4 != *(int *)(param_1 + 0x38))) || (DAT_00164bd8 != *(int *)(param_1 + 100))) {
     awayteam_save_draw_state();
     awayteam_select_font(0);
     cpputils_fill_rect(0x94,0xee,0xee,0x164,0);
@@ -1164,9 +1107,9 @@ void gl_7205a(int param_1)
     }
     awayteam_update_span_bounds(0x94,0xee,0xee,0x164);
     awayteam_restore_draw_state();
-    g_gl_cached_param_a = *(int *)(param_1 + 0x60);
-    g_gl_cached_param_b = *(int *)(param_1 + 0x38);
-    g_gl_cached_param_c = *(int *)(param_1 + 100);
+    DAT_00164bd0 = *(int *)(param_1 + 0x60);
+    DAT_00164bd4 = *(int *)(param_1 + 0x38);
+    DAT_00164bd8 = *(int *)(param_1 + 100);
   }
   return;
 }
@@ -1211,7 +1154,7 @@ void gl_gauge_drag(int ship, int panel, int *gauge)
     else
       avail = pool[0xe] - pool[0x18];
     while (g_mouse_buttons != 0) {
-      mouse_x = g_mouse_x;
+      mouse_x = DAT_00158384;
       old_value = gauge[0];
       if (mouse_x <= gauge[4]) {
         value = 0;
@@ -1347,38 +1290,38 @@ void gl_update_ship_power(int ship)
   frame.totals = 0;
   frame.reactor = 0;
   frame.unit = 0;
-  if ((int)(g_power_pause_deadline - g_game_clock) > 0) {
-    frame.pause_clock_delta = g_power_pause_deadline - g_game_clock;
+  if ((int)(DAT_00210d48 - g_game_clock) > 0) {
+    frame.pause_clock_delta = DAT_00210d48 - g_game_clock;
   }
   else {
-    frame.pause_clock_delta = -(g_power_pause_deadline - g_game_clock);
+    frame.pause_clock_delta = -(DAT_00210d48 - g_game_clock);
   }
   if (frame.pause_clock_delta > 0x110d) {
-    g_power_pause_deadline = g_game_clock;
+    DAT_00210d48 = g_game_clock;
   }
   frame.reactor = (int *)(ship + 0x58);
   frame.totals = (EngineeringPowerTotals *)(ship + 0xc0);
-  if (g_power_screen_active && g_ui_mode == 9) {
+  if (DAT_00210ae4 && g_ui_mode == 9) {
     cpputils_fill_rect(0x94, 0xe6, 0xed, 0xf4, 0);
     awayteam_35106(0xe6, 0x94, 0xed, 0x10);
     awayteam_35106(0xf4, 0x94, 0xed, 0x10);
     awayteam_350ce(0x94, 0xe6, 0xf4, 0x10);
     awayteam_350ce(0xed, 0xe6, 0xf4, 0x10);
-    if ((int)g_power_pause_deadline < (int)g_game_clock) {
-      if (g_power_update_started == 0) {
-        g_power_update_started = 1;
-        frame.pause_flash_flag = &g_power_update_started;
+    if ((int)DAT_00210d48 < (int)g_game_clock) {
+      if (DAT_00210d44 == 0) {
+        DAT_00210d44 = 1;
+        frame.pause_flash_flag = &DAT_00210d44;
       }
       else {
-        g_power_update_started = 0;
-        frame.pause_flash_flag = &g_power_update_started;
+        DAT_00210d44 = 0;
+        frame.pause_flash_flag = &DAT_00210d44;
       }
-      g_power_pause_deadline = g_game_clock + 0x48;
+      DAT_00210d48 = g_game_clock + 0x48;
     }
     awayteam_save_draw_state();
     awayteam_select_font(0);
     awayteam_set_text_colors(0xff, 0);
-    if (g_power_update_started != 0) {
+    if (DAT_00210d44 != 0) {
       awayteam_33e04(0xa5, 0xe9, (Menu *)"Time Paused");
     }
     awayteam_update_span_bounds(0x94, 0xe6, 0xed, 0xf4);
@@ -1404,7 +1347,7 @@ void gl_update_ship_power(int ship)
   *(int *)(ship + 0xbc) = 0;
   *(int *)(ship + 0xb8) = 0;
   if (*(int *)(ship + 0x54) < (int)g_game_clock) {
-    if (ship != DAT_001896a8 || *(byte *)(g_engineering_env + 0xac)) {
+    if (ship != DAT_001896a8 || *(byte *)(DAT_001896a0 + 0xac)) {
       if (*(int *)(ship + 0x4c) != 0) {
         ai_entity_pointer_within(ship);
       }
@@ -1494,7 +1437,7 @@ void gl_update_ship_power(int ship)
           sound_cue_play(0x6b, 0);
           if ((int)g_game_clock > (int)g_life_support_timer) {
             g_space_mode = 0x1fe;
-            g_reactor_warning_active = 1;
+            DAT_00210df8 = 1;
           }
         }
       }
@@ -1793,7 +1736,7 @@ void gl_unit_damage_tick(int ship, char *unit)
   power_gauge = *(int **)(unit + 0x88);
   if (ship == DAT_001896a8)
     player = 1;
-  if (ship != DAT_001896a8 || *(char *)(g_engineering_env + 0xac) != (char)0)
+  if (ship != DAT_001896a8 || *(char *)(DAT_001896a0 + 0xac) != (char)0)
   if (*(int *)(unit + 0x94) != *(int *)(unit + 0x60)) {
     *(int *)(unit + 0x64) > *(int *)(unit + 0x94) ? (*(int *)(unit + 0x64))-- :
       *(int *)(unit + 0x64) < *(int *)(unit + 0x94) ? (*(int *)(unit + 0x64))++ : *(int *)(unit + 0x64);
@@ -1805,7 +1748,7 @@ void gl_unit_damage_tick(int ship, char *unit)
   if (*(int *)(unit + 0x60) > *(int *)(unit + 0x70))
     *(int *)(unit + 0x60) = *(int *)(unit + 0x70);
   if (player) {
-    if (*(char *)(g_engineering_env + 0xac) != (char)0) {
+    if (*(char *)(DAT_001896a0 + 0xac) != (char)0) {
       *(int *)(unit + 0x64) = *(int *)(unit + 0x60);
       if (gauge != 0) {
         gauge[1] = (float)*(int *)(unit + 0x60) / *(int *)(unit + 0x70) * 100.0;
@@ -1873,7 +1816,7 @@ void gl_unit_power_tick(int ship, char *unit)
     }
     return;
   }
-  if (ship != DAT_001896a8 || *(char *)(g_engineering_env + 0xac) != (char)0) {
+  if (ship != DAT_001896a8 || *(char *)(DAT_001896a0 + 0xac) != (char)0) {
     if ((int)g_game_clock > U(0x58)) {
       if (U(0x98) != U(0x30)) {
         if (U(0x90) != 0)
@@ -1918,7 +1861,7 @@ void gl_unit_power_tick(int ship, char *unit)
   }
   if (gauge != 0) {
     gauge[1] = (float)U(0x30) / U(0x38) * 10.0;
-    if (*(char *)(g_engineering_env + 0xac) != (char)0)
+    if (*(char *)(DAT_001896a0 + 0xac) != (char)0)
       gauge[0] = (float)U(0x34) / U(0x38) * 10.0;
   }
 }
@@ -1967,7 +1910,7 @@ void gl_unit_power_step(int ship, char *unit)
       *(int *)(unit + 0x48) = g_game_clock;
     }
   }
-  if (ship != DAT_001896a8 || *(char *)(g_engineering_env + 0xac) != (char)0)
+  if (ship != DAT_001896a8 || *(char *)(DAT_001896a0 + 0xac) != (char)0)
   if ((int)g_game_clock > *(int *)(unit + 0x58)) {
     if (*(int *)(unit + 0x98) != *(int *)(unit + 0x30)) {
       if (*(int *)(unit + 0x90) != 0)

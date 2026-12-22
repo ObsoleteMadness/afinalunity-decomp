@@ -21,6 +21,75 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+
+/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] Was Ghidra DAT_00105340 (DOS 0x105340). */
+#define g_screen_width (DAT_00105340)
+
+/** Framebuffer height in pixels. [asm] Was Ghidra DAT_00105344 (DOS 0x105344). */
+#define g_screen_height (DAT_00105344)
+
+/** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] Was Ghidra DAT_0018aa44 (DOS 0x18aa44). */
+#define g_main_window (DAT_0018aa44)
+
+/** Sprite list/manager passed to sprite_update_all. [inf] Was Ghidra DAT_0020fa10 (DOS 0x20fa10). */
+#define g_sprite_list (DAT_0020fa10)
+
+/** Current ship object compared against in the damage_* routines. [asm] Was Ghidra DAT_001896a8 (DOS 0x1896a8). */
+#define g_player_ship (DAT_001896a8)
+
+/** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] Was Ghidra DAT_00210924 (DOS 0x210924). */
+#define g_space_env_a (DAT_00210924)
+
+/** Value copied into the sub-record at +8. [inf] Was Ghidra DAT_00210930 (DOS 0x210930). */
+#define g_space_env_b (DAT_00210930)
+
+/** Value copied into the sub-record at +0xc. [inf] Was Ghidra DAT_0021092c (DOS 0x21092c). */
+#define g_space_env_c (DAT_0021092c)
+
+/** Menu entry record currently highlighted on the computer screen (flag byte +0x14). [inf] Was Ghidra DAT_002107dc (DOS 0x2107dc). */
+#define g_computer_hilite_entry (DAT_002107dc)
+
+/** Set to 1 once computer_556ba has initialised the screen. [inf] Was Ghidra DAT_002107b8 (DOS 0x2107b8). */
+#define g_computer_init_done (DAT_002107b8)
+
+/** Table of ushort-indexed entry ids (high word of each dword) hidden/shown by computer_set_entry_hidden. [inf] Was Ghidra DAT_0015a1f6 (DOS 0x15a1f6). */
+#define g_computer_entry_ids (DAT_0015a1f6)
+
+/** Computer index table, stride 0xc: field +4 (id lookup). [inf] Was Ghidra DAT_0015a290 (DOS 0x15a290). */
+#define g_computer_index_table_b (DAT_0015a290)
+
+/** Computer index table, stride 0xc: field +0 (value lookup). [inf] Was Ghidra DAT_0015a28c (DOS 0x15a28c). */
+#define g_computer_index_table_a (DAT_0015a28c)
+
+/** Rectangle field written by computer_54dbf (starts at 0x210340; this is +2). [inf] Was Ghidra DAT_00210342 (DOS 0x210342). */
+#define g_computer_rect_x0 (DAT_00210342)
+
+/** Rectangle field written by computer_54dbf. [inf] Was Ghidra DAT_00210346 (DOS 0x210346). */
+#define g_computer_rect_y0 (DAT_00210346)
+
+/** Rectangle field written by computer_54dbf (word pair at +0 and +2). [inf] Was Ghidra DAT_00210348 (DOS 0x210348). */
+#define g_computer_rect_x1 (DAT_00210348)
+
+/** Rectangle field written by computer_54dbf. [inf] Was Ghidra DAT_0021034c (DOS 0x21034c). */
+#define g_computer_rect_y1 (DAT_0021034c)
+
+/** Non-zero once the computer rectangle has been set. [inf] Was Ghidra DAT_00210350 (DOS 0x210350). */
+#define g_computer_rect_valid (DAT_00210350)
+
+/** Menu button record A (flags at +0x14/+0x15) toggled by the computer screen. [inf] Was Ghidra DAT_002107e8 (DOS 0x2107e8). */
+#define g_computer_button_a (DAT_002107e8)
+
+/** Menu button record B. [inf] Was Ghidra DAT_002107ec (DOS 0x2107ec). */
+#define g_computer_button_b (DAT_002107ec)
+
+/** Menu button record C (set in computer_5524d/56172). [inf] Was Ghidra DAT_002107e0 (DOS 0x2107e0). */
+#define g_computer_button_c (DAT_002107e0)
+
+/** Menu button record D. [inf] Was Ghidra DAT_002107e4 (DOS 0x2107e4). */
+#define g_computer_button_d (DAT_002107e4)
+
+/** Rectangle record passed to awayteam_35064 in computer_56172. [inf] Was Ghidra DAT_0015a1e8 (DOS 0x15a1e8). */
+#define g_computer_rect_table (DAT_0015a1e8)
 undefined4 computer_54d8c(void);
 undefined4 computer_54eea(void);
 undefined4 computer_54f1d(void);
@@ -85,8 +154,8 @@ undefined4 computer_54f1d(void)
     *(short *)(DAT_002107d8 + 10) -= 1;
   }
   computer_570df(DAT_002107d8);
-  sounds_play_sample(DAT_0021092c,adminmnu_get_dat_102ac4());
-  *(byte *)(DAT_002107dc + 0x14) |= 4;
+  sounds_play_sample(g_space_env_c,adminmnu_get_dat_102ac4());
+  *(byte *)(g_computer_hilite_entry + 0x14) |= 4;
   return 0xfffffffc;
 }
 
@@ -100,8 +169,8 @@ undefined4 computer_54f7d(void)
     *(short *)(DAT_002107d8 + 10) += 1;
   }
   computer_570df(DAT_002107d8);
-  sounds_play_sample(DAT_0021092c,adminmnu_get_dat_102ac4());
-  *(byte *)(DAT_002107dc + 0x14) |= 4;
+  sounds_play_sample(g_space_env_c,adminmnu_get_dat_102ac4());
+  *(byte *)(g_computer_hilite_entry + 0x14) |= 4;
   return 0xfffffffc;
 }
 
@@ -110,14 +179,14 @@ undefined4 computer_54f7d(void)
 undefined4 computer_556ba(void)
 
 {
-  if (DAT_002107b8 == 0) {
-    DAT_002107b8 = 1;
+  if (g_computer_init_done == 0) {
+    g_computer_init_done = 1;
     computer_5785a(DAT_002107d8);
     awayteam_3bc19(1);
-    if (DAT_001896a8 != 0) {
-      gl_update_ship_power(DAT_001896a8);
+    if (g_player_ship != 0) {
+      gl_update_ship_power(g_player_ship);
     }
-    DAT_002107b8 = 0;
+    g_computer_init_done = 0;
   }
   return 0xffffffff;
 }
@@ -139,14 +208,14 @@ void computer_55bf5(Menu *self)
  *  @note DOS VA 0x572c9, 47 bytes. */
 void computer_show_indexed_entry(undefined4 computer,int script_index)
 {
-  computer_set_entry_hidden(computer,*(int *)(&DAT_0015a1f6 + script_index * 2) >> 0x10,0);
+  computer_set_entry_hidden(computer,*(int *)(&g_computer_entry_ids + script_index * 2) >> 0x10,0);
 }
 
 /** @brief Hide the database entry selected by a script index.
  *  @note DOS VA 0x572f8, 50 bytes. */
 void computer_hide_indexed_entry(undefined4 computer,int script_index)
 {
-  computer_set_entry_hidden(computer,*(int *)(&DAT_0015a1f6 + script_index * 2) >> 0x10,1);
+  computer_set_entry_hidden(computer,*(int *)(&g_computer_entry_ids + script_index * 2) >> 0x10,1);
 }
 
 /** @brief Record a script-selected reading and release its temporary sprite.
@@ -156,7 +225,7 @@ void computer_record_indexed_reading(undefined4 computer,int script_index)
   undefined4 reading_id;
   void *reading_sprite;
   
-  reading_id = computer_54c82(*(int *)(&DAT_0015a1f6 + script_index * 2) >> 0x10);
+  reading_id = computer_54c82(*(int *)(&g_computer_entry_ids + script_index * 2) >> 0x10);
   reading_sprite = computer_5760f(computer,reading_id);
   sprite_free(reading_sprite,"..\\astro\\computer.cpp",0x67f);
 }
@@ -232,7 +301,7 @@ undefined4 computer_54ba8(int param_1)
     if (*(int *)("*N" + local_14 * 0xc) == param_1) break;
     local_14 = local_14 + 1;
   }
-  return *(undefined4 *)(&DAT_0015a290 + local_14 * 0xc);
+  return *(undefined4 *)(&g_computer_index_table_b + local_14 * 0xc);
 }
 
 /** @brief (not yet identified)
@@ -251,7 +320,7 @@ undefined4 computer_54c15(int param_1)
     if (*(int *)("*N" + local_14 * 0xc) == param_1) break;
     local_14 = local_14 + 1;
   }
-  return *(undefined4 *)(&DAT_0015a28c + local_14 * 0xc);
+  return *(undefined4 *)(&g_computer_index_table_a + local_14 * 0xc);
 }
 
 /** @brief (not yet identified)
@@ -267,7 +336,7 @@ undefined4 computer_54c82(int param_1)
       sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
       return 0xffffffff;
     }
-    if (*(int *)(&DAT_0015a290 + local_14 * 0xc) == param_1) break;
+    if (*(int *)(&g_computer_index_table_b + local_14 * 0xc) == param_1) break;
     local_14 = local_14 + 1;
   }
   return *(undefined4 *)("*N" + local_14 * 0xc);
@@ -325,12 +394,12 @@ undefined4 computer_54dbf(void)
     for (; *local_18 != ' '; local_18 = local_18 + 1) {
     }
     local_1c = runtime_b55b8(local_18 + 1);
-    (*(undefined2 *)((char *)&DAT_00210342 + 2)) = (undefined2)local_2c;
-    DAT_00210346 = (undefined2)local_28;
-    (*(undefined2 *)((char *)&DAT_00210348 + 0)) = (undefined2)local_24;
-    (*(undefined2 *)((char *)&DAT_00210348 + 2)) = (undefined2)local_20;
-    DAT_0021034c = (undefined2)local_1c;
-    DAT_00210350 = 1;
+    (*(undefined2 *)((char *)&g_computer_rect_x0 + 2)) = (undefined2)local_2c;
+    g_computer_rect_y0 = (undefined2)local_28;
+    (*(undefined2 *)((char *)&g_computer_rect_x1 + 0)) = (undefined2)local_24;
+    (*(undefined2 *)((char *)&g_computer_rect_x1 + 2)) = (undefined2)local_20;
+    g_computer_rect_y1 = (undefined2)local_1c;
+    g_computer_rect_valid = 1;
   }
   return 2;
 }
@@ -345,7 +414,7 @@ undefined4 computer_54fe3(void)
   undefined4 uVar1;
   
   uVar1 = adminmnu_get_dat_102ac4();
-  sounds_play_sample(DAT_0021092c,uVar1);
+  sounds_play_sample(g_space_env_c,uVar1);
   if (*(int *)((int)&DAT_002107d8->field7_0xc + 2) >> 0x10 >= 1) {
     DAT_002107d8->field8_0x10 -= 1;
     (*(undefined1 *)((char *)&uVar1 + 0)) = DAT_002107d8->field0_0x0;
@@ -353,17 +422,17 @@ undefined4 computer_54fe3(void)
     (*(undefined2 *)((char *)&uVar1 + 2)) = DAT_002107d8->field2_0x2;
     computer_567b9(DAT_002107d8,uVar1);
     if (*(int *)((int)&DAT_002107d8->field7_0xc + 2) >> 0x10 == 0) {
-      *(ushort *)(DAT_002107e8 + 0x14) |= 0x1004;
+      *(ushort *)(g_computer_button_a + 0x14) |= 0x1004;
     }
     else {
-      *(byte *)(DAT_002107e8 + 0x15) &= 0xef;
-      *(byte *)(DAT_002107e8 + 0x14) |= 4;
+      *(byte *)(g_computer_button_a + 0x15) &= 0xef;
+      *(byte *)(g_computer_button_a + 0x14) |= 4;
     }
-    *(byte *)(DAT_002107ec + 0x15) &= 0xef;
-    *(byte *)(DAT_002107ec + 0x14) |= 4;
+    *(byte *)(g_computer_button_b + 0x15) &= 0xef;
+    *(byte *)(g_computer_button_b + 0x14) |= 4;
   }
   else {
-    *(ushort *)(DAT_002107e8 + 0x14) |= 0x1004;
+    *(ushort *)(g_computer_button_a + 0x14) |= 0x1004;
   }
   return 0xfffffffc;
 }
@@ -378,7 +447,7 @@ undefined4 computer_5508e(void)
   undefined4 uVar3;
   
   uVar3 = adminmnu_get_dat_102ac4();
-  sounds_play_sample(DAT_0021092c,uVar3);
+  sounds_play_sample(g_space_env_c,uVar3);
   if (((*(undefined4 *)&DAT_002107d8->field8_0x10) >> 0x10) - DAT_002107d8->field10_0x14 >= *(int *)((int)&DAT_002107d8->field7_0xc + 2) >> 0x10) {
     DAT_002107d8->field8_0x10 += 1;
     (*(undefined1 *)((char *)&uVar3 + 0)) = DAT_002107d8->field0_0x0;
@@ -386,17 +455,17 @@ undefined4 computer_5508e(void)
     (*(undefined2 *)((char *)&uVar3 + 2)) = DAT_002107d8->field2_0x2;
     computer_567b9(DAT_002107d8,uVar3);
     if (((*(undefined4 *)&DAT_002107d8->field8_0x10) >> 0x10) - DAT_002107d8->field10_0x14 < *(int *)((int)&DAT_002107d8->field7_0xc + 2) >> 0x10) {
-      *(ushort *)(DAT_002107ec + 0x14) |= 0x1004;
+      *(ushort *)(g_computer_button_b + 0x14) |= 0x1004;
     }
     else {
-      *(byte *)(DAT_002107ec + 0x15) &= 0xef;
-      *(byte *)(DAT_002107ec + 0x14) |= 4;
+      *(byte *)(g_computer_button_b + 0x15) &= 0xef;
+      *(byte *)(g_computer_button_b + 0x14) |= 4;
     }
-    *(byte *)(DAT_002107e8 + 0x15) &= 0xef;
-    *(byte *)(DAT_002107e8 + 0x14) |= 4;
+    *(byte *)(g_computer_button_a + 0x15) &= 0xef;
+    *(byte *)(g_computer_button_a + 0x14) |= 4;
   }
   else {
-    *(ushort *)(DAT_002107ec + 0x14) |= 0x1004;
+    *(ushort *)(g_computer_button_b + 0x14) |= 0x1004;
   }
   return 0xfffffffc;
 }
@@ -412,7 +481,7 @@ undefined4 computer_select_database_entry(int button,int selection)
   awayteam_329bc((*(int *)(button + 0x1e) >> 0x10) + ((*(int *)(button + 0x22) >> 0x10) - (*(int *)(button + 0x1e) >> 0x10)) / 2, (*(int *)(button + 0x20) >> 0x10) + ((*(int *)(button + 0x24) >> 0x10) - (*(int *)(button + 0x20) >> 0x10)) / 2,**(undefined4 **)(DAT_002107d8 + 4));
   awayteam_update_span_bounds (*(int *)(button + 0x1e) >> 0x10,*(int *)(button + 0x20) >> 0x10, *(int *)(button + 0x22) >> 0x10,*(int *)(button + 0x24) >> 0x10);
   computer_563b9(DAT_002107d8,*(int *)(selection + 10) >> 0x10);
-  *(byte *)(DAT_002107dc + 0x14) |= 4;
+  *(byte *)(g_computer_hilite_entry + 0x14) |= 4;
   return 0xfffffffe;
 }
 
@@ -474,7 +543,7 @@ void computer_5524d(undefined4 param_1)
   else {
     local_74 = (int *)0x0;
   }
-  DAT_002107e0 = (undefined4)(local_74);
+  g_computer_button_c = (undefined4)(local_74);
   local_40 = util_alloc_zeroed(0x4c,"..\\astro\\computer.cpp",0x219);
   local_3c = local_40;
   if (local_40 != (void *)0x0) {
@@ -483,7 +552,7 @@ void computer_5524d(undefined4 param_1)
   else {
     local_78 = (int *)0x0;
   }
-  DAT_002107e4 = (undefined4)(local_78);
+  g_computer_button_d = (undefined4)(local_78);
   local_38 = util_alloc_zeroed(0x4c,"..\\astro\\computer.cpp",0x21c);
   local_34 = local_38;
   if (local_38 != (void *)0x0) {
@@ -492,7 +561,7 @@ void computer_5524d(undefined4 param_1)
   else {
     local_7c = (int *)0x0;
   }
-  DAT_002107e8 = (undefined4)(local_7c);
+  g_computer_button_a = (undefined4)(local_7c);
   local_30 = util_alloc_zeroed(0x4c,"..\\astro\\computer.cpp",0x21f);
   local_2c = local_30;
   if (local_30 != (void *)0x0) {
@@ -501,7 +570,7 @@ void computer_5524d(undefined4 param_1)
   else {
     local_80 = (int *)0x0;
   }
-  DAT_002107ec = (undefined4)(local_80);
+  g_computer_button_b = (undefined4)(local_80);
   local_28 = util_alloc_zeroed(0x4c,"..\\astro\\computer.cpp",0x223);
   local_24 = local_28;
   if (local_28 != (void *)0x0) {
@@ -547,7 +616,7 @@ undefined4 computer_55656(void)
     (*(undefined2 *)((char *)&uVar2 + 2)) = DAT_002107d8->field2_0x2;
     computer_567b9(DAT_002107d8,uVar2);
   }
-  awayteam_update_span_bounds(0,0,DAT_00105340 + -1,DAT_00105344 + -1);
+  awayteam_update_span_bounds(0,0,g_screen_width + -1,g_screen_height + -1);
   return 0xffffffff;
 }
 #undef DAT_002107d8
@@ -575,37 +644,37 @@ undefined4 computer_55723(Menu *self,undefined4 param_2,undefined4 param_3)
   local_30 = util_alloc_zeroed(0x38,"..\\astro\\computer.cpp",0x25b);
   local_2c = local_30;
   if (local_30 != (void *)0x0) {
-    local_20 = newwins_1ae45(local_30,&DAT_0018aa44,0,0,DAT_00105340 + -1,DAT_00105344 + -1,0);
+    local_20 = newwins_1ae45(local_30,&g_main_window,0,0,g_screen_width + -1,g_screen_height + -1,0);
   }
   else {
     local_20 = (int *)0x0;
   }
-  DAT_002107dc = (undefined4)(local_20);
+  g_computer_hilite_entry = (undefined4)(local_20);
   local_50[0] = 8;
   local_44 = 0;
   local_40 = (code *)(computer_55656);
   newwins_add_item(local_20,local_50);
   computer_loadcomputerbitmaps_bmtable(self);
   cpputils_1499c("compupnl.ast",3);
-  awayteam_update_span_bounds(0,0,DAT_00105340 + -1,DAT_00105344 + -1);
+  awayteam_update_span_bounds(0,0,g_screen_width + -1,g_screen_height + -1);
   self->field728_0x354 = damage_6f508(0);
   computer_57574(self);
   computer_55b4f(self);
   computer_57381(self);
-  computer_5524d(DAT_002107dc);
+  computer_5524d(g_computer_hilite_entry);
   computer_56011(self,param_2,param_3);
   local_50[0] = 10;
   local_44 = 0;
   local_40 = (code *)(computer_556ba);
-  local_38 = newwins_add_item(DAT_002107dc,local_50);
+  local_38 = newwins_add_item(g_computer_hilite_entry,local_50);
   computer_567b9(self,self->field107_0xb4);
   self->field724_0x350 = 0;
   local_34 = g_game_clock;
-  local_3c = newwins_run_window_events(DAT_002107dc,2);
+  local_3c = newwins_run_window_events(g_computer_hilite_entry,2);
   local_28 = g_game_clock - local_34;
   g_game_clock = local_34;
-  sprite_2754c(&DAT_0020fa10,local_28);
-  newwins_remove_item(DAT_002107dc,local_38);
+  sprite_2754c(&g_sprite_list,local_28);
+  newwins_remove_item(g_computer_hilite_entry,local_38);
   self->field0_0x0 = '\0';
   self->field1_0x1 = '\0';
   self->field2_0x2 = 0;
@@ -614,9 +683,9 @@ undefined4 computer_55723(Menu *self,undefined4 param_2,undefined4 param_3)
   computer_sound_free_sample_wrapper(self);
   sounds_set_channel_mode(2,3);
   sounds_22ce4(0);
-  local_24 = (int *)(DAT_002107dc);
-  if (DAT_002107dc != 0) {
-    this_00 = (Menu *)newwins_1af91(DAT_002107dc,0);
+  local_24 = (int *)(g_computer_hilite_entry);
+  if (g_computer_hilite_entry != 0) {
+    this_00 = (Menu *)newwins_1af91(g_computer_hilite_entry,0);
     util_free(this_00);
   }
   switch(local_3c) {
@@ -624,7 +693,7 @@ undefined4 computer_55723(Menu *self,undefined4 param_2,undefined4 param_3)
     local_14 = 0;
     break;
   case 2:
-    if (DAT_00210350 != 0) {
+    if (g_computer_rect_valid != 0) {
       local_14 = 0x104;
     }
     else {
@@ -817,7 +886,7 @@ void computer_56011(Menu *self,undefined4 param_2,undefined4 param_3)
       sVar4++;
     }
   }
-  *(byte *)(DAT_002107dc + 0x14) |= 4;
+  *(byte *)(g_computer_hilite_entry + 0x14) |= 4;
   return;
 }
 
@@ -832,7 +901,7 @@ void computer_56172(int param_1)
   
   cpputils_fill_rect(0xe,0x2e,0xa7,0x34,0x80);
   awayteam_update_span_bounds(0xe,0x2e,0xa7,0x34);
-  awayteam_35064(&DAT_0015a1e8);
+  awayteam_35064(&g_computer_rect_table);
   for (sVar1 = 0; sVar1 < 0xf; sVar1++) {
     cpputils_fill_rect(0xf,sVar1 * 0x17 + 0x37,0xa7,sVar1 * 0x17 + 0x4c,0x80);
     awayteam_update_span_bounds(0xf,sVar1 * 0x17 + 0x37,0xa7,sVar1 * 0x17 + 0x4c);
@@ -848,39 +917,39 @@ void computer_56172(int param_1)
     }
   }
   if (*(int *)(DAT_002107d8 + 8) >> 0x10 == 0) {
-    *(ushort *)(DAT_002107e0 + 0x14) |= 0x1004;
+    *(ushort *)(g_computer_button_c + 0x14) |= 0x1004;
   }
   else {
-    *(byte *)(DAT_002107e0 + 0x15) &= 0xef;
-    *(byte *)(DAT_002107e0 + 0x14) |= 4;
+    *(byte *)(g_computer_button_c + 0x15) &= 0xef;
+    *(byte *)(g_computer_button_c + 0x14) |= 4;
   }
   if (*(short *)(DAT_002107d8 + 10) < *(short *)(DAT_002107d8 + 0xc)) {
-    *(byte *)(DAT_002107e4 + 0x15) &= 0xef;
-    *(byte *)(DAT_002107e4 + 0x14) |= 4;
+    *(byte *)(g_computer_button_d + 0x15) &= 0xef;
+    *(byte *)(g_computer_button_d + 0x14) |= 4;
   }
   else {
-    *(ushort *)(DAT_002107e4 + 0x14) |= 0x1004;
+    *(ushort *)(g_computer_button_d + 0x14) |= 0x1004;
   }
   if (*(int *)(param_1 + 0x32) >> 0x10 != -1) {
     computer_5707d(param_1,*(int *)(param_1 + 0x32) >> 0x10,1);
     if (*(int *)(DAT_002107d8 + 0xe) >> 0x10 == 0) {
-      *(ushort *)(DAT_002107e8 + 0x14) |= 0x1004;
+      *(ushort *)(g_computer_button_a + 0x14) |= 0x1004;
     }
     else {
-      *(byte *)(DAT_002107e8 + 0x15) &= 0xef;
-      *(byte *)(DAT_002107e8 + 0x14) |= 4;
+      *(byte *)(g_computer_button_a + 0x15) &= 0xef;
+      *(byte *)(g_computer_button_a + 0x14) |= 4;
     }
     if ((*(int *)(DAT_002107d8 + 0x10) >> 0x10) - *(int *)(DAT_002107d8 + 0x14) >= *(int *)(DAT_002107d8 + 0xe) >> 0x10) {
-      *(byte *)(DAT_002107ec + 0x15) &= 0xef;
-      *(byte *)(DAT_002107ec + 0x14) |= 4;
+      *(byte *)(g_computer_button_b + 0x15) &= 0xef;
+      *(byte *)(g_computer_button_b + 0x14) |= 4;
     }
     else {
-      *(ushort *)(DAT_002107ec + 0x14) |= 0x1004;
+      *(ushort *)(g_computer_button_b + 0x14) |= 0x1004;
     }
   }
   else {
-    *(ushort *)(DAT_002107e8 + 0x14) |= 0x1004;
-    *(ushort *)(DAT_002107ec + 0x14) |= 0x1004;
+    *(ushort *)(g_computer_button_a + 0x14) |= 0x1004;
+    *(ushort *)(g_computer_button_b + 0x14) |= 0x1004;
   }
   awayteam_update_span_bounds(0xf,0x37,0xa7,0x18e);
   return;
@@ -1441,9 +1510,9 @@ void computer_57574(Menu *self)
 
 {
   
-  self->field11_0x18 = DAT_00210924;
+  self->field11_0x18 = g_space_env_a;
   self->field12_0x1c = (undefined *)sound_load_sample("level2.mac",0,0);
-  self->field13_0x20 = DAT_00210930;
+  self->field13_0x20 = g_space_env_b;
   return;
 }
 

@@ -455,6 +455,9 @@ Progress, sixth pass on 2026-12-14: the object module (0xa7748–0xabd08).
   - `object_perform_action` (0.997): one instruction.  The original negates in a register before it stores the TALK walk offset
     (`neg eax; mov [t],eax`); this compiler stores and then negates the slot (`neg dword [t]`) for every spelling tried (`-w`, `0 - w`,
     casts on the arm or the whole conditional, an `if`/`else` into a variable).  `w * -1` gives the right order but `imul`.
+    The same single instruction is all that separates `space_tactic_when_speed` (0x809d1) and `space_tactic_when_orientation`
+    (0x80700, both 0.991) from the original: `switch (s > 0 ? s : -s)`.  Retested 2026-12-20 with 10.0a and 9.5, `-d1`/`-d2`/`-d3`,
+    `-3s`/`-5s`, `abs`/`labs`, `0 - s`, an unsigned arm: all store, then `neg dword [t]`.
   - `object_queue_op` (0.998): byte-identical code; its switch jump table sits one byte later because `object_perform_action`, just
     before it, is one byte longer.
   - `Object::unload` (0.97): the two `delete`s' temporaries (pointer, result) take their stack slots in the opposite order.  The same

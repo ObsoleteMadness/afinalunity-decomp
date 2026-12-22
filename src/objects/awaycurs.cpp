@@ -1,9 +1,10 @@
 /** @file awaycurs.cpp */
 
+#define NOPROTO_awaycurs_idle_cursor_timer
 #define NOPROTO_awaycurs_get_dat_20fdcc
 #define NOPROTO_awaycurs_idle_chatter
 #define NOPROTO_awaycurs_3d61a
-#define NOPROTO_awaycurs_3d483
+#define NOPROTO_awaycurs_load_cursors
 
 #include "platform.h"
 #include "types.h"
@@ -22,7 +23,7 @@ int runtime_b1809(...);
 int runtime_b186c(...);
 int runtime_b55b8(...);
 int runtime_b595a(...);
-void awaycurs_3d483(void);
+void awaycurs_load_cursors(void);
 
 void awaycurs_bad_timer_val(uint param_1,uint param_2)
 
@@ -72,74 +73,64 @@ undefined4 awaycurs_get_dat_20fdcc(void)
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x3cdf3, 99 bytes. */
-char * awaycurs_3cdf3(char *param_1,int param_2)
+char * awaycurs_find_char_in_line(char *param_1,int param_2)
 
 {
-  char *local_18;
-  int local_14;
-  
-  for (; (*param_1 != '\n' && (*param_1 != '\0')); param_1 = param_1 + 1) {
-    if (*param_1 == param_2) {
+  while (*param_1 != '\n' && *param_1 != '\0') {
+    if ((signed char)*param_1 == param_2) {
       return param_1;
     }
+    param_1++;
   }
-  if (*param_1 == param_2) {
-    local_18 = param_1;
-  }
-  else {
-    local_18 = (char *)0x0;
-  }
-  return local_18;
+  return ((signed char)*param_1 == param_2) ? param_1 : (char *)0;
 }
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x3ce56, 68 bytes. */
-uint awaycurs_3ce56(uint *param_1,uint param_2)
+uint awaycurs_skip_line(char **param_1,char *param_2)
 
 {
-  char *pcVar1;
-  
-  do {
-    pcVar1 = (char *)*param_1;
-    *param_1 = *param_1 + 1;
-    if (*pcVar1 == '\n') {
-      return *param_1;
+  for (;;) {
+    if (*(*param_1)++ == '\n') {
+      return (uint)*param_1;
     }
-  } while (*param_1 < param_2);
-  return 0;
+    if (*param_1 >= param_2) {
+      return 0;
+    }
+  }
 }
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x3ce9a, 271 bytes. */
-undefined4 awaycurs_3ce9a(undefined4 param_1,int param_2,undefined4 param_3)
+undefined4 awaycurs_find_section(undefined4 param_1,int param_2,undefined4 param_3)
 
 {
   undefined4 local_14;
-  
+
   local_14 = param_1;
-  do {
-    if (runtime_b55b8(local_14) == param_2) {
-      if (awaycurs_3ce56(&local_14,param_3) == 0) {
-        return 0;
-      }
-      return local_14;
-    }
-    if (awaycurs_3ce56(&local_14,param_3) == 0) {
+  while (runtime_b55b8(local_14) != param_2) {
+    if (awaycurs_skip_line(&local_14,param_3) == 0) {
       return 0;
     }
-    while (awaycurs_3cdf3(local_14,0x23) == (char *)0x0) {
+    while (awaycurs_find_char_in_line(local_14,0x23) == (char *)0x0) {
       if (runtime_b186c(local_14,"EOF",3) == 0) {
         return 0;
       }
-      if (awaycurs_3ce56(&local_14,param_3) == 0) {
+      if (awaycurs_skip_line(&local_14,param_3) == 0) {
         return 0;
       }
     }
-    if (awaycurs_3ce56(&local_14,param_3) == 0) {
+    if (awaycurs_skip_line(&local_14,param_3) == 0) {
       return 0;
     }
-  } while (runtime_b186c(local_14,"EOF",3) != 0);
-  return 0;
+    if (runtime_b186c(local_14,"EOF",3) == 0) {
+      return 0;
+    }
+  }
+  if (awaycurs_skip_line(&local_14,param_3) == 0) {
+    return 0;
+  }
+  return local_14;
 }
 
 extern char * PTR_s_ANYONE_00159838;
@@ -160,25 +151,25 @@ char * awaycurs_3cfa9(int param_1,int param_2,undefined4 *param_3,int *param_4)
     return (char *)0x0;
   }
   local_1c = *(int *)&g_vmstate->field_0xe0 + *(int *)&g_vmstate->field_0xdc;
-  local_20 = (char *)awaycurs_3ce9a(*(undefined4 *)&g_vmstate->field_0xdc,DAT_0020fdcc,local_1c);
+  local_20 = (char *)awaycurs_find_section(*(undefined4 *)&g_vmstate->field_0xdc,DAT_0020fdcc,local_1c);
   if (local_20 != (char *)0x0) {
     *param_4 = runtime_b55b8(local_20);
     local_28 = (uint)(param_2 == 2);
     local_14 = local_28;
-    if (awaycurs_3ce56(&local_20,local_1c) != 0) {
+    if (awaycurs_skip_line(&local_20,local_1c) != 0) {
       local_18 = 0;
       while (local_18 != local_14) {
-        while (awaycurs_3cdf3(local_20,0x7e) == (char *)0x0) {
-          if ((runtime_b186c(local_20,"EOF",3) == 0) || (awaycurs_3ce56(&local_20,local_1c) == 0)) {
+        while (awaycurs_find_char_in_line(local_20,0x7e) == (char *)0x0) {
+          if ((runtime_b186c(local_20,"EOF",3) == 0) || (awaycurs_skip_line(&local_20,local_1c) == 0)) {
             return (char *)0x0;
           }
         }
         local_18++;
-        if (awaycurs_3ce56(&local_20,local_1c) == 0) {
+        if (awaycurs_skip_line(&local_20,local_1c) == 0) {
           return (char *)0x0;
         }
       }
-      local_2c = awaycurs_3cdf3(local_20,0x2c);
+      local_2c = awaycurs_find_char_in_line(local_20,0x2c);
       if (local_2c == (char *)0x0) {
         return (char *)0x0;
       }
@@ -189,13 +180,13 @@ char * awaycurs_3cfa9(int param_1,int param_2,undefined4 *param_3,int *param_4)
               do {
                 local_2c++;
               } while (*local_2c == ' ');
-              *param_3 = (undefined4)(awaycurs_3cdf3(local_20,10) + (-1 - (int)local_2c));
+              *param_3 = (undefined4)(awaycurs_find_char_in_line(local_20,10) + (-1 - (int)local_2c));
               return local_2c;
             }
             break;
           }
         }
-        if ((awaycurs_3ce56(&local_20,local_1c) == 0) || (local_2c = awaycurs_3cdf3(local_20,0x2c), local_2c == (char *)0x0)) {
+        if ((awaycurs_skip_line(&local_20,local_1c) == 0) || (local_2c = awaycurs_find_char_in_line(local_20,0x2c), local_2c == (char *)0x0)) {
           return (char *)0x0;
         }
       }
@@ -255,7 +246,7 @@ void awaycurs_idle_chatter(void)
   g_next_chatter_tick = g_game_clock + g_chatter_interval_sec * AWAYCURS_TICKS_PER_SECOND;
 }
 
-void awaycurs_3d380(int *param_1)
+void awaycurs_set_cursor(int *param_1)
 
 {
   mouse_hide();
@@ -264,8 +255,8 @@ void awaycurs_3d380(int *param_1)
   }
   DAT_001583a8 = (int)(short)*param_1;
   DAT_001583ac = *param_1 >> 0x10;
-  DAT_001583b0 = *(int *)((char *)param_1 + 2) >> 0x10;
-  DAT_001583b4 = param_1[1] >> 0x10;
+  *(int *)&DAT_001583b0 = *(int *)((char *)param_1 + 2) >> 0x10;
+  *(int *)&DAT_001583b4 = param_1[1] >> 0x10;
   PTR_DAT_001583b8 = (undefined *)param_1[2];
   DAT_0020fea4 = DAT_001583a8 * DAT_001583ac * 2;
   if ((Menu *)PTR_DAT_001583b8 != (Menu *)&DAT_001583e8) {
@@ -288,7 +279,7 @@ void awaycurs_3d42f(undefined2 *param_1)
   return;
 }
 
-void awaycurs_3d483(void)
+void awaycurs_load_cursors(void)
 
 {
   int local_24;
@@ -297,7 +288,7 @@ void awaycurs_3d483(void)
   Menu *local_18;
   Menu *local_14;
   
-  DAT_0020fe9c = (undefined4)(_ncalloc(0xc7c8,0xf463c));
+  DAT_0020fe9c = (undefined4)(_ncalloc(0xc7c8,"cursor","..\\objects\\awaycurs.cpp",0x80));
   if (DAT_0020fe9c != 0) {
     local_1c = (void *)(DAT_0020fe9c);
     local_18 = (Menu *)resmgr_2160c("cursor.dat",(SCRIPT *)local_20);
@@ -322,10 +313,10 @@ void awaycurs_3d483(void)
       local_1c = (void *)((int)local_1c + 0x800);
     }
     resmgr_free(local_18);
-    DAT_0020feb0 = (undefined2)DAT_001583a8;
-    DAT_0020feb2 = (undefined2)DAT_001583ac;
-    DAT_0020feb4 = DAT_001583b0;
-    DAT_0020feb6 = DAT_001583b4;
+    *(short *)&DAT_0020feb0 = *(short *)&DAT_001583a8;
+    *(short *)&DAT_0020feb2 = *(short *)&DAT_001583ac;
+    *(short *)&DAT_0020feb4 = *(short *)&DAT_001583b0;
+    *(short *)&DAT_0020feb6 = *(short *)&DAT_001583b4;
     DAT_0020feb8 = (undefined4)(PTR_DAT_001583b8);
   }
   return;
@@ -343,185 +334,198 @@ void awaycurs_3d61a(void)
       sprite_free(DAT_0020fec4,"..\\objects\\awaycurs.cpp",0xb3);
       DAT_0020fec4 = 0;
     }
-    awaycurs_3d380(&DAT_0020feb0);
+    awaycurs_set_cursor(&DAT_0020feb0);
   }
   return;
 }
 
-void awaycurs_3d691(int param_1,int param_2)
+void awaycurs_select_cursor(int param_1,int param_2)
 
 {
-  int local_1c;
-  int local_18;
-  int local_14;
-  
-  local_14 = param_1;
-  if (param_1 < 1) {
-    if (-2 < param_1) {
-      if (param_1 < 0) {
-        awaycurs_3d380(&DAT_0020feb0);
-        return;
-      }
-      local_1c = 0;
-    }
-  }
-  else if (param_1 <= 1) {
-    local_1c = 6;
-  }
-  else if (param_1 < 3) {
-    local_1c = 4;
-  }
-  else if (param_1 <= 3) {
-    local_1c = 2;
-    if (DAT_001597cc != -1) {
-      return;
-    }
-  }
-  else if ((7 < param_1) && (param_1 <= 0xb)) {
-    local_1c = param_1;
+  int slot;
+  char *entry;
+  switch (param_1) {
+  case 0:
+    slot = 0;
+    break;
+  case 3:
+    slot = 2;
+    if (DAT_001597cc != -1) return;
+    break;
+  case 2:
+    slot = 4;
+    break;
+  case 1:
+    slot = 6;
+    break;
+  case 8:
+  case 9:
+  case 10:
+  case 0xb:
+    slot = param_1;
+    break;
+  case -1:
+    awaycurs_set_cursor(&DAT_0020feb0);
+    return;
   }
   if (param_2 != 0) {
-    local_1c++;
+    slot++;
   }
-  if ((local_1c != DAT_0020fea0) || (PTR_DAT_001583b8 != *(undefined **)(&DAT_00159890 + local_1c * 0xc))) {
-    DAT_0020fea0 = local_1c;
-    awaycurs_3d380(&DAT_00159888 + local_1c * 0xc);
+  entry = (char *)&DAT_00159888 + slot * 0xc;
+  if (slot == DAT_0020fea0 && PTR_DAT_001583b8 == *(undefined **)(entry + 8)) {
+  } else {
+    DAT_0020fea0 = slot;
+    awaycurs_set_cursor(entry);
   }
   return;
 }
 
-int awaycurs_3d791(int param_1)
+#define g_cursor_depth (*(int *)&DAT_0020fed4)  /**< DOS 0x20fed4: depth of the pushed-cursor stack (signed) */
+
+/** @brief Push (param_1 > 0) or pop (param_1 == 0) the cursor stack, saving/restoring the idle timer; returns the depth.
+ *  @note DOS VA 0x3d791 [asm]. */
+int awaycurs_cursor_stack(int param_1)
 
 {
-  int iVar1;
-  
   if (param_1 > 0) {
-    if (0x13 < DAT_0020fed4) {
+    if (g_cursor_depth >= 0x14) {
       sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
     }
-    *(int *)(&DAT_0020ffc8 + DAT_0020fed4 * 4) = DAT_0020feac;
-    iVar1 = DAT_0020fed4;
+    *(int *)(&DAT_0020ffc8 + g_cursor_depth * 4) = DAT_0020feac;
     DAT_0020feac = 0;
-    DAT_0020fed4 = DAT_0020fed4 + 1;
-    awaycurs_3d42f(&DAT_0020fed8 + iVar1 * 0xc);
+    awaycurs_3d42f(&DAT_0020fed8 + g_cursor_depth++ * 0xc);
     if (DAT_0020feb8 != 0) {
-      awaycurs_3d380(&DAT_0020feb0);
+      awaycurs_set_cursor(&DAT_0020feb0);
     }
   }
   else {
-    if ((param_1 == 0) && (0 < DAT_0020fed4)) {
-      DAT_0020fed4 = DAT_0020fed4 + -1;
-      if (*(int *)(&DAT_0020fee0 + DAT_0020fed4 * 0xc) != 0) {
-        awaycurs_3d380(&DAT_0020fed8 + DAT_0020fed4 * 0xc);
-      }
-      DAT_0020feac = *(int *)(&DAT_0020ffc8 + DAT_0020fed4 * 4);
-      if ((DAT_0020feac != 0) && (!(DAT_0020fea8))) {
-        DAT_0020feac = 0;
+    if (param_1 == 0) {
+      if (0 < g_cursor_depth) {
+        g_cursor_depth = g_cursor_depth + -1;
+        if (*(int *)(&DAT_0020fee0 + g_cursor_depth * 0xc) != 0) {
+          awaycurs_set_cursor(&DAT_0020fed8 + g_cursor_depth * 0xc);
+        }
+        DAT_0020feac = *(int *)(&DAT_0020ffc8 + g_cursor_depth * 4);
+        if (DAT_0020feac != 0 && !*(char *)&DAT_0020fea8) {
+          DAT_0020feac = 0;
+        }
       }
     }
   }
-  return DAT_0020fed4;
+  return g_cursor_depth;
 }
 
-void awaycurs_3d89d(int param_1,undefined4 param_2)
+/** A cursor image header: size, hotspot and the pixel buffer (12 bytes, copied whole). */
+struct CursorImage {
+  short w;       /**< width in pixels */
+  short h;       /**< height in pixels */
+  short hot_x;   /**< hotspot x */
+  short hot_y;   /**< hotspot y */
+  void *pixels;  /**< pixel data */
+};
+#define g_cursor_cur (*(CursorImage *)&DAT_0020febc)    /**< DOS 0x20febc: the cursor being installed */
+#define g_cursor_saved (*(CursorImage *)&DAT_0020fec8)  /**< DOS 0x20fec8: copy of the installed cursor */
+#define CURSOR_W (*(int *)((char *)&DAT_0020febc - 2) >> 16)  /**< g_cursor_cur.w, loaded as the original does */
+#define CURSOR_H (*(int *)&DAT_0020febc >> 16)                /**< g_cursor_cur.h */
+
+/** @brief Build and install the away-team cursor from sprite param_1 (0 restores the default arrow).
+ *  @note DOS VA 0x3d89d [asm]. */
+void awaycurs_install_cursor(int param_1,undefined4 param_2)
 
 {
   Menu *self;
-  int local_28;
-  uint local_24;
-  int local_20;
-  short *local_1c;
-  int local_18;
-  int local_14;
-  
+  int hot_y;
+  int hot_x;
+  int *entry_ptr;
+  char *pixels;
+  int i;
+
   if (DAT_0020fec4 != 0) {
-    for (local_14 = 0; local_14 < DAT_0020fed4; local_14 = local_14 + 1) {
-      if ((uint)*(int *)(&DAT_0020fee0 + local_14 * 0xc) == DAT_0020fec4) {
-        *(undefined4 *)(&DAT_0020fee0 + local_14 * 0xc) = 0;
+    for (i = 0; i < (int)DAT_0020fed4; i = i + 1) {
+      if (*(int *)(&DAT_0020fee0 + i * 0xc) == (int)DAT_0020fec4) {
+        *(undefined4 *)(&DAT_0020fee0 + i * 0xc) = 0;
       }
     }
     sprite_free(DAT_0020fec4,"..\\objects\\awaycurs.cpp",0x12e);
-    DAT_0020fec4 = (undefined4)((void *)0x0);
+    DAT_0020fec4 = 0;
   }
   DAT_001597cc = param_2;
-  if (param_1 == 0) {
+  if (param_1 != 0) {
+    if ((sprite_2763c(param_1) < 5) || (sprite_27618(param_1) < 5)) {
+      sprite_2619f(param_1);
+      if ((sprite_2763c(param_1) <= 5) || (sprite_27618(param_1) <= 5)) {
+        sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+      }
+    }
+    entry_ptr = (int *)awaycurs_3dcb0(param_1);
+    g_cursor_cur.w = (short)sprite_2763c(param_1);
+    g_cursor_cur.h = (short)sprite_27618(param_1);
+    if (*(short *)entry_ptr != (short)0) {
+      hot_x = *(short *)entry_ptr;
+    }
+    else {
+      hot_x = sprite_2763c(param_1) / 2;
+    }
+    g_cursor_cur.hot_x = (short)hot_x;
+    if (*(short *)((char *)entry_ptr + 2) != (short)0) {
+      hot_y = *entry_ptr >> 16;
+    }
+    else {
+      hot_y = sprite_27618(param_1) / 2;
+    }
+    g_cursor_cur.hot_y = (short)hot_y;
+    DAT_0020fec4 = (undefined4)_ncalloc(CURSOR_H * CURSOR_W * 2,"cursor image","..\\objects\\awaycurs.cpp",0x140);
+    if (DAT_0020fec4 == 0) {
+      sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+    }
+    pixels = (char *)awaycurs_3dc90(param_1);
+    if (pixels == 0) {
+      sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+    }
+    self = (Menu *)util_alloc_zeroed_b(CURSOR_H * CURSOR_W + 0x14,"..\\objects\\awaycurs.cpp",0x147);
+    awayteam_333ad(CURSOR_W,CURSOR_H,pixels,self);
+    awayteam_33cdc(self,DAT_0020fec4);
+    awaycurs_set_cursor(&DAT_0020febc);
+    g_cursor_saved = g_cursor_cur;
+    util_free(self);
+  }
+  else {
     if (DAT_0020feb8 == 0) {
       awaycurs_3d42f(&DAT_0020feb0);
     }
-    DAT_0020fed0 = (undefined4)((void *)0x0);
-    awaycurs_3d380(&DAT_0020feb0);
-    return;
+    DAT_0020fed0 = 0;
+    awaycurs_set_cursor(&DAT_0020feb0);
   }
-  if ((sprite_2763c(param_1) < 5) || (sprite_27618(param_1) < 5)) {
-    sprite_2619f(param_1);
-    if ((sprite_2763c(param_1) <= 5) || (sprite_27618(param_1) <= 5)) {
-      sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
-    }
-  }
-  local_1c = (short *)awaycurs_3dcb0(param_1);
-  (*(undefined2 *)((char *)&DAT_0020febc + 0)) = (short)sprite_2763c(param_1);
-  (*(undefined2 *)((char *)&DAT_0020febc + 2)) = (short)sprite_27618(param_1);
-  if (*local_1c != 0) {
-    local_20 = *local_1c;
-  }
-  else {
-    local_20 = (short)(sprite_2763c(param_1) / 2);
-  }
-  DAT_0020fec0 = CONCAT22((*(undefined2 *)((char *)&DAT_0020fec0 + 2)),local_20);
-  if (local_1c[1] != 0) {
-    local_24 = (undefined2)((uint)*(undefined4 *)local_1c >> 0x10);
-  }
-  else {
-    local_24 = (undefined2)(sprite_27618(param_1) / 2);
-  }
-  DAT_0020fec0 = CONCAT22(local_24,(undefined2)DAT_0020fec0);
-  DAT_0020fec4 = (undefined4)(_ncalloc((int)(*(undefined2 *)((char *)&DAT_0020febc + 2)) * (int)(short)DAT_0020febc * 2,0xf46db));
-  if (DAT_0020fec4 == 0) {
-    sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
-  }
-  local_18 = awaycurs_3dc90(param_1);
-  if (local_18 == 0) {
-    sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
-  }
-  self = (Menu *)(util_alloc_zeroed_b((int)(short)DAT_0020febc * (int)(*(undefined2 *)((char *)&DAT_0020febc + 2)) + 0x14, "..\\objects\\awaycurs.cpp",0x147));
-  awayteam_333ad((int)(short)DAT_0020febc,(int)(*(undefined2 *)((char *)&DAT_0020febc + 2)),local_18,self);
-  awayteam_33cdc(self,DAT_0020fec4);
-  awaycurs_3d380(&DAT_0020febc);
-  DAT_0020fec8 = DAT_0020febc;
-  DAT_0020fecc = DAT_0020fec0;
-  DAT_0020fed0 = DAT_0020fec4;
-  util_free(self);
-  return;
 }
 
-void awaycurs_3db6a(undefined4 param_1)
+void awaycurs_idle_cursor_timer(unsigned char mode)
 
 {
-  bool local_14;
-  int local_18;
-  
-  if ((byte)param_1 == 0) {
-    if (!!(DAT_0020fea8)) {
-      awaycurs_3d380(&DAT_0020fdd8);
-      DAT_0020fea8 = '\0';
+  switch (mode) {
+  case 0:
+    if (*(char *)&DAT_0020fea8 != (char)0) {
+      awaycurs_set_cursor(&DAT_0020fdd8);
+      DAT_0020fea8 = 0;
     }
     DAT_0020feac = 0;
-  }
-  else if ((byte)param_1 < 2) {
+    break;
+  case 1:
     if (DAT_0020feac == 0) {
       DAT_0020feac = g_game_clock + 100;
     }
-  }
-  else if (((((byte)param_1 == 2) && (DAT_0020feac != 0)) && (DAT_0020feac < g_game_clock)) && (local_14 = awayteam_3575c(), local_14)) {
-    if (!(DAT_0020fea8)) {
-      awaycurs_3d42f(&DAT_0020fdd8);
-      DAT_0020fea8 = '\x01';
+    break;
+  case 2:
+    if (DAT_0020feac != 0 && (int)DAT_0020feac < (int)g_game_clock && awayteam_3575c()) {
+          if (*(char *)&DAT_0020fea8 == (char)0) {
+            awaycurs_3d42f(&DAT_0020fdd8);
+            DAT_0020fea8 = 1;
+          }
+          DAT_0020feac = g_game_clock + 100;
+          DAT_0020fde4 = ((int)DAT_0020fde4 + 1) % 0xf;
+          awaycurs_set_cursor(&DAT_0020fde8 + DAT_0020fde4 * 0xc);
     }
-    DAT_0020feac = g_game_clock + 100;
-    DAT_0020fde4 = (DAT_0020fde4 + 1) % 0xf;
-    awaycurs_3d380(&DAT_0020fde8 + DAT_0020fde4 * 0xc);
+    break;
   }
-  return;
 }
 
 /** @brief (not yet identified)
@@ -543,60 +547,72 @@ int awaycurs_3dcb0(int param_1)
 /** @brief Closest point on a segment (clamped projection) and its distance
  *  @see docs/engine/away-mission.md
  *  @note DOS VA 0x3dcd0, 374 bytes. */
-int awaycurs_3dcd0(int param_1,int param_2,int param_3,int param_4,int param_5,int param_6,
+int awaycurs_dist_to_segment(int param_1,int param_2,int param_3,int param_4,int param_5,int param_6,
                 int *param_7,int *param_8)
 
 {
-  double dVar1;
-  int *extraout_EAX;
-  int *extraout_EAX_00;
-  
-  dVar1 = (double)((param_2 - param_6) * (param_2 - param_4) - (param_3 - param_1) * (param_1 - param_5)) / ((double)((param_4 - param_2) * (param_4 - param_2)) + (double)((param_3 - param_1) * (param_3 - param_1)));
-  if (0.0 > dVar1) {
+  double unused_v;
+  double u;
+  double len2;
+  int d;
+
+  d = param_3 - param_1;
+  len2 = (double)(d * d);
+  d = param_4 - param_2;
+  len2 = (double)(d * d) + len2;
+  u = (double)((param_2 - param_6) * (param_2 - param_4) - (param_1 - param_5) * (param_3 - param_1)) / len2;
+  unused_v = (double)((param_2 - param_6) * (param_3 - param_1) - (param_1 - param_5) * (param_4 - param_2)) / len2;
+  if (0.0 > u) {
     *param_7 = param_1;
     *param_8 = param_2;
   }
   else {
-    if (dVar1 > 1.0) {
+    if (u > 1.0) {
       *param_7 = param_3;
       *param_8 = param_4;
     }
     else {
-      *extraout_EAX = (int)ROUND(__CHP(g_x87_lost));
-      *extraout_EAX_00 = (int)ROUND(__CHP(g_x87_lost));
+      *param_7 = (int)((param_3 - param_1) * u + param_1);
+      *param_8 = (int)((param_4 - param_2) * u + param_2);
     }
   }
-  sqrt((double)((*param_8 - param_6) * (*param_8 - param_6)) + (double)((*param_7 - param_5) * (*param_7 - param_5)));
-  return (int)ROUND(__CHP(g_x87_lost));
+  d = *param_7 - param_5;
+  len2 = (double)(d * d);
+  d = *param_8 - param_6;
+  len2 = (double)(d * d) + len2;
+  return (int)sqrt(len2);
 }
 
 /** @brief Segment/segment intersection (returns -1,-1 for none)
  *  @see docs/engine/away-mission.md
  *  @note DOS VA 0x3de46, 322 bytes. */
-void awaycurs_3de46(int param_1,int param_2,int param_3,int param_4,int param_5,int param_6,
+void awaycurs_segment_intersect(int param_1,int param_2,int param_3,int param_4,int param_5,int param_6,
                  int param_7,int param_8,undefined4 *param_9,undefined4 *param_10)
 
 {
-  int *extraout_EAX_00;
-  int *extraout_EAX;
-  float fVar2;
-  float fVar1;
-  
-  fVar1 = (float)((param_3 - param_1) * (param_8 - param_6) - (param_7 - param_5) * (param_4 - param_2));
-  if (ABS(fVar1) == 0.0) {
+  float det;
+  float num_u;
+  float num_t;
+  float u;
+  float t;
+
+  det = (float)((param_3 - param_1) * (param_8 - param_6) - (param_4 - param_2) * (param_7 - param_5));
+  num_u = (float)((param_2 - param_6) * (param_7 - param_5) - (param_1 - param_5) * (param_8 - param_6));
+  num_t = (float)((param_2 - param_6) * (param_3 - param_1) - (param_1 - param_5) * (param_4 - param_2));
+  if ((*(unsigned *)&det & 0x7fffffff) == 0) {
     *param_9 = 0xffffffff;
     *param_10 = 0xffffffff;
   }
   else {
-    fVar2 = (float)((param_2 - param_6) * (param_7 - param_5) - (param_8 - param_6) * (param_1 - param_5)) / fVar1;
-    fVar1 = (float)((param_2 - param_6) * (param_3 - param_1) - (param_4 - param_2) * (param_1 - param_5)) / fVar1;
-    if ((((fVar2 < 0.0) || (1.0 < fVar2)) || (fVar1 < 0.0)) || (1.0 < fVar1)) {
+    u = num_u / det;
+    t = num_t / det;
+    if ((((0.0f > u) || (1.0f < u)) || (0.0f > t)) || (1.0f < t)) {
       *param_9 = 0xffffffff;
       *param_10 = 0xffffffff;
     }
     else {
-      *extraout_EAX = (int)ROUND(__CHP(g_x87_lost));
-      *extraout_EAX_00 = (int)ROUND(__CHP(g_x87_lost));
+      *param_9 = (int)((param_3 - param_1) * u + param_1);
+      *param_10 = (int)((param_4 - param_2) * u + param_2);
     }
   }
   return;
@@ -604,99 +620,93 @@ void awaycurs_3de46(int param_1,int param_2,int param_3,int param_4,int param_5,
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x3df88, 93 bytes. */
-int awaycurs_3df88(int param_1,int param_2,int param_3,int param_4)
+int awaycurs_distance(int param_1,int param_2,int param_3,int param_4)
 
 {
-  float10 fVar1;
-  
-  sqrt((double)((param_3 - param_1) * (param_3 - param_1) + (param_4 - param_2) * (param_4 - param_2)));
-  fVar1 = __CHP(g_x87_lost);
-  return (int)ROUND(fVar1);
+  int dx;
+  int dy;
+  int sum;
+
+  dx = param_3 - param_1;
+  dy = param_4 - param_2;
+  sum = dx * dx + dy * dy;
+  return (int)sqrt((double)sum);
 }
 
-/** @brief Pulls a point into a region: if the point is on a vertex it is kept, otherwise it tries offsets in growing squares up to 10 px until the point is inside. Prints "Didn't find region"
- *  @see docs/engine/away-mission.md
- *  @note DOS VA 0x3dfe5, 283 bytes. */
-undefined4 awaycurs_3dfe5(int *param_1,int *param_2,int param_3)
-
+/** Make (x, y) a cell inside the screen's walk region (screen +4: a count byte at +3, then 6-byte cells of
+ *  short id, x, y from +2). A listed cell is kept; otherwise the nearest cell within 10 steps that
+ *  awaycurs_point_in_polygon accepts replaces it.
+ *  @return 1, or 0 when none is found.
+ *  @note DOS VA 0x3dfe5 [asm]. */
+int awaycurs_3dfe5(int *x, int *y, char *screen)
 {
-  int local_24;
-  int local_20;
-  int local_1c;
-  bool bVar3;
-  uint extraout_var;
-  
-  local_24 = 0;
-  while( true ) {
-    if (**(int **)(param_3 + 4) >> 0x18 <= local_24) {
-      local_24 = 1;
-      do {
-        if (10 < local_24) {
-          mono_print("Didn\'t find region.\n");
-          return 0;
+  int i;
+  int dx;
+  int dy;
+  int tx;
+  int ty;
+
+  for (i = 0; (*(int *)(*(char **)(screen + 4)) >> 24) > i; ++i)
+    if ((*(int *)(*(char **)(screen + 4) + i * 6 + 2) >> 16) == *x && (*(int *)(*(char **)(screen + 4) + i * 6 + 4) >> 16) == *y)
+      return 1;
+  for (i = 1; i <= 10; ++i)
+    for (dx = -i; dx <= i; ++dx)
+      for (dy = -i; dy <= i; ++dy) {
+        tx = *x + dx;
+        ty = *y + dy;
+        if ((int)awaycurs_point_in_polygon(*(int *)(screen + 4), tx, ty) != 0) {
+          *x = tx;
+          *y = ty;
+          return 1;
         }
-        for (local_20 = -local_24; local_20 <= local_24; local_20 = local_20 + 1) {
-          for (local_1c = -local_24; local_1c <= local_24; local_1c = local_1c + 1) {
-            bVar3 = awaycurs_3f3e4(*(undefined4 *)(param_3 + 4),(*param_1) + local_20,(*param_2) + local_1c);
-            if ((int)(bVar3) != 0) {
-              *param_1 = (*param_1) + local_20;
-              *param_2 = (*param_2) + local_1c;
-              return 1;
-            }
-          }
-        }
-        local_24 = local_24 + 1;
-      } while( true );
-    }
-    if ((*(int *)(*(int *)(param_3 + 4) + local_24 * 6 + 2) >> 0x10 == *param_1) && (*(int *)(*(int *)(param_3 + 4) + local_24 * 6 + 4) >> 0x10 == *param_2)) break;
-    local_24 = local_24 + 1;
-  }
-  return 1;
+      }
+  mono_print("Didn't find region.\n");
+  return 0;
 }
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x3e100, 425 bytes. */
-short * awaycurs_3e100(undefined4 *param_1,undefined4 *param_2)
+short * awaycurs_nearest_region_edge(undefined4 *param_1,undefined4 *param_2)
 
 {
-  undefined4 local_44;
-  undefined4 local_40 [2];
-  int local_38;
-  int local_34;
-  short *local_30;
-  short *local_2c;
-  short *local_28;
-  int local_24;
-  int local_20;
-  undefined4 local_1c;
-  undefined4 local_18;
-  char *local_14;
-  
-  local_30 = *(short **)&g_vmstate->field_0xd4;
-  local_2c = (short *)0x0;
-  local_28 = (short *)0x0;
-  local_1c = *param_1;
-  local_18 = *param_2;
-  local_24 = 999999999;
-  for (local_38 = 0; local_38 < *local_30; local_38 = local_38 + 1) {
-    local_14 = (char *)regions_flag_ptr(*(undefined4 *)(local_30 + local_38 * 4 + 1));
-    if ((local_14 != (char *)0x0) && (*local_14 == '\x01')) {
-      local_2c = local_30 + local_38 * 4 + 1;
-      for (local_34 = 0; local_34 < **(int **)(local_2c + 2) >> 0x18; local_34 = local_34 + 1) {
-        local_20 = awaycurs_3dcd0(*(int *)(*(int *)(local_2c + 2) + local_34 * 6 + 2) >> 0x10, *(int *)(*(int *)(local_2c + 2) + local_34 * 6 + 4) >> 0x10, *(int *)(((local_34 + 1) % (**(int **)(local_2c + 2) >> 0x18)) * 6 + *(int *)(local_2c + 2) + 2) >> 0x10, *(int *)(*(int *)(local_2c + 2) + ((local_34 + 1) % (**(int **)(local_2c + 2) >> 0x18)) * 6 + 4) >> 0x10,*param_1,*param_2,&local_44,local_40);
-        if (local_20 < local_24) {
-          local_1c = local_44;
-          local_18 = local_40[0];
-          local_28 = local_2c;
-          local_24 = local_20;
-          awaycurs_3dfe5(&local_1c,&local_18,local_2c);
+  int out_x;
+  int out_y;
+  int dist;
+  int i;
+  int j;
+  short *list;
+  short *region;
+  short *best;
+  int best_dist;
+  int x;
+  int y;
+  char *flag;
+
+  list = *(short **)&g_vmstate->field_0xd4;
+  region = (short *)0x0;
+  best = (short *)0x0;
+  x = *param_1;
+  y = *param_2;
+  best_dist = 999999999;
+  for (i = 0; i < *list; ++i) {
+    flag = (char *)regions_flag_ptr(*(undefined4 *)(list + i * 4 + 1));
+    if ((flag != (char *)0x0) && ((signed char)*flag == 1)) {
+      region = (short *)((char *)list + 2 + i * 8);
+      for (j = 0; j < **(int **)(region + 2) >> 0x18; ++j) {
+        dist = awaycurs_dist_to_segment(*(int *)(*(int *)(region + 2) + j * 6 + 2) >> 0x10, *(int *)(*(int *)(region + 2) + j * 6 + 4) >> 0x10, *(int *)(((j + 1) % (**(int **)(region + 2) >> 0x18)) * 6 + *(int *)(region + 2) + 2) >> 0x10, *(int *)(*(int *)(region + 2) + ((j + 1) % (**(int **)(region + 2) >> 0x18)) * 6 + 4) >> 0x10,*param_1,*param_2,&out_x,&out_y);
+        if (dist < best_dist) {
+          x = out_x;
+          y = out_y;
+          best = region;
+          best_dist = dist;
+          awaycurs_3dfe5(&x,&y,(char *)region);
         }
       }
     }
   }
-  *param_1 = local_1c;
-  *param_2 = local_18;
-  return local_28;
+  *param_1 = x;
+  *param_2 = y;
+  return best;
 }
 
 /** @brief (not yet identified)
@@ -759,7 +769,7 @@ int awaycurs_3e2a9(int param_1,int *param_2,int param_3,int param_4,char *param_
       if ((iVar4 != param_6) && ((int)(awayteam_3cc3c(local_60->field141_0xe8)) == 0)) {
         local_38 = *(int *)&local_60->field8_0x10 - (((int)local_60->field23_0x3c >> 0x10) - ((int)local_60->field23_0x3c >> 0x1f) >> 1);
         local_34 = *(int *)&local_60->field8_0x10 + (((int)local_60->field23_0x3c >> 0x10) - ((int)local_60->field23_0x3c >> 0x1f) >> 1);
-        if ((local_38 <= param_3) && (((param_3 <= local_34 && (awaycurs_3de46(local_2c,local_28,param_3,param_4,local_38,local_60->field10_0x14,local_34, local_60->field10_0x14,&local_58,&local_54), local_58 != -1)) && (local_4c = (local_58 - local_2c) * (local_58 - local_2c) + (local_54 - local_28) * (local_54 - local_28), local_4c < local_50)))) {
+        if ((local_38 <= param_3) && (((param_3 <= local_34 && (awaycurs_segment_intersect(local_2c,local_28,param_3,param_4,local_38,local_60->field10_0x14,local_34, local_60->field10_0x14,&local_58,&local_54), local_58 != -1)) && (local_4c = (local_58 - local_2c) * (local_58 - local_2c) + (local_54 - local_28) * (local_54 - local_28), local_4c < local_50)))) {
           if (runtime_b595a(param_3 - local_38) < runtime_b595a(param_3 - local_34)) {
             local_40 = local_38 + -1;
             if (runtime_b595a((local_60->field10_0x14 + -1) - param_4) < runtime_b595a((local_60->field10_0x14 + 1) - param_4)) {
@@ -818,32 +828,31 @@ int awaycurs_3e2a9(int param_1,int *param_2,int param_3,int param_4,char *param_
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x3e65c, 311 bytes. */
-int awaycurs_3e65c(int param_1,int *param_2,int param_3,int param_4,undefined4 param_5,
+int awaycurs_path_append(int param_1,int *param_2,int param_3,int param_4,undefined4 param_5,
                 undefined4 param_6)
 
 {
-  int local_20;
-  int local_18;
-  undefined4 uVar1;
-  
-  if (((((*param_2 > 1) && (*(int *)(*param_2 * 0x10 + param_1 + -0x10) == param_3))) && (*(int *)(*param_2 * 0x10 + param_1 + -0xc) == param_4))) {
-    *(short *)(*param_2 * 0x10 + param_1 + -4) = (short)(signed char)param_5;
-    local_20 = 0;
-  }
-  else {
-    local_18 = *param_2;
-    local_20 = awaycurs_3e2a9(param_1,param_2,param_3,param_4,&param_5,param_6);
-    *(short *)(*param_2 * 0x10 + param_1 + 0xc) = (short)(signed char)param_5;
-    *(int *)(*param_2 * 0x10 + param_1) = param_3;
-    *(int *)(*param_2 * 0x10 + param_1 + 4) = param_4;
-    *param_2 = *param_2 + 1;
-    local_20++;
-    for (local_18 = local_18 + -1; local_18 < *param_2; local_18++) {
-      uVar1 = awayteam_3c31c(*(undefined4 *)(local_18 * 0x10 + param_1 + -0x10), *(undefined4 *)(local_18 * 0x10 + param_1 + -0xc), *(undefined4 *)(local_18 * 0x10 + param_1), *(undefined4 *)(local_18 * 0x10 + param_1 + 4));
-      *(short *)(local_18 * 0x10 + param_1 + 8) = (short)(signed char)uVar1;
+  int start;
+  int j;
+  int count;
+
+  if (*param_2 > 1) {
+    if (*(int *)(*param_2 * 0x10 + param_1 + -0x10) == param_3 && *(int *)(*param_2 * 0x10 + param_1 + -0xc) == param_4) {
+        *(short *)(*param_2 * 0x10 + param_1 + -4) = (short)(signed char)param_5;
+      return 0;
     }
   }
-  return local_20;
+  start = *param_2 - 1;
+  count = awaycurs_3e2a9(param_1,param_2,param_3,param_4,&param_5,param_6);
+  *(short *)(*param_2 * 0x10 + param_1 + 0xc) = (short)(signed char)param_5;
+  *(int *)(*param_2 * 0x10 + param_1) = param_3;
+  *(int *)(*param_2 * 0x10 + param_1 + 4) = param_4;
+  (*param_2)++;
+  count++;
+  for (j = start; j < *param_2; ++j) {
+    *(short *)(j * 0x10 + param_1 + 8) = (short)(signed char)awayteam_facing_for_step(*(undefined4 *)(j * 0x10 + param_1 + -0x10), *(undefined4 *)(j * 0x10 + param_1 + -0xc), *(undefined4 *)(j * 0x10 + param_1), *(undefined4 *)(j * 0x10 + param_1 + 4));
+  }
+  return count;
 }
 
 /** @brief (not yet identified)
@@ -884,10 +893,10 @@ undefined4 awaycurs_3e793(int *param_1,int *param_2,int param_3,int *param_4,int
       local_54 = 0;
     }
     else {
-      local_2c = awaycurs_3e65c(param_5,param_4,param_6,param_7,*param_2,param_8);
+      local_2c = awaycurs_path_append(param_5,param_4,param_6,param_7,*param_2,param_8);
       local_28 = 0;
       for (local_50 = 0; local_50 < *param_4 + -1; local_50 = local_50 + 1) {
-        local_28 = local_28 + awaycurs_3df88(*(undefined4 *)(local_50 * 0x10 + param_5), *(undefined4 *)(local_50 * 0x10 + param_5 + 4), *(undefined4 *)(local_50 * 0x10 + param_5 + 0x10), *(undefined4 *)(local_50 * 0x10 + param_5 + 0x14));
+        local_28 = local_28 + awaycurs_distance(*(undefined4 *)(local_50 * 0x10 + param_5), *(undefined4 *)(local_50 * 0x10 + param_5 + 4), *(undefined4 *)(local_50 * 0x10 + param_5 + 0x10), *(undefined4 *)(local_50 * 0x10 + param_5 + 0x14));
       }
       if (local_28 < DAT_00210018) {
         DAT_00210018 = local_28;
@@ -905,9 +914,9 @@ undefined4 awaycurs_3e793(int *param_1,int *param_2,int param_3,int *param_4,int
         local_38 = *(int *)(param_1[1] + local_18[local_50 * 2 + 2] * 6 + 4) >> 0x10;
         local_34 = *(int *)(((local_18[local_50 * 2 + 2] + 1) % (*(int *)param_1[1] >> 0x18)) * 6 + param_1[1] + 2) >> 0x10;
         local_30 = *(int *)(((local_18[local_50 * 2 + 2] + 1) % (*(int *)param_1[1] >> 0x18)) * 6 + param_1[1] + 4) >> 0x10;
-        awaycurs_3de46(*(undefined4 *)(*param_4 * 0x10 + param_5 + -0x10), *(undefined4 *)(*param_4 * 0x10 + param_5 + -0xc),param_6,param_7,local_3c, local_38,local_34,local_30,&local_44,&local_40);
+        awaycurs_segment_intersect(*(undefined4 *)(*param_4 * 0x10 + param_5 + -0x10), *(undefined4 *)(*param_4 * 0x10 + param_5 + -0xc),param_6,param_7,local_3c, local_38,local_34,local_30,&local_44,&local_40);
         if ((local_44 < 0) || (local_40 < 0)) {
-          if (awaycurs_3df88(*(undefined4 *)(*param_4 * 0x10 + param_5 + -0x10), *(undefined4 *)(*param_4 * 0x10 + param_5 + -0xc),local_3c,local_38) + awaycurs_3df88(local_3c,local_38,param_6,param_7) < awaycurs_3df88(*(undefined4 *)(*param_4 * 0x10 + param_5 + -0x10), *(undefined4 *)(*param_4 * 0x10 + param_5 + -0xc),local_34,local_30) + awaycurs_3df88(local_34,local_30,param_6,param_7)) {
+          if (awaycurs_distance(*(undefined4 *)(*param_4 * 0x10 + param_5 + -0x10), *(undefined4 *)(*param_4 * 0x10 + param_5 + -0xc),local_3c,local_38) + awaycurs_distance(local_3c,local_38,param_6,param_7) < awaycurs_distance(*(undefined4 *)(*param_4 * 0x10 + param_5 + -0x10), *(undefined4 *)(*param_4 * 0x10 + param_5 + -0xc),local_34,local_30) + awaycurs_distance(local_34,local_30,param_6,param_7)) {
             local_44 = local_3c;
             local_40 = local_38;
           }
@@ -915,12 +924,12 @@ undefined4 awaycurs_3e793(int *param_1,int *param_2,int param_3,int *param_4,int
             local_44 = local_34;
             local_40 = local_30;
           }
-          local_2c = local_2c + awaycurs_3e65c(param_5,param_4,local_44,local_40,*param_2,param_8);
+          local_2c = local_2c + awaycurs_path_append(param_5,param_4,local_44,local_40,*param_2,param_8);
         }
-        local_2c = local_2c + awaycurs_3e65c(param_5,param_4,param_6,param_7,*param_2,param_8);
+        local_2c = local_2c + awaycurs_path_append(param_5,param_4,param_6,param_7,*param_2,param_8);
         local_28 = 0;
         for (local_4c = 0; local_4c < *param_4 + -1; local_4c = local_4c + 1) {
-          local_28 = local_28 + awaycurs_3df88(*(undefined4 *)(local_4c * 0x10 + param_5), *(undefined4 *)(local_4c * 0x10 + param_5 + 4), *(undefined4 *)(local_4c * 0x10 + param_5 + 0x10), *(undefined4 *)(local_4c * 0x10 + param_5 + 0x14));
+          local_28 = local_28 + awaycurs_distance(*(undefined4 *)(local_4c * 0x10 + param_5), *(undefined4 *)(local_4c * 0x10 + param_5 + 4), *(undefined4 *)(local_4c * 0x10 + param_5 + 0x10), *(undefined4 *)(local_4c * 0x10 + param_5 + 0x14));
         }
         if (local_28 < DAT_00210018) {
           DAT_00210018 = local_28;
@@ -941,9 +950,9 @@ undefined4 awaycurs_3e793(int *param_1,int *param_2,int param_3,int *param_4,int
         local_38 = *(int *)(param_1[1] + local_18[local_50 * 2 + 2] * 6 + 4) >> 0x10;
         local_34 = *(int *)(((local_18[local_50 * 2 + 2] + 1) % (*(int *)param_1[1] >> 0x18)) * 6 + param_1[1] + 2) >> 0x10;
         local_30 = *(int *)(((local_18[local_50 * 2 + 2] + 1) % (*(int *)param_1[1] >> 0x18)) * 6 + param_1[1] + 4) >> 0x10;
-        awaycurs_3de46(*(undefined4 *)(*param_4 * 0x10 + param_5 + -0x10), *(undefined4 *)(*param_4 * 0x10 + param_5 + -0xc),param_6,param_7,local_3c, local_38,local_34,local_30,&local_44,&local_40);
+        awaycurs_segment_intersect(*(undefined4 *)(*param_4 * 0x10 + param_5 + -0x10), *(undefined4 *)(*param_4 * 0x10 + param_5 + -0xc),param_6,param_7,local_3c, local_38,local_34,local_30,&local_44,&local_40);
         if ((local_44 < 0) || (local_40 < 0)) {
-          if (awaycurs_3df88(*(undefined4 *)(*param_4 * 0x10 + param_5 + -0x10), *(undefined4 *)(*param_4 * 0x10 + param_5 + -0xc),local_3c,local_38) + awaycurs_3df88(local_3c,local_38,param_6,param_7) < awaycurs_3df88(*(undefined4 *)(*param_4 * 0x10 + param_5 + -0x10), *(undefined4 *)(*param_4 * 0x10 + param_5 + -0xc),local_34,local_30) + awaycurs_3df88(local_34,local_30,param_6,param_7)) {
+          if (awaycurs_distance(*(undefined4 *)(*param_4 * 0x10 + param_5 + -0x10), *(undefined4 *)(*param_4 * 0x10 + param_5 + -0xc),local_3c,local_38) + awaycurs_distance(local_3c,local_38,param_6,param_7) < awaycurs_distance(*(undefined4 *)(*param_4 * 0x10 + param_5 + -0x10), *(undefined4 *)(*param_4 * 0x10 + param_5 + -0xc),local_34,local_30) + awaycurs_distance(local_34,local_30,param_6,param_7)) {
             local_44 = local_3c;
             local_40 = local_38;
           }
@@ -956,8 +965,8 @@ undefined4 awaycurs_3e793(int *param_1,int *param_2,int param_3,int *param_4,int
         local_20 = (byte *)regions_flag_ptr(*(undefined4 *)(iVar1 * 8 + local_1c + 2));
         if ((local_20 != (byte *)0x0) && ((*local_20 & 1) != 0)) {
           *(signed char *)(param_1[1] + 1) = (signed char)param_3 + '\x01';
-          local_2c = awaycurs_3e65c(param_5,param_4,local_44,local_40, *(undefined4 *)(iVar1 * 8 + local_1c + 2),param_8);
-          local_28 = awaycurs_3df88(local_44,local_40,param_6,param_7);
+          local_2c = awaycurs_path_append(param_5,param_4,local_44,local_40, *(undefined4 *)(iVar1 * 8 + local_1c + 2),param_8);
+          local_28 = awaycurs_distance(local_44,local_40,param_6,param_7);
           if (local_28 < DAT_00210020) {
             DAT_00210024 = *param_4;
             DAT_00210020 = local_28;
@@ -975,7 +984,7 @@ undefined4 awaycurs_3e793(int *param_1,int *param_2,int param_3,int *param_4,int
     for (local_4c = 0; local_4c < *(int *)param_1[1] >> 0x18; local_4c = local_4c + 1) {
       local_3c = *(int *)(local_4c * 6 + param_1[1] + 2) >> 0x10;
       local_38 = *(int *)(local_4c * 6 + param_1[1] + 4) >> 0x10;
-      local_28 = awaycurs_3df88(local_3c,local_38,param_6,param_7);
+      local_28 = awaycurs_distance(local_3c,local_38,param_6,param_7);
       if (local_28 < DAT_00210020) {
         DAT_00210020 = local_28;
         memcpy(DAT_00210030,DAT_0021002c,*param_4 << 4);
@@ -985,7 +994,7 @@ undefined4 awaycurs_3e793(int *param_1,int *param_2,int param_3,int *param_4,int
           *(int *)((int)DAT_00210030 + *param_4 * 0x10) = local_3c;
           *(int *)((int)DAT_00210030 + *param_4 * 0x10 + 4) = local_38;
           *(short *)((int)DAT_00210030 + *param_4 * 0x10 + 0xc) = (short)(signed char)*param_1;
-          *(short *)((int)DAT_00210030 + *param_4 * 0x10 + 8) = (short)(signed char)awayteam_3c31c(*(undefined4 *)((int)DAT_00210030 + *param_4 * 0x10 + -0x10), *(undefined4 *)((int)DAT_00210030 + *param_4 * 0x10 + -0xc), *(undefined4 *)((int)DAT_00210030 + *param_4 * 0x10), *(undefined4 *)((int)DAT_00210030 + *param_4 * 0x10 + 4));
+          *(short *)((int)DAT_00210030 + *param_4 * 0x10 + 8) = (short)(signed char)awayteam_facing_for_step(*(undefined4 *)((int)DAT_00210030 + *param_4 * 0x10 + -0x10), *(undefined4 *)((int)DAT_00210030 + *param_4 * 0x10 + -0xc), *(undefined4 *)((int)DAT_00210030 + *param_4 * 0x10), *(undefined4 *)((int)DAT_00210030 + *param_4 * 0x10 + 4));
         }
       }
     }
@@ -999,18 +1008,20 @@ undefined4 awaycurs_3e793(int *param_1,int *param_2,int param_3,int *param_4,int
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x3f097, 102 bytes. */
-undefined1 awaycurs_3f097(undefined4 param_1,undefined4 param_2,undefined4 param_3)
+undefined1 awaycurs_point_in_region(undefined4 param_1,undefined4 param_2,undefined4 param_3)
 
 {
-  int iVar2;
-  int iVar1;
-  
-  iVar2 = *(int *)&g_vmstate->field_0xd4;
-  iVar1 = regions_find_index(param_3);
-  if ((iVar1 < 0) || (iVar2 = awaycurs_3dfe5(param_1,param_2,iVar2 + 2 + iVar1 * 8), iVar2 == 0)) {
-    return 0;
+  int idx;
+  int base;
+
+  base = *(int *)&g_vmstate->field_0xd4;
+  idx = regions_find_index(param_3);
+  if (idx >= 0) {
+    if (awaycurs_3dfe5(param_1,param_2,(char *)(base + 2 + idx * 8))) {
+      return 1;
+    }
   }
-  return 1;
+  return 0;
 }
 
 /** @brief (not yet identified)
@@ -1019,12 +1030,11 @@ void awaycurs_3f0fd(undefined4 param_1,undefined4 param_2,undefined4 param_3,und
                  int *param_5,void *param_6,Object *param_7)
 
 {
-  short *psVar1;
   short *local_824;
   short *local_820;
+  short *psVar1;
   undefined1 local_818 [1024];
-  undefined4 local_418 [2];
-  short asStack_410 [508];
+  int local_418 [256];
   int local_18;
   int local_14;
   
@@ -1046,24 +1056,30 @@ void awaycurs_3f0fd(undefined4 param_1,undefined4 param_2,undefined4 param_3,und
     if (param_7->sprite != (void *)0x0) {
       local_14 = regions_4015c(param_7->sprite);
     }
-    if ((local_14 != -1) && (!!(awaycurs_3f097(&param_1,&param_2,local_14)))) {
-      local_820 = psVar1 + regions_find_index(local_14) * 4 + 1;
+    if (local_14 != -1) {
+      if (awaycurs_point_in_region(&param_1,&param_2,local_14)) {
+        local_820 = (short *)((char *)psVar1 + 2 + regions_find_index(local_14) * 8);
+      }
     }
-    if (((local_820 == (short *)0x0) && (param_7->region != 0xffffffff)) && (!!(awaycurs_3f097(&param_1,&param_2,param_7->region)))) {
-      local_820 = psVar1 + regions_find_index(param_7->region) * 4 + 1;
+    if (local_820 == (short *)0x0) {
+      if (param_7->region != 0xffffffff) {
+        if (awaycurs_point_in_region(&param_1,&param_2,param_7->region)) {
+          local_820 = (short *)((char *)psVar1 + 2 + regions_find_index(param_7->region) * 8);
+        }
+      }
     }
-    if ((local_820 == (short *)0x0) || (((int)param_7->id < 0x10 && (*(char *)regions_flag_ptr(*(undefined4 *)local_820) != '\x01')))) {
+    if ((local_820 == (short *)0x0) || (((int)param_7->id < 0x10 && ((signed char)*(char *)regions_flag_ptr(*(undefined4 *)local_820) != 1)))) {
       local_820 = awaycurs_3f511(param_1,param_2,2);
     }
     if (local_820 != (short *)0x0) {
       local_824 = awaycurs_3f511(param_3,param_4,0);
       if (local_824 == (short *)0x0) {
-        local_824 = awaycurs_3e100(&param_3,&param_4);
+        local_824 = awaycurs_nearest_region_edge(&param_3,&param_4);
       }
       local_418[*param_5 * 4] = param_1;
       local_418[*param_5 * 4 + 1] = param_2;
-      asStack_410[*param_5 * 8 + 2] = (short)(signed char)*local_820;
-      asStack_410[*param_5 * 8] = 6;
+      *(short *)((char *)local_418 + *param_5 * 0x10 + 0xc) = (short)(signed char)*local_820;
+      *(short *)((char *)local_418 + *param_5 * 0x10 + 8) = 6;
       *param_5 = *param_5 + 1;
       if (-1 < **(int **)(local_820 + 2) >> 0x18) {
         awaycurs_3e793(local_820,local_824,1,param_5,local_418,param_3,param_4,param_7->id);
@@ -1087,21 +1103,20 @@ void awaycurs_3f0fd(undefined4 param_1,undefined4 param_2,undefined4 param_3,und
  *  @see docs/engine/away-mission.md
  *  @note Mac TrekGame.ppc: 0x134d8c.
  *  @note DOS VA 0x3f3e4, 301 bytes. */
-bool awaycurs_3f3e4(int *param_1,int param_2,int param_3)
+int awaycurs_point_in_polygon(int *param_1,int param_2,int param_3)
 
 {
-  bool bVar1;
   int local_1c;
   int local_18;
-  
-  bVar1 = false;
+  int bVar1;
+
+  bVar1 = 0;
   local_1c = 0;
   local_18 = (*param_1 >> 0x18) + -1;
-  for (; local_1c < *param_1 >> 0x18; local_1c++) {
+  for (; local_1c < *param_1 >> 0x18; local_18 = local_1c++) {
     if ((((*(int *)((int)param_1 + local_1c * 6 + 4) >> 0x10 <= param_3) && (param_3 < *(int *)((int)param_1 + local_18 * 6 + 4) >> 0x10)) || ((*(int *)((int)param_1 + local_18 * 6 + 4) >> 0x10 <= param_3 && (param_3 < *(int *)((int)param_1 + local_1c * 6 + 4) >> 0x10)))) && (param_2 < (*(int *)((int)param_1 + local_1c * 6 + 2) >> 0x10) + ((param_3 - (*(int *)((int)param_1 + local_1c * 6 + 4) >> 0x10)) * ((*(int *)((int)param_1 + local_18 * 6 + 2) >> 0x10) - (*(int *)((int)param_1 + local_1c * 6 + 2) >> 0x10))) / ((*(int *)((int)param_1 + local_18 * 6 + 4) >> 0x10) - (*(int *)((int)param_1 + local_1c * 6 + 4) >> 0x10)))) {
       bVar1 = !bVar1;
     }
-    local_18 = local_1c;
   }
   return bVar1;
 }
@@ -1110,7 +1125,7 @@ bool awaycurs_3f3e4(int *param_1,int param_2,int param_3)
  *  @see docs/engine/away-mission.md
  *  @note Mac TrekGame.ppc: 0x134ea8.
  *  @note DOS VA 0x3f511, 676 bytes. */
-short * awaycurs_3f511(int param_1,int param_2,undefined4 param_3)
+short * awaycurs_3f511(int param_1,int param_2,char param_3)
 
 {
   uint extraout_var_01;
@@ -1136,7 +1151,7 @@ short * awaycurs_3f511(int param_1,int param_2,undefined4 param_3)
     for (local_20 = 0; local_20 < *local_14; local_20 = local_20 + 1) {
       local_24 = (char *)regions_flag_ptr(*(undefined4 *)(local_14 + local_20 * 4 + 1));
       if (((local_24 != (char *)0x0) && (*local_24 == '\x01'))) {
-        local_34 = awaycurs_3f3e4(*(undefined4 *)(local_14 + local_20 * 4 + 3),param_1,param_2);
+        local_34 = awaycurs_point_in_polygon(*(undefined4 *)(local_14 + local_20 * 4 + 3),param_1,param_2);
         if (((int)(local_34) != 0)) {
           return local_14 + local_20 * 4 + 1;
               }
@@ -1149,7 +1164,7 @@ short * awaycurs_3f511(int param_1,int param_2,undefined4 param_3)
     for (local_20 = 0; local_20 < *local_14; local_20 = local_20 + 1) {
       local_24 = (char *)regions_flag_ptr(*(undefined4 *)(local_14 + local_20 * 4 + 1));
       if ((local_24 != (char *)0x0)) {
-        local_34 = awaycurs_3f3e4(*(undefined4 *)(local_14 + local_20 * 4 + 3),param_1,param_2);
+        local_34 = awaycurs_point_in_polygon(*(undefined4 *)(local_14 + local_20 * 4 + 3),param_1,param_2);
         if (((int)(local_34) != 0)) {
           if (*local_24 == '\x01') {
             return local_14 + local_20 * 4 + 1;
@@ -1170,7 +1185,7 @@ short * awaycurs_3f511(int param_1,int param_2,undefined4 param_3)
         for (local_2c = -local_20; local_2c <= local_20; local_2c = local_2c + 1) {
           for (local_30 = -local_20; local_30 <= local_20; local_30 = local_30 + 1) {
             for (local_3c = 0; local_3c < *local_14; local_3c = local_3c + 1) {
-              if (((int)(awaycurs_3f3e4(*(undefined4 *)(local_14 + local_3c * 4 + 3),param_1 + local_2c, param_2 + local_30)) != 0)) {
+              if (((int)(awaycurs_point_in_polygon(*(undefined4 *)(local_14 + local_3c * 4 + 3),param_1 + local_2c, param_2 + local_30)) != 0)) {
                 local_24 = (char *)regions_flag_ptr(*(undefined4 *)(local_14 + local_3c * 4 + 1));
                 if ((local_24 != (char *)0x0)) {
                   if (*local_24 == '\x01') {
@@ -1197,74 +1212,71 @@ short * awaycurs_3f511(int param_1,int param_2,undefined4 param_3)
 void awaycurs_entrance_slot(int param_1,int param_2,int param_3,int *param_4,int *param_5)
 
 {
-  short *psVar1;
+  short *list;
   int iVar2;
-  int local_14;
-  
-  psVar1 = *(short **)&g_vmstate->field_0xd0;
-  local_14 = 0;
-  while( true ) {
-    if (*psVar1 <= local_14) {
-      mono_print("Cannot find entrance\n");
+  int i;
+
+  list = *(short **)&g_vmstate->field_0xd0;
+  for (i = 0; *list > i; ++i) {
+    if (*(int *)(list + i * 4 + 1) == param_1) {
+      iVar2 = *(int *)(list + i * 4 + 3);
+      if ((param_2 < (int)(uint)*(byte *)(iVar2 + 0x1c)) && (param_3 < 4)) {
+        *param_4 = *(int *)(param_2 * 0x12 + iVar2 + param_3 * 4 + 0x1d) >> 0x10;
+        *param_5 = *(int *)(param_2 * 0x12 + iVar2 + param_3 * 4 + 0x1f) >> 0x10;
+      }
+      else {
+        mono_print("Bad slot/position in screen info");
+      }
       return;
     }
-    if (*(int *)(psVar1 + local_14 * 4 + 1) == param_1) break;
-    local_14 = local_14 + 1;
   }
-  iVar2 = *(int *)(psVar1 + local_14 * 4 + 3);
-  if ((param_2 < (int)(uint)*(byte *)(iVar2 + 0x1c)) && (param_3 < 4)) {
-    *param_4 = *(int *)(param_2 * 0x12 + iVar2 + param_3 * 4 + 0x1d) >> 0x10;
-    *param_5 = *(int *)(param_3 * 4 + iVar2 + param_2 * 0x12 + 0x1f) >> 0x10;
-    return;
-  }
-  mono_print("Bad slot/position in screen info");
-  return;
+  mono_print("Cannot find entrance\n");
 }
 
-int awaycurs_3f888(int param_1,int param_2,undefined4 param_3,undefined4 param_4)
-
+/** Evaluate the region's depth plane at the sprite's position. DOS 0x3f888 [asm]. */
+int awaycurs_3f888(int coordinates, int count, int x, int y)
 {
-  int *piVar2;
-  int *piVar1;
-  int local_58;
-  int local_54;
-  int local_50;
-  int local_4c;
-  double local_48;
-  int local_44;
-  int local_40;
-  int local_3c;
-  int local_38;
-  int local_34;
-  int local_30;
-  float local_2c;
-  float local_28;
-  float local_24;
-  float local_20;
-  int local_1c;
-  int local_18;
-  int local_14;
-  
-  local_2c = 0.0;
-  local_28 = 0.0;
-  local_24 = 0.0;
-  local_38 = 0;
-  local_34 = 0;
-  local_30 = 0;
-  for (local_3c = 0; local_3c < param_2; local_3c = local_3c + 1) {
-    piVar2 = (int *)(param_1 + local_3c * 0xc);
-    piVar1 = (int *)(param_1 + ((local_3c + 1) % param_2) * 0xc);
-    local_2c = (float)((piVar2[1] - piVar1[1]) * (piVar2[2] + piVar1[2])) + local_2c;
-    local_28 = (float)((piVar2[2] - piVar1[2]) * (*piVar2 + *piVar1)) + local_28;
-    local_24 = (float)((*piVar2 - *piVar1) * (piVar2[1] + piVar1[1])) + local_24;
+  float ux;
+  float uy;
+  float uz;
+  int i;
+  float sx;
+  float sy;
+  float sz;
+  float nx;
+  float ny;
+  float nz;
+  float len;
+  int *a;
+  int *b;
+  float offset;
+
+  nx = 0;
+  ny = 0;
+  nz = 0;
+  sx = 0;
+  sy = 0;
+  sz = 0;
+  for (i = 0; i < count; ++i) {
+    a = (int *)(coordinates + i * 0xc);
+    b = (int *)(coordinates + (i + 1) % count * 0xc);
+    nx += (a[1] - b[1]) * (a[2] + b[2]);
+    ny += (a[2] - b[2]) * (a[0] + b[0]);
+    nz += (a[0] - b[0]) * (a[1] + b[1]);
+    sx += a[0];
+    sy += a[1];
+    sz += a[2];
   }
-  local_20 = local_24 * local_24 + local_2c * local_2c + local_28 * local_28;
-  if (local_20 < 0.0) {
-    local_20 = 0.0;
-  }
-  sqrt((double)local_20);
-  __CHP(g_x87_lost);
-  return (int)ROUND((int)(__CHP(g_x87_lost)));
+  len = ny * ny + nx * nx + nz * nz;
+  if (len < 0)
+    len = 0;
+  len = sqrt(len);
+  ux = nx / len;
+  uy = ny / len;
+  uz = nz / len;
+  len = count * len;
+  offset = (int)-(sy * ny + sx * nx + sz * nz) / len;
+  return (int)((int)(-offset - x * ux - y * uy) / uz);
 }
 
 /** @brief The same lookup, also returning the region id and a **depth scale**

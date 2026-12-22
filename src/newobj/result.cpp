@@ -48,11 +48,11 @@ void converse_apply_change_act(int world, int conversation, int response, int st
 unsigned object_perform_action(Object *object, char action, int who, int other, int x, int y);
 
 extern char g_movies_enabled;    /**< DOS 0x18955b */
-extern int g_screen_width;       /**< DOS 0x105340 */
-extern int g_screen_height;      /**< DOS 0x105344 */
+extern undefined4 DAT_00105340;   /**< DOS 0x105340, framebuffer width */
+extern undefined4 DAT_00105344;   /**< DOS 0x105344, framebuffer height */
 extern char g_end_game;          /**< DOS 0x21066c set by GENERAL 1xxx */
 extern void *g_computer;         /**< DOS 0x2107d8 */
-extern int g_hail_target;        /**< DOS 0x21157c */
+extern int g_pending_hail_target; /**< DOS 0x21157c */
 extern short g_hail_conversation;   /**< DOS 0x211580 */
 extern short g_hail_situation;   /**< DOS 0x211582 */
 extern signed char g_hail_type;  /**< DOS 0x211584 */
@@ -946,7 +946,7 @@ int result_general(CTX *ctx, GeneralR *result)
         movie_19ec1(result->movie_id);
         if (g_vmstate->world == 0 || g_vmstate->world == 0x5f || !g_vmstate->flag0) {
             cpputils_148f8();
-            awayteam_update_span_bounds(0, 0, g_screen_width - 1, g_screen_height - 1);
+            awayteam_update_span_bounds(0, 0, DAT_00105340 - 1, DAT_00105344 - 1);
         } else {
             cpputils_148f8();
             cpputils_14964(0x80);
@@ -1074,7 +1074,7 @@ int result_communicate(CTX *ctx, CommR *result)
         g_hail_conversation = result->conversation_id;
         g_hail_situation = result->situation_id;
         g_hail_type = result->hail_type;
-        g_hail_target = result->target;
+        g_pending_hail_target = result->target;
     } else {
         Object *target;
 
@@ -1092,11 +1092,11 @@ int result_communicate(CTX *ctx, CommR *result)
                 talk_b09df(target->talk, &conversation, &situation);
                 g_hail_conversation = conversation;
                 g_hail_situation = situation;
-                g_hail_target = target->id;
+                g_pending_hail_target = target->id;
             } else {
                 g_hail_conversation = result->conversation_id;
                 g_hail_situation = result->situation_id;
-                g_hail_target = -1;
+                g_pending_hail_target = -1;
             }
             g_hail_type = result->hail_type;
         }
@@ -1171,7 +1171,7 @@ int result_ship(CTX *ctx, ShipR *result)
     case 0:
         movie_19ec1(result->movie_id);
         cpputils_148f8();
-        awayteam_update_span_bounds(0, 0, g_screen_width - 1, g_screen_height - 1);
+        awayteam_update_span_bounds(0, 0, DAT_00105340 - 1, DAT_00105344 - 1);
         sprite_2769f();
         break;
     case 1:

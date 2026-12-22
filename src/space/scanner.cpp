@@ -1,5 +1,7 @@
 /** @file scanner.cpp */
 
+#define NOPROTO_scanner_set_flag
+#define NOPROTO_scanner_clear_flag
 #define NOPROTO_scanner_92b94
 #define NOPROTO_scanner_dorsal_fore
 #define NOPROTO_scanner_92b4e
@@ -19,9 +21,9 @@ void scanner_92b94(void);
 
 int runtime_b2daa(...);
 int runtime_b7f00(...);
-int runtime_b80bc(...);
+int runtime_b80bc(float x, float y);
 int runtime_b81ec(...);
-int runtime_b8228(...);
+float runtime_b8228(float *v);
 int runtime_b83b8(...);
 int runtime_b84b8(...);
 int runtime_b884c(...);
@@ -81,7 +83,7 @@ void scanner_chodak_warship(int param_1)
         return;
       }
       local_3c = *(int *)(*(int *)(local_34 + 0x564) + 0x20);
-      camera_91889(local_3c,local_bc);
+      camera_target_system_gauges(local_3c,local_bc);
       scanner_92f63(local_30 + 0xa0, (Menu *)(&PTR_s_Chodak_Warship_00167ef0)[*(int *)(local_34 + 0x15) >> 0x18],0);
     }
     else {
@@ -95,8 +97,8 @@ void scanner_chodak_warship(int param_1)
         return;
       }
       local_3c = *(int *)(*(int *)(local_34 + 0x564) + 0x20);
-      camera_91aa7(local_3c,local_bc);
-      local_24 = scanner_93538(local_38,local_34);
+      camera_own_system_gauges(local_3c,local_bc);
+      local_24 = scanner_grid_cell_class(local_38,local_34);
       cpputils_fill_rect(0x102,0x1a6,0x17c,0x1ae,0);
       if (((*(int *)(local_34 + 0x15) >> 0x18 != 0) && (*(int *)(local_34 + 0x15) >> 0x18 != 4))) {
         scanner_92f63(local_30 + 0xa0, (Menu *)(&PTR_s_Chodak_Warship_00167ef0)[*(int *)(local_34 + 0x15) >> 0x18],0);
@@ -110,7 +112,7 @@ void scanner_chodak_warship(int param_1)
         }
       }
       if ((-1 < (int)local_24) && ((int)local_24 <= 5)) {
-        runtime_b0b03(local_f4,"%s");
+        runtime_b0b03(local_f4,"%s",(char *)(local_24 * 0x9c + local_3c));  /* the unit name [asm] 0x9216d */
         awayteam_33e04(0xea,0x1a6,(Menu *)local_f4);
         runtime_b0b03(local_f4,"Pwr: %3.2f MW", (double)*(int *)(local_24 * 0x9c + local_3c + 0x30) / (*(double *)&DAT_000fc72a));
         awayteam_33e04(0x140,0x1a6,(Menu *)local_f4);
@@ -124,19 +126,16 @@ void scanner_chodak_warship(int param_1)
     if (local_38 != 0) {
       local_100 = runtime_b81ec((float *)(local_34 + 300),(float *)(local_38 + 300));
       local_fc = local_100;
-      local_fc = (float)(int)ROUND(__CHP(g_x87_lost));
-      runtime_b0b03(local_f4,"%d");
+      runtime_b0b03(local_f4,"%d",(int)(local_fc * 27.0f));  /* range in km [asm] 0x92276 */
       scanner_92f63(local_30 + 100,(Menu *)local_f4,0xa9);
       awayteam_33e04(0x1bd,0x153,(Menu *)"Km");
-      scanner_933cd(local_38,local_34,local_108,local_104);
+      scanner_bearing_to_ship(local_38,local_34,local_108,local_104);
       local_fc = runtime_b7f00(*(int *)(local_34 + 0x150));
-      local_fc = (float)(int)ROUND(__CHP(g_x87_lost));
-      runtime_b0b03(local_f4,"%3d");
+      runtime_b0b03(local_f4,"%3d",(int)local_fc);  /* [asm] 0x92327 */
       scanner_92f63(local_30 + 0x78,(Menu *)local_f4,0xa9);
       awayteam_33e04(0x1a5,0x18b,(Menu *)"MK");
       local_fc = runtime_b7f00(*(int *)(local_34 + 0x154));
-      local_fc = (float)(int)ROUND(__CHP(g_x87_lost));
-      runtime_b0b03(local_f4,"%3d");
+      runtime_b0b03(local_f4,"%3d",(int)local_fc);  /* [asm] 0x9239d */
       awayteam_33e04(0x1b8,0x18b,(Menu *)local_f4);
       local_114 = *(float *)(local_38 + 0x138) - *(float *)(local_34 + 0x138);
       local_110 = *(float *)(local_38 + 0x13c) - *(float *)(local_34 + 0x13c);
@@ -283,7 +282,7 @@ void scanner_dorsal_fore(void)
 void scanner_92b4e(void)
 
 {
-  DAT_00211370 = (undefined4)(_ncalloc(0x2184,0xfc799));
+  DAT_00211370 = (undefined4)(_ncalloc(0x2184,"MsgQ","..\\space\\scanner.cpp",0x3d6));
   memset(DAT_00211370,0,4);
   return;
 }
@@ -323,18 +322,16 @@ void scanner_92bc8(int param_1,undefined4 param_2)
   return;
 }
 
-void scanner_92c7f(undefined4 param_1)
+void scanner_set_flag(int param_1)
 
 {
-  DAT_0021137c = DAT_0021137c | 1 << ((byte)param_1 & 0x1f);
-  return;
+  *(uint *)&DAT_0021137c |= 1 << param_1;
 }
 
-void scanner_92ca0(undefined4 param_1)
+void scanner_clear_flag(int param_1)
 
 {
-  DAT_0021137c = DAT_0021137c & ~(1 << ((byte)param_1 & 0x1f));
-  return;
+  *(uint *)&DAT_0021137c &= ~(1 << param_1);
 }
 
 void scanner_92cc3(int param_1)
@@ -531,42 +528,39 @@ void scanner_932db(void)
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x933cd, 351 bytes. */
-void scanner_933cd(int param_1,int param_2,int *param_3,int *param_4)
+void scanner_bearing_to_ship(int param_1,int param_2,int *param_3,int *param_4)
 
 {
-  int iVar1;
-  undefined1 local_78 [12];
-  float local_6c;
-  float local_68;
-  float local_64;
-  undefined1 local_60 [48];
-  float local_30 [3];
-  float local_24;
-  float local_20;
-  float local_1c;
-  
-  local_24 = *(float *)(param_2 + 300) - *(float *)(param_1 + 300);
-  local_20 = *(float *)(param_1 + 0x134) - *(float *)(param_2 + 0x134);
-  local_30[0] = *(float *)(param_2 + 0x130) - *(float *)(param_1 + 0x130);
-  local_30[1] = 0.0;
-  local_30[2] = -local_24;
-  local_1c = local_30[0];
-  runtime_b83b8(*(undefined4 *)(param_1 + 0x150),*(undefined4 *)(param_1 + 0x154), *(undefined4 *)(param_1 + 0x158),local_60);
-  runtime_b84b8(&local_6c,&local_24,local_60);
-  runtime_b84b8(local_78,local_30,local_60);
-  local_24 = local_6c;
-  local_1c = local_64;
-  local_20 = 0.0;
-  iVar1 = runtime_b80bc(local_6c,local_64);
-  *param_3 = iVar1;
+  float r2[3];
+  float r1[3];
+  float m[12];
+  float b[3];
+  float a[3];
+  float *pos2;
+  float *pos1;
+
+  pos1 = (float *)(param_1 + 300);
+  pos2 = (float *)(param_2 + 300);
+  a[0] = pos2[0] - pos1[0];
+  a[1] = pos1[2] - pos2[2];
+  a[2] = pos2[1] - pos1[1];
+  b[0] = a[2];
+  b[1] = 0.0;
+  b[2] = -a[0];
+  runtime_b83b8(*(undefined4 *)((char *)pos1 + 0x24),*(undefined4 *)((char *)pos1 + 0x28),*(undefined4 *)((char *)pos1 + 0x2c),m);
+  runtime_b84b8(r1,a,m);
+  runtime_b84b8(r2,b,m);
+  a[0] = r1[0];
+  a[2] = r1[2];
+  a[1] = 0.0;
+  *param_3 = runtime_b80bc(r1[0],r1[2]);
   if (0x2000 < *param_3) {
     *param_3 = *param_3 + -0x4000;
   }
   if (*param_3 < 0) {
     *param_3 = *param_3 + 0x4000;
   }
-  iVar1 = runtime_b80bc(-local_68,runtime_b8228(&local_24));
-  *param_4 = iVar1;
+  *param_4 = runtime_b80bc(-r1[1],runtime_b8228(a));
   if (0x2000 < *param_4) {
     *param_4 = *param_4 + -0x4000;
   }
@@ -579,55 +573,43 @@ void scanner_933cd(int param_1,int param_2,int *param_3,int *param_4)
 /** @brief (not yet identified)
  *  @note Mac TrekGame.ppc: 0x14e478.
  *  @note DOS VA 0x93538, 150 bytes. */
-uint scanner_93538(undefined4 param_1,int param_2)
+uint scanner_grid_cell_class(undefined4 param_1,int param_2)
 
 {
-  uint local_18;
-  
-  local_18 = texture_8aac1(param_1,param_2 + 300);
-  if (((int)local_18 < 0) || (7 < (int)local_18)) {
-    local_18 = 0;
+  int idx;
+
+  idx = texture_8aac1(param_1,param_2 + 300);
+  if ((idx < 0) || (7 < idx)) {
+    return 0;
   }
-  else {
-    switch(local_18) {
-    case 0:
-    case 1:
-    case 2:
-      break;
-    case 3:
-      local_18 = 2;
-      break;
-    case 4:
-    case 5:
-      local_18 = 3;
-      break;
-    case 6:
-      local_18 = 4;
-      break;
-    case 7:
-      local_18 = 5;
-      break;
-    default:
-      local_18 = 0;
-    }
+  switch (idx) {
+  case 0:
+  case 1:
+  case 2:
+    return idx;
+  case 3:
+    return 2;
+  case 4:
+  case 5:
+    return 3;
+  case 6:
+    return 4;
+  case 7:
+    return 5;
   }
-  return local_18;
+  return 0;
 }
 
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
  *  @note DOS VA 0x935f0, 82 bytes. */
-undefined4 scanner_935f0(undefined4 param_1,int param_2)
+undefined4 scanner_grid_cell_value(undefined4 param_1,int param_2)
 
 {
-  undefined4 uStack_18;
-  uint local_14;
-  
-  local_14 = texture_8aac1(param_1,param_2 + 300);
-  if (((int)local_14 < 0) || (7 < (int)local_14)) {
-    uStack_18 = 0;
+  int idx;
+
+  idx = texture_8aac1(param_1,param_2 + 300);
+  if ((idx < 0) || (7 < idx)) {
+    return 0;
   }
-  else {
-    uStack_18 = *(undefined4 *)(&DAT_00167f1c + local_14 * 4);
-  }
-  return uStack_18;
+  return *(undefined4 *)(&DAT_00167f1c + idx * 4);
 }

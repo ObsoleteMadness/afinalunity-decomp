@@ -317,7 +317,7 @@ void menu_96eea(undefined4 param_1)
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n","No current menu heading. Cannot add button yet.\n" ,"..\\space\\menu.cpp",0x12d);
   }
   else {
-    puVar1 = (undefined4 *)(_ncalloc(0x10,0xfd312));
+    puVar1 = (undefined4 *)(_ncalloc(0x10,"Button","..\\space\\menu.cpp",0x131));
     *puVar1 = 1;
     puVar1[2] = param_1;
     puVar1[1] = 0;
@@ -369,7 +369,7 @@ void menu_9705a(undefined4 param_1)
 {
   Menu *pMVar1;
   
-  pMVar1 = (Menu *)(_ncalloc(0x10,0xfd33d));
+  pMVar1 = (Menu *)(_ncalloc(0x10,"Menu","..\\space\\menu.cpp",0x17a));
   *(undefined4 *)((int)&pMVar1->field5_0x6 + 2) = param_1;
   *(undefined4 *)&pMVar1->field_0x4 = 0;
   pMVar1->field7_0xc = (undefined *)0x0;

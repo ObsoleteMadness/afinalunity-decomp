@@ -238,7 +238,7 @@ undefined4 cpputils_14ae8(int *param_1,int *param_2,int param_3,int param_4,size
       iVar1 = (iVar1 * param_4 + 0x1ff) / param_4;
       in_EDX = iVar1 * param_4;
     }
-    puVar2 = (undefined4 *)(_ncalloc(in_EDX,param_5));
+    puVar2 = (undefined4 *)_ncalloc(in_EDX,(const char *)param_5,"..\\lib\\cpputils.cpp",0xee);
     if (puVar2 == (undefined4 *)0x0) {
       sttng_fatal_error(1,"can\'t alloc",0xffffffff);
     }

@@ -1,4 +1,4 @@
-/** @file fvf.cpp
+/** @file fvf.c
  *  @brief The FVF movie codec's C layer: opening the codec, building its tables, and decoding one video chunk.
  *  @compile optimised
  *  @compiler watcom95
@@ -8,7 +8,7 @@
  *  `mov ebp,esp` frame in the original).  The hand-written assembly is in platform/dos/fvfcodec.asm (0xe3870-0xe8899): the palette
  *  and RGB555 inverse table, the block decoder, the per-format blitters and the SVGA bank switchers.  The FVF player that streams
  *  chunks from the file and plays the audio is platform/dos/fvfaudio*.cpp: it fills the settings block g_fvf_settings (0x189768)
- *  and calls fvf_open(), then fvf_decode_frame() once per video chunk, then fvf_close().
+ *  and calls FvdInit(), then FvdProcessVideoFrame() once per video chunk, then FvdClose().
  *
  *  Picture format [asm e5740 / e43c5, matches vendor/afinalunity/AFU/Video.py]: 320x200, 4x4 luma blocks (ids 0-3999) at full
  *  resolution plus two colour planes at half resolution (block ids 4000-5999).  Each block has a status byte (0x185140); 0x0f means
@@ -22,14 +22,13 @@
 
 
 #include <string.h>
+#include "fvd_codec.h"
 
 /* the original calls fvf_free() and the offset helpers: no inline expansion of this file's functions */
 #pragma inline_depth(0)
 
 #pragma pack(1)
-typedef struct FvfSettings FvfSettings;
 typedef struct FvfRegion FvfRegion;
-typedef struct FvfChunk FvfChunk;
 typedef struct FvfCodec FvfCodec;
 /** The codec settings the FVF player fills in (0x1c bytes; the player's copy is g_fvf_settings at 0x189768, the codec's own copy
  *  hangs off FvfCodec::settings).  Byte-packed: the palette pointer sits at +0x11 [dec b41f0: param_1 + 0x11]. */
@@ -56,7 +55,7 @@ struct FvfRegion {
     unsigned short unknown_0a;      /**< +0x0a */
 };
 
-/** A video chunk handed to fvf_decode_frame() by the player. */
+/** A video chunk handed to FvdProcessVideoFrame() by the player. */
 struct FvfChunk {
     unsigned char *data;            /**< +0x00 the chunk; the 16-bit flags at +4: bit 0 key frame (decoded 16 times), bit 2 swap, bit 3 skip */
     short          pending;         /**< +0x04 nonzero: a frame waits to be shown; cleared when one is dropped */
@@ -75,9 +74,9 @@ struct FvfCodec {
     FvfRegion     *colour_back;     /**< +0x14 32000 bytes (colour only) */
     FvfRegion     *work;            /**< +0x18 0x8000 bytes */
     FvfRegion     *inverse;         /**< +0x1c RGB555 -> DAC index, 0x8010 bytes (8-bit CLUT only), else 0 */
-    long          *luma_offsets;    /**< +0x20 block id -> luma buffer offset (0x177180), set by fvf_setup_output */
-    long          *colour_offsets;  /**< +0x24 block id -> colour plane offset (0x1713c0), set by fvf_setup_output */
-    short          redraw;          /**< +0x28 nonzero: the next fvf_present redraws every block */
+    long          *luma_offsets;    /**< +0x20 block id -> luma buffer offset (0x177180), set by fvd_asm_init */
+    long          *colour_offsets;  /**< +0x24 block id -> colour plane offset (0x1713c0), set by fvd_asm_init */
+    short          redraw;          /**< +0x28 nonzero: the next fvd_display_frame redraws every block */
     short          last_width;      /**< +0x2a -1: the bank plan is recomputed on the first present */
     short          last_height;     /**< +0x2c -1 */
     char           state;           /**< +0x2e 2 frame shown, 3 frame shown and buffers swapped */
@@ -110,14 +109,14 @@ int   dpmi_lock_regions(int count, FvfRegion *r);   /**< DOS 0xc33e0: nonzero on
 void  dpmi_unlock_regions(int count, FvfRegion *r); /**< DOS 0xc34aa */
 
 /* platform/dos/fvfcodec.asm */
-void  fvf_set_dac(unsigned char *rgb, int first, int count);
-short fvf_build_inverse_palette(unsigned char *rgb, int first);
-void  fvf_palette_keys(unsigned char *rgb, int count, int movie, int first);
-void  fvf_present(void);
-void  fvf_clear_block_status(void);
-short fvf_decode_planes(void);
-void  fvf_setup_output(void);
-void  fvf_build_modifier_table(void);
+void  fvd_update_palette(unsigned char *rgb, int first, int count);
+short fvd_make_color_lookup_table(unsigned char *rgb, int first);
+void  fvd_color_init(unsigned char *rgb, int count, int movie, int first);
+void  fvd_display_frame(void);
+void  fvd_clear_display_flag(void);
+short fvd_decode_frame(void);
+void  fvd_asm_init(void);
+void  make_pq_table(void);
 void  fvf_build_block_table(void);
 
 void fvf_free(void);
@@ -143,7 +142,7 @@ void fvf_build_block_offsets(long *luma, long *colour);
  *  @param settings the player's settings (g_fvf_settings)
  *  @return 0, -1 when memory runs out, -6 when the movie has no colour planes and greyscale output was not asked for
  *  @note DOS VA 0xb41f0, 1569 bytes [dec]. */
-long fvf_open(FvfSettings *settings)
+long FvdInit(FvfSettings *settings)
 {
     void *p;
     short r;
@@ -170,7 +169,7 @@ long fvf_open(FvfSettings *settings)
         FVF_BUFFER(colour_back, 3, 32000, 3);
         r = 4;
         if (settings->format == 0) {
-            /* the inverse table is not filled with 0xab: fvf_build_inverse_palette writes all of it */
+            /* the inverse table is not filled with 0xab: fvd_make_color_lookup_table writes all of it */
             p = fvf_locked_alloc(0x8010, 4);
             g_fvf->allocs[g_fvf->nallocs] = p;
             if (p == 0) { fvf_free(); return -1; }
@@ -187,8 +186,8 @@ long fvf_open(FvfSettings *settings)
             g_fvf->pal_copy = (unsigned char *)p;
             if (p == 0) { fvf_free(); return -1; }
             g_fvf->nallocs++;
-            fvf_palette_keys(settings->palette, settings->pal_fixed, settings->pal_movie, settings->pal_first);
-            fvf_set_dac(settings->palette, settings->pal_first, settings->pal_fixed);
+            fvd_color_init(settings->palette, settings->pal_fixed, settings->pal_movie, settings->pal_first);
+            fvd_update_palette(settings->palette, settings->pal_first, settings->pal_fixed);
             /* the movie palettes alternate between two DAC ranges above the fixed colours */
             if (settings->page == 0) {
                 g_fvf->pal_base = settings->pal_first + settings->pal_fixed;
@@ -217,11 +216,11 @@ long fvf_open(FvfSettings *settings)
     g_fvf->redraw = 0;
     g_fvf->last_width = -1;
     g_fvf->last_height = -1;
-    fvf_setup_output();
-    fvf_clear_block_status();
+    fvd_asm_init();
+    fvd_clear_display_flag();
     fvf_build_block_offsets(g_fvf->luma_offsets, g_fvf->colour_offsets);
     fvf_build_block_table();
-    fvf_build_modifier_table();
+    make_pq_table();
     return 0;
 }
 
@@ -245,7 +244,7 @@ long fvf_set_grey_palette(unsigned char first)
         i++;
         k += 3;
     } while (i != 0x40);
-    fvf_set_dac(rgb, (short)first, 0x40);
+    fvd_update_palette(rgb, (short)first, 0x40);
     fvf_locked_free(rgb);
     return 0;
 }
@@ -334,7 +333,7 @@ void fvf_build_block_offsets(long *luma, long *colour)
 
 /** @brief Closes the codec.
  *  @note DOS VA 0xb4c60, 8 bytes [asm]. */
-long fvf_close(void)
+long FvdClose(void)
 {
     fvf_free();
     return 0;
@@ -356,27 +355,27 @@ void fvf_free(void)
 }
 
 /** Shows a new movie palette (8-bit CLUT): rebuilds the inverse table for it, loads it into the spare DAC range, swaps the ranges,
- *  and redraws every block (their DAC indices changed).  Expands in place twice in fvf_decode_frame. */
+ *  and redraws every block (their DAC indices changed).  Expands in place twice in FvdProcessVideoFrame. */
 #define FVF_SWAP_PALETTE(rgb)                                                       \
-    result = fvf_build_inverse_palette((rgb), g_fvf->pal_base);                     \
+    result = fvd_make_color_lookup_table((rgb), g_fvf->pal_base);                     \
     if (result != 0)                                                                \
         return result;                                                              \
-    fvf_set_dac((rgb), g_fvf->pal_base, g_fvf->settings->pal_movie);                \
+    fvd_update_palette((rgb), g_fvf->pal_base, g_fvf->settings->pal_movie);                \
     t = g_fvf->pal_base;                                                            \
     g_fvf->pal_base = g_fvf->pal_next;                                              \
     g_fvf->pal_next = t;                                                            \
     g_fvf->page ^= 2;                                                               \
-    fvf_clear_block_status();                                                       \
+    fvd_clear_display_flag();                                                       \
     g_fvf->redraw = 1;                                                              \
     g_fvf->pal_pending = 0
 
 /** @brief Decodes one video chunk and shows it.
  *  @param chunk the chunk; a skip chunk (flag bit 3), or a late one that is not a swap chunk, is dropped
  *  @param page  out: the DAC page of the palette now in use
- *  @return 0, or the error of fvf_build_inverse_palette / fvf_decode_planes
+ *  @return 0, or the error of fvd_make_color_lookup_table / fvd_decode_frame
  *  @note DOS VA 0xb4cf0, 619 bytes [dec].  A key frame (flag bit 0) is decoded 16 times over: each pass refines blocks the
  *  previous one left [Video.py: "the first frame is iteratively rendered"]. */
-long fvf_decode_frame(FvfChunk *chunk, long *page)
+long FvdProcessVideoFrame(FvfChunk *chunk, long *page)
 {
     unsigned short flags;
     short result, t, i;
@@ -405,18 +404,18 @@ long fvf_decode_frame(FvfChunk *chunk, long *page)
     if (g_fvf->pal_pending != 0 && chunk->no_present == 0) {
         FVF_SWAP_PALETTE(g_fvf->pal_copy);
     }
-    result = fvf_decode_planes();
+    result = fvd_decode_frame();
     if (result == 0) {
         if (flags & 1) {
             i = 0;
             do {
                 i++;
-                fvf_decode_planes();
+                fvd_decode_frame();
             } while (i != 15);
         }
         *page = g_fvf->page;
         if (chunk->no_present == 0)
-            fvf_present();
+            fvd_display_frame();
         else
             g_fvf->redraw = 1;
         g_fvf->state = 2;

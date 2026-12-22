@@ -581,7 +581,8 @@ undefined4 * sound_play_sample(undefined4 param_1,char *param_2,undefined4 param
     else {
       iVar6 = 0x8000;
     }
-    if (_ncalloc(iVar6 + 0x88,(size_t)param_2) != (undefined4 *)0x0) {
+    puVar4 = (undefined4 *)_ncalloc(iVar6 + 0x88,param_2,soundSource,0x3a5);
+    if (puVar4 != (undefined4 *)0x0) {
       *puVar4 = 0xffffffff;
       puVar4[0x11] = iVar5;
       puVar4[0x13] = 0;
@@ -1032,7 +1033,7 @@ void sounds_2322c(Menu *self,undefined4 param_2)
   undefined2 in_DS;
   
   puVar10 = (undefined4 *)(g_playing_samples);
-  if (DAT_0020ef28 < 1) {
+  if ((int)DAT_0020ef28 < 1) {
     while (puVar10 != (undefined4 *)0x0) {
       uVar1 = *puVar10;
       bVar4 = sound_is_playing(uVar1);
@@ -1044,7 +1045,7 @@ void sounds_2322c(Menu *self,undefined4 param_2)
         puVar10 = (undefined4 *)puVar10[2];
       }
     }
-    if (DAT_0020ef28 < 1) {
+    if ((int)DAT_0020ef28 < 1) {
       return;
     }
   }
@@ -1148,7 +1149,7 @@ void sounds_sound_confused(void)
   Menu *pMVar4;
   
   if (DAT_0018ee74 == 0) {
-    awaycurs_3db6a(2);
+    awaycurs_idle_cursor_timer(2);
     DAT_0018ee74 = 1;
     pMVar4 = (Menu *)(g_playing_samples);
     if (g_playing_samples != 0) {
@@ -1334,15 +1335,15 @@ void sounds_237a0(undefined4 param_1)
 void sounds_237d8(void)
 
 {
-  int iVar1;
-  
+  int level;
+
   if (!(DAT_00189558)) {
     DAT_0020f3dc = 0;
   }
   else {
-    if (DAT_0020f3dc == 1) {
+    if ((int)DAT_0020f3dc == 1) {
       DAT_0020f3e0 = DAT_0020f3e0 + 1;
-      if (0x11 < DAT_0020f3e0) {
+      if ((int)DAT_0020f3e0 > 0x11) {
         DAT_0020f3dc = 0;
         return;
       }
@@ -1355,16 +1356,15 @@ void sounds_237d8(void)
       }
     }
     if (!!(DAT_00189558)) {
-      if (DAT_00102ac4 < DAT_00102ac0) {
-        iVar1 = DAT_00102ac4;
+      if ((int)DAT_00102ac4 < (int)DAT_00102ac0) {
+        level = (int)DAT_00102ac4;
       }
       else {
-        iVar1 = DAT_00102ac0;
+        level = (int)DAT_00102ac0;
       }
-      runtime_b5577(DAT_0018ef10,(int)(short)((iVar1 * DAT_0020f3e0) / 0x11));
+      runtime_b5577(DAT_0018ef10,(int)(short)((level * (int)DAT_0020f3e0) / 0x11));
     }
   }
-  return;
 }
 
 /** @brief (not yet identified)
@@ -1382,7 +1382,7 @@ undefined4 sounds_2388c(void)
   }
   if (DAT_0015135c == 1) {
     DAT_0020f3e4 = DAT_0020f3e4 + 1;
-    if (0x11 < DAT_0020f3e4) {
+    if (0x11 < (int)DAT_0020f3e4) {
       DAT_0015135c = DAT_00151358;
       return 0;
     }
@@ -1401,7 +1401,7 @@ undefined4 sounds_2388c(void)
     bVar1 = *pbVar3;
     pbVar3 = pbVar3 + 1;
     iVar4 = iVar4 + 1;
-    *puVar2 = (signed char)((int)((uint)bVar1 * DAT_0020f3e4) / 0x11);
+    *puVar2 = (signed char)((int)((uint)bVar1 * (int)DAT_0020f3e4) / 0x11);
     puVar2 = puVar2 + 1;
   } while (iVar4 < 0x300);
   cpputils_14874(&DAT_0020f3e8,0x100,0,1);
@@ -1411,10 +1411,8 @@ undefined4 sounds_2388c(void)
 void sounds_set_channel_mode(int param_1,uint param_2)
 
 {
-  // The timer interrupt advances the clock while the audio transition waits.
-  const volatile undefined4 &clock = g_game_clock;
-  int iVar1;
-  
+  int next;
+
   if ((param_2 & 1) != 0) {
     DAT_0020f3dc = param_1;
     if (param_1 == 1) {
@@ -1433,7 +1431,7 @@ void sounds_set_channel_mode(int param_1,uint param_2)
       DAT_0020f3e4 = 0x11;
     }
   }
-  iVar1 = clock;
+  next = *(volatile int *)&g_game_clock;
   while ((DAT_0015135c != 0 || (DAT_0020f3dc != 0))) {
     if (DAT_0015135c != 0) {
       sounds_2388c();
@@ -1441,11 +1439,10 @@ void sounds_set_channel_mode(int param_1,uint param_2)
     if (DAT_0020f3dc != 0) {
       sounds_237d8();
     }
-    do {
-    } while ((int)clock < iVar1 + 2);
-    iVar1 = iVar1 + 2;
+    while (*(volatile int *)&g_game_clock < next + 2) {
+    }
+    next = next + 2;
   }
-  return;
 }
 
 /** @brief (not yet identified)
@@ -1488,7 +1485,7 @@ LAB_00023a6a:
   if (iVar8 == -1) {
     return (SpriteSound *)0x0;
   }
-  pSVar7 = (SpriteSound *)(_ncalloc(0x88,0xf1981));
+  pSVar7 = (SpriteSound *)_ncalloc(0x88,"sprite sound",soundSource,0x99c);
   if (pSVar7 != (SpriteSound *)0x0) {
     (&DAT_0018ee98)[iVar8] = (int)pSVar7;
     *(undefined4 *)pSVar7 = 0xffffffff;

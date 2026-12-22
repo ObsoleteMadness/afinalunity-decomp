@@ -28,6 +28,8 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+#include "math3d.h"
+#include "tactics.h"
 void anim_796c8(void);
 void anim_796e9(void);
 void anim_798b1(void);
@@ -201,50 +203,46 @@ void anim_7831d(int param_1)
   return;
 }
 
-void anim_78440(int param_1)
-
+/** Pick a new target for a ship (+0x548): the first combat ship (not the ship, not its target) that is visible, within
+ *  18000 and accepted by texture_8ac6f, when the ship has none yet or the candidate is more than 0x28 ahead (+0x44).
+ *  Ships without flag 4 (+0x28) take none here.  Failing that, with more than one ship, fall back to the last candidate
+ *  (type-2 ships) or the player's ship.  Then tell geoload_select_target the target's id.
+ *  @note DOS VA 0x78440 [asm]; fx and geoload call it for the player's ship. */
+void anim_select_target(int ship)
 {
-  int iVar2;
-  int iVar1;
-  int local_2c;
-  int local_28;
-  int local_24;
-  int local_20;
-  int local_1c;
-  uint local_18;
-  int local_14;
-  
-  local_20 = 0;
-  local_1c = 0;
-  local_14 = 0;
-  iVar1 = *(int *)(param_1 + 0x15);
-  local_18 = 0;
-  do {
-    if (*(uint *)g_Combat_211380 <= local_18) {
-LAB_0007859c:
-      if ((*(int *)(param_1 + 0x548) == 0) && (1 < *(uint *)g_Combat_211380)) {
-        *(int *)(param_1 + 0x548) = local_1c;
-      }
-      if (*(int *)(param_1 + 0x548) != 0) {
-        geoload_select_target(*(undefined4 *)(*(int *)(param_1 + 0x548) + 0x1c));
-      }
-      return;
-    }
-    iVar2 = *(int *)(&g_Combat_211380->field_0x10 + local_18 * 4);
-    if (((iVar2 != 0) && (iVar2 != *(int *)(param_1 + 0x548))) && (iVar2 != param_1)) {
-      if (iVar1 >> 0x18 == 2) {
-        local_1c = iVar2;
-      }
-      else {
-        local_1c = *(int *)&g_Combat_211380->field_0xc;
-      }
-      if (((((*(unsigned *)(iVar2 + 0x2b) & 8) == 0) && ((*(unsigned *)(param_1 + 0x28) & 4) != 0)) && ((runtime_b81ec((float *)(param_1 + 300),(float *)(iVar2 + 300)) <= (*(float *)&DAT_000f8ff8) && (!(texture_8ac6f(iVar2)))))) && ((*(int *)(param_1 + 0x548) == 0 || (0x28 < *(int *)(iVar2 + 0x44) - *(int *)(*(int *)(param_1 + 0x548) + 0x44))))) {
-        *(int *)(param_1 + 0x548) = iVar2;
-        goto LAB_0007859c;
+  char *other;
+  char *fallback;
+  unsigned int i;
+  char type2;
+
+  other = 0;
+  fallback = 0;
+  type2 = 0;
+  if (*(signed char *)(ship + 0x18) == 2)
+    type2 = 1;
+  for (i = 0; i < *(unsigned int *)g_Combat_211380; i++) {
+    other = *(char **)(i * 4 + (char *)g_Combat_211380 + 0x10);
+    if (other != 0)
+    if (other != *(char **)(ship + 0x548))
+    if (other != (char *)ship) {
+      if (type2)
+        fallback = other;
+      else
+        fallback = *(char **)((char *)g_Combat_211380 + 0xc);
+      if (((*(int *)(other + 0x2b) & 8) ? 1 : 0) == 0)
+      if (((*(int *)(ship + 0x28) & 4) ? 0 : 1) == 0)
+      if (vec_distance((float *)(ship + 0x12c), (float *)(other + 0x12c)) <= 18000.0f)
+      if (!texture_8ac6f(other))
+      if (*(char **)(ship + 0x548) == 0 || *(int *)(other + 0x44) - *(int *)(*(char **)(ship + 0x548) + 0x44) > 0x28) {
+        *(char **)(ship + 0x548) = other;
+        break;
       }
     }
-    local_18 = local_18 + 1;
-  } while( true );
+  }
+  if (*(char **)(ship + 0x548) == 0 && *(unsigned int *)g_Combat_211380 > 1)
+    *(char **)(ship + 0x548) = fallback;
+  if (*(char **)(ship + 0x548) != 0)
+    geoload_select_target(*(int *)(*(char **)(ship + 0x548) + 0x1c));
 }
 
 /** @brief (not yet identified)
@@ -255,10 +253,10 @@ void anim_785e7(void)
 {
   if ((!(DAT_00210d54)) && (((g_Combat_211380 == (Combat *)0x0 || (*(int *)g_Combat_211380 != 2)) || (*(int *)(*(int *)&g_Combat_211380->field_0x14 + 0x15) >> 0x18 != 8)))) {
     if ((DAT_00210df4 & 4) != 0) {
-      space_826a4();
+      space_panels_hide();
     }
     if ((DAT_00210df4 & 1) != 0) {
-      mech_6d13c();
+      mech_panels_hide();
     }
     if (g_ai_active != 0) {
       DAT_00210e04 = 1;
@@ -276,10 +274,10 @@ void anim_7865d(void)
 {
   if (!(DAT_00210d54)) {
     if ((DAT_00210df4 & 4) != 0) {
-      space_826ff();
+      space_panels_show();
     }
     if ((DAT_00210df4 & 1) != 0) {
-      mech_6d1b4();
+      mech_panels_show();
     }
     if (g_ai_active != 0) {
       DAT_00210e04 = 1;
@@ -295,7 +293,7 @@ T3DANIM * anim_error_reading_anim(undefined4 param_1)
   T3DANIM *self;
   int local_14;
   
-  self = (T3DANIM *)(_ncalloc(0x88,0xf900e));
+  self = (T3DANIM *)(_ncalloc(0x88,"3DANIM","..\\space\\anim.cpp",0x31));
   if (self == (T3DANIM *)0x0) {
     mono_print("%s\n","Out of memory.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\anim.cpp",0x34);
@@ -490,10 +488,10 @@ void anim_animation_already_decompressed(int *param_1,size_t param_2)
       else {
         n = (param_1[5] * param_1[6] + 0x10) * param_1[3] + param_1[3] * 4;
         if (param_2 != 0) {
-          local_1c = (Menu *)(_ncalloc(n,param_2));
+          local_1c = (Menu *)_ncalloc(n,(const char *)param_2,"..\\space\\anim.cpp",0x12e);
         }
         else {
-          local_1c = (Menu *)(_ncalloc(n,0xf9409));
+          local_1c = (Menu *)(_ncalloc(n,"DECOMP","..\\space\\anim.cpp",0x130));
         }
         local_18 = local_1c;
         for (local_14 = 0; local_14 < param_1[3]; local_14++) {
@@ -570,8 +568,8 @@ uint anim_78e8c(void)
     *(code **)(*(int *)(local_14 * 0x10 + DAT_001896a4 + 0x18) + 0x628) = (code *)(anim_7970f);
     *(code **)(*(int *)(local_14 * 0x10 + DAT_001896a4 + 0x18) + 0x5d4) = (code *)(anim_796e9);
     *(code **)(*(int *)(local_14 * 0x10 + DAT_001896a4 + 0x18) + 0x580) = (code *)(anim_796c8);
-    *(code **)(*(int *)(local_14 * 0x10 + DAT_001896a4 + 0x18) + 0x8c8) = (code *)(texture_8a7d2);
-    *(code **)(*(int *)(local_14 * 0x10 + DAT_001896a4 + 0x18) + 0x91c) = (code *)(texture_8a5df);
+    *(code **)(*(int *)(local_14 * 0x10 + DAT_001896a4 + 0x18) + 0x8c8) = (code *)(texture_grid_zoom_in);
+    *(code **)(*(int *)(local_14 * 0x10 + DAT_001896a4 + 0x18) + 0x91c) = (code *)(texture_grid_zoom_out);
     *(code **)(*(int *)(local_14 * 0x10 + DAT_001896a4 + 0x18) + 0x970) = (code *)(anim_hail_type_had);
     uVar1 = local_14;
   }

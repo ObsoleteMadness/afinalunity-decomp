@@ -468,9 +468,9 @@ Damage * fx_texture_info(undefined4 param_1)
     local_2c = (Damage *)0x0;
   }
   else {
-    local_2c = (Damage *)(_ncalloc(0x10,0xf96db));
+    local_2c = (Damage *)(_ncalloc(0x10,"Damage","..\\space\\fx.cpp",0x141));
     sttng3d_read(&local_18,4);
-    pvVar1 = _ncalloc(local_18,0xf96f2);
+    pvVar1 = _ncalloc(local_18,"tmp","..\\space\\fx.cpp",0x145);
     if (pvVar1 == (void *)0x0) {
       mono_print("%s\n","Couldn\'t create buffer for material.\n");
       mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\fx.cpp",0x146);
@@ -482,11 +482,11 @@ Damage * fx_texture_info(undefined4 param_1)
     sttng3d_read(pvVar1,local_18);
     sttng3d_close();
     *(int *)local_2c = local_14;
-    pvVar3 = _ncalloc(local_14 << 2,0xf978a);
+    pvVar3 = _ncalloc(local_14 << 2,"GoodTxt","..\\space\\fx.cpp",0x157);
     *(void **)&local_2c->field_0x4 = pvVar3;
-    pvVar3 = _ncalloc(local_14 << 2,0xf97a2);
+    pvVar3 = _ncalloc(local_14 << 2,"BadTxt","..\\space\\fx.cpp",0x158);
     *(void **)&local_2c->field_0x8 = pvVar3;
-    pvVar3 = _ncalloc(local_14 << 2,0xf97b9);
+    pvVar3 = _ncalloc(local_14 << 2,"TxtPtr","..\\space\\fx.cpp",0x159);
     *(void **)&local_2c->field_0xc = pvVar3;
     for (local_1c = 0; local_1c < local_14; local_1c++) {
       if (*(signed char *)((int)pvVar1 + local_1c * 0x24 + 0x10) != (signed char)'\0') {
@@ -971,13 +971,13 @@ void fx_ship_destroyed(int ship)
     frame.velocity_or_range.random_sample = runtime_b81ec((float *)(ship + 0x12c),(float *)(*(int *)(ship + 0x548) + 0x12c));
     frame.distance = (int)frame.velocity_or_range.shockwave_range;
     frame.distance >>= 1;
-    frame.shield_damage = weapons_88b7d(frame.distance,gl_6ff5f(*(undefined4 *)(ship + 0x564)) << 6);
+    frame.shield_damage = weapons_beam_damage(frame.distance,ship_total_power_percent(*(undefined4 *)(ship + 0x564)) << 6);
     damage_shield_holding_at(frame.target_systems,frame.shield_index,frame.shield_damage);
     damage_shield_holding_at(frame.target_systems,frame.shield_index,frame.shield_damage);
     damage_shield_holding_at(frame.target_systems,frame.shield_index,frame.shield_damage);
   }
   scanner_92bc8(*(undefined4 *)(ship + 0x1c),"SHIP DESTROYED");
-  scanner_92c7f(*(undefined4 *)(ship + 0x1c));
+  scanner_set_flag(*(undefined4 *)(ship + 0x1c));
   return;
 }
 
@@ -1077,7 +1077,7 @@ void fx_update_ship_explosions(void)
       /* Retire parts once their effect expires, then notify targeting and AI. */
       if (frame.effect->expire_tick >= ship_explosion_tick) break;
       frame.ship_role = *(int *)(frame.effect->ship + 0x15) >> 0x18;
-      frame.preserve_model = geoload_CONCAT31_wrapper(frame.ship_role) & 0xff;
+      frame.preserve_model = geoload_type_has_several(frame.ship_role) & 0xff;
       if (((frame.ship_role == 5) || (frame.ship_role == 4)) || (frame.ship_role == 8)) {
         frame.ship_role = 5;
       }
@@ -1205,7 +1205,7 @@ void fx_update_cloak(int ship)
     *(undefined4 *)(ship + 0x110) = 0;
     *(undefined4 *)(ship + 0x7c0) = 0;
     camera_91368(ship);
-    anim_78440(*(undefined4 *)&g_Combat_211380->field_0xc);
+    anim_select_target(*(undefined4 *)&g_Combat_211380->field_0xc);
   }
   part = *(CloakMeshPart **)(*(int *)(*(int *)(*(int *)(ship + 0xc4) + 0x18) + 8) + 0xc);
   for (part_index = 0; part_index < *(int *)(ship + 0x118); part_index++) {
@@ -1284,7 +1284,7 @@ void fx_7c834(void)
     *pbVar1 = *pbVar1 | 8;
     fx_ship_destroyed(*(undefined4 *)&g_Combat_211380->field_0xc);
     g_countdown_deadline = 0;
-    runtime_b0b03(local_24,"%08d");
+    runtime_b0b03(local_24,"%08d",0);  /* [asm] 0x7c8d9 */
   }
   if ((local_14 < (*(float *)&DAT_000f9b1d)) && ((*(float *)&DAT_000f9b21) < local_14)) {
     audio_7515c(0x58,0x123,0);

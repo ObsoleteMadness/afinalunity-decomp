@@ -7,13 +7,14 @@
  *  game's Watcom 10.0a.  Evidence [asm]: the jump table of svga_select_bank_switch sits 4-aligned relative to 0xb2e51, so this
  *  object starts at dpmi_lock_region; 10.0a codegen differs (see docs/engine/fvf-codec.md *Compiler*).  MS-DOS target only:
  *  DPMI int 31h 0600h/0601h (lock/unlock), 0100h/0101h (DOS memory) and 0300h (real-mode int 10h 4F01h).  The SDL target has
- *  nothing to lock and no banks.  The codec's buffers are locked separately, by fvf_open (trek/lib/fvf.cpp) through dpmi_lock_regions.
+ *  nothing to lock and no banks.  The codec's buffers are locked separately, by FvdInit (trek/lib/fvf.c) through dpmi_lock_regions.
  *  The bank-switch routines are hand-written (platform/dos/fvfcodec.asm, 0xe8190-0xe83ec), with the classic chipset list
  *  (ET3000 ... Ibm Xga).  The FVF player calls svga_select_bank_switch when the codec settings name no routine of their own;
  *  the game passes its VESA routine, so on a VESA machine only case 7 matters. */
 
 #include <string.h>
 #include <i86.h>
+#include "fvd_codec.h"
 
 extern short g_fvf_locked;                  /**< DOS 0x168a50: nonzero while the codec is locked */
 extern unsigned char g_fvf_tables_a[];      /**< DOS 0x16d25c: codec data (output state, 0x400 bytes locked) */
@@ -21,11 +22,10 @@ extern unsigned char g_fvf_tables_b[];      /**< DOS 0x17139d: codec data (bank 
 extern unsigned char g_fvf_luma_offsets[];  /**< DOS 0x177180: block id -> luma offset */
 extern unsigned char g_fvf_block_table[];   /**< DOS 0x17cf40: block lookup table */
 
-long fvf_decode_frame();                 /**< DOS 0xb4cf0 */
-void fvf_set_dac();                      /**< DOS 0xe3870 */
-short fvf_build_inverse_palette();       /**< DOS 0xe38a0 */
-void fvf_present();                      /**< DOS 0xe4130 */
-short fvf_decode_planes();               /**< DOS 0xe5740 */
+void fvd_update_palette();                      /**< DOS 0xe3870 */
+short fvd_make_color_lookup_table();       /**< DOS 0xe38a0 */
+void fvd_display_frame();                      /**< DOS 0xe4130 */
+short fvd_decode_frame();               /**< DOS 0xe5740 */
 
 /** The high and low words of a 32-bit value, as the original computes them (`xor ax,ax; shr eax,16` for the high word). */
 #define HIWORD32(x) (((unsigned long)(x) & 0xffff0000UL) >> 16)
@@ -80,11 +80,11 @@ int dpmi_unlock_region(void *addr, unsigned long size)
 short fvf_lock_memory(void)
 {
     if (!g_fvf_locked) {
-        if (!dpmi_lock_region((void *)fvf_decode_frame, 0x400)) return 0;
-        if (!dpmi_lock_region((void *)fvf_set_dac, 0x400)) return 0;
-        if (!dpmi_lock_region((void *)fvf_build_inverse_palette, 0xc00)) return 0;
-        if (!dpmi_lock_region((void *)fvf_present, 0x1800)) return 0;
-        if (!dpmi_lock_region((void *)fvf_decode_planes, 0x2c00)) return 0;
+        if (!dpmi_lock_region((void *)FvdProcessVideoFrame, 0x400)) return 0;
+        if (!dpmi_lock_region((void *)fvd_update_palette, 0x400)) return 0;
+        if (!dpmi_lock_region((void *)fvd_make_color_lookup_table, 0xc00)) return 0;
+        if (!dpmi_lock_region((void *)fvd_display_frame, 0x1800)) return 0;
+        if (!dpmi_lock_region((void *)fvd_decode_frame, 0x2c00)) return 0;
         if (!dpmi_lock_region(g_fvf_tables_a, 0x400)) return 0;
         if (!dpmi_lock_region(g_fvf_tables_b, 0x400)) return 0;
         if (!dpmi_lock_region(g_fvf_luma_offsets, 0x400)) return 0;
@@ -102,11 +102,11 @@ short fvf_unlock_memory(void)
     if (!g_fvf_locked)
         return 0;
     g_fvf_locked = 0;
-    if (!dpmi_unlock_region((void *)fvf_decode_frame, 0x400)) return 0;
-    if (!dpmi_unlock_region((void *)fvf_set_dac, 0x400)) return 0;
-    if (!dpmi_unlock_region((void *)fvf_build_inverse_palette, 0xc00)) return 0;
-    if (!dpmi_unlock_region((void *)fvf_present, 0x1800)) return 0;
-    if (!dpmi_unlock_region((void *)fvf_decode_planes, 0x2c00)) return 0;
+    if (!dpmi_unlock_region((void *)FvdProcessVideoFrame, 0x400)) return 0;
+    if (!dpmi_unlock_region((void *)fvd_update_palette, 0x400)) return 0;
+    if (!dpmi_unlock_region((void *)fvd_make_color_lookup_table, 0xc00)) return 0;
+    if (!dpmi_unlock_region((void *)fvd_display_frame, 0x1800)) return 0;
+    if (!dpmi_unlock_region((void *)fvd_decode_frame, 0x2c00)) return 0;
     if (!dpmi_unlock_region(g_fvf_tables_a, 0x400)) return 0;
     if (!dpmi_unlock_region(g_fvf_tables_b, 0x400)) return 0;
     if (!dpmi_unlock_region(g_fvf_luma_offsets, 0x400)) return 0;

@@ -5,7 +5,7 @@
 #define NOPROTO_universe_subspace_distortion_danger
 #define NOPROTO_universe_5c84e
 #define NOPROTO_universe_current_status_this
-#define NOPROTO_universe_5d9ca
+#define NOPROTO_universe_roll_rarity
 
 #include "platform.h"
 #include "types.h"
@@ -24,117 +24,115 @@ int runtime_b1b79(...);
 void universe_subspace_distortion_danger(int param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4);
 void universe_5c84e(int param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4);
 void universe_current_status_this(int param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4,int param_5);
-undefined4 universe_5d9ca(void);
+int universe_roll_rarity(void);
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x5b678, 847 bytes. */
-void universe_5b678(int *param_1)
+extern signed char g_planet_budget;   /**< DOS 0x1604f8: planet-class budget left while a system is made */
 
+extern long g_body_type_values[];   /**< DOS 0x160458: per body type byte, the value kept in AstroBody::unknown_24 */
+
+/** Load astro.db and turn it into the universe tables: 512 sectors (0x24 bytes), then every sector's systems
+ *  (0x44) and open-space bodies (0x28), then two counted runs of stations (open-space ones, one per sector,
+ *  and ones in systems, which flag their system), then the strings.  Each string offset becomes a pointer
+ *  (-1 meaning none becomes 0).
+ *  @note DOS VA 0x5b678 [asm]; astro_init calls it with &g_sectors. */
+void universe_load(AstroSector **out)
 {
-  int local_48;
-  int local_44;
-  undefined1 local_40 [16];
-  int *local_3c;
-  int local_38;
-  int local_34;
-  int *local_30;
-  int local_2c;
-  int *local_28;
-  int local_24;
-  int *local_20;
-  int local_1c;
-  int *local_18;
-  int *local_14;
-  
-  *param_1 = resmgr_2160c("astro.db",(SCRIPT *)local_40);
-  local_34 = *param_1;
-  local_30 = (int *)(local_34 + 0x4800);
-  local_2c = local_34;
-  for (local_48 = 0; local_48 < 0x200; local_48 = local_48 + 1) {
-    *(int **)(local_2c + 0x14) = local_30;
-    local_30 = local_30 + *(int *)(local_2c + 4) * 0x11;
-    local_2c = local_2c + 0x24;
+  int i;
+  int j;
+  long size;
+  long space_stations;
+  long system_stations;
+  AstroSector *sectors;
+  AstroSystem *sys;
+  AstroSector *sec;
+  AstroBody *body;
+  long *p;
+  AstroStation *st;
+  AstroStation *first;
+  AstroStation *st2;
+  char *strings;
+
+  *out = (AstroSector *)resmgr_2160c("astro.db", &size);
+  sectors = *out;
+  sys = (AstroSystem *)&sectors[0x200];
+  sec = sectors;
+  for (i = 0; i < 0x200; i++) {
+    sec->systems = sys;
+    sys += sec->system_count;
+    sec++;
   }
-  local_28 = local_30;
-  local_2c = local_34;
-  for (local_48 = 0; local_48 < 0x200; local_48 = local_48 + 1) {
-    *(int **)(local_2c + 0x18) = local_28;
-    local_28 = local_28 + *(int *)(local_2c + 8) * 10;
-    local_2c = local_2c + 0x24;
+  sec = sectors;
+  body = (AstroBody *)sys;
+  for (i = 0; i < 0x200; i++) {
+    sec->bodies = body;
+    body += sec->body_count;
+    sec++;
   }
-  local_24 = *local_28;
-  local_3c = local_28 + 2;
-  local_38 = local_28[1];
-  local_20 = local_3c;
-  for (local_48 = 0; local_48 < local_24; local_48 = local_48 + 1) {
-    local_1c = local_34 + local_20[8] * 0x24;
-    *(int **)(local_1c + 0x1c) = local_20;
-    *(undefined4 *)(local_1c + 0xc) = 1;
-    local_20 = local_20 + 9;
+  p = (long *)body;
+  space_stations = *p++;
+  system_stations = *p++;
+  st = (AstroStation *)p;
+  first = st;
+  for (i = 0; i < space_stations; i++) {
+    sec = &sectors[st->at.sector];
+    sec->stations = st;
+    sec->station_count = 1;
+    st++;
   }
-  local_18 = local_20;
-  for (local_48 = 0; local_14 = local_18, local_48 < local_38; local_48 = local_48 + 1) {
-    local_1c = *(int *)(local_34 + (*(int *)((char *)local_18 + 0x1e) >> 0x10) * 0x24 + 0x14) + (*(int *)((char *)local_18 + 0x1f) >> 0x18) * 0x44;
-    *(byte *)(local_1c + 0x20) |= 4;
-    if (*(signed char *)((char *)local_18 + 6) == -0x7d) {
-      *(byte *)(local_1c + 0x20) |= 8;
+  st2 = st;
+  for (i = 0; i < system_stations; i++) {
+    sec = &sectors[st2->at.in_system.sector];
+    sys = &sec->systems[st2->at.in_system.system];
+    sys->flags |= 4;
+    if (st2->kind == 0x83)
+      sys->flags |= 8;
+    sys->station_planet = st2->at.in_system.planet;
+    sys->station_kind = st2->kind;
+    sys->station = st2;
+    st2++;
+  }
+  strings = (char *)st2;
+  sec = sectors;
+  for (i = 0; i < 0x200; i++) {
+    sys = sec->systems;
+    for (j = 0; j < sec->system_count; j++) {
+      sys->name += (long)strings;
+      if (sys->class_name != (char *)-1)
+        sys->class_name += (long)strings;
+      else
+        sys->class_name = 0;
+      if (sys->string_34 != (char *)-1)
+        sys->string_34 += (long)strings;
+      else
+        sys->string_34 = 0;
+      if (sys->string_38 != (char *)-1)
+        sys->string_38 += (long)strings;
+      else
+        sys->string_38 = 0;
+      sys++;
     }
-    *(undefined1 *)(local_1c + 0x22) = *(undefined1 *)((char *)local_18 + 0x23);
-    *(undefined1 *)(local_1c + 0x23) = *(undefined1 *)((char *)local_18 + 6);
-    *(int **)(local_1c + 0x40) = local_18;
-    local_18 = local_18 + 9;
-  }
-  local_2c = local_34;
-  for (local_48 = 0; local_48 < 0x200; local_48 = local_48 + 1) {
-    local_30 = *(int **)(local_2c + 0x14);
-    for (local_44 = 0; local_44 < *(int *)(local_2c + 4); local_44 = local_44 + 1) {
-      *(int *)((char *)local_30 + 0x1c) = *(int *)((char *)local_30 + 0x1c) + (int)local_18;
-      if (*(int *)((char *)local_30 + 0x30) != -1) {
-        *(int *)((char *)local_30 + 0x30) = *(int *)((char *)local_30 + 0x30) + (int)local_18;
-      }
-      else {
-        *(undefined4 *)((char *)local_30 + 0x30) = 0;
-      }
-      if (*(int *)((char *)local_30 + 0x34) != -1) {
-        *(int *)((char *)local_30 + 0x34) = *(int *)((char *)local_30 + 0x34) + (int)local_18;
-      }
-      else {
-        *(undefined4 *)((char *)local_30 + 0x34) = 0;
-      }
-      if (*(int *)((char *)local_30 + 0x38) != -1) {
-        *(int *)((char *)local_30 + 0x38) = *(int *)((char *)local_30 + 0x38) + (int)local_18;
-      }
-      else {
-        *(undefined4 *)((char *)local_30 + 0x38) = 0;
-      }
-      local_30 = (int *)((int)local_30 + 0x44);
+    body = sec->bodies;
+    for (j = 0; j < sec->body_count; j++) {
+      body->name += (long)strings;
+      body->unknown_24 = g_body_type_values[(unsigned char)body->type];
+      body++;
     }
-    local_28 = *(int **)(local_2c + 0x18);
-    for (local_44 = 0; local_44 < *(int *)(local_2c + 8); local_44 = local_44 + 1) {
-      *(int *)((char *)local_28 + 0x1c) = *(int *)((char *)local_28 + 0x1c) + (int)local_18;
-      *(undefined4 *)((char *)local_28 + 0x24) =
-           *(undefined4 *)(&DAT_00160458 + (uint)*(byte *)((char *)local_28 + 6) * 4);
-      local_28 = (int *)((int)local_28 + 0x28);
-    }
-    if (*(int *)(local_2c + 0x20) != -1) {
-      *(int *)(local_2c + 0x20) = *(int *)(local_2c + 0x20) + (int)local_18;
-    }
-    else {
-      *(undefined4 *)(local_2c + 0x20) = 0;
-    }
-    local_2c = local_2c + 0x24;
+    if (sec->description != (char *)-1)
+      sec->description += (long)strings;
+    else
+      sec->description = 0;
+    sec++;
   }
-  local_20 = local_3c;
-  for (local_48 = 0; local_48 < local_24; local_48 = local_48 + 1) {
-    local_20[7] = local_20[7] + (int)local_18;
-    local_20 = local_20 + 9;
+  st = first;
+  for (i = 0; i < space_stations; i++) {
+    st->name += (long)strings;
+    st++;
   }
-  local_18 = local_20;
-  for (local_48 = 0; local_48 < local_38; local_48 = local_48 + 1) {
-    local_18[7] = local_18[7] + (int)local_14;
-    local_18 = local_18 + 9;
+  st2 = st;
+  for (i = 0; i < system_stations; i++) {
+    st2->name += (long)strings;
+    st2++;
   }
-  return;
 }
 
 /** @brief (not yet identified)
@@ -149,134 +147,109 @@ void universe_5b9c7(uint param_1,uint *param_2,uint *param_3,uint *param_4)
   return;
 }
 
-void universe_nplanets(int param_1)
-
+/** Roll how many planets a system has (seeded by the system's seed): a system with bit 1 has one 10% of the
+ *  time, else none; others have none 10% of the time, else 1..6 (bit 2) or 1..10.  A system flagged 0x10 or
+ *  with a station always has at least one.
+ *  @note DOS VA 0x5ba01 [asm]; universe_gen_planets calls it. */
+void universe_nplanets(AstroSystem *sys)
 {
-  undefined4 local_14;
-  uint uVar1;
-  
-  runtime_b1b79(*(undefined4 *)(param_1 + 8));
-  if ((*(unsigned *)(param_1 + 0x20) & 1) != 0) {
-    uVar1 = diff_random(99);
-    if ((uVar1 & 0xffff) >= 0x5a) {
-      *(undefined4 *)(param_1 + 0x2c) = 1;
-    }
-    else {
-      *(undefined4 *)(param_1 + 0x2c) = 0;
-    }
+  runtime_b1b79(sys->seed);
+  if (sys->bits.bit_01) {
+    if (diff_random(99) >= 0x5a)
+      sys->planet_count = 1;
+    else
+      sys->planet_count = 0;
+  } else if (diff_random(99) >= 10) {
+    sys->planet_count = diff_random(sys->bits.bit_02 ? 5 : 9) + 1;
+  } else {
+    sys->planet_count = 0;
   }
-  else {
-    uVar1 = diff_random(99);
-    if ((uVar1 & 0xffff) >= 10) {
-      if ((*(unsigned *)(param_1 + 0x20) & 2) == 0) {
-        local_14 = 9;
-      }
-      else {
-        local_14 = 5;
-      }
-      uVar1 = diff_random(local_14);
-      *(uint *)(param_1 + 0x2c) = (uVar1 & 0xffff) + 1;
-    }
-    else {
-      *(undefined4 *)(param_1 + 0x2c) = 0;
-    }
+  if (sys->planet_count == 0) {
+    if (sys->bits.bit_10 || sys->bits.has_station)
+      sys->planet_count = 1;
   }
-  if ((*(int *)(param_1 + 0x2c) == 0) && (((*(unsigned *)(param_1 + 0x20) & 0x10) != 0 || ((*(unsigned *)(param_1 + 0x20) & 4) != 0)))) {
-    *(undefined4 *)(param_1 + 0x2c) = 1;
-  }
-  return;
 }
 
-void universe_gen_planets(int param_1,undefined4 param_2)
+#define g_body_state_words (*(short **)&DAT_00210758)  /**< DOS 0x210758: the body-state words (signed here) */
+#define g_body_states (*(unsigned short **)&DAT_00210758)  /**< DOS 0x210758 (as astro.cpp) */
 
+/** Make a system's planets the first time it is looked at: seeded by the system's seed (+8), the class
+ *  budget is reset to 0x22, the count chosen (universe_nplanets), each planet made (universe_planet_init),
+ *  one maybe given bit 1, and in a system flagged 0x10 the inhabited planets set (the one named by its
+ *  string_34 "n?name" if it has one, else at random with at least one).  Body-state bits 5.. mark planets,
+ *  and string_34 names its planet.  Three rolls at the start are made only to step the generator.
+ *  @note DOS VA 0x5bada [asm]. */
+void universe_gen_planets(AstroSystem *sys, int sector)
 {
-  uint extraout_var;
-  char *local_48;
-  undefined4 local_44;
-  int local_40;
-  int local_3c;
-  int local_38;
-  uint local_34;
-  uint local_30;
-  uint local_2c;
-  int *local_28;
-  int local_24;
-  int local_20;
-  uint local_1c;
-  uint local_18;
-  byte *local_14;
-  
-  runtime_b1b79(*(undefined4 *)(param_1 + 8));
-  (*(undefined1 *)((char *)&DAT_001604f5 + 3)) = 0x22;
-  diff_random(999);
-  diff_random(1);
-  diff_random(9);
-  if (*(int *)(param_1 + 0x3c) == 0) {
-    universe_nplanets(param_1);
-    if (*(int *)(param_1 + 0x2c) != 0) {
-      universe_5d956(param_1);
-      local_28 = (int *)(util_alloc_zeroed_b(*(int *)(param_1 + 0x2c) * 0x34,"..\\astro\\universe.cpp",0x157 ));
-      *(int **)(param_1 + 0x3c) = local_28;
-      for (local_24 = 0; local_24 < *(int *)(param_1 + 0x2c); local_24++) {
-        *local_28 = local_24;
-        universe_planet_init(param_1,local_28);
-        local_28 = local_28 + 0xd;
+  int which;
+  AstroPlanet *made;
+  int i;
+  AstroPlanet *p;
+  unsigned short roll2;
+  unsigned short roll3;
+  unsigned short roll1;
+
+  runtime_b1b79(sys->seed);
+  g_planet_budget = 0x22;
+  roll3 = sector + diff_random(999);
+  roll1 = diff_random(1);
+  roll2 = diff_random(9) + 1;
+  if (sys->planets == 0) {
+    universe_nplanets(sys);
+    if (sys->planet_count != 0) {
+      universe_5d956(sys);
+      made = (AstroPlanet *)util_alloc_zeroed_b(sys->planet_count * 0x34, "..\\astro\\universe.cpp", 0x157);
+      sys->planets = made;
+      for (i = 0; i < sys->planet_count; ++i) {
+        made->index = i;
+        universe_planet_init(sys, made++);
       }
-      local_1c = diff_random(99);
-      if (0x45 < (local_1c & 0xffff)) {
-        if (*(int *)(param_1 + 0x2c) == 1) {
-          local_2c = 0;
-        }
-        else {
-          local_2c = diff_random(*(ushort *)(param_1 + 0x2c) - 2 & 0xffff);
-          local_2c = local_2c & 0xffff;
-        }
-        local_14 = (byte *)(*(int *)(param_1 + 0x3c) + local_2c * 0x34 + 0x20);
-        *local_14 = *local_14 | 1;
+      if (diff_random(99) >= 0x46) {
+        if (sys->planet_count == 1)
+          which = 0;
+        else
+          which = diff_random(sys->planet_count - 2);
+        sys->planets[which].bits.bit_01 = 1;
       }
-      if ((*(unsigned *)(param_1 + 0x20) & 0x10) != 0) {
-        local_38 = 0;
-        local_18 = *(ushort *)((*(int *)(param_1 + 2) >> 0x10) * 2 + DAT_00210758);
-        local_20 = *(int *)(param_1 + 0x3c);
-        if (*(int *)(param_1 + 0x34) == 0) {
-          for (local_3c = 0; local_34 = (ushort)((local_18 & 8) != 0), local_3c < *(int *)(param_1 + 0x2c); local_3c++) {
-            local_30 = universe_set_inhabited(local_20,1,(int)(short)local_34);
-            local_38 = local_38 + (int)(local_30);
-            local_20 = local_20 + 0x34;
+      if (sys->bits.bit_10) {
+        int n = 0;
+        short state = g_body_state_words[sys->id];
+        p = sys->planets;
+        state = (short)(state & 8) ? 1 : 0;
+        if (sys->string_34 == 0) {
+          int j;
+          for (j = 0; j < sys->planet_count; j++) {
+            n += universe_set_inhabited(p, 1, state);
+            p++;
           }
-          if (local_38 == 0) {
-            local_1c = diff_random(*(ushort *)(param_1 + 0x2c) - 1 & 0xffff);
-            universe_set_inhabited (*(int *)(param_1 + 0x3c) + (local_1c & 0xffff) * 0x34,0,(int)(short)local_34);
+          if (n == 0) {
+            j = diff_random(sys->planet_count - 1);
+            universe_set_inhabited(&sys->planets[j], 0, state);
           }
-        }
-        else {
-          universe_set_inhabited (*(int *)(param_1 + 0x3c) + (**(char **)(param_1 + 0x34) + -0x30) * 0x34,0, 0xffffffff);
+        } else {
+          int k = (signed char)sys->string_34[0] - '0';
+          n = 1;
+          p = &sys->planets[k];
+          universe_set_inhabited(p, 0, -1);
         }
       }
-      local_20 = *(int *)(param_1 + 0x3c);
-      for (local_24 = 0; local_24 < *(int *)(param_1 + 0x2c); local_24++) {
-        if (((int)*(short *)((*(int *)(param_1 + 2) >> 0x10) * 2 + DAT_00210758) & 1 << ((signed char)local_24 + 5U & 0x1f)) != 0) {
-          *(byte *)(local_20 + 4) |= 2;
-        }
-        local_20 = local_20 + 0x34;
+      p = sys->planets;
+      for (i = 0; i < sys->planet_count; i++) {
+        if (g_body_state_words[sys->id] & (1 << (i + 5)))
+          *(char *)&p->id |= 2;
+        p++;
       }
-      if ((*(int *)(param_1 + 0x34) != 0) && ((*(unsigned *)(DAT_00210758 + (*(int *)(param_1 + 2) >> 0x10) * 2) & 0x10) != 0)) {
-        local_40 = **(char **)(param_1 + 0x34) + -0x30;
-        if ((local_40 < 0) || (*(int *)(param_1 + 0x2c) <= local_40)) {
-          local_44 = config_error_exit_code();
-          sttng_fatal_error(1,"Internal Error\n",local_44);
-        }
-        local_48 = util_27a08(*(int *)(param_1 + 0x34) + 2);
-        *(char **)(*(int *)(param_1 + 0x3c) + local_40 * 0x34 + 0x1c) = local_48;
+      if (sys->string_34 && ((bool)(g_body_states[sys->id] & 0x10) ? 1 : 0)) {
+        int k = (signed char)sys->string_34[0] - '0';
+        if (k < 0 || k >= sys->planet_count)
+          sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
+        sys->planets[k].name = util_27a08(sys->string_34 + 2);
       }
     }
-    local_40 = *(int *)(param_1 + 0x3c);
-    for (local_24 = 0; local_24 < *(int *)(param_1 + 0x2c); local_24++) {
-      local_1c = crt_rand();
-      *(uint *)(local_40 + 8) = local_1c;
-    }
+    p = sys->planets;
+    for (i = 0; i < sys->planet_count; i++)
+      p->picture = crt_rand();
   }
-  return;
 }
 
 /** @brief (not yet identified)
@@ -310,17 +283,16 @@ void universe_free_planets(AstroSystem *system)
   }
 }
 
-/** @brief (not yet identified)
- *  @note Mac TrekGame.ppc: 0x119e5c.
- *  @note DOS VA 0x5bf33, 58 bytes. */
-void universe_5bf33(int param_1)
-
+/** Free a place's description lines (+0x18; planets, moons and stations alike) if it has them.
+ *  @note DOS VA 0x5bf33 [asm]. */
+void universe_free_text(void *place)
 {
-  if (*(int *)(param_1 + 0x18) != 0) {
-    univrtns_5f262(*(Doab **)(param_1 + 0x18));
-    *(undefined4 *)(param_1 + 0x18) = 0;
+  AstroStation *p = (AstroStation *)place;
+
+  if (p->text) {
+    univrtns_5f262((Doab *)p->text);
+    p->text = 0;
   }
-  return;
 }
 
 /** @brief (not yet identified)
@@ -529,7 +501,7 @@ void universe_system_text (int param_1,undefined4 param_2,undefined4 param_3,und
         strcat(DAT_00210698,*(char **)(*(int *)(param_1 + 0x40) + 0x1c));
         strcat(DAT_00210698,PTR_s_orbits_this_system__00103208);
       }
-      if ((signed char)universe_5ce05(param_1) != '\0') {
+      if ((signed char)universe_any_planet_bit1(param_1) != '\0') {
         strcat(DAT_00210698,PTR_s_This_star_system_has_an_asteroid_0010320c);
       }
       universe_free_planets((AstroSystem *)param_1);
@@ -743,27 +715,23 @@ undefined4 universe_5cdcc(int param_1)
   return local_14;
 }
 
-/** @brief (not yet identified)
- *  @note Mac TrekGame.ppc: 0x11acac.
- *  @note DOS VA 0x5ce05, 117 bytes. */
-undefined4 universe_5ce05(int param_1)
-
+/** Whether any of a system's planets has bit 1 of its flags.
+ *  @note DOS VA 0x5ce05 [asm]. */
+bool universe_any_planet_bit1(AstroSystem *sys)
 {
-  int local_24;
-  uint local_20;
-  int local_1c;
-  int local_18;
-  int local_14;
-  
-  local_1c = *(int *)(param_1 + 0x3c);
-  local_20 = 0;
-  local_24 = local_1c;
-  for (local_18 = 0; (local_20 == 0 && (local_24 = local_18, local_18 < *(int *)(param_1 + 0x2c)));
-      local_18 = local_18 + 1) {
-    local_20 = *(ushort *)(local_1c + 0x20) & 1;
-    local_1c = local_1c + 0x34;
+  AstroPlanet *p;
+  int found;
+  int i;
+
+  p = sys->planets;
+  found = 0;
+  i = 0;
+  while (found == 0 && i < sys->planet_count) {
+    found = (short)(*(short *)&p->flags & 1);
+    p++;
+    i++;
   }
-  return (int)(local_20 != 0);
+  return found != 0;
 }
 
 /** @brief (not yet identified)
@@ -797,289 +765,200 @@ int universe_5ce7a(int param_1)
   return local_20;
 }
 
-void universe_planet_init(int param_1,int *param_2)
+extern signed char g_gen_orbit;          /**< DOS 0x21084e: next orbit slot while a system's planets are made */
+extern signed char g_moon_budget;        /**< DOS 0x21084f: moons left to hand out in the system (10) */
+extern char g_planet_numerals[][5];      /**< DOS 0x1604fc: "I" .. "X", a planet's number in its name */
+extern char g_moon_letters[][2];         /**< DOS 0x160530: "a" .. "e", a moon's letter */
 
+/** Make one planet of a system: picture seed, orbit slot and position, class (universe_planet_class), maybe a
+ *  ring (never in a system with a station), its name (the system's name and a Roman numeral) and up to four
+ *  moons drawn from the system's moon budget, each with an orbit, a picture seed, a name ("Ia", "II-b" style:
+ *  a space unless the name ends in a numeral letter) and a class (universe_moon_class).
+ *  @note DOS VA 0x5cf55 [asm]; universe_gen_planets calls it for each planet. */
+void universe_planet_init(AstroSystem *sys, AstroPlanet *planet)
 {
-  signed char cVar1;
-  void *pvVar5;
-  int iVar7;
-  int local_a0;
-  signed char local_9c [128];
-  uint local_1c;
-  uint local_18;
-  uint local_14;
-  
-  param_2[2] = diff_random(0xffff) & 0xffff;
-  *(short *)((char *)param_2 + 0x22) = (short)(*(undefined1 *)((char *)&DAT_0021084c + 2));
-  universe_5db1c(param_2 + 3,*(int *)(param_1 + 0x26) >> 0x10,param_2[8] >> 0x10);
-  *(signed char *)(param_2 + 9) = (signed char)universe_planet_class(param_1,(int)param_2);
-  if ((*(unsigned *)(param_1 + 0x20) & 4) != 0) {
-    local_14 = 0;
-  }
-  else {
-    local_18 = (uint)(0x3b < (diff_random(99) & 0xffff));
-    local_14 = local_18;
-  }
-  local_1c = local_14;
-  if (local_14 != 0) {
-    *(byte *)(param_2 + 8) |= 2;
-  }
-  (*(undefined1 *)((char *)&DAT_0021084c + 2)) = (*(undefined1 *)((char *)&DAT_0021084c + 2)) + '\x01';
-  if (*(int *)(param_1 + 0x30) != 0) {
-    strcpy(local_9c,*(char **)(param_1 + 0x30));
-  }
-  else {
-    if (*(int *)(param_1 + 0x1c) != 0) {
-      strcpy(local_9c,*(char **)(param_1 + 0x1c));
-    }
-    else {
-      strcpy(local_9c,&DAT_000f661e);
-    }
-  }
-  strcat(local_9c,&DAT_000f661f);
-  strcat(local_9c,&DAT_001604fc + *param_2 * 5);
-  param_2[7] = (int)util_27a08(local_9c);
-  if ((DAT_0021084c >> 0x18 <= 0) || (0x3b < (diff_random(99) & 0xffff))) {
-    param_2[10] = 0;
-    param_2[0xc] = 0;
-  }
-  else {
-    param_2[10] = 1;
-    if (0x3f < (diff_random(99) & 0xffff)) {
-      param_2[10] = param_2[10] + 1;
-      if (0x4d < (diff_random(99) & 0xffff)) {
-        param_2[10] = param_2[10] + 1;
-        if (0x56 < (diff_random(99) & 0xffff)) {
-          param_2[10] = param_2[10] + 1;
-        }
+  planet->picture = diff_random(0xffff);
+  planet->orbit = g_gen_orbit;
+  universe_orbit_position(&planet->pos, sys->unknown_28, planet->orbit);
+  planet->size = universe_planet_class(sys, planet);
+  int ring = sys->bits.has_station ? 0 : diff_random(99) >= 0x3c;
+  if (ring)
+    planet->bits.bit_02 = 1;
+  g_gen_orbit++;
+  char name[128];
+  if (sys->class_name)
+    strcpy(name, sys->class_name);
+  else if (sys->name)
+    strcpy(name, sys->name);
+  else
+    strcpy(name, "");
+  strcat(name, " ");
+  strcat(name, g_planet_numerals[planet->index]);
+  planet->name = util_27a08(name);
+  if (g_moon_budget <= 0 || diff_random(99) >= 0x3c) {
+    planet->moon_count = 0;
+    planet->moons = 0;
+  } else {
+    planet->moon_count = 1;
+    if (diff_random(99) >= 0x40) {
+      planet->moon_count++;
+      if (diff_random(99) >= 0x4e) {
+        planet->moon_count++;
+        if (diff_random(99) >= 0x57)
+          planet->moon_count++;
       }
     }
-    if (DAT_0021084c >> 0x18 < param_2[10]) {
-      param_2[10] = DAT_0021084c >> 0x18;
-    }
-    (*(undefined1 *)((char *)&DAT_0021084c + 3)) = (*(undefined1 *)((char *)&DAT_0021084c + 3)) - (signed char)param_2[10];
-    pvVar5 = util_alloc_zeroed_b(param_2[10] * 0x28,"..\\astro\\universe.cpp",0x42d);
-    param_2[0xc] = (int)pvVar5;
-    for (local_a0 = 0; local_a0 < param_2[10]; local_a0 = local_a0 + 1) {
-      universe_moon_orbit(param_2[3],param_2[4],param_2[5],(int)(short)*param_2, *(int *)(param_1 + 0x26) >> 0x10,(int)(short)local_a0, param_2[0xc] + local_a0 * 0x28 + 0xc);
-      *(uint *)(param_2[0xc] + local_a0 * 0x28 + 8) = crt_rand();
-      strcpy(local_9c,(char *)param_2[7]);
-      cVar1 = *(signed char *)(param_2[7] + strlen((char *)param_2[7]) + -1);
-      if (((cVar1 != 'X') && (cVar1 != 'V')) && (cVar1 != 'I')) {
-        strcat(local_9c,&DAT_000f6637);
-      }
-      strcat(local_9c,&DAT_00160530 + local_a0 * 2);
-      *(char **)(param_2[0xc] + local_a0 * 0x28 + 0x1c) = util_27a08(local_9c);
-      iVar7 = param_2[0xc] + local_a0 * 0x28;
-      *(signed char *)(param_2[0xc] + local_a0 * 0x28 + 0x22) = (signed char)universe_moon_class(param_1,*(undefined4 *)(iVar7 + 0xc),*(undefined4 *)(iVar7 + 0x10) ,*(undefined4 *)(iVar7 + 0x14), *(int *)((char *)param_2 + 0x21) >> 0x18);
+    if (g_moon_budget < planet->moon_count)
+      planet->moon_count = g_moon_budget;
+    g_moon_budget -= planet->moon_count;
+    planet->moons = (AstroMoon *)util_alloc_zeroed_b(planet->moon_count * 0x28, "..\\astro\\universe.cpp", 0x42d);
+    for (int i = 0; i < planet->moon_count; i++) {
+      AstroPoint pos = planet->pos;
+      universe_moon_orbit(pos, (short)planet->index, sys->unknown_28, (short)i, &planet->moons[i].pos);
+      planet->moons[i].picture = crt_rand();
+      strcpy(name, planet->name);
+      char last = planet->name[strlen(planet->name) - 1];
+      if (!(last == 'X' || last == 'V' || last == 'I'))
+        strcat(name, " ");
+      strcat(name, g_moon_letters[i]);
+      planet->moons[i].name = util_27a08(name);
+      planet->moons[i].size = universe_moon_class(sys, planet->moons[i].pos, planet->size);
     }
   }
-  *(byte *)(param_2 + 8) &= 0xfe;
-  return;
+  planet->bits.bit_01 = 0;
 }
 
-undefined4 universe_planet_class(int param_1,int param_2)
+/** Choose a planet's class.  The star's zone value at the planet's position (universe_star_value: 1..3 the
+ *  temperate band, below 1 hot, above 3 cold) and a run of percentage rolls pick a class and a budget,
+ *  which universe_class_budget turns into the class actually given.  Big hot stars (star class above 25)
+ *  in systems flagged 0x10 get classes 12/13 where others would get 2.
+ *  @note DOS VA 0x5d355 [asm]; universe_planet_init calls it. */
+int universe_class_budget(AstroSystem *sys, AstroPlanet *planet, int class_a, int class_b);
 
+int universe_planet_class(AstroSystem *sys, AstroPlanet *planet)
 {
-  int local_38;
-  undefined4 local_34;
-  int local_30;
-  int local_2c;
-  int local_28;
-  int local_24;
-  int local_20;
-  uint local_14;
-  
-  local_14 = universe_star_value(*(int *)(param_1 + 0x22) >> 0x10,(universe_combine_coords (*(undefined4 *)(param_2 + 0xc),*(undefined4 *)(param_2 + 0x10), *(undefined4 *)(param_2 + 0x14))));
-  local_30 = (short)local_14;
-  if (((local_30 >= 1) && (3 >= local_30))) {
-    local_14 = diff_random(99);
-    if ((local_14 & 0xffff) < 0x2d) {
-      local_14 = diff_random(99);
-      if ((local_14 & 0xffff) < 0x5a) {
-        local_14 = diff_random(99);
-        if ((local_14 & 0xffff) < 0x5d) {
-          local_14 = diff_random(2);
-          if ((local_14 & 0xffff) == 0) {
-            local_34 = universe_class_budget(param_1,param_2,3,10);
-          }
-          else if ((local_14 & 0xffff) == 1) {
-            local_34 = universe_class_budget(param_1,param_2,4,10);
-          }
-          else {
-            local_34 = universe_class_budget(param_1,param_2,5,10);
-          }
-        }
-        else if (((*(int *)(param_1 + 0x22) >> 0x10 <= 0x19) || ((*(unsigned *)(param_1 + 0x20) & 0x10) == 0))) {
-          local_34 = universe_class_budget(param_1,param_2,2,10);
-        }
-        else {
-          local_34 = universe_class_budget(param_1,param_2,0xd,10);
-        }
-      }
-      else {
-        local_14 = diff_random(2);
-        if ((local_14 & 0xffff) == 0) {
-          local_34 = universe_class_budget(param_1,param_2,2,10);
-        }
-        else if ((local_14 & 0xffff) == 1) {
-          local_34 = universe_class_budget(param_1,param_2,10,8);
-        }
-        else {
-          local_34 = universe_class_budget(param_1,param_2,8,8);
-        }
-      }
+  long seed;
+  AstroPoint pos = planet->pos;
+  seed = universe_combine_coords(pos);
+  int zone = universe_star_value(sys->star_class, seed);
+  if (zone >= 1 && zone <= 3) {
+    if (diff_random(99) >= 0x2d) {
+      if (sys->star_class <= 0x19 || !sys->bits.bit_10)
+        return universe_class_budget(sys, planet, 2, 10);
+      else
+        return universe_class_budget(sys, planet, 0xc, 10);
     }
-    else if (((*(int *)(param_1 + 0x22) >> 0x10 <= 0x19) || ((*(unsigned *)(param_1 + 0x20) & 0x10) == 0))) {
-      local_34 = universe_class_budget(param_1,param_2,2,10);
+    if (diff_random(99) >= 0x5a) {
+      int r = diff_random(2);
+      if (r == 0)
+        return universe_class_budget(sys, planet, 2, 10);
+      else if (r == 1)
+        return universe_class_budget(sys, planet, 10, 8);
+      else
+        return universe_class_budget(sys, planet, 8, 8);
     }
-    else {
-      local_34 = universe_class_budget(param_1,param_2,0xc,10);
+    if (diff_random(99) >= 0x5d) {
+      if (sys->star_class <= 0x19 || !sys->bits.bit_10)
+        return universe_class_budget(sys, planet, 2, 10);
+      else
+        return universe_class_budget(sys, planet, 0xd, 10);
     }
-  }
-  else {
-    if (local_30 < 1) {
-      local_14 = diff_random(99);
-      if ((local_14 & 0xffff) < 0x2f) {
-        local_14 = diff_random(99);
-        if ((local_14 & 0xffff) >= 0x41) {
-          local_34 = universe_class_budget(param_1,param_2,6,9);
-        }
-        else {
-          local_34 = universe_class_budget(param_1,param_2,8,8);
-        }
-      }
-      else {
-        local_34 = universe_class_budget(param_1,param_2,9,8);
-      }
-    }
-    else {
-      local_14 = diff_random(99);
-      if ((local_14 & 0xffff) >= 0x32) {
-        local_34 = universe_class_budget(param_1,param_2,1,0xb);
-      }
-      else {
-        local_14 = diff_random(99);
-        if ((local_14 & 0xffff) >= 0x50) {
-          local_34 = universe_class_budget(param_1,param_2,0,0xb);
-        }
-        else {
-          local_14 = diff_random(99);
-          if ((local_14 & 0xffff) >= 0x5a) {
-            local_34 = universe_class_budget(param_1,param_2,8,8);
-          }
-          else {
-            local_14 = diff_random(99);
-            if ((local_14 & 0xffff) >= 0x5f) {
-              local_34 = universe_class_budget(param_1,param_2,0xb,8);
-            }
-            else {
-              local_14 = diff_random(99);
-              if ((local_14 & 0xffff) >= 0x61) {
-                local_34 = universe_class_budget(param_1,param_2,0xf,1);
-              }
-              else {
-                local_14 = diff_random(2);
-                if ((local_14 & 0xffff) == 0) {
-                  local_34 = universe_class_budget(param_1,param_2,7,0xb);
-                }
-                else if ((local_14 & 0xffff) == 2) {
-                  local_34 = universe_class_budget(param_1,param_2,8,8);
-                }
-                else {
-                  local_34 = universe_class_budget(param_1,param_2,0xe,0);
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-  return local_34;
+    int r = diff_random(2);
+    if (r == 0)
+      return universe_class_budget(sys, planet, 3, 10);
+    else if (r == 1)
+      return universe_class_budget(sys, planet, 4, 10);
+    else
+      return universe_class_budget(sys, planet, 5, 10);
+  } else if (zone < 1) {
+    if (diff_random(99) >= 0x2f)
+      return universe_class_budget(sys, planet, 9, 8);
+    if (diff_random(99) >= 0x41)
+      return universe_class_budget(sys, planet, 6, 9);
+    return universe_class_budget(sys, planet, 8, 8);
+
+  } else {
+    if (diff_random(99) >= 0x32)
+      return universe_class_budget(sys, planet, 1, 0xb);
+    if (diff_random(99) >= 0x50)
+      return universe_class_budget(sys, planet, 0, 0xb);
+    if (diff_random(99) >= 0x5a)
+      return universe_class_budget(sys, planet, 8, 8);
+    if (diff_random(99) >= 0x5f)
+      return universe_class_budget(sys, planet, 0xb, 8);
+    if (diff_random(99) >= 0x61)
+      return universe_class_budget(sys, planet, 0xf, 1);
+    int r = diff_random(2);
+    if (r == 0)
+      return universe_class_budget(sys, planet, 7, 0xb);
+    else if (r == 2)
+      return universe_class_budget(sys, planet, 8, 8);
+    else
+      return universe_class_budget(sys, planet, 0xe, 0);  }
 }
 
-undefined4 universe_class_budget(int param_1,int *param_2,undefined4 param_3,undefined4 param_4)
-
+/** Settle a planet's class against the system's remaining planet budget (g_planet_budget, 0x22 per system):
+ *  the first planet always gets class_a; later ones get class_a, else class_b, if its cost fits the share
+ *  left for each remaining planet, else class 8 (cost 2).  The cost is taken from the budget.
+ *  @note DOS VA 0x5d78f [asm]. */
+int universe_class_budget(AstroSystem *sys, AstroPlanet *planet, int class_a, int class_b)
 {
-  int iVar1;
-  undefined4 uVar2;
-  int iVar3;
-  int iVar4;
-  int iVar5;
-  undefined4 local_2c;
-  signed char local_28;
-  int local_14;
-  
-  if (DAT_001604f5 >> 0x18 < 1) {
-    uVar2 = config_error_exit_code();
-    sttng_fatal_error(1,"Internal Error\n",uVar2);
+  int cost_a;
+  int cost_b;
+  int left;
+  int made;
+  int half;
+  int limit;
+
+  if (g_planet_budget <= 0)
+    sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
+  cost_a = universe_class_cost(class_a);
+  cost_b = universe_class_cost(class_b);
+  made = planet->index;
+  left = sys->planet_count - made;
+  half = g_planet_budget / 2;
+  if (half < left)
+    sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
+  if (made == 0) {
+    g_planet_budget -= cost_a;
+    return class_a;
   }
-  iVar3 = universe_5d8e4(param_3);
-  iVar4 = universe_5d8e4(param_4);
-  iVar1 = *param_2;
-  iVar5 = *(int *)(param_1 + 0x2c) - iVar1;
-  if ((DAT_001604f5 >> 0x18) - (DAT_001604f5 >> 0x1f) >> 1 < iVar5) {
-    uVar2 = config_error_exit_code();
-    sttng_fatal_error(1,"Internal Error\n",uVar2);
+  if (left == 1)
+    limit = g_planet_budget;
+  else if (left == 2)
+    limit = g_planet_budget >> 1;
+  else
+    limit = (g_planet_budget - 6) / (left - 1);
+  if (limit < 2)
+    sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
+  if (cost_a <= limit) {
+    g_planet_budget -= cost_a;
+    return class_a;
   }
-  local_28 = (signed char)iVar3;
-  if (iVar1 == 0) {
-    (*(undefined1 *)((char *)&DAT_001604f5 + 3)) = (*(undefined1 *)((char *)&DAT_001604f5 + 3)) - local_28;
-    local_2c = param_3;
+  if (cost_b <= limit) {
+    g_planet_budget -= cost_b;
+    return class_b;
   }
-  else {
-    local_14 = DAT_001604f5 >> 0x18;
-    if (iVar5 != 1) {
-      if (iVar5 == 2) {
-        local_14 = DAT_001604f5 >> 0x19;
-      }
-      else {
-        local_14 = (local_14 + -6) / (iVar5 + -1);
-      }
-    }
-    if (local_14 < 2) {
-      uVar2 = config_error_exit_code();
-      sttng_fatal_error(1,"Internal Error\n",uVar2);
-    }
-    if (local_14 >= iVar3) {
-      (*(undefined1 *)((char *)&DAT_001604f5 + 3)) = (*(undefined1 *)((char *)&DAT_001604f5 + 3)) - local_28;
-      local_2c = param_3;
-    }
-    else {
-      if (local_14 >= iVar4) {
-        (*(undefined1 *)((char *)&DAT_001604f5 + 3)) = (*(undefined1 *)((char *)&DAT_001604f5 + 3)) - ((signed char)iVar4);
-        local_2c = param_4;
-      }
-      else {
-        (*(undefined1 *)((char *)&DAT_001604f5 + 3)) = (*(undefined1 *)((char *)&DAT_001604f5 + 3)) + -2;
-        local_2c = 8;
-      }
-    }
-  }
-  return local_2c;
+  g_planet_budget -= 2;
+  return 8;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x5d8e4, 114 bytes. */
-undefined4 universe_5d8e4(int param_1)
-
+/** The budget a planet class costs while a system's planets are made: giant classes 14/15 cost 6, small
+ *  classes 8..11 cost 2, the rest 4.
+ *  @note DOS VA 0x5d8e4 [asm]. */
+int universe_class_cost(int planet_class)
 {
-  undefined4 local_14;
-  
-  if ((param_1 == 0xe) || (param_1 == 0xf)) {
-    local_14 = 6;
-  }
-  else if ((param_1 == 0) || (param_1 == 1)) {
-    local_14 = 4;
-  }
-  else if ((((param_1 == 8) || (param_1 == 9)) || (param_1 == 10)) || (param_1 == 0xb)) {
-    local_14 = 2;
-  }
-  else {
-    local_14 = 4;
-  }
-  return local_14;
+  int cost;
+
+  if (planet_class == 0xe || planet_class == 0xf)
+    cost = 6;
+  else if (planet_class == 0 || planet_class == 1)
+    cost = 4;
+  else if (planet_class == 8 || planet_class == 9 || planet_class == 10 || planet_class == 11)
+    cost = 2;
+  else
+    cost = 4;
+  return cost;
 }
 
 /** @brief (not yet identified)
@@ -1094,40 +973,32 @@ void universe_5d956(int param_1)
   return;
 }
 
-int universe_combine_coords(int param_1,int param_2,int param_3)
-
+/** A position as one seed: (z * 3600 + y * 60 + x) * 1024 / 498.  Seeds planet and moon zones.
+ *  @note DOS VA 0x5d980 [asm]. */
+long universe_combine_coords(AstroPoint pos)
 {
-  return ((param_3 * 0xe10 + param_2 * 0x3c + param_1) * 0x400) / 0x1f2;
+  long v;
+
+  v = pos.z * 0xe10;
+  v += pos.y * 0x3c;
+  v += pos.x;
+  v <<= 10;
+  v /= 0x1f2;
+  return v;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
- *  @note DOS VA 0x5d9ca, 128 bytes. */
-undefined4 universe_5d9ca(void)
-
+/** A rarity roll 0..3: 3 with about 1.6%, 2 with 78%, 1 with 3.4%, else 0.
+ *  @note DOS VA 0x5d9ca [asm]. */
+int universe_roll_rarity(void)
 {
-  uint uVar1;
-  undefined4 uStack_14;
-  
-  uVar1 = diff_random(99);
-  if ((uVar1 & 0xffff) >= 0x14) {
-    uVar1 = diff_random(99);
-    if ((uVar1 & 0xffff) >= 0x62) {
-      uStack_14 = 3;
-    }
-    else {
-      uStack_14 = 2;
-    }
+  if (diff_random(99) >= 0x14) {
+    if (diff_random(99) >= 0x62)
+      return 3;
+    return 2;
   }
-  else {
-    uVar1 = diff_random(99);
-    if ((uVar1 & 0xffff) >= 0x52) {
-      uStack_14 = 1;
-    }
-    else {
-      uStack_14 = 0;
-    }
-  }
-  return uStack_14;
+  if (diff_random(99) >= 0x52)
+    return 1;
+  return 0;
 }
 
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
@@ -1162,201 +1033,173 @@ undefined4 universe_5da4a(int param_1,short param_2)
   return CONCAT31(uVar2,bStack_14);
 }
 
-extern undefined1 tbl_planet_orbit_dAU;
-/** @brief (not yet identified)
- *  @note Mac TrekGame.ppc: 0x11b834.
- *  @note DOS VA 0x5db1c, 141 bytes. */
-void universe_5db1c(int *param_1,undefined4 param_2,undefined4 param_3)
+extern unsigned short g_orbit_distances[];   /**< DOS 0x16053a: orbit distance per orbit slot (tenths, scaled by the system) */
 
+/** The position of orbit slot orbit in a system: g_orbit_distances[orbit] * scale / 10, split into
+ *  (x, y, z) = (value % 60, value / 60 % 60, value / 3600).
+ *  @note DOS VA 0x5db1c [asm]. */
+void universe_orbit_position(AstroPoint *out, short scale, short orbit)
 {
-  int iVar1;
-  
-  iVar1 = (int)((uint)*(ushort *)(&tbl_planet_orbit_dAU + (short)param_3 * 2) * (int)(short)param_2) / 10;
-  param_1[2] = (int)(short)(iVar1 / 0xe10);
-  iVar1 = iVar1 + param_1[2] * -0xe10;
-  param_1[1] = (int)(short)(iVar1 / 0x3c);
-  *param_1 = (int)((short)iVar1 + (short)param_1[1] * -0x3c);
-  return;
+  int v;
+
+  v = g_orbit_distances[orbit] * scale;
+  v /= 10;
+  out->z = (short)(v / 0xe10);
+  v -= out->z * 0xe10;
+  out->y = (short)(v / 0x3c);
+  v -= out->y * 0x3c;
+  out->x = (short)v;
 }
 
-void universe_moon_orbit(int param_1,int param_2,int param_3,undefined4 param_4,undefined4 param_5,
-                        undefined4 param_6,int *param_7)
-
+/** Place a moon of a planet: positions are kept as (x, y, z) = (seconds, minutes, degrees)-style parts of one
+ *  orbit value (z * 3600 + y * 60 + x).  The moons share the gap to the next planet's orbit (a planet of
+ *  index 14, the last, gets a fixed gap of 63), each moon a share further out plus a random part of half a share.
+ *  @note DOS VA 0x5dbac [asm]; universe_planet_init calls it. */
+void universe_moon_orbit(AstroPoint pos, short planet, short scale, short moon, AstroPoint *out)
 {
-  int local_34;
-  int local_30;
-  int local_2c;
-  int local_28;
-  uint local_24;
-  int local_20;
-  int local_1c;
-  int local_18;
-  uint local_14;
-  
-  if ((short)param_4 == 0xe) {
-    local_14 = 0x3f;
+  short off;
+  unsigned long spacing;
+
+  if (planet == 0xe) {
+    spacing = 0x3f;
+  } else {
+    AstroPoint next;
+    universe_orbit_position(&next, scale, (short)(planet + 1));
+    unsigned long a = next.x + (next.z * 0xe10 + next.y * 0x3c);
+    unsigned long b = pos.x + (pos.z * 0xe10 + pos.y * 0x3c);
+    spacing = a - b;
+    spacing -= spacing / 10;
+    spacing >>= 2;
   }
-  else {
-    universe_5db1c(&local_20,(int)(short)param_5,(int)(short)((short)param_4 + 1));
-    local_24 = (local_20 + local_18 * 0xe10 + local_1c * 0x3c) - (param_1 + param_2 * 0x3c + param_3 * 0xe10);
-    local_14 = local_24 - local_24 / 10 >> 2;
-  }
-  if ((0x3f < local_14) || (local_14 == 0)) {
-    local_14 = 0x3f;
-  }
-  local_24 = local_14 >> 1;
-  local_30 = (short)diff_random(local_24 & 0xffff) + (short)local_24;
-  local_24 = param_1 + param_3 * 0xe10 + param_2 * 0x3c + (int)(short)param_6 * local_14 + (int)local_30;
-  param_7[2] = (int)(short)(local_24 / 0xe10);
-  local_24 = local_24 + param_7[2] * -0xe10;
-  param_7[1] = (int)(short)(local_24 / 0x3c);
-  local_34 = (short)local_24 + (short)param_7[1] * -0x3c;
-  *param_7 = (int)local_34;
-  return;
+  if (spacing > 0x3f || spacing == 0)
+    spacing = 0x3f;
+  unsigned long half = spacing >> 1;
+  off = diff_random(half);
+  off += half;
+  unsigned long d = pos.x + (pos.z * 0xe10 + pos.y * 0x3c);
+  d += moon * spacing;
+  d += off;
+  out->z = (short)(d / 0xe10);
+  d -= out->z * 0xe10;
+  out->y = (short)(d / 0x3c);
+  d -= out->y * 0x3c;
+  out->x = (short)d;
 }
 
-bool universe_set_inhabited(int param_1,int param_2,undefined4 param_3)
-
+/** Decide whether a planet is inhabited (sets its 0x10 bit; then a 5% chance for its first moon too).  With
+ *  roll 0 it simply is; else the chance depends on its class (12/13 always, 15 50%, 0/7 20%, 2/4/5/6/10 10%,
+ *  others 5%).  The random generator is reseeded afterwards from a roll taken first, so the result does not
+ *  disturb the rest of the system.  Returns whether it was made inhabited (or the moon roll when it has moons).
+ *  @note DOS VA 0x5dcce [asm]; universe_gen_planets calls it. */
+bool universe_set_inhabited(AstroPlanet *planet, int roll, short unused)
 {
-  byte *pbVar1;
-  bool bVar2;
-  uint uVar3;
-  
-  uVar3 = diff_random(0xffff);
-  if (param_2 == 0) {
-    *(byte *)(param_1 + 0x20) |= 0x10;
-    bVar2 = true;
-  }
-  else {
-    if ((*(int *)(param_1 + 0x21) >> 0x18 == 0xc) || (*(int *)(param_1 + 0x21) >> 0x18 == 0xd)) {
-      bVar2 = true;
-    }
-    else if (*(int *)(param_1 + 0x21) >> 0x18 == 0xf) {
-      bVar2 = 0x31 < (diff_random(99) & 0xffff);
-    }
-    else if ((*(int *)(param_1 + 0x21) >> 0x18 == 0) || (*(int *)(param_1 + 0x21) >> 0x18 == 7)) {
-      bVar2 = 0x4f < (diff_random(99) & 0xffff);
-    }
-    else if ((((*(int *)(param_1 + 0x21) >> 0x18 == 2) || (*(int *)(param_1 + 0x21) >> 0x18 == 4)) || (*(int *)(param_1 + 0x21) >> 0x18 == 5)) || ((*(int *)(param_1 + 0x21) >> 0x18 == 6 || (*(int *)(param_1 + 0x21) >> 0x18 == 10)))) {
-      bVar2 = 0x59 < (diff_random(99) & 0xffff);
-    }
-    else {
-      bVar2 = 0x5e < (diff_random(99) & 0xffff);
-    }
-    if ((bVar2)) {
-      *(byte *)(param_1 + 0x20) = *(byte *)(param_1 + 0x20) | 0x10;
-      if ((*(int *)(param_1 + 0x28) != 0)) {
-        bVar2 = 0x5e < (diff_random(99) & 0xffff);
-        if (bVar2) {
-          pbVar1 = (byte *)(*(int *)(param_1 + 0x30) + 0x20);
-          *pbVar1 = *pbVar1 | 0x10;
-        }
-          }
-    }
-  }
-  runtime_b1b79(uVar3 & 0xffff);
-  return bVar2;
-}
+  int inhabited = 0;
+  int save;
 
-undefined4 universe_moon_class(int param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4,int param_5
-                   )
-
-{
-  int local_2c;
-  int local_28;
-  int local_24;
-  int local_20;
-  uint local_1c;
-  int local_18;
-  undefined4 local_14;
-  
-  local_20 = universe_combine_coords(param_2,param_3,param_4);
-  local_1c = universe_star_value(*(int *)(param_1 + 0x22) >> 0x10,local_20);
-  if ((((short)local_1c) < 1) || (3 < ((short)local_1c))) {
-    if (((short)local_1c) < 1) {
-      if ((param_5 == 6) && (local_1c = diff_random(99), 0x2e < (local_1c & 0xffff))) {
-        local_14 = 9;
-      }
-      else {
-        local_14 = 8;
+  save = diff_random(0xffff);
+  if (roll == 0) {
+    planet->bits.inhabited = 1;
+    inhabited = 1;
+  } else {
+    if (planet->size == 0xc || planet->size == 0xd)
+      inhabited = 1;
+    else if (planet->size == 0xf)
+      inhabited = diff_random(99) >= 0x32;
+    else if (planet->size == 0 || planet->size == 7)
+      inhabited = diff_random(99) >= 0x50;
+    else if (planet->size == 2 || planet->size == 4 || planet->size == 5 || planet->size == 6 || planet->size == 10)
+      inhabited = diff_random(99) >= 0x5a;
+    else
+      inhabited = diff_random(99) >= 0x5f;
+    if (inhabited) {
+      planet->bits.inhabited = 1;
+      if (planet->moon_count != 0) {
+        inhabited = diff_random(99) >= 0x5f;
+        if (inhabited)
+          planet->moons->moon_flags |= 0x10;
       }
     }
-    else if ((((param_5 == 0xe) || (param_5 == 0xf)) || (param_5 == 0)) && (local_1c = diff_random(99), 0x31 < (local_1c & 0xffff))) {
-      local_14 = 1;
-    }
-    else if (param_5 == 1) {
-      local_1c = diff_random(99);
-      if ((local_1c & 0xffff) >= 0x5a) {
-        local_14 = 8;
-      }
-      else {
-        local_1c = diff_random(1);
-        if ((local_1c & 0xffff) == 0) {
-          local_14 = 0xb;
-        }
-        else {
-          local_14 = 7;
-        }
-      }
-    }
-    else {
-      local_14 = 8;
-    }
   }
-  else if ((((param_5 == 0xc) || (param_5 == 0xd)) || ((param_5 == 5 || ((param_5 == 4 || (param_5 == 3)))))) || (param_5 == 2)) {
-    local_1c = diff_random(1);
-    if ((local_1c & 0xffff) == 0) {
-      local_14 = 10;
-    }
-    else {
-      local_14 = 8;
-    }
-  }
-  else {
-    local_14 = 8;
-  }
-  return local_14;
+  runtime_b1b79(save);
+  return inhabited;
 }
 
-/** @brief (not yet identified)
- *  @note Mac TrekGame.ppc: 0x11bdac.
- *  @note DOS VA 0x5e078, 147 bytes. */
-void universe_5e078(int param_1)
-
+/** Choose a moon's class from its zone (universe_star_value at its position) and its planet's class:
+ *  temperate moons of classes 2..5, 12, 13 are half the time class 10; hot moons of class-6 planets
+ *  sometimes 9; cold moons of giants (14, 15, 0) half the time 1, of class 1 sometimes 11 or 7; else 8.
+ *  @note DOS VA 0x5dee1 [asm]; universe_planet_init calls it. */
+int universe_moon_class(AstroSystem *sys, AstroPoint pos, int planet_class)
 {
-  int local_24;
-  int local_20;
-  int local_1c;
-  byte *local_18;
-  int local_14;
-  
-  local_24 = damage_6f463(0);
-  if (0x22 < local_24) {
-    local_24 = *(int *)(param_1 * 2 + DAT_0021075c);
-    local_18 = (byte *)(DAT_00210758 + *(short *)(param_1 * 2 + DAT_0021075c) * 2);
-    for (local_14 = 0; local_14 < (local_24 >> 0x10) - (int)(*(short *)(param_1 * 2 + DAT_0021075c)); local_14++) {
-      *local_18 = *local_18 | 1;
-      local_18 = local_18 + 2;
+  long seed;
+  int zone;
+  int r;
+
+  seed = universe_combine_coords(pos);
+  zone = universe_star_value(sys->star_class, seed);
+  if (zone >= 1 && zone <= 3) {
+    if (planet_class == 0xc || planet_class == 0xd || planet_class == 5 || planet_class == 4 || planet_class == 3 ||
+        planet_class == 2) {
+      r = diff_random(1);
+      if (r == 0)
+        return 10;
+      else
+        return 8;
     }
+    return 8;
   }
-  return;
+  if (zone < 1) {
+    if (planet_class == 6) {
+      if (diff_random(99) >= 0x2f)
+        return 9;
+    }
+    return 8;
+  }
+  if (planet_class == 0xe || planet_class == 0xf || planet_class == 0) {
+    if (diff_random(99) >= 0x32)
+      return 1;
+  }
+  if (planet_class == 1) {
+    if (diff_random(99) >= 0x5a)
+      return 8;
+    r = diff_random(1);
+    if (r == 0)
+      return 0xb;
+    else
+      return 7;
+  }
+  return 8;
 }
 
-/** @brief (not yet identified)
- *  @note Mac TrekGame.ppc: 0x11be54.
- *  @note DOS VA 0x5e10b, 62 bytes. */
-void universe_5e10b(int param_1)
+#define g_sector_body_base (*(short **)&DAT_0021075c)  /**< DOS 0x21075c: first body-state index of each sector (513 entries) */
 
+/** Mark every body of a sector known (body-state bit 1) once the 0x23 threshold of damage_6f463(0) is reached.
+ *  @note DOS VA 0x5e078 [asm]; astro and the bridge call it for the current sector. */
+void universe_mark_sector(int sector)
 {
-  byte *pbVar2;
-  int local_14;
-  
-  local_14 = damage_6f463(0);
-  if ((param_1 != -1) && (0x22 < local_14)) {
-    pbVar2 = (byte *)(param_1 * 2 + DAT_00210758);
-    *pbVar2 = *pbVar2 | 0xc;
+  int level;
+  int first;
+  int count;
+  unsigned short *state;
+  int i;
+
+  level = damage_6f463(0);
+  if (level >= 0x23) {
+    first = g_sector_body_base[sector];
+    count = g_sector_body_base[sector + 1] - g_sector_body_base[sector];
+    state = &g_body_states[first];
+    for (i = 0; i < count; i++)
+      *state++ |= 1;
   }
-  return;
+}
+
+/** Mark a system's body state 0xc (visited/known) once the 0x23 threshold of damage_6f463(0) is reached.
+ *  @note DOS VA 0x5e10b [asm]; astro calls it for the system the ship left. */
+void universe_mark_system(int id)
+{
+  int level = damage_6f463(0);
+
+  if (id != -1 && level >= 0x23)
+    g_body_states[id] |= 0xc;
 }
 
 extern char * PTR_s_fe0900bf_vac_00159e58;
@@ -1459,123 +1302,131 @@ undefined1 universe_5e57c(int param_1)
   return *(undefined1 *)(param_1 + 0x23);
 }
 
-/** @brief (not yet identified)
- *  @note Mac TrekGame.ppc: 0x11bebc.
- *  @note DOS VA 0x5e59c, 109 bytes. */
-undefined4 universe_5e59c(undefined4 param_1)
+extern short g_music_index;                 /**< DOS 0x21086c: next sector music entry used for sector -1 */
+extern unsigned short g_sector_music[];     /**< DOS 0x16068c: music per sector (512) */
 
+/** The music of a sector; for sector -1 the next entry of the table in turn.
+ *  @note DOS VA 0x5e59c [asm]; the bridge calls it. */
+short universe_sector_music(short sector)
 {
-  int iVar1;
-  undefined4 local_18;
-  
-  if ((short)param_1 == -1) {
-    iVar1 = ((int)DAT_0021086a >> 0x10) * 2;
-    local_18 = (int)(*(undefined2 *)(&DAT_0016068c + iVar1));
-    if (((int)DAT_0021086a >> 0x10) + 1 >= 0x200) {
-      DAT_0021086a = DAT_0021086a & 0xffff;
-    }
-    else {
-      (*(undefined2 *)((char *)&DAT_0021086a + 2)) = (*(undefined2 *)((char *)&DAT_0021086a + 2)) + 1;
-    }
+  short music;
+
+  if (sector == -1) {
+    music = g_sector_music[g_music_index];
+    if (g_music_index + 1 >= 0x200)
+      g_music_index = 0;
+    else
+      g_music_index++;
+  } else {
+    music = g_sector_music[sector];
   }
-  else {
-    local_18 = CONCAT22((short)((uint)((short)param_1 * 2) >> 0x10), *(undefined2 *)(&DAT_0016068c + (short)param_1 * 2));
-  }
-  return local_18;
+  return music;
 }
 
-/** @brief (not yet identified)
- *  @note Mac TrekGame.ppc: 0x11bf44.
- *  @note DOS VA 0x5e609, 108 bytes. */
-int universe_5e609(int param_1,int param_2,int param_3)
-
+/** The sector index of a galaxy position (cells of 20 units).
+ *  @note DOS VA 0x5e609 [asm]. */
+int universe_sector_of(int x, int y, int z)
 {
-  
-  return universe_5e675(param_1 / 0x14,param_2 / 0x14,param_3 / 0x14);
+  int index;
+  int cx;
+  int cy;
+  int cz;
+
+  cx = x / 0x14;
+  cy = y / 0x14;
+  cz = z / 0x14;
+  index = universe_sector_index(cx, cy, cz);
+  return index;
 }
 
-int universe_5e675(int param_1,int param_2,int param_3)
-
+/** The sector index of space cell (x, y, z): x + y * 8 + z * 64, which must be 0..511.
+ *  @note DOS VA 0x5e675 [asm]. */
+int universe_sector_index(int x, int y, int z)
 {
-  int iVar1;
-  
-  iVar1 = param_1 + param_2 * 8 + param_3 * 0x40;
-  if ((iVar1 < 0) || (0x1ff < iVar1)) {
-    sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
-  }
-  return iVar1;
+  int index;
+
+  index = x;
+  index += y << 3;
+  index += z << 6;
+  if (index < 0 || index >= 0x200)
+    sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
+  return index;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
- *  @note DOS VA 0x5e6ce, 32 bytes. */
-undefined4 universe_5e6ce(undefined1 param_1)
-
+/** The low five bits of a byte.
+ *  @note DOS VA 0x5e6ce [asm]. */
+unsigned short universe_low5(unsigned char value)
 {
-  undefined4 in_EAX;
-  
-  return CONCAT22((short)(((int)(param_1) & 0xffffff1f) >> 0x10),(ushort)(byte)((int)(param_1) & 0xffffff1f));
+  return value & 0x1f;
 }
 
-int universe_5e7f8(...);
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
- *  @note DOS VA 0x5e6ee, 79 bytes. */
-uint universe_5e6ee(undefined4 param_1,undefined2 param_2)
+unsigned long universe_dms_value(unsigned short deg, unsigned short min, unsigned short sec);
+/** Three unsigned shorts (degrees, minutes, seconds) passed by value. */
+struct UniverseDms {
+  unsigned short deg;
+  unsigned short min;
+  unsigned short sec;
+};
 
+/** The seed of a degrees/minutes/seconds triple: universe_dms_value * 1024 / 498 (unsigned).
+ *  @note DOS VA 0x5e6ee [asm]. */
+unsigned long universe_dms_seed(UniverseDms dms)
 {
-  int iVar1;
-  
-  iVar1 = universe_5e7f8((undefined2)param_1,(*(undefined2 *)((char *)&param_1 + 2)),param_2);
-  return (uint)(iVar1 << 10) / 0x1f2;
+  unsigned long v;
+
+  v = universe_dms_value(dms.deg, dms.min, dms.sec);
+  v <<= 10;
+  v /= 0x1f2;
+  return v;
 }
 
-uint universe_star_value(undefined4 param_1,uint param_2)
-
+/** A planet's zone relative to its star: the planet's position seed scaled down by an amount growing with the
+ *  star's heat (star class 0..69, hotter is lower).  universe_planet_class treats 1..3 as temperate.
+ *  @note DOS VA 0x5e73d [asm]. */
+short universe_star_value(short star_class, unsigned long seed)
 {
-  uint local_18;
-  int local_14;
-  
-  if ((short)param_1 <= 5) {
-    local_18 = param_2 >> 0xc;
-  }
-  else if ((short)param_1 <= 0xf) {
-    local_18 = param_2 / 0xa00;
-  }
-  else if ((short)param_1 <= 0x19) {
-    local_18 = param_2 / 0x600;
-  }
-  else if ((short)param_1 <= 0x23) {
-    local_18 = param_2 / 0x300;
-  }
-  else if ((short)param_1 <= 0x2d) {
-    local_18 = param_2 >> 9;
-  }
-  else if ((short)param_1 <= 0x37) {
-    local_18 = param_2 / 0x180;
-  }
-  else {
-    local_18 = param_2 >> 7;
-  }
-  return local_18;
+  unsigned long zone;
+
+  if (star_class <= 5)
+    zone = seed >> 12;
+  else if (star_class <= 0xf)
+    zone = seed / 0xa00;
+  else if (star_class <= 0x19)
+    zone = seed / 0x600;
+  else if (star_class <= 0x23)
+    zone = seed / 0x300;
+  else if (star_class <= 0x2d)
+    zone = seed >> 9;
+  else if (star_class <= 0x37)
+    zone = seed / 0x180;
+  else
+    zone = seed >> 7;
+  return zone;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
- *  @note DOS VA 0x5e7f8, 64 bytes. */
-int universe_5e7f8(ushort param_1,ushort param_2,ushort param_3)
-
+/** Degrees, minutes, seconds -> one value: deg * 3600 + min * 60 + sec.
+ *  @note DOS VA 0x5e7f8 [asm]. */
+unsigned long universe_dms_value(unsigned short deg, unsigned short min, unsigned short sec)
 {
-  return (uint)param_1 * 0xe10 + (uint)param_2 * 0x3c + (uint)param_3;
+  unsigned long v;
+
+  v = deg * 0xe10;
+  v += min * 0x3c;
+  v += sec;
+  return v;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
- *  @note DOS VA 0x5e838, 103 bytes. */
-void universe_5e838(uint param_1,ushort *param_2,short *param_3,short *param_4)
-
+/** Split a value into degrees, minutes and seconds (the inverse of universe_dms_value).
+ *  @note DOS VA 0x5e838 [asm]. */
+void universe_value_dms(unsigned long v, unsigned short *deg, unsigned short *min, unsigned short *sec)
 {
-  *param_2 = (ushort)(param_1 / 0xe10);
-  param_1 = param_1 + (uint)*param_2 * -0xe10;
-  *param_3 = (short)(param_1 / 0x3c);
-  *param_4 = (short)param_1 + *param_3 * -0x3c;
-  return;
+  unsigned long r;
+
+  *deg = v / 0xe10;
+  r = v - *deg * 0xe10;
+  *min = r / 0x3c;
+  r -= *min * 0x3c;
+  *sec = r;
 }
 
 undefined * univrtns_subspace_communications_relay(undefined4 param_1)

@@ -900,52 +900,58 @@ int damage_6f508(int param_1)
   return local_28;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
- *  @note DOS VA 0x6f5b9, 474 bytes. */
-int damage_6f5b9(int param_1)
-
+/** A ship's condition in percent from its engineering record: 100 less the damage ratios of the engine units (types
+ *  13, 5, 6; x25) and weapon units (type 7; x50), the power draw against the pool (x25), plus all units' ratio (x25).
+ *  0 for no record or a destroyed one (+0x4c, +0x24).
+ *  @note DOS VA 0x6f5b9 [asm]. */
+int damage_ship_condition(int engineering)
 {
-  float10 fVar4;
-  float10 fVar3;
-  float10 fVar2;
-  float10 fVar1;
-  int iStack_40;
-  int local_3c;
-  uint uStack_38;
-  int local_34;
-  int local_30;
-  int local_2c;
-  int local_28;
-  int local_24;
-  int local_20;
-  int local_1c;
-  int local_18;
-  int local_14;
-  
-  local_34 = 0;
-  local_30 = 0;
-  local_2c = 0;
-  local_28 = 0;
-  local_24 = 0;
-  local_20 = 0;
-  local_1c = 0;
-  local_18 = 0;
-  if (param_1 == 0) {
-    iStack_40 = 0;
-  }
-  else if (*(int *)(*(int *)(param_1 + 0x4c) + 0x24) != 0) {
-    iStack_40 = 0;
-  }
-  else {
-    for (uStack_38 = 0; uStack_38 < *(uint *)(param_1 + 0x24); uStack_38 = uStack_38 + 1) {
+  char *units;
+  unsigned int i;
+  int weapon_damage;
+  int weapon_max;
+  int draw;
+  int pool;
+  int engine_damage;
+  int engine_max;
+  int damage;
+  int max;
+  int condition;
+
+  weapon_damage = 0;
+  weapon_max = 0;
+  draw = 0;
+  pool = 0;
+  engine_damage = 0;
+  engine_max = 0;
+  damage = 0;
+  max = 0;
+  if (engineering == 0)
+    return 0;
+  if (*(int *)(*(char **)(engineering + 0x4c) + 0x24) != 0)
+    return 0;
+  units = *(char **)(engineering + 0x20);
+  for (i = 0; i < *(unsigned int *)(engineering + 0x24); i++) {
+    if (*(int *)(i * 0x9c + units + 0x20) == 0xd || *(int *)(i * 0x9c + units + 0x20) == 5 ||
+        *(int *)(i * 0x9c + units + 0x20) == 6) {
+      engine_max += *(int *)(i * 0x9c + units + 0x70);
+      engine_damage += *(int *)(i * 0x9c + units + 0x60);
     }
-    fVar1 = __CHP(g_x87_lost);
-    fVar2 = __CHP(g_x87_lost);
-    fVar3 = __CHP(g_x87_lost);
-    fVar4 = __CHP(g_x87_lost);
-    iStack_40 = 100 - ((int)ROUND(fVar1) + (int)ROUND(fVar2) + (int)ROUND(fVar4) + (int)ROUND(fVar3) );
+    if (*(int *)(i * 0x9c + units + 0x20) == 7) {
+      weapon_max += *(int *)(i * 0x9c + units + 0x70);
+      weapon_damage += *(int *)(i * 0x9c + units + 0x60);
+    }
+    max += *(int *)(i * 0x9c + units + 0x70);
+    damage += *(int *)(i * 0x9c + units + 0x60);
+    pool += *(int *)(i * 0x9c + units + 0x38);
+    draw += *(int *)(i * 0x9c + units + 0x30);
   }
-  return iStack_40;
+  draw = (float)draw / pool * 25.0;
+  engine_damage = (float)engine_damage / engine_max * 25.0;
+  damage = (float)damage / max * -25.0;
+  weapon_damage = (float)weapon_damage / weapon_max * 50.0;
+  condition = 100 - (draw + engine_damage + weapon_damage + damage);
+  return condition;
 }
 
 /** @brief (not yet identified)

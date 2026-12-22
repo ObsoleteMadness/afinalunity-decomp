@@ -204,59 +204,68 @@ void astromap_51db4(void);
 
 int crt_rand(...);
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
- *  @note DOS VA 0x50b58, 427 bytes. */
-void astromap_50b58(short *param_1,int param_2,int param_3,int param_4)
+extern unsigned char g_game_palette[768];   /**< DOS 0x20f6e8: the screen palette, RGB triples */
 
+/** Remap an image (width, height, then pixels) from its own palette onto the screen palette: colours first..first+count
+ *  of the image take the nearest screen colour by summed RGB distance, colour 0xd stays 0xd, the rest map to 0.
+ *  @note DOS VA 0x50b58 [asm]; astromap uses it for the star-chart image (128 colours from 128). */
+void astromap_remap_image(short *image, signed char *palette, int count, int first)
 {
-  byte abStack_148 [256];
-  int iStack_48;
-  byte *pbStack_44;
-  byte bStack_24;
-  byte *pbVar1;
-  short sVar2;
-  short sVar3;
-  short sVar4;
-  short sVar5;
-  short sVar6;
-  short sVar7;
-  
-  for (iStack_48 = 0; iStack_48 < param_3; iStack_48++) {
-    sVar3 = 16000;
-    sVar4 = 0;
-    pbStack_44 = &DAT_0020f6e8;
-    for (sVar2 = 0; sVar2 < 0x100; sVar2++) {
-      sVar5 = (short)*(signed char *)(iStack_48 * 3 + param_2) - (ushort)*pbStack_44;
-      if (sVar5 < 0) {
-        sVar5 = -sVar5;
-      }
-      pbVar1 = pbStack_44 + 2;
-      sVar6 = (short)*(signed char *)(iStack_48 * 3 + param_2 + 1) - (ushort)pbStack_44[1];
-      if (sVar6 < 0) {
-        sVar6 = -sVar6;
-      }
-      pbStack_44 = pbStack_44 + 3;
-      sVar7 = (short)*(signed char *)(iStack_48 * 3 + param_2 + 2) - (ushort)*pbVar1;
-      if (sVar7 < 0) {
-        sVar7 = -sVar7;
-      }
-      sVar7 = sVar5 + sVar6 + sVar7;
-      if (sVar7 < sVar3) {
-        sVar3 = sVar7;
-        sVar4 = sVar2;
+  unsigned char map[256];
+  int i;
+  unsigned char *p;
+  short *q;
+  int pixels;
+  short b;
+  short best_distance;
+  short r;
+  short distance;
+  short j;
+  short best;
+  short d;
+  short width;
+  short height;
+  short g;
+
+  for (i = 0; i < count; i++) {
+    best_distance = 16000;
+    best = 0;
+    p = g_game_palette;
+    b = palette[i * 3 + 2];
+    g = palette[i * 3 + 1];
+    r = palette[i * 3];
+    for (j = 0; j < 0x100; j++) {
+      distance = 0;
+      d = r - *p++;
+      if (d < 0)
+        distance -= d;
+      else
+        distance = d;
+      d = g - *p++;
+      if (d < 0)
+        distance -= d;
+      else
+        distance += d;
+      d = b - *p++;
+      if (d < 0)
+        distance -= d;
+      else
+        distance += d;
+      if (distance < best_distance) {
+        best_distance = distance;
+        best = j;
       }
     }
-    bStack_24 = (byte)sVar4;
-    abStack_148[iStack_48 + param_4] = bStack_24;
+    map[i + first] = (unsigned char)best;
   }
-  sVar2 = *param_1;
-  sVar3 = param_1[1];
-  pbStack_44 = (byte *)(param_1 + 2);
-  for (iStack_48 = 0; iStack_48 < (int)sVar2 * (int)sVar3; iStack_48++) {
-    *pbStack_44 = abStack_148[*pbStack_44];
-    pbStack_44++;
-  }
-  return;
+  q = image;
+  width = *q++;
+  height = *q++;
+  p = (unsigned char *)q;
+  pixels = width * height;
+  map[0xd] = 0xd;
+  for (i = 0; i < pixels; i++)
+    *p++ = map[*p];
 }
 
 Menu *astromap_build_system_images(AstroSystem *system);
@@ -290,7 +299,7 @@ undefined4 astromap_50d03(int param_1,int param_2,int param_3)
   resmgr_216d2(iStack_2c,&iStack_34,4);
   resmgr_216d2(iStack_2c,&iStack_30,4);
   sStack_24 = iStack_30 - iStack_34;
-  pvStack_20 = _ncalloc(sStack_24,0xf5f7a);
+  pvStack_20 = _ncalloc(sStack_24,"astromap","..\\astro\\astromap.cpp",0xad);
   resmgr_2170f(iStack_2c,iStack_34,0);
   resmgr_216d2(iStack_2c,pvStack_20,sStack_24);
   resmgr_2173a(iStack_2c);
@@ -442,7 +451,7 @@ Menu *astromap_build_system_images(AstroSystem *system)
   awayteam_update_span_bounds(0, 0, 0x78, 0x78);
   sprite_2769f();
   state.palette = (Menu *)resmgr_2160c((undefined4)"STANDARD.PAL", (SCRIPT *)fvfaudio_16894());
-  astromap_50b58(state.image->bitmap, (int)state.palette, 0x80, 0x80);
+  astromap_remap_image(state.image->bitmap, (signed char *)state.palette, 0x80, 0x80);
   resmgr_free(state.palette);
   awayteam_32b99(0, 0, state.image->bitmap);
   awayteam_update_span_bounds(0, 0, 0x78, 0x78);
@@ -453,7 +462,7 @@ Menu *astromap_build_system_images(AstroSystem *system)
   system->name = 0;
   *(int *)((char *)system + 0x34) = 0;
   universe_gen_planets((int)system, state.sector_index);
-  fractal_5af61(&DAT_0021035c);
+  fractal_alloc_surface(&DAT_0021035c);
   for (state.planet_index = 0; state.planet_index < system->planet_count; state.planet_index++) {
     state.planet = &system->planets[state.planet_index];
     state.image = (AstromapBodyImage *)_ncalloc(sizeof(AstromapBodyImage), "astromap", "..\\astro\\astromap.cpp", 0x124);
@@ -502,8 +511,8 @@ Menu *astromap_build_system_images(AstroSystem *system)
     astro_50a7c(&DAT_0021035c, (short)(((unsigned short)state.planet->picture) & 0xff));
     DAT_0021035c = 1;
     DAT_0021035d = 1;
-    fractal_58a35((int)&DAT_0021035c, 1);
-    fractal_5abf4((int)&DAT_0021035c, 0xd);
+    fractal_generate_planet((int)&DAT_0021035c, 1);
+    fractal_render_globe((int)&DAT_0021035c, 0xd);
     memcpy(state.image->bitmap, (void *)fractal_5affe(&DAT_0021035c), 0x3844);
     awayteam_32b99(0, 0, state.image->bitmap);
     awayteam_update_span_bounds(0, 0, 0x78, 0x78);
@@ -562,8 +571,8 @@ Menu *astromap_build_system_images(AstroSystem *system)
       astro_50a7c(&DAT_0021035c, (short)(((unsigned short)state.moon->picture) & 0xff));
       DAT_0021035c = 1;
       DAT_0021035d = 1;
-      fractal_58a35((int)&DAT_0021035c, 1);
-      fractal_5abf4((int)&DAT_0021035c, 0xd);
+      fractal_generate_planet((int)&DAT_0021035c, 1);
+      fractal_render_globe((int)&DAT_0021035c, 0xd);
       memcpy(state.image->bitmap, (void *)fractal_5affe(&DAT_0021035c), 0x3844);
       awayteam_32b99(0, 0, state.image->bitmap);
       awayteam_update_span_bounds(0, 0, 0x78, 0x78);

@@ -1,6 +1,7 @@
 /** @file space.cpp */
 
 #define NOPROTO_space_809a0
+#define NOPROTO_space_tactic_when_orientation_stub
 #define NOPROTO_space_80e90
 #define NOPROTO_space_error_couldn_t
 #define NOPROTO_space_space_structure_seems
@@ -8,6 +9,8 @@
 #define NOPROTO_space_initialization_failed_program
 #define NOPROTO_space_826a4
 #define NOPROTO_space_826ff
+#define NOPROTO_space_panels_hide
+#define NOPROTO_space_panels_show
 
 #include "platform.h"
 #include "types.h"
@@ -18,6 +21,7 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "math3d.h"
+#include "tactics.h"
 int runtime_b1123(...);
 
 int runtime_b0dcd(...);
@@ -28,14 +32,14 @@ int runtime_bcbdc(...);
 int runtime_bccf8(...);
 int runtime_bd8f0(...);
 int runtime_bd8fc(...);
-uint space_809a0(void);
+bool space_tactic_when_orientation_stub(void);
 int space_80e90(void);
 SpcEnv * space_error_couldn_t(void);
 undefined1 space_space_structure_seems(void);
 undefined4 space_space_combat_reduced(void);
 undefined4 space_initialization_failed_program(void);
-void space_826a4(void);
-void space_826ff(void);
+void space_panels_hide(void);
+void space_panels_show(void);
 
 /** Axis, subject, and comparison operands of a tactics position trigger. */
 struct TacticPositionCondition {
@@ -45,135 +49,98 @@ struct TacticPositionCondition {
   unsigned int relation;
 };
 
-extern int g_tactic_trace;        /**< DOS 0x210d90: print the tactics interpreter trace on the mono monitor */
-extern char *g_tactic_ship;       /**< DOS 0x210d9c: the ship running the tactic (position at +0x12c) */
-extern char *g_tactic_target;     /**< DOS 0x210da0: its target */
 
-/** Relation names shown in the tactics interpreter trace. */
-static const char position_relations[7][24] = {
-  "*error*", ">", ">=", "=", "<", "<=", "!="
-};
-
-/** Scratch values for resolving the trigger coordinate and its ship axis. */
-struct PositionTriggerFrame {
-  union {
-    unsigned int subject;
-    unsigned int trace_relation;
-  };
-  const float *ship_axis;
-  const float *ship_position;
-  float *subject_position;
-  int mirror;
-  float coordinate;
-};
-
-/** Evaluate a tactics trigger against the ship coordinate on the selected axis.
- *  @note DOS VA 0x7ff9c, 772 bytes. */
-unsigned char space_tactic_when_position(const TacticPositionCondition *condition)
+/** Evaluate a tactics position trigger: one coordinate of the ship's position against a value, or against the same
+ *  coordinate of the ship itself (25) or its target (24, 26); a zero value takes the subject's coordinate.  Relation 1
+ *  ">", 2 ">=", 3 "=", 4 "<", 5 "<=", 6 "!=".
+ *  @note DOS VA 0x7ff9c [asm]. */
+bool space_tactic_when_position(TacticPositionCondition *condition)
 {
-  PositionTriggerFrame frame;
+  float *ship_position;
+  float *subject_position;
+  float *coordinate;
+  float value;
+  int negate;
 
-  frame.ship_position = 0;
-  frame.subject_position = 0;
-  frame.ship_axis = 0;
-  frame.coordinate = 0.0f;
-  frame.mirror = 0;
-  if (DAT_00210d90 != 0) {
+  ship_position = 0;
+  subject_position = 0;
+  coordinate = 0;
+  value = 0;
+  negate = 0;
+  if (g_tactic_trace) {
     mono_print("TACTIC> When Position\n");
-    if (condition->relation < 7) {
-      frame.trace_relation = condition->relation;
-    }
-    else {
-      frame.trace_relation = 0;
-    }
-    mono_print("TACTIC> rel  = %s\n", position_relations[frame.trace_relation]);
+    mono_print("TACTIC> rel  = %s\n", tactic_relation_names[condition->relation]);
     mono_print("TACTIC> type = %d\n", condition->subject);
     mono_print("TACTIC> axis = %d\n", condition->axis);
     mono_print("TACTIC> val  = %f\n", (double)condition->coordinate);
   }
-
-  frame.ship_position = (const float *)(DAT_00210d9c + 0x12c);
-  if (condition->subject < 0) {
-    frame.mirror = 1;
-  }
-  if (condition->subject > 0) {
-    frame.subject = condition->subject;
-  }
-  else {
-    frame.subject = -(unsigned int)condition->subject;
-  }
-  switch (frame.subject) {
+  ship_position = (float *)(g_tactic_ship + 0x12c);
+  if (condition->subject < 0)
+    negate = 1;
+  switch (condition->subject > 0 ? condition->subject : -condition->subject) {
   case 0:
-    frame.coordinate = condition->coordinate;
+    value = condition->coordinate;
     break;
   case 25:
-    frame.subject_position = (float *)(DAT_00210d9c + 0x12c);
+    subject_position = (float *)(g_tactic_ship + 0x12c);
     break;
   case 24:
   case 26:
-    frame.subject_position = (float *)(DAT_00210da0 + 0x12c);
+    subject_position = (float *)(g_tactic_target + 0x12c);
     break;
   default:
-    mono_print("TACTIC> *ERROR* Unknown frame.subject of position (%d)\n", condition->subject);
+    mono_print("TACTIC> *ERROR* Unknown subject of position (%d)\n", condition->subject);
     break;
   }
   switch (condition->axis) {
   case 1:
-    if (0.0 == frame.coordinate && frame.subject_position != 0) {
-      frame.coordinate = frame.subject_position[0];
-    }
-    frame.ship_axis = frame.ship_position;
+    if (value == 0.0)
+      value = subject_position[0];
+    coordinate = ship_position;
     break;
   case 2:
-    if (0.0 == frame.coordinate && frame.subject_position != 0) {
-      frame.coordinate = frame.subject_position[1];
-    }
-    frame.ship_axis = frame.ship_position + 1;
+    if (value == 0.0)
+      value = subject_position[1];
+    coordinate = ship_position + 1;
     break;
   case 3:
-    if (0.0 == frame.coordinate && frame.subject_position != 0) {
-      frame.coordinate = frame.subject_position[2];
-    }
-    frame.ship_axis = frame.ship_position + 2;
+    if (value == 0.0)
+      value = subject_position[2];
+    coordinate = ship_position + 2;
+    break;
+  default:
     break;
   }
-  if (frame.ship_axis == 0) {
-    return 0;
-  }
-  if (frame.mirror) {
-    frame.coordinate = -frame.coordinate;
-  }
+  if (negate)
+    value = -value;
   switch (condition->relation) {
   case 3:
-    return *frame.ship_axis == frame.coordinate;
+    return *coordinate == value;
   case 1:
-    return *frame.ship_axis > frame.coordinate;
+    return *coordinate > value;
   case 2:
-    return *frame.ship_axis >= frame.coordinate;
+    return *coordinate >= value;
   case 4:
-    return *frame.ship_axis < frame.coordinate;
+    return *coordinate < value;
   case 5:
-    return *frame.ship_axis <= frame.coordinate;
+    return *coordinate <= value;
   case 6:
-    return *frame.ship_axis != frame.coordinate;
+    return *coordinate != value;
   default:
     mono_print("TACTIC> *ERROR* Unknown operation for speed\n");
+    break;
   }
-  return 0;
+  return false;
 }
 
 /** Operands of a tactics waypoint trigger. */
 struct TacticWayCondition {
-  unsigned int axis;       /**< 1 X, 2 Y, 3 Z, 4 ANY (the least), 5 ALL (the greatest), 6 DISTANCE; an index into way_axes */
+  unsigned int axis;       /**< 1 X, 2 Y, 3 Z, 4 ANY (the least), 5 ALL (the greatest), 6 DISTANCE; an index into tactic_axis_names */
   int type;                /**< shown in the trace only */
   float value;             /**< compared with the measure */
-  unsigned int relation;   /**< 1-6, an index into position_relations */
+  unsigned int relation;   /**< 1-6, an index into tactic_relation_names */
 };
 
-/** Axis names shown in the waypoint trigger trace. */
-static const char way_axes[8][24] = {
-  "*error*", "X", "Y", "Z", "ANY", "ALL", "DISTANCE", "DAMAGE"
-};
 
 /** The ship's distance from its waypoint along one axis (position at +0x12c, waypoint at +0x1b8). */
 #define WAY_DELTA(axis) (*(float *)(g_tactic_ship + 0x12c + (axis) * 4) - *(float *)(g_tactic_ship + 0x1b8 + (axis) * 4))
@@ -194,9 +161,9 @@ bool space_tactic_when_way(TacticWayCondition *condition)
 
   if (g_tactic_trace) {
     mono_print("TACTIC> When Way\n");
-    mono_print("TACTIC> rel  = %s\n", position_relations[condition->relation]);
+    mono_print("TACTIC> rel  = %s\n", tactic_relation_names[condition->relation]);
     mono_print("TACTIC> type = %d\n", condition->type);
-    mono_print("TACTIC> axis = %s\n", way_axes[condition->axis]);
+    mono_print("TACTIC> axis = %s\n", tactic_axis_names[condition->axis]);
     mono_print("TACTIC> val  = %f\n", (double)condition->value);
   }
   if (*(char *)(g_tactic_ship + 0x1c4) == (char)0)
@@ -246,152 +213,108 @@ bool space_tactic_when_way(TacticWayCondition *condition)
   return false;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x80700, 648 bytes. */
-undefined4 space_80700(undefined4 *param_1)
+/** Operands of a tactics orientation trigger. */
+struct TacticOrientationCondition {
+  unsigned int relation;   /**< 1 ">", 2 ">=", 3 "==", 4 "<", 5 "<=" */
+  unsigned int axis;       /**< 11, 12 or 13: which of the three orientation angles (ints at ship +0x150) */
+  int subject;             /**< 0 the value, 25 the ship's angle, 24 or 26 the target's; negative negates it */
+  int value;
+};
 
+/** Evaluate a tactics orientation trigger: one of the ship's orientation angles against a value or another ship's
+ *  angle.  Unknown subjects, axes or relations print an error (and an unknown relation is false).
+ *  @note DOS VA 0x80700 [asm]. */
+bool space_tactic_when_orientation(TacticOrientationCondition *condition)
 {
-  uint extraout_var;
-  uint uVar5;
-  int *piVar4;
-  int iVar3;
-  uint uVar2;
-  int iVar1;
-  int local_50;
-  int local_4c;
-  int local_48;
-  int local_44;
-  int local_40;
-  int local_3c;
-  int local_38;
-  int local_34;
-  int local_30;
-  uint local_2c;
-  int *local_28;
-  int local_24;
-  int *local_20;
-  int local_1c;
-  int local_18;
-  bool local_14;
-  
-  local_24 = 0;
-  local_20 = (int *)0x0;
-  local_28 = (int *)0x0;
-  local_18 = 0;
-  local_1c = 0;
-  if (DAT_00210d90 != 0) {
+  int *ship_angles;
+  int *subject_angles;
+  int *selected;
+  int value;
+  int negate;
+
+  ship_angles = 0;
+  subject_angles = 0;
+  selected = 0;
+  value = 0;
+  negate = 0;
+  if (g_tactic_trace) {
     mono_print("TACTIC> When Orientation\n");
-    mono_print("TACTIC> type = %d\n",param_1[2]);
-    mono_print("TACTIC> axis = %d\n",param_1[1]);
-    mono_print("TACTIC> val  = %d\n",param_1[3]);
+    mono_print("TACTIC> type = %d\n", condition->subject);
+    mono_print("TACTIC> axis = %d\n", condition->axis);
+    mono_print("TACTIC> val  = %d\n", condition->value);
   }
-  iVar3 = DAT_00210d9c;
-  piVar4 = (int *)(DAT_00210d9c + 0x150);
-  iVar1 = param_1[2];
-  if ((int)param_1[2] > 0) {
-    local_2c = param_1[2];
-  }
-  else {
-    local_2c = -param_1[2];
-  }
-  if (local_2c >= 0x18) {
-    if (0x18 < local_2c) {
-      if (local_2c < 0x1a) {
-        local_20 = (int *)(DAT_00210d9c + 0x150);
-        goto LAB_00080823;
-      }
-      if (local_2c != 0x1a) goto LAB_000807ef;
-    }
-    local_20 = (int *)(DAT_00210da0 + 0x150);
-  }
-  else {
-    if (local_2c != 0) {
-LAB_000807ef:
-      mono_print("TACTIC> *ERROR* Unknown subject of orientation\n");
-    }
-    else {
-      local_18 = param_1[3];
-    }
-  }
-LAB_00080823:
-  uVar2 = param_1[1];
-  if (uVar2 < 0xc) {
-    if (uVar2 == 0xb) {
-      if (local_18 == 0) {
-        local_18 = *local_20;
-      }
-      local_28 = piVar4;
-      goto LAB_000808a7;
-    }
-  }
-  else {
-    if (uVar2 < 0xd) {
-      if (local_18 == 0) {
-        local_18 = local_20[1];
-      }
-      local_28 = (int *)(iVar3 + 0x154);
-      goto LAB_000808a7;
-    }
-    if (uVar2 == 0xd) {
-      if (local_18 == 0) {
-        local_18 = local_20[2];
-      }
-      local_28 = (int *)(iVar3 + 0x158);
-      goto LAB_000808a7;
-    }
-  }
-  mono_print("TACTIC> *ERROR* Unknown axis of orientation\n");
-LAB_000808a7:
-  if (iVar1 < 0) {
-    local_18 = -local_18;
-  }
-  switch(*param_1) {
-  case 1:
-    local_14 = local_18 < *local_28;
-    uVar5 = (uint)((uint)*local_28 >> 8);
+  ship_angles = (int *)(g_tactic_ship + 0x150);
+  if (condition->subject < 0)
+    negate = 1;
+  switch (condition->subject > 0 ? condition->subject : -condition->subject) {
+  case 0:
+    value = condition->value;
     break;
-  case 2:
-    local_14 = local_18 <= *local_28;
-    uVar5 = (uint)((uint)*local_28 >> 8);
+  case 25:
+    subject_angles = (int *)(g_tactic_ship + 0x150);
     break;
-  case 3:
-    local_14 = *local_28 == local_18;
-    uVar5 = (uint)((uint)*local_28 >> 8);
-    break;
-  case 4:
-    local_14 = *local_28 < local_18;
-    uVar5 = (uint)((uint)*local_28 >> 8);
-    break;
-  case 5:
-    local_14 = *local_28 <= local_18;
-    uVar5 = (uint)((uint)*local_28 >> 8);
+  case 24:
+  case 26:
+    subject_angles = (int *)(g_tactic_target + 0x150);
     break;
   default:
-    mono_print("TACTIC> *ERROR* Unknown operation for orientation\n");
-    local_14 = false;
-    uVar5 = extraout_var;
+    mono_print("TACTIC> *ERROR* Unknown subject of orientation\n");
+    break;
   }
-  return CONCAT31(uVar5,local_14);
+  switch (condition->axis) {
+  case 11:
+    if (value == 0)
+      value = subject_angles[0];
+    selected = ship_angles;
+    break;
+  case 12:
+    if (value == 0)
+      value = subject_angles[1];
+    selected = ship_angles + 1;
+    break;
+  case 13:
+    if (value == 0)
+      value = subject_angles[2];
+    selected = ship_angles + 2;
+    break;
+  default:
+    mono_print("TACTIC> *ERROR* Unknown axis of orientation\n");
+    break;
+  }
+  if (negate)
+    value = -value;
+  switch (condition->relation) {
+  case 1:
+    return *selected > value;
+  case 2:
+    return *selected >= value;
+  case 3:
+    return *selected == value;
+  case 4:
+    return *selected < value;
+  case 5:
+    return *selected <= value;
+  default:
+    mono_print("TACTIC> *ERROR* Unknown operation for orientation\n");
+    break;
+  }
+  return false;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x809a0, 49 bytes. */
-uint space_809a0(void)
-
+/** An old "when orientation" trigger handler: only the trace line, never true.
+ *  @note DOS VA 0x809a0 [asm]. */
+bool space_tactic_when_orientation_stub(void)
 {
-  uint in_EAX;
-  
-  if (DAT_00210d90 != 0) {
+  if (g_tactic_trace)
     mono_print("TACTIC> When Orientation\n");
-  }
-  return in_EAX & 0xffffff00;
+  return false;
 }
 
 /** Operands of a tactics speed trigger. */
 struct TacticSpeedCondition {
   int speed;               /**< the speed compared when the subject is 0 */
   int subject;             /**< 0 the speed above, 25 the ship's speed, 24 or 26 the target's; negative negates it */
-  unsigned int relation;   /**< 1-5, an index into position_relations for the trace */
+  unsigned int relation;   /**< 1-5, an index into tactic_relation_names for the trace */
 };
 
 /** Evaluate a tactics speed trigger: the subject's speed against the ship's own speed (float at +0x190).  Relation 1
@@ -405,7 +328,7 @@ bool space_tactic_when_speed(TacticSpeedCondition *condition)
   negate = 0;
   if (g_tactic_trace) {
     mono_print("TACTIC> When Speed\n");
-    mono_print("TACTIC> speed %s %d\n", position_relations[condition->relation], condition->speed);
+    mono_print("TACTIC> speed %s %d\n", tactic_relation_names[condition->relation], condition->speed);
   }
   if (condition->subject < 0)
     negate = 1;
@@ -446,7 +369,7 @@ bool space_tactic_when_speed(TacticSpeedCondition *condition)
 
 /** Operands of a tactics proximity trigger. */
 struct TacticProximityCondition {
-  unsigned int relation;   /**< 1-5, an index into position_relations for the trace */
+  unsigned int relation;   /**< 1-5, an index into tactic_relation_names for the trace */
   float distance;          /**< compared with the distance between the two ships */
 };
 
@@ -464,7 +387,7 @@ bool space_tactic_proximity(TacticProximityCondition *condition)
   target_position = (float *)(g_tactic_target + 0x12c);
   if (g_tactic_trace) {
     mono_print("TACTIC> Proximity\n");
-    mono_print("TACTIC> relation  =  %s\n", position_relations[condition->relation]);
+    mono_print("TACTIC> relation  =  %s\n", tactic_relation_names[condition->relation]);
     mono_print("TACTIC> val       =  %f\n", (double)condition->distance);
   }
   switch (condition->relation) {
@@ -485,25 +408,27 @@ bool space_tactic_proximity(TacticProximityCondition *condition)
   return false;
 }
 
-/** @brief (inferred [inf]) contains the string "TACTIC> When Delta\\n"
- *  @note DOS VA 0x80dbc, 123 bytes. */
-bool space_tactic_when_delta(int *param_1)
+/** Operands of a tactics delay trigger. */
+struct TacticDeltaCondition {
+  int delay;               /**< game-clock units (0x123 a second) */
+  int deadline;            /**< 0 until armed */
+};
 
+/** Evaluate a tactics delay trigger: arm it on first use, true (and disarmed) once the game clock reaches the deadline.
+ *  @note DOS VA 0x80dbc [asm]. */
+bool space_tactic_when_delta(TacticDeltaCondition *condition)
 {
-  bool bVar1;
-  
-  if (DAT_00210d90 != 0) {
+  if (g_tactic_trace) {
     mono_print("TACTIC> When Delta\n");
-    mono_print("TACTIC> time    = %ld\n",*param_1);
+    mono_print("TACTIC> time    = %ld\n", condition->delay);
   }
-  if (param_1[1] == 0) {
-    param_1[1] = g_game_clock + *param_1;
+  if (condition->deadline == 0)
+    condition->deadline = g_game_clock + condition->delay;
+  if (condition->deadline <= (int)g_game_clock) {
+    condition->deadline = 0;
+    return true;
   }
-  bVar1 = param_1[1] <= g_game_clock;
-  if (bVar1) {
-    param_1[1] = 0;
-  }
-  return bVar1;
+  return false;
 }
 
 /** @brief (not yet identified)
@@ -543,7 +468,7 @@ int space_80e90(void)
     DAT_0016642c = g_difficulty;
   }
   if ((DAT_001896a4 != (int *)0x0) && (*DAT_001896a4 == 0)) {
-    mech_6b8c6(DAT_001896a4[0x24]);
+    mech_space_toggle_button(DAT_001896a4[0x24]);
   }
   if (((*(signed char *)((char *)DAT_001896a4 + 0x75) != (signed char)'\0') && (g_Combat_211380 != (Combat *)0x0)) && (1 < *(uint *)g_Combat_211380)) {
     for (local_18 = 1; local_18 < *(uint *)g_Combat_211380; local_18++) {
@@ -579,12 +504,12 @@ int space_80e90(void)
   camera_8f86e();
   camera_8f3d6(*(undefined4 *)&g_Combat_211380->field_0xc,0);
   if ((DAT_001896a4 != (int *)0x0) && ((uint)(*DAT_001896a4) == (uint)(0))) {
-    mech_6b8c6(DAT_001896a4[0x24]);
+    mech_space_toggle_button(DAT_001896a4[0x24]);
   }
   anim_794f3((uint)DAT_00210d60);
   anim_79303((uint)DAT_00210d61);
   fx_7a025(DAT_00210d5c);
-  anim_78440(*(undefined4 *)&g_Combat_211380->field_0xc);
+  anim_select_target(*(undefined4 *)&g_Combat_211380->field_0xc);
   if (*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x548) != 0) {
     *(undefined4 *)&g_Combat_211380->field_0x4 =
          *(undefined4 *)(*(int *)&g_Combat_211380->field_0xc + 0x548);
@@ -607,7 +532,7 @@ SpcEnv * space_error_couldn_t(void)
 {
   SpcEnv *pSVar1;
   
-  pSVar1 = (SpcEnv *)(_ncalloc(0xac,0xfb063));
+  pSVar1 = (SpcEnv *)(_ncalloc(0xac,"SpcEnv","..\\space\\space.cpp",0x16d));
   if (pSVar1 == (SpcEnv *)0x0) {
     mono_print("%s\n","Error: Couldn\'t create space combat environment!\n");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x16e);
@@ -731,7 +656,7 @@ undefined4 space_space_combat_reduced(void)
     sprite_free(DAT_001896a4[local_18 * 4 + 6],"..\\space\\space.cpp",0x20f);
   }
   spcutil_84e3d();
-  geoload_962ea();
+  geoload_update_ship_map_cells();
   geoload_956e6();
   camera_8f36d();
   runtime_bccf8();
@@ -778,7 +703,7 @@ undefined4 space_initialization_failed_program(void)
   }
   spcutil_84ec5();
   stars_enough_memory_star();
-  pvVar3 = _ncalloc(0x1c,0xfb3d2);
+  pvVar3 = _ncalloc(0x1c,"SndPtr","..\\space\\space.cpp",0x274);
   DAT_001896a4[0x29] = (int)(pvVar3);
   if (DAT_001896a4[0x29] == 0) {
     mono_print("%s\n","Couldn\'t create a table of sound pointers");
@@ -822,8 +747,8 @@ undefined4 space_initialization_failed_program(void)
   texture_894b4();
   fx_problem_creating_explosion();
   cpputils_14840(0,0,0x27f,0x1df);
-  weapons_88919(1);
-  weapons_86fac(1);
+  weapons_shield_gauges_update(1);
+  weapons_torpedo_gauges_update(1);
   DAT_00210df4 = DAT_00210df4 | 4;
   *DAT_001896a4 = 0;
   help_97f53();
@@ -856,7 +781,7 @@ void space_81ab1(undefined4 param_1)
     runtime_b1123(&DAT_001896a8->field_0x50,4,1,param_1);
     runtime_b1123(&DAT_001896a8->field_0x58,0x68,1,param_1);
     runtime_b1123(&DAT_001896a8->field_0xc0,0x38,1,param_1);
-    gl_70220(DAT_001896a8);
+    gl_link_unit_gauges(DAT_001896a8);
     for (local_1c = 0; local_1c < (int)DAT_001896a8->field33_0x24; local_1c++) {
       iVar1 = DAT_001896a8->field32_0x20 + local_1c * 0x9c;
       runtime_b1123(iVar1 + 0x30,4,1,param_1);
@@ -974,7 +899,7 @@ void space_bad_file_load(undefined4 param_1)
     *(undefined4 *)&DAT_001896a8->field_0x8c = local_30;
     *(undefined4 *)&DAT_001896a8->field_0x9c = local_2c;
     runtime_b0dcd(&DAT_001896a8->field_0xc0,0x38,1,param_1);
-    gl_70220(DAT_001896a8);
+    gl_link_unit_gauges(DAT_001896a8);
     for (local_20 = 0; local_20 < (int)DAT_001896a8->field33_0x24; local_20++) {
       local_28 = DAT_001896a8->field32_0x20 + local_20 * 0x9c;
       runtime_b0dcd(local_28 + 0x30,4,1,param_1);
@@ -1057,7 +982,7 @@ void space_bad_file_load(undefined4 param_1)
       DAT_001896a0[0xac] = '\x01';
     }
     if (*DAT_001896a0 == '\0') {
-      mech_6b93d(*(undefined4 *)(DAT_001896a0 + 200));
+      mech_autopower_button(*(undefined4 *)(DAT_001896a0 + 200));
     }
   }
   if (DAT_001896a4 != 0) {
@@ -1071,7 +996,7 @@ void space_bad_file_load(undefined4 param_1)
       *(undefined1 *)((char *)DAT_001896a4 + 0x75) = 0;
     }
     if (*DAT_001896a4 == 0) {
-      mech_6b8c6(DAT_001896a4[0x24]);
+      mech_space_toggle_button(DAT_001896a4[0x24]);
     }
   }
   g_countdown_deadline = 0;
@@ -1081,36 +1006,45 @@ void space_bad_file_load(undefined4 param_1)
 #undef DAT_001896a4
 #undef DAT_001896a8
 
-/** @brief (not yet identified)
- *  @note Mac TrekGame.ppc: 0x150420.
- *  @note DOS VA 0x826a4, 91 bytes. */
-void space_826a4(void)
+/** One of the six space-screen panels (records at g_space_env +0x18). */
+struct SpacePanel {
+  char *window;            /**< its window: byte +0 visible, byte +0x930 hidden */
+  int unknown[3];
+};
 
+/** The part of the space environment these functions use. */
+struct SpaceEnvPanels {
+  char unknown0[0x18];
+  SpacePanel panels[6];
+};
+
+extern SpaceEnvPanels *g_space_env;   /**< DOS 0x1896a4 */
+extern char g_space_redraw;            /**< DOS 0x210e04: redraw the space screen */
+
+/** Hide the six space-screen panels (visible byte 0, hidden byte 1) and ask for a redraw.
+ *  @note DOS VA 0x826a4 [asm]. */
+void space_panels_hide(void)
 {
-  int local_14;
-  
-  for (local_14 = 0; local_14 < 6; local_14++) {
-    **(undefined1 **)(DAT_001896a4 + local_14 * 0x10 + 0x18) = 0;
-    *(undefined1 *)(*(int *)(DAT_001896a4 + local_14 * 0x10 + 0x18) + 0x930) = 1;
+  int i;
+
+  for (i = 0; i < 6; i++) {
+    *g_space_env->panels[i].window = 0;
+    g_space_env->panels[i].window[0x930] = 1;
   }
-  DAT_00210e04 = 1;
-  return;
+  g_space_redraw = 1;
 }
 
-/** @brief (not yet identified)
- *  @note Mac TrekGame.ppc: 0x150488.
- *  @note DOS VA 0x826ff, 91 bytes. */
-void space_826ff(void)
-
+/** Show the six space-screen panels again and ask for a redraw.
+ *  @note DOS VA 0x826ff [asm]. */
+void space_panels_show(void)
 {
-  int local_14;
-  
-  for (local_14 = 0; local_14 < 6; local_14++) {
-    **(undefined1 **)(DAT_001896a4 + local_14 * 0x10 + 0x18) = 1;
-    *(undefined1 *)(*(int *)(DAT_001896a4 + local_14 * 0x10 + 0x18) + 0x930) = 0;
+  int i;
+
+  for (i = 0; i < 6; i++) {
+    *g_space_env->panels[i].window = 1;
+    g_space_env->panels[i].window[0x930] = 0;
   }
-  DAT_00210e04 = 1;
-  return;
+  g_space_redraw = 1;
 }
 
 undefined4 saveio_enterprise(undefined4 param_1,int param_2)

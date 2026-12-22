@@ -464,7 +464,7 @@ void computer_5524d(undefined4 param_1)
     local_70[0] = 3;
     local_64 = local_4c;
     local_60 = (code *)(computer_select_database_entry);
-    newwins_1c63a(local_54,local_70);
+    newwins_add_item(local_54,local_70);
   }
   local_48 = util_alloc_zeroed(0x4c,"..\\astro\\computer.cpp",0x216);
   local_44 = local_48;
@@ -584,7 +584,7 @@ undefined4 computer_55723(Menu *self,undefined4 param_2,undefined4 param_3)
   local_50[0] = 8;
   local_44 = 0;
   local_40 = (code *)(computer_55656);
-  newwins_1c63a(local_20,local_50);
+  newwins_add_item(local_20,local_50);
   computer_loadcomputerbitmaps_bmtable(self);
   cpputils_1499c("compupnl.ast",3);
   awayteam_update_span_bounds(0,0,DAT_00105340 + -1,DAT_00105344 + -1);
@@ -597,7 +597,7 @@ undefined4 computer_55723(Menu *self,undefined4 param_2,undefined4 param_3)
   local_50[0] = 10;
   local_44 = 0;
   local_40 = (code *)(computer_556ba);
-  local_38 = newwins_1c63a(DAT_002107dc,local_50);
+  local_38 = newwins_add_item(DAT_002107dc,local_50);
   computer_567b9(self,self->field107_0xb4);
   self->field724_0x350 = 0;
   local_34 = g_game_clock;
@@ -605,7 +605,7 @@ undefined4 computer_55723(Menu *self,undefined4 param_2,undefined4 param_3)
   local_28 = g_game_clock - local_34;
   g_game_clock = local_34;
   sprite_2754c(&DAT_0020fa10,local_28);
-  newwins_1c6fc(DAT_002107dc,local_38);
+  newwins_remove_item(DAT_002107dc,local_38);
   self->field0_0x0 = '\0';
   self->field1_0x1 = '\0';
   self->field2_0x2 = 0;
@@ -1512,7 +1512,7 @@ void * computer_5760f(int param_1,int param_2)
     resmgr_216d2(local_2c,&local_34,4);
     resmgr_216d2(local_2c,&local_30,4);
     local_1c = local_30 - local_34;
-    local_18 = _ncalloc(local_1c,0xf644c);
+    local_18 = _ncalloc(local_1c,"CMPENTRY","..\\astro\\computer.cpp",0x738);
     resmgr_2170f(local_2c,(*(int *)(param_1 + 0x38) + 1) * 4 + 4 + local_34,0);
     resmgr_216d2(local_2c,local_18,local_1c);
     resmgr_2173a(local_2c);

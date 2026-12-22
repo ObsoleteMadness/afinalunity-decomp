@@ -7,34 +7,35 @@
 #include "classes.h"
 #include "globals.h"
 #define NOPROTO_mech_could_create_engineering
+#define NOPROTO_resmgr_free_entry_data
 #define NOPROTO_mech_engineering_reduced
 #define NOPROTO_mech_engineering_structure_seems
 #define NOPROTO_mech_engineering_destroyed
-#define NOPROTO_mech_6abeb
+#define NOPROTO_mech_engineering_frame
 #define NOPROTO_mech_run_engineering_panels
 #define NOPROTO_mech_could_allocate_enough
 #define NOPROTO_dbgmenu_tools_memory_sanity_check
 #define NOPROTO_util_28d24
 #define NOPROTO_util_293d0
-#define NOPROTO_mech_6cf07
-#define NOPROTO_mech_6d13c
-#define NOPROTO_mech_6d1b4
+#define NOPROTO_mech_engineering_free
+#define NOPROTO_mech_panels_hide
+#define NOPROTO_mech_panels_show
 #include "protos_loose.h"
 #include "draft_compat.h"
 int runtime_b0b03(...);
 int runtime_b1bbd(...);
 EngEnv * mech_could_create_engineering(void);
-undefined4 mech_engineering_reduced(void);
+bool mech_engineering_reduced(void);
 undefined4 mech_engineering_structure_seems(void);
 bool mech_engineering_destroyed(void);
-int mech_6abeb(void);
+int mech_engineering_frame(void);
 uint mech_run_engineering_panels(void);
 undefined4 mech_could_allocate_enough(void);
 struct EngineeringPanel;
 void mech_build_panel_items(EngineeringPanel *, int, int, int, int, int, int, int, int);
-void mech_6cf07(void);
-void mech_6d13c(void);
-void mech_6d1b4(void);
+void mech_engineering_free(void);
+void mech_panels_hide(void);
+void mech_panels_show(void);
 void dbgmenu_tools_memory_sanity_check(void);
 void util_28d24(char *control);
 void util_293d0(byte *control);
@@ -44,7 +45,7 @@ EngEnv * mech_could_create_engineering(void)
 {
   EngEnv *pEVar1;
   
-  pEVar1 = (EngEnv *)(_ncalloc(0xcc,0xf7755));
+  pEVar1 = (EngEnv *)(_ncalloc(0xcc,"EngEnv","..\\engineer\\mech.cpp",0x143));
   if (pEVar1 == (EngEnv *)0x0) {
     mono_print("%s\n","Could not create the engineering structure.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\mech.cpp",0x146);
@@ -63,20 +64,20 @@ EngEnv * mech_could_create_engineering(void)
 }
 
 #define DAT_001896a0 (*(int **)&DAT_001896a0)
-/** @brief (inferred [inf]) contains the string "ENGINEERING REDUCED.\\n"
- *  @note DOS VA 0x6aa01, 81 bytes. */
-
-undefined4 mech_engineering_reduced(void)
-
+/** Drop engineering back to its reduced state: tidy its panels (mech_engineering_free), reset our ship's units display
+ *  (gl_70430), clear the two engineering flags of DOS 0x210df4 (bits 1 and 0) and mark the environment
+ *  reduced (its first byte).
+ *  @return true.
+ *  @note DOS VA 0x6aa01 [asm]. */
+bool mech_engineering_reduced(void)
 {
-  undefined4 uVar1;
-  
-  mech_6cf07();
+  mech_engineering_free();
   gl_70430(DAT_001896a8);
-  DAT_00210df4 = DAT_00210df4 & 0xfc;
-  *DAT_001896a0 = 1;
+  *(unsigned char *)&DAT_00210df4 &= ~2;
+  *(unsigned char *)&DAT_00210df4 &= ~1;
+  *(char *)DAT_001896a0 = 1;
   mono_print("ENGINEERING REDUCED.\n");
-  return (int)(1);
+  return true;
 }
 #undef DAT_001896a0
 
@@ -110,7 +111,7 @@ undefined4 mech_engineering_structure_seems(void)
   cpputils_1499c("eng00a.pic",0x21);
   awayteam_update_span_bounds(0,0,0x27f,0x1df);
   sprite_2769f();
-  gl_70220(DAT_001896a8);
+  gl_link_unit_gauges(DAT_001896a8);
   util_27af4(DAT_001896a0 + 4);
   puVar1 = (undefined1 *)(DAT_001896a0);
   DAT_00210df4 = DAT_00210df4 | 1;
@@ -119,57 +120,66 @@ undefined4 mech_engineering_structure_seems(void)
 }
 #undef DAT_001896a0
 
+/** Free the engineering environment (DOS 0x1896a0) if there is one.
+ *  @return true when it was freed.
+ *  @note DOS VA 0x6ab91 [asm]. */
 bool mech_engineering_destroyed(void)
-
 {
-  bool bVar1;
-  
-  bVar1 = DAT_001896a0 != 0;
-  if (bVar1) {
-    sprite_free(DAT_001896a0,"..\\engineer\\mech.cpp",0x1a3);
-    DAT_001896a0 = 0;
-    mono_print("Engineering destroyed.\n");
-  }
-  return bVar1;
+  if (DAT_001896a0 == 0)
+    return false;
+  sprite_free(DAT_001896a0, "..\\engineer\\mech.cpp", 0x1a3);
+  DAT_001896a0 = 0;
+  mono_print("Engineering destroyed.\n");
+  return true;
 }
 
-int mech_6abeb(void)
-
+/** One pass of the engineering screen: apply a changed difficulty to auto power (on for 0 and 1, off for 2),
+ *  show the auto-power button, run auto power (fx_7a2cc) when on, update sound, animate (the AI's or the plain
+ *  loop), run the panels and clear DOS 0x210df8. Combat reduced in the background (0x210df4 bit 2 without 3)
+ *  is wound down; unless the space mode is 7 with bit 3 set, engineering is reduced and the UI returns to the
+ *  space mode.
+ *  @return the space mode.
+ *  @note DOS VA 0x6abeb [asm]. */
+int mech_engineering_frame(void)
 {
   mech_engineering_structure_seems();
   if (g_difficulty != DAT_00161360) {
-    if (g_difficulty == 0) {
-      *(undefined1 *)(DAT_001896a0 + 0xac) = 1;
-    }
-    else if (g_difficulty < 2) {
-      *(undefined1 *)(DAT_001896a0 + 0xac) = 1;
-    }
-    else if (g_difficulty == 2) {
-      *(undefined1 *)(DAT_001896a0 + 0xac) = 0;
+    switch (g_difficulty) {
+    case 0:
+      *(char *)(DAT_001896a0 + 0xac) = 1;
+      break;
+    case 1:
+      *(char *)(DAT_001896a0 + 0xac) = 1;
+      break;
+    case 2:
+      *(char *)(DAT_001896a0 + 0xac) = 0;
+      break;
+    default:
+      break;
     }
     DAT_00161360 = g_difficulty;
   }
-  mech_6b93d(*(undefined4 *)(DAT_001896a0 + 200));
-  if (*(signed char *)(DAT_001896a0 + 0xac) != (signed char)'\0') {
+  mech_autopower_button(*(char **)(DAT_001896a0 + 200));
+  if (*(char *)(DAT_001896a0 + 0xac) != (char)0)
     fx_7a2cc(DAT_00210d5c);
-  }
   audio_756a4();
-  if (g_ai_active != 0) {
+  if (g_ai_active != 0)
     anim_785e7();
-  }
-  else {
+  else
     anim_7865d();
-  }
   mech_run_engineering_panels();
   DAT_00210df8 = 0;
-  if (((DAT_00210df4 & 4) != 0) && ((DAT_00210df4 & 8) == 0)) {
-    space_space_combat_reduced();
+  if (*(int *)&DAT_00210df4 & 4) {
+    if ((*(int *)&DAT_00210df4 & 8) == 0)
+      space_space_combat_reduced();
   }
-  if ((g_space_mode != 7) || ((DAT_00210df4 & 8) == 0)) {
-    mech_engineering_reduced();
-    gl_71e95();
-    g_ui_mode = g_space_mode;
+  if (g_space_mode == 7) {
+    if (*(int *)&DAT_00210df4 & 8)
+      return g_space_mode;
   }
+  mech_engineering_reduced();
+  gl_71e95();
+  g_ui_mode = g_space_mode;
   return g_space_mode;
 }
 
@@ -335,18 +345,18 @@ uint mech_run_engineering_panels(void)
         frame.highlight_tick = engineering_game_tick + 0x24;
       }
       if ((frame.redraw_tick < engineering_game_tick) && (DAT_00210df8 == 0)) {
-        gl_71b26(0x77,0x7f);
-        gl_71b26(0x72,0x68);
-        gl_71b26(0x48,0x52);
+        gl_palette_rotate(0x77,0x7f);
+        gl_palette_rotate(0x72,0x68);
+        gl_palette_rotate(0x48,0x52);
         gl_71c37(frame.panel_index * 0x10 + (DAT_001896a0 + 0x34));
         if (frame.highlight != 0) {
-          gl_71d68((unsigned int)frame.highlight,frame.highlight_on);
+          gl_panel_light((unsigned int)frame.highlight,frame.highlight_on);
         }
         frame.needs_redraw = '\x01';
         frame.redraw_tick = engineering_game_tick + 0x12;
       }
       if ((!!(frame.needs_redraw)) && (DAT_00210df8 == 0)) {
-        gl_71ac8();
+        gl_palette_flush();
       }
       frame.needs_redraw = '\0';
       mouse_poll(DAT_001896a0 + 4);
@@ -423,7 +433,7 @@ uint mech_run_engineering_panels(void)
             frame.panel_done = 1;
             goto after_control;
           drag_gauge:
-            gauge_drag_gl_072440(DAT_001896a8,frame.panel_index * 0x10 + (DAT_001896a0 + 0x34),frame.hovered->control);
+            gl_gauge_drag(DAT_001896a8,frame.panel_index * 0x10 + (DAT_001896a0 + 0x34),frame.hovered->control);
             frame.panel_done = 1;
             goto after_control;
           dispatch_control:
@@ -560,48 +570,43 @@ stop_ambient_sound:
 #define HAVE_BLK_8 1
 struct BLK_8 { unsigned long d[2]; };
 #endif
-/** @brief (not yet identified)
- *  @note Mac TrekGame.ppc: 0x126f4c.
- *  @note DOS VA 0x6b8c6, 119 bytes. */
-
-void mech_6b8c6(int param_1)
-
+/** Show a two-state space-panel button: copy the pair of images (space environment +0xc record +0x38/+0x3c)
+ *  into the item's +0x60/+0x64 in the order given by the toggle at g_space_env +0x75, then redraw it on the space
+ *  screen (UI mode 7).
+ *  @note DOS VA 0x6b8c6 [asm]. */
+void mech_space_toggle_button(char *item)
 {
-  if (*(signed char *)(DAT_001896a4 + 0x75) != (signed char)'\0') {
-    *(BLK_8 *)(param_1 + 0x60) = *(BLK_8 *)(*(int *)(DAT_001896a4 + 0xc) + 0x38);
+  if (*(char *)(DAT_001896a4 + 0x75) != (char)0) {
+    *(int *)(item + 0x60) = *(int *)(*(int *)(DAT_001896a4 + 0xc) + 0x38);
+    *(int *)(item + 0x64) = *(int *)(*(int *)(DAT_001896a4 + 0xc) + 0x3c);
   }
   else {
-    *(undefined4 *)(param_1 + 0x60) = *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x3c);
-    *(undefined4 *)(param_1 + 100) = *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x38);
+    *(int *)(item + 0x60) = *(int *)(*(int *)(DAT_001896a4 + 0xc) + 0x3c);
+    *(int *)(item + 0x64) = *(int *)(*(int *)(DAT_001896a4 + 0xc) + 0x38);
   }
-  if (g_ui_mode == 7) {
-    util_2935b(param_1);
-  }
-  return;
+  if (g_ui_mode == 7)
+    util_2935b(item);
 }
 
 #ifndef HAVE_BLK_8
 #define HAVE_BLK_8 1
 struct BLK_8 { unsigned long d[2]; };
 #endif
-/** @brief (not yet identified)
- *  @note Mac TrekGame.ppc: 0x126ff0.
- *  @note DOS VA 0x6b93d, 134 bytes. */
-
-void mech_6b93d(int param_1)
-
+/** As mech_space_toggle_button for the engineering screen's auto-power button: the pair at engineering +0x84 record
+ *  +0x2c/+0x30, ordered by the auto-power flag (+0xac), redrawn in UI mode 9.
+ *  @note DOS VA 0x6b93d [asm]. */
+void mech_autopower_button(char *item)
 {
-  if (*(signed char *)(DAT_001896a0 + 0xac) != (signed char)'\0') {
-    *(BLK_8 *)(param_1 + 0x60) = *(BLK_8 *)(*(int *)(DAT_001896a0 + 0x84) + 0x2c);
+  if (*(char *)(DAT_001896a0 + 0xac) != (char)0) {
+    *(int *)(item + 0x60) = *(int *)(*(int *)(DAT_001896a0 + 0x84) + 0x2c);
+    *(int *)(item + 0x64) = *(int *)(*(int *)(DAT_001896a0 + 0x84) + 0x30);
   }
   else {
-    *(undefined4 *)(param_1 + 0x60) = *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 0x30);
-    *(undefined4 *)(param_1 + 100) = *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 0x2c);
+    *(int *)(item + 0x60) = *(int *)(*(int *)(DAT_001896a0 + 0x84) + 0x30);
+    *(int *)(item + 0x64) = *(int *)(*(int *)(DAT_001896a0 + 0x84) + 0x2c);
   }
-  if (g_ui_mode == 9) {
-    util_2935b(param_1);
-  }
-  return;
+  if (g_ui_mode == 9)
+    util_2935b(item);
 }
 
 /** @brief (not yet identified)
@@ -661,7 +666,7 @@ void mech_6b9c3(int param_1)
       *(undefined4 *)(*(int *)&g_Combat_211380->field_0xc + 0x168) = 0;
     }
     if (param_1 != 0) {
-      mech_6b8c6(param_1);
+      mech_space_toggle_button(param_1);
     }
   }
   return;
@@ -687,7 +692,7 @@ void mech_6bbe0(int param_1)
       fx_7a025(DAT_00210d5c);
     }
     if (param_1 != 0) {
-      mech_6b93d(param_1);
+      mech_autopower_button(param_1);
     }
   }
   return;
@@ -1041,31 +1046,45 @@ void mech_build_panel_items(EngineeringPanel *panel, int first_label, int second
 }
 #undef engineering_controls
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x6cf07, 238 bytes. */
+struct MrgArchive;
+MrgArchive *resmgr_free_entry_data(MrgArchive *archive, int flags);   /**< DOS 0x21b24: free an archive's entries */
 
-void mech_6cf07(void)
+/** One engineering panel's image record (0x10 bytes). */
+struct EngPanelImage {
+  int image;
+  int unknown[3];
+};
+/** The engineering environment's five panel image records at +0x38. */
+struct EngPanelImages {
+  char pad[0x38];
+  EngPanelImage panels[5];
+};
+extern EngPanelImages *g_eng_images;   /**< DOS 0x1896a0: the engineering environment */
 
+/** Free the engineering screen's resources: the five panel images (engineering +0x38, 0x10 apart), the
+ *  button image (+0x84) and the engineering archive (DOS 0x210af0), and clear the panel state at +0x88.
+ *  @note DOS VA 0x6cf07 [asm]. */
+void mech_engineering_free(void)
 {
-  Menu *self;
-  uint local_14;
-  
-  for (local_14 = 0; local_14 < 5; local_14++) {
-    if (*(int *)(local_14 * 0x10 + DAT_001896a0 + 0x38) != 0) {
-      sprite_free(*(undefined4 *)(DAT_001896a0 + local_14 * 0x10 + 0x38),"..\\engineer\\mech.cpp", 0x57f);
-    }
-    *(undefined4 *)(local_14 * 0x10 + DAT_001896a0 + 0x38) = 0;
+  int result;
+  MrgArchive *archive;
+  unsigned i;
+
+  for (i = 0; i < 5; i++) {
+    if (g_eng_images->panels[i].image != 0)
+      sprite_free(g_eng_images->panels[i].image, "..\\engineer\\mech.cpp", 0x57f);
+    g_eng_images->panels[i].image = 0;
   }
-  sprite_free(*(undefined4 *)(DAT_001896a0 + 0x84),"..\\engineer\\mech.cpp",0x584);
+  sprite_free(*(int *)(DAT_001896a0 + 0x84), "..\\engineer\\mech.cpp", 0x584);
   if (DAT_00210af0 != 0) {
-    if (DAT_00210af0 != 0) {
-      self = (Menu *)resmgr_free_entry_data(DAT_00210af0,0);
-      util_free(self);
-    }
+    archive = (MrgArchive *)DAT_00210af0;
+    if (archive != 0)
+      result = util_free(resmgr_free_entry_data(archive, 0));
+    else
+      result = 0;
     DAT_00210af0 = 0;
   }
-  memset((void *)(DAT_001896a0 + 0x88),0,0x14);
-  return;
+  memset((void *)(DAT_001896a0 + 0x88), 0, 0x14);
 }
 
 void * mech_oops_could_create(undefined4 param_1)
@@ -1085,7 +1104,7 @@ void * mech_oops_could_create(undefined4 param_1)
   
   if (DAT_00210af0 != 0) {
     if (DAT_00210af0 != 0) {
-      self = (Menu *)resmgr_free_entry_data(DAT_00210af0,0);
+      self = (Menu *)resmgr_free_entry_data((MrgArchive *)DAT_00210af0,0);
       util_free(self);
     }
     DAT_00210af0 = 0;
@@ -1099,7 +1118,7 @@ void * mech_oops_could_create(undefined4 param_1)
   }
   DAT_00210af0 = local_34;
   local_30 = phasanim_42d80(local_34);
-  pvVar2 = _ncalloc((int)local_30 << 2,0xf7ab5);
+  pvVar2 = _ncalloc((int)local_30 << 2,"BITMPS","..\\engineer\\mech.cpp",0x5ae);
   if (pvVar2 == (void *)0x0) {
     mono_print("Oops! Could not create bitmap lookup table!");
   }
@@ -1112,40 +1131,33 @@ void * mech_oops_could_create(undefined4 param_1)
   return pvVar2;
 }
 
-/** @brief (not yet identified)
- *  @note Mac TrekGame.ppc: 0x128720.
- *  @note DOS VA 0x6d13c, 120 bytes. */
-
-void mech_6d13c(void)
-
+/** Hide the five engineering panel windows: each window (panel image record +0) gets visible byte 0, hidden
+ *  byte (+0xa8) 1 and the hail-style draw hook (+0xe8, anim_hail_type_had); then ask for a redraw.
+ *  @note DOS VA 0x6d13c [asm]. */
+void mech_panels_hide(void)
 {
-  int local_14;
-  
-  for (local_14 = 0; local_14 < 5; local_14++) {
-    **(undefined1 **)(local_14 * 0x10 + DAT_001896a0 + 0x38) = 0;
-    *(undefined1 *)(*(int *)(local_14 * 0x10 + DAT_001896a0 + 0x38) + 0xa8) = 1;
-    *(code **)(*(int *)(local_14 * 0x10 + DAT_001896a0 + 0x38) + 0xe8) = (code *)(anim_hail_type_had);
+  int i;
+
+  for (i = 0; i < 5; i++) {
+    *(char *)g_eng_images->panels[i].image = 0;
+    *(char *)(g_eng_images->panels[i].image + 0xa8) = 1;
+    *(code **)(g_eng_images->panels[i].image + 0xe8) = (code *)(anim_hail_type_had);
   }
   DAT_00210e04 = 1;
-  return;
 }
 
-/** @brief (not yet identified)
- *  @note Mac TrekGame.ppc: 0x1287a8.
- *  @note DOS VA 0x6d1b4, 120 bytes. */
-
-void mech_6d1b4(void)
-
+/** Show the five engineering panel windows again (visible 1, hidden 0, no draw hook) and ask for a redraw.
+ *  @note DOS VA 0x6d1b4 [asm]. */
+void mech_panels_show(void)
 {
-  int local_14;
-  
-  for (local_14 = 0; local_14 < 5; local_14++) {
-    **(undefined1 **)(local_14 * 0x10 + DAT_001896a0 + 0x38) = 1;
-    *(undefined1 *)(*(int *)(local_14 * 0x10 + DAT_001896a0 + 0x38) + 0xa8) = 0;
-    *(undefined4 *)(*(int *)(local_14 * 0x10 + DAT_001896a0 + 0x38) + 0xe8) = 0;
+  int i;
+
+  for (i = 0; i < 5; i++) {
+    *(char *)g_eng_images->panels[i].image = 1;
+    *(char *)(g_eng_images->panels[i].image + 0xa8) = 0;
+    *(int *)(g_eng_images->panels[i].image + 0xe8) = 0;
   }
   DAT_00210e04 = 1;
-  return;
 }
 
 void mech_6d22c(Menu *param_1,undefined4 param_2)
@@ -1215,10 +1227,10 @@ void mech_6d22c(Menu *param_1,undefined4 param_2)
         awayteam_33e04(100,0x1d3,(Menu *)"100% OPERATIONAL");
       }
       else {
-        runtime_b0b03(local_44,"%d");
+        runtime_b0b03(local_44,"%d",param_1->field22_0x38);  /* [asm] 0x6d630 */
         awayteam_33e04(100,0x19d,(Menu *)local_44);
         awayteam_33e04(0x86,0x19d,(Menu *)"torps");
-        runtime_b0b03(local_44,"%d");
+        runtime_b0b03(local_44,"%d",DAT_00210ad4);  /* [asm] 0x6d673 */
         awayteam_33e04(100,0x1a9,(Menu *)local_44);
         awayteam_33e04(0x86,0x1a9,(Menu *)"loaded");
         local_14 = (float)param_1->field22_0x38 * ((float)(int)param_1->field24_0x40 / (*(float *)&DAT_000f7bcb));

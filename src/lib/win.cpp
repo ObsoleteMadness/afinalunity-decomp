@@ -103,11 +103,11 @@ void mono_debug_init(void)
   MENU *local_14;
   
   if (!!(mono_debug_enabled())) {
-    g_WinSCREEN_20fc58 = (WinSCREEN *)(_ncalloc(8,0xf2bab));
+    g_WinSCREEN_20fc58 = (WinSCREEN *)(_ncalloc(8,"winSCREEN","..\\lib\\win.cpp",0x214));
     *(undefined4 *)g_WinSCREEN_20fc58 = 0;
     *(undefined4 *)&g_WinSCREEN_20fc58->field_0x4 = 0;
-    local_18 = (undefined4 *)(_ncalloc(0xc,0xf2bc4));
-    pvVar3 = _ncalloc(0x400,0xf2bdb);
+    local_18 = (undefined4 *)(_ncalloc(0xc,"winDATA","..\\lib\\win.cpp",0x219));
+    pvVar3 = _ncalloc(0x400,"winPOOL","..\\lib\\win.cpp",0x21b);
     local_18[2] = (undefined4)(pvVar3);
     memset((void *)local_18[2],0,0x400);
     *local_18 = 0x400;
@@ -117,7 +117,7 @@ void mono_debug_init(void)
     *(undefined1 *)((char *)g_mono_print_window + 0x3e) = 2;
     g_mono_print_window[10] = 0x5a;
     g_mono_print_window[9] = 0;
-    g_mono_stdio_buf = (undefined4)(_ncalloc(4000,0xf2bfe));
+    g_mono_stdio_buf = (undefined4)(_ncalloc(4000,"Stdio","..\\lib\\win.cpp",0x22b));
     local_14 = mono_menu_add("File",0,(MENU *)0x0);
     mono_menu_add("Save to file",dbgmenu_file_save_to_file,local_14);
     mono_menu_add("View file",dbgmenu_file_view_file,local_14);
@@ -224,8 +224,8 @@ uint win_2c091(uint param_1)
   
   local_18 = (uint *)**(undefined4 **)&g_WinSCREEN_20fc58->field_0x4;
   if (*local_18 < param_1) {
-    local_1c = (undefined4 *)(_ncalloc(0xc,0xf2e1a));
-    pvVar3 = _ncalloc(0x400,0xf2e31);
+    local_1c = (undefined4 *)(_ncalloc(0xc,"winDATA","..\\lib\\win.cpp",0x2ad));
+    pvVar3 = _ncalloc(0x400,"winPOOL","..\\lib\\win.cpp",0x2af);
     local_1c[2] = (undefined4)(pvVar3);
     *local_1c = 0x400;
     local_1c[1] = local_1c[2];
@@ -509,7 +509,7 @@ WinWINDOW * win_2c935(int param_1,int param_2,int param_3,int param_4,char *para
 {
   WinWINDOW *local_18;
   
-  local_18 = (WinWINDOW *)(_ncalloc(0x58,0xf2e51));
+  local_18 = (WinWINDOW *)(_ncalloc(0x58,"winWINDOW","..\\lib\\win.cpp",0x413));
   if (local_18 == (WinWINDOW *)0x0) {
     local_18 = (WinWINDOW *)0x0;
   }
@@ -782,31 +782,33 @@ void win_2cd5d(WinWINDOW *self,int param_2)
 }
 
 #define PTR_DAT_0010336c (*(char **)&PTR_DAT_0010336c)
-int * mono_window_at_pointer(void)
-
+/** The debug-monitor window under the mouse: the mouse position in text cells (x / 8, y / 19) is tested against
+ *  each window on the screen list, by its frame (+0..+0xc) or, for a title-bar window (+0x3c set), its title row
+ *  (+0x10..+0x18). The last one that matches wins.
+ *  @return the window, or 0.
+ *  @note DOS VA 0x2d182 [asm]. */
+int *mono_window_at_pointer(void)
 {
-  undefined4 *local_24;
-  int *local_1c;
-  int *piVar1;
-  int iVar2;
-  int iVar3;
-  
-  local_1c = (int *)0x0;
-  iVar2 = (int)((*(int *)(PTR_DAT_0010336c + 0xc) + (*(int *)(PTR_DAT_0010336c + 0xc) >> 0x1f) * -8) - (uint)((*(int *)(PTR_DAT_0010336c + 0xc) >> 0x1f) << 2 < 0)) >> 3;
-  iVar3 = (int)((int)(*(undefined4 *)(PTR_DAT_0010336c + 0x10)) / 0x13);
-  for (local_24 = *(undefined4 **)g_WinSCREEN_20fc58; local_24 != (undefined4 *)0x0;
-      local_24 = (undefined4 *)local_24[2]) {
-    piVar1 = (int *)*local_24;
-    if ((signed char)piVar1[0xf] == '\0') {
-      if (((*piVar1 <= iVar2) && (iVar2 <= *piVar1 + piVar1[2])) && ((piVar1[1] <= iVar3 && (iVar3 <= piVar1[1] + piVar1[3])))) {
-        local_1c = piVar1;
-      }
+  int **node;
+  int *w;
+  int *found;
+  int col;
+  int row;
+
+  w = 0;
+  found = 0;
+  col = *(int *)(PTR_DAT_0010336c + 0xc) / 8;
+  row = *(int *)(PTR_DAT_0010336c + 0x10) / 0x13;
+  for (node = *(int ***)g_WinSCREEN_20fc58; node != 0; node = (int **)node[2]) {
+    w = node[0];
+    if (*(char *)(w + 0xf) == (char)0) {
+      if (col >= w[0] && w[0] + w[2] >= col && row >= w[1] && w[1] + w[3] >= row)
+        found = w;
     }
-    else if (((piVar1[4] <= iVar2) && (iVar2 <= piVar1[4] + piVar1[6])) && (iVar3 == piVar1[5])) {
-      local_1c = piVar1;
-    }
+    else if (col >= w[4] && w[4] + w[6] >= col && row == w[5])
+      found = w;
   }
-  return local_1c;
+  return found;
 }
 #undef PTR_DAT_0010336c
 
@@ -1370,7 +1372,7 @@ FIELD * win_label_too_large(undefined4 param_1,undefined4 param_2,undefined4 par
   int local_1c;
   FIELD *local_18;
   
-  local_18 = (FIELD *)(_ncalloc(0x54,0xf2f0f));
+  local_18 = (FIELD *)(_ncalloc(0x54,"FIELD","..\\lib\\win.cpp",0x7c5));
   if (local_18 == (FIELD *)0x0) {
     local_18 = (FIELD *)0x0;
   }
@@ -1722,7 +1724,7 @@ MENU * mono_menu_add(char *param_1,undefined4 param_2,MENU *param_3)
     local_18 = (MENU *)0x0;
   }
   else {
-    local_18 = (MENU *)(_ncalloc(0x20,0xf2f69));
+    local_18 = (MENU *)(_ncalloc(0x20,"MENU","..\\lib\\win.cpp",0x95c));
     if (local_18 == (MENU *)0x0) {
       mono_print("%s\n","Could not allocate menu item.");
       mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\lib\\win.cpp",0x95f);

@@ -139,3 +139,42 @@ I have not compared our audio with these tables. Points to check:
 - Our `Sound` module's handling of the single streamed track (ambience replaced only when the file changes, interludes between loops).
 - The GENERAL sound ids 500–559 (§2) and whether each plays at the SFX volume and blocks the script until it ends.
 - The `pad*-in` sounds.
+
+## Which SOS build is linked [asm]/[inf]
+
+Matched with `build/re/libmatch/align.py` and `funcmatch.py` (2026-12-21). These split OMF libraries at their publics, mask fixup bytes, and compare instructions with `leave` expanded:
+- **Closest library:** HMI SOS 3.x `SOSDW1CS.LIB` (Watcom 10, C, stack calls) from EA's C&C Red Alert source (`WINVQ/LIB`).
+- **Assembly helpers:** the overlay's helpers at 0xc4610–0xc4cc5 (`_sosRealAlloc`, `_sosDRV*`, `_sosDIGIInitForWindows`, `_sosDRVMakeDMASelector`, …) are byte-identical to it.
+- **C functions:** `sosDIGIStartSample` 0xb37ac, `sosDIGIInitDriver` 0xb5e19, `sosDIGILoadDriver` 0xc4d83 and the rest align at 0.64–0.99. Every HMI-built library seen uses `leave`, while AFU's copies use `mov esp,ebp; pop ebp`, the game's own `-5` codegen. The C differs in places too, so this build was compiled from SOS source; HMI never shipped it as a `.lib` in that form.
+- **Not it:** SOS 4.0 (`lib/Sos40`), Witchaven's and Actua Soccer's register-call builds, and SOSPLAY's copies all match less well.
+- **Driver:** the shipped `HMIDRV.386` (Feb 17 1995, 243,540 bytes) predates SOS 4.0's (317,317 bytes).
+
+**Closer still: the October 1994 HMI release** in `vendor/hmi/LIB` (`SOSDW1CS.LIB`, 1994-10-07; MIDI builds `SOSMW1*`, unused by AFU, which ships no MIDI driver).
+- Over the same ranges it scores 0.784 weighted, with 24 functions exact; Red Alert's build scores 0.746 with 19.
+- The lock, unlock and selector helpers (0xc44a1, 0xc44ce, 0xc457f, 0xc45b7) are exact against it.
+- `sosDIGILoadDriver` 0.84, `sosDIGILoadTimer` 0.81, `_sosTIMERDRVHandler` 0.91.
+
+The remaining differences are compiler target plus a slightly newer source:
+- AFU emits `xor eax,eax; mov ax,…` and `mov esp,ebp; pop ebp`, where HMI's build emits `movzx` and `leave`. That is Watcom `-5` (or `-4`) against HMI's `-3`.
+- AFU's `sosDIGIInitSystem` clears one more global.
+
+Both builds keep `-od`-style return temporaries. Decompiled SOS C should therefore be built with the game's flags (`-5s -od`).
+
+Names for 47 functions are in `tools/re/labels.txt`. Use the Red Alert library's disassembly and its `SOS*.H` headers as the template for decompiling the rest.
+
+## SOS in trek/ (2026-12-21) [asm]
+
+AFU's own SOS build is in trek/ as four byte-identical assembly modules (MS-DOS target only), extracted with `tools/src/asm_module.py --index`:
+
+| Module | DOS VA | Contents |
+|---|---|---|
+| `trek/platform/dos/hmisos_sample.asm` | 0xb379b–0xb41ef | `sosDIGIStartSample`, `sosDIGIStopSample`, `sosDIGIContinueSample` |
+| `trek/platform/dos/hmisos_query.asm` | 0xb4f5b–0xb55b7 | `sosDIGIGetDMAPosition`, the per-sample get/set functions, `sosDIGISetMasterVolume` |
+| `trek/platform/dos/hmisos_system.asm` | 0xb5a1c–0xb6d4f | `sosDIGIInitSystem`, `sosDIGIInitDriver`, `sosDIGIUnInitDriver`, buffers, VDS |
+| `trek/platform/dos/hmisos_driver.asm` | 0xc4457–0xc6b16 | `_sosDRV*`, `sosDIGILoadDriver`/`UnLoadDriver`, `sosDIGILoadTimer`, the timer |
+
+That is 79 functions, all exact. The FVF C layer (`trek/lib/fvf.c`, 0xb41f0–0xb4f5a) sits between the first two spans. The C++ callers still use the address names (`runtime_b37ac` and so on); the link aliases resolve them.
+
+SciTech's UVBELib/Lite (0xb1bf0–0xb2553) and its PM/Lite layer (0xc1fd0–0xc2dcf, including the 256-entry `int N` stub table at 0xc2918) are extracted the same way: `trek/platform/dos/uvbelib.asm` (13 functions) and `pmlite.asm` (19). The old C rewrite `uvbelib.cpp` was not linked (the original's bytes replaced it); it is kept in `build/trek_snap/retired/`.
+
+**Boot-tested [obs]:** with every assembly module from trek/ (lowlevel, fvfcodec, uvbelib, pmlite, the four hmisos) and the C/C++ from the original, the game boots and plays `teaser.fvf` correctly (screenshot, 2026-12-21).

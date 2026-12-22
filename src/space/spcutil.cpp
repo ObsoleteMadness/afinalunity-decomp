@@ -89,7 +89,7 @@ undefined4 spcutil_827c4(void)
       runtime_bcd34();
       camera_8f7cc();
       for (local_18 = 0; local_18 < *(uint *)g_Combat_211380; local_18++) {
-        geoload_94c83(*(undefined4 *)(&g_Combat_211380->field_0x10 + local_18 * 4));
+        geoload_update_ship(*(undefined4 *)(&g_Combat_211380->field_0x10 + local_18 * 4));
       }
       if (((*(int *)&g_Combat_211380->field_0xc == 0) || ((*(unsigned *)(*(int *)&g_Combat_211380->field_0xc + 0x28) & 0x80) != 0)) || (*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x24) != 0)) {
         local_24 = false;
@@ -110,8 +110,8 @@ undefined4 spcutil_827c4(void)
       if ((*(signed char *)(DAT_001896a4 + 0x74) != (signed char)'\0') && (local_24)) {
         texture_895f9();
       }
-      weapons_86fac(DAT_00210e18);
-      weapons_88919(DAT_00210e18);
+      weapons_torpedo_gauges_update(DAT_00210e18);
+      weapons_shield_gauges_update(DAT_00210e18);
       if ((local_24) && (!(DAT_00210e04))) {
         if (DAT_00210e18 < 3) {
           if (DAT_00210e18 == 2) {
@@ -175,7 +175,7 @@ void spcutil_82ca1(void)
     local_18 = false;
   }
   for (local_1c = 0; local_1c < *(uint *)g_Combat_211380; local_1c++) {
-    geoload_94c83(*(undefined4 *)(&g_Combat_211380->field_0x10 + local_1c * 4));
+    geoload_update_ship(*(undefined4 *)(&g_Combat_211380->field_0x10 + local_1c * 4));
   }
   if ((*(int *)&g_Combat_211380->field_0x4 != 0) && ((*(float *)&DAT_000fb7aa) < runtime_b81ec((float *)(*(int *)&g_Combat_211380->field_0x4 + 300), (float *)(*(int *)&g_Combat_211380->field_0xc + 300)))) {
     stars_class_cue();
@@ -312,7 +312,7 @@ undefined4 spcutil_82e27(uint *param_1)
               local_34 = mech_run_engineering_panels();
             }
             else {
-              local_34 = mech_6abeb();
+              local_34 = mech_engineering_frame();
             }
             if (local_34 == 0) {
               DAT_00210df8 = 1;
@@ -742,12 +742,12 @@ unsigned char spcutil_initialize_combat_panels(void)
   screenio_debug_gauge(DAT_001896a4 + 0x14,0,5,&frame.next_control);
   screenio_debug_pic(DAT_001896a4 + 0x14,9,&frame.next_control);
   screenio_29e6a(DAT_001896a4 + 0x14,10,0xf,&frame.next_control);
-  weapons_888b2(*(undefined4 *)(DAT_001896a4 + 0x88),0xd);
-  weapons_888b2(*(int *)(DAT_001896a4 + 0x88) + 0x30,0xe);
-  weapons_888b2(*(int *)(DAT_001896a4 + 0x88) + 0x60,0xf);
-  weapons_888b2(*(int *)(DAT_001896a4 + 0x88) + 0x90,0x10);
-  weapons_888b2(*(int *)(DAT_001896a4 + 0x88) + 0xc0,0x11);
-  weapons_888b2(*(int *)(DAT_001896a4 + 0x88) + 0xf0,0x12);
+  weapons_gauge_init_percent(*(undefined4 *)(DAT_001896a4 + 0x88),0xd);
+  weapons_gauge_init_percent(*(int *)(DAT_001896a4 + 0x88) + 0x30,0xe);
+  weapons_gauge_init_percent(*(int *)(DAT_001896a4 + 0x88) + 0x60,0xf);
+  weapons_gauge_init_percent(*(int *)(DAT_001896a4 + 0x88) + 0x90,0x10);
+  weapons_gauge_init_percent(*(int *)(DAT_001896a4 + 0x88) + 0xc0,0x11);
+  weapons_gauge_init_percent(*(int *)(DAT_001896a4 + 0x88) + 0xf0,0x12);
   frame.next_control = 0x1d;
   screenio_debug_pic(DAT_001896a4 + 0x24,1,&frame.next_control);
   screenio_29f96(DAT_001896a4 + 0x24,9,&frame.next_control);
@@ -755,8 +755,8 @@ unsigned char spcutil_initialize_combat_panels(void)
   screenio_debug_pic(DAT_001896a4 + 0x24,3,&frame.next_control);
   screenio_29b70(DAT_001896a4 + 0x24,4,0xd,&frame.next_control);
   screenio_debug_gauge(DAT_001896a4 + 0x24,6,7,&frame.next_control);
-  weapons_86f39(*(int *)(DAT_001896a4 + 0x88) + 0x120,0x13);
-  weapons_86f39(*(int *)(DAT_001896a4 + 0x88) + 0x150,0x14);
+  weapons_gauge_init_tenths(*(int *)(DAT_001896a4 + 0x88) + 0x120,0x13);
+  weapons_gauge_init_tenths(*(int *)(DAT_001896a4 + 0x88) + 0x150,0x14);
   screenio_2ab93(DAT_001896a4 + 0x24,0x21,0x2a);
   frame.next_control = 0x1d;
   screenio_debug_sensor(DAT_001896a4 + 0x34,1,&frame.next_control);
@@ -816,7 +816,7 @@ void spcutil_84cd6(void)
   }
   DAT_00210dfc = (undefined4)new("..\\space\\spcutil.cpp",0x542) NEW_resmgr_21aa9_10("SPACE.MRG");
   sVar1 = phasanim_42d80(DAT_00210dfc);
-  pvVar2 = _ncalloc((int)sVar1 << 2,0xfb896);
+  pvVar2 = _ncalloc((int)sVar1 << 2,"BITMAPS","..\\space\\spcutil.cpp",0x546);
   *(void **)(DAT_001896a4 + 0xc) = pvVar2;
   if (*(int *)(DAT_001896a4 + 0xc) == 0) {
     mono_print("%s\n","Out of memory!");

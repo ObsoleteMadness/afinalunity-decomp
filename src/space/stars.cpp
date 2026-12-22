@@ -21,8 +21,9 @@ void  message_2de29(...);
 void stars_randomize(void);
 void  sound_cue_play(int cue, unsigned char flag);
 void  space_7865d(void);
-void  stars_858a6(void *saved);
-void  stars_853ab(void *stars);
+struct Star;
+void  weapons_camera_rotate(int *rot);
+void  weapons_draw_starfield(Star *stars);
 void *util_alloc_zeroed_b(int size, const char *file, int line);
 void  util_free(void *p);
 unsigned util_random_below(unsigned n);
@@ -148,8 +149,8 @@ void stars_update(void)
 {
   if (g_stars_disabled == 0) {
     if (g_camera != 0) {
-      stars_858a6(&g_camera_saved);
-      stars_853ab(g_stars);
+      weapons_camera_rotate((int *)&g_camera_saved);
+      weapons_draw_starfield((Star *)g_stars);
       memcpy(&g_camera_saved, g_camera, 0x2c);
     }
   }

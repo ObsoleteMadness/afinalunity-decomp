@@ -43,6 +43,8 @@ extern WorldScreenNode *g_world0_screens;  /**< DOS 0x211550 world 0's screen li
 extern WorldScreen *g_screen_objects;   /**< DOS 0x211544 the current screen's entry of the world list */
 extern int g_startup_actions[];          /**< DOS 0x1683d0 the CTX::action of each startup action */
 extern byte g_main_window[];             /**< DOS 0x18aa44 */
+extern undefined4 DAT_00105340;           /**< DOS 0x105340, framebuffer width */
+extern undefined4 DAT_00105344;           /**< DOS 0x105344, framebuffer height */
 extern int g_screen_width;               /**< DOS 0x105340 */
 extern int g_screen_height;              /**< DOS 0x105344 */
 
@@ -159,8 +161,7 @@ char load_world(int world, char reload)
 /** @brief Builds the screen list of a world: for each screen of w_<world>scrn.bst, the ids of its objects
  *  (w<world><screen>obj.bst) and its startup record (w_<world>strt.bst).  Worlds 1-9 also load their entrance table
  *  (sl<world>.scr) and advice texts (w<world>a000.dat) into the VM state.
- *  @note [asm] DOS 0xa0da4.  A record whose id is -1 is never stepped over, so such a record would hang both loops; the
- *  data files have none. */
+ *  @note [asm] DOS 0xa0da4. Records whose id is -1 are skipped. */
 WorldScreenNode *screen_load_world_tables(int world)
 {
     char filename[256];

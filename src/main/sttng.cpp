@@ -134,7 +134,7 @@ void startup_init(void)
     delete legal_sprite;
     resmgr_21a7a();
   }
-  awaycurs_3d483();
+  awaycurs_load_cursors();
   fvfaudio_1673c();
   sprite_23bcc();
   movie_19998();

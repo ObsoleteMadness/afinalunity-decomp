@@ -3,10 +3,10 @@
 #define NOPROTO_tricord_4084e
 #define NOPROTO_tricord_41b22
 #define NOPROTO_tricord_4021c
-#define NOPROTO_tricord_4042d
-#define NOPROTO_tricord_40504
-#define NOPROTO_tricord_405cc
-#define NOPROTO_tricord_4070f
+#define NOPROTO_tricord_page_up
+#define NOPROTO_tricord_page_down
+#define NOPROTO_tricord_log_prev
+#define NOPROTO_tricord_log_next
 #define NOPROTO_tricord_4086b
 #define NOPROTO_tricord_41ae0
 
@@ -24,10 +24,10 @@ undefined4 tricord_41b22(void);
 int runtime_b0b03(...);
 int runtime_b58b5(...);
 undefined4 tricord_4021c(int param_1,char *param_2);
-undefined4 tricord_4042d(void);
-undefined4 tricord_40504(void);
-undefined4 tricord_405cc(void);
-undefined4 tricord_4070f(void);
+undefined4 tricord_page_up(void);
+undefined4 tricord_page_down(void);
+undefined4 tricord_log_prev(void);
+undefined4 tricord_log_next(void);
 undefined4 tricord_4086b(void);
 void tricord_41ae0(void);
 
@@ -67,7 +67,7 @@ undefined4 tricord_4021c(int param_1,char *param_2)
       local_20 = (char *)converse_run_chorus(DAT_002101b8);
       if (local_20 == (char *)0x0) {
         DAT_002101b4 = 0;
-        g_Doab_210088 = (Doab *)(_ncalloc(8,0xf4893));
+        g_Doab_210088 = (Doab *)(_ncalloc(8,"doab","..\\objects\\tricord.cpp",0x89));
         local_20 = util_27a08("No available conversations.");
         g_Doab_210088->field0_0x0 = (int)local_20;
         *(undefined4 *)&g_Doab_210088->field_0x4 = 0;
@@ -90,99 +90,108 @@ undefined4 tricord_4021c(int param_1,char *param_2)
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x4042d, 215 bytes. */
-undefined4 tricord_4042d(void)
+undefined4 tricord_page_up(void)
 
 {
-  Doab *local_24;
-  int local_20;
-  int local_1c;
-  int iVar1;
-  int iVar2;
-  
-  iVar1 = *(int *)(DAT_00210078 + 0x1c);
-  iVar2 = *(int *)(DAT_00210078 + 0x18);
-  if (DAT_00210080 < 0) {
-    DAT_00210080 = 0;
-  }
-  else {
+  int rows;
+
+  rows = ((*(int *)(DAT_00210078 + 0x1c) >> 0x10) - (*(int *)(DAT_00210078 + 0x18) >> 0x10) + -0x10) / 0x14 + 1;
+  if ((int)DAT_00210080 >= 0) {
+    int *item;
+    int n;
+    int pages;
+
     sounds_play_sample(DAT_0021092c,adminmnu_get_dat_102ac4());
     DAT_00210080--;
-    local_20 = 0;
-    local_1c = DAT_00210080;
-    for (local_24 = g_Doab_210088; (local_1c != 0 && (local_24->field0_0x0 != 0));
-        local_24 = (Doab *)&local_24->field_0x4) {
-      local_20++;
-      if ((((iVar1 >> 0x10) - (iVar2 >> 0x10)) + -0x10) / 0x14 + 1 <= local_20) {
-        local_20 = 0;
-        local_1c--;
+    item = (int *)g_Doab_210088;
+    n = 0;
+    pages = DAT_00210080;
+    while (pages != 0 && *item != 0) {
+      n++;
+      if (n >= rows) {
+        n = 0;
+        pages--;
       }
+      item++;
     }
-    DAT_00210084 = (undefined4)(local_24);
+    DAT_00210084 = (undefined4)item;
     *(byte *)(DAT_00210078 + 0x14) |= 4;
+  }
+  else {
+    DAT_00210080 = 0;
   }
   return 0xffffffff;
 }
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x40504, 200 bytes. */
-undefined4 tricord_40504(void)
+undefined4 tricord_page_down(void)
 
 {
-  int local_14;
-  
+  int rows;
+
+  rows = (((*(int *)(DAT_00210078 + 0x1c) >> 0x10) - (*(int *)(DAT_00210078 + 0x18) >> 0x10)) + -0x10) / 0x14 + 1;
   if (DAT_00210080 == 0) {
-    local_14 = DAT_002101bc;
+    rows = DAT_002101bc;
   }
   else {
-    local_14 = (((*(int *)(DAT_00210078 + 0x1c) >> 0x10) - (*(int *)(DAT_00210078 + 0x18) >> 0x10)) + -0x10) / 0x14 + 1;
+    rows = (((*(int *)(DAT_00210078 + 0x1c) >> 0x10) - (*(int *)(DAT_00210078 + 0x18) >> 0x10)) + -0x10) / 0x14 + 1;
   }
   if (DAT_00210080 != DAT_002101b0) {
     sounds_play_sample(DAT_0021092c,adminmnu_get_dat_102ac4());
-    while (local_14 = local_14 + -1, local_14 != -1) {
+    while (--rows != -1) {
       DAT_00210084 = DAT_00210084 + 4;
     }
-    DAT_00210080 = DAT_00210080 + 1;
+    DAT_00210080++;
     *(byte *)(DAT_00210078 + 0x14) |= 4;
   }
   return 0xffffffff;
 }
 
+/** One entry of the tricorder reading log (8 bytes); `code` packs two numbers as a*10000+b. */
+struct TricordLogEntry {
+  int code;
+  int extra;
+};
+extern TricordLogEntry g_tricord_log[]; /**< DOS 0x21009c: the reading log */
+
 /** @brief (not yet identified)
  *  @note DOS VA 0x405cc, 323 bytes. */
-undefined4 tricord_405cc(void)
+undefined4 tricord_log_prev(void)
 
 {
   
-  if (DAT_002101b8 != 0) {
-    DAT_002101b8 = DAT_002101b8 + -1;
-    sounds_play_sample(DAT_0021092c,adminmnu_get_dat_102ac4());
-    if (DAT_0021007c != 0) {
-      if (g_Doab_210088 != (Doab *)0x0) {
-        univrtns_5f262(g_Doab_210088);
-        g_Doab_210088 = (Doab *)0x0;
-        DAT_0021008c = 0;
-        DAT_002101bc = (((*(int *)(DAT_00210078 + 0x1c) >> 0x10) - (*(int *)(DAT_00210078 + 0x18) >> 0x10)) + -0x10) / 0x14 + 1;
-      }
-      g_Doab_210088 = (Doab *)univrtns_cvt_string((char *)converse_run_chorus(DAT_002101b8),8,((*(short *)(DAT_00210078 + 0x1c) - *(short *)(DAT_00210078 + 0x18)) + -8));
-      regions_40180();
-    }
-    else {
-      tricord_4132a((int)((int)((&DAT_0021009c)[DAT_002101b8 * 2]) / 10000), (int)((int)((&DAT_0021009c)[DAT_002101b8 * 2]) % 10000));
-    }
-    *(byte *)(DAT_00210078 + 0x14) |= 4;
+  if (DAT_002101b8 == 0) {
+    return 0xffffffff;
   }
+  DAT_002101b8--;
+  sounds_play_sample(DAT_0021092c,adminmnu_get_dat_102ac4());
+  if (DAT_0021007c != 0) {
+    if (g_Doab_210088 != (Doab *)0x0) {
+      univrtns_5f262(g_Doab_210088);
+      g_Doab_210088 = (Doab *)0x0;
+      DAT_0021008c = 0;
+      DAT_002101bc = (((*(int *)(DAT_00210078 + 0x1c) >> 0x10) - (*(int *)(DAT_00210078 + 0x18) >> 0x10)) + -0x10) / 0x14 + 1;
+    }
+    g_Doab_210088 = (Doab *)univrtns_cvt_string((char *)converse_run_chorus(DAT_002101b8),8,((*(short *)(DAT_00210078 + 0x1c) - *(short *)(DAT_00210078 + 0x18)) + -8));
+    regions_40180();
+  }
+  else {
+    tricord_4132a(g_tricord_log[DAT_002101b8].code / 10000, g_tricord_log[DAT_002101b8].code % 10000);
+  }
+  *(byte *)(DAT_00210078 + 0x14) |= 4;
   return 0xffffffff;
 }
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x4070f, 319 bytes. */
-undefined4 tricord_4070f(void)
+undefined4 tricord_log_next(void)
 
 {
   
-  if (DAT_002101b8 < DAT_002101b4) {
+  if ((int)DAT_002101b8 < (int)DAT_002101b4) {
     sounds_play_sample(DAT_0021092c,adminmnu_get_dat_102ac4());
-    DAT_002101b8 = DAT_002101b8 + 1;
+    DAT_002101b8++;
     if (DAT_0021007c != 0) {
       if (g_Doab_210088 != (Doab *)0x0) {
         univrtns_5f262(g_Doab_210088);
@@ -194,7 +203,7 @@ undefined4 tricord_4070f(void)
       regions_40180();
     }
     else {
-      tricord_4132a((int)((int)((&DAT_0021009c)[DAT_002101b8 * 2]) / 10000), (int)((int)((&DAT_0021009c)[DAT_002101b8 * 2]) % 10000));
+      tricord_4132a(g_tricord_log[DAT_002101b8].code / 10000, g_tricord_log[DAT_002101b8].code % 10000);
     }
     *(byte *)(DAT_00210078 + 0x14) |= 4;
   }
@@ -347,7 +356,7 @@ void tricord_40d2c(undefined4 param_1)
   local_94 = util_alloc_zeroed(0x4c,"..\\objects\\tricord.cpp",0x18a);
   local_90 = local_94;
   if (local_94 != (void *)0x0) {
-    local_38 = newwins_1c959(local_90,param_1,0x30,0x76,0x4a,0x9c,resmgr_entry_ptr(DAT_0021004c,3),resmgr_entry_ptr(DAT_0021004c,4),resmgr_entry_ptr(DAT_0021004c,2),tricord_4042d);
+    local_38 = newwins_1c959(local_90,param_1,0x30,0x76,0x4a,0x9c,resmgr_entry_ptr(DAT_0021004c,3),resmgr_entry_ptr(DAT_0021004c,4),resmgr_entry_ptr(DAT_0021004c,2),tricord_page_up);
   }
   else {
     local_38 = (int *)0x0;
@@ -356,7 +365,7 @@ void tricord_40d2c(undefined4 param_1)
   local_8c = util_alloc_zeroed(0x4c,"..\\objects\\tricord.cpp",400);
   local_70 = local_8c;
   if (local_8c != (void *)0x0) {
-    local_34 = newwins_1c959(local_8c,param_1,0x30,0xc0,0x4a,0xe6,resmgr_entry_ptr(DAT_0021004c,6),resmgr_entry_ptr(DAT_0021004c,7),resmgr_entry_ptr(DAT_0021004c,5),tricord_40504);
+    local_34 = newwins_1c959(local_8c,param_1,0x30,0xc0,0x4a,0xe6,resmgr_entry_ptr(DAT_0021004c,6),resmgr_entry_ptr(DAT_0021004c,7),resmgr_entry_ptr(DAT_0021004c,5),tricord_page_down);
   }
   else {
     local_34 = (int *)0x0;
@@ -365,7 +374,7 @@ void tricord_40d2c(undefined4 param_1)
   local_88 = util_alloc_zeroed(0x4c,"..\\objects\\tricord.cpp",0x196);
   local_84 = local_88;
   if (local_88 != (void *)0x0) {
-    local_30 = newwins_1c959(local_84,param_1,0xb3,0x145,0xd8,0x160,resmgr_entry_ptr(DAT_0021004c,9),resmgr_entry_ptr(DAT_0021004c,10),resmgr_entry_ptr(DAT_0021004c,8),tricord_405cc);
+    local_30 = newwins_1c959(local_84,param_1,0xb3,0x145,0xd8,0x160,resmgr_entry_ptr(DAT_0021004c,9),resmgr_entry_ptr(DAT_0021004c,10),resmgr_entry_ptr(DAT_0021004c,8),tricord_log_prev);
   }
   else {
     local_30 = (int *)0x0;
@@ -374,7 +383,7 @@ void tricord_40d2c(undefined4 param_1)
   local_80 = util_alloc_zeroed(0x4c,"..\\objects\\tricord.cpp",0x19c);
   local_7c = local_80;
   if (local_80 != (void *)0x0) {
-    local_2c = newwins_1c959(local_7c,param_1,0x103,0x145,0x128,0x160,resmgr_entry_ptr(DAT_0021004c,0xc),resmgr_entry_ptr(DAT_0021004c,0xd),resmgr_entry_ptr(DAT_0021004c,0xb),tricord_4070f);
+    local_2c = newwins_1c959(local_7c,param_1,0x103,0x145,0x128,0x160,resmgr_entry_ptr(DAT_0021004c,0xc),resmgr_entry_ptr(DAT_0021004c,0xd),resmgr_entry_ptr(DAT_0021004c,0xb),tricord_log_next);
   }
   else {
     local_2c = (int *)0x0;
@@ -401,11 +410,11 @@ void tricord_40d2c(undefined4 param_1)
   local_ac[0] = 3;
   local_a0 = 0;
   local_9c = (code *)(tricord_4021c);
-  newwins_1c63a(local_24,local_ac);
+  newwins_add_item(local_24,local_ac);
   local_ac[0] = 8;
   local_a0 = 0;
   local_9c = (code *)(tricord_4021c);
-  newwins_1c63a(local_98,local_ac);
+  newwins_add_item(local_98,local_ac);
   local_64 = util_alloc_zeroed(0x38,"..\\objects\\tricord.cpp",0x1ad);
   local_60 = local_64;
   if (local_64 != (void *)0x0) {
@@ -461,7 +470,7 @@ void tricord_40d2c(undefined4 param_1)
   local_ac[0] = 8;
   local_a0 = 0;
   local_9c = (code *)(tricord_4086b);
-  newwins_1c63a(DAT_00210078,local_ac);
+  newwins_add_item(DAT_00210078,local_ac);
   return;
 }
 
@@ -605,9 +614,9 @@ void tricord_4158d(int param_1,int param_2)
     tricord_4132a(param_1,0xffffffff);
   }
   if (-1 < param_2) {
-    awaycurs_3d791(1);
+    awaycurs_cursor_stack(1);
     newwins_run_window_events(DAT_00210050,1);
-    awaycurs_3d791(0);
+    awaycurs_cursor_stack(0);
   }
   for (local_3c = 0; local_3c < 5; local_3c++) {
     if ((&DAT_00210054)[local_3c] != 0) {

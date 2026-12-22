@@ -10,7 +10,7 @@
 #define NOPROTO_camera_8f692
 #define NOPROTO_camera_8f7cc
 #define NOPROTO_camera_8f924
-#define NOPROTO_camera_8fa44
+#define NOPROTO_camera_ship_in_range
 #define NOPROTO_camera_8faf8
 #define NOPROTO_camera_8fc4d
 #define NOPROTO_camera_8fe04
@@ -55,7 +55,7 @@ void camera_91c78(void);
 
 int runtime_b77d0(...);
 int runtime_b8190(...);
-int runtime_b81ec(...);
+float runtime_b81ec(float *position, float *target);
 int runtime_b8228(...);
 int runtime_b82c0(...);
 int runtime_b84b8(...);
@@ -66,7 +66,7 @@ void camera_out_memory(void);
 void camera_8f692(void);
 void camera_8f7cc(void);
 uint camera_8f924(void);
-uint camera_8fa44(void);
+uint camera_ship_in_range(void);
 void camera_8faf8(void);
 void camera_8fc4d(void);
 uint camera_8fe04(void);
@@ -115,7 +115,7 @@ void camera_8ef28(int param_1)
   if (iVar2 < 0x4b) {
     local_14 = true;
   }
-  iVar2 = gl_6facf(iVar1);
+  iVar2 = ship_units15_16_percent(iVar1);
   if (iVar2 < 0x32) {
     local_14 = true;
   }
@@ -147,10 +147,10 @@ void camera_8ef28(int param_1)
     DAT_00210350 = 1;
     DAT_00210354 = 0x2da;
     if ((DAT_00210df4 & 4) != 0) {
-      space_826ff();
+      space_panels_show();
     }
     if ((DAT_00210df4 & 1) != 0) {
-      mech_6d1b4();
+      mech_panels_show();
     }
     g_space_mode = 0x104;
     DAT_00210df8 = 1;
@@ -175,13 +175,13 @@ void camera_out_memory(void)
   if (DAT_00211340 != 0) {
     camera_8f36d();
   }
-  DAT_00211340 = (undefined4)(_ncalloc(0x4b0,0xfc5a4));
+  DAT_00211340 = (undefined4)(_ncalloc(0x4b0,"Cameras","..\\space\\camera.cpp",0x134));
   if (DAT_00211340 == 0) {
     mono_print("%s\n","Out of memory.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\camera.cpp",0x135);
     sttng_fatal_error(0,"Out of memory.",config_error_exit_code());
   }
-  g_Camera_211344 = (Camera *)(_ncalloc(0x2c,0xfc61a));
+  g_Camera_211344 = (Camera *)(_ncalloc(0x2c,"Camera","..\\space\\camera.cpp",0x137));
   if (g_Camera_211344 == (Camera *)0x0) {
     mono_print("%s\n","Out of memory");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\camera.cpp",0x138);
@@ -375,7 +375,7 @@ void camera_8f7cc(void)
   else if (*piVar1 != 0) {
     (*(code *)*piVar1)();
     if (*(signed char *)(DAT_001896a4 + 0x75) != (signed char)'\0') {
-      if (camera_8fa44() != 0) {
+      if (camera_ship_in_range() != 0) {
         piVar1[4] = 0;
         piVar1[3] = 0;
         camera_8f3d6(*(undefined4 *)&g_Combat_211380->field_0xc,0);
@@ -463,28 +463,26 @@ uint camera_8f924(void)
   return local_1c;
 }
 
-uint camera_8fa44(void)
-
+/** @brief Return the first combat ship whose position lies within its own range
+ *  (radius = field 0x2c / DAT_000fc6c4) of the camera focus, or 0 when none is.
+ *  @note DOS VA 0x8fa44 [asm]. */
+uint camera_ship_in_range(void)
 {
-  int local_2c;
-  int local_28;
-  uint local_24;
-  uint local_20;
-  int local_1c;
-  undefined1 *local_18;
-  int local_14;
-  
-  local_18 = &g_Camera_211344->field_0x1c;
-  local_20 = *(uint *)g_Combat_211380;
-  local_24 = 0;
-  while( true ) {
-    if (local_20 <= local_24) {
-      return 0;
-    }
-    if (runtime_b81ec((float *)(*(int *)(&g_Combat_211380->field_0x10 + local_24 * 4) + 300), (float *)local_18) < (*(float *)(*(int *)(&g_Combat_211380->field_0x10 + local_24 * 4) + 0x2c)) / (float)(*(double *)&DAT_000fc6c4)) break;
-    local_24 = local_24 + 1;
+  uint i;
+  uint count;
+  int ship_pos;
+  float *focus;
+  float radius;
+
+  focus = (float *)&g_Camera_211344->field_0x1c;
+  count = *(uint *)g_Combat_211380;
+  for (i = 0; i < count; i++) {
+    ship_pos = *(int *)(&g_Combat_211380->field_0x10 + i * 4) + 300;
+    radius = *(float *)(*(int *)(&g_Combat_211380->field_0x10 + i * 4) + 0x2c) / *(double *)&DAT_000fc6c4;
+    if (runtime_b81ec((float *)ship_pos, focus) < radius)
+      return *(uint *)(&g_Combat_211380->field_0x10 + i * 4);
   }
-  return *(uint *)(&g_Combat_211380->field_0x10 + local_24 * 4);
+  return 0;
 }
 
 /** @brief (not yet identified)
@@ -497,7 +495,7 @@ void camera_8faf8(void)
   float local_18;
   uint local_14;
   
-  local_14 = camera_8fa44();
+  local_14 = camera_ship_in_range();
   if (local_14 != 0) {
     local_20 = *(float *)&g_Camera_211344->field_0x1c;
     local_1c = *(float *)&g_Camera_211344->field_0x20;
@@ -1362,121 +1360,114 @@ void camera_91770(int param_1,int param_2,uint param_3)
   return;
 }
 
-/** @brief (not yet identified)
- *  @note Mac TrekGame.ppc: 0x14c79c.
- *  @note DOS VA 0x91889, 542 bytes. */
-void camera_91889(undefined4 param_1,int param_2)
+/** Fill the scanner's system gauges for a ship: for each panel group (a -1 ended list of engineering unit
+ *  indices) camera_unit_group_gauge writes the group's lowest level fraction and highest damage fraction
+ *  into gauges (pairs of floats at +0x10 .. +0x50).  Used for the scanned ship (scanner, param 0).
+ *  @note DOS VA 0x91889 [asm]. */
+void camera_target_system_gauges(undefined4 param_1,int param_2)
 
 {
-  undefined4 local_30;
-  undefined4 local_2c;
-  undefined4 local_28;
-  undefined4 local_24;
-  undefined4 local_20;
+  int ids[8];
   
-  local_30 = 0x1d;
-  local_2c = 0x1e;
-  local_28 = 0x1f;
-  local_24 = 0xffffffff;
-  camera_91cf7(param_1,&local_30,param_2 + 0x28);
-  local_30 = 0x1b;
-  local_2c = 0x1c;
-  local_28 = 0xffffffff;
-  camera_91cf7(param_1,&local_30,param_2 + 0x48);
-  local_30 = 0xd;
-  local_2c = 0xf;
-  local_28 = 0x11;
-  local_24 = 0xffffffff;
-  camera_91cf7(param_1,&local_30,param_2 + 0x50);
-  local_30 = 0xe;
-  local_2c = 0x10;
-  local_28 = 0x12;
-  local_24 = 0xffffffff;
-  camera_91cf7(param_1,&local_30,param_2 + 0x38);
-  local_30 = 0x20;
-  local_2c = 0x21;
-  local_28 = 0x22;
-  local_24 = 0xffffffff;
-  camera_91cf7(param_1,&local_30,param_2 + 0x20);
-  local_30 = 0x13;
-  local_2c = 0xffffffff;
-  camera_91cf7(param_1,&local_30,param_2 + 0x40);
-  local_30 = 0x14;
-  local_2c = 0xffffffff;
-  camera_91cf7(param_1,&local_30,param_2 + 0x30);
-  local_30 = 0;
-  local_2c = 1;
-  local_28 = 5;
-  local_24 = 0xffffffff;
-  camera_91cf7(param_1,&local_30,param_2 + 0x18);
-  local_30 = 6;
-  local_2c = 7;
-  local_28 = 3;
-  local_24 = 0xffffffff;
-  camera_91cf7(param_1,&local_30,param_2 + 0x10);
-  local_30 = 6;
-  local_2c = 0;
-  local_24 = 4;
-  local_20 = 0xffffffff;
-  camera_91cf7(param_1,&local_30,param_2 + 8);
-  local_30 = 7;
-  local_2c = 1;
-  local_28 = 2;
-  local_20 = 0xffffffff;
-  camera_91cf7(param_1,&local_30,param_2);
+  ids[0] = 0x1d;
+  ids[1] = 0x1e;
+  ids[2] = 0x1f;
+  ids[3] = -1;
+  camera_unit_group_gauge(param_1,ids,param_2 + 0x28);
+  ids[0] = 0x1b;
+  ids[1] = 0x1c;
+  ids[2] = -1;
+  camera_unit_group_gauge(param_1,ids,param_2 + 0x48);
+  ids[0] = 0xd;
+  ids[1] = 0xf;
+  ids[2] = 0x11;
+  ids[3] = -1;
+  camera_unit_group_gauge(param_1,ids,param_2 + 0x50);
+  ids[0] = 0xe;
+  ids[1] = 0x10;
+  ids[2] = 0x12;
+  ids[3] = -1;
+  camera_unit_group_gauge(param_1,ids,param_2 + 0x38);
+  ids[0] = 0x20;
+  ids[1] = 0x21;
+  ids[2] = 0x22;
+  ids[3] = -1;
+  camera_unit_group_gauge(param_1,ids,param_2 + 0x20);
+  ids[0] = 0x13;
+  ids[1] = -1;
+  camera_unit_group_gauge(param_1,ids,param_2 + 0x40);
+  ids[0] = 0x14;
+  ids[1] = -1;
+  camera_unit_group_gauge(param_1,ids,param_2 + 0x30);
+  ids[0] = 0;
+  ids[1] = 1;
+  ids[2] = 5;
+  ids[3] = -1;
+  camera_unit_group_gauge(param_1,ids,param_2 + 0x18);
+  ids[0] = 6;
+  ids[1] = 7;
+  ids[2] = 3;
+  ids[3] = -1;
+  camera_unit_group_gauge(param_1,ids,param_2 + 0x10);
+  ids[0] = 6;
+  ids[1] = 0;
+  ids[3] = 4;
+  ids[4] = -1;
+  camera_unit_group_gauge(param_1,ids,param_2 + 8);
+  ids[0] = 7;
+  ids[1] = 1;
+  ids[2] = 2;
+  ids[4] = -1;
+  camera_unit_group_gauge(param_1,ids,param_2);
   return;
 }
 
-/** @brief (not yet identified)
- *  @note Mac TrekGame.ppc: 0x14c9b8.
- *  @note DOS VA 0x91aa7, 465 bytes. */
-void camera_91aa7(undefined4 param_1,int param_2)
+/** As camera_target_system_gauges, with the shorter group lists of the other scanner display (param 1).
+ *  @note DOS VA 0x91aa7 [asm]. */
+void camera_own_system_gauges(undefined4 param_1,int param_2)
 
 {
-  undefined4 local_18;
-  undefined4 local_1c;
-  undefined4 local_20;
-  undefined4 local_24;
+  int ids[5];
   
-  local_24 = 0x10;
-  local_20 = 0x12;
-  local_1c = 0xffffffff;
-  camera_91cf7(param_1,&local_24,param_2 + 0x28);
-  local_24 = 0xf;
-  local_20 = 0x13;
-  local_1c = 0xffffffff;
-  camera_91cf7(param_1,&local_24,param_2 + 0x48);
-  local_24 = 8;
-  local_20 = 0xffffffff;
-  camera_91cf7(param_1,&local_24,param_2 + 0x50);
-  local_24 = 9;
-  local_20 = 0xffffffff;
-  camera_91cf7(param_1,&local_24,param_2 + 0x38);
-  local_24 = 0x11;
-  local_20 = 0x12;
-  local_1c = 0x13;
-  local_18 = 0xffffffff;
-  camera_91cf7(param_1,&local_24,param_2 + 0x20);
-  local_24 = 10;
-  local_20 = 0xffffffff;
-  camera_91cf7(param_1,&local_24,param_2 + 0x40);
-  local_24 = 0xb;
-  local_20 = 0xffffffff;
-  camera_91cf7(param_1,&local_24,param_2 + 0x30);
-  local_24 = 0;
-  local_20 = 0xffffffff;
-  camera_91cf7(param_1,&local_24,param_2 + 0x18);
-  local_24 = 5;
-  local_20 = 0xffffffff;
-  camera_91cf7(param_1,&local_24,param_2 + 0x10);
-  local_24 = 4;
-  local_20 = 3;
-  local_1c = 0xffffffff;
-  camera_91cf7(param_1,&local_24,param_2 + 8);
-  local_24 = 1;
-  local_20 = 2;
-  local_1c = 0xffffffff;
-  camera_91cf7(param_1,&local_24,param_2);
+  ids[0] = 0x10;
+  ids[1] = 0x12;
+  ids[2] = -1;
+  camera_unit_group_gauge(param_1,ids,param_2 + 0x28);
+  ids[0] = 0xf;
+  ids[1] = 0x13;
+  ids[2] = -1;
+  camera_unit_group_gauge(param_1,ids,param_2 + 0x48);
+  ids[0] = 8;
+  ids[1] = -1;
+  camera_unit_group_gauge(param_1,ids,param_2 + 0x50);
+  ids[0] = 9;
+  ids[1] = -1;
+  camera_unit_group_gauge(param_1,ids,param_2 + 0x38);
+  ids[0] = 0x11;
+  ids[1] = 0x12;
+  ids[2] = 0x13;
+  ids[3] = -1;
+  camera_unit_group_gauge(param_1,ids,param_2 + 0x20);
+  ids[0] = 10;
+  ids[1] = -1;
+  camera_unit_group_gauge(param_1,ids,param_2 + 0x40);
+  ids[0] = 0xb;
+  ids[1] = -1;
+  camera_unit_group_gauge(param_1,ids,param_2 + 0x30);
+  ids[0] = 0;
+  ids[1] = -1;
+  camera_unit_group_gauge(param_1,ids,param_2 + 0x18);
+  ids[0] = 5;
+  ids[1] = -1;
+  camera_unit_group_gauge(param_1,ids,param_2 + 0x10);
+  ids[0] = 4;
+  ids[1] = 3;
+  ids[2] = -1;
+  camera_unit_group_gauge(param_1,ids,param_2 + 8);
+  ids[0] = 1;
+  ids[1] = 2;
+  ids[2] = -1;
+  camera_unit_group_gauge(param_1,ids,param_2);
   return;
 }
 
@@ -1500,10 +1491,10 @@ void camera_91c78(void)
   return;
 }
 
-/** @brief (not yet identified)
- *  @note Mac TrekGame.ppc: 0x14cbf0.
- *  @note DOS VA 0x91cf7, 452 bytes. */
-void camera_91cf7(int param_1,int param_2,float *param_3)
+/** For a -1 ended list of engineering unit indices (0x9c-byte records at units): the lowest level/max and the
+ *  highest damage/damage-max, clamped to 0..1, written to out[0] and out[1].
+ *  @note DOS VA 0x91cf7. */
+void camera_unit_group_gauge(int param_1,int param_2,float *param_3)
 
 {
   float local_24;

@@ -6,6 +6,7 @@
 #include "platform.h"
 #include "types.h"
 #include "dos_audio.h"
+#include "fvd_codec.h"
 #include "fvf_video.h"
 
 #if defined(PLATFORM_DOS)
@@ -21,7 +22,6 @@ void fvfaudio_171e4(void);
 extern "C" void fvf_queue_pcm(uint samples, char *pcm);
 #pragma aux fvf_queue_pcm "fvf_queue_pcm" parm caller [] modify exact [eax ecx edx];
 int awayteam_36320(...);
-int runtime_b4cf0(...);
 
 extern dword g_fvf_state, g_game_clock;
 extern dword DAT_00102ac4, DAT_00102cec, DAT_00189554;
@@ -29,7 +29,9 @@ extern dword DAT_00189740, DAT_00189744, DAT_00189748, DAT_0018974c;
 extern word DAT_00189754, DAT_00189794;
 extern dword DAT_00189758, DAT_00189788, DAT_00189790;
 extern word DAT_00189798, DAT_001897a0;
-extern byte DAT_00189750, DAT_0018975c, DAT_00189764, DAT_00189796, DAT_0018979c, DAT_0018979e;
+extern byte DAT_00189750, DAT_0018979c;
+extern word DAT_0018975c, DAT_00189796, DAT_0018979e;
+extern dword DAT_00189764;
 extern dword DAT_001897a8, DAT_001897ac, DAT_001897b0, DAT_001897b4, DAT_001897b8, DAT_001897bc;
 extern dword DAT_001897c0, DAT_001897c4, DAT_001897c8, DAT_001897cc;
 extern dword DAT_001897d0, DAT_001897d4;
@@ -282,7 +284,7 @@ uint fvfaudio_17918(undefined4 skipBlit)
         DAT_00189758 = 0;
         fvfaudio_17698();
         if (DAT_00189758) {
-            result = runtime_b4cf0(&DAT_00189758, &DAT_00189750);
+            result = FvdProcessVideoFrame((FvfChunk *)&DAT_00189758, (long *)&DAT_00189750);
             if (DAT_00189748 && !(word)skipBlit)
                 result = awayteam_36320();
             if (DAT_00189798) {
@@ -345,9 +347,6 @@ int runtime_b30c0(...);
 int runtime_b3248(...);
 int runtime_b37ac(...);
 int runtime_b3e6d(...);
-int runtime_b41f0(...);
-int runtime_b4c60(...);
-int runtime_b4cf0(...);
 int runtime_b5167(...);
 void fvfaudio_17090(void);
 void fvfaudio_17180(void);
@@ -363,7 +362,7 @@ int * fvfaudio_168c4(int *param_1,int param_2,int param_3)
   
   param_1[0x6e] = 0;
   while (param_1[0x6e] < param_3) {
-    pvVar1 = _ncalloc(64000,0xf0eb8);
+    pvVar1 = _ncalloc(64000,"bcs","..\\lib\\fvfaudio.cpp",0xb6);
     *(void **)((int)param_1 + param_1[0x6e] * 0x16 + 8) = pvVar1;
     if (pvVar1 == (void *)0x0) break;
     awayteam_359be(*(Menu **)((int)param_1 + param_1[0x6e] * 0x16 + 8),64000);
@@ -490,7 +489,6 @@ void fvfaudio_16cd8(Menu *self)
 undefined4 fvfaudio_16e58(short *param_1)
 
 {
-  ushort uVar1;
   undefined *puVar2;
   
   puVar2 = (undefined *)0x0;
@@ -500,33 +498,34 @@ undefined4 fvfaudio_16e58(short *param_1)
       return 1;
       }
   }
-  uVar1 = param_1[9];
-  if (uVar1 < 0xf) {
-    if (uVar1 == 8) {
-      DAT_00189774 = 0;
-      DAT_001897a0 = 1;
-    }
-  }
-  else if (uVar1 < 0x10) {
+  /* bits-per-pixel -> pixel format code (switch on a 16-bit value) */
+  switch ((ushort)param_1[9]) {
+  case 8:
+    DAT_00189774 = 0;
+    DAT_001897a0 = 1;
+    break;
+  case 0xf:
     DAT_00189774 = 1;
     DAT_001897a0 = 0;
-  }
-  else if (uVar1 <= 0x10) {
+    break;
+  case 0x10:
     DAT_00189774 = 3;
     DAT_001897a0 = 0;
-  }
-  else if (uVar1 == 0x18) {
+    break;
+  case 0x18:
     DAT_00189774 = 6;
     DAT_001897a0 = 0;
+    break;
   }
-  DAT_00189770 = param_1[3];
+  *(ushort *)&DAT_00189770 = param_1[3];
   DAT_00189772 = param_1[4];
+  DAT_00189780 = 0;
   DAT_00189780 = (undefined4)(*(undefined **)(param_1 + 10));
-  if (*(undefined **)(param_1 + 10) == (undefined *)0x0) {
+  if (DAT_00189780 == 0) {
     DAT_00189780 = (undefined4)(puVar2);
   }
   *(undefined **)(param_1 + 10) = (undefined *)(DAT_00189780);
-  DAT_0018977e = param_1[8];
+  *(ushort *)&DAT_0018977e = param_1[8];
   if (DAT_00189774 == 6) {
     DAT_00189774 = 5;
   }
@@ -564,8 +563,8 @@ void fvfaudio_17090(void)
 {
   undefined4 uVar1;
   
-  DAT_00102d04 = 2;
-  DAT_00102d1c = 0;
+  *(dword *)&DAT_00102d04 = 2;
+  *(dword *)&DAT_00102d1c = 0;
   DAT_0018974c = 0x5be;
   if (8 < DAT_0018eec8) {
     DAT_0018974c = 0xb7c;
@@ -630,7 +629,7 @@ void fvfaudio_171e4(void)
     awayteam_dpmi_int31(&DAT_00102cf0,0x78);
     awayteam_dpmi_int31(&DAT_0018973c,0x9c);
     awayteam_35979(0x17468,0x534);
-    runtime_b4c60();
+    FvdClose();
     if (DAT_00189554 != 0) {
       fvfaudio_17180();
     }
@@ -651,7 +650,7 @@ int * fvfaudio_178b8(int param_1)
 {
   int *piVar1;
   
-  piVar1 = (int *)(_ncalloc(param_1 + 4,0xf0f2b));
+  piVar1 = (int *)_ncalloc(param_1 + 4,"fvf","..\\lib\\fvfaudio.cpp",0x360);
   *piVar1 = param_1;
   awayteam_359be((Menu *)(piVar1 + 1),param_1);
   return (int *)(Menu *)(piVar1 + 1);
@@ -735,11 +734,11 @@ undefined4 fvf_open(char *filename, FvfVideoParams *params)
   DAT_0018976e = params->option_flags;
   movie = g_fvf_state;
   DAT_00189769 = movie->field_0x230;
-  DAT_00189760 = params->x;
-  DAT_00189762 = params->y;
-  DAT_0018976a = *(undefined2 *)&movie->field_0x232;
+  *(word *)&DAT_00189760 = params->x;
+  *(word *)&DAT_00189762 = params->y;
+  *(word *)&DAT_0018976a = *(word *)&movie->field_0x232;
   *(word *)&DAT_0018975c = 0;
-  DAT_0018976c = *(undefined2 *)&movie->field_0x234;
+  *(word *)&DAT_0018976c = *(word *)&movie->field_0x234;
   DAT_00189778 = movie->field464_0x249;
   DAT_00189777 = movie->field_0x248;
   DAT_00189769 = 0;
@@ -769,26 +768,26 @@ undefined4 fvf_open(char *filename, FvfVideoParams *params)
     switch (DAT_00189772) {
     case 200:
       if (params->x > 159 || params->y > 99) {
-        DAT_00189760 = 80;
-        DAT_00189762 = 50;
+        *(word *)&DAT_00189760 = 80;
+        *(word *)&DAT_00189762 = 50;
       }
       break;
     case 400:
       if (params->x > 479 || params->y > 299) {
-        DAT_00189760 = 240;
-        DAT_00189762 = 150;
+        *(word *)&DAT_00189760 = 240;
+        *(word *)&DAT_00189762 = 150;
       }
       break;
     case 480:
       if (params->x > 479 || params->y > 379) {
-        DAT_00189760 = 240;
-        DAT_00189762 = 180;
+        *(word *)&DAT_00189760 = 240;
+        *(word *)&DAT_00189762 = 180;
       }
       break;
     case 600:
       if (params->x > 639 || params->y > 499) {
-        DAT_00189760 = 320;
-        DAT_00189762 = 250;
+        *(word *)&DAT_00189760 = 320;
+        *(word *)&DAT_00189762 = 250;
       }
       break;
     }
@@ -796,30 +795,30 @@ undefined4 fvf_open(char *filename, FvfVideoParams *params)
   else {
     switch (DAT_00189772) {
     case 200:
-      DAT_00189760 = 0;
-      DAT_00189762 = 0;
+      *(word *)&DAT_00189760 = 0;
+      *(word *)&DAT_00189762 = 0;
       break;
     case 400:
       if (params->x > 319 || params->y > 199) {
-        DAT_00189760 = 160;
-        DAT_00189762 = 100;
+        *(word *)&DAT_00189760 = 160;
+        *(word *)&DAT_00189762 = 100;
       }
       break;
     case 480:
       if (params->x > 319 || params->y > 279) {
-        DAT_00189760 = 160;
-        DAT_00189762 = 140;
+        *(word *)&DAT_00189760 = 160;
+        *(word *)&DAT_00189762 = 140;
       }
       break;
     case 600:
       if (params->x > 479 || params->y > 399) {
-        DAT_00189760 = 240;
-        DAT_00189762 = 200;
+        *(word *)&DAT_00189760 = 240;
+        *(word *)&DAT_00189762 = 200;
       }
       break;
     }
   }
-  result = runtime_b41f0(&DAT_00189768);
+  result = FvdInit((FvfSettings *)&DAT_00189768);
   if ((short)result == 0) {
     if (((DAT_00189554 != 0) && (*(short *)&g_fvf_state->field_0x25a != 0)) && (DAT_00189754 == 0)) {
       fvfaudio_17090();

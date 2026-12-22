@@ -17,17 +17,37 @@ The function names are in `tools/re/labels.txt`, and the globals are in `tools/s
 
 **Boot-tested [obs].** With `fvfcodec.asm` linked from trek/, the original boot sequence plays `teaser.fvf` correctly and goes on to `title.fvf`. The test is `dos_bisect.py --check --orig "file:*.cpp"` plus a screenshot. `fvf.c` and `fvflock.c` have not been boot-tested yet.
 
+## Provenance [inf]
+
+The block decoder is the **Iterated Systems Fractal Codec**, licensed to Spectrum HoloByte. The same bitstream is the Video-for-Windows codec with FourCCs `FVC1`/`FVF1` and Total Multimedia's DOS TMM-Frac format ([MultimediaWiki: Iterated Systems Fractal Codec](https://wiki.multimedia.cx/index.php/Iterated_Systems_Fractal_Codec), [FVF](https://wiki.multimedia.cx/index.php/FVF), [TMM-Frac](https://wiki.multimedia.cx/index.php/TMM-Frac)). The wiki's description agrees with the handlers above:
+- 8×8 blocks split into 4×4 in zig-zag order.
+- Ops 0–3: a 4×4 block taken from a twice-as-large source block (odd lines and columns dropped), scaled by 3/4, plus a 7-bit brightness minus 64.
+- The 8 orientations come from mirror (bit 0), flip (bit 1) and transpose (bit 2).
+- Op 4 is a skip run, 5 motion, 6 raw, and 7 is extended: 8×8 transforms, a long skip (12), and a small raw block (15).
+- Frame flags: 1 fractal frame (iterated 16 times), 2 palette follows, 4 swap reference/output buffers, 8 skip.
+
+The binary carries no Iterated banner, and no public copy of the DOS decoder library or an open-source decoder was found (searched 2026-12-21). `fvfcodec.asm` stays the reference.
+
+### Evidence from the 1994 preview disc (`vendor/tngdemo`) [asm]/[data]
+
+`stprevu.res` is a Spectrum HoloByte installer archive. Each entry has a 30-byte name, DOS date and time, attribute, type, compressed and plain sizes, then a PKWARE DCL implode stream. `build/re/tngdemo/unres.py` unpacks it. The archive holds `STPREVU.EXE` ("Preview 0.93", 1994-11-18, Watcom/DOS4GW), `SETUP.EXE`, `HMIDET.DRV` and WAVs.
+- **Library name:** the player's error table names the codec library **Fractal Video** (`Fractal Video Error - Memory Allocation / Invalid Frame Format / Invalid Image Size / Invalid Video Mode / Video Driver Error`). The retail game drops these strings. FVF is presumably "Fractal Video Format".
+- **Same library:** the preview links the same Fractal Video C layer. `FvdInit`, `fvf_set_grey_palette`, `fvf_build_block_offsets`, `FvdClose` and `fvf_free` are identical in instruction stream, the offset fills 0.98 and `FvdProcessVideoFrame` 0.93 (an earlier version). Its block decoder assembly matches `fvfcodec.asm` apart from absolute addresses.
+- **Error codes:** the player's codes extend Jim Kent's FLIC player library (`Unspecified error`, `Not enough memory`, `Not a flic file`, `Bad frame in flic`, open, read, `Couldn't open display`, `Couldn't open keyboard`, `User canceled action`, then `Success`/`Unknown error`). A string lookup at 0x1286a in the preview returns entry −code−1 for codes −1..−10. Spectrum HoloByte's Fractal Video errors follow as −10..−14. The preview's player handled BMP, WAV, FLI, FVF, FLR, BMO and DWV files; the retail game keeps no FLIC code.
+- **Sound:** the preview ships `hmidrv.386` dated 1994-11-02 with the same size (243,540 bytes) as retail's, so the game kept a late-1994 SOS driver release. That fits the nearest library being HMI's October 1994 build.
+- **Not present:** UVBELib and PM/Lite are absent from the preview; it uses older chipset video code (e.g. "Video 7").
+
 ## Call flow
 
-1. The player fills `g_fvf_settings` (0x189768, 0x1c bytes) and calls `fvf_open` (0xb41f0) [dec]. It does this through `fvfaudio_16e58`, which also picks the SVGA bank-switch routine. That routine is the one the settings name, or the result of `svga_select_bank_switch(chipset)` if the settings leave it empty.
-2. For each video chunk the player calls `fvf_decode_frame(chunk, &page)` (0xb4cf0) [dec].
-3. At the end it calls `fvf_close` (0xb4c60) [asm].
+1. The player fills `g_fvf_settings` (0x189768, 0x1c bytes) and calls `FvdInit` (0xb41f0) [dec]. It does this through `fvfaudio_16e58`, which also picks the SVGA bank-switch routine. That routine is the one the settings name, or the result of `svga_select_bank_switch(chipset)` if the settings leave it empty.
+2. For each video chunk the player calls `FvdProcessVideoFrame(chunk, &page)` (0xb4cf0) [dec].
+3. At the end it calls `FvdClose` (0xb4c60) [asm].
 
 ### Settings (`FvfSettings`, byte-packed)
 
 | Offset | Field | Meaning |
 |---|---|---|
-| +0x00 | colour | Nonzero: the movie has colour planes. `fvf_open` returns −6 if this is 0 and greyscale output was not asked for. |
+| +0x00 | colour | Nonzero: the movie has colour planes. `FvdInit` returns −6 if this is 0 and greyscale output was not asked for. |
 | +0x06 | mode | Bit 0: half-size output. Bit 1: greyscale (luma only). |
 | +0x0c | format | Screen pixel format: 0 = 8-bit CLUT, 1/2 = 15-bit, 3/4 = 16-bit, 5/6 = 24-bit. The pairs differ only in the order of the two colour planes [asm e4726 vs e484e]. |
 | +0x0e | pal_first | First DAC index the codec may use. |
@@ -35,7 +55,7 @@ The function names are in `tools/re/labels.txt`, and the globals are in `tools/s
 | +0x10 | pal_fixed | Fixed colours at pal_first; their RGB is at +0x11. |
 | +0x11 | palette | Pointer to the fixed colours (unaligned). |
 | +0x15 | page | Which DAC range gets the first movie palette. |
-| +0x18 | bank | The bank-switch routine. `fvf_setup_output` copies it to 0x16d27c. |
+| +0x18 | bank | The bank-switch routine. `fvd_asm_init` copies it to 0x16d27c. |
 
 ### Codec state (`FvfCodec`, 0x88 bytes, `g_fvf` at 0x2117f8)
 
@@ -48,19 +68,19 @@ The state holds the following [dec b41f0, b4cf0, asm e8560]:
 
 Every buffer comes from the game's locked allocator (`fvf_locked_alloc`, 0x178b8), is filled with 0xab, and is locked again as a DPMI region. The inverse table is the one buffer not filled with 0xab. The codec's own code and tables are locked by `fvf_lock_memory` (0xb2f51). The decoder must never be paged out.
 
-## Decoding a chunk (`fvf_decode_frame`)
+## Decoding a chunk (`FvdProcessVideoFrame`)
 
 1. A **skip chunk** (flag bit 3) is dropped. A late chunk (`pending`) that is not a swap chunk (bit 2) is also dropped.
 2. A chunk that **carries a palette**, on an 8-bit CLUT screen, works in three steps:
-   - It rebuilds the RGB555 → DAC index table for that palette (`fvf_build_inverse_palette`, 0xe38a0). The table is built by flood fill from the palette keys.
+   - It rebuilds the RGB555 → DAC index table for that palette (`fvd_make_color_lookup_table`, 0xe38a0). The table is built by flood fill from the palette keys.
    - It loads the palette into the spare DAC range and swaps the two ranges.
    - It clears the block status, so every block is redrawn with its new indices.
 
    If the chunk is not to be shown yet (`no_present`), the palette is kept in `pal_copy` and applied with the next chunk that is shown.
-3. `fvf_decode_planes` (0xe5740) decodes the block stream. A **key frame** (bit 0) is decoded 15 more times, refining the picture. Video.py says the same.
-4. `fvf_present` (0xe4130) blits the changed blocks unless the chunk is `no_present`. The state becomes 2, or 3 after a swap chunk.
+3. `fvd_decode_frame` (0xe5740) decodes the block stream. A **key frame** (bit 0) is decoded 15 more times, refining the picture. Video.py says the same.
+4. `fvd_display_frame` (0xe4130) blits the changed blocks unless the chunk is `no_present`. The state becomes 2, or 3 after a swap chunk.
 
-## The block decoder (`fvf_decode_planes`, 0xe5740) [asm]
+## The block decoder (`fvd_decode_frame`, 0xe5740) [asm]
 
 The picture is 320×200:
 - 4000 luma blocks of 4×4 pixels at full resolution (ids 0–3999).
@@ -83,11 +103,11 @@ Each opcode is dispatched on `byte & 7` through `g_fvf_opcode_table` (0x1868b0):
 
 All handlers end in the common tail `fvf_decode_next_op` (0xe80cc). After the luma pass, the colour pass runs over the colour planes. At the end, the colour status is propagated to the luma blocks.
 
-The brightness modifier is a 256-entry clamp table built by `fvf_build_modifier_table` (0xe87ef).
+The brightness modifier is a 256-entry clamp table built by `make_pq_table` (0xe87ef).
 
 ## Output [asm]
 
-`fvf_setup_output` (0xe8560) sets:
+`fvd_asm_init` (0xe8560) sets:
 - the blitter index `((mode << 3) | format) << 2` into `g_fvf_blitters` (0x171310);
 - the bytes per pixel, from 0x1876ab = 1,2,2,2,2,3,3;
 - the screen pitch (0x16d284).
@@ -96,7 +116,7 @@ The brightness modifier is a 256-entry clamp table built by `fvf_build_modifier_
 
 The colour blitters combine one luma byte per pixel with two colour bytes shared by 2×2 pixels. For CLUT output they go through the inverse table (in `fs`).
 
-**Screen.** `fvf_present` writes through the A000 window and changes banks with the routine from the settings. `fvf_plan_banks` (0xe41f2) splits the frame at bank boundaries and is recomputed when the size changes. The bank routines (0xe8190–0xe83ec) cover these chipsets: Weitek, Paradise/Cirrus, ATI VGA Wonder, Trident, NCR, Video 7, Tseng ET3000/ET4000, S3, Ahead, Advance Logic, Oak, Compaq Qvision, and VESA 4F05. `svga_select_bank_switch` (0xb3248) maps a chipset id to one of them and stores its name at 0x21170c. The game normally passes its own VESA routine.
+**Screen.** `fvd_display_frame` writes through the A000 window and changes banks with the routine from the settings. `fvf_plan_banks` (0xe41f2) splits the frame at bank boundaries and is recomputed when the size changes. The bank routines (0xe8190–0xe83ec) cover these chipsets: Weitek, Paradise/Cirrus, ATI VGA Wonder, Trident, NCR, Video 7, Tseng ET3000/ET4000, S3, Ahead, Advance Logic, Oak, Compaq Qvision, and VESA 4F05. `svga_select_bank_switch` (0xb3248) maps a chipset id to one of them and stores its name at 0x21170c. The game normally passes its own VESA routine.
 
 ## Compiler
 
@@ -105,7 +125,7 @@ The FVF library was built with **Watcom C 9.5** (`vendor/WATCOM95/WATCOM`), as C
 | Unit | VAs | trek file | Flags | Result |
 |---|---|---|---|---|
 | DPMI locking and chipset | 0xb2e51–0xb379a | `trek/platform/dos/fvflock.c` | `wcc386 -5s -od -d1 -s` | 4 of 6 byte-identical; `dpmi_unlock_region` 0.93, `vesa_get_mode_info` 0.95 |
-| Codec C layer | 0xb41f0–0xb4ce3 | `trek/lib/fvf.c` | `wcc386 -4s -otlr -s` | 3 of 8 byte-identical (`fvf_set_grey_palette`, `fvf_build_block_offsets`, `fvf_close`); mean 0.85 |
+| Codec C layer | 0xb41f0–0xb4ce3 | `trek/lib/fvf.c` | `wcc386 -4s -otlr -s` | 3 of 8 byte-identical (`fvf_set_grey_palette`, `fvf_build_block_offsets`, `FvdClose`); mean 0.85 |
 
 trek source files select these with `@compiler watcom95` and `@cflags ...` in their file comment (tools/src/verify_trek.py `compiler_for`, `flags_for`); the link uses the same objects.
 
@@ -121,11 +141,11 @@ Evidence:
   - `-4s -otlr -s` for the codec layer, from a sweep over `-o` sets: 0.85 mean against 0.69 for `-5s -oneatx`.
   - `-ol` aligns functions to 16 bytes with the same filler as the original (0xb4c68: `8d 80 00 00 00 00 8b d2`).
 
-Still open: the argument load order in `fvf_free`, and the local layout of `fvf_open` and `fvf_decode_frame` (0.58 / 0.67).
+Still open: the argument load order in `fvf_free`, and the local layout of `FvdInit` and `FvdProcessVideoFrame` (0.58 / 0.67).
 
 `vendor/WATCOM95_extracted` holds the packed 9.5 install disks. They use WPACK signature 0x2403, version 1.1, a 12-byte header and Shannon-coded LZSS. Open Watcom's `bld/wpack` decoder does not read that 1993 bitstream. The unpacked tree in `vendor/WATCOM95` makes this moot.
 
 ## Differences
 
 - **ScummVM `fvf_decoder.cpp` / Video.py:** the opcode semantics agree with the binary for the handlers checked here (case types 0–7 and the status propagation) [asm]. Neither reader implements the DOS output path (the inverse palette, the DAC double-buffering, the blitters, bank switching). For a modern target that path is replaced by an RGB surface.
-- **trek SDL target:** it must decode to RGB itself. A portable C version of `fvf_decode_planes` (checked against Video.py on the shipped movies) is still to be written. `fvfcodec.asm` is MS-DOS only.
+- **trek SDL target:** it must decode to RGB itself. A portable C version of `fvd_decode_frame` (checked against Video.py on the shipped movies) is still to be written. `fvfcodec.asm` is MS-DOS only.

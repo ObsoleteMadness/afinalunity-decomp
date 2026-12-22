@@ -4,6 +4,7 @@
 #define NOPROTO_weapons_85b0f
 #define NOPROTO_weapons_target_cloaked_no
 #define NOPROTO_weapons_868ee
+#define NOPROTO_texture_8ac6f
 
 #include "platform.h"
 #include "types.h"
@@ -13,6 +14,8 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+#include "math3d.h"
+#include "tactics.h"
 int runtime_b82c0(...);
 int runtime_b84b8(...);
 int runtime_ba96c(...);
@@ -36,90 +39,136 @@ int runtime_bb658(...);
 void weapons_target_cloaked_no(int firing_ship, char target_lock, int spread);
 void weapons_868ee(void);
 
-undefined4 * weapons_853ab(undefined4 *param_1)
+void weapons_8561c(int param_1,int param_2,undefined4 param_3);
+bool texture_8ac6f(int ship);
+/** Three floats copied as one value. */
+struct Vec3 { float v[3]; };
+extern Vec3 g_axis_a;   /**< DOS 0x167768: (256, 0, 0), the x axis for weapons_matrix_to_angles */
+extern Vec3 g_axis_b;   /**< DOS 0x167774: (0, 0, 256), the z axis */
 
+/** A space-panel item (0x14 bytes); +0x10 is its label text. */
+struct PanelItem {
+  char pad[0x10];
+  char *text;
+};
+
+/** The part of an engineering unit a gauge reads. */
+struct GaugeUnit {
+  char pad[0x30];
+  int level;             /**< +0x30: current level */
+  int pad34;
+  int max;               /**< +0x38: maximum level */
+};
+
+/** A combat-panel status gauge (0x30 bytes). */
+struct StatusGauge {
+  int value;             /**< +0x00: the value shown */
+  int prev;              /**< +0x04: the value last drawn */
+  int pad[9];
+  GaugeUnit *unit;       /**< +0x2c: the unit it shows */
+};
+
+/** The combat panel's items and gauges, in the space environment. */
+struct CombatPanel {
+  char pad[0x84];
+  PanelItem *items;      /**< +0x84 */
+  StatusGauge *gauges;   /**< +0x88 */
+};
+
+extern CombatPanel *g_combat_panel;       /**< DOS 0x1896a4: g_space_env */
+
+/** One background star (12 bytes): colour and its position on the 1920 x 1920 sky (wrapped to +-960). */
+struct Star {
+  int color;
+  float x;
+  float y;
+};
+
+extern float g_star_wrap_x;   /**< DOS 0x167748: 960, half the sky width */
+extern float g_star_wrap_y;   /**< DOS 0x16774c: 960 */
+extern int g_view_left;       /**< DOS 0x16838c: the space view rectangle */
+extern int g_view_top;        /**< DOS 0x168390 */
+extern int g_view_right;      /**< DOS 0x168394 */
+extern int g_view_bottom;     /**< DOS 0x168398 */
+extern int g_view_width;      /**< DOS 0x16839c */
+extern int g_view_height;     /**< DOS 0x1683a0 */
+
+/** Move and draw the 1500 background stars for the camera's turn since the last frame: each star shifts by the
+ *  camera's yaw and pitch (14-bit angles * 0.117), wraps at +-960, is rotated by its roll, then is centred in the
+ *  view (scaled by width / 320 when the view is not 320 wide) and drawn (weapons_8561c) when a 9 x 9 box round it
+ *  fits inside the view.
+ *  @note DOS VA 0x853ab [asm]. */
+void weapons_draw_starfield(Star *stars)
 {
-  float local_5c;
-  undefined4 *local_60;
-  float local_48;
-  int local_44;
-  undefined4 *local_58;
-  int local_54;
-  int local_50;
-  int local_4c;
-  undefined4 *local_18;
-  float local_14;
-  float local_40;
-  int local_3c;
-  int local_38;
-  int local_34;
-  uint local_30;
-  uint local_2c;
-  float local_28;
-  float local_24;
-  int local_20;
-  float local_1c;
-  float10 fVar9;
-  float10 fVar10;
-  
-  local_18 = param_1;
-  local_34 = DAT_00168390;
-  local_30 = *(uint *)&g_Camera_211344->field_0x14;
-  local_2c = -*(int *)&g_Camera_211344->field_0x18 & 0x3fff;
-  local_14 = (float)(-*(int *)&g_Camera_211344->field_0x10 & 0x3fff) * (float)(*(double *)&DAT_000fb9d4);
-  local_40 = (float)(*(double *)&DAT_000fb9d4);
-  local_50 = DAT_0016838c + (DAT_0016839c >> 1);
-  local_58 = (undefined4 *)(DAT_001683a0 >> 1);
-  local_5c = (float)DAT_0016839c / (*(float *)&DAT_000fb9dc);
-  local_60 = local_58;
-  if (local_2c != 0) {
-    local_60 = (undefined4 *)runtime_b8004(&local_28,&local_24,local_2c);
+  int cy;
+  int i;
+  float y;
+  int sy;
+  int x1;
+  int y0;
+  int x0;
+  int sx;
+  int y1;
+  float x;
+  Star * star;
+  float dx;
+  int cx;
+  float dy;
+  float scale;
+  int yaw;
+  int pitch;
+  int roll;
+  float s;
+  float c;
+
+  star = stars;
+  yaw = -*(int *)((char *)g_Camera_211344 + 0x10);
+  pitch = *(int *)((char *)g_Camera_211344 + 0x14);
+  roll = -*(int *)((char *)g_Camera_211344 + 0x18);
+  pitch &= 0x3fff;
+  yaw &= 0x3fff;
+  roll &= 0x3fff;
+  dx = yaw * 0.1171731966;
+  dy = pitch * 0.1171731966;
+  cx = g_view_left + (g_view_width >> 1);
+  cy = g_view_top + (g_view_height >> 1);
+  scale = g_view_width / 320.0f;
+  if (roll != 0)
+    runtime_b8004(&s, &c, roll);
+  for (i = 0; i < 0x5dc; i++, star++) {
+    x = star->x + dx;
+    y = star->y + dy;
+    if (x >= g_star_wrap_x)
+      x += -1920.0f;
+    else if (x < -g_star_wrap_x)
+      x += 1920.0f;
+    if (y >= g_star_wrap_y)
+      y += -1920.0f;
+    else if (y < -g_star_wrap_y)
+      y += 1920.0f;
+    if (roll != 0) {
+      star->x = x * c - y * s;
+      star->y = x * s + y * c;
+    } else {
+      star->x = x;
+      star->y = y;
+    }
+    sx = star->x;
+    sy = star->y;
+    if (scale == 1.0) {
+      sx += cx;
+      sy += cy;
+    } else {
+      sx = sx * scale + cx;
+      sy = sy * scale + cy;
+    }
+    x0 = sx - 4;
+    y0 = sy - 4;
+    x1 = sx + 4;
+    y1 = sy + 4;
+    if (x0 >= g_view_left && x1 <= g_view_right && y0 >= g_view_top && y1 <= g_view_bottom)
+      weapons_8561c(sx, sy, star->color);
   }
-  for (local_4c = 0; local_4c < 0x5dc; local_4c++) {
-    local_1c = (float)local_18[1] + local_14;
-    local_48 = (float)local_18[2] + (float)(local_30 & 0x3fff) * local_40;
-    if (local_1c >= (*(float *)&DAT_00167748)) {
-      local_1c = local_1c + (*(float *)&DAT_000fb9e0);
-    }
-    else {
-      if (local_1c < -(*(float *)&DAT_00167748)) {
-        local_1c = local_1c + (*(float *)&DAT_000fb9e4);
-      }
-    }
-    if (local_48 >= (*(float *)&DAT_0016774c)) {
-      local_48 = local_48 + (*(float *)&DAT_000fb9e8);
-    }
-    else {
-      if (local_48 < -(*(float *)&DAT_0016774c)) {
-        local_48 = local_48 + (*(float *)&DAT_000fb9ec);
-      }
-    }
-    if (local_2c != 0) {
-      local_18[1] = local_1c * local_24 - local_48 * local_28;
-      local_18[2] = local_48 * local_24 + local_1c * local_28;
-    }
-    else {
-      local_18[1] = local_1c;
-      local_18[2] = local_48;
-    }
-    fVar9 = __CHP(g_x87_lost);
-    fVar10 = __CHP(g_x87_lost);
-    if (local_5c == 1.0) {
-      local_54 = (int)ROUND(fVar9) + local_50;
-      local_44 = (int)local_58 + (int)ROUND(fVar10) + local_34;
-    }
-    else {
-      local_54 = (int)ROUND(__CHP(g_x87_lost));
-      local_44 = (int)ROUND(__CHP(g_x87_lost));
-    }
-    local_20 = local_44 + 4;
-    if ((((DAT_0016838c <= local_54 + -4) && (local_54 + 4 <= DAT_00168394)) && (DAT_00168390 <= local_44 + -4)) && (local_20 <= DAT_00168398)) {
-      weapons_8561c(local_54,local_44,*local_18);
-    }
-    local_60 = local_18;
-    local_18 = local_18 + 3;
-  }
-  return local_60;
 }
 
 /** @brief (not yet identified)
@@ -163,6 +212,7 @@ void weapons_8561c(int param_1,int param_2,undefined4 param_3)
     awayteam_3508c(param_1 + -1,param_2 + 1,0x82);
     awayteam_3508c(param_1 + 1,param_2 + 1,0x82);
     break;
+  case 0:
   default:
     if ((int)crt_rand() > 0xfff) {
       awayteam_3508c(param_1,param_2,0x84);
@@ -177,30 +227,28 @@ void weapons_8561c(int param_1,int param_2,undefined4 param_3)
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x858a6, 172 bytes. */
-void weapons_858a6(int param_1)
+extern Vec3 g_axis_x2;   /**< DOS 0x167750: (256, 0, 0), copied but unused by weapons_camera_rotate */
+extern Vec3 g_axis_z2;   /**< DOS 0x16775c: (0, 0, 256) */
 
+/** Turn the space camera by a relative rotation: its angles become those of (its base orientation, angles
+ *  +4..+0xc) times (the rotation's angles, rot +4..+0xc, applied in camera order by euler_to_matrix_zxy).
+ *  @note DOS VA 0x858a6 [asm]. */
+void weapons_camera_rotate(int *rot)
 {
-  undefined1 local_b8 [48];
-  undefined1 local_88 [48];
-  undefined1 local_58 [48];
-  undefined4 local_28;
-  undefined4 uStack_24;
-  undefined4 uStack_20;
-  undefined4 local_1c;
-  undefined4 uStack_18;
-  undefined4 uStack_14;
-  
-  local_1c = DAT_00167750;
-  uStack_18 = DAT_00167754;
-  uStack_14 = DAT_00167758;
-  local_28 = DAT_0016775c;
-  uStack_24 = DAT_00167760;
-  uStack_20 = DAT_00167764;
-  runtime_b82c0(*(undefined4 *)&g_Camera_211344->field_0x4,*(undefined4 *)&g_Camera_211344->field_0x8 ,*(undefined4 *)&g_Camera_211344->field_0xc,local_58);
-  runtime_b83b8(*(undefined4 *)(param_1 + 4),*(undefined4 *)(param_1 + 8), *(undefined4 *)(param_1 + 0xc),local_88);
-  runtime_b8510(local_b8,local_58,local_88);
-  weapons_85952(&g_Camera_211344->field_0x10,&g_Camera_211344->field_0x14, &g_Camera_211344->field_0x18,local_b8);
-  return;
+  float out[12];
+  float rel[12];
+  float base[12];
+  Vec3 z;
+  Vec3 x;
+
+  x = g_axis_x2;
+  z = g_axis_z2;
+  euler_to_matrix(*(unsigned *)((char *)g_Camera_211344 + 4), *(unsigned *)((char *)g_Camera_211344 + 8),
+                  *(unsigned *)((char *)g_Camera_211344 + 0xc), base);
+  euler_to_matrix_zxy(rot[1], rot[2], rot[3], rel);
+  mat_mul(out, base, rel);
+  weapons_matrix_to_angles((unsigned *)((char *)g_Camera_211344 + 0x10), (unsigned *)((char *)g_Camera_211344 + 0x14),
+                           (unsigned *)((char *)g_Camera_211344 + 0x18), out);
 }
 
 #ifndef HAVE_BLK_8
@@ -209,45 +257,32 @@ struct BLK_8 { unsigned long d[2]; };
 #endif
 /** @brief (not yet identified)
  *  @note DOS VA 0x85952, 287 bytes. */
-void weapons_85952(uint *param_1,uint *param_2,uint *param_3,undefined4 param_4)
-
+/** Turn a rotation matrix into the camera's three 14-bit angles: transforms the two reference axes
+ *  (g_axis_a, g_axis_b) by the matrix, takes heading and pitch from the second and roll from the first after
+ *  undoing heading and pitch with euler_to_matrix_zxy.
+ *  @note DOS VA 0x85952 [asm]. */
+void weapons_matrix_to_angles(unsigned *heading, unsigned *pitch, unsigned *roll, float *m)
 {
-  float fVar2;
-  uint uVar1;
-  int local_44;
-  float local_40;
-  float local_3c;
-  float local_38;
-  undefined1 local_34 [12];
-  float local_28;
-  undefined4 local_24;
-  float local_20;
-  float local_1c;
-  float local_18;
-  undefined4 uStack_14;
-  
-  *(BLK_8 *)&local_1c = *(BLK_8 *)&DAT_00167768;
-  uStack_14 = DAT_00167770;
-  *(BLK_8 *)&local_28 = *(BLK_8 *)&DAT_00167774;
-  local_20 = (float)DAT_0016777c;
-  runtime_b84b8(local_34,&local_1c,param_4);
-  runtime_b84b8(&local_40,&local_28,param_4);
-  local_28 = local_40;
-  local_20 = local_38;
-  local_24 = 0;
-  uVar1 = runtime_b80bc(local_40,local_38);
-  *param_1 = uVar1;
-  fVar2 = runtime_b8228(&local_28);
-  uVar1 = runtime_b80bc(-local_3c,fVar2);
-  *param_2 = uVar1;
-  runtime_b83b8(*param_1,*param_2,0,param_4);
-  runtime_b84b8(&local_1c,local_34,param_4);
-  uVar1 = runtime_b80bc(local_18,local_1c);
-  *param_3 = uVar1;
-  *param_1 = *param_1 & 0x3fff;
-  *param_2 = *param_2 & 0x3fff;
-  *param_3 = *param_3 & 0x3fff;
-  return;
+  float b[3];
+  float a[3];
+  Vec3 flat;
+  Vec3 axis_a;
+
+  axis_a = g_axis_a;
+  flat = g_axis_b;
+  vec_mul_matrix(a, axis_a.v, m);
+  vec_mul_matrix(b, flat.v, m);
+  flat.v[0] = b[0];
+  flat.v[2] = b[2];
+  flat.v[1] = 0;
+  *heading = angle_atan2(b[0], b[2]);
+  *pitch = angle_atan2(-b[1], vec_length(flat.v));
+  euler_to_matrix_zxy(*heading, *pitch, 0, m);
+  vec_mul_matrix(axis_a.v, a, m);
+  *roll = angle_atan2(axis_a.v[1], axis_a.v[0]);
+  *heading &= 0x3fff;
+  *pitch &= 0x3fff;
+  *roll &= 0x3fff;
 }
 
 void weapons_torpedo_creation_failed(void)
@@ -274,47 +309,45 @@ void weapons_85b0f(void)
   return;
 }
 
-void weapons_torpedo_billboard_load(int param_1,undefined4 param_2)
-
+/** Load a ship's photon torpedo graphics: the PHOTON.3DV model in a new object (+0x558) with its PHOTON.MTL
+ *  materials, the "TORPEDO" billboard animation (+0x55c, from anim_file) and its animated texture (+0x560),
+ *  applied with PHOTON.LBM. Any failure is fatal.
+ *  @note DOS VA 0x85b38 [asm]. */
+void weapons_torpedo_billboard_load(int ship, int anim_file)
 {
-  T3DANIM *pTVar5;
-  void *pvVar1;
-  undefined4 *local_18;
-  undefined4 *local_14;
-  
-  pvVar1 = _ncalloc(0x7c,0xfba8b);
-  *(void **)(param_1 + 0x558) = pvVar1;
-  local_14 = (undefined4 *)(runtime_ba4a4("PHOTON.3DV"));
-  if (local_14 == (undefined4 *)0x0) {
-    mono_print("%s\n","Can not load object file!");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\weapons.cpp",0x194);
-    sttng_fatal_error(0,"Can not load object file!",config_error_exit_code());
+  int *list;
+  int model;
+
+  *(void **)(ship + 0x558) = _ncalloc(0x7c, "OBJECT", "..\\space\\weapons.cpp", 0x191);
+  model = runtime_ba4a4("PHOTON.3DV");
+  if (model == 0) {
+    mono_print("%s\n", "Can not load object file!");
+    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\weapons.cpp", 0x194);
+    sttng_fatal_error(0, "Can not load object file!", config_error_exit_code());
   }
-  local_18 = (undefined4 *)(_ncalloc(0x68,0xfbb23));
-  *local_18 = 0x3e800;
-  local_18[1] = 0x300;
-  local_18[2] = (undefined4)(local_14);
-  local_18[0xd] = 0;
-  local_18[0xe] = 0;
-  local_18[0xf] = (undefined4)(local_14);
-  *(undefined4 **)(*(int *)(param_1 + 0x558) + 0x18) = local_18;
-  runtime_baacc(*(undefined4 *)(*(int *)(*(int *)(param_1 + 0x558) + 0x18) + 8),"PHOTON.MTL");
-  pTVar5 = anim_error_reading_anim(param_2);
-  *(T3DANIM **)(param_1 + 0x55c) = pTVar5;
-  anim_animation_already_decompressed(*(undefined4 *)(param_1 + 0x55c),"TORPEDO");
-  if (*(int *)(param_1 + 0x55c) == 0) {
-    mono_print("%s\n","Torpedo billboard load failed!");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\weapons.cpp",0x1a7);
-    sttng_fatal_error(0,"Torpedo billboard load failed!",config_error_exit_code());
+  list = (int *)_ncalloc(0x68, "OBJLIST", "..\\space\\weapons.cpp", 0x196);
+  list[0] = 0x3e800;
+  list[1] = 0x300;
+  list[2] = model;
+  list[0xd] = 0;
+  list[0xe] = 0;
+  list[0xf] = model;
+  *(int **)(*(int *)(ship + 0x558) + 0x18) = list;
+  runtime_baacc(*(int *)(*(int *)(*(int *)(ship + 0x558) + 0x18) + 8), "PHOTON.MTL");
+  *(T3DANIM **)(ship + 0x55c) = anim_error_reading_anim(anim_file);
+  anim_animation_already_decompressed(*(int *)(ship + 0x55c), "TORPEDO");
+  if (*(int *)(ship + 0x55c) == 0) {
+    mono_print("%s\n", "Torpedo billboard load failed!");
+    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\weapons.cpp", 0x1a7);
+    sttng_fatal_error(0, "Torpedo billboard load failed!", config_error_exit_code());
   }
-  *(int **)(param_1 + 0x560) = texture_could_create_animtexture(*(int **)(param_1 + 0x55c),0xfbbb9);
-  if (*(int *)(param_1 + 0x560) == 0) {
-    mono_print("%s\n","Torpedo billboard load failed!");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\weapons.cpp",0x1ac);
-    sttng_fatal_error(0,"Torpedo billboard load failed!",config_error_exit_code());
+  *(int **)(ship + 0x560) = texture_could_create_animtexture(*(int **)(ship + 0x55c), "e->t_txtr");
+  if (*(int *)(ship + 0x560) == 0) {
+    mono_print("%s\n", "Torpedo billboard load failed!");
+    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\weapons.cpp", 0x1ac);
+    sttng_fatal_error(0, "Torpedo billboard load failed!", config_error_exit_code());
   }
-  texture_8927c(*(undefined4 *)(param_1 + 0x558),*(undefined4 *)(param_1 + 0x560),"PHOTON.LBM");
-  return;
+  texture_8927c(*(int *)(ship + 0x558), *(int *)(ship + 0x560), "PHOTON.LBM");
 }
 
 /** @brief (not yet identified)
@@ -322,7 +355,7 @@ void weapons_torpedo_billboard_load(int param_1,undefined4 param_2)
 void weapons_85d5c(int param_1,int param_2)
 
 {
-  weapons_872ea(param_1);
+  weapons_torpedoes_cancel_for(param_1);
   anim_tried_delete_nonexistent(*(undefined4 *)(param_1 + 0x55c));
   texture_tried_free_null(*(undefined4 *)(param_1 + 0x560));
   if (param_2 == 0) {
@@ -440,7 +473,7 @@ void weapons_target_cloaked_no(int firing_ship, char target_lock, int spread)
             weapons_engaging_auto_defenses(*(undefined4 *)(*(int *)&g_Combat_211380->field_0xc + 0x548));
           }
         }
-        frame.launcher = weapons_87290(firing_ship,*(undefined4 *)(firing_ship + 0x548));
+        frame.launcher = weapons_torpedo_launcher_for(firing_ship,*(undefined4 *)(firing_ship + 0x548));
         if (*(int *)(firing_ship + 0x15) >> 0x18 == 2) {
           /* The player salvo draws from the selected launcher and its supply. */
           frame.player_launcher = (uint *)(*(int *)(DAT_001896a4 + 0x88) + frame.launcher * 0x30);
@@ -613,7 +646,7 @@ void weapons_target_cloaked_no(int firing_ship, char target_lock, int spread)
               }
               frame.conversion.bits = runtime_b81ec((float *)(firing_ship + 0x12c), (float *)(*(int *)(firing_ship + 0x548) + 300));
               frame.torpedo->flight_range = (int)(frame.conversion.value * 0.5);
-              weapons_86edf(firing_ship,frame.torpedo->position,0);
+              weapons_ship_hardpoint((char *)firing_ship,(float *)frame.torpedo->position,0);
               frame.conversion.bits = util_random_below(3);
               frame.torpedo->position[0] =
                    (float)frame.conversion.bits + *(float *)(firing_ship + 0x12c) + frame.torpedo->position[0];
@@ -848,12 +881,12 @@ void weapons_868ee(void)
                     *(uint *)(local_34 + 0x40) = *(int *)(local_34 + 0x40) + local_20;
                   }
                   else {
-                    *(int *)(local_34 + 0x3c) = *(int *)(local_34 + 0x3c) + weapons_86e55(local_24);
-                    *(int *)(local_34 + 0x40) = *(int *)(local_34 + 0x40) + weapons_86e55(local_20);
+                    *(int *)(local_34 + 0x3c) = *(int *)(local_34 + 0x3c) + weapons_turn_step(local_24);
+                    *(int *)(local_34 + 0x40) = *(int *)(local_34 + 0x40) + weapons_turn_step(local_20);
                   }
                 }
                 if ((((*(float *)(*(int *)(local_34 + 0x50) + 0x2c) * (*(float *)&DAT_000fbce4) < (float)local_30) && (!!(DAT_00210d60))) && (((0x564 < (int)local_24 && ((int)local_24 < 0x3b4c)) || ((0x564 < (int)local_20 && ((int)local_20 < 0x3b4c)))))) && (!!(DAT_00210d60))) {
-                  local_1c = weapons_87185(local_34);
+                  local_1c = (uint)weapons_torpedo_find_target((char *)local_34);
                   if (local_1c != 0) {
                     *(uint *)(local_34 + 0x50) = local_1c;
                   }
@@ -880,217 +913,209 @@ LAB_00086e41:
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x86e55, 138 bytes. */
-int weapons_86e55(int param_1)
-
+/** Turn step toward a 14-bit relative angle: the angle itself when it is within 0x170 (about 8 degrees) either
+ *  way, otherwise 0x2b2 (0x422 beyond a quarter turn), signed toward the shorter side.
+ *  @note DOS VA 0x86e55 [asm]. */
+int weapons_turn_step(int angle)
 {
-  int local_1c;
-  int local_18;
-  int local_14;
-  
-  if (param_1 > 0x2000) {
-    local_18 = -1;
-    param_1 = 0x4000 - param_1;
+  int negative;
+  int step;
+
+  if (angle > 0x2000) {
+    negative = -1;
+    angle = 0x4000 - angle;
   }
   else {
-    local_18 = 0;
+    negative = 0;
   }
-  if (param_1 < 0x170) {
-    if (local_18 != 0) {
-      local_1c = -param_1;
-    }
-    else {
-      local_1c = param_1;
-    }
+  if (angle < 0x170) {
+    if (negative != 0)
+      return -angle;
+    return angle;
   }
-  else {
-    if (param_1 > 0x1000) {
-      local_14 = 0x422;
-    }
-    else {
-      local_14 = 0x2b2;
-    }
-    if (local_18 == 0) {
-      local_1c = local_14;
-    }
-    else {
-      local_1c = -local_14;
-    }
-  }
-  return local_1c;
+  if (angle > 0x1000)
+    step = 0x422;
+  else
+    step = 0x2b2;
+  if (negative != 0)
+    return -step;
+  return step;
 }
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x86edf, 90 bytes. */
-void weapons_86edf(int param_1,undefined4 param_2,int param_3)
-
+/** Rotate one of a ship's hardpoint offsets (ship +0x56c, a Vec3 each) by the ship's orientation (angles
+ *  +0x150..+0x158) into out.
+ *  @note DOS VA 0x86edf [asm]. */
+void weapons_ship_hardpoint(char *ship, float *out, int index)
 {
-  undefined1 local_40 [48];
-  
-  runtime_b82c0(*(undefined4 *)(param_1 + 0x150),*(undefined4 *)(param_1 + 0x154), *(undefined4 *)(param_1 + 0x158),local_40);
-  runtime_b84b8(param_2,param_3 * 0xc + param_1 + 0x56c,local_40);
-  return;
+  float m[12];
+
+  euler_to_matrix(*(unsigned *)(ship + 0x150), *(unsigned *)(ship + 0x154), *(unsigned *)(ship + 0x158), m);
+  vec_mul_matrix(out, ((Vec3 *)(ship + 0x56c))[index].v, m);
 }
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x86f39, 115 bytes. */
-void weapons_86f39(undefined4 *param_1,int param_2)
-
+/** Point a status gauge at an engineering unit of our ship and set its value to the unit's level in tenths
+ *  (current / maximum * 10), with the previous value equal so it is not redrawn as a change.
+ *  @note DOS VA 0x86f39 [asm]. */
+void weapons_gauge_init_tenths(int *gauge, int unit)
 {
-  int *extraout_EAX;
-  int local_14;
-  int iVar1;
-  int local_18;
-  float10 fVar2;
-  
-  iVar1 = *(int *)(DAT_001896a8 + 0x20);
-  fVar2 = __CHP(g_x87_lost);
-  *extraout_EAX = (int)ROUND(fVar2);
-  param_1[1] = *param_1;
-  param_1[0xb] = iVar1 + param_2 * 0x9c;
-  return;
+  char *units;
+  int unused;
+
+  units = *(char **)(DAT_001896a8 + 0x20);
+  unused = *(int *)(units + 0x88);
+  gauge[0] = (float)*(int *)(units + unit * 0x9c + 0x30) / *(int *)(units + unit * 0x9c + 0x38) * 10.0;
+  gauge[1] = gauge[0];
+  gauge[0xb] = (int)(units + unit * 0x9c);
 }
 
-void weapons_86fac(int param_1)
+extern int g_torpedo_gauge_level[2];   /**< DOS 0x210e50: launcher units' levels last shown (gauges 6 and 7) */
+extern char g_torpedo_gauge_text[];    /**< DOS 0x210e58: number text for the torpedo gauges */
 
+/** Set (init != 1) or refresh (init == 1) the two torpedo launcher gauges, combat-panel gauges 6 and 7, from
+ *  their units' levels. A refresh redraws a gauge whose level changed and prints its previous value (+4) as "%d"
+ *  at (0x10c, 0x164) and (0x10c, 0x19e).
+ *  @note DOS VA 0x86fac [asm]. */
+void weapons_torpedo_gauges_update(int init)
 {
-  int iVar1;
-  int iVar2;
-  
-  if (param_1 != 1) {
-    *(undefined4 *)(*(int *)(DAT_001896a4 + 0x88) + 0x120) =
-         *(undefined4 *)(*(int *)(*(int *)(DAT_001896a4 + 0x88) + 0x14c) + 0x30);
-    *(undefined4 *)(*(int *)(DAT_001896a4 + 0x88) + 0x150) =
-         *(undefined4 *)(*(int *)(*(int *)(DAT_001896a4 + 0x88) + 0x17c) + 0x30);
+  StatusGauge * gauge;
+  GaugeUnit * unit;
+
+  if (init != 1) {
+    g_combat_panel->gauges[6].value = g_combat_panel->gauges[6].unit->level;
+    g_combat_panel->gauges[7].value = g_combat_panel->gauges[7].unit->level;
   }
   else {
-    iVar1 = *(int *)(DAT_001896a4 + 0x88);
-    iVar2 = *(int *)(iVar1 + 0x14c);
-    *(undefined4 *)(iVar1 + 0x120) = *(undefined4 *)(iVar2 + 0x30);
-    if (*(int *)(iVar2 + 0x30) != DAT_00210e50) {
-      awayteam_3228c((undefined4 *)(iVar1 + 0x120));
-    }
-    DAT_00210e50 = *(int *)(iVar2 + 0x30);
-    runtime_b0b03(&DAT_00210e58,"%d",*(undefined4 *)(iVar1 + 0x124));
-    cpputils_fill_rect(0x10c,0x164,0x122,0x178,0);
-    awayteam_update_span_bounds(0x10c,0x164,0x122,0x178);
-    awayteam_328f5(0x10c,0x164,&DAT_00210e58);
-    iVar1 = *(int *)(DAT_001896a4 + 0x88);
-    iVar2 = *(int *)(iVar1 + 0x17c);
-    *(undefined4 *)(iVar1 + 0x150) = *(undefined4 *)(iVar2 + 0x30);
-    if (*(int *)(iVar2 + 0x30) != DAT_00210e54) {
-      awayteam_3228c((undefined4 *)(iVar1 + 0x150));
-    }
-    DAT_00210e54 = *(int *)(iVar2 + 0x30);
-    runtime_b0b03(&DAT_00210e58,"%d",*(undefined4 *)(iVar1 + 0x154));
-    cpputils_fill_rect(0x10c,0x19e,0x122,0x1b2,0);
-    awayteam_update_span_bounds(0x10c,0x19e,0x122,0x1b2);
-    awayteam_328f5(0x10c,0x19e,&DAT_00210e58);
+    gauge = &g_combat_panel->gauges[6];
+    unit = gauge->unit;
+    gauge->value = unit->level;
+    if (unit->level != g_torpedo_gauge_level[0])
+      awayteam_3228c(gauge);
+    g_torpedo_gauge_level[0] = unit->level;
+    runtime_b0b03(g_torpedo_gauge_text, "%d", gauge->prev);
+    cpputils_fill_rect(0x10c, 0x164, 0x122, 0x178, 0);
+    awayteam_update_span_bounds(0x10c, 0x164, 0x122, 0x178);
+    awayteam_328f5(0x10c, 0x164, g_torpedo_gauge_text);
+    gauge = &g_combat_panel->gauges[7];
+    unit = gauge->unit;
+    gauge->value = unit->level;
+    if (unit->level != g_torpedo_gauge_level[1])
+      awayteam_3228c(gauge);
+    g_torpedo_gauge_level[1] = unit->level;
+    runtime_b0b03(g_torpedo_gauge_text, "%d", gauge->prev);
+    cpputils_fill_rect(0x10c, 0x19e, 0x122, 0x1b2, 0);
+    awayteam_update_span_bounds(0x10c, 0x19e, 0x122, 0x1b2);
+    awayteam_328f5(0x10c, 0x19e, g_torpedo_gauge_text);
   }
-  return;
 }
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x87185, 267 bytes. */
-uint weapons_87185(int param_1)
-
+/** Find a ship for a homing torpedo: the first ship other than ours (+0x15 top byte 2) whose bearing from the
+ *  torpedo (texture_8c4b1, from its position +0x24) is within 0x564 (about 30 degrees) of the torpedo's heading
+ *  (+0x3c) and pitch (+0x40). Plays sound cue 0x26 when the torpedo's launcher (+0x4c) is of kind 2.
+ *  @return the ship, or 0.
+ *  @note DOS VA 0x87185 [asm]. */
+char *weapons_torpedo_find_target(char *torpedo)
 {
-  int local_30;
-  int local_2c;
-  int local_28;
-  uint local_20;
-  uint local_1c;
-  uint local_18;
-  uint local_14;
-  
-  local_1c = 0;
-  do {
-    if (*(uint *)g_Combat_211380 <= local_1c) {
-      return 0;
-    }
-    local_20 = *(uint *)(&g_Combat_211380->field_0x10 + local_1c * 4);
-    if (*(int *)(local_20 + 0x15) >> 0x18 != 2) {
-      texture_8c4b1((uint *)(&local_2c),*(float *)(local_20 + 300),*(float *)(local_20 + 0x130),*(float *)(local_20 + 0x134),*(float *)(param_1 + 0x24),*(float *)(param_1 + 0x28),*(float *)(param_1 + 0x2c));
-      local_18 = local_2c - *(int *)(param_1 + 0x3c) & 0x3fff;
-      local_14 = local_28 - *(int *)(param_1 + 0x40) & 0x3fff;
-      if (((local_18 < 0x564) || (0x3b4c < local_18)) && ((local_14 < 0x564 || (0x3b4c < local_14))) ) {
-        if (*(int *)(*(int *)(param_1 + 0x4c) + 0x1c) == 2) {
-          sound_cue_play(0x26,0);
+  char * ship;
+  int dpitch;
+  unsigned i;
+  int dyaw;
+  int bearing[3];
+
+  for (i = 0; i < ((TacticCombat *)g_Combat_211380)->ship_count; i++) {
+    ship = ((TacticCombat *)g_Combat_211380)->ships[i];
+    if (*(int *)(ship + 0x15) >> 0x18 != 2) {
+      texture_8c4b1((uint *)bearing, *(float *)(ship + 300), *(float *)(ship + 0x130), *(float *)(ship + 0x134),
+                    *(float *)(torpedo + 0x24), *(float *)(torpedo + 0x28), *(float *)(torpedo + 0x2c));
+      dyaw = bearing[0] - *(int *)(torpedo + 0x3c);
+      dpitch = bearing[1] - *(int *)(torpedo + 0x40);
+      dyaw &= 0x3fff;
+      dpitch &= 0x3fff;
+      if (dyaw < 0x564 || dyaw > 0x3b4c) {
+        if (dpitch < 0x564 || dpitch > 0x3b4c) {
+          if (*(int *)(*(int *)(torpedo + 0x4c) + 0x1c) == 2)
+            sound_cue_play(0x26, 0);
+          return ship;
         }
-        return local_20;
       }
     }
-    local_1c = local_1c + 1;
-  } while( true );
+  }
+  return 0;
 }
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x87290, 88 bytes. */
-undefined4 weapons_87290(undefined4 param_1,int param_2)
-
+/** Pick the torpedo launcher that faces a target: texture_8aac1 gives the target's side of the ship as three
+ *  plane bits; sides 0, 1, 4 and 5 use launcher 6, the others launcher 7.
+ *  @note DOS VA 0x87290 [asm]. */
+int weapons_torpedo_launcher_for(int ship, int target)
 {
-  undefined4 local_18;
-  uint local_14;
-  
-  local_14 = texture_8aac1(param_1,param_2 + 300);
-  if (((local_14 > 1) && (((3 >= local_14) || (local_14 > 5))))) {
-    local_18 = 7;
+  switch (texture_8aac1(ship, target + 300)) {
+  case 0:
+  case 1:
+  case 4:
+  case 5:
+    return 6;
+  default:
+    return 7;
   }
-  else {
-    local_18 = 6;
-  }
-  return local_18;
 }
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x872ea, 138 bytes. */
-void weapons_872ea(int param_1)
-
+/** Stop every torpedo in flight that ship `ship` fired (pool of 100 TorpedoFlight records at DOS 0x210e98,
+ *  owner at +0x4c), then recount the active ones into DOS 0x210e90.
+ *  @note DOS VA 0x872ea [asm]. */
+void weapons_torpedoes_cancel_for(int ship)
 {
-  int iVar1;
-  int local_14;
-  
-  for (local_14 = 0; local_14 < 100; local_14++) {
-    iVar1 = DAT_00210e98 + local_14 * 0x58;
-    if (*(int *)(iVar1 + 0x4c) == param_1) {
-      *(undefined1 *)(iVar1 + 1) = 0;
-    }
+  TorpedoFlight *torpedo;
+  int i;
+
+  for (i = 0; i < 100; i++) {
+    torpedo = &((TorpedoFlight *)DAT_00210e98)[i];
+    if (torpedo->firing_ship == ship)
+      torpedo->active = 0;
   }
   DAT_00210e90 = 0;
-  for (local_14 = 0; local_14 < 100; local_14++) {
-    if (*(signed char *)(DAT_00210e98 + local_14 * 0x58 + 1) != (signed char)'\0') {
+  for (i = 0; i < 100; i++) {
+    torpedo = &((TorpedoFlight *)DAT_00210e98)[i];
+    if (torpedo->active != (char)0)
       DAT_00210e90++;
-    }
   }
-  return;
 }
 
 /** @brief (not yet identified)
  *  @note Mac TrekGame.ppc: 0x15a8a8.
  *  @note DOS VA 0x87374, 199 bytes. */
-bool weapons_87374(int param_1,int param_2)
-
+/** Can torpedo launcher `launcher` (0 fore, 1 aft) fire? For our ship (+0x15 top byte 2), when its panel
+ *  launcher record (g_space_env +0x94, 0x40 bytes each) has +0x3c clear; for another ship, when it has a target
+ *  (+0x548) on that launcher's side (as weapons_torpedo_launcher_for).
+ *  @note DOS VA 0x87374 [asm]. */
+bool weapons_launcher_can_fire(int ship, int launcher)
 {
-  int local_18;
-  bool local_14;
-  uint uVar1;
-  
-  if (*(int *)(param_1 + 0x15) >> 0x18 == 2) {
-    local_14 = *(int *)(*(int *)(DAT_001896a4 + 0x94) + param_2 * 0x40 + 0x3c) == 0;
+  int side;
+
+  if (*(int *)(ship + 0x15) >> 0x18 == 2)
+    return *(int *)(*(int *)(DAT_001896a4 + 0x94) + launcher * 0x40 + 0x3c) == 0;
+  if (*(int *)(ship + 0x548) == 0)
+    return false;
+  switch (texture_8aac1(ship, *(int *)(ship + 0x548) + 300)) {
+  case 0:
+  case 1:
+  case 4:
+  case 5:
+    side = 0;
+    break;
+  default:
+    side = 1;
+    break;
   }
-  else if (*(int *)(param_1 + 0x548) == 0) {
-    local_14 = false;
-  }
-  else {
-    uVar1 = texture_8aac1(param_1,*(int *)(param_1 + 0x548) + 300);
-    if (((uVar1 >= 2) && (((3 >= uVar1) || (uVar1 > 5))))) {
-      local_18 = 1;
-    }
-    else {
-      local_18 = 0;
-    }
-    local_14 = param_2 == local_18;
-  }
-  return local_14;
+  return launcher == side;
 }
 
 void weapons_engaging_auto_defenses(int param_1)
@@ -1151,7 +1176,7 @@ void weapons_engaging_auto_defenses(int param_1)
           }
         }
       }
-      local_20 = texture_88bfa(param_1);
+      local_20 = texture_hit_chance(param_1);
       local_28 = *(undefined4 *)(*(int *)(param_1 + 0x548) + 0x150);
       local_24 = *(undefined4 *)(*(int *)(param_1 + 0x548) + 0x154);
       local_1c = *(float *)(*(int *)(param_1 + 0x548) + 0x2c);
@@ -1176,11 +1201,11 @@ void weapons_engaging_auto_defenses(int param_1)
         if (local_34[0xe] == 0) {
           local_34[0xd] = g_game_clock;
           if (local_34[1] == 0) {
-            if (((weapons_87374(param_1,local_2c)) && (local_34[3] != 0)) && (0x19 < *(int *)(local_34[3] + 0x30))) {
+            if (((weapons_launcher_can_fire(param_1,local_2c)) && (local_34[3] != 0)) && (0x19 < *(int *)(local_34[3] + 0x30))) {
               local_34[0xe] = 1;
             }
           }
-          else if (((0 < *(int *)local_34[1]) && (0 < *(int *)(local_34[1] + 4))) && (weapons_87374(param_1,local_2c))) {
+          else if (((0 < *(int *)local_34[1]) && (0 < *(int *)(local_34[1] + 4))) && (weapons_launcher_can_fire(param_1,local_2c))) {
             local_34[0xe] = 1;
           }
           if (local_34[0xe] != 0) {
@@ -1276,190 +1301,184 @@ void weapons_engaging_auto_defenses(int param_1)
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x87b0c, 955 bytes. */
-void weapons_87b0c(int param_1)
+/** A ship's beam weapon slot (0x3c bytes, ship +0x59c, count at +0x590, number firing at +0x594). */
+struct BeamSlot {
+  int unknown0;
+  StatusGauge *drain;    /**< +0x04: the gauge this beam drains, or 0 */
+  int effect;            /**< +0x08: the beam's 3D effect (freed by texture_tried_free_null) */
+  char *lock;            /**< +0x0c: object whose +0x30 is cleared when the beam ends */
+  char pad10[0xc];
+  char timed;            /**< +0x1c: the beam stops at end_time */
+  char pad1d[0xf];
+  int restore;           /**< +0x2c: the drained gauge's value to restore when the beam ends */
+  int end_time;          /**< +0x30: game clock when it stops */
+  int start_time;        /**< +0x34: game clock when it last fired */
+  int active;            /**< +0x38: firing */
+};
 
+/** Run a ship's firing beams for one frame. With no target, a target that texture_8ac6f rejects or the ship's
+ *  +0x110 at 0x4000, every firing beam's effect is dropped. When either ship is cloaked (+0x28 bit 7) the beams
+ *  stop. Otherwise a draining beam takes (time since it fired * 0.057, at least 1) from its gauge's value and
+ *  previous value (clamped at 0), sets the gauge's unit level to max * value / 100, and stops when the gauge is
+ *  empty or a timed beam is past its end; a plain beam stops at its end time. Any beam still firing is then drawn
+ *  (weapons_fire_beams).
+ *  @note DOS VA 0x87b0c [asm]. */
+void weapons_beams_update(int ship)
 {
-  int local_30;
-  uint local_18;
-  int *piVar1;
-  signed char cVar2;
-  int iVar3;
-  float10 fVar4;
-  
-  if (((*(int *)(param_1 + 0x548) == 0) || (cVar2 = texture_8ac6f(*(undefined4 *)(param_1 + 0x548)), !!(cVar2))) || (*(int *)(param_1 + 0x110) == 0x4000)) {
-    for (local_18 = 0; local_18 < *(uint *)(param_1 + 0x590); local_18++) {
-      iVar3 = param_1 + 0x59c + local_18 * 0x3c;
-      if (*(int *)(iVar3 + 0x38) != 0) {
-        if (*(int *)(iVar3 + 8) != 0) {
-          texture_tried_free_null(*(undefined4 *)(iVar3 + 8));
-        }
-        *(undefined4 *)(iVar3 + 8) = 0;
-        *(int *)(param_1 + 0x594) = *(int *)(param_1 + 0x594) + -1;
+  BeamSlot *beam;
+  unsigned i;
+  char unused;
+
+  unused = 0;
+  if (*(int *)(ship + 0x548) == 0 || texture_8ac6f(*(int *)(ship + 0x548)) || *(int *)(ship + 0x110) == 0x4000) {
+    for (i = 0; i < *(unsigned *)(ship + 0x590); i++) {
+      beam = &((BeamSlot *)(ship + 0x59c))[i];
+      if (beam->active != 0) {
+        if (beam->effect != 0)
+          texture_tried_free_null(beam->effect);
+        beam->effect = 0;
+        (*(int *)(ship + 0x594))--;
       }
     }
   }
-  else if ((((*(unsigned *)(param_1 + 0x28) & 0x80) != 0) || ((*(unsigned *)(*(int *)(param_1 + 0x548) + 0x28) & 0x80) != 0))) {
-    for (local_18 = 0; local_18 < *(uint *)(param_1 + 0x590); local_18++) {
-      iVar3 = param_1 + 0x59c + local_18 * 0x3c;
-      if (*(int *)(iVar3 + 0x38) != 0) {
-        if (*(int *)(iVar3 + 4) != 0) {
-          *(undefined4 *)(*(int *)(iVar3 + 4) + 4) = *(undefined4 *)(iVar3 + 0x2c);
-        }
-        *(undefined4 *)(iVar3 + 0x34) = 0;
-        *(undefined4 *)(iVar3 + 0x30) = 0;
-        *(undefined4 *)(iVar3 + 0x38) = 0;
-        texture_tried_free_null(*(undefined4 *)(iVar3 + 8));
-        *(undefined4 *)(iVar3 + 8) = 0;
-        *(int *)(param_1 + 0x594) = *(int *)(param_1 + 0x594) + -1;
+  else if ((*(int *)(ship + 0x28) & 0x80 ? 1 : 0) || (*(int *)(*(int *)(ship + 0x548) + 0x28) & 0x80 ? 1 : 0)) {
+    for (i = 0; i < *(unsigned *)(ship + 0x590); i++) {
+      beam = &((BeamSlot *)(ship + 0x59c))[i];
+      if (beam->active != 0) {
+        if (beam->drain != 0)
+          beam->drain->prev = beam->restore;
+        beam->start_time = 0;
+        beam->end_time = 0;
+        beam->active = 0;
+        texture_tried_free_null(beam->effect);
+        beam->effect = 0;
+        (*(int *)(ship + 0x594))--;
       }
     }
   }
   else {
-    for (local_18 = 0; local_18 < *(uint *)(param_1 + 0x590); local_18++) {
-      iVar3 = param_1 + 0x59c + local_18 * 0x3c;
-      if (*(int *)(iVar3 + 0x38) != 0) {
-        if (*(int *)(iVar3 + 4) != 0) {
-          fVar4 = __CHP(g_x87_lost);
-          local_30 = (int)ROUND(fVar4);
-          if (local_30 <= 1) {
-            local_30 = 1;
-          }
-          **(int **)(iVar3 + 4) = **(int **)(iVar3 + 4) - local_30;
-          piVar1 = (int *)(*(int *)(iVar3 + 4) + 4);
-          *piVar1 = *piVar1 - local_30;
-          if (*(int *)(*(int *)(iVar3 + 4) + 4) < 0) {
-            *(undefined4 *)(*(int *)(iVar3 + 4) + 4) = 0;
-          }
-          if (**(int **)(iVar3 + 4) < 0) {
-            **(undefined4 **)(iVar3 + 4) = 0;
-          }
-          if (*(int *)(*(int *)(*(int *)(iVar3 + 4) + 0x2c) + 0x30) >= 1) {
-            fVar4 = __CHP(g_x87_lost);
-            *(int *)(*(int *)(*(int *)(iVar3 + 4) + 0x2c) + 0x30) = (int)ROUND(fVar4);
-          }
-          else {
-            *(undefined4 *)(*(int *)(*(int *)(iVar3 + 4) + 0x2c) + 0x30) = 0;
-          }
-          if (((**(int **)(iVar3 + 4) == 0) || (*(int *)(*(int *)(iVar3 + 4) + 4) == 0)) || ((*(signed char *)(iVar3 + 0x1c) != (signed char)'\0' && (*(int *)(iVar3 + 0x30) < g_game_clock)))) {
-            *(undefined4 *)(*(int *)(iVar3 + 4) + 4) = *(undefined4 *)(iVar3 + 0x2c);
-            *(undefined4 *)(iVar3 + 0x34) = 0;
-            *(undefined4 *)(iVar3 + 0x30) = 0;
-            *(undefined4 *)(iVar3 + 0x38) = 0;
-            texture_tried_free_null(*(undefined4 *)(iVar3 + 8));
-            *(undefined4 *)(iVar3 + 8) = 0;
-            *(int *)(param_1 + 0x594) = *(int *)(param_1 + 0x594) + -1;
+    for (i = 0; i < *(unsigned *)(ship + 0x590); i++) {
+      beam = &((BeamSlot *)(ship + 0x59c))[i];
+      if (beam->active != 0) {
+        if (beam->drain != 0) {
+          int drain;
+
+          drain = (int)(g_game_clock - beam->start_time) * 0.057214;
+          drain = drain > 1 ? drain : 1;
+          beam->drain->value -= drain;
+          beam->drain->prev -= drain;
+          if (beam->drain->prev < 0)
+            beam->drain->prev = 0;
+          if (beam->drain->value < 0)
+            beam->drain->value = 0;
+          if (beam->drain->unit->level > 0)
+            beam->drain->unit->level = beam->drain->unit->max * (beam->drain->value / 100.0);
+          else
+            beam->drain->unit->level = 0;
+          if (beam->drain->value == 0 || beam->drain->prev == 0 || (beam->timed != (char)0 && beam->end_time < (int)g_game_clock)) {
+            beam->drain->prev = beam->restore;
+            beam->start_time = 0;
+            beam->end_time = 0;
+            beam->active = 0;
+            texture_tried_free_null(beam->effect);
+            beam->effect = 0;
+            (*(int *)(ship + 0x594))--;
           }
         }
-        else {
-          if (*(int *)(iVar3 + 0x30) < g_game_clock) {
-            *(undefined4 *)(iVar3 + 0x38) = 0;
-            *(undefined4 *)(iVar3 + 0x34) = 0;
-            *(undefined4 *)(iVar3 + 0x30) = 0;
-            if (*(int *)(iVar3 + 0xc) != 0) {
-              *(undefined4 *)(*(int *)(iVar3 + 0xc) + 0x30) = 0;
-            }
-            texture_tried_free_null(*(undefined4 *)(iVar3 + 8));
-            *(undefined4 *)(iVar3 + 8) = 0;
-            *(int *)(param_1 + 0x594) = *(int *)(param_1 + 0x594) + -1;
-          }
+        else if ((int)g_game_clock > beam->end_time) {
+          beam->active = 0;
+          beam->start_time = 0;
+          beam->end_time = 0;
+          if (beam->lock != 0)
+            *(int *)(beam->lock + 0x30) = 0;
+          texture_tried_free_null(beam->effect);
+          beam->effect = 0;
+          (*(int *)(ship + 0x594))--;
         }
       }
     }
-    if (*(int *)(param_1 + 0x594) != 0) {
-      weapons_87ec7(param_1);
-    }
+    if (*(int *)(ship + 0x594) != 0)
+      weapons_fire_beams(ship);
   }
-  return;
 }
 
-void weapons_87ec7(int param_1)
-
+/** Fire a ship's beam weapons that are active this frame.  For each weapon slot (0x3c bytes at +0x59c; +0x38 active)
+ *  the beam's 3D effect is placed at the weapon mount (weapons_88250 gives the mount offset) and aimed at the
+ *  target (+0x548), plus the slot's aim offset when +0x1c is set.  Once the beam has charged (level >= 4 from
+ *  texture_cannot_play_null), is not offset-aimed and the range check passes (weapons_beam_hit_roll), the damage grows
+ *  with the time held (capped by the weapon's maximum), the hit side is chosen (texture_8aac1), the shield
+ *  flashes and the damage is applied; the beam is re-aimed at the target's shield point.  Ship type 6 also
+ *  hits shields 0, 3 and 5 for 750 each.  The slot's last-fired time (+0x34) is always updated.
+ *  @note DOS VA 0x87ec7 [asm]. */
+void weapons_fire_beams(int ship)
 {
-  int *local_14;
-  uint local_18;
-  int local_1c;
-  int local_20;
-  float *local_24;
-  float *local_28;
-  float local_2c;
-  int local_30;
-  float local_34;
-  float local_38;
-  float local_3c;
-  float local_40;
-  float local_44;
-  float local_48;
-  uint local_54;
-  float10 fVar3;
-  uint extraout_var;
-  int iVar1;
-  
-  local_2c = runtime_b81ec((float *)(param_1 + 300),(float *)(*(int *)(param_1 + 0x548) + 300));
-  fVar3 = __CHP(g_x87_lost);
-  local_20 = (int)ROUND(fVar3);
-  for (local_18 = 0; local_18 < *(uint *)(param_1 + 0x590); local_18 = local_18 + 1) {
-    local_14 = (int *)(param_1 + 0x59c + local_18 * 0x3c);
-    if (local_14[0xe] != 0) {
-      weapons_88250(param_1,&local_3c,local_14);
-      local_48 = *(float *)(param_1 + 300) + local_3c;
-      local_44 = *(float *)(param_1 + 0x130) + local_34;
-      local_40 = *(float *)(param_1 + 0x134) - local_38;
-      runtime_bb658(*local_14,&local_48);
-      local_28 = *(float **)(*(int *)(*(int *)(*(int *)(*local_14 + 0x18) + 8) + 8) + 0xc);
-      iVar1 = *(int *)(param_1 + 0x548);
-      local_24 = (float *)(iVar1 + 300);
-      *local_28 = *local_24 - local_48;
-      local_28[1] = local_40 - *(float *)(iVar1 + 0x134);
-      local_28[2] = *(float *)(iVar1 + 0x130) - local_44;
-      if ((signed char)local_14[7] != '\0') {
-        *local_28 = (float)local_14[8] + *local_28;
-        local_28[1] = (float)local_14[9] + local_28[1];
-        local_28[2] = (float)local_14[10] + local_28[2];
+  int side;
+  float power;
+  float age;
+  float pt[3];
+  float off[3];
+  int level;
+  float *vec;
+  float *tgt;
+  int dist;
+  int damage;
+  unsigned i;
+  int *weap;
+
+  dist = vec_distance((float *)(ship + 0x12c), (float *)(*(int *)(ship + 0x548) + 0x12c));
+  for (i = 0; i < *(unsigned *)(ship + 0x590); i++) {
+    weap = (int *)(ship + 0x59c + i * 0x3c);
+    if (weap[0xe] != 0) {
+      weapons_88250(ship, off, weap);
+      pt[0] = *(float *)(ship + 0x12c) + off[0];
+      pt[1] = *(float *)(ship + 0x130) + off[2];
+      pt[2] = *(float *)(ship + 0x134) - off[1];
+      runtime_bb658(weap[0], pt);
+      vec = *(float **)(*(int *)(*(int *)(*(int *)(weap[0] + 0x18) + 8) + 8) + 0xc);
+      tgt = (float *)(*(int *)(ship + 0x548) + 0x12c);
+      vec[0] = tgt[0] - pt[0];
+      vec[1] = pt[2] - tgt[2];
+      vec[2] = tgt[1] - pt[1];
+      if (*(char *)(weap + 7) != (char)0) {
+        vec[0] = *(float *)(weap + 8) + vec[0];
+        vec[1] = *(float *)(weap + 9) + vec[1];
+        vec[2] = *(float *)(weap + 10) + vec[2];
       }
-      if (*(int *)(*(int *)local_14[2] + 0xc) <= *(int *)(local_14[2] + 0x14)) {
-        *(undefined4 *)(local_14[2] + 0x14) = 0;
-      }
-      local_30 = texture_cannot_play_null(local_14[2]);
-      if ((3 < local_30) && ((signed char)local_14[7] == '\0')) {
-        fVar3 = __CHP(g_x87_lost);
-        local_2c = (float)(int)ROUND(fVar3);
-        if ((int)(weapons_88af2(local_20,local_2c)) != 0) {
-          local_2c = (float)(g_game_clock - local_14[0xd]);
-          fVar3 = __CHP(g_x87_lost);
-          local_2c = (float)(int)ROUND(fVar3);
-          local_1c = weapons_88b7d(local_20,local_2c);
-          local_54 = texture_8aac1(param_1,*(int *)(param_1 + 0x548) + 300);
-          if (*(int *)(*(int *)(param_1 + 0x548) + 0x1c) != 2) {
-            if (local_54 == 6) {
-              local_54 = 5;
-            }
-            else if (local_54 == 7) {
-              local_54 = 1;
-            }
-          }
-          if (local_30 == 4) {
-            shields_could_create_shield(*(undefined4 *)(param_1 + 0x548),param_1 + 300,local_54);
-          }
-          iVar1 = *(int *)(*(int *)(param_1 + 0x548) + 0x70c);
-          local_24 = (float *)(iVar1 + 4);
-          *local_28 = *local_24 - local_48;
-          local_28[1] = local_40 - *(float *)(iVar1 + 0xc);
-          local_28[2] = *(float *)(iVar1 + 8) - local_44;
-          damage_shield_holding_at(*(undefined4 *)(*(int *)(param_1 + 0x548) + 0x564),local_54,local_1c);
+      if (*(int *)(weap[2] + 0x14) >= *(int *)(*(int *)weap[2] + 0xc))
+        *(int *)(weap[2] + 0x14) = 0;
+      level = texture_cannot_play_null(weap[2]);
+      if (level >= 4 && *(char *)(weap + 7) == (char)0 &&
+          weapons_beam_hit_roll(dist, (int)*(float *)(*(int *)(ship + 0x548) + 0x194)) != 0) {
+        age = (int)(g_game_clock - weap[0xd]) * 0.057214;
+        power = *(int *)(weap[3] + 0x44) * age;
+        if (*(int *)(weap[3] + 0x30) < power)
+          power = *(int *)(weap[3] + 0x30);
+        damage = weapons_beam_damage(dist, (int)power);
+        side = texture_8aac1(ship, *(int *)(ship + 0x548) + 0x12c);
+        if (*(int *)(*(int *)(ship + 0x548) + 0x1c) != 2) {
+          if (side == 6)
+            side = 5;
+          else if (side == 7)
+            side = 1;
         }
+        if (level == 4)
+          shields_could_create_shield(*(int *)(ship + 0x548), ship + 0x12c, side);
+        tgt = (float *)(*(int *)(*(int *)(ship + 0x548) + 0x70c) + 4);
+        vec[0] = tgt[0] - pt[0];
+        vec[1] = pt[2] - tgt[2];
+        vec[2] = tgt[1] - pt[1];
+        damage_shield_holding_at(*(int *)(*(int *)(ship + 0x548) + 0x564), side, damage);
       }
-      if (*(int *)(param_1 + 0x15) >> 0x18 == 6) {
-        damage_shield_holding_at(*(undefined4 *)(*(int *)(param_1 + 0x548) + 0x564),0,0x2ee);
-        damage_shield_holding_at(*(undefined4 *)(*(int *)(param_1 + 0x548) + 0x564),3,0x2ee);
-        damage_shield_holding_at(*(undefined4 *)(*(int *)(param_1 + 0x548) + 0x564),5,0x2ee);
+      if (*(signed char *)(ship + 0x18) == 6) {
+        damage_shield_holding_at(*(int *)(*(int *)(ship + 0x548) + 0x564), 0, 0x2ee);
+        damage_shield_holding_at(*(int *)(*(int *)(ship + 0x548) + 0x564), 3, 0x2ee);
+        damage_shield_holding_at(*(int *)(*(int *)(ship + 0x548) + 0x564), 5, 0x2ee);
       }
-      if (g_ui_mode == 7) {
-        runtime_bb504(*local_14);
-      }
+      if (g_ui_mode == 7)
+        runtime_bb504(weap[0]);
     }
-    local_14[0xd] = g_game_clock;
+    weap[0xd] = g_game_clock;
   }
-  return;
 }
 
 /** @brief (not yet identified)
@@ -1556,7 +1575,7 @@ undefined1 weapons_could_load_phaser(int param_1,undefined4 param_2)
     local_1c = *(int *)(*(int *)(param_1 + 0x564) + 0x20) + 0x4e0;
   }
   for (local_24 = 0; local_24 < *(uint *)(param_1 + 0x590); local_24 = local_24 + 1) {
-    pvVar1 = _ncalloc(0x7c,0xfbd7e);
+    pvVar1 = _ncalloc(0x7c,"p->obj","..\\space\\weapons.cpp",0x7b0);
     *(void **)(local_24 * 0x3c + param_1 + 0x59c) = pvVar1;
     if (*(int *)(local_24 * 0x3c + param_1 + 0x59c) == 0) {
       mono_print("%s\n","No memory");
@@ -1569,7 +1588,7 @@ undefined1 weapons_could_load_phaser(int param_1,undefined4 param_2)
       mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\weapons.cpp",0x7b4);
       sttng_fatal_error(0,"Couldn\'t load PHASER.3DV",config_error_exit_code());
     }
-    puVar4 = (undefined4 *)(_ncalloc(0x68,0xfbe65));
+    puVar4 = (undefined4 *)(_ncalloc(0x68,"OBJLIST","..\\space\\weapons.cpp",0x7b6));
     *puVar4 = 0x3e800;
     puVar4[1] = 0x300;
     puVar4[2] = (undefined4)(puVar3);
@@ -1629,86 +1648,88 @@ void weapons_8879a(int param_1,int param_2)
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x888b2, 103 bytes. */
-void weapons_888b2(undefined4 *param_1,int param_2)
-
+/** As weapons_gauge_init_tenths, with the level as a percentage (current / maximum * 100).
+ *  @note DOS VA 0x888b2 [asm]. */
+void weapons_gauge_init_percent(int *gauge, int unit)
 {
-  int *extraout_EAX;
-  int iVar1;
-  int local_14;
-  
-  iVar1 = *(int *)(DAT_001896a8 + 0x20);
-  *extraout_EAX = (int)ROUND(__CHP(g_x87_lost));
-  param_1[1] = *param_1;
-  param_1[0xb] = iVar1 + param_2 * 0x9c;
-  return;
+  char *units;
+
+  units = *(char **)(DAT_001896a8 + 0x20);
+  gauge[0] = (float)*(int *)(units + unit * 0x9c + 0x30) / *(int *)(units + unit * 0x9c + 0x38) * 100.0;
+  gauge[1] = gauge[0];
+  gauge[0xb] = (int)(units + unit * 0x9c);
 }
 
-void weapons_88919(int param_1)
+extern int g_shield_gauge_unit_level[6];  /**< DOS 0x210e60: each shield's unit level last shown */
+extern int g_shield_gauge_value[6];       /**< DOS 0x210e78: each shield gauge's percentage last shown */
 
+/** Set (init != 0) or refresh the six shield gauges of the combat panel (g_space_env +0x88, 0x30 bytes each):
+ *  each shows its unit's level as a percentage and prints it as "%3d %%" into its label (panel item 10 + i).
+ *  On refresh, a gauge whose unit level or value changed is recomputed, its label redrawn (awayteam_318a5) and the
+ *  gauge redrawn (awayteam_3228c).
+ *  @note DOS VA 0x88919 [asm]. */
+void weapons_shield_gauges_update(int init)
 {
-  int *extraout_EAX;
-  int *extraout_EAX_00;
-  int *local_14;
-  uint local_20;
-  int local_1c;
-  undefined4 *local_18;
-  float10 fVar4;
-  
-  if (param_1 != 0) {
-    for (local_20 = 0; local_20 < 6; local_20 = local_20 + 1) {
-      local_18 = (undefined4 *)(*(int *)(DAT_001896a4 + 0x88) + local_20 * 0x30);
-      *(undefined4 *)(&DAT_00210e60 + local_20 * 4) = *(undefined4 *)(local_18[0xb] + 0x30);
-      fVar4 = __CHP(g_x87_lost);
-      *extraout_EAX = (int)ROUND(fVar4);
-      *(undefined4 *)(&DAT_00210e78 + local_20 * 4) = *local_18;
-      runtime_b0b03(*(undefined4 *)(*(int *)(DAT_001896a4 + 0x84) + (local_20 + 10) * 0x14 + 0x10), "%3d %%",*local_18);
+  unsigned i;
+  char * text;
+  StatusGauge * gauge;
+  GaugeUnit * unit;
+
+  if (init != 0) {
+    for (i = 0; i < 6; i++) {
+      gauge = &g_combat_panel->gauges[i];
+      unit = gauge->unit;
+      g_shield_gauge_unit_level[i] = gauge->unit->level;
+      gauge->value = (float)unit->level / unit->max * 100.0;
+      g_shield_gauge_value[i] = gauge->value;
+      text = g_combat_panel->items[i + 10].text;
+      runtime_b0b03(text, "%3d %%", gauge->value);
     }
   }
   else {
-    for (local_20 = 0; local_20 < 6; local_20 = local_20 + 1) {
-      local_14 = (int *)(*(int *)(DAT_001896a4 + 0x88) + local_20 * 0x30);
-      local_1c = local_14[0xb];
-      if ((*(int *)(local_1c + 0x30) != *(int *)(&DAT_00210e60 + local_20 * 4)) || (*local_14 != *(int *)(&DAT_00210e78 + local_20 * 4))) {
-        fVar4 = __CHP(g_x87_lost);
-        *extraout_EAX_00 = (int)ROUND(fVar4);
-        *(undefined4 *)(&DAT_00210e60 + local_20 * 4) = *(undefined4 *)(local_1c + 0x30);
-        *(int *)(&DAT_00210e78 + local_20 * 4) = *local_14;
-        runtime_b0b03(*(undefined4 *)(*(int *)(DAT_001896a4 + 0x84) + (local_20 + 10) * 0x14 + 0x10), "%3d %%",*local_14);
-        awayteam_318a5(*(int *)(DAT_001896a4 + 0x84) + (local_20 + 10) * 0x14);
-        awayteam_3228c(local_14);
+    for (i = 0; i < 6; i++) {
+      gauge = &g_combat_panel->gauges[i];
+      unit = gauge->unit;
+      if (unit->level != g_shield_gauge_unit_level[i] || gauge->value != g_shield_gauge_value[i]) {
+        gauge->value = (float)unit->level / unit->max * 100.0;
+        g_shield_gauge_unit_level[i] = unit->level;
+        g_shield_gauge_value[i] = gauge->value;
+        text = g_combat_panel->items[i + 10].text;
+        runtime_b0b03(text, "%3d %%", gauge->value);
+        awayteam_318a5(&g_combat_panel->items[i + 10]);
+        awayteam_3228c(gauge);
       }
     }
   }
-  return;
 }
 
-bool weapons_88af2(undefined4 param_1,undefined4 param_2)
-
+/** Roll whether a beam hits: the chance in percent is (18000 - range) / 18000 * (6000 - evasion) / 6000 * 100
+ *  (evasion: the target's +0x194, e.g. its speed), against util_random_below(100).
+ *  @note DOS VA 0x88af2 [asm]. */
+short weapons_beam_hit_roll(int range, int evasion)
 {
-  int local_18;
-  int local_14;
-  int extraout_EAX;
-  float10 fVar1;
-  double local_20;
-  
-  fVar1 = (int)(util_random_below(100));
-  return extraout_EAX < (int)ROUND(fVar1);
+  float chance;
+
+  chance = (18000.0 - range) / 18000.0;
+  chance *= (6000.0 - evasion) / 6000.0;
+  chance *= 100.0;
+  if ((int)util_random_below(100) < (int)chance)
+    return 1;
+  else
+    return 0;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x88b7d, 125 bytes. */
-int weapons_88b7d(int param_1,int param_2)
-
+/** Beam damage at a range: none beyond 11250; else ((11250 - range) / 714 + K)^2 * power / 250.
+ *  @note DOS VA 0x88b7d [asm]. */
+int weapons_beam_damage(int range, int power)
 {
-  float10 fVar1;
-  int local_18;
-  
-  if (param_1 > 0x2bf2) {
-    local_18 = 0;
-  }
-  else {
-    fVar1 = __CHP(g_x87_lost);
-    local_18 = ((int)ROUND(fVar1) * (int)ROUND(fVar1) * param_2) / 0xfa;
-  }
-  return local_18;
+  int d;
+
+  if (range > 0x2bf2)
+    return 0;
+  d = (0x2bf2 - range) / 0x2ca + 6.75;
+  d *= d;
+  d *= power;
+  d /= 0xfa;
+  return d;
 }

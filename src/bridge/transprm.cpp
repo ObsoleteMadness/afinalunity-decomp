@@ -749,7 +749,7 @@ undefined4 transprm_67a19(undefined4 param_1,char *param_2,int param_3)
   local_14 = false;
   if (DAT_0016131c != -1) {
     if (*param_2 == '\x04') {
-      awaycurs_3d89d(0,0xffffffff);
+      awaycurs_install_cursor(0,0xffffffff);
       local_1c = 0;
       while( true ) {
         if (3 < local_1c) goto LAB_00067b64;
@@ -811,7 +811,7 @@ LAB_00067b64:
         local_48 = (int *)0x0;
       }
       sprite_update_all(&DAT_0020fa10,1);
-      awaycurs_3d89d(local_48,local_40);
+      awaycurs_install_cursor(local_48,local_40);
       if (local_48 != (int *)0x0) {
         self = (Menu *)sprite_destroy(local_48,0);
         util_free(self);
@@ -856,12 +856,12 @@ undefined4 transprm_67e6e(undefined4 param_1,undefined1 *param_2,int param_3)
     break;
   case 6:
     DAT_002109dc = -1;
-    awaycurs_3d691(3,1);
+    awaycurs_select_cursor(3,1);
     local_20 = 0xffffffff;
     break;
   case 7:
     DAT_002109dc = -1;
-    awaycurs_3d691(0xffffffff,0);
+    awaycurs_select_cursor(0xffffffff,0);
     local_20 = 0xffffffff;
   }
   return local_20;
@@ -903,7 +903,7 @@ int transprm_68036(void)
   }
   speeches_661f2();
   if (local_2c != -2) {
-    awaycurs_3d691(0xffffffff,0);
+    awaycurs_select_cursor(0xffffffff,0);
   }
   return local_2c;
 }
@@ -1043,15 +1043,15 @@ undefined4 transprm_68355(int param_1,int param_2,undefined4 param_3)
       local_64[0] = 3;
       local_58 = 0;
       local_54 = (code *)(transprm_6830c);
-      newwins_1c63a(DAT_00210a24,local_64);
+      newwins_add_item(DAT_00210a24,local_64);
       local_64[0] = 4;
       local_58 = 0;
       local_54 = (code *)(transprm_6830c);
-      newwins_1c63a(DAT_00210a24,local_64);
+      newwins_add_item(DAT_00210a24,local_64);
       local_64[0] = 1;
       local_58 = 0;
       local_54 = (code *)(transprm_6830c);
-      newwins_1c63a(DAT_00210a24,local_64);
+      newwins_add_item(DAT_00210a24,local_64);
       sprite_24492(DAT_00210a24,local_20);
       local_48 = util_alloc_zeroed(0xb8,"..\\bridge\\transprm.cpp",0x66d);
       local_44 = local_48;
@@ -1197,15 +1197,15 @@ void transprm_build_room_controls(undefined4 screen_window)
   frame.event.kind = 1;
   frame.event.argument = 0;
   frame.event.callback = (code *)(transprm_67a19);
-  newwins_1c63a(screen_window,(byte *)&frame.event);
+  newwins_add_item(screen_window,(byte *)&frame.event);
   frame.event.kind = 4;
   frame.event.argument = 0;
   frame.event.callback = (code *)(transprm_67a19);
-  newwins_1c63a(screen_window,(byte *)&frame.event);
+  newwins_add_item(screen_window,(byte *)&frame.event);
   frame.event.kind = 10;
   frame.event.argument = 0;
   frame.event.callback = (code *)(transprm_6810a);
-  newwins_1c63a(screen_window,(byte *)&frame.event);
+  newwins_add_item(screen_window,(byte *)&frame.event);
   /* Create the upper pane and the four transporter pad hotspots. */
   frame.topPaneStorage.allocated = (int *)util_alloc_zeroed(0x38,"..\\bridge\\transprm.cpp",0x6c0);
   frame.topPaneStorage.checked = frame.topPaneStorage.allocated;
@@ -1234,7 +1234,7 @@ void transprm_build_room_controls(undefined4 screen_window)
     frame.event.kind = 3;
     frame.event.argument = (undefined4)frame.index;
     frame.event.callback = (code *)(transprm_677bf);
-    newwins_1c63a(frame.childWindow,(byte *)&frame.event);
+    newwins_add_item(frame.childWindow,(byte *)&frame.event);
   }
   /* Create the lower pane with list selectors, rows, and scroll controls. */
   frame.bottomPaneStorage.allocated = (int *)util_alloc_zeroed(0x38,"..\\bridge\\transprm.cpp",0x6ca);
@@ -1258,7 +1258,7 @@ void transprm_build_room_controls(undefined4 screen_window)
   frame.event.kind = 8;
   frame.event.argument = 0;
   frame.event.callback = (code *)(transprm_66bdd);
-  newwins_1c63a(DAT_00210a4c,(byte *)&frame.event);
+  newwins_add_item(DAT_00210a4c,(byte *)&frame.event);
   frame.crewSelectorStorage.allocated = (int *)util_alloc_zeroed(0x38,"..\\bridge\\transprm.cpp",0x6d6);
   frame.crewSelectorStorage.checked = frame.crewSelectorStorage.allocated;
   if (frame.crewSelectorStorage.checked) {
@@ -1271,7 +1271,7 @@ void transprm_build_room_controls(undefined4 screen_window)
   frame.event.kind = 3;
   frame.event.argument = 1;
   frame.event.callback = (code *)(transprm_68355);
-  newwins_1c63a(DAT_00210a48,(byte *)&frame.event);
+  newwins_add_item(DAT_00210a48,(byte *)&frame.event);
   frame.equipmentSelectorStorage.allocated = (int *)util_alloc_zeroed(0x38,"..\\bridge\\transprm.cpp",0x6d9);
   frame.equipmentSelectorStorage.checked = frame.equipmentSelectorStorage.allocated;
   if (frame.equipmentSelectorStorage.checked) {
@@ -1284,7 +1284,7 @@ void transprm_build_room_controls(undefined4 screen_window)
   frame.event.kind = 3;
   frame.event.argument = 0;
   frame.event.callback = (code *)(transprm_68355);
-  newwins_1c63a(DAT_00210a44,(byte *)&frame.event);
+  newwins_add_item(DAT_00210a44,(byte *)&frame.event);
   for (frame.index = 0; frame.index < 5; ++frame.index) {
     frame.leftListRowStorage.allocated = (int *)util_alloc_zeroed(0x38,"..\\bridge\\transprm.cpp",0x6dd);
     frame.leftListRowStorage.checked = frame.leftListRowStorage.allocated;
@@ -1298,7 +1298,7 @@ void transprm_build_room_controls(undefined4 screen_window)
     frame.event.kind = 3;
     frame.event.argument = (undefined4)frame.index;
     frame.event.callback = (code *)(transprm_67449);
-    newwins_1c63a(frame.childWindow,(byte *)&frame.event);
+    newwins_add_item(frame.childWindow,(byte *)&frame.event);
     frame.rightListRowStorage.allocated = (int *)util_alloc_zeroed(0x38,"..\\bridge\\transprm.cpp",0x6df);
     frame.rightListRowStorage.checked = frame.rightListRowStorage.allocated;
     if (frame.rightListRowStorage.checked) {
@@ -1311,7 +1311,7 @@ void transprm_build_room_controls(undefined4 screen_window)
     frame.event.kind = 3;
     frame.event.argument = (undefined4)frame.index;
     frame.event.callback = (code *)(transprm_67569);
-    newwins_1c63a(frame.childWindow,(byte *)&frame.event);
+    newwins_add_item(frame.childWindow,(byte *)&frame.event);
   }
   frame.listScrollAreaStorage.allocated = (int *)util_alloc_zeroed(0x38,"..\\bridge\\transprm.cpp",0x6e2);
   frame.listScrollAreaStorage.checked = frame.listScrollAreaStorage.allocated;
@@ -1325,7 +1325,7 @@ void transprm_build_room_controls(undefined4 screen_window)
   frame.event.kind = 3;
   frame.event.argument = 0;
   frame.event.callback = (code *)(transprm_scroll_callback);
-  newwins_1c63a(frame.childWindow,(byte *)&frame.event);
+  newwins_add_item(frame.childWindow,(byte *)&frame.event);
   frame.listBackdropStorage.allocated = (int *)util_alloc_zeroed(0x38,"..\\bridge\\transprm.cpp",0x6e5);
   frame.listBackdropStorage.checked = frame.listBackdropStorage.allocated;
   if (frame.listBackdropStorage.checked) {
@@ -1366,19 +1366,19 @@ void transprm_build_room_controls(undefined4 screen_window)
   frame.event.kind = 3;
   frame.event.argument = 0;
   frame.event.callback = (code *)(transprm_67e6e);
-  newwins_1c63a(frame.childWindow,(byte *)&frame.event);
+  newwins_add_item(frame.childWindow,(byte *)&frame.event);
   frame.event.kind = 6;
   frame.event.argument = 0;
   frame.event.callback = (code *)(transprm_67e6e);
-  newwins_1c63a(frame.childWindow,(byte *)&frame.event);
+  newwins_add_item(frame.childWindow,(byte *)&frame.event);
   frame.event.kind = 7;
   frame.event.argument = 0;
   frame.event.callback = (code *)(transprm_67e6e);
-  newwins_1c63a(frame.childWindow,(byte *)&frame.event);
+  newwins_add_item(frame.childWindow,(byte *)&frame.event);
   frame.event.kind = 1;
   frame.event.argument = 0;
   frame.event.callback = (code *)(transprm_67e6e);
-  newwins_1c63a(frame.childWindow,(byte *)&frame.event);
+  newwins_add_item(frame.childWindow,(byte *)&frame.event);
   frame.destinationPaneStorage.allocated = (int *)util_alloc_zeroed(0x38,"..\\bridge\\transprm.cpp",0x6fd);
   frame.destinationPaneStorage.checked = frame.destinationPaneStorage.allocated;
   if (frame.destinationPaneStorage.checked) {
@@ -1391,7 +1391,7 @@ void transprm_build_room_controls(undefined4 screen_window)
   frame.event.kind = 3;
   frame.event.argument = (undefined4)frame.index;
   frame.event.callback = (code *)(transprm_678c0);
-  newwins_1c63a(DAT_00210a50,(byte *)&frame.event);
+  newwins_add_item(DAT_00210a50,(byte *)&frame.event);
   frame.previousDestinationStorage.allocated = (int *)util_alloc_zeroed(0x4c,"..\\bridge\\transprm.cpp",0x700);
   frame.previousDestinationStorage.checked = frame.previousDestinationStorage.allocated;
   if (frame.previousDestinationStorage.checked) {
@@ -1434,15 +1434,15 @@ void transprm_build_room_controls(undefined4 screen_window)
   frame.event.kind = 3;
   frame.event.argument = 0;
   frame.event.callback = (code *)(transprm_68036);
-  newwins_1c63a(DAT_00210a30,(byte *)&frame.event);
+  newwins_add_item(DAT_00210a30,(byte *)&frame.event);
   frame.event.kind = 6;
   frame.event.argument = (undefined4)(DAT_00210a30);
   frame.event.callback = (code *)(speeches_66058);
-  newwins_1c63a(DAT_00210a30,(byte *)&frame.event);
+  newwins_add_item(DAT_00210a30,(byte *)&frame.event);
   frame.event.kind = 7;
   frame.event.argument = 0;
   frame.event.callback = (code *)(speeches_66058);
-  newwins_1c63a(DAT_00210a30,(byte *)&frame.event);
+  newwins_add_item(DAT_00210a30,(byte *)&frame.event);
   newwins_20d30(DAT_00210a30);
   return;
 }
@@ -1649,7 +1649,7 @@ int transporter_room_loop(void)
   DAT_0016131c = 0xffffffff;
   *(undefined2 *)&DAT_00210ab2 = 0xffff;
   *(undefined2 *)&DAT_00210ab4 = 0xffff;
-  awaycurs_3d89d(0,0xffffffff);
+  awaycurs_install_cursor(0,0xffffffff);
 
   /* 3. Ensure object 0x7003 (tricorder) is absent in world 3 and present in all other worlds. */
   tricorder = (Object *)object_find(TRANSP_OBJ_TRICORDER);
@@ -1718,8 +1718,8 @@ int transporter_room_loop(void)
     if (g_vmstate->beamWorld != TRANSP_WORLD_AUTO_BEAM) {
       transprm_6955c();
     }
-    awaycurs_3d691(0xffffffff,0);
-    awaycurs_3db6a(1);
+    awaycurs_select_cursor(0xffffffff,0);
+    awaycurs_idle_cursor_timer(1);
     g_vmstate->selectedId = object_first_crew(g_transp_crew_away);
     g_vmstate->selected = (Object *)object_find(g_vmstate->selectedId);
 
@@ -2046,7 +2046,7 @@ undefined4 transprm_6a559(int param_1)
   }
   else {
     DAT_00210a40 = 1;
-    awaycurs_3db6a(1);
+    awaycurs_idle_cursor_timer(1);
     if (param_1 != 2) {
       local_28 = 0;
       for (local_1c = (int *)(&g_mission_crew + (iVar1 + -1) * 0x18); *local_1c != -1;
@@ -2100,7 +2100,7 @@ LAB_0006a68c:
         }
       }
     }
-    awaycurs_3db6a(0);
+    awaycurs_idle_cursor_timer(0);
     local_24 = 0xb;
   }
   return local_24;

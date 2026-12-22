@@ -197,9 +197,9 @@ int speeches_66058(void *widget, int *event)
 {
   (void)widget;
   if (event[3] != 0) {
-    awaycurs_3d691(3, 1);
+    awaycurs_select_cursor(3, 1);
   } else {
-    awaycurs_3d691(-1, 0);
+    awaycurs_select_cursor(-1, 0);
   }
   return -2;
 }

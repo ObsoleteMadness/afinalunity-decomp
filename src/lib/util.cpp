@@ -383,7 +383,7 @@ undefined * key_read_struct(void)
     DAT_0020fb7c = (int)DAT_0020fb7c >> 0x10 & 0xff;
     DAT_0020fb88 = 0;
   }
-  return &DAT_0020fb7c;
+  return (undefined1 *)&DAT_0020fb7c;
 }
 
 #define DAT_0020fb6c (*(int **)&DAT_0020fb6c)

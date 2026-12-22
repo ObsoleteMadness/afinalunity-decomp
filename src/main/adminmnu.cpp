@@ -80,7 +80,7 @@ undefined4 load_savegame(int param_1)
   int iStack_14;
   
   iStack_14 = 0;
-  awaycurs_3db6a(1);
+  awaycurs_idle_cursor_timer(1);
   runtime_b0b03(auStack_128,"%ssavegame\\savegame.%d",&g_install_path,param_1 + 1);
   iStack_24 = runtime_b0d1e(auStack_128,"rb");
   if (iStack_24 != 0) {
@@ -114,7 +114,7 @@ undefined4 load_savegame(int param_1)
     }
     runtime_b0f7e(iStack_24);
   }
-  awaycurs_3db6a(0);
+  awaycurs_idle_cursor_timer(0);
   if (iStack_14 == 0) {
     mono_print("Load game error in ADMINMNU.CPP\n");
     DAT_00189534 = 1;
@@ -654,29 +654,29 @@ void adminmnu_115fe(undefined4 param_1,int param_2)
   local_84[0] = 3;
   local_78 = 0;
   local_74 = (code *)(adminmnu_select_game_load);
-  newwins_1c63a(local_68,local_84);
+  newwins_add_item(local_68,local_84);
   if (param_2 != 0) {
     local_68 = (int *)new("..\\main\\adminmnu.cpp",0x33e) NEW_newwins_1ae45_38(param_1,0x10f,0xfe,0x174,0x10f,0);
     local_84[0] = 3;
     local_78 = 0;
     local_74 = (code *)(adminmnu_select_slot_save);
-    newwins_1c63a(local_68,local_84);
+    newwins_add_item(local_68,local_84);
   }
   local_68 = (int *)new("..\\main\\adminmnu.cpp",0x342) NEW_newwins_1ae45_38(param_1,0x2d,0x11c,0x92,0x12d,0);
   local_84[0] = 3;
   local_78 = 0;
   local_74 = (code *)(adminmnu_start_new_game);
-  newwins_1c63a(local_68,local_84);
+  newwins_add_item(local_68,local_84);
   local_68 = (int *)new("..\\main\\adminmnu.cpp",0x345) NEW_newwins_1ae45_38(param_1,0x111,0x11c,0x176,0x12d,0);
   local_84[0] = 3;
   local_78 = 0;
   local_74 = (code *)(adminmnu_quit_game);
-  newwins_1c63a(local_68,local_84);
+  newwins_add_item(local_68,local_84);
   local_68 = (int *)new("..\\main\\adminmnu.cpp",0x348) NEW_newwins_1ae45_38(param_1,0x22,0x141,0xb0,0x16b,0);
   local_84[0] = 3;
   local_78 = 0;
   local_74 = (code *)(adminmnu_select_sound_volume);
-  newwins_1c63a(local_68,local_84);
+  newwins_add_item(local_68,local_84);
   if (!!(DAT_00102abc)) {
     local_70 = resmgr_entry_ptr(DAT_00189548,0xe);
     local_6c = resmgr_entry_ptr(DAT_00189548,0xf);
@@ -728,33 +728,33 @@ void adminmnu_115fe(undefined4 param_1,int param_2)
   local_84[0] = 8;
   local_78 = 0;
   local_74 = (code *)(adminmnu_10f5f);
-  newwins_1c63a(DAT_0018954c,local_84);
+  newwins_add_item(DAT_0018954c,local_84);
   local_84[0] = 3;
   local_78 = 0;
   local_74 = (code *)(adminmnu_handle_panel_click);
-  newwins_1c63a(DAT_0018954c,local_84);
+  newwins_add_item(DAT_0018954c,local_84);
   local_84[0] = 1;
   local_78 = 0;
   local_74 = (code *)(adminmnu_handle_panel_click);
-  newwins_1c63a(DAT_0018954c,local_84);
+  newwins_add_item(DAT_0018954c,local_84);
   *(ushort *)(DAT_0018954c + 5) |= 0x404;
   local_68 = (int *)new("..\\main\\adminmnu.cpp",0x37d) NEW_newwins_1ae45_38(param_1,0xa6,0x10c,0x101,0x11d,0);
   local_84[0] = 3;
   local_78 = 0;
   local_74 = (code *)(adminmnu_handle_panel_click);
-  newwins_1c63a(local_68,local_84);
+  newwins_add_item(local_68,local_84);
   DAT_00189550 = (undefined4)new("..\\main\\adminmnu.cpp",0x380) NEW_newwins_1ae45_38(param_1,5,5,10,10,0);
   *(byte *)((char *)DAT_00189550 + 0x15) |= 4;
   local_84[0] = 8;
   local_78 = 0;
   local_74 = (code *)(adminmnu_1139a);
-  newwins_1c63a(DAT_00189550,local_84);
+  newwins_add_item(DAT_00189550,local_84);
   local_68 = (int *)new("..\\main\\adminmnu.cpp",900) NEW_newwins_1ae45_38(param_1,0xd8,0x15,0x178,0x25,0);
   *(byte *)((char *)local_68 + 0x15) |= 4;
   local_84[0] = 8;
   local_78 = 0;
   local_74 = (code *)(adminmnu_10e86);
-  newwins_1c63a(local_68,local_84);
+  newwins_add_item(local_68,local_84);
   return;
 }
 
@@ -865,18 +865,18 @@ uint adminmnu_title(undefined4 param_1)
   local_174[0] = 10;
   local_168 = 0;
   local_164 = (code *)(adminmnu_11e06);
-  newwins_1c63a(DAT_00189538,local_174);
+  newwins_add_item(DAT_00189538,local_174);
   local_174[0] = 5;
   local_168 = 0;
   local_164 = (code *)(adminmnu_11e46);
-  newwins_1c63a(DAT_00189538,local_174);
+  newwins_add_item(DAT_00189538,local_174);
   memset(&DAT_001894ec,0,0xb);
   DAT_001894ec = 2;
   memset(&DAT_001894f8,0,0xe);
   DAT_001894f8 = 2;
   DAT_00189534 = 0;
   DAT_0018952c = 0;
-  awaycurs_3d791(1);
+  awaycurs_cursor_stack(1);
   sounds_22ce4(0);
   local_34 = (int)(*(undefined4 *)((char *)&DAT_00189554 + 2)) >> 0x18;
   (*(undefined4 *)((char *)&DAT_00189554 + 2)) = (*(undefined4 *)((char *)&DAT_00189554 + 2)) & 0xffffff;
@@ -899,7 +899,7 @@ uint adminmnu_title(undefined4 param_1)
     sounds_load_ambient_track((char *)(&DAT_000f0390),0,0,0x3fff);
     sounds_22ce4(1);
   }
-  awaycurs_3d791(0);
+  awaycurs_cursor_stack(0);
   awayteam_restore_draw_state();
   if (local_38 != (Menu *)0x0) {
     sound_free_sample(local_38);

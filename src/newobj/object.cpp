@@ -114,7 +114,7 @@ void result_move_object(Object *object, int unknown);  /**< DOS 0xa52f8 */
 char result_within_distance(int distance, int x1, int y1, int x2, int y2);   /**< DOS 0xa58e2 */
 void talk_string(int world, Object *object, int speaker, char *text, int value4, int value8, int value0);   /**< DOS 0xafd5f */
 char *lib3d_stock_fail_line(int kind, int who, int flags);   /**< DOS 0xb0874 */
-void awaycurs_3db6a(char busy);                        /**< DOS 0x3db6a [inf] shows or hides the busy cursor */
+void awaycurs_idle_cursor_timer(char busy);                        /**< DOS 0x3db6a [inf] shows or hides the busy cursor */
 int awayteam_3c405(Object *walker, void *to, void (*done)(void *walker));   /**< DOS 0x3c405 [inf] starts a walk; 0 when already there */
 void load_screen(int screen, int restoring);           /**< DOS 0xa139a */
 void away_ui_build();                                  /**< DOS 0x3b13f */
@@ -926,7 +926,7 @@ unsigned object_perform_action(Object *object, char action, int who, int other, 
     }
     saved = g_action_depth;
     if (g_action_depth == 0) {
-        awaycurs_3db6a(1);
+        awaycurs_idle_cursor_timer(1);
         g_action_who = who;
         g_action_object = object;
         g_action_depth = 1;
@@ -1252,7 +1252,7 @@ unsigned object_perform_action(Object *object, char action, int who, int other, 
                 away_ui_build();
             }
         }
-        awaycurs_3db6a(0);
+        awaycurs_idle_cursor_timer(0);
     }
     g_action_depth = saved;
     if (g_action_depth == 0) {

@@ -13,6 +13,7 @@ Evidence tag: [asm] (bytes and fixups copied from the original).
     python tools/src/image_obj.py            (run tools/src/link_trek.py first: it reads the compiled objects in build/dos_link)"""
 import bisect
 import collections
+import os
 import pathlib
 import pickle
 import re
@@ -79,6 +80,14 @@ def main():
     if args.orig_from:
         for l in open(args.orig_from).read().split():
             (orig_globs if l.startswith("file:") else orig_names).append(l[5:] if l.startswith("file:") else l)
+    # trek/ORIG_KEEP.txt: functions that must still come from the original image for the game to boot (found with
+    # tools/src/dos_bisect.py); one trek/ function name or file:<glob> per line, `#` comments.  AFU_NO_KEEP=1 ignores it (bisecting).
+    keep = R / "trek/ORIG_KEEP.txt"
+    if keep.exists() and not os.environ.get("AFU_NO_KEEP"):
+        for l in keep.read_text("utf-8").splitlines():
+            l = l.split("#")[0].strip()
+            if l:
+                (orig_globs if l.startswith("file:") else orig_names).append(l[5:] if l.startswith("file:") else l)
     le = le_loader.LE(str(R / "original/stunity/cd/STTNGINS/STTNG.OVL"))
     code = le.objs[0]; data = le.objs[1]
     cbuf = code["buf"]; dbuf = data["buf"]

@@ -1380,7 +1380,7 @@ The static call/global comparison using [semantic_check.py](../tools/src/semanti
 | `0x8f692` | `camera_8f692` | [space/camera_near.cpp](space/camera_near.cpp) | 314/349 | 0.8148 | +0x8 `+0x6 sub esp, 0x14 [81 ec 14 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
 | `0x8f7cc` | `camera_8f7cc` | [space/camera_near.cpp](space/camera_near.cpp) | 162/162 | 0.7692 | +0x1b `+0x1b je 0x72 [74 55]` → `+0x1b jne 0x48 [75 2b]` | alternate |
 | `0x8f924` | `camera_8f924` | [space/camera_near.cpp](space/camera_near.cpp) | 288/340 | 0.7647 | +0x8 `+0x6 sub esp, 0xc [81 ec 0c 00 00 00]` → `+0x6 sub esp, 0x18 [81 ec 18 00 00 00]` | alternate |
-| `0x8fa44` | `camera_8fa44` | [space/camera_near.cpp](space/camera_near.cpp) | 180/170 | 0.6000 | +0x8 `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` → `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` | alternate |
+| `0x8fa44` | `camera_ship_in_range` | [space/camera_near.cpp](space/camera_near.cpp) | 180/170 | 0.6000 | +0x8 `+0x6 sub esp, 0x1c [81 ec 1c 00 00 00]` → `+0x6 sub esp, 0x28 [81 ec 28 00 00 00]` | alternate |
 | `0x8faf8` | `camera_8faf8` | [space/camera_near.cpp](space/camera_near.cpp) | 154/164 | 0.9423 | +0x18 `+0x18 je 0x93 [74 79]` → `+0x18 je 0x9d [0f 84 7f 00 00 00]` | alternate |
 | `0x8fb92` | `camera_8fb92` | [space/camera_near.cpp](space/camera_near.cpp) | 152/150 | 0.8837 | +0x17 `+0x17 test eax, eax [85 c0]` → `+0x17 cmp eax, 1 [83 f8 01]` | alternate |
 | `0x8fc2a` | `camera_8fc2a` | [space/camera_near.cpp](space/camera_near.cpp) | 35/30 | 0.9286 | +0xf `+0xf mov dword ptr [0], eax [a3 00 00 00 00]` → `+0xf and eax, 0x3fff [25 ff 3f 00 00]` | alternate |

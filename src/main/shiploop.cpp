@@ -12,6 +12,7 @@
 #include "types.h"
 #include <stdio.h>
 #include <time.h>
+#include "lists.h"
 #include "object.h"
 #include "sprite.h"
 
@@ -41,7 +42,7 @@ unsigned bridge_viewscreen_session(int mode, int arg);
 short astro_updating_records_per(short a, short b, short c, short d, short e, short f);
 short computer_55723(Computer *comp, int a, int b);
 unsigned space_80e90(void);
-unsigned mech_6abeb(void);
+unsigned mech_engineering_frame(void);
 short mech_6d7a0(short code);
 void  units_control_audio(int a, int b, int c, unsigned char d, undefined4 e);
 unsigned holodeck_64d14(void);
@@ -96,7 +97,7 @@ enum Screen {
     SCREEN_ASTRO = 4,            /**< astro 0x4828f */
     SCREEN_COMPUTER = 5,         /**< computer 0x55723 */
     SCREEN_ENGINEERING_A = 7,    /**< space_80e90 then mech_6d7a0 */
-    SCREEN_ENGINEERING_B = 9,    /**< mech_6abeb then mech_6d7a0 */
+    SCREEN_ENGINEERING_B = 9,    /**< mech_engineering_frame then mech_6d7a0 */
     SCREEN_HOLODECK = 10,        /**< holodeck_64d14 */
     SCREEN_ENDING = 0xfe,        /**< game ended; entrance = ending code (sttng_146b8) */
     SCREEN_QUIT = 0xff,
@@ -203,7 +204,7 @@ void main_loop(void)
       lastMode = 9;
       g_mode_a = (short)lastMode;
       g_mode_b = 0;
-      next = mech_6abeb();
+      next = mech_engineering_frame();
       next = mech_6d7a0((short)next);
       if (g_vmstate->teamLead != 0) lead = g_vmstate->teamLead;
       units_control_audio(0, 3, 8, 0, shiploop_get_dat_102ac4());

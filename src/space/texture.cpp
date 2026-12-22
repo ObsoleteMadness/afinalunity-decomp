@@ -4,9 +4,10 @@
 #define NOPROTO_texture_890af
 #define NOPROTO_texture_894b4
 #define NOPROTO_texture_895f9
-#define NOPROTO_texture_8a5df
-#define NOPROTO_texture_8a7d2
+#define NOPROTO_texture_grid_zoom_out
+#define NOPROTO_texture_grid_zoom_in
 #define NOPROTO_texture_8b3cc
+#define NOPROTO_texture_grid_plot_torpedoes
 
 #include "platform.h"
 #include "types.h"
@@ -16,9 +17,18 @@
 #include "globals.h"
 #define NOPROTO_key_read_struct
 #define NOPROTO_f1_help_screen
+#define NOPROTO_sttng3d_close
 #include "protos_loose.h"
 #include "draft_compat.h"
+int runtime_beb94(...);
+int runtime_bf428(...);
+int runtime_bfa1c(...);
+#include "math3d.h"
 #include "flight_controls.h"
+
+extern "C" {
+#include "../3d/lib3d.h"
+}
 
 bool exit_esc_menu(void);
 void exit_engage_command(undefined4 command);
@@ -27,7 +37,7 @@ undefined *key_read_struct(void);
 undefined *key_to_command_code(uint *event);
 int key_to_binding_slot(int command);
 void camera_8fb92(int angle);
-void sound_cue_play(int cue, uint flags);
+void sound_cue_play(int cue, unsigned char flags);
 
 int runtime_bb658(...);
 void texture_890af(void);
@@ -43,21 +53,29 @@ int runtime_b83b8(...);
 int runtime_b84b8(...);
 int runtime_b884c(...);
 int runtime_bb69c(...);
-int runtime_beb94(...);
-int runtime_bf428(...);
-int runtime_bfa1c(...);
+void *_ncalloc(size_t size, const char *tag, const char *file, int line);
 void texture_894b4(void);
 void texture_895f9(void);
-void texture_8a5df(void);
-void texture_8a7d2(void);
-void texture_8b3cc(void);
+void texture_grid_zoom_out(void);
+void texture_grid_zoom_in(void);
+void texture_grid_plot_torpedoes(void);
 void texture_update_ship_motion(int ship_address, undefined4 scaled_steering);
 
-int texture_88bfa(int param_1)
+/** |x|, written out with x evaluated again in each branch (as the original). */
+#define TEXTURE_FABS(x) ((x) > 0 ? (x) : -(x))
 
+/** Percent chance (0-100) that a ship's shot hits its target (+0x548): less for a fast target (speed +0x194 / 1000),
+ *  more for a large one (radius +0x2c / 2460, 0.7-1.0) and a near one (range 0-11255 gives 1.0-0.9).
+ *  @note DOS VA 0x88bfa [asm]; weapons.cpp calls it. */
+int texture_hit_chance(int ship)
 {
-  
-  return (int)ROUND((int)(runtime_b81ec((float *)(param_1 + 300),(float *)(*(int *)(param_1 + 0x548) + 300))));
+  float distance = vec_distance((float *)(ship + 0x12c), (float *)(*(int *)(ship + 0x548) + 0x12c));
+  float radius = *(float *)(*(int *)(ship + 0x548) + 0x2c);
+  float speed = *(float *)(*(int *)(ship + 0x548) + 0x194) / 1000.0;
+  float size_factor = radius / 2460.0 * 0.3 + 0.7;
+  float range_factor = (11255.0 - distance) / 11255.0 * 0.1 + 0.9;
+  float speed_abs = TEXTURE_FABS(speed);
+  return TEXTURE_FABS(1 - speed_abs * TEXTURE_FABS(1 - size_factor * range_factor)) * 100.0;
 }
 
 undefined4 * texture_88da0(char *param_1)
@@ -100,7 +118,7 @@ undefined4 * texture_88da0(char *param_1)
       }
     }
     if ((short)local_14 == 0) {
-      local_24 = (undefined4 *)(_ncalloc(0x1c,(size_t)param_1));
+      local_24 = (undefined4 *)_ncalloc(0x1c,(const char *)param_1,"..\\space\\texture.cpp",0x94);
       if (local_24 == (undefined4 *)0x0) {
         sprite_free(local_30,"..\\space\\texture.cpp",0x98);
         return (undefined4 *)0x0;
@@ -199,9 +217,9 @@ int * texture_could_create_animtexture(int *param_1,size_t param_2)
     local_18 = (int *)0x0;
   }
   else {
-    local_18 = (int *)(_ncalloc(0x20,param_2));
+    local_18 = (int *)_ncalloc(0x20,(const char *)param_2,"..\\space\\texture.cpp",0x16a);
     if ((signed char)param_1[0x21] != '\0') {
-      pvVar1 = _ncalloc(param_1[5] * param_1[6] + 0x14,0xfc09a);
+      pvVar1 = _ncalloc(param_1[5] * param_1[6] + 0x14,"expand","..\\space\\texture.cpp",0x16e);
       local_18[6] = (int)pvVar1;
       *(undefined1 *)(local_18 + 7) = 1;
     }
@@ -214,7 +232,7 @@ int * texture_could_create_animtexture(int *param_1,size_t param_2)
       local_18 = (int *)0x0;
     }
     else {
-      pvVar1 = _ncalloc(0x1c,param_2);
+      pvVar1 = _ncalloc(0x1c,(const char *)param_2,"..\\space\\texture.cpp",0x17d);
       local_18[2] = (int)pvVar1;
       if (local_18[2] == 0) {
         mono_print("Could not create ANIMTEXTURE struct! \n");
@@ -362,7 +380,7 @@ void texture_895f9(void)
     DAT_00210f20 = g_game_clock;
   }
   if (DAT_00210f20 < g_game_clock) {
-    DAT_00167ae0 = gl_6fe95(0);
+    DAT_00167ae0 = ship_units08_12_percent(0);
     if (DAT_00167ae0 > 0x4b) {
       DAT_00167ae0 = 100;
     }
@@ -400,9 +418,9 @@ void texture_895f9(void)
   }
   texture_draw_tactical_grid(local_1c,local_18);
   if ((!!(DAT_00167ae4)) || ((int)util_random_below(100) < DAT_00167ae0)) {
-    texture_89c4b(local_1c,local_18);
+    texture_grid_place_ships((char **)local_1c,local_18);
     texture_89ef5(local_1c,local_18);
-    texture_8b3cc();
+    texture_grid_plot_torpedoes();
   }
   return;
 }
@@ -533,71 +551,80 @@ void texture_draw_tactical_grid(undefined4 view, undefined4 scene)
   memcpy(&g_grid_previous_position, &frame.position, sizeof(frame.position));
 }
 
-void texture_89c4b(int param_1,uint param_2)
+/** The tactical grid's layout. */
+struct TacticalGridView {
+  int size;                /**< world size shown; half of it each way */
+  int detail;              /**< +4: grid detail, 4 (zoomed out) to 0x40 (zoomed in) */
+  float scale_x;           /**< +8: world units per pixel across */
+  float scale_depth;       /**< +0xc: per pixel for depth */
+  float scale_height;      /**< +0x10 */
+  float scale_height2;     /**< +0x14 */
+  float zoom;              /**< +0x18: the last zoom factor (2 out, 0.5 in) */
+  int icon_size;           /**< +0x1c: half the ship marker size */
+};
 
+extern TacticalGridView g_grid_view;   /**< DOS 0x167ae8 */
+extern float g_grid_turn;               /**< DOS 0x167ee4: advanced 0.75 by each grid zoom */
+
+/** Place each ship on the tactical grid: relative to the grid centre (the camera ship), a ship outside half the grid
+ *  size or rejected by texture_8ac6f is hidden (+0x7a4 = 0); otherwise its marker rectangle (+0x71c..+0x728) is set and
+ *  it is shown only when that lies inside the grid area.
+ *  @note DOS VA 0x89c4b [asm]. */
+void texture_grid_place_ships(char **ships, unsigned int count)
 {
-  int iVar2;
-  int iVar3;
-  int iVar4;
-  float10 fVar5;
-  float10 fVar6;
-  float10 fVar7;
-  float10 fVar8;
-  float local_64;
-  float local_60;
-  float local_5c;
-  uint local_14;
-  
-  local_14 = 0;
-  do {
-    if (param_2 <= local_14) {
-      return;
+  int depth_px;
+  int height_px;
+  int height2_px;
+  int x_px;
+  int left;
+  int right;
+  int top;
+  int bottom;
+  int half;
+  float scale_x;
+  float scale_depth;
+  float scale_height;
+  float scale_height2;
+  float dx;
+  float dy;
+  float dz;
+  TacticalGridView *grid;
+  unsigned int i;
+
+  for (i = 0; i < count; i++) {
+    dx = *(float *)(ships[i] + 0x12c) - g_grid_previous_position.x;
+    dy = *(float *)(ships[i] + 0x130) - g_grid_previous_position.y;
+    dz = *(float *)(ships[i] + 0x134) - g_grid_previous_position.z;
+    grid = &g_grid_view;
+    half = grid->size >> 1;
+    scale_x = grid->scale_x;
+    scale_depth = grid->scale_depth;
+    scale_height = grid->scale_height;
+    scale_height2 = grid->scale_height2;
+    if (half < TEXTURE_FABS(dz) || half < TEXTURE_FABS(dx) || half < TEXTURE_FABS(dy)) {
+      ships[i][0x7a4] = 0;
+    } else if (texture_8ac6f(ships[i])) {
+      ships[i][0x7a4] = 0;
+    } else {
+      depth_px = (half + dz) / scale_depth;
+      height_px = dy / scale_height;
+      height2_px = dy / scale_height2;
+      x_px = dx / scale_x;
+      left = x_px + height_px + 0x8d;
+      right = x_px + height_px + 0x8d;
+      top = 0xf2 - (height2_px + depth_px);
+      bottom = 0xf2 - height2_px;
+      *(int *)(ships[i] + 0x71c) = left;
+      *(int *)(ships[i] + 0x724) = right;
+      *(int *)(ships[i] + 0x720) = top;
+      *(int *)(ships[i] + 0x728) = bottom;
+      if (left < 0xc || left > 0x133 || top < 0x1e || 0x120 - g_grid_view.icon_size * 2 < top ||
+          bottom < 0x1e || bottom > 0x120 || bottom - g_grid_view.icon_size * 2 < top)
+        ships[i][0x7a4] = 0;
+      else
+        ships[i][0x7a4] = 1;
     }
-    local_60 = *(float *)(*(int *)(local_14 * 4 + param_1) + 300) - (*(float *)&DAT_002110b8);
-    local_5c = *(float *)(*(int *)(local_14 * 4 + param_1) + 0x130) - (*(float *)&DAT_002110bc);
-    local_64 = *(float *)(*(int *)(local_14 * 4 + param_1) + 0x134) - (*(float *)&DAT_002110c0);
-    iVar2 = DAT_00167ae8 >> 1;
-    if (local_64 <= 0.0) {
-      local_64 = -local_64;
-    }
-    if ((float)iVar2 < local_64) {
-LAB_00089d66:
-      *(undefined1 *)(*(int *)(local_14 * 4 + param_1) + 0x7a4) = 0;
-    }
-    else {
-      if (local_60 <= 0.0) {
-        local_60 = -local_60;
-      }
-      if ((float)iVar2 < local_60) goto LAB_00089d66;
-      if (local_5c <= 0.0) {
-        local_5c = -local_5c;
-      }
-      if ((float)iVar2 >= local_5c) goto LAB_00089d66; if (!(texture_8ac6f(*(undefined4 *)(local_14 * 4 + param_1)))) {
-        *(undefined1 *)(*(int *)(local_14 * 4 + param_1) + 0x7a4) = 0;
-      }
-      else {
-        fVar5 = __CHP(g_x87_lost);
-        fVar6 = __CHP(g_x87_lost);
-        fVar7 = __CHP(g_x87_lost);
-        fVar8 = __CHP(g_x87_lost);
-        iVar2 = (int)ROUND(fVar8) + (int)ROUND(fVar6) + 0x8d;
-        iVar4 = 0xf2 - ((int)ROUND(fVar7) + (int)ROUND(fVar5));
-        iVar3 = 0xf2 - (int)ROUND(fVar7);
-        *(int *)(*(int *)(local_14 * 4 + param_1) + 0x71c) = iVar2;
-        *(int *)(*(int *)(local_14 * 4 + param_1) + 0x724) =
-             (int)ROUND(fVar8) + (int)ROUND(fVar6) + 0x8d;
-        *(int *)(*(int *)(local_14 * 4 + param_1) + 0x720) = iVar4;
-        *(int *)(*(int *)(local_14 * 4 + param_1) + 0x728) = iVar3;
-        if ((((iVar2 < 0xc) || (0x133 < iVar2)) || (iVar4 < 0x1e)) || (((DAT_00167b04 * -2 + 0x120 < iVar4 || (iVar3 < 0x1e)) || ((0x120 < iVar3 || (iVar3 + DAT_00167b04 * -2 < iVar4)))))) {
-          *(undefined1 *)(*(int *)(local_14 * 4 + param_1) + 0x7a4) = 0;
-        }
-        else {
-          *(undefined1 *)(*(int *)(local_14 * 4 + param_1) + 0x7a4) = 1;
-        }
-      }
-    }
-    local_14 = local_14 + 1;
-  } while( true );
+  }
 }
 
 /** @brief (not yet identified)
@@ -679,76 +706,80 @@ void texture_8a4a4(int param_1,uint param_2)
   return;
 }
 
-void texture_8a5df(void)
-
+/** Zoom the tactical grid out: erase the ship markers, double the grid size and scales, halve the detail
+ *  (down to 4), shrink the icons and advance DOS 0x167ee4 by 0.75.
+ *  @note DOS VA 0x8a5df [asm]. */
+void texture_grid_zoom_out(void)
 {
-  int iVar1;
-  uint local_18;
-  int local_14;
-  
-  if (4 < DAT_00167aec) {
-    if (*(signed char *)(DAT_001896a4 + 0x74) != (signed char)'\0') {
-      texture_draw_tactical_grid(&g_Combat_211380->field_0x10,*(undefined4 *)g_Combat_211380);
-      texture_8a4a4(&g_Combat_211380->field_0x10,*(undefined4 *)g_Combat_211380);
+  char *ship;
+  int *marks;
+  int n;
+  int i;
+
+  if (g_grid_view.detail > 4) {
+    if (*(char *)(DAT_001896a4 + 0x74) != (char)0) {
+      texture_draw_tactical_grid(&g_Combat_211380->field_0x10, *(int *)g_Combat_211380);
+      texture_8a4a4(&g_Combat_211380->field_0x10, *(int *)g_Combat_211380);
     }
-    DAT_00167b00 = 2.0;
-    DAT_00167ae8 = (int)ROUND(__CHP(g_x87_lost));
-    DAT_00167aec = (int)ROUND(__CHP(g_x87_lost));
-    DAT_00167af0 = (*(float *)&DAT_00167b00) * (*(float *)&DAT_00167af0);
-    DAT_00167af4 = (*(float *)&DAT_00167b00) * (*(float *)&DAT_00167af4);
-    DAT_00167af8 = (*(float *)&DAT_00167b00) * (*(float *)&DAT_00167af8);
-    DAT_00167afc = (*(float *)&DAT_00167b00) * (*(float *)&DAT_00167afc);
-    DAT_00167b04--;
-    for (local_18 = 0; local_18 < *(uint *)g_Combat_211380; local_18++) {
-      iVar1 = *(int *)(&g_Combat_211380->field_0x10 + local_18 * 4);
-      for (local_14 = 0; local_14 < 5; local_14++) {
-        awayteam_3508c(*(undefined4 *)(local_14 * 8 + iVar1 + 0x768), *(undefined4 *)(local_14 * 8 + iVar1 + 0x768 + 4),0x82);
-      }
-      if (*(int *)(iVar1 + 0x790) != 0) {
-        awayteam_clip_rect_contains (*(undefined4 *)(iVar1 + 0x790),*(undefined4 *)(iVar1 + 0x794), *(undefined4 *)(iVar1 + 0x798),*(undefined4 *)(iVar1 + 0x79c),0x82);
-      }
-      memset((void *)(iVar1 + 0x72c),0,0x3c);
-      memset((void *)(iVar1 + 0x768),0,0x3c);
+    g_grid_view.zoom = 2.0f;
+    g_grid_view.size = g_grid_view.size * g_grid_view.zoom;
+    g_grid_view.detail = g_grid_view.detail * (1 / g_grid_view.zoom);
+    g_grid_view.scale_x = g_grid_view.zoom * g_grid_view.scale_x;
+    g_grid_view.scale_depth = g_grid_view.zoom * g_grid_view.scale_depth;
+    g_grid_view.scale_height = g_grid_view.zoom * g_grid_view.scale_height;
+    g_grid_view.scale_height2 = g_grid_view.zoom * g_grid_view.scale_height2;
+    g_grid_view.icon_size--;
+    for (n = 0; (unsigned)n < *(unsigned *)g_Combat_211380; n++) {
+      ship = ((char **)&g_Combat_211380->field_0x10)[n];
+      marks = (int *)(ship + 0x768);
+      for (i = 0; i < 5; i++)
+        awayteam_3508c(marks[i * 2], marks[i * 2 + 1], 0x82);
+      i = 10;
+      if (marks[i] != 0)
+        awayteam_clip_rect_contains(marks[i], marks[i + 1], marks[i + 2], marks[i + 3], 0x82);
+      memset(ship + 0x72c, 0, 0x3c);
+      memset(ship + 0x768, 0, 0x3c);
     }
-    DAT_00167ee4 = (*(float *)&DAT_00167ee4) + (*(float *)&DAT_000fc1dc);
+    g_grid_turn = g_grid_turn + 0.75f;
   }
-  return;
 }
 
-void texture_8a7d2(void)
-
+/** Zoom the tactical grid in: the mirror of texture_grid_zoom_out (halve size and scales, double the detail up to
+ *  0x40, grow the icons, turn DOS 0x167ee4 back by 0.75).
+ *  @note DOS VA 0x8a7d2 [asm]. */
+void texture_grid_zoom_in(void)
 {
-  int iVar1;
-  uint local_18;
-  int local_14;
-  
-  if (DAT_00167aec < 0x40) {
-    if (*(signed char *)(DAT_001896a4 + 0x74) != (signed char)'\0') {
-      texture_draw_tactical_grid(&g_Combat_211380->field_0x10,*(undefined4 *)g_Combat_211380);
-      texture_8a4a4(&g_Combat_211380->field_0x10,*(undefined4 *)g_Combat_211380);
+  char *ship;
+  int *marks;
+  int n;
+  int i;
+
+  if (g_grid_view.detail < 0x40) {
+    if (*(char *)(DAT_001896a4 + 0x74) != (char)0) {
+      texture_draw_tactical_grid(&g_Combat_211380->field_0x10, *(int *)g_Combat_211380);
+      texture_8a4a4(&g_Combat_211380->field_0x10, *(int *)g_Combat_211380);
     }
-    DAT_00167b00 = 0.5;
-    DAT_00167ae8 = (int)ROUND(__CHP(g_x87_lost));
-    DAT_00167aec = (int)ROUND(__CHP(g_x87_lost));
-    DAT_00167af0 = (*(float *)&DAT_00167b00) * (*(float *)&DAT_00167af0);
-    DAT_00167af4 = (*(float *)&DAT_00167b00) * (*(float *)&DAT_00167af4);
-    DAT_00167af8 = (*(float *)&DAT_00167b00) * (*(float *)&DAT_00167af8);
-    DAT_00167afc = (*(float *)&DAT_00167b00) * (*(float *)&DAT_00167afc);
-    DAT_00167b04++;
-    for (local_18 = 0; local_18 < *(uint *)g_Combat_211380; local_18++) {
-      iVar1 = *(int *)(&g_Combat_211380->field_0x10 + local_18 * 4);
-      for (local_14 = 0; local_14 < 5; local_14++) {
-        awayteam_3508c(*(undefined4 *)(local_14 * 8 + iVar1 + 0x768), *(undefined4 *)(local_14 * 8 + iVar1 + 0x768 + 4),0x82);
-      }
-      if (*(int *)(iVar1 + 0x790) != 0) {
-        awayteam_clip_rect_contains (*(undefined4 *)(iVar1 + 0x790),*(undefined4 *)(iVar1 + 0x794), *(undefined4 *)(iVar1 + 0x798),*(undefined4 *)(iVar1 + 0x79c),0x82);
-      }
-      memset((void *)(iVar1 + 0x72c),0,0x3c);
-      memset((void *)(iVar1 + 0x768),0,0x3c);
+    g_grid_view.zoom = 0.5f;
+    g_grid_view.size = g_grid_view.size * g_grid_view.zoom;
+    g_grid_view.detail = g_grid_view.detail * (1 / g_grid_view.zoom);
+    g_grid_view.scale_x = g_grid_view.zoom * g_grid_view.scale_x;
+    g_grid_view.scale_depth = g_grid_view.zoom * g_grid_view.scale_depth;
+    g_grid_view.scale_height = g_grid_view.zoom * g_grid_view.scale_height;
+    g_grid_view.scale_height2 = g_grid_view.zoom * g_grid_view.scale_height2;
+    g_grid_view.icon_size++;
+    for (n = 0; (unsigned)n < *(unsigned *)g_Combat_211380; n++) {
+      ship = ((char **)&g_Combat_211380->field_0x10)[n];
+      marks = (int *)(ship + 0x768);
+      for (i = 0; i < 5; i++)
+        awayteam_3508c(marks[i * 2], marks[i * 2 + 1], 0x82);
+      i = 10;
+      if (marks[i] != 0)
+        awayteam_clip_rect_contains(marks[i], marks[i + 1], marks[i + 2], marks[i + 3], 0x82);
+      memset(ship + 0x72c, 0, 0x3c);
+      memset(ship + 0x768, 0, 0x3c);
     }
-    DAT_00167ee4 = (*(float *)&DAT_00167ee4) + (*(float *)&DAT_000fc1e0);
+    g_grid_turn = g_grid_turn + -0.75f;
   }
-  return;
 }
 
 /** @brief (not yet identified)
@@ -767,62 +798,53 @@ void texture_8a9c5(int param_1)
   return;
 }
 
-/** @brief (not yet identified)
- *  @note Mac TrekGame.ppc: 0x14b730.
- *  @note DOS VA 0x8aac1, 430 bytes. */
-uint texture_8aac1(int param_1,float *param_2)
-
+/** Which side of a ship a point lies on: the point relative to the ship (x, -z, y) is tested
+ *  (runtime_b884c) against three plane normals at 45 degrees, rotated by the ship's orientation (+0x150), giving
+ *  bits 4, 2 and 1. weapons_torpedo_launcher_for maps 0, 1, 4 and 5 to the fore launcher.
+ *  @note DOS VA 0x8aac1 [asm]. */
+uint texture_8aac1(char *ship, float *point)
 {
-  int local_a4;
-  float local_a0;
-  float local_9c;
-  float local_98;
-  undefined1 local_94 [12];
-  undefined1 local_88 [12];
-  undefined1 local_7c [12];
-  undefined4 local_70;
-  undefined4 local_6c;
-  undefined4 local_68;
-  undefined4 local_64;
-  undefined4 local_60;
-  undefined4 local_5c;
-  undefined4 local_58;
-  undefined4 local_54;
-  undefined4 local_50;
-  undefined1 local_4c [48];
-  uint local_1c;
-  undefined4 local_18;
-  float local_14;
-  
-  local_1c = 0;
-  local_18 = 0;
-  runtime_b82c0(*(undefined4 *)(param_1 + 0x150),*(undefined4 *)(param_1 + 0x154), *(undefined4 *)(param_1 + 0x158),local_4c);
-  local_70 = 0xbf3504f3;
-  local_6c = 0;
-  local_68 = 0x3f3504f3;
-  local_64 = 0x3f000000;
-  local_60 = 0xbf3504f3;
-  local_5c = 0x3f000000;
-  local_58 = 0xbf000000;
-  local_54 = 0xbf3504f3;
-  local_50 = 0xbf000000;
-  runtime_b84b8(local_94,&local_70,local_4c);
-  runtime_b84b8(local_88,&local_64,local_4c);
-  runtime_b84b8(local_7c,&local_58,local_4c);
-  local_a0 = *(float *)(param_1 + 300) - *param_2;
-  local_98 = *(float *)(param_1 + 0x130) - param_2[1];
-  local_9c = -(*(float *)(param_1 + 0x134) - param_2[2]);
-  local_14 = local_98;
-  if (runtime_b884c(local_94,&local_a0) == 1) {
-    local_1c = local_1c | 4;
-  }
-  if (runtime_b884c(local_88,&local_a0) == 1) {
-    local_1c = local_1c | 2;
-  }
-  if (runtime_b884c(local_7c,&local_a0) == 1) {
-    local_1c = local_1c | 1;
-  }
-  return local_1c;
+  float rel[3];
+  float n0[3];
+  float n1[3];
+  float n2[3];
+  float planes[3][3];
+  float m[12];
+  uint side;
+  int unused;
+  float swap;
+
+  side = 0;
+  unused = 0;
+  euler_to_matrix(*(unsigned *)(ship + 0x150), *(unsigned *)(ship + 0x154), *(unsigned *)(ship + 0x158), m);
+  planes[0][0] = -0.70710677f;
+  planes[0][1] = 0;
+  planes[0][2] = 0.70710677f;
+  planes[1][0] = 0.5f;
+  planes[1][1] = -0.70710677f;
+  planes[1][2] = 0.5f;
+  planes[2][0] = -0.5f;
+  planes[2][1] = -0.70710677f;
+  planes[2][2] = -0.5f;
+  vec_mul_matrix(n0, planes[0], m);
+  vec_mul_matrix(n1, planes[1], m);
+  vec_mul_matrix(n2, planes[2], m);
+  rel[0] = *(float *)(ship + 0x12c);
+  rel[1] = *(float *)(ship + 0x130);
+  rel[2] = *(float *)(ship + 0x134);
+  rel[0] -= point[0];
+  rel[1] -= point[1];
+  rel[2] -= point[2];
+  swap = rel[1];
+  rel[1] = -rel[2];
+  rel[2] = swap;
+  if (runtime_b884c(n0, rel) == 1)
+    side |= 4;
+  if (runtime_b884c(n1, rel) == 1)
+    side |= 2;
+  if (runtime_b884c(n2, rel) == 1)
+    side |= 1;
+  return side;
 }
 
 /** @brief (not yet identified)
@@ -1088,83 +1110,65 @@ project_origin:
 #undef TACTICAL_HEADING_COORD
 #undef PTR_DAT_0010534c
 
-void texture_8b3cc(void)
+extern int g_grid_dots[100];          /**< DOS 0x210f28: each torpedo's dot on the grid as x << 16 | y, 0 = none */
+extern char *g_torpedoes;              /**< DOS 0x210e98: 100 torpedo records of 0x58 bytes (byte +1 active, position +0x24) */
 
+/** Plot the active torpedoes as dots on the tactical grid: erase each old dot (colour 0x82), then draw (0xa4) and
+ *  remember the new one when the torpedo is within the grid and its dot inside the grid area.
+ *  @note DOS VA 0x8b3cc [asm]. */
+void texture_grid_plot_torpedoes(void)
 {
-  float10 fVar7;
-  float10 fVar6;
-  float10 fVar5;
-  float10 fVar4;
-  float local_5c;
-  float local_58;
-  float local_54;
-  int local_50;
-  int local_4c;
-  int local_48;
-  int local_44;
-  int local_40;
-  int local_3c;
-  int local_38;
-  int local_34;
-  uint local_30;
-  int local_2c;
-  int local_28;
-  int local_24;
-  int local_20;
-  int local_1c;
-  int local_18;
-  int local_14;
-  
-  local_14 = 0;
-  local_18 = DAT_00167ae8 >> 1;
+  int depth_px;
+  int height_px;
+  int height2_px;
+  int x_px;
+  int x;
+  int y;
+  int half;
+  float scale_x;
+  float scale_depth;
+  float scale_height;
+  float scale_height2;
+  float dx;
+  float dy;
+  float dz;
+  TacticalGridView *grid;
+  int i;
+
+  i = 0;
+  grid = &g_grid_view;
+  scale_x = grid->scale_x;
+  scale_depth = grid->scale_depth;
+  scale_height = grid->scale_height;
+  scale_height2 = grid->scale_height2;
+  half = grid->size >> 1;
   do {
-    if (*(int *)(&DAT_00210f28 + local_14 * 4) != 0) {
-      awayteam_3508c(*(int *)(&DAT_00210f28 + local_14 * 4) >> 0x10, *(uint *)(&DAT_00210f28 + local_14 * 4) & 0xffff,0x82);
-    }
-    if (*(signed char *)(local_14 * 0x58 + DAT_00210e98 + 1) != (signed char)'\0') {
-      local_58 = *(float *)(local_14 * 0x58 + DAT_00210e98 + 0x24) - (*(float *)&DAT_002110b8);
-      local_54 = *(float *)(local_14 * 0x58 + DAT_00210e98 + 0x28) - (*(float *)&DAT_002110bc);
-      local_5c = *(float *)(local_14 * 0x58 + DAT_00210e98 + 0x2c) - (*(float *)&DAT_002110c0);
-      if (local_5c <= 0.0) {
-        local_5c = -local_5c;
+    if (g_grid_dots[i] != 0)
+      awayteam_3508c(g_grid_dots[i] >> 16, g_grid_dots[i] & 0xffff, 0x82);
+    if (*(char *)(i * 0x58 + g_torpedoes + 1) != (char)0) {
+      dx = *(float *)(i * 0x58 + g_torpedoes + 0x24) - g_grid_previous_position.x;
+      dy = *(float *)(i * 0x58 + g_torpedoes + 0x28) - g_grid_previous_position.y;
+      dz = *(float *)(i * 0x58 + g_torpedoes + 0x2c) - g_grid_previous_position.z;
+      if (half < TEXTURE_FABS(dz) || half < TEXTURE_FABS(dx) || half < TEXTURE_FABS(dy)) {
+        g_grid_dots[i] = 0;
+        continue;
       }
-      if (local_5c <= (float)local_18) {
-        if (local_58 <= 0.0) {
-          local_58 = -local_58;
-        }
-        if (local_58 <= (float)local_18) {
-          if (local_54 <= 0.0) {
-            local_54 = -local_54;
-          }
-          if (local_54 <= (float)local_18) {
-            fVar4 = __CHP(g_x87_lost);
-            fVar5 = __CHP(g_x87_lost);
-            fVar6 = __CHP(g_x87_lost);
-            fVar7 = __CHP(g_x87_lost);
-            local_34 = (int)ROUND(fVar7) + (int)ROUND(fVar5) + 0x8d;
-            local_30 = 0xf2 - ((int)ROUND(fVar6) + (int)ROUND(fVar4));
-            if (((((((local_34 >= 0xc) && (0x133 >= local_34))) && ((int)local_30 >= 0x1e))) && (DAT_00167b04 * -2 + 0x120 >= (int)local_30))) {
-              awayteam_3508c(local_34,local_30,0xa4);
-              *(uint *)(&DAT_00210f28 + local_14 * 4) = local_30 & 0xffff | local_34 * 0x10000;
-            }
-            else {
-              *(undefined4 *)(&DAT_00210f28 + local_14 * 4) = 0;
-            }
-            goto LAB_0008b613;
-          }
-        }
+      depth_px = (half + dz) / scale_depth;
+      height_px = dy / scale_height;
+      height2_px = dy / scale_height2;
+      x_px = dx / scale_x;
+      x = x_px + height_px + 0x8d;
+      y = 0xf2 - (height2_px + depth_px);
+      if (x < 0xc || x > 0x133 || y < 0x1e || 0x120 - g_grid_view.icon_size * 2 < y) {
+        g_grid_dots[i] = 0;
+        continue;
       }
-      *(undefined4 *)(&DAT_00210f28 + local_14 * 4) = 0;
+      awayteam_3508c(x, y, 0xa4);
+      g_grid_dots[i] = x << 16 | y & 0xffff;
+      continue;
     }
-    else {
-      *(undefined4 *)(&DAT_00210f28 + local_14 * 4) = 0;
-    }
-LAB_0008b613:
-    local_14 = local_14 + 1;
-    if (99 < local_14) {
-      return;
-    }
-  } while( true );
+    g_grid_dots[i] = 0;
+  } while (++i < 100);
 }
 
 /** Steering commands generated during collision avoidance. */
@@ -1986,7 +1990,7 @@ void space_flight_keys(FlightControlState *controls)
         break;
       case 0xe:
         if ((int)DAT_002112a0 < (int)g_game_clock) {
-          texture_8a7d2();
+          texture_grid_zoom_in();
           DAT_002112a0 = g_game_clock + 0x123;
         }
         else {
@@ -1997,7 +2001,7 @@ void space_flight_keys(FlightControlState *controls)
         break;
       case 0xf:
         if ((int)DAT_002112a0 < (int)g_game_clock) {
-          texture_8a5df();
+          texture_grid_zoom_out();
           DAT_002112a4 = g_game_clock + 0x123;
         }
         else {
@@ -2243,7 +2247,7 @@ void space_flight_keys(FlightControlState *controls)
       mech_6b9c3(0);
     }
     if ((DAT_00210e18 == 3) && (g_ui_mode == 7)) {
-      mech_6b8c6(engage_panel);
+      mech_space_toggle_button(engage_panel);
     }
     else {
       *(undefined4 *)(engage_panel + 0x60) = *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x3c);

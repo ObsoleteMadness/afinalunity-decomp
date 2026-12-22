@@ -71,15 +71,15 @@ def build(use_image):
 
 
 DEFAULT_INI = """; Star Trek: The Next Generation, IBM Version.
-Audio=None
+Audio=SB16
 Port=0x220
 IRQ=0x5
 DMA=0x1
-Video=HI8
+Video=HI16
 Sound=OFF
 Music=OFF
 Voices=OFF
-Movies=OFF
+Movies=ON
 Advice=0x0
 VolMusic=0x7fff
 VolSound=0x7fff
@@ -88,7 +88,7 @@ Scale=ON
 DPixel=OFF
 Path=
 CD=
-UniVESA=OFF
+UniVESA=ON  
 """
 
 

@@ -23,6 +23,8 @@ A window is a node in a tree [dec]:
 
 All open windows are also kept in a global list sorted by priority (count at `0x18a640`, array at `0x18a644`). The list is re-sorted (`newwins_020d78`) when the dirty bit 0x40 at `0x18aa59` is set. The root window is `0x18aa44`.
 
+When a hover causes a repaint, `newwins_01b2e2` passes `newwins_01b126` an inclusive rectangle of four consecutive signed 16-bit values in left, top, right, bottom order. The restore routine clips the rectangle to the saved background and copies each affected scanline [asm `0x1b4c2`–`0x1b549`, `0x1b126`–`0x1b2b9`].
+
 ### Events
 
 | Type | Event |
@@ -38,6 +40,8 @@ All open windows are also kept in a global list sorted by priority (count at `0x
 | 11, 12 | Right button |
 
 `newwins_01aab0` dispatches an event. It hit-tests the mouse position, then offers the event to the window's children and siblings. A handler returns -1 (not handled, keep looking), -2 (nothing) or -3 (cancel), or a result value.
+
+The choice list builds a 20-byte handler record per registration, with the response index at `+0x0c` and the callback at `+0x10`. It registers `0x1ee01` for leave, `0x1edc8` for enter, and `0x1d575` for click [asm `0x1f259`–`0x1f2b4`]. `newwins_01c63a` copies the entire record into the row's handler array.
 
 ### The modal loop
 

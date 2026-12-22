@@ -91,7 +91,7 @@ int * phasanim_41d43(Menu *param_1,Menu *param_2)
   local_64[0] = 8;
   local_58 = 0;
   local_54 = (code *)(tricord_41b22);
-  newwins_1c63a(local_50,local_64);
+  newwins_add_item(local_50,local_64);
   return local_1c;
 }
 
@@ -410,7 +410,7 @@ void phasanim_42df4(undefined2 *param_1,undefined4 param_2)
 /** @brief (not yet identified)
  *  @relates Menu
  *  @note DOS VA 0x42e10, 32 bytes. */
-ushort phasanim_42e10(Menu *self)
+short phasanim_42e10(Menu *self)
 
 {
   return self->field2_0x2;
@@ -419,15 +419,10 @@ ushort phasanim_42e10(Menu *self)
 /** @brief (not yet identified)
  *  @relates Menu
  *  @note DOS VA 0x42e30, 31 bytes. */
-undefined2 phasanim_42e30(Menu *self)
+short phasanim_42e30(Menu *self)
 
 {
-  undefined2 uVar1;
-  int local_14;
-  
-  (*(undefined1 *)((char *)&uVar1 + 0)) = self->field0_0x0;
-  (*(undefined1 *)((char *)&uVar1 + 1)) = self->field1_0x1;
-  return uVar1;
+  return *(short *)self;
 }
 
 /** @brief (not yet identified)

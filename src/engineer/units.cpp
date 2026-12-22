@@ -167,90 +167,100 @@ void units_74283(int param_1,int param_2)
   return;
 }
 
-void reactor_warning(int param_1,int param_2,uint param_3)
+/** One unit voice cue (0x14 bytes). */
+struct UnitCue {
+  int id;                  /**< speaker / sample id */
+  char *file;              /**< +4: voice file played by name */
+  char *sample;            /**< +8: a loaded sample, or 0 */
+  int next_time;           /**< +0xc: quiet until this game clock */
+  int gap;                 /**< +0x10: extra quiet time after it plays */
+};
 
+extern UnitCue g_unit_cues[0x84];     /**< DOS 0x164c4c */
+extern char g_unit_audio_enabled;     /**< DOS 0x189558 */
+void sound_cue_play(int cue, unsigned char flags);
+
+/** Announce the warp-core breach countdown: the stage (seconds left) picks the warning voices, and stage 1 ends the
+ *  game (g_space_mode = 0x1fe); the countdown value adds the "time to breach" line for side 1 or the other side.  Two of
+ *  the countdown ranges can never match (as the original).
+ *  @note DOS VA 0x7435b [asm]. */
+void reactor_warning(int side, int countdown, unsigned int stage)
 {
-  if (param_3 < 9) {
-    if (param_3 < 3) {
-      if (param_3 == 1) {
-        sound_cue_play(0x6b,0);
-        sound_cue_queue(0x47,0);
-        sound_cue_queue(0x4e,0);
-        g_space_mode = 0x1fe;
-        DAT_00210df8 = 1;
-      }
-    }
-    else if (param_3 <= 3) {
-      sound_cue_play(0x47,0);
-      sound_cue_queue(0x4d,0);
-    }
-    else if ((4 < param_3) && (param_3 <= 6)) {
-      sound_cue_play(0x6b,0);
-      sound_cue_queue(0x47,0);
-      sound_cue_queue(0x4c,0);
-    }
+  switch (stage) {
+  case 0x1d:
+  case 0x1e:
+  case 0x1f:
+    sound_cue_play(0x6b, 0);
+    sound_cue_queue(0x47, 0);
+    if (side == 1)
+      sound_cue_queue(0x4a, 0);
+    break;
+  case 0x13:
+  case 0x14:
+  case 0x15:
+    sound_cue_play(0x6b, 0);
+    sound_cue_queue(0x47, 0);
+    sound_cue_queue(0x49, 0);
+    break;
+  case 0xe:
+  case 0xf:
+  case 0x10:
+    sound_cue_play(0x6b, 0);
+    sound_cue_queue(0x47, 0);
+    sound_cue_queue(0x4b, 0);
+    break;
+  case 9:
+  case 0xa:
+  case 0xb:
+    sound_cue_play(0x6b, 0);
+    sound_cue_queue(0x47, 0);
+    sound_cue_queue(0x48, 0);
+    break;
+  case 5:
+  case 6:
+    sound_cue_play(0x6b, 0);
+    sound_cue_queue(0x47, 0);
+    sound_cue_queue(0x4c, 0);
+    break;
+  case 3:
+    sound_cue_play(0x47, 0);
+    sound_cue_queue(0x4d, 0);
+    break;
+  case 1:
+    sound_cue_play(0x6b, 0);
+    sound_cue_queue(0x47, 0);
+    sound_cue_queue(0x4e, 0);
+    g_space_mode = 0x1fe;
+    DAT_00210df8 = 1;
+    break;
+  default:
+    break;
   }
-  else if (param_3 <= 0xb) {
-    sound_cue_play(0x6b,0);
-    sound_cue_queue(0x47,0);
-    sound_cue_queue(0x48,0);
+  if (countdown <= 0x34 && countdown > 0x2f) {
+    sound_cue_play(0x6b, 1);
+    if (side == 1)
+      sound_cue_play(0x63, 1);
+    else
+      sound_cue_play(0x67, 1);
+  } else if (countdown < 0x17 && countdown > 0x1b) {
+    sound_cue_play(0x6b, 1);
+    if (side == 1)
+      sound_cue_play(0x64, 1);
+    else
+      sound_cue_play(0x68, 1);
+  } else if (countdown < 0xe && countdown > 0xa) {
+    sound_cue_play(0x6b, 1);
+    if (side == 1)
+      sound_cue_play(0x65, 1);
+    else
+      sound_cue_play(0x69, 1);
+  } else if (countdown <= 0) {
+    sound_cue_play(0x6b, 1);
+    if (side == 1)
+      sound_cue_play(0x66, 1);
+    else
+      sound_cue_play(0x6a, 1);
   }
-  else if (param_3 < 0x13) {
-    if ((0xd < param_3) && (param_3 <= 0x10)) {
-      sound_cue_play(0x6b,0);
-      sound_cue_queue(0x47,0);
-      sound_cue_queue(0x4b,0);
-    }
-  }
-  else if (param_3 <= 0x15) {
-    sound_cue_play(0x6b,0);
-    sound_cue_queue(0x47,0);
-    sound_cue_queue(0x49,0);
-  }
-  else if ((0x1c < param_3) && (param_3 <= 0x1f)) {
-    sound_cue_play(0x6b,0);
-    sound_cue_queue(0x47,0);
-    if (param_1 == 1) {
-      sound_cue_queue(0x4a,0);
-    }
-  }
-  if ((param_2 <= 0x34) && (0x2f < param_2)) {
-    sound_cue_play(0x6b,1);
-    if (param_1 == 1) {
-      sound_cue_play(99,1);
-    }
-    else {
-      sound_cue_play(0x67,1);
-    }
-  }
-  else if ((param_2 < 0x17) && (0x1b < param_2)) {
-    sound_cue_play(0x6b,1);
-    if (param_1 == 1) {
-      sound_cue_play(100,1);
-    }
-    else {
-      sound_cue_play(0x68,1);
-    }
-  }
-  else if ((param_2 < 0xe) && (10 < param_2)) {
-    sound_cue_play(0x6b,1);
-    if (param_1 == 1) {
-      sound_cue_play(0x65,1);
-    }
-    else {
-      sound_cue_play(0x69,1);
-    }
-  }
-  else if (param_2 < 1) {
-    sound_cue_play(0x6b,1);
-    if (param_1 == 1) {
-      sound_cue_play(0x66,1);
-    }
-    else {
-      sound_cue_play(0x6a,1);
-    }
-  }
-  return;
 }
 
 /** @brief (not yet identified)
@@ -352,7 +362,7 @@ void * units_747c0(int param_1)
   int local_14;
   
   local_18 = 0;
-  pvStack_1c = _ncalloc(param_1 * 0x9c,0xf8686);
+  pvStack_1c = _ncalloc(param_1 * 0x9c,"SYSUNIT","..\\engineer\\units.cpp",0x2b);
   if (pvStack_1c == (void *)0x0) {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n","MALLOC of System Units failed!", "..\\engineer\\units.cpp",0x2f);
     pvStack_1c = (void *)0x0;
@@ -479,36 +489,40 @@ void units_74a49(int param_1)
 
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
  *  @note DOS VA 0x74aa0, 263 bytes. */
-int units_74aa0(int param_1,undefined4 param_2,undefined4 param_3,char param_4)
+int units_fire_phaser_banks(int param_1,float param_2,int param_3,char param_4)
 
 {
-  int extraout_EAX;
-  int iVar1;
-  int local_2c;
-  int local_28;
-  uint uStack_24;
-  int local_20;
-  int iStack_1c;
-  int iStack_18;
-  int local_14;
-  
-  local_14 = 0;
-  iStack_18 = 0;
-  iStack_1c = 0;
-  local_20 = 0;
-  for (uStack_24 = 0; uStack_24 < *(uint *)(param_1 + 0x24); uStack_24++) {
-    iVar1 = *(int *)(param_1 + 0x20) + uStack_24 * 0x9c;
-    if (*(int *)(iVar1 + 0x20) == 1) {
-      iStack_1c = iStack_1c + weapons_88b7d(param_3,(int)ROUND(__CHP(g_x87_lost)));
-      if (!!(param_4)) {
-        *(int *)(extraout_EAX + 0x30) = (int)ROUND(__CHP(g_x87_lost));
+  float left;
+  int i;
+  float need;
+  int total;
+  int fired;
+  int u;
+
+  u = 0;
+  fired = 0;
+  total = 0;
+  need = 0;
+  i = 0;
+  for (; (uint)i < *(uint *)(param_1 + 0x24); i++) {
+    u = *(int *)(param_1 + 0x20) + i * 0x9c;
+    if (*(int *)(u + 0x20) == 1) {
+      need = *(int *)(u + 0x44) * param_2;
+      if (*(int *)(u + 0x30) < need) {
+        need = *(int *)(u + 0x30);
       }
-      iStack_18++;
-      mono_print("Phaser bank %s delivered %d energy\n",iVar1,*(undefined4 *)(iVar1 + 0x30));
-      if (1 < iStack_18) break;
+      total += weapons_beam_damage(param_3,(int)need);
+      if (param_4 != (char)0) {
+        left = *(int *)(u + 0x30);
+        left = left - need;
+        *(int *)(u + 0x30) = (int)left;
+      }
+      fired++;
+      mono_print("Phaser bank %s delivered %d energy\n",u,*(undefined4 *)(u + 0x30));
+      if (fired >= 2) break;
     }
   }
-  return iStack_1c >> 2;
+  return total >> 2;
 }
 
 #define g_unit_audio_slots ((AudioChannel *)&DAT_00164be4)
@@ -631,24 +645,23 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned int pr
 }
 
 extern char * PTR_s_cm_286_VAC_00164c50;
-void sound_cue_play(int param_1,uint param_2)
-
+/** Play a unit voice cue now (1) or by its file name (2) unless it is still in its quiet time or already playing; the
+ *  cue then stays quiet for 5 s (0x5af) plus its own gap.
+ *  @note DOS VA 0x75090 [asm]. */
+void sound_cue_play(int cue, unsigned char flags)
 {
-  undefined4 *puVar4;
-  int local_14;
-  
-  if (((!!(DAT_00189558)) && (-1 < param_1)) && (param_1 <= 0x83)) {
-    local_14 = param_1 * 0x14;
-    puVar4 = (undefined4 *)(&DAT_00164c4c + local_14);
-    if ((*(int *)(&DAT_00164c58 + local_14) <= g_game_clock) && (!(audio_759d9(*puVar4)))) {
-      if (*(int *)(&DAT_00164c54 + local_14) != 0) {
-        units_control_audio(*(undefined4 *)(&DAT_00164c54 + local_14),1,*puVar4,param_2 & 0xff,shiploop_get_dat_102ac4());
-      }
-      else {
-        units_control_audio((&PTR_s_cm_286_VAC_00164c50)[param_1 * 5],2,*puVar4,param_2 & 0xff,shiploop_get_dat_102ac4());
-      }
-      *(int *)(&DAT_00164c58 + local_14) = g_game_clock + 0x5af + *(int *)(&DAT_00164c5c + local_14);
+  UnitCue *c;
+
+  if (g_unit_audio_enabled)
+    if (cue >= 0 && cue <= 0x83) {
+      c = (UnitCue *)((char *)g_unit_cues + cue * 0x14);
+      if (c->next_time <= (int)g_game_clock)
+        if (!audio_759d9(c->id)) {
+          if (c->sample != 0)
+            units_control_audio(c->sample, 1, c->id, flags, shiploop_get_dat_102ac4());
+          else
+            units_control_audio(c->file, 2, c->id, flags, shiploop_get_dat_102ac4());
+          c->next_time = g_game_clock + 0x5af + c->gap;
+        }
     }
-  }
-  return;
 }

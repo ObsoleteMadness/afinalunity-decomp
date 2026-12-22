@@ -148,15 +148,15 @@ undefined4 bridge_5f459(undefined4 unusedWindow,int event)
     case 0x34:
     case 0x35:
     case 0x36:
-      awaycurs_3d691(2,1);
+      awaycurs_select_cursor(2,1);
       break;
     default:
-      awaycurs_3d691(3,1);
+      awaycurs_select_cursor(3,1);
       break;
     }
   }
   else {
-    awaycurs_3d691(0xffffffff,0);
+    awaycurs_select_cursor(0xffffffff,0);
   }
   awayteam_update_span_bounds(0x1ec,0x188,0x251,0x197);
   awayteam_restore_draw_state();
@@ -878,7 +878,7 @@ void bridge_61012(undefined4 bridgeWindow)
   handler.event = 5;
   handler.arg = 0x0;
   handler.callback = (void *)(bridge_60fac);
-  newwins_1c63a(bridgeWindow,&handler);
+  newwins_add_item(bridgeWindow,&handler);
   for (hotspotIndex = 0; hotspotIndex < 0xb; ++hotspotIndex) {
     window = new ("..\\bridge\\bridge.cpp", 0x48e) NewwinsWindow(
         (void *)bridgeWindow,
@@ -892,15 +892,15 @@ void bridge_61012(undefined4 bridgeWindow)
     handler.event = 6;
     handler.arg = (long)&((BridgeHotspot *)&g_bridge_hotspots)[hotspotIndex];
     handler.callback = (void *)(bridge_5f459);
-    newwins_1c63a(window,&handler);
+    newwins_add_item(window,&handler);
     handler.event = 3;
     handler.arg = (long)&((BridgeHotspot *)&g_bridge_hotspots)[hotspotIndex];
     handler.callback = (void *)(bridge_room_empty);
-    newwins_1c63a(window,&handler);
+    newwins_add_item(window,&handler);
     handler.event = 7;
     handler.arg = 0x0;
     handler.callback = (void *)(bridge_5f459);
-    newwins_1c63a(window,&handler);
+    newwins_add_item(window,&handler);
   }
   window = new ("..\\bridge\\bridge.cpp", 0x497) NewwinsButton((void *)bridgeWindow, 3, 0x1a5, 0x30, 0x1df,
       resmgr_entry_ptr(g_bridge_transporter_resources, 0x12), resmgr_entry_ptr(g_bridge_transporter_resources, 0x13), 0, (void *)bridge_60725);
@@ -921,34 +921,34 @@ void bridge_61012(undefined4 bridgeWindow)
   handler.event = 8;
   handler.arg = 0x0;
   handler.callback = (void *)(bridge_608f1);
-  newwins_1c63a(DAT_00210908,&handler);
+  newwins_add_item(DAT_00210908,&handler);
   handler.event = 3;
   handler.arg = 0x0;
   handler.callback = (void *)(bridge_60823);
-  newwins_1c63a(DAT_00210908,&handler);
+  newwins_add_item(DAT_00210908,&handler);
   *(NewwinsWindow **)&DAT_0021090c = new("..\\bridge\\bridge.cpp",0x4cd) NewwinsWindow((void *)bridgeWindow,0xab,0x1bb,0x1d1,0x1ca,0);
   handler.event = 8;
   handler.arg = 0x1;
   handler.callback = (void *)(bridge_608f1);
-  newwins_1c63a(DAT_0021090c,&handler);
+  newwins_add_item(DAT_0021090c,&handler);
   handler.event = 3;
   handler.arg = 0x1;
   handler.callback = (void *)(bridge_60823);
-  newwins_1c63a(DAT_0021090c,&handler);
+  newwins_add_item(DAT_0021090c,&handler);
   *(NewwinsWindow **)&DAT_00210910 = new("..\\bridge\\bridge.cpp",0x4d1) NewwinsWindow((void *)bridgeWindow,0xab,0x1cf,0x1d1,0x1de,0);
   handler.event = 8;
   handler.arg = 0x2;
   handler.callback = (void *)(bridge_608f1);
-  newwins_1c63a(DAT_00210910,&handler);
+  newwins_add_item(DAT_00210910,&handler);
   handler.event = 3;
   handler.arg = 0x2;
   handler.callback = (void *)(bridge_60823);
-  newwins_1c63a(DAT_00210910,&handler);
+  newwins_add_item(DAT_00210910,&handler);
   *(NewwinsWindow **)&DAT_00210914 = new("..\\bridge\\bridge.cpp",0x4d5) NewwinsWindow((void *)bridgeWindow,3,0x183,0x1d2,0x1a0,0);
   handler.event = 8;
   handler.arg = 0x3;
   handler.callback = (void *)(bridge_60ac3);
-  newwins_1c63a(DAT_00210914,&handler);
+  newwins_add_item(DAT_00210914,&handler);
   return;
 }
 
@@ -1178,7 +1178,7 @@ uint bridge_loop(int toggleViewOnEntry, Object *initialObject)
   handler.event = 10;
   handler.arg = 0;
   handler.callback = (void *)bridge_61ae7;
-  handlerId = newwins_1c63a(g_bridge_window, &handler);
+  handlerId = newwins_add_item(g_bridge_window, &handler);
   if (g_bridge_title_sprite != 0) {
     if (sounds_21bab("savegame.idx")) {
       newwins_run_window_events(g_bridge_window, 0);
@@ -1200,7 +1200,7 @@ uint bridge_loop(int toggleViewOnEntry, Object *initialObject)
     handler.event = 8;
     result = newwins_run_window_events(g_bridge_window, 2);
   }
-  newwins_1c6fc(g_bridge_window, handlerId);
+  newwins_remove_item(g_bridge_window, handlerId);
   // The main window stays open until any viewscreen session returns.
   delete (Sprite *)g_bridge_right_door;
   delete (Sprite *)g_bridge_left_door;
@@ -1209,8 +1209,8 @@ uint bridge_loop(int toggleViewOnEntry, Object *initialObject)
     g_bridge_title_sprite = 0;
   }
   do {
-  } while (awaycurs_3d791(0) != 0);
-  awaycurs_3d691(0xffffffff, 0);
+  } while (awaycurs_cursor_stack(0) != 0);
+  awaycurs_select_cursor(0xffffffff, 0);
   if (result == 2 || result == 0x102) {
     bridge_6231d(0);
     for (;;) {
@@ -1231,8 +1231,8 @@ uint bridge_loop(int toggleViewOnEntry, Object *initialObject)
   bridge_6231d(0);
   newwins_1df4a(0xffffffff, 0xffffffff, 0);
   do {
-  } while (awaycurs_3d791(0) != 0);
-  awaycurs_3d691(0xffffffff, 0);
+  } while (awaycurs_cursor_stack(0) != 0);
+  awaycurs_select_cursor(0xffffffff, 0);
   delete (NewwinsWindow *)g_bridge_window;
   g_bridge_window = 0;
   util_278a4();
@@ -1318,9 +1318,9 @@ void bridge_625c7(undefined4 *nextEvent)
   sector = ((int *)g_ast_stat)[5] / 20 + ((int *)g_ast_stat)[6] / 20 * 8 + ((int *)g_ast_stat)[7] / 20 * 64;
   if (sector != g_bridge_current_sector) {
     g_bridge_current_sector = sector;
-    universe_5e078(g_bridge_current_sector);
+    universe_mark_sector(g_bridge_current_sector);
     *(byte *)(DAT_00210914 + 0x14) |= 4;
-    int music = universe_5e59c((int)(short)sector);
+    int music = universe_sector_music((int)(short)sector);
     if ((short)music != *(short *)((char *)&DAT_00210966 + 2) || (short)music == 1) {
       astro_5036d((int)(short)music, (int)DAT_00210966 >> 16);
     }

@@ -613,7 +613,7 @@ void help_run_flight_preview(void)
         scanner_92bc8(spawn_index,"Every picture tells a lie.");
         scanner_92bc8(spawn_index,"Polygonal problems attributed to Steve Speer.");
       }
-      geoload_94bc4(((HelpCombatShips *)g_Combat_211380)->ships[spawn_index],spawn_position);
+      geoload_place_ship(((HelpCombatShips *)g_Combat_211380)->ships[spawn_index],spawn_position);
     }
   } while (!exit_requested);
 }

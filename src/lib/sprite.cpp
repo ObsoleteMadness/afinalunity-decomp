@@ -35,10 +35,13 @@ void sprite_24d94(int sprite)
 #include <ctype.h>
 #include <math.h>
 #include <stdlib.h>
+#include <string.h>
 #include "classes.h"
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+int crt_rand(...);
+int runtime_b2860(...);
 #include "win_handler.h"
 void sprite_23c9f(void);
 void sprite_24ed4(void);
@@ -63,7 +66,7 @@ void sprite_sprite_lst(void)
   DAT_0020fa04 = (int *)((undefined4)((int *)resmgr_2160c("SPRITE.LST",(SCRIPT *)fvfaudio_16894())));
   DAT_0020fa08 = *DAT_0020fa04;
   local_18 = (int *)(DAT_0020fa04 + 1);
-  DAT_0020fa0c = (undefined4)(_ncalloc(DAT_0020fa08 << 2,0xf1c95));
+  DAT_0020fa0c = (undefined4)(_ncalloc(DAT_0020fa08 << 2,"SprName","..\\lib\\sprite.cpp",0x3d));
   if (DAT_0020fa0c == 0) {
     sttng_fatal_error(6,"SpriteFileName",DAT_0020fa08 << 2);
   }
@@ -73,7 +76,6 @@ void sprite_sprite_lst(void)
   }
   return;
 }
-#undef DAT_0020fa04
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x23c9f, 71 bytes. */
@@ -145,7 +147,7 @@ int * sprite_23ce6(int *param_1,int param_2,undefined4 param_3)
       local_20 = piVar1;
     }
     local_24 = param_1[0x11];
-    sprite_25029(param_1);
+    sprite_run_script(param_1);
     param_1[0x11] = local_24;
     param_1[0xe] = 1;
   }
@@ -161,7 +163,7 @@ int * sprite_23ce6(int *param_1,int param_2,undefined4 param_3)
   paint_handler.event = 8;
   paint_handler.arg = (long)param_1;
   paint_handler.callback = (void *)sprite_26358;
-  newwins_1c63a(param_1, &paint_handler);
+  newwins_add_item(param_1, &paint_handler);
   return param_1;
 }
 
@@ -473,7 +475,7 @@ void sprite_24809(int param_1,undefined2 *param_2,undefined4 *param_3)
   if ((*(unsigned *)(param_1 + 0x38) & 8) == 0) {
     if ((*(unsigned *)(param_1 + 0x38) & 2) != 0) {
       local_20 = (*(int *)(param_1 + 0x4c) >> 0x10) * (*(int *)(param_1 + 0x4a) >> 0x10);
-      local_24 = (Menu *)(_ncalloc(local_20 + 0x14,0xf1d7c));
+      local_24 = (Menu *)(_ncalloc(local_20 + 0x14,"getpic","..\\lib\\sprite.cpp",0x16a));
       if ((*(unsigned *)(param_1 + 0x38) & 0x10) != 0) {
         local_2c = *(undefined4 *)(param_1 + 0x84);
       }
@@ -669,38 +671,651 @@ void sprite_24f2f(int param_1)
   return;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x25029, 220 bytes. */
-void sprite_25029(int param_1)
-
+/** Run a sprite's animation script: from the cursor (+0x44) execute blocks (four-character opcode, length, data)
+ *  until one stops the sprite (EXIT/PAUS, a timed wait, an image).  Before each block the sprite's position record
+ *  (+0xb0) gets the hotspot-adjusted x/y (scaled by +0x98 when flag +0x38 & 2).  Opcodes as in AFU/Sprite.py:
+ *  EXIT/PAUS stop, TIME/RAND wait, COMP/SCOM show an image (normal/speech), POSN/RPOS/MPOS/MOVE place it,
+ *  JUMP/LIST/MARK branch, DIGI/SNDF/PLAY/SNDW/SILE sound, RGBP palette, SETF/SETI/UNSE/STAT/MASK/OBJS/BSON flags.
+ *  @note DOS VA 0x25029 [asm]: one function (Ghidra split its switch cases into sprite_25105..sprite_26198). */
+void sprite_run_script(int sprite)
 {
-  int local_2c;
   int local_28;
+  int local_2c;
+  int local_9c;
+  int local_60;
+  int off_y;
+  int local_98;
+  int local_64;
   int local_24;
-  short *local_20;
-  int local_1c;
-  int local_18;
-  int local_14;
+  int local_90;
+  int local_70;
+  int local_74;
+  int local_34;
+  int local_7c;
+  int local_8c;
+  int local_40;
+  int local_44;
+  int local_94;
+  int local_a0;
+  int local_50;
+  int local_5c;
+  int local_54;
+  int local_58;
+  int local_4c;
+  int local_48;
+  int local_68;
+  int local_6c;
+  int local_3c;
+  int local_38;
+  int local_78;
+  int local_30;
+  int local_80;
+  int local_84;
+  int local_88;
+  int local_20;
+  int local_a4;
+  int off_x;
+  int local_a8;
+  int pos;
+  int block;
+  int length;
+  int cursor;
+
+  pos = *(int *)(sprite + 0xb0);
+  cursor = *(int *)(sprite + 0x44);
+  for (;;) {
   
-  local_20 = *(short **)(param_1 + 0xb0);
-  if (local_20 != (short *)0x0) {
-    if ((*(unsigned *)(param_1 + 0x38) & 2) != 0) {
-      local_28 = (short)((uint)((*(int *)(param_1 + 0x6e) >> 0x10) * *(int *)(param_1 + 0x98) + 0x80 ) >> 8);
+    if (pos != 0) {
+      if (*(int *)(sprite + 0x38) & 2)
+        off_x = ((*(int *)(sprite + 0x6e) >> 0x10) * *(int *)(sprite + 0x98) + 0x80) >> 8;
+      else
+        off_x = *(int *)(sprite + 0x6e) >> 0x10;
+      *(short *)pos = (*(int *)(sprite + 0x4e) >> 0x10) - off_x;
+      if (*(int *)(sprite + 0x38) & 2)
+        off_y = ((*(int *)(sprite + 0x70) >> 0x10) * *(int *)(sprite + 0x98) + 0x80) >> 8;
+      else
+        off_y = *(int *)(sprite + 0x70) >> 0x10;
+      *(short *)(pos + 2) = (*(int *)(sprite + 0x50) >> 0x10) - off_y;
     }
-    else {
-      local_28 = (short)((uint)*(undefined4 *)(param_1 + 0x6e) >> 0x10);
+    block = cursor;
+    length = *(undefined4 *)(block + 4);
+    switch (*(long *)block) {
+    case 'EXIT':
+    case 'PAUS':
+    {
+  
+      *(byte *)(sprite + 0x38) |= 4;
+      *(undefined4 *)(sprite + 0x44) = cursor;
     }
-    *local_20 = (short)((uint)*(undefined4 *)(param_1 + 0x4e) >> 0x10) - local_28;
-    if ((*(unsigned *)(param_1 + 0x38) & 2) != 0) {
-      local_24 = (short)((uint)((*(int *)(param_1 + 0x70) >> 0x10) * *(int *)(param_1 + 0x98) + 0x80 ) >> 8);
+    case 'TIME':
+    {
+  
+      *(int *)(sprite + 0x9c) =
+           (*(int *)(block + 8) >> 4) + g_game_clock;
+      *(byte *)(sprite + 0x38) |= 0x20;
+      cursor = cursor + length;
+      *(undefined4 *)(sprite + 0x44) = cursor;
     }
-    else {
-      local_24 = (short)((uint)*(undefined4 *)(param_1 + 0x70) >> 0x10);
+    case 'OBJS':
+    {
+  
+      local_20 = *(undefined4 *)(sprite + 0xa4);
+      if (local_20 != 0) {
+        *(undefined1 *)(local_20 + 8) =
+             *(undefined1 *)(block + 8);
+      }
+      cursor = cursor + length;
+      *(undefined4 *)(sprite + 0x44) = cursor;
     }
-    local_20[1] = (short)((uint)*(undefined4 *)(param_1 + 0x50) >> 0x10) - local_24;
+    case 'SETI':
+    {
+  
+      local_24 = *(undefined4 *)(sprite + 0xa4);
+      if (local_24 != 0) {
+        *(short *)(local_24 + 0xc) = (short)*(signed char *)(block + 8)
+        ;
+      }
+      cursor = cursor + length;
+      *(undefined4 *)(sprite + 0x44) = cursor;
+    }
+    case 'UNSE':
+    {
+  
+      if (*(int *)(block + 8) > 0x21) {
+        mono_print("%s\n","BAD UNSETF in sprite\n");
+        mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\lib\\sprite.cpp",0x281);
+        sttng_fatal_error(0,"BAD UNSETF in sprite\n",config_error_exit_code());
+      }
+      else {
+        local_28 = *(undefined4 *)(block + 8);
+        if (local_28 == 0x20) {
+          *(byte *)(sprite + 0x15) &= 0xfd;
+        }
+        else {
+          *(uint *)(sprite + 0x3c) &= ~(1 << (*(byte *)(block + 8) & 0x1f));
+        }
+      }
+      cursor = cursor + length;
+      break;
+    }
+    case 'SETF':
+    {
+  
+      if (*(int *)(block + 8) > 0x21) {
+        mono_print("%s\n","BAD UNSETF in sprite\n");
+        mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\lib\\sprite.cpp",0x295);
+        sttng_fatal_error(0,"BAD UNSETF in sprite\n",config_error_exit_code());
+      }
+      else {
+        local_2c = *(undefined4 *)(block + 8);
+        if (local_2c == 0x20) {
+          *(byte *)(sprite + 0x15) |= 2;
+        }
+        else {
+          *(uint *)(sprite + 0x3c) |= 1 << (*(byte *)(block + 8) & 0x1f);
+        }
+      }
+      cursor = cursor + length;
+      break;
+    }
+    case 'MPOS':
+    {
+  
+      *(undefined2 *)(sprite + 100) =
+           *(undefined2 *)(block + 8);
+      *(undefined2 *)(sprite + 0x66) =
+           *(undefined2 *)(block + 0xc);
+      cursor = cursor + length;
+      break;
+    }
+    case 'RAND':
+    {
+  
+      *(int *)(sprite + 0x9c) = *(int *)(block + 0xc) >> 4;
+      *(int *)(sprite + 0x9c) += (int)((int)(crt_rand() >> 4) % ((*(int *)(block + 8)) >> 4)) +
+                          g_game_clock;
+      *(byte *)(sprite + 0x38) |= 0x20;
+      cursor = cursor + length;
+      *(undefined4 *)(sprite + 0x44) = cursor;
+    }
+    case 'STAT':
+    {
+  
+      *(byte *)(sprite + 0x15) &= 0xfe;
+      cursor = cursor + length;
+      *(undefined4 *)(sprite + 0x44) = cursor;
+      break;
+    }
+    case 'MASK':
+    {
+  
+      *(byte *)(sprite + 0x15) |= 4;
+      *(byte *)(sprite + 0x15) &= 0xfe;
+      cursor = cursor + length;
+      *(undefined4 *)(sprite + 0x44) = cursor;
+      break;
+    }
+    case 'BSON':
+    {
+  
+      *(byte *)(sprite + 0x15) |= 1;
+      *(byte *)(sprite + 0x15) &= 0xfb;
+      cursor = cursor + length;
+      *(undefined4 *)(sprite + 0x44) = cursor;
+      break;
+    }
+    case 'SCOM':
+    {
+  
+      if (*(int *)(sprite + 0x84) == 0) {
+        cursor = cursor + length;
+      }
+      else {
+        *(undefined2 *)(sprite + 0x6c) =
+             *(undefined2 *)(block + 8);
+        *(undefined2 *)(sprite + 0x6e) =
+             *(undefined2 *)(block + 0xc);
+        if ((*(unsigned *)(sprite + 0x38) & 0x10) == 0) {
+          *(undefined4 *)(sprite + 0x68) =
+               *(undefined4 *)(sprite + 0x50);
+        }
+        *(undefined4 *)((sprite) + 0x50) = *(undefined4 *)((sprite) + 0x74);
+        *(undefined4 *)((sprite) + 0x54) = *(undefined4 *)((sprite) + 0x78);
+        local_30 = sprite + 0x50;
+        if ((*(unsigned *)(sprite + 0x38) & 2) != 0) {
+          local_34 =
+               (*(int *)(sprite + 0x7e) >> 0x10) * *(int *)(sprite + 0x98) + 0x80 >> 8;
+        }
+        else {
+          local_34 = *(int *)(sprite + 0x7e) >> 0x10;
+        }
+        **(short * *)&local_30 =
+             **(short * *)&local_30 + (short)local_34;
+        local_38 = sprite + 0x52;
+        if ((*(unsigned *)(sprite + 0x38) & 2) != 0) {
+          local_3c =
+               (*(int *)(sprite + 0x80) >> 0x10) * *(int *)(sprite + 0x98) + 0x80 >> 8;
+        }
+        else {
+          local_3c = *(int *)(sprite + 0x80) >> 0x10;
+        }
+        **(short * *)&local_38 =
+             **(short * *)&local_38 + (short)local_3c;
+        *(undefined4 *)(sprite + 0x4c) =
+             *(undefined4 *)(sprite + 0x7c);
+        if ((*(unsigned *)(sprite + 0x38) & 2) != 0) {
+          if ((*(unsigned *)(sprite + 0x38) & 2) != 0) {
+            local_40 =
+                 (*(int *)(sprite + 0x4a) >> 0x10) * *(int *)(sprite + 0x98) + 0x80 >> 8;
+          }
+          else {
+            local_40 = *(int *)(sprite + 0x4a) >> 0x10;
+          }
+          *(short *)(sprite + 0x54) = (short)local_40;
+          if ((*(unsigned *)(sprite + 0x38) & 2) == 0) {
+            local_44 = *(int *)(sprite + 0x4c) >> 0x10;
+          }
+          else {
+            local_44 =
+                 (*(int *)(sprite + 0x4c) >> 0x10) * *(int *)(sprite + 0x98) + 0x80 >> 8;
+          }
+          *(short *)(sprite + 0x56) = (short)local_44;
+        }
+        else {
+          *(undefined2 *)(sprite + 0x54) =
+               *(undefined2 *)(sprite + 0x4c);
+          *(undefined2 *)(sprite + 0x56) =
+               *(undefined2 *)(sprite + 0x4e);
+        }
+        if (pos != 0) {
+          *(undefined4 *)(pos + 4) =
+               *(undefined4 *)(sprite + 0x54);
+        }
+        *(byte *)(sprite + 0x38) |= 0x10;
+        *(byte *)(sprite + 0x14) |= 4;
+        newwins_1b2e2(sprite,4,sprite + 0x20,0);
+        if (*(int *)(sprite + 0x34) == 0) {
+          *(byte *)(sprite + 0x38) |= 0x80;
+        }
+        else if (((((((*(short *)(*(int *)(sprite + 0x34) + 8) != *(short *)(sprite + 0x7c)) || (*(short *)(*(int *)(sprite + 0x34) + 10) != *(short *)(sprite + 0x7e)))) || (*(short *)(*(int *)(sprite + 0x34) + 4) != *(short *)(sprite + 0x74)))) || (*(short *)(*(int *)(sprite + 0x34) + 6) != *(short *)(sprite + 0x76)))) {
+          *(byte *)(sprite + 0x14) |= 0x18;
+        }
+        else {
+          *(byte *)(sprite + 0x38) |= 0x80;
+        }
+        *(int *)(sprite + 0x90) += 1;
+        *(int *)(sprite + 0x58) = block + 0x10;
+        cursor = cursor + length;
+        if ((**(int * *)&cursor == 0x434f4d50) || (**(int * *)&cursor == 0x53434f4d)) {
+          *(undefined4 *)(sprite + 0x9c) = g_game_clock;
+          *(byte *)(sprite + 0x38) |= 0x20;
+          *(undefined4 *)(sprite + 0x44) = cursor;
+          return;
+        }
+      }
+      break;
+    }
+    case 'COMP':
+    {
+  
+      *(byte *)(sprite + 0x38) &= 0xef;
+      *(undefined2 *)(sprite + 0x4c) =
+           *(undefined2 *)(block + 8);
+      *(undefined2 *)(sprite + 0x4e) =
+           *(undefined2 *)(block + 0xc);
+      if ((*(unsigned *)(sprite + 0x38) & 2) != 0) {
+        if ((*(unsigned *)(sprite + 0x38) & 2) != 0) {
+          local_48 =
+               (*(int *)(sprite + 0x4a) >> 0x10) * *(int *)(sprite + 0x98) + 0x80 >> 8;
+        }
+        else {
+          local_48 = *(int *)(sprite + 0x4a) >> 0x10;
+        }
+        *(short *)(sprite + 0x54) = (short)local_48;
+        if ((*(unsigned *)(sprite + 0x38) & 2) == 0) {
+          local_4c = *(int *)(sprite + 0x4c) >> 0x10;
+        }
+        else {
+          local_4c =
+               (*(int *)(sprite + 0x4c) >> 0x10) * *(int *)(sprite + 0x98) + 0x80 >> 8;
+        }
+        *(short *)(sprite + 0x56) = (short)local_4c;
+      }
+      else {
+        *(undefined2 *)(sprite + 0x54) =
+             *(undefined2 *)(sprite + 0x4c);
+        *(undefined2 *)(sprite + 0x56) =
+             *(undefined2 *)(sprite + 0x4e);
+      }
+      if (pos != 0) {
+        *(undefined2 *)(pos + 4) =
+             *(undefined2 *)(sprite + 0x54);
+        *(undefined2 *)(pos + 6) =
+             *(undefined2 *)(sprite + 0x56);
+      }
+      if (*(int *)(sprite + 0x34) != 0) {
+        *(byte *)(sprite + 0x14) |= 4;
+        if ((((*(short *)(*(int *)(sprite + 0x34) + 8) != *(short *)(sprite + 0x54)) || (*(short *)(*(int *)(sprite + 0x34) + 10) != *(short *)(sprite + 0x56))) || (*(short *)(*(int *)(sprite + 0x34) + 4) != *(short *)(sprite + 0x50))) || (*(short *)(*(int *)(sprite + 0x34) + 6) != *(short *)(sprite + 0x52))) {
+          *(byte *)(sprite + 0x14) |= 0x18;
+        }
+      }
+      else {
+        *(byte *)(sprite + 0x14) |= 0x14;
+      }
+      *(int *)(sprite + 0x90) += 1;
+      *(int *)(sprite + 0x58) = block + 0x10;
+      cursor = cursor + length;
+      sprite_24f2f(sprite);
+      if ((**(int * *)&cursor == 0x434f4d50) || (**(int * *)&cursor == 0x53434f4d)) {
+        *(undefined4 *)(sprite + 0x9c) = g_game_clock;
+        *(byte *)(sprite + 0x38) |= 0x20;
+        *(undefined4 *)(sprite + 0x44) = cursor;
+        return;
+      }
+      break;
+    }
+    case 'MARK':
+    {
+  
+      *(undefined4 *)(sprite + 0x84) =
+           *(undefined4 *)(sprite + 0x58);
+      *(BLK_8 *)(sprite + 0x74) = *(BLK_8 *)(sprite + 0x50);
+      local_50 = sprite + 0x74;
+      if ((*(unsigned *)(sprite + 0x38) & 2) != 0) {
+        local_54 =
+             (*(int *)(sprite + 0x6e) >> 0x10) * *(int *)(sprite + 0x98) + 0x80 >> 8;
+      }
+      else {
+        local_54 = *(int *)(sprite + 0x6e) >> 0x10;
+      }
+      **(short * *)&local_50 =
+           **(short * *)&local_50 - (short)local_54;
+      local_58 = sprite + 0x76;
+      if ((*(unsigned *)(sprite + 0x38) & 2) == 0) {
+        local_5c = *(int *)(sprite + 0x70) >> 0x10;
+      }
+      else {
+        local_5c =
+             (*(int *)(sprite + 0x70) >> 0x10) * *(int *)(sprite + 0x98) + 0x80 >> 8;
+      }
+      **(short * *)&local_58 =
+           **(short * *)&local_58 - (short)local_5c;
+      *(undefined4 *)(sprite + 0x80) =
+           *(undefined4 *)(sprite + 0x70);
+      *(undefined4 *)(sprite + 0x7c) =
+           *(undefined4 *)(sprite + 0x4c);
+      cursor = cursor + length;
+      break;
+    }
+    case 'JUMP':
+    {
+  
+      if (*(int *)(*(int *)(sprite + 0x88) + *(int *)(block + 8) * 4) != 0) {
+        cursor =
+             *(int *)(*(int *)(sprite + 0x88) +
+                     *(int *)(block + 8) * 4) +
+             *(int *)(sprite + 0x88) + -0xc;
+        *(undefined4 *)(sprite + 0x8c) =
+             *(undefined4 *)(block + 8);
+      }
+      else {
+        cursor = cursor + length;
+      }
+      if ((*(unsigned *)(sprite + 0x38) & 0x10) != 0) {
+        local_60 = sprite + 0x68;
+        if ((*(unsigned *)(sprite + 0x38) & 2) == 0) {
+          local_64 = *(int *)(sprite + 0x6e) >> 0x10;
+        }
+        else {
+          local_64 =
+               (*(int *)(sprite + 0x6e) >> 0x10) * *(int *)(sprite + 0x98) + 0x80 >> 8;
+        }
+        **(short * *)&local_60 =
+             **(short * *)&local_60 - (short)local_64;
+        local_68 = sprite + 0x6a;
+        if ((*(unsigned *)(sprite + 0x38) & 2) == 0) {
+          local_6c = *(int *)(sprite + 0x70) >> 0x10;
+        }
+        else {
+          local_6c =
+               (*(int *)(sprite + 0x70) >> 0x10) * *(int *)(sprite + 0x98) + 0x80 >> 8;
+        }
+        **(short * *)&local_68 =
+             **(short * *)&local_68 - (short)local_6c;
+      }
+      else {
+        local_70 = sprite + 0x50;
+        if ((*(unsigned *)(sprite + 0x38) & 2) != 0) {
+          local_74 =
+               (*(int *)(sprite + 0x6e) >> 0x10) * *(int *)(sprite + 0x98) + 0x80 >> 8;
+        }
+        else {
+          local_74 = *(int *)(sprite + 0x6e) >> 0x10;
+        }
+        **(short * *)&local_70 =
+             **(short * *)&local_70 - (short)local_74;
+        local_78 = sprite + 0x52;
+        if ((*(unsigned *)(sprite + 0x38) & 2) != 0) {
+          local_7c =
+               (*(int *)(sprite + 0x70) >> 0x10) * *(int *)(sprite + 0x98) + 0x80 >> 8;
+        }
+        else {
+          local_7c = *(int *)(sprite + 0x70) >> 0x10;
+        }
+        **(short * *)&local_78 =
+             **(short * *)&local_78 - (short)local_7c;
+      }
+      if ((*(short *)(sprite + 0x70) != 0) || (*(short *)(sprite + 0x72) != 0)) {
+        *(byte *)(sprite + 0x14) |= 0x1c;
+      }
+      *(undefined4 *)(sprite + 0x90) = 0;
+      *(undefined2 *)(sprite + 0x70) = 0;
+      *(undefined2 *)(sprite + 0x72) = 0;
+      break;
+    }
+    case 'DIGI':
+    {
+  
+      if (*(int *)(sprite + 0xa0) != 0) {
+        sound_free_sample(*(Menu **)(sprite + 0xa0));
+      }
+      if (DAT_00189538 == 0) {
+        if (*(int *)(sprite + 0x48) != 0) {
+          local_80 = *(undefined4 *)(sprite + 0x48);
+        }
+        else {
+          *(char * *)&local_80 = "hack";
+        }
+        *(SpriteSound **)(sprite + 0xa0) = sounds_239d8(cursor + 8,length + -8, *(char * *)&local_80);
+      }
+      else {
+        *(undefined4 *)(sprite + 0xa0) = 0;
+      }
+      cursor = cursor + length;
+      break;
+    }
+    case 'SNDF':
+    {
+  
+      if (*(int *)(sprite + 0xa0) != 0) {
+        if (runtime_b2860(block + 0x10,sounds_2232c(*(Menu **)(sprite + 0xa0))) != 0) {
+          sound_free_sample(*(Menu **)(sprite + 0xa0));
+          *(undefined4 *)(sprite + 0xa0) = 0;
+        }
+      }
+      if (DAT_00189538 == 0) {
+        if (*(int *)(sprite + 0xa0) == 0) {
+          *(undefined4 **)(sprite + 0xa0) = sound_play_sample(0,block + 0x10, *(int *)(block + 9) >> 0x18,0, (*(int *)(block + 8) * 0x7fff) / 100);
+        }
+        else {
+          sounds_tried_stop_null(*(undefined4 *)(sprite + 0xa0));
+          sounds_play_sample(*(undefined4 *)(sprite + 0xa0),adminmnu_get_dat_102ac4());
+        }
+      }
+      else {
+        if (*(int *)(sprite + 0xa0) != 0) {
+          sound_free_sample(*(Menu **)(sprite + 0xa0));
+        }
+        *(undefined4 *)(sprite + 0xa0) = 0;
+      }
+      cursor = cursor + length;
+      break;
+    }
+    case 'PLAY':
+    {
+  
+      if (*(int *)(sprite + 0xa0) != 0) {
+        sounds_play_sample(*(undefined4 *)(sprite + 0xa0),adminmnu_get_dat_102ac4());
+      }
+      cursor = cursor + length;
+      break;
+    }
+    case 'SILE':
+    {
+  
+      if (*(int *)(sprite + 0xa0) != 0) {
+        sound_free_sample(*(Menu **)(sprite + 0xa0));
+        *(undefined4 *)(sprite + 0xa0) = 0;
+      }
+      cursor = cursor + length;
+      break;
+    }
+    case 'RGBP':
+    {
+  
+      cpputils_14874(cursor + 8,0x100,0,0);
+      cursor = cursor + length;
+      break;
+    }
+    case 'SNDW':
+    {
+  
+      if (sound_is_playing(*(undefined4 *)(sprite + 0xa0))) {
+        *(int *)(sprite + 0x9c) = g_game_clock + 0x12;
+        *(byte *)(sprite + 0x38) |= 0x20;
+        return;
+      }
+      cursor = cursor + length;
+      break;
+    }
+    case 'LIST':
+    {
+  
+      *(undefined4 *)(sprite + 0x94) =
+           *(undefined4 *)(block + 8);
+      *(int *)(sprite + 0x88) = block + 0xc;
+      *(undefined4 *)(sprite + 0x8c) = 0xffffffff;
+      *(undefined4 *)(sprite + 0x90) = 0;
+      *(int *)(sprite + 0x44) =
+           block + *(int *)(sprite + 0x94) * 4 + 0xc;
+      cursor =
+           cursor + (*(int *)(sprite + 0x94) + 3) * 4;
+      break;
+    }
+    case 'POSN':
+    {
+  
+      if ((*(unsigned *)(sprite + 0x38) & 0x10) != 0) {
+        if ((*(int *)(sprite + 0x66) >> 0x10 != *(int *)(block + 8)) || (*(int *)(sprite + 0x68) >> 0x10 != *(int *)(block + 0xc))) {
+          *(byte *)(sprite + 0x14) |= 0x1c;
+        }
+        *(undefined2 *)(sprite + 0x68) =
+             *(undefined2 *)(block + 8);
+        *(undefined2 *)(sprite + 0x6a) =
+             *(undefined2 *)(block + 0xc);
+      }
+      else {
+        if ((*(int *)(sprite + 0x4e) >> 0x10 != *(int *)(block + 8)) || (*(int *)(sprite + 0x50) >> 0x10 != *(int *)(block + 0xc))) {
+          *(byte *)(sprite + 0x14) |= 0x1c;
+        }
+        *(undefined2 *)(sprite + 0x50) =
+             *(undefined2 *)(block + 8);
+        *(undefined2 *)(sprite + 0x52) =
+             *(undefined2 *)(block + 0xc);
+      }
+      cursor = cursor + length;
+      break;
+    }
+    case 'RPOS':
+    {
+  
+      *(undefined2 *)(sprite + 0x70) =
+           *(undefined2 *)(block + 8);
+      *(undefined2 *)(sprite + 0x72) =
+           *(undefined2 *)(block + 0xc);
+      if ((*(unsigned *)(sprite + 0x38) & 0x10) != 0) {
+        local_84 = sprite + 0x68;
+        if ((*(unsigned *)(sprite + 0x38) & 2) != 0) {
+          local_88 =
+               (*(int *)(sprite + 0x6e) >> 0x10) * *(int *)(sprite + 0x98) + 0x80 >> 8;
+        }
+        else {
+          local_88 = *(int *)(sprite + 0x6e) >> 0x10;
+        }
+        **(short * *)&local_84 =
+             **(short * *)&local_84 + (short)local_88;
+        local_8c = sprite + 0x6a;
+        if ((*(unsigned *)(sprite + 0x38) & 2) == 0) {
+          local_90 = *(int *)(sprite + 0x70) >> 0x10;
+        }
+        else {
+          local_90 =
+               (*(int *)(sprite + 0x70) >> 0x10) * *(int *)(sprite + 0x98) + 0x80 >> 8;
+        }
+        **(short * *)&local_8c =
+             **(short * *)&local_8c + (short)local_90;
+      }
+      else {
+        local_94 = sprite + 0x50;
+        if ((*(unsigned *)(sprite + 0x38) & 2) == 0) {
+          local_98 = *(int *)(sprite + 0x6e) >> 0x10;
+        }
+        else {
+          local_98 =
+               (*(int *)(sprite + 0x6e) >> 0x10) * *(int *)(sprite + 0x98) + 0x80 >> 8;
+        }
+        **(short * *)&local_94 =
+             **(short * *)&local_94 + (short)local_98;
+        local_9c = sprite + 0x52;
+        if ((*(unsigned *)(sprite + 0x38) & 2) == 0) {
+          local_a0 = *(int *)(sprite + 0x70) >> 0x10;
+        }
+        else {
+          local_a0 =
+               (*(int *)(sprite + 0x70) >> 0x10) * *(int *)(sprite + 0x98) + 0x80 >> 8;
+        }
+        **(short * *)&local_9c =
+             **(short * *)&local_9c + (short)local_a0;
+      }
+      *(byte *)(sprite + 0x14) |= 0x1c;
+      cursor = cursor + length;
+      break;
+    }
+    case 'MOVE':
+    {
+  
+      local_a4 = (*(int *)(block + 8) * *(int *)(sprite + 0x98) + 0x80) / 0x100;
+      local_a8 = (*(int *)(block + 0xc) * *(int *)(sprite + 0x98) + 0x80) / 0x100;
+      if ((*(unsigned *)(sprite + 0x38) & 0x10) != 0) {
+        *(short *)(sprite + 0x68) = (short)local_a4;
+        *(short *)(sprite + 0x6a) = (short)local_a8;
+      }
+      else {
+        *(short *)(sprite + 0x50) = (short)local_a4;
+        *(short *)(sprite + 0x52) = (short)local_a8;
+      }
+      *(byte *)(sprite + 0x14) |= 0x1c;
+      cursor = cursor + length;
+      break;
+    }
+    default:
+    {
+  
+      cursor = cursor + length;
+      break;
+    }
+    }
   }
-  sprite_26180();
-  return;
 }
 
 /** @brief (not yet identified)
@@ -708,7 +1323,7 @@ void sprite_25029(int param_1)
 void sprite_2619f(undefined4 param_1)
 
 {
-  sprite_25029(param_1);
+  sprite_run_script(param_1);
   return;
 }
 
@@ -747,7 +1362,7 @@ void sprite_261bc(int param_1,char *param_2,int param_3)
         if (local_1c != (int *)0x0) {
           sprite_free(local_1c,"..\\lib\\sprite.cpp",0x3f1);
         }
-        pvVar3 = _ncalloc(local_14 + 0x1f,0xf1ee1);
+        pvVar3 = _ncalloc(local_14 + 0x1f,"cache","..\\lib\\sprite.cpp",0x3f3);
         *(void **)(param_1 + 0x5c) = pvVar3;
         local_1c = *(int **)(param_1 + 0x5c);
         *local_1c = iVar2;
@@ -845,7 +1460,7 @@ undefined4 sprite_26358(undefined4 param_1,int param_2)
       if ((*(unsigned *)(local_28 + 0x38) & 0x10) != 0) {
         if ((*(unsigned *)(local_28 + 0x38) & 2) != 0) {
           local_2c = (*(int *)(local_28 + 0x4c) >> 0x10) * (*(int *)(local_28 + 0x4a) >> 0x10);
-          local_24 = (Menu *)(_ncalloc(local_2c + 0x14,0xf1ef9));
+          local_24 = (Menu *)(_ncalloc(local_2c + 0x14,"sprt","..\\lib\\sprite.cpp",0x445));
           awayteam_333ad(*(int *)(local_28 + 0x6a) >> 0x10,*(int *)(local_28 + 0x6c) >> 0x10, *(undefined4 *)(local_28 + 0x58),local_24);
           if ((*(unsigned *)(local_28 + 0x38) & 2) != 0) {
             local_44 = (*(int *)(local_28 + 0x6a) >> 0x10) * *(int *)(local_28 + 0x98) + 0x80 >> 8;
@@ -920,7 +1535,7 @@ void sprite_update_all(void * /* table */, int mode)
   undefined4 sprite_275d0(int sprite);
   undefined4 newwins_20cec(int sprite);
   Object *object_find_action_square(int region);
-  void sprite_25029(int sprite);
+  void sprite_run_script(int sprite);
   void sprite_24492(int sprite, int animation);
   int sprite;
   SpritePath *path;
@@ -959,16 +1574,16 @@ void sprite_update_all(void * /* table */, int mode)
         if (*(unsigned *)(sprite + 0x38) & 0x20) {
           if ((int)g_game_clock >= *(int *)(sprite + 0x9c)) {
             *(byte *)(sprite + 0x38) &= 0xdf;
-            sprite_25029(sprite);
+            sprite_run_script(sprite);
           }
         }
         else {
-          sprite_25029(sprite);
+          sprite_run_script(sprite);
         }
       }
     }
     else {
-      sprite_25029(sprite);
+      sprite_run_script(sprite);
       *(byte *)(sprite + 0x14) |= 4;
     }
     if ((path != 0 && (*(volatile short *)(sprite + 0x54) != 0 && *(volatile short *)(sprite + 0x56) != 0)) &&
@@ -1163,7 +1778,7 @@ void sprite_update_all(void * /* table */, int mode)
                     pending_frames += -1;
                     if (pending_frames <= 0)
                       break;
-                    sprite_25029(sprite);
+                    sprite_run_script(sprite);
                   } while (true);
                 }
               }

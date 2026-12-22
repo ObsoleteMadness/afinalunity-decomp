@@ -84,7 +84,8 @@ def reduce(items, until, timeout, base=()):
 
 
 def tsv_rows():
-    return [l.split("\t") for t in ("MERGED", "EXACT", "NEAR") for l in (R / ("trek/%s.tsv" % t)).read_text().splitlines()[1:]]
+    return [l.split("\t") for t in ("MERGED", "EXACT", "NEAR") if (R / ("trek/%s.tsv" % t)).exists()
+            for l in (R / ("trek/%s.tsv" % t)).read_text().splitlines()[1:] if l.count("\t") >= 2]
 
 
 def main():

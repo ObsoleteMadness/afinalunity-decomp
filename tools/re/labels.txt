@@ -139,7 +139,7 @@ b1b57 crt_rand  # [asm] Watcom rand(): seed at *(0x1687f4) via helper 0xb1b51; s
 afc1c diff_random  # [asm] rand_n(n) = (((rand()&0xff) * (u16)n) + 0x80) >> 8; used by universe.cpp generator
 5cc31 universe_binary_star  # [dec] flags&2: srand(seed); class tree <0x23/<0x55/<0x5c/<0x62 -> class 0..29 / 30..39 / 40..49 / 50..59 / 60..69; magnitude = s16 table at 0x160574[class]
 160574 tbl_binary_star_mag  # [data] s16[class], matches AstroGen _GLOB_SEED_BINARY
-16053a tbl_planet_orbit_dAU  # [data] u16 {4,7,10,16,28,52,100,196,388,772,1540}; used at 0x5db33
+16053a g_orbit_distances  # [data] u16 orbit distance per slot (Titius-Bode-like) {4,7,10,16,28,52,100,196,388,772,1540}; used at 0x5db33
 5ba01 universe_nplanets  # [dec] srand(seed); WD: rand_n(99)<0x5a?0:1; else <10?0:rand_n(binary?5:9)+1; if 0 and flags&0x14 -> 1 (fractal_05ba01)
 5cf55 universe_planet_init  # [dec] planet seed rand_n(0xffff), orbit, class, 0x3b roll tests system flag 4 (STATION) not STARBASE, moons (cap 10 per system)
 5d355 universe_planet_class  # [dec] class tree; re-rolls before the <0x5a test
@@ -155,7 +155,6 @@ afc1c diff_random  # [asm] rand_n(n) = (((rand()&0xff) * (u16)n) + 0x80) >> 8; u
 73afc gl_unit_power_step  # [asm/dec] per-unit power transfer; +0x60 is DAMAGE (0 = working), charge step = trunc(elapsed/interval+0.5)+1 capped 5
 72df2 reactor_step_gl_072df2 [asm]
 72ca8 life_support_check_in_gl_0727c6 [asm]
-72440 gauge_drag_gl_072440 [asm]
 # --- SAVEGAME.n: block table at DAT_00102a60 {char cookie[4]; int (*io)(FILE*, u32 size /* 0 = write */)} [dec,data] ---
 574ee saveio_compstat  # [data] block 0 handler
 42ffe saveio_aststat  # [data] block 1 handler
@@ -510,20 +509,20 @@ b2f51 fvf_lock_memory # [dec] locks the FVF codec code (b4cf0, e3870, e38a0, e41
 b30c0 fvf_unlock_memory # [dec] undoes fvf_lock_memory
 b3248 svga_select_bank_switch # [dec] chipset id -> bank-switch routine (e8190..e83ec), name string at 0x21170c (ET3000/Paradise/Video 7/VGA Wonder/ET4000/TRIDENT/Vesa/Cirrus Logic/Oak/S3/Qvision/Ahead/Weitek/Advance/Ncr/Ibm Xga), routine at 0x211708
 b350b vesa_get_mode_info # [dec] VESA 4F01 through DPMI real-mode int (b6eee); sets window granularity shift 0x186975 and window A/B usable 0x186973/4
-b41f0 fvf_open # [dec] allocates the codec context (0x88 bytes, ptr 0x2117f8) from the 0x1c-byte settings: two 64000-byte luma buffers, two 32000-byte colour planes (colour only), RGB555 inverse table 0x8010 (CLUT only), palette copy, 0x8000 work buffer; DPMI-locks each; sets up palette, blitter, block tables
+b41f0 FvdInit # [dec] allocates the codec context (0x88 bytes, ptr 0x2117f8) from the 0x1c-byte settings: two 64000-byte luma buffers, two 32000-byte colour planes (colour only), RGB555 inverse table 0x8010 (CLUT only), palette copy, 0x8000 work buffer; DPMI-locks each; sets up palette, blitter, block tables
 b4820 fvf_set_grey_palette # [dec] 64-step grey ramp into the DAC at the given first index (greyscale CLUT mode)
 b4890 fvf_build_block_offsets # [dec] fills the luma (4x4) and colour-plane block offset tables, full then half-resolution rows
 b4aa0 fvf_fill_luma_offsets # [dec] helper of fvf_build_block_offsets: luma block offsets (pattern tables 0x168a54/0x168a64)
 b4b70 fvf_fill_colour_offsets # [dec] helper of fvf_build_block_offsets: colour-plane block offsets (pattern tables 0x168a74/0x168a84)
-b4c60 fvf_close # [dec] fvf_free, returns 0
+b4c60 FvdClose # [dec] fvf_free, returns 0
 b4c70 fvf_free # [dec] frees every allocation of the context (count +0x7a), DPMI-unlocks the regions (c34aa), frees settings and context
-b4cf0 fvf_decode_frame # [dec] one FVF video chunk: palette swap (e38a0 + e3870, pages +0x7e/+0x80), decode (e5740; 15 more passes when chunk flag bit 0), present (e4130)
-e3870 fvf_set_dac # [asm] VGA DAC write (rgb, first, count) via ports 3c8/3c9
-e38a0 fvf_build_inverse_palette # [asm] 32K RGB555 -> palette index table by flood fill from the palette keys (0x16d054); returns nonzero on failure
-e40be fvf_palette_keys # [asm] palette entries -> RGB555 keys (0x16d034/0x16d044/0x16d04c/0x16d050)
-e4130 fvf_present # [asm] copies changed blocks to the screen (A000 window), replans banks (e41f2) on a size change
+b4cf0 FvdProcessVideoFrame # [dec] one FVF video chunk: palette swap (e38a0 + e3870, pages +0x7e/+0x80), decode (e5740; 15 more passes when chunk flag bit 0), present (e4130)
+e3870 fvd_update_palette # [asm] VGA DAC write (rgb, first, count) via ports 3c8/3c9
+e38a0 fvd_make_color_lookup_table # [asm] 32K RGB555 -> palette index table by flood fill from the palette keys (0x16d054); returns nonzero on failure
+e40be fvd_color_init # [asm] palette entries -> RGB555 keys (0x16d034/0x16d044/0x16d04c/0x16d050)
+e4130 fvd_display_frame # [asm] copies changed blocks to the screen (A000 window), replans banks (e41f2) on a size change
 e41f2 fvf_plan_banks # [asm] splits the 320x200 frame into SVGA bank windows (tables 0x1712a0..0x1712bc)
-e43ae fvf_clear_block_status # [asm] zeroes the 6000-byte block status table 0x185140
+e43ae fvd_clear_display_flag # [asm] zeroes the 6000-byte block status table 0x185140
 e43c5 fvf_blit_blocks # [asm] walks block status, calls the blitter from table 0x171310[(mode<<3)|format] per changed block, bank callback 0x16d27c
 e4602 fvf_blit_clut8 # [asm] colour -> 8-bit CLUT through the RGB555 inverse table (fs)
 e4726 fvf_blit_rgb15 # [asm] colour -> 15-bit (format 1)
@@ -547,10 +546,10 @@ e5594 fvf_blit_grey_clut8_half # [asm]
 e55f7 fvf_blit_grey15_half # [asm]
 e566a fvf_blit_grey16_half # [asm]
 e56e9 fvf_blit_grey24_half # [asm]
-e5740 fvf_decode_planes # [asm] decodes one frame's block stream: opcode&7 through jump table 0x1868b0 (handlers e5b09 e5812 e590f e5a0c e5c06 e5ca2 e5d88 e5ddd), luma blocks then colour (end 0x1713b0)
-e7f52 fvf_decode_runs # [asm] part of fvf_decode_planes: unchanged/displaced block runs
-e80a0 fvf_decode_plane_end # [asm] part of fvf_decode_planes: next plane
-e80cc fvf_decode_next_op # [asm] part of fvf_decode_planes: common tail of every opcode handler (0x1713a6 counter)
+e5740 fvd_decode_frame # [asm] decodes one frame's block stream: opcode&7 through jump table 0x1868b0 (handlers e5b09 e5812 e590f e5a0c e5c06 e5ca2 e5d88 e5ddd), luma blocks then colour (end 0x1713b0)
+e7f52 fvf_decode_runs # [asm] part of fvd_decode_frame: unchanged/displaced block runs
+e80a0 fvf_decode_plane_end # [asm] part of fvd_decode_frame: next plane
+e80cc fvf_decode_next_op # [asm] part of fvd_decode_frame: common tail of every opcode handler (0x1713a6 counter)
 e8190 svga_bank_weitek # [asm] bank switch routines selected by svga_select_bank_switch (b3248)
 e81a9 svga_bank_paradise # [asm] also Cirrus Logic
 e820b svga_bank_ati # [asm] VGA Wonder
@@ -564,10 +563,10 @@ e8373 svga_bank_advance # [asm]
 e83a4 svga_bank_oak # [asm]
 e83c5 svga_bank_qvision # [asm]
 e83ec svga_bank_vesa # [asm] VESA 4F05 window control, granularity shift 0x186975
-e8560 fvf_setup_output # [asm] from the settings: blitter index 0x16d274, grey base 0x16d278, bytes per pixel 0x16d26c (table 0x1876ab), pitch 0x16d284, plane count 0x1713a4
-e87ef fvf_build_modifier_table # [asm] 256-entry clamp/brightness modifier table
+e8560 fvd_asm_init # [asm] from the settings: blitter index 0x16d274, grey base 0x16d278, bytes per pixel 0x16d26c (table 0x1876ab), pitch 0x16d284, plane count 0x1713a4
+e87ef make_pq_table # [asm] 256-entry clamp/brightness modifier table
 e8859 fvf_build_block_table # [asm] fills the block offset table 0x17cf40 (320x200, step 2)
-c33e0 dpmi_lock_regions # [dec] (count, FvfRegion*) DPMI-locks each 12-byte region {addr,size,flags}; nonzero on success (fvf_open)
+c33e0 dpmi_lock_regions # [dec] (count, FvfRegion*) DPMI-locks each 12-byte region {addr,size,flags}; nonzero on success (FvdInit)
 c34aa dpmi_unlock_regions # [dec] (count, FvfRegion*) undoes dpmi_lock_regions (fvf_free)
 178b8 fvf_locked_alloc # [dec] fvfaudio.cpp: calloc(size+4) with the size in front, DPMI-locked; the fvf C layer passes a second tag argument 0-9
 178ec fvf_locked_free # [dec] fvfaudio.cpp: unlock + free of fvf_locked_alloc
@@ -770,3 +769,356 @@ bfb70 pcx_read_row # [asm] Decode one RLE PCX row. (trek/3d/image.c)
 7ca4d fx_detonation_countdown   # [asm] ship detonation timer check and 7/5/3/1s scanner warnings
 b6fd1 getch                     # [asm] Watcom C runtime getch() (clib3s.lib)
 b720d qsort                     # [asm] Watcom C runtime qsort() (clib3s.lib)
+7ff9c space_tactic_when_position # [asm] tactics trigger: ship coordinate on an axis vs a value (trek/space/space.cpp)
+802a0 space_tactic_when_way # [asm] tactics trigger: distance from the waypoint (axis/ANY/ALL/DISTANCE) vs a value (trek/space/space.cpp)
+809d1 space_tactic_when_speed # [asm] tactics trigger: a speed vs the ship's speed (trek/space/space.cpp)
+80be4 space_tactic_proximity # [asm] tactics trigger: ship-target distance vs a value (trek/space/space.cpp)
+bfca0 blend_build # [asm] 50% colour blend table (trek/3d/palette.c)
+bfd5c pal_write # [asm] planar palette to the VGA DAC (trek/3d/palette.c)
+bfdb4 pal_fade_out # [asm] read the DAC and fade it to black (trek/3d/palette.c)
+bfe30 pal_fade # [asm] fade a planar palette to black in 100 frames (trek/3d/palette.c)
+bfff4 shade15_build # [asm] 64-level shade table as 5:5:5 colours (trek/3d/palette.c)
+c00c8 palette_set # [asm] new palette: load, rebuild tables, white fog/light (trek/3d/palette.c)
+c0154 fog_mix # [asm] 5:5:5 colour toward the fog colour (trek/3d/palette.c)
+c01f4 fog_set # [asm] set fog colour, rebuild 8-bit fog table (trek/3d/palette.c)
+c0384 light_tables_build # [asm] 8-bit light table clamped to the light colour (trek/3d/palette.c)
+c04b8 palette_load # [asm] palette into channel tables per colour mode; DAC in VGA mode (trek/3d/palette.c)
+c065c inverse_build # [asm] 5:5:5 -> nearest palette index table (trek/3d/palette.c)
+80700 space_tactic_when_orientation # [asm] tactics trigger: an orientation angle vs a value or ship angle (trek/space/space.cpp)
+7fcda tactics_tactic_when_system # [asm] tactics trigger: an engineering unit's damage/target power vs a value (trek/space/tactics.cpp)
+7e85f tactics_tactic_set_speed # [asm] tactics action: set/adjust the ship's speed (trek/space/tactics.cpp)
+7ea1b tactics_tactic_set_position # [asm] tactics action: set/adjust one coordinate of the ship position (trek/space/tactics.cpp)
+7ec6f tactics_tactic_set_way # [asm] tactics action: set/adjust the ship waypoint (trek/space/tactics.cpp)
+7efc6 tactics_tactic_set_orientation # [asm] tactics action: change a turn rate, clamped to +-100 (trek/space/tactics.cpp)
+7f2b1 tactics_tactic_set_system # [asm] tactics action: set/adjust an engineering unit field (trek/space/tactics.cpp)
+7f653 tactics_tactic_fire # [asm] tactics action: fire automatic defences or cloaked attack (trek/space/tactics.cpp)
+7fc29 tactics_tactic_when_fired # [asm] tactics trigger: ship was fired upon (trek/space/tactics.cpp)
+7fc81 tactics_tactic_when_unknown # [asm] tactics trigger fallback: unknown WHEN command error (trek/space/tactics.cpp)
+7fca9 tactics_tactic_when_story # [asm] tactics trigger stub: never true (trek/space/tactics.cpp)
+7cfdf tactics_attach # [asm] load an AI tactic and attach it to a ship (trek/space/tactics.cpp)
+7e0de tactics_tactic_return_address # [asm] push the next instruction on the script return list (trek/space/tactics.cpp)
+7ef26 tactics_point_near_ship # [asm] point within 2x radius of any combat ship (trek/space/tactics.cpp)
+7f53f tactics_tactic_acquire # [asm] tactics action: target the first ship of a type (trek/space/tactics.cpp)
+7d9b2 tactics_run_when_list # [asm] evaluate the script's event queue: WHEN handlers then branch/DO actions (trek/space/tactics.cpp)
+7dd74 tactics_run_when # [asm] run the current instruction as a WHEN statement (trek/space/tactics.cpp)
+7d59e tactics_step # [asm] run one tactic-script instruction (trek/space/tactics.cpp)
+7d0c1 tactics_load # [asm] load a TACTICS script file into a SCRIPT (trek/space/tactics.cpp)
+7e28e tactics_tactic_queue_type # [asm] FLUSH action: empty queue/buttons or drop one WHEN code (trek/space/tactics.cpp)
+7f70c tactics_tactic_switch # [asm] SWITCH instruction: branch by skill/random (trek/space/tactics.cpp)
+7e443 tactics_tactic_set_idle # [asm] IDLE instruction: append idle page to the return list (trek/space/tactics.cpp)
+7fb86 tactics_tactic_subroutine # [asm] GOSUB instruction (trek/space/tactics.cpp)
+7facd tactics_tactic_branch # [asm] GOTO instruction, -2 = idle page (trek/space/tactics.cpp)
+7f8a7 tactics_tactic_button # [asm] BUTTON instruction: add/remove a tactics menu button (trek/space/tactics.cpp)
+7e5d1 tactics_tactic_queue_pushed # [asm] PUSH instruction: next event queue (trek/space/tactics.cpp)
+7e66a tactics_tactic_returning_idle # [asm] RETURN instruction: last pushed address or idle page (trek/space/tactics.cpp)
+7f9f5 tactics_tactic_engage # [asm] ENGAGE action: LOCK/UNLOCK tracking (trek/space/tactics.cpp)
+7d458 tactics_run # [asm] run a ship's tactic script for one frame (trek/space/tactics.cpp)
+809a0 space_tactic_when_orientation_stub # [asm] old tactics trigger stub, never true (trek/space/space.cpp)
+80dbc space_tactic_when_delta # [asm] tactics trigger: delay elapsed (trek/space/space.cpp)
+826a4 space_panels_hide # [asm] hide the six space-screen panels (trek/space/space.cpp)
+826ff space_panels_show # [asm] show the six space-screen panels (trek/space/space.cpp)
+88bfa texture_hit_chance # [asm] percent chance a shot hits the target (speed/size/range) (trek/space/texture.cpp)
+78440 anim_select_target # [asm] pick a new target for a ship (trek/space/anim.cpp)
+50b58 astromap_remap_image # [asm] remap an image's palette onto the screen palette (trek/astro/astromap.cpp)
+6f5b9 damage_ship_condition # [asm] ship condition percent from engineering damage (trek/engineer/damage.cpp)
+7435b reactor_warning # [asm] warp-core breach countdown voices; stage 1 ends the game (trek/engineer/units.cpp)
+75090 sound_cue_play # [asm] play a unit voice cue unless quiet/playing (trek/engineer/units.cpp)
+89c4b texture_grid_place_ships # [asm] place ships on the tactical grid / hide off-grid ones (trek/space/texture.cpp)
+8b3cc texture_grid_plot_torpedoes # [asm] plot torpedoes as dots on the tactical grid (trek/space/texture.cpp)
+73452 gl_unit_damage_tick # [asm] engineering unit damage display/repair tick (trek/engineer/gl.cpp)
+6fa2b ship_units08_11_percent # [asm] percent power of units 8-11 (trek/engineer/gl.cpp)
+6facf ship_units15_16_percent # [asm] percent power of units 15-16 (trek/engineer/gl.cpp)
+6fb43 ship_shield_percent # [asm] percent power of shield units 0-7 (trek/engineer/gl.cpp)
+6fc4f ship_power_percent # [asm] percent power of units 32-34 (trek/engineer/gl.cpp)
+6fce9 ship_weapons_percent # [asm] percent power of weapon units 13-18 (trek/engineer/gl.cpp)
+6fdcb ship_engines_percent # [asm] percent power of engine units 27-31 (trek/engineer/gl.cpp)
+6fe95 ship_units08_12_percent # [asm] percent power of units 8-12 (trek/engineer/gl.cpp)
+6ff5f ship_total_power_percent # [asm] percent power of all units (trek/engineer/gl.cpp)
+6fffb ship_set_power_requests # [asm] set unit power requests by type (trek/engineer/gl.cpp)
+70220 gl_link_unit_gauges # [asm] link units to engineering gauges and fill them (trek/engineer/gl.cpp)
+73afc gl_unit_power_step # [asm] engineering unit power transfer tick (trek/engineer/gl.cpp)
+58a35 fractal_generate_planet # [asm] generate a planet surface image by class (trek/astro/fractal.cpp)
+5abf4 fractal_render_globe # [asm] draw the planet as a 120x120 globe (trek/astro/fractal.cpp)
+5999a fractal_draw_craters # [asm] cratered planet surface + slope shading (trek/astro/fractal.cpp)
+5a6e9 fractal_draw_clouds # [asm] colour a cloud planet: shaded palette + dithered heights/clouds (trek/astro/fractal.cpp)
+596aa fractal_crater # [asm] dig a crater in the height map (trek/astro/fractal.cpp)
+59642 fractal_halve_heights # [asm] halve the height map, min 1 (trek/astro/fractal.cpp)
+588fb fractal_plasma # [asm] start a plasma-fractal height map (trek/astro/fractal.cpp)
+59767 fractal_mound # [asm] raise an elliptical mound in the height map (trek/astro/fractal.cpp)
+59880 fractal_erode_walk # [asm] erode along a random walk (trek/astro/fractal.cpp)
+5af61 fractal_alloc_surface # [asm] allocate the planet surface buffer (trek/astro/fractal.cpp)
+5b2fa fractal_sin_cos # [asm] sin/cos from the quarter-wave table (trek/astro/fractal.cpp)
+59eb5 fractal_smooth # [asm] 2x2 box-smooth the height map (trek/astro/fractal.cpp)
+5b03d fractal_remap_surface # [asm] remap the planet image onto the screen palette (trek/astro/fractal.cpp)
+5af40 fractal_spin # [asm] planet rotation from the clock (trek/astro/fractal.cpp)
+59967 fractal_fill_row # [asm] fill part of a height-map row (trek/astro/fractal.cpp)
+5b60f fractal_sphere_point # [asm] radius + two angles to x,y,z (trek/astro/fractal.cpp)
+5b482 fractal_atan # [asm] arctangent approximation (trek/astro/fractal.cpp)
+5b3ec fractal_vec_mul_matrix # [asm] vector x 3x3 matrix (trek/astro/fractal.cpp)
+59fcb fractal_streak [asm] horizontal 8-tap streak blur of the height map into dst
+5a2ff fractal_banded [asm] planet class 'a': latitude-band gradient + speckle + mounds
+5a9ea fractal_build_globe_tables [asm] disc pixel -> surface (u,v) projection tables (+0x94 rows, +0x1c lat)
+58d9e fractal_set_color [asm] set planet palette entry (+0x184 RGB)
+58de8 fractal_build_palette [asm] planet 128-colour palette: preset or HSV hue ramp
+59d67 fractal_blur_rows [asm] 4-tap horizontal blur of height map into dst (reads x twice)
+5a182 fractal_soft_bands [asm] planet class 'b': band gradients + 40 mounds + row blur
+5a569 fractal_eroded_bands [asm] planet class 'y': band gradients + 160 erosion walks + row blur
+5b20c fractal_euler_matrix [asm] 3x3 rotation matrix from yaw/pitch/roll
+5b514 fractal_atan2 [asm] full-circle angle of (x,y), 0x4000 = 360 deg
+5b678 universe_load [asm] load astro.db and rebase sector/system/body/station tables and strings
+5d355 universe_planet_class [asm] choose planet class from star zone + rolls (via universe_class_budget)
+5e73d universe_star_value [asm] planet zone vs star: position seed scaled by star heat
+5d78f universe_class_budget [asm] settle planet class against system planet budget (0x1604f8)
+5d8e4 universe_class_cost [asm] budget cost of a planet class (6/4/2)
+5cf55 universe_planet_init [asm] make one planet: orbit, class, ring roll, name, moons
+5bada universe_gen_planets [asm] generate a system's planets on first look (count, init, inhabited, names)
+91889 camera_target_system_gauges [asm] scanner gauges for unit groups of the scanned ship
+91aa7 camera_own_system_gauges [asm] scanner gauges, other display's groups
+91cf7 camera_unit_group_gauge [dec] min level / max damage fraction over a unit list
+4af4e astro_draw_sector_cursor [asm] sector view 3D cursor wireframe
+5dbac universe_moon_orbit [asm] place a moon: share of the gap to the next planet's orbit + random
+5db1c universe_orbit_position [asm] orbit slot -> (x,y,z) position from g_orbit_distances
+5dee1 universe_moon_class [asm] choose moon class from zone and planet class
+5dcce universe_set_inhabited [asm] roll whether a planet (and its first moon) is inhabited
+5ba01 universe_nplanets [asm] roll a system's planet count
+5d980 universe_combine_coords [asm] position -> seed (z*3600+y*60+x)*1024/498
+5e6ce universe_low5 [asm] byte & 0x1f
+5bf33 universe_free_text [asm] free a place's description lines
+5e10b universe_mark_system [asm] mark system body state 0xc past threshold
+5e609 universe_sector_of [asm] sector index of a galaxy position
+5e675 universe_sector_index [asm] sector index of space cell x+8y+64z
+5e6ee universe_dms_seed [asm] seed of a deg/min/sec triple
+5e7f8 universe_dms_value [asm] deg*3600+min*60+sec
+5e838 universe_value_dms [asm] split value into deg/min/sec
+5e078 universe_mark_sector [asm] mark a sector's bodies known past threshold
+5e59c universe_sector_music [asm] music of a sector (-1: next in turn)
+5ce05 universe_any_planet_bit1 [asm] any planet of a system with flags bit 1
+5d9ca universe_roll_rarity [asm] rarity roll 0..3
+b37ac sosDIGIStartSample [inf] matches HMI SOS 3.x sosDIGIStartSample in C&C Red Alert SOSDW1CS.LIB (instruction similarity 0.73)
+b3dc0 sosDIGIStopSample [inf] matches HMI SOS 3.x sosDIGIStopSample in C&C Red Alert SOSDW1CS.LIB (instruction similarity 0.83)
+b3e6d sosDIGIContinueSample [inf] matches HMI SOS 3.x sosDIGIContinueSample in C&C Red Alert SOSDW1CS.LIB (instruction similarity 0.64)
+b5167 sosDIGIGetBytesProcessed [inf] matches HMI SOS 3.x sosDIGIGetBytesProcessed in C&C Red Alert SOSDW1CS.LIB (instruction similarity 0.89)
+b5231 sosDIGIGetSampleVolume [inf] matches HMI SOS 3.x sosDIGIGetSampleVolume in C&C Red Alert SOSDW1CS.LIB (instruction similarity 0.74)
+b5577 sosDIGISetMasterVolume [inf] matches HMI SOS 3.x sosDIGISetMasterVolume in C&C Red Alert SOSDW1CS.LIB (instruction similarity 0.94)
+b5d81 sosDIGIInitSystem [inf] matches HMI SOS 3.x sosDIGIInitSystem in C&C Red Alert SOSDW1CS.LIB (instruction similarity 0.67)
+b5ded sosDIGISetActiveTimer [inf] matches HMI SOS 3.x sosDIGISetActiveTimer in C&C Red Alert SOSDW1CS.LIB (instruction similarity 0.93)
+b5e19 sosDIGIInitDriver [inf] matches HMI SOS 3.x sosDIGIInitDriver in C&C Red Alert SOSDW1CS.LIB (instruction similarity 0.78)
+b66d2 sosDIGIUnInitDriver [inf] matches HMI SOS 3.x sosDIGIUnInitDriver in C&C Red Alert SOSDW1CS.LIB (instruction similarity 0.71)
+b6917 sosDIGIAllocateBuffer [inf] matches HMI SOS 3.x sosDIGIAllocateBuffer in C&C Red Alert SOSDW1CS.LIB (instruction similarity 0.99)
+b69ef sosAllocVDSPage [inf] matches HMI SOS 3.x sosAllocVDSPage in C&C Red Alert SOSDW1CS.LIB (instruction similarity 0.86)
+b6b06 sosFreeVDSPage [inf] matches HMI SOS 3.x sosFreeVDSPage in C&C Red Alert SOSDW1CS.LIB (instruction similarity 0.92)
+b6b9f sosDIGIGetDeviceCaps [inf] matches HMI SOS 3.x sosDIGIGetDeviceCaps in C&C Red Alert SOSDW1CS.LIB (instruction similarity 0.62)
+b6c6f sosDIGISampleDone [inf] matches HMI SOS 3.x sosDIGISampleDone in C&C Red Alert SOSDW1CS.LIB (instruction similarity 0.91)
+c44a1 _sosDRVLockMemory [inf] HMI SOS 3.x _sosDRVLockMemory: DPMI 0600h lock (exact vs vendor/hmi/LIB 1994 _sosDRVUnLockMemory body shape)
+c44ce _sosDRVUnLockMemory [inf] matches HMI SOS 3.x _sosDRVUnLockMemory in C&C Red Alert SOSDW1CS.LIB (instruction similarity 0.87)
+c44fb _sosAllocateFarMem [inf] matches HMI SOS 3.x _sosAllocateFarMem in C&C Red Alert SOSDW1CS.LIB (instruction similarity 0.97)
+c457f _sosFreeSelector [inf] matches HMI SOS 3.x _sosFreeSelector in C&C Red Alert SOSDW1CS.LIB (instruction similarity 0.98)
+c45b7 _sosCreateAliasCS [inf] matches HMI SOS 3.x _sosCreateAliasCS in C&C Red Alert SOSDW1CS.LIB (instruction similarity 0.96)
+c4610 _sosFillSampleStructs [inf] matches HMI SOS 3.x _sosFillSampleStructs in C&C Red Alert SOSDW1CS.LIB (instruction similarity 0.96)
+c4640 _sosRealAlloc [asm] matches HMI SOS 3.x _sosRealAlloc in C&C Red Alert SOSDW1CS.LIB (instruction similarity 1.00)
+c4676 _sosRealFree [asm] matches HMI SOS 3.x _sosRealFree in C&C Red Alert SOSDW1CS.LIB (instruction similarity 1.00)
+c46d6 _sosDRVGetCapsPtr [asm] matches HMI SOS 3.x _sosDRVGetCapsPtr in C&C Red Alert SOSDW1CS.LIB (instruction similarity 1.00)
+c4724 _sosDRVStop [asm] matches HMI SOS 3.x _sosDRVStop in C&C Red Alert SOSDW1CS.LIB (instruction similarity 1.00)
+c482c _sosDRVUnInit [asm] matches HMI SOS 3.x _sosDRVUnInit in C&C Red Alert SOSDW1CS.LIB (instruction similarity 1.00)
+c484f _sosDRVGetFillInfo [asm] matches HMI SOS 3.x _sosDRVGetFillInfo in C&C Red Alert SOSDW1CS.LIB (instruction similarity 1.00)
+c48a2 _sosDRVInit [asm] matches HMI SOS 3.x _sosDRVInit in C&C Red Alert SOSDW1CS.LIB (instruction similarity 1.00)
+c48d7 _sosDRVStart [asm] matches HMI SOS 3.x _sosDRVStart in C&C Red Alert SOSDW1CS.LIB (instruction similarity 1.00)
+c4900 _sosDRVSetRate [asm] matches HMI SOS 3.x _sosDRVSetRate in C&C Red Alert SOSDW1CS.LIB (instruction similarity 1.00)
+c4926 _sosDRVSetAction [asm] matches HMI SOS 3.x _sosDRVSetAction in C&C Red Alert SOSDW1CS.LIB (instruction similarity 1.00)
+c4977 _sosDIGIInitForWindows [asm] matches HMI SOS 3.x _sosDIGIInitForWindows in C&C Red Alert SOSDW1CS.LIB (instruction similarity 1.00)
+c49ac _sosDIGIUnInitForWindows [asm] matches HMI SOS 3.x _sosDIGIUnInitForWindows in C&C Red Alert SOSDW1CS.LIB (instruction similarity 1.00)
+c4aa0 _sosDRVSetupCallFunctions [asm] matches HMI SOS 3.x _sosDRVSetupCallFunctions in C&C Red Alert SOSDW1CS.LIB (instruction similarity 1.00)
+c4b00 _sosDRVIsWindowsActive [asm] matches HMI SOS 3.x _sosDRVIsWindowsActive in C&C Red Alert SOSDW1CS.LIB (instruction similarity 1.00)
+c4b1d _sosDRVAllocVDSStruct [asm] matches HMI SOS 3.x _sosDRVAllocVDSStruct in C&C Red Alert SOSDW1CS.LIB (instruction similarity 1.00)
+c4b5e _sosDRVFreeVDSStruct [asm] matches HMI SOS 3.x _sosDRVFreeVDSStruct in C&C Red Alert SOSDW1CS.LIB (instruction similarity 1.00)
+c4b8c _sosDRVVDSGetBuffer [inf] matches HMI SOS 3.x _sosDRVVDSGetBuffer in C&C Red Alert SOSDW1CS.LIB (instruction similarity 0.93)
+c4bf8 _sosDRVVDSFreeBuffer [inf] matches HMI SOS 3.x _sosDRVVDSFreeBuffer in C&C Red Alert SOSDW1CS.LIB (instruction similarity 0.94)
+c4c45 _sosDRVMakeDMASelector [asm] matches HMI SOS 3.x _sosDRVMakeDMASelector in C&C Red Alert SOSDW1CS.LIB (instruction similarity 1.00)
+c4cc5 _sosDRVFreeDMASelector [asm] matches HMI SOS 3.x _sosDRVFreeDMASelector in C&C Red Alert SOSDW1CS.LIB (instruction similarity 1.00)
+c4cf7 sos_c4cf7 [inf] HMI SOS 3.x function (resembles _sosDRVIsWindowsActive, similarity 0.78)
+c4d34 sos_c4d34 [inf] HMI SOS 3.x function (resembles _sosDRVIsWindowsActive, similarity 0.78)
+c4d83 sosDIGILoadDriver [inf] matches HMI SOS 3.x sosDIGILoadDriver in C&C Red Alert SOSDW1CS.LIB (instruction similarity 0.65)
+c4fa5 sosDIGIUnLoadDriver [inf] matches HMI SOS 3.x sosDIGIUnLoadDriver in C&C Red Alert SOSDW1CS.LIB (instruction similarity 0.65)
+c5077 sosDIGILoadTimer [inf] matches HMI SOS 3.x sosDIGILoadTimer in C&C Red Alert SOSDW1CS.LIB (instruction similarity 0.64)
+c5b73 sosTIMEROldHandler [asm] matches HMI SOS 3.x sosTIMEROldHandler in C&C Red Alert SOSDW1CS.LIB (instruction similarity 1.00)
+b1bf0 fileSize [inf] SciTech UVBELib uvbelib.c fileSize (driver file length; kendallb/scitech-snap-graphics private/src/univbe/uvbelib.c)
+b1c2c CallVBE [inf] SciTech UVBELib CallVBE: INT 10h through the PM/Lite real-mode buffer
+b1ccc UVisInstalled [inf] SciTech UVBELib UVisInstalled: 4F00h OEM signature check, then 4F0Fh/BX=1234h info block
+b1e60 VBEdetectInt [inf] SciTech UVBELib VBEdetectInt: VBE version with the Boca Vortex 'VORT' fix-up
+b1f48 FATAL_noVBE [inf] SciTech UVBELib FATAL_noVBE: missing-VBE message
+b2050 disableLowResModes [inf] SciTech UVBELib/Lite disableLowResModes: strips modes from the driver for the Lite build
+b2534 UV_getCopyrightStr [inf] SciTech UVBELib UV_getCopyrightStr
+b253c UV_getMajorVersion [inf] SciTech UVBELib UV_getMajorVersion
+b2544 UV_getMinorVersion [inf] SciTech UVBELib UV_getMinorVersion
+b254c UV_getReleaseDate [inf] SciTech UVBELib UV_getReleaseDate (May 06 1995)
+b1fc8 UVsetDACWidth [inf] SciTech UVBELib: VBE AX=4F08h set DAC width (not in the later uvbelib.c; name ours)
+b2038 UV_exit [asm] SciTech UVBELib UV_exit
+b20b4 UV_install [asm] SciTech UVBELib UV_install(char *driverDir, bool ignoreVBE)
+c1fd0 PM_getBIOSSelector [inf] SciTech PM/Lite (pmlite.c): selector with base 0x400
+c208c PM_int386 [asm] SciTech PM/Lite PM_int386 (exact vs PM/Lite 2.1 source, 10.0a -5s -ox)
+c20b8 _PM_getRMvect [asm] SciTech PM/Lite _PM_getRMvect
+c2100 _PM_setRMvect [inf] SciTech PM/Lite _PM_setRMvect
+c2144 DPMI_mapPhysicalToLinear [inf] SciTech PM/Lite DPMI 0800h
+c21b4 DPMI_setSelectorBase [inf] SciTech PM/Lite DPMI 0007h
+c2240 DPMI_setSelectorLimit [inf] SciTech PM/Lite DPMI 0008h
+c22e4 DPMI_createSelector [asm] SciTech PM/Lite DPMI_createSelector (exact vs 2.1 source)
+c252c PM_mapRealPointer [inf] SciTech PM/Lite PM_mapRealPointer
+c2568 PM_allocRealSeg [asm] SciTech PM/Lite PM_allocRealSeg (exact vs 2.1 source)
+c2600 PM_int86 [asm] SciTech PM/Lite PM_int86 (exact vs 2.1 source)
+c26ec PM_int86x [asm] SciTech PM/Lite PM_int86x (exact vs 2.1 source)
+c2810 PM_createSelector [asm] SciTech PM/Lite PM_createSelector (exact vs 2.1 source)
+c2859 PM_getLong [asm] SciTech PM/Lite _pmlite.asm PM_getLong
+c2880 PM_setWord [asm] SciTech PM/Lite _pmlite.asm PM_setWord
+c28ac PM_memcpynf [asm] SciTech PM/Lite _pmlite.asm PM_memcpynf
+c28d2 PM_memcpyfn [asm] SciTech PM/Lite _pmlite.asm PM_memcpyfn
+c28f8 PM_segread [inf] SciTech PM/Lite _pmlite.asm PM_segread
+c1ff8 PM_getVGASelector [inf] SciTech PM/Lite: selector for the current BIOS video mode (text colour/mono or graphics); missed by Ghidra
+c2014 PM_getVGAColorTextSelector [inf] SciTech PM/Lite: cached selector for 0xb8000
+c203c PM_getVGAMonoTextSelector [inf] SciTech PM/Lite: cached selector for 0xb0000
+c2064 PM_getVGAGraphSelector [inf] SciTech PM/Lite: cached selector for 0xa0000
+c2388 DPMI_getSelectorBase [inf] SciTech PM/Lite: DPMI 0006h get segment base address
+c6a2c _sosTIMERDRVEnable [asm] HMI SOS 3.x _sosTIMERDRVEnable (vs vendor/hmi/LIB 1994 SOSDW1CS.LIB, similarity 1.00); missed by Ghidra
+c6a00 _sosTIMERDRVDisable [asm] HMI SOS 3.x _sosTIMERDRVDisable (vs vendor/hmi/LIB 1994 SOSDW1CS.LIB, similarity 1.00); missed by Ghidra
+c68f8 _sosTIMERDRVSetRate [asm] HMI SOS 3.x _sosTIMERDRVSetRate (vs vendor/hmi/LIB 1994 SOSDW1CS.LIB, similarity 1.00); missed by Ghidra
+c68e3 _sosTIMERDRVFHandler [asm] HMI SOS 3.x _sosTIMERDRVFHandler (vs vendor/hmi/LIB 1994 SOSDW1CS.LIB, similarity 1.00); missed by Ghidra
+c52e6 sos_c52e6 [inf] HMI SOS 3.x function missed by Ghidra (resembles sosDIGISetActiveTimer, 1.00)
+c494d _sosDIGIHandleVDS [asm] HMI SOS 3.x _sosDIGIHandleVDS (vs vendor/hmi/LIB 1994 SOSDW1CS.LIB, similarity 1.00); missed by Ghidra
+c47fc _sosDetDRVVerifySettings [asm] HMI SOS 3.x _sosDetDRVVerifySettings (vs vendor/hmi/LIB 1994 SOSDW1CS.LIB, similarity 1.00); missed by Ghidra
+c47ae _sosDetDRVGetCapsInfo [asm] HMI SOS 3.x _sosDetDRVGetCapsInfo (vs vendor/hmi/LIB 1994 SOSDW1CS.LIB, similarity 1.00); missed by Ghidra
+c4747 _sosDetDRVExist [asm] HMI SOS 3.x _sosDetDRVExist (vs vendor/hmi/LIB 1994 SOSDW1CS.LIB, similarity 1.00); missed by Ghidra
+c46a1 _sosDRVGetCapsInfo [asm] HMI SOS 3.x _sosDRVGetCapsInfo (vs vendor/hmi/LIB 1994 SOSDW1CS.LIB, similarity 1.00); missed by Ghidra
+c4a6a _sosDetDRVSetEnvString [inf] HMI SOS 3.x _sosDetDRVSetEnvString (vs vendor/hmi/LIB 1994 SOSDW1CS.LIB, similarity 0.96); missed by Ghidra
+c5a7d sosTIMERSetRate [inf] HMI SOS 3.x sosTIMERSetRate (vs vendor/hmi/LIB 1994 SOSDW1CS.LIB, similarity 0.95); missed by Ghidra
+c5501 sosTIMERUnInitSystem [inf] HMI SOS 3.x sosTIMERUnInitSystem (vs vendor/hmi/LIB 1994 SOSDW1CS.LIB, similarity 0.95); missed by Ghidra
+c5a58 sosTIMERGetEventRate [inf] HMI SOS 3.x sosTIMERGetEventRate (vs vendor/hmi/LIB 1994 SOSDW1CS.LIB, similarity 0.94); missed by Ghidra
+c4468 sos_c4468 [inf] HMI SOS 3.x function missed by Ghidra (resembles sosTIMERGetEventRate, 0.94)
+b4f6c sosDIGIGetDMAPosition [inf] HMI SOS 3.x sosDIGIGetDMAPosition (vs vendor/hmi/LIB 1994 SOSDW1CS.LIB, similarity 0.94); missed by Ghidra
+c6a58 _sosTIMERDRVUnInit [inf] HMI SOS 3.x _sosTIMERDRVUnInit (vs vendor/hmi/LIB 1994 SOSDW1CS.LIB, similarity 0.93); missed by Ghidra
+c4a20 _sosDetDRVGetEnvString [inf] HMI SOS 3.x _sosDetDRVGetEnvString (vs vendor/hmi/LIB 1994 SOSDW1CS.LIB, similarity 0.93); missed by Ghidra
+c5325 sosDIGISamplesPlaying [inf] HMI SOS 3.x sosDIGISamplesPlaying (vs vendor/hmi/LIB 1994 SOSDW1CS.LIB, similarity 0.92); missed by Ghidra
+b551b sosDIGIGetSampleHandle [inf] HMI SOS 3.x sosDIGIGetSampleHandle (vs vendor/hmi/LIB 1994 SOSDW1CS.LIB, similarity 0.92); missed by Ghidra
+c4ad5 _sosDRVGetFreeMemory [inf] HMI SOS 3.x _sosDRVGetFreeMemory (vs vendor/hmi/LIB 1994 SOSDW1CS.LIB, similarity 0.92); missed by Ghidra
+b6cc5 sosDIGISampleFilling [inf] HMI SOS 3.x sosDIGISampleFilling (vs vendor/hmi/LIB 1994 SOSDW1CS.LIB, similarity 0.90); missed by Ghidra
+c6793 sosDIGIDetectVerifySettings [inf] HMI SOS 3.x sosDIGIDetectVerifySettings (vs vendor/hmi/LIB 1994 SOSDW1CS.LIB, similarity 0.90); missed by Ghidra
+b5483 sosDIGIGetPitch [inf] HMI SOS 3.x sosDIGIGetPitch (vs vendor/hmi/LIB 1994 SOSDW1CS.LIB, similarity 0.89); missed by Ghidra
+c693e _sosTIMERDRVInit [inf] HMI SOS 3.x _sosTIMERDRVInit (vs vendor/hmi/LIB 1994 SOSDW1CS.LIB, similarity 0.86); missed by Ghidra
+c53a4 sosDIGISetOutputRate [inf] HMI SOS 3.x sosDIGISetOutputRate (vs vendor/hmi/LIB 1994 SOSDW1CS.LIB, similarity 0.86); missed by Ghidra
+c476a _sosDetDRVGetSettings [inf] HMI SOS 3.x _sosDetDRVGetSettings (vs vendor/hmi/LIB 1994 SOSDW1CS.LIB, similarity 0.86); missed by Ghidra
+c49e1 sos_c49e1 [inf] HMI SOS 3.x function missed by Ghidra (resembles _sosDRVStart, 0.86)
+c660c sosDIGIDetectGetSettings [inf] HMI SOS 3.x sosDIGIDetectGetSettings (vs vendor/hmi/LIB 1994 SOSDW1CS.LIB, similarity 0.83); missed by Ghidra
+c5536 sosTIMERRegisterEvent [inf] HMI SOS 3.x sosTIMERRegisterEvent (vs vendor/hmi/LIB 1994 SOSDW1CS.LIB, similarity 0.81); missed by Ghidra
+c5422 sos_c5422 [inf] HMI SOS 3.x function missed by Ghidra (resembles sosTIMERInitSystem, 0.80)
+c58ab sos_c58ab [inf] HMI SOS 3.x function missed by Ghidra (resembles sosTIMERRemoveEvent, 0.78)
+c5fe9 sos_c5fe9 [inf] HMI SOS 3.x function missed by Ghidra (resembles sosDIGIDetectGetCaps, 0.78)
+c5739 sos_c5739 [inf] HMI SOS 3.x function missed by Ghidra (resembles sosTIMERAlterEventRate, 0.78)
+b5405 sos_b5405 [inf] HMI SOS 3.x function missed by Ghidra (resembles sosDIGISetPitch, 0.77)
+b54e6 sos_b54e6 [inf] HMI SOS 3.x function missed by Ghidra (resembles sosDIGISetActiveTimer, 0.77)
+c5d5a sos_c5d5a [inf] HMI SOS 3.x function missed by Ghidra (resembles sosDIGIDetectFindHardware, 0.75)
+b539e sos_b539e [inf] HMI SOS 3.x function missed by Ghidra (resembles sosDIGIGetSampleVolume, 0.75)
+b52b4 sos_b52b4 [inf] HMI SOS 3.x function missed by Ghidra (resembles sosDIGIGetSampleVolume, 0.75)
+b51ca sos_b51ca [inf] HMI SOS 3.x function missed by Ghidra (resembles sosDIGIGetSampleVolume, 0.75)
+b5100 sos_b5100 [inf] HMI SOS 3.x function missed by Ghidra (resembles sosDIGIGetSampleVolume, 0.75)
+b5016 sos_b5016 [inf] HMI SOS 3.x function missed by Ghidra (resembles sosDIGIGetSampleVolume, 0.75)
+c63df sos_c63df [inf] HMI SOS 3.x function missed by Ghidra (resembles sosDIGIDetectFindNext, 0.75)
+b531b sos_b531b [inf] HMI SOS 3.x function missed by Ghidra (resembles sosDIGIGetSampleVolume, 0.74)
+b507d sos_b507d [inf] HMI SOS 3.x function missed by Ghidra (resembles sosDIGIGetSampleVolume, 0.74)
+b4f93 sos_b4f93 [inf] HMI SOS 3.x function missed by Ghidra (resembles sosDIGIGetSampleVolume, 0.74)
+c6180 sos_c6180 [inf] HMI SOS 3.x function missed by Ghidra (resembles sosDIGIDetectFindFirst, 0.74)
+c5bab sos_c5bab [inf] HMI SOS 3.x function missed by Ghidra (resembles sosDIGIDetectInit, 0.74)
+c5ceb sos_c5ceb [inf] HMI SOS 3.x function missed by Ghidra (resembles sosDIGIDetectUnInit, 0.71)
+c4cef sos_c4cef [inf] HMI SOS 3.x function missed by Ghidra
+c4cf3 sos_c4cf3 [inf] HMI SOS 3.x function missed by Ghidra
+b2008 uvbelib_b2008 [inf] SciTech UVBELib function missed by Ghidra
+c2200 pmlite_c2200 [inf] SciTech PM/Lite function missed by Ghidra
+c228c pmlite_c228c [inf] SciTech PM/Lite function missed by Ghidra
+
+c2510 pmlite_c2510 [inf] SciTech PM/Lite function missed by Ghidra
+c25d8 pmlite_c25d8 [inf] SciTech PM/Lite function missed by Ghidra
+c2824 pmlite_c2824 [inf] SciTech PM/Lite function missed by Ghidra
+c2832 pmlite_c2832 [inf] SciTech PM/Lite function missed by Ghidra
+c2846 pmlite_c2846 [inf] SciTech PM/Lite function missed by Ghidra
+c286b pmlite_c286b [inf] SciTech PM/Lite function missed by Ghidra
+c2897 pmlite_c2897 [inf] SciTech PM/Lite function missed by Ghidra
+c23b4 pmlite_c23b4 [inf] SciTech PM/Lite function missed by Ghidra
+c2918 PM_intStubs [asm] SciTech PM/Lite: 256 x {int N; ret; nop} stubs; PM_genInt calls base + N*4 (one 1024-byte unit; must move as a whole)
+c2d18 PM_genInt [asm] SciTech PM/Lite: replaces its return address with PM_intStubs + N*4 (issue interrupt N)
+c2d2e PM_callInt386x [inf] SciTech PM/Lite _pmlite.asm: load REGS/SREGS, run interrupt through PM_genInt, store results (int386x for PM/Lite)
+c2dc1 PM_saveDS [asm] SciTech PM/Lite: saves DS for later restore (mov [0x16cf68], ds)
+25029 sprite_run_script [asm] sprite animation script interpreter: 26 four-char opcodes (switch at 0x26180, table 0x260ac)
+87ec7 weapons_fire_beams [asm] aim beam effects at the target, roll hits, apply shield damage per weapon slot
+88af2 weapons_beam_hit_roll [asm] beam hit chance (18000-range)/18000*(6000-evasion)/6000*100 vs random
+88b7d weapons_beam_damage [asm] beam damage: 0 past 11250, else ((11250-range)/714+6.75)^2*power/250
+853ab weapons_draw_starfield [asm] shift 1500 background stars by the camera yaw/pitch, wrap at +-960, roll, centre/scale to the view and plot (8561c)
+85952 weapons_matrix_to_angles [asm] rotation matrix -> heading/pitch/roll 14-bit angles via reference axes 0x167768/0x167774
+88919 weapons_shield_gauges_update [asm] init/refresh the six shield gauges (g_space_env+0x88) as percentages, "%3d %%" labels (items 10..15)
+86f39 weapons_gauge_init_tenths [asm] point a gauge at unit N of our ship, value = level/max*10
+888b2 weapons_gauge_init_percent [asm] point a gauge at unit N of our ship, value = level/max*100
+87290 weapons_torpedo_launcher_for [asm] launcher 6 or 7 by the target side of the ship (texture_8aac1 sides 0,1,4,5 -> 6)
+87374 weapons_launcher_can_fire [asm] torpedo launcher 0/1 ready: player panel flag (+0x94 rec +0x3c) or target on that side
+87185 weapons_torpedo_find_target [asm] homing torpedo: first non-player ship within 0x564 of its heading/pitch; cue 0x26
+858a6 weapons_camera_rotate [asm] camera angles = euler(cam +4..) x euler_zxy(rot +4..) via weapons_matrix_to_angles
+86edf weapons_ship_hardpoint [asm] rotate ship hardpoint offset (+0x56c, Vec3 each) by ship angles (+0x150)
+86e55 weapons_turn_step [asm] signed turn step toward a relative 14-bit angle (exact angle within 0x170, else 0x2b2/0x422)
+872ea weapons_torpedoes_cancel_for [asm] deactivate torpedoes fired by a ship (pool 0x210e98, 100 x 0x58) and recount 0x210e90
+86fac weapons_torpedo_gauges_update [asm] set/refresh torpedo launcher gauges 6,7 and print their counts at (0x10c,0x164)/(0x10c,0x19e)
+87b0c weapons_beams_update [asm] per-frame beam slots (+0x59c, 0x3c each): drop/stop/drain gauges, then weapons_fire_beams
+85b38 weapons_torpedo_billboard_load [asm] load PHOTON.3DV/.MTL, TORPEDO billboard anim and texture for a ship (+0x558..+0x560)
+7382e gl_unit_power_tick [asm] step a unit power one toward its setting, draw/return reserve from reactor pool (ship+0x58), gauge in tenths
+72440 gl_gauge_drag [asm] drag an engineering gauge with the mouse: value from mouse x, set unit power/+0x64 within free power, redraw loop
+71a4c gl_palette_queue [asm] queue a palette change (count, first, RGB triples) in the buffer at 0x210b38
+71ac8 gl_palette_flush [asm] send queued palette changes (awayteam_33afa) and empty the queue
+71b26 gl_palette_rotate [asm] move palette colour from->to shifting the range (0x20f6e8), queue the range
+71d68 gl_panel_light [asm] switch engineering panel light 1-12 (palette colour) grey/off or restore its saved lit colour
+6ab91 mech_engineering_destroyed [asm] free the engineering environment 0x1896a0
+6aa01 mech_engineering_reduced [asm] reset engineering to reduced state, clear 0x210df4 bits 0-1
+6b8c6 mech_space_toggle_button [asm] two-state space panel button images by g_space_env+0x75, redraw in mode 7
+6b93d mech_autopower_button [asm] engineering auto-power button images by +0xac, redraw in mode 9
+6abeb mech_engineering_frame [asm] one engineering-screen pass: difficulty->auto power, panels, anim; reduce on exit; returns space mode
+6cf07 mech_engineering_free [asm] free engineering panel images (+0x38), button image (+0x84), archive 0x210af0; clear +0x88
+6d13c mech_panels_hide [asm] hide the five engineering panel windows (hail draw hook), request redraw
+6d1b4 mech_panels_show [asm] show the five engineering panel windows, request redraw
+8a5df texture_grid_zoom_out [asm] tactical grid zoom out: size/scales x2, detail /2 (min 4), icons smaller, erase markers
+8a7d2 texture_grid_zoom_in [asm] tactical grid zoom in: size/scales /2, detail x2 (max 0x40), icons larger
+8aac1 texture_8aac1 [asm] side of a ship a point lies on: 3 plane-normal bits (4,2,1)
+2d182 mono_window_at_pointer [asm] debug-monitor window under the mouse (cells x/8, y/19), frame or title row
+3c31c awayteam_facing_for_step [asm] eight-way facing for a step (x0,y0)->(x1,y1) via atan degrees and table 0x15978c
+3dfe5 awaycurs_nearest_region [asm] find (or spiral-search within 10 cells) the region covering a map cell
+8fa44 camera_ship_in_range [asm] first combat ship within its own range of the camera focus
+3d691 awaycurs_select_cursor [asm] pick the away-team cursor image slot for a mode (+1 when param_2 set) and apply it if changed
+3db6a awaycurs_idle_cursor_timer [asm] away-team idle cursor: mode 0 reset, 1 arm 100-tick timer, 2 cycle the idle cursor animation once the timer expires
+3de46 awaycurs_segment_intersect [asm] segment-segment intersection, -1,-1 when none
+3dcd0 awaycurs_dist_to_segment [asm] closest point on segment (p1,p2)-(p3,p4) to (p5,p6) into *p7,*p8; returns the distance
+3d89d awaycurs_install_cursor [asm] build the away-team cursor from sprite p1 (0 = default arrow): size, hotspot, pixel buffer; saves copy to 0x20fec8
+3df88 awaycurs_distance [asm] integer distance between two points (sqrt of sum of squares)
+3f097 awaycurs_point_in_region [asm] true when the point resolves to a region of the screen (snaps via awaycurs_nearest_region)
+3cdf3 awaycurs_find_char_in_line [asm] strchr bounded by newline/NUL: first occurrence of char p2 on the line, else 0
+3ce56 awaycurs_skip_line [asm] advance *p1 past the next newline (returns the new pointer, 0 if p2 end reached first)
+3d380 awaycurs_set_cursor [asm] make a CursorImage the active mouse cursor (hide, free old buffer lock, set size/hotspot/pixels, lock new, show)
+3ce9a awaycurs_find_section [asm] scan the cursor/region script text for the section whose id matches p2 (skipping lines; stops at EOF); returns the text pointer after it
+3d791 awaycurs_cursor_stack [asm] push (p1>0) or pop (p1==0) the cursor + idle-timer stack (max 20); returns the depth
+3f3e4 awaycurs_point_in_polygon [asm] even-odd point-in-polygon test of (p2,p3) against a screen region's vertex list
+3e65c awaycurs_path_append [asm] append a waypoint (x,y,facing) to the away-team path, filling in the facing of the steps just added; returns steps added
+3d483 awaycurs_load_cursors [asm] load cursor.dat (12 arrows) and waitcurs.dat (15 idle frames) into the cursor tables; record the default cursor
+3e100 awaycurs_nearest_region_edge [asm] snap point (*p1,*p2) onto the nearest edge of an enabled screen region; returns that region
+96723 geoload_tactics_file [asm] look up the tactics script name for a ship object id (table at 0x1680b8, -1 terminated); 0 if none
+9518c geoload_type_has_several [asm] true when more than one live ship of type p1
+94bc4 geoload_place_ship [asm] copy a position vector into a ship (+0x12c..+0x134) and its entity/sprite via runtime_bb658
+93a0d geoload_load_shield_anim [asm] load a ship's shield animation (decompress "SHIELD") into its model block at +0x70c/+0x2c
+96267 geoload_collect_marker_ids [asm] clear the 16 id slots at +0xd0 and fill them from the non-zero ids of a linked list
+92c7f scanner_set_flag [asm] set bit p1 in the scanner flag word 0x21137c
+92ca0 scanner_clear_flag [asm] clear bit p1 in the scanner flag word 0x21137c
+935f0 scanner_grid_cell_value [asm] value from the 8-entry table at 0x167f1c for the tactical grid cell under a position (0 when off-grid)
+933cd scanner_bearing_to_ship [asm] yaw/pitch (0..0x4000 units, wrapped to +-0x2000) from ship p1 to ship p2 in p1's frame, into *p3 and *p4
+93538 scanner_grid_cell_class [asm] map the tactical grid cell under a position (0..7) to a display class 0..5 (differs only in jump-table alignment padding)
+962ea geoload_update_ship_map_cells [asm] for every combat ship: mirror its alive flag into the sprite block and store its position / world-units-per-cell into the block at +0x10..+0x18
+94c83 geoload_update_ship [asm] per-frame update of one combat ship: power, destruction timer, flight, AI/tactics, cloak, shields, beams, target-lock box
+74aa0 units_fire_phaser_banks [asm] fire up to 2 phaser banks of a unit group at a target: damage = min(charge, scale*capacity), optionally drains the charge; returns total/4
+1c6fc newwins_remove_item [asm] remove the item with key p2 from a window's item table (moves the last item into its slot) and rebuild the kind bitmask at +0x2c
+1c63a newwins_add_item [asm] append a copy of item p2 to a window's item table (reallocates, assigns the next unique key, ORs the kind into the mask); returns the key
+1b598 newwins_compare_order [asm] qsort-style comparator: order(*p2) - order(*p1) via newwins_20d78
+1d9f6 newwins_key_is_escape [asm] returns -2 only for a type-5 event whose key is not 0x1b (Esc), else -3
+1e26d newwins_dialog_event [asm] dialog event handler: for non-key events with the +0x1c flag it waits for the mouse click; for key 8 (and no pending reply) replays the last voice lines, returning -1
+4042d tricord_page_up [asm] tricord conversation list: page up (page index p-1, clamp at 0), repositions the visible item pointer
+40504 tricord_page_down [asm] tricord conversation list: page down (advances the visible item pointer by one page of rows, page index +1)
+405cc tricord_log_prev [asm] tricord A/B: step back one entry in the reading log or the conversation replay list, and redraw it
+4070f tricord_log_next [asm] tricord A/B: step forward one entry in the reading log or the conversation replay list, and redraw it

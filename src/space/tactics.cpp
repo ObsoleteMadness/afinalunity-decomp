@@ -6,6 +6,7 @@
 #define NOPROTO_tactics_tactic_set_story
 #define NOPROTO_tactics_tactic_when_fired
 #define NOPROTO_tactics_7fc81
+#define NOPROTO_tactics_tactic_when_unknown
 #define NOPROTO_tactics_tactic_when_story
 
 #include "platform.h"
@@ -16,6 +17,8 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+#include "tactics.h"
+#include "math3d.h"
 void tactics_tactic_way_point(void);
 void tactics_mono_print_wrapper(void);
 void tactics_tactic_set_bearing(void);
@@ -24,8 +27,8 @@ void tactics_tactic_set_story(void);
 int runtime_b2e10(...);
 int runtime_b81ec(...);
 bool tactics_tactic_when_fired(void);
-uint tactics_7fc81(void);
-uint tactics_tactic_when_story(void);
+bool tactics_tactic_when_unknown(void);
+bool tactics_tactic_when_story(void);
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x7cf24, 187 bytes. */
@@ -50,27 +53,26 @@ void tactics_7cf24(int param_1)
   return;
 }
 
-void tactics_cannot_attach_tactic(int param_1,char *param_2)
-
+/** Load the AI tactic named name (tactics_load) and attach it to a ship (+0x550): the tactic gets the ship's id (+0x1c)
+ *  and the ship, and the ship's tactic flag (+0x554) is set.  A null ship or a tactic that fails to load prints an error.
+ *  @note DOS VA 0x7cfdf [asm]; called by geoload. */
+void tactics_attach(int entity, char *name)
 {
-  SCRIPT *pSVar1;
-  
-  if (param_1 == 0) {
+  char *ship;
+
+  if (entity == 0) {
     mono_print("Cannot attach a tactic to a NULL entity.\n");
+    return;
   }
-  else {
-    pSVar1 = tactics_7d0c1(param_2);
-    *(SCRIPT **)(param_1 + 0x550) = pSVar1;
-    if (*(int *)(param_1 + 0x550) == 0) {
-      mono_print("Problem with ai tactic \"%s\"\n",param_2);
-    }
-    else {
-      *(undefined4 *)(*(int *)(param_1 + 0x550) + 0x20) = *(undefined4 *)(param_1 + 0x1c);
-      *(int *)(*(int *)(param_1 + 0x550) + 0x24) = param_1;
-      *(undefined1 *)(param_1 + 0x554) = 1;
-    }
+  ship = (char *)entity;
+  *(SCRIPT **)(ship + 0x550) = tactics_load(name);
+  if (*(SCRIPT **)(ship + 0x550) == 0) {
+    mono_print("Problem with ai tactic \"%s\"\n", name);
+    return;
   }
-  return;
+  *(int *)(*(char **)(ship + 0x550) + 0x20) = *(int *)(ship + 0x1c);
+  *(char **)(*(char **)(ship + 0x550) + 0x24) = ship;
+  *(char *)(ship + 0x554) = 1;
 }
 
 /** @brief (inferred [inf]) contains the string "Cannot dettach a tactic from a NULL entity.\\n"
@@ -92,117 +94,113 @@ void tactics_cannot_dettach_tactic(int param_1)
 
 extern undefined4 DAT_00000004;
 extern undefined4 DAT_00000008;
-SCRIPT * tactics_7d0c1(char *param_1)
-
+/** Load a tactic script file: a 0x70-byte SCRIPT (size +0, base +4, end +8, current +0xc, kernel page +0x14, cached flag
+ *  +0x18, queue heads +0x2c, queue +0x54, running +0x58, name +0x5c, returns +0x6c) over the file's "TACTICS" image,
+ *  added to the global script list.  The first page named "kernel" sets +0x14.  The copy-from-cache branch can never
+ *  run (the flag was just cleared).  Returns 0 when the file cannot be read or is not a tactic file.
+ *  @note DOS VA 0x7d0c1 [asm]; tactics_attach calls it. */
+SCRIPT *tactics_load(char *name)
 {
-  byte *pbVar1;
-  int *piVar2;
-  SCRIPT *pSVar3;
-  undefined4 uVar4;
-  uint local_20;
-  
-  pSVar3 = (SCRIPT *)(_ncalloc(0x70,0xf9cd7));
-  if (pSVar3 == (SCRIPT *)0x0) {
-    mono_print("%s\n","Couldn\'t create buffer for tactic script!");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\tactics.cpp",0x234);
-    uVar4 = config_error_exit_code();
-    sttng_fatal_error(0,"Couldn\'t create buffer for tactic script!",uVar4);
+  unsigned int i;
+  char *script;
+  char *cached;
+  int *insn;
+
+  cached = 0;
+  script = (char *)_ncalloc(0x70, "SCRIPT", "..\\space\\tactics.cpp", 0x233);
+  if (script == 0) {
+    mono_print("%s\n", "Couldn't create buffer for tactic script!");
+    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\tactics.cpp", 0x234);
+    sttng_fatal_error(0, "Couldn't create buffer for tactic script!", config_error_exit_code());
   }
-  *(undefined4 *)&pSVar3->field_0x14 = 0;
-  pSVar3->field_0x18 = 0;
-  *(undefined4 *)&pSVar3->field_0x54 = 0;
-  if (!!(pSVar3->field_0x18)) {
-    *(int *)&pSVar3->field_0x4 = DAT_00000004;
-    *(undefined4 *)&pSVar3->field_0x8 = DAT_00000008;
-    pSVar3->field0_0x0 = (*(uint *)0x0);
-    *(int *)&pSVar3->field_0xc = DAT_00000004 + 0x6b;
-    for (local_20 = 0; local_20 < 10; local_20 = local_20 + 1) {
-      *(undefined4 *)(&pSVar3->field_0x2c + local_20 * 4) = 0;
+  *(int *)(script + 0x14) = 0;
+  *(char *)(script + 0x18) = 0;
+  *(int *)(script + 0x54) = 0;
+  if (*(char *)(script + 0x18)) {
+    *(int *)(script + 4) = *(int *)(cached + 4);
+    *(int *)(script + 8) = *(int *)(cached + 8);
+    *(int *)script = *(int *)cached;
+    *(char **)(script + 0xc) = *(char **)(cached + 4) + 0x6b;
+    for (i = 0; i < 10; i++)
+      *(int *)(i * 4 + script + 0x2c) = 0;
+    *(char *)(script + 0x18) = 1;
+    *(char *)(script + 0x5c) = 0;
+  } else {
+    *(int *)(script + 4) = resmgr_2160c(name, script);
+    if (*(int *)(script + 4) == 0) {
+      sprite_free(script, "..\\space\\tactics.cpp", 0x25e);
+      mono_print("Couldn't load tactic file \"%s\".\n", name);
+      return 0;
     }
-    pSVar3->field_0x18 = 1;
-    pSVar3->field_0x5c = 0;
-  }
-  else {
-    uVar4 = resmgr_2160c(param_1,pSVar3);
-    *(undefined4 *)&pSVar3->field_0x4 = uVar4;
-    if (*(int *)&pSVar3->field_0x4 == 0) {
-      sprite_free(pSVar3,"..\\space\\tactics.cpp",0x25e);
-      mono_print("Couldn\'t load tactic file \"%s\".\n",param_1);
-      return (SCRIPT *)0x0;
-    }
-    strcpy(&pSVar3->field_0x5c,param_1);
-    *(undefined4 *)&pSVar3->field_0xc = *(undefined4 *)&pSVar3->field_0x4;
-    *(int *)&pSVar3->field_0x8 = *(int *)&pSVar3->field_0x4 + pSVar3->field0_0x0;
-    if ((((**(char **)&pSVar3->field_0xc != 'T') || (*(signed char *)(*(int *)&pSVar3->field_0xc + 1) != 'A')) || (*(signed char *)(*(int *)&pSVar3->field_0xc + 2) != 'C')) || (((*(signed char *)(*(int *)&pSVar3->field_0xc + 3) != 'T' || (*(signed char *)(*(int *)&pSVar3->field_0xc + 4) != 'I')) || ((*(signed char *)(*(int *)&pSVar3->field_0xc + 5) != 'C' || (*(signed char *)(*(int *)&pSVar3->field_0xc + 6) != 'S')))))) {
+    strcpy(script + 0x5c, name);
+    *(int *)(script + 0xc) = *(int *)(script + 4);
+    *(int *)(script + 8) = *(int *)(script + 4) + *(int *)script;
+    if ((*(char **)(script + 0xc))[0] == 0x54 && (*(char **)(script + 0xc))[1] == 0x41 &&
+        (*(char **)(script + 0xc))[2] == 0x43 && (*(char **)(script + 0xc))[3] == 0x54 &&
+        (*(char **)(script + 0xc))[4] == 0x49 && (*(char **)(script + 0xc))[5] == 0x43 &&
+        (*(char **)(script + 0xc))[6] == 0x53) {
+      *(int *)(script + 0xc) += 0x6b;
+    } else {
       mono_print("TACTIC> *ERROR* Invalid tactic file!\n");
-      for (local_20 = 0; local_20 < 0x80; local_20 = local_20 + 1) {
-        pbVar1 = *(byte **)&pSVar3->field_0xc;
-        *(int *)&pSVar3->field_0xc = *(int *)&pSVar3->field_0xc + 1;
-        mono_print("%X ",(uint)*pbVar1);
-        if ((local_20 & 0x1f) == 0) {
-          mono_print(&DAT_000f9dcf);
-        }
+      for (i = 0; i < 0x80; i++) {
+        mono_print("%X ", *(*(unsigned char **)(script + 0xc))++);
+        if (!(i & 0x1f))
+          mono_print("\n");
       }
-      return (SCRIPT *)0x0;
+      return 0;
     }
-    *(int *)&pSVar3->field_0xc = *(int *)&pSVar3->field_0xc + 0x6b;
-    pSVar3->field_0x18 = 0;
-    for (local_20 = 0; local_20 < 10; local_20 = local_20 + 1) {
-      *(undefined4 *)(&pSVar3->field_0x2c + local_20 * 4) = 0;
-    }
+    *(char *)(script + 0x18) = 0;
+    for (i = 0; i < 10; i++)
+      *(int *)(i * 4 + script + 0x2c) = 0;
   }
-  DAT_00210d98 = (undefined4)((Menu *)lists_push_front(DAT_00210d98,pSVar3));
-  *(undefined4 *)&pSVar3->field_0x58 = 1;
-  *(undefined4 *)&pSVar3->field_0x1c = 0;
-  *(undefined4 *)&pSVar3->field_0x6c = 0;
-  *(undefined4 *)&pSVar3->field_0x10 = 0;
+  DAT_00210d98 = (undefined4)lists_push_front(DAT_00210d98, script);
+  *(int *)(script + 0x58) = 1;
+  *(int *)(script + 0x1c) = 0;
+  *(int *)(script + 0x6c) = 0;
+  *(int *)(script + 0x10) = 0;
   do {
-    piVar2 = *(int **)&pSVar3->field_0xc;
-    if (*piVar2 == 3) {
-      mono_print("page: %s\n",piVar2 + 5);
-      if (runtime_b2e10(piVar2 + 5,"kernel") == 0) {
-        *(int *)&pSVar3->field_0x14 = *(int *)&pSVar3->field_0x4 + piVar2[3];
-      }
+    insn = *(int **)(script + 0xc);
+    if (*insn == 3) {
+      int *page = insn + 3;
+      mono_print("page: %s\n", (char *)page + 8);
+      if (runtime_b2e10((char *)page + 8, "kernel") == 0)
+        *(int *)(script + 0x14) = *(int *)(script + 4) + *page;
     }
-    *(int *)&pSVar3->field_0xc = (int)piVar2 + piVar2[2] + 0xc;
-  } while (*(uint *)&pSVar3->field_0xc < *(uint *)&pSVar3->field_0x8);
-  *(int *)&pSVar3->field_0xc = *(int *)&pSVar3->field_0x4 + 0x6b;
-  return pSVar3;
+    *(char **)(script + 0xc) = (char *)insn + insn[2] + 0xc;
+  } while (*(unsigned int *)(script + 0xc) < *(unsigned int *)(script + 8));
+  *(char **)(script + 0xc) = *(char **)(script + 4) + 0x6b;
+  return (SCRIPT *)script;
 }
 
-/** @brief (inferred [inf]) contains the string "TACTIC> Source is buffer.\\n"
- *  @note DOS VA 0x7d458, 262 bytes. */
-void tactics_tactic_source_buffer(int param_1)
-
+/** Run a ship's tactic script for one frame: set the interpreter state (trace flag +0x1c, ship +0x24, its target), lock
+ *  type-2 ships until an UNLOCK, then evaluate the event queue when the script is waiting on it (+0x58 clear, queue not
+ *  empty), else step the buffer while locked.
+ *  @note DOS VA 0x7d458 [asm]. */
+void tactics_run(int script)
 {
-  DAT_00210d90 = *(int *)(param_1 + 0x1c);
-  DAT_00210d9c = *(int *)(param_1 + 0x24);
-  DAT_00210da0 = *(undefined4 *)(DAT_00210d9c + 0x548);
-  if ((*(int *)(DAT_00210d9c + 0x15) >> 0x18 == 2) && (!(DAT_00210d95))) {
-    DAT_00210d94 = '\x01';
-  }
-  DAT_00210da4 = DAT_00210d9c;
-  if ((*(int *)(param_1 + 0x58) == 0) && (*(int *)(*(int *)(param_1 + 0x54) * 4 + param_1 + 0x2c) != 0)) {
-    if (DAT_00210d90 != 0) {
+  g_tactic_trace = *(int *)(script + 0x1c);
+  g_tactic_ship = *(char **)(script + 0x24);
+  g_tactic_target = *(char **)(g_tactic_ship + 0x548);
+  if (*(signed char *)(g_tactic_ship + 0x18) == 2)
+    if (g_tactic_unlocked == (char)0)
+      g_tactic_locked = 1;
+  g_tactic_owner = g_tactic_ship;
+  if (*(int *)(script + 0x58) == 0 && TACTIC_QUEUE(script) != 0) {
+    if (g_tactic_trace)
       mono_print("TACTIC> Source is queue.\n");
-    }
-    *(undefined4 *)(param_1 + 0x58) = 0;
-    tactics_7d9b2(param_1);
-  }
-  else {
-    if (DAT_00210d90 != 0) {
+    *(int *)(script + 0x58) = 0;
+    tactics_run_when_list(script);
+  } else {
+    if (g_tactic_trace)
       mono_print("TACTIC> Source is buffer.\n");
-    }
-    *(undefined4 *)(param_1 + 0x58) = 1;
+    *(int *)(script + 0x58) = 1;
     do {
-      tactics_tactic_queue_empty(param_1);
-    } while (!!(DAT_00210d94));
+      tactics_step(script);
+    } while (g_tactic_locked);
   }
-  *(int *)(param_1 + 0x1c) = DAT_00210d90;
-  if (DAT_00210d90 != 0) {
+  *(int *)(script + 0x1c) = g_tactic_trace;
+  if (g_tactic_trace)
     mono_print("TACTIC> ------------\n");
-  }
-  return;
 }
 
 void tactics_7d55e(int param_1)
@@ -219,418 +217,337 @@ void tactics_7d55e(int param_1)
 }
 
 extern undefined * PTR_FUN_00166374;
-/** @brief (inferred [inf]) contains the string "TACTIC> Queue empty. (%s)\\n"
- *  @note DOS VA 0x7d59e, 1028 bytes. */
-void tactics_tactic_queue_empty(int param_1)
-
+/** Run one instruction of a tactic script (current instruction at +0xc, end at +8): a WHEN statement, an action, a
+ *  branch, or the end of a page.  Past the end, return to the last pushed address (+0x6c), or report an empty queue
+ *  and park the script at its base (+4) + 0x6b.
+ *  @note DOS VA 0x7d59e [asm]. */
+void tactics_step(int script)
 {
-  int local_28;
-  int local_24;
-  uint local_20;
-  undefined4 *local_1c;
-  int local_18;
-  Menu *local_14;
-  
-  local_1c = *(undefined4 **)(param_1 + 0xc);
-  if (*(uint *)(param_1 + 8) <= *(uint *)(param_1 + 0xc)) {
-    if (*(int *)(param_1 + 0x6c) == 0) {
-      *(undefined4 *)(param_1 + 0x58) = 0;
-      if (*(int *)(*(int *)(param_1 + 0x54) * 4 + param_1 + 0x2c) == 0) {
-        mono_print("TACTIC> Queue empty. (%s)\n",DAT_00210da4);
-        *(int *)(param_1 + 0xc) = *(int *)(param_1 + 4) + 0x6b;
-        return;
-      }
+  char *insn;
+  char *operands;
+  char *address;
+
+  insn = *(char **)(script + 0xc);
+  if (*(unsigned int *)(script + 0xc) >= *(unsigned int *)(script + 8)) {
+    if (*(int *)(script + 0x6c) != 0) {
+      address = **(char ***)(script + 0x6c);
+      *(int **)(script + 0x6c) = (int *)lists_find_prev(*(Menu **)(script + 0x6c), address);
+      *(char **)(script + 0xc) = address;
+      if (g_tactic_trace)
+        mono_print("TACTIC> Returning to address (%p) (%s)\n", *(char **)(script + 0xc), g_tactic_owner);
       return;
     }
-    local_14 = (Menu *)**(undefined4 **)(param_1 + 0x6c);
-    *(int **)(param_1 + 0x6c) = lists_find_prev(*(Menu **)(param_1 + 0x6c),local_14);
-    *(Menu **)(param_1 + 0xc) = local_14;
-    if (DAT_00210d90 == 0) {
-      return;
+    *(int *)(script + 0x58) = 0;
+    if (TACTIC_QUEUE(script) == 0) {
+      mono_print("TACTIC> Queue empty. (%s)\n", g_tactic_owner);
+      *(char **)(script + 0xc) = *(char **)(script + 4) + 0x6b;
     }
-    mono_print("TACTIC> Returning to address (%p) (%s)\n",*(undefined4 *)(param_1 + 0xc), DAT_00210da4);
     return;
   }
-  switch(*local_1c) {
+  switch (*(int *)insn) {
   case 0:
-    tactics_7dd74(param_1);
-    break;
-  case 1:
-    local_20 = local_1c[1];
-    if (local_20 >= 10) {
-      if (local_20 <= 0xa) {
-        tactics_tactic_queue_type(param_1);
-        *(int *)(param_1 + 0xc) = (int)local_1c + local_1c[2] + 0xc;
-        return;
-      }
-      if (0x23 < local_20) {
-        if (local_20 <= 0x24) {
-          tactics_tactic_way_point();
-          *(undefined4 **)(param_1 + 0xc) = local_1c + 3;
-          return;
-        }
-        if (local_20 == 0x2a) {
-          tactics_tactic_returning_idle(param_1);
-          return;
-        }
-      }
-    }
-    else {
-      if (1 < local_20) {
-        if (local_20 < 3) {
-          tactics_tactic_queue_pushed(param_1);
-          *(undefined4 **)(param_1 + 0xc) = local_1c + 3;
-          return;
-        }
-        if (local_20 == 3) {
-          tactics_tactic_queue_popped(param_1);
-          *(undefined4 **)(param_1 + 0xc) = local_1c + 3;
-          return;
-        }
-      }
-    }
-    (*(code *)(&PTR_FUN_00166374)[local_1c[1]])(local_1c + 3);
-    *(int *)(param_1 + 0xc) = (int)local_1c + local_1c[2] + 0xc;
+    tactics_run_when(script);
     break;
   case 2:
-    local_20 = local_1c[1];
-    if (local_20 >= 0x16) {
-      if (local_20 <= 0x16) {
-LAB_0007d716:
-        tactics_bad_tactic_branch(param_1);
-        return;
-      }
-      if (local_20 < 0x21) {
-        if (local_20 == 0x1e) goto LAB_0007d716;
-      }
-      else {
-        if (local_20 <= 0x22) {
-          tactics_tactic_subroutine(param_1);
-          return;
-        }
-        if (0x2a < local_20) {
-          if (local_20 <= 0x2b) {
-            tactics_tactic_set_idle(param_1);
-            *(int *)(param_1 + 0xc) = (int)local_1c + local_1c[2] + 0xc;
-            return;
-          }
-          if (local_20 == 0x2d) {
-            tactics_tactic_oppose(local_1c + 3);
-            *(int *)(param_1 + 0xc) = (int)local_1c + local_1c[2] + 0xc;
-            return;
-          }
-        }
-      }
+    switch (*(int *)(insn + 4)) {
+    case 1:
+      tactics_tactic_button(script);
+      break;
+    case 4:
+    case 5:
+      tactics_tactic_branch(script);
+      break;
+    case 0x21:
+    case 0x22:
+      tactics_tactic_subroutine(script);
+      break;
+    case 0x2d:
+      operands = insn + 0xc;
+      tactics_tactic_oppose((int)operands);
+      *(char **)(script + 0xc) = TACTIC_NEXT(insn);
+      break;
+    case 0x2b:
+      tactics_tactic_set_idle(script);
+      *(char **)(script + 0xc) = TACTIC_NEXT(insn);
+      break;
+    case 6:
+    case 0x16:
+    case 0x1e:
+      tactics_tactic_switch(script);
+      break;
+    default:
+      mono_print("TACTIC> *ERROR* Unknown branch type! (%s)\n", g_tactic_owner);
+      break;
     }
-    else {
-      if (local_20 < 4) {
-        if (local_20 == 1) {
-          tactics_tactic_button(param_1);
-          return;
-        }
-      }
-      else {
-        if (local_20 < 6) {
-          tactics_tactic_branch(param_1);
-          return;
-        }
-        if (local_20 == 6) goto LAB_0007d716;
-      }
+    break;
+  case 1:
+    switch (*(int *)(insn + 4)) {
+    case 0x24:
+      tactics_tactic_way_point();
+      *(char **)(script + 0xc) = insn + 0xc;
+      break;
+    case 10:
+      tactics_tactic_queue_type(script);
+      *(char **)(script + 0xc) = insn + 0xc + *(int *)(insn + 8);
+      break;
+    case 2:
+      tactics_tactic_queue_pushed(script);
+      *(char **)(script + 0xc) = insn + 0xc;
+      break;
+    case 3:
+      tactics_tactic_queue_popped(script);
+      *(char **)(script + 0xc) = insn + 0xc;
+      break;
+    case 0x2a:
+      tactics_tactic_returning_idle(script);
+      break;
+    default:
+      operands = insn + 0xc;
+      tactic_do_handlers[*(int *)(insn + 4)](operands);
+      *(char **)(script + 0xc) = TACTIC_NEXT(insn);
+      break;
     }
-    mono_print("TACTIC> *ERROR* Unknown branch type! (%s)\n",DAT_00210da4);
     break;
   case 3:
-    *(int *)(param_1 + 0xc) = (int)local_1c + local_1c[2] + 0xc;
-    *(undefined4 *)(param_1 + 0x58) = 0;
-    if (*(int *)(param_1 + 0x6c) != 0) {
-      local_14 = (Menu *)**(undefined4 **)(param_1 + 0x6c);
-      *(int **)(param_1 + 0x6c) = lists_find_prev(*(Menu **)(param_1 + 0x6c),local_14);
-      *(Menu **)(param_1 + 0xc) = local_14;
-      if (DAT_00210d90 != 0) {
-        mono_print("TACTIC> Returning to address (%p) (%s)\n",*(undefined4 *)(param_1 + 0xc), DAT_00210da4);
-      }
-    }
-    else {
-      if (*(int *)(*(int *)(param_1 + 0x54) * 4 + param_1 + 0x2c) == 0) {
-        mono_print("TACTIC> *ERROR* No event queue found & it\'s the end of the page.(%s)\n", DAT_00210da4);
-      }
+    *(char **)(script + 0xc) = TACTIC_NEXT(insn);
+    *(int *)(script + 0x58) = 0;
+    if (*(int *)(script + 0x6c) != 0) {
+      address = **(char ***)(script + 0x6c);
+      *(int **)(script + 0x6c) = (int *)lists_find_prev(*(Menu **)(script + 0x6c), address);
+      *(char **)(script + 0xc) = address;
+      if (g_tactic_trace)
+        mono_print("TACTIC> Returning to address (%p) (%s)\n", *(char **)(script + 0xc), g_tactic_owner);
+    } else if (TACTIC_QUEUE(script) == 0) {
+      mono_print("TACTIC> *ERROR* No event queue found & it's the end of the page.(%s)\n", g_tactic_owner);
     }
     break;
   default:
-    mono_print("TACTIC> *ERROR* Unknown token type (%d) (%s)\n",*local_1c,DAT_00210da4);
-    *(int *)(param_1 + 0xc) = (int)local_1c + local_1c[2] + 0xc;
+    mono_print("TACTIC> *ERROR* Unknown token type (%d) (%s)\n", *(int *)insn, g_tactic_owner);
+    *(char **)(script + 0xc) = TACTIC_NEXT(insn);
+    break;
   }
-  return;
 }
 
 extern undefined * PTR_FUN_001662bc;
 extern undefined * PTR_FUN_00166374;
-/** @brief (not yet identified)
- *  @note DOS VA 0x7d9b2, 957 bytes. */
-void tactics_7d9b2(int param_1)
-
+/** Evaluate the script's current event queue: for each entry whose WHEN handler holds, run its action.  A branch
+ *  action (kind 2) becomes the script's current instruction (+0xc) and runs the button, branch, subroutine, oppose,
+ *  idle or bad-branch handler, then marks the script (+0x58); an ordinary action (kind 1) runs the queue, waypoint and
+ *  idle handlers or one from tactic_do_handlers.  An empty queue just marks the script.  The DO check tests the WHEN
+ *  code again (as the original).
+ *  @note DOS VA 0x7d9b2 [asm]. */
+void tactics_run_when_list(int script)
 {
-  int local_3c;
-  int local_38;
-  int local_34;
-  int local_30;
-  undefined4 *local_2c;
-  int local_28;
-  int local_24;
-  Menu *local_20;
-  int local_1c;
-  uint local_18;
-  int local_14;
-  
-  local_14 = 0;
-  if (*(int *)(*(int *)(param_1 + 0x54) * 4 + param_1 + 0x2c) == 0) {
-    *(undefined4 *)(param_1 + 0x58) = 1;
-  }
-  else {
-    for (local_2c = *(undefined4 **)(*(int *)(param_1 + 0x54) * 4 + param_1 + 0x2c);
-        local_2c != (undefined4 *)0x0; local_2c = (undefined4 *)local_2c[2]) {
-      local_20 = (Menu *)*local_2c;
-      local_1c = *(int *)((int)&local_20->field5_0x6 + 2);
-      local_18 = *(uint *)&local_20->field_0x4;
-      if (0x32 < local_18) {
-        mono_print("TACTIC> *ERROR* Illegal Jump Address (WHEN) (%s)\n",DAT_00210da4);
-        return;
-      }
-      if (!((*(code *)(&PTR_FUN_001662bc)[local_18])(&local_20->field7_0xc))) goto LAB_0007da16;
-      if (0x32 < local_18) {
-        mono_print("TACTIC> *ERROR* Illegal Jump Address (DO) (%s)\n",DAT_00210da4);
-        return;
-      }
-      local_18 = *(uint *)((int)&local_20->field7_0xc + local_1c);
-      if (local_18 == 0) {
-LAB_0007dd34:
-        mono_print("TACTIC> *ERROR* Unknown code in list (%s)\n",DAT_00210da4);
-      }
-      else {
-        if (1 < local_18) {
-          if (local_18 == 2) {
-            *(uint **)(param_1 + 0xc) = (uint *)((int)&local_20->field7_0xc + local_1c);
-            local_18 = *(uint *)((int)&local_20->field8_0x10 + local_1c);
-            if (local_18 < 0x16) {
-              if (local_18 < 4) {
-                if (local_18 != 1) goto LAB_0007dbc3;
-                tactics_tactic_button(param_1);
-              }
-              else if (local_18 < 5) {
-                tactics_tactic_branch(param_1);
-              }
-              else {
-                if (5 < local_18) {
-                  if (local_18 == 6) goto LAB_0007dbb2;
-                  goto LAB_0007dbc3;
-                }
-                *(int **)(*(int *)(param_1 + 0x54) * 4 + param_1 + 0x2c) = (int *)((Menu::lists_find_prev (*(Menu **)(*(int *)(param_1 + 0x54) * 4 + param_1 + 0x2c),local_20 )));
-                tactics_tactic_branch(param_1);
-              }
-            }
-            else if (local_18 <= 0x16) {
-LAB_0007dbb2:
-              tactics_bad_tactic_branch(param_1);
-            }
-            else if (local_18 < 0x22) {
-              if (0x1d < local_18) {
-                if (local_18 <= 0x1e) goto LAB_0007dbb2;
-                if (local_18 == 0x21) {
-                  tactics_tactic_subroutine(param_1);
-                  goto LAB_0007dc69;
-                }
-              }
-LAB_0007dbc3:
-              mono_print("TACTIC> *ERROR* Unknown branch type! (%s)\n",DAT_00210da4);
-            }
-            else if (local_18 <= 0x22) {
-              *(int **)(*(int *)(param_1 + 0x54) * 4 + param_1 + 0x2c) = (int *)((Menu::lists_find_prev (*(Menu **)(*(int *)(param_1 + 0x54) * 4 + param_1 + 0x2c),local_20)));
-              tactics_tactic_subroutine(param_1);
-            }
-            else {
-              if (local_18 >= 0x2b) goto LAB_0007dbc3; if (local_18 <= 0x2b) {
-                if (local_18 != 0x2d) goto LAB_0007dbc3;
-                tactics_tactic_oppose((int)&local_20->field11_0x18 + local_1c);
-              }
-              else {
-                tactics_tactic_set_idle(param_1);
-              }
-            }
-LAB_0007dc69:
-            *(undefined4 *)(param_1 + 0x58) = 1;
-            goto LAB_0007da16;
-          }
-          goto LAB_0007dd34;
-        }
-        local_18 = *(uint *)((int)&local_20->field8_0x10 + local_1c);
-        if (local_18 < 10) {
-          if (local_18 < 2) {
-LAB_0007dcd1:
-            (*(code *)(&PTR_FUN_00166374)[*(int *)((int)&local_20->field8_0x10 + local_1c)]) ((int)&local_20->field11_0x18 + local_1c);
-          }
-          else if (local_18 < 3) {
-            tactics_tactic_queue_pushed(param_1);
-          }
-          else {
-            if (local_18 != 3) goto LAB_0007dcd1;
-            tactics_tactic_queue_popped(param_1);
-          }
-        }
-        else if (local_18 <= 0xa) {
-          tactics_tactic_queue_type(param_1);
-        }
-        else {
-          if (local_18 >= 0x24) goto LAB_0007dcd1; if (local_18 <= 0x24) {
-            if (local_18 != 0x2a) goto LAB_0007dcd1;
-            tactics_tactic_returning_idle(param_1);
-          }
-          else {
-            tactics_tactic_way_point();
-          }
-        }
-      }
-LAB_0007da16: ;
-    }
-  }
-  return;
-}
+  int *node;
+  unsigned int code;
+  int kind;
+  char *entry;
+  char *action;
+  char *condition;
+  char *operands;
 
-extern undefined * PTR_FUN_001662bc;
-extern undefined * PTR_FUN_00166374;
-/** @brief (not yet identified)
- *  @note DOS VA 0x7dd74, 872 bytes. */
-void tactics_7dd74(int param_1)
-
-{
-  int local_38;
-  int local_34;
-  int local_30;
-  int local_2c;
-  uint local_28;
-  int local_24;
-  Menu *local_20;
-  uint *local_1c;
-  int local_18;
-  int local_14;
-  
-  local_20 = *(Menu **)(param_1 + 0xc);
-  local_1c = (uint *)(*(int *)((int)&local_20->field5_0x6 + 2) + *(int *)(param_1 + 0xc) + 0xc);
-  *(int **)(*(int *)(param_1 + 0x54) * 4 + param_1 + 0x2c) = lists_push_front(*(Menu **)(*(int *)(param_1 + 0x54) * 4 + param_1 + 0x2c),local_20);
-  if (!((*(code *)(&PTR_FUN_001662bc)[*(int *)&local_20->field_0x4])(&local_20->field7_0xc))) {
-    *(uint *)(param_1 + 0xc) = (int)local_1c + local_1c[2] + 0xc;
+  node = 0;
+  entry = 0;
+  action = 0;
+  condition = 0;
+  operands = 0;
+  if (TACTIC_QUEUE(script) == 0) {
+    *(int *)(script + 0x58) = 1;
     return;
   }
-  local_28 = *local_1c;
-  if (local_28 != 0) {
-    if (local_28 < 2) {
-      local_28 = local_1c[1];
-      if (local_28 < 10) {
-        if (1 < local_28) {
-          if (local_28 < 3) {
-            tactics_tactic_queue_pushed(param_1);
-            return;
-          }
-          if (local_28 == 3) {
-            tactics_tactic_queue_popped(param_1);
-            return;
-          }
-        }
-      }
-      else {
-        if (local_28 <= 0xa) {
-          tactics_tactic_queue_type(param_1);
-          return;
-        }
-        if (0x23 < local_28) {
-          if (local_28 <= 0x24) {
-            tactics_tactic_way_point();
-            return;
-          }
-          if (local_28 == 0x2a) {
-            tactics_tactic_returning_idle(param_1);
-            return;
-          }
-        }
-      }
-      (*(code *)(&PTR_FUN_00166374)[local_1c[1]])(local_1c + 3);
-      *(uint *)(param_1 + 0xc) = (int)local_1c + local_1c[2] + 0xc;
+  for (node = (int *)TACTIC_QUEUE(script); node != 0; node = (int *)node[2]) {
+    entry = (char *)node[0];
+    action = entry + *(int *)(entry + 8) + 0xc;
+    condition = entry + 0xc;
+    code = *(unsigned int *)(entry + 4);
+    if (code > 50) {
+      mono_print("TACTIC> *ERROR* Illegal Jump Address (WHEN) (%s)\n", g_tactic_owner);
       return;
     }
-    if (local_28 == 2) {
-      *(uint **)(param_1 + 0xc) = local_1c;
-      local_28 = local_1c[1];
-      if (local_28 < 0x1e) {
-        if (local_28 < 4) {
-          if (local_28 == 1) {
-            tactics_tactic_button(param_1);
-            return;
-          }
-        }
-        else {
-          if (local_28 < 5) {
-            tactics_tactic_branch(param_1);
-            return;
-          }
-          if (local_28 < 6) {
-            *(int **)(*(int *)(param_1 + 0x54) * 4 + param_1 + 0x2c) = (int *)((Menu::lists_find_prev (*(Menu **)(*(int *)(param_1 + 0x54) * 4 + param_1 + 0x2c),local_20)));
-            tactics_tactic_branch(param_1);
-            return;
-          }
-          if (local_28 == 6) goto LAB_0007ded0;
-        }
+    if (tactic_when_handlers[code](condition)) {
+      kind = *(int *)(action + 4);
+      if (code > 50) {
+        mono_print("TACTIC> *ERROR* Illegal Jump Address (DO) (%s)\n", g_tactic_owner);
+        return;
       }
-      else {
-        if (local_28 <= 0x1e) {
-LAB_0007ded0:
-          tactics_bad_tactic_branch(param_1);
-          return;
+      switch (*(int *)action) {
+      case 2:
+        *(char **)(script + 0xc) = action;
+        switch (*(int *)(action + 4)) {
+        case 4:
+          tactics_tactic_branch(script);
+          break;
+        case 5:
+          TACTIC_QUEUE(script) = lists_find_prev(TACTIC_QUEUE(script), entry);
+          tactics_tactic_branch(script);
+          break;
+        case 0x21:
+          tactics_tactic_subroutine(script);
+          break;
+        case 0x22:
+          TACTIC_QUEUE(script) = lists_find_prev(TACTIC_QUEUE(script), entry);
+          tactics_tactic_subroutine(script);
+          break;
+        case 0x2d: {
+          char *operand = action + 0xc;
+          tactics_tactic_oppose((int)operand);
+          break;
         }
-        if (local_28 >= 0x22) {
-          if (local_28 <= 0x22) {
-            *(int **)(*(int *)(param_1 + 0x54) * 4 + param_1 + 0x2c) = (int *)((Menu::lists_find_prev (*(Menu **)(*(int *)(param_1 + 0x54) * 4 + param_1 + 0x2c),local_20)));
-            tactics_tactic_subroutine(param_1);
-            return;
-          }
-          if (0x2a < local_28) {
-            if (local_28 <= 0x2b) {
-              tactics_tactic_set_idle(param_1);
-              return;
-            }
-            if (local_28 == 0x2d) {
-              tactics_tactic_oppose(local_1c + 3);
-              return;
-            }
-          }
+        case 0x2b:
+          tactics_tactic_set_idle(script);
+          break;
+        case 1:
+          tactics_tactic_button(script);
+          break;
+        case 6:
+        case 0x16:
+        case 0x1e:
+          tactics_tactic_switch(script);
+          break;
+        default:
+          mono_print("TACTIC> *ERROR* Unknown branch type! (%s)\n", g_tactic_owner);
+          break;
         }
-        else {
-          if (local_28 == 0x21) {
-            tactics_tactic_subroutine(param_1);
-            return;
-          }
+        *(int *)(script + 0x58) = 1;
+        break;
+      case 1:
+        switch (*(int *)(action + 4)) {
+        case 0x24:
+          tactics_tactic_way_point();
+          break;
+        case 10:
+          tactics_tactic_queue_type(script);
+          break;
+        case 2:
+          tactics_tactic_queue_pushed(script);
+          break;
+        case 3:
+          tactics_tactic_queue_popped(script);
+          break;
+        case 0x2a:
+          tactics_tactic_returning_idle(script);
+          break;
+        default:
+          operands = action + 0xc;
+          tactic_do_handlers[*(int *)(action + 4)](operands);
+          break;
         }
+        break;
+      default:
+        mono_print("TACTIC> *ERROR* Unknown code in list (%s)\n", g_tactic_owner);
+        break;
       }
-      mono_print("TACTIC> *ERROR* Unknown branch type! (%s)\n",DAT_00210da4);
-      return;
     }
   }
-  mono_print("TACTIC> *ERROR* Unknown code was added to list (opcode: %d)\n",*local_1c);
-  *(uint *)(param_1 + 0xc) = (int)local_1c + local_1c[2] + 0xc;
-  return;
 }
 
-/** @brief (inferred [inf]) contains the string "TACTIC> Return address (%p) added to list (%s)\\n"
- *  @note DOS VA 0x7e0de, 107 bytes. */
-void tactics_tactic_return_address(int param_1)
-
+extern undefined * PTR_FUN_001662bc;
+extern undefined * PTR_FUN_00166374;
+/** Run the script's current instruction as a WHEN statement: add it to the current event queue, then if its WHEN
+ *  handler holds run its action as tactics_run_when_list does; otherwise, and after an ordinary action, step the
+ *  current instruction past the action.
+ *  @note DOS VA 0x7dd74 [asm]. */
+void tactics_run_when(int script)
 {
-  int iVar1;
-  
-  iVar1 = *(int *)(*(int *)(param_1 + 0xc) + 8) + *(int *)(param_1 + 0xc) + 0xc;
-  *(int **)(param_1 + 0x6c) = lists_push_front(*(Menu **)(param_1 + 0x6c),iVar1);
-  if (DAT_00210d90 != 0) {
-    mono_print("TACTIC> Return address (%p) added to list (%s)\n",iVar1,DAT_00210da4);
+  unsigned int code;
+  int kind;
+  char *entry;
+  char *action;
+  char *condition;
+  char *operands;
+
+  entry = *(char **)(script + 0xc);
+  action = (char *)(*(int *)(entry + 8) + (*(int *)(script + 0xc) + 0xc));
+  TACTIC_QUEUE(script) = lists_push_front(TACTIC_QUEUE(script), (int)entry);
+  code = *(unsigned int *)(entry + 4);
+  kind = *(int *)(action + 4);
+  condition = entry + 0xc;
+  if (tactic_when_handlers[code](condition)) {
+    switch (*(int *)action) {
+    case 2:
+      *(char **)(script + 0xc) = action;
+      switch (*(int *)(action + 4)) {
+      case 1:
+        tactics_tactic_button(script);
+        break;
+      case 4:
+        tactics_tactic_branch(script);
+        break;
+      case 5:
+        TACTIC_QUEUE(script) = lists_find_prev(TACTIC_QUEUE(script), entry);
+        tactics_tactic_branch(script);
+        break;
+      case 0x21:
+        tactics_tactic_subroutine(script);
+        break;
+      case 0x22:
+        TACTIC_QUEUE(script) = lists_find_prev(TACTIC_QUEUE(script), entry);
+        tactics_tactic_subroutine(script);
+        break;
+      case 6:
+      case 0x1e:
+        tactics_tactic_switch(script);
+        break;
+      case 0x2b:
+        tactics_tactic_set_idle(script);
+        break;
+      case 0x2d: {
+        char *operand = action + 0xc;
+        tactics_tactic_oppose((int)operand);
+        break;
+      }
+      default:
+        mono_print("TACTIC> *ERROR* Unknown branch type! (%s)\n", g_tactic_owner);
+        break;
+      }
+      break;
+    case 1:
+      switch (*(int *)(action + 4)) {
+      case 0x24:
+        tactics_tactic_way_point();
+        break;
+      case 10:
+        tactics_tactic_queue_type(script);
+        break;
+      case 2:
+        tactics_tactic_queue_pushed(script);
+        break;
+      case 3:
+        tactics_tactic_queue_popped(script);
+        break;
+      case 0x2a:
+        tactics_tactic_returning_idle(script);
+        break;
+      default:
+        operands = action + 0xc;
+        tactic_do_handlers[*(int *)(action + 4)](operands);
+        *(char **)(script + 0xc) = action + 0xc + *(int *)(action + 8);
+        break;
+      }
+      break;
+    default:
+      mono_print("TACTIC> *ERROR* Unknown code was added to list (opcode: %d)\n", *(int *)action);
+      *(char **)(script + 0xc) = action + 0xc + *(int *)(action + 8);
+      break;
+    }
+  } else {
+    *(char **)(script + 0xc) = action + 0xc + *(int *)(action + 8);
   }
-  return;
+}
+
+/** Push the address of the instruction after the current one (script +0xc; its length at +8 after a 0xc-byte header)
+ *  on the script's return list (+0x6c).
+ *  @note DOS VA 0x7e0de [asm]. */
+void tactics_tactic_return_address(int script)
+{
+  char *instruction;
+  char *next;
+
+  instruction = *(char **)(script + 0xc);
+  next = *(int *)(instruction + 8) + (*(char **)(script + 0xc) + 0xc);
+  *(int **)(script + 0x6c) = lists_push_front(*(Menu **)(script + 0x6c), (int)next);
+  if (g_tactic_trace)
+    mono_print("TACTIC> Return address (%p) added to list (%s)\n", next, g_tactic_owner);
 }
 
 /** @brief (not yet identified)
@@ -662,68 +579,61 @@ void tactics_7e149(int param_1)
   return;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x7e20e, 128 bytes. */
-void tactics_7e20e(int *param_1)
-
+/** Tactics action (not yet identified): for a ship of type 2 that is not disabled (+0x24), has flag 0x80 clear (+0x28)
+ *  and while no countdown runs, call flight_combined_reactor_output, or camera_8ef28 when the operand is 2.
+ *  @note DOS VA 0x7e20e [asm]. */
+void tactics_7e20e(int *action)
 {
-  if ((((*(int *)(DAT_00210d9c + 0x24) == 0) && ((*(unsigned *)(DAT_00210d9c + 0x28) & 0x80) == 0)) && (g_countdown_deadline == 0)) && (*(int *)(DAT_00210d9c + 0x15) >> 0x18 == 2)) {
-    if (*param_1 != 2) {
-      flight_combined_reactor_output(DAT_00210d9c);
+  if (*(int *)(g_tactic_ship + 0x24) != 0 || ((*(int *)(g_tactic_ship + 0x28) & 0x80) ? 1 : 0))
+    return;
+  if (g_countdown_deadline == 0)
+    if (*(signed char *)(g_tactic_ship + 0x18) == 2) {
+      if (*action != 2)
+        flight_combined_reactor_output(g_tactic_ship);
+      else
+        camera_8ef28(g_tactic_ship);
     }
-    else {
-      camera_8ef28(DAT_00210d9c);
-    }
-  }
-  return;
 }
 
-/** @brief (inferred [inf]) contains the string "TACTIC> Queue type %s flushed.\\n"
- *  @note DOS VA 0x7e28e, 379 bytes. */
-void tactics_tactic_queue_type(int param_1)
-
+/** Run a FLUSH action: ALL (21) empties the current event queue, BUTTON (1) the pending buttons, and any other keyword
+ *  drops the queue's entries of that WHEN code.
+ *  @note DOS VA 0x7e28e [asm]. */
+void tactics_tactic_queue_type(int script)
 {
-  Menu *local_24;
-  Menu *local_20;
-  uint *local_1c;
-  int local_18;
-  uint local_14;
-  
-  local_1c = (uint *)(*(int *)(param_1 + 0xc) + 0xc);
-  local_14 = *local_1c;
-  if (local_14 != 0) {
-    if (local_14 <= 1) {
-      if (DAT_00210d90 != 0) {
-        mono_print("TACTIC> Buttons flushed.\n");
+  void *head;
+  int *node;
+  int *operand;
+  int *entry;
+
+  operand = (int *)(*(char **)(script + 0xc) + 0xc);
+  switch (*operand) {
+  case 0x15:
+    if (g_tactic_trace)
+      mono_print("TACTIC> Queue flushed. (%s)\n", g_tactic_owner);
+    if (TACTIC_QUEUE(script) != 0)
+      lists_for_each((Menu *)TACTIC_QUEUE(script), 0);
+    TACTIC_QUEUE(script) = 0;
+    break;
+  case 1:
+    if (g_tactic_trace)
+      mono_print("TACTIC> Buttons flushed.\n");
+    if (g_tactic_buttons != 0)
+      lists_for_each((Menu *)g_tactic_buttons, 0);
+    g_tactic_buttons = 0;
+    break;
+  default:
+    mono_print("TACTIC> Queue type %s flushed.\n", tactic_keyword_names[*operand]);
+    head = TACTIC_QUEUE(script);
+    for (node = (int *)head; node != 0; node = (int *)node[2]) {
+      entry = (int *)node[0];
+      if (entry[1] == *operand) {
+        node = (int *)node[2];
+        head = lists_find_prev(head, node);
       }
-      if (DAT_00210dac != 0) {
-        lists_for_each(DAT_00210dac,0);
-      }
-      DAT_00210dac = (undefined4)((Menu *)0x0);
-      return;
     }
-    if (local_14 == 0x15) {
-      if (DAT_00210d90 != 0) {
-        mono_print("TACTIC> Queue flushed. (%s)\n",DAT_00210da4);
-      }
-      if (*(int *)(*(int *)(param_1 + 0x54) * 4 + param_1 + 0x2c) != 0) {
-        lists_for_each(*(Menu **)(*(int *)(param_1 + 0x54) * 4 + param_1 + 0x2c),0);
-      }
-      *(undefined4 *)(*(int *)(param_1 + 0x54) * 4 + param_1 + 0x2c) = 0;
-      return;
-    }
+    TACTIC_QUEUE(script) = head;
+    break;
   }
-  mono_print("TACTIC> Queue type %s flushed.\n","*error*" + *local_1c * 0x18);
-  local_24 = *(Menu **)(*(int *)(param_1 + 0x54) * 4 + param_1 + 0x2c);
-  for (local_20 = local_24; local_20 != (Menu *)0x0;
-      local_20 = *(Menu **)((int)&local_20->field5_0x6 + 2)) {
-    if (*(uint *)(*(int *)local_20 + 4) == *local_1c) {
-      local_20 = *(Menu **)((int)&local_20->field5_0x6 + 2);
-      local_24 = (Menu *)lists_find_prev(local_24,local_20);
-    }
-  }
-  *(Menu **)(*(int *)(param_1 + 0x54) * 4 + param_1 + 0x2c) = local_24;
-  return;
 }
 
 /** @brief (inferred [inf]) contains the string "TACTIC> Way point cleared. (%s)\\n"
@@ -738,27 +648,25 @@ void tactics_tactic_way_point(void)
   return;
 }
 
-/** @brief (inferred [inf]) contains the string "TACTIC> Set idle page. (%s)\\n"
- *  @note DOS VA 0x7e443, 189 bytes. */
-void tactics_tactic_set_idle(int param_1)
-
+/** Run an IDLE instruction: append the idle page (operand +4, an offset from the script base) to the return list and
+ *  remember it (+0x10).
+ *  @note DOS VA 0x7e443 [asm]. */
+void tactics_tactic_set_idle(int script)
 {
-  int local_18;
-  int local_14;
-  
-  local_18 = *(int *)(param_1 + 0xc);
-  if (DAT_00210d90 != 0) {
-    mono_print("TACTIC> Set idle page. (%s)\n",DAT_00210da4);
-    mono_print("TACTIC> page        = %d\n",*(undefined4 *)(local_18 + 0xc));
-    mono_print("TACTIC> offset      = %d\n",*(undefined4 *)(local_18 + 0x10));
+  int *operand;
+  int idle;
+
+  operand = (int *)(*(char **)(script + 0xc) + 0xc);
+  if (g_tactic_trace) {
+    mono_print("TACTIC> Set idle page. (%s)\n", g_tactic_owner);
+    mono_print("TACTIC> page        = %d\n", operand[0]);
+    mono_print("TACTIC> offset      = %d\n", operand[1]);
   }
-  if (*(int *)(local_18 + 0x10) == 0) {
-    mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n","NULL idle page.\n","..\\space\\tactics.cpp",0x5c7) ;
-  }
-  local_18 = *(int *)(param_1 + 4) + *(int *)(local_18 + 0x10);
-  *(undefined4 **)(param_1 + 0x6c) = lists_append(*(Menu **)(param_1 + 0x6c),local_18);
-  *(int *)(param_1 + 0x10) = local_18;
-  return;
+  if (operand[1] == 0)
+    mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "NULL idle page.\n", "..\\space\\tactics.cpp", 0x5c7);
+  idle = *(int *)(script + 4) + operand[1];
+  *(int **)(script + 0x6c) = (int *)lists_append(*(Menu **)(script + 0x6c), idle);
+  *(int *)(script + 0x10) = idle;
 }
 
 /** @brief (inferred [inf]) contains the string "TACTIC> User Branch!\\n"
@@ -783,51 +691,40 @@ void tactics_tactic_user_branch(int param_1,int *param_2)
   return;
 }
 
-/** @brief (inferred [inf]) contains the string "TACTIC> Queue pushed. (%s)\\n"
- *  @note DOS VA 0x7e5d1, 153 bytes. */
-void tactics_tactic_queue_pushed(int param_1)
-
+/** Run a PUSH instruction: move to the next event queue (at most 9) and empty it.
+ *  @note DOS VA 0x7e5d1 [asm]. */
+void tactics_tactic_queue_pushed(int script)
 {
-  if (DAT_00210d90 != 0) {
-    mono_print("TACTIC> Queue pushed. (%s)\n",DAT_00210da4);
+  if (g_tactic_trace)
+    mono_print("TACTIC> Queue pushed. (%s)\n", g_tactic_owner);
+  (*(unsigned int *)(script + 0x54))++;
+  if (*(unsigned int *)(script + 0x54) >= 9) {
+    mono_print("TACTIC> *ERROR* Event queue stack overflow attempted! (%s)\n", g_tactic_owner);
+    *(unsigned int *)(script + 0x54) = 9;
   }
-  *(int *)(param_1 + 0x54) = *(int *)(param_1 + 0x54) + 1;
-  if (8 < *(uint *)(param_1 + 0x54)) {
-    mono_print("TACTIC> *ERROR* Event queue stack overflow attempted! (%s)\n",DAT_00210da4);
-    *(undefined4 *)(param_1 + 0x54) = 9;
-  }
-  if (*(int *)(*(int *)(param_1 + 0x54) * 4 + param_1 + 0x2c) != 0) {
-    lists_for_each(*(Menu **)(*(int *)(param_1 + 0x54) * 4 + param_1 + 0x2c),0);
-  }
-  *(undefined4 *)(*(int *)(param_1 + 0x54) * 4 + param_1 + 0x2c) = 0;
-  return;
+  if (TACTIC_QUEUE(script) != 0)
+    lists_for_each((Menu *)TACTIC_QUEUE(script), 0);
+  TACTIC_QUEUE(script) = 0;
 }
 
-/** @brief (inferred [inf]) contains the string "TACTIC> Returning to idle address (%p) (%s)\\n"
- *  @note DOS VA 0x7e66a, 175 bytes. */
-void tactics_tactic_returning_idle(int param_1)
-
+/** Run a RETURN instruction: go back to the last pushed address, else to the idle page; with neither, restart the
+ *  script only while the trace is on (as the original).
+ *  @note DOS VA 0x7e66a [asm]. */
+void tactics_tactic_returning_idle(int script)
 {
-  Menu *pMVar1;
-  
-  if (*(int *)(param_1 + 0x6c) != 0) {
-    pMVar1 = (Menu *)**(undefined4 **)(param_1 + 0x6c);
-    *(int **)(param_1 + 0x6c) = lists_find_prev(*(Menu **)(param_1 + 0x6c),pMVar1);
-    *(Menu **)(param_1 + 0xc) = pMVar1;
-    mono_print("TACTIC> Returning to address (%p) (%s)\n",*(undefined4 *)(param_1 + 0xc), DAT_00210da4);
+  char *address;
+
+  if (*(int *)(script + 0x6c) != 0) {
+    address = **(char ***)(script + 0x6c);
+    *(int **)(script + 0x6c) = (int *)lists_find_prev(*(Menu **)(script + 0x6c), address);
+    *(char **)(script + 0xc) = address;
+    mono_print("TACTIC> Returning to address (%p) (%s)\n", *(char **)(script + 0xc), g_tactic_owner);
+  } else if (*(int *)(script + 0x10) != 0) {
+    *(int *)(script + 0xc) = *(int *)(script + 0x10);
+    mono_print("TACTIC> Returning to idle address (%p) (%s)\n", *(char **)(script + 0xc), g_tactic_owner);
+  } else if (g_tactic_trace) {
+    *(char **)(script + 0xc) = *(char **)(script + 4) + 0x6b;
   }
-  else {
-    if (*(int *)(param_1 + 0x10) != 0) {
-      *(undefined4 *)(param_1 + 0xc) = *(undefined4 *)(param_1 + 0x10);
-      mono_print("TACTIC> Returning to idle address (%p) (%s)\n",*(undefined4 *)(param_1 + 0xc), DAT_00210da4);
-    }
-    else {
-      if (DAT_00210d90 != 0) {
-        *(int *)(param_1 + 0xc) = *(int *)(param_1 + 4) + 0x6b;
-      }
-    }
-  }
-  return;
 }
 
 void tactics_tactic_queue_popped(int param_1)
@@ -886,507 +783,445 @@ void tactics_tactic_oppose(undefined4 param_1)
   return;
 }
 
-/** @brief (inferred [inf]) contains the string "TACTIC> Set Speed\\n"
- *  @note DOS VA 0x7e85f, 420 bytes. */
-void tactics_tactic_set_speed(int *param_1)
+/** Operands of a tactics speed action. */
+struct TacticSpeedAction {
+  int speed;               /**< the operand when the subject is 0 */
+  int subject;             /**< 0 the speed above, 25 the ship's speed, 24 or 26 the target's; negative negates it */
+  unsigned int op;         /**< 10 "=", 11 "+=", 12 "-=", 13 "*=", 14 "/=" on the ship's speed (float at +0x190) */
+};
 
+/** Run a tactics speed action: set or adjust the ship's speed by a constant or another ship's speed.
+ *  @note DOS VA 0x7e85f [asm]. */
+void tactics_tactic_set_speed(TacticSpeedAction *action)
 {
-  uint local_1c;
-  int local_18;
-  int iVar1;
-  
-  if (DAT_00210d90 != 0) {
+  int value;
+  int negate;
+
+  negate = 0;
+  if (g_tactic_trace) {
     mono_print("TACTIC> Set Speed\n");
-    mono_print("TACTIC> speed %s %d\n","*error*" + param_1[2] * 0x18,*param_1);
+    mono_print("TACTIC> speed %s %d\n", tactic_op_names[action->op], action->speed);
   }
-  iVar1 = param_1[1];
-  if (param_1[1] > 0) {
-    local_1c = param_1[1];
-  }
-  else {
-    local_1c = -param_1[1];
-  }
-  if (local_1c < 0x18) {
-    if (local_1c == 0) {
-      local_18 = *param_1;
-      goto LAB_0007e94d;
-    }
-LAB_0007e919:
+  if (action->subject < 0)
+    negate = 1;
+  switch (action->subject > 0 ? action->subject : -action->subject) {
+  case 0:
+    value = action->speed;
+    break;
+  case 25:
+    value = (int)*(float *)(g_tactic_ship + 0x190);
+    break;
+  case 24:
+  case 26:
+    value = (int)*(float *)(g_tactic_target + 0x190);
+    break;
+  default:
     mono_print("TACTIC> *ERROR* Unknown subject of speed verb\n");
+    break;
   }
-  else {
-    if (0x18 < local_1c) {
-      if (local_1c < 0x1a) {
-        local_18 = (int)ROUND(__CHP(g_x87_lost));
-        goto LAB_0007e94d;
-      }
-      if (local_1c != 0x1a) goto LAB_0007e919;
-    }
-    local_18 = (int)ROUND(__CHP(g_x87_lost));
-  }
-LAB_0007e94d:
-  if (iVar1 < 0) {
-    local_18 = -local_18;
-  }
-  switch(param_1[2]) {
+  if (negate)
+    value = -value;
+  switch (action->op) {
   case 10:
-    *(float *)(DAT_00210d9c + 400) = (float)local_18;
+    *(float *)(g_tactic_ship + 0x190) = value;
     break;
-  case 0xb:
-    *(float *)(DAT_00210d9c + 400) = (float)local_18 + *(float *)(DAT_00210d9c + 400);
+  case 11:
+    *(float *)(g_tactic_ship + 0x190) += value;
     break;
-  case 0xc:
-    *(float *)(DAT_00210d9c + 400) -= (float)local_18;
+  case 12:
+    *(float *)(g_tactic_ship + 0x190) -= value;
     break;
-  case 0xd:
-    *(float *)(DAT_00210d9c + 400) = (float)local_18 * *(float *)(DAT_00210d9c + 400);
+  case 13:
+    *(float *)(g_tactic_ship + 0x190) *= value;
     break;
-  case 0xe:
-    *(float *)(DAT_00210d9c + 400) = *(float *)(DAT_00210d9c + 400) / (float)local_18;
+  case 14:
+    *(float *)(g_tactic_ship + 0x190) /= value;
     break;
   default:
     mono_print("TACTIC> *ERROR* Unknown operation for speed\n");
+    break;
   }
-  return;
 }
 
-/** @brief (inferred [inf]) contains the string "TACTIC> Set Position\\n"
- *  @note DOS VA 0x7ea1b, 571 bytes. */
-void tactics_tactic_set_position(uint *param_1)
+/** Operands of a tactics position action. */
+struct TacticPositionAction {
+  unsigned int axis;       /**< 1 X, 2 Y, 3 Z of the ship's position (+0x12c) */
+  int subject;             /**< 0 the value, 25 the ship's coordinate, 24 or 26 the target's; negative negates it */
+  float value;             /**< the operand when the subject is 0 */
+  unsigned int op;         /**< 10 "=", 11 "+=", 12 "-=", 13 "*=", 14 "/=" */
+};
 
+/** Run a tactics position action: set or adjust one coordinate of the ship's position.  A zero value takes the
+ *  subject's coordinate on that axis.  The trace prints the float value with %d (as the original).
+ *  @note DOS VA 0x7ea1b [asm]. */
+void tactics_tactic_set_position(TacticPositionAction *action)
 {
-  float *pfVar4;
-  int local_34;
-  int local_30;
-  uint local_2c;
-  uint local_28;
-  int local_24;
-  float *local_20;
-  float *local_1c;
-  float local_18;
-  uint local_14;
-  
-  local_20 = (float *)0x0;
-  local_1c = (float *)0x0;
-  local_18 = 0.0;
-  if (DAT_00210d90 != 0) {
+  float *ship_position;
+  float *subject_position;
+  float *coordinate;
+  float value;
+  int negate;
+
+  ship_position = 0;
+  subject_position = 0;
+  coordinate = 0;
+  value = 0;
+  negate = 0;
+  if (g_tactic_trace) {
     mono_print("TACTIC> Set Position\n");
-    mono_print("TACTIC> operation = %d\n");
-    mono_print("TACTIC> axis = %d\n");
-    mono_print("TACTIC> val  = %d\n",(double)(float)param_1[2]);
+    mono_print("TACTIC> operation = %d\n", action->op);
+    mono_print("TACTIC> axis = %d\n", action->axis);
+    mono_print("TACTIC> val  = %d\n", (double)action->value);
   }
-  local_24 = DAT_00210d9c;
-  pfVar4 = (float *)(DAT_00210d9c + 300);
-  local_14 = param_1[1];
-  if ((int)param_1[1] >= 1) {
-    local_28 = param_1[1];
+  ship_position = (float *)(g_tactic_ship + 0x12c);
+  if (action->subject < 0)
+    negate = 1;
+  switch (action->subject > 0 ? action->subject : -action->subject) {
+  case 0:
+    value = action->value;
+    break;
+  case 25:
+    subject_position = (float *)(g_tactic_ship + 0x12c);
+    break;
+  case 24:
+  case 26:
+    subject_position = (float *)(g_tactic_target + 0x12c);
+    break;
+  default:
+    mono_print("TACTIC> *ERROR* Unknown subject of position (%d)\n", action->subject);
+    break;
   }
-  else {
-    local_28 = -param_1[1];
+  switch (action->axis) {
+  case 1:
+    if (value == 0.0)
+      value = subject_position[0];
+    coordinate = ship_position;
+    break;
+  case 2:
+    if (value == 0.0)
+      value = subject_position[1];
+    coordinate = ship_position + 1;
+    break;
+  case 3:
+    if (value == 0.0)
+      value = subject_position[2];
+    coordinate = ship_position + 2;
+    break;
+  default:
+    break;
   }
-  if (local_28 >= 0x18) {
-    if (0x18 < local_28) {
-      if (local_28 < 0x1a) {
-        local_20 = (float *)(DAT_00210d9c + 300);
-        goto LAB_0007eb4c;
-      }
-      if (local_28 != 0x1a) goto LAB_0007eb12;
-    }
-    local_20 = (float *)(DAT_00210da0 + 300);
-  }
-  else {
-    if (local_28 == 0) {
-      local_18 = (float)param_1[2];
-      goto LAB_0007eb4c;
-    }
-LAB_0007eb12:
-    mono_print("TACTIC> *ERROR* Unknown subject of position (%d)\n");
-  }
-LAB_0007eb4c:
-  local_2c = *param_1;
-  if (local_2c < 2) {
-    if (local_2c == 1) {
-      if (local_18 == 0.0) {
-        local_18 = *local_20;
-      }
-      local_1c = pfVar4;
-    }
-  }
-  else if (local_2c < 3) {
-    if (local_18 == 0.0) {
-      local_18 = local_20[1];
-    }
-    local_1c = (float *)(local_24 + 0x130);
-  }
-  else if (local_2c == 3) {
-    if (local_18 == 0.0) {
-      local_18 = local_20[2];
-    }
-    local_1c = (float *)(local_24 + 0x134);
-  }
-  if ((int)local_14 < 0) {
-    local_18 = -local_18;
-  }
-  switch(param_1[3]) {
+  if (negate)
+    value = -value;
+  switch (action->op) {
   case 10:
-    *local_1c = local_18;
+    *coordinate = value;
     break;
-  case 0xb:
-    *local_1c = *local_1c + local_18;
+  case 11:
+    *coordinate += value;
     break;
-  case 0xc:
-    *local_1c = *local_1c - local_18;
+  case 12:
+    *coordinate -= value;
     break;
-  case 0xd:
-    *local_1c = *local_1c * local_18;
+  case 13:
+    *coordinate *= value;
     break;
-  case 0xe:
-    *local_1c = *local_1c / local_18;
+  case 14:
+    *coordinate /= value;
     break;
   default:
     mono_print("TACTIC> *ERROR* Unknown operation for speed\n");
+    break;
   }
-  return;
 }
 
-/** @brief (inferred [inf]) contains the string "TACTIC> Set Way\\n"
- *  @note DOS VA 0x7ec6f, 672 bytes. */
-void tactics_tactic_set_way(uint *param_1)
-
+/** Run a tactics waypoint action: turn the ship's waypoint on (+0x1c4) and set or adjust one of its coordinates
+ *  (+0x1b8), as tactics_tactic_set_position does for the position.  A target that texture_8ac6f rejects turns the
+ *  waypoint off instead.  A waypoint away from every ship asks camera_try_increasing_camera for event 4.
+ *  @note DOS VA 0x7ec6f [asm]. */
+void tactics_tactic_set_way(TacticPositionAction *action)
 {
-  float *pfVar5;
-  int local_38;
-  int local_34;
-  int local_30;
-  uint local_2c;
-  uint local_28;
-  int local_24;
-  float *local_20;
-  float *local_1c;
-  float local_18;
-  uint local_14;
-  
-  local_20 = (float *)0x0;
-  local_1c = (float *)0x0;
-  local_18 = 0.0;
-  if (DAT_00210d90 != 0) {
+  float *waypoint;
+  float *subject_position;
+  float *coordinate;
+  float value;
+  int negate;
+
+  waypoint = 0;
+  subject_position = 0;
+  coordinate = 0;
+  value = 0;
+  negate = 0;
+  if (g_tactic_trace) {
     mono_print("TACTIC> Set Way\n");
-    mono_print("TACTIC> operation = %d\n");
-    mono_print("TACTIC> axis = %d\n");
-    mono_print("TACTIC> val  = %d\n",(double)(float)param_1[2]);
+    mono_print("TACTIC> operation = %d\n", action->op);
+    mono_print("TACTIC> axis = %d\n", action->axis);
+    mono_print("TACTIC> val  = %d\n", (double)action->value);
   }
-  *(undefined1 *)(DAT_00210d9c + 0x1c4) = 1;
-  local_24 = DAT_00210d9c;
-  pfVar5 = (float *)(DAT_00210d9c + 0x1b8);
-  local_14 = param_1[1];
-  if ((int)param_1[1] >= 1) {
-    local_28 = param_1[1];
-  }
-  else {
-    local_28 = -param_1[1];
-  }
-  if (local_28 >= 0x18) {
-    if (0x18 < local_28) {
-      if (local_28 < 0x1a) {
-        local_20 = (float *)(DAT_00210d9c + 300);
-        goto LAB_0007edd6;
-      }
-      if (local_28 != 0x1a) goto LAB_0007ed98;
-    }
-    local_20 = (float *)(DAT_00210da0 + 300);
-    if (!!(texture_8ac6f(DAT_00210da0))) {
-      *(undefined1 *)(DAT_00210d9c + 0x1c4) = 0;
+  *(char *)(g_tactic_ship + 0x1c4) = 1;
+  waypoint = (float *)(g_tactic_ship + 0x1b8);
+  if (action->subject < 0)
+    negate = 1;
+  switch (action->subject > 0 ? action->subject : -action->subject) {
+  case 0:
+    value = action->value;
+    break;
+  case 25:
+    subject_position = (float *)(g_tactic_ship + 0x12c);
+    break;
+  case 24:
+  case 26:
+    subject_position = (float *)(g_tactic_target + 0x12c);
+    if (texture_8ac6f(g_tactic_target)) {
+      *(char *)(g_tactic_ship + 0x1c4) = 0;
       return;
     }
+    break;
+  default:
+    mono_print("TACTIC> *ERROR* Unknown subject of way point (%d)\n", action->subject);
+    break;
   }
-  else {
-    if (local_28 == 0) {
-      local_18 = (float)param_1[2];
-      goto LAB_0007edd6;
-    }
-LAB_0007ed98:
-    mono_print("TACTIC> *ERROR* Unknown subject of way point (%d)\n");
+  switch (action->axis) {
+  case 1:
+    if (value == 0.0)
+      value = subject_position[0];
+    coordinate = waypoint;
+    break;
+  case 2:
+    if (value == 0.0)
+      value = subject_position[1];
+    coordinate = waypoint + 1;
+    break;
+  case 3:
+    if (value == 0.0)
+      value = subject_position[2];
+    coordinate = waypoint + 2;
+    break;
+  default:
+    break;
   }
-LAB_0007edd6:
-  local_2c = *param_1;
-  if (local_2c < 2) {
-    if (local_2c == 1) {
-      if (local_18 == 0.0) {
-        local_18 = *local_20;
-      }
-      local_1c = pfVar5;
-    }
-  }
-  else if (local_2c < 3) {
-    if (local_18 == 0.0) {
-      local_18 = local_20[1];
-    }
-    local_1c = (float *)(local_24 + 0x1bc);
-  }
-  else if (local_2c == 3) {
-    if (local_18 == 0.0) {
-      local_18 = local_20[2];
-    }
-    local_1c = (float *)(local_24 + 0x1c0);
-  }
-  if ((int)local_14 < 0) {
-    local_18 = -local_18;
-  }
-  switch(param_1[3]) {
+  if (negate)
+    value = -value;
+  switch (action->op) {
   case 10:
-    *local_1c = local_18;
+    *coordinate = value;
     break;
-  case 0xb:
-    *local_1c = *local_1c + local_18;
+  case 11:
+    *coordinate += value;
     break;
-  case 0xc:
-    *local_1c = *local_1c - local_18;
+  case 12:
+    *coordinate -= value;
     break;
-  case 0xd:
-    *local_1c = *local_1c * local_18;
+  case 13:
+    *coordinate *= value;
     break;
-  case 0xe:
-    *local_1c = *local_1c / local_18;
+  case 14:
+    *coordinate /= value;
     break;
   default:
     mono_print("TACTIC> *ERROR* Unknown operation for speed\n");
+    break;
   }
-  if (!(tactics_7ef26(pfVar5))) {
-    camera_try_increasing_camera(DAT_00210d9c,4,*(uint *)(DAT_00210d9c + 200) | 0x2000);
-  }
-  return;
+  if (!tactics_point_near_ship(waypoint))
+    camera_try_increasing_camera(g_tactic_ship, 4, *(unsigned int *)(g_tactic_ship + 0xc8) | 0x2000);
 }
 
-undefined1 tactics_7ef26(float *param_1)
-
+/** True when a point lies within twice the radius (+0x2c) of any combat ship.
+ *  @note DOS VA 0x7ef26 [asm]; tactics_tactic_set_way tests the new waypoint with it. */
+bool tactics_point_near_ship(float *point)
 {
-  float local_24;
-  int local_20;
-  float local_1c;
-  uint local_18;
-  uint local_14;
-  
-  if (param_1 != (float *)0x0) {
-    local_14 = *(uint *)g_Combat_211380;
-    for (local_18 = 0; local_18 < local_14; local_18++) {
-      local_1c = *(float *)(*(int *)(&g_Combat_211380->field_0x10 + local_18 * 4) + 0x2c) * (*(float *)&DAT_000fa5d8);
-      local_24 = runtime_b81ec((float *)(*(int *)(&g_Combat_211380->field_0x10 + local_18 * 4) + 300), param_1);
-      if (local_24 < local_1c) {
-        return 1;
-      }
-    }
+  unsigned int count;
+  float radius;
+  unsigned int i;
+
+  if (point == 0)
+    return false;
+  count = *(unsigned int *)g_Combat_211380;
+  for (i = 0; i < count; i++) {
+    radius = *(float *)(*(char **)(i * 4 + (char *)g_Combat_211380 + 0x10) + 0x2c) * 2.0f;
+    if (vec_distance((float *)(*(char **)(i * 4 + (char *)g_Combat_211380 + 0x10) + 0x12c), point) < radius)
+      return true;
   }
-  return 0;
+  return false;
 }
 
-/** @brief (inferred [inf]) contains the string "TACTIC> Set Orientation\\n"
- *  @note DOS VA 0x7efc6, 715 bytes. */
-void tactics_tactic_set_orientation(undefined4 *param_1)
+/** Operands of a tactics orientation action. */
+struct TacticOrientationAction {
+  unsigned int op;         /**< 10 "=", 11 "+=", 12 "-=", 13 "*=", 14 "/=", 15 ">>=", 16 "<<=" */
+  unsigned int axis;       /**< 11, 12 or 13: which of the ship's three turn rates (floats at +0x160) */
+  int subject;             /**< 0 the value, 25 the ship's orientation angle, 24 or 26 the target's; negative negates */
+  int value;               /**< the operand when the subject is 0 */
+};
 
+/** Run a tactics orientation action: change one of the ship's turn rates, as an integer, by a constant or another
+ *  ship's orientation angle (ints at +0x150), clamped to -100..100.
+ *  @note DOS VA 0x7efc6 [asm]. */
+void tactics_tactic_set_orientation(TacticOrientationAction *action)
 {
-  float *pfVar4;
-  int local_48;
-  int local_44;
-  int local_40;
-  int local_3c;
-  int local_38;
-  int local_34;
-  uint local_30;
-  int local_2c;
-  float *local_28;
-  int local_24;
-  int *local_20;
-  int local_1c;
-  int local_18;
-  int local_14;
-  
-  local_2c = 0;
-  local_28 = (float *)0x0;
-  local_24 = 0;
-  local_20 = (int *)0x0;
-  local_1c = 0;
-  local_18 = 0;
-  local_14 = 0;
-  if (DAT_00210d90 != 0) {
+  float *rates;
+  float *rate;
+  int *unused;
+  int *subject_angles;
+  int current;
+  int value;
+  int negate;
+
+  rates = 0;
+  rate = 0;
+  unused = 0;
+  subject_angles = 0;
+  current = 0;
+  value = 0;
+  negate = 0;
+  if (g_tactic_trace) {
     mono_print("TACTIC> Set Orientation\n");
-    mono_print("TACTIC> operation = %d\n",*param_1);
-    mono_print("TACTIC> type      = %d\n",param_1[2]);
-    mono_print("TACTIC> axis      = %d\n",param_1[1]);
-    mono_print("TACTIC> val       = %d\n",param_1[3]);
+    mono_print("TACTIC> operation = %d\n", action->op);
+    mono_print("TACTIC> type      = %d\n", action->subject);
+    mono_print("TACTIC> axis      = %d\n", action->axis);
+    mono_print("TACTIC> val       = %d\n", action->value);
   }
-  pfVar4 = (float *)(DAT_00210d9c + 0x160);
-  if ((int)param_1[2] > 0) {
-    local_30 = param_1[2];
+  rates = (float *)(g_tactic_ship + 0x160);
+  if (action->subject < 0)
+    negate = 1;
+  switch (action->subject > 0 ? action->subject : -action->subject) {
+  case 0:
+    value = action->value;
+    break;
+  case 25:
+    subject_angles = (int *)(g_tactic_ship + 0x150);
+    break;
+  case 24:
+  case 26:
+    subject_angles = (int *)(g_tactic_target + 0x150);
+    break;
+  default:
+    mono_print("TACTIC> *ERROR* Unknown subject of orientation\n");
+    break;
   }
-  else {
-    local_30 = -param_1[2];
+  switch (action->axis) {
+  case 11:
+    if (value == 0)
+      value = subject_angles[0];
+    current = (int)rates[0];
+    rate = rates;
+    break;
+  case 12:
+    if (value == 0)
+      value = subject_angles[1];
+    current = (int)rates[1];
+    rate = rates + 1;
+    break;
+  case 13:
+    if (value == 0)
+      value = subject_angles[2];
+    current = (int)rates[2];
+    rate = rates + 2;
+    break;
+  default:
+    mono_print("TACTIC> *ERROR* Unknown axis of orientation\n");
+    break;
   }
-  if (local_30 >= 0x18) {
-    if (0x18 < local_30) {
-      if (local_30 < 0x1a) {
-        local_20 = (int *)(DAT_00210d9c + 0x150);
-        goto LAB_0007f10a;
-      }
-      if (local_30 != 0x1a) goto LAB_0007f0d6;
-    }
-    local_20 = (int *)(DAT_00210da0 + 0x150);
-  }
-  else {
-    if (local_30 != 0) {
-LAB_0007f0d6:
-      mono_print("TACTIC> *ERROR* Unknown subject of orientation\n");
-    }
-    else {
-      local_18 = param_1[3];
-    }
-  }
-LAB_0007f10a:
-  if (param_1[1] < 0xc) {
-    if (param_1[1] == 0xb) {
-      if (local_18 == 0) {
-        local_18 = *local_20;
-      }
-      local_1c = (int)ROUND(__CHP(g_x87_lost));
-      local_28 = pfVar4;
-      goto LAB_0007f1be;
-    }
-  }
-  else {
-    if (param_1[1] < 0xd) {
-      if (local_18 == 0) {
-        local_18 = local_20[1];
-      }
-      local_1c = (int)ROUND(__CHP(g_x87_lost));
-      local_28 = (float *)(DAT_00210d9c + 0x164);
-      goto LAB_0007f1be;
-    }
-    if (param_1[1] == 0xd) {
-      if (local_18 == 0) {
-        local_18 = local_20[2];
-      }
-      local_1c = (int)ROUND(__CHP(g_x87_lost));
-      local_28 = (float *)(DAT_00210d9c + 0x168);
-      goto LAB_0007f1be;
-    }
-  }
-  mono_print("TACTIC> *ERROR* Unknown axis of orientation\n");
-LAB_0007f1be:
-  if (param_1[2] < 0) {
-    local_18 = -local_18;
-  }
-  switch(*param_1) {
+  if (negate)
+    value = -value;
+  switch (action->op) {
   case 10:
-    local_1c = local_18;
+    current = value;
     break;
-  case 0xb:
-    local_1c = local_1c + local_18;
+  case 11:
+    current += value;
     break;
-  case 0xc:
-    local_1c = local_1c - local_18;
+  case 12:
+    current -= value;
     break;
-  case 0xd:
-    local_1c = local_1c * local_18;
+  case 13:
+    current *= value;
     break;
-  case 0xe:
-    local_1c = local_1c / local_18;
+  case 14:
+    current /= value;
     break;
-  case 0xf:
-    local_1c = local_1c >> ((byte)local_18 & 0x1f);
+  case 15:
+    current >>= value;
     break;
-  case 0x10:
-    local_1c = local_1c << ((byte)local_18 & 0x1f);
+  case 16:
+    current <<= value;
     break;
   default:
     mono_print("TACTIC> *ERROR* Unknown operation for orientation\n");
+    break;
   }
-  if (local_1c > -0x64) {
-    local_44 = local_1c;
-  }
-  else {
-    local_44 = -100;
-  }
-  if (local_44 < 100) {
-    local_48 = local_44;
-  }
-  else {
-    local_48 = 100;
-  }
-  *local_28 = (float)local_48;
-  return;
+  current = current > -100 ? current : -100;
+  current = current < 100 ? current : 100;
+  *rate = current;
 }
 
 #ifndef HAVE_BLK_f8
 #define HAVE_BLK_f8 1
 struct BLK_f8 { unsigned long d[62]; };
 #endif
-/** @brief (inferred [inf]) contains the string "TACTIC> Set System\\n"
- *  @note DOS VA 0x7f2b1, 523 bytes. */
-void tactics_tactic_set_system(int *param_1)
+/** Operands of a tactics engineering-system action. */
+struct TacticSystemAction {
+  int id;                  /**< the unit */
+  unsigned int type;       /**< 0 the unit's damage (+0x60), 1 its target power (+0x34) */
+  int value;
+  unsigned int op;         /**< 10 "=", 11 "+=", 12 "-=", 13 "*=", 14 "/=" */
+};
 
+/** Run a tactics engineering-system action: set or adjust a field of one of the self ship's engineering units.  The
+ *  trace prints the type from an unset record pointer and the operation through the relation names (as the original).
+ *  @note DOS VA 0x7f2b1 [asm]. */
+void tactics_tactic_set_system(TacticSystemAction *action)
 {
-  int iVar1;
-  undefined4 *puVar2;
-  undefined4 *puVar3;
-  undefined4 auStack_218 [59];
-  undefined4 uStack_12c;
-  undefined4 local_114 [62];
-  int local_1c;
-  int *local_18;
-  int local_14;
-  
-  if (DAT_00210d90 != 0) {
+  char *units;
+  int *field;
+  TacticEngineering *engineering;
+
+  if (g_tactic_trace) {
     mono_print("TACTIC> Set System\n");
-    uStack_12c = 0x7f2e8;
-    mono_print("TACTIC> id       = %d\n");
-    *(BLK_f8 *)(local_114) = *(BLK_f8 *)((undefined4 *)(param_1[1] * 0xf8 + local_14));
-    *(BLK_f8 *)(auStack_218) = *(BLK_f8 *)(local_114);
-    mono_print("TACTIC> type     = %s\n");
-    uStack_12c = 0x7f345;
-    mono_print("TACTIC> relation = %s\n");
-    uStack_12c = 0x7f359;
-    mono_print("TACTIC> val      = %d\n");
+    mono_print("TACTIC> id       = %d\n", action->id);
+    mono_print("TACTIC> type     = %s\n", engineering[action->type]);
+    mono_print("TACTIC> relation = %s\n", tactic_relation_names[action->op]);
+    mono_print("TACTIC> val      = %d\n", action->value);
   }
-  local_14 = *(int *)(DAT_00210d9c + 0x564);
-  if (local_14 == 0) {
-    mono_print("TACTIC> *ERROR* System not assigned to self entity.\n");
+  engineering = *(TacticEngineering **)(g_tactic_ship + 0x564);
+  if (engineering == 0) {
+    mono_print("TACTIC> *ERROR* System not assigned to this entity.\n");
+    return;
   }
-  else {
-    local_1c = *(int *)(local_14 + 0x20);
-    if ((*(int *)(local_14 + 0x24) < *param_1) || (*param_1 < 0)) {
-      mono_print("TACTIC> *ERROR* System id exceeds number of units.\n");
-    }
-    else {
-      if (param_1[1] == 0) {
-        local_18 = (int *)(*param_1 * 0x9c + local_1c + 0x60);
-      }
-      else if (param_1[1] == 1) {
-        local_18 = (int *)(*param_1 * 0x9c + local_1c + 0x34);
-      }
-      else {
-        mono_print("TACTIC> *ERROR* Unknown system type.\n");
-      }
-      switch(param_1[3]) {
-      case 10:
-        *local_18 = param_1[2];
-        break;
-      case 0xb:
-        *local_18 = *local_18 + param_1[2];
-        break;
-      case 0xc:
-        *local_18 = *local_18 - param_1[2];
-        break;
-      case 0xd:
-        *local_18 = *local_18 * param_1[2];
-        break;
-      case 0xe:
-        *local_18 = (int)((int)(*local_18) / param_1[2]);
-        break;
-      default:
-        mono_print("TACTIC> *ERROR* Unknown operation for system\n");
-      }
-    }
+  units = engineering->units;
+  if (action->id > engineering->unit_count || action->id < 0) {
+    mono_print("TACTIC> *ERROR* System id exceeds number of units.\n");
+    return;
   }
-  return;
+  switch (action->type) {
+  case 1:
+    field = (int *)(units + action->id * 0x9c + 0x34);
+    break;
+  case 0:
+    field = (int *)(units + action->id * 0x9c + 0x60);
+    break;
+  default:
+    mono_print("TACTIC> *ERROR* Unknown system type.\n");
+    break;
+  }
+  switch (action->op) {
+  case 10:
+    *field = action->value;
+    break;
+  case 11:
+    *field += action->value;
+    break;
+  case 12:
+    *field -= action->value;
+    break;
+  case 13:
+    *field *= action->value;
+    break;
+  case 14:
+    *field /= action->value;
+    break;
+  default:
+    mono_print("TACTIC> *ERROR* Unknown operation for system\n");
+    break;
+  }
 }
 
 /** @brief (inferred [inf]) contains the string "[dec] trivial body: mono_print("TACTIC> %s \\n",param_1 + 4)"
@@ -1410,28 +1245,27 @@ void tactics_tactic_message(int param_1)
   return;
 }
 
-/** @brief (inferred [inf]) contains the string "TACTIC> ACQUIRE %d\\n"
- *  @note DOS VA 0x7f53f, 148 bytes. */
-void tactics_tactic_acquire(int *param_1)
+/** Operands of a tactics acquire action. */
+struct TacticAcquireAction {
+  int type;                /**< ship type (signed byte at +0x18) to target */
+};
 
+/** Run a tactics acquire action: target the first combat ship of the given type that is not already the target.
+ *  @note DOS VA 0x7f53f [asm]. */
+void tactics_tactic_acquire(TacticAcquireAction *action)
 {
-  int iVar1;
-  uint local_14;
-  
-  if (DAT_00210d90 != 0) {
-    mono_print("TACTIC> ACQUIRE %d\n",*param_1);
-  }
-  local_14 = 0;
-  while( true ) {
-    if (*(uint *)g_Combat_211380 <= local_14) {
-      return;
+  char *ship;
+  int i;
+
+  if (g_tactic_trace)
+    mono_print("TACTIC> ACQUIRE %d\n", action->type);
+  for (i = 0; i < ((TacticCombat *)g_Combat_211380)->ship_count; i++) {
+    ship = ((TacticCombat *)g_Combat_211380)->ships[i];
+    if (*(signed char *)(ship + 0x18) == action->type && ship != *(char **)(g_tactic_ship + 0x548)) {
+      *(char **)(g_tactic_ship + 0x548) = ship;
+      break;
     }
-    iVar1 = *(int *)(&g_Combat_211380->field_0x10 + local_14 * 4);
-    if ((*(int *)(iVar1 + 0x15) >> 0x18 == *param_1) && (iVar1 != *(int *)(DAT_00210d9c + 0x548))) break;
-    local_14 = local_14 + 1;
   }
-  *(int *)(DAT_00210d9c + 0x548) = iVar1;
-  return;
 }
 
 /** @brief (not yet identified)
@@ -1460,68 +1294,73 @@ void tactics_tactic_set_story(void)
   return;
 }
 
-/** @brief (inferred [inf]) contains the string "TACTIC> FIRE!\\n"
- *  @note DOS VA 0x7f653, 185 bytes. */
-void tactics_tactic_fire(uint *param_1)
+/** Operands of a tactics fire action. */
+struct TacticFireAction {
+  unsigned int weapon;     /**< 16 the automatic defences, 17 the cloaked-target attack */
+};
 
+/** Run a tactics fire action, unless the ship is of type 2 and its target is cloaked (flag 8 at +0x2b).
+ *  @note DOS VA 0x7f653 [asm]. */
+void tactics_tactic_fire(TacticFireAction *action)
 {
-  int local_18;
-  uint local_14;
-  
-  if (DAT_00210d90 != 0) {
+  if (g_tactic_trace) {
     mono_print("TACTIC> FIRE!\n");
-    mono_print("TACTIC> weapon   = %d\n",*param_1);
+    mono_print("TACTIC> weapon   = %d\n", action->weapon);
   }
-  if (((*(int *)(DAT_00210d9c + 0x15) >> 0x18 != 2) || ((*(unsigned *)(DAT_00210da0 + 0x2b) & 8) == 0))) {
-    local_14 = *param_1;
-    if ((0xf < local_14)) {
-      if (local_14 < 0x11) {
-        weapons_engaging_auto_defenses(DAT_00210d9c);
-      }
-      else if (local_14 == 0x11) {
-        weapons_target_cloaked_no(DAT_00210d9c,0,0);
-      }
-      }
+  if (*(signed char *)(g_tactic_ship + 0x18) == 2 && ((*(int *)(g_tactic_target + 0x2b) & 8) ? 1 : 0))
+    return;
+  switch (action->weapon) {
+  case 16:
+    weapons_engaging_auto_defenses(g_tactic_ship);
+    break;
+  case 17:
+    weapons_target_cloaked_no((int)g_tactic_ship, 0, 0);
+    break;
   }
-  return;
 }
 
-void tactics_bad_tactic_branch(int param_1)
+/** Operands of a SWITCH (multi-way branch) instruction. */
+struct TacticSwitch {
+  int type;                /**< SKILL (30) chooses by g_difficulty, RAND (22) at random, else branch 0 */
+  int index;
+  int mode;                /**< GOSUB (33) pushes a return address first */
+  int total;               /**< number of branches */
+  int offsets[10];         /**< +0x10: branch offsets from the script base */
+  int pages[10];           /**< +0x38: their page numbers (trace only) */
+};
 
+/** Run a SWITCH instruction: pick a branch by skill level, at random, or the first, and jump to it (a bad choice is
+ *  fatal).
+ *  @note DOS VA 0x7f70c [asm]. */
+void tactics_tactic_switch(int script)
 {
-  int *piVar2;
-  uint local_18;
-  int local_14;
-  
-  local_14 = *(int *)(param_1 + 0xc);
-  piVar2 = (int *)(local_14 + 0xc);
-  if (DAT_00210d90 != 0) {
+  int choice;
+  TacticSwitch *sw;
+
+  sw = (TacticSwitch *)(*(char **)(script + 0xc) + 0xc);
+  if (g_tactic_trace) {
     mono_print("TACTIC> Switch!\n");
-    mono_print("TACTIC> type        = %d\n",*piVar2);
-    mono_print("TACTIC> index       = %d\n",*(undefined4 *)(local_14 + 0x10));
-    mono_print("TACTIC> total       = %d\n",*(undefined4 *)(local_14 + 0x18));
-    for (local_18 = 0; (int)local_18 < *(int *)(local_14 + 0x18); local_18++) {
-      mono_print("TACTIC> offset[%2d]  = %ld\n",local_18,piVar2[local_18 + 4]);
-      mono_print("TACTIC> pagenum[%2d] = %d\n",local_18,piVar2[local_18 + 0xe]);
+    mono_print("TACTIC> type        = %d\n", sw->type);
+    mono_print("TACTIC> index       = %d\n", sw->index);
+    mono_print("TACTIC> total       = %d\n", sw->total);
+    for (choice = 0; choice < sw->total; choice++) {
+      mono_print("TACTIC> offset[%2d]  = %ld\n", choice, sw->offsets[choice]);
+      mono_print("TACTIC> pagenum[%2d] = %d\n", choice, sw->pages[choice]);
     }
   }
-  local_18 = 0;
-  if (*piVar2 == 0x1e) {
-    local_18 = g_difficulty;
+  choice = 0;
+  if (sw->type == 0x1e)
+    choice = g_difficulty;
+  if (sw->type == 0x16)
+    choice = util_random_below(sw->total - 1);
+  if (choice < 0 || choice >= sw->total) {
+    mono_print("%s\n", "Bad tactic branch address.");
+    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\tactics.cpp", 0x905);
+    sttng_fatal_error(0, "Bad tactic branch address.", config_error_exit_code());
   }
-  if (*piVar2 == 0x16) {
-    local_18 = util_random_below(*(int *)(local_14 + 0x18) + -1);
-  }
-  if (((int)local_18 < 0) || (*(int *)(local_14 + 0x18) <= (int)local_18)) {
-    mono_print("%s\n","Bad tactic branch address.");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\tactics.cpp",0x905);
-    sttng_fatal_error(0,"Bad tactic branch address.",config_error_exit_code());
-  }
-  if (*(int *)(local_14 + 0x14) == 0x21) {
-    tactics_tactic_return_address(param_1);
-  }
-  *(int *)(param_1 + 0xc) = *(int *)(param_1 + 4) + piVar2[local_18 + 4];
-  return;
+  if (sw->mode == 0x21)
+    tactics_tactic_return_address(script);
+  *(int *)(script + 0xc) = *(int *)(script + 4) + sw->offsets[choice];
 }
 
 /** @brief (inferred [inf]) contains the string "[dec] trivial body: DAT_00210d90 = *param_1"
@@ -1533,35 +1372,31 @@ void tactics_set_dat_210d90(undefined4 *param_1)
   return;
 }
 
-/** @brief (inferred [inf]) contains the string "TACTIC> Button\\n"
- *  @note DOS VA 0x7f8a7, 216 bytes. */
-void tactics_tactic_button(int param_1)
-
+/** Run a BUTTON instruction: for the player's ship only (combat +0xc), add (flag at operand +0xc) or remove a tactics
+ *  menu button with the label at operand +0x10; then step to the next instruction.
+ *  @note DOS VA 0x7f8a7 [asm]. */
+void tactics_tactic_button(int script)
 {
-  int local_18;
-  int local_14;
-  
-  local_14 = *(int *)(param_1 + 0xc);
-  if (DAT_00210d9c != *(int *)&g_Combat_211380->field_0xc) {
-    *(int *)(param_1 + 0xc) = local_14 + *(int *)(local_14 + 8) + 0xc;
+  int *operand;
+  char *insn;
+
+  insn = *(char **)(script + 0xc);
+  if (g_tactic_ship != *(char **)((char *)g_Combat_211380 + 0xc)) {
+    *(char **)(script + 0xc) = TACTIC_NEXT(insn);
+    return;
   }
-  else {
-    local_18 = *(int *)(param_1 + 0xc);
-    if (DAT_00210d90 != 0) {
-      mono_print("TACTIC> Button\n");
-      mono_print("TACTIC> label   = %s\n",local_18 + 0x1c);
-      mono_print("TACTIC> offset  = %d\n",*(undefined4 *)(local_18 + 0x14));
-      mono_print("TACTIC> pagenum = %d\n",*(undefined4 *)(local_18 + 0x10));
-    }
-    if (*(int *)(local_18 + 0x18) != 0) {
-      menu_96eea(local_18 + 0xc);
-    }
-    else {
-      menu_96f8d(local_18 + 0xc);
-    }
-    *(int *)(param_1 + 0xc) = local_14 + *(int *)(local_14 + 8) + 0xc;
+  operand = (int *)(*(char **)(script + 0xc) + 0xc);
+  if (g_tactic_trace) {
+    mono_print("TACTIC> Button\n");
+    mono_print("TACTIC> label   = %s\n", (char *)(operand + 4));
+    mono_print("TACTIC> offset  = %d\n", operand[2]);
+    mono_print("TACTIC> pagenum = %d\n", operand[1]);
   }
-  return;
+  if (operand[3] != 0)
+    menu_96eea(operand);
+  else
+    menu_96f8d(operand);
+  *(char **)(script + 0xc) = TACTIC_NEXT(insn);
 }
 
 /** @brief (inferred [inf]) contains the string "TACTIC> Menu\\n"
@@ -1583,12 +1418,19 @@ void tactics_tactic_menu(int param_1)
   return;
 }
 
-void tactics_tactic_engage(int *param_1)
+/** Operands of a tactics ENGAGE action. */
+struct TacticEngageAction {
+  int mode;                /**< 0 OFF, 1 ON, 2 LOCK, 3 UNLOCK */
+};
 
+
+/** Run a tactics ENGAGE action: track LOCK/UNLOCK and pass the mode to exit_error_unknown_engage.
+ *  @note DOS VA 0x7f9f5 [asm]. */
+void tactics_tactic_engage(TacticEngageAction *action)
 {
-  if (DAT_00210d90 != 0) {
+  if (g_tactic_trace) {
     mono_print("TACTIC> Engage ");
-    switch(*param_1) {
+    switch (action->mode) {
     case 0:
       mono_print("OFF\n");
       break;
@@ -1600,177 +1442,153 @@ void tactics_tactic_engage(int *param_1)
       break;
     case 3:
       mono_print("UNLOCK\n");
+      break;
+    default:
+      break;
     }
   }
-  if (*param_1 == 2) {
-    DAT_00210d94 = '\x01';
+  if (action->mode == 2)
+    g_tactic_locked = 1;
+  if (action->mode == 3) {
+    if (g_tactic_locked)
+      g_tactic_unlocked = 1;
+    g_tactic_locked = 0;
   }
-  if (*param_1 == 3) {
-    if (!!(DAT_00210d94)) {
-      DAT_00210d95 = 1;
-    }
-    DAT_00210d94 = '\0';
-  }
-  exit_error_unknown_engage(*param_1);
-  return;
+  exit_error_unknown_engage(action->mode);
 }
 
-void tactics_tactic_branch(int param_1)
-
+/** Run a GOTO instruction: jump to the offset (operand +4) from the script base, or to the idle page (+0x10) when the
+ *  page number is -2.
+ *  @note DOS VA 0x7facd [asm]. */
+void tactics_tactic_branch(int script)
 {
-  int iVar1;
-  
-  iVar1 = *(int *)(param_1 + 0xc);
-  if (DAT_00210d90 != 0) {
+  int *operand;
+
+  operand = (int *)(*(char **)(script + 0xc) + 0xc);
+  if (g_tactic_trace) {
     mono_print("TACTIC> Branch!\n");
-    mono_print("TACTIC> type    = %d\n",*(undefined4 *)(iVar1 + 0xc));
-    mono_print("TACTIC> offset  = %d\n",*(undefined4 *)(iVar1 + 0x10));
-    mono_print("TACTIC> pagenum = %d\n",*(undefined4 *)(iVar1 + 0x14));
+    mono_print("TACTIC> type    = %d\n", operand[0]);
+    mono_print("TACTIC> offset  = %d\n", operand[1]);
+    mono_print("TACTIC> pagenum = %d\n", operand[2]);
   }
-  if (*(int *)(iVar1 + 0x14) == -2) {
-    if (*(int *)(param_1 + 0x10) != 0) {
-      *(undefined4 *)(param_1 + 0xc) = *(undefined4 *)(param_1 + 0x10);
-    }
-    else {
-      mono_print("ERROR: No idle page defined. (%s)",DAT_00210da4);
-    }
+  if (operand[2] == -2) {
+    if (*(int *)(script + 0x10) != 0)
+      *(int *)(script + 0xc) = *(int *)(script + 0x10);
+    else
+      mono_print("ERROR: No idle page defined. (%s)", g_tactic_owner);
+  } else {
+    *(int *)(script + 0xc) = *(int *)(script + 4) + operand[1];
   }
-  else {
-    *(int *)(param_1 + 0xc) = *(int *)(param_1 + 4) + *(int *)(iVar1 + 0x10);
-  }
-  return;
 }
 
-/** @brief (inferred [inf]) contains the string "TACTIC> Subroutine!\\n"
- *  @note DOS VA 0x7fb86, 163 bytes. */
-void tactics_tactic_subroutine(int param_1)
-
+/** Run a GOSUB instruction: push the return address and jump to the offset (operand +4) from the script base.
+ *  @note DOS VA 0x7fb86 [asm]. */
+void tactics_tactic_subroutine(int script)
 {
-  int iVar1;
-  
-  tactics_tactic_return_address(param_1);
-  iVar1 = *(int *)(param_1 + 0xc);
-  if (DAT_00210d90 != 0) {
+  int *operand;
+
+  tactics_tactic_return_address(script);
+  operand = (int *)(*(char **)(script + 0xc) + 0xc);
+  if (g_tactic_trace) {
     mono_print("TACTIC> Subroutine!\n");
-    mono_print("TACTIC> type    = %d\n",*(undefined4 *)(iVar1 + 0xc));
-    mono_print("TACTIC> offset  = %d\n",*(undefined4 *)(iVar1 + 0x10));
-    mono_print("TACTIC> pagenum = %d\n",*(undefined4 *)(iVar1 + 0x14));
-    mono_print("TACTIC> retval  = %d\n",*(undefined4 *)(iVar1 + 0x18));
+    mono_print("TACTIC> type    = %d\n", operand[0]);
+    mono_print("TACTIC> offset  = %d\n", operand[1]);
+    mono_print("TACTIC> pagenum = %d\n", operand[2]);
+    mono_print("TACTIC> retval  = %d\n", operand[3]);
   }
-  *(int *)(param_1 + 0xc) = *(int *)(param_1 + 4) + *(int *)(iVar1 + 0x10);
-  return;
+  *(int *)(script + 0xc) = *(int *)(script + 4) + operand[1];
 }
 
-/** @brief (inferred [inf]) contains the string "TACTIC> When Fired Upon\\n"
- *  @note DOS VA 0x7fc29, 88 bytes. */
+/** Evaluate a tactics "when fired upon" trigger: the ship's fired-upon flag (bit 0 of the int at +0x28).
+ *  @note DOS VA 0x7fc29 [asm]. */
 bool tactics_tactic_when_fired(void)
-
 {
-  if (DAT_00210d90 != 0) {
+  if (g_tactic_trace)
     mono_print("TACTIC> When Fired Upon\n");
-  }
-  return (*(unsigned *)(DAT_00210d9c + 0x28) & 1) != 0;
+  if ((*(int *)(g_tactic_ship + 0x28) & 1) ? 1 : 0)
+    return 1;
+  return 0;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x7fc81, 40 bytes. */
-uint tactics_7fc81(void)
-
+/** The handler for an unknown or unimplemented tactics WHEN trigger: prints an error and is false.
+ *  @note DOS VA 0x7fc81 [asm]. */
+bool tactics_tactic_when_unknown(void)
 {
-  uint uVar1;
-  
   mono_print("TACTIC> *ERROR* Unknown or unimplemented WHEN command!\n");
-  return uVar1 & 0xffffff00;
+  return false;
 }
 
-/** @brief (inferred [inf]) contains the string "TACTIC> When Story\\n"
- *  @note DOS VA 0x7fca9, 49 bytes. */
-uint tactics_tactic_when_story(void)
-
+/** Evaluate a tactics "when story" trigger: never true (only the trace line).
+ *  @note DOS VA 0x7fca9 [asm]. */
+bool tactics_tactic_when_story(void)
 {
-  uint in_EAX;
-  
-  if (DAT_00210d90 != 0) {
+  if (g_tactic_trace)
     mono_print("TACTIC> When Story\n");
-  }
-  return in_EAX & 0xffffff00;
+  return false;
 }
 
 #ifndef HAVE_BLK_f8
 #define HAVE_BLK_f8 1
 struct BLK_f8 { unsigned long d[62]; };
 #endif
-/** @brief (inferred [inf]) contains the string "TACTIC> When System\\n"
- *  @note DOS VA 0x7fcda, 679 bytes. */
-undefined4 tactics_tactic_when_system(int *param_1)
+/** Operands of a tactics engineering-system trigger. */
+struct TacticSystemCondition {
+  int id;                  /**< the unit */
+  unsigned int type;       /**< 0 the unit's damage (+0x60), 1 its target power (+0x34) */
+  int value;
+  unsigned int relation;   /**< 1 ">", 2 ">=", 3 "=", 4 "<", 5 "<=", 6 "!=" (the unit's field against the value) */
+};
 
+/** Evaluate a tactics engineering-system trigger: a field of one of the self ship's engineering units against a value.
+ *  The trace prints the "type" from an engineering record indexed by the type before the record pointer is set (an
+ *  original bug, kept).  Problems print an error; an unknown relation is false.
+ *  @note DOS VA 0x7fcda [asm]. */
+bool tactics_tactic_when_system(TacticSystemCondition *condition)
 {
-  uint extraout_var;
-  uint uVar1;
-  int iVar2;
-  undefined4 *puVar3;
-  undefined4 *puVar4;
-  undefined4 auStack_234 [59];
-  undefined4 uStack_148;
-  undefined4 local_118 [62];
-  int local_20;
-  int local_1c;
-  int *local_18;
-  bool local_14;
-  
-  if (DAT_00210d90 != 0) {
+  char *units;
+  TacticEngineering *engineering;
+  int *field;
+
+  if (g_tactic_trace) {
     mono_print("TACTIC> When System\n");
-    uStack_148 = 0x7fd11;
-    mono_print("TACTIC> id       = %d\n");
-    *(BLK_f8 *)(local_118) = *(BLK_f8 *)((undefined4 *)(param_1[1] * 0xf8 + local_20));
-    *(BLK_f8 *)(auStack_234) = *(BLK_f8 *)(local_118);
-    mono_print("TACTIC> type     = %s\n");
-    uStack_148 = 0x7fd6e;
-    mono_print("TACTIC> relation = %s\n");
-    uStack_148 = 0x7fd82;
-    mono_print("TACTIC> val      = %d\n");
+    mono_print("TACTIC> id       = %d\n", condition->id);
+    mono_print("TACTIC> type     = %s\n", engineering[condition->type]);
+    mono_print("TACTIC> relation = %s\n", tactic_relation_names[condition->relation]);
+    mono_print("TACTIC> val      = %d\n", condition->value);
   }
-  if (*(int *)(DAT_00210d9c + 0x564) == 0) {
+  if (*(TacticEngineering **)(g_tactic_ship + 0x564) == 0)
     mono_print("TACTIC> *ERROR* System not assigned to self entity.\n");
-  }
-  local_20 = *(int *)(DAT_00210d9c + 0x564);
-  local_1c = *(int *)(local_20 + 0x20);
-  if (*(int *)(local_20 + 0x24) < *param_1) {
+  engineering = *(TacticEngineering **)(g_tactic_ship + 0x564);
+  units = engineering->units;
+  if (condition->id > engineering->unit_count)
     mono_print("TACTIC> *ERROR* System id exceeds number of units.\n");
-  }
-  if (param_1[1] == 0) {
-    local_18 = (int *)(*param_1 * 0x9c + local_1c + 0x60);
-  }
-  else if (param_1[1] == 1) {
-    local_18 = (int *)(*param_1 * 0x9c + local_1c + 0x34);
-  }
-  else {
-    mono_print("TACTIC> *ERROR* Unknown system type.\n");
-  }
-  uVar1 = (uint)((uint)param_1 >> 8);
-  switch(param_1[3]) {
+  switch (condition->type) {
   case 1:
-    local_14 = param_1[2] < *local_18;
+    field = (int *)(units + condition->id * 0x9c + 0x34);
     break;
-  case 2:
-    local_14 = param_1[2] <= *local_18;
-    break;
-  case 3:
-    local_14 = *local_18 == param_1[2];
-    break;
-  case 4:
-    local_14 = *local_18 < param_1[2];
-    break;
-  case 5:
-    local_14 = *local_18 <= param_1[2];
-    break;
-  case 6:
-    local_14 = *local_18 != param_1[2];
+  case 0:
+    field = (int *)(units + condition->id * 0x9c + 0x60);
     break;
   default:
-    mono_print("TACTIC> *ERROR* Unknown operation for system\n");
-    local_14 = false;
-    uVar1 = extraout_var;
+    mono_print("TACTIC> *ERROR* Unknown system type.\n");
+    break;
   }
-  return CONCAT31(uVar1,local_14);
+  switch (condition->relation) {
+  case 3:
+    return *field == condition->value;
+  case 1:
+    return *field > condition->value;
+  case 2:
+    return *field >= condition->value;
+  case 4:
+    return *field < condition->value;
+  case 5:
+    return *field <= condition->value;
+  case 6:
+    return *field != condition->value;
+  default:
+    mono_print("TACTIC> *ERROR* Unknown operation for system\n");
+    break;
+  }
+  return false;
 }

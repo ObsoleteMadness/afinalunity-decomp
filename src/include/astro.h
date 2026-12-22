@@ -37,7 +37,8 @@ struct AstroMoon {
     AstroPoint pos;                /**< +0x0c */
     char **text;                   /**< +0x18 its description lines, made by universe_5c84e, ended by "\x02" */
     char *name;                    /**< +0x1c */
-    byte unknown_20[2];
+    byte moon_flags;               /**< +0x20 0x10 inhabited (universe_set_inhabited) */
+    byte unknown_21;
     signed char size;              /**< +0x22 index into g_planet_sizes */
     byte unknown_23;
     char *class_name;              /**< +0x24 shown as "name ( class )" on the info panel */
@@ -45,15 +46,23 @@ struct AstroMoon {
 
 /** A planet (0x34 bytes; AstroSystem::planets). */
 struct AstroPlanet {
-    short unknown_00;
-    short unknown_02;
+    long index;                    /**< +0x00 its index in the system (planets made before it) */
     short id;                      /**< +0x04 index into the body-state table (g_body_states) */
     byte unknown_06[2];
     long picture;                  /**< +0x08 its picture (astro_draw_planet_image) [inf] */
     AstroPoint pos;                /**< +0x0c */
     char **text;                   /**< +0x18 its description lines (universe_gas_supergiant_planet) */
     char *name;                    /**< +0x1c */
-    byte flags;                    /**< +0x20 1 has a ring, 0x10 inhabited (system-view filter bit 1) */
+    union {
+        byte flags;                /**< +0x20 1 has a ring, 0x10 inhabited (system-view filter bit 1) */
+        struct {
+            unsigned char bit_01 : 1;      /**< 1: cleared when universe_planet_init finishes */
+            unsigned char bit_02 : 1;      /**< 2: set by universe_planet_init's 40% roll (never with a station) */
+            unsigned char bit_04 : 1;
+            unsigned char bit_08 : 1;
+            unsigned char inhabited : 1;   /**< 0x10 */
+        } bits;
+    };
     byte unknown_21;
     short orbit;                   /**< +0x22 orbit slot; the system view spaces planets by it */
     signed char size;              /**< +0x24 index into g_planet_sizes */
@@ -73,7 +82,14 @@ struct AstroStation {
     AstroPoint pos;                /**< +0x0c */
     char **text;                   /**< +0x18 its description lines (universe_current_status_this) */
     char *name;                    /**< +0x1c */
-    byte unknown_20[4];
+    union {
+        long sector;               /**< +0x20 a station in open space: its sector */
+        struct {
+            short sector;          /**< +0x20 */
+            signed char system;    /**< +0x22 */
+            unsigned char planet;  /**< +0x23 the planet it orbits */
+        } in_system;               /**< a station in a system */
+    } at;
 };
 
 /** A body in open space (0x28 bytes; AstroSector::bodies). */
@@ -105,20 +121,32 @@ struct AstroSystem {
     short index;                   /**< +0x00 its index in the sector */
     short unknown_02;
     short id;                      /**< +0x04 index into the body-state table (g_body_states) */
-    byte unknown_06[6];
+    byte unknown_06[2];
+    long seed;                     /**< +0x08 random seed its planets are generated from */
     AstroPoint pos;                /**< +0x0c */
     char **text;                   /**< +0x18 its description lines (universe_system_text) */
     char *name;                    /**< +0x1c (astro_ship_text) */
-    byte flags;                    /**< +0x20 4 has a station (at planet station_planet), 8 starbase (system-view filter bit 2) */
+    union {
+        byte flags;                /**< +0x20 4 has a station (at planet station_planet), 8 starbase (system-view filter bit 2) */
+        struct {
+            unsigned char bit_01 : 1;
+            unsigned char bit_02 : 1;
+            unsigned char has_station : 1; /**< 4 (universe_load) */
+            unsigned char starbase : 1;    /**< 8: its station is a starbase (kind 0x83) */
+            unsigned char bit_10 : 1;      /**< 0x10: big hot stars here get planet classes 12/13 */
+        } bits;                    /**< the original tests these as bit fields (test byte) */
+    };
     byte unknown_21;
     signed char station_planet;    /**< +0x22 the planet the system's station orbits */
     unsigned char station_kind;    /**< +0x23 its station's kind: 0x83 or 0x84 (picture on the system view) */
     short star_class;              /**< +0x24 spectral type * 10 + subclass: /10 is O B A F G K M (0..6), %10 the digit */
     short magnitude;               /**< +0x26 in tenths ("-1.5" on the system view) */
-    byte unknown_28[4];
+    short unknown_28;              /**< +0x28 passed to the orbit placers (universe_orbit_position, universe_moon_orbit) */
+    short unknown_2a;
     long planet_count;             /**< +0x2c */
     char *class_name;              /**< +0x30 */
-    byte unknown_34[8];
+    char *string_34;               /**< +0x34 an astro.db string (0 if none), use unknown */
+    char *string_38;               /**< +0x38 an astro.db string (0 if none), use unknown */
     AstroPlanet *planets;          /**< +0x3c */
     AstroStation *station;         /**< +0x40 */
 };

@@ -262,7 +262,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
     if (g_vmstate->flag0)
         return -1;
     if ((*conv_ref)->situation_count <= situation) {
-        converse_fatal("Situation not found", 0x77);
+        { static char dbg[96]; sprintf(dbg, "Situation not found A: sit=%d count=%d spk=%d", situation, (int)(*conv_ref)->situation_count, speaker); converse_fatal(dbg, 0x77); }
     }
     {
     dword mask;
@@ -867,7 +867,7 @@ void converse_apply_change_act(int world, int conversation, int situation, int r
 
     conv = converse_run(world, conversation, situation, 0, 0, &ran);
     if (conv->situation_count <= situation) {
-        converse_fatal("Situation not found", 0x3c3);
+        { static char dbg[96]; sprintf(dbg, "Situation not found B: w=%d c=%d sit=%d count=%d", world, conversation, situation, (int)conv->situation_count); converse_fatal(dbg, 0x3c3); }
     }
     if (conv->situations[situation].response_count <= response || response < 0) {
         trace("Bad ACTIONID (World %d, @%d,%d,%d\n", world, conversation, situation, response);

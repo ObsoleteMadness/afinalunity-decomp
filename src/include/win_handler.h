@@ -3,7 +3,7 @@
 
 #include "types.h"
 
-/** A newwins window event handler (0x14 bytes), added to a window by newwins_1c63a: the event, an argument passed to the
+/** A newwins window event handler (0x14 bytes), added to a window by newwins_add_item: the event, an argument passed to the
  *  callback, and the callback. */
 struct WinHandler {
     unsigned char event;           /**< +0x00 3 click, 8 button, 10 idle tick */

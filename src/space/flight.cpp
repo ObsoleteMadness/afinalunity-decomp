@@ -329,7 +329,7 @@ void flight_combined_reactor_output(int ship)
     if (reactorPct < 25) {
       failed = 1;
     }
-    drivePct = gl_6fdcb(shipData);
+    drivePct = ship_engines_percent(shipData);
     if (drivePct < 25) {
       failed = 1;
     }
@@ -339,7 +339,7 @@ void flight_combined_reactor_output(int ship)
     if (reactorPct < 25) {
       failed = 1;
     }
-    drivePct = gl_6facf(shipData);
+    drivePct = ship_units15_16_percent(shipData);
     if (drivePct < 25) {
       failed = 1;
     }

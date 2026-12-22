@@ -1002,18 +1002,17 @@ void awayteam_3228c(int *param_1)
 void awayteam_36e54(int param_1,int param_2,int param_3,int param_4)
 
 {
-  uint local_124;
-  undefined2 local_122;
-  undefined1 auStack_120 [256];
-  undefined2 *local_20;
+  struct {
+    ushort width, height;
+    byte pixels[5 * 50];
+  } bitmap;
   undefined1 *local_1c;
   int local_18;
   int local_14;
   
-  local_20 = (undefined2 *)(&local_124);
-  local_124 = 5;
-  local_122 = 0x32;
-  local_1c = auStack_120;
+  bitmap.width = 5;
+  bitmap.height = 50;
+  local_1c = bitmap.pixels;
   for (local_14 = 0; local_14 < 0x32; local_14 = local_14 + 2) {
     local_18 = 100 - (local_14 * 100) / 0x32;
     if (param_3 < local_18) {
@@ -1029,7 +1028,7 @@ void awayteam_36e54(int param_1,int param_2,int param_3,int param_4)
       local_1c = local_1c + 10;
     }
   }
-  awayteam_32b99(param_1,param_2,&local_124);
+  awayteam_32b99(param_1,param_2,&bitmap);
   awayteam_update_span_bounds(param_1,param_2,param_1 + 4,param_2 + 0x31);
   return;
 }
@@ -1410,7 +1409,7 @@ undefined4 awayteam_37a0a(undefined4 param_1,int param_2)
   
   local_14 = DAT_0020fdb4 + *(int *)(param_2 + 0xc);
   if ((DAT_0020fdb8 <= local_14) || ((int *)(local_14 * 0xc + DAT_0020fdbc) == DAT_0020fdac)) {
-    awaycurs_3d691((*(undefined4 *)((char *)&DAT_0020fda4 + 1)) >> 0x18,0);
+    awaycurs_select_cursor((*(undefined4 *)((char *)&DAT_0020fda4 + 1)) >> 0x18,0);
     return 0xffffffff;
   }
   local_1c = (Object *)object_find(*(undefined4 *)(local_14 * 0xc + DAT_0020fdbc));
@@ -1423,14 +1422,14 @@ undefined4 awayteam_37a0a(undefined4 param_1,int param_2)
         return 0xffffffff;
       }
       self = (Object *)object_find(*DAT_0020fdac);
-      awaycurs_3d691((*(undefined4 *)((char *)&DAT_0020fda4 + 1)) >> 0x18,1);
+      awaycurs_select_cursor((*(undefined4 *)((char *)&DAT_0020fda4 + 1)) >> 0x18,1);
       awayteam_bad_verb_prep(self,local_1c);
       DAT_0020fd38 = (undefined4)(&DAT_0020fd3c);
       *(byte *)(DAT_0020fd2c + 0x14) |= 4;
       return 0xffffffff;
     }
   }
-  awaycurs_3d691((*(undefined4 *)((char *)&DAT_0020fda4 + 1)) >> 0x18,1);
+  awaycurs_select_cursor((*(undefined4 *)((char *)&DAT_0020fda4 + 1)) >> 0x18,1);
   runtime_b0b03(&DAT_0020fd3c,"%s %s",(&PTR_s_Look_at_001597d4)[(*(undefined4 *)((char *)&DAT_0020fda4 + 1)) >> 0x18],local_1c->name);
   DAT_0020fd38 = (undefined4)(&DAT_0020fd3c);
   *(byte *)(DAT_0020fd2c + 0x14) |= 4;
@@ -1459,10 +1458,10 @@ undefined4 awayteam_37b64(undefined4 param_1,undefined4 param_2,Object *param_3)
       if (DAT_0020fda8 == '\x01') {
         uVar2 = *(undefined4 *)&param_3->anim;
         uVar2 = awaycurs_3fa61(0,uVar2,param_3->x,0,0);
-        awaycurs_3d691((*(undefined4 *)((char *)&DAT_0020fda4 + 1)) >> 0x18,uVar2);
+        awaycurs_select_cursor((*(undefined4 *)((char *)&DAT_0020fda4 + 1)) >> 0x18,uVar2);
       }
       else {
-        awaycurs_3d691((*(undefined4 *)((char *)&DAT_0020fda4 + 1)) >> 0x18,0);
+        awaycurs_select_cursor((*(undefined4 *)((char *)&DAT_0020fda4 + 1)) >> 0x18,0);
       }
     }
     else {
@@ -1506,10 +1505,10 @@ undefined4 awayteam_37b64(undefined4 param_1,undefined4 param_2,Object *param_3)
         }
       }
       if (bVar1) {
-        awaycurs_3d691((*(int *)((int)&self->field16_0x2c + 2) >> 0x18) + 8,0);
+        awaycurs_select_cursor((*(int *)((int)&self->field16_0x2c + 2) >> 0x18) + 8,0);
       }
       else {
-        awaycurs_3d691((*(undefined4 *)((char *)&DAT_0020fda4 + 1)) >> 0x18,1);
+        awaycurs_select_cursor((*(undefined4 *)((char *)&DAT_0020fda4 + 1)) >> 0x18,1);
       }
     }
   }
@@ -1552,7 +1551,7 @@ undefined4 awayteam_37dc9(undefined4 param_1,undefined4 param_2,int param_3)
             local_2c = (int *)0x0;
           }
           sprite_2619f(local_2c);
-          awaycurs_3d89d(local_2c,local_1c->id);
+          awaycurs_install_cursor(local_2c,local_1c->id);
           DAT_0020fda0 = '\x01';
           if (local_2c != (int *)0x0) {
             self = (Menu *)sprite_destroy(local_2c,0);
@@ -1629,7 +1628,7 @@ undefined4 awayteam_handle_action_event(undefined4, char *event, Object *event_d
         DAT_0020fd84 = 0;
       }
       else {
-        awaycurs_3d89d(0,0xffffffff);
+        awaycurs_install_cursor(0,0xffffffff);
       }
       if (*(int *)(DAT_0020fd10 + 0x1e) >> 16 < frame.click->x &&
           *(int *)(DAT_0020fd24 + 0x22) >> 16 > frame.click->x &&
@@ -1919,7 +1918,7 @@ uint awayteam_38b54(undefined4 param_1,undefined4 param_2,undefined4 param_3)
   
   if (DAT_0020fdac != 0) {
     newwins_20d30(*(undefined4 *)(DAT_0020fdac + 8));
-    awaycurs_3d89d(0,0xffffffff);
+    awaycurs_install_cursor(0,0xffffffff);
     DAT_0020fdac = 0;
   }
   local_18 = adminmnu_title(1);
@@ -2025,12 +2024,12 @@ undefined4 awayteam_38e38(undefined4 param_1,int param_2,int param_3)
   awayteam_38d5e(0,0,0);
   if ((DAT_0020fda8 != '\x03') && (DAT_0020fdac != 0)) {
     newwins_20d30(*(undefined4 *)(DAT_0020fdac + 8));
-    awaycurs_3d89d(0,0xffffffff);
+    awaycurs_install_cursor(0,0xffffffff);
     DAT_0020fdac = 0;
   }
   do {
-  } while (0 < awaycurs_3d791(0));
-  awaycurs_3d691((*(undefined4 *)((char *)&DAT_0020fda4 + 1)) >> 0x18,0);
+  } while (0 < awaycurs_cursor_stack(0));
+  awaycurs_select_cursor((*(undefined4 *)((char *)&DAT_0020fda4 + 1)) >> 0x18,0);
   return 0xfffffffe;
 }
 
@@ -2040,10 +2039,10 @@ undefined4 awayteam_38f7b(undefined4 param_1,int param_2)
 
 {
   if (*(int *)(param_2 + 0xc) == 0) {
-    awaycurs_3d791(1);
+    awaycurs_cursor_stack(1);
   }
   else {
-    awaycurs_3d791(0);
+    awaycurs_cursor_stack(0);
   }
   return 0xffffffff;
 }
@@ -2125,7 +2124,7 @@ uint awayteam_38fbd(undefined4 param_1,char *param_2,uint *param_3)
     (*(undefined1 *)((char *)&DAT_0020fda4 + 4)) = 3;
     if (DAT_0020fdac != 0) {
       newwins_20d30(*(undefined4 *)(DAT_0020fdac + 8));
-      awaycurs_3d89d(0,0xffffffff);
+      awaycurs_install_cursor(0,0xffffffff);
       DAT_0020fdac = 0;
     }
   }
@@ -2135,12 +2134,12 @@ uint awayteam_38fbd(undefined4 param_1,char *param_2,uint *param_3)
   awayteam_38d5e(0,0,0);
   if ((DAT_0020fda8 != '\x03') && (DAT_0020fdac != 0)) {
     newwins_20d30(*(undefined4 *)(DAT_0020fdac + 8));
-    awaycurs_3d89d(0,0xffffffff);
+    awaycurs_install_cursor(0,0xffffffff);
     DAT_0020fdac = 0;
   }
   do {
-  } while (awaycurs_3d791(0) != 0);
-  awaycurs_3d691((int)(*(undefined4 *)((char *)&DAT_0020fda4 + 1)) >> 0x18,0);
+  } while (awaycurs_cursor_stack(0) != 0);
+  awaycurs_select_cursor((int)(*(undefined4 *)((char *)&DAT_0020fda4 + 1)) >> 0x18,0);
   local_50 = 0;
   local_4c = 0;
   awayteam_37b64(param_1,(undefined4)(param_2),(Object *)(local_5c));
@@ -2174,7 +2173,7 @@ undefined4 awayteam_3928c(undefined4 param_1,byte *param_2,int param_3)
           local_20 = *(undefined4 *)(DAT_0020fdbc + (DAT_0020fdb4 + *(int *)(param_2 + 0xc)) * 0xc + 8) ;
           if ((sttng_142c8(local_20) & 1) == 0) {
             newwins_20d30(local_20);
-            awaycurs_3d89d(0,0xffffffff);
+            awaycurs_install_cursor(0,0xffffffff);
             DAT_0020fdac = (undefined4)((undefined4 *)0x0);
           }
           else if (((DAT_0020fdac == 0) && (!(DAT_0020fda8))) && (*(int *)((DAT_0020fdb4 + *(int *)(param_2 + 0xc)) * 0xc + DAT_0020fdbc) == 0x7001 )) {
@@ -2192,7 +2191,7 @@ undefined4 awayteam_3928c(undefined4 param_1,byte *param_2,int param_3)
             sprite_24090(local_20);
             newwins_run_window_events(&DAT_0018aa44,7);
             DAT_0020fdac = (int *)((undefined4)((undefined4 *) (DAT_0020fdbc + (DAT_0020fdb4 + *(int *)(param_2 + 0xc)) * 0xc)));
-            awaycurs_3d89d(DAT_0020fdac[2],*DAT_0020fdac);
+            awaycurs_install_cursor(DAT_0020fdac[2],*DAT_0020fdac);
             DAT_0020fda8 = '\x03';
             awayteam_38d5e(0,0,0);
             g_vmstate->teamLead = (Object *)object_find(*DAT_0020fdac);
@@ -2257,7 +2256,7 @@ undefined4 awayteam_3965f(int param_1,int param_2)
   }
   if (DAT_0020fdb4 == 0) {
     if ((*(unsigned *)(DAT_0020fd7c + 0x15) & 0x10) == 0) {
-      awaycurs_3d791(0);
+      awaycurs_cursor_stack(0);
     }
     *(ushort *)(DAT_0020fd7c + 0x14) |= 0x1004;
   }
@@ -2271,7 +2270,7 @@ undefined4 awayteam_3965f(int param_1,int param_2)
   }
   else {
     if ((*(unsigned *)(DAT_0020fd80 + 0x15) & 0x10) == 0) {
-      awaycurs_3d791(0);
+      awaycurs_cursor_stack(0);
     }
     *(ushort *)(DAT_0020fd80 + 0x14) |= 0x1004;
   }
@@ -2340,19 +2339,19 @@ void awayteam_3986f(int param_1)
     local_54[0] = 6;
     local_48 = 0;
     local_44 = (code *)(awayteam_38f7b);
-    newwins_1c63a(local_28,local_54);
+    newwins_add_item(local_28,local_54);
     local_54[0] = 7;
     local_48 = 1;
     local_44 = (code *)(awayteam_38f7b);
-    newwins_1c63a(DAT_0020fd74,local_54);
+    newwins_add_item(DAT_0020fd74,local_54);
     local_54[0] = 3;
     local_48 = 0;
     local_44 = (code *)(awayteam_38a00);
-    newwins_1c63a(DAT_0020fd74,local_54);
+    newwins_add_item(DAT_0020fd74,local_54);
     local_54[0] = 1;
     local_48 = 0;
     local_44 = (code *)(awayteam_38a00);
-    newwins_1c63a(DAT_0020fd74,local_54);
+    newwins_add_item(DAT_0020fd74,local_54);
     local_34 = util_alloc_zeroed(0x38,"..\\objects\\awayteam.cpp",0x6d5);
     local_30 = local_34;
     if (local_34 != (void *)0x0) {
@@ -2366,7 +2365,7 @@ void awayteam_3986f(int param_1)
     local_54[0] = 8;
     local_48 = 0;
     local_44 = (code *)(awayteam_3898c);
-    newwins_1c63a(DAT_0020fd70,local_54);
+    newwins_add_item(DAT_0020fd70,local_54);
   }
   *(int *)(&local_20->field0_0x0 + DAT_0020fdb8 * 0xc) = param_1;
   *(undefined4 *)(&local_20->field_0x4 + DAT_0020fdb8 * 0xc) = 0;
@@ -2397,7 +2396,7 @@ void awayteam_39bb1(int param_1)
 {
   if (DAT_001597cc == param_1) {
     DAT_001597cc = -1;
-    awaycurs_3d691((*(undefined4 *)((char *)&DAT_0020fda4 + 1)) >> 0x18,0);
+    awaycurs_select_cursor((*(undefined4 *)((char *)&DAT_0020fda4 + 1)) >> 0x18,0);
   }
   return;
 }
@@ -2421,7 +2420,7 @@ void awayteam_39be9(int param_1)
 LAB_00039dc2:
       if ((DAT_0020fdb8 < DAT_0020fdb4 + 6)) {
         DAT_0020fdb4 = DAT_0020fdb8 + -6;
-        if ((DAT_0020fdb4 < 0)) {
+        if (((int)DAT_0020fdb4 < 0)) {
           DAT_0020fdb4 = 0;
               }
       }
@@ -2548,7 +2547,7 @@ void awayteam_create_hud_windows(undefined4 root_window)
                      undefined4 right, undefined4 bottom, int flags);
   int *newwins_1c959(int *button, undefined4 parent, undefined4 left, undefined4 top,
                      undefined4 right, undefined4 bottom, int up, int down, int off, undefined4 callback);
-  undefined4 newwins_1c63a(int window, byte *handler);
+  undefined4 newwins_add_item(int window, byte *handler);
   int resmgr_entry_ptr(int resource, undefined4 entry);
 
   AwayPanelBuild layout;  // Preserves the DOS constructor temporaries and window results.
@@ -2556,27 +2555,27 @@ void awayteam_create_hud_windows(undefined4 root_window)
   layout.handler.event = 2;
   layout.handler.arg = 0x0;
   layout.handler.callback = (void *)awayteam_37b64;
-  newwins_1c63a(root_window, (byte *)&layout.handler);
+  newwins_add_item(root_window, (byte *)&layout.handler);
   layout.handler.event = 4;
   layout.handler.arg = 0x0;
   layout.handler.callback = (void *)awayteam_handle_action_event;
-  newwins_1c63a(root_window, (byte *)&layout.handler);
+  newwins_add_item(root_window, (byte *)&layout.handler);
   layout.handler.event = 3;
   layout.handler.arg = 0x0;
   layout.handler.callback = (void *)awayteam_handle_action_event;
-  newwins_1c63a(root_window, (byte *)&layout.handler);
+  newwins_add_item(root_window, (byte *)&layout.handler);
   layout.handler.event = 0xb;
   layout.handler.arg = 0xff;
   layout.handler.callback = (void *)awayteam_38fbd;
-  newwins_1c63a(root_window, (byte *)&layout.handler);
+  newwins_add_item(root_window, (byte *)&layout.handler);
   layout.handler.event = 5;
   layout.handler.arg = 0x0;
   layout.handler.callback = (void *)awayteam_38fbd;
-  newwins_1c63a(root_window, (byte *)&layout.handler);
+  newwins_add_item(root_window, (byte *)&layout.handler);
   layout.handler.event = 1;
   layout.handler.arg = 0x0;
   layout.handler.callback = (void *)awayteam_37dc9;
-  newwins_1c63a(root_window, (byte *)&layout.handler);
+  newwins_add_item(root_window, (byte *)&layout.handler);
   layout.background_storage = (int *)util_alloc_zeroed(0x38, (undefined4)"..\\objects\\awayteam.cpp", 0x734);
   layout.background_candidate = layout.background_storage;
   if (layout.background_candidate != 0) {
@@ -2609,7 +2608,7 @@ void awayteam_create_hud_windows(undefined4 root_window)
   layout.handler.event = 3;
   layout.handler.arg = 0x0;
   layout.handler.callback = (void *)awayteam_388ec;
-  newwins_1c63a(DAT_0020fd78, (byte *)&layout.handler);
+  newwins_add_item(DAT_0020fd78, (byte *)&layout.handler);
   layout.first_cursor_button_storage = (int *)util_alloc_zeroed(0x38, (undefined4)"..\\objects\\awayteam.cpp", 0x745);
   layout.first_cursor_button_candidate = layout.first_cursor_button_storage;
   if (layout.first_cursor_button_candidate != 0) {
@@ -2624,11 +2623,11 @@ void awayteam_create_hud_windows(undefined4 root_window)
   layout.handler.event = 3;
   layout.handler.arg = 0x0;
   layout.handler.callback = (void *)awayteam_38e38;
-  newwins_1c63a(DAT_0020fce0, (byte *)&layout.handler);
+  newwins_add_item(DAT_0020fce0, (byte *)&layout.handler);
   layout.handler.event = 8;
   layout.handler.arg = 0x0;
   layout.handler.callback = (void *)awayteam_38d5e;
-  newwins_1c63a(DAT_0020fce0, (byte *)&layout.handler);
+  newwins_add_item(DAT_0020fce0, (byte *)&layout.handler);
   layout.third_cursor_button_storage = (int *)util_alloc_zeroed(0x38, (undefined4)"..\\objects\\awayteam.cpp", 0x74c);
   layout.third_cursor_button_candidate = layout.third_cursor_button_storage;
   if (layout.third_cursor_button_candidate != 0) {
@@ -2643,11 +2642,11 @@ void awayteam_create_hud_windows(undefined4 root_window)
   layout.handler.event = 3;
   layout.handler.arg = 0x2;
   layout.handler.callback = (void *)awayteam_38e38;
-  newwins_1c63a(DAT_0020fcf8, (byte *)&layout.handler);
+  newwins_add_item(DAT_0020fcf8, (byte *)&layout.handler);
   layout.handler.event = 8;
   layout.handler.arg = 0x2;
   layout.handler.callback = (void *)awayteam_38d5e;
-  newwins_1c63a(DAT_0020fcf8, (byte *)&layout.handler);
+  newwins_add_item(DAT_0020fcf8, (byte *)&layout.handler);
   layout.fourth_cursor_button_storage = (int *)util_alloc_zeroed(0x38, (undefined4)"..\\objects\\awayteam.cpp", 0x753);
   layout.fourth_cursor_button_candidate = layout.fourth_cursor_button_storage;
   if (layout.fourth_cursor_button_candidate != 0) {
@@ -2662,11 +2661,11 @@ void awayteam_create_hud_windows(undefined4 root_window)
   layout.handler.event = 3;
   layout.handler.arg = 0x3;
   layout.handler.callback = (void *)awayteam_38e38;
-  newwins_1c63a(DAT_0020fd04, (byte *)&layout.handler);
+  newwins_add_item(DAT_0020fd04, (byte *)&layout.handler);
   layout.handler.event = 8;
   layout.handler.arg = 0x3;
   layout.handler.callback = (void *)awayteam_38d5e;
-  newwins_1c63a(DAT_0020fd04, (byte *)&layout.handler);
+  newwins_add_item(DAT_0020fd04, (byte *)&layout.handler);
   layout.second_cursor_button_storage = (int *)util_alloc_zeroed(0x38, (undefined4)"..\\objects\\awayteam.cpp", 0x75a);
   layout.second_cursor_button_candidate = layout.second_cursor_button_storage;
   if (layout.second_cursor_button_candidate != 0) {
@@ -2681,11 +2680,11 @@ void awayteam_create_hud_windows(undefined4 root_window)
   layout.handler.event = 3;
   layout.handler.arg = 0x1;
   layout.handler.callback = (void *)awayteam_38e38;
-  newwins_1c63a(DAT_0020fcec, (byte *)&layout.handler);
+  newwins_add_item(DAT_0020fcec, (byte *)&layout.handler);
   layout.handler.event = 8;
   layout.handler.arg = 0x1;
   layout.handler.callback = (void *)awayteam_38d5e;
-  newwins_1c63a(DAT_0020fcec, (byte *)&layout.handler);
+  newwins_add_item(DAT_0020fcec, (byte *)&layout.handler);
   layout.object_panel_storage = (int *)util_alloc_zeroed(0x38, (undefined4)"..\\objects\\awayteam.cpp", 0x762);
   layout.object_panel_candidate = layout.object_panel_storage;
   if (layout.object_panel_candidate != 0) {
@@ -2698,7 +2697,7 @@ void awayteam_create_hud_windows(undefined4 root_window)
   layout.handler.event = 3;
   layout.handler.arg = 0x0;
   layout.handler.callback = (void *)awayteam_38bf8;
-  newwins_1c63a((int)layout.current_window, (byte *)&layout.handler);
+  newwins_add_item((int)layout.current_window, (byte *)&layout.handler);
   layout.index = 0;
   layout.first_crew_storage = (int *)util_alloc_zeroed(0x38, (undefined4)"..\\objects\\awayteam.cpp", 0x767);
   layout.first_crew_candidate = layout.first_crew_storage;
@@ -2758,23 +2757,23 @@ void awayteam_create_hud_windows(undefined4 root_window)
     layout.handler.event = 3;
     layout.handler.arg = layout.index;
     layout.handler.callback = (void *)awayteam_3928c;
-    newwins_1c63a((&DAT_0020fd10)[layout.index], (byte *)&layout.handler);
+    newwins_add_item((&DAT_0020fd10)[layout.index], (byte *)&layout.handler);
     layout.handler.event = 4;
     layout.handler.arg = layout.index;
     layout.handler.callback = (void *)awayteam_3928c;
-    newwins_1c63a((&DAT_0020fd10)[layout.index], (byte *)&layout.handler);
+    newwins_add_item((&DAT_0020fd10)[layout.index], (byte *)&layout.handler);
     layout.handler.event = 8;
     layout.handler.arg = layout.index;
     layout.handler.callback = (void *)awayteam_3965f;
-    newwins_1c63a((&DAT_0020fd10)[layout.index], (byte *)&layout.handler);
+    newwins_add_item((&DAT_0020fd10)[layout.index], (byte *)&layout.handler);
     layout.handler.event = 6;
     layout.handler.arg = layout.index;
     layout.handler.callback = (void *)awayteam_37a0a;
-    newwins_1c63a((&DAT_0020fd10)[layout.index], (byte *)&layout.handler);
+    newwins_add_item((&DAT_0020fd10)[layout.index], (byte *)&layout.handler);
     layout.handler.event = 7;
     layout.handler.arg = 0x0;
     layout.handler.callback = 0;
-    newwins_1c63a((&DAT_0020fd10)[layout.index], (byte *)&layout.handler);
+    newwins_add_item((&DAT_0020fd10)[layout.index], (byte *)&layout.handler);
   }
   layout.lower_left_hotspot_storage = (int *)util_alloc_zeroed(0x38, (undefined4)"..\\objects\\awayteam.cpp", 0x776);
   layout.lower_left_hotspot_candidate = layout.lower_left_hotspot_storage;
@@ -2788,11 +2787,11 @@ void awayteam_create_hud_windows(undefined4 root_window)
   layout.handler.event = 6;
   layout.handler.arg = 0x0;
   layout.handler.callback = (void *)awayteam_38f7b;
-  newwins_1c63a((int)layout.current_window, (byte *)&layout.handler);
+  newwins_add_item((int)layout.current_window, (byte *)&layout.handler);
   layout.handler.event = 7;
   layout.handler.arg = 0x1;
   layout.handler.callback = (void *)awayteam_38f7b;
-  newwins_1c63a((int)layout.current_window, (byte *)&layout.handler);
+  newwins_add_item((int)layout.current_window, (byte *)&layout.handler);
   layout.left_control_storage = (int *)util_alloc_zeroed(0x4c, (undefined4)"..\\objects\\awayteam.cpp", 0x77d);
   layout.left_control_candidate = layout.left_control_storage;
   if (layout.left_control_candidate != 0) {
@@ -2826,19 +2825,19 @@ void awayteam_create_hud_windows(undefined4 root_window)
       layout.handler.event = 6;
       layout.handler.arg = 0x0;
       layout.handler.callback = (void *)awayteam_38f7b;
-      newwins_1c63a((int)DAT_0020fd74, (byte *)&layout.handler);
+      newwins_add_item((int)DAT_0020fd74, (byte *)&layout.handler);
       layout.handler.event = 7;
       layout.handler.arg = 0x1;
       layout.handler.callback = (void *)awayteam_38f7b;
-      newwins_1c63a((int)DAT_0020fd74, (byte *)&layout.handler);
+      newwins_add_item((int)DAT_0020fd74, (byte *)&layout.handler);
       layout.handler.event = 3;
       layout.handler.arg = 0x0;
       layout.handler.callback = (void *)awayteam_38a00;
-      newwins_1c63a((int)DAT_0020fd74, (byte *)&layout.handler);
+      newwins_add_item((int)DAT_0020fd74, (byte *)&layout.handler);
       layout.handler.event = 1;
       layout.handler.arg = 0x0;
       layout.handler.callback = (void *)awayteam_38a00;
-      newwins_1c63a((int)DAT_0020fd74, (byte *)&layout.handler);
+      newwins_add_item((int)DAT_0020fd74, (byte *)&layout.handler);
       layout.inventory_scroll_storage = (int *)util_alloc_zeroed(0x38, (undefined4)"..\\objects\\awayteam.cpp", 0x794);
       layout.inventory_scroll_candidate = layout.inventory_scroll_storage;
       if (layout.inventory_scroll_candidate != 0) {
@@ -2852,7 +2851,7 @@ void awayteam_create_hud_windows(undefined4 root_window)
       layout.handler.event = 8;
       layout.handler.arg = 0x0;
       layout.handler.callback = (void *)awayteam_3898c;
-      newwins_1c63a(DAT_0020fd70, (byte *)&layout.handler);
+      newwins_add_item(DAT_0020fd70, (byte *)&layout.handler);
       break;
     }
   }
@@ -2871,7 +2870,7 @@ void awayteam_create_hud_windows(undefined4 root_window)
   layout.handler.event = 8;
   layout.handler.arg = (long)(void *)&DAT_0020fd38;
   layout.handler.callback = (void *)awayteam_38eea;
-  newwins_1c63a(DAT_0020fd2c, (byte *)&layout.handler);
+  newwins_add_item(DAT_0020fd2c, (byte *)&layout.handler);
 
 }
 #undef DAT_0020fd30
@@ -2965,7 +2964,7 @@ void away_ui_build(void)
     awayteam_3cad9();
   }
   do {
-  } while (0 < awaycurs_3d791(0));
+  } while (0 < awaycurs_cursor_stack(0));
   return;
 }
 
@@ -3187,12 +3186,8 @@ uint away_mission_loop(int param_1)
   int local_8c;
   int local_88;
   int local_84;
-  undefined2 local_80;
-  undefined2 local_7e;
   char *local_7c;
-  undefined1 local_78 [12];
-  undefined4 local_6c;
-  code *local_68;
+  WinHandler idle_handler = {0};
   int *local_64;
   undefined4 local_60 [4];
   int *local_50;
@@ -3264,10 +3259,9 @@ uint away_mission_loop(int param_1)
     awayteam_3bb87();
   }
   awayteam_current_person_set(0);
-  local_78[0] = 10;
-  local_6c = 0;
-  local_68 = (code *)(awayteam_3bc6a);
-  newwins_1c63a(DAT_0020fd34,local_78);
+  idle_handler.event = 10;
+  idle_handler.callback = (void *)awayteam_3bc6a;
+  newwins_add_item(DAT_0020fd34,&idle_handler);
   local_2c = util_alloc_zeroed(0x38,"..\\objects\\awayteam.cpp",0xa14);
   local_28 = local_2c;
   if (local_2c != (void *)0x0) {
@@ -3277,12 +3271,10 @@ uint away_mission_loop(int param_1)
     local_64 = (int *)0x0;
   }
   DAT_0020fd28 = (undefined4)(local_64);
-  local_78[0] = 10;
-  local_6c = 0;
-  local_68 = (code *)(awayteam_3b06d);
-  newwins_1c63a(local_64,local_78);
-  awaycurs_3db6a(0);
-  awaycurs_3d691((int)DAT_0020fda8,0);
+  idle_handler.callback = (void *)awayteam_3b06d;
+  newwins_add_item(local_64,&idle_handler);
+  awaycurs_idle_cursor_timer(0);
+  awaycurs_select_cursor((int)DAT_0020fda8,0);
   newwins_run_window_events(&DAT_0018aa44,0);
   away_ui_build();
   do {
@@ -3290,10 +3282,9 @@ uint away_mission_loop(int param_1)
     for (local_50 = (int *)(DAT_002115c8); local_50 != (int *)0x0; local_50 = (int *)local_50[2]) {
       local_7c = (char *)*local_50;
       if (*local_7c == '\x04') {
-        local_80 = *(undefined2 *)(local_7c + 0x10);
-        local_7e = *(undefined2 *)(local_7c + 0x14);
+        undefined4 destination = *(undefined2 *)(local_7c + 0x10) | (undefined4)*(undefined2 *)(local_7c + 0x14) << 16;
         pOVar3 = (Object *)object_find(*(undefined4 *)(local_7c + 0xc));
-        if (awayteam_3c405(pOVar3,&local_80,object_walk_done) == 0) {
+        if (awayteam_3c405(pOVar3,&destination,object_walk_done) == 0) {
           object_queue_op(pOVar3,0);
         }
       }
@@ -3319,8 +3310,8 @@ uint away_mission_loop(int param_1)
     DAT_0020fd28 = (undefined4)((int *)0x0);
   }
   do {
-  } while (0 < awaycurs_3d791(0));
-  awaycurs_3d89d(0,0xffffffff);
+  } while (0 < awaycurs_cursor_stack(0));
+  awaycurs_install_cursor(0,0xffffffff);
   DAT_0020fdac = 0;
   DAT_0020fd3c = 0;
   DAT_0020fd38 = 0;
@@ -3359,49 +3350,40 @@ uint away_mission_loop(int param_1)
   return local_38;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x3c31c, 233 bytes. */
-undefined4 awayteam_3c31c(int param_1,int param_2,int param_3,int param_4)
+/** One entry of the facing table: headings below `limit` degrees use `facing`. */
+struct FacingStep {
+  int limit;
+  int facing;
+};
+extern FacingStep g_facing_steps[8];   /**< DOS 0x15978c: eight 45-degree sectors */
 
+/** The facing (one of eight) for a step from (x0, y0) to (x1, y1): the heading in degrees, 0 = up and 90 = right
+ *  (atan of dy / dx, +90 or +270 by the sign of dx; straight up or down when dx is 0), looked up in
+ *  g_facing_steps.
+ *  @return the facing, or 0.
+ *  @note DOS VA 0x3c31c [asm]. */
+int awayteam_facing_for_step(int x0, int y0, int x1, int y1)
 {
-  float10 fVar1;
-  int local_34;
-  double local_30;
-  int local_2c;
-  int local_28;
-  int local_24;
-  int local_20;
-  int local_1c;
-  int local_18;
-  uint local_14;
-  
-  if (ABS((float)(param_3 - param_1)) == 0.0) {
-    if ((float)(param_4 - param_2) > 0.0) {
-      local_34 = 0xb4;
-    }
-    else {
-      local_34 = 0;
-    }
-    local_18 = local_34;
+  float dx;
+  float dy;
+  int angle;
+  unsigned i;
+
+  dx = x1 - x0;
+  dy = y1 - y0;
+  if (dx != 0) {
+    angle = atan(dy / dx) * 180.0 / 3.141592653589793;
+    if (dx >= 0)
+      angle += 0x5a;
+    else
+      angle += 0x10e;
   }
-  else {
-    fVar1 = (int)(runtime_b700e());
-    if ((float)(param_3 - param_1) < 0.0) {
-      local_18 = (int)ROUND(fVar1) + 0x10e;
-    }
-    else {
-      local_18 = (int)ROUND(fVar1) + 0x5a;
-    }
-  }
-  local_14 = 0;
-  while( true ) {
-    if (7 < local_14) {
-      return 0;
-    }
-    if (local_18 < *(int *)(&DAT_0015978c + local_14 * 8)) break;
-    local_14 = local_14 + 1;
-  }
-  return *(undefined4 *)(&DAT_00159790 + local_14 * 8);
+  else
+    angle = dy > 0.0 ? 0xb4 : 0;
+  for (i = 0; i < 8; i++)
+    if (angle < g_facing_steps[i].limit)
+      return g_facing_steps[i].facing;
+  return 0;
 }
 
 undefined4 awayteam_3c405(Object *self,int *param_2,int param_3)

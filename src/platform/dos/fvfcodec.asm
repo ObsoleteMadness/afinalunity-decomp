@@ -210,12 +210,12 @@ EXTRN DAT_001897b4:DWORD
 DGROUP          GROUP   _DATA
 _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 ASSUME  CS:_TEXT, DS:DGROUP, SS:DGROUP
-                PUBLIC  fvf_set_dac
-                PUBLIC  fvf_build_inverse_palette
-                PUBLIC  fvf_palette_keys
-                PUBLIC  fvf_present
+                PUBLIC  fvd_update_palette
+                PUBLIC  fvd_make_color_lookup_table
+                PUBLIC  fvd_color_init
+                PUBLIC  fvd_display_frame
                 PUBLIC  fvf_plan_banks
-                PUBLIC  fvf_clear_block_status
+                PUBLIC  fvd_clear_display_flag
                 PUBLIC  fvf_blit_blocks
                 PUBLIC  fvf_blit_clut8
                 PUBLIC  fvf_blit_rgb15
@@ -239,7 +239,7 @@ _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 PUBLIC  fvf_blit_grey15_half
                 PUBLIC  fvf_blit_grey16_half
                 PUBLIC  fvf_blit_grey24_half
-                PUBLIC  fvf_decode_planes
+                PUBLIC  fvd_decode_frame
                 PUBLIC  fvf_decode_runs
                 PUBLIC  fvf_decode_plane_end
                 PUBLIC  fvf_decode_next_op
@@ -256,13 +256,13 @@ _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 PUBLIC  svga_bank_oak
                 PUBLIC  svga_bank_qvision
                 PUBLIC  svga_bank_vesa
-                PUBLIC  fvf_setup_output
-                PUBLIC  fvf_build_modifier_table
+                PUBLIC  fvd_asm_init
+                PUBLIC  make_pq_table
                 PUBLIC  fvf_build_block_table
 
-;; fvf_set_dac  (DOS VA 0xe3870, 38 bytes)
+;; fvd_update_palette  (DOS VA 0xe3870, 38 bytes)
 ;; [asm] VGA DAC write (rgb, first, count) via ports 3c8/3c9
-fvf_set_dac:    push    ebp
+fvd_update_palette:    push    ebp
                 mov_r   ebp, esp
                 push    eax
                 push    ecx
@@ -290,9 +290,9 @@ Le3887:         lodsb
                 ret
                 db      0,0,0,0,0,0,0,0,0,0
 
-;; fvf_build_inverse_palette  (DOS VA 0xe38a0, 2078 bytes)
+;; fvd_make_color_lookup_table  (DOS VA 0xe38a0, 2078 bytes)
 ;; [asm] 32K RGB555 -> palette index table by flood fill from the palette keys (0x16d054); returns nonzero on failure
-fvf_build_inverse_palette: push    ebp
+fvd_make_color_lookup_table: push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    ecx
@@ -877,9 +877,9 @@ Le40a3:         mov     al, byte ptr es:[edi-1]
                 pop     ebp
                 ret
 
-;; fvf_palette_keys  (DOS VA 0xe40be, 108 bytes)
+;; fvd_color_init  (DOS VA 0xe40be, 108 bytes)
 ;; [asm] palette entries -> RGB555 keys (0x16d034/0x16d044/0x16d04c/0x16d050)
-fvf_palette_keys: push    ebp
+fvd_color_init: push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    ecx
@@ -920,9 +920,9 @@ Le40fa:         mov     bx, word ptr [edi]
                 ret
                 db      0,0,0,0,0,0
 
-;; fvf_present  (DOS VA 0xe4130, 194 bytes)
+;; fvd_display_frame  (DOS VA 0xe4130, 194 bytes)
 ;; [asm] copies changed blocks to the screen (A000 window), replans banks (e41f2) on a size change
-fvf_present:    push    ebp
+fvd_display_frame:    push    ebp
                 push    ebx
                 push    ecx
                 push    edx
@@ -963,7 +963,7 @@ Le4173:         mov     word ptr [edi+2ch], ax
 Le419b:         cmp     word ptr [edi+28h], 0
                 db      0fh,84h   ; je 0xe41b1
                 dd      Le41b1-$-4
-Le41a6:         call    fvf_clear_block_status
+Le41a6:         call    fvd_clear_display_flag
                 mov     word ptr [edi+28h], 0
 Le41b1:         mov     eax, dword ptr [DAT_0017129c]
                 mov_r   edi, eax
@@ -1081,9 +1081,9 @@ Le439a:         mov     word ptr [ebx+DAT_001712b4], 0
                 pop     edi
                 ret
 
-;; fvf_clear_block_status  (DOS VA 0xe43ae, 23 bytes)
+;; fvd_clear_display_flag  (DOS VA 0xe43ae, 23 bytes)
 ;; [asm] zeroes the 6000-byte block status table 0x185140
-fvf_clear_block_status: push    eax
+fvd_clear_display_flag: push    eax
                 push    ebx
                 mov     ebx, 176ch
                 xor_r   eax, eax
@@ -2561,9 +2561,9 @@ fvf_blit_grey24_half: mov     edx, dword ptr [esi]
                 ret
                 db      0,0
 
-;; fvf_decode_planes  (DOS VA 0xe5740, 10258 bytes)
+;; fvd_decode_frame  (DOS VA 0xe5740, 10258 bytes)
 ;; [asm] decodes one frame's block stream: opcode&7 through jump table 0x1868b0 (handlers e5b09 e5812 e590f e5a0c e5c06 e5ca2 e5d88 e5ddd), luma blocks then colour (end 0x1713b0)
-fvf_decode_planes: push    ebp
+fvd_decode_frame: push    ebp
                 push    ebx
                 push    ecx
                 push    edx
@@ -4791,7 +4791,7 @@ Le7f3d:         pop     edi
                 jmp     fvf_decode_next_op
 
 ;; fvf_decode_runs  (DOS VA 0xe7f52, 334 bytes)
-;; [asm] part of fvf_decode_planes: unchanged/displaced block runs
+;; [asm] part of fvd_decode_frame: unchanged/displaced block runs
 fvf_decode_runs: and     ecx, 0ffffffh
                 shr     ecx, 8
                 jb      Le8002
@@ -4863,7 +4863,7 @@ Le8042:         mov     al, byte ptr [DAT_0017139c]
                 dd      fvf_decode_next_op-$-4
 
 ;; fvf_decode_plane_end  (DOS VA 0xe80a0, 44 bytes)
-;; [asm] part of fvf_decode_planes: next plane
+;; [asm] part of fvd_decode_frame: next plane
 fvf_decode_plane_end: inc     edx
                 movzx   ebx, word ptr [edx]
                 add     edx, 2
@@ -4878,7 +4878,7 @@ fvf_decode_plane_end: inc     edx
                 dd      fvf_decode_next_op-$-4
 
 ;; fvf_decode_next_op  (DOS VA 0xe80cc, 184 bytes)
-;; [asm] part of fvf_decode_planes: common tail of every opcode handler (0x1713a6 counter)
+;; [asm] part of fvd_decode_frame: common tail of every opcode handler (0x1713a6 counter)
 fvf_decode_next_op: inc     word ptr [DAT_001713a6]
                 mov     bx, word ptr [DAT_001713a4]
                 cmp     bx, word ptr [DAT_001713a6]
@@ -5302,9 +5302,9 @@ Le841d:         mov     bh, 0
                 db      7,66h,5fh,66h,5eh,1fh,66h,5ah,66h,59h,66h,5bh,66h,58h,0c3h,0
                 db      0,0,0,0,0,0,0
 
-;; fvf_setup_output  (DOS VA 0xe8560, 655 bytes)
+;; fvd_asm_init  (DOS VA 0xe8560, 655 bytes)
 ;; [asm] from the settings: blitter index 0x16d274, grey base 0x16d278, bytes per pixel 0x16d26c (table 0x1876ab), pitch 0x16d284, plane count 0x1713a4
-fvf_setup_output: push    eax
+fvd_asm_init: push    eax
                 push    ebx
                 push    ecx
                 push    edx
@@ -5450,9 +5450,9 @@ Le8771:         mov     word ptr [DAT_0016d28e], ax
                 pop     eax
                 ret
 
-;; fvf_build_modifier_table  (DOS VA 0xe87ef, 106 bytes)
+;; make_pq_table  (DOS VA 0xe87ef, 106 bytes)
 ;; [asm] 256-entry clamp/brightness modifier table
-fvf_build_modifier_table: push    ebx
+make_pq_table: push    ebx
                 push    ecx
                 push    edx
                 push    edi

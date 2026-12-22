@@ -608,24 +608,26 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
   util_free(world_points);
 }
 
-/** @brief Sets the rotation, origin, screen center and distance for map projection.
- *  @note DOS VA 0x53df1. */
+/** The map origin: three world coordinates (12 bytes, copied whole). */
+struct GridOrigin {
+  int x, y, z;
+};
+
+/** @brief Sets the rotation, origin, screen centre and view distance for map projection.
+ *  @note DOS VA 0x53df1 [asm].  DAT_002107b4 is a dword: the decompile typed it as a byte, which truncated the distance. */
 void astgrid_set_view(undefined4 azimuth_degrees,undefined4 elevation_degrees,undefined4 *world_origin,Menu *screen_center,
                  undefined4 view_distance)
 
 {
   short azimuth;
   short elevation;
-  
+
   elevation = (short)(((int)(short)elevation_degrees << 0xe) / 0x168);
   azimuth = (short)(((int)(short)azimuth_degrees << 0xe) / 0x168);
-  fractal_5b20c((int)azimuth,(int)elevation,0,(float *)(&DAT_00210780));
-  DAT_002107a4 = *world_origin;
-  DAT_002107a8 = world_origin[1];
-  DAT_002107ac = world_origin[2];
+  fractal_euler_matrix((int)azimuth,(int)elevation,0,(float *)(&DAT_00210780));
+  *(GridOrigin *)&DAT_002107a4 = *(GridOrigin *)world_origin;
   phasanim_42da0(&DAT_002107b0,screen_center);
-  DAT_002107b4 = view_distance;
-  return;
+  *(undefined4 *)&DAT_002107b4 = view_distance;
 }
 
 void astgrid_renderpoints_transformed_buffer(int param_1,Menu *param_2,Menu *param_3)
@@ -646,11 +648,11 @@ void astgrid_renderpoints_transformed_buffer(int param_1,Menu *param_2,Menu *par
     sttng_fatal_error(6,"RENDERPOINTS() - TRANSFORMED BUFFER",config_error_exit_code());
   }
   for (local_14 = 0; (short)local_14 < param_1; local_14++) {
-    local_2c = (float)(local_1c * (*(short *)(&param_2->field0_0x0 + (short)local_14 * 0xc) - DAT_002107a4));
-    local_28 = (float)(local_1c * (DAT_002107a8 - (*(int *)(&param_2->field2_0x2 + (short)local_14 * 6) >> 0x10) ));
-    local_20 = local_1c * (((&param_2->field5_0x6)[(short)local_14 * 3] >> 0x10) - DAT_002107ac);
+    local_2c = (float)(local_1c * (*(short *)(&param_2->field0_0x0 + (short)local_14 * 0xc) - (int)DAT_002107a4));
+    local_28 = (float)(local_1c * ((int)DAT_002107a8 - (*(int *)(&param_2->field2_0x2 + (short)local_14 * 6) >> 0x10) ));
+    local_20 = local_1c * (((&param_2->field5_0x6)[(short)local_14 * 3] >> 0x10) - (int)DAT_002107ac);
     local_24 = (float)local_20;
-    fractal_5b3ec(&local_18->field0_0x0 + (short)local_14 * 0xc,&local_2c,&DAT_00210780);
+    fractal_vec_mul_matrix(&local_18->field0_0x0 + (short)local_14 * 0xc,&local_2c,&DAT_00210780);
   }
   astgrid_project_rotated_points(param_1,local_18,param_3);
   if (local_18 != (Menu *)0x0) {
@@ -674,14 +676,14 @@ void astgrid_project(undefined4 world_x,undefined4 world_y,undefined4 world_z,Me
   float view_y;
   float view_z;
   int scaled_z;
-  undefined *scale_slot;
-  
-  scale_slot = (undefined *)0x20;
-  view_x = (float)(((short)world_x - DAT_002107a4) * 0x20);
-  view_y = (float)((DAT_002107a8 - (short)world_y) * 0x20);
-  scaled_z = ((short)world_z - DAT_002107ac) * 0x20;
+  int scale;
+
+  scale = 0x20;
+  view_x = (float)(((short)world_x - (int)DAT_002107a4) * scale);
+  view_y = (float)(((int)DAT_002107a8 - (short)world_y) * scale);
+  scaled_z = ((short)world_z - (int)DAT_002107ac) * scale;
   view_z = (float)scaled_z;
-  fractal_5b3ec(&rotated,&view_x,&DAT_00210780);
+  fractal_vec_mul_matrix(&rotated,&view_x,&DAT_00210780);
   astgrid_project_rotated_points(1,(Menu *)&rotated,screen_point);
   return;
 }
@@ -696,44 +698,56 @@ void astgrid_project_with_depth(int world_x,int world_y,int world_z,Menu *screen
   float view_y;
   float view_z;
   int scaled_z;
-  undefined *scale_slot;
-  
-  scale_slot = (undefined *)0x20;
-  view_x = (float)((world_x - DAT_002107a4) * 0x20);
-  view_y = (float)((DAT_002107a8 - world_y) * 0x20);
-  scaled_z = (world_z - DAT_002107ac) * 0x20;
+  int scale;
+
+  scale = 0x20;
+  view_x = (float)((world_x - (int)DAT_002107a4) * scale);
+  view_y = (float)(((int)DAT_002107a8 - world_y) * scale);
+  scaled_z = (world_z - (int)DAT_002107ac) * scale;
   view_z = (float)scaled_z;
-  fractal_5b3ec(&rotated,&view_x,&DAT_00210780);
+  fractal_vec_mul_matrix(&rotated,&view_x,&DAT_00210780);
   *depth_bits = *(undefined4 *)&rotated.z;
   astgrid_project_rotated_points(1,(Menu *)&rotated,screen_point);
   return;
 }
 
-/** @brief Converts rotated points to screen coordinates around the configured center.
- *  @note DOS VA 0x540be. */
+/** One rotated world-space point: 12 bytes. */
+struct AstVec3 {
+  float x;
+  float y;
+  float z;
+};
+extern float g_astgrid_focal_scale; /**< DOS 0xf623f: 80.0, multiplies the focal constant 32.0 in the projection */
+
+/** @brief Perspective-projects @p point_count rotated points to screen coordinates around the screen centre.
+ *  depth = view_distance * 32 + 32*80 + z;  screen = centre + (short)(32*80 * x (or y) / depth).
+ *  @note DOS VA 0x540be [asm]. */
 void astgrid_project_rotated_points(int point_count,Menu *rotated_points,Menu *screen_points)
 
 {
-  short point_index;
-  short projected_offset;
-  short screen_x;
-  short screen_y;
-  
-  for (point_index = 0; point_index < point_count; point_index = point_index + 1) {
-    projected_offset = (short)(int)ROUND(__CHP(g_x87_lost));
-    screen_x = phasanim_42e30((Menu *)&DAT_002107b0);
-    screen_x = projected_offset + screen_x;
-    projected_offset = (short)(int)ROUND(__CHP(g_x87_lost));
-    screen_y = phasanim_42e10((Menu *)&DAT_002107b0);
-    screen_y = screen_y + projected_offset;
-    phasanim_42df4(&screen_points->field0_0x0 + point_index * 4,(int)screen_x);
-    phasanim_42dd8(&screen_points->field0_0x0 + point_index * 4,(int)screen_y);
+  short offset;
+  float focal;
+  float depth;
+  float scale;
+  short i;
+  int screen_x;
+  int screen_y;
+
+  focal = 32.0f;
+  scale = focal * g_astgrid_focal_scale;
+  for (i = 0; i < point_count; i++) {
+    depth = (float)*(int *)&DAT_002107b4 * focal + scale + ((AstVec3 *)rotated_points)[i].z;
+    offset = (short)(int)(scale * ((AstVec3 *)rotated_points)[i].x / depth);
+    screen_x = (short)offset + (short)phasanim_42e30((Menu *)&DAT_002107b0);
+    offset = (short)(int)(scale * ((AstVec3 *)rotated_points)[i].y / depth);
+    screen_y = (short)offset + (short)phasanim_42e10((Menu *)&DAT_002107b0);
+    phasanim_42df4((char *)screen_points + i * 4,(short)screen_x);
+    phasanim_42dd8((char *)screen_points + i * 4,(short)screen_y);
   }
-  return;
 }
 
-int fractal_5b514(...);
-int fractal_5b60f(...);
+int fractal_atan2(...);
+int fractal_sphere_point(...);
 extern double _DAT_000f6243;
 extern double _DAT_000f6247;
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
@@ -765,8 +779,8 @@ void astgrid_541c8(void)
   iStack_1c = in_stack_00000024 - in_stack_00000018;
   iStack_20 = in_stack_00000020 - in_stack_00000014;
   iStack_24 = in_stack_00000028 - in_stack_0000001c;
-  uStack_14 = fractal_5b514(iStack_20,iStack_24);
-  iStack_18 = fractal_5b514(iStack_1c,iStack_24);
+  uStack_14 = fractal_atan2(iStack_20,iStack_24);
+  iStack_18 = fractal_atan2(iStack_1c,iStack_24);
   if (((short)iStack_18 != 0) && ((short)iStack_18 != 0x1000)) {
     if ((short)iStack_18 < 0x1000) {
       iStack_18 = 0x1000 - iStack_18;
@@ -785,7 +799,7 @@ void astgrid_541c8(void)
       }
     }
   }
-  fractal_5b60f(auStack_30,(int)in_stack_00000010,(int)(short)uStack_14,(int)(short)iStack_18);
+  fractal_sphere_point(auStack_30,(int)in_stack_00000010,(int)(short)uStack_14,(int)(short)iStack_18);
   if ((iStack_1c < 0) && (0.0 < fStack_28)) {
     fStack_28 = fStack_28 * _DAT_000f6243;
   }

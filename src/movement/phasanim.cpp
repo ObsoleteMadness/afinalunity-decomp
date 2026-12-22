@@ -1,6 +1,6 @@
 /** @file phasanim.cpp */
 
-#define NOPROTO_phasanim_42ee4
+#define NOPROTO_phasanim_static_init
 
 #include "platform.h"
 #include "types.h"
@@ -11,6 +11,11 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "screen_point.h"
+#include "newwins.h"
+#include "resmgr.h"
+
+/** Array form of the tagged allocator (util_alloc_zeroed_b). */
+void *operator new[](size_t size, const char *file, int line);
 
 /** Scratch planet/moon globe generator record (first byte set to 1 before fractal_generate_planet; address passed to the fractal_* and astro_50a* setters). [inf] Was Ghidra DAT_0021035c (DOS 0x21035c). */
 #define g_globe_gen_params (DAT_0021035c)
@@ -24,240 +29,39 @@
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] Was Ghidra DAT_0018aa44 (DOS 0x18aa44). */
 #define g_main_window (DAT_0018aa44)
 
-/** Global object constructed by the static initialiser phasanim_42ee4 (runtime_b58b5). Unrelated to phaser animation: C++ static-initialisation code placed in this module. [inf] Was Ghidra DAT_00159d5c (DOS 0x159d5c). */
+/** Global object constructed by the static initialiser phasanim_static_init (runtime_b58b5). Unrelated to phaser animation: C++ static-initialisation code placed in this module. [inf] Was Ghidra DAT_00159d5c (DOS 0x159d5c). */
 #define g_static_obj_a (DAT_00159d5c)
 
-/** Static-initialisation progress counter (1..3) written by phasanim_42ee4 (CRT-style init guard; unrelated to phaser animation). [inf] Was Ghidra DAT_00159d64 (DOS 0x159d64). */
+/** Static-initialisation progress counter (1..3) written by phasanim_static_init (CRT-style init guard; unrelated to phaser animation). [inf] Was Ghidra DAT_00159d64 (DOS 0x159d64). */
 #define g_static_init_stage (DAT_00159d64)
 
-/** Global astromap_pos built by the static initialiser phasanim_42ee4. [inf] Was Ghidra DAT_002102f0 (DOS 0x2102f0). */
+/** Global astromap_pos built by the static initialiser phasanim_static_init. [inf] Was Ghidra DAT_002102f0 (DOS 0x2102f0). */
 #define g_static_astromap_pos_a (DAT_002102f0)
 
-/** Second global astromap_pos built by phasanim_42ee4. [inf] Was Ghidra DAT_00210310 (DOS 0x210310). */
+/** Second global astromap_pos built by phasanim_static_init. [inf] Was Ghidra DAT_00210310 (DOS 0x210310). */
 #define g_static_astromap_pos_b (DAT_00210310)
 
-/** Global coordinate pair (astro_coord_pair_init_defaults) built by phasanim_42ee4. [inf] Was Ghidra DAT_00210338 (DOS 0x210338). */
+/** Global coordinate pair (astro_coord_pair_init_defaults) built by phasanim_static_init. [inf] Was Ghidra DAT_00210338 (DOS 0x210338). */
 #define g_static_coord_pair (DAT_00210338)
 
 int runtime_b58b5(...);
 int runtime_b7100(...);
-void phasanim_42ee4(void);
-
-/** @brief (not yet identified)
- *  @note DOS VA 0x41d43, 374 bytes. */
-int * phasanim_41d43(Menu *param_1,Menu *param_2)
-
-{
-  int iVar2;
-  int local_68;
-  undefined1 local_64 [12];
-  undefined4 local_58;
-  code *local_54;
-  int *local_50;
-  int local_4c;
-  int local_48;
-  int local_44;
-  int local_40;
-  int local_3c;
-  int local_38;
-  int local_34;
-  int local_30;
-  int local_2c;
-  int local_28;
-  int local_24;
-  int local_20;
-  int *local_1c;
-  void *local_18;
-  void *local_14;
-  
-  local_20 = (int)phasanim_42e30(param_1);
-  local_24 = (int)phasanim_42e10(param_1);
-  local_28 = (int)phasanim_42e30(param_2);
-  local_68 = phasanim_42e10(param_2);
-  local_44 = local_20;
-  local_4c = local_24;
-  iVar2 = (int)local_68;
-  local_30 = local_20;
-  local_34 = local_24;
-  if (local_28 < local_20) {
-    local_38 = local_20;
-    local_20 = local_28;
-    local_28 = local_44;
-  }
-  local_2c = iVar2;
-  if (iVar2 < local_24) {
-    local_3c = local_24;
-    local_2c = local_24;
-    local_24 = iVar2;
-  }
-  local_40 = local_44 + -0x38;
-  local_44 = local_44 + 0x38;
-  local_48 = local_4c + -0x30;
-  local_4c = local_4c + 0x30;
-  if (local_40 < local_20) {
-    local_20 = local_40;
-  }
-  if (local_28 < local_44) {
-    local_28 = local_44;
-  }
-  if (local_48 < local_24) {
-    local_24 = local_48;
-  }
-  if (local_2c < local_4c) {
-    local_2c = local_4c;
-  }
-  local_18 = util_alloc_zeroed(0x38,"..\\movement\\phasanim.cpp",0x1b8);
-  local_14 = local_18;
-  if (local_18 != (void *)0x0) {
-    local_50 = newwins_1ae45(local_18,&g_main_window,local_20 + -1,local_24 + -1,local_28 + 1, local_2c + 1,1);
-  }
-  else {
-    local_50 = (int *)0x0;
-  }
-  local_1c = local_50;
-  local_64[0] = 8;
-  local_58 = 0;
-  local_54 = (code *)(tricord_41b22);
-  newwins_add_item(local_50,local_64);
-  return local_1c;
-}
-
-/** @brief (not yet identified)
- *  @note DOS VA 0x41eb9, 91 bytes. */
-undefined2 * phasanim_41eb9(int param_1)
-
-{
-  undefined2 *puVar1;
-  
-  puVar1 = phasanim_42e6c(param_1 + 0x1c);
-  puVar1 = phasanim_42e6c(puVar1 + 2);
-  *(undefined1 *)(puVar1 + -8) = 0;
-  *(undefined1 *)(puVar1 + -3) = 0;
-  *(undefined1 *)(puVar1 + 0x24) = 0;
-  return puVar1 + -0x10;
-}
-
-void phasanim_phaseranimcl_initialize_blast(int param_1)
-
-{
-  short sVar1;
-  void *pvVar3;
-  int local_24;
-  
-  if (*(signed char *)(param_1 + 0x10) == (signed char)'\0') {
-    pvVar3 = util_alloc_zeroed(0x10,"..\\movement\\phasanim.cpp",0x1d9);
-    if (pvVar3 != (void *)0x0) {
-      local_24 = resmgr_21aa9(pvVar3,"phaser.anm");
-    }
-    else {
-      local_24 = 0;
-    }
-    *(undefined2 *)(param_1 + 0x18) = phasanim_42d80(local_24);
-    pvVar3 = util_alloc_zeroed_b((*(int *)(param_1 + 0x16) >> 0x10) << 2, "..\\movement\\phasanim.cpp",0x1dd);
-    *(void **)(param_1 + 0x14) = pvVar3;
-    if (*(int *)(param_1 + 0x14) == 0) {
-      sttng_fatal_error(6,"Initialize() - blast_bm_table",config_error_exit_code());
-    }
-    for (sVar1 = 0; sVar1 < *(short *)(param_1 + 0x18); sVar1++) {
-      *(int *)(*(int *)(param_1 + 0x14) + sVar1 * 4) = resmgr_entry_ptr(local_24,(int)sVar1);
-    }
-    *(undefined1 *)(param_1 + 0x10) = 1;
-  }
-  return;
-}
-
-/** @brief (not yet identified)
- *  @note DOS VA 0x4201e, 907 bytes. */
-void phasanim_4201e(int *param_1,Menu *param_2,Menu *param_3)
-
-{
-  short sVar1;
-  int iVar2;
-  void *pvVar3;
-  short local_18;
-  
-  param_1[0x16] = 0;
-  param_1[0x17] = 0;
-  param_1[0x18] = g_screen_width + -1;
-  param_1[0x19] = g_screen_height + -1;
-  awayteam_35064(param_1 + 0x16);
-  phasanim_42da0(param_1 + 7,param_2);
-  phasanim_42da0(param_1 + 8,param_3);
-  *(short *)param_1 = phasanim_42e30((Menu *)(param_1 + 7));
-  *(short *)((char *)param_1 + 2) = phasanim_42e10((Menu *)(param_1 + 7));
-  *(short *)(param_1 + 1) = phasanim_42e30((Menu *)(param_1 + 8));
-  *(short *)((char *)param_1 + 6) = phasanim_42e10((Menu *)(param_1 + 8));
-  if ((short)*param_1 < (short)param_1[1]) {
-    local_18 = (short)param_1[1] - (short)*param_1;
-    param_1[0xd] = (int)(short)*param_1;
-    param_1[0x10] = *(int *)((char *)param_1 + 2) >> 0x10;
-  }
-  else {
-    local_18 = (short)*param_1 - (short)param_1[1];
-    param_1[0xd] = *(int *)((char *)param_1 + 2) >> 0x10;
-    param_1[0x10] = (int)(short)*param_1;
-  }
-  if (*(short *)((char *)param_1 + 2) < *(short *)((char *)param_1 + 6)) {
-    sVar1 = *(short *)((char *)param_1 + 6) - *(short *)((char *)param_1 + 2);
-    param_1[0xe] = *param_1 >> 0x10;
-    param_1[0xf] = param_1[1] >> 0x10;
-  }
-  else {
-    sVar1 = *(short *)((char *)param_1 + 2) - *(short *)((char *)param_1 + 6);
-    param_1[0xe] = param_1[1] >> 0x10;
-    param_1[0xf] = *param_1 >> 0x10;
-  }
-  local_18 = local_18 + sVar1;
-  param_1[0x11] = param_1[0x10] - param_1[0xd];
-  param_1[0x12] = param_1[0xf] - param_1[0xe];
-  if (param_1[0x12] < param_1[0x11]) {
-    *(short *)(param_1 + 2) = 0;
-    *(short *)((char *)param_1 + 10) = 1;
-  }
-  else {
-    *(short *)(param_1 + 2) = 1;
-    *(short *)((char *)param_1 + 10) = 0;
-  }
-  if (local_18 > 0x1e0) {
-    *(short *)((char *)param_1 + 0xe) = 0x40;
-  }
-  else {
-    if (local_18 > 0xf0) {
-      *(short *)((char *)param_1 + 0xe) = 0x20;
-    }
-    else {
-      if (local_18 > 0x78) {
-        *(short *)((char *)param_1 + 0xe) = 0x10;
-      }
-      else {
-        *(short *)((char *)param_1 + 0xe) = 8;
-      }
-    }
-  }
-  iVar2 = (param_1[3] >> 0x10) + 1;
-  pvVar3 = util_alloc_zeroed_b(iVar2 * 4,"..\\movement\\phasanim.cpp",0x235);
-  iVar2 = runtime_b7100(pvVar3,iVar2,phasanim_42d20);
-  param_1[9] = iVar2;
-  for (sVar1 = 0; sVar1 <= *(short *)((char *)param_1 + 0xe); sVar1++) {
-    phasanim_42df4(sVar1 * 4 + param_1[9], (int)(short)((short)((((*(int *)((char *)param_1 + 2) >> 0x10) - (int)(short)*param_1) * (int)sVar1) / (param_1[3] >> 0x10)) + (short)*param_1));
-    phasanim_42dd8(sVar1 * 4 + param_1[9], (int)(short)((short)(((int)sVar1 * ((param_1[1] >> 0x10) - (*param_1 >> 0x10))) / (param_1[3] >> 0x10)) + (short)((uint)*param_1 >> 0x10)));
-  }
-  param_1[0xb] = 0;
-  param_1[0xc] = 0;
-  param_1[10] = g_game_clock;
-  *(undefined1 *)((char *)param_1 + 0x1a) = 1;
-  return;
-}
+void phasanim_static_init(void);
 
 /** Screen coordinates and animation state for an active phaser beam. */
 struct PhaserBeam {
-  int start_xy;                   /**< Signed 16-bit X and Y packed into one word. */
-  int end_xy;
-  int line_offset_xy;
-  int sampling;                   /**< Sample count in the high word. */
-  int image_initialized;
+  short start_x;                  /**< +0x00 source end of the beam */
+  short start_y;
+  short end_x;                    /**< +0x04 target end */
+  short end_y;
+  short offset_x;                 /**< +0x08 step to the parallel side lines: one pixel across the longer axis */
+  short offset_y;
+  short pad_0c;
+  short sample_count;             /**< +0x0e points on the line less one: 8 to 0x40 by length */
+  char image_initialized;         /**< +0x10 */
+  char pad_11[3];
   Menu **impact_images;
-  unsigned short impact_image_count;
+  short impact_image_count;
   bool active;
   unsigned char reserved_1b;
   ScreenPoint source;
@@ -277,11 +81,169 @@ struct PhaserBeam {
   int clipping_bounds[4];
   bool skip_next_draw;
 };
+typedef char CheckPhaserBeamSize[sizeof(PhaserBeam) == 0x69 ? 1 : -1];
 
-/* The DOS code extracts these signed coordinates from overlapping packed words. */
-#define BEAM_END_X(beam) (*(int *)((char *)(beam) + 2) >> 16)
-#define BEAM_OFFSET_X(beam) (*(int *)((char *)(beam) + 6) >> 16)
-#define BEAM_IMPACT_COUNT(beam) (*(int *)((char *)(beam) + 0x16) >> 16)
+/** @brief Opens a child window over the area the phaser beam can cover (both ends, and at least 0x38 x 0x30 pixels around the target) and hooks its redraw.
+ *  @return the window.
+ *  @note [asm] DOS VA 0x41d43, 374 bytes. */
+NewwinsWindow *phasanim_open_beam_window(ScreenPoint *from,ScreenPoint *to)
+{
+  WinHandler item;
+  int max_y;
+  int min_y;
+  int max_x;
+  int min_x;
+  int swap_y;
+  int swap_x;
+  int origin_y;
+  int origin_x;
+  int bottom;
+  int right;
+  int top;
+  int left;
+  NewwinsWindow *window;
+
+  left = from->get_x();
+  top = from->get_y();
+  right = to->get_x();
+  bottom = to->get_y();
+  origin_x = left;
+  origin_y = top;
+  if (right < left) {
+    swap_x = left;
+    left = right;
+    right = swap_x;
+  }
+  if (bottom < top) {
+    swap_y = top;
+    top = bottom;
+    bottom = swap_y;
+  }
+  min_x = origin_x - 0x38;
+  max_x = origin_x + 0x38;
+  min_y = origin_y - 0x30;
+  max_y = origin_y + 0x30;
+  if (left > min_x)
+    left = min_x;
+  if (right < max_x)
+    right = max_x;
+  if (top > min_y)
+    top = min_y;
+  if (bottom < max_y)
+    bottom = max_y;
+  window = new("..\\movement\\phasanim.cpp",0x1b8) NewwinsWindow(&g_main_window,left - 1,top - 1,right + 1,bottom + 1,1);
+  item.event = 8;
+  item.arg = 0;
+  item.callback = (void *)tricord_41b22;
+  newwins_add_item(window,&item);
+  return window;
+}
+
+/** @brief Constructor of the phaser beam: constructs its two end points and clears the loaded, active and skip flags.
+ *  @note [asm] DOS VA 0x41eb9, 91 bytes. */
+PhaserBeam *phasanim_beam_ctor(PhaserBeam *self)
+{
+  self = (PhaserBeam *)((char *)phasanim_42e6c((char *)self + 0x1c) - 0x1c);
+  self = (PhaserBeam *)((char *)phasanim_42e6c((char *)self + 0x20) - 0x20);
+  self->image_initialized = 0;
+  self->active = 0;
+  self->skip_next_draw = 0;
+  return self;
+}
+
+/** @brief Loads the impact images from phaser.anm, once.
+ *  @note [asm] DOS VA 0x41f14, 266 bytes (PhaserAnimCl::Initialize). */
+void phasanim_phaseranimcl_initialize_blast(PhaserBeam *self)
+{
+  MrgFile *images;
+  short i;
+
+  if (self->image_initialized) {
+    return;
+  }
+  images = new("..\\movement\\phasanim.cpp",0x1d9) MrgFile("phaser.anm");
+  self->impact_image_count = phasanim_42d80(images);
+  self->impact_images = (Menu **)util_alloc_zeroed_b(self->impact_image_count * 4,"..\\movement\\phasanim.cpp",0x1dd);
+  if (self->impact_images == 0) {
+    sttng_fatal_error(6,"PhaserAnimCl::Initialize() - blast_bm_table",config_error_exit_code());
+  }
+  for (i = 0; i < self->impact_image_count; i++) {
+    self->impact_images[i] = (Menu *)resmgr_entry_ptr(images,i);
+  }
+  self->image_initialized = 1;
+}
+
+/** @brief Aims the phaser beam: stores both ends, the dirty rectangle, the side-line offset and the sample points along the line, and starts it.
+ *  @note [asm] DOS VA 0x4201e, 907 bytes (PhaserAnimCl). */
+void phasanim_start_beam(PhaserBeam *self,ScreenPoint *from,ScreenPoint *to)
+{
+  int count;
+  short i;
+  short length;
+
+  self->clipping_bounds[0] = 0;
+  self->clipping_bounds[1] = 0;
+  self->clipping_bounds[2] = g_screen_width - 1;
+  self->clipping_bounds[3] = g_screen_height - 1;
+  awayteam_35064(self->clipping_bounds);
+  phasanim_42da0(&self->source,from);
+  phasanim_42da0(&self->target,to);
+  self->start_x = self->source.get_x();
+  self->start_y = self->source.get_y();
+  self->end_x = self->target.get_x();
+  self->end_y = self->target.get_y();
+  if (self->start_x < self->end_x) {
+    length = self->end_x - self->start_x;
+    self->dirty_left = self->start_x;
+    self->dirty_right = self->end_x;
+  }
+  else {
+    length = self->start_x - self->end_x;
+    self->dirty_left = self->end_x;
+    self->dirty_right = self->start_x;
+  }
+  if (self->start_y < self->end_y) {
+    length += self->end_y - self->start_y;
+    self->dirty_top = self->start_y;
+    self->dirty_bottom = self->end_y;
+  }
+  else {
+    length += self->start_y - self->end_y;
+    self->dirty_top = self->end_y;
+    self->dirty_bottom = self->start_y;
+  }
+  self->dirty_width = self->dirty_right - self->dirty_left;
+  self->dirty_height = self->dirty_bottom - self->dirty_top;
+  if (self->dirty_width > self->dirty_height) {
+    self->offset_x = 0;
+    self->offset_y = 1;
+  }
+  else {
+    self->offset_x = 1;
+    self->offset_y = 0;
+  }
+  if (length > 0x1e0) {
+    self->sample_count = 0x40;
+  }
+  else if (length > 0xf0) {
+    self->sample_count = 0x20;
+  }
+  else if (length > 0x78) {
+    self->sample_count = 0x10;
+  }
+  else {
+    self->sample_count = 8;
+  }
+  self->samples = new("..\\movement\\phasanim.cpp",0x235) ScreenPoint[self->sample_count + 1];
+  for (i = 0; i <= self->sample_count; i++) {
+    phasanim_42df4(&self->samples[i],(short)(self->start_x + i * (self->end_x - self->start_x) / self->sample_count));
+    phasanim_42dd8(&self->samples[i],(short)(self->start_y + i * (self->end_y - self->start_y) / self->sample_count));
+  }
+  self->pulse = 0;
+  self->cycle = 0;
+  self->start_tick = g_game_clock;
+  self->active = 1;
+}
 
 /** Draw one phaser pulse and advance its four-step beam and impact animation.
  *  @note DOS VA 0x423a9, 2366 bytes. */
@@ -289,7 +251,7 @@ void phasanim_draw_beam(PhaserBeam *beam, char defer_next_draw)
 {
   int impact_frame;
   int segment;
-  
+
   if (beam->active) {
     if (beam->skip_next_draw) {
       beam->skip_next_draw = 0;
@@ -298,75 +260,71 @@ void phasanim_draw_beam(PhaserBeam *beam, char defer_next_draw)
       awayteam_35064(beam->clipping_bounds);
       /* Alternate solid beam strokes and offset highlights every pulse. */
       switch (beam->pulse) {
-      case 0:
-        awayteam_clip_rect_contains(
-          (int)(short)beam->start_xy - BEAM_OFFSET_X(beam), - (beam->line_offset_xy >> 0x10) + (beam->start_xy >> 0x10),
-          BEAM_END_X(beam) - BEAM_OFFSET_X(beam), (beam->end_xy >> 0x10) - (beam->line_offset_xy >> 0x10), 0xa6);
-        awayteam_clip_rect_contains(
-          (int)(short)beam->start_xy, beam->start_xy >> 0x10,
-          BEAM_END_X(beam), beam->end_xy >> 0x10, 0xcd);
-        awayteam_clip_rect_contains(
-          (int)(short)beam->start_xy + BEAM_OFFSET_X(beam), (beam->line_offset_xy >> 0x10) + (beam->start_xy >> 0x10),
-          BEAM_END_X(beam) + BEAM_OFFSET_X(beam), (beam->end_xy >> 0x10) + (beam->line_offset_xy >> 0x10), 0xa6);
-        for (segment = 0; (short)segment <= (beam->sampling >> 0x10) + -2; segment = segment + 4) {
+        case 0:
           awayteam_clip_rect_contains(
-            beam->samples[(short)segment].get_x() - BEAM_OFFSET_X(beam), beam->samples[(short)segment].get_y() - (beam->line_offset_xy >> 0x10),
-            beam->samples[(short)segment + 1].get_x() - BEAM_OFFSET_X(beam), beam->samples[(short)segment + 1].get_y() - (beam->line_offset_xy >> 0x10), 0xa7);
+          beam->start_x - beam->offset_x, - beam->offset_y + beam->start_y,
+          beam->end_x - beam->offset_x, beam->end_y - beam->offset_y, 0xa6);
           awayteam_clip_rect_contains(
+          beam->start_x, beam->start_y,
+          beam->end_x, beam->end_y, 0xcd);
+          awayteam_clip_rect_contains(
+          beam->start_x + beam->offset_x, beam->offset_y + beam->start_y,
+          beam->end_x + beam->offset_x, beam->end_y + beam->offset_y, 0xa6);
+          for (segment = 0; (short)segment <= beam->sample_count + -2; segment = segment + 4) {
+            awayteam_clip_rect_contains(
+            beam->samples[(short)segment].get_x() - beam->offset_x, beam->samples[(short)segment].get_y() - beam->offset_y,
+            beam->samples[(short)segment + 1].get_x() - beam->offset_x, beam->samples[(short)segment + 1].get_y() - beam->offset_y, 0xa7);
+            awayteam_clip_rect_contains(
             beam->samples[(short)segment].get_x(), beam->samples[(short)segment].get_y(),
             beam->samples[(short)segment + 1].get_x(), beam->samples[(short)segment + 1].get_y(), 0xa5);
+            awayteam_clip_rect_contains(beam->samples[(short)segment].get_x() + beam->offset_x,beam->samples[(short)segment].get_y() + beam->offset_y,beam->samples[(short)segment + 1].get_x() + beam->offset_x,beam->samples[(short)segment + 1].get_y() + beam->offset_y,0xa7);
+          }
+          break;
+        case 1:
           awayteam_clip_rect_contains(
-            beam->samples[(short)segment].get_x() + BEAM_OFFSET_X(beam), beam->samples[(short)segment].get_y() + (beam->line_offset_xy >> 0x10),
-            BEAM_OFFSET_X(beam) + beam->samples[(short)segment + 1].get_x(), beam->samples[(short)segment + 1].get_y() + (beam->line_offset_xy >> 0x10), 0xa7);
-        }
-        break;
-      case 1:
-        awayteam_clip_rect_contains(
-          (int)(short)beam->start_xy, beam->start_xy >> 0x10,
-          BEAM_END_X(beam), beam->end_xy >> 0x10, 0xcd);
-        for (segment = 1; (short)segment <= (beam->sampling >> 0x10) + -2; segment = segment + 4) {
-          awayteam_clip_rect_contains(
+          beam->start_x, beam->start_y,
+          beam->end_x, beam->end_y, 0xcd);
+          for (segment = 1; (short)segment <= beam->sample_count + -2; segment = segment + 4) {
+            awayteam_clip_rect_contains(
             beam->samples[(short)segment].get_x(), beam->samples[(short)segment].get_y(),
             beam->samples[(short)segment + 1].get_x(), beam->samples[(short)segment + 1].get_y(), 0xa5);
-        }
-        break;
-      case 2:
-        awayteam_clip_rect_contains(
-          (int)(short)beam->start_xy - BEAM_OFFSET_X(beam), - (beam->line_offset_xy >> 0x10) + (beam->start_xy >> 0x10),
-          BEAM_END_X(beam) - BEAM_OFFSET_X(beam), (beam->end_xy >> 0x10) - (beam->line_offset_xy >> 0x10), 0xa6);
-        awayteam_clip_rect_contains(
-          (int)(short)beam->start_xy, beam->start_xy >> 0x10,
-          BEAM_END_X(beam), beam->end_xy >> 0x10, 0xcd);
-        awayteam_clip_rect_contains(
-          (int)(short)beam->start_xy + BEAM_OFFSET_X(beam), (beam->line_offset_xy >> 0x10) + (beam->start_xy >> 0x10),
-          BEAM_END_X(beam) + BEAM_OFFSET_X(beam), (beam->end_xy >> 0x10) + (beam->line_offset_xy >> 0x10), 0xa6);
-        for (segment = 2; (short)segment <= (beam->sampling >> 0x10) + -2; segment = segment + 4) {
+          }
+          break;
+        case 2:
           awayteam_clip_rect_contains(
-            beam->samples[(short)segment].get_x() - BEAM_OFFSET_X(beam), beam->samples[(short)segment].get_y() - (beam->line_offset_xy >> 0x10),
-            beam->samples[(short)segment + 1].get_x() - BEAM_OFFSET_X(beam), beam->samples[(short)segment + 1].get_y() - (beam->line_offset_xy >> 0x10), 0xa7);
+          beam->start_x - beam->offset_x, - beam->offset_y + beam->start_y,
+          beam->end_x - beam->offset_x, beam->end_y - beam->offset_y, 0xa6);
           awayteam_clip_rect_contains(
+          beam->start_x, beam->start_y,
+          beam->end_x, beam->end_y, 0xcd);
+          awayteam_clip_rect_contains(
+          beam->start_x + beam->offset_x, beam->offset_y + beam->start_y,
+          beam->end_x + beam->offset_x, beam->end_y + beam->offset_y, 0xa6);
+          for (segment = 2; (short)segment <= beam->sample_count + -2; segment = segment + 4) {
+            awayteam_clip_rect_contains(
+            beam->samples[(short)segment].get_x() - beam->offset_x, beam->samples[(short)segment].get_y() - beam->offset_y,
+            beam->samples[(short)segment + 1].get_x() - beam->offset_x, beam->samples[(short)segment + 1].get_y() - beam->offset_y, 0xa7);
+            awayteam_clip_rect_contains(
             beam->samples[(short)segment].get_x(), beam->samples[(short)segment].get_y(),
             beam->samples[(short)segment + 1].get_x(), beam->samples[(short)segment + 1].get_y(), 0xa5);
+            awayteam_clip_rect_contains(beam->samples[(short)segment].get_x() + beam->offset_x,beam->samples[(short)segment].get_y() + beam->offset_y,beam->samples[(short)segment + 1].get_x() + beam->offset_x,beam->samples[(short)segment + 1].get_y() + beam->offset_y,0xa7);
+          }
+          break;
+        case 3:
           awayteam_clip_rect_contains(
-            beam->samples[(short)segment].get_x() + BEAM_OFFSET_X(beam), beam->samples[(short)segment].get_y() + (beam->line_offset_xy >> 0x10),
-            BEAM_OFFSET_X(beam) + beam->samples[(short)segment + 1].get_x(), beam->samples[(short)segment + 1].get_y() + (beam->line_offset_xy >> 0x10), 0xa7);
-        }
-        break;
-      case 3:
-        awayteam_clip_rect_contains(
-          (int)(short)beam->start_xy, beam->start_xy >> 0x10,
-          BEAM_END_X(beam), beam->end_xy >> 0x10, 0xcd);
-        for (segment = 3; (short)segment <= (beam->sampling >> 0x10) + -2; segment = segment + 4) {
-          awayteam_clip_rect_contains(
+          beam->start_x, beam->start_y,
+          beam->end_x, beam->end_y, 0xcd);
+          for (segment = 3; (short)segment <= beam->sample_count + -2; segment = segment + 4) {
+            awayteam_clip_rect_contains(
             beam->samples[(short)segment].get_x(), beam->samples[(short)segment].get_y(),
             beam->samples[(short)segment + 1].get_x(), beam->samples[(short)segment + 1].get_y(), 0xa5);
-        }
+          }
       }
       /* Draw the impact sprite and mark both touched rectangles for refresh. */
-      impact_frame = ((beam->cycle * 4 + beam->pulse) * BEAM_IMPACT_COUNT(beam)) / 16;
-      cpputils_14840(0,0,g_screen_width - 1,g_screen_height - 1);
-      awayteam_32c44((int)(short)beam->start_xy,beam->start_xy >> 0x10,beam->impact_images[(short)impact_frame], beam->impact_blend,0x80, -0x38, -0x30);
-      awayteam_update_span_bounds ((short)beam->start_xy + -0x38,(beam->start_xy >> 0x10) + -0x30,(short)beam->start_xy + 0x38, (beam->start_xy >> 0x10) + 0x30);
+      impact_frame = ((beam->cycle * 4 + beam->pulse) * beam->impact_image_count) / 16;
+      cpputils_update_rect(0,0,g_screen_width - 1,g_screen_height - 1);
+      awayteam_32c44(beam->start_x,beam->start_y,beam->impact_images[(short)impact_frame], beam->impact_blend,0x80, -0x38, -0x30);
+      awayteam_update_span_bounds (beam->start_x + -0x38,beam->start_y + -0x30,beam->start_x + 0x38, beam->start_y + 0x30);
       awayteam_update_span_bounds(beam->dirty_left,beam->dirty_top,beam->dirty_right,beam->dirty_bottom);
       if (*(bool *)&defer_next_draw) {
         beam->skip_next_draw = 1;
@@ -385,17 +343,14 @@ void phasanim_draw_beam(PhaserBeam *beam, char defer_next_draw)
   return;
 }
 
-#undef BEAM_END_X
-#undef BEAM_OFFSET_X
-#undef BEAM_IMPACT_COUNT
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
- *  @note DOS VA 0x42d34, 74 bytes. */
-int phasanim_42d34(int param_1)
-
+/** @brief Destructor of the phaser beam: destroys its two end points.
+ *  @note [asm] DOS VA 0x42d34, 74 bytes. */
+PhaserBeam *phasanim_beam_dtor(PhaserBeam *self)
 {
-  
-  return phasanim_42e50(phasanim_42e50(param_1 + 0x20,0) + -4,0) + -0x1c;
+  self = (PhaserBeam *)((char *)phasanim_42e50((char *)self + 0x20,0) - 0x20);
+  self = (PhaserBeam *)((char *)phasanim_42e50((char *)self + 0x1c,0) - 0x1c);
+  return self;
 }
 
 /** @brief (not yet identified)
@@ -486,16 +441,26 @@ int phasanim_42ec0(int param_1)
   return *(int *)(param_1 + 0x4e) >> 0x10;
 }
 
-void phasanim_42ee4(void)
-
+/** @brief Compiler-generated static initialiser of the astro map module's global objects.
+ *  @note [asm] DOS VA 0x42ee4, 146 bytes. */
+void phasanim_static_init(void)
 {
+  void *a;
+  void *b;
+  void *c;
+  void *made_a;
+  void *made_b;
+  void *made_c;
+
   runtime_b58b5(&g_static_obj_a);
-  astromap_pos_construct(&g_static_astromap_pos_a);
+  a = (void *)astromap_pos_construct(&g_static_astromap_pos_a);
+  made_a = a;
   g_static_init_stage = 1;
-  astromap_pos_construct(&g_static_astromap_pos_b);
+  b = (void *)astromap_pos_construct(&g_static_astromap_pos_b);
+  made_b = b;
   g_static_init_stage = 2;
-  astro_coord_pair_init_defaults(&g_static_coord_pair);
+  c = (void *)astro_coord_pair_init_defaults(&g_static_coord_pair);
+  made_c = c;
   g_static_init_stage = 3;
   encountr_588b0(&g_globe_gen_params);
-  return;
 }

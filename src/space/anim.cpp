@@ -269,38 +269,49 @@ void anim_select_target(int ship)
 {
   char *other;
   char *fallback;
-  unsigned int i;
+  int i;
   char type2;
 
   other = 0;
   fallback = 0;
   type2 = 0;
-  if (*(signed char *)(ship + 0x18) == 2)
+  if (*(signed char *)(ship + 0x18) == 2) {
     type2 = 1;
+  }
   struct CombatShips { byte pad[0x10]; char *ships[16]; };
   for (i = 0; i < *(unsigned int *)g_Combat_211380; i++) {
     other = ((CombatShips *)g_Combat_211380)->ships[i];
-    if (other != 0)
-    if (other != *(char **)(ship + 0x548))
-    if (other != (char *)ship) {
-      if (type2)
-        fallback = other;
-      else
-        fallback = *(char **)((char *)g_Combat_211380 + 0xc);
-      if (((*(int *)(other + 0x2b) & 8) ? 1 : 0) == 0)
-      if ((((*(int *)(ship + 0x28) & 4) == 0) ? 1 : 0) == 0)
-      if (vec_distance((float *)(ship + 0x12c), (float *)(other + 0x12c)) <= 18000.0f)
-      if (!texture_8ac6f(other))
-      if (*(char **)(ship + 0x548) == 0 || *(int *)(other + 0x44) - *(int *)(*(char **)(ship + 0x548) + 0x44) > 0x28) {
-        *(char **)(ship + 0x548) = other;
-        break;
+    if (other != 0) {
+      if (other != *(char **)(ship + 0x548)) {
+        if (other != (char *)ship) {
+          if (type2) {
+            fallback = other;
+          }
+          else {
+            fallback = *(char **)((char *)g_Combat_211380 + 0xc);
+          }
+          if (((*(int *)(other + 0x2b) & 8) ? 1 : 0) == 0) {
+            if ((((*(int *)(ship + 0x28) & 4) == 0) ? 1 : 0) == 0) {
+              if (vec_distance((float *)(ship + 0x12c), (float *)(other + 0x12c)) <= 18000.0f) {
+                if (!texture_8ac6f(other)) {
+                  if (*(char **)(ship + 0x548) == 0 || *(int *)(other + 0x44) - *(int *)(*(char **)(ship + 0x548) + 0x44) > 0x28) {
+                    *(char **)(ship + 0x548) = other;
+                    break;
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     }
   }
-  if (*(char **)(ship + 0x548) == 0 && *(unsigned int *)g_Combat_211380 > 1)
+  if (*(char **)(ship + 0x548) == 0 && *(unsigned int *)g_Combat_211380 > 1) {
     *(char **)(ship + 0x548) = fallback;
-  if (*(char **)(ship + 0x548) != 0)
+  }
+  if (*(char **)(ship + 0x548) != 0) {
     geoload_select_target(*(int *)(*(char **)(ship + 0x548) + 0x1c));
+  }
 }
 
 /** @brief Enables tactical AI mode and hides space/engineering HUD panels when allowed.
@@ -571,7 +582,7 @@ void anim_78e8c(void)
   *(code **)(*(int *)(g_space_env_ptr + 0x58) + 0xcb8) = (code *)(anim_79a9b);
   *(code **)(*(int *)(g_space_env_ptr + 0x58) + 0xd0c) = (code *)(anim_798ce);
   for (idx = 0; idx < 7; idx++) {
-    *(code **)((idx + 0x1e) * 0x54 + *(int *)(g_space_env_ptr + 0x58) + 0x40) = (code *)(anim_79b53);
+    *(code * *)((char *)((idx + 0x1e) * 0x54) + *(int *)(g_space_env_ptr + 0x58) + 0x40) = (code *)(anim_79b53);
   }
   *(code **)(*(int *)(g_space_env_ptr + 0x48) + 0xb14) = (code *)(anim_791b3);
   *(code **)(*(int *)(g_space_env_ptr + 0x48) + 0xa6c) = (code *)(anim_792a0);
@@ -589,7 +600,7 @@ void anim_78e8c(void)
     *(code **)(*(int *)(idx * 0x10 + g_space_env_ptr + 0x18) + 0x580) = (code *)(anim_796c8);
     *(code **)(*(int *)(idx * 0x10 + g_space_env_ptr + 0x18) + 0x8c8) = (code *)(texture_grid_zoom_in);
     *(code * *)(*(int * )(idx * 0x10 + (g_space_env_ptr + 0x18)) + 0x91c) = (code * )(texture_grid_zoom_out);
-    *(code **)(*(int *)(idx * 0x10 + g_space_env_ptr + 0x18) + 0x970) = (code *)(anim_hail_type_had);
+    *(code **)(*(int *)(0x18 + g_space_env_ptr + idx * 0x10) + 0x970) = (code *)(anim_hail_type_had);
   }
 }
 
@@ -978,7 +989,7 @@ void anim_79b53(int clicked_widget)
  *  @note [asm] DOS VA 0x79bf4, 648 bytes. */
 void anim_79bf4(undefined4 unused_arg)
 {
-  uint idx;
+  int idx;
 
   if (*(byte *)(g_space_env_ptr + 0x74)) {
     *(undefined1 *)(g_space_env_ptr + 0x74) = 0;
@@ -989,9 +1000,9 @@ void anim_79bf4(undefined4 unused_arg)
     g_menu_icon_w = 0x281;
     g_menu_icon_h = 0x116;
     g_space_init_const = 0x2f80;
-    for (idx = 0; idx < 6; idx++) {
+    for (idx = 0; (unsigned)idx < 6; idx++) {
       *(undefined1 * )(*(int * )((g_space_env_ptr + 0x18) + idx * 0x10) + 0x888) = 0;
-      *(undefined1 *)(*(int *)(idx * 0x10 + g_space_env_ptr + 0x18) + 0x8dc) = 0;
+      *(undefined1 * )(*(int * )((g_space_env_ptr + 0x18) + idx * 0x10) + 0x8dc) = 0;
     }
     help_9a6cf();
     runtime_b966c(g_space_init_flag_a);
@@ -1013,14 +1024,14 @@ void anim_79bf4(undefined4 unused_arg)
     fx_load_space_background("spc00a.pic");
     cpputils_fill_rect(0x7d, 0x12e, 0x1dd, 0x1da, 0);
     awayteam_update_span_bounds(0x7d, 0x12e, 0x1dd, 0x1da);
-    for (idx = 0; idx < 6; idx++) {
-      *(undefined1 *)(*(int *)(idx * 0x10 + g_space_env_ptr + 0x18) + 0x888) = 1;
-      *(undefined1 *)(*(int *)(idx * 0x10 + g_space_env_ptr + 0x18) + 0x8dc) = 1;
+    for (idx = 0; (unsigned)idx < 6; idx++) {
+      *(undefined1 * )(*(int * )((g_space_env_ptr + 0x18) + idx * 0x10) + 0x888) = 1;
+      *(undefined1 *)(*(int *)(0x18 + g_space_env_ptr + idx * 0x10) + 0x8dc) = 1;
     }
     for (idx = 0; idx < *(uint *)g_Combat_211380; idx++) {
       *(undefined1 *)(*(int *)(&g_Combat_211380->field_0x10 + idx * 4) + 0x711) = 0;
     }
-    panel_draw(g_space_env_ptr + 0x14 + g_space_init_mode * 0x10);
+    panel_draw(g_space_init_mode * 0x10 + (g_space_env_ptr + 0x14));
     awayteam_update_span_bounds(0, 0, 0x27f, 0x1df);
   }
   g_flight_flag_c = 1;

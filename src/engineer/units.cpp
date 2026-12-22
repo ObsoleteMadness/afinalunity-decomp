@@ -461,7 +461,7 @@ int units_fire_phaser_banks(int param_1,float param_2,int param_3,char param_4)
       if (*(int *)(u + 0x30) < need) {
         need = *(int *)(u + 0x30);
       }
-      total += weapons_beam_damage(param_3,(int)need);
+      total += weapons_beam_damage(param_3,need);
       if (param_4 != (char)0) {
         float left;
         left = *(int *)(u + 0x30);

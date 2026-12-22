@@ -414,14 +414,16 @@ uint mech_run_engineering_panels(void)
     /* Advance ship systems and refresh the selected panel while it is open. */
     while (((!(frame.panel_done) && (g_reactor_warning_active == 0)) && (!(g_flight_flag_c)))) {
       if (!g_power_screen_active) {
-        if (!(engineering_space_flags & 4) || engineering_game_tick <= frame.simulation_tick) {
+        if (!(engineering_space_flags & 4)) {
+          goto after_simulation;
+        }
+        if (engineering_game_tick <= frame.simulation_tick) {
           goto after_simulation;
         }
         spcutil_82ca1();
         frame.simulation_tick = engineering_game_tick + 0x12;
       }
     after_simulation:
-
       if (engineering_countdown_deadline != 0) {
         if (engineering_game_tick > engineering_countdown_deadline) {
           frame.engineering_open = '\0';
@@ -535,25 +537,25 @@ uint mech_run_engineering_panels(void)
           frame.hovered->next_activation_tick = engineering_game_tick + 0x91;
           frame.clicked_item_kind = frame.hovered->kind;
           goto dispatch_control;
-          select_panel:
-            frame.panel_index = util_288ff(frame.hovered->control);
-            *(int *)(*(int *)(DAT_001896a0 + frame.panel_index * 0x10 + 0x38) + frame.hover_index * 0x54 + 0x28) = frame.hovered->next_activation_tick;
-            frame.panel_done = 1;
-            goto after_control;
-          drag_gauge:
-            gl_gauge_drag(g_player_ship,frame.panel_index * 0x10 + (DAT_001896a0 + 0x34),frame.hovered->control);
-            frame.panel_done = 1;
-            goto after_control;
-          dispatch_control:
-            if (frame.clicked_item_kind >= 4) {
-              if (frame.clicked_item_kind <= 4) {
-                goto drag_gauge;
-              }
-              if (frame.clicked_item_kind == 5) {
-                goto select_panel;
-              }
+        select_panel:
+          frame.panel_index = util_288ff(frame.hovered->control);
+          *(int *)(*(int *)(DAT_001896a0 + 0x38 + frame.panel_index * 0x10) + frame.hover_index * 0x54 + 0x28) = frame.hovered->next_activation_tick;
+          frame.panel_done = 1;
+          goto after_control;
+        drag_gauge:
+          gl_gauge_drag(g_player_ship,frame.panel_index * 0x10 + (DAT_001896a0 + 0x34),frame.hovered->control);
+          frame.panel_done = 1;
+          goto after_control;
+        dispatch_control:
+          if (frame.clicked_item_kind >= 4) {
+            if (frame.clicked_item_kind <= 4) {
+              goto drag_gauge;
             }
-          after_control:
+            if (frame.clicked_item_kind == 5) {
+              goto select_panel;
+            }
+          }
+        after_control:
           *(undefined1 *)(DAT_001896a0 + 6) = 0;
           *(volatile undefined1 *)(DAT_001896a0 + 7) = *(volatile undefined1 *)(DAT_001896a0 + 6);
           *(undefined4 *)(DAT_001896a0 + 0xc) = 0;
@@ -572,7 +574,6 @@ uint mech_run_engineering_panels(void)
         cpputils_fill_rect(100,0x1c2,0xe6,0x1cb,0);
         cpputils_fill_rect(100,0x1d3,0xe6,0x1dc,0xa1);
       }
-
       /* Handle controls that request a mode change or open a secondary panel. */
       for (frame.item_index = 0; frame.item_index < (unsigned int)frame.panel->item_count; frame.item_index++) {
         if (frame.panel->items[frame.item_index].kind == 1) {
@@ -581,75 +582,78 @@ uint mech_run_engineering_panels(void)
           }
           frame.button_action = frame.item_index;
           goto dispatch_button;
-            close_engineering:
-              if (((engineering_space_flags & 4) != 0) && ((engineering_space_flags & 8) == 0)) {
-                space_space_combat_reduced();
-              }
-              frame.panel_done = '\x01';
+        close_engineering:
+          if (((engineering_space_flags & 4) != 0) && ((engineering_space_flags & 8) == 0)) {
+            space_space_combat_reduced();
+          }
+          frame.panel_done = '\x01';
+          frame.engineering_open = '\0';
+          g_space_mode = 0;
+          goto after_button;
+        open_combat:
+          if ((engineering_space_flags & 8) != 0) {
+            frame.panel_done = '\x01';
+            frame.engineering_open = '\0';
+            g_space_mode = 7;
+          }
+          else {
+            g_space_flags |= 2;
+            g_power_screen_active = '\0';
+            if ((engineering_space_flags & 4) != 0) {
+              cpputils_show_picture("spc00a.pic",0x21);
+              awayteam_update_span_bounds(0,0,0x27f,0x1df);
+              g_flight_flag_c = '\x01';
+              frame.combat_result = spcutil_827c4();
+            }
+            else {
+              frame.combat_result = space_80e90();
+            }
+            if (frame.combat_result == 0) {
               frame.engineering_open = '\0';
               g_space_mode = 0;
-              goto after_button;
-            open_combat:
-              if ((engineering_space_flags & 8) != 0) {
-                frame.panel_done = '\x01';
-                frame.engineering_open = '\0';
-                g_space_mode = 7;
+            }
+            else if ((frame.combat_result & 0xfe) == 0xfe) {
+              frame.engineering_open = '\0';
+              g_space_mode = frame.combat_result;
+              g_reactor_warning_active = 1;
+            }
+            else {
+              g_reactor_warning_active = 0;
+              cpputils_show_picture("eng00a.pic",0x21);
+              awayteam_update_span_bounds(0,0,0x27f,0x1df);
+              units_control_audio((char *)"ENGAMB.RAC",0,8,1U,shiploop_get_dat_102ac4());
+            }
+            frame.panel_done = '\x01';
+            if ((g_difficulty == 0) && (g_ai_active != 0)) {
+              g_power_screen_active = '\x01';
+            }
+            for (frame.item_index = 5; frame.item_index < 10; frame.item_index++) {
+              if (frame.panel->items[frame.item_index].next_activation_tick > frame.panel_entry_tick) {
+                frame.restored_cooldown = frame.panel->items[frame.item_index].next_activation_tick;
               }
               else {
-                g_space_flags |= 2;
-                g_power_screen_active = '\0';
-                if ((engineering_space_flags & 4) != 0) {
-                  cpputils_show_picture("spc00a.pic",0x21);
-                  awayteam_update_span_bounds(0,0,0x27f,0x1df);
-                  g_flight_flag_c = '\x01';
-                  frame.combat_result = spcutil_827c4();
-                }
-                else {
-                  frame.combat_result = space_80e90();
-                }
-                if (frame.combat_result == 0) {
-                  frame.engineering_open = '\0';
-                  g_space_mode = 0;
-                }
-                else if ((frame.combat_result & 0xfe) == 0xfe) {
-                  frame.engineering_open = '\0';
-                  g_space_mode = frame.combat_result;
-                  g_reactor_warning_active = 1;
-                }
-                else {
-                  g_reactor_warning_active = 0;
-                  cpputils_show_picture("eng00a.pic",0x21);
-                  awayteam_update_span_bounds(0,0,0x27f,0x1df);
-                  units_control_audio((char *)"ENGAMB.RAC",0,8,1U,shiploop_get_dat_102ac4());
-                }
-                frame.panel_done = '\x01';
-                if ((g_difficulty == 0) && (g_ai_active != 0)) {
-                  g_power_screen_active = '\x01';
-                }
-                for (frame.item_index = 5; frame.item_index < 10; frame.item_index++) {
-                  if (frame.panel->items[frame.item_index].next_activation_tick > frame.panel_entry_tick) {
-                    frame.restored_cooldown = frame.panel->items[frame.item_index].next_activation_tick;
-                  }
-                  else {
-                    frame.restored_cooldown = frame.panel_entry_tick;
-                  }
-                  frame.panel->items[frame.item_index].next_activation_tick = frame.restored_cooldown;
-                }
+                frame.restored_cooldown = frame.panel_entry_tick;
               }
-              goto after_button;
-          dispatch_button:
-            if (frame.button_action <= 0) {
-              goto close_engineering;
+              frame.panel->items[frame.item_index].next_activation_tick = frame.restored_cooldown;
             }
-            if (frame.button_action == 1) {
-              goto open_combat;
-            }
-          after_button:
-            ;
+          }
+          goto after_button;
+        dispatch_button:
+          if (frame.button_action <= 0) {
+            goto close_engineering;
+          }
+          if (frame.button_action == 1) {
+            goto open_combat;
+          }
+        after_button:
+          ;
         }
-        check_aux_button:
+      check_aux_button:
         if (frame.panel->items[frame.item_index].kind == 7) {
-          if (!toggle_release_if_due((char *)frame.panel->items[frame.item_index].control) || frame.item_index != 3) {
+          if (!toggle_release_if_due((char * )frame.panel->items[frame.item_index].control)) {
+            continue;
+          }
+          if (frame.item_index != 3) {
             continue;
           }
           mech_6bbe0(*(undefined4 *)(DAT_001896a0 + 200));
@@ -726,12 +730,12 @@ void mech_6b9c3(int param_1)
   int local_24;
   int local_20;
   int local_1c;
-  uint local_18;
+  int local_18;
   bool local_14;
   
   local_14 = false;
   if (g_space_env_ptr != 0) {
-    if (*(signed char *)(g_space_env_ptr + 0x75) == (signed char)'\0') {
+    if (*(unsigned char *)(g_space_env_ptr + 0x75) == (signed char)'\0') {
       *(undefined1 *)(g_space_env_ptr + 0x75) = 1;
     }
     else {
@@ -741,7 +745,7 @@ void mech_6b9c3(int param_1)
       sound_cue_play(5,0);
       sound_cue_queue(7,0);
       if ((g_Combat_211380 != (Combat *)0x0) && (1 < *(uint *)g_Combat_211380)) {
-        for (local_18 = 1; local_18 < *(uint *)g_Combat_211380; local_18 = local_18 + 1) {
+        for (local_18 = 1; local_18 < *(uint *)g_Combat_211380; local_18++) {
           if ((*(unsigned *)(*(int *)(&g_Combat_211380->field_0x10 + local_18 * 4) + 0x2b) & 8) == 0) {
             local_14 = true;
           }
@@ -787,7 +791,7 @@ void mech_6bbe0(int param_1)
 
 {
   if (DAT_001896a0 != 0) {
-    if (*(signed char *)(DAT_001896a0 + 0xac) == (signed char)'\0') {
+    if (*(unsigned char *)(DAT_001896a0 + 0xac) == (signed char)'\0') {
       *(undefined1 *)(DAT_001896a0 + 0xac) = 1;
   int local_14;
     }
@@ -842,7 +846,7 @@ undefined4 mech_could_allocate_enough(void)
     }
     for (local_1c = 0; local_1c < *(uint *)(local_18 * 0x10 + DAT_001896a0 + 0x34);
         local_1c = local_1c + 1) {
-      util_28834(*(int *)(DAT_001896a0 + local_18 * 0x10 + 0x38) + local_1c * 0x54);
+      util_28834(*(int *)(DAT_001896a0 + 0x38 + (char *)(local_18 * 0x10)) + local_1c * 0x54);
     }
   }
   dbgmenu_tools_memory_sanity_check();
@@ -1229,7 +1233,7 @@ void * mech_oops_could_create(undefined4 param_1)
   if (pvVar2 == (void *)0x0) {
     mono_print("Oops! Could not create bitmap lookup table!");
   }
-  for (local_24 = 0; local_24 < (uint)(int)local_30; local_24 = local_24 + 1) {
+  for (local_24 = 0; local_24 < (uint)(int)local_30; local_24++) {
     local_2c = resmgr_entry_ptr(g_mech_create_failed,(int)(short)local_24);
     *(int *)(local_24 * 4 + (int)pvVar2) = local_2c;
   }
@@ -1276,7 +1280,7 @@ void mech_6d22c(Menu *param_1,undefined4 param_2)
   float local_18;
   float local_14;
   
-  if (((((signed char)param_2 != '\0') || ((uint)(g_mech_cache_value) != (uint)(param_1))) || (g_mech_cache_a != (*(undefined4 *)&param_1->field17_0x30))) || (g_mech_cache_b != param_1->field38_0x60)) {
+  if (((((signed char)param_2) || ((uint)(g_mech_cache_value) != (uint)(param_1))) || (g_mech_cache_a != (*(undefined4 *)&param_1->field17_0x30))) || (g_mech_cache_b != param_1->field38_0x60)) {
     g_mech_cache_value = (undefined4)(param_1);
     if ((param_1->field13_0x20 == 6) || (param_1->field13_0x20 == 5)) {
       local_14 = (float)(*(undefined4 *)&param_1->field17_0x30) / (float)param_1->field22_0x38;

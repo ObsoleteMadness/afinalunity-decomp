@@ -475,7 +475,7 @@ void transprm_66995(int slot, char entering)
       g_pad_effect_frames_b = 3;
       break;
     }
-    g_pad_effect_crew_a = (ushort)(uint)(byte)(&g_pad_slot_7c)[slot * 0x20];
+    g_pad_effect_crew_a = (short)(short)(byte)(&g_pad_slot_7c)[slot * 0x20];
     g_pad_effect_mid_x = ((int)g_pad_effect_x - (int)g_pad_effect_left) / 2 + (int)g_pad_effect_left;
     g_pad_effect_mid_y = ((int)g_pad_effect_y - (int)g_pad_effect_top) / 2 + (int)g_pad_effect_top - 5;
     sprite_place(pad_sprite, g_pad_sprite_x, g_pad_sprite_y, 0);
@@ -797,11 +797,11 @@ undefined4 transprm_67449(undefined4 window, int control, int event)
     return 0xfffffffe;
   }
   if ((int)g_transporter_src_scroll + *(int *)(control + 0xc) < (int)g_transporter_src_count) {
-    g_transporter_src_sel = *(int * )(control + 0xc) + (int)g_transporter_src_scroll;
+    g_transporter_src_sel = *(int * )(control + 0xc) + (short)g_transporter_src_scroll;
   }
   g_transporter_click_pending = 1;
   *(byte *)(g_transporter_panel + 0x14) |= 2;
-  g_transporter_active_list = *(int * )(control + 0xc) + (int)g_transporter_src_scroll;
+  g_transporter_active_list = *(int * )(control + 0xc) + (short)g_transporter_src_scroll;
   *(ushort *)&g_transporter_click_x = *(ushort *)(mouse_event + 0xc);
   g_transporter_click_y = *(undefined2 *)(mouse_event + 0x10);
   g_transporter_click_handled = 0;
@@ -850,11 +850,11 @@ undefined4 transprm_67569(undefined4 window, int control, int event)
     return 0xffffffff;
   }
   if ((int)g_transporter_dst_btn + *(int *)(control + 0xc) < (int)g_transporter_busy_count) {
-    DAT_00210a88 = *(int * )(control + 0xc) + (int)g_transporter_dst_btn;
+    DAT_00210a88 = *(int * )(control + 0xc) + (short)g_transporter_dst_btn;
   }
   g_transporter_click_pending = 0;
   *(byte *)(g_transporter_panel + 0x14) |= 2;
-  g_transporter_active_list = *(int * )(control + 0xc) + (int)g_transporter_dst_btn;
+  g_transporter_active_list = *(int * )(control + 0xc) + (short)g_transporter_dst_btn;
   *(ushort *)&g_transporter_click_x = *(ushort *)(mouse_event + 0xc);
   g_transporter_click_y = *(undefined2 *)(mouse_event + 0x10);
   g_transporter_click_handled = 0;
@@ -998,15 +998,13 @@ undefined4 transprm_67a19(undefined4 param_1,char *param_2,int param_3)
   if (g_transporter_active_list != -1) {
     if (*param_2 == '\x04') {
       awaycurs_install_cursor(0,0xffffffff);
-      local_1c = 0;
-      while ( true ) {
+      for (local_1c = 0;  true ; local_1c = local_1c + 1) {
         if (3 < local_1c) {
           goto transprm_loop_67b64;
         }
-        if ((((*(int *)(&g_pad_slot_6c + local_1c * 0x20) < *(int *)(local_20 + 0xc)) && (*(int *)(local_20 + 0xc) < *(int *)(&g_pad_slot_6c + local_1c * 0x20) + 0x32)) && (*(int *)(&g_pad_slot_70 + local_1c * 0x20) < *(int *)(local_20 + 0x10))) && (*(int *)(local_20 + 0x10) < *(int *)(&g_pad_slot_70 + local_1c * 0x20) + 0x91)) {
+        if ((((*(int * )(&g_pad_slot_6c + local_1c * 0x20) < *(int * )(local_20 + 0xc)) && (*(int * )(local_20 + 0xc) < *(int * )(&g_pad_slot_6c + local_1c * 0x20) + 0x32)) && (*(int * )(local_20 + 0x10) > *(int * )(&g_pad_slot_70 + local_1c * 0x20))) && (*(int * )(local_20 + 0x10) < *(int * )(&g_pad_slot_70 + local_1c * 0x20) + 0x91)) {
           break;
         }
-        local_1c = local_1c + 1;
       }
       if (!!(g_transporter_click_pending)) {
         goto transprm_loop_67b56;
@@ -1045,7 +1043,7 @@ undefined4 transprm_67a19(undefined4 param_1,char *param_2,int param_3)
       g_transporter_click_y = 0xffff;
       return 0xffffffff;
     }
-    if ((((g_transporter_click_x != -1) && (g_transporter_click_handled == 0)) && (g_transporter_enabled == 0)) && ((0xf < runtime_b595a((int)g_transporter_click_x - *(int *)(local_20 + 0xc)) || (0xf < runtime_b595a((int)g_transporter_click_y - *(int *)(local_20 + 0x10)))))) {
+    if ((((g_transporter_click_x != -1) && (g_transporter_click_handled == 0)) && (g_transporter_enabled == 0)) && ((0xf < runtime_b595a((signed char)g_transporter_click_x - *(int *)(local_20 + 0xc)) || (0xf < runtime_b595a((short)g_transporter_click_y - *(int *)(local_20 + 0x10)))))) {
       switch (g_transporter_click_pending) {
         case '\0':
           local_40 = *(undefined4 *)*(undefined4 *)lists_nth(DAT_00210a80,g_transporter_active_list);
@@ -2215,7 +2213,7 @@ undefined4 transprm_6a559(int param_1)
   uint extraout_var;
   bool bVar2;
   int iVar1;
-  
+
   speeches_663e5(0x7003);
   speeches_663e5(0x7001);
   iVar1 = g_vmstate->beamWorld;
@@ -2228,8 +2226,8 @@ undefined4 transprm_6a559(int param_1)
     awaycurs_idle_cursor_timer(1);
     if (param_1 != 2) {
       local_28 = 0;
-      for (local_1c = (int *)(&g_mission_crew + (iVar1 + -1) * 0x18); *local_1c != -1;
-          local_1c = local_1c + 1) {
+      local_1c = (int *)(&g_mission_crew + (iVar1 + -1) * 0x18);
+      while (*local_1c != -1) {
         local_14 = 0;
         for (local_20 = (undefined4 *)(DAT_00210a80); local_20 != (undefined4 *)0x0;
             local_20 = (undefined4 *)local_20[2]) {
@@ -2237,16 +2235,17 @@ undefined4 transprm_6a559(int param_1)
             transprm_picard_spt(local_14,local_28);
             if (*(int *)(&g_pad_slot_88 + local_28 * 0x20) != 0) {
               sprite_hide(*(undefined4 *)(&g_pad_slot_88 + local_28 * 0x20));
-              local_28 = local_28 + 1;
+              local_28++;
             }
             break;
           }
           local_14 = local_14 + 1;
         }
+        local_1c = local_1c + 1;
       }
       local_28 = 0;
       local_1c = (int *)(&g_mission_crew + (iVar1 + -1) * 0x18);
-transprm_label_6a68c:
+    transprm_label_6a68c:
       if (*local_1c != -1) {
         if (*(int *)(&g_pad_slot_88 + local_28 * 0x20) != 0) {
           transprm_66995(local_28,1);
@@ -2255,14 +2254,18 @@ transprm_label_6a68c:
           do {
             if (transprm_6a910(*(undefined4 *)(&g_pad_slot_88 + local_28 * 0x20)) != local_30) {
               local_30 = transprm_6a910(*(undefined4 *)(&g_pad_slot_88 + local_28 * 0x20));
-              if (0x13 < local_2c) break;
+              if (0x13 < local_2c) {
+                break;
+              }
               bVar2 = awayteam_sprite_has_path(*(undefined4 *)(&g_pad_slot_88 + local_28 * 0x20));
               local_2c = local_2c + 1;
-              if ((int)(bVar2) == 0) goto code_r0x0006a72e;
+              if ((signed char)(bVar2) == 0) {
+                goto code_r0x0006a72e;
+              }
             }
             newwins_run_window_events(&g_main_window,0);
             transprm_6810a(0,0,0);
-          } while( true );
+          } while ( true );
         }
         goto transprm_label_6a769;
       }

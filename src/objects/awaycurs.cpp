@@ -260,13 +260,13 @@ char * awaycurs_3cfa9(int param_1,int param_2,undefined4 *param_3,int *param_4)
   int local_24;
   char *local_20;
   int local_1c;
-  uint local_18;
+  int local_18;
   uint local_14;
-  
+
   if (DAT_0020fdcc == -1) {
     return (char *)0x0;
   }
-  local_1c = *(int *)&g_vmstate->field_0xe0 + *(int *)&g_vmstate->field_0xdc;
+  local_1c = *(int * ) & g_vmstate->field_0xdc + *(int * ) & g_vmstate->field_0xe0;
   local_20 = (char *)awaycurs_find_section(*(undefined4 *)&g_vmstate->field_0xdc,DAT_0020fdcc,local_1c);
   if (local_20 != (char *)0x0) {
     *param_4 = runtime_b55b8(local_20);
@@ -290,7 +290,7 @@ char * awaycurs_3cfa9(int param_1,int param_2,undefined4 *param_3,int *param_4)
         return (char *)0x0;
       }
       while ((*local_20 != '#' && (*local_20 != '~'))) {
-        for (local_18 = 0; local_18 < 10; local_18++) {
+        for (local_18 = 0; (unsigned)local_18 < 10; ++local_18) {
           if (runtime_b1809(local_20,(&PTR_s_ANYONE_00159838)[local_18 * 2],strlen((&PTR_s_ANYONE_00159838)[local_18 * 2])) == 0) {
             if (*(int *)(&g_cursor_slot_ids + local_18 * 8) == param_1) {
               do {
@@ -771,14 +771,14 @@ int awaycurs_3dfe5(int *x, int *y, char *screen)
   int ty;
 
   for (i = 0; (*(int *)(*(char **)(screen + 4)) >> 24) > i; ++i)
-    if ((*(int *)(*(char **)(screen + 4) + i * 6 + 2) >> 16) == *x && (*(int *)(*(char **)(screen + 4) + i * 6 + 4) >> 16) == *y)
+    if ((*(int *)(*(char **)(screen + 4) + 2 + i * 6) >> 16) == *x && (*(int *)(*(char **)(screen + 4) + 4 + i * 6) >> 16) == *y)
       return 1;
   for (i = 1; i <= 10; ++i)
     for (dx = -i; dx <= i; ++dx)
       for (dy = -i; dy <= i; ++dy) {
         tx = *x + dx;
         ty = *y + dy;
-        if ((int)awaycurs_point_in_polygon(*(int *)(screen + 4), tx, ty) != 0) {
+        if ((signed char)awaycurs_point_in_polygon(*(int *)(screen + 4), tx, ty) != 0) {
           *x = tx;
           *y = ty;
           return 1;
@@ -812,17 +812,18 @@ short * awaycurs_nearest_region_edge(undefined4 *param_1,undefined4 *param_2)
   x = *param_1;
   y = *param_2;
   best_dist = 999999999;
-  for (i = 0; i < *list; ++i) {
+  i = 0;
+  for (; i < *list; ++i) {
     flag = (char *)regions_flag_ptr(*(undefined4 *)(list + i * 4 + 1));
     if ((flag != (char *)0x0) && ((signed char)*flag == 1)) {
       region = (short *)((char *)list + 2 + i * 8);
       for (j = 0; j < **(int **)(region + 2) >> 0x18; ++j) {
-        dist = awaycurs_dist_to_segment(*(int *)(*(int *)(region + 2) + j * 6 + 2) >> 0x10, *(int *)(*(int *)(region + 2) + j * 6 + 4) >> 0x10, *(int *)(((j + 1) % (**(int **)(region + 2) >> 0x18)) * 6 + *(int *)(region + 2) + 2) >> 0x10, *(int *)(*(int *)(region + 2) + ((j + 1) % (**(int **)(region + 2) >> 0x18)) * 6 + 4) >> 0x10,*param_1,*param_2,&out_x,&out_y);
+        dist = awaycurs_dist_to_segment(*(int * )(*(int * )(region + 2) + 2 + j * 6) >> 0x10,*(int * )(j * 6 + *(int * )(region + 2) + 4) >> 0x10,*(int * )(((j + 1) % (* *(int * *)(region + 2) >> 0x18)) * 6 + *(int * )(region + 2) + 2) >> 0x10,*(int * )(*(int * )(region + 2) + ((j + 1) % (* *(int * *)(region + 2) >> 0x18)) * 6 + 4) >> 0x10,*param_1,*param_2,&out_x,&out_y);
         if (dist < best_dist) {
           x = out_x;
+          best_dist = dist;
           y = out_y;
           best = region;
-          best_dist = dist;
           awaycurs_3dfe5(&x,&y,(char *)region);
         }
       }
@@ -863,23 +864,26 @@ int awaycurs_3e2a9(int param_1,int *param_2,int param_3,int param_4,char *param_
   Menu *local_1c;
   undefined4 *local_18;
   Menu *local_14;
-  
+
   local_24 = 0;
   local_1c = (Menu *)(g_vmstate->awayTeam);
   local_18 = *(undefined4 **)&g_vmstate->field_0xa0;
   local_14 = (Menu *)0x0;
-  while( true ) {
-    for (; local_1c != (Menu *)0x0; local_1c = *(Menu **)((char *)local_1c + 8)) {
+  while ( true ) {
+    while (local_1c != (Menu *)0x0) {
       (*(undefined1 *)((char *)&uVar1 + 0)) = local_1c->field0_0x0;
       (*(undefined1 *)((char *)&uVar1 + 1)) = local_1c->field1_0x1;
       (*(undefined2 *)((char *)&uVar1 + 2)) = local_1c->field2_0x2;
       local_14 = (Menu *)lists_push_front(local_14,uVar1);
+      local_1c = *(Menu **)((char *)local_1c + 8);
     }
-    if (local_18 == (undefined4 *)0x0) break;
+    if (local_18 == (undefined4 *)0x0) {
+      break;
+    }
     local_1c = (Menu *)local_18;
     local_18 = (undefined4 *)0x0;
   }
-  while( true ) {
+  while ( true ) {
     local_50 = 999999999;
     local_5c = (Menu *)0x0;
     local_2c = *(int *)(*param_2 * 0x10 + param_1 + -0x10);
@@ -892,7 +896,7 @@ int awaycurs_3e2a9(int param_1,int *param_2,int param_3,int param_4,char *param_
       (*(undefined2 *)((char *)&iVar4 + 2)) = local_60->field2_0x2;
       if ((iVar4 != param_6) && ((int)(awayteam_sprite_has_path(local_60->field141_0xe8)) == 0)) {
         local_38 = *(int *)&local_60->field8_0x10 - (((int)local_60->field23_0x3c >> 0x10) - ((int)local_60->field23_0x3c >> 0x1f) >> 1);
-        local_34 = *(int *)&local_60->field8_0x10 + (((int)local_60->field23_0x3c >> 0x10) - ((int)local_60->field23_0x3c >> 0x1f) >> 1);
+        local_34 = *(int *)&local_60->field8_0x10 + (((unsigned)local_60->field23_0x3c >> 0x10) - ((int)local_60->field23_0x3c >> 0x1f) >> 1);
         if ((local_38 <= param_3) && (((param_3 <= local_34 && (awaycurs_segment_intersect(local_2c,local_28,param_3,param_4,local_38,local_60->field10_0x14,local_34, local_60->field10_0x14,&local_58,&local_54), local_58 != -1)) && (local_4c = (local_58 - local_2c) * (local_58 - local_2c) + (local_54 - local_28) * (local_54 - local_28), local_4c < local_50)))) {
           if (runtime_b595a(param_3 - local_38) < runtime_b595a(param_3 - local_34)) {
             local_40 = local_38 + -1;
@@ -934,9 +938,11 @@ int awaycurs_3e2a9(int param_1,int *param_2,int param_3,int param_4,char *param_
         }
       }
     }
-    if (local_50 == 999999999) break;
+    if (local_50 == 999999999) {
+      break;
+    }
     local_14 = (Menu *)lists_remove(local_14,local_5c);
-    if ((*(int *)(*param_2 * 0x10 + param_1 + -0x10) != local_48) || (*(int *)(*param_2 * 0x10 + param_1 + -0xc) != local_44)) {
+    if ((*(int * )(*param_2 * 0x10 + param_1 + -0x10) != local_48) || (*(int * )(param_1 + *param_2 * 0x10 + -0xc) != local_44)) {
       *(short *)(*param_2 * 0x10 + param_1 + 0xc) = (short)(signed char)local_30;
       *(undefined4 *)param_5 = local_30;
       *(int *)(*param_2 * 0x10 + param_1) = local_48;
@@ -945,7 +951,7 @@ int awaycurs_3e2a9(int param_1,int *param_2,int param_3,int param_4,char *param_
       local_24++;
     }
   }
-  *(short *)(*param_2 * 0x10 + param_1 + 0xc) = (short)*param_5;
+  *(short *)(*param_2 * 0x10 + param_1 + 0xc) = (signed char)*param_5;
   lists_free(local_14,0);
   return local_24;
 }
@@ -1034,7 +1040,7 @@ undefined4 awaycurs_3e793(int *param_1,int *param_2,int param_3,int *param_4,int
   else {
     for (local_50 = 0; local_50 < *local_18; local_50 = local_50 + 1) {
       if ((int)local_18[local_50 * 2 + 1] == *param_2) {
-        local_3c = *(int *)(param_1[1] + local_18[local_50 * 2 + 2] * 6 + 2) >> 0x10;
+        local_3c = *(short *)(param_1[1] + local_18[local_50 * 2 + 2] * 6 + 0x4);
         local_38 = *(int *)(param_1[1] + local_18[local_50 * 2 + 2] * 6 + 4) >> 0x10;
         local_34 = *(int *)(((local_18[local_50 * 2 + 2] + 1) % (*(int *)param_1[1] >> 0x18)) * 6 + param_1[1] + 2) >> 0x10;
         local_30 = *(int *)(((local_18[local_50 * 2 + 2] + 1) % (*(int *)param_1[1] >> 0x18)) * 6 + param_1[1] + 4) >> 0x10;
@@ -1270,7 +1276,7 @@ short * awaycurs_3f511(int param_1,int param_2,char param_3)
     return 0;
   if (param_3 == (char)0) {
     cand = 0;
-    for (i = 0; p->count > i; ++i) {
+    for (i = 0; p->count > i; i++) {
       f = (signed char *)regions_flag_ptr(p->e[i].key);
       if (f != 0) {
         if (*f == 1) {
@@ -1335,8 +1341,8 @@ void awaycurs_entrance_slot(int param_1,int param_2,int param_3,int *param_4,int
     if (*(int *)(list + i * 4 + 1) == param_1) {
       iVar2 = *(int *)(list + i * 4 + 3);
       if ((param_2 < (int)(uint)*(byte *)(iVar2 + 0x1c)) && (param_3 < 4)) {
-        *param_4 = *(int *)(param_2 * 0x12 + iVar2 + param_3 * 4 + 0x1d) >> 0x10;
-        *param_5 = *(int *)(param_2 * 0x12 + iVar2 + param_3 * 4 + 0x1f) >> 0x10;
+        *param_4 = *(short *)(param_2 * 0x12 + iVar2 + param_3 * 4 + 0x1f);
+        *param_5 = *(short *)(param_2 * 0x12 + iVar2 + param_3 * 4 + 0x21);
       }
       else {
         mono_print("Bad slot/position in screen info");
@@ -1390,7 +1396,7 @@ int awaycurs_3f888(int coordinates, int count, int x, int y)
   uz = nz / len;
   len = count * len;
   offset = (int)-(sy * ny + sx * nx + sz * nz) / len;
-  return (int)((int)(-offset - x * ux - y * uy) / uz);
+  return (int)((-offset - x * ux - y * uy) / uz);
 }
 
 /** @brief The same lookup, also returning the region id and a **depth scale**
@@ -1426,9 +1432,9 @@ undefined4 awaycurs_3fa61(undefined4 param_1,undefined4 param_2,undefined4 param
       }
       if (param_5 != (int *)0x0) {
         for (local_20 = 0; local_20 < **(int **)(local_1c + 2) >> 0x18; local_20 = local_20 + 1) {
-          local_80[local_20 * 3] = *(int *)(*(int *)(local_1c + 2) + local_20 * 6 + 2) >> 0x10;
+          local_80[local_20 * 3] = *(int *)(*(int *)(local_1c + 2) + 2 + local_20 * 6) >> 0x10;
           local_80[local_20 * 3 + 1] = *(int *)(*(int *)(local_1c + 2) + local_20 * 6 + 4) >> 0x10;
-          local_80[local_20 * 3 + 2] = *(int *)(local_20 * 6 + *(int *)(local_1c + 2) + 6) >> 0x10;
+          local_80[local_20 * 3 + 2] = *(int *)(6 + *(int *)(local_1c + 2) + (char *)(local_20 * 6)) >> 0x10;
         }
         local_84 = awaycurs_3f888(local_80,**(int **)(local_1c + 2) >> 0x18,param_2,param_3);
         if (local_84 > 0x12c) {

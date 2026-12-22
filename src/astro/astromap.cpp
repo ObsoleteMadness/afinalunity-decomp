@@ -311,13 +311,15 @@ undefined4 astromap_50d03(int param_1,int param_2,int param_3)
   resmgr_2173a(iStack_2c);
   uStack_14 = 0;
   iStack_1c = (int)pvStack_20 + 0x24;
-  for (iStack_28 = 0;  true ; iStack_28 = iStack_28 + 1) {
+  for (iStack_28 = 0;  true ; iStack_28++) {
     if (iStack_28 >= *(int * )((char * )pvStack_20 + 4)) {
       sprite_free(pvStack_20,"..\\astro\\astromap.cpp",0xbe);
       return 0;
     }
-    if (((*(int *)(iStack_1c + 0xc) == param_1) && (*(int *)(iStack_1c + 0x10) == param_2)) && (*(int *)(iStack_1c + 0x14) == param_3)) {
-      break;
+    if ((*(int * )(iStack_1c + 0xc) == param_1) && (*(int * )(iStack_1c + 0x10) == param_2)) {
+      if (*(int * )(iStack_1c + 0x14) == param_3) {
+        break;
+      }
     }
     iStack_1c = iStack_1c + 0x44;
   }

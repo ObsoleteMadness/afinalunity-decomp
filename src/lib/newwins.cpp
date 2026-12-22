@@ -620,8 +620,8 @@ void newwins_mark_overlapped(NewwinsWindow *window, unsigned flags, WindowRect *
               left = other->saved->left;
               right = other->saved->width + left - 1;
               top = other->saved->top;
-              bottom = other->saved->height + top - 1;
               overlap.left = rect->left < left ? left : rect->left;
+              bottom = other->saved->height + top - 1;
               overlap.top = rect->top < top ? top : rect->top;
               overlap.right = rect->right > right ? right : rect->right;
               overlap.bottom = rect->bottom > bottom ? bottom : rect->bottom;
@@ -1382,15 +1382,14 @@ int newwins_draw_themed_frame(NewwinsWindow *window)
   int position;
   int end;
   WindowBorderTheme *theme;
+
   record = (FramedWindow *)window;
   theme = record->theme;
-
   cpputils_fill_rect(window->rect.left + theme->left.width,
                     window->rect.top + theme->top.height,
                     window->rect.right - theme->right.width,
                     window->rect.bottom - theme->bottom.height, 0x80);
   awayteam_set_dat_1041b0(0xd);
-
   end = window->rect.right - theme->right.width -
               theme->top.width / 2 + 1;
   for (position = window->rect.left + theme->left.width +
@@ -1401,7 +1400,6 @@ int newwins_draw_themed_frame(NewwinsWindow *window)
     screen_draw_image_clipped(position, window->rect.bottom - theme->bottom.height / 2 + 1,
                    resmgr_entry_ptr(g_dialog_images, theme->bottom.sprite));
   }
-
   end = window->rect.bottom - theme->bottom.height -
               theme->left.height / 2 + 1;
   for (position = window->rect.top + theme->top.height +
@@ -1412,20 +1410,14 @@ int newwins_draw_themed_frame(NewwinsWindow *window)
     screen_draw_image_clipped(window->rect.right - theme->right.width / 2 + 1, position,
                    resmgr_entry_ptr(g_dialog_images, theme->right.sprite));
   }
-
-  screen_draw_image_clipped(theme->upper_left.width / 2 + window->rect.left,
-                 theme->upper_left.height / 2 + window->rect.top,
-                 resmgr_entry_ptr(g_dialog_images, theme->upper_left.sprite));
-  screen_draw_image_clipped(window->rect.right - theme->upper_right.width / 2 + 1,
-                 theme->upper_right.height / 2 + window->rect.top,
-                 resmgr_entry_ptr(g_dialog_images, theme->upper_right.sprite));
+  screen_draw_image_clipped(window->rect.left + theme->upper_left.width / 2,theme->upper_left.height / 2 + window->rect.top,resmgr_entry_ptr(g_dialog_images,theme->upper_left.sprite));
+  screen_draw_image_clipped(window->rect.right - theme->upper_right.width / 2 + 1,window->rect.top + theme->upper_right.height / 2,resmgr_entry_ptr(g_dialog_images,theme->upper_right.sprite));
   screen_draw_image_clipped(theme->lower_left.width / 2 + window->rect.left,
                  window->rect.bottom - theme->lower_left.height / 2,
                  resmgr_entry_ptr(g_dialog_images, theme->lower_left.sprite));
   screen_draw_image_clipped(window->rect.right - theme->lower_right.width / 2 + 1,
                  window->rect.bottom - theme->lower_right.height / 2,
                  resmgr_entry_ptr(g_dialog_images, theme->lower_right.sprite));
-
   awayteam_update_span_bounds(window->rect.left, window->rect.top,
                              window->rect.right, window->rect.bottom);
   return -1;
@@ -1448,7 +1440,7 @@ undefined4 newwins_frame_drag(undefined4 param_1,int param_2,int param_3)
   local_18 = *(int *)(ev + 0xc) - *(int *)(local_20 + 0x40);
   local_14 = *(int *)(ev + 0x10) - *(int *)(local_20 + 0x44);
   if ((*(int *)(local_20 + 0x22) >> 0x10) + local_18 + (*(int *)(local_20 + 0x7a) >> 0x10) >= (int)g_screen_width) {
-    local_18 = (((int)g_screen_width - (*(int *)(local_20 + 0x22) >> 0x10)) - (*(int *)(local_20 + 0x7a) >> 0x10)) - 1;
+    local_18 = (((short)g_screen_width - (*(int *)(local_20 + 0x22) >> 0x10)) - (*(int *)(local_20 + 0x7a) >> 0x10)) - 1;
   }
   else if ((*(int *)(local_20 + 0x1e) >> 0x10) + local_18 + (*(int *)(local_20 + 0x76) >> 0x10) < 0) {
     local_18 = -((*(int *)(local_20 + 0x1e) >> 0x10) + (*(int *)(local_20 + 0x76) >> 0x10));

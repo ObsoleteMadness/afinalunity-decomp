@@ -131,7 +131,6 @@ void encountr_schedule_route_triggers(const AstroPoint *origin, const void *cour
   }
   warp /= 100;
   warp--;
-
   encountr_course_endpoint(&frame.destination_copy, course);
   frame.destination = frame.destination_copy;
   frame.approach_limit = 20;
@@ -165,59 +164,63 @@ void encountr_schedule_route_triggers(const AstroPoint *origin, const void *cour
       frame.scaled_radius = *(int *)((char *)frame.body + 0x1e) >> 16;
       frame.distance_units = (int)(frame.distance + encounter_distance_rounding);
       frame.scaled_radius = (frame.scaled_radius * frame.sensor_percent) / 100;
-      if (frame.distance_units < frame.scaled_radius &&
-          frame.nearest.x >= frame.minimum_x && frame.nearest.x <= frame.maximum_x &&
-          frame.required_radius < frame.scaled_radius) {
-        if ((unsigned short)((*(unsigned short **)&g_body_visited_flags)[*(int *)((char *)frame.body + 2) >> 16] & 1) == (unsigned short)1)
-          frame.visited = 1;
-        else
-          frame.visited = 0;
-        if (!frame.visited) {
-          frame.local_position = encounter_local_position;
-          frame.body_position = frame.body->pos;
-          frame.allocated = (undefined4 *)util_alloc_zeroed(0x30,"..\\astro\\encountr.cpp",0xd3);
-          frame.nullable = frame.allocated;
-          if (frame.nullable != 0) {
-            frame.visible = 1;
-            if ((unsigned short)((*(unsigned short **)&g_body_visited_flags)[*(int *)((char *)frame.body + 2) >> 16] & 1) == (unsigned short)1)
-              frame.visited_byte = 1;
-            else
-              frame.visited_byte = 0;
-            frame.constructed = astromap_5223d(frame.allocated, frame.body->name,
+      if (frame.distance_units < frame.scaled_radius && frame.nearest.x >= frame.minimum_x && frame.nearest.x <= frame.maximum_x) {
+        if (frame.required_radius < frame.scaled_radius) {
+          if ((unsigned short)((*(unsigned short **)&g_body_visited_flags)[*(int *)((char *)frame.body + 2) >> 16] & 1) == (unsigned short)1) {
+            frame.visited = 1;
+          }
+          else {
+            frame.visited = 0;
+          }
+          if (!frame.visited) {
+            frame.local_position = encounter_local_position;
+            frame.body_position = frame.body->pos;
+            frame.allocated = (undefined4 *)util_alloc_zeroed(0x30,"..\\astro\\encountr.cpp",0xd3);
+            frame.nullable = frame.allocated;
+            if (frame.nullable != 0) {
+              frame.visible = 1;
+              if ((unsigned short)((*(unsigned short **)&g_body_visited_flags)[*(int *)((char *)frame.body + 2) >> 16] & 1) == (unsigned short)1) {
+                frame.visited_byte = 1;
+              }
+              else {
+                frame.visited_byte = 0;
+              }
+              frame.constructed = astromap_5223d(frame.allocated, frame.body->name,
                   frame.body_position, frame.local_position,
                   frame.body->unknown_24,-1,(short)frame.sector_index,
                   *(int *)((char *)frame.body + 3) >> 24,(short)frame.body_index,-1,
                   *(int *)((char *)&frame.visited_byte - 3) >> 24,frame.visible);
-          }
-          else {
-            frame.constructed = frame.nullable;
-          }
-          frame.trigger = trigger_create_dynamic(TRIGGER_PROXIMITY,strlen(frame.body->name) + 0x31);
-          frame.payload = (undefined4 *)((char *)frame.trigger + 0x28);
-          frame.trigger->kind = TRIGGER_PROXIMITY;
-          frame.trigger->proximity.from = 0x5f0100;
-          frame.trigger->proximity.to = -1;
-          frame.trigger->proximity.inside = 1;
-          *(unsigned char *)((char *)frame.trigger + 0x25) = 1;
-          frame.trigger->enabled = 1;
-          frame.trigger->x = (short)frame.body_position.x;
-          frame.trigger->proximity.y = (short)frame.body_position.y;
-          frame.trigger->proximity.z = (short)frame.body_position.z;
-          frame.trigger->proximity.radius = *(short *)((char *)frame.body + 0x20);
-          frame.trigger->id = 0x60ffff;
-          encountr_copy_description(frame.payload,frame.constructed);
-          *frame.payload = (undefined4)(frame.payload + 12);
-          strcpy((char *)*frame.payload,*(char **)frame.constructed);
-          frame.description_to_release = frame.constructed;
-          if (frame.description_to_release != 0) {
-            frame.released = util_free(aststruc_free_buffer(frame.description_to_release,0));
-          }
-          else {
-            frame.released = 0;
+            }
+            else {
+              frame.constructed = frame.nullable;
+            }
+            frame.trigger = trigger_create_dynamic(TRIGGER_PROXIMITY,strlen(frame.body->name) + 0x31);
+            frame.payload = (undefined4 *)((char *)frame.trigger + 0x28);
+            frame.trigger->kind = TRIGGER_PROXIMITY;
+            frame.trigger->proximity.from = 0x5f0100;
+            frame.trigger->proximity.to = -1;
+            frame.trigger->proximity.inside = 1;
+            *(unsigned char *)((char *)frame.trigger + 0x25) = 1;
+            frame.trigger->enabled = 1;
+            frame.trigger->x = (short)frame.body_position.x;
+            frame.trigger->proximity.y = (short)frame.body_position.y;
+            frame.trigger->proximity.z = (short)frame.body_position.z;
+            frame.trigger->proximity.radius = *(short *)((char *)frame.body + 0x20);
+            frame.trigger->id = 0x60ffff;
+            encountr_copy_description(frame.payload,frame.constructed);
+            *frame.payload = (undefined4)(frame.payload + 12);
+            strcpy((char *)*frame.payload,*(char **)frame.constructed);
+            frame.description_to_release = frame.constructed;
+            if (frame.description_to_release != 0) {
+              frame.released = util_free(aststruc_free_buffer(frame.description_to_release,0));
+            }
+            else {
+              frame.released = 0;
+            }
           }
         }
       }
-      frame.body += 1;
+      frame.body++;
     }
     frame.sector += 1;
   }

@@ -685,7 +685,7 @@ undefined4 ai_769ad(int param_1,int param_2)
   local_2c = *(int *)(param_1 + 0xcc);
   iVar1 = *(int *)(param_1 + 0x564);
   local_30 = iVar1 + 0xc0;
-  local_28 = 1 << ((byte)param_2 & 0x1f);
+  local_28 = 1 << ((short)param_2 & 0x1f);
   if (((*(uint * )(iVar1 + 200)) & local_28) != 0) {
     local_18 = 0;
   }
@@ -795,16 +795,18 @@ void ai_76c68(void)
 undefined1 ai_76ca6(void)
 
 {
-  uint local_1c;
+  int local_1c;
   undefined1 local_14;
 
   local_14 = 0;
-  if ((g_vmstate->screen == 0xfe) && ((g_vmstate->world == 0 || (g_vmstate->world == 0x5f)))) {
-    g_flight_flag_d = 0;
-    anim_7865d();
-    g_flight_flag_d = 1;
-    g_space_mode = g_vmstate->f_28 << 8 | 0xfe;
-    g_reactor_warning_active = 1;
+  if (g_vmstate->screen == 0xfe) {
+    if ((g_vmstate->world == 0 || (g_vmstate->world == 0x5f))) {
+      g_flight_flag_d = 0;
+      anim_7865d();
+      g_flight_flag_d = 1;
+      g_space_mode = g_vmstate->f_28 << 8 | 0xfe;
+      g_reactor_warning_active = 1;
+    }
   }
   if (g_hail_state != -1) {
     switch (g_hail_state) {
@@ -815,7 +817,7 @@ undefined1 ai_76ca6(void)
         do {
           bridge_viewscreen_session(1,g_hail_target_id);
           if (g_vmstate->screen == 0xfe) {
-            if ((g_vmstate->world == 0 || (g_vmstate->world == 0x5f))) {
+            if ((((g_vmstate->world == 0) ? 1 : 0) || (g_vmstate->world == 0x5f))) {
               g_flight_flag_d = 0;
               anim_7865d();
               g_space_mode = g_vmstate->f_28 << 8 | 0xfe;
@@ -948,7 +950,7 @@ void ai_770b2(int param_1,int param_2)
   local_18 = 0;
   if (*(int *)(param_2 * 4 + param_1 + 0xd0) != 0) {
     local_1c = (*(int *)(param_1 + 0x564)) + 0xc0;
-    local_14 = 1 << ((byte)param_2 & 0x1f);
+    local_14 = 1 << (param_2 & 0x1f);
     if ((*(uint * )((*(int * )(param_1 + 0x564)) + 200) & local_14) == 0) {
       *(uint *)((*(int *)(param_1 + 0x564)) + 200) |= local_14;
       local_38[0] = 2;
@@ -1107,7 +1109,7 @@ void ai_update_combat_tactics(int ship_address)
   frame.target_unavailable = '\0';
   if (((CombatAiShip *)ship_address)->control_type != 6) {
     if (((((CombatAiShip *)ship_address)->target == 0) || (((CombatAiShip *)((CombatAiShip *)ship_address)->target)->inactive != 0)) || (g_space_target_id == 0x43)) {
-      if (((((CombatAiShip *)ship_address)->tactics_enabled != (signed char)'\0') && (((CombatAiShip *)ship_address)->tactics_buffer != 0)) && (((CombatAiShip *)ship_address)->tactics_tick < (int)g_game_clock)) {
+      if (((((CombatAiShip *)ship_address)->tactics_enabled) && (((CombatAiShip *)ship_address)->tactics_buffer != 0)) && (((CombatAiShip *)ship_address)->tactics_tick < (int)g_game_clock)) {
         tactics_run(((CombatAiShip *)ship_address)->tactics_buffer);
         ((CombatAiShip *)ship_address)->tactics_tick = g_game_clock + 0x12;
       }

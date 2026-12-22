@@ -740,7 +740,7 @@ void geoload_update_ship(int param_1)
 
 /** @brief Selects an eligible combat target by slot and updates the camera.
  *  @note DOS VA 0x95059, 307 bytes. */
-uint geoload_select_target(uint slot)
+uint geoload_select_target(int slot)
 
 {
   uint selected_ship;
@@ -803,9 +803,9 @@ uint geoload_cycle_target(int direction)
 
 {
   uint selected_ship;
-  uint slot;
+  int slot;
   int attempts;
-  
+
   selected_ship = 0;
   slot = ((CombatTargets *)g_Combat_211380)->selected_slot;
   attempts = 0;
@@ -814,10 +814,8 @@ uint geoload_cycle_target(int direction)
     if (slot >= ((CombatTargets *)g_Combat_211380)->ship_count) {
       slot = 0;
     }
-    else {
-      if ((int)slot < 0) {
-        slot = ((CombatTargets *)g_Combat_211380)->ship_count;
-      }
+    else if ((int)slot < 0) {
+      slot = ((CombatTargets *)g_Combat_211380)->ship_count;
     }
     if (((CombatTargets *)g_Combat_211380)->ships[slot] != 0) {
       selected_ship = geoload_select_target(slot);

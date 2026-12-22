@@ -819,11 +819,11 @@ undefined1 help_9980f(int param_1)
   uint local_1c;
   uint local_18;
   undefined1 local_14;
-  
+
   if ((*(int *)(param_1 + 0x10) < 0x166) || (0x18a < *(int *)(param_1 + 0x10))) {
     local_14 = 0;
   }
-  else if (((*(int *)(param_1 + 0xc) > 0x56) && (0xcd >= *(int *)(param_1 + 0xc)))) {
+  else if (((*(int * )(param_1 + 0xc) > 0x56) && (*(int * )(param_1 + 0xc) < 206))) {
     for (local_18 = 0; local_18 < *(uint *)g_Combat_211380; local_18 = local_18 + 1) {
       *(undefined4 *)
        (*(int *)(*(int *)(*(int *)(&g_Combat_211380->field_0x10 + local_18 * 4) + 0xc4) + 0x18) + 4) = 0;
@@ -839,40 +839,36 @@ undefined1 help_9980f(int param_1)
     help_could_save();
     local_14 = 1;
   }
-  else {
-    if (((*(int *)(param_1 + 0xc) > 0x103) && (0x17a >= *(int *)(param_1 + 0xc)))) {
-      memcpy(&g_help_bindings,&g_help_bindings_backup,0x40);
-      for (local_18 = 0; local_18 < *(uint *)g_Combat_211380; local_18 = local_18 + 1) {
-        *(undefined4 *)
+  else if (((*(int *)(param_1 + 0xc) > 0x103) && (0x17a >= *(int *)(param_1 + 0xc)))) {
+    memcpy(&g_help_bindings,&g_help_bindings_backup,0x40);
+    for (local_18 = 0; local_18 < *(uint *)g_Combat_211380; local_18 = local_18 + 1) {
+      *(undefined4 *)
          (*(int *)(*(int *)(*(int *)(&g_Combat_211380->field_0x10 + local_18 * 4) + 0xc4) + 0x18) + 4) = g_help_ship_value;
-      }
-      help_9a1f3(2);
-      local_14 = 1;
+    }
+    help_9a1f3(2);
+    local_14 = 1;
+  }
+  else if (((*(int *)(param_1 + 0xc) > 0x1b3) && (0x229 >= *(int *)(param_1 + 0xc)))) {
+    if (help_error_duplicates_allowed()) {
+      local_14 = 0;
     }
     else {
-      if (((*(int *)(param_1 + 0xc) > 0x1b3) && (0x229 >= *(int *)(param_1 + 0xc)))) {
-        if (help_error_duplicates_allowed()) {
-          local_14 = 0;
-        }
-        else {
-          for (local_18 = 0; local_18 < *(uint *)g_Combat_211380; local_18 = local_18 + 1) {
-            *(undefined4 *)
+      for (local_18 = 0; local_18 < *(uint *)g_Combat_211380; local_18 = local_18 + 1) {
+        *(undefined4 *)
              (*(int *)(*(int *)(*(int *)(&g_Combat_211380->field_0x10 + local_18 * 4) + 0xc4) + 0x18 ) + 4) = g_help_saved_render_flags;
-          }
-          g_space_init_flag_a = g_help_saved_flag;
-          local_1c = (uint)(g_help_gouraud_on == 0);
-          g_gouraud_disabled = local_1c;
-          g_combat_model_render_flags = g_help_saved_render_flags;
-          g_space_menu_enabled = (undefined1)g_help_saved_menu_enabled;
-          help_9a1f3(2);
-          help_could_save();
-          local_14 = 1;
-        }
       }
-      else {
-        local_14 = 0;
-      }
+      g_space_init_flag_a = g_help_saved_flag;
+      local_1c = (uint)(g_help_gouraud_on == 0);
+      g_gouraud_disabled = local_1c;
+      g_combat_model_render_flags = g_help_saved_render_flags;
+      g_space_menu_enabled = (undefined1)g_help_saved_menu_enabled;
+      help_9a1f3(2);
+      help_could_save();
+      local_14 = 1;
     }
+  }
+  else {
+    local_14 = 0;
   }
   return local_14;
 }
@@ -1093,11 +1089,11 @@ void help_9a387(void)
 {
   undefined1 local_220 [256];
   undefined1 local_120 [256];
-  uint local_20;
+  int local_20;
   int local_1c;
   int local_18;
   int local_14;
-  
+
   local_18 = 0;
   runtime_b0b03(local_120,"%ssavegame\\options.dat",&g_install_path);
   local_14 = runtime_b0d1e(local_120,"rb");

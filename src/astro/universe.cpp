@@ -379,7 +379,7 @@ void universe_subspace_distortion_danger(int param_1,undefined4 param_2,undefine
   int local_14;
 
   if (*(int *)(param_1 + 0x18) == 0) {
-    local_14 = *(signed char *)(param_1 + 6);
+    local_14 = *(unsigned char *)(param_1 + 6);
     (*(undefined2 *)((char *)&g_universe_text_arg + 0)) = (undefined2)param_4;
     runtime_b1b79(*(undefined4 *)(param_1 + 8));
     memset(g_universe_text_buf,0,3000);
@@ -545,7 +545,7 @@ void universe_system_text (int param_1,undefined4 param_2,undefined4 param_3,und
         strcat(g_universe_text_buf,*(char **)(*(int *)(param_1 + 0x40) + 0x1c));
         strcat(g_universe_text_buf,PTR_s_orbits_this_system__00103208);
       }
-      if ((signed char)universe_any_planet_bit1(param_1) != '\0') {
+      if ((signed char)universe_any_planet_bit1(param_1)) {
         strcat(g_universe_text_buf,PTR_s_This_star_system_has_an_asteroid_0010320c);
       }
       universe_free_planets((AstroSystem *)param_1);
@@ -639,7 +639,7 @@ void universe_current_status_this(int param_1,undefined4 param_2,undefined4 para
       strcat(g_universe_text_buf,src);
       strcat(g_universe_text_buf,".  ");
       if ((*(unsigned *)((*(int *)(param_1 + 2) >> 0x10) * 2 + g_body_visited_flags) & 0x10) == 0) {
-        if (((((*(signed char *)(param_1 + 6) == -0x7d) || (*(signed char *)(param_1 + 6) == -0x7c))) || (*(signed char *)(param_1 + 6) == -0x80))) {
+        if (((((*(unsigned char *)(param_1 + 6) == -0x7d) || (*(unsigned char *)(param_1 + 6) == -0x7c))) || (*(unsigned char *)(param_1 + 6) == -0x80))) {
           strcat(g_universe_text_buf,PTR_s_Current_status_of_this_unit_is__F_00103278);
         }
         else {
@@ -663,7 +663,7 @@ void universe_current_status_this(int param_1,undefined4 param_2,undefined4 para
           }
         }
       }
-      else if (*(signed char *)(param_1 + 6) == -0x7c) {
+      else if (*(unsigned char *)(param_1 + 6) == -0x7c) {
         if (*(int *)(param_1 + 2) >> 0x10 == 0xf4a) {
           strcat(g_universe_text_buf,PTR_s_Federation_Outpost_destroyed_by_a_001032a8);
         }
@@ -671,7 +671,7 @@ void universe_current_status_this(int param_1,undefined4 param_2,undefined4 para
           strcat(g_universe_text_buf,PTR_s_Outpost_destroyed_by_Romulan_fle_001032a4);
         }
       }
-      else if (*(signed char *)(param_1 + 6) == -0x7f) {
+      else if (*(unsigned char *)(param_1 + 6) == -0x7f) {
         strcat(g_universe_text_buf,PTR_s_Relay_destroyed_by_Romulan_fleet_001032a0);
       }
       *(int *)(param_1 + 0x18) = univrtns_cvt_string((char *)(g_universe_text_buf),(int)(short)param_2,(short)param_3);
@@ -879,7 +879,7 @@ int universe_planet_class(AstroSystem *sys, AstroPlanet *planet)
   long seed;
   AstroPoint pos = planet->pos;
   seed = universe_combine_coords(pos);
-  int zone = universe_star_value(sys->star_class, seed);
+  short zone = universe_star_value(sys->star_class, seed);
   if (zone >= 1 && zone <= 3) {
     if (diff_random(99) >= 0x2d) {
       if (sys->star_class <= 0x19 || !sys->bits.bit_10)
@@ -1297,7 +1297,7 @@ uint universe_5e254(uint param_1)
   
   local_218 = 0;
   local_18 = param_1;
-  if (0x43 < local_18) {
+  if ((unsigned)0x43 < local_18) {
     if (local_18 < 0x45) {
       local_21c = 0;
     }
@@ -1462,52 +1462,52 @@ void universe_value_dms(unsigned long v, unsigned short *deg, unsigned short *mi
   *sec = r;
 }
 
-undefined * univrtns_subspace_communications_relay(undefined4 param_1)
+undefined * univrtns_subspace_communications_relay(unsigned char param_1)
 
 {
-  if ((signed char)param_1 == ' ') {
+  if ((unsigned char)param_1 == ' ') {
     strcpy(&g_class_str_buf,"star");
   }
-  else if ((signed char)param_1 == '!') {
+  else if ((unsigned char)param_1 == '!') {
     strcpy(&g_class_str_buf,"planet");
   }
-  else if ((signed char)param_1 == '\"') {
+  else if ((unsigned char)param_1 == '\"') {
     strcpy(&g_class_str_buf,"moon");
   }
-  else if ((signed char)param_1 == '@') {
+  else if ((unsigned char)param_1 == '@') {
     strcpy(&g_class_str_buf,"Antimatter Cloud");
   }
-  else if ((signed char)param_1 == 'A') {
+  else if ((unsigned char)param_1 == 'A') {
     strcpy(&g_class_str_buf,"Ion Storm");
   }
-  else if ((signed char)param_1 == 'B') {
+  else if ((unsigned char)param_1 == 'B') {
     strcpy(&g_class_str_buf,"Quasaroid");
   }
-  else if ((signed char)param_1 == 'C') {
+  else if ((unsigned char)param_1 == 'C') {
     strcpy(&g_class_str_buf,"Rogue Planet");
   }
-  else if ((signed char)param_1 == 'D') {
+  else if ((unsigned char)param_1 == 'D') {
     strcpy(&g_class_str_buf,"Blackhole");
   }
-  else if ((signed char)param_1 == 'E') {
+  else if ((unsigned char)param_1 == 'E') {
     strcpy(&g_class_str_buf,"Subspace Vortex");
   }
-  else if ((signed char)param_1 == 'F') {
+  else if ((unsigned char)param_1 == 'F') {
     strcpy(&g_class_str_buf,"unknown hazard");
   }
-  else if ((signed char)param_1 == -0x80) {
+  else if ((unsigned char)param_1 == -0x80) {
     strcpy(&g_class_str_buf,"Deepspace Station");
   }
-  else if ((signed char)param_1 == -0x7f) {
+  else if (param_1 == -0x7f) {
     strcpy(&g_class_str_buf,"subspace communications relay");
   }
-  else if ((signed char)param_1 == -0x7e) {
+  else if (param_1 == -0x7e) {
     strcpy(&g_class_str_buf,"navigational & scanning buoy");
   }
-  else if ((signed char)param_1 == -0x7d) {
+  else if (param_1 == -0x7d) {
     strcpy(&g_class_str_buf,"Starbase");
   }
-  else if ((signed char)param_1 == -0x7c) {
+  else if (param_1 == -0x7c) {
     strcpy(&g_class_str_buf,"Outpost");
   }
   return &g_class_str_buf;

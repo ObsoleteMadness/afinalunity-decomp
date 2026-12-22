@@ -232,7 +232,7 @@ undefined4 tricord_page_down(void)
   }
   if (g_tricord_page_top != g_tricord_page_prev) {
     sound_play(g_space_env_c,adminmnu_get_dat_102ac4());
-    while (--rows != -1) {
+    while (rows-- != -1) {
       g_tricord_page_item = g_tricord_page_item + 4;
     }
     g_tricord_page_top++;
@@ -318,10 +318,9 @@ undefined4 tricord_4084e(void)
 undefined4 tricord_4086b(void)
 
 {
-  Menu *pMVar4;
-
   signed char local_44 [12];
   int local_34;
+  Menu *pMVar4;
   int local_2c;
   int local_30;
   int *local_24;
@@ -346,19 +345,18 @@ undefined4 tricord_4086b(void)
     local_30 = *DAT_0021008c >> 0x10;
     local_2c = (((*(int *)(g_tricord_log_window + 0x1e) >> 0x10) + (*(int *)(g_tricord_log_window + 0x22) >> 0x10) ) - local_34) / 2;
     screen_draw_image(local_2c,(*(int *)(g_tricord_log_window + 0x20) >> 0x10) + 6,DAT_0021008c);
-    local_20 = local_20 + local_30 + 6;
+    local_20 += local_30 + 6;
     local_1c = (undefined4 *)(g_tricord_visible_rows);
   }
   else {
     local_1c = (undefined4 *) ((((*(int *)(g_tricord_log_window + 0x1c) >> 0x10) - (*(int *)(g_tricord_log_window + 0x18) >> 0x10)) + -0x10) / 0x14 + 1);
   }
   local_18 = (short *)0x0;
-  while (((int)local_18 < (int)local_1c && (*local_24 != 0))) {
+  for (; ((int)local_18 < (int)local_1c && (*local_24 != 0)); local_18 = (short *)((int)local_18 + 1)) {
     pMVar4 = (Menu *)*local_24;
     local_24 = local_24 + 1;
     screen_draw_text((*(int *)(g_tricord_log_window + 0x1e) >> 0x10) + 4,local_20,pMVar4);
     local_20 = local_20 + 0x14;
-    local_18 = (short *)((int)local_18 + 1);
   }
   runtime_b0b03(local_44,"%d",g_tricord_page_top + 1);
   awayteam_select_font(3);
@@ -415,9 +413,9 @@ void tricord_40d2c(undefined4 param_1)
 
   undefined1 local_ac [12];
   undefined4 local_a0;
-  code *local_9c;
   int *local_98;
   void *local_90;
+  code *local_9c;
   void *local_8c;
   void *local_88;
   void *local_84;
@@ -494,7 +492,7 @@ void tricord_40d2c(undefined4 param_1)
   else {
     local_28 = (int *)0x0;
   }
-  g_tricord_mode_byte = (undefined1)(local_28);
+  g_tricord_mode_byte = (int)(local_28);
   local_6c = util_alloc_zeroed(0x38,"..\\objects\\tricord.cpp",0x1a9);
   local_68 = local_6c;
   if (local_6c != (void *)0x0) {
@@ -591,14 +589,14 @@ void tricord_4132a(int world_id, int entry_id)
     entries = (int *)tricord_41abc(g_computer_screen);
     g_tricord_entry_count = 0;
     for (idx = 0; idx < *entries; idx++) {
-      if (entries[idx * 2 + 2] / 10000 == world_id) {
+      if (2 + entries[idx * 2] / 10000 == world_id) {
         (&g_tricord_entry_first)[g_tricord_entry_count * 2] = entries[idx * 2 + 1];
         (&g_tricord_entry_second)[g_tricord_entry_count * 2] = entries[idx * 2 + 2];
         g_tricord_entry_count++;
       }
     }
     g_tricord_scroll = -1;
-    for (idx = 0; idx <= (int)g_tricord_last_index; idx++) {
+    for (idx = 0; idx <= (int)g_tricord_last_index; ++idx) {
       if ((int)(&g_tricord_entry_second)[idx * 2] == entry_id) {
         g_tricord_scroll = idx;
         break;
@@ -681,7 +679,7 @@ void tricord_4158d(int param_1,int param_2)
   piVar4 = (int *)tricord_41abc(g_computer_screen);
   g_tricord_entry_count = 0;
   for (local_3c = 0; iVar1 = g_tricord_entry_count, local_3c < *piVar4; local_3c++) {
-    if ((int)((int)(piVar4[local_3c * 2 + 2]) / 10000) == param_1) {
+    if ((short)((int)(piVar4[local_3c * 2 + 2]) / 10000) == param_1) {
       g_tricord_entry_count++;
       (&g_tricord_entry_first)[iVar1 * 2] = piVar4[local_3c * 2 + 1];
       (&g_tricord_entry_second)[iVar1 * 2] = piVar4[local_3c * 2 + 2];
@@ -708,7 +706,7 @@ void tricord_4158d(int param_1,int param_2)
     newwins_run_window_events(g_tricord_cursor,1);
     awaycurs_cursor_stack(0);
   }
-  for (local_3c = 0; local_3c < 5; local_3c++) {
+  for (local_3c = 0; local_3c < 5; ++local_3c) {
     if ((&g_tricord_button_a)[local_3c] != 0) {
       util_free((Menu *)newwins_button_destroy((&g_tricord_button_a)[local_3c],0));
     }

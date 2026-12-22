@@ -165,7 +165,7 @@ void scanner_chodak_warship(int param_1)
       local_34 = *(int *)&g_Combat_211380->field_0x4;
       local_38 = *(int *)&g_Combat_211380->field_0xc;
       local_2c = g_scanner_ship_b;
-      if ((((local_34 == 0) || (g_scanner_ship_b == 0)) || ((*(int *)(local_34 + 0x564) == 0 || ((!!(texture_8ac6f(local_34)) || (*(int *)(local_34 + 0x24) != 0)))))) || (local_c0 = (uint)((*(unsigned *)(*(int *)&g_Combat_211380->field_0xc + 0x2a) & 0x80) != 0), local_c0 != 0)) {
+      if ((((local_34 == 0) || (g_scanner_ship_b == 0)) || ((*(int *)(local_34 + 0x564) == 0 || ((!!(texture_8ac6f(local_34)) || (*(int *)(local_34 + 0x24) != 0)))))) || (local_c0 = (uint)((*(unsigned *)(*(int *)&g_Combat_211380->field_0xc + 0x2a) & 0x80) != 0), local_c0)) {
         memset(&g_scanner_line_cur,0,0x21);
         memcpy(&g_scanner_line_prev,&g_scanner_line_cur,0x21);
         cpputils_show_palette();
@@ -326,7 +326,7 @@ void scanner_dorsal_fore(void)
     awayteam_draw_animated_image(*(int *)(g_space_env_ptr + 0x94) + 0x180);
     awayteam_draw_animated_image(*(int *)(g_space_env_ptr + 0x94) + 0x1c0);
     panel_button_draw(*(undefined4 *)(*(int *)(g_space_init_mode * 0x10 + g_space_env_ptr + 0x18) + 0x560));
-    panel_button_draw(*(undefined4 *)(*(int *)(g_space_init_mode * 0x10 + g_space_env_ptr + 0x18) + 0x5b4));
+    panel_button_draw(*(undefined4 * )(*(int * )((g_space_env_ptr + 0x18) + g_space_init_mode * 0x10) + 0x5b4));
     panel_button_draw(*(undefined4 * )(*(int * )((g_space_env_ptr + 0x18) + g_space_init_mode * 0x10) + 0x608));
   }
   if (local_20 != 0) {
@@ -571,7 +571,7 @@ void scanner_932db(void)
   int local_20;
   byte *local_1c;
   byte *local_18;
-  uint local_14;
+  int local_14;
 
   for (local_14 = 0; local_14 < *(uint *)g_Combat_211380; local_14++) {
     local_20 = *(int *)(&g_Combat_211380->field_0x10 + local_14 * 4);

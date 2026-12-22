@@ -7,7 +7,7 @@ Where `MERGED.tsv` lists an address, its source supplies the score. The module b
 
 | scope | functions | bytes | functions covered | bytes covered | exact functions | exact bytes | close | weighted |
 |---|---|---|---|---|---|---|---|---|
-| **game code** | 1832 | 650490 | 1832/1832 (100.0%) | 100.0% | 1613/1832 | 68.3% | 92.8% | 98.0% |
+| **game code** | 1832 | 650490 | 1832/1832 (100.0%) | 100.0% | 1624/1832 | 69.2% | 93.5% | 98.2% |
 | runtime library | 1129 | 213186 | 362/1129 (32.1%) | 37.1% | 324/1129 | 28.3% | 29.9% | 34.7% |
 
 ## By module (game code), worst first
@@ -15,40 +15,40 @@ Where `MERGED.tsv` lists an address, its source supplies the score. The module b
 | module | functions | bytes | functions covered | bytes covered | exact functions | exact bytes | close | weighted |
 |---|---|---|---|---|---|---|---|---|
 | energize | 1 | 1681 | 1/1 (100.0%) | 100.0% | 0/1 | 0.0% | 0.0% | 61.1% |
-| tricord | 14 | 6442 | 14/14 (100.0%) | 100.0% | 8/14 | 24.3% | 54.0% | 89.4% |
-| scanner | 15 | 6011 | 15/15 (100.0%) | 100.0% | 10/15 | 30.9% | 62.7% | 91.7% |
-| spcutil | 10 | 10387 | 10/10 (100.0%) | 100.0% | 3/10 | 3.8% | 68.3% | 91.9% |
-| awaycurs | 32 | 11988 | 32/32 (100.0%) | 100.0% | 21/32 | 39.4% | 57.1% | 92.0% |
-| sounds | 33 | 8142 | 33/33 (100.0%) | 100.0% | 27/33 | 58.9% | 79.0% | 92.1% |
-| weapons | 28 | 14400 | 28/28 (100.0%) | 100.0% | 21/28 | 38.6% | 69.5% | 93.5% |
-| mech | 18 | 11981 | 18/18 (100.0%) | 100.0% | 9/18 | 10.6% | 83.0% | 94.3% |
-| universe | 49 | 13169 | 49/49 (100.0%) | 100.0% | 36/49 | 47.7% | 74.0% | 94.8% |
-| ai | 33 | 9578 | 33/33 (100.0%) | 100.0% | 20/33 | 24.3% | 74.7% | 94.8% |
-| transprm | 33 | 17126 | 33/33 (100.0%) | 100.0% | 24/33 | 42.1% | 83.2% | 95.1% |
+| tricord | 14 | 6442 | 14/14 (100.0%) | 100.0% | 8/14 | 24.3% | 54.0% | 90.0% |
+| scanner | 15 | 6011 | 15/15 (100.0%) | 100.0% | 10/15 | 30.9% | 66.7% | 92.0% |
+| spcutil | 10 | 10387 | 10/10 (100.0%) | 100.0% | 3/10 | 3.8% | 73.5% | 93.1% |
+| awaycurs | 32 | 11988 | 32/32 (100.0%) | 100.0% | 22/32 | 41.1% | 61.7% | 93.2% |
+| weapons | 28 | 14400 | 28/28 (100.0%) | 100.0% | 21/28 | 38.6% | 69.5% | 93.7% |
+| mech | 18 | 11981 | 18/18 (100.0%) | 100.0% | 9/18 | 10.6% | 83.0% | 94.9% |
+| sounds | 33 | 8142 | 33/33 (100.0%) | 100.0% | 27/33 | 58.9% | 79.0% | 94.9% |
+| ai | 33 | 9578 | 33/33 (100.0%) | 100.0% | 20/33 | 24.3% | 77.3% | 95.1% |
 | astromap | 27 | 6020 | 27/27 (100.0%) | 100.0% | 19/27 | 34.8% | 84.4% | 95.2% |
-| texture | 33 | 20380 | 33/33 (100.0%) | 100.0% | 19/33 | 18.6% | 86.1% | 96.0% |
-| encountr | 13 | 3386 | 13/13 (100.0%) | 100.0% | 10/13 | 32.1% | 100.0% | 96.4% |
-| space | 18 | 10206 | 18/18 (100.0%) | 100.0% | 9/18 | 31.7% | 92.7% | 96.9% |
-| help | 25 | 10471 | 25/25 (100.0%) | 100.0% | 20/25 | 32.2% | 94.4% | 97.0% |
+| transprm | 33 | 17126 | 33/33 (100.0%) | 100.0% | 25/33 | 45.5% | 83.2% | 95.5% |
+| universe | 49 | 13169 | 49/49 (100.0%) | 100.0% | 37/49 | 52.3% | 86.4% | 96.3% |
+| encountr | 13 | 3386 | 13/13 (100.0%) | 100.0% | 10/13 | 32.1% | 100.0% | 96.6% |
 | phasanim | 17 | 4567 | 17/17 (100.0%) | 100.0% | 15/17 | 28.3% | 100.0% | 97.1% |
-| dounzip | 21 | 6880 | 21/21 (100.0%) | 100.0% | 17/21 | 69.8% | 86.8% | 97.2% |
-| geoload | 20 | 11619 | 20/20 (100.0%) | 100.0% | 15/20 | 33.7% | 87.2% | 97.4% |
-| camera | 44 | 12134 | 44/44 (100.0%) | 100.0% | 36/44 | 71.9% | 90.8% | 97.4% |
-| astro | 103 | 55604 | 103/103 (100.0%) | 100.0% | 92/103 | 64.4% | 91.4% | 97.9% |
-| gl | 40 | 17552 | 40/40 (100.0%) | 100.0% | 32/40 | 48.4% | 94.1% | 98.0% |
+| help | 25 | 10471 | 25/25 (100.0%) | 100.0% | 21/25 | 37.1% | 94.4% | 97.1% |
+| space | 18 | 10206 | 18/18 (100.0%) | 100.0% | 10/18 | 34.6% | 92.7% | 97.2% |
+| dounzip | 21 | 6880 | 21/21 (100.0%) | 100.0% | 17/21 | 69.8% | 86.8% | 97.5% |
+| camera | 44 | 12134 | 44/44 (100.0%) | 100.0% | 36/44 | 71.9% | 90.8% | 97.5% |
+| geoload | 20 | 11619 | 20/20 (100.0%) | 100.0% | 16/20 | 35.5% | 87.2% | 97.6% |
+| texture | 33 | 20380 | 33/33 (100.0%) | 100.0% | 20/33 | 20.0% | 91.9% | 97.7% |
+| astro | 103 | 55604 | 103/103 (100.0%) | 100.0% | 92/103 | 64.4% | 91.4% | 98.0% |
+| gl | 40 | 17552 | 40/40 (100.0%) | 100.0% | 32/40 | 48.4% | 94.1% | 98.1% |
 | fx | 28 | 12004 | 28/28 (100.0%) | 100.0% | 25/28 | 54.6% | 100.0% | 98.3% |
-| anim | 36 | 8132 | 36/36 (100.0%) | 100.0% | 32/36 | 74.0% | 100.0% | 98.4% |
-| astgrid | 12 | 10034 | 12/12 (100.0%) | 100.0% | 9/12 | 35.7% | 96.4% | 98.9% |
-| units | 15 | 4672 | 15/15 (100.0%) | 100.0% | 11/15 | 60.2% | 100.0% | 99.0% |
 | fvfaudio | 31 | 6356 | 31/31 (100.0%) | 100.0% | 24/31 | 58.4% | 100.0% | 99.1% |
-| menu | 14 | 3513 | 14/14 (100.0%) | 100.0% | 12/14 | 55.9% | 100.0% | 99.1% |
+| units | 15 | 4672 | 15/15 (100.0%) | 100.0% | 11/15 | 60.2% | 100.0% | 99.2% |
+| anim | 36 | 8132 | 36/36 (100.0%) | 100.0% | 33/36 | 79.2% | 100.0% | 99.3% |
+| menu | 14 | 3513 | 14/14 (100.0%) | 100.0% | 13/14 | 77.0% | 100.0% | 99.4% |
 | exit | 4 | 2255 | 4/4 (100.0%) | 100.0% | 3/4 | 86.7% | 100.0% | 99.5% |
-| newwins | 70 | 26333 | 70/70 (100.0%) | 100.0% | 64/70 | 74.0% | 100.0% | 99.6% |
+| astgrid | 12 | 10034 | 12/12 (100.0%) | 100.0% | 9/12 | 35.7% | 100.0% | 99.6% |
+| newwins | 70 | 26333 | 70/70 (100.0%) | 100.0% | 65/70 | 78.2% | 100.0% | 99.6% |
 | inflate | 9 | 6459 | 9/9 (100.0%) | 100.0% | 8/9 | 70.8% | 100.0% | 99.6% |
 | util | 52 | 7617 | 52/52 (100.0%) | 100.0% | 45/52 | 77.1% | 100.0% | 99.7% |
 | object | 49 | 20563 | 49/49 (100.0%) | 100.0% | 47/49 | 72.0% | 100.0% | 99.8% |
 | computer | 42 | 11716 | 42/42 (100.0%) | 100.0% | 41/42 | 93.0% | 100.0% | 99.8% |
-| awayteam | 246 | 48381 | 246/246 (100.0%) | 100.0% | 242/246 | 90.9% | 100.0% | 99.8% |
+| awayteam | 246 | 48381 | 246/246 (100.0%) | 100.0% | 243/246 | 92.6% | 100.0% | 99.9% |
 | adminmnu | 23 | 9427 | 23/23 (100.0%) | 100.0% | 22/23 | 87.8% | 100.0% | 99.9% |
 | cpputils | 17 | 2323 | 17/17 (100.0%) | 100.0% | 16/17 | 90.7% | 100.0% | 99.9% |
 | tactics | 45 | 12408 | 45/45 (100.0%) | 100.0% | 41/45 | 80.0% | 100.0% | 99.9% |
@@ -91,25 +91,25 @@ The 20 highest ranked game routines by original size × (1 − instruction simil
 | address | function | source | original bytes | similarity |
 |---|---|---|---:|---:|
 | `0x62be4` | `energize_run_sprite_effect` | [bridge/energize.cpp](bridge/energize.cpp) | 1681 | 61.11% |
-| `0x22828` | `sounds_load_ambient_track` | [lib/sounds_opt.cpp](lib/sounds_opt.cpp) | 1212 | 52.32% |
-| `0x3e793` | `awaycurs_3e793` | [objects/awaycurs.cpp](objects/awaycurs.cpp) | 2308 | 79.90% |
-| `0x4828f` | `astro_run` | [astro/astro.cpp](astro/astro.cpp) | 3127 | 87.45% |
-| `0x91ebb` | `scanner_chodak_warship` | [space/scanner.cpp](space/scanner.cpp) | 2002 | 81.00% |
+| `0x3e793` | `awaycurs_3e793` | [objects/awaycurs.cpp](objects/awaycurs.cpp) | 2308 | 82.94% |
+| `0x4828f` | `astro_run` | [astro/astro.cpp](astro/astro.cpp) | 3127 | 87.91% |
+| `0x91ebb` | `scanner_chodak_warship` | [space/scanner.cpp](space/scanner.cpp) | 2002 | 81.37% |
 | `0x8743d` | `weapons_engaging_auto_defenses` | [space/weapons.cpp](space/weapons.cpp) | 1743 | 79.45% |
-| `0x897a2` | `texture_draw_tactical_grid` | [space/texture.cpp](space/texture.cpp) | 1193 | 73.55% |
-| `0x827c4` | `spcutil_827c4` | [space/spcutil.cpp](space/spcutil.cpp) | 1245 | 79.81% |
-| `0x40d2c` | `tricord_40d2c` | [objects/tricord.cpp](objects/tricord.cpp) | 1534 | 83.76% |
-| `0x67a19` | `transprm_67a19` | [bridge/transprm.cpp](bridge/transprm.cpp) | 1109 | 77.80% |
-| `0x83436` | `spcutil_initialize_combat_panels` | [space/spcutil.cpp](space/spcutil.cpp) | 6304 | 96.24% |
-| `0x82e27` | `spcutil_82e27` | [space/spcutil.cpp](space/spcutil.cpp) | 1368 | 83.58% |
-| `0x882a1` | `weapons_could_load_phaser` | [space/weapons.cpp](space/weapons.cpp) | 1273 | 82.95% |
+| `0x22828` | `sounds_load_ambient_track` | [lib/sounds_opt.cpp](lib/sounds_opt.cpp) | 1212 | 71.54% |
+| `0x40d2c` | `tricord_40d2c` | [objects/tricord.cpp](objects/tricord.cpp) | 1534 | 84.53% |
+| `0x827c4` | `spcutil_827c4` | [space/spcutil.cpp](space/spcutil.cpp) | 1245 | 82.13% |
 | `0x46d4d` | `astro_open_display_panel` | [astro/astro.cpp](astro/astro.cpp) | 2284 | 90.66% |
-| `0x4158d` | `tricord_4158d` | [objects/tricord.cpp](objects/tricord.cpp) | 821 | 74.57% |
-| `0x868ee` | `weapons_868ee` | [space/weapons.cpp](space/weapons.cpp) | 1383 | 85.78% |
-| `0x6d22c` | `mech_6d22c` | [engineer/mech.cpp](engineer/mech.cpp) | 1396 | 86.10% |
-| `0x6a559` | `transprm_6a559` | [bridge/transprm.cpp](bridge/transprm.cpp) | 677 | 72.50% |
-| `0x8ef28` | `camera_8ef28` | [space/camera.cpp](space/camera.cpp) | 716 | 75.36% |
-| `0x6bc86` | `mech_could_allocate_enough` | [engineer/mech.cpp](engineer/mech.cpp) | 2429 | 93.01% |
+| `0x882a1` | `weapons_could_load_phaser` | [space/weapons.cpp](space/weapons.cpp) | 1273 | 83.31% |
+| `0x67a19` | `transprm_67a19` | [bridge/transprm.cpp](bridge/transprm.cpp) | 1109 | 80.91% |
+| `0x4158d` | `tricord_4158d` | [objects/tricord.cpp](objects/tricord.cpp) | 821 | 75.16% |
+| `0x83436` | `spcutil_initialize_combat_panels` | [space/spcutil.cpp](space/spcutil.cpp) | 6304 | 96.88% |
+| `0x82e27` | `spcutil_82e27` | [space/spcutil.cpp](space/spcutil.cpp) | 1368 | 85.75% |
+| `0x6d22c` | `mech_6d22c` | [engineer/mech.cpp](engineer/mech.cpp) | 1396 | 86.45% |
+| `0x6a559` | `transprm_6a559` | [bridge/transprm.cpp](bridge/transprm.cpp) | 677 | 73.18% |
+| `0x868ee` | `weapons_868ee` | [space/weapons.cpp](space/weapons.cpp) | 1383 | 86.89% |
+| `0x8ef28` | `camera_8ef28` | [space/camera.cpp](space/camera.cpp) | 716 | 76.33% |
+| `0x945f9` | `geoload_instance_skipped` | [space/geoload.cpp](space/geoload.cpp) | 1483 | 89.37% |
+| `0x6bc86` | `mech_could_allocate_enough` | [engineer/mech.cpp](engineer/mech.cpp) | 2429 | 93.65% |
 
 ## Excluded catalog entries
 

@@ -1584,7 +1584,7 @@ void astro_plot_course(signed char under_way)
                                                       g_selected.loc.system,g_selected.loc.planet,
                                                       moon->flags & 2,astro_50ad4());
           universe_5c84e(moon,0xd,0xdf,0x14);
-          g_bridge_flag_334 = (undefined4)util_27a08(g_universe_text_buf);
+          g_bridge_flag_334 = (signed char)util_27a08(g_universe_text_buf);
           universe_free_text(moon);
         }
         else if (kind == 0x83 || kind == 0x84) {
@@ -2085,7 +2085,7 @@ bool astro_engage(signed char under_way)
     }
     long dx = g_ast->destination_space.x - g_ast->origin_space.x;
     long dz = g_ast->destination_space.z - g_ast->origin_space.z;
-    long dy = g_ast->destination_space.y - g_ast->origin_space.y;
+    short dy = g_ast->destination_space.y - g_ast->origin_space.y;
     double distance = sqrt(dx * dx + dy * dy + dz * dz);
     double km = distance * 87600000.0;
     g_astro_screen.distance_km = km;
@@ -2752,7 +2752,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
   idle.arg = 0;
   idle.callback = (void *)astro_idle_tick;
   newwins_add_item(window,&idle);
-  if (g_ast->flags[1] == 0) {
+  if (!g_ast->flags[1]) {
     Trigger *trigger = trigger_find_by_id(0x15);
     if (trigger == 0) {
       sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
@@ -2769,7 +2769,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
       g_ast->flags[1] = 1;
     }
   }
-  if (g_ast->flag_251 == 0) {
+  if (!g_ast->flag_251) {
     Trigger *trigger2 = trigger_find_by_id(0x45);
     if (trigger2 == 0) {
       sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
@@ -3835,7 +3835,7 @@ void astro_draw_sector_view(void)
   if (SECTOR_GRID_VISIBLE) {
     frame.grid_flag |= 4;
   }
-  if (frame.grid_flag != 0 && frame.grid_behind) {
+  if (frame.grid_flag && frame.grid_behind) {
     astgrid_drawgrids_screen_points(frame.grid_flag,5,5,5,4,frame.origin,&g_astro_grid_colors);
   }
 
@@ -4460,7 +4460,7 @@ void astro_4d80b(void)
   awayteam_select_font(4);
   cpputils_fill_rect(0x29,0x158,0x43,0x16b,0x80);
   awayteam_update_span_bounds(0x29,0x158,0x43,0x16b);
-  runtime_b0b03(local_fc,"@E: %03d",(int)(short)(g_astro_energy >> 0x10));
+  runtime_b0b03(local_fc,"@E: %03d",(int)(g_astro_energy >> 0x10));
   screen_draw_text(0x10,0x158,(Menu *)local_fc);
   cpputils_fill_rect(0x165,0x158,0x17f,0x16b,0x80);
   awayteam_update_span_bounds(0x165,0x158,0x17f,0x16b);
@@ -4476,10 +4476,10 @@ void astro_4d80b(void)
   else if ((*(undefined1 *)((char *)&DAT_00210255 + 3)) == 2) {
     awayteam_save_draw_state();
     awayteam_select_font(4);
-    if ((short)(g_static_astromap_pos_a >> 0x10) != -1) {
+    if ((g_static_astromap_pos_a >> 0x10) != -1) {
       astro_draw_system_view();
     }
-    else if ((*(undefined4 *)((char *)&g_ast_stat_sector_x + 2)) >> 0x10 != -1) {
+    else if ((*(int *)((char *)&g_ast_stat_sector_x + 2)) >> 0x10 != -1) {
       astro_draw_station_panel();
     }
     else {

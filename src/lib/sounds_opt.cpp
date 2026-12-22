@@ -612,12 +612,12 @@ DosSample *sound_open_stream(int cue, char *name, char loop, int loop_offset, in
 void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int volume)
 {
   int file_size;
-  int format;
+  long format;
   int sample_bytes;
   _SOS_START_SAMPLE *request;
   void *packed;
   int resource;
-  int size;
+  long size;
   void *handle;  /* the sample, as the other functions take it */
   DosSample *sample;
 
@@ -628,7 +628,7 @@ void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int
   g_ambient_loops = repeat;
   g_ambient_loop_offset = loop_offset;
   g_ambient_volume = volume;
-  if (*filename == (char)0 || g_music_on == (char)0 || g_sound_on == (char)0) {
+  if (*filename == 0 || g_music_on == (char)0 || g_sound_on == (char)0) {
     return;
   }
   if (g_ambient_sample) {
@@ -686,7 +686,7 @@ void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int
   sample->position = 0;
   sample->remaining = 0;
   sample->buffer_size = sample_bytes - sizeof(DosSample);
-  sample->volume = volume * g_music_volume / MaxVolume;
+  sample->volume *= g_music_volume / MaxVolume;
   sample->buffer = (char *)(sample + 1) + sizeof(_SOS_START_SAMPLE);
   sample->read = (char *)(sample + 1) + sizeof(_SOS_START_SAMPLE);
   strcpy(sample->filename, filename);
@@ -717,7 +717,7 @@ void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int
   }
   awayteam_359be(sample, sample_bytes + sizeof(_SOS_START_SAMPLE));
   resmgr_2173a(resource);
-  request = (_SOS_START_SAMPLE *)(sample + 1);
+  request = (_SOS_START_SAMPLE *)(1 + sample);
   memset(request, 0, sizeof(_SOS_START_SAMPLE));
   if (sample->format & FormatMono) {
     request->wChannel = _CENTER_CHANNEL;
@@ -727,7 +727,7 @@ void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int
     request->wChannel = _INTERLEAVED;
     request->wSampleFlags |= _VOLUME;
     if (g_sound_caps.wChannels == 0) {
-      request->wSampleFlags |= _STEREOTOMONO;
+      request->wSampleFlags = request->wSampleFlags | (_STEREOTOMONO);
     }
   }
   request->wVolume = sample->volume;

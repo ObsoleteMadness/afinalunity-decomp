@@ -287,7 +287,7 @@ undefined4 * texture_88da0(char *param_1)
   else {
     local_20 = strlen(param_1) - 3;
     for (local_1c = 0; local_1c < 3; local_1c = local_1c + 1) {
-      local_18[local_1c] = (signed char)toupper((int)param_1[local_20]);
+      local_18[local_1c] = (signed char)toupper((signed char)param_1[local_20]);
       local_20 = local_20 + 1;
     }
     local_30 = 0;
@@ -477,7 +477,7 @@ int texture_cannot_play_null(int *anim)
     awayteam_333ad(*(undefined4 *)(*anim + 0x14), *(undefined4 *)(*anim + 0x18), *(undefined4 *)(*anim + anim[5] * 4 + 0x1c), (Menu *)anim[6]);
     *(int *)(anim[2] + 0x14) = anim[6];
   } else {
-    *(undefined4 *)(anim[2] + 0x14) = *(undefined4 *)(*anim + anim[5] * 4 + 0x1c);
+    *(undefined4 *)(anim[2] + 0x14) = *(undefined4 *)(*anim + 0x1c + anim[5] * 4);
   }
   if ((int)(anim[4] + *(int *)(*anim + 4)) < (int)g_game_clock) {
     anim[5]++;
@@ -565,16 +565,16 @@ void texture_895f9(void)
   if (0xb5e < local_14) {
     g_tex_flash_deadline_a = g_game_clock;
   }
-  if (g_tex_flash_deadline_a < g_game_clock) {
+  if ((int)g_tex_flash_deadline_a < (int)g_game_clock) {
     g_tex_power_percent = ship_units08_12_percent(0);
-    if (g_tex_power_percent > 0x4b) {
+    if ((int)g_tex_power_percent > 0x4b) {
       g_tex_power_percent = 100;
     }
-    else if (g_tex_power_percent < 0xf) {
+    else if ((int)g_tex_power_percent < 0xf) {
       g_tex_power_percent = 0;
     }
-    if (g_tex_power_percent < 0x28) {
-      if (g_tex_power_percent < 0x1e) {
+    if ((int)g_tex_power_percent < 0x28) {
+      if ((int)g_tex_power_percent < 0x1e) {
         if (!!(g_space_anim_a)) {
           g_space_anim_a = '\0';
           anim_794f3(0);
@@ -655,7 +655,7 @@ struct TacticalGridFrame {
 
 /** Update the tactical grid as the ship moves and redraw its projected depth rows.
  *  @note DOS VA 0x897a2, 1193 bytes. */
-void texture_draw_tactical_grid(undefined4 view, undefined4 scene)
+void texture_draw_tactical_grid(short view, undefined4 scene)
 {
   unsigned int index;
   TacticalGridFrame frame;
@@ -707,7 +707,7 @@ void texture_draw_tactical_grid(undefined4 view, undefined4 scene)
     screen_draw_hline(index * frame.spacing + 0x1c + g_grid_pixel_y,0x51,0x111,0x83);
   }
   frame.line_count = 0;
-  for (index = 0; index < (uint)((int)frame.cell_count >> 1); index++) {
+  for (index = 0; index < (signed char)((int)frame.cell_count >> 1); index++) {
     frame.depth_row = index * (frame.spacing >> 1) + (g_grid_pixel_depth >> 1);
     frame.depth_inset = (int)(frame.depth_row * 1.6041666);
     frame.depth_row = frame.depth_row + 0xdc;
@@ -1167,7 +1167,7 @@ void texture_draw_tactical_track(int ship, int points, unsigned char color)
               frame.screen_pixel = (char *)(frame.screen_y * g_screen_width + (int)PTR_DAT_0010534c + frame.screen_x);
               awayteam_3508c(frame.screen_x,frame.screen_y,color);
               *(int *)(frame.point_index * 8 + (int)frame.previous) = frame.screen_x;
-              *(int *)((int)frame.previous + frame.point_index * 8 + 4) = frame.screen_y;
+              *(int *)(4 + frame.point_index * 8 + (int)frame.previous) = frame.screen_y;
             }
           }
         }
@@ -1412,7 +1412,7 @@ void texture_collision_imminent(int ship)
   if ((*(int *)(ship + 0x15) >> 24) == 2) {
     frame.player_ship = 1;
   }
-  if (frame.player_ship == 0 || (frame.player_ship != 0 && *(byte *)(ship + 0x554))) {
+  if (!frame.player_ship || (frame.player_ship && *(byte *)(ship + 0x554))) {
     frame.automatic_steering = 1;
   }
   else {
@@ -1981,7 +1981,7 @@ void texture_8c55b(int param_1,float *param_2,float *param_3)
   local_24 = 0.0;
   local_18 = runtime_b80bc(local_70,local_68);
   *param_3 = (float)local_18;
-  if ((*(float *)&g_motion_x_hi) < *param_3) {
+  if (*param_3 > (*(float * ) & g_motion_x_hi)) {
     *param_3 = *param_3 + (*(float *)&g_motion_x_step);
   }
   if (*param_3 > (*(float *)&g_motion_x_max)) {

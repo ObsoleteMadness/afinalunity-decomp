@@ -192,10 +192,10 @@ undefined4 spcutil_827c4(void)
   int local_2c;
   uint local_24;
   signed char local_14;
-  uint local_18;
+  int local_18;
 
   local_24 = true;
-  if (((int)g_space_init_mode < 0) || (5 < (int)g_space_init_mode)) {
+  if ((g_space_init_mode < 0) || (5 < (int)g_space_init_mode)) {
     g_space_init_mode = 3;
   }
   g_reactor_warning_active = 0;
@@ -206,7 +206,7 @@ undefined4 spcutil_827c4(void)
   do {
     local_1c = g_space_env_ptr + 0x14 + g_space_init_mode * 0x10;
     util_2891e(*(undefined4 *)(g_space_env_ptr + 0x7c),6);
-    *(undefined1 *)(*(int *)(g_space_env_ptr + 0x7c) + g_space_init_mode * 0x40) = 1;
+    *(undefined1 * )(g_space_init_mode * 0x40 + *(int * )(g_space_env_ptr + 0x7c)) = 1;
     spcutil_833f1();
     if (g_space_init_mode == 1) {
       runtime_b0b03(*(undefined4 *)(*(int *)(*(int *)(g_space_env_ptr + 0x28) + 0x9f8) + 0x10),"%-2d", g_space_saved_block / 0x2e);
@@ -241,8 +241,10 @@ undefined4 spcutil_827c4(void)
       if (((*(int *)&g_Combat_211380->field_0xc == 0) || ((*(unsigned *)(*(int *)&g_Combat_211380->field_0xc + 0x28) & 0x80) != 0)) || (*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x24) != 0)) {
         local_24 = false;
       }
-      if ((*(int *)&g_Combat_211380->field_0x4 != 0) && ((*(float *)&g_space_threshold_a) < runtime_b81ec((float *)(*(int *)&g_Combat_211380->field_0x4 + 300), (float *)(*(int *)&g_Combat_211380->field_0xc + 300)))) {
-        stars_class_cue();
+      if (*(int * ) & g_Combat_211380->field_0x4 != 0) {
+        if ((*(float * ) & g_space_threshold_a) < runtime_b81ec((float * )(*(int * ) & g_Combat_211380->field_0x4 + 300),(float * )(*(int * ) & g_Combat_211380->field_0xc + 300))) {
+          stars_class_cue();
+        }
       }
       if (g_fx_list_a != 0) {
         fx_update_ship_explosions();
@@ -317,7 +319,7 @@ void spcutil_82ca1(void)
 {
   int local_24;
   int local_20;
-  uint local_1c;
+  int local_1c;
   uint local_18;
   int local_14;
 
@@ -355,7 +357,7 @@ void spcutil_82ca1(void)
   return;
 }
 
-undefined4 spcutil_82e27(uint *param_1)
+unsigned char spcutil_82e27(uint *param_1)
 
 {
   uint local_34;
@@ -372,11 +374,11 @@ undefined4 spcutil_82e27(uint *param_1)
   mouse_poll(&g_space_mouse);
   local_28 = 0;
   space_flight_keys((FlightControlState *)(*(int *)&g_Combat_211380->field_0xc + 0x15c));
-  for (local_1c = 0; local_1c < *param_1; local_1c = local_1c + 1) {
-    if ((((*(int *)(param_1[1] + local_1c * 0x54 + 4) < g_space_mouse_x) && (*(int *)(param_1[1] + local_1c * 0x54 + 8) < g_space_mouse_y)) && (g_space_mouse_x < *(int *)(param_1[1] + local_1c * 0x54 + 0xc))) && ((g_space_mouse_y < *(int *)(param_1[1] + local_1c * 0x54 + 0x10) && (*(signed char *)(param_1[1] + local_1c * 0x54) != (signed char)'\0')))) {
+  for (local_1c = 0; local_1c < *param_1; local_1c++) {
+    if ((((g_space_mouse_x > *(int * )(param_1[1] + local_1c * 0x54 + 4)) && (g_space_mouse_y > *(int * )(param_1[1] + local_1c * 0x54 + 8))) && (g_space_mouse_x < *(int * )(param_1[1] + local_1c * 0x54 + 0xc))) && ((g_space_mouse_y < *(int * )(param_1[1] + local_1c * 0x54 + 0x10) && (*(signed char * )(param_1[1] + local_1c * 0x54) != (signed char)'\0')))) {
       local_28 = param_1[1] + local_1c * 0x54;
       if (*(signed char *)(param_1[1] + local_1c * 0x54 + 0x48) != (signed char)'\0') {
-        (**(code **)(local_1c * 0x54 + param_1[1] + 0x4c)) (*(undefined4 *)(param_1[1] + local_1c * 0x54 + 0x20));
+        (**(code * *)(0x4c + param_1[1] + local_1c * 0x54)) (*(undefined4 *)(param_1[1] + local_1c * 0x54 + 0x20));
       }
       if (*(int *)(local_28 + 0x34) != 0) {
         (**(code **)(local_28 + 0x34))(local_28);
@@ -436,7 +438,7 @@ undefined4 spcutil_82e27(uint *param_1)
       }
     }
   }
-  for (local_1c = 0; local_1c < *param_1; local_1c = local_1c + 1) {
+  for (local_1c = 0; local_1c < *param_1; local_1c++) {
     if ((*(int *)(param_1[1] + local_1c * 0x54 + 0x1c) == 1)) {
       local_20 = button_release_if_due(*(undefined4 *)(param_1[1] + local_1c * 0x54 + 0x20));
       local_2c = g_space_flags;
@@ -884,8 +886,7 @@ unsigned char spcutil_initialize_combat_panels(void)
     screenio_2a0a1(combat_panel_address(frame.control_index),0,4,&frame.next_control);
     screenio_29b70(combat_panel_address(frame.control_index),0x19,0x1a,&frame.next_control);
     screenio_2a7cb(combat_panel_address(frame.control_index),0x1b,&frame.next_control);
-    *(undefined4 *)(*(int *)(frame.control_index * 0x10 + g_space_env_ptr + 0x18) + 0x660) =
-         **(undefined4 **)(g_space_env_ptr + 0xa4);
+    *(undefined4 * )(*(int * )(frame.control_index * 0x10 + (g_space_env_ptr + 0x18)) + 0x660) = * *(undefined4 * *)(g_space_env_ptr + 0xa4);
     *(undefined4 *)(*(int *)(g_space_env_ptr + frame.control_index * 0x10 + 0x18) + 0x24) =
          *(undefined4 *)(*(int *)(g_space_env_ptr + 0xa4) + 8);
     *(undefined4 *)(*(int *)(g_space_env_ptr + frame.control_index * 0x10 + 0x18) + 0x564) = 0;
@@ -961,7 +962,7 @@ struct NEW_resmgr_21aa9_10 { char pad[16]; NEW_resmgr_21aa9_10(...); };
 void spcutil_84cd6(void)
 
 {
-  short sVar1;
+  int sVar1;
   Menu *self;
   uint local_20;
   void *pvVar2;
@@ -1043,7 +1044,7 @@ uint spcutil_84f9c(int param_1)
 
 {
   int local_20;
-  uint local_1c;
+  int local_1c;
   int local_18;
   int local_14;
 

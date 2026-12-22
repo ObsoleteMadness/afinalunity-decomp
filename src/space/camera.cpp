@@ -223,12 +223,11 @@ void camera_8ef28(int param_1)
   bool local_14;
   undefined4 extraout_EDX_00;
   undefined4 extraout_EDX;
-  Menu *self;
   int iVar2;
-  SCRIPT *pSVar3;
   undefined4 extraout_EAX_00;
   undefined4 extraout_EAX;
   int iVar1;
+  SCRIPT *pSVar3;
 
   iVar1 = *(int *)(param_1 + 0x564);
   local_14 = *(int *)(param_1 + 0x15) >> 0x18 != 2 || g_ai_active != 0;
@@ -256,7 +255,7 @@ void camera_8ef28(int param_1)
   }
   else {
     sqrt((double)((*(int *)(g_ast_stat + 0x14) + -0x26) * (*(int *)(g_ast_stat + 0x14) + -0x26) + (*(int *)(g_ast_stat + 0x18) + -0x3f) * (*(int *)(g_ast_stat + 0x18) + -0x3f) + (*(int *)(g_ast_stat + 0x1c) + -0x19) * (*(int *)(g_ast_stat + 0x1c) + -0x19))) ;
-    if ((float)(double)sqrt((double)((*(int *)(g_ast_stat + 0x14) + -3) * (*(int *)(g_ast_stat + 0x14) + -3) + (*(int *)(g_ast_stat + 0x18) + -0x5a) * (*(int *)(g_ast_stat + 0x18) + -0x5a) + (*(int *)(g_ast_stat + 0x1c) + -0x6e) * (*(int *)(g_ast_stat + 0x1c) + -0x6e) )) > (float)(double)CONCAT44(extraout_EDX_00,extraout_EAX_00)) {
+    if ((float)(double)sqrt((double)((*(int * )(g_ast_stat + 0x14) + -3) * (*(int * )(g_ast_stat + 0x14) + -3) + (*(int * )(0x18 + g_ast_stat) + -0x5a) * (*(int * )(g_ast_stat + 0x18) + -0x5a) + (*(int * )(g_ast_stat + 0x1c) + -0x6e) * (*(int * )(g_ast_stat + 0x1c) + -0x6e))) > (float)(double)CONCAT44(extraout_EDX_00,extraout_EAX_00)) {
       astro_4f7ec(1);
     }
     else {
@@ -267,7 +266,7 @@ void camera_8ef28(int param_1)
     }
     cpputils_clear_screen(0);
     pSVar3 = (SCRIPT *)fvfaudio_16894();
-    self = (Menu *)resmgr_2160c("STANDARD.PAL",pSVar3);
+    Menu * self = (Menu *)resmgr_2160c("STANDARD.PAL",pSVar3);
     memcpy(&g_palette_upper_half,self,0x180);
     resmgr_free(self);
     cpputils_show_palette();
@@ -393,7 +392,7 @@ void camera_try_increasing_camera(int ship, int mode, int priority)
             free_slot[2] = *(undefined4 *)(&g_camera_mode_params + mode * 4);
             free_slot[3] = priority;
             free_slot[5] = 0;
-            if ((int)free_slot[2] < 0 || (int)free_slot[2] >= 19) {
+            if (free_slot[2] < 0 || (int)free_slot[2] >= 19) {
               *free_slot = (undefined4)(PTR_FUN_00167e98);
             }
             else {
@@ -548,7 +547,7 @@ void camera_8f924(void)
 
   ship = 0;
   attempts = 0;
-  if ((int)g_camera_cut_deadline > (int)g_game_clock) {
+  if ((short)g_camera_cut_deadline > (int)g_game_clock) {
     if ((((int)(g_camera_cut_deadline - g_game_clock) > 0) ? (int)(g_camera_cut_deadline - g_game_clock) : -(int)(g_camera_cut_deadline - g_game_clock)) > 0x110d) {
       g_camera_cut_deadline = g_game_clock;
     }
@@ -628,7 +627,7 @@ void camera_8fb92(int delta_angle)
   if ((((int)(g_camera_hold_deadline - g_game_clock) > 0) ? (int)(g_camera_hold_deadline - g_game_clock) : -(int)(g_camera_hold_deadline - g_game_clock)) > 0x110d) {
     g_camera_hold_deadline = g_game_clock;
   }
-  if ((int)g_camera_held_ship == delta_angle && (int)g_camera_hold_deadline > (int)g_game_clock) {
+  if ((short)g_camera_held_ship == delta_angle && (int)g_camera_hold_deadline > (int)g_game_clock) {
     return;
   }
   g_camera_time_accum += delta_angle;
@@ -1003,7 +1002,7 @@ char camera_907ae(void)
   diff[0] = *(float *)(ship + 300) - *(float *)&g_Camera_211344->field_0x1c;
   diff[1] = *(float *)&g_Camera_211344->field_0x24 - *(float *)(ship + 0x134);
   diff[2] = *(float *)(ship + 0x130) - *(float *)&g_Camera_211344->field_0x20;
-  if (0.0f == diff[0] && diff[1] == 0.0f && 0.0f == diff[2]) {
+  if (0.0f == diff[0] && 0.0f == diff[1] && 0.0f == diff[2]) {
     diff[1] = 1.0f;
   }
   mat = (undefined *)(runtime_b94d0());

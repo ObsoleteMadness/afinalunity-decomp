@@ -455,7 +455,7 @@ SHIPUNIT * gl_could_create_global(int param_1)
       mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\gl.cpp",0x109);
       sttng_fatal_error(0,"Could not create system units.",config_error_exit_code());
     }
-    *(int *)&local_1c->field_0x50 = *(int *)(param_1 + 0x15) >> 0x18;
+    *(int *)&local_1c->field_0x50 = *(signed char *)(param_1 + 0x18);
     local_1c->field33_0x24 = 0x14;
     local_1c->field32_0x20 = (int)pvVar2;
     memcpy(pvVar2, other_ship_unit_defaults, local_1c->field33_0x24 * 0x9c);
@@ -908,7 +908,7 @@ void gl_71c37(uint *param_1)
   int local_14;
   
   for (local_18 = 0; local_18 < *param_1; local_18++) {
-    if (((*(int *)(param_1[1] + local_18 * 0x54 + 0x1c) == 4) && (iVar1 = *(int *)(param_1[1] + local_18 * 0x54 + 0x20), *(int *)(iVar1 + 0x2c) != 0)) && ((*(unsigned *)(iVar1 + 0x18) & 0x10) != 0)) {
+    if (((*(int *)(param_1[1] + local_18 * 0x54 + 0x1c) == 4) && (iVar1 = *(int *)(param_1[1] + local_18 * 0x54 + 0x20), *(int *)(iVar1 + 0x2c))) && ((*(unsigned *)(iVar1 + 0x18) & 0x10) != 0)) {
       iVar1 = *(int *)(iVar1 + 0x2c);
       if (*(int *)(iVar1 + 0x60) > 0) {
         local_14 = 0x10;
@@ -1144,7 +1144,7 @@ void gl_7205a(int param_1)
     if (*(int *)(param_1 + 100) > 0) {
       local_14 = (undefined *)(int)ROUND(__CHP(g_x87_lost));
       for (local_28 = (undefined *)0x0; (local_28 < local_14 && (local_28 < (undefined *)0x64));
-          local_28 = local_28 + 1) {
+          local_28++) {
         if (((uint)local_28 & 1) != 0) {
           screen_draw_hline(0x163 - (int)local_28,0xd2,0xe6,0x23);
         }
@@ -1648,8 +1648,12 @@ void ship_reactor_tick(int ship_address)
       }
     }
     frame.efficiency = (int)(frame.load * frame.condition * reactor_primary_efficiency_scale);
-    if (frame.wear && ship_address == DAT_001896a8 && (frame.system->condition <= 0x32 || frame.efficiency < 0x36)) {
-      reactor_warning(0, frame.efficiency, frame.system->condition);
+    if (frame.wear) {
+      if (ship_address == DAT_001896a8) {
+        if (frame.system->condition <= 0x32 || frame.efficiency < 0x36) {
+          reactor_warning(0, frame.efficiency, frame.system->condition);
+        }
+      }
     }
   }
   else {
@@ -1688,13 +1692,14 @@ void ship_reactor_tick(int ship_address)
         }
       }
     }
-    else if (frame.load * reactor_secondary_recovery_threshold < frame.condition &&
-             frame.state->reserve > 25 && frame.state->secondary_wear_tick < (int)g_game_clock) {
-      ++frame.system->condition;
-      if (frame.system->condition > 95) {
-        frame.system->condition = 95;
+    else if (frame.load * reactor_secondary_recovery_threshold < frame.condition && frame.state->reserve > 25) {
+      if (frame.state->secondary_wear_tick < (int)g_game_clock) {
+        ++frame.system->condition;
+        if (frame.system->condition > 95) {
+          frame.system->condition = 95;
+        }
+        frame.state->secondary_wear_tick = (int)g_game_clock + 0x110d;
       }
-      frame.state->secondary_wear_tick = (int)g_game_clock + 0x110d;
     }
     frame.efficiency = (int)(frame.load * frame.condition * reactor_secondary_efficiency_scale);
     if (frame.wear && (frame.system->condition <= 0x32 || frame.efficiency < 0x36) && ship_address == DAT_001896a8) {

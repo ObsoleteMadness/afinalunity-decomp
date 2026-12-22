@@ -480,7 +480,7 @@ void menu_unknown_menu_item(void)
   btn_data = 0;
   heading_data = 0;
   for (idx = 0; idx < 7; idx++) {
-    slot = *(int *)((idx + 0x1e) * 0x54 + *(int *)(g_space_env_ptr + 0x58) + 0x20);
+    slot = *(int *)((char *)((idx + 0x1e) * 0x54) + *(int *)(g_space_env_ptr + 0x58) + 0x20);
     list_node = (int *)lists_nth(g_menu_list, idx + g_menu_scroll);
     if (list_node != (int *)0 && slot != 0) {
       item = (uint *)*list_node;

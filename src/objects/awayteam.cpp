@@ -839,7 +839,7 @@ void dbgmenu_combat_toggle_debug(void)
 {
   int *flag;
   char text[8];
-  unsigned ship;
+  int ship;
 
   if (g_Combat_211380 == 0) {
     mono_message("ERROR: Space combat not initialized yet.");
@@ -2267,31 +2267,33 @@ void awayteam_inventory_add(int id)
   else {
     items = g_away_items;
   }
-  if (id == TOOL_PHASER && !(g_away_phaser_panel == 0 || g_away_phaser_slider != 0)) {
-    delete g_away_phaser_panel;
-    g_away_phaser_panel = new ("..\\objects\\awayteam.cpp", 0x6cc) NewwinsWindow(g_away_hud_window, 0x19a, 0x191, 0x27f, 0x1a4, 0);
-    handler.event = WIN_ENTER;
-    handler.arg = 0;
-    handler.callback = (void *)awayteam_phaser_hover;
-    newwins_add_item(g_away_phaser_panel, &handler);
-    handler.event = WIN_LEAVE;
-    handler.arg = 1;
-    handler.callback = (void *)awayteam_phaser_hover;
-    newwins_add_item(g_away_phaser_panel, &handler);
-    handler.event = WIN_PRESS;
-    handler.arg = 0;
-    handler.callback = (void *)awayteam_phaser_slide;
-    newwins_add_item(g_away_phaser_panel, &handler);
-    handler.event = WIN_DRAG;
-    handler.arg = 0;
-    handler.callback = (void *)awayteam_phaser_slide;
-    newwins_add_item(g_away_phaser_panel, &handler);
-    g_away_phaser_slider = new ("..\\objects\\awayteam.cpp", 0x6d5) NewwinsWindow(g_away_phaser_panel, 2, 2, 0x12, 0x15, 1);
-    g_away_phaser_slider->flags |= 0x10;
-    handler.event = WIN_DRAW;
-    handler.arg = 0;
-    handler.callback = (void *)awayteam_draw_phaser_slider;
-    newwins_add_item(g_away_phaser_slider, &handler);
+  if (id == TOOL_PHASER) {
+    if (!(g_away_phaser_panel == 0 || g_away_phaser_slider != 0)) {
+      delete g_away_phaser_panel;
+      g_away_phaser_panel = new ("..\\objects\\awayteam.cpp", 0x6cc) NewwinsWindow(g_away_hud_window, 0x19a, 0x191, 0x27f, 0x1a4, 0);
+      handler.event = WIN_ENTER;
+      handler.arg = 0;
+      handler.callback = (void *)awayteam_phaser_hover;
+      newwins_add_item(g_away_phaser_panel, &handler);
+      handler.event = WIN_LEAVE;
+      handler.arg = 1;
+      handler.callback = (void *)awayteam_phaser_hover;
+      newwins_add_item(g_away_phaser_panel, &handler);
+      handler.event = WIN_PRESS;
+      handler.arg = 0;
+      handler.callback = (void *)awayteam_phaser_slide;
+      newwins_add_item(g_away_phaser_panel, &handler);
+      handler.event = WIN_DRAG;
+      handler.arg = 0;
+      handler.callback = (void *)awayteam_phaser_slide;
+      newwins_add_item(g_away_phaser_panel, &handler);
+      g_away_phaser_slider = new ("..\\objects\\awayteam.cpp", 0x6d5) NewwinsWindow(g_away_phaser_panel, 2, 2, 0x12, 0x15, 1);
+      g_away_phaser_slider->flags |= 0x10;
+      handler.event = WIN_DRAW;
+      handler.arg = 0;
+      handler.callback = (void *)awayteam_draw_phaser_slider;
+      newwins_add_item(g_away_phaser_slider, &handler);
+    }
   }
   items[g_away_items_used].id = id;
   items[g_away_items_used].unknown_04 = 0;

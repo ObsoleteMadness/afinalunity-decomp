@@ -756,7 +756,6 @@ int fractal_sphere_point(...);
 void astgrid_541c8(int *out_x, int *out_y, int *out_z, short radius, int x1, int y1, int z1, int x2, int y2, int z2)
 {
   float vec[3];
-  int dz;
   int dx;
   int dy;
   short elev;
@@ -764,21 +763,23 @@ void astgrid_541c8(int *out_x, int *out_y, int *out_z, short radius, int x1, int
 
   dy = y2 - y1;
   dx = x2 - x1;
-  dz = z2 - z1;
+  int dz = z2 - z1;
   azim = (short)fractal_atan2(dx, dz);
   elev = (short)fractal_atan2(dy, dz);
-  if (elev != 0 && elev != 0x1000) {
-    if (elev < 0x1000) {
-      elev = 0x1000 - elev;
-    }
-    else if (elev > 0x1000 && elev < 0x2000) {
-      elev = elev - 0x1000;
-    }
-    else if (elev > 0x2000 && elev < 0x3000) {
-      elev = 0x3000 - elev;
-    }
-    else if (elev > 0x3000 && elev < 0x4000) {
-      elev = elev - 0x3000;
+  if (elev != 0) {
+    if (elev != 0x1000) {
+      if (elev < 0x1000) {
+        elev = 0x1000 - elev;
+      }
+      else if (elev > 0x1000 && elev < 0x2000) {
+        elev = elev - 0x1000;
+      }
+      else if (elev > 0x2000 && elev < 0x3000) {
+        elev = 0x3000 - elev;
+      }
+      else if (elev > 0x3000 && elev < 0x4000) {
+        elev = elev - 0x3000;
+      }
     }
   }
   fractal_sphere_point(vec, (int)radius, (int)azim, (int)elev);
@@ -787,10 +788,8 @@ void astgrid_541c8(int *out_x, int *out_y, int *out_z, short radius, int x1, int
       vec[2] *= -1.0f;
     }
   }
-  if (dz < 0) {
-    if (vec[1] > 0.0f) {
-      vec[1] *= -1.0f;
-    }
+  if (dz < 0 && vec[1] > 0.0f) {
+    vec[1] *= -1.0f;
   }
   *out_x = (int)vec[0];
   *out_y = (int)vec[2];

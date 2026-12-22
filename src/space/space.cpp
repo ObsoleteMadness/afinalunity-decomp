@@ -498,7 +498,7 @@ int space_80e90(void)
   int local_24;
   int local_20;
   int local_1c;
-  uint local_18;
+  int local_18;
   uint local_14;
   
   local_14 = false;
@@ -598,7 +598,7 @@ SpcEnv * space_error_couldn_t(void)
   *(undefined4 *)&pSVar1->field_0x90 = 0;
   *(undefined4 *)&pSVar1->field_0x94 = 0;
   *(undefined4 *)&pSVar1->field_0x98 = 0;
-  if (g_difficulty >= 1) {
+  if ((int)g_difficulty >= 1) {
     pSVar1->field_0x75 = 0;
   }
   else {
@@ -617,7 +617,7 @@ undefined1 space_space_structure_seems(void)
     local_14 = 0;
   }
   else {
-    if ((signed char)DAT_001896a4[0x2a] != -0x31) {
+    if ((unsigned char)DAT_001896a4[0x2a] != -0x31) {
       mono_print("%s\n","Space structure seems corrupt.");
       mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x198);
       sttng_fatal_error(0,"Space structure seems corrupt.",config_error_exit_code());
@@ -649,7 +649,7 @@ undefined4 space_space_combat_reduced(void)
   undefined4 local_24;
   uint local_20;
   int local_1c;
-  uint local_18;
+  int local_18;
   int local_14;
   
   sprite_free(*(undefined4 *)(DAT_001896a4[0x21] + 0x10),"..\\space\\space.cpp",0x1ae);
@@ -910,9 +910,9 @@ void space_bad_file_load(undefined4 param_1)
   int local_24;
   int local_20;
   int local_1c;
+
   undefined1 local_18 [4];
   undefined1 local_14 [4];
-  
   if (g_Combat_211380 != (Combat *)0x0) {
     memset(g_Combat_211380,0,0x40);
     *(undefined4 *)&g_Combat_211380->field_0x3c = 0xffffffff;
@@ -975,16 +975,20 @@ void space_bad_file_load(undefined4 param_1)
         **(int **)(local_28 + 0x88) = local_1c;
       }
       runtime_b0dcd(&local_1c,4,1,param_1);
-      if ((local_1c != -1) && (*(int *)(local_28 + 0x88) != 0)) {
-        *(int *)(*(int *)(local_28 + 0x88) + 4) = local_1c;
+      if (local_1c != -1) {
+        if (*(int * )(local_28 + 0x88) != 0) {
+          *(int *)(*(int *)(local_28 + 0x88) + 4) = local_1c;
+        }
       }
       runtime_b0dcd(&local_1c,4,1,param_1);
       if ((local_1c != -1) && (*(int *)(local_28 + 0x8c) != 0)) {
         **(int **)(local_28 + 0x8c) = local_1c;
       }
       runtime_b0dcd(&local_1c,4,1,param_1);
-      if ((local_1c != -1) && (*(int *)(local_28 + 0x8c) != 0)) {
-        *(int *)(*(int *)(local_28 + 0x8c) + 4) = local_1c;
+      if (local_1c != -1) {
+        if (*(int * )(local_28 + 0x8c) != 0) {
+          *(int *)(*(int *)(local_28 + 0x8c) + 4) = local_1c;
+        }
       }
     }
     gl_70430(DAT_001896a8);

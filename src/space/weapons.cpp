@@ -252,7 +252,7 @@ void weapons_draw_starfield(Star *stars)
   scale = g_view_width / 320.0f;
   if (roll != 0)
     runtime_b8004(&s, &c, roll);
-  for (i = 0; i < 0x5dc; i++, star++) {
+  for (i = 0; i < 0x5dc; ++i, star++) {
     x = star->x + dx;
     y = star->y + dy;
     if (x >= g_star_wrap_x)
@@ -566,7 +566,7 @@ void weapons_target_cloaked_no(int firing_ship, char target_lock, int spread)
   frame.player_firing = '\0';
   if (firing_ship != 0 && *(int *)(firing_ship + 0x548) != 0 &&
       *(int *)(firing_ship + 0x564) != 0) {
-    if ((*(byte *)(firing_ship + 0x29) & 4) == 0) {
+    if (((int)*(byte *)(firing_ship + 0x29) & 4) == 0) {
       frame.weapons_disabled = 1;
     }
     else {
@@ -881,8 +881,8 @@ void weapons_target_cloaked_no(int firing_ship, char target_lock, int spread)
 void weapons_868ee(void)
 
 {
-  uint local_58;
   int local_4c;
+  uint local_58;
   int local_48;
   float local_40;
   float local_3c;
@@ -900,7 +900,7 @@ void weapons_868ee(void)
   local_28 = 0;
   local_2c = 0;
   do {
-    if (*(signed char *)(local_28 * 0x58 + g_weapons_state + 1) != (signed char)'\0') {
+    if (*(signed char *)(1 + g_weapons_state + local_28 * 0x58) != (signed char)'\0') {
       local_2c++;
       local_34 = (char *)(g_weapons_state + local_28 * 0x58);
       if (*(int *)(local_34 + 0x18) <= g_game_clock) {
@@ -953,7 +953,7 @@ void weapons_868ee(void)
         else {
           *(int *)(local_34 + 0xc) = *(int *)(local_34 + 0xc) + 1;
           *(undefined4 *)(*(int *)(local_34 + 0x48) + 0x14) = (*(undefined4 *)(local_34 + 0xc));
-          if (*(int *)(local_34 + 0x10) <= *(int *)(local_34 + 0xc)) {
+          if (*(int * )(local_34 + 0xc) >= *(int * )(local_34 + 0x10)) {
             local_34[0xc] = '\0';
             local_34[0xd] = '\0';
             local_34[0xe] = '\0';
@@ -1678,7 +1678,7 @@ undefined1 weapons_could_load_phaser(int param_1,undefined4 param_2)
       return 0;
   }
   uVar6 = 2;
-  for (local_24 = 0; local_24 < uVar6; local_24 = local_24 + 1) {
+  for (local_24 = 0; local_24 < uVar6; local_24++) {
     memcpy((void *)(local_24 * 0xc + param_1 + 0x56c),local_2c + local_24 * 0xc,0xc);
   }
   if (local_20 != 0) {
@@ -1693,7 +1693,7 @@ undefined1 weapons_could_load_phaser(int param_1,undefined4 param_2)
   else {
     local_1c = *(int *)(*(int *)(param_1 + 0x564) + 0x20) + 0x4e0;
   }
-  for (local_24 = 0; local_24 < *(uint *)(param_1 + 0x590); local_24 = local_24 + 1) {
+  for (local_24 = 0; local_24 < *(uint *)(param_1 + 0x590); local_24++) {
     pvVar1 = _ncalloc(0x7c,"p->obj","..\\space\\weapons.cpp",0x7b0);
     *(void **)(local_24 * 0x3c + param_1 + 0x59c) = pvVar1;
     if (*(int *)(local_24 * 0x3c + param_1 + 0x59c) == 0) {

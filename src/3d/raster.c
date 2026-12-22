@@ -15,6 +15,9 @@
 
 #include "lib3d.h"
 
+/** Rasterizer state flag, cleared by raster_reset_flag. [asm] Was Ghidra DAT_001888a8 (DOS 0x1888a8). */
+#define g_raster_state_flag (DAT_001888a8)
+
 typedef void (*SpanFn)(void);
 typedef int (*EdgeFn)(void);
 
@@ -685,7 +688,7 @@ extern int DAT_001888a8;
 /** @brief Clears the rasterizer state flag at DOS 0x1888a8.  @note DOS VA 0xc8670 [asm], 9 bytes. */
 void raster_reset_flag(void)
 {
-    DAT_001888a8 = 0;
+    g_raster_state_flag = 0;
 }
 
 /** @brief Flat: nothing to step.  @note DOS VA 0xbe9ec [asm]. */

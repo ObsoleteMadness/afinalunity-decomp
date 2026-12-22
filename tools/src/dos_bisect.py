@@ -36,7 +36,7 @@ def trial(entries, until, timeout):
     if "undefined symbols 0" not in p.stdout:
         raise SystemExit("link failed: " + p.stdout[-500:])
     subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(R / "build/dos_run/rerun.ps1")],
-                   check=True, capture_output=True)
+                   check=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)   # no pipes: DOSBox inherits them and never closes them
     t0 = time.time(); seen = set()
     while time.time() - t0 < timeout:
         try:

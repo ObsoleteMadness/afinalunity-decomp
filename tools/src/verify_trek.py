@@ -17,6 +17,7 @@ import subprocess
 import sys
 import tempfile
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 R = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(R / "tools")); sys.path.insert(0, str(R / "tools/re"))
 import le_loader
@@ -175,10 +176,10 @@ def select_modules(parser, args):
     return modules
 
 
-def verify_module(f, names, obj, le, fixes, sizes, args):
+def verify_module(f, names, obj, le, fixes, sizes, args, compiled=None):
     counts = Counter()
     try:
-        ok, log = compile_obj(T / f, obj)
+        ok, log = compiled.result() if compiled else compile_obj(T / f, obj)
         if not ok or not obj.is_file():
             print(f"{f:28} COMPILE ERROR\n{log.rstrip() or 'Watcom did not produce an object file'}")
             counts["unchecked"] = len(names)
@@ -280,8 +281,43 @@ def mask_code(code, expand_leave=False):
     return out
 
 
+FILLER = (b"\x8d\x40\x00", b"\x8b\xc0", b"\x90")      # lea eax,[eax+0] / mov eax,eax / nop
+
+def table_filler(code, base, fixups):
+    """Offsets of the 1-3 filler bytes Watcom puts before a jump table to align it on 4 bytes. How many there are depends only on where the
+    function lands in its object, never on its source (76 of the original's 77 debug-code tables are 4-aligned).
+    A table is a run of two or more consecutive relocated dwords, 4-aligned, right after `jmp`/`ret` + filler."""
+    drop = set()
+    for i in range(4, len(code) - 7):
+        if (base + i) % 4 or base + i not in fixups or base + i + 4 not in fixups or base + i - 4 in fixups:
+            continue
+        for f in FILLER:
+            j = i - len(f)
+            if bytes(code[j:i]) == f and (j >= 5 and code[j - 5] == 0xE9 or j >= 2 and code[j - 2] == 0xEB or j >= 1 and code[j - 1] == 0xC3):
+                drop.update(range(j, i))
+                break
+    return drop
+
+
+def drop_filler(code, drop):
+    """code without the bytes at `drop`; relative jumps across them are re-based, so they still reach the same instruction."""
+    import capstone
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32); md.skipdata = True
+    code = bytearray(code); order = sorted(drop)
+    gone = lambda a: sum(d < a for d in order)
+    for x in md.disasm(bytes(code), 0):
+        if x.id and x.mnemonic[0] == "j" and x.op_str.startswith("0x"):
+            n = 1 if x.size == 2 else 4 if x.size in (5, 6) else 0; at = x.address + x.size - n; end = x.address + x.size
+            disp = int.from_bytes(code[at:at + n], "little", signed=True); target = end + disp
+            disp += (gone(end) - gone(target))
+            if n: code[at:at + n] = disp.to_bytes(n, "little", signed=True)
+    return bytearray(b for i, b in enumerate(code) if i not in drop)
+
+
 def normalize(va, orig, fixes, off, mine, mask, expand_leave=True):
-    """expand_leave: Watcom 10.0a's `leave` stands for the original compiler's `mov esp,ebp; pop ebp` (C++ modules; not assembly)."""
+    """expand_leave: Watcom 10.0a's `leave` stands for the original compiler's `mov esp,ebp; pop ebp` (C++ modules; not assembly).
+    Relocated fields are zeroed and jump-table alignment filler (table_filler) is dropped, on both sides."""
+    dropo, dropm = (table_filler(orig, va, fixes), table_filler(mine, off, mask)) if expand_leave else (set(), set())
     orig = bytearray(orig)
     mine = bytearray(mine)
     for i in range(len(mine)):
@@ -291,6 +327,10 @@ def normalize(va, orig, fixes, off, mine, mask, expand_leave=True):
         if va + i in fixes:
             end = min(i + 4, len(orig))
             orig[i:end] = bytes(end - i)
+    plain = mask_code(orig), mask_code(mine, expand_leave)
+    if plain[0] == plain[1] or not (dropo or dropm):
+        return plain
+    orig, mine = drop_filler(orig, dropo), drop_filler(mine, dropm)
     return mask_code(orig), mask_code(mine, expand_leave)
 
 
@@ -362,12 +402,16 @@ def main():
     build = R / "build" / "w10"
     build.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="verify_", dir=build) as tmp:
+        # compile in parallel (at most half the cores, 8 at a time); the comparison below stays serial and in module order
+        objs = {f: pathlib.Path(tmp) / f"module{i}.obj" for i, f in enumerate(modules)}
+        with ThreadPoolExecutor(max_workers=max(1, min(8, (os.cpu_count() or 2) // 2))) as pool:
+            jobs = {f: pool.submit(compile_obj, T / f, objs[f]) for f in modules}
         for f, names in modules.items():
-            counts = verify_module(f, names, pathlib.Path(tmp) / "module.obj", le, fixes, sizes, args)
+            counts = verify_module(f, names, objs[f], le, fixes, sizes, args, jobs[f])
             if args.summary:
                 print(f"{f:28} {counts['exact']} exact, {counts['differs']} differ, {counts['unchecked']} unchecked")
             total.update(counts)
-            (pathlib.Path(tmp) / "module.obj").unlink(missing_ok=True)
+            objs[f].unlink(missing_ok=True)
     if report_path:
         pathlib.Path(report_path).write_text("file\tname\tva\tsize\tsimilarity\texact\n" + "".join(
             f"{f}\t{nm}\t{va:x}\t{osz}\t{sim:.4f}\t{exact}\n"

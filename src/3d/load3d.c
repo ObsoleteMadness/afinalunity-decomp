@@ -527,6 +527,7 @@ void model_free(Model *m)
  *  (0x24 bytes each).  Any error is fatal.  @note DOS VA 0xbaacc [asm]. */
 void material_load(Model *model, char *name)
 {
+    char *p;
     char path[0x50];
     char msg[0x50];
     int size;
@@ -575,9 +576,10 @@ void material_load(Model *model, char *name)
     material_lib_add(mats, count, name);
     model->unknownc = mats;
     for (n = 0; n < count; n++) {
+        p = mt->texture;
         mt->bitmap = 0;
-        if (mt->texture[0] != 0)
-            texture_attach(mt->texture, mt, model);
+        if (*p)
+            texture_attach(p, mt, model);
         mt++;
     }
 }

@@ -7,42 +7,40 @@ Where `MERGED.tsv` lists an address, its source supplies the score. The module b
 
 | scope | functions | bytes | functions covered | bytes covered | exact functions | exact bytes | close | weighted |
 |---|---|---|---|---|---|---|---|---|
-| **game code** | 1832 | 650490 | 1832/1832 (100.0%) | 100.0% | 1753/1832 | 88.5% | 99.1% | 99.6% |
-| runtime library | 1129 | 213186 | 362/1129 (32.1%) | 37.1% | 324/1129 | 28.3% | 29.9% | 34.7% |
+| **game code** | 1832 | 650490 | 1832/1832 (100.0%) | 100.0% | 1763/1832 | 90.1% | 99.3% | 99.7% |
+| runtime library | 1129 | 213186 | 362/1129 (32.1%) | 37.1% | 325/1129 | 28.6% | 29.9% | 34.7% |
 
 ## By module (game code), worst first
 
 | module | functions | bytes | functions covered | bytes covered | exact functions | exact bytes | close | weighted |
 |---|---|---|---|---|---|---|---|---|
 | energize | 1 | 1681 | 1/1 (100.0%) | 100.0% | 0/1 | 0.0% | 0.0% | 61.1% |
-| sounds | 33 | 8142 | 33/33 (100.0%) | 100.0% | 27/33 | 58.9% | 79.0% | 94.9% |
-| tricord | 14 | 6442 | 14/14 (100.0%) | 100.0% | 12/14 | 63.4% | 87.3% | 96.2% |
+| sounds | 33 | 8142 | 33/33 (100.0%) | 100.0% | 30/33 | 74.6% | 79.0% | 95.0% |
 | dounzip | 21 | 6880 | 21/21 (100.0%) | 100.0% | 17/21 | 69.8% | 86.8% | 97.5% |
-| weapons | 28 | 14400 | 28/28 (100.0%) | 100.0% | 25/28 | 75.5% | 100.0% | 99.0% |
-| help | 25 | 10471 | 25/25 (100.0%) | 100.0% | 23/25 | 48.2% | 100.0% | 99.0% |
-| fvfaudio | 31 | 6356 | 31/31 (100.0%) | 100.0% | 24/31 | 58.4% | 100.0% | 99.1% |
-| texture | 33 | 20380 | 33/33 (100.0%) | 100.0% | 27/33 | 52.4% | 97.9% | 99.2% |
 | menu | 14 | 3513 | 14/14 (100.0%) | 100.0% | 13/14 | 77.0% | 100.0% | 99.4% |
-| units | 15 | 4672 | 15/15 (100.0%) | 100.0% | 13/15 | 92.5% | 100.0% | 99.5% |
 | inflate | 9 | 6459 | 9/9 (100.0%) | 100.0% | 8/9 | 70.8% | 100.0% | 99.6% |
-| ai | 33 | 9578 | 33/33 (100.0%) | 100.0% | 31/33 | 94.4% | 98.1% | 99.6% |
-| astro | 103 | 55604 | 103/103 (100.0%) | 100.0% | 97/103 | 79.3% | 100.0% | 99.6% |
-| camera | 44 | 12134 | 44/44 (100.0%) | 100.0% | 40/44 | 91.5% | 100.0% | 99.7% |
-| gl | 40 | 17552 | 40/40 (100.0%) | 100.0% | 38/40 | 88.0% | 100.0% | 99.7% |
+| astro | 103 | 55604 | 103/103 (100.0%) | 100.0% | 98/103 | 81.4% | 100.0% | 99.6% |
+| texture | 33 | 20380 | 33/33 (100.0%) | 100.0% | 27/33 | 52.4% | 100.0% | 99.7% |
 | util | 52 | 7617 | 52/52 (100.0%) | 100.0% | 45/52 | 77.1% | 100.0% | 99.7% |
+| fvfaudio | 31 | 6356 | 31/31 (100.0%) | 100.0% | 25/31 | 83.2% | 100.0% | 99.7% |
+| help | 25 | 10471 | 25/25 (100.0%) | 100.0% | 23/25 | 48.2% | 100.0% | 99.8% |
 | object | 49 | 20563 | 49/49 (100.0%) | 100.0% | 47/49 | 72.0% | 100.0% | 99.8% |
-| universe | 49 | 13169 | 49/49 (100.0%) | 100.0% | 47/49 | 93.7% | 100.0% | 99.8% |
-| scanner | 15 | 6011 | 15/15 (100.0%) | 100.0% | 14/15 | 91.5% | 100.0% | 99.8% |
-| newwins | 70 | 26333 | 70/70 (100.0%) | 100.0% | 68/70 | 89.5% | 100.0% | 99.8% |
 | astgrid | 12 | 10034 | 12/12 (100.0%) | 100.0% | 11/12 | 63.9% | 100.0% | 99.8% |
-| adminmnu | 23 | 9427 | 23/23 (100.0%) | 100.0% | 22/23 | 87.8% | 100.0% | 99.9% |
+| weapons | 28 | 14400 | 28/28 (100.0%) | 100.0% | 25/28 | 75.5% | 100.0% | 99.9% |
+| ai | 33 | 9578 | 33/33 (100.0%) | 100.0% | 31/33 | 94.4% | 100.0% | 99.9% |
+| units | 15 | 4672 | 15/15 (100.0%) | 100.0% | 13/15 | 92.5% | 100.0% | 99.9% |
 | cpputils | 17 | 2323 | 17/17 (100.0%) | 100.0% | 16/17 | 90.7% | 100.0% | 99.9% |
-| awaycurs | 32 | 11988 | 32/32 (100.0%) | 100.0% | 30/32 | 92.0% | 100.0% | 99.9% |
+| camera | 44 | 12134 | 44/44 (100.0%) | 100.0% | 40/44 | 91.5% | 100.0% | 99.9% |
 | tactics | 45 | 12408 | 45/45 (100.0%) | 100.0% | 41/45 | 80.0% | 100.0% | 99.9% |
+| awaycurs | 32 | 11988 | 32/32 (100.0%) | 100.0% | 30/32 | 92.0% | 100.0% | 99.9% |
+| gl | 40 | 17552 | 40/40 (100.0%) | 100.0% | 38/40 | 88.0% | 100.0% | 99.9% |
 | space | 18 | 10206 | 18/18 (100.0%) | 100.0% | 15/18 | 80.6% | 100.0% | 99.9% |
 | fractal | 33 | 11607 | 33/33 (100.0%) | 100.0% | 31/33 | 96.0% | 100.0% | 99.9% |
+| scanner | 15 | 6011 | 15/15 (100.0%) | 100.0% | 14/15 | 91.5% | 100.0% | 99.9% |
+| tricord | 14 | 6442 | 14/14 (100.0%) | 100.0% | 13/14 | 87.3% | 100.0% | 99.9% |
 | damage | 18 | 8557 | 18/18 (100.0%) | 100.0% | 17/18 | 79.7% | 100.0% | 100.0% |
 | win | 79 | 21678 | 79/79 (100.0%) | 100.0% | 78/79 | 93.9% | 100.0% | 100.0% |
+| newwins | 70 | 26333 | 70/70 (100.0%) | 100.0% | 69/70 | 98.2% | 100.0% | 100.0% |
 | awayteam | 246 | 48381 | 246/246 (100.0%) | 100.0% | 246/246 | 100.0% | 100.0% | 100.0% |
 | transprm | 33 | 17126 | 33/33 (100.0%) | 100.0% | 33/33 | 100.0% | 100.0% | 100.0% |
 | sprite | 37 | 15129 | 37/37 (100.0%) | 100.0% | 37/37 | 100.0% | 100.0% | 100.0% |
@@ -50,12 +48,14 @@ Where `MERGED.tsv` lists an address, its source supplies the score. The module b
 | converse | 16 | 13992 | 16/16 (100.0%) | 100.0% | 16/16 | 100.0% | 100.0% | 100.0% |
 | bridge | 27 | 13905 | 27/27 (100.0%) | 100.0% | 27/27 | 100.0% | 100.0% | 100.0% |
 | diff | 27 | 13538 | 27/27 (100.0%) | 100.0% | 27/27 | 100.0% | 100.0% | 100.0% |
+| universe | 49 | 13169 | 49/49 (100.0%) | 100.0% | 49/49 | 100.0% | 100.0% | 100.0% |
 | fx | 28 | 12004 | 28/28 (100.0%) | 100.0% | 28/28 | 100.0% | 100.0% | 100.0% |
 | mech | 18 | 11981 | 18/18 (100.0%) | 100.0% | 18/18 | 100.0% | 100.0% | 100.0% |
 | computer | 42 | 11716 | 42/42 (100.0%) | 100.0% | 42/42 | 100.0% | 100.0% | 100.0% |
 | geoload | 20 | 11619 | 20/20 (100.0%) | 100.0% | 20/20 | 100.0% | 100.0% | 100.0% |
 | loader | 23 | 10549 | 23/23 (100.0%) | 100.0% | 23/23 | 100.0% | 100.0% | 100.0% |
 | spcutil | 10 | 10387 | 10/10 (100.0%) | 100.0% | 10/10 | 100.0% | 100.0% | 100.0% |
+| adminmnu | 23 | 9427 | 23/23 (100.0%) | 100.0% | 23/23 | 100.0% | 100.0% | 100.0% |
 | anim | 36 | 8132 | 36/36 (100.0%) | 100.0% | 36/36 | 100.0% | 100.0% | 100.0% |
 | screen | 10 | 7341 | 10/10 (100.0%) | 100.0% | 10/10 | 100.0% | 100.0% | 100.0% |
 | screenio | 20 | 6095 | 20/20 (100.0%) | 100.0% | 20/20 | 100.0% | 100.0% | 100.0% |
@@ -92,24 +92,24 @@ The 20 highest ranked game routines by original size × (1 − instruction simil
 |---|---|---|---:|---:|
 | `0x62be4` | `energize_run_sprite_effect` | [bridge/energize.cpp](bridge/energize.cpp) | 1681 | 61.11% |
 | `0x22828` | `sounds_load_ambient_track` | [lib/sounds_opt.cpp](lib/sounds_opt.cpp) | 1212 | 71.54% |
-| `0x4158d` | `tricord_4158d` | [objects/tricord.cpp](objects/tricord.cpp) | 821 | 75.16% |
-| `0x85e1a` | `weapons_target_cloaked_no` | [space/weapons.cpp](space/weapons.cpp) | 2772 | 95.24% |
-| `0x4b746` | `astro_draw_sector_view` | [astro/astro.cpp](astro/astro.cpp) | 2900 | 95.65% |
-| `0x99c17` | `help_99c17` | [space/help.cpp](space/help.cpp) | 861 | 90.22% |
+| `0x4b746` | `astro_draw_sector_view` | [astro/astro.cpp](astro/astro.cpp) | 2900 | 95.49% |
 | `0x1602c` | `zip_add_entry` | [lib/dounzip.cpp](lib/dounzip.cpp) | 644 | 89.66% |
-| `0x895f9` | `texture_895f9` | [space/texture.cpp](space/texture.cpp) | 425 | 86.09% |
 | `0x21cf0` | `sounds_init` | [lib/sounds_opt.cpp](lib/sounds_opt.cpp) | 501 | 88.37% |
 | `0x162b0` | `zip_add_file` | [lib/dounzip.cpp](lib/dounzip.cpp) | 188 | 70.51% |
 | `0x4629e` | `astro_engage` | [astro/astro.cpp](astro/astro.cpp) | 712 | 93.73% |
-| `0x179a0` | `fvf_open` | [platform/dos/fvfaudio_opt.cpp](platform/dos/fvfaudio_opt.cpp) | 1582 | 97.39% |
-| `0x727c6` | `gl_update_ship_power` | [engineer/gl.cpp](engineer/gl.cpp) | 1580 | 97.46% |
-| `0x1f472` | `newwins_create_scrolling_text` | [lib/newwins.cpp](lib/newwins.cpp) | 2292 | 98.30% |
-| `0x8bc67` | `texture_update_ship_motion` | [space/texture.cpp](space/texture.cpp) | 1950 | 98.01% |
-| `0x40d2c` | `tricord_40d2c` | [objects/tricord.cpp](objects/tricord.cpp) | 1534 | 97.51% |
 | `0xa8ae4` | `Object::unload` | [newobj/object.cpp](newobj/object.cpp) | 1244 | 97.08% |
-| `0x89ef5` | `texture_89ef5` | [space/texture.cpp](space/texture.cpp) | 1455 | 97.60% |
-| `0x8c86c` | `space_flight_keys` | [space/texture.cpp](space/texture.cpp) | 4868 | 99.36% |
 | `0x15f90` | `zip_find` | [lib/dounzip.cpp](lib/dounzip.cpp) | 79 | 64.86% |
+| `0x19024` | `inflate_dynamic` | [lib/inflate.cpp](lib/inflate.cpp) | 1888 | 98.67% |
+| `0x8c86c` | `space_flight_keys` | [space/texture.cpp](space/texture.cpp) | 4868 | 99.49% |
+| `0x14c48` | `zip_open` | [lib/dounzip.cpp](lib/dounzip.cpp) | 1168 | 98.04% |
+| `0x8bc67` | `texture_update_ship_motion` | [space/texture.cpp](space/texture.cpp) | 1950 | 98.91% |
+| `0x9694c` | `menu_9694c` | [space/menu.cpp](space/menu.cpp) | 807 | 97.46% |
+| `0x98384` | `help_run_flight_preview` | [space/help.cpp](space/help.cpp) | 4561 | 99.65% |
+| `0x52fcc` | `astgrid_draw_selected_slices` | [astro/astgrid.cpp](astro/astgrid.cpp) | 3621 | 99.58% |
+| `0x44880` | `astro_plot_course` | [astro/astro.cpp](astro/astro.cpp) | 4306 | 99.76% |
+| `0x77ee9` | `ai_77ee9` | [engineer/ai.cpp](engineer/ai.cpp) | 349 | 97.17% |
+| `0x70220` | `gl_link_unit_gauges` | [engineer/gl.cpp](engineer/gl.cpp) | 528 | 98.27% |
+| `0x2b9e4` | `mono_debug_init` | [lib/win.cpp](lib/win.cpp) | 1333 | 99.42% |
 
 ## Excluded catalog entries
 

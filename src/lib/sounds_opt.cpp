@@ -337,7 +337,7 @@ DosSample *sound_load_sample(char *filename, char decode, char loop)
       return 0;
     }
     sample->buffer = (char *)(sample + 1);
-    resmgr_216d2(resource, sample + 1, size);
+    resmgr_216d2(resource, sample->buffer, size);
   }
   resmgr_2173a(resource);
   sample->slot = -1;
@@ -584,25 +584,25 @@ DosSample *sound_open_stream(int cue, char *name, char loop, int loop_offset, in
     size = length < VoiceBufferBytes ? length : VoiceBufferBytes;
     size += sizeof(DosSample);
     sample = (DosSample *)_ncalloc(size, name, "..\\lib\\sounds.cpp", 0x3a5);
-    if (sample != 0) {
-        sample->slot = -1;
-        sample->resource = resource;
-        sample->length = length;
-        sample->buffered = 0;
-        sample->state = loop ? LoopQueued : Queued;
-        sample->format = sounds_format_of_name(name);
-        sample->position = 0;
-        sample->remaining = 0;
-        sample->buffer_size = size - sizeof(DosSample);
-        sample->volume = volume;
-        sample->buffer = (char *)(sample + 1);
-        sample->read = (char *)(sample + 1);
-        strcpy(sample->filename, name);
-        sample->loop_offset = loop_offset;
-        g_playing_samples = lists_push_front(g_playing_samples, sample);
-        sounds_service();
-        sounds_service();           /* the first call fills the first buffers, this one reads on */
-    }
+    if (sample == 0)
+        return 0;
+    sample->slot = -1;
+    sample->resource = resource;
+    sample->length = length;
+    sample->buffered = 0;
+    sample->state = loop ? LoopQueued : Queued;
+    sample->format = sounds_format_of_name(name);
+    sample->position = 0;
+    sample->buffer_size = size - sizeof(DosSample);
+    sample->volume = volume;
+    sample->buffer = (char *)(sample + 1);
+    sample->remaining = 0;
+    sample->read = (char *)(sample + 1);
+    strcpy(sample->filename, name);
+    sample->loop_offset = loop_offset;
+    g_playing_samples = lists_push_front(g_playing_samples, sample);
+    sounds_service();
+    sounds_service();           /* the first call fills the first buffers, this one reads on */
     return sample;
 }
 
@@ -1290,7 +1290,8 @@ DosSample *sounds_play_sprite_sound(int *chunk, int size, char *name)
   data++;
   channels = *data++;
   volume = *data++;
-  volume = volume * 0x7fff / 100;
+  volume = volume * 0x7fff;
+  volume = volume / 100;
   loop = *data;
   data += 2;
   bytes = sizeof(DosSample);
@@ -1313,29 +1314,30 @@ DosSample *sounds_play_sprite_sound(int *chunk, int size, char *name)
     return 0;
   }
   sample = (DosSample *)_ncalloc(bytes, "sprite sound", "..\\lib\\sounds.cpp", 0x99c);
-  if (sample != 0) {
-    g_sprite_samples[channel] = sample;
-    sample->slot = -1;
-    sample->resource = -1;
-    sample->buffered = 0;
-    sample->loop_offset = 0;
-    length = size - 0x1c;
-    sample->length = length;
-    sample->state = loop ? LoopQueued : Queued;
-    sample->format = FormatAdpcm;
-    strcpy(sample->filename, name);
-    sample->buffer_size = length;
-    sample->remaining = length;
-    sample->position = length;
-    sample->volume = volume * g_sound_volume / MaxVolume;
-    sample->buffer = (char *)data;
-    sample->read = (char *)data;
-    if (channels != 2) {
-      sample->format |= FormatMono;
-    }
-    g_playing_samples = lists_push_front(g_playing_samples, sample);
-    sounds_service();
+  if (sample == 0) {
+    return 0;
   }
+  g_sprite_samples[channel] = sample;
+  sample->slot = -1;
+  sample->resource = -1;
+  sample->buffered = 0;
+  sample->loop_offset = 0;
+  length = size - 0x1c;
+  sample->length = length;
+  sample->state = loop ? LoopQueued : Queued;
+  sample->format = FormatAdpcm;
+  strcpy(sample->filename, name);
+  sample->buffer_size = length;
+  sample->remaining = length;
+  sample->position = length;
+  sample->volume = volume * g_sound_volume / MaxVolume;
+  sample->buffer = (char *)data;
+  sample->read = (char *)data;
+  if (channels != 2) {
+    sample->format |= FormatMono;
+  }
+  g_playing_samples = lists_push_front(g_playing_samples, sample);
+  sounds_service();
   return sample;
 }
 

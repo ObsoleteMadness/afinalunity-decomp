@@ -145,7 +145,7 @@ extern dword  g_fvf_start_clock;        /**< DOS 0x189790: game clock when playb
 extern word   g_fvf_high_water;         /**< DOS 0x189794: buffered samples wanted above the frame size */
 extern word   g_fvf_low_water;          /**< DOS 0x189796: buffered samples wanted below it */
 extern word   g_fvf_audio_pending;      /**< DOS 0x189798: start the sound after the next decoded frame */
-extern word   g_fvf_unused_9a;          /**< DOS 0x18979a: only ever cleared */
+extern volatile word   g_fvf_unused_9a;          /**< DOS 0x18979a: only ever cleared */
 extern byte   g_fvf_is_open;            /**< DOS 0x18979c */
 extern word   g_fvf_stopped;            /**< DOS 0x18979e: playback stopped or not yet started */
 extern word   g_fvf_use_palette;        /**< DOS 0x1897a0: 8-bit mode: frames may change the palette */
@@ -721,9 +721,9 @@ short fvf_open(char *filename, FvfVideoParams *params)
     g_fvf_is_open = 0;
     g_fvf_reading = 0;
     g_fvf_frame_delay = 15;
-    g_fvf_audio_state = AudioOff;
     g_fvf_high_water = 16000;
     g_fvf_low_water = 10000;
+    g_fvf_audio_state = AudioOff;
     g_fvf_unused_9a = 0;
     g_fvf_params_ptr = params;
     g_fvf_audio_pending = 1;
@@ -769,9 +769,9 @@ short fvf_open(char *filename, FvfVideoParams *params)
     g_fvf_settings.codec = 0;
     if (g_fvf_settings.colour == 0)
         g_fvf_settings.mode |= 2;
-    g_fvf_use_palette = (!(g_fvf_settings.mode & 2) && g_fvf_settings.format == 0) ? 1 : 0;
+    g_fvf_use_palette = (!((bool)(g_fvf_settings.mode & 2)) && g_fvf_settings.format == 0) ? 1 : 0;
     if (g_fvf_settings.format == 0) {
-        if (g_fvf_settings.mode & 2) {
+        if ((bool)(g_fvf_settings.mode & 2)) {
             g_fvf_settings.pal_first = 0xbf;
         } else {
             short first = 0xff - g_fvf_state->video.palette_count - g_fvf_state->video.palette_first * 2;
@@ -853,7 +853,7 @@ release_movie:
             awayteam_359be(&g_fvf_data_lock_start, &g_fvf_data_lock_end - &g_fvf_data_lock_start);
         }
         g_fvf_is_open = 1;
-        g_fvf_start_clock = g_game_clock;
+        g_fvf_start_clock = *(volatile int *)&g_game_clock;   /* the timer interrupt advances it */
     }
     return result;
 }

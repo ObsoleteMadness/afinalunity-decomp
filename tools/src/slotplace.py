@@ -1,8 +1,9 @@
-"""slotplace.py FILE FUNC [SECONDS] [WORKERS] [SEED] [--late]: place a function's locals in the original's stack slots.
+"""slotplace.py FILE FUNC [SECONDS] [WORKERS] [SEED] [--late|--mid] [--keep=a,b]: place a function's locals in the original's stack slots.
 The slot of a local depends only on its place in the declaration list and on the sizes of the others, so equally sized locals can be swapped into
 their slots exactly.  What has to be searched is the rest: the places of odd-sized locals, unused locals and an early return (they change the length
 of the list), and which locals are declared in inner scopes.  The cost is the number of hidden temporaries and odd-sized names in a wrong slot.
---late also moves declarations behind function-scope statements, in front of their first use, as C++ allows."""
+--late also moves declarations behind function-scope statements, in front of their first use, as C++ allows (--mid starts with all of them at the top).
+--keep gives the names whose constructors run in that order."""
 import sys,re,random,time,pathlib,tempfile,os
 sys.path[:0]=[str(pathlib.Path(__file__).resolve().parent)]
 import slots,scopes
@@ -11,7 +12,7 @@ from put_funcs import span
 DR=re.compile(r"^  (?!return\b|delete\b|goto\b|case\b|else\b)((?:const |unsigned |signed |struct )*[A-Za-z_]\w*)(\s*[*&]+\s*|\s+)(\w+)((?:\[[^\]]*\])*|\([\w, ]*\));\s*$")
 DI=re.compile(r'^(\s+)((?:const |unsigned |signed |struct )*[A-Za-z_]\w*(?:\s*\*+\s*|\s+))(\w+)( = .*)$')
 def main():
-    LATE='--late' in sys.argv; sys.argv=[x for x in sys.argv if x!='--late']; f,fn=sys.argv[1:3]; T=float(sys.argv[3]) if len(sys.argv)>3 else 60; W=int(sys.argv[4]) if len(sys.argv)>4 else 8
+    MID='--mid' in sys.argv; LATE=MID or '--late' in sys.argv; KEEP=[x[7:].split(',') for x in sys.argv if x.startswith('--keep=')]; KEEP=KEEP[0] if KEEP else []; sys.argv=[x for x in sys.argv if not x.startswith('--')]; f,fn=sys.argv[1:3]; T=float(sys.argv[3]) if len(sys.argv)>3 else 60; W=int(sys.argv[4]) if len(sys.argv)>4 else 8
     t=slots.Target(f,fn); s=t.p.read_bytes().decode('utf-8'); crlf='\r\n' in s; s=s.replace('\r\n','\n'); a,b=span(s,fn); L=s[a:b].split('\n')
     st=next(k for k,l in enumerate(L) if l.startswith('{'))+1; idx=[k for k in range(st,len(L)) if DR.match(L[k])]
     decl={}; size={}; top0=[]
@@ -88,12 +89,16 @@ def main():
         return top,inn
     with tempfile.TemporaryDirectory(prefix='plc_',dir=slots.R/'build/w10',ignore_cleanup_errors=True) as tmp, ThreadPoolExecutor(W) as pool:
         cur=(top0,[v for v in inn0 if v in at])
-        if LATE:                                        # start from every local declared in front of the statement that first uses it
+        if KEEP:                                        # names whose constructors run in this order
+            q=[i for i,v in enumerate(cur[0]) if v in KEEP]
+            for i,v in zip(q,KEEP): cur[0][i]=v
+        if MID: cur=(cur[0]+['#%d'%k for k in marks],cur[1])
+        elif LATE:                                      # start from every local declared in front of the statement that first uses it
             lst=[]; rank={v:i for i,v in enumerate(top0+inn0)}; allv=[v for v in cur[0]]
             for k in marks:
                 nx=next((q for q in marks if q>k),len(rest)); lst+=[v for v in sorted(allv,key=lambda v:(first[v],rank[v])) if k<=first[v]<nx]+['#%d'%k]
             cur=(lst,cur[1])
-        head=slots.quick_head(t,s[:a],make(cur),tmp); best=1e9; t0=time.time(); seen=set(); n=0; kk=0; fixed=None
+        head=slots.quick_head(t,s[:a],make(cur),tmp); best=level=1e9; t0=time.time(); seen=set(); n=0; kk=0; fixed=None
         while time.time()-t0<T:
             B=[cur] if not n else []; tries=0
             if fixed: B+=fixed
@@ -101,17 +106,19 @@ def main():
                 tries+=1; c=mutate(cur); key=(tuple(size.get(v,v) if size.get(v)==4 else v for v in c[0]),frozenset(c[1]))
                 if key in seen: continue
                 seen.add(key)
-                if LATE and not legal(c[0]): continue
+                if LATE and not legal(c[0]) or [v for v in c[0] if v in KEEP]!=[v for v in KEEP if v in c[0]]: continue
                 B.append(c)
             C=[B[i:i+10] for i in range(0,len(B),10)]; kk+=1
             G=[g for q in pool.map(lambda z:scopes.measure(t,head,[make(c) for c in z[1]],tmp,kk*100+z[0]),enumerate(C)) for g in q]; n+=len(B)
             R=[evaluate(c,g) for c,g in zip(B,G)]; j=min(range(len(B)),key=lambda i:R[i][0])
             if R[j][0]==-1:
                 (t.p).write_bytes((s[:a]+make(B[j])+s[b:]).replace('\n','\r\n' if crlf else '\n').encode('utf-8')); print('HIT',fn,n,B[j],flush=True); return
-            if R[j][0]<=best:
-                if R[j][0]<best-1e-6: print(fn,n,int(time.time()-t0),'%.3f'%R[j][0],B[j],flush=True)
-                best=R[j][0]; cur=R[j][1]; fixed=[cur]
+            c0=int(R[j][0]/10+.5); lim=int(level/10+.5)         # sideways moves are free, one step up is taken now and then
+            if R[j][0]<best-1e-6:
+                best=R[j][0]; bestc=B[j]; print(fn,n,int(time.time()-t0),'%.3f'%best,B[j],flush=True)
+            if c0<=lim or (c0==lim+1 and c0<=int(best/10+.5)+2 and rg.random()<.3):
+                ties=[i for i in range(len(B)) if int(R[i][0]/10+.5)==c0]; i=rg.choice(ties); level=R[i][0]; cur=R[i][1]; fixed=[cur]
             else: fixed=None
         print('end',fn,best,n)
-        pathlib.Path(f'build/w10/c/place_{fn}.txt').write_text(make(cur),encoding='utf-8')
+        pathlib.Path(f'build/w10/c/place_{fn}.txt').write_text(make(bestc),encoding='utf-8')
 if __name__=='__main__': main()

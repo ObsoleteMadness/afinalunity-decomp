@@ -1,3 +1,4 @@
+#define NOPROTO_object_perform_action
 /** @file ai.cpp */
 
 #define NOPROTO_ai_76c68
@@ -14,6 +15,48 @@
 #include "combat_env.h"
 #include "space_env.h"
 #include "draft_compat.h"
+
+#ifndef INT
+/** A global read as a signed number. */
+#define INT(global) (*(int *)&(global))
+#endif
+#pragma pack(1)
+/** The hail state as a signed number, -1 = none. */
+#define HAIL_STATE (*(signed char *)&g_hail_state)
+/** The event a script is checked and run with. [asm] 0x770b2 */
+struct AiScriptEvent {
+  char kind;                        /* +0x00: 2 condition of a ship, 6 use */
+  char field_0x1[3];
+  int object;                       /* +0x04 */
+  int source;                       /* +0x08 */
+  int value;                        /* +0x0c */
+  int target;                       /* +0x10 */
+  int timer;                        /* +0x14 */
+};
+/** What the engineering model has already reported about a ship (ship units +0xc0). */
+struct AiShipReport {
+  int field_0x0[2];
+  uint reported;                    /* +0x08: one bit per event */
+  int field_0xc[10];
+  int health;                       /* +0x34 */
+};
+/** The flags at +0x28 of a combat ship. */
+struct AiShipFlags {
+  uint low : 21;
+  uint no_shields : 1;              /* +0x2a bit 5 */
+  uint no_engines : 1;              /* +0x2a bit 6 */
+  uint high : 9;
+  AiShipFlags &shields_down(int down) { no_shields = down; return *this; }
+  AiShipFlags &engines_down(int down) { no_engines = down; return *this; }
+};
+/** The ships of the running combat. */
+struct SpaceShipList {
+  uint count;
+  uint field_0x4[3];
+  int ships[8];                     /* +0x10 */
+};
+#pragma pack()
+
 
 /** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra DAT_001896a4 (DOS 0x1896a4). */
 #define g_space_env_ptr (DAT_001896a4)
@@ -96,6 +139,7 @@
 /** Hail target id; 0xffffffff = none. [inf] Was Ghidra DAT_0021157c (DOS 0x21157c). */
 #define g_hail_target_id (DAT_0021157c)
 void ai_76c68(void);
+unsigned object_perform_action(Object *target, char action, int actor, int tool, int x, int y);
 void ai_77265(void);
 
 int runtime_b0b03(...);
@@ -107,93 +151,81 @@ int runtime_b83b8(...);
 int runtime_b84b8(...);
 undefined1 ai_76ca6(void);
 
-void ai_entity_pointer_within(int param_1)
-
+void ai_entity_pointer_within(int units)
 {
-  int iVar1;
-  undefined4 uVar2;
-  int iVar3;
-  bool bVar4;
+  int ship;
+  AiShipReport *report;
+  int health;
 
-  if (param_1 != 0) {
-    bVar4 = param_1 == g_player_ship;
-    iVar1 = *(int *)(param_1 + 0x4c);
-    if (iVar1 == 0) {
+  char is_player = 0;
+  if (units != 0) {
+    report = (AiShipReport *)(units + 0xc0);
+    if (units == INT(g_player_ship)) {
+      is_player = 1;
+    }
+    ship = *(int *)(units + 0x4c);
+    if (ship == 0) {
       mono_print("%s\n","Entity pointer within system is null.");
       mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\ai.cpp",0x1a2);
-      uVar2 = config_error_exit_code();
-      sttng_fatal_error(0,"Entity pointer within system is null.",uVar2);
+      sttng_fatal_error(0,"Entity pointer within system is null.",config_error_exit_code());
     }
-    if (bVar4) {
-      iVar3 = ship_status_report(param_1,1);
+    if (is_player) {
+      health = ship_status_report(units,1);
     }
     else {
-      iVar3 = ai_enemy_hps(param_1);
-      if ((((*(uint * )(iVar1 + 0x1a8) & 0x7fffffff) == 0) && (iVar3 < 0x14)) && (*(int * )(iVar1 + 0x7a8) == 0)) {
-        if (*(int * )(iVar1 + 0x7c4) == 0) {
-          scanner_92bc8(*(undefined4 *)(iVar1 + 0x1c),"Engaging self-destruct mechanism.");
-          *(int *)(iVar1 + 0x7a8) = g_game_clock + 0x16bc;
+      health = ai_enemy_hps(units);
+    }
+    if (!is_player && *(float *)(ship + 0x1a8) == 0.0f) {
+      if (health < 0x14 && *(int *)(ship + 0x7a8) == 0) {
+        if (*(int *)(ship + 0x7c4) == 0) {
+          scanner_92bc8(*(undefined4 *)(ship + 0x1c),"Engaging self-destruct mechanism.");
+          *(int *)(ship + 0x7a8) = INT(g_game_clock) + 0x16bc;
           audio_7515c(0x80,0x246,1);
           audio_7515c(0x80,0x5af,1);
         }
       }
     }
-    *(int *)(iVar1 + 0x44) = iVar3;
-    *(int *)(param_1 + 0xf4) = iVar3;
+    *(int *)(ship + 0x44) = health;
+    report->health = health;
   }
-  return;
 }
 
 /** @brief (inferred [inf]) contains the string "enemy hps: %d\\n"
  *  @note DOS VA 0x75c38, 294 bytes. */
-int ai_enemy_hps(int param_1)
-
+int ai_enemy_hps(int units)
 {
-  int local_30;
-  int local_2c;
-  int local_28;
-  int local_24;
-  int local_34;
-  int local_1c;
-  int local_14;
+  int shields;
+  int weapons;
+  int engines;
+  int hull;
+  int health;
+  int ship;
 
-  local_1c = *(int *)(param_1 + 0x4c);
-  local_30 = damage_6f8d1(param_1);
-  local_2c = damage_6f99f(param_1);
-  local_28 = ship_units08_11_percent(param_1);
-  int local_20;
-
-  local_24 = ship_units15_16_percent(param_1);
-  if (local_30 > 0) {
-    *(byte *)(local_1c + 0x2a) &= 0xdf;
+  ship = *(int *)(units + 0x4c);
+  shields = damage_6f8d1(units);
+  weapons = damage_6f99f(units);
+  engines = ship_units08_11_percent(units);
+  hull = ship_units15_16_percent(units);
+  shields > 0 ? (((AiShipFlags *)(ship + 0x28))->no_shields = 0, *((AiShipFlags *)(ship + 0x28))) : (((AiShipFlags *)(ship + 0x28))->no_shields = 1, *((AiShipFlags *)(ship + 0x28)));
+  engines > 0 ? (((AiShipFlags *)(ship + 0x28))->no_engines = 0, *((AiShipFlags *)(ship + 0x28))) : (((AiShipFlags *)(ship + 0x28))->no_engines = 1, *((AiShipFlags *)(ship + 0x28)));
+  if ((char)texture_8ac6f(ship)) {
+    *(byte *)(ship + 0x2b) |= 2;
   }
   else {
-    *(byte *)(local_1c + 0x2a) |= 0x20;
+    *(byte *)(ship + 0x2b) &= 0xfd;
   }
-  if (local_28 > 0) {
-    *(byte *)(local_1c + 0x2a) &= 0xbf;
-  }
-  else {
-    *(byte *)(local_1c + 0x2a) |= 0x40;
-  }
-  if (!!(texture_8ac6f(local_1c))) {
-    *(byte *)(local_1c + 0x2b) |= 2;
+  if (weapons != 0 && hull != 0) {
+    *(byte *)(ship + 0x2a) &= 0xef;
   }
   else {
-    *(byte *)(local_1c + 0x2b) &= 0xfd;
+    *(byte *)(ship + 0x2a) |= 0x10;
   }
-  if (((local_2c != 0) && (local_24 != 0))) {
-    *(byte *)(local_1c + 0x2a) &= 0xef;
-  }
-  else {
-    *(byte *)(local_1c + 0x2a) |= 0x10;
-  }
-  local_1c = local_30 * 2 + (local_2c * 3 + local_28) + local_24 * 2 >> 3;
-  {
-    mono_print("enemy hps: %d\n",local_1c);
-    return local_1c;
-    int local_18;
-  }
+  health = shields * 2;
+  health += weapons * 3;
+  health += engines;
+  health += hull * 2;
+  mono_print("enemy hps: %d\n",health >> 3);
+  return health >> 3;
 }
 
 extern undefined * PTR_FUN_001656a8;
@@ -650,83 +682,62 @@ undefined4 ai_768b7(int param_1)
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x7696e, 63 bytes. */
-void ai_7696e(Object *param_1)
-
+void ai_7696e(Object *object)
 {
-  if (param_1 != (Object * )0x0) {
-    if (param_1->useEntries != (void * )0x0) {
-      object_perform_action(param_1,0,0,0xffffffff,0xffffffff,0xffffffff);
-    }
+  if (object != 0) if (object->useEntries != 0) {
+    object_perform_action(object,0,0,-1,-1,-1);
   }
   ai_76ca6();
-  return;
 }
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x769ad, 317 bytes. */
-undefined4 ai_769ad(int param_1,int param_2)
-
+char ai_769ad(int ship,int number)
 {
-  int local_30;
-  uint uVar2;
+  int object;
+  uint mask;
+  int *entry;
+  AiShipReport *report;
+  uint status;
+  int count;
 
-  undefined1 local_4c [4];
-  undefined4 local_48;
-  undefined4 local_44;
-  undefined4 local_40;
-  undefined4 local_3c;
-  undefined4 local_38;
-  int *local_34;
-  int iVar1;
-  int local_2c;
-  uint local_28;
-  int *local_24;
-  uint local_20;
-  int local_1c;
-  undefined1 local_18;
-  undefined1 local_14;
-
-  local_14 = 0;
-  local_20 = 0;
-  local_1c = 0;
-  local_2c = *(int *)(param_1 + 0xcc);
-  iVar1 = *(int *)(param_1 + 0x564);
-  local_30 = iVar1 + 0xc0;
-  local_28 = 1 << ((short)param_2 & 0x1f);
-  if (((*(uint * )(iVar1 + 200)) & local_28) != 0) {
-    local_18 = 0;
+  char changed = 0;
+  status = 0;
+  count = 0;
+  object = *(int *)(ship + 0xcc);
+  report = (AiShipReport *)(*(int *)(ship + 0x564) + 0xc0);
+  mask = 1 << number;
+  if ((report->reported & mask) != 0) {
+    return 0;
   }
-  else {
-    *(uint *)(iVar1 + 200) |= local_28;
-    for (local_24 = *(int **)(local_2c + 0xd8); local_24 != (int *)0x0;
-        local_24 = (int *)local_24[2]) {
-      if ((*local_24 != 0)) {
-        local_1c = local_1c + 1;
-        if ((local_1c == param_2)) {
-          local_4c[0] = 6;
-          local_48 = *(undefined4 *)(param_1 + 0xcc);
-          local_44 = 0xffffffff;
-          local_40 = 0;
-          local_3c = 0xffffffff;
-          local_38 = 0xffffffff;
-          local_34 = (int *)*local_24;
-          if (*local_34 != 0) {
-            local_20 = local_20 | result_check_condition(local_4c,*local_34);
-            if ((local_20 & 0xffff5fff) == 0) {
-              screen_run_entry_results(local_4c,local_34[1]);
-            }
+  report->reported |= mask;
+  for (entry = *(int **)(object + 0xd8); entry != 0; entry = (int *)entry[2]) {
+    if (entry[0] != 0) {
+      if (++count == number) {
+        int *script;
+        AiScriptEvent event;
+
+        event.kind = 6;
+        event.object = *(int *)(ship + 0xcc);
+        event.source = -1;
+        event.value = 0;
+        event.target = -1;
+        event.timer = -1;
+        script = (int *)entry[0];
+        if (script[0] != 0) {
+          status |= result_check_condition(&event,script[0]);
+          if ((status & 0xffff5fff) == 0) {
+            screen_run_entry_results(&event,script[1]);
           }
-          else {
-            screen_run_entry_results(local_4c,local_34[1]);
-          }
-          local_14 = ai_76ca6();
         }
+        else {
+          screen_run_entry_results(&event,script[1]);
+        }
+        changed = ai_76ca6();
       }
     }
-    uVar2 = 0;
-    local_18 = local_14;
   }
-  return (int)(local_18);
+  return changed;
 }
 
 /** @brief (not yet identified)
@@ -800,186 +811,154 @@ void ai_76c68(void)
 }
 
 undefined1 ai_76ca6(void)
-
 {
-  int local_1c;
-  undefined1 local_14;
+  char changed = 0;
+  int i;
 
-  local_14 = 0;
-  if (g_vmstate->screen == 0xfe) {
-    if ((g_vmstate->world == 0 || (g_vmstate->world == 0x5f))) {
-      g_flight_flag_d = 0;
-      anim_7865d();
-      g_flight_flag_d = 1;
-      g_space_mode = g_vmstate->f_28 << 8 | 0xfe;
-      g_reactor_warning_active = 1;
-    }
+  if (g_vmstate->screen == 0xfe) if (g_vmstate->world == 0 || g_vmstate->world == 0x5f) {
+    g_flight_flag_d = 0;
+    anim_7865d();
+    g_flight_flag_d = 1;
+    INT(g_space_mode) = (int)g_vmstate->f_28 << 8 | 0xfe;
+    g_reactor_warning_active = 1;
   }
-  if (g_hail_state != -1) {
-    switch (g_hail_state) {
-      case '\a':
-        if ((*(unsigned *)(*(int *)&g_Combat_211380->field_0xc + 0x28) & 0x80) != 0) {
-          return 0;
-        }
-        do {
-          bridge_viewscreen_session(1,g_hail_target_id);
-          if (g_vmstate->screen == 0xfe) {
-            if ((((g_vmstate->world == 0) ? 1 : 0) || (g_vmstate->world == 0x5f))) {
-              g_flight_flag_d = 0;
-              anim_7865d();
-              g_space_mode = g_vmstate->f_28 << 8 | 0xfe;
-              g_flight_flag_d = 1;
-              g_reactor_warning_active = 1;
-            }
-          }
-        } while ((g_hail_state == '\a') && (g_reactor_warning_active == 0));
-        ai_77265();
-        local_14 = 1;
-        if (g_hail_state != '\r') {
-          return 1;
-        }
-      case '\r':
+  if (HAIL_STATE != -1) switch (g_hail_state) {
+  case 7:
+    if (((bool)(*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x28) & 0x80)) ? 1 : 0) break;
+    do {
+      bridge_viewscreen_session(1,g_hail_target_id);
+      if (g_vmstate->screen == 0xfe) if (g_vmstate->world == 0 || g_vmstate->world == 0x5f) {
         g_flight_flag_d = 0;
         anim_7865d();
-        (*(undefined1 *)((char *)&g_hail_info + 0)) = 0xff;
-        (*(undefined1 *)((char *)&g_hail_info + 1)) = 0xff;
-        g_hail_state = -1;
-        (*(undefined2 *)((char *)&g_hail_info + 2)) = 0xffff;
-        g_hail_target_id = 0xffffffff;
+        INT(g_space_mode) = (int)g_vmstate->f_28 << 8 | 0xfe;
+        g_flight_flag_d = 1;
         g_reactor_warning_active = 1;
-        g_space_mode = 0;
-        sounds_fade(2,2);
-        cpputils_clear_screen(0);
-        g_flight_flag_d = 1;
-        break;
-      case '\b':
-        sound_cue_play(0x5a,1);
-        break;
-      default:
-        ai_76c68();
-        break;
-      case '\n':
-        ai_76c68();
-        break;
-      case '\v':
-        g_flight_flag_d = 0;
-        anim_7865d();
-        g_flight_flag_d = 1;
-        g_viewscr_trigger_arg = CONCAT13((*(undefined1 *)((char *)&g_hail_info + 1)), CONCAT12((undefined1)g_hail_info,(short)(g_hail_target_id >> 0x10))) >> 0x10;
-        ai_76c68();
-        break;
-      case '\f':
-        g_flight_flag_d = 0;
-        anim_7865d();
-        g_flight_flag_d = 1;
-        ai_76c68();
-        break;
-      case '\x0e':
-        break;
-      case '\x0f':
-        g_flight_flag_d = 0;
-        anim_785e7();
-        g_flight_flag_d = 1;
-        g_ai_active = 1;
-        ai_76c68();
-        break;
-      case '\x10':
-        g_flight_flag_d = 0;
-        anim_7865d();
-        g_flight_flag_d = 1;
-        ai_76c68();
-        for (local_1c = 0; local_1c < *(uint *)g_Combat_211380; local_1c++) {
-          if (*(int *)(*(int *)(&g_Combat_211380->field_0x10 + local_1c * 4) + 0x7c4) == 0) {
-            *(uint *)(*(int *)(&g_Combat_211380->field_0x10 + local_1c * 4) + 0x7c4) =
-               g_game_clock + (3 - local_1c) * 0x5af;
-          }
-        }
+      }
+    } while (HAIL_STATE == 7 && g_reactor_warning_active == 0);
+    ai_77265();
+    changed = 1;
+    if (HAIL_STATE != 13) break;
+  case 13:
+    g_flight_flag_d = 0;
+    anim_7865d();
+    *(short *)&g_hail_info = -1;
+    *(char *)&g_hail_state = -1;
+    *(short *)((char *)&g_hail_info + 2) = -1;
+    INT(g_hail_target_id) = -1;
+    g_reactor_warning_active = 1;
+    g_space_mode = 0;
+    sounds_fade(2,2);
+    cpputils_clear_screen(0);
+    g_flight_flag_d = 1;
+    break;
+  case 8:
+    sound_cue_play(0x5a,1);
+    break;
+  case 10:
+    ai_76c68();
+    break;
+  case 11:
+    g_flight_flag_d = 0;
+    anim_7865d();
+    g_flight_flag_d = 1;
+    INT(g_viewscr_trigger_arg) = *(short *)&g_hail_info;
+    ai_76c68();
+    break;
+  case 12:
+    g_flight_flag_d = 0;
+    anim_7865d();
+    g_flight_flag_d = 1;
+    ai_76c68();
+    break;
+  case 14:
+    break;
+  case 15:
+    g_flight_flag_d = 0;
+    anim_785e7();
+    g_flight_flag_d = 1;
+    g_ai_active = 1;
+    ai_76c68();
+    break;
+  case 16:
+    g_flight_flag_d = 0;
+    anim_7865d();
+    g_flight_flag_d = 1;
+    ai_76c68();
+    for (i = 0; (uint)i < *(uint *)g_Combat_211380; i++) {
+      if (*(int *)(((SpaceShipList *)g_Combat_211380)->ships[i] + 0x7c4) == 0) {
+        *(int *)(((SpaceShipList *)g_Combat_211380)->ships[i] + 0x7c4) = INT(g_game_clock) + (3 - i) * 0x5af;
+      }
     }
+    break;
+  default:
+    ai_76c68();
+    break;
   }
-  return local_14;
+  return changed;
 }
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x76fb9, 129 bytes. */
-void ai_76fb9(int param_1)
-
+void ai_76fb9(int event)
 {
-  byte *pbVar1;
-
-  if (0 != *(int * )(*(int * )(param_1 + 4) + 0x44)) {
-    if (*(int * )(*(int * )(*(int * )(param_1 + 4) + 0x44) + 0x18) != 0 && (0x40 & *(unsigned * )(*(int * )(param_1 + 4) + 5)) == 0) {
-      screen_run_entry_list(param_1,*(undefined4 *)(*(int *)(*(int *)(param_1 + 4) + 0x44) + 0x18));
-      pbVar1 = (byte *)(*(int *)(param_1 + 4) + 5);
-      *pbVar1 = *pbVar1 | 0x40;
-      pbVar1 = (byte * )(*(int * )(4 + param_1) + 4);
-      *pbVar1 = 0xdf & *pbVar1;
-      ai_76ca6();
-    }
+  if (*(int *)(*(int *)(event + 4) + 0x44) != 0) if (*(int *)(*(int *)(*(int *)(event + 4) + 0x44) + 0x18) != 0)
+      if ((((bool)(*(int *)(*(int *)(event + 4) + 5) & 0x40)) ? 1 : 0) == 0) {
+    screen_run_entry_list(event,*(undefined4 *)(*(int *)(*(int *)(event + 4) + 0x44) + 0x18));
+    *(byte *)(*(int *)(event + 4) + 5) |= 0x40;
+    *(byte *)(*(int *)(event + 4) + 4) &= 0xdf;
+    ai_76ca6();
   }
-  return;
 }
 
 /** @brief (not yet identified)
  *  @note Mac TrekGame.ppc: 0x11f548.
  *  @note DOS VA 0x7703a, 120 bytes. */
-void ai_7703a(int param_1)
-
+void ai_7703a(int event)
 {
-  byte *pbVar1;
-  
-  if ((*(int *)(*(int *)(*(int *)(param_1 + 4) + 0x44) + 0x10) != 0) && ((*(unsigned *)(*(int *)(param_1 + 4) + 4) & 0x80) == 0)) {
-    screen_run_entry_list(param_1,*(undefined4 *)(*(int *)(*(int *)(param_1 + 4) + 0x44) + 0x10));
-    pbVar1 = (byte *)(*(int *)(param_1 + 4) + 4);
-    *pbVar1 = *pbVar1 | 0x80;
-    *(undefined1 *)(*(int *)(*(int *)(param_1 + 4) + 0x44) + 10) = 1;
+  if (*(int *)(*(int *)(*(int *)(event + 4) + 0x44) + 0x10) != 0) if ((((bool)(*(int *)(*(int *)(event + 4) + 4) & 0x80)) ? 1 : 0) == 0) {
+    screen_run_entry_list(event,*(undefined4 *)(*(int *)(*(int *)(event + 4) + 0x44) + 0x10));
+    *(byte *)(*(int *)(event + 4) + 4) |= 0x80;
+    *(char *)(*(int *)(*(int *)(event + 4) + 0x44) + 10) = 1;
     ai_76ca6();
   }
-  return;
 }
 
 /** @brief (not yet identified)
  *  @note Mac TrekGame.ppc: 0x11f5e8.
  *  @note DOS VA 0x770b2, 244 bytes. */
-void ai_770b2(int param_1,int param_2)
-
+void ai_770b2(int ship,int number)
 {
-  undefined1 local_38 [4];
-  undefined4 local_34;
-  undefined4 local_30;
-  undefined4 local_2c;
-  undefined4 local_28;
-  undefined4 local_24;
-  int *local_20;
-  int local_1c;
-  uint local_18;
-  uint local_14;
+  AiShipReport *report;
+  uint status = 0;
+  uint mask;
 
-  local_18 = 0;
-  if (*(int *)(param_2 * 4 + param_1 + 0xd0) != 0) {
-    local_1c = (*(int *)(param_1 + 0x564)) + 0xc0;
-    local_14 = 1 << (param_2 & 0x1f);
-    if ((*(uint * )((*(int * )(param_1 + 0x564)) + 200) & local_14) == 0) {
-      *(uint *)((*(int *)(param_1 + 0x564)) + 200) |= local_14;
-      local_38[0] = 2;
-      local_34 = *(undefined4 *)(param_1 + 0xcc);
-      local_30 = 0xffffffff;
-      local_2c = 0;
-      local_28 = 0xffffffff;
-      local_24 = 0xffffffff;
-      local_20 = *(int **)(param_2 * 4 + param_1 + 0xd0);
-      if (*local_20 != 0) {
-        local_18 = local_18 | result_check_condition(local_38,*local_20);
-        if ((local_18 & 0xffff5fff) == 0) {
-          screen_run_entry_results(local_38,local_20[1]);
+  if (*(int *)(ship + number * 4 + 0xd0) != 0) {
+    report = (AiShipReport *)(*(int *)(ship + 0x564) + 0xc0);
+    mask = 1 << number;
+    if ((report->reported & mask) == 0) {
+      AiScriptEvent event;
+      int *script;
+
+      report->reported |= mask;
+      event.kind = 2;
+      event.object = *(int *)(ship + 0xcc);
+      event.source = -1;
+      event.value = 0;
+      event.target = -1;
+      event.timer = -1;
+      script = *(int **)(ship + number * 4 + 0xd0);
+      if (script[0] != 0) {
+        status |= result_check_condition(&event,script[0]);
+        if ((status & 0xffff5fff) == 0) {
+          screen_run_entry_results(&event,script[1]);
         }
       }
       else {
-        screen_run_entry_results(local_38,local_20[1]);
+        screen_run_entry_results(&event,script[1]);
       }
       ai_76ca6();
     }
   }
-  return;
 }
 
 #define DAT_001896a0 (*(int **)&DAT_001896a0)

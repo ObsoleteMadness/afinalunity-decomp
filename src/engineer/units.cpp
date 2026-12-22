@@ -461,7 +461,7 @@ int units_fire_phaser_banks(int param_1,float param_2,int param_3,char param_4)
       if (*(int *)(u + 0x30) < need) {
         need = *(int *)(u + 0x30);
       }
-      total += weapons_beam_damage(param_3,(int)need);
+      total += weapons_beam_damage(param_3,need);
       if (param_4 != (char)0) {
         float left;
         left = *(int *)(u + 0x30);
@@ -596,7 +596,7 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned char p
     lists_free(g_delayed_cues, sprite_free);
     g_delayed_cues = 0;
     g_last_unit_audio_slot = -1;
-    return 0;
+    break;
   }
   return 0;
 }

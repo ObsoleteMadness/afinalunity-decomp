@@ -16,6 +16,7 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+#include "space_env.h"
 
 /** Engineering environment record (freed by mech_engineering_destroyed); +0xac is a toggled byte flag here. [asm] Was Ghidra DAT_001896a0 (DOS 0x1896a0). */
 #define g_engineering_env (DAT_001896a0)
@@ -329,6 +330,17 @@ extern int g_shield_unit_order[8];    /**< DOS 0x164bac: shield gauge i shows un
 /** One gauge of the engineering display (g_unit_gauges). [asm] gl_link_unit_gauges */
 struct GaugeRecord { int limit; int percent; byte unknown_08[0x24]; char *unit; /**< +0x2c */ };
 
+/** One engineering unit of a ship (0x9c bytes, list at ship +0x20). [asm] gl_link_unit_gauges */
+struct EngineeringUnitRecord {
+  byte unknown_00[0x30];
+  int power, power_limit, power_max;   /**< +0x30 */
+  byte unknown_3c[0x24];
+  int damage, damage_limit;            /**< +0x60, out of 180 */
+  byte unknown_68[0x20];
+  GaugeRecord *power_gauge, *damage_gauge;   /**< +0x88 */
+  byte unknown_90[0xc];
+};
+
 /** Link each engineering unit to its two gauges (0x30-byte records at 0x161364: gauge 2i+1 its power, gauge 2i its
  *  damage; gauges 0-15 show the shields in g_shield_unit_order) and fill them: power % (+0x30 / +0x38 at +4, +0x34 /
  *  +0x38 at +0) and damage (+0x64, +0x60 per 180, in percent).  Non-player ships that have a crew record (+0x4c) get
@@ -336,16 +348,16 @@ struct GaugeRecord { int limit; int percent; byte unknown_08[0x24]; char *unit; 
  *  @note DOS VA 0x70220 [asm]. */
 void gl_link_unit_gauges(SHIPUNIT *self)
 {
-  char *units;
-  char *gauges;
+  EngineeringUnitRecord *units;
+  GaugeRecord *gauges;
   int power_gauge;
   int damage_gauge;
   unsigned int i;
   int unit;
   int value;
 
-  units = *(char **)((char *)self + 0x20);
-  gauges = g_unit_gauges;
+  units = *(EngineeringUnitRecord **)((char *)self + 0x20);
+  gauges = (GaugeRecord *)g_unit_gauges;
   if (*(int *)((char *)self + 0x4c) == 0 || (int)self == DAT_001896a8) {
     for (i = 0; i < *(unsigned int *)((char *)self + 0x24); i++) {
       if (i <= 7)
@@ -354,23 +366,23 @@ void gl_link_unit_gauges(SHIPUNIT *self)
         unit = i;
       damage_gauge = i * 2;
       power_gauge = i * 2 + 1;
-      *(char **)(unit * 0x9c + units + 0x88) = gauges + power_gauge * 0x30;
-      *(char **)(unit * 0x9c + units + 0x8c) = gauges + damage_gauge * 0x30;
-      value = (float)*(int *)(unit * 0x9c + units + 0x30) / *(int *)(unit * 0x9c + units + 0x38) * 100.0;
-      *(int *)(power_gauge * 0x30 + gauges + 4) = value;
-      value = (float)*(int *)(unit * 0x9c + units + 0x34) / *(int *)(unit * 0x9c + units + 0x38) * 100.0;
-      *(int *)(power_gauge * 0x30 + gauges) = value;
-      value = *(int *)(unit * 0x9c + units + 0x64) / 180.0 * 100.0;
-      *(int *)(damage_gauge * 0x30 + gauges) = value;
-      value = *(int *)(unit * 0x9c + units + 0x60) / 180.0 * 100.0;
-      *(int *)(damage_gauge * 0x30 + gauges + 4) = value;
-      *(char **)(power_gauge * 0x30 + gauges + 0x2c) = units + unit * 0x9c;
-      *(char **)(damage_gauge * 0x30 + gauges + 0x2c) = units + unit * 0x9c;
+      units[unit].power_gauge = &gauges[power_gauge];
+      units[unit].damage_gauge = &gauges[damage_gauge];
+      value = (float)units[unit].power / units[unit].power_max * 100.0;
+      gauges[power_gauge].percent = value;
+      value = (float)units[unit].power_limit / units[unit].power_max * 100.0;
+      gauges[power_gauge].limit = value;
+      value = units[unit].damage_limit / 180.0 * 100.0;
+      gauges[damage_gauge].limit = value;
+      value = units[unit].damage / 180.0 * 100.0;
+      gauges[damage_gauge].percent = value;
+      gauges[power_gauge].unit = (char *)&units[unit];
+      gauges[damage_gauge].unit = (char *)&units[unit];
     }
   } else {
     for (i = 0; i < *(unsigned int *)((char *)self + 0x24); i++) {
-      *(int *)(i * 0x9c + units + 0x88) = 0;
-      *(int *)(i * 0x9c + units + 0x8c) = 0;
+      units[i].power_gauge = 0;
+      units[i].damage_gauge = 0;
     }
   }
   gl_70a96(self);

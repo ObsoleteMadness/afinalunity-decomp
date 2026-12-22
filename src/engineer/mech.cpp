@@ -1196,94 +1196,97 @@ void mech_panels_show(void)
   g_flight_flag_c = 1;
 }
 
-void mech_6d22c(Menu *param_1,undefined4 param_2)
-
+void mech_6d22c(Menu *unit,char force)
 {
-  signed char local_44 [40];
-  float local_1c;
-  float local_18;
-  float local_14;
-  
-  if (((((signed char)param_2) || ((uint)(g_mech_cache_value) != (uint)(param_1))) || (g_mech_cache_a != (*(undefined4 *)&param_1->field17_0x30))) || (g_mech_cache_b != param_1->field38_0x60)) {
-    g_mech_cache_value = (undefined4)(param_1);
-    if ((param_1->field13_0x20 == 6) || (param_1->field13_0x20 == 5)) {
-      local_14 = (float)(*(undefined4 *)&param_1->field17_0x30) / (float)param_1->field22_0x38;
-      local_18 = (float)((float)*(int *)&param_1->field_0x78 / (float)(*(double *)&g_mech_gauge_divisor));
-    }
-    if (param_1->field13_0x20 == 6) {
-      if ((float)(*(double *)&g_mech_gauge_limit_1) <= local_14) {
-        local_14 = (local_14 + (float)(*(double *)&g_mech_gauge_offset_1)) * (float)(*(double *)&g_mech_gauge_scale_1) + 1.0;
-      }
-      g_mech_cache_a = (int)ROUND(__CHP(g_x87_lost));
-    }
-    else if (param_1->field13_0x20 == 5) {
-      if ((float)(*(double *)&g_mech_gauge_limit_2) <= local_14) {
-        local_14 = (local_14 + (float)(*(double *)&g_mech_gauge_offset_2)) * (float)(*(double *)&g_mech_gauge_scale_2) + 1.0;
-      }
-      g_mech_cache_a = (int)ROUND(__CHP(g_x87_lost));
-    }
-    else {
-      g_mech_cache_a = *(undefined4 *)&param_1->field17_0x30;
-    }
-    g_mech_cache_b = param_1->field38_0x60;
-    awayteam_save_draw_state();
-    awayteam_select_font(0);
-    cpputils_fill_rect(100,0x18d,0xe6,0x196,0xa9);
-    cpputils_fill_rect(100,0x19d,0xe6,0x1a6,0);
-    cpputils_fill_rect(100,0x1a9,0xe6,0x1b2,0);
-    cpputils_fill_rect(100,0x1b5,0xe6,0x1be,0);
-    cpputils_fill_rect(100,0x1c2,0xe6,0x1cb,0);
-    cpputils_fill_rect(100,0x1d3,0xe6,0x1dc,0xa1);
-    awayteam_set_text_colors(0xad,0xa1);
-    screen_draw_text_alias(100,0x18d,param_1);
-    if (param_1->field38_0x60 != 0) {
-      awayteam_set_text_colors(0xff,0xa9);
-      local_1c = (float)((float)(int)g_mech_cache_b / 60.0);
-      runtime_b0b03(local_44,"%3.4f minutes to repair",(double)(float)local_1c);
-      screen_draw_text_alias(100,0x1d3,(Menu *)local_44);
-    }
-    else {
-      awayteam_set_text_colors(0xad,0);
-      if (param_1->field13_0x20 != 2) {
-        runtime_b0b03(local_44,"%3.2f",(double)param_1->field22_0x38 / (*(double *)&g_mech_power_divisor));
-        screen_draw_text_alias(100,0x19d,(Menu *)local_44);
-        screen_draw_text_alias(0x86,0x19d,(Menu *)"MW");
-        runtime_b0b03(local_44,"%3.2f",(double)g_mech_cache_a / (*(double *)&g_mech_power_divisor));
-        screen_draw_text_alias(100,0x1a9,(Menu *)local_44);
-        screen_draw_text_alias(0x86,0x1a9,(Menu *)"MW");
-        local_14 = (float)param_1->field22_0x38 * ((float)(int)param_1->field24_0x40 / (*(float *)&g_mech_ratio_divisor_a));
-        runtime_b0b03(local_44,"%3.3f",(double)local_14);
-        screen_draw_text_alias(100,0x1b5,(Menu *)local_44);
-        screen_draw_text_alias(0x86,0x1b5,(Menu *)"sec");
-        local_14 = (float)param_1->field22_0x38 * ((float)(int)param_1->field25_0x44 / (*(float *)&g_mech_ratio_divisor_a));
-        runtime_b0b03(local_44,"%3.3f",(double)local_14);
-        screen_draw_text_alias(100,0x1c2,(Menu *)local_44);
-        screen_draw_text_alias(0x86,0x1c2,(Menu *)"sec");
-        awayteam_set_text_colors(0xa3,0xa9);
-        screen_draw_text_alias(100,0x1d3,(Menu *)"100% OPERATIONAL");
-      }
-      else {
-        runtime_b0b03(local_44,"%d",param_1->field22_0x38);  /* [asm] 0x6d630 */
-        screen_draw_text_alias(100,0x19d,(Menu *)local_44);
-        screen_draw_text_alias(0x86,0x19d,(Menu *)"torps");
-        runtime_b0b03(local_44,"%d",g_mech_cache_a);  /* [asm] 0x6d673 */
-        screen_draw_text_alias(100,0x1a9,(Menu *)local_44);
-        screen_draw_text_alias(0x86,0x1a9,(Menu *)"loaded");
-        local_14 = (float)param_1->field22_0x38 * ((float)(int)param_1->field24_0x40 / (*(float *)&g_mech_ratio_divisor_b));
-        runtime_b0b03(local_44,"%3.3f",(double)local_14);
-        screen_draw_text_alias(100,0x1b5,(Menu *)local_44);
-        screen_draw_text_alias(0x86,0x1b5,(Menu *)"sec");
-        strcpy(local_44,"2.35");
-        screen_draw_text_alias(100,0x1c2,(Menu *)local_44);
-        screen_draw_text_alias(0x86,0x1c2,(Menu *)"sec");
-        awayteam_set_text_colors(0xa3,0xa9);
-        screen_draw_text_alias(100,0x1d3,(Menu *)"100% OPERATIONAL");
-      }
-    }
-    awayteam_update_span_bounds(0x62,0x189,0xfa,0x1de);
-    awayteam_restore_draw_state();
+  float ratio;
+  float condition;
+  float minutes;
+  char text[40];
+
+  if (!(force || (int)g_mech_cache_value != (int)unit || (int)g_mech_cache_a != *(int *)&unit->field17_0x30 ||
+        (int)g_mech_cache_b != *(int *)&unit->field38_0x60)) {
+    return;
   }
-  return;
+  (*(int *)&g_mech_cache_value) = (int)unit;
+  if (unit->field13_0x20 == 6 || unit->field13_0x20 == 5) {
+    ratio = (float)*(int *)&unit->field17_0x30 / (int)unit->field22_0x38;
+    condition = *(int *)&unit->field_0x78 / 100.0;
+  }
+  if (unit->field13_0x20 == 6) {
+    if (ratio >= 0.95) {
+      ratio = (ratio - 0.95) * 8.0 + 1.0;
+    }
+    (*(int *)&g_mech_cache_a) = (int)(ratio * 100.0 * condition);
+  }
+  else if (unit->field13_0x20 == 5) {
+    if (ratio >= 0.95) {
+      ratio = (ratio - 0.95) * 16.0 + 1.0;
+    }
+    (*(int *)&g_mech_cache_a) = (int)(ratio * 25.0 * condition);
+  }
+  else {
+    (*(int *)&g_mech_cache_a) = *(int *)&unit->field17_0x30;
+  }
+  (*(int *)&g_mech_cache_b) = *(int *)&unit->field38_0x60;
+  awayteam_save_draw_state();
+  awayteam_select_font(0);
+  cpputils_fill_rect(100,0x18d,0xe6,0x196,0xa9);
+  cpputils_fill_rect(100,0x19d,0xe6,0x1a6,0);
+  cpputils_fill_rect(100,0x1a9,0xe6,0x1b2,0);
+  cpputils_fill_rect(100,0x1b5,0xe6,0x1be,0);
+  cpputils_fill_rect(100,0x1c2,0xe6,0x1cb,0);
+  cpputils_fill_rect(100,0x1d3,0xe6,0x1dc,0xa1);
+  awayteam_set_text_colors(0xad,0xa1);
+  screen_draw_text_alias(100,0x18d,unit);
+  if (unit->field38_0x60 != 0) {
+    awayteam_set_text_colors(0xff,0xa9);
+    minutes = *(int *)&g_mech_cache_b / 60.0;
+    runtime_b0b03(text,"%3.4f minutes to repair",minutes);
+    screen_draw_text_alias(100,0x1d3,(Menu *)text);
+  }
+  else {
+    awayteam_set_text_colors(0xad,0);
+    if (unit->field13_0x20 != 2) {
+      runtime_b0b03(text,"%3.2f",(int)unit->field22_0x38 / 1.334);
+      screen_draw_text_alias(100,0x19d,(Menu *)text);
+      screen_draw_text_alias(0x86,0x19d,(Menu *)"MW");
+      runtime_b0b03(text,"%3.2f",*(int *)&g_mech_cache_a / 1.334);
+      screen_draw_text_alias(100,0x1a9,(Menu *)text);
+      screen_draw_text_alias(0x86,0x1a9,(Menu *)"MW");
+      ratio = *(int *)&unit->field24_0x40 / 291.0f;
+      ratio = (int)unit->field22_0x38 * ratio;
+      runtime_b0b03(text,"%3.3f",ratio);
+      screen_draw_text_alias(100,0x1b5,(Menu *)text);
+      screen_draw_text_alias(0x86,0x1b5,(Menu *)"sec");
+      ratio = *(int *)&unit->field25_0x44 / 291.0f;
+      ratio = (int)unit->field22_0x38 * ratio;
+      runtime_b0b03(text,"%3.3f",ratio);
+      screen_draw_text_alias(100,0x1c2,(Menu *)text);
+      screen_draw_text_alias(0x86,0x1c2,(Menu *)"sec");
+      awayteam_set_text_colors(0xa3,0xa9);
+      screen_draw_text_alias(100,0x1d3,(Menu *)"100% OPERATIONAL");
+    }
+    else {
+      runtime_b0b03(text,"%d",unit->field22_0x38);
+      screen_draw_text_alias(100,0x19d,(Menu *)text);
+      screen_draw_text_alias(0x86,0x19d,(Menu *)"torps");
+      runtime_b0b03(text,"%d",g_mech_cache_a);
+      screen_draw_text_alias(100,0x1a9,(Menu *)text);
+      screen_draw_text_alias(0x86,0x1a9,(Menu *)"loaded");
+      ratio = *(int *)&unit->field24_0x40 / 291.0f;
+      ratio = (int)unit->field22_0x38 * ratio;
+      runtime_b0b03(text,"%3.3f",ratio);
+      screen_draw_text_alias(100,0x1b5,(Menu *)text);
+      screen_draw_text_alias(0x86,0x1b5,(Menu *)"sec");
+      strcpy(text,"2.35");
+      screen_draw_text_alias(100,0x1c2,(Menu *)text);
+      screen_draw_text_alias(0x86,0x1c2,(Menu *)"sec");
+      awayteam_set_text_colors(0xa3,0xa9);
+      screen_draw_text_alias(100,0x1d3,(Menu *)"100% OPERATIONAL");
+    }
+  }
+  awayteam_update_span_bounds(0x62,0x189,0xfa,0x1de);
+  awayteam_restore_draw_state();
 }
 
 /** @brief (not yet identified)

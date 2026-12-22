@@ -84,184 +84,141 @@
 void menu_96c73(int param_1,float param_2);
 void menu_971aa(void);
 
-int runtime_b80bc(...);
-int runtime_b81ec(...);
-int runtime_b8228(...);
+int runtime_b80bc(float a, float b);
+float runtime_b81ec(float *a, float *b);
+float runtime_b8228(float *vec);
 int runtime_b83b8(...);
 int runtime_b84b8(...);
 int runtime_c0a56(...);
 void menu_9694c(void);
 void menu_unknown_menu_item(void);
 
-void menu_9677d(int param_1)
-
+/** @brief Advances a rotating space object and triggers the docking/pickup movie when the player ship nears it.
+ *  @note [asm] DOS VA 0x9677d, 463 bytes. */
+void menu_9677d(int obj)
 {
-  undefined1 local_28 [16];
-  int local_18;
-  float local_14;
-  
-  if (*(int *)(param_1 + 0x7cc) <= g_game_clock) {
-    *(int *)(param_1 + 0x7cc) = g_game_clock + 0x12;
-    *(int *)(param_1 + 0x150) = *(int *)(param_1 + 0x150) + 0x10;
-    local_14 = runtime_b81ec((float *)(param_1 + 300), (float *)(*(int *)&g_Combat_211380->field_0xc + 300));
-    if ((local_14 < (float)(*(double *)&g_menu_threshold))) {
-      local_18 = *(int *)&g_Combat_211380->field_0xc;
-      if ((*(int *)(local_18 + 0x24) == 0)) {
-        sounds_set_channel_mode(2,2);
-        movie_19dc1(0x13,local_28);
-        movie_play(local_28);
-        if (!(g_movie_mode)) {
+  undefined1 movie_name[16];
+
+  if (*(int *)(obj + 0x7cc) <= (int)g_game_clock) {
+    *(int *)(obj + 0x7cc) = g_game_clock + 0x12;
+    *(int *)(obj + 0x150) += 0x10;
+    if (runtime_b81ec((float *)(obj + 300), (float *)(*(int *)&g_Combat_211380->field_0xc + 300)) < *(double *)&g_menu_threshold) {
+      int player = *(int *)&g_Combat_211380->field_0xc;
+      if (*(int *)(player + 0x24) == 0) {
+        sounds_set_channel_mode(2, 2);
+        movie_19dc1(0x13, movie_name);
+        movie_play(movie_name);
+        if (!g_movie_mode) {
           runtime_c0a56(3);
         }
         ai_77265();
         cpputils_148f8();
-        awayteam_update_span_bounds(0,0,g_screen_width + -1,g_screen_height + -1);
+        awayteam_update_span_bounds(0, 0, g_screen_width - 1, g_screen_height - 1);
         g_flight_flag_c = 1;
-        damage_unknown_ship_system(0,0x100e,1);
-        *(float *)(local_18 + 300) = *(float *)(param_1 + 300) + (*(float *)&g_menu_offset);
-        *(undefined4 *)(local_18 + 0x130) = *(undefined4 *)(param_1 + 0x130);
-        *(undefined4 *)(local_18 + 0x134) = *(undefined4 *)(param_1 + 0x134);
-        *(undefined1 *)(local_18 + 0x1c4) = 0;
-        *(undefined4 *)(local_18 + 0x144) = 0;
-        *(undefined4 *)(local_18 + 0x148) = 0;
-        *(undefined4 *)(local_18 + 0x14c) = 0;
-        *(undefined4 *)(local_18 + 0x150) = 0;
-        *(undefined4 *)(local_18 + 0x154) = 0;
-        *(undefined4 *)(local_18 + 0x158) = 0;
-        *(undefined4 *)(local_18 + 0x16c) = 0;
-        memset((void *)(local_18 + 0x1c8),0,0x2d0);
-        camera_8f3d6(*(undefined4 *)&g_Combat_211380->field_0xc,0);
-          }
+        damage_unknown_ship_system(0, 0x100e, 1);
+        *(float *)(player + 300) = *(float *)(obj + 300) + (*(float *)&g_menu_offset);
+        *(float *)(player + 0x130) = *(float *)(obj + 0x130);
+        *(float *)(player + 0x134) = *(float *)(obj + 0x134);
+        *(undefined1 *)(player + 0x1c4) = 0;
+        *(undefined4 *)(player + 0x144) = 0;
+        *(undefined4 *)(player + 0x148) = 0;
+        *(undefined4 *)(player + 0x14c) = 0;
+        *(undefined4 *)(player + 0x150) = 0;
+        *(undefined4 *)(player + 0x154) = 0;
+        *(undefined4 *)(player + 0x158) = 0;
+        *(undefined4 *)(player + 0x16c) = 0;
+        memset((void *)(player + 0x1c8), 0, 0x2d0);
+        camera_8f3d6(*(undefined4 *)&g_Combat_211380->field_0xc, 0);
+      }
     }
   }
-  return;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x9694c, 807 bytes. */
+/** @brief Draws the directional off-screen target indicator arrow around the tactical HUD border.
+ *  @note [asm] DOS VA 0x9694c, 807 bytes. */
 void menu_9694c(void)
-
 {
-  int iVar1;
-  int local_a4;
-  int local_a0;
-  int local_9c;
-  int local_98;
-  int local_94;
-  int local_90;
-  undefined1 local_88 [48];
-  float local_58;
-  float local_54;
-  float local_50;
-  float local_4c;
-  float local_48;
-  float local_44;
-  float *local_40;
-  float *local_3c;
-  int local_38;
-  int local_34;
-  undefined4 local_30;
-  undefined4 local_2c;
-  int local_28;
-  int local_24;
-  int local_20;
-  int local_1c;
-  int local_18;
-  int local_14;
-  
-  local_30 = 0;
-  local_2c = 0;
-  if ((*(int *)&g_Combat_211380->field_0x4 != 0) && (!!(g_space_menu_enabled))) {
-    iVar1 = *(int *)&g_Combat_211380->field_0xc;
-    local_3c = (float *)(iVar1 + 300);
-    local_40 = (float *)((*(int *)&g_Combat_211380->field_0x4) + 300);
-    local_4c = *local_40 - *local_3c;
-    local_48 = *(float *)(iVar1 + 0x134) - *(float *)((*(int *)&g_Combat_211380->field_0x4) + 0x134);
-    local_44 = *(float *)((*(int *)&g_Combat_211380->field_0x4) + 0x130) - *(float *)(iVar1 + 0x130);
-    runtime_b83b8(*(undefined4 *)(iVar1 + 0x150),*(undefined4 *)(iVar1 + 0x154), *(undefined4 *)(iVar1 + 0x158),local_88);
-    runtime_b84b8(&local_58,&local_4c,local_88);
-    local_4c = local_58;
-    local_44 = local_50;
-    local_48 = 0.0;
-    local_38 = runtime_b80bc(local_58,local_50);
-    if (0x2000 < local_38) {
-      local_38 = local_38 + -0x4000;
-    }
-    if (local_38 < 0) {
-      local_30 = 1;
-    }
-    local_34 = runtime_b80bc(-local_54,runtime_b8228(&local_4c));
-    if (0x2000 < local_34) {
-      local_34 = local_34 + -0x4000;
-    }
-    iVar1 = -local_34;
-    if (iVar1 < 0) {
-      local_2c = 1;
-    }
-    local_1c = (g_menu_icon_w >> 1) + -6;
-    local_18 = (g_menu_icon_h >> 1) + -6;
-    local_14 = 0;
-    if ((0xa80 < local_38) || (local_38 < -0xa80)) {
-      local_14 = 1;
-    }
-    if ((iVar1 != 0) && (local_38 != 0)) {
-      if (local_14 == 0) {
-        if (iVar1 > 0) {
-          local_28 = 0x87;
-          local_90 = iVar1;
-          local_20 = local_18;
+  undefined1 rot_mat[48];
+  float rotated[3];
+  float diff[3];
+  float *target_pos;
+  float *player_pos;
+  int yaw;
+  int pitch;
+  undefined4 yaw_neg;
+  undefined4 pitch_neg;
+  int sprite_id;
+  int draw_x;
+  int draw_y;
+  int half_w;
+  int half_h;
+  int side_flag;
+
+  yaw_neg = 0;
+  pitch_neg = 0;
+  if (*(int *)&g_Combat_211380->field_0x4 != 0) {
+    if (g_space_menu_enabled) {
+      player_pos = (float *)(*(int *)&g_Combat_211380->field_0xc + 300);
+      target_pos = (float *)(*(int *)&g_Combat_211380->field_0x4 + 300);
+      diff[0] = target_pos[0] - player_pos[0];
+      diff[1] = player_pos[2] - target_pos[2];
+      diff[2] = target_pos[1] - player_pos[1];
+      runtime_b83b8(*(undefined4 *)((char *)player_pos + 0x24), *(undefined4 *)((char *)player_pos + 0x28), *(undefined4 *)((char *)player_pos + 0x2c), rot_mat);
+      runtime_b84b8(rotated, diff, rot_mat);
+      diff[0] = rotated[0];
+      diff[2] = rotated[2];
+      diff[1] = 0.0f;
+      yaw = runtime_b80bc(rotated[0], rotated[2]);
+      if (yaw > 0x2000) {
+        yaw -= 0x4000;
+      }
+      if (yaw < 0) {
+        yaw_neg = 1;
+      }
+      pitch = runtime_b80bc(-rotated[1], runtime_b8228(diff));
+      if (pitch > 0x2000) {
+        pitch -= 0x4000;
+      }
+      pitch = -pitch;
+      if (pitch < 0) {
+        pitch_neg = 1;
+      }
+      half_w = ((int)g_menu_icon_w >> 1) - 6;
+      half_h = ((int)g_menu_icon_h >> 1) - 6;
+      side_flag = 0;
+      if (yaw > 0xa80 || yaw < -0xa80) {
+        side_flag = 1;
+      }
+      if (pitch != 0 && yaw != 0) {
+        if (side_flag == 0) {
+          if (pitch > 0) {
+            sprite_id = 0x87;
+            draw_y = half_h;
+          } else {
+            sprite_id = 0x82;
+            draw_y = -half_h;
+          }
+          draw_x = (half_h * yaw) / ((pitch > 0) ? pitch : -pitch);
+        } else {
+          if (yaw > 0) {
+            sprite_id = 0x85;
+            draw_x = half_w;
+          } else {
+            sprite_id = 0x84;
+            draw_x = -half_w;
+          }
+          draw_y = (half_w * pitch) / ((yaw > 0) ? yaw : -yaw);
         }
-        else {
-          local_28 = 0x82;
-          local_20 = -local_18;
-          local_90 = local_34;
-        }
-        local_24 = (local_18 * local_38) / local_90;
+        draw_x = (draw_x < half_w) ? draw_x : half_w;
+        draw_x = (draw_x > -half_w) ? draw_x : -half_w;
+        draw_y = (draw_y < half_h) ? draw_y : half_h;
+        draw_y = (draw_y > -half_h) ? draw_y : -half_h;
+        draw_x += (int)(g_menu_rect_x0 + g_menu_rect_x1) >> 1;
+        draw_y += (int)(g_menu_rect_y0 + g_menu_rect_y1) >> 1;
+        awayteam_329bc(draw_x, draw_y, *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + sprite_id * 4));
       }
-      else {
-        if (local_38 > 0) {
-          local_28 = 0x85;
-          local_94 = local_38;
-          local_24 = local_1c;
-        }
-        else {
-          local_28 = 0x84;
-          local_24 = -local_1c;
-          local_94 = -local_38;
-        }
-        local_20 = (local_1c * iVar1) / local_94;
-      }
-      if (local_24 < local_1c) {
-        local_a4 = local_24;
-      }
-      else {
-        local_a4 = local_1c;
-      }
-      if (-local_1c < local_a4) {
-        local_a0 = local_a4;
-      }
-      else {
-        local_a0 = -local_1c;
-      }
-      if (local_20 < local_18) {
-        local_9c = local_20;
-      }
-      else {
-        local_9c = local_18;
-      }
-      if (-local_18 < local_9c) {
-        local_98 = local_9c;
-      }
-      else {
-        local_98 = -local_18;
-      }
-      local_24 = local_a0 + (g_menu_rect_x0 + g_menu_rect_x1 >> 1);
-      local_20 = local_98 + (g_menu_rect_y0 + g_menu_rect_y1 >> 1);
-      local_34 = iVar1;
-      awayteam_329bc(local_24,local_20,*(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + local_28 * 4));
     }
   }
-  return;
 }
 
 /** @brief (not yet identified)
@@ -289,54 +246,62 @@ void menu_96c73(int param_1,float param_2)
   return;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x96d18, 101 bytes. */
-int menu_96d18(int param_1)
-
+/** @brief Finds a menu heading record in g_menu_items matching the given data pointer.
+ *  @note [asm] DOS VA 0x96d18, 101 bytes. */
+int menu_96d18(int data_ptr)
 {
-  int *local_14;
-  
-  if (g_menu_items != 0) {
-    for (local_14 = (int *)(g_menu_items); local_14 != (int *)0x0; local_14 = (int *)local_14[2]) {
-      if (*(int *)(*local_14 + 8) == param_1) {
-        return *local_14;
-      }
+  int item;
+  int *node;
+
+  if (g_menu_items == 0) {
+    return 0;
+  }
+  for (node = (int *)(g_menu_items); node != (int *)0; node = (int *)node[2]) {
+    item = *node;
+    if (*(int *)(item + 8) == data_ptr) {
+      return item;
     }
   }
   return 0;
 }
 
-/** @brief (not yet identified)
- *  @note Mac TrekGame.ppc: 0x196ee0.
- *  @note DOS VA 0x96d7d, 104 bytes. */
-int menu_96d7d(int param_1)
-
+/** @brief Finds a menu heading record in g_menu_items whose descriptor ID (+4) matches target_id.
+ *  @note [asm] Mac TrekGame.ppc: 0x196ee0; DOS VA 0x96d7d, 104 bytes. */
+int menu_96d7d(int target_id)
 {
-  int *local_14;
-  
-  if (g_menu_items != 0) {
-    for (local_14 = (int *)(g_menu_items); local_14 != (int *)0x0; local_14 = (int *)local_14[2]) {
-      if (*(int *)(*(int *)(*local_14 + 8) + 4) == param_1) {
-        return *local_14;
-      }
+  int item;
+  int *node;
+
+  if (g_menu_items == 0) {
+    return 0;
+  }
+  for (node = (int *)(g_menu_items); node != (int *)0; node = (int *)node[2]) {
+    item = *node;
+    if (*(int *)(*(int *)(item + 8) + 4) == target_id) {
+      return item;
     }
   }
   return 0;
 }
 
-int menu_96de5(int param_1)
-
+/** @brief Searches all menu heading sub-lists for a button record matching data_ptr.
+ *  @note [asm] DOS VA 0x96de5, 137 bytes. */
+int menu_96de5(int data_ptr)
 {
-  int *local_18;
-  int *local_14;
-  
-  if (g_menu_items != 0) {
-    for (local_18 = (int *)(g_menu_items); local_18 != (int *)0x0; local_18 = (int *)local_18[2]) {
-      for (local_14 = *(int **)(*local_18 + 0xc); local_14 != (int *)0x0;
-          local_14 = (int *)local_14[2]) {
-        if (*(int *)(*local_14 + 8) == param_1) {
-          return *local_14;
-        }
+  int btn;
+  int heading;
+  int *outer;
+  int *inner;
+
+  if (g_menu_items == 0) {
+    return 0;
+  }
+  for (outer = (int *)(g_menu_items); outer != (int *)0; outer = (int *)outer[2]) {
+    heading = *outer;
+    for (inner = *(int **)(heading + 0xc); inner != (int *)0; inner = (int *)inner[2]) {
+      btn = *inner;
+      if (*(int *)(btn + 8) == data_ptr) {
+        return btn;
       }
     }
   }
@@ -374,111 +339,99 @@ void menu_96ea7(int param_1)
   return;
 }
 
-void menu_96eea(undefined4 param_1)
-
+/** @brief Appends a new button item to the currently active menu heading.
+ *  @note [asm] DOS VA 0x96eea, 163 bytes. */
+void menu_96eea(undefined4 data_ptr)
 {
-  undefined4 *puVar1;
-  
-  if (g_Menu_2113c8 == (Menu *)0x0) {
-    mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n","No current menu heading. Cannot add button yet.\n" ,"..\\space\\menu.cpp",0x12d);
-  }
-  else {
-    puVar1 = (undefined4 *)(_ncalloc(0x10,"Button","..\\space\\menu.cpp",0x131));
-    *puVar1 = 1;
-    puVar1[2] = param_1;
-    puVar1[1] = 0;
-    puVar1[3] = 0;
-    puVar1 = lists_append((Menu *)g_Menu_2113c8->field7_0xc,puVar1);
-    g_Menu_2113c8->field7_0xc = (undefined *)puVar1;
+  undefined4 *btn;
+
+  if (g_Menu_2113c8 == (Menu *)0) {
+    mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "No current menu heading. Cannot add button yet.\n", "..\\space\\menu.cpp", 0x12d);
+  } else {
+    btn = (undefined4 *)(_ncalloc(0x10, "Button", "..\\space\\menu.cpp", 0x131));
+    *btn = 1;
+    btn[2] = data_ptr;
+    btn[1] = 0;
+    btn[3] = 0;
+    g_Menu_2113c8->field7_0xc = (undefined *)lists_append((Menu *)g_Menu_2113c8->field7_0xc, btn);
     menu_971aa();
   }
-  return;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x96f8d, 205 bytes. */
-void menu_96f8d(int param_1)
-
+/** @brief Removes and frees a button matching data_ptr from its parent menu heading.
+ *  @note [asm] DOS VA 0x96f8d, 205 bytes. */
+void menu_96f8d(int data_ptr)
 {
-  int local_24;
-  int local_20;
-  Menu *local_1c;
-  int *local_18;
-  int local_14;
-  
-  local_1c = (Menu *)0x0;
+  int heading;
+  Menu *item;
+  Menu *found;
+  int *outer;
+  int inner;
+
+  found = (Menu *)0;
   if (g_menu_items != 0) {
-    local_18 = (int *)(g_menu_items);
-    while ((local_18 != (int *)0x0 && (local_1c == (Menu *)0x0))) {
-      local_24 = *local_18;
-      for (local_14 = *(int *)(local_24 + 0xc); local_14 != 0; local_14 = *(int *)(local_14 + 8)) {
-        if (*(int *)((int)&((Menu *)*local_18)->field5_0x6 + 2) == param_1) {
-          local_1c = (Menu *)*local_18;
+    for (outer = (int *)(g_menu_items); outer != (int *)0 && found == (Menu *)0; outer = (int *)outer[2]) {
+      heading = *outer;
+      for (inner = *(int *)(heading + 0xc); inner != 0 && found == (Menu *)0; inner = *(int *)(inner + 8)) {
+        item = (Menu *)*outer;
+        if (*(int *)((int)&item->field5_0x6 + 2) == data_ptr) {
+          found = item;
           break;
         }
       }
-      local_18 = (int *)local_18[2];
     }
-    if (local_1c != (Menu *)0x0) {
-      *(int **)(local_24 + 0xc) = lists_find_prev(*(Menu **)(local_24 + 0xc),local_1c);
-      sprite_free(local_1c,"..\\space\\menu.cpp",0x165);
+    if (found != (Menu *)0) {
+      *(int **)(heading + 0xc) = lists_find_prev(*(Menu **)(heading + 0xc), found);
+      sprite_free(found, "..\\space\\menu.cpp", 0x165);
     }
     menu_971aa();
   }
-  return;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x9705a, 123 bytes. */
-void menu_9705a(undefined4 param_1)
-
+/** @brief Creates and appends a new menu heading item and sets it as the current heading.
+ *  @note [asm] DOS VA 0x9705a, 123 bytes. */
+void menu_9705a(undefined4 data_ptr)
 {
-  Menu *pMVar1;
-  
-  pMVar1 = (Menu *)(_ncalloc(0x10,"Menu","..\\space\\menu.cpp",0x17a));
-  *(undefined4 *)((int)&pMVar1->field5_0x6 + 2) = param_1;
-  *(undefined4 *)&pMVar1->field_0x4 = 0;
-  pMVar1->field7_0xc = (undefined *)0x0;
-  pMVar1->field0_0x0 = '\x02';
-  pMVar1->field1_0x1 = '\0';
-  pMVar1->field2_0x2 = 0;
-  g_menu_items = (undefined4)((Menu *)lists_append(g_menu_items,pMVar1));
-  g_Menu_2113c8 = pMVar1;
+  Menu *heading;
+
+  heading = (Menu *)(_ncalloc(0x10, "Menu", "..\\space\\menu.cpp", 0x17a));
+  *(undefined4 *)((int)&heading->field5_0x6 + 2) = data_ptr;
+  *(undefined4 *)&heading->field_0x4 = 0;
+  heading->field7_0xc = (undefined *)0;
+  *(undefined4 *)heading = 2;
+  g_menu_items = (undefined4)((Menu *)lists_append(g_menu_items, heading));
+  g_Menu_2113c8 = heading;
   menu_971aa();
-  return;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x970d5, 213 bytes. */
-void menu_970d5(int param_1)
-
+/** @brief Removes a menu heading matching target_id, frees its buttons, and updates the active heading.
+ *  @note [asm] DOS VA 0x970d5, 213 bytes. */
+void menu_970d5(int target_id)
 {
-  int local_1c;
-  Menu *local_18;
-  Menu *local_14;
-  
+  Menu *candidate;
+  Menu *found;
+  Menu *node;
+
   if (g_menu_items != 0) {
-    for (local_14 = (Menu *)(g_menu_items); local_14 != (Menu *)0x0;
-        local_14 = *(Menu **)((int)&local_14->field5_0x6 + 2)) {
-      if (param_1 == *(int *)(*(int *)((int)&(*(Menu **)local_14)->field5_0x6 + 2) + 4)) {
-        local_18 = *(Menu **)local_14;
+    for (node = (Menu *)(g_menu_items); node != (Menu *)0; node = *(Menu **)((int)&node->field5_0x6 + 2)) {
+      candidate = *(Menu **)node;
+      if (target_id == *(int *)(*(int *)((int)&candidate->field5_0x6 + 2) + 4)) {
+        found = candidate;
         break;
       }
     }
-    if (local_18 != (Menu *)0x0) {
-      g_menu_items = (undefined4)((Menu *)lists_find_prev(g_menu_items,local_18));
-      lists_for_each((Menu *)local_18->field7_0xc,sprite_free);
-      sprite_free(local_18,"..\\space\\menu.cpp",0x1ab);
+    if (found != (Menu *)0) {
+      g_menu_items = (undefined4)((Menu *)lists_find_prev(g_menu_items, found));
+      lists_for_each((Menu *)found->field7_0xc, sprite_free);
+      sprite_free(found, "..\\space\\menu.cpp", 0x1ab);
     }
-    if (g_Menu_2113c8 == local_18) {
-      for (local_14 = (Menu *)(g_menu_items); local_14 != (Menu *)0x0;
-          local_14 = *(Menu **)((int)&local_14->field5_0x6 + 2)) {
-        g_Menu_2113c8 = *(Menu **)local_14;
+    if (g_Menu_2113c8 == found) {
+      for (node = (Menu *)(g_menu_items); node != (Menu *)0; node = *(Menu **)((int)&node->field5_0x6 + 2)) {
+        g_Menu_2113c8 = *(Menu **)node;
       }
     }
     menu_971aa();
   }
-  return;
 }
 
 /** @brief (not yet identified)
@@ -509,97 +462,86 @@ void menu_971aa(void)
   return;
 }
 
+/** @brief Populates the seven visible space menu UI slots from g_menu_list starting at g_menu_scroll.
+ *  @note [asm] DOS VA 0x97260, 741 bytes. */
 void menu_unknown_menu_item(void)
-
 {
-  uint local_38;
-  uint local_34;
-  int *local_30;
-  int local_2c;
-  int local_28;
-  uint *local_24;
-  uint local_20;
-  uint local_1c;
-  int local_18;
-  int local_14;
-  
-  local_28 = 0;
-  local_20 = 0;
-  local_1c = 0;
-  local_34 = 0;
-  do {
-    if (6 < local_34) {
-      if ((local_1c != 0) && (local_20 != 0)) {
-        menu_96d18(local_1c);
-        menu_96d7d(0);
-        menu_96de5(local_20);
-      }
-      if (((g_space_init_mode == 4) && (g_ui_mode == 7)) && (local_28 != 0)) {
-        awayteam_31649(local_28);
-      }
-      return;
-    }
-    local_2c = *(int *)(*(int *)(g_space_env_ptr + 0x58) + (local_34 + 0x1e) * 0x54 + 0x20);
-    local_30 = (int *)lists_nth(g_menu_list,local_34 + g_menu_scroll);
-    if (((local_30 != (int *)0x0) && (local_2c != 0))) {
-      local_24 = (uint *)*local_30;
-      local_38 = *local_24;
-      if (local_38 == 0) {
-menu_wait_state_loop:
-        mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n","Unknown menu item type!","..\\space\\menu.cpp" ,0x228);
-      }
-      else if (local_38 >= 2) {
-        if (local_38 != 2) goto menu_wait_state_loop;
-        local_1c = local_24[2];
-        local_18 = *(int *)(local_1c + 0xc);
-        local_14 = local_1c + 0x10;
-        *(undefined4 *)(local_2c + 0x48) = 0;
-        if (local_24[1] != 0) {
-          *(undefined4 *)(local_2c + 0x38) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1b0);
-          *(undefined4 *)(local_2c + 0x3c) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1ac);
+  uint idx;
+  int *list_node;
+  int slot;
+  int active_slot;
+  uint *item;
+  uint btn_data;
+  uint heading_data;
+  int text_len;
+  int text_ptr;
+
+  active_slot = 0;
+  btn_data = 0;
+  heading_data = 0;
+  for (idx = 0; idx < 7; idx++) {
+    slot = *(int *)((idx + 0x1e) * 0x54 + *(int *)(g_space_env_ptr + 0x58) + 0x20);
+    list_node = (int *)lists_nth(g_menu_list, idx + g_menu_scroll);
+    if (list_node != (int *)0 && slot != 0) {
+      item = (uint *)*list_node;
+      switch (*item) {
+      case 2:
+        heading_data = item[2];
+        text_len = *(int *)(heading_data + 0xc);
+        text_ptr = heading_data + 0x10;
+        *(undefined4 *)(slot + 0x48) = 0;
+        if (item[1] != 0) {
+          *(undefined4 *)(slot + 0x38) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1b0);
+          *(undefined4 *)(slot + 0x3c) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1ac);
+        } else {
+          *(undefined4 *)(slot + 0x38) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1b8);
+          *(undefined4 *)(slot + 0x3c) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1b4);
         }
-        else {
-          *(undefined4 *)(local_2c + 0x38) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1b8);
-          *(undefined4 *)(local_2c + 0x3c) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1b4);
-        }
-        *(undefined4 *)(local_2c + 0x44) = 0xffffffff;
+        *(undefined4 *)(slot + 0x44) = 0xffffffff;
+        break;
+      case 1:
+        btn_data = item[2];
+        text_len = *(int *)(btn_data + 0xc);
+        text_ptr = btn_data + 0x10;
+        *(undefined4 *)(slot + 0x48) = 1;
+        *(undefined4 *)(slot + 0x38) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1c0);
+        *(undefined4 *)(slot + 0x3c) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1bc);
+        *(uint *)(slot + 0x44) = idx;
+        break;
+      default:
+        mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Unknown menu item type!", "..\\space\\menu.cpp", 0x228);
+        break;
       }
-      else {
-        local_20 = local_24[2];
-        local_18 = *(int *)(local_20 + 0xc);
-        local_14 = local_20 + 0x10;
-        *(undefined4 *)(local_2c + 0x48) = 1;
-        *(undefined4 *)(local_2c + 0x38) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1c0);
-        *(undefined4 *)(local_2c + 0x3c) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1bc);
-        *(uint *)(local_2c + 0x44) = local_34;
+      if (text_len > 0) {
+        *(int *)(slot + 0x4c) = text_ptr;
+        *(uint **)(slot + 0x40) = item;
+      } else {
+        *(undefined4 *)(slot + 0x38) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1c0);
+        *(undefined4 *)(slot + 0x3c) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1bc);
+        *(undefined4 *)(slot + 0x4c) = 0;
+        *(undefined4 *)(slot + 0x40) = 0;
       }
-      if (local_18 >= 1) {
-        *(int *)(local_2c + 0x4c) = local_14;
-        *(uint **)(local_2c + 0x40) = local_24;
-      }
-      else {
-        *(undefined4 *)(local_2c + 0x38) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1c0);
-        *(undefined4 *)(local_2c + 0x3c) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1bc);
-        *(undefined4 *)(local_2c + 0x4c) = 0;
-        *(undefined4 *)(local_2c + 0x40) = 0;
-      }
+    } else if (slot != 0) {
+      *(undefined4 *)(slot + 0x38) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1c0);
+      *(undefined4 *)(slot + 0x3c) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1bc);
+      *(undefined4 *)(slot + 0x4c) = 0;
+      *(undefined4 *)(slot + 0x40) = 0;
     }
-    else {
-      if (local_2c != 0) {
-        *(undefined4 *)(local_2c + 0x38) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1c0);
-        *(undefined4 *)(local_2c + 0x3c) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1bc);
-        *(undefined4 *)(local_2c + 0x4c) = 0;
-        *(undefined4 *)(local_2c + 0x40) = 0;
-      }
+    if (g_space_init_mode == 4 && g_ui_mode == 7) {
+      awayteam_31649(slot);
     }
-    if ((g_space_init_mode == 4) && (g_ui_mode == 7)) {
-      awayteam_31649(local_2c);
+    if (*(signed char *)(slot + 1) != (signed char)'\0') {
+      active_slot = slot;
     }
-    if (*(signed char *)(local_2c + 1) != (signed char)'\0') {
-      local_28 = local_2c;
-    }
-    local_34 = local_34 + 1;
-  } while( true );
+  }
+  if (heading_data != 0 && btn_data != 0) {
+    menu_96d18(heading_data);
+    menu_96d7d(0);
+    menu_96de5(btn_data);
+  }
+  if (g_space_init_mode == 4 && g_ui_mode == 7 && active_slot != 0) {
+    awayteam_31649(active_slot);
+  }
 }
 
 #define MENU_I(p, off)  (*(int *)((char *)(p) + (off)))
@@ -679,7 +621,7 @@ void exit_reset(void)
   unsigned i;
 
   for (i = 0; i < 7; i++) {
-    button = ((SpaceMenuSlot *)MENU_I(g_space_env_ptr, 0x58))[i + 0x1e].button;
+    button = *(int *)((i + 0x1e) * 0x54 + MENU_I(g_space_env_ptr, 0x58) + 0x20);
     MENU_I(button, 4) = 0;
     MENU_I(button, 0x44) = 0xffffffff;
     MENU_B(button, 1) = 0;

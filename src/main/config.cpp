@@ -15,6 +15,9 @@
 #include "object.h"
 #include "sprite.h"
 
+/** Screen-doubling option flag; the target pointer of g_options[13] in the INI table. [dec] Was Ghidra DAT_00158398 (DOS 0x158398). */
+#define g_screen_double_flag (DAT_00158398)
+
 extern "C" {
 char *fgets(char *s, int n, FILE *f);
 }
@@ -51,7 +54,7 @@ extern "C" int DAT_00158398;
  *  @note [asm] DOS VA 0x124fc, 27 bytes. */
 void adminmnu_set_dat_102c14(void)
 {
-  g_options[13].target = &DAT_00158398;
+  g_options[13].target = &g_screen_double_flag;
 }
 
 /** @brief Reads the STTNG.INI option file (creating defaults if missing).

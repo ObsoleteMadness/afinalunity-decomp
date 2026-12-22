@@ -28,6 +28,186 @@ int runtime_bfa1c(...);
 
 extern "C" {
 #include "../3d/lib3d.h"
+
+/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] Was Ghidra DAT_00105340 (DOS 0x105340). */
+#define g_screen_width (DAT_00105340)
+
+/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra DAT_001896a4 (DOS 0x1896a4). */
+#define g_space_env_ptr (DAT_001896a4)
+
+/** Current ship object compared against in the damage_* routines. [asm] Was Ghidra DAT_001896a8 (DOS 0x1896a8). */
+#define g_player_ship (DAT_001896a8)
+
+/** Flag latched by flight_combined_reactor_output (also tested there). Note: this function mixes movie, palette and window code that has little to do with reactor output. [inf] Was Ghidra DAT_0020fb74 (DOS 0x20fb74). */
+#define g_flight_latch_a (DAT_0020fb74)
+
+/** Flag cleared by flight_combined_reactor_output. [inf] Was Ghidra DAT_0020fb78 (DOS 0x20fb78). */
+#define g_flight_latch_b (DAT_0020fb78)
+
+/** Space animation selector, 0 = none (passed to anim_794f3). [inf] Was Ghidra DAT_00210d60 (DOS 0x210d60). */
+#define g_space_anim_a (DAT_00210d60)
+
+/** Set to 3 during space initialisation. [inf] Was Ghidra DAT_00210e18 (DOS 0x210e18). */
+#define g_space_init_mode (DAT_00210e18)
+
+/** Flag required (with Combat +4 set) before the space menu is drawn. [inf] Was Ghidra DAT_00167f91 (DOS 0x167f91). */
+#define g_space_menu_enabled (DAT_00167f91)
+
+/** Lower clip bound compared against param+4 in util_28d24/28e39/28f0f. [inf] Was Ghidra DAT_00159554 (DOS 0x159554). */
+#define g_util_clip_limit (DAT_00159554)
+
+/** Non-zero when a ship selection is active in the space screen. [inf] Was Ghidra DAT_00167f94 (DOS 0x167f94). */
+#define g_space_selection_active (DAT_00167f94)
+
+/** Float ratio computed by spcutil_827c4. [inf] Was Ghidra DAT_00210e00 (DOS 0x210e00). */
+#define g_space_ratio (DAT_00210e00)
+
+/** Per-ship table passed to texture_8955b (combat ship records). [inf] Was Ghidra DAT_00167b08 (DOS 0x167b08). */
+#define g_tex_ship_table (DAT_00167b08)
+
+/** Game-clock deadline of the first HUD flash. [inf] Was Ghidra DAT_00210f20 (DOS 0x210f20). */
+#define g_tex_flash_deadline_a (DAT_00210f20)
+
+/** Power percentage from ship_units08_12_percent(0). [inf] Was Ghidra DAT_00167ae0 (DOS 0x167ae0). */
+#define g_tex_power_percent (DAT_00167ae0)
+
+/** Flag cleared when flash A ends. [inf] Was Ghidra DAT_00167ae4 (DOS 0x167ae4). */
+#define g_tex_flash_a_on (DAT_00167ae4)
+
+/** Spacing of the tactical grid lines. [inf] Was Ghidra DAT_00167aec (DOS 0x167aec). */
+#define g_tactical_grid_spacing (DAT_00167aec)
+
+/** Double scale of the camera X delta in the tactical grid. [inf] Was Ghidra DAT_000fc1c4 (DOS 0xfc1c4). */
+#define g_grid_scale_x (DAT_000fc1c4)
+
+/** Double divisor of the camera Y delta in the tactical grid. [inf] Was Ghidra DAT_000fc1cc (DOS 0xfc1cc). */
+#define g_grid_scale_y (DAT_000fc1cc)
+
+/** Game-clock deadline of the second HUD flash. [inf] Was Ghidra DAT_00210f24 (DOS 0x210f24). */
+#define g_tex_flash_deadline_b (DAT_00210f24)
+
+/** Flag tested by texture_89ef5. [inf] Was Ghidra DAT_00167ae5 (DOS 0x167ae5). */
+#define g_tex_flash_b_on (DAT_00167ae5)
+
+/** Ship list passed to awayteam_350ce when drawing ship icons. [inf] Was Ghidra DAT_00167b04 (DOS 0x167b04). */
+#define g_tex_ship_list (DAT_00167b04)
+
+/** Double lower speed threshold in texture_collision_imminent. [inf] Was Ghidra DAT_000fc204 (DOS 0xfc204). */
+#define g_collision_speed_low (DAT_000fc204)
+
+/** Double gain applied below the lower threshold. [inf] Was Ghidra DAT_000fc20c (DOS 0xfc20c). */
+#define g_collision_gain_a (DAT_000fc20c)
+
+/** Double gain applied below the lower threshold (second axis). [inf] Was Ghidra DAT_000fc214 (DOS 0xfc214). */
+#define g_collision_gain_b (DAT_000fc214)
+
+/** Double upper speed threshold. [inf] Was Ghidra DAT_000fc21c (DOS 0xfc21c). */
+#define g_collision_speed_high (DAT_000fc21c)
+
+/** Double gain applied above the upper threshold. [inf] Was Ghidra DAT_000fc224 (DOS 0xfc224). */
+#define g_collision_gain_c (DAT_000fc224)
+
+/** Double gain applied above the upper threshold (second axis). [inf] Was Ghidra DAT_000fc22c (DOS 0xfc22c). */
+#define g_collision_gain_d (DAT_000fc22c)
+
+/** Double divisor converting elapsed ticks to seconds. [inf] Was Ghidra DAT_000fc24f (DOS 0xfc24f). */
+#define g_motion_tick_divisor (DAT_000fc24f)
+
+/** Float threshold of the turn multiplier trigger. [inf] Was Ghidra DAT_000fc25b (DOS 0xfc25b). */
+#define g_motion_turn_trigger (DAT_000fc25b)
+
+/** Double applied to the turn scale product. [inf] Was Ghidra DAT_000fc25f (DOS 0xfc25f). */
+#define g_motion_turn_scale (DAT_000fc25f)
+
+/** Double minimum slow-decay magnitude. [inf] Was Ghidra DAT_000fc267 (DOS 0xfc267). */
+#define g_motion_slow_decay_min (DAT_000fc267)
+
+/** Double minimum fast-decay magnitude. [inf] Was Ghidra DAT_000fc26f (DOS 0xfc26f). */
+#define g_motion_fast_decay_min (DAT_000fc26f)
+
+/** Float minimum target speed. [inf] Was Ghidra DAT_000fc297 (DOS 0xfc297). */
+#define g_motion_min_speed (DAT_000fc297)
+
+/** Float upper trigger of axis 0. [inf] Was Ghidra DAT_000fc2ab (DOS 0xfc2ab). */
+#define g_motion_x_hi (DAT_000fc2ab)
+
+/** Float step added on axis 0. [inf] Was Ghidra DAT_000fc2af (DOS 0xfc2af). */
+#define g_motion_x_step (DAT_000fc2af)
+
+/** Float maximum of axis 0. [inf] Was Ghidra DAT_000fc2b3 (DOS 0xfc2b3). */
+#define g_motion_x_max (DAT_000fc2b3)
+
+/** Float minimum of axis 0. [inf] Was Ghidra DAT_000fc2b7 (DOS 0xfc2b7). */
+#define g_motion_x_min (DAT_000fc2b7)
+
+/** Float upper trigger of axis 1. [inf] Was Ghidra DAT_000fc2bb (DOS 0xfc2bb). */
+#define g_motion_y_hi (DAT_000fc2bb)
+
+/** Float step added on axis 1. [inf] Was Ghidra DAT_000fc2bf (DOS 0xfc2bf). */
+#define g_motion_y_step (DAT_000fc2bf)
+
+/** Float maximum of axis 1. [inf] Was Ghidra DAT_000fc2c3 (DOS 0xfc2c3). */
+#define g_motion_y_max (DAT_000fc2c3)
+
+/** Float minimum of axis 1. [inf] Was Ghidra DAT_000fc2c7 (DOS 0xfc2c7). */
+#define g_motion_y_min (DAT_000fc2c7)
+
+/** Float upper trigger of axis 2. [inf] Was Ghidra DAT_000fc2cb (DOS 0xfc2cb). */
+#define g_motion_z_hi (DAT_000fc2cb)
+
+/** Float step added on axis 2. [inf] Was Ghidra DAT_000fc2cf (DOS 0xfc2cf). */
+#define g_motion_z_step (DAT_000fc2cf)
+
+/** Float maximum of axis 2. [inf] Was Ghidra DAT_000fc2d3 (DOS 0xfc2d3). */
+#define g_motion_z_max (DAT_000fc2d3)
+
+/** Float minimum of axis 2. [inf] Was Ghidra DAT_000fc2d7 (DOS 0xfc2d7). */
+#define g_motion_z_min (DAT_000fc2d7)
+
+/** Float floor for the X input. [inf] Was Ghidra DAT_000fc2db (DOS 0xfc2db). */
+#define g_motion_x_floor (DAT_000fc2db)
+
+/** Float floor for the Y input. [inf] Was Ghidra DAT_000fc2df (DOS 0xfc2df). */
+#define g_motion_y_floor (DAT_000fc2df)
+
+/** Float floor for the Z input. [inf] Was Ghidra DAT_000fc2e3 (DOS 0xfc2e3). */
+#define g_motion_z_floor (DAT_000fc2e3)
+
+/** Key-repeat deadline A in space_flight_keys. [inf] Was Ghidra DAT_00211298 (DOS 0x211298). */
+#define g_flightkey_deadline_a (DAT_00211298)
+
+/** Key-repeat deadline B. [inf] Was Ghidra DAT_0021129c (DOS 0x21129c). */
+#define g_flightkey_deadline_b (DAT_0021129c)
+
+/** Key-repeat deadline C. [inf] Was Ghidra DAT_002112a0 (DOS 0x2112a0). */
+#define g_flightkey_deadline_c (DAT_002112a0)
+
+/** Deadline set to now + 1 second (0x123). [inf] Was Ghidra DAT_002112a4 (DOS 0x2112a4). */
+#define g_flightkey_deadline_d (DAT_002112a4)
+
+/** Key-repeat deadline E. [inf] Was Ghidra DAT_002112a8 (DOS 0x2112a8). */
+#define g_flightkey_deadline_e (DAT_002112a8)
+
+/** Deadline set to now + 0x48 ticks. [inf] Was Ghidra DAT_002112c4 (DOS 0x2112c4). */
+#define g_flightkey_deadline_f (DAT_002112c4)
+
+/** Flag set to 1 when a flight key is held. [inf] Was Ghidra DAT_002112b4 (DOS 0x2112b4). */
+#define g_flightkey_flag_a (DAT_002112b4)
+
+/** Flight key state flag B. [inf] Was Ghidra DAT_002112bc (DOS 0x2112bc). */
+#define g_flightkey_flag_b (DAT_002112bc)
+
+/** Flight key state flag C. [inf] Was Ghidra DAT_002112b8 (DOS 0x2112b8). */
+#define g_flightkey_flag_c (DAT_002112b8)
+
+/** Flight key state flag D. [inf] Was Ghidra DAT_002112c0 (DOS 0x2112c0). */
+#define g_flightkey_flag_d (DAT_002112c0)
+
+/** Runtime helper (float compare/convert) called by texture_update_ship_motion/8c405. [inf] Was Ghidra FUN_000bb658 (DOS 0xbb658). */
+#define texture_motion_helper_a FUN_000bb658
+
+/** Second runtime helper called by texture_update_ship_motion/8c405. [inf] Was Ghidra FUN_000bb69c (DOS 0xbb69c). */
+#define texture_motion_helper_b FUN_000bb69c
 }
 
 bool exit_esc_menu(void);
@@ -335,7 +515,7 @@ void texture_894b4(void)
   int local_14;
   
   for (local_18 = 0; local_18 < *(uint *)g_Combat_211380; local_18++) {
-    texture_8955b(*(undefined4 *)(&g_Combat_211380->field_0x10 + local_18 * 4), *(undefined4 *) (&DAT_00167b08 + (*(int *)(*(int *)(&g_Combat_211380->field_0x10 + local_18 * 4) + 0x15) >> 0x18) * 4),*(undefined4 *) (&DAT_00167b08 + (*(int *)(*(int *)(&g_Combat_211380->field_0x10 + local_18 * 4) + 0x15) >> 0x18) * 4));
+    texture_8955b(*(undefined4 *)(&g_Combat_211380->field_0x10 + local_18 * 4), *(undefined4 *) (&g_tex_ship_table + (*(int *)(*(int *)(&g_Combat_211380->field_0x10 + local_18 * 4) + 0x15) >> 0x18) * 4),*(undefined4 *) (&g_tex_ship_table + (*(int *)(*(int *)(&g_Combat_211380->field_0x10 + local_18 * 4) + 0x15) >> 0x18) * 4));
   }
   memset(&DAT_002110d0,0,0x1a4);
   memcpy(&DAT_002110b8,(void *)(*(int *)&g_Combat_211380->field_0xc + 300),0xc);
@@ -370,34 +550,34 @@ void texture_895f9(void)
   
   local_1c = &g_Combat_211380->field_0x10;
   local_18 = *(undefined4 *)g_Combat_211380;
-  if (DAT_00210f20 - g_game_clock > 0) {
-    local_14 = DAT_00210f20 - g_game_clock;
+  if (g_tex_flash_deadline_a - g_game_clock > 0) {
+    local_14 = g_tex_flash_deadline_a - g_game_clock;
   }
   else {
-    local_14 = -(DAT_00210f20 - g_game_clock);
+    local_14 = -(g_tex_flash_deadline_a - g_game_clock);
   }
   if (0xb5e < local_14) {
-    DAT_00210f20 = g_game_clock;
+    g_tex_flash_deadline_a = g_game_clock;
   }
-  if (DAT_00210f20 < g_game_clock) {
-    DAT_00167ae0 = ship_units08_12_percent(0);
-    if (DAT_00167ae0 > 0x4b) {
-      DAT_00167ae0 = 100;
+  if (g_tex_flash_deadline_a < g_game_clock) {
+    g_tex_power_percent = ship_units08_12_percent(0);
+    if (g_tex_power_percent > 0x4b) {
+      g_tex_power_percent = 100;
     }
     else {
-      if (DAT_00167ae0 < 0xf) {
-        DAT_00167ae0 = 0;
+      if (g_tex_power_percent < 0xf) {
+        g_tex_power_percent = 0;
       }
     }
-    if (DAT_00167ae0 < 0x28) {
-      if ((DAT_00167ae0 < 0x1e) && (!!(DAT_00210d60))) {
-        DAT_00210d60 = '\0';
+    if (g_tex_power_percent < 0x28) {
+      if ((g_tex_power_percent < 0x1e) && (!!(g_space_anim_a))) {
+        g_space_anim_a = '\0';
         anim_794f3(0);
       }
-      DAT_00167f94 = 0;
-      DAT_00167f91 = 0;
-      DAT_00167ae4 = '\0';
-      if (DAT_00167ae0 == 0) {
+      g_space_selection_active = 0;
+      g_space_menu_enabled = 0;
+      g_tex_flash_a_on = '\0';
+      if (g_tex_power_percent == 0) {
         pbVar1 = (byte *)(*(int *)&g_Combat_211380->field_0xc + 0x2a);
         *pbVar1 = *pbVar1 | 0x80;
       }
@@ -411,13 +591,13 @@ void texture_895f9(void)
       *pbVar1 = *pbVar1 & 0x7f;
       pbVar1 = (byte *)(*(int *)&g_Combat_211380->field_0xc + 0x2b);
       *pbVar1 = *pbVar1 & 0xfe;
-      DAT_00167f94 = 1;
-      DAT_00167ae4 = '\x01';
+      g_space_selection_active = 1;
+      g_tex_flash_a_on = '\x01';
     }
-    DAT_00210f20 = g_game_clock + 0xb5e;
+    g_tex_flash_deadline_a = g_game_clock + 0xb5e;
   }
   texture_draw_tactical_grid(local_1c,local_18);
-  if ((!!(DAT_00167ae4)) || ((int)util_random_below(100) < DAT_00167ae0)) {
+  if ((!!(g_tex_flash_a_on)) || ((int)util_random_below(100) < g_tex_power_percent)) {
     texture_grid_place_ships((char **)local_1c,local_18);
     texture_89ef5(local_1c,local_18);
     texture_grid_plot_torpedoes();
@@ -438,14 +618,23 @@ struct FlightVec3 {
   float z;
 };
 
+/** Global tactical grid. [inf] Was Ghidra DAT_002110d0 (DOS 0x2110d0). */
 #define g_tactical_grid ((TacticalGridLine *)&DAT_002110d0)
+/** Global grid previous position. [inf] Was Ghidra DAT_002110b8 (DOS 0x2110b8). */
 #define g_grid_previous_position (*(FlightVec3 *)&DAT_002110b8)
+/** Global grid camera delta. [inf] Was Ghidra DAT_002110c4 (DOS 0x2110c4). */
 #define g_grid_camera_delta (*(FlightVec3 *)&DAT_002110c4)
+/** Global grid offset x. [inf] Was Ghidra DAT_00211280 (DOS 0x211280). */
 #define g_grid_offset_x (*(float *)&DAT_00211280)
+/** Global grid offset y. [inf] Was Ghidra DAT_00211284 (DOS 0x211284). */
 #define g_grid_offset_y (*(float *)&DAT_00211284)
+/** Global grid offset depth. [inf] Was Ghidra DAT_00211288 (DOS 0x211288). */
 #define g_grid_offset_depth (*(float *)&DAT_00211288)
+/** Global grid pixel x. [inf] Was Ghidra DAT_0021128c (DOS 0x21128c). */
 #define g_grid_pixel_x (*(int *)&DAT_0021128c)
+/** Global grid pixel y. [inf] Was Ghidra DAT_00211290 (DOS 0x211290). */
 #define g_grid_pixel_y (*(int *)&DAT_00211290)
+/** Global grid pixel depth. [inf] Was Ghidra DAT_00211294 (DOS 0x211294). */
 #define g_grid_pixel_depth (*(int *)&DAT_00211294)
 
 /** Ship position, grid spacing, and projection scratch for rendering the grid. */
@@ -476,20 +665,20 @@ void texture_draw_tactical_grid(undefined4 view, undefined4 scene)
     frame.line_count++;
   }
   memset(g_tactical_grid, 0, 35 * sizeof(TacticalGridLine));
-  frame.spacing = DAT_00167aec;
+  frame.spacing = g_tactical_grid_spacing;
   frame.cell_count = 0xc1 / frame.spacing;
   memcpy(&frame.position, (const void *)(*(int *)&g_Combat_211380->field_0xc + 0x12c), sizeof(frame.position));
   g_grid_camera_delta.x = g_grid_previous_position.x - frame.position.x;
   g_grid_camera_delta.y = g_grid_previous_position.y - frame.position.y;
   g_grid_camera_delta.z = g_grid_previous_position.z - frame.position.z;
   frame.scratch = g_grid_offset_x;
-  frame.scratch -= g_grid_camera_delta.x * *(double *)&DAT_000fc1c4 * frame.spacing;
+  frame.scratch -= g_grid_camera_delta.x * *(double *)&g_grid_scale_x * frame.spacing;
   g_grid_offset_x = (float)frame.scratch;
   frame.scratch = g_grid_offset_y;
-  frame.scratch -= g_grid_camera_delta.z * *(double *)&DAT_000fc1c4 * frame.spacing;
+  frame.scratch -= g_grid_camera_delta.z * *(double *)&g_grid_scale_x * frame.spacing;
   g_grid_offset_y = (float)frame.scratch;
   frame.scratch = g_grid_offset_depth;
-  frame.scratch -= g_grid_camera_delta.y / *(double *)&DAT_000fc1cc * frame.spacing;
+  frame.scratch -= g_grid_camera_delta.y / *(double *)&g_grid_scale_y * frame.spacing;
   g_grid_offset_depth = (float)frame.scratch;
 
   while (frame.spacing < g_grid_offset_x) {
@@ -635,35 +824,35 @@ void texture_89ef5(int param_1,uint param_2)
   uint local_18;
   int local_14;
   
-  if (DAT_00210f24 - g_game_clock <= 0) {
-    local_14 = -(DAT_00210f24 - g_game_clock);
+  if (g_tex_flash_deadline_b - g_game_clock <= 0) {
+    local_14 = -(g_tex_flash_deadline_b - g_game_clock);
   }
   else {
-    local_14 = DAT_00210f24 - g_game_clock;
+    local_14 = g_tex_flash_deadline_b - g_game_clock;
   }
   if (0x110d < local_14) {
-    DAT_00210f24 = g_game_clock;
+    g_tex_flash_deadline_b = g_game_clock;
   }
   for (local_18 = 0; local_18 < param_2; local_18++) {
     if (*(signed char *)(*(int *)(local_18 * 4 + param_1) + 0x7a4) != (signed char)'\0') {
       if (*(int *)(local_18 * 4 + param_1) == *(int *)&g_Combat_211380->field_0x4) {
-        if (DAT_00167ae5 != (undefined1)0) {
-          awayteam_350ce(*(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x71c), *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + DAT_00167b04, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x728), *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x714));
-          cpputils_fill_rect(*(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) - DAT_00167b04, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) - DAT_00167b04, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) + DAT_00167b04, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + DAT_00167b04, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x714));
+        if (g_tex_flash_b_on != (undefined1)0) {
+          awayteam_350ce(*(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x71c), *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + g_tex_ship_list, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x728), *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x714));
+          cpputils_fill_rect(*(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) + g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + g_tex_ship_list, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x714));
         }
         else {
-          awayteam_350ce(*(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x71c), *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + DAT_00167b04, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x728),0x85);
-          cpputils_fill_rect(*(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) - DAT_00167b04, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) - DAT_00167b04, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) + DAT_00167b04, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + DAT_00167b04,0x85) ;
+          awayteam_350ce(*(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x71c), *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + g_tex_ship_list, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x728),0x85);
+          cpputils_fill_rect(*(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) + g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + g_tex_ship_list,0x85) ;
         }
       }
       else {
-        awayteam_350ce(*(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x71c), *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + DAT_00167b04, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x728), *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x718));
-        awayteam_350ce(*(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) - DAT_00167b04, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) - DAT_00167b04, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + DAT_00167b04, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x714));
-        awayteam_350ce(*(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) + DAT_00167b04, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) - DAT_00167b04, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + DAT_00167b04, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x714));
-        awayteam_35106(*(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) - DAT_00167b04, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) - DAT_00167b04, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) + DAT_00167b04, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x714));
-        awayteam_35106(*(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + DAT_00167b04, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) - DAT_00167b04, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) + DAT_00167b04, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x714));
+        awayteam_350ce(*(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x71c), *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + g_tex_ship_list, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x728), *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x718));
+        awayteam_350ce(*(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + g_tex_ship_list, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x714));
+        awayteam_350ce(*(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) + g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + g_tex_ship_list, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x714));
+        awayteam_35106(*(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) + g_tex_ship_list, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x714));
+        awayteam_35106(*(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) + g_tex_ship_list, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x714));
       }
-      awayteam_update_span_bounds (*(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) - DAT_00167b04, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) - DAT_00167b04, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) + DAT_00167b04, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x728));
+      awayteam_update_span_bounds (*(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) + g_tex_ship_list, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x728));
       *(undefined1 *)(*(int *)(local_18 * 4 + param_1) + 0x711) = 1;
       texture_draw_tactical_track(*(undefined4 *)(local_18 * 4 + param_1),*(int *)(local_18 * 4 + param_1) + 0x72c, (uint)*(byte *)(*(int *)(local_18 * 4 + param_1) + 0x714));
       if (*(int *)(*(int *)(local_18 * 4 + param_1) + 0x7b0) < g_game_clock) {
@@ -678,9 +867,9 @@ void texture_89ef5(int param_1,uint param_2)
       }
     }
   }
-  if (DAT_00210f24 < g_game_clock) {
-    DAT_00167ae5 = DAT_00167ae5 ^ 1;
-    DAT_00210f24 = g_game_clock + 0x48;
+  if (g_tex_flash_deadline_b < g_game_clock) {
+    g_tex_flash_b_on = g_tex_flash_b_on ^ 1;
+    g_tex_flash_deadline_b = g_game_clock + 0x48;
   }
   return;
 }
@@ -697,8 +886,8 @@ void texture_8a4a4(int param_1,uint param_2)
   for (local_1c = 0; local_1c < param_2; local_1c++) {
     if (*(signed char *)(*(int *)(local_1c * 4 + param_1) + 0x7a4) != (signed char)'\0') {
       if (*(signed char *)(*(int *)(local_1c * 4 + param_1) + 0x711) != (signed char)'\0') {
-        awayteam_350ce(*(undefined4 *)(*(int *)(local_1c * 4 + param_1) + 0x71c), *(int *)(*(int *)(local_1c * 4 + param_1) + 0x720) + DAT_00167b04, *(undefined4 *)(*(int *)(local_1c * 4 + param_1) + 0x728),0x82);
-        cpputils_fill_rect(*(int *)(*(int *)(local_1c * 4 + param_1) + 0x71c) - DAT_00167b04, *(int *)(*(int *)(local_1c * 4 + param_1) + 0x720) - DAT_00167b04, *(int *)(*(int *)(local_1c * 4 + param_1) + 0x71c) + DAT_00167b04, *(int *)(*(int *)(local_1c * 4 + param_1) + 0x720) + DAT_00167b04,0x82);
+        awayteam_350ce(*(undefined4 *)(*(int *)(local_1c * 4 + param_1) + 0x71c), *(int *)(*(int *)(local_1c * 4 + param_1) + 0x720) + g_tex_ship_list, *(undefined4 *)(*(int *)(local_1c * 4 + param_1) + 0x728),0x82);
+        cpputils_fill_rect(*(int *)(*(int *)(local_1c * 4 + param_1) + 0x71c) - g_tex_ship_list, *(int *)(*(int *)(local_1c * 4 + param_1) + 0x720) - g_tex_ship_list, *(int *)(*(int *)(local_1c * 4 + param_1) + 0x71c) + g_tex_ship_list, *(int *)(*(int *)(local_1c * 4 + param_1) + 0x720) + g_tex_ship_list,0x82);
       }
       *(undefined1 *)(*(int *)(local_1c * 4 + param_1) + 0x711) = 0;
     }
@@ -717,7 +906,7 @@ void texture_grid_zoom_out(void)
   int i;
 
   if (g_grid_view.detail > 4) {
-    if (*(char *)(DAT_001896a4 + 0x74) != (char)0) {
+    if (*(char *)(g_space_env_ptr + 0x74) != (char)0) {
       texture_draw_tactical_grid(&g_Combat_211380->field_0x10, *(int *)g_Combat_211380);
       texture_8a4a4(&g_Combat_211380->field_0x10, *(int *)g_Combat_211380);
     }
@@ -755,7 +944,7 @@ void texture_grid_zoom_in(void)
   int i;
 
   if (g_grid_view.detail < 0x40) {
-    if (*(char *)(DAT_001896a4 + 0x74) != (char)0) {
+    if (*(char *)(g_space_env_ptr + 0x74) != (char)0) {
       texture_draw_tactical_grid(&g_Combat_211380->field_0x10, *(int *)g_Combat_211380);
       texture_8a4a4(&g_Combat_211380->field_0x10, *(int *)g_Combat_211380);
     }
@@ -788,9 +977,9 @@ void texture_8a9c5(int param_1)
 
 {
   if (*(signed char *)(param_1 + 0x7a4) != (signed char)'\0') {
-    if (((*(signed char *)(param_1 + 0x711) != (signed char)'\0') && (*(signed char *)(DAT_001896a4 + 0x74) == '\x01')) && (g_ui_mode == 7)) {
-      awayteam_350ce(*(undefined4 *)(param_1 + 0x71c),*(int *)(param_1 + 0x720) + DAT_00167b04, *(undefined4 *)(param_1 + 0x728),0x82);
-      cpputils_fill_rect(*(int *)(param_1 + 0x71c) - DAT_00167b04, *(int *)(param_1 + 0x720) - DAT_00167b04, *(int *)(param_1 + 0x71c) + DAT_00167b04, *(int *)(param_1 + 0x720) + DAT_00167b04,0x82);
+    if (((*(signed char *)(param_1 + 0x711) != (signed char)'\0') && (*(signed char *)(g_space_env_ptr + 0x74) == '\x01')) && (g_ui_mode == 7)) {
+      awayteam_350ce(*(undefined4 *)(param_1 + 0x71c),*(int *)(param_1 + 0x720) + g_tex_ship_list, *(undefined4 *)(param_1 + 0x728),0x82);
+      cpputils_fill_rect(*(int *)(param_1 + 0x71c) - g_tex_ship_list, *(int *)(param_1 + 0x720) - g_tex_ship_list, *(int *)(param_1 + 0x71c) + g_tex_ship_list, *(int *)(param_1 + 0x720) + g_tex_ship_list,0x82);
     }
     *(undefined1 *)(param_1 + 0x711) = 0;
     awayteam_update_span_bounds(4,0x17,0x111,0x10b);
@@ -945,7 +1134,7 @@ void texture_draw_tactical_track(int ship, int points, unsigned char color)
   frame.y_horizontal_divisor = frame.projection->y_horizontal_divisor;
   frame.y_vertical_divisor = frame.projection->y_vertical_divisor;
   for (frame.point_index = 0; frame.point_index < 5; frame.point_index++) {
-    frame.screen_pixel = (char *)(PTR_DAT_0010534c + *(int *)(frame.point_index * 8 + (int)frame.previous) + *(int *)(frame.point_index * 8 + (int)frame.previous + 4) * DAT_00105340);
+    frame.screen_pixel = (char *)(PTR_DAT_0010534c + *(int *)(frame.point_index * 8 + (int)frame.previous) + *(int *)(frame.point_index * 8 + (int)frame.previous + 4) * g_screen_width);
     awayteam_3508c(*(undefined4 *)(frame.point_index * 8 + (int)frame.previous), *(undefined4 *)(frame.point_index * 8 + (int)frame.previous + 4),0x82);
     if ((*(float *)(frame.point_index * 0xc + points) != 0.0) || (*(float *)(frame.point_index * 0xc + points + 4) != 0.0)) {
       frame.x = *(float *)(frame.point_index * 0xc + points) - tactical_origin_x;
@@ -978,8 +1167,8 @@ void texture_draw_tactical_track(int ship, int points, unsigned char color)
             frame.projected_x = (int)(frame.x / frame.x_divisor);
             frame.screen_x = frame.projected_x + frame.horizontal_skew + 0x8d;
             frame.screen_y = 0xf2 - (frame.projected_y + frame.vertical_depth);
-            if ((((frame.screen_x >= 0xc) && (frame.screen_x <= 0x133)) && (frame.screen_y >= 0x1e)) && (0x120 - (int)DAT_00167b04 * 2 >= frame.screen_y)) {
-              frame.screen_pixel = (char *)(frame.screen_y * DAT_00105340 + (int)PTR_DAT_0010534c + frame.screen_x);
+            if ((((frame.screen_x >= 0xc) && (frame.screen_x <= 0x133)) && (frame.screen_y >= 0x1e)) && (0x120 - (int)g_tex_ship_list * 2 >= frame.screen_y)) {
+              frame.screen_pixel = (char *)(frame.screen_y * g_screen_width + (int)PTR_DAT_0010534c + frame.screen_x);
               awayteam_3508c(frame.screen_x,frame.screen_y,color);
               *(int *)(frame.point_index * 8 + (int)frame.previous) = frame.screen_x;
               *(int *)((int)frame.previous + frame.point_index * 8 + 4) = frame.screen_y;
@@ -1087,7 +1276,7 @@ project_origin:
   frame.screen_x = frame.projected_x + frame.horizontal_skew + 0x8d;
   frame.screen_y = 0xf2 - (frame.projected_y + frame.vertical_depth);
   if (frame.heading_x < 0xc || frame.heading_x > 0x133 ||
-      frame.heading_y < 0x1e || 0x120 - (int)DAT_00167b04 * 2 < frame.heading_y) {
+      frame.heading_y < 0x1e || 0x120 - (int)g_tex_ship_list * 2 < frame.heading_y) {
     if (TACTICAL_HEADING_COORD(0) != 0) {
       awayteam_clip_rect_contains(TACTICAL_HEADING_COORD(0), TACTICAL_HEADING_COORD(4),
                                   TACTICAL_HEADING_COORD(8), TACTICAL_HEADING_COORD(12), 0x82);
@@ -1099,7 +1288,7 @@ project_origin:
                                 TACTICAL_HEADING_COORD(8), TACTICAL_HEADING_COORD(12), 0x82);
   }
   awayteam_clip_rect_contains(frame.screen_x,frame.screen_y,frame.heading_x,frame.heading_y,0x85);
-  frame.screen_pixel = (char *)(frame.heading_y * DAT_00105340 + (int)PTR_DAT_0010534c + frame.heading_x);
+  frame.screen_pixel = (char *)(frame.heading_y * g_screen_width + (int)PTR_DAT_0010534c + frame.heading_x);
   awayteam_3508c(frame.heading_x,frame.heading_y,color);
   TACTICAL_HEADING_COORD(0) = frame.screen_x;
   TACTICAL_HEADING_COORD(4) = frame.screen_y;
@@ -1231,7 +1420,7 @@ void texture_collision_imminent(int ship)
     frame.automatic_steering = 1;
   }
   else {
-    if (frame.player_ship && *(byte *)(DAT_001896a4 + 0x75)) {
+    if (frame.player_ship && *(byte *)(g_space_env_ptr + 0x75)) {
       frame.automatic_steering = 1;
     }
   }
@@ -1298,21 +1487,21 @@ void texture_collision_imminent(int ship)
       frame.axis_step = -frame.roll_sign * 100;
       frame.steering_axis[2] = (float)frame.axis_step;
       frame.steering->throttle = 100.0f;
-      if (*(float *)(ship + 0x194) < *(double *)&DAT_000fc204) {
+      if (*(float *)(ship + 0x194) < *(double *)&g_collision_speed_low) {
         frame.arithmetic.value = *(float *)(ship + 0x194);
-        frame.arithmetic.value = *(float *)&DAT_00210e00 * *(double *)&DAT_000fc20c + frame.arithmetic.value;
+        frame.arithmetic.value = *(float *)&g_space_ratio * *(double *)&g_collision_gain_a + frame.arithmetic.value;
         *(float *)(ship + 0x194) = (float)frame.arithmetic.value;
         frame.arithmetic.value = *(float *)(ship + 0x190);
-        frame.arithmetic.value = *(float *)&DAT_00210e00 * *(double *)&DAT_000fc214 + frame.arithmetic.value;
+        frame.arithmetic.value = *(float *)&g_space_ratio * *(double *)&g_collision_gain_b + frame.arithmetic.value;
         *(float *)(ship + 0x190) = (float)frame.arithmetic.value;
       }
       else {
-        if (*(float *)(ship + 0x194) > *(double *)&DAT_000fc21c) {
+        if (*(float *)(ship + 0x194) > *(double *)&g_collision_speed_high) {
           frame.arithmetic.value = *(float *)(ship + 0x194);
-          frame.arithmetic.value = frame.arithmetic.value - *(float *)&DAT_00210e00 * *(double *)&DAT_000fc224;
+          frame.arithmetic.value = frame.arithmetic.value - *(float *)&g_space_ratio * *(double *)&g_collision_gain_c;
           *(float *)(ship + 0x194) = (float)frame.arithmetic.value;
           frame.arithmetic.value = *(float *)(ship + 0x190);
-          frame.arithmetic.value = frame.arithmetic.value - *(float *)&DAT_00210e00 * *(double *)&DAT_000fc22c;
+          frame.arithmetic.value = frame.arithmetic.value - *(float *)&g_space_ratio * *(double *)&g_collision_gain_d;
           *(float *)(ship + 0x190) = (float)frame.arithmetic.value;
         }
         frame.steering->throttle = 0.0f;
@@ -1499,9 +1688,13 @@ struct TextureMotionUpdate {
   float yaw_change;
 };
 
+/** Global ship turn speed limit. [inf] Was Ghidra DAT_00167d28 (DOS 0x167d28). */
 #define ship_turn_speed_limit (*(const float *)&DAT_00167d28)
+/** Global ship turn at speed. [inf] Was Ghidra DAT_00167d2c (DOS 0x167d2c). */
 #define ship_turn_at_speed ((const float *)&DAT_00167d2c)
+/** Global ship rotation curve. [inf] Was Ghidra DAT_00167b3c (DOS 0x167b3c). */
 #define ship_rotation_curve ((const int *)&DAT_00167b3c)
+/** Global ship throttle curve. [inf] Was Ghidra DAT_00167c8c (DOS 0x167c8c). */
 #define ship_throttle_curve ((const float *)&DAT_00167c8c)
 /** @brief Updates a ship's turn, position and renderer pose for the elapsed game time.
  *  @note DOS VA 0x8bc67, 1950 bytes. */
@@ -1519,7 +1712,7 @@ void texture_update_ship_motion(int ship_address, undefined4 scaled_steering)
     state.elapsed_ticks = 0x246;
   else
     state.elapsed_ticks = (int)g_game_clock - state.motion->last_update_tick;
-  state.elapsed = (float)(state.elapsed_ticks / *(const double *)&DAT_000fc24f);
+  state.elapsed = (float)(state.elapsed_ticks / *(const double *)&g_motion_tick_divisor);
   if ((signed char)scaled_steering) {
     state.turn_speed = state.motion->speed;
     state.yaw_change = state.axis[0];
@@ -1536,9 +1729,9 @@ void texture_update_ship_motion(int ship_address, undefined4 scaled_steering)
     else
       state.turn_index = -(state.quantized >> 1);
     state.turn_scale = ship_turn_at_speed[state.turn_index];
-    if (((TextureShip *)ship_address)->turn_multiplier_trigger < *(const float *)&DAT_000fc25b) {
+    if (((TextureShip *)ship_address)->turn_multiplier_trigger < *(const float *)&g_motion_turn_trigger) {
       state.turn_scale_product = state.turn_scale;
-      state.turn_scale_product *= *(const double *)&DAT_000fc25f;
+      state.turn_scale_product *= *(const double *)&g_motion_turn_scale;
       state.turn_scale = (float)state.turn_scale_product;
       if (1.0 > state.turn_scale)
         state.adjusted_turn_scale = state.turn_scale;
@@ -1559,7 +1752,7 @@ void texture_update_ship_motion(int ship_address, undefined4 scaled_steering)
           state.slow_decay_magnitude = state.controls->throttle;
         else
           state.slow_decay_magnitude = -state.controls->throttle;
-        if (state.slow_decay_magnitude < *(const double *)&DAT_000fc267) {
+        if (state.slow_decay_magnitude < *(const double *)&g_motion_slow_decay_min) {
           state.controls->throttle = 0.0f;
           state.controls->decay_mode = 0;
         }
@@ -1570,7 +1763,7 @@ void texture_update_ship_motion(int ship_address, undefined4 scaled_steering)
           state.fast_decay_magnitude = state.controls->throttle;
         else
           state.fast_decay_magnitude = -state.controls->throttle;
-        if (state.fast_decay_magnitude < *(const double *)&DAT_000fc26f) {
+        if (state.fast_decay_magnitude < *(const double *)&g_motion_fast_decay_min) {
           state.controls->throttle = 0.0f;
           state.controls->decay_mode = 0;
         }
@@ -1657,7 +1850,7 @@ void texture_update_ship_motion(int ship_address, undefined4 scaled_steering)
         state.target_speed -= state.target_speed * state.elapsed;
       else
         state.target_speed = state.target_speed * state.elapsed + state.target_speed;
-      if (state.target_speed < *(const float *)&DAT_000fc297)
+      if (state.target_speed < *(const float *)&g_motion_min_speed)
         state.target_speed = -500.0f;
       state.motion->requested_speed = state.target_speed;
       state.quantized = (int)(state.controls->throttle / ship_turn_throttle_limit * ship_turn_throttle_scale);
@@ -1711,15 +1904,15 @@ void texture_update_ship_motion(int ship_address, undefined4 scaled_steering)
 #undef ship_rotation_curve
 #undef ship_throttle_curve
 
-int FUN_000bb658(...);
-int FUN_000bb69c(...);
+int texture_motion_helper_a(...);
+int texture_motion_helper_b(...);
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
  *  @note DOS VA 0x8c405, 86 bytes. */
 void texture_8c405(int param_1)
 
 {
-  FUN_000bb658(*(undefined4 *)(param_1 + 0xc4),param_1 + 300);
-  FUN_000bb69c(*(undefined4 *)(param_1 + 0xc4),*(undefined4 *)(param_1 + 0x150), *(undefined4 *)(param_1 + 0x154),*(undefined4 *)(param_1 + 0x158));
+  texture_motion_helper_a(*(undefined4 *)(param_1 + 0xc4),param_1 + 300);
+  texture_motion_helper_b(*(undefined4 *)(param_1 + 0xc4),*(undefined4 *)(param_1 + 0x150), *(undefined4 *)(param_1 + 0x154),*(undefined4 *)(param_1 + 0x158));
   return;
 }
 
@@ -1789,41 +1982,41 @@ void texture_8c55b(int param_1,float *param_2,float *param_3)
   local_24 = 0.0;
   local_18 = runtime_b80bc(local_70,local_68);
   *param_3 = (float)local_18;
-  if ((*(float *)&DAT_000fc2ab) < *param_3) {
-    *param_3 = *param_3 + (*(float *)&DAT_000fc2af);
+  if ((*(float *)&g_motion_x_hi) < *param_3) {
+    *param_3 = *param_3 + (*(float *)&g_motion_x_step);
   }
-  if (*param_3 > (*(float *)&DAT_000fc2b3)) {
+  if (*param_3 > (*(float *)&g_motion_x_max)) {
     *param_3 = 128.0;
   }
   else {
-    if (*param_3 < (*(float *)&DAT_000fc2b7)) {
+    if (*param_3 < (*(float *)&g_motion_x_min)) {
       *param_3 = -128.0;
     }
   }
   local_14 = runtime_b80bc(-local_6c,runtime_b8228(&local_28));
   param_3[1] = (float)local_14;
-  if ((*(float *)&DAT_000fc2bb) < param_3[1]) {
-    param_3[1] = param_3[1] + (*(float *)&DAT_000fc2bf);
+  if ((*(float *)&g_motion_y_hi) < param_3[1]) {
+    param_3[1] = param_3[1] + (*(float *)&g_motion_y_step);
   }
-  if (param_3[1] > (*(float *)&DAT_000fc2c3)) {
+  if (param_3[1] > (*(float *)&g_motion_y_max)) {
     param_3[1] = 128.0;
   }
   else {
-    if (param_3[1] < (*(float *)&DAT_000fc2c7)) {
+    if (param_3[1] < (*(float *)&g_motion_y_min)) {
       param_3[1] = -128.0;
     }
   }
   runtime_b83b8(local_18,local_14,0,local_64);
   runtime_b84b8(&local_34,local_7c,local_64);
   param_3[2] = (float)runtime_b80bc(local_30,local_34);
-  if ((*(float *)&DAT_000fc2cb) < param_3[2]) {
-    param_3[2] = param_3[2] + (*(float *)&DAT_000fc2cf);
+  if ((*(float *)&g_motion_z_hi) < param_3[2]) {
+    param_3[2] = param_3[2] + (*(float *)&g_motion_z_step);
   }
-  if (param_3[2] > (*(float *)&DAT_000fc2d3)) {
+  if (param_3[2] > (*(float *)&g_motion_z_max)) {
     param_3[2] = 64.0;
   }
   else {
-    if (param_3[2] < (*(float *)&DAT_000fc2d7)) {
+    if (param_3[2] < (*(float *)&g_motion_z_min)) {
       param_3[2] = -64.0;
     }
   }
@@ -1833,7 +2026,7 @@ void texture_8c55b(int param_1,float *param_2,float *param_3)
   else {
     local_84 = -*param_3;
   }
-  if (local_84 < (*(float *)&DAT_000fc2db)) {
+  if (local_84 < (*(float *)&g_motion_x_floor)) {
     *param_3 = 0.0;
   }
   if (param_3[1] > 0.0) {
@@ -1842,7 +2035,7 @@ void texture_8c55b(int param_1,float *param_2,float *param_3)
   else {
     local_88 = -param_3[1];
   }
-  if (local_88 < (*(float *)&DAT_000fc2df)) {
+  if (local_88 < (*(float *)&g_motion_y_floor)) {
     param_3[1] = 0.0;
   }
   if (param_3[2] > 0.0) {
@@ -1851,7 +2044,7 @@ void texture_8c55b(int param_1,float *param_2,float *param_3)
   else {
     local_8c = -param_3[2];
   }
-  if (local_8c < (*(float *)&DAT_000fc2e3)) {
+  if (local_8c < (*(float *)&g_motion_z_floor)) {
     param_3[2] = 0.0;
   }
   return;
@@ -1967,57 +2160,57 @@ void space_flight_keys(FlightControlState *controls)
         axes[2] = 0.0f;
         break;
       case 9:
-        if ((int)DAT_00211298 < (int)g_game_clock) {
+        if ((int)g_flightkey_deadline_a < (int)g_game_clock) {
           weapons_engaging_auto_defenses(*(undefined4 *)&g_Combat_211380->field_0xc);
-          DAT_00211298 = g_game_clock + 0x123;
+          g_flightkey_deadline_a = g_game_clock + 0x123;
         }
         else {
-          if (0x110d < ((int)(DAT_00211298 - g_game_clock) > 0 ? (int)(DAT_00211298 - g_game_clock) : -(int)(DAT_00211298 - g_game_clock))) {
-            DAT_00211298 = g_game_clock;
+          if (0x110d < ((int)(g_flightkey_deadline_a - g_game_clock) > 0 ? (int)(g_flightkey_deadline_a - g_game_clock) : -(int)(g_flightkey_deadline_a - g_game_clock))) {
+            g_flightkey_deadline_a = g_game_clock;
           }
         }
         break;
       case 10:
-        if ((int)DAT_0021129c < (int)g_game_clock) {
+        if ((int)g_flightkey_deadline_b < (int)g_game_clock) {
           weapons_target_cloaked_no(*(undefined4 *)&g_Combat_211380->field_0xc,0,0);
-          DAT_0021129c = g_game_clock + 0x123;
+          g_flightkey_deadline_b = g_game_clock + 0x123;
         }
         else {
-          if (0x110d < ((int)(DAT_0021129c - g_game_clock) > 0 ? (int)(DAT_0021129c - g_game_clock) : -(int)(DAT_0021129c - g_game_clock))) {
-            DAT_0021129c = g_game_clock;
+          if (0x110d < ((int)(g_flightkey_deadline_b - g_game_clock) > 0 ? (int)(g_flightkey_deadline_b - g_game_clock) : -(int)(g_flightkey_deadline_b - g_game_clock))) {
+            g_flightkey_deadline_b = g_game_clock;
           }
         }
         break;
       case 0xe:
-        if ((int)DAT_002112a0 < (int)g_game_clock) {
+        if ((int)g_flightkey_deadline_c < (int)g_game_clock) {
           texture_grid_zoom_in();
-          DAT_002112a0 = g_game_clock + 0x123;
+          g_flightkey_deadline_c = g_game_clock + 0x123;
         }
         else {
-          if (0x110d < ((int)(DAT_002112a0 - g_game_clock) > 0 ? (int)(DAT_002112a0 - g_game_clock) : -(int)(DAT_002112a0 - g_game_clock))) {
-            DAT_002112a0 = g_game_clock;
+          if (0x110d < ((int)(g_flightkey_deadline_c - g_game_clock) > 0 ? (int)(g_flightkey_deadline_c - g_game_clock) : -(int)(g_flightkey_deadline_c - g_game_clock))) {
+            g_flightkey_deadline_c = g_game_clock;
           }
         }
         break;
       case 0xf:
-        if ((int)DAT_002112a0 < (int)g_game_clock) {
+        if ((int)g_flightkey_deadline_c < (int)g_game_clock) {
           texture_grid_zoom_out();
-          DAT_002112a4 = g_game_clock + 0x123;
+          g_flightkey_deadline_d = g_game_clock + 0x123;
         }
         else {
-          if (0x110d < ((int)(DAT_002112a4 - g_game_clock) > 0 ? (int)(DAT_002112a4 - g_game_clock) : -(int)(DAT_002112a4 - g_game_clock))) {
-            DAT_002112a4 = g_game_clock;
+          if (0x110d < ((int)(g_flightkey_deadline_d - g_game_clock) > 0 ? (int)(g_flightkey_deadline_d - g_game_clock) : -(int)(g_flightkey_deadline_d - g_game_clock))) {
+            g_flightkey_deadline_d = g_game_clock;
           }
         }
         break;
       case 0xb:
-        if ((int)DAT_002112a8 < (int)g_game_clock) {
+        if ((int)g_flightkey_deadline_e < (int)g_game_clock) {
           anim_79bf4(0);
-          DAT_002112a8 = g_game_clock + 0x123;
+          g_flightkey_deadline_e = g_game_clock + 0x123;
         }
         else {
-          if (0x110d < ((int)(DAT_002112a8 - g_game_clock) > 0 ? (int)(DAT_002112a8 - g_game_clock) : -(int)(DAT_002112a8 - g_game_clock))) {
-            DAT_002112a8 = g_game_clock;
+          if (0x110d < ((int)(g_flightkey_deadline_e - g_game_clock) > 0 ? (int)(g_flightkey_deadline_e - g_game_clock) : -(int)(g_flightkey_deadline_e - g_game_clock))) {
+            g_flightkey_deadline_e = g_game_clock;
           }
         }
         break;
@@ -2065,11 +2258,11 @@ void space_flight_keys(FlightControlState *controls)
         camera_8f3d6(*(undefined4 *)&g_Combat_211380->field_0xc, 9);
         break;
       case 0xa00:
-        camera_8fb92((int)(*(float *)&DAT_00210e00 * 1380.0f));
+        camera_8fb92((int)(*(float *)&g_space_ratio * 1380.0f));
         camera_8f3d6(*(undefined4 *)&g_Combat_211380->field_0xc, 0xe);
         break;
       case 0xb00:
-        camera_8fb92(-(int)(*(float *)&DAT_00210e00 * 1380.0f));
+        camera_8fb92(-(int)(*(float *)&g_space_ratio * 1380.0f));
         camera_8f3d6(*(undefined4 *)&g_Combat_211380->field_0xc, 0xe);
         break;
       case 0x3b00:
@@ -2081,14 +2274,14 @@ void space_flight_keys(FlightControlState *controls)
         break;
       }
     }
-    if (DAT_0020fb74 != 0) {
-      if (DAT_0020fb78 == 0) {
-        DAT_0020fb78 = g_game_clock + 0x110d;
-        DAT_002112c4 = g_game_clock + 0x48;
+    if (g_flight_latch_a != 0) {
+      if (g_flight_latch_b == 0) {
+        g_flight_latch_b = g_game_clock + 0x110d;
+        g_flightkey_deadline_f = g_game_clock + 0x48;
       }
       else {
-        if (0x110d < ((int)(DAT_0020fb78 - g_game_clock) > 0 ? (int)(DAT_0020fb78 - g_game_clock) : -(int)(DAT_0020fb78 - g_game_clock))) {
-          DAT_0020fb78 = g_game_clock;
+        if (0x110d < ((int)(g_flight_latch_b - g_game_clock) > 0 ? (int)(g_flight_latch_b - g_game_clock) : -(int)(g_flight_latch_b - g_game_clock))) {
+          g_flight_latch_b = g_game_clock;
         }
       }
       awayteam_save_draw_state();
@@ -2096,9 +2289,9 @@ void space_flight_keys(FlightControlState *controls)
       awayteam_set_text_colors(0xad,0);
       cpputils_fill_rect(10,0x113,0x109,0x122,0);
       awayteam_33e04(10,0x113,(Menu *)0xfc34f);
-      DAT_002112b4 = '\x01';
+      g_flightkey_flag_a = '\x01';
       awayteam_update_span_bounds(10,0x113,0x109,0x122);
-      if (((int)DAT_0020fb78 > (int)g_game_clock) && ((int)DAT_002112c4 < (int)g_game_clock)) {
+      if (((int)g_flight_latch_b > (int)g_game_clock) && ((int)g_flightkey_deadline_f < (int)g_game_clock)) {
         switch (command) {
         case 0x2000:
           mono_print("Destroy");
@@ -2106,20 +2299,20 @@ void space_flight_keys(FlightControlState *controls)
             fx_ship_destroyed(*(undefined4 *)&g_Combat_211380->field_0x4);
             camera_8f3d6(*(undefined4 *)&g_Combat_211380->field_0x4,0xc);
           }
-          DAT_0020fb74 = 0;
+          g_flight_latch_a = 0;
           break;
         case 0x2100:
           mono_print("Fix\n");
-          if (DAT_001896a8 != 0) {
+          if (g_player_ship != 0) {
             int control_index;
 
-            for (control_index = 0; control_index < *(int *)(DAT_001896a8 + 0x24); control_index++) {
-              int control = *(int *)(DAT_001896a8 + 0x20) + control_index * 0x9c;
+            for (control_index = 0; control_index < *(int *)(g_player_ship + 0x24); control_index++) {
+              int control = *(int *)(g_player_ship + 0x20) + control_index * 0x9c;
               *(undefined4 *)(control + 0x30) = *(undefined4 *)(control + 0x38);
               *(undefined4 *)(control + 0x60) = 0;
             }
           }
-          DAT_0020fb74 = 0;
+          g_flight_latch_a = 0;
           break;
         case 0x2e00:
           mono_print("Cloak");
@@ -2133,13 +2326,13 @@ void space_flight_keys(FlightControlState *controls)
               fx_7c5af(*(undefined4 *)&g_Combat_211380->field_0xc);
             }
           }
-          DAT_0020fb74 = 0;
+          g_flight_latch_a = 0;
           break;
         case 0x1100:
           mono_print("Warp");
           flight_combined_reactor_output(*(undefined4 *)&g_Combat_211380->field_0xc);
-          DAT_0020fb78 = 0;
-          DAT_002112c4 = 0;
+          g_flight_latch_b = 0;
+          g_flightkey_deadline_f = 0;
           break;
         case 0x1f00:
           mono_print("Speed");
@@ -2148,48 +2341,48 @@ void space_flight_keys(FlightControlState *controls)
             *(undefined4 *)(*(int *)&g_Combat_211380->field_0xc + 0x1a8) = 0x4479c000;
             *(undefined4 *)(*(int *)&g_Combat_211380->field_0xc + 400) = 0x4479c000;
           }
-          DAT_0020fb74 = 0;
+          g_flight_latch_a = 0;
           break;
         case 0x1400:
           mono_print("Torps");
           if (*(int *)&g_Combat_211380->field_0xc != 0) {
             *(undefined4 *)(*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x564) + 0xa0) = 999;
           }
-          DAT_0020fb74 = 0;
+          g_flight_latch_a = 0;
           break;
         default:
           mono_print("blood key %d\n", command);
           break;
         }
       }
-      if ((DAT_0020fb74 == 0) || ((int)DAT_0020fb78 < (int)g_game_clock)) {
-        DAT_0020fb74 = 0;
-        DAT_0020fb78 = 0;
-        DAT_002112c4 = 0;
+      if ((g_flight_latch_a == 0) || ((int)g_flight_latch_b < (int)g_game_clock)) {
+        g_flight_latch_a = 0;
+        g_flight_latch_b = 0;
+        g_flightkey_deadline_f = 0;
         cpputils_fill_rect(10,0x113,0x109,0x122,0);
         awayteam_update_span_bounds(10,0x113,0x109,0x122);
-        DAT_002112b4 = '\0';
+        g_flightkey_flag_a = '\0';
       }
       awayteam_restore_draw_state();
     }
     else {
-      DAT_0020fb78 = 0;
-      if (!!(DAT_002112b4)) {
+      g_flight_latch_b = 0;
+      if (!!(g_flightkey_flag_a)) {
         cpputils_fill_rect(10,0x113,0x109,0x122,0);
         awayteam_update_span_bounds(10,0x113,0x109,0x122);
-        DAT_002112b4 = '\0';
+        g_flightkey_flag_a = '\0';
       }
     }
     command = (unsigned)key_to_command_code((uint *)key_event);
   } while (command != 0);
   if (!pitch_active) {
-    if (DAT_002112bc == 0) {
-      DAT_002112bc = g_game_clock;
+    if (g_flightkey_flag_b == 0) {
+      g_flightkey_flag_b = g_game_clock;
     }
-    throttle_fraction = (float)(int)(g_game_clock - DAT_002112bc) / 582.0f;
+    throttle_fraction = (float)(int)(g_game_clock - g_flightkey_flag_b) / 582.0f;
     if (throttle_fraction >= 1.0) {
       axes[1] = 0.0f;
-      DAT_002112bc = 0;
+      g_flightkey_flag_b = 0;
     }
     else {
       axes[1] -= axes[1] * throttle_fraction;
@@ -2197,18 +2390,18 @@ void space_flight_keys(FlightControlState *controls)
     controls->last_pitch_tick = 0;
   }
   else {
-    DAT_002112bc = 0;
+    g_flightkey_flag_b = 0;
     manual_input = true;
     controls->last_pitch_tick = g_game_clock;
   }
   if (!yaw_active) {
-    if (DAT_002112b8 == 0) {
-      DAT_002112b8 = g_game_clock;
+    if (g_flightkey_flag_c == 0) {
+      g_flightkey_flag_c = g_game_clock;
     }
-    throttle_fraction = (float)(int)(g_game_clock - DAT_002112b8) / 582.0f;
+    throttle_fraction = (float)(int)(g_game_clock - g_flightkey_flag_c) / 582.0f;
     if (throttle_fraction >= 1.0) {
       *axes = 0.0;
-      DAT_002112b8 = 0;
+      g_flightkey_flag_c = 0;
     }
     else {
       *axes -= *axes * throttle_fraction;
@@ -2216,18 +2409,18 @@ void space_flight_keys(FlightControlState *controls)
     controls->last_yaw_tick = 0;
   }
   else {
-    DAT_002112b8 = 0;
+    g_flightkey_flag_c = 0;
     manual_input = true;
     controls->last_yaw_tick = g_game_clock;
   }
   if (!roll_active) {
-    if (DAT_002112c0 == 0) {
-      DAT_002112c0 = g_game_clock;
+    if (g_flightkey_flag_d == 0) {
+      g_flightkey_flag_d = g_game_clock;
     }
-    throttle_fraction = (float)(int)(g_game_clock - DAT_002112c0) / 582.0f;
+    throttle_fraction = (float)(int)(g_game_clock - g_flightkey_flag_d) / 582.0f;
     if (throttle_fraction >= 1.0) {
       axes[2] = 0.0f;
-      DAT_002112c0 = 0;
+      g_flightkey_flag_d = 0;
     }
     else {
       axes[2] -= axes[2] * throttle_fraction;
@@ -2235,23 +2428,23 @@ void space_flight_keys(FlightControlState *controls)
     controls->last_roll_tick = 0;
   }
   else {
-    DAT_002112c0 = 0;
+    g_flightkey_flag_d = 0;
     manual_input = true;
     controls->last_roll_tick = g_game_clock;
   }
   if ((manual_input) && (*(signed char *)(*(int *)&g_Combat_211380->field_0xc + 0x554) != (signed char)'\0')) {
-    int engage_panel = *(int *)(DAT_001896a4 + 0x90);
+    int engage_panel = *(int *)(g_space_env_ptr + 0x90);
 
     exit_engage_command(0);
-    if (*(signed char *)(DAT_001896a4 + 0x75) != (signed char)'\0') {
+    if (*(signed char *)(g_space_env_ptr + 0x75) != (signed char)'\0') {
       mech_6b9c3(0);
     }
-    if ((DAT_00210e18 == 3) && (g_ui_mode == 7)) {
+    if ((g_space_init_mode == 3) && (g_ui_mode == 7)) {
       mech_space_toggle_button(engage_panel);
     }
     else {
-      *(undefined4 *)(engage_panel + 0x60) = *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x3c);
-      *(undefined4 *)(engage_panel + 100) = *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x38);
+      *(undefined4 *)(engage_panel + 0x60) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x3c);
+      *(undefined4 *)(engage_panel + 100) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x38);
     }
     if (*(signed char *)(*(int *)&g_Combat_211380->field_0xc + 0x554) == (signed char)'\0') {
       sound_cue_play(0xb,0);
@@ -2279,7 +2472,7 @@ void texture_8db70(int param_1)
   *(undefined4 *)(param_1 + 4) = 0;
   *(undefined4 *)(param_1 + 0xc) = 0;
   *(undefined4 *)(param_1 + 0x10) = 0;
-  *(undefined4 *)(param_1 + 0x20) = DAT_00159554;
+  *(undefined4 *)(param_1 + 0x20) = g_util_clip_limit;
   *(undefined4 *)(param_1 + 0x18) = 0;
   return;
 }

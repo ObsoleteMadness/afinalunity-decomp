@@ -561,22 +561,13 @@ void texture_8955b(int param_1,undefined4 param_2,undefined4 param_3)
 /** @brief (not yet identified)
  *  @note DOS VA 0x895f9, 425 bytes. */
 void texture_895f9(void)
-
 {
-  byte *pbVar1;
-  undefined1 *local_1c;
-  undefined4 local_18;
-  int local_14;
+  char **ships;
+  uint count;
 
-  local_1c = &g_Combat_211380->field_0x10;
-  local_18 = *(undefined4 *)g_Combat_211380;
-  if (g_tex_flash_deadline_a - g_game_clock > 0) {
-    local_14 = g_tex_flash_deadline_a - g_game_clock;
-  }
-  else {
-    local_14 = -(g_tex_flash_deadline_a - g_game_clock);
-  }
-  if (0xb5e < local_14) {
+  ships = (char **)&g_Combat_211380->field_0x10;
+  count = *(uint *)g_Combat_211380;
+  if (((int)(g_tex_flash_deadline_a - g_game_clock) > 0 ? (int)(g_tex_flash_deadline_a - g_game_clock) : -(int)(g_tex_flash_deadline_a - g_game_clock)) > 0xb5e) {
     g_tex_flash_deadline_a = g_game_clock;
   }
   if ((int)g_tex_flash_deadline_a < (int)g_game_clock) {
@@ -589,40 +580,35 @@ void texture_895f9(void)
     }
     if ((int)g_tex_power_percent < 0x28) {
       if ((int)g_tex_power_percent < 0x1e) {
-        if (!!(g_space_anim_a)) {
-          g_space_anim_a = '\0';
-          anim_794f3(0);
+        if (g_space_anim_a) {
+          g_space_anim_a = 0;
+          anim_794f3(g_space_anim_a);
         }
       }
       g_space_selection_active = 0;
       g_space_menu_enabled = 0;
-      g_tex_flash_a_on = '\0';
+      g_tex_flash_a_on = 0;
       if (g_tex_power_percent == 0) {
-        pbVar1 = (byte *)(*(int *)&g_Combat_211380->field_0xc + 0x2a);
-        *pbVar1 = *pbVar1 | 0x80;
+        *(uint *)(*(int *)&g_Combat_211380->field_0xc + 0x28) |= 0x800000;
       }
       else {
-        pbVar1 = (byte *)(*(int *)&g_Combat_211380->field_0xc + 0x2b);
-        *pbVar1 = *pbVar1 | 1;
+        *(uint *)(*(int *)&g_Combat_211380->field_0xc + 0x28) |= 0x1000000;
       }
     }
     else {
-      pbVar1 = (byte *)(*(int *)&g_Combat_211380->field_0xc + 0x2a);
-      *pbVar1 = *pbVar1 & 0x7f;
-      pbVar1 = (byte *)(*(int *)&g_Combat_211380->field_0xc + 0x2b);
-      *pbVar1 = *pbVar1 & 0xfe;
+      *(uint *)(*(int *)&g_Combat_211380->field_0xc + 0x28) &= ~0x800000;
+      *(uint *)(*(int *)&g_Combat_211380->field_0xc + 0x28) &= ~0x1000000;
       g_space_selection_active = 1;
-      g_tex_flash_a_on = '\x01';
+      g_tex_flash_a_on = 1;
     }
     g_tex_flash_deadline_a = g_game_clock + 0xb5e;
   }
-  texture_draw_tactical_grid(local_1c,local_18);
-  if ((!!(g_tex_flash_a_on)) || ((int)util_random_below(100) < g_tex_power_percent)) {
-    texture_grid_place_ships((char **)local_1c,local_18);
-    texture_89ef5(local_1c,local_18);
+  texture_draw_tactical_grid(ships,count);
+  if (g_tex_flash_a_on || (int)util_random_below(100) < (int)g_tex_power_percent) {
+    texture_grid_place_ships((char **)ships,count);
+    texture_89ef5(ships,count);
     texture_grid_plot_torpedoes();
   }
-  return;
 }
 
 /** A horizontal tactical-grid segment, terminated by a zero screen row. */

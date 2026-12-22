@@ -904,28 +904,23 @@ void help_99b33(int param_1)
   screen_draw_text_alias(col_x + 5, row_y + 3, (Menu *)(&PTR_s_Pitch_Down_00168344)[param_1]);
 }
 
-void help_99c17(int param_1)
-
+void help_99c17(int mouse)
 {
-  undefined4 *puVar1;
-  uint local_18;
-  int local_14;
+  int *render_flags;
+  int on;
 
-  if (g_help_deadline - g_game_clock > 0) {
-    local_14 = g_help_deadline - g_game_clock;
-  }
-  else {
-    local_14 = -(g_help_deadline - g_game_clock);
-  }
-  if (0x110d < local_14) {
+  if (((int)(g_help_deadline - g_game_clock) > 0 ? (int)(g_help_deadline - g_game_clock) : -(int)(g_help_deadline - g_game_clock)) > 0x110d) {
     g_help_deadline = g_game_clock;
   }
-  if (((*(int *)(param_1 + 0xc) > 0x116) && (0x173 >= *(int *)(param_1 + 0xc)))) {
-    local_18 = (uint)(0x144 < *(int *)(param_1 + 0xc));
-    if ((0x82 < *(int *)(param_1 + 0x10)) && (*(int *)(param_1 + 0x10) < 0x90)) {
-      g_help_gouraud_on = local_18;
+  on = 0;
+  if (*(int *)(mouse + 0xc) > 0x116 && *(int *)(mouse + 0xc) < 0x174) {
+    if (*(int *)(mouse + 0xc) > 0x144) {
+      on = 1;
+    }
+    if (*(int *)(mouse + 0x10) > 0x82 && *(int *)(mouse + 0x10) < 0x90) {
+      g_help_gouraud_on = on;
       help_9a1f3(1);
-      help_99f74(0x82,0x90,local_18,"Off","On");
+      help_99f74(0x82,0x90,on,"Off","On");
       if (g_help_gouraud_on != 0) {
         sound_cue_play(0xc,0);
       }
@@ -933,49 +928,50 @@ void help_99c17(int param_1)
         sound_cue_play(0xd,0);
       }
     }
-    if ((0xac < *(int *)(param_1 + 0x10)) && (*(int *)(param_1 + 0x10) < 0xba)) {
-      g_help_saved_flag = local_18;
+    if (*(int *)(mouse + 0x10) > 0xac && *(int *)(mouse + 0x10) < 0xba) {
+      g_help_saved_flag = on;
       help_9a1f3(1);
       runtime_b966c(g_help_saved_flag);
-      help_99f74(0xac,0xba,local_18,"1x","2x");
+      help_99f74(0xac,0xba,on,"1x","2x");
     }
-    if ((0xd6 < *(int *)(param_1 + 0x10)) && (*(int *)(param_1 + 0x10) < 0xe4)) {
-      g_help_saved_menu_enabled = local_18;
+    if (*(int *)(mouse + 0x10) > 0xd6 && *(int *)(mouse + 0x10) < 0xe4) {
+      g_help_saved_menu_enabled = on;
       help_9a1f3(1);
-      help_99f74(0xd6,0xe4,local_18,"Off","On");
+      help_99f74(0xd6,0xe4,on,"Off","On");
     }
   }
-  else if ((0x19a < *(int *)(param_1 + 0xc)) && ((((*(int *)(param_1 + 0xc) < 0x21a && (0x119 < *(int *)(param_1 + 0x10))) && (*(int *)(param_1 + 0x10) < 0x137)) && (g_help_deadline <= g_game_clock)))) {
-    help_9a1f3(1);
-    puVar1 = (undefined4 *) (*(int *)(*(int *)(*(int *)(&g_Combat_211380->field_0x10 + g_help_ship_index * 4) + 0xc4) + 0x18) + 4);
-    g_help_deadline = g_game_clock + 0x48;
-    g_help_flag_388 = g_help_flag_388 + 1;
-    if (2 < (int)g_help_flag_388) {
-      g_help_flag_388 = 0;
+  else if (*(int *)(mouse + 0xc) > 0x19a && *(int *)(mouse + 0xc) < 0x21a && *(int *)(mouse + 0x10) > 0x119 && *(int *)(mouse + 0x10) < 0x137) {
+    if ((int)g_help_deadline <= (int)g_game_clock) {
+      help_9a1f3(1);
+      render_flags = (int *)(*(int *)(*(int *)(((HelpCombatShips *)g_Combat_211380)->ships[g_help_ship_index] + 0xc4) + 0x18) + 4);
+      g_help_deadline = g_game_clock + 0x48;
+      g_help_flag_388++;
+      if ((int)g_help_flag_388 > 2) {
+        g_help_flag_388 = 0;
+      }
+      cpputils_fill_rect(0x19b,0x12a,0x219,0x136,0xa9);
+      awayteam_set_text_colors(0xad,0xa9);
+      switch (g_help_flag_388) {
+        case 0:
+          screen_draw_text_alias(0x1b6,300,(Menu *)"High");
+          g_help_saved_render_flags = 0;
+          *render_flags = g_help_saved_render_flags;
+          break;
+        case 1:
+          screen_draw_text_alias(0x1b6,300,(Menu *)"Medium");
+          g_help_saved_render_flags = 0x3000;
+          *render_flags = g_help_saved_render_flags;
+          break;
+        case 2:
+          screen_draw_text_alias(0x1b6,300,(Menu *)"Low");
+          g_help_saved_render_flags = 0x3800;
+          *render_flags = g_help_saved_render_flags;
+          break;
+      }
+      awayteam_update_span_bounds(0x19a,0x119,0x21a,0x137);
+      help_gouraud_shading_off();
     }
-    cpputils_fill_rect(0x19b,0x12a,0x219,0x136,0xa9);
-    awayteam_set_text_colors(0xad,0xa9);
-    switch (g_help_flag_388) {
-      case 0:
-        screen_draw_text_alias(0x1b6,300,(Menu *)"High");
-        g_help_saved_render_flags = 0;
-        *puVar1 = 0;
-        break;
-      case 1:
-        screen_draw_text_alias(0x1b6,300,(Menu *)"Medium");
-        g_help_saved_render_flags = 0x3000;
-        *puVar1 = 0x3000;
-        break;
-      case 2:
-        screen_draw_text_alias(0x1b6,300,(Menu *)"Low");
-        g_help_saved_render_flags = 0x3800;
-        *puVar1 = 0x3800;
-        break;
-    }
-    awayteam_update_span_bounds(0x19a,0x119,0x21a,0x137);
-    help_gouraud_shading_off();
   }
-  return;
 }
 
 void help_99f74(int param_1,int param_2,int param_3,Menu *param_4,Menu *param_5)

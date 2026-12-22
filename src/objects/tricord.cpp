@@ -19,6 +19,8 @@
 #include "classes.h"
 #include "globals.h"
 #include "newwins.h"
+#include "resmgr.h"
+#include "sprite.h"
 #include "win_handler.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
@@ -504,107 +506,59 @@ void tricord_4132a(int world_id, int entry_id)
 
 #undef DAT_0021008c
 
-void tricord_4158d(int param_1,int param_2)
-
+void tricord_4158d(int world_id, int entry)
 {
-  int *piVar4;
-  void *pvVar3;
-  int iVar1;
-  int local_58;
-  int local_54;
-  int local_50;
-  int local_4c;
-  int local_48;
-  int local_44;
-  int local_40;
-  int local_3c;
-  int local_38;
-  int local_34;
-  int local_30;
-  int local_2c;
-  int local_28;
-  int local_24;
-  int local_20;
-  int local_1c;
-  int *local_18;
-  int local_14;
-  
-  pvVar3 = util_alloc_zeroed(0xb8,"..\\objects\\tricord.cpp",0x209);
-  if (pvVar3 != (void *)0x0) {
-    local_18 = sprite_init(pvVar3,"tricord.spr",1);
-  }
-  else {
-    local_18 = (int *)0x0;
-  }
-  g_tricord_cursor = (undefined4)(local_18);
-  pvVar3 = util_alloc_zeroed(0x10,"..\\objects\\tricord.cpp",0x20a);
-  if (pvVar3 != (void *)0x0) {
-    local_14 = resmgr_21aa9(pvVar3,"tricord.mrg");
-  }
-  else {
-    local_14 = 0;
-  }
-  g_tricord_resource = local_14;
-  adminmnu_set_layer(g_tricord_cursor,0xfffff830);
+  int result;
+  int i;
+  *(Sprite **)&g_tricord_cursor = new ("..\\objects\\tricord.cpp",0x209) Sprite("tricord.spr",1);
+  *(MrgFile **)&g_tricord_resource = new ("..\\objects\\tricord.cpp",0x20a) MrgFile("tricord.mrg");
+  adminmnu_set_layer(g_tricord_cursor,-2000);
   g_tricord_active = 0;
   g_tricord_scroll = 0;
   tricord_40d2c(g_tricord_cursor);
-  *(byte *)((char *)g_tricord_cursor + 0x15) |= 0x28;
+  (*(NewwinsWindow **)&g_tricord_cursor)->flags |= 0x2800;
   awayteam_save_draw_state();
   awayteam_select_font(2);
   awayteam_set_text_colors(0x92,0);
-  piVar4 = (int *)tricord_41abc(g_computer_screen);
+  TricordEntryList *list = (TricordEntryList *)tricord_41abc(g_computer_screen);
+  int group;
   g_tricord_entry_count = 0;
-  for (local_3c = 0; iVar1 = g_tricord_entry_count, local_3c < *piVar4; local_3c++) {
-    if ((short)((int)(piVar4[local_3c * 2 + 2]) / 10000) == param_1) {
-      g_tricord_entry_count++;
-      (&g_tricord_entry_first)[iVar1 * 2] = piVar4[local_3c * 2 + 1];
-      (&g_tricord_entry_second)[iVar1 * 2] = piVar4[local_3c * 2 + 2];
+  for (i = 0; i < list->count; i++) {
+    if (list->entries[i].record / 10000 == world_id) {
+      g_tricord_entries[g_tricord_entry_count++] = list->entries[i];
     }
   }
-  if (param_2 != 0x8000) {
-    if (param_2 > 0) {
-      local_44 = param_2;
-    }
-    else {
-      local_44 = -param_2;
-    }
-    for (local_48 = 9; -1 < local_48; local_48--) {
-      if (!!(computer_54cef(g_computer_screen,param_1 * 10000 + local_44 * 10 + local_48))) {
-        tricord_4132a(param_1,local_44 * 10 + local_48);
+  if (entry != 0x8000) {
+    group = entry > 0 ? entry : -entry;
+    for (int k = 9; k >= 0; k--) {
+      if (computer_54cef(g_computer_screen,world_id * 10000 + group * 10 + k)) {
+        tricord_4132a(world_id,group * 10 + k);
       }
     }
   }
   else {
-    tricord_4132a(param_1,0xffffffff);
+    tricord_4132a(world_id,-1);
   }
-  if (-1 < param_2) {
+  if (entry >= 0) {
     awaycurs_cursor_stack(1);
-    newwins_run_window_events(g_tricord_cursor,1);
+    result = newwins_run_window_events(g_tricord_cursor,1);
     awaycurs_cursor_stack(0);
   }
-  for (local_3c = 0; local_3c < 5; ++local_3c) {
-    if ((&g_tricord_button_a)[local_3c] != 0) {
-      util_free((Menu *)newwins_button_destroy((&g_tricord_button_a)[local_3c],0));
-    }
+  for (i = 0; i < 5; ++i) {
+    delete (*(NewwinsButton **)&(&g_tricord_button_a)[i]);
   }
-  if (g_tricord_resource != 0) {
-    util_free((Menu *)resmgr_free_entry_data(g_tricord_resource,0));
-  }
-  *(byte *)((char *)g_tricord_cursor + 0x15) &= 0xdf;
-  if (g_tricord_cursor != 0) {
-    util_free((Menu *)sprite_destroy(g_tricord_cursor,0));
-  }
-  if (g_Doab_210088 != (Doab *)0x0) {
+  delete *(MrgFile **)&g_tricord_resource;
+  (*(NewwinsWindow **)&g_tricord_cursor)->flags &= ~0x2000;
+  delete *(Sprite **)&g_tricord_cursor;
+  if (g_Doab_210088 != 0) {
     univrtns_5f262(g_Doab_210088);
   }
-  g_Doab_210088 = (Doab *)0x0;
+  g_Doab_210088 = 0;
   if (g_tricord_has_selection != 0) {
     sprite_free(g_tricord_has_selection,"..\\objects\\tricord.cpp",0x241);
     g_tricord_has_selection = 0;
   }
   awayteam_restore_draw_state();
-  return;
 }
 
 /** @brief (not yet identified)

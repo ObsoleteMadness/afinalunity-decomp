@@ -706,10 +706,10 @@ void geoload_update_ship(int param_1)
               y1 = cy - 2;
               x2 = cx + 2;
               y2 = cy + 2;
-              awayteam_350ce(x1,y1,y2,*(undefined4 *)(param_1 + 0x714));
-              awayteam_350ce(x2,y1,y2,*(undefined4 *)(param_1 + 0x714));
-              awayteam_35106(y1,x1,x2,*(undefined4 *)(param_1 + 0x714));
-              awayteam_35106(y2,x1,x2,*(undefined4 *)(param_1 + 0x714));
+              screen_draw_vline(x1,y1,y2,*(undefined4 *)(param_1 + 0x714));
+              screen_draw_vline(x2,y1,y2,*(undefined4 *)(param_1 + 0x714));
+              screen_draw_hline(y1,x1,x2,*(undefined4 *)(param_1 + 0x714));
+              screen_draw_hline(y2,x1,x2,*(undefined4 *)(param_1 + 0x714));
             }
           }
         }

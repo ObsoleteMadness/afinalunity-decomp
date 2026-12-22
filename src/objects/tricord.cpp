@@ -141,7 +141,7 @@ undefined4 tricord_4021c(int param_1,char *param_2)
 
 {
   if (*param_2 == '\b') {
-    awayteam_32b99(*(int *)(param_1 + 0x1e) >> 0x10, *(int *)(param_1 + 0x20) >> 0x10,
+    screen_draw_image(*(int *)(param_1 + 0x1e) >> 0x10, *(int *)(param_1 + 0x20) >> 0x10,
                    g_tricord_active != 0 ? resmgr_entry_ptr(g_tricord_resource, 1) : resmgr_entry_ptr(g_tricord_resource, 0));
   }
   else {
@@ -346,7 +346,7 @@ undefined4 tricord_4086b(void)
     local_34 = (int)(short)*DAT_0021008c;
     local_30 = *DAT_0021008c >> 0x10;
     local_2c = (((*(int *)(g_tricord_log_window + 0x1e) >> 0x10) + (*(int *)(g_tricord_log_window + 0x22) >> 0x10) ) - local_34) / 2;
-    awayteam_32b99(local_2c,(*(int *)(g_tricord_log_window + 0x20) >> 0x10) + 6,DAT_0021008c);
+    screen_draw_image(local_2c,(*(int *)(g_tricord_log_window + 0x20) >> 0x10) + 6,DAT_0021008c);
     local_20 = local_20 + local_30 + 6;
     local_1c = (undefined4 *)(g_tricord_visible_rows);
   }
@@ -357,16 +357,16 @@ undefined4 tricord_4086b(void)
   while (((int)local_18 < (int)local_1c && (*local_24 != 0))) {
     pMVar4 = (Menu *)*local_24;
     local_24 = local_24 + 1;
-    awayteam_33e06((*(int *)(g_tricord_log_window + 0x1e) >> 0x10) + 4,local_20,pMVar4);
+    screen_draw_text((*(int *)(g_tricord_log_window + 0x1e) >> 0x10) + 4,local_20,pMVar4);
     local_20 = local_20 + 0x14;
     local_18 = (short *)((int)local_18 + 1);
   }
   runtime_b0b03(local_44,"%d",g_tricord_page_top + 1);
   awayteam_select_font(3);
   local_14 = ((*(int *)(g_tricord_title_win + 0x22) >> 0x10) - (*(int *)(g_tricord_title_win + 0x1e) >> 0x10)) / 2;
-  awayteam_33e06(((*(int *)(g_tricord_title_win + 0x1e) >> 0x10) + local_14) + (strlen(local_44) & 0x1fffffff) * -4,((*(int *)(g_tricord_title_win + 0x20) >> 0x10) + 3),((Menu *)local_44));
+  screen_draw_text(((*(int *)(g_tricord_title_win + 0x1e) >> 0x10) + local_14) + (strlen(local_44) & 0x1fffffff) * -4,((*(int *)(g_tricord_title_win + 0x20) >> 0x10) + 3),((Menu *)local_44));
   runtime_b0b03(local_44,"%d",g_tricord_page_prev + 1);
-  awayteam_33e06((local_14 + (*(int *)(g_tricord_btn_prev_win + 0x1e) >> 0x10)) + (strlen(local_44) & 0x1fffffff) * -4,((*(int *)(g_tricord_btn_prev_win + 0x20) >> 0x10) + 3),((Menu *)local_44));
+  screen_draw_text((local_14 + (*(int *)(g_tricord_btn_prev_win + 0x1e) >> 0x10)) + (strlen(local_44) & 0x1fffffff) * -4,((*(int *)(g_tricord_btn_prev_win + 0x20) >> 0x10) + 3),((Menu *)local_44));
   awayteam_update_span_bounds(0x32,0xa5,0x46,0xb6);
   awayteam_update_span_bounds(0x32,0x104,0x46,0x115);
   if (g_tricord_page_top == 0) {
@@ -384,9 +384,9 @@ undefined4 tricord_4086b(void)
     *(byte *)(g_tricord_button_b + 0x14) |= 4;
   }
   runtime_b0b03(local_44,"%d",g_tricord_scroll + 1);
-  awayteam_33e06(((*(int *)(g_tricord_btn_next_win + 0x1e) >> 0x10) + local_14) + (strlen(local_44) & 0x1fffffff) * -4,((*(int *)(g_tricord_btn_next_win + 0x20) >> 0x10) + 3),((Menu *)local_44));
+  screen_draw_text(((*(int *)(g_tricord_btn_next_win + 0x1e) >> 0x10) + local_14) + (strlen(local_44) & 0x1fffffff) * -4,((*(int *)(g_tricord_btn_next_win + 0x20) >> 0x10) + 3),((Menu *)local_44));
   runtime_b0b03(local_44,"%d",g_tricord_last_index + 1);
-  awayteam_33e06((local_14 + (*(int *)(g_tricord_btn_close_win + 0x1e) >> 0x10)) + (strlen(local_44) & 0x1fffffff) * -4,((*(int *)(g_tricord_btn_close_win + 0x20) >> 0x10) + 3),((Menu *)local_44));
+  screen_draw_text((local_14 + (*(int *)(g_tricord_btn_close_win + 0x1e) >> 0x10)) + (strlen(local_44) & 0x1fffffff) * -4,((*(int *)(g_tricord_btn_close_win + 0x20) >> 0x10) + 3),((Menu *)local_44));
   awayteam_update_span_bounds (*(int *)(g_tricord_btn_next_win + 0x1e) >> 0x10,*(int *)(g_tricord_btn_next_win + 0x20) >> 0x10, *(int *)(g_tricord_btn_next_win + 0x22) >> 0x10,*(int *)(g_tricord_btn_next_win + 0x24) >> 0x10);
   awayteam_update_span_bounds (*(int *)(g_tricord_btn_close_win + 0x1e) >> 0x10,*(int *)(g_tricord_btn_close_win + 0x20) >> 0x10, *(int *)(g_tricord_btn_close_win + 0x22) >> 0x10,*(int *)(g_tricord_btn_close_win + 0x24) >> 0x10);
   if (g_tricord_scroll == 0) {

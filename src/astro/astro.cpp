@@ -399,7 +399,7 @@ void draw_line(int x1,int y1,int x2,int y2,int color);  /**< DOS 0x34e62 (lowlev
 #define NOPROTO_astgrid_drawgrids_screen_points
 #define NOPROTO_astgrid_renderpoints_transformed_buffer
 /** The event a newwins window callback receives (third argument): the mouse position at +0x0c/+0x10. */
-struct WinEvent {
+struct WinEventRecord {
     long unknown_00;
     long unknown_04;
     long unknown_08;
@@ -551,7 +551,7 @@ int astro_idle_tick(void);
 int astro_tab_clicked(int window, int tab);
 undefined4 astro_43b17(undefined4 param_1,undefined4 param_2,undefined4 param_3);
 undefined4 astro_43c0e(WindowHead *window,int param_2);
-long astro_rotate_clicked(WindowHead *window,WinEvent *ev);
+long astro_rotate_clicked(WindowHead *window,WinEventRecord *ev);
 void astro_cursor_moved(void);
 int astro_cursor_next_x(void);
 int astro_cursor_prev_x(void);
@@ -561,14 +561,14 @@ int astro_cursor_next_z(void);
 int astro_cursor_prev_z(void);
 long astro_map_clicked(int window,int item,void *data);
 long astro_close_course_panel(int unused1,int unused2,int unused3);
-long astro_display_clicked(WindowHead *window,WinEvent *ev);
+long astro_display_clicked(WindowHead *window,WinEventRecord *ev);
 void astro_draw_speed(void);
 long astro_speed_up(void);
 long astro_speed_down(void);
 char astro_can_engage(void);
 bool astro_engage(signed char under_way);
 undefined4 astro_gas_supergiant_within(int param_1,undefined4 param_2,undefined4 param_3);
-long astro_open_course_panel(WindowHead *window,WinEvent *ev,long arg);
+long astro_open_course_panel(WindowHead *window,WinEventRecord *ev,long arg);
 long astro_open_display_panel(void);
 void astro_open_resources(void);
 void astro_close_resources(void);
@@ -612,7 +612,7 @@ int astro_idle_tick(void);
 int astro_tab_clicked(int window, int tab);
 undefined4 astro_43b17(undefined4 param_1,undefined4 param_2,undefined4 param_3);
 undefined4 astro_43c0e(WindowHead *window,int param_2);
-long astro_rotate_clicked(WindowHead *window,WinEvent *ev);
+long astro_rotate_clicked(WindowHead *window,WinEventRecord *ev);
 void astro_cursor_moved(void);
 int astro_cursor_next_x(void);
 int astro_cursor_prev_x(void);
@@ -629,7 +629,7 @@ long astro_close_course_panel(int unused1,int unused2,int unused3);
 void astro_sensor_entry(AstroLocation *loc,int kind,void *window);
 void astro_plot_course(signed char under_way);
 undefined4 astro_45952(undefined4 param_1,int param_2,undefined4 param_3);
-long astro_display_clicked(WindowHead *window,WinEvent *ev);
+long astro_display_clicked(WindowHead *window,WinEventRecord *ev);
 void astro_draw_speed(void);
 undefined4 astro_45f03(void);
 long astro_speed_up(void);
@@ -638,7 +638,7 @@ char astro_can_engage(void);
 bool astro_engage(signed char under_way);
 undefined4 astro_gas_supergiant_within(int param_1,undefined4 param_2,undefined4 param_3);
 undefined4 astro_46847(void);
-long astro_open_course_panel(WindowHead *window,WinEvent *ev,long arg);
+long astro_open_course_panel(WindowHead *window,WinEventRecord *ev,long arg);
 long astro_open_display_panel(void);
 void astro_create_windows(undefined4 param_1);
 void astro_open_resources(void);
@@ -987,14 +987,14 @@ int astro_idle_tick(void)
   else if (!g_globe_gen_ready) {
     fractal_spin(&g_globe_gen_params);
     fractal_render_globe((int)(&g_globe_gen_params),0);
-    awayteam_32b99(0x8c,0xb0,fractal_5affe(&g_globe_gen_params));
+    screen_draw_image(0x8c,0xb0,fractal_5affe(&g_globe_gen_params));
     awayteam_update_span_bounds(0x8c,0xb0,0x104,0x128);
   }
   if (g_astro_idle_enabled == 0) {
     g_astro_idle_enabled = 1;
     viewscr_638c7();
     object_move_in_galaxy();
-    awayteam_3bc19(1);
+    awayteam_pump(1);
     g_astro_idle_counter++;
     if (((int)g_astro_idle_counter % 0x10 == 0) || ((*(int *)((char *)&g_hail_target_id + 2)) >> 0x10 != -1)) {
       viewscr_638c7();
@@ -1054,7 +1054,7 @@ undefined4 astro_43b17(undefined4 param_1,undefined4 param_2,undefined4 param_3)
   int i;
 
   for (i = 0; i < 3; ++i) {
-    awayteam_32b99(g_screen_tabs[i]->left,g_screen_tabs[i]->top,
+    screen_draw_image(g_screen_tabs[i]->left,g_screen_tabs[i]->top,
                    g_astro_images[g_astro_screen.which_screen == i ? g_tab_on_images[i] : g_tab_off_images[i]]);
     awayteam_update_span_bounds(g_screen_tabs[i]->left,g_screen_tabs[i]->top,g_screen_tabs[i]->bottom,g_screen_tabs[i]->bottom);
   }
@@ -1084,7 +1084,7 @@ undefined4 astro_43c0e(WindowHead *window,int param_2)
     image = g_astro_images[18];
     break;
   }
-  awayteam_32b99(window->left,window->top,image);
+  screen_draw_image(window->left,window->top,image);
   awayteam_update_span_bounds(window->left,window->top,window->right,window->bottom);
   return 0xffffffff;
 }
@@ -1095,7 +1095,7 @@ undefined4 astro_43c0e(WindowHead *window,int param_2)
  *  button bar for redraw.
  *  @return -1.
  *  @note [asm] DOS 0x43cf0. */
-long astro_rotate_clicked(WindowHead *window,WinEvent *ev)
+long astro_rotate_clicked(WindowHead *window,WinEventRecord *ev)
 {
   bool fast = (long)g_astro_rotate_clock + 0x3c > (long)g_game_clock ? (bool)1 : (bool)0;
   long image;
@@ -1177,7 +1177,7 @@ long astro_rotate_clicked(WindowHead *window,WinEvent *ev)
   g_astro_screen.spin_start = g_game_clock;
   g_astro_screen.spin_azimuth = g_astro_screen.azimuth;
   g_astro_screen.spin_elevation = g_astro_screen.elevation;
-  awayteam_32b99(window->left,window->top,image);
+  screen_draw_image(window->left,window->top,image);
   awayteam_update_span_bounds(window->left,window->top,window->right,window->bottom);
   sprite_2769f();
   cpputils_delay(1);
@@ -1378,7 +1378,7 @@ undefined4 astro_443d1(void)
  *  @note [asm] DOS 0x443fd. */
 long astro_map_clicked(int window,int item,void *data)
 {
-  WinEvent *ev = (WinEvent *)data;
+  WinEventRecord *ev = (WinEventRecord *)data;
   int x;
   int y;
   int box;
@@ -1476,7 +1476,7 @@ long astro_close_course_panel(int unused1,int unused2,int unused3)
     g_astro_panel_b = 0;
   }
   g_astro_screen.which_panel = 0;
-  awayteam_32b99(0x180,0x18,*(undefined4 *)(DAT_00210668 + 0x114));
+  screen_draw_image(0x180,0x18,*(undefined4 *)(DAT_00210668 + 0x114));
   cpputils_fill_rect(0x187,0x5b,0x27d,0x168,0x80);
   awayteam_update_span_bounds(0x168,0x17,0x27d,0x168);
   astro_draw_info_panel();
@@ -1794,7 +1794,7 @@ extern char * PTR_s_fe090069_vac_00159e18;
  *  for redraw.
  *  @return -1.
  *  @note [asm] DOS 0x45a23. */
-long astro_display_clicked(WindowHead *window,WinEvent *ev)
+long astro_display_clicked(WindowHead *window,WinEventRecord *ev)
 {
   int y;
   unsigned n;
@@ -1895,7 +1895,7 @@ void astro_draw_speed(void)
   }
   cpputils_fill_rect(x,0x61,x + 0x23,0x73,0x80);
   awayteam_update_span_bounds(x,0x61,x + 0x23,0x73);
-  awayteam_33e06(x,0x61,text);
+  screen_draw_text(x,0x61,text);
   awayteam_restore_draw_state();
 }
 
@@ -2159,7 +2159,7 @@ undefined4 astro_gas_supergiant_within(int param_1,undefined4 param_2,undefined4
   }
   else {
     if ((*(undefined4 *)((char *)&DAT_00210255 + 1)) >> 0x18 == 1) {
-      awayteam_32b99(*(int *)(param_1 + 0x1e) >> 0x10,*(int *)(param_1 + 0x20) >> 0x10, *(undefined4 *)(DAT_00210668 + 0x118));
+      screen_draw_image(*(int *)(param_1 + 0x1e) >> 0x10,*(int *)(param_1 + 0x20) >> 0x10, *(undefined4 *)(DAT_00210668 + 0x118));
       awayteam_update_span_bounds (*(int *)(param_1 + 0x1e) >> 0x10,*(int *)(param_1 + 0x20) >> 0x10, *(int *)(param_1 + 0x22) >> 0x10,*(int *)(param_1 + 0x24) >> 0x10);
       sprite_2769f();
     }
@@ -2213,7 +2213,7 @@ undefined4 astro_46847(void)
  *  moving), makes the course panel current, closes the display panel, hides the engine sprite and reselects the
  *  current speed mode.
  *  @note [asm] DOS 0x4688e. */
-long astro_open_course_panel(WindowHead *window,WinEvent *ev,long arg)
+long astro_open_course_panel(WindowHead *window,WinEventRecord *ev,long arg)
 {
   NewwinsWindow *mode;
   WinHandler handler;
@@ -2221,12 +2221,12 @@ long astro_open_course_panel(WindowHead *window,WinEvent *ev,long arg)
   if (g_astro_panel_a == 0) {
     g_astro_panel_a = (long)new (ASTRO_FILE,0x9ce) NewwinsWindow(&g_main_window,0,0,1,1,0);
     mode = new (ASTRO_FILE,0x9d0) NewwinsWindow((void *)g_astro_panel_a,0x18b,0x5d,0x1dd,0x99,0);
-    handler.event = 3;
+    handler.event = WIN_PRESS;
     handler.arg = 0;
     handler.callback = (void *)astro_45952;
     newwins_add_item(mode,&handler);
     mode = new (ASTRO_FILE,0x9d3) NewwinsWindow((void *)g_astro_panel_a,0x228,0x5d,0x27d,0x99,0);
-    handler.event = 3;
+    handler.event = WIN_PRESS;
     handler.arg = 1;
     handler.callback = (void *)astro_45952;
     newwins_add_item(mode,&handler);
@@ -2236,7 +2236,7 @@ long astro_open_course_panel(WindowHead *window,WinEvent *ev,long arg)
         g_astro_screen.speed_mode == 0 ? g_astro_images[0x47] : g_astro_images[0x49],
         (void *)astro_speed_up);
     ((NewwinsButton *)g_astro_flag_ac)->flags |= 4;
-    handler.event = 8;
+    handler.event = WIN_DRAW;
     handler.arg = 0;
     handler.callback = (void *)astro_45f03;
     newwins_add_item(g_astro_flag_ac,&handler);
@@ -2284,7 +2284,7 @@ int display_delete_window(int *window); /* DOS 0x279d0 */
 #define ADD_DISPLAY_FILTER(window, index, left, top, right, bottom, line) \
   BUILD_DISPLAY_WINDOW(window, g_astro_panel_b, left, top, right, bottom, line) \
   filter = window##_window; \
-  handler.event = 3; \
+  handler.event = WIN_PRESS; \
   handler.arg = index; \
   handler.callback = (void *)astro_display_clicked; \
   newwins_add_item(filter, &handler)
@@ -2361,17 +2361,17 @@ long astro_open_display_panel(void)
   g_astro_screen.which_panel = 2;
   awayteam_save_draw_state();
   awayteam_select_font(4);
-  awayteam_32b99(0x185,0x1c,g_astro_images[0x4d]);
-  awayteam_32b99(0x185,0xa4,g_astro_images[0x4e]);
-  awayteam_33e06(0x210,0x66,PTR_s_STARS_00159d8c);
-  awayteam_33e06(0x210,0x7e,PTR_s_GRID_00159d90);
-  awayteam_33e06(0x210,0xa9,PTR_s_FEDERATION_00159d94);
-  awayteam_33e06(0x210,0xc1,PTR_s_ROMULAN_00159d98);
-  awayteam_33e06(0x210,0xd9,PTR_s_NEUTRAL_00159d9c);
-  awayteam_33e06(0x210,0xf1,PTR_s_NEBULA_00159da0);
-  awayteam_33e06(0x210,0x109,PTR_s_NONALIGNED_00159da4);
-  awayteam_33e06(0x210,0x134,PTR_s_INHABITED_00159da8);
-  awayteam_33e06(0x210,0x14c,PTR_s_STARBASES_00159dac);
+  screen_draw_image(0x185,0x1c,g_astro_images[0x4d]);
+  screen_draw_image(0x185,0xa4,g_astro_images[0x4e]);
+  screen_draw_text(0x210,0x66,PTR_s_STARS_00159d8c);
+  screen_draw_text(0x210,0x7e,PTR_s_GRID_00159d90);
+  screen_draw_text(0x210,0xa9,PTR_s_FEDERATION_00159d94);
+  screen_draw_text(0x210,0xc1,PTR_s_ROMULAN_00159d98);
+  screen_draw_text(0x210,0xd9,PTR_s_NEUTRAL_00159d9c);
+  screen_draw_text(0x210,0xf1,PTR_s_NEBULA_00159da0);
+  screen_draw_text(0x210,0x109,PTR_s_NONALIGNED_00159da4);
+  screen_draw_text(0x210,0x134,PTR_s_INHABITED_00159da8);
+  screen_draw_text(0x210,0x14c,PTR_s_STARBASES_00159dac);
   if ((*(int *)((char *)&g_astro_screen.show_features - 2) >> 16) & 2)
     cpputils_fill_rect(0x18e,0x66,0x208,0x78,0x90);
   else
@@ -2573,13 +2573,13 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
   cpputils_show_picture("astropnl.ast",3);
   awayteam_save_draw_state();
   awayteam_select_font(4);
-  awayteam_33e06(0x50,0x8c,PTR_s_ACCESSING_ASTROGATION_CHARTS_00159db0);
+  screen_draw_text(0x50,0x8c,PTR_s_ACCESSING_ASTROGATION_CHARTS_00159db0);
   awayteam_update_span_bounds(0,0,g_screen_width - 1,g_screen_height - 1);
   sprite_2769f();
   universe_load(&g_sectors);
   g_universe_text_buf = (undefined4)sprite_alloc(3000,"astcom",ASTRO_FILE,0xb3e);
   astro_open_resources();
-  awayteam_33e06(0x49,0x8c,PTR_s_UPDATING_RECORDS_PER_SENSOR_LOG_00159db8);
+  screen_draw_text(0x49,0x8c,PTR_s_UPDATING_RECORDS_PER_SENSOR_LOG_00159db8);
   awayteam_update_span_bounds(0x49,0x8c,0x157,0xa0);
   sprite_2769f();
   fractal_alloc_surface(&g_globe_gen_params);
@@ -2748,7 +2748,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
   WinHandler idle;
   AstroCoordPair unused_a;
 
-  idle.event = 10;
+  idle.event = WIN_POLL;
   idle.arg = 0;
   idle.callback = (void *)astro_idle_tick;
   newwins_add_item(window,&idle);
@@ -3110,14 +3110,14 @@ void astro_draw_info_panel(void)
   }
   if (lines) {
     if (class_name == 0)
-      awayteam_33e06(x,y,name);
+      screen_draw_text(x,y,name);
     else {
       char *title = (char *)util_alloc_zeroed_b(0x65,ASTRO_FILE,0xde8);
       strcpy(title,name);
       strcat(title," ( ");
       strcat(title,class_name);
       strcat(title," )");
-      awayteam_33e06(x,y,title);
+      screen_draw_text(x,y,title);
       util_free(title);
     }
     int ly = y + 0x24;
@@ -3127,7 +3127,7 @@ void astro_draw_info_panel(void)
         if (strcmp(*lines,"\x02") == 0)
           i = count;
         else
-          awayteam_33e06(x,ly,*lines);
+          screen_draw_text(x,ly,*lines);
       }
       lines++;
       ly += 0x12;
@@ -3376,7 +3376,7 @@ void astro_draw_planet_image(int param_1,int param_2,signed char param_3)
     g_globe_gen_ready = 0;
   }
   fractal_render_globe((int)&g_globe_gen_params,0x80);
-  awayteam_32b99(0x8c,0xb0,fractal_5affe(&g_globe_gen_params));
+  screen_draw_image(0x8c,0xb0,fractal_5affe(&g_globe_gen_params));
   awayteam_update_span_bounds(0x8c,0xb0,0x104,0x128);
   sprite_2769f();
 }
@@ -3453,13 +3453,13 @@ void astro_draw_cursor_cube(void)
     max_x = 0x16b;
   awayteam_set_text_colors(0xd3,0x80);
   text[0] = g_astro_screen.space_cell.x + '0';
-  awayteam_33e06(max_x,max_y,text);
+  screen_draw_text(max_x,max_y,text);
   awayteam_set_text_colors(0xcf,0x80);
   text[0] = g_astro_screen.space_cell.y + '0';
-  awayteam_33e06(max_x + 8,max_y,text);
+  screen_draw_text(max_x + 8,max_y,text);
   awayteam_set_text_colors(0xc7,0x80);
   text[0] = g_astro_screen.space_cell.z + '0';
-  awayteam_33e06(max_x + 0x10,max_y,text);
+  screen_draw_text(max_x + 0x10,max_y,text);
   awayteam_restore_draw_state();
 }
 
@@ -3512,29 +3512,29 @@ void astro_draw_distance_line(void)
   awayteam_set_text_colors(0x90,0x80);
   if (left) {
     int tw = awayteam_33d30(text,1000);
-    awayteam_33e06(mx - tw - 4,my,text);
+    screen_draw_text(mx - tw - 4,my,text);
   }
   else {
-    awayteam_33e06(mx + 4,my + 8,text);
+    screen_draw_text(mx + 4,my + 8,text);
   }
   awayteam_restore_draw_state();
   if (!g_ast->moving) {
-    awayteam_329bc(ship.get_x(),ship.get_y(),*(long *)(DAT_00210668 + 0x16c));
+    screen_draw_image_clipped(ship.get_x(),ship.get_y(),*(long *)(DAT_00210668 + 0x16c));
   }
   else {
     astgrid_project(g_ast->destination_space,dest);
     draw_line(ship.get_x(),ship.get_y(),dest.get_x(),dest.get_y(),0xa7);
-    awayteam_329bc(ship.get_x(),ship.get_y(),*(long *)(DAT_00210668 + 0x16c));
-    awayteam_329bc(dest.get_x(),dest.get_y(),*(long *)(DAT_00210668 + 0x170));
+    screen_draw_image_clipped(ship.get_x(),ship.get_y(),*(long *)(DAT_00210668 + 0x16c));
+    screen_draw_image_clipped(dest.get_x(),dest.get_y(),*(long *)(DAT_00210668 + 0x170));
     awayteam_save_draw_state();
     awayteam_select_font(0);
     awayteam_set_text_colors(0xa7,0x80);
     w = awayteam_33d30(g_course_name,1000);
     if (dest.get_x() + 9 + w < 0x180) {
-      awayteam_33e06(dest.get_x() + 9,dest.get_y() - 4,g_course_name);
+      screen_draw_text(dest.get_x() + 9,dest.get_y() - 4,g_course_name);
     }
     else {
-      awayteam_33e06(0x180 - w,dest.get_y() - 0xc,g_course_name);
+      screen_draw_text(0x180 - w,dest.get_y() - 0xc,g_course_name);
     }
     awayteam_restore_draw_state();
   }
@@ -3928,7 +3928,7 @@ void astro_draw_sector_view(void)
       draw_line(frame.cur->x,frame.cur->y,frame.cur->base_x,frame.cur->base_y,ASTRO_COLOR_DROP_LINE);
     }
     if (frame.cur->scale == ASTRO_SPRITE_SCALE_1X) {
-      awayteam_329bc(frame.cur->x,frame.cur->y,frame.cur->image);
+      screen_draw_image_clipped(frame.cur->x,frame.cur->y,frame.cur->image);
     }
     else {
       int bounds_code = 0x314;
@@ -3947,10 +3947,10 @@ void astro_draw_sector_view(void)
     if ((short)frame.i != -1 && (short)frame.kind != ASTRO_KIND_HIDDEN_BODY) {
       frame.selection_x = g_astro_screen.boxes[(short)frame.i].x;
       frame.selection_y = g_astro_screen.boxes[(short)frame.i].y;
-      awayteam_35106(frame.selection_y - 0x10,frame.selection_x - 0x10,frame.selection_x + 0x10,ASTRO_COLOR_SELECT_BOX);
-      awayteam_35106(frame.selection_y + 0x10,frame.selection_x - 0x10,frame.selection_x + 0x10,ASTRO_COLOR_SELECT_BOX);
-      awayteam_350ce(frame.selection_x - 0x10,frame.selection_y - 0x10,frame.selection_y + 0x10,ASTRO_COLOR_SELECT_BOX);
-      awayteam_350ce(frame.selection_x + 0x10,frame.selection_y - 0x10,frame.selection_y + 0x10,ASTRO_COLOR_SELECT_BOX);
+      screen_draw_hline(frame.selection_y - 0x10,frame.selection_x - 0x10,frame.selection_x + 0x10,ASTRO_COLOR_SELECT_BOX);
+      screen_draw_hline(frame.selection_y + 0x10,frame.selection_x - 0x10,frame.selection_x + 0x10,ASTRO_COLOR_SELECT_BOX);
+      screen_draw_vline(frame.selection_x - 0x10,frame.selection_y - 0x10,frame.selection_y + 0x10,ASTRO_COLOR_SELECT_BOX);
+      screen_draw_vline(frame.selection_x + 0x10,frame.selection_y - 0x10,frame.selection_y + 0x10,ASTRO_COLOR_SELECT_BOX);
     }
     else {
       astro_draw_sector_cursor();
@@ -4025,7 +4025,7 @@ void astro_draw_system_view(void)
   while (n == (short)0) {
     rem = star_class % 10;
     star_class /= 10;
-    awayteam_32b99(x,0x4c - g_star_pictures[star_class].height,g_astro_images[picture]);
+    screen_draw_image(x,0x4c - g_star_pictures[star_class].height,g_astro_images[picture]);
     switch ((unsigned long)(star_class * 10)) {
       case 0:
         strcpy(text,"O");
@@ -4051,7 +4051,7 @@ void astro_draw_system_view(void)
     }
     runtime_b70af(rem,text + 5,10);
     strcat(text,text + 5);
-    awayteam_33e06(x + 3,0x83,text);
+    screen_draw_text(x + 3,0x83,text);
     text[0] = '\0';
     if ((int)magnitude < 0) {
       magnitude *= -1;
@@ -4064,7 +4064,7 @@ void astro_draw_system_view(void)
     strcat(text,".");
     runtime_b70af(rem,text + 8,10);
     strcat(text,text + 8);
-    awayteam_33e06(x + 3,0x93,text);
+    screen_draw_text(x + 3,0x93,text);
     if (i == 0) {
       if ((bool)(system->flags & 2)) {
         universe_binary_star(system,&star_class,&magnitude);
@@ -4083,7 +4083,7 @@ void astro_draw_system_view(void)
   if (!(((unsigned short)(g_body_states[system->id] & 1) == (unsigned short)1) ? 1 : 0)) {
     awayteam_select_font(4);
     char *uncharted = "UNCHARTED";
-    awayteam_33e06(0x92,0x83,uncharted);
+    screen_draw_text(0x92,0x83,uncharted);
   }
   if (g_astro_screen.boxes) {
     universe_gen_planets(system,g_selected.loc.sector);
@@ -4100,32 +4100,32 @@ void astro_draw_system_view(void)
     for (i = 0; i < g_box_count; i++) {
       planet = &system->planets[box->loc.planet];
       if (box->loc.moon != -1) {
-        awayteam_329bc(box->x,box->y,g_astro_images[0x1d]);
+        screen_draw_image_clipped(box->x,box->y,g_astro_images[0x1d]);
       }
       else if (box->loc.station != -1) {
         switch (system->station_kind) {
           case 0x84:
-            awayteam_329bc(box->x,box->y,g_astro_images[0x33]);
+            screen_draw_image_clipped(box->x,box->y,g_astro_images[0x33]);
             break;
           case 0x83:
-            awayteam_329bc(box->x,box->y,g_astro_images[0x1b]);
+            screen_draw_image_clipped(box->x,box->y,g_astro_images[0x1b]);
             break;
         }
       }
       else if (box->loc.body != -1) {
-        awayteam_329bc(box->x,box->y,g_astro_images[0x1a]);
+        screen_draw_image_clipped(box->x,box->y,g_astro_images[0x1a]);
       }
       else {
         remaining--;
         cls = planet->size;
         if (remaining != (short)0) {
-          awayteam_35106(0x4c,line_x,box->x + g_planet_sizes[cls].radius,0x86);
+          screen_draw_hline(0x4c,line_x,box->x + g_planet_sizes[cls].radius,0x86);
           line_x = box->x + g_planet_sizes[cls].radius;
         }
         else {
-          awayteam_35106(0x4c,line_x,box->x,0x86);
+          screen_draw_hline(0x4c,line_x,box->x,0x86);
         }
-        awayteam_329bc(box->x,box->y,g_astro_images[cls + 0x35]);
+        screen_draw_image_clipped(box->x,box->y,g_astro_images[cls + 0x35]);
         switch (cls) {
           case 0xe:
             strcpy(text,"S");
@@ -4176,11 +4176,11 @@ void astro_draw_system_view(void)
             strcpy(text,"I");
             break;
         }
-        awayteam_33e06(box->x,0x66,text);
+        screen_draw_text(box->x,0x66,text);
         n = planet->moon_count;
         if (n) {
-          awayteam_35064(&g_astro_grid_colors);
-          awayteam_clip_rect_contains(box->x,box->y - g_planet_sizes[cls].radius,box->x - n * 3,
+          screen_set_clip(&g_astro_grid_colors);
+          screen_draw_line(box->x,box->y - g_planet_sizes[cls].radius,box->x - n * 3,
                                       0x4c - g_planet_sizes[cls].radius - n * 9,0x86);
         }
       }
@@ -4192,21 +4192,21 @@ void astro_draw_system_view(void)
       if (i != -1) {
         short kind = astro_place_kind(&g_selected.loc);
         if (!(kind == 0x83 || kind == 0x84)) {
-          awayteam_329bc(g_astro_screen.boxes[i].x,0x92,g_astro_images[0x1c]);
+          screen_draw_image_clipped(g_astro_screen.boxes[i].x,0x92,g_astro_images[0x1c]);
           cls = astro_place_size(&g_astro_screen.boxes[i].loc);
           image = astro_place_picture(&g_astro_screen.boxes[i].loc);
           astro_draw_planet_image(cls,image,1);
         }
         else {
-          awayteam_329bc(g_astro_screen.boxes[i].x,0x92,g_astro_images[0x1c]);
+          screen_draw_image_clipped(g_astro_screen.boxes[i].x,0x92,g_astro_images[0x1c]);
           g_globe_gen_ready = 1;
           g_astro_hover_a = 0xffffffff;
           g_astro_hover_b = 0xffffffff;
           if (kind == 0x83) {
-            awayteam_32b99(0x62,0x7f,g_astro_images[0x34]);
+            screen_draw_image(0x62,0x7f,g_astro_images[0x34]);
           }
           else if (kind == 0x84) {
-            awayteam_32b99(0x62,0x7f,g_astro_images[0x51]);
+            screen_draw_image(0x62,0x7f,g_astro_images[0x51]);
           }
           awayteam_update_span_bounds(0x62,0x7f,0x114,0x14c);
         }
@@ -4261,7 +4261,7 @@ void astro_draw_station_panel(void)
   p = picture;
   w = *p++;
   h = *p;
-  awayteam_32b99((short)(0xc3 - w / 2),(short)((short)0x128 - h),picture);
+  screen_draw_image((short)(0xc3 - w / 2),(short)((short)0x128 - h),picture);
   astgrid_draw_centered_text(0xc3,0x136,station->name);
   awayteam_restore_draw_state();
 }
@@ -4403,7 +4403,7 @@ void astro_draw_space_map(void)
           awayteam_3508c(box->x,box->y,box->colour);
       }
       else {
-        awayteam_329bc(box->x,box->y,*(long *)(DAT_00210668 + 0x168));
+        screen_draw_image_clipped(box->x,box->y,*(long *)(DAT_00210668 + 0x168));
         Object *obj = (Object *)object_find(box->special);
         if (obj == 0)
           sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
@@ -4412,9 +4412,9 @@ void astro_draw_space_map(void)
         awayteam_set_text_colors(0x8e,0x80);
         int w = awayteam_33d30(obj->name,1000);
         if (box->x + 9 + w < 0x180)
-          awayteam_33e06(box->x + 9,box->y - 4,obj->name);
+          screen_draw_text(box->x + 9,box->y - 4,obj->name);
         else
-          awayteam_33e06(0x180 - w,box->y - 0xc,obj->name);
+          screen_draw_text(0x180 - w,box->y - 0xc,obj->name);
         awayteam_restore_draw_state();
       }
       box++;
@@ -4449,23 +4449,23 @@ void astro_4d80b(void)
   strcpy(local_fc,astro_sector_name((int)(short)g_static_astromap_pos_a));
   runtime_b0b03(local_fc,"%s %d-%d-%d",astro_sector_name((int)(short)g_static_astromap_pos_a),g_astro_coord_a,g_astro_coord_b,g_astro_coord_c);
   fvfaudio_167ea((Menu *)local_fc);
-  awayteam_33e06(0x65,1,(Menu *)local_fc);
+  screen_draw_text(0x65,1,(Menu *)local_fc);
   awayteam_select_font(2);
   if (((short)g_static_astromap_pos_a != -1) && ((*(undefined1 *)((char *)&DAT_00210255 + 3)) != 2)) {
     astro_location_name(&g_selected.loc,(char *)local_fc);
     cpputils_fill_rect(10,0x1e,0x183,0x27,0x80);
     awayteam_update_span_bounds(10,0x1e,0x183,0x27);
-    awayteam_33e06((strlen(local_fc) >> 1) * -4 + 199,0x1e,((Menu *)local_fc));
+    screen_draw_text((strlen(local_fc) >> 1) * -4 + 199,0x1e,((Menu *)local_fc));
   }
   awayteam_select_font(4);
   cpputils_fill_rect(0x29,0x158,0x43,0x16b,0x80);
   awayteam_update_span_bounds(0x29,0x158,0x43,0x16b);
   runtime_b0b03(local_fc,"@E: %03d",(int)(short)(g_astro_energy >> 0x10));
-  awayteam_33e06(0x10,0x158,(Menu *)local_fc);
+  screen_draw_text(0x10,0x158,(Menu *)local_fc);
   cpputils_fill_rect(0x165,0x158,0x17f,0x16b,0x80);
   awayteam_update_span_bounds(0x165,0x158,0x17f,0x16b);
   runtime_b0b03(local_fc,"@A: %03d",(int)(short)g_astro_energy);
-  awayteam_33e06(0x145,0x158,(Menu *)local_fc);
+  screen_draw_text(0x145,0x158,(Menu *)local_fc);
   awayteam_restore_draw_state();
   if ((*(undefined1 *)((char *)&DAT_00210255 + 3)) == 0) {
     astro_draw_space_map();
@@ -4664,19 +4664,19 @@ void astro_draw_cursor_cell(void)
   awayteam_select_font(2);
   if (g_astro_screen.which_screen == ASTRO_VIEW_SPACE) {
     runtime_b0b03(text,"%02d",g_astro_screen.space_cell.x);
-    awayteam_33e06(0xc5,0x1a1,(Menu *)text);
+    screen_draw_text(0xc5,0x1a1,(Menu *)text);
     runtime_b0b03(text,"%02d",g_astro_screen.space_cell.y);
-    awayteam_33e06(0xe5,0x1a1,(Menu *)text);
+    screen_draw_text(0xe5,0x1a1,(Menu *)text);
     runtime_b0b03(text,"%02d",g_astro_screen.space_cell.z);
-    awayteam_33e06(0x105,0x1a1,(Menu *)text);
+    screen_draw_text(0x105,0x1a1,(Menu *)text);
   }
   else {
     runtime_b0b03(text,"%02d",g_astro_screen.sector_cell.x);
-    awayteam_33e06(0xc5,0x1a1,(Menu *)text);
+    screen_draw_text(0xc5,0x1a1,(Menu *)text);
     runtime_b0b03(text,"%02d",g_astro_screen.sector_cell.y);
-    awayteam_33e06(0xe5,0x1a1,(Menu *)text);
+    screen_draw_text(0xe5,0x1a1,(Menu *)text);
     runtime_b0b03(text,"%02d",g_astro_screen.sector_cell.z);
-    awayteam_33e06(0x105,0x1a1,(Menu *)text);
+    screen_draw_text(0x105,0x1a1,(Menu *)text);
   }
   awayteam_restore_draw_state();
 }
@@ -4699,11 +4699,11 @@ void astro_draw_ship_cell(void)
     y = g_ast->current_space.y / 0x14;
     z = g_ast->current_space.z / 0x14;
     runtime_b0b03(text,"%02d",x);
-    awayteam_33e06(0x13e,0x1a1,(Menu *)text);
+    screen_draw_text(0x13e,0x1a1,(Menu *)text);
     runtime_b0b03(text,"%02d",y);
-    awayteam_33e06(0x15e,0x1a1,(Menu *)text);
+    screen_draw_text(0x15e,0x1a1,(Menu *)text);
     runtime_b0b03(text,"%02d",z);
-    awayteam_33e06(0x17e,0x1a1,(Menu *)text);
+    screen_draw_text(0x17e,0x1a1,(Menu *)text);
   }
   else {
     long x;
@@ -4713,11 +4713,11 @@ void astro_draw_ship_cell(void)
     y = g_ast->current_space.y % 0x14;
     z = g_ast->current_space.z % 0x14;
     runtime_b0b03(text,"%02d",x);
-    awayteam_33e06(0x13e,0x1a1,(Menu *)text);
+    screen_draw_text(0x13e,0x1a1,(Menu *)text);
     runtime_b0b03(text,"%02d",y);
-    awayteam_33e06(0x15e,0x1a1,(Menu *)text);
+    screen_draw_text(0x15e,0x1a1,(Menu *)text);
     runtime_b0b03(text,"%02d",z);
-    awayteam_33e06(0x17e,0x1a1,(Menu *)text);
+    screen_draw_text(0x17e,0x1a1,(Menu *)text);
   }
   awayteam_restore_draw_state();
   awayteam_update_span_bounds(0x13b,0x19d,0x194,0x1b3);

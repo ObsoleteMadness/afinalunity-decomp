@@ -453,13 +453,13 @@ Menu *astromap_build_system_images(AstroSystem *system)
   else {
     state.archive_release_result = 0;
   }
-  awayteam_32b99(0, 0, state.image->bitmap);
+  screen_draw_image(0, 0, state.image->bitmap);
   awayteam_update_span_bounds(0, 0, 0x78, 0x78);
   sprite_2769f();
   state.palette = (Menu *)resmgr_2160c((undefined4)"STANDARD.PAL", (SCRIPT *)fvfaudio_16894());
   astromap_remap_image(state.image->bitmap, (signed char *)state.palette, 0x80, 0x80);
   resmgr_free(state.palette);
-  awayteam_32b99(0, 0, state.image->bitmap);
+  screen_draw_image(0, 0, state.image->bitmap);
   awayteam_update_span_bounds(0, 0, 0x78, 0x78);
   sprite_2769f();
   state.images = (Menu *)lists_push_front(state.images, state.image);
@@ -520,7 +520,7 @@ Menu *astromap_build_system_images(AstroSystem *system)
     fractal_generate_planet((int)&g_globe_gen_params, 1);
     fractal_render_globe((int)&g_globe_gen_params, 0xd);
     memcpy(state.image->bitmap, (void *)fractal_5affe(&g_globe_gen_params), 0x3844);
-    awayteam_32b99(0, 0, state.image->bitmap);
+    screen_draw_image(0, 0, state.image->bitmap);
     awayteam_update_span_bounds(0, 0, 0x78, 0x78);
     sprite_2769f();
     state.images = (Menu *)lists_push_front(state.images, state.image);
@@ -580,7 +580,7 @@ Menu *astromap_build_system_images(AstroSystem *system)
       fractal_generate_planet((int)&g_globe_gen_params, 1);
       fractal_render_globe((int)&g_globe_gen_params, 0xd);
       memcpy(state.image->bitmap, (void *)fractal_5affe(&g_globe_gen_params), 0x3844);
-      awayteam_32b99(0, 0, state.image->bitmap);
+      screen_draw_image(0, 0, state.image->bitmap);
       awayteam_update_span_bounds(0, 0, 0x78, 0x78);
       sprite_2769f();
       state.images = (Menu *)lists_push_front(state.images, state.image);

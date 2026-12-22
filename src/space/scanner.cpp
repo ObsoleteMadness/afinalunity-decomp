@@ -188,9 +188,9 @@ void scanner_chodak_warship(int param_1)
       }
       if ((-1 < (int)local_24) && ((int)local_24 <= 5)) {
         runtime_b0b03(local_f4,"%s",(char *)(local_24 * 0x9c + local_3c));  /* the unit name [asm] 0x9216d */
-        awayteam_33e04(0xea,0x1a6,(Menu *)local_f4);
+        screen_draw_text_alias(0xea,0x1a6,(Menu *)local_f4);
         runtime_b0b03(local_f4,"Pwr: %3.2f MW", (double)*(int *)(local_24 * 0x9c + local_3c + 0x30) / (*(double *)&g_scanner_power_divisor));
-        awayteam_33e04(0x140,0x1a6,(Menu *)local_f4);
+        screen_draw_text_alias(0x140,0x1a6,(Menu *)local_f4);
         awayteam_update_span_bounds(0x102,0x1a6,0x17c,0x1ae);
       }
       local_f8 = (uint)((*(unsigned *)(*(int *)&g_Combat_211380->field_0xc + 0x2b) & 1) != 0);
@@ -203,15 +203,15 @@ void scanner_chodak_warship(int param_1)
       local_fc = local_100;
       runtime_b0b03(local_f4,"%d",(int)(local_fc * 27.0f));  /* range in km [asm] 0x92276 */
       scanner_92f63(local_30 + 100,(Menu *)local_f4,0xa9);
-      awayteam_33e04(0x1bd,0x153,(Menu *)"Km");
+      screen_draw_text_alias(0x1bd,0x153,(Menu *)"Km");
       scanner_bearing_to_ship(local_38,local_34,local_108,local_104);
       local_fc = runtime_b7f00(*(int *)(local_34 + 0x150));
       runtime_b0b03(local_f4,"%3d",(int)local_fc);  /* [asm] 0x92327 */
       scanner_92f63(local_30 + 0x78,(Menu *)local_f4,0xa9);
-      awayteam_33e04(0x1a5,0x18b,(Menu *)"MK");
+      screen_draw_text_alias(0x1a5,0x18b,(Menu *)"MK");
       local_fc = runtime_b7f00(*(int *)(local_34 + 0x154));
       runtime_b0b03(local_f4,"%3d",(int)local_fc);  /* [asm] 0x9239d */
-      awayteam_33e04(0x1b8,0x18b,(Menu *)local_f4);
+      screen_draw_text_alias(0x1b8,0x18b,(Menu *)local_f4);
       local_114 = *(float *)(local_38 + 0x138) - *(float *)(local_34 + 0x138);
       local_110 = *(float *)(local_38 + 0x13c) - *(float *)(local_34 + 0x13c);
       local_10c = *(float *)(local_38 + 0x140) - *(float *)(local_34 + 0x140);
@@ -223,10 +223,10 @@ void scanner_chodak_warship(int param_1)
       runtime_b0b03(local_f4,"%1.2f",(double)(local_118 / (float)(*(double *)&g_scanner_unit_divisor)));
       scanner_92f63(local_30 + 0x8c,(Menu *)local_f4,0xa9);
       runtime_b0b03(local_f4,"%.2f",(double)(*(float *)(local_34 + 0x194) / (float)(*(double *)&g_scanner_unit_divisor)));
-      awayteam_33e04(0x1a0,0x1c3,(Menu *)&g_scanner_label_a);
-      awayteam_33e04(0x1af,0x1c3,(Menu *)&g_scanner_label_b);
-      awayteam_33e04(0x1b8,0x1c3,(Menu *)local_f4);
-      awayteam_33e04(0x1cb,0x1c3,(Menu *)&g_scanner_label_c);
+      screen_draw_text_alias(0x1a0,0x1c3,(Menu *)&g_scanner_label_a);
+      screen_draw_text_alias(0x1af,0x1c3,(Menu *)&g_scanner_label_b);
+      screen_draw_text_alias(0x1b8,0x1c3,(Menu *)local_f4);
+      screen_draw_text_alias(0x1cb,0x1c3,(Menu *)&g_scanner_label_c);
       scanner_92cc3(*(undefined4 *)(local_34 + 0x1c));
     }
     awayteam_restore_draw_state();
@@ -317,17 +317,17 @@ void scanner_dorsal_fore(void)
     if (local_1c[0x324] != 0) {
       *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x1fc) = 1;
     }
-    awayteam_314cc(*(undefined4 *)(g_space_env_ptr + 0x94));
-    awayteam_314cc(*(int *)(g_space_env_ptr + 0x94) + 0x40);
-    awayteam_314cc(*(int *)(g_space_env_ptr + 0x94) + 0x80);
-    awayteam_314cc(*(int *)(g_space_env_ptr + 0x94) + 0xc0);
-    awayteam_314cc(*(int *)(g_space_env_ptr + 0x94) + 0x100);
-    awayteam_314cc(*(int *)(g_space_env_ptr + 0x94) + 0x140);
-    awayteam_314cc(*(int *)(g_space_env_ptr + 0x94) + 0x180);
-    awayteam_314cc(*(int *)(g_space_env_ptr + 0x94) + 0x1c0);
-    awayteam_315c7(*(undefined4 *)(*(int *)(g_space_init_mode * 0x10 + g_space_env_ptr + 0x18) + 0x560));
-    awayteam_315c7(*(undefined4 *)(*(int *)(g_space_init_mode * 0x10 + g_space_env_ptr + 0x18) + 0x5b4));
-    awayteam_315c7(*(undefined4 * )(*(int * )((g_space_env_ptr + 0x18) + g_space_init_mode * 0x10) + 0x608));
+    awayteam_draw_animated_image(*(undefined4 *)(g_space_env_ptr + 0x94));
+    awayteam_draw_animated_image(*(int *)(g_space_env_ptr + 0x94) + 0x40);
+    awayteam_draw_animated_image(*(int *)(g_space_env_ptr + 0x94) + 0x80);
+    awayteam_draw_animated_image(*(int *)(g_space_env_ptr + 0x94) + 0xc0);
+    awayteam_draw_animated_image(*(int *)(g_space_env_ptr + 0x94) + 0x100);
+    awayteam_draw_animated_image(*(int *)(g_space_env_ptr + 0x94) + 0x140);
+    awayteam_draw_animated_image(*(int *)(g_space_env_ptr + 0x94) + 0x180);
+    awayteam_draw_animated_image(*(int *)(g_space_env_ptr + 0x94) + 0x1c0);
+    panel_button_draw(*(undefined4 *)(*(int *)(g_space_init_mode * 0x10 + g_space_env_ptr + 0x18) + 0x560));
+    panel_button_draw(*(undefined4 *)(*(int *)(g_space_init_mode * 0x10 + g_space_env_ptr + 0x18) + 0x5b4));
+    panel_button_draw(*(undefined4 * )(*(int * )((g_space_env_ptr + 0x18) + g_space_init_mode * 0x10) + 0x608));
   }
   if (local_20 != 0) {
     local_18 = &g_scanner_row_table;
@@ -340,13 +340,13 @@ void scanner_dorsal_fore(void)
       local_1c = *(undefined4 **)(g_player_ship + 0x20);
       runtime_b0b03(local_58,"%4.2f", (double)(int)local_1c[*(int *)(&g_scanner_grid_cells + (int)local_14 * 4) * 0x27 + 0xc] / (*(double *)&g_scanner_dorsal_divisor));
       scanner_92f63(local_18 + 0x14,(Menu *)local_58,0xa9);
-      awayteam_33e04(0x23e,0x140,(Menu *)"MW");
+      screen_draw_text_alias(0x23e,0x140,(Menu *)"MW");
     }
     scanner_92ec0(local_18 + 0x28,(int)ROUND((int)(runtime_b7f00(*(int *)(local_20 + 0x154)))),0xa9);
     scanner_92ec0(local_18 + 0x3c,(int)ROUND((int)(runtime_b7f00(*(int *)(local_20 + 0x150)))),0xa9);
     runtime_b0b03(local_58,"%.2f",(double)(*(float *)(local_20 + 0x194) / (float)(*(double *)&g_scanner_dorsal_unit_divisor)));
     scanner_92f63(local_18 + 0x50,(Menu *)local_58,0xa9);
-    awayteam_33e04(0x233,0x161,(Menu *)&g_scanner_dorsal_label);
+    screen_draw_text_alias(0x233,0x161,(Menu *)&g_scanner_dorsal_label);
     awayteam_restore_draw_state();
   }
   return;
@@ -430,13 +430,13 @@ void scanner_92cc3(int param_1)
     awayteam_update_span_bounds(0x82,0x1b8,0x17f,0x1da);
     cpputils_fill_rect(0x82,0x1b8,0x17f,0x1da,0);
     if (*(signed char *)(*(int *)(local_1c + 0x308) * 0x33 + local_1c) != (signed char)'\0') {
-      awayteam_33e04(0x82,0x1d0,(Menu *)(*(int *)(local_1c + 0x308) * 0x33 + local_1c));
+      screen_draw_text_alias(0x82,0x1d0,(Menu *)(*(int *)(local_1c + 0x308) * 0x33 + local_1c));
     }
     if (*(signed char *)(local_18 * 0x33 + local_1c) != (signed char)'\0') {
-      awayteam_33e04(0x82,0x1c4,(Menu *)(local_18 * 0x33 + local_1c));
+      screen_draw_text_alias(0x82,0x1c4,(Menu *)(local_18 * 0x33 + local_1c));
     }
     if (*(signed char *)(local_14 * 0x33 + local_1c) != (signed char)'\0') {
-      awayteam_33e04(0x82,0x1b8,(Menu *)(local_14 * 0x33 + local_1c));
+      screen_draw_text_alias(0x82,0x1b8,(Menu *)(local_14 * 0x33 + local_1c));
     }
     if (*(int *)(local_1c + 0x300) - g_game_clock <= 0) {
       local_20 = -(*(int *)(local_1c + 0x300) - g_game_clock);
@@ -472,7 +472,7 @@ void scanner_92ec0(int *param_1,undefined4 param_2,undefined4 param_3)
   runtime_b0b03(param_1[4],"%d",param_2);
   cpputils_fill_rect(*param_1 + 1,param_1[1] + 1,param_1[2],param_1[3],param_3);
   if (param_1[4] != 0) {
-    awayteam_33e04(*param_1 + 1,param_1[1] + 2,(Menu *)param_1[4]);
+    screen_draw_text_alias(*param_1 + 1,param_1[1] + 2,(Menu *)param_1[4]);
   }
   awayteam_update_span_bounds(*param_1 + 1,param_1[1] + 2,param_1[2] + 1,param_1[3] + 2);
   return;
@@ -481,14 +481,14 @@ void scanner_92ec0(int *param_1,undefined4 param_2,undefined4 param_3)
 /** @brief (not yet identified)
  *  @note Mac TrekGame.ppc: 0x14de9c.
  *  @note DOS VA 0x92f63, 134 bytes.
- *  @note Merged from the DOS and Mac builds (control flow 94% identical). Mac call -> DOS call: compat_mac_19a068 -> awayteam_update_span_bounds, inflate_1874fc -> awayteam_33e04.
+ *  @note Merged from the DOS and Mac builds (control flow 94% identical). Mac call -> DOS call: compat_mac_19a068 -> awayteam_update_span_bounds, inflate_1874fc -> screen_draw_text_alias.
  */
 void scanner_92f63(int *param_1,Menu *param_2,undefined4 param_3)
 
 {
   cpputils_fill_rect(*param_1 + 1,param_1[1] + 1,param_1[2],param_1[3],param_3);
   if (param_2 != (Menu *)0x0) {
-    awayteam_33e04(*param_1 + 1,param_1[1] + 2,param_2);
+    screen_draw_text_alias(*param_1 + 1,param_1[1] + 2,param_2);
   }
   awayteam_update_span_bounds(*param_1 + 1,param_1[1] + 2,param_1[2] + 1,param_1[3] + 2);
   return;

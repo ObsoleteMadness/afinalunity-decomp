@@ -215,8 +215,8 @@ extern void *g_zbuf_cur;                /**< DOS 0x236f0c: the buffer the filler
 extern int g_lib3d_2369b8;              /**< DOS 0x2369b8: cleared each frame */
 extern char g_line_flags[];             /**< DOS 0x236a14: one byte a render-buffer row, cleared each frame */
 extern int g_rb_height;                 /**< DOS 0x211ee8: render-buffer rows (trek/3d/camera.c) */
-extern int g_screen_width;              /**< DOS 0x2114c4 (trek/3d/camera.c) */
-extern int g_screen_height;             /**< DOS 0x2114c8 */
+extern int g_canvas_width;              /**< DOS 0x2114c4 (trek/3d/camera.c) */
+extern int g_canvas_height;             /**< DOS 0x2114c8 */
 extern int g_poly_kind;                 /**< DOS 0x2369f0: shading kind of a polygon drawn by poly_flush */
 extern int g_poly_colour;               /**< DOS 0x2369e4: its colour (lit in place by poly_flush) */
 extern int g_poly_fill;                 /**< DOS 0x2369d0: the filler's colour argument for it */

@@ -1,5 +1,19 @@
 # Where trek/ does not yet match STTNG.OVL, and why
 
+## The away screen, 2026-12-22: 1571 of 1832 exact (62.7% of the bytes, weighted similarity 97.4%)
+`objects/awayteam.cpp` went from 38 to 80 of 84 exact, rewritten with real structs (`include/away.h`), names and comments.
+- **Small enums are one byte.** Watcom 10.0a stores an enum of small values in a byte: `cmp byte ptr [g],N` for compares and a `switch` with
+  unsigned byte compares, but `mov eax,[g-3]; sar eax,24` when passed as an int. `AwayVerb` and `WinEventType` (`WinHandler::event`) are such enums.
+- `i++` on an int as a loop step loads the old value first; `++i` is a bare `inc`. The original uses both.
+- `if (a) if (b) {..}` and `if (a && b) {..}` compile differently, and so does a loop bound written as `sizeof(a) / sizeof(a[0])` (unsigned).
+- **Crash fixed:** loading any away screen wiped the data segment. lib3d's canvas size (0x2114c4/c8) and the display size (0x105340/44) were both
+  called `g_screen_width/_height`, so `load_screen` read 0. The 3D pair is now `g_canvas_*`; `tools/src/check_globals.py` (run by
+  `build_trek_dos.py`) refuses a name with two addresses.
+- Left: `dbgmenu_combat_toggle_debug` .90 and `away_mission_loop` .98 (order of temporaries), `awayteam_load_room_ambience` .99, and
+  `awayteam_inventory_add`, whose code is equal but four bytes shorter.
+- Tested in DOSBox: boot, bridge, admin menu, LOAD, away screen of world 4 screen 1, verb button, cursors. Not tested: anything that needs a crew
+  or an inventory (the generated saves have neither; see `todo.md`).
+
 ## Movie player and sound mixer, 2026-12-22: 1529 of 1832 exact (59.3% of the bytes, weighted similarity 96.9%)
 
 `platform/dos/fvfaudio_opt.cpp` and `lib/sounds_opt.cpp` were rewritten from the asm with HMI's own headers (`include/hmi`). Nothing of

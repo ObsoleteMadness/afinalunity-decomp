@@ -211,7 +211,7 @@ undefined4 spcutil_827c4(void)
     if (g_space_init_mode == 1) {
       runtime_b0b03(*(undefined4 *)(*(int *)(*(int *)(g_space_env_ptr + 0x28) + 0x9f8) + 0x10),"%-2d", g_space_saved_block / 0x2e);
     }
-    awayteam_undefined_type_item(local_1c);
+    panel_draw(local_1c);
     local_14 = '\0';
     g_flight_flag_c = '\0';
     g_space_last_tick = g_game_clock;
@@ -1018,7 +1018,7 @@ void spcutil_84ec5(void)
   local_1c = 0;
   local_18 = 0x27f;
   local_14 = 0x1df;
-  awayteam_35064(&local_20);
+  screen_set_clip(&local_20);
   dbgmenu_tools_memory_sanity_check();
   cpputils_show_picture("spc00a.pic",1);
   *(undefined1 *)(g_space_env_ptr + 0x74) = 1;

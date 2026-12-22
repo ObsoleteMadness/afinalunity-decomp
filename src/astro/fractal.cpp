@@ -49,9 +49,9 @@ void fractal_plasma(int planet)
   g_fractal_map[*(short *)(planet + 0xa) - 1] = *g_fractal_map;
   g_fractal_map[(*(short *)(planet + 0xa) << 8) + *(short *)(planet + 0xa) - 0x101] =
       g_fractal_map[(*(short *)(planet + 0xa) << 8) - 0x100];
-  awayteam_3bc19(1);
+  awayteam_pump(1);
   encountr_fractal_subdivide(0, 0, *(short *)(planet + 0xa) - 1, *(short *)(planet + 0xa) - 1);
-  awayteam_3bc19(1);
+  awayteam_pump(1);
 }
 
 
@@ -137,7 +137,7 @@ void fractal_generate_planet(int planet, char show)
   default:
     break;
   }
-  awayteam_3bc19(1);
+  awayteam_pump(1);
   if (*(int *)(planet + 0x308) != 0) {
     sprite_free(*(void **)(planet + 0x308), "..\\astro\\fractal.cpp", 0x48f);
     *(int *)(planet + 0x308) = 0;
@@ -389,7 +389,7 @@ void fractal_halve_heights(int planet)
       (*p)++;
     p++;
   }
-  awayteam_3bc19(1);
+  awayteam_pump(1);
 }
 
 /** Dig a crater: every height-map pixel within the radius of (x, y) is lowered by 0x10, wrapping at the map edges.
@@ -499,7 +499,7 @@ void fractal_draw_craters(int planet)
 
   g_fractal_map = *(char **)(planet + 0x304);
   memset(g_fractal_map, 0xf0, *(short *)(planet + 0xc) * *(short *)(planet + 0xa));
-  awayteam_3bc19(1);
+  awayteam_pump(1);
   count = rand() % 0x3c;
   for (i = 0; i < count; i++) {
     x = rand() & 0x7fff;
@@ -510,7 +510,7 @@ void fractal_draw_craters(int planet)
     y = (short)y % *(short *)(planet + 0xc);
     fractal_crater(planet, (short)x, (short)y, (short)radius, (short)depth);
   }
-  awayteam_3bc19(1);
+  awayteam_pump(1);
   count = rand() % 0x64;
   for (i = 0; i < 0x50; i++) {
     x = rand() & 0x7fff;
@@ -531,7 +531,7 @@ void fractal_draw_craters(int planet)
     y = (short)y % *(short *)(planet + 0xc);
     fractal_crater(planet, (short)x, (short)y, (short)radius, (short)depth);
   }
-  awayteam_3bc19(1);
+  awayteam_pump(1);
   dst = *(unsigned char **)(planet + 0x308);
   src = (unsigned char *)g_fractal_map;
   for (y = 0; (short)y < *(short *)(planet + 0xc); y++) {

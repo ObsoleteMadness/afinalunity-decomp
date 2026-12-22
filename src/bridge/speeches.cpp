@@ -10,7 +10,7 @@
 #include <string.h>
 #include "classes.h"
 #include "globals.h"
-#define NOPROTO_awayteam_3cc3c
+#define NOPROTO_awayteam_sprite_has_path
 #define NOPROTO_sensor_add_entry
 #define NOPROTO_speeches_enterprise_picked_up
 #define NOPROTO_speeches_talk_string_wrapper
@@ -29,7 +29,7 @@
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] Was Ghidra DAT_0018aa44 (DOS 0x18aa44). */
 #define g_main_window (DAT_0018aa44)
 
-int awayteam_3cc3c(void *obj);
+int awayteam_sprite_has_path(void *obj);
 int sensor_add_entry(char *title, char *body, int a, int b, int c, short d);
 
 struct HailInfo {
@@ -235,7 +235,7 @@ int speeches_66098(void)
   for (slot = 0; slot < 4; ++slot) {
     if (g_away_team_slots[slot].state == -1) {
       if (g_away_team_slots[slot].obj != 0) {
-        if (awayteam_3cc3c(g_away_team_slots[slot].obj) &&
+        if (awayteam_sprite_has_path(g_away_team_slots[slot].obj) &&
             phasanim_42ec0(g_away_team_slots[slot].obj) < 0xc6) {
           mode = 1;
         }

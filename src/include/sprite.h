@@ -22,7 +22,11 @@ public:
     ~Sprite();                                          /**< DOS 0x240f2 sprite_destroy */
     void *operator new(size_t size, const char *file, int line) { return util_alloc_zeroed(size, file, line); }
     void operator delete(void *p) { util_free(p); }
-    byte data[0xb8];
+    byte unknown_00[0x14];
+    unsigned long flags;                                 /**< +0x14 0x200: hidden from picking [inf] 0x37607 */
+    byte unknown_18[8];
+    short left, top, right, bottom;                      /**< +0x20 screen rectangle of the current frame */
+    byte unknown_28[0x90];
 };
 
 #endif

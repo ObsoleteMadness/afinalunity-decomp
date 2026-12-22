@@ -188,8 +188,13 @@ def main():
     ap.add_argument("args", nargs="*", help="arguments passed to the game")
     a = ap.parse_args()
 
-    if not a.run_only and not build(not a.no_image):
-        return 1
+    if not a.run_only:
+        sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "src"))
+        import check_globals
+        if check_globals.main():
+            sys.exit("two original variables share a name (above): they would share storage, rename one")
+        if not build(not a.no_image):
+            return 1
     if not (OUT / "trek.exe").is_file() and a.exe.upper() == "TREK.EXE":
         sys.exit("no build/dos_link/trek.exe: run without --run-only first")
     stage()

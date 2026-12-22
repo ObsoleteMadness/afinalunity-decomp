@@ -194,7 +194,7 @@ int * sprite_23ce6(int *param_1,int param_2,undefined4 param_3)
   param_1[0x24] = 0;
   *(undefined2 *)(param_1 + 0x15) = 0;
   *(undefined2 *)((char *)param_1 + 0x56) = 0;
-  paint_handler.event = 8;
+  paint_handler.event = WIN_DRAW;
   paint_handler.arg = (long)param_1;
   paint_handler.callback = (void *)sprite_26358;
   newwins_add_item(param_1, &paint_handler);
@@ -532,7 +532,7 @@ void sprite_24809(int param_1,undefined2 *param_2,undefined4 *param_3)
     }
     awayteam_330b6(*(int *)(*(int *)(param_1 + 0x34) + 2) >> 0x10, *(int *)(*(int *)(param_1 + 0x34) + 4) >> 0x10,*(int *)(param_1 + 0x52) >> 0x10, *(int *)(param_1 + 0x54) >> 0x10,local_1c + 2,0);
   }
-  awayteam_32b99(*(int *)(*(int *)(param_1 + 0x34) + 2) >> 0x10, *(int *)(*(int *)(param_1 + 0x34) + 4) >> 0x10,*(int *)(param_1 + 0x34) + 8);
+  screen_draw_image(*(int *)(*(int *)(param_1 + 0x34) + 2) >> 0x10, *(int *)(*(int *)(param_1 + 0x34) + 4) >> 0x10,*(int *)(param_1 + 0x34) + 8);
   *(byte *)(param_1 + 0x14) |= 0xc;
   return;
 }
@@ -1453,7 +1453,7 @@ undefined4 sprite_26358(undefined4 param_1,int param_2)
   local_18 = local_18 >> 0x10;
   if ((((local_18 != 0) && (local_14 != 0)) && ((*(unsigned *)(local_28 + 0x38) & 1) != 0)) && (*(int *)(local_28 + 0x58) != 0)) {
     if ((*(unsigned *)(local_28 + 0x38) & 8) != 0) {
-      awayteam_329bc(local_18 / 2 + local_20,local_14 / 2 + local_1c,*(undefined4 *)(local_28 + 0x58));
+      screen_draw_image_clipped(local_18 / 2 + local_20,local_14 / 2 + local_1c,*(undefined4 *)(local_28 + 0x58));
     }
     else {
       if (((*(unsigned *)(local_28 + 0x38) & 0x10) == 0) || ((*(unsigned *)(local_28 + 0x38) & 0x80) == 0)) {
@@ -1479,7 +1479,7 @@ undefined4 sprite_26358(undefined4 param_1,int param_2)
           }
           sprite_261bc(local_28,local_34,0);
           if (*(int *)(local_28 + 0x5c) != 0) {
-            awayteam_36113(local_20,local_1c,*(int *)(local_28 + 0x5c) + 8);
+            screen_draw_transparent(local_20,local_1c,*(int *)(local_28 + 0x5c) + 8);
           }
           else {
             if ((*(unsigned *)(local_28 + 0x38) & 0x10) != 0) {

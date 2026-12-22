@@ -470,7 +470,7 @@ undefined1 anim_78ab5(int *anim, int x, int y)
   if (*(byte *)(anim + 0x21)) {
     awayteam_337df(x, y, anim[5], anim[6], anim[anim[4] + 7]);
   } else {
-    awayteam_32b99(x, y, anim[anim[4] + 7]);
+    screen_draw_image(x, y, anim[anim[4] + 7]);
   }
   awayteam_update_span_bounds(x, y, x + anim[5], y + anim[6]);
   if (anim[2] + anim[1] < (int)g_util_clip_limit) {
@@ -669,7 +669,7 @@ void anim_79303(char raise)
   if (raise != '\0') {
     *(undefined1 *)(widget_or_sec + 1) = 1;
     if (g_space_init_mode == 3 && g_ui_mode == 7) {
-      awayteam_315c7(widget_or_sec);
+      panel_button_draw(widget_or_sec);
     }
     scanner_92bc8(2, "Shields raised to 100%");
     first_raise = 0;
@@ -699,7 +699,7 @@ void anim_79303(char raise)
   } else {
     *(undefined1 *)(widget_or_sec + 1) = 0;
     if (g_space_init_mode == 3 && g_ui_mode == 7) {
-      awayteam_315c7(widget_or_sec);
+      panel_button_draw(widget_or_sec);
     }
     sound_cue_play(0x61, 0);
   }
@@ -730,7 +730,7 @@ void anim_794f3(char arm)
   if (arm != '\0') {
     *(undefined1 *)(widget + 1) = 1;
     if (g_space_init_mode == 3 && g_ui_mode == 7) {
-      awayteam_315c7(widget);
+      panel_button_draw(widget);
     }
     ship_eng = *(int *)(*(int *)&g_Combat_211380->field_0xc + 0x564);
     flags = *(uint *)(*(int *)&g_Combat_211380->field_0xc + 0x28);
@@ -741,7 +741,7 @@ void anim_794f3(char arm)
       g_space_anim_a = 0;
       *(undefined1 *)(widget + 1) = 0;
       if (g_space_init_mode == 3 && g_ui_mode == 7) {
-        awayteam_315c7(widget);
+        panel_button_draw(widget);
       }
     } else {
       for (local_28 = 0; local_28 < *(int *)(ship_eng + 0x24); local_28++) {
@@ -764,7 +764,7 @@ void anim_794f3(char arm)
   } else {
     *(undefined1 *)(widget + 1) = 0;
     if (g_space_init_mode == 3 && g_ui_mode == 7) {
-      awayteam_315c7(widget);
+      panel_button_draw(widget);
     }
   }
 }
@@ -847,7 +847,7 @@ void anim_797b8(int button)
   cpputils_fill_rect(*readout, readout[1], readout[2], readout[3], 0);
   runtime_b0b03(readout[4], "%-2d", speed_pct);
   g_space_saved_block = speed_pct * 0x2e;
-  awayteam_318a5(readout);
+  label_draw(readout);
   if (speed_pct == 0) {
     sound_cue_play(0x24, 0);
   }
@@ -962,10 +962,10 @@ void anim_79b53(int clicked_widget)
     if (clicked_widget == row_widget) {
       selected = idx;
       *(undefined1 *)(row_widget + 1) = 1;
-      awayteam_31649(row_widget);
+      panel_button_draw_text(row_widget);
     } else if (*(byte *)(row_widget + 1)) {
       *(undefined1 *)(row_widget + 1) = 0;
-      awayteam_31649(row_widget);
+      panel_button_draw_text(row_widget);
     }
   }
   if (selected != -1) {
@@ -1020,7 +1020,7 @@ void anim_79bf4(undefined4 unused_arg)
     for (idx = 0; idx < *(uint *)g_Combat_211380; idx++) {
       *(undefined1 *)(*(int *)(&g_Combat_211380->field_0x10 + idx * 4) + 0x711) = 0;
     }
-    awayteam_undefined_type_item(g_space_env_ptr + 0x14 + g_space_init_mode * 0x10);
+    panel_draw(g_space_env_ptr + 0x14 + g_space_init_mode * 0x10);
     awayteam_update_span_bounds(0, 0, 0x27f, 0x1df);
   }
   g_flight_flag_c = 1;

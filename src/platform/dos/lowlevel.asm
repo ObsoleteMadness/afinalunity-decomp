@@ -320,10 +320,10 @@ ENDM
 DGROUP          GROUP   _DATA
 _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 ASSUME  CS:_TEXT, DS:DGROUP, SS:DGROUP
-                PUBLIC  awayteam_329bc
+                PUBLIC  screen_draw_image_clipped
                 PUBLIC  awayteam_32a00
                 PUBLIC  awayteam_32b3e
-                PUBLIC  awayteam_32b99
+                PUBLIC  screen_draw_image
                 PUBLIC  awayteam_32bb4
                 PUBLIC  FUN_00032bed
                 PUBLIC  awayteam_32c44
@@ -372,8 +372,8 @@ _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 PUBLIC  awayteam_save_draw_state
                 PUBLIC  awayteam_restore_draw_state
                 PUBLIC  awayteam_select_font
-                PUBLIC  awayteam_33e04
-                PUBLIC  awayteam_33e06
+                PUBLIC  screen_draw_text_alias
+                PUBLIC  screen_draw_text
                 PUBLIC  awayteam_33e76
                 PUBLIC  awayteam_33f6d
                 PUBLIC  FUN_00034041
@@ -411,14 +411,14 @@ _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 PUBLIC  awayteam_34ce2
                 PUBLIC  FUN_00034d6c
                 PUBLIC  FUN_00034dd7
-                PUBLIC  awayteam_clip_rect_contains
+                PUBLIC  screen_draw_line
                 PUBLIC  FUN_00034ecf
                 PUBLIC  awayteam_34ef4
                 PUBLIC  awayteam_35007
-                PUBLIC  awayteam_35064
+                PUBLIC  screen_set_clip
                 PUBLIC  awayteam_3508c
-                PUBLIC  awayteam_350ce
-                PUBLIC  awayteam_35106
+                PUBLIC  screen_draw_vline
+                PUBLIC  screen_draw_hline
                 PUBLIC  FUN_00035148
                 PUBLIC  FUN_00035169
                 PUBLIC  FUN_0003518a
@@ -452,7 +452,7 @@ _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 PUBLIC  awayteam_35a4f
                 PUBLIC  awayteam_35b38
                 PUBLIC  awayteam_35e15
-                PUBLIC  awayteam_36113
+                PUBLIC  screen_draw_transparent
                 PUBLIC  awayteam_36248
                 PUBLIC  awayteam_362a4
                 PUBLIC  awayteam_362f2
@@ -484,8 +484,8 @@ _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 PUBLIC  awayteam_36e52
                 db      1,0,0,0,2,0,0,0,0ffh,0ffh,0ffh,0ffh
 
-;; awayteam_329bc  (DOS VA 0x329bc, 68 bytes)
-awayteam_329bc: push    ebp
+;; screen_draw_image_clipped  (DOS VA 0x329bc, 68 bytes)
+screen_draw_image_clipped: push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
@@ -634,8 +634,8 @@ L32b95:         pop     ebp
                 pop     edx
                 ret
 
-;; awayteam_32b99  (DOS VA 0x32b99, 27 bytes)
-awayteam_32b99: push    ebp
+;; screen_draw_image  (DOS VA 0x32b99, 27 bytes)
+screen_draw_image: push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
@@ -2347,11 +2347,11 @@ awayteam_select_font: push    ebp
                 pop     ebp
                 ret
 
-;; awayteam_33e04  (DOS VA 0x33e04, 2 bytes)
-awayteam_33e04: jmp     short awayteam_33e06
+;; screen_draw_text_alias  (DOS VA 0x33e04, 2 bytes)
+screen_draw_text_alias: jmp     short screen_draw_text
 
-;; awayteam_33e06  (DOS VA 0x33e06, 112 bytes)
-awayteam_33e06: push    ebp
+;; screen_draw_text  (DOS VA 0x33e06, 112 bytes)
+screen_draw_text: push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
@@ -3694,8 +3694,8 @@ L34e59:         shr     ecx, 2
                 ret
                 db      0,0ebh,0
 
-;; awayteam_clip_rect_contains  (DOS VA 0x34e62, 109 bytes)
-awayteam_clip_rect_contains: push    ebp
+;; screen_draw_line  (DOS VA 0x34e62, 109 bytes)
+screen_draw_line: push    ebp
                 mov_r   ebp, esp
                 push    esi
                 push    edi
@@ -3898,8 +3898,8 @@ L3505d:         pop     edi
                 ret
                 db      0ebh,0
 
-;; awayteam_35064  (DOS VA 0x35064, 38 bytes)
-awayteam_35064: push    ebp
+;; screen_set_clip  (DOS VA 0x35064, 38 bytes)
+screen_set_clip: push    ebp
                 mov_r   ebp, esp
                 push    esi
                 mov     esi, dword ptr [ebp+8]
@@ -3941,8 +3941,8 @@ L350c8:         pop     edi
                 ret
                 db      0ebh,0
 
-;; awayteam_350ce  (DOS VA 0x350ce, 54 bytes)
-awayteam_350ce: push    ebp
+;; screen_draw_vline  (DOS VA 0x350ce, 54 bytes)
+screen_draw_vline: push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
@@ -3970,8 +3970,8 @@ L350fa:         stosb
                 ret
                 db      0ebh,0
 
-;; awayteam_35106  (DOS VA 0x35106, 66 bytes)
-awayteam_35106: push    ebp
+;; screen_draw_hline  (DOS VA 0x35106, 66 bytes)
+screen_draw_hline: push    ebp
                 mov_r   ebp, esp
                 push    ebx
                 push    esi
@@ -5320,8 +5320,8 @@ L3610c:         pop     ebx
                 pop     ebp
                 ret
 
-;; awayteam_36113  (DOS VA 0x36113, 309 bytes)
-awayteam_36113: push    ebp
+;; screen_draw_transparent  (DOS VA 0x36113, 309 bytes)
+screen_draw_transparent: push    ebp
                 mov_r   ebp, esp
                 sub     esp, 18h
                 push    edi

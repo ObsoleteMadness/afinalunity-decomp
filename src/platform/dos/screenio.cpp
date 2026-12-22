@@ -46,7 +46,7 @@ void screenio_debug_tristate(ScrWin *win, unsigned int lo, unsigned int hi, int 
     win->items[*cur].a30 = "DEBUG: Tristate";
     win->items[*cur].a38 = 0;
     win->items[*cur].a48 = 1;
-    win->items[*cur].a4c = (void *)awayteam_314cc;
+    win->items[*cur].a4c = (void *)awayteam_draw_animated_image;
     (*cur)++;
   }
 }
@@ -67,7 +67,7 @@ void screenio_2978e(ScrWin *win, int index, int *cur)
   win->items[*cur].a30 = "DEBUG: Tristate";
   win->items[*cur].a38 = 0;
   win->items[*cur].a48 = 1;
-  win->items[*cur].a4c = (void *)awayteam_314cc;
+  win->items[*cur].a4c = (void *)awayteam_draw_animated_image;
   (*cur)++;
 }
 

@@ -196,20 +196,20 @@ void object_save_all_diffs();
 void object_write_diff(FILE *file);
 void trigger_save(FILE *file);
 
-void awayteam_39be9(int id);
+void awayteam_inventory_remove(int id);
 
 void object_queue_op(Object *object, int operation);
 void screen_free_sprites(void *list);
 void object_unload_all();
 void object_read_diff_chunks(FILE *file);
 void load_screen(int screen, char reload);              /**< DOS 0xa139a */
-void awayteam_3986f(int id);
+void awayteam_inventory_add(int id);
 void screen_place_away_team(void *team, char keep, char place, int position);   /**< DOS 0xa1c49 */
 void away_ui_build();
 void awayteam_current_person_set(int person);
 void *loader_load_phaser_map(int world);               /**< DOS 0xa0a45 */
 Object *object_load(int id);                           /**< DOS 0xa7a3b */
-int awayteam_3cc3c(void *sprite);
+int awayteam_sprite_has_path(void *sprite);
 void sprite_2421e(void *sprite, int x, int y, dword region);
 void sprite_24492(void *sprite, int animation);
 void sprite_2619f(void *sprite);
@@ -1231,7 +1231,7 @@ void diff_unload_before_load()
     lists_free(g_vmstate->stunnedCrew, 0);
     g_vmstate->stunnedCrew = 0;
     for (node = (SavedListNode *)g_vmstate->lists[L_INVENTORY]; node != 0; node = node->next) {
-        awayteam_39be9(((Object *)node->data)->id);
+        awayteam_inventory_remove(((Object *)node->data)->id);
         ((Object *)node->data)->unload();
     }
     lists_free(g_vmstate->lists[L_INVENTORY], 0);
@@ -1289,7 +1289,7 @@ void diff_load(FILE *file)
     for (node = (SavedListNode *)g_vmstate->awayTeam; node != 0; node = node->next) {
         object = (Object *)node->data;
         if (object->sprite != 0 && object->spriteKind == 1) {
-            if (awayteam_3cc3c(object->sprite)) {
+            if (awayteam_sprite_has_path(object->sprite)) {
                 object_queue_op(object, 2);
             }
         }
@@ -1411,7 +1411,7 @@ void diff_load(FILE *file)
                         g_vmstate->lists[L_INVENTORY] = lists_append(g_vmstate->lists[L_INVENTORY], object);
                         object->flags.packed |= 0x40;
                         if (object->id != 0x7002) {
-                            awayteam_3986f(object->id);
+                            awayteam_inventory_add(object->id);
                         }
                         object->x = -1;
                         object->y = -1;

@@ -404,8 +404,8 @@ uint mech_run_engineering_panels(void)
       frame.panel->items[frame.item_index].next_activation_tick = frame.entry_cooldown;
     }
     *(undefined1 *)(*(int *)(DAT_001896a0 + 0xb4) + frame.panel_index * 0x40) = 1;
-    awayteam_3287c();
-    awayteam_undefined_type_item(frame.panel);
+    combat_clear_view();
+    panel_draw(frame.panel);
     frame.previous_panel = frame.panel_index;
     frame.panel_done = '\0';
     g_flight_flag_c = frame.panel_done;
@@ -481,7 +481,7 @@ uint mech_run_engineering_panels(void)
         frame.ship_engineering = (char *)g_player_ship + 0x58;
         runtime_b0b03(frame.reactor_display,"%d",*(undefined4 *)(frame.ship_engineering + 0x48));
         cpputils_fill_rect(0x15e,0x150,0x1a4,0x15e,0);
-        awayteam_328f5(0x15e,0x150,frame.reactor_display);
+        awayteam_draw_panel_text(0x15e,0x150,frame.reactor_display);
         awayteam_update_span_bounds(0x15e,0x150,0x1a4,0x15e);
       }
       sprite_2769f();
@@ -1307,49 +1307,49 @@ void mech_6d22c(Menu *param_1,undefined4 param_2)
     cpputils_fill_rect(100,0x1c2,0xe6,0x1cb,0);
     cpputils_fill_rect(100,0x1d3,0xe6,0x1dc,0xa1);
     awayteam_set_text_colors(0xad,0xa1);
-    awayteam_33e04(100,0x18d,param_1);
+    screen_draw_text_alias(100,0x18d,param_1);
     if (param_1->field38_0x60 != 0) {
       awayteam_set_text_colors(0xff,0xa9);
       local_1c = (float)((float)(int)g_mech_cache_b / 60.0);
       runtime_b0b03(local_44,"%3.4f minutes to repair",(double)(float)local_1c);
-      awayteam_33e04(100,0x1d3,(Menu *)local_44);
+      screen_draw_text_alias(100,0x1d3,(Menu *)local_44);
     }
     else {
       awayteam_set_text_colors(0xad,0);
       if (param_1->field13_0x20 != 2) {
         runtime_b0b03(local_44,"%3.2f",(double)param_1->field22_0x38 / (*(double *)&g_mech_power_divisor));
-        awayteam_33e04(100,0x19d,(Menu *)local_44);
-        awayteam_33e04(0x86,0x19d,(Menu *)"MW");
+        screen_draw_text_alias(100,0x19d,(Menu *)local_44);
+        screen_draw_text_alias(0x86,0x19d,(Menu *)"MW");
         runtime_b0b03(local_44,"%3.2f",(double)g_mech_cache_a / (*(double *)&g_mech_power_divisor));
-        awayteam_33e04(100,0x1a9,(Menu *)local_44);
-        awayteam_33e04(0x86,0x1a9,(Menu *)"MW");
+        screen_draw_text_alias(100,0x1a9,(Menu *)local_44);
+        screen_draw_text_alias(0x86,0x1a9,(Menu *)"MW");
         local_14 = (float)param_1->field22_0x38 * ((float)(int)param_1->field24_0x40 / (*(float *)&g_mech_ratio_divisor_a));
         runtime_b0b03(local_44,"%3.3f",(double)local_14);
-        awayteam_33e04(100,0x1b5,(Menu *)local_44);
-        awayteam_33e04(0x86,0x1b5,(Menu *)"sec");
+        screen_draw_text_alias(100,0x1b5,(Menu *)local_44);
+        screen_draw_text_alias(0x86,0x1b5,(Menu *)"sec");
         local_14 = (float)param_1->field22_0x38 * ((float)(int)param_1->field25_0x44 / (*(float *)&g_mech_ratio_divisor_a));
         runtime_b0b03(local_44,"%3.3f",(double)local_14);
-        awayteam_33e04(100,0x1c2,(Menu *)local_44);
-        awayteam_33e04(0x86,0x1c2,(Menu *)"sec");
+        screen_draw_text_alias(100,0x1c2,(Menu *)local_44);
+        screen_draw_text_alias(0x86,0x1c2,(Menu *)"sec");
         awayteam_set_text_colors(0xa3,0xa9);
-        awayteam_33e04(100,0x1d3,(Menu *)"100% OPERATIONAL");
+        screen_draw_text_alias(100,0x1d3,(Menu *)"100% OPERATIONAL");
       }
       else {
         runtime_b0b03(local_44,"%d",param_1->field22_0x38);  /* [asm] 0x6d630 */
-        awayteam_33e04(100,0x19d,(Menu *)local_44);
-        awayteam_33e04(0x86,0x19d,(Menu *)"torps");
+        screen_draw_text_alias(100,0x19d,(Menu *)local_44);
+        screen_draw_text_alias(0x86,0x19d,(Menu *)"torps");
         runtime_b0b03(local_44,"%d",g_mech_cache_a);  /* [asm] 0x6d673 */
-        awayteam_33e04(100,0x1a9,(Menu *)local_44);
-        awayteam_33e04(0x86,0x1a9,(Menu *)"loaded");
+        screen_draw_text_alias(100,0x1a9,(Menu *)local_44);
+        screen_draw_text_alias(0x86,0x1a9,(Menu *)"loaded");
         local_14 = (float)param_1->field22_0x38 * ((float)(int)param_1->field24_0x40 / (*(float *)&g_mech_ratio_divisor_b));
         runtime_b0b03(local_44,"%3.3f",(double)local_14);
-        awayteam_33e04(100,0x1b5,(Menu *)local_44);
-        awayteam_33e04(0x86,0x1b5,(Menu *)"sec");
+        screen_draw_text_alias(100,0x1b5,(Menu *)local_44);
+        screen_draw_text_alias(0x86,0x1b5,(Menu *)"sec");
         strcpy(local_44,"2.35");
-        awayteam_33e04(100,0x1c2,(Menu *)local_44);
-        awayteam_33e04(0x86,0x1c2,(Menu *)"sec");
+        screen_draw_text_alias(100,0x1c2,(Menu *)local_44);
+        screen_draw_text_alias(0x86,0x1c2,(Menu *)"sec");
         awayteam_set_text_colors(0xa3,0xa9);
-        awayteam_33e04(100,0x1d3,(Menu *)"100% OPERATIONAL");
+        screen_draw_text_alias(100,0x1d3,(Menu *)"100% OPERATIONAL");
       }
     }
     awayteam_update_span_bounds(0x62,0x189,0xfa,0x1de);

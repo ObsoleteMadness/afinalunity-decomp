@@ -75,8 +75,8 @@ void talk_string(int world, Object *my, int who, char *text, int voice_group, in
 int diff_find_screen(int object_id);
 void diff_remove_screen(int object_id);
 void diff_record_screen_move(Object *object, int screen);
-void awayteam_3986f(int id);
-void awayteam_39be9(int id);
+void awayteam_inventory_add(int id);
+void awayteam_inventory_remove(int id);
 void awayteam_current_person_set(int unknown);
 void awaycurs_3fa61(char mode, int x, int y, dword *region, short *out);
 /* sprite.cpp and the window code */
@@ -93,8 +93,8 @@ void adminmnu_set_layer(void *sprite, int depth);
 void astro_4f7ec(int position);
 void bridge_5fcf2();
 
-void awayteam_3c405(Object *member, short *position, int unknown);
-void awayteam_3b38c(int unknown1, int unknown2);
+void awayteam_walk_to(Object *member, short *position, int unknown);
+void awayteam_set_combadge_state(int unknown1, int unknown2);
 void awaycurs_bad_timer_val(int advice, int timer);
 void sounds_fade(int channel, int mode);
 
@@ -802,7 +802,7 @@ int result_screen(CTX *ctx, ScreenR *result)
                     if (member != lead) {
                         position[0] = lead->x;
                         position[1] = lead->y;
-                        awayteam_3c405(member, position, 0);
+                        awayteam_walk_to(member, position, 0);
                     }
                 }
                 deadline = g_game_clock + 0x61;
@@ -817,7 +817,7 @@ int result_screen(CTX *ctx, ScreenR *result)
                 }
             }
         } else if (result->new_screen != -2) {
-            awayteam_3b38c(0, 1);
+            awayteam_set_combadge_state(0, 1);
         }
         if (result->new_screen != -1) {
             g_vmstate->screen = (byte)result->new_screen;
@@ -900,9 +900,9 @@ int result_screen(CTX *ctx, ScreenR *result)
         }
         diff_record_startup(&startup);
     } else if (g_vmstate->world != 0 && g_vmstate->world != 0x5f) {
-        awayteam_3b38c(result->startup_22, result->startup_21);
+        awayteam_set_combadge_state(result->startup_22, result->startup_21);
     } else if (result->new_screen != -2) {
-        awayteam_3b38c(0, 1);
+        awayteam_set_combadge_state(0, 1);
     }
     if (result->stop_here) {
         trace("Stop Here.\n");
@@ -1256,7 +1256,7 @@ void result_alter_get_object(Object *object)
             diff_remove_screen(object->id);
         }
         object->screen = 0xff;
-        awayteam_3986f(object->id);
+        awayteam_inventory_add(object->id);
         object->flags.fields.low |= 0x20;
         object->flags.fields.low |= 0x40;
         g_vmstate->lists[L_INVENTORY] = lists_push_front(g_vmstate->lists[L_INVENTORY], object);
@@ -1276,7 +1276,7 @@ void result_alter_drop_object(Object *object)
     }
     object->screen = (byte)g_vmstate->screen;
     object->flags.fields.low &= 0xbf;
-    awayteam_39be9(object->id);
+    awayteam_inventory_remove(object->id);
     g_vmstate->lists[L_INVENTORY] = lists_remove(g_vmstate->lists[L_INVENTORY], object);
     object_rebuild_presence(object);
     trace("Object %x is Dropped\n", object->id);
@@ -1364,7 +1364,7 @@ void result_alter_deactivate(Object *object)
     }
     trace("Object %x is Deactivated\n", object->id);
     if (held) {
-        awayteam_39be9(object->id);
+        awayteam_inventory_remove(object->id);
     }
     object_rebuild_presence(object);
 }

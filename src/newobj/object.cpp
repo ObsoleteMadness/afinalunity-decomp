@@ -101,7 +101,7 @@ void adminmnu_set_layer(void *sprite, int depth);          /**< DOS 0x124b8 [inf
 extern byte g_main_window[];                           /**< DOS 0x18aa44 */
 
 extern void *g_mono_window;                            /**< DOS 0x20fc58 the mono-monitor debug window; 0 = none */
-extern byte g_mono_text[];                             /**< DOS 0x103b4c [inf] */
+extern byte PTR_s_OBJECT_STRUCT_00103b4c[];                            /**< DOS 0x103b4c [inf] */
 void mono_window_from_template(void *window, char *text);              /**< DOS 0x2d33a [inf] prints in a debug window */
 void mono_menu_modal_loop();                           /**< DOS 0x2c2ce */
 
@@ -115,7 +115,7 @@ char result_within_distance(int distance, int x1, int y1, int x2, int y2);   /**
 void talk_string(int world, Object *object, int speaker, char *text, int value4, int value8, int value0);   /**< DOS 0xafd5f */
 char *lib3d_stock_fail_line(int kind, int who, int flags);   /**< DOS 0xb0874 */
 void awaycurs_idle_cursor_timer(char busy);                        /**< DOS 0x3db6a [inf] shows or hides the busy cursor */
-int awayteam_3c405(Object *walker, void *to, void (*done)(void *walker));   /**< DOS 0x3c405 [inf] starts a walk; 0 when already there */
+int awayteam_walk_to(Object *walker, void *to, void (*done)(void *walker));   /**< DOS 0x3c405 [inf] starts a walk; 0 when already there */
 void load_screen(int screen, int restoring);           /**< DOS 0xa139a */
 void away_ui_build();                                  /**< DOS 0x3b13f */
 
@@ -213,7 +213,7 @@ short *awaycurs_3dcb0(void *sprite);                   /**< DOS 0x3dcb0 [inf] th
 int sttng_142c8(void *sprite);                        /**< DOS 0x142c8 [inf] the sprite's flags (2 = scaled, 4 = done) */
 int sprite_275f4(void *sprite);                        /**< DOS 0x275f4 [inf] the sprite's scale (256 = 1) */
 int sprite_27618(void *sprite);                        /**< DOS 0x27618 [inf] the sprite's height */
-int awayteam_3cc3c(void *sprite);
+int awayteam_sprite_has_path(void *sprite);
 void bridge_62bbc(void *sprite);
 void tricord_41b53(void *sprite, Object *shooter, ScreenPoint *muzzle, int *frame, int direction);
 int transprm_6a910(void *sprite);                      /**< DOS 0x6a910 [inf] the sprite's current frame */
@@ -229,8 +229,8 @@ void phasanim_start_beam(void *beam, ScreenPoint *from, ScreenPoint *to);
 GameWindow *phasanim_open_beam_window(ScreenPoint *from, ScreenPoint *to);
 void adminmnu_set_layer(void *sprite, int depth);
 int newwins_20d78(void *sprite);                       /**< DOS 0x20d78 [inf] the sprite's depth */
-void awayteam_3cc8c(void *sprite);
-void awayteam_3cc74(void *sprite);
+void awayteam_sprite_pause_walk(void *sprite);
+void awayteam_sprite_stop_walk(void *sprite);
 struct PhaserBeam;
 void phasanim_draw_beam(PhaserBeam *beam, char defer_next_draw);
 void sprite_update_all(void *table, int unknown);
@@ -853,7 +853,7 @@ char object_any_has_flags(dword mask)
 void object_debug_message(char *text, char wait)
 {
     if (g_mono_window) {
-        mono_window_from_template(g_mono_text, text);
+        mono_window_from_template(PTR_s_OBJECT_STRUCT_00103b4c, text);
     } else {
         return;
     }
@@ -1167,7 +1167,7 @@ unsigned object_perform_action(Object *object, char action, int who, int other, 
                 to.y = y;
             }
             walker->dirty |= 1;
-            if (!awayteam_3c405(walker, &to, object_walk_done)) {
+            if (!awayteam_walk_to(walker, &to, object_walk_done)) {
                 if (to.x != walker->x || to.y != walker->y) {
                     status |= 4;
                 } else {
@@ -1200,7 +1200,7 @@ unsigned object_perform_action(Object *object, char action, int who, int other, 
                 talker->dirty |= 1;
                 to.x = object->x + (ctx.my->x > talker->x ? -object->width : object->width);
                 to.y = object->y + 2;
-                if (!awayteam_3c405(talker, &to, object_walk_done)) {
+                if (!awayteam_walk_to(talker, &to, object_walk_done)) {
                     if (to.x != talker->x || to.y != talker->y) {
                         status |= 4;
                     } else {
@@ -1759,7 +1759,7 @@ void object_fire_phaser(Object *shooter, Object *target)
         y = target->y - half;
     }
     if (shooter->id < 0x10) {
-        if (awayteam_3cc3c(shooter->sprite)) {
+        if (awayteam_sprite_has_path(shooter->sprite)) {
             sprite_24d94(shooter->sprite);
         }
         if (y > shooter->y) {
@@ -1816,7 +1816,7 @@ void object_fire_phaser(Object *shooter, Object *target)
         adminmnu_set_layer(beam, newwins_20d78(shooter->sprite) - 10);
     }
     if (shooter->id < 0x10) {
-        awayteam_3cc8c(shooter->sprite);
+        awayteam_sprite_pause_walk(shooter->sprite);
     }
     next = g_game_clock;
     while (object_byte_1a(g_phaser_beam)) {
@@ -1837,7 +1837,7 @@ void object_fire_phaser(Object *shooter, Object *target)
         sound_free_sample(sample);
     }
     if (shooter->id < 0x10) {
-        awayteam_3cc74(shooter->sprite);
+        awayteam_sprite_stop_walk(shooter->sprite);
     }
     sprite_update_all(g_game_sprites, 2);
 }

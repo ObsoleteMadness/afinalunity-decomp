@@ -134,11 +134,11 @@ void cpputils_142e8(char *text_res, char *audio_res)
         tab_pos = runtime_b290c(cur_line, '\t');
         if (tab_pos != 0) {
           *tab_pos = '\0';
-          awayteam_33e06(indent_x + 10, draw_y, (Menu *)cur_line);
-          awayteam_33e06(300, draw_y, (Menu *)(tab_pos + 1));
+          screen_draw_text(indent_x + 10, draw_y, (Menu *)cur_line);
+          screen_draw_text(300, draw_y, (Menu *)(tab_pos + 1));
         }
         else {
-          awayteam_33e06(indent_x + 10, draw_y, (Menu *)cur_line);
+          screen_draw_text(indent_x + 10, draw_y, (Menu *)cur_line);
         }
         draw_y += 0x15;
       }

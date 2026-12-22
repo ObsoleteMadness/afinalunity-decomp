@@ -1388,7 +1388,7 @@ void camera_91368(int ship)
         break;
       }
       if (g_space_init_mode == 5 && g_ui_mode == 7) {
-        awayteam_3143f(g_scanner_ship_b);
+        awayteam_draw_image_pair(g_scanner_ship_b);
       }
     }
   }

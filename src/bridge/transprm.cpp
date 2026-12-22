@@ -1,6 +1,6 @@
 /** @file transprm.cpp */
 
-#define NOPROTO_awayteam_3cc3c
+#define NOPROTO_awayteam_sprite_has_path
 #define NOPROTO_resmgr_entry_ptr
 #define NOPROTO_energize_run_sprite_effect
 #define NOPROTO_awaycurs_idle_cursor_timer
@@ -299,7 +299,7 @@
 /** Name buffer of the selected crew member. [inf] Was Ghidra DAT_002109e0 (DOS 0x2109e0). */
 #define g_transporter_name_buf (DAT_002109e0)
 class Sprite { public: ~Sprite(); byte data[0xb8]; };
-int awayteam_3cc3c(...);
+int awayteam_sprite_has_path(...);
 int resmgr_entry_ptr(int archive, short index);
 void energize_run_sprite_effect(int *sprites, int count, char beam_out, code *callback, char effect);
 void awaycurs_idle_cursor_timer(char enable);
@@ -431,12 +431,12 @@ void transprm_668f5(void)
   for (pad_slot = 0; pad_slot < 4; ++pad_slot) {
     if (*(int *)(&g_away_team_slots + pad_slot * 0x20) == -1) {
       if (*(int *)(&g_pad_slot_88 + pad_slot * 0x20) != 0) {
-        if (awayteam_3cc3c(*(undefined4 *)(&g_pad_slot_88 + pad_slot * 0x20)) == 0) {
+        if (awayteam_sprite_has_path(*(undefined4 *)(&g_pad_slot_88 + pad_slot * 0x20)) == 0) {
           transprm_6678a(pad_slot);
         }
       }
     } else {
-      if (awayteam_3cc3c(*(undefined4 *)(&g_pad_slot_88 + pad_slot * 0x20)) == 0) {
+      if (awayteam_sprite_has_path(*(undefined4 *)(&g_pad_slot_88 + pad_slot * 0x20)) == 0) {
         sprite_24492(*(undefined4 *)(&g_pad_slot_88 + pad_slot * 0x20), 0x18);
       }
     }
@@ -534,7 +534,7 @@ undefined4 transprm_66bdd(void)
       } else {
         awayteam_select_font(2);
       }
-      awayteam_33e06(0x37, *(int *)(&g_transporter_row_top + row * 4) + 5,
+      screen_draw_text(0x37, *(int *)(&g_transporter_row_top + row * 4) + 5,
                      (Menu *)transprm_6a4cf((int)g_transporter_src_scroll + row));
     }
   }
@@ -554,7 +554,7 @@ undefined4 transprm_66bdd(void)
             }
             newwins_20d30(preview_sprite);
             g_transporter_active_flag = preview_sprite;
-            awayteam_36e54(0xff, 0x126,
+            awayteam_draw_health_bar(0xff, 0x126,
                            ((*(int *)(*(int *)(crew_record + 0x44) + 4) >> 0x18) * 100) /
                                (*(int *)(*(int *)(crew_record + 0x44) + 3) >> 0x18),
                            ((*(int *)(*(int *)(crew_record + 0x44) + 6) >> 0x18) * 100) /
@@ -565,7 +565,7 @@ undefined4 transprm_66bdd(void)
       } else {
         awayteam_select_font(2);
       }
-      awayteam_33e06(0x110, *(int *)(&g_transporter_row_top + row * 4) + 5,
+      screen_draw_text(0x110, *(int *)(&g_transporter_row_top + row * 4) + 5,
                      (Menu *)transprm_6a514((int)g_transporter_dst_btn + row));
     }
   }
@@ -714,7 +714,7 @@ void transprm_redraw_destination_slots(void)
     if (slot_idx == 4) {
       col = 5;
     }
-    awayteam_32b99(*(undefined4 *)(&g_transporter_dst_icon_ids + col * 4), 0x1a8, resmgr_entry_ptr(DAT_00210a20, 0xd));
+    screen_draw_image(*(undefined4 *)(&g_transporter_dst_icon_ids + col * 4), 0x1a8, resmgr_entry_ptr(DAT_00210a20, 0xd));
     awayteam_update_span_bounds(*(undefined4 *)(&g_transporter_dst_icon_ids + col * 4), 0x1a8,
                                 *(undefined4 *)(&g_transporter_dst_icon_y + col * 4), 0x1d8);
     if (node != 0) {
@@ -914,7 +914,7 @@ undefined4 transprm_677bf(undefined4 window, int control, int event)
     return 0xffffffff;
   }
   if ((int)(g_game_clock - g_transporter_click_time_c) < 0x7d) {
-    if (awayteam_3cc3c(*(undefined4 *)(&g_pad_slot_88 + *(int *)(control + 0xc) * 0x20)) == 0) {
+    if (awayteam_sprite_has_path(*(undefined4 *)(&g_pad_slot_88 + *(int *)(control + 0xc) * 0x20)) == 0) {
       transprm_66995(*(int *)(control + 0xc), 0);
       *(undefined4 *)(&g_pad_slot_84 + *(int *)(control + 0xc) * 0x20) =
           *(undefined4 *)(&g_away_team_slots + *(int *)(control + 0xc) * 0x20);
@@ -1103,7 +1103,7 @@ undefined4 transprm_67e6e(undefined4 window, undefined1 *control, int event)
         if (runtime_b595a(((int)g_transporter_selected_id >> 0x10) - *(int *)(mouse_event + 0x10)) > 0x14) {
           for (pad_slot = 0; pad_slot < 4; ++pad_slot) {
             if (*(int *)(&g_away_team_slots + pad_slot * 0x20) != -1) {
-              if (awayteam_3cc3c(*(undefined4 *)(&g_pad_slot_88 + pad_slot * 0x20)) != 0) {
+              if (awayteam_sprite_has_path(*(undefined4 *)(&g_pad_slot_88 + pad_slot * 0x20)) != 0) {
                 return 0xfffffffe;
               }
             }
@@ -1311,8 +1311,8 @@ undefined4 transprm_68355(int play_click, int control, undefined4 unused_event)
       voice_play("fe0900b0.vac", 0);
     }
   }
-  awayteam_32b99(*(int *)(g_transporter_label_a + 0x1e) >> 0x10, *(int *)(g_transporter_label_a + 0x20) >> 0x10, btn_left_art);
-  awayteam_32b99(*(int *)(g_transporter_label_b + 0x1e) >> 0x10, *(int *)(g_transporter_label_b + 0x20) >> 0x10, btn_right_art);
+  screen_draw_image(*(int *)(g_transporter_label_a + 0x1e) >> 0x10, *(int *)(g_transporter_label_a + 0x20) >> 0x10, btn_left_art);
+  screen_draw_image(*(int *)(g_transporter_label_b + 0x1e) >> 0x10, *(int *)(g_transporter_label_b + 0x20) >> 0x10, btn_right_art);
   awayteam_update_span_bounds(*(int *)(g_transporter_label_a + 0x1e) >> 0x10, *(int *)(g_transporter_label_a + 0x20) >> 0x10,
                               *(int *)(g_transporter_label_a + 0x22) >> 0x10, *(int *)(g_transporter_label_a + 0x24) >> 0x10);
   awayteam_update_span_bounds(*(int *)(g_transporter_label_b + 0x1e) >> 0x10, *(int *)(g_transporter_label_b + 0x20) >> 0x10,
@@ -1683,7 +1683,7 @@ void transprm_6955c(void)
   while (slider_y > 0x124) {
     if (next_tick < (int)g_game_clock) {
       for (slider_idx = 0; slider_idx < 3; ++slider_idx) {
-        awayteam_32b99(slider_idx * 0x2e + 0x1a6, slider_y, resmgr_entry_ptr(DAT_00210a20, 0xc));
+        screen_draw_image(slider_idx * 0x2e + 0x1a6, slider_y, resmgr_entry_ptr(DAT_00210a20, 0xc));
       }
       awayteam_update_span_bounds(0x1a6, slider_y, 0x230, slider_y + 3);
       slider_y -= 3;
@@ -1913,7 +1913,7 @@ int transporter_room_loop(void)
   if (result_code == TRANSP_RESULT_BEAM_DOWN) {
     for (slot = 0; (int)slot < TRANSP_PAD_COUNT; ++slot) {
       while ((g_transp_pads[slot].sprite_ptr != 0 &&
-             awayteam_3cc3c(g_transp_pads[slot].sprite_ptr) != 0)) {
+             awayteam_sprite_has_path(g_transp_pads[slot].sprite_ptr) != 0)) {
         newwins_run_window_events(&g_main_window,0);
         transprm_6810a(0,0,0);
         sprite_2769f();
@@ -2256,7 +2256,7 @@ transprm_label_6a68c:
             if (transprm_6a910(*(undefined4 *)(&g_pad_slot_88 + local_28 * 0x20)) != local_30) {
               local_30 = transprm_6a910(*(undefined4 *)(&g_pad_slot_88 + local_28 * 0x20));
               if (0x13 < local_2c) break;
-              bVar2 = awayteam_3cc3c(*(undefined4 *)(&g_pad_slot_88 + local_28 * 0x20));
+              bVar2 = awayteam_sprite_has_path(*(undefined4 *)(&g_pad_slot_88 + local_28 * 0x20));
               local_2c = local_2c + 1;
               if ((int)(bVar2) == 0) goto code_r0x0006a72e;
             }
@@ -2302,7 +2302,7 @@ void transprm_6a7fe(void)
   
   for (local_18 = (Menu *)(g_transporter_dst_list); local_18 != (Menu *)0x0;
       local_18 = *(Menu **)((int)&local_18->field5_0x6 + 2)) {
-    awayteam_3986f(**(undefined4 **)local_18);
+    awayteam_inventory_add(**(undefined4 **)local_18);
   }
   local_14 = object_find(0x7002);
   g_transporter_dst_list = (undefined4)((Menu *)lists_append(g_transporter_dst_list,local_14));

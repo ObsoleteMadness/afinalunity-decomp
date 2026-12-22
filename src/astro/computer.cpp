@@ -94,7 +94,7 @@
 /** Menu button record D. [inf] Was Ghidra DAT_002107e4 (DOS 0x2107e4). */
 #define g_computer_button_d (DAT_002107e4)
 
-/** Rectangle record passed to awayteam_35064 in computer_draw_list. [inf] Was Ghidra DAT_0015a1e8 (DOS 0x15a1e8). */
+/** Rectangle record passed to screen_set_clip in computer_draw_list. [inf] Was Ghidra DAT_0015a1e8 (DOS 0x15a1e8). */
 #define g_computer_rect_table (DAT_0015a1e8)
 undefined4 computer_on_exit(void);
 undefined4 computer_on_astrogation(void);
@@ -272,7 +272,7 @@ undefined4 computer_on_first_idle(void)
   if (g_computer_init_done == 0) {
     g_computer_init_done = 1;
     computer_play_greeting(g_computer);
-    awayteam_3bc19(1);
+    awayteam_pump(1);
     if (g_player_ship != 0) {
       gl_update_ship_power(g_player_ship);
     }
@@ -526,7 +526,7 @@ undefined4 computer_select_database_entry(int button,int selection)
 {
   
   sound_play(*(undefined4 *)(DAT_002107d8 + 0x1c),adminmnu_get_dat_102ac4());
-  awayteam_329bc((*(int *)(button + 0x1e) >> 0x10) + ((*(int *)(button + 0x22) >> 0x10) - (*(int *)(button + 0x1e) >> 0x10)) / 2, (*(int *)(button + 0x20) >> 0x10) + ((*(int *)(button + 0x24) >> 0x10) - (*(int *)(button + 0x20) >> 0x10)) / 2,**(undefined4 **)(DAT_002107d8 + 4));
+  screen_draw_image_clipped((*(int *)(button + 0x1e) >> 0x10) + ((*(int *)(button + 0x22) >> 0x10) - (*(int *)(button + 0x1e) >> 0x10)) / 2, (*(int *)(button + 0x20) >> 0x10) + ((*(int *)(button + 0x24) >> 0x10) - (*(int *)(button + 0x20) >> 0x10)) / 2,**(undefined4 **)(DAT_002107d8 + 4));
   awayteam_update_span_bounds (*(int *)(button + 0x1e) >> 0x10,*(int *)(button + 0x20) >> 0x10, *(int *)(button + 0x22) >> 0x10,*(int *)(button + 0x24) >> 0x10);
   computer_select_row(DAT_002107d8,*(int *)(selection + 10) >> 0x10);
   *(byte *)(g_computer_hilite_entry + 0x14) |= 4;
@@ -727,12 +727,12 @@ void computer_draw_database_heading(Computer *self,int row,char *text,ComputerRo
   }
   if (item->has_children && item->is_child) {
     bottom = (short)row * 0x17 + 0x44;
-    awayteam_clip_rect_contains(0xa1,bottom,0xa4,bottom - 3,0xff);
-    awayteam_clip_rect_contains(0xa1,bottom - 6,0xa4,bottom - 3,0xff);
+    screen_draw_line(0xa1,bottom,0xa4,bottom - 3,0xff);
+    screen_draw_line(0xa1,bottom - 6,0xa4,bottom - 3,0xff);
   }
   width = 0xa1 - left - 2;
   fvfaudio_16824((Menu *)title,width);
-  awayteam_33e06(left,(short)row * 0x17 + 0x3d,(Menu *)title);
+  screen_draw_text(left,(short)row * 0x17 + 0x3d,(Menu *)title);
   awayteam_restore_draw_state();
 }
 
@@ -782,7 +782,7 @@ void computer_draw_list(Computer *self)
 
   cpputils_fill_rect(0xe,0x2e,0xa7,0x34,0x80);
   awayteam_update_span_bounds(0xe,0x2e,0xa7,0x34);
-  awayteam_35064(&g_computer_rect_table);
+  screen_set_clip(&g_computer_rect_table);
   for (i = 0; i < (short)0xf; i++) {
     cpputils_fill_rect(0xf,i * 0x17 + 0x37,0xa7,i * 0x17 + 0x4c,0x80);
     awayteam_update_span_bounds(0xf,i * 0x17 + 0x37,0xa7,i * 0x17 + 0x4c);
@@ -971,7 +971,7 @@ void computer_draw_entry(Computer *self,ComputerDbEntry *entry)
     width = picture[0];
     height = picture[1];
     left = 0x19f - width / 2;
-    awayteam_32b99(left,y,image);
+    screen_draw_image(left,y,image);
     awayteam_update_span_bounds(left,y,left + width,y + height);
     y += height + 10;
     g_computer->text_rows = 0x10 - (height + 8) / 0x11;
@@ -986,7 +986,7 @@ void computer_draw_entry(Computer *self,ComputerDbEntry *entry)
     length = self->lines[i + self->heading_lines].length;
     runtime_b2daa(line,text,length);
     line[length] = 0;
-    awayteam_33e06(200,y,(Menu *)line);
+    screen_draw_text(200,y,(Menu *)line);
     y += 0x11;
     i++;
   }
@@ -1170,10 +1170,10 @@ void computer_highlight_row(int computer,short row,char highlighted)
   void *unused_bitmap;
 
   if (highlighted) {
-    awayteam_329bc(0x58,row * 0x17 + 0x42,((Computer *)computer)->bitmaps[1]);
+    screen_draw_image_clipped(0x58,row * 0x17 + 0x42,((Computer *)computer)->bitmaps[1]);
   }
   else {
-    awayteam_329bc(0x58,row * 0x17 + 0x42,((Computer *)computer)->bitmaps[0]);
+    screen_draw_image_clipped(0x58,row * 0x17 + 0x42,((Computer *)computer)->bitmaps[0]);
   }
   unused_bitmap = ((Computer *)computer)->bitmaps[1];
 }

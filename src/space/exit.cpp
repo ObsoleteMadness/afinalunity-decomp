@@ -14,11 +14,11 @@
 extern "C" {
 void *_ncalloc(unsigned n, const char *tag, const char *file, int line);
 }
-void  awayteam_329bc(...);                 /* blit a sprite */
+void  screen_draw_image_clipped(...);                 /* blit a sprite */
 void  awayteam_update_span_bounds(...);
 void  awayteam_330a9(char mode);
 void  awayteam_330b6(short x, short y, short w, short h, void *buf, int flag); /* save screen rectangle */
-void  awayteam_32b99(int x, int y, void *buf); /* restore screen rectangle */
+void  screen_draw_image(int x, int y, void *buf); /* restore screen rectangle */
 void  tactics_7e149(...);
 void  tactics_7d55e(...);
 void  mouse_wait_release(...);
@@ -84,11 +84,11 @@ bool exit_esc_menu(void)
   *saved2 = 0x1a4;
   saved2[1] = 0x120;
   cpputils_fill_rect(0x71, 0x3b, 0x20f, 0x155, 0);
-  awayteam_329bc(0x140, 200, *g_exit_art);
+  screen_draw_image_clipped(0x140, 200, *g_exit_art);
   awayteam_update_span_bounds(0x6e, 0x38, 0x212, 0x158);
-  awayteam_329bc(0xce, 0x137, g_exit_art[1]);
+  screen_draw_image_clipped(0xce, 0x137, g_exit_art[1]);
   awayteam_update_span_bounds(0x6a, 0x123, 0x133, 0x14b);
-  awayteam_329bc(0x1b3, 0x137, g_exit_art[3]);
+  screen_draw_image_clipped(0x1b3, 0x137, g_exit_art[3]);
   awayteam_update_span_bounds(0x178, 0x123, 0x1ee, 0x14b);
   sprite_2769f();
   do {
@@ -103,21 +103,21 @@ bool exit_esc_menu(void)
     }
     if (mouse.button != '\0') {
       if (mouse.x < 0x6e || 0x212 < mouse.x || mouse.y < 0x38 || 0x158 < mouse.y) {
-        awayteam_329bc(0x1b3, 0x137, g_exit_art[4]);
+        screen_draw_image_clipped(0x1b3, 0x137, g_exit_art[4]);
         awayteam_update_span_bounds(0x178, 0x123, 0x1ee, 0x14b);
         sprite_2769f();
         escape = 1;
         yes = 0;
       }
       if (mouse.x >= 0x6a && mouse.x <= 0x133 && mouse.y >= 0x123 && mouse.y <= 0x14b) {
-        awayteam_329bc(0xce, 0x137, g_exit_art[2]);
+        screen_draw_image_clipped(0xce, 0x137, g_exit_art[2]);
         awayteam_update_span_bounds(0x6a, 0x123, 0x133, 0x14b);
         sprite_2769f();
         escape = 1;
         yes = 1;
       }
       if (mouse.x >= 0x178 && mouse.x <= 0x1ee && mouse.y >= 0x123 && mouse.y <= 0x14b) {
-        awayteam_329bc(0x1b3, 0x137, g_exit_art[4]);
+        screen_draw_image_clipped(0x1b3, 0x137, g_exit_art[4]);
         awayteam_update_span_bounds(0x178, 0x123, 0x1ee, 0x14b);
         sprite_2769f();
         escape = 1;
@@ -129,7 +129,7 @@ bool exit_esc_menu(void)
     }
     audio_756a4();
   } while (escape == 0);
-  awayteam_32b99(0x6e, 0x38, saved);
+  screen_draw_image(0x6e, 0x38, saved);
   awayteam_update_span_bounds(0x6e, 0x38, 0x212, 0x158);
   sprite_free(saved, "..\\space\\exit.cpp", 0xc9);
   delete (ExitMrg *)g_exit_mrg;

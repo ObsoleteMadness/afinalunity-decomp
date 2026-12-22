@@ -81,12 +81,12 @@ enum SpriteField {
 
 static int &spriteInt(Sprite *sprite, SpriteField field)
 {
-    return *(int *)(sprite->data + field);
+    return *(int *)((byte *)sprite + field);
 }
 
 static short spriteShort(Sprite *sprite, SpriteField field)
 {
-    return *(short *)(sprite->data + field);
+    return *(short *)((byte *)sprite + field);
 }
 
 #if defined(PLATFORM_MAC)
@@ -97,7 +97,7 @@ typedef byte SpriteStatus;
 
 static SpriteStatus &spriteStatus(Sprite *sprite)
 {
-    return *(SpriteStatus *)(sprite->data + Status);
+    return *(SpriteStatus *)((byte *)sprite + Status);
 }
 
 #if !defined(PLATFORM_DOS)
@@ -107,7 +107,7 @@ static void prepareDraw(Sprite *sprite)
     int &flags = spriteInt(sprite, DrawFlags);
     flags = (flags & ~0x220) | 0x1c;
 #else
-    ushort &flags = *(ushort *)(sprite->data + DrawFlags);
+    ushort &flags = *(ushort *)((byte *)sprite + DrawFlags);
     flags = (flags & 0xfdc3) | 0x1c;
 #endif
     spriteStatus(sprite) |= 1;
@@ -158,11 +158,11 @@ extern BeamSoundPair beam_out_samples[];   /**< DOS 0x160d2c */
 extern BeamSoundPair beam_in_samples[];    /**< DOS 0x160d30 */
 
 /** Reads a signed sprite coordinate from the high half of an unaligned word. */
-#define beamCoordinate(sprite, offset) (*(int *)((sprite)->data + (offset) - 2) >> 16)
+#define beamCoordinate(sprite, offset) (*(int *)((byte *)(sprite) + (offset) - 2) >> 16)
 
-#define BEAM_STATUS(sprite) (*(byte *)((sprite)->data + Status))
-#define BEAM_FLAGS(sprite) (*(ushort *)((sprite)->data + DrawFlags))
-#define BEAM_FLAGS_LOW(sprite) (*(byte *)((sprite)->data + DrawFlags))
+#define BEAM_STATUS(sprite) (*(byte *)((byte *)(sprite) + Status))
+#define BEAM_FLAGS(sprite) (*(ushort *)((byte *)(sprite) + DrawFlags))
+#define BEAM_FLAGS_LOW(sprite) (*(byte *)((byte *)(sprite) + DrawFlags))
 #define DOS_BEAM_REFRESH() \
     newwins_run_window_events((undefined4)&g_main_window, 0); \
     if (callback) callback(); \
@@ -174,9 +174,9 @@ inline void beamPrepareDraw(Sprite *sprite)
     BEAM_STATUS(sprite) |= 1;
     BEAM_FLAGS_LOW(sprite) |= 0x1c;
 }
-#define BEAM_VALUE(sprite, field) (*(int *)((sprite)->data + (field)))
+#define BEAM_VALUE(sprite, field) (*(int *)((byte *)(sprite) + (field)))
 /** Play the DOS transporter overlay, dissolve, and audio for the selected sprites. */
-void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *callback, undefined4 effect)
+void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *callback, signed char effect)
 {
     BeamSprite *beams = (BeamSprite *)util_alloc_zeroed_b(count * sizeof(BeamSprite), (undefined4)"..\\bridge\\energize.cpp", 0x3b);
     srand(count);
@@ -346,7 +346,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
 #undef DOS_BEAM_REFRESH
 #undef BEAM_VALUE
 #else
-void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *callback, undefined4 effect)
+void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *callback, signed char effect)
 {
     static char *const overlayNames[] = {"teffect.spr", "chodbeam.spr"};
     static char *const sampleNames[][2] = {

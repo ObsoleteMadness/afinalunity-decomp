@@ -210,12 +210,12 @@ void astgrid_drawgrids_screen_points(signed char planes, short x_cells, short y_
   }
 
   astgrid_renderpoints_transformed_buffer(state.point_count, (Menu *)state.world_points, (Menu *)state.screen_points);
-  awayteam_35064(clip_rect);
+  screen_set_clip(clip_rect);
   if (planes & 1) {
     state.point_index = state.yz_begin;
     state.row_index_or_count = (short)((state.yz_y_lines - state.point_index) / 2);
     for (state.line_index = 0; state.line_index < state.row_index_or_count; state.line_index++) {
-      awayteam_clip_rect_contains(state.screen_points[state.point_index].get_x(),
+      screen_draw_line(state.screen_points[state.point_index].get_x(),
                                   state.screen_points[state.point_index].get_y(),
                                   state.screen_points[state.point_index + state.row_index_or_count].get_x(),
                                   state.screen_points[state.point_index + state.row_index_or_count].get_y(), 0x86);
@@ -224,7 +224,7 @@ void astgrid_drawgrids_screen_points(signed char planes, short x_cells, short y_
     state.point_index = state.yz_y_lines;
     state.row_index_or_count = (short)((state.xz_begin - state.point_index) / 2);
     for (state.line_index = 0; state.line_index < state.row_index_or_count; state.line_index++) {
-      awayteam_clip_rect_contains(state.screen_points[state.point_index].get_x(),
+      screen_draw_line(state.screen_points[state.point_index].get_x(),
                                   state.screen_points[state.point_index].get_y(),
                                   state.screen_points[state.point_index + state.row_index_or_count].get_x(),
                                   state.screen_points[state.point_index + state.row_index_or_count].get_y(), 0x86);
@@ -235,7 +235,7 @@ void astgrid_drawgrids_screen_points(signed char planes, short x_cells, short y_
     state.point_index = state.xy_begin;
     state.row_index_or_count = (short)((state.xy_y_lines - state.point_index) / 2);
     for (state.line_index = 0; state.line_index < state.row_index_or_count; state.line_index++) {
-      awayteam_clip_rect_contains(state.screen_points[state.point_index].get_x(),
+      screen_draw_line(state.screen_points[state.point_index].get_x(),
                                   state.screen_points[state.point_index].get_y(),
                                   state.screen_points[state.point_index + state.row_index_or_count].get_x(),
                                   state.screen_points[state.point_index + state.row_index_or_count].get_y(), 0x86);
@@ -244,7 +244,7 @@ void astgrid_drawgrids_screen_points(signed char planes, short x_cells, short y_
     state.point_index = state.xy_y_lines;
     state.row_index_or_count = (short)((state.yz_begin - state.point_index) / 2);
     for (state.line_index = 0; state.line_index < state.row_index_or_count; state.line_index++) {
-      awayteam_clip_rect_contains(state.screen_points[state.point_index].get_x(),
+      screen_draw_line(state.screen_points[state.point_index].get_x(),
                                   state.screen_points[state.point_index].get_y(),
                                   state.screen_points[state.point_index + state.row_index_or_count].get_x(),
                                   state.screen_points[state.point_index + state.row_index_or_count].get_y(), 0x86);
@@ -255,7 +255,7 @@ void astgrid_drawgrids_screen_points(signed char planes, short x_cells, short y_
     state.point_index = state.xz_begin;
     state.row_index_or_count = (short)((state.xz_z_lines - state.point_index) / 2);
     for (state.line_index = 0; state.line_index < state.row_index_or_count; state.line_index++) {
-      awayteam_clip_rect_contains(state.screen_points[state.point_index].get_x(),
+      screen_draw_line(state.screen_points[state.point_index].get_x(),
                                   state.screen_points[state.point_index].get_y(),
                                   state.screen_points[state.point_index + state.row_index_or_count].get_x(),
                                   state.screen_points[state.point_index + state.row_index_or_count].get_y(), 0x86);
@@ -264,7 +264,7 @@ void astgrid_drawgrids_screen_points(signed char planes, short x_cells, short y_
     state.point_index = state.xz_z_lines;
     state.row_index_or_count = (short)((state.xz_end - state.point_index) / 2);
     for (state.line_index = 0; state.line_index < state.row_index_or_count; state.line_index++) {
-      awayteam_clip_rect_contains(state.screen_points[state.point_index].get_x(),
+      screen_draw_line(state.screen_points[state.point_index].get_x(),
                                   state.screen_points[state.point_index].get_y(),
                                   state.screen_points[state.point_index + state.row_index_or_count].get_x(),
                                   state.screen_points[state.point_index + state.row_index_or_count].get_y(), 0x86);
@@ -283,16 +283,16 @@ void astgrid_draw_projected_outline(undefined4 point_count, Menu *grid_points, S
   int edge_index;
 
   astgrid_renderpoints_transformed_buffer(point_count, grid_points, (Menu *)screen_points);
-  awayteam_35064(clip_rect);
+  screen_set_clip(clip_rect);
   for (edge_index = 1; edge_index <= 7; edge_index++) {
-    awayteam_clip_rect_contains(screen_points[edge_index * 4].get_x(), screen_points[edge_index * 4].get_y(),
+    screen_draw_line(screen_points[edge_index * 4].get_x(), screen_points[edge_index * 4].get_y(),
                                 screen_points[edge_index * 4 + 1].get_x(), screen_points[edge_index * 4 + 1].get_y(), outline_color);
-    awayteam_clip_rect_contains(screen_points[edge_index * 4 + 2].get_x(), screen_points[edge_index * 4 + 2].get_y(),
+    screen_draw_line(screen_points[edge_index * 4 + 2].get_x(), screen_points[edge_index * 4 + 2].get_y(),
                                 screen_points[edge_index * 4 + 3].get_x(), screen_points[edge_index * 4 + 3].get_y(), outline_color);
   }
-  awayteam_clip_rect_contains(screen_points[0].get_x(), screen_points[0].get_y(),
+  screen_draw_line(screen_points[0].get_x(), screen_points[0].get_y(),
                               screen_points[3].get_x(), screen_points[3].get_y(), outline_color);
-  awayteam_clip_rect_contains(screen_points[32].get_x(), screen_points[32].get_y(),
+  screen_draw_line(screen_points[32].get_x(), screen_points[32].get_y(),
                               screen_points[35].get_x(), screen_points[35].get_y(), outline_color);
 }
 
@@ -434,12 +434,12 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
   }
 
   astgrid_renderpoints_transformed_buffer(point_count, (Menu *)world_points, (Menu *)screen_points);
-  awayteam_35064(clip_rect);
+  screen_set_clip(clip_rect);
 
   point_index = yz_start;
   lines = (yz_second - point_index) / 2;
   for (line_index = 0; line_index < lines; line_index++) {
-    awayteam_clip_rect_contains((int)(short)phasanim_42e30((Menu *)&screen_points[point_index]),
+    screen_draw_line((int)(short)phasanim_42e30((Menu *)&screen_points[point_index]),
                                  (int)(short)phasanim_42e10((Menu *)&screen_points[point_index]),
                                  (int)(short)phasanim_42e30((Menu *)&screen_points[point_index + lines]),
                                  (int)(short)phasanim_42e10((Menu *)&screen_points[point_index + lines]), 0x82);
@@ -449,7 +449,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
   point_index = yz_second;
   lines = (xz_start - point_index) / 2;
   for (line_index = 0; line_index < lines; line_index++) {
-    awayteam_clip_rect_contains((int)(short)phasanim_42e30((Menu *)&screen_points[point_index]),
+    screen_draw_line((int)(short)phasanim_42e30((Menu *)&screen_points[point_index]),
                                  (int)(short)phasanim_42e10((Menu *)&screen_points[point_index]),
                                  (int)(short)phasanim_42e30((Menu *)&screen_points[point_index + lines]),
                                  (int)(short)phasanim_42e10((Menu *)&screen_points[point_index + lines]), 0x82);
@@ -459,7 +459,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
   point_index = xy_start;
   lines = (xy_second - point_index) / 2;
   for (line_index = 0; line_index < lines; line_index++) {
-    awayteam_clip_rect_contains((int)(short)phasanim_42e30((Menu *)&screen_points[point_index]),
+    screen_draw_line((int)(short)phasanim_42e30((Menu *)&screen_points[point_index]),
                                  (int)(short)phasanim_42e10((Menu *)&screen_points[point_index]),
                                  (int)(short)phasanim_42e30((Menu *)&screen_points[point_index + lines]),
                                  (int)(short)phasanim_42e10((Menu *)&screen_points[point_index + lines]), 0x82);
@@ -469,7 +469,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
   point_index = xy_second;
   lines = (yz_start - point_index) / 2;
   for (line_index = 0; line_index < lines; line_index++) {
-    awayteam_clip_rect_contains((int)(short)phasanim_42e30((Menu *)&screen_points[point_index]),
+    screen_draw_line((int)(short)phasanim_42e30((Menu *)&screen_points[point_index]),
                                  (int)(short)phasanim_42e10((Menu *)&screen_points[point_index]),
                                  (int)(short)phasanim_42e30((Menu *)&screen_points[point_index + lines]),
                                  (int)(short)phasanim_42e10((Menu *)&screen_points[point_index + lines]), 0x82);
@@ -479,7 +479,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
   point_index = xz_start;
   lines = (xz_second - point_index) / 2;
   for (line_index = 0; line_index < lines; line_index++) {
-    awayteam_clip_rect_contains((int)(short)phasanim_42e30((Menu *)&screen_points[point_index]),
+    screen_draw_line((int)(short)phasanim_42e30((Menu *)&screen_points[point_index]),
                                  (int)(short)phasanim_42e10((Menu *)&screen_points[point_index]),
                                  (int)(short)phasanim_42e30((Menu *)&screen_points[point_index + lines]),
                                  (int)(short)phasanim_42e10((Menu *)&screen_points[point_index + lines]), 0x82);
@@ -489,7 +489,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
   point_index = xz_second;
   lines = (xz_end - point_index) / 2;
   for (line_index = 0; line_index < lines; line_index++) {
-    awayteam_clip_rect_contains((int)(short)phasanim_42e30((Menu *)&screen_points[point_index]),
+    screen_draw_line((int)(short)phasanim_42e30((Menu *)&screen_points[point_index]),
                                  (int)(short)phasanim_42e10((Menu *)&screen_points[point_index]),
                                  (int)(short)phasanim_42e30((Menu *)&screen_points[point_index + lines]),
                                  (int)(short)phasanim_42e10((Menu *)&screen_points[point_index + lines]), 0x82);
@@ -919,7 +919,7 @@ void astgrid_draw_galaxy_bound_faces(char draw_far_faces)
         first_y = (float)faces[face_index][edge_index].get_y();
         second_x = (float)faces[face_index][(edge_index + 1) % 4].get_x();
         second_y = (float)faces[face_index][(edge_index + 1) % 4].get_y();
-        awayteam_clip_rect_contains((int)first_x, (int)first_y, (int)second_x, (int)second_y, (int)(short)edge_color);
+        screen_draw_line((int)first_x, (int)first_y, (int)second_x, (int)second_y, (int)(short)edge_color);
       }
     }
   }
@@ -942,6 +942,6 @@ void astgrid_draw_centered_text(undefined4 center_x,undefined4 y,Menu *label)
   uint label_width;
   
   label_width = awayteam_33d30(label,1000);
-  awayteam_33e06((int)(short)center_x - (int)label_width / 2,(int)(short)y,label);
+  screen_draw_text((int)(short)center_x - (int)label_width / 2,(int)(short)y,label);
   return;
 }

@@ -1090,7 +1090,7 @@ dispatch_events:
       if (frame.result >= 0) goto finish_dispatch;
     }
   }
-  awayteam_3bc19(1);
+  awayteam_pump(1);
   frame.result = window_dispatch_event((int *)&g_main_window,10,&frame.pending_mode,3);
   if (frame.result >= 0 || frame.result == -3) goto finish_dispatch;
   /* Preserve the last position before polling and draining button events. */
@@ -1289,7 +1289,7 @@ undefined4 newwins_1c7b5(int param_1,undefined4 param_2,int param_3)
     local_14 = (*(int *)(local_18 + 0x44) != 0) ? *(int *)(local_18 + 0x3c) : *(int *)(local_18 + 0x38);
   }
   if (local_14 != 0) {
-    awayteam_36113(*(int *)(local_18 + 0x1e) >> 0x10,*(int *)(local_18 + 0x20) >> 0x10,local_14);
+    screen_draw_transparent(*(int *)(local_18 + 0x1e) >> 0x10,*(int *)(local_18 + 0x20) >> 0x10,local_14);
   }
   awayteam_update_span_bounds (*(int *)(local_18 + 0x1e) >> 0x10,*(int *)(local_18 + 0x20) >> 0x10, *(int *)(local_18 + 0x22) >> 0x10,*(int *)(local_18 + 0x24) >> 0x10);
   if (((*(unsigned *)(local_18 + 0x15) & 0x10) == 0) && (param_3 != 0)) {
@@ -1352,19 +1352,19 @@ int * newwins_1c959(int *param_1,undefined4 param_2,undefined4 param_3,undefined
   param_1[0x10] = param_9;
   param_1[0x11] = 0;
   param_1[0x12] = awaycurs_cursor_stack(0xffffffff);
-  handler.event = 8;
+  handler.event = WIN_DRAW;
   handler.arg = (long)param_1;
   handler.callback = (void *)newwins_1c7b5;
   newwins_add_item(param_1, &handler);
-  handler.event = 3;
+  handler.event = WIN_PRESS;
   handler.arg = param_10;
   handler.callback = (void *)newwins_1c889;
   newwins_add_item(param_1, &handler);
-  handler.event = 6;
+  handler.event = WIN_ENTER;
   handler.arg = 0;
   handler.callback = (void *)newwins_1c917;
   newwins_add_item(param_1, &handler);
-  handler.event = 7;
+  handler.event = WIN_LEAVE;
   handler.arg = 1;
   handler.callback = (void *)newwins_1c917;
   newwins_add_item(param_1, &handler);
@@ -1525,9 +1525,9 @@ undefined4 newwins_draw_themed_frame(BorderedWindow *window)
   for (position = BORDER_COORD(window, left) + BORDER_SIZE(theme->left.width) +
                         BORDER_SIZE(theme->top.width) / 2;
        position <= end; position += BORDER_SIZE(theme->top.width)) {
-    awayteam_329bc(position, BORDER_SIZE(theme->top.height) / 2 + BORDER_COORD(window, top),
+    screen_draw_image_clipped(position, BORDER_SIZE(theme->top.height) / 2 + BORDER_COORD(window, top),
                    resmgr_entry_ptr(g_window_count, (short)theme->top.sprite));
-    awayteam_329bc(position, BORDER_COORD(window, bottom) - BORDER_SIZE(theme->bottom.height) / 2 + 1,
+    screen_draw_image_clipped(position, BORDER_COORD(window, bottom) - BORDER_SIZE(theme->bottom.height) / 2 + 1,
                    resmgr_entry_ptr(g_window_count, (short)theme->bottom.sprite));
   }
 
@@ -1536,22 +1536,22 @@ undefined4 newwins_draw_themed_frame(BorderedWindow *window)
   for (position = BORDER_COORD(window, top) + BORDER_SIZE(theme->top.height) +
                         BORDER_SIZE(theme->left.height) / 2;
        position <= end; position += BORDER_SIZE(theme->left.height)) {
-    awayteam_329bc(BORDER_SIZE(theme->left.width) / 2 + BORDER_COORD(window, left), position,
+    screen_draw_image_clipped(BORDER_SIZE(theme->left.width) / 2 + BORDER_COORD(window, left), position,
                    resmgr_entry_ptr(g_window_count, (short)theme->left.sprite));
-    awayteam_329bc(BORDER_COORD(window, right) - BORDER_SIZE(theme->right.width) / 2 + 1, position,
+    screen_draw_image_clipped(BORDER_COORD(window, right) - BORDER_SIZE(theme->right.width) / 2 + 1, position,
                    resmgr_entry_ptr(g_window_count, (short)theme->right.sprite));
   }
 
-  awayteam_329bc(BORDER_SIZE(theme->upper_left.width) / 2 + BORDER_COORD(window, left),
+  screen_draw_image_clipped(BORDER_SIZE(theme->upper_left.width) / 2 + BORDER_COORD(window, left),
                  BORDER_SIZE(theme->upper_left.height) / 2 + BORDER_COORD(window, top),
                  resmgr_entry_ptr(g_window_count, (short)theme->upper_left.sprite));
-  awayteam_329bc(BORDER_COORD(window, right) - BORDER_SIZE(theme->upper_right.width) / 2 + 1,
+  screen_draw_image_clipped(BORDER_COORD(window, right) - BORDER_SIZE(theme->upper_right.width) / 2 + 1,
                  BORDER_SIZE(theme->upper_right.height) / 2 + BORDER_COORD(window, top),
                  resmgr_entry_ptr(g_window_count, (short)theme->upper_right.sprite));
-  awayteam_329bc(BORDER_SIZE(theme->lower_left.width) / 2 + BORDER_COORD(window, left),
+  screen_draw_image_clipped(BORDER_SIZE(theme->lower_left.width) / 2 + BORDER_COORD(window, left),
                  BORDER_COORD(window, bottom) - BORDER_SIZE(theme->lower_left.height) / 2,
                  resmgr_entry_ptr(g_window_count, (short)theme->lower_left.sprite));
-  awayteam_329bc(BORDER_COORD(window, right) - BORDER_SIZE(theme->lower_right.width) / 2 + 1,
+  screen_draw_image_clipped(BORDER_COORD(window, right) - BORDER_SIZE(theme->lower_right.width) / 2 + 1,
                  BORDER_COORD(window, bottom) - BORDER_SIZE(theme->lower_right.height) / 2,
                  resmgr_entry_ptr(g_window_count, (short)theme->lower_right.sprite));
 
@@ -1735,7 +1735,7 @@ undefined4 newwins_1d91a(int param_1,char *param_2)
     local_14 = 0;
   }
   awayteam_select_font(*(int *)(iVar1 + 0x58) + local_14);
-  awayteam_33e06(*(int *)(iVar1 + 0x5c) / 2 + (*(int *)(param_1 + 0x1e) >> 0x10), *(int *)(param_1 + 0x20) >> 0x10,*(Menu **)(param_2 + 0xc));
+  screen_draw_text(*(int *)(iVar1 + 0x5c) / 2 + (*(int *)(param_1 + 0x1e) >> 0x10), *(int *)(param_1 + 0x20) >> 0x10,*(Menu **)(param_2 + 0xc));
   awayteam_update_span_bounds (*(int *)(param_1 + 0x1e) >> 0x10,*(int *)(param_1 + 0x20) >> 0x10, *(int *)(param_1 + 0x22) >> 0x10,*(int *)(param_1 + 0x24) >> 0x10);
   awayteam_restore_draw_state();
   return 0xffffffff;
@@ -1970,7 +1970,7 @@ undefined4 newwins_1df96(int param_1,int param_2)
   local_18 = *(int *)(local_20 + 100) + (*(int *)(param_1 + 0x20) >> 0x10);
   local_14 = *(int *)(local_20 + 0x6c) + (*(int *)(param_1 + 0x1e) >> 0x10);
   while (*local_1c != 0) {
-    awayteam_33e06(local_14, local_18, (Menu *)*local_1c);
+    screen_draw_text(local_14, local_18, (Menu *)*local_1c);
     local_18 += *(int *)(local_20 + 0x60) + *(int *)(local_20 + 0x74);
     local_1c++;
   }
@@ -1990,7 +1990,7 @@ undefined4 newwins_1e070(int param_1,int param_2)
   uVar1 = *(undefined4 *)(param_2 + 0xc);
   iVar2 = (*(int *)(param_1 + 0x20) >> 0x10) + 0x3a;
   iVar3 = (*(int *)(param_1 + 0x1e) >> 0x10) + 0x1d;
-  awayteam_329bc(iVar3, iVar2 - 0x1d, resmgr_entry_ptr(g_window_count, 8));
+  screen_draw_image_clipped(iVar3, iVar2 - 0x1d, resmgr_entry_ptr(g_window_count, 8));
   sprite_2421e(uVar1, iVar3 + 1, iVar2 - 4, 0);
   return 0xffffffff;
 }
@@ -2186,7 +2186,7 @@ int * newwins_1e3d0(int *param_1,int param_2,int param_3,char *param_4,int param
   }
   param_1[0x53] = (int)local_38;
   adminmnu_set_layer(param_1[0x53],newwins_20d78(param_1) + 10);
-  handler.event = 3;
+  handler.event = WIN_PRESS;
   handler.arg = (long)param_1;
   handler.callback = (void *)newwins_dialog_event;
   newwins_add_item(param_1[0x53], &handler);
@@ -2232,7 +2232,7 @@ int * newwins_1e3d0(int *param_1,int param_2,int param_3,char *param_4,int param
     *(short *)(local_74 + 7) = (short)local_74[6] + 0x1e;
     *(short *)((char *)local_74 + 0x1e) = *(short *)((char *)local_74 + 0x1a) + 0x39;
     *(undefined2 *)(local_2c + 0x1e) = 0xffe8;
-    handler.event = 8;
+    handler.event = WIN_DRAW;
     handler.arg = (long)(param_1 + 0x23);
     handler.callback = (void *)newwins_1e070;
     newwins_add_item(local_74, &handler);
@@ -2240,11 +2240,11 @@ int * newwins_1e3d0(int *param_1,int param_2,int param_3,char *param_4,int param
     handler.arg = param_1[0x52];
     handler.callback = (void *)newwins_1df96;
     newwins_add_item(local_28, &handler);
-    handler.event = 3;
+    handler.event = WIN_PRESS;
     handler.arg = (long)param_1;
     handler.callback = (void *)newwins_dialog_event;
     newwins_add_item(local_28, &handler);
-    handler.event = 5;
+    handler.event = WIN_KEY;
     newwins_add_item(local_28, &handler);
     local_58 = local_58 + (*(int *)(local_50 + 0x13) >> 0x18) + (*(int *)(local_50 + 0x10) >> 0x18);
     local_54 = local_54 + (*(int *)(local_50 + 0xe) >> 0x18) + (*(int *)(local_50 + 0xb) >> 0x18);
@@ -2491,14 +2491,14 @@ undefined4 newwins_1f09b(int param_1,undefined4 param_2,undefined4 *param_3)
       local_60 = local_54;
       *(byte *)((char *)local_54 + 0x15) |= 0x20;
       // The window manager copies the full 20-byte record, including the callback at +0x10.
-      handler.event = 7;
+      handler.event = WIN_LEAVE;
       handler.arg = local_24;
       handler.callback = (void *)newwins_1ee01;
       newwins_add_item(local_60, &handler);
-      handler.event = 6;
+      handler.event = WIN_ENTER;
       handler.callback = (void *)newwins_1edc8;
       newwins_add_item(local_60, &handler);
-      handler.event = 3;
+      handler.event = WIN_PRESS;
       handler.callback = (void *)newwins_1d575;
       newwins_add_item(local_60, &handler);
       local_30 = local_3c;
@@ -2535,7 +2535,7 @@ undefined4 newwins_1f09b(int param_1,undefined4 param_2,undefined4 *param_3)
     if ((*(int *)(local_44 + 0x94) == local_24) && (*(int *)(local_44 + 0x84) != 1)) {
       awayteam_select_font(*(int *)(local_40 + 0x58) + 1);
     }
-    awayteam_33e06((*(int *)(param_1 + 0x1e) >> 0x10) + local_38, (*(int *)(param_1 + 0x20) >> 0x10) + local_3c,local_1c);
+    screen_draw_text((*(int *)(param_1 + 0x1e) >> 0x10) + local_38, (*(int *)(param_1 + 0x20) >> 0x10) + local_3c,local_1c);
     awayteam_select_font(*(undefined4 *)(local_40 + 0x58));
     local_3c = local_3c + *(int *)(local_40 + 0x60) + *(int *)(local_40 + 0x74);
     local_20++;
@@ -2806,8 +2806,8 @@ undefined4 newwins_1fe10(int param_1,char *param_2)
     local_14 = 0;
   }
   local_14 += *(int *)(param_1 + 0x1e) >> 0x10;
-  awayteam_329bc(local_14 + 0xb, (*(int *)(param_1 + 0x20) >> 0x10) + 5, resmgr_entry_ptr(g_window_count, (local_20 != 0) ? (short)9 : (short)10));
-  awayteam_33e06(*(int *)(local_24 + 0x5c) / 2 + local_14 + 0x16, *(int *)(param_1 + 0x20) >> 0x10, self);
+  screen_draw_image_clipped(local_14 + 0xb, (*(int *)(param_1 + 0x20) >> 0x10) + 5, resmgr_entry_ptr(g_window_count, (local_20 != 0) ? (short)9 : (short)10));
+  screen_draw_text(*(int *)(local_24 + 0x5c) / 2 + local_14 + 0x16, *(int *)(param_1 + 0x20) >> 0x10, self);
   awayteam_update_span_bounds(*(int *)(param_1 + 0x1e) >> 0x10, (*(int *)(param_1 + 0x20) >> 0x10) - 4, *(int *)(param_1 + 0x22) >> 0x10, *(int *)(param_1 + 0x24) >> 0x10);
   awayteam_restore_draw_state();
   return 0xffffffff;
@@ -2916,7 +2916,7 @@ int * newwins_1ffb2(int *param_1,int param_2,int param_3,char *param_4,int param
   *(short *)(local_70 + 7) = (short)local_70[6] + 0x1e;
   *(short *)((char *)local_70 + 0x1e) = *(short *)((char *)local_70 + 0x1a) + 0x39;
   *(undefined2 *)(local_5c + 0x1e) = 0xffe8;
-  handler.event = 8;
+  handler.event = WIN_DRAW;
   handler.arg = (long)(param_1 + 0x23);
   handler.callback = (void *)newwins_1e070;
   newwins_add_item(local_70, &handler);
@@ -2929,7 +2929,7 @@ int * newwins_1ffb2(int *param_1,int param_2,int param_3,char *param_4,int param
     local_6c = (int *)0x0;
   }
   local_24 = local_6c;
-  handler.event = 8;
+  handler.event = WIN_DRAW;
   handler.arg = param_1[0x52];
   handler.callback = (void *)newwins_1df96;
   newwins_add_item(local_6c, &handler);
@@ -2945,19 +2945,19 @@ int * newwins_1ffb2(int *param_1,int param_2,int param_3,char *param_4,int param
       local_90 = (int *)0x0;
     }
     local_58 = local_90;
-    handler.event = 6;
+    handler.event = WIN_ENTER;
     handler.arg = *(int *)(local_14 * 4 + param_5);
     handler.callback = (void *)newwins_1fe10;
     newwins_add_item(local_90, &handler);
-    handler.event = 7;
+    handler.event = WIN_LEAVE;
     handler.arg = *(int *)(local_14 * 4 + param_5);
     handler.callback = (void *)newwins_1fe10;
     newwins_add_item(local_58, &handler);
-    handler.event = 3;
+    handler.event = WIN_PRESS;
     handler.arg = local_14;
     handler.callback = (void *)newwins_1d575;
     newwins_add_item(local_58, &handler);
-    handler.event = 8;
+    handler.event = WIN_DRAW;
     handler.arg = *(int *)(local_14 * 4 + param_5);
     handler.callback = (void *)newwins_1fe10;
     newwins_add_item(local_58, &handler);
@@ -3107,7 +3107,7 @@ int * newwins_206df(int *param_1,int param_2,int param_3,char *param_4,int param
     local_6c = (int *)0x0;
   }
   local_24 = local_6c;
-  handler.event = 8;
+  handler.event = WIN_DRAW;
   handler.arg = param_1[0x21];
   handler.callback = (void *)newwins_1df96;
   newwins_add_item(local_6c, &handler);
@@ -3121,19 +3121,19 @@ int * newwins_206df(int *param_1,int param_2,int param_3,char *param_4,int param
       local_90 = (int *)0x0;
     }
     local_58 = local_90;
-    handler.event = 6;
+    handler.event = WIN_ENTER;
     handler.arg = *(undefined4 *)(local_14 * 4 + param_5);
     handler.callback = (void *)newwins_1fe10;
     newwins_add_item(local_90, &handler);
-    handler.event = 7;
+    handler.event = WIN_LEAVE;
     handler.arg = *(undefined4 *)(local_14 * 4 + param_5);
     handler.callback = (void *)newwins_1fe10;
     newwins_add_item(local_58, &handler);
-    handler.event = 3;
+    handler.event = WIN_PRESS;
     handler.arg = local_14;
     handler.callback = (void *)newwins_1d575;
     newwins_add_item(local_58, &handler);
-    handler.event = 8;
+    handler.event = WIN_DRAW;
     handler.arg = *(int *)(local_14 * 4 + param_5);
     handler.callback = (void *)newwins_1fe10;
     newwins_add_item(local_58, &handler);

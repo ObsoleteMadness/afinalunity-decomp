@@ -289,7 +289,7 @@ undefined4 bridge_5f459(undefined4 unusedWindow,int event)
   hotspot = *(BridgeHotspot **)(event + 0xc);
   if (hotspot != 0) {
     int textWidth = awayteam_33d30((Menu *)hotspot->label,strlen(hotspot->label));
-    awayteam_33e06(0x21f - (int)textWidth / 2,0x188,(Menu *)hotspot->label);
+    screen_draw_text(0x21f - (int)textWidth / 2,0x188,(Menu *)hotspot->label);
     switch (hotspot->action) {
     case 0x32:
     case 0x33:
@@ -884,7 +884,7 @@ undefined4 bridge_608f1(int rowWindow,int event)
       undefined4 *destinationRecord = (undefined4 *)*entry;
       strcpy(displayText,(char *)*destinationRecord);
       fvfaudio_16824((Menu *)displayText,0x122);
-      awayteam_33e06(*(int *)(rowWindow + 0x1e) >> 0x10,*(int *)(rowWindow + 0x20) >> 0x10, (Menu *)displayText);
+      screen_draw_text(*(int *)(rowWindow + 0x1e) >> 0x10,*(int *)(rowWindow + 0x20) >> 0x10, (Menu *)displayText);
     }
     awayteam_update_span_bounds (*(int *)(rowWindow + 0x1e) >> 0x10,*(int *)(rowWindow + 0x20) >> 0x10, *(int *)(rowWindow + 0x22) >> 0x10,*(int *)(rowWindow + 0x24) >> 0x10);
     awayteam_restore_draw_state();
@@ -914,7 +914,7 @@ undefined4 bridge_60ac3(int statusWindow)
   cpputils_fill_rect(0xfb,0x187,0x1d2,0x19a,0x80);
   strcpy(statusText,"SECTOR: ");
   strcat(statusText,astro_48ec6(g_bridge_current_sector));
-  awayteam_33e06(9,0x18b,(Menu *)statusText);
+  screen_draw_text(9,0x18b,(Menu *)statusText);
   if ((unsigned short)g_bridge_speed_setting != (unsigned short)0) {
     runtime_b0b03(statusText,"LY:%5.1f", (double)((float)*(int *)(g_ast_stat + 0x240) * (1.0 - *(float *)(g_ast_stat + 8))));
   }
@@ -926,7 +926,7 @@ undefined4 bridge_60ac3(int statusWindow)
       runtime_b0b03(statusText,"IMPL: %.1f",(double)*(int *)(g_ast_stat + 0x10) / (*(double *)&g_bridge_impulse_divisor));
     }
   }
-  awayteam_33e06(0xa8,0x18b,(Menu *)statusText);
+  screen_draw_text(0xa8,0x18b,(Menu *)statusText);
   if (!!(g_bridge_status_shown)) {
     if (*(signed char *)(g_ast_stat + 0xc) != (signed char)'\0') {
       strcpy(statusText,"DEST: ");
@@ -937,7 +937,7 @@ undefined4 bridge_60ac3(int statusWindow)
     strcat(statusText,(char *)(g_ast_stat + 0x7c));
     fvfaudio_16824((Menu *)statusText,0xd0);
     if (*(signed char *)(g_ast_stat + 0x7c) != (signed char)'\0') {
-      awayteam_33e06(0xff,0x18b,(Menu *)statusText);
+      screen_draw_text(0xff,0x18b,(Menu *)statusText);
     }
   }
   awayteam_update_span_bounds (*(int *)(statusWindow + 0x1e) >> 0x10,*(int *)(statusWindow + 0x20) >> 0x10, *(int *)(statusWindow + 0x22) >> 0x10,*(int *)(statusWindow + 0x24) >> 0x10);
@@ -1023,7 +1023,7 @@ void bridge_61012(undefined4 bridgeWindow)
   WinHandler handler;
   void *window;
 
-  handler.event = 5;
+  handler.event = WIN_KEY;
   handler.arg = 0x0;
   handler.callback = (void *)(bridge_60fac);
   newwins_add_item(bridgeWindow,&handler);
@@ -1037,15 +1037,15 @@ void bridge_61012(undefined4 bridgeWindow)
         0);
     *(NewwinsWindow **)(&g_bridge_hotspot_button + hotspotIndex * 0x24) = (NewwinsWindow *)window;
     adminmnu_set_layer(*(undefined4 *)(&g_bridge_hotspot_button + hotspotIndex * 0x24), *(undefined4 *)(&g_bridge_hotspot_action + hotspotIndex * 0x24));
-    handler.event = 6;
+    handler.event = WIN_ENTER;
     handler.arg = (long)&((BridgeHotspot *)&g_bridge_hotspots)[hotspotIndex];
     handler.callback = (void *)(bridge_5f459);
     newwins_add_item(window,&handler);
-    handler.event = 3;
+    handler.event = WIN_PRESS;
     handler.arg = (long)&((BridgeHotspot *)&g_bridge_hotspots)[hotspotIndex];
     handler.callback = (void *)(bridge_room_empty);
     newwins_add_item(window,&handler);
-    handler.event = 7;
+    handler.event = WIN_LEAVE;
     handler.arg = 0x0;
     handler.callback = (void *)(bridge_5f459);
     newwins_add_item(window,&handler);
@@ -1066,34 +1066,34 @@ void bridge_61012(undefined4 bridgeWindow)
   }
   adminmnu_set_layer(g_bridge_advice_sprite,1000);
   *(NewwinsWindow **)&g_bridge_row_buttons = new("..\\bridge\\bridge.cpp",0x4c9) NewwinsWindow((void *)bridgeWindow,0xab,0x1a7,0x1d1,0x1b6,0);
-  handler.event = 8;
+  handler.event = WIN_DRAW;
   handler.arg = 0x0;
   handler.callback = (void *)(bridge_608f1);
   newwins_add_item(g_bridge_row_buttons,&handler);
-  handler.event = 3;
+  handler.event = WIN_PRESS;
   handler.arg = 0x0;
   handler.callback = (void *)(bridge_60823);
   newwins_add_item(g_bridge_row_buttons,&handler);
   *(NewwinsWindow **)&g_bridge_window_a = new("..\\bridge\\bridge.cpp",0x4cd) NewwinsWindow((void *)bridgeWindow,0xab,0x1bb,0x1d1,0x1ca,0);
-  handler.event = 8;
+  handler.event = WIN_DRAW;
   handler.arg = 0x1;
   handler.callback = (void *)(bridge_608f1);
   newwins_add_item(g_bridge_window_a,&handler);
-  handler.event = 3;
+  handler.event = WIN_PRESS;
   handler.arg = 0x1;
   handler.callback = (void *)(bridge_60823);
   newwins_add_item(g_bridge_window_a,&handler);
   *(NewwinsWindow **)&g_bridge_window_b = new("..\\bridge\\bridge.cpp",0x4d1) NewwinsWindow((void *)bridgeWindow,0xab,0x1cf,0x1d1,0x1de,0);
-  handler.event = 8;
+  handler.event = WIN_DRAW;
   handler.arg = 0x2;
   handler.callback = (void *)(bridge_608f1);
   newwins_add_item(g_bridge_window_b,&handler);
-  handler.event = 3;
+  handler.event = WIN_PRESS;
   handler.arg = 0x2;
   handler.callback = (void *)(bridge_60823);
   newwins_add_item(g_bridge_window_b,&handler);
   *(NewwinsWindow **)&g_bridge_window_c = new("..\\bridge\\bridge.cpp",0x4d5) NewwinsWindow((void *)bridgeWindow,3,0x183,0x1d2,0x1a0,0);
-  handler.event = 8;
+  handler.event = WIN_DRAW;
   handler.arg = 0x3;
   handler.callback = (void *)(bridge_60ac3);
   newwins_add_item(g_bridge_window_c,&handler);
@@ -1324,7 +1324,7 @@ uint bridge_loop(int toggleViewOnEntry, Object *initialObject)
   bridge_625c7(&navigationResult);
   astro_4fe29();
   g_vmstate->screen = -1;
-  handler.event = 10;
+  handler.event = WIN_POLL;
   handler.arg = 0;
   handler.callback = (void *)bridge_61ae7;
   handlerId = newwins_add_item(g_bridge_window, &handler);
@@ -1346,7 +1346,7 @@ uint bridge_loop(int toggleViewOnEntry, Object *initialObject)
     bridge_5f5b1(g_bridge_view_button, (char *)&handler, 0);
   }
   if ((int)result < 0) {
-    handler.event = 8;
+    handler.event = WIN_DRAW;
     result = newwins_run_window_events(g_bridge_window, 2);
   }
   newwins_remove_item(g_bridge_window, handlerId);

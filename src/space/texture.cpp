@@ -89,7 +89,7 @@ extern "C" {
 /** Flag tested by texture_89ef5. [inf] Was Ghidra DAT_00167ae5 (DOS 0x167ae5). */
 #define g_tex_flash_b_on (DAT_00167ae5)
 
-/** Ship list passed to awayteam_350ce when drawing ship icons. [inf] Was Ghidra DAT_00167b04 (DOS 0x167b04). */
+/** Ship list passed to screen_draw_vline when drawing ship icons. [inf] Was Ghidra DAT_00167b04 (DOS 0x167b04). */
 #define g_tex_ship_list (DAT_00167b04)
 
 /** Double lower speed threshold in texture_collision_imminent. [inf] Was Ghidra DAT_000fc204 (DOS 0xfc204). */
@@ -666,7 +666,7 @@ void texture_draw_tactical_grid(undefined4 view, undefined4 scene)
   texture_8a4a4(view,scene);
   cpputils_fill_rect(0x51,0x1c,0x111,0xdc,0x82);
   while (g_tactical_grid[frame.line_count].y != 0) {
-    awayteam_35106(g_tactical_grid[frame.line_count].y, g_tactical_grid[frame.line_count].left, g_tactical_grid[frame.line_count].right,0x82);
+    screen_draw_hline(g_tactical_grid[frame.line_count].y, g_tactical_grid[frame.line_count].left, g_tactical_grid[frame.line_count].right,0x82);
     frame.line_count++;
   }
   memset(g_tactical_grid, 0, 35 * sizeof(TacticalGridLine));
@@ -703,8 +703,8 @@ void texture_draw_tactical_grid(undefined4 view, undefined4 scene)
   g_grid_pixel_y = (int)g_grid_offset_y;
   g_grid_pixel_depth = (int)g_grid_offset_depth;
   for (index = 0; index < frame.cell_count; index++) {
-    awayteam_350ce(index * frame.spacing + 0x51 + g_grid_pixel_x,0x1c,0xdc,0x83);
-    awayteam_35106(index * frame.spacing + 0x1c + g_grid_pixel_y,0x51,0x111,0x83);
+    screen_draw_vline(index * frame.spacing + 0x51 + g_grid_pixel_x,0x1c,0xdc,0x83);
+    screen_draw_hline(index * frame.spacing + 0x1c + g_grid_pixel_y,0x51,0x111,0x83);
   }
   frame.line_count = 0;
   for (index = 0; index < (uint)((int)frame.cell_count >> 1); index++) {
@@ -718,7 +718,7 @@ void texture_draw_tactical_grid(undefined4 view, undefined4 scene)
       g_tactical_grid[frame.line_count].left = 0x53 - frame.depth_inset;
       g_tactical_grid[frame.line_count].right = 0x10e - frame.depth_inset;
       g_tactical_grid[frame.line_count].y = frame.depth_row;
-      awayteam_35106(g_tactical_grid[frame.line_count].y, g_tactical_grid[frame.line_count].left, g_tactical_grid[frame.line_count].right,0x83);
+      screen_draw_hline(g_tactical_grid[frame.line_count].y, g_tactical_grid[frame.line_count].left, g_tactical_grid[frame.line_count].right,0x83);
       frame.line_count++;
       if (frame.line_count >= 0x23) {
         break;
@@ -728,13 +728,13 @@ void texture_draw_tactical_grid(undefined4 view, undefined4 scene)
   g_tactical_grid[frame.line_count].y = 0;
   g_tactical_grid[frame.line_count].left = 0;
   g_tactical_grid[frame.line_count].right = 0;
-  awayteam_350ce(0x51,0x1c,0xdc,0x83);
-  awayteam_350ce(0x111,0x1c,0xdc,0x83);
-  awayteam_35106(0x1c,0x51,0x111,0x83);
-  awayteam_35106(0xdc,0x51,0x111,0x83);
-  awayteam_clip_rect_contains(0x50,0xdd,6,0x10a,0x83);
-  awayteam_clip_rect_contains(0xc6,0x10a,0x110,0xdd,0x83);
-  awayteam_clip_rect_contains(5,0x4a,0x50,0x1d,0x83);
+  screen_draw_vline(0x51,0x1c,0xdc,0x83);
+  screen_draw_vline(0x111,0x1c,0xdc,0x83);
+  screen_draw_hline(0x1c,0x51,0x111,0x83);
+  screen_draw_hline(0xdc,0x51,0x111,0x83);
+  screen_draw_line(0x50,0xdd,6,0x10a,0x83);
+  screen_draw_line(0xc6,0x10a,0x110,0xdd,0x83);
+  screen_draw_line(5,0x4a,0x50,0x1d,0x83);
   awayteam_update_span_bounds(4,0x17,0x111,0x10b);
   memcpy(&g_grid_previous_position, &frame.position, sizeof(frame.position));
 }
@@ -836,20 +836,20 @@ void texture_89ef5(int param_1,uint param_2)
     if (*(signed char *)(*(int *)(local_18 * 4 + param_1) + 0x7a4) != (signed char)'\0') {
       if (*(int *)(local_18 * 4 + param_1) == *(int *)&g_Combat_211380->field_0x4) {
         if (g_tex_flash_b_on != (undefined1)0) {
-          awayteam_350ce(*(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x71c), *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + g_tex_ship_list, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x728), *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x714));
+          screen_draw_vline(*(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x71c), *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + g_tex_ship_list, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x728), *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x714));
           cpputils_fill_rect(*(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) + g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + g_tex_ship_list, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x714));
         }
         else {
-          awayteam_350ce(*(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x71c), *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + g_tex_ship_list, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x728),0x85);
+          screen_draw_vline(*(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x71c), *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + g_tex_ship_list, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x728),0x85);
           cpputils_fill_rect(*(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) + g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + g_tex_ship_list,0x85) ;
         }
       }
       else {
-        awayteam_350ce(*(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x71c), *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + g_tex_ship_list, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x728), *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x718));
-        awayteam_350ce(*(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + g_tex_ship_list, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x714));
-        awayteam_350ce(*(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) + g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + g_tex_ship_list, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x714));
-        awayteam_35106(*(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) + g_tex_ship_list, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x714));
-        awayteam_35106(*(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) + g_tex_ship_list, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x714));
+        screen_draw_vline(*(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x71c), *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + g_tex_ship_list, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x728), *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x718));
+        screen_draw_vline(*(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + g_tex_ship_list, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x714));
+        screen_draw_vline(*(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) + g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + g_tex_ship_list, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x714));
+        screen_draw_hline(*(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) + g_tex_ship_list, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x714));
+        screen_draw_hline(*(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) + g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) + g_tex_ship_list, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x714));
       }
       awayteam_update_span_bounds (*(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x720) - g_tex_ship_list, *(int *)(*(int *)(local_18 * 4 + param_1) + 0x71c) + g_tex_ship_list, *(undefined4 *)(*(int *)(local_18 * 4 + param_1) + 0x728));
       *(undefined1 *)(*(int *)(local_18 * 4 + param_1) + 0x711) = 1;
@@ -886,7 +886,7 @@ void texture_8a4a4(int ships, uint count)
   for (idx = 0; idx < count; idx++) {
     if (*(signed char *)(*(int *)(idx * 4 + ships) + 0x7a4) != (signed char)'\0') {
       if (*(signed char *)(*(int *)(idx * 4 + ships) + 0x711) != (signed char)'\0') {
-        awayteam_350ce(*(undefined4 *)(*(int *)(idx * 4 + ships) + 0x71c), *(int *)(*(int *)(idx * 4 + ships) + 0x720) + g_tex_ship_list, *(undefined4 *)(*(int *)(idx * 4 + ships) + 0x728), 0x82);
+        screen_draw_vline(*(undefined4 *)(*(int *)(idx * 4 + ships) + 0x71c), *(int *)(*(int *)(idx * 4 + ships) + 0x720) + g_tex_ship_list, *(undefined4 *)(*(int *)(idx * 4 + ships) + 0x728), 0x82);
         cpputils_fill_rect(*(int *)(*(int *)(idx * 4 + ships) + 0x71c) - g_tex_ship_list, *(int *)(*(int *)(idx * 4 + ships) + 0x720) - g_tex_ship_list, *(int *)(*(int *)(idx * 4 + ships) + 0x71c) + g_tex_ship_list, *(int *)(*(int *)(idx * 4 + ships) + 0x720) + g_tex_ship_list, 0x82);
       }
       *(undefined1 *)(*(int *)(idx * 4 + ships) + 0x711) = 0;
@@ -924,7 +924,7 @@ void texture_grid_zoom_out(void)
         awayteam_3508c(marks[i * 2], marks[i * 2 + 1], 0x82);
       i = 10;
       if (marks[i] != 0)
-        awayteam_clip_rect_contains(marks[i], marks[i + 1], marks[i + 2], marks[i + 3], 0x82);
+        screen_draw_line(marks[i], marks[i + 1], marks[i + 2], marks[i + 3], 0x82);
       memset(ship + 0x72c, 0, 0x3c);
       memset(ship + 0x768, 0, 0x3c);
     }
@@ -962,7 +962,7 @@ void texture_grid_zoom_in(void)
         awayteam_3508c(marks[i * 2], marks[i * 2 + 1], 0x82);
       i = 10;
       if (marks[i] != 0)
-        awayteam_clip_rect_contains(marks[i], marks[i + 1], marks[i + 2], marks[i + 3], 0x82);
+        screen_draw_line(marks[i], marks[i + 1], marks[i + 2], marks[i + 3], 0x82);
       memset(ship + 0x72c, 0, 0x3c);
       memset(ship + 0x768, 0, 0x3c);
     }
@@ -981,7 +981,7 @@ void texture_8a9c5(int ship)
   half_sz = (int)g_tex_ship_list >> 1;
   if (*(signed char *)(ship + 0x7a4) != (signed char)'\0') {
     if (*(signed char *)(ship + 0x711) != (signed char)'\0' && *(byte *)(g_space_env_ptr + 0x74) == 1 && g_ui_mode == 7) {
-      awayteam_350ce(*(undefined4 *)(ship + 0x71c), *(int *)(ship + 0x720) + g_tex_ship_list, *(undefined4 *)(ship + 0x728), 0x82);
+      screen_draw_vline(*(undefined4 *)(ship + 0x71c), *(int *)(ship + 0x720) + g_tex_ship_list, *(undefined4 *)(ship + 0x728), 0x82);
       cpputils_fill_rect(*(int *)(ship + 0x71c) - g_tex_ship_list, *(int *)(ship + 0x720) - g_tex_ship_list, *(int *)(ship + 0x71c) + g_tex_ship_list, *(int *)(ship + 0x720) + g_tex_ship_list, 0x82);
     }
     *(undefined1 *)(ship + 0x711) = 0;
@@ -1217,7 +1217,7 @@ void texture_draw_tactical_track(int ship, int points, unsigned char color)
 
 erase_direction:
   if (TACTICAL_HEADING_COORD(0) != 0) {
-      awayteam_clip_rect_contains(TACTICAL_HEADING_COORD(0), TACTICAL_HEADING_COORD(4),
+      screen_draw_line(TACTICAL_HEADING_COORD(0), TACTICAL_HEADING_COORD(4),
                                   TACTICAL_HEADING_COORD(8), TACTICAL_HEADING_COORD(12), 0x82);
     }
   return;
@@ -1259,7 +1259,7 @@ project_direction:
 
 erase_origin:
   if (TACTICAL_HEADING_COORD(0) != 0) {
-      awayteam_clip_rect_contains(TACTICAL_HEADING_COORD(0), TACTICAL_HEADING_COORD(4),
+      screen_draw_line(TACTICAL_HEADING_COORD(0), TACTICAL_HEADING_COORD(4),
                                   TACTICAL_HEADING_COORD(8), TACTICAL_HEADING_COORD(12), 0x82);
     }
   return;
@@ -1274,16 +1274,16 @@ project_origin:
   if (frame.heading_x < 0xc || frame.heading_x > 0x133 ||
       frame.heading_y < 0x1e || 0x120 - (int)g_tex_ship_list * 2 < frame.heading_y) {
     if (TACTICAL_HEADING_COORD(0) != 0) {
-      awayteam_clip_rect_contains(TACTICAL_HEADING_COORD(0), TACTICAL_HEADING_COORD(4),
+      screen_draw_line(TACTICAL_HEADING_COORD(0), TACTICAL_HEADING_COORD(4),
                                   TACTICAL_HEADING_COORD(8), TACTICAL_HEADING_COORD(12), 0x82);
     }
     return;
   }
   if (TACTICAL_HEADING_COORD(0) != 0) {
-    awayteam_clip_rect_contains(TACTICAL_HEADING_COORD(0), TACTICAL_HEADING_COORD(4),
+    screen_draw_line(TACTICAL_HEADING_COORD(0), TACTICAL_HEADING_COORD(4),
                                 TACTICAL_HEADING_COORD(8), TACTICAL_HEADING_COORD(12), 0x82);
   }
-  awayteam_clip_rect_contains(frame.screen_x,frame.screen_y,frame.heading_x,frame.heading_y,0x85);
+  screen_draw_line(frame.screen_x,frame.screen_y,frame.heading_x,frame.heading_y,0x85);
   frame.screen_pixel = (char *)(frame.heading_y * g_screen_width + (int)PTR_DAT_0010534c + frame.heading_x);
   awayteam_3508c(frame.heading_x,frame.heading_y,color);
   TACTICAL_HEADING_COORD(0) = frame.screen_x;
@@ -2281,7 +2281,7 @@ void space_flight_keys(FlightControlState *controls)
       awayteam_select_font(0);
       awayteam_set_text_colors(0xad,0);
       cpputils_fill_rect(10,0x113,0x109,0x122,0);
-      awayteam_33e04(10,0x113,(Menu *)0xfc34f);
+      screen_draw_text_alias(10,0x113,(Menu *)0xfc34f);
       g_flightkey_flag_a = '\x01';
       awayteam_update_span_bounds(10,0x113,0x109,0x122);
       if (((int)g_flight_latch_b > (int)g_game_clock) && ((int)g_flightkey_deadline_f < (int)g_game_clock)) {

@@ -334,7 +334,7 @@ void talk_cannot_find_attext(undefined4 world, undefined4 screen, int text_id)
               *dst++ = *p++;
             }
             *dst = '\0';
-            awayteam_33e06(x, y, (Menu *)line);
+            screen_draw_text(x, y, (Menu *)line);
             y += 16;
             if (*p == '\r') {
               p++;

@@ -55,7 +55,9 @@ struct Object {
     int   universeX, universeY, universeZ;   /**< +0x1c galaxy position */
     int   f_28, f_2c;         /**< +0x28 */
     signed char screen;       /**< +0x30 signed: loaded `mov r,[p+0x2d]; sar r,24` by object_rebuild_presence [asm] */
-    byte  f_31, f_32, _pad33;
+    signed char f_31;         /**< +0x31 exit cursor number [inf] 0x37b64 */
+    signed char f_32;         /**< +0x32 >0: an exit; bit 0: walkable [inf] 0x37b64 */
+    byte _pad33;
     int   f_34, f_38;         /**< +0x34 */
     short f_3c, width, height, _pad42;       /**< +0x3c */
     PhaserData *phaser;       /**< +0x44 */

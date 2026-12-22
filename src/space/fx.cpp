@@ -297,7 +297,7 @@ void fx_7a025(int param_1)
           iVar1 = *(int *)(DAT_001896a4[0x12] + 0xa4c);
           *(undefined1 *)(iVar1 + 1) = 0;
           if ((g_space_init_mode == 3) && (g_ui_mode == 7)) {
-            awayteam_315c7(iVar1);
+            panel_button_draw(iVar1);
           }
               }
       }
@@ -310,7 +310,7 @@ void fx_7a025(int param_1)
       puVar2 = *(undefined1 **)((param_1 + 0x23) * 0x54 + DAT_001896a4[0x12] + 0x20);
       *puVar2 = 1;
       if ((g_space_init_mode == 3) && (g_ui_mode == 7)) {
-        awayteam_32073(puVar2);
+        color_box_draw(puVar2);
       }
     }
     g_space_fx_mode = param_1;
@@ -363,7 +363,7 @@ void fx_7a2cc(int param_1)
       puVar1 = *(undefined1 **)((param_1 + 0x23) * 0x54 + DAT_001896a4[0x12] + 0x20);
       *puVar1 = 1;
       if ((g_space_init_mode == 3) && (g_ui_mode == 7)) {
-        awayteam_32073(puVar1);
+        color_box_draw(puVar1);
       }
     }
     g_space_fx_mode = param_1;
@@ -400,7 +400,7 @@ void fx_7a560(void)
     btn = *(int *)(DAT_001896a4[0x12] + 0xa4c);
     *(undefined1 *)(btn + 1) = 1;
     if (g_space_init_mode == 3 && g_ui_mode == 7) {
-      awayteam_315c7(btn);
+      panel_button_draw(btn);
     }
     if (g_ui_mode == 7) {
       scanner_92bc8(2, "Shields raised to 100%");
@@ -1358,9 +1358,9 @@ void fx_7c834(void)
     for (idx = 0; idx < 8; idx++) {
       digits[idx] -= '0';
       if (digits[idx] >= 0 && digits[idx] <= 9) {
-        awayteam_329bc(idx * 0xe + 0x96, 0x1b7, *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + digits[idx] * 4 + 0x1cc));
+        screen_draw_image_clipped(idx * 0xe + 0x96, 0x1b7, *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + digits[idx] * 4 + 0x1cc));
       } else {
-        awayteam_329bc(idx * 0xe + 0x96, 0x1b7, *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x200));
+        screen_draw_image_clipped(idx * 0xe + 0x96, 0x1b7, *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x200));
       }
     }
     awayteam_update_span_bounds(0x91, 0x1aa, 0xff, 0x1be);

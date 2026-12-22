@@ -762,7 +762,7 @@ void checkbox_switch_off(CheckBox *box)
   if (box->time <= g_clock) {
     box->on = 0;
     box->time = g_clock + 0x24;
-    awayteam_32073(box);
+    color_box_draw(box);
   }
 }
 
@@ -784,7 +784,7 @@ void checkbox_switch_on(CheckBox *box)
   if (box->time <= g_clock) {
     box->on = 1;
     box->time = g_clock + 0x24;
-    awayteam_32073(box);
+    color_box_draw(box);
   }
 }
 
@@ -804,7 +804,7 @@ void util_28a66(int param_1)
     t = a / 113.0 * 100.0;
     *(int *)(param_1 + 4) = (int)t;
   }
-  awayteam_3228c(param_1);
+  gauge_draw(param_1);
 }
 
 void util_28aef(int param_1)
@@ -823,7 +823,7 @@ void util_28aef(int param_1)
     t = a / 113.0 * 10.0;
     *(int *)(param_1 + 4) = (int)t;
   }
-  awayteam_3228c(param_1);
+  gauge_draw(param_1);
 }
 
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
@@ -845,7 +845,7 @@ void util_28b78(int param_1)
     t = a / 95.0 * 10.0;
     *(int *)(param_1 + 4) = (int)t;
   }
-  awayteam_3228c(param_1);
+  gauge_draw(param_1);
 }
 
 /** @brief Draws a flashing button released when its time is over.
@@ -882,7 +882,7 @@ char button_release_if_due(PanelButton *button)
 void button_draw_released(PanelButton *button)
 {
   cpputils_fill_rect(button->left,button->top,button->right,button->bottom,0);
-  awayteam_36113(button->left,button->top,button->image);
+  screen_draw_transparent(button->left,button->top,button->image);
   awayteam_update_span_bounds(button->left,button->top,button->right,button->bottom);
   button->time = g_clock + 0x48;
   button->lit = 0;
@@ -895,19 +895,19 @@ void button_press(PanelButton *button)
   if (button->locked != (char)0) {
     if (button->time < g_clock) {
       if (button->lit != (char)0) {
-        awayteam_36113(button->left,button->top,button->image);
+        screen_draw_transparent(button->left,button->top,button->image);
         awayteam_update_span_bounds(button->left,button->top - 1,button->right,button->bottom);
         button->lit = 0;
       }
       else {
-        awayteam_36113(button->left,button->top,button->lit_image);
+        screen_draw_transparent(button->left,button->top,button->lit_image);
         awayteam_update_span_bounds(button->left,button->top - 1,button->right,button->bottom);
         button->lit = 1;
       }
     }
   }
   else {
-    awayteam_36113(button->left,button->top,button->lit_image);
+    screen_draw_transparent(button->left,button->top,button->lit_image);
     awayteam_update_span_bounds(button->left,button->top - 1,button->right,button->bottom);
     button->lit = 1;
   }
@@ -966,14 +966,14 @@ void menu_button_draw_released(PanelButton *button)
   if (wait > 0x110d) {
     button->time = g_clock;
   }
-  awayteam_36113(button->left,button->top,button->image);
+  screen_draw_transparent(button->left,button->top,button->image);
   if (button->text != 0) {
     awayteam_select_font(2);
     if (button->selectable != 0) {
-      awayteam_33e04(button->text_x + 0xf,button->text_y,button->text);
+      screen_draw_text_alias(button->text_x + 0xf,button->text_y,button->text);
     }
     else {
-      awayteam_33e04(button->text_x,button->text_y,button->text);
+      screen_draw_text_alias(button->text_x,button->text_y,button->text);
     }
   }
   awayteam_update_span_bounds(button->left,button->top,button->right,button->bottom);
@@ -1004,14 +1004,14 @@ void menu_button_press(PanelButton *button)
       else {
         menu_96e6e(button->menu);
       }
-      awayteam_36113(button->left,button->top,button->image);
+      screen_draw_transparent(button->left,button->top,button->image);
       if (button->text != 0) {
         awayteam_select_font(2);
         if (button->selectable != 0) {
-          awayteam_33e04(button->text_x + 0xf,button->text_y,button->text);
+          screen_draw_text_alias(button->text_x + 0xf,button->text_y,button->text);
         }
         else {
-          awayteam_33e04(button->text_x,button->text_y,button->text);
+          screen_draw_text_alias(button->text_x,button->text_y,button->text);
         }
       }
       button->time = g_clock + 0x48;
@@ -1024,30 +1024,30 @@ void menu_button_press(PanelButton *button)
     if (button->locked != (char)0) {
       if (button->time < g_clock) {
         if (button->lit != (char)0) {
-          awayteam_36113(button->left,button->top,button->image);
+          screen_draw_transparent(button->left,button->top,button->image);
           awayteam_update_span_bounds(button->left,button->top,button->right,button->bottom);
           button->lit = 0;
           exit_error_unknown_engage(0);
         }
         else {
-          awayteam_36113(button->left,button->top,button->lit_image);
+          screen_draw_transparent(button->left,button->top,button->lit_image);
           awayteam_update_span_bounds(button->left,button->top,button->right,button->bottom);
           button->lit = 1;
         }
       }
     }
     else {
-      awayteam_36113(button->left,button->top,button->lit_image);
+      screen_draw_transparent(button->left,button->top,button->lit_image);
       awayteam_update_span_bounds(button->left,button->top,button->right,button->bottom);
       button->lit = 1;
     }
     if (button->text != 0) {
       awayteam_select_font(2);
       if (button->selectable != 0) {
-        awayteam_33e04(button->text_x + 0xf,button->text_y,button->text);
+        screen_draw_text_alias(button->text_x + 0xf,button->text_y,button->text);
       }
       else {
-        awayteam_33e04(button->text_x,button->text_y,button->text);
+        screen_draw_text_alias(button->text_x,button->text_y,button->text);
       }
     }
     button->time = g_clock + 0x48;
@@ -1085,8 +1085,8 @@ char toggle_release_if_due(ToggleButton *button)
  *  @note [asm] DOS VA 0x2935b, 117 bytes; Mac TrekGame.ppc 0x192040. */
 void toggle_draw_released(ToggleButton *button)
 {
-  awayteam_36113(button->left,button->top,button->image);
-  awayteam_36113(button->light_x,button->light_y,button->light);
+  screen_draw_transparent(button->left,button->top,button->image);
+  screen_draw_transparent(button->light_x,button->light_y,button->light);
   awayteam_update_span_bounds(button->left,button->top,button->right,button->bottom);
   button->time = 0;
   button->pressed = 0;
@@ -1096,8 +1096,8 @@ void toggle_draw_released(ToggleButton *button)
  *  @note [asm] DOS VA 0x293d0, 125 bytes. */
 void toggle_draw_pressed(ToggleButton *button)
 {
-  awayteam_36113(button->left,button->top,button->pressed_image);
-  awayteam_36113(button->light_x - 1,button->light_y + 1,button->pressed_light);
+  screen_draw_transparent(button->left,button->top,button->pressed_image);
+  screen_draw_transparent(button->light_x - 1,button->light_y + 1,button->pressed_light);
   awayteam_update_span_bounds(button->left,button->top,button->right,button->bottom);
   button->time = g_clock + 0x24;
   button->pressed = 1;

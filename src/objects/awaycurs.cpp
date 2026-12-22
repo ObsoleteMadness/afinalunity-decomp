@@ -890,7 +890,7 @@ int awaycurs_3e2a9(int param_1,int *param_2,int param_3,int param_4,char *param_
       (*(undefined1 *)((char *)&iVar4 + 0)) = local_60->field0_0x0;
       (*(undefined1 *)((char *)&iVar4 + 1)) = local_60->field1_0x1;
       (*(undefined2 *)((char *)&iVar4 + 2)) = local_60->field2_0x2;
-      if ((iVar4 != param_6) && ((int)(awayteam_3cc3c(local_60->field141_0xe8)) == 0)) {
+      if ((iVar4 != param_6) && ((int)(awayteam_sprite_has_path(local_60->field141_0xe8)) == 0)) {
         local_38 = *(int *)&local_60->field8_0x10 - (((int)local_60->field23_0x3c >> 0x10) - ((int)local_60->field23_0x3c >> 0x1f) >> 1);
         local_34 = *(int *)&local_60->field8_0x10 + (((int)local_60->field23_0x3c >> 0x10) - ((int)local_60->field23_0x3c >> 0x1f) >> 1);
         if ((local_38 <= param_3) && (((param_3 <= local_34 && (awaycurs_segment_intersect(local_2c,local_28,param_3,param_4,local_38,local_60->field10_0x14,local_34, local_60->field10_0x14,&local_58,&local_54), local_58 != -1)) && (local_4c = (local_58 - local_2c) * (local_58 - local_2c) + (local_54 - local_28) * (local_54 - local_28), local_4c < local_50)))) {

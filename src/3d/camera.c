@@ -27,8 +27,8 @@ extern unsigned g_camera_angle_y;       /**< DOS 0x211f28: camera angle, second 
 extern double g_screen_aspect;          /**< DOS 0x2114b0: pixel aspect; above 1 scales the projection's y, below 1 its x */
 extern int g_screen_bpp;                /**< DOS 0x2114b8: bytes per pixel of the screen */
 extern int g_screen_pitch;              /**< DOS 0x2114c0: bytes per screen line */
-extern int g_screen_width;              /**< DOS 0x2114c4 */
-extern int g_screen_height;             /**< DOS 0x2114c8 */
+extern int g_canvas_width;              /**< DOS 0x2114c4 */
+extern int g_canvas_height;             /**< DOS 0x2114c8 */
 extern int g_render_scale;              /**< DOS 0x16cad0: 0 full size, 1 half size on every other line, 2 half size */
 extern int g_view_x0;                   /**< DOS 0x211f10: clip rectangle on the screen, inclusive */
 extern int g_view_x1;                   /**< DOS 0x211f0c */
@@ -102,8 +102,8 @@ void viewport_update(void)
     } else {
         xl = g_view_x1;
         g_rb_y1 = g_view_y1;
-        height = g_screen_height;
-        width = g_screen_width;
+        height = g_canvas_height;
+        width = g_canvas_width;
         g_rb_x0 = g_view_x0;
         g_rb_cx = g_view_cx;
         g_rb_y0 = g_view_y0;
@@ -158,12 +158,12 @@ void camera_set_angles(unsigned x, unsigned y, unsigned z)
  *  and the field of view.  @note DOS VA 0xb9744 [asm]. */
 void viewport_set(float x0, float y0, float x1, float y1, float cx, float cy, int fov)
 {
-    g_view_x0 = (int)(x0 * g_screen_width);
-    g_view_x1 = (int)(x1 * g_screen_width) - 1;
-    g_view_y0 = (int)(y0 * g_screen_height);
-    g_view_y1 = (int)(y1 * g_screen_height) - 1;
-    g_view_cy = (int)(cy * g_screen_height);
-    g_view_cx = (int)(cx * g_screen_width);
+    g_view_x0 = (int)(x0 * g_canvas_width);
+    g_view_x1 = (int)(x1 * g_canvas_width) - 1;
+    g_view_y0 = (int)(y0 * g_canvas_height);
+    g_view_y1 = (int)(y1 * g_canvas_height) - 1;
+    g_view_cy = (int)(cy * g_canvas_height);
+    g_view_cx = (int)(cx * g_canvas_width);
     viewport_update();
     camera_set_fov(fov);
 }
@@ -171,23 +171,23 @@ void viewport_set(float x0, float y0, float x1, float y1, float cx, float cy, in
 /** @brief The viewport as fractions of the screen, the inverse of viewport_set.  @note DOS VA 0xb97dc [asm]. */
 void viewport_get(float *x0, float *y0, float *x1, float *y1, float *cx, float *cy)
 {
-    *x0 = g_view_x0 * (1.0f / g_screen_width);
-    *x1 = (g_view_x1 + 1) * (1.0f / g_screen_width);
-    *y0 = g_view_y0 * (1.0f / g_screen_height);
-    *y1 = (g_view_y1 + 1) * (1.0f / g_screen_height);
-    *cx = g_view_cx * (1.0f / g_screen_width);
-    *cy = g_view_cy * (1.0f / g_screen_height);
+    *x0 = g_view_x0 * (1.0f / g_canvas_width);
+    *x1 = (g_view_x1 + 1) * (1.0f / g_canvas_width);
+    *y0 = g_view_y0 * (1.0f / g_canvas_height);
+    *y1 = (g_view_y1 + 1) * (1.0f / g_canvas_height);
+    *cx = g_view_cx * (1.0f / g_canvas_width);
+    *cy = g_view_cy * (1.0f / g_canvas_height);
 }
 
 /** @brief viewport_set without changing the field of view.  @note DOS VA 0xb9860 [asm]. */
 void viewport_set_frac(float x0, float y0, float x1, float y1, float cx, float cy)
 {
-    g_view_x0 = (int)(x0 * g_screen_width);
-    g_view_x1 = (int)(x1 * g_screen_width) - 1;
-    g_view_y0 = (int)(y0 * g_screen_height);
-    g_view_y1 = (int)(y1 * g_screen_height) - 1;
-    g_view_cy = (int)(cy * g_screen_height);
-    g_view_cx = (int)(cx * g_screen_width);
+    g_view_x0 = (int)(x0 * g_canvas_width);
+    g_view_x1 = (int)(x1 * g_canvas_width) - 1;
+    g_view_y0 = (int)(y0 * g_canvas_height);
+    g_view_y1 = (int)(y1 * g_canvas_height) - 1;
+    g_view_cy = (int)(cy * g_canvas_height);
+    g_view_cx = (int)(cx * g_canvas_width);
     viewport_update();
 }
 
@@ -212,12 +212,12 @@ void viewport_set_rect(int x0, int y0, int x1, int y1, int cx, int cy)
     g_view_cy = cy;
     if (x0 < 0)
         x0 = 0;
-    if (x1 >= g_screen_width)
-        x1 = g_screen_width - 1;
+    if (x1 >= g_canvas_width)
+        x1 = g_canvas_width - 1;
     if (y0 < 0)
         y0 = 0;
-    if (y1 >= g_screen_height)
-        y1 = g_screen_height - 1;
+    if (y1 >= g_canvas_height)
+        y1 = g_canvas_height - 1;
     if (x0 > x1) {
         t = x0;
         x0 = x1;

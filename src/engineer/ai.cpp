@@ -1234,7 +1234,7 @@ void ai_update_combat_tactics(int ship_address)
               if (*(signed char *)(frame.spread_control + 1) != (signed char)'\0') {
                 *(undefined1 *)(frame.spread_control + 1) = 0;
                 if (g_space_init_mode == 1) {
-                  awayteam_315c7(frame.spread_control);
+                  panel_button_draw(frame.spread_control);
                 }
                 break;
               }
@@ -1257,12 +1257,12 @@ void ai_update_combat_tactics(int ship_address)
             frame.spread_control = *(int *)(*(int *)(g_space_env_ptr + 0x28) + (frame.yaw_or_spread + 0x21) * 0x54 + 0x20);
             *(undefined1 *)(frame.spread_control + 1) = 1;
             if (g_space_init_mode == 1) {
-              awayteam_315c7(frame.spread_control);
+              panel_button_draw(frame.spread_control);
               frame.spread_label = *(undefined4 **)(*(int *)(g_space_env_ptr + 0x28) + 0x9f8);
               cpputils_fill_rect(*frame.spread_label,frame.spread_label[1],frame.spread_label[2],frame.spread_label[3],0);
               runtime_b0b03(frame.spread_label[4],"%-2d",frame.yaw_or_spread * 5);
               mono_print("spread: %d\n",frame.yaw_or_spread * 5);
-              awayteam_318a5(frame.spread_label);
+              label_draw(frame.spread_label);
             }
           }
         }

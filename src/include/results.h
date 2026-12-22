@@ -127,7 +127,7 @@ struct CommandR : Result {
 /** SCREEN: changes the world, screen or entrance, the advice, and a screen's startup (allocator tag `screenR`). */
 struct ScreenR : Result {
     short new_world;             /**< +0x14 -1 = unchanged */
-    signed char new_screen;      /**< +0x16 -1 = unchanged; -2 also skips awayteam_3b38c(0, 1) */
+    signed char new_screen;      /**< +0x16 -1 = unchanged; -2 also skips awayteam_set_combadge_state(0, 1) */
     signed char new_entrance;    /**< +0x17 bit 0x40: the away team gathers at the lead first */
     signed char advice_screen;   /**< +0x18 the screen whose startup advice changes, -1 = a temporary change */
     byte _pad19;

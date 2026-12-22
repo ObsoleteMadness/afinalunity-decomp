@@ -37,7 +37,7 @@ extern volatile long g_game_clock;           /**< DOS 0x159554: 18.2 Hz BIOS tic
 /** Upper 128 colours of g_palette (g_palette + 0x180). [asm] Was Ghidra DAT_0020f868 (DOS 0x20f868). */
 #define g_palette_upper_half (DAT_0020f868)
 
-/** Clip/update rectangle left, set by cpputils_update_rect and passed (as a rect) to awayteam_35064. [inf] Was Ghidra DAT_001896b4 (DOS 0x1896b4). */
+/** Clip/update rectangle left, set by cpputils_update_rect and passed (as a rect) to screen_set_clip. [inf] Was Ghidra DAT_001896b4 (DOS 0x1896b4). */
 #define g_clip_rect_left (DAT_001896b4)
 
 /** Clip/update rectangle top. [inf] Was Ghidra DAT_001896b8 (DOS 0x1896b8). */
@@ -88,7 +88,7 @@ void cpputils_update_rect(undefined4 param_1,undefined4 param_2,undefined4 param
   g_clip_rect_top = param_2;
   g_clip_rect_right = param_3;
   g_clip_rect_bottom = param_4;
-  awayteam_35064(&g_clip_rect_left);
+  screen_set_clip(&g_clip_rect_left);
   return;
 }
 

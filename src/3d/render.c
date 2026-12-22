@@ -81,7 +81,7 @@ int zbuf_alloc(void)
 {
     int size;
 
-    size = g_screen_width * g_screen_height * 4;
+    size = g_canvas_width * g_canvas_height * 4;
     if (g_zbuf_limit && size > 1000000)
         size /= 4;
     if (size != g_zbuf_size) {

@@ -303,15 +303,15 @@ void help_98042(void)
   }
   cpputils_fill_rect(0x55,0x74,0x77,0x154,0xa8);
   for (local_2c = 0; local_2c < 0x11; local_2c++) {
-    awayteam_35106(local_2c * 0xe + 0x74,0x55,0xff,0xaa);
+    screen_draw_hline(local_2c * 0xe + 0x74,0x55,0xff,0xaa);
   }
-  awayteam_35106(0x74,0x55,0xff,0xaa);
-  awayteam_35106(0x154,0x55,0xff,0xaa);
+  screen_draw_hline(0x74,0x55,0xff,0xaa);
+  screen_draw_hline(0x154,0x55,0xff,0xaa);
   cpputils_fill_rect(399,0x80,0x222,0x10d,0);
   help_98288();
-  awayteam_350ce(0x55,0x74,0x154,0xaa);
-  awayteam_350ce(0xff,0x74,0x154,0xaa);
-  awayteam_350ce(0x78,0x74,0x154,0xaa);
+  screen_draw_vline(0x55,0x74,0x154,0xaa);
+  screen_draw_vline(0xff,0x74,0x154,0xaa);
+  screen_draw_vline(0x78,0x74,0x154,0xaa);
   g_menu_rect_x0 = 399;
   g_menu_rect_y0 = 0x80;
   g_menu_rect_x1 = 0x223;
@@ -342,9 +342,9 @@ void help_98288(void)
       help_99555(idx, (Menu *)label, (Menu *)((&PTR_s_Pitch_Down_00168344)[idx]), 0);
     }
   }
-  awayteam_350ce(0x55,0x74,0x154,0xaa);
-  awayteam_350ce(0xff,0x74,0x154,0xaa);
-  awayteam_350ce(0x78,0x74,0x154,0xaa);
+  screen_draw_vline(0x55,0x74,0x154,0xaa);
+  screen_draw_vline(0xff,0x74,0x154,0xaa);
+  screen_draw_vline(0x78,0x74,0x154,0xaa);
   awayteam_update_span_bounds(0x55,0x74,0xff,0x154);
   cpputils_fill_rect(0x57,0x156,0xff,0x161,0);
   awayteam_update_span_bounds(0x57,0x156,0xff,0x161);
@@ -456,19 +456,19 @@ void help_run_flight_preview(void)
   switch (g_help_ship_value) {
   case 0:
     g_help_flag_388 = 0;
-    awayteam_33e04(0x1b6, 300, (Menu *)"High");
+    screen_draw_text_alias(0x1b6, 300, (Menu *)"High");
     break;
   case 0x3000:
     g_help_flag_388 = 1;
-    awayteam_33e04(0x1b6, 300, (Menu *)"Medium");
+    screen_draw_text_alias(0x1b6, 300, (Menu *)"Medium");
     break;
   case 0x3800:
     g_help_flag_388 = 2;
-    awayteam_33e04(0x1b6, 300, (Menu *)"Low");
+    screen_draw_text_alias(0x1b6, 300, (Menu *)"Low");
     break;
   default:
     g_help_flag_388 = 0;
-    awayteam_33e04(0x1b6, 300, (Menu *)"High");
+    screen_draw_text_alias(0x1b6, 300, (Menu *)"High");
     break;
   }
 
@@ -494,14 +494,14 @@ void help_run_flight_preview(void)
       }
     }
     if (g_help_saved_menu_enabled != 0) {
-      awayteam_329bc(sprite_x,0x105,*(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x21c));
+      screen_draw_image_clipped(sprite_x,0x105,*(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x21c));
       if (next_x_step_tick < (int)g_game_clock) {
         next_x_step_tick = g_game_clock + util_random_below(0x48);
         sprite_x += x_step;
         sprite_x = sprite_x > 0x197 ? sprite_x : 0x197;
         sprite_x = sprite_x < 0x21b ? sprite_x : 0x21b;
       }
-      awayteam_329bc(0x21e,sprite_y,*(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x214));
+      screen_draw_image_clipped(0x21e,sprite_y,*(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x214));
       if (next_y_step_tick < (int)g_game_clock) {
         next_y_step_tick = g_game_clock + util_random_below(0x48);
         sprite_y += y_step;
@@ -545,9 +545,9 @@ void help_run_flight_preview(void)
         if (flash_active != 0) {
           awayteam_set_text_colors(0xa9,0xac);
           cpputils_fill_rect(0x56,row_y + 1,column_x + -1,row_y + 0xd,0xac);
-          awayteam_33e04(0x5a,row_y + 3,(Menu *)"????");
+          screen_draw_text_alias(0x5a,row_y + 3,(Menu *)"????");
           awayteam_set_text_colors(0xa8,0xae);
-          awayteam_33e04(column_x + 5,row_y + 3,(Menu *)(&PTR_s_Pitch_Down_00168344)[selected_binding]) ;
+          screen_draw_text_alias(column_x + 5,row_y + 3,(Menu *)(&PTR_s_Pitch_Down_00168344)[selected_binding]) ;
         }
         else {
           cpputils_fill_rect(0x56, row_y + 1, column_x - 1, row_y + 0xd, 0xac);
@@ -573,9 +573,9 @@ void help_run_flight_preview(void)
             help_99555(selected_binding,(Menu *)(binding_label),(Menu *)((&PTR_s_Pitch_Down_00168344)[selected_binding]),(signed char)1);
           }
         }
-        awayteam_350ce(0x55,0x74,0x154,0xaa);
-        awayteam_350ce(0xff,0x74,0x154,0xaa);
-        awayteam_350ce(0x78,0x74,0x154,0xaa);
+        screen_draw_vline(0x55,0x74,0x154,0xaa);
+        screen_draw_vline(0xff,0x74,0x154,0xaa);
+        screen_draw_vline(0x78,0x74,0x154,0xaa);
         next_flash_tick = g_game_clock;
       }
       else {
@@ -601,7 +601,7 @@ void help_run_flight_preview(void)
           help_9a1f3(0);
           awayteam_set_text_colors(0xa7,0);
           cpputils_fill_rect(0x57,0x15a,0xff,0x163,0);
-          awayteam_33e04(0x57,0x15a,(Menu *)"ERROR: F1 cannot be reassigned.");
+          screen_draw_text_alias(0x57,0x15a,(Menu *)"ERROR: F1 cannot be reassigned.");
           awayteam_update_span_bounds(0x55,0x74,0xff,0x168);
           break;
         }
@@ -609,16 +609,16 @@ void help_run_flight_preview(void)
           help_9a1f3(0);
           awayteam_set_text_colors(0xa7,0);
           cpputils_fill_rect(0x57,0x15a,0xff,0x163,0);
-          awayteam_33e04(0x57,0x15a,(Menu *)"ERROR: ESC cannot be reassigned.");
+          screen_draw_text_alias(0x57,0x15a,(Menu *)"ERROR: ESC cannot be reassigned.");
           awayteam_update_span_bounds(0x55,0x74,0xff,0x168);
           break;
         }
         if (command == *(undefined **)(&g_help_bindings_default + index * 4)) {
           (&g_help_bindings)[selected_binding] = (undefined4)(command);
           help_98288();
-          awayteam_350ce(0x55,0x74,0x154,0xaa);
-          awayteam_350ce(0xff,0x74,0x154,0xaa);
-          awayteam_350ce(0x78,0x74,0x154,0xaa);
+          screen_draw_vline(0x55,0x74,0x154,0xaa);
+          screen_draw_vline(0xff,0x74,0x154,0xaa);
+          screen_draw_vline(0x78,0x74,0x154,0xaa);
           binding_conflict = 0;
           next_flash_tick = 0;
           break;
@@ -705,9 +705,9 @@ void help_run_flight_preview(void)
           if (binding_label != (undefined *)0x0) {
             help_99555(selected_binding,(Menu *)(binding_label),(Menu *)((&PTR_s_Pitch_Down_00168344)[selected_binding]),(signed char)1);
           }
-          awayteam_350ce(0x55,0x74,0x154,0xaa);
-          awayteam_350ce(0xff,0x74,0x154,0xaa);
-          awayteam_350ce(0x78,0x74,0x154,0xaa);
+          screen_draw_vline(0x55,0x74,0x154,0xaa);
+          screen_draw_vline(0xff,0x74,0x154,0xaa);
+          screen_draw_vline(0x78,0x74,0x154,0xaa);
         }
       }
     }
@@ -763,20 +763,20 @@ void help_99555(int param_1,Menu *param_2,Menu *param_3,unsigned char param_4)
     cpputils_fill_rect(0x55, row_y, col_x - 1, row_y + 0xe, 0xac);
     cpputils_fill_rect(col_x, row_y, col_x + 0x87, row_y + 0xe, 0xae);
     awayteam_set_text_colors(0xa9, 0xac);
-    awayteam_33e04(0x5a, row_y + 3, param_2);
+    screen_draw_text_alias(0x5a, row_y + 3, param_2);
     awayteam_set_text_colors(0xa8, 0xae);
-    awayteam_33e04(col_x + 5, row_y + 3, param_3);
+    screen_draw_text_alias(col_x + 5, row_y + 3, param_3);
   }
   else {
     cpputils_fill_rect(0x55, row_y, col_x - 1, row_y + 0xe, 0xa8);
     cpputils_fill_rect(col_x, row_y, col_x + 0x87, row_y + 0xe, 0xa9);
     awayteam_set_text_colors(0xac, 0xa8);
-    awayteam_33e04(0x5a, row_y + 3, param_2);
+    screen_draw_text_alias(0x5a, row_y + 3, param_2);
     awayteam_set_text_colors(0xad, 0xa9);
-    awayteam_33e04(col_x + 5, row_y + 3, param_3);
+    screen_draw_text_alias(col_x + 5, row_y + 3, param_3);
   }
-  awayteam_35106(row_y, 0x55, 0xff, 0xaa);
-  awayteam_35106(row_y + 0xe, 0x55, 0xff, 0xaa);
+  screen_draw_hline(row_y, 0x55, 0xff, 0xaa);
+  screen_draw_hline(row_y + 0xe, 0x55, 0xff, 0xaa);
 }
 
 void help_996e9(void)
@@ -900,7 +900,7 @@ bool help_error_duplicates_allowed(void)
     help_99b33(i);
     help_99b33(j);
     awayteam_set_text_colors(0xa7, 0);
-    awayteam_33e04(0x57, 0x15a, (Menu *)"ERROR: Duplicates not allowed.");
+    screen_draw_text_alias(0x57, 0x15a, (Menu *)"ERROR: Duplicates not allowed.");
     awayteam_update_span_bounds(0x55, 0x74, 0xff, 0x168);
     return 1;
   }
@@ -924,9 +924,9 @@ void help_99b33(int param_1)
   cpputils_fill_rect(0x56, row_y + 1, col_x - 1, row_y + 0xd, 0xa2);
   cpputils_fill_rect(col_x + 1, row_y + 1, col_x + 0x87, row_y + 0xd, 0xa7);
   awayteam_set_text_colors(0xa4, 0xa2);
-  awayteam_33e04(0x5a, row_y + 3, label);
+  screen_draw_text_alias(0x5a, row_y + 3, label);
   awayteam_set_text_colors(0xa2, 0xa7);
-  awayteam_33e04(col_x + 5, row_y + 3, (Menu *)(&PTR_s_Pitch_Down_00168344)[param_1]);
+  screen_draw_text_alias(col_x + 5, row_y + 3, (Menu *)(&PTR_s_Pitch_Down_00168344)[param_1]);
 }
 
 void help_99c17(int param_1)
@@ -982,17 +982,17 @@ void help_99c17(int param_1)
     awayteam_set_text_colors(0xad,0xa9);
     switch (g_help_flag_388) {
       case 0:
-        awayteam_33e04(0x1b6,300,(Menu *)"High");
+        screen_draw_text_alias(0x1b6,300,(Menu *)"High");
         g_help_saved_render_flags = 0;
         *puVar1 = 0;
         break;
       case 1:
-        awayteam_33e04(0x1b6,300,(Menu *)"Medium");
+        screen_draw_text_alias(0x1b6,300,(Menu *)"Medium");
         g_help_saved_render_flags = 0x3000;
         *puVar1 = 0x3000;
         break;
       case 2:
-        awayteam_33e04(0x1b6,300,(Menu *)"Low");
+        screen_draw_text_alias(0x1b6,300,(Menu *)"Low");
         g_help_saved_render_flags = 0x3800;
         *puVar1 = 0x3800;
         break;
@@ -1010,18 +1010,18 @@ void help_99f74(int param_1,int param_2,int param_3,Menu *param_4,Menu *param_5)
   if (param_3 != 0) {
     cpputils_fill_rect(0x145,param_1 + 1,0x173,param_2 + -1,0xa9);
     awayteam_set_text_colors(0xac,0xa8);
-    awayteam_33e04(0x11e,param_1 + 3,param_4);
+    screen_draw_text_alias(0x11e,param_1 + 3,param_4);
     awayteam_set_text_colors(0xad,0xa9);
-    awayteam_33e04(0x14c,param_1 + 3,param_5);
+    screen_draw_text_alias(0x14c,param_1 + 3,param_5);
   }
   else {
     cpputils_fill_rect(0x117,param_1 + 1,0x143,param_2 + -1,0xa9);
     awayteam_set_text_colors(0xac,0xa8);
-    awayteam_33e04(0x14c,param_1 + 3,param_5);
+    screen_draw_text_alias(0x14c,param_1 + 3,param_5);
     awayteam_set_text_colors(0xad,0xa9);
-    awayteam_33e04(0x11e,param_1 + 3,param_4);
+    screen_draw_text_alias(0x11e,param_1 + 3,param_4);
   }
-  awayteam_350ce(0x144,param_1,param_2,0xaa);
+  screen_draw_vline(0x144,param_1,param_2,0xaa);
   awayteam_update_span_bounds(0x116,param_1,0x174,param_2);
   return;
 }
@@ -1034,16 +1034,16 @@ void help_gouraud_shading_off(void)
   cpputils_fill_rect(0x193,0x13c,0x21d,0x152,0xa8);
   switch (g_help_flag_388) {
   case 0:
-    awayteam_33e04(0x198,0x13c,(Menu *)"Gouraud Shading On");
-    awayteam_33e04(0x198,0x148,(Menu *)"Texture Mapping On");
+    screen_draw_text_alias(0x198,0x13c,(Menu *)"Gouraud Shading On");
+    screen_draw_text_alias(0x198,0x148,(Menu *)"Texture Mapping On");
     break;
   case 1:
-    awayteam_33e04(0x198,0x13c,(Menu *)"Gouraud Shading On");
-    awayteam_33e04(0x198,0x148,(Menu *)"Texture Mapping Off");
+    screen_draw_text_alias(0x198,0x13c,(Menu *)"Gouraud Shading On");
+    screen_draw_text_alias(0x198,0x148,(Menu *)"Texture Mapping Off");
     break;
   case 2:
-    awayteam_33e04(0x198,0x13c,(Menu *)"Gouraud Shading Off");
-    awayteam_33e04(0x198,0x148,(Menu *)"Texture Mapping Off");
+    screen_draw_text_alias(0x198,0x13c,(Menu *)"Gouraud Shading Off");
+    screen_draw_text_alias(0x198,0x148,(Menu *)"Texture Mapping Off");
     break;
   }
   awayteam_update_span_bounds(0x193,0x13c,0x21d,0x153);

@@ -215,7 +215,7 @@ void menu_9694c(void)
         draw_y = (draw_y > -half_h) ? draw_y : -half_h;
         draw_x += (int)(g_menu_rect_x0 + g_menu_rect_x1) >> 1;
         draw_y += (int)(g_menu_rect_y0 + g_menu_rect_y1) >> 1;
-        awayteam_329bc(draw_x, draw_y, *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + sprite_id * 4));
+        screen_draw_image_clipped(draw_x, draw_y, *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + sprite_id * 4));
       }
     }
   }
@@ -531,7 +531,7 @@ void menu_unknown_menu_item(void)
       *(undefined4 *)(slot + 0x40) = 0;
     }
     if (g_space_init_mode == 4 && g_ui_mode == 7) {
-      awayteam_31649(slot);
+      panel_button_draw_text(slot);
     }
     if (*(signed char *)(slot + 1) != (signed char)'\0') {
       active_slot = slot;
@@ -544,7 +544,7 @@ void menu_unknown_menu_item(void)
   }
   if (g_space_init_mode == 4 && g_ui_mode == 7) {
     if (active_slot != 0) {
-      awayteam_31649(active_slot);
+      panel_button_draw_text(active_slot);
     }
   }
 }
@@ -564,7 +564,7 @@ void exit_engage_command(undefined4 cmd)
       break;
     engage_button = MENU_I(MENU_I(g_space_env_ptr, 0x58), 0xcec);
     if (g_space_init_mode == 4 && g_ui_mode == 7) {
-      awayteam_329bc((MENU_I(engage_button, 0x18) >> 1) + MENU_I(engage_button, 8), (MENU_I(engage_button, 0x1c) >> 1) + MENU_I(engage_button, 0xc), MENU_I(engage_button, 0x38));
+      screen_draw_image_clipped((MENU_I(engage_button, 0x18) >> 1) + MENU_I(engage_button, 8), (MENU_I(engage_button, 0x1c) >> 1) + MENU_I(engage_button, 0xc), MENU_I(engage_button, 0x38));
       awayteam_update_span_bounds(MENU_I(engage_button, 8), MENU_I(engage_button, 0xc) + -1, MENU_I(engage_button, 0x10), MENU_I(engage_button, 0x14));
     }
     MENU_B(engage_button, 1) = 0;
@@ -583,7 +583,7 @@ void exit_engage_command(undefined4 cmd)
       break;
     engage_button = MENU_I(MENU_I(g_space_env_ptr, 0x58), 0xcec);
     if (g_space_init_mode == 4 && g_ui_mode == 7) {
-      awayteam_329bc((MENU_I(engage_button, 0x18) >> 1) + MENU_I(engage_button, 8), (MENU_I(engage_button, 0x1c) >> 1) + MENU_I(engage_button, 0xc), MENU_I(engage_button, 0x3c));
+      screen_draw_image_clipped((MENU_I(engage_button, 0x18) >> 1) + MENU_I(engage_button, 8), (MENU_I(engage_button, 0x1c) >> 1) + MENU_I(engage_button, 0xc), MENU_I(engage_button, 0x3c));
       awayteam_update_span_bounds(MENU_I(engage_button, 8), MENU_I(engage_button, 0xc) + -1, MENU_I(engage_button, 0x10), MENU_I(engage_button, 0x14));
     }
     MENU_B(engage_button, 1) = 1;

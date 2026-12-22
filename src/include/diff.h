@@ -55,9 +55,9 @@ struct ScreenStartup {
     int argument_18;
     short argument_1c;
     short argument_1e;
-    byte argument_20;
-    byte argument_21;
-    byte argument_22;
+    byte argument_20;            /**< nonzero: the team cannot walk on this screen (no WALK verb) [asm] 0x38e38 */
+    signed char argument_21;     /**< signed [asm] 0x3b13f */
+    signed char argument_22;
     byte reserved_23;
 };
 

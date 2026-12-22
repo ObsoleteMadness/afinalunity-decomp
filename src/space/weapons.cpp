@@ -1110,22 +1110,22 @@ void weapons_torpedo_gauges_update(int init)
     unit = gauge->unit;
     gauge->value = unit->level;
     if (unit->level != g_torpedo_gauge_level[0])
-      awayteam_3228c(gauge);
+      gauge_draw(gauge);
     g_torpedo_gauge_level[0] = unit->level;
     runtime_b0b03(g_torpedo_gauge_text, "%d", gauge->prev);
     cpputils_fill_rect(0x10c, 0x164, 0x122, 0x178, 0);
     awayteam_update_span_bounds(0x10c, 0x164, 0x122, 0x178);
-    awayteam_328f5(0x10c, 0x164, g_torpedo_gauge_text);
+    awayteam_draw_panel_text(0x10c, 0x164, g_torpedo_gauge_text);
     gauge = &g_combat_panel->gauges[7];
     unit = gauge->unit;
     gauge->value = unit->level;
     if (unit->level != g_torpedo_gauge_level[1])
-      awayteam_3228c(gauge);
+      gauge_draw(gauge);
     g_torpedo_gauge_level[1] = unit->level;
     runtime_b0b03(g_torpedo_gauge_text, "%d", gauge->prev);
     cpputils_fill_rect(0x10c, 0x19e, 0x122, 0x1b2, 0);
     awayteam_update_span_bounds(0x10c, 0x19e, 0x122, 0x1b2);
-    awayteam_328f5(0x10c, 0x19e, g_torpedo_gauge_text);
+    awayteam_draw_panel_text(0x10c, 0x19e, g_torpedo_gauge_text);
   }
 }
 
@@ -1785,8 +1785,8 @@ extern int g_shield_gauge_value[6];       /**< DOS 0x210e78: each shield gauge's
 
 /** Set (init != 0) or refresh the six shield gauges of the combat panel (g_space_env +0x88, 0x30 bytes each):
  *  each shows its unit's level as a percentage and prints it as "%3d %%" into its label (panel item 10 + i).
- *  On refresh, a gauge whose unit level or value changed is recomputed, its label redrawn (awayteam_318a5) and the
- *  gauge redrawn (awayteam_3228c).
+ *  On refresh, a gauge whose unit level or value changed is recomputed, its label redrawn (label_draw) and the
+ *  gauge redrawn (gauge_draw).
  *  @note DOS VA 0x88919 [asm]. */
 void weapons_shield_gauges_update(int init)
 {
@@ -1816,8 +1816,8 @@ void weapons_shield_gauges_update(int init)
         g_shield_gauge_value[i] = gauge->value;
         text = g_combat_panel->items[i + 10].text;
         runtime_b0b03(text, "%3d %%", gauge->value);
-        awayteam_318a5(&g_combat_panel->items[i + 10]);
-        awayteam_3228c(gauge);
+        label_draw(&g_combat_panel->items[i + 10]);
+        gauge_draw(gauge);
       }
     }
   }

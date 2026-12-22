@@ -435,7 +435,7 @@ undefined4 adminmnu_select_slot_save(void)
  *  @note [asm] DOS VA 0x108be, 129 bytes. */
 void adminmnu_show_answer(int image,int left,int top,int right,int bottom)
 {
-  awayteam_32b99((short)left,(short)top,resmgr_entry_ptr(g_admin_images,image));
+  screen_draw_image((short)left,(short)top,resmgr_entry_ptr(g_admin_images,image));
   awayteam_update_span_bounds(left,top,right,bottom);
   sprite_2769f();
   cpputils_delay(1);
@@ -491,7 +491,7 @@ int adminmnu_handle_panel_click(AdminWindow *window, char *event, int event_data
     sound_play(g_sound_click,adminmnu_get_dat_102ac4());
     if (*event == (char)3) {
       if (mouse->x > 0xbc && mouse->x < 0x11a && mouse->y > 0xa8 && mouse->y < 0xb9) {
-        awayteam_32b99(0xbc,0xa8,resmgr_entry_ptr(g_admin_images,0x1b));
+        screen_draw_image(0xbc,0xa8,resmgr_entry_ptr(g_admin_images,0x1b));
         awayteam_update_span_bounds(0xbc,0xa8,0x11a,0xb9);
         return load_savegame(-1);
       }
@@ -505,7 +505,7 @@ int adminmnu_handle_panel_click(AdminWindow *window, char *event, int event_data
     sound_play(g_sound_click,adminmnu_get_dat_102ac4());
     if (*event == (char)3) {
       if (mouse->x > 0xbc && mouse->x < 0x11a && mouse->y > 0xa8 && mouse->y < 0xb9) {
-        awayteam_32b99(0xbc,0xa8,resmgr_entry_ptr(g_admin_images,0x1b));
+        screen_draw_image(0xbc,0xa8,resmgr_entry_ptr(g_admin_images,0x1b));
         awayteam_update_span_bounds(0xbc,0xa8,0x11a,0xb9);
         sprite_2769f();
         cpputils_delay(1);
@@ -559,7 +559,7 @@ int adminmnu_draw_title(AdminWindow *window)
   awayteam_select_font(3);
   if (g_admin_title != 0) {
     width = awayteam_33d30(g_admin_title,strlen(g_admin_title));
-    awayteam_33e06((window->right - window->left - width) / 2 + window->left,window->top + 5,g_admin_title);
+    screen_draw_text((window->right - window->left - width) / 2 + window->left,window->top + 5,g_admin_title);
     awayteam_update_span_bounds(window->left,window->top,window->right,window->bottom);
   }
   awayteam_restore_draw_state();
@@ -607,15 +607,15 @@ int adminmnu_draw_panel(AdminWindow *window)
           top = g_admin_panel->top + 0xf + slot * 0x15;
           bottom = g_admin_panel->top + 0xf + (slot + 1) * 0x15;
           ImageSize *size = marker;
-          awayteam_329bc(g_admin_panel->left + size->width / 2 - 9,size->height / 2 + top - 6,marker);
+          screen_draw_image_clipped(g_admin_panel->left + size->width / 2 - 9,size->height / 2 + top - 6,marker);
           awayteam_update_span_bounds(g_admin_panel->left - 10,top - 4,g_admin_panel->right + 10,bottom + 10);
           if (g_admin_mode == (char)2) {
-            awayteam_33e06(window->left + 2,window->top + (slot + 1) * 0x15,name);
+            screen_draw_text(window->left + 2,window->top + (slot + 1) * 0x15,name);
             g_admin_mode = 0;
             load = 1;
           }
         }
-        awayteam_33e06(window->left + 2,window->top + (slot + 1) * 0x15,name);
+        screen_draw_text(window->left + 2,window->top + (slot + 1) * 0x15,name);
         awayteam_select_font(2);
       }
       if (load != 0) {
@@ -630,13 +630,13 @@ int adminmnu_draw_panel(AdminWindow *window)
         int music_y;
         int sound_y;
 
-        awayteam_32b99(g_admin_sprite->left + 0x22,g_admin_sprite->top + 0x141,resmgr_entry_ptr(g_admin_images,0x16));
+        screen_draw_image(g_admin_sprite->left + 0x22,g_admin_sprite->top + 0x141,resmgr_entry_ptr(g_admin_images,0x16));
         awayteam_update_span_bounds(g_admin_sprite->left + 0x22,g_admin_sprite->top + 0x141,g_admin_sprite->left + 0xb0,g_admin_sprite->top + 0x16b);
         sound_y = 0xf3 - (int)g_sound_volume * 0xa2 / 0x7fff - 3;
         music_y = 0xf3 - (int)g_music_volume * 0xa2 / 0x7fff - 3;
         for (y = 0xed; y >= 0x51; y += -6) {
-          awayteam_32b99(0xb0,y,y >= sound_y ? resmgr_entry_ptr(g_admin_images,0x18) : resmgr_entry_ptr(g_admin_images,0x17));
-          awayteam_32b99(0x14e,y,y >= music_y ? resmgr_entry_ptr(g_admin_images,0x18) : resmgr_entry_ptr(g_admin_images,0x17));
+          screen_draw_image(0xb0,y,y >= sound_y ? resmgr_entry_ptr(g_admin_images,0x18) : resmgr_entry_ptr(g_admin_images,0x17));
+          screen_draw_image(0x14e,y,y >= music_y ? resmgr_entry_ptr(g_admin_images,0x18) : resmgr_entry_ptr(g_admin_images,0x17));
         }
         awayteam_update_span_bounds(0xb0,0x51,0x1cd,0xf3);
         break;
@@ -665,7 +665,7 @@ short adminmnu_draw_lights(void)
   for (light = 10; light >= 0; light += -1) {
     x = g_admin_sprite->left + 0x2d + light * 0xd;
     y = g_admin_sprite->top + 0xe;
-    awayteam_32b99(x,y,images[g_lights_top[light]]);
+    screen_draw_image(x,y,images[g_lights_top[light]]);
     awayteam_update_span_bounds(x - 0x1a,y,x + 0xd,y + 0x1a);
     if (g_lights_top[light] != (signed char)0) {
       --g_lights_top[light];
@@ -687,7 +687,7 @@ short adminmnu_draw_lights(void)
   for (light = 0xd; light >= 0; light += -1) {
     x = g_admin_sprite->left + 0xc1 + light * 0xd;
     y = g_admin_sprite->top + 0x183;
-    awayteam_32b99(x,y,images[g_lights_bottom[light]]);
+    screen_draw_image(x,y,images[g_lights_bottom[light]]);
     awayteam_update_span_bounds(x - 0x1a,y,x + 0xd,y + 0x1a);
     if (g_lights_bottom[light] != (signed char)0) {
       --g_lights_bottom[light];
@@ -719,29 +719,29 @@ void adminmnu_create_windows(void *parent,int in_game)
   NewwinsWindow *area;
 
   area = new("..\\main\\adminmnu.cpp",0x33a) NewwinsWindow(parent,0x2d,0xfd,0x93,0x10f,0);
-  item.event = 3;
+  item.event = WIN_PRESS;
   item.arg = 0;
   item.callback = (void *)adminmnu_select_game_load;
   newwins_add_item(area,&item);
   if (in_game != 0) {
     area = new("..\\main\\adminmnu.cpp",0x33e) NewwinsWindow(parent,0x10f,0xfe,0x174,0x10f,0);
-    item.event = 3;
+    item.event = WIN_PRESS;
     item.arg = 0;
     item.callback = (void *)adminmnu_select_slot_save;
     newwins_add_item(area,&item);
   }
   area = new("..\\main\\adminmnu.cpp",0x342) NewwinsWindow(parent,0x2d,0x11c,0x92,0x12d,0);
-  item.event = 3;
+  item.event = WIN_PRESS;
   item.arg = 0;
   item.callback = (void *)adminmnu_start_new_game;
   newwins_add_item(area,&item);
   area = new("..\\main\\adminmnu.cpp",0x345) NewwinsWindow(parent,0x111,0x11c,0x176,0x12d,0);
-  item.event = 3;
+  item.event = WIN_PRESS;
   item.arg = 0;
   item.callback = (void *)adminmnu_quit_game;
   newwins_add_item(area,&item);
   area = new("..\\main\\adminmnu.cpp",0x348) NewwinsWindow(parent,0x22,0x141,0xb0,0x16b,0);
-  item.event = 3;
+  item.event = WIN_PRESS;
   item.arg = 0;
   item.callback = (void *)adminmnu_select_sound_volume;
   newwins_add_item(area,&item);
@@ -777,33 +777,33 @@ void adminmnu_create_windows(void *parent,int in_game)
   else
     g_admin_buttons[2] = 0;
   g_admin_panel = (AdminWindow *)new("..\\main\\adminmnu.cpp",0x377) NewwinsWindow(parent,0x3e,0x28,0x166,0xf5,0);
-  item.event = 8;
+  item.event = WIN_DRAW;
   item.arg = 0;
   item.callback = (void *)adminmnu_draw_panel;
   newwins_add_item(g_admin_panel,&item);
-  item.event = 3;
+  item.event = WIN_PRESS;
   item.arg = 0;
   item.callback = (void *)adminmnu_handle_panel_click;
   newwins_add_item(g_admin_panel,&item);
-  item.event = 1;
+  item.event = WIN_DRAG;
   item.arg = 0;
   item.callback = (void *)adminmnu_handle_panel_click;
   newwins_add_item(g_admin_panel,&item);
   g_admin_panel->flags |= 0x404;
   area = new("..\\main\\adminmnu.cpp",0x37d) NewwinsWindow(parent,0xa6,0x10c,0x101,0x11d,0);
-  item.event = 3;
+  item.event = WIN_PRESS;
   item.arg = 0;
   item.callback = (void *)adminmnu_handle_panel_click;
   newwins_add_item(area,&item);
   g_admin_lights = (AdminWindow *)new("..\\main\\adminmnu.cpp",0x380) NewwinsWindow(parent,5,5,10,10,0);
   g_admin_lights->flags |= 0x400;
-  item.event = 8;
+  item.event = WIN_DRAW;
   item.arg = 0;
   item.callback = (void *)adminmnu_draw_lights;
   newwins_add_item(g_admin_lights,&item);
   area = new("..\\main\\adminmnu.cpp",0x384) NewwinsWindow(parent,0xd8,0x15,0x178,0x25,0);
   ((AdminWindow *)area)->flags |= 0x400;
-  item.event = 8;
+  item.event = WIN_DRAW;
   item.arg = 0;
   item.callback = (void *)adminmnu_draw_title;
   newwins_add_item(area,&item);
@@ -907,11 +907,11 @@ int adminmnu_run(int in_game)
   awayteam_select_font(2);
   awayteam_set_text_colors(0x92,0);
   adminmnu_create_windows(g_admin_sprite,in_game);
-  item.event = 10;
+  item.event = WIN_POLL;
   item.arg = 0;
   item.callback = (void *)adminmnu_tick;
   newwins_add_item(g_admin_sprite,&item);
-  item.event = 5;
+  item.event = WIN_KEY;
   item.arg = 0;
   item.callback = (void *)adminmnu_key;
   newwins_add_item(g_admin_sprite,&item);

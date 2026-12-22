@@ -132,7 +132,7 @@ NewwinsWindow *phasanim_open_beam_window(ScreenPoint *from,ScreenPoint *to)
   if (bottom < max_y)
     bottom = max_y;
   window = new("..\\movement\\phasanim.cpp",0x1b8) NewwinsWindow(&g_main_window,left - 1,top - 1,right + 1,bottom + 1,1);
-  item.event = 8;
+  item.event = WIN_DRAW;
   item.arg = 0;
   item.callback = (void *)tricord_41b22;
   newwins_add_item(window,&item);
@@ -185,7 +185,7 @@ void phasanim_start_beam(PhaserBeam *self,ScreenPoint *from,ScreenPoint *to)
   self->clipping_bounds[1] = 0;
   self->clipping_bounds[2] = g_screen_width - 1;
   self->clipping_bounds[3] = g_screen_height - 1;
-  awayteam_35064(self->clipping_bounds);
+  screen_set_clip(self->clipping_bounds);
   phasanim_42da0(&self->source,from);
   phasanim_42da0(&self->target,to);
   self->start_x = self->source.get_x();
@@ -257,65 +257,65 @@ void phasanim_draw_beam(PhaserBeam *beam, char defer_next_draw)
       beam->skip_next_draw = 0;
     }
     else {
-      awayteam_35064(beam->clipping_bounds);
+      screen_set_clip(beam->clipping_bounds);
       /* Alternate solid beam strokes and offset highlights every pulse. */
       switch (beam->pulse) {
         case 0:
-          awayteam_clip_rect_contains(
+          screen_draw_line(
           beam->start_x - beam->offset_x, - beam->offset_y + beam->start_y,
           beam->end_x - beam->offset_x, beam->end_y - beam->offset_y, 0xa6);
-          awayteam_clip_rect_contains(
+          screen_draw_line(
           beam->start_x, beam->start_y,
           beam->end_x, beam->end_y, 0xcd);
-          awayteam_clip_rect_contains(
+          screen_draw_line(
           beam->start_x + beam->offset_x, beam->offset_y + beam->start_y,
           beam->end_x + beam->offset_x, beam->end_y + beam->offset_y, 0xa6);
           for (segment = 0; (short)segment <= beam->sample_count + -2; segment = segment + 4) {
-            awayteam_clip_rect_contains(
+            screen_draw_line(
             beam->samples[(short)segment].get_x() - beam->offset_x, beam->samples[(short)segment].get_y() - beam->offset_y,
             beam->samples[(short)segment + 1].get_x() - beam->offset_x, beam->samples[(short)segment + 1].get_y() - beam->offset_y, 0xa7);
-            awayteam_clip_rect_contains(
+            screen_draw_line(
             beam->samples[(short)segment].get_x(), beam->samples[(short)segment].get_y(),
             beam->samples[(short)segment + 1].get_x(), beam->samples[(short)segment + 1].get_y(), 0xa5);
-            awayteam_clip_rect_contains(beam->samples[(short)segment].get_x() + beam->offset_x,beam->samples[(short)segment].get_y() + beam->offset_y,beam->samples[(short)segment + 1].get_x() + beam->offset_x,beam->samples[(short)segment + 1].get_y() + beam->offset_y,0xa7);
+            screen_draw_line(beam->samples[(short)segment].get_x() + beam->offset_x,beam->samples[(short)segment].get_y() + beam->offset_y,beam->samples[(short)segment + 1].get_x() + beam->offset_x,beam->samples[(short)segment + 1].get_y() + beam->offset_y,0xa7);
           }
           break;
         case 1:
-          awayteam_clip_rect_contains(
+          screen_draw_line(
           beam->start_x, beam->start_y,
           beam->end_x, beam->end_y, 0xcd);
           for (segment = 1; (short)segment <= beam->sample_count + -2; segment = segment + 4) {
-            awayteam_clip_rect_contains(
+            screen_draw_line(
             beam->samples[(short)segment].get_x(), beam->samples[(short)segment].get_y(),
             beam->samples[(short)segment + 1].get_x(), beam->samples[(short)segment + 1].get_y(), 0xa5);
           }
           break;
         case 2:
-          awayteam_clip_rect_contains(
+          screen_draw_line(
           beam->start_x - beam->offset_x, - beam->offset_y + beam->start_y,
           beam->end_x - beam->offset_x, beam->end_y - beam->offset_y, 0xa6);
-          awayteam_clip_rect_contains(
+          screen_draw_line(
           beam->start_x, beam->start_y,
           beam->end_x, beam->end_y, 0xcd);
-          awayteam_clip_rect_contains(
+          screen_draw_line(
           beam->start_x + beam->offset_x, beam->offset_y + beam->start_y,
           beam->end_x + beam->offset_x, beam->end_y + beam->offset_y, 0xa6);
           for (segment = 2; (short)segment <= beam->sample_count + -2; segment = segment + 4) {
-            awayteam_clip_rect_contains(
+            screen_draw_line(
             beam->samples[(short)segment].get_x() - beam->offset_x, beam->samples[(short)segment].get_y() - beam->offset_y,
             beam->samples[(short)segment + 1].get_x() - beam->offset_x, beam->samples[(short)segment + 1].get_y() - beam->offset_y, 0xa7);
-            awayteam_clip_rect_contains(
+            screen_draw_line(
             beam->samples[(short)segment].get_x(), beam->samples[(short)segment].get_y(),
             beam->samples[(short)segment + 1].get_x(), beam->samples[(short)segment + 1].get_y(), 0xa5);
-            awayteam_clip_rect_contains(beam->samples[(short)segment].get_x() + beam->offset_x,beam->samples[(short)segment].get_y() + beam->offset_y,beam->samples[(short)segment + 1].get_x() + beam->offset_x,beam->samples[(short)segment + 1].get_y() + beam->offset_y,0xa7);
+            screen_draw_line(beam->samples[(short)segment].get_x() + beam->offset_x,beam->samples[(short)segment].get_y() + beam->offset_y,beam->samples[(short)segment + 1].get_x() + beam->offset_x,beam->samples[(short)segment + 1].get_y() + beam->offset_y,0xa7);
           }
           break;
         case 3:
-          awayteam_clip_rect_contains(
+          screen_draw_line(
           beam->start_x, beam->start_y,
           beam->end_x, beam->end_y, 0xcd);
           for (segment = 3; (short)segment <= beam->sample_count + -2; segment = segment + 4) {
-            awayteam_clip_rect_contains(
+            screen_draw_line(
             beam->samples[(short)segment].get_x(), beam->samples[(short)segment].get_y(),
             beam->samples[(short)segment + 1].get_x(), beam->samples[(short)segment + 1].get_y(), 0xa5);
           }

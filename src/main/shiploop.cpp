@@ -16,6 +16,18 @@
 #include "object.h"
 #include "sprite.h"
 
+/** Sound volume setting (read by adminmnu_get_dat_102ac4 / shiploop_get_dat_102ac4). Lives in the INI/options data area. [asm] Was Ghidra DAT_00102ac4 (DOS 0x102ac4). */
+#define g_sound_volume (DAT_00102ac4)
+
+/** Window record pumped while legaleze.spr is on screen (boot_legal_pump). [inf] Was Ghidra DAT_0018aa44 (DOS 0x18aa44). */
+#define g_legal_screen_window (DAT_0018aa44)
+
+/** Empty string literal passed as the first argument of ui_reset in main_loop. [inf] Was Ghidra DAT_000f0872 (DOS 0xf0872). */
+#define g_empty_string_a (DAT_000f0872)
+
+/** Second empty string literal (ui_reset after the transporter room). [inf] Was Ghidra DAT_000f0873 (DOS 0xf0873). */
+#define g_empty_string_b (DAT_000f0873)
+
 extern "C" {
 undefined4 DAT_00102ac4;
 extern undefined1 DAT_0018aa44, DAT_000f0872, DAT_000f0873;
@@ -134,7 +146,7 @@ void main_loop(void)
   }
 
   while (!done) {
-    ui_reset(&DAT_000f0872, 0, 0, 0);
+    ui_reset(&g_empty_string_a, 0, 0, 0);
     ui_set_mask(0x7fff);
     while (input_pending(0) > 0) { }
     screen = next & 0xff;
@@ -217,7 +229,7 @@ void main_loop(void)
     case SCREEN_TRANSPORTER:
       lastMode = SCREEN_TRANSPORTER;
       next = transporter_room_loop();
-      ui_reset(&DAT_000f0873, 0, 0, 0);
+      ui_reset(&g_empty_string_b, 0, 0, 0);
       screen = next & 0xff;
       arg = (int)(next & 0xff00) >> 8;
       if (screen == 0xb) {
@@ -288,7 +300,7 @@ undefined4 shiploop_13b34(void) { return 0xffffffff; }
 /** @brief Returns default astrogation sector argument (-1). @note [asm] DOS VA 0x13b54, 29 bytes. */
 undefined4 shiploop_13b54(void) { return 0xffffffff; }
 /** @brief UI sound parameter passed to the engineering mode's 0x74bb4 call. @note [asm] DOS VA 0x13b74, 30 bytes. */
-undefined4 shiploop_get_dat_102ac4(void) { return DAT_00102ac4; }
+undefined4 shiploop_get_dat_102ac4(void) { return g_sound_volume; }
 /** @brief Returns default computer sub-topic (0). @note [asm] DOS VA 0x13b94, 29 bytes. */
 undefined4 shiploop_13b94(void) { return 0; }
 /** @brief Returns default computer topic (0). @note [asm] DOS VA 0x13bb4, 29 bytes. */
@@ -324,6 +336,6 @@ void boot_sequence(void)
  *  @note [asm] DOS VA 0x13c73, 38 bytes. */
 void boot_legal_pump(undefined4 unused)
 {
-  newwins_run_window_events(&DAT_0018aa44, 0);
+  newwins_run_window_events(&g_legal_screen_window, 0);
   sprite_2769f();
 }

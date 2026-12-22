@@ -319,14 +319,15 @@ void spcutil_82ca1(void)
 
 {
   int local_24;
-  int local_20;
   int local_1c;
   uint local_18;
-  int local_14;
+  int local_20;
 
   local_18 = true;
   if (((*(int *)&g_Combat_211380->field_0xc == 0) || ((*(unsigned *)(*(int *)&g_Combat_211380->field_0xc + 0x28) & 0x80) != 0)) || (*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x24) != 0)) {
-    local_18 = false;
+    {
+      local_18 = false;
+    }
   }
   for (local_1c = 0; local_1c < *(uint *)g_Combat_211380; local_1c++) {
     geoload_update_ship(*(undefined4 *)(&g_Combat_211380->field_0x10 + local_1c * 4));
@@ -336,26 +337,31 @@ void spcutil_82ca1(void)
       stars_class_cue();
     }
   }
-  if (g_fx_list_a != 0) {
-    fx_update_ship_explosions();
-  }
-  if (g_space_flag_e90 != 0) {
-    weapons_868ee();
-  }
-  if (!!(g_palette)) {
-    g_palette = '\0';
-    g_palette_c0_g = 0;
-    g_palette_c0_b = 0;
-    g_palette_c172_r = 7;
-    g_palette_c172_g = 0x1d;
-    g_palette_c172_b = 0x2e;
-    awayteam_33bda(&g_palette,1,0);
-    awayteam_33bda(&g_palette,1,0xac);
-  }
-  if (((g_countdown_deadline != 0) && (g_countdown_deadline < g_game_clock)) && (local_18)) {
-    fx_ship_destroyed(*(undefined4 *)&g_Combat_211380->field_0xc);
+  {
+    if (g_fx_list_a != 0) {
+      fx_update_ship_explosions();
+    }
+    if (g_space_flag_e90 != 0) {
+      weapons_868ee();
+    }
+    if (!!(g_palette)) {
+      g_palette = '\0';
+      g_palette_c0_g = 0;
+      g_palette_c0_b = 0;
+      g_palette_c172_r = 7;
+      g_palette_c172_g = 0x1d;
+      g_palette_c172_b = 0x2e;
+      awayteam_33bda(&g_palette,1,0);
+      awayteam_33bda(&g_palette,1,0xac);
+    }
+    if (((g_countdown_deadline != 0) && (g_countdown_deadline < g_game_clock)) && (local_18)) {
+      fx_ship_destroyed(*(undefined4 *)&g_Combat_211380->field_0xc);
+    }
   }
   return;
+  {
+    int local_14;
+  }
 }
 
 unsigned char spcutil_82e27(uint *param_1)
@@ -363,9 +369,9 @@ unsigned char spcutil_82e27(uint *param_1)
 {
   uint local_34;
   int local_30;
-  uint local_2c;
-  int local_28;
   uint local_24;
+  int local_28;
+  uint local_2c;
   int local_20;
   uint local_1c;
   int local_18;
@@ -833,29 +839,34 @@ struct NEW_resmgr_21aa9_10 { char pad[16]; NEW_resmgr_21aa9_10(...); };
 void spcutil_84cd6(void)
 
 {
-  int sVar1;
-  Menu *self;
-  uint local_20;
   void *pvVar2;
 
-  if (g_space_flag_dfc != 0) {
+  {
+    Menu *self;
+    uint local_20;
+    int sVar1;
+
     if (g_space_flag_dfc != 0) {
-      self = (Menu *)resmgr_free_entry_data(g_space_flag_dfc,0);
-      util_free(self);
+      if (g_space_flag_dfc != 0) {
+        self = (Menu *)resmgr_free_entry_data(g_space_flag_dfc,0);
+        util_free(self);
+      }
+      g_space_flag_dfc = 0;
     }
-    g_space_flag_dfc = 0;
-  }
-  g_space_flag_dfc = (undefined4)new("..\\space\\spcutil.cpp",0x542) NEW_resmgr_21aa9_10("SPACE.MRG");
-  sVar1 = phasanim_42d80(g_space_flag_dfc);
-  pvVar2 = _ncalloc((int)sVar1 << 2,"BITMAPS","..\\space\\spcutil.cpp",0x546);
-  *(void **)(g_space_env_ptr + 0xc) = pvVar2;
-  if (*(int *)(g_space_env_ptr + 0xc) == 0) {
-    mono_print("%s\n","Out of memory!");
-    mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\spcutil.cpp",0x549);
-    sttng_fatal_error(0,"Out of memory!",config_error_exit_code());
-  }
-  for (local_20 = 0; local_20 < (uint)(int)sVar1; local_20 = local_20 + 1) {
-    *(int *)(*(int *)(g_space_env_ptr + 0xc) + local_20 * 4) = resmgr_entry_ptr(g_space_flag_dfc,(int)(short)local_20);
+    g_space_flag_dfc = (undefined4)new("..\\space\\spcutil.cpp",0x542) NEW_resmgr_21aa9_10("SPACE.MRG");
+    sVar1 = phasanim_42d80(g_space_flag_dfc);
+    pvVar2 = _ncalloc((int)sVar1 << 2,"BITMAPS","..\\space\\spcutil.cpp",0x546);
+    *(void **)(g_space_env_ptr + 0xc) = pvVar2;
+    if (*(int *)(g_space_env_ptr + 0xc) == 0) {
+      mono_print("%s\n","Out of memory!");
+      mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\spcutil.cpp",0x549);
+      sttng_fatal_error(0,"Out of memory!",config_error_exit_code());
+    }
+    for (local_20 = 0; local_20 < (uint)(int)sVar1; local_20 = local_20 + 1) {
+      {
+        *(int *)(*(int *)(g_space_env_ptr + 0xc) + local_20 * 4) = resmgr_entry_ptr(g_space_flag_dfc,(int)(short)local_20);
+      }
+    }
   }
   return;
 }
@@ -914,7 +925,6 @@ void spcutil_84ec5(void)
 uint spcutil_84f9c(int param_1)
 
 {
-  int local_20;
   int local_1c;
   int local_18;
   int local_14;
@@ -933,5 +943,8 @@ uint spcutil_84f9c(int param_1)
       return 0xffffffff;
     }
   }
-  return local_1c;
+  {
+    return local_1c;
+    int local_20;
+  }
 }

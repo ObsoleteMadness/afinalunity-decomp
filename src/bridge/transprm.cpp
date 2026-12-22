@@ -2103,7 +2103,6 @@ undefined * transprm_6a0f9(char *param_1)
  *  @note [asm] DOS VA 0x6a163, 876 bytes. */
 void transprm_sprite_obj(void)
 {
-  Menu *tricorder;
   int i;
   Menu *list_node;
   Object *crew;
@@ -2129,9 +2128,9 @@ void transprm_sprite_obj(void)
     sprite_free(phaser_map, "..\\bridge\\transprm.cpp", 0x889);
   }
   if (hide_tricorder) {
-    tricorder = (Menu *)object_find(0x7003);
-    if (lists_find_node(g_transporter_src_list, (Object *)tricorder) != (int *)0) {
-      g_transporter_src_list = (undefined4)((Menu *)lists_remove(g_transporter_src_list, tricorder));
+    obj_handle = (Menu *)object_find(0x7003);
+    if (lists_find_node(g_transporter_src_list, (Object *)obj_handle) != (int *)0) {
+      g_transporter_src_list = (undefined4)((Menu *)lists_remove(g_transporter_src_list, obj_handle));
     }
   }
   for (list_node = (Menu *)g_transporter_src_list; list_node != (Menu *)0;

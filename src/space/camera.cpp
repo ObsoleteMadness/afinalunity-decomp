@@ -1002,7 +1002,7 @@ char camera_907ae(void)
   diff[0] = *(float *)(ship + 300) - *(float *)&g_Camera_211344->field_0x1c;
   diff[1] = *(float *)&g_Camera_211344->field_0x24 - *(float *)(ship + 0x134);
   diff[2] = *(float *)(ship + 0x130) - *(float *)&g_Camera_211344->field_0x20;
-  if (0.0f == diff[0] && 0.0f == diff[1] && 0.0f == diff[2]) {
+  if (0.0 == diff[0] && 0.0 == diff[1] && 0.0 == diff[2]) {
     diff[1] = 1.0f;
   }
   mat = (undefined *)(runtime_b94d0());

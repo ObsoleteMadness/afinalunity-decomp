@@ -610,8 +610,9 @@ void newwins_mark_overlapped(NewwinsWindow *window, unsigned flags, WindowRect *
             continue;
           }
           if (flags & 8) {
+            WindowRect overlap;
+
             if ((other->flags & WIN_SAVES_BACKGROUND) && other->saved != 0) {
-              WindowRect overlap;
               int left;
               int top;
               int right;
@@ -620,8 +621,8 @@ void newwins_mark_overlapped(NewwinsWindow *window, unsigned flags, WindowRect *
               left = other->saved->left;
               right = other->saved->width + left - 1;
               top = other->saved->top;
-              overlap.left = rect->left < left ? left : rect->left;
               bottom = other->saved->height + top - 1;
+              overlap.left = rect->left < left ? left : rect->left;
               overlap.top = rect->top < top ? top : rect->top;
               overlap.right = rect->right > right ? right : rect->right;
               overlap.bottom = rect->bottom > bottom ? bottom : rect->bottom;

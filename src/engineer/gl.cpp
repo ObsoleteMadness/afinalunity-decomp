@@ -414,14 +414,13 @@ SHIPUNIT * gl_could_create_global(int param_1)
 
 {
   SHIPUNIT *local_1c;
-  bool bVar3;
   void *pvVar2;
-  
-  bVar3 = true;
+
+  int bVar3 = 1;
   if ((param_1 == 0) || (*(int *)(param_1 + 0x15) >> 0x18 == 2)) {
-    bVar3 = (bool)(DAT_001896a8 == 0);
-    if (!(bVar3)) {
+    if (DAT_001896a8 != 0) {
       local_1c = (SHIPUNIT *)(DAT_001896a8);
+      bVar3 = 0;
     }
     else {
       local_1c = (SHIPUNIT *)(_ncalloc(0xf8,"SHIP UNIT","..\\engineer\\gl.cpp",0xef));
@@ -1546,8 +1545,6 @@ struct ReactorSystem {
 
 /** DOS frame slots for the tick calculation and its x87 scratch values. */
 struct ReactorTickFrame {
-  int capped_reserve;
-  int positive_reserve;
   int tick_delta;
   ReactorSystem *system;
   ReactorGauge *gauge;
@@ -1727,10 +1724,8 @@ void ship_reactor_tick(int ship_address)
     frame.reserve_capacity = frame.system->max_output;
   }
   frame.state->reserve += (frame.state->secondary_delta + frame.state->primary_delta) >> 1;
-  frame.capped_reserve = frame.state->reserve < frame.reserve_capacity ? frame.state->reserve : frame.reserve_capacity;
-  frame.state->reserve = frame.capped_reserve;
-  frame.positive_reserve = frame.state->reserve > 0 ? frame.state->reserve : 0;
-  frame.state->reserve = frame.positive_reserve;
+  frame.state->reserve = frame.state->reserve < frame.reserve_capacity ? frame.state->reserve : frame.reserve_capacity;
+  frame.state->reserve = frame.state->reserve > 0 ? frame.state->reserve : 0;
   if (frame.system->damage && frame.system->repair_remaining) {
     if ((int)g_game_clock > frame.state->repair_tick) {
       if (frame.state->secondary_delta + frame.state->primary_delta > 0 || frame.state->reserve) {

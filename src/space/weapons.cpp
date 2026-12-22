@@ -143,9 +143,9 @@ int crt_rand(...);
 int runtime_b0b03(...);
 int runtime_b8004(...);
 int runtime_b80bc(...);
-int runtime_b8190(...);
-int runtime_b81ec(...);
-int runtime_b8228(...);
+void runtime_b8190(float *out, float radius, int yaw, int pitch);
+float runtime_b81ec(float *a, float *b);
+float runtime_b8228(float *v);
 int runtime_b83b8(...);
 int runtime_b8510(...);
 int runtime_b968c(...);
@@ -878,154 +878,154 @@ void weapons_target_cloaked_no(int firing_ship, char target_lock, int spread)
   return;
 }
 
+/** @brief Moves every torpedo in flight by one step.  A torpedo that reaches its target shows the hit on the shield, damages the
+ *  facing that was struck and frees its slot; one that expires, or whose target is dead, just frees its slot.  The rest
+ *  speed up, animate and, while locked on, turn towards the target (or look for a new one when they overshoot).
+ *  @note [asm] DOS 0x868ee, 1383 bytes. */
 void weapons_868ee(void)
-
 {
-  int local_4c;
-  uint local_58;
-  int local_48;
-  float local_40;
-  float local_3c;
-  float local_38;
-  char *local_34;
-  int local_30;
-  uint local_2c;
-  uint local_28;
-  uint local_24;
-  uint local_20;
-  uint local_1c;
-  float local_18;
-  undefined1 local_14;
+  unsigned slot;
+  unsigned seen;
+  TorpedoFlight *torpedo;
+  int range;
+  float step;
+  char homing;
+  int turn_yaw;
+  int turn_pitch;
+  int found;
+  float offset[3];
+  int heading[3];
 
-  local_28 = 0;
-  local_2c = 0;
+  slot = 0;
+  seen = 0;
+  step = 0;
   do {
-    if (*(signed char *)(1 + g_weapons_state + local_28 * 0x58) != (signed char)'\0') {
-      local_2c++;
-      local_34 = (char *)(g_weapons_state + local_28 * 0x58);
-      if (*(int *)(local_34 + 0x18) <= g_game_clock) {
-        local_40 = *(float *)(local_34 + 0x24);
-        local_3c = *(float *)(local_34 + 0x28);
-        local_38 = *(float *)(local_34 + 0x2c);
-        local_18 = (float)*(int *)(local_34 + 8) * (*(float *)&g_space_ratio);
-        runtime_b8190(&local_40,local_18,*(undefined4 *)(local_34 + 0x3c), *(undefined4 *)(local_34 + 0x40));
-        *(float *)(local_34 + 0x24) = *(float *)(local_34 + 0x24) + local_40;
-        *(float *)(local_34 + 0x28) = *(float *)(local_34 + 0x28) + local_3c;
-        *(float *)(local_34 + 0x2c) = *(float *)(local_34 + 0x2c) + local_38;
-        runtime_bb658(*(undefined4 *)(local_34 + 0x54),local_34 + 0x24);
-        local_30 = (int)ROUND((int)(runtime_b81ec((float *)(local_34 + 0x24),(float *)(*(int *)(local_34 + 0x50) + 300))));
-        if (local_30 < *(int *)(local_34 + 8)) {
-          local_40 = local_40 - *(float *)(*(int *)(local_34 + 0x50) + 0x138);
-          local_3c = local_3c - *(float *)(*(int *)(local_34 + 0x50) + 0x13c);
-          local_38 = local_38 - *(float *)(*(int *)(local_34 + 0x50) + 0x140);
-          if (((float)local_30) - (*(float *)(*(int *)(local_34 + 0x50) + 0x2c)) < runtime_b8228(&local_40)) {
-            if (*(signed char *)(*(int *)(local_34 + 0x50) + 0x708) == (signed char)'\0') {
-              fx_could_create_animated(*(undefined4 *)(local_34 + 0x50));
-            }
-            if (*(int *)(*(int *)(local_34 + 0x4c) + 0x15) >> 0x18 == 2) {
-              sound_cue_play(0x21,0);
-            }
-            local_58 = texture_8aac1(*(undefined4 *)(local_34 + 0x4c),*(int *)(local_34 + 0x50) + 300 );
-            if (*(int *)(*(int *)(local_34 + 0x50) + 0x1c) != 2) {
-              if (local_58 == 6) {
-                local_58 = 5;
+    if ((signed char)(*(TorpedoFlight **)&g_weapons_state)[slot].active != (signed char)0) {
+      seen++;
+      torpedo = &(*(TorpedoFlight **)&g_weapons_state)[slot];
+      if ((int)torpedo->launch_tick <= (int)g_game_clock) {
+        offset[0] = torpedo->position[0];
+        offset[1] = torpedo->position[1];
+        offset[2] = torpedo->position[2];
+        step = (float)torpedo->launch_offset * *(float *)&g_space_ratio;
+        runtime_b8190(offset, step, torpedo->yaw, torpedo->pitch);
+        torpedo->position[0] += offset[0];
+        {
+          torpedo->position[1] += offset[1];
+          torpedo->position[2] += offset[2];
+          runtime_bb658(torpedo->weapon_model, torpedo->position);
+          range = (int)runtime_b81ec(torpedo->position, (float *)(torpedo->target_ship + 0x12c));
+          if (range < torpedo->launch_offset) {
+            offset[0] -= *(float *)(torpedo->target_ship + 0x138);
+            offset[1] -= *(float *)(torpedo->target_ship + 0x13c);
+            offset[2] -= *(float *)(torpedo->target_ship + 0x140);
+            if ((float)range - *(float *)(torpedo->target_ship + 0x2c) < runtime_b8228(offset)) {
+              if (*(signed char *)(torpedo->target_ship + 0x708) == (signed char)0) {
+                fx_could_create_animated(torpedo->target_ship);
               }
-              else if (local_58 == 7) {
-                local_58 = 1;
+              if (*(int *)(torpedo->firing_ship + 0x15) >> 0x18 == 2) {
+                sound_cue_play(0x21,0);
               }
+              int side = texture_8aac1(torpedo->firing_ship, torpedo->target_ship + 0x12c);
+              if (*(int *)(torpedo->target_ship + 0x1c) != 2) {
+                if (side == 6) {
+                  side = 5;
+                }
+                else if (side == 7) {
+                  side = 1;
+                }
+              }
+              if (*(signed char *)(torpedo->target_ship + 0x710) == (signed char)0) {
+                shields_could_create_shield(torpedo->target_ship, torpedo->position, side);
+              }
+              damage_unit_damaged_by(*(undefined4 *)(torpedo->target_ship + 0x564), side, 1);
+              torpedo->active = 0;
+              g_space_flag_e90--;
+              continue;
             }
-            if (*(signed char *)(*(int *)(local_34 + 0x50) + 0x710) == (signed char)'\0') {
-              shields_could_create_shield(*(undefined4 *)(local_34 + 0x50),local_34 + 0x24,local_58);
+          }
+          if ((int)g_game_clock > (int)torpedo->expiry_tick || *(int *)(torpedo->target_ship + 0x24) != 0) {
+            torpedo->active = 0;
+            g_space_flag_e90--;
+            if (*(int *)(torpedo->firing_ship + 0x1c) == 2) {
+              sound_cue_play(0x1f,0);
             }
-            damage_unit_damaged_by(*(undefined4 *)(*(int *)(local_34 + 0x50) + 0x564),local_58,1);
-            local_34[1] = '\0';
-            g_space_flag_e90 = g_space_flag_e90 - 1;
-            goto weapons_loop_top;
+            continue;
           }
-        }
-        if ((*(int *)(local_34 + 0x20) < g_game_clock) || (*(int *)(*(int *)(local_34 + 0x50) + 0x24) != 0)) {
-          local_34[1] = '\0';
-          g_space_flag_e90 = g_space_flag_e90 - 1;
-          if (*(int *)(*(int *)(local_34 + 0x4c) + 0x1c) == 2) {
-            sound_cue_play(0x1f,0);
+          torpedo->animation[5] = torpedo->frame_index++;
+          if ((int)torpedo->frame_index >= (int)torpedo->frame_count) {
+            torpedo->frame_index = 0;
           }
-        }
-        else {
-          *(int *)(local_34 + 0xc) = *(int *)(local_34 + 0xc) + 1;
-          *(undefined4 *)(*(int *)(local_34 + 0x48) + 0x14) = (*(undefined4 *)(local_34 + 0xc));
-          if (*(int * )(local_34 + 0xc) >= *(int * )(local_34 + 0x10)) {
-            local_34[0xc] = '\0';
-            local_34[0xd] = '\0';
-            local_34[0xe] = '\0';
-            local_34[0xf] = '\0';
-          }
-          texture_cannot_play_null(*(undefined4 *)(local_34 + 0x48));
+          texture_cannot_play_null(torpedo->animation);
           if (g_ui_mode == 7) {
-            runtime_bb504(*(undefined4 *)(local_34 + 0x54));
+            runtime_bb504(torpedo->weapon_model);
           }
-          if ((*local_34 != '\0') && ((*(unsigned *)(*(int *)(local_34 + 0x50) + 0x28) & 0x80) == 0)) {
-            if (*(int *)(local_34 + 8) < 900) {
-              *(int *)(local_34 + 8) = *(int *)(local_34 + 8) + 0xf;
+          if (torpedo->lock_on != (char)0 && ((*(unsigned *)(torpedo->target_ship + 0x28) & 0x80) == 0 ? 1 : 0)) {
+            if (torpedo->launch_offset < 900) {
+              torpedo->launch_offset += 0xf;
             }
-            if ((local_30 < *(int *)(local_34 + 0x14)) || (*(int *)(local_34 + 0x1c) < g_game_clock) ) {
-              local_14 = 1;
-              if ((0x1000 < *(int *)(local_34 + 0x40)) && (*(int *)(local_34 + 0x40) < 0x3000)) {
-                *(int *)(local_34 + 0x3c) = *(int *)(local_34 + 0x3c) + 0x2000;
-                *(int *)(local_34 + 0x44) = *(int *)(local_34 + 0x44) + 0x2000;
-                if (*(int *)(local_34 + 0x40) < 0x2000) {
-                  *(int *)(local_34 + 0x40) = 0x2000 - *(int *)(local_34 + 0x40);
+            if (range < torpedo->flight_range || (int)g_game_clock > (int)torpedo->impact_tick) {
+              homing = 1;
+              if ((int)torpedo->pitch > 0x1000 && (int)torpedo->pitch < 0x3000) {
+                torpedo->yaw += 0x2000;
+                torpedo->roll += 0x2000;
+                if ((int)torpedo->pitch < 0x2000) {
+                  torpedo->pitch = 0x2000 - torpedo->pitch;
                 }
                 else {
-                  *(int *)(local_34 + 0x40) = 0x4000 - (*(int *)(local_34 + 0x40) + -0x2000);
+                  torpedo->pitch = 0x4000 - (torpedo->pitch - 0x2000);
                 }
-                *(uint *)(local_34 + 0x3c) &= 0x3fff;
-                *(uint *)(local_34 + 0x40) &= 0x3fff;
-                *(uint *)(local_34 + 0x44) &= 0x3fff;
+                torpedo->yaw &= 0x3fff;
+                torpedo->pitch &= 0x3fff;
+                torpedo->roll &= 0x3fff;
               }
-              texture_8c4b1((uint *)(&local_4c),*(float *)((*(int *)(local_34 + 0x50)) + 300),*(float *)((*(int *)(local_34 + 0x50)) + 0x130),*(float *)((*(int *)(local_34 + 0x50)) + 0x134),*(float *)(local_34 + 0x24),*(float *)(local_34 + 0x28),*(float *)(local_34 + 0x2c));
-              local_24 = local_4c - *(int *)(local_34 + 0x3c) & 0x3fff;
-              local_20 = local_48 - *(int *)(local_34 + 0x40) & 0x3fff;
-              if (*(int *)(local_34 + 8) < 0x6d6) {
-                *(int *)(local_34 + 8) = *(int *)(local_34 + 8) + 0x1e;
+              texture_8c4b1((uint *)heading,*(Vec3f *)(torpedo->target_ship + 0x12c),*(Vec3f *)torpedo->position);
+              turn_yaw = heading[0] - torpedo->yaw;
+              turn_pitch = heading[1] - torpedo->pitch;
+              turn_yaw &= 0x3fff;
+              turn_pitch &= 0x3fff;
+              if (torpedo->launch_offset < 0x6d6) {
+                torpedo->launch_offset += 0x1e;
               }
-              if (*(int *)(*(int *)(local_34 + 0x4c) + 0x15) >> 0x18 == 2) {
+              if (*(int *)(torpedo->firing_ship + 0x15) >> 0x18 == 2) {
                 sound_cue_play(0x25,0);
               }
-              if ((local_24 != 0) || (local_20 != 0)) {
-                if (!(texture_8ac6f(*(undefined4 *)(local_34 + 0x50)))) {
-                  if (local_30 < 800) {
-                    *(uint *)(local_34 + 0x3c) = *(int *)(local_34 + 0x3c) + local_24;
-                    *(uint *)(local_34 + 0x40) = *(int *)(local_34 + 0x40) + local_20;
+              if (turn_yaw != 0 || turn_pitch != 0) {
+                if (!texture_8ac6f(torpedo->target_ship)) {
+                  if (range < 800) {
+                    torpedo->yaw += turn_yaw;
+                    torpedo->pitch += turn_pitch;
                   }
                   else {
-                    *(int *)(local_34 + 0x3c) = *(int *)(local_34 + 0x3c) + weapons_turn_step(local_24);
-                    *(int *)(local_34 + 0x40) = *(int *)(local_34 + 0x40) + weapons_turn_step(local_20);
+                    torpedo->yaw += weapons_turn_step(turn_yaw);
+                    torpedo->pitch += weapons_turn_step(turn_pitch);
                   }
                 }
-                if ((((*(float *)(*(int *)(local_34 + 0x50) + 0x2c) * (*(float *)&g_weapons_range_scale) < (float)local_30) && (!!(g_space_anim_a))) && (((0x564 < (int)local_24 && ((int)local_24 < 0x3b4c)) || ((0x564 < (int)local_20 && ((int)local_20 < 0x3b4c)))))) && (!!(g_space_anim_a))) {
-                  local_1c = (uint)weapons_torpedo_find_target((char *)local_34);
-                  if (local_1c != 0) {
-                    *(uint *)(local_34 + 0x50) = local_1c;
-                  }
-                  else {
-                    *local_34 = '\0';
+                if ((float)range > *(float *)(torpedo->target_ship + 0x2c) * *(float *)&g_weapons_range_scale) {
+                  if (g_space_anim_a && ((turn_yaw > 0x564 && turn_yaw < 0x3b4c) || (turn_pitch > 0x564 && turn_pitch < 0x3b4c))) {
+                    if (g_space_anim_a) {
+                      found = (int)weapons_torpedo_find_target((char *)torpedo);
+                      if (found != 0) {
+                        torpedo->target_ship = found;
+                      }
+                      else {
+                        {
+                          torpedo->lock_on = 0;
+                        }
+                      }
+                    }
                   }
                 }
               }
             }
           }
-          if (local_2c >= g_space_flag_e90) {
-            local_28 = 100;
+          if (seen >= g_space_flag_e90) {
+            slot = 100;
           }
         }
       }
     }
-  weapons_loop_top:
-    local_28++;
-    if (99 < local_28) {
-      return;
-    }
-  } while ( true );
+  } while (++slot < 100);
 }
 
 /** @brief (not yet identified)
@@ -1147,8 +1147,7 @@ char *weapons_torpedo_find_target(char *torpedo)
   for (i = 0; i < ((TacticCombat *)g_Combat_211380)->ship_count; i++) {
     ship = ((TacticCombat *)g_Combat_211380)->ships[i];
     if (*(int *)(ship + 0x15) >> 0x18 != 2) {
-      texture_8c4b1((uint *)bearing, *(float *)(ship + 300), *(float *)(ship + 0x130), *(float *)(ship + 0x134),
-                    *(float *)(torpedo + 0x24), *(float *)(torpedo + 0x28), *(float *)(torpedo + 0x2c));
+      texture_8c4b1((uint *)bearing, *(Vec3f *)(ship + 300), *(Vec3f *)(torpedo + 0x24));
       dyaw = bearing[0] - *(int *)(torpedo + 0x3c);
       dpitch = bearing[1] - *(int *)(torpedo + 0x40);
       dyaw &= 0x3fff;
@@ -1617,18 +1616,16 @@ void weapons_88250(int param_1,undefined4 param_2,int param_3)
 undefined1 weapons_could_load_phaser(int param_1,undefined4 param_2)
 
 {
-  uint local_20;
-  undefined4 *puVar3;
-
-  {
-  undefined4 *puVar4;
-  undefined *local_28;
-  undefined *local_2c;
-  uint uVar6;
-  uint local_24;
   T3DANIM *pTVar5;
-  int local_1c;
+  uint uVar6;
+  undefined4 *puVar4;
+  undefined4 *puVar3;
+  undefined *local_2c;
   void *pvVar1;
+  uint local_24;
+  uint local_20;
+  int local_1c;
+  undefined *local_28;
 
   switch (*(undefined1 *)(param_1 + 0x18)) {
     case 0:
@@ -1739,7 +1736,6 @@ undefined1 weapons_could_load_phaser(int param_1,undefined4 param_2)
   }
   anim_animation_already_decompressed(*(undefined4 *)(param_1 + 0x598),"PHASER");
   return 1;
-  }
 }
 
 /** @brief (not yet identified)

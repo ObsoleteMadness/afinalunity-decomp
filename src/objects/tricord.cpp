@@ -319,10 +319,6 @@ undefined4 tricord_4086b(void)
 
 {
   signed char local_44 [12];
-  int local_34;
-  int local_30;
-  int local_2c;
-  Menu *pMVar4;
   int *local_24;
   int local_20;
   undefined4 *local_1c;
@@ -338,13 +334,16 @@ undefined4 tricord_4086b(void)
   local_20 = (*(int *)(g_tricord_log_window + 0x20) >> 0x10) + 8;
   local_1c = (undefined4 *) ((((*(int *)(g_tricord_log_window + 0x1c) >> 0x10) - (*(int *)(g_tricord_log_window + 0x18) >> 0x10)) + -0x10) / 0x14 + 1);
   if (((DAT_0021008c != (int *)0x0) && ((uint)(g_tricord_page_top) == (uint)(0)))) {
+    int local_34;
+    int local_30;
+    int local_2c;
     int * local_38;
 
     local_38 = (int *)(DAT_0021008c);
-    local_34 = (int)(short)*DAT_0021008c;
-    local_30 = *DAT_0021008c >> 0x10;
+    local_34 = *(short *)local_38;
+    local_30 = *local_38 >> 0x10;
     local_2c = (((*(int *)(g_tricord_log_window + 0x1e) >> 0x10) + (*(int *)(g_tricord_log_window + 0x22) >> 0x10) ) - local_34) / 2;
-    screen_draw_image(local_2c,(*(int *)(g_tricord_log_window + 0x20) >> 0x10) + 6,DAT_0021008c);
+    screen_draw_image(local_2c,local_20 - 2,DAT_0021008c);
     local_20 += local_30 + 6;
     local_1c = (undefined4 *)(g_tricord_visible_rows);
   }
@@ -353,17 +352,15 @@ undefined4 tricord_4086b(void)
   }
   local_18 = (short *)0x0;
   for (; ((int)local_18 < (int)local_1c && (*local_24 != 0)); local_18 = (short *)((int)local_18 + 1)) {
-    pMVar4 = (Menu *)*local_24;
-    local_24 = local_24 + 1;
-    screen_draw_text((*(int *)(g_tricord_log_window + 0x1e) >> 0x10) + 4,local_20,pMVar4);
+    screen_draw_text((*(int *)(g_tricord_log_window + 0x1e) >> 0x10) + 4,local_20,(Menu *)*local_24++);
     local_20 = local_20 + 0x14;
   }
   runtime_b0b03(local_44,"%d",g_tricord_page_top + 1);
   awayteam_select_font(3);
   local_14 = ((*(int *)(g_tricord_title_win + 0x22) >> 0x10) - (*(int *)(g_tricord_title_win + 0x1e) >> 0x10)) / 2;
-  screen_draw_text(((*(int *)(g_tricord_title_win + 0x1e) >> 0x10) + local_14) + (strlen(local_44) & 0x1fffffff) * -4,((*(int *)(g_tricord_title_win + 0x20) >> 0x10) + 3),((Menu *)local_44));
+  screen_draw_text(((*(int *)(g_tricord_title_win + 0x1e) >> 0x10) + local_14) - (strlen(local_44) * 8) / 2,((*(int *)(g_tricord_title_win + 0x20) >> 0x10) + 3),((Menu *)local_44));
   runtime_b0b03(local_44,"%d",g_tricord_page_prev + 1);
-  screen_draw_text((local_14 + (*(int *)(g_tricord_btn_prev_win + 0x1e) >> 0x10)) + (strlen(local_44) & 0x1fffffff) * -4,((*(int *)(g_tricord_btn_prev_win + 0x20) >> 0x10) + 3),((Menu *)local_44));
+  screen_draw_text((local_14 + (*(int *)(g_tricord_btn_prev_win + 0x1e) >> 0x10)) - (strlen(local_44) * 8) / 2,((*(int *)(g_tricord_btn_prev_win + 0x20) >> 0x10) + 3),((Menu *)local_44));
   awayteam_update_span_bounds(0x32,0xa5,0x46,0xb6);
   awayteam_update_span_bounds(0x32,0x104,0x46,0x115);
   if (g_tricord_page_top == 0) {
@@ -374,16 +371,18 @@ undefined4 tricord_4086b(void)
     *(byte *)(g_tricord_button_a + 0x14) |= 4;
   }
   if (g_tricord_page_top == g_tricord_page_prev) {
-    *(ushort *)(g_tricord_button_b + 0x14) |= 0x1004;
+    {
+      *(ushort *)(g_tricord_button_b + 0x14) |= 0x1004;
+    }
   }
   else {
     *(byte *)(g_tricord_button_b + 0x15) &= 0xef;
     *(byte *)(g_tricord_button_b + 0x14) |= 4;
   }
   runtime_b0b03(local_44,"%d",g_tricord_scroll + 1);
-  screen_draw_text(((*(int *)(g_tricord_btn_next_win + 0x1e) >> 0x10) + local_14) + (strlen(local_44) & 0x1fffffff) * -4,((*(int *)(g_tricord_btn_next_win + 0x20) >> 0x10) + 3),((Menu *)local_44));
+  screen_draw_text(((*(int *)(g_tricord_btn_next_win + 0x1e) >> 0x10) + local_14) - (strlen(local_44) * 8) / 2,((*(int *)(g_tricord_btn_next_win + 0x20) >> 0x10) + 3),((Menu *)local_44));
   runtime_b0b03(local_44,"%d",g_tricord_last_index + 1);
-  screen_draw_text((local_14 + (*(int *)(g_tricord_btn_close_win + 0x1e) >> 0x10)) + (strlen(local_44) & 0x1fffffff) * -4,((*(int *)(g_tricord_btn_close_win + 0x20) >> 0x10) + 3),((Menu *)local_44));
+  screen_draw_text((local_14 + (*(int *)(g_tricord_btn_close_win + 0x1e) >> 0x10)) - (strlen(local_44) * 8) / 2,((*(int *)(g_tricord_btn_close_win + 0x20) >> 0x10) + 3),((Menu *)local_44));
   awayteam_update_span_bounds (*(int *)(g_tricord_btn_next_win + 0x1e) >> 0x10,*(int *)(g_tricord_btn_next_win + 0x20) >> 0x10, *(int *)(g_tricord_btn_next_win + 0x22) >> 0x10,*(int *)(g_tricord_btn_next_win + 0x24) >> 0x10);
   awayteam_update_span_bounds (*(int *)(g_tricord_btn_close_win + 0x1e) >> 0x10,*(int *)(g_tricord_btn_close_win + 0x20) >> 0x10, *(int *)(g_tricord_btn_close_win + 0x22) >> 0x10,*(int *)(g_tricord_btn_close_win + 0x24) >> 0x10);
   if (g_tricord_scroll == 0) {
@@ -769,6 +768,7 @@ void tricord_41b53(undefined4 param_1,int *param_2,undefined4 param_3,int *param
 
 {
   int iVar1;
+  struct CellOffset { short x, y, frame; };   /* 12 to a person at DOS 0x159924 */
   undefined1 local_30 [4];
   undefined2 *local_2c;
   int local_28;
@@ -785,9 +785,9 @@ void tricord_41b53(undefined4 param_1,int *param_2,undefined4 param_3,int *param
     local_18 = sprite_get_scale(param_1);
     local_28 = phasanim_42ec0(param_1);
     local_24 = phasanim_42e9c(param_1);
-    *param_4 = *(int *)(&g_tricord_cell_c + iVar1 * 0x48 + param_5 * 6) >> 0x10;
-    local_20 = *(int *)(&g_tricord_cell_a + iVar1 * 0x48 + param_5 * 6) >> 0x10;
-    local_1c = *(int *)(&g_tricord_cell_b + iVar1 * 0x48 + param_5 * 6) >> 0x10;
+    *param_4 = ((CellOffset (*)[12])(&g_tricord_cell_a + 2))[iVar1][param_5].frame;
+    local_20 = ((CellOffset (*)[12])(&g_tricord_cell_a + 2))[iVar1][param_5].x;
+    local_1c = ((CellOffset (*)[12])(&g_tricord_cell_a + 2))[iVar1][param_5].y;
     local_20 = (local_18 * local_20) >> 8;
     local_1c = (local_18 * local_1c) >> 8;
     local_28 = local_28 + local_20;

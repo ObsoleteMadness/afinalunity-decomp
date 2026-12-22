@@ -249,43 +249,47 @@ void texture_update_ship_motion(int ship_address, undefined4 scaled_steering);
  *  @note DOS VA 0x88bfa [asm]; weapons.cpp calls it. */
 int texture_hit_chance(int ship)
 {
+  int chance;
   float speed_abs;
   float range_factor;
   float size_factor;
   float speed;
-  float radius;
-  float distance;
 
-  distance = vec_distance((float *)(ship + 0x12c), (float *)(*(int *)(ship + 0x548) + 0x12c));
-  radius = *(float *)(*(int *)(ship + 0x548) + 0x2c);
-  speed = *(float *)(*(int *)(ship + 0x548) + 0x194) / 1000.0;
-  size_factor = radius / 2460.0 * 0.3 + 0.7;
-  range_factor = (11255.0 - distance) / 11255.0 * 0.1 + 0.9;
-  speed_abs = TEXTURE_FABS(speed);
-  int chance = TEXTURE_FABS(1 - speed_abs * TEXTURE_FABS(1 - size_factor * range_factor)) * 100.0;
+  float distance = vec_distance((float *)(ship + 0x12c), (float *)(*(int *)(ship + 0x548) + 0x12c));
+  {
+    float radius;
+
+    radius = *(float *)(*(int *)(ship + 0x548) + 0x2c);
+    speed = *(float *)(*(int *)(ship + 0x548) + 0x194) / 1000.0;
+    size_factor = radius / 2460.0 * 0.3 + 0.7;
+    range_factor = (11255.0 - distance) / 11255.0 * 0.1 + 0.9;
+    speed_abs = TEXTURE_FABS(speed);
+    chance = TEXTURE_FABS(1 - speed_abs * TEXTURE_FABS(1 - size_factor * range_factor)) * 100.0;
+  }
   return chance;
 }
 
 undefined4 * texture_88da0(char *param_1)
 
 {
-  short local_3c;
+  int local_14;
   short local_3a;
-  undefined4 local_30;
-  undefined4 local_2c;
   undefined4 *local_28;
   undefined4 *local_24;
   int local_20;
+  uint local_1c;
 
   undefined1 local_18 [4];
-  int local_14;
-  uint local_1c;
+  undefined4 local_2c;
 
   local_24 = (undefined4 *)0x0;
   if (sttng3d_file_handle_has(param_1,"rb") == 0) {
     local_28 = (undefined4 *)0x0;
   }
   else {
+    short local_3c;
+    undefined4 local_30;
+
     local_20 = strlen(param_1) - 3;
     for (local_1c = 0; local_1c < 3; local_1c = local_1c + 1) {
       local_18[local_1c] = (signed char)toupper((signed char)param_1[local_20]);
@@ -656,9 +660,8 @@ struct TacticalGridFrame {
 
 /** Update the tactical grid as the ship moves and redraw its projected depth rows.
  *  @note DOS VA 0x897a2, 1193 bytes. */
-void texture_draw_tactical_grid(short view, undefined4 scene)
+void texture_draw_tactical_grid(int view, undefined4 scene)
 {
-  unsigned int index;
   TacticalGridFrame frame;
 
   frame.line_count = 0;
@@ -678,66 +681,66 @@ void texture_draw_tactical_grid(short view, undefined4 scene)
   g_grid_camera_delta.y = g_grid_previous_position.y - frame.position.y;
   g_grid_camera_delta.z = g_grid_previous_position.z - frame.position.z;
   g_grid_offset_x -= g_grid_camera_delta.x * *(double *)&g_grid_scale_x * frame.spacing;
-  g_grid_offset_y -= g_grid_camera_delta.z * *(double *)&g_grid_scale_x * frame.spacing;
-  g_grid_offset_depth -= g_grid_camera_delta.y / *(double *)&g_grid_scale_y * frame.spacing;
-
-  while (frame.spacing < g_grid_offset_x) {
-    g_grid_offset_x -= frame.spacing;
-  }
-  while (0.0f > g_grid_offset_x) {
-    g_grid_offset_x = frame.spacing + g_grid_offset_x;
-  }
-  while (frame.spacing < g_grid_offset_y) {
-    g_grid_offset_y -= frame.spacing;
-  }
-  while (0.0f > g_grid_offset_y) {
-    g_grid_offset_y = frame.spacing + g_grid_offset_y;
-  }
-  while (frame.spacing < g_grid_offset_depth) {
-    g_grid_offset_depth -= frame.spacing;
-  }
-  while (0.0f > g_grid_offset_depth) {
-    g_grid_offset_depth = frame.spacing + g_grid_offset_depth;
-  }
-
-  g_grid_pixel_x = (int)g_grid_offset_x;
-  g_grid_pixel_y = (int)g_grid_offset_y;
-  g_grid_pixel_depth = (int)g_grid_offset_depth;
-  for (index = 0; index < frame.cell_count; index++) {
-    screen_draw_vline(index * frame.spacing + 0x51 + g_grid_pixel_x,0x1c,0xdc,0x83);
-    screen_draw_hline(index * frame.spacing + 0x1c + g_grid_pixel_y,0x51,0x111,0x83);
-  }
-  frame.line_count = 0;
-  for (index = 0; index < (signed char)((int)frame.cell_count >> 1); index++) {
-    frame.depth_row = index * (frame.spacing >> 1) + (g_grid_pixel_depth >> 1);
-    frame.depth_inset = (int)(frame.depth_row * 1.6041666);
-    frame.depth_row = frame.depth_row + 0xdc;
-    if (0xdc < frame.depth_row) {
-      if (0x10a < frame.depth_row) {
-        break;
-      }
-      g_tactical_grid[frame.line_count].left = 0x53 - frame.depth_inset;
-      g_tactical_grid[frame.line_count].right = 0x10e - frame.depth_inset;
-      g_tactical_grid[frame.line_count].y = frame.depth_row;
-      screen_draw_hline(g_tactical_grid[frame.line_count].y, g_tactical_grid[frame.line_count].left, g_tactical_grid[frame.line_count].right,0x83);
-      frame.line_count++;
-      if (frame.line_count >= 0x23) {
-        break;
+  {
+    g_grid_offset_y -= g_grid_camera_delta.z * *(double *)&g_grid_scale_x * frame.spacing;
+    g_grid_offset_depth -= g_grid_camera_delta.y / *(double *)&g_grid_scale_y * frame.spacing;
+    while (frame.spacing < g_grid_offset_x) {
+      g_grid_offset_x -= frame.spacing;
+    }
+    while (0.0f > g_grid_offset_x) {
+      g_grid_offset_x = frame.spacing + g_grid_offset_x;
+    }
+    while (frame.spacing < g_grid_offset_y) {
+      g_grid_offset_y -= frame.spacing;
+    }
+    while (0.0f > g_grid_offset_y) {
+      g_grid_offset_y = frame.spacing + g_grid_offset_y;
+    }
+    while (frame.spacing < g_grid_offset_depth) {
+      g_grid_offset_depth -= frame.spacing;
+    }
+    while (0.0f > g_grid_offset_depth) {
+      g_grid_offset_depth = frame.spacing + g_grid_offset_depth;
+    }
+    g_grid_pixel_x = (int)g_grid_offset_x;
+    g_grid_pixel_y = (int)g_grid_offset_y;
+    g_grid_pixel_depth = (int)g_grid_offset_depth;
+    for (unsigned int index = 0; index < frame.cell_count; index++) {
+      screen_draw_vline(index * frame.spacing + 0x51 + g_grid_pixel_x,0x1c,0xdc,0x83);
+      screen_draw_hline(index * frame.spacing + 0x1c + g_grid_pixel_y,0x51,0x111,0x83);
+    }
+    frame.line_count = 0;
+    for (index = 0; index < (frame.cell_count >> 1); index++) {
+      frame.depth_row = index * (frame.spacing >> 1) + (g_grid_pixel_depth >> 1);
+      frame.depth_inset = (int)(frame.depth_row * 1.6041666);
+      frame.depth_row = frame.depth_row + 0xdc;
+      if (frame.depth_row >= 0xdd) {
+        if (0x10a < frame.depth_row) {
+          break;
+        }
+        g_tactical_grid[frame.line_count].left = 0x53 - frame.depth_inset;
+        g_tactical_grid[frame.line_count].right = 0x10e - frame.depth_inset;
+        g_tactical_grid[frame.line_count].y = frame.depth_row;
+        screen_draw_hline(g_tactical_grid[frame.line_count].y, g_tactical_grid[frame.line_count].left, g_tactical_grid[frame.line_count].right,0x83);
+        frame.line_count++;
+        if (frame.line_count >= 0x23) {
+          break;
+        }
       }
     }
+    g_tactical_grid[frame.line_count].y = 0;
+    g_tactical_grid[frame.line_count].left = 0;
+    g_tactical_grid[frame.line_count].right = 0;
+    screen_draw_vline(0x51,0x1c,0xdc,0x83);
+    screen_draw_vline(0x111,0x1c,0xdc,0x83);
+    screen_draw_hline(0x1c,0x51,0x111,0x83);
+    screen_draw_hline(0xdc,0x51,0x111,0x83);
+    screen_draw_line(0x50,0xdd,6,0x10a,0x83);
+    screen_draw_line(0xc6,0x10a,0x110,0xdd,0x83);
+    screen_draw_line(5,0x4a,0x50,0x1d,0x83);
+    awayteam_update_span_bounds(4,0x17,0x111,0x10b);
+    memcpy(&g_grid_previous_position, &frame.position, sizeof(frame.position));
   }
-  g_tactical_grid[frame.line_count].y = 0;
-  g_tactical_grid[frame.line_count].left = 0;
-  g_tactical_grid[frame.line_count].right = 0;
-  screen_draw_vline(0x51,0x1c,0xdc,0x83);
-  screen_draw_vline(0x111,0x1c,0xdc,0x83);
-  screen_draw_hline(0x1c,0x51,0x111,0x83);
-  screen_draw_hline(0xdc,0x51,0x111,0x83);
-  screen_draw_line(0x50,0xdd,6,0x10a,0x83);
-  screen_draw_line(0xc6,0x10a,0x110,0xdd,0x83);
-  screen_draw_line(5,0x4a,0x50,0x1d,0x83);
-  awayteam_update_span_bounds(4,0x17,0x111,0x10b);
-  memcpy(&g_grid_previous_position, &frame.position, sizeof(frame.position));
 }
 
 /** The tactical grid's layout. */
@@ -1380,8 +1383,6 @@ union CollisionNumber {
 
 /** Scratch values for collision avoidance and impact damage. */
 struct CollisionFrame {
-  float smaller_radius;
-  CollisionNumber arithmetic;
   int roll_negative;
   int roll_sign;
   int pitch_negative;
@@ -1413,13 +1414,9 @@ void texture_collision_imminent(int ship)
   if ((*(int *)(ship + 0x15) >> 24) == 2) {
     frame.player_ship = 1;
   }
-  if (!frame.player_ship || (frame.player_ship && *(byte *)(ship + 0x554))) {
+  if ((!frame.player_ship || (frame.player_ship && *(byte *)(ship + 0x554))) ||
+      (frame.player_ship && *(byte *)(g_space_env_ptr + 0x75))) {
     frame.automatic_steering = 1;
-  }
-  else {
-    if (frame.player_ship && *(byte *)(g_space_env_ptr + 0x75)) {
-      frame.automatic_steering = 1;
-    }
   }
 
   if (frame.automatic_steering) {
@@ -1485,34 +1482,19 @@ void texture_collision_imminent(int ship)
       frame.steering_axis[2] = (float)frame.axis_step;
       frame.steering->throttle = 100.0f;
       if (*(float *)(ship + 0x194) < *(double *)&g_collision_speed_low) {
-        frame.arithmetic.value = *(float *)(ship + 0x194);
-        frame.arithmetic.value = *(float *)&g_space_ratio * *(double *)&g_collision_gain_a + frame.arithmetic.value;
-        *(float *)(ship + 0x194) = (float)frame.arithmetic.value;
-        frame.arithmetic.value = *(float *)(ship + 0x190);
-        frame.arithmetic.value = *(float *)&g_space_ratio * *(double *)&g_collision_gain_b + frame.arithmetic.value;
-        *(float *)(ship + 0x190) = (float)frame.arithmetic.value;
+        *(float *)(ship + 0x194) += *(float *)&g_space_ratio * *(double *)&g_collision_gain_a;
+        *(float *)(ship + 0x190) += *(float *)&g_space_ratio * *(double *)&g_collision_gain_b;
       }
       else {
         if (*(float *)(ship + 0x194) > *(double *)&g_collision_speed_high) {
-          frame.arithmetic.value = *(float *)(ship + 0x194);
-          frame.arithmetic.value = frame.arithmetic.value - *(float *)&g_space_ratio * *(double *)&g_collision_gain_c;
-          *(float *)(ship + 0x194) = (float)frame.arithmetic.value;
-          frame.arithmetic.value = *(float *)(ship + 0x190);
-          frame.arithmetic.value = frame.arithmetic.value - *(float *)&g_space_ratio * *(double *)&g_collision_gain_d;
-          *(float *)(ship + 0x190) = (float)frame.arithmetic.value;
+          *(float *)(ship + 0x194) -= *(float *)&g_space_ratio * *(double *)&g_collision_gain_c;
+          *(float *)(ship + 0x190) -= *(float *)&g_space_ratio * *(double *)&g_collision_gain_d;
         }
         frame.steering->throttle = 0.0f;
       }
 
-      if (*(float *)(ship + 0x2c) < *(float *)(*(int *)(ship + 0x548) + 0x2c)) {
-        frame.smaller_radius = *(float *)(ship + 0x2c);
-      }
-      else {
-        frame.smaller_radius = *(float *)(*(int *)(ship + 0x548) + 0x2c);
-      }
-      frame.collision_radius = frame.smaller_radius;
-      frame.arithmetic.return_bits = runtime_b81ec((float *)(ship + 0x12c), (float *)(*(int *)(ship + 0x548) + 0x12c));
-      frame.separation = frame.arithmetic.return_float;
+      frame.collision_radius = *(float *)(ship + 0x2c) < *(float *)(*(int *)(ship + 0x548) + 0x2c) ? *(float *)(ship + 0x2c) : *(float *)(*(int *)(ship + 0x548) + 0x2c);
+      frame.separation = runtime_b81ec((float *)(ship + 0x12c), (float *)(*(int *)(ship + 0x548) + 0x12c));
       if (frame.collision_radius > frame.separation) {
         scanner_92bc8(*(undefined4 *)(ship + 0x1c),"Collision Imminent");
         if (!!(texture_8ac6f(ship))) {
@@ -1926,19 +1908,19 @@ void texture_8c45b(int param_1)
   return;
 }
 
-/** @brief Computes masked 14-bit yaw and pitch angles from point (x1,y1,z1) to (x2,y2,z2).
+/** @brief Computes masked 14-bit yaw and pitch angles from one point to another.
  *  @note [asm] DOS VA 0x8c4b1, 170 bytes. */
-void texture_8c4b1(uint *out_angles, float x1, float y1, float z1, float x2, float y2, float z2)
+void texture_8c4b1(uint *out_angles, Vec3f from, Vec3f to)
 {
   float dx;
   float dy;
 
-  dx = x1 - x2;
-  dy = y1 - y2;
+  dx = from.x - to.x;
+  dy = from.y - to.y;
   *out_angles = runtime_b80bc(dx, dy);
-  dx = z1 - z2;
-  z1 = z2 = 0.0f;
-  dy = runtime_b81ec(&x1, &x2);
+  dx = from.z - to.z;
+  from.z = to.z = 0.0f;
+  dy = runtime_b81ec(&from.x, &to.x);
   out_angles[1] = runtime_b80bc(dx, dy);
   *out_angles &= 0x3fff;
   out_angles[1] &= 0x3fff;

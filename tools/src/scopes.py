@@ -2,7 +2,7 @@
 
 -od code gives every scope its own run of stack slots, after those of the function's temporaries, so a function that differs only in [ebp-n]
 has its locals declared in other places than the original.  Tried at random, keeping the best few: a declaration moved within its block, into
-or out of the block that uses it, joined with its first assignment or split from it; a loop counter declared in the `for`; a run of statements
+or out of the block that uses it, joined with its first assignment (at any depth: `sink`) or split from it; a loop counter declared in the `for`; a run of statements
 wrapped in a block of its own or unwrapped.  Meaning is unchanged.  See docs of the slot rule in trek/MATCH.md."""
 import argparse, contextlib, csv, multiprocessing, os, pathlib, random, re, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
@@ -34,7 +34,7 @@ def mutate(root, rnd):
             for y in (x if x.k == "block" else None, getattr(x, "a", None), getattr(x, "b", None)):
                 if isinstance(y, N) and y.k == "block": parent[id(y)] = (b, x)
     ds = [(b, i, decl(x)) for b in bs for i, x in enumerate(b.body) if decl(x)]
-    kind = rnd.choice(("move", "move", "move", "in", "in", "out", "join", "split", "wrap", "unwrap", "for", "inall"))
+    kind = rnd.choice(("move", "move", "move", "in", "in", "out", "join", "split", "wrap", "unwrap", "for", "inall", "sink", "sink", "sink"))
     if kind in ("wrap", "unwrap"):
         if kind == "unwrap":
             q = [(b, i) for b in bs for i, x in enumerate(b.body) if x.k == "block"]
@@ -98,6 +98,21 @@ def mutate(root, rnd):
         if d[4] is None or d[3] or d[4].startswith("{") or "&" in d[1]: return None
         b.body[i] = N("s", t=f"{v} = {d[4]}", lead=n.lead); s = [z for z in range(i + 1) if z == 0 or z == i or decl(b.body[z - 1])]
         b.body.insert(rnd.choice(s), N("s", t=head(d))); return c
+    if kind == "sink":                                     # declared where it is first set, however deep: its slot then follows the temporaries made before
+        if d[4] is not None or d[3]: return None
+        at = b; b.body.pop(i); spots = []
+        while True:
+            q = [k for k, x in enumerate(at.body) if uses(x, v)]
+            if not q: break
+            m = re.match(r"^%s = (.*)$" % re.escape(v), at.body[q[0]].t, re.S) if at.body[q[0]].k == "s" else None
+            if m:
+                if not re.search(r"\b%s\b" % v, m.group(1)) and not any(x.k == "label" for x in at.body[q[0]:]): spots.append((at, q[0], m.group(1)))
+                break
+            x = at.body[q[0]]; kids = [y for y in (x if x.k == "block" else None, getattr(x, "a", None), getattr(x, "b", None)) if isinstance(y, N) and any(uses(z, v) for z in y.body)]
+            if len(q) != 1 or len(kids) != 1 or hasattr(x, "c") and re.search(r"\b%s\b" % v, x.c): break
+            at = kids[0]
+        if not spots: return None
+        at, q, e = spots[0]; at.body[q] = N("s", t=f"{head(d)} = {e}", lead=getattr(at.body[q], "lead", "")); return c
     if kind == "for":
         if d[4] is not None or d[3]: return None
         q = [x for k, x in enumerate(b.body) if k != i and uses(x, v)]

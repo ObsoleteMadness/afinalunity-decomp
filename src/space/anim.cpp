@@ -1061,8 +1061,8 @@ void anim_hail_type_had(void)
                *(int *)(*(int *)&g_Combat_211380->field_0x4 + 0xcc) != 0) {
       if (*(int *)(*(int *)(*(int *)&g_Combat_211380->field_0x4 + 0xcc) + 0xd8) != 0) {
         mono_print("Hail type had been previously set\n");
-        hailed = (signed char)ai_769ad(*(undefined4 *)&g_Combat_211380->field_0x4,
-                                       ai_768b7(*(undefined4 *)&g_Combat_211380->field_0x4));
+        int kind = ai_768b7(*(undefined4 *)&g_Combat_211380->field_0x4);
+        hailed = (signed char)ai_769ad(*(undefined4 *)&g_Combat_211380->field_0x4, kind);
       }
     }
     if (!hailed) {

@@ -325,7 +325,6 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
   int xy_second;
   int xz_start;
   int xz_second;
-  int xz_end;
 
   point_count = (x_cells + y_cells + 2 + (z_cells + y_cells + 2) + (z_cells + x_cells + 2)) * 2;
   world_points = (AstroPoint *)util_alloc_zeroed_b(point_count * sizeof(AstroPoint), "..\\astro\\astgrid.cpp", 0x153);
@@ -336,11 +335,13 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
   if (!screen_points) {
     sttng_fatal_error(6, "DRAWSELGRIDS() - SCREEN_POINTS", config_error_exit_code());
   }
-  xy_start = 0;
-  xy_second = xy_start + (y_cells * 2 + 2);
-  point_index = xy_start;
-  x = 0;
-  y = 0;
+  {
+    xy_start = 0;
+    xy_second = xy_start + (y_cells * 2 + 2);
+    point_index = xy_start;
+    x = 0;
+    y = 0;
+  }
   z = cell_z * 20 + 10;
   span = x_cells * 20;
   for (lines = 0; y_cells + 1 > lines; lines++) {
@@ -368,250 +369,248 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
   }
   yz_start = xy_start + ((x_cells + y_cells) * 2 + 4);
   yz_second = yz_start + (y_cells * 2 + 2);
-  {
-    point_index = yz_start;
-    x = cell_x * 20 + 10;
-    y = 0;
-    z = 0;
-    span = z_cells * 20;
-    for (lines = 0; y_cells + 1 > lines; lines++) {
-      world_points[point_index].x = x;
-      world_points[point_index].y = y;
-      world_points[point_index].z = z;
-      world_points[point_index + y_cells + 1].x = x;
-      world_points[point_index + y_cells + 1].y = y;
-      world_points[point_index + y_cells + 1].z = z + span;
-      y += 20;
-      point_index++;
-    }
-    point_index = yz_second;
-    y = 0;
-    span = y_cells * 20;
-    for (lines = 0; z_cells + 1 > lines; lines++) {
-      world_points[point_index].x = x;
-      world_points[point_index].y = y;
-      world_points[point_index].z = z;
-      world_points[point_index + z_cells + 1].x = x;
-      world_points[point_index + z_cells + 1].y = y + span;
-      world_points[point_index + z_cells + 1].z = z;
-      z += 20;
-      point_index++;
-    }
-    xz_start = yz_start + ((z_cells + y_cells) * 2 + 4);
-    xz_second = xz_start + (z_cells * 2 + 2);
-    xz_end = xz_start + ((z_cells + x_cells) * 2 + 4);
-    point_index = xz_start;
-    x = 0;
-    y = cell_y * 20 + 10;
-    z = 0;
-    span = x_cells * 20;
-    for (lines = 0; z_cells + 1 > lines; lines++) {
-      world_points[point_index].x = x;
-      world_points[point_index].y = y;
-      world_points[point_index].z = z;
-      world_points[point_index + z_cells + 1].x = x + span;
-      world_points[point_index + z_cells + 1].y = y;
-      world_points[point_index + z_cells + 1].z = z;
-      z += 20;
-      point_index++;
-    }
-    point_index = xz_second;
-    z = origin.z;
-    span = z_cells * 20;
-    for (lines = 0; x_cells + 1 > lines; lines++) {
-      world_points[point_index].x = x;
-      world_points[point_index].y = y;
-      world_points[point_index].z = z;
-      world_points[point_index + x_cells + 1].x = x;
-      world_points[point_index + x_cells + 1].y = y;
-      world_points[point_index + x_cells + 1].z = z + span;
-      x += 20;
-      point_index++;
-    }
-    astgrid_renderpoints_transformed_buffer(point_count, (Menu *)world_points, (Menu *)screen_points);
-    screen_set_clip(clip_rect);
-    point_index = yz_start;
-    lines = (yz_second - point_index) / 2;
-    for (line_index = 0; line_index < lines; line_index++) {
-      screen_draw_line((int)(short)phasanim_42e30((Menu *)&screen_points[point_index]),
-                                 (int)(short)phasanim_42e10((Menu *)&screen_points[point_index]),
-                                 (int)(short)phasanim_42e30((Menu *)&screen_points[point_index + lines]),
-                                 (int)(short)phasanim_42e10((Menu *)&screen_points[point_index + lines]), 0x82);
-      point_index++;
-    }
-    point_index = yz_second;
-    lines = (xz_start - point_index) / 2;
-    for (line_index = 0; line_index < lines; line_index++) {
-      screen_draw_line((int)(short)phasanim_42e30((Menu *)&screen_points[point_index]),
-                                 (int)(short)phasanim_42e10((Menu *)&screen_points[point_index]),
-                                 (int)(short)phasanim_42e30((Menu *)&screen_points[point_index + lines]),
-                                 (int)(short)phasanim_42e10((Menu *)&screen_points[point_index + lines]), 0x82);
-      point_index++;
-    }
-    point_index = xy_start;
-    lines = (xy_second - point_index) / 2;
-    for (line_index = 0; line_index < lines; line_index++) {
-      screen_draw_line((int)(short)phasanim_42e30((Menu *)&screen_points[point_index]),
-                                 (int)(short)phasanim_42e10((Menu *)&screen_points[point_index]),
-                                 (int)(short)phasanim_42e30((Menu *)&screen_points[point_index + lines]),
-                                 (int)(short)phasanim_42e10((Menu *)&screen_points[point_index + lines]), 0x82);
-      point_index++;
-    }
-    point_index = xy_second;
-    lines = (yz_start - point_index) / 2;
-    for (line_index = 0; line_index < lines; line_index++) {
-      screen_draw_line((int)(short)phasanim_42e30((Menu *)&screen_points[point_index]),
-                                 (int)(short)phasanim_42e10((Menu *)&screen_points[point_index]),
-                                 (int)(short)phasanim_42e30((Menu *)&screen_points[point_index + lines]),
-                                 (int)(short)phasanim_42e10((Menu *)&screen_points[point_index + lines]), 0x82);
-      point_index++;
-    }
-    point_index = xz_start;
-    lines = (xz_second - point_index) / 2;
-    for (line_index = 0; line_index < lines; line_index++) {
-      screen_draw_line((int)(short)phasanim_42e30((Menu *)&screen_points[point_index]),
-                                 (int)(short)phasanim_42e10((Menu *)&screen_points[point_index]),
-                                 (int)(short)phasanim_42e30((Menu *)&screen_points[point_index + lines]),
-                                 (int)(short)phasanim_42e10((Menu *)&screen_points[point_index + lines]), 0x82);
-      point_index++;
-    }
-    point_index = xz_second;
-    lines = (xz_end - point_index) / 2;
-    for (line_index = 0; line_index < lines; line_index++) {
-      screen_draw_line((int)(short)phasanim_42e30((Menu *)&screen_points[point_index]),
-                                 (int)(short)phasanim_42e10((Menu *)&screen_points[point_index]),
-                                 (int)(short)phasanim_42e30((Menu *)&screen_points[point_index + lines]),
-                                 (int)(short)phasanim_42e10((Menu *)&screen_points[point_index + lines]), 0x82);
-      point_index++;
-    }
-    point_count = 0x24;
-    astgrid_draw_galaxy_bound_faces((char)0);
-    outline_point = world_points;
-    z = cell_z * 20 + 10;
-    for (point_index = 0; point_index <= 8; point_index++) {
-      outline_point->x = 0;
-      outline_point->y = point_index * 20;
-      outline_point->z = z;
-      outline_point++;
-      outline_point->x = 6;
-      outline_point->y = point_index * 20;
-      outline_point->z = z;
-      outline_point++;
-      outline_point->x = 0x9a;
-      outline_point->y = point_index * 20;
-      outline_point->z = z;
-      outline_point++;
-      outline_point->x = 0xa0;
-      outline_point->y = point_index * 20;
-      outline_point->z = z;
-      outline_point++;
-    }
-    astgrid_draw_projected_outline(point_count, (Menu *)world_points, (Menu *)screen_points, clip_rect, 0xc4, 0xc2);
-    outline_point = world_points;
-    for (point_index = 0; point_index <= 8; point_index++) {
-      outline_point->x = point_index * 20;
-      outline_point->y = 0;
-      outline_point->z = z;
-      outline_point++;
-      outline_point->x = point_index * 20;
-      outline_point->y = 6;
-      outline_point->z = z;
-      outline_point++;
-      outline_point->x = point_index * 20;
-      outline_point->y = 0x9a;
-      outline_point->z = z;
-      outline_point++;
-      outline_point->x = point_index * 20;
-      outline_point->y = 0xa0;
-      outline_point->z = z;
-      outline_point++;
-    }
-    astgrid_draw_projected_outline(point_count, (Menu *)world_points, (Menu *)screen_points, clip_rect, 0xc4, 0xc2);
-    outline_point = world_points;
-    y = (unsigned short)(cell_y * 20 + 10);
-    for (point_index = 0; point_index <= 8; point_index++) {
-      outline_point->x = 0;
-      outline_point->y = y;
-      outline_point->z = point_index * 20;
-      outline_point++;
-      outline_point->x = 6;
-      outline_point->y = y;
-      outline_point->z = point_index * 20;
-      outline_point++;
-      outline_point->x = 0x9a;
-      outline_point->y = y;
-      outline_point->z = point_index * 20;
-      outline_point++;
-      outline_point->x = 0xa0;
-      outline_point->y = y;
-      outline_point->z = point_index * 20;
-      outline_point++;
-    }
-    astgrid_draw_projected_outline(point_count, (Menu *)world_points, (Menu *)screen_points, clip_rect, 0xa4, 0xa2);
-    outline_point = world_points;
-    for (point_index = 0; point_index <= 8; point_index++) {
-      outline_point->x = point_index * 20;
-      outline_point->y = y;
-      outline_point->z = 0;
-      outline_point++;
-      outline_point->x = point_index * 20;
-      outline_point->y = y;
-      outline_point->z = 6;
-      outline_point++;
-      outline_point->x = point_index * 20;
-      outline_point->y = y;
-      outline_point->z = 0x9a;
-      outline_point++;
-      outline_point->x = point_index * 20;
-      outline_point->y = y;
-      outline_point->z = 0xa0;
-      outline_point++;
-    }
-    astgrid_draw_projected_outline(point_count, (Menu *)world_points, (Menu *)screen_points, clip_rect, 0xa4, 0xa2);
-    outline_point = world_points;
-    x = cell_x * 20 + 10;
-    for (point_index = 0; point_index <= 8; point_index++) {
-      outline_point->x = x;
-      outline_point->y = 0;
-      outline_point->z = point_index * 20;
-      outline_point++;
-      outline_point->x = x;
-      outline_point->y = 6;
-      outline_point->z = point_index * 20;
-      outline_point++;
-      outline_point->x = x;
-      outline_point->y = 0x9a;
-      outline_point->z = point_index * 20;
-      outline_point++;
-      outline_point->x = x;
-      outline_point->y = 0xa0;
-      outline_point->z = point_index * 20;
-      outline_point++;
-    }
-    astgrid_draw_projected_outline(point_count, (Menu *)world_points, (Menu *)screen_points, clip_rect, 0xd5, 0xd7);
-    outline_point = world_points;
-    for (point_index = 0; point_index <= 8; point_index++) {
-      outline_point->x = x;
-      outline_point->y = point_index * 20;
-      outline_point->z = 0;
-      outline_point++;
-      outline_point->x = x;
-      outline_point->y = point_index * 20;
-      outline_point->z = 6;
-      outline_point++;
-      outline_point->x = x;
-      outline_point->y = point_index * 20;
-      outline_point->z = 0x9a;
-      outline_point++;
-      outline_point->x = x;
-      outline_point->y = point_index * 20;
-      outline_point->z = 0xa0;
-      outline_point++;
-    }
-    astgrid_draw_projected_outline(point_count, (Menu *)world_points, (Menu *)screen_points, clip_rect, 0xd5, 0xd7);
-    util_free(screen_points);
-    util_free(world_points);
+  point_index = yz_start;
+  x = cell_x * 20 + 10;
+  y = 0;
+  z = 0;
+  span = z_cells * 20;
+  for (lines = 0; y_cells + 1 > lines; lines++) {
+    world_points[point_index].x = x;
+    world_points[point_index].y = y;
+    world_points[point_index].z = z;
+    world_points[point_index + y_cells + 1].x = x;
+    world_points[point_index + y_cells + 1].y = y;
+    world_points[point_index + y_cells + 1].z = z + span;
+    y += 20;
+    point_index++;
   }
+  point_index = yz_second;
+  y = 0;
+  span = y_cells * 20;
+  for (lines = 0; z_cells + 1 > lines; lines++) {
+    world_points[point_index].x = x;
+    world_points[point_index].y = y;
+    world_points[point_index].z = z;
+    world_points[point_index + z_cells + 1].x = x;
+    world_points[point_index + z_cells + 1].y = y + span;
+    world_points[point_index + z_cells + 1].z = z;
+    z += 20;
+    point_index++;
+  }
+  xz_start = yz_start + ((z_cells + y_cells) * 2 + 4);
+  xz_second = xz_start + (z_cells * 2 + 2);
+  int xz_end = xz_start + ((z_cells + x_cells) * 2 + 4);
+  point_index = xz_start;
+  x = 0;
+  y = cell_y * 20 + 10;
+  z = 0;
+  span = x_cells * 20;
+  for (lines = 0; z_cells + 1 > lines; lines++) {
+    world_points[point_index].x = x;
+    world_points[point_index].y = y;
+    world_points[point_index].z = z;
+    world_points[point_index + z_cells + 1].x = x + span;
+    world_points[point_index + z_cells + 1].y = y;
+    world_points[point_index + z_cells + 1].z = z;
+    z += 20;
+    point_index++;
+  }
+  point_index = xz_second;
+  z = origin.z;
+  span = z_cells * 20;
+  for (lines = 0; x_cells + 1 > lines; lines++) {
+    world_points[point_index].x = x;
+    world_points[point_index].y = y;
+    world_points[point_index].z = z;
+    world_points[point_index + x_cells + 1].x = x;
+    world_points[point_index + x_cells + 1].y = y;
+    world_points[point_index + x_cells + 1].z = z + span;
+    x += 20;
+    point_index++;
+  }
+  astgrid_renderpoints_transformed_buffer(point_count, (Menu *)world_points, (Menu *)screen_points);
+  screen_set_clip(clip_rect);
+  point_index = yz_start;
+  lines = (yz_second - point_index) / 2;
+  for (line_index = 0; line_index < lines; line_index++) {
+    screen_draw_line((int)(short)phasanim_42e30((Menu *)&screen_points[point_index]),
+                                 (int)(short)phasanim_42e10((Menu *)&screen_points[point_index]),
+                                 (int)(short)phasanim_42e30((Menu *)&screen_points[point_index + lines]),
+                                 (int)(short)phasanim_42e10((Menu *)&screen_points[point_index + lines]), 0x82);
+    point_index++;
+  }
+  point_index = yz_second;
+  lines = (xz_start - point_index) / 2;
+  for (line_index = 0; line_index < lines; line_index++) {
+    screen_draw_line((int)(short)phasanim_42e30((Menu *)&screen_points[point_index]),
+                                 (int)(short)phasanim_42e10((Menu *)&screen_points[point_index]),
+                                 (int)(short)phasanim_42e30((Menu *)&screen_points[point_index + lines]),
+                                 (int)(short)phasanim_42e10((Menu *)&screen_points[point_index + lines]), 0x82);
+    point_index++;
+  }
+  point_index = xy_start;
+  lines = (xy_second - point_index) / 2;
+  for (line_index = 0; line_index < lines; line_index++) {
+    screen_draw_line((int)(short)phasanim_42e30((Menu *)&screen_points[point_index]),
+                                 (int)(short)phasanim_42e10((Menu *)&screen_points[point_index]),
+                                 (int)(short)phasanim_42e30((Menu *)&screen_points[point_index + lines]),
+                                 (int)(short)phasanim_42e10((Menu *)&screen_points[point_index + lines]), 0x82);
+    point_index++;
+  }
+  point_index = xy_second;
+  lines = (yz_start - point_index) / 2;
+  for (line_index = 0; line_index < lines; line_index++) {
+    screen_draw_line((int)(short)phasanim_42e30((Menu *)&screen_points[point_index]),
+                                 (int)(short)phasanim_42e10((Menu *)&screen_points[point_index]),
+                                 (int)(short)phasanim_42e30((Menu *)&screen_points[point_index + lines]),
+                                 (int)(short)phasanim_42e10((Menu *)&screen_points[point_index + lines]), 0x82);
+    point_index++;
+  }
+  point_index = xz_start;
+  lines = (xz_second - point_index) / 2;
+  for (line_index = 0; line_index < lines; line_index++) {
+    screen_draw_line((int)(short)phasanim_42e30((Menu *)&screen_points[point_index]),
+                                 (int)(short)phasanim_42e10((Menu *)&screen_points[point_index]),
+                                 (int)(short)phasanim_42e30((Menu *)&screen_points[point_index + lines]),
+                                 (int)(short)phasanim_42e10((Menu *)&screen_points[point_index + lines]), 0x82);
+    point_index++;
+  }
+  point_index = xz_second;
+  lines = (xz_end - point_index) / 2;
+  for (line_index = 0; line_index < lines; line_index++) {
+    screen_draw_line((int)(short)phasanim_42e30((Menu *)&screen_points[point_index]),
+                                 (int)(short)phasanim_42e10((Menu *)&screen_points[point_index]),
+                                 (int)(short)phasanim_42e30((Menu *)&screen_points[point_index + lines]),
+                                 (int)(short)phasanim_42e10((Menu *)&screen_points[point_index + lines]), 0x82);
+    point_index++;
+  }
+  point_count = 0x24;
+  astgrid_draw_galaxy_bound_faces((char)0);
+  outline_point = world_points;
+  z = cell_z * 20 + 10;
+  for (point_index = 0; point_index <= 8; point_index++) {
+    outline_point->x = 0;
+    outline_point->y = point_index * 20;
+    outline_point->z = z;
+    outline_point++;
+    outline_point->x = 6;
+    outline_point->y = point_index * 20;
+    outline_point->z = z;
+    outline_point++;
+    outline_point->x = 0x9a;
+    outline_point->y = point_index * 20;
+    outline_point->z = z;
+    outline_point++;
+    outline_point->x = 0xa0;
+    outline_point->y = point_index * 20;
+    outline_point->z = z;
+    outline_point++;
+  }
+  astgrid_draw_projected_outline(point_count, (Menu *)world_points, (Menu *)screen_points, clip_rect, 0xc4, 0xc2);
+  outline_point = world_points;
+  for (point_index = 0; point_index <= 8; point_index++) {
+    outline_point->x = point_index * 20;
+    outline_point->y = 0;
+    outline_point->z = z;
+    outline_point++;
+    outline_point->x = point_index * 20;
+    outline_point->y = 6;
+    outline_point->z = z;
+    outline_point++;
+    outline_point->x = point_index * 20;
+    outline_point->y = 0x9a;
+    outline_point->z = z;
+    outline_point++;
+    outline_point->x = point_index * 20;
+    outline_point->y = 0xa0;
+    outline_point->z = z;
+    outline_point++;
+  }
+  astgrid_draw_projected_outline(point_count, (Menu *)world_points, (Menu *)screen_points, clip_rect, 0xc4, 0xc2);
+  outline_point = world_points;
+  y = (unsigned short)(cell_y * 20 + 10);
+  for (point_index = 0; point_index <= 8; point_index++) {
+    outline_point->x = 0;
+    outline_point->y = y;
+    outline_point->z = point_index * 20;
+    outline_point++;
+    outline_point->x = 6;
+    outline_point->y = y;
+    outline_point->z = point_index * 20;
+    outline_point++;
+    outline_point->x = 0x9a;
+    outline_point->y = y;
+    outline_point->z = point_index * 20;
+    outline_point++;
+    outline_point->x = 0xa0;
+    outline_point->y = y;
+    outline_point->z = point_index * 20;
+    outline_point++;
+  }
+  astgrid_draw_projected_outline(point_count, (Menu *)world_points, (Menu *)screen_points, clip_rect, 0xa4, 0xa2);
+  outline_point = world_points;
+  for (point_index = 0; point_index <= 8; point_index++) {
+    outline_point->x = point_index * 20;
+    outline_point->y = y;
+    outline_point->z = 0;
+    outline_point++;
+    outline_point->x = point_index * 20;
+    outline_point->y = y;
+    outline_point->z = 6;
+    outline_point++;
+    outline_point->x = point_index * 20;
+    outline_point->y = y;
+    outline_point->z = 0x9a;
+    outline_point++;
+    outline_point->x = point_index * 20;
+    outline_point->y = y;
+    outline_point->z = 0xa0;
+    outline_point++;
+  }
+  astgrid_draw_projected_outline(point_count, (Menu *)world_points, (Menu *)screen_points, clip_rect, 0xa4, 0xa2);
+  outline_point = world_points;
+  x = cell_x * 20 + 10;
+  for (point_index = 0; point_index <= 8; point_index++) {
+    outline_point->x = x;
+    outline_point->y = 0;
+    outline_point->z = point_index * 20;
+    outline_point++;
+    outline_point->x = x;
+    outline_point->y = 6;
+    outline_point->z = point_index * 20;
+    outline_point++;
+    outline_point->x = x;
+    outline_point->y = 0x9a;
+    outline_point->z = point_index * 20;
+    outline_point++;
+    outline_point->x = x;
+    outline_point->y = 0xa0;
+    outline_point->z = point_index * 20;
+    outline_point++;
+  }
+  astgrid_draw_projected_outline(point_count, (Menu *)world_points, (Menu *)screen_points, clip_rect, 0xd5, 0xd7);
+  outline_point = world_points;
+  for (point_index = 0; point_index <= 8; point_index++) {
+    outline_point->x = x;
+    outline_point->y = point_index * 20;
+    outline_point->z = 0;
+    outline_point++;
+    outline_point->x = x;
+    outline_point->y = point_index * 20;
+    outline_point->z = 6;
+    outline_point++;
+    outline_point->x = x;
+    outline_point->y = point_index * 20;
+    outline_point->z = 0x9a;
+    outline_point++;
+    outline_point->x = x;
+    outline_point->y = point_index * 20;
+    outline_point->z = 0xa0;
+    outline_point++;
+  }
+  astgrid_draw_projected_outline(point_count, (Menu *)world_points, (Menu *)screen_points, clip_rect, 0xd5, 0xd7);
+  util_free(screen_points);
+  util_free(world_points);
 }
 
 /** The map origin: three world coordinates (12 bytes, copied whole). */
@@ -738,19 +737,21 @@ int fractal_sphere_point(...);
  *  @note [asm] DOS VA 0x541c8, 358 bytes. */
 void astgrid_541c8(int *out_x, int *out_y, int *out_z, short radius, int x1, int y1, int z1, int x2, int y2, int z2)
 {
-  float vec[3];
   int dx;
   int dy;
-  short elev;
   short azim;
+  short elev;
 
   dy = y2 - y1;
   dx = x2 - x1;
   int dz = z2 - z1;
   azim = (short)fractal_atan2(dx, dz);
   elev = (short)fractal_atan2(dy, dz);
-  if (elev != 0) {
-    if (elev != 0x1000) {
+  if (elev == 0 || elev == 0x1000) {
+    ;
+  }
+  else {
+    {
       if (elev < 0x1000) {
         elev = 0x1000 - elev;
       }
@@ -765,18 +766,24 @@ void astgrid_541c8(int *out_x, int *out_y, int *out_z, short radius, int x1, int
       }
     }
   }
-  fractal_sphere_point(vec, (int)radius, (int)azim, (int)elev);
-  if (dy < 0) {
-    if (vec[2] > 0.0f) {
-      vec[2] *= -1.0f;
+  {
+    float vec[3];
+
+    fractal_sphere_point(vec, (int)radius, (int)azim, (int)elev);
+    if (dy < 0) {
+      if (vec[2] > 0.0f) {
+        vec[2] *= -1.0f;
+      }
     }
+    if (dz < 0) {
+      if (vec[1] > 0.0f) {
+        vec[1] *= -1.0f;
+      }
+    }
+    *out_x = (int)vec[0];
+    *out_y = (int)vec[2];
+    *out_z = (int)vec[1];
   }
-  if (dz < 0 && vec[1] > 0.0f) {
-    vec[1] *= -1.0f;
-  }
-  *out_x = (int)vec[0];
-  *out_y = (int)vec[2];
-  *out_z = (int)vec[1];
 }
 
 /** @brief Draws either the far or near faces of the projected galaxy bounds.

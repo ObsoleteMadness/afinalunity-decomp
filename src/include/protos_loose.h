@@ -3758,7 +3758,7 @@ void space_bad_file_load(...);
 SpcEnv * space_error_couldn_t(...);
 #endif
 #ifndef NOPROTO_space_initialization_failed_program
-undefined4 space_initialization_failed_program(...);
+bool space_initialization_failed_program(...);
 #endif
 #ifndef NOPROTO_space_space_combat_reduced
 undefined4 space_space_combat_reduced(...);
@@ -4299,7 +4299,8 @@ void texture_grid_plot_torpedoes(...);
 void texture_8c45b(...);
 #endif
 #ifndef NOPROTO_texture_8c4b1
-void texture_8c4b1(uint *param_1,float param_2,float param_3,float param_4,float param_5, float param_6,float param_7);
+struct Vec3f { float x, y, z; };   /* a point or vector, passed by value */
+void texture_8c4b1(uint *angles, Vec3f from, Vec3f to);
 #endif
 #ifndef NOPROTO_texture_8c55b
 void texture_8c55b(...);

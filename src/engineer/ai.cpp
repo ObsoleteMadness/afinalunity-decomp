@@ -295,8 +295,10 @@ int ship_status_report(int systems, char update_display)
     frame.power = frame.adjusted_power;
   }
   frame.display_band = frame.reactor_balance / 10;
-  if (((update_display) && (frame.display_band < 0xb)) && (frame.display_band >= 0)) {
-    display_status_bands[frame.display_band](frame.dashboard);
+  if (update_display) {
+    if (frame.display_band < 0xb && frame.display_band >= 0) {
+      display_status_bands[frame.display_band](frame.dashboard);
+    }
   }
   if ((update_display) && (frame.power < 10)) {
     ai_76827(frame.dashboard,&g_ai_dash_text);
@@ -311,18 +313,18 @@ int ship_status_report(int systems, char update_display)
       ai_76794(frame.dashboard,&g_ai_dash_meter_a,0x3f800000);
     }
     if ((frame.power < 5) && (*(int *)(frame.reactor_status + 0x30) < 5)) {
-      if (frame.ship != 0) {
-        if (*(int *)(frame.ship + 0x7d4) != 0 &&
-            *(int *)(frame.ship + 0x7d4) < (int)g_game_clock) {
+      if (*(int *)(frame.ship + 0x7d4) != 0 &&
+          *(int *)(frame.ship + 0x7d4) < (int)g_game_clock) {
+        if (frame.ship != 0) {
           fx_ship_destroyed(frame.ship);
         }
         else {
-          *(int *)(frame.ship + 0x7d4) = g_game_clock + 0x16bc;
+          g_space_mode = 0x1fe;
+          g_reactor_warning_active = 1;
         }
       }
       else {
-        g_space_mode = 0x1fe;
-        g_reactor_warning_active = 1;
+        *(int *)(frame.ship + 0x7d4) = g_game_clock + 0x16bc;
       }
     }
   }

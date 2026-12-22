@@ -95,9 +95,9 @@ int runtime_b0b03(...);
 void scanner_92b94(void);
 
 int runtime_b2daa(...);
-int runtime_b7f00(...);
+float runtime_b7f00(int angle);
 int runtime_b80bc(float x, float y);
-int runtime_b81ec(...);
+float runtime_b81ec(float *a, float *b);
 float runtime_b8228(float *v);
 int runtime_b83b8(...);
 int runtime_b84b8(...);
@@ -325,7 +325,7 @@ void scanner_dorsal_fore(void)
     awayteam_draw_animated_image(*(int *)(g_space_env_ptr + 0x94) + 0x140);
     awayteam_draw_animated_image(*(int *)(g_space_env_ptr + 0x94) + 0x180);
     awayteam_draw_animated_image(*(int *)(g_space_env_ptr + 0x94) + 0x1c0);
-    panel_button_draw(*(undefined4 *)(*(int *)(g_space_init_mode * 0x10 + g_space_env_ptr + 0x18) + 0x560));
+    panel_button_draw(*(undefined4 *)(*(int *)(g_space_init_mode * 0x10 + (int)g_space_env_ptr + 0x18) + 0x560));
     panel_button_draw(*(undefined4 * )(*(int * )((g_space_env_ptr + 0x18) + g_space_init_mode * 0x10) + 0x5b4));
     panel_button_draw(*(undefined4 * )(*(int * )((g_space_env_ptr + 0x18) + g_space_init_mode * 0x10) + 0x608));
   }
@@ -338,13 +338,13 @@ void scanner_dorsal_fore(void)
       local_14 = (void *)scanner_92fe9();
       scanner_92f63(local_18,(Menu *)(&PTR_s_Dorsal_Fore_00167f3c)[(int)local_14],0xa9);
       local_1c = *(undefined4 **)(g_player_ship + 0x20);
-      runtime_b0b03(local_58,"%4.2f", (double)(int)local_1c[*(int *)(&g_scanner_grid_cells + (int)local_14 * 4) * 0x27 + 0xc] / (*(double *)&g_scanner_dorsal_divisor));
+      runtime_b0b03(local_58,"%4.2f", (double)*(int *)((int)local_1c + ((int *)&g_scanner_grid_cells)[(int)local_14] * 0x9c + 0x30) / (*(double *)&g_scanner_dorsal_divisor));
       scanner_92f63(local_18 + 0x14,(Menu *)local_58,0xa9);
       screen_draw_text_alias(0x23e,0x140,(Menu *)"MW");
     }
-    scanner_92ec0(local_18 + 0x28,(int)ROUND((int)(runtime_b7f00(*(int *)(local_20 + 0x154)))),0xa9);
-    scanner_92ec0(local_18 + 0x3c,(int)ROUND((int)(runtime_b7f00(*(int *)(local_20 + 0x150)))),0xa9);
-    runtime_b0b03(local_58,"%.2f",(double)(*(float *)(local_20 + 0x194) / (float)(*(double *)&g_scanner_dorsal_unit_divisor)));
+    scanner_92ec0(local_18 + 0x28,(int)runtime_b7f00(*(int *)(local_20 + 0x154)),0xa9);
+    scanner_92ec0(local_18 + 0x3c,(int)runtime_b7f00(*(int *)(local_20 + 0x150)),0xa9);
+    runtime_b0b03(local_58,"%.2f",(double)(*(float *)(local_20 + 0x194) / *(double *)&g_scanner_dorsal_unit_divisor));
     scanner_92f63(local_18 + 0x50,(Menu *)local_58,0xa9);
     screen_draw_text_alias(0x233,0x161,(Menu *)&g_scanner_dorsal_label);
     awayteam_restore_draw_state();

@@ -3527,7 +3527,9 @@ void astro_draw_distance_line(void)
   awayteam_select_font(0);
   awayteam_set_text_colors(0x90,0x80);
   if (left) {
-    int tw = awayteam_33d30(text,1000);
+    int tw;
+
+    tw = awayteam_33d30(text,1000);
     screen_draw_text(mx - tw - 4,my,text);
   }
   else {

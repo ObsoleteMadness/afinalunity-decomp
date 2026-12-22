@@ -734,26 +734,19 @@ void mech_autopower_button(char *item)
 void mech_6b9c3(int param_1)
 
 {
-  int local_24;
-  int local_20;
-  int local_1c;
-  int local_18;
   bool local_14;
+  int local_18;
+  int *gauge;
   
   local_14 = false;
   if (g_space_env_ptr != 0) {
-    if (*(unsigned char *)(g_space_env_ptr + 0x75) == (signed char)'\0') {
-      *(undefined1 *)(g_space_env_ptr + 0x75) = 1;
-    }
-    else {
-      *(undefined1 *)(g_space_env_ptr + 0x75) = 0;
-    }
+    *(unsigned char *)(g_space_env_ptr + 0x75) == (signed char)'\0' ? (*(undefined1 *)(g_space_env_ptr + 0x75) = 1) : (*(undefined1 *)(g_space_env_ptr + 0x75) = 0);
     if (*(signed char *)(g_space_env_ptr + 0x75) != (signed char)'\0') {
       sound_cue_play(5,0);
       sound_cue_queue(7,0);
       if ((g_Combat_211380 != (Combat *)0x0) && (1 < *(uint *)g_Combat_211380)) {
         for (local_18 = 1; local_18 < *(uint *)g_Combat_211380; local_18++) {
-          if ((*(unsigned *)(*(int *)(&g_Combat_211380->field_0x10 + local_18 * 4) + 0x2b) & 8) == 0) {
+          if ((*(unsigned *)(*(int *)(&g_Combat_211380->field_0x10 + local_18 * 4) + 0x2b) & 8) == 0 ? 1 : 0) {
             local_14 = true;
           }
         }
@@ -762,8 +755,10 @@ void mech_6b9c3(int param_1)
           g_space_anim_a = 0;
           anim_794a0();
           anim_79164();
-          *(undefined4 *)(*(int *)(*(int *)(g_space_env_ptr + 0x28) + 0xe3c) + 4) = 100;
-          *(undefined4 *)(*(int *)(*(int *)(g_space_env_ptr + 0x28) + 0xe90) + 4) = 100;
+          gauge = *(int **)(*(int *)(g_space_env_ptr + 0x28) + 0xe3c);
+          gauge[1] = 100;
+          gauge = *(int **)(*(int *)(g_space_env_ptr + 0x28) + 0xe90);
+          gauge[1] = 100;
           if (!!(g_menu_dirty)) {
             tactics_7d55e(*(undefined4 *)(*(int *)&g_Combat_211380->field_0xc + 0x550));
           }

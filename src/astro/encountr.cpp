@@ -436,7 +436,7 @@ void encountr_fractal_subdivide(int x0,int y0,int x1,int y1)
     if (FRACTAL_DIM - 1 == mid_x && FRACTAL_DIM / 2 >= mid_y)
       FRACTAL_MAP[(mid_y << 8) + mid_x] = FRACTAL_MAP[mid_y << 8];
     else if (mid_x == 0 && FRACTAL_DIM / 2 <= mid_y)
-      FRACTAL_MAP[(mid_y << 8) + mid_x] = FRACTAL_MAP[(mid_y << 8) + FRACTAL_DIM - 1];
+      FRACTAL_MAP[(mid_y << 8) + mid_x] = FRACTAL_MAP[(mid_y << 8) - 1 + FRACTAL_DIM];
     else
       FRACTAL_MAP[(mid_y << 8) + mid_x] = (sum + 2) >> 2;
   }

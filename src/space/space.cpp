@@ -495,61 +495,63 @@ int space_80e90(void)
 
 {
   int local_28;
-  int local_24;
   int local_20;
-  int local_1c;
-  int local_18;
-  uint local_14;
-  
-  local_14 = false;
-  space_initialization_failed_program();
-  if (g_difficulty != g_last_difficulty) {
-    if (g_difficulty == 0) {
-      *(undefined1 *)((char *)DAT_001896a4 + 0x75) = 1;
+
+  {
+    int local_1c;
+    int local_18;
+    uint local_14;
+
+    local_14 = false;
+    space_initialization_failed_program();
+    if (g_difficulty != g_last_difficulty) {
+      if (g_difficulty == 0) {
+        *(undefined1 *)((char *)DAT_001896a4 + 0x75) = 1;
+      }
+      else if (g_difficulty < 2) {
+        *(undefined1 *)((char *)DAT_001896a4 + 0x75) = 0;
+      }
+      else if (g_difficulty == 2) {
+        *(undefined1 *)((char *)DAT_001896a4 + 0x75) = 0;
+      }
+      g_last_difficulty = g_difficulty;
     }
-    else if (g_difficulty < 2) {
-      *(undefined1 *)((char *)DAT_001896a4 + 0x75) = 0;
+    if ((DAT_001896a4 != (int *)0x0) && (*DAT_001896a4 == 0)) {
+      mech_space_toggle_button(DAT_001896a4[0x24]);
     }
-    else if (g_difficulty == 2) {
-      *(undefined1 *)((char *)DAT_001896a4 + 0x75) = 0;
-    }
-    g_last_difficulty = g_difficulty;
-  }
-  if ((DAT_001896a4 != (int *)0x0) && (*DAT_001896a4 == 0)) {
-    mech_space_toggle_button(DAT_001896a4[0x24]);
-  }
-  if (((*(signed char *)((char *)DAT_001896a4 + 0x75) != (signed char)'\0') && (g_Combat_211380 != (Combat *)0x0)) && (1 < *(uint *)g_Combat_211380)) {
-    for (local_18 = 1; local_18 < *(uint *)g_Combat_211380; local_18++) {
-      if ((*(unsigned *)(*(int *)(&g_Combat_211380->field_0x10 + local_18 * 4) + 0x2b) & 8) == 0) {
-        local_14 = true;
+    if (((*(signed char *)((char *)DAT_001896a4 + 0x75) != (signed char)'\0') && (g_Combat_211380 != (Combat *)0x0)) && (1 < *(uint *)g_Combat_211380)) {
+      for (local_18 = 1; local_18 < *(uint *)g_Combat_211380; local_18++) {
+        if ((*(unsigned *)(*(int *)(&g_Combat_211380->field_0x10 + local_18 * 4) + 0x2b) & 8) == 0) {
+          local_14 = true;
+        }
+      }
+      if (local_14) {
+        fx_7a560();
+        g_space_anim_a = 0;
+        anim_794a0();
+        anim_79164();
+        *(undefined4 *)(*(int *)(DAT_001896a4[10] + 0xe3c) + 4) = 100;
+        *(undefined4 *)(*(int *)(DAT_001896a4[10] + 0xe90) + 4) = 100;
+        if (g_space_fx_mode != 4) {
+          fx_7a2cc(4);
+        }
       }
     }
-    if (local_14) {
-      fx_7a560();
-      g_space_anim_a = 0;
-      anim_794a0();
-      anim_79164();
-      *(undefined4 *)(*(int *)(DAT_001896a4[10] + 0xe3c) + 4) = 100;
-      *(undefined4 *)(*(int *)(DAT_001896a4[10] + 0xe90) + 4) = 100;
-      if (g_space_fx_mode != 4) {
-        fx_7a2cc(4);
-      }
+    camera_8f5ed();
+    g_space_mode = 7;
+    g_reactor_warning_active = 0;
+    if (g_ai_active != 0) {
+      anim_785e7();
     }
+    else {
+      anim_7865d();
+    }
+    if (1 < *(uint *)g_Combat_211380) {
+      geoload_select_target(*(int *)g_Combat_211380 + -1);
+    }
+    scanner_932db();
+    camera_8f86e();
   }
-  camera_8f5ed();
-  g_space_mode = 7;
-  g_reactor_warning_active = 0;
-  if (g_ai_active != 0) {
-    anim_785e7();
-  }
-  else {
-    anim_7865d();
-  }
-  if (1 < *(uint *)g_Combat_211380) {
-    geoload_select_target(*(int *)g_Combat_211380 + -1);
-  }
-  scanner_932db();
-  camera_8f86e();
   camera_8f3d6(*(undefined4 *)&g_Combat_211380->field_0xc,0);
   if ((DAT_001896a4 != (int *)0x0) && ((uint)(*DAT_001896a4) == (uint)(0))) {
     mech_space_toggle_button(DAT_001896a4[0x24]);
@@ -572,6 +574,9 @@ int space_80e90(void)
     g_ui_mode = g_space_mode;
   }
   return g_space_mode;
+  {
+    int local_24;
+  }
 }
 #undef DAT_001896a4
 
@@ -640,27 +645,26 @@ undefined1 space_space_structure_seems(void)
 undefined4 space_space_combat_reduced(void)
 
 {
-  undefined4 uVar1;
-  undefined1 local_38 [4];
   undefined4 local_34;
-  undefined4 local_30;
+
+  undefined1 local_38 [4];
   undefined4 local_2c;
   undefined4 local_28;
   undefined4 local_24;
-  uint local_20;
+  undefined4 local_30;
   int local_1c;
   int local_18;
   int local_14;
-  
+
   sprite_free(*(undefined4 *)(DAT_001896a4[0x21] + 0x10),"..\\space\\space.cpp",0x1ae);
   dbgmenu_tools_memory_sanity_check();
   key_disable_held();
-  units_control_audio(0,3,8,0,shiploop_get_dat_102ac4());
+  units_control_audio(0,3,8,(char)0,shiploop_get_dat_102ac4());
   audio_75693();
   if (!(g_mono_modal_flag)) {
     for (local_18 = 0; local_18 < *(uint *)g_Combat_211380; local_18++) {
       local_1c = *(int *)(&g_Combat_211380->field_0x10 + local_18 * 4);
-      if ((local_1c != 0) && (((local_20 = (uint)((*(unsigned *)(local_1c + 0x28) & 0x80) != 0), local_20 != 0 || (*(int *)(local_1c + 0x24) != 0)) && (*(int *)(local_1c + 0xcc) != 0)))) {
+      if ((local_1c != 0) && (((((*(unsigned *)(local_1c + 0x28) & 0x80) != 0 ? 1 : 0) || (*(int *)(local_1c + 0x24) != 0)) && (*(int *)(local_1c + 0xcc) != 0)))) {
         local_38[0] = 6;
         local_34 = *(undefined4 *)(local_1c + 0xcc);
         local_30 = 0xffffffff;
@@ -672,7 +676,7 @@ undefined4 space_space_combat_reduced(void)
     }
   }
   fx_7a9d3();
-  while (*(int *)g_Combat_211380 != 0) {
+  while (*(unsigned *)g_Combat_211380 > 0) {
     geoload_instance_skipped(*(undefined4 *)&g_Combat_211380->field_0x10);
   }
   fx_7ce40();
@@ -701,14 +705,15 @@ undefined4 space_space_combat_reduced(void)
   dbgmenu_tools_memory_sanity_check();
   sprite_free(DAT_001896a4[0x29],"..\\space\\space.cpp",0x206);
   for (local_18 = 0; (int)local_18 < 6; local_18++) {
-    sprite_free(DAT_001896a4[local_18 * 4 + 6],"..\\space\\space.cpp",0x20f);
+    sprite_free(*(int *)((char *)DAT_001896a4 + local_18 * 0x10 + 0x18),"..\\space\\space.cpp",0x20f);
   }
   spcutil_84e3d();
   geoload_update_ship_map_cells();
   geoload_956e6();
   camera_8f36d();
   runtime_bccf8();
-  g_space_flags = g_space_flags & 0xf3;
+  g_space_flags &= 0xf7;
+  g_space_flags &= 0xfb;
   g_ai_active = 0;
   *DAT_001896a4 = 1;
   g_space_target_id = 0xffffffff;
@@ -902,7 +907,6 @@ void space_81ab1(undefined4 param_1)
 void space_bad_file_load(undefined4 param_1)
 
 {
-  int local_38;
   undefined4 local_34;
   undefined4 local_30;
   undefined4 local_2c;
@@ -1042,14 +1046,18 @@ void space_bad_file_load(undefined4 param_1)
     }
   }
   if (DAT_001896a4 != 0) {
-    if (g_difficulty == 0) {
+    switch (g_difficulty) {
+    case 0:
       *(undefined1 *)((char *)DAT_001896a4 + 0x75) = 1;
-    }
-    else if (g_difficulty < 2) {
+      break;
+    case 1:
       *(undefined1 *)((char *)DAT_001896a4 + 0x75) = 0;
-    }
-    else if (g_difficulty == 2) {
+      break;
+    case 2:
       *(undefined1 *)((char *)DAT_001896a4 + 0x75) = 0;
+      break;
+    default:
+      break;
     }
     if (*DAT_001896a4 == 0) {
       mech_space_toggle_button(DAT_001896a4[0x24]);

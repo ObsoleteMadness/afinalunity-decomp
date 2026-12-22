@@ -445,11 +445,10 @@ void universe_system_text (int param_1,undefined4 param_2,undefined4 param_3,und
                undefined4 param_5)
 
 {
-  int local_2c;
   int local_1c;
-  int local_28;
   int local_24;
   int local_20;
+  int local_2c;
 
   short local_18 [2];
   short local_14 [2];
@@ -477,10 +476,10 @@ void universe_system_text (int param_1,undefined4 param_2,undefined4 param_3,und
       strcat(g_universe_text_buf,univrtns_format_fixed((int)local_18[0]));
       strcat(g_universe_text_buf,". ");
     }
-    if (((*(unsigned *)(g_body_visited_flags + (*(int *)(param_1 + 2) >> 0x10) * 2) & 4) == 0) && ((*(unsigned *)(g_body_visited_flags + (*(int *)(param_1 + 2) >> 0x10) * 2) & 8) == 0)) {
+    if ((((bool)(((unsigned short *)g_body_visited_flags)[*(short *)(param_1 + 4)] & 4) ? 1 : 0) == 0) && (((bool)(((unsigned short *)g_body_visited_flags)[*(short *)(param_1 + 4)] & 8) ? 1 : 0) == 0)) {
       strcat(g_universe_text_buf,PTR_s_This_star_is_currently_unscanned_001031dc);
     }
-    else if ((*(unsigned *)(g_body_visited_flags + (*(int *)(param_1 + 2) >> 0x10) * 2) & 8) != 0) {
+    else if (((bool)(((unsigned short *)g_body_visited_flags)[*(short *)(param_1 + 4)] & 8) ? 1 : 0) != 0) {
       universe_gen_planets(param_1,param_2);
       runtime_b1b79(*(undefined4 *)(param_1 + 8));
       if (*(int *)(param_1 + 0x2c) == 0) {
@@ -522,8 +521,7 @@ void universe_system_text (int param_1,undefined4 param_2,undefined4 param_3,und
             }
           }
           else {
-            local_28 = (short)local_1c;
-            univrtns_append_number((int)local_28,g_universe_text_buf);
+            univrtns_append_number((int)(short)local_1c,g_universe_text_buf);
             strcat(g_universe_text_buf,&g_count_suffix);
           }
           if ((local_1c == 1) || (local_1c == 0)) {
@@ -866,64 +864,90 @@ int universe_class_budget(AstroSystem *sys, AstroPlanet *planet, int class_a, in
 
 int universe_planet_class(AstroSystem *sys, AstroPlanet *planet)
 {
+  AstroPoint pos;
   long seed;
-  AstroPoint pos = planet->pos;
-  seed = universe_combine_coords(pos);
-  short zone = universe_star_value(sys->star_class, seed);
-  if (zone >= 1 && zone <= 3) {
-    if (diff_random(99) >= 0x2d) {
-      if (sys->star_class <= 0x19 || !sys->bits.bit_10)
-        return universe_class_budget(sys, planet, 2, 10);
-      else
-        return universe_class_budget(sys, planet, 0xc, 10);
-    }
-    if (diff_random(99) >= 0x5a) {
-      int r = diff_random(2);
-      if (r == 0)
-        return universe_class_budget(sys, planet, 2, 10);
-      else if (r == 1)
-        return universe_class_budget(sys, planet, 10, 8);
-      else
-        return universe_class_budget(sys, planet, 8, 8);
-    }
-    if (diff_random(99) >= 0x5d) {
-      if (sys->star_class <= 0x19 || !sys->bits.bit_10)
-        return universe_class_budget(sys, planet, 2, 10);
-      else
-        return universe_class_budget(sys, planet, 0xd, 10);
-    }
-    int r = diff_random(2);
-    if (r == 0)
-      return universe_class_budget(sys, planet, 3, 10);
-    else if (r == 1)
-      return universe_class_budget(sys, planet, 4, 10);
-    else
-      return universe_class_budget(sys, planet, 5, 10);
-  } else if (zone < 1) {
-    if (diff_random(99) >= 0x2f)
-      return universe_class_budget(sys, planet, 9, 8);
-    if (diff_random(99) >= 0x41)
-      return universe_class_budget(sys, planet, 6, 9);
-    return universe_class_budget(sys, planet, 8, 8);
 
-  } else {
-    if (diff_random(99) >= 0x32)
-      return universe_class_budget(sys, planet, 1, 0xb);
-    if (diff_random(99) >= 0x50)
-      return universe_class_budget(sys, planet, 0, 0xb);
-    if (diff_random(99) >= 0x5a)
+  pos = planet->pos;
+  seed = universe_combine_coords(pos);
+  {
+    int zone = universe_star_value(sys->star_class, seed);
+    if (zone >= 1 && zone <= 3) {
+      if (diff_random(99) >= 0x2d) {
+        if (sys->star_class <= 0x19 || !sys->bits.bit_10) {
+          return universe_class_budget(sys, planet, 2, 10);
+        }
+        else {
+          return universe_class_budget(sys, planet, 0xc, 10);
+        }
+      }
+      if (diff_random(99) >= 0x5a) {
+        int r = diff_random(2);
+        if (r == 0) {
+          return universe_class_budget(sys, planet, 2, 10);
+        }
+        else if (r == 1) {
+          return universe_class_budget(sys, planet, 10, 8);
+        }
+        else {
+          return universe_class_budget(sys, planet, 8, 8);
+        }
+      }
+      if (diff_random(99) >= 0x5d) {
+        if (sys->star_class <= 0x19 || !sys->bits.bit_10) {
+          return universe_class_budget(sys, planet, 2, 10);
+        }
+        else {
+          return universe_class_budget(sys, planet, 0xd, 10);
+        }
+      }
+      int r = diff_random(2);
+      if (r == 0) {
+        return universe_class_budget(sys, planet, 3, 10);
+      }
+      else if (r == 1) {
+        return universe_class_budget(sys, planet, 4, 10);
+      }
+      else {
+        return universe_class_budget(sys, planet, 5, 10);
+      }
+    }
+    else if (zone < 1) {
+      if (diff_random(99) >= 0x2f) {
+        return universe_class_budget(sys, planet, 9, 8);
+      }
+      if (diff_random(99) >= 0x41) {
+        return universe_class_budget(sys, planet, 6, 9);
+      }
       return universe_class_budget(sys, planet, 8, 8);
-    if (diff_random(99) >= 0x5f)
-      return universe_class_budget(sys, planet, 0xb, 8);
-    if (diff_random(99) >= 0x61)
-      return universe_class_budget(sys, planet, 0xf, 1);
-    int r = diff_random(2);
-    if (r == 0)
-      return universe_class_budget(sys, planet, 7, 0xb);
-    else if (r == 2)
-      return universe_class_budget(sys, planet, 8, 8);
-    else
-      return universe_class_budget(sys, planet, 0xe, 0);  }
+    }
+    else {
+      if (diff_random(99) >= 0x32) {
+        return universe_class_budget(sys, planet, 1, 0xb);
+      }
+      if (diff_random(99) >= 0x50) {
+        return universe_class_budget(sys, planet, 0, 0xb);
+      }
+      if (diff_random(99) >= 0x5a) {
+        return universe_class_budget(sys, planet, 8, 8);
+      }
+      if (diff_random(99) >= 0x5f) {
+        return universe_class_budget(sys, planet, 0xb, 8);
+      }
+      if (diff_random(99) >= 0x61) {
+        return universe_class_budget(sys, planet, 0xf, 1);
+      }
+      int r = diff_random(2);
+      if (r == 0) {
+        return universe_class_budget(sys, planet, 7, 0xb);
+      }
+      else if (r == 2) {
+        return universe_class_budget(sys, planet, 8, 8);
+      }
+      else {
+        return universe_class_budget(sys, planet, 0xe, 0);
+      }
+    }
+  }
 }
 
 /** Settle a planet's class against the system's remaining planet budget (g_planet_budget, 0x22 per system):
@@ -1113,9 +1137,11 @@ void universe_moon_orbit(AstroPoint pos, short planet, short scale, short moon, 
  *  others 5%).  The random generator is reseeded afterwards from a roll taken first, so the result does not
  *  disturb the rest of the system.  Returns whether it was made inhabited (or the moon roll when it has moons).
  *  @note DOS VA 0x5dcce [asm]; universe_gen_planets calls it. */
-bool universe_set_inhabited(AstroPlanet *planet, int roll, short unused)
+int universe_set_inhabited(AstroPlanet *planet, int roll, short unused)
 {
+  {
   int inhabited = 0;
+  {
   int save;
 
   save = diff_random(0xffff);
@@ -1143,7 +1169,9 @@ bool universe_set_inhabited(AstroPlanet *planet, int roll, short unused)
     }
   }
   runtime_b1b79(save);
+  }
   return inhabited;
+  }
 }
 
 /** Choose a moon's class from its zone (universe_star_value at its position) and its planet's class:
@@ -1485,19 +1513,19 @@ undefined * univrtns_subspace_communications_relay(unsigned char param_1)
   else if ((unsigned char)param_1 == 'F') {
     strcpy(&g_class_str_buf,"unknown hazard");
   }
-  else if ((unsigned char)param_1 == -0x80) {
+  else if (param_1 == 0x80) {
     strcpy(&g_class_str_buf,"Deepspace Station");
   }
-  else if (param_1 == -0x7f) {
+  else if (param_1 == 0x81) {
     strcpy(&g_class_str_buf,"subspace communications relay");
   }
-  else if (param_1 == -0x7e) {
+  else if (param_1 == 0x82) {
     strcpy(&g_class_str_buf,"navigational & scanning buoy");
   }
-  else if (param_1 == -0x7d) {
+  else if (param_1 == 0x83) {
     strcpy(&g_class_str_buf,"Starbase");
   }
-  else if (param_1 == -0x7c) {
+  else if (param_1 == 0x84) {
     strcpy(&g_class_str_buf,"Outpost");
   }
   return &g_class_str_buf;

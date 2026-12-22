@@ -13,6 +13,18 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 
+/** Name of the ambient music track passed to sounds_load_ambient_track at start-up. [inf] Was Ghidra DAT_000f0bb4 (DOS 0xf0bb4). */
+#define g_ambient_track_name (DAT_000f0bb4)
+
+/** Live 0x18-byte audio settings block, initialised from g_audio_settings_default. [inf] Was Ghidra DAT_0020f850 (DOS 0x20f850). */
+#define g_audio_settings (DAT_0020f850)
+
+/** Default 0x18-byte audio settings block (memcpy source). [inf] Was Ghidra DAT_00102c8c (DOS 0x102c8c). */
+#define g_audio_settings_default (DAT_00102c8c)
+
+/** Playback volume used for the streamed audio resource at start-up (sibling of g_sound_volume 0x102ac4). [inf] Was Ghidra DAT_00102ac0 (DOS 0x102ac0). */
+#define g_music_volume (DAT_00102ac0)
+
 extern "C" {
 int runtime_b2860(const char *a, const char *b);
 char *runtime_b290c(const char *s, int c);
@@ -27,7 +39,9 @@ struct BubbleBounds {
 };
 
 #define g_bubble_bounds (*(BubbleBounds *)((char *)&DAT_00102f16 + 2))
+/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] Was Ghidra DAT_00105340 (DOS 0x105340). */
 #define g_screen_w_int  (*(int *)&DAT_00105340)
+/** Framebuffer height in pixels. [asm] Was Ghidra DAT_00105344 (DOS 0x105344). */
 #define g_screen_h_int  (*(int *)&DAT_00105344)
 
 /** @brief Display paginated credits text from a resource file while playing a theme audio track.
@@ -52,11 +66,11 @@ void cpputils_142e8(char *text_res, char *audio_res)
   raw_text = (char *)resmgr_2160c(text_res, (SCRIPT *)&res_size);
   sample = 0;
   unused_flag = 0;
-  sounds_load_ambient_track((char *)&DAT_000f0bb4, 0, 0, 0);
+  sounds_load_ambient_track((char *)&g_ambient_track_name, 0, 0, 0);
   sounds_237a0(0x7fff);
   mouse_hide();
   cpputils_14964(0x80);
-  memcpy(&DAT_0020f850, &DAT_00102c8c, 0x18);
+  memcpy(&g_audio_settings, &g_audio_settings_default, 0x18);
   cpputils_148f8();
   sounds_set_channel_mode(2, 2);
   awayteam_save_draw_state();
@@ -66,7 +80,7 @@ void cpputils_142e8(char *text_res, char *audio_res)
   line_count = 0;
   for (line_ptr = lines; *line_ptr != 0; line_ptr++, line_count++) {
   }
-  sample = sound_play_sample(0, audio_res, 0, 0, DAT_00102ac0);
+  sample = sound_play_sample(0, audio_res, 0, 0, g_music_volume);
   page_deadline = g_game_clock + 0x451;
   draw_y = 0x19;
   for (idx = 0; idx < line_count; ++idx) {

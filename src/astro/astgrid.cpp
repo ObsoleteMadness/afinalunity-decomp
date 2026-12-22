@@ -15,9 +15,30 @@
 #include "draft_compat.h"
 #include "astro.h"
 #include "screen_point.h"
+
+/** Astrogation grid view distance (a dword; the decompile typed it as a byte). [asm] Was Ghidra DAT_002107b4 (DOS 0x2107b4). */
+#define g_astgrid_view_distance (DAT_002107b4)
+
+/** Euler rotation matrix for the astrogation grid (fractal_euler_matrix output). [dec] Was Ghidra DAT_00210780 (DOS 0x210780). */
+#define g_astgrid_view_matrix (DAT_00210780)
+
+/** Grid world origin X (GridOrigin record starts here). [dec] Was Ghidra DAT_002107a4 (DOS 0x2107a4). */
+#define g_astgrid_origin_x (DAT_002107a4)
+
+/** Grid world origin Y. [dec] Was Ghidra DAT_002107a8 (DOS 0x2107a8). */
+#define g_astgrid_origin_y (DAT_002107a8)
+
+/** Grid world origin Z. [dec] Was Ghidra DAT_002107ac (DOS 0x2107ac). */
+#define g_astgrid_origin_z (DAT_002107ac)
+
+/** Screen centre point record used to offset projected points. [dec] Was Ghidra DAT_002107b0 (DOS 0x2107b0). */
+#define g_astgrid_screen_center (DAT_002107b0)
+
+/** Array constructor helper for ScreenPoint objects (count, element size, type signature). [inf] Was Ghidra FUN_000b76c0 (DOS 0xb76c0). */
+#define ScreenPoint_array_construct FUN_000b76c0
 void astgrid_draw_centered_text(undefined4 center_x, undefined4 y, Menu *label);
 
-int FUN_000b76c0(...);
+int ScreenPoint_array_construct(...);
 extern char ScreenPoint_typesig;  // Watcom type signature for a screen-point array.
 
 int runtime_b7100(...);
@@ -614,7 +635,7 @@ struct GridOrigin {
 };
 
 /** @brief Sets the rotation, origin, screen centre and view distance for map projection.
- *  @note DOS VA 0x53df1 [asm].  DAT_002107b4 is a dword: the decompile typed it as a byte, which truncated the distance. */
+ *  @note DOS VA 0x53df1 [asm].  g_astgrid_view_distance is a dword: the decompile typed it as a byte, which truncated the distance. */
 void astgrid_set_view(undefined4 azimuth_degrees,undefined4 elevation_degrees,undefined4 *world_origin,Menu *screen_center,
                  undefined4 view_distance)
 
@@ -624,10 +645,10 @@ void astgrid_set_view(undefined4 azimuth_degrees,undefined4 elevation_degrees,un
 
   elevation = (short)(((int)(short)elevation_degrees << 0xe) / 0x168);
   azimuth = (short)(((int)(short)azimuth_degrees << 0xe) / 0x168);
-  fractal_euler_matrix((int)azimuth,(int)elevation,0,(float *)(&DAT_00210780));
-  *(GridOrigin *)&DAT_002107a4 = *(GridOrigin *)world_origin;
-  phasanim_42da0(&DAT_002107b0,screen_center);
-  *(undefined4 *)&DAT_002107b4 = view_distance;
+  fractal_euler_matrix((int)azimuth,(int)elevation,0,(float *)(&g_astgrid_view_matrix));
+  *(GridOrigin *)&g_astgrid_origin_x = *(GridOrigin *)world_origin;
+  phasanim_42da0(&g_astgrid_screen_center,screen_center);
+  *(undefined4 *)&g_astgrid_view_distance = view_distance;
 }
 
 void astgrid_renderpoints_transformed_buffer(int param_1,Menu *param_2,Menu *param_3)
@@ -648,11 +669,11 @@ void astgrid_renderpoints_transformed_buffer(int param_1,Menu *param_2,Menu *par
     sttng_fatal_error(6,"RENDERPOINTS() - TRANSFORMED BUFFER",config_error_exit_code());
   }
   for (local_14 = 0; (short)local_14 < param_1; local_14++) {
-    local_2c = (float)(local_1c * (*(short *)(&param_2->field0_0x0 + (short)local_14 * 0xc) - (int)DAT_002107a4));
-    local_28 = (float)(local_1c * ((int)DAT_002107a8 - (*(int *)(&param_2->field2_0x2 + (short)local_14 * 6) >> 0x10) ));
-    local_20 = local_1c * (((&param_2->field5_0x6)[(short)local_14 * 3] >> 0x10) - (int)DAT_002107ac);
+    local_2c = (float)(local_1c * (*(short *)(&param_2->field0_0x0 + (short)local_14 * 0xc) - (int)g_astgrid_origin_x));
+    local_28 = (float)(local_1c * ((int)g_astgrid_origin_y - (*(int *)(&param_2->field2_0x2 + (short)local_14 * 6) >> 0x10) ));
+    local_20 = local_1c * (((&param_2->field5_0x6)[(short)local_14 * 3] >> 0x10) - (int)g_astgrid_origin_z);
     local_24 = (float)local_20;
-    fractal_vec_mul_matrix(&local_18->field0_0x0 + (short)local_14 * 0xc,&local_2c,&DAT_00210780);
+    fractal_vec_mul_matrix(&local_18->field0_0x0 + (short)local_14 * 0xc,&local_2c,&g_astgrid_view_matrix);
   }
   astgrid_project_rotated_points(param_1,local_18,param_3);
   if (local_18 != (Menu *)0x0) {
@@ -679,11 +700,11 @@ void astgrid_project(undefined4 world_x,undefined4 world_y,undefined4 world_z,Me
   int scale;
 
   scale = 0x20;
-  view_x = (float)(((short)world_x - (int)DAT_002107a4) * scale);
-  view_y = (float)(((int)DAT_002107a8 - (short)world_y) * scale);
-  scaled_z = ((short)world_z - (int)DAT_002107ac) * scale;
+  view_x = (float)(((short)world_x - (int)g_astgrid_origin_x) * scale);
+  view_y = (float)(((int)g_astgrid_origin_y - (short)world_y) * scale);
+  scaled_z = ((short)world_z - (int)g_astgrid_origin_z) * scale;
   view_z = (float)scaled_z;
-  fractal_vec_mul_matrix(&rotated,&view_x,&DAT_00210780);
+  fractal_vec_mul_matrix(&rotated,&view_x,&g_astgrid_view_matrix);
   astgrid_project_rotated_points(1,(Menu *)&rotated,screen_point);
   return;
 }
@@ -701,11 +722,11 @@ void astgrid_project_with_depth(int world_x,int world_y,int world_z,Menu *screen
   int scale;
 
   scale = 0x20;
-  view_x = (float)((world_x - (int)DAT_002107a4) * scale);
-  view_y = (float)(((int)DAT_002107a8 - world_y) * scale);
-  scaled_z = (world_z - (int)DAT_002107ac) * scale;
+  view_x = (float)((world_x - (int)g_astgrid_origin_x) * scale);
+  view_y = (float)(((int)g_astgrid_origin_y - world_y) * scale);
+  scaled_z = (world_z - (int)g_astgrid_origin_z) * scale;
   view_z = (float)scaled_z;
-  fractal_vec_mul_matrix(&rotated,&view_x,&DAT_00210780);
+  fractal_vec_mul_matrix(&rotated,&view_x,&g_astgrid_view_matrix);
   *depth_bits = *(undefined4 *)&rotated.z;
   astgrid_project_rotated_points(1,(Menu *)&rotated,screen_point);
   return;
@@ -736,11 +757,11 @@ void astgrid_project_rotated_points(int point_count,Menu *rotated_points,Menu *s
   focal = 32.0f;
   scale = focal * g_astgrid_focal_scale;
   for (i = 0; i < point_count; i++) {
-    depth = (float)*(int *)&DAT_002107b4 * focal + scale + ((AstVec3 *)rotated_points)[i].z;
+    depth = (float)*(int *)&g_astgrid_view_distance * focal + scale + ((AstVec3 *)rotated_points)[i].z;
     offset = (short)(int)(scale * ((AstVec3 *)rotated_points)[i].x / depth);
-    screen_x = (short)offset + (short)phasanim_42e30((Menu *)&DAT_002107b0);
+    screen_x = (short)offset + (short)phasanim_42e30((Menu *)&g_astgrid_screen_center);
     offset = (short)(int)(scale * ((AstVec3 *)rotated_points)[i].y / depth);
-    screen_y = (short)offset + (short)phasanim_42e10((Menu *)&DAT_002107b0);
+    screen_y = (short)offset + (short)phasanim_42e10((Menu *)&g_astgrid_screen_center);
     phasanim_42df4((char *)screen_points + i * 4,(short)screen_x);
     phasanim_42dd8((char *)screen_points + i * 4,(short)screen_y);
   }
@@ -949,7 +970,7 @@ undefined4 astgrid_construct_outline_points(undefined4 outline_points)
 
 {
   
-  return FUN_000b76c0(outline_points,0x18,&ScreenPoint_typesig);
+  return ScreenPoint_array_construct(outline_points,0x18,&ScreenPoint_typesig);
 }
 
 /** @brief Measures the label and draws it horizontally centered at the supplied position.

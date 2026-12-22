@@ -126,15 +126,20 @@ void util_27af4(undefined4 param_1)
 
 {
   int local_24;
+
   undefined1 local_20 [4];
   int local_1c;
+
   undefined1 local_18 [4];
   undefined1 local_14 [4];
-  
   local_1c = 0;
   do {
     local_1c++;
-    if ((g_mouse_buttons == 0) && (mouse_press_info(3,(ushort *)(local_18),(ushort *)(local_14),(undefined4 *)(local_20)) == 0)) break;
+    if (g_mouse_buttons == 0) {
+      if (mouse_press_info(3,(ushort * )(local_18),(ushort * )(local_14),(undefined4 * )(local_20)) == 0) {
+        break;
+      }
+    }
   } while (local_1c < 500);
   util_27b5e(param_1);
   return;
@@ -210,9 +215,9 @@ void mono_print(int param_1,...)
   undefined1 uStack00000008;
   undefined1 *local_20;
   undefined1 *local_1c;
-  int local_18;
   int local_14;
-  
+  int local_18;
+
   local_18 = 0;
   local_20 = &uStack00000008;
   if ((param_1 != 0) && (g_mono_enabled != 0)) {
@@ -225,7 +230,7 @@ void mono_print(int param_1,...)
       local_1c = (undefined1 *) (g_mono_stdio_buf + (uint)g_mono_cursor_x * 2 + (uint)g_mono_cursor_y * 0xa0);
     }
     else {
-      local_1c = (undefined1 *)((uint)g_mono_cursor_x * 2 + (uint)g_mono_cursor_y * 0xa0 + 0xb0000);
+      local_1c = (undefined1 * )((uint)g_mono_cursor_y * 0xa0 + (uint)g_mono_cursor_x * 2 + 0xb0000);
     }
     while (!!((&g_mono_print_buf)[local_18])) {
       if ((&g_mono_print_buf)[local_18] == '\n') {
@@ -237,7 +242,7 @@ void mono_print(int param_1,...)
         local_1c = local_1c + 2;
         *puVar1 = g_mono_saved_attr;
       }
-      local_18 = local_18 + 1;
+      local_18++;
       g_mono_cursor_x = g_mono_cursor_x + 1;
       if (0x4f < g_mono_cursor_x) {
         local_1c = (undefined1 *)util_28007();
@@ -260,7 +265,7 @@ int util_28007(void)
 
 {
   int local_14;
-  
+
   g_mono_cursor_x = 0;
   g_mono_cursor_y = g_mono_cursor_y + 1;
   if (0x18 < g_mono_cursor_y) {
@@ -271,7 +276,7 @@ int util_28007(void)
     local_14 = g_mono_stdio_buf + (uint)g_mono_cursor_x * 2 + (uint)g_mono_cursor_y * 0xa0;
   }
   else {
-    local_14 = (uint)g_mono_cursor_x * 2 + (uint)g_mono_cursor_y * 0xa0 + 0xb0000;
+    local_14 = (uint)g_mono_cursor_y * 0xa0 + (uint)g_mono_cursor_x * 2 + 0xb0000;
   }
   return local_14;
 }
@@ -341,10 +346,10 @@ uint util_random_below(uint param_1)
 
 {
   uint uVar1;
-  
+
   uVar1 = crt_rand();
   uVar1 = (uVar1 & 0xff) * param_1 + 0x80 >> 8;
-  if (param_1 < uVar1) {
+  if (uVar1 > param_1) {
     mono_print("%s\n","Rog was right, but...  we will never see self.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\lib\\util.cpp",0xd7);
     sttng_fatal_error(0,"Rog was right, but...  we will never see self.",config_error_exit_code());
@@ -447,8 +452,8 @@ undefined * key_read_struct(void)
     g_key_struct_override = DAT_0020fb6c;
   }
   else {
-    g_key_struct_shift = g_key_last_scan & 0xff;
     g_key_struct_ctrl = (int)g_key_last_scan >> 0x10 & 0xff00;
+    g_key_struct_shift = g_key_last_scan & 0xff;
     g_key_last_scan = (int)g_key_last_scan >> 0x10 & 0xff;
     g_key_struct_override = 0;
   }
@@ -488,10 +493,8 @@ uint key_poll_raw(void)
 undefined * key_to_command_code(uint *param_1)
 
 {
-  char *pcVar1;
-  
   if (param_1[3] != 0) {
-    pcVar1 = (char *)param_1[3];
+    char * pcVar1 = (char *)param_1[3];
     param_1[3] = param_1[3] + 1;
     if (*pcVar1 == -1) {
       if (*param_1 != 0) {
@@ -506,14 +509,12 @@ undefined * key_to_command_code(uint *param_1)
       g_key_command_high = (undefined4)((&PTR_DAT_001031a4)[*pcVar1]);
     }
   }
+  else if (param_1[2] != 0) {
+    g_key_command_high = (undefined4)((undefined *)param_1[2]);
+    param_1[2] = 0;
+  }
   else {
-    if (param_1[2] != 0) {
-      g_key_command_high = (undefined4)((undefined *)param_1[2]);
-      param_1[2] = 0;
-    }
-    else {
-      g_key_command_high = (undefined4)((undefined *)0x0);
-    }
+    g_key_command_high = (undefined4)((undefined *)0x0);
   }
   return (undefined *)(g_key_command_high);
 }
@@ -524,55 +525,55 @@ void cheat_word_matcher(int param_1)
 {
   int iVar1;
   int local_14;
-  
+
   iVar1 = tolower(param_1);
-  if (((0x60 < iVar1) && (iVar1 <= 0x7a)) || ((0x2f < iVar1 && (iVar1 <= 0x39)))) {
-    if (g_cheat_active == 1) {
-      g_flight_latch_a = 0;
-      g_cheat_enabled = 0;
-      g_cheat_match_index = -1;
-      g_cheat_pos = 0;
-      g_cheat_active = 0;
+  if ((!(((0x60 < iVar1) && (iVar1 < 123)))) && (!(((0x2f < iVar1 && (iVar1 <= 0x39)))))) {
+    return;
+  }
+  if (g_cheat_active == 1) {
+    g_flight_latch_a = 0;
+    g_cheat_enabled = 0;
+    g_cheat_match_index = -1;
+    g_cheat_pos = 0;
+    g_cheat_active = 0;
+  }
+  else {
+    if (g_cheat_active == 2) {
+      for (local_14 = 0; local_14 < 7; local_14++) {
+        if ((signed char)*(&PTR_s_august13_00103330)[local_14] == iVar1) {
+          strcpy("makeitso",(&PTR_s_august13_00103330)[local_14]);
+          g_cheat_active = 0;
+          g_cheat_match_index = local_14;
+          break;
+        }
+      }
+      if (g_cheat_match_index == -1) {
+        g_cheat_active = 1;
+      }
+    }
+    if (*(int *)(&g_cheat_words + g_cheat_pos) >> 0x18 != iVar1) {
+      strcpy("makeitso","makeitso");
+      if (g_cheat_words >> 0x18 == iVar1) {
+        g_cheat_pos = 1;
+      }
+      else if (g_flight_latch_b < g_game_clock) {
+        g_cheat_active = 1;
+      }
     }
     else {
-      if (g_cheat_active == 2) {
-        for (local_14 = 0; local_14 < 7; local_14++) {
-          if ((signed char)*(&PTR_s_august13_00103330)[local_14] == iVar1) {
-            strcpy("makeitso",(&PTR_s_august13_00103330)[local_14]);
-            g_cheat_active = 0;
-            g_cheat_match_index = local_14;
-            break;
-          }
+      g_cheat_pos++;
+      mono_print("%c\n",iVar1);
+      if (strlen("makeitso") <= g_cheat_pos) {
+        if (g_flight_latch_a == 0) {
+          g_cheat_active = 2;
         }
-        if (g_cheat_match_index == -1) {
-          g_cheat_active = 1;
-        }
-      }
-      if (*(int *)(&g_cheat_words + g_cheat_pos) >> 0x18 != iVar1) {
-        strcpy("makeitso","makeitso");
-        if (g_cheat_words >> 0x18 == iVar1) {
-          g_cheat_pos = 1;
-        }
-        else if (g_flight_latch_b < g_game_clock) {
-          g_cheat_active = 1;
-        }
-      }
-      else {
-        g_cheat_pos++;
-        mono_print("%c\n",iVar1);
-        if (strlen("makeitso") <= g_cheat_pos) {
-          if (g_flight_latch_a == 0) {
-            g_cheat_active = 2;
-          }
-          g_cheat_enabled = (uint)(g_flight_latch_a != 0);
-          g_flight_latch_a = 1;
-          g_flight_latch_b = 0;
-          g_cheat_pos = 0;
-        }
+        g_cheat_enabled = (uint)(g_flight_latch_a != 0);
+        g_flight_latch_a = 1;
+        g_flight_latch_b = 0;
+        g_cheat_pos = 0;
       }
     }
   }
-  return;
 }
 
 /** @brief (not yet identified)
@@ -630,8 +631,8 @@ void util_28956(undefined1 *param_1)
 
 {
   int local_14;
-  
-  if (*(int *)(param_1 + 0x18) - g_game_clock < 1) {
+
+  if (*(int * )(param_1 + 0x18) - g_game_clock <= 0) {
     local_14 = -(*(int *)(param_1 + 0x18) - g_game_clock);
   }
   else {
@@ -654,8 +655,8 @@ void util_289de(undefined1 *param_1)
 
 {
   int local_14;
-  
-  if (*(int *)(param_1 + 0x18) - g_game_clock < 1) {
+
+  if (*(int * )(param_1 + 0x18) - g_game_clock <= 0) {
     local_14 = -(*(int *)(param_1 + 0x18) - g_game_clock);
   }
   else {
@@ -785,22 +786,24 @@ void util_28ca2(int param_1)
 void util_28d24(char *param_1)
 
 {
-  if (*param_1 == '\0') {
+  if (*param_1 != '\0') {
+    if (*(int *)(param_1 + 4) < g_game_clock) {
+      if (!!(param_1[1])) {
+        awayteam_36113(*(undefined4 *)(param_1 + 8),*(undefined4 *)(param_1 + 0xc), *(undefined4 *)(param_1 + 0x38));
+        awayteam_update_span_bounds (*(undefined4 *)(param_1 + 8),*(int *)(param_1 + 0xc) + -1, *(undefined4 *)(param_1 + 0x10),*(undefined4 *)(param_1 + 0x14));
+        param_1[1] = '\0';
+      }
+      else {
+        awayteam_36113(*(undefined4 *)(param_1 + 8),*(undefined4 *)(param_1 + 0xc), *(undefined4 *)(param_1 + 0x3c));
+        awayteam_update_span_bounds (*(undefined4 *)(param_1 + 8),*(int *)(param_1 + 0xc) + -1, *(undefined4 *)(param_1 + 0x10),*(undefined4 *)(param_1 + 0x14));
+        param_1[1] = '\x01';
+      }
+    }
+  }
+  else {
     awayteam_36113(*(undefined4 *)(param_1 + 8),*(undefined4 *)(param_1 + 0xc), *(undefined4 *)(param_1 + 0x3c));
     awayteam_update_span_bounds (*(undefined4 *)(param_1 + 8),*(int *)(param_1 + 0xc) + -1, *(undefined4 *)(param_1 + 0x10),*(undefined4 *)(param_1 + 0x14));
     param_1[1] = '\x01';
-  }
-  else if (*(int *)(param_1 + 4) < g_game_clock) {
-    if (!!(param_1[1])) {
-      awayteam_36113(*(undefined4 *)(param_1 + 8),*(undefined4 *)(param_1 + 0xc), *(undefined4 *)(param_1 + 0x38));
-      awayteam_update_span_bounds (*(undefined4 *)(param_1 + 8),*(int *)(param_1 + 0xc) + -1, *(undefined4 *)(param_1 + 0x10),*(undefined4 *)(param_1 + 0x14));
-      param_1[1] = '\0';
-    }
-    else {
-      awayteam_36113(*(undefined4 *)(param_1 + 8),*(undefined4 *)(param_1 + 0xc), *(undefined4 *)(param_1 + 0x3c));
-      awayteam_update_span_bounds (*(undefined4 *)(param_1 + 8),*(int *)(param_1 + 0xc) + -1, *(undefined4 *)(param_1 + 0x10),*(undefined4 *)(param_1 + 0x14));
-      param_1[1] = '\x01';
-    }
   }
   *(int *)(param_1 + 4) = g_game_clock + 0x91;
   return;
@@ -891,7 +894,7 @@ void util_2900e(char *param_1)
 
 {
   int local_14;
-  
+
   if (*(int *)(param_1 + 4) - g_game_clock > 0) {
     local_14 = *(int *)(param_1 + 4) - g_game_clock;
   }
@@ -926,23 +929,25 @@ void util_2900e(char *param_1)
     }
   }
   else {
-    if (*param_1 == '\0') {
+    if (*param_1 != '\0') {
+      if (*(int *)(param_1 + 4) < g_game_clock) {
+        if (!!(param_1[1])) {
+          awayteam_36113(*(undefined4 *)(param_1 + 8),*(undefined4 *)(param_1 + 0xc), *(undefined4 *)(param_1 + 0x38));
+          awayteam_update_span_bounds (*(undefined4 *)(param_1 + 8),*(undefined4 *)(param_1 + 0xc), *(undefined4 *)(param_1 + 0x10),*(undefined4 *)(param_1 + 0x14));
+          param_1[1] = '\0';
+          exit_error_unknown_engage(0);
+        }
+        else {
+          awayteam_36113(*(undefined4 *)(param_1 + 8),*(undefined4 *)(param_1 + 0xc), *(undefined4 *)(param_1 + 0x3c));
+          awayteam_update_span_bounds (*(undefined4 *)(param_1 + 8),*(undefined4 *)(param_1 + 0xc), *(undefined4 *)(param_1 + 0x10),*(undefined4 *)(param_1 + 0x14));
+          param_1[1] = '\x01';
+        }
+      }
+    }
+    else {
       awayteam_36113(*(undefined4 *)(param_1 + 8),*(undefined4 *)(param_1 + 0xc), *(undefined4 *)(param_1 + 0x3c));
       awayteam_update_span_bounds (*(undefined4 *)(param_1 + 8),*(undefined4 *)(param_1 + 0xc), *(undefined4 *)(param_1 + 0x10),*(undefined4 *)(param_1 + 0x14));
       param_1[1] = '\x01';
-    }
-    else if (*(int *)(param_1 + 4) < g_game_clock) {
-      if (!!(param_1[1])) {
-        awayteam_36113(*(undefined4 *)(param_1 + 8),*(undefined4 *)(param_1 + 0xc), *(undefined4 *)(param_1 + 0x38));
-        awayteam_update_span_bounds (*(undefined4 *)(param_1 + 8),*(undefined4 *)(param_1 + 0xc), *(undefined4 *)(param_1 + 0x10),*(undefined4 *)(param_1 + 0x14));
-        param_1[1] = '\0';
-        exit_error_unknown_engage(0);
-      }
-      else {
-        awayteam_36113(*(undefined4 *)(param_1 + 8),*(undefined4 *)(param_1 + 0xc), *(undefined4 *)(param_1 + 0x3c));
-        awayteam_update_span_bounds (*(undefined4 *)(param_1 + 8),*(undefined4 *)(param_1 + 0xc), *(undefined4 *)(param_1 + 0x10),*(undefined4 *)(param_1 + 0x14));
-        param_1[1] = '\x01';
-      }
     }
     if (*(int *)(param_1 + 0x4c) != 0) {
       awayteam_select_font(2);
@@ -1046,7 +1051,7 @@ void util_294df(int param_1,uint param_2,uint param_3,int *param_4)
 {
   uint uStack_18;
   undefined1 *local_14;
-  
+
   for (uStack_18 = param_2; uStack_18 <= param_3; uStack_18++) {
     local_14 = (undefined1 *)(uStack_18 * 0x68 + *(int *)(g_space_env_ptr + 0x90));
     *local_14 = 0;
@@ -1055,8 +1060,7 @@ void util_294df(int param_1,uint param_2,uint param_3,int *param_4)
     *(undefined1 **)(*param_4 * 0x54 + *(int *)(param_1 + 4) + 0x20) = local_14;
     *(undefined4 *)(*param_4 * 0x54 + *(int *)(param_1 + 4) + 4) =
          *(undefined4 *)(*(int *)(g_space_env_ptr + 0x90) + uStack_18 * 0x68 + 0x30);
-    *(undefined4 *)(*(int *)(param_1 + 4) + *param_4 * 0x54 + 8) =
-         *(undefined4 *)(uStack_18 * 0x68 + *(int *)(g_space_env_ptr + 0x90) + 0x34);
+    *(undefined4 * )(*(int * )(param_1 + 4) + *param_4 * 0x54 + 8) = *(undefined4 * )(*(int * )(g_space_env_ptr + 0x90) + uStack_18 * 0x68 + 0x34);
     *(undefined4 *)(*(int *)(param_1 + 4) + *param_4 * 0x54 + 0xc) =
          *(undefined4 *)(*(int *)(g_space_env_ptr + 0x90) + uStack_18 * 0x68 + 0x38);
     *(undefined4 *)(*param_4 * 0x54 + *(int *)(param_1 + 4) + 0x10) =

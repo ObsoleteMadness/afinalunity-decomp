@@ -612,7 +612,7 @@ undefined1 space_space_structure_seems(void)
 
 {
   undefined1 local_14;
-  
+
   if (DAT_001896a4 == 0) {
     local_14 = 0;
   }
@@ -623,7 +623,7 @@ undefined1 space_space_structure_seems(void)
       sttng_fatal_error(0,"Space structure seems corrupt.",config_error_exit_code());
     }
     if (*DAT_001896a4 == 0) {
-      space_space_combat_reduced();
+      space_space_combat_reduced() != 0;
     }
     *(undefined1 *)(DAT_001896a4 + 0x2a) = 0;
     sprite_free(DAT_001896a4,"..\\space\\space.cpp",0x19f);
@@ -794,7 +794,7 @@ undefined4 space_initialization_failed_program(void)
   weapons_torpedo_creation_failed();
   texture_894b4();
   fx_problem_creating_explosion();
-  cpputils_14840(0,0,0x27f,0x1df);
+  cpputils_update_rect(0,0,0x27f,0x1df);
   weapons_shield_gauges_update(1);
   weapons_torpedo_gauges_update(1);
   g_space_flags = g_space_flags | 4;

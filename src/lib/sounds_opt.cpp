@@ -1565,7 +1565,7 @@ undefined4 sounds_fade_step(void)
   for (i = 0; i < 0x300; i++) {
     *dst++ = *src++ * (int)g_sound_mode_count_b / 0x11;
   }
-  cpputils_14874(&g_sound_channel_table,0x100,0,1);
+  cpputils_set_palette(&g_sound_channel_table,0x100,0,1);
   return 1;
 }
 

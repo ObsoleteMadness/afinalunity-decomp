@@ -224,12 +224,12 @@ void camera_8ef28(int param_1)
   undefined4 extraout_EDX_00;
   undefined4 extraout_EDX;
   Menu *self;
+  int iVar2;
   SCRIPT *pSVar3;
   undefined4 extraout_EAX_00;
   undefined4 extraout_EAX;
-  int iVar2;
   int iVar1;
-  
+
   iVar1 = *(int *)(param_1 + 0x564);
   local_14 = *(int *)(param_1 + 0x15) >> 0x18 != 2 || g_ai_active != 0;
   if (*(int *)(param_1 + 0x24) != 0) {
@@ -265,12 +265,12 @@ void camera_8ef28(int param_1)
     if (*(int *)&g_Combat_211380->field_0x38 != 0) {
       g_vmstate->teamLead = *(Object **)&g_Combat_211380->field_0x38;
     }
-    cpputils_14964(0);
+    cpputils_clear_screen(0);
     pSVar3 = (SCRIPT *)fvfaudio_16894();
     self = (Menu *)resmgr_2160c("STANDARD.PAL",pSVar3);
     memcpy(&g_palette_upper_half,self,0x180);
     resmgr_free(self);
-    cpputils_148f8();
+    cpputils_show_palette();
     g_computer_rect_valid = 1;
     g_camera_default_angle = 0x2da;
     if ((g_space_flags & 4) != 0) {
@@ -363,10 +363,10 @@ extern undefined * PTR_FUN_00167e98;
  *  @note [asm] DOS VA 0x8f45c, 401 bytes. */
 void camera_try_increasing_camera(int ship, int mode, int priority)
 {
-  undefined4 *candidate;
   undefined4 *free_slot;
   int idx;
   int found_idx;
+  undefined4 *candidate;
   int ship_slot;
 
   free_slot = (undefined4 *)0;
@@ -386,15 +386,17 @@ void camera_try_increasing_camera(int ship, int mode, int priority)
           }
           if (free_slot == (undefined4 *)0) {
             mono_print("Try increasing camera stack size.\n");
-          } else {
+          }
+          else {
             free_slot[4] = g_game_clock + 0x6d2;
             free_slot[1] = ship;
             free_slot[2] = *(undefined4 *)(&g_camera_mode_params + mode * 4);
             free_slot[3] = priority;
             free_slot[5] = 0;
-            if ((int)free_slot[2] < 0 || (int)free_slot[2] > 0x12) {
+            if ((int)free_slot[2] < 0 || (int)free_slot[2] >= 19) {
               *free_slot = (undefined4)(PTR_FUN_00167e98);
-            } else {
+            }
+            else {
               *free_slot = (undefined4)((&PTR_FUN_00167e98)[free_slot[2]]);
             }
             *(undefined4 *)(&g_camera_cooldowns + ship_slot * 4) = free_slot[4];
@@ -626,12 +628,13 @@ void camera_8fb92(int delta_angle)
   if ((((int)(g_camera_hold_deadline - g_game_clock) > 0) ? (int)(g_camera_hold_deadline - g_game_clock) : -(int)(g_camera_hold_deadline - g_game_clock)) > 0x110d) {
     g_camera_hold_deadline = g_game_clock;
   }
-  if ((int)g_camera_held_ship != delta_angle || (int)g_camera_hold_deadline <= (int)g_game_clock) {
-    g_camera_time_accum += delta_angle;
-    g_camera_time_accum &= 0x3fff;
-    g_camera_hold_deadline = g_game_clock + 0x12;
-    g_camera_held_ship = delta_angle;
+  if ((int)g_camera_held_ship == delta_angle && (int)g_camera_hold_deadline > (int)g_game_clock) {
+    return;
   }
+  g_camera_time_accum += delta_angle;
+  g_camera_time_accum &= 0x3fff;
+  g_camera_hold_deadline = g_game_clock + 0x12;
+  g_camera_held_ship = delta_angle;
 }
 
 /** @brief Sets the camera orbit angle masked to 14 bits (0..0x3fff).
@@ -846,18 +849,18 @@ char camera_9031e(void)
 {
   undefined1 pitch_mat[48];
   undefined1 ship_mat[48];
-  float offset[3];
   undefined1 fwd_vec[12];
   undefined1 up_vec[12];
+  float offset[3];
   float in_vec[3];
   uint ang_x;
   int ship;
   uint ang_y;
   uint ang_z;
   float pos_z;
+  undefined *mat;
   float pos_x;
   float pos_y;
-  undefined *mat;
 
   ship = *(int *)(*(int *)&g_Camera_211344->field_0x28 + 4);
   pos_x = *(float *)(ship + 0x498);
@@ -974,11 +977,11 @@ bool camera_906a2(void)
  *  @note [asm] DOS VA 0x907ae, 722 bytes. */
 char camera_907ae(void)
 {
-  float diff[3];
   int ship;
   undefined *mat;
   float dist;
   int *state;
+  float diff[3];
   float step_len;
 
   ship = *(int *)(*(int *)&g_Camera_211344->field_0x28 + 4);
@@ -996,37 +999,40 @@ char camera_907ae(void)
     return *state == 0;
   }
   *(float *)&g_camera_distance = dist;
-    runtime_b96b0(&g_Camera_211344->field_0x1c);
-    diff[0] = *(float *)(ship + 300) - *(float *)&g_Camera_211344->field_0x1c;
-    diff[1] = *(float *)&g_Camera_211344->field_0x24 - *(float *)(ship + 0x134);
-    diff[2] = *(float *)(ship + 0x130) - *(float *)&g_Camera_211344->field_0x20;
-    if (diff[0] == 0.0f && diff[1] == 0.0f && diff[2] == 0.0f) {
-      diff[1] = 1.0f;
+  runtime_b96b0(&g_Camera_211344->field_0x1c);
+  diff[0] = *(float *)(ship + 300) - *(float *)&g_Camera_211344->field_0x1c;
+  diff[1] = *(float *)&g_Camera_211344->field_0x24 - *(float *)(ship + 0x134);
+  diff[2] = *(float *)(ship + 0x130) - *(float *)&g_Camera_211344->field_0x20;
+  if (0.0f == diff[0] && diff[1] == 0.0f && 0.0f == diff[2]) {
+    diff[1] = 1.0f;
+  }
+  mat = (undefined *)(runtime_b94d0());
+  runtime_b77d0(diff, mat);
+  runtime_b79a8(mat, &g_Camera_211344->field_0x4, &g_Camera_211344->field_0x8, &g_Camera_211344->field_0xc);
+  runtime_b94d8(*(undefined4 *)&g_Camera_211344->field_0x4, *(undefined4 *)&g_Camera_211344->field_0x8, *(undefined4 *)&g_Camera_211344->field_0xc);
+  *(uint *)&g_Camera_211344->field_0x4 &= 0x3fff;
+  *(uint *)&g_Camera_211344->field_0x8 &= 0x3fff;
+  *(uint *)&g_Camera_211344->field_0xc &= 0x3fff;
+  g_camera_dist_valid++;
+  if ((int)g_camera_dist_valid < 300) {
+    step_len = runtime_b8228(diff);
+    if ((int)g_camera_dist_valid > 0xc8) {
+      step_len *= *(float *)&g_camera_scale_a;
     }
-    mat = (undefined *)(runtime_b94d0());
-    runtime_b77d0(diff, mat);
-    runtime_b79a8(mat, &g_Camera_211344->field_0x4, &g_Camera_211344->field_0x8, &g_Camera_211344->field_0xc);
-    runtime_b94d8(*(undefined4 *)&g_Camera_211344->field_0x4, *(undefined4 *)&g_Camera_211344->field_0x8, *(undefined4 *)&g_Camera_211344->field_0xc);
-    *(uint *)&g_Camera_211344->field_0x4 &= 0x3fff;
-    *(uint *)&g_Camera_211344->field_0x8 &= 0x3fff;
-    *(uint *)&g_Camera_211344->field_0xc &= 0x3fff;
-    g_camera_dist_valid++;
-    if ((int)g_camera_dist_valid < 300) {
-      step_len = runtime_b8228(diff);
-      if ((int)g_camera_dist_valid > 0xc8) {
-        step_len *= *(float *)&g_camera_scale_a;
-      } else if ((int)g_camera_dist_valid > 0x64) {
-        step_len *= *(float *)&g_camera_scale_b;
-      } else {
-        step_len *= *(float *)&g_camera_scale_c;
-      }
-      runtime_b8190(diff, step_len, *(undefined4 *)&g_Camera_211344->field_0x4, *(undefined4 *)&g_Camera_211344->field_0x8);
-      *(float *)&g_Camera_211344->field_0x1c += diff[0];
-      *(float *)&g_Camera_211344->field_0x20 += diff[1];
-      *(float *)&g_Camera_211344->field_0x24 += diff[2];
-    } else {
-      *state = 0;
+    else if ((int)g_camera_dist_valid > 0x64) {
+      step_len *= *(float *)&g_camera_scale_b;
     }
+    else {
+      step_len *= *(float *)&g_camera_scale_c;
+    }
+    runtime_b8190(diff, step_len, *(undefined4 *)&g_Camera_211344->field_0x4, *(undefined4 *)&g_Camera_211344->field_0x8);
+    *(float *)&g_Camera_211344->field_0x1c += diff[0];
+    *(float *)&g_Camera_211344->field_0x20 += diff[1];
+    *(float *)&g_Camera_211344->field_0x24 += diff[2];
+  }
+  else {
+    *state = 0;
+  }
   return *state == 0;
 }
 
@@ -1151,10 +1157,10 @@ char camera_90e5f(void)
  *  @note [asm] DOS VA 0x90eaa, 565 bytes. */
 char camera_90eaa(void)
 {
-  undefined1 rot_mat[48];
   float target_pos[3];
   float in_vec[3];
   float diff[3];
+  undefined1 rot_mat[48];
   float offset[3];
   float ship_pos[3];
   undefined *mat;

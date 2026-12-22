@@ -23,9 +23,9 @@ void  sound_free_sample(void *sample);
 int   adminmnu_124dc(void);
 void  sounds_play_sample(void *sample, int volume);
 void  sounds_set_channel_mode(int channel, int mode);
-void  cpputils_1499c(const char *name, int mode);
-void  cpputils_14804(char mode);
-void  cpputils_148f8(void);
+void  cpputils_show_picture(const char *name, int mode);
+void  cpputils_delay(char mode);
+void  cpputils_show_palette(void);
 void  awayteam_update_span_bounds(int left, int top, int right, int bottom);
 struct HoloProgram {
     char *title;
@@ -101,7 +101,7 @@ int holodeck_run(void)
         sounds_234a4();
     }
     sounds_play_sample(soundOn, adminmnu_124dc());
-    cpputils_1499c("holodeck.rm", 3);
+    cpputils_show_picture("holodeck.rm", 3);
     awayteam_update_span_bounds(0, 0, g_screen_width - 1, g_screen_height - 1);
     savedPos = g_holo_saved;
     g_holo_saved.x = 0x32;
@@ -151,8 +151,8 @@ int holodeck_run(void)
             }
             movie_play(movieName);
             sounds_play_sample(soundOff, adminmnu_124dc());
-            cpputils_14804(3);
-            cpputils_148f8();
+            cpputils_delay(3);
+            cpputils_show_palette();
             awayteam_update_span_bounds(0, 0, g_screen_width - 1, g_screen_height - 1);
         }
         if (menu == 0) {

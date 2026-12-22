@@ -585,10 +585,10 @@ void anim_78e8c(void)
     *(code **)(*(int *)(idx * 0x10 + g_space_env_ptr + 0x18) + 0x6d0) = (code *)(anim_79bf4);
     *(code **)(*(int *)(idx * 0x10 + g_space_env_ptr + 0x18) + 0x67c) = (code *)(anim_798b1);
     *(code **)(*(int *)(idx * 0x10 + g_space_env_ptr + 0x18) + 0x628) = (code *)(anim_7970f);
-    *(code **)(*(int *)(idx * 0x10 + g_space_env_ptr + 0x18) + 0x5d4) = (code *)(anim_796e9);
+    *(code * *)(*(int * )(idx * 0x10 + (g_space_env_ptr + 0x18)) + 0x5d4) = (code * )(anim_796e9);
     *(code **)(*(int *)(idx * 0x10 + g_space_env_ptr + 0x18) + 0x580) = (code *)(anim_796c8);
     *(code **)(*(int *)(idx * 0x10 + g_space_env_ptr + 0x18) + 0x8c8) = (code *)(texture_grid_zoom_in);
-    *(code **)(*(int *)(idx * 0x10 + g_space_env_ptr + 0x18) + 0x91c) = (code *)(texture_grid_zoom_out);
+    *(code * *)(*(int * )(idx * 0x10 + (g_space_env_ptr + 0x18)) + 0x91c) = (code * )(texture_grid_zoom_out);
     *(code **)(*(int *)(idx * 0x10 + g_space_env_ptr + 0x18) + 0x970) = (code *)(anim_hail_type_had);
   }
 }
@@ -990,13 +990,14 @@ void anim_79bf4(undefined4 unused_arg)
     g_menu_icon_h = 0x116;
     g_space_init_const = 0x2f80;
     for (idx = 0; idx < 6; idx++) {
-      *(undefined1 *)(*(int *)(idx * 0x10 + g_space_env_ptr + 0x18) + 0x888) = 0;
+      *(undefined1 * )(*(int * )((g_space_env_ptr + 0x18) + idx * 0x10) + 0x888) = 0;
       *(undefined1 *)(*(int *)(idx * 0x10 + g_space_env_ptr + 0x18) + 0x8dc) = 0;
     }
     help_9a6cf();
     runtime_b966c(g_space_init_flag_a);
     runtime_b9744(0, 0, 0x3f800000, 0x3f800000, 0x3f000000, 0x3f000000, 0xaab);
-  } else {
+  }
+  else {
     *(undefined1 *)(g_space_env_ptr + 0x74) = 1;
     g_menu_rect_x0 = 0x13f;
     g_menu_rect_y0 = 0x17;

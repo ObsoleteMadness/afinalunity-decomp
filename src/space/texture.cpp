@@ -249,7 +249,6 @@ void texture_update_ship_motion(int ship_address, undefined4 scaled_steering);
  *  @note DOS VA 0x88bfa [asm]; weapons.cpp calls it. */
 int texture_hit_chance(int ship)
 {
-  int result;
   float speed_abs;
   float range_factor;
   float size_factor;
@@ -263,8 +262,7 @@ int texture_hit_chance(int ship)
   size_factor = radius / 2460.0 * 0.3 + 0.7;
   range_factor = (11255.0 - distance) / 11255.0 * 0.1 + 0.9;
   speed_abs = TEXTURE_FABS(speed);
-  result = TEXTURE_FABS(1 - speed_abs * TEXTURE_FABS(1 - size_factor * range_factor)) * 100.0;
-  return result;
+  return (TEXTURE_FABS(1 - speed_abs * TEXTURE_FABS(1 - size_factor * range_factor)) * 100.0);
 }
 
 undefined4 * texture_88da0(char *param_1)
@@ -277,10 +275,11 @@ undefined4 * texture_88da0(char *param_1)
   undefined4 *local_28;
   undefined4 *local_24;
   int local_20;
-  uint local_1c;
+
   undefined1 local_18 [4];
   int local_14;
-  
+  uint local_1c;
+
   local_24 = (undefined4 *)0x0;
   if (sttng3d_file_handle_has(param_1,"rb") == 0) {
     local_28 = (undefined4 *)0x0;
@@ -296,15 +295,11 @@ undefined4 * texture_88da0(char *param_1)
     if (runtime_b1809(local_18,"IMG",3) == 0) {
       local_14 = runtime_beb94(&local_3c);
     }
-    else {
-      if (runtime_b1809(local_18,"LBM",3) == 0) {
-        local_14 = runtime_bf428(&local_3c);
-      }
-      else {
-        if (runtime_b1809(local_18,"PCX",3) == 0) {
-          local_14 = runtime_bfa1c(&local_3c);
-        }
-      }
+    else if (runtime_b1809(local_18,"LBM",3) == 0) {
+      local_14 = runtime_bf428(&local_3c);
+    }
+    else if (runtime_b1809(local_18,"PCX",3) == 0) {
+      local_14 = runtime_bfa1c(&local_3c);
     }
     if ((short)local_14 == 0) {
       local_24 = (undefined4 *)_ncalloc(0x1c,(const char *)param_1,"..\\space\\texture.cpp",0x94);
@@ -558,7 +553,7 @@ void texture_895f9(void)
   undefined1 *local_1c;
   undefined4 local_18;
   int local_14;
-  
+
   local_1c = &g_Combat_211380->field_0x10;
   local_18 = *(undefined4 *)g_Combat_211380;
   if (g_tex_flash_deadline_a - g_game_clock > 0) {
@@ -575,15 +570,15 @@ void texture_895f9(void)
     if (g_tex_power_percent > 0x4b) {
       g_tex_power_percent = 100;
     }
-    else {
-      if (g_tex_power_percent < 0xf) {
-        g_tex_power_percent = 0;
-      }
+    else if (g_tex_power_percent < 0xf) {
+      g_tex_power_percent = 0;
     }
     if (g_tex_power_percent < 0x28) {
-      if ((g_tex_power_percent < 0x1e) && (!!(g_space_anim_a))) {
-        g_space_anim_a = '\0';
-        anim_794f3(0);
+      if (g_tex_power_percent < 0x1e) {
+        if (!!(g_space_anim_a)) {
+          g_space_anim_a = '\0';
+          anim_794f3(0);
+        }
       }
       g_space_selection_active = 0;
       g_space_menu_enabled = 0;
@@ -1000,15 +995,15 @@ void texture_8a9c5(int ship)
  *  @note DOS VA 0x8aac1 [asm]. */
 uint texture_8aac1(char *ship, float *point)
 {
-  float swap;
   float rel[3];
   float n2[3];
   float n1[3];
   float n0[3];
+  uint side;
   float planes[3][3];
   float m[12];
-  uint side;
   int unused;
+  float swap;
 
   side = 0;
   unused = 0;
@@ -1034,12 +1029,15 @@ uint texture_8aac1(char *ship, float *point)
   swap = rel[1];
   rel[1] = -rel[2];
   rel[2] = swap;
-  if (runtime_b884c(n0, rel) == 1)
+  if (runtime_b884c(n0, rel) == 1) {
     side |= 4;
-  if (runtime_b884c(n1, rel) == 1)
+  }
+  if (runtime_b884c(n1, rel) == 1) {
     side |= 2;
-  if (runtime_b884c(n2, rel) == 1)
+  }
+  if (runtime_b884c(n2, rel) == 1) {
     side |= 1;
+  }
   return side;
 }
 
@@ -1951,10 +1949,12 @@ void texture_8c55b(int param_1,float *param_2,float *param_3)
   float local_8c;
   float local_88;
   float local_84;
+
   undefined1 local_7c [12];
   float local_70;
   float local_6c;
   float local_68;
+
   undefined1 local_64 [48];
   float local_34;
   float local_30;
@@ -1965,7 +1965,7 @@ void texture_8c55b(int param_1,float *param_2,float *param_3)
   float *local_1c;
   int local_18;
   int local_14;
-  
+
   local_1c = (float *)(param_1 + 300);
   local_28 = *param_2 - *local_1c;
   local_24 = *(float *)(param_1 + 0x134) - param_2[2];
@@ -1987,37 +1987,31 @@ void texture_8c55b(int param_1,float *param_2,float *param_3)
   if (*param_3 > (*(float *)&g_motion_x_max)) {
     *param_3 = 128.0;
   }
-  else {
-    if (*param_3 < (*(float *)&g_motion_x_min)) {
-      *param_3 = -128.0;
-    }
+  else if (*param_3 < (*(float *)&g_motion_x_min)) {
+    *param_3 = -128.0;
   }
   local_14 = runtime_b80bc(-local_6c,runtime_b8228(&local_28));
   param_3[1] = (float)local_14;
-  if ((*(float *)&g_motion_y_hi) < param_3[1]) {
+  if (param_3[1] > (*(float * ) & g_motion_y_hi)) {
     param_3[1] = param_3[1] + (*(float *)&g_motion_y_step);
   }
   if (param_3[1] > (*(float *)&g_motion_y_max)) {
     param_3[1] = 128.0;
   }
-  else {
-    if (param_3[1] < (*(float *)&g_motion_y_min)) {
-      param_3[1] = -128.0;
-    }
+  else if (param_3[1] < (*(float *)&g_motion_y_min)) {
+    param_3[1] = -128.0;
   }
   runtime_b83b8(local_18,local_14,0,local_64);
   runtime_b84b8(&local_34,local_7c,local_64);
   param_3[2] = (float)runtime_b80bc(local_30,local_34);
-  if ((*(float *)&g_motion_z_hi) < param_3[2]) {
+  if (param_3[2] > (*(float * ) & g_motion_z_hi)) {
     param_3[2] = param_3[2] + (*(float *)&g_motion_z_step);
   }
   if (param_3[2] > (*(float *)&g_motion_z_max)) {
     param_3[2] = 64.0;
   }
-  else {
-    if (param_3[2] < (*(float *)&g_motion_z_min)) {
-      param_3[2] = -64.0;
-    }
+  else if (param_3[2] < (*(float *)&g_motion_z_min)) {
+    param_3[2] = -64.0;
   }
   if (*param_3 > 0.0) {
     local_84 = *param_3;

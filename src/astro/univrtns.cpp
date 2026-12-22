@@ -13,7 +13,7 @@ extern "C" {
 void *_ncalloc(unsigned n, const char *tag, const char *file, int line);
 void  runtime_b70af(int value, char *buf, int radix);                  /* itoa */
 }
-void  cpputils_14ae8(int *array, int *capacity, int count, int size, const char *tag);   /* grows a pointer array */
+void  cpputils_grow_array(int *array, int *capacity, int count, int size, const char *tag);   /* grows a pointer array */
 int   awayteam_33d30(char *text, unsigned len);                         /* pixel width of the first len characters */
 void  sprite_free(void *p, const char *file, int line);
 extern char g_numbuf[];               /**< 0x210870: shared result buffer */
@@ -94,7 +94,7 @@ char **univrtns_wrap_text(char *text, int unused, short width)
     return 0;
   }
   lines = 0;
-  cpputils_14ae8((int *)&lines, &capacity, count + 2, 4, "cvt string");
+  cpputils_grow_array((int *)&lines, &capacity, count + 2, 4, "cvt string");
   p = text;
   while ((bool)isspace(*p)) {
     p++;
@@ -126,14 +126,14 @@ char **univrtns_wrap_text(char *text, int unused, short width)
         }
       }
     }
-    cpputils_14ae8((int *)&lines, &capacity, count + 1, 4, "cvt string");
+    cpputils_grow_array((int *)&lines, &capacity, count + 1, 4, "cvt string");
     lines[count] = (char *)_ncalloc(n + 1, "string", "..\\astro\\univrtns.cpp", 0x2a4);
     memcpy(lines[count], p, n);
     lines[count][n] = 0;
     count++;
     p += n;
     if (*q == '\r' || *q == '\n') {
-      cpputils_14ae8((int *)&lines, &capacity, count + 1, 4, "cvt string");
+      cpputils_grow_array((int *)&lines, &capacity, count + 1, 4, "cvt string");
       lines[count] = (char *)_ncalloc(1, "crlf", "..\\astro\\univrtns.cpp", 0x2ae);
       *lines[count] = 0;
       count++;
@@ -142,7 +142,7 @@ char **univrtns_wrap_text(char *text, int unused, short width)
       p++;
     }
   }
-  cpputils_14ae8((int *)&lines, &capacity, count + 1, 4, "cvt string");
+  cpputils_grow_array((int *)&lines, &capacity, count + 1, 4, "cvt string");
   lines[count] = 0;
   return lines;
 }

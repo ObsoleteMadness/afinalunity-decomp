@@ -33,7 +33,7 @@ char  resmgr_215b4(char *name);                                      /**< DOS 0x
 void *util_alloc_zeroed_b(unsigned size, const char *file, int line); /**< DOS 0x279e0, the same allocator for another module */
 void *sprite_alloc(unsigned size, const char *tag, const char *file, int line);   /**< DOS 0x276ec */
 void  sprite_free(void *p, const char *file, int line);              /**< DOS 0x27714 */
-void  cpputils_14ae8(void *buffer, int *capacity, int needed, int item_size, const char *tag);   /**< DOS 0x14ae8: grows a buffer */
+void  cpputils_grow_array(void *buffer, int *capacity, int needed, int item_size, const char *tag);   /**< DOS 0x14ae8: grows a buffer */
 void *loader_read_entry_list(char **cursor);
 void  result_free_entry_list(void *entries);                          /**< DOS 0xa50f3 */                         /**< DOS 0x9e983 */
 unsigned result_run_entries(CTX *ctx, void *entries);                /**< DOS 0xa26ec */
@@ -443,7 +443,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
         newwins_run_window_events(bubble, 6);
         delete bubble;
     }
-    cpputils_14ae8(&g_replay_record, &g_replay_capacity, g_replay_used + 6, 1, "replay");
+    cpputils_grow_array(&g_replay_record, &g_replay_capacity, g_replay_used + 6, 1, "replay");
     byte *entry;
     if ((g_replay_recording != 0 && *texts[choice]) || (response->texts != 0 && *response->texts->text)) {
         line = g_replay_record + g_replay_used;
@@ -768,7 +768,7 @@ void converse_free_situation(Conversation *conv)
 
     if (conv->first_situation == -1) {
         conv->first_situation = g_situation_count;
-        cpputils_14ae8(&g_situations, &g_situation_capacity, conv->situation_count + g_situation_count, sizeof(ConvSituation), "Sitbuffer");
+        cpputils_grow_array(&g_situations, &g_situation_capacity, conv->situation_count + g_situation_count, sizeof(ConvSituation), "Sitbuffer");
         memcpy(&g_situations[g_situation_count], conv->situations, conv->situation_count * sizeof(ConvSituation));
         util_free(conv->situations);
         conv->situations = &g_situations[g_situation_count];
@@ -777,7 +777,7 @@ void converse_free_situation(Conversation *conv)
             sit = &conv->situations[i];
             sit->state_offset = g_state_count;
             if (sit->response_count) {
-                cpputils_14ae8(&g_response_states, &g_state_capacity, sit->response_count + g_state_count, 1, "action buffer");
+                cpputils_grow_array(&g_response_states, &g_state_capacity, sit->response_count + g_state_count, 1, "action buffer");
                 memcpy(g_response_states + g_state_count, sit->states, sit->response_count);
                 util_free(sit->states);
                 g_state_count += sit->response_count;
@@ -887,7 +887,7 @@ void converse_replay_close()
     void *oldest;
 
     if (g_replay_record != 0) {
-        cpputils_14ae8(&g_replay_record, &g_replay_capacity, g_replay_used + 2, 1, "replay");
+        cpputils_grow_array(&g_replay_record, &g_replay_capacity, g_replay_used + 2, 1, "replay");
         end = g_replay_record + g_replay_used;
         end[0] = 0xff;
         end[1] = 0xff;
@@ -911,7 +911,7 @@ void converse_replay_begin(int)
     g_replay_capacity = 0;
     g_replay_used = 0;
     g_replay_record = 0;
-    cpputils_14ae8(&g_replay_record, &g_replay_capacity, g_replay_used + 4, 1, "replay");
+    cpputils_grow_array(&g_replay_record, &g_replay_capacity, g_replay_used + 4, 1, "replay");
     g_replay_used = 4;
 }
 
@@ -927,7 +927,7 @@ void converse_replay_add_line(Object *speaker, char *text)
         length = strlen(speaker->name) + 4 + strlen(text) + 1;
         if (g_replay_record == 0) {
             converse_replay_begin(1);
-            cpputils_14ae8(&g_replay_record, &g_replay_capacity, g_replay_used + length, 1, "replay");
+            cpputils_grow_array(&g_replay_record, &g_replay_capacity, g_replay_used + length, 1, "replay");
             line = g_replay_record + g_replay_used;
             line[0] = 0;
             line[1] = 0xff;
@@ -935,7 +935,7 @@ void converse_replay_add_line(Object *speaker, char *text)
             g_replay_used += length;
             converse_replay_close();
         } else {
-            cpputils_14ae8(&g_replay_record, &g_replay_capacity, g_replay_used + length, 1, "replay");
+            cpputils_grow_array(&g_replay_record, &g_replay_capacity, g_replay_used + length, 1, "replay");
             line = g_replay_record + g_replay_used;
             line[0] = 0;
             line[1] = 0xff;
@@ -975,7 +975,7 @@ Conversation *converse_run(int world, int conversation, int situation, int speak
             break;
     }
     if (i == g_conversation_capacity) {
-        cpputils_14ae8(&g_conversations, &g_conversation_capacity, g_conversation_count + 1, sizeof(Conversation), "conv buffer");
+        cpputils_grow_array(&g_conversations, &g_conversation_capacity, g_conversation_count + 1, sizeof(Conversation), "conv buffer");
         conv = &g_conversations[g_conversation_count];
         conv->world = world;
         conv->id = conversation;
@@ -1072,7 +1072,7 @@ void converse_copy_response_text(char *text, char **buffer, int *used, int *capa
 
     unused = 0;
     length = strlen(text);
-    cpputils_14ae8(buffer, capacity, *used + length + 6, 1, "rep buffer");
+    cpputils_grow_array(buffer, capacity, *used + length + 6, 1, "rep buffer");
     strcat(*buffer, text);
     strcat(*buffer, "\n");
     *used += length + 1;

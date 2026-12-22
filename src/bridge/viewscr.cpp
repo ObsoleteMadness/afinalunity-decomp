@@ -65,7 +65,7 @@ undefined4 bridge_viewscreen_session(int is_scripted, undefined4 target_id)
   }
   uint8_t saved_palette[768];
   memcpy(saved_palette, &g_palette, 0x300);
-  cpputils_1499c("viewscr.rm", 0x23);
+  cpputils_show_picture("viewscr.rm", 0x23);
   awayteam_update_span_bounds(0, 0, g_screen_w_int - 1, g_screen_h_int - 1);
   BubbleBounds saved_bubble;
   Sprite *scan_sprite = new("..\\bridge\\viewscr.cpp", 0x59) Sprite((void *)"viewscan.spr", 0);
@@ -133,7 +133,7 @@ void viewscr_635fb(undefined4 unused_target)
 
   contact_sprite = new("..\\bridge\\viewscr.cpp", 0xb0) Sprite(viewscr_pick_sprite(g_viewscr_trigger.object_id), 0);
   sprite_24492(contact_sprite, 0);
-  adminmnu_124b8(contact_sprite, 1000);
+  adminmnu_set_layer(contact_sprite, 1000);
   newwins_1df75(contact_sprite, g_viewscr_trigger.object_id);
   newwins_run_window_events(&g_main_window, 0);
   runtime_b0b03(cmd_buf, "@%d,%d,%d", 0x5f, (int)g_viewscr_trigger.script_arg0, (int)g_viewscr_trigger.script_arg1);
@@ -154,7 +154,7 @@ void viewscr_hail(undefined4 target_id)
   } else {
     Sprite *contact_sprite = new("..\\bridge\\viewscr.cpp", 0xc9) Sprite(viewscr_pick_sprite((undefined4)contact->id), 0);
     sprite_24492(contact_sprite, 0);
-    adminmnu_124b8(contact_sprite, 1000);
+    adminmnu_set_layer(contact_sprite, 1000);
     newwins_1df75(contact_sprite, contact->id);
     newwins_run_window_events(&g_main_window, 0);
     g_vmstate->world = 0x5f;

@@ -896,7 +896,7 @@ void weapons_868ee(void)
   uint local_1c;
   float local_18;
   undefined1 local_14;
-  
+
   local_28 = 0;
   local_2c = 0;
   do {
@@ -1014,18 +1014,18 @@ void weapons_868ee(void)
               }
             }
           }
-          if (g_space_flag_e90 <= local_2c) {
+          if (local_2c >= g_space_flag_e90) {
             local_28 = 100;
           }
         }
       }
     }
-weapons_loop_top:
+  weapons_loop_top:
     local_28++;
     if (99 < local_28) {
       return;
     }
-  } while( true );
+  } while ( true );
 }
 
 /** @brief (not yet identified)
@@ -1615,65 +1615,65 @@ undefined1 weapons_could_load_phaser(int param_1,undefined4 param_2)
 {
   int local_1c;
   uint local_20;
+  undefined4 *puVar4;
   uint local_24;
   undefined *local_28;
   undefined *local_2c;
   uint uVar6;
   T3DANIM *pTVar5;
-  undefined4 *puVar4;
   undefined4 *puVar3;
   void *pvVar1;
-  
-  switch(*(undefined1 *)(param_1 + 0x18)) {
-  case 0:
-    local_2c = &g_phaser_bank_a_primary;
-    local_28 = &g_phaser_bank_a_secondary;
-    local_20 = 2;
-    break;
-  case 1:
-    local_2c = &g_phaser_bank_b_primary;
-    local_28 = &g_phaser_bank_b_secondary;
-    local_20 = 2;
-    break;
-  case 2:
-    local_2c = &g_phaser_bank_c_primary;
-    local_28 = &g_phaser_bank_c_secondary;
-    local_20 = 6;
-    break;
-  case 3:
-  case 9:
-    local_2c = &g_phaser_bank_d_primary;
-    local_28 = &g_phaser_bank_d_secondary;
-    local_20 = 2;
-    break;
-  case 4:
-    local_2c = &g_phaser_bank_e_primary;
-    local_28 = &g_phaser_bank_e_secondary;
-    local_20 = 2;
-    break;
-  case 5:
-    local_2c = &g_phaser_bank_f_primary;
-    local_28 = &g_phaser_bank_f_secondary;
-    local_20 = 2;
-    break;
-  case 6:
-    local_2c = &g_phaser_bank_c_primary;
-    local_28 = &g_phaser_bank_c_secondary;
-    local_20 = 2;
-    break;
-  case 7:
-    local_2c = &g_phaser_bank_g_primary;
-    local_28 = &g_phaser_bank_g_secondary;
-    local_20 = 2;
-    break;
-  case 8:
-    local_2c = &g_phaser_bank_h_primary;
-    local_28 = &g_phaser_bank_h_secondary;
-    local_20 = 2;
-    break;
-  default:
-    mono_print("Unknown ship type\n",*(undefined1 *)(param_1 + 0x18),0);
-    return 0;
+
+  switch (*(undefined1 *)(param_1 + 0x18)) {
+    case 0:
+      local_2c = &g_phaser_bank_a_primary;
+      local_28 = &g_phaser_bank_a_secondary;
+      local_20 = 2;
+      break;
+    case 1:
+      local_2c = &g_phaser_bank_b_primary;
+      local_28 = &g_phaser_bank_b_secondary;
+      local_20 = 2;
+      break;
+    case 2:
+      local_2c = &g_phaser_bank_c_primary;
+      local_28 = &g_phaser_bank_c_secondary;
+      local_20 = 6;
+      break;
+    case 3:
+    case 9:
+      local_2c = &g_phaser_bank_d_primary;
+      local_28 = &g_phaser_bank_d_secondary;
+      local_20 = 2;
+      break;
+    case 4:
+      local_2c = &g_phaser_bank_e_primary;
+      local_28 = &g_phaser_bank_e_secondary;
+      local_20 = 2;
+      break;
+    case 5:
+      local_2c = &g_phaser_bank_f_primary;
+      local_28 = &g_phaser_bank_f_secondary;
+      local_20 = 2;
+      break;
+    case 6:
+      local_2c = &g_phaser_bank_c_primary;
+      local_28 = &g_phaser_bank_c_secondary;
+      local_20 = 2;
+      break;
+    case 7:
+      local_2c = &g_phaser_bank_g_primary;
+      local_28 = &g_phaser_bank_g_secondary;
+      local_20 = 2;
+      break;
+    case 8:
+      local_2c = &g_phaser_bank_h_primary;
+      local_28 = &g_phaser_bank_h_secondary;
+      local_20 = 2;
+      break;
+    default:
+      mono_print("Unknown ship type\n",*(undefined1 *)(param_1 + 0x18),0);
+      return 0;
   }
   uVar6 = 2;
   for (local_24 = 0; local_24 < uVar6; local_24 = local_24 + 1) {

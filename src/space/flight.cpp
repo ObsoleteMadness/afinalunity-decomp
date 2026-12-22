@@ -396,24 +396,24 @@ void flight_combined_reactor_output(int ship)
   }
   sound_cue_play(0x71, 0);
   sounds_set_channel_mode(2, 2);
-  cpputils_14964(0);
+  cpputils_clear_screen(0);
   movie_19dc1(util_random_below(((int)g_movie_pick_range >> 0x18) - 1) + 0x15, movieName);
   movie_play(movieName);
-  cpputils_14964(0);
+  cpputils_clear_screen(0);
   pal = (Menu *)resmgr_2160c("STANDARD.PAL", (SCRIPT *)fvfaudio_16894());
   memcpy(&g_palette_upper_half, pal, 0x180);
   resmgr_free(pal);
-  cpputils_148f8();
-  cpputils_1499c("cheap.pic", 0x21);
+  cpputils_show_palette();
+  cpputils_show_picture("cheap.pic", 0x21);
   awayteam_update_span_bounds(0, 0, 0x27f, 0x1df);
   spr1 = new("..\\space\\flight.cpp", 0x75c) Sprite("viewscan.spr", 0);
-  adminmnu_124b8(spr1, 0xfffff830);
+  adminmnu_set_layer(spr1, 0xfffff830);
   newwins_20d30(spr1);
   spr2 = new("..\\space\\flight.cpp", 0x760) Sprite("viewscr.spr", 0);
-  adminmnu_124b8(spr2, 0xfffffa24);
+  adminmnu_set_layer(spr2, 0xfffffa24);
   newwins_20d30(spr2);
   spr3 = new("..\\space\\flight.cpp", 0x764) Sprite("vwwarped.spr", 0);
-  adminmnu_124b8(spr3, 0xfffffa24);
+  adminmnu_set_layer(spr3, 0xfffffa24);
   newwins_20d30(spr3);
   endTime = g_game_clock + 0x369;
   do {
@@ -438,8 +438,8 @@ void flight_combined_reactor_output(int ship)
     *(int *)(*(int *)(shipData + 0x20) + 0x144c) = 0;
     *(int *)(*(int *)(shipData + 0x20) + 0x10a4) = 0;
     *(int *)(*(int *)(shipData + 0x20) + 0x1140) = 0;
-    cpputils_14964(0);
-    cpputils_1499c("spc00a.pic", 0x61);
+    cpputils_clear_screen(0);
+    cpputils_show_picture("spc00a.pic", 0x61);
     awayteam_update_span_bounds(0, 0, 0x27f, 0x1df);
     g_viewscr_trigger_arg = 0xffffffff;
     g_flight_flag_c = 1;

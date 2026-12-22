@@ -97,7 +97,7 @@ void sprite_2421e(void *sprite, int x, int y, dword region);   /**< DOS 0x2421e 
 void sprite_24090(void *sprite);                       /**< DOS 0x24090 */
 void newwins_20d30(void *sprite);                      /**< DOS 0x20d30 */
 void bridge_62b9c(void *sprite, Object *object);       /**< DOS 0x62b9c */
-void adminmnu_124b8(void *sprite, int depth);          /**< DOS 0x124b8 [inf] sets the drawing depth */
+void adminmnu_set_layer(void *sprite, int depth);          /**< DOS 0x124b8 [inf] sets the drawing depth */
 extern byte g_main_window[];                           /**< DOS 0x18aa44 */
 
 extern void *g_mono_window;                            /**< DOS 0x20fc58 the mono-monitor debug window; 0 = none */
@@ -225,9 +225,9 @@ void sound_free_sample(void *sample);                  /**< DOS 0x221b8 */
 extern int g_effects_volume;                           /**< DOS 0x102ac4 */
 extern byte g_phaser_beam[];                           /**< DOS 0x2101c0 the phaser beam's state (byte +0x1a: still drawing) */
 extern byte g_main_window[];                           /**< DOS 0x18aa44 */
-void phasanim_4201e(void *beam, ScreenPoint *from, ScreenPoint *to);
-GameWindow *phasanim_41d43(ScreenPoint *from, ScreenPoint *to);
-void adminmnu_124b8(void *sprite, int depth);
+void phasanim_start_beam(void *beam, ScreenPoint *from, ScreenPoint *to);
+GameWindow *phasanim_open_beam_window(ScreenPoint *from, ScreenPoint *to);
+void adminmnu_set_layer(void *sprite, int depth);
 int newwins_20d78(void *sprite);                       /**< DOS 0x20d78 [inf] the sprite's depth */
 void awayteam_3cc8c(void *sprite);
 void awayteam_3cc74(void *sprite);
@@ -548,9 +548,9 @@ void object_rebuild_presence(Object *object)
             }
             bridge_62b9c(object->sprite, object);
             if (object->f_0a == -1) {
-                adminmnu_124b8(object->sprite, -object->y);
+                adminmnu_set_layer(object->sprite, -object->y);
             } else {
-                adminmnu_124b8(object->sprite, -object->f_0a);
+                adminmnu_set_layer(object->sprite, -object->f_0a);
             }
         } else if (object->sprite == 0 && object->id > 0x10) {
             if (object->x != -1 && object->width != -1) {
@@ -563,9 +563,9 @@ void object_rebuild_presence(Object *object)
                 object->sprite = window;
                 object->spriteKind = 0;
                 if (object->f_0a == -1) {
-                    adminmnu_124b8(window, -object->y);
+                    adminmnu_set_layer(window, -object->y);
                 } else {
-                    adminmnu_124b8(window, -object->f_0a);
+                    adminmnu_set_layer(window, -object->f_0a);
                 }
                 if (!(object->flags.packed & 0xa0)) {
                     window->flags_15 |= 2;
@@ -1808,12 +1808,12 @@ void object_fire_phaser(Object *shooter, Object *target)
     from.set_y(y);
     to.set_x(muzzle.get_x());
     to.set_y(muzzle.get_y());
-    phasanim_4201e(g_phaser_beam, &from, &to);
-    beam = phasanim_41d43(&from, &to);
+    phasanim_start_beam(g_phaser_beam, &from, &to);
+    beam = phasanim_open_beam_window(&from, &to);
     if (target->sprite) {
-        adminmnu_124b8(beam, newwins_20d78(target->sprite) - 10);
+        adminmnu_set_layer(beam, newwins_20d78(target->sprite) - 10);
     } else {
-        adminmnu_124b8(beam, newwins_20d78(shooter->sprite) - 10);
+        adminmnu_set_layer(beam, newwins_20d78(shooter->sprite) - 10);
     }
     if (shooter->id < 0x10) {
         awayteam_3cc8c(shooter->sprite);

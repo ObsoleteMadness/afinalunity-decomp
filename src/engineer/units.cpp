@@ -253,15 +253,23 @@ void units_74653(int unit, int *gauge)
   int diff;
   int cur;
   int limit;
+
   limit = (int)(1.0 / (double)*(int *)(unit + 0x38) * 100.0);
   cur = (int)((double)*(int *)(unit + 0x30) / (double)*(int *)(unit + 0x38) * 100.0);
   diff = gauge[0] - cur;
   if (diff != 0) {
     if (((diff > 0) ? diff : -diff) < limit) {
-      if (diff > 0) step = 1;
-      else {
-        if (diff < 0) t = -1; else t = 0;
+      if (diff <= 0) {
+        if (diff < 0) {
+          t = -1;
+        }
+        else {
+          t = 0;
+        }
         step = t;
+      }
+      else {
+        step = 1;
       }
       cur += step;
     }
@@ -278,15 +286,23 @@ void units_74703(int unit, int *gauge)
   int diff;
   int cur;
   int limit;
+
   limit = (int)(1.0 / (double)*(int *)(unit + 0x38) * 100.0);
   cur = (int)((double)*(int *)(unit + 0x34) / (double)*(int *)(unit + 0x38) * 100.0);
   diff = gauge[1] - cur;
   if (diff != 0) {
     if (((diff > 0) ? diff : -diff) < limit) {
-      if (diff > 0) step = 1;
-      else {
-        if (diff < 0) t = -1; else t = 0;
+      if (diff <= 0) {
+        if (diff < 0) {
+          t = -1;
+        }
+        else {
+          t = 0;
+        }
         step = t;
+      }
+      else {
+        step = 1;
       }
       cur += step;
     }

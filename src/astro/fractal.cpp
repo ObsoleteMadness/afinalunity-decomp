@@ -38,7 +38,7 @@ extern int g_fractal_random_range;   /**< DOS 0x15a4c8: 256 */
 #define FRACTAL_RANDOM() (rand() / g_fractal_random_range * (g_fractal_random_range - 1) >> (g_fractal_level - 11))
 
 /** Start a plasma-fractal height map: roughness from the planet's scale (x8), random corner heights (the right column
- *  repeats the left so the map wraps), then midpoint displacement over the whole map (encountr_58614).
+ *  repeats the left so the map wraps), then midpoint displacement over the whole map (encountr_fractal_subdivide).
  *  @note DOS VA 0x588fb [asm]. */
 void fractal_plasma(int planet)
 {
@@ -50,7 +50,7 @@ void fractal_plasma(int planet)
   g_fractal_map[(*(short *)(planet + 0xa) << 8) + *(short *)(planet + 0xa) - 0x101] =
       g_fractal_map[(*(short *)(planet + 0xa) << 8) - 0x100];
   awayteam_3bc19(1);
-  encountr_58614(0, 0, *(short *)(planet + 0xa) - 1, *(short *)(planet + 0xa) - 1);
+  encountr_fractal_subdivide(0, 0, *(short *)(planet + 0xa) - 1, *(short *)(planet + 0xa) - 1);
   awayteam_3bc19(1);
 }
 
@@ -151,7 +151,7 @@ void fractal_generate_planet(int planet, char show)
   if (show != (char)0)
     fractal_remap_surface(planet);
   else
-    cpputils_14874(planet + 0x187, 0x7f, 1, (signed char)fractal_5b1f0());
+    cpputils_set_palette(planet + 0x187, 0x7f, 1, (signed char)fractal_5b1f0());
 }
 
 /** Set palette entry index of the planet's 128-colour palette (+0x184, RGB bytes).

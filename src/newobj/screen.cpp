@@ -68,7 +68,7 @@ void newwins_20d30(void *sprite);
 void sprite_24749(void *sprite, int region);
 void sprite_2421e(void *sprite, int x, int y, int region);
 void sprite_24090(void *sprite);
-void adminmnu_124b8(void *sprite, int depth);
+void adminmnu_set_layer(void *sprite, int depth);
 void sprite_24d94(void *sprite);
 void sprite_24492(void *sprite, int anim);
 int sprite_275d0(void *sprite);
@@ -461,7 +461,7 @@ WorldScreen *screen_build_object_list(int screen, WorldScreenNode *screens)
                     if (object->x != -1 && object->y != -1) {
                         sprite_2421e(object->sprite, object->x, object->y, object->region);
                     }
-                    adminmnu_124b8(object->sprite, -object->y);
+                    adminmnu_set_layer(object->sprite, -object->y);
                 }
                 if (object->phaser != 0 && object->phaser->field_07 > object->phaser->field_09) {
                     node = node->next;
@@ -603,7 +603,7 @@ void screen_place_away_team(void *team, char keep, char place, int position)
                 } else {
                     sprite_24492(member->sprite, 0x4e);
                 }
-                adminmnu_124b8(member->sprite, -member->y);
+                adminmnu_set_layer(member->sprite, -member->y);
                 bridge_62b9c(member->sprite, member);
                 member->spriteKind = 1;
                 newwins_20d30(member->sprite);

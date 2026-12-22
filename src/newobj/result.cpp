@@ -37,8 +37,8 @@ void regions_enable(int region);
 void regions_disable(int region);
 void sprite_24b72(void *sprite, int count, PathStep *steps, int unknown);
 void movie_19ec1(int movie);
-void cpputils_148f8();
-void cpputils_14964(int unknown);
+void cpputils_show_palette();
+void cpputils_clear_screen(int unknown);
 void awayteam_update_span_bounds(int left, int top, int right, int bottom);
 void sounds_play_cue_blocking(int sound);
 void astro_505e4(int index);
@@ -89,7 +89,7 @@ int sprite_275d0(void *sprite);
 void sprite_2769f();
 int sttng_142c8(void *sprite);
 void newwins_20d30(void *sprite);
-void adminmnu_124b8(void *sprite, int depth);
+void adminmnu_set_layer(void *sprite, int depth);
 void astro_4f7ec(int position);
 void bridge_5fcf2();
 
@@ -264,7 +264,7 @@ int result_alter(CTX *ctx, AlterR *result)
     }
     if (result->z != -1) {
         if (object->sprite != 0) {
-            adminmnu_124b8(object->sprite, -result->z);
+            adminmnu_set_layer(object->sprite, -result->z);
         }
         object->f_0a = (short)result->z;
     }
@@ -951,11 +951,11 @@ int result_general(CTX *ctx, GeneralR *result)
     if (result->movie_id != -1 && g_movies_enabled) {
         movie_19ec1(result->movie_id);
         if (g_vmstate->world == 0 || g_vmstate->world == 0x5f || !g_vmstate->flag0) {
-            cpputils_148f8();
+            cpputils_show_palette();
             awayteam_update_span_bounds(0, 0, g_screen_width - 1, g_screen_height - 1);
         } else {
-            cpputils_148f8();
-            cpputils_14964(0x80);
+            cpputils_show_palette();
+            cpputils_clear_screen(0x80);
         }
     }
     if (result->sound_id != -1) {
@@ -1176,7 +1176,7 @@ int result_ship(CTX *ctx, ShipR *result)
     switch (result->kind) {
     case 0:
         movie_19ec1(result->movie_id);
-        cpputils_148f8();
+        cpputils_show_palette();
         awayteam_update_span_bounds(0, 0, g_screen_width - 1, g_screen_height - 1);
         sprite_2769f();
         break;

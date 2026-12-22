@@ -227,17 +227,15 @@ extern undefined4 _g_mono_frame_grab_item;
 void mono_debug_init(void)
 
 {
-  void *pvVar3;
   undefined4 *local_18;
   MENU *local_14;
-  
+
   if (!!(mono_debug_enabled())) {
     g_WinSCREEN_20fc58 = (WinSCREEN *)(_ncalloc(8,"winSCREEN","..\\lib\\win.cpp",0x214));
     *(undefined4 *)g_WinSCREEN_20fc58 = 0;
     *(undefined4 *)&g_WinSCREEN_20fc58->field_0x4 = 0;
     local_18 = (undefined4 *)(_ncalloc(0xc,"winDATA","..\\lib\\win.cpp",0x219));
-    pvVar3 = _ncalloc(0x400,"winPOOL","..\\lib\\win.cpp",0x21b);
-    local_18[2] = (undefined4)(pvVar3);
+    local_18[2] = (undefined4)(_ncalloc(0x400,"winPOOL","..\\lib\\win.cpp",0x21b));
     memset((void *)local_18[2],0,0x400);
     *local_18 = 0x400;
     local_18[1] = local_18[2];
@@ -345,21 +343,17 @@ void win_2c033(undefined4 *param_1)
 uint win_2c091(uint param_1)
 
 {
-  void *pvVar3;
-  uint local_20;
   undefined4 *local_1c;
   uint *local_18;
-  int *local_14;
-  
+  uint local_20;
+
   local_18 = (uint *)**(undefined4 **)&g_WinSCREEN_20fc58->field_0x4;
   if (*local_18 < param_1) {
     local_1c = (undefined4 *)(_ncalloc(0xc,"winDATA","..\\lib\\win.cpp",0x2ad));
-    pvVar3 = _ncalloc(0x400,"winPOOL","..\\lib\\win.cpp",0x2af);
-    local_1c[2] = (undefined4)(pvVar3);
+    local_1c[2] = (undefined4)(_ncalloc(0x400,"winPOOL","..\\lib\\win.cpp",0x2af));
     *local_1c = 0x400;
     local_1c[1] = local_1c[2];
-    local_14 = lists_push_front(*(Menu **)&g_WinSCREEN_20fc58->field_0x4,local_1c);
-    *(int **)&g_WinSCREEN_20fc58->field_0x4 = local_14;
+    *(int **)&g_WinSCREEN_20fc58->field_0x4 = (lists_push_front(*(Menu **)&g_WinSCREEN_20fc58->field_0x4,local_1c));
     local_18 = (uint *)**(undefined4 **)&g_WinSCREEN_20fc58->field_0x4;
   }
   local_20 = local_18[1];
@@ -373,7 +367,7 @@ void mono_redraw_all(void)
 {
   undefined4 *local_18;
   WinWINDOW *local_14;
-  
+
   local_14 = (WinWINDOW *)0x0;
   if (g_WinSCREEN_20fc58 != (WinSCREEN *)0x0) {
     mono_draw_background();
@@ -390,13 +384,15 @@ void mono_redraw_all(void)
       }
       local_14->field13_0x34 = 0;
     }
-    if ((local_14 != (WinWINDOW *)0x0) && (!(local_14->field18_0x3c))) {
-      local_14->field13_0x34 = 1;
-      if (*(int *)&local_14->field_0x3b >> 0x18 == 1) {
-        win_2e292(local_14,1);
-      }
-      else {
-        win_2cd5d(local_14,1);
+    if (local_14 != (WinWINDOW * )0x0) {
+      if (!(local_14->field18_0x3c)) {
+        local_14->field13_0x34 = 1;
+        if (*(int *)&local_14->field_0x3b >> 0x18 == 1) {
+          win_2e292(local_14,1);
+        }
+        else {
+          win_2cd5d(local_14,1);
+        }
       }
     }
     win_2f03c();
@@ -507,8 +503,7 @@ undefined1 mono_menu_modal_loop(void)
           frame.resize_handle = ((frame.window->field0_0x0 + frame.window->field2_0x8 - 1) << 16) |
                                 (frame.window->field1_0x4 + frame.window->field3_0xc);
           // The DOS modal loop also calculates both current slider positions.
-          frame.row_slider = (frame.window->field1_0x4 + frame.window->field12_0x30 + 2) |
-                             ((frame.window->field0_0x0 + frame.window->field2_0x8) << 16);
+          frame.row_slider = ((frame.window->field0_0x0 + frame.window->field2_0x8) << 16) | (frame.window->field1_0x4 + frame.window->field12_0x30 + 2);
           frame.column_slider = ((frame.window->field0_0x0 + frame.window->field11_0x2c + 2) << 16) |
                                 (frame.window->field1_0x4 + frame.window->field3_0xc);
           frame.scroll_up = ((frame.window->field0_0x0 + frame.window->field2_0x8) << 16) | (frame.window->field1_0x4 + 1);
@@ -518,7 +513,6 @@ undefined1 mono_menu_modal_loop(void)
                                (frame.window->field1_0x4 + frame.window->field3_0xc);
           frame.scroll_left = (frame.window->field1_0x4 + frame.window->field3_0xc) |
                               ((frame.window->field0_0x0 + 1) << 16);
-
           if (frame.window->field0_0x0 + frame.window->field2_0x8 == frame.column &&
               frame.window->field13_0x34 != 0 &&
               (*(int *)&frame.window->field_0x3b >> 24) != 1 &&
@@ -535,29 +529,33 @@ undefined1 mono_menu_modal_loop(void)
           }
           if (frame.hit == frame.scroll_up) {
             --frame.window->field10_0x28;
-            if (frame.window->field10_0x28 < 0)
+            if (frame.window->field10_0x28 < 0) {
               frame.window->field10_0x28 = 0;
+            }
             win_2f836(frame.window);
             win_2cbdf(frame.window);
           }
           if (frame.hit == frame.scroll_down) {
             ++frame.window->field10_0x28;
-            if (frame.window->field10_0x28 > 100)
+            if (frame.window->field10_0x28 > 100) {
               frame.window->field10_0x28 = 100;
+            }
             win_2f836(frame.window);
             win_2cbdf(frame.window);
           }
           if (frame.hit == frame.scroll_left) {
             --frame.window->field9_0x24;
-            if (frame.window->field9_0x24 < 0)
+            if (frame.window->field9_0x24 < 0) {
               frame.window->field9_0x24 = 0;
+            }
             win_2f836(frame.window);
             win_2cbdf(frame.window);
           }
           if (frame.hit == frame.scroll_right) {
             ++frame.window->field9_0x24;
-            if (frame.window->field9_0x24 > 100)
+            if (frame.window->field9_0x24 > 100) {
               frame.window->field9_0x24 = 100;
+            }
             win_2f836(frame.window);
             win_2cbdf(frame.window);
           }
@@ -1098,58 +1096,60 @@ void win_2d752(WinWINDOW *self)
   uint *puVar2;
   Menu *local_18;
   uint local_14;
-  
-  if ((self->field42_0x54 != (Menu *)0x0) && (g_WinSCREEN_20fc58 != (WinSCREEN *)0x0)) {
-    for (local_18 = self->field42_0x54;
+
+  if (self->field42_0x54 != (Menu * )0x0) {
+    if (g_WinSCREEN_20fc58 != (WinSCREEN * )0x0) {
+      for (local_18 = self->field42_0x54;
         (local_18 != (Menu *)0x0 && (iVar1 = *(int *)local_18, *(int *)(iVar1 + 0x38) != 0));
         local_18 = *(Menu **)((int)&local_18->field5_0x6 + 2)) {
-      switch(*(undefined4 *)(iVar1 + 0x34)) {
-      case 0:
-        runtime_b0b03(*(undefined4 *)(iVar1 + 0xc),iVar1 + 0x48,(int)**(char **)(iVar1 + 0x38));
-        break;
-      case 1:
-        if (**(char **)(iVar1 + 0x38) != '\0') {
-          strcpy(*(char **)(iVar1 + 0xc),"TRUE");
-        }
-        else {
-          strcpy(*(char **)(iVar1 + 0xc),"FALSE");
-        }
-        break;
-      case 2:
-        runtime_b0b03(*(undefined4 *)(iVar1 + 0xc),iVar1 + 0x48,(int)**(short **)(iVar1 + 0x38));
-        break;
-      case 3:
-      case 4:
-      case 5:
-      case 9:
-      case 0xb:
-        runtime_b0b03(*(undefined4 *)(iVar1 + 0xc),iVar1 + 0x48,**(undefined4 **)(iVar1 + 0x38));
-        break;
-      case 6:
-        runtime_b0b03(*(undefined4 *)(iVar1 + 0xc),iVar1 + 0x48,**(undefined4 **)(iVar1 + 0x38), (*(undefined4 **)(iVar1 + 0x38))[1]);
-        break;
-      case 7:
-        if (*(int *)(iVar1 + 0x38) != 0) {
-          runtime_b0b03(*(undefined4 *)(iVar1 + 0xc),iVar1 + 0x48,**(undefined4 **)(iVar1 + 0x38));
-        }
-        else {
-          strcpy(*(char **)(iVar1 + 0xc),"NULL");
-        }
-        break;
-      case 8:
-        if (*(int *)(iVar1 + 0x38) != 0) {
-          runtime_b0b03(*(undefined4 *)(iVar1 + 0xc),"%s",*(undefined4 *)(iVar1 + 0x38));
-        }
-        break;
-      case 10:
-        if ((*(int *)(iVar1 + 0x38) != 0) && (*(int *)(iVar1 + 0x3c) != 0)) {
-          puVar2 = *(uint **)(iVar1 + 0x3c);
-          **(undefined1 **)(iVar1 + 0xc) = 0;
-          for (local_14 = 1; local_14 < *puVar2; local_14++) {
-            if ((puVar2[local_14 * 6] & (int)**(char **)(iVar1 + 0x38)) != 0) {
-              strcat(*(char **)(iVar1 + 0xc),(char *)(puVar2 + local_14 * 6 + 1));
+        switch (*(undefined4 *)(iVar1 + 0x34)) {
+          case 0:
+            runtime_b0b03(*(undefined4 *)(iVar1 + 0xc),iVar1 + 0x48,(int)**(char **)(iVar1 + 0x38));
+            break;
+          case 1:
+            if (**(char **)(iVar1 + 0x38) != '\0') {
+              strcpy(*(char **)(iVar1 + 0xc),"TRUE");
             }
-          }
+            else {
+              strcpy(*(char **)(iVar1 + 0xc),"FALSE");
+            }
+            break;
+          case 2:
+            runtime_b0b03(*(undefined4 *)(iVar1 + 0xc),iVar1 + 0x48,(int)**(short **)(iVar1 + 0x38));
+            break;
+          case 3:
+          case 4:
+          case 5:
+          case 9:
+          case 0xb:
+            runtime_b0b03(*(undefined4 *)(iVar1 + 0xc),iVar1 + 0x48,**(undefined4 **)(iVar1 + 0x38));
+            break;
+          case 6:
+            runtime_b0b03(*(undefined4 *)(iVar1 + 0xc),iVar1 + 0x48,**(undefined4 **)(iVar1 + 0x38), (*(undefined4 **)(iVar1 + 0x38))[1]);
+            break;
+          case 7:
+            if (*(int *)(iVar1 + 0x38) != 0) {
+              runtime_b0b03(*(undefined4 *)(iVar1 + 0xc),iVar1 + 0x48,**(undefined4 **)(iVar1 + 0x38));
+            }
+            else {
+              strcpy(*(char **)(iVar1 + 0xc),"NULL");
+            }
+            break;
+          case 8:
+            if (*(int *)(iVar1 + 0x38) != 0) {
+              runtime_b0b03(*(undefined4 *)(iVar1 + 0xc),"%s",*(undefined4 *)(iVar1 + 0x38));
+            }
+            break;
+          case 10:
+            if ((*(int *)(iVar1 + 0x38) != 0) && (*(int *)(iVar1 + 0x3c) != 0)) {
+              puVar2 = *(uint **)(iVar1 + 0x3c);
+              **(undefined1 **)(iVar1 + 0xc) = 0;
+              for (local_14 = 1; local_14 < *puVar2; local_14++) {
+                if (((int) * *(char * *)(iVar1 + 0x38) & puVar2[local_14 * 6]) != 0) {
+                  strcat(*(char **)(iVar1 + 0xc),(char *)(puVar2 + local_14 * 6 + 1));
+                }
+              }
+            }
         }
       }
     }
@@ -1379,18 +1379,19 @@ void win_2de29(char *param_1)
 undefined4 mono_prompt(char *param_1,undefined4 param_2,undefined4 param_3,int param_4)
 
 {
+  WinWINDOW *local_2c;
   size_t sVar2;
   int iVar3;
   uint extraout_var;
+
   signed char local_4c [32];
-  WinWINDOW *local_2c;
   undefined4 local_28;
   int local_24;
   int local_20;
   size_t local_1c;
   FIELD *local_18;
   undefined4 local_14;
-  
+
   if (g_WinSCREEN_20fc58 == (WinSCREEN *)0x0) {
     local_28 = 0;
   }
@@ -1405,7 +1406,9 @@ undefined4 mono_prompt(char *param_1,undefined4 param_2,undefined4 param_3,int p
         sVar2 = local_1c;
         do {
           local_1c = sVar2;
-          if (param_1[local_1c] == ' ') break;
+          if (param_1[local_1c] == ' ') {
+            break;
+          }
           sVar2 = local_1c - 1;
         } while (-1 < (int)(local_1c - 1));
         memcpy(local_4c,param_1,local_1c);
@@ -1485,10 +1488,10 @@ void win_2e292(WinWINDOW *self,int param_2)
 FIELD * win_label_too_large(undefined4 param_1,undefined4 param_2,undefined4 param_3,char *param_4)
 
 {
-  uint local_20;
   int local_1c;
+  uint local_20;
   FIELD *local_18;
-  
+
   local_18 = (FIELD *)(_ncalloc(0x54,"FIELD","..\\lib\\win.cpp",0x7c5));
   if (local_18 == (FIELD *)0x0) {
     local_18 = (FIELD *)0x0;
@@ -1550,17 +1553,17 @@ void win_2e583(WinWINDOW *self,int *param_2,int param_3)
 {
   int iVar1;
   int iVar2;
-  int iVar4;
-  int iVar5;
   size_t local_14;
-  
+
   memset(&g_mono_line_buf_a,0,0x4f);
   if ((param_3 != 0) && (*(int *)&self->field_0x3b >> 0x18 != 1)) {
     win_2fa69(self);
   }
   if ((*param_2 - self->field7_0x1c < self->field2_0x8) && (param_2[1] - self->field8_0x20 < self->field3_0xc)) {
+    int iVar4;
+
     iVar4 = (self->field0_0x0 + *param_2) - self->field7_0x1c;
-    iVar5 = (self->field1_0x4 + param_2[1]) - self->field8_0x20;
+    int iVar5 = (self->field1_0x4 + param_2[1]) - self->field8_0x20;
     if (self->field1_0x4 <= iVar5) {
       iVar1 = iVar4 + param_2[0xc];
       if (self->field0_0x0 + self->field2_0x8 < iVar4 + param_2[0xc]) {
@@ -1609,16 +1612,16 @@ void win_2e583(WinWINDOW *self,int *param_2,int param_3)
 void win_2e7cf(WinWINDOW *self,int param_2)
 
 {
-  int *piVar1;
-  int iVar2;
   int iVar3;
+  int *piVar1;
   size_t sVar4;
   int iVar5;
   int iVar6;
+  int iVar2;
   undefined4 uVar7;
   Menu *local_2c;
   size_t local_14;
-  
+
   memset(&g_mono_line_buf_b,0,0x4f);
   if ((param_2 != 0) && (*(int *)&self->field_0x3b >> 0x18 != 1)) {
     win_2fa69(self);
@@ -1634,7 +1637,9 @@ void win_2e7cf(WinWINDOW *self,int param_2)
         if (self->field0_0x0 + self->field2_0x8 < iVar5 + piVar1[0xc]) {
           strcpy(&g_mono_line_buf_b,(char *)(piVar1 + 5));
           iVar3 = (self->field0_0x0 + self->field2_0x8) - iVar5;
-          if (iVar3 < 1) goto win_loop_e82e;
+          if (iVar3 < 1) {
+            goto win_loop_e82e;
+          }
           (&g_mono_line_buf_b)[iVar3] = 0;
         }
         else {
@@ -1658,7 +1663,9 @@ void win_2e7cf(WinWINDOW *self,int param_2)
         if (self->field0_0x0 + self->field2_0x8 < (int)(iVar2 + local_14)) {
           strcpy(&g_mono_line_buf_b,(char *)piVar1[3]);
           local_14 = (self->field0_0x0 + self->field2_0x8) - iVar2;
-          if ((int)local_14 < 1) goto win_loop_e82e;
+          if ((int)local_14 < 1) {
+            goto win_loop_e82e;
+          }
           (&g_mono_line_buf_b)[local_14] = 0;
         }
         else {
@@ -1677,7 +1684,8 @@ void win_2e7cf(WinWINDOW *self,int param_2)
           }
         }
       }
-win_loop_e82e: ;
+    win_loop_e82e:
+      ;
     }
   }
   return;
@@ -1730,14 +1738,14 @@ void win_2eb41(WinWINDOW *self,int param_2)
   int local_1c;
   undefined1 *local_18;
   undefined1 *local_14;
-  
+
   if ((param_2 != 0) && (*(int *)&self->field_0x3b >> 0x18 != 1)) {
     win_2fa69(self);
   }
   win_2d289(self,&local_30);
   for (local_1c = 1; local_1c < local_24; local_1c++) {
     for (local_20 = 1; local_20 < local_28; local_20++) {
-      local_18 = (undefined1 *) (local_2c * 0xa0 + local_30 * 2 + 0xb0000 + local_20 * 2 + local_1c * 0xa0);
+      local_18 = (undefined1 * )(local_2c * 0xa0 + (local_30 * 2 + 0xb0000) + local_20 * 2 + local_1c * 0xa0);
       local_14 = (undefined1 *) (g_mono_stdio_buf + self->field7_0x1c * 2 + self->field8_0x20 * 0xa0 + local_20 * 2 + local_1c * 0xa0);
       if (((int)local_18 < 0xb0000) || (0xb0fa0 < (int)local_18)) {
         mono_print("Illegal memory write averted.\n");
@@ -1789,19 +1797,20 @@ void win_2ec96(int param_1)
 int * win_2ecbb(WinWINDOW *self)
 
 {
-  int *local_2c;
   int local_38;
   Menu *local_30;
-  int local_14;
   int local_28;
+  int local_14;
   int local_24;
   int local_20;
   int local_1c;
   int local_18;
+
   int local_40 [2];
-  
   local_30 = self->field42_0x54;
-  while( true ) {
+  while ( true ) {
+    int * local_2c;
+
     if (local_30 == (Menu *)0x0) {
       return (int *)0x0;
     }
@@ -1822,8 +1831,10 @@ int * win_2ecbb(WinWINDOW *self)
     local_18 = (int)((*(int *)(PTR_DAT_0010336c + 0xc) + (*(int *)(PTR_DAT_0010336c + 0xc) >> 0x1f) * -8) - (uint)((*(int *)(PTR_DAT_0010336c + 0xc) >> 0x1f) << 2 < 0)) >> 3;
     local_14 = (int)((int)(*(undefined4 *)(PTR_DAT_0010336c + 0x10)) / 0x13);
     win_2d289(self,local_40);
-    if (local_40[0] + local_38 == local_18) break;
-    if (((local_14 == local_20) && (local_24 <= local_18)) && (local_18 <= local_1c)) {
+    if (local_40[0] + local_38 == local_18) {
+      break;
+    }
+    if (((local_14 == local_20) && (local_18 >= local_24)) && (local_18 <= local_1c)) {
       return local_2c;
     }
     local_30 = *(Menu **)((int)&local_30->field5_0x6 + 2);
@@ -1904,18 +1915,17 @@ void win_2efe3(int param_1)
 void win_2f03c(void)
 
 {
-  int iVar1;
   int *local_18;
   int local_14;
-  
+
   local_14 = 1;
-  if ((g_mono_menu_list != 0) && (g_WinSCREEN_20fc58 != 0)) {
+  if ((g_mono_menu_list != 0) && (0 != g_WinSCREEN_20fc58)) {
     g_mono_attr = 0x70;
     for (local_18 = (int *)(g_mono_menu_list); local_18 != (int *)0x0; local_18 = (int *)local_18[2]) {
-      iVar1 = *local_18;
+      int iVar1 = *local_18;
       win_2f4f2(local_14,0,iVar1);
       local_14 = local_14 + *(int *)(iVar1 + 0x14) + 3;
-      if (0x3c < local_14) {
+      if (local_14 >= 61) {
         return;
       }
     }
@@ -2023,11 +2033,11 @@ void win_2f2b8(int param_1,int param_2,int *param_3,int *param_4)
   int local_1c;
   int local_18;
   int local_14;
-  
+
   local_18 = 0;
   local_14 = 1;
   for (local_20 = *(int **)(param_1 + 0x1c); local_20 != (int *)0x0; local_20 = (int *)local_20[2]) {
-    if (*(int *)(*local_20 + 0x14) < local_18) {
+    if (local_18 > *(int * )(*local_20 + 0x14)) {
       local_28 = local_18;
     }
     else {
@@ -2074,7 +2084,7 @@ void win_2f4f2(int param_1,int param_2,char *param_3)
 {
   int local_18;
   char *local_14;
-  
+
   local_18 = 0;
   local_14 = (char *)(param_2 * 0xa0 + 0xb0000 + param_1 * 2);
   while ((*param_3 != '\0' && (local_18 < 0x50))) {
@@ -2086,7 +2096,7 @@ void win_2f4f2(int param_1,int param_2,char *param_3)
       local_14[1] = g_mono_attr;
       local_14 = local_14 + 2;
       local_18++;
-      param_3++;
+      param_3 = param_3 + 1;
     }
   }
   return;
@@ -2098,8 +2108,8 @@ void win_2f570(int param_1,int param_2,undefined4 param_3)
 
 {
   undefined1 *puVar2;
-  
-  puVar2 = (undefined1 *)((param_2 * 0xa0 + param_1 * 2) + 0xb0000);
+
+  puVar2 = (undefined1 * )((param_1 * 2 + param_2 * 0xa0) + 0xb0000);
   if (((int)puVar2 < 0xb0000) || (0xb0fa0 < (int)puVar2)) {
     mono_print("Illegal memory write averted.\n");
   }
@@ -2117,9 +2127,9 @@ void win_2f5cf(int param_1,int param_2,undefined4 param_3,int param_4)
 {
   undefined1 *puVar2;
   int local_14;
-  
+
   for (local_14 = 0; local_14 < param_4; local_14++) {
-    puVar2 = (undefined1 *)((param_2 * 0xa0 + (local_14 + param_1) * 2) + 0xb0000);
+    puVar2 = (undefined1 * )(((local_14 + param_1) * 2 + param_2 * 0xa0) + 0xb0000);
     if (((int)puVar2 < 0xb0000) || (0xb0fa0 < (int)puVar2)) {
       mono_print("Illegal memory write averted.\n");
     }
@@ -2151,7 +2161,7 @@ void win_2f64c(WinWINDOW *self,int param_2)
   int local_1c;
   int local_18;
   int local_14;
-  
+
   local_28 = 0;
   local_24 = 0;
   local_20 = 0;
@@ -2180,7 +2190,7 @@ void win_2f64c(WinWINDOW *self,int param_2)
       if (local_38 < local_28) {
         self->field9_0x24 = 0;
       }
-      else if (local_24 < local_38) {
+      else if (local_38 > local_24) {
         self->field9_0x24 = 100;
       }
       else {
@@ -2212,9 +2222,9 @@ void win_2f64c(WinWINDOW *self,int param_2)
 uint win_2f836(WinWINDOW *self)
 
 {
-  int extraout_EAX_01;
   int extraout_EAX_02;
   int local_38;
+  int extraout_EAX_01;
   int extraout_EAX_00;
   int extraout_EAX;
   int local_3c;
@@ -2228,7 +2238,7 @@ uint win_2f836(WinWINDOW *self)
   int local_1c;
   int local_18;
   float10 fVar3;
-  
+
   local_28 = 0;
   local_24 = 0;
   local_20 = 0;
@@ -2263,7 +2273,7 @@ uint win_2f836(WinWINDOW *self)
     local_34 = 0;
   }
   else {
-    if (self->field3_0xc < local_20) {
+    if (local_20 > self->field3_0xc) {
       local_28 = 2;
       fVar3 = __CHP(g_x87_lost);
       *(int *)(extraout_EAX + 0x20) = (int)ROUND(fVar3);
@@ -2275,7 +2285,7 @@ uint win_2f836(WinWINDOW *self)
       self->field12_0x30 = 0;
       self->field10_0x28 = 0;
     }
-    if (self->field0_0x0 < local_24) {
+    if (local_24 > self->field0_0x0) {
       local_28 = local_28 | 1;
       fVar3 = __CHP(g_x87_lost);
       *(int *)(extraout_EAX_01 + 0x1c) = (int)ROUND(fVar3);
@@ -2340,14 +2350,15 @@ void win_2fa69(WinWINDOW *self)
 void mono_poll_ui(void)
 
 {
-  
   mouse_poll(PTR_DAT_0010336c);
   g_mono_cursor_col = (int)((*(int *)(PTR_DAT_0010336c + 0xc) + (*(int *)(PTR_DAT_0010336c + 0xc) >> 0x1f) * -8) - (uint)((*(int *)(PTR_DAT_0010336c + 0xc) >> 0x1f) << 2 < 0)) >> 3;
   g_mono_cursor_row = (int)ROUND(__CHP(g_x87_lost));
-  DAT_0020fc38 = (int *)((undefined4)((char *)(g_mono_cursor_col * 2 + g_mono_cursor_row * 0xa0 + 0xb0001)));
+  DAT_0020fc38 = (int * )((undefined4)((char * )(g_mono_cursor_row * 0xa0 + g_mono_cursor_col * 2 + 0xb0001)));
   if ((uint)DAT_0020fc38 != (uint)DAT_0020fc3c) {
-    if ((DAT_0020fc3c != (char *)0x0) && ((*DAT_0020fc3c == 'y' || (*DAT_0020fc3c == 'x')))) {
-      *DAT_0020fc3c = g_mono_saved_attr_b;
+    if (DAT_0020fc3c != (char * )0x0) {
+      if ((*DAT_0020fc3c == 'y' || (*DAT_0020fc3c == 'x'))) {
+        *DAT_0020fc3c = g_mono_saved_attr_b;
+      }
     }
     g_mono_saved_attr_b = *DAT_0020fc38;
     if ((*DAT_0020fc38 == 'x') || (*DAT_0020fc38 == 'p')) {
@@ -2359,17 +2370,15 @@ void mono_poll_ui(void)
     g_mono_cell_attr = *DAT_0020fc38;
     DAT_0020fc3c = (char *)(DAT_0020fc38);
   }
-  else {
-    if (*DAT_0020fc3c != g_mono_cell_attr) {
-      g_mono_saved_attr_b = *DAT_0020fc3c;
-      if (g_mono_cell_attr == 'x') {
-        *DAT_0020fc3c = 'y';
-      }
-      else {
-        *DAT_0020fc3c = 'x';
-      }
-      g_mono_cell_attr = *DAT_0020fc3c;
+  else if (g_mono_cell_attr != *DAT_0020fc3c) {
+    g_mono_saved_attr_b = *DAT_0020fc3c;
+    if (g_mono_cell_attr == 'x') {
+      *DAT_0020fc3c = 'y';
     }
+    else {
+      *DAT_0020fc3c = 'x';
+    }
+    g_mono_cell_attr = *DAT_0020fc3c;
   }
   return;
 }
@@ -2388,7 +2397,7 @@ bool win_2fd5e(void)
   int local_1c;
   WinWINDOW *local_18;
   int *local_14;
-  
+
   do {
     mono_poll_ui();
     if (!!(PTR_DAT_0010336c[1])) {
@@ -2417,10 +2426,12 @@ bool win_2fd5e(void)
       }
     }
     local_24 = key_read();
-    if ((local_24 != 0) && ((local_24 == 0xd || (local_24 == 0x1b)))) {
-      return local_24 == 0xd;
+    if (local_24 != 0) {
+      if ((local_24 == 0xd || (local_24 == 0x1b))) {
+        return local_24 == 0xd;
+      }
     }
-  } while( true );
+  } while ( true );
 }
 #undef PTR_DAT_0010336c
 
@@ -2430,6 +2441,7 @@ bool mono_text_entry(int param_1,int param_2,char *param_3,char *param_4,int par
 {
   uint uVar1;
   bool bVar2;
+
   signed char acStack_8d [81];
   size_t local_3c;
   int local_38;
@@ -2439,10 +2451,10 @@ bool mono_text_entry(int param_1,int param_2,char *param_3,char *param_4,int par
   uint local_28;
   undefined4 local_24;
   char *local_20;
-  WinWINDOW *local_1c;
   int *local_18;
+  WinWINDOW *local_1c;
   undefined4 *local_14;
-  
+
   local_3c = 0;
   local_24 = 0;
   local_38 = 0;
@@ -2473,8 +2485,8 @@ bool mono_text_entry(int param_1,int param_2,char *param_3,char *param_4,int par
     local_30 = uVar1;
     if (uVar1 != 0) {
       if (((int)uVar1 < 0x20) || (0x7e < (int)uVar1)) {
-        local_30 = 0;
         local_2c = uVar1;
+        local_30 = 0;
       }
       if ((local_2c == 0xd) || (local_2c == 0x1b)) {
         local_28 = (uint)(local_2c == 0xd);
@@ -2587,7 +2599,7 @@ void dbgmenu_file_save_to_file(void)
   int *local_1c;
   int local_18;
   undefined4 local_14;
-  
+
   local_14 = mono_prompt("File name to save to","SAVE0001.TXT","SAVE0001.TXT",0xc);
   if ((signed char)local_14 != '\0') {
     for (local_1c = *(int **)g_WinSCREEN_20fc58; local_1c != (int *)0x0;
@@ -2613,7 +2625,7 @@ void dbgmenu_file_save_to_file(void)
         else if (*(int *)(local_18 + 0x3b) >> 0x18 == 2) {
           for (local_20 = 0; local_20 < 0x19; local_20++) {
             for (local_24 = 0; local_24 < 0x50; local_24++) {
-              runtime_b1af5(local_30,"%c", (int)*(signed char *)(g_mono_stdio_buf + local_20 * 0xa0 + local_24 * 2));
+              runtime_b1af5(local_30,"%c",(int) * (signed char * )(local_24 * 2 + (g_mono_stdio_buf + local_20 * 0xa0)));
             }
             runtime_b1af5(local_30,&g_save_fmt_4);
           }
@@ -2650,14 +2662,16 @@ void dbgmenu_windows_refresh_data(void)
 {
   undefined4 *local_18;
   WinWINDOW *local_14;
-  
+
   for (local_18 = *(undefined4 **)g_WinSCREEN_20fc58; local_18 != (undefined4 *)0x0;
       local_18 = (undefined4 *)local_18[2]) {
     local_14 = (WinWINDOW *)*local_18;
   }
-  if ((local_14 != (WinWINDOW *)0x0) && (local_14->field13_0x34 != 0)) {
-    win_2d752(local_14);
-    win_2cd5d(local_14,1);
+  if (local_14 != (WinWINDOW * )0x0) {
+    if (local_14->field13_0x34 != 0) {
+      win_2d752(local_14);
+      win_2cd5d(local_14,1);
+    }
   }
   return;
 }
@@ -2804,15 +2818,17 @@ void dbgmenu_objects_display_object_name(void)
   undefined1 local_58 [64];
   undefined4 local_18;
   int *local_14;
-  
-  if ((g_WinSCREEN_20fc58 != (WinSCREEN *)0x0) && (mono_prompt("Which object ?",0,local_58,0x18) != 0)) {
-    runtime_b5935(local_58,"%x",&local_18);
-    local_14 = object_find(local_18);
-    if (local_14 != (int *)0x0) {
-      mono_print("[OBJECT %lx -- %s ] \n");
-    }
-    else {
-      win_2de29("Couldn\'t find the object");
+
+  if (g_WinSCREEN_20fc58 != (WinSCREEN * )0x0) {
+    if (mono_prompt("Which object ?",0,local_58,0x18) != 0) {
+      runtime_b5935(local_58,"%x",&local_18);
+      local_14 = object_find(local_18);
+      if (local_14 != (int *)0x0) {
+        mono_print("[OBJECT %lx -- %s ] \n");
+      }
+      else {
+        win_2de29("Couldn\'t find the object");
+      }
     }
   }
   return;
@@ -2853,13 +2869,14 @@ void win_30933(char *param_1)
 
 {
   int iStack_14;
-  
+
   iStack_14 = 0;
   if (g_mono_enabled != 0) {
-    for (; (iStack_14 < 0x28 && (*param_1 != '\0')); param_1++) {
+    while ((0x28 > iStack_14 && (*param_1 != '\0'))) {
       _DAT_0020fc50 = (char *)((undefined1 *)(iStack_14 * 2 + 0xb0001));
-      *(signed char *)(iStack_14 * 2 + 0xb0000) = *param_1;
+      *(signed char * )(0xb0000 + iStack_14 * 2) = *param_1;
       *_DAT_0020fc50 = 7;
+      param_1++;
       iStack_14++;
     }
   }

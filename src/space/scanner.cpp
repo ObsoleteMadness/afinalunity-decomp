@@ -154,7 +154,7 @@ void scanner_chodak_warship(int param_1)
       if (((local_34 == 0) || (g_scanner_ship_a == 0)) || (*(int *)(local_34 + 0x564) == 0)) {
         memset(&g_scanner_line_cur,0,0x21);
         memcpy(&g_scanner_line_prev,&g_scanner_line_cur,0x21);
-        cpputils_148f8();
+        cpputils_show_palette();
         return;
       }
       local_3c = *(int *)(*(int *)(local_34 + 0x564) + 0x20);
@@ -168,7 +168,7 @@ void scanner_chodak_warship(int param_1)
       if ((((local_34 == 0) || (g_scanner_ship_b == 0)) || ((*(int *)(local_34 + 0x564) == 0 || ((!!(texture_8ac6f(local_34)) || (*(int *)(local_34 + 0x24) != 0)))))) || (local_c0 = (uint)((*(unsigned *)(*(int *)&g_Combat_211380->field_0xc + 0x2a) & 0x80) != 0), local_c0 != 0)) {
         memset(&g_scanner_line_cur,0,0x21);
         memcpy(&g_scanner_line_prev,&g_scanner_line_cur,0x21);
-        cpputils_148f8();
+        cpputils_show_palette();
         return;
       }
       local_3c = *(int *)(*(int *)(local_34 + 0x564) + 0x20);
@@ -262,7 +262,7 @@ void scanner_chodak_warship(int param_1)
     }
     if (local_28 != 0) {
       memcpy(&g_scanner_line_prev,&g_scanner_line_cur,0x21);
-      cpputils_148f8();
+      cpputils_show_palette();
     }
   }
   return;
@@ -278,7 +278,7 @@ void scanner_dorsal_fore(void)
   undefined4 *local_1c;
   undefined *local_18;
   void *local_14;
-  
+
   local_24 = *(int *)&g_Combat_211380->field_0x4;
   local_20 = *(int *)&g_Combat_211380->field_0xc;
   if ((local_24 == 0) || (local_20 == 0)) {
@@ -327,7 +327,7 @@ void scanner_dorsal_fore(void)
     awayteam_314cc(*(int *)(g_space_env_ptr + 0x94) + 0x1c0);
     awayteam_315c7(*(undefined4 *)(*(int *)(g_space_init_mode * 0x10 + g_space_env_ptr + 0x18) + 0x560));
     awayteam_315c7(*(undefined4 *)(*(int *)(g_space_init_mode * 0x10 + g_space_env_ptr + 0x18) + 0x5b4));
-    awayteam_315c7(*(undefined4 *)(*(int *)(g_space_init_mode * 0x10 + g_space_env_ptr + 0x18) + 0x608));
+    awayteam_315c7(*(undefined4 * )(*(int * )((g_space_env_ptr + 0x18) + g_space_init_mode * 0x10) + 0x608));
   }
   if (local_20 != 0) {
     local_18 = &g_scanner_row_table;
@@ -376,22 +376,22 @@ void scanner_92bc8(int param_1,undefined4 param_2)
 
 {
   int iVar1;
-  
+
   if (g_scanner_msg_queue == 0) {
     scanner_92b4e();
   }
   if ((g_scanner_flags & 1 << ((byte)param_1 & 0x1f)) == 0) {
     iVar1 = g_scanner_msg_queue + param_1 * 0x30c;
     runtime_b2daa(*(int *)(iVar1 + 0x304) * 0x33 + iVar1,param_2,0x32);
-    *(int *)(iVar1 + 0x304) = *(int *)(iVar1 + 0x304) + 1;
-    if (0xe < *(int *)(iVar1 + 0x304)) {
+    *(int * )(0x304 + iVar1) = *(int * )(0x304 + iVar1) + 1;
+    if (*(int * )(iVar1 + 0x304) >= 15) {
       *(int *)(iVar1 + 0x304) = *(int *)(iVar1 + 0x304) + -0xf;
     }
     if ((*(int *)(iVar1 + 0x304) == *(int *)(iVar1 + 0x308))) {
       *(int *)(iVar1 + 0x308) = *(int *)(iVar1 + 0x308) + 1;
       if ((0xe < *(int *)(iVar1 + 0x308))) {
         *(int *)(iVar1 + 0x308) = *(int *)(iVar1 + 0x308) + -0xf;
-          }
+      }
     }
   }
   return;
@@ -416,7 +416,7 @@ void scanner_92cc3(int param_1)
   int local_1c;
   int local_18;
   int local_14;
-  
+
   if (g_scanner_msg_queue != 0) {
     local_1c = g_scanner_msg_queue + param_1 * 0x30c;
     local_18 = *(int *)(local_1c + 0x308) + -1;
@@ -447,13 +447,13 @@ void scanner_92cc3(int param_1)
     if (0x8868 < local_20) {
       *(int *)(local_1c + 0x300) = g_game_clock;
     }
-    if (*(int *)(local_1c + 0x300) < g_game_clock) {
+    if (g_game_clock > *(int * )(local_1c + 0x300)) {
       *(int *)(local_1c + 0x308) = *(int *)(local_1c + 0x308) + 1;
       if ((((*(int *)(local_1c + 0x308) == 0xf) && (*(int *)(local_1c + 0x304) == 0)) || (*(int *)(local_1c + 0x308) == *(int *)(local_1c + 0x304)))) {
         *(int *)(local_1c + 0x308) = *(int *)(local_1c + 0x308) + -1;
         if ((*(int *)(local_1c + 0x308) < 0)) {
           *(int *)(local_1c + 0x308) = *(int *)(local_1c + 0x308) + 0xf;
-              }
+        }
       }
       *(int *)(local_1c + 0x300) = g_game_clock + 0x48;
       if (0xe < *(int *)(local_1c + 0x308)) {
@@ -565,35 +565,36 @@ uint scanner_92fe9(void)
 void scanner_932db(void)
 
 {
-  byte *pbVar1;
   byte local_120 [256];
   int local_20;
   byte *local_1c;
   byte *local_18;
   uint local_14;
-  
+
   for (local_14 = 0; local_14 < *(uint *)g_Combat_211380; local_14++) {
     local_20 = *(int *)(&g_Combat_211380->field_0x10 + local_14 * 4);
     if (*(int *)(local_20 + 0x14) != 0) {
       strcpy((char *)local_120,*(char **)(local_20 + 0x14));
       local_1c = local_120;
-      while( true ) {
+      while ( true ) {
         local_18 = (byte *)(runtime_bfbd0(local_1c,"\\n"));
-        if (local_18 == (byte *)0x0) break;
-        pbVar1 = local_18 + 1;
+        if (local_18 == (byte *)0x0) {
+          break;
+        }
+        byte * pbVar1 = local_18 + 1;
         *local_18 = 0;
         local_18 = local_18 + 2;
         *pbVar1 = 0;
-        if (*local_1c != 0) {
+        if (*local_1c) {
           scanner_92bc8(*(undefined4 *)(local_20 + 0x1c),local_1c);
         }
         while (*local_18 == 0x20) {
           *local_18 = 0;
-          local_18++;
+          local_18 = local_18 + 1;
         }
         local_1c = local_18;
       }
-      if (*local_1c != 0) {
+      if (*local_1c) {
         scanner_92bc8(*(undefined4 *)(local_20 + 0x1c),local_1c);
       }
     }

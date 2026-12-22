@@ -69,9 +69,9 @@ void cpputils_142e8(char *text_res, char *audio_res)
   sounds_load_ambient_track((char *)&g_ambient_track_name, 0, 0, 0);
   sounds_237a0(0x7fff);
   mouse_hide();
-  cpputils_14964(0x80);
+  cpputils_clear_screen(0x80);
   memcpy(&g_audio_settings, &g_audio_settings_default, 0x18);
-  cpputils_148f8();
+  cpputils_show_palette();
   sounds_set_channel_mode(2, 2);
   awayteam_save_draw_state();
   awayteam_select_font(8);
@@ -119,7 +119,7 @@ void cpputils_142e8(char *text_res, char *audio_res)
           break;
         }
         sounds_set_channel_mode(2, 2);
-        cpputils_14964(0x80);
+        cpputils_clear_screen(0x80);
         page_deadline = g_game_clock + 0x451;
         draw_y = 0x19;
       }
@@ -172,7 +172,7 @@ uint cpputils_14620(undefined4 speech_tag)
   talk_string(0x5f, (Object *)0, 0, speech_tag, 0xffffffff, 0xffffffff, 0xffffffff);
   g_bubble_bounds = saved_bounds;
   do {
-    menu_result = adminmnu_title(0);
+    menu_result = adminmnu_run(0);
   } while (menu_result != 0xff && (menu_result & 0xff00) == 0);
   return menu_result;
 }
@@ -197,7 +197,7 @@ uint cpputils_146b8(uint ending_code)
   case 4:
     ending_code = 1;
   default:
-    cpputils_1499c("endgame.rm", 0x23);
+    cpputils_show_picture("endgame.rm", 0x23);
     awayteam_update_span_bounds(0, 0, g_screen_w_int - 1, g_screen_h_int - 1);
     {
       int i;

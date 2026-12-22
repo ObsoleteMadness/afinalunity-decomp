@@ -377,7 +377,7 @@ void universe_subspace_distortion_danger(int param_1,undefined4 param_2,undefine
 
 {
   int local_14;
-  
+
   if (*(int *)(param_1 + 0x18) == 0) {
     local_14 = *(signed char *)(param_1 + 6);
     (*(undefined2 *)((char *)&g_universe_text_arg + 0)) = (undefined2)param_4;
@@ -386,11 +386,11 @@ void universe_subspace_distortion_danger(int param_1,undefined4 param_2,undefine
     strcpy(g_universe_text_buf,*(char **)(param_1 + 0x1c));
     if (local_14 == 'C') {
       strcat(g_universe_text_buf,PTR_DAT_00103168);
-      if ((diff_random(99) & 0xffff) < 0xf) {
-        strcat(g_universe_text_buf,"I ");
+      if ((diff_random(99) & 0xffff) >= 0xf) {
+        strcat(g_universe_text_buf,"L ");
       }
       else {
-        strcat(g_universe_text_buf,"L ");
+        strcat(g_universe_text_buf,"I ");
       }
       strcat(g_universe_text_buf,PTR_DAT_0010316c);
       strcat(g_universe_text_buf,PTR_DAT_00103170);
@@ -411,7 +411,7 @@ void universe_subspace_distortion_danger(int param_1,undefined4 param_2,undefine
     }
     else if (local_14 == 'B') {
       strcat(g_universe_text_buf,PTR_s___Extreme_Radiation___Subspace_001031a8);
-      strcat(g_universe_text_buf,PTR_s_Distortion_danger____avoid___001031ac);
+      strcat(g_universe_text_buf,PTR_s_Distortion_danger____avoid___001031ac) != 0;
     }
     strcat(g_universe_text_buf,PTR_s_Known_zone_of_influence__001031b4);
     univrtns_append_number(*(int *)(param_1 + 0x1e) >> 0x10,g_universe_text_buf);
@@ -453,13 +453,13 @@ void universe_system_text (int param_1,undefined4 param_2,undefined4 param_3,und
 
 {
   int local_2c;
+  int local_1c;
   int local_28;
   int local_24;
   int local_20;
-  int local_1c;
+
   short local_18 [2];
   short local_14 [2];
-  
   if (*(int *)(param_1 + 0x18) == 0) {
     (*(undefined2 *)((char *)&g_universe_text_arg + 0)) = (undefined2)param_5;
     memset(g_universe_text_buf,0,3000);
@@ -560,28 +560,30 @@ void universe_gas_supergiant_planet(undefined4 param_1,int param_2,int *param_3,
                  undefined4 param_6,undefined4 param_7)
 
 {
+  int local_14;
   int local_1c;
   int local_18;
-  int local_14;
-  
-  if ((param_3[6] == 0) && ((*(unsigned *)(g_body_visited_flags + (*(int *)(param_2 + 2) >> 0x10) * 2) & 8) != 0)) {
-    if ((*(int *)(param_2 + 0x38) != 0) && ((**(char **)(param_2 + 0x38) != 'm' && ((*(unsigned *)(g_body_visited_flags + (*(int *)(param_2 + 2) >> 0x10) * 2) & 0x10) != 0)))) {
-      local_14 = **(char **)(param_2 + 0x38) + -0x30;
-      if ((local_14 < 0) || (*(int *)(param_2 + 0x2c) <= local_14)) {
-        sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+
+  if (param_3[6] == 0) {
+    if ((*(unsigned * )(g_body_visited_flags + (*(int * )(param_2 + 2) >> 0x10) * 2) & 8) != 0) {
+      if ((*(int *)(param_2 + 0x38) != 0) && ((**(char **)(param_2 + 0x38) != 'm' && ((*(unsigned *)(g_body_visited_flags + (*(int *)(param_2 + 2) >> 0x10) * 2) & 0x10) != 0)))) {
+        local_14 = **(char **)(param_2 + 0x38) + -0x30;
+        if ((local_14 < 0) || (local_14 >= *(int * )(param_2 + 0x2c))) {
+          sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+        }
+        if (local_14 == *param_3) {
+          memset(g_universe_text_buf,0,3000);
+          strcpy(g_universe_text_buf,(char *)(*(int *)(param_2 + 0x38) + 2));
+          param_3[6] = univrtns_cvt_string((char *)(g_universe_text_buf),(int)(short)param_5,(short)param_6);
+          return;
+        }
       }
-      if (local_14 == *param_3) {
-        memset(g_universe_text_buf,0,3000);
-        strcpy(g_universe_text_buf,(char *)(*(int *)(param_2 + 0x38) + 2));
-        param_3[6] = univrtns_cvt_string((char *)(g_universe_text_buf),(int)(short)param_5,(short)param_6);
-        return;
-      }
+      (*(undefined2 *)((char *)&g_universe_text_arg + 0)) = (undefined2)param_7;
+      runtime_b1b79(param_3[2]);
+      memset(g_universe_text_buf,0,3000);
+      strcpy(g_universe_text_buf, (&PTR_s_Gas_supergiant_planet_within_its_00159e68)[*(int *)((char *)param_3 + 0x21) >> 0x18] );
+      param_3[6] = univrtns_cvt_string((char *)(g_universe_text_buf),(int)(short)param_5,(short)param_6);
     }
-    (*(undefined2 *)((char *)&g_universe_text_arg + 0)) = (undefined2)param_7;
-    runtime_b1b79(param_3[2]);
-    memset(g_universe_text_buf,0,3000);
-    strcpy(g_universe_text_buf, (&PTR_s_Gas_supergiant_planet_within_its_00159e68)[*(int *)((char *)param_3 + 0x21) >> 0x18] );
-    param_3[6] = univrtns_cvt_string((char *)(g_universe_text_buf),(int)(short)param_5,(short)param_6);
   }
   return;
 }
@@ -682,29 +684,22 @@ extern undefined1 tbl_binary_star_mag;
 void universe_binary_star(int param_1,short *param_2,undefined2 *param_3)
 
 {
-  
   if ((*(unsigned *)(param_1 + 0x20) & 2) != 0) {
     runtime_b1b79(*(undefined4 *)(param_1 + 8));
     if ((diff_random(99) & 0xffff) >= 0x23) {
       *param_2 = (short)diff_random(9) + 0x3c;
     }
+    else if ((diff_random(99) & 0xffff) >= 0x55) {
+      *param_2 = (short)diff_random(9) + 0x32;
+    }
+    else if ((diff_random(99) & 0xffff) >= 0x5c) {
+      *param_2 = (short)diff_random(9) + 0x28;
+    }
+    else if ((diff_random(99) & 0xffff) >= 0x62) {
+      *param_2 = (short)diff_random(9) + 0x1e;
+    }
     else {
-      if ((diff_random(99) & 0xffff) >= 0x55) {
-        *param_2 = (short)diff_random(9) + 0x32;
-      }
-      else {
-        if ((diff_random(99) & 0xffff) < 0x5c) {
-          if ((diff_random(99) & 0xffff) < 0x62) {
-            *param_2 = (short)diff_random(0x1d);
-          }
-          else {
-            *param_2 = (short)diff_random(9) + 0x1e;
-          }
-        }
-        else {
-          *param_2 = (short)diff_random(9) + 0x28;
-        }
-      }
+      *param_2 = (short)diff_random(0x1d);
     }
     *param_3 = *(undefined2 *)(&tbl_binary_star_mag + *param_2 * 2);
   }
@@ -1523,7 +1518,7 @@ undefined * universe_star_class_str(undefined4 param_1)
 {
   short local_18;
   short local_14;
-  
+
   local_18 = (short)param_1 / 10;
   if (local_18 == 0) {
     strcpy(&g_class_str_buf,&g_star_class_o);
@@ -1548,6 +1543,6 @@ undefined * universe_star_class_str(undefined4 param_1)
   }
   local_14 = (short)param_1 % 10;
   univrtns_append_number((int)local_14,&g_class_str_buf);
-  strcat(&g_class_str_buf,&g_star_class_suffix);
+  strcat(&g_class_str_buf,&g_star_class_suffix) != 0;
   return &g_class_str_buf;
 }

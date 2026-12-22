@@ -341,7 +341,7 @@ void computer_play_greeting(Computer *self)
     if (self->damage_percent != 0) {
       voice_play(PTR_s_fe090081_vac_0015a42c,1);
     }
-    cpputils_14a78(0x3c);
+    cpputils_wait_ticks(0x3c);
     if (self->damage_percent == 100) {
       voice_play(PTR_s_fe090082_vac_0015a430,1);
     }
@@ -585,7 +585,7 @@ short computer_run(Computer *self,undefined4 param_2,undefined4 param_3)
   event.handler = (void *)computer_paint;
   newwins_add_item(g_computer_hilite_entry,&event);
   computer_load_bitmaps(self);
-  cpputils_1499c("compupnl.ast",3);
+  cpputils_show_picture("compupnl.ast",3);
   awayteam_update_span_bounds(0,0,g_screen_width - 1,g_screen_height - 1);
   self->damage_percent = damage_6f508(0);
   computer_load_sounds(self);

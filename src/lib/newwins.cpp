@@ -192,6 +192,7 @@ void newwins_icon_map(void)
 {
   char *pcVar1;
   signed char cVar2;
+
   signed char local_13c [256];
   void *local_3c;
   void *local_38;
@@ -199,12 +200,13 @@ void newwins_icon_map(void)
   Menu *local_30;
   Menu *local_2c;
   char *local_28;
+  int local_14;
   int local_24;
+
   undefined1 local_20 [4];
   int local_1c;
   char *local_18;
-  int local_14;
-  
+
   local_3c = util_alloc_zeroed(0x10,"..\\lib\\newwins.cpp",0x8f);
   local_38 = local_3c;
   if (local_3c != (void *)0x0) {
@@ -243,7 +245,7 @@ void newwins_icon_map(void)
         cVar2 = *local_18;
         local_18 = pcVar1;
       } while (!!(cVar2));
-      local_1c = local_1c + 1;
+      local_1c++;
     }
     local_2c = (Menu *)(runtime_b290c(local_2c,10) + 1);
   }
@@ -255,10 +257,8 @@ void newwins_icon_map(void)
  *  @note [asm] DOS VA 0x1aa2e, 130 bytes. */
 void newwins_1aa2e(void)
 {
-  int tmp;
-
   if (g_window_count != 0) {
-    tmp = g_window_count;
+    int tmp = g_window_count;
     (tmp != 0) ? util_free((Menu *)resmgr_free_entry_data(tmp, 0)) : 0;
     g_window_count = 0;
   }
@@ -286,7 +286,7 @@ int newwins_1aab0(int *param_1,undefined4 param_2,int param_3,uint param_4)
   int local_1c;
   uint local_18;
   int local_14;
-  
+
   local_14 = -1;
   local_18 = false;
   local_1c = param_3;
@@ -311,39 +311,39 @@ int newwins_1aab0(int *param_1,undefined4 param_2,int param_3,uint param_4)
         for (local_28 = 0; local_28 < param_1[10]; local_28 = local_28 + 1) {
           local_2c = (byte *)(param_1[0xc] + local_28 * 0x14);
           if (*local_2c == (byte)param_2) {
-            switch(*local_2c) {
-            case 5:
-            case 8:
-            case 9:
-            case 10:
-              if (*(int *)(local_2c + 0x10) != 0) {
-                local_14 = (**(code **)(local_2c + 0x10))(param_1,local_2c,param_3);
-                local_18 = true;
-              }
-              break;
-            case 6:
-              if (((local_24 == 0) && ((*(unsigned *)(param_1 + 5) & 1) == 0))) {
-                *(byte *)(param_1 + 5) = *(byte *)(param_1 + 5) | 1;
-                if ((*(int *)(local_2c + 0x10) != 0)) {
+            switch (*local_2c) {
+              case 5:
+              case 8:
+              case 9:
+              case 10:
+                if (*(int *)(local_2c + 0x10) != 0) {
                   local_14 = (**(code **)(local_2c + 0x10))(param_1,local_2c,param_3);
                   local_18 = true;
-                              }
-              }
-              break;
-            case 7:
-              if (((local_24 != 0) && ((*(unsigned *)(param_1 + 5) & 1) != 0))) {
-                *(byte *)(param_1 + 5) = *(byte *)(param_1 + 5) & 0xfe;
-                if ((*(int *)(local_2c + 0x10) != 0)) {
+                }
+                break;
+              case 6:
+                if (((local_24 == 0) && ((*(unsigned *)(param_1 + 5) & 1) == 0))) {
+                  *(byte *)(param_1 + 5) = *(byte *)(param_1 + 5) | 1;
+                  if ((*(int *)(local_2c + 0x10) != 0)) {
+                    local_14 = (**(code **)(local_2c + 0x10))(param_1,local_2c,param_3);
+                    local_18 = true;
+                  }
+                }
+                break;
+              case 7:
+                if (((local_24 != 0) && ((*(unsigned *)(param_1 + 5) & 1) != 0))) {
+                  *(byte *)(param_1 + 5) = *(byte *)(param_1 + 5) & 0xfe;
+                  if ((*(int *)(local_2c + 0x10) != 0)) {
+                    local_14 = (**(code **)(local_2c + 0x10))(param_1,local_2c,param_3);
+                    local_18 = true;
+                  }
+                }
+                break;
+              default:
+                if ((local_24 == 0) && (*(int *)(local_2c + 0x10) != 0)) {
                   local_14 = (**(code **)(local_2c + 0x10))(param_1,local_2c,param_3);
                   local_18 = true;
-                              }
-              }
-              break;
-            default:
-              if ((local_24 == 0) && (*(int *)(local_2c + 0x10) != 0)) {
-                local_14 = (**(code **)(local_2c + 0x10))(param_1,local_2c,param_3);
-                local_18 = true;
-              }
+                }
             }
             if (local_14 != -1) {
               return local_14;
@@ -360,17 +360,21 @@ int newwins_1aab0(int *param_1,undefined4 param_2,int param_3,uint param_4)
         local_14 = newwins_1aab0((int *)param_1[3],(int)(signed char)(byte)param_2,param_3,3);
         if ((-1 < local_14)) {
           return local_14;
-              }
+        }
       }
     }
   }
   if (((local_14 == -1) && ((param_4 & 1) != 0)) && (param_1[2] != 0)) {
     local_38 = newwins_1aab0((int *)param_1[2],(int)(signed char)(byte)param_2,param_3,3);
     local_14 = local_38;
-    if (-1 < local_38) goto newwins_loop_ae3b;
+    if (-1 < local_38) {
+      goto newwins_loop_ae3b;
+    }
   }
-  if ((param_4 == 0) && (!local_18)) {
-    local_14 = -2;
+  if (param_4 == 0) {
+    if (!local_18) {
+      local_14 = -2;
+    }
   }
   local_38 = local_14;
 newwins_loop_ae3b:
@@ -383,7 +387,7 @@ int * newwins_1ae45(int *param_1,int param_2,undefined4 param_3,undefined4 param
                   ,undefined4 param_6,int param_7)
 {
   param_1[5] = 4;
-  adminmnu_124b8(param_1, (param_2 != 0) ? (*(int *)(param_2 + 0x10) - 1) : -100);
+  adminmnu_set_layer(param_1, (param_2 != 0) ? (*(int *)(param_2 + 0x10) - 1) : -100);
   *(undefined2 *)(param_1 + 6) = (undefined2)param_3;
   *(undefined2 *)((char *)param_1 + 0x1a) = (undefined2)param_4;
   *(undefined2 *)(param_1 + 7) = (undefined2)param_5;
@@ -421,8 +425,6 @@ int * newwins_1ae45(int *param_1,int param_2,undefined4 param_3,undefined4 param
  *  @note [asm] DOS VA 0x1af91, 405 bytes. */
 int * newwins_1af91(int *param_1,undefined4 param_2)
 {
-  int child;
-  undefined4 uVar1;
   int local_14;
 
   if (param_1 != (int *)&g_main_window) {
@@ -434,8 +436,8 @@ int * newwins_1af91(int *param_1,undefined4 param_2)
       }
     }
     while (param_1[3] != 0) {
-      child = param_1[3];
-      (child != 0) ? util_free((Menu *)newwins_1af91((int *)child, 0)) : 0;
+      int child = param_1[3];
+      (0 != child) ? util_free((Menu * )newwins_1af91((int * )child,0)) : 0;
     }
     if (param_1[1] != 0) {
       *(int *)(param_1[1] + 8) = param_1[2];
@@ -443,12 +445,10 @@ int * newwins_1af91(int *param_1,undefined4 param_2)
         *(int *)(param_1[2] + 4) = param_1[1];
       }
     }
-    else {
-      if ((*param_1 != 0)) {
-        *(int *)(*param_1 + 0xc) = param_1[2];
-        if ((param_1[2] != 0)) {
-          *(undefined4 *)(param_1[2] + 4) = 0;
-              }
+    else if ((*param_1 != 0)) {
+      *(int *)(*param_1 + 0xc) = param_1[2];
+      if ((param_1[2] != 0)) {
+        *(undefined4 *)(param_1[2] + 4) = 0;
       }
     }
     if (param_1[0xc] != 0) {
@@ -457,7 +457,7 @@ int * newwins_1af91(int *param_1,undefined4 param_2)
     g_main_window_flags = g_main_window_flags | 0x40;
     if (((*(unsigned *)((char *)param_1 + 0x15) & 1) != 0) && (param_1[0xd] != 0)) {
       if (*(int *)(param_1[0xd] + 4) >> 0x10 < 0) {
-        uVar1 = config_error_exit_code();
+        undefined4 uVar1 = config_error_exit_code();
         sttng_fatal_error(1,"Internal Error\n",uVar1);
       }
       newwins_1b6a1((int)(param_1),(short *)(param_1[0xd] + 4));
@@ -583,7 +583,7 @@ void newwins_1b2e2(int param_1,uint param_2,int *param_3,int param_4)
   int local_1c;
   undefined *local_18;
   int local_14;
-  
+
   if (((*(unsigned *)(param_1 + 0x2d) & 1) != 0) && ((*(unsigned *)(param_1 + 0x15) & 2) == 0)) {
     for (local_14 = 0; local_14 < DAT_0018a640; local_14 = local_14 + 1) {
       local_18 = *(undefined **)(&DAT_0018a644 + local_14 * 4);
@@ -591,15 +591,28 @@ void newwins_1b2e2(int param_1,uint param_2,int *param_3,int param_4)
         if ((param_4 == 0) && (((*(unsigned *)(param_1 + 0x15) & 0x20) != 0 && ((param_2 & 8) == 0)))) {
           iVar1 = newwins_20d78(param_1);
           iVar2 = newwins_20d78(local_18);
-          if (iVar1 < iVar2) goto newwins_loop_b30e;
+          if (iVar1 < iVar2) {
+            goto newwins_loop_b30e;
+          }
         }
-        if ((*(unsigned *)(param_1 + 0x15) & 4) == 0) {
+        if ((*(unsigned * )(param_1 + 0x15) & 4) != 0) {
+          if ((local_18[0x15] & 4) == 0) {
+            iVar1 = newwins_20d78(param_1);
+            iVar2 = newwins_20d78(local_18);
+            if (iVar2 <= iVar1) {
+              goto newwins_loop_b3f3;
+            }
+          }
+        }
+        else {
           if ((local_18[0x15] & 4) != 0) {
             iVar1 = newwins_20d78(param_1);
             iVar2 = newwins_20d78(local_18);
-            if (iVar1 < iVar2) goto newwins_loop_b30e;
+            if (iVar1 < iVar2) {
+              goto newwins_loop_b30e;
+            }
           }
-newwins_loop_b3f3:
+        newwins_loop_b3f3:
           if ((((*(short *)(local_18 + 0x20) <= (short)param_3[1]) && ((short)*param_3 <= *(short *)(local_18 + 0x24))) && (*(short *)(local_18 + 0x22) <= *(short *)((char *)param_3 + 6))) && (*(short *)((char *)param_3 + 2) <= *(short *)(local_18 + 0x26))) {
             if ((((param_2 & 8) != 0) && ((local_18[0x15] & 1) != 0)) && (*(int *)(local_18 + 0x34) != 0)) {
               local_38 = *(int *)(*(int *)(local_18 + 0x34) + 2) >> 0x10;
@@ -642,13 +655,9 @@ newwins_loop_b3f3:
             }
           }
         }
-        else if ((local_18[0x15] & 4) == 0) {
-          iVar1 = newwins_20d78(param_1);
-          iVar2 = newwins_20d78(local_18);
-          if (iVar2 <= iVar1) goto newwins_loop_b3f3;
-        }
       }
-newwins_loop_b30e: ;
+    newwins_loop_b30e:
+      ;
     }
   }
   return;
@@ -680,15 +689,17 @@ void newwins_1b5dd(undefined4 *param_1,uint param_2,undefined4 param_3,code *par
   undefined4 *local_1c;
   undefined4 *local_18;
   int local_14;
-  
+
   local_24 = false;
   local_2c = 0;
   local_20 = param_1;
-  while (local_28 = local_2c, local_1c = local_20, local_2c < param_2) {
-    while( true ) {
-      local_1c++;
-      local_28++;
-      if (param_2 <= local_28) break;
+  while (local_28 = local_2c,local_1c = local_20,param_2 > local_2c) {
+    while ( true ) {
+      local_28 = local_28 + 1;
+      local_1c = local_1c + 1;
+      if (local_28 >= param_2) {
+        break;
+      }
       local_14 = (*param_4)(local_20,local_1c);
       if (0 < local_14) {
         uVar1 = *local_20;
@@ -1299,7 +1310,7 @@ int newwins_1c889(int param_1,int param_2,undefined4 param_3)
   self = param_1;
   *(undefined4 *)(self + 0x44) = 1;
   newwins_1c7b5(param_1,param_2,param_1);
-  cpputils_14804(1);
+  cpputils_delay(1);
   cb = *(code **)(param_2 + 0xc);
   iVar1 = (*cb)(param_1,param_2,param_3);
   *(undefined4 *)(self + 0x44) = 0;
@@ -1435,7 +1446,7 @@ int * newwins_1cb84(int *param_1,undefined4 param_2,undefined4 param_3,undefined
   *(short *)(param_1 + 0x1f) = (short)param_3;
   *(short *)((char *)param_1 + 0x7e) = (short)param_4;
   param_1[0x14] = param_5;
-  adminmnu_124b8(param_1,0xfffff830);
+  adminmnu_set_layer(param_1,0xfffff830);
   *(byte *)((char *)param_1 + 0x15) |= 0x28;
   param_1[0x20] = g_game_clock;
   return param_1;
@@ -1846,7 +1857,7 @@ int *newwins_build_popup_menu(PopupMenu *menu, int left, int top, PopupMenuRow *
     frame.backdrop = frame.backdrop_checked;
   }
   menu->backdrop = frame.backdrop;
-  adminmnu_124b8(menu->backdrop, 10);
+  adminmnu_set_layer(menu->backdrop, 10);
   frame.event.kind = 3;
   frame.event.argument = 0;
   frame.event.callback = (code *)newwins_key_is_escape;
@@ -1992,7 +2003,7 @@ void newwins_1e0f6(int param_1)
   int *piVar1;
   int local_18;
   int *local_14;
-  
+
   local_18 = 0;
   local_14 = (int *)0x0;
   if (*(int *)(param_1 + 0x144) != 0) {
@@ -2004,13 +2015,15 @@ void newwins_1e0f6(int param_1)
   }
   else {
     sprite_24492(param_1 + 0x8c,1);
-    if ((*(int *)(param_1 + 0x84) < 0x10) && (g_window_scroll_enabled != 0)) {
-      local_14 = (int *)newwins_20cec(g_window_scroll_enabled);
-      if (((local_14 != (int *)0x0) && (*local_14 == *(int *)(param_1 + 0x84)))) {
-        local_18 = g_window_scroll_enabled;
-      }
-      else {
-        local_14 = (int *)0x0;
+    if (*(int * )(param_1 + 0x84) < 0x10) {
+      if (g_window_scroll_enabled != 0) {
+        local_14 = (int *)newwins_20cec(g_window_scroll_enabled);
+        if (((local_14 != (int *)0x0) && (*local_14 == *(int *)(param_1 + 0x84)))) {
+          local_18 = g_window_scroll_enabled;
+        }
+        else {
+          local_14 = (int *)0x0;
+        }
       }
     }
     if ((((local_14 == (int *)0x0) && (piVar1 = object_find(*(undefined4 *)(param_1 + 0x84)), piVar1 != (int *)0x0)) && (piVar1[0x3a] != 0)) && ((piVar1[0x3b] == 1 && ((newwins_20d10(piVar1[0x3a]) & 1) != 0)))) {
@@ -2100,12 +2113,13 @@ int * newwins_1e3d0(int *param_1,int param_2,int param_3,char *param_4,int param
   uint uVar5;
   int iVar6;
   void *pvVar7;
+  int local_54;
   int local_84;
   int *local_74;
   int *local_5c;
   uint local_58;
-  int local_54;
   undefined *local_50;
+
   WinHandler handler = {0};
   int *local_38;
   undefined4 *local_34;
@@ -2117,7 +2131,7 @@ int * newwins_1e3d0(int *param_1,int param_2,int param_3,char *param_4,int param
   int *local_1c;
   void *local_18;
   void *local_14;
-  
+
   param_1 = newwins_1cb84(param_1,&g_main_window,param_2,param_3,&g_window_theme_default);
   local_34 = (undefined4 *)(&param_1);
   piVar3 = sprite_23ce6(param_1 + 0x23,newwins_1cb23(param_5),0);
@@ -2160,7 +2174,7 @@ int * newwins_1e3d0(int *param_1,int param_2,int param_3,char *param_4,int param
   }
   param_1[0x51] = 0;
   newwins_20d30(param_1 + 0x23);
-  adminmnu_124b8(param_1 + 0x23,newwins_20d78(param_1) + -10);
+  adminmnu_set_layer(param_1 + 0x23,newwins_20d78(param_1) + -10);
   param_1[0x52] = 0;
   local_18 = util_alloc_zeroed(0x38,"..\\lib\\newwins.cpp",0x7d5);
   local_14 = local_18;
@@ -2171,7 +2185,7 @@ int * newwins_1e3d0(int *param_1,int param_2,int param_3,char *param_4,int param
     local_38 = (int *)0x0;
   }
   param_1[0x53] = (int)local_38;
-  adminmnu_124b8(param_1[0x53],newwins_20d78(param_1) + 10);
+  adminmnu_set_layer(param_1[0x53],newwins_20d78(param_1) + 10);
   handler.event = 3;
   handler.arg = (long)param_1;
   handler.callback = (void *)newwins_dialog_event;
@@ -2412,7 +2426,7 @@ undefined4 newwins_1f09b(int param_1,undefined4 param_2,undefined4 *param_3)
 
 {
   byte *pbVar1;
-  Menu *self;
+
   WinHandler handler = {0};
   int *local_60;
   void *local_5c;
@@ -2434,7 +2448,7 @@ undefined4 newwins_1f09b(int param_1,undefined4 param_2,undefined4 *param_3)
   Menu *local_1c;
   int *local_18;
   uint local_14;
-  
+
   local_44 = newwins_20dd8(param_1);
   if (param_3 != (undefined4 *)0x0) {
     *(undefined4 *)(local_44 + 0x94) = *param_3;
@@ -2445,7 +2459,7 @@ undefined4 newwins_1f09b(int param_1,undefined4 param_2,undefined4 *param_3)
   while (newwins_20d98(*(undefined4 *)(local_44 + 0x98)) != 0) {
     local_4c = newwins_20d98(*(undefined4 *)(local_44 + 0x98));
     if (local_4c != 0) {
-      self = (Menu *)newwins_1af91(local_4c,0);
+      Menu * self = (Menu *)newwins_1af91(local_4c,0);
       local_48 = util_free(self);
     }
     else {
@@ -2525,7 +2539,7 @@ undefined4 newwins_1f09b(int param_1,undefined4 param_2,undefined4 *param_3)
     awayteam_select_font(*(undefined4 *)(local_40 + 0x58));
     local_3c = local_3c + *(int *)(local_40 + 0x60) + *(int *)(local_40 + 0x74);
     local_20++;
-  } while( true );
+  } while ( true );
 }
 
 /** @brief Replays the last spoken conversation voices when Backspace (key 8) is pressed.
@@ -2803,13 +2817,13 @@ int * newwins_1ffb2(int *param_1,int param_2,int param_3,char *param_4,int param
                   int param_7)
 
 {
-  void *pvVar6;
   int *piVar3;
   int local_98;
   int local_94;
   int *local_90;
   int local_8c;
   int local_88;
+
   WinHandler handler = {0};
   int *local_70;
   int *local_6c;
@@ -2835,7 +2849,7 @@ int * newwins_1ffb2(int *param_1,int param_2,int param_3,char *param_4,int param
   void *local_1c;
   int local_18;
   int local_14;
-  
+
   param_1 = newwins_1cb84(param_1,&g_main_window,param_2,param_3,&g_window_theme_default);
   local_54 = (undefined4 *)(&param_1);
   piVar3 = sprite_23ce6(param_1 + 0x23,newwins_1cb23(param_6),0);
@@ -2848,7 +2862,7 @@ int * newwins_1ffb2(int *param_1,int param_2,int param_3,char *param_4,int param
   local_5c = param_1;
   sprite_24492(piVar3,0);
   newwins_20d30(param_1 + 0x23);
-  adminmnu_124b8(param_1 + 0x23,newwins_20d78(param_1) + -10);
+  adminmnu_set_layer(param_1 + 0x23,newwins_20d78(param_1) + -10);
   awayteam_save_draw_state();
   awayteam_select_font(param_1[0x16]);
   local_5c[0x1b] = 0x1d;
@@ -2921,6 +2935,8 @@ int * newwins_1ffb2(int *param_1,int param_2,int param_3,char *param_4,int param
   newwins_add_item(local_6c, &handler);
   local_18 = 0;
   for (local_14 = 0; local_14 < local_38; local_14 = local_14 + 1) {
+    void * pvVar6;
+
     pvVar6 = util_alloc_zeroed(0x38,"..\\lib\\newwins.cpp",0xa74);
     if (pvVar6 != (void *)0x0) {
       local_90 = newwins_1ae45(pvVar6,local_24,local_5c[0x1b] + local_18,local_48 + -0x15, local_5c[0x1b] + local_18 + local_30,local_48,0);
@@ -2965,7 +2981,9 @@ int * newwins_1ffb2(int *param_1,int param_2,int param_3,char *param_4,int param
     sounds_play_sample(param_1[0x51],g_sound_volume);
     for (local_94 = 0; local_94 < 100; local_94 = local_94 + 1) {
       sounds_service();
-      if (sound_is_playing(param_1[0x51])) break;
+      if (sound_is_playing(param_1[0x51])) {
+        break;
+      }
     }
   }
   awayteam_restore_draw_state();

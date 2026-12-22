@@ -476,7 +476,7 @@ void geoload_instance_skipped(int param_1)
   uint local_1c;
   uint local_18;
   int local_14;
-  
+
   local_1c = false;
   local_14 = 0;
   if (param_1 != 0) {
@@ -528,10 +528,8 @@ void geoload_instance_skipped(int param_1)
           audio_7515c(0,0x5af,0);
         }
       }
-      else {
-        if ((((*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x548) == param_1) || (*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x548) == 0)) && (*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x24) == 0)) && (*(int *)(param_1 + 0x15) >> 0x18 != 2)) {
-          anim_select_target(*(undefined4 *)&g_Combat_211380->field_0xc);
-        }
+      else if ((((*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x548) == param_1) || (*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x548) == 0)) && (*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x24) == 0)) && (*(int *)(param_1 + 0x15) >> 0x18 != 2)) {
+        anim_select_target(*(undefined4 *)&g_Combat_211380->field_0xc);
       }
       if (*(int *)(param_1 + 0x15) >> 0x18 != 2) {
         gl_70430(*(SHIPUNIT **)(param_1 + 0x564));
@@ -580,7 +578,7 @@ void geoload_instance_skipped(int param_1)
         mono_print("Instance skipped.\n");
       }
       sprite_free(*(undefined4 *)(*(int *)(param_1 + 0xc4) + 0x18),"..\\space\\geoload.cpp",0x34b);
-      if (*(uint *)g_Combat_211380 < 2) {
+      if (*(uint * )g_Combat_211380 <= 1) {
         *(undefined4 *)&g_Combat_211380->field_0x4 = 0;
         g_flight_flag_d = 0;
         anim_7865d();

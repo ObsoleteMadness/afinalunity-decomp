@@ -24,7 +24,7 @@ Later in the pass, also exact: `lists_concat`, `damage_6f99f`, `damage_6f1f1`, `
 (nested `if`s instead of `&&` on the clock/level tests, `step` declared after `gauge`).
 
 Tried two rounds and moved on: `lists_free_node` (307 vs 309, the `do/while` trampoline), `computer_entry_ptr` (53 vs 55),
-`adminmnu_11e46` (437 vs 455, compare tree), `cpputils_14874` (register scheduling).
+`adminmnu_key` (437 vs 455, compare tree), `cpputils_set_palette` (register scheduling).
 
 Near misses left, with the reason (each had two or more rounds):
 - `units_74653`, `units_74703` (now ~99%), `awaycurs_3f511` (678 vs 676 bytes), `ai_77ee9` (351 vs 349):
@@ -33,12 +33,12 @@ Near misses left, with the reason (each had two or more rounds):
   `x * -1` emits `imul`. No source spelling found.
 - `ai_77ee9` also: the original tests `b == 0` then `!texture_8ac6f()` with a `je/jmp` trampoline that
   neither `&&` nor nested ifs reproduced.
-- `adminmnu_11e46` (437 vs 455): the key filter's compare tree (`jb/jbe` pairs on 0x7c..0x7e) is not what a
+- `adminmnu_key` (437 vs 455): the key filter's compare tree (`jb/jbe` pairs on 0x7c..0x7e) is not what a
   `switch` with the nine reject cases gives. Probably an `if` chain on a byte copy; not found.
-- `cpputils_14874`, `cpputils_1499c` (optimised `-oneatx` code): register choice and the order of the two
+- `cpputils_set_palette`, `cpputils_show_picture` (optimised `-oneatx` code): register choice and the order of the two
   `count * 3` products differ; four variants each, no match.
 - Signed vs unsigned (the recurring cause): Watcom `char` is unsigned. A `movsx` load in the original means
-  `signed char` (`screenio_undefined_item_type` flag bytes, `awaycurs_3f511` region flags, the `adminmnu_11e46`
+  `signed char` (`screenio_undefined_item_type` flag bytes, `awaycurs_3f511` region flags, the `adminmnu_key`
   key buffer); a plain `cmp byte ptr [x], k` needs `x == (char)k`; a `jb/jbe` pair means an unsigned
   switch/parameter (`damage_6eca1`, `ai_unknown_room_id`); `jl/jg` after a `movzx`-free load means `int`.
 

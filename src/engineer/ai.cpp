@@ -112,7 +112,7 @@ void ai_entity_pointer_within(int param_1)
   undefined4 uVar2;
   int iVar3;
   bool bVar4;
-  
+
   if (param_1 != 0) {
     bVar4 = param_1 == g_player_ship;
     iVar1 = *(int *)(param_1 + 0x4c);
@@ -127,11 +127,13 @@ void ai_entity_pointer_within(int param_1)
     }
     else {
       iVar3 = ai_enemy_hps(param_1);
-      if (((((*(uint *)(iVar1 + 0x1a8) & 0x7fffffff) == 0) && (iVar3 < 0x14)) && (*(int *)(iVar1 + 0x7a8) == 0)) && (*(int *)(iVar1 + 0x7c4) == 0)) {
-        scanner_92bc8(*(undefined4 *)(iVar1 + 0x1c),"Engaging self-destruct mechanism.");
-        *(int *)(iVar1 + 0x7a8) = g_game_clock + 0x16bc;
-        audio_7515c(0x80,0x246,1);
-        audio_7515c(0x80,0x5af,1);
+      if ((((*(uint * )(iVar1 + 0x1a8) & 0x7fffffff) == 0) && (iVar3 < 0x14)) && (*(int * )(iVar1 + 0x7a8) == 0)) {
+        if (*(int * )(iVar1 + 0x7c4) == 0) {
+          scanner_92bc8(*(undefined4 *)(iVar1 + 0x1c),"Engaging self-destruct mechanism.");
+          *(int *)(iVar1 + 0x7a8) = g_game_clock + 0x16bc;
+          audio_7515c(0x80,0x246,1);
+          audio_7515c(0x80,0x5af,1);
+        }
       }
     }
     *(int *)(iVar1 + 0x44) = iVar3;
@@ -154,7 +156,7 @@ int ai_enemy_hps(int param_1)
   int local_1c;
   int local_18;
   int local_14;
-  
+
   local_1c = *(int *)(param_1 + 0x4c);
   local_30 = damage_6f8d1(param_1);
   local_2c = damage_6f99f(param_1);
@@ -184,7 +186,7 @@ int ai_enemy_hps(int param_1)
   else {
     *(byte *)(local_1c + 0x2a) |= 0x10;
   }
-  local_1c = local_30 * 2 + local_2c * 3 + local_28 + local_24 * 2 >> 3;
+  local_1c = local_30 * 2 + (local_2c * 3 + local_28) + local_24 * 2 >> 3;
   mono_print("enemy hps: %d\n",local_1c);
   return local_1c;
 }
@@ -600,10 +602,10 @@ undefined4 ai_768b7(int param_1)
 {
   int local_24;
   undefined4 local_20;
-  int local_1c;
-  int local_18;
   int local_14;
-  
+  int local_18;
+  int local_1c;
+
   if (*(int *)(param_1 + 0x15) >> 0x18 == 2) {
     local_1c = *(int *)(param_1 + 0x44);
     local_18 = *(int *)(*(int *)(param_1 + 0x548) + 0x44);
@@ -613,28 +615,28 @@ undefined4 ai_768b7(int param_1)
     local_18 = *(int *)(param_1 + 0x44);
   }
   local_1c = local_1c - local_18;
-  if (local_1c <= 0) {
-    local_24 = -local_1c;
+  if (local_1c > 0) {
+    local_24 = local_1c;
   }
   else {
-    local_24 = local_1c;
+    local_24 = -local_1c;
   }
   if (local_24 < 0x1d) {
     local_20 = 5;
   }
-  else if (local_1c <= 0) {
-    if (local_1c < -0x31) {
-      local_20 = 9;
+  else if (local_1c > 0) {
+    if (local_1c > 0x31) {
+      local_20 = 10;
     }
     else {
-      local_20 = 6;
+      local_20 = 7;
     }
   }
-  else if (local_1c <= 0x31) {
-    local_20 = 7;
+  else if (local_1c < -0x31) {
+    local_20 = 9;
   }
   else {
-    local_20 = 10;
+    local_20 = 6;
   }
   return local_20;
 }
@@ -644,8 +646,10 @@ undefined4 ai_768b7(int param_1)
 void ai_7696e(Object *param_1)
 
 {
-  if ((param_1 != (Object *)0x0) && (param_1->useEntries != (void *)0x0)) {
-    object_perform_action(param_1,0,0,0xffffffff,0xffffffff,0xffffffff);
+  if (param_1 != (Object * )0x0) {
+    if (param_1->useEntries != (void * )0x0) {
+      object_perform_action(param_1,0,0,0xffffffff,0xffffffff,0xffffffff);
+    }
   }
   ai_76ca6();
   return;
@@ -658,6 +662,7 @@ undefined4 ai_769ad(int param_1,int param_2)
 {
   int iVar1;
   uint uVar2;
+
   undefined1 local_4c [4];
   undefined4 local_48;
   undefined4 local_44;
@@ -673,7 +678,7 @@ undefined4 ai_769ad(int param_1,int param_2)
   int local_1c;
   undefined1 local_18;
   undefined1 local_14;
-  
+
   local_14 = 0;
   local_20 = 0;
   local_1c = 0;
@@ -681,7 +686,7 @@ undefined4 ai_769ad(int param_1,int param_2)
   iVar1 = *(int *)(param_1 + 0x564);
   local_30 = iVar1 + 0xc0;
   local_28 = 1 << ((byte)param_2 & 0x1f);
-  if ((local_28 & (*(uint *)(iVar1 + 200))) != 0) {
+  if (((*(uint * )(iVar1 + 200)) & local_28) != 0) {
     local_18 = 0;
   }
   else {
@@ -708,7 +713,7 @@ undefined4 ai_769ad(int param_1,int param_2)
             screen_run_entry_results(local_4c,local_34[1]);
           }
           local_14 = ai_76ca6();
-              }
+        }
       }
     }
     uVar2 = 0;
@@ -752,7 +757,7 @@ void ai_76b95(int param_1)
   undefined4 local_1c;
   undefined4 local_18;
   undefined4 local_14;
-  
+
   if ((((param_1 != 0) && (*(int *)(param_1 + 0xcc) != 0)) && (*(int *)(*(int *)(param_1 + 0xcc) + 0x44) != 0)) && (*(int *)(param_1 + 0x564) != 0)) {
     local_28[0] = 6;
     local_24 = *(undefined4 *)(param_1 + 0xcc);
@@ -760,11 +765,15 @@ void ai_76b95(int param_1)
     local_1c = 0;
     local_18 = 0xffffffff;
     local_14 = 0xffffffff;
-    if (((*(int *)(param_1 + 0x24) == 0) && (0 < *(int *)(param_1 + 0x44))) && ((*(int *)(param_1 + 0x44) < *(int *)(param_1 + 0x40) && (*(signed char *)(*(int *)(*(int *)(param_1 + 0xcc) + 0x44) + 10) == (signed char)'\0')))) {
-      ai_7703a(local_28);
+    if (*(int * )(param_1 + 0x24) == 0) {
+      if (0 < *(int * )(param_1 + 0x44)) {
+        if ((*(int * )(param_1 + 0x44) < *(int * )(param_1 + 0x40) && (*(signed char * )(*(int * )(*(int * )(param_1 + 0xcc) + 0x44) + 10) == (signed char)'\0'))) {
+          ai_7703a(local_28);
+        }
+      }
     }
     ai_770b2(param_1,ai_768b7(param_1));
-    ai_76ca6();
+    ai_76ca6() != 0;
   }
   return;
 }
@@ -788,7 +797,7 @@ undefined1 ai_76ca6(void)
 {
   uint local_1c;
   undefined1 local_14;
-  
+
   local_14 = 0;
   if ((g_vmstate->screen == 0xfe) && ((g_vmstate->world == 0 || (g_vmstate->world == 0x5f)))) {
     g_flight_flag_d = 0;
@@ -798,82 +807,84 @@ undefined1 ai_76ca6(void)
     g_reactor_warning_active = 1;
   }
   if (g_hail_state != -1) {
-    switch(g_hail_state) {
-    case '\a':
-      if ((*(unsigned *)(*(int *)&g_Combat_211380->field_0xc + 0x28) & 0x80) != 0) {
-        return 0;
-      }
-      do {
-        bridge_viewscreen_session(1,g_hail_target_id);
-        if ((g_vmstate->screen == 0xfe) && ((g_vmstate->world == 0 || (g_vmstate->world == 0x5f)))) {
-          g_flight_flag_d = 0;
-          anim_7865d();
-          g_space_mode = g_vmstate->f_28 << 8 | 0xfe;
-          g_flight_flag_d = 1;
-          g_reactor_warning_active = 1;
+    switch (g_hail_state) {
+      case '\a':
+        if ((*(unsigned *)(*(int *)&g_Combat_211380->field_0xc + 0x28) & 0x80) != 0) {
+          return 0;
         }
-      } while ((g_hail_state == '\a') && (g_reactor_warning_active == 0));
-      ai_77265();
-      local_14 = 1;
-      if (g_hail_state != '\r') {
-        return 1;
-      }
-    case '\r':
-      g_flight_flag_d = 0;
-      anim_7865d();
-      (*(undefined1 *)((char *)&g_hail_info + 0)) = 0xff;
-      (*(undefined1 *)((char *)&g_hail_info + 1)) = 0xff;
-      g_hail_state = -1;
-      (*(undefined2 *)((char *)&g_hail_info + 2)) = 0xffff;
-      g_hail_target_id = 0xffffffff;
-      g_reactor_warning_active = 1;
-      g_space_mode = 0;
-      sounds_set_channel_mode(2,2);
-      cpputils_14964(0);
-      g_flight_flag_d = 1;
-      break;
-    case '\b':
-      sound_cue_play(0x5a,1);
-      break;
-    default:
-      ai_76c68();
-      break;
-    case '\n':
-      ai_76c68();
-      break;
-    case '\v':
-      g_flight_flag_d = 0;
-      anim_7865d();
-      g_flight_flag_d = 1;
-      g_viewscr_trigger_arg = CONCAT13((*(undefined1 *)((char *)&g_hail_info + 1)), CONCAT12((undefined1)g_hail_info,(short)(g_hail_target_id >> 0x10))) >> 0x10;
-      ai_76c68();
-      break;
-    case '\f':
-      g_flight_flag_d = 0;
-      anim_7865d();
-      g_flight_flag_d = 1;
-      ai_76c68();
-      break;
-    case '\x0e':
-      break;
-    case '\x0f':
-      g_flight_flag_d = 0;
-      anim_785e7();
-      g_flight_flag_d = 1;
-      g_ai_active = 1;
-      ai_76c68();
-      break;
-    case '\x10':
-      g_flight_flag_d = 0;
-      anim_7865d();
-      g_flight_flag_d = 1;
-      ai_76c68();
-      for (local_1c = 0; local_1c < *(uint *)g_Combat_211380; local_1c++) {
-        if (*(int *)(*(int *)(&g_Combat_211380->field_0x10 + local_1c * 4) + 0x7c4) == 0) {
-          *(uint *)(*(int *)(&g_Combat_211380->field_0x10 + local_1c * 4) + 0x7c4) =
+        do {
+          bridge_viewscreen_session(1,g_hail_target_id);
+          if (g_vmstate->screen == 0xfe) {
+            if ((g_vmstate->world == 0 || (g_vmstate->world == 0x5f))) {
+              g_flight_flag_d = 0;
+              anim_7865d();
+              g_space_mode = g_vmstate->f_28 << 8 | 0xfe;
+              g_flight_flag_d = 1;
+              g_reactor_warning_active = 1;
+            }
+          }
+        } while ((g_hail_state == '\a') && (g_reactor_warning_active == 0));
+        ai_77265();
+        local_14 = 1;
+        if (g_hail_state != '\r') {
+          return 1;
+        }
+      case '\r':
+        g_flight_flag_d = 0;
+        anim_7865d();
+        (*(undefined1 *)((char *)&g_hail_info + 0)) = 0xff;
+        (*(undefined1 *)((char *)&g_hail_info + 1)) = 0xff;
+        g_hail_state = -1;
+        (*(undefined2 *)((char *)&g_hail_info + 2)) = 0xffff;
+        g_hail_target_id = 0xffffffff;
+        g_reactor_warning_active = 1;
+        g_space_mode = 0;
+        sounds_set_channel_mode(2,2);
+        cpputils_clear_screen(0);
+        g_flight_flag_d = 1;
+        break;
+      case '\b':
+        sound_cue_play(0x5a,1);
+        break;
+      default:
+        ai_76c68();
+        break;
+      case '\n':
+        ai_76c68();
+        break;
+      case '\v':
+        g_flight_flag_d = 0;
+        anim_7865d();
+        g_flight_flag_d = 1;
+        g_viewscr_trigger_arg = CONCAT13((*(undefined1 *)((char *)&g_hail_info + 1)), CONCAT12((undefined1)g_hail_info,(short)(g_hail_target_id >> 0x10))) >> 0x10;
+        ai_76c68();
+        break;
+      case '\f':
+        g_flight_flag_d = 0;
+        anim_7865d();
+        g_flight_flag_d = 1;
+        ai_76c68();
+        break;
+      case '\x0e':
+        break;
+      case '\x0f':
+        g_flight_flag_d = 0;
+        anim_785e7();
+        g_flight_flag_d = 1;
+        g_ai_active = 1;
+        ai_76c68();
+        break;
+      case '\x10':
+        g_flight_flag_d = 0;
+        anim_7865d();
+        g_flight_flag_d = 1;
+        ai_76c68();
+        for (local_1c = 0; local_1c < *(uint *)g_Combat_211380; local_1c++) {
+          if (*(int *)(*(int *)(&g_Combat_211380->field_0x10 + local_1c * 4) + 0x7c4) == 0) {
+            *(uint *)(*(int *)(&g_Combat_211380->field_0x10 + local_1c * 4) + 0x7c4) =
                g_game_clock + (3 - local_1c) * 0x5af;
+          }
         }
-      }
     }
   }
   return local_14;
@@ -885,14 +896,16 @@ void ai_76fb9(int param_1)
 
 {
   byte *pbVar1;
-  
-  if (((*(int *)(*(int *)(param_1 + 4) + 0x44) != 0) && (*(int *)(*(int *)(*(int *)(param_1 + 4) + 0x44) + 0x18) != 0)) && ((*(unsigned *)(*(int *)(param_1 + 4) + 5) & 0x40) == 0)) {
-    screen_run_entry_list(param_1,*(undefined4 *)(*(int *)(*(int *)(param_1 + 4) + 0x44) + 0x18));
-    pbVar1 = (byte *)(*(int *)(param_1 + 4) + 5);
-    *pbVar1 = *pbVar1 | 0x40;
-    pbVar1 = (byte *)(*(int *)(param_1 + 4) + 4);
-    *pbVar1 = *pbVar1 & 0xdf;
-    ai_76ca6();
+
+  if (0 != *(int * )(*(int * )(param_1 + 4) + 0x44)) {
+    if (*(int * )(*(int * )(*(int * )(param_1 + 4) + 0x44) + 0x18) != 0 && (0x40 & *(unsigned * )(*(int * )(param_1 + 4) + 5)) == 0) {
+      screen_run_entry_list(param_1,*(undefined4 *)(*(int *)(*(int *)(param_1 + 4) + 0x44) + 0x18));
+      pbVar1 = (byte *)(*(int *)(param_1 + 4) + 5);
+      *pbVar1 = *pbVar1 | 0x40;
+      pbVar1 = (byte * )(*(int * )(4 + param_1) + 4);
+      *pbVar1 = 0xdf & *pbVar1;
+      ai_76ca6();
+    }
   }
   return;
 }
@@ -931,12 +944,12 @@ void ai_770b2(int param_1,int param_2)
   int local_1c;
   uint local_18;
   uint local_14;
-  
+
   local_18 = 0;
   if (*(int *)(param_2 * 4 + param_1 + 0xd0) != 0) {
     local_1c = (*(int *)(param_1 + 0x564)) + 0xc0;
     local_14 = 1 << ((byte)param_2 & 0x1f);
-    if ((local_14 & *(uint *)((*(int *)(param_1 + 0x564)) + 200)) == 0) {
+    if ((*(uint * )((*(int * )(param_1 + 0x564)) + 200) & local_14) == 0) {
       *(uint *)((*(int *)(param_1 + 0x564)) + 200) |= local_14;
       local_38[0] = 2;
       local_34 = *(undefined4 *)(param_1 + 0xcc);
@@ -990,12 +1003,12 @@ void ai_77265(void)
 
 {
   sounds_237a0(0x7fff);
-  cpputils_14964(0);
+  cpputils_clear_screen(0);
   if (g_ui_mode == 9) {
-    cpputils_1499c("eng00a.pic",0x21);
+    cpputils_show_picture("eng00a.pic",0x21);
   }
   else if (g_ui_mode == 7) {
-    cpputils_1499c("spc00a.pic",0x21);
+    cpputils_show_picture("spc00a.pic",0x21);
     cpputils_fill_rect(g_menu_rect_x0,g_menu_rect_y0,g_menu_rect_x1 + -1,g_menu_rect_y1 + -1,0);
     awayteam_update_span_bounds(g_menu_rect_x0,g_menu_rect_y0,g_menu_rect_x1 + -1,g_menu_rect_y1 + -1);
   }
@@ -1386,20 +1399,46 @@ void ai_77ee9(int ship, int amount)
   int t;
   int bits;
   int b;
+
   t = *(int *)(ship + 0x548);
   if (t != 0 && *(int *)(t + 0x24) == 0) {
-    if (*(int *)(t + 0x28) & 0x80) b = 1; else b = 0;
-    if (b == 0 && !texture_8ac6f(t)) {
-      bits = anim_78046(*(int *)(t + 0x564));
-      if (bits & 1) v[0] = (float)amount; else { n = -amount; v[0] = (float)n; }
-      if (bits & 2) v[1] = (float)amount; else { n = -amount; v[1] = (float)n; }
-      if (bits & 4) v[2] = (float)amount; else { n = -amount; v[2] = (float)n; }
-      runtime_b82c0(*(int *)(t + 0x150), *(int *)(t + 0x154), *(int *)(t + 0x158), mat);
-      runtime_b84b8(out, v, mat);
-      *(float *)(ship + 0x1b8) = *(float *)(t + 0x12c) + out[0];
-      *(float *)(ship + 0x1bc) = *(float *)(t + 0x130) + out[2];
-      *(float *)(ship + 0x1c0) = *(float *)(t + 0x134) - out[1];
-      *(char *)(ship + 0x1c4) = 1;
+    if (*(int *)(t + 0x28) & 0x80) {
+      b = 1;
+    }
+    else {
+      b = 0;
+    }
+    if (b == 0) {
+      if (!texture_8ac6f(t)) {
+        bits = anim_78046(*(int *)(t + 0x564));
+        if (bits & 1) {
+          v[0] = (float)amount;
+        }
+        else {
+          n = -amount;
+          v[0] = (float)n;
+        }
+        if (bits & 2) {
+          v[1] = (float)amount;
+        }
+        else {
+          n = -amount;
+          v[1] = (float)n;
+        }
+        if (bits & 4) {
+          v[2] = (float)amount;
+        }
+        else {
+          n = -amount;
+          v[2] = (float)n;
+        }
+        runtime_b82c0(*(int *)(t + 0x150), *(int *)(t + 0x154), *(int *)(t + 0x158), mat);
+        runtime_b84b8(out, v, mat);
+        *(float *)(ship + 0x1b8) = *(float *)(t + 0x12c) + out[0];
+        *(float *)(ship + 0x1bc) = *(float *)(t + 0x130) + out[2];
+        *(float *)(ship + 0x1c0) = *(float *)(t + 0x134) - out[1];
+        *(char *)(ship + 0x1c4) = 1;
+      }
     }
   }
 }

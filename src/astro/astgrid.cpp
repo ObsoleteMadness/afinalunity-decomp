@@ -742,7 +742,7 @@ void astgrid_project_rotated_points(int point_count, Menu *rotated_points, Menu 
   scale = focal * g_astgrid_focal_scale;
   for (i = 0; i < point_count; i++) {
     depth = (float)*(int *)&g_astgrid_view_distance * focal + scale + ((AstVec3 *)rotated_points)[i].z;
-    screen_x = (short)(scale * ((AstVec3 *)rotated_points)[i].x / depth) + (short)phasanim_42e30((Menu *)&g_astgrid_screen_center);
+    screen_x = (short)phasanim_42e30((Menu * ) & g_astgrid_screen_center) + (short)(scale * ((AstVec3 * )rotated_points)[i].x / depth);
     screen_y = (short)(scale * ((AstVec3 *)rotated_points)[i].y / depth) + (short)phasanim_42e10((Menu *)&g_astgrid_screen_center);
     phasanim_42df4((char *)screen_points + i * 4, (short)screen_x);
     phasanim_42dd8((char *)screen_points + i * 4, (short)screen_y);
@@ -770,20 +770,27 @@ void astgrid_541c8(int *out_x, int *out_y, int *out_z, short radius, int x1, int
   if (elev != 0 && elev != 0x1000) {
     if (elev < 0x1000) {
       elev = 0x1000 - elev;
-    } else if (elev > 0x1000 && elev < 0x2000) {
+    }
+    else if (elev > 0x1000 && elev < 0x2000) {
       elev = elev - 0x1000;
-    } else if (elev > 0x2000 && elev < 0x3000) {
+    }
+    else if (elev > 0x2000 && elev < 0x3000) {
       elev = 0x3000 - elev;
-    } else if (elev > 0x3000 && elev < 0x4000) {
+    }
+    else if (elev > 0x3000 && elev < 0x4000) {
       elev = elev - 0x3000;
     }
   }
   fractal_sphere_point(vec, (int)radius, (int)azim, (int)elev);
-  if (dy < 0 && vec[2] > 0.0f) {
-    vec[2] *= -1.0f;
+  if (dy < 0) {
+    if (vec[2] > 0.0f) {
+      vec[2] *= -1.0f;
+    }
   }
-  if (dz < 0 && vec[1] > 0.0f) {
-    vec[1] *= -1.0f;
+  if (dz < 0) {
+    if (vec[1] > 0.0f) {
+      vec[1] *= -1.0f;
+    }
   }
   *out_x = (int)vec[0];
   *out_y = (int)vec[2];

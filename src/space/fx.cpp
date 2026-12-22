@@ -379,7 +379,7 @@ void fx_load_space_background(const char *picture_name)
   Menu *picture;
   
   picture = (Menu *)resmgr_2160c(picture_name,(SCRIPT *)fvfaudio_16894());
-  cpputils_14874(picture,0x80,0,(signed char)fractal_5b1f0());
+  cpputils_set_palette(picture,0x80,0,(signed char)fractal_5b1f0());
   memcpy(PTR_DAT_0010534c,&picture->field_0x300,0x4b000);
   resmgr_free(picture);
   return;
@@ -517,13 +517,13 @@ void fx_7a9d3(void)
 Damage * fx_texture_info(undefined4 param_1)
 
 {
-  void *pvVar1;
   void *pvVar3;
   Damage *local_2c;
+  void *pvVar1;
   int local_1c;
   size_t local_18;
   int local_14;
-  
+
   local_14 = 0;
   local_1c = sttng3d_file_handle_has(param_1,"rb");
   if (local_1c == 0) {

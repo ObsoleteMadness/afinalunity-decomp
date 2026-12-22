@@ -289,7 +289,7 @@ undefined4 astromap_50d03(int param_1,int param_2,int param_3)
   int iStack_1c;
   int iStack_18;
   undefined1 uStack_14;
-  
+
   if ((param_1 < 0) || (0x9f < param_1)) {
     sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
   }
@@ -311,15 +311,15 @@ undefined4 astromap_50d03(int param_1,int param_2,int param_3)
   resmgr_2173a(iStack_2c);
   uStack_14 = 0;
   iStack_1c = (int)pvStack_20 + 0x24;
-  iStack_28 = 0;
-  while( true ) {
-    if (*(int *)((char *)pvStack_20 + 4) <= iStack_28) {
+  for (iStack_28 = 0;  true ; iStack_28 = iStack_28 + 1) {
+    if (iStack_28 >= *(int * )((char * )pvStack_20 + 4)) {
       sprite_free(pvStack_20,"..\\astro\\astromap.cpp",0xbe);
       return 0;
     }
-    if (((*(int *)(iStack_1c + 0xc) == param_1) && (*(int *)(iStack_1c + 0x10) == param_2)) && (*(int *)(iStack_1c + 0x14) == param_3)) break;
+    if (((*(int *)(iStack_1c + 0xc) == param_1) && (*(int *)(iStack_1c + 0x10) == param_2)) && (*(int *)(iStack_1c + 0x14) == param_3)) {
+      break;
+    }
     iStack_1c = iStack_1c + 0x44;
-    iStack_28 = iStack_28 + 1;
   }
   return (undefined4)astromap_build_system_images((AstroSystem *)iStack_1c);
 }
@@ -662,11 +662,12 @@ int astromap_51f06(...);
 undefined4 astromap_51d58(int param_1,int param_2)
 
 {
-  
-  if ((astromap_51e7a(param_1,param_2) == 0) || (astromap_51f06(param_1 + 6,param_2 + 6) == 0)) {
+  if (!((astromap_51e7a(param_1,param_2) == 0)) && !((astromap_51f06(param_1 + 6,param_2 + 6) == 0))) {
+    return 1;
+  }
+  else {
     return 0;
   }
-  return 1;
 }
 
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)

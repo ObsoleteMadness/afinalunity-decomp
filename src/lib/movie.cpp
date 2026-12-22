@@ -280,10 +280,10 @@ undefined1 movie_play_cinematic_sequence(undefined4 filename)
   buttons[2] = 0;
   saved_flag = g_saved_audio_flag;
   g_saved_audio_flag = 0;
-  cpputils_148f8();
+  cpputils_show_palette();
   while (1) {
     win = new("..\\lib\\movie.cpp", 0x11f) MoviePromptWindow(320, 200, prompt, buttons);
-    cpputils_14c28();
+    cpputils_close_data_file();
     choice = (short)newwins_run_window_events(win, 6);
     delete win;
     if (choice == 1) {
@@ -291,7 +291,7 @@ undefined1 movie_play_cinematic_sequence(undefined4 filename)
       if (handle >= 0) {
         resmgr_2173a(handle);
       }
-      cpputils_14bf0();
+      cpputils_open_data_file();
       g_saved_audio_flag = saved_flag;
       return 0;
     }
@@ -305,7 +305,7 @@ undefined1 movie_play_cinematic_sequence(undefined4 filename)
     }
     else {
       resmgr_2173a(handle);
-      cpputils_14bf0();
+      cpputils_open_data_file();
       handle = resmgr_21699(filename, &size);
       if (handle >= 0) {
         resmgr_2173a(handle);
@@ -354,6 +354,7 @@ union FvfStatus {
 void movie_play(undefined4 filename)
 {
   int buf_size;
+  byte mouse_state[48];
   int bpp_arg;
   int pitch;
   void *blit_buf;
@@ -370,7 +371,6 @@ void movie_play(undefined4 filename)
     return;
   }
   sounds_enable_ambient(0);
-  byte mouse_state[48];
   mouse_poll(mouse_state);
   mouse_hide();
   switch (g_video_mode) {
@@ -447,11 +447,11 @@ void movie_play(undefined4 filename)
         g_fvf_params.x = 160;
         g_fvf_params.y = 140;
       }
-    g_fvf_params.width = 640;
-    g_fvf_params.height = 480;
-    g_fvf_params.bpp = 16;
-    break;
-    }
+      g_fvf_params.width = 640;
+      g_fvf_params.height = 480;
+      g_fvf_params.bpp = 16;
+      break;
+  }
   g_fvf_params.option_flags = 0;
   g_fvf_params.frame_delay_override = 0;
   g_fvf_params.field_0e = 7;
@@ -501,7 +501,9 @@ void movie_play(undefined4 filename)
       awayteam_359be(blit_buf, buf_size);
     }
     if (g_use_vbe_blit != 0) {
-      if (awayteam_367c0(bpp_arg, y_offset, g_movie_blit_arg, blit_buf) != 0) goto done_blit_setup;
+      if (awayteam_367c0(bpp_arg, y_offset, g_movie_blit_arg, blit_buf) != 0) {
+        goto done_blit_setup;
+      }
       g_use_vbe_blit = 0;
     }
     g_fvf_params.blit_callback = 0;
@@ -535,7 +537,9 @@ done_blit_setup:
     fvfaudio_172bc();
   }
   while (!status.code) {
-    if (key_read() == 0x1b) break;
+    if (key_read() == 0x1b) {
+      break;
+    }
     status.raw = fvf_pump_frame();
   }
   fvfaudio_172e8();

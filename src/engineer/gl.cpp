@@ -1591,6 +1591,7 @@ void reactor_warning(int channel, int efficiency, unsigned int condition);
 void ship_reactor_tick(int ship_address)
 {
   ReactorTickFrame frame;
+
   frame.wear = 0;
   frame.enterprise = 0;
   if (ship_address == DAT_001896a8) {
@@ -1604,9 +1605,7 @@ void ship_reactor_tick(int ship_address)
     frame.primary_index = 0x13;
     frame.secondary_index = 0x12;
   }
-
   frame.state = (ShipReactorState *)(ship_address + 0x58);
-
   /* Integrate the primary feed and adjust its condition under load. */
   frame.tick_delta = (int)g_game_clock - frame.state->primary_tick;
   frame.elapsed = (float)frame.tick_delta;
@@ -1639,15 +1638,15 @@ void ship_reactor_tick(int ship_address)
         }
       }
     }
-    else if (frame.load * reactor_primary_recovery_threshold < frame.condition &&
-             frame.state->reserve > 25 && frame.state->primary_wear_tick < (int)g_game_clock) {
-      ++frame.system->condition;
-      if (frame.system->condition > 95) {
-        frame.system->condition = 95;
+    else if (frame.load * reactor_primary_recovery_threshold < frame.condition && frame.state->reserve > 25) {
+      if (frame.state->primary_wear_tick < (int)g_game_clock) {
+        ++frame.system->condition;
+        if (frame.system->condition > 95) {
+          frame.system->condition = 95;
+        }
+        frame.state->primary_wear_tick = (int)g_game_clock + 0x110d;
       }
-      frame.state->primary_wear_tick = (int)g_game_clock + 0x110d;
     }
-
     frame.efficiency = (int)(frame.load * frame.condition * reactor_primary_efficiency_scale);
     if (frame.wear && ship_address == DAT_001896a8 && (frame.system->condition <= 0x32 || frame.efficiency < 0x36)) {
       reactor_warning(0, frame.efficiency, frame.system->condition);
@@ -1656,7 +1655,6 @@ void ship_reactor_tick(int ship_address)
   else {
     frame.state->primary_delta = 0;
   }
-
   /* The secondary feed uses its own scaling and wear curve. */
   frame.tick_delta = (int)g_game_clock - frame.state->secondary_tick;
   frame.elapsed = (float)frame.tick_delta;
@@ -1698,7 +1696,6 @@ void ship_reactor_tick(int ship_address)
       }
       frame.state->secondary_wear_tick = (int)g_game_clock + 0x110d;
     }
-
     frame.efficiency = (int)(frame.load * frame.condition * reactor_secondary_efficiency_scale);
     if (frame.wear && (frame.system->condition <= 0x32 || frame.efficiency < 0x36) && ship_address == DAT_001896a8) {
       reactor_warning(1, frame.efficiency, frame.system->condition);
@@ -1707,7 +1704,6 @@ void ship_reactor_tick(int ship_address)
   else {
     frame.state->secondary_delta = 0;
   }
-
   /* Blend the two feeds and cap the reserve by the damage-adjusted capacity. */
   frame.system = (ReactorSystem *)*(int *)(ship_address + 0x20) + frame.reserve_index;
   frame.damage = (float)frame.system->damage;
@@ -1718,21 +1714,20 @@ void ship_reactor_tick(int ship_address)
   else {
     frame.reserve_capacity = frame.system->max_output;
   }
-
   frame.state->reserve += (frame.state->secondary_delta + frame.state->primary_delta) >> 1;
   frame.capped_reserve = frame.state->reserve < frame.reserve_capacity ? frame.state->reserve : frame.reserve_capacity;
   frame.state->reserve = frame.capped_reserve;
   frame.positive_reserve = frame.state->reserve > 0 ? frame.state->reserve : 0;
   frame.state->reserve = frame.positive_reserve;
-
-  if (frame.system->damage && frame.system->repair_remaining && (int)g_game_clock > frame.state->repair_tick) {
-    if (frame.state->secondary_delta + frame.state->primary_delta > 0 || frame.state->reserve) {
-      --frame.system->damage;
-      --frame.system->repair_remaining;
+  if (frame.system->damage && frame.system->repair_remaining) {
+    if ((int)g_game_clock > frame.state->repair_tick) {
+      if (frame.state->secondary_delta + frame.state->primary_delta > 0 || frame.state->reserve) {
+        --frame.system->damage;
+        --frame.system->repair_remaining;
+      }
+      frame.state->repair_tick = (int)g_game_clock + 0x123;
     }
-    frame.state->repair_tick = (int)g_game_clock + 0x123;
   }
-
   frame.system->output = frame.state->reserve;
   if (frame.system->gauge) {
     frame.gauge = frame.system->gauge;

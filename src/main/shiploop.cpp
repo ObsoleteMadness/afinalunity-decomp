@@ -84,7 +84,7 @@ void  main_loop(void);
 void  boot_sequence(void);
 void  movie_play(...);
 void  movie_mark_seen(...);
-void  cpputils_148f8(...);
+void  cpputils_show_palette(...);
 void  newwins_run_window_events(...);
 void  sprite_2769f(...);
 void  startup_init(...);
@@ -328,7 +328,7 @@ void boot_sequence(void)
   movie_play("teaser.fvf");
   movie_play("title.fvf");
   movie_mark_seen("shiptour.fvf");
-  cpputils_148f8();
+  cpputils_show_palette();
   main_loop();
 }
 

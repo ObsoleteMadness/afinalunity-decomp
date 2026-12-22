@@ -145,17 +145,19 @@ void awaycurs_bad_timer_val(uint param_1,uint param_2)
   int local_20;
   int local_1c;
   uint local_18;
+
   undefined1 local_14 [4];
-  
   local_18 = 0xffffffff;
   if ((param_1 == 0xffffffff) && (param_2 == 0xffffffff)) {
     return;
   }
-  if (param_1 < 0xfffffffe) {
-    DAT_0020fdcc = param_1;
+  if (param_1 >= 0xfffffffe) {
+    if (param_1 != 0xffffffff) {
+      DAT_0020fdcc = 0xffffffff;
+    }
   }
-  else if (param_1 != 0xffffffff) {
-    DAT_0020fdcc = 0xffffffff;
+  else {
+    DAT_0020fdcc = param_1;
   }
   if (0xfffffffd < param_2) {
     if (param_2 != 0xffffffff) {
@@ -172,8 +174,8 @@ void awaycurs_bad_timer_val(uint param_1,uint param_2)
   if ((*(int *)&g_vmstate->field_0xe4 == 0) && (g_difficulty == 1)) {
     param_2 = param_2 << 1;
   }
-  DAT_0020fdd4 = g_game_clock + param_2 * 0x123;
   DAT_0020fdd0 = param_2;
+  DAT_0020fdd4 = g_game_clock + param_2 * 0x123;
   return;
 }
 
@@ -791,15 +793,15 @@ int awaycurs_3dfe5(int *x, int *y, char *screen)
 short * awaycurs_nearest_region_edge(undefined4 *param_1,undefined4 *param_2)
 
 {
-  int out_x;
   int out_y;
-  int dist;
+  int out_x;
   int i;
   int j;
   short *list;
   short *region;
   short *best;
   int best_dist;
+  int dist;
   int x;
   int y;
   char *flag;

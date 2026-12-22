@@ -17,7 +17,7 @@ extern "C" {
 void *_ncalloc(unsigned n, const char *tag, const char *file, int line);
 }
 void  resmgr_free(void *p);
-void  cpputils_1499c(int a, int b);
+void  cpputils_show_picture(int a, int b);
 int   resmgr_2160c(int index, void *info);
 void  sprite_free(void *data, const char *file, int line);
 
@@ -70,7 +70,7 @@ void regions_load_screen(int world, int screen)
     trace("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\objects\\regions.cpp", 0x394);
     sttng_fatal_error(0, "No screen", config_error_exit_code());
   }
-  cpputils_1499c(index + 1, 3);
+  cpputils_show_picture(index + 1, 3);
   if ((g_vmstate->screenData = (short *)resmgr_2160c(index + 0xf, &info)) != 0) {
     int *node;
     RegionFlags *rf;

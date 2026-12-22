@@ -96,10 +96,10 @@ void sprite_sprite_lst(void)
 {
   int *local_18;
   int local_14;
-  
+
   g_sprite_lst = (int *)((undefined4)((int *)resmgr_2160c("SPRITE.LST",(SCRIPT *)fvfaudio_16894())));
-  g_sprite_name_count = *g_sprite_lst;
   local_18 = (int *)(g_sprite_lst + 1);
+  g_sprite_name_count = *g_sprite_lst;
   g_sprite_name_table = (undefined4)(_ncalloc(g_sprite_name_count << 2,"SprName","..\\lib\\sprite.cpp",0x3d));
   if (g_sprite_name_table == 0) {
     sttng_fatal_error(6,"SpriteFileName",g_sprite_name_count << 2);
@@ -150,7 +150,7 @@ int * sprite_23ce6(int *param_1,int param_2,undefined4 param_3)
   *(undefined2 *)(param_1 + 0x19) = 0;
   *(undefined2 *)((char *)param_1 + 0x66) = 0;
   param_1[0xf] = 0;
-  adminmnu_124b8(param_1,0);
+  adminmnu_set_layer(param_1,0);
   param_1[0x29] = 0;
   param_1[0x26] = 0;
   param_1[0x28] = 0;
@@ -259,17 +259,16 @@ void sprite_24090(int param_1)
 int * sprite_destroy(int param_1,undefined4 param_2)
 
 {
-  int *local_1c;
   uint local_18;
   int *local_14;
-  
+
   local_18 = false;
   result_reaction_beam(param_1);
   g_sprite_update_deferred = 1;
   local_14 = (int *)(&g_sprite_head);
   do {
     if (*local_14 == 0) {
-sprite_destroy_halt:
+    sprite_destroy_halt:
       if (!local_18) {
         mono_print("%s\n","Couldn\'t find sprite to destroy");
         mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\lib\\sprite.cpp",0xec);
@@ -284,8 +283,7 @@ sprite_destroy_halt:
       if (*(int *)(param_1 + 0x5c) != 0) {
         sprite_free(*(undefined4 *)(param_1 + 0x5c),"..\\lib\\sprite.cpp",0xf6);
       }
-      local_1c = newwins_1af91(param_1,1);
-      return local_1c;
+      return newwins_1af91(param_1,1);
     }
     if (*local_14 == param_1) {
       local_18 = true;
@@ -293,7 +291,7 @@ sprite_destroy_halt:
       goto sprite_destroy_halt;
     }
     local_14 = (int *)(*local_14 + 0xb4);
-  } while( true );
+  } while ( true );
 }
 
 #ifndef HAVE_BLK_8
@@ -361,7 +359,7 @@ void sprite_2421e(int param_1,int param_2,int param_3,undefined4 param_4)
       local_28 = (undefined2)((uint)*(undefined4 *)(param_1 + 0x4c) >> 0x10);
     }
     *(undefined2 *)(param_1 + 0x56) = local_28;
-    adminmnu_124b8(param_1,-((*(int *)(param_1 + 0x70) >> 0x10) + (*(int *)(param_1 + 0x50) >> 0x10))) ;
+    adminmnu_set_layer(param_1,-((*(int *)(param_1 + 0x70) >> 0x10) + (*(int *)(param_1 + 0x50) >> 0x10))) ;
   }
   *(short *)(param_1 + 0x18) =
        (short)((uint)*(undefined4 *)(param_1 + 0x4e) >> 0x10) - (short)((*(int *)(param_1 + 0x52) >> 0x10) - (*(int *)(param_1 + 0x52) >> 0x1f) >> 1);
@@ -380,11 +378,11 @@ void sprite_24492(int param_1,int param_2)
 {
   short local_14;
   short local_1c;
-  short local_24;
   short local_2c;
   short local_38;
+  short local_24;
   short local_40;
-  
+
   *(undefined4 *)(param_1 + 0x90) = 0;
   if ((((-1 < param_2) && (param_2 < *(int *)(param_1 + 0x94))) && (*(int *)(*(int *)(param_1 + 0x88) + param_2 * 4) != 0)) && (*(int *)(param_1 + 0x8c) != param_2)) {
     *(byte *)(param_1 + 0x38) &= 0xdb;
@@ -452,8 +450,8 @@ void sprite_24749(int param_1,int param_2)
 {
   undefined2 local_18;
   undefined2 local_14;
-  
-  if (((param_2 > 0) && (0xff >= param_2))) {
+
+  if (((param_2 > 0) && (param_2 < 256))) {
     *(int *)(param_1 + 0x98) = param_2;
     *(byte *)(param_1 + 0x38) |= 2;
   }
@@ -541,9 +539,9 @@ void sprite_24809(int param_1,undefined2 *param_2,undefined4 *param_3)
 void sprite_24ab5(int param_1,undefined2 *param_2)
 
 {
-  int local_18;
   undefined4 local_14;
-  
+  int local_18;
+
   if (param_2 != (undefined2 *)0x0) {
     *(undefined2 **)(param_1 + 0x58) = param_2;
     *(undefined2 *)(param_1 + 0x54) = *param_2;
@@ -1217,7 +1215,7 @@ void sprite_run_script(int sprite)
     case 'RGBP':
     {
   
-      cpputils_14874(cursor + 8,0x100,0,0);
+      cpputils_set_palette(cursor + 8,0x100,0,0);
       cursor = cursor + length;
       break;
     }
@@ -1364,12 +1362,11 @@ void sprite_2619f(undefined4 param_1)
 void sprite_261bc(int param_1,char *param_2,int param_3)
 
 {
-  void *pvVar3;
-  int iVar2;
+  int local_14;
   int *local_1c;
   char * local_18;
-  int local_14;
-  
+  int iVar2;
+
   local_18 = param_2;
   if (param_2 != *(char **)(param_1 + 0x60)) {
     if (((*param_2 != '\r') && (param_3 == 0))) {
@@ -1384,20 +1381,21 @@ void sprite_261bc(int param_1,char *param_2,int param_3)
       iVar2 = local_14 + 0xf;
       local_1c = *(int **)(param_1 + 0x5c);
       if ((local_1c == (int *)0x0) || (*local_1c < iVar2)) {
-        if ((0x10000 < iVar2) && (param_3 == 0)) {
-          if (local_1c == (int *)0x0) {
+        if (0x10000 < iVar2) {
+          if (param_3 == 0) {
+            if (local_1c == (int *)0x0) {
+              return;
+            }
+            sprite_free(local_1c,"..\\lib\\sprite.cpp",0x3e9);
+            *(undefined4 *)(param_1 + 0x5c) = 0;
+            *(undefined4 *)(param_1 + 0x60) = 0;
             return;
           }
-          sprite_free(local_1c,"..\\lib\\sprite.cpp",0x3e9);
-          *(undefined4 *)(param_1 + 0x5c) = 0;
-          *(undefined4 *)(param_1 + 0x60) = 0;
-          return;
         }
         if (local_1c != (int *)0x0) {
           sprite_free(local_1c,"..\\lib\\sprite.cpp",0x3f1);
         }
-        pvVar3 = _ncalloc(local_14 + 0x1f,"cache","..\\lib\\sprite.cpp",0x3f3);
-        *(void **)(param_1 + 0x5c) = pvVar3;
+        *(void **)(param_1 + 0x5c) = _ncalloc(local_14 + 0x1f,"cache","..\\lib\\sprite.cpp",0x3f3);
         local_1c = *(int **)(param_1 + 0x5c);
         *local_1c = iVar2;
       }
@@ -1416,9 +1414,9 @@ void sprite_261bc(int param_1,char *param_2,int param_3)
 undefined4 sprite_26358(undefined4 param_1,int param_2)
 
 {
+  int local_44;
   int local_4c;
   int local_48;
-  int local_44;
   int local_40;
   int local_3c;
   undefined4 local_38;
@@ -1431,7 +1429,7 @@ undefined4 sprite_26358(undefined4 param_1,int param_2)
   int local_1c;
   int local_18;
   int local_14;
-  
+
   local_28 = *(int *)(param_2 + 0xc);
   if ((*(unsigned *)(local_28 + 0x15) & 1) != 0) {
     if (*(int *)(local_28 + 0x34) == 0) {
@@ -1562,7 +1560,7 @@ struct SpriteBounds {
 /** @brief Advances active sprite animations and movement paths. */
 void sprite_update_all(void * /* table */, int mode)
 {
-  void adminmnu_124b8(int sprite, undefined4 depth);
+  void adminmnu_set_layer(int sprite, undefined4 depth);
   void newwins_20d30(int sprite);
   void newwins_1b2e2(int sprite, uint flags, int *bounds, int arg);
   undefined4 sprite_275f4(int sprite);
@@ -1742,7 +1740,7 @@ void sprite_update_all(void * /* table */, int mode)
           *(undefined2 *)(sprite + 0x56) = ((*(unsigned *)(sprite + 0x38) & 2) != 0
               ? ((*(int *)(sprite + 0x4c) >> 0x10) * *(int *)(sprite + 0x98) + 0x80) >> 8
               : (*(int *)(sprite + 0x4c) >> 0x10));
-          adminmnu_124b8(sprite,-((path->packed_position >> 0x10) + ((*(unsigned *)(sprite + 0x38) & 2) != 0
+          adminmnu_set_layer(sprite,-((path->packed_position >> 0x10) + ((*(unsigned *)(sprite + 0x38) & 2) != 0
               ? ((*(int *)(sprite + 0x70) >> 0x10) * *(int *)(sprite + 0x98) + 0x80) >> 8
               : (*(int *)(sprite + 0x70) >> 0x10))));
           if ((int)path->position.x - ((*(int *)(sprite + 0x52) >> 0x10) / 2) < 0 ||

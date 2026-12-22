@@ -120,11 +120,10 @@ undefined1 sprite_free(undefined4 ptr, undefined4 file, undefined4 line)
 int sprite_find_alloc_size(void *payload)
 {
   MemAllocBlock *block = g_mem_alloc_list;
-  while (block != 0) {
+  for (; block != 0; block = block->next) {
     if (payload == block->payload) {
       return block->size;
     }
-    block = block->next;
   }
   return -1;
 }

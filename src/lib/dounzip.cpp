@@ -687,51 +687,58 @@ void zip_set_path(ZipDir *z, char *path)
  *        with `add edx,ebp` where 10.0a uses `lea esi,[edx+ebp]`); everything after the growth block matches. */
 void zip_add_entry(ZipDir *z, char *name, int method, ulg ucsize, long csize, long offset, unsigned namelen)
 {
-    ZipEntry *n;
-    ZipEntry **pp;
-    int i;
+  ZipEntry *n;
+  ZipEntry **pp;
+  int i;
 
-    if (z->count >= z->capacity) {
-        if (z->capacity == 0) {
-            z->capacity = 1;
-            n = (ZipEntry *)util_alloc_zeroed_b(sizeof(ZipEntry), DOUNZIP_FILE, 1301);
-            n->next = NULL;
-            z->entries = n;
-        } else {
-            n = (ZipEntry *)util_alloc_zeroed_b((z->capacity * 120 / 100) * sizeof(ZipEntry), DOUNZIP_FILE, 1306);
-            memcpy(n, z->entries, z->capacity * sizeof(ZipEntry));
-            for (i = 0; i < z->capacity; i++)
-                if (n[i].next != NULL)
-                    n[i].next = (ZipEntry *)((char *)z->entries[i].next - (char *)z->entries + (char *)n);
-            for (pp = z->hash; pp != &z->hash[0x1000]; pp++)
-                if (*pp != NULL)
-                    *pp = (ZipEntry *)((char *)*pp - (char *)z->entries + (char *)n);
-            z->capacity = z->capacity * 120 / 100;
-            util_free(z->entries);
-            z->entries = n;
+  if (z->count >= z->capacity) {
+    if (!(z->capacity)) {
+      z->capacity = 1;
+      n = (ZipEntry *)util_alloc_zeroed_b(sizeof(ZipEntry), DOUNZIP_FILE, 1301);
+      n->next = NULL;
+      z->entries = n;
+    }
+    else {
+      n = (ZipEntry *)util_alloc_zeroed_b((z->capacity * 120 / 100) * sizeof(ZipEntry), DOUNZIP_FILE, 1306);
+      memcpy(n, z->entries, z->capacity * sizeof(ZipEntry));
+      for (i = 0; i < z->capacity; i++) {
+        if (n[i].next != NULL) {
+          n[i].next = (ZipEntry *)((char *)z->entries[i].next - (char *)z->entries + (char *)n);
         }
+      }
+      for (pp = z->hash; pp != &z->hash[0x1000]; pp++) {
+        if (*pp != NULL) {
+          *pp = (ZipEntry *)((char *)*pp - (char *)z->entries + (char *)n);
+        }
+      }
+      z->capacity = z->capacity * 120 / 100;
+      util_free(z->entries);
+      z->entries = n;
     }
-    z->entries[z->count].method = method;
-    z->entries[z->count].offset = offset;
-    z->entries[z->count].ucsize = ucsize;
-    z->entries[z->count].csize = csize;
-    z->entries[z->count].next = NULL;
-    if (namelen < 14) {
-        strcpy(z->entries[z->count].name, name);
-    } else {
-        strncpy(z->entries[z->count].name, name, 13);
-        z->entries[z->count].name[13] = '\0';
-    }
-    pp = &z->hash[zip_hash(name)];
-    if (*pp == NULL) {
-        *pp = &z->entries[z->count];
-    } else {
-        do
-            pp = &(*pp)->next;
-        while (*pp != NULL);
-        *pp = &z->entries[z->count];
-    }
-    z->count++;
+  }
+  z->entries[z->count].method = method;
+  z->entries[z->count].offset = offset;
+  z->entries[z->count].ucsize = ucsize;
+  z->entries[z->count].csize = csize;
+  z->entries[z->count].next = NULL;
+  if (namelen < 14) {
+    strcpy(z->entries[z->count].name, name);
+  }
+  else {
+    strncpy(z->entries[z->count].name, name, 13);
+    z->entries[z->count].name[13] = '\0';
+  }
+  pp = &z->hash[zip_hash(name)];
+  if (*pp != NULL) {
+    do {
+      pp = &(*pp)->next;
+    } while (*pp != NULL);
+    *pp = &z->entries[z->count];
+  }
+  else {
+    *pp = &z->entries[z->count];
+  }
+  z->count++ != 0;
 }
 
 /** @brief Adds a loose file, or turns an archive entry of the same name into the loose file.
@@ -841,23 +848,26 @@ void zip_fseek(ZipDir *z, int slot, long offset, unsigned whence)
  *  @note NEAR (0.97): the original reads zipfd from memory again for the lseek() after comparing it; 10.0a reuses the register. */
 ulg zip_fread(ZipDir *z, int slot, void *buf, ulg n)
 {
-    long here;
+  long here;
 
-    sounds_234a4();
-    if (z->open[slot].fd == -1) {
-        memcpy(buf, z->open[slot].data + z->open[slot].pos, n);
-    } else if (unzip_busy && z->open[slot].fd == zipfd) {
-        here = lseek(zipfd, 0, SEEK_CUR);
-        lseek(zipfd, z->open[slot].base + z->open[slot].pos, SEEK_SET);
-        n = read(zipfd, buf, n);
-        lseek(zipfd, here, SEEK_SET);
-    } else {
-        lseek(z->open[slot].fd, z->open[slot].base + z->open[slot].pos, SEEK_SET);
-        if (z->open[slot].pos + n > z->open[slot].size)
-            n = z->open[slot].size - z->open[slot].pos;
-        n = read(z->open[slot].fd, buf, n);
+  sounds_234a4();
+  if (z->open[slot].fd == -1) {
+    memcpy(buf, z->open[slot].data + z->open[slot].pos, n);
+  }
+  else if (unzip_busy && zipfd == z->open[slot].fd) {
+    here = lseek(zipfd, 0, SEEK_CUR);
+    lseek(zipfd, z->open[slot].base + z->open[slot].pos, SEEK_SET);
+    n = read(zipfd, buf, n);
+    lseek(zipfd, here, SEEK_SET);
+  }
+  else {
+    lseek(z->open[slot].fd, z->open[slot].base + z->open[slot].pos, SEEK_SET);
+    if (z->open[slot].pos + n > z->open[slot].size) {
+      n = z->open[slot].size - z->open[slot].pos;
     }
-    z->open[slot].pos += n;
-    sounds_234a4();
-    return n;
+    n = read(z->open[slot].fd, buf, n);
+  }
+  z->open[slot].pos += n;
+  sounds_234a4();
+  return n;
 }

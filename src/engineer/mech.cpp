@@ -216,7 +216,7 @@ undefined4 mech_engineering_structure_seems(void)
     sttng_fatal_error(0,"Bye",config_error_exit_code());
   }
   mono_mouse_reset(DAT_001896a0 + 4);
-  cpputils_1499c("eng00a.pic",0x21);
+  cpputils_show_picture("eng00a.pic",0x21);
   awayteam_update_span_bounds(0,0,0x27f,0x1df);
   sprite_2769f();
   gl_link_unit_gauges(g_player_ship);
@@ -599,7 +599,7 @@ uint mech_run_engineering_panels(void)
                 g_space_flags |= 2;
                 g_power_screen_active = '\0';
                 if ((engineering_space_flags & 4) != 0) {
-                  cpputils_1499c("spc00a.pic",0x21);
+                  cpputils_show_picture("spc00a.pic",0x21);
                   awayteam_update_span_bounds(0,0,0x27f,0x1df);
                   g_flight_flag_c = '\x01';
                   frame.combat_result = spcutil_827c4();
@@ -618,7 +618,7 @@ uint mech_run_engineering_panels(void)
                 }
                 else {
                   g_reactor_warning_active = 0;
-                  cpputils_1499c("eng00a.pic",0x21);
+                  cpputils_show_picture("eng00a.pic",0x21);
                   awayteam_update_span_bounds(0,0,0x27f,0x1df);
                   units_control_audio((char *)"ENGAMB.RAC",0,8,1U,shiploop_get_dat_102ac4());
                 }
@@ -813,7 +813,7 @@ undefined4 mech_could_allocate_enough(void)
   uint local_1c;
   uint local_18;
   int local_14;
-  
+
   pvVar1 = mech_oops_could_create("eng01b.mrg");
   *(void **)(DAT_001896a0 + 0x84) = pvVar1;
   if (*(int *)(DAT_001896a0 + 0x84) == 0) {
@@ -884,7 +884,7 @@ undefined4 mech_could_allocate_enough(void)
     if ((*(unsigned *)(*(int *)(DAT_001896a0 + 0xc0) + local_1c * 0x30 + 0x19) & 0x10) != 0) {
       *(undefined4 *)(*(int *)(DAT_001896a0 + 0xc0) + local_1c * 0x30 + 0x28) =
            *(undefined4 *)(*(int *)(DAT_001896a0 + 0x84) + 0x94);
-      *(undefined4 *)(*(int *)(DAT_001896a0 + 0xc0) + local_1c * 0x30 + 4) = 0;
+      *(undefined4 * )(local_1c * 0x30 + *(int * )(DAT_001896a0 + 0xc0) + 4) = 0;
       *(undefined4 *)(*(int *)(DAT_001896a0 + 0xc0) + local_1c * 0x30) = 0;
     }
     *(undefined4 *)(*(int *)(DAT_001896a0 + 0xc0) + local_1c * 0x30 + 0xc) = 0xffffffff;
@@ -1198,22 +1198,20 @@ void mech_engineering_free(void)
 void * mech_oops_could_create(undefined4 param_1)
 
 {
-  void *pvVar2;
-  Menu *self;
+  int local_1c;
   int local_34;
   int local_30;
   int local_2c;
   int local_28;
   uint local_24;
+  void *pvVar2;
   int local_20;
-  int local_1c;
   int local_18;
   int local_14;
-  
+
   if (g_mech_create_failed != 0) {
     if (g_mech_create_failed != 0) {
-      self = (Menu *)resmgr_free_entry_data((MrgArchive *)g_mech_create_failed,0);
-      util_free(self);
+      util_free(((Menu *)resmgr_free_entry_data((MrgArchive *)g_mech_create_failed,0)));
     }
     g_mech_create_failed = 0;
   }
@@ -1368,9 +1366,11 @@ undefined4 mech_6d7a0(undefined4 param_1)
     param_1 = 0x1fe;
     g_reactor_warning_active = 1;
   }
-  if ((g_player_ship != 0) && (*(int *)(*(int *)(g_player_ship + 0x20) + 0xe34) < 1)) {
-    param_1 = 0x1fe;
-    g_reactor_warning_active = 1;
+  if (g_player_ship != 0) {
+    if (*(int * )(*(int * )(g_player_ship + 0x20) + 0xe34) <= 0) {
+      param_1 = 0x1fe;
+      g_reactor_warning_active = 1;
+    }
   }
   return param_1;
 }

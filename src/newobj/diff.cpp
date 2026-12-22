@@ -228,7 +228,7 @@ extern byte g_sprite_window[];      /* Mac TOC reference 0x10000308 */
 /** The sprite's state flags (bit 4: the animation has reached its first ready frame). */
 #define SPRITE_FLAGS(sprite) (*(dword *)((char *)(sprite) + 0x38))
 #else
-void adminmnu_124b8(void *sprite, int depth);
+void adminmnu_set_layer(void *sprite, int depth);
 void newwins_20d30(void *sprite);
 void bridge_62b9c(void *sprite, Object *object);       /**< DOS 0x62b9c: links the sprite to its object (Mac: sprite +0xa4) */
 int sttng_142c8(void *sprite);                          /**< DOS 0x142c8: the sprite's state flags */
@@ -1552,7 +1552,7 @@ void diff_load(FILE *file)
                 *(int *)((char *)object->sprite + 0x10) = -object->y;
                 *(dword *)(g_sprite_window + 0x14) |= 0x4000;
 #else
-                adminmnu_124b8(object->sprite, -object->y);
+                adminmnu_set_layer(object->sprite, -object->y);
 #endif
                 if (object->anim >= 0) {
 #if defined(PLATFORM_MAC)

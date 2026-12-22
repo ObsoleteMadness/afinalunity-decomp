@@ -61,8 +61,7 @@ void fvfaudio_167a1(void)
 void fvfaudio_167ea(Menu *self)
 {
   signed char *p = (signed char *)self;
-
-  while (*p != 0) {
+  while (*p) {
     *p++ = (signed char)toupper(*p);
   }
 }

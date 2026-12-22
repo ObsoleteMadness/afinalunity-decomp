@@ -112,7 +112,7 @@ void menu_9677d(int obj)
           runtime_c0a56(3);
         }
         ai_77265();
-        cpputils_148f8();
+        cpputils_show_palette();
         awayteam_update_span_bounds(0, 0, g_screen_width - 1, g_screen_height - 1);
         g_flight_flag_c = 1;
         damage_unknown_ship_system(0, 0x100e, 1);
@@ -485,43 +485,46 @@ void menu_unknown_menu_item(void)
     if (list_node != (int *)0 && slot != 0) {
       item = (uint *)*list_node;
       switch (*item) {
-      case 2:
-        heading_data = item[2];
-        text_len = *(int *)(heading_data + 0xc);
-        text_ptr = heading_data + 0x10;
-        *(undefined4 *)(slot + 0x48) = 0;
-        if (item[1] != 0) {
-          *(undefined4 *)(slot + 0x38) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1b0);
-          *(undefined4 *)(slot + 0x3c) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1ac);
-        } else {
-          *(undefined4 *)(slot + 0x38) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1b8);
-          *(undefined4 *)(slot + 0x3c) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1b4);
-        }
-        *(undefined4 *)(slot + 0x44) = 0xffffffff;
-        break;
-      case 1:
-        btn_data = item[2];
-        text_len = *(int *)(btn_data + 0xc);
-        text_ptr = btn_data + 0x10;
-        *(undefined4 *)(slot + 0x48) = 1;
-        *(undefined4 *)(slot + 0x38) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1c0);
-        *(undefined4 *)(slot + 0x3c) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1bc);
-        *(uint *)(slot + 0x44) = idx;
-        break;
-      default:
-        mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Unknown menu item type!", "..\\space\\menu.cpp", 0x228);
-        break;
+        case 2:
+          heading_data = item[2];
+          text_len = *(int *)(heading_data + 0xc);
+          text_ptr = heading_data + 0x10;
+          *(undefined4 *)(slot + 0x48) = 0;
+          if (item[1] != 0) {
+            *(undefined4 *)(slot + 0x38) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1b0);
+            *(undefined4 *)(slot + 0x3c) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1ac);
+          }
+          else {
+            *(undefined4 *)(slot + 0x38) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1b8);
+            *(undefined4 *)(slot + 0x3c) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1b4);
+          }
+          *(undefined4 *)(slot + 0x44) = 0xffffffff;
+          break;
+        case 1:
+          btn_data = item[2];
+          text_len = *(int *)(btn_data + 0xc);
+          text_ptr = btn_data + 0x10;
+          *(undefined4 *)(slot + 0x48) = 1;
+          *(undefined4 *)(slot + 0x38) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1c0);
+          *(undefined4 *)(slot + 0x3c) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1bc);
+          *(uint *)(slot + 0x44) = idx;
+          break;
+        default:
+          mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Unknown menu item type!", "..\\space\\menu.cpp", 0x228);
+          break;
       }
       if (text_len > 0) {
         *(int *)(slot + 0x4c) = text_ptr;
         *(uint **)(slot + 0x40) = item;
-      } else {
+      }
+      else {
         *(undefined4 *)(slot + 0x38) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1c0);
         *(undefined4 *)(slot + 0x3c) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1bc);
         *(undefined4 *)(slot + 0x4c) = 0;
         *(undefined4 *)(slot + 0x40) = 0;
       }
-    } else if (slot != 0) {
+    }
+    else if (slot != 0) {
       *(undefined4 *)(slot + 0x38) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1c0);
       *(undefined4 *)(slot + 0x3c) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x1bc);
       *(undefined4 *)(slot + 0x4c) = 0;
@@ -539,8 +542,10 @@ void menu_unknown_menu_item(void)
     menu_96d7d(0);
     menu_96de5(btn_data);
   }
-  if (g_space_init_mode == 4 && g_ui_mode == 7 && active_slot != 0) {
-    awayteam_31649(active_slot);
+  if (g_space_init_mode == 4 && g_ui_mode == 7) {
+    if (active_slot != 0) {
+      awayteam_31649(active_slot);
+    }
   }
 }
 

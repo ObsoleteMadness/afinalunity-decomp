@@ -10,26 +10,26 @@
 #include "types.h"
 #include "trace.h"
 
-/** Shadow VGA palette, 256 x 3 bytes (0x300). [asm] Was Ghidra DAT_0020f6e8 (DOS 0x20f6e8). */
-#define g_palette (DAT_0020f6e8)
+/** Shadow VGA palette, 256 x 3 bytes (0x300). [asm] (DOS 0x20f6e8) */
+extern undefined1 g_palette;  /**< DOS 0x20f6e8 */
 
-/** Green byte of palette colour 0 (g_palette + 1). [asm] Was Ghidra DAT_0020f6e9 (DOS 0x20f6e9). */
-#define g_palette_c0_g (DAT_0020f6e9)
+/** Green byte of palette colour 0 (g_palette + 1). [asm] (DOS 0x20f6e9) */
+extern undefined1 g_palette_c0_g;  /**< DOS 0x20f6e9 */
 
-/** Blue byte of palette colour 0 (g_palette + 2). [asm] Was Ghidra DAT_0020f6ea (DOS 0x20f6ea). */
-#define g_palette_c0_b (DAT_0020f6ea)
+/** Blue byte of palette colour 0 (g_palette + 2). [asm] (DOS 0x20f6ea) */
+extern undefined1 g_palette_c0_b;  /**< DOS 0x20f6ea */
 
-/** Red byte of palette colour 0xac (g_palette + 0x204). [asm] Was Ghidra DAT_0020f8ec (DOS 0x20f8ec). */
-#define g_palette_c172_r (DAT_0020f8ec)
+/** Red byte of palette colour 0xac (g_palette + 0x204). [asm] (DOS 0x20f8ec) */
+extern undefined1 g_palette_c172_r;  /**< DOS 0x20f8ec */
 
-/** Green byte of palette colour 0xac. [asm] Was Ghidra DAT_0020f8ed (DOS 0x20f8ed). */
-#define g_palette_c172_g (DAT_0020f8ed)
+/** Green byte of palette colour 0xac. [asm] (DOS 0x20f8ed) */
+extern undefined1 g_palette_c172_g;  /**< DOS 0x20f8ed */
 
-/** Blue byte of palette colour 0xac. [asm] Was Ghidra DAT_0020f8ee (DOS 0x20f8ee). */
-#define g_palette_c172_b (DAT_0020f8ee)
+/** Blue byte of palette colour 0xac. [asm] (DOS 0x20f8ee) */
+extern unsigned char g_palette, g_palette_c0_g, g_palette_c0_b, g_palette_c172_r, g_palette_c172_g, g_palette_c172_b;  /**< DOS 0x20f8ee */
 
-/** Shield display mode compared with 7 in shields_update. [inf] Was Ghidra DAT_00167744 (DOS 0x167744). */
-#define g_shield_mode (DAT_00167744)
+/** Shield display mode compared with 7 in shields_update. [inf] (DOS 0x167744) */
+extern int g_ui_mode;  /**< DOS 0x167744 */
 
 #define I(p, off) (*(int *)((char *)(p) + (off)))
 #define F(p, off) (*(float *)((char *)(p) + (off)))
@@ -52,8 +52,6 @@ void  vec_to_renderer(int obj, void *pos);
 void  object_set_angles(int obj, unsigned a, unsigned b, unsigned c);
 void  object_draw(int obj);
 void  vec_from_angles(float *out, float a, unsigned b, unsigned c);
-extern unsigned char DAT_0020f6e8, DAT_0020f6e9, DAT_0020f6ea, DAT_0020f8ec, DAT_0020f8ed, DAT_0020f8ee;
-extern int DAT_00167744;
 
 /** @brief Creates the shield bubble on @p ship for side @p side when none is showing.  [dec] 0x93642
  *  @param ship the Ship3D; @param pos the hit position; @param side the shield side index. */
@@ -121,7 +119,7 @@ void shields_update(int ship)
     texture_anim_free(I(I(ship, 0x70c), 0x30));
     I(I(ship, 0x70c), 0x30) = 0;
     B(ship, 0x710) = 0;
-  } else if (g_shield_mode == 7) {
+  } else if (g_ui_mode == 7) {
     object_draw(I(I(ship, 0x70c), 0xb0));
   }
   return;

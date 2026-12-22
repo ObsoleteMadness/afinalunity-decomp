@@ -17,54 +17,56 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "space_env.h"
+extern undefined4 g_player_ship;  /**< DOS 0x1896a8 */
+extern undefined1 g_pal_queue_buf;  /**< DOS 0x210b38 */
 
-/** Engineering environment record (freed by mech_engineering_destroy); +0xac is a toggled byte flag here. [asm] Was Ghidra DAT_001896a0 (DOS 0x1896a0). */
-#define g_engineering_env (DAT_001896a0)
+/** Engineering environment record (freed by mech_engineering_destroy); +0xac is a toggled byte flag here. [asm] (DOS 0x1896a0) */
+extern undefined4 g_engineering_env;  /**< DOS 0x1896a0 */
 
-/** Mouse pointer X. [asm] Was Ghidra DAT_00158384 (DOS 0x158384). */
-#define g_mouse_x (DAT_00158384)
+/** Mouse pointer X. [asm] (DOS 0x158384) */
+extern undefined4 g_mouse_x;  /**< DOS 0x158384 */
 
-/** Shadow VGA palette, 256 x 3 bytes (0x300). [asm] Was Ghidra DAT_0020f6e8 (DOS 0x20f6e8). */
-#define g_palette (DAT_0020f6e8)
+/** Shadow VGA palette, 256 x 3 bytes (0x300). [asm] (DOS 0x20f6e8) */
+extern undefined1 g_palette;  /**< DOS 0x20f6e8 */
 
-/** Green byte of palette colour 0 (g_palette + 1). [asm] Was Ghidra DAT_0020f6e9 (DOS 0x20f6e9). */
-#define g_palette_c0_g (DAT_0020f6e9)
+/** Green byte of palette colour 0 (g_palette + 1). [asm] (DOS 0x20f6e9) */
+extern undefined1 g_palette_c0_g;  /**< DOS 0x20f6e9 */
 
-/** Blue byte of palette colour 0 (g_palette + 2). [asm] Was Ghidra DAT_0020f6ea (DOS 0x20f6ea). */
-#define g_palette_c0_b (DAT_0020f6ea)
+/** Blue byte of palette colour 0 (g_palette + 2). [asm] (DOS 0x20f6ea) */
+extern undefined1 g_palette_c0_b;  /**< DOS 0x20f6ea */
 
-/** Flag set to 1 in flight_combined_reactor_output. [inf] Was Ghidra DAT_00210e04 (DOS 0x210e04). */
-#define g_flight_flag_c (DAT_00210e04)
+/** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
+extern undefined1 g_space_redraw;  /**< DOS 0x210e04 */
 
-/** Set to 1 by reactor_warning while the warning is showing. [inf] Was Ghidra DAT_00210df8 (DOS 0x210df8). */
-#define g_reactor_warning_active (DAT_00210df8)
+/** Set to 1 by reactor_warning while the warning is showing. [inf] (DOS 0x210df8) */
+extern undefined4 g_reactor_warning_active;  /**< DOS 0x210df8 */
 
-/** First data byte of the palette-change queue buffer. [inf] Was Ghidra DAT_00210b39 (DOS 0x210b39). */
-#define g_pal_queue_buf_data (DAT_00210b39)
+/** First data byte of the palette-change queue buffer. [inf] (DOS 0x210b39) */
+extern undefined1 g_pal_queue_buf_data;  /**< DOS 0x210b39 */
 
-/** Table of 0x30-byte slot records cleared by gl_reset_timers. [inf] Was Ghidra DAT_00161388 (DOS 0x161388). */
-#define g_gl_slot_table (DAT_00161388)
+/** Table of 0x30-byte slot records cleared by gl_reset_timers. [inf] (DOS 0x161388) */
+extern undefined1 g_gl_slot_table;  /**< DOS 0x161388 */
 
-/** Palette colour 1 onwards (g_palette + 3), queued by gl_update_diagram_colors (0xc bytes). [asm] Was Ghidra DAT_0020f6eb (DOS 0x20f6eb). */
-#define g_palette_c1 (DAT_0020f6eb)
+/** Palette colour 1 onwards (g_palette + 3), queued by gl_update_diagram_colors (0xc bytes). [asm] (DOS 0x20f6eb) */
+extern undefined1 g_palette_c1;  /**< DOS 0x20f6eb */
 
-/** Cached copy of object field +0x60 used to skip redundant updates in gl_draw_power_columns. [inf] Was Ghidra DAT_00164bd0 (DOS 0x164bd0). */
-#define g_gl_cached_param_a (DAT_00164bd0)
+/** Cached copy of object field +0x60 used to skip redundant updates in gl_draw_power_columns. [inf] (DOS 0x164bd0) */
+extern undefined4 g_gl_cached_param_a;  /**< DOS 0x164bd0 */
 
-/** Cached copy of object field +0x38. [inf] Was Ghidra DAT_00164bd4 (DOS 0x164bd4). */
-#define g_gl_cached_param_b (DAT_00164bd4)
+/** Cached copy of object field +0x38. [inf] (DOS 0x164bd4) */
+extern undefined4 g_gl_cached_param_b;  /**< DOS 0x164bd4 */
 
-/** Cached copy of object field +0x64. [inf] Was Ghidra DAT_00164bd8 (DOS 0x164bd8). */
-#define g_gl_cached_param_c (DAT_00164bd8)
+/** Cached copy of object field +0x64. [inf] (DOS 0x164bd8) */
+extern undefined4 g_gl_cached_param_c;  /**< DOS 0x164bd8 */
 
-/** Game-clock deadline until which the ship power update is paused. [inf] Was Ghidra DAT_00210d48 (DOS 0x210d48). */
-#define g_power_pause_deadline (DAT_00210d48)
+/** Game-clock deadline until which the ship power update is paused. [inf] (DOS 0x210d48) */
+extern undefined4 g_power_pause_deadline;  /**< DOS 0x210d48 */
 
-/** Non-zero while the power screen is up (checked with ui mode 9). [inf] Was Ghidra DAT_00210ae4 (DOS 0x210ae4). */
-#define g_power_screen_active (DAT_00210ae4)
+/** Non-zero while the power screen is up (checked with ui mode 9). [inf] (DOS 0x210ae4) */
+extern undefined1 g_power_screen_active;  /**< DOS 0x210ae4 */
 
-/** Set to 1 once the first power update has run. [inf] Was Ghidra DAT_00210d44 (DOS 0x210d44). */
-#define g_power_update_started (DAT_00210d44)
+/** Set to 1 once the first power update has run. [inf] (DOS 0x210d44) */
+extern undefined4 g_power_update_started;  /**< DOS 0x210d44 */
 void gl_reset_all_damage(void);
 void gl_debug_stub_a(void);
 void gl_debug_stub_b(void);
@@ -127,7 +129,7 @@ int ship_shield_percent(int ship)
   int maximum;
 
   if (ship == 0)
-    ship = DAT_001896a8;
+    ship = g_player_ship;
   units = *(char **)(ship + 0x20);
   power = *(int *)(units + 0x30);
   maximum = *(int *)(units + 0x38);
@@ -159,7 +161,7 @@ int ship_power_percent(int ship)
   int maximum;
 
   if (ship == 0)
-    ship = DAT_001896a8;
+    ship = g_player_ship;
   units = *(char **)(ship + 0x20);
   power = *(int *)(units + 0x13b0);
   maximum = *(int *)(units + 0x13b8);
@@ -181,7 +183,7 @@ int ship_weapons_percent(int ship)
   int maximum;
 
   if (ship == 0)
-    ship = DAT_001896a8;
+    ship = g_player_ship;
   units = *(char **)(ship + 0x20);
   power = *(int *)(units + 0x81c);
   maximum = *(int *)(units + 0x824);
@@ -209,7 +211,7 @@ int ship_engines_percent(int ship)
   int maximum;
 
   if (ship == 0)
-    ship = DAT_001896a8;
+    ship = g_player_ship;
   units = *(char **)(ship + 0x20);
   power = *(int *)(units + 0x10a4);
   maximum = *(int *)(units + 0x10ac);
@@ -235,7 +237,7 @@ int ship_units08_12_percent(int ship)
   int maximum;
 
   if (ship == 0)
-    ship = DAT_001896a8;
+    ship = g_player_ship;
   units = *(char **)(ship + 0x20);
   power = *(int *)(units + 0x510);
   maximum = *(int *)(units + 0x518);
@@ -264,7 +266,7 @@ int ship_total_power_percent(int ship)
   power = 0;
   maximum = 0;
   if (ship == 0)
-    ship = DAT_001896a8;
+    ship = g_player_ship;
   units = *(char **)(ship + 0x20);
   for (i = 0; i < *(int *)(ship + 0x24); i++) {
     power += *(int *)(i * 0x9c + units + 0x30);
@@ -287,7 +289,7 @@ void ship_set_power_requests(int ship)
   int type;
 
   if (ship == 0)
-    ship = DAT_001896a8;
+    ship = g_player_ship;
   units = *(char **)(ship + 0x20);
   pools = (char *)(ship + 0x58);
   for (i = 0; i < *(int *)(ship + 0x24); i++) {
@@ -311,18 +313,16 @@ void ship_set_power_requests(int ship)
 void gl_reset_all_damage(void)
 
 {
-#define DAT_001896a8 (*(SHIPUNIT **)&DAT_001896a8)
-  if (DAT_001896a8 != 0) {
-    memcpy((void *)DAT_001896a8->field32_0x20, enterprise_unit_defaults, DAT_001896a8->field33_0x24 * 0x9c);
+  if ((*(SHIPUNIT **)&g_player_ship) != 0) {
+    memcpy((void *)(*(SHIPUNIT **)&g_player_ship)->field32_0x20, enterprise_unit_defaults, (*(SHIPUNIT **)&g_player_ship)->field33_0x24 * 0x9c);
   }
-  gl_reset_timers(DAT_001896a8);
-  gl_init_power_block(DAT_001896a8,&DAT_001896a8->field_0x58);
+  gl_reset_timers((*(SHIPUNIT **)&g_player_ship));
+  gl_init_power_block((*(SHIPUNIT **)&g_player_ship),&(*(SHIPUNIT **)&g_player_ship)->field_0x58);
   mono_print("\n\n\n\nDAMAGE RESET\n\n\n\n");
   fx_set_alert_level_quiet(0);
-  g_flight_flag_c = 1;
+  g_space_redraw = 1;
   return;
 }
-#undef DAT_001896a8
 
 extern char g_unit_gauges[];          /**< DOS 0x161364: engineering gauges, 0x30 bytes each */
 extern int g_shield_unit_order[8];    /**< DOS 0x164bac: shield gauge i shows unit 0, 6, 1, 7, 2, 4, 5, 3 */
@@ -358,7 +358,7 @@ void gl_link_unit_gauges(SHIPUNIT *self)
 
   units = *(EngineeringUnitRecord **)((char *)self + 0x20);
   gauges = (GaugeRecord *)g_unit_gauges;
-  if (*(int *)((char *)self + 0x4c) == 0 || (int)self == DAT_001896a8) {
+  if (*(int *)((char *)self + 0x4c) == 0 || (int)self == g_player_ship) {
     for (i = 0; i < *(unsigned int *)((char *)self + 0x24); i++) {
       if (i <= 7)
         unit = g_shield_unit_order[i];
@@ -402,7 +402,7 @@ void gl_ship_unlink_gauges(SHIPUNIT *self)
   int local_14;
   
   local_14 = self->field32_0x20;
-  if (((uint)(self->field46_0x4c) == (uint)(0)) || ((uint)(self) == (uint)(DAT_001896a8))) {
+  if (((uint)(self->field46_0x4c) == (uint)(0)) || ((uint)(self) == (uint)(g_player_ship))) {
     for (local_20 = 0; local_20 < self->field33_0x24; local_20++) {
       local_1c = *(int *)(local_20 * 0x9c + local_14 + 0x88);
       local_18 = *(int *)(local_20 * 0x9c + local_14 + 0x8c);
@@ -431,8 +431,8 @@ SHIPUNIT * gl_ship_create(int param_1)
 
   int bVar3 = 1;
   if ((param_1 == 0) || (*(int *)(param_1 + 0x15) >> 0x18 == 2)) {
-    if (DAT_001896a8 != 0) {
-      local_1c = (SHIPUNIT *)(DAT_001896a8);
+    if (g_player_ship != 0) {
+      local_1c = (SHIPUNIT *)(g_player_ship);
       bVar3 = 0;
     }
     else {
@@ -753,7 +753,7 @@ void gl_build_zone_lists(SHIPUNIT *self)
 void gl_free_zone_lists(SHIPUNIT *self)
 
 {
-  if (((uint)(self->field46_0x4c) == (uint)(0)) || ((uint)(self) == (uint)(DAT_001896a8))) {
+  if (((uint)(self->field46_0x4c) == (uint)(0)) || ((uint)(self) == (uint)(g_player_ship))) {
     if (self->field34_0x28 != (Menu *)0x0) {
       lists_free(self->field34_0x28,0);
     }
@@ -827,7 +827,7 @@ void gl_reset_timers(SHIPUNIT *self)
   int local_14;
   
   if (self == (SHIPUNIT *)0x0) {
-    self = (SHIPUNIT *)(DAT_001896a8);
+    self = (SHIPUNIT *)(g_player_ship);
   }
   if (self != (SHIPUNIT *)0x0) {
     for (local_14 = 0; local_14 < (int)self->field33_0x24; local_14++) {
@@ -848,9 +848,9 @@ void gl_reset_timers(SHIPUNIT *self)
   return;
 }
 
-#define g_pal_queue_count (*(char **)&DAT_00210d38)   /* DOS 0x210d38: the queue's entry-count byte */
-/** Pointer to the end of the palette-change queue buffer (g_pal_queue_buf + 1). [inf] Was Ghidra DAT_00210d3c (DOS 0x210d3c). */
-#define g_pal_queue_end (*(char **)&DAT_00210d3c)     /* DOS 0x210d3c: where the next entry goes */
+extern char *g_pal_queue_count;  /**< DOS 0x210d38: the queue's entry-count byte */
+/** Pointer to the end of the palette-change queue buffer (g_pal_queue_buf + 1). [inf] (DOS 0x210d3c) */
+extern char *g_pal_queue_end;  /**< DOS 0x210d3c: where the next entry goes */
 /** Queue a palette change for the next flush (gl_palette_flush): an entry of count, first colour and count RGB triples,
  *  starting the queue (gl_palette_queue_init) when it is empty.
  *  @note DOS VA 0x71a4c [asm]. */
@@ -866,29 +866,25 @@ void gl_palette_queue(int first, int count, char *rgb)
   for (i = 0; i < count * 3; i++)
     *g_pal_queue_end++ = *rgb++;
 }
-#undef g_pal_queue_count
-#undef g_pal_queue_end
 
-#define DAT_00210d38 (*(int **)&DAT_00210d38)
 /** Send the queued palette changes (DOS 0x210b38: count byte, then entries) to the display (palette_write_queue)
  *  and empty the queue.
  *  @note DOS VA 0x71ac8 [asm]. */
 void gl_palette_flush(void)
 {
-  palette_write_queue(&DAT_00210b38);
-  DAT_00210d3c = (undefined4)(&g_pal_queue_buf_data);
-  **(char **)&DAT_00210d38 = 0;
+  palette_write_queue(&g_pal_queue_buf);
+  (*(undefined4 *)&g_pal_queue_end) = (undefined4)(&g_pal_queue_buf_data);
+  **(char **)&(*(int **)((undefined4 *)&g_pal_queue_count)) = 0;
 }
-#undef DAT_00210d38
 
 /** @brief Empties the palette queue.
  *  @note DOS VA 0x71af9, 45 bytes. */
 void gl_palette_queue_init(void)
 
 {
-  DAT_00210d38 = (undefined4)(&DAT_00210b38);
-  DAT_00210d3c = (undefined4)(&g_pal_queue_buf_data);
-  *(char *)DAT_00210d38 = 0;
+  (*(undefined4 *)&g_pal_queue_count) = (undefined4)(&g_pal_queue_buf);
+  (*(undefined4 *)&g_pal_queue_end) = (undefined4)(&g_pal_queue_buf_data);
+  *(char *)(*(undefined4 *)&g_pal_queue_count) = 0;
   return;
 }
 
@@ -1056,14 +1052,14 @@ void gl_init_power_block(SHIPUNIT *self,undefined4 *param_2)
   int local_14;
   
   if (self == (SHIPUNIT *)0x0) {
-    self = (SHIPUNIT *)(DAT_001896a8);
+    self = (SHIPUNIT *)(g_player_ship);
   }
   iVar1 = self->field32_0x20;
   for (local_20 = 0; local_20 < (int)self->field33_0x24; local_20++) {
     *(undefined4 *)(local_20 * 0x9c + iVar1 + 0x4c) = 0;
     *(undefined4 *)(local_20 * 0x9c + iVar1 + 0x48) = 0;
   }
-  if ((uint)(self) == (uint)(DAT_001896a8)) {
+  if ((uint)(self) == (uint)(g_player_ship)) {
     local_1c = 0x21;
     local_18 = 0x22;
     local_14 = 0x20;
@@ -1227,7 +1223,7 @@ void gl_gauge_drag(int ship, int panel, int *gauge)
   float scaled;
   float frac;
 
-  if (ship == DAT_001896a8)
+  if (ship == g_player_ship)
     unit_index = 0x20;
   else
     unit_index = 0x11;
@@ -1423,7 +1419,7 @@ void gl_update_ship_power(int ship)
   *(int *)(ship + 0xbc) = 0;
   *(int *)(ship + 0xb8) = 0;
   if (*(int *)(ship + 0x54) < (int)g_game_clock) {
-    if (ship != DAT_001896a8 || *(byte *)(g_engineering_env + 0xac)) {
+    if (ship != g_player_ship || *(byte *)(g_engineering_env + 0xac)) {
       if (*(int *)(ship + 0x4c) != 0) {
         ai_update_ship_condition(ship);
       }
@@ -1431,7 +1427,7 @@ void gl_update_ship_power(int ship)
         ship_status_report(ship, 0);
       }
     }
-    else if (ship == DAT_001896a8) {
+    else if (ship == g_player_ship) {
       ship_status_report(ship, 0);
     }
     *(int *)(ship + 0x54) = g_game_clock + 0x5af;
@@ -1480,7 +1476,7 @@ void gl_update_ship_power(int ship)
       break;
     }
   }
-  if (ship == DAT_001896a8) {
+  if (ship == g_player_ship) {
     unit = (EngineeringPowerUnit *)(*(int *)(ship + 0x20) + 0xe04);
     int life_support_percent = (int)((double)unit->current_power / unit->maximum_power * 100.0);
     if (life_support_percent <= (int)g_life_support_last) {
@@ -1613,7 +1609,7 @@ void ship_reactor_tick(int ship_address)
 
   frame.wear = 0;
   frame.enterprise = 0;
-  if (ship_address == DAT_001896a8) {
+  if (ship_address == g_player_ship) {
     frame.reserve_index = 0x20;
     frame.primary_index = 0x22;
     frame.secondary_index = 0x21;
@@ -1668,7 +1664,7 @@ void ship_reactor_tick(int ship_address)
     }
     frame.efficiency = (int)(frame.load * frame.condition * reactor_primary_efficiency_scale);
     if (frame.wear) {
-      if (ship_address == DAT_001896a8) {
+      if (ship_address == g_player_ship) {
         if (frame.system->condition <= 0x32 || frame.efficiency < 0x36) {
           reactor_warning(0, frame.efficiency, frame.system->condition);
         }
@@ -1723,7 +1719,7 @@ void ship_reactor_tick(int ship_address)
     frame.efficiency = (int)(frame.load * frame.condition * reactor_secondary_efficiency_scale);
     if (frame.wear) {
       if (frame.system->condition <= 0x32 || frame.efficiency < 0x36) {
-        if (ship_address == DAT_001896a8) {
+        if (ship_address == g_player_ship) {
           reactor_warning(1, frame.efficiency, frame.system->condition);
         }
       }
@@ -1804,9 +1800,9 @@ void gl_unit_damage_tick(int ship, char *unit)
   pools = (char *)(ship + 0x58);
   gauge = *(int **)(unit + 0x8c);
   power_gauge = *(int **)(unit + 0x88);
-  if (ship == DAT_001896a8)
+  if (ship == g_player_ship)
     player = 1;
-  if (ship != DAT_001896a8 || *(char *)(g_engineering_env + 0xac) != (char)0)
+  if (ship != g_player_ship || *(char *)(g_engineering_env + 0xac) != (char)0)
   if (*(int *)(unit + 0x94) != *(int *)(unit + 0x60)) {
     *(int *)(unit + 0x64) > *(int *)(unit + 0x94) ? (*(int *)(unit + 0x64))-- :
       *(int *)(unit + 0x64) < *(int *)(unit + 0x94) ? (*(int *)(unit + 0x64))++ : *(int *)(unit + 0x64);
@@ -1886,7 +1882,7 @@ void gl_unit_power_tick(int ship, char *unit)
     }
     return;
   }
-  if (ship != DAT_001896a8 || *(char *)(g_engineering_env + 0xac) != (char)0) {
+  if (ship != g_player_ship || *(char *)(g_engineering_env + 0xac) != (char)0) {
     if ((int)g_game_clock > U(0x58)) {
       if (U(0x98) != U(0x30)) {
         if (U(0x90) != 0)
@@ -1954,7 +1950,7 @@ void gl_unit_power_step(int ship, char *unit)
   player = 0;
   pools = (char *)(ship + 0x58);
   gauge = *(int **)(unit + 0x88);
-  if (ship == DAT_001896a8)
+  if (ship == g_player_ship)
     player = 1;
   if (*(int *)(unit + 0x60) > 0) {
     if (gauge != 0) {
@@ -1980,7 +1976,7 @@ void gl_unit_power_step(int ship, char *unit)
       *(int *)(unit + 0x48) = g_game_clock;
     }
   }
-  if (ship != DAT_001896a8 || *(char *)(g_engineering_env + 0xac) != (char)0)
+  if (ship != g_player_ship || *(char *)(g_engineering_env + 0xac) != (char)0)
   if ((int)g_game_clock > *(int *)(unit + 0x58)) {
     if (*(int *)(unit + 0x98) != *(int *)(unit + 0x30)) {
       if (*(int *)(unit + 0x90) != 0)

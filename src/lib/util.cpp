@@ -44,41 +44,41 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 
-/** Mouse pointer X. [asm] Was Ghidra DAT_00158384 (DOS 0x158384). */
-#define g_mouse_x (DAT_00158384)
+/** Mouse pointer X. [asm] (DOS 0x158384) */
+extern undefined4 g_mouse_x;  /**< DOS 0x158384 */
 
-/** Mouse pointer Y. [asm] Was Ghidra DAT_00158388 (DOS 0x158388). */
-#define g_mouse_y (DAT_00158388)
+/** Mouse pointer Y. [asm] (DOS 0x158388) */
+extern undefined4 g_mouse_y;  /**< DOS 0x158388 */
 
-/** Flag latched by flight_combined_reactor_output (also tested there). Note: this function mixes movie, palette and window code that has little to do with reactor output. [inf] Was Ghidra DAT_0020fb74 (DOS 0x20fb74). */
-#define g_flight_latch_a (DAT_0020fb74)
+/** Flag latched by flight_combined_reactor_output (also tested there). Note: this function mixes movie, palette and window code that has little to do with reactor output. [inf] (DOS 0x20fb74) */
+extern undefined4 g_flight_latch_a;  /**< DOS 0x20fb74 */
 
-/** Flag cleared by flight_combined_reactor_output. [inf] Was Ghidra DAT_0020fb78 (DOS 0x20fb78). */
-#define g_flight_latch_b (DAT_0020fb78)
+/** Flag cleared by flight_combined_reactor_output. [inf] (DOS 0x20fb78) */
+extern undefined4 g_flight_latch_b;  /**< DOS 0x20fb78 */
 
-/** Selected menu item, 0xffffffff = none. [inf] Was Ghidra DAT_001680f0 (DOS 0x1680f0). */
-#define g_menu_selected (DAT_001680f0)
+/** Selected menu item, 0xffffffff = none. [inf] (DOS 0x1680f0) */
+extern undefined4 g_menu_selected;  /**< DOS 0x1680f0 */
 
-/** Non-zero when the monochrome debug monitor output is enabled. [asm] Was Ghidra DAT_001896ac (DOS 0x1896ac). */
-#define g_mono_enabled (DAT_001896ac)
+/** Non-zero when the monochrome debug monitor output is enabled. [asm] (DOS 0x1896ac) */
+extern undefined4 g_mono_enabled;  /**< DOS 0x1896ac */
 
-/** Saved text attribute byte for the monochrome monitor. [inf] Was Ghidra DAT_001032b8 (DOS 0x1032b8). */
-#define g_mono_saved_attr (DAT_001032b8)
+/** Saved text attribute byte for the monochrome monitor. [inf] (DOS 0x1032b8) */
+extern undefined1 g_mono_saved_attr;  /**< DOS 0x1032b8 */
 
-/** Set to 1 while key_poll_raw is waiting on the keyboard. [inf] Was Ghidra DAT_0020fb68 (DOS 0x20fb68). */
-#define g_key_polling (DAT_0020fb68)
+/** Set to 1 while key_poll_raw is waiting on the keyboard. [inf] (DOS 0x20fb68) */
+extern undefined4 g_key_polling;  /**< DOS 0x20fb68 */
 
-/** Cheat-word matcher active flag (1 = collecting letters). [inf] Was Ghidra DAT_0020fb64 (DOS 0x20fb64). */
-#define g_cheat_active (DAT_0020fb64)
+/** Cheat-word matcher active flag (1 = collecting letters). [inf] (DOS 0x20fb64) */
+extern undefined4 g_cheat_active;  /**< DOS 0x20fb64 */
 
-/** Cheat enable flag, copied from g_flight_latch_a state. [inf] Was Ghidra DAT_0020fb70 (DOS 0x20fb70). */
-#define g_cheat_enabled (DAT_0020fb70)
+/** Cheat enable flag, copied from g_flight_latch_a state. [inf] (DOS 0x20fb70) */
+extern undefined4 g_cheat_enabled;  /**< DOS 0x20fb70 */
 
-/** Index of the cheat word being matched (-1 = none). [inf] Was Ghidra DAT_0010332c (DOS 0x10332c). */
-#define g_cheat_match_index (DAT_0010332c)
+/** Index of the cheat word being matched (-1 = none). [inf] (DOS 0x10332c) */
+extern undefined4 g_cheat_match_index;  /**< DOS 0x10332c */
 
-/** Position in the current cheat word. [inf] Was Ghidra DAT_0020fb60 (DOS 0x20fb60). */
-#define g_cheat_pos (DAT_0020fb60)
+/** Position in the current cheat word. [inf] (DOS 0x20fb60) */
+extern undefined4 g_cheat_pos;  /**< DOS 0x20fb60 */
 
 
 /** The mouse record of the window code (0x30 bytes). */
@@ -184,29 +184,27 @@ struct PanelData {
   ToggleButton *toggles;          /**< +0x90 */
 };
 
-extern signed char DAT_0010330c[];
-extern char *PTR_s_august13_00103330;
 /** The panel data. [asm] DOS 0x1896a4. */
-#define g_panel_data (*(PanelData **)&DAT_001896a4)
+extern PanelData *g_space_env;  /**< DOS 0x1896a4 */
 /** The debug monitor's window. */
 #define g_mono_window (*(WinWINDOW **)&g_mono_print_window)
 /** Text formatted by mono_print, 0x100 bytes. [asm] DOS 0x20fa5c. */
-#define g_mono_text ((char *)&DAT_0020fa5c)
+extern char g_mono_text[];  /**< DOS 0x20fa5c */
 /** Text cursor of the debug monitor. [asm] DOS 0x20fb5c, 0x20fb5d. */
-#define g_mono_column (*(unsigned char *)&DAT_0020fb5c)
-#define g_mono_row (*(unsigned char *)&DAT_0020fb5d)
+extern unsigned char g_mono_column;  /**< DOS 0x20fb5c */
+extern unsigned char g_mono_row;  /**< DOS 0x20fb5d */
 /** Keypad keys held down, ended by -1. [asm] DOS 0x20fb6c. */
-#define g_keypad_held (*(signed char **)&DAT_0020fb6c)
+extern signed char *g_keypad_held;  /**< DOS 0x20fb6c */
 /** The last key, split up. [asm] DOS 0x20fb7c. */
-#define g_key (*(KeyState *)&DAT_0020fb7c)
+extern KeyState g_key;  /**< DOS 0x20fb7c */
 /** The last command code. [asm] DOS 0x1032bc. */
-#define g_key_command (*(int *)&DAT_001032bc)
+extern int g_key_command;  /**< DOS 0x1032bc */
 /** Command code of each keypad key. [asm] DOS 0x1031a4. */
-#define g_keypad_codes ((int *)&PTR_DAT_001031a4)
+extern int g_keypad_codes[];  /**< DOS 0x1031a4 */
 /** The word that must be typed next. [asm] DOS 0x10330c. */
-#define g_cheat_word DAT_0010330c
+extern signed char g_cheat_word[];  /**< DOS 0x10330c */
 /** The seven second words. [asm] DOS 0x103330. */
-#define g_cheat_list ((signed char **)&PTR_s_august13_00103330)
+extern signed char *g_cheat_list[];  /**< DOS 0x103330 */
 /** The clock as a signed number. */
 #define g_clock (*(int *)&g_game_clock)
 
@@ -1108,14 +1106,14 @@ void toggle_draw_pressed(ToggleButton *button)
  *  @note [asm] DOS VA 0x2944d, 146 bytes. */
 void toggle_debug_option(ToggleButton *button)
 {
-  g_panel_data->option = !g_panel_data->option;
-  if (g_panel_data->option != (char)0) {
-    button->light = g_panel_data->images->light_on;
-    button->pressed_light = g_panel_data->images->light_off;
+  g_space_env->option = !g_space_env->option;
+  if (g_space_env->option != (char)0) {
+    button->light = g_space_env->images->light_on;
+    button->pressed_light = g_space_env->images->light_off;
   }
   else {
-    button->light = g_panel_data->images->light_off;
-    button->pressed_light = g_panel_data->images->light_on;
+    button->light = g_space_env->images->light_off;
+    button->pressed_light = g_space_env->images->light_on;
   }
   toggle_draw_released(button);
 }
@@ -1129,15 +1127,15 @@ void toggle_add_click_areas(ClickAreaList *list,unsigned first,unsigned last,int
   ToggleButton *button;
 
   for (i = first; i <= last; i++) {
-    button = &g_panel_data->toggles[i];
+    button = &g_space_env->toggles[i];
     button->pressed = 0;
     button->time = 0;
     list->areas[*count].kind = 7;
     list->areas[*count].object = button;
-    list->areas[*count].left = g_panel_data->toggles[i].area_left;
-    list->areas[*count].top = g_panel_data->toggles[i].area_top;
-    list->areas[*count].right = g_panel_data->toggles[i].area_right;
-    list->areas[*count].bottom = g_panel_data->toggles[i].area_bottom;
+    list->areas[*count].left = g_space_env->toggles[i].area_left;
+    list->areas[*count].top = g_space_env->toggles[i].area_top;
+    list->areas[*count].right = g_space_env->toggles[i].area_right;
+    list->areas[*count].bottom = g_space_env->toggles[i].area_bottom;
     list->areas[*count].text = "DEBUG: Toggle";
     list->areas[*count].callback = (void *)toggle_draw_pressed;
     ++*count;

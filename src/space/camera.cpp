@@ -42,8 +42,11 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+extern undefined *g_camera_update_funcs;  /**< DOS 0x167e98 */
+extern undefined *g_camera_fly_by_func;  /**< DOS 0x167ed8 */
+extern undefined4 g_camera_shots;  /**< DOS 0x211340 */
 
-/** One queued camera shot (0x18 bytes, stack of 50 at DAT_00211340). [asm] 0x8f45c */
+/** One queued camera shot (0x18 bytes, stack of 50 at g_camera_shots). [asm] 0x8f45c */
 struct CameraShot {
   undefined *update;                /* +0x00: the function that moves the camera */
   int ship;                         /* +0x04 */
@@ -57,131 +60,131 @@ struct CameraLifetime {
   int duration;
   int field_0x4;
 };
-#define g_camera_lifetimes ((CameraLifetime *)((char *)&DAT_00167da4 + 0x54))
+extern CameraLifetime g_camera_lifetimes[];  /**< DOS 0x167df8 */
 
 
-/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra DAT_001896a4 (DOS 0x1896a4). */
-#define g_space_env_ptr (DAT_001896a4)
+/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
+extern undefined4 g_space_env;  /**< DOS 0x1896a4 */
 
-/** Upper 128 colours of g_palette (g_palette + 0x180). [asm] Was Ghidra DAT_0020f868 (DOS 0x20f868). */
-#define g_palette_upper_half (DAT_0020f868)
+/** Upper 128 colours of g_palette (g_palette + 0x180). [asm] (DOS 0x20f868) */
+extern undefined4 g_palette_upper_half;  /**< DOS 0x20f868 */
 
-/** Set to 1 by reactor_warning while the warning is showing. [inf] Was Ghidra DAT_00210df8 (DOS 0x210df8). */
-#define g_reactor_warning_active (DAT_00210df8)
+/** Set to 1 by reactor_warning while the warning is showing. [inf] (DOS 0x210df8) */
+extern undefined4 g_reactor_warning_active;  /**< DOS 0x210df8 */
 
-/** Space combat state flags (bit 0 and bit 1 tested in space_run_combat). [inf] Was Ghidra DAT_00210df4 (DOS 0x210df4). */
-#define g_space_flags (DAT_00210df4)
+/** Space combat state flags (bit 0 and bit 1 tested in space_run_combat). [inf] (DOS 0x210df4) */
+extern undefined1 g_space_flags;  /**< DOS 0x210df4 */
 
-/** Set to 3 during space initialisation. [inf] Was Ghidra DAT_00210e18 (DOS 0x210e18). */
-#define g_space_init_mode (DAT_00210e18)
+/** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
+extern undefined4 g_space_init_mode;  /**< DOS 0x210e18 */
 
-/** Non-zero while ship explosions need updating. [inf] Was Ghidra DAT_00167f90 (DOS 0x167f90). */
-#define g_ship_explosion_active (DAT_00167f90)
+/** Non-zero while ship explosions need updating. [inf] (DOS 0x167f90) */
+extern undefined1 g_ship_explosion_active;  /**< DOS 0x167f90 */
 
-/** Non-zero once the computer rectangle has been set. [inf] Was Ghidra DAT_00210350 (DOS 0x210350). */
-#define g_computer_rect_valid (DAT_00210350)
+/** Non-zero once the computer rectangle has been set. [inf] (DOS 0x210350) */
+extern undefined4 g_course_pending;  /**< DOS 0x210350 */
 
-/** Scanner ship pointer A (texture/AI info tested before drawing). [inf] Was Ghidra DAT_00211378 (DOS 0x211378). */
-#define g_scanner_ship_a (DAT_00211378)
+/** Scanner ship pointer A (texture/AI info tested before drawing). [inf] (DOS 0x211378) */
+extern undefined4 g_scanner_ship_a;  /**< DOS 0x211378 */
 
-/** Scanner ship pointer B. [inf] Was Ghidra DAT_00211374 (DOS 0x211374). */
-#define g_scanner_ship_b (DAT_00211374)
+/** Scanner ship pointer B. [inf] (DOS 0x211374) */
+extern undefined4 g_scanner_ship_b;  /**< DOS 0x211374 */
 
-/** Default value 0x2da stored by camera_try_warp_out. [inf] Was Ghidra DAT_00210354 (DOS 0x210354). */
-#define g_camera_default_angle (DAT_00210354)
+/** Default value 0x2da stored by camera_try_warp_out. [inf] (DOS 0x210354) */
+extern undefined4 g_course_warp;  /**< DOS 0x210354 */
 
-/** Per-camera-mode game-clock deadlines (dword array) before it may be chosen again. [inf] Was Ghidra DAT_002112e8 (DOS 0x2112e8). */
-#define g_camera_cooldowns (DAT_002112e8)
+/** Per-camera-mode game-clock deadlines (dword array) before it may be chosen again. [inf] (DOS 0x2112e8) */
+extern undefined1 g_camera_cooldowns;  /**< DOS 0x2112e8 */
 
-/** Per-camera-mode priority values (dword array) compared with param_3. [inf] Was Ghidra DAT_002112c8 (DOS 0x2112c8). */
-#define g_camera_priorities (DAT_002112c8)
+/** Per-camera-mode priority values (dword array) compared with param_3. [inf] (DOS 0x2112c8) */
+extern undefined1 g_camera_priorities;  /**< DOS 0x2112c8 */
 
-/** Per-camera-mode parameter table (dword per mode). [inf] Was Ghidra DAT_00167da4 (DOS 0x167da4). */
-#define g_camera_mode_params (DAT_00167da4)
+/** Per-camera-mode parameter table (dword per mode). [inf] (DOS 0x167da4) */
+extern undefined1 g_camera_mode_params;  /**< DOS 0x167da4 */
 
-/** Float scale applied to a ship's radius (+0x2c) for camera distance. [inf] Was Ghidra DAT_00167ee4 (DOS 0x167ee4). */
-#define g_camera_radius_scale (DAT_00167ee4)
+/** Float scale applied to a ship's radius (+0x2c) for camera distance. [inf] (DOS 0x167ee4) */
+extern undefined4 g_camera_zoom;  /**< DOS 0x167ee4 */
 
-/** Game-clock deadline before the next camera cut. [inf] Was Ghidra DAT_00211308 (DOS 0x211308). */
-#define g_camera_cut_deadline (DAT_00211308)
+/** Game-clock deadline before the next camera cut. [inf] (DOS 0x211308) */
+extern undefined4 g_camera_cut_deadline;  /**< DOS 0x211308 */
 
-/** Counter incremented per camera update. [inf] Was Ghidra DAT_0021130c (DOS 0x21130c). */
-#define g_camera_cut_counter_a (DAT_0021130c)
+/** Counter incremented per camera update. [inf] (DOS 0x21130c) */
+extern undefined4 g_camera_cut_counter_a;  /**< DOS 0x21130c */
 
-/** Second counter incremented per camera update. [inf] Was Ghidra DAT_00211310 (DOS 0x211310). */
-#define g_camera_cut_counter_b (DAT_00211310)
+/** Second counter incremented per camera update. [inf] (DOS 0x211310) */
+extern undefined4 g_camera_cut_counter_b;  /**< DOS 0x211310 */
 
-/** Divisor of a ship's radius (field 0x2c) when testing whether it is in range of the camera focus. [dec] Was Ghidra DAT_000fc6c4 (DOS 0xfc6c4). */
-#define g_camera_radius_divisor (DAT_000fc6c4)
+/** Divisor of a ship's radius (field 0x2c) when testing whether it is in range of the camera focus. [dec] (DOS 0xfc6c4) */
+extern undefined1 g_camera_radius_divisor;  /**< DOS 0xfc6c4 */
 
-/** Game-clock deadline until which the camera keeps its current ship. [inf] Was Ghidra DAT_00211318 (DOS 0x211318). */
-#define g_camera_hold_deadline (DAT_00211318)
+/** Game-clock deadline until which the camera keeps its current ship. [inf] (DOS 0x211318) */
+extern undefined4 g_camera_hold_deadline;  /**< DOS 0x211318 */
 
-/** Ship the camera is currently holding. [inf] Was Ghidra DAT_00211314 (DOS 0x211314). */
-#define g_camera_held_ship (DAT_00211314)
+/** Ship the camera is currently holding. [inf] (DOS 0x211314) */
+extern undefined4 g_camera_held_ship;  /**< DOS 0x211314 */
 
-/** Accumulated camera time (adds param_1 each call). [inf] Was Ghidra DAT_0021133c (DOS 0x21133c). */
-#define g_camera_time_accum (DAT_0021133c)
+/** Accumulated camera time (adds param_1 each call). [inf] (DOS 0x21133c) */
+extern undefined4 g_camera_time_accum;  /**< DOS 0x21133c */
 
-/** Double upper bound of the camera distance test in camera_aim_at_target. [inf] Was Ghidra DAT_000fc6cc (DOS 0xfc6cc). */
-#define g_camera_dist_max (DAT_000fc6cc)
+/** Double upper bound of the camera distance test in camera_aim_at_target. [inf] (DOS 0xfc6cc) */
+extern undefined1 g_camera_dist_max;  /**< DOS 0xfc6cc */
 
-/** Double lower bound of the camera distance test. [inf] Was Ghidra DAT_000fc6d4 (DOS 0xfc6d4). */
-#define g_camera_dist_min (DAT_000fc6d4)
+/** Double lower bound of the camera distance test. [inf] (DOS 0xfc6d4) */
+extern undefined1 g_camera_dist_min;  /**< DOS 0xfc6d4 */
 
-/** Float scale of the radius for the camera offset in camera_mode_rear_chase. [inf] Was Ghidra DAT_000fc6dc (DOS 0xfc6dc). */
-#define g_camera_offset_scale_a (DAT_000fc6dc)
+/** Float scale of the radius for the camera offset in camera_mode_rear_chase. [inf] (DOS 0xfc6dc) */
+extern undefined1 g_camera_offset_scale_a;  /**< DOS 0xfc6dc */
 
-/** Double scale of the radius for the camera offset in camera_place_behind_turret. [inf] Was Ghidra DAT_000fc6e0 (DOS 0xfc6e0). */
-#define g_camera_offset_scale_b (DAT_000fc6e0)
+/** Double scale of the radius for the camera offset in camera_place_behind_turret. [inf] (DOS 0xfc6e0) */
+extern undefined1 g_camera_offset_scale_b;  /**< DOS 0xfc6e0 */
 
-/** Float minimum distance in camera_mode_torpedo. [inf] Was Ghidra DAT_000fc6e8 (DOS 0xfc6e8). */
-#define g_camera_min_distance (DAT_000fc6e8)
+/** Float minimum distance in camera_mode_torpedo. [inf] (DOS 0xfc6e8) */
+extern undefined1 g_camera_min_distance;  /**< DOS 0xfc6e8 */
 
-/** Cleared by camera_mode_fly_in before recomputing the distance. [inf] Was Ghidra DAT_00211320 (DOS 0x211320). */
-#define g_camera_dist_valid (DAT_00211320)
+/** Cleared by camera_mode_fly_in before recomputing the distance. [inf] (DOS 0x211320) */
+extern undefined4 g_camera_dist_valid;  /**< DOS 0x211320 */
 
-/** Float distance from the camera to the focus ship (vec_distance = vector length). [inf] Was Ghidra DAT_0021131c (DOS 0x21131c). */
-#define g_camera_distance (DAT_0021131c)
+/** Float distance from the camera to the focus ship (vec_distance = vector length). [inf] (DOS 0x21131c) */
+extern undefined4 g_camera_distance;  /**< DOS 0x21131c */
 
-/** Double lower distance bound in camera_mode_fly_in. [inf] Was Ghidra DAT_000fc6ec (DOS 0xfc6ec). */
-#define g_camera_dist_lower (DAT_000fc6ec)
+/** Double lower distance bound in camera_mode_fly_in. [inf] (DOS 0xfc6ec) */
+extern undefined1 g_camera_dist_lower;  /**< DOS 0xfc6ec */
 
-/** Float factor applied in camera_mode_fly_in. [inf] Was Ghidra DAT_000fc6f4 (DOS 0xfc6f4). */
-#define g_camera_scale_a (DAT_000fc6f4)
+/** Float factor applied in camera_mode_fly_in. [inf] (DOS 0xfc6f4) */
+extern undefined1 g_camera_scale_a;  /**< DOS 0xfc6f4 */
 
-/** Float factor applied in camera_mode_fly_in. [inf] Was Ghidra DAT_000fc6f8 (DOS 0xfc6f8). */
-#define g_camera_scale_b (DAT_000fc6f8)
+/** Float factor applied in camera_mode_fly_in. [inf] (DOS 0xfc6f8) */
+extern undefined1 g_camera_scale_b;  /**< DOS 0xfc6f8 */
 
-/** Float factor applied in camera_mode_fly_in. [inf] Was Ghidra DAT_000fc6fc (DOS 0xfc6fc). */
-#define g_camera_scale_c (DAT_000fc6fc)
+/** Float factor applied in camera_mode_fly_in. [inf] (DOS 0xfc6fc) */
+extern undefined1 g_camera_scale_c;  /**< DOS 0xfc6fc */
 
-/** Camera state value cleared by camera_mode_roll_orbit. [inf] Was Ghidra DAT_00211328 (DOS 0x211328). */
-#define g_camera_state_a (DAT_00211328)
+/** Camera state value cleared by camera_mode_roll_orbit. [inf] (DOS 0x211328) */
+extern undefined4 g_camera_state_a;  /**< DOS 0x211328 */
 
-/** Scaled radius of the first focus ship. [inf] Was Ghidra DAT_0021132c (DOS 0x21132c). */
-#define g_camera_scaled_radius_a (DAT_0021132c)
+/** Scaled radius of the first focus ship. [inf] (DOS 0x21132c) */
+extern undefined4 g_camera_scaled_radius_a;  /**< DOS 0x21132c */
 
-/** Camera state value cleared by camera_mode_roll_orbit. [inf] Was Ghidra DAT_00211324 (DOS 0x211324). */
-#define g_camera_state_b (DAT_00211324)
+/** Camera state value cleared by camera_mode_roll_orbit. [inf] (DOS 0x211324) */
+extern undefined4 g_camera_state_b;  /**< DOS 0x211324 */
 
-/** Camera state value cleared by camera_mode_yaw_orbit. [inf] Was Ghidra DAT_00211338 (DOS 0x211338). */
-#define g_camera_state_c (DAT_00211338)
+/** Camera state value cleared by camera_mode_yaw_orbit. [inf] (DOS 0x211338) */
+extern undefined4 g_camera_state_c;  /**< DOS 0x211338 */
 
-/** Scaled radius of the second focus ship. [inf] Was Ghidra DAT_00211330 (DOS 0x211330). */
-#define g_camera_scaled_radius_b (DAT_00211330)
+/** Scaled radius of the second focus ship. [inf] (DOS 0x211330) */
+extern undefined4 g_camera_scaled_radius_b;  /**< DOS 0x211330 */
 
-/** Camera state value cleared by camera_mode_yaw_orbit. [inf] Was Ghidra DAT_00211334 (DOS 0x211334). */
-#define g_camera_state_d (DAT_00211334)
+/** Camera state value cleared by camera_mode_yaw_orbit. [inf] (DOS 0x211334) */
+extern undefined4 g_camera_state_d;  /**< DOS 0x211334 */
 
-/** Float blend factor in camera_frame_all_ships. [inf] Was Ghidra DAT_000fc700 (DOS 0xfc700). */
-#define g_camera_blend_a (DAT_000fc700)
+/** Float blend factor in camera_frame_all_ships. [inf] (DOS 0xfc700) */
+extern undefined1 g_camera_blend_a;  /**< DOS 0xfc700 */
 
-/** Float blend factor in camera_frame_all_ships. [inf] Was Ghidra DAT_000fc704 (DOS 0xfc704). */
-#define g_camera_blend_b (DAT_000fc704)
+/** Float blend factor in camera_frame_all_ships. [inf] (DOS 0xfc704) */
+extern undefined1 g_camera_blend_b;  /**< DOS 0xfc704 */
 
-/** Float blend factor in camera_frame_all_ships. [inf] Was Ghidra DAT_000fc708 (DOS 0xfc708). */
-#define g_camera_blend_c (DAT_000fc708)
+/** Float blend factor in camera_frame_all_ships. [inf] (DOS 0xfc708) */
+extern undefined1 g_camera_blend_c;  /**< DOS 0xfc708 */
 int matrix_to_euler(...);
 int matrix_from_dir_up(...);
 int camera_matrix(...);
@@ -281,16 +284,16 @@ void camera_try_warp_out(int ship)
     else {
       astro_set_ship_place(0);
     }
-    if (*(int *)&g_Combat_211380->field_0x38 != 0) {
-      g_vmstate->teamLead = *(Object **)&g_Combat_211380->field_0x38;
+    if (*(int *)&g_combat_state->field_0x38 != 0) {
+      g_vmstate->teamLead = *(Object **)&g_combat_state->field_0x38;
     }
     cpputils_clear_screen(0);
     palette = (void *)resmgr_load("STANDARD.PAL",resource_size_unused());
     memcpy(&g_palette_upper_half,palette,0x180);
     resmgr_free((Menu *)palette);
     cpputils_show_palette();
-    g_computer_rect_valid = 1;
-    g_camera_default_angle = 0x2da;
+    g_course_pending = 1;
+    g_course_warp = 0x2da;
     if ((bool)(g_space_flags & 4)) {
       space_panels_show();
     }
@@ -318,23 +321,23 @@ void camera_create(void)
 
 {
   
-  if (DAT_00211340 != 0) {
+  if (g_camera_shots != 0) {
     camera_free();
   }
-  DAT_00211340 = (undefined4)(mem_alloc(0x4b0,"Cameras","..\\space\\camera.cpp",0x134));
-  if (DAT_00211340 == 0) {
+  g_camera_shots = (undefined4)(mem_alloc(0x4b0,"Cameras","..\\space\\camera.cpp",0x134));
+  if (g_camera_shots == 0) {
     mono_print("%s\n","Out of memory.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\camera.cpp",0x135);
     sttng_fatal_error(0,"Out of memory.",config_error_exit_code());
   }
-  g_Camera_211344 = (Camera *)(mem_alloc(0x2c,"Camera","..\\space\\camera.cpp",0x137));
-  if (g_Camera_211344 == (Camera *)0x0) {
+  g_camera = (Camera *)(mem_alloc(0x2c,"Camera","..\\space\\camera.cpp",0x137));
+  if (g_camera == (Camera *)0x0) {
     mono_print("%s\n","Out of memory");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\camera.cpp",0x138);
     sttng_fatal_error(0,"Out of memory",config_error_exit_code());
   }
-  *(undefined4 *)&g_Camera_211344->field_0x28 = 0;
-  memset(g_Camera_211344,0,0x2c);
+  *(undefined4 *)&g_camera->field_0x28 = 0;
+  memset(g_camera,0,0x2c);
   camera_stack_clear();
   return;
 }
@@ -343,19 +346,17 @@ void camera_create(void)
 void camera_free(void)
 
 {
-  if (DAT_00211340 != 0) {
-    mem_free(DAT_00211340,"..\\space\\camera.cpp",0x14e);
-    DAT_00211340 = 0;
-    if (g_Camera_211344 != (Camera *)0x0) {
-      mem_free(g_Camera_211344,"..\\space\\camera.cpp",0x154);
-      g_Camera_211344 = (Camera *)0x0;
+  if (g_camera_shots != 0) {
+    mem_free(g_camera_shots,"..\\space\\camera.cpp",0x14e);
+    g_camera_shots = 0;
+    if (g_camera != (Camera *)0x0) {
+      mem_free(g_camera,"..\\space\\camera.cpp",0x154);
+      g_camera = (Camera *)0x0;
     }
   }
   return;
 }
 
-extern undefined * PTR_FUN_00167e98;
-#define DAT_00211340 (*(int **)&DAT_00211340)
 /** @brief Forces an immediate high-priority camera cut to the given ship and mode.
  *  @note [asm] DOS VA 0x8f3d6, 134 bytes. */
 void camera_cut_to(int ship, int mode)
@@ -365,19 +366,17 @@ void camera_cut_to(int ship, int mode)
   if (mode > -1 && mode < 0x13) {
     if (ship != 0 && *(int *)(ship + 0x24) == 0) {
       camera_stack_clear();
-      slot = (undefined4 *)(DAT_00211340);
+      slot = (undefined4 *)((*(int **)&g_camera_shots));
       slot[4] = g_game_clock + 0x16bc;
       slot[1] = ship;
       slot[2] = mode;
       slot[3] = 0xffffff;
       slot[5] = 0;
-      *slot = (undefined4)((&PTR_FUN_00167e98)[mode]);
+      *slot = (undefined4)((&g_camera_update_funcs)[mode]);
     }
   }
 }
-#undef DAT_00211340
 
-extern undefined * PTR_FUN_00167e98;
 /** @brief Queues a timed camera shot on the camera stack if cooldown and priority allow.
  *  @note [asm] DOS VA 0x8f45c, 401 bytes. */
 void camera_request(int ship, int mode, int priority)
@@ -390,7 +389,7 @@ void camera_request(int ship, int mode, int priority)
   int ship_slot;
 
   free_slot = 0;
-  if (*(char *)(g_space_env_ptr + 0x75) == '\0') {
+  if (*(char *)(g_space_env + 0x75) == '\0') {
     return;
   }
   if (ship == 0 || *(int *)(ship + 0x24) != 0) {
@@ -406,7 +405,7 @@ void camera_request(int ship, int mode, int priority)
     }
   }
   for (idx = 0; idx < 0x32; idx++) {
-    candidate = (CameraShot *)(DAT_00211340 + idx * 0x18);
+    candidate = (CameraShot *)(g_camera_shots + idx * 0x18);
     if (candidate->expires < (int)g_game_clock) {
       found_idx = idx;
       free_slot = candidate;
@@ -429,10 +428,10 @@ void camera_request(int ship, int mode, int priority)
   free_slot->priority = priority;
   free_slot->started = 0;
   if (free_slot->mode <= -1 || free_slot->mode >= 19) {
-    free_slot->update = (&PTR_FUN_00167e98)[0];
+    free_slot->update = (&g_camera_update_funcs)[0];
   }
   else {
-    free_slot->update = (&PTR_FUN_00167e98)[free_slot->mode];
+    free_slot->update = (&g_camera_update_funcs)[free_slot->mode];
   }
   ((int *)&g_camera_cooldowns)[ship_slot] = free_slot->expires;
   ((int *)&g_camera_priorities)[ship_slot] = priority;
@@ -443,8 +442,8 @@ void camera_request(int ship, int mode, int priority)
 void camera_stack_clear(void)
 
 {
-  if (DAT_00211340 != 0) {
-    memset(DAT_00211340,0,4);
+  if (g_camera_shots != 0) {
+    memset(g_camera_shots,0,4);
   }
   return;
 }
@@ -457,9 +456,9 @@ void camera_remove_ship(int param_1)
   undefined4 *puVar1;
   int local_14;
   
-  if (DAT_00211340 != 0) {
+  if (g_camera_shots != 0) {
     for (local_14 = 0; local_14 < 0x32; local_14++) {
-      puVar1 = (undefined4 *)(DAT_00211340 + local_14 * 0x18);
+      puVar1 = (undefined4 *)(g_camera_shots + local_14 * 0x18);
       if (puVar1[1] == param_1) {
         puVar1[4] = 0;
         puVar1[1] = 0;
@@ -472,8 +471,6 @@ void camera_remove_ship(int param_1)
   return;
 }
 
-extern undefined * PTR_FUN_00167e98;
-#define DAT_00211340 (*(int **)&DAT_00211340)
 /** @brief Picks the highest-priority unexpired camera stack slot, or falls back to the default rear view.
  *  @note [asm] DOS VA 0x8f692, 314 bytes. */
 void camera_pick_from_stack(void)
@@ -486,7 +483,7 @@ void camera_pick_from_stack(void)
   best_slot = (undefined4 *)0;
   best_prio = -1;
   for (idx = 0; idx < 0x32; idx++) {
-    slot = (undefined4 *)(DAT_00211340 + idx * 6);
+    slot = (undefined4 *)((*(int **)&g_camera_shots) + idx * 6);
     if ((((int)(slot[4] - g_game_clock) > 0) ? (int)(slot[4] - g_game_clock) : -(int)(slot[4] - g_game_clock)) > 0x4434) {
       slot[4] = g_game_clock;
     }
@@ -496,20 +493,19 @@ void camera_pick_from_stack(void)
     }
   }
   if (best_slot == (undefined4 *)0 || best_prio == -1) {
-    best_slot = (undefined4 *)(DAT_00211340);
+    best_slot = (undefined4 *)((*(int **)&g_camera_shots));
     best_slot[4] = g_game_clock + 0x369;
-    best_slot[1] = *(undefined4 *)&g_Combat_211380->field_0xc;
+    best_slot[1] = *(undefined4 *)&g_combat_state->field_0xc;
     best_slot[2] = 0;
     best_slot[3] = 1;
     best_slot[5] = 0;
-    *best_slot = (undefined4)(PTR_FUN_00167e98);
+    *best_slot = (undefined4)(g_camera_update_funcs);
   }
-  *(undefined4 **)&g_Camera_211344->field_0x28 = best_slot;
+  *(undefined4 **)&g_camera->field_0x28 = best_slot;
   if (best_slot != (undefined4 *)0) {
-    *(undefined4 *)g_Camera_211344 = best_slot[2];
+    *(undefined4 *)g_camera = best_slot[2];
   }
 }
-#undef DAT_00211340
 
 /** @brief Runs the active camera mode callback and re-evaluates the camera stack.
  *  @note [asm] DOS VA 0x8f7cc, 162 bytes. */
@@ -517,15 +513,15 @@ void camera_update(void)
 {
   int *active;
 
-  active = *(int **)&g_Camera_211344->field_0x28;
+  active = *(int **)&g_camera->field_0x28;
   if (active != (int *)0) {
     if (*active != 0) {
       (*(code *)*active)();
-      if (*(signed char *)(g_space_env_ptr + 0x75) != (signed char)'\0') {
+      if (*(signed char *)(g_space_env + 0x75) != (signed char)'\0') {
         if (camera_ship_in_range() != 0) {
           active[4] = 0;
           active[3] = 0;
-          camera_cut_to(*(undefined4 *)&g_Combat_211380->field_0xc, 0);
+          camera_cut_to(*(undefined4 *)&g_combat_state->field_0xc, 0);
         }
         camera_pick_from_stack();
       }
@@ -533,8 +529,8 @@ void camera_update(void)
       camera_pick_from_stack();
     }
   } else {
-    if (*(signed char *)(g_space_env_ptr + 0x75) != (signed char)'\0') {
-      camera_cut_to(*(undefined4 *)&g_Combat_211380->field_0xc, 0);
+    if (*(signed char *)(g_space_env + 0x75) != (signed char)'\0') {
+      camera_cut_to(*(undefined4 *)&g_combat_state->field_0xc, 0);
     } else {
       camera_aim_at_target();
     }
@@ -552,20 +548,20 @@ void camera_reset_view(void)
   float local_18;
   int local_14;
   
-  if (*(int *)&g_Combat_211380->field_0x4 != 0) {
-    local_14 = *(int *)&g_Combat_211380->field_0x4;
+  if (*(int *)&g_combat_state->field_0x4 != 0) {
+    local_14 = *(int *)&g_combat_state->field_0x4;
   }
   else {
-    local_14 = *(int *)&g_Combat_211380->field_0xc;
+    local_14 = *(int *)&g_combat_state->field_0xc;
   }
   vec_from_renderer(*(undefined4 *)(local_14 + 0xc4),&local_24);
-  local_18 = (*(float *)&g_camera_radius_scale) * *(float *)(local_14 + 0x2c);
-  *(undefined4 *)&g_Camera_211344->field_0x1c = local_24;
-  *(float *)&g_Camera_211344->field_0x20 = local_20 - local_18;
-  *(undefined4 *)&g_Camera_211344->field_0x24 = local_1c;
+  local_18 = (*(float *)&g_camera_zoom) * *(float *)(local_14 + 0x2c);
+  *(undefined4 *)&g_camera->field_0x1c = local_24;
+  *(float *)&g_camera->field_0x20 = local_20 - local_18;
+  *(undefined4 *)&g_camera->field_0x24 = local_1c;
   camera_push_out_of_ship();
-  camera_set_position(&g_Camera_211344->field_0x1c);
-  camera_set_angles(*(undefined4 *)&g_Camera_211344->field_0x4,*(undefined4 *)&g_Camera_211344->field_0x8 ,*(undefined4 *)&g_Camera_211344->field_0xc);
+  camera_set_position(&g_camera->field_0x1c);
+  camera_set_angles(*(undefined4 *)&g_camera->field_0x4,*(undefined4 *)&g_camera->field_0x8 ,*(undefined4 *)&g_camera->field_0xc);
   return;
 }
 
@@ -586,19 +582,19 @@ void camera_auto_cycle(void)
     g_camera_cut_deadline = g_game_clock + 0x48;
     do {
       g_camera_cut_counter_a++;
-      if (g_camera_cut_counter_a >= *(uint *)g_Combat_211380) {
+      if (g_camera_cut_counter_a >= *(uint *)g_combat_state) {
         g_camera_cut_counter_b++;
         if ((int)g_camera_cut_counter_b > 0x13) {
           g_camera_cut_counter_b = 0;
         }
         g_camera_cut_counter_a = 0;
       }
-      ship = ((int *)&g_Combat_211380->field_0x10)[(*(int *)&DAT_0021130c)];
+      ship = ((int *)&g_combat_state->field_0x10)[(*(int *)&g_camera_cut_counter_a)];
       if (ship != 0 && *(int *)(ship + 0x24) != 0) {
         ship = 0;
       }
       attempts++;
-    } while (ship == 0 && attempts <= *(uint *)g_Combat_211380);
+    } while (ship == 0 && attempts <= *(uint *)g_combat_state);
     if (ship != 0) {
       camera_cut_to(ship, g_camera_cut_counter_b);
     }
@@ -616,13 +612,13 @@ uint camera_ship_in_range(void)
   float *focus;
   float radius;
 
-  focus = (float *)&g_Camera_211344->field_0x1c;
-  count = *(uint *)g_Combat_211380;
+  focus = (float *)&g_camera->field_0x1c;
+  count = *(uint *)g_combat_state;
   for (i = 0; i < count; i++) {
-    ship_pos = *(int *)(&g_Combat_211380->field_0x10 + i * 4) + 300;
-    radius = *(float *)(*(int *)(&g_Combat_211380->field_0x10 + i * 4) + 0x2c) / *(double *)&g_camera_radius_divisor;
+    ship_pos = *(int *)(&g_combat_state->field_0x10 + i * 4) + 300;
+    radius = *(float *)(*(int *)(&g_combat_state->field_0x10 + i * 4) + 0x2c) / *(double *)&g_camera_radius_divisor;
     if (vec_distance((float *)ship_pos, focus) < radius)
-      return *(uint *)(&g_Combat_211380->field_0x10 + i * 4);
+      return *(uint *)(&g_combat_state->field_0x10 + i * 4);
   }
   return 0;
 }
@@ -639,13 +635,13 @@ void camera_push_out_of_ship(void)
   
   local_14 = camera_ship_in_range();
   if (local_14 != 0) {
-    local_20 = *(float *)&g_Camera_211344->field_0x1c;
-    local_1c = *(float *)&g_Camera_211344->field_0x20;
-    local_18 = *(float *)&g_Camera_211344->field_0x24;
-    vec_from_angles(&local_20,*(float *)(local_14 + 0x2c),*(undefined4 *)&g_Camera_211344->field_0x4, *(undefined4 *)&g_Camera_211344->field_0x8);
-    *(float *)&g_Camera_211344->field_0x1c += local_20;
-    *(float *)&g_Camera_211344->field_0x20 += local_1c;
-    *(float *)&g_Camera_211344->field_0x24 += local_18;
+    local_20 = *(float *)&g_camera->field_0x1c;
+    local_1c = *(float *)&g_camera->field_0x20;
+    local_18 = *(float *)&g_camera->field_0x24;
+    vec_from_angles(&local_20,*(float *)(local_14 + 0x2c),*(undefined4 *)&g_camera->field_0x4, *(undefined4 *)&g_camera->field_0x8);
+    *(float *)&g_camera->field_0x1c += local_20;
+    *(float *)&g_camera->field_0x20 += local_1c;
+    *(float *)&g_camera->field_0x24 += local_18;
     camera_set_position(&local_20);
   }
   return;
@@ -685,16 +681,16 @@ void camera_aim_at_target(void)
   undefined *mat;
   int ship;
 
-  camera_set_position(&g_Camera_211344->field_0x1c);
-  if (*(int *)&g_Camera_211344->field_0x28 != 0) {
-    ship = *(int *)(*(int *)&g_Camera_211344->field_0x28 + 4);
-    dx = *(float *)(ship + 300) - *(float *)&g_Camera_211344->field_0x1c;
-    dz = *(float *)&g_Camera_211344->field_0x24 - *(float *)(ship + 0x134);
-    dy = *(float *)(ship + 0x130) - *(float *)&g_Camera_211344->field_0x20;
+  camera_set_position(&g_camera->field_0x1c);
+  if (*(int *)&g_camera->field_0x28 != 0) {
+    ship = *(int *)(*(int *)&g_camera->field_0x28 + 4);
+    dx = *(float *)(ship + 300) - *(float *)&g_camera->field_0x1c;
+    dz = *(float *)&g_camera->field_0x24 - *(float *)(ship + 0x134);
+    dy = *(float *)(ship + 0x130) - *(float *)&g_camera->field_0x20;
   } else {
-    dx = -*(float *)&g_Camera_211344->field_0x1c;
-    dz = *(float *)&g_Camera_211344->field_0x24;
-    dy = -*(float *)&g_Camera_211344->field_0x20;
+    dx = -*(float *)&g_camera->field_0x1c;
+    dz = *(float *)&g_camera->field_0x24;
+    dy = -*(float *)&g_camera->field_0x20;
   }
   if ((dx < *(double *)&g_camera_dist_max && dx > *(double *)&g_camera_dist_min) && (dz < *(double *)&g_camera_dist_max && dz > *(double *)&g_camera_dist_min) && (dy < *(double *)&g_camera_dist_max && dy > *(double *)&g_camera_dist_min)) {
     {
@@ -705,13 +701,13 @@ void camera_aim_at_target(void)
   }
   mat = (undefined *)(camera_matrix());
   matrix_from_dir(&dx, mat);
-  matrix_to_euler(mat, &g_Camera_211344->field_0x4, &g_Camera_211344->field_0x8, &g_Camera_211344->field_0xc);
-  camera_set_angles_only(*(undefined4 *)&g_Camera_211344->field_0x4, *(undefined4 *)&g_Camera_211344->field_0x8, *(undefined4 *)&g_Camera_211344->field_0xc);
-  *(uint *)&g_Camera_211344->field_0x4 &= 0x3fff;
-  *(uint *)&g_Camera_211344->field_0x8 &= 0x3fff;
-  *(uint *)&g_Camera_211344->field_0xc &= 0x3fff;
-  camera_set_position(&g_Camera_211344->field_0x1c);
-  camera_set_angles(*(undefined4 *)&g_Camera_211344->field_0x4, *(undefined4 *)&g_Camera_211344->field_0x8, *(undefined4 *)&g_Camera_211344->field_0xc);
+  matrix_to_euler(mat, &g_camera->field_0x4, &g_camera->field_0x8, &g_camera->field_0xc);
+  camera_set_angles_only(*(undefined4 *)&g_camera->field_0x4, *(undefined4 *)&g_camera->field_0x8, *(undefined4 *)&g_camera->field_0xc);
+  *(uint *)&g_camera->field_0x4 &= 0x3fff;
+  *(uint *)&g_camera->field_0x8 &= 0x3fff;
+  *(uint *)&g_camera->field_0xc &= 0x3fff;
+  camera_set_position(&g_camera->field_0x1c);
+  camera_set_angles(*(undefined4 *)&g_camera->field_0x4, *(undefined4 *)&g_camera->field_0x8, *(undefined4 *)&g_camera->field_0xc);
 }
 
 /** @brief Camera mode 0: rear chase camera behind the active ship.
@@ -720,7 +716,7 @@ char camera_mode_rear_chase(void)
 {
   int ship;
 
-  ship = *(int *)(*(int *)&g_Camera_211344->field_0x28 + 4);
+  ship = *(int *)(*(int *)&g_camera->field_0x28 + 4);
   *(uint *)(ship + 0x150) &= 0x3fff;
   *(uint *)(ship + 0x154) &= 0x3fff;
   *(uint *)(ship + 0x158) &= 0x3fff;
@@ -728,8 +724,6 @@ char camera_mode_rear_chase(void)
   return 0;
 }
 
-extern undefined * PTR_FUN_00167ed8;
-#define DAT_00211340 (*(int **)&DAT_00211340)
 /** @brief Camera mode: locks onto a ship's alternate turret/sub-object view and arms mode 0x10.
  *  @note [asm] DOS VA 0x8fe75, 124 bytes. */
 char camera_mode_turret(void)
@@ -737,19 +731,18 @@ char camera_mode_turret(void)
   undefined4 *slot;
   undefined4 ship;
 
-  ship = *(undefined4 *)(*(int *)&g_Camera_211344->field_0x28 + 4);
+  ship = *(undefined4 *)(*(int *)&g_camera->field_0x28 + 4);
   camera_place_behind_turret();
   camera_stack_clear();
-  slot = (undefined4 *)(DAT_00211340);
+  slot = (undefined4 *)((*(int **)&g_camera_shots));
   slot[4] = g_game_clock + 0x16bc;
   slot[1] = ship;
   slot[2] = 0x10;
   slot[3] = 0xffffff;
   slot[5] = 0;
-  *slot = (undefined4)(PTR_FUN_00167ed8);
+  *slot = (undefined4)(g_camera_fly_by_func);
   return 0;
 }
-#undef DAT_00211340
 
 /** @brief Camera mode: forward-facing chase view ahead of the active ship.
  *  @note [asm] DOS VA 0x8fef1, 111 bytes. */
@@ -757,11 +750,11 @@ char camera_mode_front(void)
 {
   int ship;
 
-  ship = *(int *)(*(int *)&g_Camera_211344->field_0x28 + 4);
+  ship = *(int *)(*(int *)&g_camera->field_0x28 + 4);
   *(uint *)(ship + 0x150) &= 0x3fff;
   *(uint *)(ship + 0x154) &= 0x3fff;
   *(uint *)(ship + 0x158) &= 0x3fff;
-  camera_place_horizontal(ship, 0, (*(float *)&g_camera_radius_scale) * *(float *)(ship + 0x2c));
+  camera_place_horizontal(ship, 0, (*(float *)&g_camera_zoom) * *(float *)(ship + 0x2c));
   return 0;
 }
 
@@ -772,11 +765,11 @@ char camera_mode_port(void)
   int ship;
   float dist;
 
-  ship = *(int *)(*(int *)&g_Camera_211344->field_0x28 + 4);
+  ship = *(int *)(*(int *)&g_camera->field_0x28 + 4);
   *(uint *)(ship + 0x150) &= 0x3fff;
   *(uint *)(ship + 0x154) &= 0x3fff;
   *(uint *)(ship + 0x158) &= 0x3fff;
-  dist = (*(float *)&g_camera_radius_scale) * *(float *)(ship + 0x2c);
+  dist = (*(float *)&g_camera_zoom) * *(float *)(ship + 0x2c);
   camera_place_vertical(ship, 0x1000, dist, '\0');
   return 0;
 }
@@ -788,11 +781,11 @@ char camera_mode_starboard(void)
   int ship;
   float dist;
 
-  ship = *(int *)(*(int *)&g_Camera_211344->field_0x28 + 4);
+  ship = *(int *)(*(int *)&g_camera->field_0x28 + 4);
   *(uint *)(ship + 0x150) &= 0x3fff;
   *(uint *)(ship + 0x154) &= 0x3fff;
   *(uint *)(ship + 0x158) &= 0x3fff;
-  dist = (*(float *)&g_camera_radius_scale) * *(float *)(ship + 0x2c);
+  dist = (*(float *)&g_camera_zoom) * *(float *)(ship + 0x2c);
   camera_place_vertical(ship, 0x3000, dist, '\x01');
   return 0;
 }
@@ -804,11 +797,11 @@ char camera_mode_top(void)
   int ship;
   float dist;
 
-  ship = *(int *)(*(int *)&g_Camera_211344->field_0x28 + 4);
+  ship = *(int *)(*(int *)&g_camera->field_0x28 + 4);
   *(uint *)(ship + 0x150) &= 0x3fff;
   *(uint *)(ship + 0x154) &= 0x3fff;
   *(uint *)(ship + 0x158) &= 0x3fff;
-  dist = (*(float *)&g_camera_radius_scale) * *(float *)(ship + 0x2c);
+  dist = (*(float *)&g_camera_zoom) * *(float *)(ship + 0x2c);
   camera_place_vertical(ship, 0, dist, '\0');
   return 0;
 }
@@ -820,11 +813,11 @@ char camera_mode_bottom(void)
   int ship;
   float dist;
 
-  ship = *(int *)(*(int *)&g_Camera_211344->field_0x28 + 4);
+  ship = *(int *)(*(int *)&g_camera->field_0x28 + 4);
   *(uint *)(ship + 0x150) &= 0x3fff;
   *(uint *)(ship + 0x154) &= 0x3fff;
   *(uint *)(ship + 0x158) &= 0x3fff;
-  dist = (*(float *)&g_camera_radius_scale) * *(float *)(ship + 0x2c);
+  dist = (*(float *)&g_camera_zoom) * *(float *)(ship + 0x2c);
   camera_place_vertical(ship, 0x2000, dist, '\0');
   return 0;
 }
@@ -850,10 +843,10 @@ void camera_place_vertical(int ship, uint angle, float dist, char flip_up)
   in_vec[1] = -dist;
   in_vec[2] = 0.0f;
   vec_mul_matrix(offset, in_vec, mat);
-  *(float *)&g_Camera_211344->field_0x1c = *(float *)(ship + 300) + offset[0];
-  *(float *)&g_Camera_211344->field_0x20 = *(float *)(ship + 0x130) + offset[2];
-  *(float *)&g_Camera_211344->field_0x24 = *(float *)(ship + 0x134) - offset[1];
-  camera_set_position(&g_Camera_211344->field_0x1c);
+  *(float *)&g_camera->field_0x1c = *(float *)(ship + 300) + offset[0];
+  *(float *)&g_camera->field_0x20 = *(float *)(ship + 0x130) + offset[2];
+  *(float *)&g_camera->field_0x24 = *(float *)(ship + 0x134) - offset[1];
+  camera_set_position(&g_camera->field_0x1c);
   in_vec[0] = 0.0f;
   in_vec[1] = 1.0f;
   in_vec[2] = 0.0f;
@@ -866,11 +859,11 @@ void camera_place_vertical(int ship, uint angle, float dist, char flip_up)
   }
   vec_mul_matrix(up_vec, in_vec, mat);
   matrix_from_dir_up(fwd_vec, up_vec, mat);
-  matrix_to_euler(mat, &g_Camera_211344->field_0x4, &g_Camera_211344->field_0x8, &g_Camera_211344->field_0xc);
-  *(uint *)&g_Camera_211344->field_0x4 &= 0x3fff;
-  *(uint *)&g_Camera_211344->field_0x8 &= 0x3fff;
-  *(uint *)&g_Camera_211344->field_0xc &= 0x3fff;
-  camera_set_angles_only(*(undefined4 *)&g_Camera_211344->field_0x4, *(undefined4 *)&g_Camera_211344->field_0x8, *(undefined4 *)&g_Camera_211344->field_0xc);
+  matrix_to_euler(mat, &g_camera->field_0x4, &g_camera->field_0x8, &g_camera->field_0xc);
+  *(uint *)&g_camera->field_0x4 &= 0x3fff;
+  *(uint *)&g_camera->field_0x8 &= 0x3fff;
+  *(uint *)&g_camera->field_0xc &= 0x3fff;
+  camera_set_angles_only(*(undefined4 *)&g_camera->field_0x4, *(undefined4 *)&g_camera->field_0x8, *(undefined4 *)&g_camera->field_0xc);
 }
 
 /** @brief Positions the camera behind a ship's secondary sub-object/turret transform.
@@ -892,7 +885,7 @@ char camera_place_behind_turret(void)
   uint ang_z;
   float pos_z;
 
-  ship = *(int *)(*(int *)&g_Camera_211344->field_0x28 + 4);
+  ship = *(int *)(*(int *)&g_camera->field_0x28 + 4);
   pos_x = *(float *)(ship + 0x498);
   pos_y = *(float *)(ship + 0x49c);
   pos_z = *(float *)(ship + 0x4a0);
@@ -910,10 +903,10 @@ char camera_place_behind_turret(void)
   in_vec[1] = 0.0f;
   in_vec[2] = -(*(float *)(ship + 0x2c) * *(double *)&g_camera_offset_scale_b);
   vec_mul_matrix(offset, in_vec, mat);
-  *(float *)&g_Camera_211344->field_0x1c = pos_x + offset[0];
-  *(float *)&g_Camera_211344->field_0x20 = pos_y + offset[2];
-  *(float *)&g_Camera_211344->field_0x24 = pos_z - offset[1];
-  camera_set_position(&g_Camera_211344->field_0x1c);
+  *(float *)&g_camera->field_0x1c = pos_x + offset[0];
+  *(float *)&g_camera->field_0x20 = pos_y + offset[2];
+  *(float *)&g_camera->field_0x24 = pos_z - offset[1];
+  camera_set_position(&g_camera->field_0x1c);
   in_vec[0] = 0.0f;
   in_vec[1] = 0.0f;
   in_vec[2] = 1.0f;
@@ -923,11 +916,11 @@ char camera_place_behind_turret(void)
   in_vec[2] = 0.0f;
   vec_mul_matrix(up_vec, in_vec, mat);
   matrix_from_dir_up(fwd_vec, up_vec, mat);
-  matrix_to_euler(mat, &g_Camera_211344->field_0x4, &g_Camera_211344->field_0x8, &g_Camera_211344->field_0xc);
-  *(uint *)&g_Camera_211344->field_0x4 &= 0x3fff;
-  *(uint *)&g_Camera_211344->field_0x8 &= 0x3fff;
-  *(uint *)&g_Camera_211344->field_0xc &= 0x3fff;
-  camera_set_angles_only(*(undefined4 *)&g_Camera_211344->field_0x4, *(undefined4 *)&g_Camera_211344->field_0x8, *(undefined4 *)&g_Camera_211344->field_0xc);
+  matrix_to_euler(mat, &g_camera->field_0x4, &g_camera->field_0x8, &g_camera->field_0xc);
+  *(uint *)&g_camera->field_0x4 &= 0x3fff;
+  *(uint *)&g_camera->field_0x8 &= 0x3fff;
+  *(uint *)&g_camera->field_0xc &= 0x3fff;
+  camera_set_angles_only(*(undefined4 *)&g_camera->field_0x4, *(undefined4 *)&g_camera->field_0x8, *(undefined4 *)&g_camera->field_0xc);
   return 0;
 }
 
@@ -942,7 +935,7 @@ char camera_mode_torpedo(void)
   float dist;
   int ship;
 
-  ship = *(int *)(*(int *)&g_Camera_211344->field_0x28 + 4);
+  ship = *(int *)(*(int *)&g_camera->field_0x28 + 4);
   if (!*(byte *)(ship + 0x1c4)) {
     return 1;
   }
@@ -957,11 +950,11 @@ char camera_mode_torpedo(void)
   }
   mat = (undefined *)(camera_matrix());
   matrix_from_dir(diff, mat);
-  matrix_to_euler(mat, &g_Camera_211344->field_0x4, &g_Camera_211344->field_0x8, &g_Camera_211344->field_0xc);
-  camera_set_angles_only(*(undefined4 *)&g_Camera_211344->field_0x4, *(undefined4 *)&g_Camera_211344->field_0x8, *(undefined4 *)&g_Camera_211344->field_0xc);
-  *(uint *)&g_Camera_211344->field_0x4 &= 0x3fff;
-  *(uint *)&g_Camera_211344->field_0x8 &= 0x3fff;
-  *(uint *)&g_Camera_211344->field_0xc &= 0x3fff;
+  matrix_to_euler(mat, &g_camera->field_0x4, &g_camera->field_0x8, &g_camera->field_0xc);
+  camera_set_angles_only(*(undefined4 *)&g_camera->field_0x4, *(undefined4 *)&g_camera->field_0x8, *(undefined4 *)&g_camera->field_0xc);
+  *(uint *)&g_camera->field_0x4 &= 0x3fff;
+  *(uint *)&g_camera->field_0x8 &= 0x3fff;
+  *(uint *)&g_camera->field_0xc &= 0x3fff;
   dist = vec_length(diff);
   if (dist < (*(float *)&g_camera_min_distance)) {
     camera_set_position(ship_pos);
@@ -983,9 +976,9 @@ bool camera_mode_all_ships(void)
   undefined *local_20;
   int *local_1c;
   
-  local_1c = (int *)(*(int *)&g_Camera_211344->field_0x28 + 0x14);
+  local_1c = (int *)(*(int *)&g_camera->field_0x28 + 0x14);
   camera_frame_all_ships();
-  camera_set_position(&g_Camera_211344->field_0x1c);
+  camera_set_position(&g_camera->field_0x1c);
   *local_1c = 1;
   local_2c = 0;
   local_28 = 0x3f800000;
@@ -995,11 +988,11 @@ bool camera_mode_all_ships(void)
   local_30 = 0xbf800000;
   local_20 = (undefined *)(camera_matrix());
   matrix_from_dir_up(&local_2c,&local_38,local_20);
-  matrix_to_euler(local_20,&g_Camera_211344->field_0x4,&g_Camera_211344->field_0x8, &g_Camera_211344->field_0xc);
-  camera_set_angles_only(*(undefined4 *)&g_Camera_211344->field_0x4,*(undefined4 *)&g_Camera_211344->field_0x8 ,*(undefined4 *)&g_Camera_211344->field_0xc);
-  *(uint *)&g_Camera_211344->field_0x4 &= 0x3fff;
-  *(uint *)&g_Camera_211344->field_0x8 &= 0x3fff;
-  *(uint *)&g_Camera_211344->field_0xc &= 0x3fff;
+  matrix_to_euler(local_20,&g_camera->field_0x4,&g_camera->field_0x8, &g_camera->field_0xc);
+  camera_set_angles_only(*(undefined4 *)&g_camera->field_0x4,*(undefined4 *)&g_camera->field_0x8 ,*(undefined4 *)&g_camera->field_0xc);
+  *(uint *)&g_camera->field_0x4 &= 0x3fff;
+  *(uint *)&g_camera->field_0x8 &= 0x3fff;
+  *(uint *)&g_camera->field_0xc &= 0x3fff;
   return *local_1c == 0;
 }
 
@@ -1014,35 +1007,35 @@ char camera_mode_fly_in(void)
   float diff[3];
   float step_len;
 
-  ship = *(int *)(*(int *)&g_Camera_211344->field_0x28 + 4);
-  state = (int *)(*(int *)&g_Camera_211344->field_0x28 + 0x14);
+  ship = *(int *)(*(int *)&g_camera->field_0x28 + 4);
+  state = (int *)(*(int *)&g_camera->field_0x28 + 0x14);
   if (*state == 0) {
     *state = 1;
     g_camera_dist_valid = 0;
     camera_frame_all_ships();
-    *(float *)&g_camera_distance = vec_distance((float *)&g_Camera_211344->field_0x1c, (float *)(ship + 300));
+    *(float *)&g_camera_distance = vec_distance((float *)&g_camera->field_0x1c, (float *)(ship + 300));
   }
-  dist = vec_distance((float *)&g_Camera_211344->field_0x1c, (float *)(ship + 300));
+  dist = vec_distance((float *)&g_camera->field_0x1c, (float *)(ship + 300));
   if (dist > (*(float *)&g_camera_distance) || dist < (*(double *)&g_camera_dist_lower)) {
     *state = 0;
-    camera_cut_to(*(undefined4 *)&g_Combat_211380->field_0xc, 0x10);
+    camera_cut_to(*(undefined4 *)&g_combat_state->field_0xc, 0x10);
     return *state == 0;
   }
   *(float *)&g_camera_distance = dist;
-  camera_set_position(&g_Camera_211344->field_0x1c);
-  diff[0] = *(float *)(ship + 300) - *(float *)&g_Camera_211344->field_0x1c;
-  diff[1] = *(float *)&g_Camera_211344->field_0x24 - *(float *)(ship + 0x134);
-  diff[2] = *(float *)(ship + 0x130) - *(float *)&g_Camera_211344->field_0x20;
+  camera_set_position(&g_camera->field_0x1c);
+  diff[0] = *(float *)(ship + 300) - *(float *)&g_camera->field_0x1c;
+  diff[1] = *(float *)&g_camera->field_0x24 - *(float *)(ship + 0x134);
+  diff[2] = *(float *)(ship + 0x130) - *(float *)&g_camera->field_0x20;
   if (0.0 == diff[0] && 0.0 == diff[1] && 0.0 == diff[2]) {
     diff[1] = 1.0f;
   }
   mat = (undefined *)(camera_matrix());
   matrix_from_dir(diff, mat);
-  matrix_to_euler(mat, &g_Camera_211344->field_0x4, &g_Camera_211344->field_0x8, &g_Camera_211344->field_0xc);
-  camera_set_angles_only(*(undefined4 *)&g_Camera_211344->field_0x4, *(undefined4 *)&g_Camera_211344->field_0x8, *(undefined4 *)&g_Camera_211344->field_0xc);
-  *(uint *)&g_Camera_211344->field_0x4 &= 0x3fff;
-  *(uint *)&g_Camera_211344->field_0x8 &= 0x3fff;
-  *(uint *)&g_Camera_211344->field_0xc &= 0x3fff;
+  matrix_to_euler(mat, &g_camera->field_0x4, &g_camera->field_0x8, &g_camera->field_0xc);
+  camera_set_angles_only(*(undefined4 *)&g_camera->field_0x4, *(undefined4 *)&g_camera->field_0x8, *(undefined4 *)&g_camera->field_0xc);
+  *(uint *)&g_camera->field_0x4 &= 0x3fff;
+  *(uint *)&g_camera->field_0x8 &= 0x3fff;
+  *(uint *)&g_camera->field_0xc &= 0x3fff;
   g_camera_dist_valid++;
   if ((int)g_camera_dist_valid < 300) {
     step_len = vec_length(diff);
@@ -1055,10 +1048,10 @@ char camera_mode_fly_in(void)
     else {
       step_len *= *(float *)&g_camera_scale_c;
     }
-    vec_from_angles(diff, step_len, *(undefined4 *)&g_Camera_211344->field_0x4, *(undefined4 *)&g_Camera_211344->field_0x8);
-    *(float *)&g_Camera_211344->field_0x1c += diff[0];
-    *(float *)&g_Camera_211344->field_0x20 += diff[1];
-    *(float *)&g_Camera_211344->field_0x24 += diff[2];
+    vec_from_angles(diff, step_len, *(undefined4 *)&g_camera->field_0x4, *(undefined4 *)&g_camera->field_0x8);
+    *(float *)&g_camera->field_0x1c += diff[0];
+    *(float *)&g_camera->field_0x20 += diff[1];
+    *(float *)&g_camera->field_0x24 += diff[2];
   }
   else {
     *state = 0;
@@ -1073,15 +1066,15 @@ char camera_mode_roll_orbit(void)
   int ship;
   int *state;
 
-  ship = *(int *)(*(int *)&g_Camera_211344->field_0x28 + 4);
+  ship = *(int *)(*(int *)&g_camera->field_0x28 + 4);
   *(uint *)(ship + 0x150) &= 0x3fff;
   *(uint *)(ship + 0x154) &= 0x3fff;
   *(uint *)(ship + 0x158) &= 0x3fff;
-  state = (int *)(*(int *)&g_Camera_211344->field_0x28 + 0x14);
+  state = (int *)(*(int *)&g_camera->field_0x28 + 0x14);
   if (*state == 0) {
     g_camera_state_a = 0;
     *state = 1;
-    *(float *)&g_camera_scaled_radius_a = (*(float *)&g_camera_radius_scale) * *(float *)(ship + 0x2c);
+    *(float *)&g_camera_scaled_radius_a = (*(float *)&g_camera_zoom) * *(float *)(ship + 0x2c);
     g_camera_state_b = 0;
   } else {
     g_camera_state_b += 0x100;
@@ -1101,15 +1094,15 @@ char camera_mode_yaw_orbit(void)
   int ship;
   int *state;
 
-  ship = *(int *)(*(int *)&g_Camera_211344->field_0x28 + 4);
+  ship = *(int *)(*(int *)&g_camera->field_0x28 + 4);
   *(uint *)(ship + 0x150) &= 0x3fff;
   *(uint *)(ship + 0x154) &= 0x3fff;
   *(uint *)(ship + 0x158) &= 0x3fff;
-  state = (int *)(*(int *)&g_Camera_211344->field_0x28 + 0x14);
+  state = (int *)(*(int *)&g_camera->field_0x28 + 0x14);
   if (*state == 0) {
     g_camera_state_c = 0;
     *state = 1;
-    *(float *)&g_camera_scaled_radius_b = (*(float *)&g_camera_radius_scale) * *(float *)(ship + 0x2c);
+    *(float *)&g_camera_scaled_radius_b = (*(float *)&g_camera_zoom) * *(float *)(ship + 0x2c);
     g_camera_state_d = 0;
   } else {
     g_camera_state_d += 0x100;
@@ -1128,8 +1121,8 @@ char camera_mode_user_orbit(void)
 {
   int ship;
 
-  ship = *(int *)(*(int *)&g_Camera_211344->field_0x28 + 4);
-  camera_place_horizontal(ship, g_camera_time_accum, (*(float *)&g_camera_radius_scale) * *(float *)(ship + 0x2c));
+  ship = *(int *)(*(int *)&g_camera->field_0x28 + 4);
+  camera_place_horizontal(ship, g_camera_time_accum, (*(float *)&g_camera_zoom) * *(float *)(ship + 0x2c));
   return 0;
 }
 
@@ -1154,10 +1147,10 @@ void camera_place_horizontal(int ship, uint angle, float dist)
   in_vec[1] = 0.0f;
   in_vec[2] = -dist;
   vec_mul_matrix(offset, in_vec, mat);
-  *(float *)&g_Camera_211344->field_0x1c = *(float *)(ship + 300) + offset[0];
-  *(float *)&g_Camera_211344->field_0x20 = *(float *)(ship + 0x130) + offset[2];
-  *(float *)&g_Camera_211344->field_0x24 = *(float *)(ship + 0x134) - offset[1];
-  camera_set_position(&g_Camera_211344->field_0x1c);
+  *(float *)&g_camera->field_0x1c = *(float *)(ship + 300) + offset[0];
+  *(float *)&g_camera->field_0x20 = *(float *)(ship + 0x130) + offset[2];
+  *(float *)&g_camera->field_0x24 = *(float *)(ship + 0x134) - offset[1];
+  camera_set_position(&g_camera->field_0x1c);
   in_vec[0] = 0.0f;
   in_vec[1] = 0.0f;
   in_vec[2] = 1.0f;
@@ -1167,19 +1160,19 @@ void camera_place_horizontal(int ship, uint angle, float dist)
   in_vec[2] = 0.0f;
   vec_mul_matrix(up_vec, in_vec, mat);
   matrix_from_dir_up(fwd_vec, up_vec, mat);
-  matrix_to_euler(mat, &g_Camera_211344->field_0x4, &g_Camera_211344->field_0x8, &g_Camera_211344->field_0xc);
-  *(uint *)&g_Camera_211344->field_0x4 &= 0x3fff;
-  *(uint *)&g_Camera_211344->field_0x8 &= 0x3fff;
-  *(uint *)&g_Camera_211344->field_0xc &= 0x3fff;
-  camera_set_angles_only(*(undefined4 *)&g_Camera_211344->field_0x4, *(undefined4 *)&g_Camera_211344->field_0x8, *(undefined4 *)&g_Camera_211344->field_0xc);
+  matrix_to_euler(mat, &g_camera->field_0x4, &g_camera->field_0x8, &g_camera->field_0xc);
+  *(uint *)&g_camera->field_0x4 &= 0x3fff;
+  *(uint *)&g_camera->field_0x8 &= 0x3fff;
+  *(uint *)&g_camera->field_0xc &= 0x3fff;
+  camera_set_angles_only(*(undefined4 *)&g_camera->field_0x4, *(undefined4 *)&g_camera->field_0x8, *(undefined4 *)&g_camera->field_0xc);
 }
 
 /** @brief Commits the current camera position and orientation without modifying them.
  *  @note [asm] DOS VA 0x90e5f, 75 bytes. */
 char camera_mode_hold(void)
 {
-  camera_set_position(&g_Camera_211344->field_0x1c);
-  camera_set_angles(*(undefined4 *)&g_Camera_211344->field_0x4, *(undefined4 *)&g_Camera_211344->field_0x8, *(undefined4 *)&g_Camera_211344->field_0xc);
+  camera_set_position(&g_camera->field_0x1c);
+  camera_set_angles(*(undefined4 *)&g_camera->field_0x4, *(undefined4 *)&g_camera->field_0x8, *(undefined4 *)&g_camera->field_0xc);
   return 0;
 }
 
@@ -1197,7 +1190,7 @@ char camera_mode_over_shoulder(void)
   float dist;
   int ship;
 
-  ship = *(int *)(*(int *)&g_Camera_211344->field_0x28 + 4);
+  ship = *(int *)(*(int *)&g_camera->field_0x28 + 4);
   if (ship == 0 || *(int *)(ship + 0x548) == 0) {
     return 1;
   }
@@ -1210,7 +1203,7 @@ char camera_mode_over_shoulder(void)
   if (*(int *)(ship + 0x110) == 0x4000) {
     return 1;
   }
-  dist = (*(float *)&g_camera_radius_scale) * *(float *)(ship + 0x2c);
+  dist = (*(float *)&g_camera_zoom) * *(float *)(ship + 0x2c);
   memcpy(ship_pos, (void *)(ship + 300), 0xc);
   memcpy(target_pos, (void *)(*(int *)(ship + 0x548) + 300), 0xc);
   diff[0] = target_pos[0] - ship_pos[0];
@@ -1221,20 +1214,20 @@ char camera_mode_over_shoulder(void)
   }
   mat = (undefined *)(camera_matrix());
   matrix_from_dir(diff, mat);
-  matrix_to_euler(mat, &g_Camera_211344->field_0x4, &g_Camera_211344->field_0x8, &g_Camera_211344->field_0xc);
-  camera_set_angles_only(*(undefined4 *)&g_Camera_211344->field_0x4, *(int *)&g_Camera_211344->field_0x8 + 0x170, *(undefined4 *)&g_Camera_211344->field_0xc);
-  *(uint *)&g_Camera_211344->field_0x4 &= 0x3fff;
-  *(uint *)&g_Camera_211344->field_0x8 &= 0x3fff;
-  *(uint *)&g_Camera_211344->field_0xc &= 0x3fff;
-  euler_to_matrix(*(undefined4 *)&g_Camera_211344->field_0x4, *(int *)&g_Camera_211344->field_0x8 - 0x170, *(undefined4 *)&g_Camera_211344->field_0xc, rot_mat);
+  matrix_to_euler(mat, &g_camera->field_0x4, &g_camera->field_0x8, &g_camera->field_0xc);
+  camera_set_angles_only(*(undefined4 *)&g_camera->field_0x4, *(int *)&g_camera->field_0x8 + 0x170, *(undefined4 *)&g_camera->field_0xc);
+  *(uint *)&g_camera->field_0x4 &= 0x3fff;
+  *(uint *)&g_camera->field_0x8 &= 0x3fff;
+  *(uint *)&g_camera->field_0xc &= 0x3fff;
+  euler_to_matrix(*(undefined4 *)&g_camera->field_0x4, *(int *)&g_camera->field_0x8 - 0x170, *(undefined4 *)&g_camera->field_0xc, rot_mat);
   in_vec[0] = 0.0f;
   in_vec[1] = 0.0f;
   in_vec[2] = -dist;
   vec_mul_matrix(offset, in_vec, rot_mat);
-  *(float *)&g_Camera_211344->field_0x1c = ship_pos[0] + offset[0];
-  *(float *)&g_Camera_211344->field_0x20 = ship_pos[1] + offset[2];
-  *(float *)&g_Camera_211344->field_0x24 = ship_pos[2] - offset[1];
-  camera_set_position(&g_Camera_211344->field_0x1c);
+  *(float *)&g_camera->field_0x1c = ship_pos[0] + offset[0];
+  *(float *)&g_camera->field_0x20 = ship_pos[1] + offset[2];
+  *(float *)&g_camera->field_0x24 = ship_pos[2] - offset[1];
+  camera_set_position(&g_camera->field_0x1c);
   return 0;
 }
 
@@ -1242,8 +1235,8 @@ char camera_mode_over_shoulder(void)
  *  @note [asm] DOS VA 0x910df, 75 bytes. */
 char camera_mode_static_a(void)
 {
-  camera_set_position(&g_Camera_211344->field_0x1c);
-  camera_set_angles(*(undefined4 *)&g_Camera_211344->field_0x4, *(undefined4 *)&g_Camera_211344->field_0x8, *(undefined4 *)&g_Camera_211344->field_0xc);
+  camera_set_position(&g_camera->field_0x1c);
+  camera_set_angles(*(undefined4 *)&g_camera->field_0x4, *(undefined4 *)&g_camera->field_0x8, *(undefined4 *)&g_camera->field_0xc);
   return 0;
 }
 
@@ -1251,8 +1244,8 @@ char camera_mode_static_a(void)
  *  @note [asm] DOS VA 0x9112a, 75 bytes. */
 char camera_mode_static_b(void)
 {
-  camera_set_position(&g_Camera_211344->field_0x1c);
-  camera_set_angles(*(undefined4 *)&g_Camera_211344->field_0x4, *(undefined4 *)&g_Camera_211344->field_0x8, *(undefined4 *)&g_Camera_211344->field_0xc);
+  camera_set_position(&g_camera->field_0x1c);
+  camera_set_angles(*(undefined4 *)&g_camera->field_0x4, *(undefined4 *)&g_camera->field_0x8, *(undefined4 *)&g_camera->field_0xc);
   return 0;
 }
 
@@ -1272,13 +1265,13 @@ void camera_frame_all_ships(void)
   int ship;
   uint idx;
 
-  if (*(uint *)g_Combat_211380 > 1) {
-    ship = *(int *)&g_Combat_211380->field_0x10;
+  if (*(uint *)g_combat_state > 1) {
+    ship = *(int *)&g_combat_state->field_0x10;
     max_x = min_x = *(float *)(ship + 300);
     max_y = min_y = *(float *)(ship + 0x130);
     max_z = min_z = *(float *)(ship + 0x134);
-    for (idx = 1; idx < *(uint *)g_Combat_211380; idx++) {
-      ship = *(int *)(&g_Combat_211380->field_0x10 + idx * 4);
+    for (idx = 1; idx < *(uint *)g_combat_state; idx++) {
+      ship = *(int *)(&g_combat_state->field_0x10 + idx * 4);
       x = *(float *)(ship + 300);
       y = *(float *)(ship + 0x130);
       z = *(float *)(ship + 0x134);
@@ -1309,15 +1302,15 @@ void camera_frame_all_ships(void)
       z = y;
     }
     z *= (*(float *)&g_camera_blend_b);
-    *(float *)&g_Camera_211344->field_0x1c = x + min_x;
-    *(float *)&g_Camera_211344->field_0x20 = y + min_y;
-    *(float *)&g_Camera_211344->field_0x24 = z + max_z;
+    *(float *)&g_camera->field_0x1c = x + min_x;
+    *(float *)&g_camera->field_0x20 = y + min_y;
+    *(float *)&g_camera->field_0x24 = z + max_z;
   } else {
-    ship = *(int *)&g_Combat_211380->field_0xc;
-    *(float *)&g_Camera_211344->field_0x1c = *(float *)(ship + 300);
-    *(float *)&g_Camera_211344->field_0x20 = *(float *)(ship + 0x130);
-    *(float *)&g_Camera_211344->field_0x24 =
-        *(float *)(*(int *)&g_Combat_211380->field_0xc + 0x2c) * (*(float *)&g_camera_blend_c) +
+    ship = *(int *)&g_combat_state->field_0xc;
+    *(float *)&g_camera->field_0x1c = *(float *)(ship + 300);
+    *(float *)&g_camera->field_0x20 = *(float *)(ship + 0x130);
+    *(float *)&g_camera->field_0x24 =
+        *(float *)(*(int *)&g_combat_state->field_0xc + 0x2c) * (*(float *)&g_camera_blend_c) +
         *(float *)(ship + 0x134);
   }
 }
@@ -1331,21 +1324,21 @@ void camera_bind_scanner_ship(int ship)
 
   eng = 0;
   if (g_scanner_ship_b == 0) {
-    g_scanner_ship_b = *(int *)(g_space_env_ptr + 0x98);
+    g_scanner_ship_b = *(int *)(g_space_env + 0x98);
   }
   if (g_scanner_ship_a == 0) {
-    g_scanner_ship_a = *(int *)(g_space_env_ptr + 0x98) + 0x68;
+    g_scanner_ship_a = *(int *)(g_space_env + 0x98) + 0x68;
   }
-  gfx_tbl = *(int *)(g_space_env_ptr + 0xc);
-  *(undefined4 *)(g_scanner_ship_a + 0x38) = *(undefined4 *)&g_Combat_211380->field_0xc;
+  gfx_tbl = *(int *)(g_space_env + 0xc);
+  *(undefined4 *)(g_scanner_ship_a + 0x38) = *(undefined4 *)&g_combat_state->field_0xc;
   *(undefined4 *)(g_scanner_ship_a + 0x30) = *(undefined4 *)(gfx_tbl + 0x17c);
   *(undefined4 *)(g_scanner_ship_a + 0x34) = *(undefined4 *)(gfx_tbl + 0x180);
   if (ship != 0 && !texture_ship_is_cloaked(ship)) {
     eng = *(int *)(ship + 0x564);
     if (g_scanner_ship_b != 0 && eng != 0) {
       *(int *)(g_scanner_ship_b + 0x38) = ship;
-      *(int *)&g_Combat_211380->field_0x4 = ship;
-      *(int *)(*(int *)&g_Combat_211380->field_0xc + 0x548) = ship;
+      *(int *)&g_combat_state->field_0x4 = ship;
+      *(int *)(*(int *)&g_combat_state->field_0xc + 0x548) = ship;
       switch (*(byte *)(ship + 0x18)) {
       case 0:
         *(undefined4 *)(g_scanner_ship_b + 0x30) = *(undefined4 *)(gfx_tbl + 0x15c);

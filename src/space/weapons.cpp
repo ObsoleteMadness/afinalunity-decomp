@@ -18,122 +18,122 @@
 #include "math3d.h"
 #include "tactics.h"
 
-/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra DAT_001896a4 (DOS 0x1896a4). */
-#define g_space_env_ptr (DAT_001896a4)
+/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
 
-/** Sound volume setting (read by sound_get_volume / shiploop_get_dat_102ac4). Lives in the INI/options data area. [asm] Was Ghidra DAT_00102ac4 (DOS 0x102ac4). */
-#define g_sound_volume (DAT_00102ac4)
 
-/** Current ship object compared against in the damage_* routines. [asm] Was Ghidra DAT_001896a8 (DOS 0x1896a8). */
-#define g_player_ship (DAT_001896a8)
+/** Sound volume setting (read by sound_get_volume / shiploop_get_dat_102ac4). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
+extern undefined4 g_sound_volume;  /**< DOS 0x102ac4 */
 
-/** Space animation selector, 0 = none (passed to anim_set_weapons). [inf] Was Ghidra DAT_00210d60 (DOS 0x210d60). */
-#define g_space_anim_a (DAT_00210d60)
+/** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
+extern undefined4 g_player_ship;  /**< DOS 0x1896a8 */
 
-/** Space effect mode passed to fx_set_alert_level; 4 = none. [inf] Was Ghidra DAT_00210d5c (DOS 0x210d5c). */
-#define g_space_fx_mode (DAT_00210d5c)
+/** Space animation selector, 0 = none (passed to anim_set_weapons). [inf] (DOS 0x210d60) */
+extern undefined1 g_space_anim_a;  /**< DOS 0x210d60 */
 
-/** Block read/written with the save game by space_save_block/bad_file_load (4 bytes). [inf] Was Ghidra DAT_00210e94 (DOS 0x210e94). */
-#define g_space_saved_block (DAT_00210e94)
+/** Space effect mode passed to fx_set_alert_level; 4 = none. [inf] (DOS 0x210d5c) */
+extern undefined4 g_space_fx_mode;  /**< DOS 0x210d5c */
 
-/** Float ratio computed by spcutil_combat_loop. [inf] Was Ghidra DAT_00210e00 (DOS 0x210e00). */
-#define g_space_ratio (DAT_00210e00)
+/** Block read/written with the save game by space_save_block/bad_file_load (4 bytes). [inf] (DOS 0x210e94) */
+extern undefined4 g_space_saved_block;  /**< DOS 0x210e94 */
 
-/** Non-zero when the space HUD state is active (spcutil_combat_loop/82ca1). [inf] Was Ghidra DAT_00210e90 (DOS 0x210e90). */
-#define g_space_flag_e90 (DAT_00210e90)
+/** Float ratio computed by spcutil_combat_loop. [inf] (DOS 0x210e00) */
+extern undefined4 g_frame_seconds;  /**< DOS 0x210e00 */
 
-/** Weapons state block (0x2260 bytes, allocated once). [dec] Was Ghidra DAT_00210e98 (DOS 0x210e98). */
-#define g_weapons_state (DAT_00210e98)
+/** Non-zero when the space HUD state is active (spcutil_combat_loop/82ca1). [inf] (DOS 0x210e90) */
+extern undefined4 g_space_flag_e90;  /**< DOS 0x210e90 */
 
-/** Float threshold of the converted value in weapons_fire_torpedo. [inf] Was Ghidra DAT_000fbc73 (DOS 0xfbc73). */
-#define g_weapons_cloak_threshold (DAT_000fbc73)
+/** Weapons state block (0x2260 bytes, allocated once). [dec] (DOS 0x210e98) */
+extern undefined4 g_torpedoes;  /**< DOS 0x210e98 */
 
-/** Float offset added to the aft positive speed. [inf] Was Ghidra DAT_000fbca0 (DOS 0xfbca0). */
-#define g_weapons_speed_offset_aft_pos (DAT_000fbca0)
+/** Float threshold of the converted value in weapons_fire_torpedo. [inf] (DOS 0xfbc73) */
+extern undefined1 g_weapons_cloak_threshold;  /**< DOS 0xfbc73 */
 
-/** Float limit for the aft positive speed. [inf] Was Ghidra DAT_000fbca4 (DOS 0xfbca4). */
-#define g_weapons_speed_limit_aft_pos (DAT_000fbca4)
+/** Float offset added to the aft positive speed. [inf] (DOS 0xfbca0) */
+extern undefined1 g_weapons_speed_offset_aft_pos;  /**< DOS 0xfbca0 */
 
-/** Float offset/limit for the aft negative speed. [inf] Was Ghidra DAT_000fbcae (DOS 0xfbcae). */
-#define g_weapons_speed_limit_aft_neg (DAT_000fbcae)
+/** Float limit for the aft positive speed. [inf] (DOS 0xfbca4) */
+extern undefined1 g_weapons_speed_limit_aft_pos;  /**< DOS 0xfbca4 */
 
-/** Float offset added to the fore negative speed. [inf] Was Ghidra DAT_000fbcb9 (DOS 0xfbcb9). */
-#define g_weapons_speed_offset_fore_neg (DAT_000fbcb9)
+/** Float offset/limit for the aft negative speed. [inf] (DOS 0xfbcae) */
+extern undefined1 g_weapons_speed_limit_aft_neg;  /**< DOS 0xfbcae */
 
-/** Float limit for the fore negative speed. [inf] Was Ghidra DAT_000fbcbd (DOS 0xfbcbd). */
-#define g_weapons_speed_limit_fore_neg (DAT_000fbcbd)
+/** Float offset added to the fore negative speed. [inf] (DOS 0xfbcb9) */
+extern undefined1 g_weapons_speed_offset_fore_neg;  /**< DOS 0xfbcb9 */
 
-/** Float offset/limit for the fore positive speed. [inf] Was Ghidra DAT_000fbcc8 (DOS 0xfbcc8). */
-#define g_weapons_speed_limit_fore_pos (DAT_000fbcc8)
+/** Float limit for the fore negative speed. [inf] (DOS 0xfbcbd) */
+extern undefined1 g_weapons_speed_limit_fore_neg;  /**< DOS 0xfbcbd */
 
-/** Double distance beyond which weapon audio is silent. [inf] Was Ghidra DAT_000fbcd4 (DOS 0xfbcd4). */
-#define g_weapons_audio_max_distance (DAT_000fbcd4)
+/** Float offset/limit for the fore positive speed. [inf] (DOS 0xfbcc8) */
+extern undefined1 g_weapons_speed_limit_fore_pos;  /**< DOS 0xfbcc8 */
 
-/** Double range used to scale the weapon audio level by distance. [inf] Was Ghidra DAT_000fbcdc (DOS 0xfbcdc). */
-#define g_weapons_audio_range (DAT_000fbcdc)
+/** Double distance beyond which weapon audio is silent. [inf] (DOS 0xfbcd4) */
+extern undefined1 g_weapons_audio_max_distance;  /**< DOS 0xfbcd4 */
 
-/** Float multiplier of the target's radius for the range test in weapons_torpedoes_update. [inf] Was Ghidra DAT_000fbce4 (DOS 0xfbce4). */
-#define g_weapons_range_scale (DAT_000fbce4)
+/** Double range used to scale the weapon audio level by distance. [inf] (DOS 0xfbcdc) */
+extern undefined1 g_weapons_audio_range;  /**< DOS 0xfbcdc */
 
-/** Float minimum distance for auto-defense fire. [inf] Was Ghidra DAT_000fbd0e (DOS 0xfbd0e). */
-#define g_autodefense_min_distance (DAT_000fbd0e)
+/** Float multiplier of the target's radius for the range test in weapons_torpedoes_update. [inf] (DOS 0xfbce4) */
+extern undefined1 g_weapons_range_scale;  /**< DOS 0xfbce4 */
 
-/** Double scale applied to the beam length. [inf] Was Ghidra DAT_000fbd26 (DOS 0xfbd26). */
-#define g_autodefense_scale (DAT_000fbd26)
+/** Float minimum distance for auto-defense fire. [inf] (DOS 0xfbd0e) */
+extern undefined1 g_autodefense_min_distance;  /**< DOS 0xfbd0e */
 
-/** Double maximum distance for auto-defense fire. [inf] Was Ghidra DAT_000fbd2e (DOS 0xfbd2e). */
-#define g_autodefense_max_distance (DAT_000fbd2e)
+/** Double scale applied to the beam length. [inf] (DOS 0xfbd26) */
+extern undefined1 g_autodefense_scale;  /**< DOS 0xfbd26 */
 
-/** Double range used for the auto-defense audio level. [inf] Was Ghidra DAT_000fbd36 (DOS 0xfbd36). */
-#define g_autodefense_audio_range (DAT_000fbd36)
+/** Double maximum distance for auto-defense fire. [inf] (DOS 0xfbd2e) */
+extern undefined1 g_autodefense_max_distance;  /**< DOS 0xfbd2e */
 
-/** Phaser bank A primary data table (weapons_load_phasers selects pairs by ship class). [inf] Was Ghidra DAT_00167858 (DOS 0x167858). */
-#define g_phaser_bank_a_primary (DAT_00167858)
+/** Double range used for the auto-defense audio level. [inf] (DOS 0xfbd36) */
+extern undefined1 g_autodefense_audio_range;  /**< DOS 0xfbd36 */
 
-/** Phaser bank A secondary table. [inf] Was Ghidra DAT_0016787c (DOS 0x16787c). */
-#define g_phaser_bank_a_secondary (DAT_0016787c)
+/** Phaser bank A primary data table (weapons_load_phasers selects pairs by ship class). [inf] (DOS 0x167858) */
+extern undefined1 g_phaser_bank_a_primary;  /**< DOS 0x167858 */
 
-/** Phaser bank B primary table. [inf] Was Ghidra DAT_001677ec (DOS 0x1677ec). */
-#define g_phaser_bank_b_primary (DAT_001677ec)
+/** Phaser bank A secondary table. [inf] (DOS 0x16787c) */
+extern undefined1 g_phaser_bank_a_secondary;  /**< DOS 0x16787c */
 
-/** Phaser bank B secondary table. [inf] Was Ghidra DAT_00167810 (DOS 0x167810). */
-#define g_phaser_bank_b_secondary (DAT_00167810)
+/** Phaser bank B primary table. [inf] (DOS 0x1677ec) */
+extern undefined1 g_phaser_bank_b_primary;  /**< DOS 0x1677ec */
 
-/** Phaser bank C primary table. [inf] Was Ghidra DAT_00167780 (DOS 0x167780). */
-#define g_phaser_bank_c_primary (DAT_00167780)
+/** Phaser bank B secondary table. [inf] (DOS 0x167810) */
+extern undefined1 g_phaser_bank_b_secondary;  /**< DOS 0x167810 */
 
-/** Phaser bank C secondary table. [inf] Was Ghidra DAT_001677a4 (DOS 0x1677a4). */
-#define g_phaser_bank_c_secondary (DAT_001677a4)
+/** Phaser bank C primary table. [inf] (DOS 0x167780) */
+extern undefined1 g_phaser_bank_c_primary;  /**< DOS 0x167780 */
 
-/** Phaser bank D primary table. [inf] Was Ghidra DAT_00167930 (DOS 0x167930). */
-#define g_phaser_bank_d_primary (DAT_00167930)
+/** Phaser bank C secondary table. [inf] (DOS 0x1677a4) */
+extern undefined1 g_phaser_bank_c_secondary;  /**< DOS 0x1677a4 */
 
-/** Phaser bank D secondary table. [inf] Was Ghidra DAT_00167954 (DOS 0x167954). */
-#define g_phaser_bank_d_secondary (DAT_00167954)
+/** Phaser bank D primary table. [inf] (DOS 0x167930) */
+extern undefined1 g_phaser_bank_d_primary;  /**< DOS 0x167930 */
 
-/** Phaser bank E primary table. [inf] Was Ghidra DAT_0016799c (DOS 0x16799c). */
-#define g_phaser_bank_e_primary (DAT_0016799c)
+/** Phaser bank D secondary table. [inf] (DOS 0x167954) */
+extern undefined1 g_phaser_bank_d_secondary;  /**< DOS 0x167954 */
 
-/** Phaser bank E secondary table. [inf] Was Ghidra DAT_001679c0 (DOS 0x1679c0). */
-#define g_phaser_bank_e_secondary (DAT_001679c0)
+/** Phaser bank E primary table. [inf] (DOS 0x16799c) */
+extern undefined1 g_phaser_bank_e_primary;  /**< DOS 0x16799c */
 
-/** Phaser bank F primary table. [inf] Was Ghidra DAT_001678c4 (DOS 0x1678c4). */
-#define g_phaser_bank_f_primary (DAT_001678c4)
+/** Phaser bank E secondary table. [inf] (DOS 0x1679c0) */
+extern undefined1 g_phaser_bank_e_secondary;  /**< DOS 0x1679c0 */
 
-/** Phaser bank F secondary table. [inf] Was Ghidra DAT_001678e8 (DOS 0x1678e8). */
-#define g_phaser_bank_f_secondary (DAT_001678e8)
+/** Phaser bank F primary table. [inf] (DOS 0x1678c4) */
+extern undefined1 g_phaser_bank_f_primary;  /**< DOS 0x1678c4 */
 
-/** Phaser bank G primary table. [inf] Was Ghidra DAT_00167a50 (DOS 0x167a50). */
-#define g_phaser_bank_g_primary (DAT_00167a50)
+/** Phaser bank F secondary table. [inf] (DOS 0x1678e8) */
+extern undefined1 g_phaser_bank_f_secondary;  /**< DOS 0x1678e8 */
 
-/** Phaser bank G secondary table. [inf] Was Ghidra DAT_00167a08 (DOS 0x167a08). */
-#define g_phaser_bank_g_secondary (DAT_00167a08)
+/** Phaser bank G primary table. [inf] (DOS 0x167a50) */
+extern undefined1 g_phaser_bank_g_primary;  /**< DOS 0x167a50 */
 
-/** Phaser bank H primary table. [inf] Was Ghidra DAT_00167abc (DOS 0x167abc). */
-#define g_phaser_bank_h_primary (DAT_00167abc)
+/** Phaser bank G secondary table. [inf] (DOS 0x167a08) */
+extern undefined1 g_phaser_bank_g_secondary;  /**< DOS 0x167a08 */
 
-/** Phaser bank H secondary table. [inf] Was Ghidra DAT_00167a74 (DOS 0x167a74). */
-#define g_phaser_bank_h_secondary (DAT_00167a74)
+/** Phaser bank H primary table. [inf] (DOS 0x167abc) */
+extern undefined1 g_phaser_bank_h_primary;  /**< DOS 0x167abc */
+
+/** Phaser bank H secondary table. [inf] (DOS 0x167a74) */
+extern undefined1 g_phaser_bank_h_secondary;  /**< DOS 0x167a74 */
 int euler_to_matrix(...);
 int vec_mul_matrix(...);
 int model_release(...);
@@ -193,7 +193,6 @@ struct GaugePanel {
   StatusGauge *gauges;   /**< +0x88 */
 };
 
-extern GaugePanel *g_combat_panel;       /**< DOS 0x1896a4: g_space_env */
 
 /** One background star (12 bytes): colour and its position on the 1920 x 1920 sky (wrapped to +-960). */
 struct Star {
@@ -202,8 +201,8 @@ struct Star {
   float y;
 };
 
-extern float g_star_wrap_x;   /**< DOS 0x167748: 960, half the sky width */
-extern float g_star_wrap_y;   /**< DOS 0x16774c: 960 */
+extern float g_star_field_half_x;   /**< DOS 0x167748: 960, half the sky width */
+extern float g_star_field_half_y;   /**< DOS 0x16774c: 960 */
 extern int g_view_left;       /**< DOS 0x16838c: the space view rectangle */
 extern int g_view_top;        /**< DOS 0x168390 */
 extern int g_view_right;      /**< DOS 0x168394 */
@@ -240,9 +239,9 @@ void weapons_draw_starfield(Star *stars)
   float c;
 
   star = stars;
-  yaw = -*(int *)((char *)g_Camera_211344 + 0x10);
-  pitch = *(int *)((char *)g_Camera_211344 + 0x14);
-  roll = -*(int *)((char *)g_Camera_211344 + 0x18);
+  yaw = -*(int *)((char *)g_camera + 0x10);
+  pitch = *(int *)((char *)g_camera + 0x14);
+  roll = -*(int *)((char *)g_camera + 0x18);
   pitch &= 0x3fff;
   yaw &= 0x3fff;
   roll &= 0x3fff;
@@ -256,13 +255,13 @@ void weapons_draw_starfield(Star *stars)
   for (i = 0; i < 0x5dc; i++, star++) {
     x = star->x + dx;
     y = star->y + dy;
-    if (x >= g_star_wrap_x)
+    if (x >= g_star_field_half_x)
       x += -1920.0f;
-    else if (x < -g_star_wrap_x)
+    else if (x < -g_star_field_half_x)
       x += 1920.0f;
-    if (y >= g_star_wrap_y)
+    if (y >= g_star_field_half_y)
       y += -1920.0f;
-    else if (y < -g_star_wrap_y)
+    else if (y < -g_star_field_half_y)
       y += 1920.0f;
     if (roll != 0) {
       star->x = x * c - y * s;
@@ -361,12 +360,12 @@ void weapons_camera_rotate(int *rot)
 
   x = g_axis_x2;
   z = g_axis_z2;
-  euler_to_matrix(*(unsigned *)((char *)g_Camera_211344 + 4), *(unsigned *)((char *)g_Camera_211344 + 8),
-                  *(unsigned *)((char *)g_Camera_211344 + 0xc), base);
+  euler_to_matrix(*(unsigned *)((char *)g_camera + 4), *(unsigned *)((char *)g_camera + 8),
+                  *(unsigned *)((char *)g_camera + 0xc), base);
   euler_to_matrix_zxy(rot[1], rot[2], rot[3], rel);
   mat_mul(out, base, rel);
-  weapons_matrix_to_angles((unsigned *)((char *)g_Camera_211344 + 0x10), (unsigned *)((char *)g_Camera_211344 + 0x14),
-                           (unsigned *)((char *)g_Camera_211344 + 0x18), out);
+  weapons_matrix_to_angles((unsigned *)((char *)g_camera + 0x10), (unsigned *)((char *)g_camera + 0x14),
+                           (unsigned *)((char *)g_camera + 0x18), out);
 }
 
 #ifndef HAVE_BLK_8
@@ -408,13 +407,13 @@ void weapons_create_torpedoes(void)
 
 {
   
-  g_weapons_state = (undefined4)(util_alloc_zeroed_b(0x2260,"..\\space\\weapons.cpp",0x166));
-  if (g_weapons_state == 0) {
+  g_torpedoes = (undefined4)(util_alloc_zeroed_b(0x2260,"..\\space\\weapons.cpp",0x166));
+  if (g_torpedoes == 0) {
     mono_print("%s\n","Torpedo creation failed.\n");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\weapons.cpp",0x169);
     sttng_fatal_error(0,"Torpedo creation failed.\n",config_error_exit_code());
   }
-  memset(g_weapons_state,0,0x2260);
+  memset(g_torpedoes,0,0x2260);
   return;
 }
 
@@ -423,8 +422,8 @@ void weapons_create_torpedoes(void)
 void weapons_free_torpedoes(void)
 
 {
-  util_free(g_weapons_state);
-  g_weapons_state = (undefined4)((Menu *)0x0);
+  util_free(g_torpedoes);
+  g_torpedoes = (undefined4)((Menu *)0x0);
   return;
 }
 
@@ -566,8 +565,8 @@ struct LauncherSupply { byte unknown_00[0x30]; int supply; };
 struct PlayerLauncher { int selected; int loaded; byte unknown_08[0x24]; LauncherSupply *unit; };
 
 #define SHIP_KIND(s) ((s)->class_dword >> 0x18)
-#define COMBAT_PLAYER (*(FiringShip **)&g_Combat_211380->field_0xc)
-#define SPACE_LAUNCHERS (*(PlayerLauncher **)(g_space_env_ptr + 0x88))
+#define COMBAT_PLAYER (*(FiringShip **)&g_combat_state->field_0xc)
+#define SPACE_LAUNCHERS (*(PlayerLauncher **)((*(undefined4 *)&g_space_env) + 0x88))
 #define LAUNCH_ABS(x) ((x) > 0.0f ? (x) : -(x))
 /** Distance ahead of the ship at which a torpedo appears: grows with the speed. */
 #define LAUNCH_OFFSET(speed,add,limit) (LAUNCH_ABS(speed) + (add) > (limit) ? LAUNCH_ABS(speed) + (add) : 525.0f)
@@ -639,7 +638,7 @@ void weapons_fire_torpedo(FiringShip *ship, char target_lock, int spread)
         if (shots <= 0) {
           if (SHIP_KIND(ship) == 2) {
             if (SPACE_LAUNCHERS[6].selected == 0 && SPACE_LAUNCHERS[7].selected == 0) {
-              if (!*(byte *)(g_space_env_ptr + 0x75)) {
+              if (!*(byte *)((*(undefined4 *)&g_space_env) + 0x75)) {
                 sound_cue_play(0x20,0);
               }
             }
@@ -648,7 +647,7 @@ void weapons_fire_torpedo(FiringShip *ship, char target_lock, int spread)
         else {
           if (vec_distance(ship->position,ship->target->position) < 1000.0f) {
             if (SHIP_KIND(ship) == 2) {
-              if (!*(byte *)(g_space_env_ptr + 0x75)) {
+              if (!*(byte *)((*(undefined4 *)&g_space_env) + 0x75)) {
                 sound_cue_play(0x27,0);
               }
             }
@@ -674,11 +673,11 @@ void weapons_fire_torpedo(FiringShip *ship, char target_lock, int spread)
               }
               g_space_flag_e90 += 1;
               for (slot = 0; slot < 100; slot++) {
-                if ((*(TorpedoFlight **)&g_weapons_state)[slot].active == (char)0) {
+                if ((*(TorpedoFlight **)&g_torpedoes)[slot].active == (char)0) {
                   break;
                 }
               }
-              torpedo = &((TorpedoFlight *)g_weapons_state)[slot];
+              torpedo = &((TorpedoFlight *)g_torpedoes)[slot];
               torpedo->lock_on = target_lock;
               torpedo->active = 1;
               torpedo->firing_ship = (int)ship;
@@ -809,14 +808,14 @@ void weapons_torpedoes_update(void)
   seen = 0;
   step = 0;
   do {
-    if ((signed char)(*(TorpedoFlight **)&g_weapons_state)[slot].active != (signed char)0) {
+    if ((signed char)(*(TorpedoFlight **)&g_torpedoes)[slot].active != (signed char)0) {
       seen++;
-      torpedo = &(*(TorpedoFlight **)&g_weapons_state)[slot];
+      torpedo = &(*(TorpedoFlight **)&g_torpedoes)[slot];
       if ((int)torpedo->launch_tick <= (int)g_game_clock) {
         offset[0] = torpedo->position[0];
         offset[1] = torpedo->position[1];
         offset[2] = torpedo->position[2];
-        step = (float)torpedo->launch_offset * *(float *)&g_space_ratio;
+        step = (float)torpedo->launch_offset * *(float *)&g_frame_seconds;
         vec_from_angles(offset, step, torpedo->yaw, torpedo->pitch);
         torpedo->position[0] += offset[0];
         {
@@ -1011,11 +1010,11 @@ void weapons_torpedo_gauges_update(int init)
   GaugeUnit * unit;
 
   if (init != 1) {
-    g_combat_panel->gauges[6].value = g_combat_panel->gauges[6].unit->level;
-    g_combat_panel->gauges[7].value = g_combat_panel->gauges[7].unit->level;
+    (*(GaugePanel * *)&g_space_env)->gauges[6].value = (*(GaugePanel * *)&g_space_env)->gauges[6].unit->level;
+    (*(GaugePanel * *)&g_space_env)->gauges[7].value = (*(GaugePanel * *)&g_space_env)->gauges[7].unit->level;
   }
   else {
-    gauge = &g_combat_panel->gauges[6];
+    gauge = &(*(GaugePanel * *)&g_space_env)->gauges[6];
     unit = gauge->unit;
     gauge->value = unit->level;
     if (unit->level != g_torpedo_gauge_level[0])
@@ -1025,7 +1024,7 @@ void weapons_torpedo_gauges_update(int init)
     cpputils_fill_rect(0x10c, 0x164, 0x122, 0x178, 0);
     screen_mark_dirty(0x10c, 0x164, 0x122, 0x178);
     awayteam_draw_panel_text(0x10c, 0x164, g_torpedo_gauge_text);
-    gauge = &g_combat_panel->gauges[7];
+    gauge = &(*(GaugePanel * *)&g_space_env)->gauges[7];
     unit = gauge->unit;
     gauge->value = unit->level;
     if (unit->level != g_torpedo_gauge_level[1])
@@ -1053,8 +1052,8 @@ char *weapons_torpedo_find_target(char *torpedo)
   int dyaw;
   int bearing[3];
 
-  for (i = 0; i < ((TacticCombat *)g_Combat_211380)->ship_count; i++) {
-    ship = ((TacticCombat *)g_Combat_211380)->ships[i];
+  for (i = 0; i < ((TacticCombat *)g_combat_state)->ship_count; i++) {
+    ship = ((TacticCombat *)g_combat_state)->ships[i];
     if (*(int *)(ship + 0x15) >> 0x18 != 2) {
       texture_angles_to_point((uint *)bearing, *(Vec3f *)(ship + 300), *(Vec3f *)(torpedo + 0x24));
       dyaw = bearing[0] - *(int *)(torpedo + 0x3c);
@@ -1102,13 +1101,13 @@ void weapons_torpedoes_cancel_for(int ship)
   int i;
 
   for (i = 0; i < 100; i++) {
-    torpedo = &((TorpedoFlight *)g_weapons_state)[i];
+    torpedo = &((TorpedoFlight *)g_torpedoes)[i];
     if (torpedo->firing_ship == ship)
       torpedo->active = 0;
   }
   g_space_flag_e90 = 0;
   for (i = 0; i < 100; i++) {
-    torpedo = &((TorpedoFlight *)g_weapons_state)[i];
+    torpedo = &((TorpedoFlight *)g_torpedoes)[i];
     if (torpedo->active != (char)0)
       g_space_flag_e90++;
   }
@@ -1126,7 +1125,7 @@ bool weapons_launcher_can_fire(int ship, int launcher)
   int side;
 
   if (*(int *)(ship + 0x15) >> 0x18 == 2)
-    return *(int *)(*(int *)(g_space_env_ptr + 0x94) + launcher * 0x40 + 0x3c) == 0;
+    return *(int *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + launcher * 0x40 + 0x3c) == 0;
   if (*(int *)(ship + 0x548) == 0)
     return false;
   switch (texture_ship_side_of_point(ship, *(int *)(ship + 0x548) + 300)) {
@@ -1178,23 +1177,23 @@ void weapons_fire_phasers(int ship)
   if (*(int *)(ship + 0x15) >> 0x18 == 2) {
     by_player = 1;
     if (*(int *)(*(int *)(ship + 0x548) + 0x15) >> 0x18 == 6) {
-      if (*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x7c4) == 0) {
-        *(int *)(*(int *)&g_Combat_211380->field_0xc + 0x7c4) = *(int *)&g_game_clock + (util_random_below(0x369) + 0x5af);
+      if (*(int *)(*(int *)&g_combat_state->field_0xc + 0x7c4) == 0) {
+        *(int *)(*(int *)&g_combat_state->field_0xc + 0x7c4) = *(int *)&g_game_clock + (util_random_below(0x369) + 0x5af);
       }
-      weapons_fire_phasers(*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x548));
+      weapons_fire_phasers(*(int *)(*(int *)&g_combat_state->field_0xc + 0x548));
     }
   }
   else {
     if (*(int *)(ship + 0x15) >> 0x18 == 6) {
       scanner_add_message(*(undefined4 *)(ship + 0x1c),"Engaging auto-defenses.");
     }
-    if (*(char *)(g_space_env_ptr + 0x75) != '\0' && (g_space_fx_mode != 4 || (int)g_space_anim_a == 0)) {
+    if (*(char *)((*(undefined4 *)&g_space_env) + 0x75) != '\0' && (g_space_fx_mode != 4 || (int)g_space_anim_a == 0)) {
       g_space_anim_a = 1;
       anim_set_weapons(g_space_anim_a);
       anim_sliders_full();
-      panel = *(int *)(*(int *)(g_space_env_ptr + 0x28) + 0xe3c);
+      panel = *(int *)(*(int *)((*(undefined4 *)&g_space_env) + 0x28) + 0xe3c);
       *(int *)(panel + 4) = 100;
-      panel = *(int *)(*(int *)(g_space_env_ptr + 0x28) + 0xe90);
+      panel = *(int *)(*(int *)((*(undefined4 *)&g_space_env) + 0x28) + 0xe90);
       *(int *)(panel + 4) = 100;
       if (g_space_fx_mode != 4) {
         fx_set_alert_level_quiet(4);
@@ -1219,7 +1218,7 @@ void weapons_fire_phasers(int ship)
   }
   for (i = 0; i < *(uint *)(ship + 0x590); i++) {
     if (by_player != 0) {
-      panel = *(int *)(g_space_env_ptr + 0x88) + i * 0x30;
+      panel = *(int *)((*(undefined4 *)&g_space_env) + 0x88) + i * 0x30;
     }
     launcher = (int *)(ship + 0x59c + i * 0x3c);
     if (launcher[0xe] == 0) {
@@ -1661,7 +1660,7 @@ undefined1 weapons_load_phasers(int param_1,undefined4 anim_name)
     ((CombatShipWeapons *)param_1)->beams[i].object->node = node;
     runtime_baacc(((CombatShipWeapons *)param_1)->beams[i].object->node[2], "PHASER.MTL");
     if (*(int *)(param_1 + 0x15) >> 0x18 == 2) {
-      ((CombatShipWeapons *)param_1)->beams[i].gauge = &g_space->gauges[i];
+      ((CombatShipWeapons *)param_1)->beams[i].gauge = &g_space_env->gauges[i];
     }
     else {
       ((CombatShipWeapons *)param_1)->beams[i].gauge = 0;
@@ -1738,26 +1737,26 @@ void weapons_shield_gauges_update(int init)
 
   if (init != 0) {
     for (i = 0; i < 6; i++) {
-      gauge = &g_combat_panel->gauges[i];
+      gauge = &(*(GaugePanel * *)&g_space_env)->gauges[i];
       unit = gauge->unit;
       g_shield_gauge_unit_level[i] = gauge->unit->level;
       gauge->value = (float)unit->level / unit->max * 100.0;
       g_shield_gauge_value[i] = gauge->value;
-      text = g_combat_panel->items[i + 10].text;
+      text = (*(GaugePanel * *)&g_space_env)->items[i + 10].text;
       crt_sprintf(text, "%3d %%", gauge->value);
     }
   }
   else {
     for (i = 0; i < 6; i++) {
-      gauge = &g_combat_panel->gauges[i];
+      gauge = &(*(GaugePanel * *)&g_space_env)->gauges[i];
       unit = gauge->unit;
       if (unit->level != g_shield_gauge_unit_level[i] || gauge->value != g_shield_gauge_value[i]) {
         gauge->value = (float)unit->level / unit->max * 100.0;
         g_shield_gauge_unit_level[i] = unit->level;
         g_shield_gauge_value[i] = gauge->value;
-        text = g_combat_panel->items[i + 10].text;
+        text = (*(GaugePanel * *)&g_space_env)->items[i + 10].text;
         crt_sprintf(text, "%3d %%", gauge->value);
-        label_draw(&g_combat_panel->items[i + 10]);
+        label_draw(&(*(GaugePanel * *)&g_space_env)->items[i + 10]);
         gauge_draw(gauge);
       }
     }

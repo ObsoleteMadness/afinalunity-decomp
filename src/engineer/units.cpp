@@ -13,26 +13,26 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 
-/** Engineering environment record (freed by mech_engineering_destroy); +0xac is a toggled byte flag here. [asm] Was Ghidra DAT_001896a0 (DOS 0x1896a0). */
-#define g_engineering_env (DAT_001896a0)
+/** Engineering environment record (freed by mech_engineering_destroy); +0xac is a toggled byte flag here. [asm] (DOS 0x1896a0) */
+extern undefined4 g_engineering_env;  /**< DOS 0x1896a0 */
 
-/** Current ship object compared against in the damage_* routines. [asm] Was Ghidra DAT_001896a8 (DOS 0x1896a8). */
-#define g_player_ship (DAT_001896a8)
+/** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
+extern undefined4 g_player_ship;  /**< DOS 0x1896a8 */
 
-/** Playback volume used for the streamed audio resource at start-up (sibling of g_sound_volume 0x102ac4). [inf] Was Ghidra DAT_00102ac0 (DOS 0x102ac0). */
-#define g_music_volume (DAT_00102ac0)
+/** Playback volume used for the streamed audio resource at start-up (sibling of g_sound_volume 0x102ac4). [inf] (DOS 0x102ac0) */
+extern undefined4 g_music_volume;  /**< DOS 0x102ac0 */
 
-/** Set to 1 by reactor_warning while the warning is showing. [inf] Was Ghidra DAT_00210df8 (DOS 0x210df8). */
-#define g_reactor_warning_active (DAT_00210df8)
+/** Set to 1 by reactor_warning while the warning is showing. [inf] (DOS 0x210df8) */
+extern undefined4 g_reactor_warning_active;  /**< DOS 0x210df8 */
 
-/** Master flag: non-zero when the sound driver is up and cues may be scheduled (g_unit_audio_enabled in globals.txt). [asm] Was Ghidra DAT_00189558 (DOS 0x189558). */
-#define g_audio_enabled (DAT_00189558)
+/** Master flag: non-zero when the sound driver is up and cues may be scheduled (g_unit_audio_enabled in globals.txt). [asm] (DOS 0x189558) */
+extern undefined1 g_sound_enabled;  /**< DOS 0x189558 */
 
-/** Ambient/background audio enabled flag checked in units_control_audio. [inf] Was Ghidra DAT_00189559 (DOS 0x189559). */
-#define g_ambient_audio_enabled (DAT_00189559)
+/** Ambient/background audio enabled flag checked in units_control_audio. [inf] (DOS 0x189559) */
+extern undefined1 g_ambient_enabled;  /**< DOS 0x189559 */
 
-/** Head of the list of DelayedAudioCue nodes waiting for their play_time. [asm] Was Ghidra DAT_00210d4c (DOS 0x210d4c). */
-#define g_delayed_cues (DAT_00210d4c)
+/** Head of the list of DelayedAudioCue nodes waiting for their play_time. [asm] (DOS 0x210d4c) */
+extern undefined4 g_delayed_cues;  /**< DOS 0x210d4c */
 
 
 /** @brief Moves a reactor unit's power one step towards its target and updates its gauge.
@@ -444,12 +444,12 @@ int units_fire_phaser_banks(int param_1,float param_2,int param_3,char param_4)
   return total >> 2;
 }
 
-/** The 3 voice channels (sample, speaker, state, start time, queue). [asm] Was Ghidra DAT_00164be4 (DOS 0x164be4). */
-#define g_unit_audio_slots ((AudioChannel *)&DAT_00164be4)
-/** Per-speaker volume table. [asm] Was Ghidra DAT_00164c20 (DOS 0x164c20). */
-#define g_unit_speaker_volumes ((unsigned int *)&DAT_00164c20)
-/** Index (0..2) of the channel new queued cues chain onto. [asm] Was Ghidra DAT_00164be0 (DOS 0x164be0). */
-#define g_last_unit_audio_slot DAT_00164be0
+/** The 3 voice channels (sample, speaker, state, start time, queue). [asm] (DOS 0x164be4) */
+extern AudioChannel g_unit_audio_slots[];  /**< DOS 0x164be4 */
+/** Per-speaker volume table. [asm] (DOS 0x164c20) */
+extern unsigned int g_unit_speaker_volumes[];  /**< DOS 0x164c20 */
+/** Index (0..2) of the channel new queued cues chain onto. [asm] (DOS 0x164be0) */
+extern undefined4 g_last_unit_audio_slot;  /**< DOS 0x164be0 */
 
 void *sound_open_stream(int slot, char *res, unsigned char loop, int flags, unsigned long volume);
 void sounds_load_ambient_track(char *res, unsigned char loop, int flags, unsigned long volume);
@@ -458,10 +458,10 @@ void sounds_load_ambient_track(char *res, unsigned char loop, int flags, unsigne
  *  @note DOS VA 0x74bb4, 1244 bytes. */
 char *units_control_audio(char *resource, int mode, int speaker, unsigned char priority, unsigned long volume)
 {
-  if (mode == 0 && !g_ambient_audio_enabled) {
+  if (mode == 0 && !g_ambient_enabled) {
     return 0;
   }
-  if (!g_audio_enabled) {
+  if (!g_sound_enabled) {
     return 0;
   }
 
@@ -569,7 +569,6 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned char p
   return 0;
 }
 
-extern char * PTR_s_cm_286_VAC_00164c50;
 /** Play a unit voice cue now (1) or by its file name (2) unless it is still in its quiet time or already playing; the
  *  cue then stays quiet for 5 s (0x5af) plus its own gap.
  *  @note DOS VA 0x75090 [asm]. */

@@ -1,222 +1,80 @@
-/** Address of the sector-screen-point callback/vtable record (data label, not a function). Was Ghidra ScreenPoint_typesig (DOS 0x42d20). [inf] */
+/** Address of the sector-screen-point callback/vtable record (data label, not a function). (DOS 0x42d20) [inf] */
 #define astro_sector_screen_points_cb ScreenPoint_typesig
 
 
-/** Scratch planet/moon globe generator record (first byte set to 1 before fractal_generate_planet; address passed to the fractal_* and astro_50a* setters). [inf] Was Ghidra DAT_0021035c (DOS 0x21035c). */
-#define g_globe_gen_params (DAT_0021035c)
 
-/** Second byte of the globe generator record, set to 1 before fractal_generate_planet. [inf] Was Ghidra DAT_0021035d (DOS 0x21035d). */
-#define g_globe_gen_ready (DAT_0021035d)
 
-/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] Was Ghidra DAT_00105340 (DOS 0x105340). */
-#define g_screen_width (DAT_00105340)
 
-/** Framebuffer height in pixels. [asm] Was Ghidra DAT_00105344 (DOS 0x105344). */
-#define g_screen_height (DAT_00105344)
 
-/** Sound volume setting (read by sound_get_volume / shiploop_get_dat_102ac4). Lives in the INI/options data area. [asm] Was Ghidra DAT_00102ac4 (DOS 0x102ac4). */
-#define g_sound_volume (DAT_00102ac4)
 
-/** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] Was Ghidra DAT_0018aa44 (DOS 0x18aa44). */
-#define g_main_window (DAT_0018aa44)
 
-/** Per-body ushort flag table (index = body id at +2); bit 0 = route encounter already visited. [inf] Was Ghidra DAT_00210758 (DOS 0x210758). */
-#define g_body_visited_flags (DAT_00210758)
 
-/** Array constructor helper for ScreenPoint objects (count, element size, type signature). [inf] Was Ghidra crt_wcpp_2_dtor_array (DOS 0xb76c0). */
+/** Array constructor helper for ScreenPoint objects (count, element size, type signature). [inf] (DOS 0xb76c0) */
 #define ScreenPoint_array_construct crt_wcpp_2_dtor_array
 
-/** Dword whose top byte bounds the random movie pick (+0x15) in flight_combined_reactor_output. [inf] Was Ghidra DAT_00159eb9 (DOS 0x159eb9). */
-#define g_movie_pick_range (DAT_00159eb9)
 
-/** Script argument (0xffffffff = none) handed to the viewscreen/flight movie code. [inf] Was Ghidra DAT_00167f8c (DOS 0x167f8c). */
-#define g_viewscr_trigger_arg (DAT_00167f8c)
 
-/** Record passed to viewscr_range_init. [inf] Was Ghidra DAT_00210980 (DOS 0x210980). */
-#define g_viewscr_record (DAT_00210980)
 
-/** Global astromap_pos built by the static initialiser phasanim_static_init. [inf] Was Ghidra DAT_002102f0 (DOS 0x2102f0). */
-#define g_static_astromap_pos_a (DAT_002102f0)
 
-/** Second global astromap_pos built by phasanim_static_init. [inf] Was Ghidra DAT_00210310 (DOS 0x210310). */
-#define g_static_astromap_pos_b (DAT_00210310)
 
-/** 3000-byte text buffer for the system/body description text. [asm] Was Ghidra DAT_00210698 (DOS 0x210698). */
-#define g_universe_text_buf (DAT_00210698)
 
-/** First body-state index of each sector (513 entries). [asm] Was Ghidra DAT_0021075c (DOS 0x21075c). */
-#define g_sector_body_base (DAT_0021075c)
 
-/** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] Was Ghidra DAT_00210924 (DOS 0x210924). */
-#define g_space_env_a (DAT_00210924)
 
-/** Value copied into the sub-record at +8. [inf] Was Ghidra DAT_00210930 (DOS 0x210930). */
-#define g_space_env_b (DAT_00210930)
 
-/** Value copied into the sub-record at +0xc. [inf] Was Ghidra DAT_0021092c (DOS 0x21092c). */
-#define g_space_env_c (DAT_0021092c)
 
-/** Non-zero once the computer rectangle has been set. [inf] Was Ghidra DAT_00210350 (DOS 0x210350). */
-#define g_computer_rect_valid (DAT_00210350)
 
-/** Hail target id; 0xffffffff = none. [inf] Was Ghidra DAT_0021157c (DOS 0x21157c). */
-#define g_hail_target_id (DAT_0021157c)
 
-/** Default value 0x2da stored by camera_try_warp_out. [inf] Was Ghidra DAT_00210354 (DOS 0x210354). */
-#define g_camera_default_angle (DAT_00210354)
 
-/** Sample "beep1.mac". [dec] Was Ghidra DAT_0021093c (DOS 0x21093c). */
-#define g_bridge_beep1 (DAT_0021093c)
 
-/** Bridge flag tested in bridge_on_arrival. [inf] Was Ghidra DAT_00210334 (DOS 0x210334). */
-#define g_bridge_flag_334 (DAT_00210334)
 
-/** Astrogation resource block freed on exit. [inf] Was Ghidra DAT_00210764 (DOS 0x210764). */
-#define g_astro_resource (DAT_00210764)
 
-/** Script handle used to load "ast_stat.dat". [inf] Was Ghidra DAT_00210760 (DOS 0x210760). */
-#define g_ast_stat_script (DAT_00210760)
 
-/** Pointer to the ast_stat.dat register block (+0x25c). [inf] Was Ghidra DAT_002102dc (DOS 0x2102dc). */
-#define g_ast_stat_regs (DAT_002102dc)
 
-/** Sector X saved to ast_stat.dat (+0x248). [inf] Was Ghidra DAT_002102f4 (DOS 0x2102f4). */
-#define g_ast_stat_sector_x (DAT_002102f4)
 
-/** Sector Y saved to ast_stat.dat (+0x24c). [inf] Was Ghidra DAT_002102f8 (DOS 0x2102f8). */
-#define g_ast_stat_sector_y (DAT_002102f8)
 
-/** Hover/selection A, 0xffffffff = none. [inf] Was Ghidra DAT_00210748 (DOS 0x210748). */
-#define g_astro_hover_a (DAT_00210748)
 
-/** Hover/selection B, 0xffffffff = none. [inf] Was Ghidra DAT_0021074c (DOS 0x21074c). */
-#define g_astro_hover_b (DAT_0021074c)
 
-/** Astro screen button A (flag +0x14 |= 4). [inf] Was Ghidra DAT_002106a8 (DOS 0x2106a8). */
-#define g_astro_button_a (DAT_002106a8)
 
-/** Argument saved by astro_idle_tick. [inf] Was Ghidra DAT_00210358 (DOS 0x210358). */
-#define g_astro_idle_arg (DAT_00210358)
 
-/** Astro screen button B (+0x15 |= 0x10). [inf] Was Ghidra DAT_002106bc (DOS 0x2106bc). */
-#define g_astro_button_b (DAT_002106bc)
 
-/** Astro screen button C. [inf] Was Ghidra DAT_002106c0 (DOS 0x2106c0). */
-#define g_astro_button_c (DAT_002106c0)
 
-/** Astro screen button D. [inf] Was Ghidra DAT_002106c4 (DOS 0x2106c4). */
-#define g_astro_button_d (DAT_002106c4)
 
-/** Non-zero while the ship is moving; cleared when it stops. [inf] Was Ghidra DAT_0021025a (DOS 0x21025a). */
-#define g_astro_moving (DAT_0021025a)
 
-/** Idle tick enabled flag. [inf] Was Ghidra DAT_00210230 (DOS 0x210230). */
-#define g_astro_idle_enabled (DAT_00210230)
 
-/** Idle tick counter. [inf] Was Ghidra DAT_0021022c (DOS 0x21022c). */
-#define g_astro_idle_counter (DAT_0021022c)
 
-/** Course window passed to astro_engage_pressed. [inf] Was Ghidra DAT_002106b4 (DOS 0x2106b4). */
-#define g_astro_course_window (DAT_002106b4)
 
-/** Game clock of the last rotate click (fast if < 0x3c ticks). [inf] Was Ghidra DAT_00210234 (DOS 0x210234). */
-#define g_astro_rotate_clock (DAT_00210234)
 
-/** Astro UI sound sample A. [inf] Was Ghidra DAT_00210688 (DOS 0x210688). */
-#define g_astro_sound_a (DAT_00210688)
 
-/** Sector index of the cursor cell. [inf] Was Ghidra DAT_002102d8 (DOS 0x2102d8). */
-#define g_astro_sector_index (DAT_002102d8)
 
-/** Astro UI sound sample B (cursor movement). [inf] Was Ghidra DAT_00210684 (DOS 0x210684). */
-#define g_astro_sound_b (DAT_00210684)
 
-/** Astro panel A resource. [inf] Was Ghidra DAT_00210678 (DOS 0x210678). */
-#define g_astro_panel_a (DAT_00210678)
 
-/** Cleared when the course panel opens or closes. [inf] Was Ghidra DAT_002106ac (DOS 0x2106ac). */
-#define g_astro_flag_ac (DAT_002106ac)
 
-/** Astro panel B resource. [inf] Was Ghidra DAT_0021067c (DOS 0x21067c). */
-#define g_astro_panel_b (DAT_0021067c)
 
-/** Speed button record (flag +0x15 & 0x10). [inf] Was Ghidra DAT_002106b0 (DOS 0x2106b0). */
-#define g_astro_speed_button (DAT_002106b0)
 
-/** Astro UI sound sample C (engage). [inf] Was Ghidra DAT_00210690 (DOS 0x210690). */
-#define g_astro_sound_c (DAT_00210690)
 
-/** Destination flags (top bit masked). [inf] Was Ghidra DAT_00210284 (DOS 0x210284). */
-#define g_astro_dest_flags (DAT_00210284)
 
-/** Non-zero when a destination is set. [inf] Was Ghidra DAT_00210280 (DOS 0x210280). */
-#define g_astro_dest_valid (DAT_00210280)
 
-/** Double minimum distance for a course. [inf] Was Ghidra DAT_000f4c3b (DOS 0xf4c3b). */
-#define g_astro_min_distance (DAT_000f4c3b)
 
-/** Astro flag tested with body picture type 5. [inf] Was Ghidra DAT_0021066c (DOS 0x21066c). */
-#define g_astro_flag_6c (DAT_0021066c)
 
-/** Ambient track name loaded by the astro screen. [inf] Was Ghidra DAT_000f4c43 (DOS 0xf4c43). */
-#define g_astro_ambient_track (DAT_000f4c43)
 
-/** Engage button object (NewwinsButton). [inf] Was Ghidra DAT_002106b8 (DOS 0x2106b8). */
-#define g_astro_engage_button (DAT_002106b8)
 
-/** Set to 1 while a journey is in progress. [inf] Was Ghidra DAT_0021066d (DOS 0x21066d). */
-#define g_astro_journey_flag (DAT_0021066d)
 
-/** Copy of g_space_env_b. [inf] Was Ghidra DAT_0021068c (DOS 0x21068c). */
-#define g_astro_saved_env_b (DAT_0021068c)
 
-/** Selected position Z. [inf] Was Ghidra DAT_002102b0 (DOS 0x2102b0). */
-#define g_astro_sel_z (DAT_002102b0)
 
-/** Selected position Y. [inf] Was Ghidra DAT_002102b4 (DOS 0x2102b4). */
-#define g_astro_sel_y (DAT_002102b4)
 
-/** Selected position X. [inf] Was Ghidra DAT_002102b8 (DOS 0x2102b8). */
-#define g_astro_sel_x (DAT_002102b8)
 
-/** Double returned by astro_get_zero_constant. [inf] Was Ghidra DAT_00210288 (DOS 0x210288). */
-#define g_astro_time_scale (DAT_00210288)
 
-/** AstroPoint template for the cursor cube. [inf] Was Ghidra DAT_0015a0fc (DOS 0x15a0fc). */
-#define g_astro_cursor_cube_points (DAT_0015a0fc)
 
-/** AstroPoint template for the distance line. [inf] Was Ghidra DAT_0015a108 (DOS 0x15a108). */
-#define g_astro_distance_line_points (DAT_0015a108)
 
-/** Grid colour record passed to astgrid_drawgrids_screen_points. [inf] Was Ghidra DAT_00159ec0 (DOS 0x159ec0). */
-#define g_astro_grid_colors (DAT_00159ec0)
 
-/** AstroPoint template for the course line. [inf] Was Ghidra DAT_0015a114 (DOS 0x15a114). */
-#define g_astro_course_line_points (DAT_0015a114)
 
-/** AstroPoint template for the space map. [inf] Was Ghidra DAT_0015a120 (DOS 0x15a120). */
-#define g_astro_space_map_points (DAT_0015a120)
 
-/** Sector coordinate A in the status text. [inf] Was Ghidra DAT_00210298 (DOS 0x210298). */
-#define g_astro_coord_a (DAT_00210298)
 
-/** Sector coordinate B. [inf] Was Ghidra DAT_0021029c (DOS 0x21029c). */
-#define g_astro_coord_b (DAT_0021029c)
 
-/** Sector coordinate C. [inf] Was Ghidra DAT_002102a0 (DOS 0x2102a0). */
-#define g_astro_coord_c (DAT_002102a0)
 
-/** Energy value shown as "@E: %03d" (top word). [inf] Was Ghidra DAT_002102bc (DOS 0x2102bc). */
-#define g_astro_energy (DAT_002102bc)
 
-/** Non-zero when speed is limited. [inf] Was Ghidra DAT_00210238 (DOS 0x210238). */
-#define g_astro_speed_limited (DAT_00210238)
 
-/** Table of body indices flagged by astro_mark_body. [inf] Was Ghidra DAT_0015a178 (DOS 0x15a178). */
-#define g_astro_marked_bodies (DAT_0015a178)
 
-/** Sector id word used for the sector name. [inf] Was Ghidra DAT_002102f0 (DOS 0x2102f0). */
-#define g_astro_sector_id (DAT_002102f0)
 /** @file astro.cpp
  *  @brief The astro module (DOS 0x42f76-0x506a0), in the original's link order.
  *  Assembled from the drafts by tools/src/assemble_module.py; being retyped and matched by hand (tools/src/verify_trek.py). */
@@ -407,8 +265,6 @@ struct WinEventRecord {
     long y;                                             /**< +0x10 */
 };
 void *sprite_alloc(unsigned size,const char *tag,const char *file,int line);   /**< DOS 0x276ec */   /**< DOS 0x54b5c: draws text centred at (x, y) [inf] */
-/** maximum warp in hundredths (astrogation state +0xc). Was Ghidra DAT_00210264 (DOS 0x210264). */
-#define g_max_warp (*(int *)&DAT_00210264)   /**< DOS 0x210264: maximum warp in hundredths (astrogation state +0xc) */
 #include "astro.h"
 #include "screen_point.h"
 #include "warp.h"
@@ -440,46 +296,229 @@ void astgrid_renderpoints_transformed_buffer(int count,AstroPoint *points,Screen
 #define g_ast ((AstroStat *)g_ast_stat)   /**< DOS 0x210764: ast_stat.dat */
 #include "resmgr.h"
 #include "sprite.h"
+extern char *g_text_stars;  /**< DOS 0x159d8c */
+extern char *g_text_grid;  /**< DOS 0x159d90 */
+extern char *g_text_federation;  /**< DOS 0x159d94 */
+extern char *g_text_romulan;  /**< DOS 0x159d98 */
+extern char *g_text_neutral;  /**< DOS 0x159d9c */
+extern char *g_text_nebula;  /**< DOS 0x159da0 */
+extern char *g_text_nonaligned;  /**< DOS 0x159da4 */
+extern char *g_text_inhabited;  /**< DOS 0x159da8 */
+extern char *g_text_starbases;  /**< DOS 0x159dac */
+extern char *g_text_accessing_astrogation_charts;  /**< DOS 0x159db0 */
+extern char *g_text_no_planets;  /**< DOS 0x159db4 */
+extern char *g_text_updating_records_per_sensor_log;  /**< DOS 0x159db8 */
+extern char *g_text_unscanned_star_system;  /**< DOS 0x159dbc */
+extern char *g_text_this_sector_is_aligned_with_the_f;  /**< DOS 0x159dc0 */
+extern char *g_text_this_sector_is_aligned_with_the_r;  /**< DOS 0x159dc4 */
+extern char *g_text_this_sector_is_nonaligned;  /**< DOS 0x159dc8 */
+extern char *g_text_this_sector_is_in_the_z_tarnis_n;  /**< DOS 0x159dcc */
+extern char *g_text_this_sector_is_in_the_neutral_zo;  /**< DOS 0x159dd0 */
+extern char *g_voice_fe090055;  /**< DOS 0x159dd4 */
+extern char *g_voice_fe090057;  /**< DOS 0x159dd8 */
+extern char *g_voice_fe090058;  /**< DOS 0x159ddc */
+extern char *g_voice_fe090059;  /**< DOS 0x159de0 */
+extern char *g_voice_fe09005a;  /**< DOS 0x159de4 */
+extern char *g_voice_fe090064;  /**< DOS 0x159e0c */
+extern char *g_voice_fe090065;  /**< DOS 0x159e10 */
+extern char *g_voice_fe090068;  /**< DOS 0x159e14 */
+extern char *g_voice_fe090069;  /**< DOS 0x159e18 */
+extern char *g_voice_fe09006e;  /**< DOS 0x159e1c */
+extern char *g_voice_fe09006f;  /**< DOS 0x159e20 */
+extern char *g_voice_fe090070;  /**< DOS 0x159e24 */
+extern char *g_voice_fe090071;  /**< DOS 0x159e28 */
+extern char *g_voice_fe090090;  /**< DOS 0x159e44 */
+extern char *g_voice_fe000287;  /**< DOS 0x159e48 */
+extern char *g_voice_fe090092;  /**< DOS 0x159e4c */
+extern char *g_voice_fe0900c2;  /**< DOS 0x159e60 */
+extern char *g_voice_cm_258;  /**< DOS 0x159e64 */
+extern char *g_text_gas_supergiant_within_its_star_s;  /**< DOS 0x159ea4 */
+extern char *g_text_warpout1_fvf;  /**< DOS 0x159ea8 */
+extern undefined4 g_sector_grid_visible_word;  /**< DOS 0x2102ce */
+
+/** Scratch planet/moon globe generator record (first byte set to 1 before fractal_generate_planet; address passed to the fractal_* and astro_50a* setters). [inf] (DOS 0x21035c) */
+extern undefined1 g_globe_gen_params;  /**< DOS 0x21035c */
+/** Second byte of the globe generator record, set to 1 before fractal_generate_planet. [inf] (DOS 0x21035d) */
+extern undefined1 g_globe_gen_ready;  /**< DOS 0x21035d */
+/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
+extern undefined4 g_screen_width;  /**< DOS 0x105340 */
+/** Framebuffer height in pixels. [asm] (DOS 0x105344) */
+extern undefined4 g_screen_height;  /**< DOS 0x105344 */
+/** Sound volume setting (read by sound_get_volume / shiploop_get_dat_102ac4). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
+extern undefined4 g_sound_volume;  /**< DOS 0x102ac4 */
+/** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
+extern undefined1 g_main_window;  /**< DOS 0x18aa44 */
+/** Per-body ushort flag table (index = body id at +2); bit 0 = route encounter already visited. [inf] (DOS 0x210758) */
+extern undefined4 g_body_visited_flags;  /**< DOS 0x210758 */
+/** Dword whose top byte bounds the random movie pick (+0x15) in flight_combined_reactor_output. [inf] (DOS 0x159eb9) */
+extern undefined4 g_movie_pick_range;  /**< DOS 0x159eb9 */
+/** Script argument (0xffffffff = none) handed to the viewscreen/flight movie code. [inf] (DOS 0x167f8c) */
+extern undefined4 g_viewscr_trigger_arg;  /**< DOS 0x167f8c */
+/** Record passed to viewscr_range_init. [inf] (DOS 0x210980) */
+extern undefined1 g_viewscr_record;  /**< DOS 0x210980 */
+/** Global astromap_pos built by the static initialiser phasanim_static_init. [inf] (DOS 0x2102f0) */
+extern undefined4 g_static_astromap_pos_a;  /**< DOS 0x2102f0 */
+/** Second global astromap_pos built by phasanim_static_init. [inf] (DOS 0x210310) */
+extern undefined2 g_static_astromap_pos_b;  /**< DOS 0x210310 */
+/** 3000-byte text buffer for the system/body description text. [asm] (DOS 0x210698) */
+extern undefined4 g_universe_text_buf;  /**< DOS 0x210698 */
+/** First body-state index of each sector (513 entries). [asm] (DOS 0x21075c) */
+extern undefined4 g_sector_body_base;  /**< DOS 0x21075c */
+/** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] (DOS 0x210924) */
+extern undefined4 g_sound_click;  /**< DOS 0x210924 */
+/** Value copied into the sub-record at +8. [inf] (DOS 0x210930) */
+extern undefined4 g_sound_select;  /**< DOS 0x210930 */
+/** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
+extern undefined4 g_sound_button;  /**< DOS 0x21092c */
+/** Non-zero once the computer rectangle has been set. [inf] (DOS 0x210350) */
+extern undefined4 g_course_pending;  /**< DOS 0x210350 */
+/** Hail target id; 0xffffffff = none. [inf] (DOS 0x21157c) */
+extern undefined4 g_hail_target_id;  /**< DOS 0x21157c */
+/** Default value 0x2da stored by camera_try_warp_out. [inf] (DOS 0x210354) */
+extern undefined4 g_course_warp;  /**< DOS 0x210354 */
+/** Sample "beep1.mac". [dec] (DOS 0x21093c) */
+extern undefined4 g_bridge_beep1;  /**< DOS 0x21093c */
+/** Bridge flag tested in bridge_on_arrival. [inf] (DOS 0x210334) */
+extern undefined4 g_bridge_flag_334;  /**< DOS 0x210334 */
+/** Astrogation resource block freed on exit. [inf] (DOS 0x210764) */
+extern undefined4 g_ast_stat;  /**< DOS 0x210764 */
+/** Script handle used to load "ast_stat.dat". [inf] (DOS 0x210760) */
+extern undefined4 g_ast_stat_script;  /**< DOS 0x210760 */
+/** Pointer to the ast_stat.dat register block (+0x25c). [inf] (DOS 0x2102dc) */
+extern undefined4 g_ast_stat_regs;  /**< DOS 0x2102dc */
+/** Sector X saved to ast_stat.dat (+0x248). [inf] (DOS 0x2102f4) */
+extern undefined4 g_ast_stat_sector_x;  /**< DOS 0x2102f4 */
+/** Sector Y saved to ast_stat.dat (+0x24c). [inf] (DOS 0x2102f8) */
+extern undefined4 g_ast_stat_sector_y;  /**< DOS 0x2102f8 */
+/** Hover/selection A, 0xffffffff = none. [inf] (DOS 0x210748) */
+extern undefined4 g_astro_hover_a;  /**< DOS 0x210748 */
+/** Hover/selection B, 0xffffffff = none. [inf] (DOS 0x21074c) */
+extern undefined4 g_astro_hover_b;  /**< DOS 0x21074c */
+/** Astro screen button A (flag +0x14 |= 4). [inf] (DOS 0x2106a8) */
+extern undefined4 g_astro_button_a;  /**< DOS 0x2106a8 */
+/** Argument saved by astro_idle_tick. [inf] (DOS 0x210358) */
+extern undefined1 g_astro_idle_arg;  /**< DOS 0x210358 */
+/** Astro screen button B (+0x15 |= 0x10). [inf] (DOS 0x2106bc) */
+extern undefined4 g_astro_button_b;  /**< DOS 0x2106bc */
+/** Astro screen button C. [inf] (DOS 0x2106c0) */
+extern undefined4 g_astro_button_c;  /**< DOS 0x2106c0 */
+/** Astro screen button D. [inf] (DOS 0x2106c4) */
+extern undefined4 g_astro_button_d;  /**< DOS 0x2106c4 */
+/** Non-zero while the ship is moving; cleared when it stops. [inf] (DOS 0x21025a) */
+extern undefined1 g_astro_moving;  /**< DOS 0x21025a */
+/** Idle tick enabled flag. [inf] (DOS 0x210230) */
+extern undefined4 g_astro_idle_enabled;  /**< DOS 0x210230 */
+/** Idle tick counter. [inf] (DOS 0x21022c) */
+extern undefined4 g_astro_idle_counter;  /**< DOS 0x21022c */
+/** Course window passed to astro_engage_pressed. [inf] (DOS 0x2106b4) */
+extern undefined4 g_astro_course_window;  /**< DOS 0x2106b4 */
+/** Game clock of the last rotate click (fast if < 0x3c ticks). [inf] (DOS 0x210234) */
+extern undefined4 g_astro_rotate_clock;  /**< DOS 0x210234 */
+/** Astro UI sound sample A. [inf] (DOS 0x210688) */
+extern undefined4 g_astro_sound_a;  /**< DOS 0x210688 */
+/** Sector index of the cursor cell. [inf] (DOS 0x2102d8) */
+extern undefined4 g_astro_sector_index;  /**< DOS 0x2102d8 */
+/** Astro UI sound sample B (cursor movement). [inf] (DOS 0x210684) */
+extern undefined4 g_astro_sound_b;  /**< DOS 0x210684 */
+/** Astro panel A resource. [inf] (DOS 0x210678) */
+extern undefined4 g_astro_panel_a;  /**< DOS 0x210678 */
+/** Cleared when the course panel opens or closes. [inf] (DOS 0x2106ac) */
+extern undefined4 g_astro_flag_ac;  /**< DOS 0x2106ac */
+/** Astro panel B resource. [inf] (DOS 0x21067c) */
+extern undefined4 g_astro_panel_b;  /**< DOS 0x21067c */
+/** Speed button record (flag +0x15 & 0x10). [inf] (DOS 0x2106b0) */
+extern undefined4 g_astro_speed_button;  /**< DOS 0x2106b0 */
+/** Astro UI sound sample C (engage). [inf] (DOS 0x210690) */
+extern undefined4 g_astro_sound_c;  /**< DOS 0x210690 */
+/** Destination flags (top bit masked). [inf] (DOS 0x210284) */
+extern undefined4 g_astro_dest_flags;  /**< DOS 0x210284 */
+/** Non-zero when a destination is set. [inf] (DOS 0x210280) */
+extern undefined4 g_astro_dest_valid;  /**< DOS 0x210280 */
+/** Double minimum distance for a course. [inf] (DOS 0xf4c3b) */
+extern undefined1 g_astro_min_distance;  /**< DOS 0xf4c3b */
+/** Astro flag tested with body picture type 5. [inf] (DOS 0x21066c) */
+extern undefined1 g_ending_requested;  /**< DOS 0x21066c */
+/** Ambient track name loaded by the astro screen. [inf] (DOS 0xf4c43) */
+extern undefined1 g_astro_ambient_track;  /**< DOS 0xf4c43 */
+/** Engage button object (NewwinsButton). [inf] (DOS 0x2106b8) */
+extern undefined4 g_astro_engage_button;  /**< DOS 0x2106b8 */
+/** Set to 1 while a journey is in progress. [inf] (DOS 0x21066d) */
+extern undefined1 g_astro_journey_flag;  /**< DOS 0x21066d */
+/** Copy of g_sound_select. [inf] (DOS 0x21068c) */
+extern undefined4 g_astro_saved_env_b;  /**< DOS 0x21068c */
+/** Selected position Z. [inf] (DOS 0x2102b0) */
+extern undefined4 g_astro_sel_z;  /**< DOS 0x2102b0 */
+/** Selected position Y. [inf] (DOS 0x2102b4) */
+extern undefined4 g_astro_sel_y;  /**< DOS 0x2102b4 */
+/** Selected position X. [inf] (DOS 0x2102b8) */
+extern undefined4 g_astro_sel_x;  /**< DOS 0x2102b8 */
+/** Double returned by astro_get_zero_constant. [inf] (DOS 0x210288) */
+extern undefined1 g_astro_time_scale;  /**< DOS 0x210288 */
+/** AstroPoint template for the cursor cube. [inf] (DOS 0x15a0fc) */
+extern undefined4 g_astro_cursor_cube_points;  /**< DOS 0x15a0fc */
+/** AstroPoint template for the distance line. [inf] (DOS 0x15a108) */
+extern undefined4 g_astro_distance_line_points;  /**< DOS 0x15a108 */
+/** Grid colour record passed to astgrid_drawgrids_screen_points. [inf] (DOS 0x159ec0) */
+extern undefined1 g_astro_grid_colors;  /**< DOS 0x159ec0 */
+/** AstroPoint template for the course line. [inf] (DOS 0x15a114) */
+extern undefined4 g_astro_course_line_points;  /**< DOS 0x15a114 */
+/** AstroPoint template for the space map. [inf] (DOS 0x15a120) */
+extern undefined4 g_astro_space_map_points;  /**< DOS 0x15a120 */
+/** Sector coordinate A in the status text. [inf] (DOS 0x210298) */
+extern undefined4 g_astro_coord_a;  /**< DOS 0x210298 */
+/** Sector coordinate B. [inf] (DOS 0x21029c) */
+extern undefined4 g_astro_coord_b;  /**< DOS 0x21029c */
+/** Sector coordinate C. [inf] (DOS 0x2102a0) */
+extern undefined4 g_astro_coord_c;  /**< DOS 0x2102a0 */
+/** Energy value shown as "@E: %03d" (top word). [inf] (DOS 0x2102bc) */
+extern undefined4 g_astro_energy;  /**< DOS 0x2102bc */
+/** Non-zero when speed is limited. [inf] (DOS 0x210238) */
+extern undefined1 g_astro_speed_limited;  /**< DOS 0x210238 */
+/** Table of body indices flagged by astro_mark_body. [inf] (DOS 0x15a178) */
+extern undefined1 g_astro_marked_bodies;  /**< DOS 0x15a178 */
+/** Sector id word used for the sector name. [inf] (DOS 0x2102f0) */
+extern undefined4 g_astro_sector_id;  /**< DOS 0x2102f0 */
+/** maximum warp in hundredths (astrogation state +0xc). (DOS 0x210264) */
+extern int g_max_warp;  /**< DOS 0x210264: maximum warp in hundredths (astrogation state +0xc) */
 /** The square of a galaxy-unit difference (inlined by the original). */
 inline long square(long v) { return v * v; }
 #define ASTRO_FILE "..\\astro\\astro.cpp"
-/** astro.mrg. Was Ghidra DAT_00210670 (DOS 0x210670). */
-#define g_astro_mrg (*(MrgFile **)&DAT_00210670)      /**< DOS 0x210670: astro.mrg */
-/** astro.mrg entry pointers. Was Ghidra DAT_00210668 (DOS 0x210668). */
-#define g_astro_images (*(int **)&DAT_00210668)      /**< DOS 0x210668: astro.mrg entry pointers */
-#define g_sectors (*(AstroSector **)&DAT_00210694)  /**< DOS 0x210694: the sector table */
+/** astro.mrg. (DOS 0x210670) */
+extern MrgFile *g_astro_mrg;  /**< DOS 0x210670: astro.mrg */
+/** astro.mrg entry pointers. (DOS 0x210668) */
+extern int *g_astro_images;  /**< DOS 0x210668: astro.mrg entry pointers */
+extern AstroSector *g_sectors;  /**< DOS 0x210694: the sector table */
 #define g_known_places ((AstroKnownPlace *)&g_location_table)  /**< DOS 0x159f38: 23 fixed places of the story */
-/** Second global astromap_pos built by phasanim_static_init. [inf] Was Ghidra DAT_00210310 (DOS 0x210310). */
-#define g_skip_loc (*(AstroLocation *)&DAT_00210310)  /**< DOS 0x210310: a place whose next sensor entry astro_sensor_entry skips */
-/** sector.ast, loaded by astro_sector_name. Was Ghidra DAT_00210330 (DOS 0x210330). */
-#define g_sector_names (*(char **)&DAT_00210330)  /**< DOS 0x210330: sector.ast, loaded by astro_sector_name */
-/** game time of the last speed-button step. Was Ghidra DAT_00210768 (DOS 0x210768). */
-#define g_speed_click (*(long *)&DAT_00210768)  /**< DOS 0x210768: game time of the last speed-button step */
-/** clock units until the next speed-button step (100 .. 24). Was Ghidra DAT_0015a0f8 (DOS 0x15a0f8). */
-#define g_speed_delay (*(long *)&DAT_0015a0f8)  /**< DOS 0x15a0f8: clock units until the next speed-button step (100 .. 24) */
+/** Second global astromap_pos built by phasanim_static_init. [inf] (DOS 0x210310) */
+extern AstroLocation g_skip_loc;  /**< DOS 0x210310: a place whose next sensor entry astro_sensor_entry skips */
+/** sector.ast, loaded by astro_sector_name. (DOS 0x210330) */
+extern char *g_sector_names;  /**< DOS 0x210330: sector.ast, loaded by astro_sector_name */
+/** game time of the last speed-button step. (DOS 0x210768) */
+extern long g_speed_click;  /**< DOS 0x210768: game time of the last speed-button step */
+/** clock units until the next speed-button step (100 .. 24). (DOS 0x15a0f8) */
+extern long g_speed_delay;  /**< DOS 0x15a0f8: clock units until the next speed-button step (100 .. 24) */
 /* Crew remarks on astrogation (astro_pick_remark): six short tables laid end to end at DOS 0x15a12c. */
-/** 16 place ids; place i owns trigger 0xd0+i. Was Ghidra DAT_0015a128 (DOS 0x15a128). */
-#define g_remark_places   ((short *)((char *)&DAT_0015a128 + 4))  /**< DOS 0x15a12c: 16 place ids; place i owns trigger 0xd0+i */
-/** 5 trigger ids (event 1). Was Ghidra DAT_0015a14a (DOS 0x15a14a). */
-#define g_remark_engage   ((short *)(&DAT_0015a14a + 2))          /**< DOS 0x15a14c: 5 trigger ids (event 1) */
-/** 4 trigger ids (event 2, flag 0x5f0605 clear). Was Ghidra DAT_0015a154 (DOS 0x15a154). */
-#define g_remark_arrive   ((short *)(&DAT_0015a154 + 2))          /**< DOS 0x15a156: 4 trigger ids (event 2, flag 0x5f0605 clear) */
-/** 4 trigger ids (event 2, flag set). Was Ghidra DAT_0015a15c (DOS 0x15a15c). */
-#define g_remark_arrive2  ((short *)(&DAT_0015a15c + 2))          /**< DOS 0x15a15e: 4 trigger ids (event 2, flag set) */
-/** 6 trigger ids (event 3, flag 0x5f0606). Was Ghidra DAT_0015a164 (DOS 0x15a164). */
-#define g_remark_event3   ((short *)(&DAT_0015a164 + 2))          /**< DOS 0x15a166: 6 trigger ids (event 3, flag 0x5f0606) */
-/** 2 trigger ids (event 0). Was Ghidra DAT_0015a170 (DOS 0x15a170). */
-#define g_remark_event0   ((short *)(&DAT_0015a170 + 2))          /**< DOS 0x15a172: 2 trigger ids (event 0) */
-/** Global astromap_pos built by the static initialiser phasanim_static_init. [inf] Was Ghidra g_astro_sector_id (DOS 0x2102f0). */
-#define g_selected (*(AstroSelection *)&DAT_002102f0)
-/** the destination's name (astro_plot_course). Was Ghidra DAT_002106c8 (DOS 0x2106c8). */
-#define g_course_name ((char *)&DAT_002106c8)         /**< DOS 0x2106c8: the destination's name (astro_plot_course) */
-/** Rectangle field written by computer_on_set_course (starts at 0x210340; this is +2). [inf] Was Ghidra DAT_00210342 (DOS 0x210342). */
-#define g_course_sector (*(short *)((char *)&DAT_00210342 + 2))  /**< DOS 0x210344: the destination's sector */ /**< DOS 0x2102f0: the place chosen on the astrogation screen */
-/** . Was Ghidra DAT_0021076c (DOS 0x21076c). */
-#define g_ship_pos (*(AstroPoint *)&DAT_0021076c)   /**< DOS 0x21076c */
-/** . Was Ghidra DAT_00210255 (DOS 0x210255). */
-#define g_astro_screen (*(AstroScreen *)((char *)&DAT_00210255 + 3))  /**< DOS 0x210258 */
+/** 16 place ids; place i owns trigger 0xd0+i. (DOS 0x15a128) */
+extern short g_remark_places[];  /**< DOS 0x15a12c: 16 place ids; place i owns trigger 0xd0+i */
+/** 5 trigger ids (event 1). (DOS 0x15a14a) */
+extern short g_remark_engage[];  /**< DOS 0x15a14c: 5 trigger ids (event 1) */
+/** 4 trigger ids (event 2, flag 0x5f0605 clear). (DOS 0x15a154) */
+extern short g_remark_arrive[];  /**< DOS 0x15a156: 4 trigger ids (event 2, flag 0x5f0605 clear) */
+/** 4 trigger ids (event 2, flag set). (DOS 0x15a15c) */
+extern short g_remark_arrive2[];  /**< DOS 0x15a15e: 4 trigger ids (event 2, flag set) */
+/** 6 trigger ids (event 3, flag 0x5f0606). (DOS 0x15a164) */
+extern short g_remark_event3[];  /**< DOS 0x15a166: 6 trigger ids (event 3, flag 0x5f0606) */
+/** 2 trigger ids (event 0). (DOS 0x15a170) */
+extern short g_remark_event0[];  /**< DOS 0x15a172: 2 trigger ids (event 0) */
+/** Global astromap_pos built by the static initialiser phasanim_static_init. [inf] (DOS 0x2102f0) */
+extern AstroSelection g_selected;  /**< DOS 0x2102f0 */
+/** the destination's name (astro_plot_course). (DOS 0x2106c8) */
+extern char g_course_name[];  /**< DOS 0x2106c8: the destination's name (astro_plot_course) */
+/** Rectangle field written by computer_on_set_course (starts at 0x210340; this is +2). [inf] (DOS 0x210342) */
+extern short g_course_sector;  /**< DOS 0x210344: the destination's sector DOS 0x2102f0: the place chosen on the astrogation screen */
+/** . (DOS 0x21076c) */
+extern AstroPoint g_ship_pos;  /**< DOS 0x21076c */
+extern AstroScreen g_astro_screen;  /**< DOS 0x210258: the astrogation screen's state */
 /** A screen rectangle: origin and size. */
 struct AstroRect {
     long x;
@@ -487,26 +526,26 @@ struct AstroRect {
     long w;
     long h;
 };
-/** the five panel tabs' rectangles. Was Ghidra DAT_0015a0a8 (DOS 0x15a0a8). */
-#define g_panel_rects ((AstroRect *)&DAT_0015a0a8)    /**< DOS 0x15a0a8: the five panel tabs' rectangles */
-/** the space, sector and system tabs. Was Ghidra DAT_0021069c (DOS 0x21069c). */
-#define g_screen_tabs ((WindowHead **)&DAT_0021069c)  /**< DOS 0x21069c: the space, sector and system tabs */
-/** astro.mrg entry of each tab, selected. Was Ghidra DAT_00159d68 (DOS 0x159d68). */
-#define g_tab_on_images ((int *)&DAT_00159d68)        /**< DOS 0x159d68: astro.mrg entry of each tab, selected */
-/** and not selected. Was Ghidra DAT_00159d74 (DOS 0x159d74). */
-#define g_tab_off_images ((int *)&DAT_00159d74)       /**< DOS 0x159d74: and not selected */
+/** the five panel tabs' rectangles. (DOS 0x15a0a8) */
+extern AstroRect g_panel_rects[];  /**< DOS 0x15a0a8: the five panel tabs' rectangles */
+/** the space, sector and system tabs. (DOS 0x21069c) */
+extern WindowHead *g_screen_tabs[];  /**< DOS 0x21069c: the space, sector and system tabs */
+/** astro.mrg entry of each tab, selected. (DOS 0x159d68) */
+extern int g_tab_on_images[];  /**< DOS 0x159d68: astro.mrg entry of each tab, selected */
+/** and not selected. (DOS 0x159d74) */
+extern int g_tab_off_images[];  /**< DOS 0x159d74: and not selected */
 extern ShipPlace g_ship_place;                    /**< DOS 0x210340 */
-/** the name of the selected place. Was Ghidra DAT_00210708 (DOS 0x210708). */
-#define g_place_name ((char *)&DAT_00210708)          /**< DOS 0x210708: the name of the selected place */
-/** how many of g_astro_screen.boxes. Was Ghidra DAT_00210754 (DOS 0x210754). */
-#define g_box_count (*(int *)&DAT_00210754)     /**< DOS 0x210754: how many of g_astro_screen.boxes */
-/** Per-body ushort flag table (index = body id at +2); bit 0 = route encounter already visited. [inf] Was Ghidra DAT_00210758 (DOS 0x210758). */
-#define g_body_states (*(unsigned short **)&DAT_00210758)  /**< DOS 0x210758: a state word per universe body (ast_stat body states); 8 scanned */
-#define g_planet_sizes ((PlanetSize *)&DAT_00159ef6)  /**< DOS 0x159ef6 */
-/** the list of ships in open space (entries start with the object id). Was Ghidra DAT_002115cc (DOS 0x2115cc). */
-#define g_space_ships (*(void **)&DAT_002115cc)   /**< DOS 0x2115cc: the list of ships in open space (entries start with the object id) */
-/** a colour per sector allegiance. Was Ghidra DAT_00159ece (DOS 0x159ece). */
-#define g_allegiance_colours ((short *)((char *)&DAT_00159ece + 2)) /**< DOS 0x159ed0: a colour per sector allegiance */
+/** the name of the selected place. (DOS 0x210708) */
+extern char g_place_name[];  /**< DOS 0x210708: the name of the selected place */
+/** how many of g_astro_screen.boxes. (DOS 0x210754) */
+extern int g_box_count;  /**< DOS 0x210754: how many of g_astro_screen.boxes */
+/** Per-body ushort flag table (index = body id at +2); bit 0 = route encounter already visited. [inf] (DOS 0x210758) */
+extern unsigned short *g_body_states;  /**< DOS 0x210758: a state word per universe body (ast_stat body states); 8 scanned */
+extern PlanetSize g_planet_sizes[];  /**< DOS 0x159ef6 */
+/** the list of ships in open space (entries start with the object id). (DOS 0x2115cc) */
+extern void *g_galaxy_moves;  /**< DOS 0x2115cc: the list of ships in open space (entries start with the object id) */
+/** a colour per sector allegiance. (DOS 0x159ece) */
+extern short g_allegiance_colours[];  /**< DOS 0x159ed0: a colour per sector allegiance */
 /** @brief The astrogation screens' refresh after the selection changed: recomputes, redraws the selection marker, the
  *  info panel text and the distance.  The original ends with a comparison of the panel against 1 that it never uses. */
 #define ASTRO_REFRESH_SELECTION() \
@@ -517,8 +556,8 @@ extern ShipPlace g_ship_place;                    /**< DOS 0x210340 */
     astro_update_travel_time(); \
     if (g_astro_screen.which_panel == 1) {} \
   }
-/** engine.spr. Was Ghidra DAT_00210674 (DOS 0x210674). */
-#define g_engine_sprite (*(Sprite **)&DAT_00210674)   /**< DOS 0x210674: engine.spr */
+/** engine.spr. (DOS 0x210674) */
+extern Sprite *g_engine_sprite;  /**< DOS 0x210674: engine.spr */
 int crt_fread(...);
 int crt_fwrite(...);
 void astro_free_resource(void);
@@ -533,7 +572,6 @@ void astro_reset_status(void);
 undefined4 astro_default_view_scale(void);
 undefined1 astro_course_default_flag(void);
 
-extern undefined4 DAT_00210764;
 
 int crt_rand(...);
 int crt_sprintf(...);
@@ -697,7 +735,7 @@ void astro_load_state(void)
 {
   g_ast_stat = resmgr_load("ast_stat.dat",(SCRIPT *)&g_ast_stat_script);
   g_ast_stat_regs = (undefined4)((char *)g_ast_stat + 0x25c);
-  *(BLK_84 *)((char *)&DAT_00210255 + 3) = *(BLK_84 *)g_ast_stat_regs;
+  *(BLK_84 *)((char *)&g_astro_screen) = *(BLK_84 *)g_ast_stat_regs;
   g_sector_body_base = g_ast_stat_regs + 0x84;
   g_body_visited_flags = g_sector_body_base + 0x402;
 }
@@ -707,7 +745,7 @@ void astro_load_state(void)
 void astro_free_resource(void)
 
 {
-  Menu::resmgr_free(g_astro_resource);
+  Menu::resmgr_free(g_ast_stat);
   return;
 }
 
@@ -729,7 +767,7 @@ int saveio_aststat(undefined4 param_1,int param_2)
     *(undefined2 *)(g_ast_stat + 0x24a) = (*(undefined2 *)((char *)&g_ast_stat_sector_x + 2));
     *(undefined2 *)(g_ast_stat + 0x24c) = (undefined2)g_ast_stat_sector_y;
     *(undefined2 *)(g_ast_stat + 0x24e) = (*(undefined2 *)((char *)&g_ast_stat_sector_y + 2));
-    *(BLK_84 *)(g_ast_stat_regs) = *(BLK_84 *)((undefined4 *)((int)&DAT_00210255 + 3));
+    *(BLK_84 *)(g_ast_stat_regs) = *(BLK_84 *)((undefined4 *)&g_astro_screen);
     if (crt_fwrite(g_ast_stat,g_ast_stat_script,1,param_1) == 1) {
       local_14 = g_ast_stat_script;
     }
@@ -745,7 +783,7 @@ int saveio_aststat(undefined4 param_1,int param_2)
     (*(undefined2 *)((char *)&g_ast_stat_sector_x + 2)) = *(undefined2 *)(g_ast_stat + 0x24a);
     (*(undefined2 *)((char *)&g_ast_stat_sector_y + 0)) = *(undefined2 *)(g_ast_stat + 0x24c);
     (*(undefined2 *)((char *)&g_ast_stat_sector_y + 2)) = *(undefined2 *)(g_ast_stat + 0x24e);
-    *(BLK_84 *)((undefined4 *)((int)&DAT_00210255 + 3)) = *(BLK_84 *)(g_ast_stat_regs);
+    *(BLK_84 *)((undefined4 *)&g_astro_screen) = *(BLK_84 *)(g_ast_stat_regs);
   }
   return local_14;
 }
@@ -866,16 +904,16 @@ void astro_open(void)
     astro_build_system_boxes();
     break;
   }
-  g_computer_rect_valid = 0;
-  if (g_camera_default_angle != 0) {
-    if (g_camera_default_angle == 0x3de) {
+  g_course_pending = 0;
+  if (g_course_warp != 0) {
+    if (g_course_warp == 0x3de) {
       astro_update_max_warp();
       g_astro_screen.warp = g_max_warp;
     }
     else {
-      g_astro_screen.warp = g_camera_default_angle;
+      g_astro_screen.warp = g_course_warp;
     }
-    g_camera_default_angle = 0;
+    g_course_warp = 0;
   }
   g_astro_screen.which_panel = 1;
   astro_open_course_panel(0,0,0);
@@ -980,7 +1018,7 @@ int astro_idle_tick(void)
       }
       *(byte *)(g_astro_button_a + 0x14) |= 4;
     }
-    else if (DAT_002115cc != 0 || g_ast->moving) {
+    else if ((*(undefined4 *)&g_galaxy_moves) != 0 || g_ast->moving) {
       *(byte *)(g_astro_button_a + 0x14) |= 4;
     }
   }
@@ -1005,7 +1043,7 @@ int astro_idle_tick(void)
         return astro_engage_pressed(g_astro_course_window,0,0);
       }
       result = bridge_dispatch_pending();
-      if (g_computer_rect_valid != 0) {
+      if (g_course_pending != 0) {
         astro_open();
         astro_set_impulse_only(1);
       }
@@ -1115,7 +1153,7 @@ long astro_rotate_clicked(WindowHead *window,WinEventRecord *ev)
       g_astro_screen.spin_start = g_game_clock;
       g_astro_screen.spin_elevation_dir = 3;
     }
-    image = *(long *)(DAT_00210668 + 0x2c);
+    image = *(long *)((*(undefined4 *)&g_astro_images) + 0x2c);
     break;
   case 1:
     if (!fast) {
@@ -1130,7 +1168,7 @@ long astro_rotate_clicked(WindowHead *window,WinEventRecord *ev)
       g_astro_screen.spin_start = g_game_clock;
       g_astro_screen.spin_elevation_dir = -3;
     }
-    image = *(long *)(DAT_00210668 + 0x34);
+    image = *(long *)((*(undefined4 *)&g_astro_images) + 0x34);
     break;
   case 2:
     if (!fast) {
@@ -1145,7 +1183,7 @@ long astro_rotate_clicked(WindowHead *window,WinEventRecord *ev)
       g_astro_screen.spin_start = g_game_clock;
       g_astro_screen.spin_azimuth_dir = 3;
     }
-    image = *(long *)(DAT_00210668 + 0x44);
+    image = *(long *)((*(undefined4 *)&g_astro_images) + 0x44);
     break;
   case 3:
     if (!fast) {
@@ -1159,7 +1197,7 @@ long astro_rotate_clicked(WindowHead *window,WinEventRecord *ev)
       g_astro_screen.rotating = 1;
       g_astro_screen.spin_azimuth_dir = -3;
     }
-    image = *(long *)(DAT_00210668 + 0x3c);
+    image = *(long *)((*(undefined4 *)&g_astro_images) + 0x3c);
     break;
   case 4:
     if (g_astro_screen.rotating) {
@@ -1171,7 +1209,7 @@ long astro_rotate_clicked(WindowHead *window,WinEventRecord *ev)
       g_astro_screen.elevation = 6;
       g_astro_screen.azimuth = 3;
     }
-    image = *(long *)(DAT_00210668 + 0x4c);
+    image = *(long *)((*(undefined4 *)&g_astro_images) + 0x4c);
     break;
   }
   g_astro_screen.spin_start = g_game_clock;
@@ -1476,7 +1514,7 @@ long astro_close_course_panel(int unused1,int unused2,int unused3)
     g_astro_panel_b = 0;
   }
   g_astro_screen.which_panel = 0;
-  screen_draw_image(0x180,0x18,*(undefined4 *)(DAT_00210668 + 0x114));
+  screen_draw_image(0x180,0x18,*(undefined4 *)((*(undefined4 *)&g_astro_images) + 0x114));
   cpputils_fill_rect(0x187,0x5b,0x27d,0x168,0x80);
   screen_mark_dirty(0x168,0x17,0x27d,0x168);
   astro_draw_info_panel();
@@ -1769,17 +1807,17 @@ undefined4 astro_toggle_warp_impulse(undefined4 param_1,int param_2,undefined4 p
   undefined4 local_14;
   
   if (*(int *)(param_2 + 0xc) == 0) {
-    sprite_set_animation(DAT_00210674,0);
+    sprite_set_animation((*(undefined4 *)&g_engine_sprite),0);
     g_astro_moving = 0;
-    local_18 = *(undefined4 *)(DAT_00210668 + 0x11c);
-    local_14 = *(undefined4 *)(DAT_00210668 + 0x120);
+    local_18 = *(undefined4 *)((*(undefined4 *)&g_astro_images) + 0x11c);
+    local_14 = *(undefined4 *)((*(undefined4 *)&g_astro_images) + 0x120);
     newwins_button_swap_images(g_astro_flag_ac,&local_18,&local_14,0);
   }
   else {
-    sprite_set_animation(DAT_00210674,2);
+    sprite_set_animation((*(undefined4 *)&g_engine_sprite),2);
     g_astro_moving = 1;
-    local_18 = *(undefined4 *)(DAT_00210668 + 0x124);
-    local_14 = *(undefined4 *)(DAT_00210668 + 0x128);
+    local_18 = *(undefined4 *)((*(undefined4 *)&g_astro_images) + 0x124);
+    local_14 = *(undefined4 *)((*(undefined4 *)&g_astro_images) + 0x128);
     newwins_button_swap_images(g_astro_flag_ac,&local_18,&local_14,0);
   }
   *(byte *)(g_astro_flag_ac + 0x14) |= 4;
@@ -1788,18 +1826,8 @@ undefined4 astro_toggle_warp_impulse(undefined4 param_1,int param_2,undefined4 p
   return 0xffffffff;
 }
 
-extern char * PTR_s_fe090055_vac_00159dd4;
-extern char * PTR_s_fe090057_vac_00159dd8;
-extern char * PTR_s_fe090058_vac_00159ddc;
-extern char * PTR_s_fe090059_vac_00159de0;
-extern char * PTR_s_fe09005a_vac_00159de4;
-extern char * PTR_s_fe09005b_vac_00159de8;
-extern char * PTR_s_fe090064_vac_00159e0c;
-extern char * PTR_s_fe090065_vac_00159e10;
-extern char * PTR_s_fe090068_vac_00159e14;
-extern char * PTR_s_fe090069_vac_00159e18;
 /** The display panel's voice lines, an (on, off) pair per allegiance filter button (DOS 0x159de4). */
-#define g_filter_voices (&PTR_s_fe09005a_vac_00159de4)
+#define g_filter_voices (&g_voice_fe09005a)
 /** @brief Rebuilds the click boxes of the showing view after a display filter changed. */
 #define ASTRO_REBUILD_BOXES() \
     if (g_astro_screen.which_screen == ASTRO_VIEW_SPACE) \
@@ -1824,11 +1852,11 @@ long astro_display_clicked(WindowHead *window,WinEventRecord *ev)
     g_astro_screen.show_features ^= 2;
     if ((int)g_astro_screen.show_features & 2) {
       cpputils_fill_rect(0x18e,0x66,0x208,0x78,0x90);
-      voice_play(PTR_s_fe090055_vac_00159dd4,0);
+      voice_play(g_voice_fe090055,0);
     }
     else {
       cpputils_fill_rect(0x18e,0x66,0x208,0x78,0xac);
-      voice_play(PTR_s_fe090057_vac_00159dd8,0);
+      voice_play(g_voice_fe090057,0);
     }
     screen_mark_dirty(0x18e,0x66,0x208,0x78);
     break;
@@ -1836,11 +1864,11 @@ long astro_display_clicked(WindowHead *window,WinEventRecord *ev)
     g_astro_screen.show_features ^= 1;
     if ((int)g_astro_screen.show_features & 1) {
       cpputils_fill_rect(0x18e,0x7e,0x208,0x90,0x90);
-      voice_play(PTR_s_fe090058_vac_00159ddc,0);
+      voice_play(g_voice_fe090058,0);
     }
     else {
       cpputils_fill_rect(0x18e,0x7e,0x208,0x90,0xac);
-      voice_play(PTR_s_fe090059_vac_00159de0,0);
+      voice_play(g_voice_fe090059,0);
     }
     screen_mark_dirty(0x18e,0x7e,0x208,0x90);
     break;
@@ -1868,11 +1896,11 @@ long astro_display_clicked(WindowHead *window,WinEventRecord *ev)
     ASTRO_REBUILD_BOXES();
     if ((int)g_astro_screen.show_features & 4) {
       cpputils_fill_rect(0x1a7,0x134,0x208,0x146,0x90);
-      voice_play(PTR_s_fe090064_vac_00159e0c,0);
+      voice_play(g_voice_fe090064,0);
     }
     else {
       cpputils_fill_rect(0x1a7,0x134,0x208,0x146,0xac);
-      voice_play(PTR_s_fe090065_vac_00159e10,0);
+      voice_play(g_voice_fe090065,0);
     }
     screen_mark_dirty(0x1a7,0x134,0x208,0x146);
     break;
@@ -1881,11 +1909,11 @@ long astro_display_clicked(WindowHead *window,WinEventRecord *ev)
     ASTRO_REBUILD_BOXES();
     if ((int)g_astro_screen.show_features & 8) {
       cpputils_fill_rect(0x1a7,0x14c,0x208,0x15e,0x90);
-      voice_play(PTR_s_fe090068_vac_00159e14,0);
+      voice_play(g_voice_fe090068,0);
     }
     else {
       cpputils_fill_rect(0x1a7,0x14c,0x208,0x15e,0xac);
-      voice_play(PTR_s_fe090069_vac_00159e18,0);
+      voice_play(g_voice_fe090069,0);
     }
     screen_mark_dirty(0x1a7,0x14c,0x208,0x15e);
     break;
@@ -2030,10 +2058,6 @@ long astro_speed_down(void)
   return -4;
 }
 
-extern char * PTR_s_cm_258_vac_00159e64;
-extern char * PTR_s_fe090090_vac_00159e44;
-extern char * PTR_s_fe090092_vac_00159e4c;
-extern char * PTR_s_fe0900c2_vac_00159e60;
 /** @brief Whether the ship can engage: not with no distance to travel (a click sound); at warp not beyond the maximum
  *  warp (the speed is lowered to it, with the voice fe090090.vac, or cm_258.vac when the maximum is warp 1); at impulse
  *  not further than 512000 km (fe090092.vac, or fe0900c2.vac when the maximum is warp 1).
@@ -2060,10 +2084,10 @@ char astro_can_engage(void)
       *(byte *)(g_astro_flag_ac + 0x14) |= 4;
       *(byte *)(g_astro_flag_ac + 0x15) &= 0xef;
       if (warp_ok) {
-        voice_play(PTR_s_fe090090_vac_00159e44,1);
+        voice_play(g_voice_fe090090,1);
       }
       else {
-        voice_play(PTR_s_cm_258_vac_00159e64,1);
+        voice_play(g_voice_cm_258,1);
       }
       return 0;
     }
@@ -2071,10 +2095,10 @@ char astro_can_engage(void)
   }
   else if (g_astro_screen.distance_km > 512000.0) {
     if (warp_ok) {
-      voice_play(PTR_s_fe090092_vac_00159e4c,1);
+      voice_play(g_voice_fe090092,1);
     }
     else {
-      voice_play(PTR_s_fe0900c2_vac_00159e60,1);
+      voice_play(g_voice_fe0900c2,1);
     }
     return 0;
   }
@@ -2146,9 +2170,6 @@ bool astro_engage(signed char under_way)
 }
 #undef g_ast_stat
 
-extern char * PTR_s_Gas_supergiant_within_its_star_s_00159ea4;
-extern char * PTR_s_fe000287_vac_00159e48;
-extern char * PTR_s_warpout1_fvf_00159ea8;
 /** @brief Button callback of ENGAGE: starts the journey, or stops it when the ship is moving. */
 undefined4 astro_engage_pressed(int button,undefined4 param_2,undefined4 param_3)
 {
@@ -2163,13 +2184,13 @@ undefined4 astro_engage_pressed(int button,undefined4 param_2,undefined4 param_3
   memcpy((void *)(g_ast_stat + 0xbc),(void *)astro_get_embedded_record(&g_globe_gen_params),0x180);
   if (*(char *)(g_ast_stat + 0xc) != '\0') {
     if (astro_engage(1)) {
-      voice_play(PTR_s_fe000287_vac_00159e48,1);
+      voice_play(g_voice_fe000287,1);
       return 0x100;
     }
     return 0xffffffff;
   }
-  if (*(int *)((char *)&DAT_00210255 + 1) >> 0x18 == 1) {
-    screen_draw_image(*(int *)(button + 0x1e) >> 0x10,*(int *)(button + 0x20) >> 0x10,*(undefined4 *)(DAT_00210668 + 0x118));
+  if (*(int *)((char *)&g_astro_screen - 2) >> 0x18 == 1) {
+    screen_draw_image(*(int *)(button + 0x1e) >> 0x10,*(int *)(button + 0x20) >> 0x10,*(undefined4 *)((*(undefined4 *)&g_astro_images) + 0x118));
     screen_mark_dirty(*(int *)(button + 0x1e) >> 0x10,*(int *)(button + 0x20) >> 0x10,*(int *)(button + 0x22) >> 0x10,
                                 *(int *)(button + 0x24) >> 0x10);
     screen_update_frame();
@@ -2182,23 +2203,23 @@ undefined4 astro_engage_pressed(int button,undefined4 param_2,undefined4 param_3
   if (distance > *(double *)&g_astro_min_distance) {
     g_viewscr_trigger_arg = 0xffffffff;
   }
-  voice_play(PTR_s_fe000287_vac_00159e48,1);
+  voice_play(g_voice_fe000287,1);
   if (*(signed char *)&g_astro_moving == 0) {
     int clock;
 
     sounds_fade(2,3);
-    if (g_astro_flag_6c && *(int *)&g_movie_pick_range >> 0x18 == 5) {
-      g_astro_flag_6c = 0;
+    if (g_ending_requested && *(int *)&g_movie_pick_range >> 0x18 == 5) {
+      g_ending_requested = 0;
     }
     sounds_load_ambient_track((char *)(&g_astro_ambient_track),0,0,0x3fff);
     clock = *(int *)&g_game_clock;
-    if (g_astro_flag_6c || ((char *)&g_movie_pick_range)[3] == '\0') {
-      g_astro_flag_6c = 0;
+    if (g_ending_requested || ((char *)&g_movie_pick_range)[3] == '\0') {
+      g_ending_requested = 0;
       ++((signed char *)&g_movie_pick_range)[3];
-      movie_play((&PTR_s_Gas_supergiant_within_its_star_s_00159ea4)[*(int *)&g_movie_pick_range >> 0x18]);
+      movie_play((&g_text_gas_supergiant_within_its_star_s)[*(int *)&g_movie_pick_range >> 0x18]);
     }
     else {
-      movie_play((&PTR_s_warpout1_fvf_00159ea8)[((int)crt_rand() >> 3) % (*(int *)&g_movie_pick_range >> 0x18)]);
+      movie_play((&g_text_warpout1_fvf)[((int)crt_rand() >> 3) % (*(int *)&g_movie_pick_range >> 0x18)]);
     }
     *(int *)&g_game_clock = clock;
   }
@@ -2270,15 +2291,6 @@ long astro_open_course_panel(WindowHead *window,WinEventRecord *ev,long arg)
   return -1;
 }
 
-extern char * PTR_s_FEDERATION_00159d94;
-extern char * PTR_s_GRID_00159d90;
-extern char * PTR_s_INHABITED_00159da8;
-extern char * PTR_s_NEBULA_00159da0;
-extern char * PTR_s_NEUTRAL_00159d9c;
-extern char * PTR_s_NONALIGNED_00159da4;
-extern char * PTR_s_ROMULAN_00159d98;
-extern char * PTR_s_STARBASES_00159dac;
-extern char * PTR_s_STARS_00159d8c;
 int display_delete_window(int *window); /* DOS 0x279d0 */
 
 // The DOS allocator returns storage separately from the window constructor result.
@@ -2353,15 +2365,15 @@ long astro_open_display_panel(WindowHead *window,WinEventRecord *ev,long arg)
   screen_select_font(4);
   screen_draw_image(0x185,0x1c,g_astro_images[0x4d]);
   screen_draw_image(0x185,0xa4,g_astro_images[0x4e]);
-  screen_draw_text(0x210,0x66,PTR_s_STARS_00159d8c);
-  screen_draw_text(0x210,0x7e,PTR_s_GRID_00159d90);
-  screen_draw_text(0x210,0xa9,PTR_s_FEDERATION_00159d94);
-  screen_draw_text(0x210,0xc1,PTR_s_ROMULAN_00159d98);
-  screen_draw_text(0x210,0xd9,PTR_s_NEUTRAL_00159d9c);
-  screen_draw_text(0x210,0xf1,PTR_s_NEBULA_00159da0);
-  screen_draw_text(0x210,0x109,PTR_s_NONALIGNED_00159da4);
-  screen_draw_text(0x210,0x134,PTR_s_INHABITED_00159da8);
-  screen_draw_text(0x210,0x14c,PTR_s_STARBASES_00159dac);
+  screen_draw_text(0x210,0x66,g_text_stars);
+  screen_draw_text(0x210,0x7e,g_text_grid);
+  screen_draw_text(0x210,0xa9,g_text_federation);
+  screen_draw_text(0x210,0xc1,g_text_romulan);
+  screen_draw_text(0x210,0xd9,g_text_neutral);
+  screen_draw_text(0x210,0xf1,g_text_nebula);
+  screen_draw_text(0x210,0x109,g_text_nonaligned);
+  screen_draw_text(0x210,0x134,g_text_inhabited);
+  screen_draw_text(0x210,0x14c,g_text_starbases);
   if ((*(int *)((char *)&g_astro_screen.show_features - 2) >> 16) & 2) {
     cpputils_fill_rect(0x18e,0x66,0x208,0x78,0x90);
   }
@@ -2468,15 +2480,15 @@ void astro_create_windows(undefined4 param_1)
     local_a8 = (code *)(astro_rotate_clicked);
     newwins_add_item(local_a4,local_b8);
   }
-  local_a4 = (int *)new("..\\astro\\astro.cpp",0xa97) NEW_newwins_1c959_4c(param_1,0xbf,0x174,0xdb,0x191, *(undefined4 *)(DAT_00210668 + 0x18), *(undefined4 *)(DAT_00210668 + 0x1c),0,astro_cursor_next_x);
-  local_a4 = (int *)new("..\\astro\\astro.cpp",0xa99) NEW_newwins_1c959_4c(param_1,0xbf,0x1bd,0xdb,0x1da, *(undefined4 *)(DAT_00210668 + 0x20), *(undefined4 *)(DAT_00210668 + 0x24),0,astro_cursor_prev_x);
-  local_a4 = (int *)new("..\\astro\\astro.cpp",0xa9b) NEW_newwins_1c959_4c(param_1,0xdf,0x174,0xfb,0x191, *(undefined4 *)(DAT_00210668 + 0x18), *(undefined4 *)(DAT_00210668 + 0x1c),0,astro_cursor_next_y);
-  local_a4 = (int *)new("..\\astro\\astro.cpp",0xa9d) NEW_newwins_1c959_4c(param_1,0xdf,0x1bd,0xfb,0x1da, *(undefined4 *)(DAT_00210668 + 0x20), *(undefined4 *)(DAT_00210668 + 0x24),0,astro_cursor_prev_y);
-  local_a4 = (int *)new("..\\astro\\astro.cpp",0xa9f) NEW_newwins_1c959_4c(param_1,0xff,0x174,0x11b,0x191, *(undefined4 *)(DAT_00210668 + 0x18), *(undefined4 *)(DAT_00210668 + 0x1c),0,astro_cursor_next_z);
-  local_a4 = (int *)new("..\\astro\\astro.cpp",0xaa1) NEW_newwins_1c959_4c(param_1,0xff,0x1bd,0x11b,0x1da, *(undefined4 *)(DAT_00210668 + 0x20), *(undefined4 *)(DAT_00210668 + 0x24),0,astro_cursor_prev_z);
-  g_astro_button_b = (undefined4)new("..\\astro\\astro.cpp",0xaa4) NEW_newwins_1c959_4c(param_1,0x1ea,0x171,0x260,0x191, *(undefined4 *)(DAT_00210668 + 0x50), *(undefined4 *)(DAT_00210668 + 0x54),0,astro_result_space);
-  g_astro_button_c = (undefined4)new("..\\astro\\astro.cpp",0xaa6) NEW_newwins_1c959_4c(param_1,0x1ea,0x191,0x260,0x1b0, *(undefined4 *)(DAT_00210668 + 0x58), *(undefined4 *)(DAT_00210668 + 0x5c),0,astro_result_sector);
-  g_astro_button_d = (undefined4)new("..\\astro\\astro.cpp",0xaa8) NEW_newwins_1c959_4c(param_1,0x1ea,0x1b0,0x260,0x1d4, *(undefined4 *)(DAT_00210668 + 0x60),*(undefined4 *)(DAT_00210668 + 100) ,0,astro_result_system);
+  local_a4 = (int *)new("..\\astro\\astro.cpp",0xa97) NEW_newwins_1c959_4c(param_1,0xbf,0x174,0xdb,0x191, *(undefined4 *)((*(undefined4 *)&g_astro_images) + 0x18), *(undefined4 *)((*(undefined4 *)&g_astro_images) + 0x1c),0,astro_cursor_next_x);
+  local_a4 = (int *)new("..\\astro\\astro.cpp",0xa99) NEW_newwins_1c959_4c(param_1,0xbf,0x1bd,0xdb,0x1da, *(undefined4 *)((*(undefined4 *)&g_astro_images) + 0x20), *(undefined4 *)((*(undefined4 *)&g_astro_images) + 0x24),0,astro_cursor_prev_x);
+  local_a4 = (int *)new("..\\astro\\astro.cpp",0xa9b) NEW_newwins_1c959_4c(param_1,0xdf,0x174,0xfb,0x191, *(undefined4 *)((*(undefined4 *)&g_astro_images) + 0x18), *(undefined4 *)((*(undefined4 *)&g_astro_images) + 0x1c),0,astro_cursor_next_y);
+  local_a4 = (int *)new("..\\astro\\astro.cpp",0xa9d) NEW_newwins_1c959_4c(param_1,0xdf,0x1bd,0xfb,0x1da, *(undefined4 *)((*(undefined4 *)&g_astro_images) + 0x20), *(undefined4 *)((*(undefined4 *)&g_astro_images) + 0x24),0,astro_cursor_prev_y);
+  local_a4 = (int *)new("..\\astro\\astro.cpp",0xa9f) NEW_newwins_1c959_4c(param_1,0xff,0x174,0x11b,0x191, *(undefined4 *)((*(undefined4 *)&g_astro_images) + 0x18), *(undefined4 *)((*(undefined4 *)&g_astro_images) + 0x1c),0,astro_cursor_next_z);
+  local_a4 = (int *)new("..\\astro\\astro.cpp",0xaa1) NEW_newwins_1c959_4c(param_1,0xff,0x1bd,0x11b,0x1da, *(undefined4 *)((*(undefined4 *)&g_astro_images) + 0x20), *(undefined4 *)((*(undefined4 *)&g_astro_images) + 0x24),0,astro_cursor_prev_z);
+  g_astro_button_b = (undefined4)new("..\\astro\\astro.cpp",0xaa4) NEW_newwins_1c959_4c(param_1,0x1ea,0x171,0x260,0x191, *(undefined4 *)((*(undefined4 *)&g_astro_images) + 0x50), *(undefined4 *)((*(undefined4 *)&g_astro_images) + 0x54),0,astro_result_space);
+  g_astro_button_c = (undefined4)new("..\\astro\\astro.cpp",0xaa6) NEW_newwins_1c959_4c(param_1,0x1ea,0x191,0x260,0x1b0, *(undefined4 *)((*(undefined4 *)&g_astro_images) + 0x58), *(undefined4 *)((*(undefined4 *)&g_astro_images) + 0x5c),0,astro_result_sector);
+  g_astro_button_d = (undefined4)new("..\\astro\\astro.cpp",0xaa8) NEW_newwins_1c959_4c(param_1,0x1ea,0x1b0,0x260,0x1d4, *(undefined4 *)((*(undefined4 *)&g_astro_images) + 0x60),*(undefined4 *)((*(undefined4 *)&g_astro_images) + 100) ,0,astro_result_system);
   local_a4 = (int *)new("..\\astro\\astro.cpp",0xaab) NEW_newwins_1ae45_38(param_1,0x185,0x31,0x1cc,0x49,0);
   local_b8[0] = 3;
   local_ac = 0;
@@ -2539,12 +2551,9 @@ void astro_close_resources(void)
     g_astro_mrg = NULL;
   }
   delete g_engine_sprite;
-  util_free((void *)DAT_00210668);
+  util_free((void *)(*(undefined4 *)&g_astro_images));
 }
 
-extern char * PTR_s_ACCESSING_ASTROGATION_CHARTS_00159db0;
-extern char * PTR_s_UPDATING_RECORDS_PER_SENSOR_LOG_00159db8;
-#define DAT_00210694 (*(Doab **)&DAT_00210694)
 /** @brief The astrogation screen.  Opens the screen window and the astro resources, restores the screen settings
  *  (or sets the defaults on the first visit), selects the given place (sector .. body; sector -1 keeps the last
  *  selection, or the ship's place on the first visit), builds the view's click boxes and child windows, reopens the
@@ -2578,13 +2587,13 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
   cpputils_show_picture("astropnl.ast",3);
   screen_save_text_state();
   screen_select_font(4);
-  screen_draw_text(0x50,0x8c,PTR_s_ACCESSING_ASTROGATION_CHARTS_00159db0);
+  screen_draw_text(0x50,0x8c,g_text_accessing_astrogation_charts);
   screen_mark_dirty(0,0,g_screen_width - 1,g_screen_height - 1);
   screen_update_frame();
   universe_load(&g_sectors);
   g_universe_text_buf = (undefined4)sprite_alloc(3000,"astcom",ASTRO_FILE,0xb3e);
   astro_open_resources();
-  screen_draw_text(0x49,0x8c,PTR_s_UPDATING_RECORDS_PER_SENSOR_LOG_00159db8);
+  screen_draw_text(0x49,0x8c,g_text_updating_records_per_sensor_log);
   screen_mark_dirty(0x49,0x8c,0x157,0xa0);
   screen_update_frame();
   fractal_alloc_surface(&g_globe_gen_params);
@@ -2673,21 +2682,21 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
       break;
   }
   astro_create_windows((undefined4)window);
-  if (g_computer_rect_valid == 0) {
+  if (g_course_pending == 0) {
     astro_close_course_panel(0,0,0);
   }
   else {
-    g_computer_rect_valid = 0;
+    g_course_pending = 0;
     astro_set_impulse_only(1);
-    if (g_camera_default_angle != 0) {
-      if (g_camera_default_angle == 0x3de) {
+    if (g_course_warp != 0) {
+      if (g_course_warp == 0x3de) {
         astro_update_max_warp();
         g_astro_screen.warp = g_max_warp;
       }
       else {
-        g_astro_screen.warp = g_camera_default_angle;
+        g_astro_screen.warp = g_course_warp;
       }
-      g_camera_default_angle = 0;
+      g_course_warp = 0;
     }
     g_astro_screen.which_panel = 1;
     astro_open_course_panel(0,0,0);
@@ -2744,9 +2753,9 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
     astro_sensor_entry(&g_selected.loc,kind,g_place_name);
     astromap_pos_copy(&g_skip_loc,&g_selected);
   }
-  g_astro_sound_b = g_space_env_a;
-  g_astro_sound_a = g_space_env_c;
-  g_astro_saved_env_b = g_space_env_b;
+  g_astro_sound_b = g_sound_click;
+  g_astro_sound_a = g_sound_button;
+  g_astro_saved_env_b = g_sound_select;
   g_astro_sound_c = g_bridge_beep1;
   sounds_set_master_volume(0x7fff);
   sounds_load_ambient_track("astro.rac",1,0x1b140,0x5fff);
@@ -2824,7 +2833,6 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
   g_astro_journey_flag = 0;
   return result;
 }
-#undef DAT_00210694
 
 /** @brief The name of sector n: the n-th entry of sector.ast (loaded on first use; line ends become NULs, so each
  *  entry is followed by two NULs).
@@ -2855,10 +2863,6 @@ char *astro_sector_name(int n)
   return name;
 }
 
-extern char * PTR_s_fe09006e_vac_00159e1c;
-extern char * PTR_s_fe09006f_vac_00159e20;
-extern char * PTR_s_fe090070_vac_00159e24;
-extern char * PTR_s_fe090071_vac_00159e28;
 /** @brief Puts the cursor on the selection: the selected system, station, body or object's space cell
  *  (universe_unpack_sector) and its offset inside the cell (sector_cell), and selected_sector.  Selecting a scanned body of
  *  type A, B, D or E plays its voice line.
@@ -2886,16 +2890,16 @@ void astro_selection_to_cursor(void)
     if (((unsigned short)(g_body_states[body->id] & 1) == (unsigned short)1) ? 1 : 0) {
       switch (body->type) {
       case 'A':
-        voice_play(PTR_s_fe090070_vac_00159e24,0);
+        voice_play(g_voice_fe090070,0);
         break;
       case 'B':
-        voice_play(PTR_s_fe09006e_vac_00159e1c,0);
+        voice_play(g_voice_fe09006e,0);
         break;
       case 'D':
-        voice_play(PTR_s_fe090071_vac_00159e28,0);
+        voice_play(g_voice_fe090071,0);
         break;
       case 'E':
-        voice_play(PTR_s_fe09006f_vac_00159e20,0);
+        voice_play(g_voice_fe09006f,0);
         break;
       }
     }
@@ -2959,11 +2963,6 @@ void astro_selection_position(void)
   }
 }
 
-extern char * PTR_s_This_sector_is_aligned_with_the_F_00159dc0;
-extern char * PTR_s_This_sector_is_aligned_with_the_R_00159dc4;
-extern char * PTR_s_This_sector_is_in_the_Z_Tarnis_N_00159dcc;
-extern char * PTR_s_This_sector_is_in_the_neutral_zo_00159dd0;
-extern char * PTR_s_This_sector_is_nonaligned__00159dc8;
 /** @brief The info panel (when it is the showing panel): clears it and writes the selection's name (with its class in
  *  brackets, if any) and its description lines.  The texts come from the universe code (made on demand into the place's
  *  text field) and are freed again after drawing; a sector shows its allegiance line and description; an unscanned body or
@@ -3092,19 +3091,19 @@ void astro_draw_info_panel(void)
     memset(g_universe_text_buf,0,3000);
     switch (allegiance) {
     case 0:
-      strcpy(g_universe_text_buf,PTR_s_This_sector_is_aligned_with_the_F_00159dc0);
+      strcpy(g_universe_text_buf,g_text_this_sector_is_aligned_with_the_f);
       break;
     case 1:
-      strcpy(g_universe_text_buf,PTR_s_This_sector_is_aligned_with_the_R_00159dc4);
+      strcpy(g_universe_text_buf,g_text_this_sector_is_aligned_with_the_r);
       break;
     case 4:
-      strcpy(g_universe_text_buf,PTR_s_This_sector_is_nonaligned__00159dc8);
+      strcpy(g_universe_text_buf,g_text_this_sector_is_nonaligned);
       break;
     case 3:
-      strcpy(g_universe_text_buf,PTR_s_This_sector_is_in_the_Z_Tarnis_N_00159dcc);
+      strcpy(g_universe_text_buf,g_text_this_sector_is_in_the_z_tarnis_n);
       break;
     case 2:
-      strcpy(g_universe_text_buf,PTR_s_This_sector_is_in_the_neutral_zo_00159dd0);
+      strcpy(g_universe_text_buf,g_text_this_sector_is_in_the_neutral_zo);
       break;
     }
     if (sector->description) {
@@ -3527,13 +3526,13 @@ void astro_draw_distance_line(void)
   }
   screen_restore_text_state();
   if (!g_ast->moving) {
-    screen_draw_image_clipped(ship.get_x(),ship.get_y(),*(long *)(DAT_00210668 + 0x16c));
+    screen_draw_image_clipped(ship.get_x(),ship.get_y(),*(long *)((*(undefined4 *)&g_astro_images) + 0x16c));
   }
   else {
     astgrid_project(g_ast->destination_space,dest);
     draw_line(ship.get_x(),ship.get_y(),dest.get_x(),dest.get_y(),0xa7);
-    screen_draw_image_clipped(ship.get_x(),ship.get_y(),*(long *)(DAT_00210668 + 0x16c));
-    screen_draw_image_clipped(dest.get_x(),dest.get_y(),*(long *)(DAT_00210668 + 0x170));
+    screen_draw_image_clipped(ship.get_x(),ship.get_y(),*(long *)((*(undefined4 *)&g_astro_images) + 0x16c));
+    screen_draw_image_clipped(dest.get_x(),dest.get_y(),*(long *)((*(undefined4 *)&g_astro_images) + 0x170));
     screen_save_text_state();
     screen_select_font(0);
     screen_set_text_colors(0xa7,0x80);
@@ -3705,8 +3704,8 @@ void astro_draw_sector_cursor(void)
 }
 
 /** The floor-grid switch occupies the low bit of this packed word's high half. */
-/** Global SECTOR GRID VISIBLE. [inf] Was Ghidra DAT_002102ce (DOS 0x2102ce). */
-#define SECTOR_GRID_VISIBLE (((int)DAT_002102ce >> 16) & 1)
+/** Global SECTOR GRID VISIBLE. [inf] (DOS 0x2102ce) */
+#define SECTOR_GRID_VISIBLE (((int)g_sector_grid_visible_word >> 16) & 1)
 
 /** DOS stack storage for the visible objects, projection inputs, and marker coordinates. */
 struct SectorProjection {
@@ -3996,15 +3995,13 @@ void astro_draw_sector_view(void)
 }
 #undef SECTOR_GRID_VISIBLE
 
-extern char * PTR_s_NO_PLANETS_00159db4;
-extern char * PTR_s_UNSCANNED_STAR_SYSTEM_00159dbc;
 /** A star's picture on the system view (DOS 0x159eda, indexed by spectral class 0..6, O to M). */
 struct StarPicture {
   short picture;                 /**< astro.mrg entry (the second star of a binary uses the next one) */
   short height;                  /**< drawn with its top at 0x4c - height */
 };
-/** Global star pictures. [inf] Was Ghidra DAT_00159eda (DOS 0x159eda). */
-#define g_star_pictures ((StarPicture *)&DAT_00159eda)
+/** Global star pictures. [inf] (DOS 0x159eda) */
+extern StarPicture g_star_pictures[];  /**< DOS 0x159eda */
 
 /** @brief The system view: the star (both, for a binary) with its spectral type ("G2") and magnitude ("-1.5"); each
  *  click box's planet (with its class letter, an orbit line from the last one and a tick per moon), moon, station or
@@ -4239,10 +4236,10 @@ void astro_draw_system_view(void)
     screen_save_text_state();
     screen_select_font(4);
     if (!(((bool)(g_body_states[system->id] & 4)) ? 1 : 0)) {
-      astgrid_draw_centered_text(0xc3,0xb9,PTR_s_UNSCANNED_STAR_SYSTEM_00159dbc);
+      astgrid_draw_centered_text(0xc3,0xb9,g_text_unscanned_star_system);
     }
     else {
-      astgrid_draw_centered_text(0xc3,0xb9,PTR_s_NO_PLANETS_00159db4);
+      astgrid_draw_centered_text(0xc3,0xb9,g_text_no_planets);
     }
     screen_restore_text_state();
   }
@@ -4269,13 +4266,13 @@ void astro_draw_station_panel(void)
   station = &sector->stations[g_selected.loc.station];
   switch (station->kind) {
   case 0x80:
-    picture = *(short **)(DAT_00210668 + 0x140);
+    picture = *(short **)((*(undefined4 *)&g_astro_images) + 0x140);
     break;
   case 0x81:
-    picture = *(short **)(DAT_00210668 + 0x148);
+    picture = *(short **)((*(undefined4 *)&g_astro_images) + 0x148);
     break;
   case 0x82:
-    picture = *(short **)(DAT_00210668 + 0x13c);
+    picture = *(short **)((*(undefined4 *)&g_astro_images) + 0x13c);
     break;
   default:
     break;
@@ -4425,7 +4422,7 @@ void astro_draw_space_map(void)
           screen_put_pixel(box->x,box->y,box->colour);
       }
       else {
-        screen_draw_image_clipped(box->x,box->y,*(long *)(DAT_00210668 + 0x168));
+        screen_draw_image_clipped(box->x,box->y,*(long *)((*(undefined4 *)&g_astro_images) + 0x168));
         Object *obj = (Object *)object_find(box->special);
         if (obj == 0)
           sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
@@ -4450,7 +4447,6 @@ void astro_draw_space_map(void)
   }
 }
 
-extern char * PTR_s_NO_PLANETS_00159db4;
 #ifndef HAVE_BLK_24
 #define HAVE_BLK_24 1
 struct BLK_24 { unsigned long d[9]; };
@@ -4465,7 +4461,7 @@ void astro_redraw_sector_grid(void)
   screen_mark_dirty(10,0x13,0x183,0x155);
   screen_save_text_state();
   screen_select_font(4);
-  shown = (*(AstroSector **)&DAT_00210694)[*(int *)&g_astro_sector_index];
+  shown = (*(AstroSector **)((undefined4 *)&g_sectors))[*(int *)&g_astro_sector_index];
   cpputils_fill_rect(0x61,0,0x183,0x12,0x80);
   screen_mark_dirty(0x61,0,0x183,0x12);
   strcpy(text,astro_sector_name(((short *)&g_static_astromap_pos_a)[0]));
@@ -4473,7 +4469,7 @@ void astro_redraw_sector_grid(void)
   string_to_upper((Menu *)text);
   screen_draw_text(0x65,1,(Menu *)text);
   screen_select_font(2);
-  if (((short *)&g_static_astromap_pos_a)[0] != -1 && ((char *)&DAT_00210255)[3] != (char)ASTRO_VIEW_SYSTEM) {
+  if (((short *)&g_static_astromap_pos_a)[0] != -1 && ((char *)&g_astro_screen)[0] != (char)ASTRO_VIEW_SYSTEM) {
     astro_location_name(&g_selected.loc,text);
   cpputils_fill_rect(10,0x1e,0x183,0x27,0x80);
   screen_mark_dirty(10,0x1e,0x183,0x27);
@@ -4489,7 +4485,7 @@ void astro_redraw_sector_grid(void)
   crt_sprintf(text,"@A: %03d",((short *)&g_astro_energy)[0]);
   screen_draw_text(0x145,0x158,(Menu *)text);
   screen_restore_text_state();
-  switch (((char *)&DAT_00210255)[3]) {
+  switch (((char *)&g_astro_screen)[0]) {
   case ASTRO_VIEW_SPACE:
     astro_draw_space_map();
     break;
@@ -4500,7 +4496,7 @@ void astro_redraw_sector_grid(void)
     screen_save_text_state();
     screen_select_font(4);
     if (((short *)&g_static_astromap_pos_a)[1] != -1) {
-      AstroSector *sector = &(*(AstroSector **)&DAT_00210694)[((short *)&g_static_astromap_pos_a)[0]];
+      AstroSector *sector = &(*(AstroSector **)((undefined4 *)&g_sectors))[((short *)&g_static_astromap_pos_a)[0]];
       AstroSystem *system = &sector->systems[((short *)&g_static_astromap_pos_a)[1]];
       astro_draw_system_view();
       return;
@@ -4510,7 +4506,7 @@ void astro_redraw_sector_grid(void)
       return;
     }
     else {
-      astgrid_draw_centered_text(0xc3,0xb9,(char *)PTR_s_NO_PLANETS_00159db4);
+      astgrid_draw_centered_text(0xc3,0xb9,(char *)g_text_no_planets);
       screen_mark_dirty(100,0xb9,300,0xcd);
       screen_restore_text_state();
     }
@@ -4915,9 +4911,9 @@ void astro_build_space_boxes(void)
     }
     sector++;
   }
-  if (g_space_ships) {
+  if (g_galaxy_moves) {
     for (n = 0; ; ++n) {
-      node = (ListNode *)lists_nth(g_space_ships, n);
+      node = (ListNode *)lists_nth(g_galaxy_moves, n);
       if (node == 0) {
         break;
       }
@@ -5298,7 +5294,7 @@ void astro_set_ship_place(long cell)
   }
 }
 
-/** An entry of the open-space ship list (g_space_ships): the ship's object id and where it is heading. */
+/** An entry of the open-space ship list (g_galaxy_moves): the ship's object id and where it is heading. */
 struct SpaceShipEntry {
     long object;                   /**< +0x00 object id */
     byte unknown_04[0x14];
@@ -5321,7 +5317,7 @@ int astro_ship_text(Object *ship,short x,short y,short width)
   long sector = universe_sector_of(pos);
   int i;
   ListNode *node;
-  for (i = 0; (node = (ListNode *)lists_nth(g_space_ships,i)) != 0; ++i) {
+  for (i = 0; (node = (ListNode *)lists_nth(g_galaxy_moves,i)) != 0; ++i) {
     entry = (SpaceShipEntry *)node->data;
     if ((Object *)object_find(entry->object) == ship)
       break;
@@ -5386,8 +5382,6 @@ int astro_ship_text(Object *ship,short x,short y,short width)
   }
 }
 
-extern char * PTR_s_cm_258_vac_00159e64;
-extern char * PTR_s_fe090090_vac_00159e44;
 /** @brief Keeps a journey within the maximum warp: when the ship's speed exceeds the (re-read) maximum warp, the speed is
  *  lowered to it (less 25 hundredths above warp 1.25 unless 0x21066d), the voice fe090090.vac is played and the course is
  *  re-engaged; at warp with a maximum of exactly 1 (100) it plays cm_258.vac and stops the ship instead.  0x210238 guards
@@ -5422,10 +5416,10 @@ char astro_limit_speed(void)
   if (g_astro_screen.speed_mode == 0) {
     g_astro_screen.warp = g_max_warp;
     if (warp_ok) {
-      voice_play(PTR_s_fe090090_vac_00159e44,1);
+      voice_play(g_voice_fe090090,1);
     }
     else {
-      voice_play(PTR_s_cm_258_vac_00159e64,1);
+      voice_play(g_voice_cm_258,1);
       astro_set_moving(0);
       g_astro_speed_limited = 0;
       return 0;

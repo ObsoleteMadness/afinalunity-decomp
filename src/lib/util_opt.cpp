@@ -25,41 +25,41 @@
 #include "globals.h"
 #include "protos_loose.h"
 
-/** Current memory usage (debug menu). Unrelated to util: the dbgmenu_tools_* memory debug-menu code sits in this module. [asm] Was Ghidra DAT_0020fa50 (DOS 0x20fa50). */
-#define g_mem_current (DAT_0020fa50)
+/** Current memory usage (debug menu). Unrelated to util: the dbgmenu_tools_* memory debug-menu code sits in this module. [asm] (DOS 0x20fa50) */
+extern undefined4 g_mem_current;  /**< DOS 0x20fa50 */
 
-/** Minimum memory usage seen. [asm] Was Ghidra DAT_0020fa54 (DOS 0x20fa54). */
-#define g_mem_minimum (DAT_0020fa54)
+/** Minimum memory usage seen. [asm] (DOS 0x20fa54) */
+extern undefined4 g_mem_minimum;  /**< DOS 0x20fa54 */
 
-/** Maximum memory usage seen. [asm] Was Ghidra DAT_0020fa58 (DOS 0x20fa58). */
-#define g_mem_maximum (DAT_0020fa58)
+/** Maximum memory usage seen. [asm] (DOS 0x20fa58) */
+extern undefined4 g_mem_maximum;  /**< DOS 0x20fa58 */
 
-/** DPMI get-free-memory record, field 0: largest available block in bytes (record also passed in ES:EDI). [asm] Was Ghidra DAT_0020fa1c (DOS 0x20fa1c). */
-#define g_dpmi_largest_free_block (DAT_0020fa1c)
+/** DPMI get-free-memory record, field 0: largest available block in bytes (record also passed in ES:EDI). [asm] (DOS 0x20fa1c) */
+extern undefined4 g_dpmi_largest_free_block;  /**< DOS 0x20fa1c */
 
-/** DPMI record: maximum unlocked page allocation. [asm] Was Ghidra DAT_0020fa20 (DOS 0x20fa20). */
-#define g_dpmi_max_unlocked_pages (DAT_0020fa20)
+/** DPMI record: maximum unlocked page allocation. [asm] (DOS 0x20fa20) */
+extern undefined4 g_dpmi_max_unlocked_pages;  /**< DOS 0x20fa20 */
 
-/** DPMI record: pages that can be allocated and locked. [asm] Was Ghidra DAT_0020fa24 (DOS 0x20fa24). */
-#define g_dpmi_max_locked_pages (DAT_0020fa24)
+/** DPMI record: pages that can be allocated and locked. [asm] (DOS 0x20fa24) */
+extern undefined4 g_dpmi_max_locked_pages;  /**< DOS 0x20fa24 */
 
-/** DPMI record: total linear address space (pages). [asm] Was Ghidra DAT_0020fa28 (DOS 0x20fa28). */
-#define g_dpmi_linear_space_total (DAT_0020fa28)
+/** DPMI record: total linear address space (pages). [asm] (DOS 0x20fa28) */
+extern undefined4 g_dpmi_linear_space_total;  /**< DOS 0x20fa28 */
 
-/** DPMI record: number of free pages available. [asm] Was Ghidra DAT_0020fa2c (DOS 0x20fa2c). */
-#define g_dpmi_free_pages (DAT_0020fa2c)
+/** DPMI record: number of free pages available. [asm] (DOS 0x20fa2c) */
+extern undefined4 g_dpmi_free_pages;  /**< DOS 0x20fa2c */
 
-/** DPMI record: physical pages not in use. [asm] Was Ghidra DAT_0020fa30 (DOS 0x20fa30). */
-#define g_dpmi_physical_unused (DAT_0020fa30)
+/** DPMI record: physical pages not in use. [asm] (DOS 0x20fa30) */
+extern undefined4 g_dpmi_physical_unused;  /**< DOS 0x20fa30 */
 
-/** DPMI record: total physical pages managed by the host. [asm] Was Ghidra DAT_0020fa34 (DOS 0x20fa34). */
-#define g_dpmi_physical_total (DAT_0020fa34)
+/** DPMI record: total physical pages managed by the host. [asm] (DOS 0x20fa34) */
+extern undefined4 g_dpmi_physical_total;  /**< DOS 0x20fa34 */
 
-/** DPMI record: free linear address space (pages). [asm] Was Ghidra DAT_0020fa38 (DOS 0x20fa38). */
-#define g_dpmi_free_linear_pages (DAT_0020fa38)
+/** DPMI record: free linear address space (pages). [asm] (DOS 0x20fa38) */
+extern undefined4 g_dpmi_free_linear_pages;  /**< DOS 0x20fa38 */
 
-/** DPMI record: size of the paging file partition (pages). [asm] Was Ghidra DAT_0020fa3c (DOS 0x20fa3c). */
-#define g_dpmi_swap_pages (DAT_0020fa3c)
+/** DPMI record: size of the paging file partition (pages). [asm] (DOS 0x20fa3c) */
+extern undefined4 g_dpmi_swap_pages;  /**< DOS 0x20fa3c */
 
 extern "C" {
 void *crt_malloc(size_t bytes);
@@ -84,9 +84,8 @@ struct MemAllocBlock {
   void *payload;         /**< +0x20 pointer returned to caller */
 };
 
-extern MemAllocBlock *DAT_0020fa4c;
-/** Head of the tracked allocation list (MemAllocBlock) used by the debug memory report. Unrelated to util: debug-menu memory tracking. [inf] Was Ghidra DAT_0020fa4c (DOS 0x20fa4c). */
-#define g_mem_alloc_list DAT_0020fa4c
+/** Head of the tracked allocation list (MemAllocBlock) used by the debug memory report. Unrelated to util: debug-menu memory tracking. [inf] (DOS 0x20fa4c) */
+extern MemAllocBlock *g_mem_alloc_list;  /**< DOS 0x20fa4c */
 
 /** @brief Release-build stub for heap sanity check; always reports OK (1).
  *  @note [asm] DOS VA 0x276e4, 6 bytes. */

@@ -16,25 +16,25 @@
 #include "astro.h"
 #include "screen_point.h"
 
-/** Astrogation grid view distance (a dword; the decompile typed it as a byte). [asm] Was Ghidra DAT_002107b4 (DOS 0x2107b4). */
-#define g_astgrid_view_distance (DAT_002107b4)
+/** Astrogation grid view distance (a dword; the decompile typed it as a byte). [asm] (DOS 0x2107b4) */
+extern undefined4 g_astgrid_view_distance;  /**< DOS 0x2107b4 */
 
-/** Euler rotation matrix for the astrogation grid (fractal_euler_matrix output). [dec] Was Ghidra DAT_00210780 (DOS 0x210780). */
-#define g_astgrid_view_matrix (DAT_00210780)
+/** Euler rotation matrix for the astrogation grid (fractal_euler_matrix output). [dec] (DOS 0x210780) */
+extern undefined1 g_astgrid_view_matrix;  /**< DOS 0x210780 */
 
-/** Grid world origin X (GridOrigin record starts here). [dec] Was Ghidra DAT_002107a4 (DOS 0x2107a4). */
-#define g_astgrid_origin_x (DAT_002107a4)
+/** Grid world origin X (GridOrigin record starts here). [dec] (DOS 0x2107a4) */
+extern undefined4 g_astgrid_origin_x;  /**< DOS 0x2107a4 */
 
-/** Grid world origin Y. [dec] Was Ghidra DAT_002107a8 (DOS 0x2107a8). */
-#define g_astgrid_origin_y (DAT_002107a8)
+/** Grid world origin Y. [dec] (DOS 0x2107a8) */
+extern undefined4 g_astgrid_origin_y;  /**< DOS 0x2107a8 */
 
-/** Grid world origin Z. [dec] Was Ghidra DAT_002107ac (DOS 0x2107ac). */
-#define g_astgrid_origin_z (DAT_002107ac)
+/** Grid world origin Z. [dec] (DOS 0x2107ac) */
+extern undefined4 g_astgrid_origin_z;  /**< DOS 0x2107ac */
 
-/** Screen centre point record used to offset projected points. [dec] Was Ghidra DAT_002107b0 (DOS 0x2107b0). */
-#define g_astgrid_screen_center (DAT_002107b0)
+/** Screen centre point record used to offset projected points. [dec] (DOS 0x2107b0) */
+extern undefined1 g_astgrid_screen_center;  /**< DOS 0x2107b0 */
 
-/** Array constructor helper for ScreenPoint objects (count, element size, type signature). [inf] Was Ghidra crt_wcpp_2_dtor_array (DOS 0xb76c0). */
+/** Array constructor helper for ScreenPoint objects (count, element size, type signature). [inf] (DOS 0xb76c0) */
 #define ScreenPoint_array_construct crt_wcpp_2_dtor_array
 void astgrid_draw_centered_text(undefined4 center_x, undefined4 y, Menu *label);
 

@@ -14,5 +14,5 @@ struct CombatState {
     Object *marker_20000;      /**< +0x38 load flag 0x20000 */
 };
 #pragma pack()
-#define g_combat (*(CombatState **)&g_Combat_211380)
+#define g_combat (*(CombatState **)&g_combat_state)
 #endif

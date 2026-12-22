@@ -17,6 +17,8 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "space_env.h"
+extern char *g_text_chodak_warship;  /**< DOS 0x167ef0 */
+extern char *g_text_dorsal_fore;  /**< DOS 0x167f3c */
 
 #pragma pack(1)
 /** The ships of the running combat. */
@@ -34,80 +36,80 @@ struct ScannerMessages {
 };
 #pragma pack()
 
-/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra DAT_001896a4 (DOS 0x1896a4). */
-#define g_space_env_ptr (DAT_001896a4)
+/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
 
-/** Current ship object compared against in the damage_* routines. [asm] Was Ghidra DAT_001896a8 (DOS 0x1896a8). */
-#define g_player_ship (DAT_001896a8)
 
-/** Set to 3 during space initialisation. [inf] Was Ghidra DAT_00210e18 (DOS 0x210e18). */
-#define g_space_init_mode (DAT_00210e18)
+/** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
+extern undefined4 g_player_ship;  /**< DOS 0x1896a8 */
 
-/** Non-zero while ship explosions need updating. [inf] Was Ghidra DAT_00167f90 (DOS 0x167f90). */
-#define g_ship_explosion_active (DAT_00167f90)
+/** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
+extern undefined4 g_space_init_mode;  /**< DOS 0x210e18 */
 
-/** Scanner row/entry table used by scanner_draw_readout and scanner_draw_shields. [inf] Was Ghidra DAT_00166434 (DOS 0x166434). */
-#define g_scanner_row_table (DAT_00166434)
+/** Non-zero while ship explosions need updating. [inf] (DOS 0x167f90) */
+extern undefined1 g_ship_explosion_active;  /**< DOS 0x167f90 */
 
-/** Currently displayed scanner target (cleared when it changes). [inf] Was Ghidra DAT_00211348 (DOS 0x211348). */
-#define g_scanner_target (DAT_00211348)
+/** Scanner row/entry table used by scanner_draw_readout and scanner_draw_shields. [inf] (DOS 0x166434) */
+extern undefined1 g_scanner_row_table;  /**< DOS 0x166434 */
 
-/** Scanner ship pointer A (texture/AI info tested before drawing). [inf] Was Ghidra DAT_00211378 (DOS 0x211378). */
-#define g_scanner_ship_a (DAT_00211378)
+/** Currently displayed scanner target (cleared when it changes). [inf] (DOS 0x211348) */
+extern undefined4 g_scanner_target;  /**< DOS 0x211348 */
 
-/** 0x21-byte scanner line buffer (current). [inf] Was Ghidra DAT_0021134c (DOS 0x21134c). */
-#define g_scanner_line_cur (DAT_0021134c)
+/** Scanner ship pointer A (texture/AI info tested before drawing). [inf] (DOS 0x211378) */
+extern undefined4 g_scanner_ship_a;  /**< DOS 0x211378 */
 
-/** 0x21-byte scanner line buffer (previous copy). [inf] Was Ghidra DAT_0020f9c7 (DOS 0x20f9c7). */
-#define g_scanner_line_prev (DAT_0020f9c7)
+/** 0x21-byte scanner line buffer (current). [inf] (DOS 0x21134c) */
+extern undefined1 g_scanner_line_cur;  /**< DOS 0x21134c */
 
-/** Scanner ship pointer B. [inf] Was Ghidra DAT_00211374 (DOS 0x211374). */
-#define g_scanner_ship_b (DAT_00211374)
+/** 0x21-byte scanner line buffer (previous copy). [inf] (DOS 0x20f9c7) */
+extern undefined1 g_scanner_line_prev;  /**< DOS 0x20f9c7 */
 
-/** Double divisor in the 'Pwr: %3.2f MW' readout. [inf] Was Ghidra DAT_000fc72a (DOS 0xfc72a). */
-#define g_scanner_power_divisor (DAT_000fc72a)
+/** Scanner ship pointer B. [inf] (DOS 0x211374) */
+extern undefined4 g_scanner_ship_b;  /**< DOS 0x211374 */
 
-/** Double divisor in the '%1.2f' readouts. [inf] Was Ghidra DAT_000fc758 (DOS 0xfc758). */
-#define g_scanner_unit_divisor (DAT_000fc758)
+/** Double divisor in the 'Pwr: %3.2f MW' readout. [inf] (DOS 0xfc72a) */
+extern undefined1 g_scanner_power_divisor;  /**< DOS 0xfc72a */
 
-/** Label text drawn at (0x1a0,0x1c3). [inf] Was Ghidra DAT_000fc752 (DOS 0xfc752). */
-#define g_scanner_label_a (DAT_000fc752)
+/** Double divisor in the '%1.2f' readouts. [inf] (DOS 0xfc758) */
+extern undefined1 g_scanner_unit_divisor;  /**< DOS 0xfc758 */
 
-/** Label text drawn at (0x1af,0x1c3). [inf] Was Ghidra DAT_000fc754 (DOS 0xfc754). */
-#define g_scanner_label_b (DAT_000fc754)
+/** Label text drawn at (0x1a0,0x1c3). [inf] (DOS 0xfc752) */
+extern undefined1 g_scanner_label_a;  /**< DOS 0xfc752 */
 
-/** Label text drawn at (0x1cb,0x1c3). [inf] Was Ghidra DAT_000fc756 (DOS 0xfc756). */
-#define g_scanner_label_c (DAT_000fc756)
+/** Label text drawn at (0x1af,0x1c3). [inf] (DOS 0xfc754) */
+extern undefined1 g_scanner_label_b;  /**< DOS 0xfc754 */
 
-/** Per-row cached value A (compared before redrawing). [inf] Was Ghidra DAT_0021134d (DOS 0x21134d). */
-#define g_scanner_cache_a (DAT_0021134d)
+/** Label text drawn at (0x1cb,0x1c3). [inf] (DOS 0xfc756) */
+extern undefined1 g_scanner_label_c;  /**< DOS 0xfc756 */
 
-/** Per-row cached value B (cleared on redraw). [inf] Was Ghidra DAT_0021134e (DOS 0x21134e). */
-#define g_scanner_cache_b (DAT_0021134e)
+/** Per-row cached value A (compared before redrawing). [inf] (DOS 0x21134d) */
+extern undefined1 g_scanner_cache_a;  /**< DOS 0x21134d */
 
-/** Non-zero when the dorsal/fore scanner is active. [inf] Was Ghidra DAT_00167eec (DOS 0x167eec). */
-#define g_scanner_dorsal_active (DAT_00167eec)
+/** Per-row cached value B (cleared on redraw). [inf] (DOS 0x21134e) */
+extern undefined1 g_scanner_cache_b;  /**< DOS 0x21134e */
 
-/** Table of scanner grid cell indices (dword per cell). [dec] Was Ghidra DAT_00167f1c (DOS 0x167f1c). */
-#define g_scanner_grid_cells (DAT_00167f1c)
+/** Non-zero when the dorsal/fore scanner is active. [inf] (DOS 0x167eec) */
+extern undefined4 g_scanner_dorsal_active;  /**< DOS 0x167eec */
 
-/** Divisor in the '%4.2f' dorsal readout. [inf] Was Ghidra DAT_000fc76d (DOS 0xfc76d). */
-#define g_scanner_dorsal_divisor (DAT_000fc76d)
+/** Table of scanner grid cell indices (dword per cell). [dec] (DOS 0x167f1c) */
+extern undefined1 g_scanner_grid_cells;  /**< DOS 0x167f1c */
 
-/** Double divisor in the '%.2f' dorsal readout. [inf] Was Ghidra DAT_000fc77c (DOS 0xfc77c). */
-#define g_scanner_dorsal_unit_divisor (DAT_000fc77c)
+/** Divisor in the '%4.2f' dorsal readout. [inf] (DOS 0xfc76d) */
+extern undefined1 g_scanner_dorsal_divisor;  /**< DOS 0xfc76d */
 
-/** Label drawn at (0x233,0x161) in the dorsal view. [inf] Was Ghidra DAT_000fc77a (DOS 0xfc77a). */
-#define g_scanner_dorsal_label (DAT_000fc77a)
+/** Double divisor in the '%.2f' dorsal readout. [inf] (DOS 0xfc77c) */
+extern undefined1 g_scanner_dorsal_unit_divisor;  /**< DOS 0xfc77c */
 
-/** Message queue buffer ('MsgQ', 0x2184 bytes). [dec] Was Ghidra DAT_00211370 (DOS 0x211370). */
-#define g_scanner_msg_queue (DAT_00211370)
+/** Label drawn at (0x233,0x161) in the dorsal view. [inf] (DOS 0xfc77a) */
+extern undefined1 g_scanner_dorsal_label;  /**< DOS 0xfc77a */
 
-/** Bit set of scanner flags (scanner_set_flag / scanner_clear_flag). [dec] Was Ghidra DAT_0021137c (DOS 0x21137c). */
-#define g_scanner_flags (DAT_0021137c)
+/** Message queue buffer ('MsgQ', 0x2184 bytes). [dec] (DOS 0x211370) */
+extern undefined4 g_scanner_msg_queue;  /**< DOS 0x211370 */
 
-/** Last value shown by scanner_show_target_side (change detection). [inf] Was Ghidra DAT_00167ee8 (DOS 0x167ee8). */
-#define g_scanner_last_value (DAT_00167ee8)
+/** Bit set of scanner flags (scanner_set_flag / scanner_clear_flag). [dec] (DOS 0x21137c) */
+extern undefined4 g_scanner_flags;  /**< DOS 0x21137c */
+
+/** Last value shown by scanner_show_target_side (change detection). [inf] (DOS 0x167ee8) */
+extern undefined4 g_scanner_last_value;  /**< DOS 0x167ee8 */
 int crt_sprintf(...);
 void scanner_messages_free(void);
 
@@ -125,7 +127,6 @@ void scanner_messages_create(void);
 uint scanner_show_target_side(void);
 void scanner_queue_ship_texts(void);
 
-extern char * PTR_s_Chodak_Warship_00167ef0;
 
 /** Draws one side's readout of the scanner: ship name, the unit the weapon points at with its power, range, heading, relative
  *  speed, own speed and shields, then the glow of the eleven system gauges (palette entries, reloaded when one changed).
@@ -156,8 +157,8 @@ void scanner_draw_readout(int view)
   screen_select_font(0);
   screen_set_text_colors(0xad,0);
   if (view == 0) {
-    target = *(int *)&g_Combat_211380->field_0xc;
-    other = *(int *)&g_Combat_211380->field_0x4;
+    target = *(int *)&g_combat_state->field_0xc;
+    other = *(int *)&g_combat_state->field_0x4;
     gauge = g_scanner_ship_a;
     if (target == 0 || gauge == 0 || *(int *)(target + 0x564) == 0) {
       memset(&g_scanner_line_cur,0,0x21);
@@ -167,14 +168,14 @@ void scanner_draw_readout(int view)
     }
     units = *(int *)(*(int *)(target + 0x564) + 0x20);
     camera_target_system_gauges(units,system_gauges);
-    scanner_draw_text_cell(rows + 0xa0,(Menu *)(&PTR_s_Chodak_Warship_00167ef0)[*(int *)(target + 0x15) >> 0x18],0);
+    scanner_draw_text_cell(rows + 0xa0,(Menu *)(&g_text_chodak_warship)[*(int *)(target + 0x15) >> 0x18],0);
   }
   else {
-    target = *(int *)&g_Combat_211380->field_0x4;
-    other = *(int *)&g_Combat_211380->field_0xc;
+    target = *(int *)&g_combat_state->field_0x4;
+    other = *(int *)&g_combat_state->field_0xc;
     gauge = g_scanner_ship_b;
     if (target == 0 || gauge == 0 || *(int *)(target + 0x564) == 0 || texture_ship_is_cloaked(target) || *(int *)(target + 0x24) != 0 ||
-        (((bool)(*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x2a) & 0x80)) ? 1 : 0)) {
+        (((bool)(*(int *)(*(int *)&g_combat_state->field_0xc + 0x2a) & 0x80)) ? 1 : 0)) {
       memset(&g_scanner_line_cur,0,0x21);
       memcpy(&g_scanner_line_prev,&g_scanner_line_cur,0x21);
       cpputils_show_palette();
@@ -186,14 +187,14 @@ void scanner_draw_readout(int view)
     cpputils_fill_rect(0x102,0x1a6,0x17c,0x1ae,0);
     if (*(int *)(target + 0x15) >> 0x18 == 0 || *(int *)(target + 0x15) >> 0x18 == 4) {
       if (g_ship_explosion_active) {
-        scanner_draw_text_cell(rows + 0xa0,(Menu *)(&PTR_s_Chodak_Warship_00167ef0)[*(int *)(target + 0x15) >> 0x18],0);
+        scanner_draw_text_cell(rows + 0xa0,(Menu *)(&g_text_chodak_warship)[*(int *)(target + 0x15) >> 0x18],0);
       }
       else {
         scanner_draw_text_cell(rows + 0xa0,(Menu *)"Alien vessel",0);
       }
     }
     else {
-      scanner_draw_text_cell(rows + 0xa0,(Menu *)(&PTR_s_Chodak_Warship_00167ef0)[*(int *)(target + 0x15) >> 0x18],0);
+      scanner_draw_text_cell(rows + 0xa0,(Menu *)(&g_text_chodak_warship)[*(int *)(target + 0x15) >> 0x18],0);
     }
     if (cell >= 0 && cell <= 5) {
       crt_sprintf(text,"%s",(char *)(cell * 0x9c + units));
@@ -202,7 +203,7 @@ void scanner_draw_readout(int view)
       screen_draw_string(0x140,0x1a6,(Menu *)text);
       screen_mark_dirty(0x102,0x1a6,0x17c,0x1ae);
     }
-    if (((bool)(*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x2b) & 1)) ? 1 : 0) {
+    if (((bool)(*(int *)(*(int *)&g_combat_state->field_0xc + 0x2b) & 1)) ? 1 : 0) {
       memset(&system_gauges[18],0,0x38);
     }
   }
@@ -273,7 +274,6 @@ void scanner_draw_readout(int view)
   }
 }
 
-extern char * PTR_s_Dorsal_Fore_00167f3c;
 /** A ship as the scanner reads it: only the fields used here have names. */
 struct ScannerUnit;
 struct ScannerShip {
@@ -294,8 +294,8 @@ struct ScannerUnit {
   int damage;                       /**< +0x60 */
   byte unknown_64[0x38];
 };
-#define SCANNER_TARGET (*(ScannerShip **)&g_Combat_211380->field_0x4)
-#define SCANNER_OWN    (*(ScannerShip **)&g_Combat_211380->field_0xc)
+#define SCANNER_TARGET (*(ScannerShip **)&g_combat_state->field_0x4)
+#define SCANNER_OWN    (*(ScannerShip **)&g_combat_state->field_0xc)
 
 /** @brief Draws the tactical screen's shield lamps and buttons (when they are active), then the scanner rows of our ship:
  *  the energy of the shield facing the target, heading, mark and speed.
@@ -312,52 +312,52 @@ void scanner_draw_shields(void)
   target = SCANNER_TARGET;
   own = SCANNER_OWN;
   if (target == 0 || own == 0) {
-    g_space->cyclers[0].state = 2;
-    g_space->cyclers[1].state = 2;
-    g_space->cyclers[2].state = 2;
-    g_space->cyclers[3].state = 2;
-    g_space->cyclers[4].state = 2;
-    g_space->cyclers[5].state = 2;
-    g_space->cyclers[6].state = 2;
-    g_space->cyclers[7].state = 2;
+    g_space_env->cyclers[0].state = 2;
+    g_space_env->cyclers[1].state = 2;
+    g_space_env->cyclers[2].state = 2;
+    g_space_env->cyclers[3].state = 2;
+    g_space_env->cyclers[4].state = 2;
+    g_space_env->cyclers[5].state = 2;
+    g_space_env->cyclers[6].state = 2;
+    g_space_env->cyclers[7].state = 2;
   }
   if (g_scanner_dorsal_active != 0) {
     units = (*(ScannerShip **)&g_player_ship)->units;
     if (units[13].damage != 0) {
-      g_space->cyclers[0].state = 1;
+      g_space_env->cyclers[0].state = 1;
     }
     if (units[14].damage != 0) {
-      g_space->cyclers[1].state = 1;
+      g_space_env->cyclers[1].state = 1;
     }
     if (units[15].damage != 0) {
-      g_space->cyclers[2].state = 1;
+      g_space_env->cyclers[2].state = 1;
     }
     if (units[16].damage != 0) {
-      g_space->cyclers[3].state = 1;
+      g_space_env->cyclers[3].state = 1;
     }
     if (units[17].damage != 0) {
-      g_space->cyclers[4].state = 1;
+      g_space_env->cyclers[4].state = 1;
     }
     if (units[18].damage != 0) {
-      g_space->cyclers[5].state = 1;
+      g_space_env->cyclers[5].state = 1;
     }
     if (units[19].damage != 0) {
-      g_space->cyclers[6].state = 1;
+      g_space_env->cyclers[6].state = 1;
     }
     if (units[20].damage != 0) {
-      g_space->cyclers[7].state = 1;
+      g_space_env->cyclers[7].state = 1;
     }
-    awayteam_draw_animated_image(g_space->cyclers);
-    awayteam_draw_animated_image(&g_space->cyclers[1]);
-    awayteam_draw_animated_image(&g_space->cyclers[2]);
-    awayteam_draw_animated_image(&g_space->cyclers[3]);
-    awayteam_draw_animated_image(&g_space->cyclers[4]);
-    awayteam_draw_animated_image(&g_space->cyclers[5]);
-    awayteam_draw_animated_image(&g_space->cyclers[6]);
-    awayteam_draw_animated_image(&g_space->cyclers[7]);
-    panel_button_draw(g_space->panels[*(int *)&g_space_init_mode].controls[16].indicator);
-    panel_button_draw(g_space->panels[*(int *)&g_space_init_mode].controls[17].indicator);
-    panel_button_draw(g_space->panels[*(int *)&g_space_init_mode].controls[18].indicator);
+    awayteam_draw_animated_image(g_space_env->cyclers);
+    awayteam_draw_animated_image(&g_space_env->cyclers[1]);
+    awayteam_draw_animated_image(&g_space_env->cyclers[2]);
+    awayteam_draw_animated_image(&g_space_env->cyclers[3]);
+    awayteam_draw_animated_image(&g_space_env->cyclers[4]);
+    awayteam_draw_animated_image(&g_space_env->cyclers[5]);
+    awayteam_draw_animated_image(&g_space_env->cyclers[6]);
+    awayteam_draw_animated_image(&g_space_env->cyclers[7]);
+    panel_button_draw(g_space_env->panels[*(int *)&g_space_init_mode].controls[16].indicator);
+    panel_button_draw(g_space_env->panels[*(int *)&g_space_init_mode].controls[17].indicator);
+    panel_button_draw(g_space_env->panels[*(int *)&g_space_init_mode].controls[18].indicator);
   }
   if (own != 0) {
     rows = (PanelTextRow *)&g_scanner_row_table;
@@ -366,7 +366,7 @@ void scanner_draw_shields(void)
     screen_set_text_colors(0xad,0);
     if (SCANNER_TARGET != 0 && SCANNER_TARGET->destroyed == 0) {
       facing = scanner_show_target_side();
-      scanner_draw_text_cell(rows,(&PTR_s_Dorsal_Fore_00167f3c)[facing],0xa9);
+      scanner_draw_text_cell(rows,(&g_text_dorsal_fore)[facing],0xa9);
       units = (*(ScannerShip **)&g_player_ship)->units;
       crt_sprintf(text,"%4.2f",units[((int *)&g_scanner_grid_cells)[facing]].power / (*(double *)&g_scanner_dorsal_divisor));
       scanner_draw_text_cell(&rows[1],text,0xa9);
@@ -535,57 +535,57 @@ uint scanner_show_target_side(void)
   local_1c = 0;
   local_18 = 0;
   uVar1 = 0;
-  if (*(int *)&g_Combat_211380->field_0x4 != 0) {
-    local_1c = *(int *)&g_Combat_211380->field_0x4 + 300;
+  if (*(int *)&g_combat_state->field_0x4 != 0) {
+    local_1c = *(int *)&g_combat_state->field_0x4 + 300;
   }
-  if (*(int *)&g_Combat_211380->field_0xc != 0) {
-    local_18 = *(undefined4 *)&g_Combat_211380->field_0xc;
+  if (*(int *)&g_combat_state->field_0xc != 0) {
+    local_18 = *(undefined4 *)&g_combat_state->field_0xc;
   }
   uVar1 = texture_ship_side_of_point(local_18,local_1c);
   if (g_scanner_last_value != uVar1) {
     mono_print("<%d>\n",uVar1);
   }
   g_scanner_last_value = uVar1;
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x3c) = 2;
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x7c) = 2;
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0xbc) = 2;
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0xfc) = 2;
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x13c) = 2;
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x17c) = 2;
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x1bc) = 2;
-  *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x1fc) = 2;
+  *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x3c) = 2;
+  *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x7c) = 2;
+  *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0xbc) = 2;
+  *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0xfc) = 2;
+  *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x13c) = 2;
+  *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x17c) = 2;
+  *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x1bc) = 2;
+  *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x1fc) = 2;
   switch(uVar1) {
   case 0:
-    *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x3c) = 0;
-    *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0xbc) = 0;
-    *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x1bc) = 0;
+    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x3c) = 0;
+    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0xbc) = 0;
+    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x1bc) = 0;
     break;
   case 1:
-    *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x7c) = 0;
-    *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0xbc) = 0;
-    *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x1bc) = 0;
+    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x7c) = 0;
+    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0xbc) = 0;
+    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x1bc) = 0;
     break;
   case 2:
-    *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x13c) = 0;
+    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x13c) = 0;
     break;
   case 3:
   case 5:
-    *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x7c) = 0;
-    *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0xfc) = 0;
-    *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x1fc) = 0;
+    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x7c) = 0;
+    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0xfc) = 0;
+    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x1fc) = 0;
     break;
   case 4:
-    *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x17c) = 0;
+    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x17c) = 0;
     break;
   case 6:
-    *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x3c) = 0;
-    *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0xfc) = 0;
-    *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x1fc) = 0;
+    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x3c) = 0;
+    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0xfc) = 0;
+    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x1fc) = 0;
     break;
   case 7:
-    *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x7c) = 0;
-    *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0xfc) = 0;
-    *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x1fc) = 0;
+    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x7c) = 0;
+    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0xfc) = 0;
+    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + 0x1fc) = 0;
     break;
   }
   return uVar1;
@@ -601,8 +601,8 @@ void scanner_queue_ship_texts(void)
   char *end;
   int i;
 
-  for (i = 0; (uint)i < *(uint *)g_Combat_211380; i++) {
-    ship = ((SpaceShipList *)g_Combat_211380)->ships[i];
+  for (i = 0; (uint)i < *(uint *)g_combat_state; i++) {
+    ship = ((SpaceShipList *)g_combat_state)->ships[i];
     if (*(int *)(ship + 0x14) != 0) {
       strcpy(text,*(char **)(ship + 0x14));
       line = text;

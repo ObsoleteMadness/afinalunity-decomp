@@ -119,72 +119,73 @@
 #include "lists.h"
 #include "away.h"
 #include "choice_window.h"
+extern char *g_text_object_struct;  /**< DOS 0x103b4c */
 
-/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] Was Ghidra DAT_00105340 (DOS 0x105340). */
-#define g_screen_width (DAT_00105340)
+/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
+extern undefined4 g_screen_width;  /**< DOS 0x105340 */
 
-/** Framebuffer height in pixels. [asm] Was Ghidra DAT_00105344 (DOS 0x105344). */
-#define g_screen_height (DAT_00105344)
+/** Framebuffer height in pixels. [asm] (DOS 0x105344) */
+extern undefined4 g_screen_height;  /**< DOS 0x105344 */
 
-/** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] Was Ghidra DAT_0018aa44 (DOS 0x18aa44). */
-#define g_main_window (DAT_0018aa44)
+/** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
+extern undefined1 g_main_window;  /**< DOS 0x18aa44 */
 
-/** Set to 1 while a talk line is being shown, cleared afterwards. [inf] Was Ghidra DAT_001683c0 (DOS 0x1683c0). */
-#define g_talk_active (DAT_001683c0)
+/** Set to 1 while a talk line is being shown, cleared afterwards. [inf] (DOS 0x1683c0) */
+extern undefined4 g_replay_recording;  /**< DOS 0x1683c0 */
 
-/** Master flag: non-zero when the sound driver is up and cues may be scheduled (g_unit_audio_enabled in globals.txt). [asm] Was Ghidra DAT_00189558 (DOS 0x189558). */
-#define g_audio_enabled (DAT_00189558)
+/** Master flag: non-zero when the sound driver is up and cues may be scheduled (g_unit_audio_enabled in globals.txt). [asm] (DOS 0x189558) */
+extern undefined1 g_sound_enabled;  /**< DOS 0x189558 */
 
-/** Ambient/background audio enabled flag checked in units_control_audio. [inf] Was Ghidra DAT_00189559 (DOS 0x189559). */
-#define g_ambient_audio_enabled (DAT_00189559)
+/** Ambient/background audio enabled flag checked in units_control_audio. [inf] (DOS 0x189559) */
+extern undefined1 g_ambient_enabled;  /**< DOS 0x189559 */
 
-/** Value copied into the sub-record at +0xc. [inf] Was Ghidra DAT_0021092c (DOS 0x21092c). */
-#define g_space_env_c (DAT_0021092c)
+/** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
+extern undefined4 g_sound_button;  /**< DOS 0x21092c */
 
-/** Title screen flag set to 1. [inf] Was Ghidra DAT_0020fd85 (DOS 0x20fd85). */
-#define g_ambience_arrival_playing (DAT_0020fd85)
+/** Title screen flag set to 1. [inf] (DOS 0x20fd85) */
+extern undefined1 g_ambience_arrival_playing;  /**< DOS 0x20fd85 */
 
-/** Title screen flag cleared to 0. [inf] Was Ghidra DAT_0020fd86 (DOS 0x20fd86). */
-#define g_ambience_room_loaded (DAT_0020fd86)
+/** Title screen flag cleared to 0. [inf] (DOS 0x20fd86) */
+extern undefined1 g_ambience_room_loaded;  /**< DOS 0x20fd86 */
 
-/** Title screen flag set to 1. [inf] Was Ghidra DAT_0020fd87 (DOS 0x20fd87). */
-#define g_ambience_arrival_started (DAT_0020fd87)
+/** Title screen flag set to 1. [inf] (DOS 0x20fd87) */
+extern undefined1 g_ambience_arrival_started;  /**< DOS 0x20fd87 */
 
-/** Debug toggle: polygons shown. [inf] Was Ghidra DAT_0020fcc4 (DOS 0x20fcc4). */
-#define g_away_polys_on (DAT_0020fcc4)
+/** Debug toggle: polygons shown. [inf] (DOS 0x20fcc4) */
+extern undefined4 g_away_polys_on;  /**< DOS 0x20fcc4 */
 
-/** Label buffer "Toggle Polys   ON/OFF". [inf] Was Ghidra DAT_0020fcdc (DOS 0x20fcdc). */
-#define g_away_polys_label (DAT_0020fcdc)
+/** Label buffer "Toggle Polys   ON/OFF". [inf] (DOS 0x20fcdc) */
+extern undefined4 g_away_polys_label;  /**< DOS 0x20fcdc */
 
-/** Debug toggle: objects shown. [inf] Was Ghidra DAT_0020fcc8 (DOS 0x20fcc8). */
-#define g_away_objs_on (DAT_0020fcc8)
+/** Debug toggle: objects shown. [inf] (DOS 0x20fcc8) */
+extern undefined4 g_away_objs_on;  /**< DOS 0x20fcc8 */
 
-/** Label buffer "Toggle Objs    ON/OFF". [inf] Was Ghidra DAT_0020fcd4 (DOS 0x20fcd4). */
-#define g_away_objs_label (DAT_0020fcd4)
+/** Label buffer "Toggle Objs    ON/OFF". [inf] (DOS 0x20fcd4) */
+extern undefined4 g_away_objs_label;  /**< DOS 0x20fcd4 */
 
-/** Debug toggle: bitmaps shown. [inf] Was Ghidra DAT_0020fccc (DOS 0x20fccc). */
-#define g_away_bitmaps_on (DAT_0020fccc)
+/** Debug toggle: bitmaps shown. [inf] (DOS 0x20fccc) */
+extern undefined4 g_away_bitmaps_on;  /**< DOS 0x20fccc */
 
-/** Label buffer "Toggle Bitmaps ON/OFF". [inf] Was Ghidra DAT_0020fcd8 (DOS 0x20fcd8). */
-#define g_away_bitmaps_label (DAT_0020fcd8)
+/** Label buffer "Toggle Bitmaps ON/OFF". [inf] (DOS 0x20fcd8) */
+extern undefined4 g_away_bitmaps_label;  /**< DOS 0x20fcd8 */
 
-/** Table (stride 0xc) upper bound of a range. [inf] Was Ghidra DAT_001597ec (DOS 0x1597ec). */
-#define g_away_range_hi (DAT_001597ec)
+/** Table (stride 0xc) upper bound of a range. [inf] (DOS 0x1597ec) */
+extern undefined1 g_away_range_hi;  /**< DOS 0x1597ec */
 
-/** Table (stride 0xc) lower bound of a range. [inf] Was Ghidra DAT_001597e8 (DOS 0x1597e8). */
-#define g_away_range_lo (DAT_001597e8)
+/** Table (stride 0xc) lower bound of a range. [inf] (DOS 0x1597e8) */
+extern undefined1 g_away_range_lo;  /**< DOS 0x1597e8 */
 
-/** Table (stride 0xc) format string of the range readout. [inf] Was Ghidra DAT_001597e4 (DOS 0x1597e4). */
-#define g_away_range_fmt (DAT_001597e4)
+/** Table (stride 0xc) format string of the range readout. [inf] (DOS 0x1597e4) */
+extern undefined1 g_away_range_fmt;  /**< DOS 0x1597e4 */
 
-/** Click lock flag in awayteam_handle_action_event. [inf] Was Ghidra DAT_0020fca8 (DOS 0x20fca8). */
-#define g_away_click_lock (DAT_0020fca8)
+/** Click lock flag in awayteam_handle_action_event. [inf] (DOS 0x20fca8) */
+extern undefined4 g_away_click_lock;  /**< DOS 0x20fca8 */
 
-/** Away-mission flag tested in away_ui_build. [inf] Was Ghidra DAT_0020fcd0 (DOS 0x20fcd0). */
-#define g_away_flag_d0 (DAT_0020fcd0)
+/** Away-mission flag tested in away_ui_build. [inf] (DOS 0x20fcd0) */
+extern undefined4 g_away_debug_menu;  /**< DOS 0x20fcd0 */
 
-/** Linked list of away-mission objects walked by away_mission_loop. [inf] Was Ghidra DAT_002115c8 (DOS 0x2115c8). */
-#define g_away_object_list (DAT_002115c8)
+/** Linked list of away-mission objects walked by away_mission_loop. [inf] (DOS 0x2115c8) */
+extern undefined4 g_delayed_actions;  /**< DOS 0x2115c8 */
 
 extern char g_health_row_empty[12];          /**< DOS 0x15975c one row pair of the health bar (10 bytes) above the health */
 extern char g_health_row_ok[12];             /**< DOS 0x159768 between the stun level and the health */
@@ -313,27 +314,27 @@ void dbgmenu_combat_enterprise_kill(void)
   undefined4 local_18;
   undefined4 local_14;
   
-  if (g_Combat_211380 == (Combat *)0x0) {
+  if (g_combat_state == (Combat *)0x0) {
     mono_message("ERROR: Space combat not initialized yet.");
   }
-  else if (*(int *)&g_Combat_211380->field_0xc == 0) {
+  else if (*(int *)&g_combat_state->field_0xc == 0) {
     mono_message("ERROR: No selected enterprise.");
   }
-  else if (*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x24) != 0) {
+  else if (*(int *)(*(int *)&g_combat_state->field_0xc + 0x24) != 0) {
     mono_message("ERROR: enterprise is already dead.");
   }
   else {
-    if (*(int *)(*(int *)&g_Combat_211380->field_0xc + 0xcc) == 0) {
+    if (*(int *)(*(int *)&g_combat_state->field_0xc + 0xcc) == 0) {
       mono_message("ERROR: enterprise has no object pointer.");
     }
-    else if (*(int *)(*(int *)(*(int *)&g_Combat_211380->field_0xc + 0xcc) + 0x44) == 0) {
+    else if (*(int *)(*(int *)(*(int *)&g_combat_state->field_0xc + 0xcc) + 0x44) == 0) {
       mono_message("ERROR: Seems that Steve Tsai has not updated PHASER.MAP!");
-      crt_sprintf(local_64,"NOTE: Object id %d\n", **(undefined4 **)(*(int *)&g_Combat_211380->field_0x4 + 0xcc));
+      crt_sprintf(local_64,"NOTE: Object id %d\n", **(undefined4 **)(*(int *)&g_combat_state->field_0x4 + 0xcc));
       mono_message(local_64);
     }
     else {
       local_28[0] = 6;
-      local_24 = *(undefined4 *)(*(int *)&g_Combat_211380->field_0xc + 0xcc);
+      local_24 = *(undefined4 *)(*(int *)&g_combat_state->field_0xc + 0xcc);
       local_20 = 0xffffffff;
       local_1c = 0;
       local_18 = 0xffffffff;
@@ -347,14 +348,14 @@ void dbgmenu_combat_enterprise_kill(void)
 void dbgmenu_combat_exit_result(void)
 
 {
-  if (g_Combat_211380 == (Combat *)0x0) {
+  if (g_combat_state == (Combat *)0x0) {
     mono_message("ERROR: Space combat not initialized yet.");
   }
-  else if (*(int *)&g_Combat_211380->field_0x34 == 0) {
+  else if (*(int *)&g_combat_state->field_0x34 == 0) {
     mono_message("ERROR: No exit object.");
   }
   else {
-    ai_use_object(*(undefined4 *)&g_Combat_211380->field_0x34);
+    ai_use_object(*(undefined4 *)&g_combat_state->field_0x34);
   }
   return;
 }
@@ -362,14 +363,14 @@ void dbgmenu_combat_exit_result(void)
 void dbgmenu_combat_enter_result(void)
 
 {
-  if (g_Combat_211380 == (Combat *)0x0) {
+  if (g_combat_state == (Combat *)0x0) {
     mono_message("ERROR: Space combat not initialized yet.");
   }
-  else if (*(int *)&g_Combat_211380->field_0x30 == 0) {
+  else if (*(int *)&g_combat_state->field_0x30 == 0) {
     mono_message("ERROR: No enter object.");
   }
   else {
-    ai_use_object(*(undefined4 *)&g_Combat_211380->field_0x30);
+    ai_use_object(*(undefined4 *)&g_combat_state->field_0x30);
   }
   return;
 }
@@ -672,7 +673,7 @@ void awayteam_redraw_inventory(void)
 int awayteam_inventory_scroll_down(void)
 {
   if (g_away_first_item + 6U < g_away_items_used) {
-    sound_play(g_space_env_c, sound_get_volume());
+    sound_play(g_sound_button, sound_get_volume());
     g_away_first_item = g_away_first_item + 1;
     awayteam_redraw_inventory();
   }
@@ -794,7 +795,7 @@ void awayteam_pump(unsigned what)
 {
   if (what & 1) {
     sounds_service();
-    if (!sounds_ambient_playing() && g_ambient_audio_enabled) {
+    if (!sounds_ambient_playing() && g_ambient_enabled) {
       awayteam_start_room_ambience();
     }
   }
@@ -840,7 +841,7 @@ void dbgmenu_combat_toggle_debug(void)
   char text[8];
   int ship;
 
-  if (g_Combat_211380 == 0) {
+  if (g_combat_state == 0) {
     mono_message("ERROR: Space combat not initialized yet.");
   }
   else {
@@ -848,11 +849,11 @@ void dbgmenu_combat_toggle_debug(void)
 
     if (mono_prompt("Which ship id?", 0, text, 4) != 0) {
       ship = crt_atoi(text);
-      if ((int)ship < 0 || ship > ((CombatShips *)g_Combat_211380)->count) {
+      if ((int)ship < 0 || ship > ((CombatShips *)g_combat_state)->count) {
         mono_message("ERROR: Illegal ship type");
       }
       else {
-        flag = &((CombatShips *)g_Combat_211380)->ships[ship]->control->debug;
+        flag = &((CombatShips *)g_combat_state)->ships[ship]->control->debug;
         *flag = !*flag;
       }
     }
@@ -1232,12 +1233,12 @@ void awayteam_say_fail_line(undefined4 result, undefined4 action)
   int unused;
   void *line;
 
-  g_talk_active = 0;
+  g_replay_recording = 0;
   line = lib3d_stock_fail_line(action, g_away_person, result);
   if (line != 0) {
     talk_dispatch_line(g_vmstate->world, g_vmstate->teamLead, g_away_person, line, -1, -1, -1);
   }
-  g_talk_active = 1;
+  g_replay_recording = 1;
 }
 
 /** @brief The away screen's per-frame work on the crew: raises the action squares someone walked onto, moves on from a crew
@@ -1481,8 +1482,6 @@ void awayteam_describe_use(Object *tool, Object *target)
   }
 }
 
-extern char * PTR_s_Look_at_001597d4;
-#define DAT_0020fdac (*(int **)&DAT_0020fdac)
 /** @brief Mouse over an inventory slot: describes the tool in the status line.
  *  @note DOS VA 0x37a0a, 346 bytes. */
 int awayteam_inventory_hover(NewwinsWindow *window, WinHandler *handler, WinInput *input)
@@ -1519,10 +1518,7 @@ int awayteam_inventory_hover(NewwinsWindow *window, WinHandler *handler, WinInpu
   }
   return -1;
 }
-#undef DAT_0020fdac
 
-extern char * PTR_s_Look_at_001597d4;
-#define DAT_0020fdac (*(int **)&DAT_0020fdac)
 /** @brief Mouse over the picture: chooses the cursor and describes the object under it in the status line.
  *  @note DOS VA 0x37b64, 613 bytes. */
 int awayteam_screen_hover(NewwinsWindow *window, WinHandler *handler, void *input)
@@ -1584,7 +1580,6 @@ int awayteam_screen_hover(NewwinsWindow *window, WinHandler *handler, void *inpu
   }
   return -1;
 }
-#undef DAT_0020fdac
 
 /** @brief Mouse moved over the picture while a button is down: more than 15 pixels from the press the object under it is
  *         picked up as the cursor, to be used on another.
@@ -1618,7 +1613,6 @@ int awayteam_screen_drag(NewwinsWindow *window, WinHandler *handler, void *input
   return -2;
 }
 
-#define DAT_0020fdac (*(int **)&DAT_0020fdac)
 /** Screen coordinates delivered by the DOS input callback. */
 struct AwayActionPoint {
   char input_header[12];
@@ -1642,10 +1636,9 @@ struct AwayActionFrame {
   int target_id;
 };
 
-extern short away_action_start_x; /* DOS 0x20fd9c */
-extern short away_action_start_y; /* DOS 0x20fd9e */
+extern short g_away_drag_x; /* DOS 0x20fd9c */
+extern short g_away_drag_y; /* DOS 0x20fd9e */
 
-extern unsigned char awayteam_action_mode; /* DOS 0x20fda8 */
 
 /** @brief The left button in the picture, or a tool picked in the inventory: performs the current verb on what is there.
  *         USE waits for the release, so that one object can be dragged onto another.
@@ -1856,10 +1849,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, voi
   }
   return -2;
 }
-#undef DAT_0020fdac
 
-extern undefined4 _DAT_0020fcf0;
-extern undefined4 _DAT_0020fcf4;
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
  *  @note DOS VA 0x38913, 121 bytes. */
 /** @brief Enables or disables the WALK button; without it the verb falls back to LOOK.
@@ -1946,7 +1936,7 @@ int awayteam_open_admin_menu(NewwinsWindow *window, WinHandler *handler, WinInpu
     }
     return -2;
   }
-  if (!g_audio_enabled) {
+  if (!g_sound_enabled) {
     if (g_ambience_room_loaded) {
       g_ambience_room_loaded = 0;
     }
@@ -2119,7 +2109,6 @@ int awayteam_key(NewwinsWindow *window, WinHandler *handler, void *input)
   return result;
 }
 
-#define DAT_0020fdac (*(int **)&DAT_0020fdac)
 /** @brief Click on an inventory slot (handler->arg): event 3 takes the tool in hand or puts it back (LOOK describes it, and
  *         opens the tricorder); event 4, a release, uses it on the current crew member.
  *  @note DOS VA 0x3928c, 834 bytes. */
@@ -2182,14 +2171,13 @@ int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, void *i
   }
   return -2;
 }
-#undef DAT_0020fdac
 
 /** @brief Shows the tools one slot earlier.
  *  @note DOS VA 0x395ce, 69 bytes. */
 int awayteam_inventory_scroll_up(void)
 {
   if (g_away_first_item > 0) {
-    sound_play(g_space_env_c, sound_get_volume());
+    sound_play(g_sound_button, sound_get_volume());
     g_away_first_item--;
     awayteam_redraw_inventory();
   }
@@ -2322,7 +2310,6 @@ void awayteam_unlock_cursor(int id)
   }
 }
 
-#define DAT_0020fd74 (*(int **)&DAT_0020fd74)
 #ifndef HAVE_NEW_newwins_1ae45_38
 #define HAVE_NEW_newwins_1ae45_38 1
 struct NEW_newwins_1ae45_38 { char pad[56]; NEW_newwins_1ae45_38(...); };
@@ -2364,10 +2351,7 @@ void awayteam_inventory_remove(int id)
   awayteam_redraw_inventory();
   awayteam_unlock_cursor(id);
 }
-#undef DAT_0020fd74
 
-#define DAT_0020fd30 (*(int **)&DAT_0020fd30)
-#define DAT_0020fd74 (*(int **)&DAT_0020fd74)
 /** The away-team panel builder's window allocations, event record, and construction results. */
 struct AwayPanelBuild {
   int *status_line;
@@ -2619,8 +2603,6 @@ void awayteam_create_hud_windows(NewwinsWindow *screen)
   handler.callback = (void *)awayteam_draw_status_line;
   newwins_add_item(g_away_status_window, &handler);
 }
-#undef DAT_0020fd30
-#undef DAT_0020fd74
 
 /** @brief The hidden window's poll event, run every turn of the event loop: crew, script queue, object timers and idle chatter.
  *  @return a code that ends the loop when the team has left for the ship (world 0 or 0x5f), else -1
@@ -2687,11 +2669,11 @@ void away_ui_build(void)
     mouse_poll(&mouse);
     awayteam_screen_hover(g_away_person_window, 0, &mouse);
   }
-  if (g_away_flag_d0 == 0 && g_WinSCREEN_20fc58 != 0) {
-    g_away_flag_d0 = (undefined4)(mono_menu_add("Debug", 0, (MENU *)0x0));
-    g_away_polys_label = (undefined4)(mono_menu_add("Toggle Polys   OFF", awayteam_toggle_polys_on, g_away_flag_d0));
-    g_away_objs_label = (undefined4)(mono_menu_add("Toggle Objs    OFF", awayteam_toggle_objs_on, g_away_flag_d0));
-    g_away_bitmaps_label = (undefined4)(mono_menu_add("Toggle Bitmaps OFF", awayteam_toggle_bitmaps_on, g_away_flag_d0));
+  if (g_away_debug_menu == 0 && g_mono_screen_raw != 0) {
+    g_away_debug_menu = (undefined4)(mono_menu_add("Debug", 0, (MENU *)0x0));
+    g_away_polys_label = (undefined4)(mono_menu_add("Toggle Polys   OFF", awayteam_toggle_polys_on, g_away_debug_menu));
+    g_away_objs_label = (undefined4)(mono_menu_add("Toggle Objs    OFF", awayteam_toggle_objs_on, g_away_debug_menu));
+    g_away_bitmaps_label = (undefined4)(mono_menu_add("Toggle Bitmaps OFF", awayteam_toggle_bitmaps_on, g_away_debug_menu));
     mono_menubar_draw();
   }
   newwins_run_window_events(&g_main_window, 3);
@@ -2881,7 +2863,7 @@ void awayteam_ambience_tick(void)
     g_ambience_arrival_playing = 1;
     g_ambience_arrival_started = 0;
   }
-  else if (!sounds_ambient_playing() && g_ambient_audio_enabled) {
+  else if (!sounds_ambient_playing() && g_ambient_enabled) {
     if (g_ambience_arrival_playing) {
       awayteam_start_room_ambience();
     }
@@ -2972,7 +2954,7 @@ int away_mission_loop(int beam_in)
   away_ui_build();
   do {
     awayteam_phaser_slide(0, 0, 0);
-    for (node = (ListNode *)g_away_object_list; node != 0; node = node->next) {
+    for (node = (ListNode *)g_delayed_actions; node != 0; node = node->next) {
       QueuedAction *action = (QueuedAction *)node->data;
       if (action->type == 4) {
         ScreenPoint destination;
@@ -3099,7 +3081,6 @@ int awayteam_walk_to(Object *walker, ScreenPoint *destination, void *done)
   return 0;
 }
 
-extern char * PTR_s_OBJECT_STRUCT_00103b4c;
 /** @brief Debug menu Objects > Display object: asks for an id and shows the record.
  *  @note DOS VA 0x3c50e, 142 bytes. */
 void dbgmenu_objects_display_object(void)
@@ -3108,7 +3089,7 @@ void dbgmenu_objects_display_object(void)
   int id;
   Object *object;
 
-  if (g_WinSCREEN_20fc58 != 0) {
+  if (g_mono_screen_raw != 0) {
     if (mono_prompt("Which object ?", 0, text, 0x18) == 0) {
       return;
     }
@@ -3120,7 +3101,7 @@ void dbgmenu_objects_display_object(void)
   object = (Object *)object_find(id);
   *(byte *)&g_away_bitmaps_on ^= 1;
   if (object != 0) {
-    mono_window_from_template(&PTR_s_OBJECT_STRUCT_00103b4c, object);
+    mono_window_from_template(&g_text_object_struct, object);
   }
   else {
     mono_message("Couldn't find the object");

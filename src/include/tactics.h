@@ -50,7 +50,7 @@ extern TacticDoHandler tactic_do_handlers[];        /**< DOS 0x166374: by DO cod
 
 /** The instruction after insn: its header is 0xc bytes, its operands insn[+8] bytes. */
 #define TACTIC_NEXT(insn) ((insn) + *(int *)((insn) + 8) + 0xc)
-/** The part of the combat state (g_Combat_211380) the tactics use. */
+/** The part of the combat state (g_combat_state) the tactics use. */
 struct TacticCombat {
   unsigned int ship_count;
   int unknown4;

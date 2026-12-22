@@ -15,8 +15,7 @@
 #include "object.h"
 #include "sprite.h"
 
-/** Screen-doubling option flag; the target pointer of g_options[13] in the INI table. [dec] Was Ghidra DAT_00158398 (DOS 0x158398). */
-#define g_screen_double_flag (DAT_00158398)
+/** Screen-doubling option flag; the target pointer of g_options[13] in the INI table. [dec] (DOS 0x158398) */
 
 extern "C" {
 char *fgets(char *s, int n, FILE *f);
@@ -47,8 +46,8 @@ struct ConfigOption {
 };
 extern char *g_ini_name;                 /**< 0x102aa8: "sttng.ini" */
 extern ConfigOption g_options[18];       /**< 0x102b70 */
-extern char g_ini_state;                 /**< 0x189560 */
-extern "C" int DAT_00158398;
+extern char g_install_path;                 /**< 0x189560 */
+extern "C" int g_screen_double_flag;  /**< DOS 0x158398 */
 
 /** @brief Initialize option entry 13 target pointer to the screen-doubling flag.
  *  @note [asm] DOS VA 0x124fc, 27 bytes. */
@@ -176,7 +175,7 @@ void config_read(void)
     if (opt >= 0x12) {
     }
   }
-  newwins_set_resource_path(&g_ini_state);
+  newwins_set_resource_path(&g_install_path);
 }
 
 /** @brief Writes a default option file with the current values.

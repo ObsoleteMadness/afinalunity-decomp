@@ -27,75 +27,79 @@
 #include "draft_compat.h"
 #include "newwins.h"
 #include "resmgr.h"
+extern char *g_voice_fe090081;  /**< DOS 0x15a42c */
+extern char *g_voice_fe090082;  /**< DOS 0x15a430 */
+extern char *g_voice_fe0900aa;  /**< DOS 0x15a434 */
+extern char *g_voice_fe090098;  /**< DOS 0x15a438 */
 
-/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] Was Ghidra DAT_00105340 (DOS 0x105340). */
-#define g_screen_width (DAT_00105340)
+/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
+extern undefined4 g_screen_width;  /**< DOS 0x105340 */
 
-/** Framebuffer height in pixels. [asm] Was Ghidra DAT_00105344 (DOS 0x105344). */
-#define g_screen_height (DAT_00105344)
+/** Framebuffer height in pixels. [asm] (DOS 0x105344) */
+extern undefined4 g_screen_height;  /**< DOS 0x105344 */
 
-/** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] Was Ghidra DAT_0018aa44 (DOS 0x18aa44). */
-#define g_main_window (DAT_0018aa44)
+/** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
+extern undefined1 g_main_window;  /**< DOS 0x18aa44 */
 
-/** Sprite list/manager passed to sprite_update_all. [inf] Was Ghidra DAT_0020fa10 (DOS 0x20fa10). */
-#define g_sprite_list (DAT_0020fa10)
+/** Sprite list/manager passed to sprite_update_all. [inf] (DOS 0x20fa10) */
+extern undefined1 g_sprite_list;  /**< DOS 0x20fa10 */
 
-/** Current ship object compared against in the damage_* routines. [asm] Was Ghidra DAT_001896a8 (DOS 0x1896a8). */
-#define g_player_ship (DAT_001896a8)
+/** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
+extern undefined4 g_player_ship;  /**< DOS 0x1896a8 */
 
-/** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] Was Ghidra DAT_00210924 (DOS 0x210924). */
-#define g_space_env_a (DAT_00210924)
+/** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] (DOS 0x210924) */
+extern undefined4 g_sound_click;  /**< DOS 0x210924 */
 
-/** Value copied into the sub-record at +8. [inf] Was Ghidra DAT_00210930 (DOS 0x210930). */
-#define g_space_env_b (DAT_00210930)
+/** Value copied into the sub-record at +8. [inf] (DOS 0x210930) */
+extern undefined4 g_sound_select;  /**< DOS 0x210930 */
 
-/** Value copied into the sub-record at +0xc. [inf] Was Ghidra DAT_0021092c (DOS 0x21092c). */
-#define g_space_env_c (DAT_0021092c)
+/** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
+extern undefined4 g_sound_button;  /**< DOS 0x21092c */
 
-/** Menu entry record currently highlighted on the computer screen (flag byte +0x14). [inf] Was Ghidra DAT_002107dc (DOS 0x2107dc). */
-#define g_computer_hilite_entry (DAT_002107dc)
+/** Menu entry record currently highlighted on the computer screen (flag byte +0x14). [inf] (DOS 0x2107dc) */
+extern undefined4 g_computer_hilite_entry;  /**< DOS 0x2107dc */
 
-/** Set to 1 once computer_on_first_idle has initialised the screen. [inf] Was Ghidra DAT_002107b8 (DOS 0x2107b8). */
-#define g_computer_init_done (DAT_002107b8)
+/** Set to 1 once computer_on_first_idle has initialised the screen. [inf] (DOS 0x2107b8) */
+extern undefined4 g_computer_init_done;  /**< DOS 0x2107b8 */
 
-/** Table of ushort-indexed entry ids (high word of each dword) hidden/shown by computer_set_entry_hidden. [inf] Was Ghidra DAT_0015a1f6 (DOS 0x15a1f6). */
-#define g_computer_entry_ids (DAT_0015a1f6)
+/** Table of ushort-indexed entry ids (high word of each dword) hidden/shown by computer_set_entry_hidden. [inf] (DOS 0x15a1f6) */
+extern undefined1 g_computer_entry_ids;  /**< DOS 0x15a1f6 */
 
-/** Computer index table, stride 0xc: field +4 (id lookup). [inf] Was Ghidra DAT_0015a290 (DOS 0x15a290). */
-#define g_computer_index_table_b (DAT_0015a290)
+/** Computer index table, stride 0xc: field +4 (id lookup). [inf] (DOS 0x15a290) */
+extern undefined1 g_computer_index_table_b;  /**< DOS 0x15a290 */
 
-/** Computer index table, stride 0xc: field +0 (value lookup). [inf] Was Ghidra DAT_0015a28c (DOS 0x15a28c). */
-#define g_computer_index_table_a (DAT_0015a28c)
+/** Computer index table, stride 0xc: field +0 (value lookup). [inf] (DOS 0x15a28c) */
+extern undefined1 g_computer_index_table_a;  /**< DOS 0x15a28c */
 
-/** Rectangle field written by computer_on_set_course (starts at 0x210340; this is +2). [inf] Was Ghidra DAT_00210342 (DOS 0x210342). */
-#define g_computer_rect_x0 (DAT_00210342)
+/** Rectangle field written by computer_on_set_course (starts at 0x210340; this is +2). [inf] (DOS 0x210342) */
+extern undefined4 g_course_sector_word;  /**< DOS 0x210342 */
 
-/** Rectangle field written by computer_on_set_course. [inf] Was Ghidra DAT_00210346 (DOS 0x210346). */
-#define g_computer_rect_y0 (DAT_00210346)
+/** Rectangle field written by computer_on_set_course. [inf] (DOS 0x210346) */
+extern undefined2 g_course_system;  /**< DOS 0x210346 */
 
-/** Rectangle field written by computer_on_set_course (word pair at +0 and +2). [inf] Was Ghidra DAT_00210348 (DOS 0x210348). */
-#define g_computer_rect_x1 (DAT_00210348)
+/** Rectangle field written by computer_on_set_course (word pair at +0 and +2). [inf] (DOS 0x210348) */
+extern undefined4 g_course_planet;  /**< DOS 0x210348 */
 
-/** Rectangle field written by computer_on_set_course. [inf] Was Ghidra DAT_0021034c (DOS 0x21034c). */
-#define g_computer_rect_y1 (DAT_0021034c)
+/** Rectangle field written by computer_on_set_course. [inf] (DOS 0x21034c) */
+extern undefined2 g_course_body;  /**< DOS 0x21034c */
 
-/** Non-zero once the computer rectangle has been set. [inf] Was Ghidra DAT_00210350 (DOS 0x210350). */
-#define g_computer_rect_valid (DAT_00210350)
+/** Non-zero once the computer rectangle has been set. [inf] (DOS 0x210350) */
+extern undefined4 g_course_pending;  /**< DOS 0x210350 */
 
-/** Menu button record A (flags at +0x14/+0x15) toggled by the computer screen. [inf] Was Ghidra DAT_002107e8 (DOS 0x2107e8). */
-#define g_computer_button_a (DAT_002107e8)
+/** Menu button record A (flags at +0x14/+0x15) toggled by the computer screen. [inf] (DOS 0x2107e8) */
+extern undefined4 g_computer_button_a;  /**< DOS 0x2107e8 */
 
-/** Menu button record B. [inf] Was Ghidra DAT_002107ec (DOS 0x2107ec). */
-#define g_computer_button_b (DAT_002107ec)
+/** Menu button record B. [inf] (DOS 0x2107ec) */
+extern undefined4 g_computer_button_b;  /**< DOS 0x2107ec */
 
-/** Menu button record C (set in computer_create_buttons/56172). [inf] Was Ghidra DAT_002107e0 (DOS 0x2107e0). */
-#define g_computer_button_c (DAT_002107e0)
+/** Menu button record C (set in computer_create_buttons/56172). [inf] (DOS 0x2107e0) */
+extern undefined4 g_computer_button_c;  /**< DOS 0x2107e0 */
 
-/** Menu button record D. [inf] Was Ghidra DAT_002107e4 (DOS 0x2107e4). */
-#define g_computer_button_d (DAT_002107e4)
+/** Menu button record D. [inf] (DOS 0x2107e4) */
+extern undefined4 g_computer_button_d;  /**< DOS 0x2107e4 */
 
-/** Rectangle record passed to screen_set_clip in computer_draw_list. [inf] Was Ghidra DAT_0015a1e8 (DOS 0x15a1e8). */
-#define g_computer_rect_table (DAT_0015a1e8)
+/** Rectangle record passed to screen_set_clip in computer_draw_list. [inf] (DOS 0x15a1e8) */
+extern undefined1 g_computer_rect_table;  /**< DOS 0x15a1e8 */
 undefined4 computer_on_exit(void);
 undefined4 computer_on_astrogation(void);
 undefined4 computer_on_list_up(void);
@@ -205,10 +209,10 @@ struct Computer {
 };
 
 /** The computer screen being shown. [asm] DOS 0x2107d8. */
-#define g_computer (*(Computer **)&DAT_002107d8)
+extern Computer *g_computer_screen;  /**< DOS 0x2107d8 */
 
 /** Destination picked with "set course" (sector x, y, z and position). [asm] DOS 0x210344. */
-#define g_computer_course ((short *)((char *)&g_computer_rect_x0 + 2))
+#define g_computer_course ((short *)((char *)&g_course_sector_word + 2))
 
 /** @brief Constructor: loads the initial COMPSTAT state (hidden-entry bits and recorded readings).
  *  @note [asm] DOS VA 0x54d35, 87 bytes. */
@@ -227,7 +231,7 @@ Computer *computer_init_state(Computer *self)
  *  @note [asm] DOS VA 0x54d8c, 51 bytes. */
 undefined4 computer_on_exit(void)
 {
-  sound_play(g_computer->exit_sound,sound_get_volume());
+  sound_play(g_computer_screen->exit_sound,sound_get_volume());
   return 1;
 }
 
@@ -235,7 +239,7 @@ undefined4 computer_on_exit(void)
  *  @note [asm] DOS VA 0x54eea, 51 bytes. */
 undefined4 computer_on_astrogation(void)
 {
-  sound_play(g_computer->exit_sound,sound_get_volume());
+  sound_play(g_computer_screen->exit_sound,sound_get_volume());
   return 3;
 }
 
@@ -243,11 +247,11 @@ undefined4 computer_on_astrogation(void)
  *  @note [asm] DOS VA 0x54f1d, 96 bytes. */
 undefined4 computer_on_list_up(void)
 {
-  if (g_computer->list_scroll > 0) {
-    g_computer->list_scroll -= 1;
+  if (g_computer_screen->list_scroll > 0) {
+    g_computer_screen->list_scroll -= 1;
   }
-  computer_list_children(g_computer);
-  sound_play(g_space_env_c,sound_get_volume());
+  computer_list_children(g_computer_screen);
+  sound_play(g_sound_button,sound_get_volume());
   *(byte *)(g_computer_hilite_entry + 0x14) |= 4;
   return 0xfffffffc;
 }
@@ -256,11 +260,11 @@ undefined4 computer_on_list_up(void)
  *  @note [asm] DOS VA 0x54f7d, 102 bytes. */
 undefined4 computer_on_list_down(void)
 {
-  if (g_computer->list_scroll < g_computer->list_scroll_max) {
-    g_computer->list_scroll += 1;
+  if (g_computer_screen->list_scroll < g_computer_screen->list_scroll_max) {
+    g_computer_screen->list_scroll += 1;
   }
-  computer_list_children(g_computer);
-  sound_play(g_space_env_c,sound_get_volume());
+  computer_list_children(g_computer_screen);
+  sound_play(g_sound_button,sound_get_volume());
   *(byte *)(g_computer_hilite_entry + 0x14) |= 4;
   return 0xfffffffc;
 }
@@ -271,7 +275,7 @@ undefined4 computer_on_first_idle(void)
 {
   if (g_computer_init_done == 0) {
     g_computer_init_done = 1;
-    computer_play_greeting(g_computer);
+    computer_play_greeting(g_computer_screen);
     awayteam_pump(1);
     if (g_player_ship != 0) {
       gl_update_ship_power(g_player_ship);
@@ -328,10 +332,6 @@ void computer_free_sounds(Computer *self)
   sound_free_sample((Menu *)self->select_sound);
 }
 
-extern char * PTR_s_fe090081_vac_0015a42c;
-extern char * PTR_s_fe090082_vac_0015a430;
-extern char * PTR_s_fe090098_vac_0015a438;
-extern char * PTR_s_fe0900aa_vac_0015a434;
 /** @brief On the first call per visit, speaks the access greeting (its wording depends on the computer's condition) and starts the ambience track.
  *  @note [asm] DOS VA 0x5785a. */
 void computer_play_greeting(Computer *self)
@@ -339,17 +339,17 @@ void computer_play_greeting(Computer *self)
   if (*(signed char *)&self->greeted == (signed char)0) {
     self->greeted = 1;
     if (self->damage_percent != 0) {
-      voice_play(PTR_s_fe090081_vac_0015a42c,1);
+      voice_play(g_voice_fe090081,1);
     }
     cpputils_wait_ticks(0x3c);
     if (self->damage_percent == 100) {
-      voice_play(PTR_s_fe090082_vac_0015a430,1);
+      voice_play(g_voice_fe090082,1);
     }
     else if (self->damage_percent == 0) {
-      voice_play(PTR_s_fe090098_vac_0015a438,1);
+      voice_play(g_voice_fe090098,1);
     }
     else {
-      voice_play(PTR_s_fe0900aa_vac_0015a434,1);
+      voice_play(g_voice_fe0900aa,1);
     }
     sounds_load_ambient_track("compute.rac",1,0x19740,0x3fff);
   }
@@ -438,8 +438,8 @@ undefined1 computer_has_reading(undefined4 param_1,int param_2)
  *  @note [asm] DOS VA 0x54dbf, 299 bytes. */
 undefined4 computer_on_set_course(void)
 {
-  sound_play(g_computer->exit_sound,sound_get_volume());
-  if (g_computer->entry->has_position) {
+  sound_play(g_computer_screen->exit_sound,sound_get_volume());
+  if (g_computer_screen->entry->has_position) {
     int sector_x;
     int sector_y;
     int sector_z;
@@ -447,7 +447,7 @@ undefined4 computer_on_set_course(void)
     int pos_y;
     char *text;
 
-    text = (char *)g_computer->entry->picture;
+    text = (char *)g_computer_screen->entry->picture;
     sector_x = crt_atoi(text);
     while (*text != ' ') text++;
     text++;
@@ -466,7 +466,7 @@ undefined4 computer_on_set_course(void)
     g_computer_course[2] = sector_z;
     g_computer_course[3] = pos_x;
     g_computer_course[4] = pos_y;
-    g_computer_rect_valid = 1;
+    g_course_pending = 1;
   }
   return 2;
 }
@@ -475,11 +475,11 @@ undefined4 computer_on_set_course(void)
  *  @note [asm] DOS VA 0x54fe3, 171 bytes. */
 undefined4 computer_on_text_up(void)
 {
-  sound_play(g_space_env_c,sound_get_volume());
-  if (g_computer->text_scroll > 0) {
-    g_computer->text_scroll -= 1;
-    computer_draw_entry(g_computer,g_computer->entry);
-    if (g_computer->text_scroll == 0) {
+  sound_play(g_sound_button,sound_get_volume());
+  if (g_computer_screen->text_scroll > 0) {
+    g_computer_screen->text_scroll -= 1;
+    computer_draw_entry(g_computer_screen,g_computer_screen->entry);
+    if (g_computer_screen->text_scroll == 0) {
       *(ushort *)(g_computer_button_a + 0x14) |= 0x1004;
     }
     else {
@@ -499,11 +499,11 @@ undefined4 computer_on_text_up(void)
  *  @note [asm] DOS VA 0x5508e, 209 bytes. */
 undefined4 computer_on_text_down(void)
 {
-  sound_play(g_space_env_c,sound_get_volume());
-  if (g_computer->text_scroll <= g_computer->body_lines - g_computer->text_rows) {
-    g_computer->text_scroll += 1;
-    computer_draw_entry(g_computer,g_computer->entry);
-    if (g_computer->text_scroll > g_computer->body_lines - g_computer->text_rows) {
+  sound_play(g_sound_button,sound_get_volume());
+  if (g_computer_screen->text_scroll <= g_computer_screen->body_lines - g_computer_screen->text_rows) {
+    g_computer_screen->text_scroll += 1;
+    computer_draw_entry(g_computer_screen,g_computer_screen->entry);
+    if (g_computer_screen->text_scroll > g_computer_screen->body_lines - g_computer_screen->text_rows) {
       *(ushort *)(g_computer_button_b + 0x14) |= 0x1004;
     }
     else {
@@ -525,10 +525,10 @@ undefined4 computer_select_database_entry(int button,int selection)
 
 {
   
-  sound_play(*(undefined4 *)(DAT_002107d8 + 0x1c),sound_get_volume());
-  screen_draw_image_clipped((*(int *)(button + 0x1e) >> 0x10) + ((*(int *)(button + 0x22) >> 0x10) - (*(int *)(button + 0x1e) >> 0x10)) / 2, (*(int *)(button + 0x20) >> 0x10) + ((*(int *)(button + 0x24) >> 0x10) - (*(int *)(button + 0x20) >> 0x10)) / 2,**(undefined4 **)(DAT_002107d8 + 4));
+  sound_play(*(undefined4 *)((*(undefined4 *)&g_computer_screen) + 0x1c),sound_get_volume());
+  screen_draw_image_clipped((*(int *)(button + 0x1e) >> 0x10) + ((*(int *)(button + 0x22) >> 0x10) - (*(int *)(button + 0x1e) >> 0x10)) / 2, (*(int *)(button + 0x20) >> 0x10) + ((*(int *)(button + 0x24) >> 0x10) - (*(int *)(button + 0x20) >> 0x10)) / 2,**(undefined4 **)((*(undefined4 *)&g_computer_screen) + 4));
   screen_mark_dirty (*(int *)(button + 0x1e) >> 0x10,*(int *)(button + 0x20) >> 0x10, *(int *)(button + 0x22) >> 0x10,*(int *)(button + 0x24) >> 0x10);
-  computer_select_row(DAT_002107d8,*(int *)(selection + 10) >> 0x10);
+  computer_select_row((*(undefined4 *)&g_computer_screen),*(int *)(selection + 10) >> 0x10);
   *(byte *)(g_computer_hilite_entry + 0x14) |= 4;
   return 0xfffffffe;
 }
@@ -548,22 +548,22 @@ void computer_create_buttons(undefined4 window)
     event.handler = (void *)computer_select_database_entry;
     newwins_add_item(button,&event);
   }
-  g_computer_button_c = (undefined4)new("..\\astro\\computer.cpp",0x216) NewwinsButton((void *)window,0x3d,0x19c,0x76,0x1b8,(long)g_computer->bitmaps[2],(long)g_computer->bitmaps[3],(long)g_computer->bitmaps[12],(void *)computer_on_list_up);
-  g_computer_button_d = (undefined4)new("..\\astro\\computer.cpp",0x219) NewwinsButton((void *)window,0x3d,0x1b8,0x76,0x1d4,(long)g_computer->bitmaps[4],(long)g_computer->bitmaps[5],(long)g_computer->bitmaps[13],(void *)computer_on_list_down);
-  g_computer_button_a = (undefined4)new("..\\astro\\computer.cpp",0x21c) NewwinsButton((void *)window,0xd9,0x19c,0x112,0x1b8,(long)g_computer->bitmaps[2],(long)g_computer->bitmaps[3],(long)g_computer->bitmaps[12],(void *)computer_on_text_up);
-  g_computer_button_b = (undefined4)new("..\\astro\\computer.cpp",0x21f) NewwinsButton((void *)window,0xd9,0x1b8,0x112,0x1d4,(long)g_computer->bitmaps[4],(long)g_computer->bitmaps[5],(long)g_computer->bitmaps[13],(void *)computer_on_text_down);
-  button = new("..\\astro\\computer.cpp",0x223) NewwinsButton((void *)window,0x1ea,0x172,0x25a,0x190,(long)g_computer->bitmaps[6],(long)g_computer->bitmaps[7],0,(void *)computer_on_exit);
-  button = new("..\\astro\\computer.cpp",0x224) NewwinsButton((void *)window,0x1ea,0x192,0x25a,0x1b0,(long)g_computer->bitmaps[8],(long)g_computer->bitmaps[9],0,(void *)computer_on_set_course);
-  button = new("..\\astro\\computer.cpp",0x226) NewwinsButton((void *)window,0x1ea,0x1b2,0x25a,0x1d0,(long)g_computer->bitmaps[10],(long)g_computer->bitmaps[11],0,(void *)computer_on_astrogation);
+  g_computer_button_c = (undefined4)new("..\\astro\\computer.cpp",0x216) NewwinsButton((void *)window,0x3d,0x19c,0x76,0x1b8,(long)g_computer_screen->bitmaps[2],(long)g_computer_screen->bitmaps[3],(long)g_computer_screen->bitmaps[12],(void *)computer_on_list_up);
+  g_computer_button_d = (undefined4)new("..\\astro\\computer.cpp",0x219) NewwinsButton((void *)window,0x3d,0x1b8,0x76,0x1d4,(long)g_computer_screen->bitmaps[4],(long)g_computer_screen->bitmaps[5],(long)g_computer_screen->bitmaps[13],(void *)computer_on_list_down);
+  g_computer_button_a = (undefined4)new("..\\astro\\computer.cpp",0x21c) NewwinsButton((void *)window,0xd9,0x19c,0x112,0x1b8,(long)g_computer_screen->bitmaps[2],(long)g_computer_screen->bitmaps[3],(long)g_computer_screen->bitmaps[12],(void *)computer_on_text_up);
+  g_computer_button_b = (undefined4)new("..\\astro\\computer.cpp",0x21f) NewwinsButton((void *)window,0xd9,0x1b8,0x112,0x1d4,(long)g_computer_screen->bitmaps[4],(long)g_computer_screen->bitmaps[5],(long)g_computer_screen->bitmaps[13],(void *)computer_on_text_down);
+  button = new("..\\astro\\computer.cpp",0x223) NewwinsButton((void *)window,0x1ea,0x172,0x25a,0x190,(long)g_computer_screen->bitmaps[6],(long)g_computer_screen->bitmaps[7],0,(void *)computer_on_exit);
+  button = new("..\\astro\\computer.cpp",0x224) NewwinsButton((void *)window,0x1ea,0x192,0x25a,0x1b0,(long)g_computer_screen->bitmaps[8],(long)g_computer_screen->bitmaps[9],0,(void *)computer_on_set_course);
+  button = new("..\\astro\\computer.cpp",0x226) NewwinsButton((void *)window,0x1ea,0x1b2,0x25a,0x1d0,(long)g_computer_screen->bitmaps[10],(long)g_computer_screen->bitmaps[11],0,(void *)computer_on_astrogation);
 }
 
 /** @brief Paint handler: redraws the list, the shown entry's text and the whole screen area.
  *  @note [asm] DOS VA 0x55656, 100 bytes. */
 undefined4 computer_paint(void)
 {
-  computer_draw_list(g_computer);
-  if (g_computer->entry != 0) {
-    computer_draw_entry(g_computer,g_computer->entry);
+  computer_draw_list(g_computer_screen);
+  if (g_computer_screen->entry != 0) {
+    computer_draw_entry(g_computer_screen,g_computer_screen->entry);
   }
   screen_mark_dirty(0,0,g_screen_width - 1,g_screen_height - 1);
   return 0xffffffff;
@@ -616,7 +616,7 @@ short computer_run(Computer *self,undefined4 param_2,undefined4 param_3)
   case 1:
     return 0;
   case 2:
-    if (g_computer_rect_valid != 0) {
+    if (g_course_pending != 0) {
       return 0x104;
     }
     return 4;
@@ -799,14 +799,14 @@ void computer_draw_list(Computer *self)
       computer_draw_database_heading(self,i,title,row);
     }
   }
-  if (g_computer->list_scroll == 0) {
+  if (g_computer_screen->list_scroll == 0) {
     *(ushort *)(g_computer_button_c + 0x14) |= 0x1004;
   }
   else {
     *(byte *)(g_computer_button_c + 0x15) &= 0xef;
     *(byte *)(g_computer_button_c + 0x14) |= 4;
   }
-  if (g_computer->list_scroll < g_computer->list_scroll_max) {
+  if (g_computer_screen->list_scroll < g_computer_screen->list_scroll_max) {
     *(byte *)(g_computer_button_d + 0x15) &= 0xef;
     *(byte *)(g_computer_button_d + 0x14) |= 4;
   }
@@ -815,14 +815,14 @@ void computer_draw_list(Computer *self)
   }
   if (self->selected_row != -1) {
     computer_highlight_row((int)self,self->selected_row,1);
-    if (g_computer->text_scroll == 0) {
+    if (g_computer_screen->text_scroll == 0) {
       *(ushort *)(g_computer_button_a + 0x14) |= 0x1004;
     }
     else {
       *(byte *)(g_computer_button_a + 0x15) &= 0xef;
       *(byte *)(g_computer_button_a + 0x14) |= 4;
     }
-    if (g_computer->text_scroll <= g_computer->body_lines - g_computer->text_rows) {
+    if (g_computer_screen->text_scroll <= g_computer_screen->body_lines - g_computer_screen->text_rows) {
       *(byte *)(g_computer_button_b + 0x15) &= 0xef;
       *(byte *)(g_computer_button_b + 0x14) |= 4;
     }
@@ -974,10 +974,10 @@ void computer_draw_entry(Computer *self,ComputerDbEntry *entry)
     screen_draw_image(left,y,image);
     screen_mark_dirty(left,y,left + width,y + height);
     y += height + 10;
-    g_computer->text_rows = 0x10 - (height + 8) / 0x11;
+    g_computer_screen->text_rows = 0x10 - (height + 8) / 0x11;
   }
   else {
-    g_computer->text_rows = 0x10;
+    g_computer_screen->text_rows = 0x10;
     y += 0x11;
   }
   i = self->text_scroll;
@@ -1293,12 +1293,12 @@ int saveio_compstat(undefined4 param_1,int param_2)
 
   result = -1;
   if (param_2 == 0) {
-    if (crt_fwrite(DAT_002107d8 + 300, 0x21c, 1, param_1) == 1) {
+    if (crt_fwrite((*(undefined4 *)&g_computer_screen) + 300, 0x21c, 1, param_1) == 1) {
       result = 0x21c;
     }
   }
   else if (param_2 == 0x21c) {
-    if (crt_fread(DAT_002107d8 + 300, param_2, 1, param_1) == 1) {
+    if (crt_fread((*(undefined4 *)&g_computer_screen) + 300, param_2, 1, param_1) == 1) {
       result = param_2;
     }
   }
@@ -1309,9 +1309,9 @@ int saveio_compstat(undefined4 param_1,int param_2)
  *  @note [asm] DOS VA 0x57574. */
 void computer_load_sounds(Computer *self)
 {
-  self->sound_18 = g_space_env_a;
+  self->sound_18 = g_sound_click;
   self->select_sound = (void *)sound_load_sample("level2.mac",0,0);
-  self->exit_sound = g_space_env_b;
+  self->exit_sound = g_sound_select;
 }
 
 /** @brief Resolves a database entry pointer by index from the offset table.

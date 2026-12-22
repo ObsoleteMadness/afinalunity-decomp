@@ -37,35 +37,35 @@
 #include "resmgr.h"
 #include "sprite.h"
 
-/** Sound volume setting (read by sound_get_volume / shiploop_get_dat_102ac4). Lives in the INI/options data area. [asm] Was Ghidra DAT_00102ac4 (DOS 0x102ac4). */
-#define g_sound_volume (DAT_00102ac4)
+/** Sound volume setting (read by sound_get_volume / shiploop_get_dat_102ac4). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
+extern undefined4 g_sound_volume;  /**< DOS 0x102ac4 */
 
-/** Flag byte inside the main window record (+0x15); energize ORs 0x40 into it. [inf] Was Ghidra DAT_0018aa59 (DOS 0x18aa59). */
-#define g_main_window_flags (DAT_0018aa59)
+/** Flag byte inside the main window record (+0x15); energize ORs 0x40 into it. [inf] (DOS 0x18aa59) */
+extern undefined1 g_main_window_flags;  /**< DOS 0x18aa59 */
 
-/** Sprite list/manager passed to sprite_update_all. [inf] Was Ghidra DAT_0020fa10 (DOS 0x20fa10). */
-#define g_sprite_list (DAT_0020fa10)
+/** Sprite list/manager passed to sprite_update_all. [inf] (DOS 0x20fa10) */
+extern undefined1 g_sprite_list;  /**< DOS 0x20fa10 */
 
-/** Playback volume used for the streamed audio resource at start-up (sibling of g_sound_volume 0x102ac4). [inf] Was Ghidra DAT_00102ac0 (DOS 0x102ac0). */
-#define g_music_volume (DAT_00102ac0)
+/** Playback volume used for the streamed audio resource at start-up (sibling of g_sound_volume 0x102ac4). [inf] (DOS 0x102ac0) */
+extern undefined4 g_music_volume;  /**< DOS 0x102ac0 */
 
-/** Selected save-game slot. [inf] Was Ghidra DAT_0018952c (DOS 0x18952c). */
-#define g_admin_slot (DAT_0018952c)
+/** Selected save-game slot. [inf] (DOS 0x18952c) */
+extern undefined4 g_admin_slot;  /**< DOS 0x18952c */
 
 /** Voices= of STTNG.INI: speech is played. Raising the sound volume in the admin menu switches it on. [data] INI table 0x102b6c; DOS 0x18955a. */
-#define g_voices_on (DAT_0018955a)
+extern undefined1 g_voices_on;  /**< DOS 0x18955a */
 
-/** Word whose high byte (at +2) selects the title screen variant. [inf] Was Ghidra DAT_00189554 (DOS 0x189554). */
-#define g_admin_title_param (DAT_00189554)
+/** Word whose high byte (at +2) selects the title screen variant. [inf] (DOS 0x189554) */
+extern undefined4 g_sound_driver_id;  /**< DOS 0x189554 */
 
-/** Title screen flag set to 1. [inf] Was Ghidra DAT_0020fd85 (DOS 0x20fd85). */
-#define g_title_flag_a (DAT_0020fd85)
+/** Title screen flag set to 1. [inf] (DOS 0x20fd85) */
+extern undefined1 g_ambience_arrival_playing;  /**< DOS 0x20fd85 */
 
-/** Title screen flag cleared to 0. [inf] Was Ghidra DAT_0020fd86 (DOS 0x20fd86). */
-#define g_title_flag_b (DAT_0020fd86)
+/** Title screen flag cleared to 0. [inf] (DOS 0x20fd86) */
+extern undefined1 g_ambience_room_loaded;  /**< DOS 0x20fd86 */
 
-/** Title screen flag set to 1. [inf] Was Ghidra DAT_0020fd87 (DOS 0x20fd87). */
-#define g_title_flag_c (DAT_0020fd87)
+/** Title screen flag set to 1. [inf] (DOS 0x20fd87) */
+extern undefined1 g_ambience_arrival_started;  /**< DOS 0x20fd87 */
 
 /** The start of a window or sprite as the menu uses it: flags and screen rectangle. */
 struct AdminWindow {
@@ -84,47 +84,46 @@ struct ImageSize { short width; short height; };
 /** One section of a saved game: its tag and the function that reads (size > 0) or writes (0) it. */
 struct SaveSection { int tag; int (*io)(int file,int size); };
 
-extern SaveSection DAT_00102a60[];
 /** The nine sections of a saved game (DOS 0x102a60). */
-#define g_save_sections DAT_00102a60
+extern SaveSection g_save_sections[];  /**< DOS 0x102a60 */
 /** Names of the nine save slots (DOS 0x189508). */
 #define g_save_names ((char **)&g_savegame_index)
 /** The menu's background sprite (DOS 0x189538). */
-#define g_admin_sprite (*(AdminWindow **)&DAT_00189538)
+extern AdminWindow *g_admin_sprite;  /**< DOS 0x189538 */
 /** The image archive adminmnu.mrg (DOS 0x189548). */
-#define g_admin_images (*(MrgFile **)&DAT_00189548)
+extern MrgFile *g_admin_images;  /**< DOS 0x189548 */
 /** What the panel shows: 1 load, 2 load the highlighted slot, 3 save, 4 volume, 5 new game, 6 quit (DOS 0x189534). */
-#define g_admin_mode (*(char *)&DAT_00189534)
+extern char g_admin_mode;  /**< DOS 0x189534 */
 /** Text of the title bar (DOS 0x189530). */
-#define g_admin_title (*(char **)&DAT_00189530)
+extern char *g_admin_title;  /**< DOS 0x189530 */
 /** An option was changed: write the settings file on leaving (DOS 0x189535). */
-#define g_options_changed (*(char *)&DAT_00189535)
+extern char g_options_changed;  /**< DOS 0x189535 */
 /** On/off option of the menu's third button (DOS 0x102abc) [inf: speech text]. */
-#define g_option_text (*(char *)&DAT_00102abc)
+extern char g_speech_text_enabled;  /**< DOS 0x102abc */
 /** The panel with the save names or the volume sliders (DOS 0x18954c). */
-#define g_admin_panel (*(AdminWindow **)&DAT_0018954c)
+extern AdminWindow *g_admin_panel;  /**< DOS 0x18954c */
 /** The window that draws the running lights (DOS 0x189550). */
-#define g_admin_lights (*(AdminWindow **)&DAT_00189550)
+extern AdminWindow *g_admin_lights;  /**< DOS 0x189550 */
 /** Text, difficulty and resume buttons (DOS 0x18953c). */
-#define g_admin_buttons ((NewwinsButton **)&DAT_0018953c)
+extern NewwinsButton *g_admin_buttons[];  /**< DOS 0x18953c */
 /** Brightness (0-2) of the 11 upper and 14 lower lights (DOS 0x1894ec, 0x1894f8). */
-#define g_lights_top ((signed char *)&DAT_001894ec)
-#define g_lights_bottom ((signed char *)&DAT_001894f8)
+extern signed char g_lights_top[];  /**< DOS 0x1894ec */
+extern signed char g_lights_bottom[];  /**< DOS 0x1894f8 */
 /** 0 lets all lights shine instead of running (DOS 0x102a5c). */
-#define g_lights_running (*(int *)&DAT_00102a5c)
+extern int g_lights_running;  /**< DOS 0x102a5c */
 /** Clock time of the next step of the lights (DOS 0x1894e8). */
-#define g_lights_next_tick (*(int *)&DAT_001894e8)
+extern int g_lights_next_tick;  /**< DOS 0x1894e8 */
 /** The C library's character class table; bit 3: printable (DOS 0x102880). */
-#define g_char_classes ((unsigned char *)&DAT_00102880)
+extern unsigned char g_ctype_table[];  /**< DOS 0x102880 */
 /** Ambient sound switch (DOS 0x189559). */
-#define g_ambient_enabled (*(signed char *)&DAT_00189559)
+extern signed char g_ambient_enabled;  /**< DOS 0x189559 */
 /** Menu sounds: click in the panel, choice of an entry, option button (DOS 0x210924, 0x210930, 0x21092c). */
-#define g_sound_click (DAT_00210924)
-#define g_sound_select (DAT_00210930)
-#define g_sound_button (DAT_0021092c)
+extern undefined4 g_sound_click;  /**< DOS 0x210924 */
+extern undefined4 g_sound_select;  /**< DOS 0x210930 */
+extern undefined4 g_sound_button;  /**< DOS 0x21092c */
 
-/** Name of the title screen music track. [inf] Was Ghidra DAT_000f0390 (DOS 0xf0390). */
-#define g_title_music_name (DAT_000f0390)
+/** Name of the title screen music track. [inf] (DOS 0xf0390) */
+extern undefined1 g_title_music_name;  /**< DOS 0xf0390 */
 int crt_sprintf(...);
 int crt_fopen(...);
 int crt_fread(...);
@@ -310,8 +309,8 @@ int adminmnu_toggle_text(void *button)
 
   self = button;
   sound_play(g_sound_button,sound_get_volume());
-  g_option_text = !g_option_text;
-  if (g_option_text) {
+  g_speech_text_enabled = !g_speech_text_enabled;
+  if (g_speech_text_enabled) {
     up = resmgr_entry_ptr(g_admin_images,0xe);
     down = resmgr_entry_ptr(g_admin_images,0xf);
   }
@@ -745,7 +744,7 @@ void adminmnu_create_windows(void *parent,int in_game)
   item.arg = 0;
   item.callback = (void *)adminmnu_select_sound_volume;
   newwins_add_item(area,&item);
-  if (g_option_text) {
+  if (g_speech_text_enabled) {
     up = resmgr_entry_ptr(g_admin_images,0xe);
     down = resmgr_entry_ptr(g_admin_images,0xf);
   }
@@ -846,7 +845,7 @@ int adminmnu_key(void *window,int event,char *event_data)
       return 0;
     }
     else if (strlen(g_save_names[g_admin_slot]) < 0x1e && (int)text_pixel_width(g_save_names[g_admin_slot],strlen(g_save_names[g_admin_slot])) <= 0x100) {
-      if (*(int *)&g_char_classes[(unsigned char)(typed[0] + 1)] & 8) {
+      if (*(int *)&g_ctype_table[(unsigned char)(typed[0] + 1)] & 8) {
         switch (typed[0]) {
           case 0x5b:
           case 0x60:
@@ -939,9 +938,9 @@ int adminmnu_run(int in_game)
     }
   }
   else {
-    g_title_flag_a = 1;
-    g_title_flag_b = 0;
-    g_title_flag_c = 1;
+    g_ambience_arrival_playing = 1;
+    g_ambience_room_loaded = 0;
+    g_ambience_arrival_started = 1;
     g_ambient_enabled = ambient;
     sounds_load_ambient_track((char *)&g_title_music_name,0,0,0x3fff);
     sounds_enable_ambient(1);
@@ -986,5 +985,5 @@ void adminmnu_set_layer(int param_1,undefined4 param_2)
 undefined4 sound_get_volume(void)
 
 {
-  return DAT_00102ac4;
+  return g_sound_volume;
 }

@@ -10,11 +10,11 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 
-/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra DAT_001896a4 (DOS 0x1896a4). */
-#define g_space_env_ptr (DAT_001896a4)
+/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
+extern undefined4 g_space_env;  /**< DOS 0x1896a4 */
 
-/** Engineering environment record (freed by mech_engineering_destroy); +0xac is a toggled byte flag here. [asm] Was Ghidra DAT_001896a0 (DOS 0x1896a0). */
-#define g_engineering_env (DAT_001896a0)
+/** Engineering environment record (freed by mech_engineering_destroy); +0xac is a toggled byte flag here. [asm] (DOS 0x1896a0) */
+extern undefined4 g_engineering_env;  /**< DOS 0x1896a0 */
 
 char sound_is_playing(...);
 struct ScrItem { char p0[4]; int a4; int a8; int ac; int a10; char p14[8]; int a1c; void *a20; int a24; char p28[8]; const char *a30; char p34[4]; int a38; char p3c[8]; void *a44; char a48; char p49[3]; void *a4c; char p50[4]; };
@@ -35,14 +35,14 @@ void screenio_debug_tristate(ScrWin *win, unsigned int lo, unsigned int hi, int 
   unsigned int i;
   ScrRec40 *p;
   for (i = lo; i <= hi; i++) {
-    p = &(*(ScrGlobal **)&g_space_env_ptr)->r94[i];
+    p = &(*(ScrGlobal **)&g_space_env)->r94[i];
     p->w[0xf] = 0;
     win->items[*cur].a1c = 8;
     win->items[*cur].a20 = p;
-    win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env_ptr)->r94[i].w[6];
-    win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env_ptr)->r94[i].w[7];
-    win->items[*cur].ac = (*(ScrGlobal **)&g_space_env_ptr)->r94[i].w[8];
-    win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env_ptr)->r94[i].w[9];
+    win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env)->r94[i].w[6];
+    win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env)->r94[i].w[7];
+    win->items[*cur].ac = (*(ScrGlobal **)&g_space_env)->r94[i].w[8];
+    win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env)->r94[i].w[9];
     win->items[*cur].a30 = "DEBUG: Tristate";
     win->items[*cur].a38 = 0;
     win->items[*cur].a48 = 1;
@@ -56,14 +56,14 @@ void screenio_debug_tristate(ScrWin *win, unsigned int lo, unsigned int hi, int 
 void screenio_add_tristate(ScrWin *win, int index, int *cur)
 {
   ScrRec40 *p;
-  p = &(*(ScrGlobal **)&g_space_env_ptr)->r94[index];
+  p = &(*(ScrGlobal **)&g_space_env)->r94[index];
   p->w[0xf] = 0;
   win->items[*cur].a1c = 8;
   win->items[*cur].a20 = p;
-  win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env_ptr)->r94[index].w[6];
-  win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env_ptr)->r94[index].w[7];
-  win->items[*cur].ac = (*(ScrGlobal **)&g_space_env_ptr)->r94[index].w[8];
-  win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env_ptr)->r94[index].w[9];
+  win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env)->r94[index].w[6];
+  win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env)->r94[index].w[7];
+  win->items[*cur].ac = (*(ScrGlobal **)&g_space_env)->r94[index].w[8];
+  win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env)->r94[index].w[9];
   win->items[*cur].a30 = "DEBUG: Tristate";
   win->items[*cur].a38 = 0;
   win->items[*cur].a48 = 1;
@@ -79,15 +79,15 @@ void screenio_other_screen_selection(ScrWin *win, unsigned int lo, unsigned int 
   unsigned int i;
   ScrRec40 *p;
   for (i = lo; i <= hi; i++) {
-    p = &(*(ScrGlobal **)&g_space_env_ptr)->r7c[i];
+    p = &(*(ScrGlobal **)&g_space_env)->r7c[i];
     *(char *)p = 0;
     win->items[*cur].a1c = 5;
     win->items[*cur].a20 = p;
-    win->items[*cur].a24 = (*(ScrGlobal **)&g_space_env_ptr)->ia4[3];
-    win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env_ptr)->r7c[i].w[10];
-    win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env_ptr)->r7c[i].w[11];
-    win->items[*cur].ac = (*(ScrGlobal **)&g_space_env_ptr)->r7c[i].w[12];
-    win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env_ptr)->r7c[i].w[13];
+    win->items[*cur].a24 = (*(ScrGlobal **)&g_space_env)->ia4[3];
+    win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env)->r7c[i].w[10];
+    win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env)->r7c[i].w[11];
+    win->items[*cur].ac = (*(ScrGlobal **)&g_space_env)->r7c[i].w[12];
+    win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env)->r7c[i].w[13];
     win->items[*cur].a30 = "Other screen selection";
     win->items[*cur].a38 = 0;
     (*cur)++;
@@ -102,15 +102,15 @@ void screenio_debug_hilight(ScrWin *win, unsigned int lo, unsigned int hi, int *
   unsigned int i;
   ScrRec1c *p;
   for (i = lo; i <= hi; i++) {
-    p = &(*(ScrGlobal **)&g_space_env_ptr)->r9c[i];
+    p = &(*(ScrGlobal **)&g_space_env)->r9c[i];
     *(char *)p = 0;
     p->w[6] = 0;
     win->items[*cur].a1c = 10;
     win->items[*cur].a20 = p;
-    win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env_ptr)->r9c[i].w[1];
-    win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env_ptr)->r9c[i].w[2];
-    win->items[*cur].ac = (*(ScrGlobal **)&g_space_env_ptr)->r9c[i].w[3];
-    win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env_ptr)->r9c[i].w[4];
+    win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env)->r9c[i].w[1];
+    win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env)->r9c[i].w[2];
+    win->items[*cur].ac = (*(ScrGlobal **)&g_space_env)->r9c[i].w[3];
+    win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env)->r9c[i].w[4];
     win->items[*cur].a30 = "DEBUG: Hilight";
     win->items[*cur].a38 = (int)checkbox_switch_on;
     (*cur)++;
@@ -125,16 +125,16 @@ void screenio_add_buttons(ScrWin *win, unsigned int lo, unsigned int hi, int *cu
   unsigned int i;
   ScrRec40 *p;
   for (i = lo; i <= hi; i++) {
-    p = &(*(ScrGlobal **)&g_space_env_ptr)->r8c[i];
+    p = &(*(ScrGlobal **)&g_space_env)->r8c[i];
     ((char *)p)[1] = 0;
     p->w[1] = 0;
     win->items[*cur].a1c = 1;
     win->items[*cur].a20 = p;
-    win->items[*cur].a24 = (*(ScrGlobal **)&g_space_env_ptr)->ia4[1];
-    win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env_ptr)->r8c[i].w[8];
-    win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env_ptr)->r8c[i].w[9];
-    win->items[*cur].ac = (*(ScrGlobal **)&g_space_env_ptr)->r8c[i].w[10];
-    win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env_ptr)->r8c[i].w[11];
+    win->items[*cur].a24 = (*(ScrGlobal **)&g_space_env)->ia4[1];
+    win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env)->r8c[i].w[8];
+    win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env)->r8c[i].w[9];
+    win->items[*cur].ac = (*(ScrGlobal **)&g_space_env)->r8c[i].w[10];
+    win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env)->r8c[i].w[11];
     win->items[*cur].a30 = "DEBUG: Button";
     win->items[*cur].a38 = (int)button_press;
     (*cur)++;
@@ -148,7 +148,7 @@ void screenio_debug_txtbutton(ScrWin *win, unsigned int lo, unsigned int hi, int
   unsigned int i;
   ScrRec58 *p;
   for (i = lo; i <= hi; i++) {
-    p = &(*(ScrGlobal **)&g_space_env_ptr)->ra0[i];
+    p = &(*(ScrGlobal **)&g_space_env)->ra0[i];
     ((char *)p)[1] = 0;
     p->w[1] = 0;
     p->w[0x10] = 0;
@@ -157,11 +157,11 @@ void screenio_debug_txtbutton(ScrWin *win, unsigned int lo, unsigned int hi, int
     p->w[0x13] = 0;
     win->items[*cur].a1c = 11;
     win->items[*cur].a20 = p;
-    win->items[*cur].a24 = (*(ScrGlobal **)&g_space_env_ptr)->ia4[1];
-    win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env_ptr)->ra0[i].w[8];
-    win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env_ptr)->ra0[i].w[9];
-    win->items[*cur].ac = (*(ScrGlobal **)&g_space_env_ptr)->ra0[i].w[10];
-    win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env_ptr)->ra0[i].w[11];
+    win->items[*cur].a24 = (*(ScrGlobal **)&g_space_env)->ia4[1];
+    win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env)->ra0[i].w[8];
+    win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env)->ra0[i].w[9];
+    win->items[*cur].ac = (*(ScrGlobal **)&g_space_env)->ra0[i].w[10];
+    win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env)->ra0[i].w[11];
     win->items[*cur].a30 = "DEBUG: TxtButton";
     win->items[*cur].a38 = (int)menu_button_press;
     (*cur)++;
@@ -175,11 +175,11 @@ void screenio_add_texts(ScrWin *win, unsigned int lo, unsigned int hi, int *cur)
   unsigned int i;
   for (i = lo; i <= hi; i++) {
     win->items[*cur].a1c = 2;
-    win->items[*cur].a20 = &(*(ScrGlobal **)&g_space_env_ptr)->r84[i];
-    win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env_ptr)->r84[i].w[0];
-    win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env_ptr)->r84[i].w[1];
-    win->items[*cur].ac = (*(ScrGlobal **)&g_space_env_ptr)->r84[i].w[2];
-    win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env_ptr)->r84[i].w[3];
+    win->items[*cur].a20 = &(*(ScrGlobal **)&g_space_env)->r84[i];
+    win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env)->r84[i].w[0];
+    win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env)->r84[i].w[1];
+    win->items[*cur].ac = (*(ScrGlobal **)&g_space_env)->r84[i].w[2];
+    win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env)->r84[i].w[3];
     win->items[*cur].a30 = "DEBUG: Text";
     win->items[*cur].a38 = 0;
     (*cur)++;
@@ -191,11 +191,11 @@ void screenio_add_texts(ScrWin *win, unsigned int lo, unsigned int hi, int *cur)
 void screenio_add_text(ScrWin *win, int index, int *cur)
 {
   win->items[*cur].a1c = 2;
-  win->items[*cur].a20 = &(*(ScrGlobal **)&g_space_env_ptr)->r84[index];
-  win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env_ptr)->r84[index].w[0];
-  win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env_ptr)->r84[index].w[1];
-  win->items[*cur].ac = (*(ScrGlobal **)&g_space_env_ptr)->r84[index].w[2];
-  win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env_ptr)->r84[index].w[3];
+  win->items[*cur].a20 = &(*(ScrGlobal **)&g_space_env)->r84[index];
+  win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env)->r84[index].w[0];
+  win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env)->r84[index].w[1];
+  win->items[*cur].ac = (*(ScrGlobal **)&g_space_env)->r84[index].w[2];
+  win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env)->r84[index].w[3];
   win->items[*cur].a30 = "DEBUG: Text";
   win->items[*cur].a38 = 0;
   (*cur)++;
@@ -209,11 +209,11 @@ void screenio_add_live_texts(ScrWin *win, unsigned int lo, unsigned int hi, int 
   unsigned int i;
   for (i = lo; i <= hi; i++) {
     win->items[*cur].a1c = 12;
-    win->items[*cur].a20 = &(*(ScrGlobal **)&g_space_env_ptr)->r84[i];
-    win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env_ptr)->r84[i].w[0];
-    win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env_ptr)->r84[i].w[1];
-    win->items[*cur].ac = (*(ScrGlobal **)&g_space_env_ptr)->r84[i].w[2];
-    win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env_ptr)->r84[i].w[3];
+    win->items[*cur].a20 = &(*(ScrGlobal **)&g_space_env)->r84[i];
+    win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env)->r84[i].w[0];
+    win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env)->r84[i].w[1];
+    win->items[*cur].ac = (*(ScrGlobal **)&g_space_env)->r84[i].w[2];
+    win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env)->r84[i].w[3];
     win->items[*cur].a30 = "DEBUG: Text";
     win->items[*cur].a38 = 0;
     (*cur)++;
@@ -225,11 +225,11 @@ void screenio_add_live_texts(ScrWin *win, unsigned int lo, unsigned int hi, int 
 void screenio_add_live_text(ScrWin *win, int index, int *cur)
 {
   win->items[*cur].a1c = 12;
-  win->items[*cur].a20 = &(*(ScrGlobal **)&g_space_env_ptr)->r84[index];
-  win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env_ptr)->r84[index].w[0];
-  win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env_ptr)->r84[index].w[1];
-  win->items[*cur].ac = (*(ScrGlobal **)&g_space_env_ptr)->r84[index].w[2];
-  win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env_ptr)->r84[index].w[3];
+  win->items[*cur].a20 = &(*(ScrGlobal **)&g_space_env)->r84[index];
+  win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env)->r84[index].w[0];
+  win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env)->r84[index].w[1];
+  win->items[*cur].ac = (*(ScrGlobal **)&g_space_env)->r84[index].w[2];
+  win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env)->r84[index].w[3];
   win->items[*cur].a30 = "DEBUG: Text";
   win->items[*cur].a38 = 0;
   (*cur)++;
@@ -243,7 +243,7 @@ void screenio_debug_gauge(ScrWin *win, unsigned int lo, unsigned int hi, int *cu
   unsigned int i;
   ScrRec30 *p;
   for (i = lo; i <= hi; i++) {
-    p = &(*(ScrGlobal **)&g_space_env_ptr)->r88[i];
+    p = &(*(ScrGlobal **)&g_space_env)->r88[i];
     p->w[0] = 0;
     p->w[1] = 0;
     p->w[2] = -1;
@@ -252,12 +252,12 @@ void screenio_debug_gauge(ScrWin *win, unsigned int lo, unsigned int hi, int *cu
     p->w[0xb] = 0;
     win->items[*cur].a1c = 4;
     win->items[*cur].a20 = p;
-    win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env_ptr)->r88[i].w[4];
-    win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env_ptr)->r88[i].w[5];
-    win->items[*cur].ac = (*(ScrGlobal **)&g_space_env_ptr)->r88[i].w[4] + 0x77;
-    win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env_ptr)->r88[i].w[5] + 0x11;
+    win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env)->r88[i].w[4];
+    win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env)->r88[i].w[5];
+    win->items[*cur].ac = (*(ScrGlobal **)&g_space_env)->r88[i].w[4] + 0x77;
+    win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env)->r88[i].w[5] + 0x11;
     win->items[*cur].a30 = "DEBUG: Gauge";
-    if (((*(ScrGlobal **)&g_space_env_ptr)->r88[i].w[6] & 0x40) != 0)
+    if (((*(ScrGlobal **)&g_space_env)->r88[i].w[6] & 0x40) != 0)
       win->items[*cur].a38 = (int)util_gauge_drag_speed;
     else
       win->items[*cur].a38 = (int)util_gauge_drag_percent;
@@ -271,15 +271,15 @@ void screenio_debug_gauge(ScrWin *win, unsigned int lo, unsigned int hi, int *cu
 void screenio_debug_toggle(ScrWin *win, int index, int *cur)
 {
   ScrRec68 *p;
-  p = &(*(ScrGlobal **)&g_space_env_ptr)->r90[index];
+  p = &(*(ScrGlobal **)&g_space_env)->r90[index];
   *(char *)p = 0;
   p->w[1] = 0;
   win->items[*cur].a1c = 7;
   win->items[*cur].a20 = p;
-  win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env_ptr)->r90[index].w[12];
-  win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env_ptr)->r90[index].w[13];
-  win->items[*cur].ac = (*(ScrGlobal **)&g_space_env_ptr)->r90[index].w[14];
-  win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env_ptr)->r90[index].w[15];
+  win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env)->r90[index].w[12];
+  win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env)->r90[index].w[13];
+  win->items[*cur].ac = (*(ScrGlobal **)&g_space_env)->r90[index].w[14];
+  win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env)->r90[index].w[15];
   win->items[*cur].a30 = "DEBUG: Toggle";
   win->items[*cur].a38 = (int)toggle_draw_pressed;
   (*cur)++;
@@ -290,15 +290,15 @@ void screenio_debug_toggle(ScrWin *win, int index, int *cur)
 void screenio_add_tag(ScrWin *win, int index, int *cur)
 {
   ScrRec40 *p;
-  p = &(*(ScrGlobal **)&g_space_env_ptr)->r7c[index];
+  p = &(*(ScrGlobal **)&g_space_env)->r7c[index];
   *(char *)p = 0;
   win->items[*cur].a1c = 5;
   win->items[*cur].a20 = p;
-  win->items[*cur].a24 = (*(ScrGlobal **)&g_space_env_ptr)->ia4[3];
-  win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env_ptr)->r7c[index].w[10];
-  win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env_ptr)->r7c[index].w[11];
-  win->items[*cur].ac = (*(ScrGlobal **)&g_space_env_ptr)->r7c[index].w[12];
-  win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env_ptr)->r7c[index].w[13];
+  win->items[*cur].a24 = (*(ScrGlobal **)&g_space_env)->ia4[3];
+  win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env)->r7c[index].w[10];
+  win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env)->r7c[index].w[11];
+  win->items[*cur].ac = (*(ScrGlobal **)&g_space_env)->r7c[index].w[12];
+  win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env)->r7c[index].w[13];
   win->items[*cur].a30 = "DEBUG: Tag";
   win->items[*cur].a38 = 0;
   (*cur)++;
@@ -310,11 +310,11 @@ void screenio_add_tag(ScrWin *win, int index, int *cur)
 void screenio_debug_pic(ScrWin *win, int index, int *cur)
 {
   win->items[*cur].a1c = 6;
-  win->items[*cur].a20 = &(*(ScrGlobal **)&g_space_env_ptr)->r78[index];
-  win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env_ptr)->r78[index].w[0];
-  win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env_ptr)->r78[index].w[1];
-  win->items[*cur].ac = (*(ScrGlobal **)&g_space_env_ptr)->r78[index].w[2];
-  win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env_ptr)->r78[index].w[3];
+  win->items[*cur].a20 = &(*(ScrGlobal **)&g_space_env)->r78[index];
+  win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env)->r78[index].w[0];
+  win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env)->r78[index].w[1];
+  win->items[*cur].ac = (*(ScrGlobal **)&g_space_env)->r78[index].w[2];
+  win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env)->r78[index].w[3];
   win->items[*cur].a30 = "DEBUG: Pic";
   win->items[*cur].a38 = 0;
   (*cur)++;
@@ -326,16 +326,16 @@ void screenio_debug_pic(ScrWin *win, int index, int *cur)
 void screenio_add_button(ScrWin *win, int index, int *cur)
 {
   ScrRec40 *p;
-  p = &(*(ScrGlobal **)&g_space_env_ptr)->r8c[index];
+  p = &(*(ScrGlobal **)&g_space_env)->r8c[index];
   ((char *)p)[1] = 0;
   p->w[1] = 0;
   win->items[*cur].a1c = 1;
   win->items[*cur].a20 = p;
-  win->items[*cur].a24 = (*(ScrGlobal **)&g_space_env_ptr)->ia4[1];
-  win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env_ptr)->r8c[index].w[8];
-  win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env_ptr)->r8c[index].w[9];
-  win->items[*cur].ac = (*(ScrGlobal **)&g_space_env_ptr)->r8c[index].w[10];
-  win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env_ptr)->r8c[index].w[11];
+  win->items[*cur].a24 = (*(ScrGlobal **)&g_space_env)->ia4[1];
+  win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env)->r8c[index].w[8];
+  win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env)->r8c[index].w[9];
+  win->items[*cur].ac = (*(ScrGlobal **)&g_space_env)->r8c[index].w[10];
+  win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env)->r8c[index].w[11];
   win->items[*cur].a30 = "DEBUG: Button";
   win->items[*cur].a38 = (int)button_press;
   (*cur)++;
@@ -346,7 +346,7 @@ void screenio_add_button(ScrWin *win, int index, int *cur)
 void screenio_add_text_button(ScrWin *win, int index, int *cur)
 {
   ScrRec58 *p;
-  p = &(*(ScrGlobal **)&g_space_env_ptr)->ra0[index];
+  p = &(*(ScrGlobal **)&g_space_env)->ra0[index];
   ((char *)p)[1] = 0;
   p->w[1] = 0;
   p->w[0x10] = 0;
@@ -355,11 +355,11 @@ void screenio_add_text_button(ScrWin *win, int index, int *cur)
   p->w[0x13] = 0;
   win->items[*cur].a1c = 11;
   win->items[*cur].a20 = p;
-  win->items[*cur].a24 = (*(ScrGlobal **)&g_space_env_ptr)->ia4[1];
-  win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env_ptr)->ra0[index].w[8];
-  win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env_ptr)->ra0[index].w[9];
-  win->items[*cur].ac = (*(ScrGlobal **)&g_space_env_ptr)->ra0[index].w[10];
-  win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env_ptr)->ra0[index].w[11];
+  win->items[*cur].a24 = (*(ScrGlobal **)&g_space_env)->ia4[1];
+  win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env)->ra0[index].w[8];
+  win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env)->ra0[index].w[9];
+  win->items[*cur].ac = (*(ScrGlobal **)&g_space_env)->ra0[index].w[10];
+  win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env)->ra0[index].w[11];
   win->items[*cur].a30 = "DEBUG: TxtButton";
   win->items[*cur].a38 = (int)menu_button_press;
   (*cur)++;
@@ -371,11 +371,11 @@ void screenio_add_text_button(ScrWin *win, int index, int *cur)
 void screenio_debug_sensor(ScrWin *win, int index, int *cur)
 {
   win->items[*cur].a1c = 9;
-  win->items[*cur].a20 = &(*(ScrGlobal **)&g_space_env_ptr)->r98[index];
-  win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env_ptr)->r98[index].w[6];
-  win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env_ptr)->r98[index].w[7];
-  win->items[*cur].ac = (*(ScrGlobal **)&g_space_env_ptr)->r98[index].w[8];
-  win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env_ptr)->r98[index].w[9];
+  win->items[*cur].a20 = &(*(ScrGlobal **)&g_space_env)->r98[index];
+  win->items[*cur].a4 = (*(ScrGlobal **)&g_space_env)->r98[index].w[6];
+  win->items[*cur].a8 = (*(ScrGlobal **)&g_space_env)->r98[index].w[7];
+  win->items[*cur].ac = (*(ScrGlobal **)&g_space_env)->r98[index].w[8];
+  win->items[*cur].a10 = (*(ScrGlobal **)&g_space_env)->r98[index].w[9];
   win->items[*cur].a30 = "DEBUG: Sensor";
   win->items[*cur].a38 = 0;
   (*cur)++;

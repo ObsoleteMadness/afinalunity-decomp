@@ -1,4 +1,4 @@
-/** @file space_env.h  The space-combat screen's shared record (g_space, DOS 0x1896a4).  Layout from spcutil_init_panels
+/** @file space_env.h  The space-combat screen's shared record (g_space_env, DOS 0x1896a4).  Layout from spcutil_init_panels
  *  (0x83436), which binds every part to its art. [asm] */
 #ifndef SPACE_ENV_H
 #define SPACE_ENV_H
@@ -51,5 +51,5 @@ struct SpaceEnv {
     void **images;                 /**< +0xa4 */
 };
 #pragma pack()
-#define g_space (*(SpaceEnv **)&DAT_001896a4)   /**< DOS 0x1896a4 */
+extern SpaceEnv *g_space_env;   /**< DOS 0x1896a4 */
 #endif

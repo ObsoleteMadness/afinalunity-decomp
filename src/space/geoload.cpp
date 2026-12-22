@@ -19,78 +19,84 @@
 #include "space_env.h"
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #include "draft_compat.h"
+extern char *g_text_chodak;  /**< DOS 0x167ff0 */
+extern char *g_text_shield_spr;  /**< DOS 0x168074 */
+extern char *g_text_phaser_spr;  /**< DOS 0x168078 */
+extern char *g_text_photon_spr;  /**< DOS 0x16807c */
+extern char *g_text_phaser_mac;  /**< DOS 0x168080 */
+extern char *g_text_photon_mac;  /**< DOS 0x168084 */
 
-/** Flag set to 1 in flight_combined_reactor_output. [inf] Was Ghidra DAT_00210e04 (DOS 0x210e04). */
-#define g_flight_flag_c (DAT_00210e04)
+/** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
+extern undefined1 g_space_redraw;  /**< DOS 0x210e04 */
 
-/** Flag cleared in flight_combined_reactor_output. [inf] Was Ghidra DAT_00210d54 (DOS 0x210d54). */
-#define g_flight_flag_d (DAT_00210d54)
+/** Flag cleared in flight_combined_reactor_output. [inf] (DOS 0x210d54) */
+extern undefined1 g_space_resume_requested;  /**< DOS 0x210d54 */
 
-/** Space effect mode passed to fx_set_alert_level; 4 = none. [inf] Was Ghidra DAT_00210d5c (DOS 0x210d5c). */
-#define g_space_fx_mode (DAT_00210d5c)
+/** Space effect mode passed to fx_set_alert_level; 4 = none. [inf] (DOS 0x210d5c) */
+extern undefined4 g_space_fx_mode;  /**< DOS 0x210d5c */
 
-/** Target/selection id, 0xffffffff = none. [inf] Was Ghidra DAT_00166430 (DOS 0x166430). */
-#define g_space_target_id (DAT_00166430)
+/** Target/selection id, 0xffffffff = none. [inf] (DOS 0x166430) */
+extern undefined4 g_space_target_id;  /**< DOS 0x166430 */
 
-/** Cleared during space initialisation. [inf] Was Ghidra DAT_00210e08 (DOS 0x210e08). */
-#define g_space_init_flag_a (DAT_00210e08)
+/** Cleared during space initialisation. [inf] (DOS 0x210e08) */
+extern undefined4 g_space_init_flag_a;  /**< DOS 0x210e08 */
 
-/** Non-zero while ship explosions need updating. [inf] Was Ghidra DAT_00167f90 (DOS 0x167f90). */
-#define g_ship_explosion_active (DAT_00167f90)
+/** Non-zero while ship explosions need updating. [inf] (DOS 0x167f90) */
+extern undefined1 g_ship_explosion_active;  /**< DOS 0x167f90 */
 
-/** Flag required (with Combat +4 set) before the space menu is drawn. [inf] Was Ghidra DAT_00167f91 (DOS 0x167f91). */
-#define g_space_menu_enabled (DAT_00167f91)
+/** Flag required (with Combat +4 set) before the space menu is drawn. [inf] (DOS 0x167f91) */
+extern undefined1 g_space_menu_enabled;  /**< DOS 0x167f91 */
 
-/** Left of the menu layout rectangle. [inf] Was Ghidra DAT_0016838c (DOS 0x16838c). */
-#define g_menu_rect_x0 (DAT_0016838c)
+/** Left of the menu layout rectangle. [inf] (DOS 0x16838c) */
+extern undefined4 g_view_left;  /**< DOS 0x16838c */
 
-/** Right of the menu layout rectangle. [inf] Was Ghidra DAT_00168394 (DOS 0x168394). */
-#define g_menu_rect_x1 (DAT_00168394)
+/** Right of the menu layout rectangle. [inf] (DOS 0x168394) */
+extern undefined4 g_view_right;  /**< DOS 0x168394 */
 
-/** Top of the menu layout rectangle. [inf] Was Ghidra DAT_00168390 (DOS 0x168390). */
-#define g_menu_rect_y0 (DAT_00168390)
+/** Top of the menu layout rectangle. [inf] (DOS 0x168390) */
+extern undefined4 g_view_top;  /**< DOS 0x168390 */
 
-/** Bottom of the menu layout rectangle. [inf] Was Ghidra DAT_00168398 (DOS 0x168398). */
-#define g_menu_rect_y1 (DAT_00168398)
+/** Bottom of the menu layout rectangle. [inf] (DOS 0x168398) */
+extern undefined4 g_view_bottom;  /**< DOS 0x168398 */
 
-/** Byte flag set when the menu needs redrawing. [inf] Was Ghidra DAT_00210d95 (DOS 0x210d95). */
-#define g_menu_dirty (DAT_00210d95)
+/** Byte flag set when the menu needs redrawing. [inf] (DOS 0x210d95) */
+extern undefined1 g_tactic_unlocked;  /**< DOS 0x210d95 */
 
-/** Base render flags for combat ship models (second model ORs 0x3b00). [inf] Was Ghidra DAT_00211388 (DOS 0x211388). */
-#define g_combat_model_render_flags (DAT_00211388)
+/** Base render flags for combat ship models (second model ORs 0x3b00). [inf] (DOS 0x211388) */
+extern undefined4 g_combat_model_render_flags;  /**< DOS 0x211388 */
 
-/** Per-ship-type flags (stride 8; bit 0 and 2 tested). [inf] Was Ghidra DAT_00168020 (DOS 0x168020). */
-#define g_ship_type_flags (DAT_00168020)
+/** Per-ship-type flags (stride 8; bit 0 and 2 tested). [inf] (DOS 0x168020) */
+extern undefined1 g_ship_type_flags;  /**< DOS 0x168020 */
 
-/** Per-ship-type effect name (stride 8). [inf] Was Ghidra DAT_0016801c (DOS 0x16801c). */
-#define g_ship_type_effect_name (DAT_0016801c)
+/** Per-ship-type effect name (stride 8). [inf] (DOS 0x16801c) */
+extern undefined1 g_ship_type_effect_name;  /**< DOS 0x16801c */
 
-/** Per-ship-class counters decremented when an instance is skipped. [inf] Was Ghidra DAT_0021138c (DOS 0x21138c). */
-#define g_combat_ship_counts (DAT_0021138c)
+/** Per-ship-class counters decremented when an instance is skipped. [inf] (DOS 0x21138c) */
+extern undefined1 g_combat_ship_counts;  /**< DOS 0x21138c */
 
-/** Flag block; byte +3 is the 'class 10 ship present' flag. [inf] Was Ghidra DAT_002113fd (DOS 0x2113fd). */
-#define g_geoload_flag_block (DAT_002113fd)
+/** Flag block; byte +3 is the 'class 10 ship present' flag. [inf] (DOS 0x2113fd) */
+extern undefined4 g_geoload_flag_block;  /**< DOS 0x2113fd */
 
-/** Non-zero when a ship selection is active in the space screen. [inf] Was Ghidra DAT_00167f94 (DOS 0x167f94). */
-#define g_space_selection_active (DAT_00167f94)
+/** Non-zero when a ship selection is active in the space screen. [inf] (DOS 0x167f94) */
+extern undefined4 g_space_selection_active;  /**< DOS 0x167f94 */
 
-/** Non-zero when the target selection box is valid. [inf] Was Ghidra DAT_00236a08 (DOS 0x236a08). */
-#define g_target_box_valid (DAT_00236a08)
+/** Non-zero when the target selection box is valid. [inf] (DOS 0x236a08) */
+extern undefined4 g_dirty;  /**< DOS 0x236a08 */
 
-/** Target selection box right edge. [inf] Was Ghidra DAT_00236a00 (DOS 0x236a00). */
-#define g_target_box_x1 (DAT_00236a00)
+/** Target selection box right edge. [inf] (DOS 0x236a00) */
+extern undefined4 g_dirty_x1;  /**< DOS 0x236a00 */
 
-/** Target selection box left edge. [inf] Was Ghidra DAT_002369fc (DOS 0x2369fc). */
-#define g_target_box_x0 (DAT_002369fc)
+/** Target selection box left edge. [inf] (DOS 0x2369fc) */
+extern undefined4 g_dirty_x0;  /**< DOS 0x2369fc */
 
-/** Target selection box bottom edge. [inf] Was Ghidra DAT_002369f8 (DOS 0x2369f8). */
-#define g_target_box_y1 (DAT_002369f8)
+/** Target selection box bottom edge. [inf] (DOS 0x2369f8) */
+extern undefined4 g_dirty_y1;  /**< DOS 0x2369f8 */
 
-/** Target selection box top edge. [inf] Was Ghidra DAT_00236a04 (DOS 0x236a04). */
-#define g_target_box_y0 (DAT_00236a04)
+/** Target selection box top edge. [inf] (DOS 0x236a04) */
+extern undefined4 g_dirty_y0;  /**< DOS 0x236a04 */
 
-/** List of sprites loaded for the combat screen (freed with mem_free). [inf] Was Ghidra DAT_00211384 (DOS 0x211384). */
-#define g_geoload_sprites (DAT_00211384)
+/** List of sprites loaded for the combat screen (freed with mem_free). [inf] (DOS 0x211384) */
+extern undefined4 g_geoload_sprites;  /**< DOS 0x211384 */
 int object_set_angles(...);
 void geoload_free_combat(void);
 void geoload_print_settings(void);
@@ -144,12 +150,6 @@ void geoload_free_ship_animation(int param_1)
   return;
 }
 
-extern char * PTR_s___PHASER_MAC_00168080;
-extern char * PTR_s___PHASER_SPR_00168078;
-extern char * PTR_s___PHOTON_MAC_00168084;
-extern char * PTR_s___PHOTON_SPR_0016807c;
-extern char * PTR_s___SHIELD_SPR_00168074;
-extern char * PTR_s_chodak_00167ff0;
 /** Distance cutoffs for a ship's near and far geometry. */
 struct ShipModelRanges {
   unsigned int near_range;
@@ -328,7 +328,7 @@ char *geoload_create_combat_ship(int ship_type, uint load_flags, char *tactics_f
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\geoload.cpp",0x22a);
     sttng_fatal_error(0,"couldn\'t create billboard\n",config_error_exit_code());
   }
-  strcpy(effect_name,PTR_s___SHIELD_SPR_00168074);
+  strcpy(effect_name,g_text_shield_spr);
   if ((*(unsigned int *)((char *)&g_ship_type_flags + ship_type * 8) & 1) != 0) {
     effect_name[0] = (&g_ship_type_effect_name)[ship_type * 8];
   }
@@ -344,14 +344,14 @@ char *geoload_create_combat_ship(int ship_type, uint load_flags, char *tactics_f
     }
   }
   geoload_load_shield_animation(entity,effect_name);
-  strcpy(effect_name,PTR_s___PHOTON_SPR_0016807c);
+  strcpy(effect_name,g_text_photon_spr);
   if ((*(unsigned int *)((char *)&g_ship_type_flags + ship_type * 8) & 4) != 0) {
     effect_name[0] = (&g_ship_type_effect_name)[ship_type * 8];
   }
   if (load_flags & 0x400 ? 1 : 0) {
     weapons_load_torpedo(entity,effect_name);
   }
-  strcpy(effect_name,PTR_s___PHASER_SPR_00168078);
+  strcpy(effect_name,g_text_phaser_spr);
   if ((*(unsigned int *)((char *)&g_ship_type_flags + ship_type * 8) & 2) != 0) {
     effect_name[0] = (&g_ship_type_effect_name)[ship_type * 8];
   }
@@ -374,12 +374,12 @@ char *geoload_create_combat_ship(int ship_type, uint load_flags, char *tactics_f
   }
   *(int *)(entity + 0xcc) = 0;
   memset(entity + 0xd0,0,0x40);
-  strcpy(effect_name,PTR_s___PHASER_MAC_00168080);
+  strcpy(effect_name,g_text_phaser_mac);
   if ((*(unsigned int *)((char *)&g_ship_type_flags + ship_type * 8) & 8) != 0) {
     effect_name[0] = (&g_ship_type_effect_name)[ship_type * 8];
   }
   *(undefined4 **)(entity + 0x120) = sound_load_sample(effect_name,0,0);
-  strcpy(effect_name,PTR_s___PHOTON_MAC_00168084);
+  strcpy(effect_name,g_text_photon_mac);
   if ((*(unsigned int *)((char *)&g_ship_type_flags + ship_type * 8) & 0x10) != 0) {
     effect_name[0] = (&g_ship_type_effect_name)[ship_type * 8];
   }
@@ -406,8 +406,8 @@ void geoload_remove_ship(int ship)
   unused = 0;
   if (ship != 0) {
     idx = 0xffffffff;
-    for (i = 0; i < *(uint *)g_Combat_211380; i++) {
-      if (*(int *)(&g_Combat_211380->field_0x10 + i * 4) == ship) {
+    for (i = 0; i < *(uint *)g_combat_state; i++) {
+      if (*(int *)(&g_combat_state->field_0x10 + i * 4) == ship) {
         idx = i;
         break;
       }
@@ -418,35 +418,35 @@ void geoload_remove_ship(int ship)
         object_unload(*(Menu **)(ship + 0xcc));
       }
       *(undefined4 *)(ship + 0xcc) = 0;
-      if (idx < *(int *)g_Combat_211380 - 1U) {
-        for (i = idx; i < *(int *)g_Combat_211380 - 1U; i++) {
-          *(int *)(&g_Combat_211380->field_0x10 + i * 4) = *(int *)(&g_Combat_211380->field_0x14 + i * 4);
+      if (idx < *(int *)g_combat_state - 1U) {
+        for (i = idx; i < *(int *)g_combat_state - 1U; i++) {
+          *(int *)(&g_combat_state->field_0x10 + i * 4) = *(int *)(&g_combat_state->field_0x14 + i * 4);
         }
       }
-      --*(int *)g_Combat_211380;
-      *(int *)(&g_Combat_211380->field_0x10 + *(int *)g_Combat_211380 * 4) = 0;
+      --*(int *)g_combat_state;
+      *(int *)(&g_combat_state->field_0x10 + *(int *)g_combat_state * 4) = 0;
       --((int *)&g_combat_ship_counts)[(*(int *)(ship + 0x15) >> 0x18)];
       if (((int *)&g_combat_ship_counts)[(*(int *)(ship + 0x15) >> 0x18)] != 0) {
         shared = 1;
       }
-      if (*(uint *)g_Combat_211380 > 1) {
-        for (i = 0; i < *(uint *)g_Combat_211380; i++) {
-          if ((!(bool)(*(byte *)(*(int *)(&g_Combat_211380->field_0x10 + i * 4) + 0x2b) & 8) ? 1 : 0) && *(int *)(*(int *)(&g_Combat_211380->field_0x10 + i * 4) + 0x15) >> 0x18 != 2) {
+      if (*(uint *)g_combat_state > 1) {
+        for (i = 0; i < *(uint *)g_combat_state; i++) {
+          if ((!(bool)(*(byte *)(*(int *)(&g_combat_state->field_0x10 + i * 4) + 0x2b) & 8) ? 1 : 0) && *(int *)(*(int *)(&g_combat_state->field_0x10 + i * 4) + 0x15) >> 0x18 != 2) {
             enemies_left = 1;
             break;
           }
         }
       }
       if (enemies_left == 0) {
-        *(undefined4 *)&g_Combat_211380->field_0x4 = 0;
-        if ((*(int *)(ship + 0x15) >> 0x18) != 2 && (*(int *)&g_Combat_211380->field_0xc) != 0 && !g_mono_modal_flag) {
-          int *motion = (int *)((*(int *)&g_Combat_211380->field_0xc) + 0x15c);
+        *(undefined4 *)&g_combat_state->field_0x4 = 0;
+        if ((*(int *)(ship + 0x15) >> 0x18) != 2 && (*(int *)&g_combat_state->field_0xc) != 0 && !g_mono_modal_flag) {
+          int *motion = (int *)((*(int *)&g_combat_state->field_0xc) + 0x15c);
           int *turn = motion + 1;
           motion[4] = 0;
-          *(undefined4 *)((*(int *)&g_Combat_211380->field_0xc) + 0x190) = 0;
-          *(undefined1 *)((*(int *)&g_Combat_211380->field_0xc) + 0x1c4) = 0;
-          *(undefined1 *)((*(int *)&g_Combat_211380->field_0xc) + 0x554) = 0;
-          *(undefined4 *)((*(int *)&g_Combat_211380->field_0xc) + 0x548) = 0;
+          *(undefined4 *)((*(int *)&g_combat_state->field_0xc) + 0x190) = 0;
+          *(undefined1 *)((*(int *)&g_combat_state->field_0xc) + 0x1c4) = 0;
+          *(undefined1 *)((*(int *)&g_combat_state->field_0xc) + 0x554) = 0;
+          *(undefined4 *)((*(int *)&g_combat_state->field_0xc) + 0x548) = 0;
           turn[0] = 0;
           turn[1] = 0;
           turn[2] = 0;
@@ -455,9 +455,9 @@ void geoload_remove_ship(int ship)
           audio_cue_schedule(0,0x5af,0);
         }
       }
-      else if (*(int *)((*(int *)&g_Combat_211380->field_0xc) + 0x548) == ship || *(int *)((*(int *)&g_Combat_211380->field_0xc) + 0x548) == 0) {
-        if (*(int *)((*(int *)&g_Combat_211380->field_0xc) + 0x24) == 0 && (*(int *)(ship + 0x15) >> 0x18) != 2) {
-          anim_select_target((*(int *)&g_Combat_211380->field_0xc));
+      else if (*(int *)((*(int *)&g_combat_state->field_0xc) + 0x548) == ship || *(int *)((*(int *)&g_combat_state->field_0xc) + 0x548) == 0) {
+        if (*(int *)((*(int *)&g_combat_state->field_0xc) + 0x24) == 0 && (*(int *)(ship + 0x15) >> 0x18) != 2) {
+          anim_select_target((*(int *)&g_combat_state->field_0xc));
         }
       }
       if ((*(int *)(ship + 0x15) >> 0x18) != 2) {
@@ -507,17 +507,17 @@ void geoload_remove_ship(int ship)
         mono_print("Instance skipped.\n");
       }
       mem_free(*(undefined4 *)(*(int *)(ship + 0xc4) + 0x18),"..\\space\\geoload.cpp",0x34b);
-      if (*(uint *)g_Combat_211380 <= 1) {
-        *(undefined4 *)&g_Combat_211380->field_0x4 = 0;
-        g_flight_flag_d = 0;
+      if (*(uint *)g_combat_state <= 1) {
+        *(undefined4 *)&g_combat_state->field_0x4 = 0;
+        g_space_resume_requested = 0;
         anim_tactical_ai_disable();
-        g_flight_flag_d = 1;
+        g_space_resume_requested = 1;
       }
-      else if (*(int *)g_Combat_211380 == 2) {
-        if (*(int *)(*(int *)&g_Combat_211380->field_0x14 + 0x15) >> 0x18 == 8) {
-          g_flight_flag_d = 0;
+      else if (*(int *)g_combat_state == 2) {
+        if (*(int *)(*(int *)&g_combat_state->field_0x14 + 0x15) >> 0x18 == 8) {
+          g_space_resume_requested = 0;
           anim_tactical_ai_disable();
-          g_flight_flag_d = 1;
+          g_space_resume_requested = 1;
         }
       }
       if ((*(int *)(ship + 0x15) >> 0x18) == 10) {
@@ -591,7 +591,7 @@ void geoload_update_ship(int param_1)
       *(undefined4 *)(param_1 + 0x54c) = 0;
     }
     if (*(int *)(param_1 + 0x15) >> 0x18 == 2) {
-      if (((*(signed char *)(DAT_001896a4 + 0x75) != (signed char)'\0') && (!!(g_menu_dirty)))) {
+      if (((*(signed char *)((*(undefined4 *)&g_space_env) + 0x75) != (signed char)'\0') && (!!(g_tactic_unlocked)))) {
         ai_update_combat_tactics(param_1);
       }
       else {
@@ -626,14 +626,14 @@ void geoload_update_ship(int param_1)
       fx_apply_damage_textures(param_1);
       object_draw(*(undefined4 *)(param_1 + 0xc4));
       fx_restore_textures(param_1);
-      if (((param_1 == *(int *)&g_Combat_211380->field_0x4) && (g_space_selection_active != 0)) && (!!(g_space_menu_enabled))) {
-        if (g_target_box_valid != 0 && g_space_init_flag_a == 0) {
-          cx = (int)g_target_box_x1 - (int)g_target_box_x0;
-          cy = (int)g_target_box_y1 - (int)g_target_box_y0;
+      if (((param_1 == *(int *)&g_combat_state->field_0x4) && (g_space_selection_active != 0)) && (!!(g_space_menu_enabled))) {
+        if (g_dirty != 0 && g_space_init_flag_a == 0) {
+          cx = (int)g_dirty_x1 - (int)g_dirty_x0;
+          cy = (int)g_dirty_y1 - (int)g_dirty_y0;
           if (cx < 0x14 && cy < 0x14) {
-            cx = (int)g_target_box_x0 + ((cx >> 1) + (int)g_menu_rect_x0);
-            cy = (int)g_target_box_y0 + ((cy >> 1) + (int)g_menu_rect_y0);
-            if ((int)g_menu_rect_x0 + 10 < cx && cx < (int)g_menu_rect_x1 - 10) if ((int)g_menu_rect_y0 + 10 < cy && cy < (int)g_menu_rect_y1 - 10) {
+            cx = (int)g_dirty_x0 + ((cx >> 1) + (int)g_view_left);
+            cy = (int)g_dirty_y0 + ((cy >> 1) + (int)g_view_top);
+            if ((int)g_view_left + 10 < cx && cx < (int)g_view_right - 10) if ((int)g_view_top + 10 < cy && cy < (int)g_view_bottom - 10) {
               x1 = cx - 2;
               y1 = cy - 2;
               x2 = cx + 2;
@@ -646,7 +646,7 @@ void geoload_update_ship(int param_1)
           }
         }
         else {
-          if (g_target_box_valid == 0) {
+          if (g_dirty == 0) {
             menu_draw_target_arrow();
           }
         }
@@ -675,34 +675,34 @@ void geoload_update_ship(int param_1)
 uint geoload_select_target(int slot)
 
 {
-  if (slot >= *(uint *)g_Combat_211380) {
+  if (slot >= *(uint *)g_combat_state) {
     return 0;
   }
   else {
-    if (*(int *)(*(int *)(&g_Combat_211380->field_0x10 + slot * 4) + 0x15) >> 0x18 == 2) {
+    if (*(int *)(*(int *)(&g_combat_state->field_0x10 + slot * 4) + 0x15) >> 0x18 == 2) {
       return 0;
     }
-    else if (*(int *)(*(int *)(&g_Combat_211380->field_0x10 + slot * 4) + 0x24) != 0) {
+    else if (*(int *)(*(int *)(&g_combat_state->field_0x10 + slot * 4) + 0x24) != 0) {
       return 0;
     }
     else {
-      if (!!(texture_ship_is_cloaked(*(undefined4 *)(&g_Combat_211380->field_0x10 + slot * 4)))) {
+      if (!!(texture_ship_is_cloaked(*(undefined4 *)(&g_combat_state->field_0x10 + slot * 4)))) {
         return 0;
       }
       else {
-        if (*(int *)&g_Combat_211380->field_0x4 != 0) {
-          *(undefined4 *)(*(int *)&g_Combat_211380->field_0x4 + 200) = 1;
+        if (*(int *)&g_combat_state->field_0x4 != 0) {
+          *(undefined4 *)(*(int *)&g_combat_state->field_0x4 + 200) = 1;
         }
-        *(uint *)&g_Combat_211380->field_0x8 = slot;
-        *(undefined4 *)&g_Combat_211380->field_0x4 =
-             *(undefined4 *)(&g_Combat_211380->field_0x10 + slot * 4);
-        *(undefined4 *)(*(int *)&g_Combat_211380->field_0x4 + 200) = 2;
-        camera_bind_scanner_ship(*(undefined4 *)&g_Combat_211380->field_0x4);
-        if (*(int *)&g_Combat_211380->field_0xc != 0) {
-          *(undefined4 *)(*(int *)&g_Combat_211380->field_0xc + 0x548) =
-               *(undefined4 *)&g_Combat_211380->field_0x4;
+        *(uint *)&g_combat_state->field_0x8 = slot;
+        *(undefined4 *)&g_combat_state->field_0x4 =
+             *(undefined4 *)(&g_combat_state->field_0x10 + slot * 4);
+        *(undefined4 *)(*(int *)&g_combat_state->field_0x4 + 200) = 2;
+        camera_bind_scanner_ship(*(undefined4 *)&g_combat_state->field_0x4);
+        if (*(int *)&g_combat_state->field_0xc != 0) {
+          *(undefined4 *)(*(int *)&g_combat_state->field_0xc + 0x548) =
+               *(undefined4 *)&g_combat_state->field_0x4;
         }
-        return *(uint *)&g_Combat_211380->field_0x4;
+        return *(uint *)&g_combat_state->field_0x4;
       }
     }
   }
@@ -736,26 +736,26 @@ uint geoload_cycle_target(int direction)
   int attempts;
 
   selected_ship = 0;
-  slot = ((CombatTargets *)g_Combat_211380)->selected_slot;
+  slot = ((CombatTargets *)g_combat_state)->selected_slot;
   attempts = 0;
   do {
     slot = slot + direction;
-    if (slot >= ((CombatTargets *)g_Combat_211380)->ship_count) {
+    if (slot >= ((CombatTargets *)g_combat_state)->ship_count) {
       slot = 0;
     }
     else if ((int)slot < 0) {
-      slot = ((CombatTargets *)g_Combat_211380)->ship_count;
+      slot = ((CombatTargets *)g_combat_state)->ship_count;
     }
-    if (((CombatTargets *)g_Combat_211380)->ships[slot] != 0) {
+    if (((CombatTargets *)g_combat_state)->ships[slot] != 0) {
       selected_ship = geoload_select_target(slot);
     }
     attempts++;
   } while ((selected_ship == 0) && (attempts <= 8));
   if (selected_ship == 0) {
-    ((CombatTargets *)g_Combat_211380)->selected_ship = 0;
-    *(undefined4 *)(*(int *)(DAT_001896a4 + 0x98) + 0x30) = 0;
-    *(undefined4 *)(*(int *)(DAT_001896a4 + 0x98) + 0x34) = 0;
-    g_flight_flag_c = 1;
+    ((CombatTargets *)g_combat_state)->selected_ship = 0;
+    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x98) + 0x30) = 0;
+    *(undefined4 *)(*(int *)((*(undefined4 *)&g_space_env) + 0x98) + 0x34) = 0;
+    g_space_redraw = 1;
   }
   return selected_ship;
 }
@@ -840,11 +840,11 @@ void geoload_create_combat(void)
 
 {
   
-  if (g_Combat_211380 != (Combat *)0x0) {
-    mem_free(g_Combat_211380,"..\\space\\geoload.cpp",0x4e9);
+  if (g_combat_state != (Combat *)0x0) {
+    mem_free(g_combat_state,"..\\space\\geoload.cpp",0x4e9);
   }
-  g_Combat_211380 = (Combat *)(mem_alloc(0x40,"combat","..\\space\\geoload.cpp",0x4eb));
-  if (g_Combat_211380 == (Combat *)0x0) {
+  g_combat_state = (Combat *)(mem_alloc(0x40,"combat","..\\space\\geoload.cpp",0x4eb));
+  if (g_combat_state == (Combat *)0x0) {
     mono_print("%s\n","Out of memory.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\geoload.cpp",0x4ec);
     sttng_fatal_error(0,"Out of memory.",config_error_exit_code());
@@ -859,10 +859,10 @@ void geoload_create_combat(void)
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\geoload.cpp",0x4f7);
     sttng_fatal_error(0,"Combat world not found in current beast data.",config_error_exit_code());
   }
-  *(undefined4 *)&g_Combat_211380->field_0x3c = 0xffffffff;
-  *(undefined4 *)&g_Combat_211380->field_0x30 = 0;
-  *(undefined4 *)&g_Combat_211380->field_0x34 = 0;
-  *(undefined4 *)&g_Combat_211380->field_0x38 = 0;
+  *(undefined4 *)&g_combat_state->field_0x3c = 0xffffffff;
+  *(undefined4 *)&g_combat_state->field_0x30 = 0;
+  *(undefined4 *)&g_combat_state->field_0x34 = 0;
+  *(undefined4 *)&g_combat_state->field_0x38 = 0;
   return;
 }
 
@@ -871,17 +871,16 @@ void geoload_create_combat(void)
 void geoload_free_combat(void)
 
 {
-  if ((g_Combat_211380 != 0) && (g_geoload_sprites != 0)) {
+  if ((g_combat_state != 0) && (g_geoload_sprites != 0)) {
     lists_free(g_geoload_sprites,mem_free);
     g_geoload_sprites = (undefined4)((Menu *)0x0);
-    mem_free(g_Combat_211380,"..\\space\\geoload.cpp",0x50b);
-    g_Combat_211380 = (Combat *)0x0;
+    mem_free(g_combat_state,"..\\space\\geoload.cpp",0x50b);
+    g_combat_state = (Combat *)0x0;
     (*(undefined1 *)((char *)&g_geoload_flag_block + 3)) = 0;
   }
   return;
 }
 
-#define DAT_001896a4 (*(int **)&DAT_001896a4)
 /** Screen records, ship placement, and camera dimensions used during a combat load. */
 
 // Separate DOS constants preserve the two heading conversions.
@@ -925,7 +924,7 @@ void geoload_load_combat_screen(int room_id)
   ship_count = 0;
   slot = 0;
   g_space_target_id = room_id;
-  if ((g_Combat_211380 != 0) && (g_geoload_sprites != 0)) {
+  if ((g_combat_state != 0) && (g_geoload_sprites != 0)) {
     memset(&g_combat_ship_counts,0,0x34);
     for (screen_node = (undefined4 *)(g_geoload_sprites); screen_node != 0;
         screen_node = (undefined4 *)screen_node[2]) {
@@ -954,10 +953,10 @@ void geoload_load_combat_screen(int room_id)
         return;
       }
     }
-    *(undefined4 *)&g_Combat_211380->field_0x30 = 0;
-    *(undefined4 *)&g_Combat_211380->field_0x34 = 0;
-    *(undefined4 *)&g_Combat_211380->field_0x38 = 0;
-    if (*(int *)g_Combat_211380 != 0) {
+    *(undefined4 *)&g_combat_state->field_0x30 = 0;
+    *(undefined4 *)&g_combat_state->field_0x34 = 0;
+    *(undefined4 *)&g_combat_state->field_0x38 = 0;
+    if (*(int *)g_combat_state != 0) {
       geoload_update_ship_map_cells();
     }
     scanner_sample = units_control_audio("SCANN.MAC",5,8,0,shiploop_get_dat_102ac4());
@@ -997,34 +996,34 @@ void geoload_load_combat_screen(int room_id)
               *(int *)(&g_combat_ship_counts + ship_type * 4) += 1;
             }
             if (ship_type == 2) {
-              if (*(int *)&g_Combat_211380->field_0x10 != 0) {
+              if (*(int *)&g_combat_state->field_0x10 != 0) {
                 mono_print("Screen %d contains multiple enterprise aliases.\n",room_id);
               }
               else {
                 ship_flags = 0xde00;
-                *(char **)&g_Combat_211380->field_0xc = geoload_create_combat_ship(2,ship_flags,tactics,0);
-                *(undefined4 *)(*(int *)&g_Combat_211380->field_0xc + 0x1c) = 0;
-                *(undefined4 *)&g_Combat_211380->field_0x10 =
-                     *(undefined4 *)&g_Combat_211380->field_0xc;
+                *(char **)&g_combat_state->field_0xc = geoload_create_combat_ship(2,ship_flags,tactics,0);
+                *(undefined4 *)(*(int *)&g_combat_state->field_0xc + 0x1c) = 0;
+                *(undefined4 *)&g_combat_state->field_0x10 =
+                     *(undefined4 *)&g_combat_state->field_0xc;
                 if ((*(int *)&marker->anim) >> 0x10 != -1) {
                   heading = (int)((double)marker->spriteId / enterprise_heading_degrees * enterprise_heading_units);
                 }
-                geoload_set_ship_angles(*(undefined4 *)&g_Combat_211380->field_0xc,heading,0,0);
-                mono_print("Radius: %f\n", (double)*(float *)(*(int *)&g_Combat_211380->field_0xc + 0x2c));
+                geoload_set_ship_angles(*(undefined4 *)&g_combat_state->field_0xc,heading,0,0);
+                mono_print("Radius: %f\n", (double)*(float *)(*(int *)&g_combat_state->field_0xc + 0x2c));
                 slot = 0;
               }
             }
             else {
-              *(char **)&g_Combat_211380->field_0x4 = geoload_create_combat_ship(ship_type,ship_flags,tactics,ship_count);
-              *(uint *)(*(int *)&g_Combat_211380->field_0x4 + 0x1c) = ship_count;
+              *(char **)&g_combat_state->field_0x4 = geoload_create_combat_ship(ship_type,ship_flags,tactics,ship_count);
+              *(uint *)(*(int *)&g_combat_state->field_0x4 + 0x1c) = ship_count;
               g_combat->ships[ship_count] = g_combat->newest_ship;
-              entity = *(int *)&g_Combat_211380->field_0x4;
+              entity = *(int *)&g_combat_state->field_0x4;
               effect_scale = (*(float *)(entity + 0x30) + *(float *)(entity + 0x34) + *(float *)(entity + 0x38)) / combat_dimension_count;
               effect_scale = effect_scale / (combat_effect_scale);
               menu_scale_model(*(int *)(*(int *)(entity + 0x704) + 0xb0),effect_scale);
               menu_scale_model(*(int *)(*(int *)(entity + 0x70c) + 0xb0),effect_scale);
               slot = ship_count;
-              ai_restore_ship_units(*(undefined4 *)&g_Combat_211380->field_0x4);
+              ai_restore_ship_units(*(undefined4 *)&g_combat_state->field_0x4);
               switch (ship_type) {
                 case 4:
                   if (g_ship_explosion_active) {
@@ -1150,50 +1149,49 @@ void geoload_load_combat_screen(int room_id)
           }
     }
     units_control_audio(scanner_sample,6,8,0,shiploop_get_dat_102ac4());
-    *(uint *)g_Combat_211380 = ship_count;
+    *(uint *)g_combat_state = ship_count;
     for (object_index = 1; object_index < ship_count; object_index++) {
       *(undefined4 *)(g_combat->ships[object_index] + 0x548) =
-           *(undefined4 *)&g_Combat_211380->field_0xc;
+           *(undefined4 *)&g_combat_state->field_0xc;
     }
-    if (*(int *)&g_Combat_211380->field_0x10 == 0) {
+    if (*(int *)&g_combat_state->field_0x10 == 0) {
       mono_print("%s\n","Screen has no enterprise alias.");
       mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\geoload.cpp",0x680);
       sttng_fatal_error(0,"Screen has no enterprise alias.",config_error_exit_code());
     }
     sounds_service();
-    palette_set(**(undefined4 **) (*(int *)(*(int *)(*(int *)&g_Combat_211380->field_0xc + 0xc4) + 0x18) + 8));
+    palette_set(**(undefined4 **) (*(int *)(*(int *)(*(int *)&g_combat_state->field_0xc + 0xc4) + 0x18) + 8));
     sounds_service();
-    *(float *)&g_Camera_211344->field_0x1c = camera[0];
-    *(float *)&g_Camera_211344->field_0x20 = camera[2] - camera_offset;
-    *(float *)&g_Camera_211344->field_0x24 = -camera[1];
-    camera_set_position(&g_Camera_211344->field_0x1c);
-    *(undefined4 *)&g_Camera_211344->field_0x4 = 0;
-    *(undefined4 *)&g_Camera_211344->field_0x8 = 0;
-    *(undefined4 *)&g_Camera_211344->field_0xc = 0;
-    camera_set_angles(*(undefined4 *)&g_Camera_211344->field_0x4, *(undefined4 *)&g_Camera_211344->field_0x8, *(undefined4 *)&g_Camera_211344->field_0xc);
-    *(undefined4 *)g_Camera_211344 = 0;
+    *(float *)&g_camera->field_0x1c = camera[0];
+    *(float *)&g_camera->field_0x20 = camera[2] - camera_offset;
+    *(float *)&g_camera->field_0x24 = -camera[1];
+    camera_set_position(&g_camera->field_0x1c);
+    *(undefined4 *)&g_camera->field_0x4 = 0;
+    *(undefined4 *)&g_camera->field_0x8 = 0;
+    *(undefined4 *)&g_camera->field_0xc = 0;
+    camera_set_angles(*(undefined4 *)&g_camera->field_0x4, *(undefined4 *)&g_camera->field_0x8, *(undefined4 *)&g_camera->field_0xc);
+    *(undefined4 *)g_camera = 0;
     geoload_print_settings();
-    if (*(int *)&g_Combat_211380->field_0x30 != 0) {
-      ai_use_object(*(undefined4 *)&g_Combat_211380->field_0x30);
+    if (*(int *)&g_combat_state->field_0x30 != 0) {
+      ai_use_object(*(undefined4 *)&g_combat_state->field_0x30);
     }
     exit_error_unknown_engage(2);
-    if (*DAT_001896a4 == 0) {
+    if (*(*(int **)((undefined4 *)&g_space_env)) == 0) {
       unsigned char *shield_indicator;
 
       for (object_index = 0; object_index < 5; object_index++) {
-        shield_indicator = (unsigned char *)g_space->panels[3].controls[object_index + 0x23].indicator;
+        shield_indicator = (unsigned char *)g_space_env->panels[3].controls[object_index + 0x23].indicator;
         *shield_indicator = 0;
       }
-      shield_indicator = *(undefined1 * *)((char *)DAT_001896a4[0x12] + (g_space_fx_mode + 0x23) * 0x54 + 0x20);
+      shield_indicator = *(undefined1 * *)((char *)(*(int **)((undefined4 *)&g_space_env))[0x12] + (g_space_fx_mode + 0x23) * 0x54 + 0x20);
       *shield_indicator = 1;
     }
-    if (*(int *)&g_Combat_211380->field_0xc != 0) {
-      *(int *)(*(int *)&g_Combat_211380->field_0xc + 0x7b8) = g_game_clock + 0x369;
+    if (*(int *)&g_combat_state->field_0xc != 0) {
+      *(int *)(*(int *)&g_combat_state->field_0xc + 0x7b8) = g_game_clock + 0x369;
     }
   }
   return;
 }
-#undef DAT_001896a4
 
 /** @brief Copies the 16 battle script entries of a list into a ship.
  *  @note DOS VA 0x96267, 131 bytes. */
@@ -1225,9 +1223,9 @@ void geoload_update_ship_map_cells(void)
   int ship;
   uint i;
 
-  if (g_Combat_211380 != (Combat *)0x0) {
-    for (i = 0; i < *(uint *)g_Combat_211380; i++) {
-      ship = *(int *)(&g_Combat_211380->field_0x10 + i * 4);
+  if (g_combat_state != (Combat *)0x0) {
+    for (i = 0; i < *(uint *)g_combat_state; i++) {
+      ship = *(int *)(&g_combat_state->field_0x10 + i * 4);
       if (ship != 0) {
         vec_from_renderer(*(undefined4 *)(ship + 0xc4),pos);
         if (*(int *)(ship + 0xcc) != 0) {
@@ -1247,7 +1245,6 @@ void geoload_update_ship_map_cells(void)
   }
 }
 
-extern char * PTR_s_chodak_00167ff0;
 /** @brief Prints the combat settings on the monochrome monitor.
  *  @note DOS VA 0x9640a, 200 bytes. */
 void geoload_print_settings(void)
@@ -1255,13 +1252,13 @@ void geoload_print_settings(void)
 {
   uint local_14;
   
-  if (g_Combat_211380 != (Combat *)0x0) {
+  if (g_combat_state != (Combat *)0x0) {
     mono_print("Space combat settings\n\n");
     mono_print("---------------------\n");
-    mono_print(" number ships: %d\n",*(undefined4 *)g_Combat_211380);
+    mono_print(" number ships: %d\n",*(undefined4 *)g_combat_state);
     mono_print("---------------------\n");
-    for (local_14 = 0; local_14 < *(uint *)g_Combat_211380; local_14++) {
-      mono_print("[%d] type:%d name:%s\n",local_14 + 1, *(int *)(*(int *)(&g_Combat_211380->field_0x10 + local_14 * 4) + 0x15) >> 0x18, (&PTR_s_chodak_00167ff0) [*(int *)(*(int *)(&g_Combat_211380->field_0x10 + local_14 * 4) + 0x15) >> 0x18]);
+    for (local_14 = 0; local_14 < *(uint *)g_combat_state; local_14++) {
+      mono_print("[%d] type:%d name:%s\n",local_14 + 1, *(int *)(*(int *)(&g_combat_state->field_0x10 + local_14 * 4) + 0x15) >> 0x18, (&g_text_chodak) [*(int *)(*(int *)(&g_combat_state->field_0x10 + local_14 * 4) + 0x15) >> 0x18]);
     }
   }
   return;
@@ -1330,7 +1327,6 @@ undefined4 geoload_classify_combat_model(char *resource_name,uint *object_flags)
   return 0xffffffff;
 }
 
-extern char * PTR_s_tybak_bin_001680bc;
 /** A ship-id to tactics-file table entry; the table ends with id -1. */
 struct TacticsFileEntry {
   int id;           /**< object id of the ship */

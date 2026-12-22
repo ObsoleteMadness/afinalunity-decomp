@@ -49,10 +49,10 @@ void  sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
 void  exit_load_art(void);
 
 
-extern char  g_flag_210d95;
+extern char  g_tactic_unlocked;
 extern int   g_exit_mrg;            /**< DOS 0x2113d8: the open EXIT.MRG */
 extern int  *g_exit_art;            /**< DOS 0x2113dc: sprite table of EXIT.MRG */
-extern int   g_clock;               /**< DOS 0x159554 */
+extern int   g_game_clock;               /**< DOS 0x159554 */
 extern char  g_mono_modal_flag;
 
 struct MouseState { char b0; char button; char pad2[10]; int x; int y; char pad14[0x1c]; };   /**< 0x30 bytes [inf] */
@@ -72,7 +72,7 @@ bool exit_esc_menu(void)
 
   escape = 0;
   yes = 0;
-  if (g_flag_210d95 == '\0') {
+  if (g_tactic_unlocked == '\0') {
     return 0;
   }
   saved = 0;
@@ -123,9 +123,9 @@ bool exit_esc_menu(void)
         escape = 1;
         yes = 0;
       }
-      tick = g_clock + 0x91;
+      tick = g_game_clock + 0x91;
       do {
-      } while (g_clock < tick);
+      } while (g_game_clock < tick);
     }
     audio_update();
   } while (escape == 0);

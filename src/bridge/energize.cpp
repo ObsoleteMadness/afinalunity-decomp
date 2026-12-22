@@ -12,20 +12,20 @@
 #include <stdlib.h>
 #include <string.h>
 
-/** Sound volume setting (read by sound_get_volume / shiploop_get_dat_102ac4). Lives in the INI/options data area. [asm] Was Ghidra DAT_00102ac4 (DOS 0x102ac4). */
-#define g_sound_volume (DAT_00102ac4)
+/** Sound volume setting (read by sound_get_volume / shiploop_get_dat_102ac4). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
+extern dword g_sound_volume;  /**< DOS 0x102ac4 */
 
-/** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] Was Ghidra DAT_0018aa44 (DOS 0x18aa44). */
-#define g_main_window (DAT_0018aa44)
+/** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
+extern byte g_main_window;  /**< DOS 0x18aa44 */
 
-/** Four dword mask rows (indexed [rand()>>3 & 3][phase]) that drive the transporter dissolve effect. [inf] Was Ghidra DAT_00160cb4 (DOS 0x160cb4). */
-#define g_energize_dissolve_masks (DAT_00160cb4)
+/** Four dword mask rows (indexed [rand()>>3 & 3][phase]) that drive the transporter dissolve effect. [inf] (DOS 0x160cb4) */
+extern dword g_energize_dissolve_masks[4][7];  /**< DOS 0x160cb4 */
 
-/** Flag byte inside the main window record (+0x15); energize ORs 0x40 into it. [inf] Was Ghidra DAT_0018aa59 (DOS 0x18aa59). */
-#define g_main_window_flags (DAT_0018aa59)
+/** Flag byte inside the main window record (+0x15); energize ORs 0x40 into it. [inf] (DOS 0x18aa59) */
+extern byte g_main_window_flags;  /**< DOS 0x18aa59 */
 
-/** Sprite list/manager passed to sprite_update_all. [inf] Was Ghidra DAT_0020fa10 (DOS 0x20fa10). */
-#define g_sprite_list (DAT_0020fa10)
+/** Sprite list/manager passed to sprite_update_all. [inf] (DOS 0x20fa10) */
+extern byte g_sprite_list;  /**< DOS 0x20fa10 */
 
 class Menu;
 
@@ -51,11 +51,6 @@ void sound_play(uint *sample, uint volume);
 bool sound_is_playing(int *sample);
 void sound_free_sample(Menu *sample);
 
-extern dword DAT_00160cb4[4][7];   /**< DOS 0x160cb4, a mask for each variant and phase. */
-extern dword DAT_00102ac4;         /**< DOS 0x102ac4, sample volume. */
-extern byte DAT_0018aa44;          /**< DOS 0x18aa44, current scene window. */
-extern byte DAT_0018aa59;          /**< DOS 0x18aa59, scene redraw flags. */
-extern byte DAT_0020fa10;          /**< DOS 0x20fa10, active sprite list. */
 
 static const char sourceFile[] = "..\\bridge\\energize.cpp";
 

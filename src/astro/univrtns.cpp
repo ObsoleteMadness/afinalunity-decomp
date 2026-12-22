@@ -16,7 +16,7 @@ void  crt_itoa(int value, char *buf, int radix);                  /* itoa */
 void  cpputils_grow_array(int *array, int *capacity, int count, int size, const char *tag);   /* grows a pointer array */
 int   text_pixel_width(char *text, unsigned len);                         /* pixel width of the first len characters */
 void  mem_free(void *p, const char *file, int line);
-extern char g_numbuf[];               /**< 0x210870: shared result buffer */
+extern char g_universe_number_text[];               /**< 0x210870: shared result buffer */
 
 /** @brief Appends the decimal digits of @p v (1 to 6) to @p out.
  *  @note [asm] DOS VA 0x5ecb2, 213 bytes. */
@@ -38,41 +38,41 @@ char *univrtns_format_fixed(short v)
   short whole;
   short frac;
 
-  g_numbuf[0] = 0;
+  g_universe_number_text[0] = 0;
   if (v < 0) {
-    strcpy(g_numbuf, "-");
+    strcpy(g_universe_number_text, "-");
     v = v * -1;
   }
   whole = v / 10;
   frac = v - whole * 10;
-  univrtns_append_number(whole, g_numbuf);
-  strcat(g_numbuf, ".");
-  univrtns_append_number(frac, g_numbuf);
-  strcat(g_numbuf, "");
-  return g_numbuf;
+  univrtns_append_number(whole, g_universe_number_text);
+  strcat(g_universe_number_text, ".");
+  univrtns_append_number(frac, g_universe_number_text);
+  strcat(g_universe_number_text, "");
+  return g_universe_number_text;
 }
 
 /** @brief Returns the letter of a star/planet class (A-N, S, otherwise T) in the shared buffer.
  *  @note [asm] DOS VA 0x5ed87, 549 bytes. */
 char *univrtns_class_letter(signed char c)
 {
-  if (c == 0) strcpy(g_numbuf, "A");
-  else if (c == 1) strcpy(g_numbuf, "B");
-  else if (c == 2) strcpy(g_numbuf, "C");
-  else if (c == 3) strcpy(g_numbuf, "D");
-  else if (c == 4) strcpy(g_numbuf, "E");
-  else if (c == 5) strcpy(g_numbuf, "F");
-  else if (c == 6) strcpy(g_numbuf, "G");
-  else if (c == 7) strcpy(g_numbuf, "H");
-  else if (c == 8) strcpy(g_numbuf, "I");
-  else if (c == 9) strcpy(g_numbuf, "J");
-  else if (c == 10) strcpy(g_numbuf, "K");
-  else if (c == 11) strcpy(g_numbuf, "L");
-  else if (c == 12) strcpy(g_numbuf, "M");
-  else if (c == 13) strcpy(g_numbuf, "N");
-  else if (c == 14) strcpy(g_numbuf, "S");
-  else strcpy(g_numbuf, "T");
-  return g_numbuf;
+  if (c == 0) strcpy(g_universe_number_text, "A");
+  else if (c == 1) strcpy(g_universe_number_text, "B");
+  else if (c == 2) strcpy(g_universe_number_text, "C");
+  else if (c == 3) strcpy(g_universe_number_text, "D");
+  else if (c == 4) strcpy(g_universe_number_text, "E");
+  else if (c == 5) strcpy(g_universe_number_text, "F");
+  else if (c == 6) strcpy(g_universe_number_text, "G");
+  else if (c == 7) strcpy(g_universe_number_text, "H");
+  else if (c == 8) strcpy(g_universe_number_text, "I");
+  else if (c == 9) strcpy(g_universe_number_text, "J");
+  else if (c == 10) strcpy(g_universe_number_text, "K");
+  else if (c == 11) strcpy(g_universe_number_text, "L");
+  else if (c == 12) strcpy(g_universe_number_text, "M");
+  else if (c == 13) strcpy(g_universe_number_text, "N");
+  else if (c == 14) strcpy(g_universe_number_text, "S");
+  else strcpy(g_universe_number_text, "T");
+  return g_universe_number_text;
 }
 
 /** @brief Wraps @p text into lines no wider than @p width pixels; returns a null-terminated array of heap strings (blank line for each

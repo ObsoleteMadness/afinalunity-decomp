@@ -183,7 +183,7 @@ struct SavedQueuedAction {
 typedef char check_sizeof_SavedQueuedAction[sizeof(SavedQueuedAction) == 0x18 ? 1 : -1];
 typedef char check_sizeof_QueuedAction[sizeof(QueuedAction) == 0x18 ? 1 : -1];
 
-extern ActionQueueNode *g_walk_queue;   /* DOS 0x2115c8, Mac TOC reference 0x100009b8 */
+extern ActionQueueNode *g_delayed_actions;   /* DOS 0x2115c8, Mac TOC reference 0x100009b8 */
 extern ActionQueueNode *g_action_queue; /* DOS 0x2115c4, Mac TOC reference 0x10001480 */
 enum { SAVE_WALK_QUEUE = 0x40404040, SAVE_ACTION_QUEUE = 0x04040404 };
 
@@ -220,8 +220,8 @@ void sprite_update_all(void *table, int mode);
 void trigger_load_saved(FILE *file);
 void talk_dispatch_line(int world, Object *speaker, void *context, char *line,
                  undefined4 object, undefined4 entry, undefined4 response);
-extern dword g_away_selected_id;    /* DOS 0x20fda4, Mac TOC reference 0x10000b14 */
-extern byte g_screen_sprites[];     /* DOS 0x20fa10, Mac TOC reference 0x100005e4 */
+extern dword g_away_person;    /* DOS 0x20fda4, Mac TOC reference 0x10000b14 */
+extern byte g_sprite_list[];     /* DOS 0x20fa10, Mac TOC reference 0x100005e4 */
 
 #if defined(PLATFORM_MAC)
 extern byte g_sprite_window[];      /* Mac TOC reference 0x10000308 */
@@ -1337,7 +1337,7 @@ void diff_load(FILE *file)
     if (g_vmstate->selected != 0) {
         g_vmstate->awayTeam = lists_append(g_vmstate->awayTeam, g_vmstate->selected);
     }
-    g_away_selected_id = selected;
+    g_away_person = selected;
     fread(&n, 4, 1, file);
     if (n != 0x02020202) {
         trace("Didn't find correct chunk id.\n");
@@ -1520,7 +1520,7 @@ void diff_load(FILE *file)
             }
             if (object->sprite == 0) {
                 if (object->spriteId != -1) {
-                    object->sprite = new ("..\\newobj\\diff.cpp", 0x6e9) Sprite(sprite_file_name(g_screen_sprites, object->spriteId, 0), 1);
+                    object->sprite = new ("..\\newobj\\diff.cpp", 0x6e9) Sprite(sprite_file_name(g_sprite_list, object->spriteId, 0), 1);
                     object->spriteKind = 1;
 #if defined(PLATFORM_MAC)
                     *(Object **)((char *)object->sprite + 0xa4) = object;
@@ -1566,7 +1566,7 @@ void diff_load(FILE *file)
                     while (!(SPRITE_FLAGS(object->sprite) & 4) && step++ < 20) {
                         sprite_step(object->sprite);
                     }
-                    sprite_update_all(g_screen_sprites, 1);
+                    sprite_update_all(g_sprite_list, 1);
                 } else {
                     sprite_hide(object->sprite);
                 }
@@ -1710,11 +1710,11 @@ void diff_write_lists(FILE *file)
     tag = SAVE_WALK_QUEUE;
     fwrite(&tag, sizeof(tag), 1, file);
     count = 0;
-    for (node = g_walk_queue; node != 0; node = node->next, count++)
+    for (node = g_delayed_actions; node != 0; node = node->next, count++)
         ;
     fwrite(&count, sizeof(count), 1, file);
     if (count != 0) {
-        for (node = g_walk_queue; node != 0; node = node->next) {
+        for (node = g_delayed_actions; node != 0; node = node->next) {
             action = node->action;
             record.object_id = action->object != 0 ? action->object->id : -1;
             record.kind = action->kind;
@@ -1758,8 +1758,8 @@ void diff_fix_list_pointers(FILE *file)
     QueuedAction *action;
     dword tag;
 
-    lists_free(g_walk_queue, (ListRelease)mem_free);
-    g_walk_queue = 0;
+    lists_free(g_delayed_actions, (ListRelease)mem_free);
+    g_delayed_actions = 0;
     lists_free(g_action_queue, (ListRelease)mem_free);
     g_action_queue = 0;
 
@@ -1780,7 +1780,7 @@ void diff_fix_list_pointers(FILE *file)
             action->parameters[1] = record.parameters[1];
             action->parameters[2] = record.parameters[2];
             action->parameters[3] = record.parameters[3];
-            g_walk_queue = (ActionQueueNode *)lists_push_front(g_walk_queue, action);
+            g_delayed_actions = (ActionQueueNode *)lists_push_front(g_delayed_actions, action);
         }
     }
 

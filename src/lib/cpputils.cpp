@@ -13,17 +13,17 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 
-/** Name of the ambient music track passed to sounds_load_ambient_track at start-up. [inf] Was Ghidra DAT_000f0bb4 (DOS 0xf0bb4). */
-#define g_ambient_track_name (DAT_000f0bb4)
+/** Name of the ambient music track passed to sounds_load_ambient_track at start-up. [inf] (DOS 0xf0bb4) */
+extern undefined1 g_ambient_track_name;  /**< DOS 0xf0bb4 */
 
-/** Live 0x18-byte audio settings block, initialised from g_audio_settings_default. [inf] Was Ghidra DAT_0020f850 (DOS 0x20f850). */
-#define g_audio_settings (DAT_0020f850)
+/** Live 0x18-byte audio settings block, initialised from g_audio_settings_default. [inf] (DOS 0x20f850) */
+extern undefined1 g_audio_settings;  /**< DOS 0x20f850 */
 
-/** Default 0x18-byte audio settings block (memcpy source). [inf] Was Ghidra DAT_00102c8c (DOS 0x102c8c). */
-#define g_audio_settings_default (DAT_00102c8c)
+/** Default 0x18-byte audio settings block (memcpy source). [inf] (DOS 0x102c8c) */
+extern undefined1 g_audio_settings_default;  /**< DOS 0x102c8c */
 
-/** Playback volume used for the streamed audio resource at start-up (sibling of g_sound_volume 0x102ac4). [inf] Was Ghidra DAT_00102ac0 (DOS 0x102ac0). */
-#define g_music_volume (DAT_00102ac0)
+/** Playback volume used for the streamed audio resource at start-up (sibling of g_sound_volume 0x102ac4). [inf] (DOS 0x102ac0) */
+extern undefined4 g_music_volume;  /**< DOS 0x102ac0 */
 
 extern "C" {
 int crt_strcmp(const char *a, const char *b);
@@ -38,11 +38,11 @@ struct BubbleBounds {
   short bottom;
 };
 
-#define g_bubble_bounds (*(BubbleBounds *)((char *)&DAT_00102f16 + 2))
-/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] Was Ghidra DAT_00105340 (DOS 0x105340). */
-#define g_screen_w_int  (*(int *)&DAT_00105340)
-/** Framebuffer height in pixels. [asm] Was Ghidra DAT_00105344 (DOS 0x105344). */
-#define g_screen_h_int  (*(int *)&DAT_00105344)
+extern BubbleBounds g_bubble_position;  /**< DOS 0x102f18 */
+/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
+extern int g_screen_width;  /**< DOS 0x105340 */
+/** Framebuffer height in pixels. [asm] (DOS 0x105344) */
+extern int g_screen_height;  /**< DOS 0x105344 */
 
 /** @brief Display paginated credits text from a resource file while playing a theme audio track.
  *  @note [asm] DOS VA 0x142e8, 824 bytes. */
@@ -164,13 +164,13 @@ uint cpputils_end_game(undefined4 speech_tag)
   BubbleBounds saved_bounds;
 
   g_vmstate->flag0 = 0;
-  saved_bounds = g_bubble_bounds;
-  g_bubble_bounds.top = 0x32;
-  g_bubble_bounds.bottom = 0x1c7;
+  saved_bounds = g_bubble_position;
+  g_bubble_position.top = 0x32;
+  g_bubble_position.bottom = 0x1c7;
   endgame_obj = object_find(0x5f0106);
   *(byte *)(endgame_obj + 1) |= 0x20;
   talk_dispatch_line(0x5f, (Object *)0, 0, speech_tag, 0xffffffff, 0xffffffff, 0xffffffff);
-  g_bubble_bounds = saved_bounds;
+  g_bubble_position = saved_bounds;
   do {
     menu_result = adminmnu_run(0);
   } while (menu_result != 0xff && (menu_result & 0xff00) == 0);
@@ -198,7 +198,7 @@ uint cpputils_run_ending(uint ending_code)
     ending_code = 1;
   default:
     cpputils_show_picture("endgame.rm", 0x23);
-    screen_mark_dirty(0, 0, g_screen_w_int - 1, g_screen_h_int - 1);
+    screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
     {
       int i;
       for (i = 0; i < 0xe; ++i) {

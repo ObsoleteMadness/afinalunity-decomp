@@ -13,11 +13,11 @@
 #define NOPROTO_resource_size_unused
 #include "protos_loose.h"
 
-/** Table of loaded font handles (resmgr_load); index = font id, picked by screen_select_font. Unrelated to FVF audio: font loading that sits in this module. [inf] Was Ghidra DAT_001052fc (DOS 0x1052fc). */
-#define g_font_table (DAT_001052fc)
+/** Table of loaded font handles (resmgr_load); index = font id, picked by screen_select_font. Unrelated to FVF audio: font loading that sits in this module. [inf] (DOS 0x1052fc) */
+extern undefined4 g_font_table;  /**< DOS 0x1052fc */
 
-/** Currently selected font handle. Unrelated to FVF audio: font loading that sits in this module. [dec] Was Ghidra DAT_001052f8 (DOS 0x1052f8). */
-#define g_current_font (DAT_001052f8)
+/** Currently selected font handle. Unrelated to FVF audio: font loading that sits in this module. [dec] (DOS 0x1052f8) */
+extern undefined4 g_current_font;  /**< DOS 0x1052f8 */
 
 extern "C" {
 int crt_sprintf(char *dst, const char *fmt, ...);

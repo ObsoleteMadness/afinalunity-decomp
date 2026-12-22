@@ -91,15 +91,14 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+extern char *g_text_object_struct;  /**< DOS 0x103b4c */
 
-/** Flag: the mono-monitor debug menu is active. [asm] Was Ghidra DAT_0020fc6c (DOS 0x20fc6c). */
-#define g_mono_menu_in (DAT_0020fc6c)
+/** Flag: the mono-monitor debug menu is active. [asm] (DOS 0x20fc6c) */
+extern undefined4 g_mono_menu_in;  /**< DOS 0x20fc6c */
 
-/** Non-zero when the monochrome debug monitor output is enabled. [asm] Was Ghidra DAT_001896ac (DOS 0x1896ac). */
-#define g_mono_enabled (DAT_001896ac)
+/** Non-zero when the monochrome debug monitor output is enabled. [asm] (DOS 0x1896ac) */
+extern undefined4 g_mono_enabled;  /**< DOS 0x1896ac */
 
-/** Head of the mono-monitor debug menu list (walked by mono_menu_add/mono_menubar_click/mono_debug_shutdown). [dec] Was Ghidra DAT_0020fc64 (DOS 0x20fc64). */
-#define g_mono_menu_list (DAT_0020fc64)
 
 
 /** An entry of a list from lib/lists.cpp. */
@@ -165,51 +164,46 @@ struct MonoFrameChars {
   signed char thumb, track;
 };
 
-extern MonoTemplate DAT_001034bc[];
-extern MonoTemplate DAT_00103504[];
-extern char *DAT_0020fc50;
 char *mono_pool_alloc(unsigned size);
 void load_world(int world,char keep);
 MonoWindow *mono_window_at_pointer(void);
-extern MonoFrameChars DAT_00103374;
-extern MonoFrameChars DAT_00103388;
 /** Frame characters of dialogs and of other windows. [data] DOS 0x103374, 0x103388. */
-#define g_double_frame DAT_00103374
-#define g_single_frame DAT_00103388
+extern MonoFrameChars g_double_frame;  /**< DOS 0x103374 */
+extern MonoFrameChars g_single_frame;  /**< DOS 0x103388 */
 /** The window that shows the text of mono_print. [asm] DOS 0x20fc5c. */
 #define g_print_window (*(MonoWindow **)&g_mono_print_window)
-#define g_mono_screen (*(MonoScreen **)&g_WinSCREEN_20fc58)
+#define g_mono_screen (*(MonoScreen **)&g_mono_screen_raw)
 /** The menus of the menu bar. [asm] DOS 0x20fc64. */
-#define g_mono_menus (*(MonoNode **)&DAT_0020fc64)
+extern MonoNode *g_mono_menus;  /**< DOS 0x20fc64 */
 /** The debug monitor's mouse. [asm] DOS 0x10336c. */
-#define g_mono_mouse (*(MousePollState **)&PTR_DAT_0010336c)
+extern MousePollState *g_mono_mouse;  /**< DOS 0x10336c */
 /** Where the next minimized window goes. [asm] DOS 0x20fca0, 0x20fca4. */
-#define g_mono_icon_x (*(int *)&DAT_0020fca0)
-#define g_mono_icon_y (*(int *)&DAT_0020fca4)
+extern int g_mono_icon_x;  /**< DOS 0x20fca0 */
+extern int g_mono_icon_y;  /**< DOS 0x20fca4 */
 /** Attribute of the text that is drawn: 7 normal, 0x70 inverse, 0x87 blinking. [asm] DOS 0x103370. */
-#define g_mono_attr (*(char *)&DAT_00103370)
+extern char g_mono_attr;  /**< DOS 0x103370 */
 /** Size in ints of each field type. [asm] DOS 0x10339c. */
-#define g_type_sizes ((int *)&DAT_0010339c)
+extern int g_type_sizes[];  /**< DOS 0x10339c */
 /** Line buffers of mono_field_draw and mono_fields_draw. [asm] DOS 0x20fb90, 0x20fbe0. */
-#define g_field_text ((char *)&DAT_0020fb90)
-#define g_line_text ((char *)&DAT_0020fbe0)
+extern char g_field_text[];  /**< DOS 0x20fb90 */
+extern char g_line_text[];  /**< DOS 0x20fbe0 */
 /** Text cell under the mouse. [asm] DOS 0x20fc30, 0x20fc34. */
-#define g_mono_mouse_column (*(int *)&DAT_0020fc30)
-#define g_mono_mouse_row (*(int *)&DAT_0020fc34)
+extern int g_mono_mouse_column;  /**< DOS 0x20fc30 */
+extern int g_mono_mouse_row;  /**< DOS 0x20fc34 */
 /** Address of that cell's attribute now and before. [asm] DOS 0x20fc38, 0x20fc3c. */
-#define g_mono_mouse_cell (*(signed char **)&DAT_0020fc38)
-#define g_mono_last_cell (*(signed char **)&DAT_0020fc3c)
+extern signed char *g_mono_mouse_cell;  /**< DOS 0x20fc38 */
+extern signed char *g_mono_last_cell;  /**< DOS 0x20fc3c */
 /** The attribute that shows the mouse, and the one it replaced. [asm] DOS 0x20fc40, 0x20fc41. */
-#define g_mono_shown_attr (*(signed char *)&DAT_0020fc40)
-#define g_mono_cell_attr (*(signed char *)&DAT_0020fc41)
+extern signed char g_mono_shown_attr;  /**< DOS 0x20fc40 */
+extern signed char g_mono_cell_attr;  /**< DOS 0x20fc41 */
 /** Text of the frame counter, and the cell it is written to. [asm] DOS 0x20fc44, 0x20fc4c. */
-#define g_mono_counter_text ((char *)&DAT_0020fc44)
-#define g_mono_counter_cell (*(char **)&DAT_0020fc4c)
+extern char g_mono_counter_text[];  /**< DOS 0x20fc44 */
+extern char *g_mono_counter_cell;  /**< DOS 0x20fc4c */
 /** Write position of mono_show_status. [asm] DOS 0x20fc50. */
-#define g_mono_status_cell DAT_0020fc50
+extern char *g_mono_status_cell;  /**< DOS 0x20fc50 */
 /** Tables that describe a window and a field. [asm] DOS 0x1034bc, 0x103504. */
-#define g_window_template DAT_001034bc
-#define g_field_template DAT_00103504
+extern MonoTemplate g_window_template[];  /**< DOS 0x1034bc */
+extern MonoTemplate g_field_template[];  /**< DOS 0x103504 */
 
 int crt_sprintf(...);
 int crt_fopen(...);
@@ -525,7 +519,7 @@ undefined1 mono_menu_modal_loop(void)
   frame.clicked_window = 0;
   frame.field = 0;
   frame.exit_code = 0;
-  if (!g_WinSCREEN_20fc58) {
+  if (!g_mono_screen_raw) {
     return 0;
   }
   for (frame.node = g_mono_screen->windows; frame.node != 0;
@@ -2226,8 +2220,6 @@ void mono_window_draw_scrollbars(MonoWindow *window)
   g_mono_attr = attribute;
 }
 
-#define DAT_0020fc38 (*(int **)&DAT_0020fc38)
-#define DAT_0020fc3c (*(char **)&DAT_0020fc3c)
 /** @brief Polls the mouse and shows it on the monochrome screen by changing the attribute of its cell.
  *  @note [asm] DOS VA 0x2fc15, 329 bytes. */
 void mono_poll_ui(void)
@@ -2263,8 +2255,6 @@ void mono_poll_ui(void)
     g_mono_shown_attr = *g_mono_last_cell;
   }
 }
-#undef DAT_0020fc38
-#undef DAT_0020fc3c
 
 /** @brief Waits for the answer to the front dialog: a click on a button, Return or Escape.
  *  @return 1 for OK, 0 for CANCEL
@@ -2606,7 +2596,6 @@ void debug_save_alert_level(void)
   return;
 }
 
-extern char * PTR_s_OBJECT_STRUCT_00103b4c;
 void debug_load_object(void)
 
 {
@@ -2616,7 +2605,7 @@ void debug_load_object(void)
   if (mono_prompt("Object file?",0,local_2c,0x17) != 0) {
     local_14 = object_load(crt_atoi(local_2c));
   }
-  mono_window_from_template((MonoTemplate *)&PTR_s_OBJECT_STRUCT_00103b4c,(char *)local_14);
+  mono_window_from_template((MonoTemplate *)&g_text_object_struct,(char *)local_14);
   return;
 }
 
@@ -2735,7 +2724,6 @@ void mono_show_frame_rate(int ticks)
   *g_mono_counter_cell = g_mono_counter_text[5];
 }
 
-extern char * _DAT_0020fc50;
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
  *  @note DOS VA 0x30933, 107 bytes. */
 /** @brief Writes up to 40 characters at the start of the monochrome screen.
@@ -2762,13 +2750,13 @@ void dbgmenu_combat_target_table(void)
   char local_1c [8];
   int local_14;
   
-  if (g_Combat_211380 == (Combat *)0x0) {
+  if (g_combat_state == (Combat *)0x0) {
     mono_message("ERROR: Space combat not initialized yet.");
   }
-  else if (*(int *)&g_Combat_211380->field_0x4 == 0) {
+  else if (*(int *)&g_combat_state->field_0x4 == 0) {
     mono_message("ERROR: No selected target.");
   }
-  else if (*(int *)(*(int *)&g_Combat_211380->field_0x4 + 0x24) != 0) {
+  else if (*(int *)(*(int *)&g_combat_state->field_0x4 + 0x24) != 0) {
     mono_message("ERROR: Target is already dead.");
   }
   else {
@@ -2778,7 +2766,7 @@ void dbgmenu_combat_target_table(void)
         mono_message("ERROR: Order must be between 1 & 12");
       }
       else {
-        ai_run_battle_script(*(undefined4 *)&g_Combat_211380->field_0x4,local_14);
+        ai_run_battle_script(*(undefined4 *)&g_combat_state->field_0x4,local_14);
       }
     }
   }
@@ -2796,27 +2784,27 @@ void dbgmenu_combat_target_stun(void)
   undefined4 local_18;
   undefined4 local_14;
   
-  if (g_Combat_211380 == (Combat *)0x0) {
+  if (g_combat_state == (Combat *)0x0) {
     mono_message("ERROR: Space combat not initialized yet.");
   }
-  else if (*(int *)&g_Combat_211380->field_0x4 == 0) {
+  else if (*(int *)&g_combat_state->field_0x4 == 0) {
     mono_message("ERROR: No selected target.");
   }
-  else if (*(int *)(*(int *)&g_Combat_211380->field_0x4 + 0x24) != 0) {
+  else if (*(int *)(*(int *)&g_combat_state->field_0x4 + 0x24) != 0) {
     mono_message("ERROR: Target is already dead.");
   }
   else {
-    if (*(int *)(*(int *)&g_Combat_211380->field_0x4 + 0xcc) == 0) {
+    if (*(int *)(*(int *)&g_combat_state->field_0x4 + 0xcc) == 0) {
       mono_message("ERROR: Target has no object pointer.");
     }
-    else if (*(int *)(*(int *)(*(int *)&g_Combat_211380->field_0x4 + 0xcc) + 0x44) == 0) {
+    else if (*(int *)(*(int *)(*(int *)&g_combat_state->field_0x4 + 0xcc) + 0x44) == 0) {
       mono_message("ERROR: Seems that Steve Tsai has not updated PHASER.MAP!");
-      crt_sprintf(local_64,"NOTE: Object id %d\n", **(undefined4 **)(*(int *)&g_Combat_211380->field_0x4 + 0xcc));
+      crt_sprintf(local_64,"NOTE: Object id %d\n", **(undefined4 **)(*(int *)&g_combat_state->field_0x4 + 0xcc));
       mono_message(local_64);
     }
     else {
       local_28[0] = 6;
-      local_24 = *(undefined4 *)(*(int *)&g_Combat_211380->field_0x4 + 0xcc);
+      local_24 = *(undefined4 *)(*(int *)&g_combat_state->field_0x4 + 0xcc);
       local_20 = 0xffffffff;
       local_1c = 0;
       local_18 = 0xffffffff;
@@ -2838,27 +2826,27 @@ void dbgmenu_combat_target_kill(void)
   undefined4 local_18;
   undefined4 local_14;
   
-  if (g_Combat_211380 == (Combat *)0x0) {
+  if (g_combat_state == (Combat *)0x0) {
     mono_message("ERROR: Space combat not initialized yet.");
   }
-  else if (*(int *)&g_Combat_211380->field_0x4 == 0) {
+  else if (*(int *)&g_combat_state->field_0x4 == 0) {
     mono_message("ERROR: No selected target.");
   }
-  else if (*(int *)(*(int *)&g_Combat_211380->field_0x4 + 0x24) != 0) {
+  else if (*(int *)(*(int *)&g_combat_state->field_0x4 + 0x24) != 0) {
     mono_message("ERROR: Target is already dead.");
   }
   else {
-    if (*(int *)(*(int *)&g_Combat_211380->field_0x4 + 0xcc) == 0) {
+    if (*(int *)(*(int *)&g_combat_state->field_0x4 + 0xcc) == 0) {
       mono_message("ERROR: Target has no object pointer.");
     }
-    else if (*(int *)(*(int *)(*(int *)&g_Combat_211380->field_0x4 + 0xcc) + 0x44) == 0) {
+    else if (*(int *)(*(int *)(*(int *)&g_combat_state->field_0x4 + 0xcc) + 0x44) == 0) {
       mono_message("ERROR: Seems that Steve Tsai has not updated PHASER.MAP!");
-      crt_sprintf(local_64,"NOTE: Object id %d\n", **(undefined4 **)(*(int *)&g_Combat_211380->field_0x4 + 0xcc));
+      crt_sprintf(local_64,"NOTE: Object id %d\n", **(undefined4 **)(*(int *)&g_combat_state->field_0x4 + 0xcc));
       mono_message(local_64);
     }
     else {
       local_28[0] = 6;
-      local_24 = *(undefined4 *)(*(int *)&g_Combat_211380->field_0x4 + 0xcc);
+      local_24 = *(undefined4 *)(*(int *)&g_combat_state->field_0x4 + 0xcc);
       local_20 = 0xffffffff;
       local_1c = 0;
       local_18 = 0xffffffff;
@@ -2875,13 +2863,13 @@ void dbgmenu_combat_enterprise_table(void)
   char local_1c [8];
   int local_14;
   
-  if (g_Combat_211380 == (Combat *)0x0) {
+  if (g_combat_state == (Combat *)0x0) {
     mono_message("ERROR: Space combat not initialized yet.");
   }
-  else if (*(int *)&g_Combat_211380->field_0xc == 0) {
+  else if (*(int *)&g_combat_state->field_0xc == 0) {
     mono_message("ERROR: No enterprise.");
   }
-  else if (*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x24) != 0) {
+  else if (*(int *)(*(int *)&g_combat_state->field_0xc + 0x24) != 0) {
     mono_message("ERROR: Enterprise is already dead.");
   }
   else {
@@ -2891,7 +2879,7 @@ void dbgmenu_combat_enterprise_table(void)
         mono_message("ERROR: Order must be between 1 & 12");
       }
       else {
-        ai_run_battle_script(*(undefined4 *)&g_Combat_211380->field_0xc,crt_atoi(local_1c));
+        ai_run_battle_script(*(undefined4 *)&g_combat_state->field_0xc,crt_atoi(local_1c));
       }
     }
   }
@@ -2909,27 +2897,27 @@ void dbgmenu_combat_enterprise_stun(void)
   undefined4 local_18;
   undefined4 local_14;
   
-  if (g_Combat_211380 == (Combat *)0x0) {
+  if (g_combat_state == (Combat *)0x0) {
     mono_message("ERROR: Space combat not initialized yet.");
   }
-  else if (*(int *)&g_Combat_211380->field_0xc == 0) {
+  else if (*(int *)&g_combat_state->field_0xc == 0) {
     mono_message("ERROR: No selected enterprise.");
   }
-  else if (*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x24) != 0) {
+  else if (*(int *)(*(int *)&g_combat_state->field_0xc + 0x24) != 0) {
     mono_message("ERROR: enterprise is already dead.");
   }
   else {
-    if (*(int *)(*(int *)&g_Combat_211380->field_0xc + 0xcc) == 0) {
+    if (*(int *)(*(int *)&g_combat_state->field_0xc + 0xcc) == 0) {
       mono_message("ERROR: enterprise has no object pointer.");
     }
-    else if (*(int *)(*(int *)(*(int *)&g_Combat_211380->field_0xc + 0xcc) + 0x44) == 0) {
+    else if (*(int *)(*(int *)(*(int *)&g_combat_state->field_0xc + 0xcc) + 0x44) == 0) {
       mono_message("ERROR: Seems that Steve Tsai has not updated PHASER.MAP!");
-      crt_sprintf(local_64,"NOTE: Object id %d\n", **(undefined4 **)(*(int *)&g_Combat_211380->field_0x4 + 0xcc));
+      crt_sprintf(local_64,"NOTE: Object id %d\n", **(undefined4 **)(*(int *)&g_combat_state->field_0x4 + 0xcc));
       mono_message(local_64);
     }
     else {
       local_28[0] = 6;
-      local_24 = *(undefined4 *)(*(int *)&g_Combat_211380->field_0xc + 0xcc);
+      local_24 = *(undefined4 *)(*(int *)&g_combat_state->field_0xc + 0xcc);
       local_20 = 0xffffffff;
       local_1c = 0;
       local_18 = 0xffffffff;

@@ -14,14 +14,14 @@
 #include "draft_compat.h"
 #include "mouse_poll.h"
 
-/** Mouse pointer X. [asm] Was Ghidra DAT_00158384 (DOS 0x158384). */
-#define g_mouse_x       DAT_00158384
-/** Mouse pointer Y. [asm] Was Ghidra DAT_00158388 (DOS 0x158388). */
-#define g_mouse_y       DAT_00158388
-/** Flag: the mono-monitor debug menu is active. [asm] Was Ghidra DAT_0020fc6c (DOS 0x20fc6c). */
-#define g_mono_menu_in  DAT_0020fc6c
-/** Pointer to a key override table/byte. [inf] Was Ghidra DAT_0020fb6c (DOS 0x20fb6c). */
-#define g_key_override  (*(signed char **)&DAT_0020fb6c)
+/** Mouse pointer X. [asm] (DOS 0x158384) */
+extern undefined4 g_mouse_x;  /**< DOS 0x158384 */
+/** Mouse pointer Y. [asm] (DOS 0x158388) */
+extern undefined4 g_mouse_y;  /**< DOS 0x158388 */
+/** Flag: the mono-monitor debug menu is active. [asm] (DOS 0x20fc6c) */
+extern undefined4 g_mono_menu_in;  /**< DOS 0x20fc6c */
+/** Pointer to a key override table/byte. [inf] (DOS 0x20fb6c) */
+extern signed char *g_keypad_held;  /**< DOS 0x20fb6c */
 
 uint key_read(void);
 
@@ -134,7 +134,7 @@ uint key_read(void)
     return 0;
   }
   if ((raw & 0xffff0000) == 0xfedc0000) {
-    raw = *g_key_override;
+    raw = *g_keypad_held;
   }
   key = (raw >> 16) & 0xff;
   return key;

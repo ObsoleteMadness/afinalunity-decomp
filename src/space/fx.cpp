@@ -22,69 +22,72 @@
 #include "protos_loose.h"
 #include "combat_env.h"
 #include "draft_compat.h"
+extern void *g_frame_buffer;  /**< DOS 0x10534c */
+extern char *g_text_boom_spr;  /**< DOS 0x165874 */
+extern undefined4 g_space_env;  /**< DOS 0x1896a4 */
 
-/** Current ship object compared against in the damage_* routines. [asm] Was Ghidra DAT_001896a8 (DOS 0x1896a8). */
-#define g_player_ship (DAT_001896a8)
+/** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
+extern undefined4 g_player_ship;  /**< DOS 0x1896a8 */
 
-/** Linked list of loaded tactics scripts (tactics_load pushes onto it). [dec] Was Ghidra DAT_00210d98 (DOS 0x210d98). */
-#define g_tactics_scripts (DAT_00210d98)
+/** Linked list of loaded tactics scripts (tactics_load pushes onto it). [dec] (DOS 0x210d98) */
+extern undefined4 g_tactics_scripts;  /**< DOS 0x210d98 */
 
-/** Flag set to 1 in flight_combined_reactor_output. [inf] Was Ghidra DAT_00210e04 (DOS 0x210e04). */
-#define g_flight_flag_c (DAT_00210e04)
+/** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
+extern undefined1 g_space_redraw;  /**< DOS 0x210e04 */
 
-/** Set to 1 by reactor_warning while the warning is showing. [inf] Was Ghidra DAT_00210df8 (DOS 0x210df8). */
-#define g_reactor_warning_active (DAT_00210df8)
+/** Set to 1 by reactor_warning while the warning is showing. [inf] (DOS 0x210df8) */
+extern undefined4 g_reactor_warning_active;  /**< DOS 0x210df8 */
 
-/** Space effect mode passed to fx_set_alert_level; 4 = none. [inf] Was Ghidra DAT_00210d5c (DOS 0x210d5c). */
-#define g_space_fx_mode (DAT_00210d5c)
+/** Space effect mode passed to fx_set_alert_level; 4 = none. [inf] (DOS 0x210d5c) */
+extern undefined4 g_space_fx_mode;  /**< DOS 0x210d5c */
 
-/** Space animation byte (passed to anim_set_shields, saved with the combat state). [inf] Was Ghidra DAT_00210d61 (DOS 0x210d61). */
-#define g_space_anim_b (DAT_00210d61)
+/** Space animation byte (passed to anim_set_shields, saved with the combat state). [inf] (DOS 0x210d61) */
+extern undefined1 g_space_anim_b;  /**< DOS 0x210d61 */
 
-/** Set to 3 during space initialisation. [inf] Was Ghidra DAT_00210e18 (DOS 0x210e18). */
-#define g_space_init_mode (DAT_00210e18)
+/** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
+extern undefined4 g_space_init_mode;  /**< DOS 0x210e18 */
 
-/** Cleared during space initialisation. [inf] Was Ghidra DAT_00210d58 (DOS 0x210d58). */
-#define g_space_init_flag_b (DAT_00210d58)
+/** Cleared during space initialisation. [inf] (DOS 0x210d58) */
+extern undefined1 g_space_init_flag_b;  /**< DOS 0x210d58 */
 
-/** Table of loaded effect resources (freed by fx_set_alert_level/7a2cc/7a497). [inf] Was Ghidra DAT_00210d64 (DOS 0x210d64). */
-#define g_fx_texture_table (DAT_00210d64)
+/** Table of loaded effect resources (freed by fx_set_alert_level/7a2cc/7a497). [inf] (DOS 0x210d64) */
+extern undefined1 g_fx_texture_table;  /**< DOS 0x210d64 */
 
-/** Linked list of active effects, walked and freed by fx_free_ship_explosions. [inf] Was Ghidra DAT_00210d88 (DOS 0x210d88). */
-#define g_fx_list_a (DAT_00210d88)
+/** Linked list of active effects, walked and freed by fx_free_ship_explosions. [inf] (DOS 0x210d88) */
+extern undefined4 g_fx_list_a;  /**< DOS 0x210d88 */
 
-/** Second linked list of effects freed by fx_free_tactics. [inf] Was Ghidra DAT_00210dac (DOS 0x210dac). */
-#define g_fx_list_b (DAT_00210dac)
+/** Second linked list of effects freed by fx_free_tactics. [inf] (DOS 0x210dac) */
+extern undefined4 g_tactic_buttons;  /**< DOS 0x210dac */
 
-/** Table of animated explosion textures (T3DANIM*), picked at random for ship destruction. [inf] Was Ghidra DAT_00210d78 (DOS 0x210d78). */
-#define g_explosion_anim_table (DAT_00210d78)
+/** Table of animated explosion textures (T3DANIM*), picked at random for ship destruction. [inf] (DOS 0x210d78) */
+extern undefined1 g_explosion_anim_table;  /**< DOS 0x210d78 */
 
-/** Non-zero while ship explosions need updating. [inf] Was Ghidra DAT_00167f90 (DOS 0x167f90). */
-#define g_ship_explosion_active (DAT_00167f90)
+/** Non-zero while ship explosions need updating. [inf] (DOS 0x167f90) */
+extern undefined1 g_ship_explosion_active;  /**< DOS 0x167f90 */
 
-/** Double divisor in the fx_update_self_destruct distance scale. [inf] Was Ghidra DAT_000f9af7 (DOS 0xf9af7). */
-#define g_fx_scale_divisor (DAT_000f9af7)
+/** Double divisor in the fx_update_self_destruct distance scale. [inf] (DOS 0xf9af7) */
+extern undefined1 g_fx_scale_divisor;  /**< DOS 0xf9af7 */
 
-/** Double threshold compared against the scaled value in fx_update_self_destruct. [inf] Was Ghidra DAT_000f9aff (DOS 0xf9aff). */
-#define g_fx_threshold (DAT_000f9aff)
+/** Double threshold compared against the scaled value in fx_update_self_destruct. [inf] (DOS 0xf9aff) */
+extern undefined1 g_fx_threshold;  /**< DOS 0xf9aff */
 
-/** Float upper bound of effect band 1 (fx_update_self_destruct). [inf] Was Ghidra DAT_000f9b1d (DOS 0xf9b1d). */
-#define g_fx_band1_hi (DAT_000f9b1d)
+/** Float upper bound of effect band 1 (fx_update_self_destruct). [inf] (DOS 0xf9b1d) */
+extern undefined1 g_fx_band1_hi;  /**< DOS 0xf9b1d */
 
-/** Float lower bound of effect band 1. [inf] Was Ghidra DAT_000f9b21 (DOS 0xf9b21). */
-#define g_fx_band1_lo (DAT_000f9b21)
+/** Float lower bound of effect band 1. [inf] (DOS 0xf9b21) */
+extern undefined1 g_fx_band1_lo;  /**< DOS 0xf9b21 */
 
-/** Float upper bound of effect band 2. [inf] Was Ghidra DAT_000f9b25 (DOS 0xf9b25). */
-#define g_fx_band2_hi (DAT_000f9b25)
+/** Float upper bound of effect band 2. [inf] (DOS 0xf9b25) */
+extern undefined1 g_fx_band2_hi;  /**< DOS 0xf9b25 */
 
-/** Float lower bound of effect band 2. [inf] Was Ghidra DAT_000f9b29 (DOS 0xf9b29). */
-#define g_fx_band2_lo (DAT_000f9b29)
+/** Float lower bound of effect band 2. [inf] (DOS 0xf9b29) */
+extern undefined1 g_fx_band2_lo;  /**< DOS 0xf9b29 */
 
-/** Float upper bound of effect band 3. [inf] Was Ghidra DAT_000f9b2d (DOS 0xf9b2d). */
-#define g_fx_band3_hi (DAT_000f9b2d)
+/** Float upper bound of effect band 3. [inf] (DOS 0xf9b2d) */
+extern undefined1 g_fx_band3_hi;  /**< DOS 0xf9b2d */
 
-/** Float lower bound of effect band 3. [inf] Was Ghidra DAT_000f9b31 (DOS 0xf9b31). */
-#define g_fx_band3_lo (DAT_000f9b31)
+/** Float lower bound of effect band 3. [inf] (DOS 0xf9b31) */
+extern undefined1 g_fx_band3_lo;  /**< DOS 0xf9b31 */
 int model_release(...);
 void fx_free_alert_levels(void);
 void fx_free_ship_explosions(void);
@@ -108,7 +111,6 @@ void fx_update_self_destruct(void);
 void fx_morph_step(int ship, char reverse);
 void units_control_audio(char *name, int a, int b, unsigned char c, int d);
 
-#define DAT_001896a4 (*(int **)&DAT_001896a4)
 
 /** @brief Frees the five alert level tables (level0.dat to level4.dat).
  *  @note DOS VA 0x7a497, 93 bytes. */
@@ -221,23 +223,23 @@ void fx_free_tactics(void)
 {
   uint local_14;
   
-  for (local_14 = 0; local_14 < *(uint *)g_Combat_211380; local_14++) {
-    if (*(int *)(&g_Combat_211380->field_0x10 + local_14 * 4) != 0) {
-      if (*(int *)(*(int *)(&g_Combat_211380->field_0x10 + local_14 * 4) + 0x550) != 0) {
-        tactics_free(*(undefined4 *)(*(int *)(&g_Combat_211380->field_0x10 + local_14 * 4) + 0x550)) ;
+  for (local_14 = 0; local_14 < *(uint *)g_combat_state; local_14++) {
+    if (*(int *)(&g_combat_state->field_0x10 + local_14 * 4) != 0) {
+      if (*(int *)(*(int *)(&g_combat_state->field_0x10 + local_14 * 4) + 0x550) != 0) {
+        tactics_free(*(undefined4 *)(*(int *)(&g_combat_state->field_0x10 + local_14 * 4) + 0x550)) ;
       }
-      *(undefined4 *)(*(int *)(&g_Combat_211380->field_0x10 + local_14 * 4) + 0x550) = 0;
+      *(undefined4 *)(*(int *)(&g_combat_state->field_0x10 + local_14 * 4) + 0x550) = 0;
     }
   }
   exit_reset();
-  if (g_fx_list_b != 0) {
-    lists_free(g_fx_list_b,0);
+  if (g_tactic_buttons != 0) {
+    lists_free(g_tactic_buttons,0);
   }
   if (g_tactics_scripts != 0) {
     lists_free(g_tactics_scripts,0);
   }
   g_tactics_scripts = (undefined4)((Menu *)0x0);
-  g_fx_list_b = (undefined4)((Menu *)0x0);
+  g_tactic_buttons = (undefined4)((Menu *)0x0);
   return;
 }
 
@@ -295,8 +297,8 @@ void fx_set_alert_level(int param_1)
       }
       if ((param_1 < 4)) {
         g_space_anim_b = 0;
-        if ((*DAT_001896a4 == 0)) {
-          iVar1 = *(int *)(DAT_001896a4[0x12] + 0xa4c);
+        if ((*(*(int **)&g_space_env) == 0)) {
+          iVar1 = *(int *)((*(int **)&g_space_env)[0x12] + 0xa4c);
           *(undefined1 *)(iVar1 + 1) = 0;
           if ((g_space_init_mode == 3) && (g_ui_mode == 7)) {
             panel_button_draw(iVar1);
@@ -304,12 +306,12 @@ void fx_set_alert_level(int param_1)
               }
       }
     }
-    if (*DAT_001896a4 == 0) {
+    if (*(*(int **)&g_space_env) == 0) {
       for (local_30 = 0; local_30 < 5; local_30++) {
-        puVar2 = *(undefined1 **)((local_30 + 0x23) * 0x54 + DAT_001896a4[0x12] + 0x20);
+        puVar2 = *(undefined1 **)((local_30 + 0x23) * 0x54 + (*(int **)&g_space_env)[0x12] + 0x20);
         *puVar2 = 0;
       }
-      puVar2 = *(undefined1 **)((param_1 + 0x23) * 0x54 + DAT_001896a4[0x12] + 0x20);
+      puVar2 = *(undefined1 **)((param_1 + 0x23) * 0x54 + (*(int **)&g_space_env)[0x12] + 0x20);
       *puVar2 = 1;
       if ((g_space_init_mode == 3) && (g_ui_mode == 7)) {
         color_box_draw(puVar2);
@@ -320,10 +322,8 @@ void fx_set_alert_level(int param_1)
   }
   return;
 }
-#undef DAT_001896a4
 
 
-#define DAT_001896a4 (*(int **)&DAT_001896a4)
 /** @brief Same as fx_set_alert_level without the voice cue. */
 void fx_set_alert_level_quiet(int param_1)
 
@@ -358,12 +358,12 @@ void fx_set_alert_level_quiet(int param_1)
     if ((param_1 == 4) && (!(g_space_anim_b))) {
       fx_raise_shields_full();
     }
-    if (*DAT_001896a4 == 0) {
+    if (*(*(int **)&g_space_env) == 0) {
       for (local_30 = 0; local_30 < 5; local_30++) {
-        puVar1 = *(undefined1 **)((local_30 + 0x23) * 0x54 + DAT_001896a4[0x12] + 0x20);
+        puVar1 = *(undefined1 **)((local_30 + 0x23) * 0x54 + (*(int **)&g_space_env)[0x12] + 0x20);
         *puVar1 = 0;
       }
-      puVar1 = *(undefined1 **)((param_1 + 0x23) * 0x54 + DAT_001896a4[0x12] + 0x20);
+      puVar1 = *(undefined1 **)((param_1 + 0x23) * 0x54 + (*(int **)&g_space_env)[0x12] + 0x20);
       *puVar1 = 1;
       if ((g_space_init_mode == 3) && (g_ui_mode == 7)) {
         color_box_draw(puVar1);
@@ -373,7 +373,6 @@ void fx_set_alert_level_quiet(int param_1)
   }
   return;
 }
-#undef DAT_001896a4
 
 /** @brief Loads the space background palette and copies the pixels into the rendering buffer.
  *  @note DOS VA 0x7a4f4, 108 bytes. */
@@ -383,12 +382,11 @@ void fx_load_space_background(const char *picture_name)
   
   picture = (Menu *)resmgr_load(picture_name,(SCRIPT *)resource_size_unused());
   cpputils_set_palette(picture,0x80,0,(signed char)fractal_no_fade());
-  memcpy(PTR_DAT_0010534c,&picture->field_0x300,0x4b000);
+  memcpy(g_frame_buffer,&picture->field_0x300,0x4b000);
   resmgr_free(picture);
   return;
 }
 
-#define DAT_001896a4 (*(int **)&DAT_001896a4)
 /** @brief Raises player ship shields to 100%, updates engineering shield units, and plays shield-up cues.
  *  @note [asm] DOS VA 0x7a560, 371 bytes. */
 void fx_raise_shields_full(void)
@@ -399,8 +397,8 @@ void fx_raise_shields_full(void)
   int idx;
 
   ship = g_player_ship;
-  if (DAT_001896a4 != (int *)0 && *DAT_001896a4 == 0) {
-    btn = *(int *)(DAT_001896a4[0x12] + 0xa4c);
+  if ((*(int **)&g_space_env) != (int *)0 && *(*(int **)&g_space_env) == 0) {
+    btn = *(int *)((*(int **)&g_space_env)[0x12] + 0xa4c);
     *(undefined1 *)(btn + 1) = 1;
     if (g_space_init_mode == 3 && g_ui_mode == 7) {
       panel_button_draw(btn);
@@ -432,7 +430,6 @@ void fx_raise_shields_full(void)
   g_space_anim_b = 1;
   g_space_init_flag_b = 1;
 }
-#undef DAT_001896a4
 
 /** @brief Starts an animated billboard explosion on a ship and triggers a random explosion sound.
  *  @note [asm] DOS VA 0x7a6e0, 326 bytes. */
@@ -486,7 +483,6 @@ void fx_explosion_step(int ship)
   }
 }
 
-extern char * PTR_s___BOOM_SPR_00165874;
 /** @brief Loads and decompresses the four explosion sprite animations into g_explosion_anim_table.
  *  @note [asm] DOS VA 0x7a941, 146 bytes. */
 void fx_load_explosions(void)
@@ -494,7 +490,7 @@ void fx_load_explosions(void)
   uint idx;
 
   for (idx = 0; idx < 4; idx++) {
-    *(T3DANIM **)(&g_explosion_anim_table + idx * 4) = anim_load((&PTR_s___BOOM_SPR_00165874)[idx]);
+    *(T3DANIM **)(&g_explosion_anim_table + idx * 4) = anim_load((&g_text_boom_spr)[idx]);
     if (*(int *)(&g_explosion_anim_table + idx * 4) == 0) {
       mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Problem creating explosion animation.\n", "..\\space\\fx.cpp", 0x10c);
     }
@@ -840,7 +836,7 @@ void fx_ship_destroyed(FxShip *ship)
       if (ship->target != 0 && ((ship->flags & 0x80) == 0 ? 1 : 0)) {
         ai_run_battle_script(ship->target,7);
       }
-      for (piece = 0; piece < *(uint *)g_Combat_211380; piece++) {
+      for (piece = 0; piece < *(uint *)g_combat_state; piece++) {
         FxShip *current_ship = (FxShip *)g_combat->ships[piece];
         if (current_ship->ship_class == 9) {
           fx_morph_step((int)current_ship,(char)1);
@@ -882,8 +878,8 @@ void fx_ship_destroyed(FxShip *ship)
             delayed_for_cutscene = '\x01';
           }
           ai_handle_pending_screen();
-          if (((*(unsigned int *)(*(int *)(*(int *)&g_Combat_211380->field_0xc + 0xcc) + 4) & 0x20) == 0 ? 1 : 0) &&
-            ((*(unsigned *)(*(int *)&g_Combat_211380->field_0xc + 0x28) & 0x80) == 0 ? 1 : 0) && ship->explode_tick == 0) {
+          if (((*(unsigned int *)(*(int *)(*(int *)&g_combat_state->field_0xc + 0xcc) + 4) & 0x20) == 0 ? 1 : 0) &&
+            ((*(unsigned *)(*(int *)&g_combat_state->field_0xc + 0x28) & 0x80) == 0 ? 1 : 0) && ship->explode_tick == 0) {
             camera_cut_to(ship,0xc);
             ship->explode_tick = g_game_clock + 0xb5e;
             return;
@@ -901,7 +897,7 @@ void fx_ship_destroyed(FxShip *ship)
     }
     else {
       strcpy(debris_prefix,"generic");
-      model_scale = ship->size / *(float *)(*(int *)&g_Combat_211380->field_0xc + 0x2c);
+      model_scale = ship->size / *(float *)(*(int *)&g_combat_state->field_0xc + 0x2c);
     }
     strcpy(fragment_suffix,".pc1");
     effect = (ShipExplosion *)mem_alloc(sizeof(ShipExplosion),"Debris","..\\space\\fx.cpp",0x29d);
@@ -1032,8 +1028,7 @@ struct ExplosionRemovalEvent {
 
 /** Per-update storage for timed fade, rotation, and the removal notification. */
 
-extern float ship_explosion_step;                  /* DOS 0x210e00 */
-extern int ship_explosion_tick;                    /* DOS 0x159554 */
+extern float g_frame_seconds;                  /* DOS 0x210e00 */
 
 /** Advance debris and fire effects, then retire expired ships from combat.
  *  @note DOS VA 0x7bd96, 1735 bytes. */
@@ -1052,12 +1047,12 @@ update_effect:
       effect = node->effect;
       /* Move and rotate each fragment, then update its timed billboard. */
       for (piece = 0; piece < 6; piece++) {
-        effect->rotations[piece][0] += (int)((float)effect->spin[piece][0] * ship_explosion_step);
-        effect->rotations[piece][1] += (int)((float)effect->spin[piece][1] * ship_explosion_step);
-        effect->rotations[piece][2] += (int)((float)effect->spin[piece][2] * ship_explosion_step);
-        effect->positions[piece][0] += ship_explosion_step * effect->velocities[piece][0];
-        effect->positions[piece][1] += ship_explosion_step * effect->velocities[piece][1];
-        effect->positions[piece][2] += ship_explosion_step * effect->velocities[piece][2];
+        effect->rotations[piece][0] += (int)((float)effect->spin[piece][0] * g_frame_seconds);
+        effect->rotations[piece][1] += (int)((float)effect->spin[piece][1] * g_frame_seconds);
+        effect->rotations[piece][2] += (int)((float)effect->spin[piece][2] * g_frame_seconds);
+        effect->positions[piece][0] += g_frame_seconds * effect->velocities[piece][0];
+        effect->positions[piece][1] += g_frame_seconds * effect->velocities[piece][1];
+        effect->positions[piece][2] += g_frame_seconds * effect->velocities[piece][2];
         vec_to_renderer(&effect->parts[piece],effect->positions[piece] );
         object_set_angles(&effect->parts[piece], effect->rotations[piece][0], effect->rotations[piece][1], effect->rotations[piece][2]);
         if (g_ui_mode == 7) {
@@ -1080,12 +1075,12 @@ update_effect:
             }
           }
         }
-        else if (effect->billboards[piece]->appear_tick < ship_explosion_tick) {
+        else if (effect->billboards[piece]->appear_tick < (*(int *)&g_game_clock)) {
           effect->billboards[piece]->visible = true;
           audio_cue_schedule(0x6e,0x48,(char)1);
         }
       }
-      if ((effect->fade_tick < ship_explosion_tick)) {
+      if ((effect->fade_tick < (*(int *)&g_game_clock))) {
         fade_mesh = (FadeMaterial *)*(int *)(*(int *)(effect->parts[0].sprite + 8) + 0xc);
         if ((fade_mesh != 0)) {
           for (piece = 0; piece < effect->fade_count; piece++) {
@@ -1100,7 +1095,7 @@ update_effect:
         }
       }
       /* Retire parts once their effect expires, then notify targeting and AI. */
-      if (effect->expire_tick < ship_explosion_tick) {
+      if (effect->expire_tick < (*(int *)&g_game_clock)) {
       unsigned int preserve_model;
       int ship_role;
 
@@ -1118,14 +1113,14 @@ update_effect:
         }
         mem_free(effect->parts[piece].sprite,"..\\space\\fx.cpp",0x3a1);
       }
-      if (*(char **)&g_Combat_211380->field_0x4 == effect->ship) {
+      if (*(char **)&g_combat_state->field_0x4 == effect->ship) {
         geoload_cycle_target(1);
       }
-      if (*(int *)g_Combat_211380 == 1) {
-        *(undefined4 *)&g_Combat_211380->field_0x4 = 0;
-        *(undefined4 *)(*(int *)(DAT_001896a4 + 0x98) + 0x30) = 0;
-        *(undefined4 *)(*(int *)(DAT_001896a4 + 0x98) + 0x34) = 0;
-        g_flight_flag_c = 1;
+      if (*(int *)g_combat_state == 1) {
+        *(undefined4 *)&g_combat_state->field_0x4 = 0;
+        *(undefined4 *)(*(int *)(g_space_env + 0x98) + 0x30) = 0;
+        *(undefined4 *)(*(int *)(g_space_env + 0x98) + 0x34) = 0;
+        g_space_redraw = 1;
       }
       switch (effect->ship[0x18]) {
       case 0:
@@ -1169,7 +1164,7 @@ update_effect:
       effect->ship = 0;
       if (ship_role == 2) {
         sounds_fade(2,3);
-        *(undefined4 *)&g_Combat_211380->field_0xc = 0;
+        *(undefined4 *)&g_combat_state->field_0xc = 0;
         g_space_mode = 0x1fe;
         g_reactor_warning_active = 1;
       }
@@ -1234,7 +1229,7 @@ void fx_update_cloak(int ship)
     *(undefined4 *)(ship + 0x110) = 0;
     *(undefined4 *)(ship + 0x7c0) = 0;
     camera_bind_scanner_ship(ship);
-    anim_select_target(*(undefined4 *)&g_Combat_211380->field_0xc);
+    anim_select_target(*(undefined4 *)&g_combat_state->field_0xc);
   }
   part = *(CloakMeshPart **)(*(int *)(*(int *)(*(int *)(ship + 0xc4) + 0x18) + 8) + 0xc);
   for (part_index = 0; part_index < *(int *)(ship + 0x118); part_index++) {
@@ -1305,8 +1300,8 @@ void fx_update_self_destruct(void)
     crt_sprintf(digits, "0%02.05f", (double)secs);
   }
   if ((int)g_game_clock > (int)g_countdown_deadline) {
-    *(byte *)(*(int *)&g_Combat_211380->field_0xc + 0x2a) |= 8;
-    fx_ship_destroyed(*(undefined4 *)&g_Combat_211380->field_0xc);
+    *(byte *)(*(int *)&g_combat_state->field_0xc + 0x2a) |= 8;
+    fx_ship_destroyed(*(undefined4 *)&g_combat_state->field_0xc);
     g_countdown_deadline = 0;
     crt_sprintf(digits, "%08d", 0);
   }
@@ -1323,9 +1318,9 @@ void fx_update_self_destruct(void)
     for (idx = 0; idx < 8; idx++) {
       digits[idx] -= '0';
       if (digits[idx] >= 0 && digits[idx] <= 9) {
-        screen_draw_image_clipped(idx * 0xe + 0x96, 0x1b7, *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + digits[idx] * 4 + 0x1cc));
+        screen_draw_image_clipped(idx * 0xe + 0x96, 0x1b7, *(undefined4 *)(*(int *)(g_space_env + 0xc) + digits[idx] * 4 + 0x1cc));
       } else {
-        screen_draw_image_clipped(idx * 0xe + 0x96, 0x1b7, *(undefined4 *)(*(int *)(DAT_001896a4 + 0xc) + 0x200));
+        screen_draw_image_clipped(idx * 0xe + 0x96, 0x1b7, *(undefined4 *)(*(int *)(g_space_env + 0xc) + 0x200));
       }
     }
     screen_mark_dirty(0x91, 0x1aa, 0xff, 0x1be);

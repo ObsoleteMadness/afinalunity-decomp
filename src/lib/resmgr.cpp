@@ -16,11 +16,11 @@
 #include "globals.h"
 #include "protos_loose.h"
 
-/** Data directory prefix prepended to sttng.zip, MISC\ and VOICE\ resource paths. [dec] Was Ghidra DAT_001895f0 (DOS 0x1895f0). */
-#define g_data_dir_prefix (DAT_001895f0)
+/** Data directory prefix prepended to sttng.zip, MISC\ and VOICE\ resource paths. [dec] (DOS 0x1895f0) */
+extern undefined1 g_cd_path;  /**< DOS 0x1895f0 */
 
-/** Open zip record for the game resource archive (sttng.zip) used by resmgr. [dec] Was Ghidra DAT_0018aafc (DOS 0x18aafc). */
-#define g_resource_zip (DAT_0018aafc)
+/** Open zip record for the game resource archive (sttng.zip) used by resmgr. [dec] (DOS 0x18aafc) */
+extern undefined1 g_resource_zip;  /**< DOS 0x18aafc */
 
 extern "C" int crt_sprintf(char *dst, const char *fmt, ...);
 
@@ -39,16 +39,16 @@ MrgArchive *resmgr_mrg_open(MrgArchive *mrg, int res_name);
 MrgArchive *resmgr_mrg_close(MrgArchive *mrg, undefined4 dtor_flags);
 void *resmgr_entry_ptr(MrgArchive *mrg, short entry_index);
 
-/** Handle of the background file being streamed into memory by resmgr. [inf] Was Ghidra DAT_00102f78 (DOS 0x102f78). */
-#define g_bg_handle       (*(int *)&DAT_00102f78)
-/** Ticks allowed per 2 KB of background loading. [inf] Was Ghidra DAT_00102f7c (DOS 0x102f7c). */
-#define g_bg_ticks_per_2k (*(int *)&DAT_00102f7c)
-/** Write pointer of the background load buffer. [inf] Was Ghidra DAT_0018ee68 (DOS 0x18ee68). */
-#define g_bg_write_ptr    (*(char **)&DAT_0018ee68)
-/** Bytes remaining to be background-loaded. [inf] Was Ghidra DAT_0018ee6c (DOS 0x18ee6c). */
-#define g_bg_remaining    (*(int *)&DAT_0018ee6c)
-/** Non-zero once the background load has finished. [inf] Was Ghidra DAT_0018ee70 (DOS 0x18ee70). */
-#define g_bg_loaded       (*(int *)&DAT_0018ee70)
+/** Handle of the background file being streamed into memory by resmgr. [inf] (DOS 0x102f78) */
+extern int g_bg_handle;  /**< DOS 0x102f78 */
+/** Ticks allowed per 2 KB of background loading. [inf] (DOS 0x102f7c) */
+extern int g_bg_ticks_per_2k;  /**< DOS 0x102f7c */
+/** Write pointer of the background load buffer. [inf] (DOS 0x18ee68) */
+extern char *g_bg_write_ptr;  /**< DOS 0x18ee68 */
+/** Bytes remaining to be background-loaded. [inf] (DOS 0x18ee6c) */
+extern int g_bg_remaining;  /**< DOS 0x18ee6c */
+/** Non-zero once the background load has finished. [inf] (DOS 0x18ee70) */
+extern int g_bg_loaded;  /**< DOS 0x18ee70 */
 #define g_clock_signed    (*(int *)&g_game_clock)
 
 /** @brief Open STTNG.ZIP and register all local and CD-ROM resource directory prefixes.
@@ -57,41 +57,41 @@ void resmgr_init(undefined4 cache_entries)
 {
   char path_buf[144];
 
-  crt_sprintf(path_buf, "%s%s", &g_data_dir_prefix, "sttng.zip");
+  crt_sprintf(path_buf, "%s%s", &g_cd_path, "sttng.zip");
   if (zip_open(&g_resource_zip, path_buf, cache_entries) != 0) {
     mono_print("%s\n", "Cannot open resource file");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\lib\\resmgr.cpp", 0xb1);
     sttng_fatal_error(0, "Cannot open resource file", config_error_exit_code());
   }
-  crt_sprintf(path_buf, "%sMISC\\", &g_data_dir_prefix);
+  crt_sprintf(path_buf, "%sMISC\\", &g_cd_path);
   newwins_register_directory(path_buf, 0x21);
-  crt_sprintf(path_buf, "%sVOICE\\", &g_data_dir_prefix);
+  crt_sprintf(path_buf, "%sVOICE\\", &g_cd_path);
   newwins_register_directory(path_buf, 0x22);
-  crt_sprintf(path_buf, "%sSCR\\", &g_data_dir_prefix);
+  crt_sprintf(path_buf, "%sSCR\\", &g_cd_path);
   newwins_register_directory(path_buf, 0x25);
-  crt_sprintf(path_buf, "%sBST\\", &g_data_dir_prefix);
+  crt_sprintf(path_buf, "%sBST\\", &g_cd_path);
   newwins_register_directory(path_buf, 0x26);
-  crt_sprintf(path_buf, "%sVOICE.0\\", &g_data_dir_prefix);
+  crt_sprintf(path_buf, "%sVOICE.0\\", &g_cd_path);
   newwins_register_directory(path_buf, 0x28);
-  crt_sprintf(path_buf, "%sVOICE.1\\", &g_data_dir_prefix);
+  crt_sprintf(path_buf, "%sVOICE.1\\", &g_cd_path);
   newwins_register_directory(path_buf, 0x29);
-  crt_sprintf(path_buf, "%sVOICE.2\\", &g_data_dir_prefix);
+  crt_sprintf(path_buf, "%sVOICE.2\\", &g_cd_path);
   newwins_register_directory(path_buf, 0x2a);
-  crt_sprintf(path_buf, "%sVOICE.3\\", &g_data_dir_prefix);
+  crt_sprintf(path_buf, "%sVOICE.3\\", &g_cd_path);
   newwins_register_directory(path_buf, 0x2b);
-  crt_sprintf(path_buf, "%sVOICE.4\\", &g_data_dir_prefix);
+  crt_sprintf(path_buf, "%sVOICE.4\\", &g_cd_path);
   newwins_register_directory(path_buf, 0x2c);
-  crt_sprintf(path_buf, "%sVOICE.5\\", &g_data_dir_prefix);
+  crt_sprintf(path_buf, "%sVOICE.5\\", &g_cd_path);
   newwins_register_directory(path_buf, 0x2d);
-  crt_sprintf(path_buf, "%sVOICE.6\\", &g_data_dir_prefix);
+  crt_sprintf(path_buf, "%sVOICE.6\\", &g_cd_path);
   newwins_register_directory(path_buf, 0x2e);
-  crt_sprintf(path_buf, "%sVOICE.7\\", &g_data_dir_prefix);
+  crt_sprintf(path_buf, "%sVOICE.7\\", &g_cd_path);
   newwins_register_directory(path_buf, 0x2f);
-  crt_sprintf(path_buf, "%sVOICE.8\\", &g_data_dir_prefix);
+  crt_sprintf(path_buf, "%sVOICE.8\\", &g_cd_path);
   newwins_register_directory(path_buf, 0x30);
-  crt_sprintf(path_buf, "%sVOICE.f\\", &g_data_dir_prefix);
+  crt_sprintf(path_buf, "%sVOICE.f\\", &g_cd_path);
   newwins_register_directory(path_buf, 0x31);
-  crt_sprintf(path_buf, "%sVOICE.9\\", &g_data_dir_prefix);
+  crt_sprintf(path_buf, "%sVOICE.9\\", &g_cd_path);
   newwins_register_directory(path_buf, 0x32);
   crt_sprintf(path_buf, "%sMISC\\", &g_install_path);
   newwins_register_directory(path_buf, 0x41);
@@ -123,7 +123,7 @@ void resmgr_init(undefined4 cache_entries)
   newwins_register_directory(path_buf, 0x59);
   crt_sprintf(path_buf, "%sVOICE.9\\", &g_install_path);
   newwins_register_directory(path_buf, 0x5a);
-  newwins_register_directory(&g_data_dir_prefix, 0x20);
+  newwins_register_directory(&g_cd_path, 0x20);
   newwins_register_directory(&g_install_path, 0x40);
 }
 

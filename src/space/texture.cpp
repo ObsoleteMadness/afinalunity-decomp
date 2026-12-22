@@ -25,188 +25,204 @@ int image_read_lbm(...);
 int image_read_pcx(...);
 #include "math3d.h"
 #include "flight_controls.h"
+extern void *g_frame_buffer;  /**< DOS 0x10534c */
 
+/** A horizontal tactical-grid segment, terminated by a zero screen row. */
+struct TacticalGridLine {
+  int left;
+  int right;
+  int y;
+};
+
+struct FlightVec3 {
+  float x;
+  float y;
+  float z;
+};
+
+
+extern TacticalGridLine g_tactical_grid[];
+extern FlightVec3 g_grid_previous_position;
 extern "C" {
 #include "../3d/lib3d.h"
 
-/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] Was Ghidra DAT_00105340 (DOS 0x105340). */
-#define g_screen_width (DAT_00105340)
+/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
+extern undefined4 g_screen_width;  /**< DOS 0x105340 */
 
-/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra DAT_001896a4 (DOS 0x1896a4). */
-#define g_space_env_ptr (DAT_001896a4)
+/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
+extern undefined4 g_space_env;  /**< DOS 0x1896a4 */
 
-/** Current ship object compared against in the damage_* routines. [asm] Was Ghidra DAT_001896a8 (DOS 0x1896a8). */
-#define g_player_ship (DAT_001896a8)
+/** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
+extern undefined4 g_player_ship;  /**< DOS 0x1896a8 */
 
-/** Flag latched by flight_combined_reactor_output (also tested there). Note: this function mixes movie, palette and window code that has little to do with reactor output. [inf] Was Ghidra DAT_0020fb74 (DOS 0x20fb74). */
-#define g_flight_latch_a (DAT_0020fb74)
+/** Flag latched by flight_combined_reactor_output (also tested there). Note: this function mixes movie, palette and window code that has little to do with reactor output. [inf] (DOS 0x20fb74) */
+extern undefined4 g_flight_latch_a;  /**< DOS 0x20fb74 */
 
-/** Flag cleared by flight_combined_reactor_output. [inf] Was Ghidra DAT_0020fb78 (DOS 0x20fb78). */
-#define g_flight_latch_b (DAT_0020fb78)
+/** Flag cleared by flight_combined_reactor_output. [inf] (DOS 0x20fb78) */
+extern undefined4 g_flight_latch_b;  /**< DOS 0x20fb78 */
 
-/** Space animation selector, 0 = none (passed to anim_set_weapons). [inf] Was Ghidra DAT_00210d60 (DOS 0x210d60). */
-#define g_space_anim_a (DAT_00210d60)
+/** Space animation selector, 0 = none (passed to anim_set_weapons). [inf] (DOS 0x210d60) */
+extern undefined1 g_space_anim_a;  /**< DOS 0x210d60 */
 
-/** Set to 3 during space initialisation. [inf] Was Ghidra DAT_00210e18 (DOS 0x210e18). */
-#define g_space_init_mode (DAT_00210e18)
+/** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
+extern undefined4 g_space_init_mode;  /**< DOS 0x210e18 */
 
-/** Flag required (with Combat +4 set) before the space menu is drawn. [inf] Was Ghidra DAT_00167f91 (DOS 0x167f91). */
-#define g_space_menu_enabled (DAT_00167f91)
+/** Flag required (with Combat +4 set) before the space menu is drawn. [inf] (DOS 0x167f91) */
+extern undefined1 g_space_menu_enabled;  /**< DOS 0x167f91 */
 
-/** Lower clip bound compared against param+4 in button_press/28e39/28f0f. [inf] Was Ghidra DAT_00159554 (DOS 0x159554). */
-#define g_util_clip_limit (DAT_00159554)
+/** Lower clip bound compared against param+4 in button_press/28e39/28f0f. [inf] (DOS 0x159554) */
 
-/** Non-zero when a ship selection is active in the space screen. [inf] Was Ghidra DAT_00167f94 (DOS 0x167f94). */
-#define g_space_selection_active (DAT_00167f94)
+/** Non-zero when a ship selection is active in the space screen. [inf] (DOS 0x167f94) */
+extern undefined4 g_space_selection_active;  /**< DOS 0x167f94 */
 
-/** Float ratio computed by spcutil_combat_loop. [inf] Was Ghidra DAT_00210e00 (DOS 0x210e00). */
-#define g_space_ratio (DAT_00210e00)
+/** Float ratio computed by spcutil_combat_loop. [inf] (DOS 0x210e00) */
+extern undefined4 g_frame_seconds;  /**< DOS 0x210e00 */
 
-/** Per-ship table passed to texture_grid_init_ship (combat ship records). [inf] Was Ghidra DAT_00167b08 (DOS 0x167b08). */
-#define g_tex_ship_table (DAT_00167b08)
+/** Per-ship table passed to texture_grid_init_ship (combat ship records). [inf] (DOS 0x167b08) */
+extern undefined1 g_tex_ship_table;  /**< DOS 0x167b08 */
 
-/** Game-clock deadline of the first HUD flash. [inf] Was Ghidra DAT_00210f20 (DOS 0x210f20). */
-#define g_tex_flash_deadline_a (DAT_00210f20)
+/** Game-clock deadline of the first HUD flash. [inf] (DOS 0x210f20) */
+extern undefined4 g_tex_flash_deadline_a;  /**< DOS 0x210f20 */
 
-/** Power percentage from ship_units08_12_percent(0). [inf] Was Ghidra DAT_00167ae0 (DOS 0x167ae0). */
-#define g_tex_power_percent (DAT_00167ae0)
+/** Power percentage from ship_units08_12_percent(0). [inf] (DOS 0x167ae0) */
+extern undefined4 g_tex_power_percent;  /**< DOS 0x167ae0 */
 
-/** Flag cleared when flash A ends. [inf] Was Ghidra DAT_00167ae4 (DOS 0x167ae4). */
-#define g_tex_flash_a_on (DAT_00167ae4)
+/** Flag cleared when flash A ends. [inf] (DOS 0x167ae4) */
+extern undefined1 g_tex_flash_a_on;  /**< DOS 0x167ae4 */
 
-/** Spacing of the tactical grid lines. [inf] Was Ghidra DAT_00167aec (DOS 0x167aec). */
-#define g_tactical_grid_spacing (DAT_00167aec)
+/** Spacing of the tactical grid lines. [inf] (DOS 0x167aec) */
+extern undefined4 g_tactical_grid_spacing;  /**< DOS 0x167aec */
 
-/** Double scale of the camera X delta in the tactical grid. [inf] Was Ghidra DAT_000fc1c4 (DOS 0xfc1c4). */
-#define g_grid_scale_x (DAT_000fc1c4)
+/** Double scale of the camera X delta in the tactical grid. [inf] (DOS 0xfc1c4) */
+extern undefined1 g_grid_scale_x;  /**< DOS 0xfc1c4 */
 
-/** Double divisor of the camera Y delta in the tactical grid. [inf] Was Ghidra DAT_000fc1cc (DOS 0xfc1cc). */
-#define g_grid_scale_y (DAT_000fc1cc)
+/** Double divisor of the camera Y delta in the tactical grid. [inf] (DOS 0xfc1cc) */
+extern undefined1 g_grid_scale_y;  /**< DOS 0xfc1cc */
 
-/** Game-clock deadline of the second HUD flash. [inf] Was Ghidra DAT_00210f24 (DOS 0x210f24). */
-#define g_tex_flash_deadline_b (DAT_00210f24)
+/** Game-clock deadline of the second HUD flash. [inf] (DOS 0x210f24) */
+extern undefined4 g_tex_flash_deadline_b;  /**< DOS 0x210f24 */
 
-/** Flag tested by texture_grid_plot_ships. [inf] Was Ghidra DAT_00167ae5 (DOS 0x167ae5). */
-#define g_tex_flash_b_on (DAT_00167ae5)
+/** Flag tested by texture_grid_plot_ships. [inf] (DOS 0x167ae5) */
+extern undefined1 g_tex_flash_b_on;  /**< DOS 0x167ae5 */
 
-/** Ship list passed to screen_draw_vline when drawing ship icons. [inf] Was Ghidra DAT_00167b04 (DOS 0x167b04). */
-#define g_tex_ship_list (DAT_00167b04)
+/** Ship list passed to screen_draw_vline when drawing ship icons. [inf] (DOS 0x167b04) */
+extern undefined4 g_tex_ship_list;  /**< DOS 0x167b04 */
 
-/** Double lower speed threshold in texture_avoid_collision. [inf] Was Ghidra DAT_000fc204 (DOS 0xfc204). */
-#define g_collision_speed_low (DAT_000fc204)
+/** Double lower speed threshold in texture_avoid_collision. [inf] (DOS 0xfc204) */
+extern undefined1 g_collision_speed_low;  /**< DOS 0xfc204 */
 
-/** Double gain applied below the lower threshold. [inf] Was Ghidra DAT_000fc20c (DOS 0xfc20c). */
-#define g_collision_gain_a (DAT_000fc20c)
+/** Double gain applied below the lower threshold. [inf] (DOS 0xfc20c) */
+extern undefined1 g_collision_gain_a;  /**< DOS 0xfc20c */
 
-/** Double gain applied below the lower threshold (second axis). [inf] Was Ghidra DAT_000fc214 (DOS 0xfc214). */
-#define g_collision_gain_b (DAT_000fc214)
+/** Double gain applied below the lower threshold (second axis). [inf] (DOS 0xfc214) */
+extern undefined1 g_collision_gain_b;  /**< DOS 0xfc214 */
 
-/** Double upper speed threshold. [inf] Was Ghidra DAT_000fc21c (DOS 0xfc21c). */
-#define g_collision_speed_high (DAT_000fc21c)
+/** Double upper speed threshold. [inf] (DOS 0xfc21c) */
+extern undefined1 g_collision_speed_high;  /**< DOS 0xfc21c */
 
-/** Double gain applied above the upper threshold. [inf] Was Ghidra DAT_000fc224 (DOS 0xfc224). */
-#define g_collision_gain_c (DAT_000fc224)
+/** Double gain applied above the upper threshold. [inf] (DOS 0xfc224) */
+extern undefined1 g_collision_gain_c;  /**< DOS 0xfc224 */
 
-/** Double gain applied above the upper threshold (second axis). [inf] Was Ghidra DAT_000fc22c (DOS 0xfc22c). */
-#define g_collision_gain_d (DAT_000fc22c)
+/** Double gain applied above the upper threshold (second axis). [inf] (DOS 0xfc22c) */
+extern undefined1 g_collision_gain_d;  /**< DOS 0xfc22c */
 
-/** Double divisor converting elapsed ticks to seconds. [inf] Was Ghidra DAT_000fc24f (DOS 0xfc24f). */
-#define g_motion_tick_divisor (DAT_000fc24f)
+/** Double divisor converting elapsed ticks to seconds. [inf] (DOS 0xfc24f) */
+extern undefined1 g_motion_tick_divisor;  /**< DOS 0xfc24f */
 
-/** Float threshold of the turn multiplier trigger. [inf] Was Ghidra DAT_000fc25b (DOS 0xfc25b). */
-#define g_motion_turn_trigger (DAT_000fc25b)
+/** Float threshold of the turn multiplier trigger. [inf] (DOS 0xfc25b) */
+extern undefined1 g_motion_turn_trigger;  /**< DOS 0xfc25b */
 
-/** Double applied to the turn scale product. [inf] Was Ghidra DAT_000fc25f (DOS 0xfc25f). */
-#define g_motion_turn_scale (DAT_000fc25f)
+/** Double applied to the turn scale product. [inf] (DOS 0xfc25f) */
+extern undefined1 g_motion_turn_scale;  /**< DOS 0xfc25f */
 
-/** Double minimum slow-decay magnitude. [inf] Was Ghidra DAT_000fc267 (DOS 0xfc267). */
-#define g_motion_slow_decay_min (DAT_000fc267)
+/** Double minimum slow-decay magnitude. [inf] (DOS 0xfc267) */
+extern undefined1 g_motion_slow_decay_min;  /**< DOS 0xfc267 */
 
-/** Double minimum fast-decay magnitude. [inf] Was Ghidra DAT_000fc26f (DOS 0xfc26f). */
-#define g_motion_fast_decay_min (DAT_000fc26f)
+/** Double minimum fast-decay magnitude. [inf] (DOS 0xfc26f) */
+extern undefined1 g_motion_fast_decay_min;  /**< DOS 0xfc26f */
 
-/** Float minimum target speed. [inf] Was Ghidra DAT_000fc297 (DOS 0xfc297). */
-#define g_motion_min_speed (DAT_000fc297)
+/** Float minimum target speed. [inf] (DOS 0xfc297) */
+extern undefined1 g_motion_min_speed;  /**< DOS 0xfc297 */
 
-/** Float upper trigger of axis 0. [inf] Was Ghidra DAT_000fc2ab (DOS 0xfc2ab). */
-#define g_motion_x_hi (DAT_000fc2ab)
+/** Float upper trigger of axis 0. [inf] (DOS 0xfc2ab) */
+extern undefined1 g_motion_x_hi;  /**< DOS 0xfc2ab */
 
-/** Float step added on axis 0. [inf] Was Ghidra DAT_000fc2af (DOS 0xfc2af). */
-#define g_motion_x_step (DAT_000fc2af)
+/** Float step added on axis 0. [inf] (DOS 0xfc2af) */
+extern undefined1 g_motion_x_step;  /**< DOS 0xfc2af */
 
-/** Float maximum of axis 0. [inf] Was Ghidra DAT_000fc2b3 (DOS 0xfc2b3). */
-#define g_motion_x_max (DAT_000fc2b3)
+/** Float maximum of axis 0. [inf] (DOS 0xfc2b3) */
+extern undefined1 g_motion_x_max;  /**< DOS 0xfc2b3 */
 
-/** Float minimum of axis 0. [inf] Was Ghidra DAT_000fc2b7 (DOS 0xfc2b7). */
-#define g_motion_x_min (DAT_000fc2b7)
+/** Float minimum of axis 0. [inf] (DOS 0xfc2b7) */
+extern undefined1 g_motion_x_min;  /**< DOS 0xfc2b7 */
 
-/** Float upper trigger of axis 1. [inf] Was Ghidra DAT_000fc2bb (DOS 0xfc2bb). */
-#define g_motion_y_hi (DAT_000fc2bb)
+/** Float upper trigger of axis 1. [inf] (DOS 0xfc2bb) */
+extern undefined1 g_motion_y_hi;  /**< DOS 0xfc2bb */
 
-/** Float step added on axis 1. [inf] Was Ghidra DAT_000fc2bf (DOS 0xfc2bf). */
-#define g_motion_y_step (DAT_000fc2bf)
+/** Float step added on axis 1. [inf] (DOS 0xfc2bf) */
+extern undefined1 g_motion_y_step;  /**< DOS 0xfc2bf */
 
-/** Float maximum of axis 1. [inf] Was Ghidra DAT_000fc2c3 (DOS 0xfc2c3). */
-#define g_motion_y_max (DAT_000fc2c3)
+/** Float maximum of axis 1. [inf] (DOS 0xfc2c3) */
+extern undefined1 g_motion_y_max;  /**< DOS 0xfc2c3 */
 
-/** Float minimum of axis 1. [inf] Was Ghidra DAT_000fc2c7 (DOS 0xfc2c7). */
-#define g_motion_y_min (DAT_000fc2c7)
+/** Float minimum of axis 1. [inf] (DOS 0xfc2c7) */
+extern undefined1 g_motion_y_min;  /**< DOS 0xfc2c7 */
 
-/** Float upper trigger of axis 2. [inf] Was Ghidra DAT_000fc2cb (DOS 0xfc2cb). */
-#define g_motion_z_hi (DAT_000fc2cb)
+/** Float upper trigger of axis 2. [inf] (DOS 0xfc2cb) */
+extern undefined1 g_motion_z_hi;  /**< DOS 0xfc2cb */
 
-/** Float step added on axis 2. [inf] Was Ghidra DAT_000fc2cf (DOS 0xfc2cf). */
-#define g_motion_z_step (DAT_000fc2cf)
+/** Float step added on axis 2. [inf] (DOS 0xfc2cf) */
+extern undefined1 g_motion_z_step;  /**< DOS 0xfc2cf */
 
-/** Float maximum of axis 2. [inf] Was Ghidra DAT_000fc2d3 (DOS 0xfc2d3). */
-#define g_motion_z_max (DAT_000fc2d3)
+/** Float maximum of axis 2. [inf] (DOS 0xfc2d3) */
+extern undefined1 g_motion_z_max;  /**< DOS 0xfc2d3 */
 
-/** Float minimum of axis 2. [inf] Was Ghidra DAT_000fc2d7 (DOS 0xfc2d7). */
-#define g_motion_z_min (DAT_000fc2d7)
+/** Float minimum of axis 2. [inf] (DOS 0xfc2d7) */
+extern undefined1 g_motion_z_min;  /**< DOS 0xfc2d7 */
 
-/** Float floor for the X input. [inf] Was Ghidra DAT_000fc2db (DOS 0xfc2db). */
-#define g_motion_x_floor (DAT_000fc2db)
+/** Float floor for the X input. [inf] (DOS 0xfc2db) */
+extern undefined1 g_motion_x_floor;  /**< DOS 0xfc2db */
 
-/** Float floor for the Y input. [inf] Was Ghidra DAT_000fc2df (DOS 0xfc2df). */
-#define g_motion_y_floor (DAT_000fc2df)
+/** Float floor for the Y input. [inf] (DOS 0xfc2df) */
+extern undefined1 g_motion_y_floor;  /**< DOS 0xfc2df */
 
-/** Float floor for the Z input. [inf] Was Ghidra DAT_000fc2e3 (DOS 0xfc2e3). */
-#define g_motion_z_floor (DAT_000fc2e3)
+/** Float floor for the Z input. [inf] (DOS 0xfc2e3) */
+extern undefined1 g_motion_z_floor;  /**< DOS 0xfc2e3 */
 
-/** Key-repeat deadline A in space_flight_keys. [inf] Was Ghidra DAT_00211298 (DOS 0x211298). */
-#define g_flightkey_deadline_a (DAT_00211298)
+/** Key-repeat deadline A in space_flight_keys. [inf] (DOS 0x211298) */
+extern undefined4 g_flightkey_deadline_a;  /**< DOS 0x211298 */
 
-/** Key-repeat deadline B. [inf] Was Ghidra DAT_0021129c (DOS 0x21129c). */
-#define g_flightkey_deadline_b (DAT_0021129c)
+/** Key-repeat deadline B. [inf] (DOS 0x21129c) */
+extern undefined4 g_flightkey_deadline_b;  /**< DOS 0x21129c */
 
-/** Key-repeat deadline C. [inf] Was Ghidra DAT_002112a0 (DOS 0x2112a0). */
-#define g_flightkey_deadline_c (DAT_002112a0)
+/** Key-repeat deadline C. [inf] (DOS 0x2112a0) */
+extern undefined4 g_flightkey_deadline_c;  /**< DOS 0x2112a0 */
 
-/** Deadline set to now + 1 second (0x123). [inf] Was Ghidra DAT_002112a4 (DOS 0x2112a4). */
-#define g_flightkey_deadline_d (DAT_002112a4)
+/** Deadline set to now + 1 second (0x123). [inf] (DOS 0x2112a4) */
+extern undefined4 g_flightkey_deadline_d;  /**< DOS 0x2112a4 */
 
-/** Key-repeat deadline E. [inf] Was Ghidra DAT_002112a8 (DOS 0x2112a8). */
-#define g_flightkey_deadline_e (DAT_002112a8)
+/** Key-repeat deadline E. [inf] (DOS 0x2112a8) */
+extern undefined4 g_flightkey_deadline_e;  /**< DOS 0x2112a8 */
 
-/** Deadline set to now + 0x48 ticks. [inf] Was Ghidra DAT_002112c4 (DOS 0x2112c4). */
-#define g_flightkey_deadline_f (DAT_002112c4)
+/** Deadline set to now + 0x48 ticks. [inf] (DOS 0x2112c4) */
+extern undefined4 g_flightkey_deadline_f;  /**< DOS 0x2112c4 */
 
-/** Flag set to 1 when a flight key is held. [inf] Was Ghidra DAT_002112b4 (DOS 0x2112b4). */
-#define g_flightkey_flag_a (DAT_002112b4)
+/** Flag set to 1 when a flight key is held. [inf] (DOS 0x2112b4) */
+extern undefined1 g_flightkey_flag_a;  /**< DOS 0x2112b4 */
 
-/** Flight key state flag B. [inf] Was Ghidra DAT_002112bc (DOS 0x2112bc). */
-#define g_flightkey_flag_b (DAT_002112bc)
+/** Flight key state flag B. [inf] (DOS 0x2112bc) */
+extern undefined4 g_flightkey_flag_b;  /**< DOS 0x2112bc */
 
-/** Flight key state flag C. [inf] Was Ghidra DAT_002112b8 (DOS 0x2112b8). */
-#define g_flightkey_flag_c (DAT_002112b8)
+/** Flight key state flag C. [inf] (DOS 0x2112b8) */
+extern undefined4 g_flightkey_flag_c;  /**< DOS 0x2112b8 */
 
-/** Flight key state flag D. [inf] Was Ghidra DAT_002112c0 (DOS 0x2112c0). */
-#define g_flightkey_flag_d (DAT_002112c0)
+/** Flight key state flag D. [inf] (DOS 0x2112c0) */
+extern undefined4 g_flightkey_flag_d;  /**< DOS 0x2112c0 */
 
-/** Runtime helper (float compare/convert) called by texture_update_ship_motion/8c405. [inf] Was Ghidra vec_to_renderer (DOS 0xbb658). */
+/** Runtime helper (float compare/convert) called by texture_update_ship_motion/8c405. [inf] (DOS 0xbb658) */
 #define texture_motion_helper_a vec_to_renderer
 
-/** Second runtime helper called by texture_update_ship_motion/8c405. [inf] Was Ghidra object_set_angles (DOS 0xbb69c). */
+/** Second runtime helper called by texture_update_ship_motion/8c405. [inf] (DOS 0xbb69c) */
 #define texture_motion_helper_b object_set_angles
 }
 
@@ -535,12 +551,12 @@ void texture_grid_init(void)
   uint idx;
   int color;
 
-  for (idx = 0; idx < *(uint *)g_Combat_211380; idx++) {
-    color = *(int *)(&g_tex_ship_table + (*(int *)(*(int *)(&g_Combat_211380->field_0x10 + idx * 4) + 0x15) >> 0x18) * 4);
-    texture_grid_init_ship(*(undefined4 *)(&g_Combat_211380->field_0x10 + idx * 4), color, color);
+  for (idx = 0; idx < *(uint *)g_combat_state; idx++) {
+    color = *(int *)(&g_tex_ship_table + (*(int *)(*(int *)(&g_combat_state->field_0x10 + idx * 4) + 0x15) >> 0x18) * 4);
+    texture_grid_init_ship(*(undefined4 *)(&g_combat_state->field_0x10 + idx * 4), color, color);
   }
-  memset(&DAT_002110d0, 0, 0x1a4);
-  memcpy(&DAT_002110b8, (void *)(*(int *)&g_Combat_211380->field_0xc + 300), 0xc);
+  memset(((undefined1 *)g_tactical_grid), 0, 0x1a4);
+  memcpy(((undefined4 *)&g_grid_previous_position), (void *)(*(int *)&g_combat_state->field_0xc + 300), 0xc);
 }
 
 /** @brief Sets a ship's starting state on the tactical grid. */
@@ -567,8 +583,8 @@ void texture_grid_draw(void)
   char **ships;
   uint count;
 
-  ships = (char **)&g_Combat_211380->field_0x10;
-  count = *(uint *)g_Combat_211380;
+  ships = (char **)&g_combat_state->field_0x10;
+  count = *(uint *)g_combat_state;
   if (((int)(g_tex_flash_deadline_a - g_game_clock) > 0 ? (int)(g_tex_flash_deadline_a - g_game_clock) : -(int)(g_tex_flash_deadline_a - g_game_clock)) > 0xb5e) {
     g_tex_flash_deadline_a = g_game_clock;
   }
@@ -591,15 +607,15 @@ void texture_grid_draw(void)
       g_space_menu_enabled = 0;
       g_tex_flash_a_on = 0;
       if (g_tex_power_percent == 0) {
-        *(uint *)(*(int *)&g_Combat_211380->field_0xc + 0x28) |= 0x800000;
+        *(uint *)(*(int *)&g_combat_state->field_0xc + 0x28) |= 0x800000;
       }
       else {
-        *(uint *)(*(int *)&g_Combat_211380->field_0xc + 0x28) |= 0x1000000;
+        *(uint *)(*(int *)&g_combat_state->field_0xc + 0x28) |= 0x1000000;
       }
     }
     else {
-      *(uint *)(*(int *)&g_Combat_211380->field_0xc + 0x28) &= ~0x800000;
-      *(uint *)(*(int *)&g_Combat_211380->field_0xc + 0x28) &= ~0x1000000;
+      *(uint *)(*(int *)&g_combat_state->field_0xc + 0x28) &= ~0x800000;
+      *(uint *)(*(int *)&g_combat_state->field_0xc + 0x28) &= ~0x1000000;
       g_space_selection_active = 1;
       g_tex_flash_a_on = 1;
     }
@@ -613,37 +629,24 @@ void texture_grid_draw(void)
   }
 }
 
-/** A horizontal tactical-grid segment, terminated by a zero screen row. */
-struct TacticalGridLine {
-  int left;
-  int right;
-  int y;
-};
-
-struct FlightVec3 {
-  float x;
-  float y;
-  float z;
-};
-
-/** Global tactical grid. [inf] Was Ghidra DAT_002110d0 (DOS 0x2110d0). */
-#define g_tactical_grid ((TacticalGridLine *)&DAT_002110d0)
-/** Global grid previous position. [inf] Was Ghidra DAT_002110b8 (DOS 0x2110b8). */
-#define g_grid_previous_position (*(FlightVec3 *)&DAT_002110b8)
-/** Global grid camera delta. [inf] Was Ghidra DAT_002110c4 (DOS 0x2110c4). */
-#define g_grid_camera_delta (*(FlightVec3 *)&DAT_002110c4)
-/** Global grid offset x. [inf] Was Ghidra DAT_00211280 (DOS 0x211280). */
-#define g_grid_offset_x (*(float *)&DAT_00211280)
-/** Global grid offset y. [inf] Was Ghidra DAT_00211284 (DOS 0x211284). */
-#define g_grid_offset_y (*(float *)&DAT_00211284)
-/** Global grid offset depth. [inf] Was Ghidra DAT_00211288 (DOS 0x211288). */
-#define g_grid_offset_depth (*(float *)&DAT_00211288)
-/** Global grid pixel x. [inf] Was Ghidra DAT_0021128c (DOS 0x21128c). */
-#define g_grid_pixel_x (*(int *)&DAT_0021128c)
-/** Global grid pixel y. [inf] Was Ghidra DAT_00211290 (DOS 0x211290). */
-#define g_grid_pixel_y (*(int *)&DAT_00211290)
-/** Global grid pixel depth. [inf] Was Ghidra DAT_00211294 (DOS 0x211294). */
-#define g_grid_pixel_depth (*(int *)&DAT_00211294)
+/** Global tactical grid. [inf] (DOS 0x2110d0) */
+extern TacticalGridLine g_tactical_grid[];  /**< DOS 0x2110d0 */
+/** Global grid previous position. [inf] (DOS 0x2110b8) */
+extern FlightVec3 g_grid_previous_position;  /**< DOS 0x2110b8 */
+/** Global grid camera delta. [inf] (DOS 0x2110c4) */
+extern FlightVec3 g_grid_camera_delta;  /**< DOS 0x2110c4 */
+/** Global grid offset x. [inf] (DOS 0x211280) */
+extern float g_grid_offset_x;  /**< DOS 0x211280 */
+/** Global grid offset y. [inf] (DOS 0x211284) */
+extern float g_grid_offset_y;  /**< DOS 0x211284 */
+/** Global grid offset depth. [inf] (DOS 0x211288) */
+extern float g_grid_offset_depth;  /**< DOS 0x211288 */
+/** Global grid pixel x. [inf] (DOS 0x21128c) */
+extern int g_grid_pixel_x;  /**< DOS 0x21128c */
+/** Global grid pixel y. [inf] (DOS 0x211290) */
+extern int g_grid_pixel_y;  /**< DOS 0x211290 */
+/** Global grid pixel depth. [inf] (DOS 0x211294) */
+extern int g_grid_pixel_depth;  /**< DOS 0x211294 */
 
 /** Ship position, grid spacing, and projection scratch for rendering the grid. */
 struct TacticalGridFrame {
@@ -673,7 +676,7 @@ void texture_draw_tactical_grid(int view, undefined4 scene)
   memset(g_tactical_grid, 0, 35 * sizeof(TacticalGridLine));
   frame.spacing = g_tactical_grid_spacing;
   frame.cell_count = 0xc1 / frame.spacing;
-  memcpy(&frame.position, (const void *)(*(int *)&g_Combat_211380->field_0xc + 0x12c), sizeof(frame.position));
+  memcpy(&frame.position, (const void *)(*(int *)&g_combat_state->field_0xc + 0x12c), sizeof(frame.position));
   g_grid_camera_delta.x = g_grid_previous_position.x - frame.position.x;
   g_grid_camera_delta.y = g_grid_previous_position.y - frame.position.y;
   g_grid_camera_delta.z = g_grid_previous_position.z - frame.position.z;
@@ -753,7 +756,7 @@ struct TacticalGridView {
 };
 
 extern TacticalGridView g_grid_view;   /**< DOS 0x167ae8 */
-extern float g_grid_turn;               /**< DOS 0x167ee4: advanced 0.75 by each grid zoom */
+extern float g_camera_zoom;               /**< DOS 0x167ee4: advanced 0.75 by each grid zoom */
 
 /** The part of a combat ship that draws it on the tactical grid. */
 struct TacticalMark {
@@ -855,7 +858,7 @@ void texture_grid_plot_ships(TacticalMark **ships, uint count)
   }
   for (i = 0; i < count; i++) {
     if (ships[i]->visible != (signed char)'\0') {
-      if ((int)ships[i] == *(int *)&g_Combat_211380->field_0x4) {
+      if ((int)ships[i] == *(int *)&g_combat_state->field_0x4) {
         if (g_tex_flash_b_on != (undefined1)0) {
           screen_draw_vline(ships[i]->x, ships[i]->y + g_tex_ship_list, ships[i]->ground_y, ships[i]->color);
           cpputils_fill_rect(ships[i]->x - g_tex_ship_list, ships[i]->y - g_tex_ship_list, ships[i]->x + g_tex_ship_list, ships[i]->y + g_tex_ship_list, ships[i]->color);
@@ -923,9 +926,9 @@ void texture_grid_zoom_out(void)
   int i;
 
   if (g_grid_view.detail > 4) {
-    if (*(char *)(g_space_env_ptr + 0x74) != (char)0) {
-      texture_draw_tactical_grid(&g_Combat_211380->field_0x10, *(int *)g_Combat_211380);
-      texture_grid_erase_ships(&g_Combat_211380->field_0x10, *(int *)g_Combat_211380);
+    if (*(char *)(g_space_env + 0x74) != (char)0) {
+      texture_draw_tactical_grid(&g_combat_state->field_0x10, *(int *)g_combat_state);
+      texture_grid_erase_ships(&g_combat_state->field_0x10, *(int *)g_combat_state);
     }
     g_grid_view.zoom = 2.0f;
     g_grid_view.size = g_grid_view.size * g_grid_view.zoom;
@@ -935,8 +938,8 @@ void texture_grid_zoom_out(void)
     g_grid_view.scale_height = g_grid_view.zoom * g_grid_view.scale_height;
     g_grid_view.scale_height2 = g_grid_view.zoom * g_grid_view.scale_height2;
     g_grid_view.icon_size--;
-    for (n = 0; (unsigned)n < *(unsigned *)g_Combat_211380; n++) {
-      ship = ((char **)&g_Combat_211380->field_0x10)[n];
+    for (n = 0; (unsigned)n < *(unsigned *)g_combat_state; n++) {
+      ship = ((char **)&g_combat_state->field_0x10)[n];
       marks = (int *)(ship + 0x768);
       for (i = 0; i < 5; i++)
         screen_put_pixel(marks[i * 2], marks[i * 2 + 1], 0x82);
@@ -946,7 +949,7 @@ void texture_grid_zoom_out(void)
       memset(ship + 0x72c, 0, 0x3c);
       memset(ship + 0x768, 0, 0x3c);
     }
-    g_grid_turn = g_grid_turn + 0.75f;
+    g_camera_zoom = g_camera_zoom + 0.75f;
   }
 }
 
@@ -961,9 +964,9 @@ void texture_grid_zoom_in(void)
   int i;
 
   if (g_grid_view.detail < 0x40) {
-    if (*(char *)(g_space_env_ptr + 0x74) != (char)0) {
-      texture_draw_tactical_grid(&g_Combat_211380->field_0x10, *(int *)g_Combat_211380);
-      texture_grid_erase_ships(&g_Combat_211380->field_0x10, *(int *)g_Combat_211380);
+    if (*(char *)(g_space_env + 0x74) != (char)0) {
+      texture_draw_tactical_grid(&g_combat_state->field_0x10, *(int *)g_combat_state);
+      texture_grid_erase_ships(&g_combat_state->field_0x10, *(int *)g_combat_state);
     }
     g_grid_view.zoom = 0.5f;
     g_grid_view.size = g_grid_view.size * g_grid_view.zoom;
@@ -973,8 +976,8 @@ void texture_grid_zoom_in(void)
     g_grid_view.scale_height = g_grid_view.zoom * g_grid_view.scale_height;
     g_grid_view.scale_height2 = g_grid_view.zoom * g_grid_view.scale_height2;
     g_grid_view.icon_size++;
-    for (n = 0; (unsigned)n < *(unsigned *)g_Combat_211380; n++) {
-      ship = ((char **)&g_Combat_211380->field_0x10)[n];
+    for (n = 0; (unsigned)n < *(unsigned *)g_combat_state; n++) {
+      ship = ((char **)&g_combat_state->field_0x10)[n];
       marks = (int *)(ship + 0x768);
       for (i = 0; i < 5; i++)
         screen_put_pixel(marks[i * 2], marks[i * 2 + 1], 0x82);
@@ -984,7 +987,7 @@ void texture_grid_zoom_in(void)
       memset(ship + 0x72c, 0, 0x3c);
       memset(ship + 0x768, 0, 0x3c);
     }
-    g_grid_turn = g_grid_turn + -0.75f;
+    g_camera_zoom = g_camera_zoom + -0.75f;
   }
 }
 
@@ -998,7 +1001,7 @@ void texture_grid_erase_ship(int ship)
   icon_sz = g_tex_ship_list;
   half_sz = (int)g_tex_ship_list >> 1;
   if (*(signed char *)(ship + 0x7a4) != (signed char)'\0') {
-    if (*(signed char *)(ship + 0x711) != (signed char)'\0' && *(byte *)(g_space_env_ptr + 0x74) == 1 && g_ui_mode == 7) {
+    if (*(signed char *)(ship + 0x711) != (signed char)'\0' && *(byte *)(g_space_env + 0x74) == 1 && g_ui_mode == 7) {
       screen_draw_vline(*(undefined4 *)(ship + 0x71c), *(int *)(ship + 0x720) + g_tex_ship_list, *(undefined4 *)(ship + 0x728), 0x82);
       cpputils_fill_rect(*(int *)(ship + 0x71c) - g_tex_ship_list, *(int *)(ship + 0x720) - g_tex_ship_list, *(int *)(ship + 0x71c) + g_tex_ship_list, *(int *)(ship + 0x720) + g_tex_ship_list, 0x82);
     }
@@ -1072,7 +1075,6 @@ char texture_ship_is_cloaked(int ship)
   return 1;
 }
 
-#define PTR_DAT_0010534c (*(char **)&PTR_DAT_0010534c)
 /** World extents and axis divisors for the tactical display projection. */
 struct TacticalProjection {
   int range;
@@ -1148,7 +1150,7 @@ void texture_draw_tactical_track(int ship, int points, unsigned char color)
   int heading_y;
 
   for (i = 0; i < 5; i++) {
-    pixel = (char *)(PTR_DAT_0010534c + track[i * 2 + 1] * g_screen_width + track[i * 2]);
+    pixel = (char *)((*(char **)&g_frame_buffer) + track[i * 2 + 1] * g_screen_width + track[i * 2]);
     screen_put_pixel(track[i * 2], track[i * 2 + 1], 0x82);
     if (((Vec3f *)points)[i].x == 0.0 && ((Vec3f *)points)[i].y == 0.0) {
       continue;
@@ -1164,7 +1166,7 @@ void texture_draw_tactical_track(int ship, int points, unsigned char color)
       screen_x = projected_x + horizontal_skew + 0x8d;
       screen_y = 0xf2 - (projected_y + vertical_depth);
       if (screen_x >= 0xc && screen_x <= 0x133 && screen_y >= 0x1e && 0x120 - (int)g_tex_ship_list * 2 >= screen_y) {
-        pixel = (char *)(screen_y * g_screen_width + (int)PTR_DAT_0010534c + screen_x);
+        pixel = (char *)(screen_y * g_screen_width + (int)(*(char **)&g_frame_buffer) + screen_x);
         screen_put_pixel(screen_x, screen_y, color);
         track[i * 2] = screen_x;
         track[i * 2 + 1] = screen_y;
@@ -1216,7 +1218,7 @@ void texture_draw_tactical_track(int ship, int points, unsigned char color)
     screen_draw_line(track[i], track[i + 1], track[i + 2], track[i + 3], 0x82);
   }
   screen_draw_line(screen_x, screen_y, heading_x, heading_y, 0x85);
-  pixel = (char *)(heading_y * g_screen_width + (int)PTR_DAT_0010534c + heading_x);
+  pixel = (char *)(heading_y * g_screen_width + (int)(*(char **)&g_frame_buffer) + heading_x);
   screen_put_pixel(heading_x, heading_y, color);
   track[i] = screen_x;
   track[i + 1] = screen_y;
@@ -1225,7 +1227,6 @@ void texture_draw_tactical_track(int ship, int points, unsigned char color)
 }
 
 #undef TACTICAL_HEADING_COORD
-#undef PTR_DAT_0010534c
 
 extern int g_grid_dots[100];          /**< DOS 0x210f28: each torpedo's dot on the grid as x << 16 | y, 0 = none */
 extern char *g_torpedoes;              /**< DOS 0x210e98: 100 torpedo records of 0x58 bytes (byte +1 active, position +0x24) */
@@ -1343,7 +1344,7 @@ void texture_avoid_collision(int ship)
     frame.player_ship = 1;
   }
   if ((!frame.player_ship || (frame.player_ship && *(byte *)(ship + 0x554))) ||
-      (frame.player_ship && *(byte *)(g_space_env_ptr + 0x75))) {
+      (frame.player_ship && *(byte *)(g_space_env + 0x75))) {
     frame.automatic_steering = 1;
   }
 
@@ -1410,13 +1411,13 @@ void texture_avoid_collision(int ship)
       frame.steering_axis[2] = (float)frame.axis_step;
       frame.steering->throttle = 100.0f;
       if (*(float *)(ship + 0x194) < *(double *)&g_collision_speed_low) {
-        *(float *)(ship + 0x194) += *(float *)&g_space_ratio * *(double *)&g_collision_gain_a;
-        *(float *)(ship + 0x190) += *(float *)&g_space_ratio * *(double *)&g_collision_gain_b;
+        *(float *)(ship + 0x194) += *(float *)&g_frame_seconds * *(double *)&g_collision_gain_a;
+        *(float *)(ship + 0x190) += *(float *)&g_frame_seconds * *(double *)&g_collision_gain_b;
       }
       else {
         if (*(float *)(ship + 0x194) > *(double *)&g_collision_speed_high) {
-          *(float *)(ship + 0x194) -= *(float *)&g_space_ratio * *(double *)&g_collision_gain_c;
-          *(float *)(ship + 0x190) -= *(float *)&g_space_ratio * *(double *)&g_collision_gain_d;
+          *(float *)(ship + 0x194) -= *(float *)&g_frame_seconds * *(double *)&g_collision_gain_c;
+          *(float *)(ship + 0x190) -= *(float *)&g_frame_seconds * *(double *)&g_collision_gain_d;
         }
         frame.steering->throttle = 0.0f;
       }
@@ -1595,19 +1596,19 @@ struct TextureMotionUpdate {
   float yaw_change;
 };
 
-/** Global ship turn speed limit. [inf] Was Ghidra DAT_00167d28 (DOS 0x167d28). */
-#define ship_turn_speed_limit (*(const float *)&DAT_00167d28)
-/** Global ship turn at speed. [inf] Was Ghidra DAT_00167d2c (DOS 0x167d2c). */
-#define ship_turn_at_speed ((const float *)&DAT_00167d2c)
-/** Global ship rotation curve. [inf] Was Ghidra DAT_00167b3c (DOS 0x167b3c). */
-#define ship_rotation_curve ((const int *)&DAT_00167b3c)
+/** Global ship turn speed limit. [inf] (DOS 0x167d28) */
+extern const float ship_turn_speed_limit;  /**< DOS 0x167d28 */
+/** Global ship turn at speed. [inf] (DOS 0x167d2c) */
+extern const float ship_turn_at_speed[];  /**< DOS 0x167d2c */
+/** Global ship rotation curve. [inf] (DOS 0x167b3c) */
+extern const int ship_rotation_curve[];  /**< DOS 0x167b3c */
 /** Size and sign of a number, as the original's macros evaluate them. */
 #define MOTION_ABS(x) ((x) > 0 ? (x) : -(x))
 #define MOTION_FABS(x) (0.0f < (x) ? (x) : -(x))
 #define MOTION_SIGN(x) ((x) > 0 ? 1 : ((x) < 0 ? -1 : 0))
 
-/** Global ship throttle curve. [inf] Was Ghidra DAT_00167c8c (DOS 0x167c8c). */
-#define ship_throttle_curve ((const float *)&DAT_00167c8c)
+/** Global ship throttle curve. [inf] (DOS 0x167c8c) */
+extern const float ship_throttle_curve[];  /**< DOS 0x167c8c */
 /** @brief Updates a ship's turn, position and renderer pose for the elapsed game time.
  *  @note DOS VA 0x8bc67, 1950 bytes. */
 void texture_update_ship_motion(int ship_address, char scaled_steering)
@@ -1733,10 +1734,6 @@ void texture_update_ship_motion(int ship_address, char scaled_steering)
 }
 
 
-#undef ship_turn_speed_limit
-#undef ship_turn_at_speed
-#undef ship_rotation_curve
-#undef ship_throttle_curve
 
 int texture_motion_helper_a(...);
 int texture_motion_helper_b(...);
@@ -1962,7 +1959,7 @@ void space_flight_keys(FlightControlState *controls)
         break;
       case 9:
         if ((int)g_flightkey_deadline_a < (int)g_game_clock) {
-          weapons_fire_phasers(*(undefined4 *)&g_Combat_211380->field_0xc);
+          weapons_fire_phasers(*(undefined4 *)&g_combat_state->field_0xc);
           g_flightkey_deadline_a = g_game_clock + 0x123;
         }
         else {
@@ -1973,7 +1970,7 @@ void space_flight_keys(FlightControlState *controls)
         break;
       case 10:
         if ((int)g_flightkey_deadline_b < (int)g_game_clock) {
-          weapons_fire_torpedo(*(undefined4 *)&g_Combat_211380->field_0xc,0,0);
+          weapons_fire_torpedo(*(undefined4 *)&g_combat_state->field_0xc,0,0);
           g_flightkey_deadline_b = g_game_clock + 0x123;
         }
         else {
@@ -2034,37 +2031,37 @@ void space_flight_keys(FlightControlState *controls)
         exit_esc_menu();
         break;
       case 0x200:
-        camera_cut_to(*(undefined4 *)&g_Combat_211380->field_0xc, 0xc);
+        camera_cut_to(*(undefined4 *)&g_combat_state->field_0xc, 0xc);
         break;
       case 0x300:
-        camera_cut_to(*(undefined4 *)&g_Combat_211380->field_0xc, 0);
+        camera_cut_to(*(undefined4 *)&g_combat_state->field_0xc, 0);
         break;
       case 0x400:
-        if (*(int *)&g_Combat_211380->field_0x4 != 0)
-          camera_cut_to(*(undefined4 *)&g_Combat_211380->field_0x4, 0xc);
+        if (*(int *)&g_combat_state->field_0x4 != 0)
+          camera_cut_to(*(undefined4 *)&g_combat_state->field_0x4, 0xc);
         break;
       case 0x500:
-        camera_cut_to(*(undefined4 *)&g_Combat_211380->field_0xc, 0x12);
+        camera_cut_to(*(undefined4 *)&g_combat_state->field_0xc, 0x12);
         break;
       case 0x600:
-        camera_cut_to(*(undefined4 *)&g_Combat_211380->field_0xc, 5);
+        camera_cut_to(*(undefined4 *)&g_combat_state->field_0xc, 5);
         break;
       case 0x700:
-        camera_cut_to(*(undefined4 *)&g_Combat_211380->field_0xc, 7);
+        camera_cut_to(*(undefined4 *)&g_combat_state->field_0xc, 7);
         break;
       case 0x800:
-        camera_cut_to(*(undefined4 *)&g_Combat_211380->field_0xc, 0x11);
+        camera_cut_to(*(undefined4 *)&g_combat_state->field_0xc, 0x11);
         break;
       case 0x900:
-        camera_cut_to(*(undefined4 *)&g_Combat_211380->field_0xc, 9);
+        camera_cut_to(*(undefined4 *)&g_combat_state->field_0xc, 9);
         break;
       case 0xa00:
-        camera_step_orbit((int)(*(float *)&g_space_ratio * 1380.0f));
-        camera_cut_to(*(undefined4 *)&g_Combat_211380->field_0xc, 0xe);
+        camera_step_orbit((int)(*(float *)&g_frame_seconds * 1380.0f));
+        camera_cut_to(*(undefined4 *)&g_combat_state->field_0xc, 0xe);
         break;
       case 0xb00:
-        camera_step_orbit(-(int)(*(float *)&g_space_ratio * 1380.0f));
-        camera_cut_to(*(undefined4 *)&g_Combat_211380->field_0xc, 0xe);
+        camera_step_orbit(-(int)(*(float *)&g_frame_seconds * 1380.0f));
+        camera_cut_to(*(undefined4 *)&g_combat_state->field_0xc, 0xe);
         break;
       case 0x3b00:
         f1_help_screen();
@@ -2096,9 +2093,9 @@ void space_flight_keys(FlightControlState *controls)
         switch (command) {
         case 0x2000:
           mono_print("Destroy");
-          if (*(int *)&g_Combat_211380->field_0x4 != 0) {
-            fx_ship_destroyed(*(undefined4 *)&g_Combat_211380->field_0x4);
-            camera_cut_to(*(undefined4 *)&g_Combat_211380->field_0x4,0xc);
+          if (*(int *)&g_combat_state->field_0x4 != 0) {
+            fx_ship_destroyed(*(undefined4 *)&g_combat_state->field_0x4);
+            camera_cut_to(*(undefined4 *)&g_combat_state->field_0x4,0xc);
           }
           g_flight_latch_a = 0;
           break;
@@ -2117,37 +2114,37 @@ void space_flight_keys(FlightControlState *controls)
           break;
         case 0x2e00:
           mono_print("Cloak");
-          if (*(int *)&g_Combat_211380->field_0xc != 0) {
-            *(byte *)(*(int *)&g_Combat_211380->field_0xc + 0x29) |= 0x20;
-            camera_cut_to(*(undefined4 *)&g_Combat_211380->field_0xc,0);
-            if (*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x110) == 0) {
-              fx_cloak_begin(*(undefined4 *)&g_Combat_211380->field_0xc);
+          if (*(int *)&g_combat_state->field_0xc != 0) {
+            *(byte *)(*(int *)&g_combat_state->field_0xc + 0x29) |= 0x20;
+            camera_cut_to(*(undefined4 *)&g_combat_state->field_0xc,0);
+            if (*(int *)(*(int *)&g_combat_state->field_0xc + 0x110) == 0) {
+              fx_cloak_begin(*(undefined4 *)&g_combat_state->field_0xc);
             }
             else {
-              fx_decloak_begin(*(undefined4 *)&g_Combat_211380->field_0xc);
+              fx_decloak_begin(*(undefined4 *)&g_combat_state->field_0xc);
             }
           }
           g_flight_latch_a = 0;
           break;
         case 0x1100:
           mono_print("Warp");
-          flight_combined_reactor_output(*(undefined4 *)&g_Combat_211380->field_0xc);
+          flight_combined_reactor_output(*(undefined4 *)&g_combat_state->field_0xc);
           g_flight_latch_b = 0;
           g_flightkey_deadline_f = 0;
           break;
         case 0x1f00:
           mono_print("Speed");
-          if (*(int *)&g_Combat_211380->field_0xc != 0) {
-            *(undefined4 *)(*(int *)&g_Combat_211380->field_0xc + 0x1ac) = 0x44e10000;
-            *(undefined4 *)(*(int *)&g_Combat_211380->field_0xc + 0x1a8) = 0x4479c000;
-            *(undefined4 *)(*(int *)&g_Combat_211380->field_0xc + 400) = 0x4479c000;
+          if (*(int *)&g_combat_state->field_0xc != 0) {
+            *(undefined4 *)(*(int *)&g_combat_state->field_0xc + 0x1ac) = 0x44e10000;
+            *(undefined4 *)(*(int *)&g_combat_state->field_0xc + 0x1a8) = 0x4479c000;
+            *(undefined4 *)(*(int *)&g_combat_state->field_0xc + 400) = 0x4479c000;
           }
           g_flight_latch_a = 0;
           break;
         case 0x1400:
           mono_print("Torps");
-          if (*(int *)&g_Combat_211380->field_0xc != 0) {
-            *(undefined4 *)(*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x564) + 0xa0) = 999;
+          if (*(int *)&g_combat_state->field_0xc != 0) {
+            *(undefined4 *)(*(int *)(*(int *)&g_combat_state->field_0xc + 0x564) + 0xa0) = 999;
           }
           g_flight_latch_a = 0;
           break;
@@ -2233,21 +2230,21 @@ void space_flight_keys(FlightControlState *controls)
     manual_input = true;
     controls->last_roll_tick = g_game_clock;
   }
-  if ((manual_input) && (*(signed char *)(*(int *)&g_Combat_211380->field_0xc + 0x554) != (signed char)'\0')) {
-    int engage_panel = *(int *)(g_space_env_ptr + 0x90);
+  if ((manual_input) && (*(signed char *)(*(int *)&g_combat_state->field_0xc + 0x554) != (signed char)'\0')) {
+    int engage_panel = *(int *)(g_space_env + 0x90);
 
     exit_engage_command(0);
-    if (*(signed char *)(g_space_env_ptr + 0x75) != (signed char)'\0') {
+    if (*(signed char *)(g_space_env + 0x75) != (signed char)'\0') {
       mech_toggle_tactical_delegate(0);
     }
     if ((g_space_init_mode == 3) && (g_ui_mode == 7)) {
       mech_space_toggle_button(engage_panel);
     }
     else {
-      *(undefined4 *)(engage_panel + 0x60) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x3c);
-      *(undefined4 *)(engage_panel + 100) = *(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x38);
+      *(undefined4 *)(engage_panel + 0x60) = *(undefined4 *)(*(int *)(g_space_env + 0xc) + 0x3c);
+      *(undefined4 *)(engage_panel + 100) = *(undefined4 *)(*(int *)(g_space_env + 0xc) + 0x38);
     }
-    if (*(signed char *)(*(int *)&g_Combat_211380->field_0xc + 0x554) == (signed char)'\0') {
+    if (*(signed char *)(*(int *)&g_combat_state->field_0xc + 0x554) == (signed char)'\0') {
       sound_cue_play(0xb,0);
     }
   }
@@ -2263,7 +2260,6 @@ void space_flight_keys(FlightControlState *controls)
   return;
 }
 
-extern undefined4 DAT_00159554;
 /** @brief Clears a flight smoothing record. [inf]
  *  @note DOS VA 0x8db70, 79 bytes. */
 void texture_flight_history_init(int param_1)
@@ -2273,7 +2269,7 @@ void texture_flight_history_init(int param_1)
   *(undefined4 *)(param_1 + 4) = 0;
   *(undefined4 *)(param_1 + 0xc) = 0;
   *(undefined4 *)(param_1 + 0x10) = 0;
-  *(undefined4 *)(param_1 + 0x20) = g_util_clip_limit;
+  *(undefined4 *)(param_1 + 0x20) = g_game_clock;
   *(undefined4 *)(param_1 + 0x18) = 0;
   return;
 }

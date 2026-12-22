@@ -20,17 +20,14 @@
 #include "tactics.h"
 #include "math3d.h"
 
-/** Linked list of loaded tactics scripts (tactics_load pushes onto it). [dec] Was Ghidra DAT_00210d98 (DOS 0x210d98). */
-#define g_tactics_scripts (DAT_00210d98)
+/** Linked list of loaded tactics scripts (tactics_load pushes onto it). [dec] (DOS 0x210d98) */
+extern undefined4 g_tactics_scripts;  /**< DOS 0x210d98 */
 
-/** Non-zero when the tactics system is active (set by tactics_do_enable). [dec] Was Ghidra DAT_00210d90 (DOS 0x210d90). */
-#define g_tactics_enabled (DAT_00210d90)
+/** Non-zero when the tactics system is active (set by tactics_do_enable). [dec] (DOS 0x210d90) */
 
-/** Name of the running tactic, printed in TACTIC> mono messages. [dec] Was Ghidra DAT_00210da4 (DOS 0x210da4). */
-#define g_tactic_name (DAT_00210da4)
+/** Name of the running tactic, printed in TACTIC> mono messages. [dec] (DOS 0x210da4) */
 
-/** Ship the running tactic controls (+0x1c4 flag byte, +0x1c scanner). [inf] Was Ghidra DAT_00210d9c (DOS 0x210d9c). */
-#define g_tactics_ship (DAT_00210d9c)
+/** Ship the running tactic controls (+0x1c4 flag byte, +0x1c scanner). [inf] (DOS 0x210d9c) */
 void tactics_do_clear_waypoint(void);
 void tactics_do_unknown(void);
 void tactics_do_bearing(void);
@@ -105,8 +102,6 @@ void tactics_detach(int param_1)
 }
 
 /** Ghidra artifact, not a real global: absolute low-memory addresses 4 and 8 used by tactics_detach (the decompile lost a base pointer, probably this+4 / this+8). DOS 0x4 / 0x8. */
-extern undefined4 DAT_00000004;
-extern undefined4 DAT_00000008;
 /** Load a tactic script file: a 0x70-byte SCRIPT (size +0, base +4, end +8, current +0xc, kernel page +0x14, cached flag
  *  +0x18, queue heads +0x2c, queue +0x54, running +0x58, name +0x5c, returns +0x6c) over the file's "TACTICS" image,
  *  added to the global script list.  The first page named "kernel" sets +0x14.  The copy-from-cache branch can never
@@ -230,7 +225,6 @@ void tactics_delegate(int param_1)
   return;
 }
 
-extern undefined * PTR_FUN_00166374;
 /** Run one instruction of a tactic script (current instruction at +0xc, end at +8): a WHEN statement, an action, a
  *  branch, or the end of a page.  Past the end, return to the last pushed address (+0x6c), or report an empty queue
  *  and park the script at its base (+4) + 0x6b.
@@ -342,8 +336,6 @@ void tactics_step(int script)
   }
 }
 
-extern undefined * PTR_FUN_001662bc;
-extern undefined * PTR_FUN_00166374;
 /** Evaluate the script's current event queue: for each entry whose WHEN handler holds, run its action.  A branch
  *  action (kind 2) becomes the script's current instruction (+0xc) and runs the button, branch, subroutine, oppose,
  *  idle or bad-branch handler, then marks the script (+0x58); an ordinary action (kind 1) runs the queue, waypoint and
@@ -455,8 +447,6 @@ void tactics_run_when_list(int script)
   }
 }
 
-extern undefined * PTR_FUN_001662bc;
-extern undefined * PTR_FUN_00166374;
 /** Run the script's current instruction as a WHEN statement: add it to the current event queue, then if its WHEN
  *  handler holds run its action as tactics_run_when_list does; otherwise, and after an ordinary action, step the
  *  current instruction past the action.
@@ -655,10 +645,10 @@ void tactics_do_flush(int script)
 void tactics_do_clear_waypoint(void)
 
 {
-  if (g_tactics_enabled != 0) {
-    mono_print("TACTIC> Way point cleared. (%s)\n",g_tactic_name);
+  if ((*(undefined4 *)&g_tactic_trace) != 0) {
+    mono_print("TACTIC> Way point cleared. (%s)\n",(*(undefined4 *)&g_tactic_owner));
   }
-  *(undefined1 *)(g_tactics_ship + 0x1c4) = 0;
+  *(undefined1 *)((*(undefined4 *)&g_tactic_ship) + 0x1c4) = 0;
   return;
 }
 
@@ -688,7 +678,7 @@ void tactics_do_idle(int script)
 void tactics_do_user_branch(int param_1,int *param_2)
 
 {
-  if (g_tactics_enabled != 0) {
+  if ((*(undefined4 *)&g_tactic_trace) != 0) {
     mono_print("TACTIC> User Branch!\n");
     mono_print("TACTIC> type    = %d\n",*param_2);
     mono_print("TACTIC> len     = %d\n",param_2[3]);
@@ -746,7 +736,7 @@ void tactics_do_pop(int param_1)
 
 {
   
-  if (g_tactics_enabled != 0) {
+  if ((*(undefined4 *)&g_tactic_trace) != 0) {
     mono_print("TACTIC> Queue popped.\n");
   }
   if (9 < *(uint *)(param_1 + 0x54)) {
@@ -759,7 +749,7 @@ void tactics_do_pop(int param_1)
   }
   *(undefined4 *)(*(int *)(param_1 + 0x54) * 4 + param_1 + 0x2c) = 0;
   if (*(int *)(param_1 + 0x54) == 0) {
-    mono_print("TACTIC> *ERROR* Event queue stack less than zero! (%s)\n",g_tactic_name);
+    mono_print("TACTIC> *ERROR* Event queue stack less than zero! (%s)\n",(*(undefined4 *)&g_tactic_owner));
   }
   else {
     *(int *)(param_1 + 0x54) = *(int *)(param_1 + 0x54) + -1;
@@ -781,7 +771,7 @@ void tactics_do_unknown(void)
 void tactics_do_bearing(void)
 
 {
-  if (g_tactics_enabled != 0) {
+  if ((*(undefined4 *)&g_tactic_trace) != 0) {
     mono_print("TACTIC> Set Bearing\n");
   }
   return;
@@ -792,7 +782,7 @@ void tactics_do_bearing(void)
 void tactics_do_oppose(undefined4 param_1)
 
 {
-  if (g_tactics_enabled != 0) {
+  if ((*(undefined4 *)&g_tactic_trace) != 0) {
     mono_print("TACTIC> Oppose\n");
   }
   return;
@@ -1050,10 +1040,10 @@ bool tactics_point_near_ship(float *point)
 
   if (point == 0)
     return false;
-  count = *(unsigned int *)g_Combat_211380;
+  count = *(unsigned int *)g_combat_state;
   for (i = 0; i < count; i++) {
-    radius = *(float *)(*(char **)(i * 4 + (char *)g_Combat_211380 + 0x10) + 0x2c) * 2.0f;
-    if (vec_distance((float *)(*(char **)(i * 4 + (char *)g_Combat_211380 + 0x10) + 0x12c), point) < radius)
+    radius = *(float *)(*(char **)(i * 4 + (char *)g_combat_state + 0x10) + 0x2c) * 2.0f;
+    if (vec_distance((float *)(*(char **)(i * 4 + (char *)g_combat_state + 0x10) + 0x12c), point) < radius)
       return true;
   }
   return false;
@@ -1253,10 +1243,10 @@ void tactics_do_debug_print(int param_1)
 void tactics_do_message(int param_1)
 
 {
-  if (g_tactics_enabled != 0) {
+  if ((*(undefined4 *)&g_tactic_trace) != 0) {
     mono_print("TACTIC> MESSAGE \"%s\"\n",param_1 + 4);
   }
-  scanner_add_message(*(undefined4 *)(g_tactics_ship + 0x1c),param_1 + 4);
+  scanner_add_message(*(undefined4 *)((*(undefined4 *)&g_tactic_ship) + 0x1c),param_1 + 4);
   return;
 }
 
@@ -1274,8 +1264,8 @@ void tactics_do_acquire(TacticAcquireAction *action)
 
   if (g_tactic_trace)
     mono_print("TACTIC> ACQUIRE %d\n", action->type);
-  for (i = 0; i < ((TacticCombat *)g_Combat_211380)->ship_count; i++) {
-    ship = ((TacticCombat *)g_Combat_211380)->ships[i];
+  for (i = 0; i < ((TacticCombat *)g_combat_state)->ship_count; i++) {
+    ship = ((TacticCombat *)g_combat_state)->ships[i];
     if (*(signed char *)(ship + 0x18) == action->type && ship != *(char **)(g_tactic_ship + 0x548)) {
       *(char **)(g_tactic_ship + 0x548) = ship;
       break;
@@ -1289,12 +1279,12 @@ void tactics_do_cloak(int *param_1)
 
 {
   if (*param_1 != 0) {
-    fx_cloak_begin(g_tactics_ship);
+    fx_cloak_begin((*(undefined4 *)&g_tactic_ship));
   }
   else {
-    fx_decloak_begin(g_tactics_ship);
+    fx_decloak_begin((*(undefined4 *)&g_tactic_ship));
   }
-  camera_request(g_tactics_ship,5,*(uint *)(g_tactics_ship + 200) | 0x10000);
+  camera_request((*(undefined4 *)&g_tactic_ship),5,*(uint *)((*(undefined4 *)&g_tactic_ship) + 200) | 0x10000);
   return;
 }
 
@@ -1303,7 +1293,7 @@ void tactics_do_cloak(int *param_1)
 void tactics_do_story(void)
 
 {
-  if (g_tactics_enabled != 0) {
+  if ((*(undefined4 *)&g_tactic_trace) != 0) {
     mono_print("TACTIC> Set Story\n");
   }
   return;
@@ -1383,7 +1373,7 @@ void tactics_do_switch(int script)
 void tactics_do_enable(undefined4 *param_1)
 
 {
-  g_tactics_enabled = *param_1;
+  (*(undefined4 *)&g_tactic_trace) = *param_1;
   return;
 }
 
@@ -1396,7 +1386,7 @@ void tactics_do_button(int script)
   char *insn;
 
   insn = *(char **)(script + 0xc);
-  if (g_tactic_ship != *(char **)((char *)g_Combat_211380 + 0xc)) {
+  if (g_tactic_ship != *(char **)((char *)g_combat_state + 0xc)) {
     *(char **)(script + 0xc) = TACTIC_NEXT(insn);
     return;
   }
@@ -1419,7 +1409,7 @@ void tactics_do_button(int script)
 void tactics_do_menu(int param_1)
 
 {
-  if (g_tactics_enabled != 0) {
+  if ((*(undefined4 *)&g_tactic_trace) != 0) {
     mono_print("TACTIC> Menu\n");
     mono_print("TACTIC> label   = %s\n",param_1 + 0x10);
     mono_print("TACTIC> id      = %d\n",*(undefined4 *)(param_1 + 4));

@@ -14,7 +14,7 @@
 210dc0 g_ai_active           int     # [dec] set by ai_0785e7
 158394 g_mouse_buttons       int     # [dec] sprite_027bff: both buttons (3) opens the debug UI
 159f38 g_location_table      void*   # [dec] astro_05060d: x*1e6+y*1e3+z location lookup table
-102a60 g_save_block_table    void*   # [dec] load_savegame: 9 {cookie, handler} pairs
+102a60 g_save_sections       void*   # [dec] load_savegame: 9 {cookie, handler} pairs
 168484 g_stock_line_table    void*   # [dec] lib3d_0b0874: stock failure lines by (action, result flags)
 16119c g_mission_crew        byte[]  # [data] away-team crew ids per world
 160a94 g_bridge_hotspots     void*   # [data] 11 records of 0x24 bytes read by bridge_178e88
@@ -153,9 +153,9 @@
 245b84 g_b15                 ushort[256] # [asm]
 23db84 g_inverse             uchar[32768] # [asm] 5:5:5 -> palette index
 23d984 g_pal_hicolour        ushort[256] # [asm]
-245f84 g_shade15             ushort[16384] # [asm] [64][256]
-23c784 g_fog_table           uchar[4352] # [asm] [17][256]
-24e384 g_light_table         uchar[8448] # [asm] [33][256]
+245f84 g_shade_tables        ushort[16384] # [asm] [64][256]
+23c784 g_fade_tables         uchar[4352] # [asm] [17][256]
+24e384 g_light_tables        uchar[8448] # [asm] [33][256]
 23c184 g_fade_r              uchar[256] # [asm]
 23c284 g_fade_g              uchar[256] # [asm]
 23c384 g_fade_b              uchar[256] # [asm]
@@ -178,9 +178,9 @@
 210d95 g_tactic_unlocked     char # [asm] ENGAGE UNLOCK after a lock
 1896a4 g_space_env           void* # [asm] space environment (panels at +0x18)
 210e04 g_space_redraw        char # [asm] redraw the space screen
-20f6e8 g_game_palette        uchar[768] # [asm] screen palette RGB
+20f6e8 g_palette             uchar[768] # [asm] screen palette RGB
 164c4c g_unit_cues           UnitCue[0x84] # [data] unit voice cues, 0x14 bytes each
-189558 g_unit_audio_enabled  char # [asm] unit voice cues enabled
+189558 g_sound_enabled       char # [asm] unit voice cues enabled
 167ae8 g_grid_view           TacticalGridView # [asm] tactical grid layout
 210f28 g_grid_dots           int[100] # [asm] torpedo dots on the tactical grid (x<<16|y)
 210e98 g_torpedoes           char* # [asm] 100 torpedo records, 0x58 bytes
@@ -203,6 +203,6 @@
 1604fc g_planet_numerals     char[][5] # [data] "I".."X"
 160530 g_moon_letters        char[][2] # [data] "a".."e"
 16053a g_orbit_distances     unsigned short[] # [data] {4,7,10,16,28,52,100,196,388,772,1540} orbit distances
-21075c g_sector_body_base_ptr short* # [asm] first body-state index per sector (513 shorts)
+21075c g_sector_body_base     short* # [asm] first body-state index per sector (513 shorts)
 21086c g_music_index         short # [asm] next sector music for sector -1
 16068c g_sector_music        unsigned short[512] # [asm] music per sector

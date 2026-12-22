@@ -57,91 +57,92 @@
 #include "mouse_poll.h"
 #include "newwins.h"
 #include "resmgr.h"
+extern undefined1 g_managed_windows;  /**< DOS 0x18a644 */
 
-/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] Was Ghidra DAT_00105340 (DOS 0x105340). */
-#define g_screen_width (DAT_00105340)
+/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
+extern undefined4 g_screen_width;  /**< DOS 0x105340 */
 
-/** Framebuffer height in pixels. [asm] Was Ghidra DAT_00105344 (DOS 0x105344). */
-#define g_screen_height (DAT_00105344)
+/** Framebuffer height in pixels. [asm] (DOS 0x105344) */
+extern undefined4 g_screen_height;  /**< DOS 0x105344 */
 
-/** Sound volume setting (read by sound_get_volume / shiploop_get_dat_102ac4). Lives in the INI/options data area. [asm] Was Ghidra DAT_00102ac4 (DOS 0x102ac4). */
-#define g_sound_volume (DAT_00102ac4)
+/** Sound volume setting (read by sound_get_volume / shiploop_get_dat_102ac4). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
+extern undefined4 g_sound_volume;  /**< DOS 0x102ac4 */
 
-/** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] Was Ghidra DAT_0018aa44 (DOS 0x18aa44). */
-#define g_main_window (DAT_0018aa44)
+/** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
+extern undefined1 g_main_window;  /**< DOS 0x18aa44 */
 
-/** Flag byte inside the main window record (+0x15); energize ORs 0x40 into it. [inf] Was Ghidra DAT_0018aa59 (DOS 0x18aa59). */
-#define g_main_window_flags (DAT_0018aa59)
+/** Flag byte inside the main window record (+0x15); energize ORs 0x40 into it. [inf] (DOS 0x18aa59) */
+extern undefined1 g_main_window_flags;  /**< DOS 0x18aa59 */
 
-/** Sprite list/manager passed to sprite_update_all. [inf] Was Ghidra DAT_0020fa10 (DOS 0x20fa10). */
-#define g_sprite_list (DAT_0020fa10)
+/** Sprite list/manager passed to sprite_update_all. [inf] (DOS 0x20fa10) */
+extern undefined1 g_sprite_list;  /**< DOS 0x20fa10 */
 
-/** Data directory prefix prepended to sttng.zip, MISC\ and VOICE\ resource paths. [dec] Was Ghidra DAT_001895f0 (DOS 0x1895f0). */
-#define g_data_dir_prefix (DAT_001895f0)
+/** Data directory prefix prepended to sttng.zip, MISC\ and VOICE\ resource paths. [dec] (DOS 0x1895f0) */
+extern undefined1 g_cd_path;  /**< DOS 0x1895f0 */
 
-/** Open zip record for the game resource archive (sttng.zip) used by resmgr. [dec] Was Ghidra DAT_0018aafc (DOS 0x18aafc). */
-#define g_resource_zip (DAT_0018aafc)
+/** Open zip record for the game resource archive (sttng.zip) used by resmgr. [dec] (DOS 0x18aafc) */
+extern undefined1 g_resource_zip;  /**< DOS 0x18aafc */
 
-/** Value copied into the sub-record at +0xc. [inf] Was Ghidra DAT_0021092c (DOS 0x21092c). */
-#define g_space_env_c (DAT_0021092c)
+/** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
+extern undefined4 g_sound_button;  /**< DOS 0x21092c */
 
-/** Boolean option toggled (!) by the admin menu panels. [inf] Was Ghidra DAT_00102abc (DOS 0x102abc). */
-#define g_admin_option_toggle (DAT_00102abc)
+/** Boolean option toggled (!) by the admin menu panels. [inf] (DOS 0x102abc) */
+extern undefined1 g_speech_text_enabled;  /**< DOS 0x102abc */
 
 /** Voices= of STTNG.INI: speech is played. Raising the sound volume in the admin menu switches it on. [data] INI table 0x102b6c; DOS 0x18955a. */
-#define g_voices_on (DAT_0018955a)
+extern undefined1 g_voices_on;  /**< DOS 0x18955a */
 
-/** Table of framebuffer row pointers indexed by y. [inf] Was Ghidra DAT_00150350 (DOS 0x150350). */
-#define g_screen_row_table (DAT_00150350)
+/** Table of framebuffer row pointers indexed by y. [inf] (DOS 0x150350) */
+extern undefined4 g_screen_row_table;  /**< DOS 0x150350 */
 
-/** Sprite mode saved by newwins_run_window_events. [inf] Was Ghidra DAT_0018a63c (DOS 0x18a63c). */
-#define g_window_sprite_mode (DAT_0018a63c)
+/** Sprite mode saved by newwins_run_window_events. [inf] (DOS 0x18a63c) */
+extern undefined4 g_window_sprite_mode;  /**< DOS 0x18a63c */
 
-/** Re-entrancy guard of newwins_run_window_events. [inf] Was Ghidra DAT_0018aa88 (DOS 0x18aa88). */
-#define g_window_events_busy (DAT_0018aa88)
+/** Re-entrancy guard of newwins_run_window_events. [inf] (DOS 0x18aa88) */
+extern undefined4 g_window_events_busy;  /**< DOS 0x18aa88 */
 
-/** Last key event seen by newwins_run_window_events (with its time). [inf] Was Ghidra DAT_0018a634 (DOS 0x18a634). */
-#define g_window_last_key (DAT_0018a634)
+/** Last key event seen by newwins_run_window_events (with its time). [inf] (DOS 0x18a634) */
+extern undefined4 g_window_last_key;  /**< DOS 0x18a634 */
 
-/** Number of items added to the window (newwins_add_item). [inf] Was Ghidra DAT_0018aaf0 (DOS 0x18aaf0). */
-#define g_window_item_count (DAT_0018aaf0)
+/** Number of items added to the window (newwins_add_item). [inf] (DOS 0x18aaf0) */
+extern undefined4 g_window_item_count;  /**< DOS 0x18aaf0 */
 
-/** Set by the dialog event handler when the dialog finishes. [inf] Was Ghidra DAT_0018aae4 (DOS 0x18aae4). */
-#define g_dialog_done (DAT_0018aae4)
+/** Set by the dialog event handler when the dialog finishes. [inf] (DOS 0x18aae4) */
+extern undefined4 g_dialog_done;  /**< DOS 0x18aae4 */
 
-/** Mouse state record polled by newwins_dialog_event. [asm] Was Ghidra DAT_0018aac0 (DOS 0x18aac0). */
-#define g_dialog_mouse (DAT_0018aac0)
+/** Mouse state record polled by newwins_dialog_event. [asm] (DOS 0x18aac0) */
+extern undefined4 g_dialog_mouse;  /**< DOS 0x18aac0 */
 
-/** Theme record used for popup menus. [inf] Was Ghidra DAT_00102f34 (DOS 0x102f34). */
-#define g_popup_theme (DAT_00102f34)
+/** Theme record used for popup menus. [inf] (DOS 0x102f34) */
+extern undefined1 g_popup_theme;  /**< DOS 0x102f34 */
 
-/** Selected index A, 0xffffffff = none. [inf] Was Ghidra DAT_0018aacc (DOS 0x18aacc). */
-#define g_popup_sel_a (DAT_0018aacc)
+/** Selected index A, 0xffffffff = none. [inf] (DOS 0x18aacc) */
+extern undefined4 g_popup_sel_a;  /**< DOS 0x18aacc */
 
-/** Selected index B, 0xffffffff = none. [inf] Was Ghidra DAT_0018aad0 (DOS 0x18aad0). */
-#define g_popup_sel_b (DAT_0018aad0)
+/** Selected index B, 0xffffffff = none. [inf] (DOS 0x18aad0) */
+extern undefined4 g_popup_sel_b;  /**< DOS 0x18aad0 */
 
 
-/** Word record of the first icon id (high word -1 = none). [inf] Was Ghidra DAT_00102f16 (DOS 0x102f16). */
-#define g_window_icon_a (DAT_00102f16)
+/** Word record of the first icon id (high word -1 = none). [inf] (DOS 0x102f16) */
+extern undefined4 g_window_icon_a;  /**< DOS 0x102f16 */
 
-/** Position of the window icon. [inf] Was Ghidra DAT_00102f1a (DOS 0x102f1a). */
-#define g_window_icon_pos (DAT_00102f1a)
+/** Position of the window icon. [inf] (DOS 0x102f1a) */
+extern undefined2 g_window_icon_pos;  /**< DOS 0x102f1a */
 
-/** Non-zero while an item is being laid out. [inf] Was Ghidra DAT_0020feac (DOS 0x20feac). */
-#define g_window_item_busy (DAT_0020feac)
+/** Non-zero while an item is being laid out. [inf] (DOS 0x20feac) */
+extern undefined4 g_window_item_busy;  /**< DOS 0x20feac */
 
-/** Bounds word A of the scrolling text window. [inf] Was Ghidra DAT_00102f6c (DOS 0x102f6c). */
-#define g_window_bounds_a (DAT_00102f6c)
+/** Bounds word A of the scrolling text window. [inf] (DOS 0x102f6c) */
+extern undefined4 g_window_bounds_a;  /**< DOS 0x102f6c */
 
-/** Bounds word B. [inf] Was Ghidra DAT_00102f70 (DOS 0x102f70). */
-#define g_window_bounds_b (DAT_00102f70)
+/** Bounds word B. [inf] (DOS 0x102f70) */
+extern undefined4 g_window_bounds_b;  /**< DOS 0x102f70 */
 
-/** Bounds word C. [inf] Was Ghidra DAT_00102f74 (DOS 0x102f74). */
-#define g_window_bounds_c (DAT_00102f74)
+/** Bounds word C. [inf] (DOS 0x102f74) */
+extern undefined4 g_window_bounds_c;  /**< DOS 0x102f74 */
 
-/** Word record of the second icon id (high word -1 = none). [inf] Was Ghidra DAT_00102f12 (DOS 0x102f12). */
-#define g_window_icon_b (DAT_00102f12)
+/** Word record of the second icon id (high word -1 = none). [inf] (DOS 0x102f12) */
+extern undefined4 g_window_icon_b;  /**< DOS 0x102f12 */
 
 
 /** sttng's dialog.mrg: the window border tiles, buttons and portrait frame. */
@@ -168,10 +169,10 @@ extern int g_stand_in_speaker;             /**< DOS 0x102f68 */
 /** The speaker's sprite while it faces the responder (converse.cpp). */
 extern int g_turned_sprite;                /**< DOS 0x2114dc */
 /** Where the player left the last talk box, x -1 before the first. */
-extern short g_talk_box_x;                 /**< DOS 0x102f18 */
+extern short g_bubble_position;                 /**< DOS 0x102f18 */
 extern short g_talk_box_y;                 /**< DOS 0x102f1a */
 /** Where the player left the last scrolling text. */
-extern short g_scroll_box_x;               /**< DOS 0x102f14 */
+extern short g_choice_position;               /**< DOS 0x102f14 */
 extern short g_scroll_box_y;               /**< DOS 0x102f16 */
 /** The callback that runs every turn of the event loop while a talk box is open. */
 extern code *g_talk_tick;                  /**< DOS 0x18aa8c */
@@ -749,7 +750,7 @@ void newwins_refresh_and_paint(int *result)
     }
   }
   if ((((NewwinsWindow *)&g_main_window)->flags & 0x4000)) {
-    newwins_sort(&DAT_0018a644, g_managed_window_count, 4, newwins_compare_order);
+    newwins_sort(&g_managed_windows, g_managed_window_count, 4, newwins_compare_order);
     g_main_window_flags &= 0xbf;
   }
 
@@ -1876,7 +1877,7 @@ int newwins_talk_tick(TalkWindow *window)
     done = ((int)g_game_clock > self->close_time);
   }
   if (done) {
-    if (g_admin_option_toggle) {
+    if (g_speech_text_enabled) {
       result = -1;
     }
     else {
@@ -1966,9 +1967,9 @@ int *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int speaker, 
   handler.arg = (long)self;
   handler.callback = (void *)newwins_dialog_event;
   newwins_add_item(self->click_window, &handler);
-  if (g_admin_option_toggle || g_talk_x == -1 || voice == 0) {
-    if (g_talk_box_x != -1) {
-      x = g_talk_box_x;
+  if (g_speech_text_enabled || g_talk_x == -1 || voice == 0) {
+    if (g_bubble_position != -1) {
+      x = g_bubble_position;
       y = g_talk_box_y;
     }
     WindowBorderTheme *theme;
@@ -2072,10 +2073,10 @@ int *newwins_talk_close(TalkWindow *self, int)
 
   unused = 0;
   g_talk_tick = 0;
-  if (g_admin_option_toggle || g_talk_x == -1 || self->voice == 0 || g_window_item_busy == 0) {
+  if (g_speech_text_enabled || g_talk_x == -1 || self->voice == 0 || g_window_item_busy == 0) {
     awaycurs_cursor_stack(0);
   }
-  if (g_talk_hidden_sprite != 0 && !g_admin_option_toggle) {
+  if (g_talk_hidden_sprite != 0 && !g_speech_text_enabled) {
     newwins_sprite_show(g_talk_hidden_sprite);
   }
   newwins_talk_stop(self);
@@ -2083,14 +2084,14 @@ int *newwins_talk_close(TalkWindow *self, int)
     univrtns_free_lines((Doab *)self->lines);
   }
   delete self->click_window;
-  if (!g_admin_option_toggle) {
+  if (!g_speech_text_enabled) {
     cpputils_fill_rect(self->portrait.left, self->portrait.top, self->portrait.right, self->portrait.bottom, 0x80);
     screen_mark_dirty(self->portrait.left, self->portrait.top, self->portrait.right, self->portrait.bottom);
     self->portrait.flags &= ~0x2400;
     newwins_mark_overlapped((NewwinsWindow *)&self->portrait, 4, (WindowRect *)&self->portrait.left, 1);
   }
   if (newwins_frame_get_drag_x((int)self) != -1) {
-    g_talk_box_x = self->rect.left;
+    g_bubble_position = self->rect.left;
     g_talk_box_y = self->rect.top;
   }
   self = (TalkWindow *)((char *)sprite_destroy(&self->portrait, 0) - 0x8c);
@@ -2154,7 +2155,7 @@ undefined4 newwins_scroll_up(undefined4 param_1)
       *(undefined4 *)(iVar2 + 0x90) = 0;
     }
   }
-  sound_play(g_space_env_c,sound_get_volume());
+  sound_play(g_sound_button,sound_get_volume());
   *(byte *)(iVar2 + 0x14) |= 4;
   newwins_mark_overlapped(iVar2,4,iVar2 + 0x20,0);
   return 0xfffffffc;
@@ -2180,7 +2181,7 @@ undefined4 newwins_scroll_down(undefined4 param_1)
   else {
     *(int *)(iVar1 + 0x90) = *(int *)(iVar1 + 0x90) + 1;
   }
-  sound_play(g_space_env_c,sound_get_volume());
+  sound_play(g_sound_button,sound_get_volume());
   *(byte *)(iVar1 + 0x14) |= 4;
   newwins_mark_overlapped(iVar1,4,iVar1 + 0x20,0);
   return 0xfffffffc;
@@ -2330,8 +2331,8 @@ int *newwins_create_scrolling_text(ScrollTextWindow *self, int left, int top, ch
   frame = self;
   height = 0;
   width = 0;
-  if (g_scroll_box_x != -1) {
-    left = g_scroll_box_x;
+  if (g_choice_position != -1) {
+    left = g_choice_position;
     top = g_scroll_box_y;
   }
   screen_save_text_state();
@@ -2471,7 +2472,7 @@ int *newwins_scroll_close(ScrollTextWindow *self, int)
   }
   util_free(self->paragraphs);
   if (newwins_frame_get_drag_x((int)self) != -1) {
-    g_scroll_box_x = self->rect.left;
+    g_choice_position = self->rect.left;
     g_scroll_box_y = self->rect.top;
   }
   awaycurs_cursor_stack(0);
@@ -2916,7 +2917,7 @@ void newwins_register_resource(char *name)
   char path[256];
 
   if (name != 0) {
-    crt_sprintf(path, "%s%s", &g_data_dir_prefix, name);
+    crt_sprintf(path, "%s%s", &g_cd_path, name);
     stat(path, &info);
     strcpy(resource.name, name);
     resource.directory = 0x20;

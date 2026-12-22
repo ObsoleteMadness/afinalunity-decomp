@@ -24,114 +24,116 @@
 #include "protos_loose.h"
 #include "combat_env.h"
 #include "draft_compat.h"
+struct EngineeringControlTables;
+extern EngineeringControlTables *g_engineering_env;
 
-/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra DAT_001896a4 (DOS 0x1896a4). */
-#define g_space_env_ptr (DAT_001896a4)
+/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
+extern undefined4 g_space_env;  /**< DOS 0x1896a4 */
 
-/** Current ship object compared against in the damage_* routines. [asm] Was Ghidra DAT_001896a8 (DOS 0x1896a8). */
-#define g_player_ship (DAT_001896a8)
+/** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
+extern undefined4 g_player_ship;  /**< DOS 0x1896a8 */
 
-/** Flag set to 1 in flight_combined_reactor_output. [inf] Was Ghidra DAT_00210e04 (DOS 0x210e04). */
-#define g_flight_flag_c (DAT_00210e04)
+/** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
+extern undefined1 g_space_redraw;  /**< DOS 0x210e04 */
 
-/** Flag cleared in flight_combined_reactor_output. [inf] Was Ghidra DAT_00210d54 (DOS 0x210d54). */
-#define g_flight_flag_d (DAT_00210d54)
+/** Flag cleared in flight_combined_reactor_output. [inf] (DOS 0x210d54) */
+extern undefined1 g_space_resume_requested;  /**< DOS 0x210d54 */
 
-/** Set to 1 by reactor_warning while the warning is showing. [inf] Was Ghidra DAT_00210df8 (DOS 0x210df8). */
-#define g_reactor_warning_active (DAT_00210df8)
+/** Set to 1 by reactor_warning while the warning is showing. [inf] (DOS 0x210df8) */
+extern undefined4 g_reactor_warning_active;  /**< DOS 0x210df8 */
 
-/** Space animation selector, 0 = none (passed to anim_set_weapons). [inf] Was Ghidra DAT_00210d60 (DOS 0x210d60). */
-#define g_space_anim_a (DAT_00210d60)
+/** Space animation selector, 0 = none (passed to anim_set_weapons). [inf] (DOS 0x210d60) */
+extern undefined1 g_space_anim_a;  /**< DOS 0x210d60 */
 
-/** Space effect mode passed to fx_set_alert_level; 4 = none. [inf] Was Ghidra DAT_00210d5c (DOS 0x210d5c). */
-#define g_space_fx_mode (DAT_00210d5c)
+/** Space effect mode passed to fx_set_alert_level; 4 = none. [inf] (DOS 0x210d5c) */
+extern undefined4 g_space_fx_mode;  /**< DOS 0x210d5c */
 
-/** Space combat state flags (bit 0 and bit 1 tested in space_run_combat). [inf] Was Ghidra DAT_00210df4 (DOS 0x210df4). */
-#define g_space_flags (DAT_00210df4)
+/** Space combat state flags (bit 0 and bit 1 tested in space_run_combat). [inf] (DOS 0x210df4) */
+extern undefined1 g_space_flags;  /**< DOS 0x210df4 */
 
-/** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] Was Ghidra DAT_00210924 (DOS 0x210924). */
-#define g_space_env_a (DAT_00210924)
+/** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] (DOS 0x210924) */
+extern undefined4 g_sound_click;  /**< DOS 0x210924 */
 
-/** Value copied into the sub-record at +0xc. [inf] Was Ghidra DAT_0021092c (DOS 0x21092c). */
-#define g_space_env_c (DAT_0021092c)
+/** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
+extern undefined4 g_sound_button;  /**< DOS 0x21092c */
 
-/** Non-zero while the power screen is up (checked with ui mode 9). [inf] Was Ghidra DAT_00210ae4 (DOS 0x210ae4). */
-#define g_power_screen_active (DAT_00210ae4)
+/** Non-zero while the power screen is up (checked with ui mode 9). [inf] (DOS 0x210ae4) */
+extern undefined1 g_power_screen_active;  /**< DOS 0x210ae4 */
 
-/** Byte flag set when the menu needs redrawing. [inf] Was Ghidra DAT_00210d95 (DOS 0x210d95). */
-#define g_menu_dirty (DAT_00210d95)
+/** Byte flag set when the menu needs redrawing. [inf] (DOS 0x210d95) */
+extern undefined1 g_tactic_unlocked;  /**< DOS 0x210d95 */
 
-/** Last difficulty value seen by mech_engineering_frame. [inf] Was Ghidra DAT_00161360 (DOS 0x161360). */
-#define g_last_difficulty_mech (DAT_00161360)
+/** Last difficulty value seen by mech_engineering_frame. [inf] (DOS 0x161360) */
+extern undefined4 g_last_difficulty_mech;  /**< DOS 0x161360 */
 
-/** Static panel definition table stored at engineering env +0xc8. [dec] Was Ghidra DAT_00162144 (DOS 0x162144). */
-#define g_engineering_panel_c8 (DAT_00162144)
+/** Static panel definition table stored at engineering env +0xc8. [dec] (DOS 0x162144) */
+extern undefined1 g_engineering_panel_c8;  /**< DOS 0x162144 */
 
-/** Static panel definition table stored at engineering env +0xc4. [dec] Was Ghidra DAT_00162084 (DOS 0x162084). */
-#define g_engineering_panel_c4 (DAT_00162084)
+/** Static panel definition table stored at engineering env +0xc4. [dec] (DOS 0x162084) */
+extern undefined1 g_engineering_panel_c4;  /**< DOS 0x162084 */
 
-/** Static panel definition table stored at engineering env +0xbc. [dec] Was Ghidra DAT_001621ac (DOS 0x1621ac). */
-#define g_engineering_panel_bc (DAT_001621ac)
+/** Static panel definition table stored at engineering env +0xbc. [dec] (DOS 0x1621ac) */
+extern undefined1 g_engineering_panel_bc;  /**< DOS 0x1621ac */
 
-/** Static panel definition table stored at engineering env +0xc0. [dec] Was Ghidra DAT_00161364 (DOS 0x161364). */
-#define g_engineering_panel_c0 (DAT_00161364)
+/** Static panel definition table stored at engineering env +0xc0. [dec] (DOS 0x161364) */
+extern undefined1 g_unit_gauges;  /**< DOS 0x161364 */
 
-/** Static panel definition table stored at engineering env +0xb8. [dec] Was Ghidra DAT_001628f4 (DOS 0x1628f4). */
-#define g_engineering_panel_b8 (DAT_001628f4)
+/** Static panel definition table stored at engineering env +0xb8. [dec] (DOS 0x1628f4) */
+extern undefined1 g_engineering_panel_b8;  /**< DOS 0x1628f4 */
 
-/** Static panel definition table stored at engineering env +0xb4. [dec] Was Ghidra DAT_001627b4 (DOS 0x1627b4). */
-#define g_engineering_panel_b4 (DAT_001627b4)
+/** Static panel definition table stored at engineering env +0xb4. [dec] (DOS 0x1627b4) */
+extern undefined1 g_engineering_panel_b4;  /**< DOS 0x1627b4 */
 
-/** Static panel definition table stored at engineering env +0xb0. [dec] Was Ghidra DAT_00162648 (DOS 0x162648). */
-#define g_engineering_panel_b0 (DAT_00162648)
+/** Static panel definition table stored at engineering env +0xb0. [dec] (DOS 0x162648) */
+extern undefined1 g_engineering_panel_b0;  /**< DOS 0x162648 */
 
-/** Empty/placeholder string stored in the sub-record at +0xcfc. [inf] Was Ghidra DAT_000f7a5f (DOS 0xf7a5f). */
-#define g_engineering_text_a (DAT_000f7a5f)
+/** Empty/placeholder string stored in the sub-record at +0xcfc. [inf] (DOS 0xf7a5f) */
+extern undefined1 g_engineering_text_a;  /**< DOS 0xf7a5f */
 
-/** Empty/placeholder string stored in the sub-record at +0xda4. [inf] Was Ghidra DAT_000f7a60 (DOS 0xf7a60). */
-#define g_engineering_text_b (DAT_000f7a60)
+/** Empty/placeholder string stored in the sub-record at +0xda4. [inf] (DOS 0xf7a60) */
+extern undefined1 g_engineering_text_b;  /**< DOS 0xf7a60 */
 
-/** Non-zero if engineering creation hit an allocation failure ('oops could not create'). [inf] Was Ghidra DAT_00210af0 (DOS 0x210af0). */
-#define g_mech_create_failed (DAT_00210af0)
+/** Non-zero if engineering creation hit an allocation failure ('oops could not create'). [inf] (DOS 0x210af0) */
+extern undefined4 g_mech_create_failed;  /**< DOS 0x210af0 */
 
-/** Cached system value of the last gauge redraw in mech_draw_unit_info. [inf] Was Ghidra DAT_00210adc (DOS 0x210adc). */
-#define g_mech_cache_value (DAT_00210adc)
+/** Cached system value of the last gauge redraw in mech_draw_unit_info. [inf] (DOS 0x210adc) */
+extern undefined4 g_mech_cache_value;  /**< DOS 0x210adc */
 
-/** Cached field of the last redraw (change detection). [inf] Was Ghidra DAT_00210ad4 (DOS 0x210ad4). */
-#define g_mech_cache_a (DAT_00210ad4)
+/** Cached field of the last redraw (change detection). [inf] (DOS 0x210ad4) */
+extern undefined4 g_mech_cache_a;  /**< DOS 0x210ad4 */
 
-/** Second cached field of the last redraw. [inf] Was Ghidra DAT_00210ad8 (DOS 0x210ad8). */
-#define g_mech_cache_b (DAT_00210ad8)
+/** Second cached field of the last redraw. [inf] (DOS 0x210ad8) */
+extern undefined4 g_mech_cache_b;  /**< DOS 0x210ad8 */
 
-/** Double divisor normalising the gauge value (+0x78). [inf] Was Ghidra DAT_000f7ae9 (DOS 0xf7ae9). */
-#define g_mech_gauge_divisor (DAT_000f7ae9)
+/** Double divisor normalising the gauge value (+0x78). [inf] (DOS 0xf7ae9) */
+extern undefined1 g_mech_gauge_divisor;  /**< DOS 0xf7ae9 */
 
-/** Double limit for the first gauge band. [inf] Was Ghidra DAT_000f7af1 (DOS 0xf7af1). */
-#define g_mech_gauge_limit_1 (DAT_000f7af1)
+/** Double limit for the first gauge band. [inf] (DOS 0xf7af1) */
+extern undefined1 g_mech_gauge_limit_1;  /**< DOS 0xf7af1 */
 
-/** Double offset for the first gauge band. [inf] Was Ghidra DAT_000f7af9 (DOS 0xf7af9). */
-#define g_mech_gauge_offset_1 (DAT_000f7af9)
+/** Double offset for the first gauge band. [inf] (DOS 0xf7af9) */
+extern undefined1 g_mech_gauge_offset_1;  /**< DOS 0xf7af9 */
 
-/** Double scale for the first gauge band. [inf] Was Ghidra DAT_000f7b01 (DOS 0xf7b01). */
-#define g_mech_gauge_scale_1 (DAT_000f7b01)
+/** Double scale for the first gauge band. [inf] (DOS 0xf7b01) */
+extern undefined1 g_mech_gauge_scale_1;  /**< DOS 0xf7b01 */
 
-/** Double limit for the second gauge band. [inf] Was Ghidra DAT_000f7b11 (DOS 0xf7b11). */
-#define g_mech_gauge_limit_2 (DAT_000f7b11)
+/** Double limit for the second gauge band. [inf] (DOS 0xf7b11) */
+extern undefined1 g_mech_gauge_limit_2;  /**< DOS 0xf7b11 */
 
-/** Double offset for the second gauge band. [inf] Was Ghidra DAT_000f7b19 (DOS 0xf7b19). */
-#define g_mech_gauge_offset_2 (DAT_000f7b19)
+/** Double offset for the second gauge band. [inf] (DOS 0xf7b19) */
+extern undefined1 g_mech_gauge_offset_2;  /**< DOS 0xf7b19 */
 
-/** Double scale for the second gauge band. [inf] Was Ghidra DAT_000f7b21 (DOS 0xf7b21). */
-#define g_mech_gauge_scale_2 (DAT_000f7b21)
+/** Double scale for the second gauge band. [inf] (DOS 0xf7b21) */
+extern undefined1 g_mech_gauge_scale_2;  /**< DOS 0xf7b21 */
 
-/** Double divisor for the '%3.2f' power readout. [inf] Was Ghidra DAT_000f7b88 (DOS 0xf7b88). */
-#define g_mech_power_divisor (DAT_000f7b88)
+/** Double divisor for the '%3.2f' power readout. [inf] (DOS 0xf7b88) */
+extern undefined1 g_mech_power_divisor;  /**< DOS 0xf7b88 */
 
-/** Float divisor of the ratio (+0x40) in mech_draw_unit_info. [inf] Was Ghidra DAT_000f7b90 (DOS 0xf7b90). */
-#define g_mech_ratio_divisor_a (DAT_000f7b90)
+/** Float divisor of the ratio (+0x40) in mech_draw_unit_info. [inf] (DOS 0xf7b90) */
+extern undefined1 g_mech_ratio_divisor_a;  /**< DOS 0xf7b90 */
 
-/** Second float divisor of the ratio in mech_draw_unit_info. [inf] Was Ghidra DAT_000f7bcb (DOS 0xf7bcb). */
-#define g_mech_ratio_divisor_b (DAT_000f7bcb)
+/** Second float divisor of the ratio in mech_draw_unit_info. [inf] (DOS 0xf7bcb) */
+extern undefined1 g_mech_ratio_divisor_b;  /**< DOS 0xf7bcb */
 int crt_sprintf(...);
 int crt_exit(...);
 EngEnv * mech_engineering_create(void);
@@ -174,7 +176,6 @@ EngEnv * mech_engineering_create(void)
   return pEVar1;
 }
 
-#define DAT_001896a0 (*(int **)&DAT_001896a0)
 /** Drop engineering back to its reduced state: tidy its panels (mech_engineering_free), reset our ship's units display
  *  (gl_ship_unlink_gauges), clear the two engineering flags of DOS 0x210df4 (bits 1 and 0) and mark the environment
  *  reduced (its first byte).
@@ -186,13 +187,11 @@ bool mech_engineering_close(void)
   gl_ship_unlink_gauges(g_player_ship);
   *(unsigned char *)&g_space_flags &= ~2;
   *(unsigned char *)&g_space_flags &= ~1;
-  *(char *)DAT_001896a0 = 1;
+  *(char *)(*(int **)((undefined4 *)&g_engineering_env)) = 1;
   mono_print("ENGINEERING REDUCED.\n");
   return true;
 }
-#undef DAT_001896a0
 
-#define DAT_001896a0 (*(int **)&DAT_001896a0)
 /** @brief Loads the engineering screen's controls and draws it. */
 bool mech_engineering_open(void)
 {
@@ -205,8 +204,8 @@ bool mech_engineering_open(void)
   unused_b = 0;
   unused_c = 0;
   unused_d = 0;
-  g_flight_flag_d = 0;
-  if (DAT_001896a0 == 0) {
+  g_space_resume_requested = 0;
+  if ((*(int **)((undefined4 *)&g_engineering_env)) == 0) {
     mono_print("%s\n","Engineering structure seems awfully null");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\mech.cpp",0x176);
     sttng_fatal_error(0,"Engineering structure seems awfully null",config_error_exit_code());
@@ -216,28 +215,27 @@ bool mech_engineering_open(void)
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\mech.cpp",0x179);
     sttng_fatal_error(0,"Bye",config_error_exit_code());
   }
-  mono_mouse_reset((int)DAT_001896a0 + 4);
+  mono_mouse_reset((int)(*(int **)((undefined4 *)&g_engineering_env)) + 4);
   cpputils_show_picture("eng00a.pic",0x21);
   screen_mark_dirty(0,0,0x27f,0x1df);
   screen_update_frame();
   gl_link_unit_gauges(g_player_ship);
-  mouse_wait_release((int)DAT_001896a0 + 4);
+  mouse_wait_release((int)(*(int **)((undefined4 *)&g_engineering_env)) + 4);
   g_space_flags |= 1;
-  *(char *)DAT_001896a0 = 0;
+  *(char *)(*(int **)((undefined4 *)&g_engineering_env)) = 0;
   return 1;
 }
 
-#undef DAT_001896a0
 
 /** Free the engineering environment (DOS 0x1896a0) if there is one.
  *  @return true when it was freed.
  *  @note DOS VA 0x6ab91 [asm]. */
 bool mech_engineering_destroy(void)
 {
-  if (DAT_001896a0 == 0)
+  if ((*(undefined4 *)&g_engineering_env) == 0)
     return false;
-  mem_free(DAT_001896a0, "..\\engineer\\mech.cpp", 0x1a3);
-  DAT_001896a0 = 0;
+  mem_free((*(undefined4 *)&g_engineering_env), "..\\engineer\\mech.cpp", 0x1a3);
+  (*(undefined4 *)&g_engineering_env) = 0;
   mono_print("Engineering destroyed.\n");
   return true;
 }
@@ -255,21 +253,21 @@ int mech_engineering_frame(void)
   if (g_difficulty != g_last_difficulty_mech) {
     switch (g_difficulty) {
     case 0:
-      *(char *)(DAT_001896a0 + 0xac) = 1;
+      *(char *)((*(undefined4 *)&g_engineering_env) + 0xac) = 1;
       break;
     case 1:
-      *(char *)(DAT_001896a0 + 0xac) = 1;
+      *(char *)((*(undefined4 *)&g_engineering_env) + 0xac) = 1;
       break;
     case 2:
-      *(char *)(DAT_001896a0 + 0xac) = 0;
+      *(char *)((*(undefined4 *)&g_engineering_env) + 0xac) = 0;
       break;
     default:
       break;
     }
     g_last_difficulty_mech = g_difficulty;
   }
-  mech_autopower_button(*(char **)(DAT_001896a0 + 200));
-  if (*(char *)(DAT_001896a0 + 0xac) != (char)0)
+  mech_autopower_button(*(char **)((*(undefined4 *)&g_engineering_env) + 200));
+  if (*(char *)((*(undefined4 *)&g_engineering_env) + 0xac) != (char)0)
     fx_set_alert_level_quiet(g_space_fx_mode);
   audio_update();
   if (g_ai_active != 0)
@@ -332,12 +330,10 @@ struct EngineeringScreen {
   char mouse[0x30];                /**< +0x04 state filled by mouse_poll */
   EngineeringPanel panels[8];      /**< +0x34 */
 };
-#define g_engineering ((EngineeringScreen *)DAT_001896a0)
+#define g_engineering ((EngineeringScreen *)(*(undefined4 *)&g_engineering_env))
 
 /** The engineering screen loop's timers, in-progress input, and redraw state. */
 
-extern int engineering_game_tick;                /* DOS 0x159554 */
-extern int engineering_countdown_deadline;        /* DOS 0x210d8c */
 extern const double engineering_ticks_per_second; /* DOS 0xf791e */
 extern unsigned int engineering_space_flags;     /* DOS 0x210df4 */
 
@@ -386,41 +382,41 @@ uint mech_run_engineering_panels(void)
     g_power_screen_active = '\x01';
   }
   while (engineering_open && g_reactor_warning_active == 0) {
-    panel = &(*(EngineeringScreen **)&DAT_001896a0)->panels[panel_index];
-    panel_entry_tick = (engineering_game_tick + 0x48) >> 1;
-    util_tabs_clear(*(undefined4 *)(DAT_001896a0 + 0xb4),5);
+    panel = &(*(EngineeringScreen **)((undefined4 *)&g_engineering_env))->panels[panel_index];
+    panel_entry_tick = ((*(int *)&g_game_clock) + 0x48) >> 1;
+    util_tabs_clear(*(undefined4 *)((*(undefined4 *)&g_engineering_env) + 0xb4),5);
     for (item_index = 5; item_index < 10; item_index++) {
       panel->items[item_index].next_activation_tick = panel->items[item_index].next_activation_tick > panel_entry_tick ? panel->items[item_index].next_activation_tick : panel_entry_tick;
     }
-    *(undefined1 *)(*(int *)(DAT_001896a0 + 0xb4) + panel_index * 0x40) = 1;
+    *(undefined1 *)(*(int *)((*(undefined4 *)&g_engineering_env) + 0xb4) + panel_index * 0x40) = 1;
     combat_clear_view();
     panel_draw(panel);
     previous_panel = panel_index;
     panel_done = '\0';
-    g_flight_flag_c = panel_done;
+    g_space_redraw = panel_done;
     g_ui_mode = 9;
     highlight = 0;
     /* Advance ship systems and refresh the selected panel while it is open. */
-    while (((!(panel_done) && (g_reactor_warning_active == 0)) && (!(g_flight_flag_c)))) {
+    while (((!(panel_done) && (g_reactor_warning_active == 0)) && (!(g_space_redraw)))) {
       if (!g_power_screen_active) {
         if (!(engineering_space_flags & 4)) {
           goto after_simulation;
         }
-        if (engineering_game_tick <= simulation_tick) {
+        if ((*(int *)&g_game_clock) <= simulation_tick) {
           goto after_simulation;
         }
         spcutil_combat_step();
-        simulation_tick = engineering_game_tick + 0x12;
+        simulation_tick = (*(int *)&g_game_clock) + 0x12;
       }
     after_simulation:
-      if (engineering_countdown_deadline != 0) {
-        if (engineering_game_tick > engineering_countdown_deadline) {
+      if ((*(int *)&g_countdown_deadline) != 0) {
+        if ((*(int *)&g_game_clock) > (*(int *)&g_countdown_deadline)) {
           engineering_open = '\0';
           g_space_mode = 0x1fe;
           g_reactor_warning_active = 1;
         }
         else {
-          countdown_seconds = (int)(((double)engineering_countdown_deadline - (double)engineering_game_tick) / engineering_ticks_per_second);
+          countdown_seconds = (int)(((double)(*(int *)&g_countdown_deadline) - (double)(*(int *)&g_game_clock)) / engineering_ticks_per_second);
           if ((countdown_seconds < 0x10) && (0xe < countdown_seconds)) {
             sound_cue_queue(0x58,0);
           }
@@ -433,27 +429,27 @@ uint mech_run_engineering_panels(void)
         }
       }
       if (highlight != 0) {
-        if (highlight_tick < engineering_game_tick) {
+        if (highlight_tick < (*(int *)&g_game_clock)) {
           highlight_on == 0 ? (highlight_on = 1) : (highlight_on = 0);
-          highlight_tick = engineering_game_tick + 0x24;
+          highlight_tick = (*(int *)&g_game_clock) + 0x24;
         }
       }
-      if ((redraw_tick < engineering_game_tick) && (g_reactor_warning_active == 0)) {
+      if ((redraw_tick < (*(int *)&g_game_clock)) && (g_reactor_warning_active == 0)) {
         gl_palette_rotate(0x77,0x7f);
         gl_palette_rotate(0x72,0x68);
         gl_palette_rotate(0x48,0x52);
-        gl_update_diagram_colors(panel_index * 0x10 + (DAT_001896a0 + 0x34));
+        gl_update_diagram_colors(panel_index * 0x10 + ((*(undefined4 *)&g_engineering_env) + 0x34));
         if (highlight != 0) {
           gl_panel_light((unsigned int)highlight,highlight_on);
         }
         needs_redraw = '\x01';
-        redraw_tick = engineering_game_tick + 0x12;
+        redraw_tick = (*(int *)&g_game_clock) + 0x12;
       }
       if ((!!(needs_redraw)) && (g_reactor_warning_active == 0)) {
         gl_palette_flush();
       }
       needs_redraw = '\0';
-      mouse_poll(DAT_001896a0 + 4);
+      mouse_poll((*(undefined4 *)&g_engineering_env) + 4);
       key_event = (int *)key_read_struct();
       if (*key_event == 0x1b) {
         esc_exit_menu();
@@ -462,7 +458,7 @@ uint mech_run_engineering_panels(void)
       }
       gl_draw_power_columns(g_player_ship + 0x58);
       gl_update_ship_power(g_player_ship);
-      gl_draw_changed_gauges(panel_index * 0x10 + (DAT_001896a0 + 0x34));
+      gl_draw_changed_gauges(panel_index * 0x10 + ((*(undefined4 *)&g_engineering_env) + 0x34));
       if (panel_index == 1) {
         char *ship_engineering;
 
@@ -478,7 +474,7 @@ uint mech_run_engineering_panels(void)
       hovered = 0;
       hover_index = 0xffffffff;
       for (item_index = 0; item_index < (unsigned int)panel->item_count; item_index++) {
-        if (*(int *)(DAT_001896a0 + 0x10) > panel->items[item_index].bounds.left && *(int *)(DAT_001896a0 + 0x14) > panel->items[item_index].bounds.top && *(int *)(DAT_001896a0 + 0x10) < panel->items[item_index].bounds.right && *(int *)(DAT_001896a0 + 0x14) < panel->items[item_index].bounds.bottom && panel->items[item_index].visible && (panel->items[item_index].next_activation_tick < engineering_game_tick || panel->items[item_index].kind == 4)) {
+        if (*(int *)((*(undefined4 *)&g_engineering_env) + 0x10) > panel->items[item_index].bounds.left && *(int *)((*(undefined4 *)&g_engineering_env) + 0x14) > panel->items[item_index].bounds.top && *(int *)((*(undefined4 *)&g_engineering_env) + 0x10) < panel->items[item_index].bounds.right && *(int *)((*(undefined4 *)&g_engineering_env) + 0x14) < panel->items[item_index].bounds.bottom && panel->items[item_index].visible && (panel->items[item_index].next_activation_tick < (*(int *)&g_game_clock) || panel->items[item_index].kind == 4)) {
           hovered = &panel->items[item_index];
           hover_index = item_index;
           if (hovered->kind == 4) {
@@ -507,8 +503,8 @@ uint mech_run_engineering_panels(void)
         }
       }
       if (hovered) {
-        if (hovered->next_activation_tick < engineering_game_tick || hovered->kind == 4) {
-        if (*(char *)(DAT_001896a0 + 6) || *(char *)(DAT_001896a0 + 5)) {
+        if (hovered->next_activation_tick < (*(int *)&g_game_clock) || hovered->kind == 4) {
+        if (*(char *)((*(undefined4 *)&g_engineering_env) + 6) || *(char *)((*(undefined4 *)&g_engineering_env) + 5)) {
           if (hovered->activation_sound != 0) {
             units_control_audio((char *)hovered->activation_sound,1,8,0,shiploop_get_dat_102ac4());
           }
@@ -521,29 +517,29 @@ uint mech_run_engineering_panels(void)
           if (hovered->after_activate != 0) {
             ((void (*)(void *))hovered->after_activate)(hovered->control);
           }
-          hovered->next_activation_tick = engineering_game_tick + 0x91;
+          hovered->next_activation_tick = (*(int *)&g_game_clock) + 0x91;
           switch (hovered->kind) {
           case 5:
           panel_index = util_control_get_value(hovered->control);
-          (*(EngineeringScreenItem **)(panel_index * 0x10 + (DAT_001896a0 + 0x38)))[hover_index].next_activation_tick = hovered->next_activation_tick;
+          (*(EngineeringScreenItem **)(panel_index * 0x10 + ((*(undefined4 *)&g_engineering_env) + 0x38)))[hover_index].next_activation_tick = hovered->next_activation_tick;
           panel_done = 1;
           break;
           case 4:
-          gl_gauge_drag(g_player_ship,panel_index * 0x10 + (DAT_001896a0 + 0x34),hovered->control);
+          gl_gauge_drag(g_player_ship,panel_index * 0x10 + ((*(undefined4 *)&g_engineering_env) + 0x34),hovered->control);
           panel_done = 1;
           break;
           default:
           break;
           }
-          *(undefined1 *)(DAT_001896a0 + 7) = *(undefined1 *)(DAT_001896a0 + 6) = 0;
-          *(undefined4 *)(DAT_001896a0 + 0xc) = 0;
+          *(undefined1 *)((*(undefined4 *)&g_engineering_env) + 7) = *(undefined1 *)((*(undefined4 *)&g_engineering_env) + 6) = 0;
+          *(undefined4 *)((*(undefined4 *)&g_engineering_env) + 0xc) = 0;
         }
         }
       }
       else {
-        if ((*(signed char *)(DAT_001896a0 + 7) != (signed char)'\0') || (*(signed char *)(DAT_001896a0 + 5) != (signed char)'\0')) {
-          *(undefined1 *)(DAT_001896a0 + 7) = *(undefined1 *)(DAT_001896a0 + 6) = 0;
-          *(undefined4 *)(DAT_001896a0 + 0xc) = 0;
+        if ((*(signed char *)((*(undefined4 *)&g_engineering_env) + 7) != (signed char)'\0') || (*(signed char *)((*(undefined4 *)&g_engineering_env) + 5) != (signed char)'\0')) {
+          *(undefined1 *)((*(undefined4 *)&g_engineering_env) + 7) = *(undefined1 *)((*(undefined4 *)&g_engineering_env) + 6) = 0;
+          *(undefined4 *)((*(undefined4 *)&g_engineering_env) + 0xc) = 0;
         }
         cpputils_fill_rect(100,0x18d,0xe6,0x196,0xa9);
         cpputils_fill_rect(100,0x19d,0xe6,0x1a6,0);
@@ -579,7 +575,7 @@ uint mech_run_engineering_panels(void)
             if ((engineering_space_flags & 4) != 0) {
               cpputils_show_picture("spc00a.pic",0x21);
               screen_mark_dirty(0,0,0x27f,0x1df);
-              g_flight_flag_c = '\x01';
+              g_space_redraw = '\x01';
               combat_result = spcutil_combat_loop();
             }
             else {
@@ -619,8 +615,8 @@ uint mech_run_engineering_panels(void)
           if (item_index != 3) {
             continue;
           }
-          mech_toggle_engineering_delegate(*(undefined4 *)(DAT_001896a0 + 200));
-          ai_set_delegate(9,(uint)*(byte *)(DAT_001896a0 + 0xac));
+          mech_toggle_engineering_delegate(*(undefined4 *)((*(undefined4 *)&g_engineering_env) + 200));
+          ai_set_delegate(9,(uint)*(byte *)((*(undefined4 *)&g_engineering_env) + 0xac));
           panel_done = '\0';
           engineering_open = '\x01';
         }
@@ -653,13 +649,13 @@ struct BLK_8 { unsigned long d[2]; };
  *  @note DOS VA 0x6b8c6 [asm]. */
 void mech_space_toggle_button(char *item)
 {
-  if (*(char *)(g_space_env_ptr + 0x75) != (char)0) {
-    *(int *)(item + 0x60) = *(int *)(*(int *)(g_space_env_ptr + 0xc) + 0x38);
-    *(int *)(item + 0x64) = *(int *)(*(int *)(g_space_env_ptr + 0xc) + 0x3c);
+  if (*(char *)(g_space_env + 0x75) != (char)0) {
+    *(int *)(item + 0x60) = *(int *)(*(int *)(g_space_env + 0xc) + 0x38);
+    *(int *)(item + 0x64) = *(int *)(*(int *)(g_space_env + 0xc) + 0x3c);
   }
   else {
-    *(int *)(item + 0x60) = *(int *)(*(int *)(g_space_env_ptr + 0xc) + 0x3c);
-    *(int *)(item + 0x64) = *(int *)(*(int *)(g_space_env_ptr + 0xc) + 0x38);
+    *(int *)(item + 0x60) = *(int *)(*(int *)(g_space_env + 0xc) + 0x3c);
+    *(int *)(item + 0x64) = *(int *)(*(int *)(g_space_env + 0xc) + 0x38);
   }
   if (g_ui_mode == 7)
     toggle_draw_released(item);
@@ -674,13 +670,13 @@ struct BLK_8 { unsigned long d[2]; };
  *  @note DOS VA 0x6b93d [asm]. */
 void mech_autopower_button(char *item)
 {
-  if (*(char *)(DAT_001896a0 + 0xac) != (char)0) {
-    *(int *)(item + 0x60) = *(int *)(*(int *)(DAT_001896a0 + 0x84) + 0x2c);
-    *(int *)(item + 0x64) = *(int *)(*(int *)(DAT_001896a0 + 0x84) + 0x30);
+  if (*(char *)((*(undefined4 *)&g_engineering_env) + 0xac) != (char)0) {
+    *(int *)(item + 0x60) = *(int *)(*(int *)((*(undefined4 *)&g_engineering_env) + 0x84) + 0x2c);
+    *(int *)(item + 0x64) = *(int *)(*(int *)((*(undefined4 *)&g_engineering_env) + 0x84) + 0x30);
   }
   else {
-    *(int *)(item + 0x60) = *(int *)(*(int *)(DAT_001896a0 + 0x84) + 0x30);
-    *(int *)(item + 0x64) = *(int *)(*(int *)(DAT_001896a0 + 0x84) + 0x2c);
+    *(int *)(item + 0x60) = *(int *)(*(int *)((*(undefined4 *)&g_engineering_env) + 0x84) + 0x30);
+    *(int *)(item + 0x64) = *(int *)(*(int *)((*(undefined4 *)&g_engineering_env) + 0x84) + 0x2c);
   }
   if (g_ui_mode == 9)
     toggle_draw_released(item);
@@ -697,14 +693,14 @@ void mech_toggle_tactical_delegate(int param_1)
   int *gauge;
   
   local_14 = false;
-  if (g_space_env_ptr != 0) {
-    *(unsigned char *)(g_space_env_ptr + 0x75) == (signed char)'\0' ? (*(undefined1 *)(g_space_env_ptr + 0x75) = 1) : (*(undefined1 *)(g_space_env_ptr + 0x75) = 0);
-    if (*(signed char *)(g_space_env_ptr + 0x75) != (signed char)'\0') {
+  if (g_space_env != 0) {
+    *(unsigned char *)(g_space_env + 0x75) == (signed char)'\0' ? (*(undefined1 *)(g_space_env + 0x75) = 1) : (*(undefined1 *)(g_space_env + 0x75) = 0);
+    if (*(signed char *)(g_space_env + 0x75) != (signed char)'\0') {
       sound_cue_play(5,0);
       sound_cue_queue(7,0);
-      if ((g_Combat_211380 != (Combat *)0x0) && (1 < *(uint *)g_Combat_211380)) {
-        for (local_18 = 1; local_18 < *(uint *)g_Combat_211380; local_18++) {
-          if ((*(unsigned *)(*(int *)(&g_Combat_211380->field_0x10 + local_18 * 4) + 0x2b) & 8) == 0 ? 1 : 0) {
+      if ((g_combat_state != (Combat *)0x0) && (1 < *(uint *)g_combat_state)) {
+        for (local_18 = 1; local_18 < *(uint *)g_combat_state; local_18++) {
+          if ((*(unsigned *)(*(int *)(&g_combat_state->field_0x10 + local_18 * 4) + 0x2b) & 8) == 0 ? 1 : 0) {
             local_14 = true;
           }
         }
@@ -713,29 +709,29 @@ void mech_toggle_tactical_delegate(int param_1)
           g_space_anim_a = 0;
           anim_toggle_weapons();
           anim_sliders_full();
-          gauge = *(int **)(*(int *)(g_space_env_ptr + 0x28) + 0xe3c);
+          gauge = *(int **)(*(int *)(g_space_env + 0x28) + 0xe3c);
           gauge[1] = 100;
-          gauge = *(int **)(*(int *)(g_space_env_ptr + 0x28) + 0xe90);
+          gauge = *(int **)(*(int *)(g_space_env + 0x28) + 0xe90);
           gauge[1] = 100;
-          if (!!(g_menu_dirty)) {
-            tactics_delegate(*(undefined4 *)(*(int *)&g_Combat_211380->field_0xc + 0x550));
+          if (!!(g_tactic_unlocked)) {
+            tactics_delegate(*(undefined4 *)(*(int *)&g_combat_state->field_0xc + 0x550));
           }
           if (g_space_fx_mode != 4) {
             fx_set_alert_level_quiet(4);
           }
         }
       }
-      *(undefined1 *)(*(int *)&g_Combat_211380->field_0xc + 0x554) = 1;
+      *(undefined1 *)(*(int *)&g_combat_state->field_0xc + 0x554) = 1;
     }
     else {
-      *(undefined1 *)(*(int *)&g_Combat_211380->field_0xc + 0x554) = 0;
-      *(undefined1 *)(*(int *)&g_Combat_211380->field_0xc + 0x1c4) = 0;
-      *(undefined4 *)(*(int *)&g_Combat_211380->field_0xc + 0x1b8) = 0;
-      *(undefined4 *)(*(int *)&g_Combat_211380->field_0xc + 0x1bc) = 0;
-      *(undefined4 *)(*(int *)&g_Combat_211380->field_0xc + 0x1c0) = 0;
-      *(undefined4 *)(*(int *)&g_Combat_211380->field_0xc + 0x160) = 0;
-      *(undefined4 *)(*(int *)&g_Combat_211380->field_0xc + 0x164) = 0;
-      *(undefined4 *)(*(int *)&g_Combat_211380->field_0xc + 0x168) = 0;
+      *(undefined1 *)(*(int *)&g_combat_state->field_0xc + 0x554) = 0;
+      *(undefined1 *)(*(int *)&g_combat_state->field_0xc + 0x1c4) = 0;
+      *(undefined4 *)(*(int *)&g_combat_state->field_0xc + 0x1b8) = 0;
+      *(undefined4 *)(*(int *)&g_combat_state->field_0xc + 0x1bc) = 0;
+      *(undefined4 *)(*(int *)&g_combat_state->field_0xc + 0x1c0) = 0;
+      *(undefined4 *)(*(int *)&g_combat_state->field_0xc + 0x160) = 0;
+      *(undefined4 *)(*(int *)&g_combat_state->field_0xc + 0x164) = 0;
+      *(undefined4 *)(*(int *)&g_combat_state->field_0xc + 0x168) = 0;
     }
     if (param_1 != 0) {
       mech_space_toggle_button(param_1);
@@ -750,9 +746,9 @@ void mech_toggle_tactical_delegate(int param_1)
 void mech_toggle_engineering_delegate(int param_1)
 
 {
-  if (DAT_001896a0 != 0) {
-    *(char *)(DAT_001896a0 + 0xac) == 0 ? *(char *)(DAT_001896a0 + 0xac) = 1 : *(char *)(DAT_001896a0 + 0xac) = 0;
-    if (*(signed char *)(DAT_001896a0 + 0xac) != (signed char)'\0') {
+  if ((*(undefined4 *)&g_engineering_env) != 0) {
+    *(char *)((*(undefined4 *)&g_engineering_env) + 0xac) == 0 ? *(char *)((*(undefined4 *)&g_engineering_env) + 0xac) = 1 : *(char *)((*(undefined4 *)&g_engineering_env) + 0xac) = 0;
+    if (*(signed char *)((*(undefined4 *)&g_engineering_env) + 0xac) != (signed char)'\0') {
       sound_cue_play(6,0);
       sound_cue_queue(9,0);
       fx_set_alert_level(g_space_fx_mode);
@@ -844,7 +840,7 @@ struct EngineeringControlTables {
   EngineeringModeSwitch *mode_switch;
 };
 
-#define engineering_controls (*(EngineeringControlTables **)&DAT_001896a0)
+extern EngineeringControlTables *g_engineering_env;  /**< DOS 0x1896a0 */
 
 /** Screen item kinds stored by the engineering UI. */
 enum EngineeringScreenItemKind {
@@ -867,107 +863,107 @@ char mech_build_controls(void)
   unsigned i;
   unsigned panel;
 
-  engineering_controls->images = (void **)mech_load_bitmaps("eng01b.mrg");
-  if (engineering_controls->images == 0) {
+  g_engineering_env->images = (void **)mech_load_bitmaps("eng01b.mrg");
+  if (g_engineering_env->images == 0) {
     mono_print("%s\n","Could not load bitmaps in CycleEngEnv()!");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\mech.cpp",0x44e);
     sttng_fatal_error(0,"Could not load bitmaps in CycleEngEnv()!",config_error_exit_code());
   }
-  engineering_controls->mode_switch = (EngineeringModeSwitch *)&g_engineering_panel_c8;
-  engineering_controls->image_buttons = (EngineeringImageButton *)&g_engineering_panel_c4;
-  engineering_controls->rect_controls = (EngineeringRectControl *)&g_engineering_panel_bc;
-  engineering_controls->gauges = (EngineeringGauge *)&g_engineering_panel_c0;
-  engineering_controls->hotspots = (EngineeringPackedBounds *)&g_engineering_panel_b8;
-  engineering_controls->panel_buttons = (EngineeringPanelButton *)&g_engineering_panel_b4;
-  engineering_controls->labels = (EngineeringPanelLabel *)&g_engineering_panel_b0;
-  engineering_controls->panels[0].item_count = 0x36;
-  engineering_controls->panels[1].item_count = 0x34;
-  engineering_controls->panels[2].item_count = 0x30;
-  engineering_controls->panels[3].item_count = 0x23;
-  engineering_controls->panels[4].item_count = 0x28;
+  g_engineering_env->mode_switch = (EngineeringModeSwitch *)&g_engineering_panel_c8;
+  g_engineering_env->image_buttons = (EngineeringImageButton *)&g_engineering_panel_c4;
+  g_engineering_env->rect_controls = (EngineeringRectControl *)&g_engineering_panel_bc;
+  g_engineering_env->gauges = (EngineeringGauge *)&g_unit_gauges;
+  g_engineering_env->hotspots = (EngineeringPackedBounds *)&g_engineering_panel_b8;
+  g_engineering_env->panel_buttons = (EngineeringPanelButton *)&g_engineering_panel_b4;
+  g_engineering_env->labels = (EngineeringPanelLabel *)&g_engineering_panel_b0;
+  g_engineering_env->panels[0].item_count = 0x36;
+  g_engineering_env->panels[1].item_count = 0x34;
+  g_engineering_env->panels[2].item_count = 0x30;
+  g_engineering_env->panels[3].item_count = 0x23;
+  g_engineering_env->panels[4].item_count = 0x28;
   for (panel = 0; panel < 5; panel++) {
-    engineering_controls->panels[panel].items = (EngineeringScreenItem *)mem_alloc(engineering_controls->panels[panel].item_count * sizeof(EngineeringScreenItem),"Items?","..\\engineer\\mech.cpp",0x460);
-    if (engineering_controls->panels[panel].items == 0) {
+    g_engineering_env->panels[panel].items = (EngineeringScreenItem *)mem_alloc(g_engineering_env->panels[panel].item_count * sizeof(EngineeringScreenItem),"Items?","..\\engineer\\mech.cpp",0x460);
+    if (g_engineering_env->panels[panel].items == 0) {
       mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n","Could not allocate enough screen item space!", "..\\engineer\\mech.cpp",0x464);
       crt_exit(0xffffffff);
     }
-    for (i = 0; i < engineering_controls->panels[panel].item_count; i++) {
-      util_control_init(&engineering_controls->panels[panel].items[i]);
+    for (i = 0; i < g_engineering_env->panels[panel].item_count; i++) {
+      util_control_init(&g_engineering_env->panels[panel].items[i]);
     }
   }
   dbgmenu_tools_memory_sanity_check();
-  engineering_controls->labels[0].image = engineering_controls->images[27];
-  engineering_controls->labels[1].image = engineering_controls->images[28];
-  engineering_controls->labels[2].image = engineering_controls->images[33];
-  engineering_controls->labels[3].image = engineering_controls->images[34];
-  engineering_controls->labels[4].image = engineering_controls->images[31];
-  engineering_controls->labels[5].image = engineering_controls->images[32];
-  engineering_controls->labels[6].image = engineering_controls->images[29];
-  engineering_controls->labels[7].image = engineering_controls->images[30];
-  engineering_controls->labels[8].image = engineering_controls->images[25];
-  engineering_controls->labels[9].image = engineering_controls->images[26];
-  engineering_controls->labels[10].image = engineering_controls->images[35];
-  engineering_controls->labels[11].image = engineering_controls->images[36];
-  engineering_controls->labels[12].image = engineering_controls->images[40];
+  g_engineering_env->labels[0].image = g_engineering_env->images[27];
+  g_engineering_env->labels[1].image = g_engineering_env->images[28];
+  g_engineering_env->labels[2].image = g_engineering_env->images[33];
+  g_engineering_env->labels[3].image = g_engineering_env->images[34];
+  g_engineering_env->labels[4].image = g_engineering_env->images[31];
+  g_engineering_env->labels[5].image = g_engineering_env->images[32];
+  g_engineering_env->labels[6].image = g_engineering_env->images[29];
+  g_engineering_env->labels[7].image = g_engineering_env->images[30];
+  g_engineering_env->labels[8].image = g_engineering_env->images[25];
+  g_engineering_env->labels[9].image = g_engineering_env->images[26];
+  g_engineering_env->labels[10].image = g_engineering_env->images[35];
+  g_engineering_env->labels[11].image = g_engineering_env->images[36];
+  g_engineering_env->labels[12].image = g_engineering_env->images[40];
   for (i = 0; i < 0x46; i++) {
-    if (engineering_controls->gauges[i].flags & GAUGE_LARGE_KNOB) {
-      engineering_controls->gauges[i].image = engineering_controls->images[1];
+    if (g_engineering_env->gauges[i].flags & GAUGE_LARGE_KNOB) {
+      g_engineering_env->gauges[i].image = g_engineering_env->images[1];
     }
-    if (engineering_controls->gauges[i].flags & GAUGE_SMALL_KNOB) {
-      engineering_controls->gauges[i].image = engineering_controls->images[0];
+    if (g_engineering_env->gauges[i].flags & GAUGE_SMALL_KNOB) {
+      g_engineering_env->gauges[i].image = g_engineering_env->images[0];
     }
-    if (engineering_controls->gauges[i].flags & GAUGE_HIDDEN) {
-      engineering_controls->gauges[i].image = engineering_controls->images[0x25];
-      engineering_controls->gauges[i].unknown_04 = 0;
-      engineering_controls->gauges[i].unknown_00 = 0;
+    if (g_engineering_env->gauges[i].flags & GAUGE_HIDDEN) {
+      g_engineering_env->gauges[i].image = g_engineering_env->images[0x25];
+      g_engineering_env->gauges[i].unknown_04 = 0;
+      g_engineering_env->gauges[i].unknown_00 = 0;
     }
-    engineering_controls->gauges[i].last_max = -1;
-    engineering_controls->gauges[i].last_value = -1;
+    g_engineering_env->gauges[i].last_max = -1;
+    g_engineering_env->gauges[i].last_value = -1;
   }
   dbgmenu_tools_memory_sanity_check();
-  engineering_controls->image_buttons[0].up = engineering_controls->images[10];
-  engineering_controls->image_buttons[0].down = engineering_controls->images[7];
-  engineering_controls->image_buttons[1].up = engineering_controls->images[9];
-  engineering_controls->image_buttons[1].down = engineering_controls->images[5];
-  engineering_controls->image_buttons[2].up = engineering_controls->images[8];
-  engineering_controls->image_buttons[2].down = engineering_controls->images[6];
-  engineering_controls->mode_switch->up = engineering_controls->images[3];
-  engineering_controls->mode_switch->down = engineering_controls->images[4];
-  engineering_controls->mode_switch->up2 = engineering_controls->images[11];
-  engineering_controls->mode_switch->down2 = engineering_controls->images[12];
-  engineering_controls->panel_buttons[0].up = engineering_controls->images[17];
-  engineering_controls->panel_buttons[0].down = engineering_controls->images[22];
-  engineering_controls->panel_buttons[1].up = engineering_controls->images[16];
-  engineering_controls->panel_buttons[1].down = engineering_controls->images[21];
-  engineering_controls->panel_buttons[2].up = engineering_controls->images[15];
-  engineering_controls->panel_buttons[2].down = engineering_controls->images[20];
-  engineering_controls->panel_buttons[3].up = engineering_controls->images[14];
-  engineering_controls->panel_buttons[3].down = engineering_controls->images[19];
-  engineering_controls->panel_buttons[4].up = engineering_controls->images[13];
-  engineering_controls->panel_buttons[4].down = engineering_controls->images[18];
+  g_engineering_env->image_buttons[0].up = g_engineering_env->images[10];
+  g_engineering_env->image_buttons[0].down = g_engineering_env->images[7];
+  g_engineering_env->image_buttons[1].up = g_engineering_env->images[9];
+  g_engineering_env->image_buttons[1].down = g_engineering_env->images[5];
+  g_engineering_env->image_buttons[2].up = g_engineering_env->images[8];
+  g_engineering_env->image_buttons[2].down = g_engineering_env->images[6];
+  g_engineering_env->mode_switch->up = g_engineering_env->images[3];
+  g_engineering_env->mode_switch->down = g_engineering_env->images[4];
+  g_engineering_env->mode_switch->up2 = g_engineering_env->images[11];
+  g_engineering_env->mode_switch->down2 = g_engineering_env->images[12];
+  g_engineering_env->panel_buttons[0].up = g_engineering_env->images[17];
+  g_engineering_env->panel_buttons[0].down = g_engineering_env->images[22];
+  g_engineering_env->panel_buttons[1].up = g_engineering_env->images[16];
+  g_engineering_env->panel_buttons[1].down = g_engineering_env->images[21];
+  g_engineering_env->panel_buttons[2].up = g_engineering_env->images[15];
+  g_engineering_env->panel_buttons[2].down = g_engineering_env->images[20];
+  g_engineering_env->panel_buttons[3].up = g_engineering_env->images[14];
+  g_engineering_env->panel_buttons[3].down = g_engineering_env->images[19];
+  g_engineering_env->panel_buttons[4].up = g_engineering_env->images[13];
+  g_engineering_env->panel_buttons[4].down = g_engineering_env->images[18];
   dbgmenu_tools_memory_sanity_check();
   for (i = 0; i < 5; i++) {
-    engineering_controls->panel_buttons[i].pressed = 0;
+    g_engineering_env->panel_buttons[i].pressed = 0;
   }
-  mech_build_panel_items(&engineering_controls->panels[0],0,1,0x2d,0x3a,0x1c,0x25,0x36,0x45);
-  mech_build_panel_items(&engineering_controls->panels[1],2,3,0x14,0x22,0xd,0x15,0x1a,0x29);
-  engineering_controls->panels[1].items[39].interaction_state = (int)"";
-  engineering_controls->panels[1].items[41].interaction_state = (int)"";
-  mech_build_panel_items(&engineering_controls->panels[2],4,5,0,0xb,0,7,0,0xf);
-  mech_build_panel_items(&engineering_controls->panels[3],6,7,0xc,0x13,8,0xc,0x10,0x19);
-  mech_build_panel_items(&engineering_controls->panels[4],8,9,0x23,0x2c,0x16,0x1b,0x2a,0x35);
-  engineering_controls->panels[0].items[52].kind = ENG_ITEM_LABEL;
-  engineering_controls->panels[0].items[52].control = &engineering_controls->labels[10];
-  engineering_controls->panels[0].items[52].bounds.left = engineering_controls->labels[10].bounds.left;
-  engineering_controls->panels[0].items[52].bounds.top = engineering_controls->labels[10].bounds.top;
-  engineering_controls->panels[0].items[52].bounds.right = engineering_controls->labels[10].bounds.right;
-  engineering_controls->panels[0].items[52].bounds.bottom = engineering_controls->labels[10].bounds.bottom;
-  engineering_controls->panels[0].items[53].kind = ENG_ITEM_LABEL;
-  engineering_controls->panels[0].items[53].control = &engineering_controls->labels[11];
-  engineering_controls->panels[0].items[53].bounds.left = engineering_controls->labels[11].bounds.left;
-  engineering_controls->panels[0].items[53].bounds.top = engineering_controls->labels[11].bounds.top;
-  engineering_controls->panels[0].items[53].bounds.right = engineering_controls->labels[11].bounds.right;
-  engineering_controls->panels[0].items[53].bounds.bottom = engineering_controls->labels[11].bounds.bottom;
+  mech_build_panel_items(&g_engineering_env->panels[0],0,1,0x2d,0x3a,0x1c,0x25,0x36,0x45);
+  mech_build_panel_items(&g_engineering_env->panels[1],2,3,0x14,0x22,0xd,0x15,0x1a,0x29);
+  g_engineering_env->panels[1].items[39].interaction_state = (int)"";
+  g_engineering_env->panels[1].items[41].interaction_state = (int)"";
+  mech_build_panel_items(&g_engineering_env->panels[2],4,5,0,0xb,0,7,0,0xf);
+  mech_build_panel_items(&g_engineering_env->panels[3],6,7,0xc,0x13,8,0xc,0x10,0x19);
+  mech_build_panel_items(&g_engineering_env->panels[4],8,9,0x23,0x2c,0x16,0x1b,0x2a,0x35);
+  g_engineering_env->panels[0].items[52].kind = ENG_ITEM_LABEL;
+  g_engineering_env->panels[0].items[52].control = &g_engineering_env->labels[10];
+  g_engineering_env->panels[0].items[52].bounds.left = g_engineering_env->labels[10].bounds.left;
+  g_engineering_env->panels[0].items[52].bounds.top = g_engineering_env->labels[10].bounds.top;
+  g_engineering_env->panels[0].items[52].bounds.right = g_engineering_env->labels[10].bounds.right;
+  g_engineering_env->panels[0].items[52].bounds.bottom = g_engineering_env->labels[10].bounds.bottom;
+  g_engineering_env->panels[0].items[53].kind = ENG_ITEM_LABEL;
+  g_engineering_env->panels[0].items[53].control = &g_engineering_env->labels[11];
+  g_engineering_env->panels[0].items[53].bounds.left = g_engineering_env->labels[11].bounds.left;
+  g_engineering_env->panels[0].items[53].bounds.top = g_engineering_env->labels[11].bounds.top;
+  g_engineering_env->panels[0].items[53].bounds.right = g_engineering_env->labels[11].bounds.right;
+  g_engineering_env->panels[0].items[53].bounds.bottom = g_engineering_env->labels[11].bounds.bottom;
   dbgmenu_tools_memory_sanity_check();
   return 1;
 }
@@ -984,58 +980,58 @@ void mech_build_panel_items(EngineeringPanel *panel, int first_label, int second
   item_index = 0;
   for (control_index = 0; control_index < 3; control_index++) {
     panel->items[item_index].kind = ENG_ITEM_IMAGE_BUTTON;
-    panel->items[item_index].control = &engineering_controls->image_buttons[control_index];
-    panel->items[item_index].bounds.left = engineering_controls->image_buttons[control_index].bounds.left;
-    panel->items[item_index].bounds.top = engineering_controls->image_buttons[control_index].bounds.top;
-    panel->items[item_index].bounds.right = engineering_controls->image_buttons[control_index].bounds.right;
-    panel->items[item_index].bounds.bottom = engineering_controls->image_buttons[control_index].bounds.bottom;
+    panel->items[item_index].control = &g_engineering_env->image_buttons[control_index];
+    panel->items[item_index].bounds.left = g_engineering_env->image_buttons[control_index].bounds.left;
+    panel->items[item_index].bounds.top = g_engineering_env->image_buttons[control_index].bounds.top;
+    panel->items[item_index].bounds.right = g_engineering_env->image_buttons[control_index].bounds.right;
+    panel->items[item_index].bounds.bottom = g_engineering_env->image_buttons[control_index].bounds.bottom;
     panel->items[item_index].interaction_state = 0;
     panel->items[item_index].on_activate = (void *)button_press;
-    panel->items[item_index].activation_sound = engineering_controls->image_button_sound;
+    panel->items[item_index].activation_sound = g_engineering_env->image_button_sound;
     ++item_index;
   }
 
   panel->items[item_index].kind = ENG_ITEM_MODE_SWITCH;
-  panel->items[item_index].control = engineering_controls->mode_switch;
-  panel->items[item_index].enabled_for_difficulty = engineering_controls->difficulty_switch;
-  panel->items[item_index].bounds.left = engineering_controls->mode_switch->bounds.left;
-  panel->items[item_index].bounds.top = engineering_controls->mode_switch->bounds.top;
-  panel->items[item_index].bounds.right = engineering_controls->mode_switch->bounds.right;
-  panel->items[item_index].bounds.bottom = engineering_controls->mode_switch->bounds.bottom;
+  panel->items[item_index].control = g_engineering_env->mode_switch;
+  panel->items[item_index].enabled_for_difficulty = g_engineering_env->difficulty_switch;
+  panel->items[item_index].bounds.left = g_engineering_env->mode_switch->bounds.left;
+  panel->items[item_index].bounds.top = g_engineering_env->mode_switch->bounds.top;
+  panel->items[item_index].bounds.right = g_engineering_env->mode_switch->bounds.right;
+  panel->items[item_index].bounds.bottom = g_engineering_env->mode_switch->bounds.bottom;
   panel->items[item_index].interaction_state = 0;
   panel->items[item_index].on_activate = (void *)toggle_draw_pressed;
   ++item_index;
 
   for (control_index = 0; control_index < 5; control_index++) {
     panel->items[item_index].kind = ENG_ITEM_PANEL_BUTTON;
-    panel->items[item_index].control = &engineering_controls->panel_buttons[control_index];
-    panel->items[item_index].bounds.left = engineering_controls->panel_buttons[control_index].bounds.left;
-    panel->items[item_index].bounds.top = engineering_controls->panel_buttons[control_index].bounds.top;
-    panel->items[item_index].bounds.right = engineering_controls->panel_buttons[control_index].bounds.right;
-    panel->items[item_index].bounds.bottom = engineering_controls->panel_buttons[control_index].bounds.bottom;
+    panel->items[item_index].control = &g_engineering_env->panel_buttons[control_index];
+    panel->items[item_index].bounds.left = g_engineering_env->panel_buttons[control_index].bounds.left;
+    panel->items[item_index].bounds.top = g_engineering_env->panel_buttons[control_index].bounds.top;
+    panel->items[item_index].bounds.right = g_engineering_env->panel_buttons[control_index].bounds.right;
+    panel->items[item_index].bounds.bottom = g_engineering_env->panel_buttons[control_index].bounds.bottom;
     panel->items[item_index].interaction_state = 0;
-    panel->items[item_index].activation_sound = engineering_controls->panel_change_sound;
+    panel->items[item_index].activation_sound = g_engineering_env->panel_change_sound;
     ++item_index;
   }
 
   for (control_index = 0; control_index <= (unsigned)(last_rect_control - first_rect_control); control_index++) {
     panel->items[item_index].kind = ENG_ITEM_RECT_CONTROL;
-    panel->items[item_index].control = &engineering_controls->rect_controls[control_index + first_rect_control];
-    panel->items[item_index].bounds.left = engineering_controls->rect_controls[control_index + first_rect_control].bounds.left;
-    panel->items[item_index].bounds.top = engineering_controls->rect_controls[control_index + first_rect_control].bounds.top;
-    panel->items[item_index].bounds.right = engineering_controls->rect_controls[control_index + first_rect_control].bounds.right + 2;
-    panel->items[item_index].bounds.bottom = engineering_controls->rect_controls[control_index + first_rect_control].bounds.bottom;
+    panel->items[item_index].control = &g_engineering_env->rect_controls[control_index + first_rect_control];
+    panel->items[item_index].bounds.left = g_engineering_env->rect_controls[control_index + first_rect_control].bounds.left;
+    panel->items[item_index].bounds.top = g_engineering_env->rect_controls[control_index + first_rect_control].bounds.top;
+    panel->items[item_index].bounds.right = g_engineering_env->rect_controls[control_index + first_rect_control].bounds.right + 2;
+    panel->items[item_index].bounds.bottom = g_engineering_env->rect_controls[control_index + first_rect_control].bounds.bottom;
     panel->items[item_index].interaction_state = 0;
     ++item_index;
   }
 
   for (control_index = 0; control_index <= (unsigned)(last_gauge - first_gauge); control_index++) {
     panel->items[item_index].kind = ENG_ITEM_GAUGE;
-    panel->items[item_index].control = &engineering_controls->gauges[control_index + first_gauge];
-    panel->items[item_index].bounds.left = engineering_controls->gauges[control_index + first_gauge].x - 7;
-    panel->items[item_index].bounds.top = engineering_controls->gauges[control_index + first_gauge].y - 3;
-    panel->items[item_index].bounds.right = engineering_controls->gauges[control_index + first_gauge].x + 0x7a;
-    panel->items[item_index].bounds.bottom = engineering_controls->gauges[control_index + first_gauge].y + 0x15;
+    panel->items[item_index].control = &g_engineering_env->gauges[control_index + first_gauge];
+    panel->items[item_index].bounds.left = g_engineering_env->gauges[control_index + first_gauge].x - 7;
+    panel->items[item_index].bounds.top = g_engineering_env->gauges[control_index + first_gauge].y - 3;
+    panel->items[item_index].bounds.right = g_engineering_env->gauges[control_index + first_gauge].x + 0x7a;
+    panel->items[item_index].bounds.bottom = g_engineering_env->gauges[control_index + first_gauge].y + 0x15;
     panel->items[item_index].interaction_state = 0;
     ++item_index;
   }
@@ -1043,44 +1039,43 @@ void mech_build_panel_items(EngineeringPanel *panel, int first_label, int second
   // The packed rectangle uses signed 16-bit screen coordinates.
   for (control_index = 0; control_index <= (unsigned)(last_hotspot - first_hotspot); control_index++) {
     panel->items[item_index].kind = ENG_ITEM_HOTSPOT;
-    panel->items[item_index].control = &engineering_controls->hotspots[control_index + first_hotspot];
-    panel->items[item_index].bounds.left = engineering_controls->hotspots[control_index + first_hotspot].left;
-    panel->items[item_index].bounds.top = engineering_controls->hotspots[control_index + first_hotspot].top;
-    panel->items[item_index].bounds.right = engineering_controls->hotspots[control_index + first_hotspot].right;
-    panel->items[item_index].bounds.bottom = engineering_controls->hotspots[control_index + first_hotspot].bottom;
+    panel->items[item_index].control = &g_engineering_env->hotspots[control_index + first_hotspot];
+    panel->items[item_index].bounds.left = g_engineering_env->hotspots[control_index + first_hotspot].left;
+    panel->items[item_index].bounds.top = g_engineering_env->hotspots[control_index + first_hotspot].top;
+    panel->items[item_index].bounds.right = g_engineering_env->hotspots[control_index + first_hotspot].right;
+    panel->items[item_index].bounds.bottom = g_engineering_env->hotspots[control_index + first_hotspot].bottom;
     panel->items[item_index].interaction_state = 0;
     ++item_index;
   }
 
   panel->items[item_index].kind = ENG_ITEM_LABEL;
-  panel->items[item_index].control = &engineering_controls->labels[first_label];
-  panel->items[item_index].bounds.left = engineering_controls->labels[first_label].bounds.left;
-  panel->items[item_index].bounds.top = engineering_controls->labels[first_label].bounds.top;
-  panel->items[item_index].bounds.right = engineering_controls->labels[first_label].bounds.right;
-  panel->items[item_index].bounds.bottom = engineering_controls->labels[first_label].bounds.bottom;
+  panel->items[item_index].control = &g_engineering_env->labels[first_label];
+  panel->items[item_index].bounds.left = g_engineering_env->labels[first_label].bounds.left;
+  panel->items[item_index].bounds.top = g_engineering_env->labels[first_label].bounds.top;
+  panel->items[item_index].bounds.right = g_engineering_env->labels[first_label].bounds.right;
+  panel->items[item_index].bounds.bottom = g_engineering_env->labels[first_label].bounds.bottom;
   panel->items[item_index].interaction_state = 0;
   ++item_index;
 
   panel->items[item_index].kind = ENG_ITEM_LABEL;
-  panel->items[item_index].control = &engineering_controls->labels[second_label];
-  panel->items[item_index].bounds.left = engineering_controls->labels[second_label].bounds.left;
-  panel->items[item_index].bounds.top = engineering_controls->labels[second_label].bounds.top;
-  panel->items[item_index].bounds.right = engineering_controls->labels[second_label].bounds.right;
-  panel->items[item_index].bounds.bottom = engineering_controls->labels[second_label].bounds.bottom;
+  panel->items[item_index].control = &g_engineering_env->labels[second_label];
+  panel->items[item_index].bounds.left = g_engineering_env->labels[second_label].bounds.left;
+  panel->items[item_index].bounds.top = g_engineering_env->labels[second_label].bounds.top;
+  panel->items[item_index].bounds.right = g_engineering_env->labels[second_label].bounds.right;
+  panel->items[item_index].bounds.bottom = g_engineering_env->labels[second_label].bounds.bottom;
   panel->items[item_index].interaction_state = 0;
   ++item_index;
 
   panel->items[item_index].kind = ENG_ITEM_LABEL;
-  panel->items[item_index].control = &engineering_controls->labels[12];
-  panel->items[item_index].bounds.left = engineering_controls->labels[12].bounds.left;
-  panel->items[item_index].bounds.top = engineering_controls->labels[12].bounds.top;
-  panel->items[item_index].bounds.right = engineering_controls->labels[12].bounds.right;
-  panel->items[item_index].bounds.bottom = engineering_controls->labels[12].bounds.bottom;
+  panel->items[item_index].control = &g_engineering_env->labels[12];
+  panel->items[item_index].bounds.left = g_engineering_env->labels[12].bounds.left;
+  panel->items[item_index].bounds.top = g_engineering_env->labels[12].bounds.top;
+  panel->items[item_index].bounds.right = g_engineering_env->labels[12].bounds.right;
+  panel->items[item_index].bounds.bottom = g_engineering_env->labels[12].bounds.bottom;
   panel->items[item_index].interaction_state = 0;
 
   dbgmenu_tools_memory_sanity_check();
 }
-#undef engineering_controls
 
 struct MrgArchive;
 MrgArchive *resmgr_mrg_close(MrgArchive *archive, int flags);   /**< DOS 0x21b24: free an archive's entries */
@@ -1109,12 +1104,12 @@ void mech_engineering_free(void)
       mem_free(g_eng_images->panels[i].image, "..\\engineer\\mech.cpp", 0x57f);
     g_eng_images->panels[i].image = 0;
   }
-  mem_free(*(int *)(DAT_001896a0 + 0x84), "..\\engineer\\mech.cpp", 0x584);
+  mem_free(*(int *)((*(undefined4 *)&g_engineering_env) + 0x84), "..\\engineer\\mech.cpp", 0x584);
   if (g_mech_create_failed != 0) {
     delete *(MrgFile **)&g_mech_create_failed;
     g_mech_create_failed = 0;
   }
-  memset((void *)(DAT_001896a0 + 0x88), 0, 0x14);
+  memset((void *)((*(undefined4 *)&g_engineering_env) + 0x88), 0, 0x14);
 }
 
 /** @brief Opens an .MRG archive and makes the table of its pictures. */
@@ -1137,8 +1132,8 @@ void * mech_load_bitmaps(undefined4 param_1)
   for (i = 0; i < count; i++) {
     images[i] = resmgr_entry_ptr(g_mech_create_failed,(short)i);
   }
-  *(undefined4 *)((char *)DAT_001896a0 + 0x88) = g_space_env_c;
-  *(undefined4 *)((char *)DAT_001896a0 + 0x8c) = g_space_env_a;
+  *(undefined4 *)((char *)(*(undefined4 *)&g_engineering_env) + 0x88) = g_sound_button;
+  *(undefined4 *)((char *)(*(undefined4 *)&g_engineering_env) + 0x8c) = g_sound_click;
   return images;
 }
 
@@ -1154,7 +1149,7 @@ void mech_panels_hide(void)
     *(char *)(g_eng_images->panels[i].image + 0xa8) = 1;
     *(code **)(g_eng_images->panels[i].image + 0xe8) = (code *)(anim_hail_target);
   }
-  g_flight_flag_c = 1;
+  g_space_redraw = 1;
 }
 
 /** Show the five engineering panel windows again (visible 1, hidden 0, no draw hook) and ask for a redraw.
@@ -1168,7 +1163,7 @@ void mech_panels_show(void)
     *(char *)(g_eng_images->panels[i].image + 0xa8) = 0;
     *(int *)(g_eng_images->panels[i].image + 0xe8) = 0;
   }
-  g_flight_flag_c = 1;
+  g_space_redraw = 1;
 }
 
 /** @brief Draws the details of the unit under the pointer: power, charge times, state of repair. */

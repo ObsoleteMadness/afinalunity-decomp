@@ -74,23 +74,21 @@ struct SoundCue { int id; char *name; };
 
 /* ---- settings from STTNG.INI ---- */
 extern "C" {
-extern dword DAT_00102aac, DAT_00102ab0, DAT_00102ab4, DAT_00102ac0, DAT_00102ac4, DAT_00189554, DAT_0018eec8;
-extern byte  DAT_00189558, DAT_00189559, DAT_0018955a, DAT_00189560, DAT_001895f0, DAT_0018aa44, DAT_0020f6e8;
 }
 extern dword g_game_clock;
-#define g_sound_port     (*(int *)&DAT_00102aac)    /**< Port= */
-#define g_sound_irq      (*(int *)&DAT_00102ab0)    /**< IRQ= */
-#define g_sound_dma      (*(int *)&DAT_00102ab4)    /**< DMA= */
-#define g_music_volume   (*(int *)&DAT_00102ac0)    /**< VolMusic=, 0..0x7fff */
-#define g_sound_volume   (*(int *)&DAT_00102ac4)    /**< VolSound=, 0..0x7fff */
-#define g_sound_card     (*(int *)&DAT_00189554)    /**< HMI driver id of Audio=, 0 = none */
-#define g_sound_on       (*(char *)&DAT_00189558)   /**< Sound= and a working driver */
-#define g_music_on       (*(char *)&DAT_00189559)   /**< Music= */
-#define g_voices_on      (*(char *)&DAT_0018955a)   /**< Voices= */
-#define g_install_path   (*(char *)&DAT_00189560)   /**< Path= */
-#define g_cd_path        (*(char *)&DAT_001895f0)   /**< CD= */
-#define g_main_window    (DAT_0018aa44)
-#define g_palette        (DAT_0020f6e8)             /**< shadow VGA palette, 256 x 3 bytes */
+extern int g_sound_port;  /**< DOS 0x102aac: Port= */
+extern int g_sound_irq;  /**< DOS 0x102ab0: IRQ= */
+extern int g_sound_dma;  /**< DOS 0x102ab4: DMA= */
+extern int g_music_volume;  /**< DOS 0x102ac0: VolMusic=, 0..0x7fff */
+extern int g_sound_volume;  /**< DOS 0x102ac4: VolSound=, 0..0x7fff */
+extern int g_sound_driver_id;  /**< DOS 0x189554: HMI driver id of Audio=, 0 = none */
+extern char g_sound_enabled;  /**< DOS 0x189558: Sound= and a working driver */
+extern char g_ambient_enabled;  /**< DOS 0x189559: Music= */
+extern char g_voices_on;  /**< DOS 0x18955a: Voices= */
+extern char g_install_path;  /**< DOS 0x189560: Path= */
+extern char g_cd_path;  /**< DOS 0x1895f0: CD= */
+extern undefined1 g_main_window;  /**< DOS 0x18aa44 */
+extern undefined1 g_palette;  /**< DOS 0x20f6e8: shadow VGA palette, 256 x 3 bytes */
 
 /* ---- variables of this module ---- */
 typedef void (__far *FarFunction)(void);
@@ -215,9 +213,9 @@ int sounds_init(void)
   sounds_lock_timer();
   g_sound_driver_up = 0;
   timer_set_callback(sounds_timer_tick);
-  if (!g_sound_card) {
-    g_sound_on = 0;
-    g_music_on = 0;
+  if (!g_sound_driver_id) {
+    g_sound_enabled = 0;
+    g_ambient_enabled = 0;
     g_voices_on = 0;
     return -1;
   }
@@ -234,11 +232,11 @@ int sounds_init(void)
   init.lpTimerMemory = 0;
   init.wTimerID = 0;
   sosDIGIInitSystem((LPSTR)&g_install_path, 0);
-  error = sosDIGIInitDriver(g_sound_card, (_SOS_HARDWARE __far *)&hardware, (_SOS_INIT_DRIVER __far *)&init, (LPWORD)&g_sound_driver);
+  error = sosDIGIInitDriver(g_sound_driver_id, (_SOS_HARDWARE __far *)&hardware, (_SOS_INIT_DRIVER __far *)&init, (LPWORD)&g_sound_driver);
   if (error != 0) {
     sosDIGIUnInitSystem();
     sosDIGIInitSystem((LPSTR)&g_cd_path, 0);
-    error = sosDIGIInitDriver(g_sound_card, (_SOS_HARDWARE __far *)&hardware, (_SOS_INIT_DRIVER __far *)&init, (LPWORD)&g_sound_driver);
+    error = sosDIGIInitDriver(g_sound_driver_id, (_SOS_HARDWARE __far *)&hardware, (_SOS_INIT_DRIVER __far *)&init, (LPWORD)&g_sound_driver);
     if (error != 0) {
       sttng_fatal_error(4, "sosDIGIInitDriver", error);
     }
@@ -272,7 +270,7 @@ void sounds_shutdown(void)
 
     timer_set_callback(0);
     sounds_unlock_timer();
-    if (g_sound_driver_up && g_sound_card != 0) {
+    if (g_sound_driver_up && g_sound_driver_id != 0) {
         sosDIGIUnLockMemory();
         error = sosDIGIUnInitDriver(g_sound_driver, 1, 1);
         if (error != 0)
@@ -296,7 +294,7 @@ DosSample *sound_load_sample(char *filename, char decode, char loop)
   SampleDecoderState state[2];  /* the decoder expects the second channel's after the first */
   void *packed;
 
-  if (g_sound_on == (char)0) {
+  if (g_sound_enabled == (char)0) {
     return 0;
   }
   resource = resmgr_stream_open(filename, &size);
@@ -367,7 +365,7 @@ void sound_free_sample(DosSample *handle)
 {
     DosSample *sample;
 
-    if (g_sound_on == (char)0)
+    if (g_sound_enabled == (char)0)
         return;
     if (handle == 0) {
         mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Tried to unload null sound ptr.\n", "..\\lib\\sounds.cpp", 0x285);
@@ -413,7 +411,7 @@ void sound_play(DosSample *handle, int volume)
 {
     DosSample *sample;
 
-    if (g_sound_on == (char)0)
+    if (g_sound_enabled == (char)0)
         return;
     if (handle == 0) {
         mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Tried to play null sound ptr.\n", "..\\lib\\sounds.cpp", 0x2c5);
@@ -465,7 +463,7 @@ void sound_stop(DosSample *handle)
 {
     DosSample *sample;
 
-    if (g_sound_on == (char)0)
+    if (g_sound_enabled == (char)0)
         return;
     if (handle == 0) {
         mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Tried to stop a NULL sound ptr.\n", "..\\lib\\sounds.cpp", 0x30e);
@@ -505,7 +503,7 @@ char sound_is_playing(DosSample *handle)
     DosSample *sample;
     char playing;
 
-    if (g_sound_on == (char)0 || handle == 0)
+    if (g_sound_enabled == (char)0 || handle == 0)
         return 0;
     sample = handle;
     playing = 0;
@@ -545,7 +543,7 @@ void sound_set_pan(DosSample *handle, uint pan)
     DosSample *sample;
     int id;
 
-    if (g_sound_on == (char)0)
+    if (g_sound_enabled == (char)0)
         return;
     if (pan > 0xffff)
         pan = 0xffff;
@@ -576,7 +574,7 @@ DosSample *sound_open_stream(int cue, char *name, char loop, int loop_offset, in
     int size;
     int length;
 
-    if (g_sound_on == (char)0)
+    if (*(byte *)&g_sound_enabled == (byte)0)
         return 0;
     resource = resmgr_stream_open(name, &length);
     if (resource < 0)
@@ -628,7 +626,7 @@ void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int
   g_ambient_loops = repeat;
   g_ambient_loop_offset = loop_offset;
   g_ambient_volume = volume;
-  if (*filename == 0 || g_music_on == (char)0 || g_sound_on == (char)0) {
+  if (*filename == 0 || g_ambient_enabled == (char)0 || g_sound_enabled == (char)0) {
     return;
   }
   if (g_ambient_sample) {
@@ -751,7 +749,7 @@ void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int
  *  @note [asm] DOS VA 0x22ce4, 362 bytes. */
 void sounds_enable_ambient(char enable)
 {
-    if (!g_music_on)
+    if (!g_ambient_enabled)
         return;
     switch (enable) {
     case 0:
@@ -794,7 +792,7 @@ void sounds_enable_ambient(char enable)
  *  @note [asm] DOS VA 0x22e50, 32 bytes. Mac 0x1010c4. */
 char sounds_ambient_playing(void)
 {
-    if (g_music_on == (char)0 || g_ambient_sample == 0)
+    if (g_ambient_enabled == (char)0 || g_ambient_sample == 0)
         return 0;
     return sound_is_playing(g_ambient_sample);
 }
@@ -1163,7 +1161,7 @@ void sounds_timer_tick_end(void)
  *  @note [asm] DOS VA 0x237a0, 53 bytes. */
 void sounds_set_master_volume(int volume)
 {
-    if (g_sound_on) {
+    if (g_sound_enabled) {
         mono_print("SetMasterVolume to %x.\n", volume);
         sosDIGISetMasterVolume(g_sound_driver, (int)(short)volume);
     }
@@ -1175,7 +1173,7 @@ void sounds_fade_volume_step(void)
 {
     int volume;
 
-    if (!g_sound_on) {
+    if (!g_sound_enabled) {
         g_volume_fade = 0;
     }
     else {
@@ -1193,7 +1191,7 @@ void sounds_fade_volume_step(void)
                 return;
             }
         }
-        if (g_sound_on) {
+        if (g_sound_enabled) {
             if (g_sound_volume < g_music_volume)
                 volume = g_sound_volume;
             else
@@ -1283,7 +1281,7 @@ DosSample *sounds_play_sprite_sound(int *chunk, int size, char *name)
   int *data;
   int length;
 
-  if (g_sound_on == (char)0) {
+  if (g_sound_enabled == (char)0) {
     return 0;
   }
   data = chunk;

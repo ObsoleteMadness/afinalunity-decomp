@@ -24,36 +24,38 @@
 #define g_game_clock g_game_clock_untyped   /* globals.h types it undefined4; this file needs it volatile */
 #include "globals.h"
 #undef g_game_clock
-extern volatile long g_game_clock;           /**< DOS 0x159554: 18.2 Hz BIOS tick counter */
 #include "protos_loose.h"
 #include "draft_compat.h"
+extern void *g_frame_buffer;  /**< DOS 0x10534c */
 
-/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] Was Ghidra DAT_00105340 (DOS 0x105340). */
-#define g_screen_width (DAT_00105340)
+extern volatile long g_game_clock;           /**< DOS 0x159554: 18.2 Hz BIOS tick counter */
 
-/** Shadow VGA palette, 256 x 3 bytes (0x300). [asm] Was Ghidra DAT_0020f6e8 (DOS 0x20f6e8). */
-#define g_palette (DAT_0020f6e8)
+/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
+extern undefined4 g_screen_width;  /**< DOS 0x105340 */
 
-/** Upper 128 colours of g_palette (g_palette + 0x180). [asm] Was Ghidra DAT_0020f868 (DOS 0x20f868). */
-#define g_palette_upper_half (DAT_0020f868)
+/** Shadow VGA palette, 256 x 3 bytes (0x300). [asm] (DOS 0x20f6e8) */
+extern undefined1 g_palette;  /**< DOS 0x20f6e8 */
 
-/** Clip/update rectangle left, set by cpputils_update_rect and passed (as a rect) to screen_set_clip. [inf] Was Ghidra DAT_001896b4 (DOS 0x1896b4). */
-#define g_clip_rect_left (DAT_001896b4)
+/** Upper 128 colours of g_palette (g_palette + 0x180). [asm] (DOS 0x20f868) */
+extern undefined4 g_palette_upper_half;  /**< DOS 0x20f868 */
 
-/** Clip/update rectangle top. [inf] Was Ghidra DAT_001896b8 (DOS 0x1896b8). */
-#define g_clip_rect_top (DAT_001896b8)
+/** Clip/update rectangle left, set by cpputils_update_rect and passed (as a rect) to screen_set_clip. [inf] (DOS 0x1896b4) */
+extern undefined4 g_clip_rect_left;  /**< DOS 0x1896b4 */
 
-/** Clip/update rectangle right. [inf] Was Ghidra DAT_001896bc (DOS 0x1896bc). */
-#define g_clip_rect_right (DAT_001896bc)
+/** Clip/update rectangle top. [inf] (DOS 0x1896b8) */
+extern undefined4 g_clip_rect_top;  /**< DOS 0x1896b8 */
 
-/** Clip/update rectangle bottom. [inf] Was Ghidra DAT_001896c0 (DOS 0x1896c0). */
-#define g_clip_rect_bottom (DAT_001896c0)
+/** Clip/update rectangle right. [inf] (DOS 0x1896bc) */
+extern undefined4 g_clip_rect_right;  /**< DOS 0x1896bc */
 
-/** Palette update pending flag (set by cpputils_show_picture, tested by cpputils_set_palette). [inf] Was Ghidra DAT_001896c4 (DOS 0x1896c4). */
-#define g_palette_dirty (DAT_001896c4)
+/** Clip/update rectangle bottom. [inf] (DOS 0x1896c0) */
+extern undefined4 g_clip_rect_bottom;  /**< DOS 0x1896c0 */
 
-/** Re-entrancy guard toggled by cpputils_load_standard_palette/1499c. [inf] Was Ghidra DAT_001896b0 (DOS 0x1896b0). */
-#define g_palette_busy (DAT_001896b0)
+/** Palette update pending flag (set by cpputils_show_picture, tested by cpputils_set_palette). [inf] (DOS 0x1896c4) */
+extern undefined1 g_palette_dirty;  /**< DOS 0x1896c4 */
+
+/** Re-entrancy guard toggled by cpputils_load_standard_palette/1499c. [inf] (DOS 0x1896b0) */
+extern undefined4 g_palette_busy;  /**< DOS 0x1896b0 */
 int crt_plib_malloc(...);
 void cpputils_show_palette(void);
 void cpputils_close_data_file(void);
@@ -142,7 +144,7 @@ void cpputils_load_standard_palette(void)
 void cpputils_clear_screen(int param_1)
 
 {
-  memset(PTR_DAT_0010534c,param_1,0x4b000);
+  memset(g_frame_buffer,param_1,0x4b000);
   screen_mark_dirty(0,0,0x27f,0x1df);
   screen_update_frame();
   return;
@@ -186,7 +188,7 @@ void cpputils_show_picture(char *name,int flags)
   else {
     skip = 0;
   }
-  memcpy(*(char **)&PTR_DAT_0010534c,file + skip,size - skip);
+  memcpy(*(char **)&g_frame_buffer,file + skip,size - skip);
   resmgr_free(file);
 }
 
@@ -204,8 +206,8 @@ void cpputils_wait_ticks(int ticks)
  *  @note [asm] DOS VA 0x14a94, 83 bytes. */
 void cpputils_fill_rect(int left,int top,int right,int bottom,int colour)
 {
-  char *row = *(char **)&PTR_DAT_0010534c + top * g_screen_width + left;
-  char *last = *(char **)&PTR_DAT_0010534c + bottom * g_screen_width + left;
+  char *row = *(char **)&g_frame_buffer + top * g_screen_width + left;
+  char *last = *(char **)&g_frame_buffer + bottom * g_screen_width + left;
   int width = right - left + 1;
 
   while (row <= last) {

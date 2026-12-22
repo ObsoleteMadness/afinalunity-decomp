@@ -226,11 +226,11 @@ undefined4 sprite_get_region(int rec)
   return *(undefined4 *)(rec + 0xac);
 }
 
-extern int   g_doab_a;       /**< 0x210080 */
-extern int  *g_doab_b;       /**< 0x210084 */
-extern int   g_doab_page;    /**< 0x2101b0 */
-extern int   g_doab_perpage; /**< 0x2101bc */
-extern char *g_doab_win;     /**< 0x210078 */
+extern int   g_tricord_page_top;       /**< 0x210080 */
+extern int  *g_tricord_page_item;       /**< 0x210084 */
+extern int   g_tricord_page_prev;    /**< 0x2101b0 */
+extern int   g_tricord_visible_rows; /**< 0x2101bc */
+extern char *g_tricord_log_window;     /**< 0x210078 */
 extern int  *g_doab_list;    /**< 0x210088: pointer to zero-terminated array of dword entries */
 
 /** @brief Counts the pages of the conversation list ("doab"), resetting the cursor and page index.
@@ -241,18 +241,18 @@ void regions_count_replay_pages(void)
   int n;
   int *p;
 
-  g_doab_a = 0;
-  g_doab_b = g_doab_list;
-  perpage = g_doab_perpage;
+  g_tricord_page_top = 0;
+  g_tricord_page_item = g_doab_list;
+  perpage = g_tricord_visible_rows;
   n = 0;
   p = g_doab_list;
-  g_doab_page = 0;
+  g_tricord_page_prev = 0;
   while (*p++ != 0) {
     n++;
     if (n > perpage) {
-      g_doab_page++;
+      g_tricord_page_prev++;
       n = 1;
-      perpage = ((IN(g_doab_win, 0x1c) >> 0x10) - (IN(g_doab_win, 0x18) >> 0x10) - 0x10) / 0x14 + 1;
+      perpage = ((IN(g_tricord_log_window, 0x1c) >> 0x10) - (IN(g_tricord_log_window, 0x18) >> 0x10) - 0x10) / 0x14 + 1;
     }
   }
 }

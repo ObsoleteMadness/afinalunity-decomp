@@ -26,8 +26,8 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 
-/** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] Was Ghidra DAT_0018aa44 (DOS 0x18aa44). */
-#define g_main_window (DAT_0018aa44)
+/** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
+extern undefined1 g_main_window;  /**< DOS 0x18aa44 */
 
 int awayteam_sprite_has_path(void *obj);
 int sensor_add_entry(char *title, char *body, int a, int b, int c, short d);
@@ -59,44 +59,44 @@ struct TransporterListNode {
   TransporterListNode *next;
 };
 
-/** Current hail request record (who is being hailed and the response state) used by the bridge speech code. [inf] Was Ghidra DAT_00211580 (DOS 0x211580). */
-#define g_hail_info               (*(HailInfo *)&DAT_00211580)
-/** Array of away-team member slots shown by the transporter screen. [inf] Was Ghidra DAT_00160f80 (DOS 0x160f80). */
-#define g_away_team_slots         ((AwayTeamSlot *)&DAT_00160f80)
-/** Sound volume setting (read by sound_get_volume / shiploop_get_dat_102ac4). Lives in the INI/options data area. [asm] Was Ghidra DAT_00102ac4 (DOS 0x102ac4). */
-#define g_sound_volume            (*(int *)&DAT_00102ac4)
+/** Current hail request record (who is being hailed and the response state) used by the bridge speech code. [inf] (DOS 0x211580) */
+extern HailInfo g_hail_conversation;  /**< DOS 0x211580 */
+/** Array of away-team member slots shown by the transporter screen. [inf] (DOS 0x160f80) */
+extern AwayTeamSlot g_transp_pads[];  /**< DOS 0x160f80 */
+/** Sound volume setting (read by sound_get_volume / shiploop_get_dat_102ac4). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
+extern int g_sound_volume;  /**< DOS 0x102ac4 */
 
-/** Frame/state counter of the transporter room animation. [inf] Was Ghidra DAT_00161314 (DOS 0x161314). */
-#define g_transporter_anim_state  (*(int *)&DAT_00161314)
-/** Sound played when the transporter panel opens. [inf] Was Ghidra DAT_001612f8 (DOS 0x1612f8). */
-#define g_transporter_open_sfx    (DAT_001612f8)
-/** Sound played when the transporter panel closes. [inf] Was Ghidra DAT_00161304 (DOS 0x161304). */
-#define g_transporter_close_sfx   (DAT_00161304)
-/** Sprite of the transporter room backdrop. [inf] Was Ghidra DAT_00210a30 (DOS 0x210a30). */
-#define g_transporter_sprite      (DAT_00210a30)
-/** Window/panel record of the transporter control screen. [inf] Was Ghidra DAT_00210a4c (DOS 0x210a4c). */
-#define g_transporter_panel       (DAT_00210a4c)
-/** Destination-list button of the transporter screen. [inf] Was Ghidra DAT_00210a84 (DOS 0x210a84). */
-#define g_transporter_dst_btn     (*(int *)&DAT_00210a84)
-/** Which of the source/destination lists is currently active. [inf] Was Ghidra DAT_0016131c (DOS 0x16131c). */
-#define g_transporter_active_list (*(int *)&DAT_0016131c)
+/** Frame/state counter of the transporter room animation. [inf] (DOS 0x161314) */
+extern int g_transporter_anim_state;  /**< DOS 0x161314 */
+/** Sound played when the transporter panel opens. [inf] (DOS 0x1612f8) */
+extern undefined4 g_transporter_open_sfx;  /**< DOS 0x1612f8 */
+/** Sound played when the transporter panel closes. [inf] (DOS 0x161304) */
+extern undefined4 g_transporter_close_sfx;  /**< DOS 0x161304 */
+/** Sprite of the transporter room backdrop. [inf] (DOS 0x210a30) */
+extern undefined4 g_transporter_sprite;  /**< DOS 0x210a30 */
+/** Window/panel record of the transporter control screen. [inf] (DOS 0x210a4c) */
+extern undefined4 g_transporter_panel;  /**< DOS 0x210a4c */
+/** Destination-list button of the transporter screen. [inf] (DOS 0x210a84) */
+extern int g_transporter_crew_scroll;  /**< DOS 0x210a84 */
+/** Which of the source/destination lists is currently active. [inf] (DOS 0x16131c) */
+extern int g_transporter_picked_row;  /**< DOS 0x16131c */
 
-/** Head of the 'beam from' name list (TransporterListNode chain). [inf] Was Ghidra DAT_00210a90 (DOS 0x210a90). */
-#define g_transporter_src_list    (*(TransporterListNode **)&DAT_00210a90)
-/** Number of entries in the source list. [inf] Was Ghidra DAT_00210a94 (DOS 0x210a94). */
-#define g_transporter_src_count   (*(int *)&DAT_00210a94)
-/** Scroll offset of the source list. [inf] Was Ghidra DAT_00210a98 (DOS 0x210a98). */
-#define g_transporter_src_scroll  (*(int *)&DAT_00210a98)
-/** Selected row of the source list. [inf] Was Ghidra DAT_00210a9c (DOS 0x210a9c). */
-#define g_transporter_src_sel     (*(int *)&DAT_00210a9c)
+/** Head of the 'beam from' name list (TransporterListNode chain). [inf] (DOS 0x210a90) */
+extern TransporterListNode *g_transporter_src_list;  /**< DOS 0x210a90 */
+/** Number of entries in the source list. [inf] (DOS 0x210a94) */
+extern int g_transporter_src_count;  /**< DOS 0x210a94 */
+/** Scroll offset of the source list. [inf] (DOS 0x210a98) */
+extern int g_transporter_src_scroll;  /**< DOS 0x210a98 */
+/** Selected row of the source list. [inf] (DOS 0x210a9c) */
+extern int g_transporter_src_sel;  /**< DOS 0x210a9c */
 extern int g_transporter_dst_scroll;
 extern int g_transporter_dst_count;
-/** Head of the 'beam to' name list. [inf] Was Ghidra DAT_00210aa8 (DOS 0x210aa8). */
-#define g_transporter_dst_list    (*(TransporterListNode **)&DAT_00210aa8)
-/** Transporter flag set by the trigger 0x7004. [inf] Was Ghidra DAT_00210ab8 (DOS 0x210ab8). */
-#define g_transporter_flag_7004   (*(int *)&DAT_00210ab8)
-/** Transporter flag set by the trigger 0x7000. [inf] Was Ghidra DAT_00210abc (DOS 0x210abc). */
-#define g_transporter_flag_7000   (*(int *)&DAT_00210abc)
+/** Head of the 'beam to' name list. [inf] (DOS 0x210aa8) */
+extern TransporterListNode *g_transporter_dst_list;  /**< DOS 0x210aa8 */
+/** Transporter flag set by the trigger 0x7004. [inf] (DOS 0x210ab8) */
+extern int g_transporter_flag_7004;  /**< DOS 0x210ab8 */
+/** Transporter flag set by the trigger 0x7000. [inf] (DOS 0x210abc) */
+extern int g_transporter_flag_7000;  /**< DOS 0x210abc */
 
 int speeches_announce_hail(void);
 void speeches_say_line(undefined4 speaker, char unused1, short unused2, undefined4 text);
@@ -122,7 +122,7 @@ int speeches_announce_hail(void)
   int choice;
   unsigned char conv_out[4];
 
-  switch (g_hail_info.hail_type) {
+  switch (g_hail_conversation.hail_type) {
   case 0:
     strcpy(prompt, "Captain, we are being hailed.");
     strcpy(accept_btn, "On Screen");
@@ -144,9 +144,9 @@ int speeches_announce_hail(void)
     strcpy(log_msg, "The Enterprise detected a hail from a beacon on stardate ");
     break;
   case 6:
-    conv_id = g_hail_info.conv_id;
-    g_hail_info.conv_id = -1;
-    converse_run(0x5f, conv_id, g_hail_info.conv_arg, 0, 1, conv_out);
+    conv_id = g_hail_conversation.conv_id;
+    g_hail_conversation.conv_id = -1;
+    converse_run(0x5f, conv_id, g_hail_conversation.conv_arg, 0, 1, conv_out);
     return 0;
   case 9:
     return 1;
@@ -233,15 +233,15 @@ int speeches_transporter_mode(void)
 
   mode = 3;
   for (slot = 0; slot < 4; ++slot) {
-    if (g_away_team_slots[slot].state == -1) {
-      if (g_away_team_slots[slot].obj != 0) {
-        if (awayteam_sprite_has_path(g_away_team_slots[slot].obj) &&
-            sprite_get_x(g_away_team_slots[slot].obj) < 0xc6) {
+    if (g_transp_pads[slot].state == -1) {
+      if (g_transp_pads[slot].obj != 0) {
+        if (awayteam_sprite_has_path(g_transp_pads[slot].obj) &&
+            sprite_get_x(g_transp_pads[slot].obj) < 0xc6) {
           mode = 1;
         }
       }
     } else {
-      if (sprite_get_x(g_away_team_slots[slot].obj) < 0x94) {
+      if (sprite_get_x(g_transp_pads[slot].obj) < 0x94) {
         mode = 1;
       }
     }
@@ -324,7 +324,7 @@ void speeches_item_take(int index, int silent)
     g_transporter_src_sel = g_transporter_src_count - 1;
   }
   if (g_transporter_src_count == 0) {
-    g_transporter_active_list = g_transporter_dst_btn;
+    g_transporter_picked_row = g_transporter_crew_scroll;
   }
   *(unsigned char *)(g_transporter_panel + 0x14) |= 2;
   transprm_redraw_destination_slots();

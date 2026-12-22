@@ -24,105 +24,106 @@
 #include "win_handler.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+extern undefined4 g_tricord_picture;  /**< DOS 0x21008c */
 
-/** Phaser/beam animation state block initialised by phasanim_load_impact_images at start-up. [inf] Was Ghidra DAT_002101c0 (DOS 0x2101c0). */
-#define g_phasanim_state (DAT_002101c0)
+/** Phaser/beam animation state block initialised by phasanim_load_impact_images at start-up. [inf] (DOS 0x2101c0) */
+extern undefined1 g_phaser_beam;  /**< DOS 0x2101c0 */
 
-/** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] Was Ghidra DAT_00210924 (DOS 0x210924). */
-#define g_space_env_a (DAT_00210924)
+/** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] (DOS 0x210924) */
+extern undefined4 g_sound_click;  /**< DOS 0x210924 */
 
-/** Value copied into the sub-record at +0xc. [inf] Was Ghidra DAT_0021092c (DOS 0x21092c). */
-#define g_space_env_c (DAT_0021092c)
+/** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
+extern undefined4 g_sound_button;  /**< DOS 0x21092c */
 
-/** Computer (library) screen record; +0x20 holds the click sound sample. [inf] Was Ghidra DAT_002107d8 (DOS 0x2107d8). */
-#define g_computer_screen (DAT_002107d8)
+/** Computer (library) screen record; +0x20 holds the click sound sample. [inf] (DOS 0x2107d8) */
+extern undefined4 g_computer_screen;  /**< DOS 0x2107d8 */
 
-/** Non-zero while the tricorder log screen is open. [inf] Was Ghidra DAT_0021007c (DOS 0x21007c). */
-#define g_tricord_active (DAT_0021007c)
+/** Non-zero while the tricorder log screen is open. [inf] (DOS 0x21007c) */
+extern undefined4 g_tricord_active;  /**< DOS 0x21007c */
 
-/** Resource block of the tricorder screen (resmgr_entry_ptr index 1). [inf] Was Ghidra DAT_0021004c (DOS 0x21004c). */
-#define g_tricord_resource (DAT_0021004c)
+/** Resource block of the tricorder screen (resmgr_entry_ptr index 1). [inf] (DOS 0x21004c) */
+extern undefined4 g_tricord_resource;  /**< DOS 0x21004c */
 
-/** Number of log rows visible in the window. [inf] Was Ghidra DAT_002101bc (DOS 0x2101bc). */
-#define g_tricord_visible_rows (DAT_002101bc)
+/** Number of log rows visible in the window. [inf] (DOS 0x2101bc) */
+extern undefined4 g_tricord_visible_rows;  /**< DOS 0x2101bc */
 
-/** Log text window record. [inf] Was Ghidra DAT_00210078 (DOS 0x210078). */
-#define g_tricord_log_window (DAT_00210078)
+/** Log text window record. [inf] (DOS 0x210078) */
+extern undefined4 g_tricord_log_window;  /**< DOS 0x210078 */
 
-/** Log scroll offset. [inf] Was Ghidra DAT_002101b8 (DOS 0x2101b8). */
-#define g_tricord_scroll (DAT_002101b8)
+/** Log scroll offset. [inf] (DOS 0x2101b8) */
+extern undefined4 g_tricord_scroll;  /**< DOS 0x2101b8 */
 
-/** Index of the last log entry (count - 1). [inf] Was Ghidra DAT_002101b4 (DOS 0x2101b4). */
-#define g_tricord_last_index (DAT_002101b4)
+/** Index of the last log entry (count - 1). [inf] (DOS 0x2101b4) */
+extern undefined4 g_tricord_last_index;  /**< DOS 0x2101b4 */
 
-/** List of tricorder log entries. [inf] Was Ghidra DAT_002114f0 (DOS 0x2114f0). */
-#define g_tricord_log_list (DAT_002114f0)
+/** List of tricorder log entries. [inf] (DOS 0x2114f0) */
+extern undefined4 g_replay_list;  /**< DOS 0x2114f0 */
 
-/** Number of entries in the current log page. [inf] Was Ghidra DAT_00210094 (DOS 0x210094). */
-#define g_tricord_entry_count (DAT_00210094)
+/** Number of entries in the current log page. [inf] (DOS 0x210094) */
+extern undefined4 g_tricord_entry_count;  /**< DOS 0x210094 */
 
-/** First entry index of the current page. [inf] Was Ghidra DAT_00210080 (DOS 0x210080). */
-#define g_tricord_page_top (DAT_00210080)
+/** First entry index of the current page. [inf] (DOS 0x210080) */
+extern undefined4 g_tricord_page_top;  /**< DOS 0x210080 */
 
-/** Item pointer at the top of the page. [inf] Was Ghidra DAT_00210084 (DOS 0x210084). */
-#define g_tricord_page_item (DAT_00210084)
+/** Item pointer at the top of the page. [inf] (DOS 0x210084) */
+extern undefined4 g_tricord_page_item;  /**< DOS 0x210084 */
 
-/** Previous page-top index (change detection). [inf] Was Ghidra DAT_002101b0 (DOS 0x2101b0). */
-#define g_tricord_page_prev (DAT_002101b0)
+/** Previous page-top index (change detection). [inf] (DOS 0x2101b0) */
+extern undefined4 g_tricord_page_prev;  /**< DOS 0x2101b0 */
 
-/** Title window of the tricorder screen. [inf] Was Ghidra DAT_00210068 (DOS 0x210068). */
-#define g_tricord_title_win (DAT_00210068)
+/** Title window of the tricorder screen. [inf] (DOS 0x210068) */
+extern undefined4 g_tricord_title_win;  /**< DOS 0x210068 */
 
-/** 'Previous' button window. [inf] Was Ghidra DAT_0021006c (DOS 0x21006c). */
-#define g_tricord_btn_prev_win (DAT_0021006c)
+/** 'Previous' button window. [inf] (DOS 0x21006c) */
+extern undefined4 g_tricord_btn_prev_win;  /**< DOS 0x21006c */
 
-/** 'Next' button window. [inf] Was Ghidra DAT_00210070 (DOS 0x210070). */
-#define g_tricord_btn_next_win (DAT_00210070)
+/** 'Next' button window. [inf] (DOS 0x210070) */
+extern undefined4 g_tricord_btn_next_win;  /**< DOS 0x210070 */
 
-/** 'Close' button window. [inf] Was Ghidra DAT_00210074 (DOS 0x210074). */
-#define g_tricord_btn_close_win (DAT_00210074)
+/** 'Close' button window. [inf] (DOS 0x210074) */
+extern undefined4 g_tricord_btn_close_win;  /**< DOS 0x210074 */
 
-/** Button record A (flags +0x14 |= 0x1004). [inf] Was Ghidra DAT_00210054 (DOS 0x210054). */
-#define g_tricord_button_a (DAT_00210054)
+/** Button record A (flags +0x14 |= 0x1004). [inf] (DOS 0x210054) */
+extern undefined4 g_tricord_button_a;  /**< DOS 0x210054 */
 
-/** Button record B. [inf] Was Ghidra DAT_00210058 (DOS 0x210058). */
-#define g_tricord_button_b (DAT_00210058)
+/** Button record B. [inf] (DOS 0x210058) */
+extern undefined4 g_tricord_button_b;  /**< DOS 0x210058 */
 
-/** Button record C. [inf] Was Ghidra DAT_0021005c (DOS 0x21005c). */
-#define g_tricord_button_c (DAT_0021005c)
+/** Button record C. [inf] (DOS 0x21005c) */
+extern undefined4 g_tricord_button_c;  /**< DOS 0x21005c */
 
-/** Button record D. [inf] Was Ghidra DAT_00210060 (DOS 0x210060). */
-#define g_tricord_button_d (DAT_00210060)
+/** Button record D. [inf] (DOS 0x210060) */
+extern undefined4 g_tricord_button_d;  /**< DOS 0x210060 */
 
-/** Display mode byte of the tricorder screen. [inf] Was Ghidra DAT_00210064 (DOS 0x210064). */
-#define g_tricord_mode_byte (DAT_00210064)
+/** Display mode byte of the tricorder screen. [inf] (DOS 0x210064) */
+extern undefined4 g_tricord_mode_byte;  /**< DOS 0x210064 */
 
-/** Non-zero when an entry is selected. [inf] Was Ghidra DAT_00210090 (DOS 0x210090). */
-#define g_tricord_has_selection (DAT_00210090)
+/** Non-zero when an entry is selected. [inf] (DOS 0x210090) */
+extern undefined4 g_tricord_has_selection;  /**< DOS 0x210090 */
 
-/** Entry pair table (stride 8), first field. [inf] Was Ghidra DAT_00210098 (DOS 0x210098). */
-#define g_tricord_entry_first (DAT_00210098)
+/** Entry pair table (stride 8), first field. [inf] (DOS 0x210098) */
+extern undefined4 g_tricord_entry_first;  /**< DOS 0x210098 */
 
-/** Entry pair table (stride 8), second field. [inf] Was Ghidra DAT_0021009c (DOS 0x21009c). */
-#define g_tricord_entry_second (DAT_0021009c)
+/** Entry pair table (stride 8), second field. [inf] (DOS 0x21009c) */
+extern undefined4 g_tricord_entry_second;  /**< DOS 0x21009c */
 
-/** Tricorder cursor/selection pointer. [inf] Was Ghidra DAT_00210050 (DOS 0x210050). */
-#define g_tricord_cursor (DAT_00210050)
+/** Tricorder cursor/selection pointer. [inf] (DOS 0x210050) */
+extern undefined4 g_tricord_cursor;  /**< DOS 0x210050 */
 
-/** Global object constructed by tricord_static_init (static init). [inf] Was Ghidra DAT_00159918 (DOS 0x159918). */
-#define g_tricord_static_obj (DAT_00159918)
+/** Global object constructed by tricord_static_init (static init). [inf] (DOS 0x159918) */
+extern undefined1 g_tricord_static_obj;  /**< DOS 0x159918 */
 
-/** Table of 6-byte cells (0x48 per row); first word doubles as an init stage. [inf] Was Ghidra DAT_00159920 (DOS 0x159920). */
-#define g_tricord_cell_table (DAT_00159920)
+/** Table of 6-byte cells (0x48 per row); first word doubles as an init stage. [inf] (DOS 0x159920) */
+extern undefined4 g_tricord_cell_table;  /**< DOS 0x159920 */
 
-/** Field +2 of a tricorder cell (>>16 = X). [inf] Was Ghidra DAT_00159922 (DOS 0x159922). */
-#define g_tricord_cell_a (DAT_00159922)
+/** Field +2 of a tricorder cell (>>16 = X). [inf] (DOS 0x159922) */
+extern undefined1 g_tricord_cell_a;  /**< DOS 0x159922 */
 
-/** Field +4 of a tricorder cell (>>16 = Y). [inf] Was Ghidra DAT_00159924 (DOS 0x159924). */
-#define g_tricord_cell_b (DAT_00159924)
+/** Field +4 of a tricorder cell (>>16 = Y). [inf] (DOS 0x159924) */
+extern undefined1 g_tricord_cell_b;  /**< DOS 0x159924 */
 
-/** Field +6 of a tricorder cell (>>16 = Z). [inf] Was Ghidra DAT_00159926 (DOS 0x159926). */
-#define g_tricord_cell_c (DAT_00159926)
+/** Field +6 of a tricorder cell (>>16 = Z). [inf] (DOS 0x159926) */
+extern undefined1 g_tricord_cell_c;  /**< DOS 0x159926 */
 undefined4 tricord_result_close(void);
 undefined4 tricord_draw_phaser_beam(void);
 
@@ -149,28 +150,28 @@ undefined4 tricord_mode_switch(int param_1,char *param_2)
                    g_tricord_active != 0 ? resmgr_entry_ptr(g_tricord_resource, 1) : resmgr_entry_ptr(g_tricord_resource, 0));
   }
   else {
-    sound_play(g_space_env_a,sound_get_volume());
-    if (g_Doab_210088 != (Doab *)0x0) {
-      univrtns_free_lines(g_Doab_210088);
+    sound_play(g_sound_click,sound_get_volume());
+    if (g_tricord_topics != (Doab *)0x0) {
+      univrtns_free_lines(g_tricord_topics);
     }
-    g_Doab_210088 = (Doab *)0x0;
-    DAT_0021008c = 0;
+    g_tricord_topics = (Doab *)0x0;
+    g_tricord_picture = 0;
     g_tricord_visible_rows = (((*(int *)(g_tricord_log_window + 0x1c) >> 0x10) - (*(int *)(g_tricord_log_window + 0x18) >> 0x10)) + -0x10) / 0x14 + 1;
     g_tricord_active = (g_tricord_active == 0);
     if (g_tricord_active != 0) {
       char * local_20;
 
       g_tricord_scroll = 0;
-      g_tricord_last_index = lists_count(g_tricord_log_list) + -1;
+      g_tricord_last_index = lists_count(g_replay_list) + -1;
       local_20 = (char *)converse_run_chorus(g_tricord_scroll);
       if (local_20 == (char *)0x0) {
         g_tricord_last_index = 0;
-        g_Doab_210088 = (Doab *)(mem_alloc(8,"doab","..\\objects\\tricord.cpp",0x89));
-        g_Doab_210088->field0_0x0 = (int)util_strdup("No available conversations.");
-        *(undefined4 *)&g_Doab_210088->field_0x4 = 0;
+        g_tricord_topics = (Doab *)(mem_alloc(8,"doab","..\\objects\\tricord.cpp",0x89));
+        g_tricord_topics->field0_0x0 = (int)util_strdup("No available conversations.");
+        *(undefined4 *)&g_tricord_topics->field_0x4 = 0;
       }
       else {
-        g_Doab_210088 = (Doab *)univrtns_cvt_string(local_20,8,(*(short *)(g_tricord_log_window + 0x1c) - *(short *)(g_tricord_log_window + 0x18)) + -8);
+        g_tricord_topics = (Doab *)univrtns_cvt_string(local_20,8,(*(short *)(g_tricord_log_window + 0x1c) - *(short *)(g_tricord_log_window + 0x18)) + -8);
         mem_free(local_20,"..\\objects\\tricord.cpp",0x8f);
       }
       regions_count_replay_pages();
@@ -198,9 +199,9 @@ undefined4 tricord_page_up(void)
     int n;
     int pages;
 
-    sound_play(g_space_env_c,sound_get_volume());
+    sound_play(g_sound_button,sound_get_volume());
     g_tricord_page_top--;
-    item = (int *)g_Doab_210088;
+    item = (int *)g_tricord_topics;
     n = 0;
     pages = g_tricord_page_top;
     while (pages != 0 && *item != 0) {
@@ -235,7 +236,7 @@ undefined4 tricord_page_down(void)
     rows = (((*(int *)(g_tricord_log_window + 0x1c) >> 0x10) - (*(int *)(g_tricord_log_window + 0x18) >> 0x10)) + -0x10) / 0x14 + 1;
   }
   if (g_tricord_page_top != g_tricord_page_prev) {
-    sound_play(g_space_env_c,sound_get_volume());
+    sound_play(g_sound_button,sound_get_volume());
     while (rows-- != 0) {
       g_tricord_page_item = g_tricord_page_item + 4;
     }
@@ -262,15 +263,15 @@ undefined4 tricord_log_prev(void)
     return 0xffffffff;
   }
   g_tricord_scroll--;
-  sound_play(g_space_env_c,sound_get_volume());
+  sound_play(g_sound_button,sound_get_volume());
   if (g_tricord_active != 0) {
-    if (g_Doab_210088 != (Doab *)0x0) {
-      univrtns_free_lines(g_Doab_210088);
-      g_Doab_210088 = (Doab *)0x0;
-      DAT_0021008c = 0;
+    if (g_tricord_topics != (Doab *)0x0) {
+      univrtns_free_lines(g_tricord_topics);
+      g_tricord_topics = (Doab *)0x0;
+      g_tricord_picture = 0;
       g_tricord_visible_rows = (((*(int *)(g_tricord_log_window + 0x1c) >> 0x10) - (*(int *)(g_tricord_log_window + 0x18) >> 0x10)) + -0x10) / 0x14 + 1;
     }
-    g_Doab_210088 = (Doab *)univrtns_cvt_string((char *)converse_run_chorus(g_tricord_scroll),8,((*(short *)(g_tricord_log_window + 0x1c) - *(short *)(g_tricord_log_window + 0x18)) + -8));
+    g_tricord_topics = (Doab *)univrtns_cvt_string((char *)converse_run_chorus(g_tricord_scroll),8,((*(short *)(g_tricord_log_window + 0x1c) - *(short *)(g_tricord_log_window + 0x18)) + -8));
     regions_count_replay_pages();
   }
   else {
@@ -287,16 +288,16 @@ undefined4 tricord_log_next(void)
 {
   
   if ((int)g_tricord_scroll < (int)g_tricord_last_index) {
-    sound_play(g_space_env_c,sound_get_volume());
+    sound_play(g_sound_button,sound_get_volume());
     g_tricord_scroll++;
     if (g_tricord_active != 0) {
-      if (g_Doab_210088 != (Doab *)0x0) {
-        univrtns_free_lines(g_Doab_210088);
-        g_Doab_210088 = (Doab *)0x0;
-        DAT_0021008c = 0;
+      if (g_tricord_topics != (Doab *)0x0) {
+        univrtns_free_lines(g_tricord_topics);
+        g_tricord_topics = (Doab *)0x0;
+        g_tricord_picture = 0;
         g_tricord_visible_rows = (((*(int *)(g_tricord_log_window + 0x1c) >> 0x10) - (*(int *)(g_tricord_log_window + 0x18) >> 0x10)) + -0x10) / 0x14 + 1;
       }
-      g_Doab_210088 = (Doab *)univrtns_cvt_string((char *)converse_run_chorus(g_tricord_scroll),8,((*(short *)(g_tricord_log_window + 0x1c) - *(short *)(g_tricord_log_window + 0x18)) + -8));
+      g_tricord_topics = (Doab *)univrtns_cvt_string((char *)converse_run_chorus(g_tricord_scroll),8,((*(short *)(g_tricord_log_window + 0x1c) - *(short *)(g_tricord_log_window + 0x18)) + -8));
       regions_count_replay_pages();
     }
     else {
@@ -318,7 +319,6 @@ undefined4 tricord_result_close(void)
   return 0;
 }
 
-#define DAT_0021008c (*(int **)&DAT_0021008c)
 /** @brief Draws the visible page of the tricorder: picture, text lines, page numbers and the state of the arrow buttons. */
 undefined4 tricord_draw_page(void)
 {
@@ -336,17 +336,17 @@ undefined4 tricord_draw_page(void)
   }
   y = (*(NewwinsWindow **)&g_tricord_log_window)->rect.top + 8;
   rows = ((*(NewwinsWindow **)&g_tricord_log_window)->inner.bottom - (*(NewwinsWindow **)&g_tricord_log_window)->inner.top - 0x10) / 0x14 + 1;
-  if (DAT_0021008c != 0 && g_tricord_page_top == 0) {
+  if ((*(int **)&g_tricord_picture) != 0 && g_tricord_page_top == 0) {
     TricordPicture *picture;
     int width;
     int height;
     int x;
 
-    picture = (TricordPicture *)DAT_0021008c;
+    picture = (TricordPicture *)(*(int **)&g_tricord_picture);
     width = picture->width;
     height = picture->height;
     x = ((*(NewwinsWindow **)&g_tricord_log_window)->rect.left + (*(NewwinsWindow **)&g_tricord_log_window)->rect.right - width) / 2;
-    screen_draw_image(x,y - 2,DAT_0021008c);
+    screen_draw_image(x,y - 2,(*(int **)&g_tricord_picture));
     y += height + 6;
     rows = *(int *)&g_tricord_visible_rows;
   }
@@ -408,7 +408,6 @@ undefined4 tricord_draw_page(void)
   }
   return -1;
 }
-#undef DAT_0021008c
 
 /** @brief Creates the tricorder's buttons and windows. */
 void tricord_create_controls(undefined4 parent)
@@ -446,7 +445,6 @@ void tricord_create_controls(undefined4 parent)
   newwins_add_item(g_tricord_log_window,&handler);
 }
 
-#define DAT_0021008c (*(int **)&DAT_0021008c)
 /** A line of the tricorder log: what it is about and the computer record it opens. */
 struct TricordEntry { int subject; int record; };
 struct TricordEntryList { int count; TricordEntry entries[1]; };
@@ -486,28 +484,27 @@ void tricord_show_reading(int world_id, int entry_id)
     g_tricord_has_selection = (undefined4)(computer_record_reading(g_computer_screen, g_tricord_entries[g_tricord_scroll].record));
   }
   *(int *)&g_tricord_last_index = *(int *)&g_tricord_entry_count - 1;
-  if (g_Doab_210088 != 0) {
-    univrtns_free_lines(g_Doab_210088);
-    g_Doab_210088 = 0;
-    DAT_0021008c = 0;
+  if (g_tricord_topics != 0) {
+    univrtns_free_lines(g_tricord_topics);
+    g_tricord_topics = 0;
+    (*(int **)&g_tricord_picture) = 0;
     g_tricord_visible_rows = ((*(int *)(g_tricord_log_window + 0x1c) >> 0x10) - (*(int *)(g_tricord_log_window + 0x18) >> 0x10) - 0x10) / 0x14 + 1;
   }
   if (g_tricord_has_selection != 0) {
-    g_Doab_210088 = (Doab *)computer_wrap_tricorder_text(
+    g_tricord_topics = (Doab *)computer_wrap_tricorder_text(
         g_computer_screen, (const ComputerTextSource *)g_tricord_has_selection,
         (*(int *)(g_tricord_log_window + 0x1a) >> 16) - (*(int *)(g_tricord_log_window + 0x16) >> 16) - 8);
-    DAT_0021008c = *(int **)((char *)g_tricord_has_selection + 0x10);
+    (*(int **)&g_tricord_picture) = *(int **)((char *)g_tricord_has_selection + 0x10);
   }
   g_tricord_visible_rows = ((*(int *)(g_tricord_log_window + 0x1c) >> 0x10) - (*(int *)(g_tricord_log_window + 0x18) >> 0x10) - 0x10) / 0x14 + 1;
-  if (DAT_0021008c != 0) {
-    int *picture = DAT_0021008c;
+  if ((*(int **)&g_tricord_picture) != 0) {
+    int *picture = (*(int **)&g_tricord_picture);
     int height = *picture >> 0x10;
     g_tricord_visible_rows -= (height + 0x16) / 0x14;
   }
   regions_count_replay_pages();
 }
 
-#undef DAT_0021008c
 
 /** @brief Opens the tricorder on a world's readings, runs it until it is closed, and frees it. */
 void tricord_run(int world_id, int entry)
@@ -554,10 +551,10 @@ void tricord_run(int world_id, int entry)
   delete *(MrgFile **)&g_tricord_resource;
   (*(NewwinsWindow **)&g_tricord_cursor)->flags &= ~0x2000;
   delete *(Sprite **)&g_tricord_cursor;
-  if (g_Doab_210088 != 0) {
-    univrtns_free_lines(g_Doab_210088);
+  if (g_tricord_topics != 0) {
+    univrtns_free_lines(g_tricord_topics);
   }
-  g_Doab_210088 = 0;
+  g_tricord_topics = 0;
   if (g_tricord_has_selection != 0) {
     mem_free(g_tricord_has_selection,"..\\objects\\tricord.cpp",0x241);
     g_tricord_has_selection = 0;
@@ -581,7 +578,7 @@ void tricord_static_init(void)
   void *tmp_b;
 
   crt_wcpp_2_mod_register(&g_tricord_static_obj);
-  tmp_a = phasanim_beam_ctor(&g_phasanim_state);
+  tmp_a = phasanim_beam_ctor(&g_phaser_beam);
   tmp_b = tmp_a;
   g_tricord_cell_table = 1;
 }
@@ -591,7 +588,7 @@ void tricord_static_init(void)
 undefined4 tricord_draw_phaser_beam(void)
 
 {
-  phasanim_draw_beam((PhaserBeam *)&g_phasanim_state, true);
+  phasanim_draw_beam((PhaserBeam *)&g_phaser_beam, true);
   return 0xffffffff;
 }
 

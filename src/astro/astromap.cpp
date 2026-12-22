@@ -9,11 +9,7 @@
 #include "platform.h"
 #include "types.h"
 
-/** Scratch planet/moon globe generator record (first byte set to 1 before fractal_generate_planet; address passed to the fractal_* and astro_50a* setters). [inf] Was Ghidra DAT_0021035c (DOS 0x21035c). */
-#define g_globe_gen_params (DAT_0021035c)
 
-/** Second byte of the globe generator record, set to 1 before fractal_generate_planet. [inf] Was Ghidra DAT_0021035d (DOS 0x21035d). */
-#define g_globe_gen_ready (DAT_0021035d)
 
 extern "C" {
 int    aststruc_zero_a0(void);
@@ -206,11 +202,16 @@ AstroDesc *astromap_desc_init(AstroDesc *self, int name, int p3, int p4, int p5,
 #include "draft_compat.h"
 #include "resmgr.h"
 #include "astro.h"
+
+/** Scratch planet/moon globe generator record (first byte set to 1 before fractal_generate_planet; address passed to the fractal_* and astro_50a* setters). [inf] (DOS 0x21035c) */
+extern undefined1 g_globe_gen_params;  /**< DOS 0x21035c */
+/** Second byte of the globe generator record, set to 1 before fractal_generate_planet. [inf] (DOS 0x21035d) */
+extern undefined1 g_globe_gen_ready;  /**< DOS 0x21035d */
 void astromap_nop(void);
 
 int crt_rand(...);
 
-extern unsigned char g_game_palette[768];   /**< DOS 0x20f6e8: the screen palette, RGB triples */
+extern unsigned char g_palette[768];   /**< DOS 0x20f6e8: the screen palette, RGB triples */
 
 /** Remap an image (width, height, then pixels) from its own palette onto the screen palette: colours first..first+count
  *  of the image take the nearest screen colour by summed RGB distance, colour 0xd stays 0xd, the rest map to 0.
@@ -236,7 +237,7 @@ void astromap_remap_image(short *image, signed char *palette, int count, int fir
   for (i = 0; i < count; i++) {
     best_distance = 16000;
     best = 0;
-    p = g_game_palette;
+    p = g_palette;
     b = palette[i * 3 + 2];
     g = palette[i * 3 + 1];
     r = palette[i * 3];
@@ -334,22 +335,6 @@ void astromap_free_images(Menu *param_1)
   Menu::lists_free(param_1,mem_free);
 }
 
-extern double _DAT_000f6069;
-extern double _DAT_000f6071;
-extern double _DAT_000f6079;
-extern double _DAT_000f6081;
-extern double _DAT_000f6089;
-extern double _DAT_000f6091;
-extern double _DAT_000f6099;
-extern double _DAT_000f60a1;
-extern double _DAT_000f60e7;
-extern double _DAT_000f60ef;
-extern double _DAT_000f60f7;
-extern double _DAT_000f60ff;
-extern double _DAT_000f6107;
-extern double _DAT_000f610f;
-extern double _DAT_000f6117;
-extern double _DAT_000f611f;
 /** A rendered star, planet, or moon and its position on the system map. */
 struct AstromapBodyImage {
   AstroPoint position;

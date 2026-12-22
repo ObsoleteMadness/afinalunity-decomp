@@ -15,6 +15,8 @@
 #include "combat_env.h"
 #include "space_env.h"
 #include "draft_compat.h"
+extern undefined4 g_engineering_env;  /**< DOS 0x1896a0 */
+extern undefined1 g_hail_type;
 
 #ifndef INT
 /** A global read as a signed number. */
@@ -22,7 +24,7 @@
 #endif
 #pragma pack(1)
 /** The hail state as a signed number, -1 = none. */
-#define HAIL_STATE (*(signed char *)&g_hail_state)
+#define HAIL_STATE (*(signed char *)&g_hail_type)
 /** The event a script is checked and run with. [asm] 0x770b2 */
 struct AiScriptEvent {
   char kind;                        /* +0x00: 2 condition of a ship, 6 use */
@@ -58,86 +60,86 @@ struct SpaceShipList {
 #pragma pack()
 
 
-/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra DAT_001896a4 (DOS 0x1896a4). */
-#define g_space_env_ptr (DAT_001896a4)
+/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
 
-/** Current ship object compared against in the damage_* routines. [asm] Was Ghidra DAT_001896a8 (DOS 0x1896a8). */
-#define g_player_ship (DAT_001896a8)
 
-/** Script argument (0xffffffff = none) handed to the viewscreen/flight movie code. [inf] Was Ghidra DAT_00167f8c (DOS 0x167f8c). */
-#define g_viewscr_trigger_arg (DAT_00167f8c)
+/** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
+extern undefined4 g_player_ship;  /**< DOS 0x1896a8 */
 
-/** Flag set to 1 in flight_combined_reactor_output. [inf] Was Ghidra DAT_00210e04 (DOS 0x210e04). */
-#define g_flight_flag_c (DAT_00210e04)
+/** Script argument (0xffffffff = none) handed to the viewscreen/flight movie code. [inf] (DOS 0x167f8c) */
+extern undefined4 g_viewscr_trigger_arg;  /**< DOS 0x167f8c */
 
-/** Flag cleared in flight_combined_reactor_output. [inf] Was Ghidra DAT_00210d54 (DOS 0x210d54). */
-#define g_flight_flag_d (DAT_00210d54)
+/** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
+extern undefined1 g_space_redraw;  /**< DOS 0x210e04 */
 
-/** Set to 1 by reactor_warning while the warning is showing. [inf] Was Ghidra DAT_00210df8 (DOS 0x210df8). */
-#define g_reactor_warning_active (DAT_00210df8)
+/** Flag cleared in flight_combined_reactor_output. [inf] (DOS 0x210d54) */
+extern undefined1 g_space_resume_requested;  /**< DOS 0x210d54 */
 
-/** Current hail request record (who is being hailed and the response state) used by the bridge speech code. [inf] Was Ghidra DAT_00211580 (DOS 0x211580). */
-#define g_hail_info (DAT_00211580)
+/** Set to 1 by reactor_warning while the warning is showing. [inf] (DOS 0x210df8) */
+extern undefined4 g_reactor_warning_active;  /**< DOS 0x210df8 */
 
-/** Target/selection id, 0xffffffff = none. [inf] Was Ghidra DAT_00166430 (DOS 0x166430). */
-#define g_space_target_id (DAT_00166430)
+/** Current hail request record (who is being hailed and the response state) used by the bridge speech code. [inf] (DOS 0x211580) */
+extern undefined4 g_hail_conversation;  /**< DOS 0x211580 */
 
-/** Set to 3 during space initialisation. [inf] Was Ghidra DAT_00210e18 (DOS 0x210e18). */
-#define g_space_init_mode (DAT_00210e18)
+/** Target/selection id, 0xffffffff = none. [inf] (DOS 0x166430) */
+extern undefined4 g_space_target_id;  /**< DOS 0x166430 */
 
-/** Block read/written with the save game by space_save_block/bad_file_load (4 bytes). [inf] Was Ghidra DAT_00210e94 (DOS 0x210e94). */
-#define g_space_saved_block (DAT_00210e94)
+/** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
+extern undefined4 g_space_init_mode;  /**< DOS 0x210e18 */
 
-/** Left of the menu layout rectangle. [inf] Was Ghidra DAT_0016838c (DOS 0x16838c). */
-#define g_menu_rect_x0 (DAT_0016838c)
+/** Block read/written with the save game by space_save_block/bad_file_load (4 bytes). [inf] (DOS 0x210e94) */
+extern undefined4 g_space_saved_block;  /**< DOS 0x210e94 */
 
-/** Right of the menu layout rectangle. [inf] Was Ghidra DAT_00168394 (DOS 0x168394). */
-#define g_menu_rect_x1 (DAT_00168394)
+/** Left of the menu layout rectangle. [inf] (DOS 0x16838c) */
+extern undefined4 g_view_left;  /**< DOS 0x16838c */
 
-/** Top of the menu layout rectangle. [inf] Was Ghidra DAT_00168390 (DOS 0x168390). */
-#define g_menu_rect_y0 (DAT_00168390)
+/** Right of the menu layout rectangle. [inf] (DOS 0x168394) */
+extern undefined4 g_view_right;  /**< DOS 0x168394 */
 
-/** Bottom of the menu layout rectangle. [inf] Was Ghidra DAT_00168398 (DOS 0x168398). */
-#define g_menu_rect_y1 (DAT_00168398)
+/** Top of the menu layout rectangle. [inf] (DOS 0x168390) */
+extern undefined4 g_view_top;  /**< DOS 0x168390 */
 
-/** Byte flag set when the menu needs redrawing. [inf] Was Ghidra DAT_00210d95 (DOS 0x210d95). */
-#define g_menu_dirty (DAT_00210d95)
+/** Bottom of the menu layout rectangle. [inf] (DOS 0x168398) */
+extern undefined4 g_view_bottom;  /**< DOS 0x168398 */
 
-/** Dashboard text record drawn by ai_units_hold_power for the ship status report. [inf] Was Ghidra DAT_001657bc (DOS 0x1657bc). */
-#define g_ai_dash_text (DAT_001657bc)
+/** Byte flag set when the menu needs redrawing. [inf] (DOS 0x210d95) */
+extern undefined1 g_tactic_unlocked;  /**< DOS 0x210d95 */
 
-/** Dashboard gauge A, drawn by ai_units_reduce_power with step 0.1 (0x3dcccccd). [inf] Was Ghidra DAT_001656d4 (DOS 0x1656d4). */
-#define g_ai_dash_bar_a (DAT_001656d4)
+/** Dashboard text record drawn by ai_units_hold_power for the ship status report. [inf] (DOS 0x1657bc) */
+extern undefined1 g_ai_dash_text;  /**< DOS 0x1657bc */
 
-/** Dashboard gauge B, drawn by ai_units_reduce_power with step 0.05. [inf] Was Ghidra DAT_001656f4 (DOS 0x1656f4). */
-#define g_ai_dash_bar_b (DAT_001656f4)
+/** Dashboard gauge A, drawn by ai_units_reduce_power with step 0.1 (0x3dcccccd). [inf] (DOS 0x1656d4) */
+extern undefined1 g_ai_dash_bar_a;  /**< DOS 0x1656d4 */
 
-/** Dashboard gauge C, drawn by ai_units_reduce_power with step 0.05. [inf] Was Ghidra DAT_00165718 (DOS 0x165718). */
-#define g_ai_dash_bar_c (DAT_00165718)
+/** Dashboard gauge B, drawn by ai_units_reduce_power with step 0.05. [inf] (DOS 0x1656f4) */
+extern undefined1 g_ai_dash_bar_b;  /**< DOS 0x1656f4 */
 
-/** Dashboard meter A, drawn by ai_units_raise_power (full scale 1.0). [inf] Was Ghidra DAT_0016576c (DOS 0x16576c). */
-#define g_ai_dash_meter_a (DAT_0016576c)
+/** Dashboard gauge C, drawn by ai_units_reduce_power with step 0.05. [inf] (DOS 0x165718) */
+extern undefined1 g_ai_dash_bar_c;  /**< DOS 0x165718 */
 
-/** Dashboard meter B (full scale 1.0). [inf] Was Ghidra DAT_00165730 (DOS 0x165730). */
-#define g_ai_dash_meter_b (DAT_00165730)
+/** Dashboard meter A, drawn by ai_units_raise_power (full scale 1.0). [inf] (DOS 0x16576c) */
+extern undefined1 g_ai_dash_meter_a;  /**< DOS 0x16576c */
 
-/** Dashboard meter C (full scale 1.0). [inf] Was Ghidra DAT_0016579c (DOS 0x16579c). */
-#define g_ai_dash_meter_c (DAT_0016579c)
+/** Dashboard meter B (full scale 1.0). [inf] (DOS 0x165730) */
+extern undefined1 g_ai_dash_meter_b;  /**< DOS 0x165730 */
 
-/** Dashboard meter D (full scale 1.0). [inf] Was Ghidra DAT_00165748 (DOS 0x165748). */
-#define g_ai_dash_meter_d (DAT_00165748)
+/** Dashboard meter C (full scale 1.0). [inf] (DOS 0x16579c) */
+extern undefined1 g_ai_dash_meter_c;  /**< DOS 0x16579c */
 
-/** Dashboard meter E (full scale 1.0). [inf] Was Ghidra DAT_001657ac (DOS 0x1657ac). */
-#define g_ai_dash_meter_e (DAT_001657ac)
+/** Dashboard meter D (full scale 1.0). [inf] (DOS 0x165748) */
+extern undefined1 g_ai_dash_meter_d;  /**< DOS 0x165748 */
 
-/** Dashboard meter F (full scale 0.8, 0x3f4ccccd). [inf] Was Ghidra DAT_0016575c (DOS 0x16575c). */
-#define g_ai_dash_meter_f (DAT_0016575c)
+/** Dashboard meter E (full scale 1.0). [inf] (DOS 0x1657ac) */
+extern undefined1 g_ai_dash_meter_e;  /**< DOS 0x1657ac */
 
-/** Hail state byte; 0xff = none (ai_clear_hail/76ca6 reset it). [inf] Was Ghidra DAT_00211584 (DOS 0x211584). */
-#define g_hail_state (DAT_00211584)
+/** Dashboard meter F (full scale 0.8, 0x3f4ccccd). [inf] (DOS 0x16575c) */
+extern undefined1 g_ai_dash_meter_f;  /**< DOS 0x16575c */
 
-/** Hail target id; 0xffffffff = none. [inf] Was Ghidra DAT_0021157c (DOS 0x21157c). */
-#define g_hail_target_id (DAT_0021157c)
+/** Hail state byte; 0xff = none (ai_clear_hail/76ca6 reset it). [inf] (DOS 0x211584) */
+extern undefined1 g_hail_type;  /**< DOS 0x211584 */
+
+/** Hail target id; 0xffffffff = none. [inf] (DOS 0x21157c) */
+extern undefined4 g_hail_target_id;  /**< DOS 0x21157c */
 void ai_clear_hail(void);
 unsigned object_perform_action(Object *target, char action, int actor, int tool, int x, int y);
 void ai_restore_combat_screen(void);
@@ -229,7 +231,6 @@ int ai_enemy_condition(int units)
   return health >> 3;
 }
 
-extern undefined * PTR_FUN_001656a8;
 /** Readiness calculations and display targets for one ship status update. */
 struct ShipStatusFrame {
   int second_indicator;
@@ -648,7 +649,7 @@ undefined4 ai_battle_report_number(int param_1)
     own = *(int *)(*(int *)(param_1 + 0x548) + 0x44);
   }
   else {
-    target = *(int *)(*(int *)&g_Combat_211380->field_0xc + 0x44);
+    target = *(int *)(*(int *)&g_combat_state->field_0xc + 0x44);
     own = *(int *)(param_1 + 0x44);
   }
   turn = target - own;
@@ -789,10 +790,10 @@ void ai_ship_reports(int param_1)
 void ai_clear_hail(void)
 
 {
-  (*(undefined2 *)((char *)&g_hail_info + 0)) = 0xffff;
-  g_hail_state = 0xff;
+  (*(undefined2 *)((char *)&g_hail_conversation + 0)) = 0xffff;
+  g_hail_type = 0xff;
   g_hail_target_id = 0xffffffff;
-  (*(undefined2 *)((char *)&g_hail_info + 2)) = 0xffff;
+  (*(undefined2 *)((char *)&g_hail_conversation + 2)) = 0xffff;
   g_viewscr_trigger_arg = 0xffffffff;
   return;
 }
@@ -804,22 +805,22 @@ undefined1 ai_handle_pending_screen(void)
   int i;
 
   if (g_vmstate->screen == 0xfe) if (g_vmstate->world == 0 || g_vmstate->world == 0x5f) {
-    g_flight_flag_d = 0;
+    g_space_resume_requested = 0;
     anim_tactical_ai_disable();
-    g_flight_flag_d = 1;
+    g_space_resume_requested = 1;
     INT(g_space_mode) = (int)g_vmstate->f_28 << 8 | 0xfe;
     g_reactor_warning_active = 1;
   }
-  if (HAIL_STATE != -1) switch (g_hail_state) {
+  if (HAIL_STATE != -1) switch (g_hail_type) {
   case 7:
-    if (((bool)(*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x28) & 0x80)) ? 1 : 0) break;
+    if (((bool)(*(int *)(*(int *)&g_combat_state->field_0xc + 0x28) & 0x80)) ? 1 : 0) break;
     do {
       bridge_viewscreen_session(1,g_hail_target_id);
       if (g_vmstate->screen == 0xfe) if (g_vmstate->world == 0 || g_vmstate->world == 0x5f) {
-        g_flight_flag_d = 0;
+        g_space_resume_requested = 0;
         anim_tactical_ai_disable();
         INT(g_space_mode) = (int)g_vmstate->f_28 << 8 | 0xfe;
-        g_flight_flag_d = 1;
+        g_space_resume_requested = 1;
         g_reactor_warning_active = 1;
       }
     } while (HAIL_STATE == 7 && g_reactor_warning_active == 0);
@@ -827,17 +828,17 @@ undefined1 ai_handle_pending_screen(void)
     changed = 1;
     if (HAIL_STATE != 13) break;
   case 13:
-    g_flight_flag_d = 0;
+    g_space_resume_requested = 0;
     anim_tactical_ai_disable();
-    *(short *)&g_hail_info = -1;
-    *(char *)&g_hail_state = -1;
-    *(short *)((char *)&g_hail_info + 2) = -1;
+    *(short *)&g_hail_conversation = -1;
+    *(char *)&g_hail_type = -1;
+    *(short *)((char *)&g_hail_conversation + 2) = -1;
     INT(g_hail_target_id) = -1;
     g_reactor_warning_active = 1;
     g_space_mode = 0;
     sounds_fade(2,2);
     cpputils_clear_screen(0);
-    g_flight_flag_d = 1;
+    g_space_resume_requested = 1;
     break;
   case 8:
     sound_cue_play(0x5a,1);
@@ -846,35 +847,35 @@ undefined1 ai_handle_pending_screen(void)
     ai_clear_hail();
     break;
   case 11:
-    g_flight_flag_d = 0;
+    g_space_resume_requested = 0;
     anim_tactical_ai_disable();
-    g_flight_flag_d = 1;
-    INT(g_viewscr_trigger_arg) = *(short *)&g_hail_info;
+    g_space_resume_requested = 1;
+    INT(g_viewscr_trigger_arg) = *(short *)&g_hail_conversation;
     ai_clear_hail();
     break;
   case 12:
-    g_flight_flag_d = 0;
+    g_space_resume_requested = 0;
     anim_tactical_ai_disable();
-    g_flight_flag_d = 1;
+    g_space_resume_requested = 1;
     ai_clear_hail();
     break;
   case 14:
     break;
   case 15:
-    g_flight_flag_d = 0;
+    g_space_resume_requested = 0;
     anim_tactical_ai_enable();
-    g_flight_flag_d = 1;
+    g_space_resume_requested = 1;
     g_ai_active = 1;
     ai_clear_hail();
     break;
   case 16:
-    g_flight_flag_d = 0;
+    g_space_resume_requested = 0;
     anim_tactical_ai_disable();
-    g_flight_flag_d = 1;
+    g_space_resume_requested = 1;
     ai_clear_hail();
-    for (i = 0; (uint)i < *(uint *)g_Combat_211380; i++) {
-      if (*(int *)(((SpaceShipList *)g_Combat_211380)->ships[i] + 0x7c4) == 0) {
-        *(int *)(((SpaceShipList *)g_Combat_211380)->ships[i] + 0x7c4) = INT(g_game_clock) + (3 - i) * 0x5af;
+    for (i = 0; (uint)i < *(uint *)g_combat_state; i++) {
+      if (*(int *)(((SpaceShipList *)g_combat_state)->ships[i] + 0x7c4) == 0) {
+        *(int *)(((SpaceShipList *)g_combat_state)->ships[i] + 0x7c4) = INT(g_game_clock) + (3 - i) * 0x5af;
       }
     }
     break;
@@ -949,23 +950,22 @@ void ai_run_battle_script(int ship,int number)
   }
 }
 
-#define DAT_001896a0 (*(int **)&DAT_001896a0)
 /** @brief Turns automatic control on or off for a screen: 7 tactical, 9 engineering.
  *  @note DOS VA 0x771a6, 191 bytes. */
 void ai_set_delegate(uint param_1,char param_2)
 {
   switch (param_1) {
   case 9:
-    if (DAT_001896a0 != 0) {
-      *((char *)DAT_001896a0 + 0xac) = param_2;
-      if (*(char *)DAT_001896a0 == (char)0)
-        mech_autopower_button(*(int *)((char *)DAT_001896a0 + 200));
+    if ((*(int **)&g_engineering_env) != 0) {
+      *((char *)(*(int **)&g_engineering_env) + 0xac) = param_2;
+      if (*(char *)(*(int **)&g_engineering_env) == (char)0)
+        mech_autopower_button(*(int *)((char *)(*(int **)&g_engineering_env) + 200));
     }
     break;
   case 7:
-    if (g_space_env_ptr != 0) {
-      *(char *)(g_space_env_ptr + 0x75) = param_2;
-      mech_space_toggle_button(*(int *)(g_space_env_ptr + 0x90));
+    if ((*(undefined4 *)&g_space_env) != 0) {
+      *(char *)((*(undefined4 *)&g_space_env) + 0x75) = param_2;
+      mech_space_toggle_button(*(int *)((*(undefined4 *)&g_space_env) + 0x90));
     }
     break;
   default:
@@ -973,7 +973,6 @@ void ai_set_delegate(uint param_1,char param_2)
     break;
   }
 }
-#undef DAT_001896a0
 
 /** @brief Redraws the tactical or engineering screen after a viewscreen session. */
 void ai_restore_combat_screen(void)
@@ -986,11 +985,11 @@ void ai_restore_combat_screen(void)
   }
   else if (g_ui_mode == 7) {
     cpputils_show_picture("spc00a.pic",0x21);
-    cpputils_fill_rect(g_menu_rect_x0,g_menu_rect_y0,g_menu_rect_x1 + -1,g_menu_rect_y1 + -1,0);
-    screen_mark_dirty(g_menu_rect_x0,g_menu_rect_y0,g_menu_rect_x1 + -1,g_menu_rect_y1 + -1);
+    cpputils_fill_rect(g_view_left,g_view_top,g_view_right + -1,g_view_bottom + -1,0);
+    screen_mark_dirty(g_view_left,g_view_top,g_view_right + -1,g_view_bottom + -1);
   }
   screen_mark_dirty(0,0,0x27f,0x1df);
-  g_flight_flag_c = 1;
+  g_space_redraw = 1;
   return;
 }
 
@@ -1070,7 +1069,7 @@ void ai_update_combat_tactics(int ship_address)
         player_ship = '\0';
       }
       else {
-        for (ship_index = 0; ship_index < *(uint *)g_Combat_211380; ship_index++) {
+        for (ship_index = 0; ship_index < *(uint *)g_combat_state; ship_index++) {
           int candidate;
 
           candidate = (int)g_combat->ships[ship_index];
@@ -1188,7 +1187,7 @@ void ai_update_combat_tactics(int ship_address)
               yaw_or_spread++;
             }
             for (spread_control_index = 0x21; spread_control_index <= 0x2a; spread_control_index++) {
-              spread_control = *(int *)(*(int *)(g_space_env_ptr + 0x28) + spread_control_index * 0x54 + 0x20);
+              spread_control = *(int *)(*(int *)((*(undefined4 *)&g_space_env) + 0x28) + spread_control_index * 0x54 + 0x20);
               if (*(signed char *)(spread_control + 1) != (signed char)'\0') {
                 *(undefined1 *)(spread_control + 1) = 0;
                 if (g_space_init_mode == 1) {
@@ -1200,11 +1199,11 @@ void ai_update_combat_tactics(int ship_address)
             yaw_or_spread = yaw_or_spread < 9 ? yaw_or_spread : 9;
             yaw_or_spread = yaw_or_spread > 0 ? yaw_or_spread : 0;
             g_space_saved_block = yaw_or_spread * 0xe6;
-            spread_control = (int)g_space->panels[1].controls[yaw_or_spread + 0x21].indicator;
+            spread_control = (int)g_space_env->panels[1].controls[yaw_or_spread + 0x21].indicator;
             *(undefined1 *)(spread_control + 1) = 1;
             if (g_space_init_mode == 1) {
               panel_button_draw(spread_control);
-              spread_label = *(undefined4 **)(*(int *)(g_space_env_ptr + 0x28) + 0x9f8);
+              spread_label = *(undefined4 **)(*(int *)((*(undefined4 *)&g_space_env) + 0x28) + 0x9f8);
               cpputils_fill_rect(*spread_label,spread_label[1],spread_label[2],spread_label[3],0);
               crt_sprintf(spread_label[4],"%-2d",yaw_or_spread * 5);
               mono_print("spread: %d\n",yaw_or_spread * 5);
@@ -1280,8 +1279,8 @@ void ai_update_combat_tactics(int ship_address)
             }
           }
           else if (player_ship) {
-            if (((CombatAiShip *)ship_address)->tactics_buffer && g_menu_dirty) {
-              tactics_delegate(((CombatAiShip *)*(int *)&g_Combat_211380->field_0xc)->tactics_buffer);
+            if (((CombatAiShip *)ship_address)->tactics_buffer && g_tactic_unlocked) {
+              tactics_delegate(((CombatAiShip *)*(int *)&g_combat_state->field_0xc)->tactics_buffer);
             }
           }
           if (distance > combat_pursuit_range) {

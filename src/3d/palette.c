@@ -23,9 +23,9 @@ extern unsigned short g_g15[256];           /**< DOS 0x245d84 */
 extern unsigned short g_b15[256];           /**< DOS 0x245b84 */
 extern unsigned char g_inverse[32768];      /**< DOS 0x23db84: 5:5:5 colour -> nearest palette index (8-bit mode) */
 extern unsigned short g_pal_hicolour[256];  /**< DOS 0x23d984: palette index -> hi-colour pixel (or nearest index) */
-extern unsigned short g_shade15[64][256];   /**< DOS 0x245f84: colour at level/64, as a 5:5:5 colour */
-extern unsigned char g_fog_table[17][256];  /**< DOS 0x23c784: colour i, step/16 of the way to the fog colour */
-extern unsigned char g_light_table[33][256];/**< DOS 0x24e384: colour i at level/16, clamped to the light colour */
+extern unsigned short g_shade_tables[64][256];   /**< DOS 0x245f84: colour at level/64, as a 5:5:5 colour */
+extern unsigned char g_fade_tables[17][256];  /**< DOS 0x23c784: colour i, step/16 of the way to the fog colour */
+extern unsigned char g_light_tables[33][256];/**< DOS 0x24e384: colour i at level/16, clamped to the light colour */
 extern unsigned char g_blend[65536];        /**< DOS 0x250484: 50% blend of colours (a << 8) | b */
 extern unsigned char g_fade_r[256];         /**< DOS 0x23c184: pal_fade's working palette */
 extern unsigned char g_fade_g[256];         /**< DOS 0x23c284 */
@@ -465,7 +465,7 @@ void pal_fade(unsigned char *r, unsigned char *g, unsigned char *b)
     }
 }
 
-/** @brief Build g_shade15: each palette colour at 64 levels (level/64), as 5:5:5 colours.
+/** @brief Build g_shade_tables: each palette colour at 64 levels (level/64), as 5:5:5 colours.
  *  @note DOS VA 0xbfff4 [asm]; palette_set calls it in the 8-bit mode. */
 void shade15_build(void)
 {
@@ -480,7 +480,7 @@ void shade15_build(void)
     unsigned ab;
     unsigned short *p;
 
-    col = g_shade15[0];
+    col = g_shade_tables[0];
     for (i = 0; i < 256; i++) {
         r = g_pal_r[i];
         ar = 0;
@@ -544,7 +544,7 @@ int fog_mix(int level, int c)
     return c;
 }
 
-/** @brief Set the fog colour; in the 8-bit mode rebuild g_fog_table.
+/** @brief Set the fog colour; in the 8-bit mode rebuild g_fade_tables.
  *  @note DOS VA 0xc01f4 [asm]. */
 void fog_set(int r, int g, int b)
 {
@@ -573,7 +573,7 @@ void fog_set(int r, int g, int b)
         r <<= 16;
         g <<= 16;
         b <<= 16;
-        col = g_fog_table[0];
+        col = g_fade_tables[0];
         for (i = 0; i < 256; i++) {
             ar = g_pal_r[i] << 16;
             ag = g_pal_g[i] << 16;
@@ -594,7 +594,7 @@ void fog_set(int r, int g, int b)
     }
 }
 
-/** @brief Build g_light_table in the 8-bit mode: colour i at level/16 (0 to 2.0), each channel at most the light colour.
+/** @brief Build g_light_tables in the 8-bit mode: colour i at level/16 (0 to 2.0), each channel at most the light colour.
  *  @note DOS VA 0xc0384 [asm]; light_set_colour calls it. */
 void light_tables_build(void)
 {
@@ -613,7 +613,7 @@ void light_tables_build(void)
     int b;
 
     if (g_colour_mode == 0) {
-        col = g_light_table[32];
+        col = g_light_tables[32];
         for (i = 0; i < 256; i++) {
             ar = g_pal_r[i] << 17;
             ag = g_pal_g[i] << 17;

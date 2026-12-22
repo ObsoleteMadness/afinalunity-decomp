@@ -16,21 +16,19 @@
 #include "object.h"
 #include "sprite.h"
 
-/** Sound volume setting (read by sound_get_volume / shiploop_get_dat_102ac4). Lives in the INI/options data area. [asm] Was Ghidra DAT_00102ac4 (DOS 0x102ac4). */
-#define g_sound_volume (DAT_00102ac4)
+/** Sound volume setting (read by sound_get_volume / shiploop_get_dat_102ac4). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
+extern undefined4 g_sound_volume;  /**< DOS 0x102ac4 */
 
-/** Window record pumped while legaleze.spr is on screen (boot_legal_pump). [inf] Was Ghidra DAT_0018aa44 (DOS 0x18aa44). */
-#define g_main_window (DAT_0018aa44)
+/** Window record pumped while legaleze.spr is on screen (boot_legal_pump). [inf] (DOS 0x18aa44) */
+extern undefined1 g_main_window;  /**< DOS 0x18aa44 */
 
-/** Empty string literal passed as the first argument of ui_reset in main_loop. [inf] Was Ghidra DAT_000f0872 (DOS 0xf0872). */
-#define g_empty_string_a (DAT_000f0872)
+/** Empty string literal passed as the first argument of ui_reset in main_loop. [inf] (DOS 0xf0872) */
+extern undefined1 g_empty_string_a;  /**< DOS 0xf0872 */
 
-/** Second empty string literal (ui_reset after the transporter room). [inf] Was Ghidra DAT_000f0873 (DOS 0xf0873). */
-#define g_empty_string_b (DAT_000f0873)
+/** Second empty string literal (ui_reset after the transporter room). [inf] (DOS 0xf0873) */
+extern undefined1 g_main_window, g_empty_string_a, g_empty_string_b;  /**< DOS 0xf0873 */
 
 extern "C" {
-extern undefined4 DAT_00102ac4; /* must stay extern: the INI table at 0x102bfc writes the original variable through a pointer */
-extern undefined1 DAT_0018aa44, DAT_000f0872, DAT_000f0873;
 }
 
 class Computer {
@@ -69,16 +67,15 @@ void  screen_place_away_team(void *rec, unsigned char a, unsigned char b, int d)
 unsigned away_mission_loop(int flag);
 void  config_return_to_ship(int world);
 
-extern Computer *g_computer;
-extern short g_astro_x;                 /**< 0x210344 */
-extern short g_astro_y;                 /**< 0x210346 */
-extern short g_astro_z;                 /**< 0x210348 */
-extern short g_astro_sel;               /**< 0x21034c */
+extern Computer *g_computer_screen;
+extern short g_course_sector;                 /**< 0x210344 */
+extern short g_course_system;                 /**< 0x210346 */
+extern short g_course_planet;                 /**< 0x210348 */
+extern short g_course_body;               /**< 0x21034c */
 extern unsigned short g_astro_flags;    /**< 0x21034a */
-extern Sprite *g_title_sprite;          /**< 0x210960 */
-extern undefined4 g_engineering_save;   /**< 0x159554 */
-extern undefined4 g_mode_a;             /**< 0x210ae8 */
-extern undefined4 g_mode_b;             /**< 0x210df8 */
+extern Sprite *g_bridge_title_sprite;          /**< 0x210960 */
+extern undefined4 g_space_mode;             /**< 0x210ae8 */
+extern undefined4 g_reactor_warning_active;             /**< 0x210df8 */
 
 void  main_loop(void);
 void  boot_sequence(void);
@@ -131,15 +128,15 @@ void main_loop(void)
   next = 0;
   done = 0;
   lead = 0;
-  g_computer = new("..\\main\\shiploop.cpp", 0xc4) Computer();
+  g_computer_screen = new("..\\main\\shiploop.cpp", 0xc4) Computer();
   seed_random(time(0));
   astro_reset_status();
   lastMode = 0;
   g_vmstate->world = 0x5f;
   if (next == 0) {
     static char title_resource[] = "brdgtitl.spr";
-    g_title_sprite = new("..\\main\\shiploop.cpp", 0xd3) Sprite(title_resource, 0);
-    sprite_show(g_title_sprite, -100);
+    g_bridge_title_sprite = new("..\\main\\shiploop.cpp", 0xd3) Sprite(title_resource, 0);
+    sprite_show(g_bridge_title_sprite, -100);
   }
   if (!file_exists("savegame.0")) {
     write_savegame(-1);
@@ -185,42 +182,42 @@ void main_loop(void)
         next = astro_updating_records_per((short)shiploop_default_sector(), (short)shiploop_default_system(), (short)shiploop_default_planet(),
                                           (short)shiploop_default_moon(), (short)shiploop_default_station(), (short)shiploop_default_body());
       } else if ((short)(g_astro_flags & 0xf0) == (short)0x40) {
-        next = astro_updating_records_per(g_astro_x, g_astro_y, g_astro_z, -1, -1, g_astro_sel);
+        next = astro_updating_records_per(g_course_sector, g_course_system, g_course_planet, -1, -1, g_course_body);
       } else {
-        next = astro_updating_records_per(g_astro_x, g_astro_y, g_astro_z, -1, g_astro_sel, -1);
+        next = astro_updating_records_per(g_course_sector, g_course_system, g_course_planet, -1, g_course_body, -1);
       }
       break;
     case SCREEN_COMPUTER:
       lastMode = 0;
       if (arg == 0) {
-        next = computer_run(g_computer, shiploop_default_topic(), shiploop_default_subtopic());
+        next = computer_run(g_computer_screen, shiploop_default_topic(), shiploop_default_subtopic());
       } else {
-        next = computer_run(g_computer, 1, arg - 1);
+        next = computer_run(g_computer_screen, 1, arg - 1);
       }
       break;
     case SCREEN_ENGINEERING_A:
-      savedEngineering = g_engineering_save;
+      savedEngineering = (*(undefined4 *)&g_game_clock);
       g_vmstate->teamLead = 0;
       lastMode = 7;
-      g_mode_a = (short)lastMode;
-      g_mode_b = 0;
+      g_space_mode = (short)lastMode;
+      g_reactor_warning_active = 0;
       next = space_run_combat();
       next = mech_check_game_over((short)next);
       if (g_vmstate->teamLead != 0) lead = g_vmstate->teamLead;
       units_control_audio(0, 3, 8, 0, shiploop_get_dat_102ac4());
-      g_engineering_save = savedEngineering;
+      (*(undefined4 *)&g_game_clock) = savedEngineering;
       break;
     case SCREEN_ENGINEERING_B:
-      savedEngineering = g_engineering_save;
+      savedEngineering = (*(undefined4 *)&g_game_clock);
       g_vmstate->teamLead = 0;
       lastMode = 9;
-      g_mode_a = (short)lastMode;
-      g_mode_b = 0;
+      g_space_mode = (short)lastMode;
+      g_reactor_warning_active = 0;
       next = mech_engineering_frame();
       next = mech_check_game_over((short)next);
       if (g_vmstate->teamLead != 0) lead = g_vmstate->teamLead;
       units_control_audio(0, 3, 8, 0, shiploop_get_dat_102ac4());
-      g_engineering_save = savedEngineering;
+      (*(undefined4 *)&g_game_clock) = savedEngineering;
       break;
     case SCREEN_HOLODECK:
       lastMode = 0;
@@ -282,7 +279,7 @@ void main_loop(void)
       break;
     }
   }
-  util_free(g_computer);
+  util_free(g_computer_screen);
 }
 
 /** @name Mode-parameter stubs

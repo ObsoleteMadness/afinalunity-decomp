@@ -21,11 +21,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] Was Ghidra DAT_00105340 (DOS 0x105340). */
-#define g_screen_width (DAT_00105340)
+/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
+extern undefined4 g_screen_width;  /**< DOS 0x105340 */
 
-/** Framebuffer height in pixels. [asm] Was Ghidra DAT_00105344 (DOS 0x105344). */
-#define g_screen_height (DAT_00105344)
+/** Framebuffer height in pixels. [asm] (DOS 0x105344) */
+extern undefined4 g_screen_height;  /**< DOS 0x105344 */
 
 undefined4 config_error_exit_code();
 void sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
@@ -54,11 +54,9 @@ void converse_apply_change_act(int world, int conversation, int response, int st
 unsigned object_perform_action(Object *object, char action, int who, int other, int x, int y);
 
 extern char g_movies_enabled;    /**< DOS 0x18955b */
-extern undefined4 DAT_00105340;   /**< DOS 0x105340, framebuffer width */
-extern undefined4 DAT_00105344;   /**< DOS 0x105344, framebuffer height */
-extern char g_end_game;          /**< DOS 0x21066c set by GENERAL 1xxx */
-extern void *g_computer;         /**< DOS 0x2107d8 */
-extern int g_pending_hail_target; /**< DOS 0x21157c */
+extern char g_ending_requested;          /**< DOS 0x21066c set by GENERAL 1xxx */
+extern void *g_computer_screen;         /**< DOS 0x2107d8 */
+extern int g_hail_target_id; /**< DOS 0x21157c */
 extern short g_hail_conversation;   /**< DOS 0x211580 */
 extern short g_hail_situation;   /**< DOS 0x211582 */
 extern signed char g_hail_type;  /**< DOS 0x211584 */
@@ -98,11 +96,11 @@ void awayteam_set_combadge_state(int unknown1, int unknown2);
 void awaycurs_set_hint_timer(int advice, int timer);
 void sounds_fade(int channel, int mode);
 
-extern int g_2114dc;             /**< DOS 0x2114dc cleared when a SCREEN result goes to world 0 */
-extern int g_lead_id;            /**< DOS 0x2115bc [inf] the object the away team gathers at */
-extern int g_astro_jump;         /**< DOS 0x210350 set when an ALTER moves the Enterprise */
-extern int g_astro_jump_x;       /**< DOS 0x210354 */
-extern void *g_universe_moves;   /**< DOS 0x2115cc list of UniverseMove */
+extern int g_turned_sprite;             /**< DOS 0x2114dc cleared when a SCREEN result goes to world 0 */
+extern int g_action_who;            /**< DOS 0x2115bc [inf] the object the away team gathers at */
+extern int g_course_pending;         /**< DOS 0x210350 set when an ALTER moves the Enterprise */
+extern int g_course_warp;       /**< DOS 0x210354 */
+extern void *g_galaxy_moves;   /**< DOS 0x2115cc list of UniverseMove */
 
 void sounds_service();
 
@@ -115,7 +113,7 @@ void *sound_load_sample(const char *name, char unknown1, char unknown2);   /**< 
 char sound_is_playing(void *sample);                       /**< DOS 0x225b8 */
 void sound_play(void *sample, int volume);         /**< DOS 0x22350 */
 int sound_get_volume();                             /**< DOS 0x124dc the effects volume [inf] */
-extern void *g_tricorder_sound;                            /**< DOS 0x20fd8c */
+extern void *g_away_tricorder_sound;                            /**< DOS 0x20fd8c */
 
 /** A result handler: `result` is the record its Result::type names. */
 typedef int (*ResultHandler)(CTX *ctx, void *result);
@@ -274,9 +272,9 @@ int result_alter(CTX *ctx, AlterR *result)
 
             position = result->universe_x * 1000000 + result->universe_y * 1000 + result->universe_z;
             astro_set_ship_place(position);
-            g_astro_jump = 1;
+            g_course_pending = 1;
             if (result->x != -1) {
-                g_astro_jump_x = result->x;
+                g_course_warp = result->x;
             }
         } else {
             UniverseMove *move;
@@ -287,7 +285,7 @@ int result_alter(CTX *ctx, AlterR *result)
             move->speed = 0x19938;
             move->from = *(Point3 *)&object->universeX;
             move->to = *(Point3 *)&result->universe_x;
-            g_universe_moves = lists_push_front(g_universe_moves, move);
+            g_galaxy_moves = lists_push_front(g_galaxy_moves, move);
         }
     }
     if (result->flags.fields.bits) {
@@ -783,7 +781,7 @@ int result_screen(CTX *ctx, ScreenR *result)
                 if (result->new_entrance == -1) {
                     result->new_entrance = 0;
                 }
-                g_2114dc = 0;
+                g_turned_sprite = 0;
             }
         }
         if (g_vmstate->world != 0 && g_vmstate->world != 0x5f) {
@@ -796,7 +794,7 @@ int result_screen(CTX *ctx, ScreenR *result)
                 int deadline;
                 int now;
 
-                lead = object_find(g_lead_id);
+                lead = object_find(g_action_who);
                 for (node = (ListNode *)g_vmstate->awayTeam; node != 0; node = node->next) {
                     member = (Object *)node->data;
                     if (member != lead) {
@@ -977,10 +975,10 @@ int result_general(CTX *ctx, GeneralR *result)
         trace(">      Misc result: type is %d, index is %d.\n", type, index);
         switch (type) {
         case 10:
-            computer_show_indexed_entry(g_computer, index);
+            computer_show_indexed_entry(g_computer_screen, index);
             break;
         case 1:
-            g_end_game = 1;
+            g_ending_requested = 1;
             break;
         case 2:
             astro_mark_body(index);
@@ -996,10 +994,10 @@ int result_general(CTX *ctx, GeneralR *result)
             gl_reset_all_damage();
             break;
         case 8:
-            computer_record_indexed_reading(g_computer, index);
+            computer_record_indexed_reading(g_computer_screen, index);
             break;
         case 9:
-            computer_hide_indexed_entry(g_computer, index);
+            computer_hide_indexed_entry(g_computer_screen, index);
             break;
         default:
             trace(">      Unknown Misc result: type is %d, index is %d.\n", type, index);
@@ -1080,7 +1078,7 @@ int result_communicate(CTX *ctx, CommR *result)
         g_hail_conversation = result->conversation_id;
         g_hail_situation = result->situation_id;
         g_hail_type = result->hail_type;
-        g_pending_hail_target = result->target;
+        g_hail_target_id = result->target;
     } else {
         Object *target;
 
@@ -1098,11 +1096,11 @@ int result_communicate(CTX *ctx, CommR *result)
                 talk_parse_reference(target->talk, &conversation, &situation);
                 g_hail_conversation = conversation;
                 g_hail_situation = situation;
-                g_pending_hail_target = target->id;
+                g_hail_target_id = target->id;
             } else {
                 g_hail_conversation = result->conversation_id;
                 g_hail_situation = result->situation_id;
-                g_pending_hail_target = -1;
+                g_hail_target_id = -1;
             }
             g_hail_type = result->hail_type;
         }
@@ -1713,11 +1711,11 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
         lists_free(crew, 0);
     }
     if (ctx->other == 0x7001) {
-        if (g_tricorder_sound == 0) {
-            g_tricorder_sound = sound_load_sample("tricordr.rac", 0, 0);
+        if (g_away_tricorder_sound == 0) {
+            g_away_tricorder_sound = sound_load_sample("tricordr.rac", 0, 0);
         }
-        if (!sound_is_playing(g_tricorder_sound)) {
-            sound_play(g_tricorder_sound, sound_get_volume());
+        if (!sound_is_playing(g_away_tricorder_sound)) {
+            sound_play(g_away_tricorder_sound, sound_get_volume());
         }
     }
     status |= 0x8000;

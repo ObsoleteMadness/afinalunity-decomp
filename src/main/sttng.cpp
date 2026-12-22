@@ -21,34 +21,34 @@
 #define NOPROTO_blit_set_transparent_color
 #include "protos_loose.h"
 
-/** Screen-doubling option flag; the target pointer of g_options[13] in the INI table. [dec] Was Ghidra DAT_00158398 (DOS 0x158398). */
-#define g_screen_double_flag (DAT_00158398)
+/** Screen-doubling option flag; the target pointer of g_options[13] in the INI table. [dec] (DOS 0x158398) */
+extern undefined4 g_screen_double_flag;  /**< DOS 0x158398 */
 
-/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra DAT_001896a4 (DOS 0x1896a4). */
-#define g_space_env_ptr (DAT_001896a4)
+/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
+extern undefined4 g_space_env;  /**< DOS 0x1896a4 */
 
-/** Engineering environment record (freed by mech_engineering_destroy); +0xac is a toggled byte flag here. [asm] Was Ghidra DAT_001896a0 (DOS 0x1896a0). */
-#define g_engineering_env (DAT_001896a0)
+/** Engineering environment record (freed by mech_engineering_destroy); +0xac is a toggled byte flag here. [asm] (DOS 0x1896a0) */
+extern undefined4 g_engineering_env;  /**< DOS 0x1896a0 */
 
-/** Current ship object compared against in the damage_* routines. [asm] Was Ghidra DAT_001896a8 (DOS 0x1896a8). */
-#define g_player_ship (DAT_001896a8)
+/** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
+extern undefined4 g_player_ship;  /**< DOS 0x1896a8 */
 
-/** Data directory prefix prepended to sttng.zip, MISC\ and VOICE\ resource paths. [dec] Was Ghidra DAT_001895f0 (DOS 0x1895f0). */
-#define g_data_dir_prefix (DAT_001895f0)
+/** Data directory prefix prepended to sttng.zip, MISC\ and VOICE\ resource paths. [dec] (DOS 0x1895f0) */
+extern undefined1 g_cd_path;  /**< DOS 0x1895f0 */
 
-/** Phaser/beam animation state block initialised by phasanim_load_impact_images at start-up. [inf] Was Ghidra DAT_002101c0 (DOS 0x2101c0). */
-#define g_phasanim_state (DAT_002101c0)
+/** Phaser/beam animation state block initialised by phasanim_load_impact_images at start-up. [inf] (DOS 0x2101c0) */
+extern undefined1 g_phaser_beam;  /**< DOS 0x2101c0 */
 
-/** C runtime stderr stream passed to crt_fprintf (fprintf) for the fatal 'could not find resource file' message. [inf] Was Ghidra DAT_00168838 (DOS 0x168838). */
-#define g_crt_stderr (DAT_00168838)
+/** C runtime stderr stream passed to crt_fprintf (fprintf) for the fatal 'could not find resource file' message. [inf] (DOS 0x168838) */
+extern undefined1 g_crt_stderr;  /**< DOS 0x168838 */
 
-/** Non-zero when the UNIVBE video driver must be installed at start (UV_install) and removed at exit (UV_exit). [inf] Was Ghidra DAT_00189681 (DOS 0x189681). */
-#define g_univbe_install (DAT_00189681)
+/** Non-zero when the UNIVBE video driver must be installed at start (UV_install) and removed at exit (UV_exit). [inf] (DOS 0x189681) */
+extern undefined1 g_univbe_install;  /**< DOS 0x189681 */
 
-/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] Was Ghidra DAT_00105340 (DOS 0x105340). */
-#define g_screen_width  (*(unsigned short *)&DAT_00105340)
-/** Framebuffer height in pixels. [asm] Was Ghidra DAT_00105344 (DOS 0x105344). */
-#define g_screen_height (*(unsigned short *)&DAT_00105344)
+/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
+extern unsigned short g_screen_width;  /**< DOS 0x105340 */
+/** Framebuffer height in pixels. [asm] (DOS 0x105344) */
+extern unsigned short g_screen_height;  /**< DOS 0x105344 */
 
 void sttng_shutdown(void);
 void sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
@@ -78,7 +78,7 @@ void startup_init(void)
 
   mono_debug_init();
   config_read();
-  crt_sprintf(path_buf, "%ssttng.zip", &g_data_dir_prefix);
+  crt_sprintf(path_buf, "%ssttng.zip", &g_cd_path);
   if (crt_stat(path_buf, stat_buf) < 0) {
     crt_fprintf(&g_crt_stderr,
                  "Fatal error.  Could not find resource file - Check CDPath in sttng.ini.\n");
@@ -114,7 +114,7 @@ void startup_init(void)
   }
   newwins_register_resource("legaleze.spr");
   legal_sprite = 0;
-  crt_sprintf(path_buf, "%slegaleze.spr", &g_data_dir_prefix);
+  crt_sprintf(path_buf, "%slegaleze.spr", &g_cd_path);
   if (crt_stat(path_buf, stat_buf) < 0) {
     legal_res = 0;
   }
@@ -155,15 +155,15 @@ void startup_init(void)
   blit_set_transparent_color(0xd);
   astro_load_state();
   newwins_icon_map();
-  phasanim_load_impact_images(&g_phasanim_state);
+  phasanim_load_impact_images(&g_phaser_beam);
   g_engineering_env = (int)mech_engineering_create();
   if (g_engineering_env == 0) {
     mono_print("%s\n", "Couldn\'t create engineering.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\main\\sttng.cpp", 0x1a6);
     sttng_fatal_error(0, "Couldn\'t create engineering.", config_error_exit_code());
   }
-  g_space_env_ptr = (int)space_environment_create();
-  if (g_space_env_ptr == 0) {
+  g_space_env = (int)space_environment_create();
+  if (g_space_env == 0) {
     mono_print("%s\n", "Couldn\'t create space combat.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\main\\sttng.cpp", 0x1ab);
     sttng_fatal_error(0, "Couldn\'t create space combat.", config_error_exit_code());

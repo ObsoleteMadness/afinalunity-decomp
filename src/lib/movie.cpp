@@ -32,36 +32,38 @@ struct MovieMenuItem {
   int id;
 };
 
-/** Number of movies in the seen-movie table. [inf] Was Ghidra DAT_0018a62c (DOS 0x18a62c). */
-#define g_movie_count   (*(int *)&DAT_0018a62c)
 #define g_movie_entries (*(MovieEntry **)&g_movie_table)
-/** Non-zero once the movie system has been initialised. [inf] Was Ghidra DAT_00102f10 (DOS 0x102f10). */
-#define g_movie_inited  (*(int *)&DAT_00102f10)
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+extern void *g_frame_buffer;  /**< DOS 0x10534c */
 
-/** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] Was Ghidra DAT_0018aa44 (DOS 0x18aa44). */
-#define g_main_window (DAT_0018aa44)
+/** Number of movies in the seen-movie table. [inf] (DOS 0x18a62c) */
+extern int g_movie_count;  /**< DOS 0x18a62c */
+/** Non-zero once the movie system has been initialised. [inf] (DOS 0x102f10) */
+extern int g_movie_inited;  /**< DOS 0x102f10 */
 
-/** Argument passed to movie_double_init when setting up the movie blit. [inf] Was Ghidra DAT_00151350 (DOS 0x151350). */
-#define g_movie_blit_arg (DAT_00151350)
+/** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
+extern undefined1 g_main_window;  /**< DOS 0x18aa44 */
 
-/** Palette data block referenced by the FVF parameters. [inf] Was Ghidra DAT_00102ed8 (DOS 0x102ed8). */
-#define g_movie_palette_data (DAT_00102ed8)
+/** Argument passed to movie_double_init when setting up the movie blit. [inf] (DOS 0x151350) */
+extern undefined4 g_movie_blit_arg;  /**< DOS 0x151350 */
+
+/** Palette data block referenced by the FVF parameters. [inf] (DOS 0x102ed8) */
+extern undefined1 g_movie_palette_data;  /**< DOS 0x102ed8 */
 
 /** DMA= of STTNG.INI, passed to the FVF audio. [data] INI table 0x102b6c; DOS 0x102ab4. */
-#define g_audio_dma (DAT_00102ab4)
+extern undefined2 g_sound_dma;  /**< DOS 0x102ab4 */
 
 /** IRQ= of STTNG.INI, passed to the FVF audio. [data] INI table 0x102b6c; DOS 0x102ab0. */
-#define g_audio_irq (DAT_00102ab0)
+extern undefined2 g_sound_irq;  /**< DOS 0x102ab0 */
 
-/** Sound card base port from the INI, passed to the FVF audio. [inf] Was Ghidra DAT_00102aac (DOS 0x102aac). */
-#define g_audio_port (DAT_00102aac)
+/** Sound card base port from the INI, passed to the FVF audio. [inf] (DOS 0x102aac) */
+extern undefined2 g_sound_port;  /**< DOS 0x102aac */
 
-/** Global object initialised by movie_static_init (crt_wcpp_2_mod_register). [inf] Was Ghidra DAT_00102f08 (DOS 0x102f08). */
-#define g_movie_static_obj (DAT_00102f08)
+/** Global object initialised by movie_static_init (crt_wcpp_2_mod_register). [inf] (DOS 0x102f08) */
+extern undefined1 g_movie_static_obj;  /**< DOS 0x102f08 */
 
 extern "C" {
 int fvf_lock_memory(...);
@@ -71,8 +73,8 @@ int crt_wcpp_2_mod_register(...);
 void movie_table_load(void);
 void movie_static_init(void);
 
-/** Movie playback mode byte (0 = normal; other values select teaser/silent variants). [inf] Was Ghidra DAT_0018955b (DOS 0x18955b). */
-#define g_movie_mode    (*(signed char *)&DAT_0018955b)
+/** Movie playback mode byte (0 = normal; other values select teaser/silent variants). [inf] (DOS 0x18955b) */
+extern signed char g_movies_enabled;  /**< DOS 0x18955b */
 
 /** @brief Load and parse movie.map into the global movie table.
  *  @note [asm] DOS VA 0x19998, 821 bytes. */
@@ -122,7 +124,7 @@ void movie_table_load(void)
   i = 0;
   while (i < g_movie_count) {
     if (*line != '#') {
-      g_movie_entries[i].seen = (g_movie_mode == '~') ? 1 : 0;
+      g_movie_entries[i].seen = (g_movies_enabled == '~') ? 1 : 0;
       char *p = line;
       for (; (bool)isspace(*p); ++p);
       g_movie_entries[i].id = atoi(p);
@@ -238,10 +240,10 @@ void movie_mark_seen(undefined4 filename)
   }
 }
 
-/** Ambient/background audio enabled flag checked in units_control_audio. [inf] Was Ghidra DAT_00189559 (DOS 0x189559). */
-#define g_saved_audio_flag (*(signed char *)&DAT_00189559)
-/** Set once the teaser has been offered/shown. [inf] Was Ghidra DAT_0018a5fc (DOS 0x18a5fc). */
-#define g_teaser_prompted  (*(signed char *)&DAT_0018a5fc)
+/** Ambient/background audio enabled flag checked in units_control_audio. [inf] (DOS 0x189559) */
+extern signed char g_ambient_enabled;  /**< DOS 0x189559 */
+/** Set once the teaser has been offered/shown. [inf] (DOS 0x18a5fc) */
+extern signed char g_teaser_prompted;  /**< DOS 0x18a5fc */
 #define g_clock            (*(int *)&g_game_clock)
 
 class MoviePromptWindow {
@@ -278,8 +280,8 @@ undefined1 movie_play_cinematic_sequence(undefined4 filename)
   buttons[0] = "OK";
   buttons[1] = "Skip cinematic sequence";
   buttons[2] = 0;
-  saved_flag = g_saved_audio_flag;
-  g_saved_audio_flag = 0;
+  saved_flag = g_ambient_enabled;
+  g_ambient_enabled = 0;
   cpputils_show_palette();
   while (1) {
     win = new("..\\lib\\movie.cpp", 0x11f) MoviePromptWindow(320, 200, prompt, buttons);
@@ -292,7 +294,7 @@ undefined1 movie_play_cinematic_sequence(undefined4 filename)
         resmgr_stream_close(handle);
       }
       cpputils_open_data_file();
-      g_saved_audio_flag = saved_flag;
+      g_ambient_enabled = saved_flag;
       return 0;
     }
     handle = resmgr_stream_open(filename, &size);
@@ -309,7 +311,7 @@ undefined1 movie_play_cinematic_sequence(undefined4 filename)
       handle = resmgr_stream_open(filename, &size);
       if (handle >= 0) {
         resmgr_stream_close(handle);
-        g_saved_audio_flag = saved_flag;
+        g_ambient_enabled = saved_flag;
         return 1;
       }
       int wait_until = g_clock + 140;
@@ -321,20 +323,20 @@ undefined1 movie_play_cinematic_sequence(undefined4 filename)
   }
 }
 
-/** FvfVideoParams record handed to the FVF player (palette, audio IRQ/DMA/port, buffers). [dec] Was Ghidra DAT_0018a600 (DOS 0x18a600). */
-#define g_fvf_params      (*(FvfVideoParams *)&DAT_0018a600)
-/** Selected video mode setting from the INI. [inf] Was Ghidra DAT_00102ab8 (DOS 0x102ab8). */
-#define g_video_mode      (*(int *)&DAT_00102ab8)
-/** Non-zero to blit through the VBE path. [inf] Was Ghidra DAT_00189748 (DOS 0x189748). */
-#define g_use_vbe_blit    (*(int *)&DAT_00189748)
-/** Non-zero when a VESA mode is in use. [inf] Was Ghidra DAT_00189680 (DOS 0x189680). */
-#define g_vbe_enabled     (*(signed char *)&DAT_00189680)
-/** Master flag: non-zero when the sound driver is up and cues may be scheduled (g_unit_audio_enabled in globals.txt). [asm] Was Ghidra DAT_00189558 (DOS 0x189558). */
-#define g_audio_volume    (*(signed char *)&DAT_00189558)
-/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] Was Ghidra DAT_00105340 (DOS 0x105340). */
-#define g_screen_width    (*(unsigned short *)&DAT_00105340)
-/** Framebuffer height in pixels. [asm] Was Ghidra DAT_00105344 (DOS 0x105344). */
-#define g_screen_height   (*(unsigned short *)&DAT_00105344)
+/** FvfVideoParams record handed to the FVF player (palette, audio IRQ/DMA/port, buffers). [dec] (DOS 0x18a600) */
+extern FvfVideoParams g_fvf_params;  /**< DOS 0x18a600 */
+/** Selected video mode setting from the INI. [inf] (DOS 0x102ab8) */
+extern int g_video_mode;  /**< DOS 0x102ab8 */
+/** Non-zero to blit through the VBE path. [inf] (DOS 0x189748) */
+extern int g_fvf_use_vbe;  /**< DOS 0x189748 */
+/** Non-zero when a VESA mode is in use. [inf] (DOS 0x189680) */
+extern signed char g_vbe_enabled;  /**< DOS 0x189680 */
+/** Master flag: non-zero when the sound driver is up and cues may be scheduled (g_unit_audio_enabled in globals.txt). [asm] (DOS 0x189558) */
+extern signed char g_sound_enabled;  /**< DOS 0x189558 */
+/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
+extern unsigned short g_screen_width;  /**< DOS 0x105340 */
+/** Framebuffer height in pixels. [asm] (DOS 0x105344) */
+extern unsigned short g_screen_height;  /**< DOS 0x105344 */
 
 void mouse_set_range_x(unsigned short min_x, unsigned short max_x);
 void mouse_set_range_y(unsigned short min_y, unsigned short max_y);
@@ -358,8 +360,8 @@ void movie_play(undefined4 filename)
 
   movie_mark_seen(filename);
   sounds_set_master_volume(0x7fff);
-  g_use_vbe_blit = 0;
-  if (!g_movie_mode) {
+  g_fvf_use_vbe = 0;
+  if (!g_movies_enabled) {
     return;
   }
   if (key_read() == 0x1b) {
@@ -382,7 +384,7 @@ void movie_play(undefined4 filename)
     case 1:
       g_fvf_params.mode = 4;
       if (g_vbe_enabled) {
-        g_use_vbe_blit = 1;
+        g_fvf_use_vbe = 1;
         g_fvf_params.x = 0;
         g_fvf_params.y = 0;
         g_fvf_params.stride = 320;
@@ -407,7 +409,7 @@ void movie_play(undefined4 filename)
     case 3:
       g_fvf_params.mode = 12;
       if (g_vbe_enabled) {
-        g_use_vbe_blit = 1;
+        g_fvf_use_vbe = 1;
         g_fvf_params.x = 0;
         g_fvf_params.y = 0;
         g_fvf_params.stride = 640;
@@ -432,7 +434,7 @@ void movie_play(undefined4 filename)
     case 5:
       g_fvf_params.mode = 18;
       if (g_vbe_enabled) {
-        g_use_vbe_blit = 1;
+        g_fvf_use_vbe = 1;
         g_fvf_params.x = 0;
         g_fvf_params.y = 0;
         g_fvf_params.stride = 640;
@@ -452,7 +454,7 @@ void movie_play(undefined4 filename)
   g_fvf_params.field_0e = 7;
   pitch = display_set_movie_mode(g_video_mode);
   if (pitch == 0) {
-    g_use_vbe_blit = 0;
+    g_fvf_use_vbe = 0;
     g_fvf_params.mode = 2;
     g_fvf_params.x = 0;
     g_fvf_params.y = 0;
@@ -462,7 +464,7 @@ void movie_play(undefined4 filename)
     g_fvf_params.bpp = 8;
     pitch = 320;
   }
-  if (g_use_vbe_blit == 0) {
+  if (g_fvf_use_vbe == 0) {
     g_fvf_params.blit_callback = 0;
     g_fvf_params.stride = pitch;
   }
@@ -485,21 +487,21 @@ void movie_play(undefined4 filename)
     blit_buf = mem_alloc(buf_size, "video", "..\\lib\\movie.cpp", 0x201);
     if (blit_buf == 0) {
       buf_size = 0;
-      if (PTR_DAT_0010534c != 0) {
-        blit_buf = PTR_DAT_0010534c;
+      if (g_frame_buffer != 0) {
+        blit_buf = g_frame_buffer;
       }
       else {
-        g_use_vbe_blit = 0;
+        g_fvf_use_vbe = 0;
       }
     }
     else {
       lock_data_region(blit_buf, buf_size);
     }
-    if (g_use_vbe_blit != 0) {
+    if (g_fvf_use_vbe != 0) {
       if (movie_double_init(bpp_arg, y_offset, g_movie_blit_arg, blit_buf) != 0) {
         goto done_blit_setup;
       }
-      g_use_vbe_blit = 0;
+      g_fvf_use_vbe = 0;
     }
     g_fvf_params.blit_callback = 0;
     g_fvf_params.x = (g_fvf_params.width - 320) >> 1;
@@ -514,11 +516,11 @@ done_blit_setup:
   g_fvf_params.buffer_chunks = 8;
   g_fvf_params.palette_entries = 15;
   g_fvf_params.palette_data = &g_movie_palette_data;
-  g_fvf_params.audio_dma = g_audio_dma;
-  g_fvf_params.audio_irq = g_audio_irq;
-  g_fvf_params.audio_port = g_audio_port;
+  g_fvf_params.audio_dma = g_sound_dma;
+  g_fvf_params.audio_irq = g_sound_irq;
+  g_fvf_params.audio_port = g_sound_port;
   g_fvf_params.field_26 = 2;
-  g_fvf_params.audio_vol = g_audio_volume;
+  g_fvf_params.audio_vol = g_sound_enabled;
   fvf_lock_memory();
   status = fvf_set_video_mode(&g_fvf_params);
   if (status) {
@@ -540,7 +542,7 @@ done_blit_setup:
   fvf_stop();
   fvf_unlock_memory();
   display_restore_mode();
-  if (g_use_vbe_blit != 0) {
+  if (g_fvf_use_vbe != 0) {
     movie_double_close();
     if (buf_size != 0) {
       unlock_data_region(blit_buf, buf_size);

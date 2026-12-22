@@ -43,8 +43,6 @@ extern WorldScreenNode *g_world0_screens;  /**< DOS 0x211550 world 0's screen li
 extern WorldScreen *g_screen_objects;   /**< DOS 0x211544 the current screen's entry of the world list */
 extern int g_startup_actions[];          /**< DOS 0x1683d0 the CTX::action of each startup action */
 extern byte g_main_window[];             /**< DOS 0x18aa44 */
-extern undefined4 DAT_00105340;           /**< DOS 0x105340, framebuffer width */
-extern undefined4 DAT_00105344;           /**< DOS 0x105344, framebuffer height */
 extern int g_screen_width;               /**< DOS 0x105340 */
 extern int g_screen_height;              /**< DOS 0x105344 */
 

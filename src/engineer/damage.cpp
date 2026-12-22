@@ -11,20 +11,20 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 
-/** Scanner channel index of the current ship (ship->scanner_channel); indexes shield_scanner_deadlines and DAT_00210b14. [asm] Was Ghidra DAT_00162a24 (DOS 0x162a24). */
-#define g_scanner_channel (DAT_00162a24)
+/** Scanner channel index of the current ship (ship->scanner_channel); indexes shield_scanner_deadlines and g_unit_damage_deadlines. [asm] (DOS 0x162a24) */
+extern undefined4 g_scanner_channel;  /**< DOS 0x162a24 */
 
-/** Double divisor applied to shield_power when computing the shield hold time. [inf] Was Ghidra DAT_000f7e27 (DOS 0xf7e27). */
-#define g_shield_power_divisor (DAT_000f7e27)
+/** Double divisor applied to shield_power when computing the shield hold time. [inf] (DOS 0xf7e27) */
+extern undefined1 g_shield_power_divisor;  /**< DOS 0xf7e27 */
 
-/** Divisor of 0x123 (1 second) that gives the shield decay time limit; > 30 ticks required. [asm] Was Ghidra DAT_00210e10 (DOS 0x210e10). */
-#define g_shield_decay_divisor (DAT_00210e10)
+/** Divisor of 0x123 (1 second) that gives the shield decay time limit; > 30 ticks required. [asm] (DOS 0x210e10) */
+extern undefined4 g_frame_ticks;  /**< DOS 0x210e10 */
 
-/** Per-scanner-channel deadline (dword array, +0x246 ticks after a unit hit). [asm] Was Ghidra DAT_00210b14 (DOS 0x210b14). */
-#define g_unit_damage_deadlines (DAT_00210b14)
+/** Per-scanner-channel deadline (dword array, +0x246 ticks after a unit hit). [asm] (DOS 0x210b14) */
+extern undefined1 g_unit_damage_deadlines;  /**< DOS 0x210b14 */
 
-/** Current ship object compared against in the damage_* routines. [asm] Was Ghidra DAT_001896a8 (DOS 0x1896a8). */
-#define g_player_ship (DAT_001896a8)
+/** Current ship object compared against in the damage_* routines. [asm] (DOS 0x1896a8) */
+extern undefined4 g_player_ship;  /**< DOS 0x1896a8 */
 
 extern "C" int crt_sprintf(char *dst, const char *fmt, ...);
 void units_control_audio(char *name, int a, int b, unsigned char c, undefined4 d);
@@ -91,8 +91,8 @@ struct ShieldHitState {
   char play_audio;
 };
 
-/** Shield damage working record referenced from the damage module. [inf] Was Ghidra DAT_00210af4 (DOS 0x210af4). */
-#define shield_scanner_deadlines ((int *)&DAT_00210af4)
+/** Shield damage working record referenced from the damage module. [inf] (DOS 0x210af4) */
+extern int shield_scanner_deadlines[];  /**< DOS 0x210af4 */
 
 #define shield_engineering ((ShieldHitEngineering *)engineering_address)
 
@@ -184,17 +184,17 @@ void damage_apply_beam_hit(int engineering_address, int shield_number, int hit_p
       do {
         state.units = (Menu *)units_filter_by_zone(shield_engineering->unit_lists[state.shield_index], state.unit_group);
         if (state.units) {
-          if (0x123 / (int)g_shield_decay_divisor > 30)
+          if (0x123 / (int)g_frame_ticks > 30)
             state.decay_limit = 30;
           else
-            state.decay_limit = 0x123 / (int)g_shield_decay_divisor;
+            state.decay_limit = 0x123 / (int)g_frame_ticks;
           if (state.decay_limit < 1) {
             state.bounded_decay = 1;
           } else {
-            if (0x123 / (int)g_shield_decay_divisor > 30)
+            if (0x123 / (int)g_frame_ticks > 30)
               state.maximum_decay = 30;
             else
-              state.maximum_decay = 0x123 / (int)g_shield_decay_divisor;
+              state.maximum_decay = 0x123 / (int)g_frame_ticks;
             state.bounded_decay = state.maximum_decay;
           }
 
@@ -242,7 +242,6 @@ void damage_apply_beam_hit(int engineering_address, int shield_number, int hit_p
   }
 }
 #undef shield_engineering
-#undef shield_scanner_deadlines
 
 /** @brief Apply a photon torpedo hit to a ship shield, handling repulsion, penetration, and deck/unit damage.
  *  @note [asm] DOS VA 0x6def7, 1659 bytes. */
@@ -443,7 +442,7 @@ void damage_roll_system_failures(int ship_ptr, int check_fps)
     is_player = true;
   }
   if (check_fps != 0) {
-    int fps = 0x123 / *(int *)&g_shield_decay_divisor;
+    int fps = 0x123 / *(int *)&g_frame_ticks;
     fps = (fps < 1) ? 1 : fps;
     fps = (fps > 0x1e) ? 0x1e : fps;
     if ((int)util_random_below(0x1e) > 0x28 - fps) {

@@ -48,7 +48,7 @@ extern int  g_sound_volume;            /**< DOS 0x102ac4 */
 extern int  g_screen_width;            /**< DOS 0x105340 */
 extern int  g_screen_height;           /**< DOS 0x105344 */
 extern MrgFile *g_sensor_mrg;          /**< DOS 0x21099c */
-extern ChoicePosition g_holo_saved;    /**< DOS 0x102f14 */
+extern ChoicePosition g_choice_position;    /**< DOS 0x102f14 */
 
 #define HOLODECK_FILE "..\\bridge\\holodeck.cpp"
 
@@ -103,9 +103,9 @@ int holodeck_run(void)
     sound_play(soundOn, sound_get_volume());
     cpputils_show_picture("holodeck.rm", 3);
     screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
-    savedPos = g_holo_saved;
-    g_holo_saved.x = 0x32;
-    g_holo_saved.y = 0x32;
+    savedPos = g_choice_position;
+    g_choice_position.x = 0x32;
+    g_choice_position.y = 0x32;
 
     int count;
     movie_list_seen(&count, programs, 0x28);
@@ -162,7 +162,7 @@ int holodeck_run(void)
         }
     }
 
-    g_holo_saved = savedPos;
+    g_choice_position = savedPos;
     if (doorSample != 0) sound_free_sample(doorSample);
     if (soundOff != 0) sound_free_sample(soundOff);
     if (soundOn != 0) sound_free_sample(soundOn);

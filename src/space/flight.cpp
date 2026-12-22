@@ -17,29 +17,29 @@
 #include "draft_compat.h"
 #include "sprite.h"
 
-/** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] Was Ghidra DAT_0018aa44 (DOS 0x18aa44). */
-#define g_main_window (DAT_0018aa44)
+/** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
+extern undefined1 g_main_window;  /**< DOS 0x18aa44 */
 
-/** Upper 128 colours of g_palette (g_palette + 0x180). [asm] Was Ghidra DAT_0020f868 (DOS 0x20f868). */
-#define g_palette_upper_half (DAT_0020f868)
+/** Upper 128 colours of g_palette (g_palette + 0x180). [asm] (DOS 0x20f868) */
+extern undefined4 g_palette_upper_half;  /**< DOS 0x20f868 */
 
-/** Flag latched by flight_combined_reactor_output (also tested there). Note: this function mixes movie, palette and window code that has little to do with reactor output. [inf] Was Ghidra DAT_0020fb74 (DOS 0x20fb74). */
-#define g_flight_latch_a (DAT_0020fb74)
+/** Flag latched by flight_combined_reactor_output (also tested there). Note: this function mixes movie, palette and window code that has little to do with reactor output. [inf] (DOS 0x20fb74) */
+extern undefined4 g_flight_latch_a;  /**< DOS 0x20fb74 */
 
-/** Flag cleared by flight_combined_reactor_output. [inf] Was Ghidra DAT_0020fb78 (DOS 0x20fb78). */
-#define g_flight_latch_b (DAT_0020fb78)
+/** Flag cleared by flight_combined_reactor_output. [inf] (DOS 0x20fb78) */
+extern undefined4 g_flight_latch_b;  /**< DOS 0x20fb78 */
 
-/** Dword whose top byte bounds the random movie pick (+0x15) in flight_combined_reactor_output. [inf] Was Ghidra DAT_00159eb9 (DOS 0x159eb9). */
-#define g_movie_pick_range (DAT_00159eb9)
+/** Dword whose top byte bounds the random movie pick (+0x15) in flight_combined_reactor_output. [inf] (DOS 0x159eb9) */
+extern undefined4 g_movie_pick_range;  /**< DOS 0x159eb9 */
 
-/** Script argument (0xffffffff = none) handed to the viewscreen/flight movie code. [inf] Was Ghidra DAT_00167f8c (DOS 0x167f8c). */
-#define g_viewscr_trigger_arg (DAT_00167f8c)
+/** Script argument (0xffffffff = none) handed to the viewscreen/flight movie code. [inf] (DOS 0x167f8c) */
+extern undefined4 g_viewscr_trigger_arg;  /**< DOS 0x167f8c */
 
-/** Flag set to 1 in flight_combined_reactor_output. [inf] Was Ghidra DAT_00210e04 (DOS 0x210e04). */
-#define g_flight_flag_c (DAT_00210e04)
+/** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
+extern undefined1 g_space_redraw;  /**< DOS 0x210e04 */
 
-/** Flag cleared in flight_combined_reactor_output. [inf] Was Ghidra DAT_00210d54 (DOS 0x210d54). */
-#define g_flight_flag_d (DAT_00210d54)
+/** Flag cleared in flight_combined_reactor_output. [inf] (DOS 0x210d54) */
+extern undefined1 g_space_resume_requested;  /**< DOS 0x210d54 */
 typedef struct FlightVec3 {
   float x;
   float y;
@@ -423,8 +423,8 @@ void flight_combined_reactor_output(int ship)
   delete spr3;
   delete spr2;
   delete spr1;
-  if (*(int *)&g_Combat_211380->field_0x38 != 0) {
-    g_vmstate->teamLead = *(Object **)&g_Combat_211380->field_0x38;
+  if (*(int *)&g_combat_state->field_0x38 != 0) {
+    g_vmstate->teamLead = *(Object **)&g_combat_state->field_0x38;
   }
   {
     FlightVec3 warpOffset;
@@ -442,17 +442,17 @@ void flight_combined_reactor_output(int ship)
     cpputils_show_picture("spc00a.pic", 0x61);
     screen_mark_dirty(0, 0, 0x27f, 0x1df);
     g_viewscr_trigger_arg = 0xffffffff;
-    g_flight_flag_c = 1;
-    if (*(unsigned int *)g_Combat_211380 > 1) {
-      for (i = 1; i < *(unsigned int *)g_Combat_211380; i++) {
-        float dist = vec_distance(((FlightCombat *)g_Combat_211380)->ships[i]->pos, ((FlightCombat *)g_Combat_211380)->ships[0]->pos);
+    g_space_redraw = 1;
+    if (*(unsigned int *)g_combat_state > 1) {
+      for (i = 1; i < *(unsigned int *)g_combat_state; i++) {
+        float dist = vec_distance(((FlightCombat *)g_combat_state)->ships[i]->pos, ((FlightCombat *)g_combat_state)->ships[0]->pos);
         if (dist < 110000.0f) {
           escapedAll = 0;
         }
       }
     }
     if (escapedAll) {
-      g_flight_flag_d = 0;
+      g_space_resume_requested = 0;
       anim_tactical_ai_disable();
     }
   }

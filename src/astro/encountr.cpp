@@ -16,35 +16,35 @@
 #include "astro.h"
 #include "trigger.h"
 
-/** Per-body ushort flag table (index = body id at +2); bit 0 = route encounter already visited. [inf] Was Ghidra DAT_00210758 (DOS 0x210758). */
-#define g_body_visited_flags (DAT_00210758)
 
-/** Multiplier applied to the scaled height sample in encountr_fractal_midpoint (terrain/encounter noise). [inf] Was Ghidra DAT_002107fc (DOS 0x2107fc). */
-#define g_fractal_scale_mul (*(int *)&DAT_002107fc)
 
-/** Right shift applied to the encountr_fractal_midpoint scaled sum. [inf] Was Ghidra DAT_00210800 (DOS 0x210800). */
-#define g_fractal_scale_shift (*(int *)&DAT_00210800)
 
-/** Fixed-point (16.16) map dimension used for wrap tests in encountr_fractal_midpoint/58614. [inf] Was Ghidra DAT_00210802 (DOS 0x210802). */
-#define g_fractal_map_dim (DAT_00210802)
 
-/** Byte height map, 256 per row (same buffer as fractal.cpp g_fractal_map). [inf] Was Ghidra DAT_00210808 (DOS 0x210808). */
-#define g_fractal_height_map (DAT_00210808)
 
-/** Upper bound the computed height is clamped below. [inf] Was Ghidra DAT_0015a4c8 (DOS 0x15a4c8). */
-#define g_fractal_height_limit (*(int *)&DAT_0015a4c8)
 
 int crt_rand(...);
 #include <stdlib.h>
+
+/** Per-body ushort flag table (index = body id at +2); bit 0 = route encounter already visited. [inf] (DOS 0x210758) */
+extern undefined4 g_body_states;  /**< DOS 0x210758 */
+/** Multiplier applied to the scaled height sample in encountr_fractal_midpoint (terrain/encounter noise). [inf] (DOS 0x2107fc) */
+extern int g_fractal_roughness;  /**< DOS 0x2107fc */
+/** Right shift applied to the encountr_fractal_midpoint scaled sum. [inf] (DOS 0x210800) */
+extern int g_fractal_level;  /**< DOS 0x210800 */
+/** Fixed-point (16.16) map dimension used for wrap tests in encountr_fractal_midpoint/58614. [inf] (DOS 0x210802) */
+extern undefined4 g_fractal_map_dim;  /**< DOS 0x210802 */
+/** Byte height map, 256 per row (same buffer as fractal.cpp g_fractal_map). [inf] (DOS 0x210808) */
+extern undefined4 g_fractal_map;  /**< DOS 0x210808 */
+/** Upper bound the computed height is clamped below. [inf] (DOS 0x15a4c8) */
+extern int g_fractal_random_range;  /**< DOS 0x15a4c8 */
 /** Height map as bytes, 256 a row. */
-#define FRACTAL_MAP (*(byte **)&g_fractal_height_map)
+#define FRACTAL_MAP (*(byte **)&g_fractal_map)
 /** Map width (the 16-bit value in the high half of g_fractal_map_dim). */
 #define FRACTAL_DIM (((short *)&g_fractal_map_dim)[1])
 /** The 0x30 bytes of an AstroMapDesc, for whole copies. */
 struct BodyDescriptionData { undefined4 word[12]; };
 
 int aststruc_free_buffer(...);
-extern char * PTR_s_fe090098_vac_0015a438;
 #ifndef HAVE_NEW_astromap_5223d_30
 #define HAVE_NEW_astromap_5223d_30 1
 struct NEW_astromap_5223d_30 { char pad[48]; NEW_astromap_5223d_30(...); };
@@ -153,7 +153,7 @@ void encountr_schedule_route_triggers(const AstroPoint *origin, const void *cour
       distance_units = (int)(distance + encounter_distance_rounding);
       scaled_radius = (scaled_radius * sensor_percent) / 100;
       if (distance_units < scaled_radius && nearest.x >= minimum_x && nearest.x <= maximum_x) {
-        if (required_radius < scaled_radius && !((ushort)((*(ushort **)&g_body_visited_flags)[*(int *)((char *)body + 2) >> 16] & 1) == (ushort)1 ? 1 : 0)) {
+        if (required_radius < scaled_radius && !((ushort)((*(ushort **)&g_body_states)[*(int *)((char *)body + 2) >> 16] & 1) == (ushort)1 ? 1 : 0)) {
           AstroPoint local_position = encounter_local_position;
           AstroPoint body_position = body->pos;
           Trigger *trigger;
@@ -161,7 +161,7 @@ void encountr_schedule_route_triggers(const AstroPoint *origin, const void *cour
 
           course = new ("..\\astro\\encountr.cpp",0xd3) AstroCourse(body->name,body_position,local_position,
               body->unknown_24,-1,(short)sector_index,*(signed char *)((char *)body + 6),(short)body_index,-1,
-              ((ushort)((*(ushort **)&g_body_visited_flags)[*(int *)((char *)body + 2) >> 16] & 1) == (ushort)1 ? (signed char)1 : (signed char)0),1);
+              ((ushort)((*(ushort **)&g_body_states)[*(int *)((char *)body + 2) >> 16] & 1) == (ushort)1 ? (signed char)1 : (signed char)0),1);
           trigger = trigger_create_dynamic(TRIGGER_PROXIMITY,strlen(body->name) + 0x31);
           payload = (AstroCourse *)((char *)trigger + 0x28);
           trigger->kind = TRIGGER_PROXIMITY;
@@ -344,15 +344,15 @@ int encountr_fractal_midpoint(int x0,int y0,int x,int y,int x1,int y1)
 {
   int height;
 
-  height = g_fractal_scale_mul * (crt_rand() - 0x3fff);
+  height = g_fractal_roughness * (crt_rand() - 0x3fff);
   height *= abs(x0 - x1) + abs(y0 - y1);
-  height >>= g_fractal_scale_shift;
+  height >>= g_fractal_level;
   height += (FRACTAL_MAP[(y0 << 8) + x0] + FRACTAL_MAP[(y1 << 8) + x1] + 1) >> 1;
   if (height < 1) {
     height = 1;
   }
-  if (height >= g_fractal_height_limit) {
-    height = g_fractal_height_limit - 1;
+  if (height >= g_fractal_random_range) {
+    height = g_fractal_random_range - 1;
   }
   if (FRACTAL_DIM - 1 == x && FRACTAL_DIM / 2 >= y) {
     height = FRACTAL_MAP[y << 8];

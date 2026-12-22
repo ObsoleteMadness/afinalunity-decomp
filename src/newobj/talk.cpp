@@ -13,21 +13,24 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+extern void *g_recent_voice_file_a;  /**< DOS 0x1683b4 */
+extern void *g_recent_voice_file_b;  /**< DOS 0x1683b8 */
+extern void *g_recent_voice_file_c;  /**< DOS 0x1683bc */
 
-/** Object currently speaking in talk_dispatch_line (saved and restored around a line). [dec] Was Ghidra DAT_002115c0 (DOS 0x2115c0). */
-#define g_talk_speaker (DAT_002115c0)
+/** Object currently speaking in talk_dispatch_line (saved and restored around a line). [dec] (DOS 0x2115c0) */
+extern undefined4 g_action_object;  /**< DOS 0x2115c0 */
 
-/** Set to 1 while a talk line is being shown, cleared afterwards. [inf] Was Ghidra DAT_001683c0 (DOS 0x1683c0). */
-#define g_talk_active (DAT_001683c0)
+/** Set to 1 while a talk line is being shown, cleared afterwards. [inf] (DOS 0x1683c0) */
+extern undefined4 g_replay_recording;  /**< DOS 0x1683c0 */
 
 #define TALK_FILE "..\\newobj\\talk.cpp"
 
-/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] Was Ghidra DAT_00105340 (DOS 0x105340). */
-#define g_screen_width  (*(int *)&DAT_00105340)
-/** Framebuffer height in pixels. [asm] Was Ghidra DAT_00105344 (DOS 0x105344). */
-#define g_screen_height (*(int *)&DAT_00105344)
-/** Buffer for the voice (.vac) file name of the current talk line. [inf] Was Ghidra DAT_002115e0 (DOS 0x2115e0). */
-#define g_vac_filename  ((char *)&DAT_002115e0)
+/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
+extern int g_screen_width;  /**< DOS 0x105340 */
+/** Framebuffer height in pixels. [asm] (DOS 0x105344) */
+extern int g_screen_height;  /**< DOS 0x105344 */
+/** Buffer for the voice (.vac) file name of the current talk line. [inf] (DOS 0x2115e0) */
+extern char g_vac_filename[];  /**< DOS 0x2115e0 */
 
 /** The speech bubble window (0x158 bytes). */
 class SpeechWindow {
@@ -186,9 +189,9 @@ void talk_dispatch_line(int world, Object *actor, undefined *speaker_id, char *s
           resp_id = (rand() >> 2) % (atoi(buf2 + 1) + 1);
         }
       }
-      saved_speaker = g_talk_speaker;
-      if (g_talk_speaker == 0) {
-        g_talk_speaker = (undefined4)speaker_obj;
+      saved_speaker = g_action_object;
+      if (g_action_object == 0) {
+        g_action_object = (undefined4)speaker_obj;
       }
       converse_run(conv_world, conv_id, resp_id, (undefined4)speaker_id, 1, (undefined1 *)&talked);
       if (token == '!' && !talked) {
@@ -198,15 +201,15 @@ void talk_dispatch_line(int world, Object *actor, undefined *speaker_id, char *s
           }
         }
         else {
-          g_talk_active = 0;
+          g_replay_recording = 0;
           char *fail_line = (char *)lib3d_stock_fail_line(5, (int)speaker_obj->id, 0x4000);
           if (fail_line != (char *)0) {
             talk_dispatch_line(world, (Object *)0, speaker_obj->id, fail_line, -1, -1, -1);
           }
-          g_talk_active = 1;
+          g_replay_recording = 1;
         }
       }
-      g_talk_speaker = saved_speaker;
+      g_action_object = saved_speaker;
     }
     break;
   case '^':
@@ -261,10 +264,10 @@ undefined * talk_format_voice_name(int prefix_char, uint speaker_id, int group, 
     else {
       sprintf(g_vac_filename, "%02x%02x%02x%02x.vac", group, subgroup, (speaker_id <= 9) ? speaker_id : 0xff, line_id);
     }
-    dst = (char *)PTR_DAT_001683bc;
-    PTR_DAT_001683bc = PTR_DAT_001683b8;
-    PTR_DAT_001683b8 = PTR_DAT_001683b4;
-    PTR_DAT_001683b4 = (undefined *)dst;
+    dst = (char *)g_recent_voice_file_c;
+    g_recent_voice_file_c = g_recent_voice_file_b;
+    g_recent_voice_file_b = g_recent_voice_file_a;
+    g_recent_voice_file_a = (undefined *)dst;
     strcpy(dst, g_vac_filename);
     return (undefined *)g_vac_filename;
   }
@@ -354,7 +357,6 @@ void talk_show_text_overlay(undefined4 world, undefined4 screen, int text_id)
   }
 }
 
-extern char * PTR_s__95_34_1_00168490;
 extern undefined1 g_stock_fail_table;
 
 /**

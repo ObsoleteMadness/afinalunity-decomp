@@ -14,8 +14,8 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 
-/** Height at or below which the terrain shading band is forced to flat (50): the water/lowland level. [inf] Was Ghidra DAT_0015c4f0 (DOS 0x15c4f0). */
-#define g_terrain_flat_height (DAT_0015c4f0)
+/** Height at or below which the terrain shading band is forced to flat (50): the water/lowland level. [inf] (DOS 0x15c4f0) */
+extern undefined4 g_terrain_flat_height;  /**< DOS 0x15c4f0 */
 undefined1 fractal_no_fade(void);
 
 int crt_rand(...);
@@ -72,7 +72,7 @@ struct PlanetClass {
 extern unsigned char *g_planet_palettes[];   /**< DOS 0x15b0d0: preset 128-colour RGB palettes by class detail < 8000 */
 
 extern PlanetClass g_planet_classes[];   /**< DOS 0x15b0f0 */
-extern unsigned char g_game_palette[768];   /**< DOS 0x20f6e8: the screen palette */
+extern unsigned char g_palette[768];   /**< DOS 0x20f6e8: the screen palette */
 
 /** Generate a planet's surface image (256 x 168, 3 bytes a pixel): the seed (+0x10) comes from the planet's
  *  coordinates (+4, +6, +8), its high byte picks the planet class, whose kind selects the generators drawing the
@@ -476,7 +476,6 @@ void fractal_fill_row(short row, short count, short value)
   memset(g_fractal_map + (row << 8), value, count);
 }
 
-#define DAT_00210808 (*(int **)&DAT_00210808)
 /** Draw a cratered (kind 'm') surface: the height map is filled with 0xf0, then up to 59 large, 80 middle and 1200
  *  small craters (fractal_crater) are punched in, the work map (+0x308) gets the slope shading (192 plus half the rise
  *  to the pixel two down and right, clamped to 0..255) and fractal_smooth finishes the image.
@@ -558,7 +557,6 @@ void fractal_draw_craters(int planet)
   g_fractal_map = *(char **)(planet + 0x308);
   fractal_smooth(planet, *(int *)(planet + 0x304));
 }
-#undef DAT_00210808
 
 /** Blur the height map sideways into dst: each pixel is the mean of the samples at x+2, x+1, x and x again
  *  (wrapping; the original reads x twice rather than x-1); the last row is left out.  dst becomes the map.
@@ -1094,7 +1092,7 @@ void fractal_remap_surface(int planet)
   for (i = 0; i < 0x80; i++) {
     best_distance = 16000;
     best = 0;
-    p = g_game_palette;
+    p = g_palette;
     b = *(unsigned char *)(i * 3 + planet + 0x186);
     g = *(unsigned char *)(i * 3 + planet + 0x185);
     r = *(unsigned char *)(i * 3 + planet + 0x184);

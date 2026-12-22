@@ -210,10 +210,10 @@ extern int g_replay_recording;             /**< DOS 0x1683c0 */
 /* ---- the globals block (saveio_globals) ---- */
 extern int g_choice_position;              /**< DOS 0x102f14 */
 extern int g_bubble_position;              /**< DOS 0x102f18 */
-extern byte g_globals_211568[0x20];        /**< DOS 0x211568 */
-extern int g_astro_updated;                /**< DOS 0x210350 */
+extern byte g_saved_unused_globals[0x20];        /**< DOS 0x211568 */
+extern int g_course_pending;                /**< DOS 0x210350 */
 extern byte g_warp_video_state;            /**< DOS 0x159ebc */
-extern int g_phaser_setting;               /**< DOS 0x20fdc8 */
+extern int g_away_phaser_row;               /**< DOS 0x20fdc8 */
 
 Conversation *converse_run(int world, int conversation, int situation, int speaker, char record, char *ran);
 void converse_load_situation(Conversation *conv, int first);
@@ -1298,16 +1298,16 @@ int saveio_globals(FILE *file, int mode)
                 fread(&g_bubble_position, 4, 1, file);
                 break;
             case GLOBAL_211568:
-                fread(g_globals_211568, 0x20, 1, file);
+                fread(g_saved_unused_globals, 0x20, 1, file);
                 break;
             case GLOBAL_ASTRO_UPDATED:
-                fread(&g_astro_updated, 4, 1, file);
+                fread(&g_course_pending, 4, 1, file);
                 break;
             case GLOBAL_WARP_VIDEO:
                 fread(&g_warp_video_state, 1, 1, file);
                 break;
             case GLOBAL_PHASER_SETTING:
-                fread(&g_phaser_setting, 4, 1, file);
+                fread(&g_away_phaser_row, 4, 1, file);
                 break;
             }
         }
@@ -1320,16 +1320,16 @@ int saveio_globals(FILE *file, int mode)
         fwrite(&g_bubble_position, 4, 1, file);
         tag = GLOBAL_211568;
         fwrite(&tag, 4, 1, file);
-        fwrite(g_globals_211568, 0x20, 1, file);
+        fwrite(g_saved_unused_globals, 0x20, 1, file);
         tag = GLOBAL_ASTRO_UPDATED;
         fwrite(&tag, 4, 1, file);
-        fwrite(&g_astro_updated, 4, 1, file);
+        fwrite(&g_course_pending, 4, 1, file);
         tag = GLOBAL_WARP_VIDEO;
         fwrite(&tag, 4, 1, file);
         fwrite(&g_warp_video_state, 1, 1, file);
         tag = GLOBAL_PHASER_SETTING;
         fwrite(&tag, 4, 1, file);
-        fwrite(&g_phaser_setting, 4, 1, file);
+        fwrite(&g_away_phaser_row, 4, 1, file);
         tag = GLOBAL_END;
         fwrite(&tag, 4, 1, file);
     }

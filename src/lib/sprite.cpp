@@ -45,14 +45,14 @@
 int crt_rand(...);
 int crt_strcmp(...);
 
-/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] Was Ghidra DAT_00105340 (DOS 0x105340). */
-#define g_screen_width (DAT_00105340)
+/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
+extern undefined4 g_screen_width;  /**< DOS 0x105340 */
 
-/** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] Was Ghidra DAT_0018aa44 (DOS 0x18aa44). */
-#define g_main_window (DAT_0018aa44)
+/** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
+extern undefined1 g_main_window;  /**< DOS 0x18aa44 */
 
-/** Non-zero when sprite scripts may run (tested in sprite_run_script). [inf] Was Ghidra DAT_00189538 (DOS 0x189538). */
-#define g_sprite_script_enabled (DAT_00189538)
+/** Non-zero when sprite scripts may run (tested in sprite_run_script). [inf] (DOS 0x189538) */
+extern undefined4 g_admin_sprite;  /**< DOS 0x189538 */
 
 void sprite_free_names(void);
 void sprite_free_sounds(void);
@@ -801,7 +801,7 @@ void sprite_run_script(Sprite *sprite)
       if (sprite->sound != 0) {
         sound_free_sample(sprite->sound);
       }
-      if (g_sprite_script_enabled == 0) {
+      if (g_admin_sprite == 0) {
         sprite->sound = sounds_play_sprite_sound(cursor + 8,length - 8,sprite->file_end != 0 ? sprite->file_end : "hack");
       }
       else {
@@ -816,7 +816,7 @@ void sprite_run_script(Sprite *sprite)
           sprite->sound = 0;
         }
       }
-      if (g_sprite_script_enabled == 0) {
+      if (g_admin_sprite == 0) {
         if (sprite->sound == 0) {
           sprite->sound = sound_open_stream(0,&block->data[2],*(signed char *)&block->data[1],0,(block->data[0] * 0x7fff) / 100);
         }

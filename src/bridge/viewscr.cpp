@@ -15,20 +15,20 @@
 #include "sprite.h"
 #include "protos_loose.h"
 
-/** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] Was Ghidra DAT_0018aa44 (DOS 0x18aa44). */
-#define g_main_window (DAT_0018aa44)
+/** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
+extern undefined1 g_main_window;  /**< DOS 0x18aa44 */
 
-/** Sprite list/manager passed to sprite_update_all. [inf] Was Ghidra DAT_0020fa10 (DOS 0x20fa10). */
-#define g_sprite_list (DAT_0020fa10)
+/** Sprite list/manager passed to sprite_update_all. [inf] (DOS 0x20fa10) */
+extern undefined1 g_sprite_list;  /**< DOS 0x20fa10 */
 
-/** Shadow VGA palette, 256 x 3 bytes (0x300). [asm] Was Ghidra DAT_0020f6e8 (DOS 0x20f6e8). */
-#define g_palette (DAT_0020f6e8)
+/** Shadow VGA palette, 256 x 3 bytes (0x300). [asm] (DOS 0x20f6e8) */
+extern undefined1 g_palette;  /**< DOS 0x20f6e8 */
 
-/** Script argument (0xffffffff = none) handed to the viewscreen/flight movie code. [inf] Was Ghidra DAT_00167f8c (DOS 0x167f8c). */
-#define g_viewscr_trigger_arg (DAT_00167f8c)
+/** Script argument (0xffffffff = none) handed to the viewscreen/flight movie code. [inf] (DOS 0x167f8c) */
+extern undefined4 g_viewscr_trigger_arg;  /**< DOS 0x167f8c */
 
-/** Record passed to viewscr_range_init. [inf] Was Ghidra DAT_00210980 (DOS 0x210980). */
-#define g_viewscr_record (DAT_00210980)
+/** Record passed to viewscr_range_init. [inf] (DOS 0x210980) */
+extern undefined1 g_viewscr_record;  /**< DOS 0x210980 */
 
 extern "C" int crt_sprintf(char *dst, const char *fmt, ...);
 
@@ -48,12 +48,12 @@ struct ViewscreenTrigger {
   uint8_t action;
 };
 
-#define g_speech_bubble_pos (*(BubbleBounds *)((char *)&DAT_00102f16 + 2))
-#define g_viewscr_trigger   (*(ViewscreenTrigger *)&DAT_0021157c)
-/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] Was Ghidra DAT_00105340 (DOS 0x105340). */
-#define g_screen_w_int      (*(int *)&DAT_00105340)
-/** Framebuffer height in pixels. [asm] Was Ghidra DAT_00105344 (DOS 0x105344). */
-#define g_screen_h_int      (*(int *)&DAT_00105344)
+extern BubbleBounds g_bubble_position;  /**< DOS 0x102f18 */
+extern ViewscreenTrigger g_hail_target_id;  /**< DOS 0x21157c */
+/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
+extern int g_screen_width;  /**< DOS 0x105340 */
+/** Framebuffer height in pixels. [asm] (DOS 0x105344) */
+extern int g_screen_height;  /**< DOS 0x105344 */
 
 /** @brief Run an interactive or scripted bridge viewscreen communication session.
  *  @note [asm] DOS VA 0x63278, 630 bytes. */
@@ -66,36 +66,36 @@ undefined4 bridge_viewscreen_session(int is_scripted, undefined4 target_id)
   uint8_t saved_palette[768];
   memcpy(saved_palette, &g_palette, 0x300);
   cpputils_show_picture("viewscr.rm", 0x23);
-  screen_mark_dirty(0, 0, g_screen_w_int - 1, g_screen_h_int - 1);
+  screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
   BubbleBounds saved_bubble;
   Sprite *scan_sprite = new("..\\bridge\\viewscr.cpp", 0x59) Sprite((void *)"viewscan.spr", 0);
   newwins_sprite_show(scan_sprite);
   newwins_talk_set_position(0x21, 0x1bc, 0);
   cpputils_fill_rect(9, 0x18a, 0x38, 0x1bc, 0x80);
   newwins_scroll_set_area(0x3f, 0x182, 0x209, 0x1d8, 0x23e, 0x1aa);
-  saved_bubble = g_speech_bubble_pos;
-  g_speech_bubble_pos.x = 0x140;
-  g_speech_bubble_pos.y = 0x1b8;
+  saved_bubble = g_bubble_position;
+  g_bubble_position.x = 0x140;
+  g_bubble_position.y = 0x1b8;
   if (is_scripted != 0) {
     viewscr_run_transmission(target_id);
   } else {
     viewscr_hail(target_id);
   }
-  g_speech_bubble_pos = saved_bubble;
+  g_bubble_position = saved_bubble;
   newwins_scroll_set_area(0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff);
   newwins_talk_set_position(0xffffffff, 0xffffffff, 0);
   newwins_talk_set_stand_in(0, 0xffffffff);
   sounds_fade(2, 3);
   memcpy(&g_palette, saved_palette, 0x300);
   delete scan_sprite;
-  if (g_viewscr_trigger.script_arg0 != -1) {
-    switch (g_viewscr_trigger.action) {
+  if (g_hail_target_id.script_arg0 != -1) {
+    switch (g_hail_target_id.action) {
     case 9:
       return 1;
     case 10:
     case 16:
-      g_viewscr_trigger_arg = g_viewscr_trigger.script_arg0;
-      g_viewscr_trigger.script_arg0 = -1;
+      g_viewscr_trigger_arg = g_hail_target_id.script_arg0;
+      g_hail_target_id.script_arg0 = -1;
       return 7;
     }
   }
@@ -131,15 +131,15 @@ void viewscr_run_transmission(undefined4 unused_target)
   char cmd_buf[52];
   Sprite *contact_sprite;
 
-  contact_sprite = new("..\\bridge\\viewscr.cpp", 0xb0) Sprite(viewscr_pick_sprite(g_viewscr_trigger.object_id), 0);
+  contact_sprite = new("..\\bridge\\viewscr.cpp", 0xb0) Sprite(viewscr_pick_sprite(g_hail_target_id.object_id), 0);
   sprite_set_animation(contact_sprite, 0);
   adminmnu_set_layer(contact_sprite, 1000);
-  newwins_talk_set_stand_in(contact_sprite, g_viewscr_trigger.object_id);
+  newwins_talk_set_stand_in(contact_sprite, g_hail_target_id.object_id);
   newwins_run_window_events(&g_main_window, 0);
-  crt_sprintf(cmd_buf, "@%d,%d,%d", 0x5f, (int)g_viewscr_trigger.script_arg0, (int)g_viewscr_trigger.script_arg1);
-  g_viewscr_trigger.script_arg0 = -1;
-  g_viewscr_trigger.action = 0xff;
-  talk_dispatch_line(0x5f, (Object *)object_find(g_viewscr_trigger.object_id), 0, cmd_buf, 0xffffffff, 0xffffffff, 0xffffffff);
+  crt_sprintf(cmd_buf, "@%d,%d,%d", 0x5f, (int)g_hail_target_id.script_arg0, (int)g_hail_target_id.script_arg1);
+  g_hail_target_id.script_arg0 = -1;
+  g_hail_target_id.action = 0xff;
+  talk_dispatch_line(0x5f, (Object *)object_find(g_hail_target_id.object_id), 0, cmd_buf, 0xffffffff, 0xffffffff, 0xffffffff);
   delete contact_sprite;
 }
 

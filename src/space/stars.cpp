@@ -36,16 +36,16 @@ struct CombatTarget { char pad[0x18]; unsigned char shipClass; };
 struct Combat { int pad; CombatTarget *target; };
 struct Camera { char data[0x2c]; };
 
-extern ShipUnits *g_ship_units;     /**< 0x1896a8: the Enterprise's engineering systems */
+extern ShipUnits *g_player_ship;     /**< 0x1896a8: the Enterprise's engineering systems */
 extern Combat    *g_combat;         /**< 0x211380 */
 extern Camera    *g_camera;         /**< 0x211344 */
-extern char       g_cue_flag;       /**< 0x167f90 */
-extern char       g_stars_busy;     /**< 0x210d54 */
+extern char       g_ship_explosion_active;       /**< 0x167f90 */
+extern char       g_space_resume_requested;     /**< 0x210d54 */
 extern int        g_stars_disabled; /**< 0x210e48 */
 extern unsigned  *g_stars;          /**< 0x210e4c: the star block */
 extern Camera     g_camera_saved;   /**< 0x210e1c: camera at the last star update */
-extern float      g_star_offset_x;  /**< 0x167748 */
-extern float      g_star_offset_y;  /**< 0x16774c */
+extern float      g_star_field_half_x;  /**< 0x167748 */
+extern float      g_star_field_half_y;  /**< 0x16774c */
 
 /** @brief Writes `level<N>.dat`, the first dword of every engineering unit (a debug dump).  [dec] 0x85057 */
 void stars_save_level_file(undefined4 level)
@@ -64,7 +64,7 @@ void stars_save_level_file(undefined4 level)
   if (f == 0) {
     mono_message("Couldn't create file.");
   } else {
-    units = g_ship_units;
+    units = g_player_ship;
     for (i = 0; i < units->count; i++) {
       crt_fwrite(&units->units[i].f34, 4, 1, f);
     }
@@ -85,7 +85,7 @@ void stars_class_cue(void)
     sound_cue_play(0x72, 0);
     break;
   case 0:
-    if (g_cue_flag != '\0') {
+    if (g_ship_explosion_active != '\0') {
       sound_cue_play(0x76, 0);
     }
     break;
@@ -97,7 +97,7 @@ void stars_class_cue(void)
     sound_cue_play(0x74, 0);
     break;
   }
-  g_stars_busy = 0;
+  g_space_resume_requested = 0;
   anim_tactical_ai_disable();
   return;
 }
@@ -139,8 +139,8 @@ void stars_randomize(void)
   rangeY = 0x770;
   for (i = 0; i < 0x5dc; i++, s++) {
     s->cls = util_random_below(0xc);
-    s->x = (float)(int)util_random_below(rangeX) - g_star_offset_x;
-    s->y = (float)(int)util_random_below(rangeY) - g_star_offset_y;
+    s->x = (float)(int)util_random_below(rangeX) - g_star_field_half_x;
+    s->y = (float)(int)util_random_below(rangeY) - g_star_field_half_y;
   }
 }
 

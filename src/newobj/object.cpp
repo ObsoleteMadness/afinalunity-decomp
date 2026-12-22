@@ -17,6 +17,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+extern byte g_text_object_struct[];  /**< DOS 0x103b4c */
 
 undefined4 config_error_exit_code();
 void sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
@@ -101,7 +102,6 @@ void adminmnu_set_layer(void *sprite, int depth);          /**< DOS 0x124b8 [inf
 extern byte g_main_window[];                           /**< DOS 0x18aa44 */
 
 extern void *g_mono_window;                            /**< DOS 0x20fc58 the mono-monitor debug window; 0 = none */
-extern byte PTR_s_OBJECT_STRUCT_00103b4c[];                            /**< DOS 0x103b4c [inf] */
 void mono_window_from_template(void *window, char *text);              /**< DOS 0x2d33a [inf] prints in a debug window */
 void mono_menu_modal_loop();                           /**< DOS 0x2c2ce */
 
@@ -146,7 +146,7 @@ struct WalkPoint {
         trace("x,y %hd, %hd ", c->x, c->y);                       \
     }
 
-extern void *g_object_queue;                           /**< DOS 0x2115c4 the pending object operations (object_queue_op) */
+extern void *g_action_queue;                           /**< DOS 0x2115c4 the pending object operations (object_queue_op) */
 extern void *g_delayed_actions;                        /**< DOS 0x2115c8 actions waiting to run (queue 0) */
 
 /** Operations of object_queue_op. */
@@ -177,7 +177,7 @@ struct ObjectDescription {
 
 void talk_dispatch_line(int world, Object *object, int speaker, char *text, int value4, int value8, int value0);   /**< DOS 0xafd5f */
 char *lib3d_stock_fail_line(int kind, int who, int flags);                                           /**< DOS 0xb0874 */
-extern int g_talk_1683c0;                              /**< DOS 0x1683c0 cleared while a stock line is said [inf] */
+extern int g_replay_recording;                              /**< DOS 0x1683c0 cleared while a stock line is said [inf] */
 
 /** The animation state newwins_sprite_get_object returns for a sprite [inf]. */
 struct SpriteAnim {
@@ -222,7 +222,7 @@ void screen_update_frame();
 void *sound_open_stream(int id, char *name, char loop, int pan, int volume);   /**< DOS 0x22708 */
 char sound_is_playing(void *sample);                   /**< DOS 0x225b8 */
 void sound_free_sample(void *sample);                  /**< DOS 0x221b8 */
-extern int g_effects_volume;                           /**< DOS 0x102ac4 */
+extern int g_sound_volume;                           /**< DOS 0x102ac4 */
 extern byte g_phaser_beam[];                           /**< DOS 0x2101c0 the phaser beam's state (byte +0x1a: still drawing) */
 extern byte g_main_window[];                           /**< DOS 0x18aa44 */
 void phasanim_start_beam(void *beam, ScreenPoint *from, ScreenPoint *to);
@@ -853,7 +853,7 @@ char object_any_has_flags(dword mask)
 void object_debug_message(char *text, char wait)
 {
     if (g_mono_window) {
-        mono_window_from_template(PTR_s_OBJECT_STRUCT_00103b4c, text);
+        mono_window_from_template(g_text_object_struct, text);
     } else {
         return;
     }
@@ -1268,7 +1268,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
  *  @note [asm] DOS 0xaa490. */
 char object_queue_nonempty()
 {
-    return g_object_queue != 0;
+    return g_action_queue != 0;
 }
 
 /** @brief Runs or drops queued actions (QueueOp).  A delayed action that returns bit 4 drops the other delayed actions of the
@@ -1359,8 +1359,8 @@ void object_queue_op(Object *object, int op)
             mem_free(entry, "..\\newobj\\object.cpp", 0x713);
         }
     case QUEUE_RUN:
-        while (g_object_queue) {
-            entry = (CTX *)((ListNode *)g_object_queue)->data;
+        while (g_action_queue) {
+            entry = (CTX *)((ListNode *)g_action_queue)->data;
             trace("[QUEUE] ");
             if (entry->who >= 0x10) {
                 who = g_vmstate->selectedId;
@@ -1371,7 +1371,7 @@ void object_queue_op(Object *object, int op)
             g_vmstate->selectedId = who;
             object_perform_action(entry->my, entry->action, entry->who, entry->other, entry->x, entry->y);
             g_vmstate->selectedId = saved;
-            g_object_queue = lists_remove(g_object_queue, entry);
+            g_action_queue = lists_remove(g_action_queue, entry);
             mem_free(entry, "..\\newobj\\object.cpp", 0x72b);
         }
         break;
@@ -1381,9 +1381,9 @@ void object_queue_op(Object *object, int op)
             lists_free(g_delayed_actions, (ListRelease)mem_free);
             g_delayed_actions = 0;
         }
-        if (g_object_queue) {
-            lists_free(g_object_queue, (ListRelease)mem_free);
-            g_object_queue = 0;
+        if (g_action_queue) {
+            lists_free(g_action_queue, (ListRelease)mem_free);
+            g_action_queue = 0;
         }
         break;
     }
@@ -1425,7 +1425,7 @@ void object_queue_delayed(CTX *ctx, int queue)
         if (queue == 0) {
             g_delayed_actions = lists_push_front(g_delayed_actions, entry);
         } else if (queue == 1) {
-            g_object_queue = lists_push_front(g_object_queue, entry);
+            g_action_queue = lists_push_front(g_action_queue, entry);
         }
     }
 }
@@ -1573,9 +1573,9 @@ void object_talk_fallback(int speaker, Object *object)
         fallback.value0 = -1;
         fallback.value8 = -1;
         speech = &fallback;
-        g_talk_1683c0 = 0;
+        g_replay_recording = 0;
         talk_dispatch_line(g_vmstate->world, 0, speaker, text, speech->value4, speech->value8, speech->value0);
-        g_talk_1683c0 = 1;
+        g_replay_recording = 1;
     } else {
         talk_dispatch_line(g_vmstate->world, 0, speaker, text, speech->value4, speech->value8, speech->value0);
     }
@@ -1799,9 +1799,9 @@ void object_fire_phaser(Object *shooter, Object *target)
             newwins_run_window_events(g_main_window, 8);
             screen_update_frame();
         }
-        sample = sound_open_stream(0, "hphaser.rac", 0, 0, g_effects_volume);
+        sample = sound_open_stream(0, "hphaser.rac", 0, 0, g_sound_volume);
     } else {
-        sample = sound_open_stream(0, "c_phaser.mac", 0, 0, g_effects_volume);
+        sample = sound_open_stream(0, "c_phaser.mac", 0, 0, g_sound_volume);
     }
     tricord_phaser_origin(shooter->sprite, shooter, &muzzle, &frame, direction);
     from.set_x(x);

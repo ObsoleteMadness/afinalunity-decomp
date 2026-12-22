@@ -29,6 +29,9 @@
 #include "math3d.h"
 #include "sprite.h"
 #include "mouse_poll.h"
+extern void *g_frame_buffer;  /**< DOS 0x10534c */
+extern undefined1 *g_help_key_names;  /**< DOS 0x16821c */
+extern char *g_text_pitch_down;  /**< DOS 0x168344 */
 
 #pragma pack(1)
 /** The ships of the running combat. */
@@ -39,140 +42,140 @@ struct SpaceShipList {
 };
 #pragma pack()
 
-/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra DAT_001896a4 (DOS 0x1896a4). */
-#define g_space_env_ptr (DAT_001896a4)
+/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
+extern undefined4 g_space_env;  /**< DOS 0x1896a4 */
 
-/** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] Was Ghidra DAT_0018aa44 (DOS 0x18aa44). */
-#define g_main_window (DAT_0018aa44)
+/** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
+extern undefined1 g_main_window;  /**< DOS 0x18aa44 */
 
-/** Shadow VGA palette, 256 x 3 bytes (0x300). [asm] Was Ghidra DAT_0020f6e8 (DOS 0x20f6e8). */
-#define g_palette (DAT_0020f6e8)
+/** Shadow VGA palette, 256 x 3 bytes (0x300). [asm] (DOS 0x20f6e8) */
+extern undefined1 g_palette;  /**< DOS 0x20f6e8 */
 
-/** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] Was Ghidra DAT_00210924 (DOS 0x210924). */
-#define g_space_env_a (DAT_00210924)
+/** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] (DOS 0x210924) */
+extern undefined4 g_sound_click;  /**< DOS 0x210924 */
 
-/** Value copied into the sub-record at +0xc. [inf] Was Ghidra DAT_0021092c (DOS 0x21092c). */
-#define g_space_env_c (DAT_0021092c)
+/** Value copied into the sub-record at +0xc. [inf] (DOS 0x21092c) */
+extern undefined4 g_sound_button;  /**< DOS 0x21092c */
 
-/** Cleared during space initialisation. [inf] Was Ghidra DAT_00210e08 (DOS 0x210e08). */
-#define g_space_init_flag_a (DAT_00210e08)
+/** Cleared during space initialisation. [inf] (DOS 0x210e08) */
+extern undefined4 g_space_init_flag_a;  /**< DOS 0x210e08 */
 
-/** Flag required (with Combat +4 set) before the space menu is drawn. [inf] Was Ghidra DAT_00167f91 (DOS 0x167f91). */
-#define g_space_menu_enabled (DAT_00167f91)
+/** Flag required (with Combat +4 set) before the space menu is drawn. [inf] (DOS 0x167f91) */
+extern undefined1 g_space_menu_enabled;  /**< DOS 0x167f91 */
 
-/** Width of a menu icon; centred as (w >> 1) - 6. [inf] Was Ghidra DAT_0016839c (DOS 0x16839c). */
-#define g_menu_icon_w (DAT_0016839c)
+/** Width of a menu icon; centred as (w >> 1) - 6. [inf] (DOS 0x16839c) */
+extern undefined4 g_view_width;  /**< DOS 0x16839c */
 
-/** Height of a menu icon. [inf] Was Ghidra DAT_001683a0 (DOS 0x1683a0). */
-#define g_menu_icon_h (DAT_001683a0)
+/** Height of a menu icon. [inf] (DOS 0x1683a0) */
+extern undefined4 g_view_height;  /**< DOS 0x1683a0 */
 
-/** Left of the menu layout rectangle. [inf] Was Ghidra DAT_0016838c (DOS 0x16838c). */
-#define g_menu_rect_x0 (DAT_0016838c)
+/** Left of the menu layout rectangle. [inf] (DOS 0x16838c) */
+extern undefined4 g_view_left;  /**< DOS 0x16838c */
 
-/** Right of the menu layout rectangle. [inf] Was Ghidra DAT_00168394 (DOS 0x168394). */
-#define g_menu_rect_x1 (DAT_00168394)
+/** Right of the menu layout rectangle. [inf] (DOS 0x168394) */
+extern undefined4 g_view_right;  /**< DOS 0x168394 */
 
-/** Top of the menu layout rectangle. [inf] Was Ghidra DAT_00168390 (DOS 0x168390). */
-#define g_menu_rect_y0 (DAT_00168390)
+/** Top of the menu layout rectangle. [inf] (DOS 0x168390) */
+extern undefined4 g_view_top;  /**< DOS 0x168390 */
 
-/** Bottom of the menu layout rectangle. [inf] Was Ghidra DAT_00168398 (DOS 0x168398). */
-#define g_menu_rect_y1 (DAT_00168398)
+/** Bottom of the menu layout rectangle. [inf] (DOS 0x168398) */
+extern undefined4 g_view_bottom;  /**< DOS 0x168398 */
 
-/** Byte flag set when the menu needs redrawing. [inf] Was Ghidra DAT_00210d95 (DOS 0x210d95). */
-#define g_menu_dirty (DAT_00210d95)
+/** Byte flag set when the menu needs redrawing. [inf] (DOS 0x210d95) */
+extern undefined1 g_tactic_unlocked;  /**< DOS 0x210d95 */
 
-/** Cheat enable flag, copied from g_flight_latch_a state. [inf] Was Ghidra DAT_0020fb70 (DOS 0x20fb70). */
-#define g_cheat_enabled (DAT_0020fb70)
+/** Cheat enable flag, copied from g_flight_latch_a state. [inf] (DOS 0x20fb70) */
+extern undefined4 g_cheat_enabled;  /**< DOS 0x20fb70 */
 
-/** Index of the cheat word being matched (-1 = none). [inf] Was Ghidra DAT_0010332c (DOS 0x10332c). */
-#define g_cheat_match_index (DAT_0010332c)
+/** Index of the cheat word being matched (-1 = none). [inf] (DOS 0x10332c) */
+extern undefined4 g_cheat_match_index;  /**< DOS 0x10332c */
 
-/** Base render flags for combat ship models (second model ORs 0x3b00). [inf] Was Ghidra DAT_00211388 (DOS 0x211388). */
-#define g_combat_model_render_flags (DAT_00211388)
+/** Base render flags for combat ship models (second model ORs 0x3b00). [inf] (DOS 0x211388) */
+extern undefined4 g_combat_model_render_flags;  /**< DOS 0x211388 */
 
-/** Flag block; byte +3 is the 'class 10 ship present' flag. [inf] Was Ghidra DAT_002113fd (DOS 0x2113fd). */
-#define g_geoload_flag_block (DAT_002113fd)
+/** Flag block; byte +3 is the 'class 10 ship present' flag. [inf] (DOS 0x2113fd) */
+extern undefined4 g_geoload_flag_block;  /**< DOS 0x2113fd */
 
-/** 0x21-byte scanner line buffer (previous copy). [inf] Was Ghidra DAT_0020f9c7 (DOS 0x20f9c7). */
-#define g_scanner_line_prev (DAT_0020f9c7)
+/** 0x21-byte scanner line buffer (previous copy). [inf] (DOS 0x20f9c7) */
+extern undefined1 g_scanner_line_prev;  /**< DOS 0x20f9c7 */
 
-/** Constant 0x3abf stored by spcutil_setup_screen. [inf] Was Ghidra DAT_001683a4 (DOS 0x1683a4). */
-#define g_space_init_const (DAT_001683a4)
+/** Constant 0x3abf stored by spcutil_setup_screen. [inf] (DOS 0x1683a4) */
+extern undefined4 g_space_init_const;  /**< DOS 0x1683a4 */
 
-/** Loaded WARNINGC sample played by the help/flight preview. [dec] Was Ghidra DAT_00211498 (DOS 0x211498). */
-#define g_warning_sample (DAT_00211498)
+/** Loaded WARNINGC sample played by the help/flight preview. [dec] (DOS 0x211498) */
+extern undefined4 g_warning_sample;  /**< DOS 0x211498 */
 
-/** Copy of g_space_env_c made by f1_help_screen. [inf] Was Ghidra DAT_0021149c (DOS 0x21149c). */
-#define g_help_env_c (DAT_0021149c)
+/** Copy of g_sound_button made by f1_help_screen. [inf] (DOS 0x21149c) */
+extern undefined4 g_help_env_c;  /**< DOS 0x21149c */
 
-/** Copy of g_space_env_a made by f1_help_screen. [inf] Was Ghidra DAT_002114a0 (DOS 0x2114a0). */
-#define g_help_env_a (DAT_002114a0)
+/** Copy of g_sound_click made by f1_help_screen. [inf] (DOS 0x2114a0) */
+extern undefined4 g_help_env_a;  /**< DOS 0x2114a0 */
 
-/** Working copy of the key binding slots (16 dwords). [inf] Was Ghidra DAT_00211404 (DOS 0x211404). */
-#define g_help_bindings (DAT_00211404)
+/** Working copy of the key binding slots (16 dwords). [inf] (DOS 0x211404) */
+extern undefined4 g_help_bindings;  /**< DOS 0x211404 */
 
-/** Default key binding slots (16 dwords). [inf] Was Ghidra DAT_001680f4 (DOS 0x1680f4). */
-#define g_help_bindings_default (DAT_001680f4)
+/** Default key binding slots (16 dwords). [inf] (DOS 0x1680f4) */
+extern undefined1 g_help_bindings_default;  /**< DOS 0x1680f4 */
 
-/** Cleared by key_to_binding_slot. [inf] Was Ghidra DAT_002113e0 (DOS 0x2113e0). */
-#define g_binding_slot_pending (DAT_002113e0)
+/** Cleared by key_to_binding_slot. [inf] (DOS 0x2113e0) */
+extern undefined4 g_binding_slot_pending;  /**< DOS 0x2113e0 */
 
-/** Index of the ship shown in the flight preview. [inf] Was Ghidra DAT_00211494 (DOS 0x211494). */
-#define g_help_ship_index (DAT_00211494)
+/** Index of the ship shown in the flight preview. [inf] (DOS 0x211494) */
+extern undefined4 g_help_ship_index;  /**< DOS 0x211494 */
 
-/** Value read from that ship's record in the flight preview. [inf] Was Ghidra DAT_00211490 (DOS 0x211490). */
-#define g_help_ship_value (DAT_00211490)
+/** Value read from that ship's record in the flight preview. [inf] (DOS 0x211490) */
+extern undefined4 g_help_ship_value;  /**< DOS 0x211490 */
 
-/** 0x40-byte backup of the key binding slots. [inf] Was Ghidra DAT_00211444 (DOS 0x211444). */
-#define g_help_bindings_backup (DAT_00211444)
+/** 0x40-byte backup of the key binding slots. [inf] (DOS 0x211444) */
+extern undefined1 g_help_bindings_backup;  /**< DOS 0x211444 */
 
-/** Saved copy of g_space_init_flag_a. [inf] Was Ghidra DAT_00211488 (DOS 0x211488). */
-#define g_help_saved_flag (DAT_00211488)
+/** Saved copy of g_space_init_flag_a. [inf] (DOS 0x211488) */
+extern undefined4 g_help_saved_flag;  /**< DOS 0x211488 */
 
-/** Gouraud shading on (1) when g_gouraud_disabled is 0. [inf] Was Ghidra DAT_00168384 (DOS 0x168384). */
-#define g_help_gouraud_on (DAT_00168384)
+/** Gouraud shading on (1) when g_stars_disabled is 0. [inf] (DOS 0x168384) */
+extern undefined4 g_help_gouraud_on;  /**< DOS 0x168384 */
 
-/** Non-zero when Gouraud shading is disabled. [inf] Was Ghidra DAT_00210e48 (DOS 0x210e48). */
-#define g_gouraud_disabled (DAT_00210e48)
+/** Non-zero when Gouraud shading is disabled. [inf] (DOS 0x210e48) */
+extern undefined4 g_stars_disabled;  /**< DOS 0x210e48 */
 
-/** Saved copy of g_combat_model_render_flags. [inf] Was Ghidra DAT_0021148c (DOS 0x21148c). */
-#define g_help_saved_render_flags (DAT_0021148c)
+/** Saved copy of g_combat_model_render_flags. [inf] (DOS 0x21148c) */
+extern undefined4 g_help_saved_render_flags;  /**< DOS 0x21148c */
 
-/** Saved copy of g_space_menu_enabled. [inf] Was Ghidra DAT_00211484 (DOS 0x211484). */
-#define g_help_saved_menu_enabled (DAT_00211484)
+/** Saved copy of g_space_menu_enabled. [inf] (DOS 0x211484) */
+extern undefined4 g_help_saved_menu_enabled;  /**< DOS 0x211484 */
 
-/** Flag cleared by the help screens. [inf] Was Ghidra DAT_00168388 (DOS 0x168388). */
-#define g_help_flag_388 (DAT_00168388)
+/** Flag cleared by the help screens. [inf] (DOS 0x168388) */
+extern undefined4 g_help_flag_388;  /**< DOS 0x168388 */
 
-/** Game-clock deadline used by help_option_switches. [inf] Was Ghidra DAT_002113e4 (DOS 0x2113e4). */
-#define g_help_deadline (DAT_002113e4)
+/** Game-clock deadline used by help_option_switches. [inf] (DOS 0x2113e4) */
+extern undefined4 g_help_deadline;  /**< DOS 0x2113e4 */
 
-/** Per-slot game-clock deadlines (dword array). [inf] Was Ghidra DAT_002113e8 (DOS 0x2113e8). */
-#define g_help_deadlines (DAT_002113e8)
+/** Per-slot game-clock deadlines (dword array). [inf] (DOS 0x2113e8) */
+extern undefined1 g_help_deadlines;  /**< DOS 0x2113e8 */
 
-/** Help flight-preview viewport enabled flag. [inf] Was Ghidra DAT_002114b8 (DOS 0x2114b8). */
-#define g_help_view_enabled (DAT_002114b8)
+/** Help flight-preview viewport enabled flag. [inf] (DOS 0x2114b8) */
+extern undefined4 g_screen_bpp;  /**< DOS 0x2114b8 */
 
-/** Help viewport left. [inf] Was Ghidra DAT_002114bc (DOS 0x2114bc). */
-#define g_help_view_x (DAT_002114bc)
+/** Help viewport left. [inf] (DOS 0x2114bc) */
+extern undefined4 g_colour_mode;  /**< DOS 0x2114bc */
 
-/** Help viewport width (0x280 = 640). [inf] Was Ghidra DAT_002114c0 (DOS 0x2114c0). */
-#define g_help_view_width (DAT_002114c0)
+/** Help viewport width (0x280 = 640). [inf] (DOS 0x2114c0) */
+extern undefined4 g_screen_pitch;  /**< DOS 0x2114c0 */
 
-/** Help viewport icon width (g_menu_icon_w). [inf] Was Ghidra DAT_002114c4 (DOS 0x2114c4). */
-#define g_help_view_icon_w (DAT_002114c4)
+/** Help viewport icon width (g_view_width). [inf] (DOS 0x2114c4) */
+extern undefined4 g_canvas_width;  /**< DOS 0x2114c4 */
 
-/** Help viewport icon height (g_menu_icon_h). [inf] Was Ghidra DAT_002114c8 (DOS 0x2114c8). */
-#define g_help_view_icon_h (DAT_002114c8)
+/** Help viewport icon height (g_view_height). [inf] (DOS 0x2114c8) */
+extern undefined4 g_canvas_height;  /**< DOS 0x2114c8 */
 
-/** Low dword of the double scale 1.0. [inf] Was Ghidra DAT_002114b0 (DOS 0x2114b0). */
-#define g_help_view_scale_lo (DAT_002114b0)
+/** Low dword of the double scale 1.0. [inf] (DOS 0x2114b0) */
+extern undefined1 g_screen_aspect;  /**< DOS 0x2114b0 */
 
-/** High dword (0x3ff00000) of the double scale 1.0. [inf] Was Ghidra DAT_002114b4 (DOS 0x2114b4). */
-#define g_help_view_scale_hi (DAT_002114b4)
+/** High dword (0x3ff00000) of the double scale 1.0. [inf] (DOS 0x2114b4) */
+extern undefined4 g_help_view_scale_hi;  /**< DOS 0x2114b4 */
 
-/** Framebuffer address of the help viewport. [inf] Was Ghidra DAT_002114ac (DOS 0x2114ac). */
-#define g_help_view_framebuffer (DAT_002114ac)
+/** Framebuffer address of the help viewport. [inf] (DOS 0x2114ac) */
+extern undefined4 g_screen_pixels;  /**< DOS 0x2114ac */
 
 extern "C" {
 struct Object3D;
@@ -218,15 +221,15 @@ void f1_help_screen(void)
   undefined1 local_314 [768];
   undefined4 local_14;
   
-  if (!!(g_menu_dirty)) {
+  if (!!(g_tactic_unlocked)) {
     local_14 = g_game_clock;
     screen_save_text_state();
     screen_select_font(0);
     g_cheat_enabled = 0;
     memcpy(local_314,&g_palette,0x300);
     g_warning_sample = (undefined4)((Menu *)sound_load_sample("WARNINGC.MAC",0,0));
-    g_help_env_c = g_space_env_c;
-    g_help_env_a = g_space_env_a;
+    g_help_env_c = g_sound_button;
+    g_help_env_a = g_sound_click;
     screen_set_text_colors(0xad,0xa9);
     help_draw_screen();
     memset(&g_scanner_line_prev,0,0x21);
@@ -277,7 +280,7 @@ undefined * help_key_label(int param_1)
 
   for (idx = 0; idx < 0x4a; idx++) {
     if (*(int *)(&g_help_bindings_default + idx * 4) == param_1) {
-      return (&PTR_DAT_0016821c)[idx];
+      return (&g_help_key_names)[idx];
     }
   }
   return (undefined *)0;
@@ -306,19 +309,18 @@ void help_draw_screen(void)
   screen_draw_vline(0x55,0x74,0x154,0xaa);
   screen_draw_vline(0xff,0x74,0x154,0xaa);
   screen_draw_vline(0x78,0x74,0x154,0xaa);
-  g_menu_rect_x0 = 399;
-  g_menu_rect_y0 = 0x80;
-  g_menu_rect_x1 = 0x223;
-  g_menu_rect_y1 = 0x10d;
-  g_menu_icon_w = 0x94;
-  g_menu_icon_h = 0x8d;
-  g_space_init_const = *(int *)&g_menu_rect_y0 * 0x280 + *(int *)&g_menu_rect_x0;
+  g_view_left = 399;
+  g_view_top = 0x80;
+  g_view_right = 0x223;
+  g_view_bottom = 0x10d;
+  g_view_width = 0x94;
+  g_view_height = 0x8d;
+  g_space_init_const = *(int *)&g_view_top * 0x280 + *(int *)&g_view_left;
   help_setup_viewport();
   camera_set_scale(g_space_init_flag_a);
   viewport_set(0,0,1.0f,1.0f,0.5f,0.5f,0xaab);  /* scale 1.0, center 0.5 as floats */
 }
 
-extern char * PTR_s_Pitch_Down_00168344;
 /** @brief Redraws all 16 key-binding rows and clears the help status message line.
  *  @note [asm] DOS VA 0x98288, 252 bytes. */
 void help_draw_bindings(void)
@@ -331,7 +333,7 @@ void help_draw_bindings(void)
     key = (&g_help_bindings)[idx];
     label = help_key_label(key);
     if (label != (undefined *)0) {
-      help_draw_binding_row(idx, (Menu *)label, (Menu *)((&PTR_s_Pitch_Down_00168344)[idx]), 0);
+      help_draw_binding_row(idx, (Menu *)label, (Menu *)((&g_text_pitch_down)[idx]), 0);
     }
   }
   screen_draw_vline(0x55,0x74,0x154,0xaa);
@@ -342,7 +344,6 @@ void help_draw_bindings(void)
   screen_mark_dirty(0x57,0x156,0xff,0x161);
 }
 
-extern char * PTR_s_Pitch_Down_00168344;
 // The combat record holds the current ship count and an array of ship pointers.
 struct HelpCombatShips {
   unsigned ship_count;
@@ -424,9 +425,9 @@ void help_run_flight_preview(void)
   frame_fraction = 0.0;
   key_event = (undefined *)0x0;
   g_help_ship_index = 0;
-  preview_ship = (int)((HelpCombatShips *)g_Combat_211380)->ships[(*(int *)&DAT_00211494)];
+  preview_ship = (int)((HelpCombatShips *)g_combat_state)->ships[(*(int *)&g_help_ship_index)];
   model_position = *(float **)(preview_ship + 0xc4);
-  g_help_ship_value = *(uint *)(*(int *)(*(int *)(((HelpCombatShips *)g_Combat_211380)->ships[(*(int *)&DAT_00211494)] + 0xc4) + 0x18) + 4);
+  g_help_ship_value = *(uint *)(*(int *)(*(int *)(((HelpCombatShips *)g_combat_state)->ships[(*(int *)&g_help_ship_index)] + 0xc4) + 0x18) + 4);
   memcpy(&g_help_bindings_backup,&g_help_bindings,0x40);
   camera_position[2] = 0;
   camera_position[1] = camera_position[2];
@@ -434,15 +435,15 @@ void help_run_flight_preview(void)
   vec_to_renderer(model_position, camera_position);
   object_set_angles((Object3D *)model_position, pitch, yaw, roll);
   camera_position[0] = *model_position;
-  camera_position[1] = model_position[1] - *(float *)(((HelpCombatShips *)g_Combat_211380)->ships[(*(int *)&DAT_00211494)] + 0x2c) * 1.2;
+  camera_position[1] = model_position[1] - *(float *)(((HelpCombatShips *)g_combat_state)->ships[(*(int *)&g_help_ship_index)] + 0x2c) * 1.2;
   camera_position[2] = model_position[2];
   camera_set_position(camera_position);
   camera_set_angles(0, 0, 0);
   for (index = 0; (int)index < 0x50; index++) {
-    stars[index] = (util_random_below(g_menu_icon_w) + 399) * 0x10000 | util_random_below(g_menu_icon_h) + 0x80;
+    stars[index] = (util_random_below(g_view_width) + 399) * 0x10000 | util_random_below(g_view_height) + 0x80;
   }
   g_help_saved_flag = g_space_init_flag_a;
-  g_help_gouraud_on = g_gouraud_disabled == 0 ? 1 : 0;
+  g_help_gouraud_on = g_stars_disabled == 0 ? 1 : 0;
   g_help_saved_render_flags = g_combat_model_render_flags;
   g_help_saved_menu_enabled = (uint)g_space_menu_enabled;
   switch (g_help_ship_value) {
@@ -486,14 +487,14 @@ void help_run_flight_preview(void)
       }
     }
     if (g_help_saved_menu_enabled != 0) {
-      screen_draw_image_clipped(sprite_x,0x105,*(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x21c));
+      screen_draw_image_clipped(sprite_x,0x105,*(undefined4 *)(*(int *)(g_space_env + 0xc) + 0x21c));
       if (next_x_step_tick < (int)g_game_clock) {
         next_x_step_tick = g_game_clock + util_random_below(0x48);
         sprite_x += x_step;
         sprite_x = sprite_x > 0x197 ? sprite_x : 0x197;
         sprite_x = sprite_x < 0x21b ? sprite_x : 0x21b;
       }
-      screen_draw_image_clipped(0x21e,sprite_y,*(undefined4 *)(*(int *)(g_space_env_ptr + 0xc) + 0x214));
+      screen_draw_image_clipped(0x21e,sprite_y,*(undefined4 *)(*(int *)(g_space_env + 0xc) + 0x214));
       if (next_y_step_tick < (int)g_game_clock) {
         next_y_step_tick = g_game_clock + util_random_below(0x48);
         sprite_y += y_step;
@@ -539,7 +540,7 @@ void help_run_flight_preview(void)
           cpputils_fill_rect(0x56,row_y + 1,column_x + -1,row_y + 0xd,0xac);
           screen_draw_string(0x5a,row_y + 3,(Menu *)"????");
           screen_set_text_colors(0xa8,0xae);
-          screen_draw_string(column_x + 5,row_y + 3,(Menu *)(&PTR_s_Pitch_Down_00168344)[selected_binding]) ;
+          screen_draw_string(column_x + 5,row_y + 3,(Menu *)(&g_text_pitch_down)[selected_binding]) ;
         }
         else {
           cpputils_fill_rect(0x56, row_y + 1, column_x - 1, row_y + 0xd, 0xac);
@@ -562,7 +563,7 @@ void help_run_flight_preview(void)
         else {
           binding_label = help_key_label((&g_help_bindings)[selected_binding]);
           if (binding_label != (undefined *)0x0) {
-            help_draw_binding_row(selected_binding,(Menu *)(binding_label),(Menu *)((&PTR_s_Pitch_Down_00168344)[selected_binding]),(signed char)1);
+            help_draw_binding_row(selected_binding,(Menu *)(binding_label),(Menu *)((&g_text_pitch_down)[selected_binding]),(signed char)1);
           }
         }
         screen_draw_vline(0x55,0x74,0x154,0xaa);
@@ -636,19 +637,19 @@ void help_run_flight_preview(void)
           yaw = roll;
           pitch = yaw;
           ++g_help_ship_index;
-          if (g_help_ship_index >= ((HelpCombatShips *)g_Combat_211380)->ship_count) {
+          if (g_help_ship_index >= ((HelpCombatShips *)g_combat_state)->ship_count) {
             g_help_ship_index = 0;
           }
-          preview_ship = (int)((HelpCombatShips *)g_Combat_211380)->ships[(*(int *)&DAT_00211494)];
+          preview_ship = (int)((HelpCombatShips *)g_combat_state)->ships[(*(int *)&g_help_ship_index)];
           model_position = *(float **)(preview_ship + 0xc4);
           *(undefined4 *)(((int *)model_position)[6] + 4) = g_help_saved_render_flags;
-          if (0x2000 <= *(int *)(((HelpCombatShips *)g_Combat_211380)->ships[(*(int *)&DAT_00211494)] + 0x110)) {
+          if (0x2000 <= *(int *)(((HelpCombatShips *)g_combat_state)->ships[(*(int *)&g_help_ship_index)] + 0x110)) {
             HelpMeshPart *mesh_part;
 
             mesh_part = 0;
             mesh_part = *(HelpMeshPart **)(*(int *)(((int *)model_position)[6] + 8) + 0xc);
             for (index = 0;
-                (int)index < *(int *)(((HelpCombatShips *)g_Combat_211380)->ships[(*(int *)&DAT_00211494)] + 0x118);
+                (int)index < *(int *)(((HelpCombatShips *)g_combat_state)->ships[(*(int *)&g_help_ship_index)] + 0x118);
                 index++) {
               if (mesh_part != 0) {
                 mesh_part->cloak_level = 0x2000;
@@ -662,7 +663,7 @@ void help_run_flight_preview(void)
           vec_to_renderer(model_position, camera_position);
           object_set_angles((Object3D *)model_position, pitch, yaw, roll);
           camera_position[0] = *model_position;
-          camera_position[1] = model_position[1] - *(float *)(((HelpCombatShips *)g_Combat_211380)->ships[(*(int *)&DAT_00211494)] + 0x2c ) * 1.2;
+          camera_position[1] = model_position[1] - *(float *)(((HelpCombatShips *)g_combat_state)->ships[(*(int *)&g_help_ship_index)] + 0x2c ) * 1.2;
           camera_position[2] = model_position[2];
           camera_set_position(camera_position);
           camera_set_angles(0, 0, 0);
@@ -682,8 +683,8 @@ void help_run_flight_preview(void)
         case 0x100:
           exit_requested = '\x01';
           memcpy(&g_help_bindings, &g_help_bindings_backup, 0x40);
-          for (index = 0; index < ((HelpCombatShips *)g_Combat_211380)->ship_count; index++) {
-            *(uint *)(*(int *)(*(int *)(((HelpCombatShips *)g_Combat_211380)->ships[index] +
+          for (index = 0; index < ((HelpCombatShips *)g_combat_state)->ship_count; index++) {
+            *(uint *)(*(int *)(*(int *)(((HelpCombatShips *)g_combat_state)->ships[index] +
                                        0xc4) + 0x18) + 4) = g_help_ship_value;
           }
           break;
@@ -695,7 +696,7 @@ void help_run_flight_preview(void)
           help_draw_bindings();
           binding_label = help_key_label((&g_help_bindings)[selected_binding]);
           if (binding_label != (undefined *)0x0) {
-            help_draw_binding_row(selected_binding,(Menu *)(binding_label),(Menu *)((&PTR_s_Pitch_Down_00168344)[selected_binding]),(signed char)1);
+            help_draw_binding_row(selected_binding,(Menu *)(binding_label),(Menu *)((&g_text_pitch_down)[selected_binding]),(signed char)1);
           }
           screen_draw_vline(0x55,0x74,0x154,0xaa);
           screen_draw_vline(0xff,0x74,0x154,0xaa);
@@ -728,8 +729,8 @@ void help_run_flight_preview(void)
       else {
         ((char *)&g_geoload_flag_block)[3] = 0;
       }
-      spawn_index = (*(int *)g_Combat_211380)++;
-      ((HelpCombatShips *)g_Combat_211380)->ships[spawn_index] = geoload_create_combat_ship(10,0x5000,"BX.BIN",spawn_index);
+      spawn_index = (*(int *)g_combat_state)++;
+      ((HelpCombatShips *)g_combat_state)->ships[spawn_index] = geoload_create_combat_ship(10,0x5000,"BX.BIN",spawn_index);
       if (spawn_index == 0) {
         scanner_add_message(spawn_index,"Hey, Mike Rhing. How\'s Florida?");
       }
@@ -737,7 +738,7 @@ void help_run_flight_preview(void)
         scanner_add_message(spawn_index,"Every picture tells a lie.");
         scanner_add_message(spawn_index,"Polygonal problems attributed to Steve Speer.");
       }
-      geoload_place_ship(((HelpCombatShips *)g_Combat_211380)->ships[spawn_index],spawn_position);
+      geoload_place_ship(((HelpCombatShips *)g_combat_state)->ships[spawn_index],spawn_position);
     }
   } while (!exit_requested);
 }
@@ -775,25 +776,25 @@ void help_draw_binding_row(int param_1,Menu *param_2,Menu *param_3,unsigned char
 void help_restore_combat_view(void)
 
 {
-  if (*(signed char *)(g_space_env_ptr + 0x74) != (signed char)'\0') {
-    g_menu_rect_x0 = 0x13f;
-    g_menu_rect_y0 = 0x17;
-    g_menu_rect_x1 = 0x27f;
-    g_menu_rect_y1 = 0xf3;
-    g_menu_icon_w = 0x140;
-    g_menu_icon_h = 0xdc;
+  if (*(signed char *)(g_space_env + 0x74) != (signed char)'\0') {
+    g_view_left = 0x13f;
+    g_view_top = 0x17;
+    g_view_right = 0x27f;
+    g_view_bottom = 0xf3;
+    g_view_width = 0x140;
+    g_view_height = 0xdc;
     g_space_init_const = 0x3abf;
     help_setup_viewport();
     camera_set_scale(g_space_init_flag_a);
     viewport_set(0,0,1.0f,1.0f,0.5f,0.5f,0xaab);
   }
   else {
-    g_menu_rect_x0 = 0;
-    g_menu_rect_y0 = 0x13;
-    g_menu_rect_x1 = 0x280;
-    g_menu_rect_y1 = 0x128;
-    g_menu_icon_w = 0x281;
-    g_menu_icon_h = 0x116;
+    g_view_left = 0;
+    g_view_top = 0x13;
+    g_view_right = 0x280;
+    g_view_bottom = 0x128;
+    g_view_width = 0x281;
+    g_view_height = 0x116;
     g_space_init_const = 0x2f80;
     help_setup_viewport();
     camera_set_scale(g_space_init_flag_a);
@@ -814,14 +815,14 @@ char help_bottom_buttons(int mouse)
     return 0;
   }
   if (*(int *)(mouse + 0xc) > 0x56 && *(int *)(mouse + 0xc) < 0xce) {
-    for (i = 0; (uint)i < *(uint *)g_Combat_211380; i++) {
-      *(int *)(*(int *)(*(int *)(((SpaceShipList *)g_Combat_211380)->ships[i] + 0xc4) + 0x18) + 4) = 0;
+    for (i = 0; (uint)i < *(uint *)g_combat_state; i++) {
+      *(int *)(*(int *)(*(int *)(((SpaceShipList *)g_combat_state)->ships[i] + 0xc4) + 0x18) + 4) = 0;
     }
     for (i = 0; i < 16; i++) {
       ((int *)&g_help_bindings)[i] = ((int *)&g_help_bindings_default)[i];
     }
     g_space_init_flag_a = 0;
-    g_gouraud_disabled = 0;
+    g_stars_disabled = 0;
     g_combat_model_render_flags = 0;
     g_space_menu_enabled = 1;
     help_play_sound(2);
@@ -830,8 +831,8 @@ char help_bottom_buttons(int mouse)
   }
   if (*(int *)(mouse + 0xc) > 0x103 && *(int *)(mouse + 0xc) < 0x17b) {
     memcpy(&g_help_bindings,&g_help_bindings_backup,0x40);
-    for (i = 0; (uint)i < *(uint *)g_Combat_211380; i++) {
-      *(int *)(*(int *)(*(int *)(((SpaceShipList *)g_Combat_211380)->ships[i] + 0xc4) + 0x18) + 4) = g_help_ship_value;
+    for (i = 0; (uint)i < *(uint *)g_combat_state; i++) {
+      *(int *)(*(int *)(*(int *)(((SpaceShipList *)g_combat_state)->ships[i] + 0xc4) + 0x18) + 4) = g_help_ship_value;
     }
     help_play_sound(2);
     return 1;
@@ -840,11 +841,11 @@ char help_bottom_buttons(int mouse)
     if ((char)help_find_duplicates()) {
       return 0;
     }
-    for (i = 0; (uint)i < *(uint *)g_Combat_211380; i++) {
-      *(int *)(*(int *)(*(int *)(((SpaceShipList *)g_Combat_211380)->ships[i] + 0xc4) + 0x18) + 4) = g_help_saved_render_flags;
+    for (i = 0; (uint)i < *(uint *)g_combat_state; i++) {
+      *(int *)(*(int *)(*(int *)(((SpaceShipList *)g_combat_state)->ships[i] + 0xc4) + 0x18) + 4) = g_help_saved_render_flags;
     }
     g_space_init_flag_a = g_help_saved_flag;
-    g_gouraud_disabled = (*(int *)&g_help_gouraud_on == 0) ? 1 : 0;
+    g_stars_disabled = (*(int *)&g_help_gouraud_on == 0) ? 1 : 0;
     g_combat_model_render_flags = g_help_saved_render_flags;
     g_space_menu_enabled = *(char *)&g_help_saved_menu_enabled;
     help_play_sound(2);
@@ -884,7 +885,6 @@ bool help_find_duplicates(void)
   return 0;
 }
 
-extern char * PTR_s_Pitch_Down_00168344;
 /** @brief Highlights a key-binding row in error colors to flag a duplicate binding.
  *  @note [asm] DOS VA 0x99b33, 228 bytes. */
 void help_mark_duplicate(int param_1)
@@ -903,7 +903,7 @@ void help_mark_duplicate(int param_1)
   screen_set_text_colors(0xa4, 0xa2);
   screen_draw_string(0x5a, row_y + 3, label);
   screen_set_text_colors(0xa2, 0xa7);
-  screen_draw_string(col_x + 5, row_y + 3, (Menu *)(&PTR_s_Pitch_Down_00168344)[param_1]);
+  screen_draw_string(col_x + 5, row_y + 3, (Menu *)(&g_text_pitch_down)[param_1]);
 }
 
 /** @brief Handles clicks on the shading, resolution, menu and detail switches of the options screen. */
@@ -946,7 +946,7 @@ void help_option_switches(int mouse)
   else if (*(int *)(mouse + 0xc) > 0x19a && *(int *)(mouse + 0xc) < 0x21a && *(int *)(mouse + 0x10) > 0x119 && *(int *)(mouse + 0x10) < 0x137) {
     if ((int)g_help_deadline <= (int)g_game_clock) {
       help_play_sound(1);
-      render_flags = (int *)(*(int *)(*(int *)(((HelpCombatShips *)g_Combat_211380)->ships[g_help_ship_index] + 0xc4) + 0x18) + 4);
+      render_flags = (int *)(*(int *)(*(int *)(((HelpCombatShips *)g_combat_state)->ships[g_help_ship_index] + 0xc4) + 0x18) + 4);
       g_help_deadline = g_game_clock + 0x48;
       g_help_flag_388++;
       if ((int)g_help_flag_388 > 2) {
@@ -1103,11 +1103,11 @@ void help_load_options(void)
     sttng_fatal_error(0,local_220,config_error_exit_code());
   }
   g_space_init_flag_a = g_help_saved_flag;
-  g_gouraud_disabled = (uint)(g_help_gouraud_on == 0);
+  g_stars_disabled = (uint)(g_help_gouraud_on == 0);
   g_combat_model_render_flags = g_help_saved_render_flags;
-  for (local_20 = 0; local_20 < *(uint *)g_Combat_211380; local_20++) {
+  for (local_20 = 0; local_20 < *(uint *)g_combat_state; local_20++) {
     *(undefined4 *)
-     (*(int *)(*(int *)(*(int *)(&g_Combat_211380->field_0x10 + local_20 * 4) + 0xc4) + 0x18) + 4) = g_help_saved_render_flags;
+     (*(int *)(*(int *)(*(int *)(&g_combat_state->field_0x10 + local_20 * 4) + 0xc4) + 0x18) + 4) = g_help_saved_render_flags;
   }
   return;
 }
@@ -1148,21 +1148,19 @@ void help_fatal_exit(void)
   return;
 }
 
-#define PTR_DAT_0010534c (*(char **)&PTR_DAT_0010534c)
 /** @brief Configures the 3D renderer viewport dimensions and framebuffer pointer.
  *  @note [asm] DOS VA 0x9a6cf, 117 bytes. */
 void help_setup_viewport(void)
 {
-  g_help_view_enabled = 1;
-  g_help_view_x = 0;
-  g_help_view_width = 0x280;
-  g_help_view_icon_w = g_menu_icon_w;
-  g_help_view_icon_h = g_menu_icon_h;
-  *(undefined4 *)&g_help_view_scale_lo = 0;
+  g_screen_bpp = 1;
+  g_colour_mode = 0;
+  g_screen_pitch = 0x280;
+  g_canvas_width = g_view_width;
+  g_canvas_height = g_view_height;
+  *(undefined4 *)&g_screen_aspect = 0;
   g_help_view_scale_hi = 0x3ff00000;
-  g_help_view_framebuffer = *(int *)&PTR_DAT_0010534c + g_space_init_const;
+  g_screen_pixels = *(int *)&(*(char **)&g_frame_buffer) + g_space_init_const;
   if (zbuf_alloc() != 0) {
     help_fatal_exit();
   }
 }
-#undef PTR_DAT_0010534c

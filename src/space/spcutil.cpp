@@ -67,152 +67,152 @@ struct HelmPageTable {
 #pragma pack()
 
 
-/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra DAT_001896a4 (DOS 0x1896a4). */
-#define g_space_env_ptr (DAT_001896a4)
+/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
 
-/** Engineering environment record (freed by mech_engineering_destroy); +0xac is a toggled byte flag here. [asm] Was Ghidra DAT_001896a0 (DOS 0x1896a0). */
-#define g_engineering_env (DAT_001896a0)
 
-/** Divisor of 0x123 (1 second) that gives the shield decay time limit; > 30 ticks required. [asm] Was Ghidra DAT_00210e10 (DOS 0x210e10). */
-#define g_shield_decay_divisor (DAT_00210e10)
+/** Engineering environment record (freed by mech_engineering_destroy); +0xac is a toggled byte flag here. [asm] (DOS 0x1896a0) */
+extern undefined4 g_engineering_env;  /**< DOS 0x1896a0 */
 
-/** Shadow VGA palette, 256 x 3 bytes (0x300). [asm] Was Ghidra DAT_0020f6e8 (DOS 0x20f6e8). */
-#define g_palette (DAT_0020f6e8)
+/** Divisor of 0x123 (1 second) that gives the shield decay time limit; > 30 ticks required. [asm] (DOS 0x210e10) */
+extern undefined4 g_frame_ticks;  /**< DOS 0x210e10 */
 
-/** Green byte of palette colour 0 (g_palette + 1). [asm] Was Ghidra DAT_0020f6e9 (DOS 0x20f6e9). */
-#define g_palette_c0_g (DAT_0020f6e9)
+/** Shadow VGA palette, 256 x 3 bytes (0x300). [asm] (DOS 0x20f6e8) */
+extern undefined1 g_palette;  /**< DOS 0x20f6e8 */
 
-/** Blue byte of palette colour 0 (g_palette + 2). [asm] Was Ghidra DAT_0020f6ea (DOS 0x20f6ea). */
-#define g_palette_c0_b (DAT_0020f6ea)
+/** Green byte of palette colour 0 (g_palette + 1). [asm] (DOS 0x20f6e9) */
+extern undefined1 g_palette_c0_g;  /**< DOS 0x20f6e9 */
 
-/** Red byte of palette colour 0xac (g_palette + 0x204). [asm] Was Ghidra DAT_0020f8ec (DOS 0x20f8ec). */
-#define g_palette_c172_r (DAT_0020f8ec)
+/** Blue byte of palette colour 0 (g_palette + 2). [asm] (DOS 0x20f6ea) */
+extern undefined1 g_palette_c0_b;  /**< DOS 0x20f6ea */
 
-/** Green byte of palette colour 0xac. [asm] Was Ghidra DAT_0020f8ed (DOS 0x20f8ed). */
-#define g_palette_c172_g (DAT_0020f8ed)
+/** Red byte of palette colour 0xac (g_palette + 0x204). [asm] (DOS 0x20f8ec) */
+extern undefined1 g_palette_c172_r;  /**< DOS 0x20f8ec */
 
-/** Blue byte of palette colour 0xac. [asm] Was Ghidra DAT_0020f8ee (DOS 0x20f8ee). */
-#define g_palette_c172_b (DAT_0020f8ee)
+/** Green byte of palette colour 0xac. [asm] (DOS 0x20f8ed) */
+extern undefined1 g_palette_c172_g;  /**< DOS 0x20f8ed */
 
-/** Flag set to 1 in flight_combined_reactor_output. [inf] Was Ghidra DAT_00210e04 (DOS 0x210e04). */
-#define g_flight_flag_c (DAT_00210e04)
+/** Blue byte of palette colour 0xac. [asm] (DOS 0x20f8ee) */
+extern undefined1 g_palette_c172_b;  /**< DOS 0x20f8ee */
 
-/** Flag cleared in flight_combined_reactor_output. [inf] Was Ghidra DAT_00210d54 (DOS 0x210d54). */
-#define g_flight_flag_d (DAT_00210d54)
+/** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
+extern undefined1 g_space_redraw;  /**< DOS 0x210e04 */
 
-/** Set to 1 by reactor_warning while the warning is showing. [inf] Was Ghidra DAT_00210df8 (DOS 0x210df8). */
-#define g_reactor_warning_active (DAT_00210df8)
+/** Flag cleared in flight_combined_reactor_output. [inf] (DOS 0x210d54) */
+extern undefined1 g_space_resume_requested;  /**< DOS 0x210d54 */
 
-/** Space combat state flags (bit 0 and bit 1 tested in space_run_combat). [inf] Was Ghidra DAT_00210df4 (DOS 0x210df4). */
-#define g_space_flags (DAT_00210df4)
+/** Set to 1 by reactor_warning while the warning is showing. [inf] (DOS 0x210df8) */
+extern undefined4 g_reactor_warning_active;  /**< DOS 0x210df8 */
 
-/** Cleared during space initialisation. [inf] Was Ghidra DAT_00210e08 (DOS 0x210e08). */
-#define g_space_init_flag_a (DAT_00210e08)
+/** Space combat state flags (bit 0 and bit 1 tested in space_run_combat). [inf] (DOS 0x210df4) */
+extern undefined1 g_space_flags;  /**< DOS 0x210df4 */
 
-/** Set to 3 during space initialisation. [inf] Was Ghidra DAT_00210e18 (DOS 0x210e18). */
-#define g_space_init_mode (DAT_00210e18)
+/** Cleared during space initialisation. [inf] (DOS 0x210e08) */
+extern undefined4 g_space_init_flag_a;  /**< DOS 0x210e08 */
 
-/** Block read/written with the save game by space_save_block/bad_file_load (4 bytes). [inf] Was Ghidra DAT_00210e94 (DOS 0x210e94). */
-#define g_space_saved_block (DAT_00210e94)
+/** Set to 3 during space initialisation. [inf] (DOS 0x210e18) */
+extern undefined4 g_space_init_mode;  /**< DOS 0x210e18 */
 
-/** Linked list of active effects, walked and freed by fx_free_ship_explosions. [inf] Was Ghidra DAT_00210d88 (DOS 0x210d88). */
-#define g_fx_list_a (DAT_00210d88)
+/** Block read/written with the save game by space_save_block/bad_file_load (4 bytes). [inf] (DOS 0x210e94) */
+extern undefined4 g_space_saved_block;  /**< DOS 0x210e94 */
 
-/** Width of a menu icon; centred as (w >> 1) - 6. [inf] Was Ghidra DAT_0016839c (DOS 0x16839c). */
-#define g_menu_icon_w (DAT_0016839c)
+/** Linked list of active effects, walked and freed by fx_free_ship_explosions. [inf] (DOS 0x210d88) */
+extern undefined4 g_ship_explosions;  /**< DOS 0x210d88 */
 
-/** Height of a menu icon. [inf] Was Ghidra DAT_001683a0 (DOS 0x1683a0). */
-#define g_menu_icon_h (DAT_001683a0)
+/** Width of a menu icon; centred as (w >> 1) - 6. [inf] (DOS 0x16839c) */
+extern undefined4 g_view_width;  /**< DOS 0x16839c */
 
-/** Left of the menu layout rectangle. [inf] Was Ghidra DAT_0016838c (DOS 0x16838c). */
-#define g_menu_rect_x0 (DAT_0016838c)
+/** Height of a menu icon. [inf] (DOS 0x1683a0) */
+extern undefined4 g_view_height;  /**< DOS 0x1683a0 */
 
-/** Right of the menu layout rectangle. [inf] Was Ghidra DAT_00168394 (DOS 0x168394). */
-#define g_menu_rect_x1 (DAT_00168394)
+/** Left of the menu layout rectangle. [inf] (DOS 0x16838c) */
+extern undefined4 g_view_left;  /**< DOS 0x16838c */
 
-/** Top of the menu layout rectangle. [inf] Was Ghidra DAT_00168390 (DOS 0x168390). */
-#define g_menu_rect_y0 (DAT_00168390)
+/** Right of the menu layout rectangle. [inf] (DOS 0x168394) */
+extern undefined4 g_view_right;  /**< DOS 0x168394 */
 
-/** Bottom of the menu layout rectangle. [inf] Was Ghidra DAT_00168398 (DOS 0x168398). */
-#define g_menu_rect_y1 (DAT_00168398)
+/** Top of the menu layout rectangle. [inf] (DOS 0x168390) */
+extern undefined4 g_view_top;  /**< DOS 0x168390 */
 
-/** Scanner row/entry table used by scanner_draw_readout and scanner_draw_shields. [inf] Was Ghidra DAT_00166434 (DOS 0x166434). */
-#define g_scanner_row_table (DAT_00166434)
+/** Bottom of the menu layout rectangle. [inf] (DOS 0x168398) */
+extern undefined4 g_view_bottom;  /**< DOS 0x168398 */
 
-/** Non-zero when the dorsal/fore scanner is active. [inf] Was Ghidra DAT_00167eec (DOS 0x167eec). */
-#define g_scanner_dorsal_active (DAT_00167eec)
+/** Scanner row/entry table used by scanner_draw_readout and scanner_draw_shields. [inf] (DOS 0x166434) */
+extern undefined1 g_scanner_row_table;  /**< DOS 0x166434 */
 
-/** Game clock at the last spcutil_combat_loop update. [inf] Was Ghidra DAT_00210e0c (DOS 0x210e0c). */
-#define g_space_last_tick (DAT_00210e0c)
+/** Non-zero when the dorsal/fore scanner is active. [inf] (DOS 0x167eec) */
+extern undefined4 g_scanner_dorsal_active;  /**< DOS 0x167eec */
 
-/** Float ratio computed by spcutil_combat_loop. [inf] Was Ghidra DAT_00210e00 (DOS 0x210e00). */
-#define g_space_ratio (DAT_00210e00)
+/** Game clock at the last spcutil_combat_loop update. [inf] (DOS 0x210e0c) */
+extern undefined4 g_space_last_tick;  /**< DOS 0x210e0c */
 
-/** Float divisor used for g_space_ratio. [inf] Was Ghidra DAT_000fb7a2 (DOS 0xfb7a2). */
-#define g_space_ratio_divisor (DAT_000fb7a2)
+/** Float ratio computed by spcutil_combat_loop. [inf] (DOS 0x210e00) */
+extern undefined4 g_frame_seconds;  /**< DOS 0x210e00 */
 
-/** Float threshold compared with the target distance in spcutil_combat_loop. [inf] Was Ghidra DAT_000fb7a6 (DOS 0xfb7a6). */
-#define g_space_threshold_a (DAT_000fb7a6)
+/** Float divisor used for g_frame_seconds. [inf] (DOS 0xfb7a2) */
+extern undefined1 g_space_ratio_divisor;  /**< DOS 0xfb7a2 */
 
-/** Non-zero when the space HUD state is active (spcutil_combat_loop/82ca1). [inf] Was Ghidra DAT_00210e90 (DOS 0x210e90). */
-#define g_space_flag_e90 (DAT_00210e90)
+/** Float threshold compared with the target distance in spcutil_combat_loop. [inf] (DOS 0xfb7a6) */
+extern undefined1 g_space_threshold_a;  /**< DOS 0xfb7a6 */
 
-/** Float threshold compared with the target distance in spcutil_combat_step. [inf] Was Ghidra DAT_000fb7aa (DOS 0xfb7aa). */
-#define g_space_threshold_b (DAT_000fb7aa)
+/** Non-zero when the space HUD state is active (spcutil_combat_loop/82ca1). [inf] (DOS 0x210e90) */
+extern undefined4 g_space_flag_e90;  /**< DOS 0x210e90 */
 
-/** Mouse state record filled by mouse_poll in the space UI. [asm] Was Ghidra DAT_00210dc4 (DOS 0x210dc4). */
-#define g_space_mouse (DAT_00210dc4)
+/** Float threshold compared with the target distance in spcutil_combat_step. [inf] (DOS 0xfb7aa) */
+extern undefined1 g_space_threshold_b;  /**< DOS 0xfb7aa */
 
-/** Mouse X from g_space_mouse. [inf] Was Ghidra DAT_00210dd0 (DOS 0x210dd0). */
-#define g_space_mouse_x (DAT_00210dd0)
+/** Mouse state record filled by mouse_poll in the space UI. [asm] (DOS 0x210dc4) */
+extern undefined1 g_space_mouse;  /**< DOS 0x210dc4 */
 
-/** Mouse Y from g_space_mouse. [inf] Was Ghidra DAT_00210dd4 (DOS 0x210dd4). */
-#define g_space_mouse_y (DAT_00210dd4)
+/** Mouse X from g_space_mouse. [inf] (DOS 0x210dd0) */
+extern undefined4 g_space_mouse_x;  /**< DOS 0x210dd0 */
 
-/** Mouse button B state byte. [inf] Was Ghidra DAT_00210dc6 (DOS 0x210dc6). */
-#define g_space_mouse_btn_b (DAT_00210dc6)
+/** Mouse Y from g_space_mouse. [inf] (DOS 0x210dd4) */
+extern undefined4 g_space_mouse_y;  /**< DOS 0x210dd4 */
 
-/** Mouse button A state byte. [inf] Was Ghidra DAT_00210dc5 (DOS 0x210dc5). */
-#define g_space_mouse_btn_a (DAT_00210dc5)
+/** Mouse button B state byte. [inf] (DOS 0x210dc6) */
+extern undefined1 g_space_mouse_btn_b;  /**< DOS 0x210dc6 */
 
-/** Mouse button C state byte. [inf] Was Ghidra DAT_00210dc7 (DOS 0x210dc7). */
-#define g_space_mouse_btn_c (DAT_00210dc7)
+/** Mouse button A state byte. [inf] (DOS 0x210dc5) */
+extern undefined1 g_space_mouse_btn_a;  /**< DOS 0x210dc5 */
 
-/** Cleared once a space-screen click has been handled. [inf] Was Ghidra DAT_00210dcc (DOS 0x210dcc). */
-#define g_space_click_pending (DAT_00210dcc)
+/** Mouse button C state byte. [inf] (DOS 0x210dc7) */
+extern undefined1 g_space_mouse_btn_c;  /**< DOS 0x210dc7 */
 
-/** Static panel table stored at space env +0x90. [dec] Was Ghidra DAT_00166934 (DOS 0x166934). */
-#define g_space_panel_90 (DAT_00166934)
+/** Cleared once a space-screen click has been handled. [inf] (DOS 0x210dcc) */
+extern undefined4 g_space_click_pending;  /**< DOS 0x210dcc */
 
-/** Static panel table stored at space env +0x8c. [dec] Was Ghidra DAT_00166f04 (DOS 0x166f04). */
-#define g_space_panel_8c (DAT_00166f04)
+/** Static panel table stored at space env +0x90. [dec] (DOS 0x166934) */
+extern undefined1 g_space_panel_90;  /**< DOS 0x166934 */
 
-/** Static panel table stored at space env +0x88. [dec] Was Ghidra DAT_0016699c (DOS 0x16699c). */
-#define g_space_panel_88 (DAT_0016699c)
+/** Static panel table stored at space env +0x8c. [dec] (DOS 0x166f04) */
+extern undefined1 g_space_panel_8c;  /**< DOS 0x166f04 */
 
-/** Static panel table stored at space env +0x7c. [dec] Was Ghidra DAT_00166b1c (DOS 0x166b1c). */
-#define g_space_panel_7c (DAT_00166b1c)
+/** Static panel table stored at space env +0x88. [dec] (DOS 0x16699c) */
+extern undefined1 g_space_panel_88;  /**< DOS 0x16699c */
 
-/** Static panel table stored at space env +0x78. [dec] Was Ghidra DAT_00167604 (DOS 0x167604). */
-#define g_space_panel_78 (DAT_00167604)
+/** Static panel table stored at space env +0x7c. [dec] (DOS 0x166b1c) */
+extern undefined1 g_space_panel_7c;  /**< DOS 0x166b1c */
 
-/** Static panel table stored at space env +0x94. [dec] Was Ghidra DAT_00166734 (DOS 0x166734). */
-#define g_space_panel_94 (DAT_00166734)
+/** Static panel table stored at space env +0x78. [dec] (DOS 0x167604) */
+extern undefined1 g_space_panel_78;  /**< DOS 0x167604 */
 
-/** Static panel table stored at space env +0x98. [dec] Was Ghidra DAT_00166664 (DOS 0x166664). */
-#define g_space_panel_98 (DAT_00166664)
+/** Static panel table stored at space env +0x94. [dec] (DOS 0x166734) */
+extern undefined1 g_space_panel_94;  /**< DOS 0x166734 */
 
-/** Static panel table stored at space env +0x9c. [dec] Was Ghidra DAT_001665d8 (DOS 0x1665d8). */
-#define g_space_panel_9c (DAT_001665d8)
+/** Static panel table stored at space env +0x98. [dec] (DOS 0x166664) */
+extern undefined1 g_space_panel_98;  /**< DOS 0x166664 */
 
-/** Static panel table stored at space env +0xa0. [dec] Was Ghidra DAT_00166c9c (DOS 0x166c9c). */
-#define g_space_panel_a0 (DAT_00166c9c)
+/** Static panel table stored at space env +0x9c. [dec] (DOS 0x1665d8) */
+extern undefined1 g_space_panel_9c;  /**< DOS 0x1665d8 */
 
-/** Non-zero flag tested by spcutil_load_bitmaps/84e3d. [inf] Was Ghidra DAT_00210dfc (DOS 0x210dfc). */
-#define g_space_flag_dfc (DAT_00210dfc)
+/** Static panel table stored at space env +0xa0. [dec] (DOS 0x166c9c) */
+extern undefined1 g_space_panel_a0;  /**< DOS 0x166c9c */
 
-/** Constant 0x3abf stored by spcutil_setup_screen. [inf] Was Ghidra DAT_001683a4 (DOS 0x1683a4). */
-#define g_space_init_const (DAT_001683a4)
+/** Non-zero flag tested by spcutil_load_bitmaps/84e3d. [inf] (DOS 0x210dfc) */
+extern undefined4 g_space_flag_dfc;  /**< DOS 0x210dfc */
+
+/** Constant 0x3abf stored by spcutil_setup_screen. [inf] (DOS 0x1683a4) */
+extern undefined4 g_space_init_const;  /**< DOS 0x1683a4 */
 void spcutil_clear_panel(void);
 float vec_distance(float *a, float *b);
 
@@ -248,45 +248,45 @@ undefined4 spcutil_combat_loop(void)
   mono_mouse_reset(g_engineering_env + 4);
   mouse_wait_release(g_engineering_env + 4);
   do {
-    buttons = (HelmButtonList *)&g_space->panels[INT(g_space_init_mode)];
-    util_tabs_clear(g_space->tabs,6);
-    g_space->tabs[INT(g_space_init_mode)].state = 1;
+    buttons = (HelmButtonList *)&g_space_env->panels[INT(g_space_init_mode)];
+    util_tabs_clear(g_space_env->tabs,6);
+    g_space_env->tabs[INT(g_space_init_mode)].state = 1;
     spcutil_clear_panel();
     if (INT(g_space_init_mode) == 1) {
-      PanelTextRow *row = (PanelTextRow *)g_space->panels[1].controls[30].indicator;
+      PanelTextRow *row = (PanelTextRow *)g_space_env->panels[1].controls[30].indicator;
       crt_sprintf(row->text,"%-2d",INT(g_space_saved_block) / 0x2e);
     }
     panel_draw((int)buttons);
     leave = 0;
-    g_flight_flag_c = 0;
-    INT(g_shield_decay_divisor) = 0;
+    g_space_redraw = 0;
+    INT(g_frame_ticks) = 0;
     INT(g_space_last_tick) = INT(g_game_clock);
     g_ui_mode = 7;
     while (1) {
-      INT(g_shield_decay_divisor) = INT(g_game_clock) - INT(g_space_last_tick);
+      INT(g_frame_ticks) = INT(g_game_clock) - INT(g_space_last_tick);
       INT(g_space_last_tick) = INT(g_game_clock);
-      INT(g_shield_decay_divisor) = INT(g_shield_decay_divisor) > 1 ? INT(g_shield_decay_divisor) : 1;
-      INT(g_shield_decay_divisor) = INT(g_shield_decay_divisor) < 0x123 ? INT(g_shield_decay_divisor) : 0x123;
-      *(float *)&g_space_ratio = INT(g_shield_decay_divisor) / 291.0f;
-      cpputils_fill_rect(g_menu_rect_x0,g_menu_rect_y0,INT(g_menu_rect_x1) - 1,INT(g_menu_rect_y1) - 1,0);
-      screen_mark_dirty(g_menu_rect_x0,g_menu_rect_y0,INT(g_menu_rect_x1) - 1,INT(g_menu_rect_y1) - 1);
+      INT(g_frame_ticks) = INT(g_frame_ticks) > 1 ? INT(g_frame_ticks) : 1;
+      INT(g_frame_ticks) = INT(g_frame_ticks) < 0x123 ? INT(g_frame_ticks) : 0x123;
+      *(float *)&g_frame_seconds = INT(g_frame_ticks) / 291.0f;
+      cpputils_fill_rect(g_view_left,g_view_top,INT(g_view_right) - 1,INT(g_view_bottom) - 1,0);
+      screen_mark_dirty(g_view_left,g_view_top,INT(g_view_right) - 1,INT(g_view_bottom) - 1);
       stars_update();
       lib3d_frame_begin();
       camera_update();
-      for (i = 0; i < *(uint *)g_Combat_211380; i++) {
-        geoload_update_ship(((SpaceShipList *)g_Combat_211380)->ships[i]);
+      for (i = 0; i < *(uint *)g_combat_state; i++) {
+        geoload_update_ship(((SpaceShipList *)g_combat_state)->ships[i]);
       }
-      if (*(int *)&g_Combat_211380->field_0xc == 0 || (((bool)(*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x28) & 0x80)) ? 1 : 0) ||
-          *(int *)(*(int *)&g_Combat_211380->field_0xc + 0x24) != 0) {
+      if (*(int *)&g_combat_state->field_0xc == 0 || (((bool)(*(int *)(*(int *)&g_combat_state->field_0xc + 0x28) & 0x80)) ? 1 : 0) ||
+          *(int *)(*(int *)&g_combat_state->field_0xc + 0x24) != 0) {
         player_alive = 0;
       }
-      if (*(int *)&g_Combat_211380->field_0x4 != 0) {
-        distance = vec_distance((float *)(*(int *)&g_Combat_211380->field_0x4 + 300),(float *)(*(int *)&g_Combat_211380->field_0xc + 300));
+      if (*(int *)&g_combat_state->field_0x4 != 0) {
+        distance = vec_distance((float *)(*(int *)&g_combat_state->field_0x4 + 300),(float *)(*(int *)&g_combat_state->field_0xc + 300));
         if (distance > 110000.0f) {
           stars_class_cue();
         }
       }
-      if (g_fx_list_a != 0) {
+      if (g_ship_explosions != 0) {
         fx_update_ship_explosions();
       }
       if (g_reactor_warning_active != 0) {
@@ -298,12 +298,12 @@ undefined4 spcutil_combat_loop(void)
       if (INT(g_space_init_flag_a) >= 2) {
         screen_double();
       }
-      if (*(char *)&g_space->unknown_74 != (char)0 && player_alive != 0) {
+      if (*(char *)&g_space_env->unknown_74 != (char)0 && player_alive != 0) {
         texture_grid_draw();
       }
       weapons_torpedo_gauges_update(g_space_init_mode);
       weapons_shield_gauges_update(g_space_init_mode);
-      if (player_alive != 0 && !g_flight_flag_c) {
+      if (player_alive != 0 && !g_space_redraw) {
         switch (INT(g_space_init_mode)) {
           case 2:
             scanner_draw_readout(0);
@@ -335,18 +335,18 @@ undefined4 spcutil_combat_loop(void)
       if (!leave && player_alive != 0) {
         leave = spcutil_handle_input(buttons);
       }
-      mono_show_frame_rate(g_shield_decay_divisor);
+      mono_show_frame_rate(g_frame_ticks);
       if (g_countdown_deadline != 0) if (INT(g_countdown_deadline) < INT(g_game_clock) && player_alive != 0) {
-        fx_ship_destroyed(*(undefined4 *)&g_Combat_211380->field_0xc);
+        fx_ship_destroyed(*(undefined4 *)&g_combat_state->field_0xc);
       }
       audio_update();
-      if (leave || g_flight_flag_c || g_reactor_warning_active != 0) {
+      if (leave || g_space_redraw || g_reactor_warning_active != 0) {
         break;
       }
     }
     scanner_draw_readout(0x10);
-    if (*(uint *)g_Combat_211380 <= 1) {
-      g_flight_flag_d = 0;
+    if (*(uint *)g_combat_state <= 1) {
+      g_space_resume_requested = 0;
       anim_tactical_ai_disable();
     }
   } while (g_reactor_warning_active == 0);
@@ -360,20 +360,20 @@ void spcutil_combat_step(void)
   int i;
   int player_alive = 1;
 
-  if (*(int *)&g_Combat_211380->field_0xc == 0 || (((bool)(*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x28) & 0x80)) ? 1 : 0) ||
-      *(int *)(*(int *)&g_Combat_211380->field_0xc + 0x24) != 0) {
+  if (*(int *)&g_combat_state->field_0xc == 0 || (((bool)(*(int *)(*(int *)&g_combat_state->field_0xc + 0x28) & 0x80)) ? 1 : 0) ||
+      *(int *)(*(int *)&g_combat_state->field_0xc + 0x24) != 0) {
     player_alive = 0;
   }
-  for (i = 0; (uint)i < *(uint *)g_Combat_211380; i++) {
-    geoload_update_ship(((SpaceShipList *)g_Combat_211380)->ships[i]);
+  for (i = 0; (uint)i < *(uint *)g_combat_state; i++) {
+    geoload_update_ship(((SpaceShipList *)g_combat_state)->ships[i]);
   }
-  if (*(int *)&g_Combat_211380->field_0x4 != 0) {
-    float distance = vec_distance((float *)(*(int *)&g_Combat_211380->field_0x4 + 300),(float *)(*(int *)&g_Combat_211380->field_0xc + 300));
+  if (*(int *)&g_combat_state->field_0x4 != 0) {
+    float distance = vec_distance((float *)(*(int *)&g_combat_state->field_0x4 + 300),(float *)(*(int *)&g_combat_state->field_0xc + 300));
     if (distance > *(float *)&g_space_threshold_b) {
       stars_class_cue();
     }
   }
-  if (g_fx_list_a != 0) {
+  if (g_ship_explosions != 0) {
     fx_update_ship_explosions();
   }
   if (g_space_flag_e90 != 0) {
@@ -390,7 +390,7 @@ void spcutil_combat_step(void)
     palette_write(&g_palette,1,0xac);
   }
   if (g_countdown_deadline != 0) if (INT(g_countdown_deadline) < INT(g_game_clock) && player_alive != 0) {
-    fx_ship_destroyed(*(undefined4 *)&g_Combat_211380->field_0xc);
+    fx_ship_destroyed(*(undefined4 *)&g_combat_state->field_0xc);
   }
 }
 
@@ -409,7 +409,7 @@ unsigned char spcutil_handle_input(HelmButtonList *list)
   leave = 0;
   mouse_poll(&g_space_mouse);
   hit = 0;
-  space_flight_keys((FlightControlState *)(*(int *)&g_Combat_211380->field_0xc + 0x15c));
+  space_flight_keys((FlightControlState *)(*(int *)&g_combat_state->field_0xc + 0x15c));
   for (i = 0; i < list->count; i++) {
     if (INT(g_space_mouse_x) > list->items[i].x0 && INT(g_space_mouse_y) > list->items[i].y0 && INT(g_space_mouse_x) < list->items[i].x1 &&
         INT(g_space_mouse_y) < list->items[i].y1 && list->items[i].enabled) {
@@ -463,7 +463,7 @@ unsigned char spcutil_handle_input(HelmButtonList *list)
       }
     }
     else {
-      if (*(char *)(g_space_env_ptr + 0x74) != '\0') {
+      if (*(char *)((*(undefined4 *)&g_space_env) + 0x74) != '\0') {
         int ship = spcutil_ship_at_mouse(&g_space_mouse);
         if (ship != -1) {
           geoload_select_target(ship);
@@ -501,7 +501,7 @@ unsigned char spcutil_handle_input(HelmButtonList *list)
             leave = 1;
             break;
           case 1:
-            if (*(int *)&g_Combat_211380->field_0xc == 0 || *(int *)(*(int *)&g_Combat_211380->field_0xc + 0x24) != 0) {
+            if (*(int *)&g_combat_state->field_0xc == 0 || *(int *)(*(int *)&g_combat_state->field_0xc + 0x24) != 0) {
               g_space_mode = 0x1fe;
               g_reactor_warning_active = 1;
               leave = 1;
@@ -538,7 +538,7 @@ unsigned char spcutil_handle_input(HelmButtonList *list)
                 cpputils_show_picture("spc00a.pic",0x61);
                 screen_mark_dirty(0,0,0x27f,0x1df);
                 units_control_audio("ENTERPRI.RAC",0,8,1,shiploop_get_dat_102ac4());
-                g_flight_flag_c = 1;
+                g_space_redraw = 1;
               }
             }
             break;
@@ -550,7 +550,7 @@ unsigned char spcutil_handle_input(HelmButtonList *list)
     if (list->items[i].kind == 7) {
       if ((char)toggle_release_if_due(list->items[i].control)) {
         if (i == 0x22) {
-          mech_toggle_tactical_delegate(*(undefined4 *)(g_space_env_ptr + 0x90));
+          mech_toggle_tactical_delegate(*(undefined4 *)((*(undefined4 *)&g_space_env) + 0x90));
         }
       }
     }
@@ -607,10 +607,10 @@ struct CombatPanelPage {
   char reserved[8];
 };
 
-/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra DAT_001896a4 (DOS 0x1896a4). */
-#define combat_panel_address(index) ((index) * 0x10 + (DAT_001896a4 + 0x14))
-/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra DAT_001896a4 (DOS 0x1896a4). */
-#define combat_panel_pages ((CombatPanelPage *)(DAT_001896a4 + 0x14))
+/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
+#define combat_panel_address(index) ((index) * 0x10 + ((*(undefined4 *)&g_space_env) + 0x14))
+/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] (DOS 0x1896a4) */
+#define combat_panel_pages ((CombatPanelPage *)((*(undefined4 *)&g_space_env) + 0x14))
 
 /** Binds the combat panel controls to their loaded art and initializes their default state.
  *  @note DOS VA 0x83436, 6304 bytes.
@@ -620,260 +620,260 @@ unsigned char spcutil_init_panels(void)
   CombatPanelInitFrame frame;
 
   frame.next_control = 0;
-  g_space->lights = (PanelLight *)&g_space_panel_90;
-  g_space->buttons = (PanelButton *)&g_space_panel_8c;
-  g_space->scanner_rows = (PanelTextRow *)&g_scanner_row_table;
-  g_space->gauges = (PanelGauge *)&g_space_panel_88;
-  g_space->unknown_80 = 0;
-  g_space->tabs = (PanelTab *)&g_space_panel_7c;
-  g_space->pictures = (PanelPicture *)&g_space_panel_78;
-  g_space->cyclers = (PanelCycler *)&g_space_panel_94;
-  g_space->scanner = (PanelScanner *)&g_space_panel_98;
-  g_space->unknown_9c = (void *)&g_space_panel_9c;
-  g_space->tab_buttons = (PanelTabButton *)&g_space_panel_a0;
-  g_space->panels[0].control_count = 0x2c;
-  g_space->panels[1].control_count = 0x2d;
-  g_space->panels[2].control_count = 0x22;
-  g_space->panels[3].control_count = 0x29;
-  g_space->panels[4].control_count = 0x28;
-  g_space->panels[5].control_count = 0x23;
+  g_space_env->lights = (PanelLight *)&g_space_panel_90;
+  g_space_env->buttons = (PanelButton *)&g_space_panel_8c;
+  g_space_env->scanner_rows = (PanelTextRow *)&g_scanner_row_table;
+  g_space_env->gauges = (PanelGauge *)&g_space_panel_88;
+  g_space_env->unknown_80 = 0;
+  g_space_env->tabs = (PanelTab *)&g_space_panel_7c;
+  g_space_env->pictures = (PanelPicture *)&g_space_panel_78;
+  g_space_env->cyclers = (PanelCycler *)&g_space_panel_94;
+  g_space_env->scanner = (PanelScanner *)&g_space_panel_98;
+  g_space_env->unknown_9c = (void *)&g_space_panel_9c;
+  g_space_env->tab_buttons = (PanelTabButton *)&g_space_panel_a0;
+  g_space_env->panels[0].control_count = 0x2c;
+  g_space_env->panels[1].control_count = 0x2d;
+  g_space_env->panels[2].control_count = 0x22;
+  g_space_env->panels[3].control_count = 0x29;
+  g_space_env->panels[4].control_count = 0x28;
+  g_space_env->panels[5].control_count = 0x23;
   for (frame.panel_index = 0; frame.panel_index < 6; frame.panel_index++) {
-    g_space->panels[frame.panel_index].controls = (PanelControl *)mem_alloc(g_space->panels[frame.panel_index].control_count * sizeof(PanelControl),
+    g_space_env->panels[frame.panel_index].controls = (PanelControl *)mem_alloc(g_space_env->panels[frame.panel_index].control_count * sizeof(PanelControl),
                   "Screen","..\\space\\spcutil.cpp",0x3b3);
-    if (g_space->panels[frame.panel_index].controls == 0) {
+    if (g_space_env->panels[frame.panel_index].controls == 0) {
       mono_print("%s\n","Out of memory!");
       mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\spcutil.cpp",0x3b6);
       sttng_fatal_error(0,"Out of memory!",config_error_exit_code());
     }
-    for (frame.control_index = 0; frame.control_index < g_space->panels[frame.panel_index].control_count;
+    for (frame.control_index = 0; frame.control_index < g_space_env->panels[frame.panel_index].control_count;
         frame.control_index++) {
-      util_control_init(&g_space->panels[frame.panel_index].controls[frame.control_index]);
+      util_control_init(&g_space_env->panels[frame.panel_index].controls[frame.control_index]);
     }
   }
   // Bind panel records to art already loaded in the combat resource table.
-  g_space->buttons[0].released = g_space->art[41];
-  g_space->buttons[0].pressed = g_space->art[40];
-  g_space->buttons[1].released = g_space->art[43];
-  g_space->buttons[1].pressed = g_space->art[42];
-  g_space->buttons[27].released = g_space->art[45];
-  g_space->buttons[27].pressed = g_space->art[44];
-  g_space->buttons[2].released = g_space->art[52];
-  g_space->buttons[2].pressed = g_space->art[53];
-  g_space->buttons[3].released = g_space->art[54];
-  g_space->buttons[3].pressed = g_space->art[55];
-  g_space->buttons[4].released = g_space->art[18];
-  g_space->buttons[4].pressed = g_space->art[19];
-  g_space->buttons[5].released = g_space->art[36];
-  g_space->buttons[5].pressed = g_space->art[37];
-  g_space->buttons[6].released = g_space->art[20];
-  g_space->buttons[6].pressed = g_space->art[21];
-  g_space->buttons[7].released = g_space->art[22];
-  g_space->buttons[7].pressed = g_space->art[23];
-  g_space->buttons[8].released = g_space->art[24];
-  g_space->buttons[8].pressed = g_space->art[25];
-  g_space->buttons[9].released = g_space->art[26];
-  g_space->buttons[9].pressed = g_space->art[27];
-  g_space->buttons[10].released = g_space->art[28];
-  g_space->buttons[10].pressed = g_space->art[29];
-  g_space->buttons[11].released = g_space->art[30];
-  g_space->buttons[11].pressed = g_space->art[31];
-  g_space->buttons[12].released = g_space->art[32];
-  g_space->buttons[12].pressed = g_space->art[33];
-  g_space->buttons[13].released = g_space->art[34];
-  g_space->buttons[13].pressed = g_space->art[35];
-  g_space->buttons[14].released = g_space->art[82];
-  g_space->buttons[14].pressed = g_space->art[81];
-  g_space->buttons[15].released = g_space->art[60];
-  g_space->buttons[15].pressed = g_space->art[59];
-  g_space->buttons[16].released = g_space->art[62];
-  g_space->buttons[16].pressed = g_space->art[61];
-  g_space->buttons[17].released = g_space->art[38];
-  g_space->buttons[17].pressed = g_space->art[39];
-  g_space->buttons[18].released = g_space->art[7];
-  g_space->buttons[18].pressed = g_space->art[10];
-  g_space->buttons[19].released = g_space->art[8];
-  g_space->buttons[19].pressed = g_space->art[11];
-  g_space->buttons[20].released = g_space->art[9];
-  g_space->buttons[20].pressed = g_space->art[12];
-  g_space->buttons[21].released = g_space->art[5];
-  g_space->buttons[21].pressed = g_space->art[3];
-  g_space->buttons[22].released = g_space->art[6];
-  g_space->buttons[22].pressed = g_space->art[4];
-  g_space->buttons[23].released = g_space->art[65];
-  g_space->buttons[23].pressed = g_space->art[64];
-  g_space->buttons[24].released = g_space->art[84];
-  g_space->buttons[24].pressed = g_space->art[83];
-  g_space->buttons[25].released = g_space->art[102];
-  g_space->buttons[25].pressed = g_space->art[103];
-  g_space->buttons[26].released = g_space->art[104];
-  g_space->buttons[26].pressed = g_space->art[105];
-  g_space->tab_buttons[0].released = g_space->art[112];
-  g_space->tab_buttons[0].pressed = g_space->art[111];
-  g_space->tab_buttons[1].released = g_space->art[112];
-  g_space->tab_buttons[1].pressed = g_space->art[111];
-  g_space->tab_buttons[2].released = g_space->art[112];
-  g_space->tab_buttons[2].pressed = g_space->art[111];
-  g_space->tab_buttons[3].released = g_space->art[112];
-  g_space->tab_buttons[3].pressed = g_space->art[111];
-  g_space->tab_buttons[4].released = g_space->art[112];
-  g_space->tab_buttons[4].pressed = g_space->art[111];
-  g_space->tab_buttons[5].released = g_space->art[112];
-  g_space->tab_buttons[5].pressed = g_space->art[111];
-  g_space->tab_buttons[6].released = g_space->art[112];
-  g_space->tab_buttons[6].pressed = g_space->art[111];
-  g_space->tabs[0].released = g_space->art[73];
-  g_space->tabs[0].pressed = g_space->art[72];
-  g_space->tabs[0].panel = 0;
-  g_space->tabs[1].released = g_space->art[79];
-  g_space->tabs[1].pressed = g_space->art[78];
-  g_space->tabs[1].panel = 1;
-  g_space->tabs[2].released = g_space->art[71];
-  g_space->tabs[2].pressed = g_space->art[70];
-  g_space->tabs[2].panel = 2;
-  g_space->tabs[3].released = g_space->art[69];
-  g_space->tabs[3].pressed = g_space->art[68];
-  g_space->tabs[3].panel = 3;
-  g_space->tabs[4].released = g_space->art[77];
-  g_space->tabs[4].pressed = g_space->art[76];
-  g_space->tabs[4].panel = 4;
-  g_space->tabs[5].released = g_space->art[75];
-  g_space->tabs[5].pressed = g_space->art[74];
-  g_space->tabs[5].panel = 5;
-  g_space->cyclers[0].states[0] = g_space->art[49];
-  g_space->cyclers[0].states[1] = g_space->art[50];
-  g_space->cyclers[0].states[2] = g_space->art[51];
-  g_space->cyclers[0].state = 0;
-  g_space->cyclers[1].states[0] = g_space->art[49];
-  g_space->cyclers[1].states[1] = g_space->art[50];
-  g_space->cyclers[1].states[2] = g_space->art[51];
-  g_space->cyclers[1].state = 1;
-  g_space->cyclers[2].states[0] = g_space->art[49];
-  g_space->cyclers[2].states[1] = g_space->art[50];
-  g_space->cyclers[2].states[2] = g_space->art[51];
-  g_space->cyclers[2].state = 2;
-  g_space->cyclers[3].states[0] = g_space->art[49];
-  g_space->cyclers[3].states[1] = g_space->art[50];
-  g_space->cyclers[3].states[2] = g_space->art[51];
-  g_space->cyclers[3].state = 0;
-  g_space->cyclers[4].states[0] = g_space->art[49];
-  g_space->cyclers[4].states[1] = g_space->art[50];
-  g_space->cyclers[4].states[2] = g_space->art[51];
-  g_space->cyclers[4].state = 1;
-  g_space->cyclers[5].states[0] = g_space->art[49];
-  g_space->cyclers[5].states[1] = g_space->art[50];
-  g_space->cyclers[5].states[2] = g_space->art[51];
-  g_space->cyclers[5].state = 2;
-  g_space->cyclers[6].states[0] = g_space->art[56];
-  g_space->cyclers[6].states[1] = g_space->art[57];
-  g_space->cyclers[6].states[2] = g_space->art[58];
-  g_space->cyclers[6].state = 0;
-  g_space->cyclers[7].states[0] = g_space->art[56];
-  g_space->cyclers[7].states[1] = g_space->art[57];
-  g_space->cyclers[7].states[2] = g_space->art[58];
-  g_space->cyclers[7].state = 1;
-  g_space->lights[3].off = g_space->art[17];
-  g_space->lights[3].on = g_space->art[16];
-  g_space->lights[4].off = g_space->art[15];
-  g_space->lights[4].on = g_space->art[14];
-  g_space->gauges[0].image = 0;
-  g_space->gauges[1].image = 0;
-  g_space->gauges[2].image = 0;
-  g_space->gauges[3].image = 0;
-  g_space->gauges[4].image = 0;
-  g_space->gauges[5].image = 0;
-  g_space->gauges[6].image = g_space->art[97];
-  g_space->gauges[7].image = g_space->art[97];
-  g_space->pictures[1].image = g_space->art[2];
-  g_space->pictures[2].image = g_space->art[0];
-  g_space->pictures[3].image = g_space->art[1];
-  g_space->pictures[4].image = g_space->art[67];
-  g_space->pictures[5].image = g_space->art[66];
-  g_space->pictures[6].image = g_space->art[80];
-  g_space->pictures[7].image = g_space->art[125];
-  g_space->pictures[8].image = g_space->art[13];
-  g_space->pictures[9].image = g_space->art[106];
+  g_space_env->buttons[0].released = g_space_env->art[41];
+  g_space_env->buttons[0].pressed = g_space_env->art[40];
+  g_space_env->buttons[1].released = g_space_env->art[43];
+  g_space_env->buttons[1].pressed = g_space_env->art[42];
+  g_space_env->buttons[27].released = g_space_env->art[45];
+  g_space_env->buttons[27].pressed = g_space_env->art[44];
+  g_space_env->buttons[2].released = g_space_env->art[52];
+  g_space_env->buttons[2].pressed = g_space_env->art[53];
+  g_space_env->buttons[3].released = g_space_env->art[54];
+  g_space_env->buttons[3].pressed = g_space_env->art[55];
+  g_space_env->buttons[4].released = g_space_env->art[18];
+  g_space_env->buttons[4].pressed = g_space_env->art[19];
+  g_space_env->buttons[5].released = g_space_env->art[36];
+  g_space_env->buttons[5].pressed = g_space_env->art[37];
+  g_space_env->buttons[6].released = g_space_env->art[20];
+  g_space_env->buttons[6].pressed = g_space_env->art[21];
+  g_space_env->buttons[7].released = g_space_env->art[22];
+  g_space_env->buttons[7].pressed = g_space_env->art[23];
+  g_space_env->buttons[8].released = g_space_env->art[24];
+  g_space_env->buttons[8].pressed = g_space_env->art[25];
+  g_space_env->buttons[9].released = g_space_env->art[26];
+  g_space_env->buttons[9].pressed = g_space_env->art[27];
+  g_space_env->buttons[10].released = g_space_env->art[28];
+  g_space_env->buttons[10].pressed = g_space_env->art[29];
+  g_space_env->buttons[11].released = g_space_env->art[30];
+  g_space_env->buttons[11].pressed = g_space_env->art[31];
+  g_space_env->buttons[12].released = g_space_env->art[32];
+  g_space_env->buttons[12].pressed = g_space_env->art[33];
+  g_space_env->buttons[13].released = g_space_env->art[34];
+  g_space_env->buttons[13].pressed = g_space_env->art[35];
+  g_space_env->buttons[14].released = g_space_env->art[82];
+  g_space_env->buttons[14].pressed = g_space_env->art[81];
+  g_space_env->buttons[15].released = g_space_env->art[60];
+  g_space_env->buttons[15].pressed = g_space_env->art[59];
+  g_space_env->buttons[16].released = g_space_env->art[62];
+  g_space_env->buttons[16].pressed = g_space_env->art[61];
+  g_space_env->buttons[17].released = g_space_env->art[38];
+  g_space_env->buttons[17].pressed = g_space_env->art[39];
+  g_space_env->buttons[18].released = g_space_env->art[7];
+  g_space_env->buttons[18].pressed = g_space_env->art[10];
+  g_space_env->buttons[19].released = g_space_env->art[8];
+  g_space_env->buttons[19].pressed = g_space_env->art[11];
+  g_space_env->buttons[20].released = g_space_env->art[9];
+  g_space_env->buttons[20].pressed = g_space_env->art[12];
+  g_space_env->buttons[21].released = g_space_env->art[5];
+  g_space_env->buttons[21].pressed = g_space_env->art[3];
+  g_space_env->buttons[22].released = g_space_env->art[6];
+  g_space_env->buttons[22].pressed = g_space_env->art[4];
+  g_space_env->buttons[23].released = g_space_env->art[65];
+  g_space_env->buttons[23].pressed = g_space_env->art[64];
+  g_space_env->buttons[24].released = g_space_env->art[84];
+  g_space_env->buttons[24].pressed = g_space_env->art[83];
+  g_space_env->buttons[25].released = g_space_env->art[102];
+  g_space_env->buttons[25].pressed = g_space_env->art[103];
+  g_space_env->buttons[26].released = g_space_env->art[104];
+  g_space_env->buttons[26].pressed = g_space_env->art[105];
+  g_space_env->tab_buttons[0].released = g_space_env->art[112];
+  g_space_env->tab_buttons[0].pressed = g_space_env->art[111];
+  g_space_env->tab_buttons[1].released = g_space_env->art[112];
+  g_space_env->tab_buttons[1].pressed = g_space_env->art[111];
+  g_space_env->tab_buttons[2].released = g_space_env->art[112];
+  g_space_env->tab_buttons[2].pressed = g_space_env->art[111];
+  g_space_env->tab_buttons[3].released = g_space_env->art[112];
+  g_space_env->tab_buttons[3].pressed = g_space_env->art[111];
+  g_space_env->tab_buttons[4].released = g_space_env->art[112];
+  g_space_env->tab_buttons[4].pressed = g_space_env->art[111];
+  g_space_env->tab_buttons[5].released = g_space_env->art[112];
+  g_space_env->tab_buttons[5].pressed = g_space_env->art[111];
+  g_space_env->tab_buttons[6].released = g_space_env->art[112];
+  g_space_env->tab_buttons[6].pressed = g_space_env->art[111];
+  g_space_env->tabs[0].released = g_space_env->art[73];
+  g_space_env->tabs[0].pressed = g_space_env->art[72];
+  g_space_env->tabs[0].panel = 0;
+  g_space_env->tabs[1].released = g_space_env->art[79];
+  g_space_env->tabs[1].pressed = g_space_env->art[78];
+  g_space_env->tabs[1].panel = 1;
+  g_space_env->tabs[2].released = g_space_env->art[71];
+  g_space_env->tabs[2].pressed = g_space_env->art[70];
+  g_space_env->tabs[2].panel = 2;
+  g_space_env->tabs[3].released = g_space_env->art[69];
+  g_space_env->tabs[3].pressed = g_space_env->art[68];
+  g_space_env->tabs[3].panel = 3;
+  g_space_env->tabs[4].released = g_space_env->art[77];
+  g_space_env->tabs[4].pressed = g_space_env->art[76];
+  g_space_env->tabs[4].panel = 4;
+  g_space_env->tabs[5].released = g_space_env->art[75];
+  g_space_env->tabs[5].pressed = g_space_env->art[74];
+  g_space_env->tabs[5].panel = 5;
+  g_space_env->cyclers[0].states[0] = g_space_env->art[49];
+  g_space_env->cyclers[0].states[1] = g_space_env->art[50];
+  g_space_env->cyclers[0].states[2] = g_space_env->art[51];
+  g_space_env->cyclers[0].state = 0;
+  g_space_env->cyclers[1].states[0] = g_space_env->art[49];
+  g_space_env->cyclers[1].states[1] = g_space_env->art[50];
+  g_space_env->cyclers[1].states[2] = g_space_env->art[51];
+  g_space_env->cyclers[1].state = 1;
+  g_space_env->cyclers[2].states[0] = g_space_env->art[49];
+  g_space_env->cyclers[2].states[1] = g_space_env->art[50];
+  g_space_env->cyclers[2].states[2] = g_space_env->art[51];
+  g_space_env->cyclers[2].state = 2;
+  g_space_env->cyclers[3].states[0] = g_space_env->art[49];
+  g_space_env->cyclers[3].states[1] = g_space_env->art[50];
+  g_space_env->cyclers[3].states[2] = g_space_env->art[51];
+  g_space_env->cyclers[3].state = 0;
+  g_space_env->cyclers[4].states[0] = g_space_env->art[49];
+  g_space_env->cyclers[4].states[1] = g_space_env->art[50];
+  g_space_env->cyclers[4].states[2] = g_space_env->art[51];
+  g_space_env->cyclers[4].state = 1;
+  g_space_env->cyclers[5].states[0] = g_space_env->art[49];
+  g_space_env->cyclers[5].states[1] = g_space_env->art[50];
+  g_space_env->cyclers[5].states[2] = g_space_env->art[51];
+  g_space_env->cyclers[5].state = 2;
+  g_space_env->cyclers[6].states[0] = g_space_env->art[56];
+  g_space_env->cyclers[6].states[1] = g_space_env->art[57];
+  g_space_env->cyclers[6].states[2] = g_space_env->art[58];
+  g_space_env->cyclers[6].state = 0;
+  g_space_env->cyclers[7].states[0] = g_space_env->art[56];
+  g_space_env->cyclers[7].states[1] = g_space_env->art[57];
+  g_space_env->cyclers[7].states[2] = g_space_env->art[58];
+  g_space_env->cyclers[7].state = 1;
+  g_space_env->lights[3].off = g_space_env->art[17];
+  g_space_env->lights[3].on = g_space_env->art[16];
+  g_space_env->lights[4].off = g_space_env->art[15];
+  g_space_env->lights[4].on = g_space_env->art[14];
+  g_space_env->gauges[0].image = 0;
+  g_space_env->gauges[1].image = 0;
+  g_space_env->gauges[2].image = 0;
+  g_space_env->gauges[3].image = 0;
+  g_space_env->gauges[4].image = 0;
+  g_space_env->gauges[5].image = 0;
+  g_space_env->gauges[6].image = g_space_env->art[97];
+  g_space_env->gauges[7].image = g_space_env->art[97];
+  g_space_env->pictures[1].image = g_space_env->art[2];
+  g_space_env->pictures[2].image = g_space_env->art[0];
+  g_space_env->pictures[3].image = g_space_env->art[1];
+  g_space_env->pictures[4].image = g_space_env->art[67];
+  g_space_env->pictures[5].image = g_space_env->art[66];
+  g_space_env->pictures[6].image = g_space_env->art[80];
+  g_space_env->pictures[7].image = g_space_env->art[125];
+  g_space_env->pictures[8].image = g_space_env->art[13];
+  g_space_env->pictures[9].image = g_space_env->art[106];
   frame.text_storage = (char *)mem_alloc(0x3b1,"POOL","..\\space\\spcutil.cpp",0x467);
   for (frame.control_index = 0; frame.control_index < 0x15; frame.control_index++) {
-    g_space->scanner_rows[frame.control_index].text = &frame.text_storage[frame.control_index * 0x2d];
+    g_space_env->scanner_rows[frame.control_index].text = &frame.text_storage[frame.control_index * 0x2d];
   }
-  g_space->scanner->frame = g_space->art[95];
-  g_space->scanner->grid = g_space->art[96];
-  if (((g_Combat_211380 != (Combat *)0x0) && (*(int *)&g_Combat_211380->field_0xc != 0))) {
-    g_space->scanner->combat_picture = *(void **)&g_Combat_211380->field_0xc;
+  g_space_env->scanner->frame = g_space_env->art[95];
+  g_space_env->scanner->grid = g_space_env->art[96];
+  if (((g_combat_state != (Combat *)0x0) && (*(int *)&g_combat_state->field_0xc != 0))) {
+    g_space_env->scanner->combat_picture = *(void **)&g_combat_state->field_0xc;
   }
   else {
-    g_space->scanner->combat_picture = 0;
+    g_space_env->scanner->combat_picture = 0;
   }
   for (frame.control_index = 0; frame.control_index < 6; frame.control_index++) {
     frame.next_control = 0;
-    g_space->tabs[frame.control_index].state = 0;
-    screenio_add_buttons(&g_space->panels[frame.control_index],0,1,&frame.next_control);
-    screenio_other_screen_selection(&g_space->panels[frame.control_index],0,5,&frame.next_control);
-    screenio_debug_tristate(&g_space->panels[frame.control_index],0,7,&frame.next_control);
-    screenio_add_button(&g_space->panels[frame.control_index],0xf,&frame.next_control);
-    screenio_add_button(&g_space->panels[frame.control_index],0x10,&frame.next_control);
-    screenio_add_button(&g_space->panels[frame.control_index],0x11,&frame.next_control);
-    screenio_add_button(&g_space->panels[frame.control_index],0xe,&frame.next_control);
-    screenio_add_button(&g_space->panels[frame.control_index],0x18,&frame.next_control);
-    screenio_add_live_texts(&g_space->panels[frame.control_index],0,4,&frame.next_control);
-    screenio_add_buttons(&g_space->panels[frame.control_index],0x19,0x1a,&frame.next_control);
-    screenio_add_button(&g_space->panels[frame.control_index],0x1b,&frame.next_control);
-    g_space->panels[frame.control_index].controls[19].image = g_space->images[0];
-    g_space->panels[frame.control_index].controls[0].image = g_space->images[2];
-    g_space->panels[frame.control_index].controls[16].image = 0;
-    g_space->panels[frame.control_index].controls[17].image = 0;
-    g_space->panels[frame.control_index].controls[26].image = g_space->images[0];
-    g_space->panels[frame.control_index].controls[27].image = g_space->images[0];
+    g_space_env->tabs[frame.control_index].state = 0;
+    screenio_add_buttons(&g_space_env->panels[frame.control_index],0,1,&frame.next_control);
+    screenio_other_screen_selection(&g_space_env->panels[frame.control_index],0,5,&frame.next_control);
+    screenio_debug_tristate(&g_space_env->panels[frame.control_index],0,7,&frame.next_control);
+    screenio_add_button(&g_space_env->panels[frame.control_index],0xf,&frame.next_control);
+    screenio_add_button(&g_space_env->panels[frame.control_index],0x10,&frame.next_control);
+    screenio_add_button(&g_space_env->panels[frame.control_index],0x11,&frame.next_control);
+    screenio_add_button(&g_space_env->panels[frame.control_index],0xe,&frame.next_control);
+    screenio_add_button(&g_space_env->panels[frame.control_index],0x18,&frame.next_control);
+    screenio_add_live_texts(&g_space_env->panels[frame.control_index],0,4,&frame.next_control);
+    screenio_add_buttons(&g_space_env->panels[frame.control_index],0x19,0x1a,&frame.next_control);
+    screenio_add_button(&g_space_env->panels[frame.control_index],0x1b,&frame.next_control);
+    g_space_env->panels[frame.control_index].controls[19].image = g_space_env->images[0];
+    g_space_env->panels[frame.control_index].controls[0].image = g_space_env->images[2];
+    g_space_env->panels[frame.control_index].controls[16].image = 0;
+    g_space_env->panels[frame.control_index].controls[17].image = 0;
+    g_space_env->panels[frame.control_index].controls[26].image = g_space_env->images[0];
+    g_space_env->panels[frame.control_index].controls[27].image = g_space_env->images[0];
   }
   // The first 29 controls are common to all six panels.
   frame.next_control = 0x1d;
-  screenio_add_buttons(&g_space->panels[0],2,3,&frame.next_control);
-  screenio_debug_gauge(&g_space->panels[0],0,5,&frame.next_control);
-  screenio_debug_pic(&g_space->panels[0],9,&frame.next_control);
-  screenio_add_texts(&g_space->panels[0],10,0xf,&frame.next_control);
-  weapons_gauge_init_percent(g_space->gauges,0xd);
-  weapons_gauge_init_percent(&g_space->gauges[1],0xe);
-  weapons_gauge_init_percent(&g_space->gauges[2],0xf);
-  weapons_gauge_init_percent(&g_space->gauges[3],0x10);
-  weapons_gauge_init_percent(&g_space->gauges[4],0x11);
-  weapons_gauge_init_percent(&g_space->gauges[5],0x12);
+  screenio_add_buttons(&g_space_env->panels[0],2,3,&frame.next_control);
+  screenio_debug_gauge(&g_space_env->panels[0],0,5,&frame.next_control);
+  screenio_debug_pic(&g_space_env->panels[0],9,&frame.next_control);
+  screenio_add_texts(&g_space_env->panels[0],10,0xf,&frame.next_control);
+  weapons_gauge_init_percent(g_space_env->gauges,0xd);
+  weapons_gauge_init_percent(&g_space_env->gauges[1],0xe);
+  weapons_gauge_init_percent(&g_space_env->gauges[2],0xf);
+  weapons_gauge_init_percent(&g_space_env->gauges[3],0x10);
+  weapons_gauge_init_percent(&g_space_env->gauges[4],0x11);
+  weapons_gauge_init_percent(&g_space_env->gauges[5],0x12);
   frame.next_control = 0x1d;
-  screenio_debug_pic(&g_space->panels[1],1,&frame.next_control);
-  screenio_add_text(&g_space->panels[1],9,&frame.next_control);
-  screenio_debug_pic(&g_space->panels[1],2,&frame.next_control);
-  screenio_debug_pic(&g_space->panels[1],3,&frame.next_control);
-  screenio_add_buttons(&g_space->panels[1],4,0xd,&frame.next_control);
-  screenio_debug_gauge(&g_space->panels[1],6,7,&frame.next_control);
-  weapons_gauge_init_tenths(&g_space->gauges[6],0x13);
-  weapons_gauge_init_tenths(&g_space->gauges[7],0x14);
-  screenio_link_ring(&g_space->panels[1],0x21,0x2a);
+  screenio_debug_pic(&g_space_env->panels[1],1,&frame.next_control);
+  screenio_add_text(&g_space_env->panels[1],9,&frame.next_control);
+  screenio_debug_pic(&g_space_env->panels[1],2,&frame.next_control);
+  screenio_debug_pic(&g_space_env->panels[1],3,&frame.next_control);
+  screenio_add_buttons(&g_space_env->panels[1],4,0xd,&frame.next_control);
+  screenio_debug_gauge(&g_space_env->panels[1],6,7,&frame.next_control);
+  weapons_gauge_init_tenths(&g_space_env->gauges[6],0x13);
+  weapons_gauge_init_tenths(&g_space_env->gauges[7],0x14);
+  screenio_link_ring(&g_space_env->panels[1],0x21,0x2a);
   frame.next_control = 0x1d;
-  screenio_debug_sensor(&g_space->panels[2],1,&frame.next_control);
-  screenio_debug_pic(&g_space->panels[2],4,&frame.next_control);
-  screenio_add_live_texts(&g_space->panels[2],5,7,&frame.next_control);
+  screenio_debug_sensor(&g_space_env->panels[2],1,&frame.next_control);
+  screenio_debug_pic(&g_space_env->panels[2],4,&frame.next_control);
+  screenio_add_live_texts(&g_space_env->panels[2],5,7,&frame.next_control);
   frame.next_control = 0x1d;
-  screenio_debug_pic(&g_space->panels[3],5,&frame.next_control);
-  screenio_debug_pic(&g_space->panels[3],6,&frame.next_control);
-  screenio_add_button(&g_space->panels[3],0x12,&frame.next_control);
-  screenio_add_button(&g_space->panels[3],0x13,&frame.next_control);
-  screenio_add_button(&g_space->panels[3],0x14,&frame.next_control);
-  screenio_debug_toggle(&g_space->panels[3],0,&frame.next_control);
-  g_space->panels[frame.control_index].controls[34].state = g_space->unknown_75;
-  screenio_debug_hilight(&g_space->panels[3],0,4,&frame.next_control);
-  screenio_debug_pic(&g_space->panels[3],8,&frame.next_control);
-  g_space->panels[3].controls[33].image = g_space->images[6];
-  screenio_link_ring(&g_space->panels[3],0x23,0x27);
+  screenio_debug_pic(&g_space_env->panels[3],5,&frame.next_control);
+  screenio_debug_pic(&g_space_env->panels[3],6,&frame.next_control);
+  screenio_add_button(&g_space_env->panels[3],0x12,&frame.next_control);
+  screenio_add_button(&g_space_env->panels[3],0x13,&frame.next_control);
+  screenio_add_button(&g_space_env->panels[3],0x14,&frame.next_control);
+  screenio_debug_toggle(&g_space_env->panels[3],0,&frame.next_control);
+  g_space_env->panels[frame.control_index].controls[34].state = g_space_env->unknown_75;
+  screenio_debug_hilight(&g_space_env->panels[3],0,4,&frame.next_control);
+  screenio_debug_pic(&g_space_env->panels[3],8,&frame.next_control);
+  g_space_env->panels[3].controls[33].image = g_space_env->images[6];
+  screenio_link_ring(&g_space_env->panels[3],0x23,0x27);
   frame.next_control = 0x1d;
-  screenio_debug_pic(&g_space->panels[4],7,&frame.next_control);
-  screenio_debug_txtbutton(&g_space->panels[4],0,6,&frame.next_control);
-  screenio_add_buttons(&g_space->panels[4],0x15,0x17,&frame.next_control);
+  screenio_debug_pic(&g_space_env->panels[4],7,&frame.next_control);
+  screenio_debug_txtbutton(&g_space_env->panels[4],0,6,&frame.next_control);
+  screenio_add_buttons(&g_space_env->panels[4],0x15,0x17,&frame.next_control);
   frame.next_control = 0x1d;
-  screenio_debug_sensor(&g_space->panels[5],0,&frame.next_control);
-  screenio_debug_pic(&g_space->panels[5],4,&frame.next_control);
-  screenio_add_live_texts(&g_space->panels[5],5,8,&frame.next_control);
+  screenio_debug_sensor(&g_space_env->panels[5],0,&frame.next_control);
+  screenio_debug_pic(&g_space_env->panels[5],4,&frame.next_control);
+  screenio_add_live_texts(&g_space_env->panels[5],5,8,&frame.next_control);
   anim_register_callbacks();
   for (frame.control_index = 0; frame.control_index < 5; frame.control_index++) {
-    frame.indicator = g_space->panels[3].controls[frame.control_index + 0x23].indicator;
+    frame.indicator = g_space_env->panels[3].controls[frame.control_index + 0x23].indicator;
     *frame.indicator = 0;
   }
   return 1;
@@ -898,14 +898,14 @@ void spcutil_load_bitmaps(void)
   }
   *(MrgFile **)&g_space_flag_dfc = new ("..\\space\\spcutil.cpp",0x542) MrgFile("SPACE.MRG");
   count = (short)mrg_entry_count(g_space_flag_dfc);
-  *(void **)(g_space_env_ptr + 0xc) = mem_alloc(count << 2,"BITMAPS","..\\space\\spcutil.cpp",0x546);
-  if (*(int *)(g_space_env_ptr + 0xc) == 0) {
+  *(void **)((*(undefined4 *)&g_space_env) + 0xc) = mem_alloc(count << 2,"BITMAPS","..\\space\\spcutil.cpp",0x546);
+  if (*(int *)((*(undefined4 *)&g_space_env) + 0xc) == 0) {
     mono_print("%s\n","Out of memory!");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\spcutil.cpp",0x549);
     sttng_fatal_error(0,"Out of memory!",config_error_exit_code());
   }
   for (i = 0; i < count; i++) {
-    *(int *)(*(int *)(g_space_env_ptr + 0xc) + i * 4) = resmgr_entry_ptr(g_space_flag_dfc,(int)(short)i);
+    *(int *)(*(int *)((*(undefined4 *)&g_space_env) + 0xc) + i * 4) = resmgr_entry_ptr(g_space_flag_dfc,(int)(short)i);
   }
 }
 
@@ -913,10 +913,10 @@ void spcutil_load_bitmaps(void)
  *  @note DOS VA 0x84e3d, 136 bytes. */
 void spcutil_free_bitmaps(void)
 {
-  if (*(int *)(g_space_env_ptr + 0xc) != 0) {
-    mem_free(*(undefined4 *)(g_space_env_ptr + 0xc),"..\\space\\spcutil.cpp",0x556);
+  if (*(int *)((*(undefined4 *)&g_space_env) + 0xc) != 0) {
+    mem_free(*(undefined4 *)((*(undefined4 *)&g_space_env) + 0xc),"..\\space\\spcutil.cpp",0x556);
   }
-  *(undefined4 *)(g_space_env_ptr + 0xc) = 0;
+  *(undefined4 *)((*(undefined4 *)&g_space_env) + 0xc) = 0;
   if (g_space_flag_dfc != 0) {
     delete *(MrgFile **)&g_space_flag_dfc;
   }
@@ -939,13 +939,13 @@ void spcutil_setup_screen(void)
   screen_set_clip(&local_20);
   dbgmenu_tools_memory_sanity_check();
   cpputils_show_picture("spc00a.pic",1);
-  *(undefined1 *)(g_space_env_ptr + 0x74) = 1;
-  g_menu_rect_x0 = 0x13f;
-  g_menu_rect_y0 = 0x17;
-  g_menu_rect_x1 = 0x27f;
-  g_menu_rect_y1 = 0xf3;
-  g_menu_icon_w = 0x140;
-  g_menu_icon_h = 0xdc;
+  *(undefined1 *)((*(undefined4 *)&g_space_env) + 0x74) = 1;
+  g_view_left = 0x13f;
+  g_view_top = 0x17;
+  g_view_right = 0x27f;
+  g_view_bottom = 0xf3;
+  g_view_width = 0x140;
+  g_view_height = 0xdc;
   g_space_init_const = 0x3abf;
   help_setup_viewport();
   screen_mark_dirty(0,0,0x27f,0x1df);
@@ -963,9 +963,9 @@ int spcutil_ship_at_mouse(int mouse)
   int x;
   int y;
 
-  for (i = 0; (uint)i < *(uint *)g_Combat_211380; i++) {
-    x = *(int *)(((SpaceShipList *)g_Combat_211380)->ships[i] + 0x71c);
-    y = *(int *)(((SpaceShipList *)g_Combat_211380)->ships[i] + 0x720);
+  for (i = 0; (uint)i < *(uint *)g_combat_state; i++) {
+    x = *(int *)(((SpaceShipList *)g_combat_state)->ships[i] + 0x71c);
+    y = *(int *)(((SpaceShipList *)g_combat_state)->ships[i] + 0x720);
     if (x - 8 < *(int *)(mouse + 0xc) && *(int *)(mouse + 0xc) < x + 8 && y - 8 < *(int *)(mouse + 0x10) && *(int *)(mouse + 0x10) < y + 8) {
       return i;
     }

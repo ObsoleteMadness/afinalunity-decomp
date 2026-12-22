@@ -18,6 +18,11 @@
 int awayteam_sprite_has_path(...);
 #include "draft_compat.h"
 #include "regions.h"
+extern void *g_cursor_shape;  /**< DOS 0x1583b8 */
+extern char *g_text_anyone;  /**< DOS 0x159838 */
+extern undefined4 g_away_cursor_mode;
+extern undefined4 g_chatter_interval_sec;
+extern undefined4 g_next_chatter_tick;
 
 /** A corner, normal or position in a room. */
 struct RoomVec { float x, y, z; };
@@ -60,119 +65,119 @@ struct WalkerNode {
 };
 
 
-/** Non-zero while an item is being laid out. [inf] Was Ghidra DAT_0020feac (DOS 0x20feac). */
-#define g_window_item_busy (DAT_0020feac)
+/** Non-zero while an item is being laid out. [inf] (DOS 0x20feac) */
+extern undefined4 g_window_item_busy;  /**< DOS 0x20feac */
 
-/** Cursor slot table, stride 8: field +0 = cursor id searched by awaycurs_find_hint. [inf] Was Ghidra DAT_0015983c (DOS 0x15983c). */
-#define g_cursor_slot_ids (DAT_0015983c)
+/** Cursor slot table, stride 8: field +0 = cursor id searched by awaycurs_find_hint. [inf] (DOS 0x15983c) */
+extern undefined1 g_cursor_slot_ids;  /**< DOS 0x15983c */
 
-/** Default cursor image record; awaycurs_set_cursor skips reinstalling it. [inf] Was Ghidra DAT_001583e8 (DOS 0x1583e8). */
-#define g_cursor_default_image (DAT_001583e8)
+/** Default cursor image record; awaycurs_set_cursor skips reinstalling it. [inf] (DOS 0x1583e8) */
+extern undefined1 g_cursor_default_image;  /**< DOS 0x1583e8 */
 
-/** Argument passed to unlock_data_region when changing the hardware cursor. [inf] Was Ghidra DAT_0020fea4 (DOS 0x20fea4). */
-#define g_cursor_dpmi_arg (DAT_0020fea4)
+/** Argument passed to unlock_data_region when changing the hardware cursor. [inf] (DOS 0x20fea4) */
+extern undefined4 g_cursor_dpmi_arg;  /**< DOS 0x20fea4 */
 
-/** Cursor hot-spot X (from the cursor header word). [inf] Was Ghidra DAT_001583a8 (DOS 0x1583a8). */
-#define g_cursor_hot_x (DAT_001583a8)
+/** Cursor hot-spot X (from the cursor header word). [inf] (DOS 0x1583a8) */
+extern undefined4 g_cursor_hot_x;  /**< DOS 0x1583a8 */
 
-/** Cursor hot-spot Y. [inf] Was Ghidra DAT_001583ac (DOS 0x1583ac). */
-#define g_cursor_hot_y (DAT_001583ac)
+/** Cursor hot-spot Y. [inf] (DOS 0x1583ac) */
+extern undefined4 g_cursor_hot_y;  /**< DOS 0x1583ac */
 
-/** Cursor width. [inf] Was Ghidra DAT_001583b0 (DOS 0x1583b0). */
-#define g_cursor_width (DAT_001583b0)
+/** Cursor width. [inf] (DOS 0x1583b0) */
+extern undefined2 g_cursor_width;  /**< DOS 0x1583b0 */
 
-/** Cursor height. [inf] Was Ghidra DAT_001583b4 (DOS 0x1583b4). */
-#define g_cursor_height (DAT_001583b4)
+/** Cursor height. [inf] (DOS 0x1583b4) */
+extern undefined2 g_cursor_height;  /**< DOS 0x1583b4 */
 
-/** Allocated 0xc7c8-byte cursor bitmap store ("cursor"). [dec] Was Ghidra DAT_0020fe9c (DOS 0x20fe9c). */
-#define g_cursor_bitmaps (DAT_0020fe9c)
+/** Allocated 0xc7c8-byte cursor bitmap store ("cursor"). [dec] (DOS 0x20fe9c) */
+extern undefined4 g_cursor_bitmaps;  /**< DOS 0x20fe9c */
 
-/** Per-slot cursor image pointer (stride 0xc). [inf] Was Ghidra DAT_00159890 (DOS 0x159890). */
-#define g_cursor_slot_image (DAT_00159890)
+/** Per-slot cursor image pointer (stride 0xc). [inf] (DOS 0x159890) */
+extern undefined1 g_cursor_slot_image;  /**< DOS 0x159890 */
 
-/** Per-slot cursor bitmap pointer (stride 0xc). [inf] Was Ghidra DAT_0020fdf0 (DOS 0x20fdf0). */
-#define g_cursor_slot_bitmap (DAT_0020fdf0)
+/** Per-slot cursor bitmap pointer (stride 0xc). [inf] (DOS 0x20fdf0) */
+extern undefined1 g_cursor_slot_bitmap;  /**< DOS 0x20fdf0 */
 
-/** Per-slot cursor width (0x20 default, stride 0xc). [inf] Was Ghidra DAT_0020fde8 (DOS 0x20fde8). */
-#define g_cursor_slot_w (DAT_0020fde8)
+/** Per-slot cursor width (0x20 default, stride 0xc). [inf] (DOS 0x20fde8) */
+extern undefined1 g_cursor_slot_w;  /**< DOS 0x20fde8 */
 
-/** Per-slot cursor height (0x20). [inf] Was Ghidra DAT_0020fdea (DOS 0x20fdea). */
-#define g_cursor_slot_h (DAT_0020fdea)
+/** Per-slot cursor height (0x20). [inf] (DOS 0x20fdea) */
+extern undefined1 g_cursor_slot_h;  /**< DOS 0x20fdea */
 
-/** Per-slot cursor hot X (0x10). [inf] Was Ghidra DAT_0020fdec (DOS 0x20fdec). */
-#define g_cursor_slot_hot_x (DAT_0020fdec)
+/** Per-slot cursor hot X (0x10). [inf] (DOS 0x20fdec) */
+extern undefined1 g_cursor_slot_hot_x;  /**< DOS 0x20fdec */
 
-/** Per-slot cursor hot Y (0x10). [inf] Was Ghidra DAT_0020fdee (DOS 0x20fdee). */
-#define g_cursor_slot_hot_y (DAT_0020fdee)
+/** Per-slot cursor hot Y (0x10). [inf] (DOS 0x20fdee) */
+extern undefined1 g_cursor_slot_hot_y;  /**< DOS 0x20fdee */
 
-/** Hot X of the installed cursor. [inf] Was Ghidra DAT_0020feb0 (DOS 0x20feb0). */
-#define g_cursor_cur_hot_x (DAT_0020feb0)
+/** Hot X of the installed cursor. [inf] (DOS 0x20feb0) */
+extern undefined2 g_cursor_cur_hot_x;  /**< DOS 0x20feb0 */
 
-/** Hot Y of the installed cursor. [inf] Was Ghidra DAT_0020feb2 (DOS 0x20feb2). */
-#define g_cursor_cur_hot_y (DAT_0020feb2)
+/** Hot Y of the installed cursor. [inf] (DOS 0x20feb2) */
+extern undefined2 g_cursor_cur_hot_y;  /**< DOS 0x20feb2 */
 
-/** Width of the installed cursor. [inf] Was Ghidra DAT_0020feb4 (DOS 0x20feb4). */
-#define g_cursor_cur_width (DAT_0020feb4)
+/** Width of the installed cursor. [inf] (DOS 0x20feb4) */
+extern undefined2 g_cursor_cur_width;  /**< DOS 0x20feb4 */
 
-/** Height of the installed cursor. [inf] Was Ghidra DAT_0020feb6 (DOS 0x20feb6). */
-#define g_cursor_cur_height (DAT_0020feb6)
+/** Height of the installed cursor. [inf] (DOS 0x20feb6) */
+extern undefined2 g_cursor_cur_height;  /**< DOS 0x20feb6 */
 
-/** Image pointer of the installed cursor. [inf] Was Ghidra DAT_0020feb8 (DOS 0x20feb8). */
-#define g_cursor_cur_image (DAT_0020feb8)
+/** Image pointer of the installed cursor. [inf] (DOS 0x20feb8) */
+extern undefined4 g_cursor_cur_image;  /**< DOS 0x20feb8 */
 
-/** Non-zero when a cursor is installed. [inf] Was Ghidra DAT_0020fec4 (DOS 0x20fec4). */
-#define g_cursor_installed (DAT_0020fec4)
+/** Non-zero when a cursor is installed. [inf] (DOS 0x20fec4) */
+extern undefined4 g_cursor_installed;  /**< DOS 0x20fec4 */
 
-/** Cursor lock; -1 = unlocked. [inf] Was Ghidra DAT_001597cc (DOS 0x1597cc). */
-#define g_cursor_locked (DAT_001597cc)
+/** Cursor lock; -1 = unlocked. [inf] (DOS 0x1597cc) */
+extern undefined4 g_away_locked_cursor;  /**< DOS 0x1597cc */
 
-/** Cursor slot table (stride 0xc: id, image at +8). [inf] Was Ghidra DAT_00159888 (DOS 0x159888). */
-#define g_cursor_slot_table (DAT_00159888)
+/** Cursor slot table (stride 0xc: id, image at +8). [inf] (DOS 0x159888) */
+extern undefined1 g_cursor_slot_table;  /**< DOS 0x159888 */
 
-/** Currently selected cursor slot. [inf] Was Ghidra DAT_0020fea0 (DOS 0x20fea0). */
-#define g_cursor_current_slot (DAT_0020fea0)
+/** Currently selected cursor slot. [inf] (DOS 0x20fea0) */
+extern undefined4 g_cursor_current_slot;  /**< DOS 0x20fea0 */
 
-/** Per-depth saved cursor state (dword array). [inf] Was Ghidra DAT_0020ffc8 (DOS 0x20ffc8). */
-#define g_cursor_stack_state (DAT_0020ffc8)
+/** Per-depth saved cursor state (dword array). [inf] (DOS 0x20ffc8) */
+extern undefined1 g_cursor_stack_state;  /**< DOS 0x20ffc8 */
 
-/** Cursor stack entries (stride 0xc, depth g_cursor_depth). [inf] Was Ghidra DAT_0020fed8 (DOS 0x20fed8). */
-#define g_cursor_stack (DAT_0020fed8)
+/** Cursor stack entries (stride 0xc, depth g_cursor_depth). [inf] (DOS 0x20fed8) */
+extern undefined1 g_cursor_stack;  /**< DOS 0x20fed8 */
 
-/** Image field of each cursor stack entry (+8). [inf] Was Ghidra DAT_0020fee0 (DOS 0x20fee0). */
-#define g_cursor_stack_image (DAT_0020fee0)
+/** Image field of each cursor stack entry (+8). [inf] (DOS 0x20fee0) */
+extern undefined1 g_cursor_stack_image;  /**< DOS 0x20fee0 */
 
-/** Non-zero when the cursor is hidden. [inf] Was Ghidra DAT_0020fea8 (DOS 0x20fea8). */
-#define g_cursor_hidden (DAT_0020fea8)
+/** Non-zero when the cursor is hidden. [inf] (DOS 0x20fea8) */
+extern undefined1 g_cursor_hidden;  /**< DOS 0x20fea8 */
 
-/** Cleared by awaycurs_install_cursor. [inf] Was Ghidra DAT_0020fed0 (DOS 0x20fed0). */
-#define g_cursor_pending (DAT_0020fed0)
+/** Cleared by awaycurs_install_cursor. [inf] (DOS 0x20fed0) */
+extern undefined4 g_cursor_pending;  /**< DOS 0x20fed0 */
 
-/** Idle cursor animation record (frame index at +0xc). [inf] Was Ghidra DAT_0020fdd8 (DOS 0x20fdd8). */
-#define g_cursor_idle_anim (DAT_0020fdd8)
+/** Idle cursor animation record (frame index at +0xc). [inf] (DOS 0x20fdd8) */
+extern undefined1 g_cursor_idle_anim;  /**< DOS 0x20fdd8 */
 
-/** Idle cursor animation frame, cycles modulo 0xf. [inf] Was Ghidra DAT_0020fde4 (DOS 0x20fde4). */
-#define g_cursor_idle_frame (DAT_0020fde4)
+/** Idle cursor animation frame, cycles modulo 0xf. [inf] (DOS 0x20fde4) */
+extern undefined4 g_cursor_idle_frame;  /**< DOS 0x20fde4 */
 
-/** Capacity of cursor buffer A (compared with the incoming count). [inf] Was Ghidra DAT_00210018 (DOS 0x210018). */
-#define g_cursor_buf_a_cap (*(int *)&DAT_00210018)
+/** Capacity of cursor buffer A (compared with the incoming count). [inf] (DOS 0x210018) */
+extern int g_cursor_buf_a_cap;  /**< DOS 0x210018 */
 
-/** Entry count stored for cursor buffer A. [inf] Was Ghidra DAT_0021001c (DOS 0x21001c). */
-#define g_cursor_buf_a_count (DAT_0021001c)
+/** Entry count stored for cursor buffer A. [inf] (DOS 0x21001c) */
+extern undefined4 g_cursor_buf_a_count;  /**< DOS 0x21001c */
 
-/** Cursor buffer A (16-byte entries). [inf] Was Ghidra DAT_00210028 (DOS 0x210028). */
-#define g_cursor_buf_a (DAT_00210028)
+/** Cursor buffer A (16-byte entries). [inf] (DOS 0x210028) */
+extern undefined4 g_cursor_buf_a;  /**< DOS 0x210028 */
 
-/** Source buffer copied (16-byte entries) into A and B. [inf] Was Ghidra DAT_0021002c (DOS 0x21002c). */
-#define g_cursor_src_buf (DAT_0021002c)
+/** Source buffer copied (16-byte entries) into A and B. [inf] (DOS 0x21002c) */
+extern undefined4 g_cursor_src_buf;  /**< DOS 0x21002c */
 
-/** Capacity of cursor buffer B. [inf] Was Ghidra DAT_00210020 (DOS 0x210020). */
-#define g_cursor_buf_b_cap (*(int *)&DAT_00210020)
+/** Capacity of cursor buffer B. [inf] (DOS 0x210020) */
+extern int g_cursor_buf_b_cap;  /**< DOS 0x210020 */
 
-/** Entry count stored for cursor buffer B. [inf] Was Ghidra DAT_00210024 (DOS 0x210024). */
-#define g_cursor_buf_b_count (DAT_00210024)
+/** Entry count stored for cursor buffer B. [inf] (DOS 0x210024) */
+extern undefined4 g_cursor_buf_b_count;  /**< DOS 0x210024 */
 
-/** Cursor buffer B (16-byte entries). [inf] Was Ghidra DAT_00210030 (DOS 0x210030). */
-#define g_cursor_buf_b (DAT_00210030)
+/** Cursor buffer B (16-byte entries). [inf] (DOS 0x210030) */
+extern undefined4 g_cursor_buf_b;  /**< DOS 0x210030 */
 /* rand() (DOS 0xb1b57, clib3s.lib) is declared extern "C" in <stdlib.h>. */
 undefined4 awaycurs_get_hint_section(void);
 void awaycurs_idle_chatter(void);
@@ -193,17 +198,17 @@ void awaycurs_set_hint_timer(int section,int seconds)
   if (section == -1 && seconds == -1) return;
   switch (section) {
   case -2:
-    DAT_0020fdcc = 0xffffffff;
+    g_away_cursor_mode = 0xffffffff;
     break;
   case -1:
     break;
   default:
-    *(int *)&DAT_0020fdcc = section;
+    *(int *)&g_away_cursor_mode = section;
     break;
   }
   switch (seconds) {
   case -2:
-    DAT_0020fdd0 = 0;
+    g_chatter_interval_sec = 0;
     return;
   case -1:
     awaycurs_find_hint(-1,*(int *)&g_vmstate->field_0xe4,&length,&listed);
@@ -216,8 +221,8 @@ void awaycurs_set_hint_timer(int section,int seconds)
     if (*(int *)&g_vmstate->field_0xe4 == 0 && g_difficulty == 1) {
       seconds <<= 1;
     }
-    *(int *)&DAT_0020fdd0 = seconds;
-    *(int *)&DAT_0020fdd4 = *(int *)&g_game_clock + seconds * 0x123;
+    *(int *)&g_chatter_interval_sec = seconds;
+    *(int *)&g_next_chatter_tick = *(int *)&g_game_clock + seconds * 0x123;
   }
 }
 
@@ -226,7 +231,7 @@ void awaycurs_set_hint_timer(int section,int seconds)
 undefined4 awaycurs_get_hint_section(void)
 
 {
-  return DAT_0020fdcc;
+  return g_away_cursor_mode;
 }
 
 /** @brief (not yet identified)
@@ -291,7 +296,6 @@ undefined4 awaycurs_find_section(undefined4 param_1,int param_2,undefined4 param
   return local_14;
 }
 
-extern char * PTR_s_ANYONE_00159838;
 /** @brief Finds a speaker's hint line for the current section of the hint file, at the given help level; returns its text, length and delay.
  *  @note DOS VA 0x3cfa9, 589 bytes. */
 char * awaycurs_find_hint(int speaker,int level,int *length,int *seconds)
@@ -301,11 +305,11 @@ char * awaycurs_find_hint(int speaker,int level,int *length,int *seconds)
   int i;
   int skip;
 
-  if (*(int *)&DAT_0020fdcc == -1) {
+  if (*(int *)&g_away_cursor_mode == -1) {
     return 0;
   }
   end = *(char **)&g_vmstate->field_0xdc + *(int *)&g_vmstate->field_0xe0;
-  line = (char *)awaycurs_find_section(*(undefined4 *)&g_vmstate->field_0xdc,DAT_0020fdcc,(int)end);
+  line = (char *)awaycurs_find_section(*(undefined4 *)&g_vmstate->field_0xdc,g_away_cursor_mode,(int)end);
   if (line != 0) {
     *seconds = crt_atoi(line);
     skip = level == 2 ? 1 : 0;
@@ -328,7 +332,7 @@ char * awaycurs_find_hint(int speaker,int level,int *length,int *seconds)
       }
       while (*line != '#' && *line != '~') {
         for (i = 0; (uint)i < 10; ++i) {
-          if (crt_strnicmp(line,(&PTR_s_ANYONE_00159838)[i * 2],strlen((char *)(&PTR_s_ANYONE_00159838)[i * 2])) == 0) {
+          if (crt_strnicmp(line,(&g_text_anyone)[i * 2],strlen((char *)(&g_text_anyone)[i * 2])) == 0) {
             if (*(int *)(&g_cursor_slot_ids + i * 8) == speaker) {
               comma++;
               while (*comma == ' ') {
@@ -349,12 +353,12 @@ char * awaycurs_find_hint(int speaker,int level,int *length,int *seconds)
   return 0;
 }
 
-/** current away-team cursor mode (-1 = inactive). Was Ghidra DAT_0020fdcc (DOS 0x20fdcc). */
-#define g_away_cursor_mode     DAT_0020fdcc /**< DOS 0x20fdcc: current away-team cursor mode (-1 = inactive) */
-/** idle chatter interval in seconds (0 = disabled). Was Ghidra DAT_0020fdd0 (DOS 0x20fdd0). */
-#define g_chatter_interval_sec DAT_0020fdd0 /**< DOS 0x20fdd0: idle chatter interval in seconds (0 = disabled) */
-/** next g_game_clock tick to trigger idle chatter. Was Ghidra DAT_0020fdd4 (DOS 0x20fdd4). */
-#define g_next_chatter_tick    DAT_0020fdd4 /**< DOS 0x20fdd4: next g_game_clock tick to trigger idle chatter */
+/** current away-team cursor mode (-1 = inactive). (DOS 0x20fdcc) */
+extern undefined4 g_away_cursor_mode;  /**< DOS 0x20fdcc: current away-team cursor mode (-1 = inactive) */
+/** idle chatter interval in seconds (0 = disabled). (DOS 0x20fdd0) */
+extern undefined4 g_chatter_interval_sec;  /**< DOS 0x20fdd0: idle chatter interval in seconds (0 = disabled) */
+/** next g_game_clock tick to trigger idle chatter. (DOS 0x20fdd4) */
+extern undefined4 g_next_chatter_tick;  /**< DOS 0x20fdd4: next g_game_clock tick to trigger idle chatter */
 
 enum { AWAYCURS_TICKS_PER_SECOND = 0x123 };
 /** @brief Periodic idle chatter trigger for away-team members: when the idle timer expires,
@@ -407,17 +411,17 @@ void awaycurs_set_cursor(int *param_1)
 
 {
   mouse_hide();
-  if (PTR_DAT_001583b8 != &g_cursor_default_image) {
-    unlock_data_region((Menu *)PTR_DAT_001583b8,g_cursor_dpmi_arg);
+  if (g_cursor_shape != &g_cursor_default_image) {
+    unlock_data_region((Menu *)g_cursor_shape,g_cursor_dpmi_arg);
   }
   g_cursor_hot_x = (int)(short)*param_1;
   g_cursor_hot_y = *param_1 >> 0x10;
   *(int *)&g_cursor_width = *(int *)((char *)param_1 + 2) >> 0x10;
   *(int *)&g_cursor_height = param_1[1] >> 0x10;
-  PTR_DAT_001583b8 = (undefined *)param_1[2];
+  g_cursor_shape = (undefined *)param_1[2];
   g_cursor_dpmi_arg = g_cursor_hot_x * g_cursor_hot_y * 2;
-  if ((Menu *)PTR_DAT_001583b8 != (Menu *)&g_cursor_default_image) {
-    lock_data_region((Menu *)PTR_DAT_001583b8,g_cursor_dpmi_arg);
+  if ((Menu *)g_cursor_shape != (Menu *)&g_cursor_default_image) {
+    lock_data_region((Menu *)g_cursor_shape,g_cursor_dpmi_arg);
   }
   mouse_show();
   return;
@@ -432,7 +436,7 @@ void awaycurs_save_cursor(undefined2 *param_1)
   param_1[1] = (undefined2)g_cursor_hot_y;
   param_1[2] = g_cursor_width;
   param_1[3] = g_cursor_height;
-  *(undefined **)(param_1 + 4) = (undefined *)(PTR_DAT_001583b8);
+  *(undefined **)(param_1 + 4) = (undefined *)(g_cursor_shape);
   return;
 }
 
@@ -474,7 +478,7 @@ void awaycurs_load_cursors(void)
     *(short *)&g_cursor_cur_hot_y = *(short *)&g_cursor_hot_y;
     *(short *)&g_cursor_cur_width = *(short *)&g_cursor_width;
     *(short *)&g_cursor_cur_height = *(short *)&g_cursor_height;
-    g_cursor_cur_image = (undefined4)(PTR_DAT_001583b8);
+    g_cursor_cur_image = (undefined4)(g_cursor_shape);
   }
   return;
 }
@@ -507,7 +511,7 @@ void awaycurs_select_cursor(int param_1,int param_2)
     break;
   case 3:
     slot = 2;
-    if (g_cursor_locked != -1) return;
+    if (g_away_locked_cursor != -1) return;
     break;
   case 2:
     slot = 4;
@@ -529,7 +533,7 @@ void awaycurs_select_cursor(int param_1,int param_2)
     slot++;
   }
   entry = (char *)&g_cursor_slot_table + slot * 0xc;
-  if (slot == g_cursor_current_slot && PTR_DAT_001583b8 == *(undefined **)(entry + 8)) {
+  if (slot == g_cursor_current_slot && g_cursor_shape == *(undefined **)(entry + 8)) {
   } else {
     g_cursor_current_slot = slot;
     awaycurs_set_cursor(entry);
@@ -537,8 +541,8 @@ void awaycurs_select_cursor(int param_1,int param_2)
   return;
 }
 
-/** depth of the pushed-cursor stack (signed). Was Ghidra DAT_0020fed4 (DOS 0x20fed4). */
-#define g_cursor_depth (*(int *)&DAT_0020fed4)  /**< DOS 0x20fed4: depth of the pushed-cursor stack (signed) */
+/** depth of the pushed-cursor stack (signed). (DOS 0x20fed4) */
+extern int g_cursor_depth;  /**< DOS 0x20fed4: depth of the pushed-cursor stack (signed) */
 
 /** @brief Push (param_1 > 0) or pop (param_1 == 0) the cursor stack, saving/restoring the idle timer; returns the depth.
  *  @note DOS VA 0x3d791 [asm]. */
@@ -581,14 +585,14 @@ struct CursorImage {
   short hot_y;   /**< hotspot y */
   void *pixels;  /**< pixel data */
 };
-/** the cursor being installed. Was Ghidra DAT_0020febc (DOS 0x20febc). */
-#define g_cursor_cur (*(CursorImage *)&DAT_0020febc)    /**< DOS 0x20febc: the cursor being installed */
-/** copy of the installed cursor. Was Ghidra DAT_0020fec8 (DOS 0x20fec8). */
-#define g_cursor_saved (*(CursorImage *)&DAT_0020fec8)  /**< DOS 0x20fec8: copy of the installed cursor */
-/** the cursor being installed. Was Ghidra DAT_0020febc (DOS 0x20febc). */
-#define CURSOR_W (*(int *)((char *)&DAT_0020febc - 2) >> 16)  /**< g_cursor_cur.w, loaded as the original does */
-/** the cursor being installed. Was Ghidra DAT_0020febc (DOS 0x20febc). */
-#define CURSOR_H (*(int *)&DAT_0020febc >> 16)                /**< g_cursor_cur.h */
+/** the cursor being installed. (DOS 0x20febc) */
+extern CursorImage g_cursor_cur;  /**< DOS 0x20febc: the cursor being installed */
+/** copy of the installed cursor. (DOS 0x20fec8) */
+extern CursorImage g_cursor_saved;  /**< DOS 0x20fec8: copy of the installed cursor */
+/** the cursor being installed. (DOS 0x20febc) */
+#define CURSOR_W (*(int *)((char *)((undefined4 *)&g_cursor_cur) - 2) >> 16)  /**< g_cursor_cur.w, loaded as the original does */
+/** the cursor being installed. (DOS 0x20febc) */
+#define CURSOR_H (*(int *)((undefined4 *)&g_cursor_cur) >> 16)                /**< g_cursor_cur.h */
 
 /** @brief Build and install the away-team cursor from sprite param_1 (0 restores the default arrow).
  *  @note DOS VA 0x3d89d [asm]. */
@@ -603,7 +607,7 @@ void awaycurs_install_cursor(int param_1,undefined4 param_2)
   int i;
 
   if (g_cursor_installed != 0) {
-    for (i = 0; i < (int)DAT_0020fed4; i = i + 1) {
+    for (i = 0; i < (int)(*(undefined4 *)&g_cursor_depth); i = i + 1) {
       if (*(int *)(&g_cursor_stack_image + i * 0xc) == (int)g_cursor_installed) {
         *(undefined4 *)(&g_cursor_stack_image + i * 0xc) = 0;
       }
@@ -611,7 +615,7 @@ void awaycurs_install_cursor(int param_1,undefined4 param_2)
     mem_free(g_cursor_installed,"..\\objects\\awaycurs.cpp",0x12e);
     g_cursor_installed = 0;
   }
-  g_cursor_locked = param_2;
+  g_away_locked_cursor = param_2;
   if (param_1 != 0) {
     if ((sprite_get_width(param_1) < 5) || (sprite_get_height(param_1) < 5)) {
       sprite_step(param_1);
@@ -647,7 +651,7 @@ void awaycurs_install_cursor(int param_1,undefined4 param_2)
     self = (Menu *)util_alloc_zeroed_b(CURSOR_H * CURSOR_W + 0x14,"..\\objects\\awaycurs.cpp",0x147);
     image_unpack(CURSOR_W,CURSOR_H,pixels,self);
     image_to_masked_words(self,g_cursor_installed);
-    awaycurs_set_cursor(&DAT_0020febc);
+    awaycurs_set_cursor(((undefined4 *)&g_cursor_cur));
     g_cursor_saved = g_cursor_cur;
     util_free(self);
   }

@@ -165,17 +165,16 @@ extern int    g_fvf_reading;            /**< DOS 0x1897d4: a chunk is partly rea
 extern byte   g_fvf_bss_lock_end;       /**< DOS 0x1897d8 */
 
 extern "C" {
-extern dword  DAT_00102ac4, DAT_00189554, DAT_0018eec8, DAT_0020ef34;
 }
 extern dword  g_game_clock;
-/** Master sound volume, 0..0x7fff (INI VolSound). [asm] Was Ghidra DAT_00102ac4 (DOS 0x102ac4). */
-#define g_sound_volume        (*(int *)&DAT_00102ac4)
-/** Nonzero when a digital sound driver is loaded (set by sounds_init). [asm] Was Ghidra DAT_00189554 (DOS 0x189554). */
-#define g_sound_driver_loaded (*(int *)&DAT_00189554)
-/** Bits per sample of the sound card's mode. [inf] Was Ghidra DAT_0018eec8 (DOS 0x18eec8). */
-#define g_sound_driver_bits   (DAT_0018eec8)
-/** Sound driver handle for movies. [asm] Was Ghidra DAT_0020ef34 (DOS 0x20ef34). */
-#define g_sound_driver_copy   (*(int *)&DAT_0020ef34)
+/** Master sound volume, 0..0x7fff (INI VolSound). [asm] (DOS 0x102ac4) */
+extern int g_sound_volume;  /**< DOS 0x102ac4 */
+/** Nonzero when a digital sound driver is loaded (set by sounds_init). [asm] (DOS 0x189554) */
+extern int g_sound_driver_id;  /**< DOS 0x189554 */
+/** Bits per sample of the sound card's mode. [inf] (DOS 0x18eec8) */
+extern undefined4 g_sound_driver_bits;  /**< DOS 0x18eec8 */
+/** Sound driver handle for movies. [asm] (DOS 0x20ef34) */
+extern int g_movie_sound_driver;  /**< DOS 0x20ef34 */
 
 /* ---- the rest of the game ---- */
 extern "C" void *mem_alloc(unsigned bytes, const char *tag, const char *file, int line);
@@ -445,7 +444,7 @@ void fvf_audio_open(void)
         g_fvf_16bit = 1;
         g_fvf_bytes_per_frame = 22050 / 15 * 2;
     }
-    fvf_audio_set_sample(g_sound_driver_copy, &g_fvf_sos_sample);
+    fvf_audio_set_sample(g_movie_sound_driver, &g_fvf_sos_sample);
     g_fvf_audio_state = fvf_audio_create_ring() == 1 ? (int)AudioOff : (int)AudioReady;
 }
 
@@ -499,7 +498,7 @@ void fvf_close(void)
         unlock_data_region(&g_fvf_bss_lock_start, &g_fvf_bss_lock_end - &g_fvf_bss_lock_start);
         unlock_code_region(fvf_lock_start, (char *)fvf_lock_end - (char *)fvf_lock_start);
         FvdClose();
-        if (g_sound_driver_loaded)
+        if (g_sound_driver_id)
             fvf_audio_free_ring();
         fvf_close_file(g_fvf_state);
         unlock_data_region(g_fvf_state, MovieStateBytes);
@@ -537,7 +536,7 @@ int fvf_pump_frame(void)
         fvf_sync_frames();
         fvf_read_ahead(g_fvf_state);
         fvf_sync_frames();
-        if (g_sound_driver_loaded && g_fvf_audio_state == AudioWaitingForSpace)
+        if (g_sound_driver_id && g_fvf_audio_state == AudioWaitingForSpace)
             fvf_audio_retry();
         if (g_fvf_state->video.total_frames - g_fvf_frame_count > 1 && g_fvf_state->reader->state != ChunkEnd)
             return 0;
@@ -842,7 +841,7 @@ release_movie:
         unlock_data_region(g_fvf_state, MovieStateBytes);
         delete g_fvf_state;
     } else {
-        if (g_sound_driver_loaded && g_fvf_state->audio.channels && !g_fvf_audio_state) {
+        if (g_sound_driver_id && g_fvf_state->audio.channels && !g_fvf_audio_state) {
             fvf_audio_open();
             fvf_audio_stop();
         }

@@ -212,7 +212,7 @@ extern void *g_zbuf;                    /**< DOS 0x16cb7c: per-pixel buffer, 4 b
 extern void *g_lib3d_work;              /**< DOS 0x16cb80: 64 KB work buffer */
 extern int g_zbuf_external;             /**< DOS 0x16cb84: nonzero: the caller supplies both buffers */
 extern void *g_zbuf_cur;                /**< DOS 0x236f0c: the buffer the fillers use */
-extern int g_lib3d_2369b8;              /**< DOS 0x2369b8: cleared each frame */
+extern int g_triangles_drawn;              /**< DOS 0x2369b8: cleared each frame */
 extern char g_line_flags[];             /**< DOS 0x236a14: one byte a render-buffer row, cleared each frame */
 extern int g_rb_height;                 /**< DOS 0x211ee8: render-buffer rows (trek/3d/camera.c) */
 extern int g_canvas_width;              /**< DOS 0x2114c4 (trek/3d/camera.c) */

@@ -16,6 +16,7 @@
 #define NOPROTO_help_gouraud_shading_off
 #define NOPROTO_help_9a387
 #define NOPROTO_help_9a6cf
+#define NOPROTO_units_control_audio
 
 #include "platform.h"
 #include "types.h"
@@ -193,7 +194,8 @@ void help_98288(void);
 undefined1 help_9980f(int mouse_state);
 void help_99c17(int mouse_state);
 void help_run_flight_preview(void);
-void help_99555(int param_1,Menu *param_2,Menu *param_3,undefined4 param_4);
+void help_99555(int param_1,Menu *param_2,Menu *param_3,unsigned char param_4);
+void units_control_audio(char *res, int mode, int speaker, unsigned char prio, int vol);
 void help_996e9(void);
 bool help_error_duplicates_allowed(void);
 void help_gouraud_shading_off(void);
@@ -245,37 +247,30 @@ void help_97f53(void)
   return;
 }
 
+/** @brief Finds the key-binding slot (0..15) assigned to key code param_1, or -1 if unbound.
+ *  @note [asm] DOS VA 0x97f95, 87 bytes. */
 int key_to_binding_slot(int param_1)
-
 {
-  g_binding_slot_pending = 0;
-  while( true ) {
-    if (0xf < g_binding_slot_pending) {
-      return -1;
+  for (g_binding_slot_pending = 0; (int)g_binding_slot_pending < 0x10; ++g_binding_slot_pending) {
+    if ((&g_help_bindings)[g_binding_slot_pending] == param_1) {
+      return g_binding_slot_pending;
     }
-    if ((&g_help_bindings)[g_binding_slot_pending] == param_1) break;
-    g_binding_slot_pending = g_binding_slot_pending + 1;
   }
-  return DAT_002113e0;
+  return -1;
 }
 
-/** @brief (not yet identified)
- *  @note Mac TrekGame.ppc: 0x146714.
- *  @note DOS VA 0x97fec, 86 bytes. */
+/** @brief Looks up the display label string for a key command code in the binding table.
+ *  @note [asm] Mac TrekGame.ppc: 0x146714; DOS VA 0x97fec, 86 bytes. */
 undefined * help_97fec(int param_1)
-
 {
-  uint local_14;
-  
-  local_14 = 0;
-  while( true ) {
-    if (0x49 < local_14) {
-      return (undefined *)0x0;
+  uint idx;
+
+  for (idx = 0; idx < 0x4a; idx++) {
+    if (*(int *)(&g_help_bindings_default + idx * 4) == param_1) {
+      return (&PTR_DAT_0016821c)[idx];
     }
-    if (*(int *)(&g_help_bindings_default + local_14 * 4) == param_1) break;
-    local_14 = local_14 + 1;
   }
-  return (&PTR_DAT_0016821c)[local_14];
+  return (undefined *)0;
 }
 
 void help_98042(void)
@@ -331,17 +326,19 @@ void help_98042(void)
 }
 
 extern char * PTR_s_Pitch_Down_00168344;
+/** @brief Redraws all 16 key-binding rows and clears the help status message line.
+ *  @note [asm] DOS VA 0x98288, 252 bytes. */
 void help_98288(void)
-
 {
-  int local_1c;
-  int local_18;
-  undefined *local_14;
-  
-  for (local_18 = 0; local_18 < 0x10; local_18++) {
-    local_14 = help_97fec((&g_help_bindings)[local_18]);
-    if (local_14 != (undefined *)0x0) {
-      help_99555(local_18,(Menu *)(local_14),(Menu *)((&PTR_s_Pitch_Down_00168344)[local_18]),0);
+  undefined *label;
+  int idx;
+  int key;
+
+  for (idx = 0; idx < 0x10; idx++) {
+    key = (&g_help_bindings)[idx];
+    label = help_97fec(key);
+    if (label != (undefined *)0) {
+      help_99555(idx, (Menu *)label, (Menu *)((&PTR_s_Pitch_Down_00168344)[idx]), 0);
     }
   }
   awayteam_350ce(0x55,0x74,0x154,0xaa);
@@ -350,7 +347,6 @@ void help_98288(void)
   awayteam_update_span_bounds(0x55,0x74,0xff,0x154);
   cpputils_fill_rect(0x57,0x156,0xff,0x161,0);
   awayteam_update_span_bounds(0x57,0x156,0xff,0x161);
-  return;
 }
 
 extern char * PTR_s_Pitch_Down_00168344;
@@ -753,33 +749,33 @@ void help_run_flight_preview(void)
   } while (!exit_requested);
 }
 
-void help_99555(int param_1,Menu *param_2,Menu *param_3,undefined4 param_4)
-
+/** @brief Draws one key-binding row in normal or highlighted style.
+ *  @note [asm] DOS VA 0x99555, 404 bytes. */
+void help_99555(int param_1,Menu *param_2,Menu *param_3,unsigned char param_4)
 {
-  int local_18;
-  int local_14;
-  
-  local_14 = param_1 * 0xe;
-  local_18 = local_14 + 0x74;
-  if ((signed char)param_4 != '\0') {
-    cpputils_fill_rect(0x55,local_18,0x77,local_14 + 0x82,0xac);
-    cpputils_fill_rect(0x78,local_18,0xff,local_14 + 0x82,0xae);
-    awayteam_set_text_colors(0xa9,0xac);
-    awayteam_33e04(0x5a,local_14 + 0x77,param_2);
-    awayteam_set_text_colors(0xa8,0xae);
-    awayteam_33e04(0x7d,local_14 + 0x77,param_3);
+  int col_x;
+  int row_y;
+
+  row_y = param_1 * 0xe + 0x74;
+  col_x = 0x78;
+  if (param_4) {
+    cpputils_fill_rect(0x55, row_y, col_x - 1, row_y + 0xe, 0xac);
+    cpputils_fill_rect(col_x, row_y, col_x + 0x87, row_y + 0xe, 0xae);
+    awayteam_set_text_colors(0xa9, 0xac);
+    awayteam_33e04(0x5a, row_y + 3, param_2);
+    awayteam_set_text_colors(0xa8, 0xae);
+    awayteam_33e04(col_x + 5, row_y + 3, param_3);
   }
   else {
-    cpputils_fill_rect(0x55,local_18,0x77,local_14 + 0x82,0xa8);
-    cpputils_fill_rect(0x78,local_18,0xff,local_14 + 0x82,0xa9);
-    awayteam_set_text_colors(0xac,0xa8);
-    awayteam_33e04(0x5a,local_14 + 0x77,param_2);
-    awayteam_set_text_colors(0xad,0xa9);
-    awayteam_33e04(0x7d,local_14 + 0x77,param_3);
+    cpputils_fill_rect(0x55, row_y, col_x - 1, row_y + 0xe, 0xa8);
+    cpputils_fill_rect(col_x, row_y, col_x + 0x87, row_y + 0xe, 0xa9);
+    awayteam_set_text_colors(0xac, 0xa8);
+    awayteam_33e04(0x5a, row_y + 3, param_2);
+    awayteam_set_text_colors(0xad, 0xa9);
+    awayteam_33e04(col_x + 5, row_y + 3, param_3);
   }
-  awayteam_35106(local_18,0x55,0xff,0xaa);
-  awayteam_35106(local_14 + 0x82,0x55,0xff,0xaa);
-  return;
+  awayteam_35106(row_y, 0x55, 0xff, 0xaa);
+  awayteam_35106(row_y + 0xe, 0x55, 0xff, 0xaa);
 }
 
 void help_996e9(void)
@@ -880,52 +876,56 @@ undefined1 help_9980f(int param_1)
   return local_14;
 }
 
+/** @brief Checks the 16 key bindings for duplicates, highlighting any conflicting pair.
+ *  @note [asm] DOS VA 0x99a56, 221 bytes. */
 bool help_error_duplicates_allowed(void)
-
 {
-  int local_20;
-  int local_1c;
-  int local_18;
-  int local_14;
-  
-  local_18 = -1;
-  for (local_1c = 0; local_14 = local_1c, local_1c < 0xf; local_1c = local_1c + 1) {
-    do {
-      local_20 = local_14 + 1;
-      if (0xf < local_20) goto help_wait_loop;
-      local_14 = local_20;
-    } while ((&g_help_bindings)[local_20] != (&g_help_bindings)[local_1c]);
-    local_18 = local_20;
-help_wait_loop:
-    if (local_18 != -1) break;
+  int i;
+  int j;
+  int dup;
+
+  dup = -1;
+  for (i = 0; i < 0xf; i++) {
+    for (j = i + 1; j < 0x10; j++) {
+      if ((&g_help_bindings)[j] == (&g_help_bindings)[i]) {
+        dup = j;
+        break;
+      }
+    }
+    if (dup != -1) break;
   }
-  if (local_18 != -1) {
+  if (dup != -1) {
     help_9a1f3(0);
-    help_99b33(local_1c);
-    help_99b33(local_20);
-    awayteam_set_text_colors(0xa7,0);
-    awayteam_33e04(0x57,0x15a,(Menu *)"ERROR: Duplicates not allowed.");
-    awayteam_update_span_bounds(0x55,0x74,0xff,0x168);
+    help_99b33(i);
+    help_99b33(j);
+    awayteam_set_text_colors(0xa7, 0);
+    awayteam_33e04(0x57, 0x15a, (Menu *)"ERROR: Duplicates not allowed.");
+    awayteam_update_span_bounds(0x55, 0x74, 0xff, 0x168);
+    return 1;
   }
-  return local_18 != -1;
+  return 0;
 }
 
 extern char * PTR_s_Pitch_Down_00168344;
+/** @brief Highlights a key-binding row in error colors to flag a duplicate binding.
+ *  @note [asm] DOS VA 0x99b33, 228 bytes. */
 void help_99b33(int param_1)
-
 {
-  int iVar2;
-  Menu *pMVar1;
-  
-  pMVar1 = (Menu *)help_97fec((&g_help_bindings)[param_1]);
-  iVar2 = param_1 * 0xe;
-  cpputils_fill_rect(0x56,iVar2 + 0x75,0x77,iVar2 + 0x81,0xa2);
-  cpputils_fill_rect(0x79,iVar2 + 0x75,0xff,iVar2 + 0x81,0xa7);
-  awayteam_set_text_colors(0xa4,0xa2);
-  awayteam_33e04(0x5a,iVar2 + 0x77,pMVar1);
-  awayteam_set_text_colors(0xa2,0xa7);
-  awayteam_33e04(0x7d,iVar2 + 0x77,(Menu *)(&PTR_s_Pitch_Down_00168344)[param_1]);
-  return;
+  Menu *label;
+  int col_x;
+  int row_y;
+  int key;
+
+  key = (&g_help_bindings)[param_1];
+  label = (Menu *)help_97fec(key);
+  row_y = param_1 * 0xe + 0x74;
+  col_x = 0x78;
+  cpputils_fill_rect(0x56, row_y + 1, col_x - 1, row_y + 0xd, 0xa2);
+  cpputils_fill_rect(col_x + 1, row_y + 1, col_x + 0x87, row_y + 0xd, 0xa7);
+  awayteam_set_text_colors(0xa4, 0xa2);
+  awayteam_33e04(0x5a, row_y + 3, label);
+  awayteam_set_text_colors(0xa2, 0xa7);
+  awayteam_33e04(col_x + 5, row_y + 3, (Menu *)(&PTR_s_Pitch_Down_00168344)[param_1]);
 }
 
 void help_99c17(int param_1)
@@ -980,20 +980,22 @@ void help_99c17(int param_1)
       }
       cpputils_fill_rect(0x19b,0x12a,0x219,0x136,0xa9);
       awayteam_set_text_colors(0xad,0xa9);
-      if (g_help_flag_388 == 0) {
+      switch (g_help_flag_388) {
+      case 0:
         awayteam_33e04(0x1b6,300,(Menu *)"High");
         g_help_saved_render_flags = 0;
         *puVar1 = 0;
-      }
-      else if (g_help_flag_388 < 2) {
+        break;
+      case 1:
         awayteam_33e04(0x1b6,300,(Menu *)"Medium");
         g_help_saved_render_flags = 0x3000;
         *puVar1 = 0x3000;
-      }
-      else if (g_help_flag_388 == 2) {
+        break;
+      case 2:
         awayteam_33e04(0x1b6,300,(Menu *)"Low");
         g_help_saved_render_flags = 0x3800;
         *puVar1 = 0x3800;
+        break;
       }
       awayteam_update_span_bounds(0x19a,0x119,0x21a,0x137);
       help_gouraud_shading_off();
@@ -1025,39 +1027,40 @@ void help_99f74(int param_1,int param_2,int param_3,Menu *param_4,Menu *param_5)
   return;
 }
 
+/** @brief Displays the Gouraud shading and texture mapping status for the current detail preset.
+ *  @note [asm] DOS VA 0x9a0cc, 295 bytes. */
 void help_gouraud_shading_off(void)
-
 {
   awayteam_set_text_colors(0xac,0);
   cpputils_fill_rect(0x193,0x13c,0x21d,0x152,0xa8);
-  if (g_help_flag_388 == 0) {
+  switch (g_help_flag_388) {
+  case 0:
     awayteam_33e04(0x198,0x13c,(Menu *)"Gouraud Shading On");
     awayteam_33e04(0x198,0x148,(Menu *)"Texture Mapping On");
-  }
-  else if (g_help_flag_388 < 2) {
+    break;
+  case 1:
     awayteam_33e04(0x198,0x13c,(Menu *)"Gouraud Shading On");
     awayteam_33e04(0x198,0x148,(Menu *)"Texture Mapping Off");
-  }
-  else if (g_help_flag_388 == 2) {
+    break;
+  case 2:
     awayteam_33e04(0x198,0x13c,(Menu *)"Gouraud Shading Off");
     awayteam_33e04(0x198,0x148,(Menu *)"Texture Mapping Off");
+    break;
   }
   awayteam_update_span_bounds(0x193,0x13c,0x21d,0x153);
-  return;
 }
 
+/** @brief Plays a debounced help-screen UI sound cue by slot index.
+ *  @note [asm] DOS VA 0x9a1f3, 132 bytes. */
 void help_9a1f3(int param_1)
-
 {
-  
-  if (*(int *)(&g_help_deadlines + param_1 * 4) < g_game_clock) {
-    units_control_audio((&g_warning_sample)[param_1],1,8,0,shiploop_get_dat_102ac4());
+  if (*(int *)(&g_help_deadlines + param_1 * 4) < (int)g_game_clock) {
+    units_control_audio((char *)(&g_warning_sample)[param_1],1,8,0,shiploop_get_dat_102ac4());
     *(int *)(&g_help_deadlines + param_1 * 4) = g_game_clock + 0x48;
   }
-  else if (0x48 < *(int *)(&g_help_deadlines + param_1 * 4) - g_game_clock) {
+  else if (*(int *)(&g_help_deadlines + param_1 * 4) - (int)g_game_clock > 0x48) {
     *(undefined4 *)(&g_help_deadlines + param_1 * 4) = 0;
   }
-  return;
 }
 
 void help_could_save(void)
@@ -1166,21 +1169,20 @@ void help_9a6a0(void)
 }
 
 #define PTR_DAT_0010534c (*(char **)&PTR_DAT_0010534c)
+/** @brief Configures the 3D renderer viewport dimensions and framebuffer pointer.
+ *  @note [asm] DOS VA 0x9a6cf, 117 bytes. */
 void help_9a6cf(void)
-
 {
-  
   g_help_view_enabled = 1;
   g_help_view_x = 0;
   g_help_view_width = 0x280;
   g_help_view_icon_w = g_menu_icon_w;
   g_help_view_icon_h = g_menu_icon_h;
-  g_help_view_scale_lo = 0;
+  *(undefined4 *)&g_help_view_scale_lo = 0;
   g_help_view_scale_hi = 0x3ff00000;
-  g_help_view_framebuffer = (undefined4)(PTR_DAT_0010534c + g_space_init_const);
+  g_help_view_framebuffer = *(int *)&PTR_DAT_0010534c + g_space_init_const;
   if (runtime_bcc68() != 0) {
     help_9a6a0();
   }
-  return;
 }
 #undef PTR_DAT_0010534c

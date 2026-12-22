@@ -32,6 +32,9 @@ def main():
     for s, log in bad:
         errs = [l for l in log.splitlines() if "Error" in l]
         print("COMPILE FAIL %s (%d errors) %s" % (s.relative_to(R), len(errs), errs[:2]))
+    if srcs and not a.extra:         # wlink hangs (no CPU, no output) in the process that ran the compilers, so link from a new one
+        cmd = [sys.executable, __file__, "--no-compile"] + (["--no-image"] if a.no_image else [])
+        sys.stdout.flush(); sys.exit(subprocess.run(cmd, stdin=subprocess.DEVNULL).returncode or bool(bad))
     lnk = OUT / "trek.lnk"
     W = vt.W
     lines = ["system dos4g", "option stub=%s" % (W / "binb/wstub.exe"), "option map=%s" % (OUT / "trek.map"), "option caseexact", "option quiet", "option nodefaultlibs", "option undefsok", "name %s" % (OUT / "trek.exe")]
@@ -41,7 +44,14 @@ def main():
     lines += ["libpath %s" % (W / "lib386/dos"), "libpath %s" % (W / "lib386")]
     lnk.write_text("\n".join(lines) + "\n")
     env = dict(os.environ, WATCOM=str(W)); env["PATH"] = str(W / "binnt") + os.pathsep + env["PATH"]
-    p = subprocess.run([str(W / "binnt/wlink.exe"), "@" + str(lnk)], env=env, capture_output=True, text=True)
+    for attempt in range(3):          # a link takes about a second; wlink very occasionally hangs without using any CPU
+        try:
+            p = subprocess.run([str(W / "binnt/wlink.exe"), "@" + str(lnk)], env=env, capture_output=True, text=True, timeout=60)
+            break
+        except subprocess.TimeoutExpired:
+            print("wlink hung, retrying (%d)" % (attempt + 1), file=sys.stderr)
+    else:
+        sys.exit("wlink hung three times")
     log = p.stdout + p.stderr
     (OUT / "link.log").write_text(log)
     und = {}

@@ -561,6 +561,16 @@ void anim_78ddd(int *anim, void *pixels, int frame_idx)
   }
 }
 
+/** A button of a combat panel (0x54 bytes). */
+struct HudButton {
+  char field_0x0[0x40];
+  code *on_click;          /**< +0x40 */
+  char field_0x44[0x10];
+};
+/** The panels of the combat screen: a row of 0x10-byte records from +0x18 of the space environment. */
+struct HudPanel { HudButton *buttons; char field_0x4[0xc]; };
+struct HudPages { char field_0x0[0x18]; HudPanel pages[6]; };
+
 /** @brief Registers all tactical/engineering space HUD button callbacks.
  *  @note [asm] DOS VA 0x78e8c, 728 bytes. */
 void anim_78e8c(void)
@@ -583,7 +593,7 @@ void anim_78e8c(void)
   *(code **)(*(int *)(g_space_env_ptr + 0x58) + 0xcb8) = (code *)(anim_79a9b);
   *(code **)(*(int *)(g_space_env_ptr + 0x58) + 0xd0c) = (code *)(anim_798ce);
   for (idx = 0; idx < 7; idx++) {
-    *(code * *)((char *)((idx + 0x1e) * 0x54) + *(int *)(g_space_env_ptr + 0x58) + 0x40) = (code *)(anim_79b53);
+    (*(HudButton **)(g_space_env_ptr + 0x58))[idx + 0x1e].on_click = (code *)(anim_79b53);
   }
   *(code **)(*(int *)(g_space_env_ptr + 0x48) + 0xb14) = (code *)(anim_791b3);
   *(code **)(*(int *)(g_space_env_ptr + 0x48) + 0xa6c) = (code *)(anim_792a0);
@@ -592,16 +602,16 @@ void anim_78e8c(void)
   *(code **)(*(int *)(g_space_env_ptr + 0x48) + 0xc10) = (code *)(anim_79fb9);
   *(code **)(*(int *)(g_space_env_ptr + 0x48) + 0xc64) = (code *)(anim_79fb9);
   *(code **)(*(int *)(g_space_env_ptr + 0x48) + 0xcb8) = (code *)(anim_79fb9);
-  *(code **)((*(uint *)(g_space_env_ptr + 0x48)) + 0xd0c) = (code *)(anim_79fb9);
+  *(code **)(*(int *)(g_space_env_ptr + 0x48) + 0xd0c) = (code *)(anim_79fb9);
   for (idx = 0; idx < 6; idx++) {
-    *(code **)(*(int *)(idx * 0x10 + g_space_env_ptr + 0x18) + 0x6d0) = (code *)(anim_79bf4);
-    *(code **)(*(int *)(idx * 0x10 + g_space_env_ptr + 0x18) + 0x67c) = (code *)(anim_798b1);
-    *(code **)(*(int *)(idx * 0x10 + g_space_env_ptr + 0x18) + 0x628) = (code *)(anim_7970f);
-    *(code * *)(*(int * )(idx * 0x10 + (g_space_env_ptr + 0x18)) + 0x5d4) = (code * )(anim_796e9);
-    *(code **)(*(int *)(idx * 0x10 + g_space_env_ptr + 0x18) + 0x580) = (code *)(anim_796c8);
-    *(code **)(*(int *)(idx * 0x10 + g_space_env_ptr + 0x18) + 0x8c8) = (code *)(texture_grid_zoom_in);
-    *(code * *)(*(int * )(idx * 0x10 + (g_space_env_ptr + 0x18)) + 0x91c) = (code * )(texture_grid_zoom_out);
-    *(code **)(*(int *)(0x18 + g_space_env_ptr + idx * 0x10) + 0x970) = (code *)(anim_hail_type_had);
+    (*(HudPages **)&g_space_env_ptr)->pages[idx].buttons[20].on_click = (code *)(anim_79bf4);
+    (*(HudPages **)&g_space_env_ptr)->pages[idx].buttons[19].on_click = (code *)(anim_798b1);
+    (*(HudPages **)&g_space_env_ptr)->pages[idx].buttons[18].on_click = (code *)(anim_7970f);
+    (*(HudPages **)&g_space_env_ptr)->pages[idx].buttons[17].on_click = (code *)(anim_796e9);
+    (*(HudPages **)&g_space_env_ptr)->pages[idx].buttons[16].on_click = (code *)(anim_796c8);
+    (*(HudPages **)&g_space_env_ptr)->pages[idx].buttons[26].on_click = (code *)(texture_grid_zoom_in);
+    (*(HudPages **)&g_space_env_ptr)->pages[idx].buttons[27].on_click = (code *)(texture_grid_zoom_out);
+    (*(HudPages **)&g_space_env_ptr)->pages[idx].buttons[28].on_click = (code *)(anim_hail_type_had);
   }
 }
 

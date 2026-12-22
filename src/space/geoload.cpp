@@ -393,139 +393,141 @@ char *geoload_create_combat_ship(int ship_type, uint load_flags, char *tactics_f
 int object_unload(...);
 /** @brief (inferred [inf]) contains the string "Instance skipped.\\n"
  *  @note DOS VA 0x945f9, 1483 bytes. */
-void geoload_instance_skipped(int param_1)
-
+void geoload_instance_skipped(int ship)
 {
-  int local_38;
-  int local_34;
-  int local_30;
-  int local_2c;
-  int local_28;
-  uint local_24;
-  uint local_20;
-  uint local_1c;
-  uint local_18;
-  int local_14;
+  uint i;
+  uint idx;
+  int enemies_left;
+  int shared;
+  int unused;
 
-  local_1c = false;
-  local_14 = 0;
-  if (param_1 != 0) {
-    local_20 = 0xffffffff;
-    for (local_24 = 0; local_24 < *(uint *)g_Combat_211380; local_24 = local_24 + 1) {
-      if (*(int *)(&g_Combat_211380->field_0x10 + local_24 * 4) == param_1) {
-        local_20 = local_24;
+  enemies_left = 0;
+  shared = 0;
+  unused = 0;
+  if (ship != 0) {
+    idx = 0xffffffff;
+    for (i = 0; i < *(uint *)g_Combat_211380; i++) {
+      if (*(int *)(&g_Combat_211380->field_0x10 + i * 4) == ship) {
+        idx = i;
         break;
       }
     }
-    scanner_clear_flag(*(undefined4 *)(param_1 + 0x1c));
-    if (local_20 != 0xffffffff) {
-      if (*(int *)(param_1 + 0xcc) != 0) {
-        object_unload(*(Menu **)(param_1 + 0xcc));
+    scanner_clear_flag(*(undefined4 *)(ship + 0x1c));
+    if (idx != 0xffffffff) {
+      if (*(int *)(ship + 0xcc) != 0) {
+        object_unload(*(Menu **)(ship + 0xcc));
       }
-      *(undefined4 *)(param_1 + 0xcc) = 0;
-      if (local_20 < *(int *)g_Combat_211380 - 1U) {
-        for (local_24 = local_20; local_24 < *(int *)g_Combat_211380 - 1U; local_24 = local_24 + 1) {
-          *(undefined4 *)(&g_Combat_211380->field_0x10 + local_24 * 4) =
-               *(undefined4 *)(&g_Combat_211380->field_0x14 + local_24 * 4);
+      *(undefined4 *)(ship + 0xcc) = 0;
+      if (idx < *(int *)g_Combat_211380 - 1U) {
+        for (i = idx; i < *(int *)g_Combat_211380 - 1U; i++) {
+          *(int *)(&g_Combat_211380->field_0x10 + i * 4) = *(int *)(&g_Combat_211380->field_0x14 + i * 4);
         }
       }
-      *(int *)g_Combat_211380 = *(int *)g_Combat_211380 + -1;
-      *(undefined4 *)(&g_Combat_211380->field_0x10 + *(int *)g_Combat_211380 * 4) = 0;
-      *(int *)(&g_combat_ship_counts + (*(int *)(param_1 + 0x15) >> 0x18) * 4) =
-           *(int *)(&g_combat_ship_counts + (*(int *)(param_1 + 0x15) >> 0x18) * 4) + -1;
-      local_18 = (uint)(*(int *)(&g_combat_ship_counts + (*(int *)(param_1 + 0x15) >> 0x18) * 4) != 0);
-      if (1 < *(uint *)g_Combat_211380) {
-        for (local_24 = 0; local_24 < *(uint *)g_Combat_211380; local_24 = local_24 + 1) {
-          if (((*(unsigned *)(*(int *)(&g_Combat_211380->field_0x10 + local_24 * 4) + 0x2b) & 8) == 0) && (*(int *)(*(int *)(&g_Combat_211380->field_0x10 + local_24 * 4) + 0x15) >> 0x18 != 2 )) {
-            local_1c = true;
+      --*(int *)g_Combat_211380;
+      *(int *)(&g_Combat_211380->field_0x10 + *(int *)g_Combat_211380 * 4) = 0;
+      --((int *)&g_combat_ship_counts)[(*(int *)(ship + 0x15) >> 0x18)];
+      if (((int *)&g_combat_ship_counts)[(*(int *)(ship + 0x15) >> 0x18)] != 0) {
+        shared = 1;
+      }
+      if (*(uint *)g_Combat_211380 > 1) {
+        for (i = 0; i < *(uint *)g_Combat_211380; i++) {
+          if ((!(bool)(*(byte *)(*(int *)(&g_Combat_211380->field_0x10 + i * 4) + 0x2b) & 8) ? 1 : 0) && *(int *)(*(int *)(&g_Combat_211380->field_0x10 + i * 4) + 0x15) >> 0x18 != 2) {
+            enemies_left = 1;
             break;
           }
         }
       }
-      if (!(local_1c)) {
+      if (enemies_left == 0) {
         *(undefined4 *)&g_Combat_211380->field_0x4 = 0;
-        if (((*(int *)(param_1 + 0x15) >> 0x18 != 2) && (*(int *)&g_Combat_211380->field_0xc != 0)) && (!(g_mono_modal_flag))) {
-          *(undefined4 *)((*(int *)&g_Combat_211380->field_0xc) + 0x16c) = 0;
-          *(undefined4 *)(*(int *)&g_Combat_211380->field_0xc + 400) = 0;
-          *(undefined1 *)(*(int *)&g_Combat_211380->field_0xc + 0x1c4) = 0;
-          *(undefined1 *)(*(int *)&g_Combat_211380->field_0xc + 0x554) = 0;
-          *(undefined4 *)(*(int *)&g_Combat_211380->field_0xc + 0x548) = 0;
-          *(undefined4 *)((*(int *)&g_Combat_211380->field_0xc) + 0x160) = 0;
-          *(undefined4 *)((*(int *)&g_Combat_211380->field_0xc) + 0x164) = 0;
-          *(undefined4 *)((*(int *)&g_Combat_211380->field_0xc) + 0x168) = 0;
-          *(undefined4 *)((*(int *)&g_Combat_211380->field_0xc) + 0x170) = 1;
+        if ((*(int *)(ship + 0x15) >> 0x18) != 2 && (*(int *)&g_Combat_211380->field_0xc) != 0 && !g_mono_modal_flag) {
+          int *motion = (int *)((*(int *)&g_Combat_211380->field_0xc) + 0x15c);
+          int *turn = motion + 1;
+          motion[4] = 0;
+          *(undefined4 *)((*(int *)&g_Combat_211380->field_0xc) + 0x190) = 0;
+          *(undefined1 *)((*(int *)&g_Combat_211380->field_0xc) + 0x1c4) = 0;
+          *(undefined1 *)((*(int *)&g_Combat_211380->field_0xc) + 0x554) = 0;
+          *(undefined4 *)((*(int *)&g_Combat_211380->field_0xc) + 0x548) = 0;
+          turn[0] = 0;
+          turn[1] = 0;
+          turn[2] = 0;
+          motion[5] = 1;
           fx_7a2cc(0);
           audio_7515c(0,0x5af,0);
         }
       }
-      else if ((((*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x548) == param_1) || (*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x548) == 0)) && (*(int *)(*(int *)&g_Combat_211380->field_0xc + 0x24) == 0)) && (*(int *)(param_1 + 0x15) >> 0x18 != 2)) {
-        anim_select_target(*(undefined4 *)&g_Combat_211380->field_0xc);
+      else if (*(int *)((*(int *)&g_Combat_211380->field_0xc) + 0x548) == ship || *(int *)((*(int *)&g_Combat_211380->field_0xc) + 0x548) == 0) {
+        if (*(int *)((*(int *)&g_Combat_211380->field_0xc) + 0x24) == 0 && (*(int *)(ship + 0x15) >> 0x18) != 2) {
+          anim_select_target((*(int *)&g_Combat_211380->field_0xc));
+        }
       }
-      if (*(int *)(param_1 + 0x15) >> 0x18 != 2) {
-        gl_70430(*(SHIPUNIT **)(param_1 + 0x564));
-        gl_70a3c(*(SHIPUNIT **)(param_1 + 0x564));
+      if ((*(int *)(ship + 0x15) >> 0x18) != 2) {
+        gl_70430(*(SHIPUNIT **)(ship + 0x564));
+        gl_70a3c(*(SHIPUNIT **)(ship + 0x564));
       }
       else {
-        gl_70430(*(SHIPUNIT **)(param_1 + 0x564));
+        gl_70430(*(SHIPUNIT **)(ship + 0x564));
       }
-      *(undefined4 *)(param_1 + 0x564) = 0;
-      camera_8f619(param_1);
-      texture_8a9c5(param_1);
-      if (*(int *)(*(int *)(param_1 + 0x704) + 0x30) != 0) {
-        texture_tried_free_null(*(undefined4 *)(*(int *)(param_1 + 0x704) + 0x30));
+      *(undefined4 *)(ship + 0x564) = 0;
+      camera_8f619(ship);
+      texture_8a9c5(ship);
+      if (*(int *)(*(int *)(ship + 0x704) + 0x30) != 0) {
+        texture_tried_free_null(*(undefined4 *)(*(int *)(ship + 0x704) + 0x30));
       }
-      *(undefined4 *)(*(int *)(param_1 + 0x704) + 0x30) = 0;
-      if (*(int *)(param_1 + 0x11c) != 0) {
-        fx_skipping_instanced_textures(*(undefined4 *)(param_1 + 0x11c),local_18);
+      *(undefined4 *)(*(int *)(ship + 0x704) + 0x30) = 0;
+      if (*(int *)(ship + 0x11c) != 0) {
+        fx_skipping_instanced_textures(*(undefined4 *)(ship + 0x11c),*(byte *)&shared);
       }
-      *(undefined4 *)(param_1 + 0x11c) = 0;
-      geoload_93a87(param_1);
-      if (*(int *)(param_1 + 0x704) != 0) {
-        geoload_free_billboard(*(undefined4 *)(param_1 + 0x704),local_18);
+      *(undefined4 *)(ship + 0x11c) = 0;
+      geoload_93a87(ship);
+      if (*(int *)(ship + 0x704) != 0) {
+        geoload_free_billboard(*(undefined4 *)(ship + 0x704),shared);
       }
-      *(undefined4 *)(param_1 + 0x704) = 0;
-      if (*(int *)(param_1 + 0x70c) != 0) {
-        geoload_free_billboard(*(undefined4 *)(param_1 + 0x70c),local_18);
+      *(undefined4 *)(ship + 0x704) = 0;
+      if (*(int *)(ship + 0x70c) != 0) {
+        geoload_free_billboard(*(undefined4 *)(ship + 0x70c),shared);
       }
-      *(undefined4 *)(param_1 + 0x70c) = 0;
-      if (*(int *)(param_1 + 0x120) != 0) {
-        sound_free_sample(*(Menu **)(param_1 + 0x120));
+      *(undefined4 *)(ship + 0x70c) = 0;
+      if (*(int *)(ship + 0x120) != 0) {
+        sound_free_sample(*(Menu **)(ship + 0x120));
       }
-      if (*(int *)(param_1 + 0x124) != 0) {
-        sound_free_sample(*(Menu **)(param_1 + 0x124));
+      if (*(int *)(ship + 0x124) != 0) {
+        sound_free_sample(*(Menu **)(ship + 0x124));
       }
-      if ((*(unsigned *)(param_1 + 0x29) & 4) != 0) {
-        weapons_85d5c(param_1,local_18);
+      if ((bool)(*(byte *)(ship + 0x29) & 4) ? 1 : 0) {
+        weapons_85d5c(ship,shared);
       }
-      if ((*(unsigned *)(param_1 + 0x29) & 2) != 0) {
-        weapons_8879a(param_1,local_18);
+      if ((bool)(*(byte *)(ship + 0x29) & 2) ? 1 : 0) {
+        weapons_8879a(ship,shared);
       }
-      tactics_cannot_dettach_tactic(param_1);
-      if (((*(int *)(param_1 + 0xc4) != 0) && (local_18 == 0))) {
-        runtime_ba96c(*(undefined4 *)(*(int *)(*(int *)(param_1 + 0xc4) + 0x18) + 8));
+      tactics_cannot_dettach_tactic(ship);
+      if (*(int *)(ship + 0xc4) != 0 && shared == 0) {
+        runtime_ba96c(*(undefined4 *)(*(int *)(*(int *)(ship + 0xc4) + 0x18) + 8));
       }
       else {
         mono_print("Instance skipped.\n");
       }
-      sprite_free(*(undefined4 *)(*(int *)(param_1 + 0xc4) + 0x18),"..\\space\\geoload.cpp",0x34b);
-      if (*(uint * )g_Combat_211380 <= 1) {
+      sprite_free(*(undefined4 *)(*(int *)(ship + 0xc4) + 0x18),"..\\space\\geoload.cpp",0x34b);
+      if (*(uint *)g_Combat_211380 <= 1) {
         *(undefined4 *)&g_Combat_211380->field_0x4 = 0;
         g_flight_flag_d = 0;
         anim_7865d();
         g_flight_flag_d = 1;
       }
-      else if ((*(int *)g_Combat_211380 == 2) && (*(int *)(*(int *)&g_Combat_211380->field_0x14 + 0x15) >> 0x18 == 8)) {
-        g_flight_flag_d = 0;
-        anim_7865d();
-        g_flight_flag_d = 1;
+      else if (*(int *)g_Combat_211380 == 2) {
+        if (*(int *)(*(int *)&g_Combat_211380->field_0x14 + 0x15) >> 0x18 == 8) {
+          g_flight_flag_d = 0;
+          anim_7865d();
+          g_flight_flag_d = 1;
+        }
       }
-      if ((*(int *)(param_1 + 0x15) >> 0x18 == 10) && ((*(undefined1 *)((char *)&g_geoload_flag_block + 3)) != '\0')) {
-        (*(undefined1 *)((char *)&g_geoload_flag_block + 3)) = '\0';
+      if ((*(int *)(ship + 0x15) >> 0x18) == 10) {
+        if (*((char *)&g_geoload_flag_block + 3) != '\0') {
+          *((char *)&g_geoload_flag_block + 3) = 0;
+        }
       }
-      sprite_free(param_1,"..\\space\\geoload.cpp",0x365);
+      sprite_free(ship,"..\\space\\geoload.cpp",0x365);
     }
   }
-  return;
 }
 
 /** @brief (not yet identified)

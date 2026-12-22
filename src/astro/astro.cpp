@@ -2112,10 +2112,10 @@ bool astro_engage(signed char under_way)
     g_astro_screen.distance = distance;
     astro_update_travel_time();
     float days = g_astro_screen.distance_parts[0] * 360.0;
-    days = days + g_astro_screen.distance_parts[1] * 30.0;
+    days += g_astro_screen.distance_parts[1] * 30.0;
     days += g_astro_screen.distance_parts[2];
-    days = days + g_astro_screen.distance_parts[3] / 24.0;
-    days = days + g_astro_screen.distance_parts[4] / 1440.0;
+    days += g_astro_screen.distance_parts[3] / 24.0;
+    days += g_astro_screen.distance_parts[4] / 1440.0;
     days += g_astro_screen.distance_parts[5] / 86400.0;
     switch ((unsigned char)g_astro_screen.speed_mode) {
       case 0:
@@ -4456,52 +4456,57 @@ struct BLK_24 { unsigned long d[9]; };
 #endif
 /** @note DOS VA 0x4d80b. */
 void astro_4d80b(void)
-
 {
-  signed char local_fc [200];
-  undefined4 local_34 [9];
+  AstroSector shown;
+  char text[200];
+
   cpputils_fill_rect(10,0x13,0x183,0x155,0x80);
   awayteam_update_span_bounds(10,0x13,0x183,0x155);
   awayteam_save_draw_state();
   awayteam_select_font(4);
-  *(BLK_24 *)(local_34) = *(BLK_24 *)((undefined4 *)(g_astro_sector_index * 0x24 + DAT_00210694));
+  shown = (*(AstroSector **)&DAT_00210694)[*(int *)&g_astro_sector_index];
   cpputils_fill_rect(0x61,0,0x183,0x12,0x80);
   awayteam_update_span_bounds(0x61,0,0x183,0x12);
-  strcpy(local_fc,astro_sector_name((int)(short)g_static_astromap_pos_a));
-  runtime_b0b03(local_fc,"%s %d-%d-%d",astro_sector_name((int)(short)g_static_astromap_pos_a),g_astro_coord_a,g_astro_coord_b,g_astro_coord_c);
-  fvfaudio_167ea((Menu *)local_fc);
-  screen_draw_text(0x65,1,(Menu *)local_fc);
+  strcpy(text,astro_sector_name(((short *)&g_static_astromap_pos_a)[0]));
+  runtime_b0b03(text,"%s %d-%d-%d",astro_sector_name(((short *)&g_static_astromap_pos_a)[0]),g_astro_coord_a,g_astro_coord_b,g_astro_coord_c);
+  fvfaudio_167ea((Menu *)text);
+  screen_draw_text(0x65,1,(Menu *)text);
   awayteam_select_font(2);
-  if (((short)g_static_astromap_pos_a != -1) && ((*(undefined1 *)((char *)&DAT_00210255 + 3)) != 2)) {
-    astro_location_name(&g_selected.loc,(char *)local_fc);
-    cpputils_fill_rect(10,0x1e,0x183,0x27,0x80);
-    awayteam_update_span_bounds(10,0x1e,0x183,0x27);
-    screen_draw_text((strlen(local_fc) >> 1) * -4 + 199,0x1e,((Menu *)local_fc));
+  if (((short *)&g_static_astromap_pos_a)[0] != -1 && ((char *)&DAT_00210255)[3] != (char)ASTRO_VIEW_SYSTEM) {
+    astro_location_name(&g_selected.loc,text);
+  cpputils_fill_rect(10,0x1e,0x183,0x27,0x80);
+  awayteam_update_span_bounds(10,0x1e,0x183,0x27);
+    screen_draw_text(199 - (strlen(text) >> 1) * 4,0x1e,(Menu *)text);
   }
   awayteam_select_font(4);
   cpputils_fill_rect(0x29,0x158,0x43,0x16b,0x80);
   awayteam_update_span_bounds(0x29,0x158,0x43,0x16b);
-  runtime_b0b03(local_fc,"@E: %03d",(int)(g_astro_energy >> 0x10));
-  screen_draw_text(0x10,0x158,(Menu *)local_fc);
+  runtime_b0b03(text,"@E: %03d",((short *)&g_astro_energy)[1]);
+  screen_draw_text(0x10,0x158,(Menu *)text);
   cpputils_fill_rect(0x165,0x158,0x17f,0x16b,0x80);
   awayteam_update_span_bounds(0x165,0x158,0x17f,0x16b);
-  runtime_b0b03(local_fc,"@A: %03d",(int)(short)g_astro_energy);
-  screen_draw_text(0x145,0x158,(Menu *)local_fc);
+  runtime_b0b03(text,"@A: %03d",((short *)&g_astro_energy)[0]);
+  screen_draw_text(0x145,0x158,(Menu *)text);
   awayteam_restore_draw_state();
-  if ((*(undefined1 *)((char *)&DAT_00210255 + 3)) == 0) {
+  switch (((char *)&DAT_00210255)[3]) {
+  case ASTRO_VIEW_SPACE:
     astro_draw_space_map();
-  }
-  else if ((*(undefined1 *)((char *)&DAT_00210255 + 3)) < 2) {
+    break;
+  case ASTRO_VIEW_SECTOR:
     astro_draw_sector_view();
-  }
-  else if ((*(undefined1 *)((char *)&DAT_00210255 + 3)) == 2) {
+    break;
+  case ASTRO_VIEW_SYSTEM:
     awayteam_save_draw_state();
     awayteam_select_font(4);
-    if ((g_static_astromap_pos_a >> 0x10) != -1) {
+    if (((short *)&g_static_astromap_pos_a)[1] != -1) {
+      AstroSector *sector = &(*(AstroSector **)&DAT_00210694)[((short *)&g_static_astromap_pos_a)[0]];
+      AstroSystem *system = &sector->systems[((short *)&g_static_astromap_pos_a)[1]];
       astro_draw_system_view();
+      return;
     }
-    else if ((*(int *)((char *)&g_ast_stat_sector_x + 2)) >> 0x10 != -1) {
+    else if (*(int *)((char *)&g_ast_stat_sector_x + 2) >> 0x10 != -1) {
       astro_draw_station_panel();
+      return;
     }
     else {
       astgrid_draw_centered_text(0xc3,0xb9,(char *)PTR_s_NO_PLANETS_00159db4);
@@ -4509,7 +4514,6 @@ void astro_4d80b(void)
       awayteam_restore_draw_state();
     }
   }
-  return;
 }
 
 /** @brief The click box of the place loc: matched by system (and, in the system view, by planet, moon and station too), else

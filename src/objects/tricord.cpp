@@ -572,48 +572,50 @@ void tricord_40d2c(undefined4 param_1)
 }
 
 #define DAT_0021008c (*(int **)&DAT_0021008c)
+/** A line of the tricorder log: what it is about and the computer record it opens. */
+struct TricordEntry { int subject; int record; };
+struct TricordEntryList { int count; TricordEntry entries[1]; };
+#define g_tricord_entries ((TricordEntry *)&g_tricord_entry_first)
 /** @brief Loads a reading's computer entry (computer_record_reading), refreshes the world's list and wraps the text.
  *  @see docs/engine/vm-functions.md
  *  @note [asm] DOS VA 0x4132a, 611 bytes. */
 void tricord_4132a(int world_id, int entry_id)
 {
   int idx;
-  int *entries;
+  TricordEntryList *list;
 
   if (g_tricord_has_selection != 0) {
     sprite_free(g_tricord_has_selection, "..\\objects\\tricord.cpp", 0x1c3);
     g_tricord_has_selection = 0;
   }
-  g_tricord_last_index = g_tricord_entry_count - 1;
+  *(int *)&g_tricord_last_index = *(int *)&g_tricord_entry_count - 1;
   if (entry_id != -1) {
     entry_id += world_id * 10000;
     g_tricord_has_selection = (undefined4)(computer_record_reading(g_computer_screen, entry_id));
-    entries = (int *)tricord_41abc(g_computer_screen);
+    list = (TricordEntryList *)tricord_41abc(g_computer_screen);
     g_tricord_entry_count = 0;
-    for (idx = 0; idx < *entries; idx++) {
-      if (2 + entries[idx * 2] / 10000 == world_id) {
-        (&g_tricord_entry_first)[g_tricord_entry_count * 2] = entries[idx * 2 + 1];
-        (&g_tricord_entry_second)[g_tricord_entry_count * 2] = entries[idx * 2 + 2];
-        g_tricord_entry_count++;
+    for (idx = 0; idx < list->count; idx++) {
+      if (list->entries[idx].record / 10000 == world_id) {
+        g_tricord_entries[g_tricord_entry_count++] = list->entries[idx];
       }
     }
     g_tricord_scroll = -1;
-    for (idx = 0; idx <= (int)g_tricord_last_index; ++idx) {
-      if ((int)(&g_tricord_entry_second)[idx * 2] == entry_id) {
+    for (idx = 0; idx <= *(int *)&g_tricord_last_index; ++idx) {
+      if (g_tricord_entries[idx].record == entry_id) {
         g_tricord_scroll = idx;
         break;
       }
     }
   }
   else {
-    g_tricord_has_selection = (undefined4)(computer_record_reading(g_computer_screen, (&g_tricord_entry_second)[g_tricord_scroll * 2]));
+    g_tricord_has_selection = (undefined4)(computer_record_reading(g_computer_screen, g_tricord_entries[g_tricord_scroll].record));
   }
-  g_tricord_last_index = g_tricord_entry_count - 1;
-  if (g_Doab_210088 != (Doab *)0) {
+  *(int *)&g_tricord_last_index = *(int *)&g_tricord_entry_count - 1;
+  if (g_Doab_210088 != 0) {
     univrtns_5f262(g_Doab_210088);
-    g_Doab_210088 = (Doab *)0;
-    DAT_0021008c = (int *)0;
-    g_tricord_visible_rows = (((*(int *)(g_tricord_log_window + 0x1c) >> 0x10) - (*(int *)(g_tricord_log_window + 0x18) >> 0x10)) - 0x10) / 0x14 + 1;
+    g_Doab_210088 = 0;
+    DAT_0021008c = 0;
+    g_tricord_visible_rows = ((*(int *)(g_tricord_log_window + 0x1c) >> 0x10) - (*(int *)(g_tricord_log_window + 0x18) >> 0x10) - 0x10) / 0x14 + 1;
   }
   if (g_tricord_has_selection != 0) {
     g_Doab_210088 = (Doab *)computer_wrap_tricorder_text(
@@ -621,12 +623,15 @@ void tricord_4132a(int world_id, int entry_id)
         (*(int *)(g_tricord_log_window + 0x1a) >> 16) - (*(int *)(g_tricord_log_window + 0x16) >> 16) - 8);
     DAT_0021008c = *(int **)((char *)g_tricord_has_selection + 0x10);
   }
-  g_tricord_visible_rows = (((*(int *)(g_tricord_log_window + 0x1c) >> 0x10) - (*(int *)(g_tricord_log_window + 0x18) >> 0x10)) - 0x10) / 0x14 + 1;
+  g_tricord_visible_rows = ((*(int *)(g_tricord_log_window + 0x1c) >> 0x10) - (*(int *)(g_tricord_log_window + 0x18) >> 0x10) - 0x10) / 0x14 + 1;
   if (DAT_0021008c != 0) {
-    g_tricord_visible_rows = g_tricord_visible_rows - ((*DAT_0021008c >> 0x10) + 0x16) / 0x14;
+    int *picture = DAT_0021008c;
+    int height = *picture >> 0x10;
+    g_tricord_visible_rows -= (height + 0x16) / 0x14;
   }
   regions_40180();
 }
+
 #undef DAT_0021008c
 
 void tricord_4158d(int param_1,int param_2)

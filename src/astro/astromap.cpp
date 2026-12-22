@@ -278,53 +278,47 @@ void astromap_remap_image(short *image, signed char *palette, int count, int fir
 Menu *astromap_build_system_images(AstroSystem *system);
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
  *  @note DOS VA 0x50d03, 498 bytes. */
-undefined4 astromap_50d03(int param_1,int param_2,int param_3)
-
+undefined4 astromap_50d03(int x,int y,int z)
 {
-  int iStack_34;
-  int iStack_30;
-  int iStack_2c;
-  int iStack_28;
-  size_t sStack_24;
-  void *pvStack_20;
-  int iStack_1c;
-  int iStack_18;
-  undefined1 uStack_14;
+  int first;
+  int next;
+  int file;
+  int i;
+  int size;
+  AstroSector *sector;
+  AstroSystem *system;
+  int cell;
+  char unused;
 
-  if ((param_1 < 0) || (0x9f < param_1)) {
+  if (x < 0 || x >= 0xa0) {
     sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
   }
-  if ((param_2 < 0) || (0x9f < param_2)) {
+  if (y < 0 || y >= 0xa0) {
     sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
   }
-  if ((param_3 < 0) || (0x9f < param_3)) {
+  if (z < 0 || z >= 0xa0) {
     sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
   }
-  iStack_18 = param_1 / 0x14 + (param_2 / 0x14) * 8 + (param_3 / 0x14) * 0x40;
-  iStack_2c = resmgr_21699("astromap.db",&sStack_24);
-  resmgr_2170f(iStack_2c,iStack_18 << 2,0);
-  resmgr_216d2(iStack_2c,&iStack_34,4);
-  resmgr_216d2(iStack_2c,&iStack_30,4);
-  sStack_24 = iStack_30 - iStack_34;
-  pvStack_20 = _ncalloc(sStack_24,"astromap","..\\astro\\astromap.cpp",0xad);
-  resmgr_2170f(iStack_2c,iStack_34,0);
-  resmgr_216d2(iStack_2c,pvStack_20,sStack_24);
-  resmgr_2173a(iStack_2c);
-  uStack_14 = 0;
-  iStack_1c = (int)pvStack_20 + 0x24;
-  for (iStack_28 = 0;  true ; iStack_28++) {
-    if (iStack_28 >= *(int * )((char * )pvStack_20 + 4)) {
-      sprite_free(pvStack_20,"..\\astro\\astromap.cpp",0xbe);
-      return 0;
+  cell = x / 20 + y / 20 * 8 + z / 20 * 64;
+  file = resmgr_21699("astromap.db",&size);
+  resmgr_2170f(file,cell << 2,0);
+  resmgr_216d2(file,&first,4);
+  resmgr_216d2(file,&next,4);
+  size = next - first;
+  sector = (AstroSector *)_ncalloc(size,"astromap","..\\astro\\astromap.cpp",0xad);
+  resmgr_2170f(file,first,0);
+  resmgr_216d2(file,sector,size);
+  resmgr_2173a(file);
+  unused = 0;
+  system = (AstroSystem *)(sector + 1);
+  for (i = 0; i < sector->system_count; i++) {
+    if (*(int *)((char *)system + 0xc) == x && *(int *)((char *)system + 0x10) == y && *(int *)((char *)system + 0x14) == z) {
+      return (undefined4)astromap_build_system_images(system);
     }
-    if ((*(int * )(iStack_1c + 0xc) == param_1) && (*(int * )(iStack_1c + 0x10) == param_2)) {
-      if (*(int * )(iStack_1c + 0x14) == param_3) {
-        break;
-      }
-    }
-    iStack_1c = iStack_1c + 0x44;
+    system++;
   }
-  return (undefined4)astromap_build_system_images((AstroSystem *)iStack_1c);
+  sprite_free(sector,"..\\astro\\astromap.cpp",0xbe);
+  return 0;
 }
 
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)

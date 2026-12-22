@@ -52,7 +52,7 @@ unsigned bridge_loop(int arg, Object *lead);
 unsigned transporter_room_loop(void);
 unsigned bridge_viewscreen_session(int mode, int arg);
 short astro_updating_records_per(short a, short b, short c, short d, short e, short f);
-short computer_55723(Computer *comp, int a, int b);
+short computer_run(Computer *comp, int a, int b);
 unsigned space_80e90(void);
 unsigned mech_engineering_frame(void);
 short mech_6d7a0(short code);
@@ -193,9 +193,9 @@ void main_loop(void)
     case SCREEN_COMPUTER:
       lastMode = 0;
       if (arg == 0) {
-        next = computer_55723(g_computer, shiploop_13bb4(), shiploop_13b94());
+        next = computer_run(g_computer, shiploop_13bb4(), shiploop_13b94());
       } else {
-        next = computer_55723(g_computer, 1, arg - 1);
+        next = computer_run(g_computer, 1, arg - 1);
       }
       break;
     case SCREEN_ENGINEERING_A:

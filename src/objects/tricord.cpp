@@ -570,7 +570,7 @@ void tricord_40d2c(undefined4 param_1)
 }
 
 #define DAT_0021008c (*(int **)&DAT_0021008c)
-/** @brief Loads a reading's computer entry (computer_5760f), refreshes the world's list and wraps the text.
+/** @brief Loads a reading's computer entry (computer_record_reading), refreshes the world's list and wraps the text.
  *  @see docs/engine/vm-functions.md
  *  @note [asm] DOS VA 0x4132a, 611 bytes. */
 void tricord_4132a(int world_id, int entry_id)
@@ -585,7 +585,7 @@ void tricord_4132a(int world_id, int entry_id)
   g_tricord_last_index = g_tricord_entry_count - 1;
   if (entry_id != -1) {
     entry_id += world_id * 10000;
-    g_tricord_has_selection = (undefined4)(computer_5760f(g_computer_screen, entry_id));
+    g_tricord_has_selection = (undefined4)(computer_record_reading(g_computer_screen, entry_id));
     entries = (int *)tricord_41abc(g_computer_screen);
     g_tricord_entry_count = 0;
     for (idx = 0; idx < *entries; idx++) {
@@ -603,7 +603,7 @@ void tricord_4132a(int world_id, int entry_id)
       }
     }
   } else {
-    g_tricord_has_selection = (undefined4)(computer_5760f(g_computer_screen, (&g_tricord_entry_second)[g_tricord_scroll * 2]));
+    g_tricord_has_selection = (undefined4)(computer_record_reading(g_computer_screen, (&g_tricord_entry_second)[g_tricord_scroll * 2]));
   }
   g_tricord_last_index = g_tricord_entry_count - 1;
   if (g_Doab_210088 != (Doab *)0) {

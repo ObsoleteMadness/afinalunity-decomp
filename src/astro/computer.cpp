@@ -1,17 +1,21 @@
 /** @file computer.cpp */
 
-#define NOPROTO_computer_54d8c
-#define NOPROTO_computer_54eea
-#define NOPROTO_computer_54f1d
-#define NOPROTO_computer_54f7d
-#define NOPROTO_computer_556ba
-#define NOPROTO_computer_54dbf
-#define NOPROTO_computer_54fe3
-#define NOPROTO_computer_5508e
+#define NOPROTO_computer_on_exit
+#define NOPROTO_computer_on_astrogation
+#define NOPROTO_computer_on_list_up
+#define NOPROTO_computer_on_list_down
+#define NOPROTO_computer_on_first_idle
+#define NOPROTO_computer_on_set_course
+#define NOPROTO_computer_on_text_up
+#define NOPROTO_computer_on_text_down
 #define NOPROTO_computer_select_database_entry
-#define NOPROTO_computer_55656
-#define NOPROTO_computer_5707d
+#define NOPROTO_computer_paint
+#define NOPROTO_computer_highlight_row
 #define NOPROTO_computer_set_entry_hidden
+#define NOPROTO_resmgr_entry_ptr
+#define NOPROTO_computer_index_page_lines
+#define NOPROTO_computer_draw_database_heading
+#define NOPROTO_computer_wrap_tricorder_text
 
 #include "platform.h"
 #include "types.h"
@@ -21,6 +25,8 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+#include "newwins.h"
+#include "resmgr.h"
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] Was Ghidra DAT_00105340 (DOS 0x105340). */
 #define g_screen_width (DAT_00105340)
@@ -49,7 +55,7 @@
 /** Menu entry record currently highlighted on the computer screen (flag byte +0x14). [inf] Was Ghidra DAT_002107dc (DOS 0x2107dc). */
 #define g_computer_hilite_entry (DAT_002107dc)
 
-/** Set to 1 once computer_556ba has initialised the screen. [inf] Was Ghidra DAT_002107b8 (DOS 0x2107b8). */
+/** Set to 1 once computer_on_first_idle has initialised the screen. [inf] Was Ghidra DAT_002107b8 (DOS 0x2107b8). */
 #define g_computer_init_done (DAT_002107b8)
 
 /** Table of ushort-indexed entry ids (high word of each dword) hidden/shown by computer_set_entry_hidden. [inf] Was Ghidra DAT_0015a1f6 (DOS 0x15a1f6). */
@@ -61,16 +67,16 @@
 /** Computer index table, stride 0xc: field +0 (value lookup). [inf] Was Ghidra DAT_0015a28c (DOS 0x15a28c). */
 #define g_computer_index_table_a (DAT_0015a28c)
 
-/** Rectangle field written by computer_54dbf (starts at 0x210340; this is +2). [inf] Was Ghidra DAT_00210342 (DOS 0x210342). */
+/** Rectangle field written by computer_on_set_course (starts at 0x210340; this is +2). [inf] Was Ghidra DAT_00210342 (DOS 0x210342). */
 #define g_computer_rect_x0 (DAT_00210342)
 
-/** Rectangle field written by computer_54dbf. [inf] Was Ghidra DAT_00210346 (DOS 0x210346). */
+/** Rectangle field written by computer_on_set_course. [inf] Was Ghidra DAT_00210346 (DOS 0x210346). */
 #define g_computer_rect_y0 (DAT_00210346)
 
-/** Rectangle field written by computer_54dbf (word pair at +0 and +2). [inf] Was Ghidra DAT_00210348 (DOS 0x210348). */
+/** Rectangle field written by computer_on_set_course (word pair at +0 and +2). [inf] Was Ghidra DAT_00210348 (DOS 0x210348). */
 #define g_computer_rect_x1 (DAT_00210348)
 
-/** Rectangle field written by computer_54dbf. [inf] Was Ghidra DAT_0021034c (DOS 0x21034c). */
+/** Rectangle field written by computer_on_set_course. [inf] Was Ghidra DAT_0021034c (DOS 0x21034c). */
 #define g_computer_rect_y1 (DAT_0021034c)
 
 /** Non-zero once the computer rectangle has been set. [inf] Was Ghidra DAT_00210350 (DOS 0x210350). */
@@ -82,19 +88,19 @@
 /** Menu button record B. [inf] Was Ghidra DAT_002107ec (DOS 0x2107ec). */
 #define g_computer_button_b (DAT_002107ec)
 
-/** Menu button record C (set in computer_5524d/56172). [inf] Was Ghidra DAT_002107e0 (DOS 0x2107e0). */
+/** Menu button record C (set in computer_create_buttons/56172). [inf] Was Ghidra DAT_002107e0 (DOS 0x2107e0). */
 #define g_computer_button_c (DAT_002107e0)
 
 /** Menu button record D. [inf] Was Ghidra DAT_002107e4 (DOS 0x2107e4). */
 #define g_computer_button_d (DAT_002107e4)
 
-/** Rectangle record passed to awayteam_35064 in computer_56172. [inf] Was Ghidra DAT_0015a1e8 (DOS 0x15a1e8). */
+/** Rectangle record passed to awayteam_35064 in computer_draw_list. [inf] Was Ghidra DAT_0015a1e8 (DOS 0x15a1e8). */
 #define g_computer_rect_table (DAT_0015a1e8)
-undefined4 computer_54d8c(void);
-undefined4 computer_54eea(void);
-undefined4 computer_54f1d(void);
-undefined4 computer_54f7d(void);
-undefined4 computer_556ba(void);
+undefined4 computer_on_exit(void);
+undefined4 computer_on_astrogation(void);
+undefined4 computer_on_list_up(void);
+undefined4 computer_on_list_down(void);
+undefined4 computer_on_first_idle(void);
 
 int crt_rand(...);
 int runtime_b0dcd(...);
@@ -102,86 +108,170 @@ int runtime_b1123(...);
 int runtime_b1b79(...);
 int runtime_b2daa(...);
 int runtime_b55b8(...);
-undefined4 computer_54dbf(void);
-undefined4 computer_54fe3(void);
-undefined4 computer_5508e(void);
+undefined4 computer_on_set_course(void);
+undefined4 computer_on_text_up(void);
+undefined4 computer_on_text_down(void);
 undefined4 computer_select_database_entry(int param_1,int param_2);
-undefined4 computer_55656(void);
-void computer_5707d(int param_1,undefined4 param_2,undefined4 param_3);
+undefined4 computer_paint(void);
+void computer_highlight_row(int param_1,short param_2,char param_3);
 void computer_set_entry_hidden(int computer,undefined4 entry_id,char hidden);
+void *resmgr_entry_ptr(int res, short idx);
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x54d35, 87 bytes. */
-int computer_54d35(int param_1)
+struct ComputerDbEntry;
+struct Computer;
+void computer_index_page_lines(Computer *self,ComputerDbEntry *entry);
 
+/** Handler record passed to newwins_add_item (3 click, 8 paint, 10 idle). */
+struct ComputerWindowEvent {
+  char type;
+  char pad_01[11];
+  int arg;
+  void *handler;
+};
+
+/** One visible row of the database list on the left of the computer screen (8 bytes). */
+struct ComputerRow {
+  ComputerDbEntry *entry;  /**< Database entry shown in the row; 0 when the row is empty. */
+  char has_children;       /**< Copy of the entry's first byte: the entry is a folder. */
+  char visible;            /**< The row is drawn and can be selected. */
+  char is_child;           /**< The row belongs to the open folder (compact font), not to the heading path. */
+  char pad;
+};
+
+/** A computer.db entry. The four pointers are file offsets until computer_link_database relocates them. */
+struct ComputerDbEntry {
+  short child_count;       /**< Number of child pointers after the header. */
+  unsigned char hidden : 1;        /**< Not listed (undiscovered, or lost to computer damage). */
+  unsigned char has_picture : 1;
+  unsigned char has_position : 1;  /**< `picture` is the text of a map position ("set course"). */
+  unsigned char unknown_08 : 1;
+  char flags_hi;
+  char *title;
+  char *heading;
+  char *description;
+  short *picture;          /**< Picture (width, height, pixels), or the map position text when flag 4 is set. */
+  ComputerDbEntry *children[1];
+};
+
+/** A line of the wrapped entry text. */
+struct ComputerTextLine {
+  short length;
+  short pad;
+  char *text;
+};
+
+/** A tricorder reading recorded in the computer. */
+struct ComputerReading {
+  int arg;
+  int id;
+};
+
+/** The ship's computer screen (COMPSTAT state from 0x12c). */
+struct Computer {
+  ComputerDbEntry *entry;  /**< Entry whose text is shown. */
+  void **bitmaps;          /**< compute1.pic bitmap table. */
+  short bitmap_count;
+  short list_scroll;       /**< First child of the open folder that is listed. */
+  short list_scroll_max;
+  short pad_0e;
+  short text_scroll;       /**< First body line shown. */
+  short body_lines;
+  int text_rows;           /**< Body lines that fit on the page. */
+  int sound_18;
+  void *select_sound;
+  int exit_sound;
+  int pad_24;
+  int *database;           /**< computer.db as loaded. */
+  char *entries;           /**< Start of the entry records; entry offsets are relative to it. */
+  short text_y;
+  short heading_lines;
+  short selected_row;      /**< Highlighted row, or -1. */
+  short pad_36;
+  int entry_count;
+  int *entry_offsets;
+  int pad_40;
+  ComputerTextLine *lines; /**< Heading lines, then body lines, of the shown entry. */
+  char pad_48[0x68];
+  MrgFile *picture_archive; /**< Open compute1.pic archive. */
+  ComputerRow rows[15];
+  unsigned char hidden[0x100]; /**< One bit per entry: hidden from the player. */
+  int reading_count;
+  ComputerReading readings[35];
+  int saved_348;
+  int saved_34c;
+  char greeted;            /**< The access greeting has been played. */
+  char pad_351[3];
+  int damage_percent;      /**< Computer system condition, 0-100. */
+};
+
+/** The computer screen being shown. [asm] DOS 0x2107d8. */
+#define g_computer (*(Computer **)&DAT_002107d8)
+
+/** Destination picked with "set course" (sector x, y, z and position). [asm] DOS 0x210344. */
+#define g_computer_course ((short *)((char *)&g_computer_rect_x0 + 2))
+
+/** @brief Constructor: loads the initial COMPSTAT state (hidden-entry bits and recorded readings).
+ *  @note [asm] DOS VA 0x54d35, 87 bytes. */
+Computer *computer_init_state(Computer *self)
 {
-  undefined1 local_18 [4];
-  Menu *local_14;
-  
-  local_14 = (Menu *)resmgr_2160c("COMPSTAT",(SCRIPT *)local_18);
-  memcpy((void *)(param_1 + 300),local_14,0x21c);
-  resmgr_free(local_14);
-  return param_1;
+  int size;
+  void *state;
+
+  state = (void *)resmgr_2160c("COMPSTAT",(SCRIPT *)&size);
+  memcpy(self->hidden,state,0x21c);
+  resmgr_free((Menu *)state);
+  return self;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x54d8c, 51 bytes. */
-undefined4 computer_54d8c(void)
-
+/** @brief "Exit" button: closes the computer screen with result 1.
+ *  @note [asm] DOS VA 0x54d8c, 51 bytes. */
+undefined4 computer_on_exit(void)
 {
-  
-  sounds_play_sample(*(undefined4 *)(DAT_002107d8 + 0x20),adminmnu_get_dat_102ac4());
+  sounds_play_sample(g_computer->exit_sound,adminmnu_get_dat_102ac4());
   return 1;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x54eea, 51 bytes. */
-undefined4 computer_54eea(void)
-
+/** @brief Third button: closes the computer screen with result 3 (computer_run returns screen 7).
+ *  @note [asm] DOS VA 0x54eea, 51 bytes. */
+undefined4 computer_on_astrogation(void)
 {
-  
-  sounds_play_sample(*(undefined4 *)(DAT_002107d8 + 0x20),adminmnu_get_dat_102ac4());
+  sounds_play_sample(g_computer->exit_sound,adminmnu_get_dat_102ac4());
   return 3;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x54f1d, 96 bytes. */
-undefined4 computer_54f1d(void)
-
+/** @brief Scrolls the database list up one row.
+ *  @note [asm] DOS VA 0x54f1d, 96 bytes. */
+undefined4 computer_on_list_up(void)
 {
-  
-  if (0 < *(int *)(DAT_002107d8 + 8) >> 0x10) {
-    *(short *)(DAT_002107d8 + 10) -= 1;
+  if (g_computer->list_scroll > 0) {
+    g_computer->list_scroll -= 1;
   }
-  computer_570df(DAT_002107d8);
+  computer_list_children(g_computer);
   sounds_play_sample(g_space_env_c,adminmnu_get_dat_102ac4());
   *(byte *)(g_computer_hilite_entry + 0x14) |= 4;
   return 0xfffffffc;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x54f7d, 102 bytes. */
-undefined4 computer_54f7d(void)
-
+/** @brief Scrolls the database list down one row.
+ *  @note [asm] DOS VA 0x54f7d, 102 bytes. */
+undefined4 computer_on_list_down(void)
 {
-  
-  if (*(short *)(DAT_002107d8 + 10) < *(short *)(DAT_002107d8 + 0xc)) {
-    *(short *)(DAT_002107d8 + 10) += 1;
+  if (g_computer->list_scroll < g_computer->list_scroll_max) {
+    g_computer->list_scroll += 1;
   }
-  computer_570df(DAT_002107d8);
+  computer_list_children(g_computer);
   sounds_play_sample(g_space_env_c,adminmnu_get_dat_102ac4());
   *(byte *)(g_computer_hilite_entry + 0x14) |= 4;
   return 0xfffffffc;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x556ba, 105 bytes. */
-undefined4 computer_556ba(void)
-
+/** @brief Idle handler: plays the access greeting and runs the background game updates; guarded against re-entry.
+ *  @note [asm] DOS VA 0x556ba, 105 bytes. */
+undefined4 computer_on_first_idle(void)
 {
   if (g_computer_init_done == 0) {
     g_computer_init_done = 1;
-    computer_5785a(DAT_002107d8);
+    computer_play_greeting(g_computer);
     awayteam_3bc19(1);
     if (g_player_ship != 0) {
       gl_update_ship_power(g_player_ship);
@@ -191,17 +281,17 @@ undefined4 computer_556ba(void)
   return 0xffffffff;
 }
 
-void computer_55bf5(Menu *self)
-
+/** @brief Frees the text line index and computer.db.
+ *  @note [asm] DOS VA 0x55bf5. */
+void computer_free_database(Computer *self)
 {
-  if (self->field25_0x44 != (void *)0x0) {
-    util_free(self->field25_0x44);
+  if (self->lines != 0) {
+    util_free(self->lines);
   }
-  if (self->field15_0x28 != (undefined4 *)0x0) {
-    resmgr_free((Menu *)self->field15_0x28);
-    self->field15_0x28 = (undefined4 *)0x0;
+  if (self->database != 0) {
+    resmgr_free((Menu *)self->database);
+    self->database = 0;
   }
-  return;
 }
 
 /** @brief Reveal the database entry selected by a script index.
@@ -225,39 +315,37 @@ void computer_record_indexed_reading(undefined4 computer,int script_index)
   undefined4 reading_id;
   void *reading_sprite;
   
-  reading_id = computer_54c82(*(int *)(&g_computer_entry_ids + script_index * 2) >> 0x10);
-  reading_sprite = computer_5760f(computer,reading_id);
+  reading_id = computer_reading_of_entry(*(int *)(&g_computer_entry_ids + script_index * 2) >> 0x10);
+  reading_sprite = computer_record_reading(computer,reading_id);
   sprite_free(reading_sprite,"..\\astro\\computer.cpp",0x67f);
 }
 
-/** @brief (inferred [inf]) contains the string "[dec] trivial body: sound_free_sample((Menu *)self->field12_0x1c)"
- *  @relates Menu
+/** @brief Frees the selection sound loaded by computer_load_sounds.
  *  @note Mac TrekGame.ppc: 0x1151e8.
- *  @note DOS VA 0x575b9, 31 bytes. */
-void computer_sound_free_sample_wrapper(Menu *self)
-
+ *  @note [asm] DOS VA 0x575b9, 31 bytes. */
+void computer_free_sounds(Computer *self)
 {
-  sound_free_sample((Menu *)self->field12_0x1c);
-  return;
+  sound_free_sample((Menu *)self->select_sound);
 }
 
 extern char * PTR_s_fe090081_vac_0015a42c;
 extern char * PTR_s_fe090082_vac_0015a430;
 extern char * PTR_s_fe090098_vac_0015a438;
 extern char * PTR_s_fe0900aa_vac_0015a434;
-void computer_5785a(int param_1)
-
+/** @brief On the first call per visit, speaks the access greeting (its wording depends on the computer's condition) and starts the ambience track.
+ *  @note [asm] DOS VA 0x5785a. */
+void computer_play_greeting(Computer *self)
 {
-  if (*(signed char *)(param_1 + 0x350) == (signed char)'\0') {
-    *(undefined1 *)(param_1 + 0x350) = 1;
-    if (*(int *)(param_1 + 0x354) != 0) {
+  if (*(signed char *)&self->greeted == (signed char)0) {
+    self->greeted = 1;
+    if (self->damage_percent != 0) {
       voice_play(PTR_s_fe090081_vac_0015a42c,1);
     }
     cpputils_14a78(0x3c);
-    if (*(int *)(param_1 + 0x354) == 100) {
+    if (self->damage_percent == 100) {
       voice_play(PTR_s_fe090082_vac_0015a430,1);
     }
-    else if (*(int *)(param_1 + 0x354) == 0) {
+    else if (self->damage_percent == 0) {
       voice_play(PTR_s_fe090098_vac_0015a438,1);
     }
     else {
@@ -265,163 +353,133 @@ void computer_5785a(int param_1)
     }
     sounds_load_ambient_track("compute.rac",1,0x19740,0x3fff);
   }
-  return;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x57915, 87 bytes. */
-int computer_57915(undefined4 param_1,short *param_2)
-
+/** @brief Number of an entry's children that are not hidden.
+ *  @note [asm] DOS VA 0x57915, 87 bytes. */
+int computer_count_visible_children(Computer *self,ComputerDbEntry *entry)
 {
-  int local_18;
-  int local_14;
-  
-  local_14 = 0;
-  for (local_18 = 0; local_18 < *param_2; local_18++) {
-    if ((*(unsigned *)(*(int *)(param_2 + local_18 * 2 + 10) + 2) & 1) == 0) {
-      local_14++;
+  int i;
+  int count;
+
+  count = 0;
+  for (i = 0; i < entry->child_count; i++) {
+    if (!entry->children[i]->hidden) {
+      count++;
     }
   }
-  return local_14;
+  return count;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x54ba8, 109 bytes. */
-undefined4 computer_54ba8(int param_1)
+/** 35 (reading, folder, entry) ID triples linking tricorder readings to computer.db. [asm] DOS 0x15a288. */
+#define g_computer_reading_table ((int *)((char *)&g_computer_index_table_a - 4))
 
+/** @brief Maps a tricorder reading ID to its computer database entry ID (-1 and a fatal error if unknown).
+ *  @note [asm] DOS VA 0x54ba8, 109 bytes. */
+int computer_entry_of_reading(int reading_id)
 {
-  int local_14;
-  
-  local_14 = 0;
-  while( true ) {
-    if (0x22 < local_14) {
-      sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
-      return 0xffffffff;
+  int i;
+
+  for (i = 0; i < 0x23; i++) {
+    if (g_computer_reading_table[i * 3] == reading_id) {
+      return g_computer_reading_table[i * 3 + 2];
     }
-    if (*(int *)("*N" + local_14 * 0xc) == param_1) break;
-    local_14 = local_14 + 1;
   }
-  return *(undefined4 *)(&g_computer_index_table_b + local_14 * 0xc);
+  sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+  return -1;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x54c15, 109 bytes. */
-undefined4 computer_54c15(int param_1)
-
+/** @brief Maps a tricorder reading ID to its computer database folder ID (-1 and a fatal error if unknown).
+ *  @note [asm] DOS VA 0x54c15, 109 bytes. */
+int computer_folder_of_reading(int reading_id)
 {
-  int local_14;
-  
-  local_14 = 0;
-  while( true ) {
-    if (0x22 < local_14) {
-      sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
-      return 0xffffffff;
+  int i;
+
+  for (i = 0; i < 0x23; i++) {
+    if (g_computer_reading_table[i * 3] == reading_id) {
+      return g_computer_reading_table[i * 3 + 1];
     }
-    if (*(int *)("*N" + local_14 * 0xc) == param_1) break;
-    local_14 = local_14 + 1;
   }
-  return *(undefined4 *)(&g_computer_index_table_a + local_14 * 0xc);
+  sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+  return -1;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x54c82, 109 bytes. */
-undefined4 computer_54c82(int param_1)
-
+/** @brief Maps a computer database entry ID back to its tricorder reading ID (-1 and a fatal error if unknown).
+ *  @note [asm] DOS VA 0x54c82, 109 bytes. */
+int computer_reading_of_entry(int entry_id)
 {
-  int local_14;
-  
-  local_14 = 0;
-  while( true ) {
-    if (0x22 < local_14) {
-      sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
-      return 0xffffffff;
+  int i;
+
+  for (i = 0; i < 0x23; i++) {
+    if (g_computer_reading_table[i * 3 + 2] == entry_id) {
+      return g_computer_reading_table[i * 3];
     }
-    if (*(int *)(&g_computer_index_table_b + local_14 * 0xc) == param_1) break;
-    local_14 = local_14 + 1;
   }
-  return *(undefined4 *)("*N" + local_14 * 0xc);
+  sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+  return -1;
 }
 
-/** @brief Is self number in the readings table?
+/** @brief Returns 1 if param_2 is a valid reading ID in the computer index table, 0 otherwise.
  *  @see docs/engine/vm-functions.md
- *  @note DOS VA 0x54cef, 70 bytes. */
+ *  @note [asm] DOS VA 0x54cef, 70 bytes. */
 undefined1 computer_54cef(undefined4 param_1,int param_2)
-
 {
-  int local_18;
-  
-  local_18 = 0;
-  while( true ) {
-    if (0x22 < local_18) {
-      return 0;
+  int idx;
+
+  for (idx = 0; idx < 0x23; idx++) {
+    if (g_computer_reading_table[idx * 3] == param_2) {
+      return 1;
     }
-    if (*(int *)("*N" + local_18 * 0xc) == param_2) break;
-    local_18 = local_18 + 1;
   }
-  return 1;
+  return 0;
 }
 
-#define DAT_002107d8 (*(int **)&DAT_002107d8)
-/** @brief (not yet identified)
- *  @note DOS VA 0x54dbf, 299 bytes. */
-undefined4 computer_54dbf(void)
-
+/** @brief "Set course" button: reads the five numbers of the entry's map position into g_computer_course and closes the screen.
+ *  @note [asm] DOS VA 0x54dbf, 299 bytes. */
+undefined4 computer_on_set_course(void)
 {
-  int local_2c;
-  int local_28;
-  int local_24;
-  int local_20;
-  int local_1c;
-  char *local_18;
-  int local_14;
-  
-  sounds_play_sample(DAT_002107d8[8],adminmnu_get_dat_102ac4());
-  if ((*(unsigned *)(*DAT_002107d8 + 2) & 4) != 0) {
-    local_18 = *(char **)(*DAT_002107d8 + 0x10);
-    local_2c = runtime_b55b8(local_18);
-    for (; *local_18 != ' '; local_18 = local_18 + 1) {
-    }
-    local_18 = local_18 + 1;
-    local_28 = runtime_b55b8(local_18);
-    for (; *local_18 != ' '; local_18 = local_18 + 1) {
-    }
-    local_18 = local_18 + 1;
-    local_24 = runtime_b55b8(local_18);
-    for (; *local_18 != ' '; local_18 = local_18 + 1) {
-    }
-    local_18 = local_18 + 1;
-    local_20 = runtime_b55b8(local_18);
-    for (; *local_18 != ' '; local_18 = local_18 + 1) {
-    }
-    local_1c = runtime_b55b8(local_18 + 1);
-    (*(undefined2 *)((char *)&g_computer_rect_x0 + 2)) = (undefined2)local_2c;
-    g_computer_rect_y0 = (undefined2)local_28;
-    (*(undefined2 *)((char *)&g_computer_rect_x1 + 0)) = (undefined2)local_24;
-    (*(undefined2 *)((char *)&g_computer_rect_x1 + 2)) = (undefined2)local_20;
-    g_computer_rect_y1 = (undefined2)local_1c;
+  sounds_play_sample(g_computer->exit_sound,adminmnu_get_dat_102ac4());
+  if (g_computer->entry->has_position) {
+    int sector_x;
+    int sector_y;
+    int sector_z;
+    int pos_x;
+    int pos_y;
+    char *text;
+
+    text = (char *)g_computer->entry->picture;
+    sector_x = runtime_b55b8(text);
+    while (*text != ' ') text++;
+    text++;
+    sector_y = runtime_b55b8(text);
+    while (*text != ' ') text++;
+    text++;
+    sector_z = runtime_b55b8(text);
+    while (*text != ' ') text++;
+    text++;
+    pos_x = runtime_b55b8(text);
+    while (*text != ' ') text++;
+    text++;
+    pos_y = runtime_b55b8(text);
+    g_computer_course[0] = sector_x;
+    g_computer_course[1] = sector_y;
+    g_computer_course[2] = sector_z;
+    g_computer_course[3] = pos_x;
+    g_computer_course[4] = pos_y;
     g_computer_rect_valid = 1;
   }
   return 2;
 }
-#undef DAT_002107d8
 
-#define DAT_002107d8 (*(Menu **)&DAT_002107d8)
-/** @brief (not yet identified)
- *  @note DOS VA 0x54fe3, 171 bytes. */
-undefined4 computer_54fe3(void)
-
+/** @brief Scrolls the entry text up by one line and updates the scroll buttons.
+ *  @note [asm] DOS VA 0x54fe3, 171 bytes. */
+undefined4 computer_on_text_up(void)
 {
-  undefined4 uVar1;
-  
-  uVar1 = adminmnu_get_dat_102ac4();
-  sounds_play_sample(g_space_env_c,uVar1);
-  if (*(int *)((int)&DAT_002107d8->field7_0xc + 2) >> 0x10 >= 1) {
-    DAT_002107d8->field8_0x10 -= 1;
-    (*(undefined1 *)((char *)&uVar1 + 0)) = DAT_002107d8->field0_0x0;
-    (*(undefined1 *)((char *)&uVar1 + 1)) = DAT_002107d8->field1_0x1;
-    (*(undefined2 *)((char *)&uVar1 + 2)) = DAT_002107d8->field2_0x2;
-    computer_567b9(DAT_002107d8,uVar1);
-    if (*(int *)((int)&DAT_002107d8->field7_0xc + 2) >> 0x10 == 0) {
+  sounds_play_sample(g_space_env_c,adminmnu_get_dat_102ac4());
+  if (g_computer->text_scroll > 0) {
+    g_computer->text_scroll -= 1;
+    computer_draw_entry(g_computer,g_computer->entry);
+    if (g_computer->text_scroll == 0) {
       *(ushort *)(g_computer_button_a + 0x14) |= 0x1004;
     }
     else {
@@ -436,25 +494,16 @@ undefined4 computer_54fe3(void)
   }
   return 0xfffffffc;
 }
-#undef DAT_002107d8
 
-#define DAT_002107d8 (*(Menu **)&DAT_002107d8)
-/** @brief (not yet identified)
- *  @note DOS VA 0x5508e, 209 bytes. */
-undefined4 computer_5508e(void)
-
+/** @brief Scrolls the entry text down by one line and updates the scroll buttons.
+ *  @note [asm] DOS VA 0x5508e, 209 bytes. */
+undefined4 computer_on_text_down(void)
 {
-  undefined4 uVar3;
-  
-  uVar3 = adminmnu_get_dat_102ac4();
-  sounds_play_sample(g_space_env_c,uVar3);
-  if (((*(undefined4 *)&DAT_002107d8->field8_0x10) >> 0x10) - DAT_002107d8->field10_0x14 >= *(int *)((int)&DAT_002107d8->field7_0xc + 2) >> 0x10) {
-    DAT_002107d8->field8_0x10 += 1;
-    (*(undefined1 *)((char *)&uVar3 + 0)) = DAT_002107d8->field0_0x0;
-    (*(undefined1 *)((char *)&uVar3 + 1)) = DAT_002107d8->field1_0x1;
-    (*(undefined2 *)((char *)&uVar3 + 2)) = DAT_002107d8->field2_0x2;
-    computer_567b9(DAT_002107d8,uVar3);
-    if (((*(undefined4 *)&DAT_002107d8->field8_0x10) >> 0x10) - DAT_002107d8->field10_0x14 < *(int *)((int)&DAT_002107d8->field7_0xc + 2) >> 0x10) {
+  sounds_play_sample(g_space_env_c,adminmnu_get_dat_102ac4());
+  if (g_computer->text_scroll <= g_computer->body_lines - g_computer->text_rows) {
+    g_computer->text_scroll += 1;
+    computer_draw_entry(g_computer,g_computer->entry);
+    if (g_computer->text_scroll > g_computer->body_lines - g_computer->text_rows) {
       *(ushort *)(g_computer_button_b + 0x14) |= 0x1004;
     }
     else {
@@ -469,7 +518,6 @@ undefined4 computer_5508e(void)
   }
   return 0xfffffffc;
 }
-#undef DAT_002107d8
 
 /** @brief Plays the selection sound, redraws the selected button, and selects its database entry.
  *  @note DOS VA 0x5515f, 238 bytes. */
@@ -480,466 +528,301 @@ undefined4 computer_select_database_entry(int button,int selection)
   sounds_play_sample(*(undefined4 *)(DAT_002107d8 + 0x1c),adminmnu_get_dat_102ac4());
   awayteam_329bc((*(int *)(button + 0x1e) >> 0x10) + ((*(int *)(button + 0x22) >> 0x10) - (*(int *)(button + 0x1e) >> 0x10)) / 2, (*(int *)(button + 0x20) >> 0x10) + ((*(int *)(button + 0x24) >> 0x10) - (*(int *)(button + 0x20) >> 0x10)) / 2,**(undefined4 **)(DAT_002107d8 + 4));
   awayteam_update_span_bounds (*(int *)(button + 0x1e) >> 0x10,*(int *)(button + 0x20) >> 0x10, *(int *)(button + 0x22) >> 0x10,*(int *)(button + 0x24) >> 0x10);
-  computer_563b9(DAT_002107d8,*(int *)(selection + 10) >> 0x10);
+  computer_select_row(DAT_002107d8,*(int *)(selection + 10) >> 0x10);
   *(byte *)(g_computer_hilite_entry + 0x14) |= 4;
   return 0xfffffffe;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x5524d, 1033 bytes. */
-void computer_5524d(undefined4 param_1)
-
+/** @brief Creates the 15 list-row hit areas, the four scroll buttons and the exit / set course / astrogation buttons.
+ *  @note [asm] DOS VA 0x5524d, 1033 bytes. */
+void computer_create_buttons(undefined4 window)
 {
-  int local_8c;
-  int *local_88;
-  int *local_84;
-  int *local_80;
-  int *local_7c;
-  int *local_78;
-  int *local_74;
-  undefined1 local_70 [12];
-  int local_64;
-  code *local_60;
-  void *local_5c;
-  void *local_58;
-  int *local_54;
-  int *local_50;
-  int local_4c;
-  void *local_48;
-  void *local_44;
-  void *local_40;
-  void *local_3c;
-  void *local_38;
-  void *local_34;
-  void *local_30;
-  void *local_2c;
-  void *local_28;
-  void *local_24;
-  void *local_20;
-  void *local_1c;
-  void *local_18;
-  void *local_14;
-  
-  for (local_4c = 0; local_4c < 0xf; local_4c++) {
-    local_5c = util_alloc_zeroed(0x38,"..\\astro\\computer.cpp",0x212);
-    local_58 = local_5c;
-    if (local_5c != (void *)0x0) {
-      local_54 = newwins_1ae45(local_5c,param_1,0x12,local_4c * 0x17 + 0x38,0x9e, local_4c * 0x17 + 0x4d,0);
-    }
-    else {
-      local_54 = (int *)0x0;
-    }
-    local_50 = local_54;
-    local_70[0] = 3;
-    local_64 = local_4c;
-    local_60 = (code *)(computer_select_database_entry);
-    newwins_add_item(local_54,local_70);
+  ComputerWindowEvent event;
+  void *button;
+  int i;
+
+  for (i = 0; i < 0xf; i++) {
+    button = new("..\\astro\\computer.cpp",0x212) NewwinsWindow((void *)window,0x12,i * 0x17 + 0x38,0x9e,i * 0x17 + 0x4d,0);
+    event.type = 3;
+    event.arg = i;
+    event.handler = (void *)computer_select_database_entry;
+    newwins_add_item(button,&event);
   }
-  local_48 = util_alloc_zeroed(0x4c,"..\\astro\\computer.cpp",0x216);
-  local_44 = local_48;
-  if (local_48 != (void *)0x0) {
-    local_74 = newwins_1c959(local_48,param_1,0x3d,0x19c,0x76,0x1b8, *(undefined4 *)(*(int *)(DAT_002107d8 + 4) + 8), *(undefined4 *)(*(int *)(DAT_002107d8 + 4) + 0xc), *(undefined4 *)(*(int *)(DAT_002107d8 + 4) + 0x30),computer_54f1d);
-  }
-  else {
-    local_74 = (int *)0x0;
-  }
-  g_computer_button_c = (undefined4)(local_74);
-  local_40 = util_alloc_zeroed(0x4c,"..\\astro\\computer.cpp",0x219);
-  local_3c = local_40;
-  if (local_40 != (void *)0x0) {
-    local_78 = newwins_1c959(local_40,param_1,0x3d,0x1b8,0x76,0x1d4, *(undefined4 *)(*(int *)(DAT_002107d8 + 4) + 0x10), *(undefined4 *)(*(int *)(DAT_002107d8 + 4) + 0x14), *(undefined4 *)(*(int *)(DAT_002107d8 + 4) + 0x34),computer_54f7d);
-  }
-  else {
-    local_78 = (int *)0x0;
-  }
-  g_computer_button_d = (undefined4)(local_78);
-  local_38 = util_alloc_zeroed(0x4c,"..\\astro\\computer.cpp",0x21c);
-  local_34 = local_38;
-  if (local_38 != (void *)0x0) {
-    local_7c = newwins_1c959(local_38,param_1,0xd9,0x19c,0x112,0x1b8, *(undefined4 *)(*(int *)(DAT_002107d8 + 4) + 8), *(undefined4 *)(*(int *)(DAT_002107d8 + 4) + 0xc), *(undefined4 *)(*(int *)(DAT_002107d8 + 4) + 0x30),computer_54fe3);
-  }
-  else {
-    local_7c = (int *)0x0;
-  }
-  g_computer_button_a = (undefined4)(local_7c);
-  local_30 = util_alloc_zeroed(0x4c,"..\\astro\\computer.cpp",0x21f);
-  local_2c = local_30;
-  if (local_30 != (void *)0x0) {
-    local_80 = newwins_1c959(local_30,param_1,0xd9,0x1b8,0x112,0x1d4, *(undefined4 *)(*(int *)(DAT_002107d8 + 4) + 0x10), *(undefined4 *)(*(int *)(DAT_002107d8 + 4) + 0x14), *(undefined4 *)(*(int *)(DAT_002107d8 + 4) + 0x34),computer_5508e);
-  }
-  else {
-    local_80 = (int *)0x0;
-  }
-  g_computer_button_b = (undefined4)(local_80);
-  local_28 = util_alloc_zeroed(0x4c,"..\\astro\\computer.cpp",0x223);
-  local_24 = local_28;
-  if (local_28 != (void *)0x0) {
-    local_84 = newwins_1c959(local_28,param_1,0x1ea,0x172,0x25a,400, *(undefined4 *)(*(int *)(DAT_002107d8 + 4) + 0x18), *(undefined4 *)(*(int *)(DAT_002107d8 + 4) + 0x1c),0,computer_54d8c);
-  }
-  else {
-    local_84 = (int *)0x0;
-  }
-  local_50 = local_84;
-  local_20 = util_alloc_zeroed(0x4c,"..\\astro\\computer.cpp",0x224);
-  local_1c = local_20;
-  if (local_20 != (void *)0x0) {
-    local_88 = newwins_1c959(local_20,param_1,0x1ea,0x192,0x25a,0x1b0, *(undefined4 *)(*(int *)(DAT_002107d8 + 4) + 0x20), *(undefined4 *)(*(int *)(DAT_002107d8 + 4) + 0x24),0,computer_54dbf);
-  }
-  else {
-    local_88 = (int *)0x0;
-  }
-  local_50 = local_88;
-  local_18 = util_alloc_zeroed(0x4c,"..\\astro\\computer.cpp",0x226);
-  if (local_18 != (void *)0x0) {
-    local_14 = local_18;
-    newwins_1c959(local_18,param_1,0x1ea,0x1b2,0x25a,0x1d0, *(undefined4 *)(*(int *)(DAT_002107d8 + 4) + 0x28), *(undefined4 *)(*(int *)(DAT_002107d8 + 4) + 0x2c),0,computer_54eea);
-  }
-  return;
+  g_computer_button_c = (undefined4)new("..\\astro\\computer.cpp",0x216) NewwinsButton((void *)window,0x3d,0x19c,0x76,0x1b8,(long)g_computer->bitmaps[2],(long)g_computer->bitmaps[3],(long)g_computer->bitmaps[12],(void *)computer_on_list_up);
+  g_computer_button_d = (undefined4)new("..\\astro\\computer.cpp",0x219) NewwinsButton((void *)window,0x3d,0x1b8,0x76,0x1d4,(long)g_computer->bitmaps[4],(long)g_computer->bitmaps[5],(long)g_computer->bitmaps[13],(void *)computer_on_list_down);
+  g_computer_button_a = (undefined4)new("..\\astro\\computer.cpp",0x21c) NewwinsButton((void *)window,0xd9,0x19c,0x112,0x1b8,(long)g_computer->bitmaps[2],(long)g_computer->bitmaps[3],(long)g_computer->bitmaps[12],(void *)computer_on_text_up);
+  g_computer_button_b = (undefined4)new("..\\astro\\computer.cpp",0x21f) NewwinsButton((void *)window,0xd9,0x1b8,0x112,0x1d4,(long)g_computer->bitmaps[4],(long)g_computer->bitmaps[5],(long)g_computer->bitmaps[13],(void *)computer_on_text_down);
+  button = new("..\\astro\\computer.cpp",0x223) NewwinsButton((void *)window,0x1ea,0x172,0x25a,0x190,(long)g_computer->bitmaps[6],(long)g_computer->bitmaps[7],0,(void *)computer_on_exit);
+  button = new("..\\astro\\computer.cpp",0x224) NewwinsButton((void *)window,0x1ea,0x192,0x25a,0x1b0,(long)g_computer->bitmaps[8],(long)g_computer->bitmaps[9],0,(void *)computer_on_set_course);
+  button = new("..\\astro\\computer.cpp",0x226) NewwinsButton((void *)window,0x1ea,0x1b2,0x25a,0x1d0,(long)g_computer->bitmaps[10],(long)g_computer->bitmaps[11],0,(void *)computer_on_astrogation);
 }
 
-#define DAT_002107d8 (*(Menu **)&DAT_002107d8)
-/** @brief (not yet identified)
- *  @note DOS VA 0x55656, 100 bytes. */
-undefined4 computer_55656(void)
-
+/** @brief Paint handler: redraws the list, the shown entry's text and the whole screen area.
+ *  @note [asm] DOS VA 0x55656, 100 bytes. */
+undefined4 computer_paint(void)
 {
-  int iVar1;
-  undefined4 uVar2;
-  
-  computer_56172(DAT_002107d8);
-  (*(undefined1 *)((char *)&iVar1 + 0)) = DAT_002107d8->field0_0x0;
-  (*(undefined1 *)((char *)&iVar1 + 1)) = DAT_002107d8->field1_0x1;
-  (*(undefined2 *)((char *)&iVar1 + 2)) = DAT_002107d8->field2_0x2;
-  if (iVar1 != 0) {
-    (*(undefined1 *)((char *)&uVar2 + 0)) = DAT_002107d8->field0_0x0;
-    (*(undefined1 *)((char *)&uVar2 + 1)) = DAT_002107d8->field1_0x1;
-    (*(undefined2 *)((char *)&uVar2 + 2)) = DAT_002107d8->field2_0x2;
-    computer_567b9(DAT_002107d8,uVar2);
+  computer_draw_list(g_computer);
+  if (g_computer->entry != 0) {
+    computer_draw_entry(g_computer,g_computer->entry);
   }
-  awayteam_update_span_bounds(0,0,g_screen_width + -1,g_screen_height + -1);
+  awayteam_update_span_bounds(0,0,g_screen_width - 1,g_screen_height - 1);
   return 0xffffffff;
 }
-#undef DAT_002107d8
 
-undefined4 computer_55723(Menu *self,undefined4 param_2,undefined4 param_3)
-
+/** @brief Runs the computer screen until a button closes it.
+ *  @return the next screen: 0 exit, 4 or 0x104 astrogation (0x104 with a course set), 7, or 0x102.
+ *  @note [asm] DOS VA 0x55723, 677 bytes. */
+short computer_run(Computer *self,undefined4 param_2,undefined4 param_3)
 {
-  Menu *this_00;
-  int local_54;
-  undefined1 local_50 [12];
-  undefined4 local_44;
-  code *local_40;
-  int local_3c;
-  undefined4 local_38;
-  int local_34;
-  void *local_30;
-  void *local_2c;
-  int local_28;
-  int *local_24;
-  int *local_20;
-  int local_1c;
-  int local_18;
-  undefined4 local_14;
-  
-  local_30 = util_alloc_zeroed(0x38,"..\\astro\\computer.cpp",0x25b);
-  local_2c = local_30;
-  if (local_30 != (void *)0x0) {
-    local_20 = newwins_1ae45(local_30,&g_main_window,0,0,g_screen_width + -1,g_screen_height + -1,0);
-  }
-  else {
-    local_20 = (int *)0x0;
-  }
-  g_computer_hilite_entry = (undefined4)(local_20);
-  local_50[0] = 8;
-  local_44 = 0;
-  local_40 = (code *)(computer_55656);
-  newwins_add_item(local_20,local_50);
-  computer_loadcomputerbitmaps_bmtable(self);
+  ComputerWindowEvent event;
+  int result;
+  int idle_item;
+  int start_clock;
+
+  g_computer_hilite_entry = (undefined4)new("..\\astro\\computer.cpp",0x25b) NewwinsWindow(&g_main_window,0,0,g_screen_width - 1,g_screen_height - 1,0);
+  event.type = 8;
+  event.arg = 0;
+  event.handler = (void *)computer_paint;
+  newwins_add_item(g_computer_hilite_entry,&event);
+  computer_load_bitmaps(self);
   cpputils_1499c("compupnl.ast",3);
-  awayteam_update_span_bounds(0,0,g_screen_width + -1,g_screen_height + -1);
-  self->field728_0x354 = damage_6f508(0);
-  computer_57574(self);
-  computer_55b4f(self);
-  computer_57381(self);
-  computer_5524d(g_computer_hilite_entry);
-  computer_56011(self,param_2,param_3);
-  local_50[0] = 10;
-  local_44 = 0;
-  local_40 = (code *)(computer_556ba);
-  local_38 = newwins_add_item(g_computer_hilite_entry,local_50);
-  computer_567b9(self,self->field107_0xb4);
-  self->field724_0x350 = 0;
-  local_34 = g_game_clock;
-  local_3c = newwins_run_window_events(g_computer_hilite_entry,2);
-  local_28 = g_game_clock - local_34;
-  g_game_clock = local_34;
-  sprite_2754c(&g_sprite_list,local_28);
-  newwins_remove_item(g_computer_hilite_entry,local_38);
-  self->field0_0x0 = '\0';
-  self->field1_0x1 = '\0';
-  self->field2_0x2 = 0;
-  computer_55bf5(self);
-  computer_55ace(self);
-  computer_sound_free_sample_wrapper(self);
+  awayteam_update_span_bounds(0,0,g_screen_width - 1,g_screen_height - 1);
+  self->damage_percent = damage_6f508(0);
+  computer_load_sounds(self);
+  computer_load_database(self);
+  computer_link_database(self);
+  computer_create_buttons(g_computer_hilite_entry);
+  computer_reset_list(self,param_2,param_3);
+  event.type = 10;
+  event.arg = 0;
+  event.handler = (void *)computer_on_first_idle;
+  idle_item = newwins_add_item(g_computer_hilite_entry,&event);
+  computer_draw_entry(self,self->rows[0].entry);
+  self->greeted = 0;
+  start_clock = g_game_clock;
+  result = newwins_run_window_events(g_computer_hilite_entry,2);
+  int elapsed = g_game_clock - start_clock;
+  g_game_clock = start_clock;
+  sprite_2754c(&g_sprite_list,elapsed);
+  newwins_remove_item(g_computer_hilite_entry,idle_item);
+  self->entry = 0;
+  computer_free_database(self);
+  computer_free_bitmaps(self);
+  computer_free_sounds(self);
   sounds_set_channel_mode(2,3);
   sounds_22ce4(0);
-  local_24 = (int *)(g_computer_hilite_entry);
-  if (g_computer_hilite_entry != 0) {
-    this_00 = (Menu *)newwins_1af91(g_computer_hilite_entry,0);
-    util_free(this_00);
-  }
-  switch(local_3c) {
+  delete (NewwinsWindow *)g_computer_hilite_entry;
+  switch (result) {
   case 1:
-    local_14 = 0;
-    break;
+    return 0;
   case 2:
     if (g_computer_rect_valid != 0) {
-      local_14 = 0x104;
+      return 0x104;
     }
-    else {
-      local_14 = 4;
-    }
-    break;
+    return 4;
   case 3:
-    local_14 = 7;
-    break;
+    return 7;
   case 4:
-    local_14 = 0x102;
-    break;
+    return 0x102;
   default:
-    local_14 = 0;
+    return 0;
   }
-  return local_14;
 }
 
-#ifndef HAVE_NEW_resmgr_21aa9_10
-#define HAVE_NEW_resmgr_21aa9_10 1
-struct NEW_resmgr_21aa9_10 { char pad[16]; NEW_resmgr_21aa9_10(...); };
-#endif
-void computer_loadcomputerbitmaps_bmtable(Menu *self)
-
+/** @brief LoadComputerBitmaps: opens compute1.pic and builds the bitmap pointer table.
+ *  @note [asm] DOS VA 0x559c8, 262 bytes. */
+void computer_load_bitmaps(Computer *self)
 {
-  short sVar1;
-  void *pvVar3;
-  int local_18;
-  
-  local_18 = (int)new("..\\astro\\computer.cpp",0x2ba) NEW_resmgr_21aa9_10("compute1.pic");
-  self->field106_0xb0 = local_18;
-  *(undefined2 *)((int)&self->field5_0x6 + 2) = phasanim_42d80(self->field106_0xb0);
-  pvVar3 = util_alloc_zeroed_b((self->field5_0x6 >> 0x10) << 2,"..\\astro\\computer.cpp",0x2bf);
-  *(void **)&self->field_0x4 = pvVar3;
-  if (*(int *)&self->field_0x4 == 0) {
+  short i;
+
+  self->picture_archive = new("..\\astro\\computer.cpp",0x2ba) MrgFile("compute1.pic");
+  self->bitmap_count = phasanim_42d80(self->picture_archive);
+  self->bitmaps = (void **)util_alloc_zeroed_b(self->bitmap_count << 2,"..\\astro\\computer.cpp",0x2bf);
+  if (self->bitmaps == 0) {
     sttng_fatal_error(6,"LOADCOMPUTERBITMAPS() - BMTABLE",config_error_exit_code());
   }
-  for (sVar1 = 0; sVar1 < *(short *)((int)&self->field5_0x6 + 2); sVar1++) {
-    *(int *)(*(int *)&self->field_0x4 + sVar1 * 4) = resmgr_entry_ptr(self->field106_0xb0,(int)sVar1);
+  for (i = 0; i < self->bitmap_count; i++) {
+    self->bitmaps[i] = resmgr_entry_ptr((int)self->picture_archive,i);
   }
-  return;
 }
 
-void computer_55ace(Menu *self)
-
+/** @brief Frees the computer screen's bitmap archive and pointer table.
+ *  @note [asm] DOS VA 0x55ace, 129 bytes. */
+void computer_free_bitmaps(Computer *self)
 {
-  Menu *this_00;
-  
-  if (self->field106_0xb0 != 0) {
-    if (self->field106_0xb0 != 0) {
-      this_00 = (Menu *)resmgr_free_entry_data(self->field106_0xb0,0);
-      util_free(this_00);
-    }
-    self->field106_0xb0 = 0;
+  if (self->picture_archive != 0) {
+    delete self->picture_archive;
+    self->picture_archive = 0;
   }
-  if (*(int *)&self->field_0x4 != 0) {
-    util_free(*(Menu **)&self->field_0x4);
-    *(undefined4 *)&self->field_0x4 = 0;
+  if (self->bitmaps != 0) {
+    util_free(self->bitmaps);
+    self->bitmaps = 0;
   }
-  return;
 }
 
-void computer_55b4f(Menu *self)
-
+/** @brief Loads computer.db and allocates the text line index (0x400 lines).
+ *  @note [asm] DOS VA 0x55b4f, 166 bytes. */
+void computer_load_database(Computer *self)
 {
-  void *pvVar2;
-  undefined1 local_14 [4];
-  
-  self->field15_0x28 = (undefined4 *)resmgr_2160c("computer.db",(SCRIPT *)local_14);
-  pvVar2 = util_alloc_zeroed_b(0x2000,"..\\astro\\computer.cpp",0x2ed);
-  self->field25_0x44 = pvVar2;
-  if (self->field25_0x44 == (void *)0x0) {
+  int size;
+
+  self->database = (int *)resmgr_2160c("computer.db",(SCRIPT *)&size);
+  self->lines = (ComputerTextLine *)util_alloc_zeroed_b(0x2000,"..\\astro\\computer.cpp",0x2ed);
+  if (self->lines == 0) {
     sttng_fatal_error(6,"ALLOCATELINES()",config_error_exit_code());
   }
-  self->field22_0x38 = *self->field15_0x28;
-  self->field23_0x3c = self->field15_0x28 + 1;
-  self->field16_0x2c = (short *)(self->field15_0x28 + self->field22_0x38 + 2);
-  return;
+  self->entry_count = *self->database;
+  self->entry_offsets = self->database + 1;
+  self->entries = (char *)(self->database + 1) + (self->entry_count + 1) * 4;
 }
 
-/** Row formatting options from the computer database record. */
-struct ComputerHeadingStyle {
-  char reserved_00[4];
-  char selected;
-  char reserved_05;
-  char compact_font;
-};
-
-/** Layout and casing data for a rendered database heading. */
-struct ComputerHeadingFrame {
-  /* The underline and clipping calculations reuse the finished text cursor slot. */
-  union {
-    unsigned char *cursor;
-    int underline_bottom;
-    int text_width;
-  };
-  int left;
-  unsigned char heading[128];
-};
-
-/** Render and clip an uppercase database heading with the selected DOS font.
- *  @note DOS VA 0x55c3e, 979 bytes. */
-void computer_draw_database_heading(int panel, int row, char *text, ComputerHeadingStyle *style)
+/** @brief Draws a list row's title in upper case, clipped to the list width; the open folder's child marker is underlined.
+ *
+ *  A heading row uses the large font at text_y; a child row uses the compact font, indented by 5.
+ *  Accented letters (code page 437) map to the few accented capitals the font has.
+ *  @note [asm] DOS VA 0x55c3e, 979 bytes. */
+void computer_draw_database_heading(Computer *self,int row,char *text,ComputerRow *item)
 {
-  ComputerHeadingFrame frame;
+  int width;
+  int bottom;
+  unsigned char *p;
+  int left;
+  unsigned char title[128];
 
   awayteam_save_draw_state();
-  strcpy((char *)frame.heading, text);
-  if (!style->compact_font) {
-    *(short *)(panel + 0x30) = row * 5 + 0x19;
-    frame.left = *(int *)(panel + 0x2e) >> 16;
+  strcpy((char *)title,text);
+  if (!item->is_child) {
+    self->text_y = row * 5 + 0x19;
+    left = self->text_y;
     awayteam_select_font(2);
   }
   else {
-    frame.left = (*(int *)(panel + 0x2e) >> 16) + 5;
+    left = self->text_y + 5;
     awayteam_select_font(3);
   }
-
-  /* The DOS font has dedicated uppercase glyphs for only some accented letters. */
-  frame.cursor = frame.heading;
-  while (*frame.cursor) {
-    if ((unsigned int)*frame.cursor & 0x80u) {
-      switch (*frame.cursor) {
-      case 0x82: *frame.cursor++ = 0x45; break;
-      case 0x8a: *frame.cursor++ = 0x45; break;
-      case 0x88: *frame.cursor++ = 0x45; break;
-      case 0x85: *frame.cursor++ = 0x41; break;
-      case 0x83: *frame.cursor++ = 0x41; break;
-      case 0x8c: *frame.cursor++ = 0x49; break;
-      case 0x81: *frame.cursor++ = 0x9a; break;
-      case 0x8b: *frame.cursor++ = 0x49; break;
-      case 0x87: *frame.cursor++ = 0x80; break;
-      case 0x93: *frame.cursor++ = 0x4f; break;
-      case 0x96: *frame.cursor++ = 0x55; break;
-      case 0x97: *frame.cursor++ = 0x55; break;
-      case 0x84: *frame.cursor++ = 0x8e; break;
-      case 0x94: *frame.cursor++ = 0x99; break;
-      default: frame.cursor++; break;
+  p = title;
+  while (*p) {
+    if (*(int *)p & 0x80) {
+      switch (*p) {
+      case 0x82: *p++ = 0x45; break;
+      case 0x8a: *p++ = 0x45; break;
+      case 0x88: *p++ = 0x45; break;
+      case 0x85: *p++ = 0x41; break;
+      case 0x83: *p++ = 0x41; break;
+      case 0x8c: *p++ = 0x49; break;
+      case 0x81: *p++ = 0x9a; break;
+      case 0x8b: *p++ = 0x49; break;
+      case 0x87: *p++ = 0x80; break;
+      case 0x93: *p++ = 0x4f; break;
+      case 0x96: *p++ = 0x55; break;
+      case 0x97: *p++ = 0x55; break;
+      case 0x84: *p++ = 0x8e; break;
+      case 0x94: *p++ = 0x99; break;
+      default: p++; break;
       }
     }
     else {
-      *frame.cursor = (unsigned char)toupper((signed char)*frame.cursor);
-      ++frame.cursor;
+      *p++ = toupper((signed char)*p);
     }
   }
-  if (style->selected && style->compact_font) {
-    frame.underline_bottom = (short)row * 23 + 0x44;
-    awayteam_clip_rect_contains(0xa1, frame.underline_bottom, 0xa4, frame.underline_bottom - 3, 0xff);
-    awayteam_clip_rect_contains(0xa1, frame.underline_bottom - 6, 0xa4, frame.underline_bottom - 3, 0xff);
+  if (item->has_children && item->is_child) {
+    bottom = (short)row * 0x17 + 0x44;
+    awayteam_clip_rect_contains(0xa1,bottom,0xa4,bottom - 3,0xff);
+    awayteam_clip_rect_contains(0xa1,bottom - 6,0xa4,bottom - 3,0xff);
   }
-  frame.text_width = (0xa1 - frame.left) - 2;
-  fvfaudio_16824((Menu *)frame.heading, frame.text_width);
-  awayteam_33e06(frame.left, (short)row * 23 + 0x3d, (Menu *)frame.heading);
+  width = 0xa1 - left - 2;
+  fvfaudio_16824((Menu *)title,width);
+  awayteam_33e06(left,(short)row * 0x17 + 0x3d,(Menu *)title);
   awayteam_restore_draw_state();
 }
 
-/** @brief (not yet identified)
- *  @relates Menu
- *  @note DOS VA 0x56011, 353 bytes. */
-void computer_56011(Menu *self,undefined4 param_2,undefined4 param_3)
-
+/** @brief Shows the database root: row 0 is the root entry, the rows below list its visible children.
+ *  @note [asm] DOS VA 0x56011, 353 bytes. */
+void computer_reset_list(Computer *self,undefined4 param_2,undefined4 param_3)
 {
-  short *psVar1;
-  undefined1 *puVar2;
-  short sVar3;
-  short sVar4;
-  
-  self->field19_0x34 = 0;
-  self->field6_0xa = 0;
-  *(undefined2 *)&self->field7_0xc = 0;
-  psVar1 = self->field16_0x2c;
-  self->field107_0xb4 = psVar1;
-  self->field108_0xb8 = 1;
-  self->field109_0xb9 = 1;
-  self->field110_0xba = 0;
-  for (sVar3 = 1; sVar3 < 0xf; sVar3++) {
-    (&self->field107_0xb4)[sVar3 * 2] = (short *)0x0;
-    (&self->field108_0xb8)[sVar3 * 8] = 0;
-    (&self->field109_0xb9)[sVar3 * 8] = 0;
-    (&self->field110_0xba)[sVar3 * 8] = 0;
+  ComputerDbEntry *root;
+  ComputerDbEntry *child;
+  short i;
+  short row;
+
+  self->selected_row = 0;
+  self->list_scroll = 0;
+  self->list_scroll_max = 0;
+  root = (ComputerDbEntry *)self->entries;
+  self->rows[0].entry = root;
+  self->rows[0].has_children = 1;
+  self->rows[0].visible = 1;
+  self->rows[0].is_child = 0;
+  for (i = 1; i < (short)0xf; i++) {
+    self->rows[i].entry = 0;
+    self->rows[i].has_children = 0;
+    self->rows[i].visible = 0;
+    self->rows[i].is_child = 0;
   }
-  sVar4 = 1;
-  for (sVar3 = 0; sVar3 < *psVar1; sVar3++) {
-    puVar2 = *(undefined1 **)(psVar1 + sVar3 * 2 + 10);
-    if ((puVar2[2] & 1) == 0) {
-      (&self->field107_0xb4)[sVar4 * 2] = *(short **)(psVar1 + sVar3 * 2 + 10);
-      (&self->field108_0xb8)[sVar4 * 8] = *puVar2;
-      (&self->field109_0xb9)[sVar4 * 8] = 1;
-      (&self->field110_0xba)[sVar4 * 8] = 1;
-      sVar4++;
+  row = 1;
+  for (i = 0; i < root->child_count; i++) {
+    child = root->children[i];
+    if (!child->hidden) {
+      self->rows[row].entry = root->children[i];
+      self->rows[row].has_children = *(char *)child;
+      self->rows[row].visible = 1;
+      self->rows[row++].is_child = 1;
     }
   }
   *(byte *)(g_computer_hilite_entry + 0x14) |= 4;
-  return;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x56172, 583 bytes. */
-void computer_56172(int param_1)
-
+/** @brief Draws the 15 list rows, enables or disables the scroll buttons, and highlights the selected row.
+ *  @note [asm] DOS VA 0x56172, 583 bytes. */
+void computer_draw_list(Computer *self)
 {
-  undefined4 local_1c;
-  int *piVar2;
-  short sVar1;
-  
+  char *title;
+  ComputerRow *row;
+  short i;
+
   cpputils_fill_rect(0xe,0x2e,0xa7,0x34,0x80);
   awayteam_update_span_bounds(0xe,0x2e,0xa7,0x34);
   awayteam_35064(&g_computer_rect_table);
-  for (sVar1 = 0; sVar1 < 0xf; sVar1++) {
-    cpputils_fill_rect(0xf,sVar1 * 0x17 + 0x37,0xa7,sVar1 * 0x17 + 0x4c,0x80);
-    awayteam_update_span_bounds(0xf,sVar1 * 0x17 + 0x37,0xa7,sVar1 * 0x17 + 0x4c);
-    piVar2 = (int *)(param_1 + 0xb4 + sVar1 * 8);
-    if (*(signed char *)((char *)piVar2 + 5) != (signed char)'\0') {
-      if ((*(unsigned *)(*piVar2 + 2) & 0xc) == 0) {
-        local_1c = *(undefined4 *)(*piVar2 + 4);
+  for (i = 0; i < (short)0xf; i++) {
+    cpputils_fill_rect(0xf,i * 0x17 + 0x37,0xa7,i * 0x17 + 0x4c,0x80);
+    awayteam_update_span_bounds(0xf,i * 0x17 + 0x37,0xa7,i * 0x17 + 0x4c);
+    row = &self->rows[i];
+    if (row->visible) {
+      if (!(*(int *)((char *)row->entry + 2) & 0xc)) {
+        title = row->entry->title;
       }
       else {
-        local_1c = *(undefined4 *)(*piVar2 + 4);
+        ComputerDbEntry *entry;
+        entry = row->entry;
+        title = entry->title;
       }
-      computer_draw_database_heading(param_1, (int)sVar1, (char *)local_1c, (ComputerHeadingStyle *)piVar2);
+      computer_draw_database_heading(self,i,title,row);
     }
   }
-  if (*(int *)(DAT_002107d8 + 8) >> 0x10 == 0) {
+  if (g_computer->list_scroll == 0) {
     *(ushort *)(g_computer_button_c + 0x14) |= 0x1004;
   }
   else {
     *(byte *)(g_computer_button_c + 0x15) &= 0xef;
     *(byte *)(g_computer_button_c + 0x14) |= 4;
   }
-  if (*(short *)(DAT_002107d8 + 10) < *(short *)(DAT_002107d8 + 0xc)) {
+  if (g_computer->list_scroll < g_computer->list_scroll_max) {
     *(byte *)(g_computer_button_d + 0x15) &= 0xef;
     *(byte *)(g_computer_button_d + 0x14) |= 4;
   }
   else {
     *(ushort *)(g_computer_button_d + 0x14) |= 0x1004;
   }
-  if (*(int *)(param_1 + 0x32) >> 0x10 != -1) {
-    computer_5707d(param_1,*(int *)(param_1 + 0x32) >> 0x10,1);
-    if (*(int *)(DAT_002107d8 + 0xe) >> 0x10 == 0) {
+  if (self->selected_row != -1) {
+    computer_highlight_row((int)self,self->selected_row,1);
+    if (g_computer->text_scroll == 0) {
       *(ushort *)(g_computer_button_a + 0x14) |= 0x1004;
     }
     else {
       *(byte *)(g_computer_button_a + 0x15) &= 0xef;
       *(byte *)(g_computer_button_a + 0x14) |= 4;
     }
-    if ((*(int *)(DAT_002107d8 + 0x10) >> 0x10) - *(int *)(DAT_002107d8 + 0x14) >= *(int *)(DAT_002107d8 + 0xe) >> 0x10) {
+    if (g_computer->text_scroll <= g_computer->body_lines - g_computer->text_rows) {
       *(byte *)(g_computer_button_b + 0x15) &= 0xef;
       *(byte *)(g_computer_button_b + 0x14) |= 4;
     }
@@ -952,239 +835,187 @@ void computer_56172(int param_1)
     *(ushort *)(g_computer_button_b + 0x14) |= 0x1004;
   }
   awayteam_update_span_bounds(0xf,0x37,0xa7,0x18e);
-  return;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x563b9, 1024 bytes. */
-void computer_563b9(Menu *param_1,undefined4 param_2)
-
+/** @brief Selects a list row: a heading reopens that folder, a folder row opens it below the path, an entry row is highlighted. Shows the entry's text.
+ *  @note [asm] DOS VA 0x563b9, 1024 bytes. */
+void computer_select_row(Computer *self,short row)
 {
-  short *psVar2;
-  undefined1 *puVar3;
-  int iVar4;
-  short sVar5;
-  int iVar6;
-  int local_20;
-  int local_18;
-  
-  if (!!((&param_1->field109_0xb9)[(short)param_2 * 8])) {
-    if ((*(undefined4 *)&param_1->field18_0x32) >> 0x10 != -1) {
-      computer_5707d((int)(param_1),(undefined4)((*(undefined4 *)&param_1->field18_0x32) >> 0x10),0);
-      param_1->field19_0x34 = 0xffff;
+  ComputerDbEntry *folder;
+  ComputerDbEntry *child;
+  int next;
+  ComputerDbEntry *entry;
+  int i;
+  short parent;
+
+  if (self->rows[row].visible) {
+    if (self->selected_row != -1) {
+      computer_highlight_row((int)self,self->selected_row,0);
+      self->selected_row = -1;
     }
-    if (!((&param_1->field110_0xba)[(short)param_2 * 8])) {
-      param_1->field19_0x34 = (short)param_2;
-      param_1->field6_0xa = 0;
-      iVar6 = (int)(short)param_2;
-      while (local_18 = iVar6 + 1, local_18 < 0xf) {
-        *(undefined4 *)(&param_1->field_0xbc + iVar6 * 8) = 0;
-        (&param_1->field_0xc0)[iVar6 * 8] = 0;
-        (&param_1->field_0xc1)[iVar6 * 8] = 0;
-        (&param_1->field_0xc2)[iVar6 * 8] = 0;
-        iVar6 = local_18;
+    if (!self->rows[row].is_child) {
+      self->selected_row = row;
+      self->list_scroll = 0;
+      for (i = row + 1; i < 0xf; i++) {
+        self->rows[i].entry = 0;
+        self->rows[i].has_children = 0;
+        self->rows[i].visible = 0;
+        self->rows[i].is_child = 0;
       }
-      psVar2 = (&param_1->field107_0xb4)[(short)param_2 * 2];
-      local_20 = (short)param_2 + 1;
-      if (computer_57915(param_1,psVar2) + local_20 + -1 < 0xf) {
-        *(undefined2 *)&param_1->field7_0xc = 0;
+      entry = self->rows[row].entry;
+      next = row + 1;
+      if (computer_count_visible_children(self,entry) + next - 1 < 0xf) {
+        self->list_scroll_max = 0;
       }
       else {
-        *(short *)&param_1->field7_0xc = (short)local_20 + (short)computer_57915(param_1,psVar2) + -0xf;
+        self->list_scroll_max = next + computer_count_visible_children(self,entry) - 0xf;
       }
-      for (local_18 = 0; local_18 < *psVar2; local_18++) {
-        if ((local_20 < 0xf)) {
-          puVar3 = *(undefined1 **)(psVar2 + local_18 * 2 + 10);
-          if (((puVar3[2] & 1) == 0)) {
-            (&param_1->field107_0xb4)[local_20 * 2] = *(short **)(psVar2 + local_18 * 2 + 10);
-            (&param_1->field109_0xb9)[local_20 * 8] = 1;
-            (&param_1->field108_0xb8)[local_20 * 8] = *puVar3;
-            (&param_1->field110_0xba)[local_20 * 8] = 1;
-            local_20++;
-                  }
+      for (i = 0; i < entry->child_count; i++) {
+        if (next < 0xf) {
+          child = entry->children[i];
+          if (!child->hidden) {
+            self->rows[next].entry = entry->children[i];
+            self->rows[next].visible = 1;
+            self->rows[next].has_children = *(char *)child;
+            self->rows[next++].is_child = 1;
+          }
         }
       }
     }
-    else if (!!((&param_1->field108_0xb8)[(short)param_2 * 8])) {
-      param_1->field6_0xa = 0;
-      psVar2 = (&param_1->field107_0xb4)[(short)param_2 * 2];
-      while (!!((&param_1->field110_0xba)[(short)param_2 * 8])) {
-        (*(undefined2 *)((char *)&param_2 + 0)) = (short)param_2 + -1;
+    else if (self->rows[row].has_children) {
+      self->list_scroll = 0;
+      folder = self->rows[row].entry;
+      parent = row;
+      while (self->rows[parent].is_child) parent--;
+      for (i = parent + 1; i < 0xf; i++) {
+        self->rows[i].entry = 0;
+        self->rows[i].has_children = 0;
+        self->rows[i].visible = 0;
+        self->rows[i].is_child = 0;
       }
-      iVar6 = (int)(short)param_2;
-      while (local_18 = iVar6 + 1, local_18 < 0xf) {
-        *(undefined4 *)(&param_1->field_0xbc + iVar6 * 8) = 0;
-        (&param_1->field_0xc0)[iVar6 * 8] = 0;
-        (&param_1->field_0xc1)[iVar6 * 8] = 0;
-        (&param_1->field_0xc2)[iVar6 * 8] = 0;
-        iVar6 = local_18;
-      }
-      sVar5 = (short)param_2 + 1;
-      param_1->field19_0x34 = sVar5;
-      (&param_1->field107_0xb4)[sVar5 * 2] = psVar2;
-      (&param_1->field108_0xb8)[sVar5 * 8] = 1;
-      (&param_1->field109_0xb9)[sVar5 * 8] = 1;
-      (&param_1->field110_0xba)[sVar5 * 8] = 0;
-      psVar2 = (&param_1->field107_0xb4)[sVar5 * 2];
-      local_20 = sVar5 + 1;
-      if (computer_57915(param_1,psVar2) + local_20 + -1 < 0xf) {
-        *(undefined2 *)&param_1->field7_0xc = 0;
+      parent++;
+      self->selected_row = parent;
+      self->rows[parent].entry = folder;
+      self->rows[parent].has_children = 1;
+      self->rows[parent].visible = 1;
+      self->rows[parent].is_child = 0;
+      entry = self->rows[parent].entry;
+      next = parent + 1;
+      if (computer_count_visible_children(self,entry) + next - 1 < 0xf) {
+        self->list_scroll_max = 0;
       }
       else {
-        *(short *)&param_1->field7_0xc = (short)local_20 + (short)computer_57915(param_1,psVar2) + -0xf;
+        self->list_scroll_max = next + computer_count_visible_children(self,entry) - 0xf;
       }
-      for (local_18 = 0; local_18 < *psVar2; local_18++) {
-        if ((local_20 < 0xf)) {
-          puVar3 = *(undefined1 **)(psVar2 + local_18 * 2 + 10);
-          if (((puVar3[2] & 1) == 0)) {
-            (&param_1->field107_0xb4)[local_20 * 2] = *(short **)(psVar2 + local_18 * 2 + 10);
-            (&param_1->field109_0xb9)[local_20 * 8] = 1;
-            (&param_1->field108_0xb8)[local_20 * 8] = *puVar3;
-            (&param_1->field110_0xba)[local_20 * 8] = 1;
-            local_20++;
-                  }
+      for (i = 0; i < entry->child_count; i++) {
+        if (next < 0xf) {
+          child = entry->children[i];
+          if (!child->hidden) {
+            self->rows[next].entry = entry->children[i];
+            self->rows[next].visible = 1;
+            self->rows[next].has_children = *(char *)child;
+            self->rows[next++].is_child = 1;
+          }
         }
       }
     }
     else {
-      param_1->field19_0x34 = (short)param_2;
+      self->selected_row = row;
     }
-    iVar4 = *(undefined4 *)&param_1->field18_0x32;
-    if (*(int *)((&param_1->field107_0xb4)[(iVar4 >> 0x10) * 2] + 4) != 0) {
-      computer_567b9(param_1,(&param_1->field107_0xb4)[(iVar4 >> 0x10) * 2]);
+    entry = self->rows[self->selected_row].entry;
+    if (entry->heading != 0) {
+      computer_draw_entry(self,entry);
     }
   }
-  return;
 }
 
-/** @brief (not yet identified)
- *  @relates Menu
- *  @note DOS VA 0x567b9, 749 bytes. */
-void computer_567b9(Menu *self,int param_2)
-
+/** @brief Draws an entry's page: centred heading lines, the picture if it has one, then the body lines from the scroll position.
+ *  @note [asm] DOS VA 0x567b9, 749 bytes. */
+void computer_draw_entry(Computer *self,ComputerDbEntry *entry)
 {
-  int iVar1;
-  short sVar2;
-  short sVar5;
-  short *psVar6;
-  short local_134;
-  undefined1 local_120 [260];
-  int local_1c;
-  int local_18;
-  int local_14;
-  
+  char line[256];
+  char *text;
+  short y;
+  short length;
+  short i;
+
   awayteam_save_draw_state();
   awayteam_select_font(2);
-  (*(undefined1 *)((char *)&iVar1 + 0)) = self->field0_0x0;
-  (*(undefined1 *)((char *)&iVar1 + 1)) = self->field1_0x1;
-  (*(undefined2 *)((char *)&iVar1 + 2)) = self->field2_0x2;
-  if (param_2 != iVar1) {
-    self->field0_0x0 = (undefined1)param_2;
-    self->field1_0x1 = (*(undefined1 *)((char *)&param_2 + 1));
-    self->field2_0x2 = (short)(param_2 >> 0x10);
-    computer_index_page_lines((ComputerPageLines *)self, (const ComputerTextSource *)param_2);
+  if (entry != self->entry) {
+    self->entry = entry;
+    computer_index_page_lines(self,entry);
   }
   cpputils_fill_rect(0xc4,0x37,0x27f,0x164,0x80);
   awayteam_update_span_bounds(0xc4,0x37,0x27f,0x164);
-  local_18 = 0;
-  for (local_14 = 0x3e;
-      (sVar5 = (short)local_18, sVar5 < self->field18_0x32 && ((short)local_14 < 0x156));
-      local_14 = local_14 + 0x11) {
-    (*(undefined4 *)((char *)&local_120 + 256)) = *(undefined4 *)((int)self->field25_0x44 + sVar5 * 8 + 4);
-    sVar5 = *(short *)((int)self->field25_0x44 + sVar5 * 8);
-    local_1c = (int)(sVar5);
-    runtime_b2daa(local_120,(*(undefined4 *)((char *)&local_120 + 256)),(int)sVar5);
-    local_120[(short)local_1c] = 0;
-    astgrid_draw_centered_text(0x19f,(int)(short)local_14,(Menu *)local_120);
-    local_18++;
+  y = 0x3e;
+  i = 0;
+  while (i < self->heading_lines && y < 0x156) {
+    text = self->lines[i].text;
+    length = self->lines[i].length;
+    runtime_b2daa(line,text,length);
+    line[length] = 0;
+    astgrid_draw_centered_text(0x19f,y,(Menu *)line);
+    y += 0x11;
+    i++;
   }
-  if ((*(unsigned *)(param_2 + 2) & 2) != 0) {
-    local_14 = local_14 + 10;
-    psVar6 = *(short **)(param_2 + 0x10);
-    sVar5 = *psVar6;
-    sVar2 = psVar6[1];
-    local_134 = 0x19f - sVar5 / 2;
-    awayteam_32b99((int)local_134,(int)(short)local_14,psVar6);
-    awayteam_update_span_bounds ((int)local_134,(int)(short)local_14,(int)sVar5 + (int)local_134, (int)sVar2 + (int)(short)local_14);
-    local_14 = local_14 + (int)(sVar2) + 10;
-    *(int *)(DAT_002107d8 + 0x14) = 0x10 - (sVar2 + 8) / 0x11;
+  if (entry->has_picture) {
+    short left;
+    short height;
+    short width;
+    short *picture;
+    short *image;
+
+    y += 10;
+    image = entry->picture;
+    picture = image;
+    width = picture[0];
+    height = picture[1];
+    left = 0x19f - width / 2;
+    awayteam_32b99(left,y,image);
+    awayteam_update_span_bounds(left,y,left + width,y + height);
+    y += height + 10;
+    g_computer->text_rows = 0x10 - (height + 8) / 0x11;
   }
   else {
-    *(undefined4 *)(DAT_002107d8 + 0x14) = 0x10;
-    local_14 = local_14 + 0x11;
+    g_computer->text_rows = 0x10;
+    y += 0x11;
   }
-  local_18 = (int)(self->field8_0x10);
-  for (; (sVar5 = (short)local_18, sVar5 < self->field9_0x12 && ((short)local_14 < 0x156));
-      local_14 = local_14 + 0x11) {
-    (*(undefined4 *)((char *)&local_120 + 256)) = *(undefined4 *)((int)self->field25_0x44 + ((int)sVar5 + ((*(undefined4 *)&self->field17_0x30) >> 0x10)) * 8 + 4);
-    sVar5 = *(short *)((int)self->field25_0x44 + (((*(undefined4 *)&self->field17_0x30) >> 0x10) + (int)sVar5) * 8);
-    local_1c = (int)(sVar5);
-    runtime_b2daa(local_120,(*(undefined4 *)((char *)&local_120 + 256)),(int)sVar5);
-    local_120[(short)local_1c] = 0;
-    awayteam_33e06(200,(int)(short)local_14,(Menu *)local_120);
-    local_18++;
+  i = self->text_scroll;
+  while (i < self->body_lines && y < 0x156) {
+    text = self->lines[i + self->heading_lines].text;
+    length = self->lines[i + self->heading_lines].length;
+    runtime_b2daa(line,text,length);
+    line[length] = 0;
+    awayteam_33e06(200,y,(Menu *)line);
+    y += 0x11;
+    i++;
   }
   awayteam_restore_draw_state();
   awayteam_update_span_bounds(0xc0,0x37,0x280,0x166);
-  return;
 }
 
-/** The two source paragraphs in a tricorder database text entry. */
-struct ComputerTextSource {
-  char reserved_00[8];
-  char *heading;
-  char *description;
-};
-
-/** A bounded slice of the database entry text used by the page renderer. */
-struct ComputerPageLine {
-  short length;
-  short reserved;
-  const char *text;
-};
-
-/** Scroll position, section sizes, and line index for a computer page. */
-struct ComputerPageLines {
-  char reserved_00[0x10];
-  union {
-    int body_state;
-    struct {
-      short scroll;
-      short body_count;
-    } body;
-  };
-  char reserved_14[0x1c];
-  union {
-    int heading_state;
-    struct {
-      short reserved;
-      short heading_count;
-    } heading;
-  };
-  char reserved_34[0x10];
-  ComputerPageLine *lines;
-};
-
-/** Index the heading and body lines without copying the entry text.
- *  @note DOS VA 0x56aa6, 680 bytes. */
-void computer_index_page_lines(ComputerPageLines *page, const ComputerTextSource *source)
+/** @brief Splits an entry's heading and description into lines of at most 53 characters (broken at a space), as pointers into the entry.
+ *
+ *  A word longer than a line is never split: the backward scan for a space has no lower bound, as in the original.
+ *  @note [asm] DOS VA 0x56aa6, 680 bytes. */
+void computer_index_page_lines(Computer *self,ComputerDbEntry *entry)
 {
-  const char *description;
-  const char *line;
-  const char *scan;
-  const char *heading;
+  char *body;
+  char *line;
+  char *scan;
+  char *heading;
   int remaining;
-  int length;
+  short length;
 
-  page->body.scroll = 0;
-  page->body.body_count = 0;
-  page->heading.heading_count = 0;
-  heading = source->heading;
+  self->text_scroll = 0;
+  self->body_lines = 0;
+  self->heading_lines = 0;
+  heading = entry->heading;
   line = heading;
   remaining = strlen(heading);
   line = heading;
-  while (remaining != 0 && page->heading.heading_count < (short)0x400) {
-    while ((signed char)*line == ' ' || (signed char)*line == '\r') {
+  while (remaining != 0 && self->heading_lines < (short)0x400) {
+    while (*line == ' ' || (signed char)*line == '\r') {
       line++;
       remaining--;
     }
@@ -1194,241 +1025,211 @@ void computer_index_page_lines(ComputerPageLines *page, const ComputerTextSource
       do {
         length++;
         scan++;
-      } while ((signed char)*scan != '\r' && (short)length < 0x35 && (signed char)*scan != 0);
+      } while ((signed char)*scan != '\r' && length < 0x35 && (signed char)*scan != 0);
     }
-    if ((short)length == 0x35) {
-      while ((signed char)*scan != ' ' && (signed char)*scan != 0 && length > 1) {
+    if (length == 0x35) {
+      while (*scan != ' ' && (signed char)*scan != 0) {
         scan--;
         length--;
       }
     }
-    page->lines[page->heading_state >> 16].length = (short)length;
-    page->lines[page->heading.heading_count++].text = line;
-    line += (short)length;
-    remaining -= (short)length;
+    self->lines[self->heading_lines].length = length;
+    self->lines[self->heading_lines++].text = line;
+    line += length;
+    remaining -= length;
   }
-
-  description = source->description;
-  line = description;
-  remaining = strlen(description);
-  line = description;
-  while (remaining != 0 && ((page->body_state >> 16) + (page->heading_state >> 16)) < 0x400) {
+  body = entry->description;
+  line = body;
+  remaining = strlen(body);
+  line = body;
+  while (remaining != 0 && self->body_lines + self->heading_lines < 0x400) {
     if ((signed char)*line != '\r') {
-      while ((signed char)*line == ' ') {
+      while (*line == ' ') {
         line++;
         remaining--;
-      }
-      if (remaining == 0) {
-        break;
       }
       scan = line;
       length = 0;
       do {
         length++;
         scan++;
-      } while ((signed char)*scan != '\r' && (short)length < 0x35 && (signed char)*scan != 0);
-      if ((short)length == 0x35) {
-        while ((signed char)*scan != ' ' && (signed char)*scan != 0 && length > 1) {
+      } while ((signed char)*scan != '\r' && length < 0x35 && (signed char)*scan != 0);
+      if (length == 0x35) {
+        while (*scan != ' ' && (signed char)*scan != 0) {
           scan--;
           length--;
         }
       }
     }
-    else {
-      if ((signed char)line[1] == '\r') {
-        length = 2;
-      }
-      else {
-        length = 1;
-      }
+    else if ((signed char)line[1] == '\r') {
+      length = 2;
     }
-    page->lines[(page->heading_state >> 16) + (page->body_state >> 16)].length = (short)length;
-    page->lines[page->body.body_count++ + (page->heading_state >> 16)].text = line;
-    line += (short)length;
-    remaining -= (short)length;
+    else {
+      length = 1;
+    }
+    self->lines[self->heading_lines + self->body_lines].length = length;
+    self->lines[self->body_lines++ + self->heading_lines].text = line;
+    line += length;
+    remaining -= length;
   }
 }
 
-/** Temporary lines and wrapping state for the tricorder text display. */
-struct ComputerTextFrame {
-  char unbroken_word;
-  char alignment_pad[3];
-  char *lines[320];
-  char line[256];
-  char *line_start;
-  char *line_end;
-  char *heading;
-  int remaining_chars;
-  char dos_return_slot[4];  /**< Original frame space for the temporary return value. */
-};
-
-/** Wrap an entry into the null-terminated line array read by the tricorder.
- *  @note DOS VA 0x56d4e, 815 bytes. */
-void *computer_wrap_tricorder_text(int panel, const ComputerTextSource *source, int pixel_width)
+/** @brief Splits an entry's heading and description into freshly allocated line strings for the tricorder display.
+ *  @param pixel_width text width; a character is 8 pixels wide.
+ *  @return a null-terminated array of lines (at most 320 with the terminator; the original does not check).
+ *  @note [asm] DOS VA 0x56d4e, 815 bytes. */
+void *computer_wrap_tricorder_text(Computer *self,ComputerDbEntry *entry,int pixel_width)
 {
-  ComputerTextFrame frame;
-  char *description;
-  int line_count;
+  char *line;
+  char buffer[256];
+  char *scan;
+  char *lines[320];
+  int remaining;
+  short length;
+  char *body;
+  int count;
   void *result;
-  int line_chars;
 
-  /* Reserve space for the terminator in the fixed-width line buffer. */
-  if (pixel_width > (int)(sizeof(frame.line) - 1) * 8) {
-    pixel_width = (sizeof(frame.line) - 1) * 8;
-  }
-  line_count = 0;
-  frame.heading = source->heading;
-  frame.line_start = frame.heading;
-  frame.remaining_chars = strlen(frame.heading);
-  frame.line_start = frame.heading;
-  while (line_count < 319 && frame.remaining_chars != 0) {
-    while (*frame.line_start == ' ' || (signed char)*frame.line_start == '\r') {
-      frame.line_start++;
-      frame.remaining_chars--;
+  count = 0;
+  char *heading = entry->heading;
+  line = heading;
+  remaining = strlen(heading);
+  line = heading;
+  while (remaining != 0) {
+    while (*line == ' ' || (signed char)*line == '\r') {
+      line++;
+      remaining--;
     }
-    frame.line_end = frame.line_start;
-    line_chars = 0;
-    if (*frame.line_end) {
+    scan = line;
+    length = 0;
+    if (*scan) {
       do {
-        line_chars++;
-        frame.line_end++;
-      } while ((signed char)*frame.line_end != '\r' && (short)line_chars < pixel_width / 8 &&
-               (signed char)*frame.line_end != 0);
+        length++;
+        scan++;
+      } while ((signed char)*scan != '\r' && length < pixel_width / 8 && (signed char)*scan != 0);
     }
-    if ((short)line_chars == pixel_width / 8) {
-      while (*frame.line_end != ' ' && (signed char)*frame.line_end != 0 && line_chars > 1) {
-        frame.line_end--;
-        line_chars--;
+    if (length == pixel_width / 8) {
+      while (*scan != ' ' && (signed char)*scan != 0) {
+        scan--;
+        length--;
       }
     }
-    runtime_b2daa(frame.line, frame.line_start, (int)(short)line_chars);
-    frame.line[(short)line_chars] = 0;
-    frame.lines[line_count++] = util_27a08(frame.line);
-    frame.line_start += (short)line_chars;
-    frame.remaining_chars -= (short)line_chars;
+    runtime_b2daa(buffer,line,length);
+    buffer[length] = 0;
+    lines[count++] = util_27a08(buffer);
+    line += length;
+    remaining -= length;
   }
-
-  description = source->description;
-  frame.line_start = description;
-  frame.remaining_chars = strlen(description);
-  frame.line_start = description;
-  while (line_count < 319 && frame.remaining_chars != 0 && ((*(int *)(panel + 0x10) >> 16) + (*(int *)(panel + 0x30) >> 16)) < 0x400) {
-    if ((signed char)*frame.line_start != '\r') {
-      while (*frame.line_start == ' ') {
-        frame.line_start++;
-        frame.remaining_chars--;
+  body = entry->description;
+  line = body;
+  remaining = strlen(body);
+  line = body;
+  while (remaining != 0 && self->body_lines + self->heading_lines < 0x400) {
+    if ((signed char)*line != '\r') {
+      while (*line == ' ') {
+        line++;
+        remaining--;
       }
-      if (!frame.remaining_chars) {
-        break;
-      }
-      frame.line_end = frame.line_start;
-      line_chars = 0;
-      frame.unbroken_word = 1;
+      scan = line;
+      length = 0;
+      char unbroken = 1;
       do {
-        line_chars++;
-        frame.line_end++;
-        if (*frame.line_end == ' ') {
-          frame.unbroken_word = 0;
-        }
-      } while ((signed char)*frame.line_end != '\r' && (short)line_chars < pixel_width / 8 &&
-               (signed char)*frame.line_end != 0);
-      if ((short)line_chars == pixel_width / 8) {
-        while (*frame.line_end != ' ' && (signed char)*frame.line_end != 0 && !frame.unbroken_word) {
-          frame.line_end--;
-          line_chars--;
+        length++;
+        scan++;
+        if (*scan == ' ') unbroken = 0;
+      } while ((signed char)*scan != '\r' && length < pixel_width / 8 && (signed char)*scan != 0);
+      if (length == pixel_width / 8) {
+        while (*scan != ' ' && (signed char)*scan != 0 && !unbroken) {
+          scan--;
+          length--;
         }
       }
+    }
+    else if ((signed char)line[1] == '\r') {
+      length = 2;
     }
     else {
-      if ((signed char)frame.line_start[1] == '\r') {
-        line_chars = 2;
-      }
-      else {
-        line_chars = 1;
-      }
+      length = 1;
     }
-    runtime_b2daa(frame.line, frame.line_start, (int)(short)line_chars);
-    frame.line[(short)line_chars] = 0;
-    frame.lines[line_count++] = util_27a08(frame.line);
-    frame.line_start += (short)line_chars;
-    frame.remaining_chars -= (short)line_chars;
+    runtime_b2daa(buffer,line,length);
+    buffer[length] = 0;
+    lines[count++] = util_27a08(buffer);
+    line += length;
+    remaining -= length;
   }
-  frame.lines[line_count++] = 0;
-  result = util_alloc_zeroed_b(line_count * 4, "..\\astro\\computer.cpp", 0x5f4);
-  memcpy(result, frame.lines, line_count * 4);
+  lines[count++] = 0;
+  result = util_alloc_zeroed_b(count * 4,"..\\astro\\computer.cpp",0x5f4);
+  memcpy(result,lines,count * 4);
   return result;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x5707d, 98 bytes. */
-void computer_5707d(int param_1,undefined4 param_2,undefined4 param_3)
-
+/** @brief Draws a list row's button image, highlighted or not.
+ *  @note [asm] DOS VA 0x5707d, 98 bytes. */
+void computer_highlight_row(int computer,short row,char highlighted)
 {
-  if ((signed char)param_3 != '\0') {
-    awayteam_329bc(0x58,(short)param_2 * 0x17 + 0x42,*(undefined4 *)(*(int *)(param_1 + 4) + 4));
+  void *unused_bitmap;
+
+  if (highlighted) {
+    awayteam_329bc(0x58,row * 0x17 + 0x42,((Computer *)computer)->bitmaps[1]);
   }
   else {
-    awayteam_329bc(0x58,(short)param_2 * 0x17 + 0x42,**(undefined4 **)(param_1 + 4));
+    awayteam_329bc(0x58,row * 0x17 + 0x42,((Computer *)computer)->bitmaps[0]);
   }
-  return;
+  unused_bitmap = ((Computer *)computer)->bitmaps[1];
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x570df, 410 bytes. */
-void computer_570df(int param_1)
-
+/** @brief Refills the list rows below the heading path with the open folder's children, from the scroll position.
+ *  @note [asm] DOS VA 0x570df, 410 bytes. */
+void computer_list_children(Computer *self)
 {
-  int local_28;
-  short *local_24;
-  undefined1 *local_20;
-  int local_1c;
-  int local_18;
-  int local_14;
-  
-  if ((*(int *)(param_1 + 0x32) >> 0x10 != -1) && (*(signed char *)((*(int *)(param_1 + 0x32) >> 0x10) * 8 + param_1 + 0xba) != (signed char)'\0')) {
-    computer_5707d(param_1,*(int *)(param_1 + 0x32) >> 0x10,0);
-    *(undefined2 *)(param_1 + 0x34) = 0xffff;
-  }
-  local_14 = 0xe;
-  while (*(signed char *)(local_14 * 8 + param_1 + 0xba) != (signed char)'\0') {
-    local_14--;
-  }
-  local_28 = (int)local_14;
-  while (local_28 = local_28 + 1, local_28 < 0xf) {
-    *(undefined4 *)(local_28 * 8 + param_1 + 0xb4) = 0;
-    *(undefined1 *)(local_28 * 8 + param_1 + 0xb8) = 0;
-    *(undefined1 *)(local_28 * 8 + param_1 + 0xb9) = 0;
-    *(undefined1 *)(local_28 * 8 + param_1 + 0xba) = 0;
-  }
-  local_24 = *(short **)(local_14 * 8 + param_1 + 0xb4);
-  local_18 = *(short *)(param_1 + 10);
-  local_1c = local_14 + 1;
-  for (local_28 = 0; local_28 < *local_24; local_28++) {
-    if ((local_1c < 0xf)) {
-      local_20 = *(undefined1 **)(local_24 + local_18 * 2 + 10);
-      if (((local_20[2] & 1) == 0)) {
-        *(undefined4 *)(local_1c * 8 + param_1 + 0xb4) = *(undefined4 *)(local_24 + local_18 * 2 + 10);
-        *(undefined1 *)(local_1c * 8 + param_1 + 0xb9) = 1;
-        *(undefined1 *)(local_1c * 8 + param_1 + 0xb8) = *local_20;
-        *(undefined1 *)(local_1c * 8 + param_1 + 0xba) = 1;
-        local_1c++;
-          }
+  int i;
+  ComputerDbEntry *folder;
+  ComputerDbEntry *child;
+  int next;
+  short index;
+  short row;
+
+  if (self->selected_row != -1) {
+    if (self->rows[self->selected_row].is_child) {
+      computer_highlight_row((int)self,self->selected_row,0);
+      self->selected_row = -1;
     }
-    local_18++;
   }
-  return;
+  row = 0xe;
+  while (self->rows[row].is_child) row--;
+  for (i = row + 1; i < 0xf; i++) {
+    self->rows[i].entry = 0;
+    self->rows[i].has_children = 0;
+    self->rows[i].visible = 0;
+    self->rows[i].is_child = 0;
+  }
+  folder = self->rows[row].entry;
+  index = self->list_scroll;
+  next = row + 1;
+  for (i = 0; i < folder->child_count; i++) {
+    if (next < 0xf) {
+      child = folder->children[index];
+      if (!child->hidden) {
+        self->rows[next].entry = folder->children[index];
+        self->rows[next].visible = 1;
+        self->rows[next].has_children = *(char *)child;
+        self->rows[next++].is_child = 1;
+      }
+    }
+    index++;
+  }
 }
 
 /** @brief Update one entry's bit in the computer database visibility bitset.
- *  @note DOS VA 0x57279, 80 bytes. */
+ *  @note [asm] DOS VA 0x57279, 80 bytes. */
 void computer_set_entry_hidden(int computer,undefined4 entry_id,char hidden)
 {
   byte entry_mask;
   byte *visibility_byte;
-  
-  visibility_byte = (byte *)(computer + 300 + ((int)(short)entry_id >> 3));
+
+  visibility_byte = &((byte *)(computer + 300))[(int)(short)entry_id >> 3];
   entry_mask = '\x01' << ((byte)entry_id & 7);
-  if ((signed char)hidden != '\0') {
+  if (hidden) {
     *visibility_byte = *visibility_byte | entry_mask;
   }
   else {
@@ -1436,170 +1237,143 @@ void computer_set_entry_hidden(int computer,undefined4 entry_id,char hidden)
   }
 }
 
-/** @brief (not yet identified)
- *  @relates Menu
- *  @note DOS VA 0x57381, 365 bytes. */
-void computer_57381(Menu *self)
-
+/** @brief Marks entries hidden (by the visibility bits, or at random when the computer is damaged) and turns their file offsets into pointers.
+ *  @note [asm] DOS VA 0x57381, 365 bytes. */
+void computer_link_database(Computer *self)
 {
-  signed char local_20;
-  int *local_2c;
-  short *psVar4;
-  short sVar2;
-  short sVar1;
-  
+  ComputerDbEntry *entry;
+  int *child;
+  int offset;
+  int roll;
+  short i;
+  short k;
+  char hidden;
+  unsigned char bits;
+
   runtime_b1b79(0x139);
-  for (sVar1 = 0; (int)sVar1 < self->field22_0x38; sVar1++) {
-    local_20 = (byte)sVar1;
-    psVar4 = (short *)(self->field23_0x3c[sVar1] + (int)self->field16_0x2c);
-    if (((&self->field_0x12c)[(int)sVar1 >> 3] & '\x01' << (local_20 & 7)) != 0) {
-      *(byte *)(psVar4 + 1) |= 1;
+  for (i = 0; i < self->entry_count; i++) {
+    offset = self->entry_offsets[i];
+    bits = self->hidden[i >> 3];
+    hidden = bits & (1 << (i & 7));
+    entry = (ComputerDbEntry *)(offset + self->entries);
+    if (hidden) {
+      entry->hidden = 1;
+    }
+    else if (self->damage_percent == 100) {
+      entry->hidden = 0;
     }
     else {
-      if (self->field728_0x354 == 100) {
-        *(byte *)(psVar4 + 1) &= 0xfe;
+      roll = (int)crt_rand() % 100;
+      if (roll >= self->damage_percent) {
+        entry->hidden = 1;
       }
       else {
-        if ((int)crt_rand() % 100 >= self->field728_0x354) {
-          *(byte *)(psVar4 + 1) |= 1;
-        }
-        else {
-          *(byte *)(psVar4 + 1) &= 0xfe;
-        }
+        entry->hidden = 0;
       }
     }
-    if (*(int *)(psVar4 + 2) != 0) {
-      *(int *)(psVar4 + 2) = *(int *)(psVar4 + 2) + (int)self->field16_0x2c;
-    }
-    if (*(int *)(psVar4 + 4) != 0) {
-      *(int *)(psVar4 + 4) = *(int *)(psVar4 + 4) + (int)self->field16_0x2c;
-    }
-    if (*(int *)(psVar4 + 6) != 0) {
-      *(int *)(psVar4 + 6) = *(int *)(psVar4 + 6) + (int)self->field16_0x2c;
-    }
-    if (*(int *)(psVar4 + 8) != 0) {
-      *(int *)(psVar4 + 8) = *(int *)(psVar4 + 8) + (int)self->field16_0x2c;
-    }
-    local_2c = (int *)(psVar4 + 10);
-    for (sVar2 = 0; sVar2 < *psVar4; sVar2++) {
-      *local_2c = *local_2c + (int)self->field16_0x2c;
-      local_2c++;
+    if (entry->title != 0) *(int *)&entry->title += (int)self->entries;
+    if (entry->heading != 0) *(int *)&entry->heading += (int)self->entries;
+    if (entry->description != 0) *(int *)&entry->description += (int)self->entries;
+    if (entry->picture != 0) *(int *)&entry->picture += (int)self->entries;
+    child = (int *)entry->children;
+    for (k = 0; k < entry->child_count; k++) {
+      *child++ += (int)self->entries;
     }
   }
-  return;
 }
 
+/** @brief Reads or writes the 0x21c-byte COMPSTAT computer visibility table in a savegame stream.
+ *  @note [asm] DOS VA 0x574ee, 134 bytes. */
 int saveio_compstat(undefined4 param_1,int param_2)
-
 {
-  int local_14;
-  
-  local_14 = -1;
+  int result;
+
+  result = -1;
   if (param_2 == 0) {
-    if (runtime_b1123(DAT_002107d8 + 300,0x21c,1,param_1) == 1) {
-      local_14 = 0x21c;
+    if (runtime_b1123(DAT_002107d8 + 300, 0x21c, 1, param_1) == 1) {
+      result = 0x21c;
     }
   }
-  else if ((param_2 == 0x21c) && (runtime_b0dcd(DAT_002107d8 + 300,0x21c,1,param_1) == 1)) {
-    local_14 = param_2;
+  else if (param_2 == 0x21c) {
+    if (runtime_b0dcd(DAT_002107d8 + 300, param_2, 1, param_1) == 1) {
+      result = param_2;
+    }
   }
-  return local_14;
+  return result;
 }
 
-void computer_57574(Menu *self)
-
+/** @brief Picks the computer screen's sounds: two shared samples and the selection sound level2.mac.
+ *  @note [asm] DOS VA 0x57574. */
+void computer_load_sounds(Computer *self)
 {
-  
-  self->field11_0x18 = g_space_env_a;
-  self->field12_0x1c = (undefined *)sound_load_sample("level2.mac",0,0);
-  self->field13_0x20 = g_space_env_b;
-  return;
+  self->sound_18 = g_space_env_a;
+  self->select_sound = (void *)sound_load_sample("level2.mac",0,0);
+  self->exit_sound = g_space_env_b;
 }
 
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
- *  @note DOS VA 0x575d8, 55 bytes. */
-struct Comp575d8 { char pad[0x2c]; int base; char pad2[0xc]; int *tbl; };
-int computer_575d8(Comp575d8 *self, int idx)
+/** @brief Resolves a database entry pointer by index from the offset table.
+ *  @note [asm] DOS VA 0x575d8, 55 bytes. */
+/** @brief Resolves a database entry pointer by index from the offset table.
+ *  @note [asm] DOS VA 0x575d8, 55 bytes. */
+char *computer_entry_ptr(Computer *self, int idx)
 {
-  int t;
-  t = self->base + self->tbl[idx];
-  return t;
+  char *entry;
+  entry = self->entry_offsets[idx] + self->entries;
+  return entry;
 }
 
-#ifndef HAVE_BLK_8
-#define HAVE_BLK_8 1
-struct BLK_8 { unsigned long d[2]; };
-#endif
-/** @brief Records a reading (once; newest first at db +0x22c), unhides its folder and entry, and loads the entry
+/** @brief Records a tricorder reading once (newest first), reveals its folder and entry, and loads that entry from computer.db.
+ *  @return the allocated entry with its pointers relocated, or 0 for reading -1.
  *  @see docs/engine/vm-functions.md
- *  @note DOS VA 0x5760f, 587 bytes. */
-void * computer_5760f(int param_1,int param_2)
-
+ *  @note [asm] DOS VA 0x5760f, 587 bytes. */
+void *computer_record_reading(Computer *self,int reading_id)
 {
-  undefined4 uVar1;
-  int iVar2;
-  int iVar3;
-  void *local_38;
-  int local_34;
-  int local_30;
-  int local_2c;
-  int local_28;
-  undefined4 local_24;
-  int local_20;
-  size_t local_1c;
-  void *local_18;
-  signed char local_14;
-  
-  if (param_2 == -1) {
-    local_38 = (void *)0x0;
+  int start;
+  int end;
+  int file;
+  int entry_id;
+  int folder_id;
+  int i;
+  int size;
+  char *entry;
+  char known;
+
+  if (reading_id == -1) {
+    return 0;
   }
-  else {
-    local_14 = '\0';
-    for (local_20 = 0; local_20 < *(int *)(param_1 + 0x22c); local_20++) {
-      if (*(int *)(local_20 * 8 + param_1 + 0x234) == param_2) {
-        local_14 = '\x01';
-      }
+  known = 0;
+  for (i = 0; i < self->reading_count; i++) {
+    if (self->readings[i].id == reading_id) {
+      known = 1;
     }
-    local_28 = computer_54ba8(param_2);
-    local_24 = computer_54c15(param_2);
-    if (local_28 == -1) {
-      uVar1 = config_error_exit_code();
-      sttng_fatal_error(1,"Internal Error\n",uVar1);
-    }
-    if (!(local_14)) {
-      computer_set_entry_hidden(param_1,(int)(short)local_28,0);
-      computer_set_entry_hidden(param_1,(int)(short)local_24,0);
-      *(int *)(param_1 + 0x22c) = *(int *)(param_1 + 0x22c) + 1;
-      for (local_20 = *(int *)(param_1 + 0x22c) + -2; -1 < local_20; local_20--) {
-        iVar2 = local_20 * 8 + param_1;
-        iVar3 = local_20 * 8 + param_1;
-        *(BLK_8 *)(iVar3 + 0x238) = *(BLK_8 *)(iVar2 + 0x230);
-      }
-      *(int *)(param_1 + 0x234) = param_2;
-    }
-    local_2c = resmgr_21699("computer.db",&local_1c);
-    resmgr_216d2(local_2c,param_1 + 0x38,4);
-    resmgr_2170f(local_2c,local_28 * 4 + 4,0);
-    resmgr_216d2(local_2c,&local_34,4);
-    resmgr_216d2(local_2c,&local_30,4);
-    local_1c = local_30 - local_34;
-    local_18 = _ncalloc(local_1c,"CMPENTRY","..\\astro\\computer.cpp",0x738);
-    resmgr_2170f(local_2c,(*(int *)(param_1 + 0x38) + 1) * 4 + 4 + local_34,0);
-    resmgr_216d2(local_2c,local_18,local_1c);
-    resmgr_2173a(local_2c);
-    if (*(int *)((char *)local_18 + 4) != 0) {
-      *(int *)((char *)local_18 + 4) = (int)local_18 + (*(int *)((char *)local_18 + 4) - local_34);
-    }
-    if (*(int *)((char *)local_18 + 8) != 0) {
-      *(int *)((char *)local_18 + 8) = (int)local_18 + (*(int *)((char *)local_18 + 8) - local_34);
-    }
-    if (*(int *)((char *)local_18 + 0xc) != 0) {
-      *(int *)((char *)local_18 + 0xc) = (int)local_18 + (*(int *)((char *)local_18 + 0xc) - local_34);
-    }
-    if (*(int *)((char *)local_18 + 0x10) != 0) {
-      *(int *)((char *)local_18 + 0x10) = (int)local_18 + (*(int *)((char *)local_18 + 0x10) - local_34);
-    }
-    local_38 = local_18;
   }
-  return local_38;
+  entry_id = computer_entry_of_reading(reading_id);
+  folder_id = computer_folder_of_reading(reading_id);
+  if (entry_id == -1) {
+    sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+  }
+  if (!known) {
+    computer_set_entry_hidden((int)self,(short)entry_id,0);
+    computer_set_entry_hidden((int)self,(short)folder_id,0);
+    ++self->reading_count;
+    for (i = self->reading_count - 2; i >= 0; i--) {
+      self->readings[i + 1] = self->readings[i];
+    }
+    self->readings[0].id = reading_id;
+  }
+  file = resmgr_21699("computer.db",&size);
+  resmgr_216d2(file,&self->entry_count,4);
+  resmgr_2170f(file,entry_id * 4 + 4,0);
+  resmgr_216d2(file,&start,4);
+  resmgr_216d2(file,&end,4);
+  size = end - start;
+  entry = (char *)_ncalloc(size,"CMPENTRY","..\\astro\\computer.cpp",0x738);
+  resmgr_2170f(file,(self->entry_count + 1) * 4 + 4 + start,0);
+  resmgr_216d2(file,entry,size);
+  resmgr_2173a(file);
+  if (((int *)entry)[1] != 0) ((int *)entry)[1] += (int)entry - start;
+  if (((int *)entry)[2] != 0) ((int *)entry)[2] += (int)entry - start;
+  if (((int *)entry)[3] != 0) ((int *)entry)[3] += (int)entry - start;
+  if (((int *)entry)[4] != 0) ((int *)entry)[4] += (int)entry - start;
+  return entry;
 }

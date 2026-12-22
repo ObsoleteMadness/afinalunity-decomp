@@ -474,7 +474,7 @@ inline long square(long v) { return v * v; }
 #define g_selected (*(AstroSelection *)&DAT_002102f0)
 /** the destination's name (astro_plot_course). Was Ghidra DAT_002106c8 (DOS 0x2106c8). */
 #define g_course_name ((char *)&DAT_002106c8)         /**< DOS 0x2106c8: the destination's name (astro_plot_course) */
-/** Rectangle field written by computer_54dbf (starts at 0x210340; this is +2). [inf] Was Ghidra DAT_00210342 (DOS 0x210342). */
+/** Rectangle field written by computer_on_set_course (starts at 0x210340; this is +2). [inf] Was Ghidra DAT_00210342 (DOS 0x210342). */
 #define g_course_sector (*(short *)((char *)&DAT_00210342 + 2))  /**< DOS 0x210344: the destination's sector */ /**< DOS 0x2102f0: the place chosen on the astrogation screen */
 /** . Was Ghidra DAT_0021076c (DOS 0x21076c). */
 #define g_ship_pos (*(AstroPoint *)&DAT_0021076c)   /**< DOS 0x21076c */

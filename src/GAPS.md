@@ -23,7 +23,7 @@ Later in the pass, also exact: `lists_2b5a2`, `damage_6f99f`, `damage_6f1f1`, `a
 `units_74194/74283` (typed `UnitRec74` array; declaration order found by experiment), `units_73f02`
 (nested `if`s instead of `&&` on the clock/level tests, `step` declared after `gauge`).
 
-Tried two rounds and moved on: `lists_2b1e3` (307 vs 309, the `do/while` trampoline), `computer_575d8` (53 vs 55),
+Tried two rounds and moved on: `lists_2b1e3` (307 vs 309, the `do/while` trampoline), `computer_entry_ptr` (53 vs 55),
 `adminmnu_11e46` (437 vs 455, compare tree), `cpputils_14874` (register scheduling).
 
 Near misses left, with the reason (each had two or more rounds):

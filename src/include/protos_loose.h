@@ -1544,81 +1544,81 @@ void caseD_c(...);
 #ifndef NOPROTO_cheat_word_matcher
 void cheat_word_matcher(...);
 #endif
-#ifndef NOPROTO_computer_54ba8
-undefined4 computer_54ba8(...);
+#ifndef NOPROTO_computer_entry_of_reading
+undefined4 computer_entry_of_reading(...);
 #endif
-#ifndef NOPROTO_computer_54c15
-undefined4 computer_54c15(...);
+#ifndef NOPROTO_computer_folder_of_reading
+undefined4 computer_folder_of_reading(...);
 #endif
-#ifndef NOPROTO_computer_54c82
-undefined4 computer_54c82(...);
+#ifndef NOPROTO_computer_reading_of_entry
+undefined4 computer_reading_of_entry(...);
 #endif
 #ifndef NOPROTO_computer_54cef
 undefined1 computer_54cef(...);
 #endif
-#ifndef NOPROTO_computer_54d35
-int computer_54d35(...);
+#ifndef NOPROTO_computer_init_state
+int computer_init_state(...);
 #endif
-#ifndef NOPROTO_computer_54d8c
-undefined4 computer_54d8c(...);
+#ifndef NOPROTO_computer_on_exit
+undefined4 computer_on_exit(...);
 #endif
-#ifndef NOPROTO_computer_54dbf
-undefined4 computer_54dbf(...);
+#ifndef NOPROTO_computer_on_set_course
+undefined4 computer_on_set_course(...);
 #endif
-#ifndef NOPROTO_computer_54eea
-undefined4 computer_54eea(...);
+#ifndef NOPROTO_computer_on_astrogation
+undefined4 computer_on_astrogation(...);
 #endif
-#ifndef NOPROTO_computer_54f1d
-undefined4 computer_54f1d(...);
+#ifndef NOPROTO_computer_on_list_up
+undefined4 computer_on_list_up(...);
 #endif
-#ifndef NOPROTO_computer_54f7d
-undefined4 computer_54f7d(...);
+#ifndef NOPROTO_computer_on_list_down
+undefined4 computer_on_list_down(...);
 #endif
-#ifndef NOPROTO_computer_54fe3
-undefined4 computer_54fe3(...);
+#ifndef NOPROTO_computer_on_text_up
+undefined4 computer_on_text_up(...);
 #endif
-#ifndef NOPROTO_computer_5508e
-undefined4 computer_5508e(...);
+#ifndef NOPROTO_computer_on_text_down
+undefined4 computer_on_text_down(...);
 #endif
 #ifndef NOPROTO_computer_select_database_entry
 undefined4 computer_select_database_entry(...);
 #endif
-#ifndef NOPROTO_computer_5524d
-void computer_5524d(...);
+#ifndef NOPROTO_computer_create_buttons
+void computer_create_buttons(...);
 #endif
-#ifndef NOPROTO_computer_55656
-undefined4 computer_55656(...);
+#ifndef NOPROTO_computer_paint
+undefined4 computer_paint(...);
 #endif
-#ifndef NOPROTO_computer_556ba
-undefined4 computer_556ba(...);
+#ifndef NOPROTO_computer_on_first_idle
+undefined4 computer_on_first_idle(...);
 #endif
-#ifndef NOPROTO_computer_55723
-undefined4 computer_55723(...);
+#ifndef NOPROTO_computer_run
+undefined4 computer_run(...);
 #endif
-#ifndef NOPROTO_computer_55ace
-void computer_55ace(...);
+#ifndef NOPROTO_computer_free_bitmaps
+void computer_free_bitmaps(...);
 #endif
-#ifndef NOPROTO_computer_55b4f
-void computer_55b4f(...);
+#ifndef NOPROTO_computer_load_database
+void computer_load_database(...);
 #endif
-#ifndef NOPROTO_computer_55bf5
-void computer_55bf5(...);
+#ifndef NOPROTO_computer_free_database
+void computer_free_database(...);
 #endif
 #ifndef NOPROTO_computer_draw_database_heading
 struct ComputerHeadingStyle;
 void computer_draw_database_heading(int panel, int row, char *text, ComputerHeadingStyle *style);
 #endif
-#ifndef NOPROTO_computer_56011
-void computer_56011(...);
+#ifndef NOPROTO_computer_reset_list
+void computer_reset_list(...);
 #endif
-#ifndef NOPROTO_computer_56172
-void computer_56172(...);
+#ifndef NOPROTO_computer_draw_list
+void computer_draw_list(...);
 #endif
-#ifndef NOPROTO_computer_563b9
-void computer_563b9(...);
+#ifndef NOPROTO_computer_select_row
+void computer_select_row(...);
 #endif
-#ifndef NOPROTO_computer_567b9
-void computer_567b9(...);
+#ifndef NOPROTO_computer_draw_entry
+void computer_draw_entry(...);
 #endif
 #ifndef NOPROTO_computer_index_page_lines
 struct ComputerPageLines;
@@ -1629,11 +1629,11 @@ void computer_index_page_lines(ComputerPageLines *page, const ComputerTextSource
 struct ComputerTextSource;
 void *computer_wrap_tricorder_text(int panel, const ComputerTextSource *source, int pixel_width);
 #endif
-#ifndef NOPROTO_computer_5707d
-void computer_5707d(int param_1,undefined4 param_2,char param_3);
+#ifndef NOPROTO_computer_highlight_row
+void computer_highlight_row(int param_1,undefined4 param_2,char param_3);
 #endif
-#ifndef NOPROTO_computer_570df
-void computer_570df(...);
+#ifndef NOPROTO_computer_list_children
+void computer_list_children(...);
 #endif
 #ifndef NOPROTO_computer_set_entry_hidden
 void computer_set_entry_hidden(int computer,undefined4 entry_id,char hidden);
@@ -1647,26 +1647,26 @@ void computer_hide_indexed_entry(...);
 #ifndef NOPROTO_computer_record_indexed_reading
 void computer_record_indexed_reading(...);
 #endif
-#ifndef NOPROTO_computer_57381
-void computer_57381(...);
+#ifndef NOPROTO_computer_link_database
+void computer_link_database(...);
 #endif
-#ifndef NOPROTO_computer_57574
-void computer_57574(...);
+#ifndef NOPROTO_computer_load_sounds
+void computer_load_sounds(...);
 #endif
-#ifndef NOPROTO_computer_5760f
-void * computer_5760f(...);
+#ifndef NOPROTO_computer_record_reading
+void * computer_record_reading(...);
 #endif
-#ifndef NOPROTO_computer_5785a
-void computer_5785a(...);
+#ifndef NOPROTO_computer_play_greeting
+void computer_play_greeting(...);
 #endif
-#ifndef NOPROTO_computer_57915
-int computer_57915(...);
+#ifndef NOPROTO_computer_count_visible_children
+int computer_count_visible_children(...);
 #endif
-#ifndef NOPROTO_computer_loadcomputerbitmaps_bmtable
-void computer_loadcomputerbitmaps_bmtable(...);
+#ifndef NOPROTO_computer_load_bitmaps
+void computer_load_bitmaps(...);
 #endif
-#ifndef NOPROTO_computer_sound_free_sample_wrapper
-void computer_sound_free_sample_wrapper(...);
+#ifndef NOPROTO_computer_free_sounds
+void computer_free_sounds(...);
 #endif
 #ifndef NOPROTO_config_12e8c
 void config_12e8c(...);

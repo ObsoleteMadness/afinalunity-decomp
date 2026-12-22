@@ -58,16 +58,16 @@
 /** Current hail request record (who is being hailed and the response state) used by the bridge speech code. [inf] Was Ghidra DAT_00211580 (DOS 0x211580). */
 #define g_hail_info (DAT_00211580)
 
-/** Rectangle field written by computer_54dbf (starts at 0x210340; this is +2). [inf] Was Ghidra DAT_00210342 (DOS 0x210342). */
+/** Rectangle field written by computer_on_set_course (starts at 0x210340; this is +2). [inf] Was Ghidra DAT_00210342 (DOS 0x210342). */
 #define g_computer_rect_x0 (DAT_00210342)
 
-/** Rectangle field written by computer_54dbf. [inf] Was Ghidra DAT_00210346 (DOS 0x210346). */
+/** Rectangle field written by computer_on_set_course. [inf] Was Ghidra DAT_00210346 (DOS 0x210346). */
 #define g_computer_rect_y0 (DAT_00210346)
 
-/** Rectangle field written by computer_54dbf (word pair at +0 and +2). [inf] Was Ghidra DAT_00210348 (DOS 0x210348). */
+/** Rectangle field written by computer_on_set_course (word pair at +0 and +2). [inf] Was Ghidra DAT_00210348 (DOS 0x210348). */
 #define g_computer_rect_x1 (DAT_00210348)
 
-/** Rectangle field written by computer_54dbf. [inf] Was Ghidra DAT_0021034c (DOS 0x21034c). */
+/** Rectangle field written by computer_on_set_course. [inf] Was Ghidra DAT_0021034c (DOS 0x21034c). */
 #define g_computer_rect_y1 (DAT_0021034c)
 
 /** Non-zero once the computer rectangle has been set. [inf] Was Ghidra DAT_00210350 (DOS 0x210350). */

@@ -180,13 +180,13 @@ void universe_load(AstroSector **out)
 /** @brief (not yet identified)
  *  @note Mac TrekGame.ppc: 0x11992c.
  *  @note DOS VA 0x5b9c7, 58 bytes. */
-void universe_5b9c7(uint param_1,uint *param_2,uint *param_3,uint *param_4)
-
+void universe_5b9c7(int packed,uint *low,uint *middle,uint *high)
 {
-  *param_2 = param_1 & 7;
-  *param_3 = (int)param_1 >> 3 & 7;
-  *param_4 = (int)param_1 >> 6 & 7;
-  return;
+  *low = packed & 7;
+  packed >>= 3;
+  *middle = packed & 7;
+  packed >>= 3;
+  *high = packed & 7;
 }
 
 /** Roll how many planets a system has (seeded by the system's seed): a system with bit 1 has one 10% of the
@@ -754,31 +754,29 @@ bool universe_any_planet_bit1(AstroSystem *sys)
  *  @note Mac TrekGame.ppc: 0x11ad0c.
  *  @note DOS VA 0x5ce7a, 219 bytes. */
 int universe_5ce7a(int param_1)
-
 {
-  int local_20;
-  int local_1c;
-  int local_18;
-  int local_14;
-  
+  int count;
+  AstroPlanet *planet;
+  int i;
+
   if (*(int *)(param_1 + 0x3c) == 0) {
-    local_20 = 0;
+    return 0;
   }
-  else {
-    local_1c = 0;
-    local_18 = *(int *)(param_1 + 0x3c);
-    for (local_14 = 0; local_14 < *(int *)(param_1 + 0x2c); local_14++) {
-      if ((*(unsigned *)(local_18 + 0x20) & 0x10) != 0) {
-        local_1c++;
-      }
-      local_18 = local_18 + 0x34;
+  count = 0;
+  planet = *(AstroPlanet **)(param_1 + 0x3c);
+  for (i = 0; i < *(int *)(param_1 + 0x2c); i++) {
+    if ((bool)(*((byte *)planet + 0x20) & 0x10)) {
+      count++;
     }
-    if (((local_1c == 0) && (*(int *)(param_1 + 0x14) + *(int *)(param_1 + 0xc) * 1000000 + *(int *)(param_1 + 0x10) * 1000 == 0x53f7631)) && ((*(unsigned *)(g_body_visited_flags + (*(int *)(param_1 + 2) >> 0x10) * 2) & 0x10) != 0)) {
-      local_1c = 1;
-    }
-    local_20 = local_1c;
+    planet++;
   }
-  return local_20;
+  if (count == 0) {
+    int position = *(int *)(param_1 + 0xc) * 1000000 + *(int *)(param_1 + 0x10) * 1000 + *(int *)(param_1 + 0x14);
+    if (position == 0x53f7631 && ((bool)((*(short **)&g_body_visited_flags)[*(int *)(param_1 + 2) >> 0x10] & 0x10) ? 1 : 0)) {
+      count = 1;
+    }
+  }
+  return count;
 }
 
 extern signed char g_gen_orbit;          /**< DOS 0x21084e: next orbit slot while a system's planets are made */
@@ -1295,42 +1293,43 @@ void universe_5e207(undefined4 param_1)
   return;
 }
 
+extern int DAT_00160600[14];                /**< the voice line of each ship system when an encounter damages it */
+extern short DAT_00160638[2][14];            /**< the chance (percent) of that damage, for encounter kinds 0x44 and 0x45 */
 /** @brief (not yet identified)
  *  @note DOS VA 0x5e254, 295 bytes. */
-uint universe_5e254(uint param_1)
-
+void universe_5e254(uint param_1)
 {
-  int local_22c;
-  int local_228;
-  int local_224;
-  uint local_220;
-  int local_21c;
-  int local_218;
-  int local_18;
-  int local_14;
-  
-  local_218 = 0;
-  local_18 = param_1;
-  if ((unsigned)0x43 < local_18) {
-    if (local_18 < 0x45) {
-      local_21c = 0;
-    }
-    else if (local_18 == 0x45) {
-      local_21c = 1;
-    }
+  int before;
+  bool unused;
+  int system;
+  int after;
+  char text[512];
+  int kind;
+  int chance;
+
+  text[0] = 0;
+  switch (param_1) {
+    case 0x44:
+      kind = 0;
+      break;
+    case 0x45:
+      kind = 1;
+      break;
+    default:
+      break;
   }
-  for (local_220 = 1; (int)local_220 < 0xe; local_220 = local_220 + 1) {
-    if ((int)(diff_random(99) & 0xffff) < (*(int *)(local_220 * 2 + local_21c * 0x1c + 0x160636)) >> 0x10) {
-      damage_cannot_perform_damagegetsystem(0,local_220);
-      damage_unknown_ship_system(0,local_220,3);
-      damage_cannot_perform_damagegetsystem(0,local_220);
-      if (*(int *)(local_220 * 4 + 0x160600) != 0) {
-        voice_play(*(undefined4 *)(local_220 * 4 + 0x160600),1);
+  unused = 1;
+  for (system = 1; system < 14; system++) {
+    chance = DAT_00160638[kind][system];
+    if ((ushort)diff_random(99) < chance) {
+      before = damage_cannot_perform_damagegetsystem(0,system);
+      damage_unknown_ship_system(0,system,3);
+      after = damage_cannot_perform_damagegetsystem(0,system);
+      if (DAT_00160600[system] != 0) {
+        voice_play(DAT_00160600[system],1);
       }
     }
-    local_18 = local_220;
   }
-  return local_18;
 }
 
 /** @brief (not yet identified)

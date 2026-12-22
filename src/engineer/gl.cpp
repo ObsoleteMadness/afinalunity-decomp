@@ -930,29 +930,31 @@ void gl_palette_rotate(int from, int to)
 /** @brief (not yet identified)
  *  @note DOS VA 0x71c37, 246 bytes. */
 void gl_71c37(uint *param_1)
-
 {
-  int iVar1;
-  uint local_18;
-  int local_14;
-  
-  for (local_18 = 0; local_18 < *param_1; local_18++) {
-    if (((*(int *)(param_1[1] + local_18 * 0x54 + 0x1c) == 4) && (iVar1 = *(int *)(param_1[1] + local_18 * 0x54 + 0x20), *(int *)(iVar1 + 0x2c))) && ((*(unsigned *)(iVar1 + 0x18) & 0x10) != 0)) {
-      iVar1 = *(int *)(iVar1 + 0x2c);
-      if (*(int *)(iVar1 + 0x60) > 0) {
-        local_14 = 0x10;
+  int gauge;
+  int unit;
+  uint i;
+  int color;
+
+  for (i = 0; i < *param_1; i++) {
+    if (*(int *)(param_1[1] + i * 0x54 + 0x1c) == 4) {
+      gauge = *(int *)(param_1[1] + i * 0x54 + 0x20);
+      if (*(int *)(gauge + 0x2c) != 0 && (bool)(*(byte *)(gauge + 0x18) & 0x10)) {
+        unit = *(int *)(gauge + 0x2c);
+        if (*(int *)(unit + 0x60) > 0) {
+          color = 0x10;
+        }
+        else {
+          color = 0x23;
+        }
+        color *= 3;
+        (&g_palette)[*(int *)(unit + 0x2c) * 3] = (&g_palette)[color];
+        (&g_palette_c0_g)[*(int *)(unit + 0x2c) * 3] = (&g_palette_c0_g)[color];
+        (&g_palette_c0_b)[*(int *)(unit + 0x2c) * 3] = (&g_palette_c0_b)[color];
       }
-      else {
-        local_14 = 0x23;
-      }
-      local_14 = local_14 * 3;
-      (&g_palette)[*(int *)(iVar1 + 0x2c) * 3] = (&g_palette)[local_14];
-      (&g_palette_c0_g)[*(int *)(iVar1 + 0x2c) * 3] = (&g_palette_c0_g)[local_14];
-      (&g_palette_c0_b)[*(int *)(iVar1 + 0x2c) * 3] = (&g_palette_c0_b)[local_14];
     }
   }
   gl_palette_queue(1,0xc,&g_palette_c1);
-  return;
 }
 
 /** @brief (not yet identified)

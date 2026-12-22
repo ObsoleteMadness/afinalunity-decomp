@@ -2112,10 +2112,10 @@ bool astro_engage(signed char under_way)
     g_astro_screen.distance = distance;
     astro_update_travel_time();
     float days = g_astro_screen.distance_parts[0] * 360.0;
-    days += g_astro_screen.distance_parts[1] * 30.0;
+    days = days + g_astro_screen.distance_parts[1] * 30.0;
     days += g_astro_screen.distance_parts[2];
-    days += g_astro_screen.distance_parts[3] / 24.0;
-    days += g_astro_screen.distance_parts[4] / 1440.0;
+    days = days + g_astro_screen.distance_parts[3] / 24.0;
+    days = days + g_astro_screen.distance_parts[4] / 1440.0;
     days += g_astro_screen.distance_parts[5] / 86400.0;
     switch ((unsigned char)g_astro_screen.speed_mode) {
       case 0:
@@ -2133,7 +2133,7 @@ bool astro_engage(signed char under_way)
     long sx = g_ast->destination_space.x - g_ast->origin_space.x;
     sx *= sx;
     long sy = g_ast->destination_space.y - g_ast->origin_space.y;
-    sy *= sy;
+    sy = sy * sy;
     long sz = g_ast->destination_space.z - g_ast->origin_space.z;
     sz = sz * sz;
     g_ast->journey_distance = sqrt((double)sx + sy + sz);

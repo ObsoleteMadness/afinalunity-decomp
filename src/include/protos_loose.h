@@ -589,10 +589,10 @@ int astromap_51ad4(...);
 void astromap_51b81(int param_1,char param_2,char param_3,char param_4,char param_5,char param_6,char param_7);
 #endif
 #ifndef NOPROTO_astromap_51e4c
-void astromap_51e4c(...);
+void astromap_51e4c(void *self,unsigned short x,unsigned short y,unsigned short z);
 #endif
 #ifndef NOPROTO_astromap_51ed8
-void astromap_51ed8(undefined2 *param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4);
+void astromap_51ed8(void *self,unsigned short x,unsigned short y,unsigned short z);
 #endif
 #ifndef NOPROTO_astromap_51f64
 undefined4 astromap_51f64(...);
@@ -4583,7 +4583,7 @@ void universe_5e1ba(...);
 void universe_5e207(...);
 #endif
 #ifndef NOPROTO_universe_5e254
-uint universe_5e254(...);
+void universe_5e254(...);
 #endif
 #ifndef NOPROTO_universe_5e55c
 undefined1 universe_5e55c(...);

@@ -461,12 +461,9 @@ int units_fire_phaser_banks(int param_1,float param_2,int param_3,char param_4)
       if (*(int *)(u + 0x30) < need) {
         need = *(int *)(u + 0x30);
       }
-      total += weapons_beam_damage(param_3,need);
+      total += weapons_beam_damage(param_3,(int)need);
       if (param_4 != (char)0) {
-        float left;
-        left = *(int *)(u + 0x30);
-        left = left - need;
-        *(int *)(u + 0x30) = (int)left;
+        *(int *)(u + 0x30) -= need;
       }
       fired++;
       mono_print("Phaser bank %s delivered %d energy\n",u,*(undefined4 *)(u + 0x30));

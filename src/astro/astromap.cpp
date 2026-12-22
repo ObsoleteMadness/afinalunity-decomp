@@ -324,16 +324,15 @@ undefined4 astromap_50d03(int x,int y,int z)
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
  *  @note DOS VA 0x50ef5, 95 bytes. */
 void astromap_50ef5(Menu *param_1)
-
 {
-  Menu *pMStack_18;
-  
-  for (pMStack_18 = param_1; pMStack_18 != (Menu *)0x0;
-      pMStack_18 = *(Menu **)((int)&pMStack_18->field5_0x6 + 2)) {
-    sprite_free(*(undefined4 *)(*(int *)pMStack_18 + 0x10),"..\\astro\\astromap.cpp",0xcb);
+  int *node;
+  int entry;
+
+  for (node = (int *)param_1; node != 0; node = (int *)node[2]) {
+    entry = *node;
+    sprite_free(*(undefined4 *)(entry + 0x10),"..\\astro\\astromap.cpp",0xcb);
   }
   Menu::lists_free(param_1,sprite_free);
-  return;
 }
 
 extern double _DAT_000f6069;
@@ -544,7 +543,7 @@ AstroPt12 *astromap_51b4d(AstroPt12 *dst, AstroPt12 *src)
 void astromap_51bd7(int param_1,ushort *param_2,ushort *param_3)
 
 {
-  astromap_51e4c(param_1,(uint)*param_2,(uint)param_2[1],(uint)param_2[2]);
+  astromap_51e4c((void *)param_1,(uint)*param_2,(uint)param_2[1],(uint)param_2[2]);
   astromap_51ed8((undefined2 *)(param_1 + 6),(uint)*param_3,(uint)param_3[1],(uint)param_3[2]);
   return;
 }
@@ -554,7 +553,7 @@ void astromap_51bd7(int param_1,ushort *param_2,ushort *param_3)
 void astromap_51c4f(int param_1,ushort *param_2)
 
 {
-  astromap_51e4c(param_1,(uint)*param_2,(uint)param_2[1],(uint)param_2[2]);
+  astromap_51e4c((void *)param_1,(uint)*param_2,(uint)param_2[1],(uint)param_2[2]);
   astromap_51ed8((undefined2 *)(param_1 + 6),0,0,0);
   return;
 }
@@ -571,10 +570,8 @@ AstroPt12 *astromap_51caa(AstroPt12 *dst, AstroPt12 *src)
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
  *  @note DOS VA 0x51cde, 61 bytes. */
 undefined4 * astromap_51cde(undefined4 *param_1,undefined4 *param_2)
-
 {
-  *param_1 = *param_2;
-  *(undefined2 *)(param_1 + 1) = *(undefined2 *)(param_2 + 1);
+  *(Coord3 *)param_1 = *(Coord3 *)param_2;
   astromap_51ed8((undefined2 *)((int)param_1 + 6),0,0,0);
   return param_1;
 }
@@ -582,11 +579,9 @@ undefined4 * astromap_51cde(undefined4 *param_1,undefined4 *param_2)
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
  *  @note DOS VA 0x51d1b, 61 bytes. */
 int astromap_51d1b(int param_1,undefined4 *param_2)
-
 {
-  *(undefined4 *)(param_1 + 6) = *param_2;
-  *(undefined2 *)(param_1 + 10) = *(undefined2 *)(param_2 + 1);
-  astromap_51e4c(param_1,0,0,0);
+  ((Coord3 *)param_1)[1] = *(Coord3 *)param_2;
+  astromap_51e4c((void *)param_1,0,0,0);
   return param_1;
 }
 
@@ -611,15 +606,16 @@ void astromap_51db4(void)
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
  *  @note DOS VA 0x51dc5, 135 bytes. */
 undefined2 * astromap_51dc5(undefined2 *param_1,undefined2 *param_2)
-
 {
-  *param_1 = *param_2;
-  param_1[1] = param_2[1];
-  param_1[2] = param_2[2];
-  param_1[3] = param_2[3];
-  param_1[4] = param_2[4];
-  param_1[5] = param_2[5];
-  return param_2 + 6;
+  short *in = (short *)param_2;
+
+  param_1[0] = *in++;
+  param_1[1] = *in++;
+  param_1[2] = *in++;
+  param_1[3] = *in++;
+  param_1[4] = *in++;
+  param_1[5] = *in++;
+  return (undefined2 *)in;
 }
 
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)

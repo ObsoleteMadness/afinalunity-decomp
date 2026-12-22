@@ -6,6 +6,7 @@
 #include <math.h>
 #include "classes.h"
 #include "globals.h"
+#include "resmgr.h"
 #define NOPROTO_mech_could_create_engineering
 #define NOPROTO_resmgr_free_entry_data
 #define NOPROTO_mech_engineering_reduced
@@ -135,7 +136,7 @@ int runtime_b0b03(...);
 int runtime_b1bbd(...);
 EngEnv * mech_could_create_engineering(void);
 bool mech_engineering_reduced(void);
-undefined4 mech_engineering_structure_seems(void);
+bool mech_engineering_structure_seems(void);
 bool mech_engineering_destroyed(void);
 int mech_engineering_frame(void);
 uint mech_run_engineering_panels(void);
@@ -191,42 +192,39 @@ bool mech_engineering_reduced(void)
 #undef DAT_001896a0
 
 #define DAT_001896a0 (*(int **)&DAT_001896a0)
-undefined4 mech_engineering_structure_seems(void)
-
+bool mech_engineering_structure_seems(void)
 {
-  undefined1 *puVar1;
-  int local_24;
-  int local_20;
-  int local_1c;
-  int local_18;
-  int local_14;
-  
-  local_20 = 0;
-  local_24 = 0;
-  local_18 = 0;
-  local_1c = 0;
+  int unused_a;
+  int unused_b;
+  int unused_c;
+  int unused_d;
+
+  unused_a = 0;
+  unused_b = 0;
+  unused_c = 0;
+  unused_d = 0;
   g_flight_flag_d = 0;
   if (DAT_001896a0 == 0) {
-    mono_print("%s\n","Engineering structure seems awfully null",0,0,0,0);
+    mono_print("%s\n","Engineering structure seems awfully null");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\mech.cpp",0x176);
     sttng_fatal_error(0,"Engineering structure seems awfully null",config_error_exit_code());
   }
-  if ((signed char)mech_could_allocate_enough() == '\0') {
-    mono_print("%s\n","Bye",0,0,0,0);
+  if (!(bool)mech_could_allocate_enough()) {
+    mono_print("%s\n","Bye");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\engineer\\mech.cpp",0x179);
     sttng_fatal_error(0,"Bye",config_error_exit_code());
   }
-  mono_mouse_reset(DAT_001896a0 + 4);
+  mono_mouse_reset((int)DAT_001896a0 + 4);
   cpputils_show_picture("eng00a.pic",0x21);
   awayteam_update_span_bounds(0,0,0x27f,0x1df);
   sprite_2769f();
   gl_link_unit_gauges(g_player_ship);
-  mouse_wait_release(DAT_001896a0 + 4);
-  puVar1 = (undefined1 *)(DAT_001896a0);
-  g_space_flags = g_space_flags | 1;
-  *DAT_001896a0 = 0;
-  return (int)(1);
+  mouse_wait_release((int)DAT_001896a0 + 4);
+  g_space_flags |= 1;
+  *(char *)DAT_001896a0 = 0;
+  return 1;
 }
+
 #undef DAT_001896a0
 
 /** Free the engineering environment (DOS 0x1896a0) if there is one.
@@ -1102,8 +1100,6 @@ extern EngPanelImages *g_eng_images;   /**< DOS 0x1896a0: the engineering enviro
  *  @note DOS VA 0x6cf07 [asm]. */
 void mech_engineering_free(void)
 {
-  int result;
-  MrgArchive *archive;
   unsigned i;
 
   for (i = 0; i < 5; i++) {
@@ -1113,58 +1109,34 @@ void mech_engineering_free(void)
   }
   sprite_free(*(int *)(DAT_001896a0 + 0x84), "..\\engineer\\mech.cpp", 0x584);
   if (g_mech_create_failed != 0) {
-    archive = (MrgArchive *)g_mech_create_failed;
-    if (archive != 0)
-      result = util_free(resmgr_free_entry_data(archive, 0));
-    else
-      result = 0;
+    delete *(MrgFile **)&g_mech_create_failed;
     g_mech_create_failed = 0;
   }
   memset((void *)(DAT_001896a0 + 0x88), 0, 0x14);
 }
 
 void * mech_oops_could_create(undefined4 param_1)
-
 {
-  {
-  int local_2c;
-  int local_34;
-  int local_1c;
-  int local_14;
-  int local_28;
-  uint local_24;
-  void *pvVar2;
-  int local_30;
-  int local_20;
-  int local_18;
+  uint i;
+  int *images;
+  uint count;
 
   if (g_mech_create_failed != 0) {
-    if (g_mech_create_failed != 0) {
-      util_free(((Menu *)resmgr_free_entry_data((MrgArchive *)g_mech_create_failed,0)));
-    }
+    delete *(MrgFile **)&g_mech_create_failed;
     g_mech_create_failed = 0;
   }
-  pvVar2 = util_alloc_zeroed(0x10,"..\\engineer\\mech.cpp",0x5aa);
-  if (pvVar2 != (void *)0x0) {
-    local_34 = resmgr_21aa9(pvVar2,param_1);
-  }
-  else {
-    local_34 = 0;
-  }
-  g_mech_create_failed = local_34;
-  local_30 = phasanim_42d80(local_34);
-  pvVar2 = _ncalloc((int)local_30 << 2,"BITMPS","..\\engineer\\mech.cpp",0x5ae);
-  if (pvVar2 == (void *)0x0) {
+  *(MrgFile **)&g_mech_create_failed = new ("..\\engineer\\mech.cpp",0x5aa) MrgFile((const char *)param_1);
+  count = (short)phasanim_42d80(g_mech_create_failed);
+  images = (int *)_ncalloc(count << 2,"BITMPS","..\\engineer\\mech.cpp",0x5ae);
+  if (images == 0) {
     mono_print("Oops! Could not create bitmap lookup table!");
   }
-  for (local_24 = 0; local_24 < (uint)(int)local_30; local_24++) {
-    local_2c = resmgr_entry_ptr(g_mech_create_failed,(int)(short)local_24);
-    *(int *)(local_24 * 4 + (int)pvVar2) = local_2c;
+  for (i = 0; i < count; i++) {
+    images[i] = resmgr_entry_ptr(g_mech_create_failed,(short)i);
   }
-  *(undefined4 *)(DAT_001896a0 + 0x88) = g_space_env_c;
-  *(undefined4 *)(DAT_001896a0 + 0x8c) = g_space_env_a;
-  return pvVar2;
-  }
+  *(undefined4 *)((char *)DAT_001896a0 + 0x88) = g_space_env_c;
+  *(undefined4 *)((char *)DAT_001896a0 + 0x8c) = g_space_env_a;
+  return images;
 }
 
 /** Hide the five engineering panel windows: each window (panel image record +0) gets visible byte 0, hidden

@@ -7,7 +7,7 @@ Where `MERGED.tsv` lists an address, its source supplies the score. The module b
 
 | scope | functions | bytes | functions covered | bytes covered | exact functions | exact bytes | close | weighted |
 |---|---|---|---|---|---|---|---|---|
-| **game code** | 1832 | 650490 | 1832/1832 (100.0%) | 100.0% | 1763/1832 | 90.1% | 99.3% | 99.7% |
+| **game code** | 1832 | 650490 | 1832/1832 (100.0%) | 100.0% | 1763/1832 | 90.1% | 99.4% | 99.7% |
 | runtime library | 1129 | 213186 | 362/1129 (32.1%) | 37.1% | 325/1129 | 28.6% | 29.9% | 34.7% |
 
 ## By module (game code), worst first
@@ -15,7 +15,7 @@ Where `MERGED.tsv` lists an address, its source supplies the score. The module b
 | module | functions | bytes | functions covered | bytes covered | exact functions | exact bytes | close | weighted |
 |---|---|---|---|---|---|---|---|---|
 | energize | 1 | 1681 | 1/1 (100.0%) | 100.0% | 0/1 | 0.0% | 0.0% | 61.1% |
-| sounds | 33 | 8142 | 33/33 (100.0%) | 100.0% | 30/33 | 74.6% | 79.0% | 91.9% |
+| sounds | 33 | 8142 | 33/33 (100.0%) | 100.0% | 30/33 | 74.6% | 85.1% | 92.6% |
 | dounzip | 21 | 6880 | 21/21 (100.0%) | 100.0% | 17/21 | 69.8% | 86.8% | 97.2% |
 | menu | 14 | 3513 | 14/14 (100.0%) | 100.0% | 13/14 | 77.0% | 100.0% | 99.4% |
 | inflate | 9 | 6459 | 9/9 (100.0%) | 100.0% | 8/9 | 70.8% | 100.0% | 99.6% |
@@ -94,7 +94,6 @@ The 20 highest ranked game routines by original size × (1 − instruction simil
 | `0x22828` | `sounds_load_ambient_track` | [lib/sounds_opt.cpp](lib/sounds_opt.cpp) | 1212 | 50.88% |
 | `0x4b746` | `astro_draw_sector_view` | [astro/astro.cpp](astro/astro.cpp) | 2900 | 95.49% |
 | `0x1602c` | `zip_add_entry` | [lib/dounzip.cpp](lib/dounzip.cpp) | 644 | 86.60% |
-| `0x21cf0` | `sounds_init` | [lib/sounds_opt.cpp](lib/sounds_opt.cpp) | 501 | 88.37% |
 | `0x162b0` | `zip_add_file` | [lib/dounzip.cpp](lib/dounzip.cpp) | 188 | 70.51% |
 | `0x4629e` | `astro_engage` | [astro/astro.cpp](astro/astro.cpp) | 712 | 93.73% |
 | `0xa8ae4` | `Object::unload` | [newobj/object.cpp](newobj/object.cpp) | 1244 | 97.08% |
@@ -110,6 +109,7 @@ The 20 highest ranked game routines by original size × (1 − instruction simil
 | `0x77ee9` | `ai_aim_beside_target` | [engineer/ai.cpp](engineer/ai.cpp) | 349 | 97.17% |
 | `0x70220` | `gl_link_unit_gauges` | [engineer/gl.cpp](engineer/gl.cpp) | 528 | 98.27% |
 | `0x2b9e4` | `mono_debug_init` | [lib/win.cpp](lib/win.cpp) | 1333 | 99.42% |
+| `0x99c17` | `help_option_switches` | [space/help.cpp](space/help.cpp) | 861 | 99.11% |
 
 ## Excluded catalog entries
 
@@ -120,11 +120,11 @@ The catalog lists these addresses separately. Their contents are data, padding, 
 | `0x10003` | 13 | _TEXT alignment nops |
 | `0x20cde` | 14 | newwins static dtor record |
 | `0x42d14` | 32 | phasanim static dtor and ScreenPoint typesig |
-| `0x6f06b` | 15 | damage_apply_command case 1 |
-| `0x6f07a` | 14 | damage_apply_command case 2 |
-| `0x6f088` | 31 | damage_apply_command case 3 |
-| `0x6f0a7` | 75 | damage_apply_command case 4 |
-| `0x6f0f2` | 7 | damage_apply_command epilogue |
+| `0x6f06b` | 15 | damage_6efec case 1 |
+| `0x6f07a` | 14 | damage_6efec case 2 |
+| `0x6f088` | 31 | damage_6efec case 3 |
+| `0x6f0a7` | 75 | damage_6efec case 4 |
+| `0x6f0f2` | 7 | damage_6efec epilogue |
 | `0xb8fbe` | 22 | rotate_axis case 1 |
 | `0xb8fd4` | 22 | rotate_axis case 2 |
 | `0xb8fea` | 22 | rotate_axis case 4 |

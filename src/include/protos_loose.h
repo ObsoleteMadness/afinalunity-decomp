@@ -3665,11 +3665,11 @@ undefined4 sounds_init(...);
 #ifndef NOPROTO_sounds_shutdown
 void sounds_shutdown(...);
 #endif
-#ifndef NOPROTO_sounds_2232c
-int sounds_2232c(Menu *sample);
+#ifndef NOPROTO_sound_name
+int sound_name(Menu *sample);
 #endif
-#ifndef NOPROTO_sound_set_volume
-void sound_set_volume(...);
+#ifndef NOPROTO_sound_set_pan
+void sound_set_pan(...);
 #endif
 #ifndef NOPROTO_sounds_load_ambient_track
 void sounds_load_ambient_track(char *filename, char repeat, int file_offset, int volume);
@@ -3677,8 +3677,8 @@ void sounds_load_ambient_track(char *filename, char repeat, int file_offset, int
 #ifndef NOPROTO_sounds_enable_ambient
 void sounds_enable_ambient(char param_1);
 #endif
-#ifndef NOPROTO_sounds_22e50
-bool sounds_22e50(...);
+#ifndef NOPROTO_sounds_ambient_playing
+bool sounds_ambient_playing(...);
 #endif
 #ifndef NOPROTO_sounds_fill_playback_buffer
 undefined4 sounds_fill_playback_buffer(...);
@@ -3695,20 +3695,20 @@ void sounds_lock_timer(...);
 #ifndef NOPROTO_sounds_unlock_timer
 void sounds_unlock_timer(...);
 #endif
-#ifndef NOPROTO_sounds_2378c
-void sounds_2378c(...);
+#ifndef NOPROTO_sounds_timer_tick
+void sounds_timer_tick(...);
 #endif
-#ifndef NOPROTO_sounds_2379c
-void sounds_2379c(...);
+#ifndef NOPROTO_sounds_timer_tick_end
+void sounds_timer_tick_end(...);
 #endif
-#ifndef NOPROTO_sounds_237a0
-void sounds_237a0(...);
+#ifndef NOPROTO_sounds_set_master_volume
+void sounds_set_master_volume(...);
 #endif
-#ifndef NOPROTO_sounds_237d8
-void sounds_237d8(...);
+#ifndef NOPROTO_sounds_fade_volume_step
+void sounds_fade_volume_step(...);
 #endif
-#ifndef NOPROTO_sounds_fade_step
-undefined4 sounds_fade_step(...);
+#ifndef NOPROTO_sounds_fade_palette_step
+undefined4 sounds_fade_palette_step(...);
 #endif
 #ifndef NOPROTO_sounds_play_sprite_sound
 SpriteSound * sounds_play_sprite_sound(char param_1,char param_2,char *param_3);
@@ -3716,17 +3716,17 @@ SpriteSound * sounds_play_sprite_sound(char param_1,char param_2,char *param_3);
 #ifndef NOPROTO_sounds_play_cue_blocking
 void sounds_play_cue_blocking(...);
 #endif
-#ifndef NOPROTO_sounds_play_sample
-void sounds_play_sample(...);
+#ifndef NOPROTO_sound_play
+void sound_play(...);
 #endif
-#ifndef NOPROTO_sounds_set_channel_mode
-void sounds_set_channel_mode(...);
+#ifndef NOPROTO_sounds_fade
+void sounds_fade(...);
 #endif
 #ifndef NOPROTO_sounds_service
 void sounds_service(...);
 #endif
-#ifndef NOPROTO_sounds_tried_stop_null
-void sounds_tried_stop_null(...);
+#ifndef NOPROTO_sound_stop
+void sound_stop(...);
 #endif
 #ifndef NOPROTO_space_80700
 undefined4 space_80700(...);

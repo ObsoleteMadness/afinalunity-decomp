@@ -395,7 +395,7 @@ void flight_combined_reactor_output(int ship)
     return;
   }
   sound_cue_play(0x71, 0);
-  sounds_set_channel_mode(2, 2);
+  sounds_fade(2, 2);
   cpputils_clear_screen(0);
   movie_19dc1(util_random_below(((int)g_movie_pick_range >> 0x18) - 1) + 0x15, movieName);
   movie_play(movieName);

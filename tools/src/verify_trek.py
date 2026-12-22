@@ -137,6 +137,8 @@ def disasm_funcs(obj):
     for o, nm in omf_publics(obj):
         if o not in seen and not nm.startswith("W?"):
             funcs.append((o, nm))
+    # empty functions that only bound a locked code range: the compiler folds them into a `ret` of the function before them
+    funcs = [x for x in funcs if not re.search(r"_code_(start|end)$", x[1])]
     funcs.sort()
     if result.returncode and not funcs:   # wdisasm can exit non-zero (e.g. on data it cannot decode) after printing the whole listing
         raise RuntimeError((result.stdout + result.stderr).strip()[:300] or f"wdisasm exited with {result.returncode}")

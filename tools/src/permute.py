@@ -249,7 +249,8 @@ def mutants(root, types, loose):
             if n.k == "s" and not isdecl(n):
                 for m in expr_muts(re.sub(r"^return\s+", "", n.t)) if not n.t.startswith(("delete", "goto", "break", "continue")) else []:
                     pre = "return " if re.match(r"return\b", n.t) else ""
-                    if re.match(r"return\b", n.t) and ("!" in m[:1] or m.endswith(("!= 0", "== 0"))): continue
+                    # only conditions may gain or lose a test against zero: `x -= n` once became `x -= n != 0`
+                    if len(re.findall(r"!=|==|!(?!=)", m)) != len(re.findall(r"!=|==|!(?!=)", n.t)): continue
                     at(bi, lambda q, c, m=pre + m: setattr(q.body[i], "t", m))
                 m = re.match(r"^([\w.\->\[\]]+) = \1 ([-+*/|&^]) ([^-+*/|&^<>?]+)$", n.t)
                 if m: at(bi, lambda q, c: setattr(q.body[i], "t", f"{m.group(1)} {m.group(2)}= {m.group(3)}"))

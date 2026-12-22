@@ -15,6 +15,7 @@
 #include <string.h>
 #include <i86.h>
 #include "fvd_codec.h"
+#include "vesa_vbe.h"
 
 extern short g_fvf_locked;                  /**< DOS 0x168a50: nonzero while the codec is locked */
 extern unsigned char g_fvf_tables_a[];      /**< DOS 0x16d25c: codec data (output state, 0x400 bytes locked) */
@@ -122,19 +123,6 @@ int fvflock_dead_b322b(void)
 }
 
 #pragma pack(1)
-/** VBE mode information block (4F01h): only the fields the codec reads are named. */
-typedef struct {
-    unsigned short mode_attributes;     /**< +0x00 */
-    unsigned char  win_a_attributes;    /**< +0x02 bit 0 present, bit 1 readable, bit 2 writable */
-    unsigned char  win_b_attributes;    /**< +0x03 */
-    unsigned short win_granularity;     /**< +0x04 in KB */
-    unsigned short win_size;            /**< +0x06 */
-    unsigned short win_a_segment;       /**< +0x08 */
-    unsigned short win_b_segment;       /**< +0x0a */
-    unsigned long  win_func;            /**< +0x0c real-mode far pointer of the window function */
-    unsigned char  rest[0x6d - 0x10];
-} VbeModeInfo;
-
 /** DPMI 0300h real-mode register structure (0x32 bytes). */
 typedef struct {
     unsigned long edi, esi, ebp, reserved, ebx, edx, ecx, eax;
@@ -148,7 +136,7 @@ extern short g_svga_bank_step;              /**< DOS 0x168a4e: chipset bank step
 extern short g_svga_bank_step_b;            /**< DOS 0x168a4c: second-window bank step [inf] */
 extern short g_vesa_no_winfunc;             /**< DOS 0x186970: nonzero: the mode has no window function, svga_bank_vesa uses int 10h */
 extern unsigned long g_vesa_winfunc;        /**< DOS 0x18692c: the mode's real-mode window function (far pointer) */
-extern VbeModeInfo g_vesa_mode_info;        /**< DOS 0x211742: the mode info vesa_get_mode_info copied out */
+extern VBE_modeInfo g_vesa_mode_info;        /**< DOS 0x211742: the mode info vesa_get_mode_info copied out */
 extern DpmiRealRegs g_vesa_rm_regs;         /**< DOS 0x211710: real-mode registers of the 4F01h call */
 extern unsigned long g_vesa_dos_buffer;     /**< DOS 0x211704: linear address of the DOS buffer the BIOS fills */
 extern unsigned char g_vesa_win_a_usable;   /**< DOS 0x186973: 3 when window A is readable and writable or present, else 0 */
@@ -222,11 +210,11 @@ void *svga_select_bank_switch(unsigned short chipset)
         if (vesa_get_mode_info(0x101) != 0x4f)
             return 0;
         g_vesa_no_winfunc = 0;
-        if (g_vesa_mode_info.win_func == 0)
+        if (g_vesa_mode_info.WinFuncPtr == 0)
             g_vesa_no_winfunc = 1;
         else
-            g_vesa_winfunc = g_vesa_mode_info.win_func;
-        _fmemcpy((void __far *)&g_vesa_winfunc, (void __far *)&g_vesa_mode_info.win_func, 4);
+            g_vesa_winfunc = g_vesa_mode_info.WinFuncPtr;
+        _fmemcpy((void __far *)&g_vesa_winfunc, (void __far *)&g_vesa_mode_info.WinFuncPtr, 4);
         g_svga_chipset_name = "Vesa";
         break;
     case 8:
@@ -323,9 +311,9 @@ short vesa_get_mode_info(unsigned short mode)
     r.w.dx = sel;
     ((int (*)())int386x)(intno, &r, &r, &s);
 
-    g_vesa_gran_shift = (unsigned char)g_vesa_mode_info.win_granularity;
+    g_vesa_gran_shift = (unsigned char)g_vesa_mode_info.WinGranularity;
     g_vesa_gran_shift = 0;
-    switch (g_vesa_mode_info.win_granularity) {
+    switch (g_vesa_mode_info.WinGranularity) {
     case 1:  g_vesa_gran_shift = 6; break;
     case 2:  g_vesa_gran_shift = 5; break;
     case 4:  g_vesa_gran_shift = 4; break;
@@ -334,16 +322,16 @@ short vesa_get_mode_info(unsigned short mode)
     case 32: g_vesa_gran_shift = 1; break;
     case 64: g_vesa_gran_shift = 0; break;
     }
-    g_vesa_mode_info.win_a_attributes &= 7;
+    g_vesa_mode_info.WinAAttributes &= 7;
     g_vesa_win_a_usable = 0;
-    switch (g_vesa_mode_info.win_a_attributes) {
+    switch (g_vesa_mode_info.WinAAttributes) {
     case 3: g_vesa_win_a_usable = 2;
     case 5: g_vesa_win_a_usable = 1;
     case 7: g_vesa_win_a_usable = 3;
     }
-    g_vesa_mode_info.win_b_attributes &= 7;
+    g_vesa_mode_info.WinBAttributes &= 7;
     g_vesa_win_b_usable = 0;
-    switch (g_vesa_mode_info.win_b_attributes) {
+    switch (g_vesa_mode_info.WinBAttributes) {
     case 3: g_vesa_win_b_usable = 2;
     case 5: g_vesa_win_b_usable = 1;
     case 7: g_vesa_win_b_usable = 3;

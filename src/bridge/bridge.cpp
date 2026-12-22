@@ -344,11 +344,11 @@ undefined4 bridge_5f5b1(int button,char *event,int transition)
 
   viewButton = button;
   if (*event == '\x03') {
-    sounds_play_sample(g_bridge_beep,adminmnu_get_dat_102ac4());
+    sound_play(g_bridge_beep,adminmnu_get_dat_102ac4());
     while (sound_is_playing(g_bridge_beep)) {
       sounds_service();
     }
-    sounds_set_channel_mode(2,3);
+    sounds_fade(2,3);
   }
   memset(PTR_DAT_0010534c,0x80,0x38e00);
   awayteam_update_span_bounds(0,0,g_screen_width + -1,0x16b);
@@ -468,7 +468,7 @@ undefined4 bridge_5f5b1(int button,char *event,int transition)
   if (transition != 0) {
     newwins_run_window_events(g_bridge_viewscreen_frame,0);
   }
-  sounds_237a0(0x7fff);
+  sounds_set_master_volume(0x7fff);
   return 0xfffffffb;
 }
 
@@ -643,23 +643,23 @@ int bridge_room_empty(undefined4 unusedWindow, int event)
   result = hotspot->action;
   switch ((unsigned)hotspot->action) {
     case 7:
-      sounds_play_sample(g_bridge_tactical_sample, adminmnu_get_dat_102ac4());
+      sound_play(g_bridge_tactical_sample, adminmnu_get_dat_102ac4());
       break;
     case 4:
-      sounds_play_sample(g_bridge_beep, adminmnu_get_dat_102ac4());
+      sound_play(g_bridge_beep, adminmnu_get_dat_102ac4());
       break;
     case 5:
-      sounds_play_sample(g_bridge_beep, adminmnu_get_dat_102ac4());
+      sound_play(g_bridge_beep, adminmnu_get_dat_102ac4());
       break;
     case 2:
-      sounds_play_sample(g_bridge_beep, adminmnu_get_dat_102ac4());
+      sound_play(g_bridge_beep, adminmnu_get_dat_102ac4());
       result = bridge_5fe31(0x5f, 1, 2, "There is no response to our hail", 300, 0x96, 1, 0xfe, 2, 0xa8);
       object_save_all_diffs();
       break;
     case 0x30: {
       Menu *openSound = (Menu *)sound_load_sample("dooropen.rac", 0, 0);
       if (openSound != 0) {
-        sounds_play_sample(openSound, adminmnu_get_dat_102ac4());
+        sound_play(openSound, adminmnu_get_dat_102ac4());
       }
       Menu *closeSound = (Menu *)sound_load_sample("doorclos.mac", 0, 0);
       sprite_24492(g_bridge_left_door, 1);
@@ -676,7 +676,7 @@ int bridge_room_empty(undefined4 unusedWindow, int event)
       }
       sprite_24492(g_bridge_left_door, 3);
       if (closeSound != 0) {
-        sounds_play_sample(closeSound, adminmnu_get_dat_102ac4());
+        sound_play(closeSound, adminmnu_get_dat_102ac4());
         do {
           newwins_run_window_events(&g_main_window, 0);
           sprite_2769f();
@@ -716,7 +716,7 @@ int bridge_room_empty(undefined4 unusedWindow, int event)
     case 0x32: {
       Menu *sample = (Menu *)sound_load_sample("advice.mac", 0, 0);
       if (sample != 0) {
-        sounds_play_sample(sample, adminmnu_get_dat_102ac4());
+        sound_play(sample, adminmnu_get_dat_102ac4());
       }
       bridge_previous_conversation();
       if (sample != 0) {
@@ -728,7 +728,7 @@ int bridge_room_empty(undefined4 unusedWindow, int event)
     case 0x31: {
       Menu *openSound = (Menu *)sound_load_sample("dooropen.rac", 0, 0);
       if (openSound != 0) {
-        sounds_play_sample(openSound, adminmnu_get_dat_102ac4());
+        sound_play(openSound, adminmnu_get_dat_102ac4());
       }
       Menu *closeSound = (Menu *)sound_load_sample("doorclos.mac", 0, 0);
       sprite_24492(g_bridge_right_door, 1);
@@ -741,7 +741,7 @@ int bridge_room_empty(undefined4 unusedWindow, int event)
       }
       sprite_24492(g_bridge_right_door, 3);
       if (closeSound != 0) {
-        sounds_play_sample(closeSound, adminmnu_get_dat_102ac4());
+        sound_play(closeSound, adminmnu_get_dat_102ac4());
         do {
           newwins_run_window_events(&g_main_window, 0);
           sprite_2769f();
@@ -796,7 +796,7 @@ undefined4 bridge_6076d(void)
 {
   int row;
 
-  sounds_play_sample(g_bridge_scroll_sample,adminmnu_get_dat_102ac4());
+  sound_play(g_bridge_scroll_sample,adminmnu_get_dat_102ac4());
   g_bridge_course_scroll = g_bridge_course_scroll + -1;
   for (row = 0; row < 3; row = row + 1) {
     *(byte *)((&g_bridge_row_buttons)[row] + 0x14) |= 4;
@@ -812,7 +812,7 @@ undefined4 bridge_607c8(void)
 {
   int row;
 
-  sounds_play_sample(g_bridge_scroll_sample,adminmnu_get_dat_102ac4());
+  sound_play(g_bridge_scroll_sample,adminmnu_get_dat_102ac4());
   g_bridge_course_scroll = g_bridge_course_scroll + 1;
   for (row = 0; row < 3; row = row + 1) {
     *(byte *)((&g_bridge_row_buttons)[row] + 0x14) |= 4;
@@ -828,7 +828,7 @@ undefined4 bridge_60823(undefined4 unusedWindow,int event)
 {
   int *entry;
 
-  sounds_play_sample(g_bridge_beep,adminmnu_get_dat_102ac4());
+  sound_play(g_bridge_beep,adminmnu_get_dat_102ac4());
   if ((int)(*(int *)(event + 0xc) + g_bridge_course_scroll) < (int)lists_count(g_bridge_course_list)) {
     entry = (int *)lists_nth(g_bridge_course_list,*(int *)(event + 0xc) + g_bridge_course_scroll);
     int destinationRecord = *entry;

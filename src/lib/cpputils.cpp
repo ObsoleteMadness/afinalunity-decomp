@@ -67,12 +67,12 @@ void cpputils_142e8(char *text_res, char *audio_res)
   sample = 0;
   unused_flag = 0;
   sounds_load_ambient_track((char *)&g_ambient_track_name, 0, 0, 0);
-  sounds_237a0(0x7fff);
+  sounds_set_master_volume(0x7fff);
   mouse_hide();
   cpputils_clear_screen(0x80);
   memcpy(&g_audio_settings, &g_audio_settings_default, 0x18);
   cpputils_show_palette();
-  sounds_set_channel_mode(2, 2);
+  sounds_fade(2, 2);
   awayteam_save_draw_state();
   awayteam_select_font(8);
   raw_text[res_size - 1] = '\0';
@@ -102,7 +102,7 @@ void cpputils_142e8(char *text_res, char *audio_res)
       else if (runtime_b2860(cur_line, "NEWPAGE") == 0) {
         awayteam_update_span_bounds(10, 0x19, 0x26c, 0x1c7);
         sprite_2769f();
-        sounds_set_channel_mode(1, 2);
+        sounds_fade(1, 2);
         skipped = 0;
         while ((int)g_game_clock < page_deadline) {
           sounds_service();
@@ -118,7 +118,7 @@ void cpputils_142e8(char *text_res, char *audio_res)
           sample = 0;
           break;
         }
-        sounds_set_channel_mode(2, 2);
+        sounds_fade(2, 2);
         cpputils_clear_screen(0x80);
         page_deadline = g_game_clock + 0x451;
         draw_y = 0x19;

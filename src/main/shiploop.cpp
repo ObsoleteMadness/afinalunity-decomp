@@ -60,7 +60,7 @@ void  units_control_audio(int a, int b, int c, unsigned char d, undefined4 e);
 unsigned holodeck_64d14(void);
 unsigned sttng_146b8(int arg);
 void  converse_replay_free_all(void);
-void  sounds_set_channel_mode(int ch, int mode);
+void  sounds_fade(int ch, int mode);
 void  transporter_6231d(unsigned char flag);
 char  load_world(int world, char reload);
 void  load_screen(int screen, unsigned char flag);
@@ -235,7 +235,7 @@ void main_loop(void)
       if (screen == 0xb) {
         lastMode = 0;
         transporter_6231d(1);
-        sounds_set_channel_mode(2, 3);
+        sounds_fade(2, 3);
         converse_replay_free_all();
         load_world(g_vmstate->beamWorld != 8 ? g_vmstate->beamWorld : 5, 0);
         g_vmstate->f_28 = g_vmstate->beamEntrance;

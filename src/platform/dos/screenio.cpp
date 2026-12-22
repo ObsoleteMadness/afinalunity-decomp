@@ -404,7 +404,7 @@ void screenio_undefined_item_type(ScrItem *self)
   for (; cur != self; cur = (ScrItem *)cur->a44) {
     if (cur->a24 != 0) {
       if (!sound_is_playing(cur->a24))
-        sounds_play_sample(cur->a24, adminmnu_get_dat_102ac4());
+        sound_play(cur->a24, adminmnu_get_dat_102ac4());
     }
     switch ((unsigned int)cur->a1c) {
     case 1:

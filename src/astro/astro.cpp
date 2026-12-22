@@ -1100,7 +1100,7 @@ long astro_rotate_clicked(WindowHead *window,WinEvent *ev)
   bool fast = (long)g_astro_rotate_clock + 0x3c > (long)g_game_clock ? (bool)1 : (bool)0;
   long image;
 
-  sounds_play_sample(g_astro_sound_a,adminmnu_get_dat_102ac4());
+  sound_play(g_astro_sound_a,adminmnu_get_dat_102ac4());
   switch (ev->x) {
   case 0:
     if (!fast) {
@@ -1229,7 +1229,7 @@ int astro_cursor_next_x(void)
 {
   if (g_astro_screen.which_screen == ASTRO_VIEW_SYSTEM)
     return -2;
-  sounds_play_sample(g_astro_sound_b,adminmnu_get_dat_102ac4());
+  sound_play(g_astro_sound_b,adminmnu_get_dat_102ac4());
   if (g_astro_screen.which_screen == ASTRO_VIEW_SPACE) {
     g_astro_screen.space_cell.x++;
     if (g_astro_screen.space_cell.x >= 8)
@@ -1252,7 +1252,7 @@ int astro_cursor_prev_x(void)
 {
   if (g_astro_screen.which_screen == ASTRO_VIEW_SYSTEM)
     return -2;
-  sounds_play_sample(g_astro_sound_b,adminmnu_get_dat_102ac4());
+  sound_play(g_astro_sound_b,adminmnu_get_dat_102ac4());
   if (g_astro_screen.which_screen == ASTRO_VIEW_SPACE) {
     g_astro_screen.space_cell.x--;
     if (g_astro_screen.space_cell.x < 0)
@@ -1275,7 +1275,7 @@ int astro_cursor_next_y(void)
 {
   if (g_astro_screen.which_screen == ASTRO_VIEW_SYSTEM)
     return -2;
-  sounds_play_sample(g_astro_sound_b,adminmnu_get_dat_102ac4());
+  sound_play(g_astro_sound_b,adminmnu_get_dat_102ac4());
   if (g_astro_screen.which_screen == ASTRO_VIEW_SPACE) {
     g_astro_screen.space_cell.y++;
     if (g_astro_screen.space_cell.y >= 8)
@@ -1298,7 +1298,7 @@ int astro_cursor_prev_y(void)
 {
   if (g_astro_screen.which_screen == ASTRO_VIEW_SYSTEM)
     return -2;
-  sounds_play_sample(g_astro_sound_b,adminmnu_get_dat_102ac4());
+  sound_play(g_astro_sound_b,adminmnu_get_dat_102ac4());
   if (g_astro_screen.which_screen == ASTRO_VIEW_SPACE) {
     g_astro_screen.space_cell.y--;
     if (g_astro_screen.space_cell.y < 0)
@@ -1321,7 +1321,7 @@ int astro_cursor_next_z(void)
 {
   if (g_astro_screen.which_screen == ASTRO_VIEW_SYSTEM)
     return -2;
-  sounds_play_sample(g_astro_sound_b,adminmnu_get_dat_102ac4());
+  sound_play(g_astro_sound_b,adminmnu_get_dat_102ac4());
   if (g_astro_screen.which_screen == ASTRO_VIEW_SPACE) {
     g_astro_screen.space_cell.z++;
     if (g_astro_screen.space_cell.z >= 8)
@@ -1344,7 +1344,7 @@ int astro_cursor_prev_z(void)
 {
   if (g_astro_screen.which_screen == ASTRO_VIEW_SYSTEM)
     return -2;
-  sounds_play_sample(g_astro_sound_b,adminmnu_get_dat_102ac4());
+  sound_play(g_astro_sound_b,adminmnu_get_dat_102ac4());
   if (g_astro_screen.which_screen == ASTRO_VIEW_SPACE) {
     g_astro_screen.space_cell.z--;
     if (g_astro_screen.space_cell.z < 0)
@@ -1927,7 +1927,7 @@ long astro_speed_up(void)
     g_speed_delay = 0x18;
   }
   g_speed_click = g_game_clock;
-  sounds_play_sample(g_astro_sound_b,adminmnu_get_dat_102ac4());
+  sound_play(g_astro_sound_b,adminmnu_get_dat_102ac4());
   if (g_astro_screen.speed_mode == 0) {
     if (g_speed_delay == 0x18) {
       g_astro_screen.warp += 0x1e;
@@ -1978,7 +1978,7 @@ long astro_speed_down(void)
     g_speed_delay = 0x18;
   }
   g_speed_click = g_game_clock;
-  sounds_play_sample(g_astro_sound_b,adminmnu_get_dat_102ac4());
+  sound_play(g_astro_sound_b,adminmnu_get_dat_102ac4());
   if (g_astro_screen.speed_mode == 0) {
     if (g_speed_delay == 0x18) {
       g_astro_screen.warp -= 0x1e;
@@ -2024,7 +2024,7 @@ char astro_can_engage(void)
   char warp_ok;
 
   if (g_astro_screen.distance_km == 0.0) {
-    sounds_play_sample(g_astro_sound_c,adminmnu_get_dat_102ac4());
+    sound_play(g_astro_sound_c,adminmnu_get_dat_102ac4());
     return 0;
   }
   astro_update_max_warp();
@@ -2140,10 +2140,10 @@ undefined4 astro_gas_supergiant_within(int param_1,undefined4 param_2,undefined4
   undefined4 local_18;
 
   if ((((g_astro_dest_flags & 0x7fffffff) != 0) || (g_astro_dest_valid != 0))) {
-    sounds_play_sample(g_astro_sound_a,adminmnu_get_dat_102ac4());
+    sound_play(g_astro_sound_a,adminmnu_get_dat_102ac4());
   }
   else {
-    sounds_play_sample(g_astro_sound_c,adminmnu_get_dat_102ac4());
+    sound_play(g_astro_sound_c,adminmnu_get_dat_102ac4());
   }
   size_t n = 0x180;
   src = (void *)astro_50a58(&g_globe_gen_params);
@@ -2173,7 +2173,7 @@ undefined4 astro_gas_supergiant_within(int param_1,undefined4 param_2,undefined4
       }
       voice_play(PTR_s_fe000287_vac_00159e48,1);
       if ((g_astro_moving) == 0) {
-        sounds_set_channel_mode(2,3);
+        sounds_fade(2,3);
         if ((!!(g_astro_flag_6c)) && (g_movie_pick_range >> 0x18 == 5)) {
           g_astro_flag_6c = '\0';
         }
@@ -2201,7 +2201,7 @@ undefined4 astro_46847(void)
 
 {
   
-  sounds_play_sample(g_astro_sound_a,adminmnu_get_dat_102ac4());
+  sound_play(g_astro_sound_a,adminmnu_get_dat_102ac4());
   if (*(signed char *)(g_ast_stat + 0xc) != (signed char)'\0') {
     astro_set_moving(0);
   }
@@ -2743,7 +2743,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
   g_astro_sound_a = g_space_env_c;
   g_astro_saved_env_b = g_space_env_b;
   g_astro_sound_c = g_bridge_beep1;
-  sounds_237a0(0x7fff);
+  sounds_set_master_volume(0x7fff);
   sounds_load_ambient_track("astro.rac",1,0x1b140,0x5fff);
   WinHandler idle;
   AstroCoordPair unused_a;
@@ -2803,7 +2803,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
     delete (NewwinsWindow *)g_astro_panel_b;
     g_astro_panel_b = 0;
   }
-  sounds_set_channel_mode(2,3);
+  sounds_fade(2,3);
   sounds_enable_ambient(0);
   fractal_5afc1(&g_globe_gen_params);
   astro_close_resources();

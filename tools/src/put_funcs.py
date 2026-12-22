@@ -43,6 +43,7 @@ def rename(*pairs):
         if n in have and o in have: sys.exit(f"{n} already exists")
     pat = re.compile(r"(?<!\w)(NOPROTO_|HAVE_)?(%s)(?!\w)" % "|".join(map(re.escape, pairs)))
     for p in [*(R / "trek").rglob("*")]:
+        if p.parent.name in ("hmi", "scitech"): continue           # vendors' headers stay as they were
         if p.suffix in (".cpp", ".c", ".h", ".asm", ".tsv", ".txt") or p.name == "GAPS.md":
             t = p.read_bytes().decode("utf-8", "surrogateescape"); u = pat.sub(lambda m: (m.group(1) or "") + pairs[m.group(2)], t)
             if u != t: put_bytes(p, u.encode("utf-8", "surrogateescape"))

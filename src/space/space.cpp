@@ -623,7 +623,7 @@ undefined1 space_space_structure_seems(void)
       sttng_fatal_error(0,"Space structure seems corrupt.",config_error_exit_code());
     }
     if (*DAT_001896a4 == 0) {
-      space_space_combat_reduced() != 0;
+      space_space_combat_reduced();
     }
     *(undefined1 *)(DAT_001896a4 + 0x2a) = 0;
     sprite_free(DAT_001896a4,"..\\space\\space.cpp",0x19f);

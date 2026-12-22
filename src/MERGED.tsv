@@ -565,11 +565,11 @@ afbf4	diff_run_triggers	newobj/diff.cpp
 24d94	sprite_24d94	lib/sprite.cpp	19450c
 21c8c	sounds_format_of_name	lib/sounds_opt.cpp	100000
 221b8	sound_free_sample	lib/sounds_opt.cpp	100684
-2232c	sounds_2232c	lib/sounds_opt.cpp	1007a0
-22350	sounds_play_sample	lib/sounds_opt.cpp	1007b4
-22474	sounds_tried_stop_null	lib/sounds_opt.cpp	100960
+2232c	sound_name	lib/sounds_opt.cpp	1007a0
+22350	sound_play	lib/sounds_opt.cpp	1007b4
+22474	sound_stop	lib/sounds_opt.cpp	100960
 225b8	sound_is_playing	lib/sounds_opt.cpp	100a80
-226b0	sound_set_volume	lib/sounds_opt.cpp	100b5c
+226b0	sound_set_pan	lib/sounds_opt.cpp	100b5c
 16cec	fvf_read_ahead	platform/dos/fvfaudio_opt.cpp	
 17110	fvf_audio_start	platform/dos/fvfaudio_opt.cpp	
 172bc	fvf_start	platform/dos/fvfaudio_opt.cpp	
@@ -1056,24 +1056,24 @@ c065c	inverse_build	3d/palette.c
 21cf0	sounds_init	lib/sounds_opt.cpp	
 21ee8	sounds_shutdown	lib/sounds_opt.cpp	
 21f54	sound_load_sample	lib/sounds_opt.cpp	
-2267c	sounds_2267c	lib/sounds_opt.cpp	
-22698	sounds_22698	lib/sounds_opt.cpp	
+2267c	sounds_enable_pan	lib/sounds_opt.cpp	
+22698	sounds_disable_pan	lib/sounds_opt.cpp	
 22708	sound_open_stream	lib/sounds_opt.cpp	
 22828	sounds_load_ambient_track	lib/sounds_opt.cpp	
 22ce4	sounds_enable_ambient	lib/sounds_opt.cpp	
-22e50	sounds_22e50	lib/sounds_opt.cpp	
+22e50	sounds_ambient_playing	lib/sounds_opt.cpp	
 22e70	sounds_fill_playback_buffer	lib/sounds_opt.cpp	
 2322c	sounds_start_stream	lib/sounds_opt.cpp	
 234a4	sounds_service	lib/sounds_opt.cpp	
 235bc	sounds_stream_callback	lib/sounds_opt.cpp	
 23724	sounds_lock_timer	lib/sounds_opt.cpp	
 23758	sounds_unlock_timer	lib/sounds_opt.cpp	
-2378c	sounds_2378c	lib/sounds_opt.cpp	
-2379c	sounds_2379c	lib/sounds_opt.cpp	
-237a0	sounds_237a0	lib/sounds_opt.cpp	
-237d8	sounds_237d8	lib/sounds_opt.cpp	
-2388c	sounds_fade_step	lib/sounds_opt.cpp	
-23940	sounds_set_channel_mode	lib/sounds_opt.cpp	
+2378c	sounds_timer_tick	lib/sounds_opt.cpp	
+2379c	sounds_timer_tick_end	lib/sounds_opt.cpp	
+237a0	sounds_set_master_volume	lib/sounds_opt.cpp	
+237d8	sounds_fade_volume_step	lib/sounds_opt.cpp	
+2388c	sounds_fade_palette_step	lib/sounds_opt.cpp	
+23940	sounds_fade	lib/sounds_opt.cpp	
 239d8	sounds_play_sprite_sound	lib/sounds_opt.cpp	
 23b58	sounds_play_cue_blocking	lib/sounds_opt.cpp	
 23bcc	sprite_sprite_lst	lib/sprite.cpp	
@@ -2090,7 +2090,7 @@ b507d	sos_b507d	platform/dos/hmisos_query.asm
 b5100	sos_b5100	platform/dos/hmisos_query.asm	
 b5167	sosDIGIGetBytesProcessed	platform/dos/hmisos_query.asm	
 b51ca	sos_b51ca	platform/dos/hmisos_query.asm	
-b5231	sosDIGIGetSampleVolume	platform/dos/hmisos_query.asm	
+b5231	sosDIGISetPanLocation	platform/dos/hmisos_query.asm	
 b52b4	sos_b52b4	platform/dos/hmisos_query.asm	
 b531b	sos_b531b	platform/dos/hmisos_query.asm	
 b539e	sos_b539e	platform/dos/hmisos_query.asm	
@@ -2101,10 +2101,10 @@ b551b	sosDIGIGetSampleHandle	platform/dos/hmisos_query.asm
 b5577	sosDIGISetMasterVolume	platform/dos/hmisos_query.asm	
 b55a7	FUN_000b55a7	platform/dos/hmisos_query.asm	
 b5a1c	FUN_000b5a1c	platform/dos/hmisos_system.asm	
-b5a2d	FUN_000b5a2d	platform/dos/hmisos_system.asm	
-b5bd7	FUN_000b5bd7	platform/dos/hmisos_system.asm	
+b5a2d	sosDIGILockMemory	platform/dos/hmisos_system.asm	
+b5bd7	sosDIGIUnLockMemory	platform/dos/hmisos_system.asm	
 b5d81	sosDIGIInitSystem	platform/dos/hmisos_system.asm	
-b5ded	sosDIGISetActiveTimer	platform/dos/hmisos_system.asm	
+b5ded	sosDIGIUnInitSystem	platform/dos/hmisos_system.asm	
 b5e19	sosDIGIInitDriver	platform/dos/hmisos_system.asm	
 b66d2	sosDIGIUnInitDriver	platform/dos/hmisos_system.asm	
 b6917	sosDIGIAllocateBuffer	platform/dos/hmisos_system.asm	

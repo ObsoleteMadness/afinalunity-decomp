@@ -51,11 +51,11 @@ struct MovieMenuItem {
 /** Palette data block referenced by the FVF parameters. [inf] Was Ghidra DAT_00102ed8 (DOS 0x102ed8). */
 #define g_movie_palette_data (DAT_00102ed8)
 
-/** Sound card IRQ from the INI, passed to the FVF audio. [inf] Was Ghidra DAT_00102ab4 (DOS 0x102ab4). */
-#define g_audio_irq (DAT_00102ab4)
+/** DMA= of STTNG.INI, passed to the FVF audio. [data] INI table 0x102b6c; DOS 0x102ab4. */
+#define g_audio_dma (DAT_00102ab4)
 
-/** Sound card DMA channel from the INI, passed to the FVF audio. [inf] Was Ghidra DAT_00102ab0 (DOS 0x102ab0). */
-#define g_audio_dma (DAT_00102ab0)
+/** IRQ= of STTNG.INI, passed to the FVF audio. [data] INI table 0x102b6c; DOS 0x102ab0. */
+#define g_audio_irq (DAT_00102ab0)
 
 /** Sound card base port from the INI, passed to the FVF audio. [inf] Was Ghidra DAT_00102aac (DOS 0x102aac). */
 #define g_audio_port (DAT_00102aac)
@@ -357,7 +357,7 @@ void movie_play(undefined4 filename)
   short status;
 
   movie_mark_seen(filename);
-  sounds_237a0(0x7fff);
+  sounds_set_master_volume(0x7fff);
   g_use_vbe_blit = 0;
   if (!g_movie_mode) {
     return;
@@ -514,8 +514,8 @@ done_blit_setup:
   g_fvf_params.buffer_chunks = 8;
   g_fvf_params.palette_entries = 15;
   g_fvf_params.palette_data = &g_movie_palette_data;
-  g_fvf_params.audio_irq = g_audio_irq;
   g_fvf_params.audio_dma = g_audio_dma;
+  g_fvf_params.audio_irq = g_audio_irq;
   g_fvf_params.audio_port = g_audio_port;
   g_fvf_params.field_26 = 2;
   g_fvf_params.audio_vol = g_audio_volume;

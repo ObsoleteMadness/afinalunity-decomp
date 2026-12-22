@@ -59,7 +59,7 @@ void talk_show_line(Object *self, int text, undefined4 voice)
     return;
   }
   if (text != 0) {
-    sound_set_volume(0, (self->x - 0x140) * 0x4c + 0x8000);
+    sound_set_pan(0, (self->x - 0x140) * 0x4c + 0x8000);
     SpeechWindow *bubble = new (TALK_FILE, 0x4b) SpeechWindow(
       g_screen_width >> 1, g_screen_height >> 1, (char *)text, (int)self->id, (void *)voice, -1, -1);
     newwins_run_window_events(bubble, 1);
@@ -217,7 +217,7 @@ void talk_string(int world, Object *actor, undefined *speaker_id, char *str,
     tricord_4158d(g_vmstate->world, atoi(str + 1));
     break;
   case '|':
-    sound_set_volume(0, (speaker_obj->x - 0x140) * 0x4c + 0x8000);
+    sound_set_pan(0, (speaker_obj->x - 0x140) * 0x4c + 0x8000);
     {
       SpeechWindow *bubble = new (TALK_FILE, 0xf6) SpeechWindow(
         g_screen_width >> 1, g_screen_height >> 1, str + 1, (int)speaker_id,
@@ -228,7 +228,7 @@ void talk_string(int world, Object *actor, undefined *speaker_id, char *str,
     }
     break;
   default:
-    sound_set_volume(0, (speaker_obj->x - 0x140) * 0x4c + 0x8000);
+    sound_set_pan(0, (speaker_obj->x - 0x140) * 0x4c + 0x8000);
     {
       SpeechWindow *bubble = new (TALK_FILE, 0x101) SpeechWindow(
         g_screen_width >> 1, g_screen_height >> 1, str, (int)speaker_id,

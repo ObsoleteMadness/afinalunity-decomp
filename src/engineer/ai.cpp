@@ -773,7 +773,7 @@ void ai_76b95(int param_1)
       }
     }
     ai_770b2(param_1,ai_768b7(param_1));
-    ai_76ca6() != 0;
+    ai_76ca6();
   }
   return;
 }
@@ -839,7 +839,7 @@ undefined1 ai_76ca6(void)
         g_hail_target_id = 0xffffffff;
         g_reactor_warning_active = 1;
         g_space_mode = 0;
-        sounds_set_channel_mode(2,2);
+        sounds_fade(2,2);
         cpputils_clear_screen(0);
         g_flight_flag_d = 1;
         break;
@@ -1002,7 +1002,7 @@ void ai_unknown_room_id(uint param_1,char param_2)
 void ai_77265(void)
 
 {
-  sounds_237a0(0x7fff);
+  sounds_set_master_volume(0x7fff);
   cpputils_clear_screen(0);
   if (g_ui_mode == 9) {
     cpputils_show_picture("eng00a.pic",0x21);

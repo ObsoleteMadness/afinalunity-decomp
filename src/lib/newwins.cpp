@@ -71,8 +71,8 @@
 /** Boolean option toggled (!) by the admin menu panels. [inf] Was Ghidra DAT_00102abc (DOS 0x102abc). */
 #define g_admin_option_toggle (DAT_00102abc)
 
-/** Set to 1 by adminmnu_handle_panel_click once the click was consumed. [inf] Was Ghidra DAT_0018955a (DOS 0x18955a). */
-#define g_admin_click_handled (DAT_0018955a)
+/** Voices= of STTNG.INI: speech is played. Raising the sound volume in the admin menu switches it on. [data] INI table 0x102b6c; DOS 0x18955a. */
+#define g_voices_on (DAT_0018955a)
 
 /** Count/handle of windows created (set from newwins window creation). [inf] Was Ghidra DAT_0018aa7c (DOS 0x18aa7c). */
 #define g_window_count (DAT_0018aa7c)
@@ -2273,9 +2273,9 @@ int * newwins_1e3d0(int *param_1,int param_2,int param_3,char *param_4,int param
       awaycurs_cursor_stack(1);
     }
   }
-  if (((!!(g_admin_click_handled)) && (param_6 != 0)) && (resmgr_215b4(param_6))) {
+  if (((!!(g_voices_on)) && (param_6 != 0)) && (resmgr_215b4(param_6))) {
     param_1[0x51] = (int)sound_load_sample((char *)(param_6),0,0);
-    sounds_play_sample(param_1[0x51],g_sound_volume);
+    sound_play(param_1[0x51],g_sound_volume);
     for (local_84 = 0; local_84 < 100; local_84 = local_84 + 1) {
       sounds_service();
       if (sound_is_playing(param_1[0x51])) {
@@ -2381,7 +2381,7 @@ undefined4 newwins_1ee85(undefined4 param_1)
       *(undefined4 *)(iVar2 + 0x90) = 0;
     }
   }
-  sounds_play_sample(g_space_env_c,adminmnu_get_dat_102ac4());
+  sound_play(g_space_env_c,adminmnu_get_dat_102ac4());
   *(byte *)(iVar2 + 0x14) |= 4;
   newwins_1b2e2(iVar2,4,iVar2 + 0x20,0);
   return 0xfffffffc;
@@ -2407,7 +2407,7 @@ undefined4 newwins_1ef76(undefined4 param_1)
   else {
     *(int *)(iVar1 + 0x90) = *(int *)(iVar1 + 0x90) + 1;
   }
-  sounds_play_sample(g_space_env_c,adminmnu_get_dat_102ac4());
+  sound_play(g_space_env_c,adminmnu_get_dat_102ac4());
   *(byte *)(iVar1 + 0x14) |= 4;
   newwins_1b2e2(iVar1,4,iVar1 + 0x20,0);
   return 0xfffffffc;
@@ -2976,9 +2976,9 @@ int * newwins_1ffb2(int *param_1,int param_2,int param_3,char *param_4,int param
   *(short *)(local_60 + 7) = (short)param_2 + (short)local_44 + -1;
   *(short *)((char *)local_60 + 0x1e) = (short)param_3 + (short)local_48 + -1;
   *(byte *)(local_60 + 5) |= 0x1c;
-  if (((!!(g_admin_click_handled)) && (param_7 != 0)) && (resmgr_215b4(param_7))) {
+  if (((!!(g_voices_on)) && (param_7 != 0)) && (resmgr_215b4(param_7))) {
     param_1[0x51] = (int)sound_load_sample((char *)(param_7),0,0);
-    sounds_play_sample(param_1[0x51],g_sound_volume);
+    sound_play(param_1[0x51],g_sound_volume);
     for (local_94 = 0; local_94 < 100; local_94 = local_94 + 1) {
       sounds_service();
       if (sound_is_playing(param_1[0x51])) {

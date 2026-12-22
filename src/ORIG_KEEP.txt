@@ -1,9 +1,5 @@
 # Functions that still come from the original image for the game to boot (dos_bisect.py reduce, 2026-12-22).
 # Everything else in trek/ links and boots. Remove an entry once trek's version is verified to boot.
-sounds_unlock_streamer
-sounds_init
-sounds_2378c
-sounds_2379c
 sprite_23c9f
 sprite_23ce6
 sprite_23f6b
@@ -23,32 +19,3 @@ sprite_update_all
 sprite_2754c
 sprite_24809
 sprite_24f2f
-# sounds_opt.cpp: the decompile of these 27 functions is wrong (signedness, clock reads, lost semantics); each one breaks boot in trek.
-# Rebuild them from the asm and remove them one by one (build/re/signcheck.py FILE FUNCS flags signed/unsigned jump mismatches).
-sounds_format_of_name
-sound_free_sample
-sounds_2232c
-sounds_play_sample
-sounds_tried_stop_null
-sound_is_playing
-sound_set_volume
-sounds_lock_streamer
-sounds_unlock_streamer
-sounds_init
-sounds_shutdown
-sound_load_sample
-sound_open_stream
-sounds_load_ambient_track
-sounds_enable_ambient
-sounds_fill_playback_buffer
-sounds_start_stream
-sounds_service
-sounds_stream_callback
-sounds_lock_timer
-sounds_unlock_timer
-sounds_2378c
-sounds_237d8
-sounds_fade_step
-sounds_set_channel_mode
-sounds_play_sprite_sound
-sounds_play_cue_blocking

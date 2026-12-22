@@ -17,8 +17,8 @@ struct FvfVideoParams {
   short palette_entries;  /**< Requested palette size when nonzero. */
   short reserved1a;
   void *palette_data;
-  short audio_irq;
   short audio_dma;
+  short audio_irq;
   short audio_port;
   short field_26;
   short audio_vol;

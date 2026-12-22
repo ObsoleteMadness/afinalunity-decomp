@@ -145,7 +145,7 @@ undefined4 tricord_4021c(int param_1,char *param_2)
                    g_tricord_active != 0 ? resmgr_entry_ptr(g_tricord_resource, 1) : resmgr_entry_ptr(g_tricord_resource, 0));
   }
   else {
-    sounds_play_sample(g_space_env_a,adminmnu_get_dat_102ac4());
+    sound_play(g_space_env_a,adminmnu_get_dat_102ac4());
     if (g_Doab_210088 != (Doab *)0x0) {
       univrtns_5f262(g_Doab_210088);
     }
@@ -195,7 +195,7 @@ undefined4 tricord_page_up(void)
     int n;
     int pages;
 
-    sounds_play_sample(g_space_env_c,adminmnu_get_dat_102ac4());
+    sound_play(g_space_env_c,adminmnu_get_dat_102ac4());
     g_tricord_page_top--;
     item = (int *)g_Doab_210088;
     n = 0;
@@ -232,7 +232,7 @@ undefined4 tricord_page_down(void)
     rows = (((*(int *)(g_tricord_log_window + 0x1c) >> 0x10) - (*(int *)(g_tricord_log_window + 0x18) >> 0x10)) + -0x10) / 0x14 + 1;
   }
   if (g_tricord_page_top != g_tricord_page_prev) {
-    sounds_play_sample(g_space_env_c,adminmnu_get_dat_102ac4());
+    sound_play(g_space_env_c,adminmnu_get_dat_102ac4());
     while (--rows != -1) {
       g_tricord_page_item = g_tricord_page_item + 4;
     }
@@ -259,7 +259,7 @@ undefined4 tricord_log_prev(void)
     return 0xffffffff;
   }
   g_tricord_scroll--;
-  sounds_play_sample(g_space_env_c,adminmnu_get_dat_102ac4());
+  sound_play(g_space_env_c,adminmnu_get_dat_102ac4());
   if (g_tricord_active != 0) {
     if (g_Doab_210088 != (Doab *)0x0) {
       univrtns_5f262(g_Doab_210088);
@@ -284,7 +284,7 @@ undefined4 tricord_log_next(void)
 {
   
   if ((int)g_tricord_scroll < (int)g_tricord_last_index) {
-    sounds_play_sample(g_space_env_c,adminmnu_get_dat_102ac4());
+    sound_play(g_space_env_c,adminmnu_get_dat_102ac4());
     g_tricord_scroll++;
     if (g_tricord_active != 0) {
       if (g_Doab_210088 != (Doab *)0x0) {

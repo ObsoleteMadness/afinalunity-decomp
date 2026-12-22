@@ -127,7 +127,7 @@ _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 PUBLIC  sos_b5100
                 PUBLIC  sosDIGIGetBytesProcessed
                 PUBLIC  sos_b51ca
-                PUBLIC  sosDIGIGetSampleVolume
+                PUBLIC  sosDIGISetPanLocation
                 PUBLIC  sos_b52b4
                 PUBLIC  sos_b531b
                 PUBLIC  sos_b539e
@@ -391,8 +391,8 @@ Lb5227:         mov     eax, dword ptr [ebp-8]
                 pop     ebx
                 ret
 
-;; sosDIGIGetSampleVolume  (DOS VA 0xb5231, 131 bytes)
-sosDIGIGetSampleVolume: push    ebx
+;; sosDIGISetPanLocation  (DOS VA 0xb5231, 131 bytes)
+sosDIGISetPanLocation: push    ebx
                 push    esi
                 push    edi
                 push    ebp

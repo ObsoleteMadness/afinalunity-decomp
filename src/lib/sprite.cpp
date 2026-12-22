@@ -250,7 +250,7 @@ void sprite_24090(int param_1)
   newwins_1b2e2(param_1,4,param_1 + 0x20,1);
   *(ushort *)(param_1 + 0x14) |= 0x228;
   if (*(int *)(param_1 + 0xa0) != 0) {
-    sounds_tried_stop_null(*(undefined4 *)(param_1 + 0xa0));
+    sound_stop(*(undefined4 *)(param_1 + 0xa0));
   }
   *(undefined4 *)(param_1 + 0x8c) = 0xffffffff;
   return;
@@ -1173,7 +1173,7 @@ void sprite_run_script(int sprite)
     {
   
       if (*(int *)(sprite + 0xa0) != 0) {
-        if (runtime_b2860(block + 0x10,sounds_2232c(*(Menu **)(sprite + 0xa0))) != 0) {
+        if (runtime_b2860(block + 0x10,sound_name(*(Menu **)(sprite + 0xa0))) != 0) {
           sound_free_sample(*(Menu **)(sprite + 0xa0));
           *(undefined4 *)(sprite + 0xa0) = 0;
         }
@@ -1183,8 +1183,8 @@ void sprite_run_script(int sprite)
           *(undefined4 **)(sprite + 0xa0) = sound_open_stream(0,block + 0x10, *(int *)(block + 9) >> 0x18,0, (*(int *)(block + 8) * 0x7fff) / 100);
         }
         else {
-          sounds_tried_stop_null(*(undefined4 *)(sprite + 0xa0));
-          sounds_play_sample(*(undefined4 *)(sprite + 0xa0),adminmnu_get_dat_102ac4());
+          sound_stop(*(undefined4 *)(sprite + 0xa0));
+          sound_play(*(undefined4 *)(sprite + 0xa0),adminmnu_get_dat_102ac4());
         }
       }
       else {
@@ -1200,7 +1200,7 @@ void sprite_run_script(int sprite)
     {
   
       if (*(int *)(sprite + 0xa0) != 0) {
-        sounds_play_sample(*(undefined4 *)(sprite + 0xa0),adminmnu_get_dat_102ac4());
+        sound_play(*(undefined4 *)(sprite + 0xa0),adminmnu_get_dat_102ac4());
       }
       cursor = cursor + length;
       break;

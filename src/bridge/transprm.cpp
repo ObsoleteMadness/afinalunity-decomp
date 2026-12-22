@@ -643,7 +643,7 @@ undefined4 transprm_67015(void)
     }
   }
   if (click_sound != 0) {
-    sounds_play_sample(click_sound, adminmnu_get_dat_102ac4());
+    sound_play(click_sound, adminmnu_get_dat_102ac4());
   }
   *(byte *)(g_transporter_panel + 0x14) |= 2;
   return 0xfffffffe;
@@ -684,7 +684,7 @@ undefined4 transprm_670f8(void)
     }
   }
   if (click_sound != 0) {
-    sounds_play_sample(click_sound, adminmnu_get_dat_102ac4());
+    sound_play(click_sound, adminmnu_get_dat_102ac4());
   }
   *(byte *)(g_transporter_panel + 0x14) |= 2;
   return 0xfffffffe;
@@ -754,7 +754,7 @@ undefined4 transprm_scroll_destinations_up(void)
 {
   
   if (0 < g_transporter_dst_scroll) {
-    sounds_play_sample(g_space_env_c,adminmnu_get_dat_102ac4());
+    sound_play(g_space_env_c,adminmnu_get_dat_102ac4());
     g_transporter_dst_scroll = g_transporter_dst_scroll + -1;
     transprm_redraw_destination_slots();
   }
@@ -768,7 +768,7 @@ undefined4 transprm_scroll_destinations_down(void)
 {
   
   if (g_transporter_dst_scroll < g_transporter_dst_count + -8) {
-    sounds_play_sample(g_space_env_c,adminmnu_get_dat_102ac4());
+    sound_play(g_space_env_c,adminmnu_get_dat_102ac4());
     g_transporter_dst_scroll = g_transporter_dst_scroll + 1;
     transprm_redraw_destination_slots();
   }
@@ -785,7 +785,7 @@ undefined4 transprm_67449(undefined4 window, int control, int event)
   if (*(int *)(control + 0xc) >= (int)g_transporter_src_count) {
     return 0xffffffff;
   }
-  sounds_play_sample(g_space_env_a, adminmnu_get_dat_102ac4());
+  sound_play(g_space_env_a, adminmnu_get_dat_102ac4());
   if (DAT_00161318 != 0x32) {
     DAT_00161318 = 0x32;
   }
@@ -819,7 +819,7 @@ undefined4 transprm_67569(undefined4 window, int control, int event)
   if (*(int *)(control + 0xc) >= (int)g_transporter_busy_count) {
     return 0xffffffff;
   }
-  sounds_play_sample(g_space_env_a, adminmnu_get_dat_102ac4());
+  sound_play(g_space_env_a, adminmnu_get_dat_102ac4());
   if (DAT_00161318 != 0x10b) {
     DAT_00161318 = 0x10b;
   }
@@ -957,7 +957,7 @@ undefined4 transprm_678c0(undefined4 window, undefined4 control, int event)
   if (selected_slot == -1 || selected_slot >= g_transporter_dst_count) {
     return 0xffffffff;
   }
-  sounds_play_sample(g_space_env_a, adminmnu_get_dat_102ac4());
+  sound_play(g_space_env_a, adminmnu_get_dat_102ac4());
   if ((int)(g_game_clock - g_transporter_click_time_d) < 0x7d) {
     speeches_66442(g_transporter_dst_scroll + selected_slot, 0);
     g_transporter_click_time_d = -1;
@@ -1203,7 +1203,7 @@ undefined4 transprm_6810a(int tick_speech, undefined4 unused_a, undefined4 unuse
       sprite_2421e(g_transporter_sound_a, g_transporter_dst_target, (int)g_transporter_src_target + 0x12, 0);
       newwins_20d30(g_transporter_sound_a);
       sprite_24492(g_transporter_sound_a, 1);
-      sounds_tried_stop_null(g_transporter_loop_sound);
+      sound_stop(g_transporter_loop_sound);
       voice_play("fe0900b3.vac", 1);
     }
   }
@@ -1236,9 +1236,9 @@ undefined4 transprm_68355(int play_click, int control, undefined4 unused_event)
   int btn_right_art;
 
   if (play_click != 0) {
-    sounds_play_sample(g_bridge_level21, adminmnu_get_dat_102ac4());
+    sound_play(g_bridge_level21, adminmnu_get_dat_102ac4());
   }
-  sounds_tried_stop_null(g_transporter_loop_sound);
+  sound_stop(g_transporter_loop_sound);
   g_transporter_enabled = *(int *)(control + 0xc);
   if (g_transporter_enabled == 0) {
     btn_left_art = resmgr_entry_ptr(DAT_00210a20, 0xf);
@@ -1305,7 +1305,7 @@ undefined4 transprm_68355(int play_click, int control, undefined4 unused_event)
     g_transporter_src_target = ((int *)&g_transporter_slot_pos_table)[world_idx] >> 0x10;
     g_transporter_dst_target = *(int *)(&g_transporter_world_pos_table + world_idx * 4) >> 0x10;
     if (g_transporter_loop_sound != 0) {
-      sounds_play_sample(g_transporter_loop_sound, (int)g_sound_volume / 3);
+      sound_play(g_transporter_loop_sound, (int)g_sound_volume / 3);
     }
     if (((int)g_transporter_slot_pos_table >> 0x10) == (int)g_transporter_src_target) {
       voice_play("fe0900b0.vac", 0);
@@ -1676,7 +1676,7 @@ void transprm_6955c(void)
   int next_tick;
 
   if (g_transporter_flag_310 != 0) {
-    sounds_play_sample(g_transporter_flag_310, g_sound_volume);
+    sound_play(g_transporter_flag_310, g_sound_volume);
   }
   next_tick = g_game_clock + 3;
   slider_y = 0x18c;

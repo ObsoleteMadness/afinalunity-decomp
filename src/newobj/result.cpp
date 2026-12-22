@@ -96,7 +96,7 @@ void bridge_5fcf2();
 void awayteam_3c405(Object *member, short *position, int unknown);
 void awayteam_3b38c(int unknown1, int unknown2);
 void awaycurs_bad_timer_val(int advice, int timer);
-void sounds_set_channel_mode(int channel, int mode);
+void sounds_fade(int channel, int mode);
 
 extern int g_2114dc;             /**< DOS 0x2114dc cleared when a SCREEN result goes to world 0 */
 extern int g_lead_id;            /**< DOS 0x2115bc [inf] the object the away team gathers at */
@@ -113,7 +113,7 @@ void *object_who_can(int mask);                            /**< DOS 0xa78a5 list
 int util_random_below(int limit);                          /**< DOS 0x281dd */
 void *sound_load_sample(const char *name, char unknown1, char unknown2);   /**< DOS 0x21f54 */
 char sound_is_playing(void *sample);                       /**< DOS 0x225b8 */
-void sounds_play_sample(void *sample, int volume);         /**< DOS 0x22350 */
+void sound_play(void *sample, int volume);         /**< DOS 0x22350 */
 int adminmnu_get_dat_102ac4();                             /**< DOS 0x124dc the effects volume [inf] */
 extern void *g_tricorder_sound;                            /**< DOS 0x20fd8c */
 
@@ -596,7 +596,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                         }
                     }
                     if (result->target_type == REACT_AWAY_TEAM) {
-                        sounds_set_channel_mode(2, 3);
+                        sounds_fade(2, 3);
                     }
                 } else {
                     trace("Interworld beaming now supported yet");
@@ -825,7 +825,7 @@ int result_screen(CTX *ctx, ScreenR *result)
         g_vmstate->f_28 = result->new_entrance;
         g_vmstate->flag0 = 1;
         if (g_vmstate->world > 0 && g_vmstate->world < 0x10) {
-            sounds_set_channel_mode(2, 3);
+            sounds_fade(2, 3);
         }
     }
     if (result->advice_screen != -1) {
@@ -1717,7 +1717,7 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
             g_tricorder_sound = sound_load_sample("tricordr.rac", 0, 0);
         }
         if (!sound_is_playing(g_tricorder_sound)) {
-            sounds_play_sample(g_tricorder_sound, adminmnu_get_dat_102ac4());
+            sound_play(g_tricorder_sound, adminmnu_get_dat_102ac4());
         }
     }
     status |= 0x8000;

@@ -47,7 +47,7 @@ void sprite_2769f(void);
 int newwins_run_window_events(undefined4 window, int mode);
 undefined4 awaycurs_3fa61(undefined4 mode, undefined4 x, undefined4 y, undefined4 *region, int *scale);
 undefined4 *sound_load_sample(char *name, undefined4 mode, undefined4 flags);
-void sounds_play_sample(uint *sample, uint volume);
+void sound_play(uint *sample, uint volume);
 bool sound_is_playing(int *sample);
 void sound_free_sample(Menu *sample);
 
@@ -252,7 +252,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
             sprite_24090((int)beam->target);
     }
     if (sample)
-        sounds_play_sample((uint *)sample, g_sound_volume);
+        sound_play((uint *)sample, g_sound_volume);
 
     for (;;) {
         for (index = 0, beam = beams; index < count; index++, beam++) {
@@ -436,7 +436,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
             sprite_24090((int)target);
     }
     if (sample)
-        sounds_play_sample((uint *)sample, g_sound_volume);
+        sound_play((uint *)sample, g_sound_volume);
 
     for (;;) {
         i = 0;

@@ -45,7 +45,7 @@ int   sprite_275d0(void *sprite);
 void  sprite_2769f();
 void  sprite_update_all(void *table, int mode);
 int   sttng_142c8(void *sprite);                                     /**< DOS 0x142c8: the sprite's state flags */
-void  sound_set_volume(int channel, int pan);                            /**< DOS 0x226b0: sets the stereo pan of the next voice [inf] */
+void  sound_set_pan(int channel, int pan);                            /**< DOS 0x226b0: sets the stereo pan of the next voice [inf] */
 void *sound_open_stream(int id, char *name, char loop, int pan, int volume);   /**< DOS 0x22708 */
 char  sound_is_playing(void *sample);                                /**< DOS 0x225b8 */
 void  sound_free_sample(void *sample);                               /**< DOS 0x221b8 */
@@ -436,7 +436,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
     }
     if (*texts[choice]) {
         if (speaker_object != 0)
-            sound_set_volume(0, (speaker_object->x - 0x140) * 0x4c + 0x8000);
+            sound_set_pan(0, (speaker_object->x - 0x140) * 0x4c + 0x8000);
         newwins_run_window_events(g_main_window, 8);
         SpeechWindow *bubble = new (CONVERSE_FILE, 0x17e) SpeechWindow(0x140, 200, texts[choice], speaker,
             talk_b04fb(0, speaker, voice_group, voice_subgroup, voice_id), g_talk_animation, g_idle_animation);
@@ -519,7 +519,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
                     }
                 }
                 if (responder != 0)
-                    sound_set_volume(0, (responder->x - 0x140) * 0x4c + 0x8000);
+                    sound_set_pan(0, (responder->x - 0x140) * 0x4c + 0x8000);
                 newwins_run_window_events(g_main_window, 8);
                 SpeechWindow *bubble = new (CONVERSE_FILE, 0x1fa) SpeechWindow(0x140, 200, reply, who,
                     talk_b04fb(0, who, text->voice.group, text->voice.subgroup, text->voice.id), talk, idle);

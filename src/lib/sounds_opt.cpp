@@ -1,1696 +1,1362 @@
 /** @file sounds_opt.cpp
- *  @brief Sample playback control and sound-resource metadata.
+ *  @brief Sound mixer on top of the HMI SOS driver: effects, voices, the ambient track, and the volume/palette fades.
+ *  @note [asm] DOS STTNG.OVL 0x21c24..0x23bcc (..\lib\sounds.cpp).
  *  @compile optimised
+ *  @cflags -5s -onatx -s -j
+ *
+ *  A sample is a DosSample followed by its data. Up to four play at once, one per driver slot. Each slot has two 64 KB buffers that the
+ *  mixer (sounds_service, called from the game's loops) fills and the driver's callback submits in turn, so a voice file is read and
+ *  decoded while it plays. The ambient track is a normal stream, or one looping driver sample ("Direct") when it fits in memory.
  */
 
 #include "platform.h"
 #include "types.h"
 #include "dos_audio.h"
-// Keep the typed list declarations used by the playback code.
-#define NOPROTO_lists_push_front
-#define NOPROTO_lists_remove
-void *lists_push_front(void *head, void *data);
-void *lists_remove(void *head, void *data);
 #include "trace.h"
 #include <ctype.h>
 #include <string.h>
 
-/** Sound volume setting (read by adminmnu_get_dat_102ac4 / shiploop_get_dat_102ac4). Lives in the INI/options data area. [asm] Was Ghidra DAT_00102ac4 (DOS 0x102ac4). */
-#define g_sound_volume (DAT_00102ac4)
-
-/** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] Was Ghidra DAT_0018aa44 (DOS 0x18aa44). */
-#define g_main_window (DAT_0018aa44)
-
-/** Playback volume used for the streamed audio resource at start-up (sibling of g_sound_volume 0x102ac4). [inf] Was Ghidra DAT_00102ac0 (DOS 0x102ac0). */
-#define g_music_volume (DAT_00102ac0)
-
-/** Data directory prefix prepended to sttng.zip, MISC\ and VOICE\ resource paths. [dec] Was Ghidra DAT_001895f0 (DOS 0x1895f0). */
-#define g_data_dir_prefix (DAT_001895f0)
-
-/** Shadow VGA palette, 256 x 3 bytes (0x300). [asm] Was Ghidra DAT_0020f6e8 (DOS 0x20f6e8). */
-#define g_palette (DAT_0020f6e8)
-
-/** Master flag: non-zero when the sound driver is up and cues may be scheduled (g_unit_audio_enabled in globals.txt). [asm] Was Ghidra DAT_00189558 (DOS 0x189558). */
-#define g_audio_enabled (*(char *)&DAT_00189558)
-
-/** Ambient/background audio enabled flag checked in units_control_audio. [inf] Was Ghidra DAT_00189559 (DOS 0x189559). */
-#define g_ambient_audio_enabled (DAT_00189559)
-
-/** Sound card IRQ from the INI, passed to the FVF audio. [inf] Was Ghidra DAT_00102ab4 (DOS 0x102ab4). */
-#define g_audio_irq (DAT_00102ab4)
-
-/** Sound card DMA channel from the INI, passed to the FVF audio. [inf] Was Ghidra DAT_00102ab0 (DOS 0x102ab0). */
-#define g_audio_dma (DAT_00102ab0)
-
-/** Sound card base port from the INI, passed to the FVF audio. [inf] Was Ghidra DAT_00102aac (DOS 0x102aac). */
-#define g_audio_port (DAT_00102aac)
-
-/** Set to 1 by adminmnu_handle_panel_click once the click was consumed. [inf] Was Ghidra DAT_0018955a (DOS 0x18955a). */
-#define g_admin_click_handled (DAT_0018955a)
-
-/** Word whose high byte (at +2) selects the title screen variant. [inf] Was Ghidra DAT_00189554 (DOS 0x189554). */
-#define g_admin_title_param (DAT_00189554)
-
-/** File/driver handle used by runtime_b3dc0 (read) for sound samples. [inf] Was Ghidra DAT_0018ef10 (DOS 0x18ef10). */
-#define g_sound_driver_handle (DAT_0018ef10)
-
-/** First ambient/music sample pointer compared in sound_free_sample. [inf] Was Ghidra DAT_0018ee98 (DOS 0x18ee98). */
-#define g_ambient_sample_a (DAT_0018ee98)
-
-/** Second ambient/music sample pointer. [inf] Was Ghidra DAT_0018ee9c (DOS 0x18ee9c). */
-#define g_ambient_sample_b (DAT_0018ee9c)
-
-/** Per-slot sample pointer (dword array indexed by slot). [inf] Was Ghidra DAT_0020ef14 (DOS 0x20ef14). */
-#define g_sound_slot_samples (DAT_0020ef14)
-
-/** Stack of free sound slot numbers (bytes). [inf] Was Ghidra DAT_0020ef24 (DOS 0x20ef24). */
-#define g_sound_free_slots (DAT_0020ef24)
-
-/** Number of entries on g_sound_free_slots. [inf] Was Ghidra DAT_0020ef28 (DOS 0x20ef28). */
-#define g_sound_free_count (DAT_0020ef28)
-
-/** Byte just below g_sound_free_slots; indexed by g_sound_free_count to read the top slot. [inf] Was Ghidra DAT_0020ef20 (DOS 0x20ef20). */
-#define g_sound_free_stack_top (DAT_0020ef20)
-
-/** Volume applied to newly played samples. [inf] Was Ghidra DAT_00102f84 (DOS 0x102f84). */
-#define g_sound_default_volume (DAT_00102f84)
-
-/** Sound driver flag byte, passed to awayteam_359be. [inf] Was Ghidra DAT_0018eea3 (DOS 0x18eea3). */
-#define g_sound_flag_a3 (DAT_0018eea3)
-
-/** Sound driver flag byte cleared by sounds_init/21ee8/2378c. [inf] Was Ghidra DAT_0018eea1 (DOS 0x18eea1). */
-#define g_sound_flag_a1 (DAT_0018eea1)
-
-/** Sound driver command byte. [inf] Was Ghidra DAT_0018eea0 (DOS 0x18eea0). */
-#define g_sound_driver_cmd (DAT_0018eea0)
-
-/** Sound driver info block filled by runtime_b6b9f. [inf] Was Ghidra DAT_0018eea4 (DOS 0x18eea4). */
-#define g_sound_driver_info (DAT_0018eea4)
-
-/** Copy of g_sound_driver_handle kept by sounds_init. [inf] Was Ghidra DAT_0020ef34 (DOS 0x20ef34). */
-#define g_sound_driver_handle_copy (DAT_0020ef34)
-
-/** Chunk size word from the driver. [inf] Was Ghidra DAT_0020ef30 (DOS 0x20ef30). */
-#define g_sound_chunk_size (DAT_0020ef30)
-
-/** Sound driver/card id (8 and above = streaming-capable). [inf] Was Ghidra DAT_0018eec8 (DOS 0x18eec8). */
-#define g_sound_driver_id (DAT_0018eec8)
-
-/** 0x100-byte buffer filled with silence. [inf] Was Ghidra DAT_0020f2d8 (DOS 0x20f2d8). */
-#define g_sound_silence_buf (DAT_0020f2d8)
-
-/** Set to 1 while the driver is busy. [inf] Was Ghidra DAT_00102f80 (DOS 0x102f80). */
-#define g_sound_busy (DAT_00102f80)
-
-/** File offset of the ambient track. [inf] Was Ghidra DAT_0018ee8c (DOS 0x18ee8c). */
-#define g_ambient_file_offset (DAT_0018ee8c)
-
-/** Volume of the ambient track. [inf] Was Ghidra DAT_0018ee90 (DOS 0x18ee90). */
-#define g_ambient_volume (DAT_0018ee90)
-
-/** Non-zero when no sound driver is available. [inf] Was Ghidra DAT_0018eecc (DOS 0x18eecc). */
-#define g_sound_unavailable (DAT_0018eecc)
-
-/** Ambient track name buffer. [inf] Was Ghidra DAT_0018ee7c (DOS 0x18ee7c). */
-#define g_ambient_name (DAT_0018ee7c)
-
-/** Ambient track flag dword (top byte used). [inf] Was Ghidra DAT_0018ee87 (DOS 0x18ee87). */
-#define g_ambient_flags (DAT_0018ee87)
-
-/** Array of DosDriverRequest records, stride 0x74, one per slot. [dec] Was Ghidra DAT_0020ef38 (DOS 0x20ef38). */
-#define g_sound_requests (DAT_0020ef38)
-
-/** DOS driver buffers, 0x20000 bytes per slot. [dec] Was Ghidra DAT_0018ef14 (DOS 0x18ef14). */
-#define g_sound_driver_buffers (DAT_0018ef14)
-
-/** Field at offset 0x4 of the g_sound_requests records (indexed per slot, stride 0x74). [inf] Was Ghidra DAT_0020ef3c (DOS 0x20ef3c). */
-#define g_sound_req_04 (DAT_0020ef3c)
-
-/** Field at offset 0xc of the g_sound_requests records (indexed per slot, stride 0x74). [inf] Was Ghidra DAT_0020ef44 (DOS 0x20ef44). */
-#define g_sound_req_0c (DAT_0020ef44)
-
-/** Field at offset 0x10 of the g_sound_requests records (indexed per slot, stride 0x74). [inf] Was Ghidra DAT_0020ef48 (DOS 0x20ef48). */
-#define g_sound_req_10 (DAT_0020ef48)
-
-/** Field at offset 0x14 of the g_sound_requests records (indexed per slot, stride 0x74). [inf] Was Ghidra DAT_0020ef4c (DOS 0x20ef4c). */
-#define g_sound_req_14 (DAT_0020ef4c)
-
-/** Field at offset 0x18 of the g_sound_requests records (indexed per slot, stride 0x74). [inf] Was Ghidra DAT_0020ef50 (DOS 0x20ef50). */
-#define g_sound_req_18 (DAT_0020ef50)
-
-/** Field at offset 0x1c of the g_sound_requests records (indexed per slot, stride 0x74). [inf] Was Ghidra DAT_0020ef54 (DOS 0x20ef54). */
-#define g_sound_req_1c (DAT_0020ef54)
-
-/** Field at offset 0x20 of the g_sound_requests records (indexed per slot, stride 0x74). [inf] Was Ghidra DAT_0020ef58 (DOS 0x20ef58). */
-#define g_sound_req_20 (DAT_0020ef58)
-
-/** Field at offset 0x24 of the g_sound_requests records (indexed per slot, stride 0x74). [inf] Was Ghidra DAT_0020ef5c (DOS 0x20ef5c). */
-#define g_sound_req_24 (DAT_0020ef5c)
-
-/** Field at offset 0x28 of the g_sound_requests records (indexed per slot, stride 0x74). [inf] Was Ghidra DAT_0020ef60 (DOS 0x20ef60). */
-#define g_sound_req_28 (DAT_0020ef60)
-
-/** Field at offset 0x29 of the g_sound_requests records (indexed per slot, stride 0x74). [inf] Was Ghidra DAT_0020ef61 (DOS 0x20ef61). */
-#define g_sound_req_29 (DAT_0020ef61)
-
-/** Field at offset 0x40 of the g_sound_requests records (indexed per slot, stride 0x74). [inf] Was Ghidra DAT_0020ef78 (DOS 0x20ef78). */
-#define g_sound_req_40 (DAT_0020ef78)
-
-/** Field at offset 0x44 of the g_sound_requests records (indexed per slot, stride 0x74). [inf] Was Ghidra DAT_0020ef7c (DOS 0x20ef7c). */
-#define g_sound_req_44 (DAT_0020ef7c)
-
-/** Field at offset 0x6c of the g_sound_requests records (indexed per slot, stride 0x74). [inf] Was Ghidra DAT_0020efa4 (DOS 0x20efa4). */
-#define g_sound_req_6c (DAT_0020efa4)
-
-/** Field at offset 0x74 of the g_sound_requests records (indexed per slot, stride 0x74). [inf] Was Ghidra DAT_0020efac (DOS 0x20efac). */
-#define g_sound_req_74 (DAT_0020efac)
-
-/** Field at offset 0x78 of the g_sound_requests records (indexed per slot, stride 0x74). [inf] Was Ghidra DAT_0020efb0 (DOS 0x20efb0). */
-#define g_sound_req_78 (DAT_0020efb0)
-
-/** Field at offset 0x8c of the g_sound_requests records (indexed per slot, stride 0x74). [inf] Was Ghidra DAT_0020efc4 (DOS 0x20efc4). */
-#define g_sound_req_8c (DAT_0020efc4)
-
-/** Field at offset 0xe0 of the g_sound_requests records (indexed per slot, stride 0x74). [inf] Was Ghidra DAT_0020f018 (DOS 0x20f018). */
-#define g_sound_req_e0 (DAT_0020f018)
-
-/** Flag checked by sounds_service. [inf] Was Ghidra DAT_0018ee74 (DOS 0x18ee74). */
-#define g_sound_confused (DAT_0018ee74)
-
-/** Driver callback function pointer. [inf] Was Ghidra DAT_0020ef2c (DOS 0x20ef2c). */
-#define g_sound_driver_callback (DAT_0020ef2c)
-
-/** Cleared by sounds_237d8/set_channel_mode. [inf] Was Ghidra DAT_0020f3dc (DOS 0x20f3dc). */
-#define g_sound_mode_reset (DAT_0020f3dc)
-
-/** Counter incremented per channel mode change (A). [inf] Was Ghidra DAT_0020f3e0 (DOS 0x20f3e0). */
-#define g_sound_mode_count_a (DAT_0020f3e0)
-
-/** Counter incremented per channel mode change (B). [inf] Was Ghidra DAT_0020f3e4 (DOS 0x20f3e4). */
-#define g_sound_mode_count_b (DAT_0020f3e4)
-
-/** Channel state table. [inf] Was Ghidra DAT_0020f3e8 (DOS 0x20f3e8). */
-#define g_sound_channel_table (DAT_0020f3e8)
-
-/** Non-zero when channel switching is enabled. [inf] Was Ghidra DAT_00151358 (DOS 0x151358). */
-#define g_sound_channel_enabled (DAT_00151358)
-
-/** Current channel mode (1 = first mode). [inf] Was Ghidra DAT_0015135c (DOS 0x15135c). */
-#define g_sound_channel_mode (DAT_0015135c)
-
-/** Table of 4-byte codes matched by sounds_play_cue_blocking. [inf] Was Ghidra DAT_00102f88 (DOS 0x102f88). */
-#define g_sound_futility_codes (DAT_00102f88)
-
-class Menu;
-
-/** @brief Sample format flags from a file extension: 1 ADPCM (last letter c), 2 .mac / 6 .vac voice.
- *  @note [asm] DOS VA 0x21c8c, 100 bytes. Mac 0x100000. */
-byte sounds_format_of_name(char *name)
-{
-    byte flags = 0;
-    int last = strlen(name) - 1;
-    int first = last - 2;
-
-    if (tolower((signed char)name[last]) == 0x63)
-        flags = 1;
-    if (tolower((signed char)name[first]) == 0x6d)
-        flags |= 2;
-    if (tolower((signed char)name[first]) == 0x76)
-        flags |= 6;
-    return flags;
-}
-
-
-/** PCM conversion parameters stored in the sample's scratch header. */
+/** ADPCM decoder state; also tells the decoder the output format. */
 struct SampleDecoderState {
-    int reserved;
-    int rate;
-    short codec;
+    int   reserved;
+    int   rate;
+    short codec;                /**< +0x08 always 7 here */
     short flags;
-    short sample_bits;
+    short sample_bits;          /**< +0x0c 8 or 16 */
     short padding;
 };
 
-/** DOS playback record shared by resident samples and streaming resources. */
+/** A sample known to the mixer; its data buffer usually follows it. */
 struct DosSample {
-    int slot;
-    SampleDecoderState decode;
-    SampleDecoderState decode_copy;
-    SampleDecoderState loop_decode;
+    int   slot;                         /**< +0x00 driver slot, -1 = none (a Direct sample: its driver handle) */
+    SampleDecoderState decode;          /**< +0x04 */
+    SampleDecoderState decode_copy;     /**< +0x14 the second channel's state (stereo) */
+    SampleDecoderState loop_decode;     /**< +0x24 both states at the loop point */
     SampleDecoderState loop_decode_copy;
-    int resource;
-    int length;
-    int buffered;
-    dword fileOffset;
-    dword volume;
-    dword format;
-    char state;             /**< SampleState */
-    char reserved5d[3];
-    int initialLength;
-    int remaining;
-    int position;
-    int reserved6c;
-    void *buffer_start;
-    void *buffer;
-    char filename[16];
+    int   resource;                     /**< +0x44 open file, -1 = all of it is in memory */
+    int   length;                       /**< +0x48 bytes in the file */
+    int   buffered;                     /**< +0x4c bytes of it handed to the driver */
+    int   loop_offset;                  /**< +0x50 where a loop starts again */
+    int   volume;                       /**< +0x54 */
+    int   format;                       /**< +0x58 SampleFormat bits */
+    char  state;                        /**< +0x5c SampleState */
+    char  pad_5d[3];
+    int   buffer_size;                  /**< +0x60 */
+    int   remaining;                    /**< +0x64 bytes in the buffer not yet handed on */
+    int   position;                     /**< +0x68 */
+    int   reserved6c;
+    char *read;                         /**< +0x70 next byte in the buffer */
+    char *buffer;                       /**< +0x74 */
+    char  filename[16];                 /**< +0x78 */
 };
-
 typedef char CheckDosSampleSize[sizeof(DosSample) == 0x88 ? 1 : -1];
 
+enum SampleFormat { FormatAdpcm = 1, FormatMono = 2, FormatVoice = 4 };
 enum SampleState {
     Ready = 1, Playing = 2, Queued = 3,
-    StreamReady = 4, StreamPlaying = 5, StreamQueued = 6,
-    Direct = 7
+    LoopReady = 4, LoopPlaying = 5, LoopQueued = 6,
+    Direct = 7                          /* one looping driver sample, not mixed */
 };
-
-static const char soundSource[] = "..\\lib\\sounds.cpp";
-
-#if defined(PLATFORM_DOS)
-
-extern byte DAT_00189558;
-extern dword DAT_0018ef10;
-extern dword DAT_0018ee98, DAT_0018ee9c;
-extern dword DAT_0020ef14;
-extern byte DAT_0020ef24;
-extern dword DAT_0020ef28;
-extern dword DAT_0020ef50, DAT_0020efc4, DAT_0020f018;
-extern byte DAT_0020efa4;
-extern dword DAT_00102f84;
-extern dword g_playing_samples;
-
-void resmgr_2170f(undefined4 resource, undefined4 offset, undefined4 origin);
-void resmgr_2173a(undefined4 resource);
-void sprite_free(void *storage, const char *file, int line);
-int awayteam_dpmi_int31(Menu *memory, unsigned size);
-void sounds_service(void);
-void sounds_tried_stop_null(Menu *sample);
-
-/** One buffer request to the HMI driver; two per playback slot, submitted alternately. */
-struct SoundRequest {
-    char __far *data;       /**< +0x00 offset and selector; 0 = the buffer is free */
-    short pad_06;
-    int length;             /**< +0x08 */
-    int repeat_count;       /**< +0x0c: -1 loops */
-    int channels;           /**< +0x10: 2 left+right voice, 3 plain [inf] */
-    int volume;             /**< +0x14 */
-    int handle;             /**< +0x18: sample slot, -1 when not in use */
-    void __far *callback;   /**< +0x1c */
-    short pad_22;
-    int field_24;
-    unsigned char mode;     /**< +0x28 */
-    unsigned char control;  /**< +0x29: 1 volume valid, 0x40 loop */
-    char pad_2a[0x16];
-    int field_40;
-    int field_44;
-    char pad_48[0x24];
-    int idle;               /**< +0x6c: 1 when the stream has no more data */
-    int pad_70;
+enum {
+    SlotCount = 4,
+    SlotBufferBytes = 0x10000,          /* decoded bytes per driver buffer */
+    VoiceBufferBytes = 0x8000,          /* read-ahead of sound_open_stream */
+    AmbientBufferBytes = 0x10000,
+    MaxResidentAmbient = 0x510e0,       /* a longer ambient track is streamed */
+    MaxVolume = 0x7fff,
+    FadeSteps = 0x11
 };
-typedef char CheckSoundRequestSize[sizeof(SoundRequest) == 0x74 ? 1 : -1];
 
 /** List node of g_playing_samples. */
 struct SoundNode { DosSample *sample; SoundNode *prev; SoundNode *next; };
-#define g_ambient_sample (*(DosSample **)&DAT_0018ee94)
-#define g_requests ((SoundRequest (*)[2])&g_sound_requests)
-
-/** Code between 0x234ec and its (identical) end label: the region sounds_lock_streamer locks. [asm] */
-extern char DAT_000234ec[], LAB_000234ec[];
-#define g_code_234ec (DAT_000234ec)
-#define g_code_234ec_end (LAB_000234ec)
-extern dword DAT_0020ef38;
-extern byte DAT_0020f3d8;
-extern char DAT_00023788[];
-extern byte DAT_0018eea2;
-
-/** A speech cue: id and file name. */
+/** A one-off sound of the script VM: id and file name. */
 struct SoundCue { int id; char *name; };
 
-static int &driverSampleAt(int slot)
+/* ---- settings from STTNG.INI ---- */
+extern "C" {
+extern dword DAT_00102aac, DAT_00102ab0, DAT_00102ab4, DAT_00102ac0, DAT_00102ac4, DAT_00189554, DAT_0018eec8;
+extern byte  DAT_00189558, DAT_00189559, DAT_0018955a, DAT_00189560, DAT_001895f0, DAT_0018aa44, DAT_0020f6e8;
+}
+extern dword g_game_clock;
+#define g_sound_port     (*(int *)&DAT_00102aac)    /**< Port= */
+#define g_sound_irq      (*(int *)&DAT_00102ab0)    /**< IRQ= */
+#define g_sound_dma      (*(int *)&DAT_00102ab4)    /**< DMA= */
+#define g_music_volume   (*(int *)&DAT_00102ac0)    /**< VolMusic=, 0..0x7fff */
+#define g_sound_volume   (*(int *)&DAT_00102ac4)    /**< VolSound=, 0..0x7fff */
+#define g_sound_card     (*(int *)&DAT_00189554)    /**< HMI driver id of Audio=, 0 = none */
+#define g_sound_on       (*(char *)&DAT_00189558)   /**< Sound= and a working driver */
+#define g_music_on       (*(char *)&DAT_00189559)   /**< Music= */
+#define g_voices_on      (*(char *)&DAT_0018955a)   /**< Voices= */
+#define g_install_path   (*(char *)&DAT_00189560)   /**< Path= */
+#define g_cd_path        (*(char *)&DAT_001895f0)   /**< CD= */
+#define g_main_window    (DAT_0018aa44)
+#define g_palette        (DAT_0020f6e8)             /**< shadow VGA palette, 256 x 3 bytes */
+
+/* ---- variables of this module ---- */
+typedef void (__far *FarFunction)(void);
+extern int   g_pan_enabled;             /**< DOS 0x102f80: new voices get the pan below */
+extern int   g_next_pan;                /**< DOS 0x102f84: pan of the next voice; 0x7fff = centre */
+extern SoundCue g_sound_cues[60];       /**< DOS 0x102f88: script VM sounds 500-559 */
+extern int   g_mixer_busy;              /**< DOS 0x18ee74: guards sounds_service against itself */
+extern SoundNode *g_playing_samples;    /**< DOS 0x18ee78: every sample that plays or waits */
+extern char  g_ambient_name[11];        /**< DOS 0x18ee7c: file of the ambient track, kept while it is switched off */
+extern signed char g_ambient_loops;     /**< DOS 0x18ee8a */
+extern int   g_ambient_loop_offset;     /**< DOS 0x18ee8c */
+extern int   g_ambient_volume;          /**< DOS 0x18ee90 */
+extern DosSample *g_ambient_sample;     /**< DOS 0x18ee94 */
+extern DosSample *g_sprite_samples[2];  /**< DOS 0x18ee98: the two channels for sounds inside sprites */
+extern byte  g_timer_lock_start;        /**< DOS 0x18eea0 */
+extern byte  g_sound_driver_up;         /**< DOS 0x18eea1: sounds_timer_tick may call the driver */
+extern byte  g_timer_lock_end;          /**< DOS 0x18eea2 */
+extern byte  g_streamer_lock_start;     /**< DOS 0x18eea3 */
+extern _SOS_CAPABILITIES g_sound_caps;    /**< DOS 0x18eea4 */
+extern int   g_sound_driver;            /**< DOS 0x18ef10: HMI driver handle */
+extern char  g_slot_buffers[4][2][0x10000]; /**< DOS 0x18ef14 */
+extern int   g_slot_handles[4];         /**< DOS 0x20ef14: driver sample of each slot, -1 = none */
+extern signed char g_free_slots[4];     /**< DOS 0x20ef24: stack of free slot numbers */
+extern int   g_free_slot_count;         /**< DOS 0x20ef28 */
+extern FarFunction g_driver_fill;           /**< DOS 0x20ef2c: the driver's fill handler */
+extern int   g_movie_sound_driver;      /**< DOS 0x20ef34: copy of g_sound_driver for the movie player */
+extern _SOS_START_SAMPLE g_slot_requests[4][2]; /**< DOS 0x20ef38: one per slot buffer */
+extern char  g_silence[0x100];          /**< DOS 0x20f2d8: played when no data is ready */
+extern byte  g_streamer_lock_end;       /**< DOS 0x20f3d8 */
+extern int   g_volume_fade;             /**< DOS 0x20f3dc: 0 none, 1 in, 2 out */
+extern int   g_volume_level;            /**< DOS 0x20f3e0: 0..FadeSteps */
+extern int   g_palette_level;           /**< DOS 0x20f3e4: 0..FadeSteps */
+extern byte  g_faded_palette[0x300];    /**< DOS 0x20f3e8 */
+extern int   g_no_palette_fade;         /**< DOS 0x151358: nonzero in high-colour modes */
+extern int   g_palette_fade;            /**< DOS 0x15135c: 0 none, 1 in, 2 out */
+
+/* ---- the rest of the game ---- */
+extern "C" void *_ncalloc(unsigned size, const char *tag, const char *file, int line);
+SoundNode *lists_push_front(SoundNode *head, DosSample *data);
+SoundNode *lists_remove(SoundNode *head, DosSample *data);
+int   resmgr_21699(char *name, int *size);
+int   resmgr_216d2(int file, void *buffer, int bytes);
+void  resmgr_2170f(int file, int offset, int origin);
+void  resmgr_2173a(int file);
+void  sprite_free(void *p, const char *file, int line);
+void  sprite_2769f(void);
+void  awayteam_35b38(void *from, void *to, int bytes, SampleDecoderState *state);   /* decode mono ADPCM */
+void  awayteam_35e15(void *from, void *to, int bytes, SampleDecoderState *state);   /* decode stereo ADPCM */
+int   awayteam_35934(void *code, int bytes);        /* DPMI-lock code */
+int   awayteam_35979(void *code, int bytes);        /* DPMI-unlock code */
+int   awayteam_359be(void *data, int bytes);        /* DPMI-lock data */
+int   awayteam_dpmi_int31(void *data, int bytes);   /* DPMI-unlock data */
+void  awayteam_set_dat_15955c(void (*tick)(void));  /* routine the game's timer interrupt calls */
+void  awaycurs_idle_cursor_timer(int event);
+void  cpputils_set_palette(byte *colours, int count, int first, int wait);
+int   newwins_run_window_events(void *window, int flags);
+int   key_read(void);
+void  sttng_fatal_error(int code, ...);
+int runtime_b2860(...);  /* stricmp */
+
+void streamer_code_start(void);
+void streamer_code_end(void);
+void timer_code_start(void);
+void sounds_lock_timer(void);
+void sounds_unlock_timer(void);
+void sounds_timer_tick(void);
+void sounds_timer_tick_end(void);
+void sound_free_sample(DosSample *handle);
+void sound_stop(DosSample *handle);
+char sound_is_playing(DosSample *handle);
+void sounds_service(void);
+char sounds_ambient_playing(void);
+int  sounds_fill_playback_buffer(DosSample *sample);
+void __far __cdecl sounds_stream_callback(WORD driver, WORD reason, WORD sample);
+
+/** @brief Locks the streaming code and data (0x18eea3-0x20f3d8) in physical memory for the interrupt handler.
+ *  @note [asm] DOS VA 0x21c24, 49 bytes. */
+void sounds_lock_streamer(void)
 {
-    return ((int *)&g_sound_slot_samples)[slot];
+    awayteam_35934((char *)streamer_code_start, (char *)streamer_code_end - (char *)streamer_code_start);
+    awayteam_359be(&g_streamer_lock_start, &g_streamer_lock_end - &g_streamer_lock_start);
 }
 
-/* The driver has two work records per playback slot. Their stride is 0xe8. */
-static void releaseSlot(int slot)
+/** @brief Undoes sounds_lock_streamer.
+ *  @note [asm] DOS VA 0x21c58, 49 bytes. */
+void sounds_unlock_streamer(void)
 {
-    runtime_b3dc0(g_sound_driver_handle, driverSampleAt(slot));
-    unsigned offset = slot * 0xe8;
-    *(int *)((byte *)&g_sound_req_18 + offset) = -1;
-    *(int *)((byte *)&g_sound_req_6c + offset) = 1;
-    *(int *)((byte *)&g_sound_req_8c + offset) = -1;
-    *(int *)((byte *)&g_sound_req_e0 + offset) = 1;
-    (&g_sound_free_slots)[g_sound_free_count++] = (byte)slot;
-    driverSampleAt(slot) = -1;
+    awayteam_35979((char *)streamer_code_start, (char *)streamer_code_end - (char *)streamer_code_start);
+    awayteam_dpmi_int31(&g_streamer_lock_start, &g_streamer_lock_end - &g_streamer_lock_start);
+}
+
+/** @brief Sample format from the file extension: xxC is ADPCM, Mxx an effect (mono), Vxx a voice (mono, half volume).
+ *  @note [asm] DOS VA 0x21c8c, 100 bytes. Mac 0x100000. */
+char sounds_format_of_name(char *name)
+{
+    char format = 0;
+    int last = strlen(name) - 1;
+    int first;                          /* of the extension */
+
+    if (tolower(name[last]) == 'c')
+        format = FormatAdpcm;
+    first = last - 2;
+    if (tolower(name[first]) == 'm')
+        format |= FormatMono;
+    first = last - 2;
+    if (tolower(name[first]) == 'v')
+        format |= FormatVoice | FormatMono;
+    return format;
+}
+
+/** @brief Starts the HMI digital driver configured in STTNG.INI at 22050 Hz and marks the four sample slots free.
+ *  The driver file is looked for in the install directory, then on the CD.
+ *  @return 0, or -1 without a sound card.
+ *  @note [asm] DOS VA 0x21cf0, 501 bytes. */
+int sounds_init(void)
+{
+  _SOS_INIT_DRIVER init;
+  _SOS_HARDWARE hardware;
+  int error;
+  int i;
+
+  sounds_lock_timer();
+  g_sound_driver_up = 0;
+  awayteam_set_dat_15955c(sounds_timer_tick);
+  if (!g_sound_card) {
+    g_sound_on = 0;
+    g_music_on = 0;
+    g_voices_on = 0;
+    return -1;
+  }
+  sounds_lock_streamer();
+  init.wBufferSize = 0x1000;
+  init.lpBuffer = 0;
+  init.wAllocateBuffer = 1;
+  init.wSampleRate = 22050;
+  hardware.wPort = g_sound_port;
+  hardware.wIRQ = g_sound_irq;
+  hardware.wDMA = g_sound_dma;
+  init.lpFillHandler = 0;
+  init.lpDriverMemory = 0;
+  init.lpTimerMemory = 0;
+  init.wTimerID = 0;
+  sosDIGIInitSystem((LPSTR)&g_install_path, 0);
+  error = sosDIGIInitDriver(g_sound_card, (_SOS_HARDWARE __far *)&hardware, (_SOS_INIT_DRIVER __far *)&init, (LPWORD)&g_sound_driver);
+  if (error != 0) {
+    sosDIGIUnInitSystem();
+    sosDIGIInitSystem((LPSTR)&g_cd_path, 0);
+    error = sosDIGIInitDriver(g_sound_card, (_SOS_HARDWARE __far *)&hardware, (_SOS_INIT_DRIVER __far *)&init, (LPWORD)&g_sound_driver);
+    if (error != 0) {
+      sttng_fatal_error(4, "sosDIGIInitDriver", error);
+    }
+  }
+  g_movie_sound_driver = g_sound_driver;
+  if (sosDIGIGetDeviceCaps(g_sound_driver, (LPSOSDEVICECAPS)&g_sound_caps) != 0) {
+    return -1;
+  }
+  sosDIGILockMemory();
+  g_driver_fill = init.lpFillHandler;
+  g_sound_driver_up = 1;
+  for (i = 0; i < SlotCount; i++) {
+    g_free_slots[i] = i;
+    g_slot_handles[i] = -1;
+  }
+  g_free_slot_count = SlotCount;
+  if (g_sound_caps.wBitsPerSample == 8) {
+    memset(g_silence, 0x80, sizeof(g_silence));
+  }
+  else {
+    memset(g_silence, 0, sizeof(g_silence));
+  }
+  return 0;
+}
+
+/** @brief Stops the sound driver and unlocks its memory.
+ *  @note [asm] DOS VA 0x21ee8, 107 bytes. */
+void sounds_shutdown(void)
+{
+    int error;
+
+    awayteam_set_dat_15955c(0);
+    sounds_unlock_timer();
+    if (g_sound_driver_up && g_sound_card != 0) {
+        sosDIGIUnLockMemory();
+        error = sosDIGIUnInitDriver(g_sound_driver, 1, 1);
+        if (error != 0)
+            sttng_fatal_error(4, "sosDIGIUnInitDriver", error);
+        if (error != 0)
+            sttng_fatal_error(4, "sosDIGIUnInitSystem", error);
+        sounds_unlock_streamer();
+    }
+}
+
+/** @brief Loads a whole sound file into memory, ready for sound_play.
+ *  @param decode nonzero: expand ADPCM now (4 times the size) instead of while playing. @param loop nonzero: it repeats when played.
+ *  @return the sample, or 0.
+ *  @note [asm] DOS VA 0x21f54, 610 bytes. */
+DosSample *sound_load_sample(char *filename, char decode, char loop)
+{
+  int size;
+  int format;
+  DosSample *sample;
+  int resource;
+  SampleDecoderState state[2];  /* the decoder expects the second channel's after the first */
+  void *packed;
+
+  if (g_sound_on == (char)0) {
+    return 0;
+  }
+  resource = resmgr_21699(filename, &size);
+  if (resource < 0) {
+    return 0;
+  }
+  format = sounds_format_of_name(filename);
+  if (decode && (format & FormatAdpcm)) {
+    sample = (DosSample *)_ncalloc(size * 4 + sizeof(DosSample), filename, "..\\lib\\sounds.cpp", 0x231);
+    if (sample == 0) {
+      return 0;
+    }
+    sample->buffer = (char *)(sample + 1);
+    packed = _ncalloc(size, "tmp", "..\\lib\\sounds.cpp", 0x236);
+    if (packed == 0) {
+      sprite_free(sample, "..\\lib\\sounds.cpp", 0x238);
+      return 0;
+    }
+    resmgr_216d2(resource, packed, size);
+    size *= 4;
+    state[0].flags = 0;
+    state[0].codec = 7;
+    state[0].reserved = 0;
+    state[0].padding = 0;
+    state[0].sample_bits = g_sound_caps.wBitsPerSample == 8 ? 8 : 16;
+    if (format & FormatMono) {
+      awayteam_35b38(packed, sample->buffer, size, state);
+    }
+    else {
+      state[1] = state[0];
+      awayteam_35e15(packed, sample->buffer, size, state);
+    }
+    sprite_free(packed, "..\\lib\\sounds.cpp", 0x250);
+  }
+  else {
+    sample = (DosSample *)_ncalloc(size + sizeof(DosSample), filename, "..\\lib\\sounds.cpp", 0x256);
+    if (sample == 0) {
+      return 0;
+    }
+    sample->buffer = (char *)(sample + 1);
+    resmgr_216d2(resource, sample + 1, size);
+  }
+  resmgr_2173a(resource);
+  sample->slot = -1;
+  sample->resource = -1;
+  sample->format = format;
+  sample->length = size;
+  sample->buffered = 0;
+  sample->loop_offset = 0;
+  sample->state = loop ? LoopReady : Ready;
+  if (sample->format & FormatVoice) {
+    sample->volume = g_sound_volume >> 1;
+  }
+  else {
+    sample->volume = g_sound_volume;
+  }
+  sample->buffer_size = size;
+  sample->remaining = size;
+  sample->position = 0;
+  sample->read = sample->buffer;
+  strcpy(sample->filename, filename);
+  return sample;
 }
 
 /** @brief Stops a sample, returns its driver slot, closes its resource and frees it.
  *  @note [asm] DOS VA 0x221b8, 370 bytes. */
-void sound_free_sample(Menu *handle)
+void sound_free_sample(DosSample *handle)
 {
     DosSample *sample;
 
-    if (g_audio_enabled == (char)0)
+    if (g_sound_on == (char)0)
         return;
     if (handle == 0) {
         mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Tried to unload null sound ptr.\n", "..\\lib\\sounds.cpp", 0x285);
         return;
     }
-    sample = (DosSample *)handle;
-    if ((dword)sample == g_ambient_sample_a)
-        g_ambient_sample_a = 0;
-    else if ((dword)sample == g_ambient_sample_b)
-        g_ambient_sample_b = 0;
+    sample = handle;
+    if (sample == g_sprite_samples[0])
+        g_sprite_samples[0] = 0;
+    else if (sample == g_sprite_samples[1])
+        g_sprite_samples[1] = 0;
     if (sample->state == (char)Direct) {
-        runtime_b3dc0(g_sound_driver_handle, sample->slot);
-        awayteam_dpmi_int31((Menu *)sample, sample->length + 0xfc);
+        sosDIGIStopSample(g_sound_driver, sample->slot);
+        awayteam_dpmi_int31(sample, sample->length + sizeof(DosSample) + sizeof(_SOS_START_SAMPLE));
     } else if (sample->slot != -1) {
-        runtime_b3dc0(g_sound_driver_handle, ((int *)&g_sound_slot_samples)[sample->slot]);
-        g_requests[sample->slot][0].handle = -1;
-        g_requests[sample->slot][0].idle = 1;
-        g_requests[sample->slot][1].handle = -1;
-        g_requests[sample->slot][1].idle = 1;
-        (&g_sound_free_slots)[g_sound_free_count++] = sample->slot;
-        ((int *)&g_sound_slot_samples)[sample->slot] = -1;
+        sosDIGIStopSample(g_sound_driver, g_slot_handles[sample->slot]);
+        g_slot_requests[sample->slot][0].wSampleID = -1;
+        g_slot_requests[sample->slot][0].sampleIsLast = 1;
+        g_slot_requests[sample->slot][1].wSampleID = -1;
+        g_slot_requests[sample->slot][1].sampleIsLast = 1;
+        g_free_slots[g_free_slot_count++] = sample->slot;
+        g_slot_handles[sample->slot] = -1;
     }
-    g_playing_samples = (dword)lists_remove((void *)g_playing_samples, sample);
+    g_playing_samples = lists_remove(g_playing_samples, sample);
     if (sample->resource != -1)
         resmgr_2173a(sample->resource);
     sprite_free(sample, "..\\lib\\sounds.cpp", 0x2ad);
 }
 
-/** [asm] DOS 0x2232c, [dec] Mac 0x1007a0. Name stored in the sample record. */
-int sounds_2232c(Menu *sample)
+/** @brief File name of a sample.
+ *  @note [asm] DOS VA 0x2232c, 8 bytes; [dec] Mac 0x1007a0. */
+char *sound_name(DosSample *sample)
 {
 #if defined(PLATFORM_MAC)
-    return (int)sample + 0x8c;
+    return (char *)sample + 0x8c;
 #else
-    return (int)sample + 0x78;
+    return sample->filename;
 #endif
 }
 
-/** @brief Starts a loaded sample from its beginning at the given volume (queued for the mixer, or directly for a wavetable sample).
+/** @brief Starts a loaded sample from its beginning at the given volume (queued for the mixer, or directly for a Direct sample).
  *  @note [asm] DOS VA 0x22350, 289 bytes. */
-void sounds_play_sample(uint *handle, uint volume)
+void sound_play(DosSample *handle, int volume)
 {
     DosSample *sample;
 
-    if (g_audio_enabled == (char)0)
+    if (g_sound_on == (char)0)
         return;
     if (handle == 0) {
         mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Tried to play null sound ptr.\n", "..\\lib\\sounds.cpp", 0x2c5);
         return;
     }
-    sample = (DosSample *)handle;
+    sample = handle;
     sample->volume = volume;
     switch (sample->state) {
     case Playing:
-        sounds_tried_stop_null((Menu *)handle);
+        sound_stop(handle);
         sample->state = Ready;
     case Ready:
         sample->position = 0;
         {
             int left = sample->length;
-            if (left != sample->initialLength)
+            if (left != sample->buffer_size)
                 left = 0;
             sample->remaining = left;
         }
         sample->state = Queued;
-        g_playing_samples = (dword)lists_push_front((void *)g_playing_samples, handle);
+        g_playing_samples = lists_push_front(g_playing_samples, handle);
         break;
-    case StreamPlaying:
-        sounds_tried_stop_null((Menu *)handle);
-        sample->state = StreamReady;
-    case StreamReady:
+    case LoopPlaying:
+        sound_stop(handle);
+        sample->state = LoopReady;
+    case LoopReady:
         sample->position = 0;
         {
             int left = sample->length;
-            if (left != sample->initialLength)
+            if (left != sample->buffer_size)
                 left = 0;
             sample->remaining = left;
         }
-        sample->state = StreamQueued;
-        g_playing_samples = (dword)lists_push_front((void *)g_playing_samples, handle);
+        sample->state = LoopQueued;
+        g_playing_samples = lists_push_front(g_playing_samples, handle);
         break;
     case Direct:
-        sample->slot = runtime_b37ac(g_sound_driver_handle, (void __far *)(sample + 1));
+        sample->slot = sosDIGIStartSample(g_sound_driver, (_SOS_START_SAMPLE __far *)(sample + 1));
         break;
     }
     if (sample->resource != -1)
-        resmgr_2170f(sample->resource, sample->fileOffset, 0);
+        resmgr_2170f(sample->resource, sample->loop_offset, 0);
     sounds_service();
 }
 
 /** @brief Stops a sample, returns its driver slot and leaves it ready to play again.
  *  @note [asm] DOS VA 0x22474, 321 bytes. */
-void sounds_tried_stop_null(Menu *handle)
+void sound_stop(DosSample *handle)
 {
-    DosSample *sample = (DosSample *)handle;
+    DosSample *sample;
 
-    if (g_audio_enabled == (char)0)
+    if (g_sound_on == (char)0)
         return;
-    if (sample == 0) {
+    if (handle == 0) {
         mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Tried to stop a NULL sound ptr.\n", "..\\lib\\sounds.cpp", 0x30e);
         return;
     }
+    sample = handle;
     if (sample->state == (char)Direct) {
-        runtime_b3dc0(g_sound_driver_handle, sample->slot);
+        sosDIGIStopSample(g_sound_driver, sample->slot);
         sample->slot = -1;
     } else {
         if (sample->slot != -1) {
-            runtime_b3dc0(g_sound_driver_handle, ((int *)&g_sound_slot_samples)[sample->slot]);
-            g_requests[sample->slot][0].handle = -1;
-            g_requests[sample->slot][0].idle = 1;
-            g_requests[sample->slot][1].handle = -1;
-            g_requests[sample->slot][1].idle = 1;
-            (&g_sound_free_slots)[g_sound_free_count++] = sample->slot;
-            ((int *)&g_sound_slot_samples)[sample->slot] = -1;
+            sosDIGIStopSample(g_sound_driver, g_slot_handles[sample->slot]);
+            g_slot_requests[sample->slot][0].wSampleID = -1;
+            g_slot_requests[sample->slot][0].sampleIsLast = 1;
+            g_slot_requests[sample->slot][1].wSampleID = -1;
+            g_slot_requests[sample->slot][1].sampleIsLast = 1;
+            g_free_slots[g_free_slot_count++] = sample->slot;
+            g_slot_handles[sample->slot] = -1;
             sample->slot = -1;
         }
         switch (sample->state) {
         case Ready: case Playing: case Queued:
             sample->state = Ready;
             break;
-        case StreamReady: case StreamPlaying: case StreamQueued:
-            sample->state = StreamReady;
+        case LoopReady: case LoopPlaying: case LoopQueued:
+            sample->state = LoopReady;
             break;
         }
     }
-    g_playing_samples = (dword)lists_remove((void *)g_playing_samples, sample);
+    g_playing_samples = lists_remove(g_playing_samples, sample);
 }
 
 /** @brief Whether a sample is still playing; a sample whose data has run out is stopped (and still reported as playing once).
  *  @note [asm] DOS VA 0x225b8, 194 bytes. */
-char sound_is_playing(int *handle)
+char sound_is_playing(DosSample *handle)
 {
     DosSample *sample;
     char playing;
 
-    if (g_audio_enabled == (char)0 || handle == 0)
+    if (g_sound_on == (char)0 || handle == 0)
         return 0;
-    sample = (DosSample *)handle;
+    sample = handle;
     playing = 0;
     if (sample->state == (char)Direct) {
-        playing = runtime_b6c6f(g_sound_driver_handle, sample->slot) == 0;
+        playing = sosDIGISampleDone(g_sound_driver, sample->slot) == 0;
     } else if (sample->slot != -1) {
-        playing = runtime_b6c6f(g_sound_driver_handle, ((int *)&g_sound_slot_samples)[sample->slot]) == 0;
+        playing = sosDIGISampleDone(g_sound_driver, g_slot_handles[sample->slot]) == 0;
         if (playing && sample->state == (char)Playing) {
-            int position = runtime_b5167(g_sound_driver_handle, ((int *)&g_sound_slot_samples)[sample->slot]);
-            if (position >= ((sample->format & 1) ? sample->length * 4 : sample->length))
-                sounds_tried_stop_null((Menu *)sample);
+            int position = sosDIGIGetBytesProcessed(g_sound_driver, g_slot_handles[sample->slot]);
+            if (position >= ((sample->format & FormatAdpcm) ? sample->length * 4 : sample->length))
+                sound_stop(sample);
         }
     }
     return playing;
 }
 
-/** @brief Sets a sample's volume (capped at 0xffff), or the default volume when no sample is given.
+/** @brief Pans new voices by the speaker's place on the screen from now on.
+ *  @note [asm] DOS VA 0x2267c, 25 bytes. */
+void sounds_enable_pan(void)
+{
+    g_pan_enabled = 1;
+    g_next_pan = 0x7fff;
+}
+
+/** @brief Plays new voices centred.
+ *  @note [asm] DOS VA 0x22698, 22 bytes. */
+void sounds_disable_pan(void)
+{
+    g_pan_enabled = 0;
+    g_next_pan = 0x7fff;
+}
+
+/** @brief Sets a playing sample's pan (0 left .. 0xffff right), or that of the next voice when no sample is given.
  *  @note [asm] DOS VA 0x226b0, 86 bytes. */
-void sound_set_volume(int *handle, uint volume)
+void sound_set_pan(DosSample *handle, uint pan)
 {
     DosSample *sample;
     int id;
 
-    if (g_audio_enabled == (char)0)
+    if (g_sound_on == (char)0)
         return;
-    if (volume > 0xffff)
-        volume = 0xffff;
+    if (pan > 0xffff)
+        pan = 0xffff;
     if (handle == 0) {
-        g_sound_default_volume = volume;
+        g_next_pan = pan;
         return;
     }
-    sample = (DosSample *)handle;
+    sample = handle;
     if (sample->state == (char)Direct) {
         id = sample->slot;
     }
     else {
         if (sample->slot == -1)
             return;
-        id = ((int *)&g_sound_slot_samples)[sample->slot];
+        id = g_slot_handles[sample->slot];
     }
-    runtime_b5231(g_sound_driver_handle, id, volume);
+    sosDIGISetPanLocation(g_sound_driver, id, pan);
 }
 
-#endif
-
-// Preserve calls to separately compiled helpers in the original layout.
-#pragma inline_depth(0)
-
-#define NOPROTO_sounds_start_stream
-#define NOPROTO_sounds_fill_playback_buffer
-#define NOPROTO_sounds_2267c
-#define NOPROTO_sounds_22698
-#define NOPROTO_sounds_22e50
-#define NOPROTO_sounds_2379c
-#define NOPROTO_sounds_lock_streamer
-#define NOPROTO_sounds_unlock_streamer
-#define NOPROTO_sounds_init
-#define NOPROTO_sounds_shutdown
-#define NOPROTO_sound_load_sample
-#define NOPROTO_sounds_enable_ambient
-#define NOPROTO_sounds_service
-#define NOPROTO_sounds_stream_callback
-#define NOPROTO_sounds_lock_timer
-#define NOPROTO_sounds_unlock_timer
-#define NOPROTO_sounds_2378c
-#define NOPROTO_sounds_237d8
-#define NOPROTO_sounds_fade_step
-#define NOPROTO_sounds_play_sprite_sound
-
-#include "platform.h"
-#include "types.h"
-#include <ctype.h>
-#include <math.h>
-#include "classes.h"
-#include "globals.h"
-#include "protos_loose.h"
-#include "draft_compat.h"
-int runtime_b5577(...);
-void sounds_2267c(void);
-void sounds_22698(void);
-bool sounds_22e50(void);
-void sounds_2379c(void);
-
-int runtime_b2860(...);
-int runtime_b37ac(...);
-int runtime_b3dc0(...);
-int runtime_b3e6d(...);
-int runtime_b5167(...);
-int runtime_b5231(...);
-int runtime_b5a2d(...);
-int runtime_b5bd7(...);
-int runtime_b5d81(...);
-int runtime_b5ded(...);
-int runtime_b5e19(...);
-int runtime_b66d2(...);
-int runtime_b6b9f(...);
-int runtime_b6c6f(...);
-void sounds_lock_streamer(void);
-void sounds_unlock_streamer(void);
-undefined4 sounds_init(void);
-void sounds_shutdown(void);
-undefined4 * sound_load_sample(char *param_1,char param_2,char param_3);
-void sounds_enable_ambient(char enable);
-extern char ambient_track_name[]; /* DOS 0x18ee7c */
-extern char ambient_track_repeat; /* DOS 0x18ee8a */
-void sounds_service(void);
-void __far __cdecl sounds_stream_callback(unsigned driver,unsigned reason,int sample);
-void sounds_start_stream(DosSample *sample,char state);
-undefined4 sounds_fill_playback_buffer(Menu *handle);
-void sounds_lock_timer(void);
-void sounds_unlock_timer(void);
-void sounds_2378c(void);
-void sounds_237d8(void);
-undefined4 sounds_fade_step(void);
-SpriteSound * sounds_play_sprite_sound(int param_1,int param_2,char *param_3);
-
-/** @brief Locks the streaming code and data (0x18eea3-0x20f3d8) in physical memory for the interrupt handler.
- *  @note [asm] DOS VA 0x21c24, 49 bytes. */
-void sounds_lock_streamer(void)
-{
-  awayteam_35934(g_code_234ec, g_code_234ec_end - g_code_234ec);
-  awayteam_359be(&g_sound_flag_a3, (char *)&DAT_0020f3d8 - (char *)&g_sound_flag_a3);
-}
-
-extern undefined4 _FUN_0020ef2c;
-
-/** @brief Undoes sounds_lock_streamer.
- *  @note [asm] DOS VA 0x21c58, 49 bytes. */
-void sounds_unlock_streamer(void)
-{
-  awayteam_35979(g_code_234ec, g_code_234ec_end - g_code_234ec);
-  awayteam_dpmi_int31(&g_sound_flag_a3, (char *)&DAT_0020f3d8 - (char *)&g_sound_flag_a3);
-}
-
-/** HMI SOS digital driver settings (_SOS_DIGI_INIT_DRIVER). */
-struct SosDigiInit {
-  int buffer_size;
-  void __far *buffer;
-  short pad_0a;
-  int allocate_buffer;
-  int sample_rate;
-  int param;
-  int linear_buffer;
-  void __far *fill_handler;       /**< +0x1c */
-  short pad_22;
-  void __far *driver_code;        /**< +0x24 */
-  short pad_2a;
-  int size_2c;
-  int size_30;
-  void __far *driver_data;        /**< +0x34 */
-  short pad_3a;
-  int size_3c;
-  int size_40;
-  int field_44;
-  int field_48;
-};
-/** HMI SOS card settings (_SOS_DIGI_HARDWARE). */
-struct SosHardware { int port; int irq; int dma; int param; };
-
-/** @brief Starts the HMI digital driver configured in SOUND.CFG at 22050 Hz and marks the four sample slots free.
- *  The driver file is looked for in the install directory, then in the data directory.
- *  @return 0, or -1 without a sound card.
- *  @note [asm] DOS VA 0x21cf0, 501 bytes. */
-undefined4 sounds_init(void)
-{
-  SosDigiInit init;
-  SosHardware hardware;
-  int error;
-  int i;
-
-  sounds_lock_timer();
-  g_sound_flag_a1 = 0;
-  awayteam_set_dat_15955c(sounds_2378c);
-  if (!g_admin_title_param) {
-    *(char *)&DAT_00189558 = 0;
-    *(char *)&DAT_00189559 = 0;
-    g_admin_click_handled = 0;
-    return -1;
-  }
-  sounds_lock_streamer();
-  hardware.port = *(int *)&g_audio_port;
-  init.buffer_size = 0x1000;
-  init.buffer = 0;
-  init.allocate_buffer = 1;
-  init.sample_rate = 0x5622;
-  hardware.irq = *(int *)&g_audio_dma;
-  hardware.dma = *(int *)&g_audio_irq;
-  init.fill_handler = 0;
-  init.driver_code = 0;
-  init.driver_data = 0;
-  init.field_44 = 0;
-  runtime_b5d81((char __far *)&g_install_path,0);
-  error = runtime_b5e19(g_admin_title_param,(SosHardware __far *)&hardware,(SosDigiInit __far *)&init,(int __far *)&g_sound_driver_handle);
-  if (error != 0) {
-    runtime_b5ded();
-    runtime_b5d81((char __far *)&g_data_dir_prefix,0);
-    error = runtime_b5e19(g_admin_title_param,(SosHardware __far *)&hardware,(SosDigiInit __far *)&init,(int __far *)&g_sound_driver_handle);
-    if (error != 0) {
-      sttng_fatal_error(4,"sosDIGIInitDriver",error);
-    }
-  }
-  g_sound_driver_handle_copy = g_sound_driver_handle;
-  if (runtime_b6b9f(g_sound_driver_handle,(void __far *)&g_sound_driver_info) != 0) {
-    return -1;
-  }
-  runtime_b5a2d();
-  g_sound_flag_a1 = 1;
-  *(void __far **)&_FUN_0020ef2c = init.fill_handler;
-  for (i = 0; i < 4; i++) {
-    ((char *)&g_sound_free_slots)[i] = i;
-    ((int *)&g_sound_slot_samples)[i] = -1;
-  }
-  g_sound_free_count = 4;
-  if (g_sound_driver_id == 8) {
-    memset(&g_sound_silence_buf,0x80,0x100);
-  }
-  else {
-    memset(&g_sound_silence_buf,0,0x100);
-  }
-  return 0;
-}
-
-
-/** @brief Stops the sound driver and unlocks its memory.
- *  @note [asm] DOS VA 0x21ee8, 107 bytes. */
-void sounds_shutdown(void)
-{
-  int error;
-
-  awayteam_set_dat_15955c(0);
-  sounds_unlock_timer();
-  if (g_sound_flag_a1 && g_admin_title_param != 0) {
-    runtime_b5bd7();
-    error = runtime_b66d2(g_sound_driver_handle,1,1);
-    if (error != 0)
-      sttng_fatal_error(4,"sosDIGIUnInitDriver",error);
-    if (error != 0)
-      sttng_fatal_error(4,"sosDIGIUnInitSystem",error);
-    sounds_unlock_streamer();
-  }
-}
-
-void *_ncalloc(size_t size, const char *tag, const char *file, int line);
-
-/** Conversion state and resource fields for loading a DOS sample. */
-struct SampleLoadFrame {
-    SampleDecoderState state;
-    SampleDecoderState initial_state;  /**< Alternate decoder scratch immediately follows the active state. */
-    size_t decoded_bytes;
-    int format;
-    int resource;
-    void *encoded;
-};
-
-/** Load a DOS sample and expand compressed PCM when the caller requests it.
- *  @note DOS VA 0x21f54, 610 bytes. */
-undefined4 *sound_load_sample(char *filename, char decode_compressed, char stream)
-{
-    SampleLoadFrame frame;
-
-    if (g_audio_enabled == (char)0)
-        return 0;
-
-    frame.resource = resmgr_21699(filename, &frame.decoded_bytes);
-    if (frame.resource < 0)
-        return 0;
-
-    frame.format = (signed char)sounds_format_of_name(filename);
-    DosSample *sample;
-    if (decode_compressed && (frame.format & 1)) {
-        sample = (DosSample *)_ncalloc(frame.decoded_bytes * 4 + sizeof(DosSample), filename, soundSource, 0x231);
-        if (!sample)
-            return 0;
-        sample->buffer = sample + 1;
-        frame.encoded = _ncalloc(frame.decoded_bytes, "tmp", soundSource, 0x236);
-        if (!frame.encoded) {
-            sprite_free(sample, soundSource, 0x238);
-            return 0;
-        }
-        resmgr_216d2(frame.resource, frame.encoded, frame.decoded_bytes);
-        int output_bits = g_sound_driver_id;
-        frame.state.flags = 0;
-        frame.decoded_bytes <<= 2;
-        frame.state.reserved = 0;
-        frame.state.padding = 0;
-        frame.state.codec = 7;
-        frame.state.sample_bits = output_bits == 8 ? output_bits : 16;
-        if (frame.format & 2) {
-            awayteam_35b38(frame.encoded, sample->buffer, frame.decoded_bytes, &frame.state);
-        }
-        else {
-            frame.initial_state = frame.state;
-            awayteam_35e15(frame.encoded, sample->buffer, frame.decoded_bytes, &frame.state);
-        }
-        sprite_free(frame.encoded, soundSource, 0x250);
-    }
-    else {
-        sample = (DosSample *)_ncalloc(frame.decoded_bytes + sizeof(DosSample), filename, soundSource, 0x256);
-        if (!sample)
-            return 0;
-        sample->buffer = sample + 1;
-        resmgr_216d2(frame.resource, sample + 1, frame.decoded_bytes);
-    }
-    resmgr_2173a(frame.resource);
-    sample->slot = -1;
-    sample->resource = -1;
-    sample->format = frame.format;
-    sample->buffered = 0;
-    sample->fileOffset = 0;
-    sample->length = frame.decoded_bytes;
-    sample->state = stream ? StreamReady : Ready;
-    if (sample->format & 4) {
-        sample->volume = (int)g_sound_volume >> 1;
-    }
-    else {
-        sample->volume = g_sound_volume;
-    }
-    sample->position = 0;
-    sample->initialLength = frame.decoded_bytes;
-    sample->remaining = frame.decoded_bytes;
-    char *sample_name = sample->filename;
-    sample->buffer_start = sample->buffer;
-    strcpy(sample_name, filename);
-    return (undefined4 *)sample;
-}
-
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
- *  @note DOS VA 0x2267c, 27 bytes. */
-void sounds_2267c(void)
-
-{
-  g_sound_busy = 1;
-  g_sound_default_volume = 0x7fff;
-  return;
-}
-
-/** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
- *  @note DOS VA 0x22698, 25 bytes. */
-void sounds_22698(void)
-
-{
-  g_sound_busy = 0;
-  g_sound_default_volume = 0x7fff;
-  return;
-}
-
-/** @brief Opens a resource for streamed playback (32 KB buffer), queues it and starts it.
- *  @param position the sample's place in the resource (0 = plain, otherwise a stream inside a larger file); its low byte selects the stream states.
- *  @return the sample record, or 0.
+/** @brief Opens a sound file and plays it while it is read (32 KB at a time): every voice line and most effects.
+ *  @param cue not used. @param loop nonzero: repeat from loop_offset. @param volume 0..0x7fff.
+ *  @return the sample, or 0.
  *  @note [asm] DOS VA 0x22708, 285 bytes. */
-undefined4 *sound_open_stream(undefined4 cue,char *name,undefined4 streamed,undefined4 loop_offset,undefined4 volume)
+DosSample *sound_open_stream(int cue, char *name, char loop, int loop_offset, int volume)
 {
-  DosSample *sample;
-  int resource;
-  int size;
-  int length;
-
-  if (g_audio_enabled == (char)0)
-    return 0;
-  resource = resmgr_21699(name,&length);
-  if (resource < 0)
-    return 0;
-  size = length < 0x8000 ? length : 0x8000;
-  size += sizeof(DosSample);
-  sample = (DosSample *)_ncalloc(size,name,"..\\lib\\sounds.cpp",0x3a5);
-  if (sample != 0) {
-    sample->slot = -1;
-    sample->resource = resource;
-    sample->buffered = 0;
-    sample->length = length;
-    sample->state = (char)streamed ? StreamQueued : Queued;
-    sample->format = (signed char)sounds_format_of_name(name);
-    sample->position = 0;
-    sample->remaining = 0;
-    sample->initialLength = size - sizeof(DosSample);
-    sample->volume = volume;
-    sample->buffer = sample + 1;
-    sample->buffer_start = sample + 1;
-    strcpy(sample->filename,name);
-    sample->fileOffset = loop_offset;
-    g_playing_samples = (dword)lists_push_front((void *)g_playing_samples,sample);
-    sounds_service();
-  }
-  return (undefined4 *)sample;
-}
-
-/** Driver request for a resident sample or one half of a streamed sample slot. */
-struct DosDriverRequest {
-    void *buffer;
-    unsigned short selector;
-    short reserved06;
-    int samples;
-    int repeat_count;
-    int channels;
-    int volume;
-    union {
-        int playback_rate;
-        int stream_slot;
-    } playback;
-    int pan;
-    short flags;
-    short reserved22;
-    int reserved24;
-    byte mode;
-    byte control;
-    char reserved2a[0x42];
-    int end_of_sample;
-    int reserved70;
-};
-
-typedef char CheckDosDriverRequestSize[sizeof(DosDriverRequest) == 0x74 ? 1 : -1];
-
-extern char ambient_track_name[]; /* DOS 0x18ee7c */
-extern char ambient_track_repeat; /* DOS 0x18ee8a */
-
-/** Loads the ambient track into memory or starts streaming its resource.
- *  @note DOS VA 0x22828, 1212 bytes.
- */
-void sounds_load_ambient_track(char *filename, char repeat, int file_offset, int volume)
-{
-    size_t file_size;
-    int format;
-    int resident_size;
-    void *encoded;
+    DosSample *sample;
     int resource;
-    int decoded_size;
+    int size;
+    int length;
 
-    if (runtime_b2860(ambient_track_name,filename) == 0 && sounds_22e50())
-        return;
-
-    strcpy(ambient_track_name, filename);
-    ambient_track_repeat = repeat;
-    g_ambient_file_offset = file_offset;
-    g_ambient_volume = volume;
-    if (!*filename || !g_ambient_audio_enabled || g_audio_enabled == (char)0)
-        return;
-
-    if (DAT_0018ee94) {
-        sound_free_sample(DAT_0018ee94);
-        DAT_0018ee94 = 0;
-    }
-    resource = resmgr_21699(filename, &file_size);
+    if (g_sound_on == (char)0)
+        return 0;
+    resource = resmgr_21699(name, &length);
     if (resource < 0)
-        return;
-
-    format = (signed char)sounds_format_of_name(filename);
-    decoded_size = (int)file_size * ((format & 1) ? 4 : 1);
-    if (decoded_size > 0x510e0) {
-        int streaming_size = (int)file_size;
-        if (streaming_size >= 0x10000)
-            streaming_size = 0x10000;
-        streaming_size += sizeof(DosSample);
-        DosSample *sample = (DosSample *)_ncalloc(streaming_size, filename, soundSource, 0x3f6);
-        if (!sample)
-            return;
-
+        return 0;
+    size = length < VoiceBufferBytes ? length : VoiceBufferBytes;
+    size += sizeof(DosSample);
+    sample = (DosSample *)_ncalloc(size, name, "..\\lib\\sounds.cpp", 0x3a5);
+    if (sample != 0) {
         sample->slot = -1;
         sample->resource = resource;
-        sample->length = file_size;
+        sample->length = length;
         sample->buffered = 0;
-        sample->state = repeat ? StreamQueued : Queued;
-        int stream_format = (signed char)sounds_format_of_name(filename);
-        int scaled_volume = volume * g_music_volume;
-        sample->format = stream_format;
+        sample->state = loop ? LoopQueued : Queued;
+        sample->format = sounds_format_of_name(name);
         sample->position = 0;
         sample->remaining = 0;
-        sample->initialLength = streaming_size - sizeof(DosSample);
-        sample->volume = scaled_volume / 0x7fff;
-        sample->buffer = sample + 1;
-        char *sample_name = sample->filename;
-        sample->buffer_start = sample + 1;
-        strcpy(sample_name, filename);
-        sample->fileOffset = file_offset;
-        g_playing_samples = (undefined4)lists_push_front((Menu *)g_playing_samples, sample);
+        sample->buffer_size = size - sizeof(DosSample);
+        sample->volume = volume;
+        sample->buffer = (char *)(sample + 1);
+        sample->read = (char *)(sample + 1);
+        strcpy(sample->filename, name);
+        sample->loop_offset = loop_offset;
+        g_playing_samples = lists_push_front(g_playing_samples, sample);
         sounds_service();
-        DAT_0018ee94 = (undefined4)sample;
-        return;
+        sounds_service();           /* the first call fills the first buffers, this one reads on */
     }
-
-    resident_size = decoded_size + sizeof(DosSample);
-    DosSample *sample = (DosSample *)_ncalloc(decoded_size + 0xfc, filename, soundSource, 0x415);
-    if (!sample)
-        return;
-
-    int scaled_volume = volume * g_music_volume;
-    sample->slot = -1;
-    sample->resource = -1;
-    sample->length = decoded_size;
-    sample->buffered = decoded_size;
-    sample->format = format;
-    sample->state = Direct;
-    sample->position = 0;
-    sample->volume = scaled_volume / 0x7fff;
-    sample->remaining = 0;
-    sample->initialLength = resident_size - sizeof(DosSample);
-    sample->buffer = (char *)sample + 0xfc;
-    char *sample_name = sample->filename;
-    sample->buffer_start = (char *)sample + 0xfc;
-    strcpy(sample_name, filename);
-    sample->fileOffset = file_offset;
-    if (format & 1) {
-        encoded = _ncalloc(file_size, filename, soundSource, 0x42c);
-        if (!encoded) {
-            sprite_free(sample, soundSource, 0x42e);
-            return;
-        }
-        resmgr_216d2(resource, encoded, file_size);
-        sample->decode.flags = 0;
-        sample->decode.codec = 7;
-        int output_bits = g_sound_driver_id;
-        sample->decode.reserved = 0;
-        sample->decode.padding = 0;
-        sample->decode.sample_bits = output_bits == 8 ? output_bits : 16;
-        if (format & 2) {
-            awayteam_35b38(encoded, sample->buffer, decoded_size, &sample->decode);
-        }
-        else {
-            sample->decode_copy = sample->decode;
-            awayteam_35e15(encoded, sample->buffer, decoded_size, &sample->decode);
-        }
-        sprite_free(encoded, soundSource, 0x442);
-    }
-    else {
-        resmgr_216d2(resource, sample->buffer, decoded_size);
-    }
-
-    awayteam_359be(sample, resident_size + sizeof(DosDriverRequest));
-    resmgr_2173a(resource);
-    DosDriverRequest *request = (DosDriverRequest *)(sample + 1);
-    memset(request, 0, sizeof(*request));
-    if (sample->format & 2) {
-        request->channels = 2;
-        request->control |= 1;
-    }
-    else {
-        request->channels = 3;
-        request->control |= 1;
-        if (g_sound_unavailable == 0)
-            request->mode |= 0x10;
-    }
-    request->volume = sample->volume;
-    if (repeat) {
-        request->repeat_count = -1;
-        request->control |= 0x40;
-    }
-    else {
-        request->repeat_count = 0;
-    }
-    request->flags = 0;
-    request->pan = 0;
-    request->reserved24 = 0;
-    request->playback.playback_rate = 0x14;
-#if defined(PLATFORM_DOS)
-    request->selector = dos_audio_data_selector();
-#else
-    request->selector = 0;
-#endif
-    request->buffer = sample->buffer;
-    request->samples = g_sound_driver_id == 8 ? sample->initialLength / 2 : sample->initialLength;
-#if defined(PLATFORM_DOS)
-    sample->slot = runtime_b37ac(g_sound_driver_handle, request, dos_audio_data_selector());
-#else
-    sample->slot = runtime_b37ac(g_sound_driver_handle, request);
-#endif
-    DAT_0018ee94 = (undefined4)sample;
+    return sample;
 }
 
-#define DAT_0018ee94 (*(Menu **)&DAT_0018ee94)
+/** @brief Changes the ambient track; nothing happens when the same file is already playing.
+ *  @param repeat nonzero: loop from loop_offset. @param volume 0..0x7fff, scaled by the music volume.
+ *  @note [asm] DOS VA 0x22828, 1212 bytes. */
+void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int volume)
+{
+  int file_size;
+  int format;
+  int sample_bytes;
+  _SOS_START_SAMPLE *request;
+  void *packed;
+  int resource;
+  int size;
+  void *handle;  /* the sample, as the other functions take it */
+  DosSample *sample;
+
+  if (runtime_b2860(g_ambient_name, filename) == 0 && sounds_ambient_playing()) {
+    return;
+  }
+  strcpy(g_ambient_name, filename);
+  g_ambient_loops = repeat;
+  g_ambient_loop_offset = loop_offset;
+  g_ambient_volume = volume;
+  if (*filename == (char)0 || g_music_on == (char)0 || g_sound_on == (char)0) {
+    return;
+  }
+  if (g_ambient_sample) {
+    sound_free_sample(g_ambient_sample);
+    g_ambient_sample = 0;
+  }
+  resource = resmgr_21699(filename, &file_size);
+  if (resource < 0) {
+    return;
+  }
+  format = sounds_format_of_name(filename);
+  size = file_size * ((format & FormatAdpcm) ? 4 : 1);
+  if (size > MaxResidentAmbient) {
+    int bytes = file_size;
+    if (bytes >= AmbientBufferBytes) {
+      bytes = AmbientBufferBytes;
+    }
+    bytes += sizeof(DosSample);
+    handle = _ncalloc(bytes, filename, "..\\lib\\sounds.cpp", 0x3f6);
+    sample = (DosSample *)handle;
+    if (handle == 0) {
+      return;
+    }
+    sample->slot = -1;
+    sample->resource = resource;
+    sample->length = file_size;
+    sample->buffered = 0;
+    sample->state = repeat ? LoopQueued : Queued;
+    sample->format = sounds_format_of_name(filename);
+    sample->position = 0;
+    sample->remaining = 0;
+    sample->buffer_size = bytes - sizeof(DosSample);
+    sample->volume = volume * g_music_volume / MaxVolume;
+    sample->buffer = (char *)(sample + 1);
+    sample->read = (char *)(sample + 1);
+    strcpy(sample->filename, filename);
+    sample->loop_offset = loop_offset;
+    g_playing_samples = lists_push_front(g_playing_samples, sample);
+    sounds_service();
+    g_ambient_sample = sample;
+    return;
+  }
+  sample_bytes = size + sizeof(DosSample);
+  handle = _ncalloc(size + sizeof(DosSample) + sizeof(_SOS_START_SAMPLE), filename, "..\\lib\\sounds.cpp", 0x415);
+  sample = (DosSample *)handle;
+  if (handle == 0) {
+    return;
+  }
+  sample->slot = -1;
+  sample->resource = -1;
+  sample->length = size;
+  sample->buffered = size;
+  sample->format = format;
+  sample->state = Direct;
+  sample->position = 0;
+  sample->remaining = 0;
+  sample->buffer_size = sample_bytes - sizeof(DosSample);
+  sample->volume = volume * g_music_volume / MaxVolume;
+  sample->buffer = (char *)(sample + 1) + sizeof(_SOS_START_SAMPLE);
+  sample->read = (char *)(sample + 1) + sizeof(_SOS_START_SAMPLE);
+  strcpy(sample->filename, filename);
+  sample->loop_offset = loop_offset;
+  if (format & FormatAdpcm) {
+    packed = _ncalloc(file_size, filename, "..\\lib\\sounds.cpp", 0x42c);
+    if (packed == 0) {
+      sprite_free(handle, "..\\lib\\sounds.cpp", 0x42e);
+      return;
+    }
+    resmgr_216d2(resource, packed, file_size);
+    sample->decode.flags = 0;
+    sample->decode.codec = 7;
+    sample->decode.reserved = 0;
+    sample->decode.padding = 0;
+    sample->decode.sample_bits = g_sound_caps.wBitsPerSample == 8 ? 8 : 16;
+    if (format & FormatMono) {
+      awayteam_35b38(packed, sample->buffer, size, &sample->decode);
+    }
+    else {
+      sample->decode_copy = sample->decode;
+      awayteam_35e15(packed, sample->buffer, size, &sample->decode);
+    }
+    sprite_free(packed, "..\\lib\\sounds.cpp", 0x442);
+  }
+  else {
+    resmgr_216d2(resource, sample->buffer, size);
+  }
+  awayteam_359be(sample, sample_bytes + sizeof(_SOS_START_SAMPLE));
+  resmgr_2173a(resource);
+  request = (_SOS_START_SAMPLE *)(sample + 1);
+  memset(request, 0, sizeof(_SOS_START_SAMPLE));
+  if (sample->format & FormatMono) {
+    request->wChannel = _CENTER_CHANNEL;
+    request->wSampleFlags |= _VOLUME;
+  }
+  else {
+    request->wChannel = _INTERLEAVED;
+    request->wSampleFlags |= _VOLUME;
+    if (g_sound_caps.wChannels == 0) {
+      request->wSampleFlags |= _STEREOTOMONO;
+    }
+  }
+  request->wVolume = sample->volume;
+  if (repeat) {
+    request->wLoopCount = -1;
+    request->wSampleFlags |= _LOOPING;
+  }
+  else {
+    request->wLoopCount = 0;
+  }
+  request->lpCallback = 0;
+  request->wSamplePort = 0;
+  request->wSampleID = 0x14;
+  request->lpSamplePtr = (LPSTR)sample->buffer;
+  request->dwSampleSize = g_sound_caps.wBitsPerSample == 8 ? sample->buffer_size / 2 : sample->buffer_size;
+  sample->slot = sosDIGIStartSample(g_sound_driver, (_SOS_START_SAMPLE __far *)request);
+  g_ambient_sample = sample;
+}
+
 /** @brief Turns the ambient track off (0) or on again (1) at the current music volume.
  *  @note [asm] DOS VA 0x22ce4, 362 bytes. */
 void sounds_enable_ambient(char enable)
 {
-  if (*(char * ) & g_ambient_audio_enabled != (char)0) {
+    if (!g_music_on)
+        return;
     switch (enable) {
-      case 0:
+    case 0:
         if (g_ambient_sample != 0) {
-          if (g_ambient_sample->state == (char)Direct) {
-            sounds_tried_stop_null((Menu *)g_ambient_sample);
-            g_ambient_sample->slot = -1;
-          }
-          else {
-            sound_free_sample((Menu *)g_ambient_sample);
-            g_ambient_sample = 0;
-          }
-        }
-        break;
-      case 1:
-        if (ambient_track_name[0] != (char)0) {
-          if (g_ambient_sample != 0) {
             if (g_ambient_sample->state == (char)Direct) {
-              SoundRequest *request = (SoundRequest *)(g_ambient_sample + 1);
-              request->control = request->control | (1);
-              request->volume = g_ambient_volume * (int)g_music_volume / 0x7fff;
-              g_ambient_sample->slot = runtime_b37ac(g_sound_driver_handle,(SoundRequest __far *)request);
+                sound_stop(g_ambient_sample);
+                g_ambient_sample->slot = -1;
             }
             else {
-              sound_free_sample((Menu *)g_ambient_sample);
-              g_ambient_sample = (DosSample *)sound_open_stream(0x259,ambient_track_name,ambient_track_repeat,g_ambient_file_offset,g_ambient_volume * (int)g_music_volume / 0x7fff);
+                sound_free_sample(g_ambient_sample);
+                g_ambient_sample = 0;
             }
-          }
-          else {
-            g_ambient_sample = (DosSample *)sound_open_stream(0x259,ambient_track_name,ambient_track_repeat,g_ambient_file_offset,g_ambient_volume * (int)g_music_volume / 0x7fff);
-          }
+        }
+        break;
+    case 1:
+        if (g_ambient_name[0] != (char)0) {
+            if (g_ambient_sample != 0) {
+                if (g_ambient_sample->state == (char)Direct) {
+                    _SOS_START_SAMPLE *request = (_SOS_START_SAMPLE *)(g_ambient_sample + 1);
+                    request->wSampleFlags |= _VOLUME;
+                    request->wVolume = g_ambient_volume * g_music_volume / MaxVolume;
+                    g_ambient_sample->slot = sosDIGIStartSample(g_sound_driver, (_SOS_START_SAMPLE __far *)request);
+                }
+                else {
+                    sound_free_sample(g_ambient_sample);
+                    g_ambient_sample = sound_open_stream(601, g_ambient_name, g_ambient_loops, g_ambient_loop_offset,
+                                                         g_ambient_volume * g_music_volume / MaxVolume);
+                }
+            }
+            else {
+                g_ambient_sample = sound_open_stream(601, g_ambient_name, g_ambient_loops, g_ambient_loop_offset,
+                                                     g_ambient_volume * g_music_volume / MaxVolume);
+            }
         }
         break;
     }
-  }
-}
-#undef DAT_0018ee94
-
-/** @brief "Is the streamed track finished?"
- *  @see docs/engine/sound.md
- *  @note Mac TrekGame.ppc: 0x1010c4.
- *  @note DOS VA 0x22e50, 32 bytes. */
-bool sounds_22e50(void)
-
-{
-  bool bVar1;
-  
-  if ((!(g_ambient_audio_enabled)) || (DAT_0018ee94 == 0)) {
-    return false;
-  }
-  bVar1 = sound_is_playing(DAT_0018ee94);
-  return bVar1;
 }
 
-/** Fills an available DOS playback buffer and refills or loops its source.
- *  @note DOS VA 0x22e70, 954 bytes.
- */
-undefined4 sounds_fill_playback_buffer(Menu *handle)
+/** @brief Whether the ambient track is playing.
+ *  @note [asm] DOS VA 0x22e50, 32 bytes. Mac 0x1010c4. */
+char sounds_ambient_playing(void)
 {
-  DosSample *sample = (DosSample *)handle;
-  int slot = sample->slot;
-  if (slot == -1) {
+    if (g_music_on == (char)0 || g_ambient_sample == 0)
+        return 0;
+    return sound_is_playing(g_ambient_sample);
+}
+
+/** @brief Decodes the sample's next data into its free driver buffer, then reads the next part of the file (going back to the loop
+ *         offset at the end of a looping sample). A plain sample that has finished gives its slot back.
+ *  @return 1 while the sample goes on, 0 when no buffer is free or it has ended.
+ *  @note [asm] DOS VA 0x22e70, 954 bytes. */
+int sounds_fill_playback_buffer(DosSample *sample)
+{
+  _SOS_START_SAMPLE *request;
+  char *buffer;
+  int out_bytes;
+  int in_bytes;
+  int before_loop;
+
+  void (*decode)(void *from, void *to, int bytes, SampleDecoderState *state);
+  if (sample->slot == -1) {
     return 0;
   }
-  int request_offset = slot * (2 * sizeof(DosDriverRequest));
-  DosDriverRequest *request = (DosDriverRequest *)((char *)&g_sound_requests + request_offset);
-  char *driver_buffer;
-
-  if (*(int *)((char *)&g_sound_req_18 + request_offset) == -1) {
-    driver_buffer = (char *)&g_sound_driver_buffers + sample->slot * 0x20000;
+  if (g_slot_requests[sample->slot][0].wSampleID == -1) {
+    request = &g_slot_requests[sample->slot][0];
+    buffer = g_slot_buffers[sample->slot][0];
   }
   else {
-    if (*(int *)((char *)&g_sound_req_8c + request_offset) != -1) {
+    if (g_slot_requests[sample->slot][1].wSampleID != -1) {
       return 0;
     }
-    ++request;
-    driver_buffer = (char *)&g_sound_driver_buffers + sample->slot * 0x20000 + 0x10000;
+    request = &g_slot_requests[sample->slot][1];
+    buffer = g_slot_buffers[sample->slot][1];
   }
-  int split_bytes;
-  SampleDecoderState *decoder;
-  int before_loop;
-  int source_bytes;
-  code *decode;
-
-  int remaining = sample->remaining;
-  if (remaining > 0) {
-    int output_bytes;
-
-    if ((byte)sample->format & 1) {
-      output_bytes = remaining * 4;
-      if (output_bytes > 0x10000) {
-        output_bytes = 0x10000;
-      }
-      source_bytes = output_bytes / 4;
-      if ((byte)sample->format & 2) {
-        decode = (code *)awayteam_35b38;
+  if (sample->remaining > 0) {
+    if (sample->format & FormatAdpcm) {
+      out_bytes = sample->remaining * 4 > SlotBufferBytes ? SlotBufferBytes : sample->remaining * 4;
+      in_bytes = out_bytes / 4;
+      if (sample->format & FormatMono) {
+        decode = awayteam_35b38;
       }
       else {
-        decode = (code *)awayteam_35e15;
+        decode = awayteam_35e15;
       }
-      if (sample->state == (char)StreamPlaying || sample->state == (char)StreamQueued) {
-        before_loop = (int)sample->fileOffset - sample->buffered;
-        if (!(before_loop < 0 || sample->buffered + source_bytes <= (int)sample->fileOffset)) {
-          decoder = &sample->decode;
-          // Save the decoder state at the loop point, splitting the chunk if needed.
-          if (before_loop == 0) {
+      if (sample->state == (char)LoopPlaying || sample->state == (char)LoopQueued) {
+        before_loop = sample->loop_offset - sample->buffered;
+        if (before_loop >= 0 && sample->buffered + in_bytes > sample->loop_offset) {
+          /* the loop point is in this part: keep the decoder's state there */
+          if (!before_loop) {
             sample->loop_decode = sample->decode;
             sample->loop_decode_copy = sample->decode_copy;
-            (*decode)(sample->buffer_start, driver_buffer, output_bytes, decoder);
+            decode(sample->read, buffer, out_bytes, &sample->decode);
           }
           else {
-            split_bytes = before_loop * 4;
-            (*decode)(sample->buffer_start, driver_buffer, split_bytes, decoder);
+            decode(sample->read, buffer, before_loop * 4, &sample->decode);
             sample->loop_decode = sample->decode;
             sample->loop_decode_copy = sample->decode_copy;
-            (*decode)((char *)sample->buffer_start + before_loop,
-                                  driver_buffer + split_bytes, output_bytes - split_bytes, decoder);
+            decode(sample->read + before_loop, buffer + before_loop * 4, out_bytes - before_loop * 4, &sample->decode);
           }
         }
         else {
-          (*decode)(sample->buffer_start, driver_buffer, output_bytes, &sample->decode);
+          decode(sample->read, buffer, out_bytes, &sample->decode);
         }
       }
       else {
-        (*decode)(sample->buffer_start, driver_buffer, output_bytes, &sample->decode);
+        decode(sample->read, buffer, out_bytes, &sample->decode);
       }
     }
     else {
-      source_bytes = remaining > 0x10000 ? 0x10000 : remaining;
-      output_bytes = source_bytes;
-      memcpy(driver_buffer, sample->buffer_start, source_bytes);
+      in_bytes = sample->remaining > SlotBufferBytes ? SlotBufferBytes : sample->remaining;
+      out_bytes = in_bytes;
+      memcpy(buffer, sample->read, in_bytes);
     }
-    sample->remaining -= source_bytes != 0;
-    sample->buffer_start = (char *)sample->buffer_start + source_bytes;
-    sample->buffered += source_bytes != 0;
-    request->end_of_sample = sample->buffered >= sample->length;
-    if (g_sound_driver_id == 8) {
-      request->samples = output_bytes / 2;
+    sample->remaining -= in_bytes;
+    sample->read += in_bytes;
+    sample->buffered += in_bytes;
+    request->sampleIsLast = (char)(sample->buffered >= sample->length);
+    if (g_sound_caps.wBitsPerSample == 8) {
+      request->dwSampleSize = out_bytes / 2;
     }
     else {
-      request->samples = output_bytes;
+      request->dwSampleSize = out_bytes;
     }
-    request->volume = sample->volume;
-    request->control |= 1;
-    request->playback.stream_slot = sample->slot;
+    request->wVolume = sample->volume;
+    request->wSampleFlags |= _VOLUME;
+    request->wSampleID = sample->slot;
   }
   if (sample->remaining <= 0) {
-    int length = sample->length;
-    if (sample->buffered == length) {
-      if (sample->state != StreamPlaying) {
+    if (sample->buffered == sample->length) {
+      if (sample->state == (char)LoopPlaying) {
+        if (sample->resource != -1) {
+          resmgr_2170f(sample->resource, sample->loop_offset, 0);
+        }
+        else {
+          sample->buffer_size = sample->length;
+          sample->remaining = sample->length;
+        }
+        sample->read = sample->buffer;
+        sample->buffered = sample->loop_offset;
+        sample->decode = sample->loop_decode;
+        sample->decode_copy = sample->loop_decode_copy;
+      }
+      else {
         if (sample->state == (char)Playing) {
-          int offset = sample->slot * 0xe8;
-          if ((*(int * )((char * ) & g_sound_req_18 + offset) == -1 && *(int * )((char * ) & g_sound_req_8c + offset) == -1) || 0 != runtime_b6c6f(g_sound_driver_handle,(&g_sound_slot_samples)[sample->slot])) {
-            runtime_b3dc0(g_sound_driver_handle, (&g_sound_slot_samples)[sample->slot]);
-            (&g_sound_slot_samples)[sample->slot] = -1;
-            (&g_sound_free_slots)[g_sound_free_count] = (byte)sample->slot;
+          if ((g_slot_requests[sample->slot][0].wSampleID == -1 && g_slot_requests[sample->slot][1].wSampleID == -1)
+                        || sosDIGISampleDone(g_sound_driver, g_slot_handles[sample->slot])) {
+            sosDIGIStopSample(g_sound_driver, g_slot_handles[sample->slot]);
+            g_slot_handles[sample->slot] = -1;
+            g_free_slots[g_free_slot_count++] = sample->slot;
             sample->slot = -1;
             sample->state = Ready;
-            g_sound_free_count++;
-            g_playing_samples = (undefined4)lists_remove((void *)g_playing_samples, sample);
+            g_playing_samples = lists_remove(g_playing_samples, sample);
           }
         }
         return 0;
       }
-      if (sample->resource == -1) {
-        sample->initialLength = length;
-        sample->remaining = length;
-      }
-      else {
-        resmgr_2170f(sample->resource, sample->fileOffset, 0);
-      }
-      sample->buffer_start = sample->buffer;
-      sample->buffered = sample->fileOffset;
-      sample->decode = sample->loop_decode;
-      sample->decode_copy = sample->loop_decode_copy;
     }
     if (sample->resource != -1) {
-      int bytes = sample->length - sample->buffered;
-      if (bytes > sample->initialLength) {
-        bytes = sample->initialLength;
-      }
+      int bytes = sample->length - sample->buffered > sample->buffer_size ? sample->buffer_size : sample->length - sample->buffered;
       resmgr_216d2(sample->resource, sample->buffer, bytes);
       sample->remaining = bytes;
-      sample->buffer_start = sample->buffer;
+      sample->read = sample->buffer;
     }
   }
   return 1;
 }
 
-#ifndef HAVE_BLK_74
-#define HAVE_BLK_74 1
-struct BLK_74 { unsigned long d[29]; };
-#endif
 /** @brief Gives a queued sample a driver slot, fills both of its buffers and starts it. Does nothing when all four slots are busy.
- *  @param state the state to enter: Playing, or StreamPlaying to loop.
+ *  @param state the state to enter: Playing, or LoopPlaying to loop.
  *  @note [asm] DOS VA 0x2322c, 632 bytes. */
-void sounds_start_stream(DosSample *sample,char state)
+void sounds_start_stream(DosSample *sample, char state)
 {
-  SoundNode *node;
-  SoundRequest *request;
+    SoundNode *node;
+    _SOS_START_SAMPLE *request;
 
-  if ((int)g_sound_free_count < 1) {
-    node = (SoundNode *)g_playing_samples;
-    while (node != 0) {
-      DosSample *other = node->sample;
-      if (!sound_is_playing((int *)other)) {
-        node = node->next;
-        sounds_tried_stop_null((Menu *)other);
-      }
-      else {
-        node = node->next;
-      }
+    if (g_free_slot_count < 1) {
+        node = g_playing_samples;
+        while (node != 0) {
+            DosSample *other = node->sample;
+            if (!sound_is_playing(other)) {
+                node = node->next;
+                sound_stop(other);
+            }
+            else {
+                node = node->next;
+            }
+        }
+        if (g_free_slot_count < 1)
+            return;
     }
-    if ((int)g_sound_free_count < 1)
-      return;
-  }
-  sample->slot = ((signed char *)&g_sound_free_slots)[--g_sound_free_count];
-  sample->buffered = 0;
-  sample->buffer_start = sample->buffer;
-  request = &g_requests[sample->slot][0];
-  memset(request,0,sizeof(SoundRequest) * 2);
-  request = &g_requests[sample->slot][0];
-  request->control |= 1;
-  if (sample->format & 2) {
-    request->channels = 2;
-    if (g_sound_busy != 0) {
-      request->field_44 = 0;
-      request->field_40 = g_sound_default_volume;
-      request->control |= 2;
-      g_sound_default_volume = 0x7fff;
+    sample->slot = g_free_slots[--g_free_slot_count];
+    sample->buffered = 0;
+    sample->read = sample->buffer;
+    memset(g_slot_requests[sample->slot], 0, sizeof(_SOS_START_SAMPLE) * 2);
+    request = &g_slot_requests[sample->slot][0];
+    request->wSampleFlags |= _VOLUME;
+    if (sample->format & FormatMono) {
+        request->wChannel = _CENTER_CHANNEL;
+        if (g_pan_enabled != 0) {
+            request->wSamplePanSpeed = 0;
+            request->wSamplePanLocation = g_next_pan;
+            request->wSampleFlags |= _PANNING;
+            g_next_pan = 0x7fff;
+        }
     }
-  }
-  else {
-    request->channels = 3;
-    if (g_sound_unavailable == 0)
-      request->mode |= 0x10;
-  }
-  request->volume = sample->volume;
-  if (state == (char)StreamPlaying) {
-    request->repeat_count = -1;
-    request->control |= 0x40;
-  }
-  else {
-    request->repeat_count = 0;
-  }
-  request->callback = (void __far *)sounds_stream_callback;
-  request->field_24 = 0;
-  if (sample->format & 1) {
-    sample->decode.flags = 0;
-    sample->decode.codec = 7;
-    sample->decode.reserved = 0;
-    sample->decode.padding = 0;
-    sample->decode.sample_bits = g_sound_driver_id == 8 ? 8 : 0x10;
-    if (!(sample->format & 2))
-      sample->decode_copy = sample->decode;
-    sample->loop_decode = sample->decode;
-    sample->loop_decode_copy = sample->decode_copy;
-  }
-  request->data = 0;
-  request->handle = -1;
-  request->idle = 1;
-  g_requests[sample->slot][1] = g_requests[sample->slot][0];
-  if (g_sound_driver_id == 8)
-    memset((char *)&g_sound_driver_buffers + sample->slot * 0x20000,0x80,0x10000);
-  sounds_fill_playback_buffer((Menu *)sample);
-  request->handle = sample->slot;
-  request->data = (char *)&g_sound_driver_buffers + sample->slot * 0x20000;
-  sounds_fill_playback_buffer((Menu *)sample);
-  ((int *)&g_sound_slot_samples)[sample->slot] = runtime_b37ac(g_sound_driver_handle,(SoundRequest __far *)request);
-  sample->state = state;
+    else {
+        request->wChannel = _INTERLEAVED;
+        if (g_sound_caps.wChannels == 0)
+            request->wSampleFlags |= _STEREOTOMONO;
+    }
+    request->wVolume = sample->volume;
+    if (state == (char)LoopPlaying) {
+        request->wLoopCount = -1;
+        request->wSampleFlags |= _LOOPING;
+    }
+    else {
+        request->wLoopCount = 0;
+    }
+    request->lpCallback = sounds_stream_callback;
+    request->wSamplePort = 0;
+    if (sample->format & FormatAdpcm) {
+        sample->decode.flags = 0;
+        sample->decode.codec = 7;
+        sample->decode.reserved = 0;
+        sample->decode.padding = 0;
+        sample->decode.sample_bits = g_sound_caps.wBitsPerSample == 8 ? 8 : 16;
+        if (!(sample->format & FormatMono))
+            sample->decode_copy = sample->decode;
+        sample->loop_decode = sample->decode;
+        sample->loop_decode_copy = sample->decode_copy;
+    }
+    request->lpSamplePtr = 0;
+    request->wSampleID = -1;
+    request->sampleIsLast = 1;
+    g_slot_requests[sample->slot][1] = g_slot_requests[sample->slot][0];
+    if (g_sound_caps.wBitsPerSample == 8)
+        memset(g_slot_buffers[sample->slot][0], 0x80, SlotBufferBytes);
+    sounds_fill_playback_buffer(sample);
+    request->wSampleID = sample->slot;
+    request->lpSamplePtr = (LPSTR)g_slot_buffers[sample->slot][0];
+    sounds_fill_playback_buffer(sample);
+    g_slot_handles[sample->slot] = sosDIGIStartSample(g_sound_driver, (_SOS_START_SAMPLE __far *)request);
+    sample->state = state;
 }
 
 /** @brief Mixer service: starts queued samples and refills the buffers of playing ones. A plain sample waits while another copy of the same name plays.
  *  @note [asm] DOS VA 0x234a4, 277 bytes. */
 void sounds_service(void)
 {
-  SoundNode *node;
-  SoundNode *other;
-  DosSample *sample;
-  char *name;
+    SoundNode *node;
+    SoundNode *other;
+    DosSample *sample;
+    char *name;
 
-  if (g_sound_confused != 0)
-    return;
-  awaycurs_idle_cursor_timer(2);
-  g_sound_confused = 1;
-  node = (SoundNode *)g_playing_samples;
-  while (node != 0) {
-    sample = node->sample;
-    node = node->next;
-    switch (sample->state) {
-    case 0:
-    case Ready:
-    case StreamReady:
-      break;
-    case Queued:
-      name = (char *)sounds_2232c((Menu *)sample);
-      for (other = (SoundNode *)g_playing_samples; other != 0; other = other->next) {
-        DosSample *playing = other->sample;
-        if (playing != sample && (int)runtime_b2860(sounds_2232c((Menu *)playing),name) == 0) {
-          if (playing->state == (char)Playing) {
-            g_playing_samples = (dword)lists_remove((void *)g_playing_samples,sample);
+    if (g_mixer_busy != 0)
+        return;
+    awaycurs_idle_cursor_timer(2);
+    g_mixer_busy = 1;
+    node = g_playing_samples;
+    while (node != 0) {
+        sample = node->sample;
+        node = node->next;
+        switch (sample->state) {
+        case 0:
+        case Ready:
+        case LoopReady:
             break;
-          }
-          if (playing->state == (char)StreamPlaying)
+        case Queued:
+            name = sound_name(sample);
+            for (other = g_playing_samples; other != 0; other = other->next) {
+                DosSample *playing = other->sample;
+                if (playing != sample && (int)runtime_b2860(sound_name(playing), name) == 0) {
+                    if (playing->state == (char)Playing) {
+                        g_playing_samples = lists_remove(g_playing_samples, sample);
+                        break;
+                    }
+                    if (playing->state == (char)LoopPlaying)
+                        break;
+                }
+            }
+            if (other == 0)
+                sounds_start_stream(sample, Playing);
+            break;
+        case LoopQueued:
+            sounds_start_stream(sample, LoopPlaying);
+            break;
+        case Playing:
+        case LoopPlaying:
+            if (sample->slot == -1)
+                mono_print("sound confused\n");
+            sounds_fill_playback_buffer(sample);
             break;
         }
-      }
-      if (other == 0)
-        sounds_start_stream(sample,Playing);
-      break;
-    case StreamQueued:
-      sounds_start_stream(sample,StreamPlaying);
-      break;
-    case Playing:
-    case StreamPlaying:
-      if (sample->slot == -1)
-        mono_print("sound confused\n");
-      sounds_fill_playback_buffer((Menu *)sample);
-      break;
     }
-  }
-  g_sound_confused = 0;
+    g_mixer_busy = 0;
+}
+
+/** @brief Marks the start of the interrupt-time code sounds_lock_streamer locks.
+ *  @note [asm] DOS VA 0x234ec: the compiler merged both markers with the `ret` of sounds_service, so the original locks 0 bytes. */
+void streamer_code_start(void)
+{
 }
 
 /** @brief HMI driver callback (interrupt time): when a buffer has started or finished, submits the slot's other buffer, or silence at the end of the data.
  *  @param reason 0/1 a buffer is needed, 2 the sample ended.
  *  @note [asm] DOS VA 0x235bc, 357 bytes. */
-void __far __cdecl sounds_stream_callback(unsigned driver,unsigned reason,int sample)
+void __far __cdecl sounds_stream_callback(WORD driver, WORD reason, WORD sample)
 {
-  int slot;
-  int i;
-  SoundRequest *next;
-  SoundRequest *done;
-  SoundRequest *first;
-  SoundRequest *second;
-  char *buffer;
+    int slot;
+    int i;
+    _SOS_START_SAMPLE *next;
+    _SOS_START_SAMPLE *done;
 
-  for (i = 0; i < 4; i++) {
-    if (sample == ((int *)&g_sound_slot_samples)[i]) {
-      slot = i;
-      break;
+    for (i = 0; i < SlotCount; i++) {
+        if (sample == g_slot_handles[i]) {
+            slot = i;
+            break;
+        }
     }
-  }
-  if (i == 4) {
-    return;
-  }
-  switch (reason) {
+    if (i == SlotCount)
+        return;
+    switch (reason) {
     case 0:
     case 1:
-      first = &g_requests[slot][0];
-      buffer = (char *)&g_sound_driver_buffers + slot * 0x20000;
-      second = &g_requests[slot][1];
-      if (g_requests[slot][0].data == 0) {
-        next = first;
-        done = second;
-        first->data = buffer;
-        if (first->handle != -1) {
-          second->data = 0;
-          second->handle = -1;
-        }
-      }
-      else {
-        buffer += 0x10000;
-        next = second;
-        done = first;
-        second->data = buffer;
-        if (second->handle != -1) {
-          first->data = 0;
-          first->handle = -1;
-        }
-      }
-      if (next->handle != -1) {
-        runtime_b3e6d(g_sound_driver_handle,sample,(SoundRequest __far *)next);
-      }
-      else if (done->idle == 0) {
-        if (g_sound_driver_id == 8) {
-          done->length = 0x80;
+        if (g_slot_requests[slot][0].lpSamplePtr == 0) {
+            next = &g_slot_requests[slot][0];
+            done = &g_slot_requests[slot][1];
+            next->lpSamplePtr = (LPSTR)g_slot_buffers[slot][0];
+            if (next->wSampleID != -1) {
+                done->lpSamplePtr = 0;
+                done->wSampleID = -1;
+            }
         }
         else {
-          done->length = 0x100;
+            next = &g_slot_requests[slot][1];
+            done = &g_slot_requests[slot][0];
+            next->lpSamplePtr = (LPSTR)g_slot_buffers[slot][1];
+            if (next->wSampleID != -1) {
+                done->lpSamplePtr = 0;
+                done->wSampleID = -1;
+            }
         }
-        done->data = (char *)&g_sound_silence_buf;
-        runtime_b3e6d(g_sound_driver_handle,sample,(SoundRequest __far *)done);
-      }
-      else {
-        done->data = 0;
-        done->handle = -1;
-      }
-      break;
+        if (next->wSampleID != -1) {
+            sosDIGIContinueSample(g_sound_driver, sample, (_SOS_START_SAMPLE __far *)next);
+        }
+        else if (done->sampleIsLast == 0) {
+            if (g_sound_caps.wBitsPerSample == 8)
+                done->dwSampleSize = 0x80;
+            else
+                done->dwSampleSize = 0x100;
+            done->lpSamplePtr = (LPSTR)g_silence;
+            sosDIGIContinueSample(g_sound_driver, sample, (_SOS_START_SAMPLE __far *)done);
+        }
+        else {
+            done->lpSamplePtr = 0;
+            done->wSampleID = -1;
+        }
+        break;
     case 2:
-      break;
+        break;
     default:
-      mono_print("fatal\n");
-      break;
-  }
+        mono_print("fatal\n");
+        break;
+    }
 }
 
-/** @brief Locks the timer callback (0x23788-0x2379c) and its counter byte pair in physical memory.
+/** @brief Marks the end of the interrupt-time code. @note [asm] DOS VA 0x234ec, see streamer_code_start. */
+void streamer_code_end(void)
+{
+}
+
+/** @brief Locks the timer callback (0x23788-0x2379c) and its flag in physical memory.
  *  @note [asm] DOS VA 0x23724, 49 bytes. */
 void sounds_lock_timer(void)
 {
-  awayteam_35934(DAT_00023788, (char *)sounds_2379c - DAT_00023788);
-  awayteam_359be(&g_sound_driver_cmd, (char *)&DAT_0018eea2 - (char *)&g_sound_driver_cmd);
+    awayteam_35934((char *)timer_code_start, (char *)sounds_timer_tick_end - (char *)timer_code_start);
+    awayteam_359be(&g_timer_lock_start, &g_timer_lock_end - &g_timer_lock_start);
 }
 
 /** @brief Undoes sounds_lock_timer.
  *  @note [asm] DOS VA 0x23758, 49 bytes. */
 void sounds_unlock_timer(void)
 {
-  awayteam_35979(DAT_00023788, (char *)sounds_2379c - DAT_00023788);
-  awayteam_dpmi_int31(&g_sound_driver_cmd, (char *)&DAT_0018eea2 - (char *)&g_sound_driver_cmd);
+    awayteam_35979((char *)timer_code_start, (char *)sounds_timer_tick_end - (char *)timer_code_start);
+    awayteam_dpmi_int31(&g_timer_lock_start, &g_timer_lock_end - &g_timer_lock_start);
 }
 
-extern undefined4 DAT_0020ef2c;
-/** @brief (not yet identified)
- *  @note DOS VA 0x2378c, 16 bytes. */
-void sounds_2378c(void)
-
+/** @brief Marks the start of the code sounds_lock_timer locks; shares the `ret` of sounds_unlock_timer.
+ *  @note [asm] DOS VA 0x23788, 1 byte. */
+void timer_code_start(void)
 {
-  if (!!(g_sound_flag_a1)) {
-    (*(code *)g_sound_driver_callback)();
-  }
-  return;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x2379c, 1 bytes. */
-void sounds_2379c(void)
-
+/** @brief Called by the game's timer interrupt: lets the driver mix.
+ *  @note [asm] DOS VA 0x2378c, 16 bytes. */
+void sounds_timer_tick(void)
 {
-  return;
+    if (g_sound_driver_up)
+        g_driver_fill();
 }
 
-void sounds_237a0(undefined4 param_1)
-
+/** @brief Marks the end of the code sounds_lock_timer locks.
+ *  @note [asm] DOS VA 0x2379c, 1 byte. */
+void sounds_timer_tick_end(void)
 {
-  if (!!(g_audio_enabled)) {
-    mono_print("SetMasterVolume to %x.\n",param_1);
-    runtime_b5577(g_sound_driver_handle,(int)(short)param_1);
-  }
-  return;
 }
 
-/** @brief (not yet identified)
- *  @note DOS VA 0x237d8, 177 bytes. */
-void sounds_237d8(void)
-
+/** @brief Sets the driver's master volume (0..0x7fff).
+ *  @note [asm] DOS VA 0x237a0, 53 bytes. */
+void sounds_set_master_volume(int volume)
 {
-  int level;
+    if (g_sound_on) {
+        mono_print("SetMasterVolume to %x.\n", volume);
+        sosDIGISetMasterVolume(g_sound_driver, (int)(short)volume);
+    }
+}
 
-  if (!(g_audio_enabled)) {
-    g_sound_mode_reset = 0;
-  }
-  else {
-    if ((int)g_sound_mode_reset == 1) {
-      g_sound_mode_count_a = g_sound_mode_count_a + 1;
-      if ((int)g_sound_mode_count_a > 0x11) {
-        g_sound_mode_reset = 0;
-        return;
-      }
+/** @brief One step of the volume fade; clears g_volume_fade at the end.
+ *  @note [asm] DOS VA 0x237d8, 177 bytes. */
+void sounds_fade_volume_step(void)
+{
+    int volume;
+
+    if (!g_sound_on) {
+        g_volume_fade = 0;
     }
     else {
-      g_sound_mode_count_a = g_sound_mode_count_a + -1;
-      if ((int)g_sound_mode_count_a < 0) {
-        g_sound_mode_reset = 0;
-        return;
-      }
+        if (g_volume_fade == 1) {
+            g_volume_level++;
+            if (g_volume_level > FadeSteps) {
+                g_volume_fade = 0;
+                return;
+            }
+        }
+        else {
+            g_volume_level--;
+            if (g_volume_level < 0) {
+                g_volume_fade = 0;
+                return;
+            }
+        }
+        if (g_sound_on) {
+            if (g_sound_volume < g_music_volume)
+                volume = g_sound_volume;
+            else
+                volume = g_music_volume;
+            sosDIGISetMasterVolume(g_sound_driver, (int)(short)(volume * g_volume_level / FadeSteps));
+        }
     }
-    if (!!(g_audio_enabled)) {
-      if ((int)g_sound_volume < (int)g_music_volume) {
-        level = (int)g_sound_volume;
-      }
-      else {
-        level = (int)g_music_volume;
-      }
-      runtime_b5577(g_sound_driver_handle,(int)(short)((level * (int)g_sound_mode_count_a) / 0x11));
-    }
-  }
 }
 
-/** @brief One step of the palette fade: scales g_palette by the fade level (0-0x11) and sets it.
+/** @brief One step of the palette fade: scales g_palette by the fade level and sets it.
  *  @return 1 while the fade is running, 0 when it is disabled or has just ended.
  *  @note [asm] DOS VA 0x2388c, 177 bytes. */
-undefined4 sounds_fade_step(void)
+int sounds_fade_palette_step(void)
 {
-  byte *src;
-  byte *dst;
-  int i;
+    byte *src;
+    byte *dst;
+    int i;
 
-  if (g_sound_channel_enabled != 0) {
-    return 0;
-  }
-  if (g_sound_channel_mode == 1) {
-    if ((int)++g_sound_mode_count_b > 0x11) {
-      g_sound_channel_mode = 0;
-      return 0;
+    if (g_no_palette_fade != 0)
+        return 0;
+    if (g_palette_fade == 1) {
+        if (++g_palette_level > FadeSteps) {
+            g_palette_fade = 0;
+            return 0;
+        }
     }
-  }
-  else if ((int)--g_sound_mode_count_b < 0) {
-    g_sound_channel_mode = 0;
-    return 0;
-  }
-  src = (byte *)&g_palette;
-  dst = (byte *)&g_sound_channel_table;
-  for (i = 0; i < 0x300; i++) {
-    *dst++ = *src++ * (int)g_sound_mode_count_b / 0x11;
-  }
-  cpputils_set_palette(&g_sound_channel_table,0x100,0,1);
-  return 1;
+    else if (--g_palette_level < 0) {
+        g_palette_fade = 0;
+        return 0;
+    }
+    src = &g_palette;
+    dst = g_faded_palette;
+    for (i = 0; i < 0x300; i++)
+        *dst++ = *src++ * g_palette_level / FadeSteps;
+    cpputils_set_palette(g_faded_palette, 0x100, 0, 1);
+    return 1;
 }
 
-void sounds_set_channel_mode(int param_1,uint param_2)
-
+/** @brief Fades sound and/or screen in or out and waits until done.
+ *  @param direction 1 in, 2 out. @param what bit 0 the volume, bit 1 the palette.
+ *  @note [asm] DOS VA 0x23940, 150 bytes. */
+void sounds_fade(int direction, uint what)
 {
-  int next;
+    int next;
 
-  if ((param_2 & 1) != 0) {
-    g_sound_mode_reset = param_1;
-    if (param_1 == 1) {
-      g_sound_mode_count_a = 0;
+    if ((what & 1) != 0) {
+        g_volume_fade = direction;
+        if (direction == 1)
+            g_volume_level = 0;
+        else
+            g_volume_level = FadeSteps;
     }
-    else {
-      g_sound_mode_count_a = 0x11;
+    if ((what & 2) != 0) {
+        g_palette_fade = direction;
+        if (direction == 1)
+            g_palette_level = 0;
+        else
+            g_palette_level = FadeSteps;
     }
-  }
-  if ((param_2 & 2) != 0) {
-    g_sound_channel_mode = param_1;
-    if (param_1 == 1) {
-      g_sound_mode_count_b = 0;
+    next = *(volatile int *)&g_game_clock;
+    while (g_palette_fade != 0 || g_volume_fade != 0) {
+        if (g_palette_fade != 0)
+            sounds_fade_palette_step();
+        if (g_volume_fade != 0)
+            sounds_fade_volume_step();
+        while (*(volatile int *)&g_game_clock < next + 2) {
+        }
+        next = next + 2;
     }
-    else {
-      g_sound_mode_count_b = 0x11;
-    }
-  }
-  next = *(volatile int *)&g_game_clock;
-  while ((g_sound_channel_mode != 0 || (g_sound_mode_reset != 0))) {
-    if (g_sound_channel_mode != 0) {
-      sounds_fade_step();
-    }
-    if (g_sound_mode_reset != 0) {
-      sounds_237d8();
-    }
-    while (*(volatile int *)&g_game_clock < next + 2) {
-    }
-    next = next + 2;
-  }
 }
+
+/** Header of a sound chunk inside a sprite; the ADPCM data follows. */
+struct SpriteSoundChunk { int tag; int channels; int volume; int loop; int unknown_10; };
 
 /** @brief Plays the sound chunk embedded in a sprite, scaled by its volume percentage, on the first free of the two sprite-sound channels.
- *  @param chunk +4 channel mode, +8 volume in percent, +0xc loop flag, +0x14 data. @param size chunk size with its 0x1c-byte header.
- *  @return the sample record, or 0 when both channels are busy.
+ *  @param chunk the SpriteSoundChunk. @param size chunk size with its 0x1c-byte header. @param name shown as the sample's file name.
+ *  @return the sample, or 0 when both channels are busy.
  *  @note [asm] DOS VA 0x239d8, 383 bytes. */
-SpriteSound *sounds_play_sprite_sound(int chunk,int size,char *name)
+DosSample *sounds_play_sprite_sound(int *chunk, int size, char *name)
 {
   DosSample *sample;
+  int channels;
   int volume;
   int channel;
-  int kind;
-  int looped;
+  int loop;
+  int bytes;
+  int *data;
+  int length;
 
-  int *p = (int *)chunk;
-  if (g_audio_enabled == (char)0) {
+  if (g_sound_on == (char)0) {
     return 0;
   }
-  kind = p[1];
-  volume = p[2] * 0x7fff / 100;
-  p += 3;
+  data = chunk;
+  data++;
+  channels = *data++;
+  volume = *data++;
+  volume = volume * 0x7fff / 100;
+  loop = *data;
+  data += 2;
+  bytes = sizeof(DosSample);
   channel = -1;
-  looped = *p;
-  p += 2;
-  if (g_ambient_sample_a == 0) {
+  if (g_sprite_samples[0] == 0) {
     channel = 0;
   }
-  else if (g_ambient_sample_b == 0) {
+  else if (g_sprite_samples[1] == 0) {
     channel = 1;
   }
   else {
-    if (!sound_is_playing((int *)g_ambient_sample_a)) {
+    if (!sound_is_playing(g_sprite_samples[0])) {
       channel = 0;
     }
-    if (!sound_is_playing((int *)g_ambient_sample_b)) {
+    if (!sound_is_playing(g_sprite_samples[1])) {
       channel = 1;
     }
   }
   if (channel == -1) {
     return 0;
   }
-  sample = (DosSample *)_ncalloc(sizeof(DosSample),"sprite sound","..\\lib\\sounds.cpp",0x99c);
+  sample = (DosSample *)_ncalloc(bytes, "sprite sound", "..\\lib\\sounds.cpp", 0x99c);
   if (sample != 0) {
-    (&g_ambient_sample_a)[channel] = (dword)sample;
+    g_sprite_samples[channel] = sample;
     sample->slot = -1;
     sample->resource = -1;
     sample->buffered = 0;
-    sample->fileOffset = 0;
-    size -= 0x1c;
-    sample->length = size;
-    sample->state = looped ? StreamQueued : Queued;
-    sample->format = 1;
-    strcpy(sample->filename,name);
-    sample->initialLength = size;
-    sample->remaining = size;
-    sample->position = size;
-    sample->volume = (int)g_sound_volume * volume / 0x7fff;
-    sample->buffer = p;
-    sample->buffer_start = p;
-    if (kind != 2) {
-      sample->format |= 2;
+    sample->loop_offset = 0;
+    length = size - 0x1c;
+    sample->length = length;
+    sample->state = loop ? LoopQueued : Queued;
+    sample->format = FormatAdpcm;
+    strcpy(sample->filename, name);
+    sample->buffer_size = length;
+    sample->remaining = length;
+    sample->position = length;
+    sample->volume = volume * g_sound_volume / MaxVolume;
+    sample->buffer = (char *)data;
+    sample->read = (char *)data;
+    if (channels != 2) {
+      sample->format |= FormatMono;
     }
-    g_playing_samples = (dword)lists_push_front((void *)g_playing_samples,sample);
+    g_playing_samples = lists_push_front(g_playing_samples, sample);
     sounds_service();
   }
-  return (SpriteSound *)sample;
+  return sample;
 }
 
-extern char * PTR_s_futility_rac_00102f8c;
-/** @brief Plays the one-off speech cue with the given id (table g_sound_futility_codes, first entry futility.rac) and waits for its end or Esc.
+/** @brief Plays the script VM's sound with the given id (g_sound_cues, first entry futility.rac) and waits for its end or Esc.
  *  @note [asm] DOS VA 0x23b58, 116 bytes. */
 void sounds_play_cue_blocking(int cue)
 {
-  int i;
-  int *sample;
+    int i;
+    DosSample *sample;
 
-  for (i = 0; i < 60; i++) {
-    if (((SoundCue *)&g_sound_futility_codes)[i].id == cue) {
-      sample = (int *)sound_open_stream(((SoundCue *)&g_sound_futility_codes)[i].id,((SoundCue *)&g_sound_futility_codes)[i].name,0,0,g_sound_volume);
-      if (sample != 0) {
-        do {
-          newwins_run_window_events(&g_main_window,9);
-          sprite_2769f();
-        } while (key_read() != 0x1b && sound_is_playing(sample));
-        sound_free_sample((Menu *)sample);
-      }
-      return;
+    for (i = 0; i < 60; i++) {
+        if (g_sound_cues[i].id == cue) {
+            sample = sound_open_stream(g_sound_cues[i].id, g_sound_cues[i].name, 0, 0, g_sound_volume);
+            if (sample != 0) {
+                do {
+                    newwins_run_window_events(&g_main_window, 9);
+                    sprite_2769f();
+                } while (key_read() != 0x1b && sound_is_playing(sample));
+                sound_free_sample(sample);
+            }
+            return;
+        }
     }
-  }
 }

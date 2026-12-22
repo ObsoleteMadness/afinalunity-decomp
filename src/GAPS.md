@@ -1,5 +1,20 @@
 # Where trek/ does not yet match STTNG.OVL, and why
 
+## Movie player and sound mixer, 2026-12-22: 1529 of 1832 exact (59.3% of the bytes, weighted similarity 96.9%)
+
+`platform/dos/fvfaudio_opt.cpp` and `lib/sounds_opt.cpp` were rewritten from the asm with HMI's own headers (`include/hmi`). Nothing of
+either comes from the original image any more (`ORIG_KEEP.txt`). Checked in DOSBox by recording: the movies and the bridge ambience
+sound, and the recorded bridge dialogue correlates 0.97 and 0.985 with `fe000125.vac` and `fe020002.vac`.
+
+- **`lib/sounds.cpp` was built with `-5s -onatx -s -j`**: `-j` makes plain `char` signed (`movsx`), which no other file has shown so far.
+- **Empty functions mark the code ranges that are DPMI-locked.** The compiler folds them into a neighbouring `ret`, so they have no
+  address of their own (0x23788, 0x234ec). Name them `*_code_start` / `*_code_end`: the compare tools then leave them out.
+- **A handle and a typed pointer** (`handle = alloc(); sample = (DosSample *)handle;`) give the two registers with the same value.
+- Left: `sounds_load_ambient_track` (0.52: same calls, globals and structure, but `ebp` and `ebx` are assigned the other way round and
+  the locals have other slots), `sounds_init` (0.88, order of the stores), and four others at 0.99.
+- **Permuter error, fixed.** `permute.py` could turn `x -= n;` into `x -= n != 0;`. It had done that twice, both in `sounds_opt.cpp`;
+  a search of the tree found no other harmful case. It no longer adds or drops a comparison outside a condition.
+
 ## Second pass of 2026-12-22: 1504 of 1832 game functions exact (58.2% of the bytes, weighted similarity 96.5%)
 
 Rewritten from the original's code with real structs: `lib/lists.cpp` (19/19), `lib/win.cpp` (78/79), `main/adminmnu.cpp`
@@ -318,7 +333,7 @@ The active comparison is in [MATCH.md](MATCH.md). The consolidated tree retains 
 addresses. Five more functions match after normalization, and all prior byte matches are intact.
 
 In `lib/sounds_opt.cpp`, compiling the playback helpers together changes inlining. The call/global comparison
-sees `releaseSlot` as an out-of-line helper in `sound_free_sample` and `sounds_tried_stop_null`. Those two routines
+sees `releaseSlot` as an out-of-line helper in `sound_free_sample` and `sound_stop`. Those two routines
 still differ in assembly and need runtime verification.
 
 ## Warp planning on 2026-12-15
@@ -466,7 +481,7 @@ Its five exact functions are 29–44-byte leaf functions that trek/ already matc
   prints as `*(data_X + n)`.
 - Globals and stack objects have no structure types.
 - Watcom's saved-register prologue and `[ebp-4]` return slot appear as locals (`ebp_1[-1]`, `var_10`).
-- Calls to functions it has not typed get register garbage as arguments (`sounds_play_sample(esi, edi, ...)`).
+- Calls to functions it has not typed get register garbage as arguments (`sound_play(esi, edi, ...)`).
 
 The open gaps are local slot order, C++ object idioms, short/char types and evaluation order. The Ghidra-typed pipeline plus hand work is
 the better base, and trekNinja is not developed further.

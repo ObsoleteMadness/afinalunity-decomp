@@ -110,7 +110,7 @@ aadf9 vmstate_free  # frees it and its lists
 2fc15 mono_cursor_cell        # win_02fc15 [asm]: mouse_poll then highlight cell = col x>>3, row trunc(y/19.9) (qword 0xf30ce), toggles attr 'x'/'y' at 0xB0001+row*0xa0+col*2
 27a54 mono_mouse_reset        # sprite_027a54 [dec]: debug mouse struct to (0x140,0xf0), INT33 range 0..0x27f x 0..0x1df (values <<3), no fn 4 set-position
 348fd mouse_callback          # [asm] INT33 fn 0xc handler (mask 0x1f): stores pos>>3 at 0x15838c/90, button mask 0x158394, press/release times; redraws game cursor unless hidden (0x1583c0) or busy (0x151358)
-22708 sound_play_sample  # [dec] sounds_022708(id,name,loop,pan,vol): loads the whole file into a 0x88+size heap block, copies the file NAME to block+0x78, appends the block to the playing list DAT_0018ee78 -> name visible in RAM while/after a voice/effect plays
+22708 sound_open_stream  # [dec] sounds_022708(id,name,loop,pan,vol): loads the whole file into a 0x88+size heap block, copies the file NAME to block+0x78, appends the block to the playing list DAT_0018ee78 -> name visible in RAM while/after a voice/effect plays
 21f54 sound_load_sample  # [dec] sounds_021f54: load a kept sample (combadge)
 221b8 sound_free_sample  # [dec] stop + free a sample block
 225b8 sound_is_playing  # [dec]
@@ -338,7 +338,7 @@ afd5f talk_string # [dec] docs/engine/vm-functions.md: interprets an object's ta
 2b76f lists_find_prev           # [inf] walks the chain until node->next == param_2
 21b52 resmgr_entry_ptr          # [dec] index bounds check ("Internal Error\n" via 0x1422c), returns the entry pointer from the offset table
 21655 resmgr_free               # [dec] null check then sprite_free(this, "..\\lib\\resmgr.cpp", 0x14a)
-22350 sounds_play_sample        # [dec] "Tried to play null sound ptr." (lib\sounds.cpp:0x2c5); stores the loop flag at +0x54 and switches on the sample state
+22350 sound_play        # [dec] "Tried to play null sound ptr." (lib\sounds.cpp:0x2c5); stores the loop flag at +0x54 and switches on the sample state
 240f2 sprite_destroy           # [dec] "Couldn't find sprite to destroy" after searching the sprite table at 0x20fa18
 281dd util_random_below        # [dec] crt_rand scaled into 0..n via (r&0xff)*n+0x80>>8; "Rog was right, but... we will never see this."
 2b80e lists_find_node          # [dec] walks the chain until node->data == param_2, returns the node or 0
@@ -347,7 +347,7 @@ afd5f talk_string # [dec] docs/engine/vm-functions.md: interprets an object's ta
 35a03 awayteam_dpmi_int31      # [dec] swi(0x31) DPMI call (carry flag = failure -> 0xffffffff); platform code (DOS only)
 9a789 sttng3d_alloc            # [dec] _ncalloc(size, 0xfd896), the 3DALLOC glue allocator (docs/sttng_ovl_internals.md: 0x9a789-0x9a8fb)
 34e62 awayteam_clip_rect_contains # [inf] tests two points against the clip rectangle DAT_00159518..0015951e
-23940 sounds_set_channel_mode  # [inf] bit 0/1 of param_2 select which of two sound globals (0x20f3dc / 0x15135c) get the mode and a start value (0 or 0x11)
+23940 sounds_fade  # [asm] (direction 1 in / 2 out, what: bit 0 sound volume, bit 1 palette): runs both fades to the end, one step per 2 clock ticks
 522e0 aststruc_free_buffer     # [dec] frees *s with sprite_free("..\astro\aststruc.cpp", 0x177), returns s (destructor shape)
 52370 aststruc_zero_b0         # [dec] 29-byte `return 0` frame; default component of the second triple in 0x51ad4
 52390 aststruc_zero_b1         # [dec] same, component 1
@@ -497,7 +497,7 @@ b595a abs # [asm] Watcom signed integer absolute value.
 276ec sprite_alloc # [asm] sprite_alloc(size, tag, file, line): tagged zeroed allocation
 21bab file_exists # [asm] main_loop 0x13291: tests "savegame.0" before write_savegame
 22828 ui_reset # [asm] main_loop 0x132be/0x1360b with &DAT_000f0872 / 0f0873 (name from trek/main/shiploop.cpp)
-237a0 ui_set_mask # [asm] main_loop 0x132cb, arg 0x7fff (name from shiploop.cpp)
+237a0 sounds_set_master_volume  # [asm] sosDIGISetMasterVolume(driver, volume)
 3d791 input_pending # [asm] main_loop 0x132d5: polled until <= 0 (name from shiploop.cpp)
 124b8 sprite_show # [asm] main_loop 0x13283: shows the bridge title sprite (0x210960)
 b1b79 srand # [asm] runtime: seed from time() in main_loop 0x13208 (not matched by libmatch: too short)
@@ -898,10 +898,10 @@ b37ac sosDIGIStartSample [inf] matches HMI SOS 3.x sosDIGIStartSample in C&C Red
 b3dc0 sosDIGIStopSample [inf] matches HMI SOS 3.x sosDIGIStopSample in C&C Red Alert SOSDW1CS.LIB (instruction similarity 0.83)
 b3e6d sosDIGIContinueSample [inf] matches HMI SOS 3.x sosDIGIContinueSample in C&C Red Alert SOSDW1CS.LIB (instruction similarity 0.64)
 b5167 sosDIGIGetBytesProcessed [inf] matches HMI SOS 3.x sosDIGIGetBytesProcessed in C&C Red Alert SOSDW1CS.LIB (instruction similarity 0.89)
-b5231 sosDIGIGetSampleVolume [inf] matches HMI SOS 3.x sosDIGIGetSampleVolume in C&C Red Alert SOSDW1CS.LIB (instruction similarity 0.74)
+b5231 sosDIGISetPanLocation  # [asm] writes _SOS_SAMPLE +0x54 samplePanLocation (HMI SOS 3.x sos.h)
 b5577 sosDIGISetMasterVolume [inf] matches HMI SOS 3.x sosDIGISetMasterVolume in C&C Red Alert SOSDW1CS.LIB (instruction similarity 0.94)
 b5d81 sosDIGIInitSystem [inf] matches HMI SOS 3.x sosDIGIInitSystem in C&C Red Alert SOSDW1CS.LIB (instruction similarity 0.67)
-b5ded sosDIGISetActiveTimer [inf] matches HMI SOS 3.x sosDIGISetActiveTimer in C&C Red Alert SOSDW1CS.LIB (instruction similarity 0.93)
+b5ded sosDIGIUnInitSystem  # [asm] no arguments; calls sosDIGIUnLockMemory and clears the initialised flag 0x168ab4 (HMI SOS 3.x sos.h)
 b5e19 sosDIGIInitDriver [inf] matches HMI SOS 3.x sosDIGIInitDriver in C&C Red Alert SOSDW1CS.LIB (instruction similarity 0.78)
 b66d2 sosDIGIUnInitDriver [inf] matches HMI SOS 3.x sosDIGIUnInitDriver in C&C Red Alert SOSDW1CS.LIB (instruction similarity 0.71)
 b6917 sosDIGIAllocateBuffer [inf] matches HMI SOS 3.x sosDIGIAllocateBuffer in C&C Red Alert SOSDW1CS.LIB (instruction similarity 0.99)
@@ -1154,7 +1154,7 @@ c2dc1 PM_saveDS [asm] SciTech PM/Lite: saves DS for later restore (mov [0x16cf68
 56172 computer_draw_list   # [asm]
 5707d computer_highlight_row   # [asm]
 57574 computer_load_sounds   # [asm]
-226b0 sound_set_volume   # [asm]
+226b0 sound_set_pan  # [asm] pan of a sample, or of the next one started when the handle is 0; converse.cpp passes the speaker x
 21c24 sounds_lock_streamer   # [asm]
 21c58 sounds_unlock_streamer   # [asm]
 21c8c sounds_format_of_name   # [asm]
@@ -1297,3 +1297,13 @@ c7ad1 delay   # [asm] Watcom runtime: busy-waits a number of milliseconds on the
 177bc fvf_audio_callback   # [asm]
 17918 fvf_show_frame   # [asm]
 17fd0 fvf_sync_frames   # [asm]
+2232c sound_name   # [asm]
+22474 sound_stop   # [asm]
+2267c sounds_enable_pan   # [asm]
+22698 sounds_disable_pan   # [asm]
+22e50 sounds_ambient_playing   # [asm]
+2378c sounds_timer_tick   # [asm]
+2379c sounds_timer_tick_end   # [asm]
+237d8 sounds_fade_volume_step   # [asm]
+b5a2d sosDIGILockMemory  # [asm] no arguments; locks/unlocks the driver code and data (HMI SOS 3.x sosfnct.h)
+b5bd7 sosDIGIUnLockMemory  # [asm] no arguments; locks/unlocks the driver code and data (HMI SOS 3.x sosfnct.h)

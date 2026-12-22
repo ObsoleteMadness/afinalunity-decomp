@@ -1204,7 +1204,7 @@ void fx_update_ship_explosions(void)
       geoload_instance_skipped(frame.effect->ship);
       frame.effect->ship = 0;
       if (frame.ship_role == 2) {
-        sounds_set_channel_mode(2,3);
+        sounds_fade(2,3);
         *(undefined4 *)&g_Combat_211380->field_0xc = 0;
         g_space_mode = 0x1fe;
         g_reactor_warning_active = 1;

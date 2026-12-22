@@ -411,7 +411,7 @@ void universe_subspace_distortion_danger(int param_1,undefined4 param_2,undefine
     }
     else if (local_14 == 'B') {
       strcat(g_universe_text_buf,PTR_s___Extreme_Radiation___Subspace_001031a8);
-      strcat(g_universe_text_buf,PTR_s_Distortion_danger____avoid___001031ac) != 0;
+      strcat(g_universe_text_buf,PTR_s_Distortion_danger____avoid___001031ac);
     }
     strcat(g_universe_text_buf,PTR_s_Known_zone_of_influence__001031b4);
     univrtns_append_number(*(int *)(param_1 + 0x1e) >> 0x10,g_universe_text_buf);
@@ -1541,8 +1541,8 @@ undefined * universe_star_class_str(undefined4 param_1)
   else {
     strcpy(&g_class_str_buf,&g_star_class_m);
   }
-  local_14 = (short)param_1 % 10;
+  local_14 = (int)param_1 - local_18 * 10;
   univrtns_append_number((int)local_14,&g_class_str_buf);
-  strcat(&g_class_str_buf,&g_star_class_suffix) != 0;
+  strcat(&g_class_str_buf,&g_star_class_suffix);
   return &g_class_str_buf;
 }

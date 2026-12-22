@@ -105,7 +105,7 @@ void menu_9677d(int obj)
     if (runtime_b81ec((float *)(obj + 300), (float *)(*(int *)&g_Combat_211380->field_0xc + 300)) < *(double *)&g_menu_threshold) {
       int player = *(int *)&g_Combat_211380->field_0xc;
       if (*(int *)(player + 0x24) == 0) {
-        sounds_set_channel_mode(2, 2);
+        sounds_fade(2, 2);
         movie_19dc1(0x13, movie_name);
         movie_play(movie_name);
         if (!g_movie_mode) {

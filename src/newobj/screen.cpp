@@ -53,7 +53,7 @@ void object_queue_delayed(CTX *ctx, int unknown);          /**< DOS 0xaa8fa */
 void object_unload(Object *object);                        /**< DOS 0xa8ae4 */
 Object *object_find_loaded(int id);                        /**< DOS 0xa9023 */
 void sounds_enable_ambient(char unknown);
-void sounds_237a0(int volume);
+void sounds_set_master_volume(int volume);
 void newwins_1bdea(void *window);
 void regions_cannot_load_screen(int world, int screen);    /**< DOS 0x3fbb7 */
 void awayteam_update_span_bounds(int left, int top, int right, int bottom);
@@ -328,7 +328,7 @@ void load_screen(int screen, char reload)
         }
         g_vmstate->flag0 = 0;
         sounds_enable_ambient(0);
-        sounds_237a0(0x7fff);
+        sounds_set_master_volume(0x7fff);
         newwins_1bdea(g_main_window);
         current = 0;
         previous = 0;

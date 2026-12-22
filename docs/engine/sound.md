@@ -24,19 +24,25 @@ Evidence tags: [asm] [dec] [data] [inf] as in the [README](README.md#how-each-cl
 
 The sound device is chosen in `STTNG.INI` (`Audio=`) and the switches `Sound`, `Music`, `Voices` are separate: `Sound` gates effects, `Music` the streamed track, `Voices` speech ([debug-and-launch.md §3](debug-and-launch.md#3-sttngini)). `VolSound` and `VolMusic` (`0x7FFF` is the maximum) are the channel volumes.
 
-The API, from its callers [inf from arguments]:
+The API [asm], as written out in [sounds_opt.cpp](../../trek/lib/sounds_opt.cpp):
 
 | Function | Role |
 |---|---|
-| `sounds_021f54(name, a, b)` | Load a sample into memory; returns a handle (the combadge sound is kept loaded) |
-| `sounds_022708(id, name, a, b, volume)` | Play a sample by file name, with an id so the same id is not started twice; returns a handle. `volume` is the SFX volume `0x102ac4` |
-| `sounds_022350(handle, pan)` | Play a loaded sample; `pan` from `adminmnu_0124dc` (a button click pan) |
-| `sounds_0225b8(handle, …)` | "Is it still playing?" |
-| `sounds_0221b8(handle)` | Stop and free |
-| `sounds_022828(name, loop, a, volume)` | Start the **streamed track** (one at a time). Does nothing unless both `Sound` (`0x189558`) and `Music` (`0x189559`) are on. If the same track is already playing it keeps it. `a` is probably a loop-length value (the ambient calls pass values like `0xab40`, `0x1b1ee`) |
-| `sounds_022e50()` | "Is the streamed track finished?" |
-| `sounds_0234a4()` | Stop the streamed track |
-| `sounds_023b58(id)` | Play an SFX **by VM sound id** ([§2](#2-the-vm-sound-id-table)) and wait for it (Esc cancels) |
+| `0x21f54 sound_load_sample(name, decode, loop)` | Load a whole file into memory; returns a handle (the combadge sound is kept loaded). `decode` expands ADPCM at once |
+| `0x22350 sound_play(handle, volume)` | Play a loaded sample |
+| `0x22708 sound_open_stream(cue, name, loop, loop_offset, volume)` | Play a file while it is read, 32 KB at a time: every voice line and most effects. `cue` is not used |
+| `0x22474 sound_stop(handle)`, `0x221b8 sound_free_sample(handle)` | Stop; stop and free |
+| `0x225b8 sound_is_playing(handle)` | Still playing? |
+| `0x226b0 sound_set_pan(handle, pan)` | 0 left to 0xffff right; without a handle, for the next voice (the speaker's place on the screen) |
+| `0x22828 sounds_load_ambient_track(name, loop, loop_offset, volume)` | Change the ambient track (one at a time; needs `Sound` and `Music`). The same track keeps playing. Up to 0x510e0 decoded bytes it is one looping driver sample, above that a stream |
+| `0x22ce4 sounds_enable_ambient(on)`, `0x22e50 sounds_ambient_playing()` | Switch it off and on; is it playing? |
+| `0x234a4 sounds_service()` | The mixer: starts queued samples and refills buffers. Must be called from every loop |
+| `0x235bc sounds_stream_callback` | Driver interrupt: submits the slot's other buffer |
+| `0x23b58 sounds_play_cue_blocking(id)` | Play an effect **by VM sound id** ([§2](#2-the-vm-sound-id-table)) and wait for it (Esc cancels) |
+
+**How a voice plays.** There are four driver slots with two 64 KB buffers each. `sounds_fill_playback_buffer` decodes up to 16 KB of ADPCM into the free buffer (4 bytes per input byte) and then reads on in the file. A plain sample waits while another sample of the same name plays. The file name gives the format: a last letter `C` is ADPCM, `M..` mono, `V..` mono and a voice. A looping stream saves both ADPCM decoder states when it passes the loop offset and restores them there.
+
+The library is HMI SOS 3.x; its own headers are in [trek/include/hmi](../../trek/include/README.md). They fixed three names that a similarity search had given wrongly: `0xb5231` is `sosDIGISetPanLocation` (it writes `_SOS_SAMPLE` +0x54), `0xb5ded` `sosDIGIUnInitSystem`, `0xb5a2d`/`0xb5bd7` `sosDIGILockMemory`/`sosDIGIUnLockMemory`.
 
 ## 2. The VM sound id table
 

@@ -729,7 +729,7 @@ undefined4 awayteam_39613(void)
 {
   
   if (g_away_item_base + 6U < g_away_item_count) {
-    sounds_play_sample(g_space_env_c,adminmnu_get_dat_102ac4());
+    sound_play(g_space_env_c,adminmnu_get_dat_102ac4());
     g_away_item_base = g_away_item_base + 1;
     awayteam_3924c();
   }
@@ -857,7 +857,7 @@ void awayteam_3bc19(uint param_1)
   
   if ((param_1 & 1) != 0) {
     sounds_service();
-    if ((!sounds_22e50()) && (!!(g_ambient_audio_enabled))) {
+    if ((!sounds_ambient_playing()) && (!!(g_ambient_audio_enabled))) {
       awayteam_3bbf3();
     }
   }
@@ -1890,7 +1890,7 @@ undefined4 awayteam_handle_action_event(undefined4, char *event, Object *event_d
                     g_away_flag_8c = (undefined4)(sound_load_sample("tricordr.rac",0,0));
                   }
                   if (!sound_is_playing(g_away_flag_8c)) {
-                    sounds_play_sample(g_away_flag_8c,adminmnu_get_dat_102ac4());
+                    sound_play(g_away_flag_8c,adminmnu_get_dat_102ac4());
                   }
                 }
                 else {
@@ -1994,7 +1994,7 @@ undefined4 awayteam_handle_action_event(undefined4, char *event, Object *event_d
                 g_away_flag_8c = (undefined4)(sound_load_sample("tricordr.rac",0,0));
               }
               if (!sound_is_playing(g_away_flag_8c)) {
-                sounds_play_sample(g_away_flag_8c,adminmnu_get_dat_102ac4());
+                sound_play(g_away_flag_8c,adminmnu_get_dat_102ac4());
               }
             }
             else {
@@ -2175,7 +2175,7 @@ undefined4 awayteam_38bf8(void)
     if (g_away_flag_88 == 0) {
       g_away_flag_88 = (undefined4)(sound_load_sample("combadge.rac",0,0));
     }
-    sounds_play_sample(g_away_flag_88,adminmnu_get_dat_102ac4());
+    sound_play(g_away_flag_88,adminmnu_get_dat_102ac4());
     pvVar2 = util_alloc_zeroed(0x14c,"..\\objects\\awayteam.cpp",0x553);
     if (pvVar2 != (void *)0x0) {
       local_20 = newwins_1ffb2(pvVar2,0x140,200,"Do you wish to contact the ship?",&PTR_DAT_00159780, 0x7002,0);
@@ -2440,7 +2440,7 @@ undefined4 awayteam_395ce(void)
 {
   
   if (0 < g_away_item_base) {
-    sounds_play_sample(g_space_env_c,adminmnu_get_dat_102ac4());
+    sound_play(g_space_env_c,adminmnu_get_dat_102ac4());
     g_away_item_base = g_away_item_base + -1;
     awayteam_3924c();
   }
@@ -3359,7 +3359,7 @@ void awayteam_3bb87(void)
     g_title_flag_a = '\x01';
     g_title_flag_c = '\0';
   }
-  else if ((!sounds_22e50()) && (!!(g_ambient_audio_enabled))) {
+  else if ((!sounds_ambient_playing()) && (!!(g_ambient_audio_enabled))) {
     if (!!(g_title_flag_a)) {
       awayteam_3bbf3();
     }

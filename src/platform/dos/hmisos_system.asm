@@ -234,10 +234,10 @@ DGROUP          GROUP   _DATA
 _TEXT           SEGMENT DWORD PUBLIC USE32 'CODE'
                 ASSUME  CS:_TEXT, DS:DGROUP, SS:DGROUP
                 PUBLIC  FUN_000b5a1c
-                PUBLIC  FUN_000b5a2d
-                PUBLIC  FUN_000b5bd7
+                PUBLIC  sosDIGILockMemory
+                PUBLIC  sosDIGIUnLockMemory
                 PUBLIC  sosDIGIInitSystem
-                PUBLIC  sosDIGISetActiveTimer
+                PUBLIC  sosDIGIUnInitSystem
                 PUBLIC  sosDIGIInitDriver
                 PUBLIC  sosDIGIUnInitDriver
                 PUBLIC  sosDIGIAllocateBuffer
@@ -265,8 +265,8 @@ FUN_000b5a1c:   push    ebx
                 pop     ebx
                 ret
 
-;; FUN_000b5a2d  (DOS VA 0xb5a2d, 426 bytes)
-FUN_000b5a2d:   push    ebx
+;; sosDIGILockMemory  (DOS VA 0xb5a2d, 426 bytes)
+sosDIGILockMemory:   push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -400,8 +400,8 @@ FUN_000b5a2d:   push    ebx
                 pop     ebx
                 ret
 
-;; FUN_000b5bd7  (DOS VA 0xb5bd7, 426 bytes)
-FUN_000b5bd7:   push    ebx
+;; sosDIGIUnLockMemory  (DOS VA 0xb5bd7, 426 bytes)
+sosDIGIUnLockMemory:   push    ebx
                 push    esi
                 push    edi
                 push    ebp
@@ -542,7 +542,7 @@ sosDIGIInitSystem: push    ebx
                 push    ebp
                 mov     ebp, esp
                 db      81h,0ech,4,0,0,0   ; sub esp, 4
-                call    FUN_000b5a2d
+                call    sosDIGILockMemory
                 mov     dword ptr [DAT_00168ab4], 1
                 mov     dword ptr [DAT_00187690], 0
                 cmp     dword ptr [ebp+14h], 0
@@ -571,14 +571,14 @@ Lb5ddc:         mov     dword ptr [ebp-4], 0
                 pop     ebx
                 ret
 
-;; sosDIGISetActiveTimer  (DOS VA 0xb5ded, 44 bytes)
-sosDIGISetActiveTimer: push    ebx
+;; sosDIGIUnInitSystem  (DOS VA 0xb5ded, 44 bytes)
+sosDIGIUnInitSystem: push    ebx
                 push    esi
                 push    edi
                 push    ebp
                 mov     ebp, esp
                 db      81h,0ech,4,0,0,0   ; sub esp, 4
-                call    FUN_000b5bd7
+                call    sosDIGIUnLockMemory
                 mov     dword ptr [DAT_00168ab4], 0
                 mov     dword ptr [ebp-4], 0
                 mov     eax, dword ptr [ebp-4]

@@ -60,7 +60,7 @@ struct ViewscreenTrigger {
 undefined4 bridge_viewscreen_session(int is_scripted, undefined4 target_id)
 {
   int session_rc = 0;
-  sounds_237a0(0x7fff);
+  sounds_set_master_volume(0x7fff);
   while (key_read() != 0) {
   }
   uint8_t saved_palette[768];
@@ -85,7 +85,7 @@ undefined4 bridge_viewscreen_session(int is_scripted, undefined4 target_id)
   newwins_1ee3e(0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff);
   newwins_1df4a(0xffffffff, 0xffffffff, 0);
   newwins_1df75(0, 0xffffffff);
-  sounds_set_channel_mode(2, 3);
+  sounds_fade(2, 3);
   memcpy(&g_palette, saved_palette, 0x300);
   delete scan_sprite;
   if (g_viewscr_trigger.script_arg0 != -1) {

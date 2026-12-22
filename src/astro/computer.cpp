@@ -227,7 +227,7 @@ Computer *computer_init_state(Computer *self)
  *  @note [asm] DOS VA 0x54d8c, 51 bytes. */
 undefined4 computer_on_exit(void)
 {
-  sounds_play_sample(g_computer->exit_sound,adminmnu_get_dat_102ac4());
+  sound_play(g_computer->exit_sound,adminmnu_get_dat_102ac4());
   return 1;
 }
 
@@ -235,7 +235,7 @@ undefined4 computer_on_exit(void)
  *  @note [asm] DOS VA 0x54eea, 51 bytes. */
 undefined4 computer_on_astrogation(void)
 {
-  sounds_play_sample(g_computer->exit_sound,adminmnu_get_dat_102ac4());
+  sound_play(g_computer->exit_sound,adminmnu_get_dat_102ac4());
   return 3;
 }
 
@@ -247,7 +247,7 @@ undefined4 computer_on_list_up(void)
     g_computer->list_scroll -= 1;
   }
   computer_list_children(g_computer);
-  sounds_play_sample(g_space_env_c,adminmnu_get_dat_102ac4());
+  sound_play(g_space_env_c,adminmnu_get_dat_102ac4());
   *(byte *)(g_computer_hilite_entry + 0x14) |= 4;
   return 0xfffffffc;
 }
@@ -260,7 +260,7 @@ undefined4 computer_on_list_down(void)
     g_computer->list_scroll += 1;
   }
   computer_list_children(g_computer);
-  sounds_play_sample(g_space_env_c,adminmnu_get_dat_102ac4());
+  sound_play(g_space_env_c,adminmnu_get_dat_102ac4());
   *(byte *)(g_computer_hilite_entry + 0x14) |= 4;
   return 0xfffffffc;
 }
@@ -438,7 +438,7 @@ undefined1 computer_54cef(undefined4 param_1,int param_2)
  *  @note [asm] DOS VA 0x54dbf, 299 bytes. */
 undefined4 computer_on_set_course(void)
 {
-  sounds_play_sample(g_computer->exit_sound,adminmnu_get_dat_102ac4());
+  sound_play(g_computer->exit_sound,adminmnu_get_dat_102ac4());
   if (g_computer->entry->has_position) {
     int sector_x;
     int sector_y;
@@ -475,7 +475,7 @@ undefined4 computer_on_set_course(void)
  *  @note [asm] DOS VA 0x54fe3, 171 bytes. */
 undefined4 computer_on_text_up(void)
 {
-  sounds_play_sample(g_space_env_c,adminmnu_get_dat_102ac4());
+  sound_play(g_space_env_c,adminmnu_get_dat_102ac4());
   if (g_computer->text_scroll > 0) {
     g_computer->text_scroll -= 1;
     computer_draw_entry(g_computer,g_computer->entry);
@@ -499,7 +499,7 @@ undefined4 computer_on_text_up(void)
  *  @note [asm] DOS VA 0x5508e, 209 bytes. */
 undefined4 computer_on_text_down(void)
 {
-  sounds_play_sample(g_space_env_c,adminmnu_get_dat_102ac4());
+  sound_play(g_space_env_c,adminmnu_get_dat_102ac4());
   if (g_computer->text_scroll <= g_computer->body_lines - g_computer->text_rows) {
     g_computer->text_scroll += 1;
     computer_draw_entry(g_computer,g_computer->entry);
@@ -525,7 +525,7 @@ undefined4 computer_select_database_entry(int button,int selection)
 
 {
   
-  sounds_play_sample(*(undefined4 *)(DAT_002107d8 + 0x1c),adminmnu_get_dat_102ac4());
+  sound_play(*(undefined4 *)(DAT_002107d8 + 0x1c),adminmnu_get_dat_102ac4());
   awayteam_329bc((*(int *)(button + 0x1e) >> 0x10) + ((*(int *)(button + 0x22) >> 0x10) - (*(int *)(button + 0x1e) >> 0x10)) / 2, (*(int *)(button + 0x20) >> 0x10) + ((*(int *)(button + 0x24) >> 0x10) - (*(int *)(button + 0x20) >> 0x10)) / 2,**(undefined4 **)(DAT_002107d8 + 4));
   awayteam_update_span_bounds (*(int *)(button + 0x1e) >> 0x10,*(int *)(button + 0x20) >> 0x10, *(int *)(button + 0x22) >> 0x10,*(int *)(button + 0x24) >> 0x10);
   computer_select_row(DAT_002107d8,*(int *)(selection + 10) >> 0x10);
@@ -609,7 +609,7 @@ short computer_run(Computer *self,undefined4 param_2,undefined4 param_3)
   computer_free_database(self);
   computer_free_bitmaps(self);
   computer_free_sounds(self);
-  sounds_set_channel_mode(2,3);
+  sounds_fade(2,3);
   sounds_enable_ambient(0);
   delete (NewwinsWindow *)g_computer_hilite_entry;
   switch (result) {

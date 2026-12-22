@@ -256,7 +256,7 @@ void speeches_66154(void)
   if (g_transporter_anim_state != 1) {
     sprite_24492(g_transporter_sprite, 1);
     if (g_transporter_open_sfx != 0) {
-      sounds_play_sample(g_transporter_open_sfx, g_sound_volume / 2);
+      sound_play(g_transporter_open_sfx, g_sound_volume / 2);
     }
     while ((sttng_142c8(g_transporter_sprite) & 4) == 0) {
       newwins_run_window_events(&g_main_window, 0);
@@ -277,7 +277,7 @@ void speeches_661f2(void)
   }
   sprite_24492(g_transporter_sprite, 3);
   if (g_transporter_close_sfx != 0) {
-    sounds_play_sample(g_transporter_close_sfx, g_sound_volume / 2);
+    sound_play(g_transporter_close_sfx, g_sound_volume / 2);
   }
   while ((sttng_142c8(g_transporter_sprite) & 4) == 0 || sound_is_playing(g_transporter_close_sfx)) {
     newwins_run_window_events(&g_main_window, 0);

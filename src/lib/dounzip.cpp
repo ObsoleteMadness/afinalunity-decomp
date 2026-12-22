@@ -738,7 +738,7 @@ void zip_add_entry(ZipDir *z, char *name, int method, ulg ucsize, long csize, lo
   else {
     *pp = &z->entries[z->count];
   }
-  z->count++ != 0;
+  z->count++;
 }
 
 /** @brief Adds a loose file, or turns an archive entry of the same name into the loose file.

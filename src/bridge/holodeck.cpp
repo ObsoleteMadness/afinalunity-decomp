@@ -21,8 +21,8 @@ char  sound_is_playing(void *sample);
 void  sounds_234a4(void);
 void  sound_free_sample(void *sample);
 int   adminmnu_124dc(void);
-void  sounds_play_sample(void *sample, int volume);
-void  sounds_set_channel_mode(int channel, int mode);
+void  sound_play(void *sample, int volume);
+void  sounds_fade(int channel, int mode);
 void  cpputils_show_picture(const char *name, int mode);
 void  cpputils_delay(char mode);
 void  cpputils_show_palette(void);
@@ -100,7 +100,7 @@ int holodeck_run(void)
     while (sound_is_playing(doorSample)) {
         sounds_234a4();
     }
-    sounds_play_sample(soundOn, adminmnu_124dc());
+    sound_play(soundOn, adminmnu_124dc());
     cpputils_show_picture("holodeck.rm", 3);
     awayteam_update_span_bounds(0, 0, g_screen_width - 1, g_screen_height - 1);
     savedPos = g_holo_saved;
@@ -123,13 +123,13 @@ int holodeck_run(void)
             choice = programs[choice].movieId;
         }
         if (choice == 0x7fff) {
-            sounds_play_sample(doorSample, adminmnu_124dc());
+            sound_play(doorSample, adminmnu_124dc());
             while (sound_is_playing(doorSample)) {
                 sounds_234a4();
             }
             break;
         }
-        sounds_play_sample(soundAck, adminmnu_124dc());
+        sound_play(soundAck, adminmnu_124dc());
         while (sound_is_playing(soundAck)) {
             sounds_234a4();
         }
@@ -144,13 +144,13 @@ int holodeck_run(void)
             menu = 0;
         }
         if (movie_19f7e(movieName)) {
-            sounds_play_sample(soundOn, adminmnu_124dc());
-            sounds_set_channel_mode(2, 2);
+            sound_play(soundOn, adminmnu_124dc());
+            sounds_fade(2, 2);
             while (sound_is_playing(soundOn)) {
                 sounds_234a4();
             }
             movie_play(movieName);
-            sounds_play_sample(soundOff, adminmnu_124dc());
+            sound_play(soundOff, adminmnu_124dc());
             cpputils_delay(3);
             cpputils_show_palette();
             awayteam_update_span_bounds(0, 0, g_screen_width - 1, g_screen_height - 1);

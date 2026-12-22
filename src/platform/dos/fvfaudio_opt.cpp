@@ -127,7 +127,7 @@ typedef char CheckTotalFrames[offsetof(FvfMovie, video) + offsetof(FvfVideoHeade
 extern byte   g_fvf_default_palette[];  /**< DOS 0x102cbc: fixed colours used when the caller gives none */
 extern int    g_fvf_frame_count;        /**< DOS 0x102cec: frames shown so far; -1 before the first */
 extern byte   g_fvf_data_lock_start;    /**< DOS 0x102cf0: first byte of the initialised data the driver callback needs locked */
-extern SosSample g_fvf_sos_sample;      /**< DOS 0x102cf4: the movie's sample record */
+extern _SOS_START_SAMPLE g_fvf_sos_sample;      /**< DOS 0x102cf4: the movie's sample record */
 extern byte   g_fvf_data_lock_end;      /**< DOS 0x102d68 */
 extern byte   g_fvf_bss_lock_start;     /**< DOS 0x18973c: first byte of the other variables to lock */
 extern dword  g_fvf_ring_bytes;         /**< DOS 0x189740: size of the PCM ring */
@@ -154,7 +154,7 @@ extern byte  *g_fvf_ring;               /**< DOS 0x1897a8: PCM ring, 0 when the 
 extern dword  g_fvf_ring_read;          /**< DOS 0x1897ac: ring position of the driver, in samples */
 extern dword  g_fvf_ring_write;         /**< DOS 0x1897b0: ring position of fvf_queue_pcm, in samples */
 extern dword  g_fvf_ring_free;          /**< DOS 0x1897b4: free samples in the ring */
-extern SosSample *g_fvf_sample;         /**< DOS 0x1897b8: record given to the driver */
+extern _SOS_START_SAMPLE *g_fvf_sample;         /**< DOS 0x1897b8: record given to the driver */
 extern int    g_fvf_driver;             /**< DOS 0x1897bc: sound driver handle */
 extern int    g_fvf_sample_handle;      /**< DOS 0x1897c0: the playing sample */
 extern int    g_fvf_blocks_played;      /**< DOS 0x1897c4: blocks started or finished; 0: not playing */
@@ -199,7 +199,7 @@ void  fvf_close_file(FvfMovie *movie);
 void  fvf_read_ahead(FvfMovie *movie);
 void  fvf_audio_retry(void);
 short fvf_audio_create_ring(void);
-void  fvf_audio_set_sample(int driver, SosSample *sample);
+void  fvf_audio_set_sample(int driver, _SOS_START_SAMPLE *sample);
 void  fvf_audio_open(void);
 void  fvf_audio_start(void);
 void  fvf_audio_stop(void);
@@ -407,7 +407,7 @@ short fvf_audio_create_ring(void)
 {
     if (!g_fvf_sample)
         return 1;
-    g_fvf_sample->data = 0;
+    g_fvf_sample->lpSamplePtr = 0;
     g_fvf_ring_bytes = AudioRingSamples;
     if (g_fvf_16bit)
         g_fvf_ring_bytes = AudioRingSamples * 2;
@@ -416,9 +416,9 @@ short fvf_audio_create_ring(void)
         return 1;
     awayteam_359be(g_fvf_ring, g_fvf_ring_bytes);
     g_fvf_blocks_played = 0;
-    g_fvf_sample->length = AudioBlockSamples;
-    g_fvf_sample->data = (void __far *)g_fvf_ring;
-    g_fvf_sample->callback = fvf_audio_callback;
+    g_fvf_sample->dwSampleSize = AudioBlockSamples;
+    g_fvf_sample->lpSamplePtr = (LPSTR)g_fvf_ring;
+    g_fvf_sample->lpCallback = (void (__far __cdecl *)(WORD, WORD, WORD))fvf_audio_callback;
     g_fvf_ring_write = 0;
     g_fvf_ring_read = 0;
     g_fvf_ring_free = AudioRingSamples;
@@ -427,7 +427,7 @@ short fvf_audio_create_ring(void)
 
 /** @brief Set the sound driver handle and sample record the movie plays through.
  *  @note [asm] DOS VA 0x1707c, 19 bytes. */
-void fvf_audio_set_sample(int driver, SosSample *sample)
+void fvf_audio_set_sample(int driver, _SOS_START_SAMPLE *sample)
 {
     g_fvf_driver = driver;
     g_fvf_sample = sample;
@@ -437,8 +437,8 @@ void fvf_audio_set_sample(int driver, SosSample *sample)
  *  @note [asm] DOS VA 0x17090, 126 bytes. */
 void fvf_audio_open(void)
 {
-    g_fvf_sos_sample.channel = 2;
-    g_fvf_sos_sample.flags = 0;
+    g_fvf_sos_sample.wChannel = _CENTER_CHANNEL;
+    g_fvf_sos_sample.wSampleFlags = 0;
     g_fvf_16bit = 0;
     g_fvf_bytes_per_frame = 22050 / 15;
     if (g_sound_driver_bits > 8) {
@@ -454,9 +454,9 @@ void fvf_audio_open(void)
 void fvf_audio_start(void)
 {
     if (g_fvf_ring) {
-        g_fvf_sample->volume = g_sound_volume;
-        g_fvf_sample->flags |= SosCallback;
-        g_fvf_sample_handle = runtime_b37ac(g_fvf_driver, (SosSample __far *)g_fvf_sample);
+        g_fvf_sample->wVolume = g_sound_volume;
+        g_fvf_sample->wSampleFlags |= _VOLUME;
+        g_fvf_sample_handle = sosDIGIStartSample(g_fvf_driver, (_SOS_START_SAMPLE __far *)g_fvf_sample);
         g_fvf_blocks_played++;
     }
 }
@@ -466,7 +466,7 @@ void fvf_audio_start(void)
 void fvf_audio_stop(void)
 {
     if (g_fvf_ring)
-        runtime_b3dc0(g_fvf_driver, g_fvf_sample_handle);
+        sosDIGIStopSample(g_fvf_driver, g_fvf_sample_handle);
 }
 
 /** @brief Unlock and free the PCM ring.
@@ -477,10 +477,10 @@ void fvf_audio_free_ring(void)
         awayteam_dpmi_int31(g_fvf_ring, g_fvf_ring_bytes);
         sprite_free(g_fvf_ring, "..\\lib\\fvfaudio.cpp", 0x20d);
         g_fvf_ring = 0;
-        g_fvf_sample->data = 0;
-        g_fvf_sample->callback = 0;
+        g_fvf_sample->lpSamplePtr = 0;
+        g_fvf_sample->lpCallback = 0;
         g_fvf_blocks_played = 0;
-        g_fvf_sample->length = 0;
+        g_fvf_sample->dwSampleSize = 0;
     }
 }
 
@@ -494,7 +494,7 @@ void fvf_close(void)
     if (g_fvf_is_open) {
         g_fvf_is_open = 0;
         if (g_fvf_blocks_played)
-            runtime_b3dc0(g_fvf_driver, g_fvf_sample_handle);
+            sosDIGIStopSample(g_fvf_driver, g_fvf_sample_handle);
         awayteam_dpmi_int31(&g_fvf_data_lock_start, &g_fvf_data_lock_end - &g_fvf_data_lock_start);
         awayteam_dpmi_int31(&g_fvf_bss_lock_start, &g_fvf_bss_lock_end - &g_fvf_bss_lock_start);
         awayteam_35979(fvf_lock_start, (char *)fvf_lock_end - (char *)fvf_lock_start);
@@ -632,7 +632,7 @@ void fvf_take_frame(void)
  *  @note [asm] DOS VA 0x177bc, 249 bytes; called from the driver's interrupt. */
 void __far __pascal fvf_audio_callback(void)
 {
-    int played = g_fvf_sample->length;
+    int played = g_fvf_sample->dwSampleSize;
     int queued, count, offset;
 
     g_fvf_blocks_played++;
@@ -643,7 +643,7 @@ void __far __pascal fvf_audio_callback(void)
     if (queued <= 0) {
         g_fvf_ring_free -= played;
         if (played > 1)
-            runtime_b3e6d(g_fvf_driver, g_fvf_sample_handle, (SosSample __far *)g_fvf_sample);
+            sosDIGIContinueSample(g_fvf_driver, g_fvf_sample_handle, (_SOS_START_SAMPLE __far *)g_fvf_sample);
     } else {
         g_fvf_ring_read += played;
         if (g_fvf_ring_read >= AudioRingSamples)
@@ -658,9 +658,9 @@ void __far __pascal fvf_audio_callback(void)
             offset *= 2;
             count *= 2;
         }
-        g_fvf_sample->data = (void __far *)(g_fvf_ring + offset);
-        g_fvf_sample->length = count;
-        runtime_b3e6d(g_fvf_driver, g_fvf_sample_handle, (SosSample __far *)g_fvf_sample);
+        g_fvf_sample->lpSamplePtr = (LPSTR)(g_fvf_ring + offset);
+        g_fvf_sample->dwSampleSize = count;
+        sosDIGIContinueSample(g_fvf_driver, g_fvf_sample_handle, (_SOS_START_SAMPLE __far *)g_fvf_sample);
     }
 }
 
@@ -865,7 +865,7 @@ void fvf_sync_frames(void)
     int due;
 
     if (g_fvf_ring)
-        due = (dword)runtime_b5167(g_fvf_driver, g_fvf_sample_handle) / g_fvf_bytes_per_frame - g_fvf_frame_count;
+        due = (dword)sosDIGIGetBytesProcessed(g_fvf_driver, g_fvf_sample_handle) / g_fvf_bytes_per_frame - g_fvf_frame_count;
     else
         due = (g_game_clock - g_fvf_start_clock) * 15 / 0x123 - g_fvf_frame_count;
     if (due > 0)

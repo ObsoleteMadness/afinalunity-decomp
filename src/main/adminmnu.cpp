@@ -52,8 +52,8 @@
 /** Selected save-game slot. [inf] Was Ghidra DAT_0018952c (DOS 0x18952c). */
 #define g_admin_slot (DAT_0018952c)
 
-/** Set to 1 by adminmnu_handle_panel_click once the click was consumed. [inf] Was Ghidra DAT_0018955a (DOS 0x18955a). */
-#define g_admin_click_handled (DAT_0018955a)
+/** Voices= of STTNG.INI: speech is played. Raising the sound volume in the admin menu switches it on. [data] INI table 0x102b6c; DOS 0x18955a. */
+#define g_voices_on (DAT_0018955a)
 
 /** Word whose high byte (at +2) selects the title screen variant. [inf] Was Ghidra DAT_00189554 (DOS 0x189554). */
 #define g_admin_title_param (DAT_00189554)
@@ -196,7 +196,7 @@ int load_savegame(int slot)
   file = runtime_b0d1e(path,"rb");
   if (file != 0) {
     bridge_6231d(1);
-    sounds_set_channel_mode(2,3);
+    sounds_fade(2,3);
     if (runtime_b0dcd(header,0xb,1,file) == 1) {
       if (runtime_b1101(header,"STTNG_GAME",0xb) == 0) {
         for (section = 0; section < 9; ++section) {
@@ -309,7 +309,7 @@ int adminmnu_toggle_text(void *button)
   long down;
 
   self = button;
-  sounds_play_sample(g_sound_button,adminmnu_get_dat_102ac4());
+  sound_play(g_sound_button,adminmnu_get_dat_102ac4());
   g_option_text = !g_option_text;
   if (g_option_text) {
     up = resmgr_entry_ptr(g_admin_images,0xe);
@@ -334,7 +334,7 @@ int adminmnu_cycle_difficulty(void *button)
   long down;
 
   self = button;
-  sounds_play_sample(g_sound_button,adminmnu_get_dat_102ac4());
+  sound_play(g_sound_button,adminmnu_get_dat_102ac4());
   *(int *)&g_difficulty = (*(int *)&g_difficulty + 1) % 3;
   switch (g_difficulty) {
   case 0:
@@ -362,7 +362,7 @@ undefined4 adminmnu_resume(void)
 
 {
   
-  sounds_play_sample(g_sound_button,adminmnu_get_dat_102ac4());
+  sound_play(g_sound_button,adminmnu_get_dat_102ac4());
   return 0;
 }
 
@@ -370,7 +370,7 @@ undefined4 adminmnu_start_new_game(void)
 
 {
   
-  sounds_play_sample(g_sound_select,adminmnu_get_dat_102ac4());
+  sound_play(g_sound_select,adminmnu_get_dat_102ac4());
   g_admin_title = "Start new game";
   sprite_24492(g_admin_sprite,3);
   g_admin_mode = 5;
@@ -381,7 +381,7 @@ undefined4 adminmnu_quit_game(void)
 
 {
   
-  sounds_play_sample(g_sound_select,adminmnu_get_dat_102ac4());
+  sound_play(g_sound_select,adminmnu_get_dat_102ac4());
   g_admin_title = "Quit game";
   sprite_24492(g_admin_sprite,4);
   g_admin_mode = 6;
@@ -393,7 +393,7 @@ undefined4 adminmnu_quit_game(void)
  *  @note [asm] DOS VA 0x10793, 126 bytes. */
 int adminmnu_select_sound_volume(void)
 {
-  sounds_play_sample(g_sound_select,adminmnu_get_dat_102ac4());
+  sound_play(g_sound_select,adminmnu_get_dat_102ac4());
   g_admin_title = "Select sound volume";
   if (g_admin_mode == (char)4) {
     sprite_24492(g_admin_sprite,0);
@@ -411,7 +411,7 @@ undefined4 adminmnu_select_game_load(void)
 
 {
   
-  sounds_play_sample(g_sound_select,adminmnu_get_dat_102ac4());
+  sound_play(g_sound_select,adminmnu_get_dat_102ac4());
   g_admin_title = "Select game to load";
   sprite_24492(g_admin_sprite,1);
   g_admin_mode = 1;
@@ -422,7 +422,7 @@ undefined4 adminmnu_select_slot_save(void)
 
 {
   
-  sounds_play_sample(g_sound_select,adminmnu_get_dat_102ac4());
+  sound_play(g_sound_select,adminmnu_get_dat_102ac4());
   g_admin_title = "Select slot to save";
   sprite_24492(g_admin_sprite,2);
   g_admin_mode = 3;
@@ -463,7 +463,7 @@ int adminmnu_handle_panel_click(AdminWindow *window, char *event, int event_data
   case 1: {
     int picked;
 
-    sounds_play_sample(g_sound_click,adminmnu_get_dat_102ac4());
+    sound_play(g_sound_click,adminmnu_get_dat_102ac4());
     if (*event == (char)3) {
       picked = 0;
       for (slot = 0; slot < 9; ++slot) {
@@ -488,7 +488,7 @@ int adminmnu_handle_panel_click(AdminWindow *window, char *event, int event_data
     break;
   }
   case 5:
-    sounds_play_sample(g_sound_click,adminmnu_get_dat_102ac4());
+    sound_play(g_sound_click,adminmnu_get_dat_102ac4());
     if (*event == (char)3) {
       if (mouse->x > 0xbc && mouse->x < 0x11a && mouse->y > 0xa8 && mouse->y < 0xb9) {
         awayteam_32b99(0xbc,0xa8,resmgr_entry_ptr(g_admin_images,0x1b));
@@ -502,7 +502,7 @@ int adminmnu_handle_panel_click(AdminWindow *window, char *event, int event_data
     }
     break;
   case 6:
-    sounds_play_sample(g_sound_click,adminmnu_get_dat_102ac4());
+    sound_play(g_sound_click,adminmnu_get_dat_102ac4());
     if (*event == (char)3) {
       if (mouse->x > 0xbc && mouse->x < 0x11a && mouse->y > 0xa8 && mouse->y < 0xb9) {
         awayteam_32b99(0xbc,0xa8,resmgr_entry_ptr(g_admin_images,0x1b));
@@ -529,7 +529,7 @@ int adminmnu_handle_panel_click(AdminWindow *window, char *event, int event_data
         g_music_volume = 0;
       saved_volume = g_sound_volume;
       g_sound_volume = g_music_volume;
-      sounds_play_sample(g_sound_click,adminmnu_get_dat_102ac4());
+      sound_play(g_sound_click,adminmnu_get_dat_102ac4());
       g_sound_volume = saved_volume;
     }
     else if (mouse->x > 0xb0 && mouse->x < 0x12e && mouse->y > 0x51 && mouse->y < 0xf3) {
@@ -537,8 +537,8 @@ int adminmnu_handle_panel_click(AdminWindow *window, char *event, int event_data
       if ((int)g_sound_volume < 800)
         g_sound_volume = 0;
       else
-        g_admin_click_handled = 1;
-      sounds_play_sample(g_sound_click,adminmnu_get_dat_102ac4());
+        g_voices_on = 1;
+      sound_play(g_sound_click,adminmnu_get_dat_102ac4());
       mono_print("%d\n",g_sound_volume);
     }
     g_admin_panel->flags |= 4;
@@ -889,7 +889,7 @@ int adminmnu_run(int in_game)
   g_lights_next_tick = 0;
   hum = (uint *)sound_load_sample("rgcd.mac",0,0);
   if (hum != 0) {
-    sounds_play_sample(hum,adminmnu_get_dat_102ac4());
+    sound_play(hum,adminmnu_get_dat_102ac4());
   }
   for (i = 0; i < 9; ++i) {
     runtime_b0b03(names + i * 0x1f,"Save Game %d",i + 1);

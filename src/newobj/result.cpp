@@ -6,6 +6,7 @@
  *  result through the table at DOS 0x1683ec, in Result::type order. Each handler logs its
  *  name and the result's order and returns RESULT_STOP_HERE when the result ends the entry.
  *  The records are declared in results.h; docs/engine/script-vm.md describes what each result does. */
+#include "codes.h"
 #include "platform.h"
 #include "choice_window.h"
 #include "diff.h"
@@ -1711,7 +1712,7 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
     if (crew != 0) {
         lists_free(crew, 0);
     }
-    if (ctx->other == 0x7001) {
+    if (ctx->other == OBJECT_TRICORDER) {
         if (g_away_tricorder_sound == 0) {
             g_away_tricorder_sound = sound_load_sample("tricordr.rac", 0, 0);
         }

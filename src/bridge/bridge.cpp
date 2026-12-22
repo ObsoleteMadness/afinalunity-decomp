@@ -3,6 +3,7 @@
  *  The DOS reconstruction is verified with Watcom 10.0a. Mac addresses identify reference routines.
  *  Check changes with tools/src/verify_trek.py bridge.cpp --strict. */
 
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -294,11 +295,11 @@ undefined4 bridge_update_hover_label(undefined4 unusedWindow,int event)
     int textWidth = text_pixel_width(hotspot->label,strlen(hotspot->label));
     screen_draw_text(0x21f - textWidth / 2,0x188,hotspot->label);
     switch (hotspot->action) {
-    case 0x32:
-    case 0x33:
-    case 0x34:
-    case 0x35:
-    case 0x36:
+    case HOTSPOT_ADVICE:
+    case HOTSPOT_CREW_1:
+    case HOTSPOT_CREW_2:
+    case HOTSPOT_CREW_3:
+    case HOTSPOT_CREW_4:
       awaycurs_select_cursor(2,1);
       break;
     default:
@@ -644,21 +645,21 @@ int bridge_room_empty(undefined4 unusedWindow, int event)
   hotspot = *(BridgeHotspot **)(event + 0xc);
   result = hotspot->action;
   switch (hotspot->action) {
-    case 7:
+    case SCREEN_ENGINEERING_A:
       sound_play(g_bridge_tactical_sample, sound_get_volume());
       break;
-    case 4:
+    case SCREEN_ASTRO:
       sound_play(g_sound_select, sound_get_volume());
       break;
-    case 5:
+    case SCREEN_COMPUTER:
       sound_play(g_sound_select, sound_get_volume());
       break;
-    case 2:
+    case SCREEN_VIEWSCREEN:
       sound_play(g_sound_select, sound_get_volume());
       result = bridge_choose_occupant(0x5f, 1, 2, "There is no response to our hail", 300, 0x96, 1, 0xfe, 2, 0xa8);
       object_save_all_diffs();
       break;
-    case 0x30: {
+    case HOTSPOT_READY_ROOM_DOOR: {
       Menu *openSound = (Menu *)sound_load_sample("dooropen.rac", 0, 0);
       if (openSound != 0) {
         sound_play(openSound, sound_get_volume());
@@ -700,10 +701,10 @@ int bridge_room_empty(undefined4 unusedWindow, int event)
       object_save_all_diffs();
       break;
     }
-    case 0x33:
-    case 0x34:
-    case 0x35:
-    case 0x36: {
+    case HOTSPOT_CREW_1:
+    case HOTSPOT_CREW_2:
+    case HOTSPOT_CREW_3:
+    case HOTSPOT_CREW_4: {
       Object *object = (Object *)object_find(hotspot->objectId);
       if (object != 0) {
         g_vmstate->world = 0x5f;
@@ -715,7 +716,7 @@ int bridge_room_empty(undefined4 unusedWindow, int event)
       result = -2;
       break;
     }
-    case 0x32: {
+    case HOTSPOT_ADVICE: {
       Menu *sample = (Menu *)sound_load_sample("advice.mac", 0, 0);
       if (sample != 0) {
         sound_play(sample, sound_get_volume());
@@ -727,7 +728,7 @@ int bridge_room_empty(undefined4 unusedWindow, int event)
       result = -2;
       break;
     }
-    case 0x31: {
+    case HOTSPOT_TURBOLIFT_DOOR: {
       Menu *openSound = (Menu *)sound_load_sample("dooropen.rac", 0, 0);
       if (openSound != 0) {
         sound_play(openSound, sound_get_volume());
@@ -1115,7 +1116,7 @@ undefined4 bridge_dispatch_pending(void)
 
   if ((short)g_hail_conversation != -1) {
     switch (g_hail_type) {
-      case 4:
+      case HAIL_BRIDGE_SCREEN_OFF:
         if (g_bridge_window == 0) {
           return 0;
         }
@@ -1129,7 +1130,7 @@ undefined4 bridge_dispatch_pending(void)
         speaker = g_hail_target_id != -1 ? (Object *)object_find(g_hail_target_id) : 0;
         talk_dispatch_line(0x5f, speaker, 0, message, 0xffffffff, 0xffffffff, 0xffffffff);
         break;
-      case 5:
+      case HAIL_BRIDGE_SCREEN_ON:
         if (g_bridge_window == 0) {
           return 0;
         }
@@ -1143,14 +1144,14 @@ undefined4 bridge_dispatch_pending(void)
         speaker = g_hail_target_id != -1 ? (Object *)object_find(g_hail_target_id) : 0;
         talk_dispatch_line(0x5f, speaker, 0, message, 0xffffffff, 0xffffffff, 0xffffffff);
         break;
-      case 7:
+      case HAIL_ON_VIEWSCREEN:
         if ((short)g_hail_conversation == 99) {
           *(short *)&g_hail_conversation = -1;
           g_hail_target = g_hail_target_id;
           return 2;
         }
         return 0x102;
-      case 8:
+      case HAIL_BRIDGE_LINE:
         if (g_vmstate->world == -1) {
           g_vmstate->world = 0x5f;
         }
@@ -1160,18 +1161,18 @@ undefined4 bridge_dispatch_pending(void)
         speaker = g_hail_target_id != -1 ? (Object *)object_find(g_hail_target_id) : 0;
         talk_dispatch_line(0x5f, speaker, 0, message, 0xffffffff, 0xffffffff, 0xffffffff);
         break;
-      case 9:
+      case HAIL_SKIP:
         g_hail_type = 0xff;
         *(short *)&g_hail_conversation = -1;
         return 1;
-      case 10:
-      case 16:
+      case HAIL_TO_TACTICAL:
+      case HAIL_SHIPS_WARP_OUT:
         g_viewscr_trigger_arg = (short)g_hail_conversation;
         g_hail_type = 0xff;
         *(short *)&g_hail_conversation = -1;
         return 7;
-      case 11:
-      case 17:
+      case HAIL_NEXT_BATTLE:
+      case HAIL_SET_TRIGGER:
         g_viewscr_trigger_arg = (short)g_hail_conversation;
         g_hail_type = 0xff;
         *(short *)&g_hail_conversation = -1;
@@ -1180,14 +1181,14 @@ undefined4 bridge_dispatch_pending(void)
   }
   else {
     switch (g_hail_type) {
-      case 10:
-      case 16:
+      case HAIL_TO_TACTICAL:
+      case HAIL_SHIPS_WARP_OUT:
         g_viewscr_trigger_arg = (short)g_hail_conversation;
         g_hail_type = 0xff;
         *(short *)&g_hail_conversation = -1;
         return 7;
-      case 11:
-      case 17:
+      case HAIL_NEXT_BATTLE:
+      case HAIL_SET_TRIGGER:
         g_viewscr_trigger_arg = (short)g_hail_conversation;
         g_hail_type = 0xff;
         *(short *)&g_hail_conversation = -1;

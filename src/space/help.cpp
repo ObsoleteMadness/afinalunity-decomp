@@ -18,6 +18,7 @@
 #define NOPROTO_help_setup_viewport
 #define NOPROTO_units_control_audio
 
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -613,7 +614,7 @@ void help_run_flight_preview(void)
 
         redraw_selection = 0;
         switch ((uint)command) {
-        case 0x4800:
+        case KEY_UP:
           selected_binding--;
           next_key_tick = g_game_clock + 0x14;
           if (selected_binding < 0) {
@@ -621,7 +622,7 @@ void help_run_flight_preview(void)
           }
           redraw_selection = 1;
           break;
-        case 0xf00:
+        case KEY_TAB:
           roll = 0;
           yaw = roll;
           pitch = yaw;
@@ -657,7 +658,7 @@ void help_run_flight_preview(void)
           camera_set_position(camera_position);
           camera_set_angles(0, 0, 0);
           // Selecting another ship also advances to the next binding.
-        case 0x5000:
+        case KEY_DOWN:
           next_key_tick = g_game_clock + 0x14;
           selected_binding++;
           if (selected_binding >= 0x10) {
@@ -665,11 +666,11 @@ void help_run_flight_preview(void)
           }
           redraw_selection = 1;
           break;
-        case 0x1c00:
+        case KEY_ENTER:
           next_key_tick = g_game_clock + 0x14;
           next_flash_tick = g_game_clock;
           break;
-        case 0x100:
+        case KEY_ESC:
           exit_requested = '\x01';
           memcpy(&g_help_bindings, &g_help_bindings_backup, 0x40);
           for (index = 0; index < ((Combat *)g_combat_state)->ship_count; index++) {
@@ -705,7 +706,7 @@ void help_run_flight_preview(void)
     screen_update_frame();
     audio_update();
     if ((g_cheat_enabled != 0 && g_cheat_match_index != -1) &&
-        (((int)g_geoload_flag_block >> 0x18) == 0 && g_difficulty == 1)) {
+        (((int)g_geoload_flag_block >> 0x18) == 0 && g_difficulty == DIFFICULTY_NORMAL)) {
       float spawn_position[3];
 
       spawn_position[0] = (float)(int)util_random_below(5000);

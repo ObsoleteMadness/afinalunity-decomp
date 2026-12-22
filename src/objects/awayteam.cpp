@@ -97,6 +97,7 @@
 #define NOPROTO_awayteam_sprite_stop_walk
 #define NOPROTO_awayteam_sprite_pause_walk
 #define NOPROTO_panel_draw
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -2084,10 +2085,10 @@ int awayteam_key(NewwinsWindow *window, WinHandler *handler, void *input)
   case ' ':
     awayteam_current_person_set(1);
     return result;
-  case 0x1b:
+  case CHAR_ESC:
     result = awayteam_open_admin_menu(0, 0, 0);
     return result;
-  case 8:
+  case CHAR_BACKSPACE:
     converse_replay_last_voices();
     return result;
   default:
@@ -2122,7 +2123,7 @@ int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, void *i
     return -1;
   }
   switch (handler->event) {
-  case 3:
+  case WIN_PRESS:
     if (handler->arg < g_away_items_used) {
       Sprite *icon = g_away_items[g_away_first_item + handler->arg].sprite;
       if (sprite_get_flags(icon) & 1) {
@@ -2155,7 +2156,7 @@ int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, void *i
       g_away_item_windows[handler->arg]->flags |= WIN_REDRAW;
     }
     break;
-  case 4:
+  case WIN_RELEASE:
     if (handler->arg < g_away_items_used) {
       Sprite *icon = g_away_items[g_away_first_item + handler->arg].sprite;
       if (!(sprite_get_flags(icon) & 1)) {

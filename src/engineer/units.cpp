@@ -3,6 +3,7 @@
 #define NOPROTO_sound_open_stream
 #define NOPROTO_sounds_load_ambient_track
 
+#include "codes.h"
 #include "platform.h"
 #include "audio_channel.h"
 #include "types.h"
@@ -462,7 +463,7 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned char p
 
   switch (mode) {
     int slot;  /* Shared by the playback and cleanup branches. */
-  case 5:
+  case UNIT_AUDIO_STREAM_LOOP:
     if (resource == 0) {
       return 0;
     }
@@ -478,7 +479,7 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned char p
     g_unit_audio_slots[slot].speaker_id = speaker;
     g_last_unit_audio_slot = slot;
     return (char *)g_unit_audio_slots[slot].sample;
-  case 6:
+  case UNIT_AUDIO_STOP_ONE:
     if (resource == 0) {
       return 0;
     }
@@ -499,14 +500,14 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned char p
       }
     }
     break;
-  case 0:
+  case UNIT_AUDIO_AMBIENT:
     if (resource == 0 || !*resource) {
       return 0;
     }
     sounds_load_ambient_track(resource, 1, 0, g_music_volume);
     g_last_unit_audio_slot = -1;
     return 0;
-  case 1:
+  case UNIT_AUDIO_SAMPLE:
     if (resource == 0) {
       return 0;
     }
@@ -523,8 +524,8 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned char p
     g_unit_audio_slots[slot].speaker_id = speaker;
     g_last_unit_audio_slot = slot;
     return resource;
-  case 2:
-  case 4:
+  case UNIT_AUDIO_STREAM:
+  case UNIT_AUDIO_STREAM_KEPT:
     if (resource == 0) {
       return 0;
     }
@@ -540,7 +541,7 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned char p
     g_unit_audio_slots[slot].speaker_id = speaker;
     g_last_unit_audio_slot = slot;
     return (char *)g_unit_audio_slots[slot].sample;
-  case 3:
+  case UNIT_AUDIO_STOP_ALL:
     for (slot = 0; slot < 3; slot++) {
       if (g_unit_audio_slots[slot].sample != 0) {
         sound_stop(g_unit_audio_slots[slot].sample);

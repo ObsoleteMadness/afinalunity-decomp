@@ -2,6 +2,7 @@
 
 
 #define NOPROTO_units_control_audio
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -73,7 +74,7 @@ void damage_apply_beam_hit(SHIPUNIT *engineering_address, int shield_number, int
   state.shield_number = 0;
   state.play_audio = 0;
   state.ship = engineering_address->ship;
-  if (state.ship->ship_class == 2) {
+  if (state.ship->ship_class == SHIP_ENTERPRISE) {
     if (*(volatile int *)&g_game_clock & 1)
       sound_cue_play(0x12, 1);
     else
@@ -90,7 +91,7 @@ void damage_apply_beam_hit(SHIPUNIT *engineering_address, int shield_number, int
     shield_scanner_deadlines[g_scanner_channel] = g_game_clock;
 
   for (state.section_index = 0; state.section_index < engineering_address->unit_count; state.section_index++) {
-    if (engineering_address->units[state.section_index].type == 7) {
+    if (engineering_address->units[state.section_index].type == UNIT_SHIELD) {
       if (state.shield_number == shield_number) {
         state.shield = &engineering_address->units[state.section_index];
         state.shield_index = state.section_index;
@@ -229,14 +230,14 @@ void damage_apply_torpedo_hit(SHIPUNIT *ship_ptr, int shield_num, undefined4 unu
   slot_list = 0x0;
   is_player = 0;
   ship_obj = ship_ptr->ship;
-  if (ship_obj->ship_class == 2) {
+  if (ship_obj->ship_class == SHIP_ENTERPRISE) {
     sound_cue_play(0x12, 1);
     is_player = 1;
   }
   g_scanner_channel = ship_obj->slot;
   found_shields = 0;
   for (unit_idx = 0; unit_idx < ship_ptr->unit_count; unit_idx++) {
-    if (ship_ptr->units[unit_idx].type == 7) {
+    if (ship_ptr->units[unit_idx].type == UNIT_SHIELD) {
       if (found_shields == shield_num) {
         shield_unit = (int)&ship_ptr->units[unit_idx];
         shield_idx = unit_idx;
@@ -369,7 +370,7 @@ EngineeringUnit *damage_unit_concussion(Menu *slot)
   char msg_buf[80];
 
   unit = units_pick_random_target(slot);
-  if (unit == 0 || unit->type == 10) {
+  if (unit == 0 || unit->type == UNIT_LIFE_SUPPORT) {
     return 0;
   }
   amount = unit->minimum_damage;
@@ -493,7 +494,7 @@ void damage_roll_system_failures(SHIPUNIT *ship_ptr, int check_fps)
   if ((int)util_random_below(100) < 0x14) {
     scanner_add_message(g_scanner_channel, "Warp reactor down");
     camera_request(ship_ptr->ship, 3, ship_obj->view_flags | 0x8000);
-    if (ship_ptr->ship_class == 2) {
+    if (ship_ptr->ship_class == SHIP_ENTERPRISE) {
       unit = (int)&ship_ptr->units[34];
     } else {
       unit = (int)&ship_ptr->units[19];
@@ -512,7 +513,7 @@ void damage_roll_system_failures(SHIPUNIT *ship_ptr, int check_fps)
   if ((int)util_random_below(100) < 0x14) {
     scanner_add_message(g_scanner_channel, "Fusion reactor down");
     camera_request(ship_ptr->ship, 3, ship_obj->view_flags | 0x8000);
-    if (ship_ptr->ship_class == 2) {
+    if (ship_ptr->ship_class == SHIP_ENTERPRISE) {
       unit = (int)&ship_ptr->units[33];
     } else {
       unit = (int)&ship_ptr->units[18];
@@ -580,16 +581,16 @@ void damage_modify_system(SHIPUNIT *ship_ptr, int system_type, int cmd)
         if (units[unit_idx].type == system_type || system_type == 0x100e) {
           units[unit_idx].power = 0;
           switch (cmd) {
-          case 1:
+          case DAMAGE_REPAIR:
             units[unit_idx].damage = 0;
             break;
-          case 2:
+          case DAMAGE_DESTROY:
             units[unit_idx].damage = units[unit_idx].damage_capacity;
             break;
-          case 3:
+          case DAMAGE_ADD:
             units[unit_idx].damage += (int)((float)units[unit_idx].damage_capacity * 3.0f);
             break;
-          case 4:
+          case DAMAGE_REMOVE:
             units[unit_idx].damage -= (int)((float)units[unit_idx].damage_capacity * 3.0f);
             break;
           }
@@ -654,16 +655,16 @@ void damage_apply_command(SHIPUNIT *ship_ptr, int unit_idx, int cmd)
       *(int *)(unit + 0x60) = (int)((float)*(int *)(unit + 0x70) * (float)(cmd & 0xff));
     } else {
       switch (cmd) {
-      case 1:
+      case DAMAGE_REPAIR:
         *(int *)(unit + 0x60) = 0;
         break;
-      case 2:
+      case DAMAGE_DESTROY:
         *(int *)(unit + 0x60) = *(int *)(unit + 0x70);
         break;
-      case 3:
+      case DAMAGE_ADD:
         *(int *)(unit + 0x60) += (int)(*(int *)(unit + 0x70) * 3.0f);
         break;
-      case 4:
+      case DAMAGE_REMOVE:
         *(int *)(unit + 0x60) -= (int)((float)*(int *)(unit + 0x70) * 3.0f);
         break;
       }
@@ -864,37 +865,37 @@ void damage_play_unit_alert(EngineeringUnit *unit_ptr)
 {
   if (unit_ptr != 0) {
     switch (unit_ptr->type) {
-    case 1:
+    case UNIT_PHASER:
       sound_cue_play(0x47, 0);
       break;
-    case 2:
+    case UNIT_TORPEDO:
       sound_cue_play(0x2f, 0);
       break;
-    case 3:
+    case UNIT_IMPULSE:
       sound_cue_play(0x2b, 0);
       break;
-    case 4:
+    case UNIT_WARP:
       sound_cue_play(0x30, 0);
       break;
-    case 5:
+    case UNIT_FUSION_REACTOR:
       sound_cue_play(0x49, 0);
       break;
-    case 6:
+    case UNIT_WARP_CORE:
       sound_cue_play(0x49, 0);
       break;
-    case 7:
+    case UNIT_SHIELD:
       sound_cue_play(0x32, 0);
       break;
-    case 0xb:
+    case UNIT_COMPUTER:
       sound_cue_play(0x2d, 0);
       break;
-    case 0xc:
+    case UNIT_TYPE_12:
       sound_cue_play(0x47, 0);
       break;
-    case 0xd:
+    case UNIT_POWER_GRID:
       sound_cue_play(0x2a, 0);
       break;
-    case 8:
+    case UNIT_SENSOR:
       sound_cue_play(0x2e, 0);
       break;
     }

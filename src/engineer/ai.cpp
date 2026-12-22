@@ -5,6 +5,7 @@
 #define NOPROTO_ai_restore_combat_screen
 #define NOPROTO_ai_handle_pending_screen
 
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -627,7 +628,7 @@ undefined4 ai_battle_report_number(CombatShip *ship)
   int own;
   int turn;
 
-  if (ship->ship_class == 2) {
+  if (ship->ship_class == SHIP_ENTERPRISE) {
     target = ship->strength;
     own = ship->target->strength;
   }
@@ -795,7 +796,7 @@ undefined1 ai_handle_pending_screen(void)
     g_reactor_warning_active = 1;
   }
   if (HAIL_STATE != -1) switch (g_hail_type) {
-  case 7:
+  case HAIL_ON_VIEWSCREEN:
     if ((g_combat_state->player->flags & 0x80) ? 1 : 0) break;
     do {
       bridge_viewscreen_session(1,g_hail_target_id);
@@ -806,11 +807,11 @@ undefined1 ai_handle_pending_screen(void)
         g_space_resume_requested = 1;
         g_reactor_warning_active = 1;
       }
-    } while (HAIL_STATE == 7 && g_reactor_warning_active == 0);
+    } while (HAIL_STATE == HAIL_ON_VIEWSCREEN && g_reactor_warning_active == 0);
     ai_restore_combat_screen();
     changed = 1;
-    if (HAIL_STATE != 13) break;
-  case 13:
+    if (HAIL_STATE != HAIL_END_COMBAT) break;
+  case HAIL_END_COMBAT:
     g_space_resume_requested = 0;
     anim_tactical_ai_disable();
     *(short *)&g_hail_conversation = -1;
@@ -823,35 +824,35 @@ undefined1 ai_handle_pending_screen(void)
     cpputils_clear_screen(0);
     g_space_resume_requested = 1;
     break;
-  case 8:
+  case HAIL_BRIDGE_LINE:
     sound_cue_play(0x5a,1);
     break;
-  case 10:
+  case HAIL_TO_TACTICAL:
     ai_clear_hail();
     break;
-  case 11:
+  case HAIL_NEXT_BATTLE:
     g_space_resume_requested = 0;
     anim_tactical_ai_disable();
     g_space_resume_requested = 1;
     g_viewscr_trigger_arg = *(short *)&g_hail_conversation;
     ai_clear_hail();
     break;
-  case 12:
+  case HAIL_AI_OFF:
     g_space_resume_requested = 0;
     anim_tactical_ai_disable();
     g_space_resume_requested = 1;
     ai_clear_hail();
     break;
-  case 14:
+  case HAIL_NOTHING:
     break;
-  case 15:
+  case HAIL_AI_ON:
     g_space_resume_requested = 0;
     anim_tactical_ai_enable();
     g_space_resume_requested = 1;
     g_ai_active = 1;
     ai_clear_hail();
     break;
-  case 16:
+  case HAIL_SHIPS_WARP_OUT:
     g_space_resume_requested = 0;
     anim_tactical_ai_disable();
     g_space_resume_requested = 1;
@@ -938,14 +939,14 @@ void ai_run_battle_script(CombatShip *ship,int number)
 void ai_set_delegate(uint screen,char enabled)
 {
   switch (screen) {
-  case 9:
+  case SCREEN_ENGINEERING_B:
     if (g_engineering_env != 0) {
       *((char *)(g_engineering_env) + 0xac) = enabled;
       if (*(char *)(g_engineering_env) == (char)0)
         mech_autopower_button(*(int *)(g_engineering_env + 200));
     }
     break;
-  case 7:
+  case SCREEN_ENGINEERING_A:
     if ((*(undefined4 *)&g_space_env) != 0) {
       *(char *)((*(undefined4 *)&g_space_env) + 0x75) = enabled;
       mech_space_toggle_button(*(int *)((*(undefined4 *)&g_space_env) + 0x90));
@@ -1003,7 +1004,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
 
   player_ship = '\x01';
   char target_unavailable = '\0';
-  if (ship_address->ship_class != 6) {
+  if (ship_address->ship_class != SHIP_STARBASE) {
     if (((ship_address->target == 0) || (ship_address->target->destroyed != 0)) || (g_space_target_id == 0x43)) {
       if (ship_address->autopilot) {
         if (ship_address->tactics != 0) {
@@ -1015,7 +1016,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
       }
     }
     else if (ship_address->combat_update_tick <= (int)g_game_clock) {
-      if (ship_address->ship_class != 2) {
+      if (ship_address->ship_class != SHIP_ENTERPRISE) {
         player_ship = '\0';
       }
       else {
@@ -1055,7 +1056,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
         ship_address->advice_tick = g_game_clock + 0x5af;
         if (distance < combat_advice_range) {
           if (!player_ship) {
-            if (g_difficulty == 0) {
+            if (g_difficulty == DIFFICULTY_EASY) {
               if (util_random_below(3) == 1) {
                 weapons_fire_phasers(ship_address);
               }
@@ -1115,7 +1116,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
           }
           yaw_or_spread = yaw_or_spread < 0x800 ? yaw_or_spread : 0x800;
           if (!player_ship) {
-            if (g_difficulty == 0) {
+            if (g_difficulty == DIFFICULTY_EASY) {
               if (util_random_below(3) == 1) {
                 weapons_fire_torpedo((int)ship_address,1,yaw_or_spread);
               }

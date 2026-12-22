@@ -4,6 +4,7 @@
 #ifndef TREK_ASTRO_H
 #define TREK_ASTRO_H
 
+#include "codes.h"
 #include "types.h"
 
 /** A position in galaxy units (x, y, z). */
@@ -282,10 +283,7 @@ struct WindowHead {
     short bottom;                  /**< +0x26 */
 };
 
-/** Kinds of location (AstroLocation level). */
-enum AstroLocationKind {
-    ASTRO_KIND_SYSTEM = 0x20, ASTRO_KIND_PLANET = 0x21, ASTRO_KIND_MOON = 0x22
-};
+
 
 /** ast_stat.dat: the ship's journey and the astrogation screen's settings.  The game keeps it at g_ast_stat (DOS 0x210764). */
 struct AstroStat {

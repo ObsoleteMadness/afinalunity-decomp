@@ -3,6 +3,7 @@
  */
 
 
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -105,7 +106,7 @@ void flight_update_engine_draw(CombatShip *ship)
 
   speedRatio = ship->speed / ship->default_speed;
   sysTable = ship->systems->units;
-  if (ship->ship_class == 2) {
+  if (ship->ship_class == SHIP_ENTERPRISE) {
     sysTable[29].drain_rate = (int)((sysTable[29].max_power * 0.025) * speedRatio);
     sysTable[30].drain_rate = (int)((sysTable[30].max_power * 0.025) * speedRatio);
     sysTable[31].drain_rate = (int)((sysTable[31].max_power * 0.025) * speedRatio);
@@ -130,7 +131,7 @@ void flight_update_max_speed(CombatShip *ship)
 
   sysTable = ship->systems->units;
   powerTable = &ship->systems->power;
-  if (ship->ship_class == 2) {
+  if (ship->ship_class == SHIP_ENTERPRISE) {
     engine1 = (sysTable[29].power / (float)sysTable[29].max_power) * 0.5;
     engine2 = (sysTable[30].power / (float)sysTable[30].max_power) * 0.25;
     engine3 = (sysTable[31].power / (float)sysTable[31].max_power) * 0.25;
@@ -332,7 +333,7 @@ void flight_combined_reactor_output(CombatShip *ship)
   SHIPUNIT *shipData;
   Menu *pal;
 
-  if (ship->ship_class == 2) {
+  if (ship->ship_class == SHIP_ENTERPRISE) {
     isEnterprise = 1;
   }
   shipData = ship->systems;

@@ -2,6 +2,7 @@
  *  @brief Bridge hailing prompts, confirmation dialogs, and transporter room UI helpers.
  */
 
+#include "codes.h"
 #include "platform.h"
 #include "choice_window.h"
 #include "types.h"
@@ -123,44 +124,44 @@ int speeches_announce_hail(void)
   unsigned char conv_out[4];
 
   switch (g_hail_conversation.hail_type) {
-  case 0:
+  case HAIL_FROM_SHIP:
     strcpy(prompt, "Captain, we are being hailed.");
     strcpy(accept_btn, "On Screen");
     strcpy(log_msg, "The Enterprise received a hail on stardate ");
     break;
-  case 1:
+  case HAIL_SUBSPACE:
     strcpy(prompt, "Captain, we are picking up something on a subspace frequency.");
     strcpy(accept_btn, "Open Channels");
     strcpy(log_msg, "The Enterprise picked up something on a subspace frequency on stardate ");
     break;
-  case 2:
+  case HAIL_FROM_PLANET:
     strcpy(prompt, "Captain, we are being hailed by the planet.");
     strcpy(accept_btn, "On Screen");
     strcpy(log_msg, "The Enterprise was hailed by a planet on stardate ");
     break;
-  case 3:
+  case HAIL_FROM_BEACON:
     strcpy(prompt, "Captain, we are picking up something from a beacon.");
     strcpy(accept_btn, "Open Channels");
     strcpy(log_msg, "The Enterprise detected a hail from a beacon on stardate ");
     break;
-  case 6:
+  case HAIL_NO_CONVERSATION:
     conv_id = g_hail_conversation.conv_id;
     g_hail_conversation.conv_id = -1;
     converse_run(0x5f, conv_id, g_hail_conversation.conv_arg, 0, 1, conv_out);
     return 0;
-  case 9:
+  case HAIL_SKIP:
     return 1;
-  case 4:
-  case 5:
-  case 7:
-  case 8:
-  case 10:
-  case 11:
-  case 12:
-  case 13:
-  case 14:
-  case 15:
-  case 16:
+  case HAIL_BRIDGE_SCREEN_OFF:
+  case HAIL_BRIDGE_SCREEN_ON:
+  case HAIL_ON_VIEWSCREEN:
+  case HAIL_BRIDGE_LINE:
+  case HAIL_TO_TACTICAL:
+  case HAIL_NEXT_BATTLE:
+  case HAIL_AI_OFF:
+  case HAIL_END_COMBAT:
+  case HAIL_NOTHING:
+  case HAIL_AI_ON:
+  case HAIL_SHIPS_WARP_OUT:
     return 1;
   default:
     mono_print("%s\n", "Unknown hail type");
@@ -305,9 +306,9 @@ void speeches_item_take(int index, int silent)
   node = (TransporterListNode *)lists_nth(g_transporter_src_list, index);
   item = node->data;
   if (silent == 0) {
-    if (item->id == 0x7004) {
+    if (item->id == OBJECT_MEDICAL_KIT) {
       g_transporter_medkit_taken = 1;
-    } else if (item->id == 0x7000) {
+    } else if (item->id == OBJECT_MEDICAL_TRICORDER) {
       g_transporter_medtricorder_taken = 1;
     }
   }
@@ -367,9 +368,9 @@ void speeches_item_return(int index, int silent)
   node = (TransporterListNode *)lists_nth(g_transporter_dst_list, index);
   item = node->data;
   if (silent == 0) {
-    if (item->id == 0x7004) {
+    if (item->id == OBJECT_MEDICAL_KIT) {
       g_transporter_medkit_taken = 1;
-    } else if (item->id == 0x7000) {
+    } else if (item->id == OBJECT_MEDICAL_TRICORDER) {
       g_transporter_medtricorder_taken = 1;
     }
   }

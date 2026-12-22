@@ -1,0 +1,165 @@
+/** @file codes.h  Names for the code numbers that several modules share.
+ *
+ *  The tactics words come from the original's own token table (DOS 0x165b6c, 24 bytes per word) and its operator tables
+ *  after it [data].  The other names are ours, from what the code does with each number. */
+#ifndef TREK_CODES_H
+#define TREK_CODES_H
+
+/** What main_loop runs next; also a bridge hotspot's action and the result of a screen. */
+enum Screen {
+    SCREEN_BRIDGE = 0,           /**< bridge_loop 0x61d75 */
+    SCREEN_TRANSPORTER = 1,      /**< transporter_room_loop 0x696db; result 0x0b = beam down */
+    SCREEN_VIEWSCREEN = 2,       /**< bridge_viewscreen_session 0x63278 */
+    SCREEN_ASTRO = 4,            /**< astro 0x4828f */
+    SCREEN_COMPUTER = 5,         /**< computer 0x55723 */
+    SCREEN_ENGINEERING_A = 7,    /**< the tactical screen: space_run_combat then mech_check_game_over */
+    SCREEN_ENGINEERING_B = 9,    /**< mech_engineering_frame then mech_check_game_over */
+    SCREEN_HOLODECK = 10,        /**< holodeck_run */
+    SCREEN_ENDING = 0xfe,        /**< game ended; entrance = ending code (cpputils_run_ending) */
+    SCREEN_QUIT = 0xff,
+    SCREEN_AWAY_RESUME = 0xff00  /**< re-enter the away mission */
+};
+
+/** Bridge hotspots that are not screens. */
+enum HotspotCode {
+    HOTSPOT_READY_ROOM_DOOR = 0x30, HOTSPOT_TURBOLIFT_DOOR = 0x31, HOTSPOT_ADVICE = 0x32,
+    HOTSPOT_CREW_1 = 0x33, HOTSPOT_CREW_2 = 0x34, HOTSPOT_CREW_3 = 0x35, HOTSPOT_CREW_4 = 0x36
+};
+
+/** g_difficulty. */
+enum Difficulty { DIFFICULTY_EASY = 0, DIFFICULTY_NORMAL = 1, DIFFICULTY_HARD = 2 };
+
+/** The kind of a hail (COMMUNICATE result, g_hail_type). */
+enum HailType {
+    HAIL_FROM_SHIP = 0,            /**< "Captain, we are being hailed." */
+    HAIL_SUBSPACE = 1,             /**< "...something on a subspace frequency." */
+    HAIL_FROM_PLANET = 2,
+    HAIL_FROM_BEACON = 3,
+    HAIL_BRIDGE_SCREEN_OFF = 4,    /**< a bridge conversation with the viewscreen switched off */
+    HAIL_BRIDGE_SCREEN_ON = 5,
+    HAIL_NO_CONVERSATION = 6,      /**< the prompt only: the conversation is dropped */
+    HAIL_ON_VIEWSCREEN = 7,        /**< in combat: repeated until it is answered */
+    HAIL_BRIDGE_LINE = 8,          /**< a line on the bridge; in combat an audio cue */
+    HAIL_SKIP = 9,
+    HAIL_TO_TACTICAL = 10,         /**< go to the tactical screen */
+    HAIL_NEXT_BATTLE = 11,         /**< chain to another battle screen */
+    HAIL_AI_OFF = 12,              /**< release the story's combat lock */
+    HAIL_END_COMBAT = 13,          /**< back to the bridge */
+    HAIL_NOTHING = 14,
+    HAIL_AI_ON = 15,               /**< set the story's combat lock */
+    HAIL_SHIPS_WARP_OUT = 16,      /**< every ship warps out, 5 s apart; elsewhere like 10 */
+    HAIL_SET_TRIGGER = 17          /**< elsewhere than combat: like 11 */
+};
+
+/** CombatShip::ship_class, by the model's file name (geoload_classify_combat_model). */
+enum ShipClass {
+    SHIP_CHODAK = 0, SHIP_ROMULAN = 1, SHIP_ENTERPRISE = 2, SHIP_KLINGON = 3, SHIP_PROBE = 4, SHIP_FERENGI = 5,
+    SHIP_STARBASE = 6, SHIP_GARIDIAN = 7, SHIP_SHUTTLE = 8, SHIP_MOTHER = 9
+};
+
+/** EngineeringUnit::type. */
+enum UnitType {
+    UNIT_PHASER = 1, UNIT_TORPEDO = 2, UNIT_IMPULSE = 3, UNIT_WARP = 4, UNIT_FUSION_REACTOR = 5, UNIT_WARP_CORE = 6,
+    UNIT_SHIELD = 7, UNIT_SENSOR = 8, UNIT_TRACTOR = 9, UNIT_LIFE_SUPPORT = 10, UNIT_COMPUTER = 11, UNIT_TYPE_12 = 12,
+    UNIT_POWER_GRID = 13
+};
+
+/** damage_modify_system / damage_apply_command. */
+enum DamageCommand { DAMAGE_REPAIR = 1, DAMAGE_DESTROY = 2, DAMAGE_ADD = 3, DAMAGE_REMOVE = 4 };
+
+/** units_control_audio's mode; a playing slot remembers it as its state. */
+enum UnitAudioMode {
+    UNIT_AUDIO_AMBIENT = 0,        /**< change the ambient track */
+    UNIT_AUDIO_SAMPLE = 1,         /**< play a loaded sample */
+    UNIT_AUDIO_STREAM = 2,         /**< play a file once */
+    UNIT_AUDIO_STOP_ALL = 3,
+    UNIT_AUDIO_STREAM_KEPT = 4,    /**< as 2, but the sample is not freed when it is stopped */
+    UNIT_AUDIO_STREAM_LOOP = 5,
+    UNIT_AUDIO_STOP_ONE = 6
+};
+
+/** The four kinds of a tactics instruction. */
+enum TacticKind { TACTIC_TEST = 0, TACTIC_ACTION = 1, TACTIC_BRANCH = 2, TACTIC_PAGE = 3 };
+
+/** The words of the tactics language: an instruction's subtype, a subject or an axis. */
+enum TacticWord {
+    TACTIC_BUTTON = 1, TACTIC_PUSH = 2, TACTIC_POP = 3, TACTIC_GOTO = 4, TACTIC_GOTO_ONCE = 5, TACTIC_SWITCH_ONE = 6,
+    TACTIC_PRINT = 7, TACTIC_FIRE = 8, TACTIC_FOLLOW = 9, TACTIC_FLUSH = 10, TACTIC_HEADING = 11, TACTIC_CLIMB = 12,
+    TACTIC_BANK = 13, TACTIC_SPEED = 14, TACTIC_POS = 15, TACTIC_PHASER = 16, TACTIC_PHOTON = 17, TACTIC_SYSTEM = 18,
+    TACTIC_STORY = 19, TACTIC_THIS = 20, TACTIC_ALL = 21, TACTIC_RAND = 22, TACTIC_PROXIMITY = 23, TACTIC_FOE = 24,
+    TACTIC_FRIEND = 25,            /**< as a subject: the script's own ship */
+    TACTIC_TARGET = 26, TACTIC_BEARING = 27, TACTIC_FIRED = 28, TACTIC_DELTA = 29, TACTIC_SKILL = 30,
+    TACTIC_PAGE_WORD = 31, TACTIC_DEBUG = 32, TACTIC_GOSUB = 33, TACTIC_GOSUB_ONCE = 34, TACTIC_WAY = 35,
+    TACTIC_WAY_CLEAR = 36, TACTIC_MESSAGE = 37, TACTIC_ACQUIRE = 38, TACTIC_CLOAK = 39, TACTIC_MENU = 40,
+    TACTIC_ENGAGE = 41, TACTIC_RETURN = 42, TACTIC_IDLE = 43, TACTIC_WARP = 44, TACTIC_OPPOSE = 45
+};
+enum { TACTIC_VALUE = 0 };         /**< as a subject: the number in the instruction, no ship */
+
+/** The comparison of a tactics test. */
+enum TacticRelation { REL_GREATER = 1, REL_GREATER_EQUAL = 2, REL_EQUAL = 3, REL_LESS = 4, REL_LESS_EQUAL = 5, REL_NOT_EQUAL = 6 };
+
+/** The assignment of a tactics action. */
+enum TacticAssign { SET_TO = 10, SET_ADD = 11, SET_SUBTRACT = 12, SET_MULTIPLY = 13, SET_DIVIDE = 14, SET_SHIFT_RIGHT = 15, SET_SHIFT_LEFT = 16 };
+
+/** A coordinate, or for a distance test which of the three to use. */
+enum TacticAxis { AXIS_X = 1, AXIS_Y = 2, AXIS_Z = 3, AXIS_SMALLEST = 4, AXIS_LARGEST = 5, AXIS_DISTANCE = 6 };
+
+/** What a tactics SYSTEM test or action looks at. */
+enum TacticSystemField { SYSTEM_DAMAGE = 0, SYSTEM_POWER = 1 };
+
+/** Which side of a ship a point lies on (texture_ship_side_of_point): one bit per dividing plane. */
+enum { SIDE_PLANE_1 = 1, SIDE_PLANE_2 = 2, SIDE_PLANE_3 = 4 };
+
+/** Screen item kinds stored by the engineering UI. */
+enum EngineeringScreenItemKind {
+  ENG_ITEM_IMAGE_BUTTON = 1,
+  ENG_ITEM_RECT_CONTROL = 2,
+  ENG_ITEM_HOTSPOT = 3,
+  ENG_ITEM_GAUGE = 4,
+  ENG_ITEM_PANEL_BUTTON = 5,
+  ENG_ITEM_LABEL = 6,
+  ENG_ITEM_MODE_SWITCH = 7
+};
+
+/** A line of the tactical menu. */
+enum TacticMenuItem { MENU_ITEM_BUTTON = 1, MENU_ITEM_HEADING = 2 };
+
+/** Kinds of thing on the star map (discully's ASTRO.md, "Object types"). */
+enum AstroObjectKind {
+    ASTRO_KIND_SYSTEM = 0x20, ASTRO_KIND_PLANET = 0x21, ASTRO_KIND_MOON = 0x22,
+    ASTRO_KIND_ANTIMATTER_CLOUD = 0x40, ASTRO_KIND_ION_STORM = 0x41, ASTRO_KIND_QUASAROID = 0x42,
+    ASTRO_KIND_ROGUE_PLANET = 0x43, ASTRO_KIND_BLACK_HOLE = 0x44, ASTRO_KIND_SUBSPACE_VORTEX = 0x45,
+    ASTRO_KIND_UNITY_DEVICE = 0x48, ASTRO_KIND_HIDDEN_BODY = 0x49,
+    ASTRO_KIND_DEEP_SPACE_STATION = 0x80, ASTRO_KIND_COMM_RELAY = 0x81, ASTRO_KIND_BUOY = 0x82,
+    ASTRO_KIND_STARBASE = 0x83, ASTRO_KIND_OUTPOST = 0x84, ASTRO_KIND_ENTERPRISE = 0x90
+};
+
+/** Which part of space a sector belongs to. */
+enum Allegiance { ALLEGIANCE_FEDERATION = 0, ALLEGIANCE_ROMULAN = 1, ALLEGIANCE_NEUTRAL_ZONE = 2, ALLEGIANCE_ZTARNIS_NEBULA = 3, ALLEGIANCE_NONE = 4 };
+
+/** How well a station works. */
+enum StationStatus { STATION_OPERATIONAL = 0, STATION_AWAITS_RESUPPLY = 1, STATION_PARTLY_OPERATIONAL = 2, STATION_NOT_OPERATIONAL = 3, STATION_CONTACT_LOST = 4 };
+
+enum AstroSpeedMode { SPEED_WARP = 0, SPEED_IMPULSE = 1 };
+
+/** Planet and moon classes. */
+enum PlanetClass {
+    CLASS_A, CLASS_B, CLASS_C, CLASS_D, CLASS_E, CLASS_F, CLASS_G, CLASS_H, CLASS_I, CLASS_J, CLASS_K, CLASS_L, CLASS_M,
+    CLASS_N, CLASS_S, CLASS_T
+};
+
+/** A star's class is one of these plus 0..9. */
+enum StarClass { STAR_O = 0, STAR_B = 10, STAR_A = 20, STAR_F = 30, STAR_G = 40, STAR_K = 50, STAR_M = 60 };
+
+/** BIOS key codes (scan code in the high byte, no character). */
+enum KeyCode {
+    KEY_ESC = 0x100, KEY_1 = 0x200, KEY_2 = 0x300, KEY_3 = 0x400, KEY_4 = 0x500, KEY_5 = 0x600, KEY_6 = 0x700, KEY_7 = 0x800,
+    KEY_8 = 0x900, KEY_9 = 0xa00, KEY_0 = 0xb00, KEY_TAB = 0xf00, KEY_W = 0x1100, KEY_T = 0x1400, KEY_ENTER = 0x1c00,
+    KEY_S = 0x1f00, KEY_D = 0x2000, KEY_F = 0x2100, KEY_C = 0x2e00, KEY_F1 = 0x3b00, KEY_UP = 0x4800, KEY_DOWN = 0x5000
+};
+enum { CHAR_BACKSPACE = 8, CHAR_ENTER = 0xd, CHAR_ESC = 0x1b };
+
+/** The crew's hand-held items. */
+enum { OBJECT_MEDICAL_TRICORDER = 0x7000, OBJECT_TRICORDER = 0x7001, OBJECT_PHASER = 0x7003, OBJECT_MEDICAL_KIT = 0x7004 };
+
+#endif

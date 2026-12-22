@@ -25,6 +25,7 @@
 #define NOPROTO_adminmnu_run
 #define NOPROTO_adminmnu_create_windows
 #define NOPROTO_adminmnu_show_answer
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -336,15 +337,15 @@ int adminmnu_cycle_difficulty(void *button)
   sound_play(g_sound_button,sound_get_volume());
   g_difficulty = (*(int *)&g_difficulty + 1) % 3;
   switch (g_difficulty) {
-  case 0:
+  case DIFFICULTY_EASY:
     up = resmgr_entry_ptr(g_admin_images,6);
     down = resmgr_entry_ptr(g_admin_images,7);
     break;
-  case 1:
+  case DIFFICULTY_NORMAL:
     up = resmgr_entry_ptr(g_admin_images,8);
     down = resmgr_entry_ptr(g_admin_images,9);
     break;
-  case 2:
+  case DIFFICULTY_HARD:
   default:
     up = resmgr_entry_ptr(g_admin_images,10);
     down = resmgr_entry_ptr(g_admin_images,0xb);
@@ -754,15 +755,15 @@ void adminmnu_create_windows(void *parent,int in_game)
   }
   g_admin_buttons[0] = new("..\\main\\adminmnu.cpp",0x355) NewwinsButton(parent,0x22,0x171,0xb0,0x19b,up,down,0,adminmnu_toggle_text);
   switch (g_difficulty) {
-  case 0:
+  case DIFFICULTY_EASY:
     up = resmgr_entry_ptr(g_admin_images,6);
     down = resmgr_entry_ptr(g_admin_images,7);
     break;
-  case 1:
+  case DIFFICULTY_NORMAL:
     up = resmgr_entry_ptr(g_admin_images,8);
     down = resmgr_entry_ptr(g_admin_images,9);
     break;
-  case 2:
+  case DIFFICULTY_HARD:
   default:
     up = resmgr_entry_ptr(g_admin_images,10);
     down = resmgr_entry_ptr(g_admin_images,0xb);

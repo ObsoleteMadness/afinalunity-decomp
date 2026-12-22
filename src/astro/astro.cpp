@@ -235,6 +235,7 @@
 #define NOPROTO_trigger_resume_after_pause
 #define NOPROTO_trigger_save
 
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -894,13 +895,13 @@ void astro_open(void)
   g_astro_drawn_planet_kind = 0xffffffff;
   g_astro_drawn_planet_image = 0xffffffff;
   switch (g_astro_screen.which_screen) {
-  case 0:
+  case ASTRO_VIEW_SPACE:
     astro_build_space_boxes();
     break;
-  case 1:
+  case ASTRO_VIEW_SECTOR:
     astro_build_sector_boxes();
     break;
-  case 2:
+  case ASTRO_VIEW_SYSTEM:
     astro_build_system_boxes();
     break;
   }
@@ -924,14 +925,14 @@ void astro_open(void)
     if (kind != -1) {
       universe_gen_planets(system,g_selected.loc.sector);
       planet = &system->planets[g_selected.loc.planet];
-      if (kind == 0x21) {
+      if (kind == ASTRO_KIND_PLANET) {
         strcpy(g_place_name,universe_planet_name(planet));
       }
-      else if (kind == 0x22) {
+      else if (kind == ASTRO_KIND_MOON) {
         moon = &planet->moons[g_selected.loc.moon];
         strcpy(g_place_name,universe_moon_name(moon));
       }
-      else if (kind == 0x83 || kind == 0x84) {
+      else if (kind == ASTRO_KIND_STARBASE || kind == ASTRO_KIND_OUTPOST) {
         station = system->station;
         strcpy(g_place_name,station->name);
       }
@@ -942,7 +943,7 @@ void astro_open(void)
     }
   }
   else if ((unsigned char)kind != 0xff && (unsigned char)(kind & 0x90) == (unsigned char)0x80) {
-    if (kind == 0x83 || kind == 0x84) {
+    if (kind == ASTRO_KIND_STARBASE || kind == ASTRO_KIND_OUTPOST) {
       system = &sector->systems[g_selected.loc.system];
       strcpy(g_place_name,system->station->name);
     }
@@ -1596,7 +1597,7 @@ void astro_plot_course(signed char under_way)
         if (kind != -1) {
           universe_gen_planets(system,g_selected.loc.sector);
           planet = &system->planets[g_selected.loc.planet];
-          if (kind == 0x21) {
+          if (kind == ASTRO_KIND_PLANET) {
             strcpy(g_course_name,universe_planet_name(planet));
             from = system->pos;
             to = planet->pos;
@@ -1613,7 +1614,7 @@ void astro_plot_course(signed char under_way)
             g_bridge_pending_log_text = (undefined4)util_strdup(g_universe_text_buf);
             universe_free_text(planet);
           }
-          else if (kind == 0x22) {
+          else if (kind == ASTRO_KIND_MOON) {
             AstroMoon *moon = &planet->moons[g_selected.loc.moon];
             from = system->pos;
             to = moon->pos;
@@ -1631,7 +1632,7 @@ void astro_plot_course(signed char under_way)
             g_bridge_pending_log_text = (undefined4)util_strdup(g_universe_text_buf);
             universe_free_text(moon);
           }
-          else if (kind == 0x83 || kind == 0x84) {
+          else if (kind == ASTRO_KIND_STARBASE || kind == ASTRO_KIND_OUTPOST) {
             AstroStation *station = system->station;
             if (station == 0) {
               sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
@@ -1749,12 +1750,12 @@ void astro_plot_course(signed char under_way)
     days += g_astro_screen.distance_parts[4] / 1440.0;
     days += g_astro_screen.distance_parts[5] / 86400.0;
     switch ((unsigned char)g_astro_screen.speed_mode) {
-      case 0:
+      case SPEED_WARP:
         if (days < 25.0) {
           days = 25.0;
         }
         break;
-      case 1:
+      case SPEED_IMPULSE:
         if (days < 8.5) {
           days = 8.5;
         }
@@ -2140,12 +2141,12 @@ bool astro_engage(signed char under_way)
     days = days + g_astro_screen.distance_parts[4] / 1440.0;
     days += g_astro_screen.distance_parts[5] / 86400.0;
     switch (g_astro_screen.speed_mode) {
-      case 0:
+      case SPEED_WARP:
         if (days < 25.0) {
           days = 25.0;
         }
         break;
-      case 1:
+      case SPEED_IMPULSE:
         if (days < 8.5) {
           days = 8.5;
         }
@@ -2697,17 +2698,17 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
       if (kind != -1) {
         universe_gen_planets(sys,g_selected.loc.sector);
         AstroPlanet *pl = &sys->planets[g_selected.loc.planet];
-        if (kind == 0x20) {
+        if (kind == ASTRO_KIND_SYSTEM) {
           strcpy(g_place_name,universe_system_name(sys));
         }
-        else if (kind == 0x21) {
+        else if (kind == ASTRO_KIND_PLANET) {
           strcpy(g_place_name,universe_planet_name(pl));
         }
-        else if (kind == 0x22) {
+        else if (kind == ASTRO_KIND_MOON) {
           AstroMoon *mn = &pl->moons[g_selected.loc.moon];
           strcpy(g_place_name,universe_moon_name(mn));
         }
-        else if (kind == 0x83 || kind == 0x84) {
+        else if (kind == ASTRO_KIND_STARBASE || kind == ASTRO_KIND_OUTPOST) {
           AstroStation *st = sys->station;
           strcpy(g_place_name,st->name);
         }
@@ -2718,7 +2719,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
       }
     }
     else if ((unsigned char)kind != 0xff && (char)(kind & 0x90) == (char)0x80) {
-      if (kind == 0x83 || kind == 0x84) {
+      if (kind == ASTRO_KIND_STARBASE || kind == ASTRO_KIND_OUTPOST) {
         sys = &sec->systems[g_selected.loc.system];
         strcpy(g_place_name,sys->station->name);
       }
@@ -3025,13 +3026,13 @@ void astro_draw_info_panel(void)
           universe_gen_planets(system,g_selected.loc.sector);
           generated = 1;
           planet = &system->planets[g_selected.loc.planet];
-          if (kind == 0x21) {
+          if (kind == ASTRO_KIND_PLANET) {
             class_name = planet->class_name;
             name = planet->name;
             universe_describe_planet(sector,system,planet,0,0xd,0xdf,count);
             lines = planet->text;
           }
-          else if (kind == 0x22) {
+          else if (kind == ASTRO_KIND_MOON) {
             moon = &planet->moons[g_selected.loc.moon];
             universe_describe_moon(moon,0xd,0xdf,count);
             lines = moon->text;
@@ -3055,7 +3056,7 @@ void astro_draw_info_panel(void)
     }
     else if ((unsigned char)kind != 0xff && ((bool)(kind & 0x40))) {
       body = &sector->bodies[g_selected.loc.body];
-      if (kind == 0x49 || !(((unsigned short)(g_body_states[body->id] & 1) == (unsigned short)1) ? 1 : 0)) {
+      if (kind == ASTRO_KIND_HIDDEN_BODY || !(((unsigned short)(g_body_states[body->id] & 1) == (unsigned short)1) ? 1 : 0)) {
         screen_restore_text_state();
         return;
       }
@@ -3079,19 +3080,19 @@ void astro_draw_info_panel(void)
     name = text;
     memset(g_universe_text_buf,0,3000);
     switch (allegiance) {
-    case 0:
+    case ALLEGIANCE_FEDERATION:
       strcpy(g_universe_text_buf,g_text_this_sector_is_aligned_with_the_f);
       break;
-    case 1:
+    case ALLEGIANCE_ROMULAN:
       strcpy(g_universe_text_buf,g_text_this_sector_is_aligned_with_the_r);
       break;
-    case 4:
+    case ALLEGIANCE_NONE:
       strcpy(g_universe_text_buf,g_text_this_sector_is_nonaligned);
       break;
-    case 3:
+    case ALLEGIANCE_ZTARNIS_NEBULA:
       strcpy(g_universe_text_buf,g_text_this_sector_is_in_the_z_tarnis_n);
       break;
-    case 2:
+    case ALLEGIANCE_NEUTRAL_ZONE:
       strcpy(g_universe_text_buf,g_text_this_sector_is_in_the_neutral_zo);
       break;
     }
@@ -3572,7 +3573,6 @@ enum {
   ASTRO_COLOR_SELECT_BOX  = 0xac,  /**< 32x32 selection frame around chosen body */
   ASTRO_SPRITE_SCALE_1X   = 0x100, /**< unscaled 1:1 sprite factor */
   ASTRO_SPRITE_SCALE_MIN  = 0x40,
-  ASTRO_KIND_HIDDEN_BODY  = 0x49   /**< unscanned/hidden body type skipped in sector view */
 };
 
 /** @brief Sector view: draws the 3D cursor wireframe (three orthogonal squares with crosshairs)
@@ -4034,25 +4034,25 @@ void astro_draw_system_view(void)
     star_class /= 10;
     screen_draw_image(x,0x4c - g_star_pictures[star_class].height,g_astro_images[picture]);
     switch ((unsigned long)(star_class * 10)) {
-      case 0:
+      case STAR_O:
         strcpy(text,"O");
         break;
-      case 10:
+      case STAR_B:
         strcpy(text,"B");
         break;
-      case 20:
+      case STAR_A:
         strcpy(text,"A");
         break;
-      case 30:
+      case STAR_F:
         strcpy(text,"F");
         break;
-      case 40:
+      case STAR_G:
         strcpy(text,"G");
         break;
-      case 50:
+      case STAR_K:
         strcpy(text,"K");
         break;
-      case 60:
+      case STAR_M:
         strcpy(text,"M");
         break;
     }
@@ -4111,10 +4111,10 @@ void astro_draw_system_view(void)
       }
       else if (box->loc.station != -1) {
         switch (system->station_kind) {
-          case 0x84:
+          case ASTRO_KIND_OUTPOST:
             screen_draw_image_clipped(box->x,box->y,g_astro_images[0x33]);
             break;
-          case 0x83:
+          case ASTRO_KIND_STARBASE:
             screen_draw_image_clipped(box->x,box->y,g_astro_images[0x1b]);
             break;
         }
@@ -4134,52 +4134,52 @@ void astro_draw_system_view(void)
         }
         screen_draw_image_clipped(box->x,box->y,g_astro_images[cls + 0x35]);
         switch (cls) {
-          case 0xe:
+          case CLASS_S:
             strcpy(text,"S");
             break;
-          case 0xf:
+          case CLASS_T:
             strcpy(text,"T");
             break;
-          case 0:
+          case CLASS_A:
             strcpy(text,"A");
             break;
-          case 1:
+          case CLASS_B:
             strcpy(text,"B");
             break;
-          case 6:
+          case CLASS_G:
             strcpy(text,"G");
             break;
-          case 0xc:
+          case CLASS_M:
             strcpy(text,"M");
             break;
-          case 0xd:
+          case CLASS_N:
             strcpy(text,"N");
             break;
-          case 5:
+          case CLASS_F:
             strcpy(text,"F");
             break;
-          case 4:
+          case CLASS_E:
             strcpy(text,"E");
             break;
-          case 3:
+          case CLASS_D:
             strcpy(text,"D");
             break;
-          case 2:
+          case CLASS_C:
             strcpy(text,"C");
             break;
-          case 9:
+          case CLASS_J:
             strcpy(text,"J");
             break;
-          case 10:
+          case CLASS_K:
             strcpy(text,"K");
             break;
-          case 0xb:
+          case CLASS_L:
             strcpy(text,"L");
             break;
-          case 7:
+          case CLASS_H:
             strcpy(text,"H");
             break;
-          case 8:
+          case CLASS_I:
             strcpy(text,"I");
             break;
         }
@@ -4198,7 +4198,7 @@ void astro_draw_system_view(void)
       i = astro_box_of(&g_selected.loc,(short)g_astro_screen.which_screen);
       if (i != -1) {
         short kind = astro_place_kind(&g_selected.loc);
-        if (!(kind == 0x83 || kind == 0x84)) {
+        if (!(kind == ASTRO_KIND_STARBASE || kind == ASTRO_KIND_OUTPOST)) {
           screen_draw_image_clipped(g_astro_screen.boxes[i].x,0x92,g_astro_images[0x1c]);
           cls = astro_place_size(&g_astro_screen.boxes[i].loc);
           image = astro_place_picture(&g_astro_screen.boxes[i].loc);
@@ -4209,10 +4209,10 @@ void astro_draw_system_view(void)
           g_globe_gen_ready = 1;
           g_astro_drawn_planet_kind = 0xffffffff;
           g_astro_drawn_planet_image = 0xffffffff;
-          if (kind == 0x83) {
+          if (kind == ASTRO_KIND_STARBASE) {
             screen_draw_image(0x62,0x7f,g_astro_images[0x34]);
           }
-          else if (kind == 0x84) {
+          else if (kind == ASTRO_KIND_OUTPOST) {
             screen_draw_image(0x62,0x7f,g_astro_images[0x51]);
           }
           screen_mark_dirty(0x62,0x7f,0x114,0x14c);
@@ -4253,13 +4253,13 @@ void astro_draw_station_panel(void)
   sector = &g_sectors[g_selected.loc.sector];
   station = &sector->stations[g_selected.loc.station];
   switch (station->kind) {
-  case 0x80:
+  case ASTRO_KIND_DEEP_SPACE_STATION:
     picture = *(short **)((*(undefined4 *)&g_astro_images) + 0x140);
     break;
-  case 0x81:
+  case ASTRO_KIND_COMM_RELAY:
     picture = *(short **)((*(undefined4 *)&g_astro_images) + 0x148);
     break;
-  case 0x82:
+  case ASTRO_KIND_BUOY:
     picture = *(short **)((*(undefined4 *)&g_astro_images) + 0x13c);
     break;
   default:
@@ -5061,13 +5061,13 @@ void astro_build_sector_boxes(void)
       i = (short)astro_box_of((AstroLocation *)&g_selected, (short)g_astro_screen.which_screen);
     }
     if (i == -1) {
-      if (g_ship_place.kind != 0x48)
+      if (g_ship_place.kind != ASTRO_KIND_UNITY_DEVICE)
         astromap_pos_clear_at2((char *)&g_selected);
       ASTRO_REFRESH_SELECTION();
     }
   }
   else {
-    if (g_ship_place.kind != 0x48 &&
+    if (g_ship_place.kind != ASTRO_KIND_UNITY_DEVICE &&
         !((unsigned char)g_ship_place.kind != 0xff && (bool)(g_ship_place.kind & 0x40)))
       astromap_pos_clear_at2((char *)&g_selected);
     ASTRO_REFRESH_SELECTION();
@@ -5180,8 +5180,8 @@ void astro_build_system_boxes(void)
         }
         if ((bool)(system->flags & 4) && system->station_planet == (signed char)i) {
           switch (system->station->kind) {
-          case 0x83:
-          case 0x84:
+          case ASTRO_KIND_STARBASE:
+          case ASTRO_KIND_OUTPOST:
             x = centre + 0xd;
             y = 0x4c - g_planet_sizes[size].radius - 0x12;
             w = 0xd;

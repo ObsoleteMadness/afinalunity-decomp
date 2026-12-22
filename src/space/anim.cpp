@@ -22,6 +22,7 @@
 #define NOPROTO_anim_hail_target
 #define NOPROTO_anim_alert_box_clicked
 
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -276,7 +277,7 @@ void anim_select_target(CombatShip *ship)
   other = 0;
   fallback = 0;
   type2 = 0;
-  if (ship->ship_class == 2) {
+  if (ship->ship_class == SHIP_ENTERPRISE) {
     type2 = 1;
   }
   for (i = 0; i < g_combat_state->ship_count; i++) {
@@ -321,7 +322,7 @@ void anim_tactical_ai_enable(void)
   if (!g_space_resume_requested) {
     if (g_combat_state != 0) {
       if (g_combat_state->ship_count == 2) {
-        if (g_combat_state->ships[1]->ship_class == 8) {
+        if (g_combat_state->ships[1]->ship_class == SHIP_SHUTTLE) {
           return;
         }
       }
@@ -903,14 +904,14 @@ void anim_engage_menu_item(int button)
     entry = *(uint **)(item_widget + 0x40);
     if (entry != 0) {
       switch (*entry) {
-      case 2:
+      case MENU_ITEM_HEADING:
         if (entry[1] != 0) {
           menu_heading_close(entry);
         } else {
           menu_heading_open(entry);
         }
         break;
-      case 1:
+      case MENU_ITEM_BUTTON:
         mono_print("Branch %s\n", *(undefined4 *)(item_widget + 0x4c));
         exit_error_unknown_engage(1);
         tactics_do_user_branch(g_combat_state->player->tactics, entry[2]);

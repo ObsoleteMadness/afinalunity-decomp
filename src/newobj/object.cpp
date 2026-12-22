@@ -5,6 +5,7 @@
  *  differences were the debug traces (see trace.h), addresses of globals, struct field access, and compiler temporaries.
  *  Evidence tags: [dec] read in the decompile of both builds. */
 
+#include "codes.h"
 #include "platform.h"
 #include "lists.h"
 #include "types.h"
@@ -948,7 +949,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
     case 0:
         trace("%s USE %d\n", object->name, other);
         switch (other) {
-        case 0x7003: {
+        case OBJECT_PHASER: {
             Object *shooter;
             Object *target;
 
@@ -999,35 +1000,35 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
             }
             break;
         }
-        case 0x7000:
-        case 0x7001:
-        case 0x7004: {
+        case OBJECT_MEDICAL_TRICORDER:
+        case OBJECT_TRICORDER:
+        case OBJECT_MEDICAL_KIT: {
             Object *target;
 
             target = object_find(other);
             if (!(target->flags.packed & 0x40)) {
                 break;
             }
-            if (ctx.my && ctx.my->id < 0x10 && other != 0x7001) {
+            if (ctx.my && ctx.my->id < 0x10 && other != OBJECT_TRICORDER) {
                 if (ctx.my->phaser->health == ctx.my->phaser->max_health) {
-                    if (other == 0x7004) {
+                    if (other == OBJECT_MEDICAL_KIT) {
                         strcpy(text, "@95,34,2");
                     } else {
                         sprintf(text, "@95,34,%d", ctx.my->id + 6);
                     }
                 } else if (ctx.my->phaser->health >= ctx.my->phaser->stun_health) {
-                    if (other == 0x7004) {
+                    if (other == OBJECT_MEDICAL_KIT) {
                         strcpy(text, "@95,34,2");
                     } else {
                         sprintf(text, "@95,34,%d", ctx.my->id + 0xf);
                     }
                 } else if (ctx.my->phaser->health >= 0) {
-                    if (other == 0x7004) {
+                    if (other == OBJECT_MEDICAL_KIT) {
                         sprintf(text, "@95,34,%d", ctx.my->id + 0xf);
                     } else {
                         sprintf(text, "@95,34,%d", ctx.my->id + 0x18);
                     }
-                    if (other == 0x7004) {
+                    if (other == OBJECT_MEDICAL_KIT) {
                         if (ctx.who == 5) {
                             ctx.my->phaser->health = ctx.my->phaser->stun_health + 4;
                         } else {
@@ -1039,12 +1040,12 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
                         ctx.my->diff_record_phaser();
                     }
                 } else {
-                    if (other == 0x7004) {
+                    if (other == OBJECT_MEDICAL_KIT) {
                         sprintf(text, "@95,34,%d", ctx.my->id + 0xf);
                     } else {
                         sprintf(text, "@95,34,%d", ctx.my->id + 0x21);
                     }
-                    if (other == 0x7004) {
+                    if (other == OBJECT_MEDICAL_KIT) {
                         if (ctx.who == 5) {
                             ctx.my->phaser->health = ctx.my->phaser->stun_health + 2;
                         } else {
@@ -1056,7 +1057,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
                         ctx.my->diff_record_phaser();
                     }
                 }
-                if (ctx.my->id == ctx.who && other == 0x7000) {
+                if (ctx.my->id == ctx.who && other == OBJECT_MEDICAL_TRICORDER) {
                     strcpy(text, "@95,34,4");
                 }
                 if (text[0]) {
@@ -1101,7 +1102,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
         break;
     case 2:
         trace("%s LOOK %d\n", object->name, other);
-        if (object->id == 0x7001) {
+        if (object->id == OBJECT_TRICORDER) {
             status = 1;
         }
         if (object) {

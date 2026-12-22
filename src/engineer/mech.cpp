@@ -1,5 +1,6 @@
 /** @file mech.cpp */
 
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -157,7 +158,7 @@ EngEnv * mech_engineering_create(void)
   }
   *(undefined4 *)&env->images = 0;
   *(undefined1 *)env = 1;
-  if (g_difficulty == 2) {
+  if (g_difficulty == DIFFICULTY_HARD) {
     env->delegate_on = 0;
   }
   else {
@@ -243,13 +244,13 @@ int mech_engineering_frame(void)
   mech_engineering_open();
   if (g_difficulty != g_last_difficulty_mech) {
     switch (g_difficulty) {
-    case 0:
+    case DIFFICULTY_EASY:
       *(char *)((*(undefined4 *)&g_engineering_env) + 0xac) = 1;
       break;
-    case 1:
+    case DIFFICULTY_NORMAL:
       *(char *)((*(undefined4 *)&g_engineering_env) + 0xac) = 1;
       break;
-    case 2:
+    case DIFFICULTY_HARD:
       *(char *)((*(undefined4 *)&g_engineering_env) + 0xac) = 0;
       break;
     default:
@@ -369,7 +370,7 @@ uint mech_run_engineering_panels(void)
   previous_panel = 4;
   engineering_open = '\x01';
   units_control_audio("ENGAMB.RAC",0,8,1,shiploop_get_sound_volume());
-  if ((g_difficulty == 0) && (g_ai_active != 0)) {
+  if ((g_difficulty == DIFFICULTY_EASY) && (g_ai_active != 0)) {
     g_power_screen_active = '\x01';
   }
   while (engineering_open && g_reactor_warning_active == 0) {
@@ -510,12 +511,12 @@ uint mech_run_engineering_panels(void)
           }
           hovered->next_activation_tick = g_game_clock + 0x91;
           switch (hovered->kind) {
-          case 5:
+          case ENG_ITEM_PANEL_BUTTON:
           panel_index = util_control_get_value(hovered->control);
-          (*(EngineeringScreenItem **)(panel_index * 0x10 + ((*(undefined4 *)&g_engineering_env) + 0x38)))[hover_index].next_activation_tick = hovered->next_activation_tick;
+          (*(EngineeringScreenItem **)((char *)g_engineering_env + panel_index * 0x10 + 0x38))[hover_index].next_activation_tick = hovered->next_activation_tick;
           panel_done = 1;
           break;
-          case 4:
+          case ENG_ITEM_GAUGE:
           gl_gauge_drag(g_player_ship,panel_index * 0x10 + ((*(undefined4 *)&g_engineering_env) + 0x34),hovered->control);
           panel_done = 1;
           break;
@@ -588,7 +589,7 @@ uint mech_run_engineering_panels(void)
               units_control_audio("ENGAMB.RAC",0,8,1,shiploop_get_sound_volume());
             }
             panel_done = '\x01';
-            if ((g_difficulty == 0) && (g_ai_active != 0)) {
+            if ((g_difficulty == DIFFICULTY_EASY) && (g_ai_active != 0)) {
               g_power_screen_active = '\x01';
             }
             for (item_index = 5; item_index < 10; item_index++) {
@@ -832,17 +833,6 @@ struct EngineeringControlTables {
 };
 
 extern EngineeringControlTables *g_engineering_env;  /**< DOS 0x1896a0 */
-
-/** Screen item kinds stored by the engineering UI. */
-enum EngineeringScreenItemKind {
-  ENG_ITEM_IMAGE_BUTTON = 1,
-  ENG_ITEM_RECT_CONTROL = 2,
-  ENG_ITEM_HOTSPOT = 3,
-  ENG_ITEM_GAUGE = 4,
-  ENG_ITEM_PANEL_BUTTON = 5,
-  ENG_ITEM_LABEL = 6,
-  ENG_ITEM_MODE_SWITCH = 7
-};
 
 /** EngineeringGauge::flags bits that choose the picture [inf]. */
 enum { GAUGE_SMALL_KNOB = 0x10, GAUGE_LARGE_KNOB = 0x20, GAUGE_HIDDEN = 0x1000 };
@@ -1171,17 +1161,17 @@ void mech_draw_unit_info(EngineeringUnit *unit,char force)
     return;
   }
   g_mech_drawn_unit = unit;
-  if (unit->type == 6 || (unsigned long)unit->type == 5) {
+  if (unit->type == UNIT_WARP_CORE || (unsigned long)unit->type == UNIT_FUSION_REACTOR) {
     ratio = (float)unit->power / unit->max_power;
     condition = unit->stability / 100.0;
   }
-  if ((unsigned long)unit->type == 6) {
+  if ((unsigned long)unit->type == UNIT_WARP_CORE) {
     if (ratio >= 0.95) {
       ratio = (ratio - 0.95) * 8.0 + 1.0;
     }
     g_mech_drawn_unit_power = (int)(ratio * 100.0 * condition);
   }
-  else if ((unsigned long)unit->type == 5) {
+  else if ((unsigned long)unit->type == UNIT_FUSION_REACTOR) {
     if (ratio >= 0.95) {
       ratio = (ratio - 0.95) * 16.0 + 1.0;
     }
@@ -1209,7 +1199,7 @@ void mech_draw_unit_info(EngineeringUnit *unit,char force)
   }
   else {
     screen_set_text_colors(0xad,0);
-    if (unit->type != 2) {
+    if (unit->type != UNIT_TORPEDO) {
       crt_sprintf(text,"%3.2f",(int)unit->max_power / 1.334);
       screen_draw_string(100,0x19d,text);
       screen_draw_string(0x86,0x19d,"MW");

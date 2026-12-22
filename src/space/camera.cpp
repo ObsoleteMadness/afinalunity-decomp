@@ -34,6 +34,7 @@
 #define NOPROTO_camera_mode_static_b
 #define NOPROTO_camera_frame_all_ships
 
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -240,7 +241,7 @@ void camera_try_warp_out(CombatShip *ship)
   if (g_ai_active != 0) {
     failed = 1;
   }
-  if (ship->ship_class != 2) {
+  if (ship->ship_class != SHIP_ENTERPRISE) {
     failed = 1;
   }
   if (ship->destroyed != 0) {
@@ -1330,7 +1331,7 @@ void camera_bind_scanner_ship(CombatShip *ship)
       g_combat_state->target = ship;
       g_combat_state->player->target = ship;
       switch (ship->ship_class) {
-      case 0:
+      case SHIP_CHODAK:
         *(undefined4 *)(g_target_sensor_view + 0x30) = *(undefined4 *)(gfx_tbl + 0x15c);
         *(undefined4 *)(g_target_sensor_view + 0x34) = *(undefined4 *)(gfx_tbl + 0x160);
         audio_speaker_stop(7);
@@ -1340,26 +1341,26 @@ void camera_bind_scanner_ship(CombatShip *ship)
           sound_cue_queue(0x46, 0);
         }
         break;
-      case 1:
+      case SHIP_ROMULAN:
         *(undefined4 *)(g_target_sensor_view + 0x30) = *(undefined4 *)(gfx_tbl + 0x154);
         *(undefined4 *)(g_target_sensor_view + 0x34) = *(undefined4 *)(gfx_tbl + 0x158);
         audio_speaker_stop(7);
         sound_cue_queue(0x45, 0);
         break;
-      case 3:
-      case 9:
+      case SHIP_KLINGON:
+      case SHIP_MOTHER:
         *(undefined4 *)(g_target_sensor_view + 0x30) = *(undefined4 *)(gfx_tbl + 0x16c);
         *(undefined4 *)(g_target_sensor_view + 0x34) = *(undefined4 *)(gfx_tbl + 0x170);
         audio_speaker_stop(7);
         sound_cue_queue(0x44, 0);
         break;
-      case 5:
+      case SHIP_FERENGI:
         *(undefined4 *)(g_target_sensor_view + 0x30) = *(undefined4 *)(gfx_tbl + 0x174);
         *(undefined4 *)(g_target_sensor_view + 0x34) = *(undefined4 *)(gfx_tbl + 0x178);
         audio_speaker_stop(7);
         sound_cue_queue(0x42, 0);
         break;
-      case 4:
+      case SHIP_PROBE:
         *(undefined4 *)(g_target_sensor_view + 0x30) = *(undefined4 *)(gfx_tbl + 0x164);
         *(undefined4 *)(g_target_sensor_view + 0x34) = *(undefined4 *)(gfx_tbl + 0x168);
         audio_speaker_stop(7);
@@ -1369,25 +1370,25 @@ void camera_bind_scanner_ship(CombatShip *ship)
           sound_cue_queue(0x46, 0);
         }
         break;
-      case 2:
+      case SHIP_ENTERPRISE:
         *(undefined4 *)(g_target_sensor_view + 0x30) = *(undefined4 *)(gfx_tbl + 0x17c);
         *(undefined4 *)(g_target_sensor_view + 0x34) = *(undefined4 *)(gfx_tbl + 0x180);
         audio_speaker_stop(7);
         sound_cue_queue(0x46, 0);
         break;
-      case 6:
+      case SHIP_STARBASE:
         *(undefined4 *)(g_target_sensor_view + 0x30) = *(undefined4 *)(gfx_tbl + 400);
         *(undefined4 *)(g_target_sensor_view + 0x34) = *(undefined4 *)(gfx_tbl + 0x194);
         audio_speaker_stop(7);
         sound_cue_queue(0x46, 0);
         break;
-      case 7:
+      case SHIP_GARIDIAN:
         *(undefined4 *)(g_target_sensor_view + 0x30) = *(undefined4 *)(gfx_tbl + 0x154);
         *(undefined4 *)(g_target_sensor_view + 0x34) = *(undefined4 *)(gfx_tbl + 0x158);
         audio_speaker_stop(7);
         sound_cue_queue(0x43, 0);
         break;
-      case 8:
+      case SHIP_SHUTTLE:
         *(undefined4 *)(g_target_sensor_view + 0x30) = *(undefined4 *)(gfx_tbl + 0x188);
         *(undefined4 *)(g_target_sensor_view + 0x34) = *(undefined4 *)(gfx_tbl + 0x18c);
         audio_speaker_stop(7);
@@ -1412,7 +1413,7 @@ void camera_bind_scanner_ship(CombatShip *ship)
 void camera_map_scanner_units(int out_ptrs, int units_base, uint ship_class)
 {
   switch (ship_class) {
-  case 2:
+  case SHIP_ENTERPRISE:
     *(int *)(out_ptrs + 0x24) = units_base + 0x1074;
     *(int *)(out_ptrs + 0x14) = units_base + 0x11ac;
     *(int *)(out_ptrs + 0x28) = units_base + 0x888;
@@ -1421,10 +1422,10 @@ void camera_map_scanner_units(int out_ptrs, int units_base, uint ship_class)
     *(int *)(out_ptrs + 0x18) = units_base + 0xc30;
     *(int *)(out_ptrs + 0x10) = units_base + 0x14b8;
     break;
-  case 0:
-  case 1:
-  case 3:
-  case 9:
+  case SHIP_CHODAK:
+  case SHIP_ROMULAN:
+  case SHIP_KLINGON:
+  case SHIP_MOTHER:
   default:
     *(int *)(out_ptrs + 0x24) = units_base + 0x924;
     *(int *)(out_ptrs + 0x14) = units_base + 0x9c0;

@@ -8,6 +8,7 @@
  *  Game logic is identical on DOS and Mac (DOS 0x1319a..0x13c98 / Mac `shiploop`), so there is a single body.
  *  Compiled with Watcom 10.0a `-5s -od -d2 -s`; tools/src/verify_trek.py compares the bytes with STTNG.OVL. */
 
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include <stdio.h>
@@ -97,21 +98,6 @@ undefined4 shiploop_default_sector(void);
 undefined4 shiploop_get_sound_volume(void);
 undefined4 shiploop_default_subtopic(void);
 undefined4 shiploop_default_topic(void);
-
-/** Screen (mode) codes returned by the mode functions and kept in `g_vmstate->screen`.  [dec] shiploop 0x1319a. */
-enum Screen {
-    SCREEN_BRIDGE = 0,           /**< bridge_loop 0x61d75 */
-    SCREEN_TRANSPORTER = 1,      /**< transporter_room_loop 0x696db; result 0x0b = beam down */
-    SCREEN_VIEWSCREEN = 2,       /**< bridge_viewscreen_session 0x63278 */
-    SCREEN_ASTRO = 4,            /**< astro 0x4828f */
-    SCREEN_COMPUTER = 5,         /**< computer 0x55723 */
-    SCREEN_ENGINEERING_A = 7,    /**< space_run_combat then mech_check_game_over */
-    SCREEN_ENGINEERING_B = 9,    /**< mech_engineering_frame then mech_check_game_over */
-    SCREEN_HOLODECK = 10,        /**< holodeck_run */
-    SCREEN_ENDING = 0xfe,        /**< game ended; entrance = ending code (cpputils_run_ending) */
-    SCREEN_QUIT = 0xff,
-    SCREEN_AWAY_RESUME = 0xff00  /**< re-enter the away mission */
-};
 
 /** @brief The game's top-level mode dispatch loop.
  *  @note [asm] DOS VA 0x1319a, 1824 bytes. */

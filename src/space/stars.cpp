@@ -5,6 +5,7 @@
  *  coordinates in 0..0x76f minus the camera offset), kept in one 18,000-byte block.  Compiled with Watcom 10.0a `-3s -od -d2 -s`,
  *  compared by tools/src/verify_trek.py.  Logic identical on DOS and Mac, no platform code. */
 
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include <string.h>
@@ -74,22 +75,22 @@ void stars_save_level_file(undefined4 level)
 void stars_class_cue(void)
 {
   switch (g_combat_state->target->ship_class) {
-  case 7:
+  case SHIP_GARIDIAN:
     sound_cue_play(0x75, 0);
     break;
-  case 1:
+  case SHIP_ROMULAN:
     sound_cue_play(0x72, 0);
     break;
-  case 0:
+  case SHIP_CHODAK:
     if (g_ship_explosion_active != '\0') {
       sound_cue_play(0x76, 0);
     }
     break;
-  case 5:
+  case SHIP_FERENGI:
     sound_cue_play(0x73, 0);
     break;
-  case 3:
-  case 9:
+  case SHIP_KLINGON:
+  case SHIP_MOTHER:
     sound_cue_play(0x74, 0);
     break;
   }

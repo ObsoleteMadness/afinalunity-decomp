@@ -9,6 +9,7 @@
 #define NOPROTO_tactics_when_unknown
 #define NOPROTO_tactics_when_story
 
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -189,7 +190,7 @@ void tactics_run(SCRIPT *script)
   g_tactic_trace = script->trace;
   g_tactic_ship = script->ship;
   g_tactic_target = g_tactic_ship->target;
-  if (g_tactic_ship->ship_class == 2)
+  if (g_tactic_ship->ship_class == SHIP_ENTERPRISE)
     if (g_tactic_unlocked == (char)0)
       g_tactic_locked = 1;
   g_tactic_owner = g_tactic_ship;
@@ -253,34 +254,34 @@ void tactics_step(SCRIPT *script)
     return;
   }
   switch (*(int *)insn) {
-  case 0:
+  case TACTIC_TEST:
     tactics_run_when(script);
     break;
-  case 2:
+  case TACTIC_BRANCH:
     switch (*(int *)(insn + 4)) {
-    case 1:
+    case TACTIC_BUTTON:
       tactics_do_button(script);
       break;
-    case 4:
-    case 5:
+    case TACTIC_GOTO:
+    case TACTIC_GOTO_ONCE:
       tactics_do_goto(script);
       break;
-    case 0x21:
-    case 0x22:
+    case TACTIC_GOSUB:
+    case TACTIC_GOSUB_ONCE:
       tactics_do_gosub(script);
       break;
-    case 0x2d:
+    case TACTIC_OPPOSE:
       operands = insn + 0xc;
       tactics_do_oppose((int)operands);
       script->current = TACTIC_NEXT(insn);
       break;
-    case 0x2b:
+    case TACTIC_IDLE:
       tactics_do_idle(script);
       script->current = TACTIC_NEXT(insn);
       break;
-    case 6:
-    case 0x16:
-    case 0x1e:
+    case TACTIC_SWITCH_ONE:
+    case TACTIC_RAND:
+    case TACTIC_SKILL:
       tactics_do_switch(script);
       break;
     default:
@@ -288,25 +289,25 @@ void tactics_step(SCRIPT *script)
       break;
     }
     break;
-  case 1:
+  case TACTIC_ACTION:
     switch (*(int *)(insn + 4)) {
-    case 0x24:
+    case TACTIC_WAY_CLEAR:
       tactics_do_clear_waypoint();
       script->current = insn + 0xc;
       break;
-    case 10:
+    case TACTIC_FLUSH:
       tactics_do_flush(script);
       script->current = insn + 0xc + *(int *)(insn + 8);
       break;
-    case 2:
+    case TACTIC_PUSH:
       tactics_do_push(script);
       script->current = insn + 0xc;
       break;
-    case 3:
+    case TACTIC_POP:
       tactics_do_pop(script);
       script->current = insn + 0xc;
       break;
-    case 0x2a:
+    case TACTIC_RETURN:
       tactics_do_return(script);
       break;
     default:
@@ -316,7 +317,7 @@ void tactics_step(SCRIPT *script)
       break;
     }
     break;
-  case 3:
+  case TACTIC_PAGE:
     script->current = TACTIC_NEXT(insn);
     script->running = 0;
     if (script->returns != 0) {
@@ -377,37 +378,37 @@ void tactics_run_when_list(SCRIPT *script)
         return;
       }
       switch (*(int *)action) {
-      case 2:
+      case TACTIC_BRANCH:
         script->current = action;
         switch (*(int *)(action + 4)) {
-        case 4:
+        case TACTIC_GOTO:
           tactics_do_goto(script);
           break;
-        case 5:
+        case TACTIC_GOTO_ONCE:
           TACTIC_QUEUE(script) = lists_remove(TACTIC_QUEUE(script), entry);
           tactics_do_goto(script);
           break;
-        case 0x21:
+        case TACTIC_GOSUB:
           tactics_do_gosub(script);
           break;
-        case 0x22:
+        case TACTIC_GOSUB_ONCE:
           TACTIC_QUEUE(script) = lists_remove(TACTIC_QUEUE(script), entry);
           tactics_do_gosub(script);
           break;
-        case 0x2d: {
+        case TACTIC_OPPOSE: {
           char *operand = action + 0xc;
           tactics_do_oppose((int)operand);
           break;
         }
-        case 0x2b:
+        case TACTIC_IDLE:
           tactics_do_idle(script);
           break;
-        case 1:
+        case TACTIC_BUTTON:
           tactics_do_button(script);
           break;
-        case 6:
-        case 0x16:
-        case 0x1e:
+        case TACTIC_SWITCH_ONE:
+        case TACTIC_RAND:
+        case TACTIC_SKILL:
           tactics_do_switch(script);
           break;
         default:
@@ -416,21 +417,21 @@ void tactics_run_when_list(SCRIPT *script)
         }
         script->running = 1;
         break;
-      case 1:
+      case TACTIC_ACTION:
         switch (*(int *)(action + 4)) {
-        case 0x24:
+        case TACTIC_WAY_CLEAR:
           tactics_do_clear_waypoint();
           break;
-        case 10:
+        case TACTIC_FLUSH:
           tactics_do_flush(script);
           break;
-        case 2:
+        case TACTIC_PUSH:
           tactics_do_push(script);
           break;
-        case 3:
+        case TACTIC_POP:
           tactics_do_pop(script);
           break;
-        case 0x2a:
+        case TACTIC_RETURN:
           tactics_do_return(script);
           break;
         default:
@@ -468,34 +469,34 @@ void tactics_run_when(SCRIPT *script)
   condition = entry + 0xc;
   if (tactic_when_handlers[code](condition)) {
     switch (*(int *)action) {
-    case 2:
+    case TACTIC_BRANCH:
       script->current = action;
       switch (*(int *)(action + 4)) {
-      case 1:
+      case TACTIC_BUTTON:
         tactics_do_button(script);
         break;
-      case 4:
+      case TACTIC_GOTO:
         tactics_do_goto(script);
         break;
-      case 5:
+      case TACTIC_GOTO_ONCE:
         TACTIC_QUEUE(script) = lists_remove(TACTIC_QUEUE(script), entry);
         tactics_do_goto(script);
         break;
-      case 0x21:
+      case TACTIC_GOSUB:
         tactics_do_gosub(script);
         break;
-      case 0x22:
+      case TACTIC_GOSUB_ONCE:
         TACTIC_QUEUE(script) = lists_remove(TACTIC_QUEUE(script), entry);
         tactics_do_gosub(script);
         break;
-      case 6:
-      case 0x1e:
+      case TACTIC_SWITCH_ONE:
+      case TACTIC_SKILL:
         tactics_do_switch(script);
         break;
-      case 0x2b:
+      case TACTIC_IDLE:
         tactics_do_idle(script);
         break;
-      case 0x2d: {
+      case TACTIC_OPPOSE: {
         char *operand = action + 0xc;
         tactics_do_oppose((int)operand);
         break;
@@ -505,21 +506,21 @@ void tactics_run_when(SCRIPT *script)
         break;
       }
       break;
-    case 1:
+    case TACTIC_ACTION:
       switch (*(int *)(action + 4)) {
-      case 0x24:
+      case TACTIC_WAY_CLEAR:
         tactics_do_clear_waypoint();
         break;
-      case 10:
+      case TACTIC_FLUSH:
         tactics_do_flush(script);
         break;
-      case 2:
+      case TACTIC_PUSH:
         tactics_do_push(script);
         break;
-      case 3:
+      case TACTIC_POP:
         tactics_do_pop(script);
         break;
-      case 0x2a:
+      case TACTIC_RETURN:
         tactics_do_return(script);
         break;
       default:
@@ -591,7 +592,7 @@ void tactics_do_retreat(int *action)
   if (g_tactic_ship->destroyed != 0 || ((g_tactic_ship->flags & 0x80) ? 1 : 0))
     return;
   if (g_countdown_deadline == 0)
-    if (g_tactic_ship->ship_class == 2) {
+    if (g_tactic_ship->ship_class == SHIP_ENTERPRISE) {
       if (*action != 2)
         flight_combined_reactor_output(g_tactic_ship);
       else
@@ -611,14 +612,14 @@ void tactics_do_flush(SCRIPT *script)
 
   operand = (int *)(script->current + 0xc);
   switch (*operand) {
-  case 0x15:
+  case TACTIC_ALL:
     if (g_tactic_trace)
       mono_print("TACTIC> Queue flushed. (%s)\n", g_tactic_owner);
     if (TACTIC_QUEUE(script) != 0)
       lists_free(TACTIC_QUEUE(script), 0);
     TACTIC_QUEUE(script) = 0;
     break;
-  case 1:
+  case TACTIC_BUTTON:
     if (g_tactic_trace)
       mono_print("TACTIC> Buttons flushed.\n");
     if (g_tactic_buttons != 0)
@@ -810,14 +811,14 @@ void tactics_do_speed(TacticSpeedAction *action)
   if (action->subject < 0)
     negate = 1;
   switch (action->subject > 0 ? action->subject : -action->subject) {
-  case 0:
+  case TACTIC_VALUE:
     value = action->speed;
     break;
-  case 25:
+  case TACTIC_FRIEND:
     value = (int)g_tactic_ship->desired_speed;
     break;
-  case 24:
-  case 26:
+  case TACTIC_FOE:
+  case TACTIC_TARGET:
     value = (int)g_tactic_target->desired_speed;
     break;
   default:
@@ -827,19 +828,19 @@ void tactics_do_speed(TacticSpeedAction *action)
   if (negate)
     value = -value;
   switch (action->op) {
-  case 10:
+  case SET_TO:
     g_tactic_ship->desired_speed = value;
     break;
-  case 11:
+  case SET_ADD:
     g_tactic_ship->desired_speed += value;
     break;
-  case 12:
+  case SET_SUBTRACT:
     g_tactic_ship->desired_speed -= value;
     break;
-  case 13:
+  case SET_MULTIPLY:
     g_tactic_ship->desired_speed *= value;
     break;
-  case 14:
+  case SET_DIVIDE:
     g_tactic_ship->desired_speed /= value;
     break;
   default:
@@ -882,14 +883,14 @@ void tactics_do_position(TacticPositionAction *action)
   if (action->subject < 0)
     negate = 1;
   switch (action->subject > 0 ? action->subject : -action->subject) {
-  case 0:
+  case TACTIC_VALUE:
     value = action->value;
     break;
-  case 25:
+  case TACTIC_FRIEND:
     subject_position = g_tactic_ship->position;
     break;
-  case 24:
-  case 26:
+  case TACTIC_FOE:
+  case TACTIC_TARGET:
     subject_position = g_tactic_target->position;
     break;
   default:
@@ -897,17 +898,17 @@ void tactics_do_position(TacticPositionAction *action)
     break;
   }
   switch (action->axis) {
-  case 1:
+  case AXIS_X:
     if (value == 0.0)
       value = subject_position[0];
     coordinate = ship_position;
     break;
-  case 2:
+  case AXIS_Y:
     if (value == 0.0)
       value = subject_position[1];
     coordinate = ship_position + 1;
     break;
-  case 3:
+  case AXIS_Z:
     if (value == 0.0)
       value = subject_position[2];
     coordinate = ship_position + 2;
@@ -918,19 +919,19 @@ void tactics_do_position(TacticPositionAction *action)
   if (negate)
     value = -value;
   switch (action->op) {
-  case 10:
+  case SET_TO:
     *coordinate = value;
     break;
-  case 11:
+  case SET_ADD:
     *coordinate += value;
     break;
-  case 12:
+  case SET_SUBTRACT:
     *coordinate -= value;
     break;
-  case 13:
+  case SET_MULTIPLY:
     *coordinate *= value;
     break;
-  case 14:
+  case SET_DIVIDE:
     *coordinate /= value;
     break;
   default:
@@ -967,14 +968,14 @@ void tactics_do_waypoint(TacticPositionAction *action)
   if (action->subject < 0)
     negate = 1;
   switch (action->subject > 0 ? action->subject : -action->subject) {
-  case 0:
+  case TACTIC_VALUE:
     value = action->value;
     break;
-  case 25:
+  case TACTIC_FRIEND:
     subject_position = g_tactic_ship->position;
     break;
-  case 24:
-  case 26:
+  case TACTIC_FOE:
+  case TACTIC_TARGET:
     subject_position = g_tactic_target->position;
     if (texture_ship_is_cloaked(g_tactic_target)) {
       g_tactic_ship->has_waypoint = 0;
@@ -986,17 +987,17 @@ void tactics_do_waypoint(TacticPositionAction *action)
     break;
   }
   switch (action->axis) {
-  case 1:
+  case AXIS_X:
     if (value == 0.0)
       value = subject_position[0];
     coordinate = waypoint;
     break;
-  case 2:
+  case AXIS_Y:
     if (value == 0.0)
       value = subject_position[1];
     coordinate = waypoint + 1;
     break;
-  case 3:
+  case AXIS_Z:
     if (value == 0.0)
       value = subject_position[2];
     coordinate = waypoint + 2;
@@ -1007,19 +1008,19 @@ void tactics_do_waypoint(TacticPositionAction *action)
   if (negate)
     value = -value;
   switch (action->op) {
-  case 10:
+  case SET_TO:
     *coordinate = value;
     break;
-  case 11:
+  case SET_ADD:
     *coordinate += value;
     break;
-  case 12:
+  case SET_SUBTRACT:
     *coordinate -= value;
     break;
-  case 13:
+  case SET_MULTIPLY:
     *coordinate *= value;
     break;
-  case 14:
+  case SET_DIVIDE:
     *coordinate /= value;
     break;
   default:
@@ -1088,14 +1089,14 @@ void tactics_do_orientation(TacticOrientationAction *action)
   if (action->subject < 0)
     negate = 1;
   switch (action->subject > 0 ? action->subject : -action->subject) {
-  case 0:
+  case TACTIC_VALUE:
     value = action->value;
     break;
-  case 25:
+  case TACTIC_FRIEND:
     subject_angles = (int *)g_tactic_ship->angles;
     break;
-  case 24:
-  case 26:
+  case TACTIC_FOE:
+  case TACTIC_TARGET:
     subject_angles = (int *)g_tactic_target->angles;
     break;
   default:
@@ -1103,19 +1104,19 @@ void tactics_do_orientation(TacticOrientationAction *action)
     break;
   }
   switch (action->axis) {
-  case 11:
+  case TACTIC_HEADING:
     if (value == 0)
       value = subject_angles[0];
     current = (int)rates[0];
     rate = rates;
     break;
-  case 12:
+  case TACTIC_CLIMB:
     if (value == 0)
       value = subject_angles[1];
     current = (int)rates[1];
     rate = rates + 1;
     break;
-  case 13:
+  case TACTIC_BANK:
     if (value == 0)
       value = subject_angles[2];
     current = (int)rates[2];
@@ -1128,25 +1129,25 @@ void tactics_do_orientation(TacticOrientationAction *action)
   if (negate)
     value = -value;
   switch (action->op) {
-  case 10:
+  case SET_TO:
     current = value;
     break;
-  case 11:
+  case SET_ADD:
     current += value;
     break;
-  case 12:
+  case SET_SUBTRACT:
     current -= value;
     break;
-  case 13:
+  case SET_MULTIPLY:
     current *= value;
     break;
-  case 14:
+  case SET_DIVIDE:
     current /= value;
     break;
-  case 15:
+  case SET_SHIFT_RIGHT:
     current >>= value;
     break;
-  case 16:
+  case SET_SHIFT_LEFT:
     current <<= value;
     break;
   default:
@@ -1197,10 +1198,10 @@ void tactics_do_system(TacticSystemAction *action)
     return;
   }
   switch (action->type) {
-  case 1:
+  case SYSTEM_POWER:
     field = &units[action->id].power_setting;
     break;
-  case 0:
+  case SYSTEM_DAMAGE:
     field = &units[action->id].damage;
     break;
   default:
@@ -1208,19 +1209,19 @@ void tactics_do_system(TacticSystemAction *action)
     break;
   }
   switch (action->op) {
-  case 10:
+  case SET_TO:
     *field = action->value;
     break;
-  case 11:
+  case SET_ADD:
     *field += action->value;
     break;
-  case 12:
+  case SET_SUBTRACT:
     *field -= action->value;
     break;
-  case 13:
+  case SET_MULTIPLY:
     *field *= action->value;
     break;
-  case 14:
+  case SET_DIVIDE:
     *field /= action->value;
     break;
   default:
@@ -1312,13 +1313,13 @@ void tactics_do_fire(TacticFireAction *action)
     mono_print("TACTIC> FIRE!\n");
     mono_print("TACTIC> weapon   = %d\n", action->weapon);
   }
-  if (g_tactic_ship->ship_class == 2 && ((g_tactic_target->flags & 0x8000000) ? 1 : 0))
+  if (g_tactic_ship->ship_class == SHIP_ENTERPRISE && ((g_tactic_target->flags & 0x8000000) ? 1 : 0))
     return;
   switch (action->weapon) {
-  case 16:
+  case TACTIC_PHASER:
     weapons_fire_phasers(g_tactic_ship);
     break;
-  case 17:
+  case TACTIC_PHOTON:
     weapons_fire_torpedo((int)g_tactic_ship, 0, 0);
     break;
   }
@@ -1568,10 +1569,10 @@ bool tactics_when_system(TacticSystemCondition *condition)
   if (condition->id > (int)engineering->unit_count)
     mono_print("TACTIC> *ERROR* System id exceeds number of units.\n");
   switch (condition->type) {
-  case 1:
+  case SYSTEM_POWER:
     field = &units[condition->id].power_setting;
     break;
-  case 0:
+  case SYSTEM_DAMAGE:
     field = &units[condition->id].damage;
     break;
   default:
@@ -1579,17 +1580,17 @@ bool tactics_when_system(TacticSystemCondition *condition)
     break;
   }
   switch (condition->relation) {
-  case 3:
+  case REL_EQUAL:
     return *field == condition->value;
-  case 1:
+  case REL_GREATER:
     return *field > condition->value;
-  case 2:
+  case REL_GREATER_EQUAL:
     return *field >= condition->value;
-  case 4:
+  case REL_LESS:
     return *field < condition->value;
-  case 5:
+  case REL_LESS_EQUAL:
     return *field <= condition->value;
-  case 6:
+  case REL_NOT_EQUAL:
     return *field != condition->value;
   default:
     mono_print("TACTIC> *ERROR* Unknown operation for system\n");

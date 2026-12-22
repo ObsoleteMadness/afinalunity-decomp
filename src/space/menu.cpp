@@ -7,6 +7,7 @@
 #define NOPROTO_exit_engage_command
 #define NOPROTO_exit_reset
 
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -494,7 +495,7 @@ void menu_draw_list(void)
     if (list_node != 0 && slot != 0) {
       item = (uint *)*list_node;
       switch (*item) {
-        case 2:
+        case MENU_ITEM_HEADING:
           heading_data = item[2];
           text_len = *(int *)(heading_data + 0xc);
           text_ptr = heading_data + 0x10;
@@ -509,7 +510,7 @@ void menu_draw_list(void)
           }
           *(undefined4 *)(slot + 0x44) = 0xffffffff;
           break;
-        case 1:
+        case MENU_ITEM_BUTTON:
           btn_data = item[2];
           text_len = *(int *)(btn_data + 0xc);
           text_ptr = btn_data + 0x10;

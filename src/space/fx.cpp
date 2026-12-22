@@ -13,6 +13,7 @@
 #define NOPROTO_fx_free_damage_textures
 #define NOPROTO_units_control_audio
 
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -775,13 +776,13 @@ void fx_ship_destroyed(CombatShip *ship)
       }
       ship->cloak_level = 0;
     }
-    if (ship->ship_class == 2) {
+    if (ship->ship_class == SHIP_ENTERPRISE) {
       if (ship->target != 0 && ((ship->flags & 0x80) == 0 ? 1 : 0)) {
         ai_run_battle_script(ship->target,7);
       }
       for (piece = 0; piece < g_combat_state->ship_count; piece++) {
         CombatShip *current_ship = g_combat_state->ships[piece];
-        if (current_ship->ship_class == 9) {
+        if (current_ship->ship_class == SHIP_MOTHER) {
           fx_morph_step(current_ship,1);
         }
       }
@@ -937,7 +938,7 @@ void fx_ship_destroyed(CombatShip *ship)
 
         target_systems = ship->target->systems;
         shield_index = texture_ship_side_of_point(ship,ship->target->position);
-        if (ship->target->ship_class != 2) {
+        if (ship->target->ship_class != SHIP_ENTERPRISE) {
           if (shield_index == 6) {
             shield_index = 5;
           }
@@ -1066,27 +1067,27 @@ update_effect:
         g_space_redraw = 1;
       }
       switch (effect->ship->ship_class) {
-      case 0:
+      case SHIP_CHODAK:
         if (!!g_ship_explosion_active) {
           sound_cue_play(0x50,1);
         }
         break;
-      case 1:
+      case SHIP_ROMULAN:
         sound_cue_play(0x54,1);
         break;
-      case 3:
-      case 9:
+      case SHIP_KLINGON:
+      case SHIP_MOTHER:
         sound_cue_play(0x53,1);
         break;
-      case 4:
+      case SHIP_PROBE:
         if (!!g_ship_explosion_active) {
           sound_cue_play(0x4f,1);
         }
         break;
-      case 5:
+      case SHIP_FERENGI:
         sound_cue_play(0x51,1);
         break;
-      case 7:
+      case SHIP_GARIDIAN:
         sound_cue_play(0x52,1);
         break;
       default:

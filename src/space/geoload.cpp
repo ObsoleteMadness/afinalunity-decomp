@@ -8,6 +8,7 @@
 #define NOPROTO_geoload_update_ship_map_cells
 #define NOPROTO_gl_units_scale_power
 
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -365,7 +366,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   if (entity->flags & 0x08000000 ? 1 : 0) {
     mono_print("Looks friendly. (%s)\n",entity);
   }
-  if (ship_type == 2) {
+  if (ship_type == SHIP_ENTERPRISE) {
     entity->view_flags = 4;
   }
   else {
@@ -383,7 +384,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
     effect_name[0] = (&g_ship_type_effect_name)[ship_type * 8];
   }
   entity->torpedo_sound = (SndPtr *)sound_load_sample(effect_name,0,0);
-  if (ship_type == 9) {
+  if (ship_type == SHIP_MOTHER) {
     fx_morph_reset(entity);
   }
   return entity;
@@ -430,7 +431,7 @@ void geoload_remove_ship(CombatShip *ship)
       }
       if (g_combat_state->ship_count > 1) {
         for (i = 0; i < g_combat_state->ship_count; i++) {
-          if ((!(g_combat_state->ships[i]->flags & 0x8000000) ? 1 : 0) && g_combat_state->ships[i]->ship_class != 2) {
+          if ((!(g_combat_state->ships[i]->flags & 0x8000000) ? 1 : 0) && g_combat_state->ships[i]->ship_class != SHIP_ENTERPRISE) {
             enemies_left = 1;
             break;
           }
@@ -438,7 +439,7 @@ void geoload_remove_ship(CombatShip *ship)
       }
       if (enemies_left == 0) {
         g_combat_state->target = 0;
-        if (ship->ship_class != 2 && g_combat_state->player != 0 && !g_mono_modal_flag) {
+        if (ship->ship_class != SHIP_ENTERPRISE && g_combat_state->player != 0 && !g_mono_modal_flag) {
           ShipSteering *motion = &g_combat_state->player->steering;
           int *turn = (int *)motion->axis;
           motion->throttle = 0.0f;
@@ -455,11 +456,11 @@ void geoload_remove_ship(CombatShip *ship)
         }
       }
       else if (g_combat_state->player->target == ship || g_combat_state->player->target == 0) {
-        if (g_combat_state->player->destroyed == 0 && ship->ship_class != 2) {
+        if (g_combat_state->player->destroyed == 0 && ship->ship_class != SHIP_ENTERPRISE) {
           anim_select_target(g_combat_state->player);
         }
       }
-      if (ship->ship_class != 2) {
+      if (ship->ship_class != SHIP_ENTERPRISE) {
         gl_ship_unlink_gauges(ship->systems);
         gl_ship_free(ship->systems);
       }
@@ -513,7 +514,7 @@ void geoload_remove_ship(CombatShip *ship)
         g_space_resume_requested = 1;
       }
       else if (g_combat_state->ship_count == 2) {
-        if (g_combat_state->ships[1]->ship_class == 8) {
+        if (g_combat_state->ships[1]->ship_class == SHIP_SHUTTLE) {
           g_space_resume_requested = 0;
           anim_tactical_ai_disable();
           g_space_resume_requested = 1;
@@ -569,7 +570,7 @@ void geoload_update_ship(CombatShip *ship)
   int is_cloak9;
 
   if (ship->destroyed == 0) {
-    if (ship->ship_class == 6) {
+    if (ship->ship_class == SHIP_STARBASE) {
       menu_update_pickup(ship);
     }
     if (ship->systems != 0) {
@@ -589,7 +590,7 @@ void geoload_update_ship(CombatShip *ship)
     if (ship->think_count >= 100) {
       ship->think_count = 0;
     }
-    if (ship->ship_class == 2) {
+    if (ship->ship_class == SHIP_ENTERPRISE) {
       if ((*(signed char *)((*(undefined4 *)&g_space_env) + 0x75) != (signed char)'\0') && (!!g_tactic_unlocked)) {
         ai_update_combat_tactics(ship);
       }
@@ -605,7 +606,7 @@ void geoload_update_ship(CombatShip *ship)
       }
     }
     else {
-      if (ship->ship_class == 9) {
+      if (ship->ship_class == SHIP_MOTHER) {
         if ((ship->flags & 0x10000000) != 0) {
           is_cloak9 = 1;
         } else {
@@ -678,7 +679,7 @@ CombatShip *geoload_select_target(int slot)
     return 0;
   }
   else {
-    if (g_combat_state->ships[slot]->ship_class == 2) {
+    if (g_combat_state->ships[slot]->ship_class == SHIP_ENTERPRISE) {
       return 0;
     }
     else if (g_combat_state->ships[slot]->destroyed != 0) {
@@ -986,7 +987,7 @@ void geoload_load_combat_screen(int room_id)
             if ((-1 < ship_type) && (ship_type < 0xb)) {
               *(int *)(&g_combat_ship_counts + ship_type * 4) += 1;
             }
-            if (ship_type == 2) {
+            if (ship_type == SHIP_ENTERPRISE) {
               if (g_combat_state->ships[0] != 0) {
                 mono_print("Screen %d contains multiple enterprise aliases.\n",room_id);
               }
@@ -1016,29 +1017,29 @@ void geoload_load_combat_screen(int room_id)
               slot = ship_count;
               ai_restore_ship_units(g_combat_state->target);
               switch (ship_type) {
-                case 4:
+                case SHIP_PROBE:
                   if (g_ship_explosion_active) {
                     sound_cue_play(0x38,0);
                   }
                   break;
-                case 0:
+                case SHIP_CHODAK:
                   if (g_ship_explosion_active) {
                     sound_cue_play(0x39,0);
                   }
                   break;
-                case 5:
+                case SHIP_FERENGI:
                   sound_cue_play(0x3a,0);
                   break;
-                case 7:
+                case SHIP_GARIDIAN:
                   sound_cue_play(0x3b,0);
                   break;
-                case 3:
+                case SHIP_KLINGON:
                   sound_cue_play(0x3c,0);
                   break;
-                case 9:
+                case SHIP_MOTHER:
                   sound_cue_play(0x3c,0);
                   break;
-                case 1:
+                case SHIP_ROMULAN:
                   sound_cue_play(0x3d,0);
                   break;
                 default:
@@ -1059,7 +1060,7 @@ void geoload_load_combat_screen(int room_id)
             position[1] = (float)coordinate;
             coordinate = marker->z * 10;
             position[2] = (float)coordinate;
-            if (ship_type == 2) {
+            if (ship_type == SHIP_ENTERPRISE) {
               camera[0] = position[0] * combat_camera_scale;
               camera[1] = position[1] * combat_camera_scale;
               camera[2] = position[2] * combat_camera_scale;
@@ -1112,12 +1113,12 @@ void geoload_load_combat_screen(int room_id)
               *(undefined4 *)(entity + 0x44) = 100;
               strength_scale = 100;
             }
-            if (ship_type != 2) {
+            if (ship_type != SHIP_ENTERPRISE) {
               switch (g_difficulty) {
-                case 0:
+                case DIFFICULTY_EASY:
                   strength_scale >>= 1;
                   break;
-                case 2:
+                case DIFFICULTY_HARD:
                   strength_scale <<= 1;
                 default:
                   break;

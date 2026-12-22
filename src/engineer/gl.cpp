@@ -8,6 +8,7 @@
 #define NOPROTO_gl_palette_flush
 #define NOPROTO_gl_palette_queue_init
 
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -418,7 +419,7 @@ SHIPUNIT * gl_ship_create(CombatShip *ship)
   EngineeringUnit *units;
 
   int is_new = 1;
-  if ((ship == 0) || (ship->ship_class == 2)) {
+  if ((ship == 0) || (ship->ship_class == SHIP_ENTERPRISE)) {
     if (g_player_ship != 0) {
       self = g_player_ship;
       is_new = 0;
@@ -575,7 +576,7 @@ void gl_build_zone_lists(SHIPUNIT *self)
   Menu *list;
 
   units = self->units;
-  if ((self->ship == 0) || (self->ship->ship_class == 2)) {
+  if ((self->ship == 0) || (self->ship->ship_class == SHIP_ENTERPRISE)) {
     list = 0;
     list = (Menu *)lists_append(list,units[22].name);
     list = (Menu *)lists_append(list,units[8].name);
@@ -1372,10 +1373,10 @@ void gl_update_ship_power(SHIPUNIT *ship)
     for (index = 0; index < ship->unit_count; index++) {
       unit = ship->units + index;
       switch (unit->type) {
-        case 2:
-        case 5:
-        case 6:
-        case 13:
+        case UNIT_TORPEDO:
+        case UNIT_FUSION_REACTOR:
+        case UNIT_WARP_CORE:
+        case UNIT_POWER_GRID:
           continue;
         default:
           reactor->used += unit->power_setting - unit->power;
@@ -1415,7 +1416,7 @@ void gl_update_ship_power(SHIPUNIT *ship)
   for (index = 0; index < ship->unit_count; index++) {
     unit = ship->units + index;
     switch (unit->type) {
-    case 2:
+    case UNIT_TORPEDO:
       totals->available_power += unit->damage_capacity;
       totals->reserve_power += unit->damage;
       totals->maximum_power += unit->max_power;
@@ -1423,14 +1424,14 @@ void gl_update_ship_power(SHIPUNIT *ship)
       gl_unit_power_tick(ship, unit);
       gl_unit_damage_tick(ship, unit);
       break;
-    case 5:
-    case 6:
+    case UNIT_FUSION_REACTOR:
+    case UNIT_WARP_CORE:
       totals->available_power += unit->damage_capacity;
       totals->reserve_power += unit->damage;
       units_update_reactor(ship, unit);
       gl_unit_damage_tick(ship, unit);
       break;
-    case 13:
+    case UNIT_POWER_GRID:
       totals->available_power += unit->damage_capacity;
       totals->reserve_power += unit->damage;
       totals->maximum_power += unit->max_power;

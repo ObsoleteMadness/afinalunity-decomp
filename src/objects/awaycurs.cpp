@@ -8,6 +8,7 @@
 
 #define NOPROTO_awaycurs_search_regions
 #define NOPROTO_awayteam_sprite_has_path
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -218,7 +219,7 @@ void awaycurs_set_hint_timer(int section,int seconds)
     }
     seconds = listed;
   default:
-    if (*(int *)&g_vmstate->hintLevel == 0 && g_difficulty == 1) {
+    if (*(int *)&g_vmstate->hintLevel == 0 && g_difficulty == DIFFICULTY_NORMAL) {
       seconds <<= 1;
     }
     g_chatter_interval_sec = seconds;

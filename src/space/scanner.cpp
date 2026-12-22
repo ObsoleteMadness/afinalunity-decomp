@@ -8,6 +8,7 @@
 #define NOPROTO_scanner_show_target_side
 #define NOPROTO_scanner_queue_ship_texts
 
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -178,7 +179,7 @@ void scanner_draw_readout(int view)
     camera_own_system_gauges(units,system_gauges);
     cell = scanner_grid_cell_class(other,target);
     cpputils_fill_rect(0x102,0x1a6,0x17c,0x1ae,0);
-    if (target->ship_class == 0 || target->ship_class == 4) {
+    if (target->ship_class == SHIP_CHODAK || target->ship_class == SHIP_PROBE) {
       if (g_ship_explosion_active) {
         scanner_draw_text_cell(rows + 0xa0,(&g_text_chodak_warship)[target->ship_class],0);
       }

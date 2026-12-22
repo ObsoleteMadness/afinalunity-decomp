@@ -6,6 +6,7 @@
 #define NOPROTO_weapons_torpedoes_update
 #define NOPROTO_texture_ship_is_cloaked
 
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -529,7 +530,7 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
   player_firing = 0;
   if (ship != 0 && ship->target != 0 && ship->systems != 0) {
     if (!(!(ship->flags & SHIP_WEAPONS_WORK) ? 1 : 0)) {
-      if (ship->ship_class == 9 && ship->morph_step != 6) {
+      if (ship->ship_class == SHIP_MOTHER && ship->morph_step != 6) {
         ship->flags |= SHIP_TORPEDO_REFUSED;
       }
       else if (ship->target->destroyed == 0 && ship->cloak_level != 0x4000) {
@@ -537,9 +538,9 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
         if (g_ai_active == 0) {
           anim_tactical_ai_enable();
         }
-        if (ship->ship_class == 2) {
+        if (ship->ship_class == SHIP_ENTERPRISE) {
           player_firing = 1;
-          if (ship->target->ship_class == 6) {
+          if (ship->target->ship_class == SHIP_STARBASE) {
             if (g_combat_state->player->cutscene_tick == 0) {
               g_combat_state->player->cutscene_tick = g_game_clock + (util_random_below(0x369) + 0x5af);
             }
@@ -547,7 +548,7 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
           }
         }
         launcher = weapons_torpedo_launcher_for(ship,ship->target);
-        if (ship->ship_class == 2) {
+        if (ship->ship_class == SHIP_ENTERPRISE) {
           loaded = &SPACE_LAUNCHERS[launcher];
           shots = loaded->selected < loaded->loaded ? loaded->selected : loaded->loaded;
           loaded->selected -= shots;
@@ -572,7 +573,7 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
           }
         }
         if (shots <= 0) {
-          if (ship->ship_class == 2) {
+          if (ship->ship_class == SHIP_ENTERPRISE) {
             if (SPACE_LAUNCHERS[6].selected == 0 && SPACE_LAUNCHERS[7].selected == 0) {
               if (!*(byte *)((*(undefined4 *)&g_space_env) + 0x75)) {
                 sound_cue_play(0x20,0);
@@ -582,7 +583,7 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
         }
         else {
           if (vec_distance(ship->position,ship->target->position) < 1000.0f) {
-            if (ship->ship_class == 2) {
+            if (ship->ship_class == SHIP_ENTERPRISE) {
               if (!*(byte *)((*(undefined4 *)&g_space_env) + 0x75)) {
                 sound_cue_play(0x27,0);
               }
@@ -590,7 +591,7 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
           }
           else {
             if (shots > 1) {
-              if (ship->ship_class == 2 && (int)g_space_saved_block > 0) {
+              if (ship->ship_class == SHIP_ENTERPRISE && (int)g_space_saved_block > 0) {
                 yaw_offset = -((int)g_space_saved_block >> 1);
                 yaw_step = (int)g_space_saved_block / (shots - 1);
               }
@@ -696,7 +697,7 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
               ship->target->flags &= ~SHIP_UNDER_FIRE;
             }
             camera_request(ship,0,ship->view_flags | 0x4000);
-            if (ship->ship_class == 2) {
+            if (ship->ship_class == SHIP_ENTERPRISE) {
               audio_cue_schedule(0x22,0x91,0);
             }
             if (ship->torpedo_sound != 0) {
@@ -767,7 +768,7 @@ void weapons_torpedoes_update(void)
               if ((signed char)torpedo->target_ship->exploding == (signed char)0) {
                 fx_explosion_start(torpedo->target_ship);
               }
-              if (torpedo->firing_ship->ship_class == 2) {
+              if (torpedo->firing_ship->ship_class == SHIP_ENTERPRISE) {
                 sound_cue_play(0x21,0);
               }
               int side = texture_ship_side_of_point(torpedo->firing_ship, torpedo->target_ship->position);
@@ -831,7 +832,7 @@ void weapons_torpedoes_update(void)
               if (torpedo->launch_offset < 0x6d6) {
                 torpedo->launch_offset += 0x1e;
               }
-              if (torpedo->firing_ship->ship_class == 2) {
+              if (torpedo->firing_ship->ship_class == SHIP_ENTERPRISE) {
                 sound_cue_play(0x25,0);
               }
               if (turn_yaw != 0 || turn_pitch != 0) {
@@ -986,7 +987,7 @@ CombatShip *weapons_torpedo_find_target(char *torpedo)
 
   for (i = 0; i < g_combat_state->ship_count; i++) {
     ship = g_combat_state->ships[i];
-    if (ship->ship_class != 2) {
+    if (ship->ship_class != SHIP_ENTERPRISE) {
       texture_angles_to_point((uint *)bearing, *(Vec3f *)ship->position, *(Vec3f *)(torpedo + 0x24));
       dyaw = bearing[0] - *(int *)(torpedo + 0x3c);
       dpitch = bearing[1] - *(int *)(torpedo + 0x40);
@@ -1052,7 +1053,7 @@ bool weapons_launcher_can_fire(CombatShip *ship, int launcher)
 {
   int side;
 
-  if (ship->ship_class == 2)
+  if (ship->ship_class == SHIP_ENTERPRISE)
     return *(int *)(*(int *)((*(undefined4 *)&g_space_env) + 0x94) + launcher * 0x40 + 0x3c) == 0;
   if (ship->target == 0)
     return false;
@@ -1102,9 +1103,9 @@ void weapons_fire_phasers(CombatShip *ship)
     return;
   }
   by_player = 0;
-  if (ship->ship_class == 2) {
+  if (ship->ship_class == SHIP_ENTERPRISE) {
     by_player = 1;
-    if (ship->target->ship_class == 6) {
+    if (ship->target->ship_class == SHIP_STARBASE) {
       if (g_combat_state->player->cutscene_tick == 0) {
         g_combat_state->player->cutscene_tick = g_game_clock + (util_random_below(0x369) + 0x5af);
       }
@@ -1112,7 +1113,7 @@ void weapons_fire_phasers(CombatShip *ship)
     }
   }
   else {
-    if (ship->ship_class == 6) {
+    if (ship->ship_class == SHIP_STARBASE) {
       scanner_add_message(ship->slot,"Engaging auto-defenses.");
     }
     if (*(char *)((*(undefined4 *)&g_space_env) + 0x75) != '\0' && (g_alert_level != 4 || g_weapons_armed == 0)) {
@@ -1140,7 +1141,7 @@ void weapons_fire_phasers(CombatShip *ship)
     if (by_player != 0) {
       sound_cue_play(0x28,0);
     }
-    if (ship->ship_class != 6) {
+    if (ship->ship_class != SHIP_STARBASE) {
       return;
     }
   }
@@ -1403,7 +1404,7 @@ void weapons_fire_beams(CombatShip *ship)
         vec[2] = tgt[1] - pt[1];
         damage_apply_beam_hit(ship->target->systems, side, damage);
       }
-      if (ship->ship_class == 6) {
+      if (ship->ship_class == SHIP_STARBASE) {
         damage_apply_beam_hit(ship->target->systems, 0, 0x2ee);
         damage_apply_beam_hit(ship->target->systems, 3, 0x2ee);
         damage_apply_beam_hit(ship->target->systems, 5, 0x2ee);
@@ -1449,56 +1450,56 @@ undefined1 weapons_load_phasers(CombatShip *ship,undefined4 anim_name)
   hardpoint_count = 0;
   beam_count = 0;
   switch (ship->ship_class) {
-    case 0:
+    case SHIP_CHODAK:
       hardpoints = (Vec3 *)&g_phaser_bank_a_primary;
       hardpoint_count = 2;
       origins = (Vec3 *)&g_phaser_bank_a_secondary;
       beam_count = 2;
       break;
-    case 1:
+    case SHIP_ROMULAN:
       hardpoints = (Vec3 *)&g_phaser_bank_b_primary;
       hardpoint_count = 2;
       origins = (Vec3 *)&g_phaser_bank_b_secondary;
       beam_count = 2;
       break;
-    case 2:
+    case SHIP_ENTERPRISE:
       hardpoints = (Vec3 *)&g_phaser_bank_c_primary;
       hardpoint_count = 2;
       origins = (Vec3 *)&g_phaser_bank_c_secondary;
       beam_count = 6;
       break;
-    case 3:
-    case 9:
+    case SHIP_KLINGON:
+    case SHIP_MOTHER:
       hardpoints = (Vec3 *)&g_phaser_bank_d_primary;
       hardpoint_count = 2;
       origins = (Vec3 *)&g_phaser_bank_d_secondary;
       beam_count = 2;
       break;
-    case 4:
+    case SHIP_PROBE:
       hardpoints = (Vec3 *)&g_phaser_bank_e_primary;
       hardpoint_count = 2;
       origins = (Vec3 *)&g_phaser_bank_e_secondary;
       beam_count = 2;
       break;
-    case 5:
+    case SHIP_FERENGI:
       hardpoints = (Vec3 *)&g_phaser_bank_f_primary;
       hardpoint_count = 2;
       origins = (Vec3 *)&g_phaser_bank_f_secondary;
       beam_count = 2;
       break;
-    case 6:
+    case SHIP_STARBASE:
       hardpoints = (Vec3 *)&g_phaser_bank_c_primary;
       hardpoint_count = 2;
       origins = (Vec3 *)&g_phaser_bank_c_secondary;
       beam_count = 2;
       break;
-    case 7:
+    case SHIP_GARIDIAN:
       hardpoints = (Vec3 *)&g_phaser_bank_g_primary;
       hardpoint_count = 2;
       origins = (Vec3 *)&g_phaser_bank_g_secondary;
       beam_count = 2;
       break;
-    case 8:
+    case SHIP_SHUTTLE:
       hardpoints = (Vec3 *)&g_phaser_bank_h_primary;
       hardpoint_count = 2;
       origins = (Vec3 *)&g_phaser_bank_h_secondary;
@@ -1519,7 +1520,7 @@ undefined1 weapons_load_phasers(CombatShip *ship,undefined4 anim_name)
     }
   }
   ship->beam_count = beam_count;
-  if (ship->ship_class == 2) {
+  if (ship->ship_class == SHIP_ENTERPRISE) {
     unit = ship->systems->units[13].name;
   }
   else {
@@ -1547,7 +1548,7 @@ undefined1 weapons_load_phasers(CombatShip *ship,undefined4 anim_name)
     node[1].model = model;
     ship->beams[i].object->lods = node;
     material_load(ship->beams[i].object->lods->model, "PHASER.MTL");
-    if (ship->ship_class == 2) {
+    if (ship->ship_class == SHIP_ENTERPRISE) {
       ship->beams[i].drain = &g_space_env->gauges[i];
     }
     else {

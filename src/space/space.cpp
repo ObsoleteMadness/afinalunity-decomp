@@ -12,6 +12,7 @@
 #define NOPROTO_space_panels_hide
 #define NOPROTO_space_panels_show
 
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -141,14 +142,14 @@ bool tactics_when_position(TacticPositionCondition *condition)
   if (condition->subject < 0)
     negate = 1;
   switch (condition->subject > 0 ? condition->subject : -condition->subject) {
-  case 0:
+  case TACTIC_VALUE:
     value = condition->coordinate;
     break;
-  case 25:
+  case TACTIC_FRIEND:
     subject_position = g_tactic_ship->position;
     break;
-  case 24:
-  case 26:
+  case TACTIC_FOE:
+  case TACTIC_TARGET:
     subject_position = g_tactic_target->position;
     break;
   default:
@@ -156,17 +157,17 @@ bool tactics_when_position(TacticPositionCondition *condition)
     break;
   }
   switch (condition->axis) {
-  case 1:
+  case AXIS_X:
     if (value == 0.0)
       value = subject_position[0];
     coordinate = ship_position;
     break;
-  case 2:
+  case AXIS_Y:
     if (value == 0.0)
       value = subject_position[1];
     coordinate = ship_position + 1;
     break;
-  case 3:
+  case AXIS_Z:
     if (value == 0.0)
       value = subject_position[2];
     coordinate = ship_position + 2;
@@ -177,17 +178,17 @@ bool tactics_when_position(TacticPositionCondition *condition)
   if (negate)
     value = -value;
   switch (condition->relation) {
-  case 3:
+  case REL_EQUAL:
     return *coordinate == value;
-  case 1:
+  case REL_GREATER:
     return *coordinate > value;
-  case 2:
+  case REL_GREATER_EQUAL:
     return *coordinate >= value;
-  case 4:
+  case REL_LESS:
     return *coordinate < value;
-  case 5:
+  case REL_LESS_EQUAL:
     return *coordinate <= value;
-  case 6:
+  case REL_NOT_EQUAL:
     return *coordinate != value;
   default:
     mono_print("TACTIC> *ERROR* Unknown operation for speed\n");
@@ -237,37 +238,37 @@ bool tactics_when_waypoint(TacticWayCondition *condition)
   distance = sqrt(dx * dx + dy * dy + dz * dz);
   value = condition->value;
   switch (condition->axis) {
-  case 1:
+  case AXIS_X:
     value = dx;
     break;
-  case 2:
+  case AXIS_Y:
     measure = dy;
     break;
-  case 3:
+  case AXIS_Z:
     measure = dz;
     break;
-  case 5:
+  case AXIS_LARGEST:
     measure = (dx > dy ? dx : dy) > dz ? (dx > dy ? dx : dy) : dz;
     break;
-  case 4:
+  case AXIS_SMALLEST:
     measure = (dx < dy ? dx : dy) < dz ? (dx < dy ? dx : dy) : dz;
     break;
-  case 6:
+  case AXIS_DISTANCE:
     measure = distance;
     break;
   }
   switch (condition->relation) {
-  case 3:
+  case REL_EQUAL:
     return measure > value + -0.0005 && measure < value + 0.0005;
-  case 1:
+  case REL_GREATER:
     return measure > value;
-  case 2:
+  case REL_GREATER_EQUAL:
     return measure >= value;
-  case 4:
+  case REL_LESS:
     return measure < value;
-  case 5:
+  case REL_LESS_EQUAL:
     return measure <= value;
-  case 6:
+  case REL_NOT_EQUAL:
     return measure <= value + -0.0005 || measure >= value + 0.0005;
   default:
     mono_print("TACTIC> *ERROR* Unknown operation for way\n");
@@ -310,14 +311,14 @@ bool tactics_when_orientation(TacticOrientationCondition *condition)
   if (condition->subject < 0)
     negate = 1;
   switch (condition->subject > 0 ? condition->subject : -condition->subject) {
-  case 0:
+  case TACTIC_VALUE:
     value = condition->value;
     break;
-  case 25:
+  case TACTIC_FRIEND:
     subject_angles = (int *)g_tactic_ship->angles;
     break;
-  case 24:
-  case 26:
+  case TACTIC_FOE:
+  case TACTIC_TARGET:
     subject_angles = (int *)g_tactic_target->angles;
     break;
   default:
@@ -325,17 +326,17 @@ bool tactics_when_orientation(TacticOrientationCondition *condition)
     break;
   }
   switch (condition->axis) {
-  case 11:
+  case TACTIC_HEADING:
     if (value == 0)
       value = subject_angles[0];
     selected = ship_angles;
     break;
-  case 12:
+  case TACTIC_CLIMB:
     if (value == 0)
       value = subject_angles[1];
     selected = ship_angles + 1;
     break;
-  case 13:
+  case TACTIC_BANK:
     if (value == 0)
       value = subject_angles[2];
     selected = ship_angles + 2;
@@ -347,15 +348,15 @@ bool tactics_when_orientation(TacticOrientationCondition *condition)
   if (negate)
     value = -value;
   switch (condition->relation) {
-  case 1:
+  case REL_GREATER:
     return *selected > value;
-  case 2:
+  case REL_GREATER_EQUAL:
     return *selected >= value;
-  case 3:
+  case REL_EQUAL:
     return *selected == value;
-  case 4:
+  case REL_LESS:
     return *selected < value;
-  case 5:
+  case REL_LESS_EQUAL:
     return *selected <= value;
   default:
     mono_print("TACTIC> *ERROR* Unknown operation for orientation\n");
@@ -396,14 +397,14 @@ bool tactics_when_speed(TacticSpeedCondition *condition)
   if (condition->subject < 0)
     negate = 1;
   switch (condition->subject > 0 ? condition->subject : -condition->subject) {
-  case 0:
+  case TACTIC_VALUE:
     speed = condition->speed;
     break;
-  case 25:
+  case TACTIC_FRIEND:
     speed = g_tactic_ship->desired_speed;
     break;
-  case 24:
-  case 26:
+  case TACTIC_FOE:
+  case TACTIC_TARGET:
     speed = (int)g_tactic_target->desired_speed;
     break;
   default:
@@ -413,15 +414,15 @@ bool tactics_when_speed(TacticSpeedCondition *condition)
   if (negate)
     speed = -speed;
   switch (condition->relation) {
-  case 1:
+  case REL_GREATER:
     return speed < g_tactic_ship->desired_speed;
-  case 2:
+  case REL_GREATER_EQUAL:
     return speed <= g_tactic_ship->desired_speed;
-  case 3:
+  case REL_EQUAL:
     return speed == g_tactic_ship->desired_speed;
-  case 4:
+  case REL_LESS:
     return speed > g_tactic_ship->desired_speed;
-  case 5:
+  case REL_LESS_EQUAL:
     return speed >= g_tactic_ship->desired_speed;
   default:
     mono_print("TACTIC> *ERROR* Unknown relationship for WHEN SPEED.\n");
@@ -454,15 +455,15 @@ bool tactics_when_proximity(TacticProximityCondition *condition)
     mono_print("TACTIC> val       =  %f\n", (double)condition->distance);
   }
   switch (condition->relation) {
-  case 1:
+  case REL_GREATER:
     return vec_distance(ship_position, target_position) <= condition->distance;
-  case 2:
+  case REL_GREATER_EQUAL:
     return vec_distance(ship_position, target_position) > condition->distance;
-  case 3:
+  case REL_EQUAL:
     return vec_distance(ship_position, target_position) >= condition->distance;
-  case 4:
+  case REL_LESS:
     return vec_distance(ship_position, target_position) == condition->distance;
-  case 5:
+  case REL_LESS_EQUAL:
     return vec_distance(ship_position, target_position) < condition->distance;
   default:
     mono_print("TACTIC> *ERROR* Unknown relationship for PROXIMITY\n");
@@ -515,13 +516,13 @@ int space_run_combat(void)
   space_combat_open();
   if (g_difficulty != g_last_difficulty) {
     switch (g_difficulty) {
-      case 0:
+      case DIFFICULTY_EASY:
         *((char *)(*((undefined4 *)&g_space_env)) + 0x75) = 1;
         break;
-      case 1:
+      case DIFFICULTY_NORMAL:
         *((char *)(*((undefined4 *)&g_space_env)) + 0x75) = 0;
         break;
-      case 2:
+      case DIFFICULTY_HARD:
         *((char *)(*((undefined4 *)&g_space_env)) + 0x75) = 0;
         break;
       default:
@@ -1033,7 +1034,7 @@ void space_load_block(undefined4 file)
     sttng_fatal_error(0,"Bad file load.  Try deleting all saved games.\n",config_error_exit_code());
   }
   if (g_engineering_env != 0) {
-    if (g_difficulty == 2) {
+    if (g_difficulty == DIFFICULTY_HARD) {
       (*(char **)&g_engineering_env)[0xac] = '\0';
     }
     else {
@@ -1045,13 +1046,13 @@ void space_load_block(undefined4 file)
   }
   if ((*((undefined4 *)&g_space_env)) != 0) {
     switch (g_difficulty) {
-    case 0:
+    case DIFFICULTY_EASY:
       *(undefined1 *)((*((undefined4 *)&g_space_env)) + 0x75) = 1;
       break;
-    case 1:
+    case DIFFICULTY_NORMAL:
       *(undefined1 *)((*((undefined4 *)&g_space_env)) + 0x75) = 0;
       break;
-    case 2:
+    case DIFFICULTY_HARD:
       *(undefined1 *)((*((undefined4 *)&g_space_env)) + 0x75) = 0;
       break;
     default:

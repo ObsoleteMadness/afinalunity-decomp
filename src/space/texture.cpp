@@ -9,6 +9,7 @@
 #define NOPROTO_texture_grid_plot_torpedoes
 #define NOPROTO_texture_grid_plot_torpedoes
 
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -1048,7 +1049,7 @@ char texture_ship_is_cloaked(CombatShip *ship)
   if (ship->cloak_level != 0x4000) {
     return 0;
   }
-  if (ship->ship_class == 2) {
+  if (ship->ship_class == SHIP_ENTERPRISE) {
     return 0;
   }
   if (((ship->flags & 0x2000) == 0) ? 1 : 0) {
@@ -1322,7 +1323,7 @@ void texture_avoid_collision(CombatShip *ship)
   frame.copy_steering_history = 0;
   frame.player_ship = 0;
   frame.automatic_steering = 0;
-  if (ship->ship_class == 2) {
+  if (ship->ship_class == SHIP_ENTERPRISE) {
     frame.player_ship = 1;
   }
   if ((!frame.player_ship || (frame.player_ship && ship->autopilot)) ||
@@ -2009,43 +2010,43 @@ void space_flight_keys(FlightControlState *controls)
     }
     else {
       switch (command) {
-      case 0x100:
+      case KEY_ESC:
         exit_esc_menu();
         break;
-      case 0x200:
+      case KEY_1:
         camera_cut_to(g_combat_state->player, 0xc);
         break;
-      case 0x300:
+      case KEY_2:
         camera_cut_to(g_combat_state->player, 0);
         break;
-      case 0x400:
+      case KEY_3:
         if (g_combat_state->target != 0)
           camera_cut_to(g_combat_state->target, 0xc);
         break;
-      case 0x500:
+      case KEY_4:
         camera_cut_to(g_combat_state->player, 0x12);
         break;
-      case 0x600:
+      case KEY_5:
         camera_cut_to(g_combat_state->player, 5);
         break;
-      case 0x700:
+      case KEY_6:
         camera_cut_to(g_combat_state->player, 7);
         break;
-      case 0x800:
+      case KEY_7:
         camera_cut_to(g_combat_state->player, 0x11);
         break;
-      case 0x900:
+      case KEY_8:
         camera_cut_to(g_combat_state->player, 9);
         break;
-      case 0xa00:
+      case KEY_9:
         camera_step_orbit((int)(*(float *)&g_frame_seconds * 1380.0f));
         camera_cut_to(g_combat_state->player, 0xe);
         break;
-      case 0xb00:
+      case KEY_0:
         camera_step_orbit(-(int)(*(float *)&g_frame_seconds * 1380.0f));
         camera_cut_to(g_combat_state->player, 0xe);
         break;
-      case 0x3b00:
+      case KEY_F1:
         f1_help_screen();
         break;
       case 0:
@@ -2073,7 +2074,7 @@ void space_flight_keys(FlightControlState *controls)
       screen_mark_dirty(10,0x113,0x109,0x122);
       if (((int)g_flight_cheat_menu_deadline > (int)g_game_clock) && ((int)g_flight_cheat_key_deadline < (int)g_game_clock)) {
         switch (command) {
-        case 0x2000:
+        case KEY_D:
           mono_print("Destroy");
           if (g_combat_state->target != 0) {
             fx_ship_destroyed(g_combat_state->target);
@@ -2081,7 +2082,7 @@ void space_flight_keys(FlightControlState *controls)
           }
           g_flight_cheat_menu_active = 0;
           break;
-        case 0x2100:
+        case KEY_F:
           mono_print("Fix\n");
           if (g_player_ship != 0) {
             int control_index;
@@ -2094,7 +2095,7 @@ void space_flight_keys(FlightControlState *controls)
           }
           g_flight_cheat_menu_active = 0;
           break;
-        case 0x2e00:
+        case KEY_C:
           mono_print("Cloak");
           if (g_combat_state->player != 0) {
             g_combat_state->player->flags |= 0x2000;
@@ -2108,13 +2109,13 @@ void space_flight_keys(FlightControlState *controls)
           }
           g_flight_cheat_menu_active = 0;
           break;
-        case 0x1100:
+        case KEY_W:
           mono_print("Warp");
           flight_combined_reactor_output(g_combat_state->player);
           g_flight_cheat_menu_deadline = 0;
           g_flight_cheat_key_deadline = 0;
           break;
-        case 0x1f00:
+        case KEY_S:
           mono_print("Speed");
           if (g_combat_state->player != 0) {
             g_combat_state->player->default_speed = 1800.0f;
@@ -2123,7 +2124,7 @@ void space_flight_keys(FlightControlState *controls)
           }
           g_flight_cheat_menu_active = 0;
           break;
-        case 0x1400:
+        case KEY_T:
           mono_print("Torps");
           if (g_combat_state->player != 0) {
             g_combat_state->player->systems->power.torpedoes = 999;

@@ -7,6 +7,7 @@
 #define NOPROTO_universe_describe_station
 #define NOPROTO_universe_roll_rarity
 
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -633,19 +634,19 @@ void universe_describe_station(int station,short width,short font,int text_arg,i
         strcat(g_universe_text_buf,g_text_current_status_of_this_unit_is);
         ushort status = diff_random(4);
         switch (status) {
-        case 0:
+        case STATION_OPERATIONAL:
           strcat(g_universe_text_buf,g_text_fully_operational);
           break;
-        case 1:
+        case STATION_AWAITS_RESUPPLY:
           strcat(g_universe_text_buf,g_text_operational_awaiting_resupply);
           break;
-        case 2:
+        case STATION_PARTLY_OPERATIONAL:
           strcat(g_universe_text_buf,g_text_partially_operational);
           break;
-        case 3:
+        case STATION_NOT_OPERATIONAL:
           strcat(g_universe_text_buf,g_text_non_operational);
           break;
-        case 4:
+        case STATION_CONTACT_LOST:
           strcat(g_universe_text_buf,g_text_unknown_contact_lost);
           strcat(g_universe_text_buf,g_text_stardate_46254_5);
           break;
@@ -1315,10 +1316,10 @@ void universe_hazard_damage(uint hazard_kind)
 
   text[0] = 0;
   switch (hazard_kind) {
-    case 0x44:
+    case ASTRO_KIND_BLACK_HOLE:
       kind = 0;
       break;
-    case 0x45:
+    case ASTRO_KIND_SUBSPACE_VORTEX:
       kind = 1;
       break;
     default:

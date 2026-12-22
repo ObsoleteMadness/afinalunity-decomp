@@ -7,6 +7,7 @@
 #define NOPROTO_viewscr_refresh
 #define NOPROTO_viewscr_pick_sprite
 
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include <string.h>
@@ -90,10 +91,10 @@ undefined4 bridge_viewscreen_session(int is_scripted, undefined4 target_id)
   delete scan_sprite;
   if (g_hail_target_id.script_arg0 != -1) {
     switch (g_hail_target_id.action) {
-    case 9:
+    case HAIL_SKIP:
       return 1;
-    case 10:
-    case 16:
+    case HAIL_TO_TACTICAL:
+    case HAIL_SHIPS_WARP_OUT:
       g_viewscr_trigger_arg = g_hail_target_id.script_arg0;
       g_hail_target_id.script_arg0 = -1;
       return 7;

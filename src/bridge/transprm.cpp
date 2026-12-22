@@ -30,6 +30,7 @@
 #define NOPROTO_transporter_room_loop
 #define NOPROTO_transprm_sprite_obj
 
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -1110,17 +1111,17 @@ undefined4 transprm_energize_bar_mouse(undefined4 window, undefined1 *control, i
 
   mouse_event = event;
   switch (*control) {
-  case 6:
+  case WIN_ENTER:
     *(short *)&g_transporter_selected_id = -1;
     *((short *)&g_transporter_selected_id + 1) = -1;
     awaycurs_select_cursor(3, 1);
     return 0xffffffff;
-  case 7:
+  case WIN_LEAVE:
     *(short *)&g_transporter_selected_id = -1;
     *((short *)&g_transporter_selected_id + 1) = -1;
     awaycurs_select_cursor(0xffffffff, 0);
     return 0xffffffff;
-  case 1:
+  case WIN_DRAG:
     if (((int)g_transporter_selected_id >> 0x10) != -1 && g_transporter_selection_valid != 0) {
       if (g_transporter_enabled == 0 || (g_transporter_blip_sprite != 0 && (sprite_get_flags(g_transporter_blip_sprite) & 1) != 0)) {
         if (crt_abs(((int)g_transporter_selected_id >> 0x10) - *(int *)(mouse_event + 0x10)) > 0x14) {
@@ -1140,7 +1141,7 @@ undefined4 transprm_energize_bar_mouse(undefined4 window, undefined1 *control, i
       }
     }
     return 0xffffffff;
-  case 3:
+  case WIN_PRESS:
     *(short *)&g_transporter_selected_id = *(short *)(mouse_event + 0xc);
     *((short *)&g_transporter_selected_id + 1) = *(short *)(mouse_event + 0x10);
     return 0xffffffff;
@@ -1637,10 +1638,10 @@ int transporter_room_loop(void)
     event.arg = 1;
     transprm_toggle_map(0, (int)&event, 0);
     result_code = transprm_apply_mission_team(g_difficulty);
-    if (g_difficulty != 0 || result_code == 1) {
+    if (g_difficulty != DIFFICULTY_EASY || result_code == 1) {
       result_code = newwins_run_window_events(screen_win, 2);
     }
-    else if (g_difficulty == 0) {
+    else if (g_difficulty == DIFFICULTY_EASY) {
       /* Let the Ensign briefing animation finish before beaming. */
       while (g_transporter_enabled == 1 && (g_transporter_blip_sprite != 0 && (sprite_get_flags(g_transporter_blip_sprite) & 1) == 0)) {
         newwins_run_window_events(&g_main_window, 0);
@@ -1670,7 +1671,7 @@ int transporter_room_loop(void)
     g_vmstate->selected = (Object *)object_find(g_vmstate->selectedId);
 
     /* On Lieutenant difficulty, missing a recommended crew member raises away difficulty. */
-    if (g_difficulty == 1) {
+    if (g_difficulty == DIFFICULTY_NORMAL) {
       int *required_crew = (int *)(&g_mission_crew + (g_vmstate->beamWorld - 1) * 0x18);
       while (*required_crew != -1) {
         if (lists_find_node(g_transporter_crew_away, object_find(*required_crew)) == 0) {

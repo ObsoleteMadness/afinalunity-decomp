@@ -14,9 +14,17 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 
+/** Object currently speaking in talk_string (saved and restored around a line). [dec] Was Ghidra DAT_002115c0 (DOS 0x2115c0). */
+#define g_talk_speaker (DAT_002115c0)
+
+/** Set to 1 while a talk line is being shown, cleared afterwards. [inf] Was Ghidra DAT_001683c0 (DOS 0x1683c0). */
+#define g_talk_active (DAT_001683c0)
+
 #define TALK_FILE "..\\newobj\\talk.cpp"
 
+/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] Was Ghidra DAT_00105340 (DOS 0x105340). */
 #define g_screen_width  (*(int *)&DAT_00105340)
+/** Framebuffer height in pixels. [asm] Was Ghidra DAT_00105344 (DOS 0x105344). */
 #define g_screen_height (*(int *)&DAT_00105344)
 #define g_vac_filename  ((char *)&DAT_002115e0)
 
@@ -177,9 +185,9 @@ void talk_string(int world, Object *actor, undefined *speaker_id, char *str,
           resp_id = (rand() >> 2) % (atoi(buf2 + 1) + 1);
         }
       }
-      saved_speaker = DAT_002115c0;
-      if (DAT_002115c0 == 0) {
-        DAT_002115c0 = (undefined4)speaker_obj;
+      saved_speaker = g_talk_speaker;
+      if (g_talk_speaker == 0) {
+        g_talk_speaker = (undefined4)speaker_obj;
       }
       converse_run(conv_world, conv_id, resp_id, (undefined4)speaker_id, 1, (undefined1 *)&talked);
       if (token == '!' && !talked) {
@@ -189,15 +197,15 @@ void talk_string(int world, Object *actor, undefined *speaker_id, char *str,
           }
         }
         else {
-          DAT_001683c0 = 0;
+          g_talk_active = 0;
           char *fail_line = (char *)lib3d_stock_fail_line(5, (int)speaker_obj->id, 0x4000);
           if (fail_line != (char *)0) {
             talk_string(world, (Object *)0, speaker_obj->id, fail_line, -1, -1, -1);
           }
-          DAT_001683c0 = 1;
+          g_talk_active = 1;
         }
       }
-      DAT_002115c0 = saved_speaker;
+      g_talk_speaker = saved_speaker;
     }
     break;
   case '^':

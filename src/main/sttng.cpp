@@ -21,7 +21,33 @@
 #define NOPROTO_awayteam_330a9
 #include "protos_loose.h"
 
+/** Screen-doubling option flag; the target pointer of g_options[13] in the INI table. [dec] Was Ghidra DAT_00158398 (DOS 0x158398). */
+#define g_screen_double_flag (DAT_00158398)
+
+/** Space environment record (g_space_env in globals.txt); panel items at +0x94. Used by the screen/window item code here. [asm] Was Ghidra DAT_001896a4 (DOS 0x1896a4). */
+#define g_space_env_ptr (DAT_001896a4)
+
+/** Engineering environment record (freed by mech_engineering_destroyed); +0xac is a toggled byte flag here. [asm] Was Ghidra DAT_001896a0 (DOS 0x1896a0). */
+#define g_engineering_env (DAT_001896a0)
+
+/** Current ship object compared against in the damage_* routines. [asm] Was Ghidra DAT_001896a8 (DOS 0x1896a8). */
+#define g_player_ship (DAT_001896a8)
+
+/** Data directory prefix prepended to sttng.zip, MISC\ and VOICE\ resource paths. [dec] Was Ghidra DAT_001895f0 (DOS 0x1895f0). */
+#define g_data_dir_prefix (DAT_001895f0)
+
+/** Phaser/beam animation state block initialised by phasanim_41f14 at start-up. [inf] Was Ghidra DAT_002101c0 (DOS 0x2101c0). */
+#define g_phasanim_state (DAT_002101c0)
+
+/** C runtime stderr stream passed to runtime_b1af5 (fprintf) for the fatal 'could not find resource file' message. [inf] Was Ghidra DAT_00168838 (DOS 0x168838). */
+#define g_crt_stderr (DAT_00168838)
+
+/** Non-zero when the UNIVBE video driver must be installed at start (UV_install) and removed at exit (UV_exit). [inf] Was Ghidra DAT_00189681 (DOS 0x189681). */
+#define g_univbe_install (DAT_00189681)
+
+/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] Was Ghidra DAT_00105340 (DOS 0x105340). */
 #define g_screen_width  (*(unsigned short *)&DAT_00105340)
+/** Framebuffer height in pixels. [asm] Was Ghidra DAT_00105344 (DOS 0x105344). */
 #define g_screen_height (*(unsigned short *)&DAT_00105344)
 
 void sttng_shutdown(void);
@@ -64,15 +90,15 @@ void startup_init(void)
 
   mono_debug_init();
   config_12517();
-  runtime_b0b03(path_buf, "%ssttng.zip", &DAT_001895f0);
+  runtime_b0b03(path_buf, "%ssttng.zip", &g_data_dir_prefix);
   if (runtime_b1595(path_buf, stat_buf) < 0) {
-    runtime_b1af5(&DAT_00168838,
+    runtime_b1af5(&g_crt_stderr,
                  "Fatal error.  Could not find resource file - Check CDPath in sttng.ini.\n");
     mono_debug_shutdown();
     runtime_b1bbd(0);
   }
 #if defined(PLATFORM_DOS)
-  if (*(char *)&DAT_00189681 != '\0') {
+  if (*(char *)&g_univbe_install != '\0') {
     if (UV_install(".\\", 1) == 0) {
       sttng_fatal_error(1, "Error installing UNIVBE.DRV", config_error_exit_code());
     }
@@ -92,7 +118,7 @@ void startup_init(void)
   awayteam_358be(0x4000);
   awayteam_35498(0, g_screen_width - 1);
   mouse_hide();
-  if (DAT_00158398 != 0) {
+  if (g_screen_double_flag != 0) {
     awayteam_354b3(0, g_screen_height - 1);
   }
   else {
@@ -100,7 +126,7 @@ void startup_init(void)
   }
   newwins_20f11("legaleze.spr");
   legal_sprite = 0;
-  runtime_b0b03(path_buf, "%slegaleze.spr", &DAT_001895f0);
+  runtime_b0b03(path_buf, "%slegaleze.spr", &g_data_dir_prefix);
   if (runtime_b1595(path_buf, stat_buf) < 0) {
     legal_res = 0;
   }
@@ -141,21 +167,21 @@ void startup_init(void)
   awayteam_330a9(0xd);
   astro_load_state();
   newwins_1a85c();
-  phasanim_41f14(&DAT_002101c0);
-  DAT_001896a0 = mech_6a934();
-  if (DAT_001896a0 == 0) {
+  phasanim_41f14(&g_phasanim_state);
+  g_engineering_env = mech_6a934();
+  if (g_engineering_env == 0) {
     mono_print("%s\n", "Couldn\'t create engineering.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\main\\sttng.cpp", 0x1a6);
     sttng_fatal_error(0, "Couldn\'t create engineering.", config_error_exit_code());
   }
-  DAT_001896a4 = space_8117b();
-  if (DAT_001896a4 == 0) {
+  g_space_env_ptr = space_8117b();
+  if (g_space_env_ptr == 0) {
     mono_print("%s\n", "Couldn\'t create space combat.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\main\\sttng.cpp", 0x1ab);
     sttng_fatal_error(0, "Couldn\'t create space combat.", config_error_exit_code());
   }
-  DAT_001896a8 = gl_70513(0);
-  if (DAT_001896a8 == 0) {
+  g_player_ship = gl_70513(0);
+  if (g_player_ship == 0) {
     mono_print("%s\n", "Couldn\'t create the enterprise engineering systems.\n");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\main\\sttng.cpp", 0x1b0);
     sttng_fatal_error(0, "Couldn\'t create the enterprise engineering systems.\n", config_error_exit_code());
@@ -179,8 +205,8 @@ void sttng_shutdown(void)
   bridge_5f3fc();
   trigger_free_all();
   vmstate_free();
-  if (DAT_001896a8 != 0) {
-    gl_70a3c(DAT_001896a8);
+  if (g_player_ship != 0) {
+    gl_70a3c(g_player_ship);
   }
   object_free_diffs();
   newwins_1aa2e();
@@ -200,7 +226,7 @@ void sttng_shutdown(void)
   awayteam_3585e();
   awayteam_36aff();
 #if defined(PLATFORM_DOS)
-  if (*(char *)&DAT_00189681 != '\0') {
+  if (*(char *)&g_univbe_install != '\0') {
     UV_exit();
   }
 #endif

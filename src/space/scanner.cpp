@@ -505,6 +505,7 @@ uint scanner_92fe9(void)
   
   local_1c = 0;
   local_18 = 0;
+  uVar1 = 0;
   if (*(int *)&g_Combat_211380->field_0x4 != 0) {
     local_1c = *(int *)&g_Combat_211380->field_0x4 + 300;
   }
@@ -556,6 +557,7 @@ uint scanner_92fe9(void)
     *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x7c) = 0;
     *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0xfc) = 0;
     *(undefined4 *)(*(int *)(g_space_env_ptr + 0x94) + 0x1fc) = 0;
+    break;
   }
   return uVar1;
 }

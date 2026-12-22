@@ -701,7 +701,7 @@ void geoload_update_ship(int param_1)
           if (cx < 0x14 && cy < 0x14) {
             cx = (int)g_target_box_x0 + ((cx >> 1) + (int)g_menu_rect_x0);
             cy = (int)g_target_box_y0 + ((cy >> 1) + (int)g_menu_rect_y0);
-            if (((((int)g_menu_rect_x0 + 10 < cx) && (cx < (int)g_menu_rect_x1 - 10)) && ((int)g_menu_rect_y0 + 10 < cy)) && (cy < (int)g_menu_rect_y1 - 10)) {
+            if ((int)g_menu_rect_x0 + 10 < cx && cx < (int)g_menu_rect_x1 - 10) if ((int)g_menu_rect_y0 + 10 < cy && cy < (int)g_menu_rect_y1 - 10) {
               x1 = cx - 2;
               y1 = cy - 2;
               x2 = cx + 2;

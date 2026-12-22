@@ -290,6 +290,7 @@ void fx_7a025(int param_1)
       case 4:
         fx_7a560();
         sound_cue_play(4,0);
+        break;
       }
       if ((param_1 < 4)) {
         g_space_anim_b = 0;

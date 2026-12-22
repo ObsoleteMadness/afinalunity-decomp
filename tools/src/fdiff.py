@@ -99,4 +99,5 @@ def main():
             for x in left[i1:i2]: print("O   ", x)
             for x in right[j1:j2]: print("  M ", x)
 
-main()
+if __name__ == "__main__":
+    main()

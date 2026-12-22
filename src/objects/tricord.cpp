@@ -162,8 +162,7 @@ undefined4 tricord_4021c(int param_1,char *param_2)
       if (local_20 == (char *)0x0) {
         g_tricord_last_index = 0;
         g_Doab_210088 = (Doab *)(_ncalloc(8,"doab","..\\objects\\tricord.cpp",0x89));
-        local_20 = util_27a08("No available conversations.");
-        g_Doab_210088->field0_0x0 = (int)local_20;
+        g_Doab_210088->field0_0x0 = (int)util_27a08("No available conversations.");
         *(undefined4 *)&g_Doab_210088->field_0x4 = 0;
       }
       else {

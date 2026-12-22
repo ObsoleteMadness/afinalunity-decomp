@@ -666,9 +666,9 @@ void camera_8fc4d(void)
     dz = *(float *)&g_Camera_211344->field_0x24;
     dy = -*(float *)&g_Camera_211344->field_0x20;
   }
-  if (dx < *(double *)&g_camera_dist_max && dx > *(double *)&g_camera_dist_min) {
-    if (dz < *(double *)&g_camera_dist_max && dz > *(double *)&g_camera_dist_min) {
-      if (dy < *(double *)&g_camera_dist_max && dy > *(double *)&g_camera_dist_min) {
+  if ((dx < *(double *)&g_camera_dist_max && dx > *(double *)&g_camera_dist_min) && (dz < *(double *)&g_camera_dist_max && dz > *(double *)&g_camera_dist_min) && (dy < *(double *)&g_camera_dist_max && dy > *(double *)&g_camera_dist_min)) {
+    {
+      {
         dz = 1.0f;
       }
     }

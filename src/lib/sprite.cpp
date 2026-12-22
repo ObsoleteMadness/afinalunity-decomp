@@ -136,7 +136,7 @@ int * sprite_23ce6(int *param_1,int param_2,undefined4 param_3)
   int local_18;
   undefined4 *local_14;
   
-  param_1 = newwins_1ae45(param_1,&g_main_window,0,0,0,0,param_3);
+  param_1 = newwins_window_init(param_1,&g_main_window,0,0,0,0,param_3);
   local_14 = (undefined4 *)(&param_1);
   local_18 = (int)g_sprite_head;
   piVar1 = param_1;
@@ -247,7 +247,7 @@ void sprite_24090(int param_1)
 
 {
   *(byte *)(param_1 + 0x38) &= 0xfe;
-  newwins_1b2e2(param_1,4,param_1 + 0x20,1);
+  newwins_mark_overlapped(param_1,4,param_1 + 0x20,1);
   *(ushort *)(param_1 + 0x14) |= 0x228;
   if (*(int *)(param_1 + 0xa0) != 0) {
     sound_stop(*(undefined4 *)(param_1 + 0xa0));
@@ -283,7 +283,7 @@ int * sprite_destroy(int param_1,undefined4 param_2)
       if (*(int *)(param_1 + 0x5c) != 0) {
         sprite_free(*(undefined4 *)(param_1 + 0x5c),"..\\lib\\sprite.cpp",0xf6);
       }
-      return newwins_1af91(param_1,1);
+      return newwins_window_destroy(param_1,1);
     }
     if (*local_14 == param_1) {
       local_18 = true;
@@ -968,7 +968,7 @@ void sprite_run_script(int sprite)
         }
         *(byte *)(sprite + 0x38) |= 0x10;
         *(byte *)(sprite + 0x14) |= 4;
-        newwins_1b2e2(sprite,4,sprite + 0x20,0);
+        newwins_mark_overlapped(sprite,4,sprite + 0x20,0);
         if (*(int *)(sprite + 0x34) == 0) {
           *(byte *)(sprite + 0x38) |= 0x80;
         }
@@ -1564,11 +1564,11 @@ struct SpriteBounds {
 void sprite_update_all(void * /* table */, int mode)
 {
   void adminmnu_set_layer(int sprite, undefined4 depth);
-  void newwins_20d30(int sprite);
-  void newwins_1b2e2(int sprite, uint flags, int *bounds, int arg);
+  void newwins_sprite_show(int sprite);
+  void newwins_mark_overlapped(int sprite, uint flags, int *bounds, int arg);
   undefined4 sprite_275f4(int sprite);
   undefined4 sprite_275d0(int sprite);
-  undefined4 newwins_20cec(int sprite);
+  undefined4 newwins_sprite_get_object(int sprite);
   Object *object_find_action_square(int region);
   void sprite_run_script(int sprite);
   void sprite_24492(int sprite, int animation);
@@ -1756,7 +1756,7 @@ void sprite_update_all(void * /* table */, int mode)
             }
           }
           if (*(int *)(sprite + 0x34) != 0) {
-            newwins_1b2e2(sprite, 2, (int *)(sprite + 0x20), 0);
+            newwins_mark_overlapped(sprite, 2, (int *)(sprite + 0x20), 0);
             awayteam_update_span_bounds (*(int *)(sprite + 0x16) >> 0x10,*(int *)(sprite + 0x18) >> 0x10, *(int *)(sprite + 0x1a) >> 0x10,*(int *)(sprite + 0x1c) >> 0x10);
           }
           if (0 < path->next_waypoint) {
@@ -1776,7 +1776,7 @@ void sprite_update_all(void * /* table */, int mode)
               : (*(int *)(sprite + 0x70) >> 0x10)) + (path->packed_position >> 0x10);
             sprite_24f2f(sprite);
             if (*(int *)(sprite + 0xa4) != 0) {
-              *(undefined4 *)(newwins_20cec(sprite) + 0xc4) = 0xffffffff;
+              *(undefined4 *)(newwins_sprite_get_object(sprite) + 0xc4) = 0xffffffff;
             }
             if ((*(int *)(sprite + 0x4e) >> 0x10) - ((*(int *)(sprite + 0x52) >> 0x10) / 2) < 0) {
               *(short *)(sprite + 0x50) =
@@ -1786,7 +1786,7 @@ void sprite_update_all(void * /* table */, int mode)
               *(undefined2 *)(sprite + 0x52) = *(undefined2 *)(sprite + 0x56);
             }
             if ((path->packed_position >> 0x10 == path->waypoints[path->next_waypoint].y) && ((int)path->position.x == path->waypoints[path->next_waypoint].x)) {
-              newwins_20d30(sprite);
+              newwins_sprite_show(sprite);
               path->next_waypoint++;
               if (path->next_waypoint >= path->waypoint_count) {
                 if (mode == 6) {

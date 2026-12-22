@@ -69,10 +69,10 @@ undefined4 bridge_viewscreen_session(int is_scripted, undefined4 target_id)
   awayteam_update_span_bounds(0, 0, g_screen_w_int - 1, g_screen_h_int - 1);
   BubbleBounds saved_bubble;
   Sprite *scan_sprite = new("..\\bridge\\viewscr.cpp", 0x59) Sprite((void *)"viewscan.spr", 0);
-  newwins_20d30(scan_sprite);
-  newwins_1df4a(0x21, 0x1bc, 0);
+  newwins_sprite_show(scan_sprite);
+  newwins_talk_set_position(0x21, 0x1bc, 0);
   cpputils_fill_rect(9, 0x18a, 0x38, 0x1bc, 0x80);
-  newwins_1ee3e(0x3f, 0x182, 0x209, 0x1d8, 0x23e, 0x1aa);
+  newwins_scroll_set_area(0x3f, 0x182, 0x209, 0x1d8, 0x23e, 0x1aa);
   saved_bubble = g_speech_bubble_pos;
   g_speech_bubble_pos.x = 0x140;
   g_speech_bubble_pos.y = 0x1b8;
@@ -82,9 +82,9 @@ undefined4 bridge_viewscreen_session(int is_scripted, undefined4 target_id)
     viewscr_hail(target_id);
   }
   g_speech_bubble_pos = saved_bubble;
-  newwins_1ee3e(0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff);
-  newwins_1df4a(0xffffffff, 0xffffffff, 0);
-  newwins_1df75(0, 0xffffffff);
+  newwins_scroll_set_area(0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff);
+  newwins_talk_set_position(0xffffffff, 0xffffffff, 0);
+  newwins_talk_set_stand_in(0, 0xffffffff);
   sounds_fade(2, 3);
   memcpy(&g_palette, saved_palette, 0x300);
   delete scan_sprite;
@@ -134,7 +134,7 @@ void viewscr_635fb(undefined4 unused_target)
   contact_sprite = new("..\\bridge\\viewscr.cpp", 0xb0) Sprite(viewscr_pick_sprite(g_viewscr_trigger.object_id), 0);
   sprite_24492(contact_sprite, 0);
   adminmnu_set_layer(contact_sprite, 1000);
-  newwins_1df75(contact_sprite, g_viewscr_trigger.object_id);
+  newwins_talk_set_stand_in(contact_sprite, g_viewscr_trigger.object_id);
   newwins_run_window_events(&g_main_window, 0);
   runtime_b0b03(cmd_buf, "@%d,%d,%d", 0x5f, (int)g_viewscr_trigger.script_arg0, (int)g_viewscr_trigger.script_arg1);
   g_viewscr_trigger.script_arg0 = -1;
@@ -155,7 +155,7 @@ void viewscr_hail(undefined4 target_id)
     Sprite *contact_sprite = new("..\\bridge\\viewscr.cpp", 0xc9) Sprite(viewscr_pick_sprite((undefined4)contact->id), 0);
     sprite_24492(contact_sprite, 0);
     adminmnu_set_layer(contact_sprite, 1000);
-    newwins_1df75(contact_sprite, contact->id);
+    newwins_talk_set_stand_in(contact_sprite, contact->id);
     newwins_run_window_events(&g_main_window, 0);
     g_vmstate->world = 0x5f;
     talk_string(0x5f, contact, 0, contact->talk, contact->field22_0x38,

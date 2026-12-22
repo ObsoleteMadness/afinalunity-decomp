@@ -2937,38 +2937,38 @@ void movie_play(...);
 #ifndef NOPROTO_movie_play_cinematic_sequence
 undefined1 movie_play_cinematic_sequence(...);
 #endif
-#ifndef NOPROTO_newwins_1aa2e
-void newwins_1aa2e(...);
+#ifndef NOPROTO_newwins_free_images
+void newwins_free_images(...);
 #endif
-#ifndef NOPROTO_newwins_1aab0
-int newwins_1aab0(...);
+#ifndef NOPROTO_newwins_dispatch
+int newwins_dispatch(...);
 #endif
-#ifndef NOPROTO_newwins_1ae45
-int * newwins_1ae45(...);
+#ifndef NOPROTO_newwins_window_init
+int * newwins_window_init(...);
 #endif
-#ifndef NOPROTO_newwins_1af91
-int * newwins_1af91(...);
+#ifndef NOPROTO_newwins_window_destroy
+int * newwins_window_destroy(...);
 #endif
-#ifndef NOPROTO_newwins_1b126
-void newwins_1b126(...);
+#ifndef NOPROTO_newwins_restore_saved
+void newwins_restore_saved(...);
 #endif
-#ifndef NOPROTO_newwins_1b2e2
-void newwins_1b2e2(...);
+#ifndef NOPROTO_newwins_mark_overlapped
+void newwins_mark_overlapped(...);
 #endif
 #ifndef NOPROTO_newwins_compare_order
 int newwins_compare_order(...);
 #endif
-#ifndef NOPROTO_newwins_1b5dd
-void newwins_1b5dd(...);
+#ifndef NOPROTO_newwins_sort
+void newwins_sort(...);
 #endif
-#ifndef NOPROTO_newwins_1b6a1
-void newwins_1b6a1(int param_1,short *param_2);
+#ifndef NOPROTO_newwins_restore_background
+void newwins_restore_background(int param_1,short *param_2);
 #endif
 #ifndef NOPROTO_newwins_refresh_and_paint
 void newwins_refresh_and_paint(int *result);
 #endif
-#ifndef NOPROTO_newwins_1bdea
-void newwins_1bdea(...);
+#ifndef NOPROTO_newwins_discard_backgrounds
+void newwins_discard_backgrounds(...);
 #endif
 #ifndef NOPROTO_newwins_run_window_events
 int newwins_run_window_events(...);
@@ -2979,50 +2979,50 @@ undefined4 newwins_add_item(...);
 #ifndef NOPROTO_newwins_remove_item
 void newwins_remove_item(...);
 #endif
-#ifndef NOPROTO_newwins_1c7b5
-undefined4 newwins_1c7b5(...);
+#ifndef NOPROTO_newwins_button_draw
+undefined4 newwins_button_draw(...);
 #endif
-#ifndef NOPROTO_newwins_1c889
-int newwins_1c889(...);
+#ifndef NOPROTO_newwins_button_press
+int newwins_button_press(...);
 #endif
-#ifndef NOPROTO_newwins_1c917
-undefined4 newwins_1c917(...);
+#ifndef NOPROTO_newwins_button_hover
+undefined4 newwins_button_hover(...);
 #endif
-#ifndef NOPROTO_newwins_1c959
-int * newwins_1c959(...);
+#ifndef NOPROTO_newwins_button_init
+int * newwins_button_init(...);
 #endif
-#ifndef NOPROTO_newwins_1ca5d
-void newwins_1ca5d(...);
+#ifndef NOPROTO_newwins_button_swap_images
+void newwins_button_swap_images(...);
 #endif
-#ifndef NOPROTO_newwins_1cad6
-int * newwins_1cad6(...);
+#ifndef NOPROTO_newwins_button_destroy
+int * newwins_button_destroy(...);
 #endif
-#ifndef NOPROTO_newwins_1cb23
-char * newwins_1cb23(...);
+#ifndef NOPROTO_newwins_icon_file
+char * newwins_icon_file(...);
 #endif
-#ifndef NOPROTO_newwins_1cb84
-int * newwins_1cb84(...);
+#ifndef NOPROTO_newwins_frame_init
+int * newwins_frame_init(...);
 #endif
-#ifndef NOPROTO_newwins_1cc98
-int * newwins_1cc98(...);
+#ifndef NOPROTO_newwins_frame_destroy
+int * newwins_frame_destroy(...);
 #endif
-#ifndef NOPROTO_newwins_1d15b
-undefined4 newwins_1d15b(...);
+#ifndef NOPROTO_newwins_frame_drag
+undefined4 newwins_frame_drag(...);
 #endif
-#ifndef NOPROTO_newwins_1d339
-undefined4 newwins_1d339(...);
+#ifndef NOPROTO_newwins_frame_drop
+undefined4 newwins_frame_drop(...);
 #endif
-#ifndef NOPROTO_newwins_1d481
-undefined4 newwins_1d481(...);
+#ifndef NOPROTO_newwins_frame_grab
+undefined4 newwins_frame_grab(...);
 #endif
-#ifndef NOPROTO_newwins_1d575
-undefined4 newwins_1d575(...);
+#ifndef NOPROTO_newwins_return_arg
+undefined4 newwins_return_arg(...);
 #endif
-#ifndef NOPROTO_newwins_1d5cb
-void newwins_1d5cb(...);
+#ifndef NOPROTO_newwins_frame_build
+void newwins_frame_build(...);
 #endif
-#ifndef NOPROTO_newwins_1d91a
-undefined4 newwins_1d91a(...);
+#ifndef NOPROTO_newwins_popup_draw_row
+undefined4 newwins_popup_draw_row(...);
 #endif
 #ifndef NOPROTO_newwins_key_is_escape
 undefined4 newwins_key_is_escape(...);
@@ -3032,116 +3032,116 @@ struct PopupMenu;
 struct PopupMenuRow;
 int *newwins_build_popup_menu(PopupMenu *menu, int left, int top, PopupMenuRow *rows, int row_count);
 #endif
-#ifndef NOPROTO_newwins_1dece
-int * newwins_1dece(...);
+#ifndef NOPROTO_newwins_popup_destroy
+int * newwins_popup_destroy(...);
 #endif
-#ifndef NOPROTO_newwins_1df4a
-void newwins_1df4a(...);
+#ifndef NOPROTO_newwins_talk_set_position
+void newwins_talk_set_position(...);
 #endif
-#ifndef NOPROTO_newwins_1df75
-void newwins_1df75(...);
+#ifndef NOPROTO_newwins_talk_set_stand_in
+void newwins_talk_set_stand_in(...);
 #endif
-#ifndef NOPROTO_newwins_1df96
-undefined4 newwins_1df96(...);
+#ifndef NOPROTO_newwins_draw_lines
+undefined4 newwins_draw_lines(...);
 #endif
-#ifndef NOPROTO_newwins_1e070
-undefined4 newwins_1e070(...);
+#ifndef NOPROTO_newwins_draw_portrait
+undefined4 newwins_draw_portrait(...);
 #endif
-#ifndef NOPROTO_newwins_1e0f6
-void newwins_1e0f6(...);
+#ifndef NOPROTO_newwins_talk_stop
+void newwins_talk_stop(...);
 #endif
 #ifndef NOPROTO_newwins_dialog_event
 undefined4 newwins_dialog_event(...);
 #endif
-#ifndef NOPROTO_newwins_1e310
-undefined4 newwins_1e310(...);
+#ifndef NOPROTO_newwins_talk_tick
+undefined4 newwins_talk_tick(...);
 #endif
-#ifndef NOPROTO_newwins_1e3d0
-int * newwins_1e3d0(...);
+#ifndef NOPROTO_newwins_talk_open
+int * newwins_talk_open(...);
 #endif
-#ifndef NOPROTO_newwins_1ebda
-int * newwins_1ebda(...);
+#ifndef NOPROTO_newwins_talk_close
+int * newwins_talk_close(...);
 #endif
-#ifndef NOPROTO_newwins_1edc8
-undefined4 newwins_1edc8(...);
+#ifndef NOPROTO_newwins_scroll_enter
+undefined4 newwins_scroll_enter(...);
 #endif
-#ifndef NOPROTO_newwins_1ee01
-undefined4 newwins_1ee01(...);
+#ifndef NOPROTO_newwins_scroll_leave
+undefined4 newwins_scroll_leave(...);
 #endif
-#ifndef NOPROTO_newwins_1ee3e
-void newwins_1ee3e(...);
+#ifndef NOPROTO_newwins_scroll_set_area
+void newwins_scroll_set_area(...);
 #endif
-#ifndef NOPROTO_newwins_1ee85
-undefined4 newwins_1ee85(...);
+#ifndef NOPROTO_newwins_scroll_up
+undefined4 newwins_scroll_up(...);
 #endif
-#ifndef NOPROTO_newwins_1ef76
-undefined4 newwins_1ef76(...);
+#ifndef NOPROTO_newwins_scroll_down
+undefined4 newwins_scroll_down(...);
 #endif
-#ifndef NOPROTO_newwins_1f049
-undefined4 newwins_1f049(...);
+#ifndef NOPROTO_newwins_scroll_clear
+undefined4 newwins_scroll_clear(...);
 #endif
-#ifndef NOPROTO_newwins_1f09b
-undefined4 newwins_1f09b(...);
+#ifndef NOPROTO_newwins_scroll_draw
+undefined4 newwins_scroll_draw(...);
 #endif
-#ifndef NOPROTO_newwins_1f442
-undefined4 newwins_1f442(...);
+#ifndef NOPROTO_newwins_scroll_key
+undefined4 newwins_scroll_key(...);
 #endif
 #ifndef NOPROTO_newwins_create_scrolling_text
 int * newwins_create_scrolling_text(...);
 #endif
-#ifndef NOPROTO_newwins_1fd66
-int * newwins_1fd66(...);
+#ifndef NOPROTO_newwins_scroll_close
+int * newwins_scroll_close(...);
 #endif
-#ifndef NOPROTO_newwins_1fe10
-undefined4 newwins_1fe10(...);
+#ifndef NOPROTO_newwins_draw_answer
+undefined4 newwins_draw_answer(...);
 #endif
-#ifndef NOPROTO_newwins_1ffb2
-int * newwins_1ffb2(...);
+#ifndef NOPROTO_newwins_portrait_question_open
+int * newwins_portrait_question_open(...);
 #endif
-#ifndef NOPROTO_newwins_20655
-int * newwins_20655(...);
+#ifndef NOPROTO_newwins_portrait_question_close
+int * newwins_portrait_question_close(...);
 #endif
-#ifndef NOPROTO_newwins_206df
-int * newwins_206df(...);
+#ifndef NOPROTO_newwins_question_open
+int * newwins_question_open(...);
 #endif
-#ifndef NOPROTO_newwins_20c2d
-int * newwins_20c2d(...);
+#ifndef NOPROTO_newwins_question_close
+int * newwins_question_close(...);
 #endif
 #ifndef NOPROTO_newwins_20cde
 undefined4 newwins_20cde(...);
 #endif
-#ifndef NOPROTO_newwins_20cec
-undefined4 newwins_20cec(...);
+#ifndef NOPROTO_newwins_sprite_get_object
+undefined4 newwins_sprite_get_object(...);
 #endif
-#ifndef NOPROTO_newwins_20d10
-undefined4 newwins_20d10(...);
+#ifndef NOPROTO_newwins_sprite_get_flags
+undefined4 newwins_sprite_get_flags(...);
 #endif
-#ifndef NOPROTO_newwins_20d30
-void newwins_20d30(...);
+#ifndef NOPROTO_newwins_sprite_show
+void newwins_sprite_show(...);
 #endif
-#ifndef NOPROTO_newwins_20d58
-undefined4 newwins_20d58(...);
+#ifndef NOPROTO_newwins_frame_get_drag_x
+undefined4 newwins_frame_get_drag_x(...);
 #endif
-#ifndef NOPROTO_newwins_20d78
-undefined4 newwins_20d78(...);
+#ifndef NOPROTO_newwins_get_layer
+undefined4 newwins_get_layer(...);
 #endif
-#ifndef NOPROTO_newwins_20d98
-undefined4 newwins_20d98(...);
+#ifndef NOPROTO_newwins_get_child
+undefined4 newwins_get_child(...);
 #endif
-#ifndef NOPROTO_newwins_20db8
-undefined4 newwins_20db8(...);
+#ifndef NOPROTO_newwins_get_next
+undefined4 newwins_get_next(...);
 #endif
-#ifndef NOPROTO_newwins_20dd8
-undefined4 newwins_20dd8(...);
+#ifndef NOPROTO_newwins_get_parent
+undefined4 newwins_get_parent(...);
 #endif
-#ifndef NOPROTO_newwins_20df8
-void newwins_20df8(...);
+#ifndef NOPROTO_newwins_set_resource_path
+void newwins_set_resource_path(...);
 #endif
-#ifndef NOPROTO_newwins_20e1b
-void newwins_20e1b(...);
+#ifndef NOPROTO_newwins_register_directory
+void newwins_register_directory(...);
 #endif
-#ifndef NOPROTO_newwins_20f11
-void newwins_20f11(...);
+#ifndef NOPROTO_newwins_register_resource
+void newwins_register_resource(...);
 #endif
 #ifndef NOPROTO_newwins_icon_map
 void newwins_icon_map(...);

@@ -30,7 +30,7 @@ int   runtime_b186c(const char *a, const char *b, unsigned n);  /* strnicmp, sec
 int   runtime_b1a03(const char *s, char **end, int radix);      /* strtol */
 int   runtime_b1af5(FILE *f, const char *fmt, ...);             /* fprintf */
 void  runtime_b0f7e(FILE *f);                                   /* fclose */
-void  newwins_20df8(...);
+void  newwins_set_resource_path(...);
 void  sttng_fatal_error(undefined4 code, char *message, undefined4 unused);
 void  config_write_defaults(void);
 undefined4 config_error_exit_code(void);
@@ -176,7 +176,7 @@ void config_read(void)
     if (opt >= 0x12) {
     }
   }
-  newwins_20df8(&g_ini_state);
+  newwins_set_resource_path(&g_ini_state);
 }
 
 /** @brief Writes a default option file with the current values.

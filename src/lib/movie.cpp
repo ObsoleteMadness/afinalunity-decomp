@@ -563,7 +563,7 @@ void movie_1a808(void)
   void *win;
 
   runtime_b58b5(&g_movie_static_obj);
-  tmp = (void *)newwins_1ae45(&g_main_window,0,0,0,0x27f,0x1df,0);
+  tmp = (void *)newwins_window_init(&g_main_window,0,0,0,0x27f,0x1df,0);
   win = tmp;
   g_movie_inited = 1;
 }

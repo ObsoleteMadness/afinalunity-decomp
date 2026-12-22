@@ -38,6 +38,6 @@ def wait(f,limit,act=None,every=4):
 wait(menu,90,lambda: key('esc'),5); print('menu',flush=True,*[round(time.time()-t0)])
 time.sleep(1); click(210,264); time.sleep(3); click(220,68); t1=time.time()
 while time.time()-t1<45:
-    time.sleep(1); im=shot()
-    if sum(px(im,20,430))>60 and not menu(im) and px(im,300,160)[2]<250 and sum(px(im,425,410))>90: print('scene after',round(time.time()-t1)); break
+    time.sleep(1); im=shot(); small=im.resize((32,24)); lit=sum(small.convert("RGB").tobytes())/(32*24*3)
+    if lit>25 and not menu(im): print('scene after',round(time.time()-t1)); break
 time.sleep(1); shot().save('build/dos_run/scene.png'); print('done',round(time.time()-t0))

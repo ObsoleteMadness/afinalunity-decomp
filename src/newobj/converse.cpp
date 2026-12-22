@@ -38,8 +38,8 @@ void *loader_read_entry_list(char **cursor);
 void  result_free_entry_list(void *entries);                          /**< DOS 0xa50f3 */                         /**< DOS 0x9e983 */
 unsigned result_run_entries(CTX *ctx, void *entries);                /**< DOS 0xa26ec */
 short newwins_run_window_events(void *window, int mode);                         /**< DOS 0x1be4d: runs or updates a window */
-void *newwins_20cec(void *sprite);                                   /**< DOS 0x20cec: the sprite's object record [inf] */
-int   newwins_20d10(void *sprite);                                   /**< DOS 0x20d10: the sprite's state flags [inf] */
+void *newwins_sprite_get_object(void *sprite);                                   /**< DOS 0x20cec: the sprite's object record [inf] */
+int   newwins_sprite_get_flags(void *sprite);                                   /**< DOS 0x20d10: the sprite's state flags [inf] */
 void  sprite_24492(void *sprite, int animation);
 int   sprite_275d0(void *sprite);
 void  sprite_2769f();
@@ -332,8 +332,8 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
                 if (responder != 0 && responder->screen == g_vmstate->screen) {
                     g_turned_sprite = speaker_object->sprite;
                     if (g_turned_sprite != 0 && (sttng_142c8(g_turned_sprite) & 1)) {
-                        if (((Object *)newwins_20cec(g_turned_sprite))->y >= responder->y - 3) {
-                            if (((Object *)newwins_20cec(g_turned_sprite))->x < responder->x) {
+                        if (((Object *)newwins_sprite_get_object(g_turned_sprite))->y >= responder->y - 3) {
+                            if (((Object *)newwins_sprite_get_object(g_turned_sprite))->x < responder->x) {
                                 animation = 0x29;
                                 g_turned_idle = 0x21;
                                 g_talk_animation = 0x25;
@@ -501,7 +501,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
                 if (responder->sprite != 0 && responder->spriteKind == 1) {
                     talk = 2;
                     idle = 0;
-                    int state = newwins_20d10(responder->sprite);
+                    int state = newwins_sprite_get_flags(responder->sprite);
                     if (state & 2) {
                         idle = 3;
                     } else if (state & 4) {
@@ -511,7 +511,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
                         talk = -1;
                         idle = -1;
                         if (current > 0xc || (current > 3 && current < 9)) {
-                            if (g_turned_sprite == 0 || responder->id != *(int *)newwins_20cec(g_turned_sprite)) {
+                            if (g_turned_sprite == 0 || responder->id != *(int *)newwins_sprite_get_object(g_turned_sprite)) {
                                 talk = 0x1e;
                                 idle = 0x20;
                             }

@@ -319,7 +319,7 @@ int adminmnu_toggle_text(void *button)
     up = resmgr_entry_ptr(g_admin_images,0xc);
     down = resmgr_entry_ptr(g_admin_images,0xd);
   }
-  newwins_1ca5d(self,&up,&down,0);
+  newwins_button_swap_images(self,&up,&down,0);
   g_options_changed = 1;
   return -2;
 }
@@ -351,7 +351,7 @@ int adminmnu_cycle_difficulty(void *button)
     down = resmgr_entry_ptr(g_admin_images,0xb);
     break;
   }
-  newwins_1ca5d(self,&up,&down,0);
+  newwins_button_swap_images(self,&up,&down,0);
   g_options_changed = 1;
   return -2;
 }
@@ -472,7 +472,7 @@ int adminmnu_handle_panel_click(AdminWindow *window, char *event, int event_data
         if (top < mouse->y && bottom > mouse->y) {
           g_admin_slot = slot;
           g_admin_sprite->flags |= 4;
-          newwins_1b2e2(g_admin_sprite,4,&g_admin_sprite->left,1);
+          newwins_mark_overlapped(g_admin_sprite,4,&g_admin_sprite->left,1);
           picked = 1;
           if (g_admin_mode == (char)1)
             g_admin_mode = 2;
@@ -952,7 +952,7 @@ int adminmnu_run(int in_game)
     sound_free_sample((Menu *)hum);
   }
   g_admin_sprite->flags &= 0xdfff;
-  newwins_1b2e2(g_admin_sprite,4,&g_admin_sprite->left,1);
+  newwins_mark_overlapped(g_admin_sprite,4,&g_admin_sprite->left,1);
   for (i = 0; i < 3; ++i) {
     if (g_admin_buttons[i] != 0) {
       delete g_admin_buttons[i];

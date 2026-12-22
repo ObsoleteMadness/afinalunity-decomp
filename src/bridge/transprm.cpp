@@ -480,10 +480,10 @@ void transprm_66995(int slot, char entering)
     g_pad_effect_mid_y = ((int)g_pad_effect_y - (int)g_pad_effect_top) / 2 + (int)g_pad_effect_top - 5;
     sprite_2421e(pad_sprite, g_pad_sprite_x, g_pad_sprite_y, 0);
     speeches_66154();
-    newwins_20d30(pad_sprite);
+    newwins_sprite_show(pad_sprite);
     sprite_24b72(pad_sprite, 6, &g_pad_sprite_x, 0);
   } else {
-    newwins_20d30(pad_sprite);
+    newwins_sprite_show(pad_sprite);
     sprite_24492(pad_sprite, 0);
     g_pad_effect2_x = *(undefined4 *)(&g_pad_slot_74 + slot * 0x20);
     g_pad_effect2_y = *(undefined4 *)(&g_pad_slot_78 + slot * 0x20);
@@ -526,7 +526,7 @@ undefined4 transprm_66bdd(void)
             if (g_transporter_active_flag != 0) {
               sprite_24090(g_transporter_active_flag);
             }
-            newwins_20d30(preview_sprite);
+            newwins_sprite_show(preview_sprite);
             g_transporter_active_flag = preview_sprite;
           }
         }
@@ -552,7 +552,7 @@ undefined4 transprm_66bdd(void)
             if (g_transporter_active_flag != 0) {
               sprite_24090(g_transporter_active_flag);
             }
-            newwins_20d30(preview_sprite);
+            newwins_sprite_show(preview_sprite);
             g_transporter_active_flag = preview_sprite;
             awayteam_draw_health_bar(0xff, 0x126,
                            ((*(int *)(*(int *)(crew_record + 0x44) + 4) >> 0x18) * 100) /
@@ -721,7 +721,7 @@ void transprm_redraw_destination_slots(void)
       icon_sprite = *(int *)(node + 4);
       if (icon_sprite != 0) {
         sprite_2421e(icon_sprite, *(int *)(&g_transporter_dst_icon_ids + col * 4) + 0x1a, 0x1d8, 0);
-        newwins_20d30(icon_sprite);
+        newwins_sprite_show(icon_sprite);
       }
       node = *(int *)(node + 8);
     }
@@ -1061,7 +1061,7 @@ undefined4 transprm_67a19(undefined4 param_1,char *param_2,int param_3)
       }
       pvVar4 = util_alloc_zeroed(0xb8,"..\\bridge\\transprm.cpp",0x589);
       if (pvVar4 != (void *)0x0) {
-        local_48 = sprite_23ce6(pvVar4,newwins_1cb23(local_40),0);
+        local_48 = sprite_23ce6(pvVar4,newwins_icon_file(local_40),0);
       }
       else {
         local_48 = (int *)0x0;
@@ -1152,7 +1152,7 @@ int transprm_68036(void)
   }
   local_2c = (int)(short)newwins_run_window_events(local_18,1);
   if (local_18 != (int *)0x0) {
-    util_free(((Menu *)newwins_1dece(local_18,0)));
+    util_free(((Menu *)newwins_popup_destroy(local_18,0)));
   }
   if (local_2c == -3) {
     local_2c = -2;
@@ -1201,7 +1201,7 @@ undefined4 transprm_6810a(int tick_speech, undefined4 unused_a, undefined4 unuse
     }
     if (scan_complete) {
       sprite_2421e(g_transporter_sound_a, g_transporter_dst_target, (int)g_transporter_src_target + 0x12, 0);
-      newwins_20d30(g_transporter_sound_a);
+      newwins_sprite_show(g_transporter_sound_a);
       sprite_24492(g_transporter_sound_a, 1);
       sound_stop(g_transporter_loop_sound);
       voice_play("fe0900b3.vac", 1);
@@ -1294,10 +1294,10 @@ undefined4 transprm_68355(int play_click, int control, undefined4 unused_event)
     sprite_2421e(g_transporter_src_sprite, 0xeb, 0x129, 0);
     sprite_2421e(g_transporter_dst_sprite, 0x33, 0x19e, 0);
     sprite_24492(g_transporter_sound_b, world_idx);
-    newwins_20d30(g_transporter_sound_b);
+    newwins_sprite_show(g_transporter_sound_b);
     newwins_run_window_events(&g_main_window, 0);
-    newwins_20d30(g_transporter_dst_sprite);
-    newwins_20d30(g_transporter_src_sprite);
+    newwins_sprite_show(g_transporter_dst_sprite);
+    newwins_sprite_show(g_transporter_src_sprite);
     g_transporter_flag_74 = 0;
     g_transporter_flag_78 = 0;
     g_transporter_src_pos = 0x129;
@@ -1412,7 +1412,7 @@ void transprm_build_room_controls(undefined4 screen_window)
   frame.topPaneStorage.allocated = (int *)util_alloc_zeroed(0x38,"..\\bridge\\transprm.cpp",0x6c0);
   frame.topPaneStorage.checked = frame.topPaneStorage.allocated;
   if (frame.topPaneStorage.checked) {
-    frame.topPane = newwins_1ae45(frame.topPaneStorage.allocated,screen_window,0,0,DAT_00105340 - 1,0x11f,0);
+    frame.topPane = newwins_window_init(frame.topPaneStorage.allocated,screen_window,0,0,DAT_00105340 - 1,0x11f,0);
   }
   else {
     frame.topPane = frame.topPaneStorage.checked;
@@ -1422,7 +1422,7 @@ void transprm_build_room_controls(undefined4 screen_window)
     frame.padHotspotStorage.allocated = (int *)util_alloc_zeroed(0x38,"..\\bridge\\transprm.cpp",0x6c3);
     frame.padHotspotStorage.checked = frame.padHotspotStorage.allocated;
     if (frame.padHotspotStorage.checked) {
-      frame.padHotspot = newwins_1ae45(
+      frame.padHotspot = newwins_window_init(
         frame.padHotspotStorage.allocated, frame.padPane,
         *(undefined4 *)(&g_pad_slot_6c + frame.index * 0x20),
         *(undefined4 *)(&g_pad_slot_70 + frame.index * 0x20),
@@ -1442,7 +1442,7 @@ void transprm_build_room_controls(undefined4 screen_window)
   frame.bottomPaneStorage.allocated = (int *)util_alloc_zeroed(0x38,"..\\bridge\\transprm.cpp",0x6ca);
   frame.bottomPaneStorage.checked = frame.bottomPaneStorage.allocated;
   if (frame.bottomPaneStorage.checked) {
-    frame.bottomPane = newwins_1ae45(frame.bottomPaneStorage.allocated,screen_window,0,0x120,DAT_00105340 - 1,DAT_00105344 - 1,0);
+    frame.bottomPane = newwins_window_init(frame.bottomPaneStorage.allocated,screen_window,0,0x120,DAT_00105340 - 1,DAT_00105344 - 1,0);
   }
   else {
     frame.bottomPane = frame.bottomPaneStorage.checked;
@@ -1451,7 +1451,7 @@ void transprm_build_room_controls(undefined4 screen_window)
   frame.backgroundStorage.allocated = (int *)util_alloc_zeroed(0x38,"..\\bridge\\transprm.cpp",0x6d3);
   frame.backgroundStorage.checked = frame.backgroundStorage.allocated;
   if (frame.backgroundStorage.checked) {
-    frame.background = newwins_1ae45(frame.backgroundStorage.allocated,frame.controlPane,1,0x120,2,0x121,0);
+    frame.background = newwins_window_init(frame.backgroundStorage.allocated,frame.controlPane,1,0x120,2,0x121,0);
   }
   else {
     frame.background = frame.backgroundStorage.checked;
@@ -1464,7 +1464,7 @@ void transprm_build_room_controls(undefined4 screen_window)
   frame.crewSelectorStorage.allocated = (int *)util_alloc_zeroed(0x38,"..\\bridge\\transprm.cpp",0x6d6);
   frame.crewSelectorStorage.checked = frame.crewSelectorStorage.allocated;
   if (frame.crewSelectorStorage.checked) {
-    frame.crewSelector = newwins_1ae45(frame.crewSelectorStorage.allocated,frame.controlPane,7,0x47,0x34,0x86,0);
+    frame.crewSelector = newwins_window_init(frame.crewSelectorStorage.allocated,frame.controlPane,7,0x47,0x34,0x86,0);
   }
   else {
     frame.crewSelector = frame.crewSelectorStorage.checked;
@@ -1477,7 +1477,7 @@ void transprm_build_room_controls(undefined4 screen_window)
   frame.equipmentSelectorStorage.allocated = (int *)util_alloc_zeroed(0x38,"..\\bridge\\transprm.cpp",0x6d9);
   frame.equipmentSelectorStorage.checked = frame.equipmentSelectorStorage.allocated;
   if (frame.equipmentSelectorStorage.checked) {
-    frame.equipmentSelector = newwins_1ae45(frame.equipmentSelectorStorage.allocated,frame.controlPane,7,0xc,0x34,0x4b,0);
+    frame.equipmentSelector = newwins_window_init(frame.equipmentSelectorStorage.allocated,frame.controlPane,7,0xc,0x34,0x4b,0);
   }
   else {
     frame.equipmentSelector = frame.equipmentSelectorStorage.checked;
@@ -1491,7 +1491,7 @@ void transprm_build_room_controls(undefined4 screen_window)
     frame.leftListRowStorage.allocated = (int *)util_alloc_zeroed(0x38,"..\\bridge\\transprm.cpp",0x6dd);
     frame.leftListRowStorage.checked = frame.leftListRowStorage.allocated;
     if (frame.leftListRowStorage.checked) {
-      frame.leftListRow = newwins_1ae45(frame.leftListRowStorage.allocated,frame.controlPane,0x3c,frame.index * 0x17 + 0xc,0xc4,frame.index * 0x17 + 0x22 ,0);
+      frame.leftListRow = newwins_window_init(frame.leftListRowStorage.allocated,frame.controlPane,0x3c,frame.index * 0x17 + 0xc,0xc4,frame.index * 0x17 + 0x22 ,0);
     }
     else {
       frame.leftListRow = frame.leftListRowStorage.checked;
@@ -1504,7 +1504,7 @@ void transprm_build_room_controls(undefined4 screen_window)
     frame.rightListRowStorage.allocated = (int *)util_alloc_zeroed(0x38,"..\\bridge\\transprm.cpp",0x6df);
     frame.rightListRowStorage.checked = frame.rightListRowStorage.allocated;
     if (frame.rightListRowStorage.checked) {
-      frame.rightListRow = newwins_1ae45(frame.rightListRowStorage.allocated,frame.controlPane,0x107,frame.index * 0x17 + 0xc,399,frame.index * 0x17 + 0x22 ,0);
+      frame.rightListRow = newwins_window_init(frame.rightListRowStorage.allocated,frame.controlPane,0x107,frame.index * 0x17 + 0xc,399,frame.index * 0x17 + 0x22 ,0);
     }
     else {
       frame.rightListRow = frame.rightListRowStorage.checked;
@@ -1518,7 +1518,7 @@ void transprm_build_room_controls(undefined4 screen_window)
   frame.listScrollAreaStorage.allocated = (int *)util_alloc_zeroed(0x38,"..\\bridge\\transprm.cpp",0x6e2);
   frame.listScrollAreaStorage.checked = frame.listScrollAreaStorage.allocated;
   if (frame.listScrollAreaStorage.checked) {
-    frame.listScrollArea = newwins_1ae45(frame.listScrollAreaStorage.allocated,frame.controlPane,0xd0,5,0x104,0x39,0);
+    frame.listScrollArea = newwins_window_init(frame.listScrollAreaStorage.allocated,frame.controlPane,0xd0,5,0x104,0x39,0);
   }
   else {
     frame.listScrollArea = frame.listScrollAreaStorage.checked;
@@ -1531,7 +1531,7 @@ void transprm_build_room_controls(undefined4 screen_window)
   frame.listBackdropStorage.allocated = (int *)util_alloc_zeroed(0x38,"..\\bridge\\transprm.cpp",0x6e5);
   frame.listBackdropStorage.checked = frame.listBackdropStorage.allocated;
   if (frame.listBackdropStorage.checked) {
-    frame.listBackdrop = newwins_1ae45(frame.listBackdropStorage.allocated,frame.controlPane,0xcb,7,0xff,0x38,0);
+    frame.listBackdrop = newwins_window_init(frame.listBackdropStorage.allocated,frame.controlPane,0xcb,7,0xff,0x38,0);
   }
   else {
     frame.listBackdrop = frame.listBackdropStorage.checked;
@@ -1540,7 +1540,7 @@ void transprm_build_room_controls(undefined4 screen_window)
   frame.upperListButtonStorage.allocated = (int *)util_alloc_zeroed(0x4c,"..\\bridge\\transprm.cpp",0x6e6);
   frame.upperListButtonStorage.checked = frame.upperListButtonStorage.allocated;
   if (frame.upperListButtonStorage.checked) {
-    frame.upperListButton = newwins_1c959(frame.upperListButtonStorage.allocated,frame.controlPane,0xd2,0x47,0x101,0x5e,(int)resmgr_entry_ptr((MrgArchive *)DAT_00210a20, (short)0),(int)resmgr_entry_ptr((MrgArchive *)DAT_00210a20, (short)1),(int)resmgr_entry_ptr((MrgArchive *)DAT_00210a20, (short)2),transprm_67015);
+    frame.upperListButton = newwins_button_init(frame.upperListButtonStorage.allocated,frame.controlPane,0xd2,0x47,0x101,0x5e,(int)resmgr_entry_ptr((MrgArchive *)DAT_00210a20, (short)0),(int)resmgr_entry_ptr((MrgArchive *)DAT_00210a20, (short)1),(int)resmgr_entry_ptr((MrgArchive *)DAT_00210a20, (short)2),transprm_67015);
   }
   else {
     frame.upperListButton = frame.upperListButtonStorage.checked;
@@ -1549,7 +1549,7 @@ void transprm_build_room_controls(undefined4 screen_window)
   frame.lowerListButtonStorage.allocated = (int *)util_alloc_zeroed(0x4c,"..\\bridge\\transprm.cpp",0x6ed);
   frame.lowerListButtonStorage.checked = frame.lowerListButtonStorage.allocated;
   if (frame.lowerListButtonStorage.checked) {
-    frame.lowerListButton = newwins_1c959(frame.lowerListButtonStorage.allocated,frame.controlPane,0xd2,0x5f,0x101,0x76,(int)resmgr_entry_ptr((MrgArchive *)DAT_00210a20, (short)3),(int)resmgr_entry_ptr((MrgArchive *)DAT_00210a20, (short)4),(int)resmgr_entry_ptr((MrgArchive *)DAT_00210a20, (short)5),transprm_670f8);
+    frame.lowerListButton = newwins_button_init(frame.lowerListButtonStorage.allocated,frame.controlPane,0xd2,0x5f,0x101,0x76,(int)resmgr_entry_ptr((MrgArchive *)DAT_00210a20, (short)3),(int)resmgr_entry_ptr((MrgArchive *)DAT_00210a20, (short)4),(int)resmgr_entry_ptr((MrgArchive *)DAT_00210a20, (short)5),transprm_670f8);
   }
   else {
     frame.lowerListButton = frame.lowerListButtonStorage.checked;
@@ -1559,7 +1559,7 @@ void transprm_build_room_controls(undefined4 screen_window)
   frame.coordinatesStorage.allocated = (int *)util_alloc_zeroed(0x38,"..\\bridge\\transprm.cpp",0x6f5);
   frame.coordinatesStorage.checked = frame.coordinatesStorage.allocated;
   if (frame.coordinatesStorage.checked) {
-    frame.coordinates = newwins_1ae45(frame.coordinatesStorage.allocated,frame.controlPane,0x1a2,3,0x21e,0x77,0);
+    frame.coordinates = newwins_window_init(frame.coordinatesStorage.allocated,frame.controlPane,0x1a2,3,0x21e,0x77,0);
   }
   else {
     frame.coordinates = frame.coordinatesStorage.checked;
@@ -1584,7 +1584,7 @@ void transprm_build_room_controls(undefined4 screen_window)
   frame.destinationPaneStorage.allocated = (int *)util_alloc_zeroed(0x38,"..\\bridge\\transprm.cpp",0x6fd);
   frame.destinationPaneStorage.checked = frame.destinationPaneStorage.allocated;
   if (frame.destinationPaneStorage.checked) {
-    frame.destinationPane = newwins_1ae45(frame.destinationPaneStorage.allocated,frame.controlPane,0x47,0x88,0x23a,0xb7,0);
+    frame.destinationPane = newwins_window_init(frame.destinationPaneStorage.allocated,frame.controlPane,0x47,0x88,0x23a,0xb7,0);
   }
   else {
     frame.destinationPane = frame.destinationPaneStorage.checked;
@@ -1597,7 +1597,7 @@ void transprm_build_room_controls(undefined4 screen_window)
   frame.previousDestinationStorage.allocated = (int *)util_alloc_zeroed(0x4c,"..\\bridge\\transprm.cpp",0x700);
   frame.previousDestinationStorage.checked = frame.previousDestinationStorage.allocated;
   if (frame.previousDestinationStorage.checked) {
-    frame.previousDestination = newwins_1c959(frame.previousDestinationStorage.allocated,frame.controlPane,0x129,0x88,0x140,0xbc,(int)resmgr_entry_ptr((MrgArchive *)DAT_00210a20, (short)6),(int)resmgr_entry_ptr((MrgArchive *)DAT_00210a20, (short)7),(int)resmgr_entry_ptr((MrgArchive *)DAT_00210a20, (short)8),transprm_scroll_destinations_up);
+    frame.previousDestination = newwins_button_init(frame.previousDestinationStorage.allocated,frame.controlPane,0x129,0x88,0x140,0xbc,(int)resmgr_entry_ptr((MrgArchive *)DAT_00210a20, (short)6),(int)resmgr_entry_ptr((MrgArchive *)DAT_00210a20, (short)7),(int)resmgr_entry_ptr((MrgArchive *)DAT_00210a20, (short)8),transprm_scroll_destinations_up);
   }
   else {
     frame.previousDestination = frame.previousDestinationStorage.checked;
@@ -1606,7 +1606,7 @@ void transprm_build_room_controls(undefined4 screen_window)
   frame.nextDestinationStorage.allocated = (int *)util_alloc_zeroed(0x4c,"..\\bridge\\transprm.cpp",0x707);
   frame.nextDestinationStorage.checked = frame.nextDestinationStorage.allocated;
   if (frame.nextDestinationStorage.checked) {
-    frame.nextDestination = newwins_1c959(frame.nextDestinationStorage.allocated,frame.controlPane,0x141,0x88,0x15a,0xbc,(int)resmgr_entry_ptr((MrgArchive *)DAT_00210a20, (short)9),(int)resmgr_entry_ptr((MrgArchive *)DAT_00210a20, (short)10),(int)resmgr_entry_ptr((MrgArchive *)DAT_00210a20, (short)0xb),transprm_scroll_destinations_down);
+    frame.nextDestination = newwins_button_init(frame.nextDestinationStorage.allocated,frame.controlPane,0x141,0x88,0x15a,0xbc,(int)resmgr_entry_ptr((MrgArchive *)DAT_00210a20, (short)9),(int)resmgr_entry_ptr((MrgArchive *)DAT_00210a20, (short)10),(int)resmgr_entry_ptr((MrgArchive *)DAT_00210a20, (short)0xb),transprm_scroll_destinations_down);
   }
   else {
     frame.nextDestination = frame.nextDestinationStorage.checked;
@@ -1623,7 +1623,7 @@ void transprm_build_room_controls(undefined4 screen_window)
   }
   g_transporter_room_door = (undefined4)(frame.roomDoor);
   adminmnu_set_layer(g_transporter_room_door,0xfffffc18);
-  newwins_20d30(g_transporter_room_door);
+  newwins_sprite_show(g_transporter_room_door);
   frame.transporterDoorStorage.allocated = (int *)util_alloc_zeroed(0xb8,"..\\bridge\\transprm.cpp",0x712);
   frame.transporterDoorStorage.checked = frame.transporterDoorStorage.allocated;
   if (frame.transporterDoorStorage.checked) {
@@ -1645,7 +1645,7 @@ void transprm_build_room_controls(undefined4 screen_window)
   frame.event.argument = 0;
   frame.event.callback = (code *)(speeches_66058);
   newwins_add_item(g_transporter_sprite,(byte *)&frame.event);
-  newwins_20d30(g_transporter_sprite);
+  newwins_sprite_show(g_transporter_sprite);
   return;
 }
 
@@ -1810,7 +1810,7 @@ int transporter_room_loop(void)
   win_mem = (int)util_alloc_zeroed(0x38,"..\\bridge\\transprm.cpp",0x768);
   win_mem_copy = win_mem;
   if (win_mem_copy != 0) {
-    win_constructed = (int)newwins_1ae45(win_mem,&g_main_window,0,0,g_screen_width - 1,g_screen_height - 1,0);
+    win_constructed = (int)newwins_window_init(win_mem,&g_main_window,0,0,g_screen_width - 1,g_screen_height - 1,0);
   }
   else {
     win_constructed = win_mem_copy;
@@ -2078,7 +2078,7 @@ int transporter_room_loop(void)
   }
   win_cleanup = screen_win;
   if (win_cleanup != 0) {
-    scratch.window_release = util_free(newwins_1af91(win_cleanup, 0));
+    scratch.window_release = util_free(newwins_window_destroy(win_cleanup, 0));
   }
   else {
     scratch.window_release = 0;
@@ -2142,7 +2142,7 @@ void transprm_sprite_obj(void)
     *(byte *)(item_obj + 1) |= 0x40;
     g_transporter_src_count = (int)g_transporter_src_count + 1;
     *(int **)&list_node->field_0x4 =
-        (int *)new("..\\bridge\\transprm.cpp", 0x89a) NEW_sprite_23ce6_b8(newwins_1cb23(*item_obj), 0);
+        (int *)new("..\\bridge\\transprm.cpp", 0x89a) NEW_sprite_23ce6_b8(newwins_icon_file(*item_obj), 0);
     sprite_24090(*(undefined4 *)&list_node->field_0x4);
     mono_print("SPRITE FOR OBJ: %x\n", **(undefined4 **)list_node);
   }
@@ -2153,7 +2153,7 @@ void transprm_sprite_obj(void)
     Object *crew = *(Object **)list_node;
     g_transporter_busy_count = (int)g_transporter_busy_count + 1;
     *(int **)((char *)list_node + 4) =
-        (int *)new("..\\bridge\\transprm.cpp", 0x8a9) NEW_sprite_23ce6_b8(newwins_1cb23(crew->id), 0);
+        (int *)new("..\\bridge\\transprm.cpp", 0x8a9) NEW_sprite_23ce6_b8(newwins_icon_file(crew->id), 0);
     sprite_24090(*(undefined4 *)((char *)list_node + 4));
     crew->region = 0xffffffff;
     if (crew->phaser != (void *)0) {

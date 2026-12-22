@@ -64,7 +64,6 @@ int lists_02b9e4(...);
 int mech_6a934(...);
 int mech_6ab91(...);
 int movie_19998(...);
-int newwins_1a85c(...);
 int phasanim_41f14(...);
 int resmgr_20fb9(...);
 int resmgr_21880(...);
@@ -124,7 +123,7 @@ void startup_init(void)
   else {
     awayteam_354b3(0, g_screen_height * 2 - 1);
   }
-  newwins_20f11("legaleze.spr");
+  newwins_register_resource("legaleze.spr");
   legal_sprite = 0;
   runtime_b0b03(path_buf, "%slegaleze.spr", &g_data_dir_prefix);
   if (runtime_b1595(path_buf, stat_buf) < 0) {
@@ -166,7 +165,7 @@ void startup_init(void)
   movie_19998();
   awayteam_330a9(0xd);
   astro_load_state();
-  newwins_1a85c();
+  newwins_icon_map();
   phasanim_41f14(&g_phasanim_state);
   g_engineering_env = mech_6a934();
   if (g_engineering_env == 0) {
@@ -209,7 +208,7 @@ void sttng_shutdown(void)
     gl_70a3c(g_player_ship);
   }
   object_free_diffs();
-  newwins_1aa2e();
+  newwins_free_images();
   movie_19ccd();
   sprite_23c9f();
   sounds_shutdown();

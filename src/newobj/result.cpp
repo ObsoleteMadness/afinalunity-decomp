@@ -88,7 +88,7 @@ void sprite_24d94(void *sprite);
 int sprite_275d0(void *sprite);
 void sprite_2769f();
 int sttng_142c8(void *sprite);
-void newwins_20d30(void *sprite);
+void newwins_sprite_show(void *sprite);
 void adminmnu_set_layer(void *sprite, int depth);
 void astro_4f7ec(int position);
 void bridge_5fcf2();
@@ -182,7 +182,7 @@ int result_run_list(CTX *ctx, void *results)
 
 /** A sprite of sprite.cpp: only its destructor is called here. */
 
-Object *newwins_20cec(void *sprite);
+Object *newwins_sprite_get_object(void *sprite);
 void object_phaser_hit(Object *object, int direction, int damage);
 void object_fire_phaser(Object *my, Object *target);
 void awaycurs_entrance_slot(int screen, int entrance, int slot, int *x, int *y);
@@ -368,7 +368,7 @@ int result_alter(CTX *ctx, AlterR *result)
 
                         width = object->width;
                         height = object->height;
-                        newwins_20d30(object->sprite);
+                        newwins_sprite_show(object->sprite);
                         sprite_24492(object->sprite, anim);
                         object->width = width;
                         object->height = height;
@@ -543,7 +543,7 @@ int result_reaction(CTX *ctx, ReactR *result)
         index = (rand() >> 8) % members;
         count = 1;
         sprites[0] = sprites[index];
-        newwins_20cec(sprites[0])->dirty |= OBJ_DIRTY_CORE;
+        newwins_sprite_get_object(sprites[0])->dirty |= OBJ_DIRTY_CORE;
         break;
     }
     default:
@@ -556,7 +556,7 @@ int result_reaction(CTX *ctx, ReactR *result)
     }
     if (result->damage_amount) {
         for (i = 0; i < count; i++) {
-            target = newwins_20cec(sprites[i]);
+            target = newwins_sprite_get_object(sprites[i]);
             if (result->damage_amount != 0x7f) {
                 if (result->effect) {
                     object_fire_phaser(ctx->my, target);
@@ -582,7 +582,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                     energize_run_sprite_effect((int *)sprites, count, 1, 0, effect);
                     for (i = 0; i < count; i++) {
                         if (result->dest_world == 0) {
-                            object = newwins_20cec(sprites[i]);
+                            object = newwins_sprite_get_object(sprites[i]);
                             g_vmstate->awayTeam = lists_remove(g_vmstate->awayTeam, object);
                             g_vmstate->stunnedCrew = lists_remove(g_vmstate->stunnedCrew, object);
                             g_vmstate->lists[L_ORIGINAL_TEAM] = lists_remove(g_vmstate->lists[L_ORIGINAL_TEAM], object);
@@ -618,7 +618,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                             y = 0xf0;
                         }
                         sprite_24090(sprites[i]);
-                        object = newwins_20cec(sprites[i]);
+                        object = newwins_sprite_get_object(sprites[i]);
                         if (object != 0) {
                             object->screen = (byte)result->dest_screen;
                             object->x = x;
@@ -640,7 +640,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                             awaycurs_entrance_slot(g_vmstate->screen, result->dest_entrance, i, &x, &y);
                             sprite_2421e(sprites[i], x, y, 0);
                         }
-                        object = newwins_20cec(sprites[i]);
+                        object = newwins_sprite_get_object(sprites[i]);
                         if (object != 0) {
                             object->screen = (byte)result->dest_screen;
                             if (result->dest_world != 0) {
@@ -673,7 +673,7 @@ int result_reaction(CTX *ctx, ReactR *result)
 
             for (i = 0; i < count; i++) {
                 sprite_2421e(sprites[i], result->dest_x, result->dest_y, 0);
-                moved = newwins_20cec(sprites[i]);
+                moved = newwins_sprite_get_object(sprites[i]);
                 if (moved != 0) {
                     moved->x = result->dest_x;
                     moved->y = result->dest_y;
@@ -701,7 +701,7 @@ int result_reaction(CTX *ctx, ReactR *result)
         }
         case REACT_STUN:
             for (i = 0; i < count; i++) {
-                target = newwins_20cec(sprites[i]);
+                target = newwins_sprite_get_object(sprites[i]);
                 trace("Stun object %s.\n", target->name);
                 if (target->phaser != 0 && target->phaser->field_07 > target->phaser->field_09) {
                     if (result->effect) {
@@ -717,7 +717,7 @@ int result_reaction(CTX *ctx, ReactR *result)
             break;
         case REACT_KILL:
             for (i = 0; i < count; i++) {
-                target = newwins_20cec(sprites[i]);
+                target = newwins_sprite_get_object(sprites[i]);
                 trace("Kill object %s.\n", target->name);
                 if (target->phaser != 0 && target->phaser->field_07) {
                     if (result->effect) {

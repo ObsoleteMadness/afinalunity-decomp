@@ -1753,14 +1753,14 @@ undefined4 astro_45952(undefined4 param_1,int param_2,undefined4 param_3)
     g_astro_moving = 0;
     local_18 = *(undefined4 *)(DAT_00210668 + 0x11c);
     local_14 = *(undefined4 *)(DAT_00210668 + 0x120);
-    newwins_1ca5d(g_astro_flag_ac,&local_18,&local_14,0);
+    newwins_button_swap_images(g_astro_flag_ac,&local_18,&local_14,0);
   }
   else {
     sprite_24492(DAT_00210674,2);
     g_astro_moving = 1;
     local_18 = *(undefined4 *)(DAT_00210668 + 0x124);
     local_14 = *(undefined4 *)(DAT_00210668 + 0x128);
-    newwins_1ca5d(g_astro_flag_ac,&local_18,&local_14,0);
+    newwins_button_swap_images(g_astro_flag_ac,&local_18,&local_14,0);
   }
   *(byte *)(g_astro_flag_ac + 0x14) |= 4;
   astro_update_distance();
@@ -2254,7 +2254,7 @@ long astro_open_course_panel(WindowHead *window,WinEventRecord *ev,long arg)
     delete (NewwinsWindow *)g_astro_panel_b;
     g_astro_panel_b = 0;
   }
-  newwins_20d30(g_engine_sprite);
+  newwins_sprite_show(g_engine_sprite);
   handler.arg = g_astro_screen.speed_mode != 0 ? 1 : 0;
   astro_45952((undefined4)mode,(int)&handler,arg);
   return -1;
@@ -2276,7 +2276,7 @@ int display_delete_window(int *window); /* DOS 0x279d0 */
   window##_storage = (int *)util_alloc_zeroed(sizeof(NewwinsWindow), ASTRO_FILE, line); \
   window##_pending = window##_storage; \
   if (window##_pending != 0) { \
-    window##_window = newwins_1ae45(window##_storage, parent, left, top, right, bottom, 0); \
+    window##_window = newwins_window_init(window##_storage, parent, left, top, right, bottom, 0); \
   } else { \
     window##_window = window##_pending; \
   }
@@ -2335,7 +2335,7 @@ long astro_open_display_panel(void)
   if (g_astro_panel_a != 0) {
     closing_window = g_astro_panel_a;
     if (closing_window != 0) {
-      closed_result = display_delete_window(newwins_1af91(closing_window,0));
+      closed_result = display_delete_window(newwins_window_destroy(closing_window,0));
     }
     else {
       closed_result = 0;

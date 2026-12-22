@@ -229,7 +229,7 @@ extern byte g_sprite_window[];      /* Mac TOC reference 0x10000308 */
 #define SPRITE_FLAGS(sprite) (*(dword *)((char *)(sprite) + 0x38))
 #else
 void adminmnu_set_layer(void *sprite, int depth);
-void newwins_20d30(void *sprite);
+void newwins_sprite_show(void *sprite);
 void bridge_62b9c(void *sprite, Object *object);       /**< DOS 0x62b9c: links the sprite to its object (Mac: sprite +0xa4) */
 int sttng_142c8(void *sprite);                          /**< DOS 0x142c8: the sprite's state flags */
 #define SPRITE_FLAGS(sprite) sttng_142c8(sprite)
@@ -1559,7 +1559,7 @@ void diff_load(FILE *file)
                     *(dword *)((char *)object->sprite + 0x38) |= 1;
                     *(dword *)((char *)object->sprite + 0x14) = (*(dword *)((char *)object->sprite + 0x14) & 0xfffffddf) | 0x1c;
 #else
-                    newwins_20d30(object->sprite);
+                    newwins_sprite_show(object->sprite);
 #endif
                     sprite_24492(object->sprite, object->anim);
                     step = 0;

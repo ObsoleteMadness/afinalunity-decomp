@@ -1,5 +1,19 @@
 # Where trek/ does not yet match STTNG.OVL, and why
 
+## Windows and dialogs, 2026-12-22: 1590 of 1832 exact (64.8% of the bytes, weighted similarity 97.7%)
+`lib/newwins.cpp` went from 45 to 64 of 70 exact, with one class hierarchy in `include/newwins.h`: `NewwinsWindow`, `FramedWindow`, and on it
+`TalkWindow`, `QuestionFrame`, `ScrollTextWindow` and `PopupMenuWindow`. Every function has a name and a brief.
+- **All files now compile with `-bt=dos`.** The compiler runs on NT and otherwise defines `__NT__`, which made `struct find_t` 0x120 bytes
+  instead of 0x2c in `newwins_register_directory`.
+- **`a = new X(..)`** has two stack slots of its own. Declare the locals that lie above them after the `new`, at their first use.
+- **`if (a && b) {} else {..}`** compiles differently from `if (!a || !b) {..}`; an empty `if (x == N) {}` leaves a bare `cmp` (the F1 key test in
+  `newwins_run_window_events`).
+- `newwins_register_resource` ignores the result of `stat`, as the original does; our draft had added a test.
+- Left: `newwins_frame_drag` .988 (`-x`, as in `util.cpp`), `newwins_draw_themed_frame` .995 (operands of one sum swapped), and the position of
+  one stack slot in `newwins_button_init`, `newwins_create_scrolling_text`, `newwins_run_window_events` and `newwins_mark_overlapped`.
+- Tested in DOSBox: the "contact the ship" question (drawing, dragging, hover, answer, background put back), admin menu, away screen. Not tested:
+  talk boxes, scrolling texts and popup menus (they need a save with a crew; see `todo.md`).
+
 ## The away screen, 2026-12-22: 1571 of 1832 exact (62.7% of the bytes, weighted similarity 97.4%)
 `objects/awayteam.cpp` went from 38 to 80 of 84 exact, rewritten with real structs (`include/away.h`), names and comments.
 - **Small enums are one byte.** Watcom 10.0a stores an enum of small values in a byte: `cmp byte ptr [g],N` for compares and a `switch` with

@@ -454,7 +454,7 @@ void tricord_40d2c(undefined4 param_1)
   local_94 = util_alloc_zeroed(0x4c,"..\\objects\\tricord.cpp",0x18a);
   local_90 = local_94;
   if (local_94 != (void *)0x0) {
-    local_38 = newwins_1c959(local_90,param_1,0x30,0x76,0x4a,0x9c,resmgr_entry_ptr(g_tricord_resource,3),resmgr_entry_ptr(g_tricord_resource,4),resmgr_entry_ptr(g_tricord_resource,2),tricord_page_up);
+    local_38 = newwins_button_init(local_90,param_1,0x30,0x76,0x4a,0x9c,resmgr_entry_ptr(g_tricord_resource,3),resmgr_entry_ptr(g_tricord_resource,4),resmgr_entry_ptr(g_tricord_resource,2),tricord_page_up);
   }
   else {
     local_38 = (int *)0x0;
@@ -463,7 +463,7 @@ void tricord_40d2c(undefined4 param_1)
   local_8c = util_alloc_zeroed(0x4c,"..\\objects\\tricord.cpp",400);
   local_70 = local_8c;
   if (local_8c != (void *)0x0) {
-    local_34 = newwins_1c959(local_8c,param_1,0x30,0xc0,0x4a,0xe6,resmgr_entry_ptr(g_tricord_resource,6),resmgr_entry_ptr(g_tricord_resource,7),resmgr_entry_ptr(g_tricord_resource,5),tricord_page_down);
+    local_34 = newwins_button_init(local_8c,param_1,0x30,0xc0,0x4a,0xe6,resmgr_entry_ptr(g_tricord_resource,6),resmgr_entry_ptr(g_tricord_resource,7),resmgr_entry_ptr(g_tricord_resource,5),tricord_page_down);
   }
   else {
     local_34 = (int *)0x0;
@@ -472,7 +472,7 @@ void tricord_40d2c(undefined4 param_1)
   local_88 = util_alloc_zeroed(0x4c,"..\\objects\\tricord.cpp",0x196);
   local_84 = local_88;
   if (local_88 != (void *)0x0) {
-    local_30 = newwins_1c959(local_84,param_1,0xb3,0x145,0xd8,0x160,resmgr_entry_ptr(g_tricord_resource,9),resmgr_entry_ptr(g_tricord_resource,10),resmgr_entry_ptr(g_tricord_resource,8),tricord_log_prev);
+    local_30 = newwins_button_init(local_84,param_1,0xb3,0x145,0xd8,0x160,resmgr_entry_ptr(g_tricord_resource,9),resmgr_entry_ptr(g_tricord_resource,10),resmgr_entry_ptr(g_tricord_resource,8),tricord_log_prev);
   }
   else {
     local_30 = (int *)0x0;
@@ -481,7 +481,7 @@ void tricord_40d2c(undefined4 param_1)
   local_80 = util_alloc_zeroed(0x4c,"..\\objects\\tricord.cpp",0x19c);
   local_7c = local_80;
   if (local_80 != (void *)0x0) {
-    local_2c = newwins_1c959(local_7c,param_1,0x103,0x145,0x128,0x160,resmgr_entry_ptr(g_tricord_resource,0xc),resmgr_entry_ptr(g_tricord_resource,0xd),resmgr_entry_ptr(g_tricord_resource,0xb),tricord_log_next);
+    local_2c = newwins_button_init(local_7c,param_1,0x103,0x145,0x128,0x160,resmgr_entry_ptr(g_tricord_resource,0xc),resmgr_entry_ptr(g_tricord_resource,0xd),resmgr_entry_ptr(g_tricord_resource,0xb),tricord_log_next);
   }
   else {
     local_2c = (int *)0x0;
@@ -490,7 +490,7 @@ void tricord_40d2c(undefined4 param_1)
   local_78 = util_alloc_zeroed(0x4c,"..\\objects\\tricord.cpp",0x1a2);
   local_74 = local_78;
   if (local_78 != (void *)0x0) {
-    local_28 = newwins_1c959(local_74,param_1,0x100,0x1b3,0x178,0x1dc,resmgr_entry_ptr(g_tricord_resource,0xe),resmgr_entry_ptr(g_tricord_resource,0xf),0,tricord_4084e);
+    local_28 = newwins_button_init(local_74,param_1,0x100,0x1b3,0x178,0x1dc,resmgr_entry_ptr(g_tricord_resource,0xe),resmgr_entry_ptr(g_tricord_resource,0xf),0,tricord_4084e);
   }
   else {
     local_28 = (int *)0x0;
@@ -499,7 +499,7 @@ void tricord_40d2c(undefined4 param_1)
   local_6c = util_alloc_zeroed(0x38,"..\\objects\\tricord.cpp",0x1a9);
   local_68 = local_6c;
   if (local_6c != (void *)0x0) {
-    local_24 = newwins_1ae45(local_6c,param_1,0x31,0x12a,0x48,0x169,0);
+    local_24 = newwins_window_init(local_6c,param_1,0x31,0x12a,0x48,0x169,0);
   }
   else {
     local_24 = (int *)0x0;
@@ -516,7 +516,7 @@ void tricord_40d2c(undefined4 param_1)
   local_64 = util_alloc_zeroed(0x38,"..\\objects\\tricord.cpp",0x1ad);
   local_60 = local_64;
   if (local_64 != (void *)0x0) {
-    local_20 = newwins_1ae45(local_64,param_1,0x32,0xa5,0x46,0xb6,0);
+    local_20 = newwins_window_init(local_64,param_1,0x32,0xa5,0x46,0xb6,0);
   }
   else {
     local_20 = (int *)0x0;
@@ -525,7 +525,7 @@ void tricord_40d2c(undefined4 param_1)
   local_5c = util_alloc_zeroed(0x38,"..\\objects\\tricord.cpp",0x1ae);
   local_58 = local_5c;
   if (local_5c != (void *)0x0) {
-    local_1c = newwins_1ae45(local_5c,param_1,0x32,0x104,0x46,0x115,0);
+    local_1c = newwins_window_init(local_5c,param_1,0x32,0x104,0x46,0x115,0);
   }
   else {
     local_1c = (int *)0x0;
@@ -534,7 +534,7 @@ void tricord_40d2c(undefined4 param_1)
   local_54 = util_alloc_zeroed(0x38,"..\\objects\\tricord.cpp",0x1af);
   local_50 = local_54;
   if (local_54 != (void *)0x0) {
-    local_18 = newwins_1ae45(local_54,param_1,0xe2,0x149,0xf6,0x15a,0);
+    local_18 = newwins_window_init(local_54,param_1,0xe2,0x149,0xf6,0x15a,0);
   }
   else {
     local_18 = (int *)0x0;
@@ -543,7 +543,7 @@ void tricord_40d2c(undefined4 param_1)
   local_4c = util_alloc_zeroed(0x38,"..\\objects\\tricord.cpp",0x1b0);
   local_48 = local_4c;
   if (local_4c != (void *)0x0) {
-    local_14 = newwins_1ae45(local_4c,param_1,0x14e,0x149,0x162,0x15a,0);
+    local_14 = newwins_window_init(local_4c,param_1,0x14e,0x149,0x162,0x15a,0);
   }
   else {
     local_14 = (int *)0x0;
@@ -558,7 +558,7 @@ void tricord_40d2c(undefined4 param_1)
   local_40 = util_alloc_zeroed(0x38,"..\\objects\\tricord.cpp",0x1b8);
   local_3c = local_40;
   if (local_40 != (void *)0x0) {
-    local_b0 = newwins_1ae45(local_40,param_1,0x79,0x61,0x157,0x11f,0);
+    local_b0 = newwins_window_init(local_40,param_1,0x79,0x61,0x157,0x11f,0);
   }
   else {
     local_b0 = (int *)0x0;
@@ -711,7 +711,7 @@ void tricord_4158d(int param_1,int param_2)
   }
   for (local_3c = 0; local_3c < 5; local_3c++) {
     if ((&g_tricord_button_a)[local_3c] != 0) {
-      util_free((Menu *)newwins_1cad6((&g_tricord_button_a)[local_3c],0));
+      util_free((Menu *)newwins_button_destroy((&g_tricord_button_a)[local_3c],0));
     }
   }
   if (g_tricord_resource != 0) {

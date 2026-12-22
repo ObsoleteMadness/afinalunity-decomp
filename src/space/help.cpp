@@ -295,7 +295,7 @@ void help_98042(void)
     local_18 = (int *)0x0;
   }
   sprite_2421e(local_18,0x140,0x1a2,0x29a);
-  newwins_20d30(local_18);
+  newwins_sprite_show(local_18);
   newwins_run_window_events(&g_main_window,0);
   awayteam_update_span_bounds(0,0,0x27f,0x1df);
   if (local_18 != (int *)0x0) {

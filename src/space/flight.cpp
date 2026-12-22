@@ -408,13 +408,13 @@ void flight_combined_reactor_output(int ship)
   awayteam_update_span_bounds(0, 0, 0x27f, 0x1df);
   spr1 = new("..\\space\\flight.cpp", 0x75c) Sprite("viewscan.spr", 0);
   adminmnu_set_layer(spr1, 0xfffff830);
-  newwins_20d30(spr1);
+  newwins_sprite_show(spr1);
   spr2 = new("..\\space\\flight.cpp", 0x760) Sprite("viewscr.spr", 0);
   adminmnu_set_layer(spr2, 0xfffffa24);
-  newwins_20d30(spr2);
+  newwins_sprite_show(spr2);
   spr3 = new("..\\space\\flight.cpp", 0x764) Sprite("vwwarped.spr", 0);
   adminmnu_set_layer(spr3, 0xfffffa24);
-  newwins_20d30(spr3);
+  newwins_sprite_show(spr3);
   endTime = g_game_clock + 0x369;
   do {
     newwins_run_window_events(&g_main_window, 0);

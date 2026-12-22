@@ -54,7 +54,7 @@ void object_unload(Object *object);                        /**< DOS 0xa8ae4 */
 Object *object_find_loaded(int id);                        /**< DOS 0xa9023 */
 void sounds_enable_ambient(char unknown);
 void sounds_set_master_volume(int volume);
-void newwins_1bdea(void *window);
+void newwins_discard_backgrounds(void *window);
 void regions_cannot_load_screen(int world, int screen);    /**< DOS 0x3fbb7 */
 void awayteam_update_span_bounds(int left, int top, int right, int bottom);
 void awaycurs_bad_timer_val(int advice, int timer);        /**< DOS 0x3ccc4 */
@@ -64,7 +64,7 @@ int diff_add_object_to_screen(int screen, int world);      /**< DOS 0xad1e7 the 
 Object *object_load(int id);                               /**< DOS 0xa7a3b */
 void result_move_object(Object *object, int stand);        /**< DOS 0xa52f8 */
 void awaycurs_3fa61(char mode, int x, int y, dword *region, short *out);
-void newwins_20d30(void *sprite);
+void newwins_sprite_show(void *sprite);
 void sprite_24749(void *sprite, int region);
 void sprite_2421e(void *sprite, int x, int y, int region);
 void sprite_24090(void *sprite);
@@ -329,7 +329,7 @@ void load_screen(int screen, char reload)
         g_vmstate->flag0 = 0;
         sounds_enable_ambient(0);
         sounds_set_master_volume(0x7fff);
-        newwins_1bdea(g_main_window);
+        newwins_discard_backgrounds(g_main_window);
         current = 0;
         previous = 0;
         for (node = (ListNode *)g_world_screens; node != 0; node = node->next) {
@@ -455,7 +455,7 @@ WorldScreen *screen_build_object_list(int screen, WorldScreenNode *screens)
                 if (object->sprite != 0 && object->spriteKind == 1) {
                     int region;
 
-                    newwins_20d30(object->sprite);
+                    newwins_sprite_show(object->sprite);
                     awaycurs_3fa61(2, object->x, object->y, &object->region, (short *)&region);
                     sprite_24749(object->sprite, region);
                     if (object->x != -1 && object->y != -1) {
@@ -521,7 +521,7 @@ void screen_place_away_team(void *team, char keep, char place, int position)
 
             if (member->sprite != 0) {
                 if ((signed char)member->screen == g_vmstate->screen) {
-                    newwins_20d30(member->sprite);
+                    newwins_sprite_show(member->sprite);
                     if (list != g_vmstate->lists[L_STUNNED]) {
                         place_here = 0;
                     }
@@ -606,7 +606,7 @@ void screen_place_away_team(void *team, char keep, char place, int position)
                 adminmnu_set_layer(member->sprite, -member->y);
                 bridge_62b9c(member->sprite, member);
                 member->spriteKind = 1;
-                newwins_20d30(member->sprite);
+                newwins_sprite_show(member->sprite);
                 slot++;
             }
             if (member->sprite != 0 && IS_CLEAR(member->flags.packed, 0x20)) {

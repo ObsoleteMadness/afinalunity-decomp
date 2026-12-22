@@ -95,7 +95,7 @@ int awaycurs_3fa61(char mode, int x, int y, dword *region, int *scale);   /**< D
 void sprite_24749(void *sprite, int scale);            /**< DOS 0x24749 [inf] sets the sprite's scale (0x100 = 1) */
 void sprite_2421e(void *sprite, int x, int y, dword region);   /**< DOS 0x2421e [inf] places the sprite */
 void sprite_24090(void *sprite);                       /**< DOS 0x24090 */
-void newwins_20d30(void *sprite);                      /**< DOS 0x20d30 */
+void newwins_sprite_show(void *sprite);                      /**< DOS 0x20d30 */
 void bridge_62b9c(void *sprite, Object *object);       /**< DOS 0x62b9c */
 void adminmnu_set_layer(void *sprite, int depth);          /**< DOS 0x124b8 [inf] sets the drawing depth */
 extern byte g_main_window[];                           /**< DOS 0x18aa44 */
@@ -179,7 +179,7 @@ void talk_string(int world, Object *object, int speaker, char *text, int value4,
 char *lib3d_stock_fail_line(int kind, int who, int flags);                                           /**< DOS 0xb0874 */
 extern int g_talk_1683c0;                              /**< DOS 0x1683c0 cleared while a stock line is said [inf] */
 
-/** The animation state newwins_20cec returns for a sprite [inf]. */
+/** The animation state newwins_sprite_get_object returns for a sprite [inf]. */
 struct SpriteAnim {
     byte unknown_00[0xc];
     short frame;          /**< +0x0c */
@@ -191,7 +191,7 @@ struct SpriteAnim {
 int sprite_42ec0(void *sprite);                        /**< DOS 0x42ec0 [inf] the sprite's x */
 int sprite_42e9c(void *sprite);                        /**< DOS 0x42e9c [inf] the sprite's y */
 void sprite_2421e(void *sprite, int x, int y, int region);
-SpriteAnim *newwins_20cec(void *sprite);
+SpriteAnim *newwins_sprite_get_object(void *sprite);
 void voice_play(char *name, int wait);                /**< DOS 0x43197 */
 extern short g_crew_hurt_voice[9];                     /**< DOS 0x16846c the voice line each crew member says when hit; -1 = none */
 unsigned result_run_entries(CTX *ctx, void *entries);  /**< DOS 0xa26ec */
@@ -228,7 +228,7 @@ extern byte g_main_window[];                           /**< DOS 0x18aa44 */
 void phasanim_start_beam(void *beam, ScreenPoint *from, ScreenPoint *to);
 GameWindow *phasanim_open_beam_window(ScreenPoint *from, ScreenPoint *to);
 void adminmnu_set_layer(void *sprite, int depth);
-int newwins_20d78(void *sprite);                       /**< DOS 0x20d78 [inf] the sprite's depth */
+int newwins_get_layer(void *sprite);                       /**< DOS 0x20d78 [inf] the sprite's depth */
 void awayteam_sprite_pause_walk(void *sprite);
 void awayteam_sprite_stop_walk(void *sprite);
 struct PhaserBeam;
@@ -535,7 +535,7 @@ void object_rebuild_presence(Object *object)
             if (!(object->flags.packed & 0xa0)) {
                 sprite_24090(object->sprite);
             } else {
-                newwins_20d30(object->sprite);
+                newwins_sprite_show(object->sprite);
             }
             if (object->anim != -1) {
                 if (object->anim >= 0) {
@@ -1648,7 +1648,7 @@ void object_crew_hit_effect(void *sprite, int crew, int effect)
     if (abs(origin[0] - sprite_42ec0(sprite)) < 10 && abs(origin[1] - sprite_42e9c(sprite)) < 10) {
         sprite_2421e(sprite, origin[0], origin[1], 0);
     }
-    anim = newwins_20cec(sprite);
+    anim = newwins_sprite_get_object(sprite);
     anim->x = origin[0];
     anim->y = origin[1];
     anim->frame = effect + 0x3c;
@@ -1811,9 +1811,9 @@ void object_fire_phaser(Object *shooter, Object *target)
     phasanim_start_beam(g_phaser_beam, &from, &to);
     beam = phasanim_open_beam_window(&from, &to);
     if (target->sprite) {
-        adminmnu_set_layer(beam, newwins_20d78(target->sprite) - 10);
+        adminmnu_set_layer(beam, newwins_get_layer(target->sprite) - 10);
     } else {
-        adminmnu_set_layer(beam, newwins_20d78(shooter->sprite) - 10);
+        adminmnu_set_layer(beam, newwins_get_layer(shooter->sprite) - 10);
     }
     if (shooter->id < 0x10) {
         awayteam_sprite_pause_walk(shooter->sprite);

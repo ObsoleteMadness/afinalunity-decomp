@@ -15,6 +15,21 @@
 #include "sprite.h"
 #include "protos_loose.h"
 
+/** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] Was Ghidra DAT_0018aa44 (DOS 0x18aa44). */
+#define g_main_window (DAT_0018aa44)
+
+/** Sprite list/manager passed to sprite_update_all. [inf] Was Ghidra DAT_0020fa10 (DOS 0x20fa10). */
+#define g_sprite_list (DAT_0020fa10)
+
+/** Shadow VGA palette, 256 x 3 bytes (0x300). [asm] Was Ghidra DAT_0020f6e8 (DOS 0x20f6e8). */
+#define g_palette (DAT_0020f6e8)
+
+/** Script argument (0xffffffff = none) handed to the viewscreen/flight movie code. [inf] Was Ghidra DAT_00167f8c (DOS 0x167f8c). */
+#define g_viewscr_trigger_arg (DAT_00167f8c)
+
+/** Record passed to viewscr_638dd. [inf] Was Ghidra DAT_00210980 (DOS 0x210980). */
+#define g_viewscr_record (DAT_00210980)
+
 extern "C" int runtime_b0b03(char *dst, const char *fmt, ...);
 
 void viewscr_638a8(void);
@@ -35,7 +50,9 @@ struct ViewscreenTrigger {
 
 #define g_speech_bubble_pos (*(BubbleBounds *)((char *)&DAT_00102f16 + 2))
 #define g_viewscr_trigger   (*(ViewscreenTrigger *)&DAT_0021157c)
+/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] Was Ghidra DAT_00105340 (DOS 0x105340). */
 #define g_screen_w_int      (*(int *)&DAT_00105340)
+/** Framebuffer height in pixels. [asm] Was Ghidra DAT_00105344 (DOS 0x105344). */
 #define g_screen_h_int      (*(int *)&DAT_00105344)
 
 /** @brief Run an interactive or scripted bridge viewscreen communication session.
@@ -47,7 +64,7 @@ undefined4 bridge_viewscreen_session(int is_scripted, undefined4 target_id)
   while (key_read() != 0) {
   }
   uint8_t saved_palette[768];
-  memcpy(saved_palette, &DAT_0020f6e8, 0x300);
+  memcpy(saved_palette, &g_palette, 0x300);
   cpputils_1499c("viewscr.rm", 0x23);
   awayteam_update_span_bounds(0, 0, g_screen_w_int - 1, g_screen_h_int - 1);
   BubbleBounds saved_bubble;
@@ -69,7 +86,7 @@ undefined4 bridge_viewscreen_session(int is_scripted, undefined4 target_id)
   newwins_1df4a(0xffffffff, 0xffffffff, 0);
   newwins_1df75(0, 0xffffffff);
   sounds_set_channel_mode(2, 3);
-  memcpy(&DAT_0020f6e8, saved_palette, 0x300);
+  memcpy(&g_palette, saved_palette, 0x300);
   delete scan_sprite;
   if (g_viewscr_trigger.script_arg0 != -1) {
     switch (g_viewscr_trigger.action) {
@@ -77,7 +94,7 @@ undefined4 bridge_viewscreen_session(int is_scripted, undefined4 target_id)
       return 1;
     case 10:
     case 16:
-      DAT_00167f8c = g_viewscr_trigger.script_arg0;
+      g_viewscr_trigger_arg = g_viewscr_trigger.script_arg0;
       g_viewscr_trigger.script_arg0 = -1;
       return 7;
     }
@@ -93,18 +110,18 @@ char *viewscr_pick_sprite(undefined4 obj_id)
   if (obj != 0 && *(short *)((char *)obj + 0xe) != -1 && *(short *)((char *)obj + 0xe) != -2) {
     obj[4] = 0x140;
     obj[5] = 0xf0;
-    return (char *)sprite_24e12(&DAT_0020fa10, *(short *)((char *)obj + 0xe), 0);
+    return (char *)sprite_24e12(&g_sprite_list, *(short *)((char *)obj + 0xe), 0);
   }
   obj = object_find(0x5f0100);
   if (*(short *)((char *)obj + 0xc) != -1) {
-    return (char *)sprite_24e12(&DAT_0020fa10, *(short *)((char *)obj + 0xc), 0);
+    return (char *)sprite_24e12(&g_sprite_list, *(short *)((char *)obj + 0xc), 0);
   }
   if (*(signed char *)(g_ast_stat + 0xc)) {
     if ((*(int *)(g_ast_stat + 0x23b) >> 0x18) == 0) {
-      return (char *)sprite_24e12(&DAT_0020fa10, 0x30b, 0);
+      return (char *)sprite_24e12(&g_sprite_list, 0x30b, 0);
     }
   }
-  return (char *)sprite_24e12(&DAT_0020fa10, 0x30f, 0);
+  return (char *)sprite_24e12(&g_sprite_list, 0x30f, 0);
 }
 
 /** @brief Run a scripted incoming viewscreen transmission using the pending trigger parameters.
@@ -118,7 +135,7 @@ void viewscr_635fb(undefined4 unused_target)
   sprite_24492(contact_sprite, 0);
   adminmnu_124b8(contact_sprite, 1000);
   newwins_1df75(contact_sprite, g_viewscr_trigger.object_id);
-  newwins_run_window_events(&DAT_0018aa44, 0);
+  newwins_run_window_events(&g_main_window, 0);
   runtime_b0b03(cmd_buf, "@%d,%d,%d", 0x5f, (int)g_viewscr_trigger.script_arg0, (int)g_viewscr_trigger.script_arg1);
   g_viewscr_trigger.script_arg0 = -1;
   g_viewscr_trigger.action = 0xff;
@@ -139,7 +156,7 @@ void viewscr_hail(undefined4 target_id)
     sprite_24492(contact_sprite, 0);
     adminmnu_124b8(contact_sprite, 1000);
     newwins_1df75(contact_sprite, contact->id);
-    newwins_run_window_events(&DAT_0018aa44, 0);
+    newwins_run_window_events(&g_main_window, 0);
     g_vmstate->world = 0x5f;
     talk_string(0x5f, contact, 0, contact->talk, contact->field22_0x38,
                 *(short *)((char *)&contact->field22_0x38 + 4), contact->field21_0x34);
@@ -151,7 +168,7 @@ void viewscr_hail(undefined4 target_id)
  *  @note [asm] DOS VA 0x638a8, 31 bytes. */
 void viewscr_638a8(void)
 {
-  viewscr_638dd(&DAT_00210980);
+  viewscr_638dd(&g_viewscr_record);
 }
 
 /** @brief Refresh the astrogation viewscreen state.

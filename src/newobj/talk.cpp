@@ -26,6 +26,7 @@
 #define g_screen_width  (*(int *)&DAT_00105340)
 /** Framebuffer height in pixels. [asm] Was Ghidra DAT_00105344 (DOS 0x105344). */
 #define g_screen_height (*(int *)&DAT_00105344)
+/** Buffer for the voice (.vac) file name of the current talk line. [inf] Was Ghidra DAT_002115e0 (DOS 0x2115e0). */
 #define g_vac_filename  ((char *)&DAT_002115e0)
 
 /** The speech bubble window (0x158 bytes). */

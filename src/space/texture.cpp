@@ -262,7 +262,8 @@ int texture_hit_chance(int ship)
   size_factor = radius / 2460.0 * 0.3 + 0.7;
   range_factor = (11255.0 - distance) / 11255.0 * 0.1 + 0.9;
   speed_abs = TEXTURE_FABS(speed);
-  return (TEXTURE_FABS(1 - speed_abs * TEXTURE_FABS(1 - size_factor * range_factor)) * 100.0);
+  int chance = TEXTURE_FABS(1 - speed_abs * TEXTURE_FABS(1 - size_factor * range_factor)) * 100.0;
+  return chance;
 }
 
 undefined4 * texture_88da0(char *param_1)

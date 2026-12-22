@@ -4,7 +4,7 @@
 SPEC is a Python file that calls  E("function", old, new1, new2, ...)  : `old` must occur in the function (or, failing that, in its file);
 the best alternative is kept when the similarity rises or the function becomes exact.  Edits of one function are tried in order, each on
 top of the ones kept.  F(...) takes the same arguments but keeps the best alternative even when the score does not rise (a step that only
-pays off with the next edit).  G("function", [(old, new), ...], [(old, new), ...]) tries whole groups of replacements at once.  Files run in parallel.   [asm]"""
+pays off with the next edit).  G("function", [(old, new), ...], [(old, new), ...]) tries whole groups of replacements at once (FG forces).  Files run in parallel.   [asm]"""
 import sys, pathlib, tempfile, collections
 R = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(R / "tools/src"))
@@ -20,7 +20,8 @@ def main():
         def f(func, old, *new): byfile.setdefault(idx[func], []).append((func, old, new, force))
         return f
     exec(compile(pathlib.Path(spec).read_text("utf-8"), spec, "exec"), {"E": add(False), "F": add(True),
-          "G": lambda func, *groups: byfile.setdefault(idx[func], []).append((func, None, groups, False))})
+          "G": lambda func, *groups: byfile.setdefault(idx[func], []).append((func, None, groups, False)),
+          "FG": lambda func, *groups: byfile.setdefault(idx[func], []).append((func, None, groups, True))})
     def one(item):
         f, edits = item; log = []; targets = {}; best = {}
         path = R / "trek" / f; raw = path.read_bytes().decode("utf-8"); text = raw.replace("\r\n", "\n")
@@ -42,6 +43,7 @@ def main():
                     else: log.append((func, "NOT FOUND " + old[:70].replace("\n", " "))); break
                 if not c: continue
                 s = list(ex.map(lambda i: t.score(c[i], tmp, i) or (0, False), range(len(c))))
+                if not all(x[0] for x in s): log.append((func, "compile error: " + next((l for l in str(t.err).splitlines() if "Error" in l), "")[-110:]))
                 k = max(range(len(c)), key=lambda i: (s[i][1], s[i][0]))
                 if (s[k][1], s[k][0]) > (best[func][1], best[func][0]) or force and s[k][0]:
                     log.append((func, f"{best[func][0]:.4f} -> {'EXACT' if s[k][1] else format(s[k][0], '.4f')}  [{k}]")); text = c[k]; best[func] = s[k]

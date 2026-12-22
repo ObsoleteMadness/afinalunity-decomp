@@ -855,11 +855,11 @@ char camera_9031e(void)
   uint ang_x;
   int ship;
   uint ang_y;
-  uint ang_z;
-  float pos_z;
-  undefined *mat;
   float pos_x;
   float pos_y;
+  undefined *mat;
+  uint ang_z;
+  float pos_z;
 
   ship = *(int *)(*(int *)&g_Camera_211344->field_0x28 + 4);
   pos_x = *(float *)(ship + 0x498);
@@ -1410,11 +1410,6 @@ void camera_91770(int out_ptrs, int units_base, uint ship_class)
   case 0:
   case 1:
   case 3:
-  case 4:
-  case 5:
-  case 6:
-  case 7:
-  case 8:
   case 9:
   default:
     *(int *)(out_ptrs + 0x24) = units_base + 0x924;

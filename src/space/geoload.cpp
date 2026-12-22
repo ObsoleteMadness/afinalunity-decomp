@@ -743,21 +743,19 @@ void geoload_update_ship(int param_1)
 uint geoload_select_target(int slot)
 
 {
-  uint selected_ship;
-  
   if (slot >= *(uint *)g_Combat_211380) {
-    selected_ship = 0;
+    return 0;
   }
   else {
     if (*(int *)(*(int *)(&g_Combat_211380->field_0x10 + slot * 4) + 0x15) >> 0x18 == 2) {
-      selected_ship = 0;
+      return 0;
     }
     else if (*(int *)(*(int *)(&g_Combat_211380->field_0x10 + slot * 4) + 0x24) != 0) {
-      selected_ship = 0;
+      return 0;
     }
     else {
       if (!!(texture_8ac6f(*(undefined4 *)(&g_Combat_211380->field_0x10 + slot * 4)))) {
-        selected_ship = 0;
+        return 0;
       }
       else {
         if (*(int *)&g_Combat_211380->field_0x4 != 0) {
@@ -772,11 +770,10 @@ uint geoload_select_target(int slot)
           *(undefined4 *)(*(int *)&g_Combat_211380->field_0xc + 0x548) =
                *(undefined4 *)&g_Combat_211380->field_0x4;
         }
-        selected_ship = *(uint *)&g_Combat_211380->field_0x4;
+        return *(uint *)&g_Combat_211380->field_0x4;
       }
     }
   }
-  return selected_ship;
 }
 
 extern int g_ship_type_count[13]; /**< DOS 0x21138c: live ships per ship type */

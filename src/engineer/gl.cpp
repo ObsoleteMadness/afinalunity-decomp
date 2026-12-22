@@ -326,6 +326,9 @@ void gl_damage_reset(void)
 extern char g_unit_gauges[];          /**< DOS 0x161364: engineering gauges, 0x30 bytes each */
 extern int g_shield_unit_order[8];    /**< DOS 0x164bac: shield gauge i shows unit 0, 6, 1, 7, 2, 4, 5, 3 */
 
+/** One gauge of the engineering display (g_unit_gauges). [asm] gl_link_unit_gauges */
+struct GaugeRecord { int limit; int percent; byte unknown_08[0x24]; char *unit; /**< +0x2c */ };
+
 /** Link each engineering unit to its two gauges (0x30-byte records at 0x161364: gauge 2i+1 its power, gauge 2i its
  *  damage; gauges 0-15 show the shields in g_shield_unit_order) and fill them: power % (+0x30 / +0x38 at +4, +0x34 /
  *  +0x38 at +0) and damage (+0x64, +0x60 per 180, in percent).  Non-player ships that have a crew record (+0x4c) get
@@ -857,7 +860,7 @@ void gl_71af9(void)
 {
   DAT_00210d38 = (undefined4)(&DAT_00210b38);
   DAT_00210d3c = (undefined4)(&g_pal_queue_buf_data);
-  DAT_00210b38 = 0;
+  *(char *)DAT_00210d38 = 0;
   return;
 }
 

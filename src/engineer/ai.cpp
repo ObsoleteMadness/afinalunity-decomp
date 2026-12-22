@@ -147,20 +147,20 @@ void ai_entity_pointer_within(int param_1)
 int ai_enemy_hps(int param_1)
 
 {
-  int local_34;
   int local_30;
   int local_2c;
   int local_28;
   int local_24;
-  int local_20;
+  int local_34;
   int local_1c;
-  int local_18;
   int local_14;
 
   local_1c = *(int *)(param_1 + 0x4c);
   local_30 = damage_6f8d1(param_1);
   local_2c = damage_6f99f(param_1);
   local_28 = ship_units08_11_percent(param_1);
+  int local_20;
+
   local_24 = ship_units15_16_percent(param_1);
   if (local_30 > 0) {
     *(byte *)(local_1c + 0x2a) &= 0xdf;
@@ -187,8 +187,11 @@ int ai_enemy_hps(int param_1)
     *(byte *)(local_1c + 0x2a) |= 0x10;
   }
   local_1c = local_30 * 2 + (local_2c * 3 + local_28) + local_24 * 2 >> 3;
-  mono_print("enemy hps: %d\n",local_1c);
-  return local_1c;
+  {
+    mono_print("enemy hps: %d\n",local_1c);
+    return local_1c;
+    int local_18;
+  }
 }
 
 extern undefined * PTR_FUN_001656a8;
@@ -660,7 +663,7 @@ void ai_7696e(Object *param_1)
 undefined4 ai_769ad(int param_1,int param_2)
 
 {
-  int iVar1;
+  int local_30;
   uint uVar2;
 
   undefined1 local_4c [4];
@@ -670,7 +673,7 @@ undefined4 ai_769ad(int param_1,int param_2)
   undefined4 local_3c;
   undefined4 local_38;
   int *local_34;
-  int local_30;
+  int iVar1;
   int local_2c;
   uint local_28;
   int *local_24;
@@ -766,8 +769,8 @@ void ai_76b95(int param_1)
     local_18 = 0xffffffff;
     local_14 = 0xffffffff;
     if (*(int * )(param_1 + 0x24) == 0) {
-      if (0 < *(int * )(param_1 + 0x44)) {
-        if ((*(int * )(param_1 + 0x44) < *(int * )(param_1 + 0x40) && (*(signed char * )(*(int * )(*(int * )(param_1 + 0xcc) + 0x44) + 10) == (signed char)'\0'))) {
+      if (0 < *(int * )(param_1 + 0x44) && *(int * )(param_1 + 0x44) < *(int * )(param_1 + 0x40)) {
+        if (((*(signed char * )(*(int * )(*(int * )(param_1 + 0xcc) + 0x44) + 10) == (signed char)'\0'))) {
           ai_7703a(local_28);
         }
       }

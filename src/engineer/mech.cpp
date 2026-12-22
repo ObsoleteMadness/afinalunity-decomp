@@ -798,13 +798,7 @@ void mech_6bbe0(int param_1)
 
 {
   if (DAT_001896a0 != 0) {
-    if (*(unsigned char *)(DAT_001896a0 + 0xac) == (signed char)'\0') {
-      *(undefined1 *)(DAT_001896a0 + 0xac) = 1;
-  int local_14;
-    }
-    else {
-      *(undefined1 *)(DAT_001896a0 + 0xac) = 0;
-    }
+    *(char *)(DAT_001896a0 + 0xac) == 0 ? *(char *)(DAT_001896a0 + 0xac) = 1 : *(char *)(DAT_001896a0 + 0xac) = 0;
     if (*(signed char *)(DAT_001896a0 + 0xac) != (signed char)'\0') {
       sound_cue_play(6,0);
       sound_cue_queue(9,0);

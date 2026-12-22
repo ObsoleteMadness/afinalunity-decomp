@@ -1532,87 +1532,113 @@ void astro_plot_course(signed char under_way)
   AstroCourse *course = 0;
   AstroCoordPair route;
   AstroCoordPair pair2;
+  AstroCoordPair pair3;
 
   route.set(0,0,0,0,0,0);
   awayteam_save_draw_state();
   awayteam_select_font(2);
-  char unused_flag = 0;
-  AstroCoordPair pair3;
+  char unused_text[4];
+
+  unused_text[0] = 0;
   AstroSector *sector;
 
   sector = &g_sectors[g_selected.loc.sector];
+  float days;
+
   short kind = astro_selection_kind(&g_selected);
   AstroSystem *system;
   AstroPlanet *planet;
   AstroPoint from;
-  AstroPoint to;
 
-  if (kind != -1) {
-    if ((unsigned char)kind != 0xff && ((bool)(kind & 0x20))) {
-      system = &sector->systems[g_selected.loc.system];
-      kind = astro_place_kind(&g_selected.loc);
-      if (kind != -1) {
-        universe_gen_planets(system,g_selected.loc.sector);
-        planet = &system->planets[g_selected.loc.planet];
-        if (kind == 0x21) {
-          strcpy(g_course_name,(char *)universe_5cd93(planet));
-          from = system->pos;
-          to = planet->pos;
-          route.a[0] = from.x;
-          route.a[1] = from.y;
-          route.a[2] = from.z;
-          route.b[0] = to.z;
-          route.b[1] = to.y;
-          route.b[2] = to.x;
-          course = new (ASTRO_FILE,0x6b9) AstroCourse((char *)universe_5cd93(planet),from,to,0,-1,g_selected.loc.sector,0x21,
+  {
+    AstroPoint to;
+
+    if (kind != -1) {
+      if ((unsigned char)kind != 0xff && ((bool)(kind & 0x20))) {
+        system = &sector->systems[g_selected.loc.system];
+        kind = astro_place_kind(&g_selected.loc);
+        if (kind != -1) {
+          universe_gen_planets(system,g_selected.loc.sector);
+          planet = &system->planets[g_selected.loc.planet];
+          if (kind == 0x21) {
+            strcpy(g_course_name,(char *)universe_5cd93(planet));
+            from = system->pos;
+            to = planet->pos;
+            route.a[0] = from.x;
+            route.a[1] = from.y;
+            route.a[2] = from.z;
+            route.b[0] = to.z;
+            route.b[1] = to.y;
+            route.b[2] = to.x;
+            course = new (ASTRO_FILE,0x6b9) AstroCourse((char *)universe_5cd93(planet),from,to,0,-1,g_selected.loc.sector,0x21,
                                                       g_selected.loc.system,g_selected.loc.planet,
                                                       ((unsigned short)(g_body_states[system->id] & 8)) ? (signed char)1 : (signed char)0,astro_50ad4());
-          universe_gas_supergiant_planet(sector,system,planet,0,0xd,0xdf,0x14);
-          g_bridge_flag_334 = (undefined4)util_27a08(g_universe_text_buf);
-          universe_free_text(planet);
-        }
-        else if (kind == 0x22) {
-          AstroMoon *moon = &planet->moons[g_selected.loc.moon];
-          from = system->pos;
-          to = moon->pos;
-          route.a[0] = from.x;
-          route.a[1] = from.y;
-          route.a[2] = from.z;
-          route.b[0] = to.z;
-          route.b[1] = to.y;
-          route.b[2] = to.x;
-          strcpy(g_course_name,(char *)universe_5cd5a(moon));
-          course = new (ASTRO_FILE,0x6d2) AstroCourse((char *)universe_5cd5a(moon),from,to,0,-1,g_selected.loc.sector,0x22,
+            universe_gas_supergiant_planet(sector,system,planet,0,0xd,0xdf,0x14);
+            g_bridge_flag_334 = (undefined4)util_27a08(g_universe_text_buf);
+            universe_free_text(planet);
+          }
+          else if (kind == 0x22) {
+            AstroMoon *moon = &planet->moons[g_selected.loc.moon];
+            from = system->pos;
+            to = moon->pos;
+            route.a[0] = from.x;
+            route.a[1] = from.y;
+            route.a[2] = from.z;
+            route.b[0] = to.z;
+            route.b[1] = to.y;
+            route.b[2] = to.x;
+            strcpy(g_course_name,(char *)universe_5cd5a(moon));
+            course = new (ASTRO_FILE,0x6d2) AstroCourse((char *)universe_5cd5a(moon),from,to,0,-1,g_selected.loc.sector,0x22,
                                                       g_selected.loc.system,g_selected.loc.planet,
                                                       moon->flags & 2,astro_50ad4());
-          universe_5c84e(moon,0xd,0xdf,0x14);
-          g_bridge_flag_334 = (signed char)util_27a08(g_universe_text_buf);
-          universe_free_text(moon);
-        }
-        else if (kind == 0x83 || kind == 0x84) {
-          AstroStation *station = system->station;
-          if (station == 0) {
-            sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+            universe_5c84e(moon,0xd,0xdf,0x14);
+            g_bridge_flag_334 = (undefined4)util_27a08(g_universe_text_buf);
+            universe_free_text(moon);
           }
+          else if (kind == 0x83 || kind == 0x84) {
+            AstroStation *station = system->station;
+            if (station == 0) {
+              sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+            }
+            from = system->pos;
+            to = station->pos;
+            route.a[0] = from.x;
+            route.a[1] = from.y;
+            route.a[2] = from.z;
+            route.b[0] = to.z;
+            route.b[1] = to.y;
+            route.b[2] = to.x;
+            strcpy(g_course_name,station->name);
+            course = new (ASTRO_FILE,0x6ef) AstroCourse(station->name,from,to,0,-1,g_selected.loc.sector,kind,
+                                                      g_selected.loc.system,g_selected.loc.planet,1,astro_50ad4());
+            universe_current_status_this((AstroStation *)&station,0xd,0xdf,0x14,system);  /* [asm] 0x44e57: the original passes the address of its local, not the station */
+            g_bridge_flag_334 = (undefined4)util_27a08(g_universe_text_buf);
+            universe_free_text(station);
+          }
+          universe_free_planets(system);
+        }
+        else {
           from = system->pos;
-          to = station->pos;
+          to.x = to.y = to.z = 0;
           route.a[0] = from.x;
           route.a[1] = from.y;
           route.a[2] = from.z;
           route.b[0] = to.z;
           route.b[1] = to.y;
           route.b[2] = to.x;
-          strcpy(g_course_name,station->name);
-          course = new (ASTRO_FILE,0x6ef) AstroCourse(station->name,from,to,0,-1,g_selected.loc.sector,kind,
-                                                      g_selected.loc.system,g_selected.loc.planet,1,astro_50ad4());
-          universe_current_status_this((AstroStation *)&station,0xd,0xdf,0x14,system);  /* [asm] 0x44e57: the original passes the address of its local, not the station */
+          strcpy(g_course_name,(char *)universe_5cdcc(system));
+          course = new (ASTRO_FILE,0x70a) AstroCourse((char *)universe_5cdcc(system),from,to,0,-1,g_selected.loc.sector,0x20,
+                                                    g_selected.loc.system,-1,
+                                                    ((unsigned short)(g_body_states[system->id] & 1) == (unsigned short)1) ? (signed char)1 : (signed char)0,astro_50ad4());
+          universe_system_text(system,g_selected.loc.sector,0xd,0xdf,0x14);
           g_bridge_flag_334 = (undefined4)util_27a08(g_universe_text_buf);
-          universe_free_text(station);
+          universe_free_text(system);
         }
-        universe_free_planets(system);
       }
-      else {
-        from = system->pos;
+      else if ((unsigned char)kind != 0xff && (char)(kind & 0x90) == (char)0x80) {
+        AstroStation *station = &sector->stations[g_selected.loc.station];
+        strcpy(g_course_name,station->name);
+        from = station->pos;
         to.x = to.y = to.z = 0;
         route.a[0] = from.x;
         route.a[1] = from.y;
@@ -1620,77 +1646,58 @@ void astro_plot_course(signed char under_way)
         route.b[0] = to.z;
         route.b[1] = to.y;
         route.b[2] = to.x;
-        strcpy(g_course_name,(char *)universe_5cdcc(system));
-        course = new (ASTRO_FILE,0x70a) AstroCourse((char *)universe_5cdcc(system),from,to,0,-1,g_selected.loc.sector,0x20,
-                                                    g_selected.loc.system,-1,
-                                                    ((unsigned short)(g_body_states[system->id] & 1) == (unsigned short)1) ? (signed char)1 : (signed char)0,astro_50ad4());
-        universe_system_text(system,g_selected.loc.sector,0xd,0xdf,0x14);
-        g_bridge_flag_334 = (undefined4)util_27a08(g_universe_text_buf);
-        universe_free_text(system);
-      }
-    }
-    else if ((unsigned char)kind != 0xff && (char)(kind & 0x90) == (char)0x80) {
-      AstroStation *station = &sector->stations[g_selected.loc.station];
-      strcpy(g_course_name,station->name);
-      from = station->pos;
-      to.x = to.y = to.z = 0;
-      route.a[0] = from.x;
-      route.a[1] = from.y;
-      route.a[2] = from.z;
-      route.b[0] = to.z;
-      route.b[1] = to.y;
-      route.b[2] = to.x;
-      course = new (ASTRO_FILE,0x725) AstroCourse(station->name,from,to,0,-1,g_selected.loc.sector,kind,
+        course = new (ASTRO_FILE,0x725) AstroCourse(station->name,from,to,0,-1,g_selected.loc.sector,kind,
                                                   g_selected.loc.station,-1,1,astro_50ad4());
-    }
-    else if ((unsigned char)kind != 0xff && ((bool)(kind & 0x40))) {
-      AstroBody *body = &sector->bodies[g_selected.loc.body];
-      if (body == 0) {
-        sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
       }
-      from = body->pos;
-      to.x = to.y = to.z = 0;
-      route.a[0] = from.x;
-      route.a[1] = from.y;
-      route.a[2] = from.z;
-      route.b[0] = to.z;
-      route.b[1] = to.y;
-      route.b[2] = to.x;
-      if (((unsigned short)(g_body_states[body->id] & 1) == (unsigned short)1) ? 1 : 0) {
-        strcpy(g_course_name,body->name);
-      }
-      else {
-        strcpy(g_course_name,astro_sector_name(g_selected.loc.sector));
-      }
-      course = new (ASTRO_FILE,0x73d) AstroCourse(g_course_name,from,to,body->unknown_24,-1,g_selected.loc.sector,kind,
+      else if ((unsigned char)kind != 0xff && ((bool)(kind & 0x40))) {
+        AstroBody *body = &sector->bodies[g_selected.loc.body];
+        if (body == 0) {
+          sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+        }
+        from = body->pos;
+        to.x = to.y = to.z = 0;
+        route.a[0] = from.x;
+        route.a[1] = from.y;
+        route.a[2] = from.z;
+        route.b[0] = to.z;
+        route.b[1] = to.y;
+        route.b[2] = to.x;
+        if (((unsigned short)(g_body_states[body->id] & 1) == (unsigned short)1) ? 1 : 0) {
+          strcpy(g_course_name,body->name);
+        }
+        else {
+          strcpy(g_course_name,astro_sector_name(g_selected.loc.sector));
+        }
+        course = new (ASTRO_FILE,0x73d) AstroCourse(g_course_name,from,to,body->unknown_24,-1,g_selected.loc.sector,kind,
                                                   g_selected.loc.body,-1,
                                                   ((unsigned short)(g_body_states[body->id] & 1) == (unsigned short)1) ? (signed char)1 : (signed char)0,astro_50ad4());
-      universe_subspace_distortion_danger(body,0xd,0xdf,0x14);
-      g_bridge_flag_334 = (undefined4)util_27a08(g_universe_text_buf);
-      universe_free_text(body);
+        universe_subspace_distortion_danger(body,0xd,0xdf,0x14);
+        g_bridge_flag_334 = (undefined4)util_27a08(g_universe_text_buf);
+        universe_free_text(body);
+      }
     }
-  }
-  else {
-    from.x = g_astro_screen.space_cell.x * 0x14 + g_astro_screen.sector_cell.x;
-    from.y = g_astro_screen.space_cell.y * 0x14 + g_astro_screen.sector_cell.y;
-    from.z = g_astro_screen.space_cell.z * 0x14 + g_astro_screen.sector_cell.z;
-    to.x = to.y = to.z = 0;
-    route.a[0] = from.x;
-    route.a[1] = from.y;
-    route.a[2] = from.z;
-    route.b[0] = to.z;
-    route.b[1] = to.y;
-    route.b[2] = to.x;
-    strcpy(g_course_name,astro_sector_name(g_selected.loc.sector));
+    else {
+      from.x = g_astro_screen.space_cell.x * 0x14 + g_astro_screen.sector_cell.x;
+      from.y = g_astro_screen.space_cell.y * 0x14 + g_astro_screen.sector_cell.y;
+      from.z = g_astro_screen.space_cell.z * 0x14 + g_astro_screen.sector_cell.z;
+      to.x = to.y = to.z = 0;
+      route.a[0] = from.x;
+      route.a[1] = from.y;
+      route.a[2] = from.z;
+      route.b[0] = to.z;
+      route.b[1] = to.y;
+      route.b[2] = to.x;
+      strcpy(g_course_name,astro_sector_name(g_selected.loc.sector));
+      if (under_way) {
+        course = new (ASTRO_FILE,0x75b) AstroCourse(0,from,to,0,-1,g_selected.loc.sector,-1,-1,-1,0,astro_50ad4());
+      }
+    }
     if (under_way) {
-      course = new (ASTRO_FILE,0x75b) AstroCourse(0,from,to,0,-1,g_selected.loc.sector,-1,-1,-1,0,astro_50ad4());
+      astro_509fc(&g_viewscr_record,course);
+      encountr_schedule_route_triggers(&g_ast->current_space,course,g_sectors,g_astro_screen.warp);
     }
+    g_ast->origin_space = g_ast->current_space;
   }
-  if (under_way) {
-    astro_509fc(&g_viewscr_record,course);
-    encountr_schedule_route_triggers(&g_ast->current_space,course,g_sectors,g_astro_screen.warp);
-  }
-  g_ast->origin_space = g_ast->current_space;
   g_ast->destination_space.x = route.a[0];
   g_ast->destination_space.y = route.a[1];
   g_ast->destination_space.z = route.a[2];
@@ -1699,7 +1706,7 @@ void astro_plot_course(signed char under_way)
     g_ast->destination_system.y = route.b[1];
     g_ast->destination_system.x = route.b[2];
     g_ast->journey_start = g_game_clock;
-    float days = g_astro_screen.distance_parts[0] * 360.0;
+    days = g_astro_screen.distance_parts[0] * 360.0;
     days += g_astro_screen.distance_parts[1] * 30.0;
     days += g_astro_screen.distance_parts[2];
     days += g_astro_screen.distance_parts[3] / 24.0;
@@ -2285,94 +2292,71 @@ extern char * PTR_s_STARS_00159d8c;
 int display_delete_window(int *window); /* DOS 0x279d0 */
 
 // The DOS allocator returns storage separately from the window constructor result.
-#define BUILD_DISPLAY_WINDOW(window, parent, left, top, right, bottom, line) \
-  window##_storage = (int *)util_alloc_zeroed(sizeof(NewwinsWindow), ASTRO_FILE, line); \
-  window##_pending = window##_storage; \
-  if (window##_pending != 0) { \
-    window##_window = newwins_window_init(window##_storage, parent, left, top, right, bottom, 0); \
-  } else { \
-    window##_window = window##_pending; \
-  }
-
-#define ADD_DISPLAY_FILTER(window, index, left, top, right, bottom, line) \
-  BUILD_DISPLAY_WINDOW(window, g_astro_panel_b, left, top, right, bottom, line) \
-  filter = window##_window; \
-  handler.event = WIN_PRESS; \
-  handler.arg = index; \
-  handler.callback = (void *)astro_display_clicked; \
-  newwins_add_item(filter, &handler)
-
 /** @brief The DISPLAY tab's window callback: closes the course panel, builds the display panel's nine filter windows on
  *  first use (each calls astro_display_clicked with its filter number), makes the display panel current and draws it:
  *  the two panel frames, the filter names, and each filter's box lit (0x90) when its bit is set, else dim (0xac).
  *  @note [asm] DOS 0x46d4d. */
 long astro_open_display_panel(void)
 {
-  int *filter;
-  int *root_pending;
-  int *root_storage;
-  int *grid_pending;
-  int *grid_storage;
-  int *systems_pending;
-  int *systems_storage;
-  int *federation_pending;
-  int *federation_storage;
-  int *romulan_pending;
-  int *romulan_storage;
-  int *neutral_pending;
-  int *neutral_storage;
-  int *grid_window;
-  int *nebula_storage;
-  int *nonaligned_pending;
-  int *nonaligned_storage;
-  int *inhabited_pending;
-  int *starbases_storage;
-  int *inhabited_storage;
-  int *nebula_pending;
-  int *starbases_pending;
-  WinHandler handler;
-  int *systems_window;
-  int *federation_window;
-  int *romulan_window;
-  int *neutral_window;
-  int *nebula_window;
-  int *nonaligned_window;
-  int *inhabited_window;
-  int *starbases_window;
-  int closing_window;
-  int closed_result;
   int feature;
-  int y;
 
   if (g_astro_panel_a != 0) {
-    closing_window = g_astro_panel_a;
-    if (closing_window != 0) {
-      {
-        closed_result = display_delete_window(newwins_window_destroy(closing_window,0));
-      }
-    }
-    else {
-      closed_result = 0;
-    }
+    delete (NewwinsWindow *)g_astro_panel_a;
     g_astro_panel_a = 0;
     g_astro_flag_ac = 0;
     g_astro_course_window = 0;
     sprite_hide(g_engine_sprite);
   }
   if (g_astro_panel_b == 0) {
-    int *root_window;
+    WinHandler handler;
+    NewwinsWindow *filter;
 
-    BUILD_DISPLAY_WINDOW(root, &g_main_window, 0, 0, 1, 1, 0xa14)
-    g_astro_panel_b = (long)root_window;
-    ADD_DISPLAY_FILTER(grid, 0, 0x18e, 0x66, 0x209, 0x79, 0xa16);
-    ADD_DISPLAY_FILTER(systems, 1, 0x18e, 0x7e, 0x209, 0x91, 0xa19);
-    ADD_DISPLAY_FILTER(federation, 2, 0x1a7, 0xa9, 0x209, 0xbc, 0xa1c);
-    ADD_DISPLAY_FILTER(romulan, 3, 0x1a7, 0xc1, 0x209, 0xd4, 0xa1f);
-    ADD_DISPLAY_FILTER(neutral, 4, 0x1a7, 0xd9, 0x209, 0xec, 0xa22);
-    ADD_DISPLAY_FILTER(nebula, 5, 0x1a7, 0xf1, 0x209, 0x104, 0xa25);
-    ADD_DISPLAY_FILTER(nonaligned, 6, 0x1a7, 0x109, 0x209, 0x12f, 0xa28);
-    ADD_DISPLAY_FILTER(inhabited, 7, 0x18e, 0x134, 0x209, 0x147, 0xa2b);
-    ADD_DISPLAY_FILTER(starbases, 8, 0x18e, 0x14c, 0x209, 0x15f, 0xa2e);
+    g_astro_panel_b = (long)new (ASTRO_FILE,0xa14) NewwinsWindow(&g_main_window,0,0,1,1,0);
+    filter = new (ASTRO_FILE,0xa16) NewwinsWindow((void *)g_astro_panel_b,0x18e,0x66,0x209,0x79,0);
+    handler.event = WIN_PRESS;
+    handler.arg = 0;
+    handler.callback = (void *)astro_display_clicked;
+    newwins_add_item(filter,&handler);
+    filter = new (ASTRO_FILE,0xa19) NewwinsWindow((void *)g_astro_panel_b,0x18e,0x7e,0x209,0x91,0);
+    handler.event = WIN_PRESS;
+    handler.arg = 1;
+    handler.callback = (void *)astro_display_clicked;
+    newwins_add_item(filter,&handler);
+    filter = new (ASTRO_FILE,0xa1c) NewwinsWindow((void *)g_astro_panel_b,0x1a7,0xa9,0x209,0xbc,0);
+    handler.event = WIN_PRESS;
+    handler.arg = 2;
+    handler.callback = (void *)astro_display_clicked;
+    newwins_add_item(filter,&handler);
+    filter = new (ASTRO_FILE,0xa1f) NewwinsWindow((void *)g_astro_panel_b,0x1a7,0xc1,0x209,0xd4,0);
+    handler.event = WIN_PRESS;
+    handler.arg = 3;
+    handler.callback = (void *)astro_display_clicked;
+    newwins_add_item(filter,&handler);
+    filter = new (ASTRO_FILE,0xa22) NewwinsWindow((void *)g_astro_panel_b,0x1a7,0xd9,0x209,0xec,0);
+    handler.event = WIN_PRESS;
+    handler.arg = 4;
+    handler.callback = (void *)astro_display_clicked;
+    newwins_add_item(filter,&handler);
+    filter = new (ASTRO_FILE,0xa25) NewwinsWindow((void *)g_astro_panel_b,0x1a7,0xf1,0x209,0x104,0);
+    handler.event = WIN_PRESS;
+    handler.arg = 5;
+    handler.callback = (void *)astro_display_clicked;
+    newwins_add_item(filter,&handler);
+    filter = new (ASTRO_FILE,0xa28) NewwinsWindow((void *)g_astro_panel_b,0x1a7,0x109,0x209,0x12f,0);
+    handler.event = WIN_PRESS;
+    handler.arg = 6;
+    handler.callback = (void *)astro_display_clicked;
+    newwins_add_item(filter,&handler);
+    filter = new (ASTRO_FILE,0xa2b) NewwinsWindow((void *)g_astro_panel_b,0x18e,0x134,0x209,0x147,0);
+    handler.event = WIN_PRESS;
+    handler.arg = 7;
+    handler.callback = (void *)astro_display_clicked;
+    newwins_add_item(filter,&handler);
+    filter = new (ASTRO_FILE,0xa2e) NewwinsWindow((void *)g_astro_panel_b,0x18e,0x14c,0x209,0x15f,0);
+    handler.event = WIN_PRESS;
+    handler.arg = 8;
+    handler.callback = (void *)astro_display_clicked;
+    newwins_add_item(filter,&handler);
   }
   g_astro_screen.which_panel = 2;
   awayteam_save_draw_state();
@@ -2401,6 +2385,8 @@ long astro_open_display_panel(void)
     cpputils_fill_rect(0x18e,0x7e,0x208,0x90,0xac);
   }
   for (feature = 0; feature < 5; feature++) {
+    int y;
+
     y = feature * 0x18 + 0xa9;
     if ((*(int *)((char *)&g_astro_screen.show_systems - 2) >> 16) & 1 << feature) {
       cpputils_fill_rect(0x1a7,y,0x208,y + 0x12,0x90);
@@ -2415,14 +2401,16 @@ long astro_open_display_panel(void)
   else {
     cpputils_fill_rect(0x1a7,0x134,0x208,0x146,0xac);
   }
-  if ((*(int *)((char *)&g_astro_screen.show_features - 2) >> 16) & 8) {
-    cpputils_fill_rect(0x1a7,0x14c,0x208,0x15e,0x90);
+  {
+    if ((*(int *)((char *)&g_astro_screen.show_features - 2) >> 16) & 8) {
+      cpputils_fill_rect(0x1a7,0x14c,0x208,0x15e,0x90);
+    }
+    else {
+      cpputils_fill_rect(0x1a7,0x14c,0x208,0x15e,0xac);
+    }
+    awayteam_update_span_bounds(0,0,g_screen_width - 1,g_screen_height - 1);
+    awayteam_restore_draw_state();
   }
-  else {
-    cpputils_fill_rect(0x1a7,0x14c,0x208,0x15e,0xac);
-  }
-  awayteam_update_span_bounds(0,0,g_screen_width - 1,g_screen_height - 1);
-  awayteam_restore_draw_state();
   return -1;
 }
 
@@ -3795,190 +3783,205 @@ extern "C" void *copy_sector_screen_point(short *destination, const short *point
  *  @note [asm] DOS VA 0x4b746, 2900 bytes. */
 void astro_draw_sector_view(void)
 {
-  void *util_alloc_zeroed_b(size_t bytes, undefined4 file, undefined4 line);
-  void util_free(Menu *buffer);
-
-  void astgrid_set_view(undefined4 azimuth, undefined4 elevation, undefined4 *origin, Menu *point, undefined4 scale);
-
-  SectorProjection frame;
-  frame.point_result = astromap_coord2_init((Coord2 *)frame.screen_pt, 0xc2, 0xb8);
-  frame.floor_result = construct_sector_screen_points(frame.floor_tri, 3, &astro_sector_screen_points_cb);
-  frame.lifetime_flags = 1;
-  frame.box_result = astromap_pos_construct((AstroPos *)frame.temporary_box);
-  frame.lifetime_flags = 0;
+  ScreenPoint screen_pt(0xc2,0xb8);
+  ScreenPoint floor_tri[3];
+  int item_count;
+  AstroCoordPair temporary_box;
+  AstroPoint corner;
+  bool grid_behind;
+  AstroPoint origin;
+  AstroStation *station;
+  AstroSystem *sys;
+  float triangle_a_x;
+  int image;
+  short selection_x;
+  float triangle_c_y;
+  float triangle_a_y;
+  SectorDrawItem *cur;
+  int scale;
+  AstroSector *sector;
+  float triangle_c_x;
+  float interpolated_floor_y;
+  float triangle_b_x;
+  AstroBox *box;
+  AstroBody *body;
+  float depth;
+  SectorDrawItem *items;
+  float triangle_b_y;
+  short ship_base_x;
+  short i;
+  short selection_y;
+  long sector_idx;
+  short kind;
+  signed char grid_flag;
 
   /* Center the sector projection at the midpoint of the 20x20x20 sector cube. */
-  frame.origin.x = g_astro_screen.space_cell.x * SECTOR_UNITS_PER_CELL + 10;
-  frame.origin.y = g_astro_screen.space_cell.y * SECTOR_UNITS_PER_CELL + 10;
-  frame.origin.z = g_astro_screen.space_cell.z * SECTOR_UNITS_PER_CELL + 10;
-  astgrid_set_view(g_astro_screen.azimuth, g_astro_screen.elevation, (undefined4 *)&frame.origin,
-                   (Menu *)copy_sector_screen_point(frame.projection_center, frame.screen_pt), 0xd2);
-  frame.origin.x -= 10;
-  frame.origin.y -= 10;
-  frame.origin.z -= 10;
-
+  origin.x = g_astro_screen.space_cell.x * SECTOR_UNITS_PER_CELL + 10;
+  origin.y = g_astro_screen.space_cell.y * SECTOR_UNITS_PER_CELL + 10;
+  origin.z = g_astro_screen.space_cell.z * SECTOR_UNITS_PER_CELL + 10;
+  astgrid_set_view(g_astro_screen.azimuth, g_astro_screen.elevation, &origin,screen_pt,0xd2);
+  origin.x -= 10;
+  origin.y -= 10;
+  origin.z -= 10;
   /* Test the winding/orientation of the sector floor to decide grid draw order. */
-  frame.corner.x = g_astro_screen.space_cell.x * SECTOR_UNITS_PER_CELL;
-  frame.corner.y = g_astro_screen.space_cell.y * SECTOR_UNITS_PER_CELL;
-  frame.corner.z = g_astro_screen.space_cell.z * SECTOR_UNITS_PER_CELL;
-  astgrid_project(frame.corner, *(ScreenPoint *)frame.floor_tri[0]);
-  frame.corner.x += SECTOR_UNITS_PER_CELL;
-  astgrid_project(frame.corner, *(ScreenPoint *)frame.floor_tri[1]);
-  frame.corner.z += SECTOR_UNITS_PER_CELL;
-  astgrid_project(frame.corner, *(ScreenPoint *)frame.floor_tri[2]);
-
-  frame.triangle_a_x = (float)(short)phasanim_42e30((Menu *)frame.floor_tri[0]);
-  frame.triangle_a_y = (float)(short)phasanim_42e10((Menu *)frame.floor_tri[0]);
-  frame.triangle_b_x = (float)(short)phasanim_42e30((Menu *)frame.floor_tri[1]);
-  frame.triangle_b_y = (float)(short)phasanim_42e10((Menu *)frame.floor_tri[1]);
-  frame.triangle_c_x = (float)(short)phasanim_42e30((Menu *)frame.floor_tri[2]);
-  frame.triangle_c_y = (float)(short)phasanim_42e10((Menu *)frame.floor_tri[2]);
-
-  if ((short)phasanim_42e30((Menu *)frame.floor_tri[2]) > (short)phasanim_42e30((Menu *)frame.floor_tri[1])) {
-    frame.interpolated_floor_y = ((frame.triangle_a_x - frame.triangle_b_x) / (frame.triangle_c_x - frame.triangle_b_x)) * (frame.triangle_c_y - frame.triangle_b_y) + frame.triangle_b_y;
-    if (frame.interpolated_floor_y > frame.triangle_a_y) {
-      frame.grid_behind = true;
+  corner.x = g_astro_screen.space_cell.x * SECTOR_UNITS_PER_CELL;
+  corner.y = g_astro_screen.space_cell.y * SECTOR_UNITS_PER_CELL;
+  corner.z = g_astro_screen.space_cell.z * SECTOR_UNITS_PER_CELL;
+  astgrid_project(corner, floor_tri[0]);
+  corner.x += SECTOR_UNITS_PER_CELL;
+  astgrid_project(corner, floor_tri[1]);
+  corner.z += SECTOR_UNITS_PER_CELL;
+  astgrid_project(corner, floor_tri[2]);
+  triangle_a_x = (float)floor_tri[0].get_x();
+  triangle_a_y = (float)floor_tri[0].get_y();
+  triangle_b_x = (float)floor_tri[1].get_x();
+  triangle_b_y = (float)floor_tri[1].get_y();
+  triangle_c_x = (float)floor_tri[2].get_x();
+  triangle_c_y = (float)floor_tri[2].get_y();
+  if (floor_tri[2].get_x() > floor_tri[1].get_x()) {
+    interpolated_floor_y = ((triangle_a_x - triangle_b_x) / (triangle_c_x - triangle_b_x)) * (triangle_c_y - triangle_b_y) + triangle_b_y;
+    if (interpolated_floor_y > triangle_a_y) {
+      grid_behind = true;
     }
     else {
-      frame.grid_behind = false;
+      grid_behind = false;
     }
   }
-  else if ((short)phasanim_42e30((Menu *)frame.floor_tri[2]) < (short)phasanim_42e30((Menu *)frame.floor_tri[1])) {
-    frame.interpolated_floor_y = ((frame.triangle_a_x - frame.triangle_c_x) / (frame.triangle_b_x - frame.triangle_c_x)) * (frame.triangle_b_y - frame.triangle_c_y) + frame.triangle_c_y;
-    if (frame.interpolated_floor_y < frame.triangle_a_y) {
-      frame.grid_behind = true;
+  else if (floor_tri[2].get_x() < floor_tri[1].get_x()) {
+    interpolated_floor_y = ((triangle_a_x - triangle_c_x) / (triangle_b_x - triangle_c_x)) * (triangle_b_y - triangle_c_y) + triangle_c_y;
+    if (interpolated_floor_y < triangle_a_y) {
+      grid_behind = true;
     }
     else {
-      frame.grid_behind = false;
+      grid_behind = false;
     }
   }
-  else if (frame.triangle_a_x > frame.triangle_b_x) {
-    frame.grid_behind = true;
+  else if (triangle_a_x > triangle_b_x) {
+    grid_behind = true;
   }
   else {
-    frame.grid_behind = false;
+    grid_behind = false;
   }
-
-  frame.grid_flag = 0;
+  grid_flag = 0;
   if (SECTOR_GRID_VISIBLE) {
-    frame.grid_flag |= 4;
+    grid_flag |= 4;
   }
-  if (frame.grid_flag && frame.grid_behind) {
-    astgrid_drawgrids_screen_points(frame.grid_flag,5,5,5,4,frame.origin,&g_astro_grid_colors);
+  if (grid_flag && grid_behind) {
+    astgrid_drawgrids_screen_points(grid_flag,5,5,5,4,origin,&g_astro_grid_colors);
   }
-
   /* Collect and project all sector click boxes (systems, stations, bodies). */
-  frame.sector_idx = universe_sector_index(g_astro_screen.space_cell.x,g_astro_screen.space_cell.y,g_astro_screen.space_cell.z);
-  frame.sector = &g_sectors[frame.sector_idx];
-  frame.box = g_astro_screen.boxes;
-  frame.item_count = 0;
-  frame.items = (SectorDrawItem *)util_alloc_zeroed_b((g_box_count + 1) * sizeof(SectorDrawItem),
-                                               (undefined4)ASTRO_FILE, 0x1177);
-  frame.cur = frame.items;
-
-  for (frame.i = 0; (short)frame.i < g_box_count; frame.i++) {
-    frame.scale = ASTRO_SPRITE_SCALE_1X;
-    frame.kind = astro_selection_kind((AstroSelection *)frame.box);
-    if ((byte)frame.kind != 0xff && ((byte)frame.kind & 0x20)) {
-      frame.sys = &frame.sector->systems[frame.box->loc.system];
-      frame.origin = frame.sys->pos;
-      frame.image = g_astro_images[(frame.sys->star_class / 10) + 0x20];
-      frame.scale = 0xe0 - frame.sys->magnitude;
-      if (frame.scale < ASTRO_SPRITE_SCALE_MIN) frame.scale = ASTRO_SPRITE_SCALE_MIN;
-      if (frame.scale > ASTRO_SPRITE_SCALE_1X) frame.scale = ASTRO_SPRITE_SCALE_1X;
+  sector_idx = universe_sector_index(g_astro_screen.space_cell.x,g_astro_screen.space_cell.y,g_astro_screen.space_cell.z);
+  sector = &g_sectors[sector_idx];
+  box = g_astro_screen.boxes;
+  item_count = 0;
+  items = (SectorDrawItem *)util_alloc_zeroed_b((g_box_count + 1) * sizeof(SectorDrawItem),
+                                               ASTRO_FILE, 0x1177);
+  cur = items;
+  for (i = 0; i < g_box_count; i++) {
+    scale = ASTRO_SPRITE_SCALE_1X;
+    kind = astro_selection_kind((AstroSelection *)box);
+    if ((unsigned char)kind != 0xff && ((bool)(kind & 0x20))) {
+      sys = &sector->systems[box->loc.system];
+      origin = sys->pos;
+      image = g_astro_images[(sys->star_class / 10) + 0x20];
+      scale = 0xe0 - sys->magnitude;
+      if (scale < ASTRO_SPRITE_SCALE_MIN) {
+        scale = ASTRO_SPRITE_SCALE_MIN;
+      }
+      if (scale > ASTRO_SPRITE_SCALE_1X) {
+        scale = ASTRO_SPRITE_SCALE_1X;
+      }
     }
-    else if ((byte)frame.kind != 0xff && ((byte)frame.kind & 0x90) == 0x80) {
-      frame.station = &frame.sector->stations[frame.box->loc.station];
-      frame.origin = frame.station->pos;
-      frame.image = g_astro_images[frame.station->kind - 0x51];
+    else if ((unsigned char)kind != 0xff && (char)(kind & 0x90) == (char)0x80) {
+      station = &sector->stations[box->loc.station];
+      origin = station->pos;
+      image = g_astro_images[station->kind - 0x51];
     }
-    else if ((byte)frame.kind != 0xff && ((byte)frame.kind & 0x40)) {
-      frame.body = &frame.sector->bodies[frame.box->loc.body];
-      frame.origin = frame.body->pos;
-      frame.image = g_astro_images[(unsigned char)frame.body->type - 0x19];
+    else if ((unsigned char)kind != 0xff && ((bool)(kind & 0x40))) {
+      body = &sector->bodies[box->loc.body];
+      origin = body->pos;
+      image = g_astro_images[(unsigned char)body->type - 0x19];
     }
-
-    astgrid_project_with_depth(frame.origin, *(ScreenPoint *)frame.screen_pt, frame.depth);
-    frame.cur->depth = (long)frame.depth;
-    frame.box->x = (short)phasanim_42e30((Menu *)frame.screen_pt);
-    frame.box->y = (short)phasanim_42e10((Menu *)frame.screen_pt);
+    astgrid_project_with_depth(origin, screen_pt, depth);
+    cur->depth = (long)depth;
+    box->x = screen_pt.get_x();
+    box->y = screen_pt.get_y();
     if (SECTOR_GRID_VISIBLE) {
-      frame.origin.y = g_astro_screen.space_cell.y * SECTOR_UNITS_PER_CELL;
-      astgrid_project(frame.origin, *(ScreenPoint *)frame.screen_pt);
-      frame.box->unknown_14 = (short)phasanim_42e30((Menu *)frame.screen_pt);
-      frame.box->unknown_16 = (short)phasanim_42e10((Menu *)frame.screen_pt);
+      origin.y = g_astro_screen.space_cell.y * SECTOR_UNITS_PER_CELL;
+      astgrid_project(origin, screen_pt);
+      box->unknown_14 = screen_pt.get_x();
+      box->unknown_16 = screen_pt.get_y();
     }
-    if (frame.kind != ASTRO_KIND_HIDDEN_BODY) {
-      frame.cur->image = frame.image;
-      frame.cur->scale = (short)frame.scale;
-      frame.cur->x = frame.box->x;
-      frame.cur->y = frame.box->y;
-      frame.cur->base_x = frame.box->unknown_14;
-      frame.cur->base_y = frame.box->unknown_16;
-      frame.cur++;
-      frame.item_count++;
+    if (kind != ASTRO_KIND_HIDDEN_BODY) {
+      cur->image = image;
+      cur->scale = scale;
+      cur->x = box->x;
+      cur->y = box->y;
+      cur->base_x = box->unknown_14;
+      cur->base_y = box->unknown_16;
+      cur++;
+      item_count++;
     }
-    frame.box++;
+    box++;
   }
-
   /* Append the Enterprise marker if the ship is currently inside this sector. */
-  frame.origin = g_ast->current_space;
-  if (frame.origin.x / SECTOR_UNITS_PER_CELL == g_astro_screen.space_cell.x &&
-      frame.origin.y / SECTOR_UNITS_PER_CELL == g_astro_screen.space_cell.y &&
-      frame.origin.z / SECTOR_UNITS_PER_CELL == g_astro_screen.space_cell.z) {
-    frame.item_count++;
-    frame.image = g_astro_images[0x2e];
-    astgrid_project_with_depth(frame.origin, *(ScreenPoint *)frame.screen_pt, frame.depth);
-    frame.cur->depth = (long)frame.depth;
-    short ship_x = (short)phasanim_42e30((Menu *)frame.screen_pt);
-    short ship_y = (short)phasanim_42e10((Menu *)frame.screen_pt);
-    short ship_base_x = 0;
+  origin = g_ast->current_space;
+  if (origin.x / SECTOR_UNITS_PER_CELL == g_astro_screen.space_cell.x &&
+      origin.y / SECTOR_UNITS_PER_CELL == g_astro_screen.space_cell.y &&
+      origin.z / SECTOR_UNITS_PER_CELL == g_astro_screen.space_cell.z) {
+    item_count++;
+    image = g_astro_images[0x2e];
+    astgrid_project_with_depth(origin, screen_pt, depth);
+    cur->depth = (long)depth;
+    short ship_x;
+
+    ship_x = screen_pt.get_x();
+    short ship_y = screen_pt.get_y();
+    ship_base_x = 0;
     short ship_base_y = 0;
     if (SECTOR_GRID_VISIBLE) {
-      frame.origin.y = g_astro_screen.space_cell.y * SECTOR_UNITS_PER_CELL;
-      astgrid_project(frame.origin, *(ScreenPoint *)frame.screen_pt);
-      ship_base_x = (short)phasanim_42e30((Menu *)frame.screen_pt);
-      ship_base_y = (short)phasanim_42e10((Menu *)frame.screen_pt);
+      origin.y = g_astro_screen.space_cell.y * SECTOR_UNITS_PER_CELL;
+      astgrid_project(origin, screen_pt);
+      ship_base_x = screen_pt.get_x();
+      ship_base_y = screen_pt.get_y();
     }
-    frame.cur->image = frame.image;
-    frame.cur->scale = ASTRO_SPRITE_SCALE_1X;
-    frame.cur->x = ship_x;
-    frame.cur->y = ship_y;
-    frame.cur->base_x = ship_base_x;
-    frame.cur->base_y = ship_base_y;
+    cur->image = image;
+    cur->scale = ASTRO_SPRITE_SCALE_1X;
+    cur->x = ship_x;
+    cur->y = ship_y;
+    cur->base_x = ship_base_x;
+    cur->base_y = ship_base_y;
   }
-
   /* Painter's algorithm: sort back-to-front by camera depth and draw drop lines + sprites. */
-  qsort(frame.items, frame.item_count, sizeof(SectorDrawItem), astro_compare_sector_depth);
-  frame.cur = frame.items;
-  for (frame.i = 0; (short)frame.i < frame.item_count; frame.i++) {
+  qsort(items, item_count, sizeof(SectorDrawItem), astro_compare_sector_depth);
+  cur = items;
+  for (i = 0; i < item_count; i++) {
     if (SECTOR_GRID_VISIBLE) {
-      draw_line(frame.cur->x,frame.cur->y,frame.cur->base_x,frame.cur->base_y,ASTRO_COLOR_DROP_LINE);
+      draw_line(cur->x,cur->y,cur->base_x,cur->base_y,ASTRO_COLOR_DROP_LINE);
     }
-    if (frame.cur->scale == ASTRO_SPRITE_SCALE_1X) {
-      screen_draw_image_clipped(frame.cur->x,frame.cur->y,frame.cur->image);
+    if (cur->scale == ASTRO_SPRITE_SCALE_1X) {
+      screen_draw_image_clipped(cur->x,cur->y,cur->image);
     }
     else {
       int bounds_code = 0x314;
-      int half_size = (frame.cur->scale * 0xe) / ASTRO_SPRITE_SCALE_1X;
-      awayteam_32c44(frame.cur->x - half_size,frame.cur->y - half_size,frame.cur->image,bounds_code,frame.cur->scale,0,0);
+      int half_size = (cur->scale * 0xe) / ASTRO_SPRITE_SCALE_1X;
+      awayteam_32c44(cur->x - half_size,cur->y - half_size,cur->image,bounds_code,cur->scale,0,0);
     }
-    frame.cur++;
+    cur++;
   }
-
   /* Frame the selected object (32x32 box), or draw the 3D sector cursor when nothing is selected. */
   if (g_box_count != 0) {
-    frame.i = astro_box_of(&g_selected.loc,(short)g_astro_screen.which_screen);
-    if ((short)frame.i != -1) {
-      frame.kind = astro_selection_kind((AstroSelection *)&g_astro_screen.boxes[(short)frame.i]);
+    i = astro_box_of(&g_selected.loc,(short)g_astro_screen.which_screen);
+    if (i != -1) {
+      kind = astro_selection_kind((AstroSelection *)&g_astro_screen.boxes[i]);
     }
-    if ((short)frame.i != -1 && (short)frame.kind != ASTRO_KIND_HIDDEN_BODY) {
-      frame.selection_x = g_astro_screen.boxes[(short)frame.i].x;
-      frame.selection_y = g_astro_screen.boxes[(short)frame.i].y;
-      screen_draw_hline(frame.selection_y - 0x10,frame.selection_x - 0x10,frame.selection_x + 0x10,ASTRO_COLOR_SELECT_BOX);
-      screen_draw_hline(frame.selection_y + 0x10,frame.selection_x - 0x10,frame.selection_x + 0x10,ASTRO_COLOR_SELECT_BOX);
-      screen_draw_vline(frame.selection_x - 0x10,frame.selection_y - 0x10,frame.selection_y + 0x10,ASTRO_COLOR_SELECT_BOX);
-      screen_draw_vline(frame.selection_x + 0x10,frame.selection_y - 0x10,frame.selection_y + 0x10,ASTRO_COLOR_SELECT_BOX);
+    if (i != -1 && kind != ASTRO_KIND_HIDDEN_BODY) {
+      selection_x = g_astro_screen.boxes[i].x;
+      selection_y = g_astro_screen.boxes[i].y;
+      screen_draw_hline(selection_y - 0x10,selection_x - 0x10,selection_x + 0x10,ASTRO_COLOR_SELECT_BOX);
+      screen_draw_hline(selection_y + 0x10,selection_x - 0x10,selection_x + 0x10,ASTRO_COLOR_SELECT_BOX);
+      screen_draw_vline(selection_x - 0x10,selection_y - 0x10,selection_y + 0x10,ASTRO_COLOR_SELECT_BOX);
+      screen_draw_vline(selection_x + 0x10,selection_y - 0x10,selection_y + 0x10,ASTRO_COLOR_SELECT_BOX);
     }
     else {
       astro_draw_sector_cursor();
@@ -3987,18 +3990,16 @@ void astro_draw_sector_view(void)
   else {
     astro_draw_sector_cursor();
   }
-
-  if (frame.grid_flag != 0 && !frame.grid_behind) {
-    frame.origin.x = g_astro_screen.space_cell.x * SECTOR_UNITS_PER_CELL + 10;
-    frame.origin.y = g_astro_screen.space_cell.y * SECTOR_UNITS_PER_CELL + 10;
-    frame.origin.z = g_astro_screen.space_cell.z * SECTOR_UNITS_PER_CELL + 10;
-    frame.origin.x -= 10;
-    frame.origin.y -= 10;
-    frame.origin.z -= 10;
-    astgrid_drawgrids_screen_points(frame.grid_flag,5,5,5,4,frame.origin,&g_astro_grid_colors);
+  if (grid_flag != 0 && !grid_behind) {
+    origin.x = g_astro_screen.space_cell.x * SECTOR_UNITS_PER_CELL + 10;
+    origin.y = g_astro_screen.space_cell.y * SECTOR_UNITS_PER_CELL + 10;
+    origin.z = g_astro_screen.space_cell.z * SECTOR_UNITS_PER_CELL + 10;
+    origin.x -= 10;
+    origin.y -= 10;
+    origin.z -= 10;
+    astgrid_drawgrids_screen_points(grid_flag,5,5,5,4,origin,&g_astro_grid_colors);
   }
-  util_free((Menu *)frame.items);
-  astro_50af0((undefined4)frame.temporary_box, 0);
+  util_free(items);
 }
 #undef SECTOR_GRID_VISIBLE
 
@@ -4818,7 +4819,7 @@ bool astro_allegiance_shown(int filter, int allegiance)
  *  @note DOS VA 0x4e51f. */
 void astro_build_space_boxes(void)
 {
-  AstroSector *sector;
+  AstroSystem *system;
   int allegiance;
   AstroStation *station;
   AstroBody *body;
@@ -4828,9 +4829,9 @@ void astro_build_space_boxes(void)
   int count;
   AstroBox *box;
   Object *object;
-  int colour;
-  AstroSystem *system;
+  AstroSector *sector;
   AstroCoordPair unused;
+  int colour;
   ListNode *node;
   int *entry;
   char unused_flag;
@@ -4860,12 +4861,15 @@ void astro_build_space_boxes(void)
     for (j = 0; j < count; j++) {
       if (((short)(g_body_states[system->id] & 1) == (short)1) ? 1 : 0) {
         filter = 0;
-        if ((bool)(system->flags & 0x10) && ((bool)(g_body_states[system->id] & 4) ? 1 : 0))
+        if ((bool)(system->flags & 0x10) && ((bool)(g_body_states[system->id] & 4) ? 1 : 0)) {
           filter |= 1;
-        if ((bool)(g_body_states[system->id] & 2) ? 1 : 0)
+        }
+        if ((bool)(g_body_states[system->id] & 2) ? 1 : 0) {
           filter |= 2;
-        if ((bool)(system->flags & 8))
+        }
+        if ((bool)(system->flags & 8)) {
           filter |= 4;
+        }
         if (astro_allegiance_shown(filter, allegiance)) {
           if (universe_5bf6d(system) || (bool)(system->flags & 0x10)) {
             box->loc.sector = sector->index;
@@ -4898,8 +4902,9 @@ void astro_build_space_boxes(void)
     box = &g_astro_screen.boxes[g_box_count];
     for (j = 0; j < count; j++) {
       filter = 0;
-      if ((bool)(g_body_states[station->id] & 2) ? 1 : 0)
+      if ((bool)(g_body_states[station->id] & 2) ? 1 : 0) {
         filter |= 2;
+      }
       if (astro_allegiance_shown(filter, allegiance)) {
         box->loc.sector = sector->index;
         box->loc.station = j;
@@ -4916,12 +4921,14 @@ void astro_build_space_boxes(void)
   if (g_space_ships) {
     for (n = 0; ; ++n) {
       node = (ListNode *)lists_nth(g_space_ships, n);
-      if (node == 0)
+      if (node == 0) {
         break;
+      }
       entry = (int *)node->data;
       object = (Object *)object_find(*entry);
-      if (object == 0)
+      if (object == 0) {
         sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
+      }
       box->loc.sector = (object->universeY / 20) * 8 + object->universeX / 20 + (object->universeZ / 20) * 64;
       box->special = *entry;
       box->w = 9;
@@ -4934,10 +4941,12 @@ void astro_build_space_boxes(void)
   if (g_selected.loc.system != -1) {
     system = &sector->systems[g_selected.loc.system];
     filter = 0;
-    if ((bool)(system->flags & 0x10) && ((bool)(g_body_states[system->id] & 4) ? 1 : 0))
+    if ((bool)(system->flags & 0x10) && ((bool)(g_body_states[system->id] & 4) ? 1 : 0)) {
       filter |= 1;
-    if ((bool)(g_body_states[system->id] & 2) ? 1 : 0)
+    }
+    if ((bool)(g_body_states[system->id] & 2) ? 1 : 0) {
       filter |= 2;
+    }
     if ((filter & g_astro_screen.show_filter) != g_astro_screen.show_filter) {
       astromap_pos_clear_at2((char *)&g_selected);
       ASTRO_REFRESH_SELECTION();
@@ -4957,7 +4966,8 @@ void astro_build_space_boxes(void)
     astro_selection_to_cursor();
     astro_selection_position();
     astro_update_distance();
-    if (g_astro_screen.which_panel == 1) {}
+    if (g_astro_screen.which_panel == 1) {
+    }
   }
 }
 

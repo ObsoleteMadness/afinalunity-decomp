@@ -992,7 +992,7 @@ undefined4 awaycurs_3e793(int *param_1,int *param_2,int param_3,int *param_4,int
             undefined4 param_7,undefined4 param_8)
 
 {
-  int iVar1;
+  int local_48;
   int local_64;
   int local_60;
   int local_5c;
@@ -1000,7 +1000,7 @@ undefined4 awaycurs_3e793(int *param_1,int *param_2,int param_3,int *param_4,int
   undefined4 local_54;
   int local_50;
   int local_4c;
-  int local_48;
+  int iVar1;
   int local_44;
   int local_40;
   int local_3c;
@@ -1014,7 +1014,7 @@ undefined4 awaycurs_3e793(int *param_1,int *param_2,int param_3,int *param_4,int
   int local_1c;
   char *local_18;
   int local_14;
-  
+
   local_1c = *(int *)&g_vmstate->field_0xd4;
   local_18 = (char *)(param_1[1] + 4 + (*(int *)param_1[1] >> 0x18) * 6);
   local_2c = 0;

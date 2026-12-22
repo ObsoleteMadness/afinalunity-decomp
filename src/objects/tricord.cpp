@@ -320,9 +320,9 @@ undefined4 tricord_4086b(void)
 {
   signed char local_44 [12];
   int local_34;
-  Menu *pMVar4;
-  int local_2c;
   int local_30;
+  int local_2c;
+  Menu *pMVar4;
   int *local_24;
   int local_20;
   undefined4 *local_1c;
@@ -408,35 +408,34 @@ undefined4 tricord_4086b(void)
 void tricord_40d2c(undefined4 param_1)
 
 {
-  void *local_94;
-  int *local_b0;
+  int *local_98;
+  undefined4 local_a0;
+  code *local_9c;
 
   undefined1 local_ac [12];
-  undefined4 local_a0;
-  int *local_98;
   void *local_90;
-  code *local_9c;
+  void *local_94;
   void *local_8c;
-  void *local_88;
   void *local_84;
-  void *local_80;
+  void *local_88;
   void *local_7c;
-  void *local_78;
+  void *local_80;
   void *local_74;
+  void *local_78;
   void *local_70;
-  void *local_6c;
   void *local_68;
-  void *local_64;
+  void *local_6c;
   void *local_60;
-  void *local_5c;
+  void *local_64;
   void *local_58;
-  void *local_54;
+  void *local_5c;
   void *local_50;
-  void *local_4c;
+  void *local_54;
   void *local_48;
+  void *local_4c;
   int local_44;
-  void *local_40;
   void *local_3c;
+  void *local_40;
   int *local_38;
   int *local_34;
   int *local_30;
@@ -445,7 +444,7 @@ void tricord_40d2c(undefined4 param_1)
   int *local_24;
   int *local_20;
   int *local_1c;
-  int *local_18;
+  int *local_b0;
   int *local_14;
 
   local_94 = util_alloc_zeroed(0x4c,"..\\objects\\tricord.cpp",0x18a);
@@ -519,53 +518,57 @@ void tricord_40d2c(undefined4 param_1)
     local_20 = (int *)0x0;
   }
   g_tricord_title_win = (undefined4)(local_20);
-  local_5c = util_alloc_zeroed(0x38,"..\\objects\\tricord.cpp",0x1ae);
-  local_58 = local_5c;
-  if (local_5c != (void *)0x0) {
-    local_1c = newwins_window_init(local_5c,param_1,0x32,0x104,0x46,0x115,0);
-  }
-  else {
-    local_1c = (int *)0x0;
-  }
-  g_tricord_btn_prev_win = (undefined4)(local_1c);
-  local_54 = util_alloc_zeroed(0x38,"..\\objects\\tricord.cpp",0x1af);
-  local_50 = local_54;
-  if (local_54 != (void *)0x0) {
-    local_18 = newwins_window_init(local_54,param_1,0xe2,0x149,0xf6,0x15a,0);
-  }
-  else {
-    local_18 = (int *)0x0;
-  }
-  g_tricord_btn_next_win = (undefined4)(local_18);
-  local_4c = util_alloc_zeroed(0x38,"..\\objects\\tricord.cpp",0x1b0);
-  local_48 = local_4c;
-  if (local_4c != (void *)0x0) {
-    local_14 = newwins_window_init(local_4c,param_1,0x14e,0x149,0x162,0x15a,0);
-  }
-  else {
-    local_14 = (int *)0x0;
-  }
-  g_tricord_btn_close_win = (undefined4)(local_14);
-  for (local_44 = 0; local_44 < 4; local_44 = local_44 + 1) {
-    *(byte *)((int)(&g_tricord_button_a)[local_44] + 0x15) =
+  {
+    int *local_18;
+
+    local_5c = util_alloc_zeroed(0x38,"..\\objects\\tricord.cpp",0x1ae);
+    local_58 = local_5c;
+    if (local_5c != (void *)0x0) {
+      local_1c = newwins_window_init(local_5c,param_1,0x32,0x104,0x46,0x115,0);
+    }
+    else {
+      local_1c = (int *)0x0;
+    }
+    g_tricord_btn_prev_win = (undefined4)(local_1c);
+    local_54 = util_alloc_zeroed(0x38,"..\\objects\\tricord.cpp",0x1af);
+    local_50 = local_54;
+    if (local_54 != (void *)0x0) {
+      local_18 = newwins_window_init(local_54,param_1,0xe2,0x149,0xf6,0x15a,0);
+    }
+    else {
+      local_18 = (int *)0x0;
+    }
+    g_tricord_btn_next_win = (undefined4)(local_18);
+    local_4c = util_alloc_zeroed(0x38,"..\\objects\\tricord.cpp",0x1b0);
+    local_48 = local_4c;
+    if (local_4c != (void *)0x0) {
+      local_14 = newwins_window_init(local_4c,param_1,0x14e,0x149,0x162,0x15a,0);
+    }
+    else {
+      local_14 = (int *)0x0;
+    }
+    g_tricord_btn_close_win = (undefined4)(local_14);
+    for (local_44 = 0; local_44 < 4; local_44 = local_44 + 1) {
+      *(byte *)((int)(&g_tricord_button_a)[local_44] + 0x15) =
          *(byte *)((int)(&g_tricord_button_a)[local_44] + 0x15) | 0x30;
-    *(byte *)((int)(&g_tricord_title_win)[local_44] + 0x15) =
+      *(byte *)((int)(&g_tricord_title_win)[local_44] + 0x15) =
          *(byte *)((int)(&g_tricord_title_win)[local_44] + 0x15) | 0x20;
+    }
+    local_40 = util_alloc_zeroed(0x38,"..\\objects\\tricord.cpp",0x1b8);
+    local_3c = local_40;
+    if (local_40 != (void *)0x0) {
+      local_b0 = newwins_window_init(local_40,param_1,0x79,0x61,0x157,0x11f,0);
+    }
+    else {
+      local_b0 = (int *)0x0;
+    }
+    g_tricord_log_window = (undefined4)(local_b0);
+    *(byte *)((char *)local_b0 + 0x15) |= 0x20;
+    local_ac[0] = 8;
+    local_a0 = 0;
+    local_9c = (code *)(tricord_4086b);
+    newwins_add_item(g_tricord_log_window,local_ac);
   }
-  local_40 = util_alloc_zeroed(0x38,"..\\objects\\tricord.cpp",0x1b8);
-  local_3c = local_40;
-  if (local_40 != (void *)0x0) {
-    local_b0 = newwins_window_init(local_40,param_1,0x79,0x61,0x157,0x11f,0);
-  }
-  else {
-    local_b0 = (int *)0x0;
-  }
-  g_tricord_log_window = (undefined4)(local_b0);
-  *(byte *)((char *)local_b0 + 0x15) |= 0x20;
-  local_ac[0] = 8;
-  local_a0 = 0;
-  local_9c = (code *)(tricord_4086b);
-  newwins_add_item(g_tricord_log_window,local_ac);
   return;
 }
 

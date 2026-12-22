@@ -78,201 +78,209 @@ struct GridSurfaceState {
   AstroPoint *world_points;
 };
 
+/** The faces of the grid box to draw. */
+struct GridPlanes { unsigned char xy:1, yz:1, xz:1; };
+
 /** @brief Projects grid lines on the selected XY, XZ, and YZ faces.
  *  @note DOS VA 0x52454, 2473 bytes. */
-void astgrid_drawgrids_screen_points(signed char planes, short x_cells, short y_cells, short z_cells,
+void astgrid_drawgrids_screen_points(GridPlanes planes, short x_cells, short y_cells, short z_cells,
                                      short cell_size, AstroPoint origin, void *clip_rect)
 {
   void *util_alloc_zeroed_b(size_t bytes, undefined4 file, undefined4 line);
   void astgrid_renderpoints_transformed_buffer(int count, Menu *world, Menu *screen);
   void util_free(Menu *memory);
-  GridSurfaceState state;
+  int line_index;
+  int xz_end;
+  int xz_z_lines;
+  int xz_begin;
+  int yz_y_lines;
+  int yz_begin;
+  int row_index_or_count;  // Counts generated endpoint pairs, then holds the draw count.
+  int face_span;
+  int endpoint_z;
+  int endpoint_y;
+  int endpoint_x;
+  int point_index;
+  int xy_y_lines;
+  int xy_begin;
+  ScreenPoint *screen_points;
+  int point_count;
+  AstroPoint *world_points;
 
-  state.world_points = 0;
-  state.point_count = (short)((z_cells + x_cells + 2 + (x_cells + y_cells + 2 + (z_cells + y_cells + 2))) * 2);
-  state.world_points = (AstroPoint *)util_alloc_zeroed_b(state.point_count * sizeof(AstroPoint),
+  world_points = 0;
+  point_count = (short)((z_cells + x_cells + 2 + (x_cells + y_cells + 2 + (z_cells + y_cells + 2))) * 2);
+  world_points = (AstroPoint *)util_alloc_zeroed_b(point_count * sizeof(AstroPoint),
                                                         (undefined4)"..\astro\astgrid.cpp", 0x58);
-  if (state.world_points == 0) {
+  if (world_points == 0) {
     sttng_fatal_error(6, "DRAWGRIDS() - COORDINATES", config_error_exit_code());
   }
-  state.array_count = state.point_count;
-  state.array_result = construct_screen_point_array(
-      util_alloc_zeroed_b(state.array_count << 2, (undefined4)"..\astro\astgrid.cpp", 0x5a),
-      state.array_count, &grid_screenpoint_typesig);
-  state.array_test = state.array_result;
-  if (state.array_test != 0) {
-    state.selected_array = state.array_result;
-  }
-  else {
-    state.selected_array = state.array_test;
-  }
-  state.screen_points = state.selected_array;
-  if (state.screen_points == 0) {
+  screen_points = new ("..\\astro\\astgrid.cpp", 0x5a) ScreenPoint[point_count];
+  if (screen_points == 0) {
     sttng_fatal_error(6, "DRAWGRIDS() - SCREEN_POINTS", config_error_exit_code());
   }
 
   // The two line directions on each face occupy separate ranges of endpoints.
-  state.xy_begin = 0;
-  state.xy_y_lines = (short)((y_cells + 1) * 2 + state.xy_begin);
-  state.point_index = state.xy_begin;
-  state.endpoint_x = origin.x;
-  state.endpoint_y = origin.y;
-  state.endpoint_z = (unsigned short)(z_cells * cell_size + origin.z);
-  state.face_span = (unsigned short)(x_cells * cell_size);
-  for (state.row_index_or_count = 0; state.row_index_or_count < y_cells + 1; state.row_index_or_count++) {
-    state.world_points[state.point_index].x = state.endpoint_x;
-    state.world_points[state.point_index].y = state.endpoint_y;
-    state.world_points[state.point_index].z = state.endpoint_z;
-    state.world_points[y_cells + state.point_index + 1].x = (unsigned short)(state.endpoint_x + state.face_span);
-    state.world_points[y_cells + state.point_index + 1].y = state.endpoint_y;
-    state.world_points[y_cells + state.point_index + 1].z = state.endpoint_z;
-    state.endpoint_y += cell_size;
-    state.point_index++;
+  xy_begin = 0;
+  xy_y_lines = (short)((y_cells + 1) * 2 + xy_begin);
+  point_index = xy_begin;
+  endpoint_x = origin.x;
+  endpoint_y = origin.y;
+  endpoint_z = (unsigned short)(z_cells * cell_size + origin.z);
+  face_span = (unsigned short)(x_cells * cell_size);
+  for (row_index_or_count = 0; row_index_or_count < y_cells + 1; row_index_or_count++) {
+    world_points[point_index].x = endpoint_x;
+    world_points[point_index].y = endpoint_y;
+    world_points[point_index].z = endpoint_z;
+    world_points[y_cells + point_index + 1].x = (unsigned short)(endpoint_x + face_span);
+    world_points[y_cells + point_index + 1].y = endpoint_y;
+    world_points[y_cells + point_index + 1].z = endpoint_z;
+    endpoint_y += cell_size;
+    point_index++;
   }
 
-  state.point_index = state.xy_y_lines;
-  state.endpoint_y = origin.y;
-  state.face_span = (unsigned short)(y_cells * cell_size);
-  for (state.row_index_or_count = 0; state.row_index_or_count < x_cells + 1; state.row_index_or_count++) {
-    state.world_points[state.point_index].x = state.endpoint_x;
-    state.world_points[state.point_index].y = state.endpoint_y;
-    state.world_points[state.point_index].z = state.endpoint_z;
-    state.world_points[x_cells + state.point_index + 1].x = state.endpoint_x;
-    state.world_points[x_cells + state.point_index + 1].y = (unsigned short)(state.endpoint_y + state.face_span);
-    state.world_points[x_cells + state.point_index + 1].z = state.endpoint_z;
-    state.endpoint_x += cell_size;
-    state.point_index++;
+  point_index = xy_y_lines;
+  endpoint_y = origin.y;
+  face_span = (unsigned short)(y_cells * cell_size);
+  for (row_index_or_count = 0; row_index_or_count < x_cells + 1; row_index_or_count++) {
+    world_points[point_index].x = endpoint_x;
+    world_points[point_index].y = endpoint_y;
+    world_points[point_index].z = endpoint_z;
+    world_points[x_cells + point_index + 1].x = endpoint_x;
+    world_points[x_cells + point_index + 1].y = (unsigned short)(endpoint_y + face_span);
+    world_points[x_cells + point_index + 1].z = endpoint_z;
+    endpoint_x += cell_size;
+    point_index++;
   }
 
-  state.yz_begin = (short)((x_cells + y_cells + 2) * 2 + state.xy_begin);
-  state.yz_y_lines = (short)((y_cells + 1) * 2 + state.yz_begin);
-  state.point_index = state.yz_begin;
-  state.endpoint_x = origin.x;
-  state.endpoint_y = origin.y;
-  state.endpoint_z = origin.z;
-  state.face_span = (unsigned short)(z_cells * cell_size);
-  for (state.row_index_or_count = 0; state.row_index_or_count < y_cells + 1; state.row_index_or_count++) {
-    state.world_points[state.point_index].x = state.endpoint_x;
-    state.world_points[state.point_index].y = state.endpoint_y;
-    state.world_points[state.point_index].z = state.endpoint_z;
-    state.world_points[y_cells + state.point_index + 1].x = state.endpoint_x;
-    state.world_points[y_cells + state.point_index + 1].y = state.endpoint_y;
-    state.world_points[y_cells + state.point_index + 1].z = (unsigned short)(state.endpoint_z + state.face_span);
-    state.endpoint_y += cell_size;
-    state.point_index++;
+  yz_begin = (short)((x_cells + y_cells + 2) * 2 + xy_begin);
+  yz_y_lines = (short)((y_cells + 1) * 2 + yz_begin);
+  point_index = yz_begin;
+  endpoint_x = origin.x;
+  endpoint_y = origin.y;
+  endpoint_z = origin.z;
+  face_span = (unsigned short)(z_cells * cell_size);
+  for (row_index_or_count = 0; row_index_or_count < y_cells + 1; row_index_or_count++) {
+    world_points[point_index].x = endpoint_x;
+    world_points[point_index].y = endpoint_y;
+    world_points[point_index].z = endpoint_z;
+    world_points[y_cells + point_index + 1].x = endpoint_x;
+    world_points[y_cells + point_index + 1].y = endpoint_y;
+    world_points[y_cells + point_index + 1].z = (unsigned short)(endpoint_z + face_span);
+    endpoint_y += cell_size;
+    point_index++;
   }
 
-  state.point_index = state.yz_y_lines;
-  state.endpoint_y = origin.y;
-  state.face_span = (unsigned short)(y_cells * cell_size);
-  for (state.row_index_or_count = 0; state.row_index_or_count < z_cells + 1; state.row_index_or_count++) {
-    state.world_points[state.point_index].x = state.endpoint_x;
-    state.world_points[state.point_index].y = state.endpoint_y;
-    state.world_points[state.point_index].z = state.endpoint_z;
-    state.world_points[z_cells + state.point_index + 1].x = state.endpoint_x;
-    state.world_points[z_cells + state.point_index + 1].y = (unsigned short)(state.endpoint_y + state.face_span);
-    state.world_points[z_cells + state.point_index + 1].z = state.endpoint_z;
-    state.endpoint_z += cell_size;
-    state.point_index++;
+  point_index = yz_y_lines;
+  endpoint_y = origin.y;
+  face_span = (unsigned short)(y_cells * cell_size);
+  for (row_index_or_count = 0; row_index_or_count < z_cells + 1; row_index_or_count++) {
+    world_points[point_index].x = endpoint_x;
+    world_points[point_index].y = endpoint_y;
+    world_points[point_index].z = endpoint_z;
+    world_points[z_cells + point_index + 1].x = endpoint_x;
+    world_points[z_cells + point_index + 1].y = (unsigned short)(endpoint_y + face_span);
+    world_points[z_cells + point_index + 1].z = endpoint_z;
+    endpoint_z += cell_size;
+    point_index++;
   }
 
-  state.xz_begin = (short)((z_cells + y_cells + 2) * 2 + state.yz_begin);
-  state.xz_z_lines = (short)((z_cells + 1) * 2 + state.xz_begin);
-  state.xz_end = (short)((z_cells + x_cells + 2) * 2 + state.xz_begin);
-  state.point_index = state.xz_begin;
-  state.endpoint_x = origin.x;
-  state.endpoint_y = origin.y;
-  state.endpoint_z = origin.z;
-  state.face_span = (unsigned short)(x_cells * cell_size);
-  for (state.row_index_or_count = 0; state.row_index_or_count < z_cells + 1; state.row_index_or_count++) {
-    state.world_points[state.point_index].x = state.endpoint_x;
-    state.world_points[state.point_index].y = state.endpoint_y;
-    state.world_points[state.point_index].z = state.endpoint_z;
-    state.world_points[z_cells + state.point_index + 1].x = (unsigned short)(state.endpoint_x + state.face_span);
-    state.world_points[z_cells + state.point_index + 1].y = state.endpoint_y;
-    state.world_points[z_cells + state.point_index + 1].z = state.endpoint_z;
-    state.endpoint_z += cell_size;
-    state.point_index++;
+  xz_begin = (short)((z_cells + y_cells + 2) * 2 + yz_begin);
+  xz_z_lines = (short)((z_cells + 1) * 2 + xz_begin);
+  xz_end = (short)((z_cells + x_cells + 2) * 2 + xz_begin);
+  point_index = xz_begin;
+  endpoint_x = origin.x;
+  endpoint_y = origin.y;
+  endpoint_z = origin.z;
+  face_span = (unsigned short)(x_cells * cell_size);
+  for (row_index_or_count = 0; row_index_or_count < z_cells + 1; row_index_or_count++) {
+    world_points[point_index].x = endpoint_x;
+    world_points[point_index].y = endpoint_y;
+    world_points[point_index].z = endpoint_z;
+    world_points[z_cells + point_index + 1].x = (unsigned short)(endpoint_x + face_span);
+    world_points[z_cells + point_index + 1].y = endpoint_y;
+    world_points[z_cells + point_index + 1].z = endpoint_z;
+    endpoint_z += cell_size;
+    point_index++;
   }
 
-  state.point_index = state.xz_z_lines;
-  state.endpoint_z = origin.z;
-  state.face_span = (unsigned short)(z_cells * cell_size);
-  for (state.row_index_or_count = 0; state.row_index_or_count < x_cells + 1; state.row_index_or_count++) {
-    state.world_points[state.point_index].x = state.endpoint_x;
-    state.world_points[state.point_index].y = state.endpoint_y;
-    state.world_points[state.point_index].z = state.endpoint_z;
-    state.world_points[x_cells + state.point_index + 1].x = state.endpoint_x;
-    state.world_points[x_cells + state.point_index + 1].y = state.endpoint_y;
-    state.world_points[x_cells + state.point_index + 1].z = (unsigned short)(state.endpoint_z + state.face_span);
-    state.endpoint_x += cell_size;
-    state.point_index++;
+  point_index = xz_z_lines;
+  endpoint_z = origin.z;
+  face_span = (unsigned short)(z_cells * cell_size);
+  for (row_index_or_count = 0; row_index_or_count < x_cells + 1; row_index_or_count++) {
+    world_points[point_index].x = endpoint_x;
+    world_points[point_index].y = endpoint_y;
+    world_points[point_index].z = endpoint_z;
+    world_points[x_cells + point_index + 1].x = endpoint_x;
+    world_points[x_cells + point_index + 1].y = endpoint_y;
+    world_points[x_cells + point_index + 1].z = (unsigned short)(endpoint_z + face_span);
+    endpoint_x += cell_size;
+    point_index++;
   }
 
-  astgrid_renderpoints_transformed_buffer(state.point_count, (Menu *)state.world_points, (Menu *)state.screen_points);
+  astgrid_renderpoints_transformed_buffer(point_count, (Menu *)world_points, (Menu *)screen_points);
   screen_set_clip(clip_rect);
-  if (planes & 1) {
-    state.point_index = state.yz_begin;
-    state.row_index_or_count = (short)((state.yz_y_lines - state.point_index) / 2);
-    for (state.line_index = 0; state.line_index < state.row_index_or_count; state.line_index++) {
-      screen_draw_line(state.screen_points[state.point_index].get_x(),
-                                  state.screen_points[state.point_index].get_y(),
-                                  state.screen_points[state.point_index + state.row_index_or_count].get_x(),
-                                  state.screen_points[state.point_index + state.row_index_or_count].get_y(), 0x86);
-      state.point_index++;
+  if (planes.xy) {
+    point_index = yz_begin;
+    row_index_or_count = (short)((yz_y_lines - point_index) / 2);
+    for (line_index = 0; line_index < row_index_or_count; line_index++) {
+      screen_draw_line(screen_points[point_index].get_x(),
+                                  screen_points[point_index].get_y(),
+                                  screen_points[point_index + row_index_or_count].get_x(),
+                                  screen_points[point_index + row_index_or_count].get_y(), 0x86);
+      point_index++;
     }
-    state.point_index = state.yz_y_lines;
-    state.row_index_or_count = (short)((state.xz_begin - state.point_index) / 2);
-    for (state.line_index = 0; state.line_index < state.row_index_or_count; state.line_index++) {
-      screen_draw_line(state.screen_points[state.point_index].get_x(),
-                                  state.screen_points[state.point_index].get_y(),
-                                  state.screen_points[state.point_index + state.row_index_or_count].get_x(),
-                                  state.screen_points[state.point_index + state.row_index_or_count].get_y(), 0x86);
-      state.point_index++;
-    }
-  }
-  if (planes & 2) {
-    state.point_index = state.xy_begin;
-    state.row_index_or_count = (short)((state.xy_y_lines - state.point_index) / 2);
-    for (state.line_index = 0; state.line_index < state.row_index_or_count; state.line_index++) {
-      screen_draw_line(state.screen_points[state.point_index].get_x(),
-                                  state.screen_points[state.point_index].get_y(),
-                                  state.screen_points[state.point_index + state.row_index_or_count].get_x(),
-                                  state.screen_points[state.point_index + state.row_index_or_count].get_y(), 0x86);
-      state.point_index++;
-    }
-    state.point_index = state.xy_y_lines;
-    state.row_index_or_count = (short)((state.yz_begin - state.point_index) / 2);
-    for (state.line_index = 0; state.line_index < state.row_index_or_count; state.line_index++) {
-      screen_draw_line(state.screen_points[state.point_index].get_x(),
-                                  state.screen_points[state.point_index].get_y(),
-                                  state.screen_points[state.point_index + state.row_index_or_count].get_x(),
-                                  state.screen_points[state.point_index + state.row_index_or_count].get_y(), 0x86);
-      state.point_index++;
+    point_index = yz_y_lines;
+    row_index_or_count = (short)((xz_begin - point_index) / 2);
+    for (line_index = 0; line_index < row_index_or_count; line_index++) {
+      screen_draw_line(screen_points[point_index].get_x(),
+                                  screen_points[point_index].get_y(),
+                                  screen_points[point_index + row_index_or_count].get_x(),
+                                  screen_points[point_index + row_index_or_count].get_y(), 0x86);
+      point_index++;
     }
   }
-  if (planes & 4) {
-    state.point_index = state.xz_begin;
-    state.row_index_or_count = (short)((state.xz_z_lines - state.point_index) / 2);
-    for (state.line_index = 0; state.line_index < state.row_index_or_count; state.line_index++) {
-      screen_draw_line(state.screen_points[state.point_index].get_x(),
-                                  state.screen_points[state.point_index].get_y(),
-                                  state.screen_points[state.point_index + state.row_index_or_count].get_x(),
-                                  state.screen_points[state.point_index + state.row_index_or_count].get_y(), 0x86);
-      state.point_index++;
+  if (planes.yz) {
+    point_index = xy_begin;
+    row_index_or_count = (short)((xy_y_lines - point_index) / 2);
+    for (line_index = 0; line_index < row_index_or_count; line_index++) {
+      screen_draw_line(screen_points[point_index].get_x(),
+                                  screen_points[point_index].get_y(),
+                                  screen_points[point_index + row_index_or_count].get_x(),
+                                  screen_points[point_index + row_index_or_count].get_y(), 0x86);
+      point_index++;
     }
-    state.point_index = state.xz_z_lines;
-    state.row_index_or_count = (short)((state.xz_end - state.point_index) / 2);
-    for (state.line_index = 0; state.line_index < state.row_index_or_count; state.line_index++) {
-      screen_draw_line(state.screen_points[state.point_index].get_x(),
-                                  state.screen_points[state.point_index].get_y(),
-                                  state.screen_points[state.point_index + state.row_index_or_count].get_x(),
-                                  state.screen_points[state.point_index + state.row_index_or_count].get_y(), 0x86);
-      state.point_index++;
+    point_index = xy_y_lines;
+    row_index_or_count = (short)((yz_begin - point_index) / 2);
+    for (line_index = 0; line_index < row_index_or_count; line_index++) {
+      screen_draw_line(screen_points[point_index].get_x(),
+                                  screen_points[point_index].get_y(),
+                                  screen_points[point_index + row_index_or_count].get_x(),
+                                  screen_points[point_index + row_index_or_count].get_y(), 0x86);
+      point_index++;
     }
   }
-  util_free((Menu *)state.screen_points);
-  util_free((Menu *)state.world_points);
+  if (planes.xz) {
+    point_index = xz_begin;
+    row_index_or_count = (short)((xz_z_lines - point_index) / 2);
+    for (line_index = 0; line_index < row_index_or_count; line_index++) {
+      screen_draw_line(screen_points[point_index].get_x(),
+                                  screen_points[point_index].get_y(),
+                                  screen_points[point_index + row_index_or_count].get_x(),
+                                  screen_points[point_index + row_index_or_count].get_y(), 0x86);
+      point_index++;
+    }
+    point_index = xz_z_lines;
+    row_index_or_count = (short)((xz_end - point_index) / 2);
+    for (line_index = 0; line_index < row_index_or_count; line_index++) {
+      screen_draw_line(screen_points[point_index].get_x(),
+                                  screen_points[point_index].get_y(),
+                                  screen_points[point_index + row_index_or_count].get_x(),
+                                  screen_points[point_index + row_index_or_count].get_y(), 0x86);
+      point_index++;
+    }
+  }
+  util_free((Menu *)screen_points);
+  util_free((Menu *)world_points);
 }
 
 /** @brief Projects the grid points and draws the clipped outline.
@@ -318,24 +326,16 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
   int xz_start;
   int xz_second;
   int xz_end;
-  ScreenPoint *array_test;
-  ScreenPoint *constructed;
-  int constructor_count;
 
   point_count = (x_cells + y_cells + 2 + (z_cells + y_cells + 2) + (z_cells + x_cells + 2)) * 2;
   world_points = (AstroPoint *)util_alloc_zeroed_b(point_count * sizeof(AstroPoint), "..\\astro\\astgrid.cpp", 0x153);
-  if (!world_points)
+  if (!world_points) {
     sttng_fatal_error(6, "DRAWSELGRIDS() - COORDINATES", config_error_exit_code());
-
-  constructor_count = point_count;
-  constructed = construct_screen_point_array(
-      util_alloc_zeroed_b(constructor_count << 2, "..\\astro\\astgrid.cpp", 0x155),
-      constructor_count, &grid_screenpoint_typesig);
-  array_test = constructed;
-  screen_points = array_test ? constructed : array_test;
-  if (!screen_points)
+  }
+  screen_points = new ("..\\astro\\astgrid.cpp", 0x155) ScreenPoint[point_count];
+  if (!screen_points) {
     sttng_fatal_error(6, "DRAWSELGRIDS() - SCREEN_POINTS", config_error_exit_code());
-
+  }
   xy_start = 0;
   xy_second = xy_start + (y_cells * 2 + 2);
   point_index = xy_start;
@@ -353,7 +353,6 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
     y += 20;
     point_index++;
   }
-
   point_index = xy_second;
   y = origin.y;
   span = y_cells * 20;
@@ -367,268 +366,252 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
     x += 20;
     point_index++;
   }
-
   yz_start = xy_start + ((x_cells + y_cells) * 2 + 4);
   yz_second = yz_start + (y_cells * 2 + 2);
-  point_index = yz_start;
-  x = cell_x * 20 + 10;
-  y = 0;
-  z = 0;
-  span = z_cells * 20;
-  for (lines = 0; y_cells + 1 > lines; lines++) {
-    world_points[point_index].x = x;
-    world_points[point_index].y = y;
-    world_points[point_index].z = z;
-    world_points[point_index + y_cells + 1].x = x;
-    world_points[point_index + y_cells + 1].y = y;
-    world_points[point_index + y_cells + 1].z = z + span;
-    y += 20;
-    point_index++;
-  }
-
-  point_index = yz_second;
-  y = 0;
-  span = y_cells * 20;
-  for (lines = 0; z_cells + 1 > lines; lines++) {
-    world_points[point_index].x = x;
-    world_points[point_index].y = y;
-    world_points[point_index].z = z;
-    world_points[point_index + z_cells + 1].x = x;
-    world_points[point_index + z_cells + 1].y = y + span;
-    world_points[point_index + z_cells + 1].z = z;
-    z += 20;
-    point_index++;
-  }
-
-  xz_start = yz_start + ((z_cells + y_cells) * 2 + 4);
-  xz_second = xz_start + (z_cells * 2 + 2);
-  xz_end = xz_start + ((z_cells + x_cells) * 2 + 4);
-  point_index = xz_start;
-  x = 0;
-  y = cell_y * 20 + 10;
-  z = 0;
-  span = x_cells * 20;
-  for (lines = 0; z_cells + 1 > lines; lines++) {
-    world_points[point_index].x = x;
-    world_points[point_index].y = y;
-    world_points[point_index].z = z;
-    world_points[point_index + z_cells + 1].x = x + span;
-    world_points[point_index + z_cells + 1].y = y;
-    world_points[point_index + z_cells + 1].z = z;
-    z += 20;
-    point_index++;
-  }
-
-  point_index = xz_second;
-  z = origin.z;
-  span = z_cells * 20;
-  for (lines = 0; x_cells + 1 > lines; lines++) {
-    world_points[point_index].x = x;
-    world_points[point_index].y = y;
-    world_points[point_index].z = z;
-    world_points[point_index + x_cells + 1].x = x;
-    world_points[point_index + x_cells + 1].y = y;
-    world_points[point_index + x_cells + 1].z = z + span;
-    x += 20;
-    point_index++;
-  }
-
-  astgrid_renderpoints_transformed_buffer(point_count, (Menu *)world_points, (Menu *)screen_points);
-  screen_set_clip(clip_rect);
-
-  point_index = yz_start;
-  lines = (yz_second - point_index) / 2;
-  for (line_index = 0; line_index < lines; line_index++) {
-    screen_draw_line((int)(short)phasanim_42e30((Menu *)&screen_points[point_index]),
+  {
+    point_index = yz_start;
+    x = cell_x * 20 + 10;
+    y = 0;
+    z = 0;
+    span = z_cells * 20;
+    for (lines = 0; y_cells + 1 > lines; lines++) {
+      world_points[point_index].x = x;
+      world_points[point_index].y = y;
+      world_points[point_index].z = z;
+      world_points[point_index + y_cells + 1].x = x;
+      world_points[point_index + y_cells + 1].y = y;
+      world_points[point_index + y_cells + 1].z = z + span;
+      y += 20;
+      point_index++;
+    }
+    point_index = yz_second;
+    y = 0;
+    span = y_cells * 20;
+    for (lines = 0; z_cells + 1 > lines; lines++) {
+      world_points[point_index].x = x;
+      world_points[point_index].y = y;
+      world_points[point_index].z = z;
+      world_points[point_index + z_cells + 1].x = x;
+      world_points[point_index + z_cells + 1].y = y + span;
+      world_points[point_index + z_cells + 1].z = z;
+      z += 20;
+      point_index++;
+    }
+    xz_start = yz_start + ((z_cells + y_cells) * 2 + 4);
+    xz_second = xz_start + (z_cells * 2 + 2);
+    xz_end = xz_start + ((z_cells + x_cells) * 2 + 4);
+    point_index = xz_start;
+    x = 0;
+    y = cell_y * 20 + 10;
+    z = 0;
+    span = x_cells * 20;
+    for (lines = 0; z_cells + 1 > lines; lines++) {
+      world_points[point_index].x = x;
+      world_points[point_index].y = y;
+      world_points[point_index].z = z;
+      world_points[point_index + z_cells + 1].x = x + span;
+      world_points[point_index + z_cells + 1].y = y;
+      world_points[point_index + z_cells + 1].z = z;
+      z += 20;
+      point_index++;
+    }
+    point_index = xz_second;
+    z = origin.z;
+    span = z_cells * 20;
+    for (lines = 0; x_cells + 1 > lines; lines++) {
+      world_points[point_index].x = x;
+      world_points[point_index].y = y;
+      world_points[point_index].z = z;
+      world_points[point_index + x_cells + 1].x = x;
+      world_points[point_index + x_cells + 1].y = y;
+      world_points[point_index + x_cells + 1].z = z + span;
+      x += 20;
+      point_index++;
+    }
+    astgrid_renderpoints_transformed_buffer(point_count, (Menu *)world_points, (Menu *)screen_points);
+    screen_set_clip(clip_rect);
+    point_index = yz_start;
+    lines = (yz_second - point_index) / 2;
+    for (line_index = 0; line_index < lines; line_index++) {
+      screen_draw_line((int)(short)phasanim_42e30((Menu *)&screen_points[point_index]),
                                  (int)(short)phasanim_42e10((Menu *)&screen_points[point_index]),
                                  (int)(short)phasanim_42e30((Menu *)&screen_points[point_index + lines]),
                                  (int)(short)phasanim_42e10((Menu *)&screen_points[point_index + lines]), 0x82);
-    point_index++;
-  }
-
-  point_index = yz_second;
-  lines = (xz_start - point_index) / 2;
-  for (line_index = 0; line_index < lines; line_index++) {
-    screen_draw_line((int)(short)phasanim_42e30((Menu *)&screen_points[point_index]),
+      point_index++;
+    }
+    point_index = yz_second;
+    lines = (xz_start - point_index) / 2;
+    for (line_index = 0; line_index < lines; line_index++) {
+      screen_draw_line((int)(short)phasanim_42e30((Menu *)&screen_points[point_index]),
                                  (int)(short)phasanim_42e10((Menu *)&screen_points[point_index]),
                                  (int)(short)phasanim_42e30((Menu *)&screen_points[point_index + lines]),
                                  (int)(short)phasanim_42e10((Menu *)&screen_points[point_index + lines]), 0x82);
-    point_index++;
-  }
-
-  point_index = xy_start;
-  lines = (xy_second - point_index) / 2;
-  for (line_index = 0; line_index < lines; line_index++) {
-    screen_draw_line((int)(short)phasanim_42e30((Menu *)&screen_points[point_index]),
+      point_index++;
+    }
+    point_index = xy_start;
+    lines = (xy_second - point_index) / 2;
+    for (line_index = 0; line_index < lines; line_index++) {
+      screen_draw_line((int)(short)phasanim_42e30((Menu *)&screen_points[point_index]),
                                  (int)(short)phasanim_42e10((Menu *)&screen_points[point_index]),
                                  (int)(short)phasanim_42e30((Menu *)&screen_points[point_index + lines]),
                                  (int)(short)phasanim_42e10((Menu *)&screen_points[point_index + lines]), 0x82);
-    point_index++;
-  }
-
-  point_index = xy_second;
-  lines = (yz_start - point_index) / 2;
-  for (line_index = 0; line_index < lines; line_index++) {
-    screen_draw_line((int)(short)phasanim_42e30((Menu *)&screen_points[point_index]),
+      point_index++;
+    }
+    point_index = xy_second;
+    lines = (yz_start - point_index) / 2;
+    for (line_index = 0; line_index < lines; line_index++) {
+      screen_draw_line((int)(short)phasanim_42e30((Menu *)&screen_points[point_index]),
                                  (int)(short)phasanim_42e10((Menu *)&screen_points[point_index]),
                                  (int)(short)phasanim_42e30((Menu *)&screen_points[point_index + lines]),
                                  (int)(short)phasanim_42e10((Menu *)&screen_points[point_index + lines]), 0x82);
-    point_index++;
-  }
-
-  point_index = xz_start;
-  lines = (xz_second - point_index) / 2;
-  for (line_index = 0; line_index < lines; line_index++) {
-    screen_draw_line((int)(short)phasanim_42e30((Menu *)&screen_points[point_index]),
+      point_index++;
+    }
+    point_index = xz_start;
+    lines = (xz_second - point_index) / 2;
+    for (line_index = 0; line_index < lines; line_index++) {
+      screen_draw_line((int)(short)phasanim_42e30((Menu *)&screen_points[point_index]),
                                  (int)(short)phasanim_42e10((Menu *)&screen_points[point_index]),
                                  (int)(short)phasanim_42e30((Menu *)&screen_points[point_index + lines]),
                                  (int)(short)phasanim_42e10((Menu *)&screen_points[point_index + lines]), 0x82);
-    point_index++;
-  }
-
-  point_index = xz_second;
-  lines = (xz_end - point_index) / 2;
-  for (line_index = 0; line_index < lines; line_index++) {
-    screen_draw_line((int)(short)phasanim_42e30((Menu *)&screen_points[point_index]),
+      point_index++;
+    }
+    point_index = xz_second;
+    lines = (xz_end - point_index) / 2;
+    for (line_index = 0; line_index < lines; line_index++) {
+      screen_draw_line((int)(short)phasanim_42e30((Menu *)&screen_points[point_index]),
                                  (int)(short)phasanim_42e10((Menu *)&screen_points[point_index]),
                                  (int)(short)phasanim_42e30((Menu *)&screen_points[point_index + lines]),
                                  (int)(short)phasanim_42e10((Menu *)&screen_points[point_index + lines]), 0x82);
-    point_index++;
+      point_index++;
+    }
+    point_count = 0x24;
+    astgrid_draw_galaxy_bound_faces((char)0);
+    outline_point = world_points;
+    z = cell_z * 20 + 10;
+    for (point_index = 0; point_index <= 8; point_index++) {
+      outline_point->x = 0;
+      outline_point->y = point_index * 20;
+      outline_point->z = z;
+      outline_point++;
+      outline_point->x = 6;
+      outline_point->y = point_index * 20;
+      outline_point->z = z;
+      outline_point++;
+      outline_point->x = 0x9a;
+      outline_point->y = point_index * 20;
+      outline_point->z = z;
+      outline_point++;
+      outline_point->x = 0xa0;
+      outline_point->y = point_index * 20;
+      outline_point->z = z;
+      outline_point++;
+    }
+    astgrid_draw_projected_outline(point_count, (Menu *)world_points, (Menu *)screen_points, clip_rect, 0xc4, 0xc2);
+    outline_point = world_points;
+    for (point_index = 0; point_index <= 8; point_index++) {
+      outline_point->x = point_index * 20;
+      outline_point->y = 0;
+      outline_point->z = z;
+      outline_point++;
+      outline_point->x = point_index * 20;
+      outline_point->y = 6;
+      outline_point->z = z;
+      outline_point++;
+      outline_point->x = point_index * 20;
+      outline_point->y = 0x9a;
+      outline_point->z = z;
+      outline_point++;
+      outline_point->x = point_index * 20;
+      outline_point->y = 0xa0;
+      outline_point->z = z;
+      outline_point++;
+    }
+    astgrid_draw_projected_outline(point_count, (Menu *)world_points, (Menu *)screen_points, clip_rect, 0xc4, 0xc2);
+    outline_point = world_points;
+    y = (unsigned short)(cell_y * 20 + 10);
+    for (point_index = 0; point_index <= 8; point_index++) {
+      outline_point->x = 0;
+      outline_point->y = y;
+      outline_point->z = point_index * 20;
+      outline_point++;
+      outline_point->x = 6;
+      outline_point->y = y;
+      outline_point->z = point_index * 20;
+      outline_point++;
+      outline_point->x = 0x9a;
+      outline_point->y = y;
+      outline_point->z = point_index * 20;
+      outline_point++;
+      outline_point->x = 0xa0;
+      outline_point->y = y;
+      outline_point->z = point_index * 20;
+      outline_point++;
+    }
+    astgrid_draw_projected_outline(point_count, (Menu *)world_points, (Menu *)screen_points, clip_rect, 0xa4, 0xa2);
+    outline_point = world_points;
+    for (point_index = 0; point_index <= 8; point_index++) {
+      outline_point->x = point_index * 20;
+      outline_point->y = y;
+      outline_point->z = 0;
+      outline_point++;
+      outline_point->x = point_index * 20;
+      outline_point->y = y;
+      outline_point->z = 6;
+      outline_point++;
+      outline_point->x = point_index * 20;
+      outline_point->y = y;
+      outline_point->z = 0x9a;
+      outline_point++;
+      outline_point->x = point_index * 20;
+      outline_point->y = y;
+      outline_point->z = 0xa0;
+      outline_point++;
+    }
+    astgrid_draw_projected_outline(point_count, (Menu *)world_points, (Menu *)screen_points, clip_rect, 0xa4, 0xa2);
+    outline_point = world_points;
+    x = cell_x * 20 + 10;
+    for (point_index = 0; point_index <= 8; point_index++) {
+      outline_point->x = x;
+      outline_point->y = 0;
+      outline_point->z = point_index * 20;
+      outline_point++;
+      outline_point->x = x;
+      outline_point->y = 6;
+      outline_point->z = point_index * 20;
+      outline_point++;
+      outline_point->x = x;
+      outline_point->y = 0x9a;
+      outline_point->z = point_index * 20;
+      outline_point++;
+      outline_point->x = x;
+      outline_point->y = 0xa0;
+      outline_point->z = point_index * 20;
+      outline_point++;
+    }
+    astgrid_draw_projected_outline(point_count, (Menu *)world_points, (Menu *)screen_points, clip_rect, 0xd5, 0xd7);
+    outline_point = world_points;
+    for (point_index = 0; point_index <= 8; point_index++) {
+      outline_point->x = x;
+      outline_point->y = point_index * 20;
+      outline_point->z = 0;
+      outline_point++;
+      outline_point->x = x;
+      outline_point->y = point_index * 20;
+      outline_point->z = 6;
+      outline_point++;
+      outline_point->x = x;
+      outline_point->y = point_index * 20;
+      outline_point->z = 0x9a;
+      outline_point++;
+      outline_point->x = x;
+      outline_point->y = point_index * 20;
+      outline_point->z = 0xa0;
+      outline_point++;
+    }
+    astgrid_draw_projected_outline(point_count, (Menu *)world_points, (Menu *)screen_points, clip_rect, 0xd5, 0xd7);
+    util_free(screen_points);
+    util_free(world_points);
   }
-
-  point_count = 0x24;
-  astgrid_draw_galaxy_bound_faces((char)0);
-  outline_point = world_points;
-  z = cell_z * 20 + 10;
-  for (point_index = 0; point_index <= 8; point_index++) {
-    outline_point->x = 0;
-    outline_point->y = point_index * 20;
-    outline_point->z = z;
-    outline_point++;
-    outline_point->x = 6;
-    outline_point->y = point_index * 20;
-    outline_point->z = z;
-    outline_point++;
-    outline_point->x = 0x9a;
-    outline_point->y = point_index * 20;
-    outline_point->z = z;
-    outline_point++;
-    outline_point->x = 0xa0;
-    outline_point->y = point_index * 20;
-    outline_point->z = z;
-    outline_point++;
-  }
-  astgrid_draw_projected_outline(point_count, (Menu *)world_points, (Menu *)screen_points, clip_rect, 0xc4, 0xc2);
-
-  outline_point = world_points;
-  for (point_index = 0; point_index <= 8; point_index++) {
-    outline_point->x = point_index * 20;
-    outline_point->y = 0;
-    outline_point->z = z;
-    outline_point++;
-    outline_point->x = point_index * 20;
-    outline_point->y = 6;
-    outline_point->z = z;
-    outline_point++;
-    outline_point->x = point_index * 20;
-    outline_point->y = 0x9a;
-    outline_point->z = z;
-    outline_point++;
-    outline_point->x = point_index * 20;
-    outline_point->y = 0xa0;
-    outline_point->z = z;
-    outline_point++;
-  }
-  astgrid_draw_projected_outline(point_count, (Menu *)world_points, (Menu *)screen_points, clip_rect, 0xc4, 0xc2);
-
-  outline_point = world_points;
-  y = (unsigned short)(cell_y * 20 + 10);
-  for (point_index = 0; point_index <= 8; point_index++) {
-    outline_point->x = 0;
-    outline_point->y = y;
-    outline_point->z = point_index * 20;
-    outline_point++;
-    outline_point->x = 6;
-    outline_point->y = y;
-    outline_point->z = point_index * 20;
-    outline_point++;
-    outline_point->x = 0x9a;
-    outline_point->y = y;
-    outline_point->z = point_index * 20;
-    outline_point++;
-    outline_point->x = 0xa0;
-    outline_point->y = y;
-    outline_point->z = point_index * 20;
-    outline_point++;
-  }
-  astgrid_draw_projected_outline(point_count, (Menu *)world_points, (Menu *)screen_points, clip_rect, 0xa4, 0xa2);
-
-  outline_point = world_points;
-  for (point_index = 0; point_index <= 8; point_index++) {
-    outline_point->x = point_index * 20;
-    outline_point->y = y;
-    outline_point->z = 0;
-    outline_point++;
-    outline_point->x = point_index * 20;
-    outline_point->y = y;
-    outline_point->z = 6;
-    outline_point++;
-    outline_point->x = point_index * 20;
-    outline_point->y = y;
-    outline_point->z = 0x9a;
-    outline_point++;
-    outline_point->x = point_index * 20;
-    outline_point->y = y;
-    outline_point->z = 0xa0;
-    outline_point++;
-  }
-  astgrid_draw_projected_outline(point_count, (Menu *)world_points, (Menu *)screen_points, clip_rect, 0xa4, 0xa2);
-
-  outline_point = world_points;
-  x = cell_x * 20 + 10;
-  for (point_index = 0; point_index <= 8; point_index++) {
-    outline_point->x = x;
-    outline_point->y = 0;
-    outline_point->z = point_index * 20;
-    outline_point++;
-    outline_point->x = x;
-    outline_point->y = 6;
-    outline_point->z = point_index * 20;
-    outline_point++;
-    outline_point->x = x;
-    outline_point->y = 0x9a;
-    outline_point->z = point_index * 20;
-    outline_point++;
-    outline_point->x = x;
-    outline_point->y = 0xa0;
-    outline_point->z = point_index * 20;
-    outline_point++;
-  }
-  astgrid_draw_projected_outline(point_count, (Menu *)world_points, (Menu *)screen_points, clip_rect, 0xd5, 0xd7);
-
-  outline_point = world_points;
-  for (point_index = 0; point_index <= 8; point_index++) {
-    outline_point->x = x;
-    outline_point->y = point_index * 20;
-    outline_point->z = 0;
-    outline_point++;
-    outline_point->x = x;
-    outline_point->y = point_index * 20;
-    outline_point->z = 6;
-    outline_point++;
-    outline_point->x = x;
-    outline_point->y = point_index * 20;
-    outline_point->z = 0x9a;
-    outline_point++;
-    outline_point->x = x;
-    outline_point->y = point_index * 20;
-    outline_point->z = 0xa0;
-    outline_point++;
-  }
-  astgrid_draw_projected_outline(point_count, (Menu *)world_points, (Menu *)screen_points, clip_rect, 0xd5, 0xd7);
-
-  util_free(screen_points);
-  util_free(world_points);
 }
 
 /** The map origin: three world coordinates (12 bytes, copied whole). */

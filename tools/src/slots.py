@@ -26,7 +26,7 @@ class Target:
     def score(s, text, tmp, k):
         """(similarity, exact) of the function when the file holds `text`."""
         d = pathlib.Path(tempfile.mkdtemp(prefix="v", dir=tmp)); src = d / s.p.name; src.write_text(text, "utf-8", newline="\n"); obj = d / "m.obj"
-        ok, _ = V.compile_obj(src, obj)
+        ok, s.err = V.compile_obj(src, obj)
         if not ok or not obj.is_file(): return 0.0, False
         code, mask = V.omf_text(obj)
         fl = [(o, n.strip("_")) for o, n in V.omf_publics(obj)] if s.f.endswith(".c") else V.disasm_funcs(obj)

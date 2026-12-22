@@ -25,6 +25,42 @@
 #include "globals.h"
 #include "protos_loose.h"
 
+/** Current memory usage (debug menu). Unrelated to util: the dbgmenu_tools_* memory debug-menu code sits in this module. [asm] Was Ghidra DAT_0020fa50 (DOS 0x20fa50). */
+#define g_mem_current (DAT_0020fa50)
+
+/** Minimum memory usage seen. [asm] Was Ghidra DAT_0020fa54 (DOS 0x20fa54). */
+#define g_mem_minimum (DAT_0020fa54)
+
+/** Maximum memory usage seen. [asm] Was Ghidra DAT_0020fa58 (DOS 0x20fa58). */
+#define g_mem_maximum (DAT_0020fa58)
+
+/** DPMI get-free-memory record, field 0: largest available block in bytes (record also passed in ES:EDI). [asm] Was Ghidra DAT_0020fa1c (DOS 0x20fa1c). */
+#define g_dpmi_largest_free_block (DAT_0020fa1c)
+
+/** DPMI record: maximum unlocked page allocation. [asm] Was Ghidra DAT_0020fa20 (DOS 0x20fa20). */
+#define g_dpmi_max_unlocked_pages (DAT_0020fa20)
+
+/** DPMI record: pages that can be allocated and locked. [asm] Was Ghidra DAT_0020fa24 (DOS 0x20fa24). */
+#define g_dpmi_max_locked_pages (DAT_0020fa24)
+
+/** DPMI record: total linear address space (pages). [asm] Was Ghidra DAT_0020fa28 (DOS 0x20fa28). */
+#define g_dpmi_linear_space_total (DAT_0020fa28)
+
+/** DPMI record: number of free pages available. [asm] Was Ghidra DAT_0020fa2c (DOS 0x20fa2c). */
+#define g_dpmi_free_pages (DAT_0020fa2c)
+
+/** DPMI record: physical pages not in use. [asm] Was Ghidra DAT_0020fa30 (DOS 0x20fa30). */
+#define g_dpmi_physical_unused (DAT_0020fa30)
+
+/** DPMI record: total physical pages managed by the host. [asm] Was Ghidra DAT_0020fa34 (DOS 0x20fa34). */
+#define g_dpmi_physical_total (DAT_0020fa34)
+
+/** DPMI record: free linear address space (pages). [asm] Was Ghidra DAT_0020fa38 (DOS 0x20fa38). */
+#define g_dpmi_free_linear_pages (DAT_0020fa38)
+
+/** DPMI record: size of the paging file partition (pages). [asm] Was Ghidra DAT_0020fa3c (DOS 0x20fa3c). */
+#define g_dpmi_swap_pages (DAT_0020fa3c)
+
 extern "C" {
 void *runtime_b6df2(size_t bytes);
 void runtime_b2ba2(void *ptr);
@@ -102,9 +138,9 @@ void dbgmenu_tools_memory_dump(void)
  *  @note [asm] DOS VA 0x27754, 63 bytes. */
 void dbgmenu_tools_memory_usage(void)
 {
-  mono_print("Current memory usage:  %ld\n", DAT_0020fa50);
-  mono_print("Minimum memory usage:  %ld\n", DAT_0020fa54);
-  mono_print("Maximum memory usage:  %ld\n", DAT_0020fa58);
+  mono_print("Current memory usage:  %ld\n", g_mem_current);
+  mono_print("Minimum memory usage:  %ld\n", g_mem_minimum);
+  mono_print("Maximum memory usage:  %ld\n", g_mem_maximum);
 }
 
 /** @brief Query DPMI free memory information (INT 31h AX=0500h) and log statistics to mono output.
@@ -117,20 +153,20 @@ int dbgmenu_tools_memory_avail(void)
 
   regs.x.eax = 0x500;
   memset(&sregs, 0, sizeof(sregs));
-  sregs.es = FP_SEG((void __far *)&DAT_0020fa1c);
-  regs.x.edi = FP_OFF(&DAT_0020fa1c);
+  sregs.es = FP_SEG((void __far *)&g_dpmi_largest_free_block);
+  regs.x.edi = FP_OFF(&g_dpmi_largest_free_block);
   int386x(0x31, &regs, &regs, &sregs);
 #endif
-  mono_print("Largest available block (in bytes):     %lu\n", DAT_0020fa1c);
-  mono_print("Maximum unlocked page allocation:       %lu\n", DAT_0020fa20);
-  mono_print("Pages that can be allocated and locked: %lu\n", DAT_0020fa24);
-  mono_print("Total linear address space:             %lu\n", DAT_0020fa28);
-  mono_print("Number of free pages available:         %lu\n", DAT_0020fa2c);
-  mono_print("Number of physical pages not in use:    %lu\n", DAT_0020fa30);
-  mono_print("Total physical pages managed by host:   %lu\n", DAT_0020fa34);
-  mono_print("Free linear address space (pages):      %lu\n", DAT_0020fa38);
-  mono_print("Size of paging/file partition (pages):  %lu\n", DAT_0020fa3c);
-  return DAT_0020fa20 << 2;
+  mono_print("Largest available block (in bytes):     %lu\n", g_dpmi_largest_free_block);
+  mono_print("Maximum unlocked page allocation:       %lu\n", g_dpmi_max_unlocked_pages);
+  mono_print("Pages that can be allocated and locked: %lu\n", g_dpmi_max_locked_pages);
+  mono_print("Total linear address space:             %lu\n", g_dpmi_linear_space_total);
+  mono_print("Number of free pages available:         %lu\n", g_dpmi_free_pages);
+  mono_print("Number of physical pages not in use:    %lu\n", g_dpmi_physical_unused);
+  mono_print("Total physical pages managed by host:   %lu\n", g_dpmi_physical_total);
+  mono_print("Free linear address space (pages):      %lu\n", g_dpmi_free_linear_pages);
+  mono_print("Size of paging/file partition (pages):  %lu\n", g_dpmi_swap_pages);
+  return g_dpmi_max_unlocked_pages << 2;
 }
 
 /** @brief No-op heap debug hook in release builds.

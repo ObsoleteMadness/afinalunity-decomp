@@ -43,6 +43,39 @@ void sprite_24d94(int sprite)
 int crt_rand(...);
 int runtime_b2860(...);
 #include "win_handler.h"
+
+/** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] Was Ghidra DAT_00105340 (DOS 0x105340). */
+#define g_screen_width (DAT_00105340)
+
+/** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] Was Ghidra DAT_0018aa44 (DOS 0x18aa44). */
+#define g_main_window (DAT_0018aa44)
+
+/** Loaded SPRITE.LST resource (first dword = entry count). [dec] Was Ghidra DAT_0020fa04 (DOS 0x20fa04). */
+#define g_sprite_lst (DAT_0020fa04)
+
+/** Number of sprite names in SPRITE.LST. [dec] Was Ghidra DAT_0020fa08 (DOS 0x20fa08). */
+#define g_sprite_name_count (DAT_0020fa08)
+
+/** Allocated table of sprite file name pointers ("SprName"). [dec] Was Ghidra DAT_0020fa0c (DOS 0x20fa0c). */
+#define g_sprite_name_table (DAT_0020fa0c)
+
+/** Head of the active sprite chain (stored at sprite +0xb4). [inf] Was Ghidra DAT_0020fa18 (DOS 0x20fa18). */
+#define g_sprite_head (DAT_0020fa18)
+
+/** Set while sprite_update_all runs so destroys are deferred. [inf] Was Ghidra DAT_0020fa14 (DOS 0x20fa14). */
+#define g_sprite_update_deferred (DAT_0020fa14)
+
+/** Scratch buffer for the sprite file name (name + ".SPR"). [dec] Was Ghidra DAT_0020f9e8 (DOS 0x20f9e8). */
+#define g_sprite_path_buf (DAT_0020f9e8)
+
+/** Non-zero when sprite scripts may run (tested in sprite_run_script). [inf] Was Ghidra DAT_00189538 (DOS 0x189538). */
+#define g_sprite_script_enabled (DAT_00189538)
+
+/** Re-entrancy flag of sprite_update_all. [inf] Was Ghidra DAT_0020f9fc (DOS 0x20f9fc). */
+#define g_sprite_update_busy (DAT_0020f9fc)
+
+/** Update pass counter in sprite_update_all, capped at 0x40. [inf] Was Ghidra DAT_0020fa00 (DOS 0x20fa00). */
+#define g_sprite_update_depth (DAT_0020fa00)
 void sprite_23c9f(void);
 void sprite_24ed4(void);
 void dbgmenu_tools_start_frame_grabs(void);
@@ -55,6 +88,7 @@ void sprite_sprite_lst(void);
 undefined4 sprite_26358(undefined4 param_1,int param_2);
 void sprite_276b5(void);
 
+/** Loaded SPRITE.LST resource (first dword = entry count). [dec] Was Ghidra DAT_0020fa04 (DOS 0x20fa04). */
 #define DAT_0020fa04 (*(int **)&DAT_0020fa04)
 
 void sprite_sprite_lst(void)
@@ -63,16 +97,16 @@ void sprite_sprite_lst(void)
   int *local_18;
   int local_14;
   
-  DAT_0020fa04 = (int *)((undefined4)((int *)resmgr_2160c("SPRITE.LST",(SCRIPT *)fvfaudio_16894())));
-  DAT_0020fa08 = *DAT_0020fa04;
-  local_18 = (int *)(DAT_0020fa04 + 1);
-  DAT_0020fa0c = (undefined4)(_ncalloc(DAT_0020fa08 << 2,"SprName","..\\lib\\sprite.cpp",0x3d));
-  if (DAT_0020fa0c == 0) {
-    sttng_fatal_error(6,"SpriteFileName",DAT_0020fa08 << 2);
+  g_sprite_lst = (int *)((undefined4)((int *)resmgr_2160c("SPRITE.LST",(SCRIPT *)fvfaudio_16894())));
+  g_sprite_name_count = *g_sprite_lst;
+  local_18 = (int *)(g_sprite_lst + 1);
+  g_sprite_name_table = (undefined4)(_ncalloc(g_sprite_name_count << 2,"SprName","..\\lib\\sprite.cpp",0x3d));
+  if (g_sprite_name_table == 0) {
+    sttng_fatal_error(6,"SpriteFileName",g_sprite_name_count << 2);
   }
-  for (local_14 = 0; local_14 < DAT_0020fa08; local_14 = local_14 + 1) {
-    *(int **)((int)DAT_0020fa0c + local_14 * 4) = local_18;
-    local_18 = (int *)((int)local_18 + strlen(*(char **)((int)DAT_0020fa0c + local_14 * 4)) + 1);
+  for (local_14 = 0; local_14 < g_sprite_name_count; local_14 = local_14 + 1) {
+    *(int **)((int)g_sprite_name_table + local_14 * 4) = local_18;
+    local_18 = (int *)((int)local_18 + strlen(*(char **)((int)g_sprite_name_table + local_14 * 4)) + 1);
   }
   return;
 }
@@ -82,11 +116,11 @@ void sprite_sprite_lst(void)
 void sprite_23c9f(void)
 
 {
-  if (DAT_0020fa0c != 0) {
-    sprite_free(DAT_0020fa0c,"..\\lib\\sprite.cpp",0x4f);
+  if (g_sprite_name_table != 0) {
+    sprite_free(g_sprite_name_table,"..\\lib\\sprite.cpp",0x4f);
   }
-  if (DAT_0020fa04 != 0) {
-    resmgr_free(DAT_0020fa04);
+  if (g_sprite_lst != 0) {
+    resmgr_free(g_sprite_lst);
   }
   return;
 }
@@ -102,12 +136,12 @@ int * sprite_23ce6(int *param_1,int param_2,undefined4 param_3)
   int local_18;
   undefined4 *local_14;
   
-  param_1 = newwins_1ae45(param_1,&DAT_0018aa44,0,0,0,0,param_3);
+  param_1 = newwins_1ae45(param_1,&g_main_window,0,0,0,0,param_3);
   local_14 = (undefined4 *)(&param_1);
-  local_18 = (int)DAT_0020fa18;
+  local_18 = (int)g_sprite_head;
   piVar1 = param_1;
-  param_1[0x2d] = (int)DAT_0020fa18;
-  DAT_0020fa18 = (undefined4)(piVar1);
+  param_1[0x2d] = (int)g_sprite_head;
+  g_sprite_head = (undefined4)(piVar1);
   param_1[0xe] = 1;
   *(undefined2 *)(param_1 + 0x14) = 0x140;
   *(undefined2 *)((char *)param_1 + 0x52) = 0xf0;
@@ -231,11 +265,11 @@ int * sprite_destroy(int param_1,undefined4 param_2)
   
   local_18 = false;
   result_reaction_beam(param_1);
-  DAT_0020fa14 = 1;
-  local_14 = (int *)(&DAT_0020fa18);
+  g_sprite_update_deferred = 1;
+  local_14 = (int *)(&g_sprite_head);
   do {
     if (*local_14 == 0) {
-LAB_0002415e:
+sprite_destroy_halt:
       if (!local_18) {
         mono_print("%s\n","Couldn\'t find sprite to destroy");
         mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\lib\\sprite.cpp",0xec);
@@ -256,7 +290,7 @@ LAB_0002415e:
     if (*local_14 == param_1) {
       local_18 = true;
       *local_14 = *(int *)(*local_14 + 0xb4);
-      goto LAB_0002415e;
+      goto sprite_destroy_halt;
     }
     local_14 = (int *)(*local_14 + 0xb4);
   } while( true );
@@ -460,7 +494,7 @@ void sprite_24809(int param_1,undefined2 *param_2,undefined4 *param_3)
   local_1c[1] = (short)sprite_27618(param_1);
   if (*(int *)(param_1 + 0x34) == 0) {
     *(byte *)(param_1 + 0x14) |= 0x10;
-    newwins_run_window_events(&DAT_0018aa44,5);
+    newwins_run_window_events(&g_main_window,5);
   }
   *param_3 = *(undefined4 *)(param_1 + 0x34);
   local_18 = (*(int *)(*(int *)(param_1 + 0x34) + 6) >> 0x10) + -1;
@@ -601,21 +635,21 @@ undefined * sprite_24e12(undefined4 param_1,int param_2,uint param_3)
 {
   byte *pbVar1;
   
-  strcpy(&DAT_0020f9e8,*(char **)(param_2 * 4 + DAT_0020fa0c));
-  pbVar1 = (byte *)(runtime_b290c(&DAT_0020f9e8,0x20));
+  strcpy(&g_sprite_path_buf,*(char **)(param_2 * 4 + g_sprite_name_table));
+  pbVar1 = (byte *)(runtime_b290c(&g_sprite_path_buf,0x20));
   if (pbVar1 != (byte *)0x0) {
     *pbVar1 = 0;
   }
   if (param_3 == 0) {
-    strcat(&DAT_0020f9e8,".SPR");
+    strcat(&g_sprite_path_buf,".SPR");
   }
   else if (param_3 < 2) {
-    strcat(&DAT_0020f9e8,".SPC");
+    strcat(&g_sprite_path_buf,".SPC");
   }
   else if (param_3 == 2) {
-    strcat(&DAT_0020f9e8,".SPT");
+    strcat(&g_sprite_path_buf,".SPT");
   }
-  return &DAT_0020f9e8;
+  return &g_sprite_path_buf;
 }
 
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
@@ -625,7 +659,7 @@ void sprite_24ed4(void)
 {
   int iStack_14;
   
-  for (iStack_14 = DAT_0020fa18; iStack_14 != 0; iStack_14 = *(int *)(iStack_14 + 0xb4)) {
+  for (iStack_14 = g_sprite_head; iStack_14 != 0; iStack_14 = *(int *)(iStack_14 + 0xb4)) {
     if (*(int *)(iStack_14 + 0xa0) != 0) {
       Menu::sound_free_sample(*(Menu **)(iStack_14 + 0xa0));
       *(undefined4 *)(iStack_14 + 0xa0) = 0;
@@ -1119,7 +1153,7 @@ void sprite_run_script(int sprite)
       if (*(int *)(sprite + 0xa0) != 0) {
         sound_free_sample(*(Menu **)(sprite + 0xa0));
       }
-      if (DAT_00189538 == 0) {
+      if (g_sprite_script_enabled == 0) {
         if (*(int *)(sprite + 0x48) != 0) {
           local_80 = *(undefined4 *)(sprite + 0x48);
         }
@@ -1143,7 +1177,7 @@ void sprite_run_script(int sprite)
           *(undefined4 *)(sprite + 0xa0) = 0;
         }
       }
-      if (DAT_00189538 == 0) {
+      if (g_sprite_script_enabled == 0) {
         if (*(int *)(sprite + 0xa0) == 0) {
           *(undefined4 **)(sprite + 0xa0) = sound_play_sample(0,block + 0x10, *(int *)(block + 9) >> 0x18,0, (*(int *)(block + 8) * 0x7fff) / 100);
         }
@@ -1544,11 +1578,11 @@ void sprite_update_all(void * /* table */, int mode)
   unsigned modifiers;
   int ignore_fast_forward;
 
-  previous_update = DAT_0020f9fc;
-  if (DAT_0020f9fc == 0) {
-    DAT_0020fa14 = 0;
-    deferred_update = DAT_0020fa14;
-    DAT_0020f9fc = 1;
+  previous_update = g_sprite_update_busy;
+  if (g_sprite_update_busy == 0) {
+    g_sprite_update_deferred = 0;
+    deferred_update = g_sprite_update_deferred;
+    g_sprite_update_busy = 1;
   }
   modifiers = bios_kbd_access(2) & 3;
   if (mode == 5) {
@@ -1556,17 +1590,17 @@ void sprite_update_all(void * /* table */, int mode)
     mode = 1;
   }
   if (modifiers != 0) {
-    DAT_0020fa00 = DAT_0020fa00 + 1;
-    if ((int)DAT_0020fa00 > 0x40) {
-      DAT_0020fa00 = 0;
+    g_sprite_update_depth = g_sprite_update_depth + 1;
+    if ((int)g_sprite_update_depth > 0x40) {
+      g_sprite_update_depth = 0;
       modifiers = 0;
     }
   }
   else {
-    DAT_0020fa00 = 0;
+    g_sprite_update_depth = 0;
   }
   ignore_fast_forward = (mode != 1 && mode != 6) ? 1 : 0;
-  sprite = DAT_0020fa18;
+  sprite = g_sprite_head;
   while (sprite != 0) {
     path = *(SpritePath **)(sprite + 0xb0);
     if ((modifiers == 0 || path == 0) || ignore_fast_forward) {
@@ -1712,7 +1746,7 @@ void sprite_update_all(void * /* table */, int mode)
               ? ((*(int *)(sprite + 0x70) >> 0x10) * *(int *)(sprite + 0x98) + 0x80) >> 8
               : (*(int *)(sprite + 0x70) >> 0x10))));
           if ((int)path->position.x - ((*(int *)(sprite + 0x52) >> 0x10) / 2) < 0 ||
-              ((*(int *)(sprite + 0x52) >> 0x10) / 2) + (int)path->position.x >= (int)DAT_00105340 ||
+              ((*(int *)(sprite + 0x52) >> 0x10) / 2) + (int)path->position.x >= (int)g_screen_width ||
               (path->packed_position >> 0x10) < (*(int *)(sprite + 0x54) >> 0x10)) {
             if ((path->position.x > 0x140 && (int)path->position.x < path->waypoints[path->next_waypoint].x) ||
                 (path->position.x < 0x140 && (int)path->position.x > path->waypoints[path->next_waypoint].x)) {
@@ -1789,10 +1823,10 @@ void sprite_update_all(void * /* table */, int mode)
       case 4:
         break;
       }
-      if (DAT_0020fa14 != 0) {
-        DAT_0020fa14 = 0;
+      if (g_sprite_update_deferred != 0) {
+        g_sprite_update_deferred = 0;
         deferred_update = 1;
-        sprite = DAT_0020fa18;
+        sprite = g_sprite_head;
         continue;
       }
     }
@@ -1803,11 +1837,11 @@ void sprite_update_all(void * /* table */, int mode)
     *(SpriteBounds *)(sprite + 0x20) = *(SpriteBounds *)(sprite + 0x18);
     sprite = *(int *)(sprite + 0xb4);
   }
-  DAT_0020f9fc = previous_update;
-  if (DAT_0020f9fc != 0) {
+  g_sprite_update_busy = previous_update;
+  if (g_sprite_update_busy != 0) {
     deferred_update = 1;
   }
-  DAT_0020fa14 = deferred_update;
+  g_sprite_update_deferred = deferred_update;
 }
 
 /** @brief (not yet identified)
@@ -1818,7 +1852,7 @@ void sprite_2754c(undefined4 param_1,int param_2)
 {
   int local_14;
   
-  for (local_14 = DAT_0020fa18; local_14 != 0; local_14 = *(int *)(local_14 + 0xb4)) {
+  for (local_14 = g_sprite_head; local_14 != 0; local_14 = *(int *)(local_14 + 0xb4)) {
     *(int *)(local_14 + 0x9c) = *(int *)(local_14 + 0x9c) - param_2;
   }
   return;
@@ -1832,7 +1866,7 @@ void sprite_27589(undefined4 param_1,undefined4 param_2)
   
   while( true ) {
     if ((sttng_142c8(param_2) & 4) != 0) break;
-    newwins_run_window_events(&DAT_0018aa44,9);
+    newwins_run_window_events(&g_main_window,9);
     sprite_2769f();
   }
   return;

@@ -770,49 +770,50 @@ undefined4 adminmnu_11e06(void)
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x11e46, 451 bytes. */
-undefined4 adminmnu_11e46(undefined4 param_1,undefined4 param_2,byte *param_3)
-
+undefined4 adminmnu_11e46(undefined4 param_1, undefined4 param_2, byte *param_3)
 {
-  int iVar1;
-  byte local_14 [4];
-  
-  iVar1 = DAT_0018952c;
-  local_14[0] = *param_3;
-  local_14[1] = 0;
-  if (local_14[0] == 0x1b) {
+  signed char *kp;
+  signed char buf[2];
+  kp = (signed char *)param_3;
+  buf[0] = *kp;
+  buf[1] = 0;
+  if (buf[0] == 0x1b)
     return 0;
-  }
-  if (DAT_00189534 != '\x03') {
-    return 0xfffffffe;
-  }
-  if (local_14[0] == 8) {
-    if (*(signed char *)(&g_savegame_index)[DAT_0018952c] != '\0') {
-      *(undefined1 *)(strlen((char *)(&g_savegame_index)[DAT_0018952c]) + (&g_savegame_index)[iVar1] + -1) = 0;
-    }
-  }
-  else {
-    if (local_14[0] == 0xd) {
-      write_savegame(DAT_0018952c);
-      return 0;
-    }
-    if (strlen((char *)(&g_savegame_index)[DAT_0018952c]) < 0x1e) {
-      if (((int)awayteam_33d30((Menu *)(&g_savegame_index)[DAT_0018952c],strlen((char *)(&g_savegame_index)[DAT_0018952c])) <= 0x100) && (((&DAT_00102880)[(byte)(local_14[0] + 1)] & 8) != 0)) {
-        if (local_14[0] < 0x5e) {
-          if ((0x5a < local_14[0]) || (local_14[0] == 0x40)) goto LAB_00011ff3;
-        }
-        else {
-          if (local_14[0] <= 0x5e) goto LAB_00011ff3;
-          if (local_14[0] < 0x7c) {
-            if ((0x5f < local_14[0]) && ((local_14[0] < 0x61 || (local_14[0] == 0x7b)))) goto LAB_00011ff3;
+  if (*(char *)&DAT_00189534 == (char)3) {
+    if (buf[0] == 8) {
+      if (*(char *)(&g_savegame_index)[DAT_0018952c] != (char)0)
+        *(char *)(strlen((char *)(&g_savegame_index)[DAT_0018952c]) + (int)(&g_savegame_index)[DAT_0018952c] - 1) = 0;
+    } else {
+      if (buf[0] == 0xd) {
+        write_savegame(DAT_0018952c);
+        return 0;
+      }
+      if (strlen((char *)(&g_savegame_index)[DAT_0018952c]) < 0x1e) {
+        if ((int)awayteam_33d30((Menu *)(&g_savegame_index)[DAT_0018952c], strlen((char *)(&g_savegame_index)[DAT_0018952c])) <= 0x100) {
+          if (*(unsigned *)((char *)&DAT_00102880 + (unsigned char)(buf[0] + 1)) & 8) {
+            unsigned char c;
+            c = buf[0];
+            switch (c) {
+            case 0x40:
+            case 0x5b:
+            case 0x5c:
+            case 0x5e:
+            case 0x60:
+            case 0x7b:
+            case 0x7c:
+            case 0x7d:
+            case 0x7e:
+              break;
+            default:
+              strcat((char *)(&g_savegame_index)[DAT_0018952c], (char *)buf);
+              break;
+            }
           }
-          else if ((local_14[0] < 0x7d) || ((local_14[0] < 0x7e || (local_14[0] == 0x7e)))) goto LAB_00011ff3;
         }
-        strcat((char *)(&g_savegame_index)[DAT_0018952c],(char *)local_14);
       }
     }
+    *(unsigned char *)(DAT_0018954c + 0x14) |= 4;
   }
-LAB_00011ff3:
-  *(byte *)(DAT_0018954c + 0x14) |= 4;
   return 0xfffffffe;
 }
 

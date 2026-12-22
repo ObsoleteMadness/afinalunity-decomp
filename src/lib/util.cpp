@@ -604,66 +604,63 @@ void util_289de(undefined1 *param_1)
 }
 
 void util_28a66(int param_1)
-
 {
-  int extraout_EAX;
-  
-  if (*(int *)(param_1 + 0x10) < DAT_00158384) {
-    if (DAT_00158384 >= *(int *)(param_1 + 0x10) + 0x71) {
-      *(undefined4 *)(param_1 + 4) = 100;
-    }
-    else {
-      *(int *)(extraout_EAX + 4) = (int)ROUND(__CHP(g_x87_lost));
-    }
-  }
-  else {
-    *(undefined4 *)(param_1 + 4) = 0;
+  int a;
+  int b;
+  float t;
+  a = *(int *)&DAT_00158384;
+  b = *(int *)&DAT_00158388;
+  if (a <= *(int *)(param_1 + 0x10)) {
+    *(int *)(param_1 + 4) = 0;
+  } else if (*(int *)(param_1 + 0x10) + 0x71 <= a) {
+    *(int *)(param_1 + 4) = 100;
+  } else {
+    a -= *(int *)(param_1 + 0x10);
+    t = a / 113.0 * 100.0;
+    *(int *)(param_1 + 4) = (int)t;
   }
   awayteam_3228c(param_1);
-  return;
 }
 
 void util_28aef(int param_1)
-
 {
-  int extraout_EAX;
-  
-  if (*(int *)(param_1 + 0x10) < DAT_00158384) {
-    if (*(int *)(param_1 + 0x10) + 3 >= DAT_00158384) {
-      *(undefined4 *)(param_1 + 4) = 1;
-    }
-    else {
-      *(int *)(extraout_EAX + 4) = (int)ROUND(__CHP(g_x87_lost));
-    }
-  }
-  else {
-    *(undefined4 *)(param_1 + 4) = 0;
+  int a;
+  int b;
+  float t;
+  a = *(int *)&DAT_00158384;
+  b = *(int *)&DAT_00158388;
+  if (a <= *(int *)(param_1 + 0x10)) {
+    *(int *)(param_1 + 4) = 0;
+  } else if (*(int *)(param_1 + 0x10) + 3 >= a) {
+    *(int *)(param_1 + 4) = 1;
+  } else {
+    a -= *(int *)(param_1 + 0x10);
+    t = a / 113.0 * 10.0;
+    *(int *)(param_1 + 4) = (int)t;
   }
   awayteam_3228c(param_1);
-  return;
 }
 
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
  *  @note DOS VA 0x28b78, 137 bytes. */
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 void util_28b78(int param_1)
-
 {
-  int extraout_EAX;
-  
-  if (*(int *)(param_1 + 0x10) < DAT_00158384) {
-    if (DAT_00158384 >= *(int *)(param_1 + 0x10) + 0x60) {
-      *(undefined4 *)(param_1 + 4) = 10;
-    }
-    else {
-      *(int *)(extraout_EAX + 4) = (int)ROUND(__CHP(g_x87_lost));
-    }
-  }
-  else {
-    *(undefined4 *)(param_1 + 4) = 0;
+  int a;
+  int b;
+  float t;
+  a = *(int *)&DAT_00158384;
+  b = *(int *)&DAT_00158388;
+  if (a <= *(int *)(param_1 + 0x10)) {
+    *(int *)(param_1 + 4) = 0;
+  } else if (*(int *)(param_1 + 0x10) + 0x60 <= a) {
+    *(int *)(param_1 + 4) = 10;
+  } else {
+    a -= *(int *)(param_1 + 0x10);
+    t = a / 95.0 * 10.0;
+    *(int *)(param_1 + 4) = (int)t;
   }
   awayteam_3228c(param_1);
-  return;
 }
 
 /** @brief (not yet identified)

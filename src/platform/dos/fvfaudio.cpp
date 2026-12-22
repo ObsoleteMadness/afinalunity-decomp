@@ -1,7 +1,6 @@
 /** @file fvfaudio.cpp
  *  @brief Bitmap font bank loading/unloading, string uppercasing, and pixel-width truncation helpers.
  *  @note [asm] DOS STTNG.OVL 0x1673c..0x168b0.
- *  @cflags -5s -od -d1 -s
  */
 
 #include "platform.h"

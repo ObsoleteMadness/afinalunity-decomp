@@ -70,7 +70,7 @@ void dbgmenu_combat_enterprise_stun(void);
 
 int runtime_b1af5(...);
 int runtime_b5935(...);
-int runtime_b6fa1(...);
+double runtime_b6fa1(...);
 int runtime_b6fec(...);
 int runtime_b6ff1(...);
 int runtime_b6ffb(...);
@@ -929,46 +929,34 @@ void win_2d5c5(WinWINDOW *self)
  *  @relates WinWINDOW
  *  @note DOS VA 0x2d61c, 308 bytes. */
 void win_2d61c(WinWINDOW *self)
-
 {
-  int iVar1;
-  uint uVar2;
-  int iVar3;
-  double dVar4;
-  Menu *local_14;
-  
-  if (g_WinSCREEN_20fc58 != (WinSCREEN *)0x0) {
-    for (local_14 = self->field42_0x54; local_14 != (Menu *)0x0;
-        local_14 = *(Menu **)((int)&local_14->field5_0x6 + 2)) {
-      iVar1 = *(int *)local_14;
-      if (*(int *)(iVar1 + 0x38) != 0) {
-        uVar2 = *(uint *)(iVar1 + 0x34);
-        if (uVar2 < 5) {
-          if (uVar2 == 0) {
-            iVar3 = runtime_b55b8(*(undefined4 *)(iVar1 + 0xc));
-            **(undefined1 **)(iVar1 + 0x38) = (signed char)iVar3;
-          }
-          else if (2 < uVar2) {
-            iVar3 = runtime_b55b8(*(undefined4 *)(iVar1 + 0xc));
-            **(int **)(iVar1 + 0x38) = iVar3;
-          }
-        }
-        else if (uVar2 <= 5) {
-          dVar4 = runtime_b6fa1(*(byte **)(iVar1 + 0xc));
-          **(float **)(iVar1 + 0x38) = (float)dVar4;
-        }
-        else if (6 < uVar2) {
-          if (uVar2 < 8) {
-            runtime_b5935(*(undefined4 *)(iVar1 + 0xc),"%x",*(undefined4 *)(iVar1 + 0x38));
-          }
-          else if (uVar2 == 8) {
-            strcpy(*(char **)(iVar1 + 0x38),*(char **)(iVar1 + 0xc));
-          }
-        }
-      }
+  int *rec;
+  Menu *item;
+  if (g_WinSCREEN_20fc58 == 0)
+    return;
+  for (item = self->field42_0x54; item != 0; item = *(Menu **)((int)&item->field5_0x6 + 2)) {
+    rec = *(int **)item;
+    if (rec[0x38 / 4] == 0)
+      continue;
+    switch ((unsigned int)rec[0x34 / 4]) {
+    case 7:
+      runtime_b5935(rec[0xc / 4], "%x", rec[0x38 / 4]);
+      break;
+    case 3:
+    case 4:
+      **(int **)(rec + 0x38 / 4) = runtime_b55b8(rec[0xc / 4]);
+      break;
+    case 0:
+      **(char **)(rec + 0x38 / 4) = (char)runtime_b55b8(rec[0xc / 4]);
+      break;
+    case 5:
+      **(float **)(rec + 0x38 / 4) = (float)runtime_b6fa1(rec[0xc / 4]);
+      break;
+    case 8:
+      strcpy((char *)rec[0x38 / 4], (char *)rec[0xc / 4]);
+      break;
     }
   }
-  return;
 }
 
 /** @brief (not yet identified)
@@ -1808,43 +1796,33 @@ void win_2f03c(void)
 
 #define PTR_DAT_0010336c (*(char **)&PTR_DAT_0010336c)
 void mono_menubar_click(int param_1)
-
 {
-  int iVar1;
-  int local_1c;
-  int *local_18;
-  int local_14;
-  
-  local_1c = 0;
-  local_14 = 1;
-  local_18 = (int *)(DAT_0020fc64);
-  do {
-    if (local_18 == (int *)0x0) {
-LAB_0002f13a:
-      if (local_1c != 0) {
-        if (*(int *)(local_1c + 0x18) != 0) {
-          (**(code **)(local_1c + 0x18))(local_1c);
-        }
-        if (*(int *)(local_1c + 0x1c) != 0) {
-          mono_dropdown(local_1c,local_14);
-        }
-      }
-      do {
-        mono_poll_ui();
-      } while (*(int *)(PTR_DAT_0010336c + 0x1c) != 0);
-      mono_redraw_all();
-      return;
-    }
-    iVar1 = *local_18;
-    if ((local_14 <= param_1) && (param_1 <= local_14 + *(int *)(iVar1 + 0x14))) {
+  int m;
+  int sel;
+  int *node;
+  int pos;
+  sel = 0;
+  pos = 1;
+  for (node = (int *)DAT_0020fc64; node != 0; node = (int *)node[2]) {
+    m = *node;
+    if (param_1 >= pos && pos + *(int *)(m + 0x14) >= param_1) {
+      sel = m;
       DAT_00103370 = 7;
-      win_2f4f2(local_14,0,iVar1);
-      local_1c = iVar1;
-      goto LAB_0002f13a;
+      win_2f4f2(pos, 0, sel);
+      break;
     }
-    local_14 = local_14 + *(int *)(iVar1 + 0x14) + 3;
-    local_18 = (int *)local_18[2];
-  } while( true );
+    pos += *(int *)(m + 0x14) + 3;
+  }
+  if (sel != 0) {
+    if (*(int *)(sel + 0x18) != 0)
+      (**(code **)(sel + 0x18))(sel);
+    if (*(int *)(sel + 0x1c) != 0)
+      mono_dropdown(sel, pos);
+  }
+  do {
+    mono_poll_ui();
+  } while (*(int *)(PTR_DAT_0010336c + 0x1c) != 0);
+  mono_redraw_all();
 }
 #undef PTR_DAT_0010336c
 

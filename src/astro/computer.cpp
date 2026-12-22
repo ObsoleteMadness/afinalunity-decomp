@@ -1449,10 +1449,12 @@ void computer_57574(Menu *self)
 
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
  *  @note DOS VA 0x575d8, 55 bytes. */
-int computer_575d8(int param_1,int param_2)
-
+struct Comp575d8 { char pad[0x2c]; int base; char pad2[0xc]; int *tbl; };
+int computer_575d8(Comp575d8 *self, int idx)
 {
-  return *(int *)(*(int *)(param_1 + 0x3c) + param_2 * 4) + *(int *)(param_1 + 0x2c);
+  int t;
+  t = self->base + self->tbl[idx];
+  return t;
 }
 
 #ifndef HAVE_BLK_8

@@ -1125,88 +1125,78 @@ int awaycurs_point_in_polygon(int *param_1,int param_2,int param_3)
  *  @see docs/engine/away-mission.md
  *  @note Mac TrekGame.ppc: 0x134ea8.
  *  @note DOS VA 0x3f511, 676 bytes. */
+#pragma pack(1)
+struct AwayRegion { int key; int poly; };
+struct AwayRegionList { short count; AwayRegion e[1]; };
+#pragma pack()
 short * awaycurs_3f511(int param_1,int param_2,char param_3)
-
 {
-  uint extraout_var_01;
-  uint extraout_var_00;
-  uint extraout_var;
-  int local_3c;
-  int local_38;
-  uint local_34;
-  int local_30;
-  int local_2c;
-  short *local_28;
-  char *local_24;
-  int local_20;
-  short *local_1c;
-  short *local_18;
-  short *local_14;
-  
-  local_14 = *(short **)&g_vmstate->field_0xd4;
-  if (local_14 == (short *)0x0) {
-    local_18 = (short *)0x0;
-  }
-  else if ((signed char)param_3 == '\0') {
-    for (local_20 = 0; local_20 < *local_14; local_20 = local_20 + 1) {
-      local_24 = (char *)regions_flag_ptr(*(undefined4 *)(local_14 + local_20 * 4 + 1));
-      if (((local_24 != (char *)0x0) && (*local_24 == '\x01'))) {
-        local_34 = awaycurs_point_in_polygon(*(undefined4 *)(local_14 + local_20 * 4 + 3),param_1,param_2);
-        if (((int)(local_34) != 0)) {
-          return local_14 + local_20 * 4 + 1;
-              }
+  int j;
+  int y;
+  int x;
+  int dy;
+  int dx;
+  AwayRegion *best;
+  signed char *f;
+  AwayRegion *cand;
+  int i;
+  AwayRegionList *p;
+  p = *(AwayRegionList **)&g_vmstate->field_0xd4;
+  if (p == 0)
+    return 0;
+  if (param_3 == (char)0) {
+    cand = 0;
+    for (i = 0; p->count > i; ++i) {
+      f = (signed char *)regions_flag_ptr(p->e[i].key);
+      if (f != 0) {
+        if (*f == 1) {
+          if (awaycurs_point_in_polygon(p->e[i].poly, param_1, param_2) != 0)
+            return (short *)&p->e[i];
+        }
       }
     }
-    local_18 = (short *)0x0;
+    return 0;
   }
-  else {
-    local_1c = (short *)0x0;
-    for (local_20 = 0; local_20 < *local_14; local_20 = local_20 + 1) {
-      local_24 = (char *)regions_flag_ptr(*(undefined4 *)(local_14 + local_20 * 4 + 1));
-      if ((local_24 != (char *)0x0)) {
-        local_34 = awaycurs_point_in_polygon(*(undefined4 *)(local_14 + local_20 * 4 + 3),param_1,param_2);
-        if (((int)(local_34) != 0)) {
-          if (*local_24 == '\x01') {
-            return local_14 + local_20 * 4 + 1;
-          }
-          if (*local_24 == '\0') {
-            local_1c = local_14 + local_20 * 4 + 1;
-          }
-              }
+  cand = 0;
+  for (i = 0; p->count > i; ++i) {
+    f = (signed char *)regions_flag_ptr(p->e[i].key);
+    if (f != 0) {
+      if (awaycurs_point_in_polygon(p->e[i].poly, param_1, param_2) != 0) {
+        if (*f == 1)
+          return (short *)&p->e[i];
+        if (*f == 0)
+          cand = &p->e[i];
       }
     }
-    if ((signed char)param_3 == '\x01') {
-      local_18 = local_1c;
-    }
-    else {
-      local_1c = (short *)0x0;
-      local_28 = (short *)0x0;
-      for (local_20 = 1; local_20 < 0xb; local_20 = local_20 + 1) {
-        for (local_2c = -local_20; local_2c <= local_20; local_2c = local_2c + 1) {
-          for (local_30 = -local_20; local_30 <= local_20; local_30 = local_30 + 1) {
-            for (local_3c = 0; local_3c < *local_14; local_3c = local_3c + 1) {
-              if (((int)(awaycurs_point_in_polygon(*(undefined4 *)(local_14 + local_3c * 4 + 3),param_1 + local_2c, param_2 + local_30)) != 0)) {
-                local_24 = (char *)regions_flag_ptr(*(undefined4 *)(local_14 + local_3c * 4 + 1));
-                if ((local_24 != (char *)0x0)) {
-                  if (*local_24 == '\x01') {
-                    return local_14 + local_3c * 4 + 1;
-                  }
-                  if (local_28 == (short *)0x0) {
-                    local_28 = local_14 + local_3c * 4 + 1;
-                  }
-                              }
+  }
+  if (param_3 == (char)1)
+    return (short *)cand;
+  cand = 0;
+  best = 0;
+  for (i = 1; i <= 0xa; ++i) {
+    for (dx = -i; dx <= i; ++dx) {
+      for (dy = -i; dy <= i; ++dy) {
+        x = param_1 + dx;
+        y = param_2 + dy;
+        for (j = 0; p->count > j; ++j) {
+          if (awaycurs_point_in_polygon(p->e[j].poly, x, y) != 0) {
+            f = (signed char *)regions_flag_ptr(p->e[j].key);
+            if (f != 0) {
+              if (*f == 1) {
+                cand = &p->e[j];
+                return (short *)cand;
               }
+              if (best == 0)
+                best = &p->e[j];
             }
           }
         }
       }
-      if (local_28 != (short *)0x0) {
-        local_1c = local_28;
-      }
-      local_18 = local_1c;
     }
   }
-  return local_18;
+  if (cand == 0 && best != 0)
+    cand = best;
+  return (short *)cand;
 }
 
 void awaycurs_entrance_slot(int param_1,int param_2,int param_3,int *param_4,int *param_5)

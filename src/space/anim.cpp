@@ -1070,27 +1070,21 @@ void anim_hail_type_had(void)
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x79fb9, 108 bytes. */
+struct Anim79fb9Rec { char pad[0x20]; char *name; char pad2[0x30]; };
+struct Anim79fb9Holder { char pad[0x48]; Anim79fb9Rec *recs; };
 void anim_79fb9(void)
-
 {
-  int local_1c;
-  int local_18;
-  int local_14;
-  
-  local_14 = -1;
-  local_18 = 0;
-  do {
-    if (4 < local_18) {
-LAB_0007a00c:
-      if (local_14 != -1) {
-        fx_7a025(local_14);
-      }
-      return;
+  char *name;
+  int i;
+  int found;
+  found = -1;
+  for (i = 0; i < 5; i++) {
+    name = (*(Anim79fb9Holder **)&DAT_001896a4)->recs[i + 0x23].name;
+    if (*name != (char)0) {
+      found = i;
+      break;
     }
-    if (**(char **)(*(int *)(DAT_001896a4 + 0x48) + (local_18 + 0x23) * 0x54 + 0x20) != '\0') {
-      local_14 = local_18;
-      goto LAB_0007a00c;
-    }
-    local_18 = local_18 + 1;
-  } while( true );
+  }
+  if (found != -1)
+    fx_7a025(found);
 }

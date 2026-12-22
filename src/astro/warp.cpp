@@ -218,6 +218,17 @@ extern uint g_whole_warp_impulse_power_rates[];   /**< DOS 0x160efc. */
 extern uint g_whole_warp_power_rates[];           /**< DOS 0x160ec8. */
 extern ushort g_high_warp_delay_units[];          /**< DOS 0x160f58. */
 
+/** Fine-time scale applied to the leftover distance (after whole years/months/days)
+ *  before it is split into hours/minutes/seconds in astro_estimate_travel_time.
+ *  Was Ghidra DAT_000f6ed8 (DOS 0xf6ed8, double). [inf] value not readable from flat.bin (zero there). */
+#define g_travel_remainder_time_scale (*(double *)&DAT_000f6ed8)
+/** Fine-time scale applied to a sub-unit trip (distance < distance_per_unit) before the
+ *  hours/minutes/seconds split. Was Ghidra DAT_000f6ee0 (DOS 0xf6ee0, double). [inf] */
+#define g_short_trip_time_scale (*(double *)&DAT_000f6ee0)
+/** Extra engine-charge hours for whole warp 1..8, indexed whole_warp-1 (8 x ushort).
+ *  Was Ghidra DAT_00160f46 + 2, i.e. DOS 0x160f48; ends where g_high_warp_delay_units (0x160f58) begins. [inf] */
+#define g_low_warp_delay_hours ((short *)((char *)&DAT_00160f46 + 2))
+
 
 int astro_estimate_engine_power(const WarpFuelState *state, int speed, int engine,
                                 int years, int months, int days, int hours, int minutes, int seconds);
@@ -300,13 +311,13 @@ void astro_estimate_travel_time(const WarpFuelState *state, int speed, double di
       covered_distance *= (double)distance_per_unit;
       if (covered_distance < remaining_distance) {
         remaining_distance -= covered_distance;
-        remaining_distance *= *(double *)&DAT_000f6ed8;
+        remaining_distance *= g_travel_remainder_time_scale; /* DAT_000f6ed8 */
         duration = remaining_distance / (double)distance_per_unit;
         astro_split_travel_time(state, duration, 0x2c97, 0xbe, 3, hours, minutes, seconds);
       }
     }
     else {
-      remaining_distance = distance * *(double *)&DAT_000f6ee0;
+      remaining_distance = distance * g_short_trip_time_scale; /* DAT_000f6ee0 */
       duration = remaining_distance / (double)distance_per_unit;
       astro_split_travel_time(state, duration, 0x2c97, 0xbe, 3, hours, minutes, seconds);
     }
@@ -419,7 +430,7 @@ void astro_warp_power_time_offset(undefined4 /*unused*/, int speed, uint *hours,
   tenth_warp = (speed - (speed / 100) * 100) / 10;
   if ((short)whole_warp < 9) {
     table_index = whole_warp - 1;
-    *hours = ((short *)((char *)&DAT_00160f46 + 2))[(short)table_index];
+    *hours = g_low_warp_delay_hours[(short)table_index]; /* DAT_00160f46 + 2 */
   }
   else {
     ushort extra_time;

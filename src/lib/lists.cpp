@@ -156,31 +156,39 @@ void lists_validate_pools()
  *  pool bounds and slot alignment before reading the tag. */
 void lists_2b1e3(ListNode *node)
 {
-    ListPool *pool = first_pool();
+    int found;
+    ListSlot *slot;
+    ListPool *it;
+    ListPool *pool;
+    found = 0;
+    it = 0;
+    pool = 0;
+    for (it = current_pool; it != 0; it = pool->previous)
+        pool = it;
     if (pool == 0) {
         trace("Error freeing list structure.\n");
         return;
     }
-    dword node_address = (dword)node;
-    for (; pool != 0; pool = pool->next) {
-        if (node_address < pool->first_node || node_address >= pool->end_node)
-            continue;
-        dword node_offset = node_address - pool->first_node;
-        ListSlot &slot = pool->slots[node_offset / sizeof(ListSlot)];
-        if (node_offset % sizeof(ListSlot) != 0 || slot.tag != list_slot_used) {
-            trace("ERROR: %s\nFILE: %s\nLINE: %d\n",
-                  "Free of a corrupt list node from allocation table.", list_file, 0x12a);
-            return;
-        }
-        ++pool->free_count;
-        slot.tag = list_slot_free;
-        node->data = 0;
-        node->reserved_04 = 0;
-        node->next = 0;
+    slot = (ListSlot *)((char *)node - 4);
+    if (slot->tag != list_slot_used) {
+        trace("ERROR: %s\nFILE: %s\nLINE: %d\n",
+              "Free of a corrupt list node from allocation table.", list_file, 0x12a);
         return;
     }
-    trace("ERROR: %s\nFILE: %s\nLINE: %d\n",
-          "Couldn’t find list in allocation table\n", list_file, 0x147);
+    do {
+        if ((dword)node >= pool->first_node && (dword)node < pool->end_node) {
+            ++pool->free_count;
+            slot->tag = list_slot_free;
+            slot->node.data = 0;
+            slot->node.reserved_04 = 0;
+            slot->node.next = 0;
+            found = 1;
+        }
+        pool = pool->next;
+    } while (pool != 0 && found == 0);
+    if (found == 0)
+        trace("ERROR: %s\nFILE: %s\nLINE: %d\n",
+              "Couldn’t find list in allocation table\n", list_file, 0x147);
 }
 
 /** @brief Reclaims empty older pools and selects a pool for the next allocation.
@@ -256,14 +264,14 @@ ListNode *lists_insert_after(ListNode *after, void *data)
  *  @note [dec] DOS 0x2b5a2, Mac 0x1898b4. */
 void *lists_2b5a2(void *first, void *second)
 {
+    ListNode *tail;
     if (first == 0)
         return second;
-    if (second != 0) {
-        ListNode *tail = (ListNode *)first;
-        while (tail->next != 0)
-            tail = tail->next;
-        tail->next = (ListNode *)second;
-    }
+    if (second == 0)
+        return first;
+    for (tail = (ListNode *)first; tail->next != 0; tail = tail->next)
+        ;
+    tail->next = (ListNode *)second;
     return first;
 }
 
@@ -325,17 +333,25 @@ int lists_2b71a(void *head, void *data)
  *  @note [dec] DOS 0x2b76f, Mac 0x189a68. The payload remains owned by the caller. */
 void *lists_find_prev(void *head, void *data)
 {
-    ListNode *first = (ListNode *)head;
-    for (ListNode **link = &first; *link != 0; link = &(*link)->next) {
-        ListNode *node = *link;
-        if (node->data == data) {
-            *link = node->next;
-            node->next = 0;
-            lists_2b1e3(node);
-            break;
-        }
+    ListNode *prev;
+    ListNode *node;
+    if (head == 0)
+        return 0;
+    prev = 0;
+    node = (ListNode *)head;
+    while (node != 0 && node->data != data) {
+        prev = node;
+        node = node->next;
     }
-    return first;
+    if (node == 0)
+        return head;
+    if (prev == 0)
+        head = ((ListNode *)head)->next;
+    else
+        prev->next = node->next;
+    node->next = 0;
+    lists_2b1e3(node);
+    return head;
 }
 
 /** @brief Returns the first node containing the given payload.
@@ -382,29 +398,27 @@ ListNode *lists_2b8eb(ListNode **head, ListCompare compare)
 {
     ListNode **first;
     ListNode **next;
-    ListNode *cursor;
-    ListNode *old_first;
-    ListNode *old_second;
-    ListNode *candidate;
-
     for (first = head; *first != 0; first = &(*first)->next) {
-        cursor = *first;
-        while ((next = &cursor->next), *next != 0) {
+        for (next = &(*first)->next; *next != 0; next = &(*next)->next) {
             if (compare(*first, *next) > 0) {
-                old_first = *first;
-                old_second = (*first)->next;
-                candidate = *next;
-                (*first)->next = (*next)->next;
-                *first = candidate;
-                if (candidate == old_second) {
-                    (*first)->next = old_first;
+                ListNode *a;
+                ListNode *b;
+                ListNode *c;
+                ListNode *d;
+                a = *first;
+                b = (*first)->next;
+                c = *next;
+                d = (*next)->next;
+                (*first)->next = d;
+                *first = c;
+                if (c == b) {
+                    (*first)->next = a;
                     next = &(*first)->next;
                 } else {
-                    (*next)->next = old_second;
-                    *next = old_first;
+                    (*next)->next = b;
+                    *next = a;
                 }
             }
-            cursor = *next;
         }
     }
     return *head;

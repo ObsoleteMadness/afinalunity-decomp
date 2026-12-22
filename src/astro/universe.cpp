@@ -1003,34 +1003,27 @@ int universe_roll_rarity(void)
 
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
  *  @note DOS VA 0x5da4a, 210 bytes. */
-undefined4 universe_5da4a(int param_1,short param_2)
-
+char universe_5da4a(int param_1, short param_2)
 {
-  uint uVar1;
-  uint uVar2;
-  bool bStack_14;
-  
   if (param_1 == 0) {
-    uVar1 = diff_random(99);
-    bStack_14 = 0x3b < (uVar1 & 0xffff);
-    uVar2 = (uint)((uVar1 & 0xffff) >> 8);
+    char c;
+    if ((int)(diff_random(99) & 0xffff) >= 0x3c) c = 1; else c = 0;
+    return c;
   }
-  else if (param_1 == 1) {
-    uVar1 = diff_random(99);
-    bStack_14 = 0x27 < (uVar1 & 0xffff);
-    uVar2 = (uint)((uVar1 & 0xffff) >> 8);
+  if (param_1 == 1) {
+    char c;
+    if ((int)(diff_random(99) & 0xffff) >= 0x28) c = 1; else c = 0;
+    return c;
   }
-  else if (param_2 == 0) {
-    uVar1 = diff_random(99);
-    bStack_14 = 0x4f < (uVar1 & 0xffff);
-    uVar2 = (uint)((uVar1 & 0xffff) >> 8);
+  if (param_2 != (short)0) {
+    char c;
+    if ((int)(diff_random(99) & 0xffff) >= 0x5f) c = 1; else c = 0;
+    return c;
+  } else {
+    char c;
+    if ((int)(diff_random(99) & 0xffff) >= 0x50) c = 1; else c = 0;
+    return c;
   }
-  else {
-    uVar1 = diff_random(99);
-    bStack_14 = 0x5e < (uVar1 & 0xffff);
-    uVar2 = (uint)((uVar1 & 0xffff) >> 8);
-  }
-  return CONCAT31(uVar2,bStack_14);
 }
 
 extern unsigned short g_orbit_distances[];   /**< DOS 0x16053a: orbit distance per orbit slot (tenths, scaled by the system) */

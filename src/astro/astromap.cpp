@@ -587,14 +587,15 @@ Menu *astromap_build_system_images(AstroSystem *system)
 
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
  *  @note DOS VA 0x51b4d, 52 bytes. */
-undefined4 * astromap_51b4d(undefined4 *param_1,undefined4 *param_2)
-
+#pragma pack(1)
+struct AstroPt6 { int a; short b; };
+struct AstroPt12 { AstroPt6 p; AstroPt6 q; };
+#pragma pack()
+AstroPt12 *astromap_51b4d(AstroPt12 *dst, AstroPt12 *src)
 {
-  *param_1 = *param_2;
-  *(undefined2 *)(param_1 + 1) = *(undefined2 *)(param_2 + 1);
-  *(undefined4 *)((char *)param_1 + 6) = *(undefined4 *)((char *)param_2 + 6);
-  *(undefined2 *)((char *)param_1 + 10) = *(undefined2 *)((char *)param_2 + 10);
-  return param_1;
+  dst->p = src->p;
+  dst->q = src->q;
+  return dst;
 }
 
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
@@ -619,14 +620,11 @@ void astromap_51c4f(int param_1,ushort *param_2)
 
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
  *  @note DOS VA 0x51caa, 52 bytes. */
-undefined4 * astromap_51caa(undefined4 *param_1,undefined4 *param_2)
-
+AstroPt12 *astromap_51caa(AstroPt12 *dst, AstroPt12 *src)
 {
-  *param_1 = *param_2;
-  *(undefined2 *)(param_1 + 1) = *(undefined2 *)(param_2 + 1);
-  *(undefined4 *)((char *)param_1 + 6) = *(undefined4 *)((char *)param_2 + 6);
-  *(undefined2 *)((char *)param_1 + 10) = *(undefined2 *)((char *)param_2 + 10);
-  return param_1;
+  dst->p = src->p;
+  dst->q = src->q;
+  return dst;
 }
 
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
@@ -723,21 +721,18 @@ int aststruc_identity_a(...);
 int aststruc_identity_b(...);
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
  *  @note DOS VA 0x521aa, 147 bytes. */
-int astromap_521aa(undefined4 *param_1)
-
+int astromap_521aa(int *self)
 {
-  int iVar1;
-  
-  *param_1 = 0;
-  iVar1 = aststruc_identity_a(param_1 + 1);
-  iVar1 = aststruc_identity_b(iVar1 + 0xc);
-  *(undefined4 *)(iVar1 + 0xc) = 0xffffffff;
-  *(undefined2 *)(iVar1 + 0x10) = 0xffff;
-  *(undefined1 *)(iVar1 + 0x12) = 0xff;
-  *(undefined1 *)(iVar1 + 0x13) = 0;
-  *(undefined1 *)(iVar1 + 0x14) = 0;
-  *(undefined2 *)(iVar1 + 0x16) = 0xffff;
-  *(undefined2 *)(iVar1 + 0x18) = 0xffff;
-  *(undefined4 *)(iVar1 + 0x1c) = 0;
-  return iVar1 + -0x10;
+  *self = 0;
+  self = (int *)(aststruc_identity_a(self + 1) - 4);
+  self = (int *)(aststruc_identity_b((int)self + 0x10) - 0x10);
+  self[7] = -1;
+  *(unsigned short *)((char *)self + 0x20) = 0xffff;
+  *((unsigned char *)self + 0x22) = 0xff;
+  *((unsigned char *)self + 0x23) = 0;
+  *((unsigned char *)self + 0x24) = 0;
+  *(unsigned short *)((char *)self + 0x26) = 0xffff;
+  *(unsigned short *)((char *)self + 0x28) = 0xffff;
+  self[11] = 0;
+  return (int)self;
 }

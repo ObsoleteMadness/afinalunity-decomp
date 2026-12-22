@@ -444,87 +444,71 @@ void ai_766dd(undefined4 param_1)
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x76705, 143 bytes. */
-void ai_76705(int param_1,int param_2,undefined4 param_3)
-
+void ai_76705(int base, int list, float f)
 {
-  int local_24;
-  undefined4 local_20;
-  int local_1c;
-  int local_18;
-  int local_14;
-  
-  local_14 = 0;
-  while( true ) {
-    local_18 = *(int *)(local_14 * 4 + param_2);
-    if (local_18 == 0x23) break;
-    local_18 = param_1 + local_18 * 0x9c;
-    *(int *)(local_18 + 0x98) = *(int *)(local_18 + 0x98) - (int)ROUND(__CHP(g_x87_lost));
-    if (*(int *)(local_18 + 0x98) > 0) {
-      local_20 = *(undefined4 *)(local_18 + 0x98);
-    }
-    else {
-      local_20 = 0;
-    }
-    *(undefined4 *)(local_18 + 0x98) = local_20;
-    local_14 = local_14 + 1;
+  int v;
+  int u;
+  int idx;
+  int i;
+  i = 0;
+  while (1) {
+    idx = *(int *)(i++ * 4 + list);
+    if (idx == 0x23)
+      break;
+    u = base + idx * 0x9c;
+    *(int *)(u + 0x98) -= (int)(*(int *)(u + 0x98) * f);
+    if (*(int *)(u + 0x98) > 0)
+      v = *(int *)(u + 0x98);
+    else
+      v = 0;
+    *(int *)(u + 0x98) = v;
   }
-  return;
 }
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x76794, 147 bytes. */
-void ai_76794(int param_1,int param_2,undefined4 param_3)
-
+void ai_76794(int base, int list, float f)
 {
-  int extraout_EAX;
-  int iVar1;
-  undefined4 local_20;
-  int local_14;
-  
-  local_14 = 0;
-  while( true ) {
-    iVar1 = *(int *)(local_14 * 4 + param_2);
-    if (iVar1 == 0x23) break;
-    iVar1 = param_1 + iVar1 * 0x9c;
-    *(int *)(extraout_EAX + 0x98) = (int)ROUND(__CHP(g_x87_lost));
-    if (*(int *)(iVar1 + 0x90) < *(int *)(iVar1 + 0x98)) {
-      local_20 = *(undefined4 *)(iVar1 + 0x98);
-    }
-    else {
-      local_20 = *(undefined4 *)(iVar1 + 0x90);
-    }
-    *(undefined4 *)(iVar1 + 0x98) = local_20;
-    local_14 = local_14 + 1;
+  int v;
+  int u;
+  int idx;
+  int i;
+  i = 0;
+  while (1) {
+    idx = *(int *)(i++ * 4 + list);
+    if (idx == 0x23)
+      break;
+    u = base + idx * 0x9c;
+    *(int *)(u + 0x98) = (int)(*(int *)(u + 0x38) * f);
+    if (*(int *)(u + 0x98) > *(int *)(u + 0x90))
+      v = *(int *)(u + 0x98);
+    else
+      v = *(int *)(u + 0x90);
+    *(int *)(u + 0x98) = v;
   }
-  return;
 }
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x76827, 144 bytes. */
-void ai_76827(int param_1,int param_2)
-
+void ai_76827(int base, int list)
 {
-  int extraout_EAX;
-  int iVar1;
-  undefined4 local_20;
-  int local_14;
-  
-  local_14 = 0;
-  while( true ) {
-    iVar1 = *(int *)(local_14 * 4 + param_2);
-    if (iVar1 == 0x23) break;
-    iVar1 = param_1 + iVar1 * 0x9c;
-    *(int *)(extraout_EAX + 0x98) = (int)ROUND(__CHP(g_x87_lost));
-    if (*(int *)(iVar1 + 0x90) < *(int *)(iVar1 + 0x98)) {
-      local_20 = *(undefined4 *)(iVar1 + 0x98);
-    }
-    else {
-      local_20 = *(undefined4 *)(iVar1 + 0x90);
-    }
-    *(undefined4 *)(iVar1 + 0x98) = local_20;
-    local_14 = local_14 + 1;
+  int v;
+  int u;
+  int idx;
+  int i;
+  i = 0;
+  while (1) {
+    idx = *(int *)(i++ * 4 + list);
+    if (idx == 0x23)
+      break;
+    u = base + idx * 0x9c;
+    *(int *)(u + 0x98) = (int)(double)*(int *)(u + 0x30);
+    if (*(int *)(u + 0x98) > *(int *)(u + 0x90))
+      v = *(int *)(u + 0x98);
+    else
+      v = *(int *)(u + 0x90);
+    *(int *)(u + 0x98) = v;
   }
-  return;
 }
 
 /** @brief (not yet identified)
@@ -898,32 +882,26 @@ void ai_770b2(int param_1,int param_2)
 #define DAT_001896a0 (*(int **)&DAT_001896a0)
 /** @brief (inferred [inf]) contains the string "Unknown room id.\\n"
  *  @note DOS VA 0x771a6, 191 bytes. */
-void ai_unknown_room_id(uint param_1,undefined4 param_2)
-
+void ai_unknown_room_id(uint param_1,char param_2)
 {
-  if (6 < param_1) {
-    if (param_1 <= 7) {
-      if (DAT_001896a4 == 0) {
-        return;
-      }
-      *(signed char *)(DAT_001896a4 + 0x75) = (signed char)param_2;
-      mech_space_toggle_button(*(undefined4 *)(DAT_001896a4 + 0x90));
-      return;
+  switch (param_1) {
+  case 9:
+    if (DAT_001896a0 != 0) {
+      *((char *)DAT_001896a0 + 0xac) = param_2;
+      if (*(char *)DAT_001896a0 == (char)0)
+        mech_autopower_button(*(int *)((char *)DAT_001896a0 + 200));
     }
-    if (param_1 == 9) {
-      if (DAT_001896a0 == 0) {
-        return;
-      }
-      DAT_001896a0[0xac] = (signed char)param_2;
-      if (*DAT_001896a0 == '\0') {
-        mech_autopower_button(*(undefined4 *)(DAT_001896a0 + 200));
-        return;
-      }
-      return;
+    break;
+  case 7:
+    if (DAT_001896a4 != 0) {
+      *(char *)(DAT_001896a4 + 0x75) = param_2;
+      mech_space_toggle_button(*(int *)(DAT_001896a4 + 0x90));
     }
+    break;
+  default:
+    mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n","Unknown room id.\n","..\\engineer\\ai.cpp",0x575);
+    break;
   }
-  mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n","Unknown room id.\n","..\\engineer\\ai.cpp",0x575);
-  return;
 }
 #undef DAT_001896a0
 
@@ -1318,52 +1296,29 @@ void ai_77eaf(int param_1)
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x77ee9, 349 bytes. */
-void ai_77ee9(int param_1,int param_2)
-
+void ai_77ee9(int ship, int amount)
 {
-  float local_68;
-  float local_64;
-  float local_60;
-  undefined1 local_5c [48];
-  int local_2c;
-  float local_28;
-  float local_24;
-  float local_20;
-  int local_1c;
-  uint local_18;
-  uint local_14;
-  int iVar1;
-  
-  local_1c = *(int *)(param_1 + 0x548);
-  if ((((local_1c != 0) && (*(int *)(local_1c + 0x24) == 0)) && (local_14 = (uint)((*(unsigned *)(local_1c + 0x28) & 0x80) != 0), local_14 == 0)) && (!(texture_8ac6f(local_1c)))) {
-    local_18 = anim_78046(*(undefined4 *)(local_1c + 0x564));
-    if ((local_18 & 1) != 0) {
-      iVar1 = param_2;
+  float out[3];
+  char mat[48];
+  int n;
+  float v[3];
+  int t;
+  int bits;
+  int b;
+  t = *(int *)(ship + 0x548);
+  if (t != 0 && *(int *)(t + 0x24) == 0) {
+    if (*(int *)(t + 0x28) & 0x80) b = 1; else b = 0;
+    if (b == 0 && !texture_8ac6f(t)) {
+      bits = anim_78046(*(int *)(t + 0x564));
+      if (bits & 1) v[0] = (float)amount; else { n = -amount; v[0] = (float)n; }
+      if (bits & 2) v[1] = (float)amount; else { n = -amount; v[1] = (float)n; }
+      if (bits & 4) v[2] = (float)amount; else { n = -amount; v[2] = (float)n; }
+      runtime_b82c0(*(int *)(t + 0x150), *(int *)(t + 0x154), *(int *)(t + 0x158), mat);
+      runtime_b84b8(out, v, mat);
+      *(float *)(ship + 0x1b8) = *(float *)(t + 0x12c) + out[0];
+      *(float *)(ship + 0x1bc) = *(float *)(t + 0x130) + out[2];
+      *(float *)(ship + 0x1c0) = *(float *)(t + 0x134) - out[1];
+      *(char *)(ship + 0x1c4) = 1;
     }
-    else {
-      local_2c = -param_2;
-      iVar1 = local_2c;
-    }
-    local_28 = (float)iVar1;
-    if ((local_18 & 2) != 0) {
-      iVar1 = param_2;
-    }
-    else {
-      local_2c = -param_2;
-      iVar1 = local_2c;
-    }
-    local_24 = (float)iVar1;
-    if ((local_18 & 4) == 0) {
-      local_2c = -param_2;
-      param_2 = local_2c;
-    }
-    local_20 = (float)param_2;
-    runtime_b82c0(*(undefined4 *)(local_1c + 0x150),*(undefined4 *)(local_1c + 0x154), *(undefined4 *)(local_1c + 0x158),local_5c);
-    runtime_b84b8(&local_68,&local_28,local_5c);
-    *(float *)(param_1 + 0x1b8) = *(float *)(local_1c + 300) + local_68;
-    *(float *)(param_1 + 0x1bc) = *(float *)(local_1c + 0x130) + local_60;
-    *(float *)(param_1 + 0x1c0) = *(float *)(local_1c + 0x134) - local_64;
-    *(undefined1 *)(param_1 + 0x1c4) = 1;
   }
-  return;
 }

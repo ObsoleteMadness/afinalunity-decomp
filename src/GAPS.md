@@ -1,5 +1,47 @@
 # Where trek/ does not yet match STTNG.OVL, and why
 
+## Pass of 2026-12-22 (lowest-match first, 3-5 variants per round, stop after two rounds)
+
+Method: `build/w10/_rank_low.py` ranks `build/w10/match_rows.tsv` by similarity; each function was rebuilt from the
+original asm (`verify_trek.py --show`, `build/re/showdiff.py`) with 3-5 variants per compile round.
+Game-code weighted similarity went from 93.01% to 93.5% (`match_report.py`); exact functions 1147 -> 1199.
+
+Made exact (byte-identical after normalisation):
+- `screenio.cpp`, all 20 functions (0x29621-0x2ad49). The decompiler's `*(int *)(*(int *)(p + 4) + *cur * 0x54 + k)`
+  form loads the base before the index; the original computes the index first, which only a typed struct
+  array (`win->items[*cur].a1c`, `g->r84[i].w[0]`) produces. One table of item/record structs and a generated
+  builder per item kind fixed 19 functions. `sound_is_playing` must return `char` (a `bool` prototype adds a store).
+- `lists_find_prev` 0x2b76f (two-return form, `prev` declared before `node`), `lists_2b8eb` 0x2b8eb (the swap
+  temporaries are block-scoped inside the `if`, which puts the return temp above them).
+- `damage_6eca1` 0x6eca1, `damage_6f8d1` 0x6f8d1, `astromap_521aa`, `astromap_51b4d`, `astromap_51caa`
+  (6-byte `#pragma pack(1)` records copied member-wise give `movsd; movsw`), `win_2d61c` (a `switch` with the
+  cases in code order 7, 3-4, 0, 5, 8; `atof` declared `double`), `win mono_menubar_click`, `anim_79fb9`
+  (typed `recs[i + 0x23]`), `universe_5da4a` (returns `char`, one block-scoped bool per branch),
+  `ai_unknown_room_id` (a `switch` with case 9 before case 7), `util_28a66/28aef/28b78`.
+
+Later in the pass, also exact: `lists_2b5a2`, `damage_6f99f`, `damage_6f1f1`, `ai_76705/76794/76827`,
+`units_74194/74283` (typed `UnitRec74` array; declaration order found by experiment), `units_73f02`
+(nested `if`s instead of `&&` on the clock/level tests, `step` declared after `gauge`).
+
+Tried two rounds and moved on: `lists_2b1e3` (307 vs 309, the `do/while` trampoline), `computer_575d8` (53 vs 55),
+`adminmnu_11e46` (437 vs 455, compare tree), `cpputils_14874` (register scheduling).
+
+Near misses left, with the reason (each had two or more rounds):
+- `units_74653`, `units_74703` (now ~99%), `awaycurs_3f511` (678 vs 676 bytes), `ai_77ee9` (351 vs 349):
+  the only difference is `-x` stored through a temp. The original negates in a register (`mov eax,x; neg eax;
+  mov [t],eax`); Watcom 10.0a emits `mov [t],eax; neg [t]` for `-x`, `0 - x`, `~x + 1`, and a block-scoped copy.
+  `x * -1` emits `imul`. No source spelling found.
+- `ai_77ee9` also: the original tests `b == 0` then `!texture_8ac6f()` with a `je/jmp` trampoline that
+  neither `&&` nor nested ifs reproduced.
+- `adminmnu_11e46` (437 vs 455): the key filter's compare tree (`jb/jbe` pairs on 0x7c..0x7e) is not what a
+  `switch` with the nine reject cases gives. Probably an `if` chain on a byte copy; not found.
+- `cpputils_14874`, `cpputils_1499c` (optimised `-oneatx` code): register choice and the order of the two
+  `count * 3` products differ; four variants each, no match.
+- Signed vs unsigned (the recurring cause): Watcom `char` is unsigned. A `movsx` load in the original means
+  `signed char` (`screenio_undefined_item_type` flag bytes, `awaycurs_3f511` region flags, the `adminmnu_11e46`
+  key buffer); a plain `cmp byte ptr [x], k` needs `x == (char)k`; a `jb/jbe` pair means an unsigned
+  switch/parameter (`damage_6eca1`, `ai_unknown_room_id`); `jl/jg` after a `movzx`-free load means `int`.
+
 ## Highest-drift routines
 
 The computer database line indexer at `0x56aa6` improved from 30.88% to

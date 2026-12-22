@@ -14,157 +14,115 @@
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x73f02, 658 bytes. */
-void units_73f02(int param_1,int param_2)
-
+void units_73f02(int ship, int unit)
 {
-  int *extraout_EAX_00;
-  int extraout_EAX;
-  int local_34;
-  int local_30;
-  int local_2c;
-  int local_28;
-  undefined4 local_24;
-  undefined4 local_20;
-  undefined4 local_1c;
-  undefined4 *local_18;
-  int local_14;
-  
-  local_18 = *(undefined4 **)(param_2 + 0x88);
-  if (*(int *)(param_2 + 0x60) <= 0) {
-    if ((((param_1 != DAT_001896a8) || (*(signed char *)(DAT_001896a0 + 0xac) != (signed char)'\0')) && (*(int *)(param_2 + 0x58) < g_game_clock)) && ((*(int *)(param_2 + 0x98) != 0 && (*(int *)(param_2 + 0x98) != *(int *)(param_2 + 0x30))))) {
-      if (*(int *)(param_2 + 0x90) != 0) {
-        if (*(int *)(param_2 + 0x98) < *(int *)(param_2 + 0x90)) {
-          local_1c = *(undefined4 *)(param_2 + 0x98);
-        }
-        else {
-          local_1c = *(undefined4 *)(param_2 + 0x90);
-        }
-        *(undefined4 *)(param_2 + 0x98) = local_1c;
-      }
-      if (*(int *)(param_2 + 0x98) < *(int *)(param_2 + 0x34)) {
-        *(int *)(param_2 + 0x34) = *(int *)(param_2 + 0x34) + -1;
-      }
-      else if (*(int *)(param_2 + 0x34) < *(int *)(param_2 + 0x98)) {
-        *(int *)(param_2 + 0x34) = *(int *)(param_2 + 0x34) + 1;
-      }
-      if (*(int *)(param_2 + 0x34) > 0) {
-        local_24 = *(undefined4 *)(param_2 + 0x34);
-      }
-      else {
-        local_24 = 0;
-      }
-      *(undefined4 *)(param_2 + 0x34) = local_24;
-      if (*(int *)(param_2 + 0x34) < *(int *)(param_2 + 0x38)) {
-        local_20 = *(undefined4 *)(param_2 + 0x34);
-      }
-      else {
-        local_20 = *(undefined4 *)(param_2 + 0x38);
-      }
-      *(undefined4 *)(param_2 + 0x34) = local_20;
+  int *gauge;
+  int step;
+
+  gauge = *(int **)(unit + 0x88);
+  if (*(int *)(unit + 0x60) > 0) {
+    if (gauge != 0) {
+      gauge[0] = 0;
+      gauge[1] = 0;
     }
-    if (*(int *)(param_2 + 0x30) < *(int *)(param_2 + 0x34)) {
-      if ((*(int *)(param_2 + 0x58) < g_game_clock) && (*(int *)(param_2 + 0x30) < *(int *)(param_2 + 0x38))) {
-        local_30 = (int)ROUND(__CHP(g_x87_lost)) + 1;
-        if (4 < local_30) {
-          local_30 = 5;
-        }
-        *(int *)(param_2 + 0x30) = *(int *)(param_2 + 0x30) + local_30;
-        *(int *)(param_2 + 0x58) = g_game_clock + *(int *)(param_2 + 0x40);
-      }
-    }
-    else if ((*(int *)(param_2 + 0x34) < *(int *)(param_2 + 0x30)) && (*(int *)(param_2 + 0x58) < g_game_clock)) {
-      *(int *)(param_2 + 0x30) = *(int *)(param_2 + 0x30) + -1;
-      *(int *)(param_2 + 0x58) = g_game_clock + *(int *)(param_2 + 0x40);
-    }
-    if (local_18 != (undefined4 *)0x0) {
-      *(int *)(extraout_EAX + 4) = (int)ROUND(__CHP(g_x87_lost));
-      if (*(signed char *)(DAT_001896a0 + 0xac) != (signed char)'\0') {
-        *extraout_EAX_00 = (int)ROUND(__CHP(g_x87_lost));
-      }
+    return;
+  }
+  if (ship != DAT_001896a8 || *(char *)(DAT_001896a0 + 0xac) != (char)0)
+  if ((int)g_game_clock > *(int *)(unit + 0x58)) {
+    if (*(int *)(unit + 0x98) != 0 && *(int *)(unit + 0x98) != *(int *)(unit + 0x30)) {
+      if (*(int *)(unit + 0x90) != 0)
+        *(int *)(unit + 0x98) = *(int *)(unit + 0x98) < *(int *)(unit + 0x90) ? *(int *)(unit + 0x98) : *(int *)(unit + 0x90);
+      *(int *)(unit + 0x34) > *(int *)(unit + 0x98) ? (*(int *)(unit + 0x34))-- :
+        *(int *)(unit + 0x34) < *(int *)(unit + 0x98) ? (*(int *)(unit + 0x34))++ : *(int *)(unit + 0x34);
+      *(int *)(unit + 0x34) = *(int *)(unit + 0x34) > 0 ? *(int *)(unit + 0x34) : 0;
+      *(int *)(unit + 0x34) = *(int *)(unit + 0x34) < *(int *)(unit + 0x38) ? *(int *)(unit + 0x34) : *(int *)(unit + 0x38);
     }
   }
-  else if (local_18 != (undefined4 *)0x0) {
-    *local_18 = 0;
-    local_18[1] = 0;
+  if (*(int *)(unit + 0x34) > *(int *)(unit + 0x30)) {
+    if ((int)g_game_clock > *(int *)(unit + 0x58)) {
+    if (*(int *)(unit + 0x30) < *(int *)(unit + 0x38)) {
+      step = (int)((double)((int)g_game_clock - *(int *)(unit + 0x58)) / (double)*(int *)(unit + 0x40) + 0.5);
+      ++step;
+      step = step < 5 ? step : 5;
+      *(int *)(unit + 0x30) += step;
+      *(int *)(unit + 0x58) = g_game_clock + *(int *)(unit + 0x40);
+    }
+    }
+  } else if (*(int *)(unit + 0x34) < *(int *)(unit + 0x30)) {
+    if ((int)g_game_clock > *(int *)(unit + 0x58)) {
+      (*(int *)(unit + 0x30))--;
+      *(int *)(unit + 0x58) = g_game_clock + *(int *)(unit + 0x40);
+    }
   }
-  return;
+  if (gauge != 0) {
+    gauge[1] = (int)((double)*(int *)(unit + 0x30) / (double)*(int *)(unit + 0x38) * 100.0);
+    if (*(char *)(DAT_001896a0 + 0xac) != (char)0)
+      gauge[0] = (int)((double)*(int *)(unit + 0x34) / (double)*(int *)(unit + 0x38) * 100.0);
+  }
 }
 
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
  *  @note DOS VA 0x74194, 239 bytes. */
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
-void units_74194(int param_1,int param_2)
-
+struct UnitRec74 { char p0[0x20]; int k20; char p24[0x14]; int f38; char p3c[0x24]; int f60; char p64[0xc]; int f70; char p74[0x1c]; int f90; int f94; int f98; };
+struct UnitSys74 { char p0[0x20]; UnitRec74 *units; int count; };
+void units_74194(UnitSys74 *sys, int key, int amount)
 {
-  int extraout_EAX;
-  undefined4 uStack_20;
-  int iStack_1c;
-  int iStack_18;
-  int local_14;
-  
-  iStack_18 = 0;
-  while( true ) {
-    if (*(int *)(param_1 + 0x24) <= iStack_18) {
-      return;
+  UnitRec74 *u;
+  int v;
+  int i;
+  float f;
+  f = (float)(double)amount / 100.0;
+  for (i = 0; i < sys->count; i++) {
+    u = &sys->units[i];
+    if (u->k20 == key) {
+      do {
+        if (u->f60 == 0)
+          u->f98 = (int)(u->f38 * f);
+        if (u->f90 != 0) {
+          if (u->f98 < u->f90)
+            v = u->f98;
+          else
+            v = u->f90;
+          u->f98 = v;
+        }
+        ++i;
+        u = &sys->units[i];
+      } while (u->k20 == key);
+      break;
     }
-    iStack_1c = *(int *)(param_1 + 0x20) + iStack_18 * 0x9c;
-    if (*(int *)(iStack_1c + 0x20) == param_2) break;
-    iStack_18 = iStack_18 + 1;
   }
-  do {
-    if (*(int *)(iStack_1c + 0x60) == 0) {
-      *(int *)(extraout_EAX + 0x98) = (int)ROUND(__CHP(g_x87_lost));
-    }
-    if (*(int *)(iStack_1c + 0x90) != 0) {
-      if (*(int *)(iStack_1c + 0x98) < *(int *)(iStack_1c + 0x90)) {
-        uStack_20 = *(undefined4 *)(iStack_1c + 0x98);
-      }
-      else {
-        uStack_20 = *(undefined4 *)(iStack_1c + 0x90);
-      }
-      *(undefined4 *)(iStack_1c + 0x98) = uStack_20;
-    }
-    iStack_18 = iStack_18 + 1;
-    iStack_1c = *(int *)(param_1 + 0x20) + iStack_18 * 0x9c;
-  } while (*(int *)(iStack_1c + 0x20) == param_2);
-  return;
 }
 
 /** @brief (not yet identified; missing from Ghidra's first export, found by tools/src/func_extents.py)
  *  @note DOS VA 0x74283, 216 bytes. */
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
-void units_74283(int param_1,int param_2)
-
+void units_74283(UnitSys74 *sys, int key, int amount)
 {
-  int local_24;
-  int iStack_20;
-  int iStack_1c;
-  int iStack_18;
-  int local_14;
-  
-  iStack_18 = 0;
-  while( true ) {
-    if (*(int *)(param_1 + 0x24) <= iStack_18) {
-      return;
+  UnitRec74 *u;
+  int t;
+  int i;
+  float f;
+  int v;
+  f = (float)(double)amount / 100.0;
+  for (i = 0; i < sys->count; i++) {
+    u = &sys->units[i];
+    if (u->k20 == key) {
+      do {
+        if (u->f60 != 0) {
+          t = (int)(u->f70 * f);
+          if (u->f94 < t)
+            v = u->f94;
+          else
+            v = (int)(u->f70 * f);
+          u->f94 = v;
+        }
+        ++i;
+        u = &sys->units[i];
+      } while (u->k20 == key);
+      break;
     }
-    iStack_1c = *(int *)(param_1 + 0x20) + iStack_18 * 0x9c;
-    if (*(int *)(iStack_1c + 0x20) == param_2) break;
-    iStack_18 = iStack_18 + 1;
   }
-  do {
-    if (*(int *)(iStack_1c + 0x60) != 0) {
-      if (*(int *)(iStack_1c + 0x94) < (int)ROUND(__CHP(g_x87_lost))) {
-        iStack_20 = *(int *)(iStack_1c + 0x94);
-      }
-      else {
-        iStack_20 = (int)ROUND(__CHP(g_x87_lost));
-      }
-      *(int *)(iStack_1c + 0x94) = iStack_20;
-    }
-    iStack_18 = iStack_18 + 1;
-    iStack_1c = *(int *)(param_1 + 0x20) + iStack_18 * 0x9c;
-  } while (*(int *)(iStack_1c + 0x20) == param_2);
-  return;
 }
 
 /** One unit voice cue (0x14 bytes). */
@@ -265,90 +223,56 @@ void reactor_warning(int side, int countdown, unsigned int stage)
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x74653, 176 bytes. */
-void units_74653(undefined4 param_1,int *param_2)
-
+void units_74653(int unit, int *gauge)
 {
-  int iVar1;
-  float10 fVar2;
-  float10 fVar3;
-  int local_28;
-  int local_24;
-  int local_20;
-  int local_18;
-  
-  fVar2 = __CHP(g_x87_lost);
-  fVar3 = __CHP(g_x87_lost);
-  local_18 = (int)ROUND(fVar3);
-  iVar1 = *param_2 - local_18;
-  if (iVar1 != 0) {
-    if (iVar1 <= 0) {
-      local_20 = -iVar1;
-    }
-    else {
-      local_20 = iVar1;
-    }
-    if (local_20 < (int)ROUND(fVar2)) {
-      if (iVar1 > 0) {
-        local_28 = 1;
-      }
+  int step;
+  int t;
+  int mag;
+  int diff;
+  int cur;
+  int limit;
+  limit = (int)(1.0 / (double)*(int *)(unit + 0x38) * 100.0);
+  cur = (int)((double)*(int *)(unit + 0x30) / (double)*(int *)(unit + 0x38) * 100.0);
+  diff = gauge[0] - cur;
+  if (diff != 0) {
+    if (diff > 0) mag = diff; else mag = -diff;
+    if (mag < limit) {
+      if (diff > 0) step = 1;
       else {
-        if (iVar1 < 0) {
-          local_24 = -1;
-        }
-        else {
-          local_24 = 0;
-        }
-        local_28 = local_24;
+        if (diff < 0) t = -1; else t = 0;
+        step = t;
       }
-      local_18 = local_18 + local_28;
+      cur += step;
     }
   }
-  param_2[1] = local_18;
-  return;
+  gauge[1] = cur;
 }
 
 /** @brief (not yet identified)
  *  @note DOS VA 0x74703, 176 bytes. */
-void units_74703(undefined4 param_1,int *param_2)
-
+void units_74703(int unit, int *gauge)
 {
-  int iVar1;
-  float10 fVar2;
-  float10 fVar3;
-  int local_28;
-  int local_24;
-  int local_20;
-  int local_18;
-  
-  fVar2 = __CHP(g_x87_lost);
-  fVar3 = __CHP(g_x87_lost);
-  local_18 = (int)ROUND(fVar3);
-  iVar1 = param_2[1] - local_18;
-  if (iVar1 != 0) {
-    if (iVar1 <= 0) {
-      local_20 = -iVar1;
-    }
-    else {
-      local_20 = iVar1;
-    }
-    if (local_20 < (int)ROUND(fVar2)) {
-      if (iVar1 > 0) {
-        local_28 = 1;
-      }
+  int step;
+  int t;
+  int mag;
+  int diff;
+  int cur;
+  int limit;
+  limit = (int)(1.0 / (double)*(int *)(unit + 0x38) * 100.0);
+  cur = (int)((double)*(int *)(unit + 0x30) / (double)*(int *)(unit + 0x38) * 100.0);
+  diff = gauge[1] - cur;
+  if (diff != 0) {
+    if (diff > 0) mag = diff; else mag = -diff;
+    if (mag < limit) {
+      if (diff > 0) step = 1;
       else {
-        if (iVar1 < 0) {
-          local_24 = -1;
-        }
-        else {
-          local_24 = 0;
-        }
-        local_28 = local_24;
+        if (diff < 0) t = -1; else t = 0;
+        step = t;
       }
-      local_18 = local_18 + local_28;
+      cur += step;
     }
   }
-  *param_2 = local_18;
-  return;
+  gauge[0] = cur;
 }
 
 int units_749aa(...);

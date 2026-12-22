@@ -50,13 +50,22 @@ struct AudioCueDef {
   int reserved;
 };
 
+/** Master flag: non-zero when the sound driver is up and cues may be scheduled. DOS 0x189558 (DAT_00189558). */
 #define g_audio_enabled    (DAT_00189558)
+/** Head of the list of DelayedAudioCue nodes waiting for their play_time. DOS 0x210d4c (DAT_00210d4c). */
 #define g_delayed_cues     (*(AudioListNode **)&DAT_00210d4c)
+/** Total cues sitting in the per-channel "chain" queues; 0 lets the per-frame update skip them. DOS 0x210d50 (DAT_00210d50). */
 #define g_queued_cue_count (DAT_00210d50)
+/** Index (0..2) of the channel whose speech new queued cues chain onto; <0 or >=3 = none. DOS 0x164be0 (DAT_00164be0). */
 #define g_current_channel  (*(int *)&DAT_00164be0)
+/** The 3 voice channels (sample, speaker, state, start time, chained queue). DOS 0x164be4 (DAT_00164be4). */
 #define g_audio_channels   ((AudioChannel *)&DAT_00164be4)
+/** Per-speaker volume passed to sounds_226b0 before playback. DOS 0x164c20 (DAT_00164c20). */
 #define g_speaker_vols     ((int *)&DAT_00164c20)
+/** Cue table, 0x84 entries of AudioCueDef (speaker, wav name, preload, cooldown). DOS 0x164c4c (DAT_00164c4c). */
 #define g_audio_cues       ((AudioCueDef *)&DAT_00164c4c)
+/** Current sound volume used for streamed cues (also read via adminmnu_get_dat_102ac4). DOS 0x102ac4 (DAT_00102ac4).
+ *  Lives in the admin-menu/sound-settings area, not engineering audio proper. */
 #define g_sound_volume     (DAT_00102ac4)
 
 #define COMBAT_IS_PAUSED() \

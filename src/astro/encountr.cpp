@@ -61,51 +61,20 @@ struct EncounterVector {
   double z;
 };
 
-/** Coordinates, route thresholds, and trigger payload for the encounter scan. */
-struct EncounterScan {
-  int released;
-  undefined4 *description_to_release;
-  undefined4 *payload;
-  Trigger *trigger;
-  undefined4 *constructed;
-  AstroPoint constructor_position;
-  int visible;
-  undefined4 *nullable;
-  undefined4 *allocated;
-  AstroPoint body_position;
-  AstroPoint local_position;
-  unsigned char visited_byte;
-  unsigned char reserved_visit[3];
-  int visited;
-  double distance;
-  double reserved_return;
-  EncounterVector nearest;
-  double along_route;
-  EncounterVector center;
-  AstroPoint position;
-  int required_radius;
-  int scaled_radius;
-  int body_kind;
-  int distance_units;
-  double maximum_x;
-  double minimum_x;
-  EncounterVector end;
-  EncounterVector start;
-  int approach_limit;
-  AstroPoint destination;
-  AstroPoint destination_copy;
-  int sector_index;
-  int body_index;
-  int body_count;
-  AstroSector *sector;
-  AstroBody *body;
-  int sensor_percent;
+/** A star-map description (0x30 bytes, astromap.cpp): the name and place of a body, the payload of a route trigger. */
+class AstroCourse {
+public:
+  /** DOS 0x5223d (astromap_5223d) */
+  AstroCourse(char *name,AstroPoint from,AstroPoint to,long unknown_a,long unknown_b,short sector,signed char kind,
+              short system,short planet,signed char flag,signed char unknown_c);
+  ~AstroCourse();                                     /**< DOS 0x522e0 */
+  void *operator new(size_t size,const char *file,int line) { return util_alloc_zeroed(size,file,line); }
+  void operator delete(void *p) { util_free(p); }
+  char *name;                                         /**< +0x00 */
+  char field_0x4[0x2c];
 };
 
 AstroPoint encountr_course_destination(const void *course);
-// Watcom passes the hidden structure-return pointer in ESI.
-void encountr_course_endpoint(AstroPoint *destination, const void *course); /* DOS 0x58498 */
-#pragma aux encountr_course_endpoint parm caller [esi] [];
 
 double encountr_project_route_point(double *start, double *destination, double *center,
                                     double *nearest, double *along_route);
@@ -120,7 +89,18 @@ extern const AstroPoint encounter_local_position;  /* DOS 0x2107f0 */
  */
 void encountr_schedule_route_triggers(const AstroPoint *origin, const void *course, AstroSector *sectors, int warp)
 {
-  EncounterScan frame;
+  double maximum_x;
+  double minimum_x;
+  EncounterVector end;
+  EncounterVector start;
+  int approach_limit;
+  AstroPoint destination;
+  int sector_index;
+  int body_index;
+  int body_count;
+  AstroSector *sector;
+  AstroBody *body;
+  int sensor_percent;
 
   trigger_remove_all_dynamic();
   if (course == 0) {
@@ -129,100 +109,81 @@ void encountr_schedule_route_triggers(const AstroPoint *origin, const void *cour
   if (warp > 900) {
     warp = 1000;
   }
-  warp /= 100;
+  warp = warp / 100;
   warp--;
-  encountr_course_endpoint(&frame.destination_copy, course);
-  frame.destination = frame.destination_copy;
-  frame.approach_limit = 20;
-  frame.start.x = (double)origin->x;
-  frame.start.y = (double)origin->y;
-  frame.start.z = (double)origin->z;
-  frame.end.x = (double)frame.destination.x;
-  frame.end.y = (double)frame.destination.y;
-  frame.end.z = (double)frame.destination.z;
-  if (frame.start.x < frame.end.x) {
-    frame.minimum_x = frame.start.x;
-    frame.maximum_x = frame.end.x;
+  destination = encountr_course_destination(course);
+  approach_limit = 20;
+  start.x = (double)origin->x;
+  start.y = (double)origin->y;
+  start.z = (double)origin->z;
+  end.x = (double)destination.x;
+  end.y = (double)destination.y;
+  end.z = (double)destination.z;
+  if (start.x < end.x) {
+    minimum_x = start.x;
+    maximum_x = end.x;
   }
   else {
-    frame.minimum_x = frame.end.x;
-    frame.maximum_x = frame.start.x;
+    minimum_x = end.x;
+    maximum_x = start.x;
   }
-  frame.sector = sectors;
-  frame.sensor_percent = damage_6f463(0);
-  for (frame.sector_index = 0; frame.sector_index < 512; frame.sector_index++) {
-    frame.body_count = frame.sector->body_count;
-    frame.body = frame.sector->bodies;
-    for (frame.body_index = 0; frame.body_index < frame.body_count; frame.body_index++) {
-      frame.position = frame.body->pos;
-      frame.center.x = (double)frame.position.x;
-      frame.center.y = (double)frame.position.y;
-      frame.center.z = (double)frame.position.z;
-      frame.distance = encountr_project_route_point(&frame.start.x,&frame.end.x,&frame.center.x,&frame.nearest.x,&frame.along_route);
-      frame.body_kind = (unsigned char)frame.body->type - 0x40;
-      frame.required_radius = *(int *)((char *)encounter_required_radius + frame.body_kind * 0x14 + warp * 2 - 2) >> 16;
-      frame.scaled_radius = *(int *)((char *)frame.body + 0x1e) >> 16;
-      frame.distance_units = (int)(frame.distance + encounter_distance_rounding);
-      frame.scaled_radius = (frame.scaled_radius * frame.sensor_percent) / 100;
-      if (frame.distance_units < frame.scaled_radius && frame.nearest.x >= frame.minimum_x && frame.nearest.x <= frame.maximum_x) {
-        if (frame.required_radius < frame.scaled_radius) {
-          if ((unsigned short)((*(unsigned short **)&g_body_visited_flags)[*(int *)((char *)frame.body + 2) >> 16] & 1) == (unsigned short)1) {
-            frame.visited = 1;
-          }
-          else {
-            frame.visited = 0;
-          }
-          if (!frame.visited) {
-            frame.local_position = encounter_local_position;
-            frame.body_position = frame.body->pos;
-            frame.allocated = (undefined4 *)util_alloc_zeroed(0x30,"..\\astro\\encountr.cpp",0xd3);
-            frame.nullable = frame.allocated;
-            if (frame.nullable != 0) {
-              frame.visible = 1;
-              if ((unsigned short)((*(unsigned short **)&g_body_visited_flags)[*(int *)((char *)frame.body + 2) >> 16] & 1) == (unsigned short)1) {
-                frame.visited_byte = 1;
-              }
-              else {
-                frame.visited_byte = 0;
-              }
-              frame.constructed = astromap_5223d(frame.allocated, frame.body->name,
-                  frame.body_position, frame.local_position,
-                  frame.body->unknown_24,-1,(short)frame.sector_index,
-                  *(int *)((char *)frame.body + 3) >> 24,(short)frame.body_index,-1,
-                  *(int *)((char *)&frame.visited_byte - 3) >> 24,frame.visible);
-            }
-            else {
-              frame.constructed = frame.nullable;
-            }
-            frame.trigger = trigger_create_dynamic(TRIGGER_PROXIMITY,strlen(frame.body->name) + 0x31);
-            frame.payload = (undefined4 *)((char *)frame.trigger + 0x28);
-            frame.trigger->kind = TRIGGER_PROXIMITY;
-            frame.trigger->proximity.from = 0x5f0100;
-            frame.trigger->proximity.to = -1;
-            frame.trigger->proximity.inside = 1;
-            *(unsigned char *)((char *)frame.trigger + 0x25) = 1;
-            frame.trigger->enabled = 1;
-            frame.trigger->x = (short)frame.body_position.x;
-            frame.trigger->proximity.y = (short)frame.body_position.y;
-            frame.trigger->proximity.z = (short)frame.body_position.z;
-            frame.trigger->proximity.radius = *(short *)((char *)frame.body + 0x20);
-            frame.trigger->id = 0x60ffff;
-            encountr_copy_description(frame.payload,frame.constructed);
-            *frame.payload = (undefined4)(frame.payload + 12);
-            strcpy((char *)*frame.payload,*(char **)frame.constructed);
-            frame.description_to_release = frame.constructed;
-            if (frame.description_to_release != 0) {
-              frame.released = util_free(aststruc_free_buffer(frame.description_to_release,0));
-            }
-            else {
-              frame.released = 0;
-            }
-          }
+  sector = sectors;
+  sensor_percent = damage_6f463(0);
+  for (sector_index = 0; sector_index < 512; sector_index++) {
+    int required_radius;
+    int scaled_radius;
+    int body_kind;
+    int distance_units;
+    body_count = sector->body_count;
+    body = sector->bodies;
+    for (body_index = 0; body_index < body_count; body_index++) {
+      double distance;
+      EncounterVector nearest;
+      double along_route;
+      EncounterVector center;
+      AstroPoint position;
+      position = body->pos;
+      center.x = (double)position.x;
+      center.y = (double)position.y;
+      center.z = (double)position.z;
+      distance = encountr_project_route_point(&start.x,&end.x,&center.x,&nearest.x,&along_route);
+      body_kind = (unsigned char)body->type - 0x40;
+      required_radius = *(int *)((char *)encounter_required_radius + body_kind * 0x14 + warp * 2 - 2) >> 16;
+      scaled_radius = *(int *)((char *)body + 0x1e) >> 16;
+      distance_units = (int)(distance + encounter_distance_rounding);
+      scaled_radius = (scaled_radius * sensor_percent) / 100;
+      if (distance_units < scaled_radius && nearest.x >= minimum_x && nearest.x <= maximum_x) {
+        if (required_radius < scaled_radius && !((ushort)((*(ushort **)&g_body_visited_flags)[*(int *)((char *)body + 2) >> 16] & 1) == (ushort)1 ? 1 : 0)) {
+          AstroPoint local_position = encounter_local_position;
+          AstroPoint body_position = body->pos;
+          Trigger *trigger;
+          AstroCourse *payload;
+
+          course = new ("..\\astro\\encountr.cpp",0xd3) AstroCourse(body->name,body_position,local_position,
+              body->unknown_24,-1,(short)sector_index,*(int *)((char *)body + 3) >> 24,(short)body_index,-1,
+              ((ushort)((*(ushort **)&g_body_visited_flags)[*(int *)((char *)body + 2) >> 16] & 1) == (ushort)1 ? (signed char)1 : (signed char)0),1);
+          trigger = trigger_create_dynamic(TRIGGER_PROXIMITY,strlen(body->name) + 0x31);
+          payload = (AstroCourse *)((char *)trigger + 0x28);
+          trigger->kind = TRIGGER_PROXIMITY;
+          trigger->proximity.from = 0x5f0100;
+          trigger->proximity.to = -1;
+          trigger->proximity.inside = 1;
+          *(unsigned char *)((char *)trigger + 0x25) = 1;
+          trigger->enabled = 1;
+          trigger->x = (short)body_position.x;
+          trigger->proximity.y = (short)body_position.y;
+          trigger->proximity.z = (short)body_position.z;
+          trigger->proximity.radius = *(short *)((char *)body + 0x20);
+          trigger->id = 0x60ffff;
+          encountr_copy_description((undefined4 *)payload,(undefined4 *)course);
+          payload->name = (char *)(payload + 1);
+          strcpy(payload->name,((AstroCourse *)course)->name);
+          delete (AstroCourse *)course;
         }
       }
-      frame.body++;
+      body++;
     }
-    frame.sector += 1;
+    sector++;
   }
 }
 

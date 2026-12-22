@@ -248,7 +248,7 @@ undefined4 spcutil_827c4(void)
   mono_mouse_reset(g_engineering_env + 4);
   mouse_wait_release(g_engineering_env + 4);
   do {
-    buttons = &((HelmPageTable *)g_space_env_ptr)->pages[g_space_init_mode].buttons;
+    buttons = &(*(HelmPageTable **)&g_space_env_ptr)->pages[*(uint *)&g_space_init_mode].buttons;
     util_2891e(*(undefined4 *)(g_space_env_ptr + 0x7c),6);
     *(char *)(*(int *)(g_space_env_ptr + 0x7c) + INT(g_space_init_mode) * 0x40) = 1;
     spcutil_833f1();

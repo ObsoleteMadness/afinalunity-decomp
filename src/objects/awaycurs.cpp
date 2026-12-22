@@ -7,6 +7,7 @@
 #define NOPROTO_awaycurs_load_cursors
 
 #define NOPROTO_awaycurs_3e793
+#define NOPROTO_awayteam_sprite_has_path
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -14,6 +15,7 @@
 #include "classes.h"
 #include "globals.h"
 #include "protos_loose.h"
+int awayteam_sprite_has_path(...);
 #include "draft_compat.h"
 #include "regions.h"
 
@@ -874,27 +876,26 @@ short * awaycurs_nearest_region_edge(undefined4 *param_1,undefined4 *param_2)
  *  @note DOS VA 0x3e2a9, 947 bytes. */
 int awaycurs_3e2a9(WalkPathPoint *path,int *count,int to_x,int to_y,int *depth,int walker_id)
 {
+  Walker *walker;
+  Walker *nearest;
+  int hit_x;
+  int hit_y;
+  int best_distance;
+  int distance;
+  int best_x;
+  int best_y;
+  int x;
+  int y;
+  int left;
+  int right;
+  int best_depth;
+  int from_x;
+  int from_y;
   int added;
+  signed char *flag;
   WalkerNode *node;
   WalkerNode *more;
   WalkerNode *obstacles;
-  int best_distance;
-  Walker *nearest;
-  int from_x;
-  int from_y;
-  Walker *walker;
-  int left;
-  int right;
-  int hit_x;
-  int hit_y;
-  int distance;
-  int x;
-  int y;
-  RoomRegion *region;
-  signed char *flag;
-  int best_x;
-  int best_y;
-  int best_depth;
 
   added = 0;
   node = (WalkerNode *)g_vmstate->awayTeam;
@@ -918,7 +919,7 @@ int awaycurs_3e2a9(WalkPathPoint *path,int *count,int to_x,int to_y,int *depth,i
     from_y = path[*count - 1].y;
     for (node = obstacles; node != 0; node = node->next) {
       walker = node->walker;
-      if (walker->id == walker_id || (int)awayteam_sprite_has_path(walker->sprite) != 0) continue;
+      if (walker->id == walker_id || awayteam_sprite_has_path(walker->sprite) != 0) continue;
       left = walker->x - walker->width / 2;
       right = walker->x + walker->width / 2;
       if (to_x < left || to_x > right) continue;
@@ -945,7 +946,7 @@ int awaycurs_3e2a9(WalkPathPoint *path,int *count,int to_x,int to_y,int *depth,i
             }
           }
           if (from_x != x || from_y != y) {
-            region = (RoomRegion *)awaycurs_3f511(x,y,0);
+            RoomRegion *region = (RoomRegion *)awaycurs_3f511(x,y,0);
             if (region != 0) {
               flag = (signed char *)regions_flag_ptr(region->id);
               if (flag != 0 && *flag == 1) {

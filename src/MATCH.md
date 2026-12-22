@@ -7,7 +7,7 @@ Where `MERGED.tsv` lists an address, its source supplies the score. The module b
 
 | scope | functions | bytes | functions covered | bytes covered | exact functions | exact bytes | close | weighted |
 |---|---|---|---|---|---|---|---|---|
-| **game code** | 1832 | 650490 | 1832/1832 (100.0%) | 100.0% | 1743/1832 | 86.6% | 98.9% | 99.5% |
+| **game code** | 1832 | 650490 | 1832/1832 (100.0%) | 100.0% | 1744/1832 | 86.7% | 99.1% | 99.6% |
 | runtime library | 1129 | 213186 | 362/1129 (32.1%) | 37.1% | 324/1129 | 28.3% | 29.9% | 34.7% |
 
 ## By module (game code), worst first
@@ -17,8 +17,6 @@ Where `MERGED.tsv` lists an address, its source supplies the score. The module b
 | energize | 1 | 1681 | 1/1 (100.0%) | 100.0% | 0/1 | 0.0% | 0.0% | 61.1% |
 | sounds | 33 | 8142 | 33/33 (100.0%) | 100.0% | 27/33 | 58.9% | 79.0% | 94.9% |
 | tricord | 14 | 6442 | 14/14 (100.0%) | 100.0% | 11/14 | 44.6% | 87.3% | 95.2% |
-| encountr | 13 | 3386 | 13/13 (100.0%) | 100.0% | 12/13 | 61.8% | 100.0% | 96.9% |
-| awaycurs | 32 | 11988 | 32/32 (100.0%) | 100.0% | 29/32 | 84.1% | 92.1% | 97.3% |
 | dounzip | 21 | 6880 | 21/21 (100.0%) | 100.0% | 17/21 | 69.8% | 86.8% | 97.5% |
 | weapons | 28 | 14400 | 28/28 (100.0%) | 100.0% | 25/28 | 75.5% | 100.0% | 99.0% |
 | texture | 33 | 20380 | 33/33 (100.0%) | 100.0% | 26/33 | 50.4% | 97.9% | 99.0% |
@@ -36,14 +34,16 @@ Where `MERGED.tsv` lists an address, its source supplies the score. The module b
 | util | 52 | 7617 | 52/52 (100.0%) | 100.0% | 45/52 | 77.1% | 100.0% | 99.7% |
 | phasanim | 17 | 4567 | 17/17 (100.0%) | 100.0% | 16/17 | 48.2% | 100.0% | 99.8% |
 | object | 49 | 20563 | 49/49 (100.0%) | 100.0% | 47/49 | 72.0% | 100.0% | 99.8% |
-| spcutil | 10 | 10387 | 10/10 (100.0%) | 100.0% | 9/10 | 88.0% | 100.0% | 99.8% |
 | newwins | 70 | 26333 | 70/70 (100.0%) | 100.0% | 68/70 | 89.5% | 100.0% | 99.8% |
 | astgrid | 12 | 10034 | 12/12 (100.0%) | 100.0% | 11/12 | 63.9% | 100.0% | 99.8% |
+| spcutil | 10 | 10387 | 10/10 (100.0%) | 100.0% | 9/10 | 88.0% | 100.0% | 99.9% |
 | adminmnu | 23 | 9427 | 23/23 (100.0%) | 100.0% | 22/23 | 87.8% | 100.0% | 99.9% |
 | cpputils | 17 | 2323 | 17/17 (100.0%) | 100.0% | 16/17 | 90.7% | 100.0% | 99.9% |
+| awaycurs | 32 | 11988 | 32/32 (100.0%) | 100.0% | 30/32 | 92.0% | 100.0% | 99.9% |
 | tactics | 45 | 12408 | 45/45 (100.0%) | 100.0% | 41/45 | 80.0% | 100.0% | 99.9% |
 | space | 18 | 10206 | 18/18 (100.0%) | 100.0% | 15/18 | 80.6% | 100.0% | 99.9% |
 | fractal | 33 | 11607 | 33/33 (100.0%) | 100.0% | 31/33 | 96.0% | 100.0% | 99.9% |
+| encountr | 13 | 3386 | 13/13 (100.0%) | 100.0% | 12/13 | 61.8% | 100.0% | 99.9% |
 | fx | 28 | 12004 | 28/28 (100.0%) | 100.0% | 27/28 | 74.8% | 100.0% | 100.0% |
 | damage | 18 | 8557 | 18/18 (100.0%) | 100.0% | 17/18 | 79.7% | 100.0% | 100.0% |
 | win | 79 | 21678 | 79/79 (100.0%) | 100.0% | 78/79 | 93.9% | 100.0% | 100.0% |
@@ -92,11 +92,9 @@ The 20 highest ranked game routines by original size × (1 − instruction simil
 |---|---|---|---:|---:|
 | `0x62be4` | `energize_run_sprite_effect` | [bridge/energize.cpp](bridge/energize.cpp) | 1681 | 61.11% |
 | `0x22828` | `sounds_load_ambient_track` | [lib/sounds_opt.cpp](lib/sounds_opt.cpp) | 1212 | 71.54% |
-| `0x3e2a9` | `awaycurs_3e2a9` | [objects/awaycurs.cpp](objects/awaycurs.cpp) | 947 | 67.37% |
 | `0x4158d` | `tricord_4158d` | [objects/tricord.cpp](objects/tricord.cpp) | 821 | 75.16% |
 | `0x85e1a` | `weapons_target_cloaked_no` | [space/weapons.cpp](space/weapons.cpp) | 2772 | 95.24% |
 | `0x4b746` | `astro_draw_sector_view` | [astro/astro.cpp](astro/astro.cpp) | 2900 | 95.65% |
-| `0x57b80` | `encountr_schedule_route_triggers` | [astro/encountr.cpp](astro/encountr.cpp) | 1295 | 92.00% |
 | `0x99c17` | `help_99c17` | [space/help.cpp](space/help.cpp) | 861 | 90.22% |
 | `0x1602c` | `zip_add_entry` | [lib/dounzip.cpp](lib/dounzip.cpp) | 644 | 89.66% |
 | `0x4086b` | `tricord_4086b` | [objects/tricord.cpp](objects/tricord.cpp) | 1217 | 94.56% |
@@ -110,6 +108,8 @@ The 20 highest ranked game routines by original size × (1 − instruction simil
 | `0x1f472` | `newwins_create_scrolling_text` | [lib/newwins.cpp](lib/newwins.cpp) | 2292 | 98.30% |
 | `0x8bc67` | `texture_update_ship_motion` | [space/texture.cpp](space/texture.cpp) | 1950 | 98.01% |
 | `0x40d2c` | `tricord_40d2c` | [objects/tricord.cpp](objects/tricord.cpp) | 1534 | 97.51% |
+| `0xa8ae4` | `Object::unload` | [newobj/object.cpp](newobj/object.cpp) | 1244 | 97.08% |
+| `0x89ef5` | `texture_89ef5` | [space/texture.cpp](space/texture.cpp) | 1455 | 97.60% |
 
 ## Excluded catalog entries
 

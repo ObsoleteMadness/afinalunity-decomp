@@ -704,48 +704,48 @@ void universe_binary_star(AstroSystem *system,short *sister_class,ushort *sister
 
 /** @brief Returns the moon's own name, or its catalogue name when it has none.
  *  @note DOS VA 0x5cd5a, 57 bytes. */
-int universe_moon_name(AstroMoon *moon)
+char *universe_moon_name(AstroMoon *moon)
 
 {
-  int name;
+  char *name;
   
   if (moon->class_name != 0) {
-    name = (int)moon->class_name;
+    name = moon->class_name;
   }
   else {
-    name = (int)moon->name;
+    name = moon->name;
   }
   return name;
 }
 
 /** @brief Returns the planet's own name, or its catalogue name when it has none.
  *  @note DOS VA 0x5cd93, 57 bytes. */
-int universe_planet_name(AstroPlanet *planet)
+char *universe_planet_name(AstroPlanet *planet)
 
 {
-  int name;
+  char *name;
   
   if (planet->class_name != 0) {
-    name = (int)planet->class_name;
+    name = planet->class_name;
   }
   else {
-    name = (int)planet->name;
+    name = planet->name;
   }
   return name;
 }
 
 /** @brief Returns the system's own name, or its catalogue name when it has none.
  *  @note DOS VA 0x5cdcc, 57 bytes. */
-int universe_system_name(AstroSystem *system)
+char *universe_system_name(AstroSystem *system)
 
 {
-  int name;
+  char *name;
   
   if (system->class_name != 0) {
-    name = (int)system->class_name;
+    name = system->class_name;
   }
   else {
-    name = (int)system->name;
+    name = system->name;
   }
   return name;
 }

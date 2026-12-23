@@ -63,6 +63,9 @@ struct PanelRect { PANEL_RECT_FIELDS; };   /* 0x18 bytes */
     ITEM.right = CONTROL.area.right; \
     ITEM.bottom = CONTROL.area.bottom
 
+/** What a panel item runs: on_over gets the item, the others its control. */
+typedef int PanelHandler(void *control);
+
 /** One item of a panel. */
 struct PanelItem {   /* 0x54 bytes */
     signed char visible;           /**< +0x00 */
@@ -90,14 +93,14 @@ struct PanelItem {   /* 0x54 bytes */
     byte unused_flag;
     byte _pad2e[2];
     const char *help_text;         /**< +0x30 */
-    code *on_over;                 /**< +0x34 */
-    code *on_press;                /**< +0x38 */
-    code *on_click;                /**< +0x3c before on_press */
-    code *on_release;              /**< +0x40 after on_press */
+    PanelHandler *on_over;                 /**< +0x34 */
+    PanelHandler *on_press;                /**< +0x38 */
+    PanelHandler *on_click;                /**< +0x3c before on_press */
+    PanelHandler *on_release;              /**< +0x40 after on_press */
     void *next_in_ring;            /**< +0x44 the next of a group of which only one can be on */
     char has_draw;                 /**< +0x48 draw is set */
     byte _pad49[3];
-    code *draw;                    /**< +0x4c drawn while the pointer is on it */
+    PanelHandler *draw;                    /**< +0x4c drawn while the pointer is on it */
     short unused_value;
     short _pad52;
     void init();   /**< DOS 0x28834: Clears a panel control and enables it. */

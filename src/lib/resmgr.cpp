@@ -287,7 +287,7 @@ void *MrgFile::entry(short index)
   if (index >= this->entry_count) {
     sttng_fatal_error(EXIT_INTERNAL_ERROR, "Internal Error\n", config_error_exit_code());
   }
-  return (void *)(this->offsets[index] + ((int)this->offsets - 2));
+  return (void *)(this->offsets[index] + ((intptr)this->offsets - 2));
 }
 
 /* ---- the globals that this module owns ---- */

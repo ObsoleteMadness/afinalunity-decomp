@@ -117,14 +117,14 @@ public:
   bool has_reading(int reading);   /**< DOS 0x54cef: Returns 1 if reading is a valid reading ID in the computer index table, 0 otherwise. */
   void set_entry_hidden(int entry_id,char hidden);   /**< DOS 0x57279: Update one entry's bit in the computer database visibility bitset. */
   void highlight_row(short row,char highlighted);   /**< DOS 0x5707d: Draws a list row's button image, highlighted or not. */
-  int reading_list();   /**< DOS 0x41abc: Returns the address of the computer's list of entries (+0x22c). */
+  int *reading_list();   /**< DOS 0x41abc: Returns the address of the computer's list of entries (+0x22c). */
   void *record_reading(int reading_id);   /**< DOS 0x5760f: Records a tricorder reading once (newest first), reveals its folder and entry, and... */
   void show_indexed_entry(int script_index);   /**< DOS 0x572c9: Reveal the database entry selected by a script index. */
   void hide_indexed_entry(int script_index);   /**< DOS 0x572f8: Hide the database entry selected by a script index. */
   void record_indexed_reading(int script_index);   /**< DOS 0x5732a: Record a script-selected reading and release its temporary sprite. */
 };
 
-typedef char check_sizeof_Computer[sizeof(Computer) == 0x358 ? 1 : -1];
+typedef char check_sizeof_Computer[DOS_SIZE(Computer, 0x358) ? 1 : -1];
 
 #include <stdio.h>
 #include "types.h"

@@ -214,7 +214,7 @@ struct ShipExplosion {
 /** Debris setup, scripted destruction, and shield damage for one destroyed ship. */
 
 
-typedef char CheckShipExplosionSize[sizeof(ShipExplosion) == 0x430 ? 1 : -1];
+typedef char CheckShipExplosionSize[DOS_SIZE(ShipExplosion, 0x430) ? 1 : -1];
 
 /** @brief Frees all running ship explosions.
  *  @note DOS VA 0x7c45d, 247 bytes. */

@@ -35,14 +35,14 @@ struct ListPool {
     int free_count;
     int reclaimable; // Allows this pool to be freed once all its nodes are returned.
     dword last_tick;
-    dword first_node;
-    dword end_node; // Exclusive upper bound for node addresses in the pool.
+    uintptr first_node;
+    uintptr end_node; // Exclusive upper bound for node addresses in the pool.
     ListPool *next;
     ListPool *previous;
 };
 
-typedef char ListSlotLayout[sizeof(ListSlot) == 0x10 && offsetof(ListSlot, node) == 4 ? 1 : -1];
-typedef char ListPoolLayout[sizeof(ListPool) == 0x2020 && offsetof(ListPool, cursor) == 0x2000 ? 1 : -1];
+typedef char ListSlotLayout[sizeof(ListSlot) == 4 + 3 * sizeof(void *) && offsetof(ListSlot, node) == 4 ? 1 : -1];
+typedef char ListPoolLayout[sizeof(ListPool) == offsetof(ListPool, cursor) + 0x10 + 4 * sizeof(void *) && offsetof(ListPool, cursor) == list_pool_slots * sizeof(ListSlot) ? 1 : -1];
 
 /** @brief Pool selected for the next node allocation.
  *  @note [data] DOS 0x20fb8c, Mac 0x10003584. */
@@ -115,8 +115,8 @@ void lists_add_pool()
     pool->free_count = list_pool_slots;
     pool->cursor = 0;
     pool->last_tick = g_game_clock;
-    pool->first_node = (dword)&pool->slots[0].node;
-    pool->end_node = (dword)&pool->slots[list_pool_slots].node;
+    pool->first_node = (uintptr)&pool->slots[0].node;
+    pool->end_node = (uintptr)&pool->slots[list_pool_slots].node;
     for (index = 0; index < list_pool_slots; index++)
         pool->slots[index].tag = list_slot_free;
     current_pool = pool;
@@ -194,7 +194,7 @@ void lists_free_node(ListNode *node)
         return;
     }
     do {
-        if ((dword)node >= pool->first_node && (dword)node < pool->end_node) {
+        if ((uintptr)node >= pool->first_node && (uintptr)node < pool->end_node) {
             ++pool->free_count;
             slot->tag = list_slot_free;
             slot->node.data = 0;

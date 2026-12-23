@@ -1572,7 +1572,7 @@ int transporter_room_loop(void)
           party_node = party_node->next) {
         Object *party_member = (Object *)party_node->data;
         if (g_transp_pads[slot].crew_obj_id == party_member->id) {
-          party_node->extra = (void *)slot;
+          party_node->extra = (void *)(intptr)slot;
           break;
         }
       }

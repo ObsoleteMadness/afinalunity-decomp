@@ -278,9 +278,9 @@ typedef char check_sizeof_ConvR[sizeof(ConvR) == 0x20 ? 1 : -1];
 typedef char check_sizeof_BeamR[sizeof(BeamR) == 0x58 ? 1 : -1];
 typedef char check_sizeof_TriggerR[sizeof(TriggerR) == 0x1c ? 1 : -1];
 typedef char check_sizeof_CommR[sizeof(CommR) == 0x20 ? 1 : -1];
-typedef char check_sizeof_ChoiceR[sizeof(ChoiceR) == 0xac ? 1 : -1];
+typedef char check_sizeof_ChoiceR[DOS_SIZE(ChoiceR, 0xac) ? 1 : -1];
 typedef char check_sizeof_PlanetR[sizeof(PlanetR) == 0x24 ? 1 : -1];
 typedef char check_sizeof_Desc[sizeof(Desc) == 0xb4 ? 1 : -1];
-typedef char check_sizeof_MajorOrd[sizeof(MajorOrd) == 0x18 ? 1 : -1];
+typedef char check_sizeof_MajorOrd[DOS_SIZE(MajorOrd, 0x18) ? 1 : -1];
 
 #endif

@@ -48,11 +48,11 @@ struct PlanetGlobe {   /* 0x30c bytes */
     void spin();   /**< DOS 0x5af40:  */
     void alloc_surface();   /**< DOS 0x5af61:  */
     void free_buffer();   /**< DOS 0x5afc1: Frees the generator's work buffer. */
-    int image_pixels();   /**< DOS 0x5affe: Returns the finished picture inside the work buffer (+0xa804). */
+    unsigned char *image_pixels();   /**< DOS 0x5affe: Returns the finished picture inside the work buffer (+0xa804). */
     void advance_rotation(short amount);   /**< DOS 0x5b022: Adds an amount to the globe's rotation. */
     void remap_surface();   /**< DOS 0x5b03d:  */
-    int get_palette();   /**< DOS 0x50a58: Returns pointer to the embedded sub-struct at offset +0x184. */
+    unsigned char *get_palette();   /**< DOS 0x50a58: Returns pointer to the embedded sub-struct at offset +0x184. */
 };
-typedef char check_sizeof_PlanetGlobe[sizeof(PlanetGlobe) == 0x30c ? 1 : -1];
+typedef char check_sizeof_PlanetGlobe[DOS_SIZE(PlanetGlobe, 0x30c) ? 1 : -1];
 
 #endif

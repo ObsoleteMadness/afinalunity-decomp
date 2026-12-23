@@ -32,13 +32,13 @@ struct WinHandler {
     byte _pad01[3];
     long id;                       /**< +0x04 number given by newwins_add_item, for newwins_remove_item */
     long untouched_after_id;   /**< +0x08 */
-    long arg;                      /**< +0x0c */
+    intptr arg;                    /**< +0x0c */
     void *callback;                /**< +0x10 */
 };
 
 /** Fills in the WinHandler @p item and adds it to @p window: @p function(argument) runs at every @p what.  The value is the number
  *  newwins_remove_item takes. */
 #define ADD_HANDLER(window, item, what, argument, function) \
-    ((item).event = (what), (item).arg = (long)(argument), (item).callback = (function), (window)->add_item(&(item)))
+    ((item).event = (what), (item).arg = (intptr)(argument), (item).callback = (function), (window)->add_item(&(item)))
 
 #endif

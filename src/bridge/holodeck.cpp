@@ -30,10 +30,6 @@
 
 class SHIPUNIT;
 struct AudioSample;
-struct HoloProgram {
-    char *title;
-    int movieId;
-};
 class NewwinsWindow;
 extern NewwinsWindow g_main_window;           /**< DOS 0x18aa44 */
 /** Chosen instead of a program (a movie number): leave the holodeck. */
@@ -75,7 +71,7 @@ int holodeck_run(void)
         return 0;
     }
 
-    HoloProgram programs[MOST_PROGRAMS];
+    MovieMenuItem programs[MOST_PROGRAMS];
     char *titles[MOST_PROGRAMS];
     AudioSample *soundOn;
     AudioSample *soundOff;
@@ -102,7 +98,7 @@ int holodeck_run(void)
     g_choice_position.y = 0x32;
 
     int count;
-    movie_list_seen(&count, (int *)programs, MOST_PROGRAMS);
+    movie_list_seen(&count, programs, MOST_PROGRAMS);
     int index;
     for (index = 0; index < count; ++index) {
         titles[index] = programs[index].title;
@@ -114,7 +110,7 @@ int holodeck_run(void)
     for (;;) {
         int choice = newwins_run_window_events(menu, RUN_LOOP_RESTING);
         if (choice != HOLODECK_LEAVE) {
-            choice = programs[choice].movieId;
+            choice = programs[choice].movie_id;
         }
         if (choice == HOLODECK_LEAVE) {
             sound_play(doorSample, sound_get_volume());

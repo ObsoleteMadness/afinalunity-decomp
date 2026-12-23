@@ -264,7 +264,7 @@ MenuHeading *menu_find_heading(TacticMenu *operands)
 
 /** @brief Finds a menu heading record in g_menu_items whose descriptor ID (+4) matches target_id.
  *  @note [asm] Mac TrekGame.ppc: 0x196ee0; DOS VA 0x96d7d, 104 bytes. */
-int menu_find_heading_by_id(int target_id)
+MenuHeading *menu_find_heading_by_id(int target_id)
 {
   MenuHeading *item;
   ListNode *node;
@@ -275,7 +275,7 @@ int menu_find_heading_by_id(int target_id)
   for (node = g_menu_items; node != 0; node = node->next) {
     item = (MenuHeading *)node->data;
     if (item->item->id == target_id) {
-      return (int)item;
+      return item;
     }
   }
   return 0;
@@ -283,7 +283,7 @@ int menu_find_heading_by_id(int target_id)
 
 /** @brief Searches all menu heading sub-lists for a button record matching operands.
  *  @note [asm] DOS VA 0x96de5, 137 bytes. */
-int menu_find_button(TacticMenu *operands)
+MenuHeading *menu_find_button(TacticMenu *operands)
 {
   MenuHeading *btn;
   MenuHeading *heading;
@@ -298,7 +298,7 @@ int menu_find_button(TacticMenu *operands)
     for (inner = heading->buttons; inner != 0; inner = inner->next) {
       btn = (MenuHeading *)inner->data;
       if (btn->item == operands) {
-        return (int)btn;
+        return btn;
       }
     }
   }
@@ -464,7 +464,7 @@ void menu_rebuild_list(void)
 void menu_draw_list(void)
 {
   uint idx;
-  int *list_node;
+  ListNode *list_node;
   PanelTextButton *slot;
   PanelTextButton *active_slot;
   MenuHeading *item;
@@ -478,9 +478,9 @@ void menu_draw_list(void)
   heading_data = 0;
   for (idx = 0; idx < MENU_ROWS; idx++) {
     slot = g_space_env->panels[SPACE_PAGE_TACTICS].items[(idx + FIRST_MENU_ROW)].text_button;
-    list_node = (int *)lists_nth(g_menu_list, idx + g_menu_scroll);
+    list_node = lists_nth(g_menu_list, idx + g_menu_scroll);
     if (list_node != 0 && slot != 0) {
-      item = (MenuHeading *)(uint *)*list_node;
+      item = (MenuHeading *)list_node->data;
       switch (item->kind) {
         case MENU_ITEM_HEADING:
           heading_data = item->item;

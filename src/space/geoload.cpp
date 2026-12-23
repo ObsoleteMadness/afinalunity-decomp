@@ -790,7 +790,7 @@ ShipBillboard *geoload_base_name(char *name)
   if (board == 0x0) {
     FATAL_ERROR("Could not create entity.", "..\\space\\geoload.cpp", 0x48c);
   }
-  board->object = (Object3D *)((int)board + offsetof(ShipBillboard, placed));
+  board->object = (Object3D *)((intptr)board + offsetof(ShipBillboard, placed));
   model = model_load((char *)model_file);
   if (model == 0x0) {
     mem_free(board,"..\\space\\geoload.cpp",0x494);
@@ -903,7 +903,7 @@ void geoload_load_combat_screen(int room_id)
   unsigned int object_index;
   float effect_scale;
   WorldScreen *screen;
-  uint *screen_node;
+  ListNode *screen_node;
   float *dimensions;
   float camera_offset;
   float camera[3];
@@ -926,9 +926,9 @@ void geoload_load_combat_screen(int room_id)
   g_space_target_id = room_id;
   if ((g_combat_state != 0) && (g_geoload_sprites != 0)) {
     memset(g_combat_ship_counts,0,sizeof(g_combat_ship_counts));
-    for (screen_node = (uint *)(g_geoload_sprites); screen_node != 0;
-        screen_node = (uint *)screen_node[2]) {
-      screen = (WorldScreen *)*screen_node;
+    for (screen_node = g_geoload_sprites; screen_node != 0;
+        screen_node = screen_node->next) {
+      screen = (WorldScreen *)screen_node->data;
       if (screen->screen == room_id) {
         found = 1;
         break;
@@ -941,9 +941,9 @@ void geoload_load_combat_screen(int room_id)
       mono_print("Steve... USE HEX!!!\n");
       crt_sprintf(decimal_room_id,"%d",room_id);
       crt_sscanf(decimal_room_id,"%x",&room_id);
-      for (screen_node = (uint *)(g_geoload_sprites); screen_node != 0;
-          screen_node = (uint *)screen_node[2]) {
-        screen = (WorldScreen *)*screen_node;
+      for (screen_node = g_geoload_sprites; screen_node != 0;
+          screen_node = screen_node->next) {
+        screen = (WorldScreen *)screen_node->data;
         if (screen->screen == room_id) {
           found = 1;
           break;

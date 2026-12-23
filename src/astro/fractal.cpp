@@ -1056,10 +1056,10 @@ void PlanetGlobe::free_buffer()
 
 /** @brief Returns the finished picture inside the work buffer (+4 + MAP_BYTES).
  *  @note DOS VA 0x5affe, 36 bytes. */
-int PlanetGlobe::image_pixels()
+unsigned char *PlanetGlobe::image_pixels()
 
 {
-  return (int)(this->pixels + SURFACE_HEADER + MAP_BYTES);
+  return (unsigned char *)(this->pixels + SURFACE_HEADER + MAP_BYTES);
 }
 
 /** @brief Adds an amount to the globe's rotation.

@@ -56,7 +56,7 @@ public:
     char *image;                       /**< +0x04 the file in memory; the first instruction is at +0x6b */
     char *end;                         /**< +0x08 */
     char *current;                     /**< +0x0c the instruction to run */
-    int idle_page;                     /**< +0x10 where to go on when nothing runs */
+    char *idle_page;                     /**< +0x10 where to go on when nothing runs */
     char *kernel;                      /**< +0x14 the page named "kernel", where delegation starts */
     char cached;                       /**< +0x18 the image belongs to another script */
     unsigned char _pad19[3];
@@ -103,7 +103,7 @@ public:
     bool free_frames();   /**< DOS 0x789b4: Validates and frees a 3D animation object and its backing file buffer. */
     bool draw_frame(int x, int y);   /**< DOS 0x78ab5: Draws the current frame of a 3D animation at (x, y) and advances its frame counter on... */
     void reset();   /**< DOS 0x78bf0: Resets a 3D animation back to frame 0. */
-    int get_frame(int frame_idx);   /**< DOS 0x78c0b: Returns the frame data pointer for a given frame index, or NULL if out of range. */
+    void *get_frame(int frame_idx);   /**< DOS 0x78c0b: Returns the frame data pointer for a given frame index, or NULL if out of range. */
     void decompress_frames(size_t tag);   /**< DOS 0x78c4a: Decompresses all RLE frames of a 3D animation into a flat memory buffer. */
     void copy_frame(void *pixels, int frame_idx);   /**< DOS 0x78ddd: Copies raw pixel data into a decompressed animation frame slot. */
 };

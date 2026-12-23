@@ -26,6 +26,6 @@ struct CTX {
   event.x = -1; \
   event.y = -1
 
-typedef char check_sizeof_CTX[sizeof(CTX) == 0x18 ? 1 : -1];
+typedef char check_sizeof_CTX[DOS_SIZE(CTX, 0x18) ? 1 : -1];
 
 #endif

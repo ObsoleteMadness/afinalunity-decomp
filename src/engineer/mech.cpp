@@ -855,7 +855,7 @@ void mech_build_panel_items(Panel *panel, int first_label, int second_label,
     panel->items[item_index].widget = &g_engineering_env->buttons[control_index];
     TAKE_CLICK_AREA(panel->items[item_index], g_engineering_env->buttons[control_index]);
     panel->items[item_index].help_text = 0;
-    panel->items[item_index].on_press = (code *)button_press;
+    panel->items[item_index].on_press = (PanelHandler *)button_press;
     panel->items[item_index].sound = g_engineering_env->sounds[ENG_SOUND_BUTTON];
     ++item_index;
   }
@@ -865,7 +865,7 @@ void mech_build_panel_items(Panel *panel, int first_label, int second_label,
   panel->items[item_index].enabled = g_engineering_env->delegate_on;
   TAKE_CLICK_AREA(panel->items[item_index], (*g_engineering_env->delegate_switch));
   panel->items[item_index].help_text = 0;
-  panel->items[item_index].on_press = (code *)toggle_draw_pressed;
+  panel->items[item_index].on_press = (PanelHandler *)toggle_draw_pressed;
   ++item_index;
 
   for (control_index = 0; control_index < ENGINEERING_PANELS; control_index++) {
@@ -996,7 +996,7 @@ void mech_panels_hide(void)
   for (i = 0; i < ENGINEERING_PANELS; i++) {
     g_engineering_env->panels[i].items[0].visible = 0;
     g_engineering_env->panels[i].items[2].visible = 1;
-    g_engineering_env->panels[i].items[2].on_release = (code *)(anim_hail_target);
+    g_engineering_env->panels[i].items[2].on_release = (PanelHandler *)(anim_hail_target);
   }
   g_space_redraw = 1;
 }

@@ -933,7 +933,7 @@ void space_load_block(FILE *file)
   crt_fread(&marker,sizeof(marker),1,file);
   if (marker == SAVE_MARK_UNITS) {
     if (g_player_systems == 0) {
-      g_player_systems = (SHIPUNIT *)(int(gl_ship_create(0)));
+      g_player_systems = (SHIPUNIT *)(intptr(gl_ship_create(0)));
     }
     crt_fread(g_player_systems,SAVED_NAME_BYTES /* most of the name */,1,file);
     crt_fread(&g_player_systems->unit_count,sizeof(g_player_systems->unit_count),1,file);

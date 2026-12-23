@@ -41,7 +41,7 @@ enum { HOURS_A_YEAR = 8760, HOURS_A_MONTH = 730, HOURS_A_DAY = 24 };
 #define MONTHS_A_YEAR 12
 
 /** @brief Integer power as a double: @p base to the power @p exponent by repeated multiplication.  [dec] 0x644cf */
-double astro_warp_integer_power(int /*unused*/, int base, int exponent)
+double astro_warp_integer_power(const void * /*unused*/, int base, int exponent)
 {
   int remaining = exponent;
   double result;
@@ -262,7 +262,7 @@ extern short g_low_warp_delay_hours[];  /**< DOS 0x160f48 */
 
 int astro_estimate_engine_power(const WarpFuelState *state, int speed, int engine,
                                 int years, int months, int days, int hours, int minutes, int seconds);
-void astro_warp_power_time_offset(int state, int speed, uint *hours, uint *minutes, uint *seconds);
+void astro_warp_power_time_offset(const void *state, int speed, uint *hours, uint *minutes, uint *seconds);
 uint astro_warp_power_rate(const WarpFuelState *state, int speed, int engine);
 double astro_warp_time_scaled_cost(void *state, int rate,
                                    int years, int months, int days, int hours, int minutes, int seconds);
@@ -420,7 +420,7 @@ int astro_estimate_engine_power(const WarpFuelState *state, int speed, int engin
   {
     uint extra_hours, extra_minutes, extra_seconds;
 
-    astro_warp_power_time_offset((int)state, speed, &extra_hours, &extra_minutes, &extra_seconds);
+    astro_warp_power_time_offset(state, speed, &extra_hours, &extra_minutes, &extra_seconds);
     hours += extra_hours;
     minutes += extra_minutes;
     seconds += extra_seconds;
@@ -443,7 +443,7 @@ int astro_estimate_engine_power(const WarpFuelState *state, int speed, int engin
 
 /** @brief Computes the additional time charged to the engines at the chosen warp speed.
  *  @note DOS VA 0x6400a. */
-void astro_warp_power_time_offset(int /*unused*/, int speed, uint *hours, uint *minutes, uint *seconds)
+void astro_warp_power_time_offset(const void * /*unused*/, int speed, uint *hours, uint *minutes, uint *seconds)
 {
   int table_index;
   int whole_warp;
@@ -523,7 +523,7 @@ uint astro_warp_power_rate(const WarpFuelState *state, int speed, int engine)
       return power_rate;
     }
     {
-      double fractional_rate = astro_warp_integer_power((int)state, 2, (short)(12 - whole_warp));
+      double fractional_rate = astro_warp_integer_power(state, 2, (short)(12 - whole_warp));
       fractional_rate *= power_rate;
       fractional_rate /= (short)tenth_warp;
       power_rate += fractional_rate;
@@ -587,11 +587,11 @@ double astro_normalize_engine_power(const WarpFuelState *state,int engine,int sc
     full_reserve = FULL_WARP_POWER;
   }
   if (reserve == full_reserve) {
-    scaled_power = astro_warp_integer_power((int)state,10,scale);
+    scaled_power = astro_warp_integer_power(state,10,scale);
   }
   else {
     scaled_power = reserve;
-    scaled_power *= astro_warp_integer_power((int)state, 10, scale);
+    scaled_power *= astro_warp_integer_power(state, 10, scale);
     scaled_power /= full_reserve;
   }
   return scaled_power;

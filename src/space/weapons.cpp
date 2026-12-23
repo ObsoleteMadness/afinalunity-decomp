@@ -437,7 +437,7 @@ void weapons_load_torpedo(CombatShip *ship, char *anim_file)
   ship->torpedo_object->lods = list;
   material_load(ship->torpedo_object->lods->model, "PHOTON.MTL");
   ship->torpedo_frames = anim_load(anim_file);
-  ship->torpedo_frames->decompress_frames((int)"TORPEDO");
+  ship->torpedo_frames->decompress_frames((size_t)"TORPEDO");
   if (ship->torpedo_frames == 0) {
     FATAL_ERROR("Torpedo billboard load failed!", "..\\space\\weapons.cpp", 0x1a7);
   }
@@ -1478,7 +1478,7 @@ bool weapons_load_phasers(CombatShip *ship,char *anim_name)
   if (ship->beam_frames == 0) {
     FATAL_ERROR("Could not load phaser animation", "..\\space\\weapons.cpp", 2000);
   }
-  ship->beam_frames->decompress_frames((int)"PHASER");
+  ship->beam_frames->decompress_frames((size_t)"PHASER");
   return 1;
 }
 

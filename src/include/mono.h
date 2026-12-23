@@ -9,7 +9,7 @@ struct MonoMenu;
 struct MonoTemplate;
 struct ListNode;
 /** The monochrome adapter's text page: 25 rows of 80 characters, each with its attribute. */
-#define MONO_PAGE 0xb0000
+#define MONO_PAGE ((intptr)0xb0000)
 /** The part of its title a minimized window shows. */
 #define MONO_ICON_CHARS 16
 

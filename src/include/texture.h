@@ -30,7 +30,7 @@ void texture_avoid_collision(CombatShip *ship);
 bool texture_bind_animation(Object3D *obj_wrapper, AnimTexture *anim_tex, char *name);
 void texture_draw_tactical_grid(CombatShip **ships, int count);
 void texture_draw_tactical_track(CombatShip *ship, void *points, unsigned char color);
-Material *texture_find_slot(Model *mesh, int name);
+Material *texture_find_slot(Model *mesh, const char *name);
 void texture_free(Bitmap *texture);
 void texture_grid_draw(void);
 void texture_grid_erase_ship(CombatShip *ship);

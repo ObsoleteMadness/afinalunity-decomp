@@ -81,7 +81,7 @@ struct PhaserDiff : DiffHeader {
     dword recovery_time_offset, heal_time_offset;
 };
 
-typedef char check_sizeof_PhaserDiff[sizeof(PhaserDiff) == 0x24 ? 1 : -1];
+typedef char check_sizeof_PhaserDiff[DOS_SIZE(PhaserDiff, 0x24) ? 1 : -1];
 
 /** Creation records contain the initial flags, state and positions. */
 struct CreatedDiff : DiffHeader {
@@ -112,8 +112,8 @@ struct CoreDiff : CreatedDiff {
     dword remaining_time;
 };
 
-typedef char check_sizeof_CreatedDiff[sizeof(CreatedDiff) == 0x34 ? 1 : -1];
-typedef char check_sizeof_CoreDiff[sizeof(CoreDiff) == 0xe4 ? 1 : -1];
+typedef char check_sizeof_CreatedDiff[DOS_SIZE(CreatedDiff, 0x34) ? 1 : -1];
+typedef char check_sizeof_CoreDiff[DOS_SIZE(CoreDiff, 0xe4) ? 1 : -1];
 
 struct StartupDiff : Diff {
     int screen;
@@ -132,7 +132,7 @@ struct StartupDiff : Diff {
     byte _pad37;
 };
 
-typedef char check_sizeof_StartupDiff[sizeof(StartupDiff) == 0x38 ? 1 : -1];
+typedef char check_sizeof_StartupDiff[DOS_SIZE(StartupDiff, 0x38) ? 1 : -1];
 
 struct SavedListMember {
     int list_kind;
@@ -148,7 +148,7 @@ struct SavedDelayedAction {
 };
 
 typedef char check_sizeof_SavedQueuedAction[sizeof(SavedDelayedAction) == 0x18 ? 1 : -1];
-typedef char check_sizeof_QueuedAction[sizeof(DelayedAction) == 0x18 ? 1 : -1];
+typedef char check_sizeof_QueuedAction[DOS_SIZE(DelayedAction, 0x18) ? 1 : -1];
 
 extern ListNode *g_delayed_actions;   /* DOS 0x2115c8, Mac TOC reference 0x100009b8 */
 extern ListNode *g_action_queue; /* DOS 0x2115c4, Mac TOC reference 0x10001480 */

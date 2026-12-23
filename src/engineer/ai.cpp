@@ -253,7 +253,7 @@ struct ShipStatusFrame {
 #define READINESS_DISPLAY_SCALE 110.0
 #define FIRST_INDICATOR_MINIMUM 0.1
 #define SECOND_INDICATOR_MINIMUM 0.1
-typedef void (*ReadinessDisplayUpdate)(int dashboard);
+typedef void (*ReadinessDisplayUpdate)(EngineeringUnit *dashboard);
 extern ReadinessDisplayUpdate display_status_bands[]; /* DOS 0x1656a8 */
 
 /** Computes overall ship readiness and refreshes the damage and engineering display state.
@@ -327,7 +327,7 @@ int SHIPUNIT::status_report(char update_display)
   frame.display_band = frame.condition / BAND_PERCENT;
   if (update_display) {
     if (frame.display_band < 100 / BAND_PERCENT + 1 && frame.display_band >= 0) {
-      display_status_bands[frame.display_band]((int)frame.dashboard);
+      display_status_bands[frame.display_band](frame.dashboard);
     }
   }
   if (update_display && (frame.power < VERY_LOW)) {
@@ -1119,7 +1119,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
             weapons_fire_torpedo(ship_address,1,yaw_or_spread);
           }
           if (player_ship) {
-            int *spread_label;
+            PanelLabel *spread_label;
             PanelTextButton *spread_control;
             unsigned int spread_control_index;
 
@@ -1144,11 +1144,11 @@ void ai_update_combat_tactics(CombatShip *ship_address)
             spread_control->pressed = 1;
             if (g_space_page == SPACE_PAGE_TORPEDOES) {
               panel_button_draw((PanelButton *)spread_control);
-              spread_label = (int *)g_space_env->panels[SPACE_PAGE_TORPEDOES].items[CONTROL_SPREAD_TEXT].widget;
-              cpputils_fill_rect(*spread_label,spread_label[1],spread_label[2],spread_label[3],0);
-              crt_sprintf((char *)spread_label[4],"%-2d",yaw_or_spread * SPREAD_DEGREES);
+              spread_label = g_space_env->panels[SPACE_PAGE_TORPEDOES].items[CONTROL_SPREAD_TEXT].label;
+              cpputils_fill_rect(spread_label->left,spread_label->top,spread_label->right,spread_label->bottom,0);
+              crt_sprintf(spread_label->text,"%-2d",yaw_or_spread * SPREAD_DEGREES);
               mono_print("spread: %d\n",yaw_or_spread * SPREAD_DEGREES);
-              label_draw((PanelLabel *)spread_label);
+              label_draw(spread_label);
             }
           }
         }
@@ -1318,12 +1318,12 @@ void ai_aim_beside_target(CombatShip *ship, int amount)
 }
 
 /* ---- the globals that this module owns ---- */
-ReadinessDisplayUpdate display_status_bands[11] = {(ReadinessDisplayUpdate)ai_power_readiness_0,
-    (ReadinessDisplayUpdate)ai_power_readiness_10, (ReadinessDisplayUpdate)ai_power_readiness_20,
-    (ReadinessDisplayUpdate)ai_power_readiness_30, (ReadinessDisplayUpdate)ai_power_readiness_40,
-    (ReadinessDisplayUpdate)ai_power_readiness_50, (ReadinessDisplayUpdate)ai_power_readiness_60,
-    (ReadinessDisplayUpdate)ai_power_readiness_70, (ReadinessDisplayUpdate)ai_power_readiness_80,
-    (ReadinessDisplayUpdate)ai_power_readiness_90, (ReadinessDisplayUpdate)ai_power_readiness_100};
+ReadinessDisplayUpdate display_status_bands[11] = {ai_power_readiness_0,
+    ai_power_readiness_10, ai_power_readiness_20,
+    ai_power_readiness_30, ai_power_readiness_40,
+    ai_power_readiness_50, ai_power_readiness_60,
+    ai_power_readiness_70, ai_power_readiness_80,
+    ai_power_readiness_90, ai_power_readiness_100};
 int g_ai_reserve_units[8] = {21, 22, 10, 11, 12, 17, 18, 35};
 int g_ai_secondary_units[9] = {13, 14, 24, 26, 27, 28, 30, 31, 35};
 int g_ai_tertiary_units[6] = {8, 9, 16, 20, 19, 35};

@@ -210,7 +210,7 @@ void mono_menu_remove(MonoMenu *menu,MonoMenu *parent);
 void mono_menubar_click(int column);
 MonoWindow *mono_create_window(int x, int y, int width, int height, char *title);
 
-extern int g_mono_frame_grab_item;
+extern intptr g_mono_frame_grab_item;
 
 /** @brief Sets up the debug screen when a monochrome adapter is present: a memory pool, the window of mono_print and the menus.
  *  @note [asm] DOS VA 0x2b9e4, 1333 bytes. */
@@ -243,7 +243,7 @@ void mono_debug_init(void)
     mono_menu_add("Update changes",dbgmenu_windows_update_changes,menu);
     mono_menu_add("Refresh data",dbgmenu_windows_refresh_data,menu);
     menu = mono_menu_add("Tools",0,0);
-    g_mono_frame_grab_item = (int)(mono_menu_add("Start frame grabs",dbgmenu_tools_start_frame_grabs,menu));
+    g_mono_frame_grab_item = (intptr)(mono_menu_add("Start frame grabs",dbgmenu_tools_start_frame_grabs,menu));
     mono_menu_add("-",0,menu);
     mono_menu_add("Memory Dump",dbgmenu_tools_memory_dump,menu);
     mono_menu_add("Memory Sanity Check",dbgmenu_tools_memory_sanity_check,menu);
@@ -382,7 +382,7 @@ void mono_redraw_all(void)
 
 /** A cell of the monochrome text page at 0xb0000: `offset` is its number times two. */
 #define MONO_CHARACTER(offset) (*(byte *)((offset) + MONO_PAGE))
-#define MONO_ATTRIBUTE(offset) (*(byte *)((offset) + 0xb0001))
+#define MONO_ATTRIBUTE(offset) (*(byte *)((offset) + MONO_PAGE + 1))
 
 /** @brief Fills the debug screen with its background pattern and draws the menu bar's row.
  *  @note Characters 0xb1 (shaded) and 0xdb (solid) of code page 437. */
@@ -956,17 +956,17 @@ MonoWindow *mono_window_from_template(MonoTemplate *entries,char *data)
     }
     window->fields = lists_append(window->fields,field);
     if (entries[i].type == 0 && entries[i].count > 1) {
-      field->bind_value(MONO_STRING,(char *)(offset + (int)data));
+      field->bind_value(MONO_STRING,(char *)(offset + (intptr)data));
     }
     else if (entries[i].type == MONO_STRING) {
-      field->bind_value(entries[i].type,*(char **)(offset + (int)data));
+      field->bind_value(entries[i].type,*(char **)(offset + (intptr)data));
     }
     else if (entries[i].type == MONO_FLAGS && entries[i].flags != 0) {
-      field->bind_value(entries[i].type,(char *)(offset + (int)data));
+      field->bind_value(entries[i].type,(char *)(offset + (intptr)data));
       field->flags = entries[i].flags;
     }
     else {
-      field->bind_value(entries[i].type,(char *)(offset + (int)data));
+      field->bind_value(entries[i].type,(char *)(offset + (intptr)data));
     }
     strcpy(field->format,entries[i].format);
     field->read_only = entries[i].read_only;
@@ -1545,7 +1545,7 @@ void MonoWindow::draw_text_window(int active)
     for (column = 1; column < rect.width; column++) {
       cell = (char * )((rect.left * 2 + MONO_PAGE) + rect.top * MONO_ROW_BYTES + column * 2 + row * MONO_ROW_BYTES);
       source = g_mono_stdio_buf + this->scroll_x * 2 + this->scroll_y * MONO_ROW_BYTES + column * 2 + row * MONO_ROW_BYTES;
-      if ((int)cell < MONO_PAGE || MONO_PAGE_END < (int)cell) {
+      if ((intptr)cell < MONO_PAGE || MONO_PAGE_END < (intptr)cell) {
         mono_print("Illegal memory write averted.\n");
       }
       else {
@@ -1853,7 +1853,7 @@ void mono_draw_text(int x,int y,char *text)
   i = 0;
   cell = (char *)(y * MONO_ROW_BYTES + MONO_PAGE + x * 2);
   while (*text != (char)0 && i < MONO_COLUMNS) {
-    if ((int)cell > MONO_PAGE_END) {
+    if ((intptr)cell > MONO_PAGE_END) {
       mono_print("Illegal memory write averted.\n");
     }
     else {
@@ -1872,7 +1872,7 @@ void mono_draw_char(int x,int y,int character)
   char *cell;
 
   cell = (char * )(x * 2 + y * MONO_ROW_BYTES + MONO_PAGE);
-  if ((int)cell < MONO_PAGE || (int)cell > MONO_PAGE_END) {
+  if ((intptr)cell < MONO_PAGE || (intptr)cell > MONO_PAGE_END) {
     mono_print("Illegal memory write averted.\n");
   }
   else {
@@ -1890,7 +1890,7 @@ void mono_draw_line(int x,int y,signed char character,int count)
 
   for (i = 0; i < count; i++) {
     cell = (char * )((i + x) * 2 + y * MONO_ROW_BYTES + MONO_PAGE);
-    if ((int)cell < MONO_PAGE || (int)cell > MONO_PAGE_END) {
+    if ((intptr)cell < MONO_PAGE || (intptr)cell > MONO_PAGE_END) {
       mono_print("Illegal memory write averted.\n");
     }
     else {
@@ -2724,7 +2724,7 @@ void dbgmenu_combat_enterprise_stun(void)
 }
 
 /* ---- the globals that this module owns ---- */
-int g_mono_frame_grab_item;
+intptr g_mono_frame_grab_item;
 char g_mono_load_name[16] = "SAVE0001.TXT";     /**< 0x10334c */
 char g_mono_save_name[16] = "SAVE0001.TXT";     /**< 0x10335c */
 static MouseState mono_mouse;

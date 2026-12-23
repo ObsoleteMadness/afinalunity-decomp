@@ -157,7 +157,9 @@ extern int g_stand_in_speaker;             /**< DOS 0x102f68 */
 /** The speaker's sprite while it faces the responder (converse.cpp). */
 extern Sprite *g_turned_sprite;                /**< DOS 0x2114dc */
 /** The callback that runs every turn of the event loop while a talk box is open. */
-extern code *g_talk_tick;                  /**< DOS 0x18aa8c */
+/** newwins_talk_tick, called with the window as an event handler is. */
+typedef int TalkTick(NewwinsWindow *window, int, int);
+extern TalkTick *g_talk_tick;                  /**< DOS 0x18aa8c */
 extern WindowBorderTheme g_scrolling_text_theme;   /**< DOS 0x102f4c */
 typedef int (*WinCallback)(NewwinsWindow *window, WinHandler *handler, void *input);
 
@@ -581,29 +583,29 @@ void NewwinsWindow::mark_overlapped(unsigned flags, WindowRect *rect, int all)
 
 /** @brief qsort comparison of two windows by layer, front first.
  *  @note DOS VA 0x1b598, 69 bytes. */
-int newwins_compare_order(int *first,int *second)
+int newwins_compare_order(NewwinsWindow **first,NewwinsWindow **second)
 
 {
   NewwinsWindow *a;
   NewwinsWindow *b;
 
-  a = (NewwinsWindow *)*first;
-  b = (NewwinsWindow *)*second;
+  a = *first;
+  b = *second;
   return b->get_layer() - a->get_layer();
 }
 
 /** @brief Sorts a table of pointers in place (used on the window list, by layer).
  *  @param compare  greater than 0 when its first argument (a pointer to an entry) belongs after the second
  *  @note [asm] DOS VA 0x1b5dd, 196 bytes. */
-void newwins_sort(int *table, unsigned count, int size, code *compare)
+void newwins_sort(NewwinsWindow **table, unsigned count, int size, WindowCompare *compare)
 {
   unsigned i;
   unsigned j;
   int moved;
-  int *first;
-  int *second;
-  int *entry;
-  int saved;
+  NewwinsWindow **first;
+  NewwinsWindow **second;
+  NewwinsWindow **entry;
+  NewwinsWindow *saved;
 
   moved = 0;
   i = 0;
@@ -689,7 +691,7 @@ void newwins_refresh_and_paint(int *result)
     }
   }
   if ((&g_main_window)->flags & WIN_SORT) {
-    newwins_sort((int *)g_window_list, g_managed_window_count, sizeof(NewwinsWindow *), (code *)newwins_compare_order);
+    newwins_sort(g_window_list, g_managed_window_count, sizeof(NewwinsWindow *), newwins_compare_order);
     (&g_main_window)->flags &= ~WIN_SORT;
   }
 
@@ -921,7 +923,7 @@ dispatch_events:
     screen_update_frame();
     if (result < 0) {
       if (g_talk_tick) {
-        result = (*g_talk_tick)((int)context, 0, 0);
+        result = (*g_talk_tick)(context, 0, 0);
         if (result >= 0) goto finish_dispatch;
       }
     }
@@ -1100,21 +1102,21 @@ void NewwinsWindow::remove_item(int id)
 
 /** @brief Paints a button window using its disabled, pressed, or normal sprite.
  *  @note [asm] DOS VA 0x1c7b5, 212 bytes. */
-int newwins_button_draw(NewwinsButton *button,WinHandler *item,int pressed)
+int newwins_button_draw(NewwinsButton *button,WinHandler *item,intptr pressed)
 {
   NewwinsButton *self;
-  int image;
+  void *image;
 
   self = button;
   image = 0;
   if ((self->flags & WIN_DISABLED) != 0) {
-    image = (int)self->off;
+    image = self->off;
   }
   else {
-    image = (int)((self->pressed != 0) ? self->down : self->up);
+    image = (self->pressed != 0) ? self->down : self->up;
   }
   if (image != 0) {
-    screen_draw_transparent(self->rect.left,self->rect.top,(void *)image);
+    screen_draw_transparent(self->rect.left,self->rect.top,image);
   }
   screen_mark_dirty (self->rect.left,self->rect.top, self->rect.right,self->rect.bottom);
   if (((self->flags & WIN_DISABLED) == 0) && (pressed != 0)) {
@@ -1129,14 +1131,14 @@ int newwins_button_draw(NewwinsButton *button,WinHandler *item,int pressed)
 int newwins_button_press(NewwinsButton *button,WinHandler *item,WinInput *event)
 {
   NewwinsButton *self;
-  code *cb;
+  int (*cb)(NewwinsButton *button, WinHandler *item, WinInput *event);
   int result;
 
   self = button;
   self->pressed = 1;
-  newwins_button_draw(button,item,(int)button);
+  newwins_button_draw(button,item,(intptr)button);
   cpputils_delay(1);
-  cb = (code *)item->arg;
+  cb = (int (*)(NewwinsButton *, WinHandler *, WinInput *))item->arg;
   result = (*cb)(button,item,event);
   self->pressed = 0;
   if (result < 0) {
@@ -1391,11 +1393,11 @@ int newwins_frame_grab(NewwinsWindow *, WinHandler *handler, WinInput *input)
   mouse = input;
   frame = (FramedWindow *)handler->arg;
   drag.event = WIN_DRAG;
-  drag.arg = (long)frame;
+  drag.arg = (intptr)frame;
   drag.callback = newwins_frame_drag;
   frame->drag_handler = g_main_window.add_item(&drag);
   drag.event = WIN_RELEASE;
-  drag.arg = (long)frame;
+  drag.arg = (intptr)frame;
   drag.callback = newwins_frame_drop;
   frame->drop_handler = g_main_window.add_item(&drag);
   frame->drag_x = mouse->x;
@@ -1440,7 +1442,7 @@ void FramedWindow::build_frame(int *width, int *height, WindowBorderTheme *theme
   ADD_HANDLER(box, handler, WIN_DRAW, 0, newwins_draw_themed_frame);
   handler.event = WIN_PRESS;
   handler.callback = newwins_frame_grab;
-  handler.arg = (long)this;
+  handler.arg = (intptr)this;
   edge = new ("..\\lib\\newwins.cpp", 0x632) NewwinsWindow(box, 0, 0, theme->left.width - 1, theme->top.height + *height + theme->bottom.height - 1, 0);
   edge->add_item(&handler);
   edge = new ("..\\lib\\newwins.cpp", 0x63b) NewwinsWindow(box, 0, 0, theme->left.width + *width + theme->right.width - 1, theme->top.height - 1, 0);
@@ -1772,7 +1774,7 @@ TalkWindow::TalkWindow(int x, int y, char *text, int speaker, char *voice, int t
   frame = this;
   Sprite *sprite = 0;
   Object *object = 0;
-  g_talk_tick = (code *)newwins_talk_tick;
+  g_talk_tick = (TalkTick *)newwins_talk_tick;
   this->speaker = speaker;
   this->close_time = g_game_clock + strlen(text) / READING_LETTERS * READING_UNITS;
   this->talk_animation = -1;
@@ -2671,7 +2673,7 @@ MrgFile *g_dialog_images;
 int g_icon_count;
 IconName *g_icon_map;
 int g_window_events_busy;
-code *g_talk_tick;
+TalkTick *g_talk_tick;
 MouseState g_window_previous_mouse;
 MouseState g_window_mouse;
 int g_window_item_count;

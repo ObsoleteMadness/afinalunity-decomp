@@ -137,7 +137,7 @@ public:
     void pause_walk();   /**< DOS 0x3cc8c: Holds a sprite on its path. [inf] */
     void stop_walk();   /**< DOS 0x3cc74: Takes a sprite off its path. [inf] */
     void clear_field();   /**< DOS 0x62bbc: Reset the sprite field at offset 0x8c to the engine sentinel. */
-    int get_data();   /**< DOS 0x62b7c: Read the sprite data pointer stored at offset 0x40. */
+    char *get_data();   /**< DOS 0x62b7c: Read the sprite data pointer stored at offset 0x40. */
     void set_object(Object *object);   /**< DOS 0x62b9c: Attach an object to the sprite at offset 0xa4. */
     int get_state_flags();   /**< DOS 0x20d10: A sprite's animation flags (+0x3c). */
     Object *get_object();   /**< DOS 0x20cec: The object a sprite stands for (+0xa4). */
@@ -151,7 +151,7 @@ public:
     char *get_pixels();   /**< DOS 0x3dc90: Returns the address of the sprite's picture (+0x58). */
     int get_region();   /**< DOS 0x4015c: Returns the field at +0xac of a record. */
     int get_scale();   /**< DOS 0x275f4: The scale of a sprite in 256ths. */
-    int get_script_position();   /**< DOS 0x142a8: Returns where a sprite is in its script (+0x44, the next block). */
+    char *get_script_position();   /**< DOS 0x142a8: Returns where a sprite is in its script (+0x44, the next block). */
     int get_width();   /**< DOS 0x2763c: The width of a sprite on the screen. */
     int get_sprite_x();   /**< DOS 0x42ec0: Returns the sprite's x on the screen. */
     int get_sprite_y();   /**< DOS 0x42e9c: Returns the sprite's y on the screen. */
@@ -173,7 +173,7 @@ public:
     short *get_last_position();   /**< DOS 0xabce4: Returns the address of last_x, last_y. */
 };
 
-typedef char check_sizeof_Sprite[sizeof(Sprite) == 0xb8 ? 1 : -1];
+typedef char check_sizeof_Sprite[DOS_SIZE(Sprite, 0xb8) ? 1 : -1];
 
 
 /* functions of sprite */

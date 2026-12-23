@@ -190,7 +190,7 @@ void main_loop(void)
         ListNode *node;
         for (node = g_vmstate->awayTeam; node != 0; node = node->next) {
           Object *member = (Object *)node->data;
-          int slot = (int)node->extra;
+          int slot = (int)(intptr)node->extra;
           ListNode alone;                      /* a list of this member only */
           alone.next = 0;
           alone.data = node->data;

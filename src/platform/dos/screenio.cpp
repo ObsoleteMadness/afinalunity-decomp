@@ -55,7 +55,7 @@ void screenio_add_animations(Panel *panel, unsigned int lo, unsigned int hi, int
     ITEM.help_text = "DEBUG: Tristate";
     ITEM.on_press = 0;
     ITEM.has_draw = 1;
-    ITEM.draw = (code *)awayteam_draw_animated_image;
+    ITEM.draw = (PanelHandler *)awayteam_draw_animated_image;
     (*count)++;
   }
 }
@@ -73,7 +73,7 @@ void screenio_add_animation(Panel *panel, int index, int *count)
   ITEM.help_text = "DEBUG: Tristate";
   ITEM.on_press = 0;
   ITEM.has_draw = 1;
-  ITEM.draw = (code *)awayteam_draw_animated_image;
+  ITEM.draw = (PanelHandler *)awayteam_draw_animated_image;
   (*count)++;
 }
 
@@ -112,7 +112,7 @@ void screenio_add_checkboxes(Panel *panel, unsigned int lo, unsigned int hi, int
     ITEM.widget = record;
     ITEM_RECT(checkboxes, i);
     ITEM.help_text = "DEBUG: Hilight";
-    ITEM.on_press = (code *)checkbox_switch_on;
+    ITEM.on_press = (PanelHandler *)checkbox_switch_on;
     (*count)++;
   }
 }
@@ -133,7 +133,7 @@ void screenio_add_buttons(Panel *panel, unsigned int lo, unsigned int hi, int *c
     ITEM.sound = g_space_env->sounds[1];
     ITEM_AREA(buttons, i);
     ITEM.help_text = "DEBUG: Button";
-    ITEM.on_press = (code *)button_press;
+    ITEM.on_press = (PanelHandler *)button_press;
     (*count)++;
   }
 }
@@ -157,7 +157,7 @@ void screenio_add_text_buttons(Panel *panel, unsigned int lo, unsigned int hi, i
     ITEM.sound = g_space_env->sounds[1];
     ITEM_AREA(text_buttons, i);
     ITEM.help_text = "DEBUG: TxtButton";
-    ITEM.on_press = (code *)menu_button_press;
+    ITEM.on_press = (PanelHandler *)menu_button_press;
     (*count)++;
   }
 }
@@ -240,9 +240,9 @@ void screenio_add_gauges(Panel *panel, unsigned int lo, unsigned int hi, int *co
     ITEM.bottom = g_space_env->gauges[i].top + 0x11;
     ITEM.help_text = "DEBUG: Gauge";
     if ((g_space_env->gauges[i].flags & GAUGE_WIDE) != 0)
-      ITEM.on_press = (code *)util_gauge_drag_speed;
+      ITEM.on_press = (PanelHandler *)util_gauge_drag_speed;
     else
-      ITEM.on_press = (code *)util_gauge_drag_percent;
+      ITEM.on_press = (PanelHandler *)util_gauge_drag_percent;
     (*count)++;
   }
 }
@@ -260,7 +260,7 @@ void screenio_add_toggle(Panel *panel, int index, int *count)
   ITEM.widget = record;
   ITEM_AREA(toggles, index);
   ITEM.help_text = "DEBUG: Toggle";
-  ITEM.on_press = (code *)toggle_draw_pressed;
+  ITEM.on_press = (PanelHandler *)toggle_draw_pressed;
   (*count)++;
 }
 
@@ -307,7 +307,7 @@ void screenio_add_button(Panel *panel, int index, int *count)
   ITEM.sound = g_space_env->sounds[1];
   ITEM_AREA(buttons, index);
   ITEM.help_text = "DEBUG: Button";
-  ITEM.on_press = (code *)button_press;
+  ITEM.on_press = (PanelHandler *)button_press;
   (*count)++;
 }
 
@@ -328,7 +328,7 @@ void screenio_add_text_button(Panel *panel, int index, int *count)
   ITEM.sound = g_space_env->sounds[1];
   ITEM_AREA(text_buttons, index);
   ITEM.help_text = "DEBUG: TxtButton";
-  ITEM.on_press = (code *)menu_button_press;
+  ITEM.on_press = (PanelHandler *)menu_button_press;
   (*count)++;
 }
 

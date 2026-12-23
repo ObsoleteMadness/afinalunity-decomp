@@ -487,7 +487,7 @@ void scanner_draw_text_cell(PanelLabel *cell,char *text,int color)
 uint scanner_show_target_side(void)
 
 {
-  int target_position;
+  float *target_position;
   CombatShip *player;
   uint side;
   
@@ -495,12 +495,12 @@ uint scanner_show_target_side(void)
   player = 0;
   side = 0;
   if (g_combat_state->target != 0) {
-    target_position = (int)g_combat_state->target->motion.position;
+    target_position = g_combat_state->target->motion.position;
   }
   if (g_combat_state->player != 0) {
     player = g_combat_state->player;
   }
-  side = texture_ship_side_of_point(player,(float *)target_position);
+  side = texture_ship_side_of_point(player,target_position);
   if (g_scanner_last_value != side) {
     mono_print("<%d>\n",side);
   }
@@ -659,12 +659,12 @@ uint scanner_grid_cell_class(CombatShip *ship,CombatShip *other_ship)
 
 /** @brief The shield grid table entry for the side of the ship that faces another ship; 0 when there is none.
  *  @note DOS VA 0x935f0, 82 bytes. */
-int scanner_grid_cell_value(CombatShip *ship,int other_ship)
+int scanner_grid_cell_value(CombatShip *ship,CombatShip *other_ship)
 
 {
   int idx;
 
-  idx = texture_ship_side_of_point(ship,(float *)(other_ship + SHIP_POSITION_AT));
+  idx = texture_ship_side_of_point(ship,(float *)((intptr)other_ship + SHIP_POSITION_AT));
   if ((idx < 0) || (SIDE_VENTRAL_AFT < idx)) {
     return 0;
   }

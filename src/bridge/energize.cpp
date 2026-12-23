@@ -54,12 +54,12 @@ struct BeamSprite {
     unsigned bitmap_bytes;
     ushort *work_bitmap;
     ushort *original_bitmap;
-    int bounds;
+    WindowBackingStore *bounds;
     int width, height;
     int animation;
 };
 
-typedef char CheckBeamSpriteSize[sizeof(BeamSprite) == 0x24 ? 1 : -1];
+typedef char CheckBeamSpriteSize[sizeof(BeamSprite) == 0x10 + 5 * sizeof(void *) ? 1 : -1];
 
 /** The overlay sprite of each effect: "teffect.spr" and "chodbeam.spr". */
 extern char *beam_overlay_names[];    /**< DOS 0x160d24 */
@@ -86,7 +86,7 @@ inline void beam_prepare_draw(Sprite *sprite)
  *  @param beamOut 1 dissolves them, 0 lets them appear.
  *  @param callback called every turn, or 0.
  *  @note [asm] DOS VA 0x62be4; Mac TrekGame.ppc 0x17b63c runs the same sequence. */
-void energize_run_sprite_effect(Sprite **sprites, int count, char beamOut, code *callback, signed char effect)
+void energize_run_sprite_effect(Sprite **sprites, int count, char beamOut, void (*callback)(void), signed char effect)
 {
     BeamSprite *beams = (BeamSprite *)util_alloc_zeroed_array(count * sizeof(BeamSprite), "..\\bridge\\energize.cpp", 0x3b);
     srand(count);
@@ -147,7 +147,7 @@ void energize_run_sprite_effect(Sprite **sprites, int count, char beamOut, code 
         beam->bitmap_bytes = beam->width * beam->height + 4;
         beam->original_bitmap = (ushort *)util_alloc_zeroed_array(beam->bitmap_bytes + SPARE_BYTES, "..\\bridge\\energize.cpp", 0x7b);
         beam->work_bitmap = (ushort *)util_alloc_zeroed_array(beam->bitmap_bytes + SPARE_BYTES, "..\\bridge\\energize.cpp", 0x7c);
-        beam->target->grab_picture((short *)beam->original_bitmap, (WindowBackingStore **)&beam->bounds);
+        beam->target->grab_picture((short *)beam->original_bitmap, &beam->bounds);
         if (!beamOut)
             beam->target->hide_sprite();
     }

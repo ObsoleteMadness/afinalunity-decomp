@@ -866,7 +866,7 @@ int astro_idle_tick(void)
   else if (!g_globe_gen_params.outdated) {
     g_globe_gen_params.spin();
     g_globe_gen_params.render(0);
-    screen_draw_image(GLOBE_PLACE,(void *)(g_globe_gen_params.image_pixels()));
+    screen_draw_image(GLOBE_PLACE,g_globe_gen_params.image_pixels());
     screen_mark_dirty(PLANET_PICTURE);
   }
   if (g_astro_idle_enabled == 0) {
@@ -1374,7 +1374,7 @@ void astro_plot_course(signed char under_way)
             from = system->pos;
             to = planet->pos;
             ROUTE_WITHIN_SYSTEM();
-            course = new (ASTRO_FILE,0x6b9) AstroCourse((char *)universe_planet_name(planet),from,to,0,-1,g_selected.loc.sector,ASTRO_KIND_PLANET,
+            course = new (ASTRO_FILE,0x6b9) AstroCourse(universe_planet_name(planet),from,to,0,-1,g_selected.loc.sector,ASTRO_KIND_PLANET,
                                                       g_selected.loc.system,g_selected.loc.planet,
                                                       ((unsigned short)(g_body_states[system->id] & BODY_EXPLORED)) ? (signed char)1 : (signed char)0,astro_course_default_flag());
             universe_describe_planet(sector,system,planet,0,INFO_MARGIN,INFO_WIDTH,INFO_LINES);
@@ -1387,7 +1387,7 @@ void astro_plot_course(signed char under_way)
             to = moon->pos;
             ROUTE_WITHIN_SYSTEM();
             strcpy(g_course_name,universe_moon_name(moon));
-            course = new (ASTRO_FILE,0x6d2) AstroCourse((char *)universe_moon_name(moon),from,to,0,-1,g_selected.loc.sector,ASTRO_KIND_MOON,
+            course = new (ASTRO_FILE,0x6d2) AstroCourse(universe_moon_name(moon),from,to,0,-1,g_selected.loc.sector,ASTRO_KIND_MOON,
                                                       g_selected.loc.system,g_selected.loc.planet,
                                                       moon->id_flags & MOON_KNOWN,astro_course_default_flag());
             universe_describe_moon(moon,INFO_MARGIN,INFO_WIDTH,INFO_LINES);
@@ -1415,7 +1415,7 @@ void astro_plot_course(signed char under_way)
           from = system->pos;
           SET_ROUTE_FROM(from, to, route);
           strcpy(g_course_name,universe_system_name(system));
-          course = new (ASTRO_FILE,0x70a) AstroCourse((char *)universe_system_name(system),from,to,0,-1,g_selected.loc.sector,ASTRO_KIND_SYSTEM,
+          course = new (ASTRO_FILE,0x70a) AstroCourse(universe_system_name(system),from,to,0,-1,g_selected.loc.sector,ASTRO_KIND_SYSTEM,
                                                     g_selected.loc.system,-1,
                                                     ((unsigned short)(g_body_states[system->id] & BODY_KNOWN) == (unsigned short)BODY_KNOWN) ? (signed char)1 : (signed char)0,astro_course_default_flag());
           universe_system_text(system,g_selected.loc.sector,INFO_MARGIN,INFO_WIDTH,INFO_LINES);
@@ -2932,7 +2932,7 @@ void astro_draw_planet_image(int kind,int image,signed char regenerate)
     g_globe_gen_params.outdated = 0;
   }
   g_globe_gen_params.render(PIXEL_OUTSIDE);
-  screen_draw_image(GLOBE_PLACE,(void *)(g_globe_gen_params.image_pixels()));
+  screen_draw_image(GLOBE_PLACE,g_globe_gen_params.image_pixels());
   screen_mark_dirty(PLANET_PICTURE);
   screen_update_frame();
 }
@@ -5059,7 +5059,7 @@ void astro_reset_status(void)
 }
 
 /** @note DOS VA 0x5028f. */
-void astro_origin_kind(int *kind,int *record)
+void astro_origin_kind(int *kind,byte **record)
 {
   if (g_ast->origin.system != -1) {
     if (g_ast->origin.planet != -1) {
@@ -5215,16 +5215,16 @@ extern char ScreenPoint_typesig;
 
 /** @brief Array-destructor thunk for ScreenPoint[8] (passes count=8 and ScreenPoint type record).
  *  @note [asm] DOS VA 0x50900, 45 bytes. */
-int astro_destroy_eight_points(int array_ptr)
+int astro_destroy_eight_points(void *array_ptr)
 {
-  return ScreenPoint_array_destroy((void *)array_ptr,8,&astro_sector_screen_points_cb);
+  return ScreenPoint_array_destroy(array_ptr,8,&astro_sector_screen_points_cb);
 }
 
 /** @brief Array-destructor thunk for ScreenPoint[3] (passes count=3 and ScreenPoint type record).
  *  @note [asm] DOS VA 0x50930, 45 bytes. */
-int astro_destroy_three_points(int array_ptr)
+int astro_destroy_three_points(void *array_ptr)
 {
-  return ScreenPoint_array_destroy((void *)array_ptr,3,&astro_sector_screen_points_cb);
+  return ScreenPoint_array_destroy(array_ptr,3,&astro_sector_screen_points_cb);
 }
 
 /** @brief Copies the screen coordinates into a new point.
@@ -5273,9 +5273,9 @@ int astro_default_view_scale(void)
 
 /** @brief The palette of the globe picture.
  *  @note [asm] DOS VA 0x50a58, 33 bytes. */
-int PlanetGlobe::get_palette()
+unsigned char *PlanetGlobe::get_palette()
 {
-  return (int)this->palette;
+  return (unsigned char *)this->palette;
 }
 
 /** @brief Sets the short field at offset +0x08 (e.g. planet index).

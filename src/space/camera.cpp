@@ -75,8 +75,8 @@
   g_camera->angle_x &= ANGLE_MASK; \
   g_camera->angle_y &= ANGLE_MASK; \
   g_camera->angle_z &= ANGLE_MASK;
-extern code *g_camera_update_funcs[];  /**< DOS 0x167e98 */
-extern code *g_camera_fly_by_func;  /**< DOS 0x167ed8 */
+extern CameraUpdate *g_camera_update_funcs[];  /**< DOS 0x167e98 */
+extern CameraUpdate *g_camera_fly_by_func;  /**< DOS 0x167ed8 */
 extern CameraShot *g_camera_shots;  /**< DOS 0x211340 */
 
 struct CameraLifetime {
@@ -563,16 +563,16 @@ CombatShip *camera_ship_in_range(void)
 {
   uint i;
   uint count;
-  int ship_pos;
+  float *ship_pos;
   float *focus;
   float radius;
 
   focus = &g_camera->position_x;
   count = g_combat_state->ship_count;
   for (i = 0; i < count; i++) {
-    ship_pos = (int)g_combat_state->ships[i]->motion.position;
+    ship_pos = g_combat_state->ships[i]->motion.position;
     radius = g_combat_state->ships[i]->radius / CAMERA_RADIUS_DIVISOR;
-    if (vec_distance((float *)ship_pos, focus) < radius)
+    if (vec_distance(ship_pos, focus) < radius)
       return g_combat_state->ships[i];
   }
   return 0;
@@ -1490,12 +1490,12 @@ void camera_unit_group_gauge(EngineeringUnit *units, int *ids, float *out)
 int g_camera_mode_params[21] = {12, 12, 12, 12, 5, 0, 8};
 CameraLifetime g_camera_lifetimes[20] = {{8739}, {8739}, {8739}, {8739}, {8739}, {8739}, {8739}, {8739}, {8739}, {8739}, {8739}, {8739},
     {8739}, {8739}, {8739}, {8739}, {8739}, {8739}, {8739}};
-code *g_camera_update_funcs[16] = {(code *)camera_mode_front, (code *)camera_mode_port, (code *)camera_mode_starboard,
-    (code *)camera_mode_top, (code *)camera_mode_bottom, (code *)camera_place_behind_turret, (code *)camera_mode_torpedo,
-    (code *)camera_mode_all_ships, (code *)camera_mode_fly_in, (code *)camera_mode_roll_orbit, (code *)camera_mode_yaw_orbit,
-    (code *)camera_mode_hold, (code *)camera_mode_over_shoulder, (code *)camera_mode_static_first, (code *)camera_mode_user_orbit,
-    (code *)camera_mode_static_second};
-code *g_camera_fly_by_func = (code *)camera_aim_at_target;
+CameraUpdate *g_camera_update_funcs[16] = {(CameraUpdate *)camera_mode_front, (CameraUpdate *)camera_mode_port, (CameraUpdate *)camera_mode_starboard,
+    (CameraUpdate *)camera_mode_top, (CameraUpdate *)camera_mode_bottom, (CameraUpdate *)camera_place_behind_turret, (CameraUpdate *)camera_mode_torpedo,
+    (CameraUpdate *)camera_mode_all_ships, (CameraUpdate *)camera_mode_fly_in, (CameraUpdate *)camera_mode_roll_orbit, (CameraUpdate *)camera_mode_yaw_orbit,
+    (CameraUpdate *)camera_mode_hold, (CameraUpdate *)camera_mode_over_shoulder, (CameraUpdate *)camera_mode_static_first, (CameraUpdate *)camera_mode_user_orbit,
+    (CameraUpdate *)camera_mode_static_second};
+CameraUpdate *g_camera_fly_by_func = (CameraUpdate *)camera_aim_at_target;
 float g_camera_zoom = 3.0f;
 int g_camera_priorities[8];
 int g_camera_cooldowns[8];

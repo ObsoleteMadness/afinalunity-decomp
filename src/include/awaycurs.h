@@ -32,7 +32,7 @@ void awaycurs_entrance_position(int screen,int entrance,int slot,int *out_x,int 
 char *awaycurs_find_char_in_line(char *text,int wanted);
 char *awaycurs_find_hint(int speaker,int level,int *length,int *seconds);
 ScreenRegion *awaycurs_find_region_at(int px,int py,signed char mode);
-int awaycurs_find_section(int text,int section,char *end);
+char *awaycurs_find_section(char *text,int section,char *end);
 void awaycurs_free_cursors(void);
 int awaycurs_get_hint_section(void);
 void awaycurs_idle_chatter(void);
@@ -51,7 +51,7 @@ void awaycurs_segment_intersect(int ax1,int ay1,int ax2,int ay2,int bx1,int by1,
 void awaycurs_select_cursor(int kind,int highlighted);
 void awaycurs_set_cursor(CursorImage *record);
 void awaycurs_set_hint_timer(int section,int seconds);
-uint awaycurs_skip_line(char **cursor,char *end);
+char *awaycurs_skip_line(char **cursor,char *end);
 int awaycurs_snap_to_region_cell(int *x, int *y, ScreenRegion *region);
 
 #endif

@@ -378,9 +378,12 @@ public:
 };
 
 
+/** Moves the camera for one frame. */
+typedef int CameraUpdate(void);
+
 /** One request for the camera. */
 struct CameraShot {   /* 0x18 bytes */
-    code *update;
+    CameraUpdate *update;
     CombatShip *ship;              /**< +0x04 */
     unsigned int mode;             /**< +0x08 */
     int priority;                  /**< +0x0c */

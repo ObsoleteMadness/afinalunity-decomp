@@ -9,7 +9,12 @@ enum { MOVIE_STARBASE_DOCKING = 19, MOVIE_WARP_1 = 21 };   /* warpout1 to warpou
 #include "types.h"
 
 void movie_filename_by_id(int movie_id, char *out_filename);
-void movie_list_seen(int *out_count, int *out_items, int max_count);
+/** A movie as a line of the holodeck's menu. */
+struct MovieMenuItem {
+    char *title;
+    int movie_id;
+};
+void movie_list_seen(int *out_count, MovieMenuItem *out_items, int max_count);
 void movie_mark_seen(char *filename);
 void movie_play(char *filename);
 void movie_play_by_id(int movie_id);

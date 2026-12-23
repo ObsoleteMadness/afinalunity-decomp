@@ -4,6 +4,8 @@
 #ifndef LIB3D_TYPES_H
 #define LIB3D_TYPES_H
 
+#include "intptr.h"
+
 /** @brief An image as a reader returns it [asm: texture_load's locals]. */
 typedef struct Image {
     short width;

@@ -256,7 +256,7 @@ void astromap_remap_image(short *image, signed char *palette, int count, int fir
 ListNode *astromap_build_system_images(AstroSystem *system);
 /** @brief Reads the sector that holds a cell from astromap.db and builds the images of the system at that cell; 0 when there is none.
  *  @note DOS VA 0x50d03, 498 bytes. */
-int astromap_find_system_images(int x,int y,int z)
+ListNode *astromap_find_system_images(int x,int y,int z)
 {
   int first;
   int next;
@@ -291,7 +291,7 @@ int astromap_find_system_images(int x,int y,int z)
   system = (AstroSystem *)(sector + 1);
   for (i = 0; i < sector->system_count; i++) {
     if (system->pos.x == x && system->pos.y == y && system->pos.z == z) {
-      return (int)astromap_build_system_images(system);
+      return astromap_build_system_images(system);
     }
     system++;
   }

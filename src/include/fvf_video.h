@@ -25,7 +25,7 @@ struct FvfVideoParams {
   short buffer_chunks;   /**< Requested number of queued movie chunks. */
 };
 
-typedef char CheckFvfVideoParamsSize[sizeof(FvfVideoParams) == 0x2c ? 1 : -1];
+typedef char CheckFvfVideoParamsSize[DOS_SIZE(FvfVideoParams, 0x2c) ? 1 : -1];
 
 short fvf_open(char *filename, FvfVideoParams *params);
 

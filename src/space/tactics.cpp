@@ -152,7 +152,7 @@ SCRIPT *tactics_load(char *name)
     }
     strcpy(script->name, name);
     script->current = script->image;
-    script->end = (char *)((int)script->image + script->size);
+    script->end = (char *)((intptr)script->image + script->size);
     if (script->current[0] == (int)'T' && script->current[1] == (int)'A' &&
         script->current[2] == (int)'C' && script->current[3] == (int)'T' &&
         script->current[4] == (int)'I' && script->current[5] == (int)'C' &&
@@ -182,7 +182,7 @@ SCRIPT *tactics_load(char *name)
       int *page = insn + sizeof(TacticInstruction) / sizeof(int);
       mono_print("page: %s\n", (char *)page + PAGE_NAME_AT);
       if (crt_stricmp((char *)page + PAGE_NAME_AT, "kernel") == 0)
-        script->kernel = (char *)((int)script->image + *page);
+        script->kernel = (char *)((intptr)script->image + *page);
     }
     script->current = (char *)insn + insn[2] + sizeof(TacticInstruction);
   } while (script->current < script->end);
@@ -389,7 +389,7 @@ void SCRIPT::step_instruction()
  *  @note DOS VA 0x7d9b2 [asm]. */
 void SCRIPT::run_when_list()
 {
-  int *node;
+  ListNode *node;
   unsigned int code;
   int kind;
   TacticInstruction *entry;
@@ -406,8 +406,8 @@ void SCRIPT::run_when_list()
     this->running = 1;
     return;
   }
-  for (node = (int *)TACTIC_QUEUE(this); node != 0; node = (int *)node[2]) {
-    entry = (TacticInstruction *)(char *)node[0];
+  for (node = TACTIC_QUEUE(this); node != 0; node = node->next) {
+    entry = (TacticInstruction *)node->data;
     action = (TacticInstruction *)((char *)entry + entry->size + sizeof(TacticInstruction));
     condition = (char *)entry + sizeof(TacticInstruction);
     code = entry->code;
@@ -479,7 +479,7 @@ void SCRIPT::run_when()
   char *operands;
 
   entry = (TacticInstruction *)this->current;
-  action = (TacticInstruction *)(char *)(entry->size + ((int)this->current + sizeof(TacticInstruction)));
+  action = (TacticInstruction *)(char *)(entry->size + ((intptr)this->current + sizeof(TacticInstruction)));
   TACTIC_QUEUE(this) = lists_push_front(TACTIC_QUEUE(this), entry);
   code = entry->code;
   kind = action->code;
@@ -551,8 +551,8 @@ void SCRIPT::push_return()
 void SCRIPT::reset_script()
 
 {
-  int *node;
-  int first_page;
+  ListNode *node;
+  char *first_page;
   int i;
   
   if ((this != 0) && (this->returns != 0)) {
@@ -563,13 +563,13 @@ void SCRIPT::reset_script()
       }
     }
     this->queue = 0;
-    for (node = (int *)this->returns; node[2] != 0;
-        node = (int *)node[2]) {
+    for (node = this->returns; node->next != 0;
+        node = node->next) {
     }
-    first_page = *node;
+    first_page = (char *)node->data;
     lists_free(this->returns,0);
     this->returns = 0;
-    this->current = (char *)first_page;
+    this->current = first_page;
   }
   return;
 }
@@ -649,7 +649,7 @@ void tactics_do_clear_waypoint(void)
 void tactics_do_idle(SCRIPT *script)
 {
   int *operand;
-  int idle;
+  char *idle;
 
   operand = (int *)(script->current + sizeof(TacticInstruction));
   if (g_tactic_trace) {
@@ -659,8 +659,8 @@ void tactics_do_idle(SCRIPT *script)
   }
   if (operand[1] == 0)
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "NULL idle page.\n", "..\\space\\tactics.cpp", 0x5c7);
-  idle = (int)script->image + operand[1];
-  script->returns = lists_append(script->returns, (void *)idle);
+  idle = (char *)((intptr)script->image + operand[1]);
+  script->returns = lists_append(script->returns, idle);
   script->idle_page = idle;
 }
 
@@ -681,7 +681,7 @@ void SCRIPT::do_user_branch(int *branch)
   if (*branch == TACTIC_GOSUB) {
     this->push_return();
   }
-  this->current = (char *)((int)this->image + branch[2]);
+  this->current = (char *)((intptr)this->image + branch[2]);
   this->running = 1;
   return;
 }
@@ -715,7 +715,7 @@ void tactics_do_return(SCRIPT *script)
     script->current = address;
     mono_print("TACTIC> Returning to address (%p) (%s)\n", script->current, g_tactic_owner);
   } else if (script->idle_page != 0) {
-    script->current = (char *)script->idle_page;
+    script->current = script->idle_page;
     mono_print("TACTIC> Returning to idle address (%p) (%s)\n", script->current, g_tactic_owner);
   } else if (g_tactic_trace) {
     script->current = script->image + TACTIC_HEADER_BYTES;
@@ -1164,7 +1164,7 @@ void tactics_do_system(TacticSystemAction *action)
 
 /** @brief Tactics action: prints the action's text on the monochrome monitor.
  *  @note DOS VA 0x7f4d3, 38 bytes. */
-void tactics_do_debug_print(int args)
+void tactics_do_debug_print(char *args)
 
 {
   mono_print("TACTIC> %s \n",args + 4);
@@ -1173,13 +1173,13 @@ void tactics_do_debug_print(int args)
 
 /** @brief Tactics action: shows a message.
  *  @note DOS VA 0x7f4f9, 70 bytes. */
-void tactics_do_message(int args)
+void tactics_do_message(char *args)
 
 {
   if (g_tactic_trace != 0) {
     mono_print("TACTIC> MESSAGE \"%s\"\n",args + 4);
   }
-  scanner_add_message(g_tactic_ship->slot,(char *)(args + MESSAGE_TEXT_AT));
+  scanner_add_message(g_tactic_ship->slot,args + MESSAGE_TEXT_AT);
   return;
 }
 
@@ -1296,7 +1296,7 @@ void SCRIPT::do_switch()
   }
   if (sw->mode == TACTIC_GOSUB)
     this->push_return();
-  this->current = (char *)((int)this->image + sw->offsets[choice]);
+  this->current = (char *)((intptr)this->image + sw->offsets[choice]);
 }
 
 /** @brief Tactics action: sets whether tactics run.
@@ -1409,11 +1409,11 @@ void SCRIPT::do_goto()
   }
   if (operand[2] == -2) {
     if (this->idle_page != 0)
-      this->current = (char *)this->idle_page;
+      this->current = this->idle_page;
     else
       mono_print("ERROR: No idle page defined. (%s)", g_tactic_owner);
   } else {
-    this->current = (char *)((int)this->image + operand[1]);
+    this->current = (char *)((intptr)this->image + operand[1]);
   }
 }
 
@@ -1432,7 +1432,7 @@ void SCRIPT::do_gosub()
     mono_print("TACTIC> pagenum = %d\n", operand[2]);
     mono_print("TACTIC> retval  = %d\n", operand[3]);
   }
-  this->current = (char *)((int)this->image + operand[1]);
+  this->current = (char *)((intptr)this->image + operand[1]);
 }
 
 /** Evaluate a tactics "when fired upon" trigger: the ship's fired-upon flag (bit 0 of the int at +0x28).

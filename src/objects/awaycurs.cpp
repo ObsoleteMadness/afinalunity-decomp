@@ -206,12 +206,12 @@ char * awaycurs_find_char_in_line(char *text,int wanted)
 
 /** @brief Moves the read position to the next line; returns 0 at the end of the text.
  *  @note DOS VA 0x3ce56, 68 bytes. */
-uint awaycurs_skip_line(char **cursor,char *end)
+char *awaycurs_skip_line(char **cursor,char *end)
 
 {
   for (;;) {
     if (*(*cursor)++ == '\n') {
-      return (uint)*cursor;
+      return *cursor;
     }
     if (*cursor >= end) {
       return 0;
@@ -221,32 +221,32 @@ uint awaycurs_skip_line(char **cursor,char *end)
 
 /** @brief Finds a numbered section of a text file whose sections start with '#' lines; returns its first line or 0.
  *  @note DOS VA 0x3ce9a, 271 bytes. */
-int awaycurs_find_section(int text,int section,char *end)
+char *awaycurs_find_section(char *text,int section,char *end)
 
 {
-  int cursor;
+  char *cursor;
 
   cursor = text;
-  while (crt_atoi((const char *)cursor) != section) {
-    if (awaycurs_skip_line((char **)&cursor,end) == 0) {
+  while (crt_atoi(cursor) != section) {
+    if (awaycurs_skip_line(&cursor,end) == 0) {
       return 0;
     }
-    while (awaycurs_find_char_in_line((char *)cursor,'#') == 0x0) {
-      if (crt_strncmp((const char *)cursor,"EOF",3) == 0) {
+    while (awaycurs_find_char_in_line(cursor,'#') == 0x0) {
+      if (crt_strncmp(cursor,"EOF",3) == 0) {
         return 0;
       }
-      if (awaycurs_skip_line((char **)&cursor,end) == 0) {
+      if (awaycurs_skip_line(&cursor,end) == 0) {
         return 0;
       }
     }
-    if (awaycurs_skip_line((char **)&cursor,end) == 0) {
+    if (awaycurs_skip_line(&cursor,end) == 0) {
       return 0;
     }
-    if (crt_strncmp((const char *)cursor,"EOF",3) == 0) {
+    if (crt_strncmp(cursor,"EOF",3) == 0) {
       return 0;
     }
   }
-  if (awaycurs_skip_line((char **)&cursor,end) == 0) {
+  if (awaycurs_skip_line(&cursor,end) == 0) {
     return 0;
   }
   return cursor;
@@ -265,7 +265,7 @@ char * awaycurs_find_hint(int speaker,int level,int *length,int *seconds)
     return 0;
   }
   end = (char *)g_vmstate->advice + g_vmstate->adviceLength;
-  line = (char *)awaycurs_find_section((int)g_vmstate->advice,g_away_cursor_mode,end);
+  line = awaycurs_find_section((char *)g_vmstate->advice,g_away_cursor_mode,end);
   if (line != 0) {
     *seconds = crt_atoi(line);
     skip = level == 2;
@@ -421,7 +421,7 @@ void awaycurs_load_cursors(void)
       g_cursor_images[slot].pixels = words;
       image_to_masked_words(picture,g_cursor_images[slot].pixels);
       picture = picture + 2 * sizeof(short) + CURSOR_PIXELS;
-      words = (void *)((int)words + CURSOR_PIXELS * sizeof(short));
+      words = (void *)((intptr)words + CURSOR_PIXELS * sizeof(short));
     }
     resmgr_free(file);
     file = (char *)resmgr_load("waitcurs.dat",&size);
@@ -434,7 +434,7 @@ void awaycurs_load_cursors(void)
       g_cursor_idle_images[slot].hot_y = 0x10;
       image_to_masked_words(picture,g_cursor_idle_images[slot].pixels);
       picture = picture + 2 * sizeof(short) + WAIT_CURSOR_PIXELS;
-      words = (void *)((int)words + WAIT_CURSOR_PIXELS * sizeof(short));
+      words = (void *)((intptr)words + WAIT_CURSOR_PIXELS * sizeof(short));
     }
     resmgr_free(file);
     g_cursor_arrow.w = g_cursor_width;
@@ -1361,8 +1361,8 @@ int awaycurs_region_depth(void *coordinates, int count, int x, int y)
   sum.y = 0;
   sum.z = 0;
   for (i = 0; i < count; ++i) {
-    a = (RoomCorner *)((int)coordinates + i * sizeof(RoomCorner));
-    b = (RoomCorner *)((int)coordinates + (i + 1) % count * sizeof(RoomCorner));
+    a = (RoomCorner *)((intptr)coordinates + i * sizeof(RoomCorner));
+    b = (RoomCorner *)((intptr)coordinates + (i + 1) % count * sizeof(RoomCorner));
     normal.x += (a->y - b->y) * (a->z + b->z);
     normal.y += (a->z - b->z) * (a->x + b->x);
     normal.z += (a->x - b->x) * (a->y + b->y);

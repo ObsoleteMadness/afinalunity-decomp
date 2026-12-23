@@ -419,9 +419,9 @@ unsigned char spcutil_handle_input(Panel *list)
     }
     else {
       if ((char)g_space_env->full_view != '\0') {
-        CombatShip *ship = (CombatShip *)spcutil_ship_at_mouse(&g_space_mouse);
-        if ((int)ship != -1) {
-          geoload_select_target((int)ship);
+        int ship = spcutil_ship_at_mouse(&g_space_mouse);
+        if (ship != -1) {
+          geoload_select_target(ship);
         }
       }
       if (g_space_mouse.double_click_armed || g_space_mouse.active) {

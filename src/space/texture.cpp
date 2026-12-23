@@ -236,7 +236,7 @@ int texture_hit_chance(CombatShip *ship)
   int chance;
   float radius;
 
-  float distance = vec_distance((float *)((int)ship + SHIP_POSITION_AT), (float *)((int)ship->target + SHIP_POSITION_AT));
+  float distance = vec_distance((float *)((intptr)ship + SHIP_POSITION_AT), (float *)((intptr)ship->target + SHIP_POSITION_AT));
   radius = ship->target->radius;
   {
     float speed;
@@ -311,7 +311,7 @@ void texture_free(Bitmap *texture)
   return;
 }
 
-Material *texture_find_slot(Model *mesh, int name)
+Material *texture_find_slot(Model *mesh, const char *name)
 {
   Material *found;
   Material *entry;
@@ -320,7 +320,7 @@ Material *texture_find_slot(Model *mesh, int name)
   entry = 0;
   entry = mesh->materials;
   while (entry->bitmap != 0) {
-    if (crt_strcmp(entry->texture, (const char *)name) == 0) {
+    if (crt_strcmp(entry->texture, name) == 0) {
       found = entry;
       break;
     }
@@ -331,7 +331,7 @@ Material *texture_find_slot(Model *mesh, int name)
 
 /** @brief Replaces a named texture on a 3D object's mesh, optionally returning the previous texture.
  *  @note [asm] DOS VA 0x89008, 88 bytes. */
-void texture_replace(Object3D *object, Bitmap *new_tex, int *old_tex_out, int name)
+void texture_replace(Object3D *object, Bitmap *new_tex, Bitmap **old_tex_out, const char *name)
 {
   ObjectRec *lod;
   Model *mesh;
@@ -342,7 +342,7 @@ void texture_replace(Object3D *object, Bitmap *new_tex, int *old_tex_out, int na
   entry = texture_find_slot(mesh, name);
   if (entry != 0) {
     if (old_tex_out != 0) {
-      *old_tex_out = (unsigned long)entry->bitmap;
+      *old_tex_out = entry->bitmap;
     }
     entry->bitmap = new_tex;
   }
@@ -350,7 +350,7 @@ void texture_replace(Object3D *object, Bitmap *new_tex, int *old_tex_out, int na
 
 /** @brief Assigns a non-null texture pointer to a named material slot on a 3D object's mesh.
  *  @note [asm] DOS VA 0x89060, 79 bytes. */
-void texture_assign(Object3D *object, Bitmap *new_tex, int name)
+void texture_assign(Object3D *object, Bitmap *new_tex, const char *name)
 {
   ObjectRec *lod;
   Model *mesh;
@@ -424,7 +424,7 @@ bool texture_bind_animation(Object3D *obj_wrapper, AnimTexture *anim_tex, char *
   entry = 0;
   obj = obj_wrapper->lods;
   mesh = obj->model;
-  entry = texture_find_slot(mesh, (int)name);
+  entry = texture_find_slot(mesh, name);
   if (entry != 0) {
     anim_tex->old_bitmap = entry->bitmap;
     anim_tex->slot = &entry->bitmap;
@@ -1037,12 +1037,12 @@ void texture_draw_tactical_track(CombatShip *ship, void *points, unsigned char c
   for (i = 0; i < TRACK_POINTS; i++) {
     pixel = (char *)g_frame_buffer + track[i * 2 + 1] * g_screen_width + track[i * 2];
     screen_put_pixel(track[i * 2], track[i * 2 + 1], COLOR_GREY_2);
-    if (((Vec3f *)(int)points)[i].x == 0.0 && ((Vec3f *)(int)points)[i].y == 0.0) {
+    if (((Vec3f *)(intptr)points)[i].x == 0.0 && ((Vec3f *)(intptr)points)[i].y == 0.0) {
       continue;
     }
-    x = ((Vec3f *)(int)points)[i].x - g_grid_previous_position.x;
-    y = ((Vec3f *)(int)points)[i].y - g_grid_previous_position.y;
-    z = ((Vec3f *)(int)points)[i].z - g_grid_previous_position.z;
+    x = ((Vec3f *)(intptr)points)[i].x - g_grid_previous_position.x;
+    y = ((Vec3f *)(intptr)points)[i].y - g_grid_previous_position.y;
+    z = ((Vec3f *)(intptr)points)[i].z - g_grid_previous_position.z;
     if (TACTICAL_ABS(z) <= half_range && TACTICAL_ABS(x) <= half_range && TACTICAL_ABS(y) <= half_range) {
       vertical_depth = (half_range + z) / z_divisor;
       horizontal_skew = y / y_horizontal_divisor;
@@ -1051,7 +1051,7 @@ void texture_draw_tactical_track(CombatShip *ship, void *points, unsigned char c
       screen_x = projected_x + horizontal_skew + GRID_CENTRE_X;
       screen_y = GRID_FLOOR_FRONT - (projected_y + vertical_depth);
       if (screen_x >= 0xc && screen_x <= 0x133 && screen_y >= 0x1e && GRID_BOTTOM - g_grid_view.icon_size * 2 >= screen_y) {
-        pixel = (char *)(screen_y * g_screen_width + (int)g_frame_buffer + screen_x);
+        pixel = (char *)(screen_y * g_screen_width + (intptr)g_frame_buffer + screen_x);
         screen_put_pixel(screen_x, screen_y, color);
         track[i * 2] = screen_x;
         track[i * 2 + 1] = screen_y;
@@ -1103,7 +1103,7 @@ void texture_draw_tactical_track(CombatShip *ship, void *points, unsigned char c
     screen_draw_line(track[i], track[i + 1], track[i + 2], track[i + 3], COLOR_GREY_2);
   }
   screen_draw_line(screen_x, screen_y, heading_x, heading_y, COLOR_GREY_5);
-  pixel = (char *)(heading_y * g_screen_width + (int)g_frame_buffer + heading_x);
+  pixel = (char *)(heading_y * g_screen_width + (intptr)g_frame_buffer + heading_x);
   screen_put_pixel(heading_x, heading_y, color);
   track[i] = screen_x;
   track[i + 1] = screen_y;

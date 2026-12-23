@@ -579,10 +579,10 @@ void help_run_flight_preview(void)
       exit_requested = help_bottom_buttons(&mouse);
     }
     key_event = key_read_struct();
-    command = (byte *)key_to_command_code(key_event);
+    command = (byte *)(intptr)key_to_command_code(key_event);
     uint command_modifiers;
 
-    command_modifiers = (int)command >> 0x10 & 0xff00;
+    command_modifiers = (intptr)command >> 0x10 & 0xff00;
     if (command != 0 && next_flash_tick != 0) {
       int binding_conflict;
 
@@ -604,8 +604,8 @@ void help_run_flight_preview(void)
           screen_mark_dirty(KEY_LIST);
           break;
         }
-        if ((int)command == g_help_bindings_default[index]) {
-          g_help_bindings[selected_binding] = (int)(command);
+        if ((intptr)command == g_help_bindings_default[index]) {
+          g_help_bindings[selected_binding] = (int)(intptr)command;
           help_draw_bindings();
           DRAW_KEY_LIST_LINES();
           binding_conflict = 0;
@@ -619,7 +619,7 @@ void help_run_flight_preview(void)
         int redraw_selection;
 
         redraw_selection = 0;
-        switch ((uint)command) {
+        switch ((uint)(intptr)command) {
         case KEY_UP:
           selected_binding--;
           next_key_tick = g_game_clock + KEY_REPEAT_UNITS;
@@ -1127,7 +1127,7 @@ void help_setup_viewport(void)
   g_canvas_width = g_space_view.width;
   g_canvas_height = g_space_view.height;
   g_screen_aspect = 1.0;
-  g_screen_pixels = (char *)((int)g_frame_buffer + g_space_view.pixel_offset);
+  g_screen_pixels = (char *)((intptr)g_frame_buffer + g_space_view.pixel_offset);
   if (zbuf_alloc() != 0) {
     help_fatal_exit();
   }

@@ -43,11 +43,6 @@ struct MovieEntry {
   char pad[3];
 };
 
-struct MovieMenuItem {
-  char *title;
-  int id;
-};
-
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -210,16 +205,16 @@ void movie_filename_by_id(int movie_id, char *out_filename)
 
 /** @brief Collect titles and IDs of all movies marked as seen.
  *  @note [asm] DOS VA 0x19e34, 141 bytes. */
-void movie_list_seen(int *out_count, int *out_items, int max_count)
+void movie_list_seen(int *out_count, MovieMenuItem *out_items, int max_count)
 {
   int i;
 
   *out_count = 0;
   for (i = 0; i < g_movie_count && max_count > *out_count; ++i) {
     if (g_movie_table[i].seen) {
-      out_items[1] = g_movie_table[i].id;
-      out_items[0] = (int)g_movie_table[i].title;
-      ((MovieMenuItem *&)out_items)++;
+      out_items->movie_id = g_movie_table[i].id;
+      out_items->title = g_movie_table[i].title;
+      out_items++;
       (*out_count)++;
     }
   }

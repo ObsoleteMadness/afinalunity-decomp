@@ -222,9 +222,9 @@ struct WorldObj {
 extern WorldObj *g_vmstate;
 Object *object_find(int id);
 Object *object_load(int id);
-typedef char check_sizeof_Object[sizeof(Object) == 0x108 ? 1 : -1];
-typedef char check_sizeof_PhaserData[sizeof(PhaserData) == 0x28 ? 1 : -1];
-typedef char check_sizeof_WorldObj[sizeof(WorldObj) == 0xec ? 1 : -1];
+typedef char check_sizeof_Object[DOS_SIZE(Object, 0x108) ? 1 : -1];
+typedef char check_sizeof_PhaserData[DOS_SIZE(PhaserData, 0x28) ? 1 : -1];
+typedef char check_sizeof_WorldObj[DOS_SIZE(WorldObj, 0xec) ? 1 : -1];
 
 /* functions of object */
 class CTX;

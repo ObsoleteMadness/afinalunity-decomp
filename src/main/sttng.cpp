@@ -155,7 +155,7 @@ void startup_init(void)
     do {
       do {
         resmgr_background_read(200 /* timer ticks */, &stream_bytes);
-      } while (legal_sprite->get_script_position() > (unsigned int)legal_res + stream_bytes);
+      } while (legal_sprite->get_script_position() > (char *)legal_res + stream_bytes);
       if (key_read() == CHAR_ESC) break;
       boot_legal_pump(0);
     } while (!(legal_sprite->get_flags() & SPRITE_STOPPED));
@@ -242,9 +242,9 @@ void sttng_fatal_error(int code, char *message, int unused)
 /** @brief Returns where a sprite is in its script (+0x44, the next block).
  *  @note [asm] DOS VA 0x142a8, 31 bytes.
  *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
-int Sprite::get_script_position()
+char *Sprite::get_script_position()
 {
-  return (int)this->cursor;
+  return this->cursor;
 }
 
 /** @brief Returns the field at +0x38 of a sprite record (its flag word).

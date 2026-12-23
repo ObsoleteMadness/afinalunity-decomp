@@ -48,7 +48,7 @@ struct PhaserBeam {
   void start(ScreenPoint *from,ScreenPoint *to);   /**< DOS 0x4201e: Aims the phaser beam: stores both ends, the dirty rectangle, the side-line offset and... */
   void draw(char defer_next_draw);   /**< DOS 0x423a9:  */
 };
-typedef char CheckPhaserBeamSize[sizeof(PhaserBeam) == 0x69 ? 1 : -1];
+typedef char CheckPhaserBeamSize[DOS_SIZE(PhaserBeam, 0x69) ? 1 : -1];
 
 /** The one beam that can be drawn at a time. */
 extern PhaserBeam g_phaser_beam;  /**< DOS 0x2101c0 */

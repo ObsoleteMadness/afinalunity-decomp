@@ -143,11 +143,11 @@ public:
     void swap_images(void **up, void **down, void **off);   /**< DOS 0x1ca5d: Exchanges the images of a button for others; 0 leaves one as it is. */
 };
 
-typedef char check_sizeof_NewwinsButton[sizeof(NewwinsButton) == 0x4c ? 1 : -1];
-typedef char check_sizeof_FramedWindow[sizeof(FramedWindow) == 0x84 ? 1 : -1];
-typedef char check_sizeof_TalkWindow[sizeof(TalkWindow) == 0x158 ? 1 : -1];
-typedef char check_sizeof_ScrollTextWindow[sizeof(ScrollTextWindow) == 0xa4 ? 1 : -1];
-typedef char check_sizeof_PopupMenuWindow[sizeof(PopupMenuWindow) == 0x90 ? 1 : -1];
+typedef char check_sizeof_NewwinsButton[DOS_SIZE(NewwinsButton, 0x4c) ? 1 : -1];
+typedef char check_sizeof_FramedWindow[DOS_SIZE(FramedWindow, 0x84) ? 1 : -1];
+typedef char check_sizeof_TalkWindow[DOS_SIZE(TalkWindow, 0x158) ? 1 : -1];
+typedef char check_sizeof_ScrollTextWindow[DOS_SIZE(ScrollTextWindow, 0xa4) ? 1 : -1];
+typedef char check_sizeof_PopupMenuWindow[DOS_SIZE(PopupMenuWindow, 0x90) ? 1 : -1];
 
 /** Lets a button be pressed again, or greys it out, and has it drawn anew. */
 #define ENABLE_BUTTON(button) \
@@ -164,10 +164,10 @@ class Sprite;
 struct WinHandler;
 struct WindowBackingStore;
 struct WindowRect;
-int newwins_button_draw(NewwinsButton *button,WinHandler *item,int pressed);
+int newwins_button_draw(NewwinsButton *button,WinHandler *item,intptr pressed);
 int newwins_button_hover(NewwinsButton *button,WinHandler *item,WinInput *event);
 int newwins_button_press(NewwinsButton *button,WinHandler *item,WinInput *event);
-int newwins_compare_order(int *first,int *second);
+int newwins_compare_order(NewwinsWindow **first,NewwinsWindow **second);
 int newwins_dialog_event(NewwinsWindow *window,WinHandler *item,WinInput *event);
 void newwins_discard_backgrounds(NewwinsWindow *unused);
 int newwins_draw_answer(NewwinsWindow *window, WinHandler *handler);
@@ -196,7 +196,8 @@ int newwins_scroll_leave(NewwinsWindow *window,WinHandler *handler);
 void newwins_scroll_set_area(int left,int top,int right,int bottom, int buttons_x,int buttons_y);
 int newwins_scroll_up(NewwinsButton *button);
 void newwins_set_resource_path(char *path);
-void newwins_sort(int *table, unsigned count, int size, code *compare);
+typedef int WindowCompare(NewwinsWindow **first, NewwinsWindow **second);
+void newwins_sort(NewwinsWindow **table, unsigned count, int size, WindowCompare *compare);
 void newwins_talk_set_position(int x, int y, Sprite *hidden_sprite);
 void newwins_talk_set_stand_in(Sprite *sprite, int speaker);
 int newwins_talk_tick(TalkWindow *window);

@@ -70,6 +70,6 @@ public:
     NewwinsWindow *get_parent();   /**< DOS 0x20dd8: The parent of a window. */
     void remove_item(int id);   /**< DOS 0x1c6fc: Removes an event handler from a window. */
 };
-typedef char check_sizeof_NewwinsWindow[sizeof(NewwinsWindow) == 0x38 ? 1 : -1];
+typedef char check_sizeof_NewwinsWindow[DOS_SIZE(NewwinsWindow, 0x38) ? 1 : -1];
 
 #endif

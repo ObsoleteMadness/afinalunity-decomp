@@ -540,10 +540,10 @@ void tricord_run(int world_id, int entry)
 /** @brief Returns the address of the computer's list of entries (+0x22c).
  *  @note DOS VA 0x41abc, 33 bytes.
  *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
-int Computer::reading_list()
+int *Computer::reading_list()
 
 {
-  return (int)&this->reading_count;
+  return &this->reading_count;
 }
 
 /** The phaser beam of the away team.  The compiler constructs it before the program starts.

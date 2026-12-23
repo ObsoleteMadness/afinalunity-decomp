@@ -65,7 +65,7 @@ struct AudioSample {
     char *buffer;                       /**< +0x74 */
     char  filename[16];                 /**< +0x78 */
 };
-typedef char CheckDosSampleSize[sizeof(AudioSample) == 0x88 ? 1 : -1];
+typedef char CheckDosSampleSize[DOS_SIZE(AudioSample, 0x88) ? 1 : -1];
 
 enum SampleFormat { FormatAdpcm = 1, FormatMono = 2, FormatVoice = 4 };
 enum SampleState {

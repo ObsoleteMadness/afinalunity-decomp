@@ -367,7 +367,7 @@ void astro_mark_body(int i);
 void astro_open(void);
 int astro_open_computer(void);
 int astro_open_engineering(void);
-void astro_origin_kind(int *kind,int *record);
+void astro_origin_kind(int *kind,byte **record);
 void astro_pick_remark(int allegiance,int previous);
 void astro_redraw_sector_grid(void);
 int astro_redraw_space_cells(void);

@@ -78,7 +78,7 @@ void shields_update(CombatShip *ship)
   float v[3];
   unsigned abc[3];
   Vec3f q;
-  int dummy;
+  intptr dummy;
 
   q.x = ship->shield_bubble->hit_position->x;
   q.y = ship->shield_bubble->hit_position->y;
@@ -89,7 +89,7 @@ void shields_update(CombatShip *ship)
   abc[0] = abc[0] & ANGLE_MASK;
   vec_to_renderer((float *)ship->shield_bubble->object, ship->motion.position);
   object_set_angles(ship->shield_bubble->object, abc[0], abc[1], abc[2]);
-  dummy = (int)ship->model->lods->model->centre;
+  dummy = (intptr)ship->model->lods->model->centre;
   vec_from_angles(v, ship->radius, abc[0], abc[1]);
   ship->shield_bubble->position[0] = v[0] + ship->motion.position[0];
   ship->shield_bubble->position[1] = v[1] + ship->motion.position[1];

@@ -386,7 +386,7 @@ int bridge_toggle_viewscreen(NewwinsButton *button,WinHandler *event,int transit
         viewAnimation = ship->anim;
         if (viewAnimation == -1) {
           int system;
-          astro_origin_kind(&system, (int *)&palette);
+          astro_origin_kind(&system, &palette);
           if (system == -1) {
             viewAnimation = VIEW_OPEN_SPACE;
           }
@@ -1458,9 +1458,9 @@ void bridge_wait_ticks(int seconds)
 /** @brief Read the sprite data pointer stored at offset 0x40.
  *  @note [dec] DOS STTNG.OVL 0x62b7c.
  *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
-int Sprite::get_data()
+char *Sprite::get_data()
 {
-  return (int)this->file;
+  return this->file;
 }
 
 /** @brief Attach an object to the sprite at offset 0xa4.

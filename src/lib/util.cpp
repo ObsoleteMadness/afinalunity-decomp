@@ -962,7 +962,7 @@ void toggle_add_click_areas(Panel *list,unsigned first,unsigned last,int *count)
     list->items[*count].widget = button;
     TAKE_CLICK_AREA(list->items[*count], g_space_env->toggles[i]);
     list->items[*count].help_text = "DEBUG: Toggle";
-    list->items[*count].on_press = (code *)toggle_draw_pressed;
+    list->items[*count].on_press = (PanelHandler *)toggle_draw_pressed;
     ++*count;
   }
 }

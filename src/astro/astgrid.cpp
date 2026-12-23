@@ -775,11 +775,11 @@ void astgrid_draw_galaxy_bound_faces(char draw_far_faces)
 
 /** @brief Default-constructs 24 screen points in the caller's outline buffer.
  *  @note DOS VA 0x54b2c, 45 bytes. */
-int astgrid_construct_outline_points(int outline_points)
+int astgrid_construct_outline_points(void *outline_points)
 
 {
   
-  return ScreenPoint_array_destroy((void *)outline_points,0x18,&ScreenPoint_typesig);
+  return ScreenPoint_array_destroy(outline_points,0x18,&ScreenPoint_typesig);
 }
 
 /** @brief Measures the label and draws it horizontally centered at the supplied position.

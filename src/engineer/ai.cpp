@@ -17,6 +17,9 @@
 #include "draft_compat.h"
 #include "engineering_env.h"
 #include "results.h"
+
+/** Ends a list of unit numbers. */
+#define UNIT_LIST_END 0x23
 extern EngEnv *g_engineering_env;  
 #ifndef INT
 /** A global read as a signed number. */
@@ -70,34 +73,34 @@ extern int g_view_bottom;  /**< DOS 0x168398 */
 extern byte g_tactic_unlocked;  /**< DOS 0x210d95 */
 
 /** Dashboard text record drawn by ai_units_hold_power for the ship status report. [inf] (DOS 0x1657bc) */
-extern byte g_ai_all_units;  /**< DOS 0x1657bc */
+extern int g_ai_all_units[];  /**< DOS 0x1657bc */
 
 /** Dashboard gauge A, drawn by ai_units_reduce_power with step 0.1 (0x3dcccccd). [inf] (DOS 0x1656d4) */
-extern byte g_ai_reserve_units;  /**< DOS 0x1656d4 */
+extern int g_ai_reserve_units[];  /**< DOS 0x1656d4 */
 
 /** Dashboard gauge B, drawn by ai_units_reduce_power with step 0.05. [inf] (DOS 0x1656f4) */
-extern byte g_ai_secondary_units;  /**< DOS 0x1656f4 */
+extern int g_ai_secondary_units[];  /**< DOS 0x1656f4 */
 
 /** Dashboard gauge C, drawn by ai_units_reduce_power with step 0.05. [inf] (DOS 0x165718) */
-extern byte g_ai_tertiary_units;  /**< DOS 0x165718 */
+extern int g_ai_tertiary_units[];  /**< DOS 0x165718 */
 
 /** Dashboard meter A, drawn by ai_units_raise_power (full scale 1.0). [inf] (DOS 0x16576c) */
-extern byte g_ai_shield_units;  /**< DOS 0x16576c */
+extern int g_ai_shield_units[];  /**< DOS 0x16576c */
 
 /** Dashboard meter B (full scale 1.0). [inf] (DOS 0x165730) */
-extern byte g_ai_weapon_units;  /**< DOS 0x165730 */
+extern int g_ai_weapon_units[];  /**< DOS 0x165730 */
 
 /** Dashboard meter C (full scale 1.0). [inf] (DOS 0x16579c) */
-extern byte g_ai_side_impulse_units;  /**< DOS 0x16579c */
+extern int g_ai_side_impulse_units[];  /**< DOS 0x16579c */
 
 /** Dashboard meter D (full scale 1.0). [inf] (DOS 0x165748) */
-extern byte g_ai_sensor_phaser_units;  /**< DOS 0x165748 */
+extern int g_ai_sensor_phaser_units[];  /**< DOS 0x165748 */
 
 /** Dashboard meter E (full scale 1.0). [inf] (DOS 0x1657ac) */
-extern byte g_ai_computer_warp_units;  /**< DOS 0x1657ac */
+extern int g_ai_computer_warp_units[];  /**< DOS 0x1657ac */
 
 /** Dashboard meter F (full scale 0.8, 0x3f4ccccd). [inf] (DOS 0x16575c) */
-extern byte g_ai_auxiliary_units;  /**< DOS 0x16575c */
+extern int g_ai_auxiliary_units[];  /**< DOS 0x16575c */
 
 
 void ai_clear_hail(void);
@@ -297,16 +300,16 @@ int ship_status_report(SHIPUNIT *systems, char update_display)
     }
   }
   if (update_display && (frame.power < 10)) {
-    ai_units_hold_power(frame.dashboard,&g_ai_all_units);
-    ai_units_reduce_power(frame.dashboard,&g_ai_reserve_units,0.1f);
-    ai_units_reduce_power(frame.dashboard,&g_ai_secondary_units,0.05f);
+    ai_units_hold_power(frame.dashboard,g_ai_all_units);
+    ai_units_reduce_power(frame.dashboard,g_ai_reserve_units,0.1f);
+    ai_units_reduce_power(frame.dashboard,g_ai_secondary_units,0.05f);
     if (frame.power == 0) {
-      ai_units_reduce_power(frame.dashboard,&g_ai_tertiary_units,0.05f);
+      ai_units_reduce_power(frame.dashboard,g_ai_tertiary_units,0.05f);
     }
   }
   if (frame.shield < 10) {
     if (update_display) {
-      ai_units_raise_power(frame.dashboard,&g_ai_shield_units,1.0f);
+      ai_units_raise_power(frame.dashboard,g_ai_shield_units,1.0f);
     }
     if ((frame.power < 5) && (frame.report->power_percent < 5)) {
       if (frame.ship->cripple_tick != 0 &&
@@ -325,7 +328,7 @@ int ship_status_report(SHIPUNIT *systems, char update_display)
     }
   }
   if (update_display && (frame.weapon < 10)) {
-    ai_units_raise_power(frame.dashboard,&g_ai_weapon_units,1.0f);
+    ai_units_raise_power(frame.dashboard,g_ai_weapon_units,1.0f);
   }
   frame.condition += frame.shield * 2;
   frame.condition += frame.power * 2;
@@ -347,13 +350,13 @@ int ship_status_report(SHIPUNIT *systems, char update_display)
   frame.second_indicator = &frame.dashboard[33];
   if (update_display && frame.condition < 20) {
     if (frame.condition < 15) {
-      ai_units_hold_power(frame.dashboard,&g_ai_all_units);
+      ai_units_hold_power(frame.dashboard,g_ai_all_units);
     }
     else if (!frame.first_indicator || !frame.second_indicator) {
-      ai_units_hold_power(frame.dashboard,&g_ai_all_units);
+      ai_units_hold_power(frame.dashboard,g_ai_all_units);
     }
     if (!frame.first_indicator || !frame.second_indicator) {
-      ai_units_reduce_power(frame.dashboard,&g_ai_reserve_units,0.25f);
+      ai_units_reduce_power(frame.dashboard,g_ai_reserve_units,0.25f);
     }
     frame.first_indicator->requested_power = frame.first_indicator->max_power;
     frame.second_indicator->requested_power = frame.second_indicator->max_power;
@@ -404,9 +407,9 @@ void SHIPUNIT::hold_current_power()
 void ai_power_readiness_0(EngineeringUnit *self)
 
 {
-  ai_units_reduce_power(self,&g_ai_reserve_units,1.0f);
-  ai_units_reduce_power(self,&g_ai_secondary_units,1.0f);
-  ai_units_reduce_power(self,&g_ai_tertiary_units,1.0f);
+  ai_units_reduce_power(self,g_ai_reserve_units,1.0f);
+  ai_units_reduce_power(self,g_ai_secondary_units,1.0f);
+  ai_units_reduce_power(self,g_ai_tertiary_units,1.0f);
   return;
 }
 
@@ -415,9 +418,9 @@ void ai_power_readiness_0(EngineeringUnit *self)
 void ai_power_readiness_10(EngineeringUnit *self)
 
 {
-  ai_units_reduce_power(self,&g_ai_reserve_units,1.0f);
-  ai_units_reduce_power(self,&g_ai_secondary_units,0.8f);
-  ai_units_reduce_power(self,&g_ai_tertiary_units,0.6f);
+  ai_units_reduce_power(self,g_ai_reserve_units,1.0f);
+  ai_units_reduce_power(self,g_ai_secondary_units,0.8f);
+  ai_units_reduce_power(self,g_ai_tertiary_units,0.6f);
   return;
 }
 
@@ -426,8 +429,8 @@ void ai_power_readiness_10(EngineeringUnit *self)
 void ai_power_readiness_20(EngineeringUnit *self)
 
 {
-  ai_units_reduce_power(self,&g_ai_reserve_units,0.8f);
-  ai_units_reduce_power(self,&g_ai_secondary_units,0.8f);
+  ai_units_reduce_power(self,g_ai_reserve_units,0.8f);
+  ai_units_reduce_power(self,g_ai_secondary_units,0.8f);
   return;
 }
 
@@ -436,8 +439,8 @@ void ai_power_readiness_20(EngineeringUnit *self)
 void ai_power_readiness_30(EngineeringUnit *self)
 
 {
-  ai_units_raise_power(self,&g_ai_shield_units,1.0f);
-  ai_units_raise_power(self,&g_ai_weapon_units,1.0f);
+  ai_units_raise_power(self,g_ai_shield_units,1.0f);
+  ai_units_raise_power(self,g_ai_weapon_units,1.0f);
   return;
 }
 
@@ -446,10 +449,10 @@ void ai_power_readiness_30(EngineeringUnit *self)
 void ai_power_readiness_40(EngineeringUnit *self)
 
 {
-  ai_units_raise_power(self,&g_ai_shield_units,1.0f);
-  ai_units_raise_power(self,&g_ai_side_impulse_units,1.0f);
-  ai_units_raise_power(self,&g_ai_weapon_units,1.0f);
-  ai_units_raise_power(self,&g_ai_sensor_phaser_units,1.0f);
+  ai_units_raise_power(self,g_ai_shield_units,1.0f);
+  ai_units_raise_power(self,g_ai_side_impulse_units,1.0f);
+  ai_units_raise_power(self,g_ai_weapon_units,1.0f);
+  ai_units_raise_power(self,g_ai_sensor_phaser_units,1.0f);
   return;
 }
 
@@ -458,11 +461,11 @@ void ai_power_readiness_40(EngineeringUnit *self)
 void ai_power_readiness_50(EngineeringUnit *self)
 
 {
-  ai_units_raise_power(self,&g_ai_shield_units,1.0f);
-  ai_units_raise_power(self,&g_ai_side_impulse_units,1.0f);
-  ai_units_raise_power(self,&g_ai_computer_warp_units,1.0f);
-  ai_units_raise_power(self,&g_ai_weapon_units,1.0f);
-  ai_units_raise_power(self,&g_ai_sensor_phaser_units,1.0f);
+  ai_units_raise_power(self,g_ai_shield_units,1.0f);
+  ai_units_raise_power(self,g_ai_side_impulse_units,1.0f);
+  ai_units_raise_power(self,g_ai_computer_warp_units,1.0f);
+  ai_units_raise_power(self,g_ai_weapon_units,1.0f);
+  ai_units_raise_power(self,g_ai_sensor_phaser_units,1.0f);
   return;
 }
 
@@ -471,11 +474,11 @@ void ai_power_readiness_50(EngineeringUnit *self)
 void ai_power_readiness_60(EngineeringUnit *self)
 
 {
-  ai_units_raise_power(self,&g_ai_shield_units,0.8f);
-  ai_units_raise_power(self,&g_ai_side_impulse_units,0.7f);
-  ai_units_raise_power(self,&g_ai_computer_warp_units,0.6f);
-  ai_units_raise_power(self,&g_ai_weapon_units,1.0f);
-  ai_units_raise_power(self,&g_ai_sensor_phaser_units,0.6f);
+  ai_units_raise_power(self,g_ai_shield_units,0.8f);
+  ai_units_raise_power(self,g_ai_side_impulse_units,0.7f);
+  ai_units_raise_power(self,g_ai_computer_warp_units,0.6f);
+  ai_units_raise_power(self,g_ai_weapon_units,1.0f);
+  ai_units_raise_power(self,g_ai_sensor_phaser_units,0.6f);
   return;
 }
 
@@ -484,12 +487,12 @@ void ai_power_readiness_60(EngineeringUnit *self)
 void ai_power_readiness_70(EngineeringUnit *self)
 
 {
-  ai_units_raise_power(self,&g_ai_shield_units,1.0f);
-  ai_units_raise_power(self,&g_ai_side_impulse_units,0.8f);
-  ai_units_raise_power(self,&g_ai_computer_warp_units,0.6f);
-  ai_units_raise_power(self,&g_ai_weapon_units,1.0f);
-  ai_units_raise_power(self,&g_ai_sensor_phaser_units,0.7f);
-  ai_units_raise_power(self,&g_ai_reserve_units,1.0f);
+  ai_units_raise_power(self,g_ai_shield_units,1.0f);
+  ai_units_raise_power(self,g_ai_side_impulse_units,0.8f);
+  ai_units_raise_power(self,g_ai_computer_warp_units,0.6f);
+  ai_units_raise_power(self,g_ai_weapon_units,1.0f);
+  ai_units_raise_power(self,g_ai_sensor_phaser_units,0.7f);
+  ai_units_raise_power(self,g_ai_reserve_units,1.0f);
   return;
 }
 
@@ -498,14 +501,14 @@ void ai_power_readiness_70(EngineeringUnit *self)
 void ai_power_readiness_80(EngineeringUnit *self)
 
 {
-  ai_units_raise_power(self,&g_ai_shield_units,1.0f);
-  ai_units_raise_power(self,&g_ai_side_impulse_units,0.9f);
-  ai_units_raise_power(self,&g_ai_computer_warp_units,0.8f);
-  ai_units_raise_power(self,&g_ai_weapon_units,1.0f);
-  ai_units_raise_power(self,&g_ai_sensor_phaser_units,0.9f);
-  ai_units_raise_power(self,&g_ai_auxiliary_units,0.8f);
-  ai_units_raise_power(self,&g_ai_reserve_units,1.0f);
-  ai_units_raise_power(self,&g_ai_secondary_units,0.9f);
+  ai_units_raise_power(self,g_ai_shield_units,1.0f);
+  ai_units_raise_power(self,g_ai_side_impulse_units,0.9f);
+  ai_units_raise_power(self,g_ai_computer_warp_units,0.8f);
+  ai_units_raise_power(self,g_ai_weapon_units,1.0f);
+  ai_units_raise_power(self,g_ai_sensor_phaser_units,0.9f);
+  ai_units_raise_power(self,g_ai_auxiliary_units,0.8f);
+  ai_units_raise_power(self,g_ai_reserve_units,1.0f);
+  ai_units_raise_power(self,g_ai_secondary_units,0.9f);
   return;
 }
 
@@ -514,7 +517,7 @@ void ai_power_readiness_80(EngineeringUnit *self)
 void ai_power_readiness_90(EngineeringUnit *self)
 
 {
-  ai_units_raise_power(self,&g_ai_all_units,1.0f);
+  ai_units_raise_power(self,g_ai_all_units,1.0f);
   return;
 }
 
@@ -523,13 +526,13 @@ void ai_power_readiness_90(EngineeringUnit *self)
 void ai_power_readiness_100(EngineeringUnit *self)
 
 {
-  ai_units_raise_power(self,&g_ai_all_units,1.0f);
+  ai_units_raise_power(self,g_ai_all_units,1.0f);
   return;
 }
 
 /** @brief Lowers the commanded power of the listed units by a fraction. The list holds unit indices and ends with 0x23.
  *  @note DOS VA 0x76705, 143 bytes. */
-void ai_units_reduce_power(EngineeringUnit *base, void *list, float f)
+void ai_units_reduce_power(EngineeringUnit *base, int *list, float f)
 {
   int v;
   EngineeringUnit *u;
@@ -537,8 +540,8 @@ void ai_units_reduce_power(EngineeringUnit *base, void *list, float f)
   int i;
   i = 0;
   while (1) {
-    idx = *(int *)(i++ * 4 + (int)list);
-    if (idx == 0x23)
+    idx = list[i++];
+    if (idx == UNIT_LIST_END)
       break;
     u = &base[idx];
     u->requested_power -= (int)(u->requested_power * f);
@@ -552,7 +555,7 @@ void ai_units_reduce_power(EngineeringUnit *base, void *list, float f)
 
 /** @brief Sets the commanded power of the listed units to a fraction of their maximum, never below the reserved level.
  *  @note DOS VA 0x76794, 147 bytes. */
-void ai_units_raise_power(EngineeringUnit *base, void *list, float f)
+void ai_units_raise_power(EngineeringUnit *base, int *list, float f)
 {
   int v;
   EngineeringUnit *u;
@@ -560,8 +563,8 @@ void ai_units_raise_power(EngineeringUnit *base, void *list, float f)
   int i;
   i = 0;
   while (1) {
-    idx = *(int *)(i++ * 4 + (int)list);
-    if (idx == 0x23)
+    idx = list[i++];
+    if (idx == UNIT_LIST_END)
       break;
     u = &base[idx];
     u->requested_power = (int)(u->max_power * f);
@@ -575,7 +578,7 @@ void ai_units_raise_power(EngineeringUnit *base, void *list, float f)
 
 /** @brief Sets the commanded power of the listed units to their current power, never below the reserved level.
  *  @note DOS VA 0x76827, 144 bytes. */
-void ai_units_hold_power(EngineeringUnit *base, void *list)
+void ai_units_hold_power(EngineeringUnit *base, int *list)
 {
   int v;
   EngineeringUnit *u;
@@ -583,8 +586,8 @@ void ai_units_hold_power(EngineeringUnit *base, void *list)
   int i;
   i = 0;
   while (1) {
-    idx = *(int *)(i++ * 4 + (int)list);
-    if (idx == 0x23)
+    idx = list[i++];
+    if (idx == UNIT_LIST_END)
       break;
     u = &base[idx];
     u->requested_power = (int)(double)u->power;

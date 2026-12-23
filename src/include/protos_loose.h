@@ -263,13 +263,13 @@ void ai_power_readiness_90(EngineeringUnit *self);
 void ai_power_readiness_100(EngineeringUnit *self);
 #endif
 #ifndef NOPROTO_ai_units_reduce_power
-void ai_units_reduce_power(EngineeringUnit *base, void *list, float f);
+void ai_units_reduce_power(EngineeringUnit *base, int *list, float f);
 #endif
 #ifndef NOPROTO_ai_units_raise_power
-void ai_units_raise_power(EngineeringUnit *base, void *list, float f);
+void ai_units_raise_power(EngineeringUnit *base, int *list, float f);
 #endif
 #ifndef NOPROTO_ai_units_hold_power
-void ai_units_hold_power(EngineeringUnit *base, void *list);
+void ai_units_hold_power(EngineeringUnit *base, int *list);
 #endif
 #ifndef NOPROTO_ai_battle_report_number
 int ai_battle_report_number(CombatShip *ship);

@@ -35,6 +35,14 @@
 #include "astro.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+
+/** Starts the conversation of the waiting hail and clears it. */
+#define SPEAK_PENDING_HAIL() \
+  crt_sprintf(message, "@%d,%d,%d", 0x5f, g_pending_hail.conversation, g_pending_hail.situation); \
+  g_pending_hail.conversation = -1; \
+  g_pending_hail.type = -1; \
+  speaker = g_pending_hail.object_id != -1 ? object_find(g_pending_hail.object_id) : 0; \
+  talk_dispatch_line(0x5f, speaker, 0, message, -1, -1, -1);
 extern void *g_frame_buffer;  /**< DOS 0x10534c */
 extern char *g_voice_sector_alignment_lines;  /**< DOS 0x159e2c */
 extern char *g_text_transporter;  /**< DOS 0x160c98 */
@@ -1118,11 +1126,7 @@ int bridge_dispatch_pending(void)
         if (g_bridge_viewscreen_frame != 0 && (g_bridge_viewscreen_frame->get_flags() & 1)) {
           bridge_toggle_viewscreen(g_bridge_view_button, (WinHandler *)event, 0);
         }
-        crt_sprintf(message, "@%d,%d,%d", 0x5f, g_pending_hail.conversation, g_pending_hail.situation);
-        g_pending_hail.conversation = -1;
-        g_pending_hail.type = -1;
-        speaker = g_pending_hail.object_id != -1 ? object_find(g_pending_hail.object_id) : 0;
-        talk_dispatch_line(0x5f, speaker, 0, message, 0xffffffff, 0xffffffff, 0xffffffff);
+        SPEAK_PENDING_HAIL();
         break;
       case HAIL_BRIDGE_SCREEN_ON:
         if (g_bridge_window == 0) {
@@ -1132,11 +1136,7 @@ int bridge_dispatch_pending(void)
         if (g_bridge_viewscreen_frame == 0 || !(g_bridge_viewscreen_frame->get_flags() & 1)) {
           bridge_toggle_viewscreen(g_bridge_view_button, (WinHandler *)event, 0);
         }
-        crt_sprintf(message, "@%d,%d,%d", 0x5f, g_pending_hail.conversation, g_pending_hail.situation);
-        g_pending_hail.conversation = -1;
-        g_pending_hail.type = -1;
-        speaker = g_pending_hail.object_id != -1 ? object_find(g_pending_hail.object_id) : 0;
-        talk_dispatch_line(0x5f, speaker, 0, message, 0xffffffff, 0xffffffff, 0xffffffff);
+        SPEAK_PENDING_HAIL();
         break;
       case HAIL_ON_VIEWSCREEN:
         if (g_pending_hail.conversation == 99) {
@@ -1149,11 +1149,7 @@ int bridge_dispatch_pending(void)
         if (g_vmstate->world == -1) {
           g_vmstate->world = WORLD_ENTERPRISE;
         }
-        crt_sprintf(message, "@%d,%d,%d", 0x5f, g_pending_hail.conversation, g_pending_hail.situation);
-        g_pending_hail.conversation = -1;
-        g_pending_hail.type = -1;
-        speaker = g_pending_hail.object_id != -1 ? object_find(g_pending_hail.object_id) : 0;
-        talk_dispatch_line(0x5f, speaker, 0, message, 0xffffffff, 0xffffffff, 0xffffffff);
+        SPEAK_PENDING_HAIL();
         break;
       case HAIL_SKIP:
         g_pending_hail.type = -1;

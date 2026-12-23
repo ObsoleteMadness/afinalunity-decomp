@@ -17,6 +17,17 @@
 #include "draft_compat.h"
 #include "space_env.h"
 #include "engineering_env.h"
+
+/** The unit table of a ship, the player's when ship is 0. */
+#define SHIP_UNITS(ship, units) \
+  if (ship == 0) \
+    ship = g_player_systems; \
+  units = ship->units;
+/** Ends a gauge function: the power in percent of the maximum. */
+#define RETURN_PERCENT(power, maximum) \
+  if (power == 0) \
+    return 0; \
+  return (float)power / maximum * 100.0;
 extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 extern byte g_pal_queue_buf;  /**< DOS 0x210b38 */
 
@@ -85,9 +96,7 @@ int other_ship_weapons_percent(SHIPUNIT *ship)
   ADD_POWER(SHIP_AFT_PHASERS);
   ADD_POWER(SHIP_FORE_TORPEDO);
   ADD_POWER(SHIP_AFT_TORPEDO);
-  if (power == 0)
-    return 0;
-  return (float)power / maximum * 100.0;
+  RETURN_PERCENT(power, maximum);
 }
 
 /** Another ship's warp and impulse engines in percent: their power (+0x30) against their maximum (+0x38).
@@ -101,9 +110,7 @@ int other_ship_engines_percent(SHIPUNIT *ship)
   units = ship->units;
   FIRST_POWER(SHIP_WARP);
   ADD_POWER(SHIP_IMPULSE);
-  if (power == 0)
-    return 0;
-  return (float)power / maximum * 100.0;
+  RETURN_PERCENT(power, maximum);
 }
 
 /** Percent of the shield units 0-7: their power (+0x30) against their maximum (+0x38); the player's ship when ship is 0.
@@ -114,9 +121,7 @@ int ship_shield_percent(SHIPUNIT *ship)
   int power;
   int maximum;
 
-  if (ship == 0)
-    ship = g_player_systems;
-  units = ship->units;
+  SHIP_UNITS(ship, units);
   power = units->power;
   maximum = units->max_power;
   ADD_POWER(ENT_DORSAL_AFT_SHIELD);
@@ -126,9 +131,7 @@ int ship_shield_percent(SHIPUNIT *ship)
   ADD_POWER(ENT_NACELLE_STARBOARD_SHIELD);
   ADD_POWER(ENT_HULL_SHIELD);
   ADD_POWER(ENT_LATERAL_SHIELD);
-  if (power == 0)
-    return 0;
-  return (float)power / maximum * 100.0;
+  RETURN_PERCENT(power, maximum);
 }
 
 /** Percent of the power units 32-34: their power (+0x30) against their maximum (+0x38); the player's ship when ship is 0.
@@ -139,15 +142,11 @@ int ship_power_percent(SHIPUNIT *ship)
   int power;
   int maximum;
 
-  if (ship == 0)
-    ship = g_player_systems;
-  units = ship->units;
+  SHIP_UNITS(ship, units);
   FIRST_POWER(ENT_POWER_GRID);
   ADD_POWER(ENT_FUSION_REACTOR);
   ADD_POWER(ENT_WARP_CORE);
-  if (power == 0)
-    return 0;
-  return (float)power / maximum * 100.0;
+  RETURN_PERCENT(power, maximum);
 }
 
 /** Percent of the weapon units 13-18: their power (+0x30) against their maximum (+0x38); the player's ship when ship is 0.
@@ -158,18 +157,14 @@ int ship_weapons_percent(SHIPUNIT *ship)
   int power;
   int maximum;
 
-  if (ship == 0)
-    ship = g_player_systems;
-  units = ship->units;
+  SHIP_UNITS(ship, units);
   FIRST_POWER(ENT_DORSAL_PHASERS);
   ADD_POWER(ENT_VENTRAL_PHASERS);
   ADD_POWER(ENT_FORE_PHASERS);
   ADD_POWER(ENT_AFT_PHASERS);
   ADD_POWER(ENT_PORT_PHASERS);
   ADD_POWER(ENT_STARBOARD_PHASERS);
-  if (power == 0)
-    return 0;
-  return (float)power / maximum * 100.0;
+  RETURN_PERCENT(power, maximum);
 }
 
 /** Percent of the engine units 27-31: their power (+0x30) against their maximum (+0x38); the player's ship when ship is 0.
@@ -180,17 +175,13 @@ int ship_engines_percent(SHIPUNIT *ship)
   int power;
   int maximum;
 
-  if (ship == 0)
-    ship = g_player_systems;
-  units = ship->units;
+  SHIP_UNITS(ship, units);
   FIRST_POWER(ENT_PORT_WARP);
   ADD_POWER(ENT_STARBOARD_WARP);
   ADD_POWER(ENT_MAIN_IMPULSE);
   ADD_POWER(ENT_PORT_IMPULSE);
   ADD_POWER(ENT_STARBOARD_IMPULSE);
-  if (power == 0)
-    return 0;
-  return (float)power / maximum * 100.0;
+  RETURN_PERCENT(power, maximum);
 }
 
 /** The Enterprise's sensors in percent: their power (+0x30) against their maximum (+0x38); the player's ship when ship is 0.
@@ -201,17 +192,13 @@ int ship_sensors_percent(SHIPUNIT *ship)
   int power;
   int maximum;
 
-  if (ship == 0)
-    ship = g_player_systems;
-  units = ship->units;
+  SHIP_UNITS(ship, units);
   FIRST_POWER(ENT_LATERAL_SENSOR);
   ADD_POWER(ENT_LONG_RANGE_SENSOR);
   ADD_POWER(ENT_HULL_LATERAL_SENSOR);
   ADD_POWER(ENT_LOWER_PLATFORM_SENSOR);
   ADD_POWER(ENT_AFT_LATERAL_SENSOR);
-  if (power == 0)
-    return 0;
-  return (float)power / maximum * 100.0;
+  RETURN_PERCENT(power, maximum);
 }
 
 /** Percent of all the ship's units: total power (+0x30) against total maximum (+0x38); the player's ship when ship is 0.
@@ -225,16 +212,12 @@ int ship_total_power_percent(SHIPUNIT *ship)
 
   power = 0;
   maximum = 0;
-  if (ship == 0)
-    ship = g_player_systems;
-  units = ship->units;
+  SHIP_UNITS(ship, units);
   for (i = 0; i < (int)ship->unit_count; i++) {
     power += units[i].power;
     maximum += units[i].max_power;
   }
-  if (power == 0)
-    return 0;
-  return (float)power / maximum * 100.0;
+  RETURN_PERCENT(power, maximum);
 }
 
 /** Set each unit's power request (+0x98) from its type: types 3 and 4 ask for their maximum (+0x38); types 5 and 6 ask
@@ -248,9 +231,7 @@ void ship_set_power_requests(SHIPUNIT *ship)
   int i;
   int type;
 
-  if (ship == 0)
-    ship = g_player_systems;
-  units = ship->units;
+  SHIP_UNITS(ship, units);
   pools = &ship->power;
   for (i = 0; i < (int)ship->unit_count; i++) {
     type = units[i].type;

@@ -74,6 +74,43 @@ extern int g_mono_enabled;  /**< DOS 0x1896ac */
 
 
 #include "mono.h"
+
+/** Adds the next line of a message to the window's fields, centred and broken at a space; message moves on. */
+#define ADD_MESSAGE_LINE(message, end) \
+  memset(line,0,MESSAGE_WIDTH); \
+  if (strlen(message) > MESSAGE_WIDTH) { \
+    end = MESSAGE_WIDTH; \
+    while (message[end--] != ' ' && end >= 0) { \
+    } \
+    end++; \
+    memcpy(line,message,end); \
+    line[end] = 0; \
+    message += end; \
+  } \
+  else { \
+    strcpy(line,message); \
+    message += strlen(message); \
+  } \
+  x = 0x14 - strlen(line) / 2; \
+  field = mono_field_alloc(x,lines++ + 2,strlen(line),0); \
+  strcpy(field->value,line); \
+  window->fields = lists_append(window->fields,field);
+/** Adds a button to the window: n is the answer that it gives. */
+#define ADD_MONO_BUTTON(x, y, label, n) \
+  field = mono_field_alloc(x,y,0,label); \
+  field->button = n; \
+  window->fields = lists_append(window->fields,field);
+/** Reports why the combat debug commands have no target; the else branch that follows runs when there is one. */
+#define UNLESS_LIVE_TARGET() \
+  if (g_combat_state == 0x0) { \
+    mono_message("ERROR: Space combat not initialized yet."); \
+  } \
+  else if (g_combat_state->target == 0) { \
+    mono_message("ERROR: No selected target."); \
+  } \
+  else if (g_combat_state->target->destroyed != 0) { \
+    mono_message("ERROR: Target is already dead."); \
+  }
 char *mono_pool_alloc(unsigned size);
 void load_world(int world,char keep);
 MonoWindow *mono_window_at_pointer(void);
@@ -1170,31 +1207,10 @@ void mono_confirm(char *message,char *answer)
   window->kind = 1;
   lines = 0;
   do {
-    memset(line,0,MESSAGE_WIDTH);
-    if (strlen(message) > MESSAGE_WIDTH) {
-      length = 0x1e;
-      while (message[length--] != ' ' && length >= 0) {
-      }
-      length++;
-      memcpy(line,message,length);
-      line[length] = 0;
-      message += length;
-    }
-    else {
-      strcpy(line,message);
-      message += strlen(message);
-    }
-    x = 0x14 - strlen(line) / 2;
-    field = mono_field_alloc(x,lines++ + 2,strlen(line),0);
-    strcpy(field->value,line);
-    window->fields = lists_append(window->fields,field);
+    ADD_MESSAGE_LINE(message, length);
   } while (strlen(message) >= 1);
-  field = mono_field_alloc(5,lines + 4,0,"[ OK ]");
-  field->button = 1;
-  window->fields = lists_append(window->fields,field);
-  field = mono_field_alloc(0x1c,lines + 4,0,"[CANCEL]");
-  field->button = 2;
-  window->fields = lists_append(window->fields,field);
+  ADD_MONO_BUTTON(5,lines + 4,"[ OK ]",1);
+  ADD_MONO_BUTTON(0x1c,lines + 4,"[CANCEL]",2);
   g_mono_screen->windows = lists_append(g_mono_screen->windows,window);
   mono_redraw_all();
   do {
@@ -1227,28 +1243,9 @@ void mono_message(char *message)
   window->kind = 1;
   lines = 0;
   do {
-    memset(line,0,MESSAGE_WIDTH);
-    if (strlen(message) > MESSAGE_WIDTH) {
-      length = 0x1e;
-      while (message[length--] != ' ' && length >= 0) {
-      }
-      length++;
-      memcpy(line,message,length);
-      line[length] = 0;
-      message += length;
-    }
-    else {
-      strcpy(line,message);
-      message += strlen(message);
-    }
-    x = 0x14 - strlen(line) / 2;
-    field = mono_field_alloc(x,lines++ + 2,strlen(line),0);
-    strcpy(field->value,line);
-    window->fields = lists_append(window->fields,field);
+    ADD_MESSAGE_LINE(message, length);
   } while (strlen(message) >= 1);
-  field = mono_field_alloc(0x11,lines + 4,0,"[ OK ]");
-  field->button = 1;
-  window->fields = lists_append(window->fields,field);
+  ADD_MONO_BUTTON(0x11,lines + 4,"[ OK ]",1);
   g_mono_screen->windows = lists_append(g_mono_screen->windows,window);
   mono_redraw_all();
   do {
@@ -1281,31 +1278,10 @@ int mono_prompt(char *message,char *initial,char *result,int length)
   window->kind = 1;
   lines = 0;
   do {
-    memset(line,0,MESSAGE_WIDTH);
-    if (strlen(message) > MESSAGE_WIDTH) {
-      end = 0x1e;
-      while (message[end--] != ' ' && end >= 0) {
-      }
-      end++;
-      memcpy(line,message,end);
-      line[end] = 0;
-      message += end;
-    }
-    else {
-      strcpy(line,message);
-      message += strlen(message);
-    }
-    x = 0x14 - strlen(line) / 2;
-    field = mono_field_alloc(x,lines++ + 2,strlen(line),0);
-    strcpy(field->value,line);
-    window->fields = lists_append(window->fields,field);
+    ADD_MESSAGE_LINE(message, end);
   } while (strlen(message) >= 1);
-  field = mono_field_alloc(5,lines + 6,0,"[ OK ]");
-  field->button = 1;
-  window->fields = lists_append(window->fields,field);
-  field = mono_field_alloc(0x1c,lines + 6,0,"[CANCEL]");
-  field->button = 2;
-  window->fields = lists_append(window->fields,field);
+  ADD_MONO_BUTTON(5,lines + 6,"[ OK ]",1);
+  ADD_MONO_BUTTON(0x1c,lines + 6,"[CANCEL]",2);
   g_mono_screen->windows = lists_append(g_mono_screen->windows,window);
   mono_redraw_all();
   g_mono_attr = 7;
@@ -2642,15 +2618,7 @@ void dbgmenu_combat_target_table(void)
   char text [8];
   int order;
   
-  if (g_combat_state == 0x0) {
-    mono_message("ERROR: Space combat not initialized yet.");
-  }
-  else if (g_combat_state->target == 0) {
-    mono_message("ERROR: No selected target.");
-  }
-  else if (g_combat_state->target->destroyed != 0) {
-    mono_message("ERROR: Target is already dead.");
-  }
+  UNLESS_LIVE_TARGET()
   else {
     if (mono_prompt("Which result order (1-12)?",0,text,4) != 0) {
       order = crt_atoi(text);
@@ -2676,15 +2644,7 @@ void dbgmenu_combat_target_stun(void)
   int event_x;
   int event_y;
   
-  if (g_combat_state == 0x0) {
-    mono_message("ERROR: Space combat not initialized yet.");
-  }
-  else if (g_combat_state->target == 0) {
-    mono_message("ERROR: No selected target.");
-  }
-  else if (g_combat_state->target->destroyed != 0) {
-    mono_message("ERROR: Target is already dead.");
-  }
+  UNLESS_LIVE_TARGET()
   else {
     if (g_combat_state->target->object == 0) {
       mono_message("ERROR: Target has no object pointer.");
@@ -2718,15 +2678,7 @@ void dbgmenu_combat_target_kill(void)
   int event_x;
   int event_y;
   
-  if (g_combat_state == 0x0) {
-    mono_message("ERROR: Space combat not initialized yet.");
-  }
-  else if (g_combat_state->target == 0) {
-    mono_message("ERROR: No selected target.");
-  }
-  else if (g_combat_state->target->destroyed != 0) {
-    mono_message("ERROR: Target is already dead.");
-  }
+  UNLESS_LIVE_TARGET()
   else {
     if (g_combat_state->target->object == 0) {
       mono_message("ERROR: Target has no object pointer.");

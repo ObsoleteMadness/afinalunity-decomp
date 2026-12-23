@@ -15,6 +15,28 @@
 
 #include "lib3d.h"
 
+/** The left edge passes the middle vertex: its texture coordinates go on with the lower edge. */
+#define SWITCH_TEXTURE(f) \
+  f->u_e1.f.lo = f->u_e2.f.lo; \
+  f->v_e1.f.lo = f->v_e2.f.lo; \
+  f->v_e1.f.hi = f->v_e2.f.hi; \
+  f->v_e1.w = f->v_e2.w; \
+  f->uv_frac[0] = f->uv_frac[2]; \
+  f->uv_frac[1] = f->uv_frac[3]; \
+  f->tex_top = f->tex_mid;
+/** The same for the light level. */
+#define SWITCH_LIGHT(f) \
+  f->light_e1.lo = f->light_e2.lo; \
+  f->light_e1.hi = f->light_e2.hi; \
+  f->light_frac0 = f->light_frac1; \
+  f->light_top = f->light_mid;
+/** The same for the fade level. */
+#define SWITCH_FADE(f) \
+  f->fade_e1.lo = f->fade_e2.lo; \
+  f->fade_e1.hi = f->fade_e2.hi; \
+  f->fade_frac0 = f->fade_frac1; \
+  f->fade_top = f->fade_mid;
+
 /** Rasterizer state flag, cleared by raster_reset_flag. [asm] (DOS 0x1888a8) */
 extern int g_raster_unused_flag;  /**< DOS 0x1888a8 */
 
@@ -486,21 +508,9 @@ void left_switch_ulf(void)
 
     f = g_fill_cur;
     f->x0 = f->xm;
-    f->u_e1.f.lo = f->u_e2.f.lo;
-    f->v_e1.f.lo = f->v_e2.f.lo;
-    f->v_e1.f.hi = f->v_e2.f.hi;
-    f->v_e1.w = f->v_e2.w;
-    f->uv_frac[0] = f->uv_frac[2];
-    f->uv_frac[1] = f->uv_frac[3];
-    f->tex_top = f->tex_mid;
-    f->light_e1.lo = f->light_e2.lo;
-    f->light_e1.hi = f->light_e2.hi;
-    f->light_frac0 = f->light_frac1;
-    f->light_top = f->light_mid;
-    f->fade_e1.lo = f->fade_e2.lo;
-    f->fade_e1.hi = f->fade_e2.hi;
-    f->fade_frac0 = f->fade_frac1;
-    f->fade_top = f->fade_mid;
+    SWITCH_TEXTURE(f);
+    SWITCH_LIGHT(f);
+    SWITCH_FADE(f);
 }
 
 /** @brief Start the lower left edge: texture and light.  @note DOS VA 0xbe660 [asm]. */
@@ -510,17 +520,8 @@ void left_switch_ul(void)
 
     f = g_fill_cur;
     f->x0 = f->xm;
-    f->u_e1.f.lo = f->u_e2.f.lo;
-    f->v_e1.f.lo = f->v_e2.f.lo;
-    f->v_e1.f.hi = f->v_e2.f.hi;
-    f->v_e1.w = f->v_e2.w;
-    f->uv_frac[0] = f->uv_frac[2];
-    f->uv_frac[1] = f->uv_frac[3];
-    f->tex_top = f->tex_mid;
-    f->light_e1.lo = f->light_e2.lo;
-    f->light_e1.hi = f->light_e2.hi;
-    f->light_frac0 = f->light_frac1;
-    f->light_top = f->light_mid;
+    SWITCH_TEXTURE(f);
+    SWITCH_LIGHT(f);
 }
 
 /** @brief Start the lower left edge: texture and fade.  @note DOS VA 0xbe6d8 [asm]. */
@@ -530,17 +531,8 @@ void left_switch_uf(void)
 
     f = g_fill_cur;
     f->x0 = f->xm;
-    f->u_e1.f.lo = f->u_e2.f.lo;
-    f->v_e1.f.lo = f->v_e2.f.lo;
-    f->v_e1.f.hi = f->v_e2.f.hi;
-    f->v_e1.w = f->v_e2.w;
-    f->uv_frac[0] = f->uv_frac[2];
-    f->uv_frac[1] = f->uv_frac[3];
-    f->tex_top = f->tex_mid;
-    f->fade_e1.lo = f->fade_e2.lo;
-    f->fade_e1.hi = f->fade_e2.hi;
-    f->fade_frac0 = f->fade_frac1;
-    f->fade_top = f->fade_mid;
+    SWITCH_TEXTURE(f);
+    SWITCH_FADE(f);
 }
 
 /** @brief Start the lower left edge: texture.  @note DOS VA 0xbe758 [asm]. */
@@ -550,13 +542,7 @@ void left_switch_u(void)
 
     f = g_fill_cur;
     f->x0 = f->xm;
-    f->u_e1.f.lo = f->u_e2.f.lo;
-    f->v_e1.f.lo = f->v_e2.f.lo;
-    f->v_e1.f.hi = f->v_e2.f.hi;
-    f->v_e1.w = f->v_e2.w;
-    f->uv_frac[0] = f->uv_frac[2];
-    f->uv_frac[1] = f->uv_frac[3];
-    f->tex_top = f->tex_mid;
+    SWITCH_TEXTURE(f);
 }
 
 /** @brief Start the lower left edge: light and fade.  @note DOS VA 0xbe7b8 [asm]. */
@@ -566,14 +552,8 @@ void left_switch_lf(void)
 
     f = g_fill_cur;
     f->x0 = f->xm;
-    f->light_e1.lo = f->light_e2.lo;
-    f->light_e1.hi = f->light_e2.hi;
-    f->light_frac0 = f->light_frac1;
-    f->light_top = f->light_mid;
-    f->fade_e1.lo = f->fade_e2.lo;
-    f->fade_e1.hi = f->fade_e2.hi;
-    f->fade_frac0 = f->fade_frac1;
-    f->fade_top = f->fade_mid;
+    SWITCH_LIGHT(f);
+    SWITCH_FADE(f);
 }
 
 /** @brief Start the lower left edge: light.  @note DOS VA 0xbe7fc [asm]. */
@@ -583,10 +563,7 @@ void left_switch_l(void)
 
     f = g_fill_cur;
     f->x0 = f->xm;
-    f->light_e1.lo = f->light_e2.lo;
-    f->light_e1.hi = f->light_e2.hi;
-    f->light_frac0 = f->light_frac1;
-    f->light_top = f->light_mid;
+    SWITCH_LIGHT(f);
 }
 
 /** @brief Start the lower left edge: flat.  @note DOS VA 0xbe820 [asm]. */

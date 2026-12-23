@@ -187,6 +187,16 @@ void astgrid_renderpoints_transformed_buffer(int count,AstroPoint *points,Screen
 #include "resmgr.h"
 #include "sprite.h"
 #include "globe.h"
+
+/** Fills the route's two ends: the chosen place and the origin. */
+#define SET_ROUTE_FROM(from, to, route) \
+  to.x = to.y = to.z = 0; \
+  route.a[0] = from.x; \
+  route.a[1] = from.y; \
+  route.a[2] = from.z; \
+  route.b[0] = to.z; \
+  route.b[1] = to.y; \
+  route.b[2] = to.x;
 extern char *g_text_stars;  /**< DOS 0x159d8c */
 extern char *g_text_grid;  /**< DOS 0x159d90 */
 extern char *g_text_federation;  /**< DOS 0x159d94 */
@@ -461,6 +471,44 @@ void astro_reset_status(void);
 int astro_default_view_scale(void);
 bool astro_course_default_flag(void);
 
+
+/** Cells along an axis of the space grid and of a sector. */
+#define SPACE_GRID_CELLS 8
+#define SECTOR_GRID_CELLS 20
+/** Body of the buttons that move the grid cursor up along an axis, wrapping. */
+#define CURSOR_NEXT_CELL(axis) \
+  if (g_astro_screen.which_screen == ASTRO_VIEW_SYSTEM) \
+    return EVENT_DONE; \
+  sound_play((DosSample *)g_astro_cursor_sound,sound_get_volume()); \
+  if (g_astro_screen.which_screen == ASTRO_VIEW_SPACE) { \
+  g_astro_screen.space_cell.axis++; \
+  if (g_astro_screen.space_cell.axis >= SPACE_GRID_CELLS) \
+    g_astro_screen.space_cell.axis -= SPACE_GRID_CELLS; \
+  } \
+  else { \
+  g_astro_screen.sector_cell.axis++; \
+  if (g_astro_screen.sector_cell.axis >= SECTOR_GRID_CELLS) \
+    g_astro_screen.sector_cell.axis -= SECTOR_GRID_CELLS; \
+  } \
+  astro_cursor_moved(); \
+  return EVENT_DONE;
+/** Body of the buttons that move the grid cursor down along an axis, wrapping. */
+#define CURSOR_PREVIOUS_CELL(axis) \
+  if (g_astro_screen.which_screen == ASTRO_VIEW_SYSTEM) \
+    return EVENT_DONE; \
+  sound_play((DosSample *)g_astro_cursor_sound,sound_get_volume()); \
+  if (g_astro_screen.which_screen == ASTRO_VIEW_SPACE) { \
+  g_astro_screen.space_cell.axis--; \
+  if (g_astro_screen.space_cell.axis < 0) \
+    g_astro_screen.space_cell.axis += SPACE_GRID_CELLS; \
+  } \
+  else { \
+  g_astro_screen.sector_cell.axis--; \
+  if (g_astro_screen.sector_cell.axis < 0) \
+    g_astro_screen.sector_cell.axis += SECTOR_GRID_CELLS; \
+  } \
+  astro_cursor_moved(); \
+  return EVENT_DONE;
 
 int crt_rand(void);
 int crt_sprintf(char *text, const char *format, ...);
@@ -1141,21 +1189,7 @@ void astro_cursor_moved(void)
  *  @note DOS VA 0x440d7, 127 bytes. */
 int astro_cursor_next_x(void)
 {
-  if (g_astro_screen.which_screen == ASTRO_VIEW_SYSTEM)
-    return EVENT_DONE;
-  sound_play((DosSample *)g_astro_cursor_sound,sound_get_volume());
-  if (g_astro_screen.which_screen == ASTRO_VIEW_SPACE) {
-    g_astro_screen.space_cell.x++;
-    if (g_astro_screen.space_cell.x >= 8)
-      g_astro_screen.space_cell.x -= 8;
-  }
-  else {
-    g_astro_screen.sector_cell.x++;
-    if (g_astro_screen.sector_cell.x >= 0x14)
-      g_astro_screen.sector_cell.x -= 0x14;
-  }
-  astro_cursor_moved();
-  return EVENT_DONE;
+  CURSOR_NEXT_CELL(x);
 }
 
 /** @brief Moves the grid cursor one cell down along x, wrapping (space grid 8 cells, sector grid 20); a button callback.
@@ -1164,21 +1198,7 @@ int astro_cursor_next_x(void)
  *  @note DOS VA 0x44156, 127 bytes. */
 int astro_cursor_prev_x(void)
 {
-  if (g_astro_screen.which_screen == ASTRO_VIEW_SYSTEM)
-    return EVENT_DONE;
-  sound_play((DosSample *)g_astro_cursor_sound,sound_get_volume());
-  if (g_astro_screen.which_screen == ASTRO_VIEW_SPACE) {
-    g_astro_screen.space_cell.x--;
-    if (g_astro_screen.space_cell.x < 0)
-      g_astro_screen.space_cell.x += 8;
-  }
-  else {
-    g_astro_screen.sector_cell.x--;
-    if (g_astro_screen.sector_cell.x < 0)
-      g_astro_screen.sector_cell.x += 0x14;
-  }
-  astro_cursor_moved();
-  return EVENT_DONE;
+  CURSOR_PREVIOUS_CELL(x);
 }
 
 /** @brief Moves the grid cursor one cell up along y, wrapping (space grid 8 cells, sector grid 20); a button callback.
@@ -1187,21 +1207,7 @@ int astro_cursor_prev_x(void)
  *  @note DOS VA 0x441d5, 127 bytes. */
 int astro_cursor_next_y(void)
 {
-  if (g_astro_screen.which_screen == ASTRO_VIEW_SYSTEM)
-    return EVENT_DONE;
-  sound_play((DosSample *)g_astro_cursor_sound,sound_get_volume());
-  if (g_astro_screen.which_screen == ASTRO_VIEW_SPACE) {
-    g_astro_screen.space_cell.y++;
-    if (g_astro_screen.space_cell.y >= 8)
-      g_astro_screen.space_cell.y -= 8;
-  }
-  else {
-    g_astro_screen.sector_cell.y++;
-    if (g_astro_screen.sector_cell.y >= 0x14)
-      g_astro_screen.sector_cell.y -= 0x14;
-  }
-  astro_cursor_moved();
-  return EVENT_DONE;
+  CURSOR_NEXT_CELL(y);
 }
 
 /** @brief Moves the grid cursor one cell down along y, wrapping (space grid 8 cells, sector grid 20); a button callback.
@@ -1210,21 +1216,7 @@ int astro_cursor_next_y(void)
  *  @note DOS VA 0x44254, 127 bytes. */
 int astro_cursor_prev_y(void)
 {
-  if (g_astro_screen.which_screen == ASTRO_VIEW_SYSTEM)
-    return EVENT_DONE;
-  sound_play((DosSample *)g_astro_cursor_sound,sound_get_volume());
-  if (g_astro_screen.which_screen == ASTRO_VIEW_SPACE) {
-    g_astro_screen.space_cell.y--;
-    if (g_astro_screen.space_cell.y < 0)
-      g_astro_screen.space_cell.y += 8;
-  }
-  else {
-    g_astro_screen.sector_cell.y--;
-    if (g_astro_screen.sector_cell.y < 0)
-      g_astro_screen.sector_cell.y += 0x14;
-  }
-  astro_cursor_moved();
-  return EVENT_DONE;
+  CURSOR_PREVIOUS_CELL(y);
 }
 
 /** @brief Moves the grid cursor one cell up along z, wrapping (space grid 8 cells, sector grid 20); a button callback.
@@ -1233,21 +1225,7 @@ int astro_cursor_prev_y(void)
  *  @note DOS VA 0x442d3, 127 bytes. */
 int astro_cursor_next_z(void)
 {
-  if (g_astro_screen.which_screen == ASTRO_VIEW_SYSTEM)
-    return EVENT_DONE;
-  sound_play((DosSample *)g_astro_cursor_sound,sound_get_volume());
-  if (g_astro_screen.which_screen == ASTRO_VIEW_SPACE) {
-    g_astro_screen.space_cell.z++;
-    if (g_astro_screen.space_cell.z >= 8)
-      g_astro_screen.space_cell.z -= 8;
-  }
-  else {
-    g_astro_screen.sector_cell.z++;
-    if (g_astro_screen.sector_cell.z >= 0x14)
-      g_astro_screen.sector_cell.z -= 0x14;
-  }
-  astro_cursor_moved();
-  return EVENT_DONE;
+  CURSOR_NEXT_CELL(z);
 }
 
 /** @brief Moves the grid cursor one cell down along z, wrapping (space grid 8 cells, sector grid 20); a button callback.
@@ -1256,21 +1234,7 @@ int astro_cursor_next_z(void)
  *  @note DOS VA 0x44352, 127 bytes. */
 int astro_cursor_prev_z(void)
 {
-  if (g_astro_screen.which_screen == ASTRO_VIEW_SYSTEM)
-    return EVENT_DONE;
-  sound_play((DosSample *)g_astro_cursor_sound,sound_get_volume());
-  if (g_astro_screen.which_screen == ASTRO_VIEW_SPACE) {
-    g_astro_screen.space_cell.z--;
-    if (g_astro_screen.space_cell.z < 0)
-      g_astro_screen.space_cell.z += 8;
-  }
-  else {
-    g_astro_screen.sector_cell.z--;
-    if (g_astro_screen.sector_cell.z < 0)
-      g_astro_screen.sector_cell.z += 0x14;
-  }
-  astro_cursor_moved();
-  return EVENT_DONE;
+  CURSOR_PREVIOUS_CELL(z);
 }
 
 /** @brief Window callback: redraws the sector grid, the cursor cell and the ship's cell.
@@ -1524,13 +1488,7 @@ void astro_plot_course(signed char under_way)
         }
         else {
           from = system->pos;
-          to.x = to.y = to.z = 0;
-          route.a[0] = from.x;
-          route.a[1] = from.y;
-          route.a[2] = from.z;
-          route.b[0] = to.z;
-          route.b[1] = to.y;
-          route.b[2] = to.x;
+          SET_ROUTE_FROM(from, to, route);
           strcpy(g_course_name,universe_system_name(system));
           course = new (ASTRO_FILE,0x70a) AstroCourse((char *)universe_system_name(system),from,to,0,-1,g_selected.loc.sector,0x20,
                                                     g_selected.loc.system,-1,
@@ -1544,13 +1502,7 @@ void astro_plot_course(signed char under_way)
         AstroStation *station = &sector->stations[g_selected.loc.station];
         strcpy(g_course_name,station->name);
         from = station->pos;
-        to.x = to.y = to.z = 0;
-        route.a[0] = from.x;
-        route.a[1] = from.y;
-        route.a[2] = from.z;
-        route.b[0] = to.z;
-        route.b[1] = to.y;
-        route.b[2] = to.x;
+        SET_ROUTE_FROM(from, to, route);
         course = new (ASTRO_FILE,0x725) AstroCourse(station->name,from,to,0,-1,g_selected.loc.sector,kind,
                                                   g_selected.loc.station,-1,1,astro_course_default_flag());
       }
@@ -1560,13 +1512,7 @@ void astro_plot_course(signed char under_way)
           sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
         }
         from = body->pos;
-        to.x = to.y = to.z = 0;
-        route.a[0] = from.x;
-        route.a[1] = from.y;
-        route.a[2] = from.z;
-        route.b[0] = to.z;
-        route.b[1] = to.y;
-        route.b[2] = to.x;
+        SET_ROUTE_FROM(from, to, route);
         if (((unsigned short)(g_body_states[body->id] & 1) == (unsigned short)1) ? 1 : 0) {
           strcpy(g_course_name,body->name);
         }
@@ -1585,13 +1531,7 @@ void astro_plot_course(signed char under_way)
       from.x = g_astro_screen.space_cell.x * 0x14 + g_astro_screen.sector_cell.x;
       from.y = g_astro_screen.space_cell.y * 0x14 + g_astro_screen.sector_cell.y;
       from.z = g_astro_screen.space_cell.z * 0x14 + g_astro_screen.sector_cell.z;
-      to.x = to.y = to.z = 0;
-      route.a[0] = from.x;
-      route.a[1] = from.y;
-      route.a[2] = from.z;
-      route.b[0] = to.z;
-      route.b[1] = to.y;
-      route.b[2] = to.x;
+      SET_ROUTE_FROM(from, to, route);
       strcpy(g_course_name,astro_sector_name(g_selected.loc.sector));
       if (under_way) {
         course = new (ASTRO_FILE,0x75b) AstroCourse(0,from,to,0,-1,g_selected.loc.sector,-1,-1,-1,0,astro_course_default_flag());

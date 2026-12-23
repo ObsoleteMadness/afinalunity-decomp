@@ -71,6 +71,7 @@ int trek_stat(const char *path, struct stat *info);
 int trek_getch(void);
 int crt_rand(void);
 void crt_srand(unsigned seed);
+int crt_sscanf(const char *text, const char *format, ...);
 char *crt_itoa(int value, char *text, int radix);
 /** Watcom's delay: waits, and keeps the window alive meanwhile. */
 void delay(unsigned milliseconds);
@@ -85,9 +86,15 @@ void delay(unsigned milliseconds);
 #define stat(path, info) trek_stat(path, info)
 #define getch trek_getch
 #define itoa  crt_itoa
+#define sscanf crt_sscanf     /* its "%ld" is the game's long, 32 bits */
 #define rand  crt_rand
 #define srand crt_srand
 #define main  trek_main
+/* The game keeps these answers in a `bool` of one byte, which glibc's 0x2000 for a space does not fit. */
+#define isalnum(c) (isalnum((unsigned char)(c)) != 0)
+#define isdigit(c) (isdigit((unsigned char)(c)) != 0)
+#define isprint(c) (isprint((unsigned char)(c)) != 0)
+#define isspace(c) (isspace((unsigned char)(c)) != 0)
 #if !defined(_WIN32)
 #define stricmp  strcasecmp
 #define strnicmp strncasecmp

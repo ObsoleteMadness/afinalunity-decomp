@@ -966,6 +966,9 @@ int awaycurs_path_append(SpriteWaypoint *path,int *length,int x,int y,int region
   path[*length].y = y;
   (*length)++;
   count++;
+#if !defined(PLATFORM_DOS)                 /* the original takes the first point's facing from what is ahead of the path */
+  if (start == 0) start = 1;
+#endif
   for (j = start; j < *length; ++j) {
     path[j].direction = (signed char)awayteam_facing_for_step(path[j - 1].x, path[j - 1].y, path[j].x, path[j].y);
   }

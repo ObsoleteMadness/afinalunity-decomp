@@ -225,16 +225,16 @@ void menu_scale_model(Object3D *object,float scale)
 
 {
   Model *model;
-  int *part;
+  ModelPoly *part;
   float *vertex;
   int vertex_index;
   int part_index;
   
   model = object->lods->model;
   for (part_index = 0; part_index < model->count; part_index++) {
-    part = &model->polys[part_index].count;
-    for (vertex_index = 0; vertex_index < *part; vertex_index++) {
-      vertex = (float *)(part[3] + vertex_index * VERTEX_BYTES);
+    part = &model->polys[part_index];
+    for (vertex_index = 0; vertex_index < part->count; vertex_index++) {
+      vertex = (float *)((intptr)part->data + vertex_index * VERTEX_BYTES);
       *vertex = *vertex * scale;
       vertex[1] = vertex[1] * scale;
       vertex[2] = vertex[2] * scale;

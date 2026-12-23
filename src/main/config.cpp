@@ -152,6 +152,9 @@ void config_read(void)
             dstp = g_options[opt].path;
             for (copied = 0; copied < LONGEST_PATH; ++copied) {
               if ((bool)isspace(*p)) break;
+#if !defined(PLATFORM_DOS)
+              if (*p == '\0') break;            /* the last line may have no end; MS-DOS copies what follows it */
+#endif
               *dstp++ = *p++;
             }
             if (dstp[-1] != ':' && dstp[-1] != '\\') {

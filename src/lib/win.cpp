@@ -9,7 +9,9 @@
 #include <ctype.h>
 #include <string.h>
 #include <stdio.h>
+#if defined(PLATFORM_DOS)
 #include <dos.h>
+#endif
 #include <math.h>
 #include "classes.h"
 #include "draft_compat.h"

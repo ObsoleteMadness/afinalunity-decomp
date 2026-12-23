@@ -108,7 +108,7 @@ extern int   g_next_pan;                /**< DOS 0x102f84: pan of the next voice
 extern SoundCue g_sound_cues[SOUND_CUE_SLOTS];       /**< DOS 0x102f88: script VM sounds 500-559 */
 extern int   g_mixer_busy;              /**< DOS 0x18ee74: guards sounds_service against itself */
 extern ListNode *g_playing_samples;    /**< DOS 0x18ee78: every sample that plays or waits */
-extern char  g_ambient_name[11];        /**< DOS 0x18ee7c: file of the ambient track, kept while it is switched off */
+extern char  g_ambient_name[14];        /**< DOS 0x18ee7c: file of the ambient track, kept while it is switched off */
 extern signed char g_ambient_loops;     /**< DOS 0x18ee8a */
 extern int   g_ambient_loop_offset;     /**< DOS 0x18ee8c */
 extern int   g_ambient_volume;          /**< DOS 0x18ee90 */
@@ -1365,7 +1365,7 @@ char g_voices_on;
 char g_cd_path[144];
 int g_mixer_busy;
 ListNode *g_playing_samples;
-char g_ambient_name[11];
+char g_ambient_name[14];
 signed char g_ambient_loops;
 int g_ambient_loop_offset;
 int g_ambient_volume;

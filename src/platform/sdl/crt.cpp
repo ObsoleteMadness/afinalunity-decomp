@@ -151,6 +151,9 @@ void critical_error_remove(void) {}
 /* ---- what Watcom's compiler calls ---- */
 extern void *util_alloc_zeroed_array(size_t bytes, char *file, int line);
 void *operator new[](size_t bytes, const char *file, int line) { return util_alloc_zeroed_array(bytes, (char *)file, line); }
+/** The arrays of the operator above come from malloc, and so do the library's own. */
+void operator delete[](void *memory) noexcept { free(memory); }
+void operator delete[](void *memory, size_t) noexcept { free(memory); }
 /** Destroys an array on the stack: the points that use it have nothing to destroy. */
 int crt_wcpp_2_dtor_array(void *, int, void *) { return 0; }
 char ScreenPoint_typesig;

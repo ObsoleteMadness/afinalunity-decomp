@@ -25,7 +25,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <ctype.h>
+#if defined(PLATFORM_DOS)
 #include <io.h>
+#endif
 #include <fcntl.h>
 #include <sys/types.h>
 #include <sys/stat.h>

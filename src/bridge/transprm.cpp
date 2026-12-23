@@ -186,7 +186,8 @@ extern NewwinsButton *g_transporter_selection_up_button;  /**< DOS 0x210a54 */
 extern NewwinsButton *g_transporter_selection_down_button;  /**< DOS 0x210a58 */
 
 /** The lines between the items that the team takes along. [inf] (DOS 0x161298) */
-extern int g_transporter_item_x[];  /**< DOS 0x161298 */
+extern int g_transporter_item_x[];  /**< DOS 0x161298: the edges of the items' boxes, left to right, on both sides of the arrows */
+#define FIRST_RIGHT_BOX 5                   /**< of g_transporter_item_x: the boxes right of the arrows begin here */
 
 
 /** Transporter button C. [inf] (DOS 0x210a5c) */
@@ -219,11 +220,7 @@ extern int g_transporter_crew_voice_ids[];  /**< DOS 0x16125c */
 /** Game clock of the last click on area C. [inf] (DOS 0x210ac8) */
 extern int g_transporter_pad_click_time;  /**< DOS 0x210ac8 */
 
-/** Hit-test left edge table (dword per area). [inf] (DOS 0x1612ac) */
-extern int g_transporter_hit_left[];  /**< DOS 0x1612ac */
 
-/** Hit-test right edge table (dword per area). [inf] (DOS 0x1612b0) */
-extern int g_transporter_hit_right[];  /**< DOS 0x1612b0 */
 
 /** Game clock of the last click on area D. [inf] (DOS 0x210acc) */
 extern int g_transporter_destination_click_time;  /**< DOS 0x210acc */
@@ -896,8 +893,8 @@ int transprm_destination_clicked(NewwinsWindow *window, WinHandler *control, Win
     }
   }
   for (idx = 0; idx < TRANSP_PAD_COUNT; ++idx) {
-    if (mouse_event->x >= g_transporter_hit_left[idx] &&
-        mouse_event->x < g_transporter_hit_right[idx]) {
+    if (mouse_event->x >= g_transporter_item_x[idx + FIRST_RIGHT_BOX] &&
+        mouse_event->x < g_transporter_item_x[idx + FIRST_RIGHT_BOX + 1]) {
       selected_slot = idx + PAD_ITEMS / 2;
     }
   }
@@ -1846,9 +1843,7 @@ MissionParty g_mission_parties[8] = {{{-1}, (int *)mission_equipment_0}, {{0, 2,
     (int *)mission_equipment_4}};
 int g_transporter_crew_voice_ids[9] = {180, 181, 182, 183, 184, 185, 186, 188, 187};
 int g_transporter_row_y[6] = {300, 323, 346, 369, 392, 415};
-int g_transporter_item_x[5] = {71, 125, 179, 233, 286};
-int g_transporter_hit_left[1] = {357};
-int g_transporter_hit_right[4] = {411, 465, 519, 572};
+int g_transporter_item_x[10] = {71, 125, 179, 233, 286, 357, 411, 465, 519, 572};
 MapMarkPlace g_transporter_slot_pos_table[9] = {{418, 415}, {418, 415}, {213, 339}, {272, 343}, {104, 356}, {302, 373}, {213, 339},
     {177, 326}, {302, 373}};
 TranspSoundEntry g_transp_sounds[TRANSP_SOUND_COUNT] = {{"scann.mac", 1}, {"dooropen.rac", 0}, {"doorclos.mac", 0}, {"trnscnfm.rac", 0}};

@@ -216,6 +216,9 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   char far_mesh_name[16];
   char near_mesh_name[16];
   char damage_name[16];
+#if !defined(PLATFORM_DOS)
+  char default_tactics[16];   /* used after the block that the original declares it in */
+#endif
   Model *mesh;
   MaterialLib *material_table;
 
@@ -239,7 +242,9 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
     }
   }
   if (tactics_filename == 0 && (load_flags & SHIP_HAS_TACTICS ? 1 : 0)) {
+#if defined(PLATFORM_DOS)
     char default_tactics[16];
+#endif
 
     strcpy(default_tactics,g_ship_names[ship_type]);
     strcat(default_tactics,".bin");

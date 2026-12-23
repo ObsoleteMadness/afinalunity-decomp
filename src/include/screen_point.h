@@ -12,7 +12,9 @@ public:
     ScreenPoint();                                      /**< DOS 0x42e6c screen_point_ctor */
     ScreenPoint(short px,short py);                     /**< DOS 0x50b28 astromap_coord2_init */
     ScreenPoint(const ScreenPoint &source);           /**< DOS 0x50960 */
+#if defined(__WATCOMC__)          /* other compilers would keep the count of a new[] for it, which util_free does not know */
     ~ScreenPoint() {}                                   /**< trivial, see above */
+#endif
     ScreenPoint &operator=(const ScreenPoint &source);  /**< DOS 0x42da0 */
     void set_x(short value);                            /**< DOS 0x42df4 */
     void set_y(short value);                            /**< DOS 0x42dd8 */

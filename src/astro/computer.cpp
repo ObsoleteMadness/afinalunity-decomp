@@ -142,7 +142,12 @@ Computer::Computer()
   void *state;
 
   state = (void *)resmgr_load("COMPSTAT",&size);
+#if defined(PLATFORM_DOS)
   memcpy(hidden,state,COMPUTER_SAVED_BYTES);
+#else                                      /* the file is shorter than the state: the rest has no readings */
+  memset(hidden,0,COMPUTER_SAVED_BYTES);
+  memcpy(hidden,state,size < COMPUTER_SAVED_BYTES ? size : COMPUTER_SAVED_BYTES);
+#endif
   FILE_NUMBERS(hidden,COMPUTER_SAVED_BYTES,COMPUTER_SAVED_FIELDS);
   resmgr_free(state);
 }
@@ -573,45 +578,54 @@ void Computer::free_bitmaps()
 /** @brief Loads computer.db and allocates the text line index (0x400 lines).
  *  @note [asm] DOS VA 0x55b4f, 166 bytes. */
 #if !defined(PLATFORM_DOS)
-/** Gives computer.db the computer's layout: the file as it is, then its entries again with pointers of the right size, which the offsets now name. */
+/** Gives computer.db the computer's layout: its entries with pointers of the right size, the root first, then the entries of the file as they
+ *  are, for their texts and pictures. */
 static int *computer_unpack_database(char *file,int size)
 {
   int count;
   int i;
   int k;
-  int used;
+  int headers;
   int *database;
   int *offsets;
+  int *file_offsets;
+  char *file_entries;
   char *entries;
 
-  count = FILE_32(*(int *)file);
-  FILE_NUMBERS(file,(count + 2) * sizeof(int),"i");
-  used = size;
+  FILE_NUMBERS(file,sizeof(int),"i");
+  count = *(int *)file;
+  file_offsets = (int *)file + 1;
+  FILE_NUMBERS(file_offsets,(count + 1) * sizeof(int),"i");
+  file_entries = (char *)(file_offsets + count + 1);
+  headers = 0;
   for (i = 0; i < count; i++) {
-    short children = FILE_16(*(short *)(file + (count + 2) * sizeof(int) + ((int *)file)[1 + i]));
-    used += sizeof(ComputerDbEntry) + children * sizeof(void *);
+    headers += sizeof(ComputerDbEntry) + FILE_16(*(short *)(file_entries + file_offsets[i])) * sizeof(void *);
   }
-  database = (int *)mem_alloc(used,"ZIPLOAD","..\\astro\\computer.cpp",__LINE__);
-  memcpy(database,file,size);
+  database = (int *)mem_alloc(size + headers,"ZIPLOAD","..\\astro\\computer.cpp",__LINE__);
+  memcpy(database,file,file_entries - file);
   offsets = database + 1;
   entries = (char *)(offsets + count + 1);
-  used = (char *)database + size - entries;
+  memcpy(entries + headers,file_entries,file + size - file_entries);
+  headers = 0;
   for (i = 0; i < count; i++) {
-    const char *from = file + (entries - (char *)database) + ((int *)file)[1 + i];
-    ComputerDbEntry *entry = (ComputerDbEntry *)(entries + used);
+    ComputerDbEntry *entry = (ComputerDbEntry *)(entries + headers);
+    const char *from = (const char *)layout_load(entry,file_entries + file_offsets[i],COMPUTER_ENTRY_FIELDS,1);
 
-    from = (const char *)layout_load(entry,from,COMPUTER_ENTRY_FIELDS,1);
     layout_load(entry->children,from,"p",entry->child_count);
-    offsets[i] = used;
-    used += sizeof(ComputerDbEntry) + entry->child_count * sizeof(void *);
+    offsets[i] = headers;
+    headers += sizeof(ComputerDbEntry) + entry->child_count * sizeof(void *);
   }
   for (i = 0; i < count; i++) {
     ComputerDbEntry *entry = (ComputerDbEntry *)(entries + offsets[i]);
 
+    if (entry->title != 0) entry->title += headers;
+    if (entry->heading != 0) entry->heading += headers;
+    if (entry->description != 0) entry->description += headers;
+    if (entry->picture != 0) entry->picture += headers;
     for (k = 0; k < entry->child_count; k++) {
       int child;
 
-      for (child = 0; child < count && ((int *)file)[1 + child] != (intptr)entry->children[k]; child++)
+      for (child = 0; child < count && file_offsets[child] != (intptr)entry->children[k]; child++)
         ;
       if (child == count)
         sttng_fatal_error(EXIT_INTERNAL_ERROR,"computer.db\n",config_error_exit_code());

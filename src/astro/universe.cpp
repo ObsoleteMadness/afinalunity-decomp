@@ -262,6 +262,11 @@ void universe_load(AstroSector **out)
     body = sec->bodies;
     for (j = 0; j < sec->body_count; j++) {
       body->name += (intptr)strings;
+#if !defined(PLATFORM_DOS)                 /* the original reads whatever is beside the table for the kinds without an encounter */
+      if (body->kind < ASTRO_KIND_ION_STORM || body->kind > ASTRO_KIND_SUBSPACE_VORTEX)
+        body->encounter = 0;
+      else
+#endif
       body->encounter = (g_body_encounters - ASTRO_KIND_ION_STORM)[body->kind];
       body++;
     }

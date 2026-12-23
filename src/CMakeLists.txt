@@ -43,6 +43,13 @@ file(GLOB TREK_PLATFORM_SOURCES CONFIGURE_DEPENDS platform/sdl/*.c platform/sdl/
 set(TREK_LAYOUT -funsigned-char -fpack-struct=1 -fno-strict-aliasing -fwrapv -fno-delete-null-pointer-checks
     -include ${CMAKE_CURRENT_SOURCE_DIR}/platform/sdl/compat.h)
 
+# The original reads a few locals before it sets them: start them all at 0, so that every system does the same.
+include(CheckCXXCompilerFlag)
+check_cxx_compiler_flag(-ftrivial-auto-var-init=zero TREK_HAS_AUTO_INIT)
+if(TREK_HAS_AUTO_INIT)
+  list(APPEND TREK_LAYOUT -ftrivial-auto-var-init=zero)
+endif()
+
 add_library(trek_game OBJECT ${TREK_SOURCES})
 target_compile_definitions(trek_game PRIVATE PLATFORM_SDL)
 target_include_directories(trek_game PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} include)

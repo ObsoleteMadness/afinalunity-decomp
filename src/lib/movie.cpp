@@ -530,7 +530,12 @@ int g_sound_irq = 5;
 int g_sound_dma = 1;
 int g_video_mode = 1;
 byte g_movie_palette_data;
-unsigned char g_frame_pixels[SCREEN_WIDTH * SCREEN_HEIGHT] = {0};   /**< the picture that the game draws in; DOS 0x105350 */
+#if defined(PLATFORM_DOS)
+#define FRAME_SPARE 0
+#else
+#define FRAME_SPARE SCREEN_WIDTH        /**< a window that slides out at the right writes past the last line */
+#endif
+unsigned char g_frame_pixels[SCREEN_WIDTH * SCREEN_HEIGHT + FRAME_SPARE] = {0};   /**< the picture that the game draws in; DOS 0x105350 */
 void *g_frame_buffer = g_frame_pixels;
 int g_vesa_banks_per_window;
 signed char g_movies_enabled;

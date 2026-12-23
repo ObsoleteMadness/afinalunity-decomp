@@ -13,7 +13,7 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
-#include "speech_window.h"
+#include "newwins.h"
 extern void *g_latest_voice_file;  /**< DOS 0x1683b4 */
 extern void *g_previous_voice_file;  /**< DOS 0x1683b8 */
 extern void *g_oldest_voice_file;  /**< DOS 0x1683bc */
@@ -48,14 +48,14 @@ struct StockFailEntry {
  * @brief Display a speech bubble for an object if it is visible (flag 0x20) and text is non-null.
  * @note [asm] DOS VA 0xafc64
  *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
-void Object::show_line(char *text, void *voice)
+void Object::show_line(char *text, char *voice)
 {
   if (IS_CLEAR(this->flags.packed, 0x20)) {
     return;
   }
   if (text != 0) {
     sound_set_pan(0, (this->x - 0x140) * 0x4c + 0x8000);
-    SpeechWindow *bubble = new (TALK_FILE, 0x4b) SpeechWindow(
+    TalkWindow *bubble = new (TALK_FILE, 0x4b) TalkWindow(
       g_screen_width >> 1, g_screen_height >> 1, text, this->id, voice, -1, -1);
     newwins_run_window_events((NewwinsWindow *)bubble, 1);
     delete bubble;
@@ -214,7 +214,7 @@ void talk_dispatch_line(int world, Object *actor, byte *speaker_id, char *str,
   case '|':
     sound_set_pan(0, (speaker_obj->x - 0x140) * 0x4c + 0x8000);
     {
-      SpeechWindow *bubble = new (TALK_FILE, 0xf6) SpeechWindow(
+      TalkWindow *bubble = new (TALK_FILE, 0xf6) TalkWindow(
         g_screen_width >> 1, g_screen_height >> 1, str + 1, (int)speaker_id,
         talk_format_voice_name('l', (uint)speaker_id, voice_group, voice_subgroup, voice_id), 0x1e, 0x20);
       newwins_run_window_events((NewwinsWindow *)bubble, 1);
@@ -225,7 +225,7 @@ void talk_dispatch_line(int world, Object *actor, byte *speaker_id, char *str,
   default:
     sound_set_pan(0, (speaker_obj->x - 0x140) * 0x4c + 0x8000);
     {
-      SpeechWindow *bubble = new (TALK_FILE, 0x101) SpeechWindow(
+      TalkWindow *bubble = new (TALK_FILE, 0x101) TalkWindow(
         g_screen_width >> 1, g_screen_height >> 1, str, (int)speaker_id,
         talk_format_voice_name('t', (uint)speaker_id, voice_group, voice_subgroup, voice_id), -1, -1);
       newwins_run_window_events((NewwinsWindow *)bubble, 1);
@@ -240,7 +240,7 @@ void talk_dispatch_line(int world, Object *actor, byte *speaker_id, char *str,
  * @brief Format a voice (.vac) filename into the static buffer and rotate the 3-slot history ring.
  * @note [asm] DOS VA 0xb04fb
  */
-byte * talk_format_voice_name(int prefix_char, uint speaker_id, int group, int subgroup, int line_id)
+char *talk_format_voice_name(int prefix_char, uint speaker_id, int group, int subgroup, int line_id)
 {
   if (line_id == -1 || subgroup == -1 || line_id == -1) {
     return 0;
@@ -261,7 +261,7 @@ byte * talk_format_voice_name(int prefix_char, uint speaker_id, int group, int s
     g_previous_voice_file = g_latest_voice_file;
     g_latest_voice_file = dst;
     strcpy(dst, g_vac_filename);
-    return (byte *)g_vac_filename;
+    return g_vac_filename;
   }
 }
 

@@ -13,7 +13,6 @@
 #include "sprite.h"
 #include "newwins.h"
 #include "resmgr.h"
-#include "choice_window.h"
 #define NOPROTO_bridge_load_sounds
 #define NOPROTO_bridge_update_hover_label
 #define NOPROTO_bridge_toggle_viewscreen
@@ -509,20 +508,6 @@ void bridge_refresh_viewscreen_ship(void)
   return;
 }
 
-struct ReplayMenuItem {
-  char *text;
-  int id;
-};
-
-/** A menu of labeled actions, used for hails, turbolift stops, and conversation history. */
-class ReplayMenu {
-public:
-  ReplayMenu(int x, int y, ReplayMenuItem *items, int count);  /**< DOS 0x1da38 */
-  ~ReplayMenu();                                              /**< DOS 0x1dece */
-  void *operator new(size_t size, const char *file, int line) { return util_alloc_zeroed(size, file, line); }
-  void operator delete(void *p) { util_free(p); }
-  byte data[0x90];
-};
 
 void object_unload(Object *object);
 /** @brief Select a hail target from the objects in a room.
@@ -541,7 +526,7 @@ int bridge_choose_occupant(void *world, void *room, void *action, char *emptyMes
   int *roomData;
   signed char loaded;
   int count;
-  ReplayMenuItem items[10];
+  PopupMenuRow items[10];
   Object *object;
   ListNode *rooms;
   ListNode *node;
@@ -570,8 +555,8 @@ int bridge_choose_occupant(void *world, void *room, void *action, char *emptyMes
         if (selectable) {
           if (filter == 0 || object->spriteId != -1 || object->spriteId == -2) {
             if (count < 10) {
-              items[count].text = object->name;
-              items[count].id = object->id;
+              items[count].label = object->name;
+              items[count].command = object->id;
               unload[count] = loaded ? object : 0;
               count++;
             }
@@ -592,24 +577,24 @@ int bridge_choose_occupant(void *world, void *room, void *action, char *emptyMes
         result = EVENT_DONE;
       }
       else {
-        ReplayMenu *menu;
+        PopupMenuWindow *menu;
         int choice;
         // Give this object priority when it appears in the hail menu.
         char found = 0;
         for (i = 0; i < count; ++i) {
-          if (items[i].id == 0x5f0401) {
+          if (items[i].command == 0x5f0401) {
             found = 1;
             break;
           }
         }
         if (found) {
-          ReplayMenuItem first;
+          PopupMenuRow first;
           first = items[0];
           items[0] = items[i];
           items[i] = first;
         }
-        menu = new ("..\\bridge\\bridge.cpp", 0x268) ReplayMenu((int)x, (int)y, items, count);
-        choice = newwins_run_window_events((NewwinsWindow *)menu, 1);
+        menu = new ("..\\bridge\\bridge.cpp", 0x268) PopupMenuWindow((int)x, (int)y, items, count);
+        choice = newwins_run_window_events(menu, 1);
         delete menu;
         for (i = 0; i < count; ++i) {
           if (unload[i] != 0) {
@@ -737,8 +722,8 @@ int bridge_room_empty(NewwinsWindow *unusedWindow, WinHandler *event)
       DosSample *closeSound = sound_load_sample("doorclos.mac", 0, 0);
       g_bridge_right_door->set_animation(1);
       sprite_wait_animation(&g_sprite_list, g_bridge_right_door);
-      ReplayMenu *menu = new ("..\\bridge\\bridge.cpp", 0x312) ReplayMenu(0x1bf, 0x55, (ReplayMenuItem *)&g_text_transporter, 3);
-      result = newwins_run_window_events((NewwinsWindow *)menu, 1);
+      PopupMenuWindow *menu = new ("..\\bridge\\bridge.cpp", 0x312) PopupMenuWindow(0x1bf, 0x55, (PopupMenuRow *)&g_text_transporter, 3);
+      result = newwins_run_window_events(menu, 1);
       delete menu;
       if (result == EVENT_CLOSE) {
         result = EVENT_DONE;
@@ -960,20 +945,20 @@ void bridge_previous_conversation(void)
   int count = lists_count((void *)g_replay_list);
   if (count != 0) {
     char text[10][30];
-    ReplayMenuItem items[10];
-    ReplayMenu *menu;
+    PopupMenuRow items[10];
+    PopupMenuWindow *menu;
     int index;
     int choice;
-    items[0].text = text[0];
-    items[0].id = 0;
+    items[0].label = text[0];
+    items[0].command = 0;
     strcpy(text[0], "Previous conversation");
     for (index = 1; index < count; ++index) {
       crt_sprintf(text[index], "Conversation %d", index);
-      items[index].text = text[index];
-      items[index].id = index;
+      items[index].label = text[index];
+      items[index].command = index;
     }
-    menu = new ("..\\bridge\\bridge.cpp", 0x447) ReplayMenu(10, 10, items, count);
-    choice = newwins_run_window_events((NewwinsWindow *)menu, 1);
+    menu = new ("..\\bridge\\bridge.cpp", 0x447) PopupMenuWindow(10, 10, items, count);
+    choice = newwins_run_window_events(menu, 1);
     delete menu;
     if (choice >= 0) {
       char *transcript = converse_replay_text(choice);
@@ -981,8 +966,8 @@ void bridge_previous_conversation(void)
         char *lines[2];
         lines[0] = transcript;
         lines[1] = 0;
-        ChoiceWindow *window = new ("..\\bridge\\bridge.cpp", 0x455) ChoiceWindow(320, 200, lines, 1);
-        newwins_run_window_events((NewwinsWindow *)window, 1);
+        ScrollTextWindow *window = new ("..\\bridge\\bridge.cpp", 0x455) ScrollTextWindow(320, 200, lines, 1);
+        newwins_run_window_events(window, 1);
         delete window;
         mem_free(transcript, "..\\bridge\\bridge.cpp", 0x459);
       }

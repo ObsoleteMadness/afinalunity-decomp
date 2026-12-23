@@ -35,7 +35,7 @@ struct WindowBorderTheme {
 /** A window with a border that can be dragged (newwins_frame_init, 0x84 bytes).  The game clock stops while one is open. */
 class FramedWindow : public NewwinsWindow {
 public:
-    FramedWindow(void *parent,int x,int y,WindowBorderTheme *theme);
+    FramedWindow(NewwinsWindow *parent, int left, int top, void *style);
     ~FramedWindow();
     int drag_handler, drop_handler;   /**< +0x38 the main window's handlers while the frame is dragged */
     int drag_x, drag_y;            /**< +0x40 where the mouse took hold of the border, -1 when never dragged */
@@ -57,8 +57,8 @@ public:
 /** A framed text spoken by someone (newwins_talk_open, 0x158 bytes). */
 class TalkWindow : public FramedWindow {
 public:
-    TalkWindow();
-    ~TalkWindow();
+    TalkWindow(int x, int y, char *text, int speaker, char *voice, int talk_animation, int rest_animation);   /**< DOS 0x1e3d0 */
+    ~TalkWindow();                 /**< DOS 0x1ebda */
     int speaker;                   /**< +0x84 an object id, -1 for none */
     int close_time;                /**< +0x88 */
     Sprite portrait;               /**< +0x8c */
@@ -69,11 +69,23 @@ public:
     void stop_talking();   /**< DOS 0x1e0f6: Ends the speech of a talk box: frees the voice and puts the portrait and the speaker's... */
 };
 
+/** A question with the portrait of who asks it and up to three answers (0x14c bytes). */
+class QuestionWindow : public FramedWindow {
+public:
+    QuestionWindow(int x, int y, char *text, char **answers, int speaker, char *voice);   /**< DOS 0x1ffb2 */
+    ~QuestionWindow();             /**< DOS 0x20655 */
+    int speaker;                   /**< +0x84 */
+    int close_time;                /**< +0x88 */
+    Sprite portrait;               /**< +0x8c */
+    DosSample *voice;              /**< +0x144 always 0 */
+    char **lines;                  /**< +0x148 the wrapped text */
+};
+
 /** A question without a portrait (newwins_question_open, 0x88 bytes). */
 class QuestionFrame : public FramedWindow {
 public:
-    QuestionFrame();
-    ~QuestionFrame();
+    QuestionFrame(int x, int y, char *text, char **answers);   /**< DOS 0x206df */
+    ~QuestionFrame();              /**< DOS 0x20c2d */
     char **lines;                  /**< +0x84 the wrapped text */
 };
 
@@ -82,8 +94,8 @@ class NewwinsButton;
 /** A framed list of paragraphs to choose from, with scroll buttons (newwins_create_scrolling_text, 0xa4 bytes). */
 class ScrollTextWindow : public FramedWindow {
 public:
-    ScrollTextWindow();
-    ~ScrollTextWindow();
+    ScrollTextWindow(int left, int top, char **paragraphs, int count);   /**< DOS 0x1f472 */
+    ~ScrollTextWindow();           /**< DOS 0x1fd66 */
     int count;                     /**< +0x84 */
     char ***paragraphs;            /**< +0x88 the wrapped lines of each, ended by 0 */
     int first_paragraph, first_line;   /**< +0x8c the line at the top */
@@ -101,8 +113,8 @@ struct PopupMenuRow {
 /** A popup menu (newwins_build_popup_menu, 0x90 bytes). */
 class PopupMenuWindow : public FramedWindow {
 public:
-    PopupMenuWindow();
-    ~PopupMenuWindow();
+    PopupMenuWindow(int left, int top, PopupMenuRow *rows, int row_count);   /**< DOS 0x1da38 */
+    ~PopupMenuWindow();            /**< DOS 0x1dece */
     int row_count;                 /**< +0x84 */
     PopupMenuRow *rows;            /**< +0x88 */
     NewwinsWindow *backdrop;       /**< +0x8c covers the screen: a click outside closes the menu */
@@ -112,7 +124,7 @@ public:
 class NewwinsButton : public NewwinsWindow {
 public:
     /** DOS 0x1c959 (newwins_button_init). */
-    NewwinsButton(void *parent,int left,int top,int right,int bottom,void *up,void *down,void *off,void *callback);   /**< DOS 0x1c959 */
+    NewwinsButton(NewwinsWindow *parent, int left, int top, int right, int bottom, void *normal_image, void *pressed_image, void *disabled_image, void *on_click);   /**< DOS 0x1c959 */
     ~NewwinsButton();                                   /**< DOS 0x1cad6 newwins_button_destroy */
     void operator delete(void *p) { util_free(p); }
     void *operator new(size_t size,const char *file,int line) { return util_alloc_zeroed(size,file,line); }

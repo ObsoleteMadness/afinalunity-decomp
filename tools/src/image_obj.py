@@ -69,7 +69,7 @@ class Omf:
 
 # placeholder classes that stand for a constructor whose class is not declared in that file: the constructor's address
 PLACEHOLDER_CTORS = {"NEW_game_window": 0x1ae45, "NEW_newwins_button": 0x1c959, "NEW_mrg_file": 0x21aa9, "NEW_sprite": 0x23ce6,
-                     "NEW_astro_course": 0x5223d}
+                     "NEW_astro_course": 0x5223d, "newwins_window_init": 0x1ae45}
 
 def main():
     import argparse

@@ -588,7 +588,7 @@ the better base, and trekNinja is not developed further.
 Progress, eighth pass on 2026-12-14: the converse module (0x9ac1c–0x9e294); two idioms that were thought to be compiler-build gaps.
 - **newobj/converse.cpp: 15 of 15 byte-identical.**  It replaces the drafts in converse_near.cpp/converse_exact.cpp.  The records are
   typed (`Conversation`, `ConvSituation`, `Response`, `ConvText`, `ChangeAct`, `ResponseRecord`, `TextRecord`), and the speech and
-  choice windows are the classes `SpeechWindow` (0x158) and `ChoiceWindow` (0xa4) with inline `new`/`delete`.  0x9d5f6 was mislabelled
+  choice windows are the classes `TalkWindow` (0x158) and `ScrollTextWindow` (0xa4) of `newwins.h` with inline `new`/`delete`.  0x9d5f6 was mislabelled
   `converse_run_chorus`.  It is `converse_replay_text`: it builds the transcript of one replay record ("Chorus" is the name used when the
   speaker is not a crew member).  0x9ac1c is `converse_run_situation`.
 - **`dec [n]` is `while (n--)`.**  Watcom 10.0a turns `while (n--)` (and `n-- != 0`) into `dec [n]; cmp [n],-1; je`, the original's

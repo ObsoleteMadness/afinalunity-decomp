@@ -9,7 +9,7 @@ R = pathlib.Path(__file__).resolve().parents[2]; PY = sys.executable
 
 def span(s, name):
     """(start, end) of the function definition `name` with its doc comment."""
-    for m in re.finditer(r"^[A-Za-z_][^\n;{}=#]*?\b%s\s*\(" % re.escape(name), s, re.M):
+    for m in re.finditer(r"^(?:[A-Za-z_][^\n;{}=#]*?\b)?%s\s*\(" % re.escape(name), s, re.M):
         i = m.end(); d = 1
         while d and i < len(s): d += {"(": 1, ")": -1}.get(s[i], 0); i += 1
         if not re.match(r"\s*(//[^\n]*)?\s*(:[^{;]*)?\{", s[i:]): continue

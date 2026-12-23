@@ -26,7 +26,7 @@ def main():
     for v in decl:
         k=next((k for k in range(st,len(rest)) if re.search(r'\b%s\b'%v,rest[k])),None)
         if k is not None and '[' not in decl[v] and re.match(r'\s+(for \()?%s = '%v,rest[k]): at[v]=k
-    void=re.search(r'\bvoid \*?%s'%re.escape(fn),s[a:b]) and 1
+    void='::' in fn and fn.split('::')[0]==fn.split('::')[1].lstrip('~') or re.search(r'\bvoid \*?%s'%re.escape(fn),s[a:b]) and 1
     X={'if (0) return%s;'%('' if void else ' 0'):'ret','int unused1;':4,'int unused2;':4,'char unused3;':1,'short unused4;':2}
     # places for a declaration: in front of any function-scope statement up to its first use ('#k' marks line k in the list)
     marks=[k for k in range(st,len(rest)) if re.match(r'  [\w*(+-]',rest[k]) and not re.match(r'  (else|case|default|\w+:)',rest[k]) and re.search(r'([;{}]|\*/|^\s*)$',rest[k-1].rstrip())]
@@ -120,5 +120,5 @@ def main():
                 ties=[i for i in range(len(B)) if int(R[i][0]/10+.5)==c0]; i=rg.choice(ties); level=R[i][0]; cur=R[i][1]; fixed=[cur]
             else: fixed=None
         print('end',fn,best,n)
-        pathlib.Path(f'build/w10/c/place_{fn}.txt').write_text(make(bestc),encoding='utf-8')
+        pathlib.Path(f'build/w10/c/place_{fn.replace("::","_")}.txt').write_text(make(bestc),encoding='utf-8')
 if __name__=='__main__': main()

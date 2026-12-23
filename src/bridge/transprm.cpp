@@ -1110,27 +1110,17 @@ int transprm_energize_bar_mouse(NewwinsWindow *window, WinHandler *control, WinI
   return EVENT_DONE;
 }
 
-/** A menu at (x, y) with one row per PopupMenuRow (the same window as bridge.cpp's ReplayMenu). */
-class RoomMenu {
-public:
-  RoomMenu(int x, int y, PopupMenuRow *rows, int count);   /**< DOS 0x1da38 */
-  ~RoomMenu();                                             /**< DOS 0x1dece */
-  void *operator new(size_t size, const char *file, int line) { return util_alloc_zeroed(size, file, line); }
-  void operator delete(void *p) { util_free(p); }
-  byte data[0x90];
-};
-
 /** @brief Click on the transporter console: pops up the menu with the ways out of the room.
  *  @return the chosen row, or -2 to stay.
  *  @note DOS VA 0x68036, 212 bytes. */
 int transprm_exit_menu(void)
 {
   int choice;
-  RoomMenu *menu;
+  PopupMenuWindow *menu;
 
   speeches_transporter_open();
-  menu = new ("..\\bridge\\transprm.cpp",0x5e7) RoomMenu(0, 0x6f, (PopupMenuRow *)&g_text_bridge, 3);
-  choice = (short)newwins_run_window_events((NewwinsWindow *)menu, 1);
+  menu = new ("..\\bridge\\transprm.cpp",0x5e7) PopupMenuWindow(0, 0x6f, (PopupMenuRow *)&g_text_bridge, 3);
+  choice = (short)newwins_run_window_events(menu, 1);
   delete menu;
   if (choice == EVENT_CLOSE) {
     choice = -2;

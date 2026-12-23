@@ -136,7 +136,7 @@ struct Object {
     void diff_apply_screen();   /**< DOS 0xad042: Restores an object's saved phaser reactions and rebases their timers. */
     void diff_record_screen_move(int screen);   /**< DOS 0xad301: Records an object's new screen, or removes a diff when it returns. */
     void diff_write_chain(CoreDiff *record);   /**< DOS 0xaf2cd: Builds the core record to save for a member of a crew list. */
-    void show_line(char *text, void *voice);   /**< DOS 0xafc64: Display a speech bubble for an object if it is visible (flag 0x20) and text is non-null. */
+    void show_line(char *text, char *voice);   /**< DOS 0xafc64: Display a speech bubble for an object if it is visible (flag 0x20) and text is non-null. */
     int walk_to(Point16 *destination, void *done);   /**< DOS 0x3c405: Finds a path for a crew member and starts the walk. */
     void describe_use(Object *target);   /**< DOS 0x378c4: Puts "Use tricorder on door" into the status buffer. An object can bring its own... */
 };

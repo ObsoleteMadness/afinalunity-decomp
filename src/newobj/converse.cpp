@@ -19,8 +19,7 @@
 #include "object.h"
 #include "results.h"
 #include "sprite.h"
-#include "choice_window.h"
-#include "speech_window.h"
+#include "newwins.h"
 #include "trace.h"
 #include <ctype.h>
 #include <stdio.h>
@@ -51,7 +50,7 @@ DosSample *sound_open_stream(int cue, char *name, signed char loop, int loop_off
 char  sound_is_playing(void *sample);                                /**< DOS 0x225b8 */
 void  sound_free_sample(void *sample);                               /**< DOS 0x221b8 */
 int   key_read();                                                    /**< DOS 0x283d0 */
-void *talk_format_voice_name(int type, int speaker, int group, int subgroup, int id);   /**< DOS 0xb04fb: the voice file name of a line */
+char *talk_format_voice_name(int type, int speaker, int group, int subgroup, int id);   /**< DOS 0xb04fb: the voice file name of a line */
 extern Object *g_action_object;                                      /**< DOS 0x2115c0 the object of the outermost action */
 extern NewwinsWindow g_main_window;                                         /**< DOS 0x18aa44 */
 extern int g_sound_volume;                                           /**< DOS 0x102ac4 */
@@ -360,8 +359,8 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
     }
     int choice;
     if (count > 1) {
-        ChoiceWindow *window = new (CONVERSE_FILE, 0x122) ChoiceWindow(0x140, 200, texts, count);
-        choice = newwins_run_window_events((NewwinsWindow *)window, 6);
+        ScrollTextWindow *window = new (CONVERSE_FILE, 0x122) ScrollTextWindow(0x140, 200, texts, count);
+        choice = newwins_run_window_events(window, 6);
         delete window;
         response = responses[choice];
     } else {
@@ -430,9 +429,9 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
         if (speaker_object != 0)
             sound_set_pan(0, (speaker_object->x - 0x140) * 0x4c + 0x8000);
         newwins_run_window_events(&g_main_window, RUN_ONCE_RESTING);
-        SpeechWindow *bubble = new (CONVERSE_FILE, 0x17e) SpeechWindow(0x140, 200, texts[choice], speaker,
+        TalkWindow *bubble = new (CONVERSE_FILE, 0x17e) TalkWindow(0x140, 200, texts[choice], speaker,
             talk_format_voice_name(0, speaker, voice_group, voice_subgroup, voice_id), g_talk_animation, g_idle_animation);
-        newwins_run_window_events((NewwinsWindow *)bubble, 6);
+        newwins_run_window_events(bubble, 6);
         delete bubble;
     }
     cpputils_grow_array(&g_replay_record, &g_replay_capacity, g_replay_used + 6, 1, "replay");
@@ -513,9 +512,9 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
                 if (responder != 0)
                     sound_set_pan(0, (responder->x - 0x140) * 0x4c + 0x8000);
                 newwins_run_window_events(&g_main_window, RUN_ONCE_RESTING);
-                SpeechWindow *bubble = new (CONVERSE_FILE, 0x1fa) SpeechWindow(0x140, 200, reply, who,
+                TalkWindow *bubble = new (CONVERSE_FILE, 0x1fa) TalkWindow(0x140, 200, reply, who,
                     talk_format_voice_name(0, who, text->voice.group, text->voice.subgroup, text->voice.id), talk, idle);
-                newwins_run_window_events((NewwinsWindow *)bubble, 6);
+                newwins_run_window_events(bubble, 6);
                 delete bubble;
             }
         }

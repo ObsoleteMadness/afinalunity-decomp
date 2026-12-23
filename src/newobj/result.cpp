@@ -8,9 +8,9 @@
  *  The records are declared in results.h; docs/engine/script-vm.md describes what each result does. */
 #include "codes.h"
 #include "platform.h"
-#include "choice_window.h"
-#include "computer.h"
 #include "newwins.h"
+int newwins_run_window_events(NewwinsWindow *window, int mode);
+#include "computer.h"
 #include "diff.h"
 #include "energize.h"
 #include "hail.h"
@@ -340,7 +340,7 @@ int result_alter(CTX *ctx, AlterR *result)
                         object->height = height;
                         if (result->anim != anim) {
                             do {
-                                ((QuestionWindow *)&g_main_window)->run(9);
+                                newwins_run_window_events(&g_main_window, 9);
                                 screen_update_frame();
                                 if (object->sprite->get_flags() & 4) {
                                     break;
@@ -760,7 +760,7 @@ int result_screen(CTX *ctx, ScreenR *result)
                 }
                 deadline = g_game_clock + 0x61;
                 for (now = g_game_clock; now < deadline; now = g_game_clock) {
-                    ((QuestionWindow *)&g_main_window)->run(9);
+                    newwins_run_window_events(&g_main_window, 9);
                 }
                 for (node = (ListNode *)g_vmstate->awayTeam; node != 0; node = node->next) {
                     member = (Object *)node->data;
@@ -1074,9 +1074,9 @@ int result_choice(CTX *ctx, ChoiceR *result)
     answers[1] = result->choice[1];
     answers[2] = 0;
     window = new ("..\\newobj\\result.cpp", 0x622) QuestionWindow(result->x, result->y, result->question, answers, result->target, 0);
-    answer = window->run(1);
+    answer = newwins_run_window_events(window, 1);
     delete window;
-    ((QuestionWindow *)&g_main_window)->run(7);
+    newwins_run_window_events(&g_main_window, 7);
     if (answer == 0) {
         if (result->branches[0] != 0) {
             status = result_run_list(ctx, result->branches[0]);

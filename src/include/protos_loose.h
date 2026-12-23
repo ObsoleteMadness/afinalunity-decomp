@@ -2312,12 +2312,6 @@ bool movie_play_cinematic_sequence(char *filename);
 #ifndef NOPROTO_newwins_free_images
 void newwins_free_images(void);
 #endif
-#ifndef NOPROTO_newwins_window_init
-NewwinsWindow *newwins_window_init(NewwinsWindow *self, NewwinsWindow *parent, int left, int top, int right, int bottom, int saves_background);
-#endif
-#ifndef NOPROTO_newwins_window_destroy
-NewwinsWindow *newwins_window_destroy(NewwinsWindow *window, int);
-#endif
 #ifndef NOPROTO_newwins_restore_saved
 void newwins_restore_saved(const WindowBackingStore *backing, const WindowRect *rect);
 #endif
@@ -2345,20 +2339,8 @@ int newwins_button_press(NewwinsButton *button,WinHandler *item,WinInput *event)
 #ifndef NOPROTO_newwins_button_hover
 int newwins_button_hover(NewwinsButton *button,WinHandler *item,WinInput *event);
 #endif
-#ifndef NOPROTO_newwins_button_init
-NewwinsButton *newwins_button_init(NewwinsButton *self,NewwinsWindow *parent,int left,int top, int right,int bottom,void *normal_image,void *pressed_image,void *disabled_image, int on_click);
-#endif
-#ifndef NOPROTO_newwins_button_destroy
-NewwinsButton *newwins_button_destroy(NewwinsButton *self,int delete_flags);
-#endif
 #ifndef NOPROTO_newwins_icon_file
 char *newwins_icon_file(int id);
-#endif
-#ifndef NOPROTO_newwins_frame_init
-FramedWindow *newwins_frame_init(FramedWindow *self,NewwinsWindow *parent,int left,int top, void *style);
-#endif
-#ifndef NOPROTO_newwins_frame_destroy
-FramedWindow *newwins_frame_destroy(FramedWindow *self,int delete_flags);
 #endif
 #ifndef NOPROTO_newwins_frame_drag
 int newwins_frame_drag(NewwinsWindow *window,WinHandler *item,WinInput *event);
@@ -2383,9 +2365,6 @@ struct PopupMenu;
 struct PopupMenuRow;
 PopupMenuWindow *newwins_build_popup_menu(PopupMenu *menu, int left, int top, PopupMenuRow *rows, int row_count);
 #endif
-#ifndef NOPROTO_newwins_popup_destroy
-PopupMenuWindow *newwins_popup_destroy(PopupMenuWindow *self, int);
-#endif
 #ifndef NOPROTO_newwins_talk_set_position
 void newwins_talk_set_position(int x, int y, Sprite *hidden_sprite);
 #endif
@@ -2403,12 +2382,6 @@ int newwins_dialog_event(NewwinsWindow *window,WinHandler *item,WinInput *event)
 #endif
 #ifndef NOPROTO_newwins_talk_tick
 int newwins_talk_tick(TalkWindow *window);
-#endif
-#ifndef NOPROTO_newwins_talk_open
-TalkWindow *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int speaker, char *voice, int talk_animation, int rest_animation);
-#endif
-#ifndef NOPROTO_newwins_talk_close
-TalkWindow *newwins_talk_close(TalkWindow *self, int);
 #endif
 #ifndef NOPROTO_newwins_scroll_enter
 int newwins_scroll_enter(NewwinsWindow *window,WinHandler *handler);
@@ -2434,26 +2407,8 @@ int newwins_scroll_draw(NewwinsWindow *window, WinHandler *, WinInput *hover);
 #ifndef NOPROTO_newwins_scroll_key
 int newwins_scroll_key(NewwinsWindow *window,WinHandler *item,WinInput *event);
 #endif
-#ifndef NOPROTO_newwins_create_scrolling_text
-ScrollTextWindow *newwins_create_scrolling_text(ScrollTextWindow *self, int left, int top, char **paragraphs, int count);
-#endif
-#ifndef NOPROTO_newwins_scroll_close
-ScrollTextWindow *newwins_scroll_close(ScrollTextWindow *self, int);
-#endif
 #ifndef NOPROTO_newwins_draw_answer
 int newwins_draw_answer(NewwinsWindow *window, WinHandler *handler);
-#endif
-#ifndef NOPROTO_newwins_portrait_question_open
-TalkWindow *newwins_portrait_question_open(TalkWindow *self, int x, int y, char *text, char **answers, int speaker, char *voice);
-#endif
-#ifndef NOPROTO_newwins_portrait_question_close
-TalkWindow *newwins_portrait_question_close(TalkWindow *self, int);
-#endif
-#ifndef NOPROTO_newwins_question_open
-int *newwins_question_open(QuestionFrame *self, int x, int y, char *text, char **answers);
-#endif
-#ifndef NOPROTO_newwins_question_close
-int *newwins_question_close(QuestionFrame *self, int);
 #endif
 #ifndef NOPROTO_newwins_set_resource_path
 void newwins_set_resource_path(char *path);
@@ -3022,9 +2977,6 @@ void speeches_say_line(char *speaker,char unused1,short unused2,int text);
 #ifndef NOPROTO_sprite_free_names
 void sprite_free_names(void);
 #endif
-#ifndef NOPROTO_sprite_init
-Sprite *sprite_init(Sprite *sprite,char *file,int saves_background);
-#endif
 #ifndef NOPROTO_sprite_file_name
 char *sprite_file_name(void *,int id,unsigned kind);
 #endif
@@ -3042,9 +2994,6 @@ void sprite_wait_animation(void *unused,Sprite *sprite);
 #endif
 #ifndef NOPROTO_screen_update_frame
 void screen_update_frame(void);
-#endif
-#ifndef NOPROTO_sprite_destroy
-Sprite *sprite_destroy(Sprite *sprite,int);
 #endif
 #ifndef NOPROTO_mem_free
 bool mem_free(void *ptr, char *file, int line);
@@ -3158,7 +3107,7 @@ bool tactics_when_story(void);
 bool tactics_when_system(TacticSystemCondition *condition);
 #endif
 #ifndef NOPROTO_talk_format_voice_name
-byte *talk_format_voice_name(int prefix_char, uint speaker_id, int group, int subgroup, int line_id);
+char *talk_format_voice_name(int prefix_char, uint speaker_id, int group, int subgroup, int line_id);
 #endif
 #ifndef NOPROTO_talk_parse_reference
 void talk_parse_reference(char *str, int *out_conv, int *out_resp);

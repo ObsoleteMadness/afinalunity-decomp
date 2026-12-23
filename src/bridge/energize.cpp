@@ -158,14 +158,11 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
 {
     BeamSprite *beams = (BeamSprite *)util_alloc_zeroed_array(count * sizeof(BeamSprite), "..\\bridge\\energize.cpp", 0x3b);
     srand(count);
-    Sprite *template_sprite = (Sprite *)util_alloc_zeroed(sizeof(Sprite), "..\\bridge\\energize.cpp", 0x40);
-    if (template_sprite)
-        template_sprite = sprite_init((int *)template_sprite, (int)beam_overlay_names[effect], 0);
-    template_sprite->set_animation(0);
-    template_sprite->state |= 4;
-    template_sprite->hide_sprite();
-    Sprite *overlay_template = template_sprite;
-    template_sprite->image = 0;
+    Sprite *overlay_template = new ("..\\bridge\\energize.cpp", 0x40) Sprite(beam_overlay_names[effect], 0);
+    overlay_template->set_animation(0);
+    overlay_template->state |= 4;
+    overlay_template->hide_sprite();
+    overlay_template->image = 0;
     // The two direction tables start one pointer apart and use the same stride.
     DosSample *sample = sound_load_sample(beamOut == (char)1 ? beam_out_samples[effect].sample : beam_in_samples[effect].sample, 0, 0);
 
@@ -198,9 +195,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
         beam->target->state |= 4;
         beam->target->free_path();
         // The original does not check the allocations here.
-        Sprite *overlay = (Sprite *)util_alloc_zeroed(sizeof(Sprite), "..\\bridge\\energize.cpp", 100);
-        if (overlay)
-            overlay = sprite_init((int *)overlay, 0, 1);
+        Sprite *overlay = new ("..\\bridge\\energize.cpp", 100) Sprite(0, 1);
         beam->overlay = overlay;
         overlay->share_file(overlay_template);
         beam->overlay->place_at(beam->target->x, beam->target->y, 0);
@@ -306,14 +301,13 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
             beam->target->set_animation(beam->animation);
             beam->target->state &= ~0x24;
             if (beam->overlay)
-                util_free(sprite_destroy((int)beam->overlay, 0));
+                util_free(sprite_destroy((int)beam->overlay, 0));  // closer to the original than `delete`
             util_free(beam->original_bitmap);
             util_free(beam->work_bitmap);
         }
     }
     util_free(beams);
-    if (overlay_template)
-        util_free(sprite_destroy((int)overlay_template, 0));
+    delete overlay_template;
     if (sample)
         sound_free_sample(sample);
 }

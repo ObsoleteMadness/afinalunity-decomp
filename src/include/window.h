@@ -32,7 +32,7 @@ struct WindowBackingStore {
 class NewwinsWindow {
 public:
     /** DOS 0x1ae45 (newwins_window_init): a child of parent covering (left, top) .. (right, bottom). */
-    NewwinsWindow(void *parent,int left,int top,int right,int bottom,int flags);         /**< DOS 0x1ae45 */
+    NewwinsWindow(NewwinsWindow *parent, int left, int top, int right, int bottom, int saves_background);         /**< DOS 0x1ae45 */
     ~NewwinsWindow();                                   /**< DOS 0x1af91 newwins_window_destroy */
     void *operator new(size_t size,const char *file,int line) { return util_alloc_zeroed(size,file,line); }
     void operator delete(void *p) { util_free(p); }

@@ -3,6 +3,7 @@
  */
 
 
+#include "newwins.h"
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -246,14 +247,6 @@ extern signed char g_ambient_enabled;  /**< DOS 0x189559 */
 extern signed char g_teaser_prompted;  /**< DOS 0x18a5fc */
 #define g_clock            g_game_clock
 
-class MoviePromptWindow {
-public:
-  MoviePromptWindow(int x, int y, char *msg, char **buttons);  /**< DOS 0x206df */
-  ~MoviePromptWindow();                                     /**< DOS 0x20c2d */
-  void *operator new(size_t size, const char *file, int line) { return util_alloc_zeroed((size_t)size, (int)file, (int)line); }
-  void operator delete(void *p) { util_free(p); }
-  byte data[0x88];
-};
 
 /** @brief Ensure the CD-ROM containing a cinematic file is inserted, prompting the user if needed.
  *  @note [asm] DOS VA 0x19f7e, 584 bytes. */
@@ -265,7 +258,7 @@ bool movie_play_cinematic_sequence(char *filename)
   int choice;
   char *prompt;
   int size;
-  MoviePromptWindow *win;
+  QuestionFrame *win;
 
   handle = resmgr_stream_open(filename, &size);
   if (handle >= 0) {
@@ -284,9 +277,9 @@ bool movie_play_cinematic_sequence(char *filename)
   g_ambient_enabled = 0;
   cpputils_show_palette();
   while (1) {
-    win = new("..\\lib\\movie.cpp", 0x11f) MoviePromptWindow(320, 200, prompt, buttons);
+    win = new("..\\lib\\movie.cpp", 0x11f) QuestionFrame(320, 200, prompt, buttons);
     cpputils_close_data_file();
-    choice = (short)newwins_run_window_events((NewwinsWindow *)win, 6);
+    choice = (short)newwins_run_window_events(win, 6);
     delete win;
     if (choice == 1) {
       handle = resmgr_stream_open(filename, &size);
@@ -559,6 +552,8 @@ done_blit_setup:
 
 /** @brief Static initializer for the full-screen movie window and exit handler.
  *  @note [asm] DOS VA 0x1a808, 84 bytes. */
+/** The constructor NewwinsWindow::NewwinsWindow, called by address for the global window (DOS 0x1ae45). */
+NewwinsWindow *newwins_window_init(NewwinsWindow *self, NewwinsWindow *parent, int left, int top, int right, int bottom, int saves_background);
 void movie_static_init(void)
 {
   NewwinsWindow *tmp;

@@ -7,8 +7,6 @@
 #define NOPROTO_screen_update_frame
 #define NOPROTO_sprite_load_names
 #define NOPROTO_sprite_draw
-#define NOPROTO_newwins_window_init
-#define NOPROTO_newwins_window_destroy
 #define NOPROTO_sound_is_playing
 #define NOPROTO_sounds_play_sprite_sound
 #define NOPROTO_sound_name
@@ -59,8 +57,6 @@ void screen_update_frame(void);
 char *crt_strchr(const char *text, int c);
 void sprite_load_names(void);
 int sprite_draw(NewwinsWindow *window,WinHandler *handler);
-NewwinsWindow *newwins_window_init(NewwinsWindow *self, NewwinsWindow *parent, int left, int top, int right, int bottom, int saves_background);
-NewwinsWindow *newwins_window_destroy(NewwinsWindow *window, int);
 unsigned char sound_is_playing(void *sample);
 
 DosSample *sounds_play_sprite_sound(char *data,int length,char *name);
@@ -121,78 +117,72 @@ void sprite_free_names(void)
 /** @brief Sets up a sprite, puts it on the list, and with a file runs its script to the first stop.
  *  @param file  the name of the .SPR file, 0 for a sprite that is given its data later
  *  @note [asm] DOS VA 0x23ce6, 645 bytes. */
-Sprite *sprite_init(Sprite *sprite,char *file,int saves_background)
+Sprite::Sprite(char *file, int saves_background)
+    : NewwinsWindow(&g_main_window,0,0,0,0,saves_background)
 {
-  char *start;
-  WinHandler handler;
-  int *data;
-  int size;
   Sprite *next;
-  Sprite **self_ref;
-
-  sprite = (Sprite *)newwins_window_init(sprite,&g_main_window,0,0,0,0,saves_background);
-  self_ref = &sprite;
   next = g_sprite_head;
-  g_sprite_head = sprite;
-  sprite->next_sprite = next;
-  sprite->state = SPRITE_SHOWN;
-  sprite->x = 0x140;
-  sprite->y = 0xf0;
-  sprite->offset_x = 0;
-  sprite->offset_y = 0;
-  sprite->mouth_x = 0;
-  sprite->mouth_y = 0;
-  sprite->script_flags = 0;
-  sprite->set_layer(0);
-  sprite->object = 0;
-  sprite->scale = 0;
-  sprite->sound = 0;
-  sprite->path = 0;
-  sprite->image = 0;
-  sprite->mark_image = 0;
-  sprite->cache = 0;
-  sprite->cached_image = 0;
+  g_sprite_head = this;
+  this->next_sprite = next;
+  this->state = SPRITE_SHOWN;
+  this->x = 0x140;
+  this->y = 0xf0;
+  this->offset_x = 0;
+  this->offset_y = 0;
+  this->mouth_x = 0;
+  this->mouth_y = 0;
+  this->script_flags = 0;
+  this->set_layer(0);
+  this->object = 0;
+  this->scale = 0;
+  this->sound = 0;
+  this->path = 0;
+  this->image = 0;
+  this->mark_image = 0;
+  this->cache = 0;
+  this->cached_image = 0;
   if (file != 0) {
-    sprite->file = (char *)resmgr_load(file,(SCRIPT *)&size);
-    if (sprite->file == 0) {
+    int size;
+    this->file = (char *)resmgr_load(file,(SCRIPT *)&size);
+    if (this->file == 0) {
     }
-    sprite->file_end = sprite->file + size;
-    data = (int *)sprite->file;
+    this->file_end = this->file + size;
+    int *data = (int *)this->file;
     if (*data != 'SPRT') {
       sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
     }
     *data++;
     data += 2;
-    sprite->animations = 0;
-    sprite->animation_count = 0;
+    this->animations = 0;
+    this->animation_count = 0;
     if (*data == 'LIST') {
       data += 2;
-      sprite->animation_count = *data++;
-      sprite->animations = data;
-      sprite->cursor = (char *)(data + sprite->animation_count);
+      this->animation_count = *data++;
+      this->animations = data;
+      this->cursor = (char *)(data + this->animation_count);
     }
     else {
-      sprite->cursor = (char *)data;
+      this->cursor = (char *)data;
     }
-    start = sprite->cursor;
-    sprite->run_script();
-    sprite->cursor = start;
-    sprite->state = SPRITE_SHOWN;
+    char *start = this->cursor;
+    this->run_script();
+    this->cursor = start;
+    this->state = SPRITE_SHOWN;
   }
   else {
-    sprite->state |= SPRITE_NO_FILE;
+    this->state |= SPRITE_NO_FILE;
   }
-  sprite->image = 0;
-  sprite->animation = -1;
-  sprite->wake_time = g_game_clock;
-  sprite->frame = 0;
-  sprite->width = 0;
-  sprite->height = 0;
+  this->image = 0;
+  this->animation = -1;
+  this->wake_time = g_game_clock;
+  this->frame = 0;
+  this->width = 0;
+  this->height = 0;
+  WinHandler handler;
   handler.event = WIN_DRAW;
-  handler.arg = (long)sprite;
+  handler.arg = (long)this;
   handler.callback = sprite_draw;
-  sprite->add_item(&handler);
-  return sprite;
+  this->add_item(&handler);
 }
 
 /** @brief Gives a sprite the data of a .SPR file in memory.
@@ -248,16 +238,16 @@ void Sprite::hide_sprite()
 
 /** @brief Destroys a sprite: takes it off the list, frees its path, sound, file and cache.
  *  @note [asm] DOS VA 0x240f2, 300 bytes. */
-Sprite *sprite_destroy(Sprite *sprite,int)
+Sprite::~Sprite()
 {
   int found;
   Sprite **link;
 
   found = 0;
-  sprite->free_path();
+  this->free_path();
   g_sprite_update_deferred = 1;
   for (link = &g_sprite_head; *link != 0; link = &(*link)->next_sprite) {
-    if (*link == sprite) {
+    if (*link == this) {
       found = 1;
       *link = (*link)->next_sprite;
       break;
@@ -268,17 +258,15 @@ Sprite *sprite_destroy(Sprite *sprite,int)
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\lib\\sprite.cpp",0xec);
     sttng_fatal_error(0,"Couldn\'t find sprite to destroy",config_error_exit_code());
   }
-  if (sprite->sound != 0) {
-    sound_free_sample(sprite->sound);
+  if (this->sound != 0) {
+    sound_free_sample(this->sound);
   }
-  if ((sprite->state & SPRITE_NO_FILE) == 0) {
-    resmgr_free(sprite->file);
+  if ((this->state & SPRITE_NO_FILE) == 0) {
+    resmgr_free(this->file);
   }
-  if (sprite->cache != 0) {
-    mem_free(sprite->cache,"..\\lib\\sprite.cpp",0xf6);
+  if (this->cache != 0) {
+    mem_free(this->cache,"..\\lib\\sprite.cpp",0xf6);
   }
-  sprite = (Sprite *)newwins_window_destroy(sprite,1);
-  return sprite;
 }
 
 /** @brief Puts a sprite with its feet at (x, y), in the middle of the screen when either is not positive.

@@ -96,7 +96,7 @@
 #include <stdlib.h>
 #include "lists.h"
 #include "away.h"
-#include "choice_window.h"
+#include "newwins.h"
 #include "panel.h"
 #include "mono.h"
 extern char *g_text_object_struct;  /**< DOS 0x103b4c */

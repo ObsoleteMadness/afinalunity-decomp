@@ -8,7 +8,6 @@
 
 #include "platform.h"
 #include "types.h"
-#include "choice_window.h"
 #include "newwins.h"
 #include "resmgr.h"
 #include "trace.h"
@@ -118,12 +117,12 @@ int holodeck_run(void)
     for (index = 0; index < count; ++index) {
         titles[index] = programs[index].title;
     }
-    ChoiceWindow *menu = new (HOLODECK_FILE, 0x78) ChoiceWindow(0x78, 0x28, titles, count);
-    ((FramedWindow *)menu)->line_gap = 0;
-    ((FramedWindow *)menu)->flags &= ~0x800;
+    ScrollTextWindow *menu = new (HOLODECK_FILE, 0x78) ScrollTextWindow(0x78, 0x28, titles, count);
+    menu->line_gap = 0;
+    menu->flags &= ~0x800;
 
     for (;;) {
-        int choice = newwins_run_window_events((NewwinsWindow *)menu, 1);
+        int choice = newwins_run_window_events(menu, 1);
         if (choice != HOLODECK_LEAVE) {
             choice = programs[choice].movieId;
         }
@@ -161,9 +160,9 @@ int holodeck_run(void)
             screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
         }
         if (menu == 0) {
-            menu = new (HOLODECK_FILE, 0xb3) ChoiceWindow(0x78, 0x28, titles, count);
-            ((FramedWindow *)menu)->line_gap = 0;
-            ((FramedWindow *)menu)->flags &= ~0x800;
+            menu = new (HOLODECK_FILE, 0xb3) ScrollTextWindow(0x78, 0x28, titles, count);
+            menu->line_gap = 0;
+            menu->flags &= ~0x800;
         }
     }
 

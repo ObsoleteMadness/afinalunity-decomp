@@ -12,7 +12,7 @@
 #include "results.h"
 #include "sprite.h"
 #include "trace.h"
-#include "game_window.h"
+#include "newwins.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -602,7 +602,7 @@ void screen_place_away_team(void *team, char keep, char place, int position)
 }
 
 /** @brief Frees the sprites of the objects of `list` and marks them as on no screen (0xff).
- *  @note [asm] DOS 0xa2272.  A game sprite (Object::spriteKind 1) is a Sprite, a window sprite (0) a GameWindow. */
+ *  @note [asm] DOS 0xa2272.  A game sprite (Object::spriteKind 1) is a Sprite, a window sprite (0) a NewwinsWindow. */
 void screen_free_sprites(void *list)
 {
     Object *object;
@@ -615,7 +615,7 @@ void screen_free_sprites(void *list)
             if (object->spriteKind == 1) {
                 delete object->sprite;
             } else if (object->spriteKind == 0) {
-                delete (GameWindow *)object->sprite;
+                delete (NewwinsWindow *)object->sprite;
             }
             object->sprite = 0;
         }

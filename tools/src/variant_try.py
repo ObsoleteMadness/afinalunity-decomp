@@ -19,7 +19,7 @@ CNT=itertools.count()
 class Tgt:
     def __init__(s,f,fn,flags=None,watcom=None):
         s.f=f; s.fn=fn; s.p=R/'trek'/f; s.raw=s.p.read_bytes(); s.t=s.raw.decode('latin1').replace('\r\n','\n'); s.n=CNT; s.flags=flags; s.w=watcom
-        m=re.search(r'^[A-Za-z_][^\n;]*\b'+re.escape(fn)+r'\((?:[^;{}]|\n)*?\)\s*\n?\{',s.t,re.M); s.a=m.start(); s.b=s.t.index('\n}\n',s.a)+3; s.src=s.t[s.a:s.b]; s.va=IDX[f][fn]
+        m=re.search(r'^(?:[A-Za-z_][^\n;]*\b)?'+re.escape(fn)+r'\((?:[^;{}]|\n)*?\)\s*\n?\{',s.t,re.M); s.a=m.start(); s.b=s.t.index('\n}\n',s.a)+3; s.src=s.t[s.a:s.b]; s.va=IDX[f][fn]
     def edit(s,e,src=None):
         x=src or s.src
         if isinstance(e,str): return e.strip('\n')+'\n'

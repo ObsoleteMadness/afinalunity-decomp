@@ -17,7 +17,6 @@
 #include "trace.h"
 #include "screen_point.h"
 #include "newwins.h"
-#include "game_window.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -169,7 +168,7 @@ extern int g_sound_volume;                           /**< DOS 0x102ac4 */
 extern byte g_phaser_beam[];                           /**< DOS 0x2101c0 the phaser beam's state (byte +0x1a: still drawing) */
 extern NewwinsWindow g_main_window;                           /**< DOS 0x18aa44 */
 void phasanim_start_beam(void *beam, ScreenPoint *from, ScreenPoint *to);
-GameWindow *phasanim_open_beam_window(ScreenPoint *from, ScreenPoint *to);
+NewwinsWindow *phasanim_open_beam_window(ScreenPoint *from, ScreenPoint *to);
 struct PhaserBeam;
 void phasanim_draw_beam(PhaserBeam *beam, char defer_next_draw);
 void sprite_update_all(void *table, int unused);
@@ -496,17 +495,17 @@ void Object::rebuild_presence()
                 int right = left + this->width;
                 int top = this->y - this->height;
                 int bottom = this->y;
-                GameWindow *window = new ("..\\newobj\\object.cpp", 0x26b) GameWindow(&g_main_window, left, top, right, bottom, 0);
+                NewwinsWindow *window = new ("..\\newobj\\object.cpp", 0x26b) NewwinsWindow(&g_main_window, left, top, right, bottom, 0);
 
                 this->sprite = (Sprite *)window;
                 this->spriteKind = 0;
                 if (this->layer == -1) {
-                    ((NewwinsWindow *)window)->set_layer(-this->y);
+                    window->set_layer(-this->y);
                 } else {
-                    ((NewwinsWindow *)window)->set_layer(-this->layer);
+                    window->set_layer(-this->layer);
                 }
                 if (!(this->flags.packed & 0xa0)) {
-                    window->flags_15 |= 2;
+                    window->flags |= 0x200;
                 }
             }
         }
@@ -516,7 +515,7 @@ void Object::rebuild_presence()
             if (this->spriteKind == 1) {
                 delete this->sprite;
             } else if (this->spriteKind == 0) {
-                delete (GameWindow *)this->sprite;
+                delete (NewwinsWindow *)this->sprite;
             }
             this->spriteKind = -1;
             this->sprite = 0;
@@ -690,7 +689,7 @@ void Object::unload()
     }
     if (this->sprite != 0) {
         if (this->spriteKind == 0) {
-            delete (GameWindow *)this->sprite;
+            delete (NewwinsWindow *)this->sprite;
         } else if (this->spriteKind == 1) {
             delete (Sprite *)this->sprite;
         }
@@ -1673,7 +1672,7 @@ void Object::fire_phaser(Object *target)
     ScreenPoint muzzle;
     ScreenPoint from;
     ScreenPoint to;
-    GameWindow *beam;
+    NewwinsWindow *beam;
     int next;
 
     x = -1;
@@ -1749,9 +1748,9 @@ void Object::fire_phaser(Object *target)
     phasanim_start_beam(g_phaser_beam, &from, &to);
     beam = phasanim_open_beam_window(&from, &to);
     if (target->sprite) {
-        ((NewwinsWindow *)beam)->set_layer(target->sprite->get_layer() - 10);
+        beam->set_layer(target->sprite->get_layer() - 10);
     } else {
-        ((NewwinsWindow *)beam)->set_layer(this->sprite->get_layer() - 10);
+        beam->set_layer(this->sprite->get_layer() - 10);
     }
     if (this->id < 0x10) {
         this->sprite->pause_walk();

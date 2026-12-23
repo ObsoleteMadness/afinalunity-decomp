@@ -59,7 +59,10 @@ struct UnitTimer {
   int deadline;                  /**< +0x00 [inf] */
   char reserved_04[0x2c];
 };
-extern UnitTimer g_unit_timers[0x46];  /**< DOS 0x161388 */
+#define UNIT_TIMER_COUNT 70
+#define STARTING_RESERVE 2400        /**< power in the ship\'s reserve */
+#define STARTING_TORPEDOES 275
+extern UnitTimer g_unit_timers[UNIT_TIMER_COUNT];  /**< DOS 0x161388 */
 
 /** Cached copy of object field +0x60 used to skip redundant updates in gl_draw_power_columns. [inf] (DOS 0x164bd0) */
 extern int g_gl_drawn_power_used;  /**< DOS 0x164bd0 */
@@ -247,13 +250,13 @@ void ship_set_power_requests(SHIPUNIT *ship)
   pools = &ship->power;
   for (i = 0; i < (int)ship->unit_count; i++) {
     type = units[i].type;
-    if (type == 3 || type == 4) {
+    if (type == UNIT_IMPULSE || type == UNIT_WARP) {
       units[i].requested_power = units[i].max_power;
-    } else if (type == 5) {
+    } else if (type == UNIT_FUSION_REACTOR) {
       units[i].requested_power = units[i].max_power * (pools->reactors[0].override_level / 100.0) *
                                           (units[i].stability / 110.0);
       units[i].power_limit = units[i].requested_power;
-    } else if (type == 6) {
+    } else if (type == UNIT_WARP_CORE) {
       units[i].requested_power = units[i].max_power * (pools->reactors[1].override_level / 100.0) *
                                           (units[i].stability / 110.0);
       units[i].power_limit = units[i].requested_power;
@@ -948,14 +951,14 @@ void gl_init_power_block(SHIPUNIT *self,ShipPower *power)
     units[i].drain_tick = 0;
   }
   if (self == g_player_systems) {
-    reactor_a = 0x21;
-    reactor_b = 0x22;
-    battery = 0x20;
+    reactor_a = ENT_FUSION_REACTOR;
+    reactor_b = ENT_WARP_CORE;
+    battery = ENT_POWER_GRID;
   }
   else {
-    reactor_a = 0x11;
-    reactor_b = 0x12;
-    battery = 0x13;
+    reactor_a = SHIP_POWER_GRID;
+    reactor_b = SHIP_FUSION_REACTOR;
+    battery = SHIP_WARP_CORE;
   }
   power->reactors[0].unused_00 = 0xffff;
   power->reactors[0].delta = 0x14;
@@ -971,10 +974,10 @@ void gl_init_power_block(SHIPUNIT *self,ShipPower *power)
   power->reactors[1].step_tick = g_game_clock;
   power->reactors[1].override_level = 100;
   power->reactors[1].unit = &units[reactor_b];
-  power->reserve = 0x960;
+  power->reserve = STARTING_RESERVE;
   power->grid_interval = SECONDS(1);
   power->grid_tick = g_game_clock;
-  power->torpedoes = 0x113;
+  power->torpedoes = STARTING_TORPEDOES;
   power->unused_4c[0] = 0;
   power->unused_4c[1] = 2;
   power->used = 0;
@@ -1110,9 +1113,9 @@ void SHIPUNIT::gauge_drag(Panel *panel, Gauge *gauge)
   float frac;
 
   if (this == g_player_systems)
-    unit_index = 0x20;
+    unit_index = ENT_POWER_GRID;
   else
-    unit_index = 0x11;
+    unit_index = SHIP_POWER_GRID;
   next_blink = 0;
   if ((gauge->flags & GAUGE_FIXED) == 0) {
     pool = &this->power;
@@ -1243,7 +1246,7 @@ void SHIPUNIT::update_power()
   }
   reactor = &this->power;
   totals = &this->report;
-  if (g_power_screen_active && g_ui_mode == 9) {
+  if (g_power_screen_active && g_ui_mode == SCREEN_ENGINEERING) {
     cpputils_fill_rect(PAUSE_BOX, 0);
     screen_draw_hline(0xe6, 0x94, 0xed, ENG_RED);
     screen_draw_hline(0xf4, 0x94, 0xed, ENG_RED);
@@ -1365,7 +1368,7 @@ void SHIPUNIT::update_power()
         else {
           sound_cue_play(CUE_SOUND_BREACH, 0);
           if (g_game_clock > g_life_support_timer) {
-            g_space_mode = 0x1fe;
+            g_space_mode = SCREEN_WITH_ARG(SCREEN_ENDING, 1);
             g_reactor_warning_active = 1;
           }
         }
@@ -1432,15 +1435,15 @@ void SHIPUNIT::reactor_tick()
   frame.wear = 0;
   frame.enterprise = 0;
   if (this == g_player_systems) {
-    frame.reserve_index = 0x20;
-    frame.primary_index = 0x22;
-    frame.secondary_index = 0x21;
+    frame.reserve_index = ENT_POWER_GRID;
+    frame.primary_index = ENT_WARP_CORE;
+    frame.secondary_index = ENT_FUSION_REACTOR;
     frame.enterprise = 1;
   }
   else {
-    frame.reserve_index = 0x11;
-    frame.primary_index = 0x13;
-    frame.secondary_index = 0x12;
+    frame.reserve_index = SHIP_POWER_GRID;
+    frame.primary_index = SHIP_WARP_CORE;
+    frame.secondary_index = SHIP_FUSION_REACTOR;
   }
   frame.state = &this->power;
   /* Integrate the primary feed and adjust its condition under load. */
@@ -1782,7 +1785,7 @@ void SHIPUNIT::unit_power_step(EngineeringUnit *unit)
   }
   if (!player)
     unit->power_setting = unit->max_power;
-  if (unit->drain_rate != 0 && (g_ui_mode == 7 || g_ui_mode == 9)) {
+  if (unit->drain_rate != 0 && (g_ui_mode == SCREEN_TACTICAL || g_ui_mode == SCREEN_ENGINEERING)) {
     float drain = (g_game_clock - unit->drain_tick) / 291.3;
 
     drain = MIN(drain, 1.0);

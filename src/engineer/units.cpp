@@ -159,7 +159,7 @@ extern char g_unit_audio_enabled;     /**< DOS 0x189558 */
 void sound_cue_play(int cue, unsigned char flags);
 
 /** Announce the warp-core breach countdown: the stage (seconds left) picks the warning voices, and stage 1 ends the
- *  game (g_space_mode = 0x1fe); the countdown value adds the "time to breach" line for side 1 or the other side.  Two of
+ *  game (g_space_mode = SCREEN_WITH_ARG(SCREEN_ENDING, 1)); the countdown value adds the "time to breach" line for side 1 or the other side.  Two of
  *  the countdown ranges can never match (as the original).
  *  @note DOS VA 0x7435b [asm]. */
 void reactor_warning(int side, int countdown, unsigned int stage)
@@ -208,7 +208,7 @@ void reactor_warning(int side, int countdown, unsigned int stage)
     sound_cue_play(CUE_SOUND_BREACH, 0);
     sound_cue_queue(CUE_WARNING, 0);
     sound_cue_queue(CUE_CORE_EJECT_UNDERWAY, 0);
-    g_space_mode = 0x1fe;
+    g_space_mode = SCREEN_WITH_ARG(SCREEN_ENDING, 1);
     g_reactor_warning_active = 1;
     break;
   default:

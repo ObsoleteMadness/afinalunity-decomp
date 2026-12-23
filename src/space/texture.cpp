@@ -982,7 +982,7 @@ void texture_grid_erase_ship(CombatShip *ship)
   icon_sz = g_tex_ship_list;
   half_sz = g_tex_ship_list >> 1;
   if ((signed char)ship->marker_visible != (signed char)'\0') {
-    if ((signed char)ship->marker_drawn != (signed char)'\0' && (unsigned char)g_space_env->full_view == 1 && g_ui_mode == 7) {
+    if ((signed char)ship->marker_drawn != (signed char)'\0' && (unsigned char)g_space_env->full_view == 1 && g_ui_mode == SCREEN_TACTICAL) {
       screen_draw_vline(ship->marker_x, ship->marker_y + g_tex_ship_list, ship->marker_ground_y, COLOR_GREY_2);
       cpputils_fill_rect(ship->marker_x - g_tex_ship_list, ship->marker_y - g_tex_ship_list, ship->marker_x + g_tex_ship_list, ship->marker_y + g_tex_ship_list, COLOR_GREY_2);
     }
@@ -2197,7 +2197,7 @@ void space_flight_keys(FlightControlState *controls)
     if (g_space_env->delegate_on != (signed char)'\0') {
       mech_toggle_tactical_delegate(0);
     }
-    if ((g_space_page == SPACE_PAGE_OVERVIEW) && (g_ui_mode == 7)) {
+    if ((g_space_page == SPACE_PAGE_OVERVIEW) && (g_ui_mode == SCREEN_TACTICAL)) {
       mech_space_toggle_button(engage_panel);
     }
     else {

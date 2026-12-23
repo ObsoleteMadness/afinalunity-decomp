@@ -26,6 +26,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "object_codes.h"
 
 /* ---- what this file needs from the rest of the engine ---- */
 class SCRIPT;
@@ -321,7 +322,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
             if ((*conv_ref)->world > 0 && (*conv_ref)->world < WORLD_COMBAT) {
                 if (responder != 0 && responder->screen == g_vmstate->screen) {
                     g_turned_sprite = speaker_object->sprite;
-                    if (g_turned_sprite != 0 && (g_turned_sprite->get_flags() & 1)) {
+                    if (g_turned_sprite != 0 && (g_turned_sprite->get_flags() & SPRITE_SHOWN)) {
                         if (g_turned_sprite->get_object()->y >= responder->y - 3) {
                             if (g_turned_sprite->get_object()->x < responder->x) {
                                 animation = 0x29;
@@ -388,7 +389,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
         if (g_turned_sprite == 0)
             g_turned_sprite = speaker_object->sprite;
         g_turned_sprite->set_animation(animation);
-        if (g_turned_sprite != 0 && (g_turned_sprite->get_flags() & 1)) {
+        if (g_turned_sprite != 0 && (g_turned_sprite->get_flags() & SPRITE_SHOWN)) {
             while (g_turned_sprite->get_animation() == animation) {
                 newwins_run_window_events(g_turned_sprite, RUN_ONCE_RESTING);
                 screen_update_frame();
@@ -488,7 +489,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
             } else if (responder != 0) {
                 int talk = -1;
                 int idle = -1;
-                if (responder->sprite != 0 && responder->spriteKind == 1) {
+                if (responder->sprite != 0 && responder->spriteKind == GAME_SPRITE) {
                     talk = 2;
                     idle = 0;
                     int state = responder->sprite->get_state_flags();
@@ -992,7 +993,7 @@ Conversation *converse_run(int world, int conversation, int situation, int speak
             if (g_turned_sprite != 0 && g_turned_idle != -1) {
                 g_turned_sprite->set_animation(g_turned_idle);
                 if (g_turned_idle > 0xb) {
-                    if (g_turned_sprite != 0 && (g_turned_sprite->get_flags() & 1)) {
+                    if (g_turned_sprite != 0 && (g_turned_sprite->get_flags() & SPRITE_SHOWN)) {
                         while (g_turned_sprite->get_animation() == g_turned_idle) {
                             newwins_run_window_events(g_turned_sprite, RUN_ONCE_SPRITES_3);
                             screen_update_frame();

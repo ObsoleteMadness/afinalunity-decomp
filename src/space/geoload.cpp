@@ -632,7 +632,7 @@ void geoload_update_ship(CombatShip *ship)
     if (ship->cloak_step != 0) {
       fx_update_cloak(ship);
     }
-    if ((ship->cloak_level != CLOAK_FULL) && (g_ui_mode == 7)) {
+    if ((ship->cloak_level != CLOAK_FULL) && (g_ui_mode == SCREEN_TACTICAL)) {
       fx_apply_damage_textures(ship);
       object_draw(ship->model);
       fx_restore_textures(ship);

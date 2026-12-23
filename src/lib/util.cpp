@@ -45,6 +45,7 @@
 #include "mouse_state.h"
 #include "mono.h"
 #include "space_env.h"
+#define KEYPAD_HELD_MARK 0xfedc0000     /**< high half of a "key" that tells which keypad keys are held down */
 
 /** Mouse pointer X. [asm] (DOS 0x158384) */
 extern int g_mouse_x;  /**< DOS 0x158384 */
@@ -442,7 +443,7 @@ int key_read_scancode(void)
   if (key == 0) {
     return 0;
   }
-  if ((key & 0xffff0000) == 0xfedc0000) {
+  if ((key & 0xffff0000) == KEYPAD_HELD_MARK) {
     key = *g_keypad_held;
   }
   scan = (key >> 0x10) & 0xff;
@@ -465,7 +466,7 @@ KeyState *key_read_struct(void)
     g_key.held = 0;
     return &g_key;
   }
-  if ((key & 0xffff0000) == 0xfedc0000) {
+  if ((key & 0xffff0000) == KEYPAD_HELD_MARK) {
     g_key.character = 0;
     g_key.scan = 0;
     g_key.shift = key & 0xffff;
@@ -500,7 +501,7 @@ int key_poll_raw(void)
   }
   else {
     key = key_read_last() & 0xffff;
-    key |= 0xfedc0000;
+    key |= KEYPAD_HELD_MARK;
   }
   return key;
 }

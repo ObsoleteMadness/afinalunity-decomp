@@ -22,6 +22,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "object_codes.h"
 /** Has `object` acted on, without a tool, once the actor has walked to `to`. */
 #define QUEUE_ACTION(object, what) \
     ctx.my = object; \
@@ -168,7 +169,7 @@ void sprite_update_all(void *table, int unused);
 
 /** Scales a sprite offset by the sprite's scale (256 = 1, rounded) when the sprite is scaled. */
 #define SPRITE_SCALED(sprite, value) \
-    ((sprite->get_flags() & 2) ? ((value) * sprite->get_scale() + 0x80) / 256 : (value))
+    ((sprite->get_flags() & SPRITE_IS_SCALED) ? ((value) * sprite->get_scale() + 0x80) / 256 : (value))
 
 bool diff_object_has_any(int id);
 
@@ -298,7 +299,7 @@ Object *object_load(int id)
     object->id = id;
     object->phaser = 0;
     object->sprite = 0;
-    object->spriteKind = -1;
+    object->spriteKind = NO_SPRITE;
     g_loaded_objects = lists_push_front(g_loaded_objects, object);
     if (object) {
         if (g_vmstate->phaser_map == 0) {
@@ -373,13 +374,13 @@ void object_move_in_galaxy()
             object->universe.x = (int)dx + move->from.x;
             object->universe.y = (int)dy + move->from.y;
             object->universe.z = (int)dz + move->from.z;
-            if (object->universe.x < 0 || object->universe.x > 0x9f) {
+            if (object->universe.x < 0 || object->universe.x > GALAXY_EDGE) {
                 sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
             }
-            if (object->universe.y < 0 || object->universe.y > 0x9f) {
+            if (object->universe.y < 0 || object->universe.y > GALAXY_EDGE) {
                 sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
             }
-            if (object->universe.z < 0 || object->universe.z > 0x9f) {
+            if (object->universe.z < 0 || object->universe.z > GALAXY_EDGE) {
                 sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
             }
         }
@@ -392,7 +393,7 @@ void object_move_in_galaxy()
  *  @note [asm] DOS 0xa7eac. */
 void Object::rebuild_presence()
 {
-    if (this->walkType == 3 && this->screen == g_vmstate->screen && IS_SET(this->flags.packed, 0x20)) {
+    if (this->walkType == WALK_ACTION_SQUARE && this->screen == g_vmstate->screen && IS_SET(this->flags.packed, 0x20)) {
         if (!lists_find_node(g_vmstate->lists[L_ACTION_SQUARES], this)) {
             trace("Object %lx added to action square list\n", this->id);
             g_vmstate->lists[L_ACTION_SQUARES] = lists_append(g_vmstate->lists[L_ACTION_SQUARES], this);
@@ -431,7 +432,7 @@ void Object::rebuild_presence()
                 if (this->sprite == 0) {
                     trace("Couldn't construct sprite!\n");
                 } else {
-                    this->spriteKind = 1;
+                    this->spriteKind = GAME_SPRITE;
                 }
             }
             int left = this->x - this->width / 2;
@@ -446,9 +447,9 @@ void Object::rebuild_presence()
                 this->sprite->inner.bottom = bottom;
             }
         }
-        if (this->sprite && this->spriteKind == 1) {
+        if (this->sprite && this->spriteKind == GAME_SPRITE) {
             if (this->x != -1 && this->y != -1) {
-                if (this->walkType == 1 && !g_vmstate->flag0) {
+                if (this->walkType == WALK_PERSON && !g_vmstate->flag0) {
                     int scale;
 
                     if (awaycurs_depth_scale_at(REGION_NEAREST, this->x, this->y, &this->region, &scale)) {
@@ -488,7 +489,7 @@ void Object::rebuild_presence()
                 NewwinsWindow *window = new ("..\\newobj\\object.cpp", 0x26b) NewwinsWindow(&g_main_window, left, top, right, bottom, 0);
 
                 this->sprite = (Sprite *)window;
-                this->spriteKind = 0;
+                this->spriteKind = WINDOW_SPRITE;
                 if (this->layer == -1) {
                     window->set_layer(-this->y);
                 } else {
@@ -502,12 +503,12 @@ void Object::rebuild_presence()
     }
     if (!(this->flags.packed & OBJ_ACTIVE) || this->test_flag(OBJ_CARRIED) || this->screen != g_vmstate->screen) {
         if (this->sprite) {
-            if (this->spriteKind == 1) {
+            if (this->spriteKind == GAME_SPRITE) {
                 delete this->sprite;
-            } else if (this->spriteKind == 0) {
+            } else if (this->spriteKind == WINDOW_SPRITE) {
                 delete (NewwinsWindow *)this->sprite;
             }
-            this->spriteKind = -1;
+            this->spriteKind = NO_SPRITE;
             this->sprite = 0;
         }
         if (!this->test_flag(OBJ_CARRIED)) {
@@ -536,7 +537,7 @@ void Object::rebuild_presence()
                 g_vmstate->lists[L_SPRITES] = lists_append(g_vmstate->lists[L_SPRITES], this);
             }
         }
-        if (this->id > CREW_ID_LIMIT && this->walkType == 1) {
+        if (this->id > CREW_ID_LIMIT && this->walkType == WALK_PERSON) {
             if (!lists_find_node(g_vmstate->lists[L_SCALED], this)) {
                 g_vmstate->lists[L_SCALED] = lists_append(g_vmstate->lists[L_SCALED], this);
             }
@@ -618,7 +619,7 @@ void object_save_all_diffs()
  *  @note [asm] The stunned list is tested again after the early return for it, and that removal can never run. */
 void Object::unload()
 {
-    if (this->sprite != 0 && this->spriteKind == 1) {
+    if (this->sprite != 0 && this->spriteKind == GAME_SPRITE) {
         this->queue_op(QUEUE_FLUSH);
     }
     if (lists_find_node(g_vmstate->lists[L_INVENTORY], this) || lists_find_node(g_vmstate->lists[L_SHIP_INVENTORY], this)) {
@@ -678,13 +679,13 @@ void Object::unload()
         mem_free(this->phaser, "..\\newobj\\object.cpp", 0x364);
     }
     if (this->sprite != 0) {
-        if (this->spriteKind == 0) {
+        if (this->spriteKind == WINDOW_SPRITE) {
             delete (NewwinsWindow *)this->sprite;
-        } else if (this->spriteKind == 1) {
+        } else if (this->spriteKind == GAME_SPRITE) {
             delete (Sprite *)this->sprite;
         }
         this->sprite = 0;
-        this->spriteKind = -1;
+        this->spriteKind = NO_SPRITE;
     }
     if (lists_find_node(g_vmstate->lists[L_TIMED], this)) {
         g_vmstate->lists[L_TIMED] = lists_remove(g_vmstate->lists[L_TIMED], this);
@@ -1105,9 +1106,9 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
             break;
         }
         if (talker) {
-            if (g_vmstate->world < WORLD_COMBAT && action != 6
+            if (g_vmstate->world < WORLD_COMBAT && action != ACTION_TALK_BATTLE
                 && !result_within_distance(0xb4, object->x, object->y, talker->x, talker->y)) {
-                ctx.action = 6;
+                ctx.action = ACTION_TALK_BATTLE;
                 object_queue_delayed(&ctx, 0);
                 talker->dirty |= 1;
                 to.x = object->x + (ctx.my->x > talker->x ? -object->width : object->width);
@@ -1209,7 +1210,7 @@ void Object::queue_op(int op)
             node = node->next;
             g_delayed_actions = lists_remove(g_delayed_actions, entry);
             trace("[QUEUE] ");
-            if (entry->who >= 0x10) {
+            if (entry->who >= CREW_ID_LIMIT) {
                 who = g_vmstate->selectedId;
             } else {
                 who = entry->who;
@@ -1217,7 +1218,7 @@ void Object::queue_op(int op)
             saved = g_vmstate->selectedId;
             g_vmstate->selectedId = who;
             g_vmstate->selectedId = saved;
-            if (entry->action != 4) {
+            if (entry->action != ACTION_WALK) {
                 CTX *other;
                 unsigned result;
 
@@ -1245,7 +1246,7 @@ void Object::queue_op(int op)
         if (g_delayed_actions == 0) {
             break;
         }
-        if (this->sprite && this->spriteKind == 1) {
+        if (this->sprite && this->spriteKind == GAME_SPRITE) {
             this->sprite->free_path();
             if (this->id < CREW_ID_LIMIT && this->state != PERSON_DEAD && this->state != PERSON_STUNNED) {
                 this->sprite->set_animation(ANIM_STANDING);
@@ -1269,7 +1270,7 @@ void Object::queue_op(int op)
         while (g_action_queue) {
             entry = (CTX *)(g_action_queue)->data;
             trace("[QUEUE] ");
-            if (entry->who >= 0x10) {
+            if (entry->who >= CREW_ID_LIMIT) {
                 who = g_vmstate->selectedId;
             } else {
                 who = entry->who;
@@ -1646,7 +1647,7 @@ void Object::fire_phaser(Object *target)
     int next;
 
     x = -1;
-    if (target->sprite && target->spriteKind == 1) {
+    if (target->sprite && target->spriteKind == GAME_SPRITE) {
         hot = target->sprite->get_hot_spot();
         origin = target->sprite->get_frame_offset();
         if (hot[0] || hot[1]) {
@@ -1692,7 +1693,7 @@ void Object::fire_phaser(Object *target)
         } else {
             direction = 5;
         }
-        if (this->sprite && this->spriteKind == 1) {
+        if (this->sprite && this->spriteKind == GAME_SPRITE) {
             this->sprite->clear_field();
             this->sprite->set_animation(direction + 0xc);
         } else {
@@ -1702,7 +1703,7 @@ void Object::fire_phaser(Object *target)
     }
     tricord_phaser_origin(this->sprite, this, &muzzle, &frame, direction);
     if (this->id < CREW_ID_LIMIT) {
-        while (this->sprite->get_frame() <= frame && !(this->sprite->get_flags() & 4)) {
+        while (this->sprite->get_frame() <= frame && !(this->sprite->get_flags() & SPRITE_STOPPED)) {
             newwins_run_window_events(&g_main_window, RUN_ONCE_RESTING);
             screen_update_frame();
         }

@@ -310,7 +310,7 @@ void camera_try_warp_out(CombatShip *ship)
     if (g_space_flags & ENGINEERING_LOADED) {
       mech_panels_show();
     }
-    g_space_mode = 0x104;
+    g_space_mode = SCREEN_WITH_ARG(SCREEN_ASTRO, 1);
     g_reactor_warning_active = 1;
     g_ai_active = 0;
   }
@@ -1352,7 +1352,7 @@ void camera_bind_scanner_ship(CombatShip *ship)
         sound_cue_queue(CUE_TARGETING_AREA, 0);
         break;
       }
-      if (g_space_page == SPACE_PAGE_SHIP_SENSORS && g_ui_mode == 7) {
+      if (g_space_page == SPACE_PAGE_SHIP_SENSORS && g_ui_mode == SCREEN_TACTICAL) {
         awayteam_draw_image_pair(g_target_sensor_view);
       }
     }

@@ -534,7 +534,7 @@ void menu_draw_list(void)
       slot->text = 0;
       slot->menu = 0;
     }
-    if (g_space_page == SPACE_PAGE_TACTICS && g_ui_mode == 7) {
+    if (g_space_page == SPACE_PAGE_TACTICS && g_ui_mode == SCREEN_TACTICAL) {
       panel_button_draw_text(slot);
     }
     if (slot->pressed != (signed char)'\0') {
@@ -546,7 +546,7 @@ void menu_draw_list(void)
     menu_find_heading_by_id(0);
     menu_find_button(btn_data);
   }
-  if (g_space_page == SPACE_PAGE_TACTICS && g_ui_mode == 7) {
+  if (g_space_page == SPACE_PAGE_TACTICS && g_ui_mode == SCREEN_TACTICAL) {
     if (active_slot != 0) {
       panel_button_draw_text(active_slot);
     }
@@ -566,7 +566,7 @@ void exit_engage_command(int cmd)
     if (g_menu_engage_pending != 0)
       break;
     engage_button = g_space_env->panels[4].items[39].text_button;
-    if (g_space_page == SPACE_PAGE_TACTICS && g_ui_mode == 7) {
+    if (g_space_page == SPACE_PAGE_TACTICS && g_ui_mode == SCREEN_TACTICAL) {
       screen_draw_image_clipped((engage_button->width >> 1) + engage_button->left, (engage_button->height >> 1) + engage_button->top, engage_button->image);
       screen_mark_dirty(engage_button->left, engage_button->top + -1, engage_button->right, engage_button->bottom);
     }
@@ -585,7 +585,7 @@ void exit_engage_command(int cmd)
     if (g_menu_engage_pending != 0)
       break;
     engage_button = g_space_env->panels[4].items[39].text_button;
-    if (g_space_page == SPACE_PAGE_TACTICS && g_ui_mode == 7) {
+    if (g_space_page == SPACE_PAGE_TACTICS && g_ui_mode == SCREEN_TACTICAL) {
       screen_draw_image_clipped((engage_button->width >> 1) + engage_button->left, (engage_button->height >> 1) + engage_button->top, engage_button->pressed_image);
       screen_mark_dirty(engage_button->left, engage_button->top + -1, engage_button->right, engage_button->bottom);
     }

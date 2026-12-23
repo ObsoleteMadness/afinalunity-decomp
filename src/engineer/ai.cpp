@@ -21,6 +21,18 @@
 #include "results.h"
 #include "cues.h"
 
+/* The 3D code's angles: 0x4000 to the turn. */
+#define HALF_TURN 0x2000
+#define FULL_TURN 0x4000
+#define AIM_TOLERANCE 0x200         /**< how far off its bow or stern a ship may have its target and still fire torpedoes */
+#define WIDEST_SPREAD 0x800
+#define SPREAD_STEP 0xe6            /**< the angle between two of the torpedo spread buttons */
+#define FIRST_SPREAD_BUTTON 0x21    /**< their items on the second panel */
+#define LAST_SPREAD_BUTTON 0x2a
+#define EVEN_BATTLE 29              /**< a smaller difference of strength is an even fight */
+#define CLEAR_LEAD 49               /**< with a larger one the battle is as good as won */
+#define BATTLE_HOLD_FIRE 0x43       /**< the battle in which the ships do not fire on their own [inf] */
+
 /** Ends a list of unit numbers. */
 #define UNIT_LIST_END 0x23
 extern EngEnv *g_engineering_env;  
@@ -278,9 +290,9 @@ int SHIPUNIT::status_report(char update_display)
       frame.ship->flags |= SHIP_DISABLED;
     }
   }
-  if (frame.dashboard[32].power > 20 &&
-      frame.dashboard[33].power > 20 &&
-      frame.dashboard[34].power > 20) {
+  if (frame.dashboard[ENT_POWER_GRID].power > 20 &&
+      frame.dashboard[ENT_FUSION_REACTOR].power > 20 &&
+      frame.dashboard[ENT_WARP_CORE].power > 20) {
     frame.condition += 35;
     if (frame.condition < 100)
       frame.adjusted_condition = frame.condition;
@@ -319,7 +331,7 @@ int SHIPUNIT::status_report(char update_display)
           fx_ship_destroyed(frame.ship);
         }
         else {
-          g_space_mode = 0x1fe;
+          g_space_mode = SCREEN_WITH_ARG(SCREEN_ENDING, 1);
           g_reactor_warning_active = 1;
         }
       }
@@ -347,8 +359,8 @@ int SHIPUNIT::status_report(char update_display)
     frame.score_ceiling = 100;
   frame.condition = frame.score_ceiling;
   // The indicators carry their full-scale value and the current display value.
-  frame.first_indicator = &frame.dashboard[34];
-  frame.second_indicator = &frame.dashboard[33];
+  frame.first_indicator = &frame.dashboard[ENT_WARP_CORE];
+  frame.second_indicator = &frame.dashboard[ENT_FUSION_REACTOR];
   if (update_display && frame.condition < 20) {
     if (frame.condition < 15) {
       ai_units_hold_power(frame.dashboard,g_ai_all_units);
@@ -618,16 +630,16 @@ int ai_battle_report_number(CombatShip *ship)
     own = ship->strength;
   }
   lead = target - own;
-  if (((lead > 0) ? lead : -lead) < 0x1d) {
+  if (((lead > 0) ? lead : -lead) < EVEN_BATTLE) {
     return BATTLE_EVEN;
   }
   if (lead > 0) {
-    if (lead > 0x31) {
+    if (lead > CLEAR_LEAD) {
       return BATTLE_PLAYER_WINS;
     }
     return BATTLE_PLAYER_AHEAD;
   }
-  if (lead < -0x31) {
+  if (lead < -CLEAR_LEAD) {
     return BATTLE_ENEMY_WINS;
   }
   return BATTLE_ENEMY_AHEAD;
@@ -670,7 +682,7 @@ char ai_run_ship_script(CombatShip *ship,int number)
       if (++count == number) {
         CTX event;
 
-        event.action = 6;
+        event.action = ACTION_TALK_BATTLE;
         event.my = ship->object;
         event.other = -1;
         event.who = 0;
@@ -730,7 +742,7 @@ void ai_ship_reports(CombatShip *ship)
   int event_y;
 
   if ((((ship != 0) && (ship->object != 0)) && (ship->object->phaser != 0)) && (ship->systems != 0)) {
-    event_kind[0] = 6;
+    event_kind[0] = ACTION_TALK_BATTLE;
     event_object = ship->object;
     event_other = -1;
     event_arg = 0;
@@ -773,7 +785,7 @@ byte ai_handle_pending_screen(void)
     g_space_resume_requested = 0;
     anim_tactical_ai_disable();
     g_space_resume_requested = 1;
-    g_space_mode = g_vmstate->nextEntrance << 8 | 0xfe;
+    g_space_mode = SCREEN_WITH_ARG(SCREEN_ENDING, g_vmstate->nextEntrance);
     g_reactor_warning_active = 1;
   }
   if (g_pending_hail.type != -1) switch (g_pending_hail.type) {
@@ -784,7 +796,7 @@ byte ai_handle_pending_screen(void)
       if (g_vmstate->screen == SCREEN_ENDING) if (g_vmstate->world == 0 || g_vmstate->world == WORLD_ENTERPRISE) {
         g_space_resume_requested = 0;
         anim_tactical_ai_disable();
-        g_space_mode = g_vmstate->nextEntrance << 8 | 0xfe;
+        g_space_mode = SCREEN_WITH_ARG(SCREEN_ENDING, g_vmstate->nextEntrance);
         g_space_resume_requested = 1;
         g_reactor_warning_active = 1;
       }
@@ -800,7 +812,7 @@ byte ai_handle_pending_screen(void)
     g_pending_hail.situation = -1;
     g_pending_hail.object_id = -1;
     g_reactor_warning_active = 1;
-    g_space_mode = 0;
+    g_space_mode = SCREEN_BRIDGE;
     sounds_fade(FADE_OUT, FADE_SCREEN);
     cpputils_clear_screen(0);
     g_space_resume_requested = 1;
@@ -894,7 +906,7 @@ void ai_run_battle_script(CombatShip *ship,int number)
       MajorOrd *script;
 
       report->reported |= mask;
-      event.action = 2;
+      event.action = ENT_LOOK;
       event.my = ship->object;
       event.other = -1;
       event.who = 0;
@@ -945,10 +957,10 @@ void ai_restore_combat_screen(void)
 {
   sounds_set_master_volume(FULL_VOLUME);
   cpputils_clear_screen(0);
-  if (g_ui_mode == 9) {
+  if (g_ui_mode == SCREEN_ENGINEERING) {
     cpputils_show_picture("eng00a.pic",PICTURE_PALETTE | PICTURE_RESET_PALETTE);
   }
-  else if (g_ui_mode == 7) {
+  else if (g_ui_mode == SCREEN_TACTICAL) {
     cpputils_show_picture("spc00a.pic",PICTURE_PALETTE | PICTURE_RESET_PALETTE);
     cpputils_fill_rect(g_view_left,g_view_top,g_view_right + -1,g_view_bottom + -1,0);
     screen_mark_dirty(g_view_left,g_view_top,g_view_right + -1,g_view_bottom + -1);
@@ -986,7 +998,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
   player_ship = '\x01';
   char target_unavailable = 0;
   if (ship_address->ship_class != SHIP_STARBASE) {
-    if (((ship_address->target == 0) || (ship_address->target->destroyed != 0)) || (g_space_target_id == 0x43)) {
+    if (((ship_address->target == 0) || (ship_address->target->destroyed != 0)) || (g_space_target_id == BATTLE_HOLD_FIRE)) {
       if (ship_address->autopilot) {
         if (ship_address->tactics != 0) {
           if (ship_address->tactics_tick < g_game_clock) {
@@ -1080,22 +1092,22 @@ void ai_update_combat_tactics(CombatShip *ship_address)
         vec_mul_matrix(&lateral[0],transformed_lateral,rotation);
         bank = angle_atan2(lateral[1],lateral[0]);
         aim_aligned = 0;
-        if (yaw_or_spread > 0x1e00 && yaw_or_spread < 0x2200) {
-          if (pitch < 0x200 || pitch > 0x3e00) {
+        if (yaw_or_spread > HALF_TURN - AIM_TOLERANCE && yaw_or_spread < HALF_TURN + AIM_TOLERANCE) {
+          if (pitch < AIM_TOLERANCE || pitch > FULL_TURN - AIM_TOLERANCE) {
             aim_aligned = 1;
           }
         }
-        else if (yaw_or_spread > 0x3e00 || yaw_or_spread < 0x200) {
-          if (pitch < 0x200 || pitch > 0x3e00) {
+        else if (yaw_or_spread > FULL_TURN - AIM_TOLERANCE || yaw_or_spread < AIM_TOLERANCE) {
+          if (pitch < AIM_TOLERANCE || pitch > FULL_TURN - AIM_TOLERANCE) {
             aim_aligned = 1;
           }
         }
         if (aim_aligned) {
           yaw_or_spread = (yaw_or_spread + pitch) >> 1;
-          if (0x2000 < yaw_or_spread) {
-            yaw_or_spread = 0x4000 - yaw_or_spread;
+          if (HALF_TURN < yaw_or_spread) {
+            yaw_or_spread = FULL_TURN - yaw_or_spread;
           }
-          yaw_or_spread = MIN(yaw_or_spread, 0x800);
+          yaw_or_spread = MIN(yaw_or_spread, WIDEST_SPREAD);
           if (!player_ship) {
             if (g_difficulty == DIFFICULTY_EASY) {
               if (util_random_below(3) == 1) {
@@ -1114,11 +1126,11 @@ void ai_update_combat_tactics(CombatShip *ship_address)
             PanelTextButton *spread_control;
             unsigned int spread_control_index;
 
-            yaw_or_spread /= 0xe6;
+            yaw_or_spread /= SPREAD_STEP;
             if (yaw_or_spread != 0) {
               yaw_or_spread++;
             }
-            for (spread_control_index = 0x21; spread_control_index <= 0x2a; spread_control_index++) {
+            for (spread_control_index = FIRST_SPREAD_BUTTON; spread_control_index <= LAST_SPREAD_BUTTON; spread_control_index++) {
               spread_control = g_space_env->panels[1].items[spread_control_index].text_button;
               if (spread_control->pressed != (signed char)'\0') {
                 spread_control->pressed = 0;

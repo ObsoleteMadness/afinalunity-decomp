@@ -25,6 +25,7 @@
 #define NOPROTO_speeches_item_return_by_id
 #include "protos_loose.h"
 #include "draft_compat.h"
+enum { TRANSP_DOOR_OPEN = 1, TRANSP_DOOR_CLOSED = 3, TRANSP_PAD_COUNT = 4 };   /* as in transprm.cpp */
 /** The question to the captain, the button that answers it and the line for the ship's log. */
 #define HAIL_TEXTS(question, button, log_line) \
   strcpy(prompt, question); \
@@ -194,18 +195,18 @@ int speeches_transporter_mode(void)
   int slot;
   int mode;
 
-  mode = 3;
-  for (slot = 0; slot < 4; ++slot) {
+  mode = TRANSP_DOOR_CLOSED;
+  for (slot = 0; slot < TRANSP_PAD_COUNT; ++slot) {
     if (g_transp_pads[slot].crew_obj_id == -1) {
       if (g_transp_pads[slot].sprite != 0) {
         if (g_transp_pads[slot].sprite->has_path() &&
             g_transp_pads[slot].sprite->get_sprite_x() < 0xc6) {
-          mode = 1;
+          mode = TRANSP_DOOR_OPEN;
         }
       }
     } else {
       if (g_transp_pads[slot].sprite->get_sprite_x() < 0x94) {
-        mode = 1;
+        mode = TRANSP_DOOR_OPEN;
       }
     }
   }
@@ -216,18 +217,18 @@ int speeches_transporter_mode(void)
  *  @note [asm] DOS VA 0x66154, 158 bytes. */
 void speeches_transporter_open(void)
 {
-  if (g_transporter_anim_state != 1) {
+  if (g_transporter_anim_state != TRANSP_DOOR_OPEN) {
     g_transporter_sprite->set_animation(1);
     if (g_transporter_open_sfx != 0) {
       sound_play(g_transporter_open_sfx, g_sound_volume / 2);
     }
-    while ((g_transporter_sprite->get_flags() & 4) == 0) {
+    while ((g_transporter_sprite->get_flags() & SPRITE_STOPPED) == 0) {
       newwins_run_window_events(&g_main_window, RUN_ONCE);
       screen_update_frame();
       transprm_map_tick(0, 0, 0);
       sounds_service();
     }
-    g_transporter_anim_state = 1;
+    g_transporter_anim_state = TRANSP_DOOR_OPEN;
   }
 }
 
@@ -235,20 +236,20 @@ void speeches_transporter_open(void)
  *  @note [asm] DOS VA 0x661f2, 176 bytes. */
 void speeches_transporter_close(void)
 {
-  if (g_transporter_anim_state == 3) {
+  if (g_transporter_anim_state == TRANSP_DOOR_CLOSED) {
     return;
   }
   g_transporter_sprite->set_animation(3);
   if (g_transporter_close_sfx != 0) {
     sound_play(g_transporter_close_sfx, g_sound_volume / 2);
   }
-  while ((g_transporter_sprite->get_flags() & 4) == 0 || sound_is_playing(g_transporter_close_sfx)) {
+  while ((g_transporter_sprite->get_flags() & SPRITE_STOPPED) == 0 || sound_is_playing(g_transporter_close_sfx)) {
     newwins_run_window_events(&g_main_window, RUN_ONCE);
     screen_update_frame();
     transprm_map_tick(0, 0, 0);
     sounds_service();
   }
-  g_transporter_anim_state = 3;
+  g_transporter_anim_state = TRANSP_DOOR_CLOSED;
 }
 
 /** @brief Move an item by index from the transporter source list to the destination list.

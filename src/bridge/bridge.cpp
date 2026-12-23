@@ -35,6 +35,7 @@
 #include "astro.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+#include "object_codes.h"
 
 /* Rectangles of the screen: left, top, right, bottom. */
 #define HOTSPOT_LABEL 0x1ec, 0x188, 0x251, 0x197   /**< the name of the place under the cursor */
@@ -351,7 +352,7 @@ int bridge_toggle_viewscreen(NewwinsButton *button,WinHandler *event,int transit
   memset(g_frame_buffer,0x80,640 * 364);
   screen_mark_dirty(0,0,g_screen_width + -1,0x16b);
   screen_update_frame();
-  if ((g_bridge_viewscreen_frame != 0) && ((g_bridge_viewscreen_frame->get_flags() & 1) != 0)) {
+  if ((g_bridge_viewscreen_frame != 0) && ((g_bridge_viewscreen_frame->get_flags() & SPRITE_SHOWN) != 0)) {
     g_bridge_viewscreen_frame->hide_sprite();
     g_bridge_viewscan_sprite->hide_sprite();
     g_bridge_viewscreen_image->hide_sprite();
@@ -479,7 +480,7 @@ void bridge_refresh_viewscreen_ship(void)
   int animation;
   Object *object;
 
-  if (g_bridge_viewscreen_frame != 0 && (g_bridge_viewscreen_frame->get_flags() & 1)) {
+  if (g_bridge_viewscreen_frame != 0 && (g_bridge_viewscreen_frame->get_flags() & SPRITE_SHOWN)) {
     object = object_find(OBJECT_ENTERPRISE);
     if (!object) {
       return;
@@ -661,13 +662,13 @@ int bridge_room_empty(NewwinsWindow *unusedWindow, WinHandler *event)
         do {
           newwins_run_window_events(&g_main_window, RUN_ONCE);
           screen_update_frame();
-        } while (sound_is_playing(closeSound) || !(g_bridge_right_door->get_flags() & 4));
+        } while (sound_is_playing(closeSound) || !(g_bridge_right_door->get_flags() & SPRITE_STOPPED));
       }
       else {
         do {
           newwins_run_window_events(&g_main_window, RUN_ONCE);
           screen_update_frame();
-        } while (!(g_bridge_right_door->get_flags() & 4));
+        } while (!(g_bridge_right_door->get_flags() & SPRITE_STOPPED));
       }
       if (openSound != 0) {
         sound_free_sample(openSound);
@@ -726,13 +727,13 @@ int bridge_room_empty(NewwinsWindow *unusedWindow, WinHandler *event)
         do {
           newwins_run_window_events(&g_main_window, RUN_ONCE);
           screen_update_frame();
-        } while (sound_is_playing(closeSound) || !(g_bridge_right_door->get_flags() & 4));
+        } while (sound_is_playing(closeSound) || !(g_bridge_right_door->get_flags() & SPRITE_STOPPED));
       }
       else {
         do {
           newwins_run_window_events(&g_main_window, RUN_ONCE);
           screen_update_frame();
-        } while (!(g_bridge_right_door->get_flags() & 4));
+        } while (!(g_bridge_right_door->get_flags() & SPRITE_STOPPED));
       }
       if (openSound != 0) {
         sound_free_sample(openSound);
@@ -1066,7 +1067,7 @@ int bridge_dispatch_pending(void)
           return SCREEN_BRIDGE;
         }
         event.event = WIN_POLL;
-        if (g_bridge_viewscreen_frame != 0 && (g_bridge_viewscreen_frame->get_flags() & 1)) {
+        if (g_bridge_viewscreen_frame != 0 && (g_bridge_viewscreen_frame->get_flags() & SPRITE_SHOWN)) {
           bridge_toggle_viewscreen(g_bridge_view_button, &event, 0);
         }
         SPEAK_PENDING_HAIL();
@@ -1076,7 +1077,7 @@ int bridge_dispatch_pending(void)
           return SCREEN_BRIDGE;
         }
         event.event = WIN_POLL;
-        if (g_bridge_viewscreen_frame == 0 || !(g_bridge_viewscreen_frame->get_flags() & 1)) {
+        if (g_bridge_viewscreen_frame == 0 || !(g_bridge_viewscreen_frame->get_flags() & SPRITE_SHOWN)) {
           bridge_toggle_viewscreen(g_bridge_view_button, &event, 0);
         }
         SPEAK_PENDING_HAIL();
@@ -1213,7 +1214,7 @@ void bridge_create_crew_sprites(void)
     if (crew->sprite == 0) {
       crew->sprite = new ("..\\bridge\\bridge.cpp", 0x598) Sprite(crew->filename, 1);
       crew->sprite->set_object(object_find(crew->objectId));
-      crew->sprite->get_object()->spriteKind = 1;
+      crew->sprite->get_object()->spriteKind = GAME_SPRITE;
     }
     sprite = crew->sprite;
     sprite->set_animation(0);
@@ -1337,7 +1338,7 @@ void bridge_cleanup_sprites(short cleanupMode)
         crewObject = object_find(g_bridge_crew_sprites[crewIndex].objectId);
         if ((crewObject != 0x0) && (crewObject->sprite == g_bridge_crew_sprites[crewIndex].sprite)) {
           crewObject->sprite = 0;
-          crewObject->spriteKind = -1;
+          crewObject->spriteKind = NO_SPRITE;
         }
         delete (Sprite *)g_bridge_crew_sprites[crewIndex].sprite;
         g_bridge_crew_sprites[crewIndex].sprite = 0;
@@ -1458,7 +1459,7 @@ void bridge_on_arrival(int *nextEvent)
       mem_free(g_bridge_pending_log_text, "..\\bridge\\bridge.cpp", 0x6e2);
       g_bridge_pending_log_text = 0;
     }
-    if (g_bridge_viewscreen_frame != 0 && (g_bridge_viewscreen_frame->get_flags() & 1) != 0) {
+    if (g_bridge_viewscreen_frame != 0 && (g_bridge_viewscreen_frame->get_flags() & SPRITE_SHOWN) != 0) {
       event.event = WIN_PRESS;
       bridge_toggle_viewscreen(g_bridge_view_button, &event, 0);
       *nextEvent = 0xffffffff;

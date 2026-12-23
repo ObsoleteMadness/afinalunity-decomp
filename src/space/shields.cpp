@@ -103,7 +103,7 @@ void shields_update(CombatShip *ship)
     texture_anim_free(ship->shield_bubble->animation);
     ship->shield_bubble->animation = 0;
     ship->shield_shown = 0;
-  } else if (g_ui_mode == 7) {
+  } else if (g_ui_mode == SCREEN_TACTICAL) {
     object_draw(ship->shield_bubble->object);
   }
   return;

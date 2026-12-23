@@ -144,7 +144,7 @@ void startup_init(void)
       } while (legal_sprite->get_script_position() > (unsigned int)legal_res + stream_bytes);
       if (key_read() == CHAR_ESC) break;
       boot_legal_pump(0);
-    } while (!(legal_sprite->get_flags() & 4));
+    } while (!(legal_sprite->get_flags() & SPRITE_STOPPED));
     mem_free(legal_res, "..\\main\\sttng.cpp", 0x18d);
     delete legal_sprite;
     resmgr_background_finish();

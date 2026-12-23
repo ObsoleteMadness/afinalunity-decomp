@@ -48,7 +48,7 @@
 extern int g_sound_volume;  /**< DOS 0x102ac4 */
 
 /** Flag byte inside the main window record (+0x15); energize ORs 0x40 into it. [inf] (DOS 0x18aa59) */
-extern byte g_main_window_flags;  /**< DOS 0x18aa59 */
+extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 
 /** Sprite list/manager passed to sprite_update_all. [inf] (DOS 0x20fa10) */
 extern byte g_sprite_list;  /**< DOS 0x20fa10 */
@@ -895,7 +895,7 @@ int adminmnu_run(int in_game)
     g_game_clock = clock;
     sprite_shift_clock(&g_sprite_list,elapsed);
     g_ambient_enabled = ambient;
-    if ((result & 0xff) != 0xfe) {
+    if ((result & 0xff) != SCREEN_ENDING) {
       sounds_enable_ambient(1);
     }
   }
@@ -939,7 +939,7 @@ void NewwinsWindow::set_layer(int layer)
 
 {
   this->layer = layer;
-  g_main_window_flags = g_main_window_flags | 0x40;
+  (&g_main_window)->flags = (&g_main_window)->flags | WIN_SORT;
   return;
 }
 

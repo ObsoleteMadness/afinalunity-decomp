@@ -561,7 +561,7 @@ int space_run_combat(void)
     }
   }
   camera_stack_clear();
-  g_space_mode = 7;
+  g_space_mode = SCREEN_TACTICAL;
   g_reactor_warning_active = 0;
   if (g_ai_active != 0) {
     anim_tactical_ai_enable();
@@ -593,7 +593,7 @@ int space_run_combat(void)
     mech_engineering_close();
   }
   if (g_space_flags & TACTICAL_FROM_ENGINEERING) {
-    if (g_space_mode == 9) {
+    if (g_space_mode == SCREEN_ENGINEERING) {
       return g_space_mode;
     }
   }
@@ -672,7 +672,7 @@ bool space_combat_close(void)
       if (ship != 0) if ((((ship->flags & SHIP_BLOWN_UP) ? 1 : 0) || ship->destroyed != 0) && ship->object != 0) {
         CTX event;
 
-        event.action = 6;
+        event.action = ACTION_TALK_BATTLE;
         event.my = ship->object;
         event.other = -1;
         event.who = 0;

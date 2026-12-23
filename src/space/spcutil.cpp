@@ -198,7 +198,7 @@ int spcutil_combat_loop(void)
     g_space_redraw = 0;
     g_frame_ticks = 0;
     g_space_last_tick = g_game_clock;
-    g_ui_mode = 7;
+    g_ui_mode = SCREEN_TACTICAL;
     while (1) {
       g_frame_ticks = g_game_clock - g_space_last_tick;
       g_space_last_tick = g_game_clock;
@@ -434,19 +434,19 @@ unsigned char spcutil_handle_input(Panel *list)
               mech_engineering_close();
             }
             g_reactor_warning_active = 1;
-            g_space_mode = 0;
+            g_space_mode = SCREEN_BRIDGE;
             leave = 1;
             break;
           case 1:
             if (g_combat_state->player == 0 || g_combat_state->player->destroyed != 0) {
-              g_space_mode = 0x1fe;
+              g_space_mode = SCREEN_WITH_ARG(SCREEN_ENDING, 1);
               g_reactor_warning_active = 1;
               leave = 1;
               break;
             }
             if (g_space_flags & TACTICAL_FROM_ENGINEERING) {
               g_reactor_warning_active = 1;
-              g_space_mode = 9;
+              g_space_mode = SCREEN_ENGINEERING;
               leave = 1;
             }
             else {
@@ -462,10 +462,10 @@ unsigned char spcutil_handle_input(Panel *list)
               }
               if (result == 0) {
                 g_reactor_warning_active = 1;
-                g_space_mode = 0;
+                g_space_mode = SCREEN_BRIDGE;
                 leave = 1;
               }
-              else if ((result & 0xfe) == 0xfe) {
+              else if ((result & SCREEN_ENDING) == SCREEN_ENDING) {
                 g_space_mode = result;
                 g_reactor_warning_active = 1;
                 leave = 1;

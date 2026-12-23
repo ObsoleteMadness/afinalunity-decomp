@@ -25,6 +25,7 @@ int newwins_run_window_events(NewwinsWindow *window, int mode);
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "object_codes.h"
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
 extern int g_screen_width;  /**< DOS 0x105340 */
@@ -196,7 +197,7 @@ int result_alter(CTX *ctx, AlterR *result)
     Object *object = 0;
 
     if (result->target != -1) {
-        if (result->target == 0x10) {
+        if (result->target == ANYBODY_ID) {
             object = object_find(ctx->who);
         } else {
             object = object_find(result->target);
@@ -211,7 +212,7 @@ int result_alter(CTX *ctx, AlterR *result)
         object->y = result->y;
         object->z = result->z;
         if (object->sprite != 0) {
-            if (object->spriteKind == 1) {
+            if (object->spriteKind == GAME_SPRITE) {
                 if (!g_vmstate->flag0) {
                     short region;
 
@@ -221,7 +222,7 @@ int result_alter(CTX *ctx, AlterR *result)
                     object->region = -1;
                 }
                 object->sprite->place_at(result->x, result->y, 0);
-            } else if (object->spriteKind == 0) {
+            } else if (object->spriteKind == WINDOW_SPRITE) {
                 trace("window move attempted");
             }
         }
@@ -315,15 +316,15 @@ int result_alter(CTX *ctx, AlterR *result)
         int anim;
 
         anim = result->anim;
-        if (anim >= 31000) {
-            object->spriteId = result->anim - 31000;
+        if (anim >= ANIM_SETS_SPRITE) {
+            object->spriteId = result->anim - ANIM_SETS_SPRITE;
         } else {
             if (anim >= 29000) {
                 anim -= 30000;
             }
             object->anim = anim;
             if (object->sprite != 0) {
-                if (object->spriteKind == 1) {
+                if (object->spriteKind == GAME_SPRITE) {
                     if (anim < 0) {
                         object->sprite->hide_sprite();
                     } else {
@@ -340,10 +341,10 @@ int result_alter(CTX *ctx, AlterR *result)
                             do {
                                 newwins_run_window_events(&g_main_window, RUN_ONCE_SPRITES_6);
                                 screen_update_frame();
-                                if (object->sprite->get_flags() & 4) {
+                                if (object->sprite->get_flags() & SPRITE_STOPPED) {
                                     break;
                                 }
-                            } while (object->sprite->get_animation() == anim && (object->sprite->get_flags() & 4) == 0);
+                            } while (object->sprite->get_animation() == anim && (object->sprite->get_flags() & SPRITE_STOPPED) == 0);
                         }
                     }
                 } else {
@@ -359,7 +360,7 @@ int result_alter(CTX *ctx, AlterR *result)
             if (result->hail[1] == '@') {
                 int who;
 
-                if (ctx->who >= 0x10) {
+                if (ctx->who >= CREW_ID_LIMIT) {
                     who = g_vmstate->selectedId;
                 } else {
                     who = ctx->who;
@@ -448,7 +449,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                 object->screen = g_vmstate->screen;
                 object->rebuild_presence();
             }
-            if (object->spriteKind == 1) {
+            if (object->spriteKind == GAME_SPRITE) {
                 count = 1;
                 sprites[0] = object->sprite;
             }
@@ -460,7 +461,7 @@ int result_reaction(CTX *ctx, ReactR *result)
             Object *who;
 
             who = object_find(ctx->who);
-            if (who->spriteKind == 1) {
+            if (who->spriteKind == GAME_SPRITE) {
                 count = 1;
                 sprites[0] = who->sprite;
             }
@@ -470,7 +471,7 @@ int result_reaction(CTX *ctx, ReactR *result)
     case REACT_AWAY_TEAM:
         for (node = g_vmstate->awayTeam; node != 0; node = node->next) {
             object = (Object *)(WorldScreen *)node->data;
-            if (object->spriteKind == 1) {
+            if (object->spriteKind == GAME_SPRITE) {
                 sprites[count++] = object->sprite;
             }
             object->dirty |= OBJ_DIRTY_CORE;
@@ -478,7 +479,7 @@ int result_reaction(CTX *ctx, ReactR *result)
         for (node = g_vmstate->stunnedCrew; node != 0; node = node->next) {
             object = (Object *)(WorldScreen *)node->data;
             if (object->screen == g_vmstate->screen) {
-                if (object->spriteKind == 1) {
+                if (object->spriteKind == GAME_SPRITE) {
                     sprites[count++] = object->sprite;
                 }
                 object->dirty |= OBJ_DIRTY_CORE;
@@ -492,7 +493,7 @@ int result_reaction(CTX *ctx, ReactR *result)
         members = 0;
         for (node = g_vmstate->awayTeam; node != 0; node = node->next) {
             object = (Object *)(WorldScreen *)node->data;
-            if (object->spriteKind == 1) {
+            if (object->spriteKind == GAME_SPRITE) {
                 members++;
                 sprites[count++] = object->sprite;
             }
@@ -606,7 +607,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                             if (result->dest_world != 0) {
                                 awaycurs_depth_scale_at(REGION_NEAREST, x, y, &object->region, (short *)&region);
                             }
-                            if (object->walkType == 1) {
+                            if (object->walkType == WALK_PERSON) {
                                 object->sprite->set_scale(region);
                             }
                             if (object->id < CREW_ID_LIMIT) {
@@ -638,7 +639,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                     moved->x = result->dest_x;
                     moved->y = result->dest_y;
                     awaycurs_depth_scale_at(REGION_NEAREST, moved->x, moved->y, &moved->region, (short *)&moved_region);
-                    if (moved->walkType == 1) {
+                    if (moved->walkType == WALK_PERSON) {
                         moved->sprite->set_scale(moved_region);
                     }
                     moved->screen = g_vmstate->screen;
@@ -706,9 +707,9 @@ int result_command(CTX *ctx, CommandR *result)
     if (result->target[0] != -1) {
         object = object_find(result->target[0]);
     }
-    if (result->target[1] == 0x10) {
+    if (result->target[1] == ANYBODY_ID) {
         who = g_vmstate->selectedId;
-    } else if (result->target[1] == 0x20) {
+    } else if (result->target[1] == ACTOR_ID) {
         who = ctx->who;
     } else {
         who = result->target[1];
@@ -878,7 +879,7 @@ int result_path(CTX *ctx, PathR *result)
         while (result->steps[steps].x != -1 && steps < 6) {
             steps++;
         }
-        if (ctx->my->sprite != 0 && ctx->my->spriteKind == 1) {
+        if (ctx->my->sprite != 0 && ctx->my->spriteKind == GAME_SPRITE) {
             ctx->my->sprite->set_path(steps, (SpriteWaypoint *)result->steps, 0);
         }
     }
@@ -1007,7 +1008,7 @@ int result_communicate(CTX *ctx, CommR *result)
     int unused;
 
     RESULT_TRACE("Comm", result);
-    if (result->hail_type == -1 || result->hail_type == 7 || result->hail_type == 8) {
+    if (result->hail_type == -1 || result->hail_type == HAIL_ON_VIEWSCREEN || result->hail_type == HAIL_BRIDGE_LINE) {
         g_pending_hail.conversation = result->conversation_id;
         g_pending_hail.situation = result->situation_id;
         g_pending_hail.type = result->hail_type;
@@ -1199,7 +1200,7 @@ void Object::move_with_result(int stand)
 {
     if (this->id < CREW_ID_LIMIT) {
         if (stand) {
-            this->sprite->set_animation(this->sprite->get_animation() < 0x42 ? 0x39 : 0x3a);
+            this->sprite->set_animation(this->sprite->get_animation() < ANIM_FIRST_LYING_B ? ANIM_GET_UP_A : ANIM_GET_UP_B);
             this->anim = 0x4e;
             this->phaser->stunned = 0;
         }
@@ -1229,7 +1230,7 @@ void Object::reaction_beam()
         if (lists_find_node(g_vmstate->awayTeam, this) != 0) {
             g_vmstate->awayTeam = lists_remove(g_vmstate->awayTeam, this);
         }
-        if (this->sprite != 0 && this->spriteKind == 1) {
+        if (this->sprite != 0 && this->spriteKind == GAME_SPRITE) {
             this->queue_op(QUEUE_FLUSH);
             this->sprite->free_path();
         }
@@ -1291,7 +1292,7 @@ void Object::alter_walk_unsupported()
  *  @note [asm] DOS 0xa56c2. */
 void Object::stop_walking()
 {
-    if (this->sprite != 0 && this->spriteKind == 1) {
+    if (this->sprite != 0 && this->spriteKind == GAME_SPRITE) {
         this->queue_op(QUEUE_FLUSH);
         this->sprite->free_path();
     }

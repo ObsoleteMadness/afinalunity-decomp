@@ -771,7 +771,7 @@ void weapons_torpedoes_update(void)
             torpedo->frame_index = 0;
           }
           texture_anim_step(torpedo->animation);
-          if (g_ui_mode == 7) {
+          if (g_ui_mode == SCREEN_TACTICAL) {
             object_draw(torpedo->weapon_model);
           }
           if (torpedo->lock_on != (char)0 && ((torpedo->target_ship->flags & SHIP_BLOWN_UP) == 0 ? 1 : 0)) {
@@ -1370,7 +1370,7 @@ void weapons_fire_beams(CombatShip *ship)
         ship->target->systems->apply_beam_hit(3, 0x2ee);
         ship->target->systems->apply_beam_hit(5, 0x2ee);
       }
-      if (g_ui_mode == 7) {
+      if (g_ui_mode == SCREEN_TACTICAL) {
         object_draw(weap->object);
       }
     }

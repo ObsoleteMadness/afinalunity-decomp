@@ -47,6 +47,7 @@
 #include "newwins.h"
 #include "resmgr.h"
 #include "mouse_state.h"
+#include "object_codes.h"
 extern int g_managed_windows[];  /**< DOS 0x18a644 */
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
@@ -62,7 +63,7 @@ extern int g_sound_volume;  /**< DOS 0x102ac4 */
 extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 
 /** Flag byte inside the main window record (+0x15); energize ORs 0x40 into it. [inf] (DOS 0x18aa59) */
-extern byte g_main_window_flags;  /**< DOS 0x18aa59 */
+
 
 /** Sprite list/manager passed to sprite_update_all. [inf] (DOS 0x20fa10) */
 extern byte g_sprite_list;  /**< DOS 0x20fa10 */
@@ -419,7 +420,7 @@ NewwinsWindow::NewwinsWindow(NewwinsWindow *parent, int left, int top, int right
       this->next->previous = this;
     }
     parent->child = this;
-    g_main_window_flags = g_main_window_flags | 0x40;
+    (&g_main_window)->flags = (&g_main_window)->flags | WIN_SORT;
   }
 }
 
@@ -455,7 +456,7 @@ NewwinsWindow::~NewwinsWindow()
     if (this->handlers != 0) {
       util_free(this->handlers);
     }
-    g_main_window_flags |= 0x40;
+    (&g_main_window)->flags |= WIN_SORT;
     if ((this->flags & WIN_SAVES_BACKGROUND) && this->saved != 0) {
       if (this->saved->top < 0) {
         sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
@@ -728,7 +729,7 @@ void newwins_refresh_and_paint(int *result)
   }
   if ((&g_main_window)->flags & WIN_SORT) {
     newwins_sort(g_managed_windows, g_managed_window_count, 4, (code *)newwins_compare_order);
-    g_main_window_flags &= 0xbf;
+    (&g_main_window)->flags &= ~WIN_SORT;
   }
 
   /* Suppress paint requests for windows that are fully covered. */
@@ -1715,14 +1716,14 @@ void TalkWindow::stop_talking()
     if (object == 0) {
       object = object_find(this->speaker);
       if (object != 0) {
-        if (object->sprite != 0 && object->spriteKind == 1) {
+        if (object->sprite != 0 && object->spriteKind == GAME_SPRITE) {
           if (object->sprite->get_state_flags() & 1) {
             sprite = object->sprite;
           }
         }
       }
     }
-    if (sprite != 0 && (sprite->get_flags() & 1) && this->rest_animation >= 0) {
+    if (sprite != 0 && (sprite->get_flags() & SPRITE_SHOWN) && this->rest_animation >= 0) {
       sprite->set_animation(this->rest_animation);
     }
   }
@@ -1838,7 +1839,7 @@ TalkWindow::TalkWindow(int x, int y, char *text, int speaker, char *voice, int t
     if (object == 0) {
       object = object_find(this->speaker);
       if (object != 0) {
-        if (object->sprite != 0 && object->spriteKind == 1) {
+        if (object->sprite != 0 && object->spriteKind == GAME_SPRITE) {
           if (object->sprite->get_state_flags() & 1) {
             sprite = object->sprite;
             this->talk_animation = talk_animation;
@@ -1847,7 +1848,7 @@ TalkWindow::TalkWindow(int x, int y, char *text, int speaker, char *voice, int t
         }
       }
     }
-    if (sprite != 0 && (sprite->get_flags() & 1) && this->talk_animation >= 0) {
+    if (sprite != 0 && (sprite->get_flags() & SPRITE_SHOWN) && this->talk_animation >= 0) {
       sprite->set_animation(this->talk_animation);
     }
   }

@@ -18,12 +18,13 @@ extern dword g_sound_volume;  /**< DOS 0x102ac4 */
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
 extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
+extern byte g_main_window_flags;  /**< DOS 0x18aa59: the second byte of g_main_window.flags */
 
 /** Four dword mask rows (indexed [rand()>>3 & 3][phase]) that drive the transporter dissolve effect. [inf] (DOS 0x160cb4) */
 extern dword g_energize_dissolve_masks[4][7];  /**< DOS 0x160cb4 */
 
 /** Flag byte inside the main window record (+0x15); energize ORs 0x40 into it. [inf] (DOS 0x18aa59) */
-extern byte g_main_window_flags;  /**< DOS 0x18aa59 */
+
 
 /** Sprite list/manager passed to sprite_update_all. [inf] (DOS 0x20fa10) */
 extern byte g_sprite_list;  /**< DOS 0x20fa10 */
@@ -199,7 +200,7 @@ void energize_run_sprite_effect(Sprite **sprites, int count, char beamOut, code 
         beam->overlay = overlay;
         overlay->share_file(overlay_template);
         beam->overlay->place_at(beam->target->x, beam->target->y, 0);
-        g_main_window_flags |= 0x40;
+        g_main_window_flags |= WIN_SORT >> 8;
         beam->overlay->layer = beam->target->layer - 1;
         Sprite *target = beam->target;
         int scale;
@@ -377,7 +378,7 @@ void energize_run_sprite_effect(Sprite **sprites, int count, char beamOut, code 
 #if defined(PLATFORM_MAC)
         spriteInt(&g_main_window, DrawFlags) |= 0x4000;
 #else
-        g_main_window_flags |= 0x40;
+        g_main_window_flags |= WIN_SORT >> 8;
 #endif
         if (target->height < target->width) {
             int scale;

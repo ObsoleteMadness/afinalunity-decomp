@@ -327,7 +327,7 @@ void fx_set_alert_level(int level)
         if (g_space_env->open == 0) {
           shield_button = g_space_env->panels[3].items[31].button;
           shield_button->pressed = 0;
-          if ((g_space_page == SPACE_PAGE_OVERVIEW) && (g_ui_mode == 7)) {
+          if ((g_space_page == SPACE_PAGE_OVERVIEW) && (g_ui_mode == SCREEN_TACTICAL)) {
             panel_button_draw(shield_button);
           }
               }
@@ -340,7 +340,7 @@ void fx_set_alert_level(int level)
       }
       light = (unsigned char *)g_space_env->panels[3].items[(level + 0x23)].widget;
       *light = 1;
-      if ((g_space_page == SPACE_PAGE_OVERVIEW) && (g_ui_mode == 7)) {
+      if ((g_space_page == SPACE_PAGE_OVERVIEW) && (g_ui_mode == SCREEN_TACTICAL)) {
         color_box_draw((PanelCheckbox *)light);
       }
     }
@@ -392,7 +392,7 @@ void fx_set_alert_level_quiet(int level)
       }
       light = (unsigned char *)g_space_env->panels[3].items[(level + 0x23)].widget;
       *light = 1;
-      if ((g_space_page == SPACE_PAGE_OVERVIEW) && (g_ui_mode == 7)) {
+      if ((g_space_page == SPACE_PAGE_OVERVIEW) && (g_ui_mode == SCREEN_TACTICAL)) {
         color_box_draw((PanelCheckbox *)light);
       }
     }
@@ -427,10 +427,10 @@ void fx_raise_shields_full(void)
   if (g_space_env != 0 && g_space_env->open == 0) {
     btn = g_space_env->panels[3].items[31].button;
     btn->pressed = 1;
-    if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == 7) {
+    if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == SCREEN_TACTICAL) {
       panel_button_draw(btn);
     }
-    if (g_ui_mode == 7) {
+    if (g_ui_mode == SCREEN_TACTICAL) {
       scanner_add_message(2, "Shields raised to 100%");
     }
   }
@@ -450,7 +450,7 @@ void fx_raise_shields_full(void)
       }
     }
   }
-  if (!g_shields_raised && (g_ui_mode == 7 || g_ui_mode == 9)) {
+  if (!g_shields_raised && (g_ui_mode == SCREEN_TACTICAL || g_ui_mode == SCREEN_ENGINEERING)) {
     audio_cue_schedule(CUE_RAISING_SHIELDS, 0x1b4, 0);
     audio_cue_schedule(CUE_SOUND_SHIELDS_UP, 0x2d7, 0);
   }
@@ -503,7 +503,7 @@ void fx_explosion_step(CombatShip *ship)
         }
       }
       texture_move_billboard(ship->explosion);
-      if (g_ui_mode == 7) {
+      if (g_ui_mode == SCREEN_TACTICAL) {
         object_draw(ship->explosion->object);
       }
     }
@@ -783,7 +783,7 @@ void fx_ship_destroyed(CombatShip *ship)
         event_bit = 1U << event_index;
         if ((report->reported & event_bit) == 0) {
           report->reported |= event_bit;
-          event.action = 2;
+          event.action = ENT_LOOK;
           event.my = ship->object;
           event.other = -1;
           event.who = 0;
@@ -881,7 +881,7 @@ void fx_ship_destroyed(CombatShip *ship)
       if (model_scale != 0.0f) {
         menu_scale_model(&effect->parts[piece],model_scale);
       }
-      if (g_ui_mode == 7) {
+      if (g_ui_mode == SCREEN_TACTICAL) {
         object_draw(&effect->parts[piece]);
       }
       effect->billboards[piece] = geoload_base_name("bboard");
@@ -966,7 +966,7 @@ update_effect:
         effect->positions[piece][2] += g_frame_seconds * effect->velocities[piece][2];
         vec_to_renderer((float *)(&effect->parts[piece]),effect->positions[piece] );
         object_set_angles(&effect->parts[piece], effect->rotations[piece][0], effect->rotations[piece][1], effect->rotations[piece][2]);
-        if (g_ui_mode == 7) {
+        if (g_ui_mode == SCREEN_TACTICAL) {
           object_draw(&effect->parts[piece]);
         }
         if (effect->billboards[piece]->visible) {
@@ -980,7 +980,7 @@ update_effect:
               effect->billboards[piece]->position[1] = effect->positions[piece][1];
               effect->billboards[piece]->position[2] = effect->positions[piece][2];
               texture_move_billboard(effect->billboards[piece]);
-              if (g_ui_mode == 7) {
+              if (g_ui_mode == SCREEN_TACTICAL) {
                 object_draw(effect->billboards[piece]->object);
               }
             }
@@ -1063,7 +1063,7 @@ update_effect:
       if ((effect->ship->object != 0) && (effect->ship->object->phaser != 0)) {
         CTX removal;
 
-        removal.action = 6;
+        removal.action = ACTION_TALK_BATTLE;
         removal.my = effect->ship->object;
         removal.other = -1;
         removal.who = 0;
@@ -1076,7 +1076,7 @@ update_effect:
       if (ship_role == 2) {
         sounds_fade(FADE_OUT, FADE_SOUND | FADE_SCREEN);
         g_combat_state->player = 0;
-        g_space_mode = 0x1fe;
+        g_space_mode = SCREEN_WITH_ARG(SCREEN_ENDING, 1);
         g_reactor_warning_active = 1;
       }
       node = node->next;
@@ -1219,7 +1219,7 @@ void fx_update_self_destruct(void)
   if (secs < g_destruct_band3_max_seconds && secs > g_destruct_band3_min_seconds) {
     sound_cue_play(CUE_SELF_DESTRUCT_5, 0);
   }
-  if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == 7) {
+  if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == SCREEN_TACTICAL) {
     for (idx = 0; idx < 8; idx++) {
       digits[idx] -= '0';
       if (digits[idx] >= 0 && digits[idx] <= 9) {

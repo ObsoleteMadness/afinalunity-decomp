@@ -13,6 +13,7 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "mouse_state.h"
+#define KEYPAD_HELD_MARK 0xfedc0000     /**< high half of a "key" that tells which keypad keys are held down */
 
 /** Mouse pointer X. [asm] (DOS 0x158384) */
 extern int g_mouse_x;  /**< DOS 0x158384 */
@@ -133,7 +134,7 @@ uint key_read(void)
   if (raw == 0) {
     return 0;
   }
-  if ((raw & 0xffff0000) == 0xfedc0000) {
+  if ((raw & 0xffff0000) == KEYPAD_HELD_MARK) {
     raw = *g_keypad_held;
   }
   key = (raw >> 16) & 0xff;

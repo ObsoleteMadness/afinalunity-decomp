@@ -2653,7 +2653,7 @@ void dbgmenu_combat_target_stun(void)
       mono_message(text);
     }
     else {
-      event_kind[0] = 6;
+      event_kind[0] = ACTION_TALK_BATTLE;
       event_object = g_combat_state->target->object;
       event_other = -1;
       event_arg = 0;
@@ -2687,7 +2687,7 @@ void dbgmenu_combat_target_kill(void)
       mono_message(text);
     }
     else {
-      event_kind[0] = 6;
+      event_kind[0] = ACTION_TALK_BATTLE;
       event_object = g_combat_state->target->object;
       event_other = -1;
       event_arg = 0;
@@ -2758,7 +2758,7 @@ void dbgmenu_combat_enterprise_stun(void)
       mono_message(text);
     }
     else {
-      event_kind[0] = 6;
+      event_kind[0] = ACTION_TALK_BATTLE;
       event_object = g_combat_state->player->object;
       event_other = -1;
       event_arg = 0;

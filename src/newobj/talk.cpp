@@ -17,6 +17,7 @@
 #include "draft_compat.h"
 #include "newwins.h"
 #include "codes.h"
+#include "object_codes.h"
 extern void *g_latest_voice_file;  /**< DOS 0x1683b4 */
 extern void *g_previous_voice_file;  /**< DOS 0x1683b8 */
 extern void *g_oldest_voice_file;  /**< DOS 0x1683bc */
@@ -296,7 +297,7 @@ void talk_show_text_overlay(int world, int screen, int text_id)
       while (*p == '\r' || *p == '\n') {
         p++;
       }
-      if (*(signed char *)p == 0x1a) {
+      if (*(signed char *)p == END_OF_TEXT_FILE) {
         break;
       }
       if (*p == '#') {

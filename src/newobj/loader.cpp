@@ -23,6 +23,7 @@
 #include <ctype.h>
 #include <stdio.h>
 #include <string.h>
+#include "object_codes.h"
 
 class SCRIPT;
 void *resmgr_load(const char *name, int *info);
@@ -1112,7 +1113,7 @@ void *loader_load_phaser_map(int world)
         if (p == 0)
             break;
         p++;
-        if (*(signed char *)p == 0x1a)
+        if (*(signed char *)p == END_OF_TEXT_FILE)
             break;
     } while (p < end);
     if (bytes == 8) {

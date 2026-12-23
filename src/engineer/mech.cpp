@@ -30,6 +30,7 @@
 #include "space_env.h"
 #include "cues.h"
 #include "mouse_state.h"
+#define GAUGE_COUNT 70                  /**< the gauges of the engineering panels */
 
 /* Rectangles of the screen: left, top, right, bottom. */
 #define UNIT_NAME_ROW 0x64, 0x18d, 0xe6, 0x196   /**< the rows about the unit under the cursor: its name, four values and its condition */
@@ -288,7 +289,7 @@ int mech_engineering_frame(void)
     if ((g_space_flags & ENGINEERING_FROM_TACTICAL) == 0)
       space_combat_close();
   }
-  if (g_space_mode == 7) {
+  if (g_space_mode == SCREEN_TACTICAL) {
     if (g_space_flags & ENGINEERING_FROM_TACTICAL)
       return g_space_mode;
   }
@@ -361,7 +362,7 @@ uint mech_run_engineering_panels(void)
     previous_panel = panel_index;
     panel_done = 0;
     g_space_redraw = panel_done;
-    g_ui_mode = 9;
+    g_ui_mode = SCREEN_ENGINEERING;
     highlight = 0;
     /* Advance ship systems and refresh the selected panel while it is open. */
     while ((!panel_done && (g_reactor_warning_active == 0)) && (!g_space_redraw)) {
@@ -379,7 +380,7 @@ uint mech_run_engineering_panels(void)
       if (g_countdown_deadline != 0) {
         if (g_game_clock > g_countdown_deadline) {
           engineering_open = 0;
-          g_space_mode = 0x1fe;
+          g_space_mode = SCREEN_WITH_ARG(SCREEN_ENDING, 1);
           g_reactor_warning_active = 1;
         }
         else {
@@ -516,13 +517,13 @@ uint mech_run_engineering_panels(void)
           }
           panel_done = '\x01';
           engineering_open = 0;
-          g_space_mode = 0;
+          g_space_mode = SCREEN_BRIDGE;
           break;
           case 1:
           if ((g_space_flags & ENGINEERING_FROM_TACTICAL) != 0) {
             panel_done = '\x01';
             engineering_open = 0;
-            g_space_mode = 7;
+            g_space_mode = SCREEN_TACTICAL;
           }
           else {
             unsigned int combat_result;
@@ -540,9 +541,9 @@ uint mech_run_engineering_panels(void)
             }
             if (combat_result == 0) {
               engineering_open = 0;
-              g_space_mode = 0;
+              g_space_mode = SCREEN_BRIDGE;
             }
-            else if ((combat_result & 0xfe) == 0xfe) {
+            else if ((combat_result & SCREEN_ENDING) == SCREEN_ENDING) {
               engineering_open = 0;
               g_space_mode = combat_result;
               g_reactor_warning_active = 1;
@@ -586,8 +587,8 @@ uint mech_run_engineering_panels(void)
   if (g_combat_state) {
     if (g_combat_state->player) {
       if (g_combat_state->player->destroyed) {
-        if ((g_space_mode & 0xfe) != 0xfe) {
-          g_space_mode = 0x1fe;
+        if ((g_space_mode & SCREEN_ENDING) != SCREEN_ENDING) {
+          g_space_mode = SCREEN_WITH_ARG(SCREEN_ENDING, 1);
         }
       }
     }
@@ -610,7 +611,7 @@ void mech_space_toggle_button(PanelToggle *item)
     item->light = g_space_env->art[15];
     item->pressed_light = g_space_env->art[14];
   }
-  if (g_ui_mode == 7)
+  if (g_ui_mode == SCREEN_TACTICAL)
     toggle_draw_released(item);
 }
 
@@ -627,7 +628,7 @@ void mech_autopower_button(PanelToggle *item)
     item->light = g_engineering_env->images[12];
     item->pressed_light = g_engineering_env->images[11];
   }
-  if (g_ui_mode == 9)
+  if (g_ui_mode == SCREEN_ENGINEERING)
     toggle_draw_released(item);
 }
 
@@ -665,7 +666,7 @@ void mech_toggle_tactical_delegate(PanelToggle *button)
           if (!!g_tactic_unlocked) {
             g_combat_state->player->tactics->delegate_control();
           }
-          if (g_alert_level != 4) {
+          if (g_alert_level != ALERT_SHIELDS_UP) {
             fx_set_alert_level_quiet(4);
           }
         }
@@ -767,7 +768,7 @@ bool mech_build_controls(void)
   g_engineering_env->pictures[10].image = g_engineering_env->images[35];
   g_engineering_env->pictures[11].image = g_engineering_env->images[36];
   g_engineering_env->pictures[12].image = g_engineering_env->images[40];
-  for (i = 0; i < 0x46; i++) {
+  for (i = 0; i < GAUGE_COUNT; i++) {
     if (g_engineering_env->gauges[i].flags & GAUGE_LARGE_KNOB) {
       g_engineering_env->gauges[i].image = g_engineering_env->images[1];
     }
@@ -1111,12 +1112,12 @@ int mech_check_game_over(int code)
 
 {
   if (g_countdown_deadline != 0) {
-    code = 0x1fe;
+    code = SCREEN_WITH_ARG(SCREEN_ENDING, 1);
     g_reactor_warning_active = 1;
   }
   if (g_player_systems != 0) {
     if (g_player_systems->units[ENT_LIFE_SUPPORT].power <= 0) {
-      code = 0x1fe;
+      code = SCREEN_WITH_ARG(SCREEN_ENDING, 1);
       g_reactor_warning_active = 1;
     }
   }

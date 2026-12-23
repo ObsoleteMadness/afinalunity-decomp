@@ -39,6 +39,7 @@ struct MovieMenuItem {
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "object_codes.h"
 extern void *g_frame_buffer;  /**< DOS 0x10534c */
 
 /** Number of movies in the seen-movie table. [inf] (DOS 0x18a62c) */
@@ -114,7 +115,7 @@ void movie_table_load(void)
     line = strchr(line, '\n');
     if (line == 0) break;
     line++;
-    if (*(signed char *)line == 0x1a) break;
+    if (*(signed char *)line == END_OF_TEXT_FILE) break;
   } while (line < end);
 
   g_movie_table = (MovieEntry *)mem_alloc(total_size, "readmovie", "..\\lib\\movie.cpp", 0x77);

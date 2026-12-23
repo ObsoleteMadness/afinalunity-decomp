@@ -24,6 +24,7 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "cues.h"
+#define UNIT_CHANNELS 3                 /**< sounds that combat and engineering play at once */
 
 struct DelayedAudioCue {
   int play_time;
@@ -116,7 +117,7 @@ void audio_speaker_stop(int speaker_id)
   unsigned int ch;
 
   if (g_sound_enabled) {
-    for (ch = 0; ch < 3; ch++) {
+    for (ch = 0; ch < UNIT_CHANNELS; ch++) {
       if (g_unit_audio_slots[ch].sample != 0 && g_unit_audio_slots[ch].speaker_id == speaker_id) {
         if (g_unit_audio_slots[ch].state == CHANNEL_STREAM || g_unit_audio_slots[ch].state == CHANNEL_STREAM_B) {
           sound_free_sample(g_unit_audio_slots[ch].sample);
@@ -161,7 +162,7 @@ void sound_cue_queue(int cue_id, unsigned char flags)
 
   if (g_sound_enabled) {
     if (cue_id >= 0 && cue_id <= CUE_LAST) {
-      if (g_last_unit_audio_slot < 0 || g_last_unit_audio_slot >= 3) {
+      if (g_last_unit_audio_slot < 0 || g_last_unit_audio_slot >= UNIT_CHANNELS) {
         sound_cue_play(cue_id, flags);
       } else {
         g_queued_cue_count++;
@@ -184,7 +185,7 @@ void audio_channels_advance(void)
   int ch;
   int speaker_id;
 
-  for (ch = 0; ch < 3; ch++) {
+  for (ch = 0; ch < UNIT_CHANNELS; ch++) {
     if (g_unit_audio_slots[ch].queue != 0) {
       if (g_unit_audio_slots[ch].sample != 0) {
         if (sound_is_playing(g_unit_audio_slots[ch].sample)) continue;
@@ -265,7 +266,7 @@ int audio_channel_find_free(unsigned char force)
 {
   int ch;
 
-  for (ch = 0; ch < 3; ch++) {
+  for (ch = 0; ch < UNIT_CHANNELS; ch++) {
     if (g_unit_audio_slots[ch].sample != 0) {
       if (!sound_is_playing(g_unit_audio_slots[ch].sample)) {
         if (g_unit_audio_slots[ch].queue != 0) continue;
@@ -293,7 +294,7 @@ int audio_channel_find_free(unsigned char force)
 
     best_age = -1;
     best_ch = -1;
-    for (ch = 0; ch < 3; ch++) {
+    for (ch = 0; ch < UNIT_CHANNELS; ch++) {
       if (g_unit_audio_slots[ch].sample != 0 && g_unit_audio_slots[ch].queue == 0) {
         unsigned int age = g_game_clock - g_unit_audio_slots[ch].start_time;
         if (age < best_age) {
@@ -348,7 +349,7 @@ bool audio_speaker_is_busy(int speaker_id)
   if (speaker_id == SPEAKER_COMPUTER && (ch = damage_best_computer_core(0)) == 0) {
     return 1;
   }
-  for (ch = 0; ch < 3; ch++) {
+  for (ch = 0; ch < UNIT_CHANNELS; ch++) {
     if (g_unit_audio_slots[ch].sample != 0 &&
         sound_is_playing(g_unit_audio_slots[ch].sample) &&
         g_unit_audio_slots[ch].speaker_id == speaker_id) {

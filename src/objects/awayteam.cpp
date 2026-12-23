@@ -102,6 +102,7 @@
 #include "newwins.h"
 #include "panel.h"
 #include "mono.h"
+#include "object_codes.h"
 
 /* Rectangles of the screen: left, top, right, bottom. */
 #define PHASER_PANEL 0x19a, 0x191, 0x27f, 0x1a4   /**< the strip for the power of the phaser */
@@ -332,7 +333,7 @@ void dbgmenu_combat_enterprise_kill(void)
       mono_message(text);
     }
     else {
-      event_kind[0] = 6;
+      event_kind[0] = ACTION_TALK_BATTLE;
       event_object = g_combat_state->player->object;
       event_other = -1;
       event_arg = 0;
@@ -1514,7 +1515,7 @@ int awayteam_screen_hover(NewwinsWindow *window, WinHandler *handler, WinInput *
     return EVENT_PASS_ON;
   }
   object = awayteam_pick_object(mouse);
-  if (object == 0 || object->walkType == 2 || object->walkType == 3) {
+  if (object == 0 || object->walkType == WALK_HOT_SPOT || object->walkType == WALK_ACTION_SQUARE) {
     g_away_status_buffer[0] = 0;
     g_away_status_text = 0;
     g_away_status_window->flags |= WIN_REDRAW;
@@ -1733,7 +1734,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
       if (!g_vmstate->startup.argument_20) {
         g_vmstate->selected->queue_op(QUEUE_FLUSH);
         SELECT_AWAY_PERSON();
-        if (picked->walkType == 2 && picked->width > 1) {
+        if (picked->walkType == WALK_HOT_SPOT && picked->width > 1) {
           result = object_perform_action(0, ACTION_WALK, g_away_person, -1, mouse->x, mouse->y);
         }
         else {
@@ -1743,7 +1744,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
           awayteam_say_fail_line(result, 4);
         }
       }
-      else if (picked->walkType == 2) {
+      else if (picked->walkType == WALK_HOT_SPOT) {
         g_vmstate->selected->queue_op(QUEUE_FLUSH);
         SELECT_AWAY_PERSON();
         result = object_perform_action(picked, ENT_USE, g_away_person, tool_id, mouse->x, mouse->y);
@@ -1754,7 +1755,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
       break;
     case VERB_LOOK:
       g_vmstate->selected->queue_op(QUEUE_FLUSH);
-      if (g_vmstate->startup.argument_20 && g_vmstate->teamLead->walkType == 2) {
+      if (g_vmstate->startup.argument_20 && g_vmstate->teamLead->walkType == WALK_HOT_SPOT) {
         SELECT_AWAY_PERSON();
         object_perform_action(g_vmstate->teamLead, ENT_USE, g_away_person, -1, mouse->x, mouse->y);
       }
@@ -2098,7 +2099,7 @@ int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, WinInpu
   case WIN_PRESS:
     if (handler->arg < g_away_items_used) {
       Sprite *icon = g_away_items[g_away_first_item + handler->arg].sprite;
-      if (icon->get_flags() & 1) {
+      if (icon->get_flags() & SPRITE_SHOWN) {
         if (g_away_selected_item == 0 && g_away_verb == VERB_LOOK && g_away_items[g_away_first_item + handler->arg].id == OBJECT_TRICORDER) {
           tricord_run(g_vmstate->world, 0x8000);
         }
@@ -2107,7 +2108,7 @@ int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, WinInpu
         }
         else {
           for (int i = g_away_first_item; i < g_away_items_used && g_away_first_item + 5 > i; ++i) {
-            if (!(g_away_items[i].sprite->get_flags() & 1)) {
+            if (!(g_away_items[i].sprite->get_flags() & SPRITE_SHOWN)) {
               g_away_items[i].sprite->show_sprite();
             }
           }
@@ -2131,7 +2132,7 @@ int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, WinInpu
   case WIN_RELEASE:
     if (handler->arg < g_away_items_used) {
       Sprite *icon = g_away_items[g_away_first_item + handler->arg].sprite;
-      if (!(icon->get_flags() & 1)) {
+      if (!(icon->get_flags() & SPRITE_SHOWN)) {
         Object *target = object_find(g_away_items[g_away_first_item + handler->arg].id);
         SELECT_AWAY_PERSON();
         object_perform_action(target, ENT_USE, g_away_person, -1, mouse->x, mouse->y);
@@ -2494,7 +2495,7 @@ int awayteam_world_tick(NewwinsWindow *window, WinHandler *handler, WinInput *in
   }
   if (g_vmstate->world == 0 || g_vmstate->world == WORLD_ENTERPRISE) {
     if (g_vmstate->screen == SCREEN_ENDING) {
-      return g_vmstate->nextEntrance << 8 | 0xfe;
+      return SCREEN_WITH_ARG(SCREEN_ENDING, g_vmstate->nextEntrance);
     }
     return 0;
   }
@@ -2823,7 +2824,7 @@ int away_mission_loop(int beam_in)
       }
     }
     result = newwins_run_window_events(g_away_hud_window, RUN_LOOP);
-    if ((result & 0xff) == 0xfe) {
+    if ((result & 0xff) == SCREEN_ENDING) {
       break;
     }
   } while ((result & 0xff00) && g_vmstate->world < 10);

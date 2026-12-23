@@ -14,6 +14,10 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "cues.h"
+
+/* The command of damage_modify_system is a DamageCommand, or a damage level with a bit that says so. */
+#define DAMAGE_TO_LEVEL 0xf00
+#define DAMAGE_LEVEL 0xff
 /** Takes a unit's power away and fills up its damage. */
 #define DESTROY_UNIT(unit) \
   unit->power = 0; \
@@ -547,16 +551,16 @@ void damage_modify_system(SHIPUNIT *ship_ptr, int system_type, int cmd)
 
   DEFAULT_SHIP(ship_ptr);
   units = ship_ptr->units;
-  if ((system_type > 0 && system_type < 0xe) || system_type == UNIT_ANY) {
-    if ((cmd & 0xf00) != 0) {
-      for (unit_idx = 0; unit_idx < 0x23; unit_idx++) {
+  if ((system_type > 0 && system_type < UNIT_POWER_GRID + 1) || system_type == UNIT_ANY) {
+    if ((cmd & DAMAGE_TO_LEVEL) != 0) {
+      for (unit_idx = 0; unit_idx < ENT_UNIT_COUNT; unit_idx++) {
         if (units[unit_idx].type == system_type || system_type == UNIT_ANY) {
-          units[unit_idx].damage = cmd & 0xff;
+          units[unit_idx].damage = cmd & DAMAGE_LEVEL;
           units[unit_idx].power = 0;
         }
       }
     } else {
-      for (unit_idx = 0; unit_idx < 0x23; unit_idx++) {
+      for (unit_idx = 0; unit_idx < ENT_UNIT_COUNT; unit_idx++) {
         if (units[unit_idx].type == system_type || system_type == UNIT_ANY) {
           units[unit_idx].power = 0;
           switch (cmd) {
@@ -626,8 +630,8 @@ void damage_apply_command(SHIPUNIT *ship_ptr, int unit_idx, int cmd)
   units = ship_ptr->units;
   unit = &units[unit_idx];
   if (unit_idx > -1 && unit_idx < (int)ship_ptr->unit_count) {
-    if ((cmd & 0xf00) != 0) {
-      unit->damage = (int)(unit->damage_capacity * (float)(cmd & 0xff));
+    if ((cmd & DAMAGE_TO_LEVEL) != 0) {
+      unit->damage = (int)(unit->damage_capacity * (float)(cmd & DAMAGE_LEVEL));
     } else {
       switch (cmd) {
       case DAMAGE_REPAIR:

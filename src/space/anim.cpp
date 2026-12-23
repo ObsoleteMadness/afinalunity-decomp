@@ -674,7 +674,7 @@ void anim_set_shields(char raise)
   widget_or_sec = g_space_env->panels[3].items[31].text_button;
   if (raise != '\0') {
     widget_or_sec->pressed = 1;
-    if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == 7) {
+    if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == SCREEN_TACTICAL) {
       panel_button_draw(widget_or_sec);
     }
     scanner_add_message(2, "Shields raised to 100%");
@@ -704,7 +704,7 @@ void anim_set_shields(char raise)
     sound_cue_queue(CUE_SOUND_SHIELDS_UP, 0);
   } else {
     widget_or_sec->pressed = 0;
-    if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == 7) {
+    if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == SCREEN_TACTICAL) {
       panel_button_draw(widget_or_sec);
     }
     sound_cue_play(CUE_SOUND_SHIELDS_DOWN, 0);
@@ -735,7 +735,7 @@ void anim_set_weapons(char arm)
   widget = g_space_env->panels[3].items[32].text_button;
   if (arm != '\0') {
     widget->pressed = 1;
-    if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == 7) {
+    if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == SCREEN_TACTICAL) {
       panel_button_draw(widget);
     }
     ship_eng = g_combat_state->player->systems;
@@ -746,7 +746,7 @@ void anim_set_weapons(char arm)
       sound_cue_play(CUE_SOUND_BREACH, 0);
       g_weapons_armed = 0;
       widget->pressed = 0;
-      if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == 7) {
+      if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == SCREEN_TACTICAL) {
         panel_button_draw(widget);
       }
     } else {
@@ -769,7 +769,7 @@ void anim_set_weapons(char arm)
     }
   } else {
     widget->pressed = 0;
-    if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == 7) {
+    if (g_space_page == SPACE_PAGE_OVERVIEW && g_ui_mode == SCREEN_TACTICAL) {
       panel_button_draw(widget);
     }
   }

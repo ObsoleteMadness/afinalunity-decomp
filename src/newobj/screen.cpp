@@ -19,6 +19,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "object_codes.h"
 
 int config_error_exit_code();
 void sttng_fatal_error(int code, char *message, int unused);
@@ -429,7 +430,7 @@ WorldScreen *screen_build_object_list(int screen, ListNode *screens)
         while (node != 0) {
             object = (Object *)node->data;
             if (diff_find_screen(object->id) == g_vmstate->screen) {
-                if (object->sprite != 0 && object->spriteKind == 1) {
+                if (object->sprite != 0 && object->spriteKind == GAME_SPRITE) {
                     int region;
 
                     object->sprite->show_sprite();
@@ -445,7 +446,7 @@ WorldScreen *screen_build_object_list(int screen, ListNode *screens)
                     object->move_with_result(1);
                     continue;
                 }
-            } else if (object->sprite != 0 && object->spriteKind == 1) {
+            } else if (object->sprite != 0 && object->spriteKind == GAME_SPRITE) {
                 object->sprite->hide_sprite();
             }
             node = node->next;
@@ -582,7 +583,7 @@ void screen_place_away_team(ListNode *team, char keep, char place, int position)
                 }
                 member->sprite->set_layer(-member->y);
                 member->sprite->set_object(member);
-                member->spriteKind = 1;
+                member->spriteKind = GAME_SPRITE;
                 member->sprite->show_sprite();
                 slot++;
             }
@@ -611,14 +612,14 @@ void screen_free_sprites(ListNode *list)
     for (; list != 0; list = list->next) {
         object = (Object *)list->data;
         if (object->sprite != 0) {
-            if (object->spriteKind == 1) {
+            if (object->spriteKind == GAME_SPRITE) {
                 delete object->sprite;
-            } else if (object->spriteKind == 0) {
+            } else if (object->spriteKind == WINDOW_SPRITE) {
                 delete (NewwinsWindow *)object->sprite;
             }
             object->sprite = 0;
         }
-        object->spriteKind = -1;
+        object->spriteKind = NO_SPRITE;
         object->screen = 0xff;
     }
 }
@@ -652,7 +653,7 @@ void screen_unload_objects(WorldScreen *entry, int screen)
     while ((id = diff_add_object_to_screen(screen, world)) != -1) {
         object = object_find_loaded(id);
         if (id < CREW_ID_LIMIT) {
-            if (object->sprite != 0 && object->spriteKind == 1) {
+            if (object->sprite != 0 && object->spriteKind == GAME_SPRITE) {
                 object->sprite->hide_sprite();
             }
         } else if (object != 0) {

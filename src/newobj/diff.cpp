@@ -14,6 +14,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "object_codes.h"
 
 #if defined(PLATFORM_DOS)
 int config_error_exit_code(void);
@@ -279,7 +280,7 @@ void object_write_diff(FILE *file)
 {
     Diff *diff;
     int size;
-    dword kind = 0x01010101;
+    dword kind = SAVE_MARK_CHANGES;
 
     fwrite(&kind, sizeof(kind), 1, file);
 #if defined(PLATFORM_DOS)
@@ -332,7 +333,7 @@ void object_read_diff_chunks(FILE *file)
     diff = 0;
     last = 0;
     fread(&chunk, sizeof(chunk), 1, file);
-    if (chunk != 0x1010101) {
+    if (chunk != SAVE_MARK_CHANGES) {
         trace("Incorrect chunk identifier.\n");
         return;
     }
@@ -1070,7 +1071,7 @@ void diff_save(FILE *file)
 
     object_save_all_diffs();
     object_write_diff(file);
-    tag = 0x10101010;
+    tag = SAVE_MARK_WORLD;
     fwrite(&tag, sizeof(tag), 1, file);
     fwrite(&g_vmstate->flag0, 1, 1, file);
     fwrite(&g_vmstate->phaserSetting, sizeof(g_vmstate->phaserSetting), 1, file);
@@ -1085,7 +1086,7 @@ void diff_save(FILE *file)
     fwrite(&g_vmstate->beamEntrance, sizeof(g_vmstate->beamEntrance), 1, file);
     diff_write_lists(file);
 
-    tag = 0x02020202;
+    tag = SAVE_MARK_CREW;
     fwrite(&tag, sizeof(tag), 1, file);
     for (node = g_vmstate->awayTeam; node != 0; node = node->next) {
         ((Object *)(WorldScreen *)node->data)->diff_write_chain(&record);
@@ -1106,7 +1107,7 @@ void diff_save(FILE *file)
     record.id = -1;
     fwrite(&record, sizeof(record), 1, file);
 
-    tag = 0x20202020;
+    tag = SAVE_MARK_LISTS;
     fwrite(&tag, sizeof(tag), 1, file);
     diff_write_list_member(file, g_vmstate->crewAboard, 0);
     diff_write_list_member(file, g_vmstate->lists[L_INVENTORY], 3);
@@ -1154,7 +1155,7 @@ void diff_write_list_member(FILE *file, ListNode *node, int list_kind)
 {
     SavedListMember record;
 
-    if (list_kind == 0x11) {
+    if (list_kind == SAVED_LISTS_END) {
         record.list_kind = list_kind;
         record.object_id = -1;
         fwrite(&record, sizeof(record), 1, file);
@@ -1242,7 +1243,7 @@ void diff_load(FILE *file)
     object = 0;
     for (node = g_vmstate->awayTeam; node != 0; node = node->next) {
         object = (Object *)node->data;
-        if (object->sprite != 0 && object->spriteKind == 1) {
+        if (object->sprite != 0 && object->spriteKind == GAME_SPRITE) {
             if (object->sprite->has_path()) {
                 object->queue_op(QUEUE_FLUSH);
             }
@@ -1254,7 +1255,7 @@ void diff_load(FILE *file)
     object_unload_all();
     object_read_diff_chunks(file);
     fread(&n, sizeof(n), 1, file);
-    if (n != 0x10101010) {
+    if (n != SAVE_MARK_WORLD) {
         trace("Didn't find correct chunk id.\n");
         return;
     }
@@ -1293,7 +1294,7 @@ void diff_load(FILE *file)
     }
     g_away_person = selected;
     fread(&n, sizeof(n), 1, file);
-    if (n != 0x02020202) {
+    if (n != SAVE_MARK_CREW) {
         trace("Didn't find correct chunk id.\n");
         return;
     }
@@ -1337,7 +1338,7 @@ void diff_load(FILE *file)
         }
     } while (record.id != -1 && n == 1);
     fread(&n, sizeof(n), 1, file);
-    if (n != 0x20202020) {
+    if (n != SAVE_MARK_LISTS) {
         trace("Didn't find correct chunk id.\n");
         return;
     }
@@ -1439,7 +1440,7 @@ void diff_load(FILE *file)
                 }
             }
         }
-    } while (member.list_kind != 0x11 && n == 1);
+    } while (member.list_kind != SAVED_LISTS_END && n == 1);
     fread(&g_vmstate->unused_60, 1, 1, file);
     fread(&g_vmstate->unused_64, sizeof(g_vmstate->unused_64), 1, file);
     fread(g_vmstate->unused_68, sizeof(g_vmstate->unused_68), 1, file);
@@ -1475,7 +1476,7 @@ void diff_load(FILE *file)
             if (object->sprite == 0) {
                 if (object->spriteId != -1) {
                     object->sprite = new ("..\\newobj\\diff.cpp", 0x6e9) Sprite(sprite_file_name(g_sprite_list, object->spriteId, 0), 1);
-                    object->spriteKind = 1;
+                    object->spriteKind = GAME_SPRITE;
 #if defined(PLATFORM_MAC)
                     *(object->sprite + 0xa4) = object;
 #else

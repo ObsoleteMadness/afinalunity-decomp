@@ -54,8 +54,8 @@ extern unsigned short g_screen_height;  /**< DOS 0x105344 */
 
 void sttng_shutdown(void);
 void sttng_fatal_error(int code, char *message, int unused);
-int sprite_get_end_time(int rec);
-int sprite_get_flags(int rec);
+int sprite_get_script_position(Sprite *sprite);
+int sprite_get_flags(Sprite *sprite);
 void lists_free_pools();
 void blit_set_transparent_color(unsigned char mode);
 void mouse_set_range_x(unsigned short min_x, unsigned short max_x);
@@ -141,10 +141,10 @@ void startup_init(void)
     do {
       do {
         resmgr_background_read(200, &stream_bytes);
-      } while (sprite_get_end_time((int)legal_sprite) > (unsigned int)legal_res + stream_bytes);
+      } while (sprite_get_script_position((Sprite *)legal_sprite) > (unsigned int)legal_res + stream_bytes);
       if (key_read() == 0x1b) break;
       boot_legal_pump(0);
-    } while (!(sprite_get_flags((int)legal_sprite) & 4));
+    } while (!(sprite_get_flags((Sprite *)legal_sprite) & 4));
     mem_free((int)legal_res, "..\\main\\sttng.cpp", 0x18d);
     delete legal_sprite;
     resmgr_background_finish();
@@ -233,14 +233,14 @@ void sttng_fatal_error(int code, char *message, int unused)
 
 /** @brief Returns the field at +0x44 of a sprite record (its stored end time).
  *  @note [asm] DOS VA 0x142a8, 31 bytes. */
-int sprite_get_end_time(int rec)
+int sprite_get_script_position(Sprite *sprite)
 {
-  return *(int *)(rec + 0x44);
+  return (int)sprite->cursor;
 }
 
 /** @brief Returns the field at +0x38 of a sprite record (its flag word).
  *  @note [asm] DOS VA 0x142c8, 31 bytes. */
-int sprite_get_flags(int rec)
+int sprite_get_flags(Sprite *sprite)
 {
-  return *(int *)(rec + 0x38);
+  return sprite->state;
 }

@@ -13,7 +13,6 @@ void  mem_free(void *p, const char *file, int line);   /**< 0x27714 */
 short *screen_point_init(short *p);                            /**< 0x42e6c: zeroes a two-short point, returns it */
 
 /** @brief A two-short point; astro uses it for map coordinates (get x / get y are 0x42e30 / 0x42e10). */
-struct Point16 { short x, y; };
 
 /** @brief The point object constructed at start-up (DOS data 0x2107b0). */
 Point16 g_aststruc_point;

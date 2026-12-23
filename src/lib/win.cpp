@@ -152,8 +152,8 @@ extern "C" int getch(void); /**< DOS 0xb6fd1 (clib3s.lib): DOS int 21h/AH=08h re
 void mono_debug_shutdown(void);
 void mono_draw_background(void);
 void mono_window_cycle(void);
-void win_read_key_into_field(int widget);
-void mono_menu_free(int menu);
+void win_read_key_into_field(MonoField *field);
+void mono_menu_free(MonoMenu *menu);
 void dbgmenu_file_quit_startrek(void);
 void dbgmenu_file_view_file(void);
 void dbgmenu_windows_update_changes(void);
@@ -1638,10 +1638,10 @@ void mono_text_window_draw(MonoWindow *window,int active)
 /** @brief Reads one keystroke via C runtime getch() and writes the byte to the widget's target buffer pointer (+0x0c).
  *  @param widget  pointer to the debug window input field struct; target char* is stored at offset +0x0c.
  *  @note [asm] DOS VA 0x2ec53, 32 bytes. */
-void win_read_key_into_field(int widget)
+void win_read_key_into_field(MonoField *field)
 
 {
-  **(char **)(widget + 0xc) = getch();
+  *field->value = getch();
   return;
 }
 
@@ -1655,11 +1655,11 @@ void mono_field_bind(MonoField *field,int type,void *data)
 
 /** @brief Clears a dialog field's two pointers at +0x34 and +0x38.
  *  @note DOS VA 0x2ec96, 37 bytes. */
-void mono_field_unbind(int field)
+void mono_field_unbind(MonoField *field)
 
 {
-  *(int *)(field + 0x34) = 0;
-  *(int *)(field + 0x38) = 0;
+  field->type = 0;
+  field->data = 0;
   return;
 }
 
@@ -1761,15 +1761,15 @@ void mono_menu_remove(MonoMenu *menu,MonoMenu *parent)
 
 /** @brief Frees a debug menu and, recursively, its submenus.
  *  @note DOS VA 0x2efe3, 89 bytes. */
-void mono_menu_free(int menu)
+void mono_menu_free(MonoMenu *menu)
 
 {
-  *(int *)(menu + 0x18) = 0;
-  if (*(int *)(menu + 0x1c) != 0) {
-    lists_free(*(ListNode **)(menu + 0x1c), (ListRelease)mono_menu_free);
+  menu->action = 0;
+  if (menu->entries != 0) {
+    lists_free(menu->entries, (ListRelease)mono_menu_free);
   }
-  *(int *)(menu + 0x1c) = 0;
-  mem_free(menu,"..\\lib\\win.cpp",0x98e);
+  menu->entries = 0;
+  mem_free((int)menu,"..\\lib\\win.cpp",0x98e);
   return;
 }
 

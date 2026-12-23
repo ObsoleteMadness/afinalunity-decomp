@@ -30,6 +30,21 @@ struct AstroLocation {
     short body;
 };
 
+/** One travel-history entry (header only; the strings follow in the same block).  [dec] 0x28 bytes. */
+struct TravelEntry {
+  char  *name;       /**< +0x00 first string (place name) */
+  char  *text;       /**< +0x04 second string, may be null */
+  short  unused_08;         /**< +0x08 */
+  short  kind;       /**< +0x0a 0x10 when a 0x30-byte state record follows the header */
+  char  *shownText;  /**< +0x0c copy of `text` */
+  char  *shownName;  /**< +0x10 copy of `name` */
+  int    unused_14;        /**< +0x14 */
+  char  *state;      /**< +0x18 the state record, or the name */
+  short  sector, system, planet;
+  short flags;
+  short  body;
+};
+
 /** A moon (0x28 bytes; AstroPlanet::moons). */
 struct AstroMoon {
     byte reserved_00[4];

@@ -120,13 +120,13 @@ extern int g_popup_unused_selection_2;  /**< DOS 0x18aad0 */
 extern int g_window_item_busy;  /**< DOS 0x20feac */
 
 /** Bounds word A of the scrolling text window. [inf] (DOS 0x102f6c) */
-extern int g_popup_scroll_bounds;  /**< DOS 0x102f6c */
+extern Point16 g_popup_scroll_bounds;  /**< DOS 0x102f6c */
 
 /** Bounds word B. [inf] (DOS 0x102f70) */
-extern int g_popup_scroll_bounds_end;  /**< DOS 0x102f70 */
+extern Point16 g_popup_scroll_bounds_end;  /**< DOS 0x102f70 */
 
 /** Bounds word C. [inf] (DOS 0x102f74) */
-extern int g_popup_button_bounds;  /**< DOS 0x102f74 */
+extern Point16 g_popup_button_bounds;  /**< DOS 0x102f74 */
 
 
 
@@ -1804,7 +1804,7 @@ void newwins_talk_stop(TalkWindow *self)
         }
       }
     }
-    if (sprite != 0 && (sprite_get_flags((int)sprite) & 1) && self->rest_animation >= 0) {
+    if (sprite != 0 && (sprite_get_flags((Sprite *)sprite) & 1) && self->rest_animation >= 0) {
       sprite_set_animation(sprite, self->rest_animation);
     }
   }
@@ -1938,7 +1938,7 @@ TalkWindow *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int sp
         }
       }
     }
-    if (sprite != 0 && (sprite_get_flags((int)sprite) & 1) && self->talk_animation >= 0) {
+    if (sprite != 0 && (sprite_get_flags((Sprite *)sprite) & 1) && self->talk_animation >= 0) {
       sprite_set_animation(sprite, self->talk_animation);
     }
   }
@@ -2107,12 +2107,12 @@ void newwins_scroll_set_area(int left,int top,int right,int bottom,
                  int buttons_x,int buttons_y)
 
 {
-  (*(ushort *)(&g_popup_scroll_bounds + 0)) = left;
-  (*(ushort *)((char *)&g_popup_scroll_bounds + 2)) = top;
-  (*(ushort *)(&g_popup_scroll_bounds_end + 0)) = right;
-  (*(ushort *)((char *)&g_popup_scroll_bounds_end + 2)) = bottom;
-  (*(ushort *)(&g_popup_button_bounds + 0)) = buttons_x;
-  (*(ushort *)((char *)&g_popup_button_bounds + 2)) = buttons_y;
+  g_popup_scroll_bounds.x = left;
+  g_popup_scroll_bounds.y = top;
+  g_popup_scroll_bounds_end.x = right;
+  g_popup_scroll_bounds_end.y = bottom;
+  g_popup_button_bounds.x = buttons_x;
+  g_popup_button_bounds.y = buttons_y;
   return;
 }
 

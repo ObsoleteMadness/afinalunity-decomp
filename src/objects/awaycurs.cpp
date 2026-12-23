@@ -1239,7 +1239,7 @@ void awaycurs_plan_path(int from_x,int from_y,int to_x,int to_y,
     source = 0x0;
     region = -1;
     if (walker->sprite != 0x0) {
-      region = sprite_get_region((int)walker->sprite);
+      region = sprite_get_region((Sprite *)walker->sprite);
     }
     if (region != -1) {
       if (awaycurs_point_in_region(&from_x,&from_y,region)) {

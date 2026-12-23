@@ -47,7 +47,7 @@ void  sprite_set_animation(void *sprite, int animation);
 int   sprite_get_animation(void *sprite);
 void  screen_update_frame();
 void  sprite_update_all(void *table, int mode);
-int   sprite_get_flags(void *sprite);                                     /**< DOS 0x142c8: the sprite's state flags */
+int   sprite_get_flags(Sprite *sprite);                                     /**< DOS 0x142c8: the sprite's state flags */
 void  sound_set_pan(int channel, int pan);                            /**< DOS 0x226b0: sets the stereo pan of the next voice [inf] */
 struct DosSample;
 DosSample *sound_open_stream(int cue, char *name, signed char loop, int loop_offset, int volume);

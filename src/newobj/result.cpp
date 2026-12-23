@@ -87,7 +87,7 @@ void sprite_set_animation(void *sprite, int anim);
 void sprite_free_path(void *sprite);
 int sprite_get_animation(void *sprite);
 void screen_update_frame();
-int sprite_get_flags(void *sprite);
+int sprite_get_flags(Sprite *sprite);
 class Sprite;
 void newwins_sprite_show(Sprite *sprite);
 class NewwinsWindow;

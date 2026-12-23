@@ -49,6 +49,6 @@ extern TacticDoHandler tactic_do_handlers[];        /**< DOS 0x166374: by DO cod
 #define TACTIC_QUEUE(script) (*(void **)&(script)->queues[(script)->queue])
 
 /** The instruction after insn: its header is 0xc bytes, its operands insn[+8] bytes. */
-#define TACTIC_NEXT(insn) ((insn) + *(int *)((insn) + 8) + 0xc)
+#define TACTIC_NEXT(insn) ((insn) + ((TacticInstruction *)(insn))->size + sizeof(TacticInstruction))
 
 #endif

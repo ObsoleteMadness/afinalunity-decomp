@@ -5,6 +5,9 @@
 #include "sprite.h"
 #include "win_handler.h"
 
+/** A point of the screen. */
+struct Point16 { short x, y; };
+
 /** What a window's event callback gets as its third argument. */
 struct WinInput {
     long key;                      /**< +0x00 the key of a key event; 1 while a conversation pumps the events [inf] */

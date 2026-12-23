@@ -12,6 +12,7 @@
 #include <string.h>
 #include "trace.h"
 #include "object.h"
+#include "classes.h"
 
 extern "C" {
 void *mem_alloc(unsigned n, const char *tag, const char *file, int line);
@@ -221,9 +222,9 @@ int saveio_screen_regions(int f, int size)
 
 /** @brief Returns the field at +0xac of a record.
  *  @note [asm] DOS VA 0x4015c, 34 bytes. */
-int sprite_get_region(int rec)
+int sprite_get_region(Sprite *sprite)
 {
-  return *(int *)(rec + 0xac);
+  return sprite->region;
 }
 
 extern int   g_tricord_page_top;       /**< 0x210080 */

@@ -13,6 +13,14 @@ struct MenuHeading {
     int item;                      /**< +0x08 what it stands for: the operands of the tactics action that added it */
     ListNode *buttons;                 /**< +0x0c list of its buttons */
 };
+/** Operands of the tactics action MENU, which adds or removes a heading. */
+struct TacticMenu {
+    int reserved_00;
+    int id;                        /**< +0x04 */
+    int reserved_08;
+    int shown;                     /**< +0x0c add the heading, or remove it */
+    char label[1];                 /**< +0x10 */
+};
 #pragma pack(1)
 
 /** What an item shows (PanelItem::type). */

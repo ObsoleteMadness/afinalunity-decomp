@@ -229,7 +229,7 @@ class NewwinsWindow;
 void newwins_set_layer(NewwinsWindow *sprite, int depth);
 void newwins_sprite_show(Sprite *sprite);
 void bridge_sprite_set_object(Sprite *sprite, Object *object);       /**< DOS 0x62b9c: links the sprite to its object (Mac: sprite +0xa4) */
-int sprite_get_flags(void *sprite);                          /**< DOS 0x142c8: the sprite's state flags */
+int sprite_get_flags(Sprite *sprite);                          /**< DOS 0x142c8: the sprite's state flags */
 #define SPRITE_FLAGS(sprite) sprite_get_flags(sprite)
 #endif
 

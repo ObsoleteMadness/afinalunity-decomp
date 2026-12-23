@@ -278,7 +278,7 @@ void units_update_request_gauge(EngineeringUnit *unit, Gauge *gauge)
   gauge->marker = cur;
 }
 
-void units_clear_damage(void *units,uint count);
+void units_clear_damage(EngineeringUnit *units,uint count);
 /** @brief Allocates and initializes an array of system unit records.
  *  @note [asm] DOS VA 0x747c0, 133 bytes. */
 void * units_create(int count)
@@ -293,7 +293,7 @@ void * units_create(int count)
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "MALLOC of System Units failed!", "..\\engineer\\units.cpp", 0x2f);
     return 0;
   }
-  units_clear_damage(units, count);
+  units_clear_damage((EngineeringUnit *)units, count);
   return units;
 }
 
@@ -360,13 +360,13 @@ EngineeringUnit *units_pick_random_target(ListNode *self)
 
 /** @brief Clears the damage of the first n units of an array.
  *  @note DOS VA 0x749aa, 61 bytes. */
-void units_clear_damage(void *units,uint count)
+void units_clear_damage(EngineeringUnit *units,uint count)
 
 {
   uint i;
   
   for (i = 0; i < count; i++) {
-    *(int *)(i * 0x9c + (int)units + 0x60) = 0;
+    units[i].damage = 0;
   }
   return;
 }

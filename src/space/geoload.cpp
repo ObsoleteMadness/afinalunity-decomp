@@ -804,7 +804,7 @@ ShipBillboard *geoload_base_name(char *name)
   board->velocity[0] = 0.0f;
   board->velocity[1] = 0.0f;
   board->velocity[2] = 0.0f;
-  *(int *)((char *)board + 0x1c) = 0;
+  board->hit_position = 0;
   board->appear_tick = 0;
   return board;
 }

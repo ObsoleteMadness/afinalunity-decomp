@@ -10,6 +10,7 @@
 #include "platform.h"
 #include "lists.h"
 #include "types.h"
+#include "astro.h"
 #include <stdio.h>
 #include <string.h>
 #include "trace.h"
@@ -34,20 +35,6 @@ static void free_travel_entry(void *data)
 extern void *g_travel_history;     /**< 0x2109b8: list of TravelEntry */
 extern int   g_travel_cursor;      /**< 0x2109bc */
 
-/** One travel-history entry (header only; the strings follow in the same block).  [dec] 0x28 bytes. */
-struct TravelEntry {
-  char  *name;       /**< +0x00 first string (place name) */
-  char  *text;       /**< +0x04 second string, may be null */
-  short  unused_08;         /**< +0x08 */
-  short  kind;       /**< +0x0a 0x10 when a 0x30-byte state record follows the header */
-  char  *shownText;  /**< +0x0c copy of `text` */
-  char  *shownName;  /**< +0x10 copy of `name` */
-  int    unused_14;        /**< +0x14 */
-  char  *state;      /**< +0x18 the state record, or the name */
-  short  sector, system, planet;
-  short flags;
-  short  body;
-};
 
 /** @brief Adds an entry to the travel history.
  *  @param name first string; @param text second string or null; @param mode 0: keep a copy of @p state (if given), 1: append the

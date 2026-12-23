@@ -214,7 +214,7 @@ public:
 };
 
 short *sprite_get_hot_spot(Sprite *sprite);                   /**< DOS 0x3dcb0 [inf] the sprite's hot spot */
-int sprite_get_flags(void *sprite);                        /**< DOS 0x142c8 [inf] the sprite's flags (2 = scaled, 4 = done) */
+int sprite_get_flags(Sprite *sprite);                        /**< DOS 0x142c8 [inf] the sprite's flags (2 = scaled, 4 = done) */
 int sprite_get_scale(void *sprite);                        /**< DOS 0x275f4 [inf] the sprite's scale (256 = 1) */
 int sprite_get_height(void *sprite);                        /**< DOS 0x27618 [inf] the sprite's height */
 int awayteam_sprite_has_path(Sprite *sprite);

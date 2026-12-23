@@ -2771,7 +2771,7 @@ void phasanim_load_impact_images(PhaserBeam *self);
 void reactor_warning(int side, int countdown, unsigned int stage);
 #endif
 #ifndef NOPROTO_sprite_get_region
-int sprite_get_region(int rec);
+int sprite_get_region(Sprite *sprite);
 #endif
 #ifndef NOPROTO_regions_count_replay_pages
 void regions_count_replay_pages(void);
@@ -3390,11 +3390,11 @@ extern "C" void sttng3d_strcat_wrapper(char *dst, char *src);
 #ifndef NOPROTO_sttng3d_strcpy_wrapper
 extern "C" void sttng3d_strcpy_wrapper(char *dst, char *src);
 #endif
-#ifndef NOPROTO_sprite_get_end_time
-int sprite_get_end_time(int rec);
+#ifndef NOPROTO_sprite_get_script_position
+int sprite_get_script_position(Sprite *sprite);
 #endif
 #ifndef NOPROTO_sprite_get_flags
-int sprite_get_flags(int rec);
+int sprite_get_flags(Sprite *sprite);
 #endif
 #ifndef NOPROTO_sttng_fatal_error
 void sttng_fatal_error(int code, char *message, int unused);
@@ -3448,7 +3448,7 @@ void tactics_do_engage(TacticEngageAction *action);
 void tactics_do_fire(TacticFireAction *action);
 #endif
 #ifndef NOPROTO_tactics_do_menu
-void tactics_do_menu(int args);
+void tactics_do_menu(struct TacticMenu *menu);
 #endif
 #ifndef NOPROTO_tactics_do_message
 void tactics_do_message(int args);
@@ -4201,7 +4201,7 @@ MonoField *mono_field_at_pointer(MonoWindow *window);
 void mono_menu_remove(MonoMenu *menu,MonoMenu *parent);
 #endif
 #ifndef NOPROTO_mono_menu_free
-void mono_menu_free(int menu);
+void mono_menu_free(MonoMenu *menu);
 #endif
 #ifndef NOPROTO_mono_menubar_draw
 void mono_menubar_draw(void);

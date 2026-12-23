@@ -41,7 +41,7 @@ a8ae4	Object::unload	newobj/object.cpp
 13c99	startup_init	main/sttng.cpp	
 14178	sttng_shutdown	main/sttng.cpp	
 1422c	sttng_fatal_error	main/sttng.cpp	
-142a8	sprite_get_end_time	main/sttng.cpp	
+142a8	sprite_get_script_position	main/sttng.cpp	
 142c8	sprite_get_flags	main/sttng.cpp	
 9a744	sttng3d_mono_print_wrapper	3d/sttng3d.cpp	
 9a767	sttng3d_debug_enter_stub	3d/sttng3d.cpp	

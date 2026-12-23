@@ -253,16 +253,16 @@ void menu_scale_model(Object3D *object,float scale)
  *  @note [asm] DOS VA 0x96d18, 101 bytes. */
 MenuHeading *menu_find_heading(MenuHeading *data_ptr)
 {
-  int item;
-  int *node;
+  MenuHeading *item;
+  ListNode *node;
 
   if (g_menu_items == 0) {
     return 0;
   }
-  for (node = (int *)(g_menu_items); node != 0; node = (int *)node[2]) {
-    item = *node;
-    if (*(int *)(item + 8) == (int)data_ptr) {
-      return (MenuHeading *)item;
+  for (node = g_menu_items; node != 0; node = node->next) {
+    item = (MenuHeading *)node->data;
+    if (item->item == (int)data_ptr) {
+      return item;
     }
   }
   return 0;
@@ -272,16 +272,16 @@ MenuHeading *menu_find_heading(MenuHeading *data_ptr)
  *  @note [asm] Mac TrekGame.ppc: 0x196ee0; DOS VA 0x96d7d, 104 bytes. */
 int menu_find_heading_by_id(int target_id)
 {
-  int item;
-  int *node;
+  MenuHeading *item;
+  ListNode *node;
 
   if (g_menu_items == 0) {
     return 0;
   }
-  for (node = (int *)(g_menu_items); node != 0; node = (int *)node[2]) {
-    item = *node;
-    if (*(int *)(*(int *)(item + 8) + 4) == target_id) {
-      return item;
+  for (node = g_menu_items; node != 0; node = node->next) {
+    item = (MenuHeading *)node->data;
+    if (((TacticMenu *)item->item)->id == target_id) {
+      return (int)item;
     }
   }
   return 0;
@@ -291,20 +291,20 @@ int menu_find_heading_by_id(int target_id)
  *  @note [asm] DOS VA 0x96de5, 137 bytes. */
 int menu_find_button(int data_ptr)
 {
-  int btn;
+  MenuHeading *btn;
   MenuHeading *heading;
-  int *outer;
-  int *inner;
+  ListNode *outer;
+  ListNode *inner;
 
   if (g_menu_items == 0) {
     return 0;
   }
-  for (outer = (int *)(g_menu_items); outer != 0; outer = (int *)outer[2]) {
-    heading = (MenuHeading *)*outer;
-    for (inner = (int *)heading->buttons; inner != 0; inner = (int *)inner[2]) {
-      btn = *inner;
-      if (*(int *)(btn + 8) == data_ptr) {
-        return btn;
+  for (outer = g_menu_items; outer != 0; outer = outer->next) {
+    heading = (MenuHeading *)outer->data;
+    for (inner = heading->buttons; inner != 0; inner = inner->next) {
+      btn = (MenuHeading *)inner->data;
+      if (btn->item == data_ptr) {
+        return (int)btn;
       }
     }
   }
@@ -370,15 +370,15 @@ void menu_remove_button(void *data_ptr)
   MenuHeading *heading;
   MenuHeading *item;
   MenuHeading *found;
-  int *outer;
-  int inner;
+  ListNode *outer;
+  ListNode *inner;
 
   found = 0;
   if (g_menu_items != 0) {
-    for (outer = (int *)(g_menu_items); outer != 0 && found == 0; outer = (int *)outer[2]) {
-      heading = (MenuHeading *)*outer;
-      for (inner = (int)heading->buttons; inner != 0 && found == 0; inner = *(int *)(inner + 8)) {
-        item = (MenuHeading *)*outer;
+    for (outer = g_menu_items; outer != 0 && found == 0; outer = outer->next) {
+      heading = (MenuHeading *)outer->data;
+      for (inner = heading->buttons; inner != 0 && found == 0; inner = inner->next) {
+        item = (MenuHeading *)outer->data;
         if (item->item == (int)data_ptr) {
           found = item;
           break;
@@ -420,7 +420,7 @@ void menu_remove_heading(int target_id)
   if (g_menu_items != 0) {
     for (node = g_menu_items; node != 0; node = node->next) {
       candidate = (MenuHeading *)node->data;
-      if (target_id == *(int *)(candidate->item + 4)) {
+      if (target_id == ((TacticMenu *)candidate->item)->id) {
         found = candidate;
         break;
       }

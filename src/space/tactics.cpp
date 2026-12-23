@@ -253,12 +253,12 @@ void tactics_step(SCRIPT *script)
     }
     return;
   }
-  switch (*(int *)insn) {
+  switch (((TacticInstruction *)insn)->kind) {
   case TACTIC_TEST:
     tactics_run_when(script);
     break;
   case TACTIC_BRANCH:
-    switch (*(int *)(insn + 4)) {
+    switch (((TacticInstruction *)insn)->code) {
     case TACTIC_BUTTON:
       tactics_do_button(script);
       break;
@@ -290,14 +290,14 @@ void tactics_step(SCRIPT *script)
     }
     break;
   case TACTIC_ACTION:
-    switch (*(int *)(insn + 4)) {
+    switch (((TacticInstruction *)insn)->code) {
     case TACTIC_WAY_CLEAR:
       tactics_do_clear_waypoint();
       script->current = insn + 0xc;
       break;
     case TACTIC_FLUSH:
       tactics_do_flush(script);
-      script->current = insn + 0xc + *(int *)(insn + 8);
+      script->current = insn + 0xc + ((TacticInstruction *)insn)->size;
       break;
     case TACTIC_PUSH:
       tactics_do_push(script);
@@ -312,7 +312,7 @@ void tactics_step(SCRIPT *script)
       break;
     default:
       operands = insn + 0xc;
-      tactic_do_handlers[*(int *)(insn + 4)](operands);
+      tactic_do_handlers[((TacticInstruction *)insn)->code](operands);
       script->current = TACTIC_NEXT(insn);
       break;
     }
@@ -549,7 +549,7 @@ void tactics_push_return(SCRIPT *script)
   char *next;
 
   instruction = script->current;
-  next = *(int *)(instruction + 8) + (script->current + 0xc);
+  next = ((TacticInstruction *)instruction)->size + (script->current + 0xc);
   script->returns = lists_push_front(script->returns, next);
   if (g_tactic_trace)
     mono_print("TACTIC> Return address (%p) added to list (%s)\n", next, g_tactic_owner);
@@ -1407,19 +1407,19 @@ void tactics_do_button(SCRIPT *script)
 
 /** @brief Tactics action: adds or removes a menu heading.
  *  @note DOS VA 0x7f97f, 118 bytes. */
-void tactics_do_menu(int args)
+void tactics_do_menu(TacticMenu *menu)
 
 {
   if (g_tactic_trace != 0) {
     mono_print("TACTIC> Menu\n");
-    mono_print("TACTIC> label   = %s\n",args + 0x10);
-    mono_print("TACTIC> id      = %d\n",*(int *)(args + 4));
+    mono_print("TACTIC> label   = %s\n",menu->label);
+    mono_print("TACTIC> id      = %d\n",menu->id);
   }
-  if (*(int *)(args + 0xc) != 0) {
-    menu_add_heading(args);
+  if (menu->shown != 0) {
+    menu_add_heading((int)menu);
   }
   else {
-    menu_remove_heading(*(int *)(args + 4));
+    menu_remove_heading(menu->id);
   }
   return;
 }

@@ -1329,7 +1329,7 @@ void sprite_wait_animation(void *unused,Sprite *sprite)
 {
   
   while( true ) {
-    if ((sprite_get_flags((int)sprite) & 4) != 0) break;
+    if ((sprite_get_flags((Sprite *)sprite) & 4) != 0) break;
     newwins_run_window_events(&g_main_window,9);
     screen_update_frame();
   }

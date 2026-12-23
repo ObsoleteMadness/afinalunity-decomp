@@ -1695,7 +1695,7 @@ b5bd7 sosDIGIUnLockMemory  # [asm] no arguments; locks/unlocks the driver code a
 13b54 shiploop_default_sector   # [dec]
 13b94 shiploop_default_subtopic   # [dec]
 13bb4 shiploop_default_topic   # [dec]
-142a8 sprite_get_end_time   # [dec]
+142a8 sprite_get_script_position   # [dec]
 142c8 sprite_get_flags   # [dec]
 b04fb talk_format_voice_name   # [dec]
 b09df talk_parse_reference   # [dec]

@@ -1123,7 +1123,7 @@ int transprm_energize_bar_mouse(NewwinsWindow *window, WinHandler *control, WinI
     return 0xffffffff;
   case WIN_DRAG:
     if (((int)g_transporter_selected_id >> 0x10) != -1 && g_transporter_selection_valid != 0) {
-      if (g_transporter_enabled == 0 || (g_transporter_blip_sprite != 0 && (sprite_get_flags((int)g_transporter_blip_sprite) & 1) != 0)) {
+      if (g_transporter_enabled == 0 || (g_transporter_blip_sprite != 0 && (sprite_get_flags((Sprite *)g_transporter_blip_sprite) & 1) != 0)) {
         if (crt_abs((g_transporter_selected_id >> 0x10) - mouse_event->y) > 0x14) {
           for (pad_slot = 0; pad_slot < 4; ++pad_slot) {
             if (g_transp_pads[pad_slot].crew_obj_id != -1) {
@@ -1188,7 +1188,7 @@ int transprm_map_tick(NewwinsWindow *tick_speech, WinHandler *unused_a, WinInput
   int scan_complete;
 
   scan_complete = 0;
-  if (g_transporter_map_sprite != 0 && (sprite_get_flags((int)g_transporter_map_sprite) & 1) != 0) {
+  if (g_transporter_map_sprite != 0 && (sprite_get_flags((Sprite *)g_transporter_map_sprite) & 1) != 0) {
     if (g_transporter_anim_deadline < (int)g_game_clock) {
       if (g_transporter_src_pos < g_transporter_src_target) {
         sprite_place(g_transporter_src_sprite, 0xeb, g_transporter_src_pos, 0);
@@ -1242,7 +1242,7 @@ int transprm_map_tick(NewwinsWindow *tick_speech, WinHandler *unused_a, WinInput
  *  @note [asm] DOS VA 0x6830c, 73 bytes. */
 int transprm_map_swallow_click(void)
 {
-  return (g_transporter_map_sprite != 0 && (sprite_get_flags((int)g_transporter_map_sprite) & 1) != 0) ? 0xfffffffe : 0xffffffff;
+  return (g_transporter_map_sprite != 0 && (sprite_get_flags((Sprite *)g_transporter_map_sprite) & 1) != 0) ? 0xfffffffe : 0xffffffff;
 }
 
 /** @brief Switches the transporter console between the crew/equipment roster and the destination map view.
@@ -1643,7 +1643,7 @@ int transporter_room_loop(void)
     }
     else if (g_difficulty == DIFFICULTY_EASY) {
       /* Let the Ensign briefing animation finish before beaming. */
-      while (g_transporter_enabled == 1 && (g_transporter_blip_sprite != 0 && (sprite_get_flags((int)g_transporter_blip_sprite) & 1) == 0)) {
+      while (g_transporter_enabled == 1 && (g_transporter_blip_sprite != 0 && (sprite_get_flags((Sprite *)g_transporter_blip_sprite) & 1) == 0)) {
         newwins_run_window_events(&g_main_window, 0);
         screen_update_frame();
         transprm_map_tick(0, 0, 0);

@@ -1,5 +1,17 @@
 # Where trek/ does not yet match STTNG.OVL, and why
 
+## 2026-12-23, fifth round: magic numbers
+Same figures: 1805 of 1832 (95.4% of the bytes) with the reconstructed compiler, 1763 (90.1%) with stock 10.0a.
+- **Colours and fonts** (`include/colors.h`) are named after the ramps of STANDARD.PAL and the FONTn.FON files; `ENG_*` are colours of eng00a.pic's own palette.
+- **Ship flags** (`ShipFlag`, `combat.h`) are named from the code that sets and tests each bit. Bits 8 and 0x10 are set and never tested. 0x10000000 is the
+  mother ship opening or closing (it was called "torpedo refused"), 0x8000000 a ship that is not hostile until it fires.
+- **Screen rectangles** used more than once are `#define`s at the top of their file. The other coordinates are the layout of one picture and stay numbers.
+- **Every cast was tested alone**, none left out: the 2362 that remain change the code when removed or are needed by the types.
+- **Header size changes code.** Watcom's register choice in `mono_debug_init` (`lib/win.cpp`) flips when enough declarations are added to the headers it
+  reads. Put new enums in the narrowest header, and look at the exact *count* after a header change (2178 / 2137 of 2245 functions, libraries included).
+- **Played in DOSBox** (full recompile of `d3628f12`): menu, quit question and its NO, bridge, star map with its three panels, tactical damage and sensor pages,
+  engineering with a unit's data and the power graph, the computer and one of its topics. Not played: plotting a course by hand, beaming back up.
+
 ## 2026-12-23, fourth round: declarations, one type per record
 Same figures as below: 1805 of 1832 (95.4% of the bytes) with the reconstructed compiler, 1763 (90.1%) with stock 10.0a. No function lost its match.
 - **Every pointer cast was tested on its own** (`tidy_try.py casts`; `build/w10/tidy_why.tsv` says why each remaining one stays: `bytes` = the code changes

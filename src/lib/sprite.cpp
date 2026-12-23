@@ -367,7 +367,7 @@ void Sprite::grab_picture(short *picture,WindowBackingStore **saved)
   out[1] = this->get_height();
   if (this->saved == 0) {
     this->flags |= WIN_CAPTURE;
-    newwins_run_window_events(&g_main_window,RUN_ONCE_B);
+    newwins_run_window_events(&g_main_window,RUN_ONCE_NO_UPDATE);
   }
   *saved = this->saved;
   width = this->saved->width - 1;

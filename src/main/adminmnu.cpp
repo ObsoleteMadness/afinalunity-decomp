@@ -238,7 +238,7 @@ int load_savegame(int slot)
   awaycurs_idle_cursor_timer(0);
   if (loaded == 0) {
     mono_print("Load game error in ADMINMNU.CPP\n");
-    g_admin_mode = 1;
+    g_admin_mode = ADMIN_CHOOSE_LOAD;
     return -1;
   }
   return g_vmstate->world | 0xff00;
@@ -383,7 +383,7 @@ int adminmnu_start_new_game(void)
   sound_play(g_sound_select,sound_get_volume());
   g_admin_title = "Start new game";
   g_admin_sprite->set_animation(3);
-  g_admin_mode = 5;
+  g_admin_mode = ADMIN_NEW_GAME;
   return EVENT_PASS_ON;
 }
 
@@ -394,7 +394,7 @@ int adminmnu_quit_game(void)
   sound_play(g_sound_select,sound_get_volume());
   g_admin_title = "Quit game";
   g_admin_sprite->set_animation(4);
-  g_admin_mode = 6;
+  g_admin_mode = ADMIN_QUIT;
   return EVENT_PASS_ON;
 }
 
@@ -412,7 +412,7 @@ int adminmnu_select_sound_volume(void)
   }
   else {
     g_admin_sprite->set_animation(5);
-    g_admin_mode = 4;
+    g_admin_mode = ADMIN_SETTINGS;
   }
   return EVENT_PASS_ON;
 }
@@ -424,7 +424,7 @@ int adminmnu_select_game_load(void)
   sound_play(g_sound_select,sound_get_volume());
   g_admin_title = "Select game to load";
   g_admin_sprite->set_animation(1);
-  g_admin_mode = 1;
+  g_admin_mode = ADMIN_CHOOSE_LOAD;
   return EVENT_PASS_ON;
 }
 
@@ -435,7 +435,7 @@ int adminmnu_select_slot_save(void)
   sound_play(g_sound_select,sound_get_volume());
   g_admin_title = "Select slot to save";
   g_admin_sprite->set_animation(2);
-  g_admin_mode = 3;
+  g_admin_mode = ADMIN_SAVE;
   g_admin_panel->flags |= WIN_REDRAW;
   return EVENT_DONE;
 }
@@ -485,7 +485,7 @@ int adminmnu_handle_panel_click(NewwinsWindow *window, WinHandler *event, WinInp
           ((NewwinsWindow *)g_admin_sprite)->mark_overlapped(4,&g_admin_sprite->rect,1);
           picked = 1;
           if (g_admin_mode == (char)1)
-            g_admin_mode = 2;
+            g_admin_mode = ADMIN_LOAD;
         }
       }
       if (picked == 0) {
@@ -672,7 +672,7 @@ short adminmnu_draw_lights(void)
   images[1] = g_admin_images->entry(0x13);
   images[2] = g_admin_images->entry(0x14);
   any = 0;
-  for (light = 10; light >= 0; light += -1) {
+  for (light = TOP_LIGHTS - 1; light >= 0; light += -1) {
     x = g_admin_sprite->rect.left + 0x2d + light * 0xd;
     y = g_admin_sprite->rect.top + 0xe;
     screen_draw_image(x,y,images[g_lights_top[light]]);
@@ -694,7 +694,7 @@ short adminmnu_draw_lights(void)
     g_lights_top[0] = 2;
   }
   any = 0;
-  for (light = 0xd; light >= 0; light += -1) {
+  for (light = BOTTOM_LIGHTS - 1; light >= 0; light += -1) {
     x = g_admin_sprite->rect.left + 0xc1 + light * 0xd;
     y = g_admin_sprite->rect.top + 0x183;
     screen_draw_image(x,y,images[g_lights_bottom[light]]);

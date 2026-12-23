@@ -36,6 +36,13 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "object_codes.h"
+/* The sprites that the main viewscreen shows (their numbers in sprite.lst). */
+#define VIEW_AT_WARP 0x30b
+#define VIEW_OPEN_SPACE 0x30f
+#define VIEW_PLANET 0x336               /**< and the next one: a planet, in the colours of the system */
+enum DoorAnimation { DOOR_OPENS = 1, DOOR_CLOSES = 3 };
+#define MOST_OCCUPANTS 10               /**< the menu of the people in a room */
+#define FRONT_LAYER 1000
 
 /* Rectangles of the screen: left, top, right, bottom. */
 #define HOTSPOT_LABEL 0x1ec, 0x188, 0x251, 0x197   /**< the name of the place under the cursor */
@@ -379,10 +386,10 @@ int bridge_toggle_viewscreen(NewwinsButton *button,WinHandler *event,int transit
     byte *palette;
     if (g_ast_stat->moving != (signed char)'\0') {
       if (g_ast_stat->impulse == 0) {
-        viewAnimation = 0x30b;
+        viewAnimation = VIEW_AT_WARP;
       }
       else {
-        viewAnimation = 0x30f;
+        viewAnimation = VIEW_OPEN_SPACE;
       }
     }
     else {
@@ -393,7 +400,7 @@ int bridge_toggle_viewscreen(NewwinsButton *button,WinHandler *event,int transit
           int system;
           astro_origin_kind(&system, (int *)&palette);
           if (system == -1) {
-            viewAnimation = 0x30f;
+            viewAnimation = VIEW_OPEN_SPACE;
           }
           else {
             viewAnimation = 0;
@@ -418,7 +425,7 @@ int bridge_toggle_viewscreen(NewwinsButton *button,WinHandler *event,int transit
       }
       if (viewAnimation == 0) {
         // Build the view palette from two randomly chosen triplets in the current system palette.
-        int animation = (crt_rand() >> 3 & 1) + 0x336;
+        int animation = (crt_rand() >> 3 & 1) + VIEW_PLANET;
         g_bridge_viewscreen_image = new ("..\\bridge\\bridge.cpp", 0x1bb) Sprite(sprite_file_name(&g_sprite_list, animation, 0), 0);
         byte *colors = (byte *)g_bridge_viewscreen_image->get_data();
         colors += 0x5c;
@@ -487,7 +494,7 @@ void bridge_refresh_viewscreen_ship(void)
     }
     animation = object->anim;
     if (animation == -1) {
-      animation = 0x30f;
+      animation = VIEW_OPEN_SPACE;
     }
     if (animation != g_bridge_view_animation) {
       if (g_bridge_viewscreen_image != 0) {
@@ -547,7 +554,7 @@ int bridge_choose_occupant(int world, int room, int action, char *emptyMessage, 
         }
         if (selectable) {
           if (filter == 0 || object->spriteId != -1 || object->spriteId == -2) {
-            if (count < 10) {
+            if (count < MOST_OCCUPANTS) {
               items[count].label = object->name;
               items[count].command = object->id;
               unload[count] = loaded ? object : 0;
@@ -644,7 +651,7 @@ int bridge_room_empty(NewwinsWindow *unusedWindow, WinHandler *event)
         sound_play(openSound, sound_get_volume());
       }
       DosSample *closeSound = sound_load_sample("doorclos.mac", 0, 0);
-      g_bridge_left_door->set_animation(1);
+      g_bridge_left_door->set_animation(DOOR_OPENS);
       sprite_wait_animation(&g_sprite_list, g_bridge_left_door);
       result = bridge_choose_occupant(WORLD_ENTERPRISE, 4, HOTSPOT_READY_ROOM_DOOR, "The room is empty.", 10, 100, 0, 0xfe, 0, 0xa4);
       if (result == HOTSPOT_READY_ROOM_DOOR) {
@@ -656,7 +663,7 @@ int bridge_room_empty(NewwinsWindow *unusedWindow, WinHandler *event)
           object_perform_action(object, ACTION_TALK_BATTLE, 0, -1, -1, -1);
         }
       }
-      g_bridge_left_door->set_animation(3);
+      g_bridge_left_door->set_animation(DOOR_CLOSES);
       if (closeSound != 0) {
         sound_play(closeSound, sound_get_volume());
         do {
@@ -713,7 +720,7 @@ int bridge_room_empty(NewwinsWindow *unusedWindow, WinHandler *event)
         sound_play(openSound, sound_get_volume());
       }
       DosSample *closeSound = sound_load_sample("doorclos.mac", 0, 0);
-      g_bridge_right_door->set_animation(1);
+      g_bridge_right_door->set_animation(DOOR_OPENS);
       sprite_wait_animation(&g_sprite_list, g_bridge_right_door);
       PopupMenuWindow *menu = new ("..\\bridge\\bridge.cpp", 0x312) PopupMenuWindow(0x1bf, 0x55, (PopupMenuRow *)&g_text_transporter, 3);
       result = newwins_run_window_events(menu, RUN_LOOP_RESTING);
@@ -721,7 +728,7 @@ int bridge_room_empty(NewwinsWindow *unusedWindow, WinHandler *event)
       if (result == EVENT_CLOSE) {
         result = EVENT_DONE;
       }
-      g_bridge_right_door->set_animation(3);
+      g_bridge_right_door->set_animation(DOOR_CLOSES);
       if (closeSound != 0) {
         sound_play(closeSound, sound_get_volume());
         do {
@@ -983,9 +990,9 @@ uint bridge_key_pressed(NewwinsWindow *unusedWindow,WinHandler *event,WinInput *
   if (event->event == WIN_KEY) {
     WinInput *key = eventKey;
     code = key->key;
-    if (code == 8) {
+    if (code == CHAR_BACKSPACE) {
       converse_replay_last_voices();
-    } else if (code == 0x1b) {
+    } else if (code == CHAR_ESC) {
       result = adminmnu_run(1);
       if (result == 0) {
         result = EVENT_DONE;
@@ -1034,7 +1041,7 @@ void bridge_create_controls(NewwinsWindow *bridgeWindow)
   else {
     g_bridge_advice_sprite->show_sprite();
   }
-  g_bridge_advice_sprite->set_layer(1000);
+  g_bridge_advice_sprite->set_layer(FRONT_LAYER);
   g_bridge_row_buttons[0] = new("..\\bridge\\bridge.cpp",0x4c9) NewwinsWindow(bridgeWindow,0xab,0x1a7,0x1d1,0x1b6,0);
   ADD_HANDLER(g_bridge_row_buttons[0], handler, WIN_DRAW, 0x0, bridge_draw_course_row);
   ADD_HANDLER(g_bridge_row_buttons[0], handler, WIN_PRESS, 0x0, bridge_course_select);
@@ -1228,7 +1235,7 @@ void bridge_create_crew_sprites(void)
       object->sprite = sprite;
     }
   }
-  newwins_run_window_events(&g_main_window, RUN_ONCE_B);
+  newwins_run_window_events(&g_main_window, RUN_ONCE_NO_UPDATE);
 }
 
 /** @brief Run the bridge screen and return the next screen code.

@@ -159,7 +159,7 @@ void main_loop(void)
       }
       break;
     case SCREEN_ASTRO:
-      lastMode = 4;
+      lastMode = SCREEN_ASTRO;
       if (arg == 0) {
         next = astro_run(shiploop_default_sector(), shiploop_default_system(), shiploop_default_planet(),
                                           shiploop_default_moon(), shiploop_default_station(), shiploop_default_body());
@@ -180,7 +180,7 @@ void main_loop(void)
     case SCREEN_TACTICAL:
       savedEngineering = g_game_clock;
       g_vmstate->teamLead = 0;
-      lastMode = 7;
+      lastMode = SCREEN_TACTICAL;
       g_space_mode = (short)lastMode;
       g_reactor_warning_active = 0;
       next = space_run_combat();
@@ -192,7 +192,7 @@ void main_loop(void)
     case SCREEN_ENGINEERING:
       savedEngineering = g_game_clock;
       g_vmstate->teamLead = 0;
-      lastMode = 9;
+      lastMode = SCREEN_ENGINEERING;
       g_space_mode = (short)lastMode;
       g_reactor_warning_active = 0;
       next = mech_engineering_frame();

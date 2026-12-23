@@ -20,6 +20,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include "object_codes.h"
+/* Record sizes of the screen index file. */
+#define OBJECT_ENTRY_BYTES 0x128
+#define SCREEN_ENTRY_BYTES 0x1b
 
 int config_error_exit_code();
 void sttng_fatal_error(int code, char *message, int unused);
@@ -201,7 +204,7 @@ ListNode *screen_load_world_tables(int world)
                         object_id = (int *)(object + 2);
                         if (*object_id != -1) {
                             count++;
-                            object += 0x128;
+                            object += OBJECT_ENTRY_BYTES;
                         }
                     }
                     entry = (WorldScreen *)mem_alloc(count * sizeof(int) + sizeof(WorldScreen), "slist", "..\\newobj\\screen.cpp", 0x109);
@@ -228,7 +231,7 @@ ListNode *screen_load_world_tables(int world)
                         object_id = (int *)(object + 2);
                         if (*object_id != -1) {
                             entry->objects[count++] = *object_id;
-                            object += 0x128;
+                            object += OBJECT_ENTRY_BYTES;
                         }
                     }
                     list = lists_append(list, entry);
@@ -236,7 +239,7 @@ ListNode *screen_load_world_tables(int world)
                 } else {
                     screen_fatal("Can't open scr/obj index", 0x132);
                 }
-                screen += 0x1b;
+                screen += SCREEN_ENTRY_BYTES;
             }
         }
         resmgr_free(screens);

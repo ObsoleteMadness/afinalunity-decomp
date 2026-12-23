@@ -18,6 +18,10 @@
 #include "astro.h"
 #include "protos_loose.h"
 #include "warp.h"
+/* The sprites that the main viewscreen shows (their numbers in sprite.lst). */
+#define VIEW_AT_WARP 0x30b
+#define VIEW_OPEN_SPACE 0x30f
+#define FRONT_LAYER 1000
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
 extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
@@ -112,10 +116,10 @@ char *viewscr_pick_sprite(int obj_id)
   }
   if (g_ast_stat->moving) {
     if (g_ast_stat->impulse == 0) {
-      return sprite_file_name(&g_sprite_list, 0x30b, 0);
+      return sprite_file_name(&g_sprite_list, VIEW_AT_WARP, 0);
     }
   }
-  return sprite_file_name(&g_sprite_list, 0x30f, 0);
+  return sprite_file_name(&g_sprite_list, VIEW_OPEN_SPACE, 0);
 }
 
 /** @brief Run a scripted incoming viewscreen transmission using the pending trigger parameters.
@@ -127,7 +131,7 @@ void viewscr_run_transmission(int unused_target)
 
   contact_sprite = new("..\\bridge\\viewscr.cpp", 0xb0) Sprite(viewscr_pick_sprite(g_pending_hail.object_id), 0);
   contact_sprite->set_animation(0);
-  contact_sprite->set_layer(1000);
+  contact_sprite->set_layer(FRONT_LAYER);
   newwins_talk_set_stand_in(contact_sprite, g_pending_hail.object_id);
   newwins_run_window_events(&g_main_window, RUN_ONCE);
   crt_sprintf(cmd_buf, "@%d,%d,%d", 0x5f, g_pending_hail.conversation, g_pending_hail.situation);
@@ -148,7 +152,7 @@ void viewscr_hail(int target_id)
   } else {
     Sprite *contact_sprite = new("..\\bridge\\viewscr.cpp", 0xc9) Sprite(viewscr_pick_sprite(contact->id), 0);
     contact_sprite->set_animation(0);
-    contact_sprite->set_layer(1000);
+    contact_sprite->set_layer(FRONT_LAYER);
     newwins_talk_set_stand_in(contact_sprite, contact->id);
     newwins_run_window_events(&g_main_window, RUN_ONCE);
     g_vmstate->world = WORLD_ENTERPRISE;

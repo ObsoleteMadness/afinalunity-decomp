@@ -23,6 +23,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "object_codes.h"
+#define PHASER_DIRTY 4                  /**< PhaserData::dirty: the phaser state has to be saved */
 /** Has `object` acted on, without a tool, once the actor has walked to `to`. */
 #define QUEUE_ACTION(object, what) \
     ctx.my = object; \
@@ -898,7 +899,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
                     }
                 }
                 if (object->phaser->damage_min_setting <= g_vmstate->phaserSetting) {
-                    object->phaser->dirty = 4;
+                    object->phaser->dirty = PHASER_DIRTY;
                     object->phaser->health -= g_vmstate->phaserSetting - object->phaser->damage_min_setting + 1;
                     trace("Phaser result context:\n     ");
                     TRACE_CTX(context);
@@ -1620,7 +1621,7 @@ void Object::phaser_hit(int effect, int damage)
     } else {
         this->state = PERSON_HURT;
     }
-    this->phaser->dirty |= 4;
+    this->phaser->dirty |= PHASER_DIRTY;
     this->diff_record_phaser();
 }
 

@@ -218,7 +218,7 @@ int speeches_transporter_mode(void)
 void speeches_transporter_open(void)
 {
   if (g_transporter_anim_state != TRANSP_DOOR_OPEN) {
-    g_transporter_sprite->set_animation(1);
+    g_transporter_sprite->set_animation(TRANSP_DOOR_OPEN);
     if (g_transporter_open_sfx != 0) {
       sound_play(g_transporter_open_sfx, g_sound_volume / 2);
     }
@@ -239,7 +239,7 @@ void speeches_transporter_close(void)
   if (g_transporter_anim_state == TRANSP_DOOR_CLOSED) {
     return;
   }
-  g_transporter_sprite->set_animation(3);
+  g_transporter_sprite->set_animation(TRANSP_DOOR_CLOSED);
   if (g_transporter_close_sfx != 0) {
     sound_play(g_transporter_close_sfx, g_sound_volume / 2);
   }

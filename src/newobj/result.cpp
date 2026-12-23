@@ -26,6 +26,8 @@ int newwins_run_window_events(NewwinsWindow *window, int mode);
 #include <stdlib.h>
 #include <string.h>
 #include "object_codes.h"
+#define ON_NO_SCREEN 0xff
+#define IN_NO_REGION 0xfe
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
 extern int g_screen_width;  /**< DOS 0x105340 */
@@ -550,8 +552,8 @@ int result_reaction(CTX *ctx, ReactR *result)
                             g_vmstate->crewAboard = lists_append(g_vmstate->crewAboard, object);
                             if (object != 0) {
                                 object->sprite = 0;
-                                object->screen = 0xff;
-                                object->region = 0xfe;
+                                object->screen = ON_NO_SCREEN;
+                                object->region = IN_NO_REGION;
                             }
                             delete sprites[i];
                         }
@@ -1167,7 +1169,7 @@ void Object::alter_get()
         if (diff_find_screen(this->id) != -1) {
             diff_remove_screen(this->id);
         }
-        this->screen = 0xff;
+        this->screen = ON_NO_SCREEN;
         awayteam_inventory_add(this->id);
         this->flags.fields.low |= OBJ_ACTIVE;
         this->flags.fields.low |= OBJ_CARRIED;
@@ -1201,7 +1203,7 @@ void Object::move_with_result(int stand)
     if (this->id < CREW_ID_LIMIT) {
         if (stand) {
             this->sprite->set_animation(this->sprite->get_animation() < ANIM_FIRST_LYING_B ? ANIM_GET_UP_A : ANIM_GET_UP_B);
-            this->anim = 0x4e;
+            this->anim = ANIM_STANDING;
             this->phaser->stunned = 0;
         }
         if (lists_find_node(g_vmstate->stunnedCrew, this) != 0) {

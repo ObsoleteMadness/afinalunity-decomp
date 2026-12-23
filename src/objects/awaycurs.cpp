@@ -17,6 +17,8 @@
 #include "draft_compat.h"
 #include "regions.h"
 #include "screen_point.h"
+#define NO_PATH_LENGTH 999999999        /**< longer than any path */
+#define FULL_SCALE 0x100
 extern void *g_cursor_shape;  /**< DOS 0x1583b8: the picture of the pointer */
 /** The names that a line of advice may start with. [data] */
 struct AdviceSpeaker { char *name; int id; };
@@ -808,7 +810,7 @@ ScreenRegion *awaycurs_nearest_region_edge(int *x_ptr,int *y_ptr)
   best = 0x0;
   x = *x_ptr;
   y = *y_ptr;
-  best_dist = 999999999;
+  best_dist = NO_PATH_LENGTH;
   i = 0;
   for (; i < list->count; ++i) {
     int out_x;
@@ -875,7 +877,7 @@ int awaycurs_avoid_walkers(WalkPathPoint *path,int *count,int to_x,int to_y,int 
     }
   }
   while (1) {
-    best_distance = 999999999;
+    best_distance = NO_PATH_LENGTH;
     nearest = 0;
     from_x = path[*count - 1].x;
     from_y = path[*count - 1].y;
@@ -929,7 +931,7 @@ int awaycurs_avoid_walkers(WalkPathPoint *path,int *count,int to_x,int to_y,int 
         }
       }
     }
-    if (best_distance != 999999999) {
+    if (best_distance != NO_PATH_LENGTH) {
       obstacles = lists_remove(obstacles,nearest);
       if (path[*count - 1].x != best_x || path[*count - 1].y != best_y) {
         path[*count].region = (signed char)best_depth;
@@ -1177,10 +1179,10 @@ void awaycurs_plan_path(int from_x,int from_y,int to_x,int to_y,
   g_walk_whole_path = (WalkPathPoint *)path;
   g_walk_work_path = work;
   g_walk_whole_count = 0;
-  g_walk_whole_length = 999999999;
+  g_walk_whole_length = NO_PATH_LENGTH;
   *length = 0;
   g_walk_closest_path = (WalkPathPoint *)closest;
-  g_walk_closest_length = 999999999;
+  g_walk_closest_length = NO_PATH_LENGTH;
   g_walk_closest_count = 0;
   regions = g_vmstate->screenData;
   if (regions != 0x0) {
@@ -1413,7 +1415,7 @@ int awaycurs_depth_scale_at(signed char kind,int x,int y,int *region_id,int *sca
       *region_id = -1;
     }
     if (scale != 0) {
-      *scale = 0x100;
+      *scale = FULL_SCALE;
     }
     return 1;
   }

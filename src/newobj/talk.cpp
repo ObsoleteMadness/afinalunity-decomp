@@ -18,6 +18,11 @@
 #include "newwins.h"
 #include "codes.h"
 #include "object_codes.h"
+/* How well a remark of the failure table fits what was tried: the highest sum is spoken. */
+#define SAME_ACTION 0x200
+#define SAME_TOOL 0x20
+#define ANY_TOOL 0x10
+#define SAME_OBJECT 2
 extern void *g_latest_voice_file;  /**< DOS 0x1683b4 */
 extern void *g_previous_voice_file;  /**< DOS 0x1683b8 */
 extern void *g_oldest_voice_file;  /**< DOS 0x1683bc */
@@ -386,27 +391,27 @@ byte * lib3d_stock_fail_line(int action, int obj_id, uint flags)
     do {
       score = 0;
       if (table[idx].action == action) {
-        score += 0x200;
+        score += SAME_ACTION;
       }
       if (table[idx].flags == flags) {
-        score += 0x20;
+        score += SAME_TOOL;
       }
       if (table[idx].flags == -1) {
-        score += 0x10;
+        score += ANY_TOOL;
       }
       if (table[idx].obj_id == obj_id) {
-        score += 2;
+        score += SAME_OBJECT;
       }
       if (table[idx].obj_id == -1) {
         ++score;
       }
-      if (best_score < score && score >= 0x200) {
+      if (best_score < score && score >= SAME_ACTION) {
         best.action = table[idx].action;
         best.flags = table[idx].flags;
         best.obj_id = table[idx].obj_id;
         best.text = table[idx].text;
         best_score = score;
-        if (score == 0x222) {
+        if (score == SAME_ACTION + SAME_TOOL + SAME_OBJECT) {
           found_exact = 1;
         }
       }

@@ -324,7 +324,7 @@ enum SpriteUpdate {
 enum WindowRun {
     RUN_ONCE = 0, RUN_LOOP_RESTING = 1, RUN_LOOP = 2,
     RUN_PLACE_WINDOWS = 3,         /**< only moves the windows to their parents and updates the sprites */
-    RUN_ONCE_SPRITES_3 = 4, RUN_ONCE_B = 5, RUN_LOOP_RESTING_B = 6, RUN_ONCE_SPRITES_4 = 7, RUN_ONCE_RESTING = 8, RUN_ONCE_SPRITES_6 = 9
+    RUN_ONCE_SPRITES_3 = 4, RUN_ONCE_NO_UPDATE = 5, RUN_LOOP_RESTING_B = 6, RUN_ONCE_SPRITES_4 = 7, RUN_ONCE_RESTING = 8, RUN_ONCE_SPRITES_6 = 9
 };
 /** File kinds of sprite_file_name: .SPR, .SPC, .SPT. */
 enum { SPRITE_FILE_SPR = 0, SPRITE_FILE_SPC = 1, SPRITE_FILE_SPT = 2 };

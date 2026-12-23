@@ -48,6 +48,9 @@
 #include "resmgr.h"
 #include "mouse_state.h"
 #include "object_codes.h"
+#define DISPATCH_ALL 3                  /**< newwins_dispatch: offer the event to the siblings (1) and to the children (2) */
+#define SPRITES_RUN_AWAY 6              /**< as in sprite.cpp */
+#define SMALLEST_BOX 0x4e               /**< the least height of a speech box: room for the portrait */
 extern int g_managed_windows[];  /**< DOS 0x18a644 */
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
@@ -361,7 +364,7 @@ int newwins_dispatch(NewwinsWindow *window, WinEventType event, void *input, uns
       }
       if (result == EVENT_PASS_ON && (which & 2)) {
         if (window->child != 0) {
-          result = newwins_dispatch(window->child, event, input, 3);
+          result = newwins_dispatch(window->child, event, input, DISPATCH_ALL);
           if (result >= 0) {
             return result;
           }
@@ -371,7 +374,7 @@ int newwins_dispatch(NewwinsWindow *window, WinEventType event, void *input, uns
   }
   if (result == EVENT_PASS_ON && (which & 1)) {
     if (window->next != 0) {
-      result = newwins_dispatch(window->next, event, input, 3);
+      result = newwins_dispatch(window->next, event, input, DISPATCH_ALL);
       if (result >= 0) {
         return result;
       }
@@ -891,7 +894,7 @@ int newwins_run_window_events(NewwinsWindow *context, int mode)
   case RUN_ONCE:
     g_window_sprite_mode = SPRITES_WALK;
     break;
-  case RUN_ONCE_B:
+  case RUN_ONCE_NO_UPDATE:
     g_window_sprite_mode = SPRITES_WALK;
     pending_mode = 0;
     break;
@@ -902,7 +905,7 @@ int newwins_run_window_events(NewwinsWindow *context, int mode)
   case RUN_ONCE_SPRITES_6:
     pending_mode = 0;
     mode = 0;
-    g_window_sprite_mode = 6;
+    g_window_sprite_mode = SPRITES_RUN_AWAY;
     break;
   case RUN_LOOP_RESTING:
     g_window_sprite_mode = SPRITES_REST;
@@ -969,7 +972,7 @@ dispatch_events:
     }
   }
   awayteam_pump(1);
-  result = newwins_dispatch(&g_main_window,WIN_POLL,&pending_mode,3);
+  result = newwins_dispatch(&g_main_window,WIN_POLL,&pending_mode,DISPATCH_ALL);
   if (result >= 0 || result == EVENT_CLOSE) goto finish_dispatch;
   /* Preserve the last position before polling and draining button events. */
   window_previous_mouse = window_mouse;
@@ -986,7 +989,7 @@ dispatch_events:
   while (window_mouse.left_presses > 0 || window_mouse.left_releases > 0) {
     if (g_window_events_busy == 0) {
       if (window_mouse.left_presses > 0) {
-        result = newwins_dispatch(&g_main_window,WIN_PRESS,&window_mouse,3);
+        result = newwins_dispatch(&g_main_window,WIN_PRESS,&window_mouse,DISPATCH_ALL);
         if (result >= 0 || result == EVENT_CLOSE) goto after_left_button;
         if (result == EVENT_REPEAT_PRESS) {
           repeat_click = 1;
@@ -1006,7 +1009,7 @@ dispatch_events:
       window_mouse.left_presses = 0;
     }
     if (0 < window_mouse.left_releases) {
-      result = newwins_dispatch(&g_main_window,WIN_RELEASE,&window_mouse,3);
+      result = newwins_dispatch(&g_main_window,WIN_RELEASE,&window_mouse,DISPATCH_ALL);
       if (result >= 0 || result == EVENT_CLOSE) goto after_left_button;
       --window_mouse.left_releases;
       repeat_click = 0;
@@ -1021,12 +1024,12 @@ after_left_button:
   if (result >= 0 || result == EVENT_CLOSE) goto finish_dispatch;
   while (window_mouse.right_presses > 0 || window_mouse.right_releases > 0) {
     if (0 < window_mouse.right_presses) {
-      result = newwins_dispatch(&g_main_window,WIN_RIGHT_PRESS,&window_mouse,3);
+      result = newwins_dispatch(&g_main_window,WIN_RIGHT_PRESS,&window_mouse,DISPATCH_ALL);
       if (result >= 0 || result == EVENT_CLOSE) goto after_right_button;
       --window_mouse.right_presses;
     }
     if (0 < window_mouse.right_releases) {
-      result = newwins_dispatch(&g_main_window,WIN_RIGHT_RELEASE,&window_mouse,3);
+      result = newwins_dispatch(&g_main_window,WIN_RIGHT_RELEASE,&window_mouse,DISPATCH_ALL);
       if (result >= 0 || result == EVENT_CLOSE) goto after_right_button;
       --window_mouse.right_releases;
     }
@@ -1040,10 +1043,10 @@ after_right_button:
   if (result >= 0 || result == EVENT_CLOSE) goto finish_dispatch;
   if (window_mouse.x != window_previous_mouse.x || window_mouse.y != window_previous_mouse.y) {
     if (g_window_events_busy == 0) {
-      newwins_dispatch(&g_main_window,WIN_LEAVE,&window_mouse,3);
-      newwins_dispatch(&g_main_window,WIN_ENTER,&window_mouse,3);
+      newwins_dispatch(&g_main_window,WIN_LEAVE,&window_mouse,DISPATCH_ALL);
+      newwins_dispatch(&g_main_window,WIN_ENTER,&window_mouse,DISPATCH_ALL);
     }
-    result = newwins_dispatch(&g_main_window,window_mouse.buttons == 0 ? WIN_MOVE : WIN_DRAG,&window_mouse,3);
+    result = newwins_dispatch(&g_main_window,window_mouse.buttons == 0 ? WIN_MOVE : WIN_DRAG,&window_mouse,DISPATCH_ALL);
     if (result >= 0 || result == EVENT_CLOSE) goto finish_dispatch;
   }
   if (g_window_events_busy == 0) {
@@ -1053,7 +1056,7 @@ after_right_button:
     if (key_event->shift > 0 || key_event->scan != 0) {
       if ((g_window_last_key != key_event->shift) || (0x48 < crt_abs(g_window_last_key - g_game_clock))) {
         g_window_last_key = g_game_clock;
-        result = newwins_dispatch(&g_main_window,WIN_KEY,key_event,3);
+        result = newwins_dispatch(&g_main_window,WIN_KEY,key_event,DISPATCH_ALL);
         if (result >= 0 || result == EVENT_CLOSE) goto finish_dispatch;
         /* Enter activates the focused control using synthetic press and release events. */
         if (key_event->shift == CHAR_ENTER) {
@@ -1076,13 +1079,13 @@ after_right_button:
 finish_dispatch:
   if (g_window_events_busy == 0) {
     sprite_update_all(&g_sprite_list,pending_mode == 1 ? 2 : finish_mode);
-    if ((result < 0) && ((mode == 0 || (mode == 1)) || (mode == 5))) {
+    if ((result < 0) && ((mode == 0 || (mode == 1)) || (mode == RUN_ONCE_NO_UPDATE))) {
       int post_update_result = -1;
       newwins_refresh_and_paint(&post_update_result);
       if ((post_update_result >= 0) && (result < 0)) {
         result = post_update_result;
       }
-      if (mode != 5) {
+      if (mode != RUN_ONCE_NO_UPDATE) {
         screen_update_frame();
       }
     }
@@ -1288,7 +1291,7 @@ FramedWindow::FramedWindow(NewwinsWindow *parent, int left, int top, void *style
   this->overhang.bottom = top;
   this->theme = (WindowBorderTheme *)style;
   this->set_layer(-2000);
-  this->flags |= 0x2800;
+  this->flags |= WIN_OPAQUE | WIN_MODAL;
   this->opened = g_game_clock;
 }
 
@@ -1890,8 +1893,8 @@ TalkWindow::TalkWindow(int x, int y, char *text, int speaker, char *voice, int t
     }
     height -= frame->line_gap;
     int total = height + frame->top_margin + frame->bottom_margin;
-    if (total < 0x4e) {
-      int missing = 0x4e - total;
+    if (total < SMALLEST_BOX) {
+      int missing = SMALLEST_BOX - total;
       frame->top_margin += missing / 3;
       height = total - frame->top_margin + frame->bottom_margin;
     }
@@ -2406,8 +2409,8 @@ QuestionWindow::QuestionWindow(int x, int y, char *text, char **answers, int spe
   }
   height -= frame->line_gap;
   int total = height + frame->top_margin + frame->bottom_margin;
-  if (total < 0x4e) {
-    int missing = 0x4e - total;
+  if (total < SMALLEST_BOX) {
+    int missing = SMALLEST_BOX - total;
     frame->top_margin += missing / 3;
     height = total - frame->top_margin + frame->bottom_margin;
   }
@@ -2527,8 +2530,8 @@ QuestionFrame::QuestionFrame(int x, int y, char *text, char **answers)
   }
   height -= frame->line_gap;
   total = height + frame->top_margin + frame->bottom_margin;
-  if (total < 0x4e) {
-    int missing = 0x4e - total;
+  if (total < SMALLEST_BOX) {
+    int missing = SMALLEST_BOX - total;
     frame->top_margin += missing / 3;
     height = total - frame->top_margin + frame->bottom_margin;
   }

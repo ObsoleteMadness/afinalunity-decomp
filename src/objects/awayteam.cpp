@@ -103,6 +103,8 @@
 #include "panel.h"
 #include "mono.h"
 #include "object_codes.h"
+enum PhaserSetting { PHASER_LOW = 1, PHASER_MEDIUM = 2, PHASER_HIGH = 3 };
+#define ROOM_BOTTOM 399                 /**< under this row of the screen are the controls */
 /* How loud the background sound of a room is.  The number before it is the byte of the file from which it repeats. */
 #define VOLUME_PERCENT(percent) (FULL_VOLUME * (percent) / 100)
 #define MORASSIA_VOLUME 0x3000          /**< and of the other rooms that are not on Allanor */
@@ -1514,7 +1516,7 @@ int awayteam_screen_hover(NewwinsWindow *window, WinHandler *handler, WinInput *
   Object *object;
   WinInput *mouse = input;
 
-  if (mouse->y > 399) {
+  if (mouse->y > ROOM_BOTTOM) {
     return EVENT_PASS_ON;
   }
   object = awayteam_pick_object(mouse);
@@ -1646,7 +1648,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
   if (handler != 0 && handler->event == WIN_RELEASE) {
     if (g_away_verb == VERB_USE && g_away_click_lock == 0) {
       if (g_away_drag_x == -1) {
-        if (mouse->y > 399) {
+        if (mouse->y > ROOM_BOTTOM) {
           return EVENT_PASS_ON;
         }
         if (g_vmstate->teamLead == 0) {
@@ -1722,7 +1724,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
   }
   else {
     WinInput *press = input;
-    if (press->y > 399) {
+    if (press->y > ROOM_BOTTOM) {
       return EVENT_PASS_ON;
     }
     picked = awayteam_pick_object(press);
@@ -1881,15 +1883,15 @@ int awayteam_phaser_slide(NewwinsWindow *window, WinHandler *handler, WinInput *
       g_vmstate->phaserSetting = 0;
     }
     else if (g_away_phaser_row < 8) {
-      g_vmstate->phaserSetting = 1;
+      g_vmstate->phaserSetting = PHASER_LOW;
       g_away_status_text = "Phaser on low setting";
     }
     else if (g_away_phaser_row < 12) {
-      g_vmstate->phaserSetting = 2;
+      g_vmstate->phaserSetting = PHASER_MEDIUM;
       g_away_status_text = "Phaser on medium setting";
     }
     else {
-      g_vmstate->phaserSetting = 3;
+      g_vmstate->phaserSetting = PHASER_HIGH;
       g_away_status_text = "Phaser on high setting";
     }
     g_away_status_window->flags |= WIN_REDRAW;
@@ -2898,9 +2900,9 @@ int awayteam_facing_for_step(int x0, int y0, int x1, int y1)
   if (dx != 0) {
     angle = atan(dy / dx) * 180.0 / 3.141592653589793;
     if (dx >= 0)
-      angle += 0x5a;
+      angle += 90;
     else
-      angle += 0x10e;
+      angle += 270;
   }
   else
     angle = dy > 0.0 ? 0xb4 : 0;

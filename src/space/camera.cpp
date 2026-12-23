@@ -49,6 +49,8 @@
 #include "draft_compat.h"
 #include "space_env.h"
 #include "cues.h"
+#define ORBIT_STEP 0x100                /**< the angle between two frames of an orbit shot: 64 to the turn */
+#define ORBIT_STEPS 63
 #define CAMERA_MODE_COUNT 19
 #define CAMERA_REQUESTS 50              /**< shots that can wait for the camera */
 #define SET_VECTOR(v, x, y, z) \
@@ -305,7 +307,7 @@ void camera_try_warp_out(CombatShip *ship)
     resmgr_free(palette);
     cpputils_show_palette();
     g_course_pending = 1;
-    g_course_warp = 0x2da;
+    g_course_warp = 730;   /* warp 7.3 */
     if (g_space_flags & TACTICAL_LOADED) {
       space_panels_show();
     }
@@ -1047,9 +1049,9 @@ char camera_mode_roll_orbit(void)
     g_camera_roll_orbit_radius = g_camera_zoom * ship->radius;
     g_camera_roll_orbit_angle = 0;
   } else {
-    g_camera_roll_orbit_angle += 0x100;
+    g_camera_roll_orbit_angle += ORBIT_STEP;
     g_camera_roll_orbit_steps++;
-    if (g_camera_roll_orbit_steps >= 0x3f) {
+    if (g_camera_roll_orbit_steps >= ORBIT_STEPS) {
       *state = 0;
     }
   }
@@ -1073,9 +1075,9 @@ char camera_mode_yaw_orbit(void)
     g_camera_yaw_orbit_radius = g_camera_zoom * ship->radius;
     g_camera_yaw_orbit_angle = 0;
   } else {
-    g_camera_yaw_orbit_angle += 0x100;
+    g_camera_yaw_orbit_angle += ORBIT_STEP;
     g_camera_yaw_orbit_steps++;
-    if (g_camera_yaw_orbit_steps >= 0x3f) {
+    if (g_camera_yaw_orbit_steps >= ORBIT_STEPS) {
       *state = 0;
     }
   }

@@ -12,6 +12,8 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include "colors.h"
+#define SPRITES_RUN_UNHURRIED 5         /**< as in sprite.cpp */
 
 /** Sound volume setting (read by sound_get_volume / shiploop_get_sound_volume). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
 extern dword g_sound_volume;  /**< DOS 0x102ac4 */
@@ -121,7 +123,7 @@ static void drawEffect(BeamSprite &beam, int phase)
                 for (int col = 0; col < 4; ++col) {
                     unsigned offset = (y + row) * width + x + col;
                     if ((mask & (1UL << (row * 4 + col))) && offset < pixelCount)
-                        pixels[offset] = 0x0d;
+                        pixels[offset] = TRANSPARENT_COLOR;
                 }
             }
         }
@@ -174,7 +176,7 @@ void energize_run_sprite_effect(Sprite **sprites, int count, char beamOut, code 
         last->target->flags |= WIN_CAPTURE;
     }
     last--;
-    newwins_run_window_events(&g_main_window, RUN_ONCE_B);
+    newwins_run_window_events(&g_main_window, RUN_ONCE_NO_UPDATE);
     if (!beamOut) {
         // The DOS loop repeatedly updates the final sprite prepared above.
         for (index = 0; index < count; index++) {
@@ -184,7 +186,7 @@ void energize_run_sprite_effect(Sprite **sprites, int count, char beamOut, code 
             final_target->flags |= WIN_MOVED;
         }
     }
-    sprite_update_all(&g_sprite_list, 5);
+    sprite_update_all(&g_sprite_list, SPRITES_RUN_UNHURRIED);
 
     for (index = 0; index < count; index++) {
             BeamSprite *beam = &beams[index];
@@ -276,7 +278,7 @@ void energize_run_sprite_effect(Sprite **sprites, int count, char beamOut, code 
                                     if (mask & (1UL << bit)) {
                                         byte *pixel = pixels + row * dimensions[0] + col;
                                         if (end > pixel)
-                                            *pixel = 0x0d;
+                                            *pixel = TRANSPARENT_COLOR;
                                     }
                                 }
                             }
@@ -351,7 +353,7 @@ void energize_run_sprite_effect(Sprite **sprites, int count, char beamOut, code 
         Sprite *last = beams[count - 1].target;
         prepareDraw(last);
     }
-    sprite_update_all(&g_sprite_list, 5);
+    sprite_update_all(&g_sprite_list, SPRITES_RUN_UNHURRIED);
 
     for (i = 0; i < count; ++i) {
         BeamSprite &beam = beams[i];

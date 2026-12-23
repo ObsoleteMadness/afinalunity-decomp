@@ -55,6 +55,11 @@ extern char g_triggers_paused;           /**< DOS 0x211598 */
 extern dword g_pause_time;               /**< DOS 0x21159c the clock when the triggers were paused */
 extern TriggerTest g_trigger_tests[];    /**< DOS 0x168420 the test of each TriggerKind */
 #include "astro.h"
+/* A trigger in the file: the common part, then what its kind needs. */
+#define TRIGGER_NORMAL_BYTES 0x18
+#define TRIGGER_TIMER_BYTES 0x20
+#define TRIGGER_PROXIMITY_BYTES 0x28
+#define TRIGGER_NEVER_BYTES 0x1c
 extern AstroStat *g_ast_stat;                 /**< DOS 0x210764 ast_stat.dat; byte +0x0c [inf] the ship is at the location */
 extern int g_game_clock;               /**< DOS 0x159554 0x123 units = 1 second */
 
@@ -84,16 +89,16 @@ void trigger_tick(signed char on_mission)
                         size = 0;
                         switch (trigger->kind) {
                         case TRIGGER_NORMAL:
-                            size = 0x18;
+                            size = TRIGGER_NORMAL_BYTES;
                             break;
                         case TRIGGER_TIMER:
-                            size = 0x20;
+                            size = TRIGGER_TIMER_BYTES;
                             break;
                         case TRIGGER_PROXIMITY:
-                            size = 0x28;
+                            size = TRIGGER_PROXIMITY_BYTES;
                             break;
                         case TRIGGER_NEVER:
-                            size = 0x1c;
+                            size = TRIGGER_NEVER_BYTES;
                             break;
                         }
                         node = node->next;
@@ -242,16 +247,16 @@ void trigger_load_dat()
         trigger->changed = 0;
         switch (trigger->kind) {
         case TRIGGER_NORMAL:
-            offset += 0x18;
+            offset += TRIGGER_NORMAL_BYTES;
             break;
         case TRIGGER_TIMER:
-            offset += 0x20;
+            offset += TRIGGER_TIMER_BYTES;
             break;
         case TRIGGER_PROXIMITY:
-            offset += 0x28;
+            offset += TRIGGER_PROXIMITY_BYTES;
             break;
         case TRIGGER_NEVER:
-            offset += 0x1c;
+            offset += TRIGGER_NEVER_BYTES;
             break;
         }
         g_triggers = lists_append(g_triggers, trigger);

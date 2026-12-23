@@ -52,7 +52,8 @@ struct PhaserData {
     signed char health;        /**< +0x07 compared signed with stun_health by result_reaction [asm] */
     byte initial_stun_health;
     signed char stun_health;        /**< +0x09 */
-    byte stunned, unused_0b;
+    byte stunned;
+    byte damage_max_setting;       /**< +0x0b [inf] from its place in the file; 0 in all 97 files, only saved and loaded */
     signed char gtp_max_setting;        /**< +0x0c signed [asm] 0xa9576 */
     signed char damage_min_setting, gtp_min_setting;   /**< +0x0d signed [asm] 0xa95c3, 0xa96a4 */
     byte _pad0f;

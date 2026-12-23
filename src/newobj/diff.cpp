@@ -73,7 +73,7 @@ enum { MIN_SAVED_OBJECT_ID = 0x10 };                      /* ids below 0x10 are 
 /** The saved phaser fields start at +0x10 and store times relative to the game clock. */
 struct PhaserDiff : DiffHeader {
     word unused_04;
-    byte max_health, health, initial_stun_health, stun_health, stunned, unused_0b, gtp_max_setting;
+    byte max_health, health, initial_stun_health, stun_health, stunned, damage_max_setting, gtp_max_setting;
     byte _pad19[3];
     dword remaining_20, remaining_1c;
 };
@@ -738,7 +738,7 @@ void Object::diff_record_phaser()
         diff->initial_stun_health = this->phaser->initial_stun_health;
         diff->stun_health = this->phaser->stun_health;
         diff->stunned = this->phaser->stunned;
-        diff->unused_0b = this->phaser->unused_0b;
+        diff->damage_max_setting = this->phaser->damage_max_setting;
         diff->gtp_max_setting = this->phaser->gtp_max_setting;
         diff->remaining_20 = this->phaser->deadline_20 - diff_game_clock();
         diff->remaining_1c = this->phaser->deadline_1c - diff_game_clock();
@@ -764,7 +764,7 @@ void Object::diff_apply_screen()
         this->phaser->initial_stun_health = diff->initial_stun_health;
         this->phaser->stun_health = diff->stun_health;
         this->phaser->stunned = diff->stunned;
-        this->phaser->unused_0b = diff->unused_0b;
+        this->phaser->damage_max_setting = diff->damage_max_setting;
         this->phaser->gtp_max_setting = diff->gtp_max_setting;
         this->phaser->deadline_20 = diff->remaining_20 + diff_game_clock();
         this->phaser->deadline_1c = diff->remaining_1c + diff_game_clock();

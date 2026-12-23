@@ -210,7 +210,7 @@ void universe_load(AstroSector **out)
     body = sec->bodies;
     for (j = 0; j < sec->body_count; j++) {
       body->name += (long)strings;
-      body->type_value = g_body_type_values[body->type];
+      body->type_value = g_body_type_values[body->kind];
       body++;
     }
     if (sec->description != (char *)-1)
@@ -345,7 +345,7 @@ void universe_gen_planets(AstroSystem *sys, int sector)
     }
     p = sys->planets;
     for (i = 0; i < sys->planet_count; i++)
-      p->picture = crt_rand();
+      p->seed = crt_rand();
   }
 }
 
@@ -413,7 +413,7 @@ void universe_describe_phenomenon(AstroBody *body,int width,int font,int text_ar
   int kind;
 
   if (body->text == 0) {
-    kind = body->type;
+    kind = body->kind;
     g_universe_phrase = text_arg;
     crt_srand(body->seed);
     memset(g_universe_text_buf,0,UNIVERSE_TEXT_BYTES);
@@ -580,7 +580,7 @@ void universe_describe_planet(int unused_a,AstroSystem *system,AstroPlanet *body
       }
     }
     g_universe_phrase = text_arg;
-    crt_srand(body->picture);
+    crt_srand(body->seed);
     memset(g_universe_text_buf,0,UNIVERSE_TEXT_BYTES);
     strcpy(g_universe_text_buf,g_text_gas_supergiant_planet_within_its[body->planet_class]);
     body->text = univrtns_wrap_text(g_universe_text_buf,width,font);
@@ -593,7 +593,7 @@ void universe_describe_moon(AstroMoon *moon,int width,int font,int text_arg)
 {
   if (moon->text == 0) {
     g_universe_phrase = text_arg;
-    crt_srand(moon->picture);
+    crt_srand(moon->seed);
     memset(g_universe_text_buf,0,UNIVERSE_TEXT_BYTES);
     strcpy(g_universe_text_buf,g_text_moon_is_a_class);
     strcat(g_universe_text_buf,univrtns_class_letter(moon->planet_class));
@@ -795,7 +795,7 @@ extern char g_moon_letters[][2];         /**< DOS 0x160530: "a" .. "e", a moon's
  *  @note DOS VA 0x5cf55 [asm]; universe_gen_planets calls it for each planet. */
 void universe_planet_init(AstroSystem *sys, AstroPlanet *planet)
 {
-  planet->picture = diff_random(0xffff);
+  planet->seed = diff_random(0xffff);
   planet->orbit = g_gen_orbit;
   universe_orbit_position(&planet->pos, sys->orbit_scale, planet->orbit);
   planet->planet_class = universe_planet_class(sys, planet);
@@ -833,7 +833,7 @@ void universe_planet_init(AstroSystem *sys, AstroPlanet *planet)
     for (int i = 0; i < planet->moon_count; i++) {
       AstroPoint pos = planet->pos;
       universe_moon_orbit(pos, (short)planet->index, sys->orbit_scale, i, &planet->moons[i].pos);
-      planet->moons[i].picture = crt_rand();
+      planet->moons[i].seed = crt_rand();
       strcpy(name, planet->name);
       char last = planet->name[strlen(planet->name) - 1];
       if (!(last == 'X' || last == 'V' || last == 'I'))

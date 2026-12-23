@@ -129,7 +129,7 @@ void encountr_schedule_route_triggers(const AstroPoint *origin, AstroCourse *cou
       center.y = position.y;
       center.z = position.z;
       distance = encountr_project_route_point(&start.x,&end.x,&center.x,&nearest.x,&along_route);
-      body_kind = body->type - 0x40;
+      body_kind = body->kind - 0x40;
       required_radius = encounter_required_radius[body_kind][warp];
       scaled_radius = body->influence;
       distance_units = distance + ENCOUNTER_DISTANCE_ROUNDING;
@@ -142,7 +142,7 @@ void encountr_schedule_route_triggers(const AstroPoint *origin, AstroCourse *cou
           AstroCourse *payload;
 
           course = new ("..\\astro\\encountr.cpp",0xd3) AstroCourse(body->name,body_position,local_position,
-              body->type_value,-1,sector_index,body->type,body_index,-1,
+              body->type_value,-1,sector_index,body->kind,body_index,-1,
               (ushort)(g_body_states[body->id] & BODY_KNOWN) == (ushort)BODY_KNOWN ? (signed char)1 : (signed char)0,1);
           trigger = trigger_create_dynamic(TRIGGER_PROXIMITY,strlen(body->name) + 0x31);
           payload = (AstroCourse *)((char *)trigger + 0x28);

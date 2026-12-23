@@ -401,8 +401,8 @@ ListNode *astromap_build_system_images(AstroSystem *system)
     planet_radius_variation += 750;
     image->radius = image->radius * planet_radius_variation / 1000;
     g_globe_gen_params.set_kind(planet->planet_class);
-    g_globe_gen_params.set_system((short)PICTURE_SYSTEM(planet->picture));
-    g_globe_gen_params.set_picture((short)PICTURE_NUMBER(planet->picture));
+    g_globe_gen_params.set_system((short)PICTURE_SYSTEM(planet->seed));
+    g_globe_gen_params.set_picture((short)PICTURE_NUMBER(planet->seed));
     g_globe_gen_params.stale = 1;
     g_globe_gen_params.outdated = 1;
     g_globe_gen_params.generate(1);
@@ -454,8 +454,8 @@ ListNode *astromap_build_system_images(AstroSystem *system)
       moon_radius_variation += 750;
       image->radius = image->radius * moon_radius_variation / 1000;
       g_globe_gen_params.set_kind(moon->planet_class);
-      g_globe_gen_params.set_system((short)PICTURE_SYSTEM(moon->picture));
-      g_globe_gen_params.set_picture((short)PICTURE_NUMBER(moon->picture));
+      g_globe_gen_params.set_system((short)PICTURE_SYSTEM(moon->seed));
+      g_globe_gen_params.set_picture((short)PICTURE_NUMBER(moon->seed));
       g_globe_gen_params.stale = 1;
       g_globe_gen_params.outdated = 1;
       g_globe_gen_params.generate(1);

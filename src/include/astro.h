@@ -58,31 +58,33 @@ struct TravelEntry {
   short  reserved_26;
 };
 
-/** A moon (0x28 bytes; AstroPlanet::moons). */
-struct AstroMoon {
-    byte reserved_00[4];
-    byte flags;                    /**< +0x04 2 passed to the course record by astro_plot_course [asm] 0x44c10 */
-    byte _pad05[3];
-    long picture;                  /**< +0x08 its picture (astro_draw_planet_image) [inf] */
+/** What every place of the galaxy starts with: a system, a planet, a moon, a station or a body in open space.
+ *  [data: astro.db: the index is right for all 2860 systems and 993 bodies; stations have 0] */
+struct AstroThing {   /* 0x20 bytes */
+    long index;                    /**< +0x00 its index in the sector or the system */
+    union {
+        short id;                  /**< +0x04 index into the body-state table (g_body_states) */
+        byte id_flags;             /**< of a moon: MOON_KNOWN */
+    };
+    unsigned char kind;            /**< +0x06 a body's 'A', 'B', 'D' or 'E' (which voice line it gets), a station's ASTRO_KIND_*, a system's ' ' */
+    byte _pad07;
+    long seed;                     /**< +0x08 what its planets, picture and description are generated from */
     AstroPoint pos;                /**< +0x0c */
-    char **text;                   /**< +0x18 its description lines, made by universe_describe_moon, ended by "\x02" */
+    char **text;                   /**< +0x18 its description lines (universe_describe_*), ended by "\x02" */
     char *name;                    /**< +0x1c */
-    byte moon_flags;               /**< +0x20 0x10 inhabited (universe_set_inhabited) */
-    byte reserved_21;
+};
+
+/** A moon (0x28 bytes; AstroPlanet::moons). */
+struct AstroMoon : AstroThing {
+    byte moon_flags;               /**< +0x20 PLANET_INHABITED (universe_set_inhabited) */
+    byte _pad21;
     signed char planet_class;/**< +0x22 PlanetClass; also the index into g_planet_sizes */
     byte _pad23;
     char *class_name;              /**< +0x24 shown as "name ( class )" on the info panel */
 };
 
 /** A planet (0x34 bytes; AstroSystem::planets). */
-struct AstroPlanet {
-    long index;                    /**< +0x00 its index in the system (planets made before it) */
-    short id;                      /**< +0x04 index into the body-state table (g_body_states) */
-    byte _pad06[2];
-    long picture;                  /**< +0x08 its picture (astro_draw_planet_image) [inf] */
-    AstroPoint pos;                /**< +0x0c */
-    char **text;                   /**< +0x18 its description lines (universe_describe_planet) */
-    char *name;                    /**< +0x1c */
+struct AstroPlanet : AstroThing {
     union {
         short packed;
         byte flags;                /**< +0x20 PlanetFlag: 1 before an asteroid belt, 0x10 inhabited (system-view filter bit 1) */
@@ -103,16 +105,7 @@ struct AstroPlanet {
 };
 
 /** A station (0x24 bytes; AstroSector::stations, and AstroSystem::station for one in a system). */
-struct AstroStation {
-    short reserved_00;
-    short reserved_02;
-    short id;                      /**< +0x04 index into the body-state table (g_body_states) */
-    unsigned char kind;            /**< +0x06 0x83 and 0x84 draw beside their planet in the system view */
-    byte _pad07;
-    long seed;                     /**< +0x08 random seed of its description */
-    AstroPoint pos;                /**< +0x0c */
-    char **text;                   /**< +0x18 its description lines (universe_describe_station) */
-    char *name;                    /**< +0x1c */
+struct AstroStation : AstroThing {
     union {
         long sector;               /**< +0x20 a station in open space: its sector */
         struct {
@@ -124,16 +117,7 @@ struct AstroStation {
 };
 
 /** A body in open space (0x28 bytes; AstroSector::bodies). */
-struct AstroBody {
-    short reserved_00;
-    short reserved_02;
-    short id;                      /**< +0x04 index into the body-state table (g_body_states) */
-    char type;                     /**< +0x06 'A', 'B', 'D', 'E': which voice line a scanned body gets (astro_selection_to_cursor) */
-    byte _pad07;
-    long seed;                     /**< +0x08 random seed of its description */
-    AstroPoint pos;                /**< +0x0c */
-    char **text;                   /**< +0x18 its description lines (universe_describe_phenomenon) */
-    char *name;                    /**< +0x1c */
+struct AstroBody : AstroThing {
     short influence;               /**< +0x20 its zone of influence in light years */
     byte _pad22[2];
     long type_value;               /**< +0x24 passed to the course record by astro_plot_course [asm] 0x4535e */
@@ -141,15 +125,7 @@ struct AstroBody {
 
 
 /** A star system (0x44 bytes; AstroSector::systems).  Its planets are generated on demand (universe_gen_planets). */
-struct AstroSystem {
-    short index;                   /**< +0x00 its index in the sector */
-    short reserved_02;
-    short id;                      /**< +0x04 index into the body-state table (g_body_states) */
-    byte _pad06[2];
-    long seed;                     /**< +0x08 random seed its planets are generated from */
-    AstroPoint pos;                /**< +0x0c */
-    char **text;                   /**< +0x18 its description lines (universe_system_text) */
-    char *name;                    /**< +0x1c (astro_ship_text) */
+struct AstroSystem : AstroThing {
     union {
         byte flags;                /**< +0x20 1 white dwarf, 2 binary, 4 has a station (at planet station_planet), 8 starbase (system-view filter bit 2) */
         struct {
@@ -160,7 +136,7 @@ struct AstroSystem {
             unsigned char inhabited : 1;   /**< 0x10: big hot stars here get planet classes 12/13 */
         } bits;                    /**< the original tests these as bit fields (test byte) */
     };
-    byte reserved_21;
+    byte _pad21;
     signed char station_planet;    /**< +0x22 the planet the system's station orbits */
     unsigned char station_kind;    /**< +0x23 its station's kind: 0x83 or 0x84 (picture on the system view) */
     short star_class;              /**< +0x24 spectral type * 10 + subclass: /10 is O B A F G K M (0..6), %10 the digit */

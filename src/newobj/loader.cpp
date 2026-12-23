@@ -208,6 +208,18 @@ struct PlanetRecord {
     byte unused_15;
 };
 
+/** The header of a phaser file (p_<id>.bst): PhaserData with its settings in another order. [data: 97 files] */
+struct PhaserRecord {
+    dword id;
+    word unused_04;                /**< +0x04 0 in every file */
+    signed char max_health, zero_07;
+    byte initial_stun_health, zero_09;
+    byte damage_min_setting, gtp_min_setting;   /**< +0x0a 255 = never */
+    byte damage_max_setting;       /**< +0x0c [inf]; 0 in every file */
+    signed char gtp_max_setting;   /**< +0x0d */
+    byte _pad0e[2];
+    ListNode *entries[3];          /**< +0x10 only cleared */
+};
 /** The fixed part of an object file (record 0x1100). */
 struct ObjectRecord {
     int id;                      /**< +0x00 */
@@ -1018,7 +1030,7 @@ PhaserData *loader_load_phaser_file(int id)
     char *end;
     char *data;
     char *p;
-    PhaserData *header = 0;
+    PhaserRecord *header = 0;
     PhaserData *phaser = 0;
     char more;
 
@@ -1032,7 +1044,7 @@ PhaserData *loader_load_phaser_file(int id)
             loader_fatal("Bad phaser record", 0x44c);
         }
         size = NEXT_SHORT(p);
-        header = (PhaserData *)p;
+        header = (PhaserRecord *)p;
         p += size;
         header->entries[0] = 0;
         header->entries[1] = 0;
@@ -1044,10 +1056,10 @@ PhaserData *loader_load_phaser_file(int id)
         phaser->initial_stun_health = header->initial_stun_health;
         phaser->stun_health = header->initial_stun_health;
         phaser->stunned = 0;
-        phaser->unused_0b = header->gtp_max_setting;
-        phaser->gtp_max_setting = header->damage_min_setting;
-        phaser->damage_min_setting = header->stunned;
-        phaser->gtp_min_setting = header->unused_0b;
+        phaser->damage_max_setting = header->damage_max_setting;
+        phaser->gtp_max_setting = header->gtp_max_setting;
+        phaser->damage_min_setting = header->damage_min_setting;
+        phaser->gtp_min_setting = header->gtp_min_setting;
         phaser->deadline_1c = 0;
         phaser->deadline_20 = 0;
         more = 1;

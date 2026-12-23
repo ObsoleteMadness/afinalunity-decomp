@@ -107,9 +107,9 @@ typedef struct Object3D {
     int angle[3];           /**< +0x0c: 14-bit angles */
     ObjectRec *lods;        /**< +0x18: levels of detail, nearest first, ended by a zero distance */
     float matrix[9];        /**< +0x1c: rotation, rebuilt by object_draw */
-    float reserved_40[3];
+    float matrix_shift[3];  /**< +0x40: makes the matrix 3 x 4; nothing fills it, pos is used instead [inf] */
     float inverse[9];       /**< +0x4c: the inverse rotation, rebuilt by model_draw */
-    float reserved_70[3];   /**< to 0x7c bytes: the size the game allocates and the stride of the explosion fragments */
+    float inverse_shift[3]; /**< +0x70: the same of the inverse [inf]; ends at 0x7c bytes: the size the game allocates and the stride of the explosion fragments */
 } Object3D;
 
 #endif

@@ -1446,7 +1446,7 @@ void astro_plot_course(signed char under_way)
             strcpy(g_course_name,universe_moon_name(moon));
             course = new (ASTRO_FILE,0x6d2) AstroCourse((char *)universe_moon_name(moon),from,to,0,-1,g_selected.loc.sector,ASTRO_KIND_MOON,
                                                       g_selected.loc.system,g_selected.loc.planet,
-                                                      moon->flags & MOON_KNOWN,astro_course_default_flag());
+                                                      moon->id_flags & MOON_KNOWN,astro_course_default_flag());
             universe_describe_moon(moon,0xd,0xdf,0x14);
             g_bridge_pending_log_text = util_strdup(g_universe_text_buf);
             universe_free_text(moon);
@@ -2502,7 +2502,7 @@ void astro_selection_to_cursor(void)
     body = &sector->bodies[g_selected.loc.body];
     offset = astro_cell_offset(&body->pos);
     if (((unsigned short)(g_body_states[body->id] & BODY_KNOWN) == (unsigned short)BODY_KNOWN) ? 1 : 0) {
-      switch (body->type) {
+      switch (body->kind) {
       case 'A':
         voice_play(g_voice_ion_storm_selected,0);
         break;
@@ -2850,7 +2850,7 @@ short astro_selection_kind(AstroBox *sel)
   }
   else if (sel->loc.body != -1) {
     body = &sector->bodies[sel->loc.body];
-    return body->type;
+    return body->kind;
   }
   else if (sel->special != -1) {
     return ASTRO_KIND_ENTERPRISE;
@@ -3489,7 +3489,7 @@ void astro_draw_sector_view(void)
     else if (KIND_IS_BODY(kind)) {
       body = &sector->bodies[box->loc.body];
       origin = body->pos;
-      image = g_astro_images[body->type - 0x19];
+      image = g_astro_images[body->kind - 0x19];
     }
     astgrid_project_with_depth(origin, screen_pt, depth);
     cur->depth = depth;
@@ -4253,10 +4253,10 @@ long astro_place_picture(AstroLocation *loc)
         planet = &system->planets[loc->planet];
         if (loc->moon != -1) {
           moon = &planet->moons[loc->moon];
-          picture = moon->picture;
+          picture = moon->seed;
         }
         else {
-          picture = planet->picture;
+          picture = planet->seed;
         }
         universe_free_planets(system);
       }

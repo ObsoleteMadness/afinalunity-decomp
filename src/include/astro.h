@@ -85,10 +85,10 @@ struct AstroPlanet {
     char *name;                    /**< +0x1c */
     union {
         short packed;
-        byte flags;                /**< +0x20 1 has a ring, 0x10 inhabited (system-view filter bit 1) */
+        byte flags;                /**< +0x20 PlanetFlag: 1 before an asteroid belt, 0x10 inhabited (system-view filter bit 1) */
         struct {
-            unsigned char bit_01 : 1;      /**< 1: cleared when universe_planet_init finishes */
-            unsigned char bit_02 : 1;      /**< 2: set by universe_planet_init's 40% roll (never with a station) */
+            unsigned char before_belt : 1; /**< 1: an asteroid belt lies beyond it (30% of the systems have one) */
+            unsigned char ringed : 1;      /**< 2: has a ring [inf]; set by universe_planet_init's 40% roll (never with a station) */
             unsigned char bit_04 : 1;
             unsigned char bit_08 : 1;
             unsigned char inhabited : 1;   /**< 0x10 */
@@ -157,7 +157,7 @@ struct AstroSystem {
             unsigned char binary : 1;      /**< 2: it has a companion star */
             unsigned char has_station : 1; /**< 4 (universe_load) */
             unsigned char starbase : 1;    /**< 8: its station is a starbase (kind 0x83) */
-            unsigned char bit_10 : 1;      /**< 0x10: big hot stars here get planet classes 12/13 */
+            unsigned char inhabited : 1;   /**< 0x10: big hot stars here get planet classes 12/13 */
         } bits;                    /**< the original tests these as bit fields (test byte) */
     };
     byte reserved_21;

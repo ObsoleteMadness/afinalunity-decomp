@@ -179,9 +179,9 @@ void universe_load(AstroSector **out)
   for (i = 0; i < system_stations; i++) {
     sec = &sectors[st2->at.in_system.sector];
     sys = &sec->systems[st2->at.in_system.system];
-    sys->flags |= WIN_REDRAW;
+    sys->flags |= SYSTEM_HAS_STATION;
     if (st2->kind == ASTRO_KIND_STARBASE)
-      sys->flags |= WIN_RESTORE;
+      sys->flags |= SYSTEM_HAS_STARBASE;
     sys->station_planet = st2->at.in_system.planet;
     sys->station_kind = st2->kind;
     sys->station = st2;
@@ -261,7 +261,7 @@ void universe_nplanets(AstroSystem *sys)
     sys->planet_count = 0;
   }
   if (sys->planet_count == 0) {
-    if (sys->bits.bit_10 || sys->bits.has_station)
+    if (sys->bits.inhabited || sys->bits.has_station)
       sys->planet_count = 1;
   }
 }
@@ -306,9 +306,9 @@ void universe_gen_planets(AstroSystem *sys, int sector)
           which = 0;
         else
           which = diff_random(sys->planet_count - 2);
-        sys->planets[which].bits.bit_01 = 1;
+        sys->planets[which].bits.before_belt = 1;
       }
-      if (sys->bits.bit_10) {
+      if (sys->bits.inhabited) {
         int n = 0;
         short state = g_body_flags[sys->id];
         p = sys->planets;
@@ -333,7 +333,7 @@ void universe_gen_planets(AstroSystem *sys, int sector)
       p = sys->planets;
       for (i = 0; i < sys->planet_count; i++) {
         if (g_body_flags[sys->id] & (1 << (i + 5)))
-          *&p->id |= 2;
+          p->id |= MOON_KNOWN;
         p++;
       }
       if (sys->story_planet_name && ((bool)(g_body_states[sys->id] & BODY_STORY_TOLD) ? 1 : 0)) {
@@ -801,7 +801,7 @@ void universe_planet_init(AstroSystem *sys, AstroPlanet *planet)
   planet->planet_class = universe_planet_class(sys, planet);
   int ring = sys->bits.has_station ? 0 : PERCENT_CHANCE(40);
   if (ring)
-    planet->bits.bit_02 = 1;
+    planet->bits.ringed = 1;
   g_gen_orbit++;
   char name[128];
   if (sys->class_name)
@@ -843,7 +843,7 @@ void universe_planet_init(AstroSystem *sys, AstroPlanet *planet)
       planet->moons[i].planet_class = universe_moon_class(sys, planet->moons[i].pos, planet->planet_class);
     }
   }
-  planet->bits.bit_01 = 0;
+  planet->bits.before_belt = 0;
 }
 
 /** Choose a planet's class.  The star's zone value at the planet's position (universe_star_value: 1..3 the
@@ -866,7 +866,7 @@ int universe_planet_class(AstroSystem *sys, AstroPlanet *planet)
     zone = universe_star_value(sys->star_class, seed);
     if (zone >= 1 && zone <= 3) {
       if (PERCENT_CHANCE(55)) {
-        if (sys->star_class <= STAR_A + 5 || !sys->bits.bit_10) {
+        if (sys->star_class <= STAR_A + 5 || !sys->bits.inhabited) {
           return universe_class_budget(sys, planet, CLASS_C, CLASS_K);
         }
         else {
@@ -886,7 +886,7 @@ int universe_planet_class(AstroSystem *sys, AstroPlanet *planet)
         }
       }
       if (PERCENT_CHANCE(7)) {
-        if (sys->star_class <= STAR_A + 5 || !sys->bits.bit_10) {
+        if (sys->star_class <= STAR_A + 5 || !sys->bits.inhabited) {
           return universe_class_budget(sys, planet, CLASS_C, CLASS_K);
         }
         else {

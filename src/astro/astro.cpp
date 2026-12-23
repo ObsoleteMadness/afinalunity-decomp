@@ -4686,7 +4686,7 @@ void astro_build_sector_boxes(void)
   box->loc.planet = i
 
 /** @brief Builds the system view's click boxes (g_astro_screen.boxes, g_box_count of them): one per planet, one per
- *  moon (a column above it), one for the system's station beside its planet and one for a planet's ring.  Planets that
+ *  moon (a column above it), one for the system's station beside its planet and one for an asteroid belt beyond a planet.  Planets that
  *  fail the display filter get none.  The selection is cleared when nothing on the screen matches it.
  *  The planets are generated for the duration (universe_gen_planets / universe_free_planets).
  *  @note The station's box keeps the moon column's position (and an uninitialised size) when the station's kind is
@@ -4731,7 +4731,7 @@ void astro_build_system_boxes(void)
     planet = system->planets;
     for (i = 0; i < system->planet_count; i++) {
       g_box_count += planet->moon_count;
-      if ((bool)(planet->flags & PLANET_HAS_RING))
+      if ((bool)(planet->flags & PLANET_BEFORE_BELT))
         g_box_count++;
       planet++;
     }
@@ -4792,7 +4792,7 @@ void astro_build_system_boxes(void)
           box++;
           g_box_count++;
         }
-        if ((bool)(planet->flags & PLANET_HAS_RING)) {
+        if ((bool)(planet->flags & PLANET_BEFORE_BELT)) {
           x = centre + g_planet_sizes[size].radius + 4;
           y = 0x4c;
           SET_BOX_AREA(x, y, 4, 100);

@@ -346,10 +346,6 @@ void weapons_camera_rotate(Camera *rot)
                            (unsigned *)&g_camera->orbit_angles[2], out);
 }
 
-#ifndef HAVE_BLK_8
-#define HAVE_BLK_8 1
-struct BLK_8 { unsigned long d[2]; };
-#endif
 /** Turn a rotation matrix into the camera's three 14-bit angles: transforms the two reference axes
  *  (g_axis_a, g_axis_b) by the matrix, takes heading and pitch from the second and roll from the first after
  *  undoing heading and pitch with euler_to_matrix_zxy.

@@ -1159,10 +1159,6 @@ void tactics_do_orientation(TacticOrientationAction *action)
   *rate = current;
 }
 
-#ifndef HAVE_BLK_f8
-#define HAVE_BLK_f8 1
-struct BLK_f8 { unsigned long d[62]; };
-#endif
 /** Operands of a tactics engineering-system action. */
 struct TacticSystemAction {
   int id;                  /**< the unit */
@@ -1533,10 +1529,6 @@ bool tactics_when_story(void)
   return false;
 }
 
-#ifndef HAVE_BLK_f8
-#define HAVE_BLK_f8 1
-struct BLK_f8 { unsigned long d[62]; };
-#endif
 /** Operands of a tactics engineering-system trigger. */
 struct TacticSystemCondition {
   int id;                  /**< the unit */

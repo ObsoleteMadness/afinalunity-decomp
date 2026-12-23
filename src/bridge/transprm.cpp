@@ -353,10 +353,6 @@ void transprm_animate_sliders(void);
 int transporter_room_loop(void);
 void transprm_sprite_obj(void);
 
-#ifndef HAVE_NEW_sprite
-#define HAVE_NEW_sprite 1
-struct NEW_sprite { char pad[184]; NEW_sprite(...); };
-#endif
 
 /** @brief Assigns a crew member from the available list onto a transporter pad slot and spawns their sprite.
  *  @note [asm] DOS VA 0x6659e, 492 bytes. */
@@ -381,7 +377,7 @@ void transprm_pad_assign_crew(int list_index, int pad_slot)
   g_transp_pads[pad_slot].crew_obj_id = (int)crew_entry->data;
   if (g_vmstate->beamWorld != 6) {
     *(int **)(&g_pad_slot_sprite + pad_slot * 0x20) =
-        (int *)new("..\\bridge\\transprm.cpp", 0x259) NEW_sprite((&g_text_picard_spt)[*(int *)crew_entry], 1);
+        (int *)new("..\\bridge\\transprm.cpp", 0x259) Sprite((&g_text_picard_spt)[*(int *)crew_entry], 1);
     bridge_sprite_set_object((Sprite *)*(int *)(&g_pad_slot_sprite + pad_slot * 0x20), (Object *)crew_entry);
     sprite_place((Sprite *)(*(int *)(&g_pad_slot_sprite + pad_slot * 0x20)),
                  *(int *)(&g_pad_slot_center_x + pad_slot * 0x20),
@@ -1279,7 +1275,7 @@ int transprm_toggle_map(NewwinsWindow *play_click, WinHandler *control, WinInput
       byte event_item[12];
       int event_arg;
       code *event_cb;
-      g_transporter_map_sprite = (Sprite *)new("..\\bridge\\transprm.cpp", 0x664) NEW_sprite("tmaps.spr", 1);
+      g_transporter_map_sprite = new("..\\bridge\\transprm.cpp", 0x664) Sprite("tmaps.spr", 1);
       g_transporter_map_sprite->flags |= 0x2000;
       event_item[0] = 3;
       event_arg = 0;
@@ -1294,11 +1290,11 @@ int transprm_toggle_map(NewwinsWindow *play_click, WinHandler *control, WinInput
       event_cb = (code *)transprm_map_swallow_click;
       newwins_add_item(g_transporter_map_sprite, (WinHandler *)event_item);
       sprite_set_animation(g_transporter_map_sprite, world_idx);
-      g_transporter_dst_sprite = (Sprite *)new("..\\bridge\\transprm.cpp", 0x66d) NEW_sprite("beamvert.spr", 1);
+      g_transporter_dst_sprite = new("..\\bridge\\transprm.cpp", 0x66d) Sprite("beamvert.spr", 1);
       g_transporter_dst_sprite->flags |= 0x400;
-      g_transporter_src_sprite = (Sprite *)new("..\\bridge\\transprm.cpp", 0x66f) NEW_sprite("beamhori.spr", 1);
+      g_transporter_src_sprite = new("..\\bridge\\transprm.cpp", 0x66f) Sprite("beamhori.spr", 1);
       g_transporter_src_sprite->flags |= 0x400;
-      g_transporter_blip_sprite = (Sprite *)new("..\\bridge\\transprm.cpp", 0x671) NEW_sprite("tranblip.spr", 1);
+      g_transporter_blip_sprite = new("..\\bridge\\transprm.cpp", 0x671) Sprite("tranblip.spr", 1);
       g_transporter_blip_sprite->flags |= 0x2000;
       newwins_set_layer(g_transporter_map_sprite, 0xfffffc13);
       newwins_set_layer(g_transporter_blip_sprite, 0xfffffc12);
@@ -1830,7 +1826,7 @@ void transprm_sprite_obj(void)
     *((int *)crew + 1) |= 0x40;
     g_transporter_src_count = g_transporter_src_count + 1;
     list_node->extra =
-        new("..\\bridge\\transprm.cpp", 0x89a) NEW_sprite(newwins_icon_file(crew->id), 0);
+        new("..\\bridge\\transprm.cpp", 0x89a) Sprite(newwins_icon_file(crew->id), 0);
     sprite_hide((Sprite *)list_node->extra);
     mono_print("SPRITE FOR OBJ: %x\n", *(int *)list_node->data);
   }
@@ -1841,7 +1837,7 @@ void transprm_sprite_obj(void)
     crew = (Object *)list_node->data;
     g_transporter_crew_count = g_transporter_crew_count + 1;
     list_node->extra =
-        new("..\\bridge\\transprm.cpp", 0x8a9) NEW_sprite(newwins_icon_file(crew->id), 0);
+        new("..\\bridge\\transprm.cpp", 0x8a9) Sprite(newwins_icon_file(crew->id), 0);
     sprite_hide((Sprite *)list_node->extra);
     crew->region = 0xffffffff;
     if (crew->phaser != 0) {

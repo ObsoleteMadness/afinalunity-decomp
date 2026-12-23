@@ -623,10 +623,6 @@ bool astro_limit_speed(void);
 void astro_journey_tick(void);
 void astro_set_moving(signed char moving);
 
-#ifndef HAVE_BLK_84
-#define HAVE_BLK_84 1
-struct BLK_84 { unsigned long d[33]; };
-#endif
 
 /* Forward declarations, so that the functions can stay in address order. */
 void astro_load_state(void);
@@ -725,7 +721,7 @@ void astro_load_state(void)
 {
   g_ast_stat = (AstroStat *)resmgr_load("ast_stat.dat",(SCRIPT *)&g_ast_stat_script);
   g_ast_stat_regs = (int)g_ast_stat + 0x25c;
-  *(BLK_84 *)(&g_astro_screen) = *(BLK_84 *)g_ast_stat_regs;
+  *(AstroScreenSaved *)(&g_astro_screen) = *(AstroScreenSaved *)g_ast_stat_regs;
   g_sector_body_base = g_ast_stat_regs + 0x84;
   g_body_visited_flags = g_sector_body_base + 0x402;
 }
@@ -739,10 +735,6 @@ void astro_free_resource(void)
   return;
 }
 
-#ifndef HAVE_BLK_84
-#define HAVE_BLK_84 1
-struct BLK_84 { unsigned long d[33]; };
-#endif
 /** @note DOS VA 0x42ffe. */
 int saveio_aststat(int stream,int size)
 
@@ -757,7 +749,7 @@ int saveio_aststat(int stream,int size)
     g_ast_stat->selected.moon = g_selected.loc.moon;
     g_ast_stat->selected.station = g_selected.loc.station;
     g_ast_stat->selected.body = g_selected.loc.body;
-    *(BLK_84 *)(g_ast_stat_regs) = *(BLK_84 *)(&g_astro_screen);
+    *(AstroScreenSaved *)(g_ast_stat_regs) = *(AstroScreenSaved *)(&g_astro_screen);
     if (crt_fwrite((const void *)g_ast_stat,g_ast_stat_script,1,(void *)stream) == 1) {
       result = g_ast_stat_script;
     }
@@ -773,7 +765,7 @@ int saveio_aststat(int stream,int size)
     (g_selected.loc.moon) = g_ast_stat->selected.moon;
     g_selected.loc.station = g_ast_stat->selected.station;
     (g_selected.loc.body) = (unsigned short)g_ast_stat->selected.body;
-    *(BLK_84 *)(&g_astro_screen) = *(BLK_84 *)(g_ast_stat_regs);
+    *(AstroScreenSaved *)(&g_astro_screen) = *(AstroScreenSaved *)(g_ast_stat_regs);
   }
   return result;
 }
@@ -1534,14 +1526,6 @@ void astro_sensor_entry(AstroLocation *loc,int kind,void *window)
 }
 
 #define g_ast_stat (*(int **)&g_ast_stat)
-#ifndef HAVE_BLK_8
-#define HAVE_BLK_8 1
-struct BLK_8 { unsigned long d[2]; };
-#endif
-#ifndef HAVE_BLK_c
-#define HAVE_BLK_c 1
-struct BLK_c { unsigned long d[3]; };
-#endif
 /** @brief Sets course for the place selected on the astrogation screen (g_selected): works out its name (g_course_name),
  *  the system-level position (route.a) and the position inside the system (route.b), builds the course record
  *  (AstroCourse, when under way or for a body) and shows the place's description; then fills the journey in
@@ -2405,14 +2389,6 @@ long astro_open_display_panel(NewwinsWindow *window,WinInput *ev,long arg)
 #undef ADD_DISPLAY_FILTER
 #undef BUILD_DISPLAY_WINDOW
 
-#ifndef HAVE_NEW_game_window
-#define HAVE_NEW_game_window 1
-struct NEW_game_window { char pad[56]; NEW_game_window(...); };
-#endif
-#ifndef HAVE_NEW_newwins_button
-#define HAVE_NEW_newwins_button 1
-struct NEW_newwins_button { char pad[76]; NEW_newwins_button(...); };
-#endif
 /** @brief Builds the astrogation screen's child windows under parent: the space, sector and system tabs
  *  (g_screen_tabs, click astro_tab_clicked), the five panel tabs (g_panel_rects), the cursor arrow buttons, the speed
  *  buttons and the course, map and engage controls.
@@ -2426,7 +2402,7 @@ void astro_create_windows(NewwinsWindow *parent)
   NewwinsWindow *window;
   int i;
   
-  window = (NewwinsWindow *)new("..\\astro\\astro.cpp",0xa77) NEW_game_window(parent,0x7c,0x178,0xab,0x197,0);
+  window = new("..\\astro\\astro.cpp",0xa77) NewwinsWindow(parent,0x7c,0x178,0xab,0x197,0);
   g_screen_tabs[0] = window;
   item_kind[0] = 3;
   item_arg = 0;
@@ -2436,7 +2412,7 @@ void astro_create_windows(NewwinsWindow *parent)
   item_arg = 0;
   item_callback = (code *)(astro_draw_screen_tabs);
   newwins_add_item(window,(WinHandler *)item_kind);
-  window = (NewwinsWindow *)new("..\\astro\\astro.cpp",0xa7d) NEW_game_window(parent,0x7c,0x198,0xab,0x1b7,0);
+  window = new("..\\astro\\astro.cpp",0xa7d) NewwinsWindow(parent,0x7c,0x198,0xab,0x1b7,0);
   g_screen_tabs[1] = window;
   item_kind[0] = 3;
   item_arg = 1;
@@ -2446,7 +2422,7 @@ void astro_create_windows(NewwinsWindow *parent)
   item_arg = 1;
   item_callback = (code *)(astro_draw_screen_tabs);
   newwins_add_item(window,(WinHandler *)item_kind);
-  window = (NewwinsWindow *)new("..\\astro\\astro.cpp",0xa83) NEW_game_window(parent,0x7c,0x1b8,0xab,0x1d7,0);
+  window = new("..\\astro\\astro.cpp",0xa83) NewwinsWindow(parent,0x7c,0x1b8,0xab,0x1d7,0);
   g_screen_tabs[2] = window;
   item_kind[0] = 3;
   item_arg = 2;
@@ -2457,7 +2433,7 @@ void astro_create_windows(NewwinsWindow *parent)
   item_callback = (code *)(astro_draw_screen_tabs);
   newwins_add_item(window,(WinHandler *)item_kind);
   for (i = 0; i < 5; i = i + 1) {
-    window = (NewwinsWindow *)new("..\\astro\\astro.cpp",0xa8c) NEW_game_window(parent,g_panel_rects[i].x,g_panel_rects[i].y,
+    window = new("..\\astro\\astro.cpp",0xa8c) NewwinsWindow(parent,g_panel_rects[i].x,g_panel_rects[i].y,
                  g_panel_rects[i].x + g_panel_rects[i].w - 1,g_panel_rects[i].y + g_panel_rects[i].h - 1,0);
     item_kind[0] = 8;
     item_arg = i;
@@ -2468,31 +2444,31 @@ void astro_create_windows(NewwinsWindow *parent)
     item_callback = (code *)(astro_rotate_clicked);
     newwins_add_item(window,(WinHandler *)item_kind);
   }
-  window = (NewwinsWindow *)new("..\\astro\\astro.cpp",0xa97) NEW_newwins_button(parent,0xbf,0x174,0xdb,0x191, g_astro_images[6], g_astro_images[7],0,astro_cursor_next_x);
-  window = (NewwinsWindow *)new("..\\astro\\astro.cpp",0xa99) NEW_newwins_button(parent,0xbf,0x1bd,0xdb,0x1da, g_astro_images[8], g_astro_images[9],0,astro_cursor_prev_x);
-  window = (NewwinsWindow *)new("..\\astro\\astro.cpp",0xa9b) NEW_newwins_button(parent,0xdf,0x174,0xfb,0x191, g_astro_images[6], g_astro_images[7],0,astro_cursor_next_y);
-  window = (NewwinsWindow *)new("..\\astro\\astro.cpp",0xa9d) NEW_newwins_button(parent,0xdf,0x1bd,0xfb,0x1da, g_astro_images[8], g_astro_images[9],0,astro_cursor_prev_y);
-  window = (NewwinsWindow *)new("..\\astro\\astro.cpp",0xa9f) NEW_newwins_button(parent,0xff,0x174,0x11b,0x191, g_astro_images[6], g_astro_images[7],0,astro_cursor_next_z);
-  window = (NewwinsWindow *)new("..\\astro\\astro.cpp",0xaa1) NEW_newwins_button(parent,0xff,0x1bd,0x11b,0x1da, g_astro_images[8], g_astro_images[9],0,astro_cursor_prev_z);
-  g_astro_space_view_button = (NewwinsButton *)new("..\\astro\\astro.cpp",0xaa4) NEW_newwins_button(parent,0x1ea,0x171,0x260,0x191, g_astro_images[20], g_astro_images[21],0,astro_result_space);
-  g_astro_sector_view_button = (NewwinsButton *)new("..\\astro\\astro.cpp",0xaa6) NEW_newwins_button(parent,0x1ea,0x191,0x260,0x1b0, g_astro_images[22], g_astro_images[23],0,astro_result_sector);
-  g_astro_system_view_button = (NewwinsButton *)new("..\\astro\\astro.cpp",0xaa8) NEW_newwins_button(parent,0x1ea,0x1b0,0x260,0x1d4, g_astro_images[24],g_astro_images[25] ,0,astro_result_system);
-  window = (NewwinsWindow *)new("..\\astro\\astro.cpp",0xaab) NEW_game_window(parent,0x185,0x31,0x1cc,0x49,0);
+  window = new("..\\astro\\astro.cpp",0xa97) NewwinsButton(parent,0xbf,0x174,0xdb,0x191, g_astro_images[6], g_astro_images[7],0,astro_cursor_next_x);
+  window = new("..\\astro\\astro.cpp",0xa99) NewwinsButton(parent,0xbf,0x1bd,0xdb,0x1da, g_astro_images[8], g_astro_images[9],0,astro_cursor_prev_x);
+  window = new("..\\astro\\astro.cpp",0xa9b) NewwinsButton(parent,0xdf,0x174,0xfb,0x191, g_astro_images[6], g_astro_images[7],0,astro_cursor_next_y);
+  window = new("..\\astro\\astro.cpp",0xa9d) NewwinsButton(parent,0xdf,0x1bd,0xfb,0x1da, g_astro_images[8], g_astro_images[9],0,astro_cursor_prev_y);
+  window = new("..\\astro\\astro.cpp",0xa9f) NewwinsButton(parent,0xff,0x174,0x11b,0x191, g_astro_images[6], g_astro_images[7],0,astro_cursor_next_z);
+  window = new("..\\astro\\astro.cpp",0xaa1) NewwinsButton(parent,0xff,0x1bd,0x11b,0x1da, g_astro_images[8], g_astro_images[9],0,astro_cursor_prev_z);
+  g_astro_space_view_button = new("..\\astro\\astro.cpp",0xaa4) NewwinsButton(parent,0x1ea,0x171,0x260,0x191, g_astro_images[20], g_astro_images[21],0,astro_result_space);
+  g_astro_sector_view_button = new("..\\astro\\astro.cpp",0xaa6) NewwinsButton(parent,0x1ea,0x191,0x260,0x1b0, g_astro_images[22], g_astro_images[23],0,astro_result_sector);
+  g_astro_system_view_button = new("..\\astro\\astro.cpp",0xaa8) NewwinsButton(parent,0x1ea,0x1b0,0x260,0x1d4, g_astro_images[24],g_astro_images[25] ,0,astro_result_system);
+  window = new("..\\astro\\astro.cpp",0xaab) NewwinsWindow(parent,0x185,0x31,0x1cc,0x49,0);
   item_kind[0] = 3;
   item_arg = 0;
   item_callback = (code *)(astro_close_course_panel);
   newwins_add_item(window,(WinHandler *)item_kind);
-  window = (NewwinsWindow *)new("..\\astro\\astro.cpp",0xaae) NEW_game_window(parent,0x1df,0x31,0x227,0x49,0);
+  window = new("..\\astro\\astro.cpp",0xaae) NewwinsWindow(parent,0x1df,0x31,0x227,0x49,0);
   item_kind[0] = 3;
   item_arg = 0;
   item_callback = (code *)(astro_open_course_panel);
   newwins_add_item(window,(WinHandler *)item_kind);
-  window = (NewwinsWindow *)new("..\\astro\\astro.cpp",0xab1) NEW_game_window(parent,0x237,0x31,0x27f,0x49,0);
+  window = new("..\\astro\\astro.cpp",0xab1) NewwinsWindow(parent,0x237,0x31,0x27f,0x49,0);
   item_kind[0] = 3;
   item_arg = 0;
   item_callback = (code *)(astro_open_display_panel);
   newwins_add_item(window,(WinHandler *)item_kind);
-  g_astro_map_window = (NewwinsWindow *)new("..\\astro\\astro.cpp",0xab5) NEW_game_window(parent,10,0x13,0x17f,0x16e,0);
+  g_astro_map_window = new("..\\astro\\astro.cpp",0xab5) NewwinsWindow(parent,10,0x13,0x17f,0x16e,0);
   item_kind[0] = 3;
   item_arg = 1;
   item_callback = (code *)(astro_map_clicked);
@@ -2900,10 +2876,6 @@ void astro_selection_to_cursor(void)
   g_astro_screen.selected_sector = g_selected.loc.sector;
 }
 
-#ifndef HAVE_BLK_c
-#define HAVE_BLK_c 1
-struct BLK_c { unsigned long d[3]; };
-#endif
 /** @brief Stores the position of the place chosen on the astrogation screen (planet, moon, station, body, system or sector); the ship's own position when nothing is chosen.
  *  @note Mac TrekGame.ppc: 0x108cf8.
  *  @note DOS VA 0x4920b, 298 bytes. */
@@ -4424,10 +4396,6 @@ void astro_draw_space_map(void)
   }
 }
 
-#ifndef HAVE_BLK_24
-#define HAVE_BLK_24 1
-struct BLK_24 { unsigned long d[9]; };
-#endif
 /** @brief Redraws the sector cells of the space screen. */
 void astro_redraw_sector_grid(void)
 {

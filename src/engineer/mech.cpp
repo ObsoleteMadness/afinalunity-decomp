@@ -593,10 +593,6 @@ uint mech_run_engineering_panels(void)
   return g_space_mode;
 }
 
-#ifndef HAVE_BLK_8
-#define HAVE_BLK_8 1
-struct BLK_8 { unsigned long d[2]; };
-#endif
 /** Show a two-state space-panel button: copy the pair of images (space environment +0xc record +0x38/+0x3c)
  *  into the item's +0x60/+0x64 in the order given by the toggle at g_space_env +0x75, then redraw it on the space
  *  screen (UI mode 7).
@@ -615,10 +611,6 @@ void mech_space_toggle_button(PanelToggle *item)
     toggle_draw_released(item);
 }
 
-#ifndef HAVE_BLK_8
-#define HAVE_BLK_8 1
-struct BLK_8 { unsigned long d[2]; };
-#endif
 /** As mech_space_toggle_button for the engineering screen's auto-power button: the pair at engineering +0x84 record
  *  +0x2c/+0x30, ordered by the auto-power flag (+0xac), redrawn in UI mode 9.
  *  @note DOS VA 0x6b93d [asm]. */

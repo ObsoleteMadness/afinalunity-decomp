@@ -430,10 +430,6 @@ void screenio_undefined_item_type(PanelItem *self)
   }
 }
 
-#ifndef HAVE_BLK_8
-#define HAVE_BLK_8 1
-struct BLK_8 { unsigned long d[2]; };
-#endif
 /** @brief Switches automatic power control and shows the matching picture on its button.
  *  @note DOS VA 0x2ad49, 167 bytes. */
 void screenio_toggle_delegate(PanelTextButton *button)

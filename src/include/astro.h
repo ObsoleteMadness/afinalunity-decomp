@@ -203,6 +203,9 @@ struct AstroSelection {
 
 class AstroBox;
 
+/** The part of AstroScreen that is saved, copied as a whole. */
+struct AstroScreenSaved { unsigned long words[33]; };
+
 /** Which astrogation view is showing (a one-byte enum: the original compares it with cmp byte). */
 enum AstroView { ASTRO_VIEW_SPACE, ASTRO_VIEW_SECTOR, ASTRO_VIEW_SYSTEM };
 

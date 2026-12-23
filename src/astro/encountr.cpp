@@ -46,10 +46,6 @@ extern int g_fractal_random_range;  /**< DOS 0x15a4c8 */
 struct BodyDescriptionData { int word[12]; };
 
 int *aststruc_free_buffer(int *s, int);
-#ifndef HAVE_BLK_c
-#define HAVE_BLK_c 1
-struct BLK_c { unsigned long d[3]; };
-#endif
 
 /** Floating point position used when finding a body's closest point on a route. */
 struct EncounterVector {

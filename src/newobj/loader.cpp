@@ -16,6 +16,7 @@
 #include "loader.h"
 #include "lists.h"
 #include "object.h"
+#include "results.h"
 #include "trace.h"
 
 #include <ctype.h>
@@ -62,10 +63,8 @@ enum {
     DESCRIPTION_CONTEXT = 0x1140
 };
 
-/** An object reference: id, screen and world (ScummVM `objectID`). */
-struct ObjectID {
-    byte id, screen, world, unused;
-};
+/** An object reference: id | screen << 8 | world << 16 (ScummVM `objectID`). */
+typedef int ObjectID;
 
 /* ---- packed file records ---------------------------------------------------------------------------- */
 #pragma pack(1)
@@ -248,169 +247,6 @@ struct DescriptionContextRecord {
 #pragma pack()
 
 /* ---- loaded records ---------------------------------------------------------------------------------- */
-
-/** The 0x14 bytes every loaded result starts with. */
-struct Result {
-    ObjectID object;             /**< +0x00 */
-    dword reserved_04;
-    byte counter2, counter3;     /**< +0x08 */
-    signed char counter4;        /**< +0x0a the order the results of an entry run in */
-    byte type;                   /**< +0x0b RESULT_* */
-    byte stop_here;              /**< +0x0c */
-    byte _pad0d;
-    word response_counter;       /**< +0x0e */
-    word state_counter;          /**< +0x10 */
-    byte _pad12[2];
-};
-
-/** Result::type. */
-enum {
-    RESULT_ALTER = 0, RESULT_REACTION = 1, RESULT_COMMAND = 2, RESULT_SCREEN = 3, RESULT_PATH = 4,
-    RESULT_GENERAL = 5, RESULT_CONVERSATION = 6, RESULT_BEAMDOWN = 7, RESULT_TRIGGER = 8,
-    RESULT_COMMUNICATE = 9, RESULT_PLANET = 10, RESULT_CHOICE = 11
-};
-
-struct ConditionCheck {
-    ObjectID object;
-    int x, y, z;
-    int universe_x, universe_y, universe_z;
-    byte screen, status, _pad[2];
-    int state;                   /**< -1 = any */
-};
-
-/** A loaded condition (allocator tag `cond`). */
-struct Cond : Result {
-    byte _pad14[4];
-    ObjectID target, who_can;    /**< +0x18 */
-    ConditionCheck checks[4];    /**< +0x20 */
-    int other_x, other_y, other_z; /**< +0xb0 */
-    int how_close_x, how_close_y, how_close_z; /**< +0xbc */
-    word how_close_dist;         /**< +0xc8 */
-    word skill_check;            /**< +0xca 0xffff = none */
-    word counter;             /**< +0xcc */
-    byte counter_mode, counter_used;
-};
-
-struct AlterR : Result {
-    ObjectID target;             /**< +0x14 */
-    word flags, timer, anim;     /**< +0x18 */
-    byte state, play_description; /**< +0x1e */
-    int x, y, z;        /**< +0x20 */
-    int universe_x, universe_y, universe_z;
-    char name[20];               /**< +0x38 */
-    char hail[100];              /**< +0x4c */
-    byte entry_ref[4];
-    word entry_change, _padb6;
-    dword voice_id, voice_group; /**< +0xb8 */
-    word voice_subgroup;         /**< +0xc0 */
-    byte exit_cursor, exit_flags;
-};
-
-struct ReactR : Result {
-    ObjectID dest;               /**< +0x14 */
-    word target_type, action_type, damage_amount, _pad1e; /**< +0x18 */
-    int dest_x, dest_y, dest_z; /**< +0x20 */
-    byte beam_type[4];           /**< +0x2c */
-};
-
-struct CommandR : Result {
-    ObjectID target[3];          /**< +0x14 */
-    word target_x, target_y;     /**< +0x20 */
-    byte command;                /**< +0x24 */
-    byte _pad25[3];
-};
-
-struct ScreenR : Result {
-    word new_world;              /**< +0x14 */
-    byte new_screen, new_entrance, advice_screen, _pad19; /**< +0x16 */
-    word new_advice_id;          /**< +0x1a */
-    word startup_screen, _pad1e;    /**< +0x1c */
-    dword startup_target;
-    byte startup_action, _pad25[3];
-    dword startup_actor, startup_other;
-    int startup_argument_14, startup_argument_18;
-    word startup_argument_1c, startup_argument_1e; /**< +0x38 0xffff */
-    byte startup_argument_20, startup_argument_21, startup_argument_22, _pad3f; /**< +0x3c 0xff */
-    byte changed_argument_20, _pad41;
-    word changed_screen;
-    byte changed_argument_21, changed_argument_22;
-    word new_advice_timer;       /**< +0x46 */
-};
-
-struct PathStep {
-    dword x, y;
-    word direction, unused_0a, region, scale;
-};
-
-/** A loaded PATH result. Its first four bytes start at +0x13, inside the common header's padding. */
-struct PathR : Result {
-    byte enable_rest[3];          /**< +0x14 the last three of the four bytes from +0x13 */
-    byte disable[4];          /**< +0x17 */
-    byte _pad1b;
-    PathStep steps[16];          /**< +0x1c */
-};
-
-struct GeneralR : Result {
-    word movie_id, sound_id;   /**< +0x14 */
-    byte option_flag, unused_19;
-    word misc;
-};
-
-struct ConvR : Result {
-    word world_id, conversation_id, response_id, state_id; /**< +0x14 */
-    byte action_id, _pad1d[3];   /**< +0x1c */
-};
-
-struct BeamR : Result {
-    word world_id;               /**< +0x14 */
-    byte reserved_16[0x10];
-    word screen_id;              /**< +0x26 */
-    byte reserved_28[0x30];
-};
-
-struct TriggerR : Result {
-    dword trigger_id;            /**< +0x14 */
-    byte enable_trigger, _pad19[3]; /**< +0x18 */
-};
-
-struct CommR : Result {
-    ObjectID target;             /**< +0x14 */
-    word conversation_id, situation_id; /**< +0x18 */
-    byte hail_type, _pad1d[3];   /**< +0x1c */
-};
-
-struct ChoiceR : Result {
-    word x, y;
-    char question[100];          /**< +0x18 */
-    char choice[2][16];          /**< +0x7c */
-    ObjectID target;             /**< +0x9c */
-    void *branches[2];           /**< +0xa0 the result lists of the two answers */
-    byte reserved_a8[4];
-};
-
-struct PlanetR : Result {
-    int unused_14, unused_18, unused_1c; /**< +0x14 */
-    byte unused_20, _pad21[3];
-};
-
-/** An object description (allocator tag `desc`). */
-struct Desc {
-    char text[0xa5];
-    byte _pada5[3];
-    int context;                 /**< +0xa8 */
-    dword condition;             /**< +0xac */
-    word detail;                 /**< +0xb0 */
-    byte _padb2[2];
-};
-
-/** One entry of an object's USE/GET/LOOK/TIMER lists: a condition and the results it runs. */
-class MajorOrd {
-public:
-    Cond *condition;             /**< +0x00 */
-    void *results;               /**< +0x04 list of Result*, sorted by Result::counter4 */
-    byte reserved_08[0x10];
-    void loader_read_entry(char **cursor);
-};
 
 typedef char check_sizeof_Result[sizeof(Result) == 0x14 ? 1 : -1];
 typedef char check_sizeof_Cond[sizeof(Cond) == 0xd0 ? 1 : -1];
@@ -808,8 +644,8 @@ AlterR *loader_read_alter(AlterRecord *record)
     result->response_counter = LE16(record->header.response_counter);
     result->state_counter = LE16(record->header.state_counter);
     result->target = record->target;
-    result->flags = LE16(record->flags);
-    result->timer = LE16(record->timer);
+    result->flags.fields.bits = LE16(record->flags);
+    result->flags.fields.timer = LE16(record->timer);
     result->entry_change = LE16(record->entry_change);
     result->anim = LE16(record->anim);
     result->state = record->state;
@@ -822,10 +658,10 @@ AlterR *loader_read_alter(AlterRecord *record)
     result->universe_z = LE16(record->universe_z);
     strcpy(result->name, record->name);
     strcpy(result->hail, record->hail);
-    result->entry_ref[0] = record->entry_ref[0];
-    result->entry_ref[1] = record->entry_ref[1];
-    result->entry_ref[2] = record->entry_ref[2];
-    result->entry_ref[3] = record->entry_ref[3];
+    result->entry_list = record->entry_ref[0];
+    result->entry_id = record->entry_ref[1];
+    result->entry_value = record->entry_ref[2];
+    result->_padb3 = record->entry_ref[3];
     result->voice_id = LE32(record->voice_id);
     result->voice_group = LE32(record->voice_group);
     result->voice_subgroup = LE16(record->voice_subgroup);
@@ -848,14 +684,14 @@ ReactR *loader_read_reaction(ReactionRecord *record)
     result->counter3 = record->header.counter3;
     result->counter4 = record->header.counter4;
     result->stop_here = record->header.stop_here;
-    result->dest = record->dest;
-    result->target_type = LE16(record->target_type);
-    result->action_type = LE16(record->action_type);
-    result->damage_amount = LE16(record->damage_amount);
-    result->beam_type[0] = record->beam_type[0];
-    result->beam_type[1] = record->beam_type[1];
-    result->beam_type[2] = record->beam_type[2];
-    result->beam_type[3] = record->beam_type[3];
+    result->target = record->dest;
+    result->dest_world = LE16(record->target_type);
+    result->dest_screen = LE16(record->action_type);
+    result->dest_entrance = LE16(record->damage_amount);
+    result->target_type = record->beam_type[0];
+    result->action_type = record->beam_type[1];
+    result->damage_amount = record->beam_type[2];
+    result->effect = record->beam_type[3];
     result->dest_x = LE16(record->dest_x);
     result->dest_y = LE16(record->dest_y);
     result->dest_z = LE16(record->dest_z);
@@ -925,18 +761,18 @@ ScreenR *loader_read_screen(ScreenRecord *record)
     result->new_advice_id = LE16(record->new_advice_id);
     result->new_advice_timer = LE16(record->new_advice_timer);
     result->new_world = LE16(record->new_world);
-    result->startup_screen = LE16(record->startup_screen);
-    result->startup_target = LE32(record->startup_target);
-    result->startup_action = record->startup_action;
-    result->startup_actor = LE32(record->startup_actor);
-    result->startup_other = LE32(record->startup_other);
-    result->startup_argument_14 = LE16(record->startup_argument_14);
-    result->startup_argument_18 = LE16(record->startup_argument_18);
-    result->startup_argument_1c = 0xffff;
-    result->startup_argument_1e = 0xffff;
-    result->startup_argument_20 = 0xff;
-    result->startup_argument_21 = 0xff;
-    result->startup_argument_22 = 0xff;
+    result->startup.screen = LE16(record->startup_screen);
+    result->startup.target = LE32(record->startup_target);
+    result->startup.action = record->startup_action;
+    result->startup.actor = LE32(record->startup_actor);
+    result->startup.other = LE32(record->startup_other);
+    result->startup.argument_14 = LE16(record->startup_argument_14);
+    result->startup.argument_18 = LE16(record->startup_argument_18);
+    result->startup.argument_1c = 0xffff;
+    result->startup.argument_1e = 0xffff;
+    result->startup.argument_20 = 0xff;
+    result->startup.argument_21 = 0xff;
+    result->startup.argument_22 = 0xff;
     result->changed_screen = LE16(record->changed_screen);
     result->changed_argument_21 = record->changed_argument_21;
     result->changed_argument_20 = record->changed_argument_20;
@@ -963,7 +799,7 @@ PathR *loader_read_path(PathRecord *record)
     result->counter4 = record->header.counter4;
     result->stop_here = record->header.stop_here;
     for (i = 0; i < 4; ++i) {
-        ((byte *)result)[0x13 + i] = record->enable[i];
+        result->enable[i] = record->enable[i];
         result->disable[i] = record->disable[i];
     }
     for (i = 0; i < 16; ++i) {
@@ -994,7 +830,7 @@ GeneralR *loader_read_general(GeneralRecord *record)
     result->movie_id = LE16(record->movie_id);
     result->sound_id = LE16(record->sound_id);
     result->option_flag = record->option_flag;
-    result->unused_19 = record->unused_14;
+    result->_pad19 = record->unused_14;
     result->misc = LE16(record->misc);
     return result;
 }

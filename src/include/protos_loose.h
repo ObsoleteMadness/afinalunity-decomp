@@ -415,22 +415,22 @@ bool anim_free(T3DANIM *anim);
 void astgrid_draw_projected_outline(int point_count, ListNode *grid_points, ScreenPoint *screen_points, void *clip_rect, int outline_color, int unused_color);
 #endif
 #ifndef NOPROTO_astgrid_set_view
-void astgrid_set_view(int azimuth_degrees,int elevation_degrees,AstroPoint *world_origin,ListNode *screen_center, int view_distance);
+void astgrid_set_view(short azimuth_degrees,short elevation_degrees,AstroPoint *world_origin,ScreenPoint screen_center, int view_distance);
 #endif
 #ifndef NOPROTO_astgrid_project
-void astgrid_project(int world_x, int world_y, int world_z, ListNode *screen_point);
+void astgrid_project(int world_x, int world_y, int world_z, ScreenPoint *screen_point);
 #endif
 #ifndef NOPROTO_astgrid_project_with_depth
-void astgrid_project_with_depth(int world_x, int world_y, int world_z, ListNode *screen_point, float *depth);
+void astgrid_project_with_depth(int world_x, int world_y, int world_z, ScreenPoint *screen_point, float *depth);
 #endif
 #ifndef NOPROTO_astgrid_project_rotated_points
-void astgrid_project_rotated_points(int point_count, ListNode *rotated_points, ListNode *screen_points);
+void astgrid_project_rotated_points(int point_count, Vec3f *rotated_points, ScreenPoint *screen_points);
 #endif
 #ifndef NOPROTO_astgrid_draw_centered_text
 void astgrid_draw_centered_text(short center_x,int y,ListNode *label);
 #endif
 #ifndef NOPROTO_astgrid_renderpoints_transformed_buffer
-void astgrid_renderpoints_transformed_buffer(int count, AstroPoint *world_pts, ListNode *screen_pts);
+void astgrid_renderpoints_transformed_buffer(int count, AstroPoint *world_pts, ScreenPoint *screen_pts);
 #endif
 #ifndef NOPROTO_astro_open
 void astro_open(void);
@@ -2546,26 +2546,8 @@ void phasanim_start_beam(PhaserBeam *self,ScreenPoint *from,ScreenPoint *to);
 struct PhaserBeam;
 void phasanim_draw_beam(PhaserBeam *beam, char defer_next_draw);
 #endif
-#ifndef NOPROTO_screen_point_assign
-ushort *screen_point_assign(ushort *self,ListNode *other);
-#endif
-#ifndef NOPROTO_screen_point_set_y
-void screen_point_set_y(ScreenPoint *self,int y);
-#endif
-#ifndef NOPROTO_screen_point_set_x
-void screen_point_set_x(ushort *self,int x);
-#endif
-#ifndef NOPROTO_screen_point_get_y
-short screen_point_get_y(void *point);
-#endif
-#ifndef NOPROTO_screen_point_get_x
-short screen_point_get_x(void *point);
-#endif
 #ifndef NOPROTO_screen_point_destructor
 int screen_point_destructor(void *self,int flags);
-#endif
-#ifndef NOPROTO_screen_point_init
-ushort *screen_point_init(ushort *self);
 #endif
 #ifndef NOPROTO_phasanim_static_init
 void phasanim_static_init(void);
@@ -3398,7 +3380,7 @@ void tricord_static_init(void);
 int tricord_draw_phaser_beam(void);
 #endif
 #ifndef NOPROTO_tricord_phaser_origin
-void tricord_phaser_origin(Sprite *sprite,Object *object,int out_point,int *out_frame,int facing);
+void tricord_phaser_origin(Sprite *sprite,Object *object,ScreenPoint *out_point,int *out_frame,int facing);
 #endif
 #ifndef NOPROTO_trigger_create_dynamic
 Trigger *trigger_create_dynamic(int kind, int payload);

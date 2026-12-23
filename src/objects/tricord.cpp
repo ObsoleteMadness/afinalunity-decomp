@@ -11,6 +11,7 @@
 #define NOPROTO_tricord_static_init
 #define NOPROTO_univrtns_wrap_text
 
+#include "screen_point.h"
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -591,13 +592,12 @@ int tricord_draw_phaser_beam(void)
 
 /** @brief Works out where a phaser beam starts or ends on a person or an object, and which picture frame goes with it.
  *  @note DOS VA 0x41b53, 496 bytes. */
-void tricord_phaser_origin(Sprite *sprite,Object *object,int out_point,int *out_frame,int facing)
+void tricord_phaser_origin(Sprite *sprite,Object *object,ScreenPoint *out_point,int *out_frame,int facing)
 
 {
   int id;
   struct CellOffset { short x, y, frame; };   /* 12 to a person at DOS 0x159924 */
-  byte point_storage [4];
-  ushort *point;
+  ScreenPoint point;   /* not used, but the original constructs it */
   int origin_x;
   int origin_y;
   int dx;
@@ -605,7 +605,6 @@ void tricord_phaser_origin(Sprite *sprite,Object *object,int out_point,int *out_
   int scale;
   int default_frame;
   
-  point = screen_point_init((ushort *)point_storage);
   default_frame = 6;
   id = object->id;
   if (id <= 0xf) {
@@ -637,7 +636,7 @@ void tricord_phaser_origin(Sprite *sprite,Object *object,int out_point,int *out_
     }
     *out_frame = default_frame;
   }
-  screen_point_set_x((ushort *)out_point,(short)origin_x);
-  screen_point_set_y((ScreenPoint *)out_point,(short)origin_y);
+  out_point->set_x((short)origin_x);
+  out_point->set_y((short)origin_y);
   return;
 }

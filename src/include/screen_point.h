@@ -13,6 +13,7 @@ public:
     ScreenPoint(short px,short py);                     /**< DOS 0x50b28 astromap_coord2_init */
     ScreenPoint(const ScreenPoint &source);           /**< DOS 0x50960 */
     ~ScreenPoint() {}                                   /**< trivial, see above */
+    ScreenPoint &operator=(const ScreenPoint &source);  /**< DOS 0x42da0 */
     void set_x(short value);                            /**< DOS 0x42df4 */
     void set_y(short value);                            /**< DOS 0x42dd8 */
     short get_x();                                      /**< DOS 0x42e30 */

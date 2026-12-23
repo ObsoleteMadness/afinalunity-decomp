@@ -50,6 +50,7 @@ void phasanim_static_init(void);
 
 /** Screen coordinates and animation state for an active phaser beam. */
 struct PhaserBeam {
+  PhaserBeam();                   /**< DOS 0x41eb9 */
   short start_x;                  /**< +0x00 source end of the beam */
   short start_y;
   short end_x;                    /**< +0x04 target end */
@@ -141,14 +142,11 @@ NewwinsWindow *phasanim_open_beam_window(ScreenPoint *from,ScreenPoint *to)
 
 /** @brief Constructor of the phaser beam: constructs its two end points and clears the loaded, active and skip flags.
  *  @note [asm] DOS VA 0x41eb9, 91 bytes. */
-PhaserBeam *phasanim_beam_ctor(PhaserBeam *self)
+PhaserBeam::PhaserBeam()
 {
-  self = (PhaserBeam *)((char *)screen_point_init((ushort *)((char *)self + 0x1c)) - 0x1c);
-  self = (PhaserBeam *)((char *)screen_point_init((ushort *)((char *)self + 0x20)) - 0x20);
-  self->image_initialized = 0;
-  self->active = 0;
-  self->skip_next_draw = 0;
-  return self;
+  this->image_initialized = 0;
+  this->active = 0;
+  this->skip_next_draw = 0;
 }
 
 /** @brief Loads the impact images from phaser.anm, once.
@@ -183,8 +181,8 @@ void phasanim_start_beam(PhaserBeam *self,ScreenPoint *from,ScreenPoint *to)
   self->clipping_bounds[3] = g_screen_height - 1;
   screen_set_clip(self->clipping_bounds);
   {
-    screen_point_assign((ushort *)(&self->source),(ListNode *)from);
-    screen_point_assign((ushort *)(&self->target),(ListNode *)to);
+    self->source = *from;
+    self->target = *to;
     self->start_x = self->source.get_x();
     short i;
 
@@ -238,8 +236,8 @@ void phasanim_start_beam(PhaserBeam *self,ScreenPoint *from,ScreenPoint *to)
       }
       self->samples = new("..\\movement\\phasanim.cpp",0x235) ScreenPoint[self->sample_count + 1];
       for (i = 0; i <= self->sample_count; i++) {
-        screen_point_set_x((ushort *)(&self->samples[i]),(short)(self->start_x + i * (self->end_x - self->start_x) / self->sample_count));
-        screen_point_set_y(&self->samples[i],(short)(self->start_y + i * (self->end_y - self->start_y) / self->sample_count));
+        self->samples[i].set_x((short)(self->start_x + i * (self->end_x - self->start_x) / self->sample_count));
+        self->samples[i].set_y((short)(self->start_y + i * (self->end_y - self->start_y) / self->sample_count));
       }
       self->pulse = 0;
       self->cycle = 0;
@@ -370,31 +368,28 @@ short MrgFile::count()
 /** @brief Copies a screen point.
  *  @note DOS VA 0x42da0, 54 bytes.
  *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
-ushort * screen_point_assign(ushort *self,ListNode *other)
-
+ScreenPoint &ScreenPoint::operator=(const ScreenPoint &source)
 {
-  *self = *(ushort *)other;
-  self[1] = ((unsigned short *)other)[1];
-  return self;
+  this->x = source.x;
+  this->y = source.y;
+  return *this;
 }
 
 /** @brief Sets the y of a screen point.
  *  @note DOS VA 0x42dd8, 27 bytes.
  *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
-void screen_point_set_y(ScreenPoint *self,int y)
-
+void ScreenPoint::set_y(short value)
 {
-  self->y = y;
+  this->y = value;
   return;
 }
 
 /** @brief Sets the x of a screen point.
  *  @note DOS VA 0x42df4, 26 bytes.
  *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
-void screen_point_set_x(ushort *self,int x)
-
+void ScreenPoint::set_x(short value)
 {
-  *self = x;
+  this->x = value;
   return;
 }
 
@@ -402,20 +397,18 @@ void screen_point_set_x(ushort *self,int x)
  *  @relates Menu
  *  @note DOS VA 0x42e10, 32 bytes.
  *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
-short screen_point_get_y(ListNode *self)
-
+short ScreenPoint::get_y()
 {
-  return ((unsigned short *)self)[1];
+  return this->y;
 }
 
 /** @brief Returns the x of a screen point.
  *  @relates Menu
  *  @note DOS VA 0x42e30, 31 bytes.
  *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
-short screen_point_get_x(ListNode *self)
-
+short ScreenPoint::get_x()
 {
-  return *(short *)self;
+  return this->x;
 }
 
 /** @brief Destructor of a screen point: does nothing and returns it.
@@ -430,12 +423,10 @@ int screen_point_destructor(void *self,int flags)
 /** @brief Constructor of a screen point: (0,0).
  *  @note DOS VA 0x42e6c, 45 bytes.
  *  @note Looks out of place in this file, but its address is among this module's functions, so the original compiled it here. [asm] */
-ushort * screen_point_init(ushort *self)
-
+ScreenPoint::ScreenPoint()
 {
-  *self = 0;
-  self[1] = 0;
-  return self;
+  this->x = 0;
+  this->y = 0;
 }
 
 /** @brief Returns the sprite's y on the screen.

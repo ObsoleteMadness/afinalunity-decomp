@@ -177,7 +177,7 @@ void universe_describe_phenomenon(AstroBody *body,unsigned char a,unsigned char 
 /** The course record astro_plot_course builds for a new destination (0x30 bytes, astromap.cpp); handed to warp_state_set_course and
  *  encountr_schedule_route_triggers. */
 /** Sets the grid projection (astgrid.cpp): view angles in degrees, origin, screen centre and scale. DOS 0x53df1. */
-void astgrid_set_view(short azimuth,short elevation,AstroPoint *origin,ScreenPoint &centre,long scale);
+void astgrid_set_view(short azimuth,short elevation,AstroPoint *origin,ScreenPoint centre,int scale);
 /** Projects a grid point to the screen (astgrid.cpp). DOS 0x53f9c. */
 void astgrid_project(AstroPoint p,ScreenPoint &out);
 /** Projects a grid point to the screen and returns depth (astgrid.cpp). DOS 0x5402d. */
@@ -3511,8 +3511,6 @@ struct AstroPos;
 Coord2 *astromap_coord2_init(Coord2 *, int x, int y);
 AstroPos *astromap_pos_construct(AstroPos *);
 int astro_box_destructor(int, int);
-ushort screen_point_get_x(ListNode *point);
-ushort screen_point_get_y(ListNode *point);
 extern char ScreenPoint_typesig;
 
 /* Construct the 4-byte screen points using the original Watcom type record. */

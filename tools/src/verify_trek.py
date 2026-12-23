@@ -131,8 +131,8 @@ def disasm_funcs(obj):
     result = subprocess.run([str(W / "binnt/wdisasm.exe"), str(obj)], capture_output=True, text=True)
     funcs = []
     for l in result.stdout.splitlines():
-        m = re.match(r"^ ([0-9a-f]{4})\s+(?:\S.*?)([\w:~]+)\(.*\):\s*$", l)
-        if m: funcs.append((int(m.group(1), 16), m.group(2)))
+        m = re.match(r"^ ([0-9a-f]{4})\s+(?:\S.*?)([\w:~]+(?:(?<=operator) ?[=+*/<>!-]+)?)\(.*\):\s*$", l)
+        if m: funcs.append((int(m.group(1), 16), m.group(2).replace(" ", "")))
     seen = {o for o, _ in funcs}
     for o, nm in omf_publics(obj):
         if o not in seen and not nm.startswith("W?"):

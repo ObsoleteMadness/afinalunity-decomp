@@ -115,6 +115,8 @@ struct Result;
 class SHIPUNIT;
 struct SavedListNode;
 class ScreenPoint;
+class AstroCourse;
+struct AstroLocation;
 struct ScreenR;
 struct ScreenRecord;
 struct ScreenRegion;
@@ -501,12 +503,6 @@ void astro_pick_remark(int event,int place);
 #ifndef NOPROTO_astro_mark_body
 void astro_mark_body(int i);
 #endif
-#ifndef NOPROTO_astro_coord_pair_destroy_in_place
-int astro_coord_pair_destroy_in_place(int pair_ptr);
-#endif
-#ifndef NOPROTO_astro_coord_pair_init_defaults
-int astro_coord_pair_init_defaults(int pair_ptr);
-#endif
 #ifndef NOPROTO_warp_state_set_course
 void warp_state_set_course(WarpFuelState *state,AstroCourse *course);
 #endif
@@ -531,12 +527,6 @@ void astro_set_globe_kind(PlanetGlobe *globe,int value);
 #ifndef NOPROTO_astro_course_default_flag
 bool astro_course_default_flag(void);
 #endif
-#ifndef NOPROTO_astro_box_destructor
-int astro_box_destructor(int self,int delete_flag);
-#endif
-#ifndef NOPROTO_astro_coord_pair_destructor
-int astro_coord_pair_destructor(int self,int delete_flag);
-#endif
 #ifndef NOPROTO_astro_at_location
 bool astro_at_location(int x,int y,int z);
 #endif
@@ -548,12 +538,6 @@ void astro_load_state(void);
 #endif
 #ifndef NOPROTO_astro_run
 int astro_run(short sector,short system,short planet,short moon,short station,short body);
-#endif
-#ifndef NOPROTO_astromap_sector_corner_init
-void astromap_sector_corner_init(void *self,unsigned short x,unsigned short y,unsigned short z);
-#endif
-#ifndef NOPROTO_astromap_place_corner_init
-void astromap_place_corner_init(void *self,unsigned short x,unsigned short y,unsigned short z);
 #endif
 #ifndef NOPROTO_audio_cue_schedule
 void audio_cue_schedule(int cue_id,int delay_ticks,char flags);
@@ -1573,7 +1557,7 @@ int readbyte(void);
 #ifndef NOPROTO_encountr_schedule_route_triggers
 struct AstroPoint;
 struct AstroSector;
-void encountr_schedule_route_triggers(const AstroPoint *origin, const void *course, AstroSector *sectors, int warp);
+void encountr_schedule_route_triggers(const AstroPoint *origin, AstroCourse *course, AstroSector *sectors, int warp);
 #endif
 #ifndef NOPROTO_encountr_dot_product
 double encountr_dot_product(double *left,double *right);
@@ -3891,8 +3875,6 @@ unsigned result_run_entries(CTX *ctx, void *entries);
 int result_run_list(CTX *ctx, void *results);
 #endif
 /* tools/re/labels.txt name of ship_reactor_tick */
-/* trek/MERGED.tsv name of astromap_sector_corner_init */
-/* trek/MERGED.tsv name of astromap_place_corner_init */
 /* trek/MERGED.tsv name of astromap_pos_clear */
 /* trek/MERGED.tsv name of config_return_to_ship */
 #ifndef NOPROTO_config_return_to_ship
@@ -3981,7 +3963,7 @@ int result_game(CTX *ctx, Result *result);
 #endif
 /* trek/MERGED.tsv name of sensor_add_entry */
 #ifndef NOPROTO_sensor_add_entry
-void sensor_add_entry(char *name, char *text, int mode, int state, short *coords, int flags);
+void sensor_add_entry(char *name, char *text, int mode, AstroCourse *course, AstroLocation *place, signed char flags);
 #endif
 /* trek/MERGED.tsv name of shields_update */
 #ifndef NOPROTO_shields_update

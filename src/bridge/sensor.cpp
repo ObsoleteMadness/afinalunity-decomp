@@ -12,6 +12,9 @@
 #include "lists.h"
 #include "types.h"
 #include "astro.h"
+void *util_alloc_zeroed(size_t bytes, int file, int line);
+void util_free(void *block);
+#include "astro_course.h"
 #include <stdio.h>
 #include <string.h>
 #include "trace.h"
@@ -24,7 +27,6 @@ unsigned crt_fgetc(FILE *f);                                             /* fget
 }
 int config_error_exit_code(void);
 void  sttng_fatal_error(int code, char *message, int unused);
-int *encountr_copy_description(int *destination,int *source);            /* copies a 0x30-byte state record */
 bool mem_free(void *ptr, char *file, int line);
 
 /** @brief Frees a single travel-history entry block. */
@@ -41,10 +43,10 @@ extern int   g_travel_cursor;      /**< 0x2109bc */
  *  @param name first string; @param text second string or null; @param mode 0: keep a copy of @p state (if given), 1: append the
  *  marker string; @param state optional 0x30-byte record to copy; @param coords optional position record.
  *  @note [asm] DOS VA 0x652ec, 600 bytes. */
-void sensor_add_entry(char *name, char *text, int mode, int state, short *coords, int flags)
+void sensor_add_entry(char *name, char *text, int mode, AstroCourse *course, AstroLocation *place, signed char flags)
 {
-  char *copy;
-  TravelEntry *hdr;
+  AstroCourse *copy;
+  TravelEntry::TravelRow *row;
   TravelEntry *e;
   int size;
 
@@ -55,8 +57,8 @@ void sensor_add_entry(char *name, char *text, int mode, int state, short *coords
   if (text != 0) {
     size += strlen(text) + 1;
   }
-  if (mode == 0 && state != 0) {
-    size += 0x30;
+  if (mode == 0 && course != 0) {
+    size += sizeof(AstroCourse);
   }
   if (mode == 1) {
     size += 0xe;
@@ -65,15 +67,15 @@ void sensor_add_entry(char *name, char *text, int mode, int state, short *coords
   if (e == 0) {
     FATAL_ERROR("No mem", "..\\bridge\\sensor.cpp", 0x2f);
   }
-  if (mode == 0 && state != 0) {
-    hdr = (TravelEntry *)((char *)e + 8);
-    copy = (char *)e + sizeof(TravelEntry);
-    e->name = copy + 0x30;
-    encountr_copy_description((int *)copy, (int *)state);
-    hdr->shownName = copy;
-    ((short *)hdr)[1] = 0x10;
+  if (mode == 0 && course != 0) {
+    row = &e->row;
+    copy = (AstroCourse *)(e + 1);
+    e->name = (char *)(copy + 1);
+    *copy = *course;
+    row->course = copy;
+    row->kind = TRAVEL_HAS_COURSE;
   } else {
-    e->name = (char *)e + sizeof(TravelEntry);
+    e->name = (char *)(e + 1);
   }
   e->text = e->name + strlen(name) + 1;
   strcpy(e->name, name);
@@ -84,22 +86,22 @@ void sensor_add_entry(char *name, char *text, int mode, int state, short *coords
   }
   if (mode == 1) {
     strcat(e->text, ".");
-    e->state = e->name;
-    e->kind = 0;
+    e->row.place = e->name;
+    e->row.kind = 0;
   }
-  e->unused_08 = 0;
-  e->shownText = e->text;
-  e->shownName = e->name;
-  e->unused_14 = 0;
-  if (coords != 0) {
-    e->sector = coords[0];
-    e->system = coords[1];
-    e->planet = coords[2];
-    e->flags = (signed char)flags;
+  e->row.unused_00 = 0;
+  e->row.text = e->text;
+  e->row.name = e->name;
+  e->row.unused_0c = 0;
+  if (place != 0) {
+    e->sector = place->sector;
+    e->system = place->system;
+    e->planet = place->planet;
+    e->flags = flags;
     if ((unsigned short)(e->flags & 0xf0) == (unsigned short)0x40) {
-      e->body = coords[5];
+      e->body = place->body;
     } else {
-      e->body = coords[4];
+      e->body = place->station;
     }
   }
   g_travel_history = lists_push_front(g_travel_history, e);
@@ -126,8 +128,8 @@ int saveio_travel_history(FILE *f, int size)
       for (node = g_travel_history; node != 0; node = node->next) {
         e = (TravelEntry *)node->data;
         hdrSize = sizeof(TravelEntry);
-        if (e->kind == (short)0x10) {
-          hdrSize += 0x30;
+        if (e->row.kind == (short)TRAVEL_HAS_COURSE) {
+          hdrSize += sizeof(AstroCourse);
         }
         len = strlen(e->name) + 1;
         if (e->text != 0) {
@@ -159,11 +161,11 @@ int saveio_travel_history(FILE *f, int size)
         if (e == 0) break;
         if (crt_fread(e, len, 1, f) != 1) break;
         size -= len;
-        if (e->kind == (short)0x10) {
-          char *copy = (char *)e + sizeof(TravelEntry);
-          e->name = copy + 0x30;
+        if (e->row.kind == (short)TRAVEL_HAS_COURSE) {
+          AstroCourse *copy = (AstroCourse *)(e + 1);
+          e->name = (char *)(copy + 1);
         } else {
-          e->name = (char *)e + sizeof(TravelEntry);
+          e->name = (char *)(e + 1);
         }
         if (e->text != 0) {
           e->text = e->name;

@@ -31,15 +31,25 @@ struct AstroLocation {
 };
 
 /** One travel-history entry (header only; the strings follow in the same block).  [dec] 0x28 bytes. */
+class AstroCourse;
+
+/** TravelRow::kind of an entry with a course. */
+#define TRAVEL_HAS_COURSE 0x10
+
 struct TravelEntry {
   char  *name;       /**< +0x00 first string (place name) */
   char  *text;       /**< +0x04 second string, may be null */
-  short  unused_08;         /**< +0x08 */
-  short  kind;       /**< +0x0a 0x10 when a 0x30-byte state record follows the header */
-  char  *shownText;  /**< +0x0c copy of `text` */
-  char  *shownName;  /**< +0x10 copy of `name` */
-  int    unused_14;        /**< +0x14 */
-  char  *state;      /**< +0x18 the state record, or the name */
+  struct TravelRow {         /**< the entry as a line of a list */
+    short unused_00;
+    short kind;              /**< +0x02 TRAVEL_HAS_COURSE when an AstroCourse follows the entry */
+    char *text;              /**< +0x04 copies of the two strings */
+    char *name;
+    int   unused_0c;
+    union {
+      AstroCourse *course;   /**< +0x10 the course that follows the entry */
+      char *place;           /**< or the name again */
+    };
+  } row;             /**< +0x08 */
   short  sector, system, planet;
   short flags;
   short  body;
@@ -272,29 +282,51 @@ public:
 
 inline AstroBox::~AstroBox() {}
 
-/** One corner of an AstroCoordPair. */
-struct Coord3 { short x, y, z; };
+/** A cell of the space grid. */
+class SpaceCorner {
+public:
+    unsigned short x, y, z;
+    void set(unsigned short x, unsigned short y, unsigned short z);   /**< DOS 0x51e4c */
+    int equals(SpaceCorner *other);                                   /**< DOS 0x51e7a */
+};
 
-/** A pair of short triples (12 bytes): built from the default triples by astromap's 0x51ad4; astro_plot_course fills it from a
+/** A cell inside a sector.  The same code as SpaceCorner, which the compiler emitted twice: two classes in the original.  It is kept z first. */
+class SectorCorner {
+public:
+    unsigned short z, y, x;
+    void set(unsigned short z, unsigned short y, unsigned short x);   /**< DOS 0x51ed8 */
+    int equals(SectorCorner *other);                                  /**< DOS 0x51f06 */
+};
+
+/** A place: the cell of the space grid and the cell inside it (12 bytes): built from the default corners by astromap's 0x51ad4; astro_plot_course fills it from a
  *  system's and a planet's positions.  Its empty inline destructor is emitted at 0x50b0c; locals of it get Watcom's
  *  construction flag and a destructor call at scope end. */
 class AstroCoordPair {
 public:
     AstroCoordPair();              /**< DOS 0x51ad4: both from the default corners, which are 0 */
+    AstroCoordPair(const AstroCoordPair &source);              /**< DOS 0x51b4d */
     ~AstroCoordPair();             /**< DOS 0x50b0c */
     void set(short a0,short a1,short a2,short b0,short b1,short b2);  /**< DOS 0x51b81 */
     void set_corners(unsigned short *first, unsigned short *second);   /**< DOS 0x51bd7 */
     void set_first_corner(unsigned short *first);               /**< DOS 0x51c4f */
     AstroCoordPair &operator=(const AstroCoordPair &source);    /**< DOS 0x51caa */
-    AstroCoordPair &assign_first_corner(Coord3 *corner);    /**< DOS 0x51cde */
-    AstroCoordPair &assign_second_corner(Coord3 *corner);   /**< DOS 0x51d1b */
+    AstroCoordPair &assign_first_corner(SpaceCorner *corner);    /**< DOS 0x51cde */
+    AstroCoordPair &assign_second_corner(SectorCorner *corner);   /**< DOS 0x51d1b */
     int equals(AstroCoordPair *other);                          /**< DOS 0x51d58 */
     short *read(short *source);                                 /**< DOS 0x51dc5 */
-    unsigned short a[3];           /**< +0x00 (read zero-extended: astro_plot_course) */
-    unsigned short b[3];           /**< +0x06 */
+    SpaceCorner space;             /**< +0x00 */
+    SectorCorner sector;           /**< +0x06 */
 };
 
 inline AstroCoordPair::~AstroCoordPair() {}
+
+/** A record with a place in it; the only one is g_static_coord_pair (DOS 0x210338), which nothing uses. */
+class AstroPlace {
+public:
+    AstroPlace();                  /**< DOS 0x509c8 */
+    ~AstroPlace();                 /**< DOS 0x50998 */
+    AstroCoordPair place;
+};
 
 /** Watcom's array new with a file and line (DOS 0x279e0); delete[] frees with 0x279d0. */
 void *operator new[](size_t size, const char *file, int line);

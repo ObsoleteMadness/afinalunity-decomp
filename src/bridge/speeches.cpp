@@ -13,7 +13,6 @@
 #include <string.h>
 #include "classes.h"
 #include "globals.h"
-#define NOPROTO_sensor_add_entry
 #define NOPROTO_speeches_announce_hail
 #define NOPROTO_speeches_say_line
 #define NOPROTO_speeches_toggle_team_cursor
@@ -30,7 +29,6 @@
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
 extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 
-int sensor_add_entry(char *title, char *body, int a, int b, int c, short d);
 
 /** Sound volume setting (read by sound_get_volume / shiploop_get_sound_volume). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
 extern int g_sound_volume;  /**< DOS 0x102ac4 */

@@ -14,30 +14,29 @@ bool mem_free(void *ptr, char *file, int line);   /**< 0x27714 */
 /** @brief A two-short point; astro uses it for map coordinates (get x / get y are 0x42e30 / 0x42e10). */
 
 #include "screen_point.h"
+void *util_alloc_zeroed(size_t bytes, int file, int line);
+void util_free(void *block);
+#include "astro_course.h"
 ScreenPoint *screen_point_init(ScreenPoint *point);   /**< DOS 0x42e6c: the constructor ScreenPoint::ScreenPoint(), called by address */
 
 /** The centre of the star map grid on the screen, constructed at start-up; astgrid.cpp uses it. */
 extern ScreenPoint g_astgrid_screen_center;  /**< DOS 0x2107b0 */
 
-/** @brief Frees the buffer a starmap structure owns, and returns the structure.
- *  @param s  first word is the pointer to free; may be 0.
- *  @note DOS VA 0x522e0, 60 bytes. The second argument is the destructor's "delete this" flag; it is unused. */
-void **aststruc_free_buffer(void **s, int /*delete_flag*/)
+/** @brief Frees the course's name.
+ *  @note DOS VA 0x522e0, 60 bytes. */
+AstroCourse::~AstroCourse()
 {
-    if (*s != 0)
-        mem_free(*s, "..\\astro\\aststruc.cpp", 0x177);
-    return s;
+    if (name != 0)
+        mem_free(name, "..\\astro\\aststruc.cpp", 0x177);
 }
 
-/** @brief Identity helper returning its pointer argument unchanged.
- *  @param ptr  pointer to return.
- *  @note [asm] DOS VA 0x52338, 28 bytes. Referenced by astromap_near.cpp. */
-void *aststruc_return_first_pointer(void *ptr) { return ptr; }
+/** @brief The empty constructor of the class of AstroCourse::from.
+ *  @note [asm] DOS VA 0x52338, 28 bytes. */
+AstroPoint *aststruc_space_point_init(AstroPoint *point) { return point; }
 
-/** @brief Second identity helper returning its pointer argument unchanged.
- *  @param ptr  pointer to return.
- *  @note [asm] DOS VA 0x52354, 28 bytes. Referenced by astromap_near.cpp. */
-void *aststruc_return_second_pointer(void *ptr) { return ptr; }
+/** @brief The empty constructor of the class of AstroCourse::to: another class in the original, or there would be one function. [inf]
+ *  @note [asm] DOS VA 0x52354, 28 bytes. */
+AstroPoint *aststruc_sector_point_init(AstroPoint *point) { return point; }
 
 /** @name Zero defaults
  *  Six functions that return 0.  51ad4 calls them as the default (x, y, z) of two triples: 0x523d0/0x523f0/0x52410 for the first and

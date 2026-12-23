@@ -6,14 +6,13 @@
  *  the same on DOS and Mac; nothing here is platform code.  Compiled with Watcom 10.0a `-3s -od -d2 -s` and compared by
  *  tools/src/verify_trek.py. */
 
+#include <stddef.h>
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
 #include <math.h>
 #include "classes.h"
 #include "globals.h"
-#define NOPROTO_astromap_sector_corner_init
-#define NOPROTO_astromap_place_corner_init
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "resmgr.h"
@@ -41,21 +40,22 @@ ScreenPoint::ScreenPoint(short px, short py)
   y = py;
 }
 
-/** @brief Fills a Coord3 (first kind).  [dec] 0x51e4c */
-void astromap_sector_corner_init(Coord3 *self, unsigned short x, unsigned short y, unsigned short z)
+/** @brief Sets the cell.
+ *  @note DOS VA 0x51e4c. */
+void SpaceCorner::set(unsigned short x, unsigned short y, unsigned short z)
 {
-  self->x = x;
-  self->y = y;
-  self->z = z;
+  this->x = x;
+  this->y = y;
+  this->z = z;
 }
 
-/** @brief Fills a Coord3 (second kind, at +6 of a position record).  [dec] 0x51ed8
- *  The compiler emits it separately from the first kind, so it is a distinct class in the original. */
-void astromap_place_corner_init(Coord3 *self, unsigned short x, unsigned short y, unsigned short z)
+/** @brief Sets the cell.
+ *  @note DOS VA 0x51ed8. */
+void SectorCorner::set(unsigned short z, unsigned short y, unsigned short x)
 {
-  self->x = x;
-  self->y = y;
-  self->z = z;
+  this->z = z;
+  this->y = y;
+  this->x = x;
 }
 
 /** @brief A click box or a selection with no place.
@@ -139,16 +139,16 @@ void AstroBox::clear_inside_sector()
  *  @note DOS VA 0x51ad4. */
 AstroCoordPair::AstroCoordPair()
 {
-  astromap_sector_corner_init((Coord3 *)a, aststruc_first_default_z(), aststruc_first_default_y(), aststruc_first_default_x());
-  astromap_place_corner_init((Coord3 *)b, aststruc_second_default_z(), aststruc_second_default_y(), aststruc_second_default_x());
+  space.set(aststruc_first_default_z(), aststruc_first_default_y(), aststruc_first_default_x());
+  sector.set(aststruc_second_default_z(), aststruc_second_default_y(), aststruc_second_default_x());
 }
 
 /** @brief Sets both corners.
  *  @note DOS VA 0x51b81. */
 void AstroCoordPair::set(short a0, short a1, short a2, short b0, short b1, short b2)
 {
-  astromap_sector_corner_init((Coord3 *)a, a0, a1, a2);
-  astromap_place_corner_init((Coord3 *)b, b0, b1, b2);
+  space.set(a0, a1, a2);
+  sector.set(b0, b1, b2);
 }
 
 /** @brief A destination with its own copy of the name (0 for none).
@@ -472,70 +472,62 @@ ListNode *astromap_build_system_images(AstroSystem *system)
   return images;
 }
 
-/** A corner copied as a whole. */
-#pragma pack(1)
-struct AstroCorner { int xy; short z; };
-#pragma pack()
-
 /** @brief Copy constructor: the same code as the assignment.
  *  @note DOS VA 0x51b4d. */
-AstroCoordPair *astro_coord_pair_copy(AstroCoordPair *pair, AstroCoordPair *source)
+AstroCoordPair::AstroCoordPair(const AstroCoordPair &source)
 {
-  *(AstroCorner *)pair->a = *(AstroCorner *)source->a;
-  *(AstroCorner *)pair->b = *(AstroCorner *)source->b;
-  return pair;
+  space = source.space;
+  sector = source.sector;
 }
 
 /** @brief Sets both corners from two (x, y, z) triples.
  *  @note DOS VA 0x51bd7. */
 void AstroCoordPair::set_corners(unsigned short *first, unsigned short *second)
 {
-  astromap_sector_corner_init((Coord3 *)a, first[0], first[1], first[2]);
-  astromap_place_corner_init((Coord3 *)b, second[0], second[1], second[2]);
+  space.set(first[0], first[1], first[2]);
+  sector.set(second[0], second[1], second[2]);
 }
 
 /** @brief Sets the first corner; the second becomes (0, 0, 0).
  *  @note DOS VA 0x51c4f. */
 void AstroCoordPair::set_first_corner(unsigned short *first)
 {
-  astromap_sector_corner_init((Coord3 *)a, first[0], first[1], first[2]);
-  astromap_place_corner_init((Coord3 *)b, 0, 0, 0);
+  space.set(first[0], first[1], first[2]);
+  sector.set(0, 0, 0);
 }
 
 /** @brief Copies both corners.
  *  @note DOS VA 0x51caa. */
 AstroCoordPair &AstroCoordPair::operator=(const AstroCoordPair &source)
 {
-  *(AstroCorner *)a = *(AstroCorner *)source.a;
-  *(AstroCorner *)b = *(AstroCorner *)source.b;
+  space = source.space;
+  sector = source.sector;
   return *this;
 }
 
 /** @brief Copies the first corner and clears the second.
  *  @note DOS VA 0x51cde. */
-AstroCoordPair &AstroCoordPair::assign_first_corner(Coord3 *corner)
+AstroCoordPair &AstroCoordPair::assign_first_corner(SpaceCorner *corner)
 {
-  *(Coord3 *)a = *corner;
-  astromap_place_corner_init((Coord3 *)b, 0, 0, 0);
+  space = *corner;
+  sector.set(0, 0, 0);
   return *this;
 }
 
 /** @brief Copies the second corner and clears the first.
  *  @note DOS VA 0x51d1b. */
-AstroCoordPair &AstroCoordPair::assign_second_corner(Coord3 *corner)
+AstroCoordPair &AstroCoordPair::assign_second_corner(SectorCorner *corner)
 {
-  *(Coord3 *)b = *corner;
-  astromap_sector_corner_init((Coord3 *)a, 0, 0, 0);
+  sector = *corner;
+  space.set(0, 0, 0);
   return *this;
 }
 
-int astromap_sector_corner_equal(short *a,short *b);
-int astromap_place_corner_equal(short *a,short *b);
 /** @brief Returns 1 when both corners of two pairs are the same.
  *  @note DOS VA 0x51d58. */
 int AstroCoordPair::equals(AstroCoordPair *other)
 {
-  return astromap_sector_corner_equal((short *)a, (short *)other->a) != 0 && astromap_place_corner_equal((short *)b, (short *)other->b) != 0;
+  return space.equals(&other->space) != 0 && sector.equals(&other->sector) != 0;
 }
 
 /** @brief Does nothing (an empty inline function).
@@ -552,23 +544,22 @@ short *AstroCoordPair::read(short *source)
 {
   short *in = source;
 
-  a[0] = *in++;
-  a[1] = *in++;
-  a[2] = *in++;
-  b[0] = *in++;
-  b[1] = *in++;
-  b[2] = *in++;
+  space.x = *in++;
+  space.y = *in++;
+  space.z = *in++;
+  sector.z = *in++;
+  sector.y = *in++;
+  sector.x = *in++;
   return in;
 }
 
 /** @brief Returns 1 when two (x,y,z) corners are the same.
  *  @note DOS VA 0x51e7a, 94 bytes. */
-int astromap_sector_corner_equal(short *a,short *b)
-
+int SpaceCorner::equals(SpaceCorner *other)
 {
   int equal;
-  
-  if (((*a == *b) && (a[1] == b[1])) && (a[2] == b[2])) {
+
+  if (x == other->x && y == other->y && z == other->z) {
     equal = 1;
   }
   else {
@@ -579,12 +570,11 @@ int astromap_sector_corner_equal(short *a,short *b)
 
 /** @brief Returns 1 when two (x,y,z) corners are the same (second copy of the inline function).
  *  @note DOS VA 0x51f06, 94 bytes. */
-int astromap_place_corner_equal(short *a,short *b)
-
+int SectorCorner::equals(SectorCorner *other)
 {
   int equal;
-  
-  if (((*a == *b) && (a[1] == b[1])) && (a[2] == b[2])) {
+
+  if (z == other->z && y == other->y && x == other->x) {
     equal = 1;
   }
   else {
@@ -593,22 +583,23 @@ int astromap_place_corner_equal(short *a,short *b)
   return equal;
 }
 
-int *aststruc_return_first_pointer(int *ptr);
-int *aststruc_return_second_pointer(int *ptr);
-/** @brief Constructor of the ship record: no owner, all ids -1.
+AstroPoint *aststruc_space_point_init(AstroPoint *point);
+AstroPoint *aststruc_sector_point_init(AstroPoint *point);
+/** @brief Makes an AstroCourse without a name or a destination: the default constructor of the class, with the calls of the empty constructors of
+ *  its two points written out.  Nothing calls it.
  *  @note DOS VA 0x521aa, 147 bytes. */
-int astromap_ship_record_init(int *self)
+AstroCourse *astro_course_init_default(AstroCourse *self)
 {
-  *self = 0;
-  self = aststruc_return_first_pointer(self + 1) - 1;
-  self = aststruc_return_second_pointer(self + 4) - 4;
-  self[7] = -1;
-  *(unsigned short *)((char *)self + 0x20) = 0xffff;
-  *((unsigned char *)self + 0x22) = 0xff;
-  *((unsigned char *)self + 0x23) = 0;
-  *((unsigned char *)self + 0x24) = 0;
-  *(unsigned short *)((char *)self + 0x26) = 0xffff;
-  *(unsigned short *)((char *)self + 0x28) = 0xffff;
-  self[11] = 0;
-  return (int)self;
+  self->name = 0;
+  self = (AstroCourse *)((char *)aststruc_space_point_init(&self->from) - offsetof(AstroCourse, from));
+  self = (AstroCourse *)((char *)aststruc_sector_point_init(&self->to) - offsetof(AstroCourse, to));
+  self->unused_1c = -1;
+  self->sector = -1;
+  self->kind = -1;
+  self->flag = 0;
+  self->unused_24 = 0;
+  self->system = -1;
+  self->planet = -1;
+  self->type_value = 0;
+  return self;
 }

@@ -43,10 +43,9 @@ extern int g_fractal_random_range;  /**< DOS 0x15a4c8 */
 #define FRACTAL_MAP g_fractal_map
 /** Map width (the 16-bit value in the high half of g_fractal_map_dim). */
 #define FRACTAL_DIM (((short *)&g_fractal_map_dim)[1])
-/** The 0x30 bytes of an AstroMapDesc, for whole copies. */
-struct BodyDescriptionData { int word[12]; };
+/** An AstroCourse, for whole copies. */
+struct AstroCourseBytes { int word[12]; };
 
-void **aststruc_free_buffer(void **s, int);
 
 /** Floating point position used when finding a body's closest point on a route. */
 struct EncounterVector {
@@ -56,7 +55,7 @@ struct EncounterVector {
 };
 
 
-AstroPoint encountr_course_destination(const void *course);
+AstroPoint encountr_course_destination(const AstroCourse *course);
 
 double encountr_project_route_point(double *start, double *destination, double *center,
                                     double *nearest, double *along_route);
@@ -69,7 +68,7 @@ extern const AstroPoint encounter_local_position;  /* DOS 0x2107f0 */
 /** Replaces dynamic proximity triggers for bodies along the active warp course.
  *  @note DOS VA 0x57b80, 1295 bytes.
  */
-void encountr_schedule_route_triggers(const AstroPoint *origin, const void *course, AstroSector *sectors, int warp)
+void encountr_schedule_route_triggers(const AstroPoint *origin, AstroCourse *course, AstroSector *sectors, int warp)
 {
   double maximum_x;
   double minimum_x;
@@ -157,10 +156,10 @@ void encountr_schedule_route_triggers(const AstroPoint *origin, const void *cour
           trigger->proximity.z = body_position.z;
           trigger->proximity.radius = body->influence;
           trigger->id = 0x60ffff;
-          encountr_copy_description((int *)payload,(int *)course);
+          *payload = *course;
           payload->name = (char *)(payload + 1);
-          strcpy(payload->name,((AstroCourse *)course)->name);
-          delete (AstroCourse *)course;
+          strcpy(payload->name,course->name);
+          delete course;
         }
       }
       body++;
@@ -301,21 +300,20 @@ int encountr_compare_distance(int *left,int *right)
   return 0;
 }
 
-/** @brief Copies a 0x30-byte body description (the class's assignment operator).
- *  @return the destination.
+/** @brief Copies a course, its name pointer too.
  *  @note [asm] DOS VA 0x5846c, 41 bytes. */
-int *encountr_copy_description(int *destination,int *source)
+AstroCourse &AstroCourse::operator=(const AstroCourse &source)
 {
-  *(BodyDescriptionData *)destination = *(BodyDescriptionData *)source;
-  return destination;
+  *(AstroCourseBytes *)this = *(AstroCourseBytes *)&source;
+  return *this;
 }
 
 /** Returns the destination coordinates from the course description.
  *  @note DOS VA 0x58498, 44 bytes.
  */
-AstroPoint encountr_course_destination(const void *course)
+AstroPoint encountr_course_destination(const AstroCourse *course)
 {
-  return *(const AstroPoint *)((const char *)course + 4);
+  return course->from;
 }
 
 /** @brief Sets one height of the planet map: the mean of two corners plus noise scaled by their distance, and keeps the left and right edges equal so the map wraps.

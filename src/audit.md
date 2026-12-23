@@ -28,7 +28,7 @@ All 13 formerly unmeasured callable entries now have indexed source and saved as
 | `0x7ca4d` | `fx_detonation_countdown` in [space/fx.cpp](space/fx.cpp) | Exact |
 | `0x6773f` | `transprm_scroll_callback` in [bridge/transprm.cpp](bridge/transprm.cpp) | Exact |
 | `0x276ec` | `mem_alloc` in [lib/util_opt.cpp](lib/util_opt.cpp) | Exact |
-| `0x52338`, `0x52354` | `aststruc_return_first_pointer`, `aststruc_return_second_pointer` in [astro/aststruc.cpp](astro/aststruc.cpp) | Exact |
+| `0x52338`, `0x52354` | `aststruc_space_point_init`, `aststruc_sector_point_init` in [astro/aststruc.cpp](astro/aststruc.cpp) | Exact |
 
 The old byte sweep also found the sprite allocation lookup at `0x2772c`, the heap check at `0x278cc`, and the allocation stub at `0x276e4`. All three are now indexed in `lib/util_opt.cpp`. The saved lookup is 69.57% similar. The 216-byte heap check body, its separately indexed one-byte return at `0x279a4`, and the six-byte stub are normalized exact. The 212-byte sprite dispatch table at `0x260ac` is excluded from the standalone function denominator and remains within a copied range in the saved hybrid. The original code-object lead-in and the astrogation type and constant records also appear in that build's range list. [Source index](MERGED.tsv) · [Catalog exclusions](MATCH.md#excluded-catalog-entries)
 
@@ -930,7 +930,7 @@ The static call/global comparison using [semantic_check.py](../tools/src/semanti
 | `0x51d1b` | `astromap_box_set_second` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 61/71 | 0.6333 | +0xd `+0xc mov edi, dword ptr [ebp + 0x14] [8b 7d 14]` → `+0xc mov eax, dword ptr [ebp + 0x18] [8b 45 18]` | alternate |
 | `0x51d58` | `astromap_boxes_equal` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 92/84 | 0.9014 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
 | `0x51dc5` | `astromap_read_box` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 135/113 | 0.5977 | +0x8 `+0x6 sub esp, 8 [81 ec 08 00 00 00]` → `+0x6 sub esp, 4 [81 ec 04 00 00 00]` | alternate |
-| `0x521aa` | `astromap_ship_record_init` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 147/144 | 0.4946 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
+| `0x521aa` | `astro_course_init_default` | [astro/astromap_near.cpp](astro/astromap_near.cpp) | 147/144 | 0.4946 | +0x8 `+0x6 sub esp, 4 [81 ec 04 00 00 00]` → `+0x6 sub esp, 8 [81 ec 08 00 00 00]` | alternate |
 | `0x52454` | `astgrid_drawgrids_screen_points` | [astro/astgrid_near.cpp](astro/astgrid_near.cpp) | 2473/2488 | 0.5562 | +0x8 `+0x6 sub esp, 0x54 [81 ec 54 00 00 00]` → `+0x6 sub esp, 0x60 [81 ec 60 00 00 00]` | alternate |
 | `0x52dfd` | `astgrid_52dfd` | [astro/astgrid_near.cpp](astro/astgrid_near.cpp) | 463/527 | 0.7584 | +0x3e `+0x3b cmp dword ptr [ebp - 4], 7 [83 7d fc 07]` → `+0x3b cmp dword ptr [ebp - 4], 8 [83 7d fc 08]` | alternate |
 | `0x52fcc` | `astgrid_drawselgrids_screen_points` | [astro/astgrid_near.cpp](astro/astgrid_near.cpp) | 3621/3522 | 0.4985 | +0x8 `+0x6 sub esp, 0x58 [81 ec 58 00 00 00]` → `+0x6 sub esp, 0x64 [81 ec 64 00 00 00]` | alternate |

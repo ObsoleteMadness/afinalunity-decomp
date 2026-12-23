@@ -127,6 +127,26 @@ def omf_publics(obj):
         i += 3 + ln
     return sorted(out)
 
+def comdat_destructors(obj):
+    """{Class::~Class: code} of the inline destructors the compiler emits as COMDAT records (0xC2/0xC3).  Only those without fixups."""
+    d = obj.read_bytes(); i = 0; names = [b""]; out = {}; last = None
+    while i < len(d):
+        t = d[i]; ln = struct.unpack("<H", d[i + 1:i + 3])[0]; b = d[i + 3:i + 2 + ln]; i += 3 + ln
+        if t in (0x96, 0xCA):
+            j = 0
+            while j < len(b): names.append(b[j + 1:j + 1 + b[j]]); j += 1 + b[j]
+        elif t in (0x9C, 0x9D) and last: out.pop(last, None)
+        last = None
+        if t in (0xC2, 0xC3) and not b[1] & 0x0F:
+            def index(j): return (b[j], j + 1) if b[j] < 0x80 else ((b[j] & 0x7F) << 8 | b[j + 1], j + 2)
+            j = 7 if t == 0xC3 else 5                 # flags, attributes, alignment, offset
+            _, j = index(j); g, j = index(j); s, j = index(j)
+            if not g and not s: j += 2
+            n, j = index(j)
+            m = re.match(rb"W\?\$dt:(\w+)\$n\(\)_$", names[n]) if n < len(names) else None
+            if m: last = f"{m[1].decode()}::~{m[1].decode()}"; out[last] = b[j:]
+    return out
+
 def disasm_funcs(obj):
     result = subprocess.run([str(W / "binnt/wdisasm.exe"), str(obj)], capture_output=True, text=True)
     funcs = []
@@ -140,6 +160,11 @@ def disasm_funcs(obj):
     # empty functions that only bound a locked code range: the compiler folds them into a `ret` of the function before them
     funcs = [x for x in funcs if not re.search(r"_code_(start|end)$", x[1])]
     funcs.sort()
+    # overloads: the second function of a name in a file is `name#2` in the index files, and so on
+    n = {}
+    for k, (o, nm) in enumerate(funcs):
+        n[nm] = n.get(nm, 0) + 1
+        if n[nm] > 1: funcs[k] = (o, f"{nm}#{n[nm]}")
     if result.returncode and not funcs:   # wdisasm can exit non-zero (e.g. on data it cannot decode) after printing the whole listing
         raise RuntimeError((result.stdout + result.stderr).strip()[:300] or f"wdisasm exited with {result.returncode}")
     return funcs
@@ -187,6 +212,8 @@ def verify_module(f, names, obj, le, fixes, sizes, args, compiled=None):
         text, mask = omf_text(obj)
         plain = {n.strip("_"): n for n in names}      # C symbols carry an underscore after (stack call) or before (cdecl) the name
         fl = omf_publics(obj) if f.endswith(".asm") else [(o, plain.get(n.strip("_"), n.strip("_"))) for o, n in omf_publics(obj)] if f.endswith(".c") else disasm_funcs(obj)
+        for nm, code in (comdat_destructors(obj) if f.endswith(".cpp") else {}).items():
+            if nm in names and nm not in {n for _, n in fl}: fl.append((len(text), nm)); text += code
     except (OSError, RuntimeError, struct.error, IndexError) as error:
         print(f"{f:28} OBJECT ERROR: {error}")
         counts["unchecked"] = len(names)

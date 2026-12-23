@@ -80,12 +80,8 @@
  *  Assembled from the drafts by tools/src/assemble_module.py; being retyped and matched by hand (tools/src/verify_trek.py). */
 
 #define NOPROTO_astro_load_state
-#define NOPROTO_astro_coord_pair_destroy_in_place
-#define NOPROTO_astro_coord_pair_init_defaults
 #define NOPROTO_astro_default_view_scale
 #define NOPROTO_astro_course_default_flag
-#define NOPROTO_astro_box_destructor
-#define NOPROTO_astro_coord_pair_destructor
 #define NOPROTO_saveio_aststat
 #define NOPROTO_voice_play
 #define NOPROTO_astro_open
@@ -192,12 +188,12 @@ void astgrid_renderpoints_transformed_buffer(int count,AstroPoint *points,Screen
 /** Fills the route's two ends: the chosen place and the origin. */
 #define SET_ROUTE_FROM(from, to, route) \
   to.x = to.y = to.z = 0; \
-  route.a[0] = from.x; \
-  route.a[1] = from.y; \
-  route.a[2] = from.z; \
-  route.b[0] = to.z; \
-  route.b[1] = to.y; \
-  route.b[2] = to.x;
+  route.space.x = from.x; \
+  route.space.y = from.y; \
+  route.space.z = from.z; \
+  route.sector.z = to.z; \
+  route.sector.y = to.y; \
+  route.sector.x = to.x;
 extern char *g_text_stars;  /**< DOS 0x159d8c */
 extern char *g_text_grid;  /**< DOS 0x159d90 */
 extern char *g_text_federation;  /**< DOS 0x159d94 */
@@ -1374,7 +1370,7 @@ void astro_sensor_entry(AstroLocation *loc,int kind,void *window)
     g_astro_skip_place.loc.body = -1;
   }
   else {
-    sensor_add_entry((char *)window,g_bridge_pending_log_text,0,(int)warp_state_course(&g_warp_state),(short *)loc,(signed char)kind);
+    sensor_add_entry((char *)window,g_bridge_pending_log_text,0,warp_state_course(&g_warp_state),loc,(signed char)kind);
     if (g_bridge_pending_log_text != 0) {
       mem_free(g_bridge_pending_log_text,"..\\astro\\astro.cpp",0x674);
       g_bridge_pending_log_text = 0;
@@ -1383,7 +1379,7 @@ void astro_sensor_entry(AstroLocation *loc,int kind,void *window)
 }
 
 /** @brief Sets course for the place selected on the astrogation screen (g_selected): works out its name (g_course_name),
- *  the system-level position (route.a) and the position inside the system (route.b), builds the course record
+ *  the system-level position (route.space) and the position inside the system (route.sector), builds the course record
  *  (AstroCourse, when under way or for a body) and shows the place's description; then fills the journey in
  *  ast_stat (origin = here, destination, start time, duration in days with the warp/impulse minimum, straight-line
  *  distance), starts moving, adds the sensor entry and records the destination place, kind and name.
@@ -1430,12 +1426,12 @@ void astro_plot_course(signed char under_way)
             strcpy(g_course_name,universe_planet_name(planet));
             from = system->pos;
             to = planet->pos;
-            route.a[0] = from.x;
-            route.a[1] = from.y;
-            route.a[2] = from.z;
-            route.b[0] = to.z;
-            route.b[1] = to.y;
-            route.b[2] = to.x;
+            route.space.x = from.x;
+            route.space.y = from.y;
+            route.space.z = from.z;
+            route.sector.z = to.z;
+            route.sector.y = to.y;
+            route.sector.x = to.x;
             course = new (ASTRO_FILE,0x6b9) AstroCourse((char *)universe_planet_name(planet),from,to,0,-1,g_selected.loc.sector,0x21,
                                                       g_selected.loc.system,g_selected.loc.planet,
                                                       ((unsigned short)(g_body_states[system->id] & 8)) ? (signed char)1 : (signed char)0,astro_course_default_flag());
@@ -1447,12 +1443,12 @@ void astro_plot_course(signed char under_way)
             AstroMoon *moon = &planet->moons[g_selected.loc.moon];
             from = system->pos;
             to = moon->pos;
-            route.a[0] = from.x;
-            route.a[1] = from.y;
-            route.a[2] = from.z;
-            route.b[0] = to.z;
-            route.b[1] = to.y;
-            route.b[2] = to.x;
+            route.space.x = from.x;
+            route.space.y = from.y;
+            route.space.z = from.z;
+            route.sector.z = to.z;
+            route.sector.y = to.y;
+            route.sector.x = to.x;
             strcpy(g_course_name,universe_moon_name(moon));
             course = new (ASTRO_FILE,0x6d2) AstroCourse((char *)universe_moon_name(moon),from,to,0,-1,g_selected.loc.sector,0x22,
                                                       g_selected.loc.system,g_selected.loc.planet,
@@ -1468,12 +1464,12 @@ void astro_plot_course(signed char under_way)
             }
             from = system->pos;
             to = station->pos;
-            route.a[0] = from.x;
-            route.a[1] = from.y;
-            route.a[2] = from.z;
-            route.b[0] = to.z;
-            route.b[1] = to.y;
-            route.b[2] = to.x;
+            route.space.x = from.x;
+            route.space.y = from.y;
+            route.space.z = from.z;
+            route.sector.z = to.z;
+            route.sector.y = to.y;
+            route.sector.x = to.x;
             strcpy(g_course_name,station->name);
             course = new (ASTRO_FILE,0x6ef) AstroCourse(station->name,from,to,0,-1,g_selected.loc.sector,kind,
                                                       g_selected.loc.system,g_selected.loc.planet,1,astro_course_default_flag());
@@ -1540,13 +1536,13 @@ void astro_plot_course(signed char under_way)
     }
     (*g_ast).origin_space = g_ast->current_space;
   }
-  g_ast->destination_space.x = route.a[0];
-  g_ast->destination_space.y = route.a[1];
-  g_ast->destination_space.z = route.a[2];
+  g_ast->destination_space.x = route.space.x;
+  g_ast->destination_space.y = route.space.y;
+  g_ast->destination_space.z = route.space.z;
   {
-    g_ast->destination_system.z = route.b[0];
-    g_ast->destination_system.y = route.b[1];
-    g_ast->destination_system.x = route.b[2];
+    g_ast->destination_system.z = route.sector.z;
+    g_ast->destination_system.y = route.sector.y;
+    g_ast->destination_system.x = route.sector.x;
     g_ast->journey_start = g_game_clock;
     days = g_astro_screen.distance_parts[0] * 360.0;
     days += g_astro_screen.distance_parts[1] * 30.0;
@@ -3449,7 +3445,6 @@ struct SectorProjection {
   byte alignment_after_lifetime_flags[3];
 };
 
-int astro_box_destructor(int, int);
 extern char ScreenPoint_typesig;
 
 /* Construct the 4-byte screen points using the original Watcom type record. */
@@ -5381,7 +5376,6 @@ bool astro_at_location(int x,int y,int z)
 
 int ScreenPoint_array_destroy(void *points, int count, void *type);
 extern char ScreenPoint_typesig;
-int astro_coord_pair_destructor(int self,int delete_flag);
 
 /** @brief Array-destructor thunk for ScreenPoint[8] (passes count=8 and ScreenPoint type record).
  *  @note [asm] DOS VA 0x50900, 45 bytes. */
@@ -5405,23 +5399,16 @@ ScreenPoint::ScreenPoint(const ScreenPoint &source)
   y = source.y;
 }
 
-/** @brief Destroys an AstroCoordPair in place without releasing its storage.
+/** @brief Destructor: only that of the place in it.
  *  @note [asm] DOS VA 0x50998, 45 bytes. */
-int astro_coord_pair_destroy_in_place(int pair_ptr)
+AstroPlace::~AstroPlace()
 {
-  pair_ptr = astro_coord_pair_destructor(pair_ptr, 0);
-  return pair_ptr;
 }
 
-int astro_coord_pair_ctor(int pair);   /**< DOS 0x51ad4: the constructor of AstroCoordPair, called by address */
-
-/** @brief Initializes an AstroCoordPair with the default astromap coordinates.
+/** @brief Constructor: the default place.
  *  @note [asm] DOS VA 0x509c8, 49 bytes. */
-int astro_coord_pair_init_defaults(int pair_ptr)
+AstroPlace::AstroPlace()
 {
-  pair_ptr = astro_coord_pair_ctor(pair_ptr);
-  int *pair_slot = &pair_ptr;  // Watcom retains the constructor's temporary reference.
-  return pair_ptr;
 }
 
 /** @brief Sets the course the ship flies.
@@ -5483,16 +5470,4 @@ bool astro_course_default_flag(void)
   return 0;
 }
 
-/** @brief Empty inline destructor stub for AstroBox; returns @p self.
- *  @note [asm] DOS VA 0x50af0, 28 bytes. */
-int astro_box_destructor(int self,int delete_flag)
-{
-  return self;
-}
-
-/** @brief Empty inline destructor stub for AstroCoordPair; returns @p self.
- *  @note [asm] DOS VA 0x50b0c, 28 bytes. */
-int astro_coord_pair_destructor(int self,int delete_flag)
-{
-  return self;
-}
+/* The compiler puts the inline destructors ~AstroBox (0x50af0) and ~AstroCoordPair (0x50b0c), defined in astro.h, here. */

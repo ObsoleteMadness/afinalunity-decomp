@@ -348,7 +348,7 @@ afd5f talk_dispatch_line # [dec] docs/engine/vm-functions.md: interprets an obje
 9a789 sttng3d_alloc            # [dec] _ncalloc(size, 0xfd896), the 3DALLOC glue allocator (docs/sttng_ovl_internals.md: 0x9a789-0x9a8fb)
 34e62 awayteam_clip_rect_contains # [inf] tests two points against the clip rectangle DAT_00159518..0015951e
 23940 sounds_fade  # [asm] (direction 1 in / 2 out, what: bit 0 sound volume, bit 1 palette): runs both fades to the end, one step per 2 clock ticks
-522e0 aststruc_free_buffer     # [dec] frees *s with sprite_free("..\astro\aststruc.cpp", 0x177), returns s (destructor shape)
+522e0 AstroCourse::~AstroCourse # [dec] frees *s with sprite_free("..\astro\aststruc.cpp", 0x177), returns s (destructor shape)
 52370 aststruc_second_default_x         # [dec] 29-byte `return 0` frame; default component of the second triple in 0x51ad4
 52390 aststruc_second_default_y         # [dec] same, component 1
 523b0 aststruc_second_default_z         # [dec] same, component 2
@@ -763,8 +763,8 @@ bfb70 pcx_read_row # [asm] Decode one RLE PCX row. (trek/3d/image.c)
 3d1f6 awaycurs_idle_chatter     # [asm] periodic idle chatter trigger for away-team members
 4af4e astro_draw_sector_cursor  # [asm] draws 3D wireframe cursor (XY/YZ/XZ squares + crosshairs) in sector view
 4b746 astro_draw_sector_view    # [asm] projects sector grid, depth-sorts and draws sector bodies/ship and selection
-52338 aststruc_return_first_pointer       # [asm] 28-byte identity helper returning its argument
-52354 aststruc_return_second_pointer       # [asm] second 28-byte identity helper returning its argument
+52338 aststruc_space_point_init       # [asm] 28-byte identity helper returning its argument
+52354 aststruc_sector_point_init       # [asm] second 28-byte identity helper returning its argument
 6773f transprm_scroll_callback  # [asm] transporter crew/equipment list scroll callback
 7ca4d fx_detonation_countdown   # [asm] ship detonation timer check and 7/5/3/1s scanner warnings
 b6fd1 getch                     # [asm] Watcom C runtime getch() (clib3s.lib)
@@ -1507,7 +1507,7 @@ b5bd7 sosDIGIUnLockMemory  # [asm] no arguments; locks/unlocks the driver code a
 51dc5 astromap_read_box   # [dec] Reads the six shorts of a box and returns the address after them.
 51e7a astromap_sector_corner_equal   # [dec] Returns 1 when two (x,y,z) corners are the same.
 51f06 astromap_place_corner_equal   # [dec] Returns 1 when two (x,y,z) corners are the same (second copy of the inline function).
-521aa astromap_ship_record_init   # [dec] Constructor of the ship record: no owner, all ids -1.
+521aa astro_course_init_default   # [dec] Constructor of the ship record: no owner, all ids -1.
 54cef computer_has_reading   # [dec]
 588b0 encountr_globe_params_init   # [dec] Constructor of the globe picture parameters.
 5afc1 fractal_free_buffer   # [dec] Frees the generator's work buffer.

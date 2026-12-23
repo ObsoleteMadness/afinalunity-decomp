@@ -45,7 +45,8 @@ extern AstroBox g_selected;  /**< DOS 0x2102f0 */
 extern AstroBox g_astro_skip_place;  /**< DOS 0x210310 */
 
 /** Global coordinate pair (astro_coord_pair_init_defaults) built by phasanim_static_init. [inf] (DOS 0x210338) */
-extern byte g_static_coord_pair;  /**< DOS 0x210338 */
+AstroPlace *astro_place_ctor(AstroPlace *place);   /* DOS 0x509c8: the constructor of AstroPlace, called by address below */
+extern AstroPlace g_static_coord_pair;  /**< DOS 0x210338 */
 
 int crt_wcpp_2_mod_register(void *module);
 void phasanim_static_init(void);
@@ -53,6 +54,7 @@ void phasanim_static_init(void);
 /** Screen coordinates and animation state for an active phaser beam. */
 struct PhaserBeam {
   PhaserBeam();                   /**< DOS 0x41eb9 */
+  ~PhaserBeam();                  /**< DOS 0x42d34 */
   short start_x;                  /**< +0x00 source end of the beam */
   short start_y;
   short end_x;                    /**< +0x04 target end */
@@ -348,11 +350,8 @@ void phasanim_draw_beam(PhaserBeam *beam, char defer_next_draw)
 
 /** @brief Destructor of the phaser beam: destroys its two end points.
  *  @note [asm] DOS VA 0x42d34, 74 bytes. */
-PhaserBeam *phasanim_beam_dtor(PhaserBeam *self)
+PhaserBeam::~PhaserBeam()
 {
-  self = (PhaserBeam *)(screen_point_destructor((char *)self + 0x20,0) - 0x20);
-  self = (PhaserBeam *)(screen_point_destructor((char *)self + 0x1c,0) - 0x1c);
-  return self;
 }
 
 /** @brief Returns the number of entries of an .MRG archive.
@@ -410,14 +409,7 @@ short ScreenPoint::get_x()
   return this->x;
 }
 
-/** @brief Destructor of a screen point: does nothing and returns it.
- *  @note DOS VA 0x42e50, 28 bytes.
- *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
-int screen_point_destructor(void *self,int flags)
-
-{
-  return (int)self;
-}
+/* The compiler puts the inline destructor ~ScreenPoint (0x42e50), defined in screen_point.h, here. */
 
 /** @brief Constructor of a screen point: (0,0).
  *  @note DOS VA 0x42e6c, 45 bytes.
@@ -464,7 +456,7 @@ void phasanim_static_init(void)
   b = astro_box_ctor(&g_astro_skip_place);
   made_b = b;
   g_static_init_stage = 2;
-  c = (void *)astro_coord_pair_init_defaults((int)&g_static_coord_pair);
+  c = astro_place_ctor(&g_static_coord_pair);
   made_c = c;
   g_static_init_stage = 3;
   encountr_globe_params_init(&g_globe_gen_params);

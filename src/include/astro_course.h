@@ -9,6 +9,7 @@ public:
   /** DOS 0x5223d */
   AstroCourse(char *name,AstroPoint from,AstroPoint to,long type_value,long unused_1c,short sector,signed char kind,
               short system,short planet,signed char flag,signed char unused_24);
+  AstroCourse &operator=(const AstroCourse &source);  /**< DOS 0x5846c */
   ~AstroCourse();                                     /**< DOS 0x522e0 */
   void *operator new(size_t size,const char *file,int line) { return util_alloc_zeroed((size_t)size,(int)file,(int)line); }
   void operator delete(void *p) { util_free(p); }

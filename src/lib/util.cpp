@@ -44,6 +44,7 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "panel.h"
+#include "mouse_state.h"
 #include "mono.h"
 #include "space_env.h"
 
@@ -84,22 +85,6 @@ extern int g_cheat_match_index;  /**< DOS 0x10332c */
 extern int g_cheat_pos;  /**< DOS 0x20fb60 */
 
 
-/** The mouse record of the window code (0x30 bytes). */
-struct MouseState {
-  char visible;                   /**< +0x00 the pointer is shown */
-  char pressed;                   /**< +0x01 [inf] */
-  char double_click;                  /**< +0x02 [inf] */
-  char double_click_armed;              /**< +0x03 [inf] */
-  char reserved_04;
-  char unused_05;
-  short reserved_06;
-  int last_press_time;
-  int x;                          /**< +0x0c */
-  int y;                          /**< +0x10 */
-  int reserved_14[2];
-  int buttons;
-  int press_counts[4];
-};
 /** One key press, split up. */
 struct KeyState {
   int shift;                      /**< +0x00 shift state, or the raw low word when keypad keys are held */

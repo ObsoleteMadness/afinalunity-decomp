@@ -20,6 +20,7 @@
 #include "results.h"
 #include "sprite.h"
 #include "choice_window.h"
+#include "speech_window.h"
 #include "trace.h"
 #include <ctype.h>
 #include <stdio.h>
@@ -178,15 +179,6 @@ struct TextRecord {
     ConvVoice voice;             /**< +0x103 */
 };
 
-/** The speech bubble. */
-class SpeechWindow {
-public:
-    ~SpeechWindow();                                     /**< DOS 0x1ebda */
-    void operator delete(void *p) { util_free(p); }
-    SpeechWindow(int x, int y, char *text, int speaker, void *voice, int talk_animation, int idle_animation);   /**< DOS 0x1e3d0 */
-    void *operator new(unsigned size, const char *file, int line) { return util_alloc_zeroed(size, file, line); }
-    byte reserved_00[0x158];
-};
 
 /* ---- the conversation tables (saved) ---- */
 extern int g_state_capacity;               /**< DOS 0x211520 */

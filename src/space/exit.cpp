@@ -10,6 +10,7 @@
 #include "lists.h"
 #include "types.h"
 #include "trace.h"
+#include "mouse_state.h"
 struct MousePollState;
 struct MrgArchive;
 class SCRIPT;
@@ -58,7 +59,6 @@ extern int  *g_exit_art;            /**< DOS 0x2113dc: sprite table of EXIT.MRG 
 extern int   g_game_clock;               /**< DOS 0x159554 */
 extern char  g_mono_modal_flag;
 
-struct MouseState { char visible; char button; char reserved_02[10]; int x; int y; char reserved_14[0x1c]; };   /**< 0x30 bytes [inf] */
 
 /** @brief Esc in space combat: draws the "exit the game?" box (EXIT.MRG) and waits for Yes/No/Esc.  [dec] 0x978e4
  *  @return true if the player confirmed (the program is terminated through sttng_fatal_error in that case).
@@ -104,7 +104,7 @@ bool exit_esc_menu(void)
     if (*key == 0x1b) {
       escape = 1;
     }
-    if (mouse.button != '\0') {
+    if (mouse.pressed != '\0') {
       if (mouse.x < 0x6e || 0x212 < mouse.x || mouse.y < 0x38 || 0x158 < mouse.y) {
         screen_draw_image_clipped(0x1b3, 0x137, (void *)g_exit_art[4]);
         screen_mark_dirty(0x178, 0x123, 0x1ee, 0x14b);

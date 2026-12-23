@@ -258,6 +258,7 @@ void screen_draw_line(int x1,int y1,int x2,int y2,int color);  /**< DOS 0x34e62 
 #define NOPROTO_astgrid_renderpoints_transformed_buffer
 void *mem_alloc(unsigned size,const char *tag,const char *file,int line);   /**< DOS 0x276ec */   /**< DOS 0x54b5c: draws text centred at (x, y) [inf] */
 #include "astro.h"
+#include "astro_course.h"
 #include "screen_point.h"
 #include "warp.h"
 /* universe.cpp's description texts for the sensor panel: (place, x, y colour?, line height); see astro_plot_course. */
@@ -270,13 +271,6 @@ int universe_system_text(AstroSystem *system,short sector,unsigned char a,unsign
 void universe_describe_phenomenon(AstroBody *body,unsigned char a,unsigned char b,short c);  /**< DOS 0x5bfaa */
 /** The course record astro_plot_course builds for a new destination (0x30 bytes, astromap.cpp); handed to astro_set_record_text and
  *  encountr_schedule_route_triggers. */
-class AstroCourse {
-public:
-    /** DOS 0x5223d (astromap_desc_init). from: the system's (or open-space) position; to: the body's inside the system. */
-    AstroCourse(char *name,AstroPoint from,AstroPoint to,long type_value,long reserved_0b,short sector,signed char kind,
-                short system,short planet,signed char flag,signed char reserved_0c);
-    byte reserved_00[0x30];
-};
 /** Sets the grid projection (astgrid.cpp): view angles in degrees, origin, screen centre and scale. DOS 0x53df1. */
 void astgrid_set_view(short azimuth,short elevation,AstroPoint *origin,ScreenPoint &centre,long scale);
 /** Projects a grid point to the screen (astgrid.cpp). DOS 0x53f9c. */

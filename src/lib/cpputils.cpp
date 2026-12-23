@@ -33,12 +33,12 @@ char *crt_strchr(const char *s, int c);
 
 char **univrtns_wrap_text(char *text, short font, short width);
 
-struct BubbleBounds {
+struct BubbleRows {
   short top;
   short bottom;
 };
 
-extern BubbleBounds g_bubble_position;  /**< DOS 0x102f18 */
+extern BubbleRows g_bubble_position;  /**< DOS 0x102f18 */
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
 extern int g_screen_width;  /**< DOS 0x105340 */
 /** Framebuffer height in pixels. [asm] (DOS 0x105344) */
@@ -161,7 +161,7 @@ uint cpputils_end_game(char *speech_tag)
 {
   uint menu_result;
   Object *endgame_obj;
-  BubbleBounds saved_bounds;
+  BubbleRows saved_bounds;
 
   g_vmstate->flag0 = 0;
   saved_bounds = g_bubble_position;

@@ -163,9 +163,9 @@ void weapons_torpedoes_update(void);
 void weapons_draw_star(int x,int y,int kind);
 bool texture_ship_is_cloaked(CombatShip *ship);
 /** Three floats copied as one value. */
-struct Vec3 { float v[3]; };
-extern Vec3 g_axis_a;   /**< DOS 0x167768: (256, 0, 0), the x axis for weapons_matrix_to_angles */
-extern Vec3 g_axis_b;   /**< DOS 0x167774: (0, 0, 256), the z axis */
+struct FloatTriple { float v[3]; };
+extern FloatTriple g_axis_a;   /**< DOS 0x167768: (256, 0, 0), the x axis for weapons_matrix_to_angles */
+extern FloatTriple g_axis_b;   /**< DOS 0x167774: (0, 0, 256), the z axis */
 
 
 
@@ -322,8 +322,8 @@ void weapons_draw_star(int x,int y,int kind)
 
 /** @brief Turns the camera by a rotation relative to its base angles and stores the resulting angles.
  *  @note DOS VA 0x858a6, 172 bytes. */
-extern Vec3 g_axis_x2;   /**< DOS 0x167750: (256, 0, 0), copied but unused by weapons_camera_rotate */
-extern Vec3 g_axis_z2;   /**< DOS 0x16775c: (0, 0, 256) */
+extern FloatTriple g_axis_x2;   /**< DOS 0x167750: (256, 0, 0), copied but unused by weapons_camera_rotate */
+extern FloatTriple g_axis_z2;   /**< DOS 0x16775c: (0, 0, 256) */
 
 /** Turn the space camera by a relative rotation: its angles become those of (its base orientation, angles
  *  +4..+0xc) times (the rotation's angles, rot +4..+0xc, applied in camera order by euler_to_matrix_zxy).
@@ -333,8 +333,8 @@ void weapons_camera_rotate(Camera *rot)
   float out[12];
   float rel[12];
   float base[12];
-  Vec3 z;
-  Vec3 x;
+  FloatTriple z;
+  FloatTriple x;
 
   x = g_axis_x2;
   z = g_axis_z2;
@@ -355,8 +355,8 @@ void weapons_matrix_to_angles(unsigned *heading, unsigned *pitch, unsigned *roll
 {
   float b[3];
   float a[3];
-  Vec3 flat;
-  Vec3 axis_a;
+  FloatTriple flat;
+  FloatTriple axis_a;
 
   axis_a = g_axis_a;
   flat = g_axis_b;
@@ -868,7 +868,7 @@ int weapons_turn_step(int angle)
   return step;
 }
 
-/** Rotate one of a ship's hardpoint offsets (ship +0x56c, a Vec3 each) by the ship's orientation (angles
+/** Rotate one of a ship's hardpoint offsets (ship +0x56c, a FloatTriple each) by the ship's orientation (angles
  *  +0x150..+0x158) into out.
  *  @note DOS VA 0x86edf [asm].
  *  @note DOS VA 0x86edf, 90 bytes. */
@@ -1402,8 +1402,8 @@ bool weapons_load_phasers(CombatShip *ship,char *anim_name)
 {
   ObjectRec *node;
   Model *model;
-  Vec3 *hardpoints;
-  Vec3 *origins;
+  FloatTriple *hardpoints;
+  FloatTriple *origins;
   unsigned hardpoint_count;
   unsigned beam_count;
 
@@ -1416,58 +1416,58 @@ bool weapons_load_phasers(CombatShip *ship,char *anim_name)
   beam_count = 0;
   switch (ship->ship_class) {
     case SHIP_CHODAK:
-      hardpoints = (Vec3 *)&g_phaser_bank_a_primary;
+      hardpoints = (FloatTriple *)&g_phaser_bank_a_primary;
       hardpoint_count = 2;
-      origins = (Vec3 *)&g_phaser_bank_a_secondary;
+      origins = (FloatTriple *)&g_phaser_bank_a_secondary;
       beam_count = 2;
       break;
     case SHIP_ROMULAN:
-      hardpoints = (Vec3 *)&g_phaser_bank_b_primary;
+      hardpoints = (FloatTriple *)&g_phaser_bank_b_primary;
       hardpoint_count = 2;
-      origins = (Vec3 *)&g_phaser_bank_b_secondary;
+      origins = (FloatTriple *)&g_phaser_bank_b_secondary;
       beam_count = 2;
       break;
     case SHIP_ENTERPRISE:
-      hardpoints = (Vec3 *)&g_phaser_bank_c_primary;
+      hardpoints = (FloatTriple *)&g_phaser_bank_c_primary;
       hardpoint_count = 2;
-      origins = (Vec3 *)&g_phaser_bank_c_secondary;
+      origins = (FloatTriple *)&g_phaser_bank_c_secondary;
       beam_count = 6;
       break;
     case SHIP_KLINGON:
     case SHIP_MOTHER:
-      hardpoints = (Vec3 *)&g_phaser_bank_d_primary;
+      hardpoints = (FloatTriple *)&g_phaser_bank_d_primary;
       hardpoint_count = 2;
-      origins = (Vec3 *)&g_phaser_bank_d_secondary;
+      origins = (FloatTriple *)&g_phaser_bank_d_secondary;
       beam_count = 2;
       break;
     case SHIP_PROBE:
-      hardpoints = (Vec3 *)&g_phaser_bank_e_primary;
+      hardpoints = (FloatTriple *)&g_phaser_bank_e_primary;
       hardpoint_count = 2;
-      origins = (Vec3 *)&g_phaser_bank_e_secondary;
+      origins = (FloatTriple *)&g_phaser_bank_e_secondary;
       beam_count = 2;
       break;
     case SHIP_FERENGI:
-      hardpoints = (Vec3 *)&g_phaser_bank_f_primary;
+      hardpoints = (FloatTriple *)&g_phaser_bank_f_primary;
       hardpoint_count = 2;
-      origins = (Vec3 *)&g_phaser_bank_f_secondary;
+      origins = (FloatTriple *)&g_phaser_bank_f_secondary;
       beam_count = 2;
       break;
     case SHIP_STARBASE:
-      hardpoints = (Vec3 *)&g_phaser_bank_c_primary;
+      hardpoints = (FloatTriple *)&g_phaser_bank_c_primary;
       hardpoint_count = 2;
-      origins = (Vec3 *)&g_phaser_bank_c_secondary;
+      origins = (FloatTriple *)&g_phaser_bank_c_secondary;
       beam_count = 2;
       break;
     case SHIP_GARIDIAN:
-      hardpoints = (Vec3 *)&g_phaser_bank_g_primary;
+      hardpoints = (FloatTriple *)&g_phaser_bank_g_primary;
       hardpoint_count = 2;
-      origins = (Vec3 *)&g_phaser_bank_g_secondary;
+      origins = (FloatTriple *)&g_phaser_bank_g_secondary;
       beam_count = 2;
       break;
     case SHIP_SHUTTLE:
-      hardpoints = (Vec3 *)&g_phaser_bank_h_primary;
+      hardpoints = (FloatTriple *)&g_phaser_bank_h_primary;
       hardpoint_count = 2;
-      origins = (Vec3 *)&g_phaser_bank_h_secondary;
+      origins = (FloatTriple *)&g_phaser_bank_h_secondary;
       beam_count = 2;
       break;
     default:
@@ -1476,12 +1476,12 @@ bool weapons_load_phasers(CombatShip *ship,char *anim_name)
   }
   if (hardpoint_count != 0) {
     for (i = 0; i < hardpoint_count; i++) {
-      memcpy(&ship->weapon_mounts[i], &hardpoints[i], sizeof(Vec3));
+      memcpy(&ship->weapon_mounts[i], &hardpoints[i], sizeof(FloatTriple));
     }
   }
   if (beam_count != 0) {
     for (i = 0; i < beam_count; i++) {
-      memcpy(&ship->beams[i].origin, &origins[i], sizeof(Vec3));
+      memcpy(&ship->beams[i].origin, &origins[i], sizeof(FloatTriple));
     }
   }
   ship->beam_count = beam_count;

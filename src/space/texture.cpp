@@ -33,15 +33,10 @@ struct TacticalGridLine {
   int y;
 };
 
-struct FlightVec3 {
-  float x;
-  float y;
-  float z;
-};
 
 
 extern TacticalGridLine g_tactical_grid[];
-extern FlightVec3 g_grid_previous_position;
+extern Vec3f g_grid_previous_position;
 extern "C" {
 #include "../3d/lib3d.h"
 #include "space_env.h"
@@ -609,9 +604,9 @@ void texture_grid_draw(void)
 /** Global tactical grid. [inf] (DOS 0x2110d0) */
 extern TacticalGridLine g_tactical_grid[];  /**< DOS 0x2110d0 */
 /** Global grid previous position. [inf] (DOS 0x2110b8) */
-extern FlightVec3 g_grid_previous_position;  /**< DOS 0x2110b8 */
+extern Vec3f g_grid_previous_position;  /**< DOS 0x2110b8 */
 /** Global grid camera delta. [inf] (DOS 0x2110c4) */
-extern FlightVec3 g_grid_camera_delta;  /**< DOS 0x2110c4 */
+extern Vec3f g_grid_camera_delta;  /**< DOS 0x2110c4 */
 /** Global grid offset x. [inf] (DOS 0x211280) */
 extern float g_grid_offset_x;  /**< DOS 0x211280 */
 /** Global grid offset y. [inf] (DOS 0x211284) */
@@ -627,7 +622,7 @@ extern int g_grid_pixel_depth;  /**< DOS 0x211294 */
 
 /** Ship position, grid spacing, and projection scratch for rendering the grid. */
 struct TacticalGridFrame {
-  FlightVec3 position;
+  Vec3f position;
   int cell_count;
   int spacing;
   int line_count;
@@ -738,7 +733,7 @@ extern float g_camera_zoom;               /**< DOS 0x167ee4: advanced 0.75 by ea
 /** The part of a combat ship that draws it on the tactical grid. */
 struct TacticalMark {
   byte reserved_000[0x12c];
-  FlightVec3 position;                 /**< +0x12c */
+  Vec3f position;                 /**< +0x12c */
   byte reserved_138[0x5d9];
   byte drawn;                          /**< +0x711 */
   byte reserved_712[2];
@@ -748,7 +743,7 @@ struct TacticalMark {
   int y;                               /**< +0x720 */
   int reserved_724;
   int ground_y;                        /**< +0x728: foot of the marker's stem */
-  FlightVec3 trail[5];                 /**< +0x72c: earlier positions, newest last */
+  Vec3f trail[5];                 /**< +0x72c: earlier positions, newest last */
   byte reserved_768[0x3c];
   signed char visible;                 /**< +0x7a4 */
   byte reserved_7a5[0xb];
@@ -1080,7 +1075,7 @@ extern const double tactical_minimum_direction;       /* DOS 0xfc1e8 */
 extern float tactical_origin_x;                       /* DOS 0x2110b8 */
 extern float tactical_origin_y;                       /* DOS 0x2110bc */
 extern float tactical_origin_z;                       /* DOS 0x2110c0 */
-void vec_from_angles(FlightVec3 *out, float distance, int yaw, int pitch);
+void vec_from_angles(Vec3f *out, float distance, int yaw, int pitch);
 
 
 /** Redraws up to five tactical track points and the ship's heading marker.
@@ -1122,7 +1117,7 @@ void texture_draw_tactical_track(CombatShip *ship, void *points, unsigned char c
   int screen_y;
   FlightBody *body;
   float heading_length;
-  FlightVec3 offset;
+  Vec3f offset;
   int heading_x;
   int heading_y;
 
@@ -1488,8 +1483,8 @@ struct TextureShipSteering {
 
 /** Position, orientation, and operating speeds consumed by the ship update. */
 struct TextureShipMotion {
-  FlightVec3 position;
-  FlightVec3 velocity;
+  Vec3f position;
+  Vec3f velocity;
   int yaw_delta;
   int pitch_delta;
   int roll_delta;
@@ -1509,7 +1504,7 @@ struct TextureShipMotion {
 
 /** One interpolated ship pose, kept in a rolling history for the renderer. */
 struct TextureShipPose {
-  FlightVec3 position;
+  Vec3f position;
   int yaw;
   int pitch;
   int roll;
@@ -1529,7 +1524,7 @@ struct TextureShip {
 /** Intermediate turn-curve lookups and positions used by the ship-motion update. */
 struct TextureMotionUpdate {
   float travel_distance;
-  FlightVec3 displacement;
+  Vec3f displacement;
   float throttle_turn_scale;
   int throttle_turn_index;
   float target_speed_magnitude;
@@ -1597,7 +1592,7 @@ void texture_update_ship_motion(CombatShip *ship_address, char scaled_steering)
   int quantized;
   float turn_speed;
   float elapsed;
-  FlightVec3 displacement;
+  Vec3f displacement;
   float *axis;
   TextureShipSteering *controls;
   TextureShipMotion *motion;

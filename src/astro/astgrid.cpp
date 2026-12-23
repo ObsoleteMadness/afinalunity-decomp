@@ -662,16 +662,12 @@ void astgrid_renderpoints_transformed_buffer(int count, ListNode *world_pts, Lis
   }
 }
 
-/** Three rotated coordinates written by the map's matrix transform. */
-struct GridViewPoint {
-  float x, y, z;
-};
 
 /** @brief Rotates one world point and projects it onto the astrogation display.
  *  @note [asm] DOS VA 0x53f9c, 145 bytes. */
 void astgrid_project(int world_x, int world_y, int world_z, ListNode *screen_point)
 {
-  GridViewPoint rotated;
+  Vec3f rotated;
   float view[3];
   int scale;
 
@@ -687,7 +683,7 @@ void astgrid_project(int world_x, int world_y, int world_z, ListNode *screen_poi
  *  @note [asm] DOS VA 0x5402d, 145 bytes. */
 void astgrid_project_with_depth(int world_x, int world_y, int world_z, ListNode *screen_point, int *depth_bits)
 {
-  GridViewPoint rotated;
+  Vec3f rotated;
   float view[3];
   int scale;
 
@@ -700,12 +696,6 @@ void astgrid_project_with_depth(int world_x, int world_y, int world_z, ListNode 
   astgrid_project_rotated_points(1, (ListNode *)&rotated, screen_point);
 }
 
-/** One rotated world-space point: 12 bytes. */
-struct AstVec3 {
-  float x;
-  float y;
-  float z;
-};
 extern float g_astgrid_focal_scale; /**< DOS 0xf623f: 80.0, multiplies the focal constant 32.0 in the projection */
 
 /** @brief Perspective-projects @p point_count rotated points to screen coordinates around the screen centre.
@@ -723,9 +713,9 @@ void astgrid_project_rotated_points(int point_count, ListNode *rotated_points, L
   focal = 32.0f;
   scale = focal * g_astgrid_focal_scale;
   for (i = 0; i < point_count; i++) {
-    depth = *&g_astgrid_view_distance * focal + scale + ((AstVec3 *)rotated_points)[i].z;
-    screen_x = screen_point_get_x(& g_astgrid_screen_center) + (short)(scale * ((AstVec3 * )rotated_points)[i].x / depth);
-    screen_y = (short)(scale * ((AstVec3 *)rotated_points)[i].y / depth) + screen_point_get_y(&g_astgrid_screen_center);
+    depth = *&g_astgrid_view_distance * focal + scale + ((Vec3f *)rotated_points)[i].z;
+    screen_x = screen_point_get_x(& g_astgrid_screen_center) + (short)(scale * ((Vec3f * )rotated_points)[i].x / depth);
+    screen_y = (short)(scale * ((Vec3f *)rotated_points)[i].y / depth) + screen_point_get_y(&g_astgrid_screen_center);
     screen_point_set_x((ushort *)((char *)screen_points + i * 4), screen_x);
     screen_point_set_y((int)((char *)screen_points + i * 4), screen_y);
   }

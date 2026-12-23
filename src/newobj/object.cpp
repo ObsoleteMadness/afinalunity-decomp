@@ -15,6 +15,7 @@
 #include "results.h"
 #include "sprite.h"
 #include "trace.h"
+#include "game_window.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -39,18 +40,6 @@ void  object_queue_op(Object *o, int op);              /**< 0xaa4bf */
 void  result_free_entry_list(void *entries);           /**< 0xa50f3 */
 void  mem_free(void *p, const char *file, int line);/**< 0x27714 */
 
-/** A window sprite (newwins.cpp); only its destructor is needed here. */
-class GameWindow {
-public:
-    ~GameWindow();                                       /**< DOS 0x1af91 */
-    void operator delete(void *p) { util_free(p); }
-    GameWindow(void *parent, int left, int top, int right, int bottom, int unknown);   /**< DOS 0x1ae45 */
-    void *operator new(unsigned size, const char *file, int line) { return util_alloc_zeroed(size, file, line); }
-    byte reserved_00[0x14];
-    byte flags;                                          /**< +0x14 bit 8: redraw [inf] */
-    byte flags_15;                                       /**< +0x15 bit 2: set for an object that is neither visible (0x20) nor 0x80 [inf] */
-    byte reserved_16[0x22];
-};
 extern void   *g_loaded_objects;                       /**< DOS 0x2115b0, Mac 0x100032d8: list of loaded objects */
 
 struct LoadedObjectNode {

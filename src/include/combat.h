@@ -16,8 +16,7 @@ struct CombatShip;
 struct EngineeringUnit;
 
 
-/** A point or vector, passed by value. */
-struct Vec3f { float x, y, z; };
+#include "vec3f.h"
 
 /** An animated texture bound to a material ("ANIMTEXTURE"). */
 struct AnimTexture {   /* 0x20 bytes */

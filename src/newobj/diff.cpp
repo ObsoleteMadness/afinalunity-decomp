@@ -159,7 +159,7 @@ struct SavedListMember {
     dword object_id;
 };
 
-struct QueuedAction {
+struct DelayedAction {
     byte kind;
     byte reserved_01[3];
     Object *object;
@@ -167,20 +167,20 @@ struct QueuedAction {
 };
 
 struct ActionQueueNode {
-    QueuedAction *action;
+    DelayedAction *action;
     ActionQueueNode *previous;
     ActionQueueNode *next;
 };
 
-struct SavedQueuedAction {
+struct SavedDelayedAction {
     byte kind;
     byte reserved_01[3];
     int object_id;
     dword parameters[4];
 };
 
-typedef char check_sizeof_SavedQueuedAction[sizeof(SavedQueuedAction) == 0x18 ? 1 : -1];
-typedef char check_sizeof_QueuedAction[sizeof(QueuedAction) == 0x18 ? 1 : -1];
+typedef char check_sizeof_SavedQueuedAction[sizeof(SavedDelayedAction) == 0x18 ? 1 : -1];
+typedef char check_sizeof_QueuedAction[sizeof(DelayedAction) == 0x18 ? 1 : -1];
 
 extern ActionQueueNode *g_delayed_actions;   /* DOS 0x2115c8, Mac TOC reference 0x100009b8 */
 extern ActionQueueNode *g_action_queue; /* DOS 0x2115c4, Mac TOC reference 0x10001480 */
@@ -1700,10 +1700,10 @@ void Object::diff_read_lists(const CoreDiff *diff)
  *  as zero here. Both original readers ignore them. */
 void diff_write_lists(FILE *file)
 {
-    SavedQueuedAction record;
+    SavedDelayedAction record;
     int count;
     ActionQueueNode *node;
-    QueuedAction *action;
+    DelayedAction *action;
     dword tag;
 
     tag = SAVE_WALK_QUEUE;
@@ -1752,9 +1752,9 @@ void diff_write_lists(FILE *file)
  *  and chooses different registers for the restored fields. */
 void diff_fix_list_pointers(FILE *file)
 {
-    SavedQueuedAction record;
+    SavedDelayedAction record;
     int count, index;
-    QueuedAction *action;
+    DelayedAction *action;
     dword tag;
 
     lists_free(g_delayed_actions, (ListRelease)mem_free);
@@ -1771,7 +1771,7 @@ void diff_fix_list_pointers(FILE *file)
     fread(&count, sizeof(count), 1, file);
     if (count != 0) {
         for (index = 0; index < count; index++) {
-            action = (QueuedAction *)mem_alloc(sizeof(QueuedAction), "CTX", "..\\newobj\\diff.cpp", 0x81f);
+            action = (DelayedAction *)mem_alloc(sizeof(DelayedAction), "CTX", "..\\newobj\\diff.cpp", 0x81f);
             fread(&record, sizeof(record), 1, file);
             action->object = record.object_id != -1 ? object_find(record.object_id) : 0;
             action->kind = record.kind;
@@ -1792,7 +1792,7 @@ void diff_fix_list_pointers(FILE *file)
     fread(&count, sizeof(count), 1, file);
     if (count != 0) {
         for (index = 0; index < count; index++) {
-            action = (QueuedAction *)mem_alloc(sizeof(QueuedAction), "CTX", "..\\newobj\\diff.cpp", 0x839);
+            action = (DelayedAction *)mem_alloc(sizeof(DelayedAction), "CTX", "..\\newobj\\diff.cpp", 0x839);
             fread(&record, sizeof(record), 1, file);
             action->object = object_find(record.object_id);
             action->kind = record.kind;

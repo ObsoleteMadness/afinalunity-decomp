@@ -13,6 +13,7 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+#include "speech_window.h"
 extern void *g_recent_voice_file_a;  /**< DOS 0x1683b4 */
 extern void *g_recent_voice_file_b;  /**< DOS 0x1683b8 */
 extern void *g_recent_voice_file_c;  /**< DOS 0x1683bc */
@@ -32,15 +33,6 @@ extern int g_screen_height;  /**< DOS 0x105344 */
 /** Buffer for the voice (.vac) file name of the current talk line. [inf] (DOS 0x2115e0) */
 extern char g_vac_filename[];  /**< DOS 0x2115e0 */
 
-/** The speech bubble window (0x158 bytes). */
-class SpeechWindow {
-public:
-  ~SpeechWindow();                                                              /**< DOS 0x1ebda */
-  void operator delete(void *p) { util_free((ListNode *)p); }
-  SpeechWindow(int x, int y, char *text, int speaker, void *voice, int talk_anim, int idle_anim); /**< DOS 0x1e3d0 */
-  void *operator new(unsigned size, const char *file, int line) { return util_alloc_zeroed((size_t)size, (int)file, (int)line); }
-  byte reserved_00[0x158];
-};
 
 /** Entry in the stock failure dialogue table (g_stock_fail_table). */
 struct StockFailEntry {

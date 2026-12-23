@@ -12,6 +12,7 @@
 #include "results.h"
 #include "sprite.h"
 #include "trace.h"
+#include "game_window.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -78,12 +79,6 @@ void object_record_diffs(Object *object);                  /**< DOS 0xabe6a */
 unsigned object_perform_action(Object *object, char action, int who, int other, int x, int y);   /**< DOS 0xa92ee */
 extern signed char g_step_directions[3];                   /**< DOS 0x1683c8 -1, 0, 1 [inf] */
 
-/** A window sprite (newwins.cpp); only its destructor is needed here. */
-class GameWindow {
-public:
-    ~GameWindow();                                       /**< DOS 0x1af91 */
-    void operator delete(void *p) { util_free(p); }
-};
 
 /** 1 when `bit` is clear in `value`, as a 0/1 value the original keeps in a temporary. */
 #define IS_CLEAR(value, bit) ((((value) & (bit)) == 0) ? 1 : 0)

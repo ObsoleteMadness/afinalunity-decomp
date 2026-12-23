@@ -38,7 +38,7 @@ void viewscr_reset_range(void);
 void viewscr_refresh(void);
 char *viewscr_pick_sprite(int obj_id);
 
-struct BubbleBounds {
+struct BubblePosition {
   short x;
   short y;
 };
@@ -50,7 +50,7 @@ struct ViewscreenTrigger {
   uint8_t action;
 };
 
-extern BubbleBounds g_bubble_position;  /**< DOS 0x102f18 */
+extern BubblePosition g_bubble_position;  /**< DOS 0x102f18 */
 extern ViewscreenTrigger g_hail_target_id;  /**< DOS 0x21157c */
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
 extern int g_screen_width;  /**< DOS 0x105340 */
@@ -69,7 +69,7 @@ int bridge_viewscreen_session(int is_scripted, int target_id)
   memcpy(saved_palette, &g_palette, 0x300);
   cpputils_show_picture("viewscr.rm", 0x23);
   screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
-  BubbleBounds saved_bubble;
+  BubblePosition saved_bubble;
   Sprite *scan_sprite = new("..\\bridge\\viewscr.cpp", 0x59) Sprite("viewscan.spr", 0);
   newwins_sprite_show(scan_sprite);
   newwins_talk_set_position(0x21, 0x1bc, 0);

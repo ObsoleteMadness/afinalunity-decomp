@@ -25,8 +25,6 @@ extern int g_away_cursor_mode;
 extern int g_chatter_interval_sec;
 extern int g_next_chatter_tick;
 
-/** A corner, normal or position in a room. */
-struct RoomVec { float x, y, z; };
 /** The plane through a walkable region: normal and offset. [asm] 0x3f888 */
 struct RoomPlane { float x, y, z, offset; };
 /** The outline of a walkable region: count, then x, y, depth per corner. [asm] 0x3fa61 */
@@ -1415,11 +1413,11 @@ int awaycurs_region_depth(void *coordinates, int count, int x, int y)
 {
   int i;
   RoomPlane plane;
-  RoomVec sum;
+  Vec3f sum;
   float length;
   RoomCorner *a;
   RoomCorner *b;
-  RoomVec normal;
+  Vec3f normal;
 
   normal.x = 0;
   normal.y = 0;

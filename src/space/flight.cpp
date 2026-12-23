@@ -41,11 +41,6 @@ extern byte g_space_redraw;  /**< DOS 0x210e04 */
 
 /** Flag cleared in flight_combined_reactor_output. [inf] (DOS 0x210d54) */
 extern byte g_space_resume_requested;  /**< DOS 0x210d54 */
-typedef struct FlightVec3 {
-  float x;
-  float y;
-  float z;
-} FlightVec3;
 
 typedef struct FlightMat34 {
   float m[12];
@@ -63,7 +58,7 @@ typedef struct FlightCombat {
 } FlightCombat;
 
 int angle_atan2(float y, float x);
-void vec_from_angles(FlightVec3 *out, float dist, int yaw, int pitch);
+void vec_from_angles(Vec3f *out, float dist, int yaw, int pitch);
 float vec_distance(float *a, float *b);
 float vec_length(void *vec);
 extern "C" void euler_to_matrix(unsigned a, unsigned b, unsigned c, float *m);
@@ -228,8 +223,8 @@ void flight_smooth_controls(float *history, float *ch0, float *ch1, float *ch2, 
 void flight_apply_rotation(ShipMotion *ship)
 {
   FlightMat34 combinedMat;
-  FlightVec3 rightVec = { 256.0f, 0.0f, 0.0f };
-  FlightVec3 fwdVec = { 0.0f, 0.0f, 256.0f };
+  Vec3f rightVec = { 256.0f, 0.0f, 0.0f };
+  Vec3f fwdVec = { 0.0f, 0.0f, 256.0f };
   FlightMat34 deltaMat;
   FlightMat34 curMat;
 
@@ -237,8 +232,8 @@ void flight_apply_rotation(ShipMotion *ship)
     return;
   }
   {
-    FlightVec3 rotFwd;
-    FlightVec3 rotRight;
+    Vec3f rotFwd;
+    Vec3f rotRight;
 
     euler_to_matrix(ship->angle_deltas[0], ship->angle_deltas[1], ship->angle_deltas[2], (float *)&deltaMat);
     euler_to_matrix(ship->angles[0], ship->angles[1], ship->angles[2], (float *)&curMat);
@@ -263,11 +258,11 @@ void flight_apply_rotation(ShipMotion *ship)
  *  @note [asm] DOS VA 0x8e5a1, 800 bytes. */
 bool flight_ships_too_close(CombatShip *ship1, CombatShip *ship2)
 {
-  FlightVec3 relVel;
-  FlightVec3 next2;
-  FlightVec3 pos2;
-  FlightVec3 next1;
-  FlightVec3 pos1;
+  Vec3f relVel;
+  Vec3f next2;
+  Vec3f pos2;
+  Vec3f next1;
+  Vec3f pos1;
   float threshold;
   float dist;
 
@@ -283,10 +278,10 @@ bool flight_ships_too_close(CombatShip *ship1, CombatShip *ship2)
       return 0;
     }
   }
-  pos1 = *(FlightVec3 *)ship1->position;
-  next1 = *(FlightVec3 *)ship1->position;
-  pos2 = *(FlightVec3 *)ship2->position;
-  next2 = *(FlightVec3 *)ship2->position;
+  pos1 = *(Vec3f *)ship1->position;
+  next1 = *(Vec3f *)ship1->position;
+  pos2 = *(Vec3f *)ship2->position;
+  next2 = *(Vec3f *)ship2->position;
   next1.x += ship1->velocity[0];
   next1.y += ship1->velocity[1];
   next1.z += ship1->velocity[2];
@@ -428,7 +423,7 @@ void flight_combined_reactor_output(CombatShip *ship)
     g_vmstate->teamLead = g_combat_state->warp_marker;
   }
   {
-    FlightVec3 warpOffset;
+    Vec3f warpOffset;
 
     vec_from_angles(&warpOffset, warpDist + (warpDist >> 2), ship->angles[0], ship->angles[1]);
     ship->position[0] += warpOffset.x;

@@ -36,6 +36,8 @@
 #include "draft_compat.h"
 #include "sprite.h"
 #include "cues.h"
+#define ESCAPE_DISTANCE 110000.0f        /**< farther than this from every enemy the battle is over */
+#define COLLISION_RANGE 8000.0           /**< ships farther apart are not on a collision course */
 #define WARP_LEAST_PERCENT 25            /**< reactors and engines need this much to go to warp, */
 #define WARP_LEAST_NACELLE 200           /**< and each nacelle this power */
 #define WARP_BLAME_PERCENT 50            /**< a failed attempt names the ones below this */
@@ -278,7 +280,7 @@ bool flight_ships_too_close(CombatShip *ship1, CombatShip *ship2)
     return 0;
   }
   dist = vec_distance(ship1->motion.position, ship2->motion.position);
-  if (dist > 8000.0) {
+  if (dist > COLLISION_RANGE) {
     return 0;
   }
   if (FLIGHT_ABS(ship1->motion.speed) < 2.0 && FLIGHT_ABS(ship2->motion.speed) < 2.0) {
@@ -450,7 +452,7 @@ void flight_combined_reactor_output(CombatShip *ship)
     if (g_combat_state->ship_count > 1) {
       for (i = 1; i < g_combat_state->ship_count; i++) {
         float dist = vec_distance(((FlightCombat *)g_combat_state)->ships[i]->pos, ((FlightCombat *)g_combat_state)->ships[0]->pos);
-        if (dist < 110000.0f) {
+        if (dist < ESCAPE_DISTANCE) {
           escapedAll = 0;
         }
       }

@@ -11,6 +11,8 @@
 #include "globals.h"
 #include "runtime.h"
 #include "diff.h"
+#define YEAR_HOURS 8760.0
+#define MONTH_HOURS 730.0
 #define TENTH_WARP 10                    /**< in the units of a speed */
 #define SPEEDS_A_WARP 10                 /**< entries of the speed tables for each whole warp */
 #define RATE_UNIT 0x2238U
@@ -77,13 +79,13 @@ double astro_warp_fuel_cost(WarpFuelState * /*unused*/, int warp_factor,
     table_index += tenth_warp;
     raw_rate = g_warp_fuel_table[(short)table_index];
     scaled_rate = (raw_rate + RATE_UNIT / 2) / RATE_UNIT;
-    rate_per_hour = (scaled_rate * 10000.0) / 8760.0;
+    rate_per_hour = (scaled_rate * 10000.0) / YEAR_HOURS;
     total_cost = 0.0;
     if (years > 0) {
-      total_cost += (rate_per_hour * 8760.0) * years;
+      total_cost += (rate_per_hour * YEAR_HOURS) * years;
     }
     if (months > 0) {
-      total_cost += (rate_per_hour * 730.0) * months;
+      total_cost += (rate_per_hour * MONTH_HOURS) * months;
     }
     if (days > 0) {
       total_cost += (rate_per_hour * 24.0) * days;
@@ -222,9 +224,9 @@ int WarpFuelState::commit_trip(int speed, double distance)
   g_ast_stat->speed = speed;
   {
     int remaining_power = astro_estimate_impulse_power(this, g_ast_stat->speed, years, months, days, hours, minutes, seconds);
-    this->impulse_power = (int)(remaining_power * 2000000000.0 / 100000.0);
+    this->impulse_power = (int)(remaining_power * (double)FULL_IMPULSE_POWER / 100000.0);
     remaining_power = astro_estimate_warp_power(this, g_ast_stat->speed, years, months, days, hours, minutes, seconds);
-    this->warp_power = (int)(remaining_power * 200000000.0 / 100000.0);
+    this->warp_power = (int)(remaining_power * (double)FULL_WARP_POWER / 100000.0);
   }
   {
     double fuel_cost;

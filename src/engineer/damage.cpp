@@ -29,6 +29,8 @@
 #include "util.h"
 #include "draft_compat.h"
 #include "cues.h"
+#define WRECKED_TIMES 3.0f               /**< damage given to a unit that is wrecked, in its capacities */
+#define LEAKS_BELOW 80.0                 /**< percent: a weaker shield lets part of a hit through */
 #define DAMAGE_CLASSES 4
 #define SHIELD_HOLDS 40                  /**< a shield with this much power takes any hit */
 #define MOST_FRAMES_COUNTED 30           /**< a beam's damage each frame is smaller at more frames a second, up to this */
@@ -549,15 +551,15 @@ int damage_leak_chance(unsigned int mode, int value)
   float v = value;
   switch (mode) {
   case LEAK_FULL:
-    r = (80.0 - v) * 0.3125;
+    r = (LEAKS_BELOW - v) * 0.3125;
     r = r + 25.0f;
     break;
   case LEAK_HALF:
-    r = (80.0 - v) * 0.15625;
+    r = (LEAKS_BELOW - v) * 0.15625;
     r = r + 12.5f;
     break;
   case LEAK_QUARTER:
-    r = (80.0 - v) * 0.078125;
+    r = (LEAKS_BELOW - v) * 0.078125;
     break;
   }
   return r;
@@ -592,10 +594,10 @@ void damage_modify_system(SHIPUNIT *ship_ptr, int system_type, int cmd)
             units[unit_idx].damage = units[unit_idx].damage_capacity;
             break;
           case DAMAGE_ADD:
-            units[unit_idx].damage += (int)((float)units[unit_idx].damage_capacity * 3.0f);
+            units[unit_idx].damage += (int)((float)units[unit_idx].damage_capacity * WRECKED_TIMES);
             break;
           case DAMAGE_REMOVE:
-            units[unit_idx].damage -= (int)(units[unit_idx].damage_capacity * 3.0f);
+            units[unit_idx].damage -= (int)(units[unit_idx].damage_capacity * WRECKED_TIMES);
             break;
           }
         }
@@ -662,10 +664,10 @@ void damage_apply_command(SHIPUNIT *ship_ptr, int unit_idx, int cmd)
         unit->damage = unit->damage_capacity;
         break;
       case DAMAGE_ADD:
-        unit->damage += (int)(unit->damage_capacity * 3.0f);
+        unit->damage += (int)(unit->damage_capacity * WRECKED_TIMES);
         break;
       case DAMAGE_REMOVE:
-        unit->damage -= (int)(unit->damage_capacity * 3.0f);
+        unit->damage -= (int)(unit->damage_capacity * WRECKED_TIMES);
         break;
       }
     }
@@ -900,16 +902,16 @@ int SHIPUNIT::shield_power_percent()
   sys = this->units;
   cur_total = sys->power;
   max_total = sys->max_power;
-  cur_total += sys[5].power;
-  max_total += sys[5].max_power;
-  cur_total += sys[4].power;
-  max_total += sys[4].max_power;
-  cur_total += sys[1].power;
-  max_total += sys[1].max_power;
-  cur_total += sys[3].power;
-  max_total += sys[3].max_power;
-  cur_total += sys[2].power;
-  max_total += sys[2].max_power;
+  cur_total += sys[ENT_HULL_SHIELD].power;
+  max_total += sys[ENT_HULL_SHIELD].max_power;
+  cur_total += sys[ENT_NACELLE_STARBOARD_SHIELD].power;
+  max_total += sys[ENT_NACELLE_STARBOARD_SHIELD].max_power;
+  cur_total += sys[ENT_VENTRAL_FORE_SHIELD].power;
+  max_total += sys[ENT_VENTRAL_FORE_SHIELD].max_power;
+  cur_total += sys[ENT_LATERAL_SHIELD].power;
+  max_total += sys[ENT_LATERAL_SHIELD].max_power;
+  cur_total += sys[ENT_NACELLE_PORT_SHIELD].power;
+  max_total += sys[ENT_NACELLE_PORT_SHIELD].max_power;
   if (cur_total == 0)
     return 0;
   return (int)(cur_total / (double)max_total * 100.0);

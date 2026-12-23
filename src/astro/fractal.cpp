@@ -23,6 +23,7 @@
 #include "draft_compat.h"
 #include "globe.h"
 #include "astro_codes.h"
+#define PI 3.141592653589793
 #define START_LEVEL 18
 #define PIXEL_LIGHTS 3
 #define RAMP_STEP 5                      /**< every fifth colour of a ramp is used, */
@@ -915,16 +916,16 @@ void PlanetGlobe::build_globe_tables()
       return;
   }
   rows = this->surface_rows;
-  for (y = -60; y < 0; y++) {
-    row = this->texture_rows[y + 60];
+  for (y = -GLOBE_RADIUS; y < 0; y++) {
+    row = this->texture_rows[y + GLOBE_RADIUS];
     for (x = -GLOBE_RADIUS; x < GLOBE_RADIUS; x++) {
       fx = x + 0.5;
       fy = y + 0.5;
-      if (fx * fx + fy * fy <= 3600.0) {
-        z = sqrt(3600.0 - fx * fx - fy * fy);
-        lon = atan(fx / z) * 180.0 / 3.141592653589793;
+      if (fx * fx + fy * fy <= (double)(GLOBE_RADIUS * GLOBE_RADIUS)) {
+        z = sqrt((double)(GLOBE_RADIUS * GLOBE_RADIUS) - fx * fx - fy * fy);
+        lon = atan(fx / z) * 180.0 / PI;
         u = this->width / 360.0 * (lon + 90.0);
-        lat = atan(fy / sqrt(z * z + fx * fx)) * 180.0 / 3.141592653589793;
+        lat = atan(fy / sqrt(z * z + fx * fx)) * 180.0 / PI;
         v = this->height / 180.0 * (lat + 90.0);
         *row++ = u;
         *rows = v;

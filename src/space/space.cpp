@@ -701,23 +701,23 @@ bool space_combat_close(void)
   weapons_free_torpedoes();
   scanner_messages_free();
   fx_free_alert_levels();
-  if (g_space_env->sounds[6] != 0) {
-    sound_free_sample(g_space_env->sounds[6]);
+  if (g_space_env->sounds[SPACE_SOUND_COMPUTER] != 0) {
+    sound_free_sample(g_space_env->sounds[SPACE_SOUND_COMPUTER]);
   }
-  if (g_space_env->sounds[5] != 0) {
-    sound_free_sample(g_space_env->sounds[5]);
+  if (g_space_env->sounds[SPACE_SOUND_KLINGON] != 0) {
+    sound_free_sample(g_space_env->sounds[SPACE_SOUND_KLINGON]);
   }
-  if (g_space_env->sounds[4] != 0) {
-    sound_free_sample(g_space_env->sounds[4]);
+  if (g_space_env->sounds[SPACE_SOUND_TORPEDO] != 0) {
+    sound_free_sample(g_space_env->sounds[SPACE_SOUND_TORPEDO]);
   }
-  if (g_space_env->sounds[0] != 0) {
-    sound_free_sample(g_space_env->sounds[0]);
+  if (g_space_env->sounds[SPACE_SOUND_BEEP] != 0) {
+    sound_free_sample(g_space_env->sounds[SPACE_SOUND_BEEP]);
   }
-  g_space_env->sounds[6] = 0;
-  g_space_env->sounds[5] = 0;
-  g_space_env->sounds[4] = 0;
-  g_space_env->sounds[0] = 0;
-  g_space_env->sounds[3] = 0;
+  g_space_env->sounds[SPACE_SOUND_COMPUTER] = 0;
+  g_space_env->sounds[SPACE_SOUND_KLINGON] = 0;
+  g_space_env->sounds[SPACE_SOUND_TORPEDO] = 0;
+  g_space_env->sounds[SPACE_SOUND_BEEP] = 0;
+  g_space_env->sounds[SPACE_SOUND_BUTTON] = 0;
   dbgmenu_tools_memory_sanity_check();
   mem_free(g_space_env->sounds,"..\\space\\space.cpp",0x206);
   for (i = 0; i < TACTICAL_PANELS; i++) {
@@ -763,17 +763,17 @@ bool space_combat_open(void)
   }
   spcutil_setup_screen();
   stars_enough_memory_star();
-  g_space_env->sounds = (DosSample **)mem_alloc(7 * sizeof(DosSample *),"DosSample","..\\space\\space.cpp",0x274);
+  g_space_env->sounds = (DosSample **)mem_alloc(SPACE_SOUNDS * sizeof(DosSample *),"DosSample","..\\space\\space.cpp",0x274);
   if (g_space_env->sounds == 0) {
     FATAL_ERROR("Couldn\'t create a table of sound pointers", "..\\space\\space.cpp", 0x277);
   }
-  g_space_env->sounds[1] = g_bridge_sounds[SOUND_CLICK];
-  g_space_env->sounds[2] = g_bridge_sounds[SOUND_SELECT];
-  g_space_env->sounds[3] = g_bridge_sounds[SOUND_BUTTON];
-  g_space_env->sounds[0] = sound_load_sample("beep1.mac",0,0);
-  g_space_env->sounds[4] = sound_load_sample("photonto.mac",0,0);
-  g_space_env->sounds[5] = sound_load_sample("klingon1.mac",0,0);
-  g_space_env->sounds[6] = sound_load_sample("computer.mac",0,0);
+  g_space_env->sounds[SPACE_SOUND_CLICK] = g_bridge_sounds[SOUND_CLICK];
+  g_space_env->sounds[SPACE_SOUND_SELECT] = g_bridge_sounds[SOUND_SELECT];
+  g_space_env->sounds[SPACE_SOUND_BUTTON] = g_bridge_sounds[SOUND_BUTTON];
+  g_space_env->sounds[SPACE_SOUND_BEEP] = sound_load_sample("beep1.mac",0,0);
+  g_space_env->sounds[SPACE_SOUND_TORPEDO] = sound_load_sample("photonto.mac",0,0);
+  g_space_env->sounds[SPACE_SOUND_KLINGON] = sound_load_sample("klingon1.mac",0,0);
+  g_space_env->sounds[SPACE_SOUND_COMPUTER] = sound_load_sample("computer.mac",0,0);
   g_space_flags = g_space_flags | TACTICAL_LOADED;
   g_space_view_scale = 0;
   g_space_page = SPACE_PAGE_OVERVIEW;

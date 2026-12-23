@@ -107,6 +107,7 @@ extern char g_ambient_enabled;  /**< DOS 0x189559 */
 
 #include "bridge_sounds.h"
 #include "rooms.h"
+#define PI 3.141592653589793
 #define BAR_CELLS 10
 #define HEALTH_BAR_HEIGHT 50
 #define PARTY_SIZE 4
@@ -2825,7 +2826,7 @@ int awayteam_facing_for_step(int x0, int y0, int x1, int y1)
   dx = x1 - x0;
   dy = y1 - y0;
   if (dx != 0) {
-    angle = atan(dy / dx) * 180.0 / 3.141592653589793;
+    angle = atan(dy / dx) * 180.0 / PI;
     if (dx >= 0)
       angle += 90 /* degrees */;
     else

@@ -61,6 +61,13 @@ extern "C" {
 #include "cues.h"
 #include "combat_art.h"
 #include <stddef.h>
+#define HALF_TURN_F 8192.0F
+#define FULL_TURN_F 16384.0F
+#define MOST_TURN 128.0F                 /**< most a ship steers at a time, in angle units */
+#define MOST_ROLL 64.0F
+#define STEERING_SLACK 32.0F             /**< smaller corrections are not made */
+#define ORBIT_SPEED 1380.0f              /**< angle units a second: 30 degrees */
+#define BEAM_RANGE 11255.0
 #define CHEAT_TORPEDOES 999
 #define SHIP_POSITION_AT (offsetof(CombatShip, motion) + offsetof(ShipMotion, position))
 #define EXTENSION_LENGTH 3
@@ -236,7 +243,7 @@ int texture_hit_chance(CombatShip *ship)
 
     speed = ship->target->motion.speed / 1000.0;
     size_factor = radius / 2460.0 * 0.3 + 0.7;
-    range_factor = (11255.0 - distance) / 11255.0 * 0.1 + 0.9;
+    range_factor = (BEAM_RANGE - distance) / BEAM_RANGE * 0.1 + 0.9;
     speed_abs = TEXTURE_FABS(speed);
     chance = TEXTURE_FABS(1 - speed_abs * TEXTURE_FABS(1 - size_factor * range_factor)) * 100.0;
   }
@@ -792,9 +799,9 @@ void texture_grid_plot_ships(CombatShip **ships, uint count)
       texture_draw_tactical_track(ships[i],ships[i]->marker_trail, ships[i]->marker_color);
       if (ships[i]->next_trail_tick < g_game_clock) {
         memmove(&ships[i]->marker_trail[0], &ships[i]->marker_trail[1],(TRACK_POINTS - 1) * sizeof(ships[i]->marker_trail[0]));
-        ships[i]->marker_trail[4].x = ships[i]->motion.position[0];
-        ships[i]->marker_trail[4].y = ships[i]->motion.position[1];
-        ships[i]->marker_trail[4].z = ships[i]->motion.position[2];
+        ships[i]->marker_trail[TRACK_POINTS - 1].x = ships[i]->motion.position[0];
+        ships[i]->marker_trail[TRACK_POINTS - 1].y = ships[i]->motion.position[1];
+        ships[i]->marker_trail[TRACK_POINTS - 1].z = ships[i]->motion.position[2];
         ships[i]->next_trail_tick = g_game_clock + SECONDS(1);
       }
     }
@@ -1579,45 +1586,45 @@ void texture_turn_towards(CombatShip *ship, Vec3f *target, float *angles)
   ahead.y = 0;
   yaw = angle_atan2(ahead_local.x, ahead_local.z);
   angles[0] = yaw;
-  if (angles[0] > 8192.0F) {
-    angles[0] += -16384.0F;
+  if (angles[0] > HALF_TURN_F) {
+    angles[0] += -FULL_TURN_F;
   }
-  if (angles[0] > 128.0F) {
-    angles[0] = 128.0F;
+  if (angles[0] > MOST_TURN) {
+    angles[0] = MOST_TURN;
   }
-  else if (angles[0] < -128.0F) {
-    angles[0] = -128.0F;
+  else if (angles[0] < -MOST_TURN) {
+    angles[0] = -MOST_TURN;
   }
   pitch = angle_atan2(-ahead_local.y, vec_length((float *)&ahead));
   angles[1] = pitch;
-  if (angles[1] > 8192.0F) {
-    angles[1] += -16384.0F;
+  if (angles[1] > HALF_TURN_F) {
+    angles[1] += -FULL_TURN_F;
   }
-  if (angles[1] > 128.0F) {
-    angles[1] = 128.0F;
+  if (angles[1] > MOST_TURN) {
+    angles[1] = MOST_TURN;
   }
-  else if (angles[1] < -128.0F) {
-    angles[1] = -128.0F;
+  else if (angles[1] < -MOST_TURN) {
+    angles[1] = -MOST_TURN;
   }
   euler_to_matrix_zxy(yaw, pitch, 0, matrix);
   vec_mul_matrix(&side.x, &side_local.x, matrix);
   angles[2] = angle_atan2(side.y, side.x);
-  if (angles[2] > 8192.0F) {
-    angles[2] += -16384.0F;
+  if (angles[2] > HALF_TURN_F) {
+    angles[2] += -FULL_TURN_F;
   }
-  if (angles[2] > 64.0F) {
-    angles[2] = 64.0F;
+  if (angles[2] > MOST_ROLL) {
+    angles[2] = MOST_ROLL;
   }
-  else if (angles[2] < -64.0F) {
-    angles[2] = -64.0F;
+  else if (angles[2] < -MOST_ROLL) {
+    angles[2] = -MOST_ROLL;
   }
-  if (TACTICAL_ABS(angles[0]) < 32.0F) {
+  if (TACTICAL_ABS(angles[0]) < STEERING_SLACK) {
     angles[0] = 0;
   }
-  if (TACTICAL_ABS(angles[1]) < 32.0F) {
+  if (TACTICAL_ABS(angles[1]) < STEERING_SLACK) {
     angles[1] = 0;
   }
-  if (TACTICAL_ABS(angles[2]) < 32.0F) {
+  if (TACTICAL_ABS(angles[2]) < STEERING_SLACK) {
     angles[2] = 0;
   }
 }
@@ -1831,11 +1838,11 @@ void space_flight_keys(FlightControlState *controls)
         camera_cut_to(g_combat_state->player, CAMERA_ROLL_ORBIT);
         break;
       case KEY_9:
-        camera_step_orbit((int)(g_frame_seconds * 1380.0f));
+        camera_step_orbit((int)(g_frame_seconds * ORBIT_SPEED));
         camera_cut_to(g_combat_state->player, CAMERA_USER_ORBIT);
         break;
       case KEY_0:
-        camera_step_orbit(-(int)(g_frame_seconds * 1380.0f));
+        camera_step_orbit(-(int)(g_frame_seconds * ORBIT_SPEED));
         camera_cut_to(g_combat_state->player, CAMERA_USER_ORBIT);
         break;
       case KEY_F1:

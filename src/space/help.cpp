@@ -73,6 +73,7 @@ extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 #include "bridge_sounds.h"
 #include "combat_art.h"
 #include "screen_size.h"
+#define TUMBLE_SPEED 12288.0f            /**< angle units a second: 270 degrees */
 #define LAST_CHEAT_NAME 7
 #define SEVENTH_SHIP 6                   /**< the ship that has a joke of its own */
 #define PREVIEW_LEFT 399                 /**< the flying ship beside the key list */
@@ -687,9 +688,9 @@ void help_run_flight_preview(void)
         }
       }
     }
-    pitch += (int)(frame_fraction * 12288.0f);
-    yaw += (int)(frame_fraction * 12288.0f);
-    roll += (int)(frame_fraction * 12288.0f);
+    pitch += (int)(frame_fraction * TUMBLE_SPEED);
+    yaw += (int)(frame_fraction * TUMBLE_SPEED);
+    roll += (int)(frame_fraction * TUMBLE_SPEED);
     pitch &= ANGLE_MASK;
     yaw &= ANGLE_MASK;
     roll &= ANGLE_MASK;

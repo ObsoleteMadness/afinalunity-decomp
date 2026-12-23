@@ -8,6 +8,11 @@
 enum TacticMenuItem { MENU_ITEM_BUTTON = 1, MENU_ITEM_HEADING = 2 };
 
 #define TACTICAL_PANELS 6
+/** The tactical screen\'s own sounds (SpaceEnv::sounds). */
+enum SpaceSound {
+    SPACE_SOUND_BEEP = 0, SPACE_SOUND_CLICK = 1, SPACE_SOUND_SELECT = 2, SPACE_SOUND_BUTTON = 3,
+    SPACE_SOUND_TORPEDO = 4, SPACE_SOUND_KLINGON = 5, SPACE_SOUND_COMPUTER = 6, SPACE_SOUNDS = 7
+};
 /** The controls that all six panels start with. */
 enum CommonControl {
     CONTROL_CLOSE = 0,             /**< hidden while a hail waits */

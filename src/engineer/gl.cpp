@@ -38,6 +38,10 @@
 #include "texture.h"
 #include "texture.h"
 #include "palette.h"
+#define FULL_DAMAGE 180.0                /**< a unit's damage gauge is full at this many seconds of repair */
+#define CLOCK_RATE 291.3                 /**< game clock units a second */
+#define CLOCK_RATE_F 291.3f
+#define STABLE 110.0                     /**< a reactor's power falls in proportion below this stability */
 #define GAUGE_TENTHS 10                  /**< the marks of a GAUGE_TEN gauge */
 #define ALL_BITS 0xffff
 #define FUSION_DELTA 20
@@ -279,11 +283,11 @@ void ship_set_power_requests(SHIPUNIT *ship)
       units[i].requested_power = units[i].max_power;
     } else if (type == UNIT_FUSION_REACTOR) {
       units[i].requested_power = units[i].max_power * (pools->reactors[0].override_level / 100.0) *
-                                          (units[i].stability / 110.0);
+                                          (units[i].stability / STABLE);
       units[i].power_limit = units[i].requested_power;
     } else if (type == UNIT_WARP_CORE) {
       units[i].requested_power = units[i].max_power * (pools->reactors[1].override_level / 100.0) *
-                                          (units[i].stability / 110.0);
+                                          (units[i].stability / STABLE);
       units[i].power_limit = units[i].requested_power;
     }
   }
@@ -339,9 +343,9 @@ void SHIPUNIT::link_gauges()
       gauges[power_gauge].value = value;
       value = (float)units[unit].power_setting / units[unit].max_power * 100.0;
       gauges[power_gauge].marker = value;
-      value = units[unit].damage_shown / 180.0 * 100.0;
+      value = units[unit].damage_shown / FULL_DAMAGE * 100.0;
       gauges[damage_gauge].marker = value;
-      value = units[unit].damage / 180.0 * 100.0;
+      value = units[unit].damage / FULL_DAMAGE * 100.0;
       gauges[damage_gauge].value = value;
       gauges[power_gauge].unit = &units[unit];
       gauges[damage_gauge].unit = &units[unit];
@@ -567,7 +571,7 @@ void SHIPUNIT::build_zone_lists()
     ADD_UNIT(ENT_FORE_TORPEDO);
     ADD_UNIT(ENT_DORSAL_FORE_SHIELD);
     ADD_CORE_UNITS();
-    this->zones[0] = list;
+    this->zones[SIDE_DORSAL_FORE] = list;
     list = 0;
     ADD_UNIT(ENT_LATERAL_SENSOR);
     ADD_UNIT(ENT_MAIN_IMPULSE);
@@ -577,7 +581,7 @@ void SHIPUNIT::build_zone_lists()
     ADD_UNIT(ENT_AFT_PHASERS);
     ADD_UNIT(ENT_AFT_TORPEDO);
     ADD_CORE_UNITS();
-    this->zones[6] = list;
+    this->zones[SIDE_DORSAL_AFT] = list;
     list = 0;
     ADD_UNIT(ENT_VENTRAL_FORE_SHIELD);
     ADD_UNIT(ENT_MAIN_TRACTOR);
@@ -586,14 +590,14 @@ void SHIPUNIT::build_zone_lists()
     ADD_UNIT(ENT_FORE_PHASERS);
     ADD_UNIT(ENT_FORE_TORPEDO);
     ADD_CORE_UNITS();
-    this->zones[1] = list;
+    this->zones[SIDE_VENTRAL_FORE] = list;
     list = 0;
     ADD_UNIT(ENT_VENTRAL_AFT_SHIELD);
     ADD_UNIT(ENT_LONG_RANGE_SENSOR);
     ADD_UNIT(ENT_AFT_TORPEDO);
     ADD_UNIT(ENT_AFT_PHASERS);
     ADD_CORE_UNITS();
-    this->zones[7] = list;
+    this->zones[SIDE_VENTRAL_AFT] = list;
     list = 0;
     ADD_UNIT(ENT_NACELLE_PORT_SHIELD);
     ADD_UNIT(ENT_PORT_WARP);
@@ -601,7 +605,7 @@ void SHIPUNIT::build_zone_lists()
     ADD_UNIT(ENT_PORT_COMPUTER);
     ADD_UNIT(ENT_ENGINEERING_COMPUTER);
     ADD_UNIT(ENT_HULL_LATERAL_SENSOR);
-    this->zones[2] = list;
+    this->zones[SIDE_NACELLE_PORT] = list;
     list = 0;
     ADD_UNIT(ENT_NACELLE_STARBOARD_SHIELD);
     ADD_UNIT(ENT_STARBOARD_WARP);
@@ -609,7 +613,7 @@ void SHIPUNIT::build_zone_lists()
     ADD_UNIT(ENT_STARBOARD_COMPUTER);
     ADD_UNIT(ENT_ENGINEERING_COMPUTER);
     ADD_UNIT(ENT_HULL_LATERAL_SENSOR);
-    this->zones[4] = list;
+    this->zones[SIDE_NACELLE_STARBOARD] = list;
     list = 0;
     ADD_UNIT(ENT_HULL_SHIELD);
     ADD_UNIT(ENT_HULL_LATERAL_SENSOR);
@@ -620,7 +624,7 @@ void SHIPUNIT::build_zone_lists()
     ADD_UNIT(ENT_FUSION_REACTOR);
     ADD_UNIT(ENT_WARP_CORE);
     ADD_UNIT(ENT_LIFE_SUPPORT);
-    this->zones[5] = list;
+    this->zones[SIDE_ENGINEERING] = list;
     list = 0;
     ADD_UNIT(ENT_LATERAL_SHIELD);
     ADD_UNIT(ENT_LATERAL_SENSOR);
@@ -628,7 +632,7 @@ void SHIPUNIT::build_zone_lists()
     ADD_UNIT(ENT_AFT_PHASERS);
     ADD_UNIT(ENT_AFT_TORPEDO);
     ADD_UNIT(ENT_POWER_GRID);
-    this->zones[3] = list;
+    this->zones[SIDE_LATERAL] = list;
   }
   else {
     list = 0;
@@ -639,7 +643,7 @@ void SHIPUNIT::build_zone_lists()
     ADD_UNIT(SHIP_COMPUTER);
     ADD_UNIT(SHIP_POWER_GRID);
     ADD_UNIT(SHIP_TRACTOR);
-    this->zones[0] = list;
+    this->zones[SIDE_DORSAL_FORE] = list;
     list = 0;
     ADD_UNIT(SHIP_AFT_PHASERS);
     ADD_UNIT(SHIP_AFT_TORPEDO);
@@ -652,7 +656,7 @@ void SHIPUNIT::build_zone_lists()
     ADD_UNIT(SHIP_LIFE_SUPPORT);
     ADD_UNIT(SHIP_COMPUTER);
     ADD_UNIT(SHIP_POWER_GRID);
-    this->zones[5] = list;
+    this->zones[SIDE_ENGINEERING] = list;
     list = 0;
     ADD_UNIT(SHIP_FORE_TORPEDO);
     ADD_UNIT(SHIP_LIFE_SUPPORT);
@@ -660,7 +664,7 @@ void SHIPUNIT::build_zone_lists()
     ADD_UNIT(SHIP_POWER_GRID);
     ADD_UNIT(SHIP_TRACTOR);
     ADD_UNIT(SHIP_SHORT_RANGE_SENSOR);
-    this->zones[4] = list;
+    this->zones[SIDE_NACELLE_STARBOARD] = list;
     list = 0;
     ADD_UNIT(SHIP_FORE_PHASERS);
     ADD_UNIT(SHIP_AFT_PHASERS);
@@ -673,7 +677,7 @@ void SHIPUNIT::build_zone_lists()
     ADD_UNIT(SHIP_WARP_CORE);
     ADD_UNIT(SHIP_WARP);
     ADD_UNIT(SHIP_IMPULSE);
-    this->zones[1] = list;
+    this->zones[SIDE_VENTRAL_FORE] = list;
     list = 0;
     ADD_UNIT(SHIP_FUSION_REACTOR);
     ADD_UNIT(SHIP_WARP);
@@ -681,7 +685,7 @@ void SHIPUNIT::build_zone_lists()
     ADD_UNIT(SHIP_LIFE_SUPPORT);
     ADD_UNIT(SHIP_COMPUTER);
     ADD_UNIT(SHIP_POWER_GRID);
-    this->zones[3] = list;
+    this->zones[SIDE_LATERAL] = list;
     list = 0;
     ADD_UNIT(SHIP_TRACTOR);
     ADD_UNIT(SHIP_SHORT_RANGE_SENSOR);
@@ -692,7 +696,7 @@ void SHIPUNIT::build_zone_lists()
     ADD_UNIT(SHIP_LIFE_SUPPORT);
     ADD_UNIT(SHIP_COMPUTER);
     ADD_UNIT(SHIP_POWER_GRID);
-    this->zones[2] = list;
+    this->zones[SIDE_NACELLE_PORT] = list;
   }
 }
 
@@ -1659,7 +1663,7 @@ void SHIPUNIT::unit_damage_tick(EngineeringUnit *unit)
   if (unit->damage_shown > 0) {
     if (g_game_clock > unit->repair_tick &&
         (pools->reserve > 0 || pools->reactors[0].delta > 0 || pools->reactors[1].delta > 0)) {
-      step = (g_game_clock - unit->repair_tick) / 291.3f + 0.5;
+      step = (g_game_clock - unit->repair_tick) / CLOCK_RATE_F + 0.5;
       ++step;
       step = MIN(step, MOST_POWER_STEP);
       unit->damage_shown -= step;
@@ -1793,7 +1797,7 @@ void SHIPUNIT::unit_power_step(EngineeringUnit *unit)
   if (!player)
     unit->power_setting = unit->max_power;
   if (unit->drain_rate != 0 && (g_ui_mode == SCREEN_TACTICAL || g_ui_mode == SCREEN_ENGINEERING)) {
-    float drain = (g_game_clock - unit->drain_tick) / 291.3;
+    float drain = (g_game_clock - unit->drain_tick) / CLOCK_RATE;
 
     drain = MIN(drain, 1.0);
     drain = unit->drain_rate * drain;

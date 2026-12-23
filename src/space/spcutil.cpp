@@ -56,6 +56,7 @@
 #include "screen_size.h"
 #include "angles.h"
 #include "tactical_controls.h"
+#define ESCAPE_DISTANCE 110000.0f        /**< as in flight.cpp */
 #define PHASER_BANKS 6
 #define COMMON_TEXTS 5                  /**< labels that every panel shows */
 #define FIRST_SENSOR_TEXT 5
@@ -254,7 +255,7 @@ int spcutil_combat_loop(void)
       }
       if (g_combat_state->target != 0) {
         distance = vec_distance(g_combat_state->target->motion.position,g_combat_state->player->motion.position);
-        if (distance > 110000.0f) {
+        if (distance > ESCAPE_DISTANCE) {
           stars_class_cue();
         }
       }
@@ -699,12 +700,12 @@ bool spcutil_init_panels(void)
     screenio_add_live_texts(&g_space_env->panels[frame.control_index],0,COMMON_TEXTS - 1,&frame.next_control);
     screenio_add_buttons(&g_space_env->panels[frame.control_index],BUTTON_GRID_ARROWS_IN,BUTTON_GRID_ARROWS_OUT,&frame.next_control);
     screenio_add_button(&g_space_env->panels[frame.control_index],BUTTON_HAIL,&frame.next_control);
-    g_space_env->panels[frame.control_index].items[CONTROL_NEXT_CAMERA].sound = g_space_env->sounds[0];
-    g_space_env->panels[frame.control_index].items[CONTROL_CLOSE].sound = g_space_env->sounds[2];
+    g_space_env->panels[frame.control_index].items[CONTROL_NEXT_CAMERA].sound = g_space_env->sounds[SPACE_SOUND_BEEP];
+    g_space_env->panels[frame.control_index].items[CONTROL_CLOSE].sound = g_space_env->sounds[SPACE_SOUND_SELECT];
     g_space_env->panels[frame.control_index].items[CONTROL_FIRE_PHASERS].sound = 0;
     g_space_env->panels[frame.control_index].items[CONTROL_FIRE_TORPEDO].sound = 0;
-    g_space_env->panels[frame.control_index].items[CONTROL_GRID_ZOOM_IN].sound = g_space_env->sounds[0];
-    g_space_env->panels[frame.control_index].items[CONTROL_GRID_ZOOM_OUT].sound = g_space_env->sounds[0];
+    g_space_env->panels[frame.control_index].items[CONTROL_GRID_ZOOM_IN].sound = g_space_env->sounds[SPACE_SOUND_BEEP];
+    g_space_env->panels[frame.control_index].items[CONTROL_GRID_ZOOM_OUT].sound = g_space_env->sounds[SPACE_SOUND_BEEP];
   }
   // The first 29 controls are common to all six panels.
   frame.next_control = COMMON_CONTROLS;
@@ -742,7 +743,7 @@ bool spcutil_init_panels(void)
   g_space_env->panels[frame.control_index].items[CONTROL_DELEGATE].enabled = g_space_env->delegate_on;
   screenio_add_checkboxes(&g_space_env->panels[SPACE_PAGE_OVERVIEW],0,ALERT_LEVELS - 1,&frame.next_control);
   screenio_add_picture(&g_space_env->panels[SPACE_PAGE_OVERVIEW],PICTURE_DESTRUCT_CLOCK,&frame.next_control);
-  g_space_env->panels[SPACE_PAGE_OVERVIEW].items[CONTROL_SELF_DESTRUCT].sound = g_space_env->sounds[6];
+  g_space_env->panels[SPACE_PAGE_OVERVIEW].items[CONTROL_SELF_DESTRUCT].sound = g_space_env->sounds[SPACE_SOUND_COMPUTER];
   screenio_link_ring(&g_space_env->panels[SPACE_PAGE_OVERVIEW],FIRST_ALERT_BOX,LAST_ALERT_BOX);
   frame.next_control = COMMON_CONTROLS;
   screenio_add_picture(&g_space_env->panels[SPACE_PAGE_TACTICS],PICTURE_MENU_SCROLL,&frame.next_control);

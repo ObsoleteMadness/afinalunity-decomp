@@ -48,6 +48,8 @@
 #include "space_view.h"
 #include "angles.h"
 #include "tactics.h"
+#define ROLL_AWAY 75.0f                  /**< how fast a ship turns its strongest shield to the target, about each axis */
+#define SIGHT_RANGE 18000.0f             /**< a ship takes a new target within this distance */
 #define MORE_THAN_ANY 9999
 #define SHIELDS 8                        /**< the first units of the Enterprise */
 #define FRAME_DELAY 30                   /**< clock units between two frames: ten a second */
@@ -162,17 +164,17 @@ void anim_face_strongest_shield(CombatShip *ship)
     shield_diff = ship->systems->strongest_shield();
     shield_diff ^= texture_ship_side_of_point(ship, target->motion.position);
     if ((shield_diff & 1) != 0) {
-      rot_cmd[1] = 75.0f;
+      rot_cmd[1] = ROLL_AWAY;
     } else {
       rot_cmd[1] = 0.0f;
     }
     if ((shield_diff & 2) != 0) {
-      rot_cmd[2] = 75.0f;
+      rot_cmd[2] = ROLL_AWAY;
     } else {
       rot_cmd[2] = 0.0f;
     }
     if ((shield_diff & 4) != 0) {
-      rot_cmd[0] = 75.0f;
+      rot_cmd[0] = ROLL_AWAY;
     } else {
       rot_cmd[0] = 0.0f;
     }
@@ -272,7 +274,7 @@ void anim_select_target(CombatShip *ship)
           }
           if (((other->flags & SHIP_FRIENDLY) ? 1 : 0) == 0) {
             if ((((ship->flags & SHIP_ATTACKING) == 0) ? 1 : 0) == 0) {
-              if (vec_distance(ship->motion.position, other->motion.position) <= 18000.0f) {
+              if (vec_distance(ship->motion.position, other->motion.position) <= SIGHT_RANGE) {
                 if (!texture_ship_is_cloaked(other)) {
                   if (ship->target == 0 || other->strength - ship->target->strength > MUCH_STRONGER) {
                     ship->target = other;
@@ -776,8 +778,8 @@ void anim_fire_all(void)
   PanelItem *phaser_btn;
   PanelItem *torp_btn;
 
-  phaser_btn = &((Panel *)(int)g_space_env->panels)[g_space_page].items[16];
-  torp_btn = &((Panel *)(int)g_space_env->panels)[g_space_page].items[17];
+  phaser_btn = &((Panel *)(int)g_space_env->panels)[g_space_page].items[CONTROL_FIRE_PHASERS];
+  torp_btn = &((Panel *)(int)g_space_env->panels)[g_space_page].items[CONTROL_FIRE_TORPEDO];
   if (phaser_btn->on_press != 0) {
     (*phaser_btn->on_press)(phaser_btn->widget);
   }

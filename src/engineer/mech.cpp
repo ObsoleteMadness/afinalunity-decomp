@@ -93,6 +93,19 @@ extern int g_space_flags;  /**< DOS 0x210df4 */
 #include "bridge_sounds.h"
 #include "engineering_art.h"
 #include "combat_art.h"
+#define CLOCK_RATE 291.0f                /**< game clock units a second */
+#define OVERLOAD 0.95                    /**< above this share of its power a unit is overloaded */
+#define NO_HELP_GAUGE 39                 /**< a gauge and a frame of the weapon panel whose help texts are empty */
+#define NO_HELP_FRAME 41
+enum EngineeringPanel { PANEL_POWER = 0, PANEL_WEAPONS = 1, PANEL_SHIELDS = 2, PANEL_SENSORS = 3, PANEL_OTHER = 4 };
+enum EngineeringButton { TO_BRIDGE = 0, TO_TACTICAL = 1, ANSWER_HAIL = 2 };
+/** The ship seen from above and below on each panel, and three more pictures. */
+enum EngineeringPicture {
+    PICTURE_POWER_TOP = 0, PICTURE_POWER_BELOW = 1, PICTURE_WEAPONS_TOP = 2, PICTURE_WEAPONS_BELOW = 3,
+    PICTURE_SHIELDS_TOP = 4, PICTURE_SHIELDS_BELOW = 5, PICTURE_SENSORS_TOP = 6, PICTURE_SENSORS_BELOW = 7,
+    PICTURE_OTHER_TOP = 8, PICTURE_OTHER_BELOW = 9, PICTURE_FUSION_REACTORS = 10, PICTURE_WARP_CORE = 11,
+    PICTURE_UNIT_TABLE = 12
+};
 #define ENGINEERING_BUTTONS 3
 #define ENGINEERING_PANELS 5             /**< power, weapons, shields, sensors, other */
 #define CONTROL_ENGINEERING_DELEGATE 3
@@ -735,11 +748,11 @@ bool mech_build_controls(void)
   g_engineering_env->frames = g_engineering_hotspots;
   g_engineering_env->tabs = g_engineering_panel_buttons;
   g_engineering_env->pictures = g_engineering_labels;
-  g_engineering_env->panels[0].count = POWER_ITEMS;
-  g_engineering_env->panels[1].count = WEAPON_ITEMS;
-  g_engineering_env->panels[2].count = SHIELD_ITEMS;
-  g_engineering_env->panels[3].count = SENSOR_ITEMS;
-  g_engineering_env->panels[4].count = OTHER_ITEMS;
+  g_engineering_env->panels[PANEL_POWER].count = POWER_ITEMS;
+  g_engineering_env->panels[PANEL_WEAPONS].count = WEAPON_ITEMS;
+  g_engineering_env->panels[PANEL_SHIELDS].count = SHIELD_ITEMS;
+  g_engineering_env->panels[PANEL_SENSORS].count = SENSOR_ITEMS;
+  g_engineering_env->panels[PANEL_OTHER].count = OTHER_ITEMS;
   for (panel = 0; panel < ENGINEERING_PANELS; panel++) {
     g_engineering_env->panels[panel].items = (PanelItem *)mem_alloc(g_engineering_env->panels[panel].count * sizeof(PanelItem),"Items?","..\\engineer\\mech.cpp",0x460);
     if (g_engineering_env->panels[panel].items == 0) {
@@ -751,19 +764,19 @@ bool mech_build_controls(void)
     }
   }
   dbgmenu_tools_memory_sanity_check();
-  g_engineering_env->pictures[0].image = g_engineering_env->images[ENG_ART_SHIP_POWER_TOP];
-  g_engineering_env->pictures[1].image = g_engineering_env->images[ENG_ART_SHIP_POWER_BELOW];
-  g_engineering_env->pictures[2].image = g_engineering_env->images[ENG_ART_SHIP_WEAPONS_TOP];
-  g_engineering_env->pictures[3].image = g_engineering_env->images[ENG_ART_SHIP_WEAPONS_BELOW];
-  g_engineering_env->pictures[4].image = g_engineering_env->images[ENG_ART_SHIP_SHIELDS_TOP];
-  g_engineering_env->pictures[5].image = g_engineering_env->images[ENG_ART_SHIP_SHIELDS_BELOW];
-  g_engineering_env->pictures[6].image = g_engineering_env->images[ENG_ART_SHIP_SENSORS_TOP];
-  g_engineering_env->pictures[7].image = g_engineering_env->images[ENG_ART_SHIP_SENSORS_BELOW];
-  g_engineering_env->pictures[8].image = g_engineering_env->images[ENG_ART_SHIP_OTHER_TOP];
-  g_engineering_env->pictures[9].image = g_engineering_env->images[ENG_ART_SHIP_OTHER_BELOW];
-  g_engineering_env->pictures[10].image = g_engineering_env->images[ENG_ART_FUSION_REACTORS];
-  g_engineering_env->pictures[11].image = g_engineering_env->images[ENG_ART_WARP_CORE];
-  g_engineering_env->pictures[12].image = g_engineering_env->images[ENG_ART_UNIT_TABLE];
+  g_engineering_env->pictures[PICTURE_POWER_TOP].image = g_engineering_env->images[ENG_ART_SHIP_POWER_TOP];
+  g_engineering_env->pictures[PICTURE_POWER_BELOW].image = g_engineering_env->images[ENG_ART_SHIP_POWER_BELOW];
+  g_engineering_env->pictures[PICTURE_WEAPONS_TOP].image = g_engineering_env->images[ENG_ART_SHIP_WEAPONS_TOP];
+  g_engineering_env->pictures[PICTURE_WEAPONS_BELOW].image = g_engineering_env->images[ENG_ART_SHIP_WEAPONS_BELOW];
+  g_engineering_env->pictures[PICTURE_SHIELDS_TOP].image = g_engineering_env->images[ENG_ART_SHIP_SHIELDS_TOP];
+  g_engineering_env->pictures[PICTURE_SHIELDS_BELOW].image = g_engineering_env->images[ENG_ART_SHIP_SHIELDS_BELOW];
+  g_engineering_env->pictures[PICTURE_SENSORS_TOP].image = g_engineering_env->images[ENG_ART_SHIP_SENSORS_TOP];
+  g_engineering_env->pictures[PICTURE_SENSORS_BELOW].image = g_engineering_env->images[ENG_ART_SHIP_SENSORS_BELOW];
+  g_engineering_env->pictures[PICTURE_OTHER_TOP].image = g_engineering_env->images[ENG_ART_SHIP_OTHER_TOP];
+  g_engineering_env->pictures[PICTURE_OTHER_BELOW].image = g_engineering_env->images[ENG_ART_SHIP_OTHER_BELOW];
+  g_engineering_env->pictures[PICTURE_FUSION_REACTORS].image = g_engineering_env->images[ENG_ART_FUSION_REACTORS];
+  g_engineering_env->pictures[PICTURE_WARP_CORE].image = g_engineering_env->images[ENG_ART_WARP_CORE];
+  g_engineering_env->pictures[PICTURE_UNIT_TABLE].image = g_engineering_env->images[ENG_ART_UNIT_TABLE];
   for (i = 0; i < GAUGE_COUNT; i++) {
     if (g_engineering_env->gauges[i].flags & GAUGE_LARGE_KNOB) {
       g_engineering_env->gauges[i].image = g_engineering_env->images[ENG_ART_LARGE_KNOB];
@@ -780,49 +793,49 @@ bool mech_build_controls(void)
     g_engineering_env->gauges[i].drawn_marker = -1;
   }
   dbgmenu_tools_memory_sanity_check();
-  g_engineering_env->buttons[0].image = g_engineering_env->images[ENG_ART_BRIDGE];
-  g_engineering_env->buttons[0].pressed_image = g_engineering_env->images[ENG_ART_BRIDGE_PRESSED];
-  g_engineering_env->buttons[1].image = g_engineering_env->images[ENG_ART_TACTICAL];
-  g_engineering_env->buttons[1].pressed_image = g_engineering_env->images[ENG_ART_TACTICAL_PRESSED];
-  g_engineering_env->buttons[2].image = g_engineering_env->images[ENG_ART_HAIL];
-  g_engineering_env->buttons[2].pressed_image = g_engineering_env->images[ENG_ART_HAIL_PRESSED];
+  g_engineering_env->buttons[TO_BRIDGE].image = g_engineering_env->images[ENG_ART_BRIDGE];
+  g_engineering_env->buttons[TO_BRIDGE].pressed_image = g_engineering_env->images[ENG_ART_BRIDGE_PRESSED];
+  g_engineering_env->buttons[TO_TACTICAL].image = g_engineering_env->images[ENG_ART_TACTICAL];
+  g_engineering_env->buttons[TO_TACTICAL].pressed_image = g_engineering_env->images[ENG_ART_TACTICAL_PRESSED];
+  g_engineering_env->buttons[ANSWER_HAIL].image = g_engineering_env->images[ENG_ART_HAIL];
+  g_engineering_env->buttons[ANSWER_HAIL].pressed_image = g_engineering_env->images[ENG_ART_HAIL_PRESSED];
   g_engineering_env->delegate_switch->image = g_engineering_env->images[ENG_ART_DELEGATE];
   g_engineering_env->delegate_switch->pressed_image = g_engineering_env->images[ENG_ART_DELEGATE_PRESSED];
   g_engineering_env->delegate_switch->light = g_engineering_env->images[ENG_ART_ON];
   g_engineering_env->delegate_switch->pressed_light = g_engineering_env->images[ENG_ART_OFF];
-  g_engineering_env->tabs[0].lit_image = g_engineering_env->images[ENG_ART_TAB_POWER_LIT];
-  g_engineering_env->tabs[0].unlit_image = g_engineering_env->images[ENG_ART_TAB_POWER];
-  g_engineering_env->tabs[1].lit_image = g_engineering_env->images[ENG_ART_TAB_WEAPONS_LIT];
-  g_engineering_env->tabs[1].unlit_image = g_engineering_env->images[ENG_ART_TAB_WEAPONS];
-  g_engineering_env->tabs[2].lit_image = g_engineering_env->images[ENG_ART_TAB_SHIELDS_LIT];
-  g_engineering_env->tabs[2].unlit_image = g_engineering_env->images[ENG_ART_TAB_SHIELDS];
-  g_engineering_env->tabs[3].lit_image = g_engineering_env->images[ENG_ART_TAB_SENSORS_LIT];
-  g_engineering_env->tabs[3].unlit_image = g_engineering_env->images[ENG_ART_TAB_SENSORS];
-  g_engineering_env->tabs[4].lit_image = g_engineering_env->images[ENG_ART_TAB_OTHER_LIT];
-  g_engineering_env->tabs[4].unlit_image = g_engineering_env->images[ENG_ART_TAB_OTHER];
+  g_engineering_env->tabs[PANEL_POWER].lit_image = g_engineering_env->images[ENG_ART_TAB_POWER_LIT];
+  g_engineering_env->tabs[PANEL_POWER].unlit_image = g_engineering_env->images[ENG_ART_TAB_POWER];
+  g_engineering_env->tabs[PANEL_WEAPONS].lit_image = g_engineering_env->images[ENG_ART_TAB_WEAPONS_LIT];
+  g_engineering_env->tabs[PANEL_WEAPONS].unlit_image = g_engineering_env->images[ENG_ART_TAB_WEAPONS];
+  g_engineering_env->tabs[PANEL_SHIELDS].lit_image = g_engineering_env->images[ENG_ART_TAB_SHIELDS_LIT];
+  g_engineering_env->tabs[PANEL_SHIELDS].unlit_image = g_engineering_env->images[ENG_ART_TAB_SHIELDS];
+  g_engineering_env->tabs[PANEL_SENSORS].lit_image = g_engineering_env->images[ENG_ART_TAB_SENSORS_LIT];
+  g_engineering_env->tabs[PANEL_SENSORS].unlit_image = g_engineering_env->images[ENG_ART_TAB_SENSORS];
+  g_engineering_env->tabs[PANEL_OTHER].lit_image = g_engineering_env->images[ENG_ART_TAB_OTHER_LIT];
+  g_engineering_env->tabs[PANEL_OTHER].unlit_image = g_engineering_env->images[ENG_ART_TAB_OTHER];
   dbgmenu_tools_memory_sanity_check();
   for (i = 0; i < ENGINEERING_PANELS; i++) {
     g_engineering_env->tabs[i].lit = 0;
   }
-  mech_build_panel_items(&g_engineering_env->panels[0],POWER_CONTROLS);
-  mech_build_panel_items(&g_engineering_env->panels[1],WEAPON_CONTROLS);
-  g_engineering_env->panels[1].items[39].help_text = "";
-  g_engineering_env->panels[1].items[41].help_text = "";
-  mech_build_panel_items(&g_engineering_env->panels[2],SHIELD_CONTROLS);
-  mech_build_panel_items(&g_engineering_env->panels[3],SENSOR_CONTROLS);
-  mech_build_panel_items(&g_engineering_env->panels[4],OTHER_CONTROLS);
-  g_engineering_env->panels[0].items[52].type = PANEL_IMAGE;
-  g_engineering_env->panels[0].items[52].widget = &g_engineering_env->pictures[10];
-  g_engineering_env->panels[0].items[52].left = g_engineering_env->pictures[10].left;
-  g_engineering_env->panels[0].items[52].top = g_engineering_env->pictures[10].top;
-  g_engineering_env->panels[0].items[52].right = g_engineering_env->pictures[10].right;
-  g_engineering_env->panels[0].items[52].bottom = g_engineering_env->pictures[10].bottom;
-  g_engineering_env->panels[0].items[53].type = PANEL_IMAGE;
-  g_engineering_env->panels[0].items[53].widget = &g_engineering_env->pictures[11];
-  g_engineering_env->panels[0].items[53].left = g_engineering_env->pictures[11].left;
-  g_engineering_env->panels[0].items[53].top = g_engineering_env->pictures[11].top;
-  g_engineering_env->panels[0].items[53].right = g_engineering_env->pictures[11].right;
-  g_engineering_env->panels[0].items[53].bottom = g_engineering_env->pictures[11].bottom;
+  mech_build_panel_items(&g_engineering_env->panels[PANEL_POWER],POWER_CONTROLS);
+  mech_build_panel_items(&g_engineering_env->panels[PANEL_WEAPONS],WEAPON_CONTROLS);
+  g_engineering_env->panels[PANEL_WEAPONS].items[NO_HELP_GAUGE].help_text = "";
+  g_engineering_env->panels[PANEL_WEAPONS].items[NO_HELP_FRAME].help_text = "";
+  mech_build_panel_items(&g_engineering_env->panels[PANEL_SHIELDS],SHIELD_CONTROLS);
+  mech_build_panel_items(&g_engineering_env->panels[PANEL_SENSORS],SENSOR_CONTROLS);
+  mech_build_panel_items(&g_engineering_env->panels[PANEL_OTHER],OTHER_CONTROLS);
+  g_engineering_env->panels[PANEL_POWER].items[POWER_ITEMS - 2].type = PANEL_IMAGE;
+  g_engineering_env->panels[PANEL_POWER].items[POWER_ITEMS - 2].widget = &g_engineering_env->pictures[PICTURE_FUSION_REACTORS];
+  g_engineering_env->panels[PANEL_POWER].items[POWER_ITEMS - 2].left = g_engineering_env->pictures[PICTURE_FUSION_REACTORS].left;
+  g_engineering_env->panels[PANEL_POWER].items[POWER_ITEMS - 2].top = g_engineering_env->pictures[PICTURE_FUSION_REACTORS].top;
+  g_engineering_env->panels[PANEL_POWER].items[POWER_ITEMS - 2].right = g_engineering_env->pictures[PICTURE_FUSION_REACTORS].right;
+  g_engineering_env->panels[PANEL_POWER].items[POWER_ITEMS - 2].bottom = g_engineering_env->pictures[PICTURE_FUSION_REACTORS].bottom;
+  g_engineering_env->panels[PANEL_POWER].items[POWER_ITEMS - 1].type = PANEL_IMAGE;
+  g_engineering_env->panels[PANEL_POWER].items[POWER_ITEMS - 1].widget = &g_engineering_env->pictures[PICTURE_WARP_CORE];
+  g_engineering_env->panels[PANEL_POWER].items[POWER_ITEMS - 1].left = g_engineering_env->pictures[PICTURE_WARP_CORE].left;
+  g_engineering_env->panels[PANEL_POWER].items[POWER_ITEMS - 1].top = g_engineering_env->pictures[PICTURE_WARP_CORE].top;
+  g_engineering_env->panels[PANEL_POWER].items[POWER_ITEMS - 1].right = g_engineering_env->pictures[PICTURE_WARP_CORE].right;
+  g_engineering_env->panels[PANEL_POWER].items[POWER_ITEMS - 1].bottom = g_engineering_env->pictures[PICTURE_WARP_CORE].bottom;
   dbgmenu_tools_memory_sanity_check();
   return 1;
 }
@@ -917,11 +930,11 @@ void mech_build_panel_items(Panel *panel, int first_label, int second_label,
   ++item_index;
 
   panel->items[item_index].type = PANEL_IMAGE;
-  panel->items[item_index].widget = &g_engineering_env->pictures[12];
-  panel->items[item_index].left = g_engineering_env->pictures[12].left;
-  panel->items[item_index].top = g_engineering_env->pictures[12].top;
-  panel->items[item_index].right = g_engineering_env->pictures[12].right;
-  panel->items[item_index].bottom = g_engineering_env->pictures[12].bottom;
+  panel->items[item_index].widget = &g_engineering_env->pictures[PICTURE_UNIT_TABLE];
+  panel->items[item_index].left = g_engineering_env->pictures[PICTURE_UNIT_TABLE].left;
+  panel->items[item_index].top = g_engineering_env->pictures[PICTURE_UNIT_TABLE].top;
+  panel->items[item_index].right = g_engineering_env->pictures[PICTURE_UNIT_TABLE].right;
+  panel->items[item_index].bottom = g_engineering_env->pictures[PICTURE_UNIT_TABLE].bottom;
   panel->items[item_index].help_text = 0;
 
   dbgmenu_tools_memory_sanity_check();
@@ -1022,13 +1035,13 @@ void mech_draw_unit_info(EngineeringUnit *unit,char force)
   }
   if ((unsigned long)unit->type == UNIT_WARP_CORE) {
     if (ratio >= 0.95) {
-      ratio = (ratio - 0.95) * 8.0 + 1.0;
+      ratio = (ratio - OVERLOAD) * 8.0 + 1.0;
     }
     g_mech_drawn_unit_power = (int)(ratio * 100.0 * condition);
   }
   else if ((unsigned long)unit->type == UNIT_FUSION_REACTOR) {
     if (ratio >= 0.95) {
-      ratio = (ratio - 0.95) * 16.0 + 1.0;
+      ratio = (ratio - OVERLOAD) * 16.0 + 1.0;
     }
     g_mech_drawn_unit_power = (int)(ratio * 25.0 * condition);
   }
@@ -1056,12 +1069,12 @@ void mech_draw_unit_info(EngineeringUnit *unit,char force)
       crt_sprintf(text,"%3.2f",*&g_mech_drawn_unit_power / 1.334);
       screen_draw_string(PRESENT_POWER,text);
       screen_draw_string(PRESENT_POWER_UNIT,"MW");
-      ratio = unit->charge_interval / 291.0f;
+      ratio = unit->charge_interval / CLOCK_RATE;
       ratio = unit->max_power * ratio;
       crt_sprintf(text,"%3.3f",ratio);
       screen_draw_string(CHARGE_TIME,text);
       screen_draw_string(CHARGE_TIME_UNIT,"sec");
-      ratio = unit->discharge_interval / 291.0f;
+      ratio = unit->discharge_interval / CLOCK_RATE;
       ratio = unit->max_power * ratio;
       crt_sprintf(text,"%3.3f",ratio);
       screen_draw_string(DISCHARGE_TIME,text);
@@ -1076,7 +1089,7 @@ void mech_draw_unit_info(EngineeringUnit *unit,char force)
       crt_sprintf(text,"%d",g_mech_drawn_unit_power);
       screen_draw_string(PRESENT_POWER,text);
       screen_draw_string(PRESENT_POWER_UNIT,"loaded");
-      ratio = unit->charge_interval / 291.0f;
+      ratio = unit->charge_interval / CLOCK_RATE;
       ratio = unit->max_power * ratio;
       crt_sprintf(text,"%3.3f",ratio);
       screen_draw_string(CHARGE_TIME,text);

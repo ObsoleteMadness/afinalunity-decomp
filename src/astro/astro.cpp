@@ -154,6 +154,20 @@ extern WarpFuelState g_warp_state;  /**< DOS 0x210980 */
 extern char *g_universe_text_buf;  /**< DOS 0x210698 */
 #include "bridge_sounds.h"
 #include "astro_art.h"
+#define KM_PER_UNIT 87600000.0           /**< of the galaxy, as the course panel counts */
+#define IMPULSE_RANGE 512000.0
+/* Travel times count years of twelve months of 30 days. */
+#define DAYS_A_YEAR 360.0
+#define DAYS_A_MONTH 30.0
+#define HOURS_A_DAY 24.0
+#define MINUTES_A_DAY 1440.0
+#define SECONDS_A_DAY 86400.0
+#define PART_YEARS 0                     /**< places in AstroScreen::distance_parts */
+#define PART_MONTHS 1
+#define PART_DAYS 2
+#define PART_HOURS 3
+#define PART_MINUTES 4
+#define PART_SECONDS 5
 #define START_ELEVATION 6                /**< degrees the star map opens with */
 #define START_AZIMUTH 3
 #define SLICE_ELEVATION 3                /**< and those of the side view */
@@ -1463,12 +1477,12 @@ void astro_plot_course(signed char under_way)
     g_ast->destination_system.y = route.sector.y;
     g_ast->destination_system.x = route.sector.x;
     g_ast->journey_start = g_game_clock;
-    days = g_astro_screen.distance_parts[0] * 360.0;
-    days += g_astro_screen.distance_parts[1] * 30.0;
-    days += g_astro_screen.distance_parts[2];
-    days += g_astro_screen.distance_parts[3] / 24.0;
-    days += g_astro_screen.distance_parts[4] / 1440.0;
-    days += g_astro_screen.distance_parts[5] / 86400.0;
+    days = g_astro_screen.distance_parts[PART_YEARS] * DAYS_A_YEAR;
+    days += g_astro_screen.distance_parts[PART_MONTHS] * DAYS_A_MONTH;
+    days += g_astro_screen.distance_parts[PART_DAYS];
+    days += g_astro_screen.distance_parts[PART_HOURS] / HOURS_A_DAY;
+    days += g_astro_screen.distance_parts[PART_MINUTES] / MINUTES_A_DAY;
+    days += g_astro_screen.distance_parts[PART_SECONDS] / SECONDS_A_DAY;
     LIMIT_JOURNEY_DAYS(days);
     g_ast->journey_total = days;
     if (g_astro_screen.speed_mode == 0) {
@@ -1792,7 +1806,7 @@ bool astro_can_engage(void)
     }
     return 1;
   }
-  else if (g_astro_screen.distance_km > 512000.0) {
+  else if (g_astro_screen.distance_km > IMPULSE_RANGE) {
     if (warp_ok) {
       voice_play(g_voice_too_far_for_impulse,1);
     }
@@ -1829,16 +1843,16 @@ bool astro_engage(signed char under_way)
     long dy = g_ast->destination_space.y - g_ast->origin_space.y;
     long dz = g_ast->destination_space.z - g_ast->origin_space.z;
     double distance = sqrt(dx * dx + dy * dy + dz * dz);
-    double km = distance * 87600000.0;
+    double km = distance * KM_PER_UNIT;
     g_astro_screen.distance_km = km;
     g_astro_screen.distance = distance;
     astro_update_travel_time();
-    float days = g_astro_screen.distance_parts[0] * 360.0;
-    days = days + g_astro_screen.distance_parts[1] * 30.0;
-    days += g_astro_screen.distance_parts[2];
-    days = days + g_astro_screen.distance_parts[3] / 24.0;
-    days = days + g_astro_screen.distance_parts[4] / 1440.0;
-    days += g_astro_screen.distance_parts[5] / 86400.0;
+    float days = g_astro_screen.distance_parts[PART_YEARS] * DAYS_A_YEAR;
+    days = days + g_astro_screen.distance_parts[PART_MONTHS] * DAYS_A_MONTH;
+    days += g_astro_screen.distance_parts[PART_DAYS];
+    days = days + g_astro_screen.distance_parts[PART_HOURS] / HOURS_A_DAY;
+    days = days + g_astro_screen.distance_parts[PART_MINUTES] / MINUTES_A_DAY;
+    days += g_astro_screen.distance_parts[PART_SECONDS] / SECONDS_A_DAY;
     LIMIT_JOURNEY_DAYS(days);
     g_ast->journey_total = days;
     long sx = g_ast->destination_space.x - g_ast->origin_space.x;
@@ -2817,7 +2831,7 @@ void astro_update_distance(void)
     dy = g_ast->current_space.y - (g_astro_screen.space_cell.y * CELL_LIGHT_YEARS + g_astro_screen.sector_cell.y);
     dz = g_ast->current_space.z - (g_astro_screen.space_cell.z * CELL_LIGHT_YEARS + g_astro_screen.sector_cell.z);
     distance = sqrt(dx * dx + dy * dy + dz * dz);
-    km = distance * 87600000.0;
+    km = distance * KM_PER_UNIT;
     from = astro_point_key(g_ast->current_system.z,g_ast->current_system.y,g_ast->current_system.x);
     to = astro_point_key(g_astro_screen.selected_system.x,g_astro_screen.selected_system.y,g_astro_screen.selected_system.z);
     if (km == 0.0) {
@@ -2852,15 +2866,15 @@ void astro_update_travel_time(void)
   long speed;
 
   speed = g_astro_screen.speed_mode == 0 ? g_astro_screen.warp : g_astro_screen.impulse;
-  astro_estimate_travel_time(&g_warp_state,speed,g_astro_screen.distance_km,&g_astro_screen.distance_parts[0],
-                &g_astro_screen.distance_parts[1],&g_astro_screen.distance_parts[2],&g_astro_screen.distance_parts[3],
-                &g_astro_screen.distance_parts[4],&g_astro_screen.distance_parts[5]);
-  g_astro_screen.impulse_power = astro_estimate_impulse_power(&g_warp_state,speed,g_astro_screen.distance_parts[0],
-                g_astro_screen.distance_parts[1],g_astro_screen.distance_parts[2],g_astro_screen.distance_parts[3],
-                g_astro_screen.distance_parts[4],g_astro_screen.distance_parts[5]);
-  g_astro_screen.warp_power = astro_estimate_warp_power(&g_warp_state,speed,g_astro_screen.distance_parts[0],
-                g_astro_screen.distance_parts[1],g_astro_screen.distance_parts[2],g_astro_screen.distance_parts[3],
-                g_astro_screen.distance_parts[4],g_astro_screen.distance_parts[5]);
+  astro_estimate_travel_time(&g_warp_state,speed,g_astro_screen.distance_km,&g_astro_screen.distance_parts[PART_YEARS],
+                &g_astro_screen.distance_parts[PART_MONTHS],&g_astro_screen.distance_parts[PART_DAYS],&g_astro_screen.distance_parts[PART_HOURS],
+                &g_astro_screen.distance_parts[PART_MINUTES],&g_astro_screen.distance_parts[PART_SECONDS]);
+  g_astro_screen.impulse_power = astro_estimate_impulse_power(&g_warp_state,speed,g_astro_screen.distance_parts[PART_YEARS],
+                g_astro_screen.distance_parts[PART_MONTHS],g_astro_screen.distance_parts[PART_DAYS],g_astro_screen.distance_parts[PART_HOURS],
+                g_astro_screen.distance_parts[PART_MINUTES],g_astro_screen.distance_parts[PART_SECONDS]);
+  g_astro_screen.warp_power = astro_estimate_warp_power(&g_warp_state,speed,g_astro_screen.distance_parts[PART_YEARS],
+                g_astro_screen.distance_parts[PART_MONTHS],g_astro_screen.distance_parts[PART_DAYS],g_astro_screen.distance_parts[PART_HOURS],
+                g_astro_screen.distance_parts[PART_MINUTES],g_astro_screen.distance_parts[PART_SECONDS]);
   if (g_astro_warp_impulse_button != 0) {
     g_astro_warp_impulse_button->flags |= WIN_REDRAW;
   }

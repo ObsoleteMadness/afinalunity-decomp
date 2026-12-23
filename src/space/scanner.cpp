@@ -33,8 +33,12 @@
 #include "tactical_controls.h"
 #include <stddef.h>
 #include "palette.h"
+#include "sensor_systems.h"
+#define GAUGE_VALUES 32                  /**< room for the gauges' values; ten are not used */
+#define KM_PER_UNIT 27.0f
+/** Rows of the text table: the ship's own first, then the target's. */
+enum { ROW_MARK = 2, ROW_HEADING = 3, ROW_OWN_SPEED = 4, ROW_RANGE = 5, ROW_BEARING = 6, ROW_SPEED = 7, ROW_CLASS = 8 };
 #define SHIP_POSITION_AT (offsetof(CombatShip, motion) + offsetof(ShipMotion, position))
-#define SHIELD_GAUGES 7
 #define LAST_CELL 5
 #define LIT_SHADE 31                     /**< colours go up to 63: a lamp that is on is in the upper half */
 #define LOG_LINE_LENGTH 50
@@ -45,7 +49,6 @@
 /** The lamps of the sensor page (SpcEnv::animations): where the target is, or which weapon is damaged. */
 enum { LAMP_ABOVE, LAMP_BELOW, LAMP_AHEAD, LAMP_ASTERN, LAMP_PORT, LAMP_STARBOARD, LAMP_FORE_TUBE, LAMP_AFT_TUBE };
 #define MESSAGE_LEFT 0x82
-#define SENSOR_GAUGES 11                /**< gauges of a target on the sensor page */
 #define MESSAGE_LINES 15                /**< in the ring of messages */
 
 /* Rectangles of the screen: left, top, right, bottom. */
@@ -127,7 +130,7 @@ void scanner_draw_readout(int view)
   CombatShip *target;
   CombatShip *other;
   EngineeringUnit *units;
-  float system_gauges[32];
+  float system_gauges[GAUGE_VALUES];
   char text[52];
   int changed;
   int cell;
@@ -157,7 +160,7 @@ void scanner_draw_readout(int view)
     }
     units = target->systems->units;
     camera_target_system_gauges(units,system_gauges);
-    scanner_draw_text_cell(&rows[8],g_text_chodak_warship[target->ship_class],0);
+    scanner_draw_text_cell(&rows[ROW_CLASS],g_text_chodak_warship[target->ship_class],0);
   }
   else {
     target = g_combat_state->target;
@@ -176,14 +179,14 @@ void scanner_draw_readout(int view)
     cpputils_fill_rect(SYSTEM_READOUT,0);
     if (target->ship_class == SHIP_CHODAK || target->ship_class == SHIP_PROBE) {
       if (g_ship_explosion_active) {
-        scanner_draw_text_cell(&rows[8],g_text_chodak_warship[target->ship_class],0);
+        scanner_draw_text_cell(&rows[ROW_CLASS],g_text_chodak_warship[target->ship_class],0);
       }
       else {
-        scanner_draw_text_cell(&rows[8],"Alien vessel",0);
+        scanner_draw_text_cell(&rows[ROW_CLASS],"Alien vessel",0);
       }
     }
     else {
-      scanner_draw_text_cell(&rows[8],g_text_chodak_warship[target->ship_class],0);
+      scanner_draw_text_cell(&rows[ROW_CLASS],g_text_chodak_warship[target->ship_class],0);
     }
     if (cell >= 0 && cell <= LAST_CELL) {
       crt_sprintf(text,"%s",units[cell].name);
@@ -193,7 +196,7 @@ void scanner_draw_readout(int view)
       screen_mark_dirty(SYSTEM_READOUT);
     }
     if ((g_combat_state->player->flags & SHIP_SENSORS_WEAK) ? 1 : 0) {
-      memset(&system_gauges[18],0,2 * SHIELD_GAUGES * sizeof(float));
+      memset(&system_gauges[2 * SENSOR_WARP],0,(GAUGE_VALUES - 2 * SENSOR_WARP) * sizeof(float));
     }
   }
   if (other != 0) {
@@ -203,12 +206,12 @@ void scanner_draw_readout(int view)
     Vec3f delta;
     float speed;
 
-    crt_sprintf(text,"%d",(int)(range * 27.0f));
-    scanner_draw_text_cell(&rows[5],text,COLOR_BLUE_1);
+    crt_sprintf(text,"%d",(int)(range * KM_PER_UNIT));
+    scanner_draw_text_cell(&rows[ROW_RANGE],text,COLOR_BLUE_1);
     screen_draw_string(0x1bd,0x153,"Km");
     scanner_bearing_to_ship(other,target,(int *)&bearing,(int *)&mark);
     crt_sprintf(text,"%3d",(int)angle_to_degrees(target->motion.angles[0]));
-    scanner_draw_text_cell(&rows[6],text,COLOR_BLUE_1);
+    scanner_draw_text_cell(&rows[ROW_BEARING],text,COLOR_BLUE_1);
     screen_draw_string(0x1a5,0x18b,"MK");
     crt_sprintf(text,"%3d",(int)angle_to_degrees(target->motion.angles[1]));
     screen_draw_string(0x1b8,0x18b,text);
@@ -220,7 +223,7 @@ void scanner_draw_readout(int view)
       speed = -speed;
     }
     crt_sprintf(text,"%1.2f",speed / 1000.0);
-    scanner_draw_text_cell(&rows[7],text,COLOR_BLUE_1);
+    scanner_draw_text_cell(&rows[ROW_SPEED],text,COLOR_BLUE_1);
     crt_sprintf(text,"%.2f",target->motion.speed / 1000.0);
     screen_draw_string(0x1a0,0x1c3,"c");
     screen_draw_string(0x1af,0x1c3,":");
@@ -328,10 +331,10 @@ void scanner_draw_shields(void)
       scanner_draw_text_cell(&rows[1],text,COLOR_BLUE_1);
       screen_draw_string(SHIELD_POWER_UNIT,"MW");
     }
-    scanner_draw_number_cell(&rows[2],angle_to_degrees(own->motion.angles[1]),COLOR_BLUE_1);
-    scanner_draw_number_cell(&rows[3],angle_to_degrees(own->motion.angles[0]),COLOR_BLUE_1);
+    scanner_draw_number_cell(&rows[ROW_MARK],angle_to_degrees(own->motion.angles[1]),COLOR_BLUE_1);
+    scanner_draw_number_cell(&rows[ROW_HEADING],angle_to_degrees(own->motion.angles[0]),COLOR_BLUE_1);
     crt_sprintf(text,"%.2f",own->motion.speed / SCANNER_DORSAL_UNIT_DIVISOR);
-    scanner_draw_text_cell(&rows[4],text,COLOR_BLUE_1);
+    scanner_draw_text_cell(&rows[ROW_OWN_SPEED],text,COLOR_BLUE_1);
     screen_draw_string(SPEED_UNIT,"c");
     screen_restore_text_state();
   }

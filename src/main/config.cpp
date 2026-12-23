@@ -24,11 +24,12 @@
 #include "screen.h"
 #include "sounds.h"
 #include "sttng.h"
+#define OPTION_DOUBLE_SCREEN 13          /**< its variable is set at run time */
 #define LINE_BYTES 1024
 #define LONGEST_PATH 143
 #define OPTION_COUNT 18                 /**< the options that a configuration file can set */
 
-/** Screen-doubling option flag; the target pointer of g_options[13] in the INI table. [dec] (DOS 0x158398) */
+/** Screen-doubling option flag; the target pointer of g_options[OPTION_DOUBLE_SCREEN] in the INI table. [dec] (DOS 0x158398) */
 
 extern "C" {
 char *fgets(char *s, int n, FILE *f);
@@ -60,7 +61,7 @@ extern "C" int g_screen_double_flag;  /**< DOS 0x158398 */
  *  @note Looks out of place in this file: probably an inline function of a header, of which the compiler left one copy in the first module that used it. [inf] */
 void adminmnu_bind_doubling_option(void)
 {
-  g_options[13].target = &g_screen_double_flag;
+  g_options[OPTION_DOUBLE_SCREEN].target = &g_screen_double_flag;
 }
 
 /** @brief Reads the STTNG.INI option file (creating defaults if missing).

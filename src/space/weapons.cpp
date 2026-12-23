@@ -48,6 +48,10 @@
 #include "colors.h"
 #include "astro_codes.h"
 #include "space_view.h"
+#define HEARING_RANGE 8500.0             /**< a phaser farther from the camera is not heard */
+#define PHASER_RANGE 11250.0f
+#define TORPEDO_SPEED 525.0f
+#define TORPEDO_TOO_NEAR 1000.0f
 #define GLOW_HALF 4
 #define HIT_LEVEL 4                      /**< the beam's picture has grown long enough to reach the target */
 
@@ -121,9 +125,9 @@ extern int g_torpedo_count;  /**< DOS 0x210e90 */
 extern TorpedoFlight *g_torpedoes;  /**< DOS 0x210e98 */
 
 
-#define WEAPONS_AUDIO_MAX_DISTANCE 8500.0
+#define WEAPONS_AUDIO_MAX_DISTANCE HEARING_RANGE
 
-#define WEAPONS_AUDIO_RANGE 8500.0
+#define WEAPONS_AUDIO_RANGE HEARING_RANGE
 
 #define WEAPONS_RANGE_SCALE 2.0f
 
@@ -496,7 +500,7 @@ enum { ENTERPRISE_FORE_LAUNCHER = 6, ENTERPRISE_AFT_LAUNCHER = 7 };
 
 #define LAUNCH_ABS(x) ((x) > 0.0f ? (x) : -(x))
 /** Distance ahead of the ship at which a torpedo appears: grows with the speed. */
-#define LAUNCH_SPEED(speed,add,limit) (LAUNCH_ABS(speed) + (add) > (limit) ? LAUNCH_ABS(speed) + (add) : 525.0f)
+#define LAUNCH_SPEED(speed,add,limit) (LAUNCH_ABS(speed) + (add) > (limit) ? LAUNCH_ABS(speed) + (add) : TORPEDO_SPEED)
 
 /** Queue a torpedo salvo, apply launch spread and update both ships' combat state.
  *  @note DOS VA 0x85e1a, 2772 bytes. */
@@ -572,7 +576,7 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
           }
         }
         else {
-          if (vec_distance(ship->motion.position,ship->target->motion.position) < 1000.0f) {
+          if (vec_distance(ship->motion.position,ship->target->motion.position) < TORPEDO_TOO_NEAR) {
             if (ship->ship_class == SHIP_ENTERPRISE) {
               if (!g_space_env->delegate_on) {
                 sound_cue_play(CUE_BLAST_RADIUS,0);
@@ -611,20 +615,20 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
               if (launcher == ENTERPRISE_AFT_LAUNCHER) {
                 if (ship->motion.speed > 0.0f) {
                   mono_print("Aft-\n");
-                  torpedo->speed = LAUNCH_SPEED(ship->motion.speed,-525.0f,525.0f);
+                  torpedo->speed = LAUNCH_SPEED(ship->motion.speed,-TORPEDO_SPEED,TORPEDO_SPEED);
                 }
                 else {
                   mono_print("Aft+\n");
-                  torpedo->speed = LAUNCH_SPEED(ship->motion.speed,525.0f,525.0f);
+                  torpedo->speed = LAUNCH_SPEED(ship->motion.speed,TORPEDO_SPEED,TORPEDO_SPEED);
                 }
               }
               else if (0.0f > ship->motion.speed) {
                 mono_print("Fore-\n");
-                torpedo->speed = LAUNCH_SPEED(ship->motion.speed,-525.0f,525.0f);
+                torpedo->speed = LAUNCH_SPEED(ship->motion.speed,-TORPEDO_SPEED,TORPEDO_SPEED);
               }
               else {
                 mono_print("Fore+\n");
-                torpedo->speed = LAUNCH_SPEED(ship->motion.speed,525.0f,525.0f);
+                torpedo->speed = LAUNCH_SPEED(ship->motion.speed,TORPEDO_SPEED,TORPEDO_SPEED);
               }
               torpedo->flight_range = vec_distance(ship->motion.position,ship->target->motion.position) * 0.5;
               weapons_ship_hardpoint(ship,torpedo->position,0);
@@ -1105,7 +1109,7 @@ void weapons_fire_phasers(CombatShip *ship)
     anim_tactical_ai_enable();
   }
   distance = vec_distance(ship->motion.position,ship->target->motion.position);
-  if (distance > 11250.0f) {
+  if (distance > PHASER_RANGE) {
     if (by_player != 0) {
       sound_cue_play(CUE_OUT_OF_RANGE_2,0);
     }
@@ -1181,11 +1185,11 @@ void weapons_fire_phasers(CombatShip *ship)
 
       camera_get_position(camera);
       range = vec_distance(ship->motion.position,camera);
-      if (range > 8500.0) {
+      if (range > HEARING_RANGE) {
         volume = 0.0f;
       }
       else {
-        volume = *&g_sound_volume * ((8500.0 - range) / 8500.0);
+        volume = *&g_sound_volume * ((HEARING_RANGE - range) / HEARING_RANGE);
       }
       units_control_audio((char *)ship->phaser_sound,UNIT_AUDIO_SAMPLE,SPEAKER_SOUND,0,(int)volume);
     }

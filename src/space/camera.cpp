@@ -40,6 +40,8 @@
 #include "cues.h"
 #include "combat_art.h"
 #include "astro_codes.h"
+#include "sensor_systems.h"
+#define TRAIL_END 30                     /**< the oldest place of a ship's trail */
 #define WARP_NEEDS_REACTORS 75           /**< percent */
 #define WARP_NEEDS_ENGINES 50
 #define WARP_NEEDS_NACELLE 750           /**< of 1000 */
@@ -818,12 +820,12 @@ bool camera_place_behind_turret(void)
   float pos_z;
 
   ship = g_camera->current_shot->ship;
-  pos_x = ship->trail[30].position[0];
-  pos_y = ship->trail[30].position[1];
-  pos_z = ship->trail[30].position[2];
-  ang_x = ship->trail[30].angles[0];
-  ang_y = ship->trail[30].angles[1];
-  ang_z = ship->trail[30].angles[2];
+  pos_x = ship->trail[TRAIL_END].position[0];
+  pos_y = ship->trail[TRAIL_END].position[1];
+  pos_z = ship->trail[TRAIL_END].position[2];
+  ang_x = ship->trail[TRAIL_END].angles[0];
+  ang_y = ship->trail[TRAIL_END].angles[1];
+  ang_z = ship->trail[TRAIL_END].angles[2];
   ang_x &= ANGLE_MASK;
   ang_y &= ANGLE_MASK;
   ang_z &= ANGLE_MASK;
@@ -1307,26 +1309,26 @@ void camera_map_scanner_units(EngineeringUnit **out, EngineeringUnit *units, uin
 {
   switch (ship_class) {
   case SHIP_ENTERPRISE:
-    out[9] = &units[ENT_PORT_WARP];
-    out[5] = &units[ENT_MAIN_IMPULSE];
-    out[10] = &units[ENT_VENTRAL_PHASERS];
-    out[7] = &units[ENT_FORE_PHASERS];
-    out[8] = &units[ENT_FORE_TORPEDO];
-    out[6] = &units[ENT_AFT_TORPEDO];
-    out[4] = &units[ENT_WARP_CORE];
+    out[SENSOR_WARP] = &units[ENT_PORT_WARP];
+    out[SENSOR_IMPULSE] = &units[ENT_MAIN_IMPULSE];
+    out[SENSOR_FORE_PHASERS] = &units[ENT_VENTRAL_PHASERS];
+    out[SENSOR_AFT_PHASERS] = &units[ENT_FORE_PHASERS];
+    out[SENSOR_FORE_TORPEDO] = &units[ENT_FORE_TORPEDO];
+    out[SENSOR_AFT_TORPEDO] = &units[ENT_AFT_TORPEDO];
+    out[SENSOR_POWER] = &units[ENT_WARP_CORE];
     break;
   case SHIP_CHODAK:
   case SHIP_ROMULAN:
   case SHIP_KLINGON:
   case SHIP_MOTHER:
   default:
-    out[9] = &units[SHIP_WARP];
-    out[5] = &units[SHIP_IMPULSE];
-    out[10] = &units[SHIP_FORE_PHASERS];
-    out[7] = &units[SHIP_AFT_PHASERS];
-    out[8] = &units[SHIP_FORE_TORPEDO];
-    out[6] = &units[SHIP_AFT_TORPEDO];
-    out[4] = &units[SHIP_WARP_CORE];
+    out[SENSOR_WARP] = &units[SHIP_WARP];
+    out[SENSOR_IMPULSE] = &units[SHIP_IMPULSE];
+    out[SENSOR_FORE_PHASERS] = &units[SHIP_FORE_PHASERS];
+    out[SENSOR_AFT_PHASERS] = &units[SHIP_AFT_PHASERS];
+    out[SENSOR_FORE_TORPEDO] = &units[SHIP_FORE_TORPEDO];
+    out[SENSOR_AFT_TORPEDO] = &units[SHIP_AFT_TORPEDO];
+    out[SENSOR_POWER] = &units[SHIP_WARP_CORE];
     break;
   }
 }
@@ -1344,47 +1346,47 @@ void camera_target_system_gauges(EngineeringUnit *ship,float *gauges)
   ids[1] = ENT_PORT_IMPULSE;
   ids[2] = ENT_STARBOARD_IMPULSE;
   ids[3] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[10]);
+  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_IMPULSE]);
   ids[0] = ENT_PORT_WARP;
   ids[1] = ENT_STARBOARD_WARP;
   ids[2] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[18]);
+  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_WARP]);
   ids[0] = ENT_DORSAL_PHASERS;
   ids[1] = ENT_FORE_PHASERS;
   ids[2] = ENT_PORT_PHASERS;
   ids[3] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[20]);
+  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_FORE_PHASERS]);
   ids[0] = ENT_VENTRAL_PHASERS;
   ids[1] = ENT_AFT_PHASERS;
   ids[2] = ENT_STARBOARD_PHASERS;
   ids[3] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[14]);
+  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_AFT_PHASERS]);
   ids[0] = ENT_POWER_GRID;
   ids[1] = ENT_FUSION_REACTOR;
   ids[2] = ENT_WARP_CORE;
   ids[3] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[8]);
+  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_POWER]);
   ids[0] = ENT_FORE_TORPEDO;
   ids[1] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[16]);
+  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_FORE_TORPEDO]);
   ids[0] = ENT_AFT_TORPEDO;
   ids[1] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[12]);
+  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_AFT_TORPEDO]);
   ids[0] = ENT_DORSAL_FORE_SHIELD;
   ids[1] = ENT_VENTRAL_FORE_SHIELD;
   ids[2] = ENT_HULL_SHIELD;
   ids[3] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[6]);
+  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_FORE_SHIELDS]);
   ids[0] = ENT_DORSAL_AFT_SHIELD;
   ids[1] = ENT_VENTRAL_AFT_SHIELD;
   ids[2] = ENT_LATERAL_SHIELD;
   ids[3] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[4]);
+  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_AFT_SHIELDS]);
   ids[0] = ENT_DORSAL_AFT_SHIELD;
   ids[1] = ENT_DORSAL_FORE_SHIELD;
   ids[3] = ENT_NACELLE_STARBOARD_SHIELD;
   ids[4] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[2]);
+  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_STARBOARD_SHIELDS]);
   ids[0] = ENT_VENTRAL_AFT_SHIELD;
   ids[1] = ENT_VENTRAL_FORE_SHIELD;
   ids[2] = ENT_NACELLE_PORT_SHIELD;
@@ -1403,38 +1405,38 @@ void camera_own_system_gauges(EngineeringUnit *ship,float *gauges)
   ids[0] = SHIP_IMPULSE;
   ids[1] = SHIP_FUSION_REACTOR;
   ids[2] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[10]);
+  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_IMPULSE]);
   ids[0] = SHIP_WARP;
   ids[1] = SHIP_WARP_CORE;
   ids[2] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[18]);
+  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_WARP]);
   ids[0] = SHIP_FORE_PHASERS;
   ids[1] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[20]);
+  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_FORE_PHASERS]);
   ids[0] = SHIP_AFT_PHASERS;
   ids[1] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[14]);
+  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_AFT_PHASERS]);
   ids[0] = SHIP_POWER_GRID;
   ids[1] = SHIP_FUSION_REACTOR;
   ids[2] = SHIP_WARP_CORE;
   ids[3] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[8]);
+  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_POWER]);
   ids[0] = SHIP_FORE_TORPEDO;
   ids[1] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[16]);
+  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_FORE_TORPEDO]);
   ids[0] = SHIP_AFT_TORPEDO;
   ids[1] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[12]);
+  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_AFT_TORPEDO]);
   ids[0] = SHIP_FORE_SHIELD;
   ids[1] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[6]);
+  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_FORE_SHIELDS]);
   ids[0] = SHIP_VENTRAL_SHIELD;
   ids[1] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[4]);
+  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_AFT_SHIELDS]);
   ids[0] = SHIP_STARBOARD_SHIELD;
   ids[1] = SHIP_AFT_SHIELD;
   ids[2] = -1;
-  camera_unit_group_gauge(ship,ids,&gauges[2]);
+  camera_unit_group_gauge(ship,ids,&gauges[2 * SENSOR_STARBOARD_SHIELDS]);
   ids[0] = SHIP_PORT_SHIELD;
   ids[1] = SHIP_DORSAL_SHIELD;
   ids[2] = -1;

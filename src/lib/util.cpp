@@ -33,6 +33,8 @@
 #include "clock.h"
 #include "combat_art.h"
 #include "screen_size.h"
+#define LONG_GAUGE 113.0                 /**< pixels from one end of a gauge to the other */
+#define SHORT_GAUGE 95.0
 #define HALF_OF_256 0x80                 /**< rounds before the shift by 8 */
 #define BOTH_BUTTONS 3
 #define PRINT_BYTES 255                  /**< longest line of the debug monitor */
@@ -673,7 +675,7 @@ void util_gauge_drag_percent(Gauge *gauge)
     gauge->value = 100;
   } else {
     a -= gauge->left;
-    t = a / 113.0 * 100.0;
+    t = a / LONG_GAUGE * 100.0;
     gauge->value = t;
   }
   gauge->draw();
@@ -692,7 +694,7 @@ void util_gauge_drag_speed(Gauge *gauge)
     gauge->value = 1;
   } else {
     a -= gauge->left;
-    t = a / 113.0 * 10.0;
+    t = a / LONG_GAUGE * 10.0;
     gauge->value = t;
   }
   gauge->draw();
@@ -712,7 +714,7 @@ void util_gauge_drag_impulse(Gauge *gauge)
     gauge->value = 10 /* tenths: full */;
   } else {
     a -= gauge->left;
-    t = a / 95.0 * 10.0;
+    t = a / SHORT_GAUGE * 10.0;
     gauge->value = t;
   }
   gauge->draw();

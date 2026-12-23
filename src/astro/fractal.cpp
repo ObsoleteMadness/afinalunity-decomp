@@ -23,6 +23,13 @@
 #include "draft_compat.h"
 #include "globe.h"
 #include "astro_codes.h"
+#define START_LEVEL 18
+#define PIXEL_LIGHTS 3
+#define RAMP_STEP 5                      /**< every fifth colour of a ramp is used, */
+#define RAMP_MIDDLE 2                    /**< the middle one of the five */
+#define SHORT_BANDS 40                   /**< clouds drawn on a planet */
+#define LONG_BANDS 160
+#define CLOUD_SHADES 8                   /**< shades of each colour from clear to cloud */
 #define SURFACE_HEADER 4                 /**< a picture's width and height come before its pixels */
 #define SURFACE_BYTES (256 * 256)
 #define RAMP_LAST 127                    /**< last colour of a palette ramp */
@@ -68,7 +75,7 @@ extern int g_fractal_random_range;   /**< DOS 0x15a4c8: 256 */
 void PlanetGlobe::plasma()
 {
   g_fractal_roughness = g_fractal_scale * 8.0f;
-  g_fractal_level = 0x12;
+  g_fractal_level = START_LEVEL;
   *g_fractal_map = FRACTAL_RANDOM() + 1;
   g_fractal_map[MAP_ROW(this->width) - MAP_WIDTH] = FRACTAL_RANDOM() + 1;
   g_fractal_map[this->width - 1] = *g_fractal_map;
@@ -112,7 +119,7 @@ void PlanetGlobe::generate(char show)
 
   this->width = MAP_WIDTH;
   this->height = MAP_HEIGHT;
-  this->depth = 3;
+  this->depth = PIXEL_LIGHTS;
   g_fractal_width = this->width;
   g_fractal_height = this->height;
   this->seed = this->picture + (this->system << 8) + (this->kind << 12);
@@ -175,7 +182,7 @@ void PlanetGlobe::generate(char show)
   if (show != (char)0)
     this->remap_surface();
   else
-    cpputils_set_palette(this->palette[1], 0x7f, 1, (signed char)fractal_no_fade());
+    cpputils_set_palette(this->palette[1], PLANET_COLOURS - 1, 1, (signed char)fractal_no_fade());
 }
 
 /** Set palette entry index of the planet's 128-colour palette (+0x184, RGB bytes).
@@ -338,9 +345,9 @@ void PlanetGlobe::shade_terrain()
 
   // Sample 25 colors, then build two darker and two lighter copies.
   for (color_index = 0; color_index < SHADE_STEPS; color_index++) {
-    red = palette[color_index * 5 + 2].red;
-    green = palette[color_index * 5 + 2].green;
-    blue = palette[color_index * 5 + 2].blue;
+    red = palette[color_index * RAMP_STEP + RAMP_MIDDLE].red;
+    green = palette[color_index * RAMP_STEP + RAMP_MIDDLE].green;
+    blue = palette[color_index * RAMP_STEP + RAMP_MIDDLE].blue;
     this->set_color(color_index + 2 * SHADE_STEPS, red, green, blue);
     this->set_color(color_index,
                   red * 2 / 4,
@@ -712,7 +719,7 @@ void PlanetGlobe::soft_bands()
   int band;
 
   DRAW_ROUGH_BANDS();
-  for (i = 0; i < 0x28; i++) {
+  for (i = 0; i < SHORT_BANDS; i++) {
     x = crt_rand() & 0x7fff;
     y = crt_rand() & 0x7fff;
     height = crt_rand() & 0x7f;
@@ -800,7 +807,7 @@ void PlanetGlobe::eroded_bands()
   int band;
 
   DRAW_ROUGH_BANDS();
-  for (i = 0; i < 0xa0; i++) {
+  for (i = 0; i < LONG_BANDS; i++) {
     x = crt_rand() & 0x7fff;
     y = crt_rand() & 0x7fff;
     steps = crt_rand() & 0xf;
@@ -846,17 +853,17 @@ void PlanetGlobe::draw_clouds()
     palette[i * sizeof(PaletteRgb) + 2] = this->palette[i][2];
   }
   for (i = 0; i < PLANET_COLOURS; i++) {
-    fade = i & 7;
+    fade = i & (CLOUD_SHADES - 1);
     band = i >> 3;
-    red = palette[((band << 3) + 4) * 3];
-    green = palette[((band << 3) + 4) * 3 + 1];
-    blue = palette[((band << 3) + 4) * 3 + 2];
+    red = palette[((band << 3) + 4) * sizeof(PaletteRgb)];
+    green = palette[((band << 3) + 4) * sizeof(PaletteRgb) + 1];
+    blue = palette[((band << 3) + 4) * sizeof(PaletteRgb) + 2];
     t = 255 - red;
-    red += t * fade / 7;
+    red += t * fade / (CLOUD_SHADES - 1);
     t = 255 - green;
-    green += t * fade / 7;
+    green += t * fade / (CLOUD_SHADES - 1);
     t = 255 - blue;
-    blue += t * fade / 7;
+    blue += t * fade / (CLOUD_SHADES - 1);
     this->set_color(i, red, green, blue);
   }
   dst = g_fractal_map;

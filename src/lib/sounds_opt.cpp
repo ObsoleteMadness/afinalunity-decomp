@@ -211,10 +211,10 @@ int sounds_init(void)
     return -1;
   }
   sounds_lock_streamer();
-  init.wBufferSize = 0x1000;
+  init.wBufferSize = MixerBufferBytes;
   init.lpBuffer = 0;
   init.wAllocateBuffer = 1;
-  init.wSampleRate = 22050;
+  init.wSampleRate = MixerRate;
   hardware.wPort = g_sound_port;
   hardware.wIRQ = g_sound_irq;
   hardware.wDMA = g_sound_dma;
@@ -244,7 +244,7 @@ int sounds_init(void)
     g_slot_handles[i] = -1;
   }
   g_free_slot_count = SlotCount;
-  if (g_sound_caps.wBitsPerSample == 8) {
+  if (g_sound_caps.wBitsPerSample == BITS_8) {
     memset(g_silence, SILENCE_8, sizeof(g_silence));
   }
   else {
@@ -310,7 +310,7 @@ DosSample *sound_load_sample(char *filename, char decode, signed char loop)
     state[0].codec = ADPCM_CODEC;
     state[0].reserved = 0;
     state[0].padding = 0;
-    state[0].sample_bits = g_sound_caps.wBitsPerSample == 8 ? BITS_8 : BITS_16;
+    state[0].sample_bits = g_sound_caps.wBitsPerSample == BITS_8 ? BITS_8 : BITS_16;
     if (format & FormatMono) {
       adpcm_decode_mono(packed, sample->buffer, size, state);
     }
@@ -691,7 +691,7 @@ void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int
     sample->decode.codec = ADPCM_CODEC;
     sample->decode.reserved = 0;
     sample->decode.padding = 0;
-    sample->decode.sample_bits = g_sound_caps.wBitsPerSample == 8 ? BITS_8 : BITS_16;
+    sample->decode.sample_bits = g_sound_caps.wBitsPerSample == BITS_8 ? BITS_8 : BITS_16;
     if (FormatMono & format) {
       adpcm_decode_mono(packed, sample->buffer, size, &sample->decode);
     }
@@ -731,7 +731,7 @@ void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int
   request->wSamplePort = 0;
   request->wSampleID = AmbientSampleId;
   request->lpSamplePtr = (LPSTR)sample->buffer;
-  request->dwSampleSize = g_sound_caps.wBitsPerSample == 8 ? sample->buffer_size / 2 : sample->buffer_size;
+  request->dwSampleSize = g_sound_caps.wBitsPerSample == BITS_8 ? sample->buffer_size / 2 : sample->buffer_size;
   sample->slot = sosDIGIStartSample(g_sound_driver, (_SOS_START_SAMPLE __far *)request);
   g_ambient_sample = sample;
 }
@@ -858,7 +858,7 @@ int sounds_fill_playback_buffer(DosSample *sample)
     sample->read += in_bytes;
     sample->buffered += in_bytes;
     request->sampleIsLast = (char)(sample->buffered >= sample->length);
-    if (g_sound_caps.wBitsPerSample == 8) {
+    if (g_sound_caps.wBitsPerSample == BITS_8) {
       request->dwSampleSize = out_bytes / 2;
     }
     else {
@@ -966,7 +966,7 @@ void sounds_start_stream(DosSample *sample, char state)
         sample->decode.codec = ADPCM_CODEC;
         sample->decode.reserved = 0;
         sample->decode.padding = 0;
-        sample->decode.sample_bits = g_sound_caps.wBitsPerSample == 8 ? BITS_8 : BITS_16;
+        sample->decode.sample_bits = g_sound_caps.wBitsPerSample == BITS_8 ? BITS_8 : BITS_16;
         if (!(sample->format & FormatMono))
             sample->decode_copy = sample->decode;
         sample->loop_decode = sample->decode;
@@ -976,7 +976,7 @@ void sounds_start_stream(DosSample *sample, char state)
     request->wSampleID = -1;
     request->sampleIsLast = 1;
     g_slot_requests[sample->slot][1] = g_slot_requests[sample->slot][0];
-    if (g_sound_caps.wBitsPerSample == 8)
+    if (g_sound_caps.wBitsPerSample == BITS_8)
         memset(g_slot_buffers[sample->slot][0], SILENCE_8, SlotBufferBytes);
     sounds_fill_playback_buffer(sample);
     request->wSampleID = sample->slot;
@@ -1087,7 +1087,7 @@ void __far __cdecl sounds_stream_callback(WORD driver, WORD reason, WORD sample)
             sosDIGIContinueSample(g_sound_driver, sample, (_SOS_START_SAMPLE __far *)next);
         }
         else if (done->sampleIsLast == 0) {
-            if (g_sound_caps.wBitsPerSample == 8)
+            if (g_sound_caps.wBitsPerSample == BITS_8)
                 done->dwSampleSize = SilenceBytes;
             else
                 done->dwSampleSize = 2 * SilenceBytes;

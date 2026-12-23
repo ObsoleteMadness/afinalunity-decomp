@@ -70,7 +70,7 @@ void holodeck_create_exit_button(NewwinsWindow *parent)
  *  @note [asm] DOS VA 0x64d14. */
 int holodeck_run(void)
 {
-    if (damage_best_computer_core(0) < 0x50) {
+    if (damage_best_computer_core(0) < LEAST_COMPUTER) {
         voice_play("fe090098.vac", 1);
         return 0;
     }

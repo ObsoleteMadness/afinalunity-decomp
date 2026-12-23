@@ -27,6 +27,17 @@ extern int g_mono_enabled;  /**< DOS 0x1896ac */
 
 
 #include "mono.h"
+#define PRINT_WINDOW 3, 2, 76, 21        /**< mono_print's window: column, row, width, height */
+#define MENU_PLACE 5, 5, 20, 10
+#define NUMBER_LENGTH 23                 /**< most characters an answer may have */
+#define LEVEL_LENGTH 7
+#define FLAG_LENGTH 4
+#define FILE_NAME_LENGTH 12
+#define MESSAGE_ROWS 6                   /**< rows of a message window besides its text, */
+#define PROMPT_ROWS 8                    /**< with a line to type on */
+#define BUTTON_GAP 4                     /**< rows from the text to the buttons */
+#define PROMPT_BUTTON_GAP 6
+#define MOST_HINT_LEVEL 4
 #define MONO_NORMAL 7                    /**< attributes: light on dark, */
 #define MONO_BLINKING 0x87               /**< and blinking */
 #define CHAR_SHADED 0xb1                 /**< characters of code page 437 */
@@ -219,7 +230,7 @@ void mono_debug_init(void)
     pool->left = MONO_POOL_BYTES;
     pool->next = pool->start;
     g_mono_screen->pools = lists_push_front(g_mono_screen->pools,pool);
-    g_mono_print_window = mono_create_window(3,2,0x4c,0x15,"MonoPrint()");
+    g_mono_print_window = mono_create_window(PRINT_WINDOW,"MonoPrint()");
     g_mono_print_window->kind = MONO_TEXT;
     g_mono_print_window->percent_y = 0x5a;
     g_mono_print_window->percent_x = 0;
@@ -932,7 +943,7 @@ MonoWindow *mono_window_from_template(MonoTemplate *entries,char *data)
   }
   x = 2;
   y = 2;
-  window = mono_window_alloc(5,5,0x14,0xa,entries->label);
+  window = mono_window_alloc(MENU_PLACE,entries->label);
   if (window == 0) {
     return 0;
   }
@@ -1182,14 +1193,14 @@ void mono_confirm(char *message,char *answer)
   if (g_mono_screen == 0) {
     return;
   }
-  window = mono_window_alloc(MESSAGE_PLACE,strlen(message) / MESSAGE_WIDTH + 6,"xxx");
+  window = mono_window_alloc(MESSAGE_PLACE,strlen(message) / MESSAGE_WIDTH + MESSAGE_ROWS,"xxx");
   window->kind = MONO_DIALOG;
   lines = 0;
   do {
     ADD_MESSAGE_LINE(message, length);
   } while (strlen(message) >= 1);
-  ADD_MONO_BUTTON(LEFT_BUTTON,lines + 4,"[ OK ]",1);
-  ADD_MONO_BUTTON(RIGHT_BUTTON,lines + 4,"[CANCEL]",2);
+  ADD_MONO_BUTTON(LEFT_BUTTON,lines + BUTTON_GAP,"[ OK ]",1);
+  ADD_MONO_BUTTON(RIGHT_BUTTON,lines + BUTTON_GAP,"[CANCEL]",2);
   g_mono_screen->windows = lists_append(g_mono_screen->windows,window);
   mono_redraw_all();
   do {
@@ -1218,13 +1229,13 @@ void mono_message(char *message)
   if (g_mono_screen == 0) {
     return;
   }
-  window = mono_window_alloc(MESSAGE_PLACE,strlen(message) / MESSAGE_WIDTH + 6,"xxx");
+  window = mono_window_alloc(MESSAGE_PLACE,strlen(message) / MESSAGE_WIDTH + MESSAGE_ROWS,"xxx");
   window->kind = MONO_DIALOG;
   lines = 0;
   do {
     ADD_MESSAGE_LINE(message, length);
   } while (strlen(message) >= 1);
-  ADD_MONO_BUTTON(MIDDLE_BUTTON,lines + 4,"[ OK ]",1);
+  ADD_MONO_BUTTON(MIDDLE_BUTTON,lines + BUTTON_GAP,"[ OK ]",1);
   g_mono_screen->windows = lists_append(g_mono_screen->windows,window);
   mono_redraw_all();
   do {
@@ -1253,14 +1264,14 @@ int mono_prompt(char *message,char *initial,char *result,int length)
   if (g_mono_screen == 0) {
     return 0;
   }
-  window = mono_window_alloc(MESSAGE_PLACE,strlen(message) / MESSAGE_WIDTH + 8,"xxx");
+  window = mono_window_alloc(MESSAGE_PLACE,strlen(message) / MESSAGE_WIDTH + PROMPT_ROWS,"xxx");
   window->kind = MONO_DIALOG;
   lines = 0;
   do {
     ADD_MESSAGE_LINE(message, end);
   } while (strlen(message) >= 1);
-  ADD_MONO_BUTTON(LEFT_BUTTON,lines + 6,"[ OK ]",1);
-  ADD_MONO_BUTTON(RIGHT_BUTTON,lines + 6,"[CANCEL]",2);
+  ADD_MONO_BUTTON(LEFT_BUTTON,lines + PROMPT_BUTTON_GAP,"[ OK ]",1);
+  ADD_MONO_BUTTON(RIGHT_BUTTON,lines + PROMPT_BUTTON_GAP,"[CANCEL]",2);
   g_mono_screen->windows = lists_append(g_mono_screen->windows,window);
   mono_redraw_all();
   g_mono_attr = MONO_NORMAL;
@@ -2284,7 +2295,7 @@ void dbgmenu_file_view_file(void)
   signed char accepted;
   
   if (g_mono_print_window != 0) {
-    accepted = mono_prompt("File name to read","SAVE0001.TXT","SAVE0001.TXT",0xc);
+    accepted = mono_prompt("File name to read","SAVE0001.TXT","SAVE0001.TXT",FILE_NAME_LENGTH);
     if (!!accepted) {
       file = crt_fopen("SAVE0001.TXT","rt");
       if (file == 0) {
@@ -2316,7 +2327,7 @@ void dbgmenu_file_save_to_file(void)
   MonoWindow *window;
   char ok;
 
-  ok = mono_prompt("File name to save to","SAVE0001.TXT","SAVE0001.TXT",0xc);
+  ok = mono_prompt("File name to save to","SAVE0001.TXT","SAVE0001.TXT",FILE_NAME_LENGTH);
   if (ok != (char)0) {
     for (node = g_mono_screen->windows; node != 0; node = node->next) {
       window = (MonoWindow *)node->data;
@@ -2392,7 +2403,7 @@ void dbgmenu_tools_memory_find_name(void)
 {
   char name[24];
 
-  if (mono_prompt("Allocation name to find?",0,name,0x17) != 0) {
+  if (mono_prompt("Allocation name to find?",0,name,NUMBER_LENGTH) != 0) {
     util_heap_check_stub(name);
   }
 }
@@ -2403,7 +2414,7 @@ void dbgmenu_tools_memory_find_min(void)
 {
   char size[24];
 
-  if (mono_prompt("Allocation sizes less than...",0,size,0x17) != 0) {
+  if (mono_prompt("Allocation sizes less than...",0,size,NUMBER_LENGTH) != 0) {
     util_heap_check_stub(crt_atoi(size));
   }
 }
@@ -2414,7 +2425,7 @@ void dbgmenu_tools_memory_find_max(void)
 {
   char size[24];
 
-  if (mono_prompt("Allocation sizes greater than...",0,size,0x17) != 0) {
+  if (mono_prompt("Allocation sizes greater than...",0,size,NUMBER_LENGTH) != 0) {
     util_heap_check_stub(crt_atoi(size));
   }
 }
@@ -2425,9 +2436,9 @@ void debug_save_alert_level(void)
   char text [8];
   int level;
   
-  if (mono_prompt("Which level?",0,text,7) != 0) {
+  if (mono_prompt("Which level?",0,text,LEVEL_LENGTH) != 0) {
     level = crt_atoi(text);
-    if ((level < 0) || (4 < level)) {
+    if ((level < 0) || (MOST_HINT_LEVEL < level)) {
       mono_message("Only levels 0-4 are supported");
     }
     else {
@@ -2443,7 +2454,7 @@ void debug_load_object(void)
   char text [24];
   Object *object;
   
-  if (mono_prompt("Object file?",0,text,0x17) != 0) {
+  if (mono_prompt("Object file?",0,text,NUMBER_LENGTH) != 0) {
     object = object_load(crt_atoi(text));
   }
   mono_window_from_template(g_text_object_struct,(char *)object);
@@ -2456,7 +2467,7 @@ void debug_load_world(void)
 {
   char number[24];
 
-  if (mono_prompt("Which world?",0,number,0x17) != 0) {
+  if (mono_prompt("Which world?",0,number,NUMBER_LENGTH) != 0) {
     load_world(crt_atoi(number),0);
   }
 }
@@ -2466,7 +2477,7 @@ void debug_load_screen(void)
 {
   char text [24];
   
-  if (mono_prompt("Which screen?",0,text,0x17) != 0) {
+  if (mono_prompt("Which screen?",0,text,NUMBER_LENGTH) != 0) {
     load_screen(crt_atoi(text),0);
   }
   return;
@@ -2519,7 +2530,7 @@ void dbgmenu_objects_display_object_name(void)
   Object *object;
 
   if (g_mono_screen != 0) {
-    if (mono_prompt("Which object ?",0,number,0x18) == 0) {
+    if (mono_prompt("Which object ?",0,number,NUMBER_LENGTH + 1) == 0) {
       return;
     }
   }
@@ -2591,7 +2602,7 @@ void dbgmenu_combat_target_table(void)
   
   UNLESS_LIVE_TARGET()
   else {
-    if (mono_prompt("Which result order (1-12)?",0,text,4) != 0) {
+    if (mono_prompt("Which result order (1-12)?",0,text,FLAG_LENGTH) != 0) {
       order = crt_atoi(text);
       if ((order < 1) || (RESULT_ORDERS < order)) {
         mono_message("ERROR: Order must be between 1 & 12");
@@ -2670,7 +2681,7 @@ void dbgmenu_combat_enterprise_table(void)
     mono_message("ERROR: Enterprise is already dead.");
   }
   else {
-    if (mono_prompt("Which result order (1-12)?",0,text,4) != 0) {
+    if (mono_prompt("Which result order (1-12)?",0,text,FLAG_LENGTH) != 0) {
       order = crt_atoi(text);
       if ((order < 1) || (RESULT_ORDERS < order)) {
         mono_message("ERROR: Order must be between 1 & 12");

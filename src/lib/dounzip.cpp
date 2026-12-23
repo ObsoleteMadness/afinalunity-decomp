@@ -35,6 +35,7 @@
 #include "resmgr.h"
 #include "sounds.h"
 #include "util.h"
+#define GROW_PERCENT 120                 /**< the table of files grows by a fifth */
 #define SPARE_ENTRIES 30                 /**< room for files added later */
 #define SIGNATURE_BYTES 4                /**< "PK" and two numbers, before each record of a ZIP file */
 #define LOCAL_HEADER_BYTES 30            /**< with its signature */
@@ -273,7 +274,7 @@ int zip_open(ZipDir *z, char *zipname, void (*progress)(int))
                 break;
         }
         zip_add_entry(z, filename, crec.compression_method, crec.ucsize, crec.csize,
-                      crec.relative_offset_local_header + 30 + crec.filename_length, crec.filename_length);
+                      crec.relative_offset_local_header + LOCAL_HEADER_BYTES + crec.filename_length, crec.filename_length);
     }
     close(zipfd);
     zipfd = savefd;
@@ -703,7 +704,7 @@ void zip_add_entry(ZipDir *z, char *name, int method, ulg ucsize, long csize, lo
       z->entries = n;
     }
     else {
-      n = (ZipEntry *)util_alloc_zeroed_array((z->capacity * 120 / 100) * sizeof(ZipEntry), DOUNZIP_FILE, 1306);
+      n = (ZipEntry *)util_alloc_zeroed_array((z->capacity * GROW_PERCENT / 100) * sizeof(ZipEntry), DOUNZIP_FILE, 1306);
       memcpy(n, z->entries, z->capacity * sizeof(ZipEntry));
       for (i = 0; i < z->capacity; i++) {
         if (n[i].next != NULL) {
@@ -715,7 +716,7 @@ void zip_add_entry(ZipDir *z, char *name, int method, ulg ucsize, long csize, lo
           *pp = (ZipEntry *)((char *)*pp - (char *)z->entries + (char *)n);
         }
       }
-      z->capacity = z->capacity * 120 / 100;
+      z->capacity = z->capacity * GROW_PERCENT / 100;
       util_free(z->entries);
       z->entries = n;
     }
@@ -730,7 +731,7 @@ void zip_add_entry(ZipDir *z, char *name, int method, ulg ucsize, long csize, lo
   }
   else {
     strncpy(z->entries[z->count].name, name, ENTRY_NAME_BYTES - 1);
-    z->entries[z->count].name[13] = '\0';
+    z->entries[z->count].name[ENTRY_NAME_BYTES - 1] = '\0';
   }
   pp = &z->hash[zip_hash(name)];
   if (*pp != NULL) {

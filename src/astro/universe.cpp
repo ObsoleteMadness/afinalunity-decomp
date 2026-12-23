@@ -26,6 +26,7 @@
 #include "util.h"
 #include "draft_compat.h"
 #include "trigger.h"
+#define SEED_BITS 10
 #define MOONS_TO_GIVE 10                 /**< most moons in one system */
 #define PLANET_BUDGET 34                 /**< room for the planets of one system: each costs by its class */
 #define COST_GIANT 6
@@ -1032,7 +1033,7 @@ long universe_combine_coords(AstroPoint pos)
   v = pos.z * SECONDS_A_DEGREE;
   v += pos.y * SECONDS_A_MINUTE;
   v += pos.x;
-  v <<= 10;
+  v <<= SEED_BITS;
   v /= SEED_DIVISOR;
   return v;
 }
@@ -1423,7 +1424,7 @@ unsigned long universe_dms_seed(UniverseDms dms)
   unsigned long v;
 
   v = universe_dms_value(dms.deg, dms.min, dms.sec);
-  v <<= 10;
+  v <<= SEED_BITS;
   v /= SEED_DIVISOR;
   return v;
 }

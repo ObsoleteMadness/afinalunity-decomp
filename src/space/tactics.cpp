@@ -34,6 +34,9 @@
 #include "draft_compat.h"
 #include "tactics.h"
 #include "math3d.h"
+#define BAD_FILE_WORDS 128               /**< printed when a file is not one of tactics */
+#define PAGE_NAME_AT 8                   /**< a page: its place in the file, a number and its name */
+#define MESSAGE_TEXT_AT 4
 #define TACTIC_HEADER_BYTES 0x6b        /**< "TACTICS" and what the compiler of the scripts left */
 #define TACTIC_QUEUES 10                /**< priority queues of a script: TacticScript::queues */
 
@@ -157,7 +160,7 @@ SCRIPT *tactics_load(char *name)
       script->current += TACTIC_HEADER_BYTES;
     } else {
       mono_print("TACTIC> *ERROR* Invalid tactic file!\n");
-      for (i = 0; i < 0x80; i++) {
+      for (i = 0; i < BAD_FILE_WORDS; i++) {
         mono_print("%X ", *script->current++);
         if (!(i & 0x1f))
           mono_print("\n");
@@ -176,9 +179,9 @@ SCRIPT *tactics_load(char *name)
   do {
     insn = (int *)script->current;
     if (*insn == TACTIC_PAGE) {
-      int *page = insn + 3;
-      mono_print("page: %s\n", (char *)page + 8);
-      if (crt_stricmp((char *)page + 8, "kernel") == 0)
+      int *page = insn + sizeof(TacticInstruction) / sizeof(int);
+      mono_print("page: %s\n", (char *)page + PAGE_NAME_AT);
+      if (crt_stricmp((char *)page + PAGE_NAME_AT, "kernel") == 0)
         script->kernel = (char *)((int)script->image + *page);
     }
     script->current = (char *)insn + insn[2] + sizeof(TacticInstruction);
@@ -727,7 +730,7 @@ void SCRIPT::do_pop()
   if (g_tactic_trace != 0) {
     mono_print("TACTIC> Queue popped.\n");
   }
-  if (9 < this->queue) {
+  if (TACTIC_QUEUES - 1 < this->queue) {
     FATAL_ERROR("Event queue.\n", "..\\space\\tactics.cpp", 0x63a);
   }
   if (this->queues[this->queue] != 0) {
@@ -1176,7 +1179,7 @@ void tactics_do_message(int args)
   if (g_tactic_trace != 0) {
     mono_print("TACTIC> MESSAGE \"%s\"\n",args + 4);
   }
-  scanner_add_message(g_tactic_ship->slot,(char *)(args + 4));
+  scanner_add_message(g_tactic_ship->slot,(char *)(args + MESSAGE_TEXT_AT));
   return;
 }
 

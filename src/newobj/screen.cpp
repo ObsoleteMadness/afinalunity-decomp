@@ -30,6 +30,8 @@
 #include "sounds.h"
 #include "sttng.h"
 #include "util.h"
+#define PARTY_SIZE 4
+#define HALF_OF_256 0x80                 /**< rounds before the shift by 8 */
 #define ENTRANCE_NUMBER 0xf              /**< nextEntrance: which entrance of the room, */
 #define ENTRANCE_STEP_ASIDE 0x80         /**< and each of the crew walks a random step from it */
 #define STEP_ASIDE 30                    /**< that step in pixels, at full size */
@@ -149,7 +151,7 @@ ListNode *screen_load_world_tables(int world)
     WorldEntrances *table;
 
     list = 0;
-    if (world < 10 && world != 0) {
+    if (world < 10 /* one digit */ && world != 0) {
         sprintf(filename, "sl%03d.scr", world);
         if ((g_vmstate->screens = (WorldEntrances *)resmgr_load(filename, &length)) == 0) {
             screen_fatal("Can't open screen entrance file", 0xd0);
@@ -471,7 +473,7 @@ void screen_place_away_team(ListNode *team, char keep, char place, int position)
     ListNode *list;
     int slot;
 
-    slot = 4 - position;
+    slot = PARTY_SIZE - position;
     if (team != 0) {
         list = team;
         first = team;
@@ -553,7 +555,7 @@ void screen_place_away_team(ListNode *team, char keep, char place, int position)
                         int x;
                         int y;
 
-                        step = (region * STEP_ASIDE + 0x80) >> 8;
+                        step = (region * STEP_ASIDE + HALF_OF_256) >> 8;
                         x = member->x + step * g_step_directions[(rand() >> 4) % 3];
                         y = member->y + step * g_step_directions[(rand() >> 4) % 3];
                         if (x < 0) {

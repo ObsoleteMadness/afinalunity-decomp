@@ -143,7 +143,7 @@ void PhaserBeam::load_impact_images()
   }
   images = new("..\\movement\\phasanim.cpp",0x1d9) MrgFile("phaser.anm");
   this->impact_image_count = images->count();
-  this->impact_images = (void **)util_alloc_zeroed_array(size_t(this->impact_image_count * 4),"..\\movement\\phasanim.cpp",0x1dd);
+  this->impact_images = (void **)util_alloc_zeroed_array(size_t(this->impact_image_count * sizeof(void *)),"..\\movement\\phasanim.cpp",0x1dd);
   if (this->impact_images == 0) {
     sttng_fatal_error(EXIT_OUT_OF_MEMORY,"PhaserAnimCl::Initialize() - blast_bm_table",config_error_exit_code());
   }
@@ -204,14 +204,14 @@ void PhaserBeam::start(ScreenPoint *from,ScreenPoint *to)
         this->offset_x = 1;
         this->offset_y = 0;
       }
-      if (length > 0x1e0) {
-        this->sample_count = 0x40;
+      if (length > 480) {
+        this->sample_count = 64;
       }
-      else if (length > 0xf0) {
-        this->sample_count = 0x20;
+      else if (length > 240) {
+        this->sample_count = 32;
       }
-      else if (length > 0x78) {
-        this->sample_count = 0x10;
+      else if (length > 120) {
+        this->sample_count = 16;
       }
       else {
         this->sample_count = 8;

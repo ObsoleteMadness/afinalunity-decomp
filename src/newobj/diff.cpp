@@ -35,7 +35,7 @@ void mac_fatal_error(int code, char *message);  /* 0x176f50 */
 
 dword diff_game_clock()
 {
-    return g_mac_clock_base + (compat_mac_ticks() - g_mac_tick_base) * 5;
+    return g_mac_clock_base + (compat_mac_ticks() - g_mac_tick_base) * MAC_TICK_UNITS;
 }
 #else
 #define diff_fatal(message) sttng_fatal_error(EXIT_MESSAGE, (message), 0)
@@ -158,6 +158,9 @@ enum { SAVE_WALK_QUEUE = 0x40404040, SAVE_ACTION_QUEUE = 0x04040404 };
 class Sprite;
 extern int g_away_person;    /* DOS 0x20fda4, Mac TOC reference 0x10000b14 */
 #include "sprite_table.h"
+#define MAC_TICK_UNITS 5                 /**< 291 clock units a second / 60 Mac ticks */
+#define MOST_SCRIPT_STEPS 20             /**< to bring a new sprite to the end of its animation */
+#define HALF_OF_256 0x80                 /**< rounds before the shift by 8 */
 
 #if defined(PLATFORM_MAC)
 extern byte g_sprite_window[];      /* Mac TOC reference 0x10000308 */
@@ -180,7 +183,7 @@ void *object_diff_alloc(int bytes, const char *)
     int offset;
 
     if (g_diff_allocations == 0 ||
-        ((DiffPool *)g_diff_allocations->data)->used + bytes + 4 >= ((DiffPool *)g_diff_allocations->data)->capacity) {
+        ((DiffPool *)g_diff_allocations->data)->used + bytes + (int)sizeof(int) >= ((DiffPool *)g_diff_allocations->data)->capacity) {
         pool = (DiffPool *)mem_alloc(DIFF_POOL_CAPACITY + sizeof(DiffPool), "diffpool", "..\\newobj\\diff.cpp", 0x7e);
         if (pool == 0) {
             FATAL_ERROR("Cannot allocated diff pool", "..\\newobj\\diff.cpp", 0x7f);
@@ -1420,7 +1423,7 @@ void diff_load(FILE *file)
                         if (object->anim >= 0) {
                             object->sprite->set_animation(object->anim);
                             step = 0;
-                            while (!(SPRITE_FLAGS(object->sprite) & SPRITE_STOPPED) && step++ < 20) {
+                            while (!(SPRITE_FLAGS(object->sprite) & SPRITE_STOPPED) && step++ < MOST_SCRIPT_STEPS) {
                                 object->sprite->step_script();
                             }
                         }
@@ -1451,7 +1454,7 @@ void diff_load(FILE *file)
 #endif
                     object->sprite->set_animation(object->anim);
                     step = 0;
-                    while (!(SPRITE_FLAGS(object->sprite) & SPRITE_STOPPED) && step++ < 20) {
+                    while (!(SPRITE_FLAGS(object->sprite) & SPRITE_STOPPED) && step++ < MOST_SCRIPT_STEPS) {
                         object->sprite->step_script();
                     }
                     g_sprite_table.update_all(1);
@@ -1667,7 +1670,7 @@ unsigned short diff_random(unsigned short range)
     scaled = rand();
     scaled &= 0xff;
     scaled *= range;
-    scaled += 0x80;
+    scaled += HALF_OF_256;
     scaled >>= 8;
     return scaled;
 }

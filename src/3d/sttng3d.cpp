@@ -73,7 +73,7 @@ int sttng3d_open(char *path, char *mode)
   int size;
   char *name;
 
-  name = strrchr(path, 0x5c);
+  name = strrchr(path, '\\');
   if (name == 0) {
     name = path;
   } else {

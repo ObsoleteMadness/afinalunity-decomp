@@ -48,6 +48,9 @@
 #include "engineering_env.h"
 #include "space_env.h"
 #include "phaser_beam.h"
+#define TIMER_DIVISOR 0x4000             /**< 1193182 / 16384: 72.8 timer ticks a second */
+#define LEGAL_FIRST_BYTES 64000          /**< the legal screen's first picture is in this much of its file */
+#define LEGAL_FADE_READS 10
 
 /** Screen-doubling option flag; the target pointer of g_options[13] in the INI table. [dec] (DOS 0x158398) */
 extern int g_screen_double_flag;  /**< DOS 0x158398 */
@@ -116,7 +119,7 @@ void startup_init(void)
   if (mouse_init() < 0) {
     sttng_fatal_error(EXIT_INTERNAL_ERROR, "Couldn\'t initialize mouse.  Check mouse driver.", config_error_exit_code());
   }
-  timer_set_rate(0x4000);
+  timer_set_rate(TIMER_DIVISOR);
   mouse_set_range_x(0, g_screen_width - 1);
   mouse_hide();
   if (g_screen_double_flag != 0) {
@@ -136,8 +139,8 @@ void startup_init(void)
   }
   if (legal_res != 0) {
     do {
-      resmgr_background_read(100, &stream_bytes);
-    } while (stream_bytes < 64000);
+      resmgr_background_read(100 /* timer ticks */, &stream_bytes);
+    } while (stream_bytes < LEGAL_FIRST_BYTES);
     legal_sprite = new("..\\main\\sttng.cpp", 0x176) Sprite(0, 0);
     legal_sprite->set_file((char *)legal_res);
     legal_sprite->set_animation(0);
@@ -146,13 +149,13 @@ void startup_init(void)
   sounds_init();
   if (legal_res != 0) {
     int i;
-    for (i = 0; i < 10; ++i) {
-      resmgr_background_read(200, &stream_bytes);
+    for (i = 0; i < LEGAL_FADE_READS; ++i) {
+      resmgr_background_read(200 /* timer ticks */, &stream_bytes);
     }
     legal_sprite->set_animation(1);
     do {
       do {
-        resmgr_background_read(200, &stream_bytes);
+        resmgr_background_read(200 /* timer ticks */, &stream_bytes);
       } while (legal_sprite->get_script_position() > (unsigned int)legal_res + stream_bytes);
       if (key_read() == CHAR_ESC) break;
       boot_legal_pump(0);

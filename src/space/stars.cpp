@@ -26,6 +26,7 @@
 #include "util.h"
 #include "weapons.h"
 #include "win.h"
+#define STAR_FIELD_HALF 952              /**< the stars lie this far to each side of the middle */
 
 extern Combat    *g_combat_state;   /**< DOS 0x211380 */
 extern "C" {
@@ -131,8 +132,8 @@ void stars_randomize(void)
   int rangeY;
 
   s = (Star *)g_stars;
-  rangeX = 0x770;
-  rangeY = 0x770;
+  rangeX = 2 * STAR_FIELD_HALF;
+  rangeY = 2 * STAR_FIELD_HALF;
   for (i = 0; i < STAR_COUNT; i++, s++) {
     s->cls = util_random_below(0xc);
     s->x = (int)util_random_below(rangeX) - g_star_field_half_x;

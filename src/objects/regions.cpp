@@ -24,6 +24,7 @@
 #include "resmgr.h"
 #include "sttng.h"
 #include "util.h"
+#define REGION_FLAGS_BYTES 15            /**< bytes saved for a screen besides one for each region */
 #define TRICORDER_ROW_HEIGHT 20          /**< a line of the tricorder's text */
 /** How many lines fit in the tricorder's text window. */
 #define TRICORDER_ROWS ((g_tricord_log_window->inner.bottom - g_tricord_log_window->inner.top - 16) / TRICORDER_ROW_HEIGHT + 1)
@@ -182,7 +183,7 @@ int saveio_screen_regions(FILE *f, int size)
   if (size == 0) {
     for (node = g_vmstate->regionList; node != 0; node = node->next) {
       rf = (RegionFlags *)node->data;
-      len = rf->count + 0xf;
+      len = rf->count + REGION_FLAGS_BYTES;
       if (crt_fwrite(&len, sizeof(len), 1, f) != 1) {
         return -1;
       }

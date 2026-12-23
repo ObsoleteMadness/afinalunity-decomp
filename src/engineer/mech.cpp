@@ -93,6 +93,7 @@ extern int g_space_flags;  /**< DOS 0x210df4 */
 #include "bridge_sounds.h"
 #include "engineering_art.h"
 #include "combat_art.h"
+#define ENGINEERING_BUTTONS 3
 #define ENGINEERING_PANELS 5             /**< power, weapons, shields, sensors, other */
 #define CONTROL_ENGINEERING_DELEGATE 3
 #define FIRST_TAB 5                      /**< items 5..9 of every panel: the five tabs */
@@ -836,7 +837,7 @@ void mech_build_panel_items(Panel *panel, int first_label, int second_label,
   int item_index;
 
   item_index = 0;
-  for (control_index = 0; control_index < 3; control_index++) {
+  for (control_index = 0; control_index < ENGINEERING_BUTTONS; control_index++) {
     panel->items[item_index].type = PANEL_BUTTON;
     panel->items[item_index].widget = &g_engineering_env->buttons[control_index];
     TAKE_CLICK_AREA(panel->items[item_index], g_engineering_env->buttons[control_index]);

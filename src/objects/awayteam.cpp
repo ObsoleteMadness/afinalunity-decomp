@@ -107,6 +107,52 @@ extern char g_ambient_enabled;  /**< DOS 0x189559 */
 
 #include "bridge_sounds.h"
 #include "rooms.h"
+#define BAR_CELLS 10
+#define HEALTH_BAR_HEIGHT 50
+#define PARTY_SIZE 4
+#define SLIDER_LEFT 414                  /**< the phaser's setting: a slider of 16 cells, */
+#define SLIDER_CELL 14
+#define SLIDER_LAST 15
+#define SLIDER_LOW 4                     /**< off below this one, */
+#define SLIDER_MEDIUM 8                  /**< low below this, */
+#define SLIDER_HIGH 12                   /**< medium below this, then high */
+#define ITEMS_STEP 10                    /**< the inventory's table grows by this many */
+#define WORLD_TEXT_LENGTH 4
+#define NUMBER_LENGTH 24
+#define ANY_KEY 0xff
+#define COLOR_REGION_OPEN 0xcf           /**< outlines of the regions, a debug aid */
+#define COLOR_REGION_CLOSED 0xd0
+/* Where each room's ambience starts again, in samples from its file's start. */
+#define LOOP_ADAMB01 0xab40
+#define LOOP_ADAMB03 0xae80
+#define LOOP_ADAMB04 0xcbc0
+#define LOOP_ADAMB08 0xa1c0
+#define LOOP_ADAMB11 0xab40
+#define LOOP_H3AMB01 0x162b0
+#define LOOP_LBBIGFAR 0x3160
+#define LOOP_LBBIGNR 0x4ebc
+#define LOOP_LBCTNEAR 0x4896
+#define LOOP_LBCTRFAR 0x4e9c
+#define LOOP_POWERSTA 0xad80
+#define LOOP_PROBROOM 0x5a00
+#define LOOP_S5AMB01 0xa7c0
+#define LOOP_S5AMB03 0xeb80
+#define LOOP_S5AMB04 0xb778
+#define LOOP_S5AMB05 0x9a00
+#define LOOP_S5AMB06 0xb0c0
+#define LOOP_S5AMB07 0xb980
+#define LOOP_S5AMB08 0x13388
+#define LOOP_UDAMB01 0x4c00
+#define LOOP_UDAMB02 0x6c32
+#define LOOP_UDAMB06 0x7a40
+#define LOOP_UDAMB09 0x62c0
+#define LOOP_UDAMB12 0x5c80
+#define LOOP_ZOOBIRDS 0x1b1ee
+#define LOOP_ZOODESRT 0x8b82
+#define LOOP_ZOOLAB 0x5b9c
+#define LOOP_ZOOSULFR 0x419c
+#define LOOP_ZOOSWAMP 0x5c08
+#define LOOP_ZOOTREE 0x548e
 
 enum AnimationFrame { FRAME_FIRST, FRAME_SECOND, FRAME_THIRD };   /* PanelAnimation::frame */
 #define GAUGE_BOXES 10                   /**< of the gauges GAUGE_WIDE and GAUGE_TEN */
@@ -669,7 +715,7 @@ void awayteam_start_arrival_track(void)
   int count;
   
   world_index = g_vmstate->world + -1;
-  if ((world_index < 0) || (6 < world_index)) {
+  if ((world_index < 0) || (WORLD_UNITY_DEVICE < world_index)) {
     sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
   }
   count = g_arrival_music[world_index].last - g_arrival_music[world_index].first + 1;
@@ -751,7 +797,7 @@ void dbgmenu_combat_toggle_debug(void)
   else {
     int *flag;
 
-    if (mono_prompt("Which ship id?", 0, text, 4) != 0) {
+    if (mono_prompt("Which ship id?", 0, text, WORLD_TEXT_LENGTH) != 0) {
       ship = crt_atoi(text);
       if (ship < 0 || ship > (g_combat_state)->ship_count) {
         mono_message("ERROR: Illegal ship type");
@@ -805,8 +851,8 @@ void Gauge::draw_icons()
   screen_draw_hline(this->top, this->left, this->left + 0x67, 0);
   screen_draw_hline(this->top + 0x12, this->left, this->left + 0x67, 0);
   screen_draw_hline(this->top + 0x11, this->left, this->left + 0x67, 0);
-  if (this->value < 10) {
-    for (i = this->value; i < 10; i++) {
+  if (this->value < BAR_CELLS) {
+    for (i = this->value; i < BAR_CELLS; i++) {
       cpputils_fill_rect(this->left + i * 10, this->top, this->left + 9 + i * 10, this->top + 15, 0);
       cpputils_fill_rect(this->left + 1 + i * 10, this->top, this->left + 8 + i * 10, this->top + 14, COLOR_GREY_4);
     }
@@ -1024,10 +1070,10 @@ void awayteam_draw_health_bar(int x, int y, int health, int stunned)
 
   image = &bar;
   image->width = 5;
-  image->height = 50;
+  image->height = HEALTH_BAR_HEIGHT;
   out = image->pixels;
-  for (row = 0; row < 50; row += 2) {
-    percent = 100 - row * 100 / 50;
+  for (row = 0; row < HEALTH_BAR_HEIGHT; row += 2) {
+    percent = 100 - row * 100 / HEALTH_BAR_HEIGHT;
     if (percent > health) {
       memcpy(out, g_health_row_empty, HEALTH_ROWS_BYTES);
       out += HEALTH_ROWS_BYTES;
@@ -1287,7 +1333,7 @@ Object *awayteam_pick_object(WinInput *click)
     lists[2] = g_vmstate->stunnedCrew;
   }
   lists[3] = g_vmstate->lists[L_STUNNED];
-  for (i = 0; i < 4; ++i) {
+  for (i = 0; i < PARTY_SIZE; ++i) {
     if (lists[i] != 0) {
       object = awayteam_object_at(click, (ListNode *)lists[i]);
       if (object != 0) {
@@ -1455,7 +1501,7 @@ int awayteam_screen_hover(NewwinsWindow *window, WinHandler *handler, WinInput *
       exit_cursor |= g_away_verb == VERB_WALK && object->exit_bits.walkable;
     }
     if (exit_cursor) {
-      awaycurs_select_cursor(object->exitCursor + 8, 0);
+      awaycurs_select_cursor(object->exitCursor + CURSOR_EXIT_0, 0);
     }
     else {
       awaycurs_select_cursor(g_away_verb, 1);
@@ -1748,26 +1794,26 @@ int awayteam_phaser_slide(NewwinsWindow *window, WinHandler *handler, WinInput *
     return EVENT_PASS_ON;
   }
   if (input != 0) {
-    g_away_phaser_row = (mouse->x - 414) / 14;
+    g_away_phaser_row = (mouse->x - SLIDER_LEFT) / SLIDER_CELL;
   }
-  if (g_away_phaser_row > 15) {
-    g_away_phaser_row = 15;
+  if (g_away_phaser_row > SLIDER_LAST) {
+    g_away_phaser_row = SLIDER_LAST;
   }
-  g_away_phaser_slider->inner.left = g_away_phaser_row * 14 + 2;
+  g_away_phaser_slider->inner.left = g_away_phaser_row * SLIDER_CELL + 2;
   g_away_phaser_slider->inner.top = 2;
-  g_away_phaser_slider->inner.right = (g_away_phaser_row + 1) * 14 + 3;
+  g_away_phaser_slider->inner.right = (g_away_phaser_row + 1) * SLIDER_CELL + 3;
   g_away_phaser_slider->inner.bottom = 21;
   g_away_phaser_slider->rect = g_away_phaser_slider->inner;
   g_away_phaser_slider->flags |= WIN_MOVED;
   if (input != 0) {
-    if (g_away_phaser_row < 4) {
+    if (g_away_phaser_row < SLIDER_LOW) {
       g_vmstate->phaserSetting = 0;
     }
-    else if (g_away_phaser_row < 8) {
+    else if (g_away_phaser_row < SLIDER_MEDIUM) {
       g_vmstate->phaserSetting = PHASER_LOW;
       g_away_status_text = "Phaser on low setting";
     }
-    else if (g_away_phaser_row < 12) {
+    else if (g_away_phaser_row < SLIDER_HIGH) {
       g_vmstate->phaserSetting = PHASER_MEDIUM;
       g_away_status_text = "Phaser on medium setting";
     }
@@ -2098,11 +2144,11 @@ void awayteam_inventory_add(int id)
   Sprite *icon;
 
   if (g_away_items_used >= g_away_items_size) {
-    items = (AwayItem *)util_alloc_zeroed_array(size_t((g_away_items_used + 10) * sizeof(AwayItem)), "..\\objects\\awayteam.cpp", 0x6b9);
+    items = (AwayItem *)util_alloc_zeroed_array(size_t((g_away_items_used + ITEMS_STEP) * sizeof(AwayItem)), "..\\objects\\awayteam.cpp", 0x6b9);
     if (g_away_items_used != 0) {
       memcpy(items, g_away_items, g_away_items_used * sizeof(AwayItem));
     }
-    g_away_items_size += 10;
+    g_away_items_size += ITEMS_STEP;
     if (g_away_selected_item != 0) {
       g_away_selected_item = items + (g_away_selected_item - g_away_items);
     }
@@ -2278,7 +2324,7 @@ void awayteam_create_hud_windows(NewwinsWindow *screen)
   ADD_HANDLER(screen, handler, WIN_MOVE, 0, awayteam_screen_hover);
   ADD_HANDLER(screen, handler, WIN_RELEASE, 0, awayteam_handle_action_event);
   ADD_HANDLER(screen, handler, WIN_PRESS, 0, awayteam_handle_action_event);
-  ADD_HANDLER(screen, handler, WIN_RIGHT_PRESS, 0xff, awayteam_key);
+  ADD_HANDLER(screen, handler, WIN_RIGHT_PRESS, ANY_KEY, awayteam_key);
   ADD_HANDLER(screen, handler, WIN_KEY, 0, awayteam_key);
   ADD_HANDLER(screen, handler, WIN_DRAG, 0, awayteam_screen_drag);
   g_away_person_window = new ("..\\objects\\awayteam.cpp", 0x734) NewwinsWindow(screen, CONTROL_PANEL, 0);
@@ -2450,28 +2496,28 @@ void awayteam_load_room_ambience(void)
     switch (room) {
     case ALLANOR_ARRIVAL_ZONE:
     case ALLANOR_ROOM_2:
-      sounds_load_ambient_track("adamb01.rac", 1, 0xab40, VOLUME_PERCENT(25));
+      sounds_load_ambient_track("adamb01.rac", 1, LOOP_ADAMB01, VOLUME_PERCENT(25));
       return;
     case ALLANOR_WATER_ROOM:
-      sounds_load_ambient_track("adamb03.rac", 1, 0xae80, VOLUME_PERCENT(20));
+      sounds_load_ambient_track("adamb03.rac", 1, LOOP_ADAMB03, VOLUME_PERCENT(20));
       return;
     case ALLANOR_MAINTENANCE:
     case ALLANOR_BIG_DOOR:
     case ALLANOR_ROBOT_CHARGER:
     case ALLANOR_CHODAK_MEETING:
-      sounds_load_ambient_track("adamb04.rac", 1, 0xcbc0, VOLUME_PERCENT(25));
+      sounds_load_ambient_track("adamb04.rac", 1, LOOP_ADAMB04, VOLUME_PERCENT(25));
       return;
     case ALLANOR_TRANSPORTER:
     case ALLANOR_HALLWAY:
     case ALLANOR_SECURITY_CHAMBER:
     case ALLANOR_MAIN_COMPUTER:
-      sounds_load_ambient_track("adamb08.rac", 1, 0xa1c0, VOLUME_PERCENT(20));
+      sounds_load_ambient_track("adamb08.rac", 1, LOOP_ADAMB08, VOLUME_PERCENT(20));
       return;
     case ALLANOR_HALL_OF_RECORDS:
-      sounds_load_ambient_track("adamb11.rac", 1, 0xab40, VOLUME_PERCENT(20));
+      sounds_load_ambient_track("adamb11.rac", 1, LOOP_ADAMB11, VOLUME_PERCENT(20));
       return;
     default:
-      sounds_load_ambient_track("adamb11.rac", 1, 0xab40, VOLUME_PERCENT(20));
+      sounds_load_ambient_track("adamb11.rac", 1, LOOP_ADAMB11, VOLUME_PERCENT(20));
       return;
     }
     break;
@@ -2481,29 +2527,29 @@ void awayteam_load_room_ambience(void)
     case MORASSIA_RIGHT_PATHWAYS:
     case MORASSIA_SHUTTLE_DOCK:
     case MORASSIA_QUARANTINE_SHELTER:
-      sounds_load_ambient_track("zoobirds.rac", 1, 0x1b1ee, MORASSIA_VOLUME);
+      sounds_load_ambient_track("zoobirds.rac", 1, LOOP_ZOOBIRDS, MORASSIA_VOLUME);
       return;
     case MORASSIA_CONSTABLES_OFFICE:
     case MORASSIA_BANTER_FLAGS:
-      sounds_load_ambient_track("zootree.rac", 1, 0x548e, MORASSIA_VOLUME);
+      sounds_load_ambient_track("zootree.rac", 1, LOOP_ZOOTREE, MORASSIA_VOLUME);
       return;
     case MORASSIA_LABORATORY:
-      sounds_load_ambient_track("zoolab.rac", 1, 0x5b9c, MORASSIA_VOLUME);
+      sounds_load_ambient_track("zoolab.rac", 1, LOOP_ZOOLAB, MORASSIA_VOLUME);
       return;
     case MORASSIA_CANYON_BIOTOPE:
-      sounds_load_ambient_track("zoodesrt.rac", 1, 0x8b82, MORASSIA_VOLUME);
+      sounds_load_ambient_track("zoodesrt.rac", 1, LOOP_ZOODESRT, MORASSIA_VOLUME);
       return;
     case MORASSIA_BOGFOREST_BIOTOPE:
-      sounds_load_ambient_track("zooswamp.rac", 1, 0x5c08, MORASSIA_VOLUME);
+      sounds_load_ambient_track("zooswamp.rac", 1, LOOP_ZOOSWAMP, MORASSIA_VOLUME);
       return;
     case MORASSIA_MARINE_BIOTOPE:
-      sounds_load_ambient_track("zoosulfr.rac", 1, 0x419c, MORASSIA_VOLUME);
+      sounds_load_ambient_track("zoosulfr.rac", 1, LOOP_ZOOSULFR, MORASSIA_VOLUME);
       return;
     case MORASSIA_POWER_GRID:
-      sounds_load_ambient_track("powersta.rac", 1, 0xad80, MORASSIA_VOLUME);
+      sounds_load_ambient_track("powersta.rac", 1, LOOP_POWERSTA, MORASSIA_VOLUME);
       return;
     default:
-      sounds_load_ambient_track("zoobirds.rac", 1, 0x1b1ee, MORASSIA_VOLUME);
+      sounds_load_ambient_track("zoobirds.rac", 1, LOOP_ZOOBIRDS, MORASSIA_VOLUME);
       return;
     }
     break;
@@ -2512,7 +2558,7 @@ void awayteam_load_room_ambience(void)
     case MERTENS_AMPHITHEATER_LEFT:
     case MERTENS_UPPER_SHAFT:
     case MERTENS_AMPHITHEATER_RIGHT:
-      sounds_load_ambient_track("lbbigfar.rac", 1, 0x3160, AMBIENT_VOLUME);
+      sounds_load_ambient_track("lbbigfar.rac", 1, LOOP_LBBIGFAR, AMBIENT_VOLUME);
       return;
     case MERTENS_LOWER_SHAFT: {
       int probe_active;  /**< Selects the activated probe-room ambience. */
@@ -2524,10 +2570,10 @@ void awayteam_load_room_ambience(void)
         probe_active = 0;
       }
       if (probe_active) {
-        sounds_load_ambient_track("probroom.rac", 1, 0x5a00, AMBIENT_VOLUME);
+        sounds_load_ambient_track("probroom.rac", 1, LOOP_PROBROOM, AMBIENT_VOLUME);
       }
       else {
-        sounds_load_ambient_track("lbbignr.rac", 1, 0x4ebc, AMBIENT_VOLUME);
+        sounds_load_ambient_track("lbbignr.rac", 1, LOOP_LBBIGNR, AMBIENT_VOLUME);
       }
       return;
     }
@@ -2535,14 +2581,14 @@ void awayteam_load_room_ambience(void)
     case MERTENS_STATION_ADMIN:
     case MERTENS_TRANSPORTER_PANEL:
     case MERTENS_LIFE_SUPPORT_PANEL:
-      sounds_load_ambient_track("lbctrfar.rac", 1, 0x4e9c, AMBIENT_VOLUME);
+      sounds_load_ambient_track("lbctrfar.rac", 1, LOOP_LBCTRFAR, AMBIENT_VOLUME);
       return;
     case MERTENS_ENGINEERING_LEFT:
     case MERTENS_ENGINEERING_RIGHT:
     case MERTENS_POWER_SHUTOFF_PANEL:
     case MERTENS_CORE_JETTISON_PANEL:
     default:
-      sounds_load_ambient_track("lbctnear.rac", 1, 0x4896, AMBIENT_VOLUME);
+      sounds_load_ambient_track("lbctnear.rac", 1, LOOP_LBCTNEAR, AMBIENT_VOLUME);
       return;
     }
     break;
@@ -2550,55 +2596,55 @@ void awayteam_load_room_ambience(void)
     switch (room) {
     case FRIGIS_TWIN_PYRAMIDS:
     case FRIGIS_FAR_PYRAMID:
-      sounds_load_ambient_track("s5amb01.rac", 1, 0xa7c0, VOLUME_PERCENT(25));
+      sounds_load_ambient_track("s5amb01.rac", 1, LOOP_S5AMB01, VOLUME_PERCENT(25));
       return;
     case FRIGIS_DISCIPLINE_TEMPLE:
-      sounds_load_ambient_track("s5amb03.rac", 1, 0xeb80, VOLUME_PERCENT(25));
+      sounds_load_ambient_track("s5amb03.rac", 1, LOOP_S5AMB03, VOLUME_PERCENT(25));
       return;
     case FRIGIS_FLOOR_PUZZLE:
-      sounds_load_ambient_track("s5amb04.rac", 1, 0xb778, VOLUME_PERCENT(25));
+      sounds_load_ambient_track("s5amb04.rac", 1, LOOP_S5AMB04, VOLUME_PERCENT(25));
       return;
     case FRIGIS_FIFTH_SCROLL_ROOM:
-      sounds_load_ambient_track("s5amb05.rac", 1, 0x9a00, VOLUME_PERCENT(25));
+      sounds_load_ambient_track("s5amb05.rac", 1, LOOP_S5AMB05, VOLUME_PERCENT(25));
       return;
     case FRIGIS_CHANTER_TEMPLE:
-      sounds_load_ambient_track("s5amb06.rac", 1, 0xb0c0, VOLUME_PERCENT(25));
+      sounds_load_ambient_track("s5amb06.rac", 1, LOOP_S5AMB06, VOLUME_PERCENT(25));
       return;
     case FRIGIS_SEEKER_TEMPLE:
-      sounds_load_ambient_track("s5amb07.rac", 1, 0xb980, VOLUME_PERCENT(25));
+      sounds_load_ambient_track("s5amb07.rac", 1, LOOP_S5AMB07, VOLUME_PERCENT(25));
       return;
     case FRIGIS_ADVICE:
-      sounds_load_ambient_track("s5amb08.rac", 1, 0x13388, VOLUME_PERCENT(25));
+      sounds_load_ambient_track("s5amb08.rac", 1, LOOP_S5AMB08, VOLUME_PERCENT(25));
       return;
     default:
-      sounds_load_ambient_track("s5amb08.rac", 1, 0x13388, VOLUME_PERCENT(25));
+      sounds_load_ambient_track("s5amb08.rac", 1, LOOP_S5AMB08, VOLUME_PERCENT(25));
       return;
     }
     break;
   case WORLD_UNITY_DEVICE:
     switch (room) {
     case UNITY_EXTERIOR_BAY:
-      sounds_load_ambient_track("udamb01.rac", 1, 0x4c00, UNITY_DEVICE_VOLUME);
+      sounds_load_ambient_track("udamb01.rac", 1, LOOP_UDAMB01, UNITY_DEVICE_VOLUME);
       return;
     case UNITY_INTERIOR_BAY:
-      sounds_load_ambient_track("udamb02.rac", 1, 0x6c32, UNITY_DEVICE_VOLUME);
+      sounds_load_ambient_track("udamb02.rac", 1, LOOP_UDAMB02, UNITY_DEVICE_VOLUME);
       return;
     case UNITY_TESTING_CHAMBER:
-      sounds_load_ambient_track("udamb06.rac", 1, 0x7a40, UNITY_DEVICE_VOLUME);
+      sounds_load_ambient_track("udamb06.rac", 1, LOOP_UDAMB06, UNITY_DEVICE_VOLUME);
       return;
     case UNITY_CONTROL_TOWER:
-      sounds_load_ambient_track("udamb09.rac", 1, 0x62c0, UNITY_DEVICE_VOLUME);
+      sounds_load_ambient_track("udamb09.rac", 1, LOOP_UDAMB09, UNITY_DEVICE_VOLUME);
       return;
     case UNITY_FIELD_GENERATOR:
-      sounds_load_ambient_track("udamb12.rac", 1, 0x5c80, UNITY_DEVICE_VOLUME);
+      sounds_load_ambient_track("udamb12.rac", 1, LOOP_UDAMB12, UNITY_DEVICE_VOLUME);
       return;
     default:
-      sounds_load_ambient_track("h3amb01.rac", 1, 0x162b0, UNITY_DEVICE_VOLUME);
+      sounds_load_ambient_track("h3amb01.rac", 1, LOOP_H3AMB01, UNITY_DEVICE_VOLUME);
       return;
     }
     break;
   case WORLD_HORST_III:
-    sounds_load_ambient_track("h3amb01.rac", 1, 0x162b0, AMBIENT_VOLUME);
+    sounds_load_ambient_track("h3amb01.rac", 1, LOOP_H3AMB01, AMBIENT_VOLUME);
     break;
   }
 }
@@ -2781,12 +2827,12 @@ int awayteam_facing_for_step(int x0, int y0, int x1, int y1)
   if (dx != 0) {
     angle = atan(dy / dx) * 180.0 / 3.141592653589793;
     if (dx >= 0)
-      angle += 90;
+      angle += 90 /* degrees */;
     else
       angle += 270;
   }
   else
-    angle = dy > 0.0 ? 0xb4 : 0;
+    angle = dy > 0.0 ? 180 : 0;
   for (i = 0; i < WALK_DIRECTIONS; i++)
     if (angle < g_facing_steps[i].limit)
       return g_facing_steps[i].facing;
@@ -2834,7 +2880,7 @@ void dbgmenu_objects_display_object(void)
   Object *object;
 
   if (g_mono_screen != 0) {
-    if (mono_prompt("Which object ?", 0, text, 0x18) == 0) {
+    if (mono_prompt("Which object ?", 0, text, NUMBER_LENGTH) == 0) {
       return;
     }
   }
@@ -2922,7 +2968,7 @@ void awayteam_draw_regions(void)
     for (j = 0; j < count; j++) {
       screen_draw_line(regions->regions[i].shape->points[j].x, regions->regions[i].shape->points[j].y,
                                   regions->regions[i].shape->points[(j + 1) % count].x, regions->regions[i].shape->points[(j + 1) % count].y,
-                                  *open == 1 ? 0xcf : 0xd0);
+                                  *open == 1 ? COLOR_REGION_OPEN : COLOR_REGION_CLOSED);
     }
     awayteam_label_region(&regions->regions[i]);
   }

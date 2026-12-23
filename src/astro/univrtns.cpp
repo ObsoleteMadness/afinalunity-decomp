@@ -96,7 +96,7 @@ char **univrtns_wrap_text(char *text, short unused, short width)
     return 0;
   }
   lines = 0;
-  cpputils_grow_array((void **)&lines, &capacity, count + 2, 4, "cvt string");
+  cpputils_grow_array((void **)&lines, &capacity, count + 2, sizeof(char *), "cvt string");
   p = text;
   while ((bool)isspace(*p)) {
     p++;
@@ -128,14 +128,14 @@ char **univrtns_wrap_text(char *text, short unused, short width)
         }
       }
     }
-    cpputils_grow_array((void **)&lines, &capacity, count + 1, 4, "cvt string");
+    cpputils_grow_array((void **)&lines, &capacity, count + 1, sizeof(char *), "cvt string");
     lines[count] = (char *)mem_alloc(n + 1, "string", "..\\astro\\univrtns.cpp", 0x2a4);
     memcpy(lines[count], p, n);
     lines[count][n] = 0;
     count++;
     p += n;
     if (*q == '\r' || *q == '\n') {
-      cpputils_grow_array((void **)&lines, &capacity, count + 1, 4, "cvt string");
+      cpputils_grow_array((void **)&lines, &capacity, count + 1, sizeof(char *), "cvt string");
       lines[count] = (char *)mem_alloc(1, "crlf", "..\\astro\\univrtns.cpp", 0x2ae);
       *lines[count] = 0;
       count++;
@@ -144,7 +144,7 @@ char **univrtns_wrap_text(char *text, short unused, short width)
       p++;
     }
   }
-  cpputils_grow_array((void **)&lines, &capacity, count + 1, 4, "cvt string");
+  cpputils_grow_array((void **)&lines, &capacity, count + 1, sizeof(char *), "cvt string");
   lines[count] = 0;
   return lines;
 }

@@ -52,6 +52,8 @@
 #include "results.h"
 #include "cues.h"
 #include "combat_art.h"
+#include "palette.h"
+#define DAMAGE_COLOURS_AT 30             /**< where the colours start in a damage file */
 enum DetonationCall { CALL_AT_7_SECONDS = 7, CALL_AT_5_SECONDS = 5, CALL_AT_3_SECONDS = 3, CALL_AT_1_SECOND = 1 };
 #define DEBRIS_SPIN 2688                 /**< range of the spin of a piece of wreck, */
 #define DEBRIS_SPIN_BACK 1380            /**< which can go either way */
@@ -406,7 +408,7 @@ void fx_load_space_background(const char *picture_name)
   ListNode *picture;
   
   picture = (ListNode *)resmgr_load(picture_name,resource_size_unused());
-  cpputils_set_palette(picture,0x80,0,(signed char)fractal_no_fade());
+  cpputils_set_palette(picture,PALETTE_COLORS / 2,0,(signed char)fractal_no_fade());
   memcpy(g_frame_buffer,(char *)picture + PALETTE_BYTES,FRAME_BYTES);
   resmgr_free(picture);
   return;
@@ -558,14 +560,14 @@ Damage * fx_load_damage_textures(char *file_name)
   }
   else {
     damage = (Damage *)(mem_alloc(sizeof(Damage),"Damage","..\\space\\fx.cpp",0x141));
-    sttng3d_read(&size,4);
+    sttng3d_read(&size,sizeof(size));
     buffer = mem_alloc(size,"tmp","..\\space\\fx.cpp",0x145);
     if (buffer == 0x0) {
       FATAL_ERROR("Couldn\'t create buffer for material.\n", "..\\space\\fx.cpp", 0x146);
     }
-    sttng3d_read(&count,4);
+    sttng3d_read(&count,sizeof(count));
     sttng3d_read(&i,2);
-    sttng3d_seek(0x1e,0);
+    sttng3d_seek(DAMAGE_COLOURS_AT,0);
     sttng3d_read(buffer,size);
     sttng3d_close();
     materials = (Material *)buffer;
@@ -906,10 +908,10 @@ void fx_ship_destroyed(CombatShip *ship)
         shield_index = texture_ship_side_of_point(ship,ship->target->motion.position);
         if (ship->target->ship_class != SHIP_ENTERPRISE) {
           if (shield_index == SIDE_DORSAL_AFT) {
-            shield_index = 5;
+            shield_index = SIDE_ENGINEERING;
           }
           else if (shield_index == SIDE_VENTRAL_AFT) {
-            shield_index = 1;
+            shield_index = SIDE_VENTRAL_FORE;
           }
         }
         distance = vec_distance(ship->motion.position,ship->target->motion.position);

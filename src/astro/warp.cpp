@@ -11,6 +11,14 @@
 #include "globals.h"
 #include "runtime.h"
 #include "diff.h"
+#define TENTH_WARP 10                    /**< in the units of a speed */
+#define SPEEDS_A_WARP 10                 /**< entries of the speed tables for each whole warp */
+#define RATE_UNIT 0x2238U
+#define FASTEST_WARP 9                   /**< from here on the power has its own table */
+/* Digits that astro_normalize_engine_power keeps, so that the sums stay exact enough. */
+#define IMPULSE_DIGITS 5
+#define WARP_DIGITS 10
+#define HIGH_WARP_DIGITS 3
 /** Which drive a power estimate is for. */
 #define ENGINE_IMPULSE 1
 #define ENGINE_WARP 2
@@ -64,11 +72,11 @@ double astro_warp_fuel_cost(WarpFuelState * /*unused*/, int warp_factor,
     int tenth_warp;
 
     whole_warp = warp_factor / WARP(1);
-    tenth_warp = (warp_factor - (warp_factor / WARP(1)) * WARP(1)) / 10;
-    table_index = (whole_warp - 1) * 10;
+    tenth_warp = (warp_factor - (warp_factor / WARP(1)) * WARP(1)) / TENTH_WARP;
+    table_index = (whole_warp - 1) * SPEEDS_A_WARP;
     table_index += tenth_warp;
     raw_rate = g_warp_fuel_table[(short)table_index];
-    scaled_rate = (raw_rate + 0x111cU) / 0x2238U;
+    scaled_rate = (raw_rate + RATE_UNIT / 2) / RATE_UNIT;
     rate_per_hour = (scaled_rate * 10000.0) / 8760.0;
     total_cost = 0.0;
     if (years > 0) {
@@ -167,7 +175,7 @@ int WarpFuelState::find_max_speed(int target_speed, double distance)
 
   if (target_speed > WARP(9)) {
     while (speed > WARP(9)) {
-      speed -= 10;
+      speed -= TENTH_WARP;
       astro_estimate_travel_time(this, speed, distance, &years, &months, &days, &hours, &minutes, &seconds);
       if (this->check_limits(speed, years, months, days, hours, minutes, seconds) == 0) {
         return speed;
@@ -318,8 +326,8 @@ void astro_estimate_travel_time(const WarpFuelState *state, int speed, double di
     }
     else {
       whole_warp = speed / WARP(1);
-      tenth_warp = (speed - (speed / WARP(1)) * WARP(1)) / 10;
-      speed_index = (whole_warp - 1) * 10;
+      tenth_warp = (speed - (speed / WARP(1)) * WARP(1)) / TENTH_WARP;
+      speed_index = (whole_warp - 1) * SPEEDS_A_WARP;
       speed_index += tenth_warp;
       distance_per_unit = g_warp_fuel_table[(short)speed_index];
     }
@@ -390,19 +398,19 @@ int astro_estimate_engine_power(const WarpFuelState *state, int speed, int engin
   double remaining_power;
 
   if (years == 0 && months == 0 && days == 0 && hours == 0 && minutes == 0 && seconds == 0) {
-    remaining_power = astro_normalize_engine_power(state, engine, 5);
+    remaining_power = astro_normalize_engine_power(state, engine, IMPULSE_DIGITS);
     return remaining_power;
   }
 
   if (speed != 0 && speed <= IMPULSE_FULL) {
     if (engine == ENGINE_WARP) {
-      remaining_power = astro_normalize_engine_power(state, 2, 5);
+      remaining_power = astro_normalize_engine_power(state, ENGINE_WARP, IMPULSE_DIGITS);
       return remaining_power;
     }
     trip_cost = astro_warp_time_scaled_cost((void *)state,
         astro_warp_power_rate(state, speed, engine), years, months, days, hours, minutes, seconds);
     trip_cost /= 50.0;
-    remaining_power = astro_normalize_engine_power(state, engine, 5);
+    remaining_power = astro_normalize_engine_power(state, engine, IMPULSE_DIGITS);
     remaining_power -= trip_cost;
     return remaining_power;
   }
@@ -418,14 +426,14 @@ int astro_estimate_engine_power(const WarpFuelState *state, int speed, int engin
       trip_cost = astro_warp_time_scaled_cost((void *)state,
           astro_warp_power_rate(state, speed, engine), years, months, days, hours, minutes, seconds);
       trip_cost /= 50.0;
-      remaining_power = astro_normalize_engine_power(state, engine, 10);
+      remaining_power = astro_normalize_engine_power(state, engine, WARP_DIGITS);
       remaining_power -= trip_cost;
       return (int)(remaining_power / 100000.0);
     }
 
     trip_cost = astro_warp_time_scaled_cost((void *)state,
         astro_warp_power_rate(state, speed, engine), years, months, days, hours, minutes, seconds);
-    remaining_power = astro_normalize_engine_power(state, engine, 3);
+    remaining_power = astro_normalize_engine_power(state, engine, HIGH_WARP_DIGITS);
     remaining_power -= trip_cost;
     return (int)(remaining_power * 100.0);
   }
@@ -447,15 +455,15 @@ void astro_warp_power_time_offset(int /*unused*/, int speed, uint *hours, uint *
   }
 
   whole_warp = speed / WARP(1);
-  tenth_warp = (speed - (speed / WARP(1)) * WARP(1)) / 10;
-  if ((short)whole_warp < 9) {
+  tenth_warp = (speed - (speed / WARP(1)) * WARP(1)) / TENTH_WARP;
+  if ((short)whole_warp < FASTEST_WARP) {
     table_index = whole_warp - 1;
     *hours = g_low_warp_delay_hours[(short)table_index]; /* DOS 0x160f46 + 2 */
   }
   else {
     ushort extra_time;
 
-    table_index = whole_warp - 9;
+    table_index = whole_warp - FASTEST_WARP;
     table_index += tenth_warp;
     extra_time = g_high_warp_delay_units[(short)table_index];
     if (extra_time >= DELAY_HOUR) {
@@ -491,7 +499,7 @@ uint astro_warp_power_rate(const WarpFuelState *state, int speed, int engine)
   }
 
   whole_warp = speed / WARP(1);
-  tenth_warp = (speed - (speed / WARP(1)) * WARP(1)) / 10;
+  tenth_warp = (speed - (speed / WARP(1)) * WARP(1)) / TENTH_WARP;
   if ((short)whole_warp == WARP_TABLE_TENTHS) {
     if (engine == ENGINE_IMPULSE) {
       return g_warp9_impulse_power_rates[(short)tenth_warp];

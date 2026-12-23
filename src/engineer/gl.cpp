@@ -36,6 +36,9 @@
 #include "engineering_env.h"
 #include "cues.h"
 #include "texture.h"
+#include "texture.h"
+#include "palette.h"
+#define GAUGE_TENTHS 10                  /**< the marks of a GAUGE_TEN gauge */
 #define ALL_BITS 0xffff
 #define FUSION_DELTA 20
 #define WARP_CORE_DELTA 75
@@ -324,7 +327,7 @@ void SHIPUNIT::link_gauges()
   gauges = g_unit_gauges;
   if (this->ship == 0 || this == g_player_systems) {
     for (i = 0; i < this->unit_count; i++) {
-      if (i <= 7)
+      if (i <= SIDE_VENTRAL_AFT)
         unit = g_shield_unit_order[i];
       else
         unit = i;
@@ -773,7 +776,7 @@ void gl_palette_queue(int first, int count, char *rgb)
   (*g_pal_queue_count)++;
   *g_pal_queue_end++ = count;
   *g_pal_queue_end++ = first;
-  for (i = 0; i < count * 3; i++)
+  for (i = 0; i < count * (int)sizeof(PaletteRgb); i++)
     *g_pal_queue_end++ = *rgb++;
 }
 
@@ -808,7 +811,7 @@ void gl_palette_rotate(int from, int to)
   char g;
   char b;
 
-  n = (to - from) * 3;
+  n = (to - from) * sizeof(PaletteRgb);
   r = g_palette[from].r;
   g = g_palette[from].g;
   b = g_palette[from].b;
@@ -847,7 +850,7 @@ void gl_update_diagram_colors(Panel *page)
         else {
           color = ENG_GREEN;
         }
-        color *= 3;
+        color *= sizeof(PaletteRgb);
         g_palette[unit->index].r = (&g_palette[0].r)[color];
         g_palette[unit->index].g = (&g_palette[0].g)[color];
         g_palette[unit->index].b = (&g_palette[0].b)[color];
@@ -893,7 +896,7 @@ void gl_panel_light(int light, int on)
 
   if (light < 1 || light > PANEL_LIGHTS)
     return;
-  i = light * 3;
+  i = light * sizeof(PaletteRgb);
   if (i != g_light_saved_index) {
     if (((signed char *)g_light_saved)[i] != LIGHT_OFF || ((signed char *)g_light_saved)[i + 1] != LIGHT_OFF) {
       g_light_saved[0].r = ((char *)g_palette)[i];
@@ -1140,7 +1143,7 @@ void SHIPUNIT::gauge_drag(Panel *panel, Gauge *gauge)
       }
       else if (gauge->flags == GAUGE_TEN) {
         if (gauge->left + 100 <= mouse_x) {
-          value = 10;
+          value = GAUGE_TENTHS;
           frac = 1.0f;
         }
         else if (gauge->left + 1 > mouse_x) {
@@ -1198,8 +1201,8 @@ void SHIPUNIT::gauge_drag(Panel *panel, Gauge *gauge)
       if (gauge->flags == GAUGE_TEN) {
         if (value <= 0)
           gauge->marker = 0;
-        else if (value >= 10)
-          gauge->marker = 10;
+        else if (value >= GAUGE_TENTHS)
+          gauge->marker = GAUGE_TENTHS;
         else
           gauge->marker = value;
         unit->power_setting = value;
@@ -1354,11 +1357,11 @@ void SHIPUNIT::update_power()
     int life_support_percent = (int)((double)unit->power / unit->max_power * 100.0);
     if (life_support_percent <= g_life_support_last) {
       g_life_support_last = life_support_percent;
-      if (life_support_percent > 0x30 && life_support_percent < 0x34) {
+      if (life_support_percent > 48 && life_support_percent < 52) {
         sound_cue_play(CUE_SOUND_BREACH, 0);
         sound_cue_queue(CUE_LIFE_SUPPORT_50, 0);
       }
-      else if (life_support_percent > 0x17 && life_support_percent < 0x1b) {
+      else if (life_support_percent > 23 && life_support_percent < 27) {
         sound_cue_play(CUE_SOUND_BREACH, 0);
         sound_cue_queue(CUE_LIFE_SUPPORT_25, 0);
       }

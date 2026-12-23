@@ -29,9 +29,18 @@
 #include "regions.h"
 #include "screen_point.h"
 #include "object_codes.h"
+#define PARTY_SIZE 4                     /**< those who can stand in a room */
+#define CURSOR_SIZE 32
+#define SLOT_USE 2                       /**< places in g_cursor_images; the highlighted cursor follows each */
+#define SLOT_TALK 4
+#define SLOT_WALK 6
+#define CURSOR_STACK_SIZE 20
+#define CURSOR_SPARE_BYTES 20
+#define SEARCH_RADIUS 10                 /**< pixels round a click in which a place to walk to is looked for */
+#define FULL_SCALE 256                   /**< a walker's size at the front of a room, */
+#define TOO_NEAR 300                     /**< and the size from which a corner's value is not believed */
 #define ADVICE_SPEAKERS 10              /**< entries of g_advice_speakers */
 #define NO_PATH_LENGTH 999999999        /**< longer than any path */
-#define FULL_SCALE 0x100
 extern void *g_cursor_shape;  /**< DOS 0x1583b8: the picture of the pointer */
 /** The names that a line of advice may start with. [data] */
 struct AdviceSpeaker { char *name; int id; };
@@ -222,7 +231,7 @@ int awaycurs_find_section(int text,int section,char *end)
     if (awaycurs_skip_line((char **)&cursor,end) == 0) {
       return 0;
     }
-    while (awaycurs_find_char_in_line((char *)cursor,0x23) == 0x0) {
+    while (awaycurs_find_char_in_line((char *)cursor,'#') == 0x0) {
       if (crt_strncmp((const char *)cursor,"EOF",3) == 0) {
         return 0;
       }
@@ -345,7 +354,7 @@ void awaycurs_idle_chatter(void)
     }
     party_ids[chosen_idx] = party_ids[remaining];
   }
-  if ((remaining >= 0) & (party_count == 4)) {
+  if ((remaining >= 0) & (party_count == PARTY_SIZE)) {
     crew_obj = object_find(party_ids[chosen_idx]);
     if (crew_obj != 0x0) {
       talk_dispatch_line(g_vmstate->world, crew_obj, party_ids[chosen_idx], "!0", -1, -1, -1);
@@ -419,8 +428,8 @@ void awaycurs_load_cursors(void)
     picture = file;
     for (slot = 0; slot < WAIT_CURSOR_COUNT; slot++) {
       g_cursor_idle_images[slot].pixels = words;
-      g_cursor_idle_images[slot].w = 0x20;
-      g_cursor_idle_images[slot].h = 0x20;
+      g_cursor_idle_images[slot].w = CURSOR_SIZE;
+      g_cursor_idle_images[slot].h = CURSOR_SIZE;
       g_cursor_idle_images[slot].hot_x = 0x10;
       g_cursor_idle_images[slot].hot_y = 0x10;
       image_to_masked_words(picture,g_cursor_idle_images[slot].pixels);
@@ -464,14 +473,14 @@ void awaycurs_select_cursor(int kind,int highlighted)
     slot = 0;
     break;
   case VERB_USE:
-    slot = 2;
+    slot = SLOT_USE;
     if (g_away_locked_cursor != -1) return;
     break;
   case VERB_TALK:
-    slot = 4;
+    slot = SLOT_TALK;
     break;
   case VERB_WALK:
-    slot = 6;
+    slot = SLOT_WALK;
     break;
   case CURSOR_EXIT_0:
   case CURSOR_EXIT_1:
@@ -504,7 +513,7 @@ int awaycurs_cursor_stack(int push)
 
 {
   if (push > 0) {
-    if (g_cursor_depth >= 0x14) {
+    if (g_cursor_depth >= CURSOR_STACK_SIZE) {
       sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
     }
     g_cursor_stack_state[g_cursor_depth] = g_window_item_busy;
@@ -588,7 +597,7 @@ void awaycurs_install_cursor(Sprite *sprite,int locked_item)
     if (pixels == 0) {
       sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
     }
-    picture = util_alloc_zeroed_array(size_t(g_cursor_cur.w * g_cursor_cur.h + 0x14),"..\\objects\\awaycurs.cpp",0x147);
+    picture = util_alloc_zeroed_array(size_t(g_cursor_cur.w * g_cursor_cur.h + CURSOR_SPARE_BYTES),"..\\objects\\awaycurs.cpp",0x147);
     image_unpack(g_cursor_cur.w,g_cursor_cur.h,pixels,picture);
     image_to_masked_words(picture,g_cursor_cur.pixels);
     awaycurs_set_cursor(&g_cursor_cur);
@@ -757,7 +766,7 @@ int awaycurs_snap_to_region_cell(int *x, int *y, ScreenRegion *region)
   for (i = 0; region->shape->count > i; ++i)
     if (region->shape->points[i].x == *x && region->shape->points[i].y == *y)
       return 1;
-  for (i = 1; i <= 10; ++i)
+  for (i = 1; i <= SEARCH_RADIUS; ++i)
     for (dx = -i; dx <= i; ++dx)
       for (dy = -i; dy <= i; ++dy) {
         tx = *x + dx;
@@ -1283,7 +1292,7 @@ ScreenRegion *awaycurs_find_region_at(int px,int py,signed char mode)
     return cand;
   cand = 0;
   best = 0;
-  for (i = 1; i <= 0xa; ++i) {
+  for (i = 1; i <= SEARCH_RADIUS; ++i) {
     for (dx = -i; dx <= i; ++dx) {
       for (dy = -i; dy <= i; ++dy) {
         x = px + dx;
@@ -1321,7 +1330,7 @@ void awaycurs_entrance_position(int screen,int entrance,int slot,int *out_x,int 
   for (i = 0; list->count > i; ++i) {
     if (list->screens[i].screen == screen) {
       info = list->screens[i].entrances;
-      if ((entrance < info->count) && (slot < 4)) {
+      if ((entrance < info->count) && (slot < PARTY_SIZE)) {
         *out_x = info->entrances[entrance].places[slot].x;
         *out_y = info->entrances[entrance].places[slot].y;
       }
@@ -1352,8 +1361,8 @@ int awaycurs_region_depth(void *coordinates, int count, int x, int y)
   sum.y = 0;
   sum.z = 0;
   for (i = 0; i < count; ++i) {
-    a = (RoomCorner *)((int)coordinates + i * 0xc);
-    b = (RoomCorner *)((int)coordinates + (i + 1) % count * 0xc);
+    a = (RoomCorner *)((int)coordinates + i * sizeof(RoomCorner));
+    b = (RoomCorner *)((int)coordinates + (i + 1) % count * sizeof(RoomCorner));
     normal.x += (a->y - b->y) * (a->z + b->z);
     normal.y += (a->z - b->z) * (a->x + b->x);
     normal.z += (a->x - b->x) * (a->y + b->y);
@@ -1408,8 +1417,8 @@ int awaycurs_depth_scale_at(signed char kind,int x,int y,dword *region_id,int *s
         corners[i].z = region->shape->points[i].depth;
       }
       depth = awaycurs_region_depth(corners,region->shape->count,x,y);
-      if (depth > 300) {
-        depth = 0x100;
+      if (depth > TOO_NEAR) {
+        depth = FULL_SCALE;
       }
       else if (depth < 2) {
         depth = 2;

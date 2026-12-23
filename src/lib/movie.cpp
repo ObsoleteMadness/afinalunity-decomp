@@ -52,6 +52,10 @@ struct MovieMenuItem {
 #include <stdlib.h>
 #include <string.h>
 #include "object_codes.h"
+#define QUESTION_PLACE 320, 200
+#define BLIT_BANKS 7                     /**< given to svga_select_bank_switch, which this program never calls: a blit callback is set [inf] */
+#define MOVIE_WIDTH 320
+#define KEPT_COLORS 15
 #define QUESTION_TICKS 140               /**< timer ticks the answer stays lit */
 #define BLIT_BYTES 0x10500               /**< the decoder's picture buffer at one byte a pixel */
 #define MOVIE_CHUNKS 8                   /**< pieces of the file read ahead */
@@ -288,7 +292,7 @@ bool movie_play_cinematic_sequence(char *filename)
   g_ambient_enabled = 0;
   cpputils_show_palette();
   while (1) {
-    win = new("..\\lib\\movie.cpp", 0x11f) QuestionFrame(320, 200, prompt, buttons);
+    win = new("..\\lib\\movie.cpp", 0x11f) QuestionFrame(QUESTION_PLACE, prompt, buttons);
     cpputils_close_data_file();
     choice = (short)newwins_run_window_events(win, RUN_LOOP_RESTING_B);
     delete win;
@@ -418,7 +422,7 @@ void movie_play(char *filename)
   }
   g_fvf_params.option_flags = 0;
   g_fvf_params.frame_delay_override = 0;
-  g_fvf_params.bank_switch_mode = 7;
+  g_fvf_params.bank_switch_mode = BLIT_BANKS;
   pitch = display_set_movie_mode(g_video_mode);
   if (pitch == 0) {
     g_fvf_use_vbe = 0;
@@ -427,9 +431,9 @@ void movie_play(char *filename)
     g_fvf_params.y = 0;
     g_fvf_params.width = 320;
     g_fvf_params.height = 200;
-    g_fvf_params.stride = 320;
-    g_fvf_params.bpp = 8;
-    pitch = 320;
+    g_fvf_params.stride = MOVIE_WIDTH;
+    g_fvf_params.bpp = PALETTE_BPP;
+    pitch = MOVIE_WIDTH;
   }
   if (g_fvf_use_vbe == 0) {
     g_fvf_params.blit_callback = 0;
@@ -439,13 +443,13 @@ void movie_play(char *filename)
     g_fvf_params.blit_callback = (void *)movie_double_page_address;
     bpp_arg = g_fvf_params.bpp;
     int line_bytes = g_fvf_params.width;
-    if (g_fvf_params.bpp > 8) {
+    if (g_fvf_params.bpp > PALETTE_BPP) {
       line_bytes <<= 1;
     }
     if (pitch != line_bytes) {
       bpp_arg = -bpp_arg;
     }
-    if (g_fvf_params.bpp > 8) {
+    if (g_fvf_params.bpp > PALETTE_BPP) {
       buf_size = 2 * BLIT_BYTES;
     }
     else {
@@ -480,8 +484,8 @@ void movie_play(char *filename)
     }
   }
 done_blit_setup:
-  g_fvf_params.buffer_chunks = 8;
-  g_fvf_params.palette_entries = 15;
+  g_fvf_params.buffer_chunks = MOVIE_CHUNKS;
+  g_fvf_params.palette_entries = KEPT_COLORS;
   g_fvf_params.palette_data = &g_movie_palette_data;
   g_fvf_params.audio_dma = g_sound_dma;
   g_fvf_params.audio_irq = g_sound_irq;

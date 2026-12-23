@@ -1810,10 +1810,10 @@ TalkWindow::TalkWindow(int x, int y, char *text, int speaker, char *voice, int t
   }
   this->voice = 0;
   this->portrait.show_sprite();
-  this->portrait.set_layer(this->get_layer() - 10);
+  this->portrait.set_layer(this->get_layer() - LAYER_STEP);
   this->lines = 0;
   this->click_window = new ("..\\lib\\newwins.cpp", 0x7d5) NewwinsWindow(this, -g_screen_width, -g_screen_height, g_screen_width, g_screen_height, 0);
-  this->click_window->set_layer(this->get_layer() + 10);
+  this->click_window->set_layer(this->get_layer() + LAYER_STEP);
   ADD_HANDLER(this->click_window, handler, WIN_PRESS, this, newwins_dialog_event);
   if (g_speech_text_enabled || g_talk_x == -1 || voice == 0) {
     if (g_bubble_position.x != -1) {
@@ -2326,7 +2326,7 @@ QuestionWindow::QuestionWindow(int x, int y, char *text, char **answers, int spe
   this->voice = 0;
   this->portrait.set_animation(0);
   this->portrait.show_sprite();
-  this->portrait.set_layer(this->get_layer() - 10);
+  this->portrait.set_layer(this->get_layer() - LAYER_STEP);
   screen_save_text_state();
   screen_select_font(this->font);
   frame->left_margin = PORTRAIT_MARGIN;

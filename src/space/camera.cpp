@@ -39,6 +39,11 @@
 #include "space_env.h"
 #include "cues.h"
 #include "combat_art.h"
+#include "astro_codes.h"
+#define WARP_NEEDS_REACTORS 75           /**< percent */
+#define WARP_NEEDS_ENGINES 50
+#define WARP_NEEDS_NACELLE 750           /**< of 1000 */
+#define LAST_TOUR_SHOT 19
 /* The two places astro_set_ship_place can choose; warping out of a battle leads to the nearer one. */
 #define FIRST_BASE_X 38
 #define FIRST_BASE_Y 63
@@ -213,14 +218,14 @@ void camera_try_warp_out(CombatShip *ship)
     failed = 1;
   }
   percent = units->reactor_power_percent();
-  if (percent < 75) {
+  if (percent < WARP_NEEDS_REACTORS) {
     failed = 1;
   }
   percent = units->other_engines_percent();
-  if (percent < 50) {
+  if (percent < WARP_NEEDS_ENGINES) {
     failed = 1;
   }
-  if (units->units[ENT_PORT_WARP].power < 750 || units->units[ENT_STARBOARD_WARP].power < 750) {
+  if (units->units[ENT_PORT_WARP].power < WARP_NEEDS_NACELLE || units->units[ENT_STARBOARD_WARP].power < WARP_NEEDS_NACELLE) {
     failed = 1;
   }
   if (failed) {
@@ -246,7 +251,7 @@ void camera_try_warp_out(CombatShip *ship)
     resmgr_free(palette);
     cpputils_show_palette();
     g_course_pending = 1;
-    g_course_warp = 730;   /* warp 7.3 */
+    g_course_warp = WARP(7) + 30;   /* warp 7.3 */
     if (g_space_flags & TACTICAL_LOADED) {
       space_panels_show();
     }
@@ -533,7 +538,7 @@ void camera_auto_cycle(void)
       g_camera_tour_ship++;
       if (g_camera_tour_ship >= g_combat_state->ship_count) {
         g_camera_tour_shot++;
-        if (g_camera_tour_shot > 0x13) {
+        if (g_camera_tour_shot > LAST_TOUR_SHOT) {
           g_camera_tour_shot = 0;
         }
         g_camera_tour_ship = 0;

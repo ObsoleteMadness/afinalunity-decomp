@@ -37,6 +37,10 @@
 #include "astro_codes.h"
 #include "space_view.h"
 #include "combat_art.h"
+#define SHIP_TRAIL 30                    /**< places cleared: all but the last of the 31 */
+#define TURN_A_FRAME 16
+#define OFF_SCREEN_YAW 0xa80             /**< about 59 degrees */
+#define VERTEX_BYTES (3 * sizeof(float))
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
 extern int g_screen_width;  /**< DOS 0x105340 */
@@ -94,7 +98,7 @@ void menu_update_pickup(CombatShip *obj)
 
   if (obj->tactics_tick <= g_game_clock) {
     obj->tactics_tick = g_game_clock + SECOND_PART(16);
-    obj->motion.angles[0] += 0x10;
+    obj->motion.angles[0] += TURN_A_FRAME;
     if (vec_distance(obj->motion.position, g_combat_state->player->motion.position) < MENU_THRESHOLD) {
       CombatShip *player = g_combat_state->player;
       if (player->destroyed == 0) {
@@ -102,7 +106,7 @@ void menu_update_pickup(CombatShip *obj)
         movie_filename_by_id(MOVIE_STARBASE_DOCKING, movie_name);
         movie_play(movie_name);
         if (!g_movies_enabled) {
-          crt_sleep(3);
+          crt_sleep(3 /* seconds */);
         }
         ai_restore_combat_screen();
         cpputils_show_palette();
@@ -120,7 +124,7 @@ void menu_update_pickup(CombatShip *obj)
         player->motion.angles[1] = 0;
         player->motion.angles[2] = 0;
         player->motion.steering.throttle = 0.0f;
-        memset(player->trail, 0, 30 * sizeof(ShipPose));
+        memset(player->trail, 0, SHIP_TRAIL * sizeof(ShipPose));
         camera_cut_to(g_combat_state->player, CAMERA_FRONT);
       }
     }
@@ -179,7 +183,7 @@ void menu_draw_target_arrow(void)
       half_w = (g_space_view.width >> 1) - 6;
       half_h = (g_space_view.height >> 1) - 6;
       side_flag = 0;
-      if (yaw > 0xa80 || yaw < -0xa80) {
+      if (yaw > OFF_SCREEN_YAW || yaw < -OFF_SCREEN_YAW) {
         side_flag = 1;
       }
       if (pitch != 0 && yaw != 0) {
@@ -230,7 +234,7 @@ void menu_scale_model(Object3D *object,float scale)
   for (part_index = 0; part_index < model->count; part_index++) {
     part = &model->polys[part_index].count;
     for (vertex_index = 0; vertex_index < *part; vertex_index++) {
-      vertex = (float *)(part[3] + vertex_index * 0xc);
+      vertex = (float *)(part[3] + vertex_index * VERTEX_BYTES);
       *vertex = *vertex * scale;
       vertex[1] = vertex[1] * scale;
       vertex[2] = vertex[2] * scale;

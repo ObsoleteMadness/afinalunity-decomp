@@ -60,6 +60,16 @@ extern "C" {
 #include "mouse_state.h"
 #include "cues.h"
 #include "combat_art.h"
+#include <stddef.h>
+#define CHEAT_TORPEDOES 999
+#define SHIP_POSITION_AT (offsetof(CombatShip, motion) + offsetof(ShipMotion, position))
+#define EXTENSION_LENGTH 3
+#define DISARM_POWER 30                  /**< percent: below this the weapons are switched off */
+#define LOCK_LOST_POWER 40
+#define GRID_HALF_WIDTH 193
+#define SMALLEST_CELL 4                  /**< pixels of a grid cell at the ends of the zoom */
+#define LARGEST_CELL 64
+#define TRACK_POINTS 5                   /**< a ship's marks on the grid: five points of its track, then the line of its heading */
 #define GRID_CENTRE_X 141                /**< where the player's ship stands in the tactical grid, */
 #define GRID_FLOOR_FRONT 242             /**< and the row its shadow is drawn up from */
 #define WALL_BOTTOM_ROW 220              /**< the floor starts below this row, */
@@ -219,7 +229,7 @@ int texture_hit_chance(CombatShip *ship)
   int chance;
   float radius;
 
-  float distance = vec_distance((float *)((int)ship + 0x12c), (float *)((int)ship->target + 0x12c));
+  float distance = vec_distance((float *)((int)ship + SHIP_POSITION_AT), (float *)((int)ship->target + SHIP_POSITION_AT));
   radius = ship->target->radius;
   {
     float speed;
@@ -249,8 +259,8 @@ Bitmap *texture_load_file(char *file)
   if (sttng3d_open(file,"rb") == 0) {
     return 0;
   }
-  at = strlen(file) - 3;
-  for (i = 0; i < 3; at++, i++) {
+  at = strlen(file) - EXTENSION_LENGTH;
+  for (i = 0; i < EXTENSION_LENGTH; at++, i++) {
     extension[i] = toupper((signed char)file[at]);
   }
   image.palette = 0;
@@ -517,8 +527,8 @@ void texture_grid_draw(void)
     else if ((int)g_tex_power_percent < SENSORS_NONE) {
       g_tex_power_percent = 0;
     }
-    if ((int)g_tex_power_percent < 40) {
-      if ((int)g_tex_power_percent < 30) {
+    if ((int)g_tex_power_percent < LOCK_LOST_POWER) {
+      if ((int)g_tex_power_percent < DISARM_POWER) {
         if (g_weapons_armed) {
           g_weapons_armed = 0;
           anim_set_weapons(g_weapons_armed);
@@ -609,7 +619,7 @@ void texture_draw_tactical_grid(CombatShip **ships, int count)
   }
   memset(g_tactical_grid, 0, GRID_LINES * sizeof(TacticalGridLine));
   frame.spacing = g_grid_view.detail;
-  frame.cell_count = 0xc1 / frame.spacing;
+  frame.cell_count = GRID_HALF_WIDTH / frame.spacing;
   memcpy(&frame.position, g_combat_state->player->motion.position, sizeof(frame.position));
   g_grid_camera_delta.x = g_grid_previous_position.x - frame.position.x;
   g_grid_camera_delta.y = g_grid_previous_position.y - frame.position.y;
@@ -781,7 +791,7 @@ void texture_grid_plot_ships(CombatShip **ships, uint count)
       ships[i]->marker_drawn = 1;
       texture_draw_tactical_track(ships[i],ships[i]->marker_trail, ships[i]->marker_color);
       if (ships[i]->next_trail_tick < g_game_clock) {
-        memmove(&ships[i]->marker_trail[0], &ships[i]->marker_trail[1],4 * sizeof(ships[i]->marker_trail[0]));
+        memmove(&ships[i]->marker_trail[0], &ships[i]->marker_trail[1],(TRACK_POINTS - 1) * sizeof(ships[i]->marker_trail[0]));
         ships[i]->marker_trail[4].x = ships[i]->motion.position[0];
         ships[i]->marker_trail[4].y = ships[i]->motion.position[1];
         ships[i]->marker_trail[4].z = ships[i]->motion.position[2];
@@ -827,7 +837,7 @@ void texture_grid_zoom_out(void)
   int n;
   int i;
 
-  if (g_grid_view.detail > 4) {
+  if (g_grid_view.detail > SMALLEST_CELL) {
     if ((char)g_space_env->full_view != (char)0) {
       texture_draw_tactical_grid(g_combat_state->ships, g_combat_state->ship_count);
       texture_grid_erase_ships(g_combat_state->ships, g_combat_state->ship_count);
@@ -843,9 +853,9 @@ void texture_grid_zoom_out(void)
     for (n = 0; n < g_combat_state->ship_count; n++) {
       ship = g_combat_state->ships[n];
       marks = ship->marker_points;
-      for (i = 0; i < 5; i++)
+      for (i = 0; i < TRACK_POINTS; i++)
         screen_put_pixel(marks[i * 2], marks[i * 2 + 1], COLOR_GREY_2);
-      i = 10;
+      i = TRACK_POINTS * 2;
       if (marks[i] != 0)
         screen_draw_line(marks[i], marks[i + 1], marks[i + 2], marks[i + 3], COLOR_GREY_2);
       memset(ship->marker_trail, 0, sizeof(ship->marker_trail));
@@ -865,7 +875,7 @@ void texture_grid_zoom_in(void)
   int n;
   int i;
 
-  if (g_grid_view.detail < 0x40) {
+  if (g_grid_view.detail < LARGEST_CELL) {
     if ((char)g_space_env->full_view != (char)0) {
       texture_draw_tactical_grid(g_combat_state->ships, g_combat_state->ship_count);
       texture_grid_erase_ships(g_combat_state->ships, g_combat_state->ship_count);
@@ -881,9 +891,9 @@ void texture_grid_zoom_in(void)
     for (n = 0; n < g_combat_state->ship_count; n++) {
       ship = g_combat_state->ships[n];
       marks = ship->marker_points;
-      for (i = 0; i < 5; i++)
+      for (i = 0; i < TRACK_POINTS; i++)
         screen_put_pixel(marks[i * 2], marks[i * 2 + 1], COLOR_GREY_2);
-      i = 10;
+      i = TRACK_POINTS * 2;
       if (marks[i] != 0)
         screen_draw_line(marks[i], marks[i + 1], marks[i + 2], marks[i + 3], COLOR_GREY_2);
       memset(ship->marker_trail, 0, sizeof(ship->marker_trail));
@@ -1017,7 +1027,7 @@ void texture_draw_tactical_track(CombatShip *ship, void *points, unsigned char c
   int heading_x;
   int heading_y;
 
-  for (i = 0; i < 5; i++) {
+  for (i = 0; i < TRACK_POINTS; i++) {
     pixel = (char *)g_frame_buffer + track[i * 2 + 1] * g_screen_width + track[i * 2];
     screen_put_pixel(track[i * 2], track[i * 2 + 1], COLOR_GREY_2);
     if (((Vec3f *)(int)points)[i].x == 0.0 && ((Vec3f *)(int)points)[i].y == 0.0) {
@@ -1042,7 +1052,7 @@ void texture_draw_tactical_track(CombatShip *ship, void *points, unsigned char c
     }
   }
   // The heading line occupies the four words after the five track points.
-  i = 10;
+  i = TRACK_POINTS * 2;
   body = &ship->motion;
   heading_length = body->speed * TACTICAL_DIRECTION_SCALE > TACTICAL_MINIMUM_DIRECTION ? body->speed * TACTICAL_DIRECTION_SCALE : 200.0;
   vec_from_angles(&offset, heading_length, body->angles[0], body->angles[1]);
@@ -1909,7 +1919,7 @@ void space_flight_keys(FlightControlState *controls)
         case KEY_T:
           mono_print("Torps");
           if (g_combat_state->player != 0) {
-            g_combat_state->player->systems->power.torpedoes = 999;
+            g_combat_state->player->systems->power.torpedoes = CHEAT_TORPEDOES;
           }
           g_flight_cheat_menu_active = 0;
           break;

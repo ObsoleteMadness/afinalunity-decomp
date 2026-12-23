@@ -54,6 +54,43 @@
 #include "space_view.h"
 #include "combat_art.h"
 #include "screen_size.h"
+#include "angles.h"
+#include "tactical_controls.h"
+#define PHASER_BANKS 6
+#define COMMON_TEXTS 5                  /**< labels that every panel shows */
+#define FIRST_SENSOR_TEXT 5
+#define FORE_TORPEDO_GAUGE 6             /**< gauges and lights: six phaser banks come first */
+#define AFT_TORPEDO_GAUGE 7
+#define FORE_TORPEDO_LIGHT 6
+#define AFT_TORPEDO_LIGHT 7
+#define TEXT_LABELS 21
+#define LABEL_BYTES 45                   /**< room for the text of one label */
+#define SPREAD_TEXT 9                    /**< indexes of the labels: the torpedo spread, */
+#define FIRST_PHASER_TEXT 10             /**< and one beside each phaser slider */
+#define LAST_PHASER_TEXT 15
+#define WEAPON_LIGHTS 8                  /**< six phaser banks, two torpedo tubes */
+/* Controls of each panel, the 29 common ones included. */
+#define SHIELDS_CONTROLS 44
+#define TORPEDOES_CONTROLS 45
+#define TARGET_SENSORS_CONTROLS 34
+#define OVERVIEW_CONTROLS 41
+#define TACTICS_CONTROLS 40
+#define SHIP_SENSORS_CONTROLS 35
+/** The buttons and pictures, named after their art. */
+enum TacticalButton {
+    BUTTON_BRIDGE = 0, BUTTON_ENGINEERING = 1, BUTTON_SLIDERS_FULL = 2, BUTTON_SLIDERS_ZERO = 3,
+    BUTTON_SPREAD_0 = 4, BUTTON_SPREAD_5 = 5, BUTTON_SPREAD_10 = 6, BUTTON_SPREAD_15 = 7,
+    BUTTON_SPREAD_20 = 8, BUTTON_SPREAD_25 = 9, BUTTON_SPREAD_30 = 10, BUTTON_SPREAD_35 = 11,
+    BUTTON_SPREAD_40 = 12, BUTTON_SPREAD_45 = 13, BUTTON_VIEW = 14, BUTTON_PHASERS = 15,
+    BUTTON_TORPEDOES = 16, BUTTON_BOTH = 17, BUTTON_RAISE_SHIELDS = 18, BUTTON_WEAPONS_LOCK = 19,
+    BUTTON_SELF_DESTRUCT = 20, BUTTON_MENU_UP = 21, BUTTON_MENU_DOWN = 22, BUTTON_ENGAGE = 23,
+    BUTTON_VIEW_FULL = 24, BUTTON_GRID_ARROWS_IN = 25, BUTTON_GRID_ARROWS_OUT = 26, BUTTON_HAIL = 27
+};
+enum TacticalPicture {
+    PICTURE_SPREAD_PANEL = 1, PICTURE_FORE_SALVO = 2, PICTURE_AFT_SALVO = 3, PICTURE_RANGE_PANEL = 4,
+    PICTURE_DELEGATE_PANEL = 5, PICTURE_ALERT_STATUS = 6, PICTURE_MENU_SCROLL = 7, PICTURE_DESTRUCT_CLOCK = 8,
+    PICTURE_DAMAGE_PANEL = 9
+};
 enum FirstButtons { BUTTON_TO_BRIDGE, BUTTON_TO_ENGINEERING };   /* the first two controls of every tactical panel */
 
 /** Ends the white flash of an explosion: the background black again, the shield colour back.  The original sends colour 0
@@ -174,8 +211,8 @@ int spcutil_combat_loop(void)
   leave = 0;
   player_alive = 1;
   int i = 0;
-  if (*&g_space_page <= -1 || *&g_space_page >= 6) {
-    g_space_page = 3;
+  if (*&g_space_page <= -1 || *&g_space_page >= TACTICAL_PANELS) {
+    g_space_page = SPACE_PAGE_OVERVIEW;
   }
   g_reactor_warning_active = 0;
   g_scanner_dorsal_active = 1;
@@ -184,12 +221,12 @@ int spcutil_combat_loop(void)
   mouse_wait_release(&g_engineering_env->mouse);
   do {
     buttons = &g_space_env->panels[*&g_space_page];
-    util_tabs_clear(g_space_env->tabs,6);
+    util_tabs_clear(g_space_env->tabs,TACTICAL_PANELS);
     g_space_env->tabs[g_space_page].lit = 1;
     spcutil_clear_panel();
     if (g_space_page == SPACE_PAGE_TORPEDOES) {
       PanelLabel *row = g_space_env->panels[SPACE_PAGE_TORPEDOES].items[CONTROL_SPREAD_TEXT].label;
-      crt_sprintf(row->text,"%-2d",*&g_torpedo_spread / 0x2e);
+      crt_sprintf(row->text,"%-2d",*&g_torpedo_spread / ONE_DEGREE);
     }
     panel_draw(buttons);
     leave = 0;
@@ -548,12 +585,12 @@ bool spcutil_init_panels(void)
   g_space_env->sensors = g_space_panel_scanner;
   g_space_env->checkboxes = g_space_unused_panel;
   g_space_env->text_buttons = g_space_panel_tab_buttons;
-  g_space_env->panels[0].count = 0x2c;
-  g_space_env->panels[1].count = 0x2d;
-  g_space_env->panels[2].count = 0x22;
-  g_space_env->panels[3].count = 0x29;
-  g_space_env->panels[4].count = 0x28;
-  g_space_env->panels[5].count = 0x23;
+  g_space_env->panels[SPACE_PAGE_SHIELDS].count = SHIELDS_CONTROLS;
+  g_space_env->panels[SPACE_PAGE_TORPEDOES].count = TORPEDOES_CONTROLS;
+  g_space_env->panels[SPACE_PAGE_TARGET_SENSORS].count = TARGET_SENSORS_CONTROLS;
+  g_space_env->panels[SPACE_PAGE_OVERVIEW].count = OVERVIEW_CONTROLS;
+  g_space_env->panels[SPACE_PAGE_TACTICS].count = TACTICS_CONTROLS;
+  g_space_env->panels[SPACE_PAGE_SHIP_SENSORS].count = SHIP_SENSORS_CONTROLS;
   for (frame.panel_index = 0; frame.panel_index < TACTICAL_PANELS; frame.panel_index++) {
     g_space_env->panels[frame.panel_index].items = (PanelItem *)mem_alloc(g_space_env->panels[frame.panel_index].count * sizeof(PanelItem),
                   "Screen","..\\space\\spcutil.cpp",0x3b3);
@@ -566,34 +603,34 @@ bool spcutil_init_panels(void)
     }
   }
   // Bind panel records to art already loaded in the combat resource table.
-  SET_BUTTON_ART(buttons[0], ART_BRIDGE, ART_BRIDGE_PRESSED);
-  SET_BUTTON_ART(buttons[1], ART_ENGINEERING, ART_ENGINEERING_PRESSED);
-  SET_BUTTON_ART(buttons[27], ART_HAIL, ART_HAIL_PRESSED);
-  SET_BUTTON_ART(buttons[2], ART_ARROW_RIGHT, ART_ARROW_RIGHT_PRESSED);
-  SET_BUTTON_ART(buttons[3], ART_ARROW_LEFT, ART_ARROW_LEFT_PRESSED);
-  SET_BUTTON_ART(buttons[4], ART_SPREAD_0, ART_SPREAD_0 + 1);
-  SET_BUTTON_ART(buttons[5], ART_SPREAD_5, ART_SPREAD_5 + 1);
-  SET_BUTTON_ART(buttons[6], ART_SPREAD_10, ART_SPREAD_10 + 1);
-  SET_BUTTON_ART(buttons[7], ART_SPREAD_15, ART_SPREAD_15 + 1);
-  SET_BUTTON_ART(buttons[8], ART_SPREAD_20, ART_SPREAD_20 + 1);
-  SET_BUTTON_ART(buttons[9], ART_SPREAD_25, ART_SPREAD_25 + 1);
-  SET_BUTTON_ART(buttons[10], ART_SPREAD_30, ART_SPREAD_30 + 1);
-  SET_BUTTON_ART(buttons[11], ART_SPREAD_35, ART_SPREAD_35 + 1);
-  SET_BUTTON_ART(buttons[12], ART_SPREAD_40, ART_SPREAD_40 + 1);
-  SET_BUTTON_ART(buttons[13], ART_SPREAD_45, ART_SPREAD_45 + 1);
-  SET_BUTTON_ART(buttons[14], ART_VIEW, ART_VIEW_PRESSED);
-  SET_BUTTON_ART(buttons[15], ART_PHASERS, ART_PHASERS_PRESSED);
-  SET_BUTTON_ART(buttons[16], ART_TORPEDOES, ART_TORPEDOES_PRESSED);
-  SET_BUTTON_ART(buttons[17], ART_BOTH, ART_BOTH_PRESSED);
-  SET_BUTTON_ART(buttons[18], ART_RAISE_SHIELDS, ART_RAISE_SHIELDS_PRESSED);
-  SET_BUTTON_ART(buttons[19], ART_WEAPONS_LOCK, ART_WEAPONS_LOCK_PRESSED);
-  SET_BUTTON_ART(buttons[20], ART_SELF_DESTRUCT, ART_SELF_DESTRUCT_PRESSED);
-  SET_BUTTON_ART(buttons[21], ART_MENU_UP, ART_MENU_UP_PRESSED);
-  SET_BUTTON_ART(buttons[22], ART_MENU_DOWN, ART_MENU_DOWN_PRESSED);
-  SET_BUTTON_ART(buttons[23], ART_ENGAGE, ART_DISENGAGE);
-  SET_BUTTON_ART(buttons[24], ART_VIEW_FULL, ART_VIEW_SPLIT);
-  SET_BUTTON_ART(buttons[25], ART_GRID_ARROWS_IN, ART_GRID_ARROWS_IN_PRESSED);
-  SET_BUTTON_ART(buttons[26], ART_GRID_ARROWS_OUT, ART_GRID_ARROWS_OUT_PRESSED);
+  SET_BUTTON_ART(buttons[BUTTON_BRIDGE], ART_BRIDGE, ART_BRIDGE_PRESSED);
+  SET_BUTTON_ART(buttons[BUTTON_ENGINEERING], ART_ENGINEERING, ART_ENGINEERING_PRESSED);
+  SET_BUTTON_ART(buttons[BUTTON_HAIL], ART_HAIL, ART_HAIL_PRESSED);
+  SET_BUTTON_ART(buttons[BUTTON_SLIDERS_FULL], ART_ARROW_RIGHT, ART_ARROW_RIGHT_PRESSED);
+  SET_BUTTON_ART(buttons[BUTTON_SLIDERS_ZERO], ART_ARROW_LEFT, ART_ARROW_LEFT_PRESSED);
+  SET_BUTTON_ART(buttons[BUTTON_SPREAD_0], ART_SPREAD_0, ART_SPREAD_0 + 1);
+  SET_BUTTON_ART(buttons[BUTTON_SPREAD_5], ART_SPREAD_5, ART_SPREAD_5 + 1);
+  SET_BUTTON_ART(buttons[BUTTON_SPREAD_10], ART_SPREAD_10, ART_SPREAD_10 + 1);
+  SET_BUTTON_ART(buttons[BUTTON_SPREAD_15], ART_SPREAD_15, ART_SPREAD_15 + 1);
+  SET_BUTTON_ART(buttons[BUTTON_SPREAD_20], ART_SPREAD_20, ART_SPREAD_20 + 1);
+  SET_BUTTON_ART(buttons[BUTTON_SPREAD_25], ART_SPREAD_25, ART_SPREAD_25 + 1);
+  SET_BUTTON_ART(buttons[BUTTON_SPREAD_30], ART_SPREAD_30, ART_SPREAD_30 + 1);
+  SET_BUTTON_ART(buttons[BUTTON_SPREAD_35], ART_SPREAD_35, ART_SPREAD_35 + 1);
+  SET_BUTTON_ART(buttons[BUTTON_SPREAD_40], ART_SPREAD_40, ART_SPREAD_40 + 1);
+  SET_BUTTON_ART(buttons[BUTTON_SPREAD_45], ART_SPREAD_45, ART_SPREAD_45 + 1);
+  SET_BUTTON_ART(buttons[BUTTON_VIEW], ART_VIEW, ART_VIEW_PRESSED);
+  SET_BUTTON_ART(buttons[BUTTON_PHASERS], ART_PHASERS, ART_PHASERS_PRESSED);
+  SET_BUTTON_ART(buttons[BUTTON_TORPEDOES], ART_TORPEDOES, ART_TORPEDOES_PRESSED);
+  SET_BUTTON_ART(buttons[BUTTON_BOTH], ART_BOTH, ART_BOTH_PRESSED);
+  SET_BUTTON_ART(buttons[BUTTON_RAISE_SHIELDS], ART_RAISE_SHIELDS, ART_RAISE_SHIELDS_PRESSED);
+  SET_BUTTON_ART(buttons[BUTTON_WEAPONS_LOCK], ART_WEAPONS_LOCK, ART_WEAPONS_LOCK_PRESSED);
+  SET_BUTTON_ART(buttons[BUTTON_SELF_DESTRUCT], ART_SELF_DESTRUCT, ART_SELF_DESTRUCT_PRESSED);
+  SET_BUTTON_ART(buttons[BUTTON_MENU_UP], ART_MENU_UP, ART_MENU_UP_PRESSED);
+  SET_BUTTON_ART(buttons[BUTTON_MENU_DOWN], ART_MENU_DOWN, ART_MENU_DOWN_PRESSED);
+  SET_BUTTON_ART(buttons[BUTTON_ENGAGE], ART_ENGAGE, ART_DISENGAGE);
+  SET_BUTTON_ART(buttons[BUTTON_VIEW_FULL], ART_VIEW_FULL, ART_VIEW_SPLIT);
+  SET_BUTTON_ART(buttons[BUTTON_GRID_ARROWS_IN], ART_GRID_ARROWS_IN, ART_GRID_ARROWS_IN_PRESSED);
+  SET_BUTTON_ART(buttons[BUTTON_GRID_ARROWS_OUT], ART_GRID_ARROWS_OUT, ART_GRID_ARROWS_OUT_PRESSED);
   SET_BUTTON_ART(text_buttons[0], ART_ROW, ART_ROW_PRESSED);
   SET_BUTTON_ART(text_buttons[1], ART_ROW, ART_ROW_PRESSED);
   SET_BUTTON_ART(text_buttons[2], ART_ROW, ART_ROW_PRESSED);
@@ -601,20 +638,20 @@ bool spcutil_init_panels(void)
   SET_BUTTON_ART(text_buttons[4], ART_ROW, ART_ROW_PRESSED);
   SET_BUTTON_ART(text_buttons[5], ART_ROW, ART_ROW_PRESSED);
   SET_BUTTON_ART(text_buttons[6], ART_ROW, ART_ROW_PRESSED);
-  SET_TAB_ART(0, ART_TAB_PHASERS_LIT, ART_TAB_PHASERS);
-  SET_TAB_ART(1, ART_TAB_TORPEDOES_LIT, ART_TAB_TORPEDOES);
-  SET_TAB_ART(2, ART_TAB_DAMAGE_LIT, ART_TAB_DAMAGE);
-  SET_TAB_ART(3, ART_TAB_CONN_LIT, ART_TAB_CONN);
-  SET_TAB_ART(4, ART_TAB_TACTICS_LIT, ART_TAB_TACTICS);
-  SET_TAB_ART(5, ART_TAB_SENSORS_LIT, ART_TAB_SENSORS);
+  SET_TAB_ART(SPACE_PAGE_SHIELDS, ART_TAB_PHASERS_LIT, ART_TAB_PHASERS);
+  SET_TAB_ART(SPACE_PAGE_TORPEDOES, ART_TAB_TORPEDOES_LIT, ART_TAB_TORPEDOES);
+  SET_TAB_ART(SPACE_PAGE_TARGET_SENSORS, ART_TAB_DAMAGE_LIT, ART_TAB_DAMAGE);
+  SET_TAB_ART(SPACE_PAGE_OVERVIEW, ART_TAB_CONN_LIT, ART_TAB_CONN);
+  SET_TAB_ART(SPACE_PAGE_TACTICS, ART_TAB_TACTICS_LIT, ART_TAB_TACTICS);
+  SET_TAB_ART(SPACE_PAGE_SHIP_SENSORS, ART_TAB_SENSORS_LIT, ART_TAB_SENSORS);
   SET_LIGHT_ART(0, ART_PHASER_LIGHTS, 0);
   SET_LIGHT_ART(1, ART_PHASER_LIGHTS, 1);
   SET_LIGHT_ART(2, ART_PHASER_LIGHTS, 2);
   SET_LIGHT_ART(3, ART_PHASER_LIGHTS, 0);
   SET_LIGHT_ART(4, ART_PHASER_LIGHTS, 1);
   SET_LIGHT_ART(5, ART_PHASER_LIGHTS, 2);
-  SET_LIGHT_ART(6, ART_TORPEDO_LIGHTS, 0);
-  SET_LIGHT_ART(7, ART_TORPEDO_LIGHTS, 1);
+  SET_LIGHT_ART(FORE_TORPEDO_LIGHT, ART_TORPEDO_LIGHTS, 0);
+  SET_LIGHT_ART(AFT_TORPEDO_LIGHT, ART_TORPEDO_LIGHTS, 1);
   g_space_env->toggles[0].image = g_space_env->art[ART_DELEGATE];
   g_space_env->toggles[0].pressed_image = g_space_env->art[ART_DELEGATE_PRESSED];
   g_space_env->toggles[0].light = g_space_env->art[ART_OFF];
@@ -625,20 +662,20 @@ bool spcutil_init_panels(void)
   g_space_env->gauges[3].image = 0;
   g_space_env->gauges[4].image = 0;
   g_space_env->gauges[5].image = 0;
-  g_space_env->gauges[6].image = g_space_env->art[ART_TORPEDO_GAUGE];
-  g_space_env->gauges[7].image = g_space_env->art[ART_TORPEDO_GAUGE];
-  g_space_env->pictures[1].image = g_space_env->art[ART_SPREAD_PANEL];
-  g_space_env->pictures[2].image = g_space_env->art[ART_FORE_SALVO];
-  g_space_env->pictures[3].image = g_space_env->art[ART_AFT_SALVO];
-  g_space_env->pictures[4].image = g_space_env->art[ART_RANGE_PANEL];
-  g_space_env->pictures[5].image = g_space_env->art[ART_DELEGATE_PANEL];
-  g_space_env->pictures[6].image = g_space_env->art[ART_ALERT_STATUS];
-  g_space_env->pictures[7].image = g_space_env->art[ART_MENU_SCROLL];
-  g_space_env->pictures[8].image = g_space_env->art[ART_DESTRUCT_CLOCK];
-  g_space_env->pictures[9].image = g_space_env->art[ART_DAMAGE_PANEL];
-  frame.text_storage = (char *)mem_alloc(0x15 * 0x2d,"POOL","..\\space\\spcutil.cpp",0x467);
-  for (frame.control_index = 0; frame.control_index < 0x15; frame.control_index++) {
-    g_space_env->labels[frame.control_index].text = &frame.text_storage[frame.control_index * 0x2d];
+  g_space_env->gauges[FORE_TORPEDO_GAUGE].image = g_space_env->art[ART_TORPEDO_GAUGE];
+  g_space_env->gauges[AFT_TORPEDO_GAUGE].image = g_space_env->art[ART_TORPEDO_GAUGE];
+  g_space_env->pictures[PICTURE_SPREAD_PANEL].image = g_space_env->art[ART_SPREAD_PANEL];
+  g_space_env->pictures[PICTURE_FORE_SALVO].image = g_space_env->art[ART_FORE_SALVO];
+  g_space_env->pictures[PICTURE_AFT_SALVO].image = g_space_env->art[ART_AFT_SALVO];
+  g_space_env->pictures[PICTURE_RANGE_PANEL].image = g_space_env->art[ART_RANGE_PANEL];
+  g_space_env->pictures[PICTURE_DELEGATE_PANEL].image = g_space_env->art[ART_DELEGATE_PANEL];
+  g_space_env->pictures[PICTURE_ALERT_STATUS].image = g_space_env->art[ART_ALERT_STATUS];
+  g_space_env->pictures[PICTURE_MENU_SCROLL].image = g_space_env->art[ART_MENU_SCROLL];
+  g_space_env->pictures[PICTURE_DESTRUCT_CLOCK].image = g_space_env->art[ART_DESTRUCT_CLOCK];
+  g_space_env->pictures[PICTURE_DAMAGE_PANEL].image = g_space_env->art[ART_DAMAGE_PANEL];
+  frame.text_storage = (char *)mem_alloc(TEXT_LABELS * LABEL_BYTES,"POOL","..\\space\\spcutil.cpp",0x467);
+  for (frame.control_index = 0; frame.control_index < TEXT_LABELS; frame.control_index++) {
+    g_space_env->labels[frame.control_index].text = &frame.text_storage[frame.control_index * LABEL_BYTES];
   }
   g_space_env->sensors[1].left_image = g_space_env->art[ART_ENTERPRISE_TOP];
   g_space_env->sensors[1].right_image = g_space_env->art[ART_ENTERPRISE_SIDE];
@@ -651,17 +688,17 @@ bool spcutil_init_panels(void)
   for (frame.control_index = 0; frame.control_index < TACTICAL_PANELS; frame.control_index++) {
     frame.next_control = 0;
     g_space_env->tabs[frame.control_index].lit = 0;
-    screenio_add_buttons(&g_space_env->panels[frame.control_index],0,1,&frame.next_control);
-    screenio_add_tabs(&g_space_env->panels[frame.control_index],0,5,&frame.next_control);
-    screenio_add_animations(&g_space_env->panels[frame.control_index],0,7,&frame.next_control);
-    screenio_add_button(&g_space_env->panels[frame.control_index],0xf,&frame.next_control);
-    screenio_add_button(&g_space_env->panels[frame.control_index],0x10,&frame.next_control);
-    screenio_add_button(&g_space_env->panels[frame.control_index],0x11,&frame.next_control);
-    screenio_add_button(&g_space_env->panels[frame.control_index],0xe,&frame.next_control);
-    screenio_add_button(&g_space_env->panels[frame.control_index],0x18,&frame.next_control);
-    screenio_add_live_texts(&g_space_env->panels[frame.control_index],0,4,&frame.next_control);
-    screenio_add_buttons(&g_space_env->panels[frame.control_index],0x19,0x1a,&frame.next_control);
-    screenio_add_button(&g_space_env->panels[frame.control_index],0x1b,&frame.next_control);
+    screenio_add_buttons(&g_space_env->panels[frame.control_index],BUTTON_BRIDGE,BUTTON_ENGINEERING,&frame.next_control);
+    screenio_add_tabs(&g_space_env->panels[frame.control_index],0,TACTICAL_PANELS - 1,&frame.next_control);
+    screenio_add_animations(&g_space_env->panels[frame.control_index],0,WEAPON_LIGHTS - 1,&frame.next_control);
+    screenio_add_button(&g_space_env->panels[frame.control_index],BUTTON_PHASERS,&frame.next_control);
+    screenio_add_button(&g_space_env->panels[frame.control_index],BUTTON_TORPEDOES,&frame.next_control);
+    screenio_add_button(&g_space_env->panels[frame.control_index],BUTTON_BOTH,&frame.next_control);
+    screenio_add_button(&g_space_env->panels[frame.control_index],BUTTON_VIEW,&frame.next_control);
+    screenio_add_button(&g_space_env->panels[frame.control_index],BUTTON_VIEW_FULL,&frame.next_control);
+    screenio_add_live_texts(&g_space_env->panels[frame.control_index],0,COMMON_TEXTS - 1,&frame.next_control);
+    screenio_add_buttons(&g_space_env->panels[frame.control_index],BUTTON_GRID_ARROWS_IN,BUTTON_GRID_ARROWS_OUT,&frame.next_control);
+    screenio_add_button(&g_space_env->panels[frame.control_index],BUTTON_HAIL,&frame.next_control);
     g_space_env->panels[frame.control_index].items[CONTROL_NEXT_CAMERA].sound = g_space_env->sounds[0];
     g_space_env->panels[frame.control_index].items[CONTROL_CLOSE].sound = g_space_env->sounds[2];
     g_space_env->panels[frame.control_index].items[CONTROL_FIRE_PHASERS].sound = 0;
@@ -671,10 +708,10 @@ bool spcutil_init_panels(void)
   }
   // The first 29 controls are common to all six panels.
   frame.next_control = COMMON_CONTROLS;
-  screenio_add_buttons(&g_space_env->panels[SPACE_PAGE_SHIELDS],2,3,&frame.next_control);
-  screenio_add_gauges(&g_space_env->panels[SPACE_PAGE_SHIELDS],0,5,&frame.next_control);
-  screenio_add_picture(&g_space_env->panels[SPACE_PAGE_SHIELDS],9,&frame.next_control);
-  screenio_add_texts(&g_space_env->panels[SPACE_PAGE_SHIELDS],10,0xf,&frame.next_control);
+  screenio_add_buttons(&g_space_env->panels[SPACE_PAGE_SHIELDS],BUTTON_SLIDERS_FULL,BUTTON_SLIDERS_ZERO,&frame.next_control);
+  screenio_add_gauges(&g_space_env->panels[SPACE_PAGE_SHIELDS],0,PHASER_BANKS - 1,&frame.next_control);
+  screenio_add_picture(&g_space_env->panels[SPACE_PAGE_SHIELDS],PICTURE_DAMAGE_PANEL,&frame.next_control);
+  screenio_add_texts(&g_space_env->panels[SPACE_PAGE_SHIELDS],FIRST_PHASER_TEXT,LAST_PHASER_TEXT,&frame.next_control);
   g_space_env->gauges->init_percent(ENT_DORSAL_PHASERS);
   g_space_env->gauges[1].init_percent(ENT_VENTRAL_PHASERS);
   g_space_env->gauges[2].init_percent(ENT_FORE_PHASERS);
@@ -682,41 +719,41 @@ bool spcutil_init_panels(void)
   g_space_env->gauges[4].init_percent(ENT_PORT_PHASERS);
   g_space_env->gauges[5].init_percent(ENT_STARBOARD_PHASERS);
   frame.next_control = COMMON_CONTROLS;
-  screenio_add_picture(&g_space_env->panels[SPACE_PAGE_TORPEDOES],1,&frame.next_control);
-  screenio_add_text(&g_space_env->panels[SPACE_PAGE_TORPEDOES],9,&frame.next_control);
-  screenio_add_picture(&g_space_env->panels[SPACE_PAGE_TORPEDOES],2,&frame.next_control);
-  screenio_add_picture(&g_space_env->panels[SPACE_PAGE_TORPEDOES],3,&frame.next_control);
-  screenio_add_buttons(&g_space_env->panels[SPACE_PAGE_TORPEDOES],4,0xd,&frame.next_control);
-  screenio_add_gauges(&g_space_env->panels[SPACE_PAGE_TORPEDOES],6,7,&frame.next_control);
-  g_space_env->gauges[6].init_tenths(ENT_FORE_TORPEDO);
-  g_space_env->gauges[7].init_tenths(ENT_AFT_TORPEDO);
+  screenio_add_picture(&g_space_env->panels[SPACE_PAGE_TORPEDOES],PICTURE_SPREAD_PANEL,&frame.next_control);
+  screenio_add_text(&g_space_env->panels[SPACE_PAGE_TORPEDOES],SPREAD_TEXT,&frame.next_control);
+  screenio_add_picture(&g_space_env->panels[SPACE_PAGE_TORPEDOES],PICTURE_FORE_SALVO,&frame.next_control);
+  screenio_add_picture(&g_space_env->panels[SPACE_PAGE_TORPEDOES],PICTURE_AFT_SALVO,&frame.next_control);
+  screenio_add_buttons(&g_space_env->panels[SPACE_PAGE_TORPEDOES],BUTTON_SPREAD_0,BUTTON_SPREAD_45,&frame.next_control);
+  screenio_add_gauges(&g_space_env->panels[SPACE_PAGE_TORPEDOES],FORE_TORPEDO_GAUGE,AFT_TORPEDO_GAUGE,&frame.next_control);
+  g_space_env->gauges[FORE_TORPEDO_GAUGE].init_tenths(ENT_FORE_TORPEDO);
+  g_space_env->gauges[AFT_TORPEDO_GAUGE].init_tenths(ENT_AFT_TORPEDO);
   screenio_link_ring(&g_space_env->panels[SPACE_PAGE_TORPEDOES],FIRST_SPREAD_BUTTON,LAST_SPREAD_BUTTON);
   frame.next_control = COMMON_CONTROLS;
   screenio_add_sensor(&g_space_env->panels[SPACE_PAGE_TARGET_SENSORS],1,&frame.next_control);
-  screenio_add_picture(&g_space_env->panels[SPACE_PAGE_TARGET_SENSORS],4,&frame.next_control);
-  screenio_add_live_texts(&g_space_env->panels[SPACE_PAGE_TARGET_SENSORS],5,7,&frame.next_control);
+  screenio_add_picture(&g_space_env->panels[SPACE_PAGE_TARGET_SENSORS],PICTURE_RANGE_PANEL,&frame.next_control);
+  screenio_add_live_texts(&g_space_env->panels[SPACE_PAGE_TARGET_SENSORS],FIRST_SENSOR_TEXT,FIRST_SENSOR_TEXT + 2,&frame.next_control);
   frame.next_control = COMMON_CONTROLS;
-  screenio_add_picture(&g_space_env->panels[SPACE_PAGE_OVERVIEW],5,&frame.next_control);
-  screenio_add_picture(&g_space_env->panels[SPACE_PAGE_OVERVIEW],6,&frame.next_control);
-  screenio_add_button(&g_space_env->panels[SPACE_PAGE_OVERVIEW],0x12,&frame.next_control);
-  screenio_add_button(&g_space_env->panels[SPACE_PAGE_OVERVIEW],0x13,&frame.next_control);
-  screenio_add_button(&g_space_env->panels[SPACE_PAGE_OVERVIEW],0x14,&frame.next_control);
+  screenio_add_picture(&g_space_env->panels[SPACE_PAGE_OVERVIEW],PICTURE_DELEGATE_PANEL,&frame.next_control);
+  screenio_add_picture(&g_space_env->panels[SPACE_PAGE_OVERVIEW],PICTURE_ALERT_STATUS,&frame.next_control);
+  screenio_add_button(&g_space_env->panels[SPACE_PAGE_OVERVIEW],BUTTON_RAISE_SHIELDS,&frame.next_control);
+  screenio_add_button(&g_space_env->panels[SPACE_PAGE_OVERVIEW],BUTTON_WEAPONS_LOCK,&frame.next_control);
+  screenio_add_button(&g_space_env->panels[SPACE_PAGE_OVERVIEW],BUTTON_SELF_DESTRUCT,&frame.next_control);
   screenio_add_toggle(&g_space_env->panels[SPACE_PAGE_OVERVIEW],0,&frame.next_control);
   g_space_env->panels[frame.control_index].items[CONTROL_DELEGATE].enabled = g_space_env->delegate_on;
-  screenio_add_checkboxes(&g_space_env->panels[SPACE_PAGE_OVERVIEW],0,4,&frame.next_control);
-  screenio_add_picture(&g_space_env->panels[SPACE_PAGE_OVERVIEW],8,&frame.next_control);
+  screenio_add_checkboxes(&g_space_env->panels[SPACE_PAGE_OVERVIEW],0,ALERT_LEVELS - 1,&frame.next_control);
+  screenio_add_picture(&g_space_env->panels[SPACE_PAGE_OVERVIEW],PICTURE_DESTRUCT_CLOCK,&frame.next_control);
   g_space_env->panels[SPACE_PAGE_OVERVIEW].items[CONTROL_SELF_DESTRUCT].sound = g_space_env->sounds[6];
   screenio_link_ring(&g_space_env->panels[SPACE_PAGE_OVERVIEW],FIRST_ALERT_BOX,LAST_ALERT_BOX);
   frame.next_control = COMMON_CONTROLS;
-  screenio_add_picture(&g_space_env->panels[SPACE_PAGE_TACTICS],7,&frame.next_control);
-  screenio_add_text_buttons(&g_space_env->panels[SPACE_PAGE_TACTICS],0,6,&frame.next_control);
-  screenio_add_buttons(&g_space_env->panels[SPACE_PAGE_TACTICS],0x15,0x17,&frame.next_control);
+  screenio_add_picture(&g_space_env->panels[SPACE_PAGE_TACTICS],PICTURE_MENU_SCROLL,&frame.next_control);
+  screenio_add_text_buttons(&g_space_env->panels[SPACE_PAGE_TACTICS],0,MENU_ROWS - 1,&frame.next_control);
+  screenio_add_buttons(&g_space_env->panels[SPACE_PAGE_TACTICS],BUTTON_MENU_UP,BUTTON_ENGAGE,&frame.next_control);
   frame.next_control = COMMON_CONTROLS;
   screenio_add_sensor(&g_space_env->panels[SPACE_PAGE_SHIP_SENSORS],0,&frame.next_control);
-  screenio_add_picture(&g_space_env->panels[SPACE_PAGE_SHIP_SENSORS],4,&frame.next_control);
-  screenio_add_live_texts(&g_space_env->panels[SPACE_PAGE_SHIP_SENSORS],5,8,&frame.next_control);
+  screenio_add_picture(&g_space_env->panels[SPACE_PAGE_SHIP_SENSORS],PICTURE_RANGE_PANEL,&frame.next_control);
+  screenio_add_live_texts(&g_space_env->panels[SPACE_PAGE_SHIP_SENSORS],FIRST_SENSOR_TEXT,FIRST_SENSOR_TEXT + 3,&frame.next_control);
   anim_register_callbacks();
-  for (frame.control_index = 0; frame.control_index < 5; frame.control_index++) {
+  for (frame.control_index = 0; frame.control_index < ALERT_LEVELS; frame.control_index++) {
     frame.indicator = (unsigned char *)g_space_env->panels[SPACE_PAGE_OVERVIEW].items[frame.control_index + FIRST_ALERT_BOX].widget;
     *frame.indicator = 0;
   }

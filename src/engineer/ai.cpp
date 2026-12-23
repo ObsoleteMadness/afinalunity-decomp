@@ -56,6 +56,7 @@
 #include "angles.h"
 #include "angles.h"
 #include "tactics.h"
+#define BAND_PERCENT 10
 #define DESPERATE_HEALTH 20              /**< a crippled enemy blows itself up below this */
 #define CORE_WORKS 20                    /**< power with which the grid and both reactors count as working, */
 #define CORE_BONUS 35                    /**< and what that adds to the ship's condition */
@@ -310,7 +311,7 @@ int SHIPUNIT::status_report(char update_display)
   if (frame.dashboard[ENT_POWER_GRID].power > CORE_WORKS &&
       frame.dashboard[ENT_FUSION_REACTOR].power > CORE_WORKS &&
       frame.dashboard[ENT_WARP_CORE].power > CORE_WORKS) {
-    frame.condition += 35;
+    frame.condition += CORE_BONUS;
     if (frame.condition < 100)
       frame.adjusted_condition = frame.condition;
     else
@@ -323,9 +324,9 @@ int SHIPUNIT::status_report(char update_display)
       frame.adjusted_power = 100;
     frame.power = frame.adjusted_power;
   }
-  frame.display_band = frame.condition / 10;
+  frame.display_band = frame.condition / BAND_PERCENT;
   if (update_display) {
-    if (frame.display_band < 11 && frame.display_band >= 0) {
+    if (frame.display_band < 100 / BAND_PERCENT + 1 && frame.display_band >= 0) {
       display_status_bands[frame.display_band]((int)frame.dashboard);
     }
   }
@@ -378,8 +379,8 @@ int SHIPUNIT::status_report(char update_display)
   // The indicators carry their full-scale value and the current display value.
   frame.first_indicator = &frame.dashboard[ENT_WARP_CORE];
   frame.second_indicator = &frame.dashboard[ENT_FUSION_REACTOR];
-  if (update_display && frame.condition < 20) {
-    if (frame.condition < 15) {
+  if (update_display && frame.condition < RESERVES_BELOW) {
+    if (frame.condition < HOLD_POWER_BELOW) {
       ai_units_hold_power(frame.dashboard,g_ai_all_units);
     }
     else if (!frame.first_indicator || !frame.second_indicator) {
@@ -399,11 +400,11 @@ int SHIPUNIT::status_report(char update_display)
          (int)(frame.subsystem_status->reactors[0].override_level / READINESS_DISPLAY_SCALE *
                frame.second_indicator->max_power);
   }
-  if (update_display && frame.subsystem_status->reactors[1].override_level < 15) {
+  if (update_display && frame.subsystem_status->reactors[1].override_level < LEAST_OVERRIDE) {
     frame.first_indicator->requested_power =
          frame.first_indicator->max_power * FIRST_INDICATOR_MINIMUM;
   }
-  if (update_display && frame.subsystem_status->reactors[0].override_level < 15) {
+  if (update_display && frame.subsystem_status->reactors[0].override_level < LEAST_OVERRIDE) {
     frame.second_indicator->requested_power =
          frame.second_indicator->max_power * SECOND_INDICATOR_MINIMUM;
   }

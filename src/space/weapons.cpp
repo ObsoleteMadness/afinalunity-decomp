@@ -48,6 +48,8 @@
 #include "colors.h"
 #include "astro_codes.h"
 #include "space_view.h"
+#define GLOW_HALF 4
+#define HIT_LEVEL 4                      /**< the beam's picture has grown long enough to reach the target */
 
 /* Places on the screen: left, top, right, bottom (or left, top). */
 #define FORE_TUBE_COUNT 0x10c, 0x164
@@ -261,10 +263,10 @@ void weapons_draw_starfield(Star *stars)
       sx = sx * scale + cx;
       sy = sy * scale + cy;
     }
-    x0 = sx - 4;
-    y0 = sy - 4;
-    x1 = sx + 4;
-    y1 = sy + 4;
+    x0 = sx - GLOW_HALF;
+    y0 = sy - GLOW_HALF;
+    x1 = sx + GLOW_HALF;
+    y1 = sy + GLOW_HALF;
     if (x0 >= g_space_view.left && x1 <= g_space_view.right && y0 >= g_space_view.top && y1 <= g_space_view.bottom)
       weapons_draw_star(sx, sy, star->color);
   }
@@ -1314,7 +1316,7 @@ void weapons_fire_beams(CombatShip *ship)
         weap->effect->frame = 0;
       }
       int level = texture_anim_step(weap->effect);
-      if (level >= 4 && (char)weap->timed == (char)0 &&
+      if (level >= HIT_LEVEL && (char)weap->timed == (char)0 &&
           ((int (*)(int, int))weapons_beam_hit_roll)(dist, (int)ship->target->motion.speed) != 0  /* [asm] the call does not widen the short result */) {
         age = (g_game_clock - weap->start_time) * 0.057214;
         float power = weap->unit->discharge_interval * age;
@@ -1331,7 +1333,7 @@ void weapons_fire_beams(CombatShip *ship)
             side = SIDE_VENTRAL_FORE;
           }
         }
-        if (4 == level) {
+        if (HIT_LEVEL == level) {
           shields_start(ship->target, ship->motion.position, side);
         }
         tgt = ship->target->shield_bubble->position;

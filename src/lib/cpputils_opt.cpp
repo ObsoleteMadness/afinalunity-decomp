@@ -30,6 +30,7 @@
 #include "draft_compat.h"
 #include "codes.h"
 #include "clip_rect.h"
+#include <fcntl.h>
 #define ARRAY_STEP 0x200                 /**< arrays grow by this many bytes at least */
 #define OPEN_RETRY_UNITS 0xc0          /**< clock units before a file that did not open is tried again */
 extern void *g_frame_buffer;  /**< DOS 0x10534c */
@@ -57,7 +58,7 @@ extern char zipfn[0x40];
 void cpputils_delay(short units)
 {
   unsigned short elapsed = 0;
-  unsigned long ticks = SECONDS(units) / 10;
+  unsigned long ticks = SECONDS(units) / 10 /* tenths */;
   unsigned long start = g_game_clock;
 
   do {
@@ -256,7 +257,7 @@ void cpputils_open_data_file(void)
   long deadline;
 
   for (;;) {
-    zipfd = crt_open(zipfn, 0x200);
+    zipfd = crt_open(zipfn, O_BINARY);
     if (zipfd >= 0) {
       break;
     }

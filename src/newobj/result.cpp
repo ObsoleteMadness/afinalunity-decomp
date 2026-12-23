@@ -49,6 +49,9 @@
 #include "talk.h"
 #include "util.h"
 #include "screen_size.h"
+#define NOT_SET_BYTE 0xff                /**< -1 in a field of one byte: the script does not touch the value */
+#define MISC_KIND 1000                   /**< a misc result: a kind in the thousands, an index below */
+#define SKILLS 4                         /**< a skill level is four hex digits, one for each skill */
 #define CONDITION_CHECKS 4              /**< object checks of one condition */
 #define PATH_REGIONS 4                  /**< regions a PATH result opens and closes */
 #define ON_NO_SCREEN 0xff
@@ -808,7 +811,7 @@ int result_screen(CTX *ctx, ScreenR *result)
         if (found == 0) {
             startup.screen = result->changed_screen;
             startup.target = -1;
-            startup.action = 0xff;
+            startup.action = NOT_SET_BYTE;
             startup.actor = -1;
             startup.other = -1;
             startup.x = -1;
@@ -897,8 +900,8 @@ int result_general(CTX *ctx, GeneralR *result)
         int type;
         int index;
 
-        type = result->misc / 1000;
-        index = result->misc % 1000;
+        type = result->misc / MISC_KIND;
+        index = result->misc % MISC_KIND;
         trace(">      Misc result: type is %d, index is %d.\n", type, index);
         switch (type) {
         case GENERAL_SHOW_ENTRY:
@@ -1441,7 +1444,7 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
         }
         sprintf((char *)need, "%04x", condition->skill_check);
         sprintf((char *)have, "%04x", who->skills);
-        for (j = 0; j < 4; ++j) {
+        for (j = 0; j < SKILLS; ++j) {
             if (need[j] > have[j]) {
                 if (util_random_below(need[j] - have[j]) == 1) {
                     pass = 0;

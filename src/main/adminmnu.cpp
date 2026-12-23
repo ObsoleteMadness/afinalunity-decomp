@@ -120,6 +120,9 @@ extern CharClass g_ctype_table[];  /**< DOS 0x102880 */
 /** Ambient sound switch (DOS 0x189559). */
 extern char g_ambient_enabled;  /**< DOS 0x189559 */
 #include "bridge_sounds.h"
+#define ANIM_NEW_GAME 3                  /**< the menu's sprite with the button lit */
+#define ANIM_QUIT 4
+#define ANIM_SETTINGS 5
 #define SAVE_NAME_BYTES 31               /**< a saved game's name with its end */
 #define SLOT_HEIGHT 21                   /**< a line of the list of saved games */
 #define SOUND_LEVELS_LEFT 0x22           /**< of SOUND_LEVELS_BUTTON */
@@ -192,7 +195,7 @@ int load_savegame(int slot)
     bridge_cleanup_sprites(1);
     sounds_fade(FADE_OUT, FADE_SOUND | FADE_SCREEN);
     if (crt_fread(header,sizeof("STTNG_GAME"),1,file) == 1) {
-      if (crt_memcmp(header,"STTNG_GAME",0xb) == 0) {
+      if (crt_memcmp(header,"STTNG_GAME",sizeof("STTNG_GAME")) == 0) {
         for (section = 0; section < SAVE_SLOTS; ++section) {
           if (crt_fread(&tag,sizeof(tag),1,file) != 1) {
             mono_print("Failed to read iotype!\n");
@@ -206,7 +209,7 @@ int load_savegame(int slot)
             mono_print("Read size of block in error!\n");
             break;
           }
-          if (g_save_sections[section].io(file,size - 4) < 0) {
+          if (g_save_sections[section].io(file,size - sizeof(size)) < 0) {
             mono_print("FuncPtr(%d) returned errorcode!\n",section);
             break;
           }
@@ -370,7 +373,7 @@ int adminmnu_start_new_game(void)
   
   sound_play(g_bridge_sounds[SOUND_SELECT],sound_get_volume());
   g_admin_title = "Start new game";
-  g_admin_sprite->set_animation(3);
+  g_admin_sprite->set_animation(ANIM_NEW_GAME);
   g_admin_mode = ADMIN_NEW_GAME;
   return EVENT_PASS_ON;
 }
@@ -381,7 +384,7 @@ int adminmnu_quit_game(void)
   
   sound_play(g_bridge_sounds[SOUND_SELECT],sound_get_volume());
   g_admin_title = "Quit game";
-  g_admin_sprite->set_animation(4);
+  g_admin_sprite->set_animation(ANIM_QUIT);
   g_admin_mode = ADMIN_QUIT;
   return EVENT_PASS_ON;
 }
@@ -399,7 +402,7 @@ int adminmnu_select_sound_volume(void)
     g_admin_title = "Game paused";
   }
   else {
-    g_admin_sprite->set_animation(5);
+    g_admin_sprite->set_animation(ANIM_SETTINGS);
     g_admin_mode = ADMIN_SETTINGS;
   }
   return EVENT_PASS_ON;

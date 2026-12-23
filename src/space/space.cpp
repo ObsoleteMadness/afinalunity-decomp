@@ -89,6 +89,8 @@ extern int g_space_flags;  /**< DOS 0x210df4 */
 extern int g_space_target_id;  /**< DOS 0x166430 */
 
 #include "bridge_sounds.h"
+#include "tactical_controls.h"
+#define SAVED_NAME_BYTES 30
 
 
 /** Cleared during space initialisation. [inf] (DOS 0x210e08) */
@@ -718,7 +720,7 @@ bool space_combat_close(void)
   g_space_env->sounds[3] = 0;
   dbgmenu_tools_memory_sanity_check();
   mem_free(g_space_env->sounds,"..\\space\\space.cpp",0x206);
-  for (i = 0; i < 6; i++) {
+  for (i = 0; i < TACTICAL_PANELS; i++) {
     mem_free(g_space_env->panels[i].items,"..\\space\\space.cpp",0x20f);
   }
   spcutil_free_bitmaps();
@@ -774,7 +776,7 @@ bool space_combat_open(void)
   g_space_env->sounds[6] = sound_load_sample("computer.mac",0,0);
   g_space_flags = g_space_flags | TACTICAL_LOADED;
   g_space_view_scale = 0;
-  g_space_page = 3;
+  g_space_page = SPACE_PAGE_OVERVIEW;
   if (!spcutil_init_panels()) {
     FATAL_ERROR("LoadScreens failed", "..\\space\\space.cpp", 0x28d);
   }
@@ -827,7 +829,7 @@ void space_save_block(FILE *file)
   if (g_player_systems != 0) {
     marker = SAVE_MARK_UNITS;
     crt_fwrite(&marker,sizeof(marker),1,file);
-    crt_fwrite(g_player_systems,30 /* most of the name */,1,file);
+    crt_fwrite(g_player_systems,SAVED_NAME_BYTES /* most of the name */,1,file);
     crt_fwrite(&g_player_systems->unit_count,sizeof(g_player_systems->unit_count),1,file);
     crt_fwrite(&g_player_systems->ship_class,sizeof(g_player_systems->ship_class),1,file);
     crt_fwrite(&g_player_systems->power,sizeof(g_player_systems->power),1,file);
@@ -933,7 +935,7 @@ void space_load_block(FILE *file)
     if (g_player_systems == 0) {
       g_player_systems = (SHIPUNIT *)(int(gl_ship_create(0)));
     }
-    crt_fread(g_player_systems,30 /* most of the name */,1,file);
+    crt_fread(g_player_systems,SAVED_NAME_BYTES /* most of the name */,1,file);
     crt_fread(&g_player_systems->unit_count,sizeof(g_player_systems->unit_count),1,file);
     crt_fread(&g_player_systems->ship_class,sizeof(g_player_systems->ship_class),1,file);
     reactor_a_unit = g_player_systems->power.reactors[0].unit;

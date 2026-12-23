@@ -27,6 +27,10 @@
 #include "draft_compat.h"
 #include "astro.h"
 #include "screen_point.h"
+#define OUTLINE_POINTS 36
+#define BOX_CORNERS 8
+#define BOX_FACES 6
+#define FACE_EDGES 4
 #define VIEW_UNITS 32                    /**< the view space has this many units in one of the galaxy */
 #define CELL_UNITS 20                   /**< light years to a sector */
 #define MAP_SECTORS 8                   /**< sectors to a side of the map */
@@ -402,7 +406,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
   DRAW_GALAXY_FACE_LINES(xy_second, yz_start);
   DRAW_GALAXY_FACE_LINES(xz_start, xz_second);
   DRAW_GALAXY_FACE_LINES(xz_second, xz_end);
-  point_count = 0x24;
+  point_count = OUTLINE_POINTS;
   astgrid_draw_galaxy_bound_faces(0);
   outline_point = world_points;
   z = cell_z * CELL_UNITS + CELL_UNITS / 2;
@@ -693,7 +697,7 @@ void astgrid_draw_galaxy_bound_faces(char draw_far_faces)
   corner->y = 0;
   corner->z = galaxy_edge;
   corner++;
-  astgrid_renderpoints_transformed_buffer(8, galaxy_bounds, projected);
+  astgrid_renderpoints_transformed_buffer(BOX_CORNERS, galaxy_bounds, projected);
 
   // Keep each face's four corners in winding order.
   faces[0][0] = projected[0];
@@ -722,7 +726,7 @@ void astgrid_draw_galaxy_bound_faces(char draw_far_faces)
   faces[5][3] = projected[7];
 
   // Test the projected winding before drawing the requested side of the cube.
-  for (face_index = 0; face_index < 6; face_index++) {
+  for (face_index = 0; face_index < BOX_FACES; face_index++) {
     char facing_away;
     first_x = faces[face_index][0].get_x();
     first_y = faces[face_index][0].get_y();
@@ -755,7 +759,7 @@ void astgrid_draw_galaxy_bound_faces(char draw_far_faces)
       facing_away = 0;
     }
     if (facing_away == draw_far_faces) {
-      for (edge_index = 0; edge_index < 4; ++edge_index) {
+      for (edge_index = 0; edge_index < FACE_EDGES; ++edge_index) {
         first_x = faces[face_index][edge_index].get_x();
         first_y = faces[face_index][edge_index].get_y();
         second_x = faces[face_index][(edge_index + 1) % 4].get_x();

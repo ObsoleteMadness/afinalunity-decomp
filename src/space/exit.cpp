@@ -25,6 +25,8 @@
 #include "sprite.h"
 #include "sttng.h"
 #include "util.h"
+#define SAVED_WIDTH 420                  /**< size of SAVED_AREA */
+#define SAVED_HEIGHT 288
 
 /* Places on the screen: left, top, right, bottom (or left, top). */
 #define SAVED_AREA 0x6e, 0x38, 0x1a4, 0x120
@@ -83,11 +85,11 @@ bool exit_esc_menu(void)
   saved = 0;
   blit_set_transparent_color(0);
   exit_load_art();
-  saved = (short *)mem_alloc(2 * sizeof(short) + 0x1a4 * 0x120, "WinBuffer", "..\\space\\exit.cpp", 0x66);
+  saved = (short *)mem_alloc(2 * sizeof(short) + SAVED_WIDTH * SAVED_HEIGHT, "WinBuffer", "..\\space\\exit.cpp", 0x66);
   screen_grab_rect(SAVED_AREA, saved + 2, 0);
   saved2 = saved;
-  *saved2 = 0x1a4;
-  saved2[1] = 0x120;
+  *saved2 = SAVED_WIDTH;
+  saved2[1] = SAVED_HEIGHT;
   cpputils_fill_rect(QUESTION_AREA, 0);
   screen_draw_image_clipped(QUESTION_CENTRE, g_exit_art[EXIT_ART_QUESTION]);
   screen_mark_dirty(QUESTION_BOX);

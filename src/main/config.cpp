@@ -24,6 +24,8 @@
 #include "screen.h"
 #include "sounds.h"
 #include "sttng.h"
+#define LINE_BYTES 1024
+#define LONGEST_PATH 143
 #define OPTION_COUNT 18                 /**< the options that a configuration file can set */
 
 /** Screen-doubling option flag; the target pointer of g_options[13] in the INI table. [dec] (DOS 0x158398) */
@@ -65,7 +67,7 @@ void adminmnu_bind_doubling_option(void)
  *  @note [asm] DOS VA 0x12517, 1472 bytes. */
 void config_read(void)
 {
-  char buf[1024];
+  char buf[LINE_BYTES];
   char alt[512];
   char info[72];
   FILE *f;
@@ -87,7 +89,7 @@ void config_read(void)
       FATAL_ERROR("Can't open config file", "..\\main\\config.cpp", 0xaf);
     }
   }
-  while (fgets(buf, 0x400, f) != 0) {
+  while (fgets(buf, LINE_BYTES, f) != 0) {
     char *p;
     unsigned opt;
     size_t len;
@@ -155,7 +157,7 @@ void config_read(void)
             char *dstp;
 
             dstp = g_options[opt].path;
-            for (copied = 0; copied < 0x8f; ++copied) {
+            for (copied = 0; copied < LONGEST_PATH; ++copied) {
               if ((bool)isspace(*p)) break;
               *dstp++ = *p++;
             }

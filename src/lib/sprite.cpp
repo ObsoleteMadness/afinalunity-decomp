@@ -38,6 +38,8 @@
 #include "util.h"
 #include "draft_compat.h"
 #include "screen_size.h"
+#define FAR_SPEED 8                      /**< divisors of a walker's step */
+#define NEAR_SPEED 10
 #define SPRITE_ANIMATIONS_AT 12          /**< a sprite file: where the table of animations starts; its offsets count from the file's start */
 #define BLOCK_HEADER 8                   /**< a block's kind and length come before its data */
 #define PICTURE_HEADER 4                 /**< a picture's width and height */
@@ -983,7 +985,7 @@ int sprite_draw(NewwinsWindow *,WinHandler *handler)
       if ((sprite->state & SPRITE_SPEAKING) == 0 || (sprite->state & SPRITE_SPEECH_ONLY) == 0) {
         if (sprite->state & SPRITE_IS_SCALED) {
           size = sprite->image_width * sprite->image_height + PICTURE_HEADER;
-          if (size > PICTURE_HEADER + 4) {
+          if (size > PICTURE_HEADER + 4 /* more than a dot */) {
             sprite->cache_image(sprite->state & SPRITE_SPEAKING ? sprite->mark_image : sprite->image,1);
             screen_draw_scaled(left,top,&sprite->cache->width,size,sprite->scale,0,0);
           }
@@ -1104,7 +1106,7 @@ void SpriteTable::update_all(int mode)
 
           difference_x = abs(path->waypoints[path->next_waypoint].x - path->x);
           difference_y = abs(path->waypoints[path->next_waypoint].y - path->y);
-          speed_divisor = (int)sprite->get_scale() < FAR_SCALE ? 8 : 10;
+          speed_divisor = (int)sprite->get_scale() < FAR_SCALE ? FAR_SPEED : NEAR_SPEED;
           if (difference_x >= difference_y) {
             if (difference_x == 0) {
               step_y = 0;

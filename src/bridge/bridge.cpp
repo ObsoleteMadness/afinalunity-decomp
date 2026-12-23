@@ -95,6 +95,9 @@ extern ListNode *g_replay_list;  /**< DOS 0x2114f0 */
 
 #include "bridge_sounds.h"
 #include "screen_size.h"
+#define DOOR_MENU_ITEMS 3
+#define COURSE_WINDOWS 3
+#define COLOR_UNUSED 0x80
 #define BRIDGE_HOTSPOTS 11
 #define VIEW_HEIGHT 364                  /**< the picture of the bridge; the panel lies below */
 #define VIEW_COLORS 15                   /**< colours of the planet on the view screen that are chosen by chance, */
@@ -340,7 +343,7 @@ int bridge_toggle_viewscreen(NewwinsButton *button,WinHandler *event,int transit
     }
     sounds_fade(FADE_OUT, FADE_SOUND | FADE_SCREEN);
   }
-  memset(g_frame_buffer,0x80,SCREEN_WIDTH * VIEW_HEIGHT);
+  memset(g_frame_buffer,COLOR_UNUSED,SCREEN_WIDTH * VIEW_HEIGHT);
   screen_mark_dirty(0,0,g_screen_width + -1,VIEW_HEIGHT - 1);
   screen_update_frame();
   if ((g_bridge_viewscreen_frame != 0) && ((g_bridge_viewscreen_frame->get_flags() & SPRITE_SHOWN) != 0)) {
@@ -709,7 +712,7 @@ int bridge_room_empty(NewwinsWindow *unusedWindow, WinHandler *event)
     }
     case HOTSPOT_TURBOLIFT_DOOR: {
       PLAY_DOOR_OPENING(g_bridge_right_door);
-      PopupMenuWindow *menu = new ("..\\bridge\\bridge.cpp", 0x312) PopupMenuWindow(DOOR_MENU, g_bridge_door_menu, 3);
+      PopupMenuWindow *menu = new ("..\\bridge\\bridge.cpp", 0x312) PopupMenuWindow(DOOR_MENU, g_bridge_door_menu, DOOR_MENU_ITEMS);
       result = newwins_run_window_events(menu, RUN_LOOP_RESTING);
       delete menu;
       if (result == EVENT_CLOSE) {
@@ -1119,7 +1122,7 @@ uint bridge_tick(NewwinsWindow *unusedWindow,WinHandler *unusedEvent,WinInput *i
   if (g_bridge_tick_busy == 0) {
     g_bridge_tick_busy = 1;
     if (g_bridge_music_cur != g_bridge_music_requested) {
-      for (int i = 0; i < 3; ++i) {
+      for (int i = 0; i < COURSE_WINDOWS; ++i) {
         g_bridge_course_windows[i]->flags |= WIN_REDRAW;
       }
       g_bridge_music_cur = g_bridge_music_requested;
@@ -1429,7 +1432,7 @@ void bridge_on_arrival(int *nextEvent)
     if (g_bridge_viewscreen_frame != 0 && (g_bridge_viewscreen_frame->get_flags() & SPRITE_SHOWN) != 0) {
       event.event = WIN_PRESS;
       bridge_toggle_viewscreen(g_bridge_view_button, &event, 0);
-      *nextEvent = 0xffffffff;
+      *nextEvent = -1;
     }
   }
 }

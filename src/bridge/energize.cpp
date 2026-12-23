@@ -18,6 +18,10 @@
 #include "resmgr.h"
 #include "sounds.h"
 #include "util.h"
+#define SPARE_BYTES 0x20
+#define PHASES 7                         /**< steps of the dissolve */
+#define PHASE_UNITS 60                   /**< clock units a step lasts */
+#define MASK_SIDE 4                      /**< a mask hides some pixels of a square of 4 x 4 */
 #define SPRITES_RUN_UNHURRIED 5         /**< as in sprite.cpp */
 
 /** Sound volume setting (read by sound_get_volume / shiploop_get_sound_volume). Lives in the INI/options data area. [asm] (DOS 0x102ac4) */
@@ -139,8 +143,8 @@ void energize_run_sprite_effect(Sprite **sprites, int count, char beamOut, code 
         beam->width = beam->target->width;
         beam->height = beam->target->height;
         beam->bitmap_bytes = beam->width * beam->height + 4;
-        beam->original_bitmap = (ushort *)util_alloc_zeroed_array(beam->bitmap_bytes + 0x20, "..\\bridge\\energize.cpp", 0x7b);
-        beam->work_bitmap = (ushort *)util_alloc_zeroed_array(beam->bitmap_bytes + 0x20, "..\\bridge\\energize.cpp", 0x7c);
+        beam->original_bitmap = (ushort *)util_alloc_zeroed_array(beam->bitmap_bytes + SPARE_BYTES, "..\\bridge\\energize.cpp", 0x7b);
+        beam->work_bitmap = (ushort *)util_alloc_zeroed_array(beam->bitmap_bytes + SPARE_BYTES, "..\\bridge\\energize.cpp", 0x7c);
         beam->target->grab_picture((short *)beam->original_bitmap, (WindowBackingStore **)&beam->bounds);
         if (!beamOut)
             beam->target->hide_sprite();
@@ -178,10 +182,10 @@ void energize_run_sprite_effect(Sprite **sprites, int count, char beamOut, code 
         phase_step = 1;
     } else {
         phase_step = -1;
-        phase = 6;
+        phase = PHASES - 1;
     }
-    for (int phase_count = 0; phase_count < 7; phase_count++, phase += phase_step) {
-        dword deadline = diff_game_clock() + 60;
+    for (int phase_count = 0; phase_count < PHASES; phase_count++, phase += phase_step) {
+        dword deadline = diff_game_clock() + PHASE_UNITS;
         int mask_phase = phase;
         do {
             for (index = 0; index < count; index++) {
@@ -192,11 +196,11 @@ void energize_run_sprite_effect(Sprite **sprites, int count, char beamOut, code 
                     short *dimensions = (short *)beam->work_bitmap;
                     byte *pixels = (byte *)(dimensions + 2);
                     byte *end = (byte *)dimensions + beam->bitmap_bytes;
-                    for (int y = 0; y < dimensions[1]; y += 4) {
-                        for (int x = 0; x < dimensions[0]; x += 4) {
+                    for (int y = 0; y < dimensions[1]; y += MASK_SIDE) {
+                        for (int x = 0; x < dimensions[0]; x += MASK_SIDE) {
                             dword mask = g_energize_dissolve_masks[(rand() >> 3) & 3][phase];
-                            for (int b = 0, row = y; b != 16; b += 4, row++) {
-                                for (int bit = b, col = x; col != x + 4; col++, bit++) {
+                            for (int b = 0, row = y; b != MASK_SIDE * MASK_SIDE; b += MASK_SIDE, row++) {
+                                for (int bit = b, col = x; col != x + MASK_SIDE; col++, bit++) {
                                     if (mask & (1UL << bit)) {
                                         byte *pixel = pixels + row * dimensions[0] + col;
                                         if (end > pixel)

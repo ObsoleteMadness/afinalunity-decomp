@@ -34,6 +34,8 @@
 #include "codes.h"
 #include "object_codes.h"
 #include "screen_size.h"
+#define LAST_CREW_VOICE 9                /**< the crew have voice files of their own, */
+#define VOICE_OTHERS 0xff                /**< everyone else shares one number */
 #define ADVICE_LEVEL_NONE 3             /**< the text after it is no advice */
 #define OTHER_SPEAKER 15                /**< anybody who is not of the crew */
 /* How well a remark of the failure table fits what was tried: the highest sum is spoken. */
@@ -273,13 +275,13 @@ char *talk_format_voice_name(int prefix_char, uint speaker_id, int group, int su
   {
     char *dst;
     if (group == VOICE_CONVERSATION) {
-      sprintf(g_vac_filename, "%02x%02x%02x%02x.vac", group, (speaker_id <= 9) ? speaker_id : 0xff, subgroup, line_id);
+      sprintf(g_vac_filename, "%02x%02x%02x%02x.vac", group, (speaker_id <= LAST_CREW_VOICE) ? speaker_id : VOICE_OTHERS, subgroup, line_id);
     }
     else if (prefix_char != 0) {
-      sprintf(g_vac_filename, "%02x%c%1x%02x%02x.vac", group, prefix_char, subgroup, (speaker_id <= 9) ? speaker_id : 0xff, line_id);
+      sprintf(g_vac_filename, "%02x%c%1x%02x%02x.vac", group, prefix_char, subgroup, (speaker_id <= LAST_CREW_VOICE) ? speaker_id : VOICE_OTHERS, line_id);
     }
     else {
-      sprintf(g_vac_filename, "%02x%02x%02x%02x.vac", group, subgroup, (speaker_id <= 9) ? speaker_id : 0xff, line_id);
+      sprintf(g_vac_filename, "%02x%02x%02x%02x.vac", group, subgroup, (speaker_id <= LAST_CREW_VOICE) ? speaker_id : VOICE_OTHERS, line_id);
     }
     dst = g_last_voices[2];
     g_last_voices[2] = g_last_voices[1];

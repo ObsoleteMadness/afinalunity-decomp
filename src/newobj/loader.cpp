@@ -28,6 +28,8 @@
 #include "resmgr.h"
 #include "sttng.h"
 #include "util.h"
+#define NOT_SET_BYTE 0xff                /**< -1 in a field of one byte: the script does not touch the value */
+#define NOT_SET_WORD 0xffff
 #define PATH_STEPS 16                   /**< steps of a PATH result */
 #define PATH_REGIONS 4                  /**< regions a PATH result opens and closes */
 #define CONDITION_CHECKS 4              /**< object checks of one condition */
@@ -611,7 +613,7 @@ Cond *loader_read_condition(ConditionRecord *record)
         condition->checks[i].universe_z = LE16(record->checks[i].universe_z);
         condition->checks[i].screen = record->checks[i].screen;
         condition->checks[i].status = record->checks[i].status;
-        condition->checks[i].state = record->checks[i].state == 0xff ? -1 : record->checks[i].state;
+        condition->checks[i].state = record->checks[i].state == NOT_SET_BYTE ? -1 : record->checks[i].state;
     }
     condition->other_x = LE16(record->other_x);
     condition->other_y = LE16(record->other_y);
@@ -623,7 +625,7 @@ Cond *loader_read_condition(ConditionRecord *record)
     if ((short)LE16(record->skill_check) == -1 || (short)LE16(record->skill_check) != 0) {
         condition->skill_check = LE16(record->skill_check);
     } else {
-        condition->skill_check = 0xffff;
+        condition->skill_check = NOT_SET_WORD;
     }
     condition->counter = LE16(record->counter);
     condition->counter_mode = record->counter_mode;
@@ -759,11 +761,11 @@ ScreenR *loader_read_screen(ScreenRecord *record)
     result->startup.other = LE32(record->startup_other);
     result->startup.x = LE16(record->startup_x);
     result->startup.y = LE16(record->startup_y);
-    result->startup.advice_id = 0xffff;
-    result->startup.advice_timer = 0xffff;
-    result->startup.no_walking = 0xff;
-    result->startup.can_call_ship = 0xff;
-    result->startup.events_hidden = 0xff;
+    result->startup.advice_id = NOT_SET_WORD;
+    result->startup.advice_timer = NOT_SET_WORD;
+    result->startup.no_walking = NOT_SET_BYTE;
+    result->startup.can_call_ship = NOT_SET_BYTE;
+    result->startup.events_hidden = NOT_SET_BYTE;
     result->changed_screen = LE16(record->changed_screen);
     result->changed_can_call_ship = record->changed_can_call_ship;
     result->changed_no_walking = record->changed_no_walking;
@@ -1095,13 +1097,13 @@ void *loader_load_phaser_map(int world)
     data = (char *)resmgr_load("phaser.map", &length);
     end = data + length;
     p = data;
-    bytes = 8;
+    bytes = 2 * sizeof(dword);
     count = 0;
     do {
         if (*p != '#') {
             sscanf(p, "%lx", &id);
             id >>= 16;
-            bytes += 4;
+            bytes += sizeof(dword);
             count++;
         }
         p = strchr(p, '\n');
@@ -1111,7 +1113,7 @@ void *loader_load_phaser_map(int world)
         if (*(signed char *)p == END_OF_TEXT_FILE)
             break;
     } while (p < end);
-    if (bytes == 8) {
+    if (bytes == 2 * sizeof(dword)) {
         return 0;
     }
     map = (dword *)loader_alloc(bytes, "PhaserTable", 0x4b7, 0x5d3);

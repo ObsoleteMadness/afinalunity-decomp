@@ -33,6 +33,7 @@
 #include "clock.h"
 #include "combat_art.h"
 #include "screen_size.h"
+#define HALF_OF_256 0x80                 /**< rounds before the shift by 8 */
 #define BOTH_BUTTONS 3
 #define PRINT_BYTES 255                  /**< longest line of the debug monitor */
 #define RELEASE_POLLS 500                /**< how often to look whether the mouse button is up before giving up */
@@ -220,7 +221,7 @@ void mono_print(char *format,...)
   }
   length = crt_vsprintf(g_mono_text,format,args);
   if (length > PRINT_BYTES) {
-    sttng_fatal_error(EXIT_PRINT_OVERFLOW,"MonoPrint buffer compromised.",7);
+    sttng_fatal_error(EXIT_PRINT_OVERFLOW,"MonoPrint buffer compromised.",EXIT_PRINT_OVERFLOW);
   }
   va_end(args);
   if (g_mono_stdio_buf != 0) {
@@ -338,7 +339,7 @@ unsigned util_random_below(unsigned limit)
   value = crt_rand();
   value &= 0xff;
   value *= limit;
-  value += 0x80;
+  value += HALF_OF_256;
   value >>= 8;
   if (value > limit) {
     FATAL_ERROR("Rog was right, but...  we will never see this.", "..\\lib\\util.cpp", 0xd7);
@@ -708,7 +709,7 @@ void util_gauge_drag_impulse(Gauge *gauge)
   if (a <= gauge->left) {
     gauge->value = 0;
   } else if (gauge->left + 0x60 <= a) {
-    gauge->value = 10;
+    gauge->value = 10 /* tenths: full */;
   } else {
     a -= gauge->left;
     t = a / 95.0 * 10.0;

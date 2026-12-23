@@ -260,7 +260,7 @@ void Computer::play_greeting()
     if (this->damage_percent != 0) {
       voice_play(g_voice_computer_damaged,1);
     }
-    cpputils_wait_ticks(0x3c);
+    cpputils_wait_ticks(GREETING_PAUSE);
     if (this->damage_percent == 100) {
       voice_play(g_voice_computer_offline,1);
     }
@@ -582,7 +582,7 @@ void Computer::load_database()
   }
   this->entry_count = *this->database;
   this->entry_offsets = this->database + 1;
-  this->entries = (char *)(this->database + 1) + (this->entry_count + 1) * 4;
+  this->entries = (char *)(this->database + 1) + (this->entry_count + 1) * sizeof(int);
 }
 
 /** @brief Draws a list row's title in upper case, clipped to the list width; the open folder's child marker is underlined.
@@ -1242,13 +1242,13 @@ void *Computer::record_reading(int reading_id)
     this->readings[0].id = reading_id;
   }
   file = resmgr_stream_open("computer.db",&size);
-  resmgr_stream_read(file,&this->entry_count,4);
-  resmgr_stream_seek(file,entry_id * 4 + 4,0);
-  resmgr_stream_read(file,&start,4);
-  resmgr_stream_read(file,&end,4);
+  resmgr_stream_read(file,&this->entry_count,sizeof(this->entry_count));
+  resmgr_stream_seek(file,entry_id * sizeof(int) + sizeof(this->entry_count),0);
+  resmgr_stream_read(file,&start,sizeof(start));
+  resmgr_stream_read(file,&end,sizeof(end));
   size = end - start;
   entry = (int *)mem_alloc(size,"CMPENTRY","..\\astro\\computer.cpp",0x738);
-  resmgr_stream_seek(file,(this->entry_count + 1) * 4 + 4 + start,0);
+  resmgr_stream_seek(file,(this->entry_count + 1) * sizeof(int) + sizeof(this->entry_count) + start,0);
   resmgr_stream_read(file,entry,size);
   resmgr_stream_close(file);
   if (entry[1] != 0) (entry)[1] += (int)entry - start;

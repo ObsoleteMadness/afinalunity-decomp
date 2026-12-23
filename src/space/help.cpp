@@ -73,6 +73,8 @@ extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 #include "bridge_sounds.h"
 #include "combat_art.h"
 #include "screen_size.h"
+#define LAST_CHEAT_NAME 7
+#define SEVENTH_SHIP 6                   /**< the ship that has a joke of its own */
 #define PREVIEW_LEFT 399                 /**< the flying ship beside the key list */
 #define PREVIEW_TOP 128
 #define PREVIEW_WIDTH 148
@@ -621,7 +623,7 @@ void help_run_flight_preview(void)
           selected_binding--;
           next_key_tick = g_game_clock + KEY_REPEAT_UNITS;
           if (selected_binding < 0) {
-            selected_binding = 0xf;
+            selected_binding = KEY_BINDINGS;
           }
           redraw_selection = 1;
           break;
@@ -704,7 +706,7 @@ void help_run_flight_preview(void)
       spawn_position[0] = (int)util_random_below(5000);
       spawn_position[1] = (int)util_random_below(5000);
       spawn_position[2] = (int)util_random_below(5000);
-      if (g_cheat_match_index >= 0 && g_cheat_match_index <= 7) {
+      if (g_cheat_match_index >= 0 && g_cheat_match_index <= LAST_CHEAT_NAME) {
         g_cheat_ship_letter = g_cheat_match_index + 'B';
       }
       else {
@@ -715,7 +717,7 @@ void help_run_flight_preview(void)
       if (spawn_index == 0) {
         scanner_add_message(spawn_index,"Hey, Mike Rhing. How\'s Florida?");
       }
-      if (spawn_index == 6) {
+      if (spawn_index == SEVENTH_SHIP) {
         scanner_add_message(spawn_index,"Every picture tells a lie.");
         scanner_add_message(spawn_index,"Polygonal problems attributed to Steve Speer.");
       }

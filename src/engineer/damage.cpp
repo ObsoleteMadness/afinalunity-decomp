@@ -29,6 +29,7 @@
 #include "util.h"
 #include "draft_compat.h"
 #include "cues.h"
+#define DAMAGE_CLASSES 4
 #define SHIELD_HOLDS 40                  /**< a shield with this much power takes any hit */
 #define MOST_FRAMES_COUNTED 30           /**< a beam's damage each frame is smaller at more frames a second, up to this */
 #define BEAM_WEAR 35
@@ -197,20 +198,20 @@ void SHIPUNIT::apply_beam_hit(int shield_number, int hit_power)
         state.units = units_filter_by_zone(this->zones[state.shield_index], state.unit_group);
         if (state.units) {
           if (SECONDS(1) / g_frame_ticks > MOST_FRAMES_COUNTED)
-            state.decay_limit = 30;
+            state.decay_limit = MOST_FRAMES_COUNTED;
           else
             state.decay_limit = SECONDS(1) / g_frame_ticks;
           if (state.decay_limit < 1) {
             state.bounded_decay = 1;
           } else {
             if (SECONDS(1) / g_frame_ticks > MOST_FRAMES_COUNTED)
-              state.maximum_decay = 30;
+              state.maximum_decay = MOST_FRAMES_COUNTED;
             else
               state.maximum_decay = SECONDS(1) / g_frame_ticks;
             state.bounded_decay = state.maximum_decay;
           }
 
-          state.damage_amount = 35 - state.bounded_decay;
+          state.damage_amount = BEAM_WEAR - state.bounded_decay;
           state.absorbed_damage = (int)(util_random_below(state.damage_amount) + util_random_below(state.damage_amount) +
                                        util_random_below(state.damage_amount)) / 3;
           hit_power -= state.absorbed_damage;
@@ -242,7 +243,7 @@ void SHIPUNIT::apply_beam_hit(int shield_number, int hit_power)
           state.units = 0;
         }
         state.unit_group++;
-      } while (hit_power > 0 && state.unit_group < 4);
+      } while (hit_power > 0 && state.unit_group < DAMAGE_CLASSES);
       if (hit_power > 0)
         this->roll_system_failures(1);
       ai_ship_reports(state.ship);
@@ -319,7 +320,7 @@ void SHIPUNIT::apply_torpedo_hit(int shield_num, int unused_arg)
     int deck_group;
     if (shield_unit->damage >= shield_unit->damage_capacity - 5 /* nearly gone */ &&
         ((0.0f < ship_obj->motion.speed) ? ship_obj->motion.speed : -ship_obj->motion.speed) < 1.0) {
-      if (roll < 50) {
+      if (roll < 50 /* percent */) {
         camera_request(ship_obj, CAMERA_ON_SHIP_DESTROYED, ship_obj->view_flags | CAMERA_RANK_DESTROYED);
         fx_ship_destroyed(ship_obj);
         ai_ship_reports(ship_obj);
@@ -331,7 +332,7 @@ void SHIPUNIT::apply_torpedo_hit(int shield_num, int unused_arg)
       scanner_add_message(g_scanner_channel, msg_buf);
       slot_list = units_filter_by_zone(this->zones[shield_idx], deck_group);
       CONCUSSION(slot_list);
-    } else if (roll < 50) {
+    } else if (roll < 50 /* percent */) {
       deck_group = 1;
       crt_sprintf(msg_buf, "Photon penetration of deck %d.", util_random_below(DECKS_A_GROUP) + DECKS_A_GROUP);
       scanner_add_message(g_scanner_channel, msg_buf);
@@ -437,7 +438,7 @@ void SHIPUNIT::roll_system_failures(int check_fps)
   if (check_fps != 0) {
     int fps = SECONDS(1) / *&g_frame_ticks;
     fps = MAX(1, fps);
-    fps = MIN(0x1e, fps);
+    fps = MIN(MOST_FRAMES_COUNTED, fps);
     if ((int)util_random_below(0x1e) > 0x28 - fps) {
       return;
     }

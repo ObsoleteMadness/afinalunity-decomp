@@ -31,6 +31,13 @@
 #include "draft_compat.h"
 #include "space_env.h"
 #include "tactical_controls.h"
+#include <stddef.h>
+#include "palette.h"
+#define SHIP_POSITION_AT (offsetof(CombatShip, motion) + offsetof(ShipMotion, position))
+#define SHIELD_GAUGES 7
+#define LAST_CELL 5
+#define LIT_SHADE 31                     /**< colours go up to 63: a lamp that is on is in the upper half */
+#define LOG_LINE_LENGTH 50
 
 /* Places on the screen: left, top, right, bottom (or left, top). */
 #define SHIELD_POWER_UNIT 0x23e, 0x140
@@ -178,7 +185,7 @@ void scanner_draw_readout(int view)
     else {
       scanner_draw_text_cell(&rows[8],g_text_chodak_warship[target->ship_class],0);
     }
-    if (cell >= 0 && cell <= 5) {
+    if (cell >= 0 && cell <= LAST_CELL) {
       crt_sprintf(text,"%s",units[cell].name);
       screen_draw_string(0xea,0x1a6,text);
       crt_sprintf(text,"Pwr: %3.2f MW",units[cell].power / 1.334);
@@ -186,7 +193,7 @@ void scanner_draw_readout(int view)
       screen_mark_dirty(SYSTEM_READOUT);
     }
     if ((g_combat_state->player->flags & SHIP_SENSORS_WEAK) ? 1 : 0) {
-      memset(&system_gauges[18],0,14 * sizeof(float));
+      memset(&system_gauges[18],0,2 * SHIELD_GAUGES * sizeof(float));
     }
   }
   if (other != 0) {
@@ -234,12 +241,12 @@ void scanner_draw_readout(int view)
     green = (unsigned char)(system_gauges[i * 2] * 31.0f);
     red = (unsigned char)(system_gauges[i * 2 + 1] * 31.0f);
     if (red != '\0') {
-      red += 0x1f;
+      red += LIT_SHADE;
     }
     if (green != '\0') {
-      green += 0x1f;
+      green += LIT_SHADE;
     }
-    entry = i * 3;
+    entry = i * sizeof(PaletteRgb);
     if (red != g_scanner_line_cur[entry]) {
       g_scanner_line_cur[entry] = red;
       changed = 1;
@@ -360,7 +367,7 @@ void scanner_add_message(int ship,char *text)
   }
   if ((g_scanner_flags & 1 << ship) == 0) {
     log = &g_scanner_msg_queue[ship];
-    crt_strncpy(log->text[log->next],text,0x32);
+    crt_strncpy(log->text[log->next],text,LOG_LINE_LENGTH);
     ++log->next;
     if (log->next >= MESSAGE_LINES) {
       log->next -= MESSAGE_LINES;
@@ -626,7 +633,7 @@ uint scanner_grid_cell_class(CombatShip *ship,CombatShip *other_ship)
   int idx;
 
   idx = texture_ship_side_of_point(ship,other_ship->motion.position);
-  if ((idx < 0) || (7 < idx)) {
+  if ((idx < 0) || (SIDE_VENTRAL_AFT < idx)) {
     return 0;
   }
   switch (idx) {
@@ -654,8 +661,8 @@ int scanner_grid_cell_value(CombatShip *ship,int other_ship)
 {
   int idx;
 
-  idx = texture_ship_side_of_point(ship,(float *)(other_ship + 300));
-  if ((idx < 0) || (7 < idx)) {
+  idx = texture_ship_side_of_point(ship,(float *)(other_ship + SHIP_POSITION_AT));
+  if ((idx < 0) || (SIDE_VENTRAL_AFT < idx)) {
     return 0;
   }
   return g_scanner_grid_cells[idx];

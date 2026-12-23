@@ -32,6 +32,7 @@
 #include "trace.h"
 #include "transprm.h"
 #include "draft_compat.h"
+#define QUESTION_PLACE 128, 128
 #define LIST_ROWS 5                     /**< rows of the transporter's inventory */
 #define PAD_ITEMS 8                     /**< places for what is beamed down */
 enum { TRANSP_DOOR_OPEN = 1, TRANSP_DOOR_CLOSED = 3, TRANSP_PAD_COUNT = 4 };   /* as in transprm.cpp */
@@ -139,7 +140,7 @@ int speeches_announce_hail(void)
     buttons[0] = accept_btn;
     buttons[1] = ignore_btn;
     buttons[2] = 0;
-    dlg = new("..\\bridge\\speeches.cpp", 0x82) QuestionWindow(0x80, 0x80, prompt, buttons, 4, 0);
+    dlg = new("..\\bridge\\speeches.cpp", 0x82) QuestionWindow(QUESTION_PLACE, prompt, buttons, 4, 0);
     choice = newwins_run_window_events(dlg, RUN_LOOP_RESTING);
     delete dlg;
     sensor_add_entry("Received Hail", log_msg, 1, 0, 0, -1);

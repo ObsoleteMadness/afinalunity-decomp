@@ -38,6 +38,13 @@
 #include "talk.h"
 #include "util.h"
 #include "screen_size.h"
+#define LAST_VOICES 3                    /**< voice files kept for Backspace */
+#define REPLAY_TEXT_SPARE 6              /**< room for the marks put round a text */
+#define VOICE_CODE_STEP 4                /**< speaker, group and two digits of a line at the end of a text */
+#define REPLAY_MARK 0xff                 /**< after a 0: a line follows; twice: the record ends */
+#define REPLAY_LINE_MARK_BYTES 2
+#define SEPARATOR_LENGTH 2               /**< of the ": " after the name */
+#define CHANGE_LISTS 4                   /**< a reply disables, sets, enables and locks others */
 #define VOICE_CODE_END 0xfd              /**< the column of a choice line where its trailing voice codes end */
 #define CUT_MARK 0x7f                    /**< written behind the cut, where the codes were */
 #define CREW_IDS 0x10                    /**< object ids below this are the crew's */
@@ -251,7 +258,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
     {
     dword mask;
     if (speaker >= SPEAKER_ANY || speaker == -1)
-        mask = 0x10000;
+        mask = 1 << ANYBODY_ID;
     else
         mask = 1 << speaker;
     CONV_LINK(*conv_ref, situation);
@@ -396,15 +403,15 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
         int escape = VOICE_CODE_END;
         p = texts[choice] + escape;
         if (*p == '@' && ((signed char *)p)[1] == 0) {
-            if ((bool)isdigit(p[-4])) { /* as bool: the original tests the table byte directly */
+            if ((bool)isdigit(p[-VOICE_CODE_STEP])) { /* as bool: the original tests the table byte directly */
                 do {
-                    if (((signed char *)p)[-4] == speaker + '0')
+                    if (((signed char *)p)[-VOICE_CODE_STEP] == speaker + '0')
                         break;
-                    p += -4;
+                    p += -VOICE_CODE_STEP;
                 } while (p[-1] != '@');
                 if (p[-1] != '@') {
                     voice_group = VOICE_CONVERSATION;
-                    sscanf(p - 3, "%1x%02x", &voice_subgroup, &voice_id);
+                    sscanf(p - (VOICE_CODE_STEP - 1), "%1x%02x", &voice_subgroup, &voice_id);
                 }
             }
         } else {
@@ -782,7 +789,7 @@ void converse_free_situation(Conversation *conv)
             lists[1] = response->sets;
             lists[2] = response->enables;
             lists[3] = response->locks;
-            for (k = 0; k < 4; ++k) {
+            for (k = 0; k < CHANGE_LISTS; ++k) {
                 act = lists[k];
                 while (act != 0) {
                     ChangeAct *next_act = act->next;
@@ -873,8 +880,8 @@ void converse_replay_close()
     if (g_replay_record != 0) {
         cpputils_grow_array((void **)&g_replay_record, &g_replay_capacity, g_replay_used + REPLAY_END_BYTES, 1, "replay");
         end = g_replay_record + g_replay_used;
-        end[0] = 0xff;
-        end[1] = 0xff;
+        end[0] = REPLAY_MARK;
+        end[1] = REPLAY_MARK;
         g_replay_used += REPLAY_END_BYTES;
         header = (int *)g_replay_record;
         *header = g_replay_used;
@@ -908,13 +915,13 @@ void converse_replay_add_line(Object *speaker, char *text)
     int length;
 
     if (g_replay_recording != 0) {
-        length = strlen(speaker->name) + 4 + strlen(text) + 1;
+        length = strlen(speaker->name) + REPLAY_LINE_MARK_BYTES + SEPARATOR_LENGTH + strlen(text) + 1;
         if (g_replay_record == 0) {
             converse_replay_begin(1);
             cpputils_grow_array((void **)&g_replay_record, &g_replay_capacity, g_replay_used + length, 1, "replay");
             line = g_replay_record + g_replay_used;
             line[0] = 0;
-            line[1] = 0xff;
+            line[1] = REPLAY_MARK;
             sprintf((char *)g_replay_record + g_replay_used + 2, "%s: %s", speaker->name, text);
             g_replay_used += length;
             converse_replay_close();
@@ -922,7 +929,7 @@ void converse_replay_add_line(Object *speaker, char *text)
             cpputils_grow_array((void **)&g_replay_record, &g_replay_capacity, g_replay_used + length, 1, "replay");
             line = g_replay_record + g_replay_used;
             line[0] = 0;
-            line[1] = 0xff;
+            line[1] = REPLAY_MARK;
             sprintf((char *)g_replay_record + g_replay_used + 2, "%s: %s", speaker->name, text);
             g_replay_used += length;
         }
@@ -1056,7 +1063,7 @@ void converse_copy_response_text(char *text, char **buffer, int *used, int *capa
 
     unused = 0;
     length = strlen(text);
-    cpputils_grow_array((void **)buffer, capacity, *used + length + 6, 1, "rep buffer");
+    cpputils_grow_array((void **)buffer, capacity, *used + length + REPLAY_TEXT_SPARE, 1, "rep buffer");
     strcat(*buffer, text);
     strcat(*buffer, "\n");
     *used += length + 1;
@@ -1087,7 +1094,7 @@ char *converse_replay_text(int index)
         Conversation conv;
         conv.world = -1;
         conv.id = -1;
-        p = (signed char *)node->data + 4;
+        p = (signed char *)node->data + REPLAY_LENGTH_BYTES;
         while (*p != -1) {
             if (p[1] == -1) {
                 converse_copy_response_text((char *)p + 2, &buffer, &used, &capacity);
@@ -1226,7 +1233,7 @@ int saveio_conversations(FILE *file, int mode)
             fread(record, length, 1, file);
             g_replay_list = lists_append(g_replay_list, record);
         }
-        for (i = 0; i < 3; ++i)
+        for (i = 0; i < LAST_VOICES; ++i)
             fread(g_last_voices[i], VOICE_NAME_SIZE, 1, file);
     } else {
         fputc(0, file);
@@ -1250,7 +1257,7 @@ int saveio_conversations(FILE *file, int mode)
             fwrite(&length, sizeof(length), 1, file);
             fwrite(node->data, length, 1, file);
         }
-        for (i = 0; i < 3; ++i)
+        for (i = 0; i < LAST_VOICES; ++i)
             fwrite(g_last_voices[i], VOICE_NAME_SIZE, 1, file);
     }
     return 0;

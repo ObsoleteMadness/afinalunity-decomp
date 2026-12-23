@@ -38,6 +38,17 @@
 #include "tricord.h"
 #include "util.h"
 #include "win.h"
+/* What the crew say of a team member that the medical kit or tricorder is used on: conversation 34 of the
+ * general lines, plus the member's id. */
+#define LINE_HEALTHY 6
+#define LINE_HURT 15                     /**< hurt; with the medical kit, being treated */
+#define LINE_DOWN 24
+#define LINE_DEAD 33
+#define CRUSHER_HEALS 4                  /**< health above the limit that the doctor gives */
+#define TALK_DISTANCE 180                /**< pixels: from farther away the talker walks up first */
+#define LAYER_STEP 10
+#define BEAM_FRAME 6                     /**< clock units between two pictures of the phaser beam */
+#define SCALE_FULL 0x100
 /** Bits of Object::abilities. The only caller of object_who_can asks for OBJ_ACTIVE and loader.cpp clears every ability,
  *  so the binary does not say what they stood for. */
 enum ObjectAbility {
@@ -410,7 +421,7 @@ void Object::rebuild_presence()
     }
     if (OBJECT_WORLD(this->id) == g_vmstate->world && this->screen == g_vmstate->screen && IS_SET(this->flags.packed, OBJ_ACTIVE)
         && !this->test_flag(OBJ_CARRIED) && g_vmstate->world != -1) {
-        if (this->sprite == 0 && this->id > 0xf) {
+        if (this->sprite == 0 && this->id > CREW_ID_LIMIT - 1) {
             if (this->spriteId != -1 && this->spriteId != SPRITE_FROM_ANIM && this->x != -1) {
                 this->sprite = new ("..\\newobj\\object.cpp", 0x218) Sprite(g_sprite_table.file_name(this->spriteId, 0), 1);
                 if (this->sprite == 0) {
@@ -440,7 +451,7 @@ void Object::rebuild_presence()
                         this->sprite->set_scale(scale);
                     }
                 } else {
-                    this->sprite->set_scale(0x100);
+                    this->sprite->set_scale(SCALE_FULL);
                 }
                 this->sprite->place_at(this->x, this->y, this->region);
             }
@@ -925,23 +936,23 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
                     if (other == OBJECT_MEDICAL_KIT) {
                         strcpy(text, "@95,34,2");
                     } else {
-                        sprintf(text, "@95,34,%d", ctx.my->id + 6);
+                        sprintf(text, "@95,34,%d", ctx.my->id + LINE_HEALTHY);
                     }
                 } else if (ctx.my->phaser->health >= ctx.my->phaser->stun_health) {
                     if (other == OBJECT_MEDICAL_KIT) {
                         strcpy(text, "@95,34,2");
                     } else {
-                        sprintf(text, "@95,34,%d", ctx.my->id + 0xf);
+                        sprintf(text, "@95,34,%d", ctx.my->id + LINE_HURT);
                     }
                 } else if (ctx.my->phaser->health >= 0) {
                     if (other == OBJECT_MEDICAL_KIT) {
-                        sprintf(text, "@95,34,%d", ctx.my->id + 0xf);
+                        sprintf(text, "@95,34,%d", ctx.my->id + LINE_HURT);
                     } else {
-                        sprintf(text, "@95,34,%d", ctx.my->id + 0x18);
+                        sprintf(text, "@95,34,%d", ctx.my->id + LINE_DOWN);
                     }
                     if (other == OBJECT_MEDICAL_KIT) {
                         if (ctx.who == CREW_CRUSHER) {
-                            ctx.my->phaser->health = ctx.my->phaser->stun_health + 4;
+                            ctx.my->phaser->health = ctx.my->phaser->stun_health + CRUSHER_HEALS;
                         } else {
                             ctx.my->phaser->health = ctx.my->phaser->stun_health;
                         }
@@ -952,9 +963,9 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
                     }
                 } else {
                     if (other == OBJECT_MEDICAL_KIT) {
-                        sprintf(text, "@95,34,%d", ctx.my->id + 0xf);
+                        sprintf(text, "@95,34,%d", ctx.my->id + LINE_HURT);
                     } else {
-                        sprintf(text, "@95,34,%d", ctx.my->id + 0x21);
+                        sprintf(text, "@95,34,%d", ctx.my->id + LINE_DEAD);
                     }
                     if (other == OBJECT_MEDICAL_KIT) {
                         if (ctx.who == CREW_CRUSHER) {
@@ -1091,7 +1102,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
         }
         if (talker) {
             if (g_vmstate->world < WORLD_COMBAT && action != ACTION_TALK_BATTLE
-                && !result_within_distance(0xb4, object->x, object->y, talker->x, talker->y)) {
+                && !result_within_distance(TALK_DISTANCE, object->x, object->y, talker->x, talker->y)) {
                 ctx.action = ACTION_TALK_BATTLE;
                 object_queue_delayed(&ctx, 0);
                 talker->dirty |= 1;
@@ -1703,17 +1714,17 @@ void Object::fire_phaser(Object *target)
     g_phaser_beam.start(&from, &to);
     beam = phasanim_open_beam_window(&from, &to);
     if (target->sprite) {
-        beam->set_layer(target->sprite->get_layer() - 10);
+        beam->set_layer(target->sprite->get_layer() - LAYER_STEP);
     } else {
-        beam->set_layer(this->sprite->get_layer() - 10);
+        beam->set_layer(this->sprite->get_layer() - LAYER_STEP);
     }
     if (this->id < CREW_ID_LIMIT) {
         this->sprite->pause_walk();
     }
     next = g_game_clock;
     while (g_phaser_beam.is_active()) {
-        if (next + 6 <= g_game_clock) {
-            next += 6;
+        if (next + BEAM_FRAME <= g_game_clock) {
+            next += BEAM_FRAME;
             beam->flags |= WIN_RESTORE;
             newwins_run_window_events(&g_main_window, RUN_ONCE_RESTING);
             screen_update_frame();

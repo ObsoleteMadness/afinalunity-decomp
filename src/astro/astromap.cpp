@@ -36,6 +36,9 @@
 #include "globe.h"
 #include "screen_point.h"
 #include "astro_course.h"
+#define PER_MILLE 1000
+#define SMALLEST_STAR 840                /**< per mille of its class's size, before the chance part */
+#define SMALLEST_BODY 750
 #define BODY_PICTURE 120                 /**< side of a planet's or moon's picture */
 #define STAR_PICTURE 100                 /**< side of a star's */
 #define SECONDS_PER_MINUTE 60            /**< of an angle, as positions are written */
@@ -277,8 +280,8 @@ int astromap_find_system_images(int x,int y,int z)
   cell = x / CELL_LIGHT_YEARS + y / CELL_LIGHT_YEARS * 8 + z / CELL_LIGHT_YEARS * 64;
   file = resmgr_stream_open("astromap.db",&size);
   resmgr_stream_seek(file,cell << 2,0);
-  resmgr_stream_read(file,&first,4);
-  resmgr_stream_read(file,&next,4);
+  resmgr_stream_read(file,&first,sizeof(first));
+  resmgr_stream_read(file,&next,sizeof(next));
   size = next - first;
   sector = (AstroSector *)mem_alloc(size,"astromap","..\\astro\\astromap.cpp",0xad);
   resmgr_stream_seek(file,first,0);
@@ -348,9 +351,9 @@ ListNode *astromap_build_system_images(AstroSystem *system)
   *star_dimensions++ = 100;
   *star_dimensions = 100;
   image->radius = astromap_star_radii[system->star_class / STAR_SUBCLASSES];
-  int star_radius_variation = crt_rand() % 0x140;
-  star_radius_variation += 0x348;
-  image->radius = image->radius * star_radius_variation / 1000;
+  int star_radius_variation = crt_rand() % (2 * (PER_MILLE - SMALLEST_STAR));
+  star_radius_variation += SMALLEST_STAR;
+  image->radius = image->radius * star_radius_variation / PER_MILLE;
   MrgFile *stars_archive = new ("..\\astro\\astromap.cpp", 0xf4) MrgFile("bstars.mrg");
   if (system->star_class / STAR_SUBCLASSES < 0 ||
       system->star_class / STAR_SUBCLASSES > 6) {
@@ -363,7 +366,7 @@ ListNode *astromap_build_system_images(AstroSystem *system)
   screen_mark_dirty(0, 0, BODY_PICTURE, BODY_PICTURE);
   screen_update_frame();
   ListNode *palette = (ListNode *)resmgr_load("STANDARD.PAL", resource_size_unused());
-  astromap_remap_image(image->bitmap, (signed char *)palette, 0x80, 0x80);
+  astromap_remap_image(image->bitmap, (signed char *)palette, 128, 128);
   resmgr_free(palette);
   screen_draw_image(0, 0, image->bitmap);
   screen_mark_dirty(0, 0, BODY_PICTURE, BODY_PICTURE);
@@ -382,7 +385,7 @@ ListNode *astromap_build_system_images(AstroSystem *system)
     *planet_dimensions++ = BODY_PICTURE;
     *planet_dimensions = BODY_PICTURE;
     int planet_distance = planet->pos.z * SECONDS_PER_DEGREE + planet->pos.y * SECONDS_PER_MINUTE + planet->pos.x;
-    planet_distance *= 300;
+    planet_distance *= MAP_UNITS_PER_SECOND;
     int planet_angle = crt_rand() % 360;
     if (((planet_angle == 0 || planet_angle == 90) || planet_angle == 180) || planet_angle == 270) {
       planet_angle++;
@@ -405,16 +408,16 @@ ListNode *astromap_build_system_images(AstroSystem *system)
       image->position.y = (long)(planet_distance * -sin(planet_angle * 3.1415962 / 180.0));
     }
     image->radius = astromap_body_radii[planet->planet_class];
-    int planet_radius_variation = crt_rand() % 500;
-    planet_radius_variation += 750;
-    image->radius = image->radius * planet_radius_variation / 1000;
+    int planet_radius_variation = crt_rand() % (2 * (PER_MILLE - SMALLEST_BODY));
+    planet_radius_variation += SMALLEST_BODY;
+    image->radius = image->radius * planet_radius_variation / PER_MILLE;
     g_globe_gen_params.set_kind(planet->planet_class);
     g_globe_gen_params.set_system((short)PICTURE_SYSTEM(planet->seed));
     g_globe_gen_params.set_picture((short)PICTURE_NUMBER(planet->seed));
     g_globe_gen_params.stale = 1;
     g_globe_gen_params.outdated = 1;
     g_globe_gen_params.generate(1);
-    g_globe_gen_params.render(0xd);
+    g_globe_gen_params.render(COLOR_BACKDROP);
     memcpy(image->bitmap, g_globe_gen_params.image_pixels(), 2 * sizeof(short) + BODY_PICTURE * BODY_PICTURE);
     screen_draw_image(0, 0, image->bitmap);
     screen_mark_dirty(0, 0, BODY_PICTURE, BODY_PICTURE);
@@ -433,7 +436,7 @@ ListNode *astromap_build_system_images(AstroSystem *system)
       int moon_distance = (moon->pos.z - planet->pos.z) * SECONDS_PER_DEGREE +
                             (moon->pos.y - planet->pos.y) * SECONDS_PER_MINUTE +
                             moon->pos.x - planet->pos.x;
-      moon_distance *= 300;
+      moon_distance *= MAP_UNITS_PER_SECOND;
       int moon_angle = crt_rand() % 360;
       if (((moon_angle == 0 || moon_angle == 90) || moon_angle == 180) || moon_angle == 270) {
         moon_angle++;
@@ -458,16 +461,16 @@ ListNode *astromap_build_system_images(AstroSystem *system)
       image->position.x += planet_position.x;
       image->position.y += planet_position.y;
       image->radius = astromap_body_radii[moon->planet_class];
-      int moon_radius_variation = crt_rand() % 500;
-      moon_radius_variation += 750;
-      image->radius = image->radius * moon_radius_variation / 1000;
+      int moon_radius_variation = crt_rand() % (2 * (PER_MILLE - SMALLEST_BODY));
+      moon_radius_variation += SMALLEST_BODY;
+      image->radius = image->radius * moon_radius_variation / PER_MILLE;
       g_globe_gen_params.set_kind(moon->planet_class);
       g_globe_gen_params.set_system((short)PICTURE_SYSTEM(moon->seed));
       g_globe_gen_params.set_picture((short)PICTURE_NUMBER(moon->seed));
       g_globe_gen_params.stale = 1;
       g_globe_gen_params.outdated = 1;
       g_globe_gen_params.generate(1);
-      g_globe_gen_params.render(0xd);
+      g_globe_gen_params.render(COLOR_BACKDROP);
       memcpy(image->bitmap, g_globe_gen_params.image_pixels(), 2 * sizeof(short) + BODY_PICTURE * BODY_PICTURE);
       screen_draw_image(0, 0, image->bitmap);
       screen_mark_dirty(0, 0, BODY_PICTURE, BODY_PICTURE);

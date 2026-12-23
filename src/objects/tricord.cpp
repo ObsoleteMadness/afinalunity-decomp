@@ -45,6 +45,10 @@ extern TricordPicture *g_tricord_picture;  /**< DOS 0x21008c */
 /** Phaser/beam animation state block initialised by phasanim_load_impact_images at start-up. [inf] (DOS 0x2101c0) */
 
 #include "bridge_sounds.h"
+#define PAGE_BUTTONS 4
+#define READINGS_PER_GROUP 10
+#define FRAME_NO_CREW 6
+#define FACINGS 12                       /**< frames of a walker's sprite with a phaser in the hand */
 #define TRICORDER_ROW_HEIGHT 20          /**< a line of the tricorder's text */
 /** How many lines fit in the tricorder's text window. */
 #define TRICORDER_ROWS ((g_tricord_log_window->inner.bottom - g_tricord_log_window->inner.top - 16) / TRICORDER_ROW_HEIGHT + 1)
@@ -415,7 +419,7 @@ void tricord_create_controls(NewwinsWindow *parent)
   g_tricord_numbers[TRICORD_PAGES] = new ("..\\objects\\tricord.cpp",0x1ae) NewwinsWindow(parent,PAGE_COUNT,0);
   g_tricord_numbers[TRICORD_ENTRY] = new ("..\\objects\\tricord.cpp",0x1af) NewwinsWindow(parent,READING_NUMBER,0);
   g_tricord_numbers[TRICORD_ENTRIES] = new ("..\\objects\\tricord.cpp",0x1b0) NewwinsWindow(parent,READING_COUNT,0);
-  for (int i = 0; i <= 3; ++i) {
+  for (int i = 0; i <= PAGE_BUTTONS - 1; ++i) {
     g_tricord_buttons[i]->flags |= WIN_DISABLED | WIN_OPAQUE;
     g_tricord_numbers[i]->flags |= WIN_OPAQUE;
   }
@@ -509,9 +513,9 @@ void tricord_run(int world_id, int entry)
   }
   if (entry != TRICORD_NO_ENTRY) {
     group = entry > 0 ? entry : -entry;
-    for (int k = 9; k >= 0; k--) {
-      if (g_computer_screen->has_reading(world_id * READINGS_PER_WORLD + group * 10 + k)) {
-        tricord_show_reading(world_id,group * 10 + k);
+    for (int k = READINGS_PER_GROUP - 1; k >= 0; k--) {
+      if (g_computer_screen->has_reading(world_id * READINGS_PER_WORLD + group * READINGS_PER_GROUP + k)) {
+        tricord_show_reading(world_id,group * READINGS_PER_GROUP + k);
       }
     }
   }
@@ -586,15 +590,15 @@ void tricord_phaser_origin(Sprite *sprite,Object *object,ScreenPoint *out_point,
   int scale;
   int default_frame;
   
-  default_frame = 6;
+  default_frame = FRAME_NO_CREW;
   id = object->id;
-  if (id <= 0xf) {
+  if (id <= CREW_ID_LIMIT - 1) {
     scale = sprite->get_scale();
     origin_x = sprite->get_sprite_x();
     origin_y = sprite->get_sprite_y();
-    *out_frame = ((CellOffset (*)[12])(&g_phaser_muzzle_offsets))[id][facing].frame;
-    dx = ((CellOffset (*)[12])(&g_phaser_muzzle_offsets))[id][facing].x;
-    dy = ((CellOffset (*)[12])(&g_phaser_muzzle_offsets))[id][facing].y;
+    *out_frame = ((CellOffset (*)[FACINGS])(&g_phaser_muzzle_offsets))[id][facing].frame;
+    dx = ((CellOffset (*)[FACINGS])(&g_phaser_muzzle_offsets))[id][facing].x;
+    dy = ((CellOffset (*)[FACINGS])(&g_phaser_muzzle_offsets))[id][facing].y;
     dx = (scale * dx) >> 8;
     dy = (scale * dy) >> 8;
     origin_x = origin_x + dx;

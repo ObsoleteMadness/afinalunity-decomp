@@ -1,5 +1,15 @@
 # Where trek/ does not yet match STTNG.OVL, and why
 
+## 2026-12-23, tenth round: tables, travel times, movie headers
+
+- **Named:** loose-file directories (`CD_*`, `BASE_*`), trigger record sizes, unit indexes of the two unit tables, shield sides, the clock of a journey (`warp.cpp`), beam and torpedo limits, star class limits, the galaxy grid, hues.
+- **Movie headers:** all 27 `.FVF` files were read. The first word of each header is its own size, the audio header's second word is the sample format (we had called it the channels), and a chunk also holds the size of the one before it. [data]
+- **Wrong names corrected:** `BridgeCrewSprite::animation` is the sprite's layer, and the two numbers before it a place on the screen; a torpedo's `launch_offset` is its speed; the `font` that the star map passes to the text wrapper is a margin, which the wrapper ignores.
+- **Not a struct:** `g_computer_reading_table` is a plain int table. Indexing a struct of three ints compiles differently.
+- **Unknown fields:** 68 `reserved_NN` are left. No code touches them and no file or table fills them with anything telling, so the binary cannot say what they were for.
+- **Plain numbers:** what is left was listed and read through: screen places, buffer sizes, loop counts, bit packing, random ranges and tuning values.
+- **Tools:** `assemble_module`, `draft_lib3d`, `draft_trek`, `methodize`, `put_funcs`, `rename_syms`, `seed_trek` and `structify` still mention `NOPROTO` or `protos_loose.h`, which are gone from `trek/`.
+
 ## 2026-12-23, ninth round: unused fields, pictures, animations
 Same figures: 1805 of 1832 (95.4% of the bytes) with the reconstructed compiler, 1764 (90.3%) with stock 10.0a.
 - **Pictures:** the numbers of the pictures in the screens' archives are named after what each picture shows: `combat_art.h` (SPACE.MRG),

@@ -2804,7 +2804,7 @@ int away_mission_loop(int beam_in)
     awayteam_phaser_slide(0, 0, 0);
     for (node = g_delayed_actions; node != 0; node = node->next) {
       QueuedAction *action = (QueuedAction *)node->data;
-      if (action->type == 4) {
+      if (action->type == ACTION_WALK) {
         Point16 destination;
         destination.x = action->x;
         destination.y = action->y;

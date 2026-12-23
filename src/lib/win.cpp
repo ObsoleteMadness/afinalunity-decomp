@@ -170,7 +170,6 @@ extern "C" int getch(void); /**< DOS 0xb6fd1 (clib3s.lib): DOS int 21h/AH=08h re
 void mono_debug_shutdown(void);
 void mono_draw_background(void);
 void mono_window_cycle(void);
-void win_read_key_into_field(MonoField *field);
 void mono_menu_free(MonoMenu *menu);
 void dbgmenu_file_quit_startrek(void);
 void dbgmenu_file_view_file(void);
@@ -1577,10 +1576,10 @@ void MonoWindow::draw_text_window(int active)
 /** @brief Reads one keystroke via C runtime getch() and writes the byte to the widget's target buffer pointer (+0x0c).
  *  @param widget  pointer to the debug window input field struct; target char* is stored at offset +0x0c.
  *  @note [asm] DOS VA 0x2ec53, 32 bytes. */
-void win_read_key_into_field(MonoField *field)
+void MonoField::read_key()
 
 {
-  *field->value = getch();
+  *this->value = getch();
   return;
 }
 

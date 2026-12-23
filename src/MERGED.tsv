@@ -834,7 +834,7 @@ c8670	raster_reset_flag	3d/raster.c
 509fc	WarpFuelState::set_course	astro/astro.cpp	
 50a18	WarpFuelState::get_course	astro/astro.cpp	
 50a38	astro_default_view_scale	astro/astro.cpp	
-50a58	astro_globe_palette	astro/astro.cpp	
+50a58	PlanetGlobe::get_palette	astro/astro.cpp	
 50a7c	PlanetGlobe::set_picture	astro/astro.cpp	
 50a98	PlanetGlobe::set_system	astro/astro.cpp	
 50ab4	PlanetGlobe::set_kind	astro/astro.cpp	
@@ -1221,7 +1221,7 @@ c065c	inverse_build	3d/palette.c
 2eaac	MonoWindow::highlight_field	lib/win.cpp	
 2eafb	MonoWindow::edit_field	lib/win.cpp	
 2eb41	MonoWindow::draw_text_window	lib/win.cpp	
-2ec53	win_read_key_into_field	lib/win.cpp	
+2ec53	MonoField::read_key	lib/win.cpp	
 2ec73	MonoField::bind_value	lib/win.cpp	
 2ec96	MonoField::unbind_value	lib/win.cpp	
 2ecbb	MonoWindow::field_at_pointer	lib/win.cpp	

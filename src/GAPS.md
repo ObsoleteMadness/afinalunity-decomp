@@ -1,5 +1,20 @@
 # Where trek/ does not yet match STTNG.OVL, and why
 
+## 2026-12-23, fourth round: declarations, one type per record
+Same figures as below: 1805 of 1832 (95.4% of the bytes) with the reconstructed compiler, 1763 (90.1%) with stock 10.0a. No function lost its match.
+- **Every pointer cast was tested on its own** (`tidy_try.py casts`; `build/w10/tidy_why.tsv` says why each remaining one stays: `bytes` = the code changes
+  without it, `error` = the types need it). Most of those that go away do so after a declaration is corrected, so run it again after each such change.
+- **One record, one type.** Seven private copies of `ListNode`, `MousePollState` (= `MouseState`) and six loose globals inside `g_space_mouse` are gone.
+- **A ship's event scripts are story entries.** `CombatShip::scripts[16]` holds `MajorOrd` (a condition and its results, from the LOOK entries of the ship's
+  story object), not the tactics class `SCRIPT`: `ai_run_ship_script` and the destruction code hand the two members to the story's condition and result functions.
+- **0x7003 is the phaser, 0x7001 the tricorder [data]**: the transporter keeps the phaser off Morassia.
+- **Audio cues** (`include/cues.h`) are named after a transcript of each recording.
+- **Methods:** a function that accepts a null ship (null = the Enterprise: `DEFAULT_SHIP`) stays a plain function; the rest that take a class first are methods.
+- **Played in DOSBox** (full recompile of `ddc7640a`): boot movies, menu, the opening fight to the enemy ship's destruction, sensors and damage pages, back to
+  the bridge, a dialog choice that sets a course, the warp movie, warp flight, the distress call on the view screen, arrival at Cymkoe IV, the turbolift menu,
+  the transporter room (the recommended team walks onto the pads), energizing with its effect, and on the station walking, the tricorder on a person, the
+  paused menu and its RESUME. Not played: plotting a course by hand on the star map, beaming back up, engineering and the computer since this round's changes.
+
 ## 2026-12-23, third round: classes, macros and tables
 1805 of 1832 game functions (95.4% of the code bytes) are exact with the reconstructed compiler, 1763 (90.1%) with stock 10.0a. What the bytes confirm about the original source:
 - **`MIN` and `MAX` were macros** (`minmax.h`): written with them the functions are exact. `camera_unit_group_gauge` is four of them in a row.

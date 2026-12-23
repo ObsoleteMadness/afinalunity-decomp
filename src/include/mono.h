@@ -83,6 +83,7 @@ struct MonoField {
   char format[0xc];               /**< +0x48 printf format of the value */
   void bind_value(int type,void *data);   /**< DOS 0x2ec73: Sets the variable that a field shows, and its type. */
   void unbind_value();   /**< DOS 0x2ec96: Clears a dialog field's two pointers at +0x34 and +0x38. */
+  void read_key();   /**< DOS 0x2ec53: Reads one keystroke via C runtime getch() and writes the byte to the widget's target... */
 };
 /** One entry of a table that describes a structure; entry 0 holds the title and, in `type`, the number of entries. */
 struct MonoTemplate { char *label; int type; int count; char *format; MonoFlag *flags; char read_only; char reserved_15[3]; };

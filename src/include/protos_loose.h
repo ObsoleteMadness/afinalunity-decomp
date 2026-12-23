@@ -487,9 +487,6 @@ void astro_mark_body(int i);
 #ifndef NOPROTO_astro_default_view_scale
 int astro_default_view_scale(void);
 #endif
-#ifndef NOPROTO_astro_globe_palette
-int astro_globe_palette(void *obj);
-#endif
 #ifndef NOPROTO_astro_course_default_flag
 bool astro_course_default_flag(void);
 #endif

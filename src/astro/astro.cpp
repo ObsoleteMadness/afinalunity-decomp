@@ -1974,7 +1974,7 @@ int astro_engage_pressed(NewwinsButton *button,int item,int event)
   else {
     sound_play(g_astro_refusal_sound,sound_get_volume());
   }
-  memcpy(g_ast_stat->globe_palette,astro_globe_palette(&g_globe_gen_params),sizeof(g_ast_stat->globe_palette));
+  memcpy(g_ast_stat->globe_palette,g_globe_gen_params.get_palette(),sizeof(g_ast_stat->globe_palette));
   if (g_ast_stat->moving != (signed char)0) {
     if (astro_engage(1)) {
       voice_play(g_voice_engaging,1);
@@ -5206,7 +5206,7 @@ void astro_origin_kind(int *kind,int *record)
     else {
       *kind = ASTRO_KIND_SYSTEM;
     }
-    *record = astro_globe_palette(&g_globe_gen_params);
+    *record = g_globe_gen_params.get_palette();
   }
   else {
     *kind = 0xffffffff;
@@ -5404,11 +5404,11 @@ int astro_default_view_scale(void)
   return SPACE_VIEW_SCALE;
 }
 
-/** @brief Returns pointer to the embedded sub-struct at offset +0x184.
+/** @brief The palette of the globe picture.
  *  @note [asm] DOS VA 0x50a58, 33 bytes. */
-int astro_globe_palette(void *obj)
+int PlanetGlobe::get_palette()
 {
-  return (int)obj + 0x184;
+  return (int)this->palette;
 }
 
 /** @brief Sets the short field at offset +0x08 (e.g. planet index).

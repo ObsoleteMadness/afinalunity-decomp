@@ -54,10 +54,22 @@
 #include "space_view.h"
 
 #include "angles.h"
+#include "angles.h"
+#include "tactics.h"
+#define DESPERATE_HEALTH 20              /**< a crippled enemy blows itself up below this */
+#define CORE_WORKS 20                    /**< power with which the grid and both reactors count as working, */
+#define CORE_BONUS 35                    /**< and what that adds to the ship's condition */
+#define VERY_LOW 10                      /**< percent: power moves from or to a system in need */
+#define CRIPPLED 5                       /**< percent: the ship is lost unless it recovers in time */
+#define RESERVES_BELOW 20                /**< condition: both reactors run at full, */
+#define HOLD_POWER_BELOW 15              /**< and nothing charges */
+#define LEAST_OVERRIDE 15
+#define WEAK_STRENGTH 40                 /**< a ship this weak flees from one three times as strong */
+#define LAST_SPREAD 9                    /**< the last of the torpedo spread's ten steps */
+#define WIDE_SPREAD (4 * SPREAD_STEP - 10)   /**< about 20 degrees */
 #define RETREAT_PAUSE 0x2223           /**< clock units before a ship that could not flee runs its tactics again: 30 seconds */
 #define AIM_TOLERANCE 0x200         /**< how far off its bow or stern a ship may have its target and still fire torpedoes */
 #define WIDEST_SPREAD 0x800
-#define SPREAD_STEP 0xe6            /**< the angle between two of the torpedo spread buttons */
 #define EVEN_BATTLE 29              /**< a smaller difference of strength is an even fight */
 #define CLEAR_LEAD 49               /**< with a larger one the battle is as good as won */
 #define BATTLE_HOLD_FIRE 0x43       /**< the battle in which the ships do not fire on their own [inf] */
@@ -160,7 +172,7 @@ void SHIPUNIT::update_condition()
       health = this->enemy_condition();
     }
     if (!is_player && ship->motion.max_speed == 0.0f) {
-      if (health < 0x14 && ship->explode_tick == 0) {
+      if (health < DESPERATE_HEALTH && ship->explode_tick == 0) {
         if (ship->cutscene_tick == 0) {
           scanner_add_message(ship->slot,"Engaging self-destruct mechanism.");
           ship->explode_tick = g_game_clock + SECONDS(20);
@@ -295,16 +307,16 @@ int SHIPUNIT::status_report(char update_display)
       frame.ship->flags |= SHIP_DISABLED;
     }
   }
-  if (frame.dashboard[ENT_POWER_GRID].power > 20 &&
-      frame.dashboard[ENT_FUSION_REACTOR].power > 20 &&
-      frame.dashboard[ENT_WARP_CORE].power > 20) {
+  if (frame.dashboard[ENT_POWER_GRID].power > CORE_WORKS &&
+      frame.dashboard[ENT_FUSION_REACTOR].power > CORE_WORKS &&
+      frame.dashboard[ENT_WARP_CORE].power > CORE_WORKS) {
     frame.condition += 35;
     if (frame.condition < 100)
       frame.adjusted_condition = frame.condition;
     else
       frame.adjusted_condition = 100;
     frame.condition = frame.adjusted_condition;
-    frame.power += 35;
+    frame.power += CORE_BONUS;
     if (frame.power < 100)
       frame.adjusted_power = frame.power;
     else
@@ -313,11 +325,11 @@ int SHIPUNIT::status_report(char update_display)
   }
   frame.display_band = frame.condition / 10;
   if (update_display) {
-    if (frame.display_band < 0xb && frame.display_band >= 0) {
+    if (frame.display_band < 11 && frame.display_band >= 0) {
       display_status_bands[frame.display_band]((int)frame.dashboard);
     }
   }
-  if (update_display && (frame.power < 10)) {
+  if (update_display && (frame.power < VERY_LOW)) {
     ai_units_hold_power(frame.dashboard,g_ai_all_units);
     ai_units_reduce_power(frame.dashboard,g_ai_reserve_units,0.1f);
     ai_units_reduce_power(frame.dashboard,g_ai_secondary_units,0.05f);
@@ -325,11 +337,11 @@ int SHIPUNIT::status_report(char update_display)
       ai_units_reduce_power(frame.dashboard,g_ai_tertiary_units,0.05f);
     }
   }
-  if (frame.shield < 10) {
+  if (frame.shield < VERY_LOW) {
     if (update_display) {
       ai_units_raise_power(frame.dashboard,g_ai_shield_units,1.0f);
     }
-    if ((frame.power < 5) && (frame.report->power_percent < 5)) {
+    if ((frame.power < CRIPPLED) && (frame.report->power_percent < CRIPPLED)) {
       if (frame.ship->cripple_tick != 0 &&
           frame.ship->cripple_tick < g_game_clock) {
         if (frame.ship != 0) {
@@ -345,7 +357,7 @@ int SHIPUNIT::status_report(char update_display)
       }
     }
   }
-  if (update_display && (frame.weapon < 10)) {
+  if (update_display && (frame.weapon < VERY_LOW)) {
     ai_units_raise_power(frame.dashboard,g_ai_weapon_units,1.0f);
   }
   frame.condition += frame.shield * 2;
@@ -1005,7 +1017,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
             if (candidate != ship_address) {
               if (!(candidate->flags & SHIP_FRIENDLY ? 1 : 0)) {
                 if (!texture_ship_is_cloaked(candidate)) {
-                  if (candidate->strength - ship_address->target->strength > 0x28) {
+                  if (candidate->strength - ship_address->target->strength > MUCH_STRONGER) {
                     ship_address->target = candidate;
                     break;
                   }
@@ -1124,17 +1136,17 @@ void ai_update_combat_tactics(CombatShip *ship_address)
                 break;
               }
             }
-            yaw_or_spread = MIN(yaw_or_spread, 9);
+            yaw_or_spread = MIN(yaw_or_spread, LAST_SPREAD);
             yaw_or_spread = MAX(yaw_or_spread, 0);
-            g_torpedo_spread = yaw_or_spread * 0xe6;
+            g_torpedo_spread = yaw_or_spread * SPREAD_STEP;
             spread_control = g_space_env->panels[SPACE_PAGE_TORPEDOES].items[yaw_or_spread + FIRST_SPREAD_BUTTON].text_button;
             spread_control->pressed = 1;
             if (g_space_page == SPACE_PAGE_TORPEDOES) {
               panel_button_draw(spread_control);
               spread_label = (int *)g_space_env->panels[SPACE_PAGE_TORPEDOES].items[CONTROL_SPREAD_TEXT].widget;
               cpputils_fill_rect(*spread_label,spread_label[1],spread_label[2],spread_label[3],0);
-              crt_sprintf((char *)spread_label[4],"%-2d",yaw_or_spread * 5);
-              mono_print("spread: %d\n",yaw_or_spread * 5);
+              crt_sprintf((char *)spread_label[4],"%-2d",yaw_or_spread * SPREAD_DEGREES);
+              mono_print("spread: %d\n",yaw_or_spread * SPREAD_DEGREES);
               label_draw((PanelLabel *)spread_label);
             }
           }
@@ -1160,7 +1172,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
       }
       if (ship_address->assessment_tick < g_game_clock) {
         ship_address->assessment_tick = g_game_clock + SECONDS(5);
-        if (target->strength > ship_address->strength * 3 && ship_address->strength <= 0x28) {
+        if (target->strength > ship_address->strength * 3 && ship_address->strength <= WEAK_STRENGTH) {
           if (vec_distance(ship_address->motion.position,target->motion.position) < COMBAT_RETREAT_RANGE) {
           if ((!!player_ship) && !target_unavailable) {
             ai_warp_out_if_target_alive(ship_address);
@@ -1176,7 +1188,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
           ship_address->tactics_resume_tick = g_game_clock + SECONDS(10);
           if (!target_unavailable && (SECONDS(5) < target->explode_tick - g_game_clock)) {
             anim_sudden_impact(ship_address);
-            weapons_fire_torpedo(ship_address,1,0x38e);
+            weapons_fire_torpedo(ship_address,1,WIDE_SPREAD);
           }
           else if (player_ship) {
             ai_warp_out_if_target_alive(ship_address);

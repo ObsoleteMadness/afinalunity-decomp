@@ -25,6 +25,7 @@
 #include "trace.h"
 #include "util.h"
 #include "mono.h"
+#define DPMI_INT 0x31                    /**< the DOS extender's services */
 
 enum {
   HEAP_GUARD_HEAD   = 0x44414548, /**< 'HEAD' (little-endian) */
@@ -146,7 +147,7 @@ int dbgmenu_tools_memory_avail(void)
   memset(&sregs, 0, sizeof(sregs));
   sregs.es = FP_SEG((void __far *)&g_dpmi_memory);
   regs.x.edi = FP_OFF(&g_dpmi_memory);
-  int386x(0x31, &regs, &regs, &sregs);
+  int386x(DPMI_INT, &regs, &regs, &sregs);
 #endif
   mono_print("Largest available block (in bytes):     %lu\n", g_dpmi_memory.largest_free_block);
   mono_print("Maximum unlocked page allocation:       %lu\n", g_dpmi_memory.max_unlocked_pages);

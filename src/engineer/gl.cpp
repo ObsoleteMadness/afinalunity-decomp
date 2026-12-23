@@ -36,6 +36,14 @@
 #include "engineering_env.h"
 #include "cues.h"
 #include "texture.h"
+#define ALL_BITS 0xffff
+#define FUSION_DELTA 20
+#define WARP_CORE_DELTA 75
+#define WARN_STABILITY 50                /**< the computer speaks of a reactor that is below one of these */
+#define WARN_EFFICIENCY 54
+#define RECOVERY_RESERVE 25              /**< a reactor recovers only while the pool has more */
+#define NEARLY_FULL 97                   /**< percent: the gauge shows it as full */
+#define TORPEDO_POWER 20                 /**< given back by a torpedo that is unloaded */
 /* The runs of palette colours that turn for the moving lights of the engineering panel: from, to. */
 #define LIGHTS_FORWARD_A 0x77, 0x7f
 #define LIGHTS_BACKWARD 0x72, 0x68
@@ -961,15 +969,15 @@ void gl_init_power_block(SHIPUNIT *self,ShipPower *power)
     reactor_b = SHIP_FUSION_REACTOR;
     battery = SHIP_WARP_CORE;
   }
-  power->reactors[0].unused_mask = 0xffff;
-  power->reactors[0].delta = 0x14;
+  power->reactors[0].unused_mask = ALL_BITS;
+  power->reactors[0].delta = FUSION_DELTA;
   power->reactors[0].step_interval = SECONDS(1);
   power->reactors[0].tick = g_game_clock;
   power->reactors[0].step_tick = g_game_clock;
   power->reactors[0].override_level = FULL_OUTPUT;
   power->reactors[0].unit = &units[reactor_a];
-  power->reactors[1].unused_mask = 0xffff;
-  power->reactors[1].delta = 0x4b;
+  power->reactors[1].unused_mask = ALL_BITS;
+  power->reactors[1].delta = WARP_CORE_DELTA;
   power->reactors[1].step_interval = SECONDS(1);
   power->reactors[1].tick = g_game_clock;
   power->reactors[1].step_tick = g_game_clock;
@@ -1470,11 +1478,11 @@ void SHIPUNIT::reactor_tick()
           if (frame.system->stability < 0) {
             frame.system->stability = 0;
           }
-          frame.state->reactors[0].step_tick = g_game_clock + SECONDS(5) - (100 - frame.system->stability) * 4;
+          frame.state->reactors[0].step_tick = g_game_clock + SECONDS(5) - (100 - frame.system->stability) * 4 /* sooner the worse it is */;
         }
       }
     }
-    else if (frame.load * REACTOR_PRIMARY_RECOVERY_THRESHOLD < frame.condition && frame.state->reserve > 25) {
+    else if (frame.load * REACTOR_PRIMARY_RECOVERY_THRESHOLD < frame.condition && frame.state->reserve > RECOVERY_RESERVE) {
       if (frame.state->reactors[0].step_tick < g_game_clock) {
         ++frame.system->stability;
         if (frame.system->stability > OVERLOAD_STABILITY) {
@@ -1486,7 +1494,7 @@ void SHIPUNIT::reactor_tick()
     frame.efficiency = (int)(frame.load * frame.condition * REACTOR_PRIMARY_EFFICIENCY_SCALE);
     if (frame.wear) {
       if (this == g_player_systems) {
-        if (frame.system->stability <= 0x32 || frame.efficiency < 0x36) {
+        if (frame.system->stability <= WARN_STABILITY || frame.efficiency < WARN_EFFICIENCY) {
           reactor_warning(0, frame.efficiency, frame.system->stability);
         }
       }
@@ -1528,7 +1536,7 @@ void SHIPUNIT::reactor_tick()
         }
       }
     }
-    else if (frame.load * REACTOR_SECONDARY_RECOVERY_THRESHOLD < frame.condition && frame.state->reserve > 25) {
+    else if (frame.load * REACTOR_SECONDARY_RECOVERY_THRESHOLD < frame.condition && frame.state->reserve > RECOVERY_RESERVE) {
       if (frame.state->reactors[1].step_tick < g_game_clock) {
         ++frame.system->stability;
         if (frame.system->stability > OVERLOAD_STABILITY) {
@@ -1539,7 +1547,7 @@ void SHIPUNIT::reactor_tick()
     }
     frame.efficiency = (int)(frame.load * frame.condition * REACTOR_SECONDARY_EFFICIENCY_SCALE);
     if (frame.wear) {
-      if (frame.system->stability <= 0x32 || frame.efficiency < 0x36) {
+      if (frame.system->stability <= WARN_STABILITY || frame.efficiency < WARN_EFFICIENCY) {
         if (this == g_player_systems) {
           reactor_warning(1, frame.efficiency, frame.system->stability);
         }
@@ -1575,7 +1583,7 @@ void SHIPUNIT::reactor_tick()
   if (frame.system->power_gauge) {
     frame.gauge = frame.system->power_gauge;
     frame.gauge->value = (int)(frame.system->power / (float)frame.system->max_power * REACTOR_GAUGE_SCALE);
-    if (frame.gauge->value > 97) {
+    if (frame.gauge->value > NEARLY_FULL) {
       frame.gauge->value = 100;
     }
   }
@@ -1650,7 +1658,7 @@ void SHIPUNIT::unit_damage_tick(EngineeringUnit *unit)
         (pools->reserve > 0 || pools->reactors[0].delta > 0 || pools->reactors[1].delta > 0)) {
       step = (g_game_clock - unit->repair_tick) / 291.3f + 0.5;
       ++step;
-      step = MIN(step, 5);
+      step = MIN(step, MOST_POWER_STEP);
       unit->damage_shown -= step;
       unit->damage -= step;
       unit->damage_shown = MAX(unit->damage_shown, 0);
@@ -1740,7 +1748,7 @@ void SHIPUNIT::unit_power_tick(EngineeringUnit *unit)
   else if (unit->power_setting < unit->power) {
     if (g_game_clock > unit->next_tick) {
       pool->torpedoes++;
-      pool->reserve += 0x14;
+      pool->reserve += TORPEDO_POWER;
       unit->power--;
       unit->next_tick = g_game_clock + (unit->charge_interval >> 1);
     }
@@ -1814,7 +1822,7 @@ void SHIPUNIT::unit_power_step(EngineeringUnit *unit)
     if (g_game_clock > unit->next_tick) {
       step = (g_game_clock - unit->next_tick) / (float)unit->charge_interval + 0.5;
       ++step;
-      step = MIN(step, 5);
+      step = MIN(step, MOST_POWER_STEP);
       unit->power += step;
       pools->reserve -= step;
       unit->next_tick = g_game_clock + unit->charge_interval;

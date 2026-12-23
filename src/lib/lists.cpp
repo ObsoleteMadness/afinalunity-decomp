@@ -7,6 +7,8 @@
 #include "config.h"
 #include "sttng.h"
 #include "util.h"
+#define FEW_FREE 20                      /**< a pool with fewer free slots is tidied, */
+#define MANY_FREE 64                     /**< and a new one is made unless one has this many */
 
 
 #if defined(PLATFORM_MAC)
@@ -128,7 +130,7 @@ ListNode *lists_alloc_node()
         lists_add_pool();
     ListSlot *slot;
     do {
-        if (current_pool->free_count < 0x14 || current_pool->cursor > 0x1ec)
+        if (current_pool->free_count < FEW_FREE || current_pool->cursor > list_pool_slots - FEW_FREE)
             lists_compact_pools();
         slot = &current_pool->slots[current_pool->cursor];
         ++current_pool->cursor;
@@ -185,7 +187,7 @@ void lists_free_node(ListNode *node)
         trace("Error freeing list structure.\n");
         return;
     }
-    slot = (ListSlot *)((char *)node - 4);
+    slot = (ListSlot *)((char *)node - offsetof(ListSlot, node));
     if (slot->tag != list_slot_used) {
         trace("ERROR: %s\nFILE: %s\nLINE: %d\n",
               "Free of a corrupt list node from allocation table.", list_file, 0x12a);
@@ -243,13 +245,13 @@ void lists_compact_pools()
             pool = other;
         }
         else {
-            if (pool->free_count > current_pool->free_count + 0x40)
+            if (pool->free_count > current_pool->free_count + MANY_FREE)
                 current_pool = pool;
             used += list_pool_slots - pool->free_count;
             pool = pool->next;
         }
     } while (pool != 0);
-    if (current_pool == 0 || current_pool->free_count < 0x40)
+    if (current_pool == 0 || current_pool->free_count < MANY_FREE)
         lists_add_pool();
     current_pool->cursor = 0;
 }

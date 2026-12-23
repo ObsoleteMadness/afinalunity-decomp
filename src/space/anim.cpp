@@ -46,6 +46,15 @@
 #include "engineering_env.h"
 #include "cues.h"
 #include "space_view.h"
+#include "angles.h"
+#include "tactics.h"
+#define MORE_THAN_ANY 9999
+#define SHIELDS 8                        /**< the first units of the Enterprise */
+#define FRAME_DELAY 30                   /**< clock units between two frames: ten a second */
+#define FILE_HEADER_WORDS 3
+#define LIST_HEADER_WORDS 4
+#define FRAME_HEADER_WORDS 4
+#define MOST_FRAMES 24
 #define SPREAD_MAXIMUM 0x2d             /**< degrees */
 #define SPREAD_UNITS_PER_DEGREE 0x2e    /**< of the renderer's 0x4000 a circle */
 
@@ -112,13 +121,13 @@ int SHIPUNIT::weakest_shield()
   int min_power;
   int best_idx;
 
-  min_power = 9999;
+  min_power = MORE_THAN_ANY;
   best_idx = -1;
   if (this == 0) {
     return -1;
   }
   if (this == g_player_systems) {
-    for (idx = 0; idx <= 7; idx++) {
+    for (idx = 0; idx <= SHIELDS - 1; idx++) {
       section = &this->units[idx];
       if (section->power < min_power) {
         min_power = section->power;
@@ -185,7 +194,7 @@ int SHIPUNIT::strongest_shield()
     return -1;
   }
   if (this == g_player_systems) {
-    for (idx = 0; idx <= 7; idx++) {
+    for (idx = 0; idx <= SHIELDS - 1; idx++) {
       section = &this->units[idx];
       if (section->power > max_power) {
         max_power = section->power;
@@ -265,7 +274,7 @@ void anim_select_target(CombatShip *ship)
             if ((((ship->flags & SHIP_ATTACKING) == 0) ? 1 : 0) == 0) {
               if (vec_distance(ship->motion.position, other->motion.position) <= 18000.0f) {
                 if (!texture_ship_is_cloaked(other)) {
-                  if (ship->target == 0 || other->strength - ship->target->strength > 0x28) {
+                  if (ship->target == 0 || other->strength - ship->target->strength > MUCH_STRONGER) {
                     ship->target = other;
                     break;
                   }
@@ -346,7 +355,7 @@ T3DANIM * anim_load(char *file_name)
   self->data_end = (uint *)((int)self->data + size);
   self->frame = 0;
   self->next_tick = 0;
-  self->frame_delay = 0x1e;
+  self->frame_delay = FRAME_DELAY;
   if (!(self->parse_frames())) {
     FATAL_ERROR("Parsing Anim failed.", "..\\space\\anim.cpp", 0x49);
   }
@@ -370,14 +379,14 @@ bool T3DANIM::parse_frames()
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Not a valid Anim file.\n", "..\\space\\anim.cpp", 0x6f);
     return 0;
   }
-  cursor = (uint *)(this->data + 3);
+  cursor = (uint *)(this->data + FILE_HEADER_WORDS);
   while (cursor < this->data_end && chunk_size != 0) {
     reader = cursor;
     chunk_tag = *reader++;
     chunk_size = *reader++;
     switch (chunk_tag) {
     case 'LIST':
-      cursor += 4;
+      cursor += LIST_HEADER_WORDS;
       break;
     case 'COMP':
       this->width = *reader++;
@@ -391,7 +400,7 @@ bool T3DANIM::parse_frames()
       break;
     }
   }
-  if (frame_count >= 0x18) {
+  if (frame_count >= MOST_FRAMES) {
     FATAL_ERROR("Too many frames in anim.", "..\\space\\anim.cpp", 0x92);
   }
   this->frame_count = frame_count;
@@ -495,7 +504,7 @@ void T3DANIM::decompress_frames(size_t tag)
       cursor = buffer;
       for (frame_idx = 0; frame_idx < this->frame_count; frame_idx++) {
         image_unpack(this->width, this->height, this->frames[frame_idx], cursor);
-        this->frames[frame_idx] = (unsigned int *)(cursor + 4);
+        this->frames[frame_idx] = (unsigned int *)(cursor + FRAME_HEADER_WORDS);
         cursor = cursor + this->width * this->height + 0x10;
       }
       mem_free(this->data, "..\\space\\anim.cpp", 0x13b);
@@ -798,7 +807,7 @@ void anim_speed_button(PanelTextButton *button)
   }
   for (idx = FIRST_SPREAD_BUTTON; idx <= LAST_SPREAD_BUTTON; idx++) {
     if (g_space_env->panels[SPACE_PAGE_TORPEDOES].items[idx].widget == button) {
-      speed_pct = (idx - FIRST_SPREAD_BUTTON) * 5;
+      speed_pct = (idx - FIRST_SPREAD_BUTTON) * SPREAD_DEGREES;
       break;
     }
   }
@@ -891,12 +900,12 @@ void anim_menu_scroll_down(void)
   PanelTextButton *widget;
   int idx;
 
-  if (g_menu_scroll + 7 < lists_count(g_menu_list)) {
+  if (g_menu_scroll + MENU_ROWS < lists_count(g_menu_list)) {
     g_menu_scroll = g_menu_scroll + 1;
-  } else if (g_menu_selected < 6) {
+  } else if (g_menu_selected < MENU_ROWS - 1) {
     g_menu_selected = g_menu_selected + 1;
   } else if (g_menu_selected == -1) {
-    g_menu_selected = 6;
+    g_menu_selected = MENU_ROWS - 1;
   }
   for (idx = 0; idx < MENU_ROWS; idx++) {
     widget = g_space_env->panels[SPACE_PAGE_TACTICS].items[(idx + FIRST_MENU_ROW)].text_button;

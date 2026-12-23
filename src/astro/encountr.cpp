@@ -3,6 +3,7 @@
  */
 
 
+#include "exit_codes.h"
 #include "platform.h"
 #include "map_picture.h"
 #include "types.h"
@@ -32,6 +33,8 @@
 
 
 #include <stdlib.h>
+#define ENCOUNTER_BYTES 0x31             /**< an encounter's trigger data: a course and the end of its name */
+#define APPROACH_UNITS 20
 
 /** Per-body ushort flag table (index = body id at +2); bit 0 = route encounter already visited. [inf] (DOS 0x210758) */
 extern ushort *g_body_states;  /**< DOS 0x210758 */
@@ -88,7 +91,7 @@ void encountr_schedule_route_triggers(const AstroPoint *origin, AstroCourse *cou
 
   trigger_remove_all_dynamic();
   if (course == 0) {
-    sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+    sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
   }
   if (warp > WARP(9)) {
     warp = WARP(10);
@@ -96,7 +99,7 @@ void encountr_schedule_route_triggers(const AstroPoint *origin, AstroCourse *cou
   warp = warp / 100;
   warp--;
   destination = encountr_course_destination(course);
-  approach_limit = 20;
+  approach_limit = APPROACH_UNITS;
   start.x = origin->x;
   start.y = origin->y;
   start.z = origin->z;
@@ -131,7 +134,7 @@ void encountr_schedule_route_triggers(const AstroPoint *origin, AstroCourse *cou
       center.y = position.y;
       center.z = position.z;
       distance = encountr_project_route_point(&start.x,&end.x,&center.x,&nearest.x,&along_route);
-      body_kind = body->kind - 0x40;
+      body_kind = body->kind - KIND_GROUP_BODY;
       required_radius = encounter_required_radius[body_kind][warp];
       scaled_radius = body->influence;
       distance_units = distance + ENCOUNTER_DISTANCE_ROUNDING;
@@ -146,8 +149,8 @@ void encountr_schedule_route_triggers(const AstroPoint *origin, AstroCourse *cou
           course = new ("..\\astro\\encountr.cpp",0xd3) AstroCourse(body->name,body_position,local_position,
               body->type_value,-1,sector_index,body->kind,body_index,-1,
               (ushort)(g_body_states[body->id] & BODY_KNOWN) == (ushort)BODY_KNOWN ? (signed char)1 : (signed char)0,1);
-          trigger = trigger_create_dynamic(TRIGGER_PROXIMITY,strlen(body->name) + 0x31);
-          payload = (AstroCourse *)((char *)trigger + 0x28);
+          trigger = trigger_create_dynamic(TRIGGER_PROXIMITY,strlen(body->name) + ENCOUNTER_BYTES);
+          payload = (AstroCourse *)((char *)trigger + sizeof(Trigger));
           trigger->kind = TRIGGER_PROXIMITY;
           trigger->proximity.from = OBJECT_ENTERPRISE;
           trigger->proximity.to = -1;

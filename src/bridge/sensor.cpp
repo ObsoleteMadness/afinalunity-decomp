@@ -22,6 +22,7 @@
 #include "sensor.h"
 #include "sttng.h"
 #include "util.h"
+#define FAILURE_BYTES 14                 /**< added to an entry of mode 1; nothing says what for */
 
 
 /** @brief Frees a single travel-history entry block. */
@@ -56,7 +57,7 @@ void sensor_add_entry(char *name, char *text, int mode, AstroCourse *course, Ast
     size += sizeof(AstroCourse);
   }
   if (mode == 1) {
-    size += 0xe;
+    size += FAILURE_BYTES;
   }
   e = (TravelEntry *)mem_alloc(size + sizeof(TravelEntry), "sensor", "..\\bridge\\sensor.cpp", 0x2e);
   if (e == 0) {
@@ -151,7 +152,7 @@ int saveio_travel_history(FILE *f, int size)
       size--;
       while (size > 0) {
         if (crt_fread(&len, sizeof(len), 1, f) != 1) break;
-        size -= 4;
+        size -= sizeof(len);
         e = (TravelEntry *)mem_alloc(len, "sens. rec", "..\\bridge\\sensor.cpp", 0xa2);
         if (e == 0) break;
         if (crt_fread(e, len, 1, f) != 1) break;

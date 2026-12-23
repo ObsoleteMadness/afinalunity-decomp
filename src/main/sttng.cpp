@@ -101,20 +101,20 @@ void startup_init(void)
 #if defined(PLATFORM_DOS)
   if (g_univbe_install != '\0') {
     if (UV_install(".\\", 1) == 0) {
-      sttng_fatal_error(1, "Error installing UNIVBE.DRV", config_error_exit_code());
+      sttng_fatal_error(EXIT_INTERNAL_ERROR, "Error installing UNIVBE.DRV", config_error_exit_code());
     }
   }
 #endif
   keyboard_install();
   if (timer_install() < 0) {
     puts("Timer initialization failure\n");
-    sttng_fatal_error(1, "Timer initialization failure", config_error_exit_code());
+    sttng_fatal_error(EXIT_INTERNAL_ERROR, "Timer initialization failure", config_error_exit_code());
   }
   if (display_init() < 0) {
-    sttng_fatal_error(1, "Error initializing VESA driver.  Check VESA driver.", config_error_exit_code());
+    sttng_fatal_error(EXIT_INTERNAL_ERROR, "Error initializing VESA driver.  Check VESA driver.", config_error_exit_code());
   }
   if (mouse_init() < 0) {
-    sttng_fatal_error(1, "Couldn\'t initialize mouse.  Check mouse driver.", config_error_exit_code());
+    sttng_fatal_error(EXIT_INTERNAL_ERROR, "Couldn\'t initialize mouse.  Check mouse driver.", config_error_exit_code());
   }
   timer_set_rate(0x4000);
   mouse_set_range_x(0, g_screen_width - 1);

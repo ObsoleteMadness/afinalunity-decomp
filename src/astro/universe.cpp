@@ -1,6 +1,7 @@
 /** @file universe.cpp */
 
 
+#include "exit_codes.h"
 #include "codes.h"
 #include "astro_codes.h"
 #include "platform.h"
@@ -25,6 +26,14 @@
 #include "util.h"
 #include "draft_compat.h"
 #include "trigger.h"
+#define MOONS_TO_GIVE 10                 /**< most moons in one system */
+#define PLANET_BUDGET 34                 /**< room for the planets of one system: each costs by its class */
+#define COST_GIANT 6
+#define COST_NORMAL 4
+#define COST_SMALL 2
+#define FIRST_TEMPERATE_ZONE 1
+#define LAST_TEMPERATE_ZONE 3
+#define SECTOR_UNITS 20                  /**< galaxy units along one side of a sector */
 #define FIRST_MOON_KNOWN_BIT 5          /**< BodyState: from this bit on, one for each planet whose moons are known */
 #define SEED_DIVISOR 0x1f2              /**< a coordinate in seconds * 1024 / 498 is a seed */
 #define DAMAGE_VOICES 14                /**< the voice lines of g_damage_voice_files */
@@ -289,7 +298,7 @@ void universe_gen_planets(AstroSystem *sys, int sector)
   unsigned short roll1;
 
   crt_srand(sys->seed);
-  g_planet_budget = 0x22;
+  g_planet_budget = PLANET_BUDGET;
   roll3 = sector + diff_random(999);
   roll1 = diff_random(1);
   roll2 = diff_random(9) + 1;
@@ -341,7 +350,7 @@ void universe_gen_planets(AstroSystem *sys, int sector)
       if (sys->story_planet_name && ((bool)(g_body_states[sys->id] & BODY_STORY_TOLD) ? 1 : 0)) {
         int k = (signed char)sys->story_planet_name[0] - '0';
         if (k < 0 || k >= sys->planet_count)
-          sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
+          sttng_fatal_error(EXIT_INTERNAL_ERROR, "Internal Error\n", config_error_exit_code());
         sys->planets[k].name = util_strdup(sys->story_planet_name + 2);
       }
     }
@@ -571,7 +580,7 @@ void universe_describe_planet(AstroSector *sector,AstroSystem *system,AstroPlane
     if (system->story_text != 0 && *system->story_text != 'm' && (((bool)(g_body_flags[system->id] & BODY_STORY_TOLD)) ? 1 : 0)) {
       number = (signed char)*system->story_text - '0';
       if (number < 0 || number >= system->planet_count) {
-        sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+        sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
       }
       if (number == body->index) {
         memset(g_universe_text_buf,0,UNIVERSE_TEXT_BYTES);
@@ -859,7 +868,7 @@ int universe_planet_class(AstroSystem *sys, AstroPlanet *planet)
   seed = universe_combine_coords(pos);
   {
     zone = universe_star_value(sys->star_class, seed);
-    if (zone >= 1 && zone <= 3) {
+    if (zone >= FIRST_TEMPERATE_ZONE && zone <= LAST_TEMPERATE_ZONE) {
       if (PERCENT_CHANCE(55)) {
         if (sys->star_class <= STAR_A + 5 || !sys->bits.inhabited) {
           return universe_class_budget(sys, planet, CLASS_C, CLASS_K);
@@ -952,14 +961,14 @@ int universe_class_budget(AstroSystem *sys, AstroPlanet *planet, int class_a, in
   int limit;
 
   if (g_planet_budget <= 0)
-    sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
+    sttng_fatal_error(EXIT_INTERNAL_ERROR, "Internal Error\n", config_error_exit_code());
   cost_a = universe_class_cost(class_a);
   cost_b = universe_class_cost(class_b);
   made = planet->index;
   left = sys->planet_count - made;
   half = g_planet_budget / 2;
   if (half < left)
-    sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
+    sttng_fatal_error(EXIT_INTERNAL_ERROR, "Internal Error\n", config_error_exit_code());
   if (made == 0) {
     g_planet_budget -= cost_a;
     return class_a;
@@ -969,9 +978,9 @@ int universe_class_budget(AstroSystem *sys, AstroPlanet *planet, int class_a, in
   else if (left == 2)
     limit = g_planet_budget >> 1;
   else
-    limit = (g_planet_budget - 6) / (left - 1);
+    limit = (g_planet_budget - COST_GIANT) / (left - 1);
   if (limit < 2)
-    sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
+    sttng_fatal_error(EXIT_INTERNAL_ERROR, "Internal Error\n", config_error_exit_code());
   if (cost_a <= limit) {
     g_planet_budget -= cost_a;
     return class_a;
@@ -992,13 +1001,13 @@ int universe_class_cost(int planet_class)
   int cost;
 
   if (planet_class == CLASS_S || planet_class == CLASS_T)
-    cost = 6;
+    cost = COST_GIANT;
   else if (planet_class == CLASS_A || planet_class == CLASS_B)
-    cost = 4;
+    cost = COST_NORMAL;
   else if (planet_class == CLASS_I || planet_class == CLASS_J || planet_class == CLASS_K || planet_class == CLASS_L)
-    cost = 2;
+    cost = COST_SMALL;
   else
-    cost = 4;
+    cost = COST_NORMAL;
   return cost;
 }
 
@@ -1009,7 +1018,7 @@ void universe_start_system(AstroSystem *system)
 
 {
   g_gen_orbit = 0;
-  g_moon_budget = 10;
+  g_moon_budget = MOONS_TO_GIVE;
   g_system_planet_count = system->planet_count;
   return;
 }
@@ -1179,7 +1188,7 @@ int universe_moon_class(AstroSystem *sys, AstroPoint pos, int planet_class)
 
   seed = universe_combine_coords(pos);
   zone = universe_star_value(sys->star_class, seed);
-  if (zone >= 1 && zone <= 3) {
+  if (zone >= FIRST_TEMPERATE_ZONE && zone <= LAST_TEMPERATE_ZONE) {
     if (planet_class == CLASS_M || planet_class == CLASS_N || planet_class == CLASS_F || planet_class == CLASS_E || planet_class == CLASS_D ||
         planet_class == CLASS_C) {
       r = diff_random(1);
@@ -1373,7 +1382,7 @@ int universe_sector_of(int x, int y, int z)
 
   cx = x / 0x14;
   cy = y / 0x14;
-  cz = z / 0x14;
+  cz = z / SECTOR_UNITS;
   index = universe_sector_index(cx, cy, cz);
   return index;
 }
@@ -1388,7 +1397,7 @@ int universe_sector_index(int x, int y, int z)
   index += y << 3;
   index += z << 6;
   if (index < 0 || index >= SECTOR_COUNT)
-    sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
+    sttng_fatal_error(EXIT_INTERNAL_ERROR, "Internal Error\n", config_error_exit_code());
   return index;
 }
 
@@ -1527,29 +1536,29 @@ char *universe_star_class_str(int star_class)
   short letter;
   short digit;
 
-  letter = (short)star_class / 10;
-  if (letter == STAR_O / 10) {
+  letter = (short)star_class / STAR_SUBCLASSES;
+  if (letter == STAR_O / STAR_SUBCLASSES) {
     strcpy(g_universe_number_text,"O");
   }
-  else if (letter == STAR_B / 10) {
+  else if (letter == STAR_B / STAR_SUBCLASSES) {
     strcpy(g_universe_number_text,"B");
   }
-  else if (letter == STAR_A / 10) {
+  else if (letter == STAR_A / STAR_SUBCLASSES) {
     strcpy(g_universe_number_text,"A");
   }
-  else if (letter == STAR_F / 10) {
+  else if (letter == STAR_F / STAR_SUBCLASSES) {
     strcpy(g_universe_number_text,"F");
   }
-  else if (letter == STAR_G / 10) {
+  else if (letter == STAR_G / STAR_SUBCLASSES) {
     strcpy(g_universe_number_text,"G");
   }
-  else if (letter == STAR_K / 10) {
+  else if (letter == STAR_K / STAR_SUBCLASSES) {
     strcpy(g_universe_number_text,"K");
   }
   else {
     strcpy(g_universe_number_text,"M");
   }
-  digit = star_class - letter * 10;
+  digit = star_class - letter * STAR_SUBCLASSES;
   univrtns_append_number(digit,g_universe_number_text);
   strcat(g_universe_number_text,"");
   return g_universe_number_text;

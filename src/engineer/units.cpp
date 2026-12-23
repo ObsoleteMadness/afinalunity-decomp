@@ -80,7 +80,7 @@ void SHIPUNIT::update_reactor(EngineeringUnit *unit)
     if (unit->power < unit->max_power) {
       step = (int)((g_game_clock - unit->next_tick) / (double)unit->charge_interval + 0.5);
       ++step;
-      step = MIN(step, 5);
+      step = MIN(step, MOST_POWER_STEP);
       unit->power += step;
       unit->next_tick = g_game_clock + unit->charge_interval;
     }

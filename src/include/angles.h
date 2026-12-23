@@ -8,5 +8,10 @@
 #define HALF_TURN 0x2000
 #define QUARTER_TURN 0x1000
 #define ANGLE_MASK 0x3fff                /**< brings an angle back into one turn */
+#define ONE_DEGREE 46                    /**< rounded: a turn is 16384 units */
+
+/* The torpedo spread goes from 0 to 45 degrees in ten steps. */
+#define SPREAD_DEGREES 5
+#define SPREAD_STEP (SPREAD_DEGREES * ONE_DEGREE)
 
 #endif

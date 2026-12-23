@@ -4,6 +4,11 @@
 #ifndef TREK_WARP_H
 #define TREK_WARP_H
 
+#define FULL_WARP_POWER 200000000        /**< the reserves of a ship with everything on board */
+#define FULL_IMPULSE_POWER 2000000000
+#define FULL_DEUTERIUM 1200000
+#define FULL_ANTIMATTER 2000000
+
 class AstroCourse;
 
 /** The ship's available propulsion power and fuel, and the course it flies (DOS 0x210980). */

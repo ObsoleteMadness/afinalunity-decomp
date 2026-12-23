@@ -93,6 +93,21 @@ extern int g_space_flags;  /**< DOS 0x210df4 */
 #include "bridge_sounds.h"
 #include "engineering_art.h"
 #include "combat_art.h"
+#define ENGINEERING_PANELS 5             /**< power, weapons, shields, sensors, other */
+#define CONTROL_ENGINEERING_DELEGATE 3
+#define FIRST_TAB 5                      /**< items 5..9 of every panel: the five tabs */
+/* Items of each panel. */
+#define POWER_ITEMS 54
+#define WEAPON_ITEMS 52
+#define SHIELD_ITEMS 48
+#define SENSOR_ITEMS 35
+#define OTHER_ITEMS 40
+/* What each panel shows: its two headings, then the first and last of its frames, unit names and gauges. */
+#define POWER_CONTROLS 0, 1, 45, 58, 28, 37, 54, 69
+#define WEAPON_CONTROLS 2, 3, 20, 34, 13, 21, 26, 41
+#define SHIELD_CONTROLS 4, 5, 0, 11, 0, 7, 0, 15
+#define SENSOR_CONTROLS 6, 7, 12, 19, 8, 12, 16, 25
+#define OTHER_CONTROLS 8, 9, 35, 44, 22, 27, 42, 53
 enum FirstButtons { BUTTON_TO_BRIDGE, BUTTON_TO_TACTICAL };   /* the first two controls of every engineering panel */
 /* The runs of palette colours that turn for the moving lights of the engineering panel: from, to. */
 #define LIGHTS_FORWARD_A 0x77, 0x7f
@@ -330,7 +345,7 @@ uint mech_run_engineering_panels(void)
   highlight_tick = 0;
   redraw_tick = 0;
   panel_index = 0;
-  previous_panel = 4;
+  previous_panel = ENGINEERING_PANELS - 1;
   engineering_open = '\x01';
   units_control_audio("ENGAMB.RAC",UNIT_AUDIO_AMBIENT,SPEAKER_SOUND,1,shiploop_get_sound_volume());
   if ((g_difficulty == DIFFICULTY_EASY) && (g_ai_active != 0)) {
@@ -339,8 +354,8 @@ uint mech_run_engineering_panels(void)
   while (engineering_open && g_reactor_warning_active == 0) {
     panel = &g_engineering_env->panels[panel_index];
     panel_entry_tick = (g_game_clock + SECOND_PART(4)) >> 1;
-    util_tabs_clear(g_engineering_env->tabs,5);
-    for (item_index = 5; item_index < 10; item_index++) {
+    util_tabs_clear(g_engineering_env->tabs,ENGINEERING_PANELS);
+    for (item_index = FIRST_TAB; item_index < FIRST_TAB + ENGINEERING_PANELS; item_index++) {
       panel->items[item_index].next_click = MAX(panel->items[item_index].next_click, panel_entry_tick);
     }
     g_engineering_env->tabs[panel_index].lit = 1;
@@ -372,10 +387,10 @@ uint mech_run_engineering_panels(void)
         }
         else {
           countdown_seconds = (int)((g_countdown_deadline - (double)g_game_clock) / ENGINEERING_TICKS_PER_SECOND);
-          if ((countdown_seconds < 0x10) && (0xe < countdown_seconds)) {
+          if ((countdown_seconds < 16) && (14 < countdown_seconds)) {
             sound_cue_queue(CUE_SELF_DESTRUCT_15,0);
           }
-          if ((countdown_seconds < 0xb) && (10 < countdown_seconds)) {
+          if ((countdown_seconds < 11) && (10 < countdown_seconds)) {
             sound_cue_queue(CUE_SELF_DESTRUCT_10,0);
           }
           if ((countdown_seconds < 6) && (4 < countdown_seconds)) {
@@ -545,7 +560,7 @@ uint mech_run_engineering_panels(void)
             if ((g_difficulty == DIFFICULTY_EASY) && (g_ai_active != 0)) {
               g_power_screen_active = '\x01';
             }
-            for (item_index = 5; item_index < 10; item_index++) {
+            for (item_index = FIRST_TAB; item_index < FIRST_TAB + ENGINEERING_PANELS; item_index++) {
               panel->items[item_index].next_click = MAX(panel->items[item_index].next_click, panel_entry_tick);
             }
           }
@@ -557,7 +572,7 @@ uint mech_run_engineering_panels(void)
           if (!toggle_release_if_due(panel->items[item_index].toggle)) {
             continue;
           }
-          if (item_index != 3) {
+          if (item_index != CONTROL_ENGINEERING_DELEGATE) {
             continue;
           }
           mech_toggle_engineering_delegate(g_engineering_env->delegate_switch);
@@ -719,11 +734,11 @@ bool mech_build_controls(void)
   g_engineering_env->frames = g_engineering_hotspots;
   g_engineering_env->tabs = g_engineering_panel_buttons;
   g_engineering_env->pictures = g_engineering_labels;
-  g_engineering_env->panels[0].count = 0x36;
-  g_engineering_env->panels[1].count = 0x34;
-  g_engineering_env->panels[2].count = 0x30;
-  g_engineering_env->panels[3].count = 0x23;
-  g_engineering_env->panels[4].count = 0x28;
+  g_engineering_env->panels[0].count = POWER_ITEMS;
+  g_engineering_env->panels[1].count = WEAPON_ITEMS;
+  g_engineering_env->panels[2].count = SHIELD_ITEMS;
+  g_engineering_env->panels[3].count = SENSOR_ITEMS;
+  g_engineering_env->panels[4].count = OTHER_ITEMS;
   for (panel = 0; panel < ENGINEERING_PANELS; panel++) {
     g_engineering_env->panels[panel].items = (PanelItem *)mem_alloc(g_engineering_env->panels[panel].count * sizeof(PanelItem),"Items?","..\\engineer\\mech.cpp",0x460);
     if (g_engineering_env->panels[panel].items == 0) {
@@ -788,13 +803,13 @@ bool mech_build_controls(void)
   for (i = 0; i < ENGINEERING_PANELS; i++) {
     g_engineering_env->tabs[i].lit = 0;
   }
-  mech_build_panel_items(&g_engineering_env->panels[0],0,1,0x2d,0x3a,0x1c,0x25,0x36,0x45);
-  mech_build_panel_items(&g_engineering_env->panels[1],2,3,0x14,0x22,0xd,0x15,0x1a,0x29);
+  mech_build_panel_items(&g_engineering_env->panels[0],POWER_CONTROLS);
+  mech_build_panel_items(&g_engineering_env->panels[1],WEAPON_CONTROLS);
   g_engineering_env->panels[1].items[39].help_text = "";
   g_engineering_env->panels[1].items[41].help_text = "";
-  mech_build_panel_items(&g_engineering_env->panels[2],4,5,0,0xb,0,7,0,0xf);
-  mech_build_panel_items(&g_engineering_env->panels[3],6,7,0xc,0x13,8,0xc,0x10,0x19);
-  mech_build_panel_items(&g_engineering_env->panels[4],8,9,0x23,0x2c,0x16,0x1b,0x2a,0x35);
+  mech_build_panel_items(&g_engineering_env->panels[2],SHIELD_CONTROLS);
+  mech_build_panel_items(&g_engineering_env->panels[3],SENSOR_CONTROLS);
+  mech_build_panel_items(&g_engineering_env->panels[4],OTHER_CONTROLS);
   g_engineering_env->panels[0].items[52].type = PANEL_IMAGE;
   g_engineering_env->panels[0].items[52].widget = &g_engineering_env->pictures[10];
   g_engineering_env->panels[0].items[52].left = g_engineering_env->pictures[10].left;
@@ -839,7 +854,7 @@ void mech_build_panel_items(Panel *panel, int first_label, int second_label,
   panel->items[item_index].on_press = (code *)toggle_draw_pressed;
   ++item_index;
 
-  for (control_index = 0; control_index < 5; control_index++) {
+  for (control_index = 0; control_index < ENGINEERING_PANELS; control_index++) {
     panel->items[item_index].type = PANEL_LAMP;
     panel->items[item_index].widget = &g_engineering_env->tabs[control_index];
     TAKE_CLICK_AREA(panel->items[item_index], g_engineering_env->tabs[control_index]);

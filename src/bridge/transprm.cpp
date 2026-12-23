@@ -108,6 +108,13 @@ extern int g_transporter_medtricorder_taken;  /**< DOS 0x210abc */
 
 #include "bridge_sounds.h"
 #include "object_codes.h"
+#define MARKER_COLUMN 0xeb               /**< the scan's marker that moves down starts here, */
+#define MARKER_TOP 0x129
+#define MARKER_ROW 0x19e                 /**< and the one that moves right starts here */
+#define MARKER_LEFT 0x33
+#define WALK_FRAMES 20                   /**< pictures of a walk to wait for before the next of the team follows */
+#define DRAG_PAD_ITEM 3                  /**< g_transporter_click_pending: an item is dragged from the pads */
+#define RECOVERED_HEALTH 3               /**< a stunned one who has rested gets up with this much above the limit */
 enum TransporterPadPlace { PAD_FAR_LEFT, PAD_FAR_RIGHT, PAD_INNER_LEFT, PAD_INNER_RIGHT };   /* index of g_transp_pads */
 #define LIST_ROW_HEIGHT 23
 #define SLIDER_LEFT 0x1a6                /**< of the three energize sliders */
@@ -646,8 +653,8 @@ void transprm_redraw_destination_slots(void)
   }
   col = 0;
   for (slot_idx = 0; slot_idx < PAD_ITEMS; ++slot_idx, ++col) {
-    if (slot_idx == 4) {
-      col = 5;
+    if (slot_idx == PAD_ITEMS / 2) {
+      col = PAD_ITEMS / 2 + 1;
     }
     screen_draw_image(g_transporter_item_x[col], 0x1a8, g_transp_mrg->entry(PIC_EMPTY_ITEM));
     screen_mark_dirty(g_transporter_item_x[col], 0x1a8,
@@ -1079,23 +1086,23 @@ int transprm_map_tick(NewwinsWindow *tick_speech, WinHandler *unused_a, WinInput
   if (g_transporter_map_sprite != 0 && (g_transporter_map_sprite->get_flags() & SPRITE_SHOWN) != 0) {
     if (g_transporter_anim_deadline < g_game_clock) {
       if (g_transporter_src_pos < g_transporter_src_target) {
-        g_transporter_src_sprite->place_at(0xeb, g_transporter_src_pos, 0);
+        g_transporter_src_sprite->place_at(MARKER_COLUMN, g_transporter_src_pos, 0);
         g_transporter_src_pos = g_transporter_src_pos + 2;
       } else if (g_transporter_slot_pos_table[0].source == g_transporter_src_target) {
         g_transporter_src_pos = 0x129;
       } else {
         if (g_transporter_src_marker_arrived == 0) {
-          g_transporter_src_sprite->place_at(0xeb, g_transporter_src_target, 0);
+          g_transporter_src_sprite->place_at(MARKER_COLUMN, g_transporter_src_target, 0);
           g_transporter_src_marker_arrived = 1;
           if (g_transporter_dst_marker_arrived != 0) {
             scan_complete = 1;
           }
         }
         if (g_transporter_dst_pos < g_transporter_dst_target) {
-          g_transporter_dst_sprite->place_at(g_transporter_dst_pos, 0x19e, 0);
+          g_transporter_dst_sprite->place_at(g_transporter_dst_pos, MARKER_ROW, 0);
           g_transporter_dst_pos = g_transporter_dst_pos + 3;
         } else if (g_transporter_dst_marker_arrived == 0) {
-          g_transporter_dst_sprite->place_at(g_transporter_dst_target, 0x19e, 0);
+          g_transporter_dst_sprite->place_at(g_transporter_dst_target, MARKER_ROW, 0);
           g_transporter_dst_marker_arrived = 1;
           if (g_transporter_src_marker_arrived != 0) {
             scan_complete = 1;
@@ -1185,8 +1192,8 @@ int transprm_toggle_map(NewwinsWindow *play_click, WinHandler *control, WinInput
     g_transporter_blip_sprite->hide_sprite();
     g_transporter_dst_sprite->hide_sprite();
     g_transporter_src_sprite->hide_sprite();
-    g_transporter_src_sprite->place_at(0xeb, 0x129, 0);
-    g_transporter_dst_sprite->place_at(0x33, 0x19e, 0);
+    g_transporter_src_sprite->place_at(MARKER_COLUMN, MARKER_TOP, 0);
+    g_transporter_dst_sprite->place_at(MARKER_LEFT, MARKER_ROW, 0);
     g_transporter_map_sprite->set_animation(world_idx);
     g_transporter_map_sprite->show_sprite();
     newwins_run_window_events(&g_main_window, RUN_ONCE);
@@ -1664,7 +1671,7 @@ void transprm_sprite_obj(void)
           crew->phaser->health += recharge;
         }
         else {
-          crew->phaser->health = crew->phaser->stun_health + 3;
+          crew->phaser->health = crew->phaser->stun_health + RECOVERED_HEALTH;
         }
         if (g_vmstate->beamWorld == WORLD_UNITY_DEVICE) {
           crew->phaser->health = crew->phaser->max_health;
@@ -1751,7 +1758,7 @@ int transprm_apply_mission_team(int difficulty)
         while (1) {
           if (g_transp_pads[slot].sprite->get_frame() != frame) {
             frame = g_transp_pads[slot].sprite->get_frame();
-            if (tries++ >= 0x14) {
+            if (tries++ >= WALK_FRAMES) {
               break;
             }
             if (g_transp_pads[slot].sprite->has_path() == 0) {

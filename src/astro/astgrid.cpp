@@ -3,6 +3,7 @@
  */
 
 
+#include "exit_codes.h"
 #include "colors.h"
 #include "platform.h"
 #include "types.h"
@@ -26,6 +27,7 @@
 #include "draft_compat.h"
 #include "astro.h"
 #include "screen_point.h"
+#define VIEW_UNITS 32                    /**< the view space has this many units in one of the galaxy */
 #define CELL_UNITS 20                   /**< light years to a sector */
 #define MAP_SECTORS 8                   /**< sectors to a side of the map */
 #define EDGE_TICK 6                     /**< length of the marks at the edges */
@@ -147,11 +149,11 @@ void astgrid_drawgrids_screen_points(GridPlanes planes, short x_cells, short y_c
   world_points = (AstroPoint *)util_alloc_zeroed_array(size_t(point_count * sizeof(AstroPoint)),
                                                         "..\astro\astgrid.cpp", 0x58);
   if (world_points == 0) {
-    sttng_fatal_error(6, "DRAWGRIDS() - COORDINATES", config_error_exit_code());
+    sttng_fatal_error(EXIT_OUT_OF_MEMORY, "DRAWGRIDS() - COORDINATES", config_error_exit_code());
   }
   screen_points = new ("..\\astro\\astgrid.cpp", 0x5a) ScreenPoint[point_count];
   if (screen_points == 0) {
-    sttng_fatal_error(6, "DRAWGRIDS() - SCREEN_POINTS", config_error_exit_code());
+    sttng_fatal_error(EXIT_OUT_OF_MEMORY, "DRAWGRIDS() - SCREEN_POINTS", config_error_exit_code());
   }
 
   // The two line directions on each face occupy separate ranges of endpoints.
@@ -305,11 +307,11 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
   point_count = (x_cells + y_cells + 2 + (z_cells + y_cells + 2) + (z_cells + x_cells + 2)) * 2;
   world_points = (AstroPoint *)util_alloc_zeroed_array(size_t(point_count * sizeof(AstroPoint)), "..\\astro\\astgrid.cpp", 0x153);
   if (!world_points) {
-    sttng_fatal_error(6, "DRAWSELGRIDS() - COORDINATES", config_error_exit_code());
+    sttng_fatal_error(EXIT_OUT_OF_MEMORY, "DRAWSELGRIDS() - COORDINATES", config_error_exit_code());
   }
   screen_points = new ("..\\astro\\astgrid.cpp", 0x155) ScreenPoint[point_count];
   if (!screen_points) {
-    sttng_fatal_error(6, "DRAWSELGRIDS() - SCREEN_POINTS", config_error_exit_code());
+    sttng_fatal_error(EXIT_OUT_OF_MEMORY, "DRAWSELGRIDS() - SCREEN_POINTS", config_error_exit_code());
   }
   {
     xy_start = 0;
@@ -325,7 +327,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
     world_points[point_index + y_cells + 1].x = x + span;
     world_points[point_index + y_cells + 1].y = y;
     world_points[point_index + y_cells + 1].z = z;
-    y += 20;
+    y += CELL_UNITS;
     point_index++;
   }
   point_index = xy_second;
@@ -336,7 +338,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
     world_points[point_index + x_cells + 1].x = x;
     world_points[point_index + x_cells + 1].y = y + span;
     world_points[point_index + x_cells + 1].z = z;
-    x += 20;
+    x += CELL_UNITS;
     point_index++;
   }
   yz_start = xy_start + ((x_cells + y_cells) * 2 + 4);
@@ -351,7 +353,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
     world_points[point_index + y_cells + 1].x = x;
     world_points[point_index + y_cells + 1].y = y;
     world_points[point_index + y_cells + 1].z = z + span;
-    y += 20;
+    y += CELL_UNITS;
     point_index++;
   }
   point_index = yz_second;
@@ -389,7 +391,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
     world_points[point_index + x_cells + 1].x = x;
     world_points[point_index + x_cells + 1].y = y;
     world_points[point_index + x_cells + 1].z = z + span;
-    x += 20;
+    x += CELL_UNITS;
     point_index++;
   }
   astgrid_renderpoints_transformed_buffer(point_count, world_points, screen_points);
@@ -507,11 +509,11 @@ void astgrid_renderpoints_transformed_buffer(int count, AstroPoint *world_pts, S
   Vec3f *rotated;
   int idx;
 
-  scale = 0x20;
+  scale = VIEW_UNITS;
   rotated = 0;
   rotated = (Vec3f *)util_alloc_zeroed_array(size_t(count * sizeof(Vec3f)), "..\\astro\\astgrid.cpp", 0x308);
   if (rotated == 0) {
-    sttng_fatal_error(6, "RENDERPOINTS() - TRANSFORMED BUFFER", config_error_exit_code());
+    sttng_fatal_error(EXIT_OUT_OF_MEMORY, "RENDERPOINTS() - TRANSFORMED BUFFER", config_error_exit_code());
   }
   for (idx = 0; (short)idx < count; idx++) {
     view_pt[0] = scale * ((short)world_pts[(short)idx].x - g_astgrid_origin.x);
@@ -534,7 +536,7 @@ void astgrid_project(int world_x, int world_y, int world_z, ScreenPoint *screen_
   float view[3];
   int scale;
 
-  scale = 0x20;
+  scale = VIEW_UNITS;
   view[0] = ((short)world_x - (int)g_astgrid_origin.x) * scale;
   view[1] = ((int)g_astgrid_origin.y - (short)world_y) * scale;
   view[2] = ((short)world_z - (int)g_astgrid_origin.z) * scale;
@@ -550,7 +552,7 @@ void astgrid_project_with_depth(int world_x, int world_y, int world_z, ScreenPoi
   float view[3];
   int scale;
 
-  scale = 0x20;
+  scale = VIEW_UNITS;
   view[0] = (world_x - (int)g_astgrid_origin.x) * scale;
   view[1] = ((int)g_astgrid_origin.y - world_y) * scale;
   view[2] = (world_z - (int)g_astgrid_origin.z) * scale;

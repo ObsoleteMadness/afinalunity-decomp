@@ -6,6 +6,7 @@
 
 /** The four kinds of a tactics instruction. */
 #define TACTIC_WORDS_LIMIT 50           /**< a higher word number is an error in the script */
+#define MUCH_STRONGER 40                /**< a ship turns to an enemy whose strength is this much above that of its target */
 
 enum TacticKind { TACTIC_TEST = 0, TACTIC_ACTION = 1, TACTIC_BRANCH = 2, TACTIC_PAGE = 3 };
 

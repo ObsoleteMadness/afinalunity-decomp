@@ -94,6 +94,16 @@ extern int g_course_pending;  /**< DOS 0x210350 */
 extern ListNode *g_replay_list;  /**< DOS 0x2114f0 */
 
 #include "bridge_sounds.h"
+#include "screen_size.h"
+#define BRIDGE_HOTSPOTS 11
+#define VIEW_HEIGHT 364                  /**< the picture of the bridge; the panel lies below */
+#define VIEW_COLORS 15                   /**< colours of the planet on the view screen that are chosen by chance, */
+#define VIEW_COLORS_OFFSET 0x5c          /**< and where they are in its sprite's file */
+#define ANIM_FIDGET 5                    /**< one time in four the second of the crew starts with it */
+/* The voice line for an empty room: its group, subgroup and number. */
+#define VOICE_NO_ANSWER 0xfe, 2, 0xa8
+#define VOICE_ROOM_EMPTY 0xfe, 0, 0xa4
+#define UNUSED_PLACE 0x60, 0x189         /**< speeches_say_line does nothing with these two */
 enum CourseRow { COURSE_ROW_TOP, COURSE_ROW_MIDDLE, COURSE_ROW_BOTTOM };   /* the list of places on the bridge */
 #define SECTOR_UNITS 20                  /**< galaxy units along one side of a sector */
 
@@ -253,7 +263,7 @@ struct BridgeHotspot {
   unsigned priority;
 };
 
-extern BridgeHotspot g_bridge_hotspots[11];   /**< DOS 0x160a94 */
+extern BridgeHotspot g_bridge_hotspots[BRIDGE_HOTSPOTS];   /**< DOS 0x160a94 */
 
 /** @brief Draw the label under the pointer and select its bridge cursor.
  *  @note [dec] DOS STTNG.OVL 0x5f459.
@@ -299,7 +309,7 @@ void bridge_enable_hotspots(int disabled)
 {
   uint hotspotIndex;
 
-  for (hotspotIndex = 0; hotspotIndex < 10; hotspotIndex = hotspotIndex + 1) {
+  for (hotspotIndex = 0; hotspotIndex < BRIDGE_HOTSPOTS - 1; hotspotIndex = hotspotIndex + 1) {
     if (disabled != 0) {
       g_bridge_hotspots[hotspotIndex].window->flags |= WIN_DISABLED;
     }
@@ -330,8 +340,8 @@ int bridge_toggle_viewscreen(NewwinsButton *button,WinHandler *event,int transit
     }
     sounds_fade(FADE_OUT, FADE_SOUND | FADE_SCREEN);
   }
-  memset(g_frame_buffer,0x80,640 * 364);
-  screen_mark_dirty(0,0,g_screen_width + -1,0x16b);
+  memset(g_frame_buffer,0x80,SCREEN_WIDTH * VIEW_HEIGHT);
+  screen_mark_dirty(0,0,g_screen_width + -1,VIEW_HEIGHT - 1);
   screen_update_frame();
   if ((g_bridge_viewscreen_frame != 0) && ((g_bridge_viewscreen_frame->get_flags() & SPRITE_SHOWN) != 0)) {
     g_bridge_viewscreen_frame->hide_sprite();
@@ -402,7 +412,7 @@ int bridge_toggle_viewscreen(NewwinsButton *button,WinHandler *event,int transit
         int animation = (crt_rand() >> 3 & 1) + VIEW_PLANET;
         g_bridge_viewscreen_image = new ("..\\bridge\\bridge.cpp", 0x1bb) Sprite(g_sprite_table.file_name(animation, 0), 0);
         byte *colors = (byte *)g_bridge_viewscreen_image->get_data();
-        colors += 0x5c;
+        colors += VIEW_COLORS_OFFSET;
         int divisor = 2;
         int index = 0;
         int entries[2];
@@ -414,7 +424,7 @@ int bridge_toggle_viewscreen(NewwinsButton *button,WinHandler *event,int transit
           entries[0] = entries[1];
           entries[1] = first;
         }
-        for (int i = 0; i < 15; ++i) {
+        for (int i = 0; i < VIEW_COLORS; ++i) {
           *colors++ = palette[entries[index]] / divisor;
           *colors++ = palette[entries[index] + 1] / divisor;
           *colors++ = palette[entries[index] + 2] / divisor;
@@ -491,13 +501,13 @@ void object_unload(Object *object);
  *  @note Mac TrekGame.ppc reference 0x177c04.
  *  The Mac selector calls the world-table loader and builds the same ten-entry menu.
  */
-int bridge_choose_occupant(int world, int room, int action, char *emptyMessage, int x, int y, int filter, int voice, int speaker, int flags)
+int bridge_choose_occupant(int world, int room, int action, char *emptyMessage, int x, int y, int filter, int voiceGroup, int voiceSubgroup, int voiceLine)
 {
   // Declaration order preserves the original Watcom stack offsets.
   Object *unload[10];
   int selectable;
   int i;
-  int *roomData;
+  WorldScreen *roomData;
   signed char loaded;
   int count;
   PopupMenuRow items[10];
@@ -509,16 +519,16 @@ int bridge_choose_occupant(int world, int room, int action, char *emptyMessage, 
   count = 0;
   rooms = screen_load_world_tables(world);
   for (node = rooms; node != 0; node = node->next) {
-    roomData = (int *)node->data;
-    if (*roomData == room) {
-      for (i = 0; i < roomData[1]; i++) {
-        object = object_find_loaded(roomData[i + 11]);
+    roomData = (WorldScreen *)node->data;
+    if (roomData->screen == room) {
+      for (i = 0; i < roomData->count; i++) {
+        object = object_find_loaded(roomData->objects[i]);
         if (object != 0) {
           loaded = 0;
         }
         else {
           loaded = 1;
-          object = object_load(roomData[i + 11]);
+          object = object_load(roomData->objects[i]);
         }
         if (object->flags.packed & OBJ_ACTIVE) {
           selectable = 1;
@@ -547,7 +557,7 @@ int bridge_choose_occupant(int world, int room, int action, char *emptyMessage, 
         }
       }
       if (count == 0) {
-        talk_dispatch_line(WORLD_ENTERPRISE, 0, 4, emptyMessage, voice, (short)speaker, flags);
+        talk_dispatch_line(WORLD_ENTERPRISE, 0, 4, emptyMessage, voiceGroup, (short)voiceSubgroup, voiceLine);
         result = EVENT_DONE;
       }
       else {
@@ -655,12 +665,12 @@ int bridge_room_empty(NewwinsWindow *unusedWindow, WinHandler *event)
       break;
     case SCREEN_VIEWSCREEN:
       sound_play(g_bridge_sounds[SOUND_SELECT], sound_get_volume());
-      result = bridge_choose_occupant(WORLD_ENTERPRISE, 1, 2, "There is no response to our hail", 300, 0x96, 1, 0xfe, 2, 0xa8);
+      result = bridge_choose_occupant(WORLD_ENTERPRISE, 1, 2, "There is no response to our hail", 300, 150, 1, VOICE_NO_ANSWER);
       object_save_all_diffs();
       break;
     case HOTSPOT_READY_ROOM_DOOR: {
       PLAY_DOOR_OPENING(g_bridge_left_door);
-      result = bridge_choose_occupant(WORLD_ENTERPRISE, 4, HOTSPOT_READY_ROOM_DOOR, "The room is empty.", 10, 100, 0, 0xfe, 0, 0xa4);
+      result = bridge_choose_occupant(WORLD_ENTERPRISE, 4, HOTSPOT_READY_ROOM_DOOR, "The room is empty.", 10, 100, 0, VOICE_ROOM_EMPTY);
       if (result == HOTSPOT_READY_ROOM_DOOR) {
         Object *object = object_find(g_hail_target);
         if (object != 0) {
@@ -932,7 +942,7 @@ void bridge_previous_conversation(void)
     }
   }
   else {
-    speeches_say_line("No records", 0x60, 0x189, 4);
+    speeches_say_line("No records", UNUSED_PLACE, 4);
   }
 }
 
@@ -971,7 +981,7 @@ void bridge_create_controls(NewwinsWindow *bridgeWindow)
   NewwinsWindow *window;
 
   ADD_HANDLER(bridgeWindow, handler, WIN_KEY, 0x0, bridge_key_pressed);
-  for (hotspotIndex = 0; hotspotIndex < 0xb; ++hotspotIndex) {
+  for (hotspotIndex = 0; hotspotIndex < BRIDGE_HOTSPOTS; ++hotspotIndex) {
     window = new ("..\\bridge\\bridge.cpp", 0x48e) NewwinsWindow(
         bridgeWindow,
         g_bridge_hotspots[hotspotIndex].x,
@@ -1176,7 +1186,7 @@ void bridge_create_crew_sprites(void)
     sprite = crew->sprite;
     sprite->set_animation(0);
     if ((crt_rand() & 3) == 3 && i == 1) {
-      sprite->set_animation(5);
+      sprite->set_animation(ANIM_FIDGET);
     }
     sprite->set_layer(crew->layer);
     sprite->show_sprite();

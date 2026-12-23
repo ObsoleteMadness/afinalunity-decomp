@@ -28,7 +28,7 @@
 #define ENTRY_LISTS 4                   /**< entry lists of an object: USE, GET, LOOK, TIMER */
 
 #if defined(PLATFORM_DOS)
-#define diff_fatal(message) sttng_fatal_error(0, (message), config_error_exit_code())
+#define diff_fatal(message) sttng_fatal_error(EXIT_MESSAGE, (message), config_error_exit_code())
 #elif defined(PLATFORM_MAC)
 void mac_fatal_error(int code, char *message);  /* 0x176f50 */
 #define diff_fatal(message) mac_fatal_error(1, (message))
@@ -38,7 +38,7 @@ dword diff_game_clock()
     return g_mac_clock_base + (compat_mac_ticks() - g_mac_tick_base) * 5;
 }
 #else
-#define diff_fatal(message) sttng_fatal_error(0, (message), 0)
+#define diff_fatal(message) sttng_fatal_error(EXIT_MESSAGE, (message), 0)
 #endif
 
 extern ListNode *g_diff_allocations; /* DOS 0x2115dc, Mac 0x100032b8 */

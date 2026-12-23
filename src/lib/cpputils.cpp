@@ -29,6 +29,7 @@
 #include "util.h"
 #include "draft_compat.h"
 #include "object_codes.h"
+#define CREDITS_SHOWN 0xff
 #define ENDING_CONVERSATION 0x22        /**< the last speech */
 #define ENDING_SITUATION 0x2b
 #define ENDING_COUNT 14                /**< the last speech has a line for every ending */
@@ -192,11 +193,11 @@ uint cpputils_run_ending(uint ending_code)
   switch (ending_code) {
   case ENDING_CREDITS:
     cpputils_show_credits("credit1.txt", "theme.rac");
-    result = 0xff;
+    result = CREDITS_SHOWN;
     break;
   case ENDING_CREDITS_B:
     cpputils_show_credits("credit1.txt", "theme.rac");
-    result = 0xff;
+    result = CREDITS_SHOWN;
     break;
   case ENDING_SHIP_LOST:
     ending_code = 1;

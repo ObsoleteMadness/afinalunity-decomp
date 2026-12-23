@@ -1,6 +1,7 @@
 /** @file newwins.cpp */
 
 
+#include "exit_codes.h"
 #include "colors.h"
 #include "minmax.h"
 #include "codes.h"
@@ -67,6 +68,9 @@ extern char g_cd_path[];  /**< DOS 0x1895f0 */
 extern ZipDir g_resource_zip;  /**< DOS 0x18aafc */
 
 #include "bridge_sounds.h"
+#define KEY_REPEAT_UNITS 72              /**< a held key counts again after this long: a quarter of a second */
+#define TEXT_MARGIN 8
+#define LAYER_STEP 10                    /**< leaves room for other windows between a dialog and its picture */
 #define DIALOG_TEXT_WIDTH 320            /**< where the text of a dialog wraps */
 #define SCROLL_TEXT_HEIGHT 250           /**< longer text scrolls */
 #define SCROLL_BUTTON 29                 /**< half the width of a scroll button, and its height */
@@ -179,10 +183,10 @@ void newwins_icon_map(void)
   do {
     if (*line != '#') {
       crt_sscanf(line, "%lx %s", &id, name);
-      size += strlen(name) + 9;
+      size += strlen(name) + 1 + sizeof(IconName);
       ++g_icon_count;
     }
-    line = crt_strchr(line, 10);
+    line = crt_strchr(line, '\n');
     if (line == 0) {
       break;
     }
@@ -190,7 +194,7 @@ void newwins_icon_map(void)
   } while (line < end);
   g_icon_map = (IconName *)mem_alloc(size, "readicon", "..\\lib\\newwins.cpp", 0xa7);
   if (g_icon_map == 0) {
-    sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
+    sttng_fatal_error(EXIT_INTERNAL_ERROR, "Internal Error\n", config_error_exit_code());
   }
   names = (char *)(g_icon_map + g_icon_count);
   line = file;
@@ -203,7 +207,7 @@ void newwins_icon_map(void)
       }
       i++;
     }
-    line = crt_strchr(line, 10) + 1;
+    line = crt_strchr(line, '\n') + 1;
   }
   resmgr_free(file);
 }
@@ -344,7 +348,7 @@ int newwins_dispatch(NewwinsWindow *window, WinEventType event, void *input, uns
  *  @note [asm] DOS VA 0x1ae45, 332 bytes. */
 NewwinsWindow::NewwinsWindow(NewwinsWindow *parent, int left, int top, int right, int bottom, int saves_background)
 {
-  this->flags = 4;
+  this->flags = WIN_REDRAW;
   this->set_layer((parent != 0) ? (parent->layer - 1) : -100);
   this->inner.left = left;
   this->inner.top = top;
@@ -413,7 +417,7 @@ NewwinsWindow::~NewwinsWindow()
     (&g_main_window)->flags |= WIN_SORT;
     if ((this->flags & WIN_SAVES_BACKGROUND) && this->saved != 0) {
       if (this->saved->top < 0) {
-        sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
+        sttng_fatal_error(EXIT_INTERNAL_ERROR, "Internal Error\n", config_error_exit_code());
       }
       this->restore_background(&this->saved->left);
       if (this->saved != 0) {
@@ -638,7 +642,7 @@ void NewwinsWindow::restore_background(short *area)
   y1 = area[1];
   y2 = area[1] + area[3] - 1;
   if (y1 < 0) {
-    sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+    sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
   }
   rect.left = x1;
   rect.top = y1;
@@ -681,7 +685,7 @@ void newwins_refresh_and_paint(int *result)
     }
   }
   if ((&g_main_window)->flags & WIN_SORT) {
-    newwins_sort((int *)g_window_list, g_managed_window_count, 4, (code *)newwins_compare_order);
+    newwins_sort((int *)g_window_list, g_managed_window_count, sizeof(NewwinsWindow *), (code *)newwins_compare_order);
     (&g_main_window)->flags &= ~WIN_SORT;
   }
 
@@ -893,7 +897,7 @@ int newwins_run_window_events(NewwinsWindow *context, int mode)
   }
   case RUN_ONCE_SPRITES_3:
     g_window_sprite_mode = SPRITES_FACE_PATH_IDLE;
-    finish_mode = 3;
+    finish_mode = SPRITES_FACE_PATH_IDLE;
     pending_mode = 0;
     mode = 0;
     break;
@@ -1001,7 +1005,7 @@ after_right_button:
     if (key_event->scan == KEY_F1) {
     }
     if (key_event->shift > 0 || key_event->scan != 0) {
-      if ((g_window_last_key != key_event->shift) || (0x48 < crt_abs(g_window_last_key - g_game_clock))) {
+      if ((g_window_last_key != key_event->shift) || (KEY_REPEAT_UNITS < crt_abs(g_window_last_key - g_game_clock))) {
         g_window_last_key = g_game_clock;
         result = newwins_dispatch(&g_main_window,WIN_KEY,key_event,DISPATCH_ALL);
         if (result >= 0 || result == EVENT_CLOSE) goto finish_dispatch;
@@ -1223,7 +1227,7 @@ char *newwins_icon_file(int id)
 FramedWindow::FramedWindow(NewwinsWindow *parent, int left, int top, void *style)
     : NewwinsWindow(parent,left,top,left,top,1)
 {  this->font = FONT_BLUE;
-  this->margin = 8;
+  this->margin = TEXT_MARGIN;
   this->line_height = 0x10;
   this->top_margin = 0;
   this->bottom_margin = 0;
@@ -2145,7 +2149,7 @@ ScrollTextWindow::ScrollTextWindow(int left, int top, char **paragraphs, int cou
   frame->bottom_margin = this->line_height * 3 / 4;
   frame->line_gap = this->line_height / 3;
   this->hover = -1;
-  this->paragraphs = (char ***)util_alloc_zeroed_array(size_t(count * 4 + 4), "..\\lib\\newwins.cpp", 0x93b);
+  this->paragraphs = (char ***)util_alloc_zeroed_array(size_t(count * sizeof(char **) + sizeof(char **)), "..\\lib\\newwins.cpp", 0x93b);
   this->paragraphs[count] = 0;
   paragraph = paragraphs;
   this->first_line = 0;
@@ -2601,7 +2605,7 @@ void newwins_register_directory(char *directory_path, int directory_code)
   uint result;
 
   if (directory_path == 0) {
-    sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
+    sttng_fatal_error(EXIT_INTERNAL_ERROR, "Internal Error\n", config_error_exit_code());
   }
   crt_sprintf(pattern, "%s*.*", directory_path);
   result = _dos_findfirst(pattern, 0, &found);

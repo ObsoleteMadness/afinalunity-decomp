@@ -7,6 +7,7 @@
  *  tools/src/verify_trek.py. */
 
 #include <stddef.h>
+#include "exit_codes.h"
 #include "platform.h"
 #include "astro_codes.h"
 #include "map_picture.h"
@@ -35,6 +36,13 @@
 #include "globe.h"
 #include "screen_point.h"
 #include "astro_course.h"
+#define BODY_PICTURE 120                 /**< side of a planet's or moon's picture */
+#define STAR_PICTURE 100                 /**< side of a star's */
+#define SECONDS_PER_MINUTE 60            /**< of an angle, as positions are written */
+#define SECONDS_PER_DEGREE 3600
+#define MAP_UNITS_PER_SECOND 300
+#define COLOR_BACKDROP 0xd               /**< the colour round a planet; it is not remapped */
+#define FARTHER_THAN_ANY 16000           /**< start of a search for the nearest colour */
 
 
 /** @brief A point at (px, py).
@@ -202,13 +210,13 @@ void astromap_remap_image(short *image, signed char *palette, int count, int fir
   short g;
 
   for (i = 0; i < count; i++) {
-    best_distance = 16000;
+    best_distance = FARTHER_THAN_ANY;
     best = 0;
     p = &g_palette[0].r;
-    b = palette[i * 3 + 2];
-    g = palette[i * 3 + 1];
-    r = palette[i * 3];
-    for (j = 0; j < 0x100; j++) {
+    b = palette[i * sizeof(PaletteRgb) + 2];
+    g = palette[i * sizeof(PaletteRgb) + 1];
+    r = palette[i * sizeof(PaletteRgb)];
+    for (j = 0; j < 256; j++) {
       distance = 0;
       d = r - *p++;
       if (d < 0)
@@ -237,7 +245,7 @@ void astromap_remap_image(short *image, signed char *palette, int count, int fir
   height = *q++;
   p = (unsigned char *)q;
   pixels = width * height;
-  map[0xd] = 0xd;
+  map[COLOR_BACKDROP] = COLOR_BACKDROP;
   for (i = 0; i < pixels; i++)
     *p++ = map[*p];
 }
@@ -258,13 +266,13 @@ int astromap_find_system_images(int x,int y,int z)
   char unused;
 
   if (x < 0 || x >= GALAXY_CELLS) {
-    sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+    sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
   }
   if (y < 0 || y >= GALAXY_CELLS) {
-    sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+    sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
   }
   if (z < 0 || z >= GALAXY_CELLS) {
-    sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+    sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
   }
   cell = x / CELL_LIGHT_YEARS + y / CELL_LIGHT_YEARS * 8 + z / CELL_LIGHT_YEARS * 64;
   file = resmgr_stream_open("astromap.db",&size);
@@ -333,32 +341,32 @@ ListNode *astromap_build_system_images(AstroSystem *system)
   image->position.z = 0;
   image->position.y = image->position.z;
   image->position.x = image->position.y;
-  image->bitmap = (short *)mem_alloc(2 * sizeof(short) + 100 * 100, "astromap", "..\\astro\\astromap.cpp", 0xe4);
+  image->bitmap = (short *)mem_alloc(2 * sizeof(short) + STAR_PICTURE * STAR_PICTURE, "astromap", "..\\astro\\astromap.cpp", 0xe4);
   AstroPoint planet_position;
 
   short *star_dimensions = image->bitmap;
   *star_dimensions++ = 100;
   *star_dimensions = 100;
-  image->radius = astromap_star_radii[system->star_class / 10];
+  image->radius = astromap_star_radii[system->star_class / STAR_SUBCLASSES];
   int star_radius_variation = crt_rand() % 0x140;
   star_radius_variation += 0x348;
   image->radius = image->radius * star_radius_variation / 1000;
   MrgFile *stars_archive = new ("..\\astro\\astromap.cpp", 0xf4) MrgFile("bstars.mrg");
-  if (system->star_class / 10 < 0 ||
-      system->star_class / 10 > 6) {
-    sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
+  if (system->star_class / STAR_SUBCLASSES < 0 ||
+      system->star_class / STAR_SUBCLASSES > 6) {
+    sttng_fatal_error(EXIT_INTERNAL_ERROR, "Internal Error\n", config_error_exit_code());
   }
-  int *star_picture = (int *)stars_archive->entry(system->star_class / 10);
-  memcpy(image->bitmap, star_picture, 2 * sizeof(short) + 100 * 100);
+  int *star_picture = (int *)stars_archive->entry(system->star_class / STAR_SUBCLASSES);
+  memcpy(image->bitmap, star_picture, 2 * sizeof(short) + STAR_PICTURE * STAR_PICTURE);
   delete stars_archive;
   screen_draw_image(0, 0, image->bitmap);
-  screen_mark_dirty(0, 0, 0x78, 0x78);
+  screen_mark_dirty(0, 0, BODY_PICTURE, BODY_PICTURE);
   screen_update_frame();
   ListNode *palette = (ListNode *)resmgr_load("STANDARD.PAL", resource_size_unused());
   astromap_remap_image(image->bitmap, (signed char *)palette, 0x80, 0x80);
   resmgr_free(palette);
   screen_draw_image(0, 0, image->bitmap);
-  screen_mark_dirty(0, 0, 0x78, 0x78);
+  screen_mark_dirty(0, 0, BODY_PICTURE, BODY_PICTURE);
   screen_update_frame();
   images = lists_push_front(images, image);
   sector_index = system->pos.y * 8 + system->pos.x + system->pos.z * 0x40;
@@ -369,11 +377,11 @@ ListNode *astromap_build_system_images(AstroSystem *system)
   for (planet_index = 0; planet_index < system->planet_count; planet_index++) {
     planet = &system->planets[planet_index];
     image = (AstromapBodyImage *)mem_alloc(sizeof(AstromapBodyImage), "astromap", "..\\astro\\astromap.cpp", 0x124);
-    image->bitmap = (short *)mem_alloc(2 * sizeof(short) + 120 * 120, "astromap", "..\\astro\\astromap.cpp", 0x125);
+    image->bitmap = (short *)mem_alloc(2 * sizeof(short) + BODY_PICTURE * BODY_PICTURE, "astromap", "..\\astro\\astromap.cpp", 0x125);
     short *planet_dimensions = image->bitmap;
-    *planet_dimensions++ = 0x78;
-    *planet_dimensions = 0x78;
-    int planet_distance = planet->pos.z * 3600 + planet->pos.y * 60 + planet->pos.x;
+    *planet_dimensions++ = BODY_PICTURE;
+    *planet_dimensions = BODY_PICTURE;
+    int planet_distance = planet->pos.z * SECONDS_PER_DEGREE + planet->pos.y * SECONDS_PER_MINUTE + planet->pos.x;
     planet_distance *= 300;
     int planet_angle = crt_rand() % 360;
     if (((planet_angle == 0 || planet_angle == 90) || planet_angle == 180) || planet_angle == 270) {
@@ -407,23 +415,23 @@ ListNode *astromap_build_system_images(AstroSystem *system)
     g_globe_gen_params.outdated = 1;
     g_globe_gen_params.generate(1);
     g_globe_gen_params.render(0xd);
-    memcpy(image->bitmap, g_globe_gen_params.image_pixels(), 2 * sizeof(short) + 120 * 120);
+    memcpy(image->bitmap, g_globe_gen_params.image_pixels(), 2 * sizeof(short) + BODY_PICTURE * BODY_PICTURE);
     screen_draw_image(0, 0, image->bitmap);
-    screen_mark_dirty(0, 0, 0x78, 0x78);
+    screen_mark_dirty(0, 0, BODY_PICTURE, BODY_PICTURE);
     screen_update_frame();
     images = lists_push_front(images, image);
     planet_position = image->position;
     for (moon_index = 0; moon_index < planet->moon_count; moon_index++) {
       moon = &planet->moons[moon_index];
       image = (AstromapBodyImage *)mem_alloc(sizeof(AstromapBodyImage), "astromap", "..\\astro\\astromap.cpp", 0x17f);
-      image->bitmap = (short *)mem_alloc(2 * sizeof(short) + 120 * 120, "astromap", "..\\astro\\astromap.cpp", 0x180);
+      image->bitmap = (short *)mem_alloc(2 * sizeof(short) + BODY_PICTURE * BODY_PICTURE, "astromap", "..\\astro\\astromap.cpp", 0x180);
       short *moon_dimensions;
 
       moon_dimensions = image->bitmap;
-      *moon_dimensions++ = 0x78;
-      *moon_dimensions = 0x78;
-      int moon_distance = (moon->pos.z - planet->pos.z) * 3600 +
-                            (moon->pos.y - planet->pos.y) * 60 +
+      *moon_dimensions++ = BODY_PICTURE;
+      *moon_dimensions = BODY_PICTURE;
+      int moon_distance = (moon->pos.z - planet->pos.z) * SECONDS_PER_DEGREE +
+                            (moon->pos.y - planet->pos.y) * SECONDS_PER_MINUTE +
                             moon->pos.x - planet->pos.x;
       moon_distance *= 300;
       int moon_angle = crt_rand() % 360;
@@ -460,9 +468,9 @@ ListNode *astromap_build_system_images(AstroSystem *system)
       g_globe_gen_params.outdated = 1;
       g_globe_gen_params.generate(1);
       g_globe_gen_params.render(0xd);
-      memcpy(image->bitmap, g_globe_gen_params.image_pixels(), 2 * sizeof(short) + 120 * 120);
+      memcpy(image->bitmap, g_globe_gen_params.image_pixels(), 2 * sizeof(short) + BODY_PICTURE * BODY_PICTURE);
       screen_draw_image(0, 0, image->bitmap);
-      screen_mark_dirty(0, 0, 0x78, 0x78);
+      screen_mark_dirty(0, 0, BODY_PICTURE, BODY_PICTURE);
       screen_update_frame();
       images = lists_push_front(images, image);
     }

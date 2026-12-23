@@ -11,7 +11,7 @@ struct WinHandler;
 struct WinInput;
 
 uint bridge_admin_pressed(void);
-int bridge_choose_occupant(int world, int room, int action, char *emptyMessage, int x, int y, int filter, int voice, int speaker, int flags);
+int bridge_choose_occupant(int world, int room, int action, char *emptyMessage, int x, int y, int filter, int voiceGroup, int voiceSubgroup, int voiceLine);
 void bridge_cleanup_sprites(short cleanupMode);
 int bridge_course_scroll_down(void);
 int bridge_course_scroll_up(void);

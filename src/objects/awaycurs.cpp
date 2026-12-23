@@ -1,6 +1,7 @@
 /** @file awaycurs.cpp */
 
 
+#include "exit_codes.h"
 #include "codes.h"
 #include "platform.h"
 #include "types.h"
@@ -504,7 +505,7 @@ int awaycurs_cursor_stack(int push)
 {
   if (push > 0) {
     if (g_cursor_depth >= 0x14) {
-      sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+      sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
     }
     g_cursor_stack_state[g_cursor_depth] = g_window_item_busy;
     g_window_item_busy = 0;
@@ -559,7 +560,7 @@ void awaycurs_install_cursor(Sprite *sprite,int locked_item)
     if ((sprite->get_width() < 5) || (sprite->get_height() < 5)) {
       sprite->step_script();
       if ((sprite->get_width() <= 5) || (sprite->get_height() <= 5)) {
-        sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+        sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
       }
     }
     hot_spot = (ScreenPoint *)sprite->get_hot_spot();
@@ -581,11 +582,11 @@ void awaycurs_install_cursor(Sprite *sprite,int locked_item)
     g_cursor_cur.hot_y = hot_y;
     g_cursor_cur.pixels = mem_alloc(g_cursor_cur.w * g_cursor_cur.h * 2,"cursor image","..\\objects\\awaycurs.cpp",0x140);
     if (g_cursor_cur.pixels == 0) {
-      sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+      sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
     }
     pixels = sprite->get_pixels();
     if (pixels == 0) {
-      sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+      sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
     }
     picture = util_alloc_zeroed_array(size_t(g_cursor_cur.w * g_cursor_cur.h + 0x14),"..\\objects\\awaycurs.cpp",0x147);
     image_unpack(g_cursor_cur.w,g_cursor_cur.h,pixels,picture);

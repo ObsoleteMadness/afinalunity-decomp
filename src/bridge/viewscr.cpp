@@ -41,6 +41,7 @@ extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 #include "sprite_table.h"
 #include "object_codes.h"
 #include "screen_size.h"
+#define UNUSED_PLACE 0x60, 0x189         /**< speeches_say_line does nothing with these two */
 
 /** Script argument (0xffffffff = none) handed to the viewscreen/flight movie code. [inf] (DOS 0x167f8c) */
 extern int g_viewscr_trigger_arg;  /**< DOS 0x167f8c */
@@ -150,7 +151,7 @@ void viewscr_hail(int target_id)
   Object *contact = object_find(target_id);
 
   if (contact == 0) {
-    speeches_say_line("We've lost their signal, sir", 0x60, 0x189, 4);
+    speeches_say_line("We've lost their signal, sir", UNUSED_PLACE, 4);
   } else {
     Sprite *contact_sprite = new("..\\bridge\\viewscr.cpp", 0xc9) Sprite(viewscr_pick_sprite(contact->id), 0);
     contact_sprite->set_animation(0);
@@ -182,9 +183,9 @@ void viewscr_refresh(void)
  *  @note [asm] DOS VA 0x638dd, 76 bytes. */
 WarpFuelState::WarpFuelState()
 {
-  warp_power = 200000000;
-  impulse_power = 2000000000;
-  deuterium = 1200000;
-  antimatter = 2000000;
+  warp_power = FULL_WARP_POWER;
+  impulse_power = FULL_IMPULSE_POWER;
+  deuterium = FULL_DEUTERIUM;
+  antimatter = FULL_ANTIMATTER;
   unused_flag = 1;
 }

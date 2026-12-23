@@ -12,6 +12,7 @@
 
 
 #include <stdio.h>
+#include "exit_codes.h"
 #include "colors.h"
 #include "map_picture.h"
 #include "codes.h"
@@ -153,6 +154,20 @@ extern WarpFuelState g_warp_state;  /**< DOS 0x210980 */
 extern char *g_universe_text_buf;  /**< DOS 0x210698 */
 #include "bridge_sounds.h"
 #include "astro_art.h"
+#define TURN_STEP 3                      /**< degrees that a click turns the star map */
+#define WARP_STEP 10                     /**< the course panel's buttons change the warp by 0.1, */
+#define WARP_STEP_FAST 30                /**< or by 0.3 */
+#define IMPULSE_STEP_FAST 3
+#define SECONDS_PER_MINUTE 60            /**< of an angle, as positions are written */
+#define SECONDS_PER_DEGREE 3600
+#define STAR_MAP_LOOP 0x1b140            /**< where the star map's ambience starts again, in samples */
+#define STAR_FULL_SIZE 0xe0              /**< a star's scale in 256ths, less its magnitude */
+#define SPRITE_HALF_SIZE 14
+#define PLANET_ROW_Y 76                  /**< system view: the line the planets stand on, */
+#define PLANET_ROW_LEFT 47               /**< where it starts, */
+#define PLANET_ROW_STEP 10               /**< and the pixels in a unit of a planet's spacing */
+#define SLOWDOWN 25                      /**< warp a story-set course loses when the engines cannot reach its speed */
+#define GRID_ALL_SIDES 7
 
 /* Places on the screen: left, top, right, bottom (or left, top). */
 #define WARP_SIDE 0x18b, 0x5d, 0x1dd, 0x99       /**< course panel: chooses warp */
@@ -1346,7 +1361,7 @@ void astro_plot_course(signed char under_way)
           else if (kind == ASTRO_KIND_STARBASE || kind == ASTRO_KIND_OUTPOST) {
             AstroStation *station = system->station;
             if (station == 0) {
-              sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+              sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
             }
             from = system->pos;
             to = station->pos;
@@ -1383,7 +1398,7 @@ void astro_plot_course(signed char under_way)
       else if (KIND_IS_BODY(kind)) {
         AstroBody *body = &sector->bodies[g_selected.loc.body];
         if (body == 0) {
-          sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+          sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
         }
         from = body->pos;
         SET_ROUTE_FROM(from, to, route);
@@ -2116,7 +2131,7 @@ short astro_run(short sector,short system,short planet,short moon,short station,
   if (g_ast->moving) {
     Object *ship = object_find(OBJECT_ENTERPRISE);
     if (ship == 0) {
-      sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+      sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
     }
     g_ast->current_space.x = ship->universe.x;
     g_ast->current_space.y = ship->universe.y;
@@ -2270,19 +2285,19 @@ short astro_run(short sector,short system,short planet,short moon,short station,
   g_astro_saved_select_sound = g_bridge_sounds[SOUND_SELECT];
   g_astro_refusal_sound = g_bridge_sounds[SOUND_BEEP_1];
   sounds_set_master_volume(FULL_VOLUME);
-  sounds_load_ambient_track("astro.rac",1,0x1b140,FULL_VOLUME * 3 / 4);
+  sounds_load_ambient_track("astro.rac",1,STAR_MAP_LOOP,FULL_VOLUME * 3 / 4);
   WinHandler idle;
 
   ADD_HANDLER(window, idle, WIN_POLL, 0, astro_idle_tick);
   if (!g_ast->flags[1]) {
     Trigger *trigger = trigger_find_by_id(TRIGGER_GARIDIAN_SECTOR);
     if (trigger == 0) {
-      sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+      sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
     }
     if (trigger->enabled) {
       trigger = trigger_find_by_id(TRIGGER_FORCE_GARIDIANS);
       if (trigger == 0) {
-        sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+        sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
       }
       trigger->enabled = 1;
       trigger->changed = 1;
@@ -2294,12 +2309,12 @@ short astro_run(short sector,short system,short planet,short moon,short station,
   if (!g_ast->lab_cowardice_raised) {
     Trigger *trigger2 = trigger_find_by_id(TRIGGER_LAB_CORE_DUMP);
     if (trigger2 == 0) {
-      sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+      sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
     }
     if (trigger2->enabled) {
       trigger2 = trigger_find_by_id(TRIGGER_LAB_COWARDICE);
       if (trigger2 == 0) {
-        sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+        sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
       }
       trigger2->enabled = 1;
       trigger2->changed = 1;
@@ -2413,7 +2428,7 @@ void astro_selection_to_cursor(void)
   else if (g_selected.special != -1) {
     Object *obj = (Object *)object_find(g_selected.special);
     if (obj == 0)
-      sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+      sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
     offset.x = obj->universe.x % CELL_LIGHT_YEARS;
     offset.y = obj->universe.y % CELL_LIGHT_YEARS;
     offset.z = obj->universe.z % CELL_LIGHT_YEARS;
@@ -2579,7 +2594,7 @@ void astro_draw_info_panel(void)
     else if (KIND_IS_ENTERPRISE(kind)) {
       Object *obj = (Object *)object_find(g_selected.special);
       if (obj == 0)
-        sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+        sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
       name = obj->name;
       ship_text = astro_ship_text(obj,INFO_MARGIN,INFO_WIDTH,count);
       lines = ship_text;
@@ -2759,7 +2774,7 @@ short astro_selection_kind(AstroBox *sel)
  *  @note [asm] DOS 0x49e6a. */
 void astro_update_distance(void)
 {
-  long hours_per_year = 8760;
+  long hours_per_year = 365 * 24;
   long dx;
   long dy;
   long dz;
@@ -2852,8 +2867,8 @@ double astro_point_key(int a,int b,int c)
     return 0.0;
   }
   key = c;
-  key += b * 0x3c;
-  key += a * 0xe10;
+  key += b * SECONDS_PER_MINUTE;
+  key += a * SECONDS_PER_DEGREE;
   key *= 10000.0;
   key /= 3600.0;
   return key;
@@ -3364,8 +3379,8 @@ void astro_draw_sector_view(void)
     if (KIND_IS_SYSTEM(kind)) {
       sys = &sector->systems[box->loc.system];
       origin = sys->pos;
-      image = g_astro_images[(sys->star_class / 10) + MAP_ART_STARS];
-      scale = 0xe0 - sys->magnitude;
+      image = g_astro_images[(sys->star_class / STAR_SUBCLASSES) + MAP_ART_STARS];
+      scale = STAR_FULL_SIZE - sys->magnitude;
       if (scale < ASTRO_SPRITE_SCALE_MIN) {
         scale = ASTRO_SPRITE_SCALE_MIN;
       }
@@ -3445,7 +3460,7 @@ void astro_draw_sector_view(void)
     }
     else {
       int bounds_code = 0x314;
-      int half_size = (cur->scale * 0xe) / ASTRO_SPRITE_SCALE_1X;
+      int half_size = (cur->scale * SPRITE_HALF_SIZE) / ASTRO_SPRITE_SCALE_1X;
       screen_draw_scaled(cur->x - half_size,cur->y - half_size,cur->image,bounds_code,cur->scale,0,0);
     }
     cur++;
@@ -3525,15 +3540,15 @@ void astro_draw_system_view(void)
   system = &sector->systems[g_selected.loc.system];
   star_class = system->star_class;
   magnitude = system->magnitude;
-  picture = g_star_pictures[star_class / 10].picture;
+  picture = g_star_pictures[star_class / STAR_SUBCLASSES].picture;
   x = 10;
   i = 0;
   n = 0;
   while (n == (short)0) {
     rem = star_class % 10;
-    star_class /= 10;
+    star_class /= STAR_SUBCLASSES;
     screen_draw_image(x,0x4c - g_star_pictures[star_class].height,g_astro_images[picture]);
-    switch ((unsigned long)(star_class * 10)) {
+    switch ((unsigned long)(star_class * STAR_SUBCLASSES)) {
       case STAR_O:
         strcpy(text,"O");
         break;
@@ -3575,7 +3590,7 @@ void astro_draw_system_view(void)
     if (i == 0) {
       if ((bool)(system->flags & SYSTEM_BINARY)) {
         universe_binary_star(system,(short *)&star_class,(ushort *)&magnitude);
-        picture = g_star_pictures[star_class / 10].picture + 1;
+        picture = g_star_pictures[star_class / STAR_SUBCLASSES].picture + 1;
         x = 0x15e;
         i++;
       }
@@ -3688,7 +3703,7 @@ void astro_draw_system_view(void)
         if (n) {
           screen_set_clip(&g_astro_map_clip);
           screen_draw_line(box->x,box->y - g_planet_sizes[cls].radius,box->x - n * 3,
-                                      0x4c - g_planet_sizes[cls].radius - n * 9,COLOR_GREY_6);
+                                      PLANET_ROW_Y - g_planet_sizes[cls].radius - n * 9,COLOR_GREY_6);
         }
       }
       box++;
@@ -3831,7 +3846,7 @@ void astro_draw_space_map(void)
   p.z = 0;
   grid = 0;
   if ((int)g_astro_screen.show_features & FEATURE_GRID)
-    grid = 7;
+    grid = GRID_ALL_SIDES;
   if (!((int)g_astro_screen.show_features & FEATURE_SYSTEMS))
     astro_draw_course_line();
   else {
@@ -3859,7 +3874,7 @@ void astro_draw_space_map(void)
       else if (KIND_IS_ENTERPRISE(kind)) {
         Object *obj = object_find(box->special);
         if (obj == 0)
-          sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+          sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
         p.x = obj->universe.x;
         p.y = obj->universe.y;
         p.z = obj->universe.z;
@@ -3913,7 +3928,7 @@ void astro_draw_space_map(void)
         screen_draw_image_clipped(box->x,box->y,g_astro_images[MAP_ART_SHIP]);
         Object *obj = object_find(box->special);
         if (obj == 0)
-          sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+          sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
         screen_save_text_state();
         screen_select_font(FONT_SMALL);
         screen_set_text_colors(COLOR_GREY_14,COLOR_BLACK);
@@ -4401,7 +4416,7 @@ void astro_build_space_boxes(void)
       entry = (int *)node->data;
       object = object_find(*entry);
       if (object == 0) {
-        sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
+        sttng_fatal_error(EXIT_INTERNAL_ERROR, "Internal Error\n", config_error_exit_code());
       }
       box->loc.sector = (object->universe.y / SECTOR_UNITS_PER_CELL) * 8 + object->universe.x / SECTOR_UNITS_PER_CELL + (object->universe.z / SECTOR_UNITS_PER_CELL) * 64;
       box->special = *entry;
@@ -4483,7 +4498,7 @@ void astro_build_sector_boxes(void)
         filter |= BOX_STARBASE;
       box->loc.system = i;
       box->loc.sector = sector->index;
-      star = (short)(system->star_class / 10 + 0x20);
+      star = (short)(system->star_class / STAR_SUBCLASSES + 0x20);
       switch (star) {
       case STAR_PICTURE_O:
         box->w = 0x16;
@@ -4643,7 +4658,7 @@ void astro_build_system_boxes(void)
       prev_orbit = orbit;
       position = position + half + gap * g_planet_sizes[size].spacing + g_planet_sizes[size].spacing / 2;
       half = g_planet_sizes[size].spacing / 2;
-      centre = position * 10 + 0x2f;
+      centre = position * PLANET_ROW_STEP + PLANET_ROW_LEFT;
       filter = 0;
       if ((bool)(g_body_states[planet->id] & BODY_LISTED) ? 1 : 0)
         filter |= BOX_LISTED;
@@ -4652,13 +4667,13 @@ void astro_build_system_boxes(void)
       if ((bool)(system->flags & SYSTEM_HAS_STARBASE))
         filter |= BOX_STARBASE;
       if ((filter & g_astro_screen.show_filter) == g_astro_screen.show_filter) {
-        SET_BOX_AREA(centre, 0x4c, g_planet_sizes[size].radius * 2, g_planet_sizes[size].radius * 2);
+        SET_BOX_AREA(centre, PLANET_ROW_Y, g_planet_sizes[size].radius * 2, g_planet_sizes[size].radius * 2);
         SET_BOX_PLANET();
         box++;
         g_box_count++;
         moon_count = planet->moon_count;
         x = centre - 3;
-        y = 0x4c - g_planet_sizes[size].radius - 9;
+        y = PLANET_ROW_Y - g_planet_sizes[size].radius - 9;
         for (moon = 0; moon < moon_count; moon++) {
           SET_BOX_AREA(x, y, 6, 6);
           SET_BOX_PLANET();
@@ -4673,7 +4688,7 @@ void astro_build_system_boxes(void)
           case ASTRO_KIND_STARBASE:
           case ASTRO_KIND_OUTPOST:
             x = centre + 0xd;
-            y = 0x4c - g_planet_sizes[size].radius - 0x12;
+            y = PLANET_ROW_Y - g_planet_sizes[size].radius - 0x12;
             w = 0xd;
             h = 0x12;
             break;
@@ -4786,7 +4801,7 @@ char **astro_ship_text(Object *ship,short x,short y,short width)
       break;
   }
   if (entry == 0)
-    sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+    sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
   memset(g_universe_text_buf,0,UNIVERSE_TEXT_BYTES);
   strcpy(g_universe_text_buf,"This is the ship ");
   strcat(g_universe_text_buf,ship->name);
@@ -4927,7 +4942,7 @@ void astro_journey_tick(void)
           Trigger *trigger;
           trigger = trigger_find_by_id(TRIGGER_STARBASE);
           if (trigger == NULL) {
-            sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+            sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
           }
           trigger->enabled = 1;
           trigger->changed = 1;
@@ -4937,7 +4952,7 @@ void astro_journey_tick(void)
           Trigger *trigger2;
           trigger2 = trigger_find_by_id(TRIGGER_STANDARD_ORBIT);
           if (trigger2 == NULL) {
-            sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+            sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
           }
           trigger2->enabled = 1;
           trigger2->changed = 1;
@@ -5061,18 +5076,18 @@ void astro_pick_remark(int event,int place)
     if (g_remark_places[i] == place) {
       trig = trigger_find_by_id(i + TRIGGER_ENCOUNTERS);
       if (trig == NULL)
-        sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+        sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
       trig->enabled = 0;
       trig->changed = 1;
     }
   }
   obj = (Object *)object_find(OBJECT_DID_ROMULAN_INVASION);
   if (obj == NULL)
-    sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+    sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
   flag1 = obj->state;
   obj = (Object *)object_find(OBJECT_DID_CHODAK_INVASION);
   if (obj == NULL)
-    sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+    sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
   flag2 = obj->state;
   chance = 0;
   trig = NULL;

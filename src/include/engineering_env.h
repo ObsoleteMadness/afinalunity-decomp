@@ -1,6 +1,8 @@
 /** @file engineering_env.h  The engineering screen's record (g_engineering_env, DOS 0x1896a0). */
 #ifndef ENGINEERING_ENV_H
 #define ENGINEERING_ENV_H
+
+#define MOST_POWER_STEP 5                /**< a unit charges by at most this much at a time */
 #include "panel.h"
 #include "mouse_state.h"
 #pragma pack(1)

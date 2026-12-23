@@ -2,6 +2,7 @@
 
 
 #include <stdio.h>
+#include "exit_codes.h"
 #include "colors.h"
 #include "codes.h"
 #include "platform.h"
@@ -71,6 +72,10 @@ extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 extern SHIPUNIT *g_player_systems;  /**< DOS 0x1896a8 */
 
 #include "bridge_sounds.h"
+#define GREETING_PAUSE 60                /**< timer ticks between the computer's two sentences */
+#define COMPUTER_LOOP 0x19740            /**< where its ambience starts again, in samples */
+#define TEXT_ROWS 16                     /**< lines of text on the screen */
+#define TEXT_ROW_HEIGHT 17
 /** Pictures of the computer screen (Computer::bitmaps). */
 enum ComputerPicture {
   PIC_ROW_UNMARKED, PIC_ROW_MARKED, PIC_UP, PIC_UP_PRESSED,
@@ -265,7 +270,7 @@ void Computer::play_greeting()
     else {
       voice_play(g_voice_computer_impaired,1);
     }
-    sounds_load_ambient_track("compute.rac",1,0x19740,AMBIENT_VOLUME);
+    sounds_load_ambient_track("compute.rac",1,COMPUTER_LOOP,AMBIENT_VOLUME);
   }
 }
 
@@ -302,7 +307,7 @@ int computer_entry_of_reading(int reading_id)
       return TABLE_ENTRY(i);
     }
   }
-  sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+  sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
   return -1;
 }
 
@@ -317,7 +322,7 @@ int computer_folder_of_reading(int reading_id)
       return TABLE_FOLDER(i);
     }
   }
-  sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+  sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
   return -1;
 }
 
@@ -332,7 +337,7 @@ int computer_reading_of_entry(int entry_id)
       return TABLE_READING(i);
     }
   }
-  sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+  sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
   return -1;
 }
 
@@ -543,7 +548,7 @@ void Computer::load_bitmaps()
   this->bitmap_count = this->picture_archive->count();
   this->bitmaps = (void **)util_alloc_zeroed_array(size_t(this->bitmap_count << 2),"..\\astro\\computer.cpp",0x2bf);
   if (this->bitmaps == 0) {
-    sttng_fatal_error(6,"LOADCOMPUTERBITMAPS() - BMTABLE",config_error_exit_code());
+    sttng_fatal_error(EXIT_OUT_OF_MEMORY,"LOADCOMPUTERBITMAPS() - BMTABLE",config_error_exit_code());
   }
   for (i = 0; i < this->bitmap_count; i++) {
     this->bitmaps[i] = this->picture_archive->entry(i);
@@ -573,7 +578,7 @@ void Computer::load_database()
   this->database = (int *)resmgr_load("computer.db",&size);
   this->lines = (ComputerTextLine *)util_alloc_zeroed_array(COMPUTER_LINES * sizeof(ComputerTextLine),"..\\astro\\computer.cpp",0x2ed);
   if (this->lines == 0) {
-    sttng_fatal_error(6,"ALLOCATELINES()",config_error_exit_code());
+    sttng_fatal_error(EXIT_OUT_OF_MEMORY,"ALLOCATELINES()",config_error_exit_code());
   }
   this->entry_count = *this->database;
   this->entry_offsets = this->database + 1;
@@ -828,7 +833,7 @@ void Computer::draw_entry(ComputerDbEntry *entry)
     crt_strncpy(line,text,length);
     line[length] = 0;
     astgrid_draw_centered_text(0x19f,y,line);
-    y += 0x11;
+    y += TEXT_ROW_HEIGHT;
     i++;
   }
   if (entry->has_picture) {
@@ -847,11 +852,11 @@ void Computer::draw_entry(ComputerDbEntry *entry)
     screen_draw_image(left,y,image);
     screen_mark_dirty(left,y,left + width,y + height);
     y += height + 10;
-    g_computer_screen->text_rows = 0x10 - (height + 8) / 0x11;
+    g_computer_screen->text_rows = TEXT_ROWS - (height + 8) / TEXT_ROW_HEIGHT;
   }
   else {
-    g_computer_screen->text_rows = 0x10;
-    y += 0x11;
+    g_computer_screen->text_rows = TEXT_ROWS;
+    y += TEXT_ROW_HEIGHT;
   }
   i = this->text_scroll;
   while (i < this->body_lines && y < PAGE_BOTTOM) {
@@ -860,7 +865,7 @@ void Computer::draw_entry(ComputerDbEntry *entry)
     crt_strncpy(line,text,length);
     line[length] = 0;
     screen_draw_text(200,y,line);
-    y += 0x11;
+    y += TEXT_ROW_HEIGHT;
     i++;
   }
   screen_restore_text_state();
@@ -1036,8 +1041,8 @@ void *Computer::wrap_tricorder_text(ComputerDbEntry *entry,int pixel_width)
     NEXT_LINE();
   }
   lines[count++] = 0;
-  result = util_alloc_zeroed_array(size_t(count * 4),"..\\astro\\computer.cpp",0x5f4);
-  memcpy(result,lines,count * 4);
+  result = util_alloc_zeroed_array(size_t(count * sizeof(char *)),"..\\astro\\computer.cpp",0x5f4);
+  memcpy(result,lines,count * sizeof(char *));
   return result;
 }
 
@@ -1073,7 +1078,7 @@ void Computer::list_children()
       this->selected_row = -1;
     }
   }
-  row = 0xe;
+  row = LIST_ROWS - 1;
   while (this->rows[row].is_child) row--;
   for (i = row + 1; i < LIST_ROWS; i++) {
     SET_ROW(i, 0, 0, 0, 0);
@@ -1225,7 +1230,7 @@ void *Computer::record_reading(int reading_id)
   entry_id = computer_entry_of_reading(reading_id);
   folder_id = computer_folder_of_reading(reading_id);
   if (entry_id == -1) {
-    sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+    sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
   }
   if (!known) {
     this->set_entry_hidden((short)entry_id,0);

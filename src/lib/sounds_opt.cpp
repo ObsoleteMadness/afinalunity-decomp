@@ -9,6 +9,7 @@
  *  decoded while it plays. The ambient track is a normal stream, or one looping driver sample ("Direct") when it fits in memory.
  */
 
+#include "exit_codes.h"
 #include "minmax.h"
 #include "codes.h"
 #include "keys.h"
@@ -31,6 +32,11 @@
 #include "sprite.h"
 #include "sttng.h"
 #include "util.h"
+#define BITS_8 8
+#define BITS_16 16
+#define SILENCE_8 0x80                   /**< the middle of an 8 bit sample */
+#define SPRITE_SOUND_HEADER 0x1c         /**< a sound inside a sprite file: bytes before its samples */
+enum SoundSetup { MixerBufferBytes = 0x1000, MixerRate = 22050, AmbientSampleId = 0x14, AmbientStreamId = 601, AdpcmRatio = 4 /* an ADPCM byte is two 16 bit samples */, SilenceBytes = 0x80 };
 #define PAN_LAST 0xffff
 #define PAN_CENTRED 0x7fff
 #define SOUND_CUE_SLOTS 60              /**< entries of g_sound_cues */
@@ -223,7 +229,7 @@ int sounds_init(void)
     sosDIGIInitSystem((LPSTR)g_cd_path, 0);
     error = sosDIGIInitDriver(g_sound_driver_id, (_SOS_HARDWARE __far *)&hardware, (_SOS_INIT_DRIVER __far *)&init, (LPWORD)&g_sound_driver);
     if (error != 0) {
-      sttng_fatal_error(4, "sosDIGIInitDriver", error);
+      sttng_fatal_error(EXIT_SOUND_ERROR, "sosDIGIInitDriver", error);
     }
   }
   g_movie_sound_driver = g_sound_driver;
@@ -239,7 +245,7 @@ int sounds_init(void)
   }
   g_free_slot_count = SlotCount;
   if (g_sound_caps.wBitsPerSample == 8) {
-    memset(g_silence, 0x80, sizeof(g_silence));
+    memset(g_silence, SILENCE_8, sizeof(g_silence));
   }
   else {
     memset(g_silence, 0, sizeof(g_silence));
@@ -259,9 +265,9 @@ void sounds_shutdown(void)
         sosDIGIUnLockMemory();
         error = sosDIGIUnInitDriver(g_sound_driver, 1, 1);
         if (error != 0)
-            sttng_fatal_error(4, "sosDIGIUnInitDriver", error);
+            sttng_fatal_error(EXIT_SOUND_ERROR, "sosDIGIUnInitDriver", error);
         if (error != 0)
-            sttng_fatal_error(4, "sosDIGIUnInitSystem", error);
+            sttng_fatal_error(EXIT_SOUND_ERROR, "sosDIGIUnInitSystem", error);
         sounds_unlock_streamer();
     }
 }
@@ -299,12 +305,12 @@ DosSample *sound_load_sample(char *filename, char decode, signed char loop)
       return 0;
     }
     resmgr_stream_read(resource, packed, size);
-    size *= 4;
+    size *= AdpcmRatio;
     state[0].flags = 0;
     state[0].codec = ADPCM_CODEC;
     state[0].reserved = 0;
     state[0].padding = 0;
-    state[0].sample_bits = g_sound_caps.wBitsPerSample == 8 ? 8 : 16;
+    state[0].sample_bits = g_sound_caps.wBitsPerSample == 8 ? BITS_8 : BITS_16;
     if (format & FormatMono) {
       adpcm_decode_mono(packed, sample->buffer, size, state);
     }
@@ -498,7 +504,7 @@ char sound_is_playing(DosSample *handle)
         playing = sosDIGISampleDone(g_sound_driver, g_slot_handles[sample->slot]) == 0;
         if (playing && sample->state == (char)Playing) {
             int position = sosDIGIGetBytesProcessed(g_sound_driver, g_slot_handles[sample->slot]);
-            if (position >= ((sample->format & FormatAdpcm) ? sample->length * 4 : sample->length))
+            if (position >= ((sample->format & FormatAdpcm) ? sample->length * AdpcmRatio : sample->length))
                 sound_stop(sample);
         }
     }
@@ -623,7 +629,7 @@ void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int
     return;
   }
   format = sounds_format_of_name(filename);
-  size = file_size * ((format & FormatAdpcm) ? 4 : 1);
+  size = file_size * ((format & FormatAdpcm) ? AdpcmRatio : 1);
   if (size > MaxResidentAmbient) {
     int bytes = file_size;
     if (AmbientBufferBytes <= bytes) {
@@ -685,7 +691,7 @@ void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int
     sample->decode.codec = ADPCM_CODEC;
     sample->decode.reserved = 0;
     sample->decode.padding = 0;
-    sample->decode.sample_bits = g_sound_caps.wBitsPerSample == 8 ? 8 : 16;
+    sample->decode.sample_bits = g_sound_caps.wBitsPerSample == 8 ? BITS_8 : BITS_16;
     if (FormatMono & format) {
       adpcm_decode_mono(packed, sample->buffer, size, &sample->decode);
     }
@@ -723,7 +729,7 @@ void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int
   }
   request->lpCallback = 0;
   request->wSamplePort = 0;
-  request->wSampleID = 0x14;
+  request->wSampleID = AmbientSampleId;
   request->lpSamplePtr = (LPSTR)sample->buffer;
   request->dwSampleSize = g_sound_caps.wBitsPerSample == 8 ? sample->buffer_size / 2 : sample->buffer_size;
   sample->slot = sosDIGIStartSample(g_sound_driver, (_SOS_START_SAMPLE __far *)request);
@@ -760,12 +766,12 @@ void sounds_enable_ambient(char enable)
                 }
                 else {
                     sound_free_sample(g_ambient_sample);
-                    g_ambient_sample = sound_open_stream(601, g_ambient_name, g_ambient_loops, g_ambient_loop_offset,
+                    g_ambient_sample = sound_open_stream(AmbientStreamId, g_ambient_name, g_ambient_loops, g_ambient_loop_offset,
                                                          g_ambient_volume * g_music_volume / MaxVolume);
                 }
             }
             else {
-                g_ambient_sample = sound_open_stream(601, g_ambient_name, g_ambient_loops, g_ambient_loop_offset,
+                g_ambient_sample = sound_open_stream(AmbientStreamId, g_ambient_name, g_ambient_loops, g_ambient_loop_offset,
                                                      g_ambient_volume * g_music_volume / MaxVolume);
             }
         }
@@ -811,8 +817,8 @@ int sounds_fill_playback_buffer(DosSample *sample)
   }
   if (sample->remaining > 0) {
     if (sample->format & FormatAdpcm) {
-      out_bytes = MIN(SlotBufferBytes, sample->remaining * 4);
-      in_bytes = out_bytes / 4;
+      out_bytes = MIN(SlotBufferBytes, sample->remaining * AdpcmRatio);
+      in_bytes = out_bytes / AdpcmRatio;
       if (sample->format & FormatMono) {
         decode = adpcm_decode_mono;
       }
@@ -829,10 +835,10 @@ int sounds_fill_playback_buffer(DosSample *sample)
             decode(sample->read, buffer, out_bytes, &sample->decode);
           }
           else {
-            decode(sample->read, buffer, before_loop * 4, &sample->decode);
+            decode(sample->read, buffer, before_loop * AdpcmRatio, &sample->decode);
             sample->loop_decode = sample->decode;
             sample->loop_decode_copy = sample->decode_copy;
-            decode(sample->read + before_loop, buffer + before_loop * 4, out_bytes - before_loop * 4, &sample->decode);
+            decode(sample->read + before_loop, buffer + before_loop * AdpcmRatio, out_bytes - before_loop * AdpcmRatio, &sample->decode);
           }
         }
         else {
@@ -960,7 +966,7 @@ void sounds_start_stream(DosSample *sample, char state)
         sample->decode.codec = ADPCM_CODEC;
         sample->decode.reserved = 0;
         sample->decode.padding = 0;
-        sample->decode.sample_bits = g_sound_caps.wBitsPerSample == 8 ? 8 : 16;
+        sample->decode.sample_bits = g_sound_caps.wBitsPerSample == 8 ? BITS_8 : BITS_16;
         if (!(sample->format & FormatMono))
             sample->decode_copy = sample->decode;
         sample->loop_decode = sample->decode;
@@ -971,7 +977,7 @@ void sounds_start_stream(DosSample *sample, char state)
     request->sampleIsLast = 1;
     g_slot_requests[sample->slot][1] = g_slot_requests[sample->slot][0];
     if (g_sound_caps.wBitsPerSample == 8)
-        memset(g_slot_buffers[sample->slot][0], 0x80, SlotBufferBytes);
+        memset(g_slot_buffers[sample->slot][0], SILENCE_8, SlotBufferBytes);
     sounds_fill_playback_buffer(sample);
     request->wSampleID = sample->slot;
     request->lpSamplePtr = (LPSTR)g_slot_buffers[sample->slot][0];
@@ -1082,9 +1088,9 @@ void __far __cdecl sounds_stream_callback(WORD driver, WORD reason, WORD sample)
         }
         else if (done->sampleIsLast == 0) {
             if (g_sound_caps.wBitsPerSample == 8)
-                done->dwSampleSize = 0x80;
+                done->dwSampleSize = SilenceBytes;
             else
-                done->dwSampleSize = 0x100;
+                done->dwSampleSize = 2 * SilenceBytes;
             done->lpSamplePtr = (LPSTR)g_silence;
             sosDIGIContinueSample(g_sound_driver, sample, (_SOS_START_SAMPLE __far *)done);
         }
@@ -1209,9 +1215,9 @@ int sounds_fade_palette_step(void)
     }
     src = &g_palette[0].r;
     dst = g_faded_palette;
-    for (i = 0; i < 0x300; i++)
+    for (i = 0; i < (int)PALETTE_BYTES; i++)
         *dst++ = *src++ * g_palette_level / FadeSteps;
-    cpputils_set_palette(g_faded_palette, 0x100, 0, 1);
+    cpputils_set_palette(g_faded_palette, PALETTE_COLORS, 0, 1);
     return 1;
 }
 
@@ -1273,7 +1279,7 @@ DosSample *sounds_play_sprite_sound(int *chunk, int size, char *name)
   data++;
   channels = *data++;
   volume = *data++;
-  volume = volume * 0x7fff;
+  volume = volume * MaxVolume;
   volume = volume / 100;
   loop = *data;
   data += 2;
@@ -1305,7 +1311,7 @@ DosSample *sounds_play_sprite_sound(int *chunk, int size, char *name)
   sample->resource = -1;
   sample->buffered = 0;
   sample->loop_offset = 0;
-  length = size - 0x1c;
+  length = size - SPRITE_SOUND_HEADER;
   sample->length = length;
   sample->state = loop ? LoopQueued : Queued;
   sample->format = FormatAdpcm;

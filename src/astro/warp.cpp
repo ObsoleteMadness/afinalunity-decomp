@@ -11,6 +11,10 @@
 #include "globals.h"
 #include "runtime.h"
 #include "diff.h"
+/** Which drive a power estimate is for. */
+#define ENGINE_IMPULSE 1
+#define ENGINE_WARP 2
+#define NEVER_YEARS 999                  /**< travel time of a ship that does not move */
 #define IMPULSE_FULL 10                 /**< a speed up to this is impulse, in tenths of full impulse; above it, warp * 100 */
 /** The time of a journey, counted in 10000ths of a year; what is left of the last one in 11415ths of an hour. */
 enum { UNITS_A_YEAR = 10000, UNITS_A_MONTH = 833, UNITS_A_DAY = 27, PARTS_AN_HOUR = 11415, PARTS_A_MINUTE = 190, PARTS_A_SECOND = 3 };
@@ -305,7 +309,7 @@ void astro_estimate_travel_time(const WarpFuelState *state, int speed, double di
   *minutes = 0;
   *seconds = 0;
   if (speed == 0) {
-    *years = 999;
+    *years = NEVER_YEARS;
   }
   else {
     if (speed != 0 && speed <= IMPULSE_FULL) {
@@ -391,7 +395,7 @@ int astro_estimate_engine_power(const WarpFuelState *state, int speed, int engin
   }
 
   if (speed != 0 && speed <= IMPULSE_FULL) {
-    if (engine == 2) {
+    if (engine == ENGINE_WARP) {
       remaining_power = astro_normalize_engine_power(state, 2, 5);
       return remaining_power;
     }
@@ -480,7 +484,7 @@ uint astro_warp_power_rate(const WarpFuelState *state, int speed, int engine)
 
   if (speed != 0 && speed <= IMPULSE_FULL) {
     impulse_index = speed - 1;
-    if (engine == 1) {
+    if (engine == ENGINE_IMPULSE) {
       return g_impulse_speed_power_rates[(short)impulse_index];
     }
     return 0;
@@ -489,7 +493,7 @@ uint astro_warp_power_rate(const WarpFuelState *state, int speed, int engine)
   whole_warp = speed / WARP(1);
   tenth_warp = (speed - (speed / WARP(1)) * WARP(1)) / 10;
   if ((short)whole_warp == WARP_TABLE_TENTHS) {
-    if (engine == 1) {
+    if (engine == ENGINE_IMPULSE) {
       return g_warp9_impulse_power_rates[(short)tenth_warp];
     }
     return g_warp9_warp_power_rates[(short)tenth_warp];
@@ -498,7 +502,7 @@ uint astro_warp_power_rate(const WarpFuelState *state, int speed, int engine)
   {
     uint power_rate;
     uint whole_warp_rate;
-    if (engine == 1) {
+    if (engine == ENGINE_IMPULSE) {
       whole_warp_rate = g_whole_warp_impulse_power_rates[(short)whole_warp];
     }
     else {
@@ -564,13 +568,13 @@ double astro_normalize_engine_power(const WarpFuelState *state,int engine,int sc
   int full_reserve;
   int reserve;
   
-  if (engine == 1) {
+  if (engine == ENGINE_IMPULSE) {
     reserve = state->impulse_power;
-    full_reserve = 2000000000;
+    full_reserve = FULL_IMPULSE_POWER;
   }
   else {
     reserve = state->warp_power;
-    full_reserve = 200000000;
+    full_reserve = FULL_WARP_POWER;
   }
   if (reserve == full_reserve) {
     scaled_power = astro_warp_integer_power((int)state,10,scale);

@@ -29,6 +29,15 @@
 #include "util.h"
 #include "draft_compat.h"
 #include "cues.h"
+#define SHIELD_HOLDS 40                  /**< a shield with this much power takes any hit */
+#define MOST_FRAMES_COUNTED 30           /**< a beam's damage each frame is smaller at more frames a second, up to this */
+#define BEAM_WEAR 35
+#define TORPEDO_PASSES 20                /**< a torpedo goes through a shield with less power, */
+#define TORPEDO_DRAIN 25                 /**< and takes this from a stronger one */
+#define WRECKED_PENALTY 25               /**< added to the roll when the shield's unit is broken twice over */
+#define DECKS_A_GROUP 8
+#define BLAST_NO_EFFECT 20               /**< rolls below this do nothing, */
+#define BLAST_DESTROYS 60                /**< and those below this destroy the unit */
 enum LeakScale { LEAK_FULL, LEAK_HALF, LEAK_QUARTER };   /* how much a shield lets through; only LEAK_FULL is ever asked for */
 #define ROLLED_UNDER(percent) ((int)util_random_below(100) < (percent))
 
@@ -142,7 +151,7 @@ void SHIPUNIT::apply_beam_hit(int shield_number, int hit_power)
   }
 
   if (state.shield) {
-    if (state.shield->power >= 40 || state.shield->power < (hit_power >> 1)) {
+    if (state.shield->power >= SHIELD_HOLDS || state.shield->power < (hit_power >> 1)) {
     if (state.shield->power >= hit_power) {
       state.shield->power -= hit_power;
       if (state.play_audio)
@@ -187,14 +196,14 @@ void SHIPUNIT::apply_beam_hit(int shield_number, int hit_power)
       do {
         state.units = units_filter_by_zone(this->zones[state.shield_index], state.unit_group);
         if (state.units) {
-          if (SECONDS(1) / g_frame_ticks > 30)
+          if (SECONDS(1) / g_frame_ticks > MOST_FRAMES_COUNTED)
             state.decay_limit = 30;
           else
             state.decay_limit = SECONDS(1) / g_frame_ticks;
           if (state.decay_limit < 1) {
             state.bounded_decay = 1;
           } else {
-            if (SECONDS(1) / g_frame_ticks > 30)
+            if (SECONDS(1) / g_frame_ticks > MOST_FRAMES_COUNTED)
               state.maximum_decay = 30;
             else
               state.maximum_decay = SECONDS(1) / g_frame_ticks;
@@ -286,7 +295,7 @@ void SHIPUNIT::apply_torpedo_hit(int shield_num, int unused_arg)
   if (shield_unit == 0) {
     return;
   }
-  if (shield_unit->power < 0x14) {
+  if (shield_unit->power < TORPEDO_PASSES) {
     int roll;
     if (g_unit_damage_deadlines[g_scanner_channel] < g_game_clock) {
       crt_sprintf(msg_buf, "Photon torpedo penetrated %s\n", shield_unit);
@@ -295,7 +304,7 @@ void SHIPUNIT::apply_torpedo_hit(int shield_num, int unused_arg)
     }
     roll = util_random_below(100);
     if (shield_unit->damage_capacity * 2 < shield_unit->damage) {
-      roll += 0x19;
+      roll += WRECKED_PENALTY;
     }
     if (ship_obj->damage_effects != 0) {
       fx_apply_damage_texture(ship_obj, util_random_below(ship_obj->damage_effects->count - 1));
@@ -308,35 +317,35 @@ void SHIPUNIT::apply_torpedo_hit(int shield_num, int unused_arg)
       }
     }
     int deck_group;
-    if (shield_unit->damage >= shield_unit->damage_capacity - 5 &&
+    if (shield_unit->damage >= shield_unit->damage_capacity - 5 /* nearly gone */ &&
         ((0.0f < ship_obj->motion.speed) ? ship_obj->motion.speed : -ship_obj->motion.speed) < 1.0) {
-      if (roll < 0x32) {
+      if (roll < 50) {
         camera_request(ship_obj, CAMERA_ON_SHIP_DESTROYED, ship_obj->view_flags | CAMERA_RANK_DESTROYED);
         fx_ship_destroyed(ship_obj);
         ai_ship_reports(ship_obj);
         return;
       }
-    } else if (roll < 0x19) {
+    } else if (roll < 25) {
       deck_group = 0;
-      crt_sprintf(msg_buf, "Photon penetration of deck %d.", util_random_below(8));
+      crt_sprintf(msg_buf, "Photon penetration of deck %d.", util_random_below(DECKS_A_GROUP));
       scanner_add_message(g_scanner_channel, msg_buf);
       slot_list = units_filter_by_zone(this->zones[shield_idx], deck_group);
       CONCUSSION(slot_list);
-    } else if (roll < 0x32) {
+    } else if (roll < 50) {
       deck_group = 1;
-      crt_sprintf(msg_buf, "Photon penetration of deck %d.", util_random_below(8) + 8);
+      crt_sprintf(msg_buf, "Photon penetration of deck %d.", util_random_below(DECKS_A_GROUP) + DECKS_A_GROUP);
       scanner_add_message(g_scanner_channel, msg_buf);
       slot_list = units_filter_by_zone(this->zones[shield_idx], 0);
       CONCUSSION(slot_list);
       slot_list = units_filter_by_zone(this->zones[shield_idx], deck_group);
       CONCUSSION(slot_list);
-    } else if (roll < 0x4b) {
+    } else if (roll < 75) {
       deck_group = 2;
-      crt_sprintf(msg_buf, "Photon penetration of deck %d.", util_random_below(8) + 0x10);
+      crt_sprintf(msg_buf, "Photon penetration of deck %d.", util_random_below(DECKS_A_GROUP) + 2 * DECKS_A_GROUP);
       scanner_add_message(g_scanner_channel, msg_buf);
       slot_list = units_filter_by_zone(this->zones[shield_idx], deck_group);
       CONCUSSION(slot_list);
-    } else if (roll > 0x4b) {
+    } else if (roll > 75) {
       scanner_add_message(g_scanner_channel, "Photon penetration of ship core.");
       this->roll_system_failures(0);
     }
@@ -351,12 +360,12 @@ void SHIPUNIT::apply_torpedo_hit(int shield_num, int unused_arg)
       return;
     }
     roll = util_random_below(100);
-    if (roll < 0x14) {
+    if (roll < BLAST_NO_EFFECT) {
       scanner_add_message(g_scanner_channel, "Weapon blast was ineffective.");
       ai_ship_reports(ship_obj);
       return;
     }
-    if (roll < 0x3c) {
+    if (roll < BLAST_DESTROYS) {
       hit_unit->damage = hit_unit->damage_capacity;
       hit_unit->power = 0;
     } else {
@@ -369,7 +378,7 @@ void SHIPUNIT::apply_torpedo_hit(int shield_num, int unused_arg)
     scanner_add_message(g_scanner_channel, msg_buf);
     camera_request(ship_obj, CAMERA_ON_SHIP_HIT, ship_obj->view_flags | CAMERA_RANK_HIT);
   } else {
-    shield_unit->power -= 0x19;
+    shield_unit->power -= TORPEDO_DRAIN;
     if (g_unit_damage_deadlines[g_scanner_channel] < g_game_clock) {
       crt_sprintf(msg_buf, "Photon torpedo repelled by %s\n", shield_unit, shield_unit->power);
       scanner_add_message(g_scanner_channel, msg_buf);

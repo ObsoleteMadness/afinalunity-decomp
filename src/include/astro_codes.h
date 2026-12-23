@@ -29,6 +29,7 @@ enum PlanetClass {
 
 /** A star's class is one of these plus 0..9. */
 enum StarClass { STAR_O = 0, STAR_B = 10, STAR_A = 20, STAR_F = 30, STAR_G = 40, STAR_K = 50, STAR_M = 60 };
+#define STAR_SUBCLASSES 10
 
 /** Buttons of the astrogation screen's display panel. */
 enum AstroDisplayButton {

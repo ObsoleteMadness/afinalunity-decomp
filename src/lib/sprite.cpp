@@ -38,6 +38,11 @@
 #include "util.h"
 #include "draft_compat.h"
 #include "screen_size.h"
+#define SPRITE_ANIMATIONS_AT 12          /**< a sprite file: where the table of animations starts; its offsets count from the file's start */
+#define BLOCK_HEADER 8                   /**< a block's kind and length come before its data */
+#define PICTURE_HEADER 4                 /**< a picture's width and height */
+#define BIG_PICTURE 0x10000              /**< larger ones are not kept between frames */
+#define FAR_SCALE 150                    /**< a walker smaller than this moves more slowly */
 #define IMAGE_BY_LINES 0xd              /**< first byte of an image that is packed line by line [inf] */
 #define SHIFT_KEYS 3                    /**< of the BIOS shift state: either shift key, which makes walkers hurry */
 #define LONGEST_HURRY 0x40              /**< updates that the shift key can skip in a row */
@@ -99,10 +104,10 @@ void sprite_load_names(void)
   g_sprite_lst = (int *)resmgr_load("SPRITE.LST",resource_size_unused());
   name = (char *)g_sprite_lst;
   g_sprite_name_count = *g_sprite_lst;
-  name += 4;
+  name += sizeof(int);
   g_sprite_name_table = (char **)mem_alloc(g_sprite_name_count << 2,"SprName","..\\lib\\sprite.cpp",0x3d);
   if (g_sprite_name_table == 0) {
-    sttng_fatal_error(6,"SpriteFileName",g_sprite_name_count << 2);
+    sttng_fatal_error(EXIT_OUT_OF_MEMORY,"SpriteFileName",g_sprite_name_count << 2);
   }
   for (i = 0; i < g_sprite_name_count; ++i) {
     g_sprite_name_table[i] = name;
@@ -126,7 +131,7 @@ void sprite_free_names(void)
 /** Reads the head of a .SPR file: its mark, the list of animations when it has one, and where the script starts. */
 #define READ_SPRITE_HEADER(data) \
   if (*data != 'SPRT') { \
-    sttng_fatal_error(1,"Internal Error\n",config_error_exit_code()); \
+    sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code()); \
   } \
   *data++; \
   data += 2; \
@@ -315,7 +320,7 @@ void Sprite::set_animation(int animation)
         this->flags |= WIN_MOVED;
       }
       this->animation = animation;
-      this->cursor = (char *)this->animations - 0xc + this->animations[animation];
+      this->cursor = (char *)this->animations - SPRITE_ANIMATIONS_AT + this->animations[animation];
       this->update_object();
     }
   }
@@ -367,7 +372,7 @@ void Sprite::grab_picture(short *picture,WindowBackingStore **saved)
   cpputils_fill_rect(this->saved->left,this->saved->top,this->saved->left + width,this->saved->top + height,TRANSPARENT_COLOR);
   if ((this->state & SPRITE_FIXED_IMAGE) == 0) {
     if (this->state & SPRITE_IS_SCALED) {
-      size = this->image_width * this->image_height + 4;
+      size = this->image_width * this->image_height + PICTURE_HEADER;
       pixels = (byte *)mem_alloc(size + 0x10,"getpic","..\\lib\\sprite.cpp",0x16a);
       image_unpack(this->image_width,this->image_height,this->state & SPRITE_SPEAKING ? this->mark_image : this->image,pixels);
       screen_draw_scaled(this->saved->left,this->saved->top,pixels,size,this->scale,0,0);
@@ -742,7 +747,7 @@ void Sprite::run_script()
       break;
     case 'JUMP':
       if (this->animations[block->data[0]] != 0) {
-        cursor = (char *)this->animations - 0xc + this->animations[block->data[0]];
+        cursor = (char *)this->animations - SPRITE_ANIMATIONS_AT + this->animations[block->data[0]];
         this->animation = block->data[0];
       }
       else {
@@ -768,7 +773,7 @@ void Sprite::run_script()
         sound_free_sample(this->sound);
       }
       if (g_admin_sprite == 0) {
-        this->sound = sounds_play_sprite_sound((int *)(cursor + 8),length - 8,this->file_end != 0 ? this->file_end : "hack");
+        this->sound = sounds_play_sprite_sound((int *)(cursor + BLOCK_HEADER),length - BLOCK_HEADER,this->file_end != 0 ? this->file_end : "hack");
       }
       else {
         this->sound = 0;
@@ -784,7 +789,7 @@ void Sprite::run_script()
       }
       if (g_admin_sprite == 0) {
         if (this->sound == 0) {
-          this->sound = sound_open_stream(0,(char *)&block->data[2],*&block->data[1],0,(block->data[0] * 0x7fff) / 100);
+          this->sound = sound_open_stream(0,(char *)&block->data[2],*&block->data[1],0,(block->data[0] * FULL_VOLUME) / 100);
         }
         else {
           sound_stop(this->sound);
@@ -813,7 +818,7 @@ void Sprite::run_script()
       cursor += length;
       break;
     case 'RGBP':
-      cpputils_set_palette(cursor + 8,0x100,0,0);
+      cpputils_set_palette(cursor + BLOCK_HEADER,PALETTE_COLORS,0,0);
       cursor += length;
       break;
     case 'SNDW':
@@ -829,8 +834,8 @@ void Sprite::run_script()
       this->animations = (int *)&block->data[1];
       this->animation = -1;
       this->frame = 0;
-      this->cursor = (char *)block + this->animation_count * 4 + 0xc;
-      cursor += (this->animation_count + 3) * 4;
+      this->cursor = (char *)block + this->animation_count * sizeof(int) + SPRITE_ANIMATIONS_AT;
+      cursor += (this->animation_count + SPRITE_ANIMATIONS_AT / sizeof(int)) * sizeof(int);
       break;
     case 'POSN':
       if (this->state & SPRITE_SPEAKING) {
@@ -916,7 +921,7 @@ void Sprite::cache_image(byte *image,int always)
       size = this->image_width * this->image_height + 0xf;
       cache = this->cache;
       if (cache == 0 || cache->capacity < size) {
-        if (size > 0x10000) if (always == 0) {
+        if (size > BIG_PICTURE) if (always == 0) {
           if (cache != 0) {
             mem_free(cache,"..\\lib\\sprite.cpp",0x3e9);
             this->cache = 0;
@@ -977,8 +982,8 @@ int sprite_draw(NewwinsWindow *,WinHandler *handler)
     else {
       if ((sprite->state & SPRITE_SPEAKING) == 0 || (sprite->state & SPRITE_SPEECH_ONLY) == 0) {
         if (sprite->state & SPRITE_IS_SCALED) {
-          size = sprite->image_width * sprite->image_height + 4;
-          if (size > 8) {
+          size = sprite->image_width * sprite->image_height + PICTURE_HEADER;
+          if (size > PICTURE_HEADER + 4) {
             sprite->cache_image(sprite->state & SPRITE_SPEAKING ? sprite->mark_image : sprite->image,1);
             screen_draw_scaled(left,top,&sprite->cache->width,size,sprite->scale,0,0);
           }
@@ -996,7 +1001,7 @@ int sprite_draw(NewwinsWindow *,WinHandler *handler)
       if (sprite->state & SPRITE_SPEAKING) {
         byte *pixels;
         if (sprite->state & SPRITE_IS_SCALED) {
-          size = sprite->image_width * sprite->image_height + 4;
+          size = sprite->image_width * sprite->image_height + PICTURE_HEADER;
           pixels = (byte *)mem_alloc(size + 0x10,"sprt","..\\lib\\sprite.cpp",0x445);
           image_unpack(sprite->speech_width,sprite->speech_height,sprite->image,pixels);
           int speech_width = SPRITE_SCALE(sprite, sprite->speech_width);
@@ -1099,7 +1104,7 @@ void SpriteTable::update_all(int mode)
 
           difference_x = abs(path->waypoints[path->next_waypoint].x - path->x);
           difference_y = abs(path->waypoints[path->next_waypoint].y - path->y);
-          speed_divisor = (int)sprite->get_scale() < 0x96 ? 8 : 10;
+          speed_divisor = (int)sprite->get_scale() < FAR_SCALE ? 8 : 10;
           if (difference_x >= difference_y) {
             if (difference_x == 0) {
               step_y = 0;

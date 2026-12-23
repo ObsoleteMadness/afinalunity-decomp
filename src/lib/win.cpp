@@ -1,5 +1,6 @@
 /** @file win.cpp */
 
+#include "exit_codes.h"
 #include "minmax.h"
 #include "keys.h"
 #include "platform.h"
@@ -26,6 +27,23 @@ extern int g_mono_enabled;  /**< DOS 0x1896ac */
 
 
 #include "mono.h"
+#define MONO_NORMAL 7                    /**< attributes: light on dark, */
+#define MONO_BLINKING 0x87               /**< and blinking */
+#define CHAR_SHADED 0xb1                 /**< characters of code page 437 */
+#define CHAR_SOLID 0xdb
+#define CHAR_SMALL_SQUARE 0xfe
+#define NO_KEY 0x100
+#define TITLE_BYTES 18
+#define CRTC_CURSOR_LOW 0xf              /**< a register that keeps what is written, if there is a card */
+#define CRTC_TEST_VALUE 0x2a
+#define RESULT_ORDERS 12
+#define FIELD_LABEL_LENGTH 17
+#define MENU_LABEL_LENGTH 27
+#define MESSAGE_PLACE 20, 5, 40          /**< a message window: column, row, width */
+#define LEFT_BUTTON 5                    /**< columns of its buttons */
+#define MIDDLE_BUTTON 17
+#define RIGHT_BUTTON 28
+#define CLOSE_CORNER 72                  /**< a click right of this in the top row leaves the debug windows */
 #define LEAST_WINDOW_WIDTH 12
 #define MOUSE_UNITS_PER_ROW 19           /**< the mouse's 480 lines on 25 rows of text, */
 #define MOUSE_UNITS_PER_COLUMN 8         /**< and its 640 columns on 80 */
@@ -33,7 +51,7 @@ extern int g_mono_enabled;  /**< DOS 0x1896ac */
 #define MONO_CANCEL 2
 /** Draws a pressed button of a text window as released, after a moment. */
 #define RELEASE_FIELD() \
-  g_mono_attr = 7; \
+  g_mono_attr = MONO_NORMAL; \
   window->draw_field(field,0); \
   delay(0x32)
 
@@ -205,7 +223,7 @@ void mono_debug_init(void)
     g_mono_print_window->kind = MONO_TEXT;
     g_mono_print_window->percent_y = 0x5a;
     g_mono_print_window->percent_x = 0;
-    g_mono_stdio_buf = (char *)mem_alloc(25 * MONO_ROW_BYTES,"Stdio","..\\lib\\win.cpp",0x22b);
+    g_mono_stdio_buf = (char *)mem_alloc(MONO_PAGE_BYTES,"Stdio","..\\lib\\win.cpp",0x22b);
     menu = mono_menu_add("File",0,0);
     mono_menu_add("Save to file",dbgmenu_file_save_to_file,menu);
     mono_menu_add("View file",dbgmenu_file_view_file,menu);
@@ -277,7 +295,7 @@ void mono_debug_shutdown(void)
     g_mono_print_window = 0;
     g_mono_stdio_buf = 0;
     mem_free(g_mono_screen,"..\\lib\\win.cpp",0x290);
-    memset(MONO_PAGE,0,25 * MONO_ROW_BYTES);
+    memset(MONO_PAGE,0,MONO_PAGE_BYTES);
   }
 }
 
@@ -364,12 +382,12 @@ void mono_draw_background(void)
   int offset;
   
   for (offset = 0; offset < MONO_PAGE_BYTES; offset = offset + 2) {
-    MONO_ATTRIBUTE(offset) = 7;
-    MONO_CHARACTER(offset) = 0xb1;
+    MONO_ATTRIBUTE(offset) = MONO_NORMAL;
+    MONO_CHARACTER(offset) = CHAR_SHADED;
   }
   for (offset = 0; offset < MONO_ROW_BYTES; offset = offset + 2) {
-    MONO_ATTRIBUTE(offset) = 7;
-    MONO_CHARACTER(offset) = 0xdb;
+    MONO_ATTRIBUTE(offset) = MONO_NORMAL;
+    MONO_CHARACTER(offset) = CHAR_SOLID;
   }
   g_mono_attr = MONO_INVERSE;
   mono_draw_text(0x47,0,"[RETURN]");
@@ -548,7 +566,7 @@ byte mono_menu_modal_loop(void)
         if (frame.row == 0) {
           mono_menubar_click(frame.column);
         }
-        if (frame.column > 0x48 && frame.row == 0) {
+        if (frame.column > CLOSE_CORNER && frame.row == 0) {
           frame.exit_code = 1;
         }
       }
@@ -557,7 +575,7 @@ byte mono_menu_modal_loop(void)
     if (frame.key != 0 && frame.exit_code == 0) {
       if (g_mono_print_window != 0) {
         if (g_mono_print_window->active != 0) {
-          frame.key = 0x100;
+          frame.key = NO_KEY;
           frame.exit_code = frame.key;
         }
       }
@@ -638,7 +656,7 @@ MonoWindow *mono_window_alloc(int left,int top,int width,int height,char *title)
   window->kind = MONO_FIELDS;
   window->fields = 0;
   if (title == 0) {
-    memset(window->title,0,18);   /* 18 of its 21 bytes [asm] */
+    memset(window->title,0,TITLE_BYTES);   /* 18 of its 21 bytes [asm] */
   }
   else {
     strcpy(window->title,title);
@@ -790,7 +808,7 @@ void MonoWindow::draw_framed(int active)
     g_mono_attr = MONO_INVERSE;
   }
   else {
-    g_mono_attr = 7;
+    g_mono_attr = MONO_NORMAL;
   }
   mono_draw_line(rect.left,rect.top,g_single_frame.horizontal,rect.width);
   for (i = 1; i < rect.height; i++) {
@@ -1085,11 +1103,11 @@ void MonoWindow::resize()
   while (g_mono_mouse->buttons != 0) {
     column = g_mono_mouse->x / MOUSE_UNITS_PER_COLUMN;
     if (column > MONO_COLUMNS) {
-      column = 0x50;
+      column = MONO_COLUMNS;
     }
     row = g_mono_mouse->y / MOUSE_UNITS_PER_ROW;
     if (row > MONO_LAST_ROW) {
-      row = 0x18;
+      row = MONO_LAST_ROW;
     }
     this->width = column - this->left;
     this->height = row - this->top;
@@ -1164,14 +1182,14 @@ void mono_confirm(char *message,char *answer)
   if (g_mono_screen == 0) {
     return;
   }
-  window = mono_window_alloc(0x14,5,0x28,strlen(message) / MESSAGE_WIDTH + 6,"xxx");
+  window = mono_window_alloc(MESSAGE_PLACE,strlen(message) / MESSAGE_WIDTH + 6,"xxx");
   window->kind = MONO_DIALOG;
   lines = 0;
   do {
     ADD_MESSAGE_LINE(message, length);
   } while (strlen(message) >= 1);
-  ADD_MONO_BUTTON(5,lines + 4,"[ OK ]",1);
-  ADD_MONO_BUTTON(0x1c,lines + 4,"[CANCEL]",2);
+  ADD_MONO_BUTTON(LEFT_BUTTON,lines + 4,"[ OK ]",1);
+  ADD_MONO_BUTTON(RIGHT_BUTTON,lines + 4,"[CANCEL]",2);
   g_mono_screen->windows = lists_append(g_mono_screen->windows,window);
   mono_redraw_all();
   do {
@@ -1200,13 +1218,13 @@ void mono_message(char *message)
   if (g_mono_screen == 0) {
     return;
   }
-  window = mono_window_alloc(0x14,5,0x28,strlen(message) / MESSAGE_WIDTH + 6,"xxx");
+  window = mono_window_alloc(MESSAGE_PLACE,strlen(message) / MESSAGE_WIDTH + 6,"xxx");
   window->kind = MONO_DIALOG;
   lines = 0;
   do {
     ADD_MESSAGE_LINE(message, length);
   } while (strlen(message) >= 1);
-  ADD_MONO_BUTTON(0x11,lines + 4,"[ OK ]",1);
+  ADD_MONO_BUTTON(MIDDLE_BUTTON,lines + 4,"[ OK ]",1);
   g_mono_screen->windows = lists_append(g_mono_screen->windows,window);
   mono_redraw_all();
   do {
@@ -1235,17 +1253,17 @@ int mono_prompt(char *message,char *initial,char *result,int length)
   if (g_mono_screen == 0) {
     return 0;
   }
-  window = mono_window_alloc(0x14,5,0x28,strlen(message) / MESSAGE_WIDTH + 8,"xxx");
+  window = mono_window_alloc(MESSAGE_PLACE,strlen(message) / MESSAGE_WIDTH + 8,"xxx");
   window->kind = MONO_DIALOG;
   lines = 0;
   do {
     ADD_MESSAGE_LINE(message, end);
   } while (strlen(message) >= 1);
-  ADD_MONO_BUTTON(5,lines + 6,"[ OK ]",1);
-  ADD_MONO_BUTTON(0x1c,lines + 6,"[CANCEL]",2);
+  ADD_MONO_BUTTON(LEFT_BUTTON,lines + 6,"[ OK ]",1);
+  ADD_MONO_BUTTON(RIGHT_BUTTON,lines + 6,"[CANCEL]",2);
   g_mono_screen->windows = lists_append(g_mono_screen->windows,window);
   mono_redraw_all();
-  g_mono_attr = 7;
+  g_mono_attr = MONO_NORMAL;
   x = 0x14 - length / 2;
   do {
     mono_poll_ui();
@@ -1267,7 +1285,7 @@ void MonoWindow::draw_dialog(int active)
     g_mono_attr = MONO_INVERSE;
   }
   else {
-    g_mono_attr = 7;
+    g_mono_attr = MONO_NORMAL;
   }
   mono_draw_line(rect.left,rect.top,g_double_frame.horizontal,rect.width);
   for (i = 1; i < rect.height; i++) {
@@ -1303,7 +1321,7 @@ MonoField *mono_field_alloc(int x,int y,int width,char *label)
   field->value_size = field->width > 0xa ? field->width + 1 : 0xa;
   memset(field->value,0,field->width + 1);
   if (label != 0) {
-    if (strlen(label) > 0x11) {
+    if (strlen(label) > FIELD_LABEL_LENGTH) {
       mono_print("Label (%s) too large!\n",label);
       field->label_width = 0;
     }
@@ -1481,7 +1499,7 @@ void MonoWindow::highlight_field(MonoField *field)
 {
   g_mono_attr = MONO_INVERSE;
   this->draw_fields(1);
-  g_mono_attr = 7;
+  g_mono_attr = MONO_NORMAL;
   this->draw_field(field,1);
   do {
     mono_poll_ui();
@@ -1616,12 +1634,12 @@ MonoMenu *mono_menu_add(char *label,void *action,MonoMenu *parent)
   if (menu == 0) {
     mono_print("%s\n","Could not allocate menu item.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\lib\\win.cpp",0x95f);
-    sttng_fatal_error(0,"Could not allocate menu item.",config_error_exit_code());
+    sttng_fatal_error(EXIT_MESSAGE,"Could not allocate menu item.",config_error_exit_code());
   }
-  if (strlen(label) > 0x1b) {
+  if (strlen(label) > MENU_LABEL_LENGTH) {
     mono_print("%s\n","Menu label too long!");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\lib\\win.cpp",0x962);
-    sttng_fatal_error(0,"Menu label too long!",config_error_exit_code());
+    sttng_fatal_error(EXIT_MESSAGE,"Menu label too long!",config_error_exit_code());
   }
   strcpy(menu->label,label);
   menu->action = action;
@@ -1704,7 +1722,7 @@ void mono_menubar_click(int column)
     menu = (MonoMenu *)node->data;
     if (column >= x && x + menu->width >= column) {
       chosen = menu;
-      g_mono_attr = 7;
+      g_mono_attr = MONO_NORMAL;
       mono_draw_text(x,0,chosen->label);
       break;
     }
@@ -1753,7 +1771,7 @@ void mono_dropdown(MonoMenu *menu,int x)
       if (node == 0) {
         break;
       }
-      g_mono_attr = 7;
+      g_mono_attr = MONO_NORMAL;
       entry = (MonoMenu *)node->data;
       if (entry->label[0] != '-') {
         mono_draw_text(x + 1,row,entry->label);
@@ -1910,11 +1928,11 @@ void MonoWindow::drag_scroll_bar(int bar)
     old_y = this->percent_y;
     column = g_mono_mouse->x / MOUSE_UNITS_PER_COLUMN;
     if (column > MONO_COLUMNS) {
-      column = 0x50;
+      column = MONO_COLUMNS;
     }
     row = g_mono_mouse->y / MOUSE_UNITS_PER_ROW;
     if (row > MONO_LAST_ROW) {
-      row = 0x18;
+      row = MONO_LAST_ROW;
     }
     if (bar == 1) {
       if (column < left) {
@@ -1967,8 +1985,8 @@ int MonoWindow::update_scroll()
   track_x = 0;
   track_y = 0;
   if (this->kind == MONO_TEXT) {
-    widest = 0x50;
-    lines = 0x19;
+    widest = MONO_COLUMNS;
+    lines = MONO_ROWS;
   }
   else {
     for (node = this->fields; node != 0; node = node->next) {
@@ -1978,7 +1996,7 @@ int MonoWindow::update_scroll()
       lines++;
     }
     if (widest > MONO_COLUMNS) {
-      widest = 0x50;
+      widest = MONO_COLUMNS;
     }
   }
   if (lines < this->height && widest < this->width) {
@@ -2162,19 +2180,19 @@ int mono_text_entry(int x,int y,char *initial,char *result,int length)
   accepted = 0;
   memset(text,'.',length - 1);
   text[length - 1] = 0;
-  g_mono_attr = 7;
+  g_mono_attr = MONO_NORMAL;
   mono_draw_text(x,y,text);
   if (initial != 0) {
     strcpy(text,initial);
     count = strlen(initial);
     mono_draw_text(x,y,text);
   }
-  g_mono_attr = 0x87;
+  g_mono_attr = MONO_BLINKING;
   do {
     mono_poll_ui();
     cell = (signed char *)((x + count) * 2 + MONO_PAGE + y * MONO_ROW_BYTES);
     old_character = *cell;
-    *cell = 0xfe;
+    *cell = CHAR_SMALL_SQUARE;
     cell[1] = g_mono_attr;
     cursor_shown = 1;
     control = key = 0;
@@ -2196,7 +2214,7 @@ int mono_text_entry(int x,int y,char *initial,char *result,int length)
       else {
         if (key != 0 && count <= length) {
           *cell = key;
-          cell[1] = 7;
+          cell[1] = MONO_NORMAL;
           text[count] = key;
           text[count + 1] = 0;
           count++;
@@ -2204,7 +2222,7 @@ int mono_text_entry(int x,int y,char *initial,char *result,int length)
         if (control == CHAR_BACKSPACE) {
           if (count != 0) {
             *cell = '.';
-            cell[1] = 7;
+            cell[1] = MONO_NORMAL;
             text[count] = 0;
             count--;
           }
@@ -2253,7 +2271,7 @@ void dbgmenu_file_quit_startrek(void)
   mono_confirm("Are you sure you want to exit?",answer);
   if (!!answer[0]) {
     mono_message("Oh go ahead, you haven\'t listened so far!");
-    sttng_fatal_error(0,"Bye! - Exit through mono_windows()",config_error_exit_code());
+    sttng_fatal_error(EXIT_MESSAGE,"Bye! - Exit through mono_windows()",config_error_exit_code());
   }
   return;
 }
@@ -2274,7 +2292,7 @@ void dbgmenu_file_view_file(void)
       }
       else {
         do {
-          if (crt_fgets(line,0x50,file) != 0) {
+          if (crt_fgets(line,MONO_COLUMNS,file) != 0) {
             mono_print("%s",line);
           }
         } while (feof(file) == 0);
@@ -2471,10 +2489,10 @@ char mono_debug_enabled(void)
   if (g_mono_enabled == 0) {
     return 0;
   }
-  crt_outp(MONO_CRTC_INDEX,0xf);
+  crt_outp(MONO_CRTC_INDEX,CRTC_CURSOR_LOW);
   old = crt_inp(MONO_CRTC_DATA);
-  crt_outp(MONO_CRTC_DATA,0x2a);
-  if (crt_inp(MONO_CRTC_DATA) == 0x2a) {
+  crt_outp(MONO_CRTC_DATA,CRTC_TEST_VALUE);
+  if (crt_inp(MONO_CRTC_DATA) == CRTC_TEST_VALUE) {
     return 1;
   }
   crt_outp(MONO_CRTC_DATA,old);
@@ -2535,15 +2553,15 @@ void mono_show_frame_rate(int ticks)
   crt_sprintf(g_mono_counter_text,"%4d",ticks);
   g_mono_counter_cell = (char *)MONO_PAGE;
   *g_mono_counter_cell = g_mono_counter_text[0];
-  g_mono_counter_cell = (char *)0xb0002;
+  g_mono_counter_cell = (char *)(MONO_PAGE + 1 * 2);
   *g_mono_counter_cell = g_mono_counter_text[1];
-  g_mono_counter_cell = (char *)0xb0004;
+  g_mono_counter_cell = (char *)(MONO_PAGE + 2 * 2);
   *g_mono_counter_cell = g_mono_counter_text[2];
-  g_mono_counter_cell = (char *)0xb0006;
+  g_mono_counter_cell = (char *)(MONO_PAGE + 3 * 2);
   *g_mono_counter_cell = g_mono_counter_text[3];
-  g_mono_counter_cell = (char *)0xb0008;
+  g_mono_counter_cell = (char *)(MONO_PAGE + 4 * 2);
   *g_mono_counter_cell = g_mono_counter_text[4];
-  g_mono_counter_cell = (char *)0xb000a;
+  g_mono_counter_cell = (char *)(MONO_PAGE + 5 * 2);
   *g_mono_counter_cell = g_mono_counter_text[5];
 }
 
@@ -2555,10 +2573,10 @@ void mono_show_status(char *text)
 
   i = 0;
   if (g_mono_enabled != 0) {
-    while (i < 0x28 && *text != (char)0) {
+    while (i < MONO_COLUMNS / 2 && *text != (char)0) {
       g_mono_status_cell = (char *)(i * 2 + MONO_PAGE);
       *g_mono_status_cell++ = *text;
-      *g_mono_status_cell = 7;
+      *g_mono_status_cell = MONO_NORMAL;
       text++;
       i++;
     }
@@ -2575,7 +2593,7 @@ void dbgmenu_combat_target_table(void)
   else {
     if (mono_prompt("Which result order (1-12)?",0,text,4) != 0) {
       order = crt_atoi(text);
-      if ((order < 1) || (0xc < order)) {
+      if ((order < 1) || (RESULT_ORDERS < order)) {
         mono_message("ERROR: Order must be between 1 & 12");
       }
       else {
@@ -2654,7 +2672,7 @@ void dbgmenu_combat_enterprise_table(void)
   else {
     if (mono_prompt("Which result order (1-12)?",0,text,4) != 0) {
       order = crt_atoi(text);
-      if ((order < 1) || (0xc < order)) {
+      if ((order < 1) || (RESULT_ORDERS < order)) {
         mono_message("ERROR: Order must be between 1 & 12");
       }
       else {

@@ -670,7 +670,7 @@ void awayteam_start_arrival_track(void)
   
   world_index = g_vmstate->world + -1;
   if ((world_index < 0) || (6 < world_index)) {
-    sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+    sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
   }
   count = g_arrival_music[world_index].last - g_arrival_music[world_index].first + 1;
   offset = crt_rand() % count;

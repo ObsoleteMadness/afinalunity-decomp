@@ -109,7 +109,7 @@ void resmgr_close_archive(void)
 bool resmgr_exists(char *res_name)
 {
   if (res_name == 0) {
-    sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
+    sttng_fatal_error(EXIT_INTERNAL_ERROR, "Internal Error\n", config_error_exit_code());
   }
   return zip_find(&g_resource_zip, res_name) != 0;
 }
@@ -132,7 +132,7 @@ void *resmgr_load(const char *res_name, int *out_size)
 void resmgr_free(void *res_buf)
 {
   if (res_buf == 0) {
-    sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
+    sttng_fatal_error(EXIT_INTERNAL_ERROR, "Internal Error\n", config_error_exit_code());
   }
   mem_free(res_buf, "..\\lib\\resmgr.cpp", 0x14a);
 }
@@ -285,7 +285,7 @@ MrgFile::~MrgFile()
 void *MrgFile::entry(short index)
 {
   if (index >= this->entry_count) {
-    sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
+    sttng_fatal_error(EXIT_INTERNAL_ERROR, "Internal Error\n", config_error_exit_code());
   }
   return (void *)(this->offsets[index] + ((int)this->offsets - 2));
 }

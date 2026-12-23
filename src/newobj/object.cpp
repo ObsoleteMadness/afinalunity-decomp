@@ -342,7 +342,7 @@ void object_move_in_galaxy()
             move = (GalaxyMove *)node->data;
             object = object_find(move->id);
             if (object == 0) {
-                sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
+                sttng_fatal_error(EXIT_INTERNAL_ERROR, "Internal Error\n", config_error_exit_code());
             }
             elapsed = g_game_clock - move->start;
             if (elapsed >= move->duration) {
@@ -359,13 +359,13 @@ void object_move_in_galaxy()
             object->universe.y = (int)dy + move->from.y;
             object->universe.z = (int)dz + move->from.z;
             if (object->universe.x < 0 || object->universe.x > GALAXY_EDGE) {
-                sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
+                sttng_fatal_error(EXIT_INTERNAL_ERROR, "Internal Error\n", config_error_exit_code());
             }
             if (object->universe.y < 0 || object->universe.y > GALAXY_EDGE) {
-                sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
+                sttng_fatal_error(EXIT_INTERNAL_ERROR, "Internal Error\n", config_error_exit_code());
             }
             if (object->universe.z < 0 || object->universe.z > GALAXY_EDGE) {
-                sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
+                sttng_fatal_error(EXIT_INTERNAL_ERROR, "Internal Error\n", config_error_exit_code());
             }
         }
     }

@@ -20,6 +20,9 @@
 #include "lowlevel.h"
 #include "movie.h"
 #include "sounds.h"
+#define LEAST_COMPUTER 80                /**< percent of the computer that the holodeck needs */
+#define DOOR_SOUND_ID 0x15
+#define MOST_PROGRAMS 40
 
 /* Places on the screen: left, top, right, bottom (or left, top). */
 #define CANCEL_BUTTON 0x1e4, 0x1aa, 0x25c, 0x1d3 /**< where the bridge has VIEWSCREEN */
@@ -72,8 +75,8 @@ int holodeck_run(void)
         return 0;
     }
 
-    HoloProgram programs[40];
-    char *titles[40];
+    HoloProgram programs[MOST_PROGRAMS];
+    char *titles[MOST_PROGRAMS];
     DosSample *soundOn;
     DosSample *soundOff;
     DosSample *soundAck;
@@ -82,7 +85,7 @@ int holodeck_run(void)
     DosSample *doorSample;
 
     window = new (HOLODECK_FILE, 0x59) NewwinsWindow(&g_main_window, 0, 0, 1, 1, 0);
-    doorSample = sound_open_stream(0x15, "holodoor.mac", 0, 0, g_sound_volume);
+    doorSample = sound_open_stream(DOOR_SOUND_ID, "holodoor.mac", 0, 0, g_sound_volume);
     soundOff = sound_load_sample("holooff.mac", 0, 0);
     soundOn = sound_load_sample("holoon.mac", 0, 0);
     soundAck = sound_load_sample("baknwlgd.mac", 0, 0);
@@ -99,7 +102,7 @@ int holodeck_run(void)
     g_choice_position.y = 0x32;
 
     int count;
-    movie_list_seen(&count, (int *)programs, 0x28);
+    movie_list_seen(&count, (int *)programs, MOST_PROGRAMS);
     int index;
     for (index = 0; index < count; ++index) {
         titles[index] = programs[index].title;

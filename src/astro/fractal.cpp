@@ -23,6 +23,20 @@
 #include "draft_compat.h"
 #include "globe.h"
 #include "astro_codes.h"
+#define SURFACE_HEADER 4                 /**< a picture's width and height come before its pixels */
+#define SURFACE_BYTES (256 * 256)
+#define RAMP_LAST 127                    /**< last colour of a palette ramp */
+#define DARKEST 20                       /**< a ramp never ends below this brightness */
+#define SHADE_STEPS 25                   /**< colours of one shade; a globe has four: dark, dim, full and bright */
+#define CRATER_GROUND 0xf0               /**< height of a cratered world before the craters */
+#define MOST_BIG_CRATERS 60
+#define MIDDLE_CRATERS 80
+#define SMALL_CRATERS 1200
+#define LIT_FROM_THE_SIDE 0xc0           /**< brightness of level ground; slopes are lighter or darker */
+#define FARTHER_THAN_ANY 16000           /**< start of a search for the nearest colour */
+#define PIXEL_OUTSIDE 0x80               /**< a globe's pixel that shows no ground */
+#define COLOR_BACKDROP 0xd
+#define ATAN_BEND 0xb400                 /**< corrects the straight line of the arctangent */
 #define MAP_WIDTH 256                    /**< a planet's map: once round it, */
 #define MAP_HEIGHT 168                   /**< pole to pole */
 #define HUE_CIRCLE 240                  /**< all the hues */
@@ -103,18 +117,18 @@ void PlanetGlobe::generate(char show)
   g_fractal_height = this->height;
   this->seed = this->picture + (this->system << 8) + (this->kind << 12);
   class_index = this->seed >> 8;
-  cls = (PlanetLook *)((char *)g_planet_classes + class_index * 0x14);
+  cls = (PlanetLook *)((char *)g_planet_classes + class_index * sizeof(PlanetLook));
   g_fractal_scale = cls->scale * 3.5;
   this->build_palette(cls->detail);
-  this->height_map = this->pixels + 4;
-  memset(this->height_map, 0, 256 * 256);
+  this->height_map = this->pixels + SURFACE_HEADER;
+  memset(this->height_map, 0, SURFACE_BYTES);
   g_fractal_map = this->height_map;
   if (cls->kind == 's')
     cls->kind = 'c';
   if (cls->kind != 'n') {
     this->work_map = (unsigned char *)mem_alloc(this->width * this->width, "fract",
                                           "..\\astro\\fractal.cpp", 0x461);
-    memset(this->work_map, 0, 256 * 256);
+    memset(this->work_map, 0, SURFACE_BYTES);
   }
   crt_srand(this->seed);
   switch (cls->kind) {
@@ -234,50 +248,50 @@ void PlanetGlobe::build_palette(short detail)
       val_from = val_to;
       val_to = t;
     }
-    if (val_to < 0x14)
-      val_to = 0x14;
+    if (val_to < DARKEST)
+      val_to = DARKEST;
     for (i = 0; i < PLANET_COLOURS; i++) {
-      hue = hue_from + (hue_to - hue_from) * i / 0x7f;
-      sat = sat_from + (sat_to - sat_from) * i / 0x7f;
-      val = val_from + (val_to - val_from) * i / 0x7f;
+      hue = hue_from + (hue_to - hue_from) * i / RAMP_LAST;
+      sat = sat_from + (sat_to - sat_from) * i / RAMP_LAST;
+      val = val_from + (val_to - val_from) * i / RAMP_LAST;
       if (hue > HUE_CIRCLE)
         hue -= HUE_CIRCLE;
       if (hue <= HUE_SIXTH) {
-        red = 0xff;
-        green = hue * 0xff / HUE_SIXTH;
+        red = 255;
+        green = hue * 255 / HUE_SIXTH;
         blue = 0;
       } else if (hue <= 2 * HUE_SIXTH) {
         hue -= HUE_SIXTH;
-        red = 0xff - hue * 0xff / HUE_SIXTH;
-        green = 0xff;
+        red = 255 - hue * 255 / HUE_SIXTH;
+        green = 255;
         blue = 0;
       } else if (hue <= 3 * HUE_SIXTH) {
         hue -= 2 * HUE_SIXTH;
         red = 0;
-        green = 0xff;
-        blue = hue * 0xff / HUE_SIXTH;
+        green = 255;
+        blue = hue * 255 / HUE_SIXTH;
       } else if (hue <= 4 * HUE_SIXTH) {
         hue -= 3 * HUE_SIXTH;
         red = 0;
-        green = 0xff - hue * 0xff / HUE_SIXTH;
-        blue = 0xff;
+        green = 255 - hue * 255 / HUE_SIXTH;
+        blue = 255;
       } else if (hue <= 5 * HUE_SIXTH) {
         hue -= 4 * HUE_SIXTH;
-        red = hue * 0xff / HUE_SIXTH;
+        red = hue * 255 / HUE_SIXTH;
         green = 0;
-        blue = 0xff;
+        blue = 255;
       } else if (hue <= HUE_CIRCLE) {
         hue -= 5 * HUE_SIXTH;
-        red = 0xff;
+        red = 255;
         green = 0;
-        blue = 0xff - hue * 0xff / HUE_SIXTH;
+        blue = 255 - hue * 255 / HUE_SIXTH;
       }
-      red += (0xff - red) * (0xff - sat) / 0xff;
-      green += (0xff - green) * (0xff - sat) / 0xff;
-      blue += (0xff - blue) * (0xff - sat) / 0xff;
-      red = red * val / 0xff;
-      green = green * val / 0xff;
-      blue = blue * val / 0xff;
+      red += (255 - red) * (255 - sat) / 255;
+      green += (255 - green) * (255 - sat) / 255;
+      blue += (255 - blue) * (255 - sat) / 255;
+      red = red * val / 255;
+      green = green * val / 255;
+      blue = blue * val / 255;
       this->set_color(i, red, green, blue);
     }
   }
@@ -323,16 +337,16 @@ void PlanetGlobe::shade_terrain()
   }
 
   // Sample 25 colors, then build two darker and two lighter copies.
-  for (color_index = 0; color_index < 25; color_index++) {
+  for (color_index = 0; color_index < SHADE_STEPS; color_index++) {
     red = palette[color_index * 5 + 2].red;
     green = palette[color_index * 5 + 2].green;
     blue = palette[color_index * 5 + 2].blue;
-    this->set_color(color_index + 50, red, green, blue);
+    this->set_color(color_index + 2 * SHADE_STEPS, red, green, blue);
     this->set_color(color_index,
                   red * 2 / 4,
                   green * 2 / 4,
                   blue * 2 / 4);
-    this->set_color(color_index + 25,
+    this->set_color(color_index + SHADE_STEPS,
                   red * 3 / 4,
                   green * 3 / 4,
                   blue * 3 / 4);
@@ -343,7 +357,7 @@ void PlanetGlobe::shade_terrain()
                   red_headroom / 2 + red,
                   green_headroom / 2 + green,
                   blue_headroom / 2 + blue);
-    this->set_color(color_index + 75,
+    this->set_color(color_index + 3 * SHADE_STEPS,
                   red_headroom / 4 + red,
                   green_headroom / 4 + green,
                   blue_headroom / 4 + blue);
@@ -368,16 +382,16 @@ void PlanetGlobe::shade_terrain()
       if (neighbor > height + 14)
         shade_band = 100;
       else if (neighbor > height + 7)
-        shade_band = 75;
+        shade_band = 3 * SHADE_STEPS;
       else if (neighbor < height - 14)
         shade_band = 0;
       else if (neighbor < height - 7)
-        shade_band = 25;
+        shade_band = SHADE_STEPS;
       else
-        shade_band = 50;
+        shade_band = 2 * SHADE_STEPS;
 
       if (height <= g_terrain_flat_height)
-        shade_band = 50;
+        shade_band = 2 * SHADE_STEPS;
       height_band += shade_band;
       *output++ = height_band;
     }
@@ -506,9 +520,9 @@ void PlanetGlobe::draw_craters()
   short x;
 
   g_fractal_map = this->height_map;
-  memset(g_fractal_map, 0xf0, this->height * this->width);
+  memset(g_fractal_map, CRATER_GROUND, this->height * this->width);
   awayteam_pump(1);
-  count = rand() % 0x3c;
+  count = rand() % MOST_BIG_CRATERS;
   for (i = 0; i < count; i++) {
     x = rand() & 0x7fff;
     y = rand() & 0x7fff;
@@ -520,7 +534,7 @@ void PlanetGlobe::draw_craters()
   }
   awayteam_pump(1);
   count = rand() % 0x64;
-  for (i = 0; i < 0x50; i++) {
+  for (i = 0; i < MIDDLE_CRATERS; i++) {
     x = rand() & 0x7fff;
     y = rand() & 0x7fff;
     depth = rand() & 0xff;
@@ -529,8 +543,8 @@ void PlanetGlobe::draw_craters()
     y = y % this->height;
     this->crater(x, y, radius, depth);
   }
-  count = rand() % 0x4b0;
-  for (i = 0; i < 0x4b0; i++) {
+  count = rand() % SMALL_CRATERS;
+  for (i = 0; i < SMALL_CRATERS; i++) {
     x = rand() & 0x7fff;
     y = rand() & 0x7fff;
     depth = (short)rand() & 0xff;
@@ -555,9 +569,9 @@ void PlanetGlobe::draw_craters()
       rise = neighbour - here;
       if (rise > 0)
         rise >>= 1;
-      depth = rise + 0xc0;
-      if (depth > 0xff)
-        depth = 0xff;
+      depth = rise + LIT_FROM_THE_SIDE;
+      if (depth > 255)
+        depth = 255;
       if (depth < 0)
         depth = 0;
       *dst++ = depth;
@@ -827,9 +841,9 @@ void PlanetGlobe::draw_clouds()
   this->plasma();
   g_fractal_map = this->height_map;
   for (i = 0; i < PLANET_COLOURS; i++) {
-    palette[i * 3] = this->palette[i][0];
-    palette[i * 3 + 1] = this->palette[i][1];
-    palette[i * 3 + 2] = this->palette[i][2];
+    palette[i * sizeof(PaletteRgb)] = this->palette[i][0];
+    palette[i * sizeof(PaletteRgb) + 1] = this->palette[i][1];
+    palette[i * sizeof(PaletteRgb) + 2] = this->palette[i][2];
   }
   for (i = 0; i < PLANET_COLOURS; i++) {
     fade = i & 7;
@@ -837,11 +851,11 @@ void PlanetGlobe::draw_clouds()
     red = palette[((band << 3) + 4) * 3];
     green = palette[((band << 3) + 4) * 3 + 1];
     blue = palette[((band << 3) + 4) * 3 + 2];
-    t = 0xff - red;
+    t = 255 - red;
     red += t * fade / 7;
-    t = 0xff - green;
+    t = 255 - green;
     green += t * fade / 7;
-    t = 0xff - blue;
+    t = 255 - blue;
     blue += t * fade / 7;
     this->set_color(i, red, green, blue);
   }
@@ -963,7 +977,7 @@ void PlanetGlobe::render(char background)
     this->build_globe_tables();
     this->tables_built = 1;
   }
-  src = (short *)(this->pixels + 4 + MAP_BYTES);
+  src = (short *)(this->pixels + SURFACE_HEADER + MAP_BYTES);
   *src++ = GLOBE_RADIUS * 2;
   *src++ = GLOBE_RADIUS * 2;
   dst = (char *)src;
@@ -1010,7 +1024,7 @@ void PlanetGlobe::alloc_surface()
   int size;
   short *p;
 
-  size = 0x10004;
+  size = SURFACE_HEADER + SURFACE_BYTES;
   this->pixels = (unsigned char *)mem_alloc(size, "fract", "..\\astro\\fractal.cpp", 0x8bc);
   p = (short *)this->pixels;
   *p++ = MAP_WIDTH;
@@ -1037,7 +1051,7 @@ void PlanetGlobe::free_buffer()
 int PlanetGlobe::image_pixels()
 
 {
-  return (int)(this->pixels + 4 + MAP_BYTES);
+  return (int)(this->pixels + SURFACE_HEADER + MAP_BYTES);
 }
 
 /** @brief Adds an amount to the globe's rotation.
@@ -1069,7 +1083,7 @@ void PlanetGlobe::remap_surface()
   short best;
 
   for (i = 0; i < PLANET_COLOURS; i++) {
-    best_distance = 16000;
+    best_distance = FARTHER_THAN_ANY;
     best = 0;
     p = &g_palette[0].r;
     b = this->palette[i][2];
@@ -1099,9 +1113,9 @@ void PlanetGlobe::remap_surface()
     }
     map[i] = best;
   }
-  p = this->pixels + 4;
+  p = this->pixels + SURFACE_HEADER;
   count = MAP_BYTES;
-  map[0x80] = 0xd;
+  map[PIXEL_OUTSIDE] = COLOR_BACKDROP;
   for (i = 0; i < count; i++)
     *p++ = map[*p];
 }
@@ -1190,11 +1204,11 @@ short fractal_atan(int a, int b)
 
   if (a < b) {
     angle = (a << TURN_BITS) / b;
-    angle += (FULL_TURN - angle) * angle / 0xb400;
+    angle += (FULL_TURN - angle) * angle / ATAN_BEND;
     angle >>= 3;
   } else {
     angle = (b << TURN_BITS) / a;
-    angle += (FULL_TURN - angle) * angle / 0xb400;
+    angle += (FULL_TURN - angle) * angle / ATAN_BEND;
     angle = QUARTER_TURN - (angle >> 3);
   }
   return angle;

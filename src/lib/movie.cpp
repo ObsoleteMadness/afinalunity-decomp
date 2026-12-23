@@ -3,6 +3,7 @@
  */
 
 
+#include "exit_codes.h"
 #include "newwins.h"
 #include "codes.h"
 #include "keys.h"
@@ -51,6 +52,10 @@ struct MovieMenuItem {
 #include <stdlib.h>
 #include <string.h>
 #include "object_codes.h"
+#define QUESTION_TICKS 140               /**< timer ticks the answer stays lit */
+#define BLIT_BYTES 0x10500               /**< the decoder's picture buffer at one byte a pixel */
+#define MOVIE_CHUNKS 8                   /**< pieces of the file read ahead */
+#define PALETTE_BPP 8                    /**< bits per pixel of a picture with a palette */
 extern void *g_frame_buffer;  /**< DOS 0x10534c */
 
 /** Number of movies in the seen-movie table. [inf] (DOS 0x18a62c) */
@@ -124,7 +129,7 @@ void movie_table_load(void)
 
   g_movie_table = (MovieEntry *)mem_alloc(total_size, "readmovie", "..\\lib\\movie.cpp", 0x77);
   if (g_movie_table == 0) {
-    sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
+    sttng_fatal_error(EXIT_INTERNAL_ERROR, "Internal Error\n", config_error_exit_code());
   }
   str_ptr = (char *)(g_movie_table + g_movie_count);
   line = buf;
@@ -173,7 +178,7 @@ int saveio_videos(FILE *fp, int count)
 
   if (count != 0) {
     if (count != g_movie_count) {
-      sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
+      sttng_fatal_error(EXIT_INTERNAL_ERROR,"Internal Error\n",config_error_exit_code());
     }
     for (i = 0; i < g_movie_count; ++i) {
       g_movie_table[i].seen = fgetc(fp);
@@ -298,7 +303,7 @@ bool movie_play_cinematic_sequence(char *filename)
     }
     handle = resmgr_stream_open(filename, &size);
     if (handle < 0) {
-      int wait_until = g_clock + 140;
+      int wait_until = g_clock + QUESTION_TICKS;
       while (wait_until > g_clock) {
         newwins_run_window_events(&g_main_window, RUN_ONCE);
         screen_update_frame();
@@ -313,7 +318,7 @@ bool movie_play_cinematic_sequence(char *filename)
         g_ambient_enabled = saved_flag;
         return 1;
       }
-      int wait_until = g_clock + 140;
+      int wait_until = g_clock + QUESTION_TICKS;
       while (wait_until > g_clock) {
         newwins_run_window_events(&g_main_window, RUN_ONCE);
         screen_update_frame();
@@ -441,10 +446,10 @@ void movie_play(char *filename)
       bpp_arg = -bpp_arg;
     }
     if (g_fvf_params.bpp > 8) {
-      buf_size = 0x20a00;
+      buf_size = 2 * BLIT_BYTES;
     }
     else {
-      buf_size = 0x10500;
+      buf_size = BLIT_BYTES;
     }
     blit_buf = mem_alloc(buf_size, "video", "..\\lib\\movie.cpp", 0x201);
     if (blit_buf == 0) {
@@ -486,11 +491,11 @@ done_blit_setup:
   fvf_lock_memory();
   status = fvf_set_video_mode(&g_fvf_params);
   if (status) {
-    sttng_fatal_error(5, "FVF_Video_Params", status);
+    sttng_fatal_error(EXIT_MOVIE_ERROR, "FVF_Video_Params", status);
   }
   status = fvf_open(filename, &g_fvf_params);
   if (status && status != -1) {
-    sttng_fatal_error(5, "INIT_FVF_PLAY", status);
+    sttng_fatal_error(EXIT_MOVIE_ERROR, "INIT_FVF_PLAY", status);
   }
   if (!status) {
     fvf_start();

@@ -5,6 +5,7 @@
  */
 
 
+#include "exit_codes.h"
 #include "platform.h"
 #include "colors.h"
 #include "types.h"
@@ -29,6 +30,7 @@
 #include "draft_compat.h"
 #include "codes.h"
 #include "clip_rect.h"
+#define ARRAY_STEP 0x200                 /**< arrays grow by this many bytes at least */
 #define OPEN_RETRY_UNITS 0xc0          /**< clock units before a file that did not open is tried again */
 extern void *g_frame_buffer;  /**< DOS 0x10534c */
 
@@ -82,8 +84,8 @@ void cpputils_update_rect(int left,int top,int right,int bottom)
  *  @note [asm] DOS VA 0x14874, 129 bytes. */
 void cpputils_set_palette(void *colours,int count,int first,signed char temporary)
 {
-  char *target = (char *)g_palette + first * 3;
-  int size = count * 3;
+  char *target = (char *)g_palette + first * sizeof(PaletteRgb);
+  int size = count * sizeof(PaletteRgb);
 
   if (!temporary) {
     memcpy(target,colours,size);
@@ -92,7 +94,7 @@ void cpputils_set_palette(void *colours,int count,int first,signed char temporar
     }
     else {
       g_palette_dirty = 0;
-      palette_write(g_palette,0x100,0);
+      palette_write(g_palette,PALETTE_COLORS,0);
     }
   }
   else {
@@ -106,7 +108,7 @@ void cpputils_set_palette(void *colours,int count,int first,signed char temporar
 void cpputils_show_palette(void)
 
 {
-  palette_write(g_palette,0x100,0);
+  palette_write(g_palette,PALETTE_COLORS,0);
   return;
 }
 
@@ -151,20 +153,20 @@ void cpputils_show_picture(char *name,int flags)
     cpputils_clear_screen(COLOR_BLACK);
   }
   if ((flags & PICTURE_PALETTE) && !(flags & PICTURE_SKIP_PALETTE)) {
-    skip = 0x100;
+    skip = PALETTE_COLORS;
     if (flags & PICTURE_128_COLOURS) {
-      skip = 0x80;
+      skip = PALETTE_COLORS / 2;
     }
     if (flags & PICTURE_RESET_PALETTE) {
       g_palette_dirty = 1;
     }
-    cpputils_set_palette(file,0x80,0,0);
-    skip *= 3;
+    cpputils_set_palette(file,PALETTE_COLORS / 2,0,0);
+    skip *= sizeof(PaletteRgb);
   }
   else if ((flags & PICTURE_PALETTE) && (flags & PICTURE_SKIP_PALETTE)) {
-    skip = 0x300;
+    skip = PALETTE_BYTES;
     if (flags & PICTURE_128_COLOURS) {
-      skip = 0x180;
+      skip = PALETTE_BYTES / 2;
     }
   }
   else {
@@ -214,12 +216,12 @@ int cpputils_grow_array(void **array,int *capacity,int index,int item_size,const
     int size;
 
     while (index >= count) {
-      count = (count * item_size + 0x1ff) / item_size;
+      count = (count * item_size + ARRAY_STEP - 1) / item_size;
       size = count * item_size;
     }
     void *grown = mem_alloc(size,tag,"..\\lib\\cpputils.cpp",0xee);
     if (grown == 0) {
-      sttng_fatal_error(1,"can't alloc",-1);
+      sttng_fatal_error(EXIT_INTERNAL_ERROR,"can't alloc",-1);
     }
     if (old_size > 0) {
       memcpy(grown,*array,old_size);

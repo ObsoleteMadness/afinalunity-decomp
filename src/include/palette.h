@@ -9,6 +9,7 @@ struct PaletteRgb {
 };
 extern PaletteRgb g_palette[256];  /**< DOS 0x20f6e8: what the screen shows; STANDARD.PAL holds the upper half */
 
+#define PALETTE_COLORS 256
 /** The size of the whole palette. */
 #define PALETTE_BYTES sizeof(g_palette)
 /** The colours STANDARD.PAL and the space screens replace. */

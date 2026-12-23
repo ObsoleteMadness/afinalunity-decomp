@@ -33,6 +33,8 @@
 #include "clock.h"
 #include "combat_art.h"
 #include "screen_size.h"
+#define BOTH_BUTTONS 3
+#define PRINT_BYTES 255                  /**< longest line of the debug monitor */
 #define RELEASE_POLLS 500                /**< how often to look whether the mouse button is up before giving up */
 #define CHEAT_WORDS 7                   /**< words of g_cheat_list */
 #define KEYPAD_HELD_MARK 0xfedc0000     /**< high half of a "key" that tells which keypad keys are held down */
@@ -136,7 +138,7 @@ void mouse_wait_release(MouseState *mouse)
   polls = 0;
   while (1) {
     polls++;
-    presses = mouse_press_info(3,&x,&y,&buttons);
+    presses = mouse_press_info(BOTH_BUTTONS,&x,&y,&buttons);
     if ((g_mouse_buttons == 0 && presses == 0) || polls >= RELEASE_POLLS) {
       break;
     }
@@ -153,8 +155,8 @@ void mouse_clear_buttons(MouseState *mouse)
   unsigned short x;
   unsigned short y;
 
-  presses = mouse_press_info(3,&x,&y,&buttons);
-  presses = mouse_press_info(3,&x,&y,&buttons);
+  presses = mouse_press_info(BOTH_BUTTONS,&x,&y,&buttons);
+  presses = mouse_press_info(BOTH_BUTTONS,&x,&y,&buttons);
   mouse->buttons = 0;
   mouse->active = 0;
   mouse->double_click_armed = 0;
@@ -217,8 +219,8 @@ void mono_print(char *format,...)
     return;
   }
   length = crt_vsprintf(g_mono_text,format,args);
-  if (length > 0xff) {
-    sttng_fatal_error(7,"MonoPrint buffer compromised.",7);
+  if (length > PRINT_BYTES) {
+    sttng_fatal_error(EXIT_PRINT_OVERFLOW,"MonoPrint buffer compromised.",7);
   }
   va_end(args);
   if (g_mono_stdio_buf != 0) {
@@ -258,7 +260,7 @@ unsigned char *mono_newline(void)
   ++g_mono_row;
   if (g_mono_row > MONO_LAST_ROW) {
     mono_scroll();
-    g_mono_row = 0x18;
+    g_mono_row = MONO_LAST_ROW;
   }
   if (g_mono_stdio_buf != 0) {
     return (unsigned char *)(g_mono_stdio_buf + (g_mono_row * MONO_ROW_BYTES + g_mono_column * 2));
@@ -274,12 +276,12 @@ void mono_scroll(void)
 
 {
   if (g_mono_stdio_buf != 0) {
-    memmove(g_mono_stdio_buf,g_mono_stdio_buf + MONO_ROW_BYTES,24 * MONO_ROW_BYTES);
-    memset(g_mono_stdio_buf + 24 * MONO_ROW_BYTES,0,MONO_ROW_BYTES);
+    memmove(g_mono_stdio_buf,g_mono_stdio_buf + MONO_ROW_BYTES,MONO_LAST_ROW * MONO_ROW_BYTES);
+    memset(g_mono_stdio_buf + MONO_LAST_ROW * MONO_ROW_BYTES,0,MONO_ROW_BYTES);
   }
   else {
-    memmove(MONO_PAGE,MONO_PAGE + MONO_ROW_BYTES,24 * MONO_ROW_BYTES);
-    memset(MONO_PAGE + 24 * MONO_ROW_BYTES,0,MONO_ROW_BYTES);
+    memmove(MONO_PAGE,MONO_PAGE + MONO_ROW_BYTES,MONO_LAST_ROW * MONO_ROW_BYTES);
+    memset(MONO_PAGE + MONO_LAST_ROW * MONO_ROW_BYTES,0,MONO_ROW_BYTES);
   }
   return;
 }
@@ -310,10 +312,10 @@ void mono_clear(void)
 {
   if (g_mono_enabled != 0) {
     if (g_mono_stdio_buf != 0) {
-      memset(g_mono_stdio_buf,0,25 * MONO_ROW_BYTES);
+      memset(g_mono_stdio_buf,0,MONO_PAGE_BYTES);
     }
     else {
-      memset(MONO_PAGE,0,25 * MONO_ROW_BYTES);
+      memset(MONO_PAGE,0,MONO_PAGE_BYTES);
     }
     g_mono_column = 0;
     g_mono_row = 0;

@@ -929,7 +929,7 @@ int result_general(CTX *ctx, GeneralR *result)
         default:
             trace(">      Unknown Misc result: type is %d, index is %d.\n", type, index);
             trace(">      Show KyleG or SteveT NOW, or make note of previous mono print stuff.\n");
-            sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
+            sttng_fatal_error(EXIT_INTERNAL_ERROR, "Internal Error\n", config_error_exit_code());
             break;
         }
     }

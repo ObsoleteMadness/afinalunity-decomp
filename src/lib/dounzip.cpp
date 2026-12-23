@@ -35,6 +35,10 @@
 #include "resmgr.h"
 #include "sounds.h"
 #include "util.h"
+#define SPARE_ENTRIES 30                 /**< room for files added later */
+#define SIGNATURE_BYTES 4                /**< "PK" and two numbers, before each record of a ZIP file */
+#define LOCAL_HEADER_BYTES 30            /**< with its signature */
+#define ENTRY_NAME_BYTES 14              /**< a DOS file name, 8.3, with its end */
 #define ZIP_OPEN_FILES 30               /**< entries that can be open at once */
 #define HUFT_NO_MEMORY 3                /**< inflate(): not enough memory for a table */
 
@@ -141,7 +145,7 @@ struct ZipDir {
 
 /** A file name with the code of its directory in the last byte, as zip_add_file() takes it (newwins 0x20e1b). */
 struct ZipName {
-    char        name[13];
+    char        name[ENTRY_NAME_BYTES - 1];
     signed char where;      /**< 0x20.. CD directories, 0x40.. install directories (zip_entry_path()) */
 };
 #pragma pack()
@@ -200,7 +204,7 @@ int zip_open(ZipDir *z, char *zipname, void (*progress)(int))
     memset(z, 0, sizeof(z->hash));
     if (zipname == NULL) {
         z->count = 0;
-        z->capacity = n + 30;
+        z->capacity = n + SPARE_ENTRIES;
         z->entries = (ZipEntry *)util_alloc_zeroed_array(z->capacity * sizeof(ZipEntry), DOUNZIP_FILE, 164);
         return 0;
     }
@@ -246,13 +250,13 @@ int zip_open(ZipDir *z, char *zipname, void (*progress)(int))
     }
     z->count = 0;
     n = ecrec.total_entries_central_dir;
-    z->capacity = n + 30;
+    z->capacity = n + SPARE_ENTRIES;
     z->entries = (ZipEntry *)util_alloc_zeroed_array(z->capacity * sizeof(ZipEntry), DOUNZIP_FILE, 304);
     while (n--) {
         (*progress)(n);
-        if (readbuf(sig, 4) <= 0)
+        if (readbuf(sig, SIGNATURE_BYTES) <= 0)
             break;
-        if (strncmp(sig, central_hdr_sig, 4))
+        if (strncmp(sig, central_hdr_sig, SIGNATURE_BYTES))
             break;
         if (process_cdir_file_hdr(&crec) != 0)
             break;
@@ -502,8 +506,8 @@ int find_end_central_dir(long searchlen, ecdir_rec *ecrec)
     if (ziplen <= inbufsiz) {
         lseek(zipfd, 0L, SEEK_SET);
         if ((incnt = read(zipfd, inbuf, ziplen)) == ziplen)
-            for (inptr = inbuf + ziplen - 22; inptr >= inbuf; --inptr)
-                if (*inptr == 'P' && !strncmp((char *)inptr, end_central_sig, 4)) {
+            for (inptr = inbuf + ziplen - (ECREC_SIZE + SIGNATURE_BYTES); inptr >= inbuf; --inptr)
+                if (*inptr == 'P' && !strncmp((char *)inptr, end_central_sig, SIGNATURE_BYTES)) {
                     incnt -= inptr - inbuf;
                     found = 1;
                     break;
@@ -514,13 +518,13 @@ int find_end_central_dir(long searchlen, ecdir_rec *ecrec)
             cur_zipfile_bufstart = lseek(zipfd, ziplen - tail_len, SEEK_SET);
             if ((incnt = read(zipfd, inbuf, tail_len)) != tail_len)
                 goto fail;
-            for (inptr = inbuf + tail_len - 22; inptr >= inbuf; --inptr)
-                if (*inptr == 'P' && !strncmp((char *)inptr, end_central_sig, 4)) {
+            for (inptr = inbuf + tail_len - (ECREC_SIZE + SIGNATURE_BYTES); inptr >= inbuf; --inptr)
+                if (*inptr == 'P' && !strncmp((char *)inptr, end_central_sig, SIGNATURE_BYTES)) {
                     incnt -= inptr - inbuf;
                     found = 1;
                     break;
                 }
-            strncpy((char *)hold, (char *)inbuf, 3);
+            strncpy((char *)hold, (char *)inbuf, SIGNATURE_BYTES - 1);
         } else {
             cur_zipfile_bufstart = ziplen - tail_len;
         }
@@ -531,18 +535,18 @@ int find_end_central_dir(long searchlen, ecdir_rec *ecrec)
             if ((incnt = read(zipfd, inbuf, inbufsiz)) != inbufsiz)
                 break;
             for (inptr = inbuf + inbufsiz - 1; inptr >= inbuf; --inptr)
-                if (*inptr == 'P' && !strncmp((char *)inptr, end_central_sig, 4)) {
+                if (*inptr == 'P' && !strncmp((char *)inptr, end_central_sig, SIGNATURE_BYTES)) {
                     incnt -= inptr - inbuf;
                     found = 1;
                     break;
                 }
-            strncpy((char *)hold, (char *)inbuf, 3);
+            strncpy((char *)hold, (char *)inbuf, SIGNATURE_BYTES - 1);
         }
     }
 fail:
     if (!found)
         return PK_ERR;
-    if (readbuf((char *)byterec, ECREC_SIZE + 4) <= 0)
+    if (readbuf((char *)byterec, ECREC_SIZE + SIGNATURE_BYTES) <= 0)
         return PK_EOF;
     ecrec->number_this_disk = cpputils_read_u16(&byterec[4]);
     ecrec->num_disk_with_start_central_dir = cpputils_read_u16(&byterec[6]);
@@ -721,11 +725,11 @@ void zip_add_entry(ZipDir *z, char *name, int method, ulg ucsize, long csize, lo
   z->entries[z->count].ucsize = ucsize;
   z->entries[z->count].csize = csize;
   z->entries[z->count].next = NULL;
-  if (namelen < 14) {
+  if (namelen < ENTRY_NAME_BYTES) {
     strcpy(z->entries[z->count].name, name);
   }
   else {
-    strncpy(z->entries[z->count].name, name, 13);
+    strncpy(z->entries[z->count].name, name, ENTRY_NAME_BYTES - 1);
     z->entries[z->count].name[13] = '\0';
   }
   pp = &z->hash[zip_hash(name)];

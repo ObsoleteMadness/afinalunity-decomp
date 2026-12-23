@@ -1,6 +1,7 @@
 /** @file phasanim.cpp */
 
 
+#include "exit_codes.h"
 #include "colors.h"
 #include "platform.h"
 #include "types.h"
@@ -144,7 +145,7 @@ void PhaserBeam::load_impact_images()
   this->impact_image_count = images->count();
   this->impact_images = (void **)util_alloc_zeroed_array(size_t(this->impact_image_count * 4),"..\\movement\\phasanim.cpp",0x1dd);
   if (this->impact_images == 0) {
-    sttng_fatal_error(6,"PhaserAnimCl::Initialize() - blast_bm_table",config_error_exit_code());
+    sttng_fatal_error(EXIT_OUT_OF_MEMORY,"PhaserAnimCl::Initialize() - blast_bm_table",config_error_exit_code());
   }
   for (i = 0; i < this->impact_image_count; i++) {
     this->impact_images[i] = images->entry(i);

@@ -142,7 +142,7 @@ bool exit_esc_menu(void)
   blit_set_transparent_color(TRANSPARENT_COLOR);
   if (yes != 0) {
     g_mono_modal_flag = 1;
-    sttng_fatal_error(0, "Program terminated.\n", config_error_exit_code());
+    sttng_fatal_error(EXIT_MESSAGE, "Program terminated.\n", config_error_exit_code());
   }
   return yes == 0 ? 0 : 1;
 }

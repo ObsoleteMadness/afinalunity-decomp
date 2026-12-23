@@ -287,6 +287,19 @@ void trigger_save(FILE *file)
     trigger_write_dynamic(0, 2, file);
 }
 
+/** Marks between the parts of the saved triggers. */
+#define TRIGGER_STATES_CHUNK 0x30303030
+#define TRIGGERS_CHUNK 0x3030303
+#define TAIL_CHUNK 0x6060606
+
+/** Reads a mark and gives up when it is another one. */
+#define EXPECT_CHUNK(id, message, line) \
+    fread(&chunk, 4, 1, file); \
+    if (chunk != id) { \
+        trigger_error(message, line); \
+        return; \
+    }
+
 /** @brief Reloads TRIGGER.DAT and applies a save's trigger states and dynamic triggers.
  *  @note [asm] DOS 0xa6acf. */
 void trigger_load_saved(FILE *file)
@@ -304,11 +317,7 @@ void trigger_load_saved(FILE *file)
 
     trigger_free_all();
     trigger_load_dat();
-    fread(&chunk, 4, 1, file);
-    if (chunk != 0x30303030) {
-        trigger_error("Expected trigger chunk id\n", 0x1b0);
-        return;
-    }
+    EXPECT_CHUNK(TRIGGER_STATES_CHUNK, "Expected trigger chunk id\n", 0x1b0);
     fread(&count, 4, 1, file);
     if (count != 0) {
         trace("Reading %d saved triggers\n", count);
@@ -325,23 +334,11 @@ void trigger_load_saved(FILE *file)
         }
         trace("\n Read %d triggers.\n", count);
     }
-    fread(&chunk, 4, 1, file);
-    if (chunk != 0x6060606) {
-        trigger_error("Tail chunk of trigger states not found.\n", 0x1ce);
-        return;
-    }
-    fread(&chunk, 4, 1, file);
-    if (chunk != 0x3030303) {
-        trigger_error("Expected trigger chunk id\n", 0x1d6);
-        return;
-    }
+    EXPECT_CHUNK(TAIL_CHUNK, "Tail chunk of trigger states not found.\n", 0x1ce);
+    EXPECT_CHUNK(TRIGGERS_CHUNK, "Expected trigger chunk id\n", 0x1d6);
     fread(&chunk, 4, 1, file);
     if (chunk == 0) {
-        fread(&chunk, 4, 1, file);
-        if (chunk != 0x6060606) {
-            trigger_error("Expected immediate tail chunk.\n", 0x1e2);
-            return;
-        }
+        EXPECT_CHUNK(TAIL_CHUNK, "Expected immediate tail chunk.\n", 0x1e2);
         trace("Save game data loaded without error.\n");
         return;
     }
@@ -382,11 +379,7 @@ void trigger_load_saved(FILE *file)
         trace("Read dynamic trigger\n");
         g_triggers = (ListNode *)lists_append(g_triggers, copy);
     } while (cursor < end);
-    fread(&chunk, 4, 1, file);
-    if (chunk != 0x6060606) {
-        trigger_error("Tail chunk of trigger data not found.\n", 0x221);
-        return;
-    }
+    EXPECT_CHUNK(TAIL_CHUNK, "Tail chunk of trigger data not found.\n", 0x221);
     mem_free(buffer, "..\\newobj\\trigger.cpp", 0x225);
     trace("Save game data loaded without error.\n");
 }
@@ -411,13 +404,13 @@ void trigger_write_static(Trigger *trigger, int op, FILE *file)
             trigger_fatal("STATE_BUFFER_SIZE too small", 0x241);
         }
     } else if (op == 2) {
-        marker = 0x30303030;
+        marker = TRIGGER_STATES_CHUNK;
         fwrite(&marker, 4, 1, file);
         fwrite(&g_trigger_state_count, 4, 1, file);
         if (g_trigger_state_count > 0) {
             fwrite(g_trigger_states, 8, g_trigger_state_count, file);
         }
-        marker = 0x6060606;
+        marker = TAIL_CHUNK;
         fwrite(&marker, 4, 1, file);
         mem_free(g_trigger_states, "..\\newobj\\trigger.cpp", 0x252);
         g_trigger_states = 0;
@@ -465,7 +458,7 @@ void trigger_write_dynamic(Trigger *trigger, int op, FILE *file)
             }
         }
     } else if (op == 2) {
-        marker = 0x3030303;
+        marker = TRIGGERS_CHUNK;
         fwrite(&marker, 4, 1, file);
         marker = g_trigger_buffer_end - g_trigger_buffer;
         fwrite(&marker, 4, 1, file);
@@ -473,7 +466,7 @@ void trigger_write_dynamic(Trigger *trigger, int op, FILE *file)
         if (marker > 0) {
             fwrite(g_trigger_buffer, marker, 1, file);
         }
-        marker = 0x6060606;
+        marker = TAIL_CHUNK;
         fwrite(&marker, 4, 1, file);
         mem_free(g_trigger_buffer, "..\\newobj\\trigger.cpp", 0x29e);
         g_trigger_buffer = 0;

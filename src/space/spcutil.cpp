@@ -556,6 +556,13 @@ void *mem_alloc(size_t size, const char *tag, const char *file, int line);
   g_space_env->tabs[n].unlit_image = g_space_env->art[unlit]; \
   g_space_env->tabs[n].panel = n
 
+/** Gives a weapon light its three pictures, which follow each other in the combat art file, and the one it starts with. */
+#define SET_LIGHT_ART(n, first, start) \
+  g_space_env->animations[n].frames[0] = g_space_env->art[first]; \
+  g_space_env->animations[n].frames[1] = g_space_env->art[first + 1]; \
+  g_space_env->animations[n].frames[2] = g_space_env->art[first + 2]; \
+  g_space_env->animations[n].frame = start
+
 /** Binds the combat panel controls to their loaded art and initializes their default state.
  *  @note DOS VA 0x83436, 6304 bytes.
  */
@@ -634,38 +641,14 @@ bool spcutil_init_panels(void)
   SET_TAB_ART(3, 69, 68);
   SET_TAB_ART(4, 77, 76);
   SET_TAB_ART(5, 75, 74);
-  g_space_env->animations[0].frames[0] = g_space_env->art[49];
-  g_space_env->animations[0].frames[1] = g_space_env->art[50];
-  g_space_env->animations[0].frames[2] = g_space_env->art[51];
-  g_space_env->animations[0].frame = 0;
-  g_space_env->animations[1].frames[0] = g_space_env->art[49];
-  g_space_env->animations[1].frames[1] = g_space_env->art[50];
-  g_space_env->animations[1].frames[2] = g_space_env->art[51];
-  g_space_env->animations[1].frame = 1;
-  g_space_env->animations[2].frames[0] = g_space_env->art[49];
-  g_space_env->animations[2].frames[1] = g_space_env->art[50];
-  g_space_env->animations[2].frames[2] = g_space_env->art[51];
-  g_space_env->animations[2].frame = 2;
-  g_space_env->animations[3].frames[0] = g_space_env->art[49];
-  g_space_env->animations[3].frames[1] = g_space_env->art[50];
-  g_space_env->animations[3].frames[2] = g_space_env->art[51];
-  g_space_env->animations[3].frame = 0;
-  g_space_env->animations[4].frames[0] = g_space_env->art[49];
-  g_space_env->animations[4].frames[1] = g_space_env->art[50];
-  g_space_env->animations[4].frames[2] = g_space_env->art[51];
-  g_space_env->animations[4].frame = 1;
-  g_space_env->animations[5].frames[0] = g_space_env->art[49];
-  g_space_env->animations[5].frames[1] = g_space_env->art[50];
-  g_space_env->animations[5].frames[2] = g_space_env->art[51];
-  g_space_env->animations[5].frame = 2;
-  g_space_env->animations[6].frames[0] = g_space_env->art[56];
-  g_space_env->animations[6].frames[1] = g_space_env->art[57];
-  g_space_env->animations[6].frames[2] = g_space_env->art[58];
-  g_space_env->animations[6].frame = 0;
-  g_space_env->animations[7].frames[0] = g_space_env->art[56];
-  g_space_env->animations[7].frames[1] = g_space_env->art[57];
-  g_space_env->animations[7].frames[2] = g_space_env->art[58];
-  g_space_env->animations[7].frame = 1;
+  SET_LIGHT_ART(0, 49, 0);
+  SET_LIGHT_ART(1, 49, 1);
+  SET_LIGHT_ART(2, 49, 2);
+  SET_LIGHT_ART(3, 49, 0);
+  SET_LIGHT_ART(4, 49, 1);
+  SET_LIGHT_ART(5, 49, 2);
+  SET_LIGHT_ART(6, 56, 0);
+  SET_LIGHT_ART(7, 56, 1);
   g_space_env->toggles[0].image = g_space_env->art[17];
   g_space_env->toggles[0].pressed_image = g_space_env->art[16];
   g_space_env->toggles[0].light = g_space_env->art[15];

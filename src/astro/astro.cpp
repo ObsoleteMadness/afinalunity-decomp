@@ -1627,6 +1627,34 @@ int astro_toggle_warp_impulse(NewwinsWindow *window,WinHandler *item,WinInput *e
 
 /** The display panel's voice lines, an (on, off) pair per allegiance filter button (DOS 0x159de4). */
 #define g_filter_voices (&g_voice_allegiance_filter_lines)
+/** Colours of a button of the display panel. */
+#define FILTER_ON_COLOUR 0x90
+#define FILTER_OFF_COLOUR 0xac
+/** Draws the button of a show_features bit, lit when the bit is set. */
+#define DRAW_FEATURE_BUTTON(bit, left, top, right, bottom) \
+  if ((int)g_astro_screen.show_features & bit) { \
+    cpputils_fill_rect(left,top,right,bottom,FILTER_ON_COLOUR); \
+  } \
+  else { \
+    cpputils_fill_rect(left,top,right,bottom,FILTER_OFF_COLOUR); \
+  }
+/** The same after it was pressed, with the line that says so. */
+#define SAY_FEATURE_BUTTON(bit, left, top, right, bottom, shown, hidden) \
+    if ((int)g_astro_screen.show_features & bit) { \
+      cpputils_fill_rect(left,top,right,bottom,FILTER_ON_COLOUR); \
+      voice_play(shown,0); \
+    } \
+    else { \
+      cpputils_fill_rect(left,top,right,bottom,FILTER_OFF_COLOUR); \
+      voice_play(hidden,0); \
+    } \
+    screen_mark_dirty(left,top,right,bottom)
+/** Frees the click boxes of the view. */
+#define FREE_CLICK_BOXES() \
+  if (g_astro_screen.boxes) { \
+    delete[] g_astro_screen.boxes; \
+    g_astro_screen.boxes = 0; \
+  }
 /** @brief Rebuilds the click boxes of the showing view after a display filter changed. */
 #define ASTRO_REBUILD_BOXES() \
     if (g_astro_screen.which_screen == ASTRO_VIEW_SPACE) \
@@ -1649,27 +1677,11 @@ long astro_display_clicked(NewwinsWindow *window,WinInput *ev)
   switch (ev->x) {
   case ASTRO_SHOW_SYSTEMS:
     g_astro_screen.show_features ^= 2;
-    if ((int)g_astro_screen.show_features & 2) {
-      cpputils_fill_rect(0x18e,0x66,0x208,0x78,0x90);
-      voice_play(g_voice_systems_shown,0);
-    }
-    else {
-      cpputils_fill_rect(0x18e,0x66,0x208,0x78,0xac);
-      voice_play(g_voice_systems_hidden,0);
-    }
-    screen_mark_dirty(0x18e,0x66,0x208,0x78);
+    SAY_FEATURE_BUTTON(2, 0x18e,0x66,0x208,0x78, g_voice_systems_shown, g_voice_systems_hidden);
     break;
   case ASTRO_SHOW_GRID:
     g_astro_screen.show_features ^= 1;
-    if ((int)g_astro_screen.show_features & 1) {
-      cpputils_fill_rect(0x18e,0x7e,0x208,0x90,0x90);
-      voice_play(g_voice_grid_shown,0);
-    }
-    else {
-      cpputils_fill_rect(0x18e,0x7e,0x208,0x90,0xac);
-      voice_play(g_voice_grid_hidden,0);
-    }
-    screen_mark_dirty(0x18e,0x7e,0x208,0x90);
+    SAY_FEATURE_BUTTON(1, 0x18e,0x7e,0x208,0x90, g_voice_grid_shown, g_voice_grid_hidden);
     break;
   case ASTRO_SHOW_SIDE_0:
   case ASTRO_SHOW_SIDE_1:
@@ -1693,28 +1705,12 @@ long astro_display_clicked(NewwinsWindow *window,WinInput *ev)
   case ASTRO_SHOW_INHABITED:
     g_astro_screen.show_features ^= 4;
     ASTRO_REBUILD_BOXES();
-    if ((int)g_astro_screen.show_features & 4) {
-      cpputils_fill_rect(0x1a7,0x134,0x208,0x146,0x90);
-      voice_play(g_voice_inhabited_shown,0);
-    }
-    else {
-      cpputils_fill_rect(0x1a7,0x134,0x208,0x146,0xac);
-      voice_play(g_voice_inhabited_hidden,0);
-    }
-    screen_mark_dirty(0x1a7,0x134,0x208,0x146);
+    SAY_FEATURE_BUTTON(4, 0x1a7,0x134,0x208,0x146, g_voice_inhabited_shown, g_voice_inhabited_hidden);
     break;
   case ASTRO_SHOW_STARBASES:
     g_astro_screen.show_features ^= 8;
     ASTRO_REBUILD_BOXES();
-    if ((int)g_astro_screen.show_features & 8) {
-      cpputils_fill_rect(0x1a7,0x14c,0x208,0x15e,0x90);
-      voice_play(g_voice_starbases_shown,0);
-    }
-    else {
-      cpputils_fill_rect(0x1a7,0x14c,0x208,0x15e,0xac);
-      voice_play(g_voice_starbases_hidden,0);
-    }
-    screen_mark_dirty(0x1a7,0x14c,0x208,0x15e);
+    SAY_FEATURE_BUTTON(8, 0x1a7,0x14c,0x208,0x15e, g_voice_starbases_shown, g_voice_starbases_hidden);
     break;
   }
   window->flags |= WIN_REDRAW;
@@ -2134,18 +2130,8 @@ long astro_open_display_panel(NewwinsWindow *window,WinInput *ev,long arg)
   screen_draw_text(0x210,0x109,g_text_nonaligned);
   screen_draw_text(0x210,0x134,g_text_inhabited);
   screen_draw_text(0x210,0x14c,g_text_starbases);
-  if ((int)g_astro_screen.show_features & 2) {
-    cpputils_fill_rect(0x18e,0x66,0x208,0x78,0x90);
-  }
-  else {
-    cpputils_fill_rect(0x18e,0x66,0x208,0x78,0xac);
-  }
-  if ((int)g_astro_screen.show_features & 1) {
-    cpputils_fill_rect(0x18e,0x7e,0x208,0x90,0x90);
-  }
-  else {
-    cpputils_fill_rect(0x18e,0x7e,0x208,0x90,0xac);
-  }
+  DRAW_FEATURE_BUTTON(2, 0x18e,0x66,0x208,0x78);
+  DRAW_FEATURE_BUTTON(1, 0x18e,0x7e,0x208,0x90);
   for (feature = 0; feature < 5; feature++) {
     y = feature * 0x18 + 0xa9;
     if (g_astro_screen.show_systems & 1 << feature) {
@@ -2155,12 +2141,7 @@ long astro_open_display_panel(NewwinsWindow *window,WinInput *ev,long arg)
       cpputils_fill_rect(0x1a7,y,0x208,y + 0x12,0xac);
     }
   }
-  if ((int)g_astro_screen.show_features & 4) {
-    cpputils_fill_rect(0x1a7,0x134,0x208,0x146,0x90);
-  }
-  else {
-    cpputils_fill_rect(0x1a7,0x134,0x208,0x146,0xac);
-  }
+  DRAW_FEATURE_BUTTON(4, 0x1a7,0x134,0x208,0x146);
   {
     if ((int)g_astro_screen.show_features & 8) {
       cpputils_fill_rect(0x1a7,0x14c,0x208,0x15e,0x90);
@@ -2501,10 +2482,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
     sound_free_sample(g_current_voice);
     g_current_voice = 0;
   }
-  if (g_astro_screen.boxes) {
-    delete[] g_astro_screen.boxes;
-    g_astro_screen.boxes = 0;
-  }
+  FREE_CLICK_BOXES();
   if (g_astro_course_panel != 0) {
     delete g_astro_course_panel;
     g_astro_course_panel = 0;
@@ -4512,10 +4490,7 @@ void astro_build_space_boxes(void)
   int *entry;
   int colour;
 
-  if (g_astro_screen.boxes) {
-    delete[] g_astro_screen.boxes;
-    g_astro_screen.boxes = 0;
-  }
+  FREE_CLICK_BOXES();
   g_box_count = 0;
   sector = g_sectors;
   for (n = 0; n < 0x200; n++) {
@@ -4665,10 +4640,7 @@ void astro_build_sector_boxes(void)
   AstroCoordPair unused;
 
   sector = &g_sectors[g_astro_screen.selected_sector];
-  if (g_astro_screen.boxes) {
-    delete[] g_astro_screen.boxes;
-    g_astro_screen.boxes = 0;
-  }
+  FREE_CLICK_BOXES();
   g_box_count = sector->system_count + sector->body_count + sector->station_count;
   if (g_box_count != 0) {
     g_astro_screen.boxes = new (ASTRO_FILE, 0x183c) AstroBox[g_box_count];
@@ -4797,10 +4769,7 @@ void astro_build_system_boxes(void)
   short filter;
   short half;
 
-  if (g_astro_screen.boxes) {
-    delete[] g_astro_screen.boxes;
-    g_astro_screen.boxes = 0;
-  }
+  FREE_CLICK_BOXES();
   if (g_selected.loc.system == -1)
     return;
   sector = &g_sectors[g_selected.loc.sector];

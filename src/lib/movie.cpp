@@ -339,6 +339,33 @@ struct MovieMouseState {
   byte pad[47];
 };
 
+/** The movie player's settings for a 320x200 screen. */
+#define MOVIE_320(fvf_mode, bits) \
+      g_fvf_params.mode = fvf_mode; \
+      g_fvf_params.x = 0; \
+      g_fvf_params.y = 0; \
+      g_fvf_params.width = 320; \
+      g_fvf_params.height = 200; \
+      g_fvf_params.bpp = bits
+
+/** And for 640x480: doubled by movie_double_page_address with VBE, otherwise small in the middle. */
+#define MOVIE_640(fvf_mode, line_bytes, bits) \
+      g_fvf_params.mode = fvf_mode; \
+      if (g_vbe_enabled) { \
+        g_fvf_use_vbe = 1; \
+        g_fvf_params.x = 0; \
+        g_fvf_params.y = 0; \
+        g_fvf_params.stride = line_bytes; \
+        y_offset = 40; \
+      } \
+      else { \
+        g_fvf_params.x = 160; \
+        g_fvf_params.y = 140; \
+      } \
+      g_fvf_params.width = 640; \
+      g_fvf_params.height = 480; \
+      g_fvf_params.bpp = bits
+
 /** @brief Play an FVF cinematic movie file with VESA/VGA mode setup and audio.
  *  @note [asm] DOS VA 0x1a1c6, 1590 bytes. */
 void movie_play(char *filename)
@@ -367,79 +394,22 @@ void movie_play(char *filename)
     case VIDEO_320_8:
     case VIDEO_320_8_B:
     case VIDEO_320_8_C:
-      g_fvf_params.mode = 2;
-      g_fvf_params.x = 0;
-      g_fvf_params.y = 0;
-      g_fvf_params.width = 320;
-      g_fvf_params.height = 200;
-      g_fvf_params.bpp = 8;
+      MOVIE_320(2, 8);
       break;
     case VIDEO_640_8:
-      g_fvf_params.mode = 4;
-      if (g_vbe_enabled) {
-        g_fvf_use_vbe = 1;
-        g_fvf_params.x = 0;
-        g_fvf_params.y = 0;
-        g_fvf_params.stride = 320;
-        y_offset = 40;
-      }
-      else {
-        g_fvf_params.x = 160;
-        g_fvf_params.y = 140;
-      }
-      g_fvf_params.width = 640;
-      g_fvf_params.height = 480;
-      g_fvf_params.bpp = 8;
+      MOVIE_640(4, 320, 8);
       break;
     case VIDEO_320_15:
-      g_fvf_params.mode = 10;
-      g_fvf_params.x = 0;
-      g_fvf_params.y = 0;
-      g_fvf_params.width = 320;
-      g_fvf_params.height = 200;
-      g_fvf_params.bpp = 15;
+      MOVIE_320(10, 15);
       break;
     case VIDEO_640_15:
-      g_fvf_params.mode = 12;
-      if (g_vbe_enabled) {
-        g_fvf_use_vbe = 1;
-        g_fvf_params.x = 0;
-        g_fvf_params.y = 0;
-        g_fvf_params.stride = 640;
-        y_offset = 40;
-      }
-      else {
-        g_fvf_params.x = 160;
-        g_fvf_params.y = 140;
-      }
-      g_fvf_params.width = 640;
-      g_fvf_params.height = 480;
-      g_fvf_params.bpp = 15;
+      MOVIE_640(12, 640, 15);
       break;
     case VIDEO_320_16:
-      g_fvf_params.mode = 16;
-      g_fvf_params.x = 0;
-      g_fvf_params.y = 0;
-      g_fvf_params.width = 320;
-      g_fvf_params.height = 200;
-      g_fvf_params.bpp = 16;
+      MOVIE_320(16, 16);
       break;
     case VIDEO_640_16:
-      g_fvf_params.mode = 18;
-      if (g_vbe_enabled) {
-        g_fvf_use_vbe = 1;
-        g_fvf_params.x = 0;
-        g_fvf_params.y = 0;
-        g_fvf_params.stride = 640;
-        y_offset = 40;
-      }
-      else {
-        g_fvf_params.x = 160;
-        g_fvf_params.y = 140;
-      }
-      g_fvf_params.width = 640;
-      g_fvf_params.height = 480;
-      g_fvf_params.bpp = 16;
+      MOVIE_640(18, 640, 16);
       break;
   }
   g_fvf_params.option_flags = 0;

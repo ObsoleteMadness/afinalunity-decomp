@@ -266,6 +266,12 @@ void scanner_draw_readout(int view)
   }
 }
 
+/** Shows a weapon's light as damaged. */
+#define DAMAGE_LIGHT(unit, light) \
+    if (units[unit].damage != 0) { \
+      g_space_env->animations[light].frame = 1; \
+    }
+
 /** @brief Draws the tactical screen's shield lamps and buttons (when they are active), then the scanner rows of our ship:
  *  the energy of the shield facing the target, heading, mark and speed.
  *  @note [asm] DOS VA 0x9268d, 1217 bytes. */
@@ -292,30 +298,14 @@ void scanner_draw_shields(void)
   }
   if (g_scanner_dorsal_active != 0) {
     units = g_player_systems->units;
-    if (units[ENT_DORSAL_PHASERS].damage != 0) {
-      g_space_env->animations[0].frame = 1;
-    }
-    if (units[ENT_VENTRAL_PHASERS].damage != 0) {
-      g_space_env->animations[1].frame = 1;
-    }
-    if (units[ENT_FORE_PHASERS].damage != 0) {
-      g_space_env->animations[2].frame = 1;
-    }
-    if (units[ENT_AFT_PHASERS].damage != 0) {
-      g_space_env->animations[3].frame = 1;
-    }
-    if (units[ENT_PORT_PHASERS].damage != 0) {
-      g_space_env->animations[4].frame = 1;
-    }
-    if (units[ENT_STARBOARD_PHASERS].damage != 0) {
-      g_space_env->animations[5].frame = 1;
-    }
-    if (units[ENT_FORE_TORPEDO].damage != 0) {
-      g_space_env->animations[6].frame = 1;
-    }
-    if (units[ENT_AFT_TORPEDO].damage != 0) {
-      g_space_env->animations[7].frame = 1;
-    }
+    DAMAGE_LIGHT(ENT_DORSAL_PHASERS, 0);
+    DAMAGE_LIGHT(ENT_VENTRAL_PHASERS, 1);
+    DAMAGE_LIGHT(ENT_FORE_PHASERS, 2);
+    DAMAGE_LIGHT(ENT_AFT_PHASERS, 3);
+    DAMAGE_LIGHT(ENT_PORT_PHASERS, 4);
+    DAMAGE_LIGHT(ENT_STARBOARD_PHASERS, 5);
+    DAMAGE_LIGHT(ENT_FORE_TORPEDO, 6);
+    DAMAGE_LIGHT(ENT_AFT_TORPEDO, 7);
     awayteam_draw_animated_image(g_space_env->animations);
     awayteam_draw_animated_image(&g_space_env->animations[1]);
     awayteam_draw_animated_image(&g_space_env->animations[2]);

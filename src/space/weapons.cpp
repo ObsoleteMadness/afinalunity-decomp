@@ -92,53 +92,65 @@ extern byte g_autodefense_max_distance;  /**< DOS 0xfbd2e */
 /** Double range used for the auto-defense audio level. [inf] (DOS 0xfbd36) */
 extern byte g_autodefense_audio_range;  /**< DOS 0xfbd36 */
 
+/** Three floats copied as one value. */
+struct FloatTriple { float v[3]; };
+extern FloatTriple g_axis_x;   /**< DOS 0x167768: (256, 0, 0), the x axis for weapons_matrix_to_angles */
+extern FloatTriple g_axis_z;   /**< DOS 0x167774: (0, 0, 256), the z axis */
+
+/** One background star (12 bytes): colour and its position on the 1920 x 1920 sky (wrapped to +-960). */
+struct Star {
+  int color;
+  float x;
+  float y;
+};
+
 /** Phaser bank A primary data table (weapons_load_phasers selects pairs by ship class). [inf] (DOS 0x167858) */
-extern byte g_phaser_bank_a_primary;  /**< DOS 0x167858 */
+extern FloatTriple g_phaser_bank_a_primary[];  /**< DOS 0x167858 */
 
 /** Phaser bank A secondary table. [inf] (DOS 0x16787c) */
-extern byte g_phaser_bank_a_secondary;  /**< DOS 0x16787c */
+extern FloatTriple g_phaser_bank_a_secondary[];  /**< DOS 0x16787c */
 
 /** Phaser bank B primary table. [inf] (DOS 0x1677ec) */
-extern byte g_phaser_bank_b_primary;  /**< DOS 0x1677ec */
+extern FloatTriple g_phaser_bank_b_primary[];  /**< DOS 0x1677ec */
 
 /** Phaser bank B secondary table. [inf] (DOS 0x167810) */
-extern byte g_phaser_bank_b_secondary;  /**< DOS 0x167810 */
+extern FloatTriple g_phaser_bank_b_secondary[];  /**< DOS 0x167810 */
 
 /** Phaser bank C primary table. [inf] (DOS 0x167780) */
-extern byte g_phaser_bank_c_primary;  /**< DOS 0x167780 */
+extern FloatTriple g_phaser_bank_c_primary[];  /**< DOS 0x167780 */
 
 /** Phaser bank C secondary table. [inf] (DOS 0x1677a4) */
-extern byte g_phaser_bank_c_secondary;  /**< DOS 0x1677a4 */
+extern FloatTriple g_phaser_bank_c_secondary[];  /**< DOS 0x1677a4 */
 
 /** Phaser bank D primary table. [inf] (DOS 0x167930) */
-extern byte g_phaser_bank_d_primary;  /**< DOS 0x167930 */
+extern FloatTriple g_phaser_bank_d_primary[];  /**< DOS 0x167930 */
 
 /** Phaser bank D secondary table. [inf] (DOS 0x167954) */
-extern byte g_phaser_bank_d_secondary;  /**< DOS 0x167954 */
+extern FloatTriple g_phaser_bank_d_secondary[];  /**< DOS 0x167954 */
 
 /** Phaser bank E primary table. [inf] (DOS 0x16799c) */
-extern byte g_phaser_bank_e_primary;  /**< DOS 0x16799c */
+extern FloatTriple g_phaser_bank_e_primary[];  /**< DOS 0x16799c */
 
 /** Phaser bank E secondary table. [inf] (DOS 0x1679c0) */
-extern byte g_phaser_bank_e_secondary;  /**< DOS 0x1679c0 */
+extern FloatTriple g_phaser_bank_e_secondary[];  /**< DOS 0x1679c0 */
 
 /** Phaser bank F primary table. [inf] (DOS 0x1678c4) */
-extern byte g_phaser_bank_f_primary;  /**< DOS 0x1678c4 */
+extern FloatTriple g_phaser_bank_f_primary[];  /**< DOS 0x1678c4 */
 
 /** Phaser bank F secondary table. [inf] (DOS 0x1678e8) */
-extern byte g_phaser_bank_f_secondary;  /**< DOS 0x1678e8 */
+extern FloatTriple g_phaser_bank_f_secondary[];  /**< DOS 0x1678e8 */
 
 /** Phaser bank G primary table. [inf] (DOS 0x167a50) */
-extern byte g_phaser_bank_g_primary;  /**< DOS 0x167a50 */
+extern FloatTriple g_phaser_bank_g_primary[];  /**< DOS 0x167a50 */
 
 /** Phaser bank G secondary table. [inf] (DOS 0x167a08) */
-extern byte g_phaser_bank_g_secondary;  /**< DOS 0x167a08 */
+extern FloatTriple g_phaser_bank_g_secondary[];  /**< DOS 0x167a08 */
 
 /** Phaser bank H primary table. [inf] (DOS 0x167abc) */
-extern byte g_phaser_bank_h_primary;  /**< DOS 0x167abc */
+extern FloatTriple g_phaser_bank_h_primary[];  /**< DOS 0x167abc */
 
 /** Phaser bank H secondary table. [inf] (DOS 0x167a74) */
-extern byte g_phaser_bank_h_secondary;  /**< DOS 0x167a74 */
+extern FloatTriple g_phaser_bank_h_secondary[];  /**< DOS 0x167a74 */
 extern "C" void euler_to_matrix(unsigned a, unsigned b, unsigned c, float *m);
 extern "C" void vec_mul_matrix(float *out, float *v, float *m);
 extern "C" void model_release(Model *m);
@@ -164,22 +176,6 @@ void weapons_torpedoes_update(void);
 
 void weapons_draw_star(int x,int y,int kind);
 bool texture_ship_is_cloaked(CombatShip *ship);
-/** Three floats copied as one value. */
-struct FloatTriple { float v[3]; };
-extern FloatTriple g_axis_x;   /**< DOS 0x167768: (256, 0, 0), the x axis for weapons_matrix_to_angles */
-extern FloatTriple g_axis_z;   /**< DOS 0x167774: (0, 0, 256), the z axis */
-
-
-
-
-
-
-/** One background star (12 bytes): colour and its position on the 1920 x 1920 sky (wrapped to +-960). */
-struct Star {
-  int color;
-  float x;
-  float y;
-};
 
 extern float g_star_field_half_x;   /**< DOS 0x167748: 960, half the sky width */
 extern float g_star_field_half_y;   /**< DOS 0x16774c: 960 */
@@ -1396,6 +1392,13 @@ void weapons_mount_offset(CombatShip *ship,void *out,ShipBeam *mount)
 }
 
 
+/** Sets a ship class's weapon mounts and beam origins: the two tables of a bank and how many of each. */
+#define WEAPON_MOUNTS(bank, mounts, beams) \
+      hardpoints = g_phaser_bank_##bank##_primary; \
+      hardpoint_count = mounts; \
+      origins = g_phaser_bank_##bank##_secondary; \
+      beam_count = beams
+
 /** Load a ship's phasers: copy the hardpoints and beam origins of its type, then make a 3D object for every beam,
  *  bind it to its engineering unit (and gauge for the player's ship), and load the beam animation `anim_name`.
  *  @return 1, or 0 for an unknown ship type. @note [asm] DOS VA 0x882a1, 1273 bytes. */
@@ -1417,59 +1420,32 @@ bool weapons_load_phasers(CombatShip *ship,char *anim_name)
   beam_count = 0;
   switch (ship->ship_class) {
     case SHIP_CHODAK:
-      hardpoints = (FloatTriple *)&g_phaser_bank_a_primary;
-      hardpoint_count = 2;
-      origins = (FloatTriple *)&g_phaser_bank_a_secondary;
-      beam_count = 2;
+      WEAPON_MOUNTS(a, 2, 2);
       break;
     case SHIP_ROMULAN:
-      hardpoints = (FloatTriple *)&g_phaser_bank_b_primary;
-      hardpoint_count = 2;
-      origins = (FloatTriple *)&g_phaser_bank_b_secondary;
-      beam_count = 2;
+      WEAPON_MOUNTS(b, 2, 2);
       break;
     case SHIP_ENTERPRISE:
-      hardpoints = (FloatTriple *)&g_phaser_bank_c_primary;
-      hardpoint_count = 2;
-      origins = (FloatTriple *)&g_phaser_bank_c_secondary;
-      beam_count = 6;
+      WEAPON_MOUNTS(c, 2, 6);
       break;
     case SHIP_KLINGON:
     case SHIP_MOTHER:
-      hardpoints = (FloatTriple *)&g_phaser_bank_d_primary;
-      hardpoint_count = 2;
-      origins = (FloatTriple *)&g_phaser_bank_d_secondary;
-      beam_count = 2;
+      WEAPON_MOUNTS(d, 2, 2);
       break;
     case SHIP_PROBE:
-      hardpoints = (FloatTriple *)&g_phaser_bank_e_primary;
-      hardpoint_count = 2;
-      origins = (FloatTriple *)&g_phaser_bank_e_secondary;
-      beam_count = 2;
+      WEAPON_MOUNTS(e, 2, 2);
       break;
     case SHIP_FERENGI:
-      hardpoints = (FloatTriple *)&g_phaser_bank_f_primary;
-      hardpoint_count = 2;
-      origins = (FloatTriple *)&g_phaser_bank_f_secondary;
-      beam_count = 2;
+      WEAPON_MOUNTS(f, 2, 2);
       break;
     case SHIP_STARBASE:
-      hardpoints = (FloatTriple *)&g_phaser_bank_c_primary;
-      hardpoint_count = 2;
-      origins = (FloatTriple *)&g_phaser_bank_c_secondary;
-      beam_count = 2;
+      WEAPON_MOUNTS(c, 2, 2);
       break;
     case SHIP_GARIDIAN:
-      hardpoints = (FloatTriple *)&g_phaser_bank_g_primary;
-      hardpoint_count = 2;
-      origins = (FloatTriple *)&g_phaser_bank_g_secondary;
-      beam_count = 2;
+      WEAPON_MOUNTS(g, 2, 2);
       break;
     case SHIP_SHUTTLE:
-      hardpoints = (FloatTriple *)&g_phaser_bank_h_primary;
-      hardpoint_count = 2;
-      origins = (FloatTriple *)&g_phaser_bank_h_secondary;
-      beam_count = 2;
+      WEAPON_MOUNTS(h, 2, 2);
       break;
     default:
       mono_print("Unknown ship type\n");

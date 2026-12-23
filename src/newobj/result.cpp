@@ -1357,6 +1357,11 @@ char result_within_distance(int distance, int x1, int y1, int x2, int y2)
     return dx * dx + dy * dy <= distance;
 }
 
+/** Ends a check with one more reason for the failure. */
+#define RETURN_FAIL(reason) \
+    status |= reason; \
+    return status
+
 /** @brief Tests an entry's condition: the `other` object, the distance to it, who may act, the skill roll, the
  *  DO WHEN / DO UNTIL counter and the four object checks.
  *  @return 0x8000 when the condition passes; otherwise the bit of the test that failed (2 other object, 4 too far,
@@ -1382,13 +1387,11 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
         if (condition->target == -2) {
             if (ctx->other != -1) {
                 trace("> [%lx] RESULT FAIL: Other object (special -2).\n", ctx->my->id);
-                status |= FAIL_OTHER_OBJECT;
-                return status;
+                RETURN_FAIL(FAIL_OTHER_OBJECT);
             }
         } else if (condition->target != ctx->other) {
             trace("> [%lx] RESULT FAIL: Other object. (a: %x b: %x)\n", ctx->my->id, condition->target, ctx->other);
-            status |= FAIL_OTHER_OBJECT;
-            return status;
+            RETURN_FAIL(FAIL_OTHER_OBJECT);
         } else {
             status |= RESULT_OTHER_MATCHED;
         }
@@ -1397,8 +1400,7 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
         target = object_find(ctx->other);
         if (target == 0) {
             trace("Coudln't find expected target object %lx\n", ctx->other);
-            status |= FAIL_NO_OBJECT;
-            return status;
+            RETURN_FAIL(FAIL_NO_OBJECT);
         }
     }
     if (condition->how_close_dist != -1) {
@@ -1422,30 +1424,26 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
                 status |= FAIL_TOO_FAR;
                 object_queue_delayed(ctx, 0);
                 object_perform_action(0, 4, ctx->who, -1, x, y);
-                status |= RESULT_RAN;
-                return status;
+                RETURN_FAIL(RESULT_RAN);
             }
         } else {
             trace("> HowClose failed - 'who' object not found.\n");
             status |= FAIL_TOO_FAR;
-            status |= FAIL_NO_OBJECT;
-            return status;
+            RETURN_FAIL(FAIL_NO_OBJECT);
         }
     }
     if (condition->other_x != -1) {
         if (target == 0
             && (condition->other_x != target->x || condition->other_y != target->y || condition->other_z != target->z)) {
             trace("> [%lx] RESULT FAIL: Other object loc.\n", ctx->my->id);
-            status |= FAIL_OTHER_POSITION;
-            return status;
+            RETURN_FAIL(FAIL_OTHER_POSITION);
         }
     }
     if (condition->who_can != -1) {
         if (condition->who_can != ANYBODY_ID) {
             if (condition->who_can != ctx->who) {
                 trace("> [%lx] RESULT FAIL: Who can.\n", ctx->my->id);
-                status |= FAIL_WRONG_PERSON;
-                return status;
+                RETURN_FAIL(FAIL_WRONG_PERSON);
             }
         }
     }
@@ -1471,8 +1469,7 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
         }
         if (pass == 0) {
             trace("> [%lx] RESULT FAIL: skill level.\n", ctx->my->id);
-            status |= FAIL_SKILL;
-            return status;
+            RETURN_FAIL(FAIL_SKILL);
         }
     }
     if (condition->counter_mode != -1) {
@@ -1493,8 +1490,7 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
         if (condition->counter_mode == 0) {
             if (condition->counter <= 0) {
                 trace("[FAIL] (DO UNTIL).\n", ctx->my->id);
-                status |= FAIL_COUNTER_USED_UP;
-                return status;
+                RETURN_FAIL(FAIL_COUNTER_USED_UP);
             }
             condition->counter--;
         }
@@ -1519,8 +1515,7 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
                     checked = 1;
                     if (object->state != check->state) {
                         trace("> FAIL: state %x %x.\n", object->state, check->state);
-                        status |= FAIL_STATE;
-                        return status;
+                        RETURN_FAIL(FAIL_STATE);
                     }
                 }
                 if ((object->flags.packed & OBJ_ACTIVE) == 0 ? 1 : 0) {
@@ -1529,14 +1524,12 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
                     }
                     if (!checked) {
                         trace("> [%lx] RESULT FAIL: Obj not active.\n", ctx->my->id);
-                        status |= FAIL_NOT_ACTIVE;
-                        return status;
+                        RETURN_FAIL(FAIL_NOT_ACTIVE);
                     }
                 } else if (object->id < CREW_ID_LIMIT) {
                     if (object->phaser != 0 && object->phaser->health <= object->phaser->stun_health) {
                         trace("> [%lx] RESULT FAIL: Obj stunned.\n", ctx->my->id);
-                        status |= FAIL_STUNNED;
-                        return status;
+                        RETURN_FAIL(FAIL_STUNNED);
                     }
                 }
                 if (check->status != -1) {
@@ -1544,8 +1537,7 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
                     if (object->id < CREW_ID_LIMIT && check->status) {
                         if (lists_find_node(g_vmstate->awayTeam, object) == 0) {
                             trace("> [%lx] RESULT FAIL: awayteam check.\n", ctx->my->id);
-                            status |= FAIL_WRONG_PERSON;
-                            return status;
+                            RETURN_FAIL(FAIL_WRONG_PERSON);
                         }
                     } else {
                         int held = object->flags.packed & OBJ_CARRIED;
@@ -1553,8 +1545,7 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
 
                         if (ok == 0) {
                             trace("> [%lx] RESULT FAIL: inventory check.\n", ctx->my->id);
-                            status |= FAIL_INVENTORY;
-                            return status;
+                            RETURN_FAIL(FAIL_INVENTORY);
                         }
                     }
                 }
@@ -1562,39 +1553,33 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
                     checked = 1;
                     if (object->x != check->x) {
                         trace("> RESULT FAIL: %x world pos x.\n", object->id);
-                        status |= FAIL_POSITION;
-                        return status;
+                        RETURN_FAIL(FAIL_POSITION);
                     }
                     if (object->y != check->y) {
                         trace("> RESULT FAIL: %x world pos y.\n", object->id);
-                        status |= FAIL_POSITION;
-                        return status;
+                        RETURN_FAIL(FAIL_POSITION);
                     }
                 }
                 if (check->universe_x != -1) {
                     checked = 1;
                     if (object->universe.x != check->universe_x) {
                         trace("> RESULT FAIL: %x univ pos x.\n", object->id);
-                        status |= FAIL_POSITION;
-                        return status;
+                        RETURN_FAIL(FAIL_POSITION);
                     }
                     if (object->universe.y != check->universe_y) {
                         trace("> RESULT FAIL: %x univ pos y.\n", object->id);
-                        status |= FAIL_POSITION;
-                        return status;
+                        RETURN_FAIL(FAIL_POSITION);
                     }
                     if (object->universe.z != check->universe_z) {
                         trace("> FAIL: %x univ pos z.\n", object->id);
-                        status |= FAIL_POSITION;
-                        return status;
+                        RETURN_FAIL(FAIL_POSITION);
                     }
                 }
                 if (check->screen != -1) {
                     checked = 1;
                     if (object->screen != check->screen) {
                         trace("> [%lx] RESULT FAIL: screen check.\n", ctx->my->id);
-                        status |= FAIL_SCREEN;
-                        return status;
+                        RETURN_FAIL(FAIL_SCREEN);
                     }
                 }
                 if (!checked) {
@@ -1631,8 +1616,7 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
             sound_play(g_away_tricorder_sound, sound_get_volume());
         }
     }
-    status |= RESULT_RAN;
-    return status;
+    RETURN_FAIL(RESULT_RAN);
 }
 
 /** The result handlers by Result::type (DOS 0x1683ec). result_ship and result_game have no slot. */

@@ -21,6 +21,20 @@ extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
 extern EngEnv *g_engineering_env;  /**< DOS 0x1896a0 */
 
 char sound_is_playing(DosSample *handle);
+/** The panel item that is being filled in. */
+#define ITEM panel->items[*count]
+/** Takes the item's click area from a control: from its area_ members, or from the rectangle it is drawn in. */
+#define ITEM_AREA(controls, n) \
+    ITEM.left = g_space_env->controls[n].area_left; \
+    ITEM.top = g_space_env->controls[n].area_top; \
+    ITEM.right = g_space_env->controls[n].area_right; \
+    ITEM.bottom = g_space_env->controls[n].area_bottom
+#define ITEM_RECT(controls, n) \
+    ITEM.left = g_space_env->controls[n].left; \
+    ITEM.top = g_space_env->controls[n].top; \
+    ITEM.right = g_space_env->controls[n].right; \
+    ITEM.bottom = g_space_env->controls[n].bottom
+
 /** @brief Adds the space screen's animated images lo..hi to a window's item list.
  *  @note Mac TrekGame.ppc: 0x19215c.
  *  @note DOS VA 0x29621, 365 bytes. */
@@ -31,16 +45,13 @@ void screenio_debug_tristate(Panel *panel, unsigned int lo, unsigned int hi, int
   for (i = lo; i <= hi; i++) {
     record = &g_space_env->animations[i];
     record->frame = 0;
-    panel->items[*count].type = 8;
-    panel->items[*count].widget = record;
-    panel->items[*count].left = g_space_env->animations[i].area_left;
-    panel->items[*count].top = g_space_env->animations[i].area_top;
-    panel->items[*count].right = g_space_env->animations[i].area_right;
-    panel->items[*count].bottom = g_space_env->animations[i].area_bottom;
-    panel->items[*count].help_text = "DEBUG: Tristate";
-    panel->items[*count].on_press = 0;
-    panel->items[*count].has_draw = 1;
-    panel->items[*count].draw = (code *)awayteam_draw_animated_image;
+    ITEM.type = 8;
+    ITEM.widget = record;
+    ITEM_AREA(animations, i);
+    ITEM.help_text = "DEBUG: Tristate";
+    ITEM.on_press = 0;
+    ITEM.has_draw = 1;
+    ITEM.draw = (code *)awayteam_draw_animated_image;
     (*count)++;
   }
 }
@@ -52,16 +63,13 @@ void screenio_add_tristate(Panel *panel, int index, int *count)
   PanelAnimation *record;
   record = &g_space_env->animations[index];
   record->frame = 0;
-  panel->items[*count].type = 8;
-  panel->items[*count].widget = record;
-  panel->items[*count].left = g_space_env->animations[index].area_left;
-  panel->items[*count].top = g_space_env->animations[index].area_top;
-  panel->items[*count].right = g_space_env->animations[index].area_right;
-  panel->items[*count].bottom = g_space_env->animations[index].area_bottom;
-  panel->items[*count].help_text = "DEBUG: Tristate";
-  panel->items[*count].on_press = 0;
-  panel->items[*count].has_draw = 1;
-  panel->items[*count].draw = (code *)awayteam_draw_animated_image;
+  ITEM.type = 8;
+  ITEM.widget = record;
+  ITEM_AREA(animations, index);
+  ITEM.help_text = "DEBUG: Tristate";
+  ITEM.on_press = 0;
+  ITEM.has_draw = 1;
+  ITEM.draw = (code *)awayteam_draw_animated_image;
   (*count)++;
 }
 
@@ -75,15 +83,12 @@ void screenio_other_screen_selection(Panel *panel, unsigned int lo, unsigned int
   for (i = lo; i <= hi; i++) {
     record = &g_space_env->tabs[i];
     record->lit = 0;
-    panel->items[*count].type = 5;
-    panel->items[*count].widget = record;
-    panel->items[*count].sound = g_space_env->sounds[3];
-    panel->items[*count].left = g_space_env->tabs[i].area_left;
-    panel->items[*count].top = g_space_env->tabs[i].area_top;
-    panel->items[*count].right = g_space_env->tabs[i].area_right;
-    panel->items[*count].bottom = g_space_env->tabs[i].area_bottom;
-    panel->items[*count].help_text = "Other screen selection";
-    panel->items[*count].on_press = 0;
+    ITEM.type = 5;
+    ITEM.widget = record;
+    ITEM.sound = g_space_env->sounds[3];
+    ITEM_AREA(tabs, i);
+    ITEM.help_text = "Other screen selection";
+    ITEM.on_press = 0;
     (*count)++;
   }
 }
@@ -99,14 +104,11 @@ void screenio_debug_hilight(Panel *panel, unsigned int lo, unsigned int hi, int 
     record = &g_space_env->checkboxes[i];
     record->on = 0;
     record->time = 0;
-    panel->items[*count].type = 10;
-    panel->items[*count].widget = record;
-    panel->items[*count].left = g_space_env->checkboxes[i].left;
-    panel->items[*count].top = g_space_env->checkboxes[i].top;
-    panel->items[*count].right = g_space_env->checkboxes[i].right;
-    panel->items[*count].bottom = g_space_env->checkboxes[i].bottom;
-    panel->items[*count].help_text = "DEBUG: Hilight";
-    panel->items[*count].on_press = (code *)(int)checkbox_switch_on;
+    ITEM.type = 10;
+    ITEM.widget = record;
+    ITEM_RECT(checkboxes, i);
+    ITEM.help_text = "DEBUG: Hilight";
+    ITEM.on_press = (code *)(int)checkbox_switch_on;
     (*count)++;
   }
 }
@@ -122,15 +124,12 @@ void screenio_add_buttons(Panel *panel, unsigned int lo, unsigned int hi, int *c
     record = &g_space_env->buttons[i];
     record->pressed = 0;
     record->time = 0;
-    panel->items[*count].type = 1;
-    panel->items[*count].widget = record;
-    panel->items[*count].sound = g_space_env->sounds[1];
-    panel->items[*count].left = g_space_env->buttons[i].area_left;
-    panel->items[*count].top = g_space_env->buttons[i].area_top;
-    panel->items[*count].right = g_space_env->buttons[i].area_right;
-    panel->items[*count].bottom = g_space_env->buttons[i].area_bottom;
-    panel->items[*count].help_text = "DEBUG: Button";
-    panel->items[*count].on_press = (code *)(int)button_press;
+    ITEM.type = 1;
+    ITEM.widget = record;
+    ITEM.sound = g_space_env->sounds[1];
+    ITEM_AREA(buttons, i);
+    ITEM.help_text = "DEBUG: Button";
+    ITEM.on_press = (code *)(int)button_press;
     (*count)++;
   }
 }
@@ -149,15 +148,12 @@ void screenio_debug_txtbutton(Panel *panel, unsigned int lo, unsigned int hi, in
     record->item = 0;
     record->selectable = 0;
     record->text = 0;
-    panel->items[*count].type = 11;
-    panel->items[*count].widget = record;
-    panel->items[*count].sound = g_space_env->sounds[1];
-    panel->items[*count].left = g_space_env->text_buttons[i].area_left;
-    panel->items[*count].top = g_space_env->text_buttons[i].area_top;
-    panel->items[*count].right = g_space_env->text_buttons[i].area_right;
-    panel->items[*count].bottom = g_space_env->text_buttons[i].area_bottom;
-    panel->items[*count].help_text = "DEBUG: TxtButton";
-    panel->items[*count].on_press = (code *)(int)menu_button_press;
+    ITEM.type = 11;
+    ITEM.widget = record;
+    ITEM.sound = g_space_env->sounds[1];
+    ITEM_AREA(text_buttons, i);
+    ITEM.help_text = "DEBUG: TxtButton";
+    ITEM.on_press = (code *)(int)menu_button_press;
     (*count)++;
   }
 }
@@ -168,14 +164,11 @@ void screenio_add_texts(Panel *panel, unsigned int lo, unsigned int hi, int *cou
 {
   unsigned int i;
   for (i = lo; i <= hi; i++) {
-    panel->items[*count].type = 2;
-    panel->items[*count].widget = &g_space_env->labels[i];
-    panel->items[*count].left = g_space_env->labels[i].left;
-    panel->items[*count].top = g_space_env->labels[i].top;
-    panel->items[*count].right = g_space_env->labels[i].right;
-    panel->items[*count].bottom = g_space_env->labels[i].bottom;
-    panel->items[*count].help_text = "DEBUG: Text";
-    panel->items[*count].on_press = 0;
+    ITEM.type = 2;
+    ITEM.widget = &g_space_env->labels[i];
+    ITEM_RECT(labels, i);
+    ITEM.help_text = "DEBUG: Text";
+    ITEM.on_press = 0;
     (*count)++;
   }
 }
@@ -184,14 +177,11 @@ void screenio_add_texts(Panel *panel, unsigned int lo, unsigned int hi, int *cou
  *  @note DOS VA 0x29f96, 267 bytes. */
 void screenio_add_text(Panel *panel, int index, int *count)
 {
-  panel->items[*count].type = 2;
-  panel->items[*count].widget = &g_space_env->labels[index];
-  panel->items[*count].left = g_space_env->labels[index].left;
-  panel->items[*count].top = g_space_env->labels[index].top;
-  panel->items[*count].right = g_space_env->labels[index].right;
-  panel->items[*count].bottom = g_space_env->labels[index].bottom;
-  panel->items[*count].help_text = "DEBUG: Text";
-  panel->items[*count].on_press = 0;
+  ITEM.type = 2;
+  ITEM.widget = &g_space_env->labels[index];
+  ITEM_RECT(labels, index);
+  ITEM.help_text = "DEBUG: Text";
+  ITEM.on_press = 0;
   (*count)++;
 }
 
@@ -202,14 +192,11 @@ void screenio_add_live_texts(Panel *panel, unsigned int lo, unsigned int hi, int
 {
   unsigned int i;
   for (i = lo; i <= hi; i++) {
-    panel->items[*count].type = 12;
-    panel->items[*count].widget = &g_space_env->labels[i];
-    panel->items[*count].left = g_space_env->labels[i].left;
-    panel->items[*count].top = g_space_env->labels[i].top;
-    panel->items[*count].right = g_space_env->labels[i].right;
-    panel->items[*count].bottom = g_space_env->labels[i].bottom;
-    panel->items[*count].help_text = "DEBUG: Text";
-    panel->items[*count].on_press = 0;
+    ITEM.type = 12;
+    ITEM.widget = &g_space_env->labels[i];
+    ITEM_RECT(labels, i);
+    ITEM.help_text = "DEBUG: Text";
+    ITEM.on_press = 0;
     (*count)++;
   }
 }
@@ -218,14 +205,11 @@ void screenio_add_live_texts(Panel *panel, unsigned int lo, unsigned int hi, int
  *  @note DOS VA 0x2a1cd, 267 bytes. */
 void screenio_add_live_text(Panel *panel, int index, int *count)
 {
-  panel->items[*count].type = 12;
-  panel->items[*count].widget = &g_space_env->labels[index];
-  panel->items[*count].left = g_space_env->labels[index].left;
-  panel->items[*count].top = g_space_env->labels[index].top;
-  panel->items[*count].right = g_space_env->labels[index].right;
-  panel->items[*count].bottom = g_space_env->labels[index].bottom;
-  panel->items[*count].help_text = "DEBUG: Text";
-  panel->items[*count].on_press = 0;
+  ITEM.type = 12;
+  ITEM.widget = &g_space_env->labels[index];
+  ITEM_RECT(labels, index);
+  ITEM.help_text = "DEBUG: Text";
+  ITEM.on_press = 0;
   (*count)++;
 }
 
@@ -244,17 +228,17 @@ void screenio_debug_gauge(Panel *panel, unsigned int lo, unsigned int hi, int *c
     record->drawn_value = -1;
     record->unused_24 = 0;
     record->unit = 0;
-    panel->items[*count].type = 4;
-    panel->items[*count].widget = record;
-    panel->items[*count].left = g_space_env->gauges[i].left;
-    panel->items[*count].top = g_space_env->gauges[i].top;
-    panel->items[*count].right = g_space_env->gauges[i].left + 0x77;
-    panel->items[*count].bottom = g_space_env->gauges[i].top + 0x11;
-    panel->items[*count].help_text = "DEBUG: Gauge";
+    ITEM.type = 4;
+    ITEM.widget = record;
+    ITEM.left = g_space_env->gauges[i].left;
+    ITEM.top = g_space_env->gauges[i].top;
+    ITEM.right = g_space_env->gauges[i].left + 0x77;
+    ITEM.bottom = g_space_env->gauges[i].top + 0x11;
+    ITEM.help_text = "DEBUG: Gauge";
     if ((g_space_env->gauges[i].flags & 0x40) != 0)
-      panel->items[*count].on_press = (code *)(int)util_gauge_drag_speed;
+      ITEM.on_press = (code *)(int)util_gauge_drag_speed;
     else
-      panel->items[*count].on_press = (code *)(int)util_gauge_drag_percent;
+      ITEM.on_press = (code *)(int)util_gauge_drag_percent;
     (*count)++;
   }
 }
@@ -268,14 +252,11 @@ void screenio_debug_toggle(Panel *panel, int index, int *count)
   record = &g_space_env->toggles[index];
   record->pressed = 0;
   record->time = 0;
-  panel->items[*count].type = 7;
-  panel->items[*count].widget = record;
-  panel->items[*count].left = g_space_env->toggles[index].area_left;
-  panel->items[*count].top = g_space_env->toggles[index].area_top;
-  panel->items[*count].right = g_space_env->toggles[index].area_right;
-  panel->items[*count].bottom = g_space_env->toggles[index].area_bottom;
-  panel->items[*count].help_text = "DEBUG: Toggle";
-  panel->items[*count].on_press = (code *)(int)toggle_draw_pressed;
+  ITEM.type = 7;
+  ITEM.widget = record;
+  ITEM_AREA(toggles, index);
+  ITEM.help_text = "DEBUG: Toggle";
+  ITEM.on_press = (code *)(int)toggle_draw_pressed;
   (*count)++;
 }
 
@@ -286,15 +267,12 @@ void screenio_add_tag(Panel *panel, int index, int *count)
   PanelLamp *record;
   record = &g_space_env->tabs[index];
   record->lit = 0;
-  panel->items[*count].type = 5;
-  panel->items[*count].widget = record;
-  panel->items[*count].sound = g_space_env->sounds[3];
-  panel->items[*count].left = g_space_env->tabs[index].area_left;
-  panel->items[*count].top = g_space_env->tabs[index].area_top;
-  panel->items[*count].right = g_space_env->tabs[index].area_right;
-  panel->items[*count].bottom = g_space_env->tabs[index].area_bottom;
-  panel->items[*count].help_text = "DEBUG: Tag";
-  panel->items[*count].on_press = 0;
+  ITEM.type = 5;
+  ITEM.widget = record;
+  ITEM.sound = g_space_env->sounds[3];
+  ITEM_AREA(tabs, index);
+  ITEM.help_text = "DEBUG: Tag";
+  ITEM.on_press = 0;
   (*count)++;
 }
 
@@ -303,14 +281,11 @@ void screenio_add_tag(Panel *panel, int index, int *count)
  *  @note DOS VA 0x2a6cf, 252 bytes. */
 void screenio_debug_pic(Panel *panel, int index, int *count)
 {
-  panel->items[*count].type = 6;
-  panel->items[*count].widget = &g_space_env->pictures[index];
-  panel->items[*count].left = g_space_env->pictures[index].left;
-  panel->items[*count].top = g_space_env->pictures[index].top;
-  panel->items[*count].right = g_space_env->pictures[index].right;
-  panel->items[*count].bottom = g_space_env->pictures[index].bottom;
-  panel->items[*count].help_text = "DEBUG: Pic";
-  panel->items[*count].on_press = 0;
+  ITEM.type = 6;
+  ITEM.widget = &g_space_env->pictures[index];
+  ITEM_RECT(pictures, index);
+  ITEM.help_text = "DEBUG: Pic";
+  ITEM.on_press = 0;
   (*count)++;
 }
 
@@ -323,15 +298,12 @@ void screenio_add_button(Panel *panel, int index, int *count)
   record = &g_space_env->buttons[index];
   record->pressed = 0;
   record->time = 0;
-  panel->items[*count].type = 1;
-  panel->items[*count].widget = record;
-  panel->items[*count].sound = g_space_env->sounds[1];
-  panel->items[*count].left = g_space_env->buttons[index].area_left;
-  panel->items[*count].top = g_space_env->buttons[index].area_top;
-  panel->items[*count].right = g_space_env->buttons[index].area_right;
-  panel->items[*count].bottom = g_space_env->buttons[index].area_bottom;
-  panel->items[*count].help_text = "DEBUG: Button";
-  panel->items[*count].on_press = (code *)(int)button_press;
+  ITEM.type = 1;
+  ITEM.widget = record;
+  ITEM.sound = g_space_env->sounds[1];
+  ITEM_AREA(buttons, index);
+  ITEM.help_text = "DEBUG: Button";
+  ITEM.on_press = (code *)(int)button_press;
   (*count)++;
 }
 
@@ -347,15 +319,12 @@ void screenio_add_text_button(Panel *panel, int index, int *count)
   record->item = 0;
   record->selectable = 0;
   record->text = 0;
-  panel->items[*count].type = 11;
-  panel->items[*count].widget = record;
-  panel->items[*count].sound = g_space_env->sounds[1];
-  panel->items[*count].left = g_space_env->text_buttons[index].area_left;
-  panel->items[*count].top = g_space_env->text_buttons[index].area_top;
-  panel->items[*count].right = g_space_env->text_buttons[index].area_right;
-  panel->items[*count].bottom = g_space_env->text_buttons[index].area_bottom;
-  panel->items[*count].help_text = "DEBUG: TxtButton";
-  panel->items[*count].on_press = (code *)(int)menu_button_press;
+  ITEM.type = 11;
+  ITEM.widget = record;
+  ITEM.sound = g_space_env->sounds[1];
+  ITEM_AREA(text_buttons, index);
+  ITEM.help_text = "DEBUG: TxtButton";
+  ITEM.on_press = (code *)(int)menu_button_press;
   (*count)++;
 }
 
@@ -364,14 +333,11 @@ void screenio_add_text_button(Panel *panel, int index, int *count)
  *  @note DOS VA 0x2aa87, 268 bytes. */
 void screenio_debug_sensor(Panel *panel, int index, int *count)
 {
-  panel->items[*count].type = 9;
-  panel->items[*count].widget = &g_space_env->sensors[index];
-  panel->items[*count].left = g_space_env->sensors[index].area_left;
-  panel->items[*count].top = g_space_env->sensors[index].area_top;
-  panel->items[*count].right = g_space_env->sensors[index].area_right;
-  panel->items[*count].bottom = g_space_env->sensors[index].area_bottom;
-  panel->items[*count].help_text = "DEBUG: Sensor";
-  panel->items[*count].on_press = 0;
+  ITEM.type = 9;
+  ITEM.widget = &g_space_env->sensors[index];
+  ITEM_AREA(sensors, index);
+  ITEM.help_text = "DEBUG: Sensor";
+  ITEM.on_press = 0;
   (*count)++;
 }
 

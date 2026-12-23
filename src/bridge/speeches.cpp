@@ -25,6 +25,12 @@
 #define NOPROTO_speeches_item_return_by_id
 #include "protos_loose.h"
 #include "draft_compat.h"
+/** The question to the captain, the button that answers it and the line for the ship's log. */
+#define HAIL_TEXTS(question, button, log_line) \
+  strcpy(prompt, question); \
+  strcpy(accept_btn, button); \
+  strcpy(log_msg, log_line)
+
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
 extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
@@ -91,24 +97,16 @@ int speeches_announce_hail(void)
 
   switch (g_pending_hail.type) {
   case HAIL_FROM_SHIP:
-    strcpy(prompt, "Captain, we are being hailed.");
-    strcpy(accept_btn, "On Screen");
-    strcpy(log_msg, "The Enterprise received a hail on stardate ");
+    HAIL_TEXTS("Captain, we are being hailed.", "On Screen", "The Enterprise received a hail on stardate ");
     break;
   case HAIL_SUBSPACE:
-    strcpy(prompt, "Captain, we are picking up something on a subspace frequency.");
-    strcpy(accept_btn, "Open Channels");
-    strcpy(log_msg, "The Enterprise picked up something on a subspace frequency on stardate ");
+    HAIL_TEXTS("Captain, we are picking up something on a subspace frequency.", "Open Channels", "The Enterprise picked up something on a subspace frequency on stardate ");
     break;
   case HAIL_FROM_PLANET:
-    strcpy(prompt, "Captain, we are being hailed by the planet.");
-    strcpy(accept_btn, "On Screen");
-    strcpy(log_msg, "The Enterprise was hailed by a planet on stardate ");
+    HAIL_TEXTS("Captain, we are being hailed by the planet.", "On Screen", "The Enterprise was hailed by a planet on stardate ");
     break;
   case HAIL_FROM_BEACON:
-    strcpy(prompt, "Captain, we are picking up something from a beacon.");
-    strcpy(accept_btn, "Open Channels");
-    strcpy(log_msg, "The Enterprise detected a hail from a beacon on stardate ");
+    HAIL_TEXTS("Captain, we are picking up something from a beacon.", "Open Channels", "The Enterprise detected a hail from a beacon on stardate ");
     break;
   case HAIL_NO_CONVERSATION:
     conv_id = g_pending_hail.conversation;

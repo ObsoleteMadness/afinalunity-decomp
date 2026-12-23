@@ -21,6 +21,12 @@
 #include "math3d.h"
 #include "tactics.h"
 #include "cues.h"
+/** Frees the picture of a phaser beam that stops. */
+#define END_BEAM() \
+  texture_anim_free(beam->effect); \
+  beam->effect = 0; \
+  ship->beams_firing--
+
 struct Model;
 struct Object3D;
 
@@ -1230,9 +1236,7 @@ void weapons_beams_update(CombatShip *ship)
       beam = &ship->beams[i];
       if (beam->active != 0) {
         if (beam->effect != 0)
-          texture_anim_free(beam->effect);
-        beam->effect = 0;
-        ship->beams_firing--;
+          END_BEAM();
       }
     }
   }
@@ -1245,9 +1249,7 @@ void weapons_beams_update(CombatShip *ship)
         beam->start_time = 0;
         beam->end_time = 0;
         beam->active = 0;
-        texture_anim_free(beam->effect);
-        beam->effect = 0;
-        ship->beams_firing--;
+        END_BEAM();
       }
     }
   }
@@ -1275,9 +1277,7 @@ void weapons_beams_update(CombatShip *ship)
             beam->start_time = 0;
             beam->end_time = 0;
             beam->active = 0;
-            texture_anim_free(beam->effect);
-            beam->effect = 0;
-            ship->beams_firing--;
+            END_BEAM();
           }
         }
         else if (g_game_clock > beam->end_time) {
@@ -1286,9 +1286,7 @@ void weapons_beams_update(CombatShip *ship)
           beam->end_time = 0;
           if (beam->unit != 0)
             beam->unit->power = 0;
-          texture_anim_free(beam->effect);
-          beam->effect = 0;
-          ship->beams_firing--;
+          END_BEAM();
         }
       }
     }

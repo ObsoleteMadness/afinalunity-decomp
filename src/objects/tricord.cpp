@@ -369,18 +369,16 @@ int tricord_draw_page(void)
   screen_mark_dirty(0x32,0xa5,0x46,0xb6);
   screen_mark_dirty(0x32,0x104,0x46,0x115);
   if (g_tricord_page_top == 0) {
-    g_tricord_page_up_button[0]->flags |= WIN_REDRAW | WIN_DISABLED;
+    DISABLE_BUTTON(g_tricord_page_up_button[0]);
   }
   else {
-    g_tricord_page_up_button[0]->flags &= ~WIN_DISABLED;
-    g_tricord_page_up_button[0]->flags |= WIN_REDRAW;
+    ENABLE_BUTTON(g_tricord_page_up_button[0]);
   }
   if (g_tricord_page_top == g_tricord_page_prev) {
-    g_tricord_page_down_button->flags |= WIN_REDRAW | WIN_DISABLED;
+    DISABLE_BUTTON(g_tricord_page_down_button);
   }
   else {
-    g_tricord_page_down_button->flags &= ~WIN_DISABLED;
-    g_tricord_page_down_button->flags |= WIN_REDRAW;
+    ENABLE_BUTTON(g_tricord_page_down_button);
   }
   crt_sprintf(text,"%d",g_tricord_scroll + 1);
   screen_draw_text(g_tricord_btn_next_win->rect.left + half_width - (strlen(text) * 8) / 2,g_tricord_btn_next_win->rect.top + 3,text);
@@ -389,18 +387,16 @@ int tricord_draw_page(void)
   screen_mark_dirty(g_tricord_btn_next_win->rect.left,g_tricord_btn_next_win->rect.top,g_tricord_btn_next_win->rect.right,g_tricord_btn_next_win->rect.bottom);
   screen_mark_dirty(g_tricord_btn_close_win->rect.left,g_tricord_btn_close_win->rect.top,g_tricord_btn_close_win->rect.right,g_tricord_btn_close_win->rect.bottom);
   if (g_tricord_scroll == 0) {
-    g_tricord_log_prev_button->flags |= WIN_REDRAW | WIN_DISABLED;
+    DISABLE_BUTTON(g_tricord_log_prev_button);
   }
   else {
-    g_tricord_log_prev_button->flags &= ~WIN_DISABLED;
-    g_tricord_log_prev_button->flags |= WIN_REDRAW;
+    ENABLE_BUTTON(g_tricord_log_prev_button);
   }
   if (g_tricord_scroll == g_tricord_last_index) {
-    g_tricord_log_next_button->flags |= WIN_REDRAW | WIN_DISABLED;
+    DISABLE_BUTTON(g_tricord_log_next_button);
   }
   else {
-    g_tricord_log_next_button->flags &= ~WIN_DISABLED;
-    g_tricord_log_next_button->flags |= WIN_REDRAW;
+    ENABLE_BUTTON(g_tricord_log_next_button);
   }
   screen_select_font(2);
   }

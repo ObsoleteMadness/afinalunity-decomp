@@ -14,6 +14,12 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "cues.h"
+/** Takes a unit's power away and fills up its damage. */
+#define DESTROY_UNIT(unit) \
+  unit->power = 0; \
+  unit->power_setting = 0; \
+  unit->damage = unit->damage_capacity
+
 
 /** Scanner channel index of the current ship (ship->scanner_channel); indexes shield_scanner_deadlines and g_unit_damage_deadlines. [asm] (DOS 0x162a24) */
 extern int g_scanner_channel;  /**< DOS 0x162a24 */
@@ -63,10 +69,6 @@ extern int shield_scanner_deadlines[];  /**< DOS 0x210af4 */
 
 
 /** The player's ship when none is given. */
-#define DEFAULT_SHIP(ship) \
-  if (ship == 0) { \
-    ship = g_player_systems; \
-  }
 
 /** Shows a unit without power, if it has a gauge. */
 #define CLEAR_POWER_GAUGE(unit) \
@@ -441,9 +443,7 @@ void SHIPUNIT::roll_system_failures(int check_fps)
     for (unit_idx = 0; unit_idx < this->unit_count; unit_idx++) {
       unit = &this->units[unit_idx];
       if (unit->type == UNIT_PHASER) {
-        unit->power = 0;
-        unit->power_setting = 0;
-        unit->damage = unit->damage_capacity;
+        DESTROY_UNIT(unit);
         if (ship_obj->damage_effects != 0) {
           fx_apply_damage_texture(ship_obj, util_random_below(ship_obj->damage_effects->count - 1));
         }
@@ -472,9 +472,7 @@ void SHIPUNIT::roll_system_failures(int check_fps)
       if (unit->type != UNIT_POWER_GRID && unit->type != UNIT_WARP_CORE &&
           unit->type != UNIT_FUSION_REACTOR && unit->type != UNIT_IMPULSE &&
           unit->type != UNIT_LIFE_SUPPORT && unit->type != UNIT_WARP) {
-        unit->power = 0;
-        unit->power_setting = 0;
-        unit->damage = unit->damage_capacity;
+        DESTROY_UNIT(unit);
         CLEAR_POWER_GAUGE(unit);
       } else {
         unit->power = 0;
@@ -492,9 +490,7 @@ void SHIPUNIT::roll_system_failures(int check_fps)
     } else {
       unit = &this->units[SHIP_WARP_CORE];
     }
-    unit->power = 0;
-    unit->power_setting = 0;
-    unit->damage = unit->damage_capacity;
+    DESTROY_UNIT(unit);
     if (is_player) {
       sound_cue_play(CUE_REACTORS_FAILING, 0);
     }
@@ -508,9 +504,7 @@ void SHIPUNIT::roll_system_failures(int check_fps)
     } else {
       unit = &this->units[SHIP_FUSION_REACTOR];
     }
-    unit->power = 0;
-    unit->power_setting = 0;
-    unit->damage = unit->damage_capacity;
+    DESTROY_UNIT(unit);
     if (is_player) {
       sound_cue_play(CUE_REACTORS_FAILING, 0);
     }
@@ -680,9 +674,7 @@ ListNode * damage_list_damaged_units(SHIPUNIT *self)
   uint i;
   
   list = 0x0;
-  if (self == 0) {
-    self = g_player_systems;
-  }
+  DEFAULT_SHIP(self);
   units = self->units;
   for (i = 0; i < self->unit_count; i++) {
     if (units[i].damage != 0) {

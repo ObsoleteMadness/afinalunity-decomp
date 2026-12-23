@@ -140,4 +140,10 @@ typedef char check_sizeof_TalkWindow[sizeof(TalkWindow) == 0x158 ? 1 : -1];
 typedef char check_sizeof_ScrollTextWindow[sizeof(ScrollTextWindow) == 0xa4 ? 1 : -1];
 typedef char check_sizeof_PopupMenuWindow[sizeof(PopupMenuWindow) == 0x90 ? 1 : -1];
 
+/** Lets a button be pressed again, or greys it out, and has it drawn anew. */
+#define ENABLE_BUTTON(button) \
+  (button)->flags &= ~WIN_DISABLED; \
+  (button)->flags |= WIN_REDRAW
+#define DISABLE_BUTTON(button) (button)->flags |= WIN_REDRAW | WIN_DISABLED
+
 #endif

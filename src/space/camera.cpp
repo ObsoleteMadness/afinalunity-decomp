@@ -49,6 +49,11 @@
 #include "draft_compat.h"
 #include "space_env.h"
 #include "cues.h"
+#define SET_VECTOR(v, x, y, z) \
+  v[0] = x; \
+  v[1] = y; \
+  v[2] = z
+
 
 /** Brings a ship's three angles back into a full turn. */
 #define WRAP_SHIP_ANGLES(ship) \
@@ -826,21 +831,15 @@ void camera_place_vertical(CombatShip *ship, uint angle, float dist, char flip_u
   euler_to_matrix(0, 0, angle, (float *)roll_mat);
   euler_to_matrix(ship->angles[0], ship->angles[1], ship->angles[2], (float *)ship_mat);
   mat_mul(mat, (float *)roll_mat, (float *)ship_mat);
-  in_vec[0] = 0.0f;
-  in_vec[1] = -dist;
-  in_vec[2] = 0.0f;
+  SET_VECTOR(in_vec, 0.0f, -dist, 0.0f);
   vec_mul_matrix(offset, in_vec, mat);
   g_camera->position_x = ship->position[0] + offset[0];
   g_camera->position_y = ship->position[1] + offset[2];
   g_camera->position_z = ship->position[2] - offset[1];
   camera_set_position(&g_camera->position_x);
-  in_vec[0] = 0.0f;
-  in_vec[1] = 1.0f;
-  in_vec[2] = 0.0f;
+  SET_VECTOR(in_vec, 0.0f, 1.0f, 0.0f);
   vec_mul_matrix((float *)fwd_vec, in_vec, mat);
-  in_vec[0] = 1.0f;
-  in_vec[1] = 0.0f;
-  in_vec[2] = 0.0f;
+  SET_VECTOR(in_vec, 1.0f, 0.0f, 0.0f);
   if (flip_up) {
     in_vec[0] = -1.0f;
   }
@@ -884,21 +883,15 @@ bool camera_place_behind_turret(void)
   euler_to_matrix(ang_x, ang_y, ang_z, (float *)ship_mat);
   mat = camera_matrix();
   mat_mul(mat, (float *)pitch_mat, (float *)ship_mat);
-  in_vec[0] = 0.0f;
-  in_vec[1] = 0.0f;
-  in_vec[2] = -(ship->radius * g_camera_follow_radii);
+  SET_VECTOR(in_vec, 0.0f, 0.0f, -(ship->radius * g_camera_follow_radii));
   vec_mul_matrix(offset, in_vec, mat);
   g_camera->position_x = pos_x + offset[0];
   g_camera->position_y = pos_y + offset[2];
   g_camera->position_z = pos_z - offset[1];
   camera_set_position(&g_camera->position_x);
-  in_vec[0] = 0.0f;
-  in_vec[1] = 0.0f;
-  in_vec[2] = 1.0f;
+  SET_VECTOR(in_vec, 0.0f, 0.0f, 1.0f);
   vec_mul_matrix((float *)fwd_vec, in_vec, mat);
-  in_vec[0] = 0.0f;
-  in_vec[1] = 1.0f;
-  in_vec[2] = 0.0f;
+  SET_VECTOR(in_vec, 0.0f, 1.0f, 0.0f);
   vec_mul_matrix((float *)up_vec, in_vec, mat);
   matrix_from_dir_up((float *)fwd_vec, (float *)up_vec, mat);
   matrix_to_euler(mat, (int *)&g_camera->angle_x, (int *)&g_camera->angle_y, (int *)&g_camera->angle_z);
@@ -1116,21 +1109,15 @@ void camera_place_horizontal(CombatShip *ship, uint angle, float dist)
   euler_to_matrix(ship->angles[0], ship->angles[1], ship->angles[2], (float *)ship_mat);
   mat = camera_matrix();
   mat_mul(mat, (float *)yaw_mat, (float *)ship_mat);
-  in_vec[0] = 0.0f;
-  in_vec[1] = 0.0f;
-  in_vec[2] = -dist;
+  SET_VECTOR(in_vec, 0.0f, 0.0f, -dist);
   vec_mul_matrix(offset, in_vec, mat);
   g_camera->position_x = ship->position[0] + offset[0];
   g_camera->position_y = ship->position[1] + offset[2];
   g_camera->position_z = ship->position[2] - offset[1];
   camera_set_position(&g_camera->position_x);
-  in_vec[0] = 0.0f;
-  in_vec[1] = 0.0f;
-  in_vec[2] = 1.0f;
+  SET_VECTOR(in_vec, 0.0f, 0.0f, 1.0f);
   vec_mul_matrix((float *)fwd_vec, in_vec, mat);
-  in_vec[0] = 0.0f;
-  in_vec[1] = 1.0f;
-  in_vec[2] = 0.0f;
+  SET_VECTOR(in_vec, 0.0f, 1.0f, 0.0f);
   vec_mul_matrix((float *)up_vec, in_vec, mat);
   matrix_from_dir_up((float *)fwd_vec, (float *)up_vec, mat);
   matrix_to_euler(mat, (int *)&g_camera->angle_x, (int *)&g_camera->angle_y, (int *)&g_camera->angle_z);
@@ -1189,9 +1176,7 @@ bool camera_mode_over_shoulder(void)
   camera_set_angles_only(g_camera->angle_x, g_camera->angle_y + 0x170, g_camera->angle_z);
   WRAP_CAMERA_ANGLES();
   euler_to_matrix(g_camera->angle_x, g_camera->angle_y - 0x170, g_camera->angle_z, (float *)rot_mat);
-  in_vec[0] = 0.0f;
-  in_vec[1] = 0.0f;
-  in_vec[2] = -dist;
+  SET_VECTOR(in_vec, 0.0f, 0.0f, -dist);
   vec_mul_matrix(offset, in_vec, (float *)rot_mat);
   g_camera->position_x = ship_pos[0] + offset[0];
   g_camera->position_y = ship_pos[1] + offset[2];

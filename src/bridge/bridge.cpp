@@ -839,7 +839,7 @@ int bridge_draw_course_row(NewwinsWindow *rowWindow,WinHandler *event)
     switch (event->arg) {   /* plain numbers: the rows of the list from the top */
     case 0:
       if (g_travel_cursor == 0) {
-        g_bridge_course_up_button->flags |= WIN_REDRAW | WIN_DISABLED;
+        DISABLE_BUTTON(g_bridge_course_up_button);
       }
       else {
         g_bridge_course_up_button->flags |= WIN_REDRAW;
@@ -850,7 +850,7 @@ int bridge_draw_course_row(NewwinsWindow *rowWindow,WinHandler *event)
       break;
     case 2:
       if (lists_nth(g_travel_history,g_travel_cursor + 3) == 0) {
-        g_bridge_course_down_button->flags |= WIN_REDRAW | WIN_DISABLED;
+        DISABLE_BUTTON(g_bridge_course_down_button);
       }
       else {
         g_bridge_course_down_button->flags |= WIN_REDRAW;
@@ -869,8 +869,8 @@ int bridge_draw_course_row(NewwinsWindow *rowWindow,WinHandler *event)
     screen_restore_text_state();
   }
   else {
-    g_bridge_course_up_button->flags |= WIN_REDRAW | WIN_DISABLED;
-    g_bridge_course_down_button->flags |= WIN_REDRAW | WIN_DISABLED;
+    DISABLE_BUTTON(g_bridge_course_up_button);
+    DISABLE_BUTTON(g_bridge_course_down_button);
   }
   return EVENT_PASS_ON;
 }

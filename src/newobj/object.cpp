@@ -22,6 +22,15 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+/** Has `object` acted on, without a tool, once the actor has walked to `to`. */
+#define QUEUE_ACTION(object, what) \
+    ctx.my = object; \
+    ctx.action = what; \
+    ctx.other = -1; \
+    ctx.x = to.x; \
+    ctx.y = to.y; \
+    object_queue_delayed(&ctx, 0)
+
 extern byte g_text_object_struct[];  /**< DOS 0x103b4c */
 
 int config_error_exit_code();
@@ -1044,12 +1053,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
                     }
                     to.x = target->x;
                     to.y = target->y;
-                    ctx.my = target;
-                    ctx.action = 0;
-                    ctx.other = -1;
-                    ctx.x = to.x;
-                    ctx.y = to.y;
-                    object_queue_delayed(&ctx, 0);
+                    QUEUE_ACTION(target, ENT_USE);
                 }
             } else {
                 object_talk_fallback(who, object);
@@ -1075,12 +1079,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
                     }
                     to.x = target->x;
                     to.y = target->y;
-                    ctx.my = target;
-                    ctx.action = 0;
-                    ctx.other = -1;
-                    ctx.x = to.x;
-                    ctx.y = to.y;
-                    object_queue_delayed(&ctx, 0);
+                    QUEUE_ACTION(target, ENT_USE);
                 } else {
                     to.x = object->x;
                     to.y = object->y;
@@ -1097,12 +1096,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
                     walker->queue_op(QUEUE_RUN_DELAYED);
                 }
             } else {
-                ctx.my = walker;
-                ctx.action = 4;
-                ctx.other = -1;
-                ctx.x = to.x;
-                ctx.y = to.y;
-                object_queue_delayed(&ctx, 0);
+                QUEUE_ACTION(walker, ACTION_WALK);
             }
         }
         break;
@@ -1130,12 +1124,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
                         talker->queue_op(QUEUE_RUN_DELAYED);
                     }
                 } else {
-                    ctx.my = talker;
-                    ctx.action = 4;
-                    ctx.other = -1;
-                    ctx.x = to.x;
-                    ctx.y = to.y;
-                    object_queue_delayed(&ctx, 0);
+                    QUEUE_ACTION(talker, ACTION_WALK);
                 }
             } else if (object) {
                 if (object->talk[0]) {

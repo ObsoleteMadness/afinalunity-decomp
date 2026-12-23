@@ -75,6 +75,12 @@ extern int g_mono_enabled;  /**< DOS 0x1896ac */
 
 
 #include "mono.h"
+/** Draws a pressed button of a text window as released, after a moment. */
+#define RELEASE_FIELD() \
+  g_mono_attr = 7; \
+  window->draw_field(field,0); \
+  delay(0x32)
+
 
 /** Adds the next line of a message to the window's fields, centred and broken at a space; message moves on. */
 #define ADD_MESSAGE_LINE(message, end) \
@@ -2151,15 +2157,11 @@ int mono_dialog_wait(void)
       field = window->field_at_pointer();
       if (field != 0) {
         if (field->button == 1) {
-          g_mono_attr = 7;
-          window->draw_field(field,0);
-          delay(0x32);
+          RELEASE_FIELD();
           return 1;
         }
         if (field->button == 2) {
-          g_mono_attr = 7;
-          window->draw_field(field,0);
-          delay(0x32);
+          RELEASE_FIELD();
           return 0;
         }
       }
@@ -2268,16 +2270,12 @@ int mono_text_entry(int x,int y,char *initial,char *result,int length)
         field = window->field_at_pointer();
         if (field != 0) {
           if (field->button == 1) {
-            g_mono_attr = 7;
-            window->draw_field(field,0);
-            delay(0x32);
+            RELEASE_FIELD();
             done = 1;
             accepted = 1;
           }
           if (field->button == 2) {
-            g_mono_attr = 7;
-            window->draw_field(field,0);
-            delay(0x32);
+            RELEASE_FIELD();
             done = 1;
             accepted = 0;
           }

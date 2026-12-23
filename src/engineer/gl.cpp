@@ -721,9 +721,7 @@ void gl_reset_timers(SHIPUNIT *self)
   EngineeringUnit *unit;
   int i;
   
-  if (self == 0x0) {
-    self = g_player_systems;
-  }
+  DEFAULT_SHIP(self);
   if (self != 0x0) {
     for (i = 0; i < (int)self->unit_count; i++) {
       unit = &self->units[i];
@@ -938,9 +936,7 @@ void gl_init_power_block(SHIPUNIT *self,ShipPower *power)
   int reactor_b;
   int battery;
   
-  if (self == 0x0) {
-    self = g_player_systems;
-  }
+  DEFAULT_SHIP(self);
   units = self->units;
   for (i = 0; i < (int)self->unit_count; i++) {
     units[i].drain_rate = 0;

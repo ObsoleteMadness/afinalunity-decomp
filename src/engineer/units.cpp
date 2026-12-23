@@ -303,9 +303,7 @@ void * units_create(int count)
 void units_free(SHIPUNIT *self)
 
 {
-  if (self == 0) {
-    self = g_player_systems;
-  }
+  DEFAULT_SHIP(self);
   if (self->units != 0) {
     mem_free(self->units,"..\\engineer\\units.cpp",0x42);
     self->units = 0;
@@ -398,9 +396,7 @@ void units_repair_all(SHIPUNIT *self)
   uint i;
   EngineeringUnit *units;
   
-  if (self == 0) {
-    self = g_player_systems;
-  }
+  DEFAULT_SHIP(self);
   units = self->units;
   for (i = 1; i < self->unit_count; i++) {
     units[i].damage = 0;

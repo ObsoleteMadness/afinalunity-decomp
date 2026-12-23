@@ -101,6 +101,26 @@
 #include "newwins.h"
 #include "panel.h"
 #include "mono.h"
+/** Makes the person of the action bar the selected one. */
+#define SELECT_AWAY_PERSON() \
+  g_vmstate->selectedId = g_away_person; \
+  g_vmstate->selected = object_find(g_away_person)
+/** Keeps a gauge's value within 0..maximum. */
+#define CLAMP_GAUGE(maximum) \
+  if (this->value > maximum) { \
+    this->value = maximum; \
+  } \
+  if (this->value < 0) { \
+    this->value = 0; \
+  }
+/** Restores the background and clips to the whole screen: the start of the debug drawings. */
+#define DRAW_ON_WHOLE_SCREEN() \
+  cpputils_update_rect(0, 0, g_screen_width - 1, g_screen_height - 1); \
+  clip.left = clip.top = 0; \
+  clip.right = g_screen_width - 1; \
+  clip.bottom = g_screen_height - 1; \
+  screen_set_clip(&clip)
+
 extern char *g_text_object_struct;  /**< DOS 0x103b4c */
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
@@ -867,12 +887,7 @@ void Gauge::draw_icons()
 {
   unsigned i;
 
-  if (this->value > 10) {
-    this->value = 10;
-  }
-  if (this->value < 0) {
-    this->value = 0;
-  }
+  CLAMP_GAUGE(10);
   for (i = 0; i < this->value; i++) {
     screen_draw_transparent(this->left + i * 10, this->top, this->image);
     screen_draw_vline(this->left + 1 + i * 10, this->top, this->top + 0x12, 0);
@@ -909,12 +924,7 @@ void Gauge::draw_wide()
   if (this->marker < 0) {
     this->marker = 0;
   }
-  if (this->value > 10) {
-    this->value = 10;
-  }
-  if (this->value < 0) {
-    this->value = 0;
-  }
+  CLAMP_GAUGE(10);
   if (this->image != 0) {
     screen_draw_transparent(this->left, this->top, this->image);
   }
@@ -943,12 +953,7 @@ void Gauge::draw_ten()
   if (this->marker < 0) {
     this->marker = 0;
   }
-  if (this->value > 10) {
-    this->value = 10;
-  }
-  if (this->value < 0) {
-    this->value = 0;
-  }
+  CLAMP_GAUGE(10);
   if (this->image != 0) {
     screen_draw_transparent(this->left, this->top, this->image);
   }
@@ -1003,12 +1008,7 @@ void Gauge::draw()
   float length;
   EngineeringUnit *target;
 
-  if (this->value > 100) {
-    this->value = 100;
-  }
-  if (this->value < 0) {
-    this->value = 0;
-  }
+  CLAMP_GAUGE(100);
   if (this->marker > 100) {
     this->marker = 100;
   }
@@ -1647,8 +1647,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
       }
       if (g_away_item_windows[0]->rect.left < mouse->x && g_away_item_windows[5]->rect.right > mouse->x &&
           g_away_item_windows[0]->rect.top < mouse->y && g_away_item_windows[5]->rect.bottom > mouse->y) {
-        g_vmstate->selectedId = g_away_person;
-        g_vmstate->selected = (Object *)object_find(g_away_person);
+        SELECT_AWAY_PERSON();
         result = object_perform_action(g_vmstate->teamLead, ENT_GET, g_away_person, target_id, mouse->x, mouse->y);
         if (result != 0) {
           awayteam_say_fail_line(result, 1);
@@ -1660,8 +1659,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
           if (hit == g_vmstate->teamLead) {
             target_id = g_away_selected_item != 0 ? g_away_selected_item->id : -1;
             g_vmstate->selected->queue_op(QUEUE_FLUSH);
-            g_vmstate->selectedId = g_away_person;
-            g_vmstate->selected = (Object *)object_find(g_away_person);
+            SELECT_AWAY_PERSON();
             result = object_perform_action(g_vmstate->teamLead, ENT_USE, g_away_person, target_id, mouse->x, mouse->y);
             if (g_away_selected_item != 0) {
               result |= FAIL_OTHER_OBJECT;
@@ -1675,8 +1673,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
             target_id = hit->id;
             if (g_vmstate->teamLead != 0) {
               g_vmstate->selected->queue_op(QUEUE_FLUSH);
-              g_vmstate->selectedId = g_away_person;
-              g_vmstate->selected = object_find(g_away_person);
+              SELECT_AWAY_PERSON();
               result = object_perform_action(g_vmstate->teamLead, ENT_USE, g_away_person, target_id, mouse->x, mouse->y);
               if (g_away_selected_item != 0) {
                 if (g_away_selected_item->id == OBJECT_TRICORDER && !(result & RESULT_RAN)) {
@@ -1727,8 +1724,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
     case VERB_WALK:
       if (!g_vmstate->startup.argument_20) {
         g_vmstate->selected->queue_op(QUEUE_FLUSH);
-        g_vmstate->selectedId = g_away_person;
-        g_vmstate->selected = object_find(g_away_person);
+        SELECT_AWAY_PERSON();
         if (picked->walkType == 2 && picked->width > 1) {
           result = object_perform_action(0, ACTION_WALK, g_away_person, -1, mouse->x, mouse->y);
         }
@@ -1741,8 +1737,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
       }
       else if (picked->walkType == 2) {
         g_vmstate->selected->queue_op(QUEUE_FLUSH);
-        g_vmstate->selectedId = g_away_person;
-        g_vmstate->selected = object_find(g_away_person);
+        SELECT_AWAY_PERSON();
         result = object_perform_action(picked, ENT_USE, g_away_person, tool_id, mouse->x, mouse->y);
         if (result != 0) {
           awayteam_say_fail_line(result, 0);
@@ -1752,13 +1747,11 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
     case VERB_LOOK:
       g_vmstate->selected->queue_op(QUEUE_FLUSH);
       if (g_vmstate->startup.argument_20 && g_vmstate->teamLead->walkType == 2) {
-        g_vmstate->selectedId = g_away_person;
-        g_vmstate->selected = object_find(g_away_person);
+        SELECT_AWAY_PERSON();
         object_perform_action(g_vmstate->teamLead, ENT_USE, g_away_person, -1, mouse->x, mouse->y);
       }
       else {
-        g_vmstate->selectedId = g_away_person;
-        g_vmstate->selected = object_find(g_away_person);
+        SELECT_AWAY_PERSON();
         result = object_perform_action(g_vmstate->teamLead, ENT_LOOK, g_away_person, -1, mouse->x, mouse->y);
         if (result != 0) {
           awayteam_say_fail_line(result, 2);
@@ -1775,8 +1768,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
       }
       else {
         g_vmstate->selected->queue_op(QUEUE_FLUSH);
-        g_vmstate->selectedId = g_away_person;
-        g_vmstate->selected = object_find(g_away_person);
+        SELECT_AWAY_PERSON();
         result = object_perform_action(picked, ENT_USE, g_away_person, g_away_selected_item->id, mouse->x, mouse->y);
         if (g_away_selected_item != 0) {
           if (g_away_selected_item->id == OBJECT_TRICORDER && !(result & RESULT_RAN)) {
@@ -1801,8 +1793,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
     case VERB_TALK:
       tool_id = g_away_selected_item != 0 ? g_away_selected_item->id : -1;
       g_vmstate->selected->queue_op(QUEUE_FLUSH);
-      g_vmstate->selectedId = g_away_person;
-      g_vmstate->selected = object_find(g_away_person);
+      SELECT_AWAY_PERSON();
       result = object_perform_action(g_vmstate->teamLead, ACTION_TALK, g_away_person, tool_id, mouse->x, mouse->y);
       if (result != 0) {
         awayteam_say_fail_line(result, 5);
@@ -1814,8 +1805,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
     if (g_away_verb == VERB_WALK) {
       if (!g_vmstate->startup.argument_20) if (g_vmstate->selected->flags.packed & OBJ_ACTIVE) {
         g_vmstate->selected->queue_op(QUEUE_FLUSH);
-        g_vmstate->selectedId = g_away_person;
-        g_vmstate->selected = object_find(g_away_person);
+        SELECT_AWAY_PERSON();
         result = object_perform_action(picked, ACTION_WALK, g_away_person, -1, mouse->x, mouse->y);
         if (result != 0) {
           awayteam_say_fail_line(result, 4);
@@ -1943,8 +1933,7 @@ int awayteam_contact_ship(void)
   }
   if (answer == 0) {
     Object *badge = object_find(OBJECT_COMMUNICATOR);
-    g_vmstate->selectedId = g_away_person;
-    g_vmstate->selected = object_find(g_away_person);
+    SELECT_AWAY_PERSON();
     object_perform_action(badge, ENT_USE, g_away_person, -1, -1, -1);
     return 0;
   }
@@ -2136,8 +2125,7 @@ int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, WinInpu
       Sprite *icon = g_away_items[g_away_first_item + handler->arg].sprite;
       if (!(icon->get_flags() & 1)) {
         Object *target = object_find(g_away_items[g_away_first_item + handler->arg].id);
-        g_vmstate->selectedId = g_away_person;
-        g_vmstate->selected = object_find(g_away_person);
+        SELECT_AWAY_PERSON();
         object_perform_action(target, ENT_USE, g_away_person, -1, mouse->x, mouse->y);
       }
     }
@@ -2188,12 +2176,10 @@ int awayteam_draw_inventory_slot(NewwinsWindow *window, WinHandler *handler)
     g_away_scroll_up->flags |= WIN_DISABLED | WIN_REDRAW;
   }
   else {
-    g_away_scroll_up->flags &= ~WIN_DISABLED;
-    g_away_scroll_up->flags |= WIN_REDRAW;
+    ENABLE_BUTTON(g_away_scroll_up);
   }
   if (g_away_first_item + 7 <= g_away_items_used) {
-    g_away_scroll_down->flags &= ~WIN_DISABLED;
-    g_away_scroll_down->flags |= WIN_REDRAW;
+    ENABLE_BUTTON(g_away_scroll_down);
   }
   else {
     if (!(g_away_scroll_down->flags & WIN_DISABLED)) {
@@ -3013,11 +2999,7 @@ void awayteam_draw_path(int count, PathPoint *path)
   ClipRect clip;
   void *screen_data;
 
-  cpputils_update_rect(0, 0, g_screen_width - 1, g_screen_height - 1);
-  clip.left = clip.top = 0;
-  clip.right = g_screen_width - 1;
-  clip.bottom = g_screen_height - 1;
-  screen_set_clip(&clip);
+  DRAW_ON_WHOLE_SCREEN();
   screen_data = g_vmstate->screenData;
   screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
   for (i = 0; i < count - 1; i++) {
@@ -3037,11 +3019,7 @@ void awayteam_draw_regions(void)
   short j;
   short i;
 
-  cpputils_update_rect(0, 0, g_screen_width - 1, g_screen_height - 1);
-  clip.left = clip.top = 0;
-  clip.right = g_screen_width - 1;
-  clip.bottom = g_screen_height - 1;
-  screen_set_clip(&clip);
+  DRAW_ON_WHOLE_SCREEN();
   regions = g_vmstate->screenData;
   for (i = 0; i < regions->count; i++) {
     count = regions->regions[i].shape->count;
@@ -3069,11 +3047,7 @@ void awayteam_draw_object_boxes(void)
   ListNode *node;
 
   object = 0;
-  cpputils_update_rect(0, 0, g_screen_width - 1, g_screen_height - 1);
-  clip.left = clip.top = 0;
-  clip.right = g_screen_width - 1;
-  clip.bottom = g_screen_height - 1;
-  screen_set_clip(&clip);
+  DRAW_ON_WHOLE_SCREEN();
   for (node = (ListNode *)g_vmstate->lists[L_ON_SCREEN]; node != 0; node = node->next) {
     object = (Object *)node->data;
     sprite = object->sprite;
@@ -3102,11 +3076,7 @@ void awayteam_draw_object_origins(void)
   ListNode *node;
 
   object = 0;
-  cpputils_update_rect(0, 0, g_screen_width - 1, g_screen_height - 1);
-  clip.left = clip.top = 0;
-  clip.right = g_screen_width - 1;
-  clip.bottom = g_screen_height - 1;
-  screen_set_clip(&clip);
+  DRAW_ON_WHOLE_SCREEN();
   for (node = (ListNode *)g_vmstate->lists[L_ON_SCREEN]; node != 0; node = node->next) {
     object = (Object *)node->data;
     sprite = object->sprite;

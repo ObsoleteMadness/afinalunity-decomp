@@ -2062,7 +2062,7 @@ long astro_open_course_panel(NewwinsWindow *window,WinInput *ev,WinInput *arg)
     g_astro_engage_button = new (ASTRO_FILE,0x9eb) NewwinsButton(g_astro_course_panel,0x188,0xbd,0x27c,0xd8,
         g_astro_images[0x55],g_astro_images[0x56],g_astro_images[0x55],astro_stop_pressed);
     if (!g_ast->moving)
-      g_astro_engage_button->flags |= WIN_REDRAW | WIN_DISABLED;
+      DISABLE_BUTTON(g_astro_engage_button);
   }
   g_astro_screen.which_panel = 1;
   if (g_astro_display_panel != 0) {

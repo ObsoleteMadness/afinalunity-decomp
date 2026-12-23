@@ -28,6 +28,13 @@
 #include "newwins.h"
 #include "win_handler.h"
 #include "resmgr.h"
+/** Fills in a row of the database list. */
+#define SET_ROW(row, db_entry, children, shown, child_row) \
+  this->rows[row].entry = db_entry; \
+  this->rows[row].has_children = children; \
+  this->rows[row].visible = shown; \
+  this->rows[row].is_child = child_row
+
 extern char *g_voice_computer_damaged;  /**< DOS 0x15a42c */
 extern char *g_voice_computer_offline;  /**< DOS 0x15a430 */
 extern char *g_voice_computer_impaired;  /**< DOS 0x15a434 */
@@ -389,17 +396,15 @@ int computer_on_text_up(void)
     g_computer_screen->text_scroll -= 1;
     g_computer_screen->draw_entry(g_computer_screen->entry);
     if (g_computer_screen->text_scroll == 0) {
-      g_computer_text_up_button->flags |= WIN_REDRAW | WIN_DISABLED;
+      DISABLE_BUTTON(g_computer_text_up_button);
     }
     else {
-      g_computer_text_up_button->flags &= ~WIN_DISABLED;
-      g_computer_text_up_button->flags |= WIN_REDRAW;
+      ENABLE_BUTTON(g_computer_text_up_button);
     }
-    g_computer_text_down_button->flags &= ~WIN_DISABLED;
-    g_computer_text_down_button->flags |= WIN_REDRAW;
+    ENABLE_BUTTON(g_computer_text_down_button);
   }
   else {
-    g_computer_text_up_button->flags |= WIN_REDRAW | WIN_DISABLED;
+    DISABLE_BUTTON(g_computer_text_up_button);
   }
   return EVENT_REPEAT_PRESS;
 }
@@ -413,17 +418,15 @@ int computer_on_text_down(void)
     g_computer_screen->text_scroll += 1;
     g_computer_screen->draw_entry(g_computer_screen->entry);
     if (g_computer_screen->text_scroll > g_computer_screen->body_lines - g_computer_screen->text_rows) {
-      g_computer_text_down_button->flags |= WIN_REDRAW | WIN_DISABLED;
+      DISABLE_BUTTON(g_computer_text_down_button);
     }
     else {
-      g_computer_text_down_button->flags &= ~WIN_DISABLED;
-      g_computer_text_down_button->flags |= WIN_REDRAW;
+      ENABLE_BUTTON(g_computer_text_down_button);
     }
-    g_computer_text_up_button->flags &= ~WIN_DISABLED;
-    g_computer_text_up_button->flags |= WIN_REDRAW;
+    ENABLE_BUTTON(g_computer_text_up_button);
   }
   else {
-    g_computer_text_down_button->flags |= WIN_REDRAW | WIN_DISABLED;
+    DISABLE_BUTTON(g_computer_text_down_button);
   }
   return EVENT_REPEAT_PRESS;
 }
@@ -649,15 +652,9 @@ void Computer::reset_list(int unused_a,int unused_b)
   this->list_scroll = 0;
   this->list_scroll_max = 0;
   root = (ComputerDbEntry *)this->entries;
-  this->rows[0].entry = root;
-  this->rows[0].has_children = 1;
-  this->rows[0].visible = 1;
-  this->rows[0].is_child = 0;
+  SET_ROW(0, root, 1, 1, 0);
   for (i = 1; i < (short)0xf; i++) {
-    this->rows[i].entry = 0;
-    this->rows[i].has_children = 0;
-    this->rows[i].visible = 0;
-    this->rows[i].is_child = 0;
+    SET_ROW(i, 0, 0, 0, 0);
   }
   row = 1;
   for (i = 0; i < root->child_count; i++) {
@@ -700,39 +697,35 @@ void Computer::draw_list()
     }
   }
   if (g_computer_screen->list_scroll == 0) {
-    g_computer_list_up_button->flags |= WIN_REDRAW | WIN_DISABLED;
+    DISABLE_BUTTON(g_computer_list_up_button);
   }
   else {
-    g_computer_list_up_button->flags &= ~WIN_DISABLED;
-    g_computer_list_up_button->flags |= WIN_REDRAW;
+    ENABLE_BUTTON(g_computer_list_up_button);
   }
   if (g_computer_screen->list_scroll < g_computer_screen->list_scroll_max) {
-    g_computer_list_down_button->flags &= ~WIN_DISABLED;
-    g_computer_list_down_button->flags |= WIN_REDRAW;
+    ENABLE_BUTTON(g_computer_list_down_button);
   }
   else {
-    g_computer_list_down_button->flags |= WIN_REDRAW | WIN_DISABLED;
+    DISABLE_BUTTON(g_computer_list_down_button);
   }
   if (this->selected_row != -1) {
     this->highlight_row(this->selected_row,1);
     if (g_computer_screen->text_scroll == 0) {
-      g_computer_text_up_button->flags |= WIN_REDRAW | WIN_DISABLED;
+      DISABLE_BUTTON(g_computer_text_up_button);
     }
     else {
-      g_computer_text_up_button->flags &= ~WIN_DISABLED;
-      g_computer_text_up_button->flags |= WIN_REDRAW;
+      ENABLE_BUTTON(g_computer_text_up_button);
     }
     if (g_computer_screen->text_scroll <= g_computer_screen->body_lines - g_computer_screen->text_rows) {
-      g_computer_text_down_button->flags &= ~WIN_DISABLED;
-      g_computer_text_down_button->flags |= WIN_REDRAW;
+      ENABLE_BUTTON(g_computer_text_down_button);
     }
     else {
-      g_computer_text_down_button->flags |= WIN_REDRAW | WIN_DISABLED;
+      DISABLE_BUTTON(g_computer_text_down_button);
     }
   }
   else {
-    g_computer_text_up_button->flags |= WIN_REDRAW | WIN_DISABLED;
-    g_computer_text_down_button->flags |= WIN_REDRAW | WIN_DISABLED;
+    DISABLE_BUTTON(g_computer_text_up_button);
+    DISABLE_BUTTON(g_computer_text_down_button);
   }
   screen_mark_dirty(0xf,0x37,0xa7,0x18e);
 }
@@ -757,10 +750,7 @@ void Computer::select_row(short row)
       this->selected_row = row;
       this->list_scroll = 0;
       for (i = row + 1; i < 0xf; i++) {
-        this->rows[i].entry = 0;
-        this->rows[i].has_children = 0;
-        this->rows[i].visible = 0;
-        this->rows[i].is_child = 0;
+        SET_ROW(i, 0, 0, 0, 0);
       }
       entry = this->rows[row].entry;
       next = row + 1;
@@ -788,17 +778,11 @@ void Computer::select_row(short row)
       parent = row;
       while (this->rows[parent].is_child) parent--;
       for (i = parent + 1; i < 0xf; i++) {
-        this->rows[i].entry = 0;
-        this->rows[i].has_children = 0;
-        this->rows[i].visible = 0;
-        this->rows[i].is_child = 0;
+        SET_ROW(i, 0, 0, 0, 0);
       }
       parent++;
       this->selected_row = parent;
-      this->rows[parent].entry = folder;
-      this->rows[parent].has_children = 1;
-      this->rows[parent].visible = 1;
-      this->rows[parent].is_child = 0;
+      SET_ROW(parent, folder, 1, 1, 0);
       entry = this->rows[parent].entry;
       next = parent + 1;
       if (this->count_visible_children(entry) + next - 1 < 0xf) {
@@ -1101,10 +1085,7 @@ void Computer::list_children()
   row = 0xe;
   while (this->rows[row].is_child) row--;
   for (i = row + 1; i < 0xf; i++) {
-    this->rows[i].entry = 0;
-    this->rows[i].has_children = 0;
-    this->rows[i].visible = 0;
-    this->rows[i].is_child = 0;
+    SET_ROW(i, 0, 0, 0, 0);
   }
   folder = this->rows[row].entry;
   index = this->list_scroll;

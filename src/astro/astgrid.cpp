@@ -14,6 +14,11 @@
 #include "draft_compat.h"
 #include "astro.h"
 #include "screen_point.h"
+#define SET_POINT(point, px, py, pz) \
+  (point).x = px; \
+  (point).y = py; \
+  (point).z = pz
+
 
 /** Draws the grid lines of one direction of a face: the points first..end hold every line's start, then every line's end. */
 #define DRAW_GALAXY_FACE_LINES(first, end) \
@@ -144,9 +149,7 @@ void astgrid_drawgrids_screen_points(GridPlanes planes, short x_cells, short y_c
   endpoint_z = (unsigned short)(z_cells * cell_size + origin.z);
   face_span = (unsigned short)(x_cells * cell_size);
   for (row_index_or_count = 0; row_index_or_count < y_cells + 1; row_index_or_count++) {
-    world_points[point_index].x = endpoint_x;
-    world_points[point_index].y = endpoint_y;
-    world_points[point_index].z = endpoint_z;
+    SET_POINT(world_points[point_index], endpoint_x, endpoint_y, endpoint_z);
     world_points[y_cells + point_index + 1].x = (unsigned short)(endpoint_x + face_span);
     world_points[y_cells + point_index + 1].y = endpoint_y;
     world_points[y_cells + point_index + 1].z = endpoint_z;
@@ -158,9 +161,7 @@ void astgrid_drawgrids_screen_points(GridPlanes planes, short x_cells, short y_c
   endpoint_y = origin.y;
   face_span = (unsigned short)(y_cells * cell_size);
   for (row_index_or_count = 0; row_index_or_count < x_cells + 1; row_index_or_count++) {
-    world_points[point_index].x = endpoint_x;
-    world_points[point_index].y = endpoint_y;
-    world_points[point_index].z = endpoint_z;
+    SET_POINT(world_points[point_index], endpoint_x, endpoint_y, endpoint_z);
     world_points[x_cells + point_index + 1].x = endpoint_x;
     world_points[x_cells + point_index + 1].y = (unsigned short)(endpoint_y + face_span);
     world_points[x_cells + point_index + 1].z = endpoint_z;
@@ -176,9 +177,7 @@ void astgrid_drawgrids_screen_points(GridPlanes planes, short x_cells, short y_c
   endpoint_z = origin.z;
   face_span = (unsigned short)(z_cells * cell_size);
   for (row_index_or_count = 0; row_index_or_count < y_cells + 1; row_index_or_count++) {
-    world_points[point_index].x = endpoint_x;
-    world_points[point_index].y = endpoint_y;
-    world_points[point_index].z = endpoint_z;
+    SET_POINT(world_points[point_index], endpoint_x, endpoint_y, endpoint_z);
     world_points[y_cells + point_index + 1].x = endpoint_x;
     world_points[y_cells + point_index + 1].y = endpoint_y;
     world_points[y_cells + point_index + 1].z = (unsigned short)(endpoint_z + face_span);
@@ -190,9 +189,7 @@ void astgrid_drawgrids_screen_points(GridPlanes planes, short x_cells, short y_c
   endpoint_y = origin.y;
   face_span = (unsigned short)(y_cells * cell_size);
   for (row_index_or_count = 0; row_index_or_count < z_cells + 1; row_index_or_count++) {
-    world_points[point_index].x = endpoint_x;
-    world_points[point_index].y = endpoint_y;
-    world_points[point_index].z = endpoint_z;
+    SET_POINT(world_points[point_index], endpoint_x, endpoint_y, endpoint_z);
     world_points[z_cells + point_index + 1].x = endpoint_x;
     world_points[z_cells + point_index + 1].y = (unsigned short)(endpoint_y + face_span);
     world_points[z_cells + point_index + 1].z = endpoint_z;
@@ -209,9 +206,7 @@ void astgrid_drawgrids_screen_points(GridPlanes planes, short x_cells, short y_c
   endpoint_z = origin.z;
   face_span = (unsigned short)(x_cells * cell_size);
   for (row_index_or_count = 0; row_index_or_count < z_cells + 1; row_index_or_count++) {
-    world_points[point_index].x = endpoint_x;
-    world_points[point_index].y = endpoint_y;
-    world_points[point_index].z = endpoint_z;
+    SET_POINT(world_points[point_index], endpoint_x, endpoint_y, endpoint_z);
     world_points[z_cells + point_index + 1].x = (unsigned short)(endpoint_x + face_span);
     world_points[z_cells + point_index + 1].y = endpoint_y;
     world_points[z_cells + point_index + 1].z = endpoint_z;
@@ -223,9 +218,7 @@ void astgrid_drawgrids_screen_points(GridPlanes planes, short x_cells, short y_c
   endpoint_z = origin.z;
   face_span = (unsigned short)(z_cells * cell_size);
   for (row_index_or_count = 0; row_index_or_count < x_cells + 1; row_index_or_count++) {
-    world_points[point_index].x = endpoint_x;
-    world_points[point_index].y = endpoint_y;
-    world_points[point_index].z = endpoint_z;
+    SET_POINT(world_points[point_index], endpoint_x, endpoint_y, endpoint_z);
     world_points[x_cells + point_index + 1].x = endpoint_x;
     world_points[x_cells + point_index + 1].y = endpoint_y;
     world_points[x_cells + point_index + 1].z = (unsigned short)(endpoint_z + face_span);
@@ -314,9 +307,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
   z = cell_z * 20 + 10;
   span = x_cells * 20;
   for (lines = 0; y_cells + 1 > lines; lines++) {
-    world_points[point_index].x = x;
-    world_points[point_index].y = y;
-    world_points[point_index].z = z;
+    SET_POINT(world_points[point_index], x, y, z);
     world_points[point_index + y_cells + 1].x = x + span;
     world_points[point_index + y_cells + 1].y = y;
     world_points[point_index + y_cells + 1].z = z;
@@ -327,9 +318,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
   y = origin.y;
   span = y_cells * 20;
   for (lines = 0; x_cells + 1 > lines; lines++) {
-    world_points[point_index].x = x;
-    world_points[point_index].y = y;
-    world_points[point_index].z = z;
+    SET_POINT(world_points[point_index], x, y, z);
     world_points[point_index + x_cells + 1].x = x;
     world_points[point_index + x_cells + 1].y = y + span;
     world_points[point_index + x_cells + 1].z = z;
@@ -344,9 +333,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
   z = 0;
   span = z_cells * 20;
   for (lines = 0; y_cells + 1 > lines; lines++) {
-    world_points[point_index].x = x;
-    world_points[point_index].y = y;
-    world_points[point_index].z = z;
+    SET_POINT(world_points[point_index], x, y, z);
     world_points[point_index + y_cells + 1].x = x;
     world_points[point_index + y_cells + 1].y = y;
     world_points[point_index + y_cells + 1].z = z + span;
@@ -357,9 +344,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
   y = 0;
   span = y_cells * 20;
   for (lines = 0; z_cells + 1 > lines; lines++) {
-    world_points[point_index].x = x;
-    world_points[point_index].y = y;
-    world_points[point_index].z = z;
+    SET_POINT(world_points[point_index], x, y, z);
     world_points[point_index + z_cells + 1].x = x;
     world_points[point_index + z_cells + 1].y = y + span;
     world_points[point_index + z_cells + 1].z = z;
@@ -375,9 +360,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
   z = 0;
   span = x_cells * 20;
   for (lines = 0; z_cells + 1 > lines; lines++) {
-    world_points[point_index].x = x;
-    world_points[point_index].y = y;
-    world_points[point_index].z = z;
+    SET_POINT(world_points[point_index], x, y, z);
     world_points[point_index + z_cells + 1].x = x + span;
     world_points[point_index + z_cells + 1].y = y;
     world_points[point_index + z_cells + 1].z = z;
@@ -388,9 +371,7 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
   z = origin.z;
   span = z_cells * 20;
   for (lines = 0; x_cells + 1 > lines; lines++) {
-    world_points[point_index].x = x;
-    world_points[point_index].y = y;
-    world_points[point_index].z = z;
+    SET_POINT(world_points[point_index], x, y, z);
     world_points[point_index + x_cells + 1].x = x;
     world_points[point_index + x_cells + 1].y = y;
     world_points[point_index + x_cells + 1].z = z + span;
@@ -410,123 +391,75 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
   outline_point = world_points;
   z = cell_z * 20 + 10;
   for (point_index = 0; point_index <= 8; point_index++) {
-    outline_point->x = 0;
-    outline_point->y = point_index * 20;
-    outline_point->z = z;
+    SET_POINT(*outline_point, 0, point_index * 20, z);
     outline_point++;
-    outline_point->x = 6;
-    outline_point->y = point_index * 20;
-    outline_point->z = z;
+    SET_POINT(*outline_point, 6, point_index * 20, z);
     outline_point++;
-    outline_point->x = 0x9a;
-    outline_point->y = point_index * 20;
-    outline_point->z = z;
+    SET_POINT(*outline_point, 0x9a, point_index * 20, z);
     outline_point++;
-    outline_point->x = 0xa0;
-    outline_point->y = point_index * 20;
-    outline_point->z = z;
+    SET_POINT(*outline_point, 0xa0, point_index * 20, z);
     outline_point++;
   }
   astgrid_draw_projected_outline(point_count, world_points, screen_points, clip_rect, 0xc4, 0xc2);
   outline_point = world_points;
   for (point_index = 0; point_index <= 8; point_index++) {
-    outline_point->x = point_index * 20;
-    outline_point->y = 0;
-    outline_point->z = z;
+    SET_POINT(*outline_point, point_index * 20, 0, z);
     outline_point++;
-    outline_point->x = point_index * 20;
-    outline_point->y = 6;
-    outline_point->z = z;
+    SET_POINT(*outline_point, point_index * 20, 6, z);
     outline_point++;
-    outline_point->x = point_index * 20;
-    outline_point->y = 0x9a;
-    outline_point->z = z;
+    SET_POINT(*outline_point, point_index * 20, 0x9a, z);
     outline_point++;
-    outline_point->x = point_index * 20;
-    outline_point->y = 0xa0;
-    outline_point->z = z;
+    SET_POINT(*outline_point, point_index * 20, 0xa0, z);
     outline_point++;
   }
   astgrid_draw_projected_outline(point_count, world_points, screen_points, clip_rect, 0xc4, 0xc2);
   outline_point = world_points;
   y = (unsigned short)(cell_y * 20 + 10);
   for (point_index = 0; point_index <= 8; point_index++) {
-    outline_point->x = 0;
-    outline_point->y = y;
-    outline_point->z = point_index * 20;
+    SET_POINT(*outline_point, 0, y, point_index * 20);
     outline_point++;
-    outline_point->x = 6;
-    outline_point->y = y;
-    outline_point->z = point_index * 20;
+    SET_POINT(*outline_point, 6, y, point_index * 20);
     outline_point++;
-    outline_point->x = 0x9a;
-    outline_point->y = y;
-    outline_point->z = point_index * 20;
+    SET_POINT(*outline_point, 0x9a, y, point_index * 20);
     outline_point++;
-    outline_point->x = 0xa0;
-    outline_point->y = y;
-    outline_point->z = point_index * 20;
+    SET_POINT(*outline_point, 0xa0, y, point_index * 20);
     outline_point++;
   }
   astgrid_draw_projected_outline(point_count, world_points, screen_points, clip_rect, 0xa4, 0xa2);
   outline_point = world_points;
   for (point_index = 0; point_index <= 8; point_index++) {
-    outline_point->x = point_index * 20;
-    outline_point->y = y;
-    outline_point->z = 0;
+    SET_POINT(*outline_point, point_index * 20, y, 0);
     outline_point++;
-    outline_point->x = point_index * 20;
-    outline_point->y = y;
-    outline_point->z = 6;
+    SET_POINT(*outline_point, point_index * 20, y, 6);
     outline_point++;
-    outline_point->x = point_index * 20;
-    outline_point->y = y;
-    outline_point->z = 0x9a;
+    SET_POINT(*outline_point, point_index * 20, y, 0x9a);
     outline_point++;
-    outline_point->x = point_index * 20;
-    outline_point->y = y;
-    outline_point->z = 0xa0;
+    SET_POINT(*outline_point, point_index * 20, y, 0xa0);
     outline_point++;
   }
   astgrid_draw_projected_outline(point_count, world_points, screen_points, clip_rect, 0xa4, 0xa2);
   outline_point = world_points;
   x = cell_x * 20 + 10;
   for (point_index = 0; point_index <= 8; point_index++) {
-    outline_point->x = x;
-    outline_point->y = 0;
-    outline_point->z = point_index * 20;
+    SET_POINT(*outline_point, x, 0, point_index * 20);
     outline_point++;
-    outline_point->x = x;
-    outline_point->y = 6;
-    outline_point->z = point_index * 20;
+    SET_POINT(*outline_point, x, 6, point_index * 20);
     outline_point++;
-    outline_point->x = x;
-    outline_point->y = 0x9a;
-    outline_point->z = point_index * 20;
+    SET_POINT(*outline_point, x, 0x9a, point_index * 20);
     outline_point++;
-    outline_point->x = x;
-    outline_point->y = 0xa0;
-    outline_point->z = point_index * 20;
+    SET_POINT(*outline_point, x, 0xa0, point_index * 20);
     outline_point++;
   }
   astgrid_draw_projected_outline(point_count, world_points, screen_points, clip_rect, 0xd5, 0xd7);
   outline_point = world_points;
   for (point_index = 0; point_index <= 8; point_index++) {
-    outline_point->x = x;
-    outline_point->y = point_index * 20;
-    outline_point->z = 0;
+    SET_POINT(*outline_point, x, point_index * 20, 0);
     outline_point++;
-    outline_point->x = x;
-    outline_point->y = point_index * 20;
-    outline_point->z = 6;
+    SET_POINT(*outline_point, x, point_index * 20, 6);
     outline_point++;
-    outline_point->x = x;
-    outline_point->y = point_index * 20;
-    outline_point->z = 0x9a;
+    SET_POINT(*outline_point, x, point_index * 20, 0x9a);
     outline_point++;
-    outline_point->x = x;
-    outline_point->y = point_index * 20;
-    outline_point->z = 0xa0;
+    SET_POINT(*outline_point, x, point_index * 20, 0xa0);
     outline_point++;
   }
   astgrid_draw_projected_outline(point_count, world_points, screen_points, clip_rect, 0xd5, 0xd7);

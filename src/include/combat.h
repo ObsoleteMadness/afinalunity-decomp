@@ -372,4 +372,10 @@ public:
     CameraShot *current_shot;      /**< +0x28 */
 };
 #pragma pack()
+/** The functions that take a null ship for the player's use this; that is also why they are not methods. */
+#define DEFAULT_SHIP(ship) \
+  if (ship == 0) { \
+    ship = g_player_systems; \
+  }
+
 #endif

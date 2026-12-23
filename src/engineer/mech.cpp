@@ -647,7 +647,7 @@ void mech_toggle_tactical_delegate(PanelToggle *button)
             g_combat_state->player->tactics->delegate_control();
           }
           if (g_alert_level != ALERT_SHIELDS_UP) {
-            fx_set_alert_level_quiet(4);
+            fx_set_alert_level_quiet(ALERT_SHIELDS_UP);
           }
         }
       }

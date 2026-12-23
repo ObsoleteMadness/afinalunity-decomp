@@ -169,7 +169,7 @@ void startup_init(void)
   if (g_player_systems == 0) {
     FATAL_ERROR("Couldn\'t create the enterprise engineering systems.\n", "..\\main\\sttng.cpp", 0x1b0);
   }
-  fx_set_alert_level_quiet(4);
+  fx_set_alert_level_quiet(ALERT_SHIELDS_UP);
   vmstate_create();
   trigger_load_dat();
   bridge_load_sounds();

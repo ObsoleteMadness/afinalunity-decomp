@@ -42,7 +42,6 @@
 #define VIEW_PLANET 0x336               /**< and the next one: a planet, in the colours of the system */
 enum DoorAnimation { DOOR_OPENS = 1, DOOR_CLOSES = 3 };
 #define MOST_OCCUPANTS 10               /**< the menu of the people in a room */
-#define FRONT_LAYER 1000
 
 /* Rectangles of the screen: left, top, right, bottom. */
 #define HOTSPOT_LABEL 0x1ec, 0x188, 0x251, 0x197   /**< the name of the place under the cursor */
@@ -385,10 +384,10 @@ int bridge_toggle_viewscreen(NewwinsButton *button,WinHandler *event,int transit
       g_bridge_right_door->hide_sprite();
       g_bridge_left_door->hide_sprite();
       g_bridge_viewscreen_frame = new ("..\\bridge\\bridge.cpp", 0x1a8) Sprite("viewscr.spr", 0);
-      g_bridge_viewscreen_frame->set_layer(-1500);
+      g_bridge_viewscreen_frame->set_layer(LAYER_VIEWSCREEN);
       g_bridge_viewscreen_frame->show_sprite();
       g_bridge_viewscan_sprite = new ("..\\bridge\\bridge.cpp", 0x1ac) Sprite("viewscan.spr", 0);
-      g_bridge_viewscan_sprite->set_layer(-1501);
+      g_bridge_viewscan_sprite->set_layer(LAYER_VIEWSCREEN - 1);
       g_bridge_viewscan_sprite->show_sprite();
     }
     if (viewAnimation != g_bridge_view_animation) {
@@ -424,7 +423,7 @@ int bridge_toggle_viewscreen(NewwinsButton *button,WinHandler *event,int transit
       else {
         g_bridge_viewscreen_image = new ("..\\bridge\\bridge.cpp", 0x1dd) Sprite(g_sprite_table.file_name(viewAnimation, 0), 0);
       }
-      g_bridge_viewscreen_image->set_layer(-1501);
+      g_bridge_viewscreen_image->set_layer(LAYER_VIEWSCREEN - 1);
       g_bridge_view_animation = viewAnimation;
     }
     else {
@@ -475,7 +474,7 @@ void bridge_refresh_viewscreen_ship(void)
         g_bridge_viewscreen_image = 0;
       }
       g_bridge_viewscreen_image = new("..\\bridge\\bridge.cpp",0x215) Sprite(g_sprite_table.file_name(animation,0),0);
-      g_bridge_viewscreen_image->set_layer(-1501);
+      g_bridge_viewscreen_image->set_layer(LAYER_VIEWSCREEN - 1);
       g_bridge_viewscreen_image->set_animation(0);
       g_bridge_view_animation = animation;
     }
@@ -999,7 +998,7 @@ void bridge_create_controls(NewwinsWindow *bridgeWindow)
   else {
     g_bridge_advice_sprite->show_sprite();
   }
-  g_bridge_advice_sprite->set_layer(FRONT_LAYER);
+  g_bridge_advice_sprite->set_layer(LAYER_CONTACT);
   g_bridge_course_windows[0] = new("..\\bridge\\bridge.cpp",0x4c9) NewwinsWindow(bridgeWindow,0xab,0x1a7,0x1d1,0x1b6,0);
   ADD_HANDLER(g_bridge_course_windows[0], handler, WIN_DRAW, 0x0, bridge_draw_course_row);
   ADD_HANDLER(g_bridge_course_windows[0], handler, WIN_PRESS, 0x0, bridge_course_select);

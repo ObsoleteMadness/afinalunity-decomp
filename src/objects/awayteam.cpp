@@ -108,6 +108,8 @@ enum PhaserSetting { PHASER_LOW = 1, PHASER_MEDIUM = 2, PHASER_HIGH = 3 };
 #define ROOM_BOTTOM 399                 /**< under this row of the screen are the controls */
 /* How loud the background sound of a room is.  The number before it is the byte of the file from which it repeats. */
 #define VOLUME_PERCENT(percent) (FULL_VOLUME * (percent) / 100)
+#define UNITY_DEVICE_VOLUME 0x2fff
+#define OBJECT_STATION_PROBE 0x40603      /**< the "strange machine" of the Mertens station: w_04 screen 6 */
 #define MORASSIA_VOLUME 0x3000          /**< and of the other rooms that are not on Allanor */
 
 /* Rectangles of the screen: left, top, right, bottom. */
@@ -2607,7 +2609,7 @@ void awayteam_load_room_ambience(void)
       return;
     case 6: {
       int probe_active;  /**< Selects the activated probe-room ambience. */
-      Object *probe = object_find(0x40603);
+      Object *probe = object_find(OBJECT_STATION_PROBE);
       if (probe->flags.packed & OBJ_ACTIVE) {
         probe_active = 1;
       }
@@ -2669,22 +2671,22 @@ void awayteam_load_room_ambience(void)
   case WORLD_UNITY_DEVICE:
     switch (room) {   /* plain numbers: the rooms of this world (its screen numbers) */
     case 1:
-      sounds_load_ambient_track("udamb01.rac", 1, 0x4c00, 0x2fff);
+      sounds_load_ambient_track("udamb01.rac", 1, 0x4c00, UNITY_DEVICE_VOLUME);
       return;
     case 2:
-      sounds_load_ambient_track("udamb02.rac", 1, 0x6c32, 0x2fff);
+      sounds_load_ambient_track("udamb02.rac", 1, 0x6c32, UNITY_DEVICE_VOLUME);
       return;
     case 6:
-      sounds_load_ambient_track("udamb06.rac", 1, 0x7a40, 0x2fff);
+      sounds_load_ambient_track("udamb06.rac", 1, 0x7a40, UNITY_DEVICE_VOLUME);
       return;
     case 9:
-      sounds_load_ambient_track("udamb09.rac", 1, 0x62c0, 0x2fff);
+      sounds_load_ambient_track("udamb09.rac", 1, 0x62c0, UNITY_DEVICE_VOLUME);
       return;
     case 12:
-      sounds_load_ambient_track("udamb12.rac", 1, 0x5c80, 0x2fff);
+      sounds_load_ambient_track("udamb12.rac", 1, 0x5c80, UNITY_DEVICE_VOLUME);
       return;
     default:
-      sounds_load_ambient_track("h3amb01.rac", 1, 0x162b0, 0x2fff);
+      sounds_load_ambient_track("h3amb01.rac", 1, 0x162b0, UNITY_DEVICE_VOLUME);
       return;
     }
     break;

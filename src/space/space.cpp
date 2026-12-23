@@ -561,7 +561,7 @@ int space_run_combat(void)
         panel = g_space_env->panels[1].items[44].gauge;
         panel->value = 100;
         if (g_alert_level != ALERT_SHIELDS_UP) {
-          fx_set_alert_level_quiet(4);
+          fx_set_alert_level_quiet(ALERT_SHIELDS_UP);
         }
       }
     }
@@ -785,7 +785,7 @@ bool space_combat_open(void)
   else {
     g_ai_active = 0;
     if (g_viewscr_trigger_arg != COMBAT_SCREEN_STARBASE) {
-      geoload_load_combat_screen(8);
+      geoload_load_combat_screen(COMBAT_SCREEN_DEFAULT);
     }
     else {
       geoload_load_combat_screen(COMBAT_SCREEN_STARBASE);

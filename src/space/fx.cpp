@@ -435,8 +435,8 @@ void fx_raise_shields_full(void)
     }
   }
   if (!g_shields_raised && (g_ui_mode == SCREEN_TACTICAL || g_ui_mode == SCREEN_ENGINEERING)) {
-    audio_cue_schedule(CUE_RAISING_SHIELDS, 0x1b4, 0);
-    audio_cue_schedule(CUE_SOUND_SHIELDS_UP, 0x2d7, 0);
+    audio_cue_schedule(CUE_RAISING_SHIELDS, HALF_SECONDS(3), 0);
+    audio_cue_schedule(CUE_SOUND_SHIELDS_UP, HALF_SECONDS(5), 0);
   }
   g_shields_raised = 1;
   g_shields_raised_full = 1;
@@ -878,10 +878,10 @@ void fx_ship_destroyed(CombatShip *ship)
     effect->fade_count = ship->material_count;
     effect->ship = ship;
     g_ship_explosions = lists_push_front(g_ship_explosions,effect);
-    audio_cue_schedule(CUE_SOUND_EXPLOSION_0,0x246,0);
-    audio_cue_schedule(CUE_SOUND_EXPLOSION_1,0x369,0);
-    audio_cue_schedule(CUE_SOUND_EXPLOSION_2,0x48c,1);
-    audio_cue_schedule(CUE_SOUND_EXPLOSION_3,0x5af,0);
+    audio_cue_schedule(CUE_SOUND_EXPLOSION_0,SECONDS(2),0);
+    audio_cue_schedule(CUE_SOUND_EXPLOSION_1,SECONDS(3),0);
+    audio_cue_schedule(CUE_SOUND_EXPLOSION_2,SECONDS(4),1);
+    audio_cue_schedule(CUE_SOUND_EXPLOSION_3,SECONDS(5),0);
     ship->flags |= SHIP_BLOWN_UP;
     if (ship->flags & SHIP_BLAST_HURTS ? 1 : 0) {
       if (ship->target != 0) {
@@ -965,7 +965,7 @@ update_effect:
         }
         else if (effect->billboards[piece]->appear_tick < g_game_clock) {
           effect->billboards[piece]->visible = true;
-          audio_cue_schedule(CUE_SOUND_EXPLOSION_2,0x48,1);
+          audio_cue_schedule(CUE_SOUND_EXPLOSION_2,SECOND_PART(4),1);
         }
       }
       if (effect->fade_tick < g_game_clock) {
@@ -1188,7 +1188,7 @@ void fx_update_self_destruct(void)
     crt_sprintf((char *)digits, "%08d", 0);
   }
   if (secs < DESTRUCT_BAND1_MAX_SECONDS && secs > DESTRUCT_BAND1_MIN_SECONDS) {
-    audio_cue_schedule(CUE_SELF_DESTRUCT_15, 0x123, 0);
+    audio_cue_schedule(CUE_SELF_DESTRUCT_15, SECONDS(1), 0);
   }
   if (secs < DESTRUCT_BAND2_MAX_SECONDS && secs > DESTRUCT_BAND2_MIN_SECONDS) {
     sound_cue_play(CUE_SELF_DESTRUCT_10, 0);

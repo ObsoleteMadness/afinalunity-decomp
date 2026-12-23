@@ -152,7 +152,7 @@ void SHIPUNIT::update_condition()
           scanner_add_message(ship->slot,"Engaging self-destruct mechanism.");
           ship->explode_tick = g_game_clock + SECONDS(20);
           audio_cue_schedule(CUE_ENEMY_SELF_DESTRUCT_2,SECONDS(2),1);
-          audio_cue_schedule(CUE_ENEMY_SELF_DESTRUCT_2,0x5af,1);
+          audio_cue_schedule(CUE_ENEMY_SELF_DESTRUCT_2,SECONDS(5),1);
         }
       }
     }

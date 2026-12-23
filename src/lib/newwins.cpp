@@ -1047,9 +1047,9 @@ after_right_button:
           MouseState keyboard_click;
           keyboard_click = g_window_mouse;
           keyboard_click.buttons = 0;
-          result = newwins_dispatch(&g_main_window,WIN_PRESS,&keyboard_click,3);
+          result = newwins_dispatch(&g_main_window,WIN_PRESS,&keyboard_click,DISPATCH_ALL);
           if (result >= 0 || result == EVENT_CLOSE) goto finish_dispatch;
-          result = newwins_dispatch(&g_main_window,WIN_RELEASE,&keyboard_click,3);
+          result = newwins_dispatch(&g_main_window,WIN_RELEASE,&keyboard_click,DISPATCH_ALL);
           if (result >= 0 || result == EVENT_CLOSE) goto finish_dispatch;
         }
       }
@@ -1274,7 +1274,7 @@ FramedWindow::FramedWindow(NewwinsWindow *parent, int left, int top, void *style
   this->overhang.right = left;
   this->overhang.bottom = top;
   this->theme = (WindowBorderTheme *)style;
-  this->set_layer(-2000);
+  this->set_layer(LAYER_CURSOR);
   this->flags |= WIN_OPAQUE | WIN_MODAL;
   this->opened = g_game_clock;
 }
@@ -1585,7 +1585,7 @@ PopupMenuWindow::PopupMenuWindow(int left, int top, PopupMenuRow *rows, int row_
   frame->build_frame(&width, &height, theme);
 
   this->backdrop = new ("..\\lib\\newwins.cpp", 0x6b9) NewwinsWindow(box, -g_screen_width, -g_screen_height, g_screen_width, g_screen_height, 0);
-  this->backdrop->set_layer(10);
+  this->backdrop->set_layer(LAYER_BACKDROP);
   ADD_HANDLER(this->backdrop, handler, WIN_PRESS, 0, newwins_key_is_escape);
 
   int row_x = theme->left.width;

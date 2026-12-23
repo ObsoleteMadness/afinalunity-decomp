@@ -478,7 +478,7 @@ void tricord_run(int world_id, int entry)
   int i;
   g_tricord_cursor = new ("..\\objects\\tricord.cpp",0x209) Sprite("tricord.spr",1);
   g_tricord_resource = new ("..\\objects\\tricord.cpp",0x20a) MrgFile("tricord.mrg");
-  g_tricord_cursor->set_layer(-2000);
+  g_tricord_cursor->set_layer(LAYER_CURSOR);
   g_tricord_active = 0;
   g_tricord_scroll = 0;
   tricord_create_controls(g_tricord_cursor);

@@ -1740,7 +1740,7 @@ void Object::fire_phaser(Object *target)
     if (this->id < CREW_ID_LIMIT) {
         this->sprite->stop_walk();
     }
-    g_sprite_table.update_all(2);
+    g_sprite_table.update_all(SPRITES_FACE_PATH);
 }
 
 /** @brief Tells whether the beam is still being drawn.

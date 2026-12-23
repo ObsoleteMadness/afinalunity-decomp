@@ -62,7 +62,7 @@ enum HailType {
 /** CombatShip::ship_class, by the model's file name (geoload_classify_combat_model). */
 enum ShipClass {
     SHIP_CHODAK = 0, SHIP_ROMULAN = 1, SHIP_ENTERPRISE = 2, SHIP_KLINGON = 3, SHIP_PROBE = 4, SHIP_FERENGI = 5,
-    SHIP_STARBASE = 6, SHIP_GARIDIAN = 7, SHIP_SHUTTLE = 8, SHIP_MOTHER = 9, SHIP_CLASS_10 = 10   /* no model has it */
+    SHIP_STARBASE = 6, SHIP_GARIDIAN = 7, SHIP_SHUTTLE = 8, SHIP_MOTHER = 9, SHIP_BX = 10   /* models "bx" */
 };
 
 /** The balance of a battle as ai_battle_report_number sees it: the number of the battle script that the ships run
@@ -302,6 +302,7 @@ enum AwayVerb { VERB_LOOK = 0, VERB_WALK = 1, VERB_TALK = 2, VERB_USE = 3 };   /
 
 /** The combat screen of a starbase (g_viewscr_trigger_arg). */
 #define COMBAT_SCREEN_STARBASE 0x50
+#define COMBAT_SCREEN_DEFAULT 8         /**< when no script names one */
 
 /** World numbers (WorldObj::world, the w in w_<n> files) [data]. */
 enum World {
@@ -400,5 +401,6 @@ enum SpaceFlag {
 
 /** The game clock units (0x123 a second) of 1/n of a second; SECONDS(n) counts whole ones. */
 #define SECOND_PART(n) (0x123 / (n))
+#define HALF_SECONDS(n) ((n) * 0x123 / 2)
 
 #endif

@@ -449,7 +449,7 @@ void geoload_remove_ship(CombatShip *ship)
           turn[2] = 0;
           motion->decay_mode = 1;
           fx_set_alert_level_quiet(0);
-          audio_cue_schedule(CUE_GREEN_ALERT,0x5af,0);
+          audio_cue_schedule(CUE_GREEN_ALERT,SECONDS(5),0);
         }
       }
       else if (g_combat_state->player->target == ship || g_combat_state->player->target == 0) {
@@ -517,7 +517,7 @@ void geoload_remove_ship(CombatShip *ship)
           g_space_resume_requested = 1;
         }
       }
-      if (ship->ship_class == SHIP_CLASS_10) {
+      if (ship->ship_class == SHIP_BX) {
         if (g_cheat_ship_letter != '\0') {
           g_cheat_ship_letter = 0;
         }
@@ -1081,7 +1081,7 @@ void geoload_load_combat_screen(int room_id)
               entity->countdown_tick = g_game_clock + SECONDS(marker->layer);
               entity->advice_tick = g_game_clock + marker->layer * SECOND_PART(2);
               if (marker->layer < 2) {
-                audio_cue_schedule(CUE_SHIP_DECLOAKING,0x123,0);
+                audio_cue_schedule(CUE_SHIP_DECLOAKING,SECONDS(1),0);
               }
             }
             else if (marker->layer == -1 ||

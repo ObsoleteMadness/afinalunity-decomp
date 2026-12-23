@@ -651,7 +651,7 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
             REPORT_ATTACK(player_firing);
             camera_request(ship,CAMERA_ON_SHIP_FIRES,ship->view_flags | CAMERA_RANK_FIRES);
             if (ship->ship_class == SHIP_ENTERPRISE) {
-              audio_cue_schedule(CUE_TORPEDO_AWAY,0x91,0);
+              audio_cue_schedule(CUE_TORPEDO_AWAY,SECOND_PART(2),0);
             }
             if (ship->torpedo_sound != 0) {
               float volume;
@@ -1078,7 +1078,7 @@ void weapons_fire_phasers(CombatShip *ship)
       panel = g_space_env->panels[1].items[44].gauge;
       panel->value = 100;
       if (g_alert_level != ALERT_SHIELDS_UP) {
-        fx_set_alert_level_quiet(4);
+        fx_set_alert_level_quiet(ALERT_SHIELDS_UP);
       }
     }
   }
@@ -1149,7 +1149,7 @@ void weapons_fire_phasers(CombatShip *ship)
     }
   }
   if (missed && by_player != 0) {
-    audio_cue_schedule(CUE_PHASERS_MISSED,0x91,0);
+    audio_cue_schedule(CUE_PHASERS_MISSED,SECOND_PART(2),0);
   }
   if (ship->beams_firing != 0) {
     REPORT_ATTACK(by_player != 0);

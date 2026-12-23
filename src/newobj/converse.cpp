@@ -87,7 +87,6 @@ enum {
 };
 
 /** Response states (one byte per response). */
-enum { RESPONSE_SET = 1, RESPONSE_ENABLED = 2, RESPONSE_DISABLED = 3, RESPONSE_LOCKED = 4 };
 
 /** Voice groups with a special meaning in a response. */
 enum { VOICE_TURN_RIGHT = 0xfb, VOICE_TURN_LEFT = 0xfc, VOICE_ESCAPE = 0xfd, VOICE_CONVERSATION = 0xfe };
@@ -1009,7 +1008,7 @@ Conversation *converse_run(int world, int conversation, int situation, int speak
                 g_idle_animation = -1;
                 g_turned_idle = -1;
             }
-            g_sprite_table.update_all(2);
+            g_sprite_table.update_all(SPRITES_FACE_PATH);
         }
     }
     for (i = 0; i < g_conversation_capacity; ++i) {

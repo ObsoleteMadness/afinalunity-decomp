@@ -12,6 +12,9 @@ enum ObjectSpriteKind { NO_SPRITE = -1, WINDOW_SPRITE = 0, GAME_SPRITE = 1 };
 #define ACTOR_ID 0x20                   /**< the target of a COMMAND result: whoever did the action (0x10: ANYBODY_ID, the selected person) */
 #define GALAXY_EDGE 0x9f                /**< the galaxy map is 160 light years to a side */
 
+/** The states of a line of a conversation (converse_apply_change_act). */
+enum { RESPONSE_SET = 1, RESPONSE_ENABLED = 2, RESPONSE_DISABLED = 3, RESPONSE_LOCKED = 4 };
+
 /** The directions of a walk, as on a clock face; a step uses the animation of its direction (SpriteWaypoint::direction).
  *  [data: the transporter pads' paths, awaycurs_find_path ends every path with 6] */
 enum WalkDirection { WALK_TO_RIGHT = 3, WALK_TO_VIEWER = 6, WALK_TO_LEFT = 9 };

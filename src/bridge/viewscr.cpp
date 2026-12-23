@@ -21,7 +21,6 @@
 /* The sprites that the main viewscreen shows (their numbers in sprite.lst). */
 #define VIEW_AT_WARP 0x30b
 #define VIEW_OPEN_SPACE 0x30f
-#define FRONT_LAYER 1000
 
 /** Main screen window record pumped by newwins_run_window_events (boot legal screen, energize effect, ...). [inf] (DOS 0x18aa44) */
 extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
@@ -128,7 +127,7 @@ void viewscr_run_transmission(int unused_target)
 
   contact_sprite = new("..\\bridge\\viewscr.cpp", 0xb0) Sprite(viewscr_pick_sprite(g_pending_hail.object_id), 0);
   contact_sprite->set_animation(0);
-  contact_sprite->set_layer(FRONT_LAYER);
+  contact_sprite->set_layer(LAYER_CONTACT);
   newwins_talk_set_stand_in(contact_sprite, g_pending_hail.object_id);
   newwins_run_window_events(&g_main_window, RUN_ONCE);
   crt_sprintf(cmd_buf, "@%d,%d,%d", 0x5f, g_pending_hail.conversation, g_pending_hail.situation);
@@ -149,7 +148,7 @@ void viewscr_hail(int target_id)
   } else {
     Sprite *contact_sprite = new("..\\bridge\\viewscr.cpp", 0xc9) Sprite(viewscr_pick_sprite(contact->id), 0);
     contact_sprite->set_animation(0);
-    contact_sprite->set_layer(FRONT_LAYER);
+    contact_sprite->set_layer(LAYER_CONTACT);
     newwins_talk_set_stand_in(contact_sprite, contact->id);
     newwins_run_window_events(&g_main_window, RUN_ONCE);
     g_vmstate->world = WORLD_ENTERPRISE;

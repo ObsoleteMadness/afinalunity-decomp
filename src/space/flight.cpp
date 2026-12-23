@@ -368,8 +368,8 @@ void flight_combined_reactor_output(CombatShip *ship)
   if (failed) {
     if (g_flight_cheat_menu_active == 0) {
       if (isEnterprise) {
-        audio_cue_schedule(CUE_SOUND_WARNING_C, 0x123, 0);
-        audio_cue_schedule(CUE_NOT_ENOUGH_POWER, 0x246, 1);
+        audio_cue_schedule(CUE_SOUND_WARNING_C, SECONDS(1), 0);
+        audio_cue_schedule(CUE_NOT_ENOUGH_POWER, SECONDS(2), 1);
         scanner_add_message(ship->slot, "Warp engage failed.");
         if (reactorPct < 50) {
           scanner_add_message(ship->slot, "Combined reactor output inadequate.");
@@ -398,13 +398,13 @@ void flight_combined_reactor_output(CombatShip *ship)
   cpputils_show_picture("cheap.pic", PICTURE_PALETTE | PICTURE_RESET_PALETTE);
   screen_mark_dirty(WHOLE_SCREEN);
   spr1 = new("..\\space\\flight.cpp", 0x75c) Sprite("viewscan.spr", 0);
-  spr1->set_layer(-2000);
+  spr1->set_layer(LAYER_CURSOR);
   spr1->show_sprite();
   spr2 = new("..\\space\\flight.cpp", 0x760) Sprite("viewscr.spr", 0);
-  spr2->set_layer(-1500);
+  spr2->set_layer(LAYER_VIEWSCREEN);
   spr2->show_sprite();
   spr3 = new("..\\space\\flight.cpp", 0x764) Sprite("vwwarped.spr", 0);
-  spr3->set_layer(-1500);
+  spr3->set_layer(LAYER_VIEWSCREEN);
   spr3->show_sprite();
   endTime = g_game_clock + SECONDS(3);
   do {

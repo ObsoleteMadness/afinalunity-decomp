@@ -1321,7 +1321,7 @@ void universe_hazard_damage(uint hazard_kind)
     int chance = g_damage_chances[kind][system];
     if (diff_random(99) < chance) {
       int before = damage_get_system_average(0,system);
-      damage_modify_system(0,system,3);
+      damage_modify_system(0,system,DAMAGE_ADD);
       after = damage_get_system_average(0,system);
       if (g_damage_voice_files[system] != 0) {
         voice_play((char *)g_damage_voice_files[system],1);

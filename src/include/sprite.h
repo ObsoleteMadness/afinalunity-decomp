@@ -58,6 +58,17 @@ struct SpriteCache {
 /** Animations of a person's sprite (.spt).  A walk is animation_group * 12 + the direction of the step. */
 enum PersonAnimation { ANIM_ON_PAD = 0x18, ANIM_STANDING = 0x4e };
 
+/** NewwinsWindow::layer of some sprites: the window list is sorted by it. */
+enum SpriteLayer {
+    LAYER_CURSOR = -2000,          /**< cursors and marks */
+    LAYER_VIEWSCREEN = -1500,      /**< the bridge's main screen; what it shows is at -1501 */
+    LAYER_TRANSPORTER = -1005,     /**< the transporter's map; its blip and markers are at -1006 and -1007 */
+    LAYER_DOOR = -1000,
+    LAYER_TITLE = -100,
+    LAYER_BACKDROP = 10,
+    LAYER_CONTACT = 1000           /**< a face on the view screen, the advice sprite */
+};
+
 /** A picture on the screen run by a script; it is a window to the window code. */
 class Sprite : public NewwinsWindow {
 public:

@@ -13,6 +13,8 @@
 #define NOPROTO_univrtns_wrap_text
 #include "protos_loose.h"
 #include "draft_compat.h"
+#include "object_codes.h"
+#define ENDING_COUNT 14                /**< the last speech has a line for every ending */
 #define CREDITS_PAGE_UNITS 0x451       /**< clock units a page of the credits stays: 3.8 seconds */
 
 
@@ -193,10 +195,10 @@ uint cpputils_run_ending(uint ending_code)
     screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
     {
       int i;
-      for (i = 0; i < 0xe; ++i) {
-        converse_apply_change_act(WORLD_ENTERPRISE, 0x22, 0x2b, i, 3);
+      for (i = 0; i < ENDING_COUNT; ++i) {
+        converse_apply_change_act(WORLD_ENTERPRISE, 0x22, 0x2b, i, RESPONSE_DISABLED);
       }
-      converse_apply_change_act(WORLD_ENTERPRISE, 0x22, 0x2b, ending_code - 1, 2);
+      converse_apply_change_act(WORLD_ENTERPRISE, 0x22, 0x2b, ending_code - 1, RESPONSE_ENABLED);
       result = cpputils_end_game("@95,34,43");
     }
     break;

@@ -480,7 +480,7 @@ int adminmnu_handle_panel_click(NewwinsWindow *window, WinHandler *event, WinInp
         if (top < mouse->y && bottom > mouse->y) {
           g_admin_slot = slot;
           g_admin_sprite->flags |= WIN_REDRAW;
-          ((NewwinsWindow *)g_admin_sprite)->mark_overlapped(4,&g_admin_sprite->rect,1);
+          ((NewwinsWindow *)g_admin_sprite)->mark_overlapped(WIN_REDRAW,&g_admin_sprite->rect,1);
           picked = 1;
           if (g_admin_mode == (char)1)
             g_admin_mode = ADMIN_LOAD;
@@ -862,7 +862,7 @@ int adminmnu_run(int in_game)
   g_admin_title = "Game paused";
   g_admin_sprite = new("..\\main\\adminmnu.cpp",0x3f0) Sprite("adminmnu.spr",1);
   g_admin_images = new("..\\main\\adminmnu.cpp",0x3f1) MrgFile("adminmnu.mrg");
-  g_admin_sprite->set_layer(-2000);
+  g_admin_sprite->set_layer(LAYER_CURSOR);
   g_admin_sprite->flags |= WIN_MODAL | WIN_OPAQUE;
   screen_save_text_state();
   screen_select_font(FONT_BLUE);
@@ -907,7 +907,7 @@ int adminmnu_run(int in_game)
     sound_free_sample(hum);
   }
   g_admin_sprite->flags &= ~WIN_OPAQUE;
-  g_admin_sprite->mark_overlapped(4,&g_admin_sprite->rect,1);
+  g_admin_sprite->mark_overlapped(WIN_REDRAW,&g_admin_sprite->rect,1);
   for (i = 0; i < 3; ++i) {
     if (g_admin_buttons[i] != 0) {
       delete g_admin_buttons[i];

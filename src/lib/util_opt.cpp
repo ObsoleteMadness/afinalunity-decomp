@@ -23,6 +23,15 @@
 #include "protos_loose.h"
 #include "mono.h"
 
+enum {
+  HEAP_GUARD_HEAD   = 0x44414548, /**< 'HEAD' (little-endian) */
+  HEAP_GUARD_TAIL   = 0x4c494154, /**< 'TAIL' (little-endian) */
+  MONO_ATTR_ALERT   = 0x87,       /**< blinking white on mono monitor */
+  MONO_ATTR_HEADING = 0x7f,       /**< bright on light */
+  MONO_ATTR_NORMAL  = 7,          /**< normal mono text attribute */
+  DEFAULT_PAGE_ROWS = 0x17        /**< 23 lines when no mono window is open */
+};
+
 /** Current memory usage (debug menu). Unrelated to util: the dbgmenu_tools_* memory debug-menu code sits in this module. [asm] (DOS 0x20fa50) */
 extern int g_mem_current;  /**< DOS 0x20fa50 */
 
@@ -175,18 +184,10 @@ void util_heap_check_stub(void)
  *  @note [asm] DOS VA 0x278a8, 34 bytes. */
 void util_heap_print_header(void)
 {
-  mono_set_attribute(0x7f);
+  mono_set_attribute(MONO_ATTR_HEADING);
   mono_print("\n    BLOCK    LOCATION        SIZE          TIME     COOKIES     NAME      \n");
-  mono_set_attribute(7);
+  mono_set_attribute(MONO_ATTR_NORMAL);
 }
-
-enum {
-  HEAP_GUARD_HEAD   = 0x44414548, /**< 'HEAD' (little-endian) */
-  HEAP_GUARD_TAIL   = 0x4c494154, /**< 'TAIL' (little-endian) */
-  MONO_ATTR_ALERT   = 0x87,       /**< blinking white on mono monitor */
-  MONO_ATTR_NORMAL  = 7,          /**< normal mono text attribute */
-  DEFAULT_PAGE_ROWS = 0x17        /**< 23 lines when no mono window is open */
-};
 
 /** @brief Validate HEAD and TAIL guard dwords of a tracked heap block and paginate mono output.
  *  @note [asm] DOS VA 0x278cc, 217 bytes. */

@@ -112,7 +112,7 @@ void main_loop(void)
   if (next == 0) {
     static char title_resource[] = "brdgtitl.spr";
     g_bridge_title_sprite = new("..\\main\\shiploop.cpp", 0xd3) Sprite(title_resource, 0);
-    g_bridge_title_sprite->set_layer(-100);
+    g_bridge_title_sprite->set_layer(LAYER_TITLE);
   }
   if (!sounds_savegame_exists("savegame.0")) {
     write_savegame(-1);

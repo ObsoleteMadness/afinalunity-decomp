@@ -226,7 +226,7 @@ void Sprite::share_file(Sprite *other)
 void Sprite::hide_sprite()
 {
   this->state &= ~SPRITE_SHOWN;
-  this->mark_overlapped(4,&this->rect,1);
+  this->mark_overlapped(WIN_REDRAW,&this->rect,1);
   this->flags |= WIN_RESTORE | WIN_FREE_SAVED | WIN_HIDDEN;
   if (this->sound != 0) {
     sound_stop(this->sound);
@@ -670,7 +670,7 @@ void Sprite::run_script()
         }
         this->state |= SPRITE_SPEAKING;
         this->flags |= WIN_REDRAW;
-        this->mark_overlapped(4,&this->rect,0);
+        this->mark_overlapped(WIN_REDRAW,&this->rect,0);
         if (this->saved != 0) {
           if (this->saved->width != this->mark_image_width || this->saved->height != this->mark_image_height ||
               this->saved->left != this->mark_x || this->saved->top != this->mark_y) {
@@ -1204,7 +1204,7 @@ void SpriteTable::update_all(int mode)
             }
           }
           if (sprite->saved != 0) {
-            sprite->mark_overlapped(2, &sprite->rect, 0);
+            sprite->mark_overlapped(WIN_UNCOVERED, &sprite->rect, 0);
             screen_mark_dirty (sprite->inner.left,sprite->inner.top, sprite->inner.right,sprite->inner.bottom);
           }
           if (0 < path->next_waypoint) {

@@ -702,7 +702,7 @@ void newwins_restore_background(NewwinsWindow *window,short *area)
   newwins_restore_saved(window->saved, &rect);
   screen_mark_dirty(x1, y1, x2, y2);
   if ((window->flags & 0x20) != 0) {
-    util_free((ListNode *)window->saved);
+    util_free(window->saved);
     window->saved = 0;
   }
 }
@@ -1180,7 +1180,7 @@ int newwins_button_draw(NewwinsButton *button,WinHandler *item,int pressed)
   }
   screen_mark_dirty (self->rect.left,self->rect.top, self->rect.right,self->rect.bottom);
   if (((self->flags & 0x1000) == 0) && (pressed != 0)) {
-    *(byte *)&self->flags |= 4;
+    self->flags |= 4;
     screen_update_frame();
   }
   return 0xffffffff;
@@ -1199,7 +1199,7 @@ int newwins_button_press(NewwinsButton *button,WinHandler *item,WinInput *event)
   newwins_button_draw(button,item,(int)button);
   cpputils_delay(1);
   cb = *(code * *)&item->arg;
-  result = (*cb)((int)button,(int)item,(int)event);
+  result = (*cb)(button,item,event);
   self->pressed = 0;
   if (result < 0) {
     newwins_button_draw(button,item,0);
@@ -1229,7 +1229,7 @@ NewwinsButton *newwins_button_init(NewwinsButton *self,NewwinsWindow *parent,int
                   int right,int bottom,int normal_image,int pressed_image,int disabled_image,
                   int on_click)
 {
-  self = (NewwinsButton *)newwins_window_init((NewwinsWindow *)self,parent,left,top,right,bottom,0);
+  self = (NewwinsButton *)newwins_window_init(self,parent,left,top,right,bottom,0);
   {
   int **self_ref;
   WinHandler handler;
@@ -1290,7 +1290,7 @@ NewwinsButton *newwins_button_destroy(NewwinsButton *self,int delete_flags)
   while (awaycurs_cursor_stack(0xffffffff) > self->cursor_depth) {
     awaycurs_cursor_stack(0);
   }
-  self = (NewwinsButton *)newwins_window_destroy((NewwinsWindow *)self, 1);
+  self = (NewwinsButton *)newwins_window_destroy(self, 1);
   return self;
 }
 
@@ -1315,7 +1315,7 @@ FramedWindow *newwins_frame_init(FramedWindow *self,NewwinsWindow *parent,int le
 {
   int **self_ref;
 
-  self = (FramedWindow *)newwins_window_init((NewwinsWindow *)self,parent,left,top,left,top,1);
+  self = (FramedWindow *)newwins_window_init(self,parent,left,top,left,top,1);
   self_ref = (int **)&self;
   self->font = 2;
   self->margin = 8;
@@ -1345,13 +1345,13 @@ FramedWindow *newwins_frame_destroy(FramedWindow *self,int delete_flags)
   int paused_ticks;
 
   self->flags &= ~0x2000;
-  newwins_mark_overlapped((NewwinsWindow *)self,4,&self->rect,1);
+  newwins_mark_overlapped(self,4,&self->rect,1);
   paused_ticks = g_game_clock - self->opened;
   g_game_clock = self->opened;
   do {
   } while (key_read() != 0);
   sprite_shift_clock(&g_sprite_list,paused_ticks);
-  self = (FramedWindow *)newwins_window_destroy((NewwinsWindow *)self,1);
+  self = (FramedWindow *)newwins_window_destroy(self,1);
   return self;
 }
 
@@ -1426,13 +1426,13 @@ int newwins_frame_drag(NewwinsWindow *window,WinHandler *item,WinInput *event)
   ev = event;
   dx = ev->x - frame->drag_x;
   dy = ev->y - frame->drag_y;
-  if (frame->rect.right + dx + frame->overhang.right >= (int)g_screen_width) {
-    dx = (((int)g_screen_width - frame->rect.right) - frame->overhang.right) - 1;
+  if (frame->rect.right + dx + frame->overhang.right >= g_screen_width) {
+    dx = ((g_screen_width - frame->rect.right) - frame->overhang.right) - 1;
   }
   else if (frame->rect.left + dx + frame->overhang.left < 0) {
     dx = -(frame->rect.left + frame->overhang.left);
   }
-  if (frame->rect.bottom + dy + frame->overhang.bottom >= (int)g_screen_height) {
+  if (frame->rect.bottom + dy + frame->overhang.bottom >= g_screen_height) {
     dy = ((g_screen_height - frame->rect.bottom) - frame->overhang.bottom) - 1;
   }
   else if (frame->rect.top + dy + frame->overhang.top < 0) {
@@ -1943,8 +1943,8 @@ TalkWindow *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int sp
     }
   }
   self->voice = 0;
-  newwins_sprite_show((&self->portrait));
-  newwins_set_layer((&self->portrait), newwins_get_layer(self) - 10);
+  newwins_sprite_show(&self->portrait);
+  newwins_set_layer(&self->portrait, newwins_get_layer(self) - 10);
   self->lines = 0;
   self->click_window = new ("..\\lib\\newwins.cpp", 0x7d5) NewwinsWindow(self, -g_screen_width, -g_screen_height, g_screen_width, g_screen_height, 0);
   newwins_set_layer(self->click_window, newwins_get_layer(self) + 10);
@@ -2073,7 +2073,7 @@ TalkWindow *newwins_talk_close(TalkWindow *self, int)
     cpputils_fill_rect(self->portrait.rect.left, self->portrait.rect.top, self->portrait.rect.right, self->portrait.rect.bottom, 0x80);
     screen_mark_dirty(self->portrait.rect.left, self->portrait.rect.top, self->portrait.rect.right, self->portrait.rect.bottom);
     self->portrait.flags &= ~0x2400;
-    newwins_mark_overlapped((NewwinsWindow *)&self->portrait, 4, (WindowRect *)(&self->portrait.rect.left), 1);
+    newwins_mark_overlapped(&self->portrait, 4, (WindowRect *)(&self->portrait.rect.left), 1);
   }
   if (newwins_frame_get_drag_x(self) != -1) {
     g_bubble_position = self->rect.left;
@@ -2141,8 +2141,8 @@ int newwins_scroll_up(NewwinsButton *button)
     }
   }
   sound_play((DosSample *)g_sound_button,sound_get_volume());
-  *(byte *)&scroll->flags |= 4;
-  newwins_mark_overlapped((NewwinsWindow *)scroll,4,&scroll->rect,0);
+  scroll->flags |= 4;
+  newwins_mark_overlapped(scroll,4,&scroll->rect,0);
   return 0xfffffffc;
 }
 
@@ -2167,8 +2167,8 @@ int newwins_scroll_down(NewwinsButton *button)
     scroll->first_line = scroll->first_line + 1;
   }
   sound_play((DosSample *)g_sound_button,sound_get_volume());
-  *(byte *)&scroll->flags |= 4;
-  newwins_mark_overlapped((NewwinsWindow *)scroll,4,&scroll->rect,0);
+  scroll->flags |= 4;
+  newwins_mark_overlapped(scroll,4,&scroll->rect,0);
   return 0xfffffffc;
 }
 
@@ -2531,8 +2531,8 @@ TalkWindow *newwins_portrait_question_open(TalkWindow *self, int x, int y, char 
   self->close_time = g_game_clock + 0x898;
   self->voice = 0;
   sprite_set_animation(&self->portrait, 0);
-  newwins_sprite_show((&self->portrait));
-  newwins_set_layer((&self->portrait), newwins_get_layer(self) - 10);
+  newwins_sprite_show(&self->portrait);
+  newwins_set_layer(&self->portrait, newwins_get_layer(self) - 10);
   screen_save_text_state();
   screen_select_font(self->font);
   frame->left_margin = 0x1d;
@@ -2795,7 +2795,7 @@ int newwins_sprite_get_object(Sprite *sprite)
 int newwins_sprite_get_flags(Sprite *sprite)
 
 {
-  return (int)sprite->script_flags;
+  return sprite->script_flags;
 }
 
 /** @brief Shows a sprite again (undoes sprite_hide) and has it drawn.
@@ -2803,9 +2803,9 @@ int newwins_sprite_get_flags(Sprite *sprite)
 void newwins_sprite_show(Sprite *sprite)
 
 {
-  *(byte *)&sprite->state |= 1;
+  sprite->state |= 1;
   *(ushort *)&sprite->flags &= 0xfddf;
-  *(byte *)&sprite->flags |= 0x1c;
+  sprite->flags |= 0x1c;
   return;
 }
 

@@ -227,12 +227,12 @@ int speeches_transporter_mode(void)
     if (g_transp_pads[slot].state == -1) {
       if (g_transp_pads[slot].obj != 0) {
         if (awayteam_sprite_has_path(g_transp_pads[slot].obj) &&
-            sprite_get_x((g_transp_pads[slot].obj)) < 0xc6) {
+            sprite_get_x(g_transp_pads[slot].obj) < 0xc6) {
           mode = 1;
         }
       }
     } else {
-      if (sprite_get_x((g_transp_pads[slot].obj)) < 0x94) {
+      if (sprite_get_x(g_transp_pads[slot].obj) < 0x94) {
         mode = 1;
       }
     }
@@ -317,7 +317,7 @@ void speeches_item_take(int index, int silent)
   if (g_transporter_src_count == 0) {
     g_transporter_picked_row = g_transporter_crew_scroll;
   }
-  *(unsigned char *)&g_transporter_panel->flags |= 2;
+  g_transporter_panel->flags |= 2;
   transprm_redraw_destination_slots();
 }
 
@@ -370,7 +370,7 @@ void speeches_item_return(int index, int silent)
   moved_node = lists_copy_node(lists_find_node(g_transporter_dst_list, item));
   g_transporter_src_list = lists_concat(g_transporter_src_list, moved_node);
   g_transporter_dst_list = lists_remove(g_transporter_dst_list, item);
-  *(unsigned char *)&g_transporter_panel->flags |= 2;
+  g_transporter_panel->flags |= 2;
   transprm_redraw_destination_slots();
 }
 

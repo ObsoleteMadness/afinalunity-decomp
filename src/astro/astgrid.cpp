@@ -609,8 +609,8 @@ void astgrid_draw_selected_slices(int x_cells, int y_cells, int z_cells, int /* 
     outline_point++;
   }
   astgrid_draw_projected_outline(point_count, (ListNode *)world_points, screen_points, clip_rect, 0xd5, 0xd7);
-  util_free((ListNode *)screen_points);
-  util_free((ListNode *)world_points);
+  util_free(screen_points);
+  util_free(world_points);
 }
 
 /** The map origin: three world coordinates (12 bytes, copied whole). */

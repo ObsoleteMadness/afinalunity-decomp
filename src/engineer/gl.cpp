@@ -743,61 +743,61 @@ void gl_free_zone_lists(SHIPUNIT *self)
 
 {
   if ((self->ship == 0) || (self == g_player_ship)) {
-    if (self->zones[0] != (ListNode *)0x0) {
+    if (self->zones[0] != 0x0) {
       lists_free(self->zones[0],0);
     }
     self->zones[0] = 0x0;
-    if (self->zones[6] != (ListNode *)0x0) {
+    if (self->zones[6] != 0x0) {
       lists_free(self->zones[6],0);
     }
     self->zones[6] = 0x0;
-    if (self->zones[1] != (ListNode *)0x0) {
+    if (self->zones[1] != 0x0) {
       lists_free(self->zones[1],0);
     }
     self->zones[1] = 0x0;
-    if (self->zones[7] != (ListNode *)0x0) {
+    if (self->zones[7] != 0x0) {
       lists_free(self->zones[7],0);
     }
     self->zones[7] = 0x0;
-    if (self->zones[2] != (ListNode *)0x0) {
+    if (self->zones[2] != 0x0) {
       lists_free(self->zones[2],0);
     }
     self->zones[2] = 0x0;
-    if (self->zones[4] != (ListNode *)0x0) {
+    if (self->zones[4] != 0x0) {
       lists_free(self->zones[4],0);
     }
     self->zones[4] = 0x0;
-    if (self->zones[5] != (ListNode *)0x0) {
+    if (self->zones[5] != 0x0) {
       lists_free(self->zones[5],0);
     }
     self->zones[5] = 0x0;
-    if (self->zones[3] != (ListNode *)0x0) {
+    if (self->zones[3] != 0x0) {
       lists_free(self->zones[3],0);
     }
     self->zones[3] = 0x0;
   }
   else {
-    if (self->zones[0] != (ListNode *)0x0) {
+    if (self->zones[0] != 0x0) {
       lists_free(self->zones[0],0);
     }
     self->zones[0] = 0x0;
-    if (self->zones[5] != (ListNode *)0x0) {
+    if (self->zones[5] != 0x0) {
       lists_free(self->zones[5],0);
     }
     self->zones[5] = 0x0;
-    if (self->zones[4] != (ListNode *)0x0) {
+    if (self->zones[4] != 0x0) {
       lists_free(self->zones[4],0);
     }
     self->zones[4] = 0x0;
-    if (self->zones[1] != (ListNode *)0x0) {
+    if (self->zones[1] != 0x0) {
       lists_free(self->zones[1],0);
     }
     self->zones[1] = 0x0;
-    if (self->zones[3] != (ListNode *)0x0) {
+    if (self->zones[3] != 0x0) {
       lists_free(self->zones[3],0);
     }
     self->zones[3] = 0x0;
-    if (self->zones[2] != (ListNode *)0x0) {
+    if (self->zones[2] != 0x0) {
       lists_free(self->zones[2],0);
     }
     self->zones[2] = 0x0;

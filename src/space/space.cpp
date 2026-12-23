@@ -662,7 +662,7 @@ bool space_combat_close(void)
   struct HelmPages { char reserved_00[0x14]; struct { int count; int buttons; int reserved_08[2]; } pages[6]; };
   int i;
 
-  mem_free(*(int *)((*(int * *)&g_space_env)[0x21] + 0x10),"..\\space\\space.cpp",(int)0x1ae);
+  mem_free(*(int *)((*(int * *)&g_space_env)[0x21] + 0x10),"..\\space\\space.cpp",0x1ae);
   dbgmenu_tools_memory_sanity_check();
   key_disable_held();
   units_control_audio(0,3,8,0,shiploop_get_sound_volume());
@@ -926,13 +926,13 @@ void space_load_block(int file)
     gl_ship_free(g_player_ship);
     g_player_ship = 0x0;
   }
-  crt_fread((void *)&marker,4,1,(void *)file);
+  crt_fread(&marker,4,1,(void *)file);
   if (marker != 0x8080808) {
     mono_print("%s\n","Bad file load.  Try deleting all saved games.\n");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x361);
     sttng_fatal_error(0,"Bad file load.  Try deleting all saved games.\n",config_error_exit_code());
   }
-  crt_fread((void *)&g_ai_active,4,1,(void *)file);
+  crt_fread(&g_ai_active,4,1,(void *)file);
   crt_fread(&g_viewscr_trigger_arg,4,1,(void *)file);
   crt_fread(&marker,4,1,(void *)file);
   if (marker == 0xa0a0a0a) {

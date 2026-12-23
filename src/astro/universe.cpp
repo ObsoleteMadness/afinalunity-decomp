@@ -378,12 +378,12 @@ void universe_free_planets(AstroSystem *system)
           mem_free((int)moon->name, "..\\astro\\universe.cpp", 0x1ba);
           moon++;
         }
-        util_free((ListNode *)planet->moons);
+        util_free(planet->moons);
       }
       mem_free((int)planet->name, "..\\astro\\universe.cpp", 0x1bf);
       planet++;
     }
-    util_free((ListNode *)system->planets);
+    util_free(system->planets);
     system->planets = 0;
   }
 }
@@ -421,7 +421,7 @@ void universe_describe_phenomenon(AstroBody *body,int width,int font,int text_ar
   int kind;
 
   if (body->text == 0) {
-    kind = (unsigned char)body->type;
+    kind = body->type;
     (*(ushort *)(&g_universe_text_arg + 0)) = text_arg;
     crt_srand(body->seed);
     memset(g_universe_text_buf,0,3000);
@@ -1025,7 +1025,7 @@ void universe_set_text_defaults(AstroSystem *system)
 {
   (*((char *)&g_universe_text_arg + 2)) = 0;
   (*((char *)&g_universe_text_arg + 3)) = 10;
-  g_universe_text_planet_count = *(byte *)&system->planet_count;
+  g_universe_text_planet_count = system->planet_count;
   return;
 }
 

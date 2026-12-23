@@ -325,14 +325,14 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
             sprite_set_animation((int)beam->target, beam->animation);
             BEAM_STATUS(beam->target) &= 0xdb;
             if (beam->overlay)
-                util_free((ListNode *)sprite_destroy((int)beam->overlay, 0));
+                util_free(sprite_destroy((int)beam->overlay, 0));
             util_free(beam->original_bitmap);
             util_free(beam->work_bitmap);
         }
     }
     util_free(beams);
     if (overlay_template)
-        util_free((ListNode *)sprite_destroy((int)overlay_template, 0));
+        util_free(sprite_destroy((int)overlay_template, 0));
     if (sample)
         sound_free_sample((ListNode *)sample);
 }
@@ -356,7 +356,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
     if (count && !beams)
         return;
     srand(count);
-    int *storage = (int *)util_alloc_zeroed(sizeof(Sprite), undefined4sourceFile, 0x40);
+    int *storage = util_alloc_zeroed(sizeof(Sprite), undefined4sourceFile, 0x40);
     if (!storage) {
         util_free(beams);
         return;
@@ -421,7 +421,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
         beam.original_bitmap = util_alloc_zeroed_b(beam.bitmap_bytes + 0x20, undefined4sourceFile, 0x7b);
         beam.work_bitmap = util_alloc_zeroed_b(beam.bitmap_bytes + 0x20, undefined4sourceFile, 0x7c);
         if (!beam.original_bitmap || !beam.work_bitmap) {
-            util_free((ListNode *)sprite_destroy(beam.overlay, 0));
+            util_free(sprite_destroy(beam.overlay, 0));
             util_free(beam.original_bitmap);
             util_free(beam.work_bitmap);
             spriteStatus(target) = status;
@@ -473,13 +473,13 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
             prepareDraw(beam.target);
             sprite_set_animation(beam.target, beam.animation);
             spriteStatus(beam.target) &= ~0x24;
-            util_free((ListNode *)sprite_destroy(beam.overlay, 0));
+            util_free(sprite_destroy(beam.overlay, 0));
             util_free(beam.original_bitmap);
             util_free(beam.work_bitmap);
         }
     }
     util_free(beams);
-    util_free((ListNode *)sprite_destroy(overlay_template, 0));
+    util_free(sprite_destroy(overlay_template, 0));
     if (sample)
         sound_free_sample(sample);
 }

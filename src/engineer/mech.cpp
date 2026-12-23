@@ -479,7 +479,7 @@ uint mech_run_engineering_panels(void)
           panel_done = 1;
           break;
           case PANEL_GAUGE:
-          gl_gauge_drag(g_player_ship,(Panel *)(&g_engineering_env->panels[panel_index]),(int *)hovered->widget);
+          gl_gauge_drag(g_player_ship,&g_engineering_env->panels[panel_index],(int *)hovered->widget);
           panel_done = 1;
           break;
           default:

@@ -976,7 +976,7 @@ void geoload_load_combat_screen(int room_id)
           continue;
         }
         else if (ship_flags == 0x10000) {
-          ((Combat *)g_combat_state)->exit_marker = marker;
+          g_combat_state->exit_marker = marker;
           g_vmstate->teamLead = marker;
           continue;
         }
@@ -1103,9 +1103,9 @@ void geoload_load_combat_screen(int room_id)
                      marker->layer == 0) {
               entity->cloak_level = 0;
             }
-            if (marker->phaser != (PhaserData *)(void *)0x0) {
-              strength_scale = (int)marker->phaser->initial_stun_health;
-              effect_scale = (float)strength_scale / combat_hull_divisor;
+            if (marker->phaser != (void *)0x0) {
+              strength_scale = marker->phaser->initial_stun_health;
+              effect_scale = strength_scale / combat_hull_divisor;
               entity->max_strength = (int)((float)strength_scale * effect_scale);
               entity->strength = 100;
               strength_scale = (unsigned char)marker->phaser->max_health;
@@ -1130,7 +1130,7 @@ void geoload_load_combat_screen(int room_id)
                 mono_print("Scaled ship system %d\n",strength_scale);
               }
             }
-            if (marker->entries[ENT_LOOK] != (void *)0x0) {
+            if (marker->entries[ENT_LOOK] != 0x0) {
               geoload_set_battle_scripts((CombatShip *)entity,(int *)marker->entries[ENT_LOOK]);
             }
             entity->systems->report[4] =
@@ -1145,7 +1145,7 @@ void geoload_load_combat_screen(int room_id)
     units_control_audio(scanner_sample,6,8,0,shiploop_get_sound_volume());
     g_combat_state->ship_count = ship_count;
     for (object_index = 1; object_index < ship_count; object_index++) {
-      ((Combat *)g_combat_state)->ships[object_index]->target =
+      g_combat_state->ships[object_index]->target =
            g_combat_state->player;
     }
     if (g_combat_state->ships[0] == 0) {

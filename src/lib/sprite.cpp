@@ -133,7 +133,7 @@ Sprite *sprite_init(Sprite *sprite,char *file,int saves_background)
   Sprite *next;
   Sprite **self_ref;
 
-  sprite = (Sprite *)newwins_window_init((NewwinsWindow *)sprite,&g_main_window,0,0,0,0,saves_background);
+  sprite = (Sprite *)newwins_window_init(sprite,&g_main_window,0,0,0,0,saves_background);
   self_ref = &sprite;
   next = g_sprite_head;
   g_sprite_head = sprite;
@@ -280,7 +280,7 @@ Sprite *sprite_destroy(Sprite *sprite,int)
   if (sprite->cache != 0) {
     mem_free((int)sprite->cache,"..\\lib\\sprite.cpp",0xf6);
   }
-  sprite = (Sprite *)newwins_window_destroy((NewwinsWindow *)sprite,1);
+  sprite = (Sprite *)newwins_window_destroy(sprite,1);
   return sprite;
 }
 

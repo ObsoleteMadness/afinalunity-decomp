@@ -135,9 +135,9 @@ SCRIPT *tactics_load(char *name)
     *((char *)script + 0x18) = 1;
     *((char *)script + 0x5c) = 0;
   } else {
-    script->image = (char *)resmgr_load((char *)name, script);
+    script->image = (char *)resmgr_load(name, script);
     if (script->image == 0) {
-      mem_free((int)script, "..\\space\\tactics.cpp", (int)0x25e);
+      mem_free((int)script, "..\\space\\tactics.cpp", 0x25e);
       mono_print("Couldn't load tactic file \"%s\".\n", name);
       return 0;
     }
@@ -152,7 +152,7 @@ SCRIPT *tactics_load(char *name)
     } else {
       mono_print("TACTIC> *ERROR* Invalid tactic file!\n");
       for (i = 0; i < 0x80; i++) {
-        mono_print("%X ", (unsigned char)*script->current++);
+        mono_print("%X ", *script->current++);
         if (!(i & 0x1f))
           mono_print("\n");
       }
@@ -322,7 +322,7 @@ void tactics_step(SCRIPT *script)
     script->running = 0;
     if (script->returns != 0) {
       address = (char *)script->returns->data;
-      script->returns = (ListNode *)lists_remove(script->returns, address);
+      script->returns = lists_remove(script->returns, address);
       script->current = address;
       if (g_tactic_trace)
         mono_print("TACTIC> Returning to address (%p) (%s)\n", script->current, g_tactic_owner);

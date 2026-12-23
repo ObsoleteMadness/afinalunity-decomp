@@ -372,7 +372,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
     int choice;
     if (count > 1) {
         ChoiceWindow *window = new (CONVERSE_FILE, 0x122) ChoiceWindow(0x140, 200, texts, count);
-        choice = (short)newwins_run_window_events((NewwinsWindow *)window, 6);
+        choice = newwins_run_window_events((NewwinsWindow *)window, 6);
         delete window;
         response = responses[choice];
     } else {

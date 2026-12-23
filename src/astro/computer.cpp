@@ -250,7 +250,7 @@ int computer_on_list_up(void)
   }
   computer_list_children(g_computer_screen);
   sound_play((DosSample *)g_sound_button,sound_get_volume());
-  *(byte *)&g_computer_hilite_entry->flags |= 4;
+  g_computer_hilite_entry->flags |= 4;
   return 0xfffffffc;
 }
 
@@ -263,7 +263,7 @@ int computer_on_list_down(void)
   }
   computer_list_children(g_computer_screen);
   sound_play((DosSample *)g_sound_button,sound_get_volume());
-  *(byte *)&g_computer_hilite_entry->flags |= 4;
+  g_computer_hilite_entry->flags |= 4;
   return 0xfffffffc;
 }
 
@@ -478,17 +478,17 @@ int computer_on_text_up(void)
     g_computer_screen->text_scroll -= 1;
     computer_draw_entry(g_computer_screen,g_computer_screen->entry);
     if (g_computer_screen->text_scroll == 0) {
-      *(ushort *)&g_computer_text_up_button->flags |= 0x1004;
+      g_computer_text_up_button->flags |= 0x1004;
     }
     else {
       g_computer_text_up_button->flags &= ~0x1000;
-      *(byte *)&g_computer_text_up_button->flags |= 4;
+      g_computer_text_up_button->flags |= 4;
     }
     g_computer_text_down_button->flags &= ~0x1000;
-    *(byte *)&g_computer_text_down_button->flags |= 4;
+    g_computer_text_down_button->flags |= 4;
   }
   else {
-    *(ushort *)&g_computer_text_up_button->flags |= 0x1004;
+    g_computer_text_up_button->flags |= 0x1004;
   }
   return 0xfffffffc;
 }
@@ -502,17 +502,17 @@ int computer_on_text_down(void)
     g_computer_screen->text_scroll += 1;
     computer_draw_entry(g_computer_screen,g_computer_screen->entry);
     if (g_computer_screen->text_scroll > g_computer_screen->body_lines - g_computer_screen->text_rows) {
-      *(ushort *)&g_computer_text_down_button->flags |= 0x1004;
+      g_computer_text_down_button->flags |= 0x1004;
     }
     else {
       g_computer_text_down_button->flags &= ~0x1000;
-      *(byte *)&g_computer_text_down_button->flags |= 4;
+      g_computer_text_down_button->flags |= 4;
     }
     g_computer_text_up_button->flags &= ~0x1000;
-    *(byte *)&g_computer_text_up_button->flags |= 4;
+    g_computer_text_up_button->flags |= 4;
   }
   else {
-    *(ushort *)&g_computer_text_down_button->flags |= 0x1004;
+    g_computer_text_down_button->flags |= 0x1004;
   }
   return 0xfffffffc;
 }
@@ -546,13 +546,13 @@ void computer_create_buttons(NewwinsWindow *window)
     event.handler = computer_select_database_entry;
     newwins_add_item(button,(WinHandler *)&event);
   }
-  g_computer_list_up_button = new("..\\astro\\computer.cpp",0x216) NewwinsButton((void *)window,0x3d,0x19c,0x76,0x1b8,(long)g_computer_screen->bitmaps[2],(long)g_computer_screen->bitmaps[3],(long)g_computer_screen->bitmaps[12],(void *)computer_on_list_up);
-  g_computer_list_down_button = new("..\\astro\\computer.cpp",0x219) NewwinsButton((void *)window,0x3d,0x1b8,0x76,0x1d4,(long)g_computer_screen->bitmaps[4],(long)g_computer_screen->bitmaps[5],(long)g_computer_screen->bitmaps[13],computer_on_list_down);
-  g_computer_text_up_button = new("..\\astro\\computer.cpp",0x21c) NewwinsButton((void *)window,0xd9,0x19c,0x112,0x1b8,(long)g_computer_screen->bitmaps[2],(long)g_computer_screen->bitmaps[3],(long)g_computer_screen->bitmaps[12],computer_on_text_up);
-  g_computer_text_down_button = new("..\\astro\\computer.cpp",0x21f) NewwinsButton((void *)window,0xd9,0x1b8,0x112,0x1d4,(long)g_computer_screen->bitmaps[4],(long)g_computer_screen->bitmaps[5],(long)g_computer_screen->bitmaps[13],computer_on_text_down);
-  button = new("..\\astro\\computer.cpp",0x223) NewwinsButton((void *)window,0x1ea,0x172,0x25a,0x190,(long)g_computer_screen->bitmaps[6],(long)g_computer_screen->bitmaps[7],0,computer_on_exit);
-  button = new("..\\astro\\computer.cpp",0x224) NewwinsButton((void *)window,0x1ea,0x192,0x25a,0x1b0,(long)g_computer_screen->bitmaps[8],(long)g_computer_screen->bitmaps[9],0,computer_on_set_course);
-  button = new("..\\astro\\computer.cpp",0x226) NewwinsButton((void *)window,0x1ea,0x1b2,0x25a,0x1d0,(long)g_computer_screen->bitmaps[10],(long)g_computer_screen->bitmaps[11],0,computer_on_astrogation);
+  g_computer_list_up_button = new("..\\astro\\computer.cpp",0x216) NewwinsButton(window,0x3d,0x19c,0x76,0x1b8,(long)g_computer_screen->bitmaps[2],(long)g_computer_screen->bitmaps[3],(long)g_computer_screen->bitmaps[12],computer_on_list_up);
+  g_computer_list_down_button = new("..\\astro\\computer.cpp",0x219) NewwinsButton(window,0x3d,0x1b8,0x76,0x1d4,(long)g_computer_screen->bitmaps[4],(long)g_computer_screen->bitmaps[5],(long)g_computer_screen->bitmaps[13],computer_on_list_down);
+  g_computer_text_up_button = new("..\\astro\\computer.cpp",0x21c) NewwinsButton(window,0xd9,0x19c,0x112,0x1b8,(long)g_computer_screen->bitmaps[2],(long)g_computer_screen->bitmaps[3],(long)g_computer_screen->bitmaps[12],computer_on_text_up);
+  g_computer_text_down_button = new("..\\astro\\computer.cpp",0x21f) NewwinsButton(window,0xd9,0x1b8,0x112,0x1d4,(long)g_computer_screen->bitmaps[4],(long)g_computer_screen->bitmaps[5],(long)g_computer_screen->bitmaps[13],computer_on_text_down);
+  button = new("..\\astro\\computer.cpp",0x223) NewwinsButton(window,0x1ea,0x172,0x25a,0x190,(long)g_computer_screen->bitmaps[6],(long)g_computer_screen->bitmaps[7],0,computer_on_exit);
+  button = new("..\\astro\\computer.cpp",0x224) NewwinsButton(window,0x1ea,0x192,0x25a,0x1b0,(long)g_computer_screen->bitmaps[8],(long)g_computer_screen->bitmaps[9],0,computer_on_set_course);
+  button = new("..\\astro\\computer.cpp",0x226) NewwinsButton(window,0x1ea,0x1b2,0x25a,0x1d0,(long)g_computer_screen->bitmaps[10],(long)g_computer_screen->bitmaps[11],0,computer_on_astrogation);
 }
 
 /** @brief Paint handler: redraws the list, the shown entry's text and the whole screen area.
@@ -767,7 +767,7 @@ void computer_reset_list(Computer *self,int unused_a,int unused_b)
       self->rows[row++].is_child = 1;
     }
   }
-  *(byte *)&g_computer_hilite_entry->flags |= 4;
+  g_computer_hilite_entry->flags |= 4;
 }
 
 /** @brief Draws the 15 list rows, enables or disables the scroll buttons, and highlights the selected row.
@@ -798,39 +798,39 @@ void computer_draw_list(Computer *self)
     }
   }
   if (g_computer_screen->list_scroll == 0) {
-    *(ushort *)&g_computer_list_up_button->flags |= 0x1004;
+    g_computer_list_up_button->flags |= 0x1004;
   }
   else {
     g_computer_list_up_button->flags &= ~0x1000;
-    *(byte *)&g_computer_list_up_button->flags |= 4;
+    g_computer_list_up_button->flags |= 4;
   }
   if (g_computer_screen->list_scroll < g_computer_screen->list_scroll_max) {
     g_computer_list_down_button->flags &= ~0x1000;
-    *(byte *)&g_computer_list_down_button->flags |= 4;
+    g_computer_list_down_button->flags |= 4;
   }
   else {
-    *(ushort *)&g_computer_list_down_button->flags |= 0x1004;
+    g_computer_list_down_button->flags |= 0x1004;
   }
   if (self->selected_row != -1) {
     computer_highlight_row(self,self->selected_row,1);
     if (g_computer_screen->text_scroll == 0) {
-      *(ushort *)&g_computer_text_up_button->flags |= 0x1004;
+      g_computer_text_up_button->flags |= 0x1004;
     }
     else {
       g_computer_text_up_button->flags &= ~0x1000;
-      *(byte *)&g_computer_text_up_button->flags |= 4;
+      g_computer_text_up_button->flags |= 4;
     }
     if (g_computer_screen->text_scroll <= g_computer_screen->body_lines - g_computer_screen->text_rows) {
       g_computer_text_down_button->flags &= ~0x1000;
-      *(byte *)&g_computer_text_down_button->flags |= 4;
+      g_computer_text_down_button->flags |= 4;
     }
     else {
-      *(ushort *)&g_computer_text_down_button->flags |= 0x1004;
+      g_computer_text_down_button->flags |= 0x1004;
     }
   }
   else {
-    *(ushort *)&g_computer_text_up_button->flags |= 0x1004;
-    *(ushort *)&g_computer_text_down_button->flags |= 0x1004;
+    g_computer_text_up_button->flags |= 0x1004;
+    g_computer_text_down_button->flags |= 0x1004;
   }
   screen_mark_dirty(0xf,0x37,0xa7,0x18e);
 }

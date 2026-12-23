@@ -765,7 +765,7 @@ void adminmnu_create_windows(Sprite *parent,int in_game)
     g_admin_buttons[2] = new("..\\main\\adminmnu.cpp",0x36e) NewwinsButton(parent,0x108,0x1ae,0x180,0x1d7,resmgr_entry_ptr(g_admin_images,0x10),resmgr_entry_ptr(g_admin_images,0x11),0,adminmnu_resume);
   else
     g_admin_buttons[2] = 0;
-  g_admin_panel = (NewwinsWindow *)new("..\\main\\adminmnu.cpp",0x377) NewwinsWindow(parent,0x3e,0x28,0x166,0xf5,0);
+  g_admin_panel = new("..\\main\\adminmnu.cpp",0x377) NewwinsWindow(parent,0x3e,0x28,0x166,0xf5,0);
   item.event = WIN_DRAW;
   item.arg = 0;
   item.callback = adminmnu_draw_panel;
@@ -784,7 +784,7 @@ void adminmnu_create_windows(Sprite *parent,int in_game)
   item.arg = 0;
   item.callback = adminmnu_handle_panel_click;
   newwins_add_item(area,&item);
-  g_admin_lights = (NewwinsWindow *)new("..\\main\\adminmnu.cpp",0x380) NewwinsWindow(parent,5,5,10,10,0);
+  g_admin_lights = new("..\\main\\adminmnu.cpp",0x380) NewwinsWindow(parent,5,5,10,10,0);
   g_admin_lights->flags |= 0x400;
   item.event = WIN_DRAW;
   item.arg = 0;
@@ -941,7 +941,7 @@ int adminmnu_run(int in_game)
     sound_free_sample((DosSample *)hum);
   }
   g_admin_sprite->flags &= ~0x2000;
-  newwins_mark_overlapped((NewwinsWindow *)g_admin_sprite,4,&g_admin_sprite->rect,1);
+  newwins_mark_overlapped(g_admin_sprite,4,&g_admin_sprite->rect,1);
   for (i = 0; i < 3; ++i) {
     if (g_admin_buttons[i] != 0) {
       delete g_admin_buttons[i];

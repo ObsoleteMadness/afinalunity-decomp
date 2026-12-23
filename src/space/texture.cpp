@@ -2064,7 +2064,7 @@ void space_flight_keys(FlightControlState *controls)
       screen_select_font(0);
       screen_set_text_colors(0xad,0);
       cpputils_fill_rect(10,0x113,0x109,0x122,0);
-      screen_draw_string(10,0x113,(const char *)((Menu *)"<C>loak <T>orps <D>estroy <F>ix <W>arp <S>peed"));
+      screen_draw_string(10,0x113,(const char *)((ListNode *)"<C>loak <T>orps <D>estroy <F>ix <W>arp <S>peed"));
       g_flight_cheat_menu_drawn = '\x01';
       screen_mark_dirty(10,0x113,0x109,0x122);
       if (((int)g_flight_cheat_menu_deadline > (int)g_game_clock) && ((int)g_flight_cheat_key_deadline < (int)g_game_clock)) {

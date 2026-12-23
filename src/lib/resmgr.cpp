@@ -159,7 +159,7 @@ int resmgr_load(int res_name, SCRIPT *out_size)
 
 /** @brief Free a resource buffer previously allocated by the resource manager.
  *  @note [asm] DOS VA 0x21655, 68 bytes. */
-void resmgr_free(Menu *res_buf)
+void resmgr_free(ListNode *res_buf)
 {
   if (res_buf == 0) {
     sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
@@ -316,7 +316,7 @@ MrgArchive *resmgr_mrg_open(MrgArchive *mrg, int res_name)
  *  @note [asm] DOS VA 0x21b24, 46 bytes. */
 MrgArchive *resmgr_mrg_close(MrgArchive *mrg, int dtor_flags)
 {
-  resmgr_free((Menu *)((char *)mrg->offsets - 2));
+  resmgr_free((ListNode *)((char *)mrg->offsets - 2));
   return mrg;
 }
 

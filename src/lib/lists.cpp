@@ -162,7 +162,7 @@ void lists_validate_pools()
                 trace("Unit Address: %x index: %d\n", &pool->slots[slot_index]);
                 trace("------------------------------------------\n");
                 trace("node: %x\n", pool->slots[slot_index].node.data);
-                trace("user: %x\n", pool->slots[slot_index].node.reserved_04);
+                trace("user: %x\n", pool->slots[slot_index].node.extra);
                 trace("next: %x\n", pool->slots[slot_index].node.next);
             }
         }
@@ -198,7 +198,7 @@ void lists_free_node(ListNode *node)
             ++pool->free_count;
             slot->tag = list_slot_free;
             slot->node.data = 0;
-            slot->node.reserved_04 = 0;
+            slot->node.extra = 0;
             slot->node.next = 0;
             found = 1;
             break;
@@ -258,7 +258,7 @@ void lists_compact_pools()
 
 /** @brief Prepends a node and returns the new head.
  *  @note [dec] DOS 0x2b4c5, Mac 0x1897e8. */
-void *lists_push_front(void *head, void *data)
+ListNode *lists_push_front(void *head, void *data)
 {
     ListNode *node = lists_alloc_node();
     node->data = data;
@@ -268,7 +268,7 @@ void *lists_push_front(void *head, void *data)
 
 /** @brief Appends a new node and returns the head.
  *  @note [asm] DOS 0x2b4fa, Mac 0x189830. */
-void *lists_append(void *head, void *data)
+ListNode *lists_append(void *head, void *data)
 {
     ListNode *node;
     ListNode *tail;
@@ -284,7 +284,7 @@ void *lists_append(void *head, void *data)
             ;
         tail->next = node;
     }
-    return head;
+    return (ListNode *)head;
 }
 
 /** @brief Allocates a list node, links it immediately after @p after, and returns @p after.
@@ -302,17 +302,17 @@ ListNode *lists_insert_after(ListNode *after, void *data)
 
 /** @brief Concatenates two chains and returns the resulting head.
  *  @note [dec] DOS 0x2b5a2, Mac 0x1898b4. */
-void *lists_concat(void *first, void *second)
+ListNode *lists_concat(void *first, void *second)
 {
     ListNode *tail;
     if (first == 0)
-        return second;
+        return (ListNode *)second;
     if (second == 0)
-        return first;
+        return (ListNode *)first;
     for (tail = (ListNode *)first; tail->next != 0; tail = tail->next)
         ;
     tail->next = (ListNode *)second;
-    return first;
+    return (ListNode *)first;
 }
 
 /** @brief Releases every node of a chain, passing each payload to @p release first when it is given.
@@ -383,7 +383,7 @@ int lists_index_of(void *head, void *data)
 
 /** @brief Removes the first node containing the given payload and returns the head.
  *  @note [dec] DOS 0x2b76f, Mac 0x189a68. The payload remains owned by the caller. */
-void *lists_remove(void *head, void *data)
+ListNode *lists_remove(void *head, void *data)
 {
     ListNode *prev;
     ListNode *node;
@@ -396,19 +396,19 @@ void *lists_remove(void *head, void *data)
         node = node->next;
     }
     if (node == 0)
-        return head;
+        return (ListNode *)head;
     if (prev == 0)
         head = ((ListNode *)head)->next;
     else
         prev->next = node->next;
     node->next = 0;
     lists_free_node(node);
-    return head;
+    return (ListNode *)head;
 }
 
 /** @brief Returns the first node containing the given payload.
  *  @note [asm] DOS 0x2b80e, Mac 0x189b20. */
-void *lists_find_node(void *head, void *data)
+ListNode *lists_find_node(void *head, void *data)
 {
     ListNode *node;
 
@@ -442,7 +442,7 @@ ListNode *lists_copy_node(const ListNode *original)
     ListNode *node = lists_alloc_node();
     node->next = 0;
     node->data = original->data;
-    node->reserved_04 = original->reserved_04;
+    node->extra = original->extra;
     return node;
 }
 

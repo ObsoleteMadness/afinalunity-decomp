@@ -203,7 +203,7 @@ void help_draw_bindings(void);
 bool help_bottom_buttons(int mouse_state);
 void help_option_switches(int mouse_state);
 void help_run_flight_preview(void);
-void help_draw_binding_row(int row,Menu *key_text,Menu *action_text,unsigned char highlighted);
+void help_draw_binding_row(int row,ListNode *key_text,ListNode *action_text,unsigned char highlighted);
 void units_control_audio(char *res, int mode, int speaker, unsigned char prio, int vol);
 void help_restore_combat_view(void);
 bool help_find_duplicates(void);
@@ -329,7 +329,7 @@ void help_draw_bindings(void)
     key = (&g_help_bindings)[idx];
     label = help_key_label(key);
     if (label != 0) {
-      help_draw_binding_row(idx, (Menu *)label, (Menu *)((&g_text_pitch_down)[idx]), 0);
+      help_draw_binding_row(idx, (ListNode *)label, (ListNode *)((&g_text_pitch_down)[idx]), 0);
     }
   }
   screen_draw_vline(0x55,0x74,0x154,0xaa);
@@ -458,9 +458,9 @@ void help_run_flight_preview(void)
 
   help_draw_detail_status();
   screen_mark_dirty(0x19a,0x119,0x21a,0x137);
-  help_draw_switch((int)0x82,(int)0x90,(int)g_help_gouraud_on,(Menu *)("Off"),(Menu *)("On"));
-  help_draw_switch((int)0xac,(int)0xba,(int)g_help_view_scale,(Menu *)("1x"),(Menu *)("2x"));
-  help_draw_switch((int)0xd6,(int)0xe4,(int)g_help_saved_menu_enabled,(Menu *)("Off"),(Menu *)("On"));
+  help_draw_switch((int)0x82,(int)0x90,(int)g_help_gouraud_on,(ListNode *)("Off"),(ListNode *)("On"));
+  help_draw_switch((int)0xac,(int)0xba,(int)g_help_view_scale,(ListNode *)("1x"),(ListNode *)("2x"));
+  help_draw_switch((int)0xd6,(int)0xe4,(int)g_help_saved_menu_enabled,(ListNode *)("Off"),(ListNode *)("On"));
   previous_tick = g_game_clock;
   do {
     frame_ticks = previous_tick - g_game_clock;
@@ -529,9 +529,9 @@ void help_run_flight_preview(void)
         if (flash_active != 0) {
           screen_set_text_colors(0xa9,0xac);
           cpputils_fill_rect(0x56,row_y + 1,column_x + -1,row_y + 0xd,0xac);
-          screen_draw_string(0x5a,row_y + 3,(const char *)((Menu *)"????"));
+          screen_draw_string(0x5a,row_y + 3,(const char *)((ListNode *)"????"));
           screen_set_text_colors(0xa8,0xae);
-          screen_draw_string(column_x + 5,row_y + 3,(const char *)((Menu *)(&g_text_pitch_down)[selected_binding])) ;
+          screen_draw_string(column_x + 5,row_y + 3,(const char *)((ListNode *)(&g_text_pitch_down)[selected_binding])) ;
         }
         else {
           cpputils_fill_rect(0x56, row_y + 1, column_x - 1, row_y + 0xd, 0xac);
@@ -554,7 +554,7 @@ void help_run_flight_preview(void)
         else {
           binding_label = help_key_label((&g_help_bindings)[selected_binding]);
           if (binding_label != (byte *)0x0) {
-            help_draw_binding_row(selected_binding,(Menu *)(binding_label),(Menu *)((&g_text_pitch_down)[selected_binding]),(signed char)1);
+            help_draw_binding_row(selected_binding,(ListNode *)(binding_label),(ListNode *)((&g_text_pitch_down)[selected_binding]),(signed char)1);
           }
         }
         screen_draw_vline(0x55,0x74,0x154,0xaa);
@@ -585,7 +585,7 @@ void help_run_flight_preview(void)
           help_play_sound(0);
           screen_set_text_colors(0xa7,0);
           cpputils_fill_rect(0x57,0x15a,0xff,0x163,0);
-          screen_draw_string(0x57,0x15a,(const char *)((Menu *)"ERROR: F1 cannot be reassigned."));
+          screen_draw_string(0x57,0x15a,(const char *)((ListNode *)"ERROR: F1 cannot be reassigned."));
           screen_mark_dirty(0x55,0x74,0xff,0x168);
           break;
         }
@@ -593,7 +593,7 @@ void help_run_flight_preview(void)
           help_play_sound(0);
           screen_set_text_colors(0xa7,0);
           cpputils_fill_rect(0x57,0x15a,0xff,0x163,0);
-          screen_draw_string(0x57,0x15a,(const char *)((Menu *)"ERROR: ESC cannot be reassigned."));
+          screen_draw_string(0x57,0x15a,(const char *)((ListNode *)"ERROR: ESC cannot be reassigned."));
           screen_mark_dirty(0x55,0x74,0xff,0x168);
           break;
         }
@@ -686,7 +686,7 @@ void help_run_flight_preview(void)
           help_draw_bindings();
           binding_label = help_key_label((&g_help_bindings)[selected_binding]);
           if (binding_label != (byte *)0x0) {
-            help_draw_binding_row(selected_binding,(Menu *)(binding_label),(Menu *)((&g_text_pitch_down)[selected_binding]),(signed char)1);
+            help_draw_binding_row(selected_binding,(ListNode *)(binding_label),(ListNode *)((&g_text_pitch_down)[selected_binding]),(signed char)1);
           }
           screen_draw_vline(0x55,0x74,0x154,0xaa);
           screen_draw_vline(0xff,0x74,0x154,0xaa);
@@ -735,7 +735,7 @@ void help_run_flight_preview(void)
 
 /** @brief Draws one key-binding row in normal or highlighted style.
  *  @note [asm] DOS VA 0x99555, 404 bytes. */
-void help_draw_binding_row(int row,Menu *key_text,Menu *action_text,unsigned char highlighted)
+void help_draw_binding_row(int row,ListNode *key_text,ListNode *action_text,unsigned char highlighted)
 {
   int col_x;
   int row_y;
@@ -879,13 +879,13 @@ bool help_find_duplicates(void)
  *  @note [asm] DOS VA 0x99b33, 228 bytes. */
 void help_mark_duplicate(int row)
 {
-  Menu *label;
+  ListNode *label;
   int col_x;
   int row_y;
   int key;
 
   key = (&g_help_bindings)[row];
-  label = (Menu *)help_key_label(key);
+  label = (ListNode *)help_key_label(key);
   row_y = row * 0xe + 0x74;
   col_x = 0x78;
   cpputils_fill_rect(0x56, row_y + 1, col_x - 1, row_y + 0xd, 0xa2);
@@ -913,7 +913,7 @@ void help_option_switches(int mouse)
     if (*(int *)(mouse + 0x10) > 0x82 && *(int *)(mouse + 0x10) < 0x90) {
       g_help_gouraud_on = on;
       help_play_sound(1);
-      help_draw_switch(0x82,0x90,on,(Menu *)("Off"),(Menu *)("On"));
+      help_draw_switch(0x82,0x90,on,(ListNode *)("Off"),(ListNode *)("On"));
       if (g_help_gouraud_on != 0) {
         sound_cue_play(0xc,0);
       }
@@ -925,12 +925,12 @@ void help_option_switches(int mouse)
       g_help_view_scale = on;
       help_play_sound(1);
       camera_set_scale(g_help_view_scale);
-      help_draw_switch(0xac,0xba,on,(Menu *)("1x"),(Menu *)("2x"));
+      help_draw_switch(0xac,0xba,on,(ListNode *)("1x"),(ListNode *)("2x"));
     }
     if (*(int *)(mouse + 0x10) > 0xd6 && *(int *)(mouse + 0x10) < 0xe4) {
       g_help_saved_menu_enabled = on;
       help_play_sound(1);
-      help_draw_switch(0xd6,0xe4,on,(Menu *)("Off"),(Menu *)("On"));
+      help_draw_switch(0xd6,0xe4,on,(ListNode *)("Off"),(ListNode *)("On"));
     }
   }
   else if (*(int *)(mouse + 0xc) > 0x19a && *(int *)(mouse + 0xc) < 0x21a && *(int *)(mouse + 0x10) > 0x119 && *(int *)(mouse + 0x10) < 0x137) {
@@ -968,7 +968,7 @@ void help_option_switches(int mouse)
 }
 
 /** @brief Draws a two-way switch with its chosen side lit. */
-void help_draw_switch(int top,int bottom,int right_chosen,Menu *left_text,Menu *right_text)
+void help_draw_switch(int top,int bottom,int right_chosen,ListNode *left_text,ListNode *right_text)
 
 {
   cpputils_fill_rect(0x117,top + 1,0x173,bottom + -1,0xa8);

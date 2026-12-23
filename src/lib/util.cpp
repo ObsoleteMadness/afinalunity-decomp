@@ -44,6 +44,7 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "panel.h"
+#include "mono.h"
 #include "space_env.h"
 
 /** Mouse pointer X. [asm] (DOS 0x158384) */
@@ -111,7 +112,7 @@ struct KeyState {
 /** The panel data. [asm] DOS 0x1896a4. */
 extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
 /** The debug monitor's window. */
-#define g_mono_window (*(WinWINDOW **)&g_mono_print_window)
+#define g_mono_window (*(MonoWindow **)&g_mono_print_window)
 /** Text formatted by mono_print, 0x100 bytes. [asm] DOS 0x20fa5c. */
 extern char g_mono_text[];  /**< DOS 0x20fa5c */
 /** Text cursor of the debug monitor. [asm] DOS 0x20fb5c, 0x20fb5d. */

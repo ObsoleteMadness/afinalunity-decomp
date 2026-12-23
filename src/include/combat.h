@@ -183,8 +183,8 @@ struct CombatShip {   /* 0x7ec bytes */
     int cloak_step;                /**< +0x114 */
     int material_count;            /**< +0x118 */
     Damage *damage_effects;        /**< +0x11c */
-    SndPtr *phaser_sound;          /**< +0x120 */
-    SndPtr *torpedo_sound;         /**< +0x124 */
+    DosSample *phaser_sound;          /**< +0x120 */
+    DosSample *torpedo_sound;         /**< +0x124 */
     int reserved_128;
     float position[3];             /**< +0x12c */
     float velocity[3];             /**< +0x138 */

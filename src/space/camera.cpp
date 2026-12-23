@@ -282,7 +282,7 @@ void camera_try_warp_out(CombatShip *ship)
     cpputils_clear_screen(0);
     palette = (void *)resmgr_load((int)("STANDARD.PAL"),(SCRIPT *)(resource_size_unused()));
     memcpy(&g_palette_upper_half,palette,0x180);
-    resmgr_free((Menu *)palette);
+    resmgr_free((ListNode *)palette);
     cpputils_show_palette();
     g_course_pending = 1;
     g_course_warp = 0x2da;

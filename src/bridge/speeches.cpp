@@ -50,16 +50,6 @@ struct AwayTeamSlot {
   int reserved_1c;
 };
 
-struct TransporterItem {
-  int id;
-};
-
-struct TransporterListNode {
-  TransporterItem *data;
-  void *sprite;
-  TransporterListNode *next;
-};
-
 /** Current hail request record (who is being hailed and the response state) used by the bridge speech code. [inf] (DOS 0x211580) */
 extern HailInfo g_hail_conversation;  /**< DOS 0x211580 */
 /** Array of away-team member slots shown by the transporter screen. [inf] (DOS 0x160f80) */
@@ -82,8 +72,8 @@ extern int g_transporter_crew_scroll;  /**< DOS 0x210a84 */
 /** Which of the source/destination lists is currently active. [inf] (DOS 0x16131c) */
 extern int g_transporter_picked_row;  /**< DOS 0x16131c */
 
-/** Head of the 'beam from' name list (TransporterListNode chain). [inf] (DOS 0x210a90) */
-extern TransporterListNode *g_transporter_src_list;  /**< DOS 0x210a90 */
+/** Head of the 'beam from' name list (ListNode chain). [inf] (DOS 0x210a90) */
+extern ListNode *g_transporter_src_list;  /**< DOS 0x210a90 */
 /** Number of entries in the source list. [inf] (DOS 0x210a94) */
 extern int g_transporter_src_count;  /**< DOS 0x210a94 */
 /** Scroll offset of the source list. [inf] (DOS 0x210a98) */
@@ -93,7 +83,7 @@ extern int g_transporter_src_sel;  /**< DOS 0x210a9c */
 extern int g_transporter_dst_scroll;
 extern int g_transporter_dst_count;
 /** Head of the 'beam to' name list. [inf] (DOS 0x210aa8) */
-extern TransporterListNode *g_transporter_dst_list;  /**< DOS 0x210aa8 */
+extern ListNode *g_transporter_dst_list;  /**< DOS 0x210aa8 */
 /** Transporter flag set by the trigger 0x7004. [inf] (DOS 0x210ab8) */
 extern int g_transporter_medkit_taken;  /**< DOS 0x210ab8 */
 /** Transporter flag set by the trigger 0x7000. [inf] (DOS 0x210abc) */
@@ -293,9 +283,9 @@ void speeches_transporter_close(void)
  *  @note [asm] DOS VA 0x662a2, 323 bytes. */
 void speeches_item_take(int index, int silent)
 {
-  TransporterListNode *node;
-  TransporterItem *item;
-  TransporterListNode *moved_node;
+  ListNode *node;
+  Object *item;
+  ListNode *moved_node;
 
   g_transporter_src_count--;
   g_transporter_dst_count++;
@@ -303,8 +293,8 @@ void speeches_item_take(int index, int silent)
   if (g_transporter_dst_scroll < 0) {
     g_transporter_dst_scroll = 0;
   }
-  node = (TransporterListNode *)lists_nth(g_transporter_src_list, index);
-  item = node->data;
+  node = (ListNode *)lists_nth(g_transporter_src_list, index);
+  item = (Object *)node->data;
   if (silent == 0) {
     if (item->id == OBJECT_MEDICAL_KIT) {
       g_transporter_medkit_taken = 1;
@@ -312,9 +302,9 @@ void speeches_item_take(int index, int silent)
       g_transporter_medtricorder_taken = 1;
     }
   }
-  moved_node = (TransporterListNode *)lists_copy_node((const ListNode *)(lists_find_node(g_transporter_src_list, item)));
-  g_transporter_dst_list = (TransporterListNode *)lists_concat(g_transporter_dst_list, moved_node);
-  g_transporter_src_list = (TransporterListNode *)lists_remove(g_transporter_src_list, item);
+  moved_node = (ListNode *)lists_copy_node((const ListNode *)(lists_find_node(g_transporter_src_list, item)));
+  g_transporter_dst_list = (ListNode *)lists_concat(g_transporter_dst_list, moved_node);
+  g_transporter_src_list = (ListNode *)lists_remove(g_transporter_src_list, item);
   if (g_transporter_src_scroll + 4 >= g_transporter_src_count) {
     g_transporter_src_scroll = g_transporter_src_count - 5;
     if (g_transporter_src_scroll < 0) {
@@ -336,13 +326,13 @@ void speeches_item_take(int index, int silent)
  *  @note [asm] DOS VA 0x663e5, 93 bytes. */
 void speeches_item_take_by_id(int item_id)
 {
-  TransporterListNode *node;
-  TransporterItem *item;
+  ListNode *node;
+  Object *item;
   int index;
 
   index = 0;
   for (node = g_transporter_src_list; node != 0; node = node->next) {
-    item = node->data;
+    item = (Object *)node->data;
     if (item->id == item_id) {
       speeches_item_take(index, 1);
       break;
@@ -355,9 +345,9 @@ void speeches_item_take_by_id(int item_id)
  *  @note [asm] DOS VA 0x66442, 255 bytes. */
 void speeches_item_return(int index, int silent)
 {
-  TransporterListNode *node;
-  TransporterItem *item;
-  TransporterListNode *moved_node;
+  ListNode *node;
+  Object *item;
+  ListNode *moved_node;
 
   g_transporter_src_count++;
   g_transporter_dst_count--;
@@ -365,8 +355,8 @@ void speeches_item_return(int index, int silent)
   if (g_transporter_dst_scroll < 0) {
     g_transporter_dst_scroll = 0;
   }
-  node = (TransporterListNode *)lists_nth(g_transporter_dst_list, index);
-  item = node->data;
+  node = (ListNode *)lists_nth(g_transporter_dst_list, index);
+  item = (Object *)node->data;
   if (silent == 0) {
     if (item->id == OBJECT_MEDICAL_KIT) {
       g_transporter_medkit_taken = 1;
@@ -374,12 +364,12 @@ void speeches_item_return(int index, int silent)
       g_transporter_medtricorder_taken = 1;
     }
   }
-  if (node->sprite != 0) {
-    sprite_hide((Sprite *)node->sprite);
+  if (node->extra != 0) {
+    sprite_hide((Sprite *)node->extra);
   }
-  moved_node = (TransporterListNode *)lists_copy_node((const ListNode *)(lists_find_node(g_transporter_dst_list, item)));
-  g_transporter_src_list = (TransporterListNode *)lists_concat(g_transporter_src_list, moved_node);
-  g_transporter_dst_list = (TransporterListNode *)lists_remove(g_transporter_dst_list, item);
+  moved_node = (ListNode *)lists_copy_node((const ListNode *)(lists_find_node(g_transporter_dst_list, item)));
+  g_transporter_src_list = (ListNode *)lists_concat(g_transporter_src_list, moved_node);
+  g_transporter_dst_list = (ListNode *)lists_remove(g_transporter_dst_list, item);
   *(unsigned char *)(g_transporter_panel + 0x14) |= 2;
   transprm_redraw_destination_slots();
 }
@@ -389,12 +379,12 @@ void speeches_item_return(int index, int silent)
 void speeches_item_return_by_id(int item_id)
 {
   int index;
-  TransporterListNode *node;
-  TransporterItem *item;
+  ListNode *node;
+  Object *item;
 
   index = 0;
   for (node = g_transporter_dst_list; node != 0; node = node->next) {
-    item = node->data;
+    item = (Object *)node->data;
     if (item->id == item_id) {
       speeches_item_return(index, 1);
       break;

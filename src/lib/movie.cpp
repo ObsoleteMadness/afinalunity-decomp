@@ -145,7 +145,7 @@ void movie_table_load(void)
     }
     line = strchr(line, '\n') + 1;
   }
-  resmgr_free((Menu *)buf);
+  resmgr_free((ListNode *)buf);
 }
 
 /** @brief Free the loaded movie table.
@@ -251,7 +251,7 @@ public:
   MoviePromptWindow(int x, int y, char *msg, char **buttons);  /**< DOS 0x206df */
   ~MoviePromptWindow();                                     /**< DOS 0x20c2d */
   void *operator new(size_t size, const char *file, int line) { return util_alloc_zeroed((size_t)size, (int)file, (int)line); }
-  void operator delete(void *p) { util_free((Menu *)p); }
+  void operator delete(void *p) { util_free((ListNode *)p); }
   byte data[0x88];
 };
 

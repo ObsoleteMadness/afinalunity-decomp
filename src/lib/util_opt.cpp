@@ -240,7 +240,7 @@ void *util_alloc_zeroed(size_t bytes, int file, int line)
 
 /** @brief Free memory for C++ `operator delete`.
  *  @note [asm] DOS VA 0x279d0, 14 bytes. */
-void util_free(Menu *ptr)
+void util_free(ListNode *ptr)
 {
   crt_plib_free(ptr);
 }

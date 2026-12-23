@@ -5,13 +5,13 @@
 #define TREK_PANEL_H
 #include "types.h"
 struct EngineeringUnit;
-class Menu;
+struct ListNode;
 /** A heading of the drop-down menus, with the list of the buttons under it. */
 struct MenuHeading {
     int kind;                      /**< +0x00 1 button, 2 heading */
     int open;                      /**< +0x04 its buttons are shown */
     int item;                      /**< +0x08 what it stands for: the operands of the tactics action that added it */
-    Menu *buttons;                 /**< +0x0c list of its buttons */
+    ListNode *buttons;                 /**< +0x0c list of its buttons */
 };
 #pragma pack(1)
 

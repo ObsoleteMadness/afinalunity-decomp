@@ -27,16 +27,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
-/* classes.h (the decompiler's class list) has an older Object and WorldObj; this module uses the ones of object.h. */
-#define Object DraftObject
-#define WorldObj DraftWorldObj
-#define PhaserData DraftPhaserData
-#define ListNode DraftListNode
 #include "classes.h"
-#undef Object
-#undef WorldObj
-#undef PhaserData
-#undef ListNode
 #include "object.h"
 #include "newwins.h"
 #include "globals.h"
@@ -126,7 +117,7 @@ void sprite_free_names(void)
     mem_free((int)g_sprite_name_table,(int)("..\\lib\\sprite.cpp"),0x4f);
   }
   if (g_sprite_lst != 0) {
-    resmgr_free((Menu *)g_sprite_lst);
+    resmgr_free((ListNode *)g_sprite_lst);
   }
 }
 
@@ -284,7 +275,7 @@ int *sprite_destroy(Sprite *sprite,int)
     sound_free_sample((DosSample *)sprite->sound);
   }
   if ((sprite->state & SPRITE_NO_FILE) == 0) {
-    resmgr_free((Menu *)sprite->file);
+    resmgr_free((ListNode *)sprite->file);
   }
   if (sprite->cache != 0) {
     mem_free((int)sprite->cache,(int)("..\\lib\\sprite.cpp"),0xf6);

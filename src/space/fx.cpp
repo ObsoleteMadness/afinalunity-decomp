@@ -33,7 +33,7 @@ extern SpcEnv *g_space_env;  /**< DOS 0x1896a4 */
 extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
 
 /** Linked list of loaded tactics scripts (tactics_load pushes onto it). [dec] (DOS 0x210d98) */
-extern int g_tactics_scripts;  /**< DOS 0x210d98 */
+extern ListNode *g_tactics_scripts;  /**< DOS 0x210d98 */
 
 /** Flag set to 1 in flight_combined_reactor_output. [inf] (DOS 0x210e04) */
 extern byte g_space_redraw;  /**< DOS 0x210e04 */
@@ -57,10 +57,10 @@ extern byte g_shields_raised_full;  /**< DOS 0x210d58 */
 extern byte g_fx_texture_table;  /**< DOS 0x210d64 */
 
 /** Linked list of active effects, walked and freed by fx_free_ship_explosions. [inf] (DOS 0x210d88) */
-extern int g_fx_explosion_list;  /**< DOS 0x210d88 */
+extern ListNode *g_fx_explosion_list;  /**< DOS 0x210d88 */
 
 /** Second linked list of effects freed by fx_free_tactics. [inf] (DOS 0x210dac) */
-extern int g_tactic_buttons;  /**< DOS 0x210dac */
+extern ListNode *g_tactic_buttons;  /**< DOS 0x210dac */
 
 /** Table of animated explosion textures (T3DANIM*), picked at random for ship destruction. [inf] (DOS 0x210d78) */
 extern byte g_explosion_anim_table;  /**< DOS 0x210d78 */
@@ -124,7 +124,7 @@ void fx_free_alert_levels(void)
   
   for (level = 0; level < 5; level++) {
     if (*(int *)(&g_fx_texture_table + level * 4) != 0) {
-      resmgr_free(*(Menu **)(&g_fx_texture_table + level * 4));
+      resmgr_free(*(ListNode **)(&g_fx_texture_table + level * 4));
     }
     *(int *)(&g_fx_texture_table + level * 4) = 0;
   }
@@ -182,10 +182,10 @@ void fx_free_ship_explosions(void)
 
 {
   int explosion;
-  Menu *node;
+  ListNode *node;
   int part;
   
-  for (node = (Menu *)(g_fx_explosion_list); node != 0x0;
+  for (node = (ListNode *)(g_fx_explosion_list); node != 0x0;
       node = node->next) {
     explosion = (int)node->data;
     for (part = 0; part < 6; part++) {
@@ -197,7 +197,7 @@ void fx_free_ship_explosions(void)
     }
     mem_free(explosion,(int)("..\\space\\fx.cpp"),0x414);
   }
-  lists_free(g_fx_explosion_list,0);
+  lists_free((ListNode *)g_fx_explosion_list, 0);
   g_fx_explosion_list = 0x0;
   return;
 }
@@ -236,10 +236,10 @@ void fx_free_tactics(void)
   }
   exit_reset();
   if (g_tactic_buttons != 0) {
-    lists_free(g_tactic_buttons,0);
+    lists_free((ListNode *)g_tactic_buttons, 0);
   }
   if (g_tactics_scripts != 0) {
-    lists_free(g_tactics_scripts,0);
+    lists_free((ListNode *)g_tactics_scripts, 0);
   }
   g_tactics_scripts = 0x0;
   g_tactic_buttons = 0x0;
@@ -381,9 +381,9 @@ void fx_set_alert_level_quiet(int level)
  *  @note DOS VA 0x7a4f4, 108 bytes. */
 void fx_load_space_background(const char *picture_name)
 {
-  Menu *picture;
+  ListNode *picture;
   
-  picture = (Menu *)resmgr_load((int)picture_name,(SCRIPT *)(resource_size_unused()));
+  picture = (ListNode *)resmgr_load((int)picture_name,(SCRIPT *)(resource_size_unused()));
   cpputils_set_palette(picture,0x80,0,(signed char)fractal_no_fade());
   memcpy(g_frame_buffer,(char *)picture + 0x300,0x4b000);
   resmgr_free(picture);
@@ -851,7 +851,7 @@ void fx_ship_destroyed(CombatShip *ship)
     camera_request(ship,2,ship->view_flags | 0x40000);
     ship->destroyed = 1;
     if (ship->object != 0) {
-      ship->object->flags &= 0xdf;
+      ship->object->flags.fields.low &= 0xdf;
       *(int *)&ship->object->dirty = 2;
     }
     fx_explosion_start(ship);

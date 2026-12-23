@@ -27,11 +27,11 @@ extern byte g_main_window_flags;  /**< DOS 0x18aa59 */
 /** Sprite list/manager passed to sprite_update_all. [inf] (DOS 0x20fa10) */
 extern byte g_sprite_list;  /**< DOS 0x20fa10 */
 
-class Menu;
+struct ListNode;
 
 void *util_alloc_zeroed_b(size_t bytes, int file, int line);
 void *util_alloc_zeroed(size_t bytes, int file, int line);
-void util_free(Menu *data);
+void util_free(ListNode *data);
 int *sprite_init(int *storage, int data, int flags);
 int *sprite_destroy(int sprite, int flags);
 void sprite_share_file(int sprite, int source);
@@ -49,7 +49,7 @@ int awaycurs_depth_scale_at(int mode, int x, int y, int *region, int *scale);
 int *sound_load_sample(char *name, int mode, int flags);
 void sound_play(uint *sample, uint volume);
 bool sound_is_playing(int *sample);
-void sound_free_sample(Menu *sample);
+void sound_free_sample(ListNode *sample);
 
 
 static const char sourceFile[] = "..\\bridge\\energize.cpp";
@@ -332,7 +332,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
     if (overlay_template)
         util_free(sprite_destroy((int)overlay_template, 0));
     if (sample)
-        sound_free_sample((Menu *)sample);
+        sound_free_sample((ListNode *)sample);
 }
 
 #undef BEAM_STATUS

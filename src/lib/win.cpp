@@ -101,69 +101,7 @@ extern int g_mono_enabled;  /**< DOS 0x1896ac */
 
 
 
-/** An entry of a list from lib/lists.cpp. */
-struct MonoNode { void *data; MonoNode *previous; MonoNode *next; };
-/** The window system: the open windows, front window last, and the memory pools for field values. */
-struct MonoScreen { MonoNode *windows; MonoNode *pools; };
-/** A memory pool of the window system. */
-struct MonoPool { unsigned left; char *next; char *start; };
-/** A window on the 80 x 25 text screen of the monochrome debug monitor (0x58 bytes). */
-struct MonoWindow {
-  int left;                       /**< +0x00 */
-  int top;
-  int width;
-  int height;
-  int icon_x;                     /**< +0x10 position of the title when minimized */
-  int icon_y;
-  int icon_width;
-  int scroll_x;                   /**< +0x1c first column and line shown */
-  int scroll_y;
-  int percent_x;                  /**< +0x24 scroll position, 0-100 */
-  int percent_y;
-  int thumb_x;                    /**< +0x2c position of the scroll bars' thumbs */
-  int thumb_y;
-  int active;                     /**< +0x34 it is the front window */
-  int reserved_38;
-  char minimized;                 /**< +0x3c */
-  char changed;                   /**< +0x3d a value was edited */
-  signed char kind;               /**< +0x3e 0 fields, 1 dialog, 2 the text of mono_print */
-  char title[0x15];               /**< +0x3f */
-  MonoNode *fields;               /**< +0x54 */
-};
-/** One flag of a flag field; entry 0 holds the number of entries in `mask`. */
-struct MonoFlag { int mask; char name[0x14]; };
-/** A label with a value in a window, or a button (0x54 bytes). */
-struct MonoField {
-  int x;                          /**< +0x00 */
-  int y;
-  int width;
-  char *value;                    /**< +0x0c the value as text */
-  int value_size;
-  char label[0x1c];               /**< +0x14 */
-  int label_width;                /**< +0x30 */
-  int type;                       /**< +0x34 0 char, 1 bool, 2 short, 3-5 int, 6 double, 7 pointer, 8 string, 0xa flags */
-  signed char *data;              /**< +0x38 the variable that it shows */
-  MonoFlag *flags;                /**< +0x3c names of the flags */
-  char read_only;                 /**< +0x40 */
-  char reserved_41[3];
-  int button;                     /**< +0x44 1 OK, 2 CANCEL */
-  char format[0xc];               /**< +0x48 printf format of the value */
-};
-/** One entry of a table that describes a structure; entry 0 holds the title and, in `type`, the number of entries. */
-struct MonoTemplate { char *label; int type; int count; char *format; MonoFlag *flags; char read_only; char reserved_15[3]; };
-/** An entry of the debug menu, or a menu of its menu bar (0x20 bytes). */
-struct MonoMenu { char label[0x14]; int width; void *action; MonoNode *entries; };
-typedef void (*MonoAction)(MonoMenu *entry);
-struct MonoRect { int left; int top; int width; int height; };
-/** The code page 437 characters that a window is drawn with. */
-struct MonoFrameChars {
-  signed char top_left, bottom_left, top_right, bottom_right;
-  signed char tee_right, tee_left, horizontal, vertical;
-  signed char zoom_box, icon_box, close_box, size_box;
-  signed char arrow_up, arrow_down, arrow_right, arrow_left;
-  signed char thumb, track;
-};
-
+#include "mono.h"
 char *mono_pool_alloc(unsigned size);
 void load_world(int world,char keep);
 MonoWindow *mono_window_at_pointer(void);
@@ -174,7 +112,7 @@ extern MonoFrameChars g_single_frame;  /**< DOS 0x103388 */
 #define g_print_window (*(MonoWindow **)&g_mono_print_window)
 #define g_mono_screen (*(MonoScreen **)&g_mono_screen_raw)
 /** The menus of the menu bar. [asm] DOS 0x20fc64. */
-extern MonoNode *g_mono_menus;  /**< DOS 0x20fc64 */
+extern ListNode *g_mono_menus;  /**< DOS 0x20fc64 */
 /** The debug monitor's mouse. [asm] DOS 0x10336c. */
 extern MousePollState *g_mono_mouse;  /**< DOS 0x10336c */
 /** Where the next minimized window goes. [asm] DOS 0x20fca0, 0x20fca4. */
@@ -313,7 +251,7 @@ void mono_debug_init(void)
     memset(pool->start,0,0x400);
     pool->left = 0x400;
     pool->next = pool->start;
-    g_mono_screen->pools = (MonoNode *)lists_push_front(g_mono_screen->pools,pool);
+    g_mono_screen->pools = (ListNode *)lists_push_front(g_mono_screen->pools,pool);
     g_print_window = mono_create_window(3,2,0x4c,0x15,"MonoPrint()");
     g_print_window->kind = 2;
     g_print_window->percent_y = 0x5a;
@@ -371,7 +309,7 @@ void mono_debug_init(void)
  *  @note [asm] DOS VA 0x2bf19. */
 void mono_debug_shutdown(void)
 {
-  MonoNode *node;
+  ListNode *node;
 
   if (g_mono_screen != 0) {
     for (node = g_mono_screen->pools; node != 0; node = node->next) {
@@ -419,7 +357,7 @@ char *mono_pool_alloc(unsigned size)
     added->start = (char *)mem_alloc(0x400,"winPOOL","..\\lib\\win.cpp",0x2af);
     added->left = 0x400;
     added->next = added->start;
-    g_mono_screen->pools = (MonoNode *)lists_push_front(g_mono_screen->pools,added);
+    g_mono_screen->pools = (ListNode *)lists_push_front(g_mono_screen->pools,added);
     pool = (MonoPool *)g_mono_screen->pools->data;
   }
   result = pool->next;
@@ -432,7 +370,7 @@ char *mono_pool_alloc(unsigned size)
  *  @note [asm] DOS VA 0x2c165. */
 void mono_redraw_all(void)
 {
-  MonoNode *node;
+  ListNode *node;
   MonoWindow *window;
 
   window = 0;
@@ -486,7 +424,7 @@ void mono_draw_background(void)
 /** Click positions and active windows while the monochrome menu owns input. */
 struct MonoMenuFrame {
   int collapse_or_scroll_end;
-  MonoNode *node;
+  ListNode *node;
   MonoWindow *window;
   MonoWindow *clicked_window;
   MonoField *field;
@@ -689,7 +627,7 @@ MonoWindow *mono_create_window(int x, int y, int width, int height, char *title)
     return 0;
 
   window = mono_window_alloc(x, y, width, height, title);
-  g_mono_screen->windows = (MonoNode *)lists_append(g_mono_screen->windows, window);
+  g_mono_screen->windows = (ListNode *)lists_append(g_mono_screen->windows, window);
   mono_redraw_all();
   return window;
 }
@@ -780,14 +718,14 @@ void mono_window_close(MonoWindow *window)
  *  @note [asm] DOS VA 0x2cb56, 137 bytes. */
 void mono_window_free(MonoWindow *window)
 {
-  MonoNode *node;
+  ListNode *node;
 
   for (node = window->fields; node != 0; node = node->next) {
     mono_field_free(node->data);
   }
   lists_free(window->fields,0);
   window->fields = 0;
-  g_mono_screen->windows = (MonoNode *)lists_remove(g_mono_screen->windows,window);
+  g_mono_screen->windows = (ListNode *)lists_remove(g_mono_screen->windows,window);
   mem_free((int)window,(int)("..\\lib\\win.cpp"),0x476);
 }
 
@@ -814,8 +752,8 @@ void mono_window_draw(MonoWindow *self)
 void mono_window_to_front(MonoWindow *window)
 {
   if (g_mono_screen->windows != 0) {
-    g_mono_screen->windows = (MonoNode *)lists_remove(g_mono_screen->windows,window);
-    g_mono_screen->windows = (MonoNode *)lists_append(g_mono_screen->windows,window);
+    g_mono_screen->windows = (ListNode *)lists_remove(g_mono_screen->windows,window);
+    g_mono_screen->windows = (ListNode *)lists_append(g_mono_screen->windows,window);
     mono_redraw_all();
   }
 }
@@ -827,8 +765,8 @@ void mono_window_cycle(void)
   MonoWindow *window;
 
   window = (MonoWindow *)g_mono_screen->windows->data;
-  g_mono_screen->windows = (MonoNode *)lists_remove(g_mono_screen->windows,window);
-  g_mono_screen->windows = (MonoNode *)lists_append(g_mono_screen->windows,window);
+  g_mono_screen->windows = (ListNode *)lists_remove(g_mono_screen->windows,window);
+  g_mono_screen->windows = (ListNode *)lists_append(g_mono_screen->windows,window);
   mono_redraw_all();
 }
 
@@ -945,7 +883,7 @@ void mono_window_draw_framed(MonoWindow *window,int active)
  *  @note [asm] DOS VA 0x2d182. */
 MonoWindow *mono_window_at_pointer(void)
 {
-  MonoNode *node;
+  ListNode *node;
   MonoWindow *window;
   MonoWindow *found;
   int column;
@@ -1034,7 +972,7 @@ MonoWindow *mono_window_from_template(MonoTemplate *entries,char *data)
     else {
       field = mono_field_alloc(x,y++,g_type_sizes[entries[i].type] * entries[i].count * 4,entries[i].label);
     }
-    window->fields = (MonoNode *)lists_append(window->fields,field);
+    window->fields = (ListNode *)lists_append(window->fields,field);
     if (entries[i].type == 0 && entries[i].count > 1) {
       mono_field_bind(field,8,(char *)(offset + (int)data));
     }
@@ -1053,7 +991,7 @@ MonoWindow *mono_window_from_template(MonoTemplate *entries,char *data)
     offset += g_type_sizes[entries[i].type] * entries[i].count;
   }
   mono_window_read_values(window);
-  g_mono_screen->windows = (MonoNode *)lists_append(g_mono_screen->windows,window);
+  g_mono_screen->windows = (ListNode *)lists_append(g_mono_screen->windows,window);
   mono_redraw_all();
   return window;
 }
@@ -1063,8 +1001,8 @@ MonoWindow *mono_window_from_template(MonoTemplate *entries,char *data)
 void mono_window_to_back(MonoWindow *window)
 {
   if (g_mono_screen->windows != 0) {
-    g_mono_screen->windows = (MonoNode *)lists_remove(g_mono_screen->windows,window);
-    g_mono_screen->windows = (MonoNode *)lists_push_front(g_mono_screen->windows,window);
+    g_mono_screen->windows = (ListNode *)lists_remove(g_mono_screen->windows,window);
+    g_mono_screen->windows = (ListNode *)lists_push_front(g_mono_screen->windows,window);
     mono_redraw_all();
   }
 }
@@ -1074,7 +1012,7 @@ void mono_window_to_back(MonoWindow *window)
 void mono_window_store_values(MonoWindow *window)
 {
   MonoField *field;
-  MonoNode *node;
+  ListNode *node;
 
   if (g_mono_screen == 0)
     return;
@@ -1109,7 +1047,7 @@ void mono_window_read_values(MonoWindow *window)
 {
   MonoField *field;
   MonoFlag *flags;
-  MonoNode *node;
+  ListNode *node;
   int i;
 
   if (window->fields == 0) {
@@ -1293,15 +1231,15 @@ void mono_confirm(char *message,char *answer)
     x = 0x14 - strlen(line) / 2;
     field = mono_field_alloc(x,lines++ + 2,strlen(line),0);
     strcpy(field->value,line);
-    window->fields = (MonoNode *)lists_append(window->fields,field);
+    window->fields = (ListNode *)lists_append(window->fields,field);
   } while (strlen(message) >= 1);
   field = mono_field_alloc(5,lines + 4,0,"[ OK ]");
   field->button = 1;
-  window->fields = (MonoNode *)lists_append(window->fields,field);
+  window->fields = (ListNode *)lists_append(window->fields,field);
   field = mono_field_alloc(0x1c,lines + 4,0,"[CANCEL]");
   field->button = 2;
-  window->fields = (MonoNode *)lists_append(window->fields,field);
-  g_mono_screen->windows = (MonoNode *)lists_append(g_mono_screen->windows,window);
+  window->fields = (ListNode *)lists_append(window->fields,field);
+  g_mono_screen->windows = (ListNode *)lists_append(g_mono_screen->windows,window);
   mono_redraw_all();
   do {
     mono_poll_ui();
@@ -1350,12 +1288,12 @@ void mono_message(char *message)
     x = 0x14 - strlen(line) / 2;
     field = mono_field_alloc(x,lines++ + 2,strlen(line),0);
     strcpy(field->value,line);
-    window->fields = (MonoNode *)lists_append(window->fields,field);
+    window->fields = (ListNode *)lists_append(window->fields,field);
   } while (strlen(message) >= 1);
   field = mono_field_alloc(0x11,lines + 4,0,"[ OK ]");
   field->button = 1;
-  window->fields = (MonoNode *)lists_append(window->fields,field);
-  g_mono_screen->windows = (MonoNode *)lists_append(g_mono_screen->windows,window);
+  window->fields = (ListNode *)lists_append(window->fields,field);
+  g_mono_screen->windows = (ListNode *)lists_append(g_mono_screen->windows,window);
   mono_redraw_all();
   do {
     mono_poll_ui();
@@ -1404,15 +1342,15 @@ int mono_prompt(char *message,char *initial,char *result,int length)
     x = 0x14 - strlen(line) / 2;
     field = mono_field_alloc(x,lines++ + 2,strlen(line),0);
     strcpy(field->value,line);
-    window->fields = (MonoNode *)lists_append(window->fields,field);
+    window->fields = (ListNode *)lists_append(window->fields,field);
   } while (strlen(message) >= 1);
   field = mono_field_alloc(5,lines + 6,0,"[ OK ]");
   field->button = 1;
-  window->fields = (MonoNode *)lists_append(window->fields,field);
+  window->fields = (ListNode *)lists_append(window->fields,field);
   field = mono_field_alloc(0x1c,lines + 6,0,"[CANCEL]");
   field->button = 2;
-  window->fields = (MonoNode *)lists_append(window->fields,field);
-  g_mono_screen->windows = (MonoNode *)lists_append(g_mono_screen->windows,window);
+  window->fields = (ListNode *)lists_append(window->fields,field);
+  g_mono_screen->windows = (ListNode *)lists_append(g_mono_screen->windows,window);
   mono_redraw_all();
   g_mono_attr = 7;
   x = 0x14 - length / 2;
@@ -1567,7 +1505,7 @@ void mono_field_draw(MonoWindow *window,MonoField *field,int active)
 void mono_fields_draw(MonoWindow *window,int active)
 {
   MonoField *field;
-  MonoNode *node;
+  ListNode *node;
   int x;
   int y;
   int value_x;
@@ -1729,7 +1667,7 @@ void mono_field_unbind(int field)
  *  @note [asm] DOS VA 0x2ecbb, 334 bytes. */
 MonoField *mono_field_at_pointer(MonoWindow *window)
 {
-  MonoNode *node;
+  ListNode *node;
   MonoField *field;
   MonoRect rect;
   int left;
@@ -1797,10 +1735,10 @@ MonoMenu *mono_menu_add(char *label,void *action,MonoMenu *parent)
   menu->entries = 0;
   menu->width = strlen(label);
   if (parent != 0) {
-    parent->entries = (MonoNode *)lists_append(parent->entries,menu);
+    parent->entries = (ListNode *)lists_append(parent->entries,menu);
   }
   else {
-    g_mono_menus = (MonoNode *)lists_append(g_mono_menus,menu);
+    g_mono_menus = (ListNode *)lists_append(g_mono_menus,menu);
   }
   return menu;
 }
@@ -1810,13 +1748,13 @@ MonoMenu *mono_menu_add(char *label,void *action,MonoMenu *parent)
 void mono_menu_remove(MonoMenu *menu,MonoMenu *parent)
 {
   if (parent != 0) {
-    parent->entries = (MonoNode *)lists_remove(parent->entries,menu);
+    parent->entries = (ListNode *)lists_remove(parent->entries,menu);
   }
   else {
     if (lists_find_node(g_mono_menus,menu) != 0) {
-      lists_free(menu->entries,mono_menu_free);
+      lists_free(menu->entries, (ListRelease)mono_menu_free);
       menu->entries = 0;
-      g_mono_menus = (MonoNode *)lists_remove(g_mono_menus,menu);
+      g_mono_menus = (ListNode *)lists_remove(g_mono_menus,menu);
     }
   }
 }
@@ -1828,7 +1766,7 @@ void mono_menu_free(int menu)
 {
   *(int *)(menu + 0x18) = 0;
   if (*(int *)(menu + 0x1c) != 0) {
-    lists_free(*(Menu **)(menu + 0x1c),mono_menu_free);
+    lists_free(*(ListNode **)(menu + 0x1c), (ListRelease)mono_menu_free);
   }
   *(int *)(menu + 0x1c) = 0;
   mem_free(menu,(int)("..\\lib\\win.cpp"),0x98e);
@@ -1840,7 +1778,7 @@ void mono_menu_free(int menu)
 void mono_menubar_draw(void)
 {
   MonoMenu *menu;
-  MonoNode *node;
+  ListNode *node;
   int x;
 
   x = 1;
@@ -1864,7 +1802,7 @@ void mono_menubar_click(int column)
 {
   MonoMenu *menu;
   MonoMenu *chosen;
-  MonoNode *node;
+  ListNode *node;
   int x;
 
   chosen = 0;
@@ -1902,7 +1840,7 @@ void mono_dropdown(MonoMenu *menu,int x)
   int index;
   int done;
   MonoMenu *entry;
-  MonoNode *node;
+  ListNode *node;
 
   done = 0;
   mono_menu_draw(menu,x,&width,&height);
@@ -1918,7 +1856,7 @@ void mono_dropdown(MonoMenu *menu,int x)
         break;
       }
       index = row - 2;
-      node = (MonoNode *)lists_nth(menu->entries,index);
+      node = (ListNode *)lists_nth(menu->entries,index);
       if (node == 0) {
         break;
       }
@@ -1942,7 +1880,7 @@ void mono_dropdown(MonoMenu *menu,int x)
 void mono_menu_draw(MonoMenu *menu,int x,int *width,int *height)
 {
   MonoMenu *entry;
-  MonoNode *node;
+  ListNode *node;
   int i;
   int widest;
   int lines;
@@ -2120,7 +2058,7 @@ void mono_window_scroll_drag(MonoWindow *window,int bar)
  *  @note [asm] DOS VA 0x2f836, 563 bytes. The width test compares with the left edge, like the original. */
 int mono_window_update_scroll(MonoWindow *window)
 {
-  MonoNode *node;
+  ListNode *node;
   MonoField *field;
   int bars;
   int widest;
@@ -2261,7 +2199,7 @@ void mono_poll_ui(void)
  *  @note [asm] DOS VA 0x2fd5e, 296 bytes. */
 int mono_dialog_wait(void)
 {
-  MonoNode *node;
+  ListNode *node;
   MonoField *field;
   MonoWindow *window;
   int key;
@@ -2324,7 +2262,7 @@ int mono_text_entry(int x,int y,char *initial,char *result,int length)
   signed char *cell;
   MonoWindow *window;
   MonoField *field;
-  MonoNode *node;
+  ListNode *node;
 
   count = 0;
   cursor_shown = 0;
@@ -2471,7 +2409,7 @@ void dbgmenu_file_save_to_file(void)
   char *cell;
   int column;
   int row;
-  MonoNode *node;
+  ListNode *node;
   MonoWindow *window;
   char ok;
 
@@ -2513,7 +2451,7 @@ void dbgmenu_file_save_to_file(void)
 /** @brief Debug menu, Windows / Update changes: stores the front window's values after a question. */
 void dbgmenu_windows_update_changes(void)
 {
-  MonoNode *node;
+  ListNode *node;
   MonoWindow *window;
   char answer[4];
 
@@ -2531,7 +2469,7 @@ void dbgmenu_windows_update_changes(void)
 /** @brief Debug menu, Windows / Refresh data: reads the front window's values again. */
 void dbgmenu_windows_refresh_data(void)
 {
-  MonoNode *node;
+  ListNode *node;
   MonoWindow *window;
 
   for (node = g_mono_screen->windows; node != 0; node = node->next) {
@@ -2600,7 +2538,7 @@ void debug_load_object(void)
 
 {
   char text [24];
-  int *object;
+  Object *object;
   
   if (mono_prompt("Object file?",0,text,0x17) != 0) {
     object = object_load(crt_atoi(text));

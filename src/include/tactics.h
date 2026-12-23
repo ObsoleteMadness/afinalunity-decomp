@@ -15,7 +15,7 @@ extern CombatShip *g_tactic_owner;      /**< DOS 0x210da4: the ship whose script
  *  12 CLIMB, 13 BANK, 14 SPEED, 15 POS, ... 21 ALL, ... 24 FOE, 25 FRIEND, 26 TARGET, ... 33 GOSUB, 35 WAY, ... 45 OPPOSE.
  *  Subjects 24/26 name the target and 25 the ship itself; the relation names follow directly. */
 extern const char tactic_keyword_names[46][24];   /**< DOS 0x165b54 */
-extern void *g_tactic_buttons;                    /**< DOS 0x210dac: list of pending BUTTON entries */
+extern ListNode *g_tactic_buttons;                   /**< DOS 0x210dac: list of pending BUTTON entries */
 
 /** Relation names shown in the trace, indexed by a condition's relation (1-6). */
 extern const char tactic_relation_names[7][24];   /**< DOS 0x165fa4: "*error*", ">", ">=", "=", "<", "<=", "!=" */

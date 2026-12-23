@@ -107,15 +107,15 @@ int bridge_viewscreen_session(int is_scripted, int target_id)
  *  @note [asm] DOS VA 0x634ee, 269 bytes. */
 char *viewscr_pick_sprite(int obj_id)
 {
-  int *obj = object_find(obj_id);
-  if (obj != 0 && *(short *)((char *)obj + 0xe) != -1 && *(short *)((char *)obj + 0xe) != -2) {
-    obj[4] = 0x140;
-    obj[5] = 0xf0;
-    return (char *)sprite_file_name(&g_sprite_list, *(short *)((char *)obj + 0xe), 0);
+  Object *obj = object_find(obj_id);
+  if (obj != 0 && obj->spriteId != -1 && obj->spriteId != -2) {
+    obj->x = 0x140;
+    obj->y = 0xf0;
+    return (char *)sprite_file_name(&g_sprite_list, obj->spriteId, 0);
   }
   obj = object_find(0x5f0100);
-  if (*(short *)((char *)obj + 0xc) != -1) {
-    return (char *)sprite_file_name(&g_sprite_list, *(short *)((char *)obj + 0xc), 0);
+  if (obj->anim != -1) {
+    return (char *)sprite_file_name(&g_sprite_list, obj->anim, 0);
   }
   if (*(signed char *)(g_ast_stat + 0xc)) {
     if ((*(int *)(g_ast_stat + 0x23b) >> 0x18) == 0) {

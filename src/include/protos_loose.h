@@ -11,6 +11,7 @@
 
 
 #include "runtime.h"
+#include "lists.h"
 /* Types that the prototypes below only point to. */
 struct KeyState;
 struct AnimTexture;
@@ -82,7 +83,7 @@ struct GeneralR;
 struct GeneralRecord;
 struct ListNode;
 class MajorOrd;
-class Menu;
+struct ListNode;
 struct MonoField;
 struct MonoMenu;
 struct MonoPool;
@@ -142,7 +143,7 @@ struct TriggerRecord;
 struct WalkPathPoint;
 struct WinHandler;
 struct WinInput;
-class WinWINDOW;
+struct MonoWindow;
 struct WindowBackingStore;
 struct WindowBorderTheme;
 struct WindowHead;
@@ -407,25 +408,25 @@ bool anim_parse_frames(T3DANIM *self);
 bool anim_free(T3DANIM *anim);
 #endif
 #ifndef NOPROTO_astgrid_draw_projected_outline
-void astgrid_draw_projected_outline(int point_count, Menu *grid_points, ScreenPoint *screen_points, int clip_rect, int outline_color, int unused_color);
+void astgrid_draw_projected_outline(int point_count, ListNode *grid_points, ScreenPoint *screen_points, int clip_rect, int outline_color, int unused_color);
 #endif
 #ifndef NOPROTO_astgrid_set_view
-void astgrid_set_view(int azimuth_degrees,int elevation_degrees,int *world_origin,Menu *screen_center, int view_distance);
+void astgrid_set_view(int azimuth_degrees,int elevation_degrees,int *world_origin,ListNode *screen_center, int view_distance);
 #endif
 #ifndef NOPROTO_astgrid_project
-void astgrid_project(int world_x, int world_y, int world_z, Menu *screen_point);
+void astgrid_project(int world_x, int world_y, int world_z, ListNode *screen_point);
 #endif
 #ifndef NOPROTO_astgrid_project_with_depth
-void astgrid_project_with_depth(int world_x, int world_y, int world_z, Menu *screen_point, int *depth_bits);
+void astgrid_project_with_depth(int world_x, int world_y, int world_z, ListNode *screen_point, int *depth_bits);
 #endif
 #ifndef NOPROTO_astgrid_project_rotated_points
-void astgrid_project_rotated_points(int point_count, Menu *rotated_points, Menu *screen_points);
+void astgrid_project_rotated_points(int point_count, ListNode *rotated_points, ListNode *screen_points);
 #endif
 #ifndef NOPROTO_astgrid_draw_centered_text
-void astgrid_draw_centered_text(short center_x,int y,Menu *label);
+void astgrid_draw_centered_text(short center_x,int y,ListNode *label);
 #endif
 #ifndef NOPROTO_astgrid_renderpoints_transformed_buffer
-void astgrid_renderpoints_transformed_buffer(int count, Menu *world_pts, Menu *screen_pts);
+void astgrid_renderpoints_transformed_buffer(int count, ListNode *world_pts, ListNode *screen_pts);
 #endif
 #ifndef NOPROTO_astro_open
 void astro_open(void);
@@ -1539,7 +1540,7 @@ void damage_roll_system_failures(SHIPUNIT *ship_ptr, int check_fps);
 void damage_apply_torpedo_hit(SHIPUNIT *ship_ptr, int shield_num, int unused_arg);
 #endif
 #ifndef NOPROTO_damage_unit_concussion
-EngineeringUnit *damage_unit_concussion(Menu *slot);
+EngineeringUnit *damage_unit_concussion(ListNode *slot);
 #endif
 #ifndef NOPROTO_damage_modify_system
 void damage_modify_system(SHIPUNIT *ship_ptr, int system_type, int cmd);
@@ -1766,10 +1767,10 @@ void fonts_load(void);
 void fonts_free(void);
 #endif
 #ifndef NOPROTO_string_to_upper
-void string_to_upper(Menu *self);
+void string_to_upper(ListNode *self);
 #endif
 #ifndef NOPROTO_string_fit_width
-void string_fit_width(Menu *self, int max_width);
+void string_fit_width(ListNode *self, int max_width);
 #endif
 #ifndef NOPROTO_resource_size_unused
 int resource_size_unused(void);
@@ -1778,10 +1779,10 @@ int resource_size_unused(void);
 int fvf_open_file(FvfMovie *movie, char *name);
 #endif
 #ifndef NOPROTO_fvf_close_file
-void fvf_close_file(Menu *state);
+void fvf_close_file(ListNode *state);
 #endif
 #ifndef NOPROTO_fvf_read_ahead
-void fvf_read_ahead(Menu *state);
+void fvf_read_ahead(ListNode *state);
 #endif
 #ifndef NOPROTO_fvf_set_video_mode
 int fvf_set_video_mode(FvfVideoParams *params);
@@ -2057,7 +2058,7 @@ void help_draw_screen(void);
 void help_draw_bindings(void);
 #endif
 #ifndef NOPROTO_help_draw_binding_row
-void help_draw_binding_row(int row,Menu *key_text,Menu *action_text,char highlighted);
+void help_draw_binding_row(int row,ListNode *key_text,ListNode *action_text,char highlighted);
 #endif
 #ifndef NOPROTO_help_restore_combat_view
 void help_restore_combat_view(void);
@@ -2072,7 +2073,7 @@ void help_mark_duplicate(int row);
 void help_option_switches(int mouse);
 #endif
 #ifndef NOPROTO_help_draw_switch
-void help_draw_switch(int top,int bottom,int right_chosen,Menu *left_text,Menu *right_text);
+void help_draw_switch(int top,int bottom,int right_chosen,ListNode *left_text,ListNode *right_text);
 #endif
 #ifndef NOPROTO_help_play_sound
 void help_play_sound(int sound);
@@ -2169,51 +2170,6 @@ byte *keypad_held_list(void);
 #endif
 #ifndef NOPROTO_lib3d_stock_fail_line
 byte *lib3d_stock_fail_line(int action, int obj_id, uint flags);
-#endif
-#ifndef NOPROTO_lists_free_pools
-void lists_free_pools(void);
-#endif
-#ifndef NOPROTO_lists_add_pool
-void lists_add_pool(void);
-#endif
-#ifndef NOPROTO_lists_alloc_node
-ListNode *lists_alloc_node(void);
-#endif
-#ifndef NOPROTO_lists_compact_pools
-void lists_compact_pools(void);
-#endif
-#ifndef NOPROTO_lists_concat
-int lists_concat(...);
-#endif
-#ifndef NOPROTO_lists_count
-int lists_count(void *head);
-#endif
-#ifndef NOPROTO_lists_index_of
-int lists_index_of(void *head, void *data);
-#endif
-#ifndef NOPROTO_lists_copy_node
-ListNode *lists_copy_node(const ListNode *original);
-#endif
-#ifndef NOPROTO_lists_sort
-int lists_sort(...);
-#endif
-#ifndef NOPROTO_lists_append
-void *lists_append(void *head, void *data);
-#endif
-#ifndef NOPROTO_lists_find_node
-void *lists_find_node(void *head, void *data);
-#endif
-#ifndef NOPROTO_lists_remove
-int * lists_remove(...);
-#endif
-#ifndef NOPROTO_lists_free
-void lists_free(...);
-#endif
-#ifndef NOPROTO_lists_nth
-ListNode *lists_nth(void *head, int index);
-#endif
-#ifndef NOPROTO_lists_push_front
-void *lists_push_front(void *head, void *data);
 #endif
 #ifndef NOPROTO_load_savegame
 int load_savegame(int slot);
@@ -2777,7 +2733,7 @@ void phasanim_draw_beam(PhaserBeam *beam, char defer_next_draw);
 ushort mrg_entry_count(...);
 #endif
 #ifndef NOPROTO_screen_point_assign
-ushort *screen_point_assign(ushort *self,Menu *other);
+ushort *screen_point_assign(ushort *self,ListNode *other);
 #endif
 #ifndef NOPROTO_screen_point_set_y
 void screen_point_set_y(int self,int y);
@@ -2861,7 +2817,7 @@ void resmgr_init(int cache_entries);
 int resmgr_entry_ptr(...);
 #endif
 #ifndef NOPROTO_resmgr_free
-void resmgr_free(Menu *res_buf);
+void resmgr_free(ListNode *res_buf);
 #endif
 #ifndef NOPROTO_resmgr_mrg_close
 MrgArchive *resmgr_mrg_close(MrgArchive *mrg, int dtor_flags);
@@ -2993,7 +2949,7 @@ void scanner_draw_messages(int ship_index);
 void scanner_draw_number_cell(PanelLabel *cell,int value,int color);
 #endif
 #ifndef NOPROTO_scanner_draw_text_cell
-void scanner_draw_text_cell(PanelLabel *cell,Menu *text,int color);
+void scanner_draw_text_cell(PanelLabel *cell,ListNode *text,int color);
 #endif
 #ifndef NOPROTO_scanner_show_target_side
 uint scanner_show_target_side(void);
@@ -3151,7 +3107,7 @@ int sounds_init(void);
 void sounds_shutdown(void);
 #endif
 #ifndef NOPROTO_sound_name
-int sound_name(Menu *sample);
+int sound_name(ListNode *sample);
 #endif
 #ifndef NOPROTO_sound_set_pan
 void sound_set_pan(DosSample *handle, uint pan);
@@ -3726,7 +3682,7 @@ void transprm_beam_out(void);
 void transprm_animate_sliders(void);
 #endif
 #ifndef NOPROTO_transprm_free_previews
-void transprm_free_previews(Menu *node);
+void transprm_free_previews(ListNode *node);
 #endif
 #ifndef NOPROTO_transprm_truncate_name
 byte *transprm_truncate_name(char *name);
@@ -3855,7 +3811,7 @@ void units_update_power_gauge(EngineeringUnit *unit, Gauge *gauge);
 void units_update_request_gauge(EngineeringUnit *unit, Gauge *gauge);
 #endif
 #ifndef NOPROTO_units_pick_random_target
-EngineeringUnit *units_pick_random_target(Menu *self);
+EngineeringUnit *units_pick_random_target(ListNode *self);
 #endif
 #ifndef NOPROTO_units_filter_by_zone
 int *units_filter_by_zone(int *units,int zone);
@@ -4053,7 +4009,7 @@ void *util_alloc_zeroed(size_t bytes, int file, int line);
 void *util_alloc_zeroed_b(size_t bytes, int file, int line);
 #endif
 #ifndef NOPROTO_util_free
-void util_free(Menu *ptr);
+void util_free(ListNode *ptr);
 #endif
 #ifndef NOPROTO_util_random_below
 unsigned util_random_below(unsigned limit);
@@ -4167,8 +4123,8 @@ void mono_pool_free(MonoPool *pool);
 char *mono_pool_alloc(unsigned size);
 #endif
 #ifndef NOPROTO_mono_create_window
-class WinWINDOW;
-WinWINDOW *mono_create_window(int x, int y, int width, int height, char *title);
+struct MonoWindow;
+MonoWindow *mono_create_window(int x, int y, int width, int height, char *title);
 #endif
 #ifndef NOPROTO_mono_window_alloc
 MonoWindow *mono_window_alloc(int left,int top,int width,int height,char *title);

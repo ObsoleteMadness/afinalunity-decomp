@@ -98,7 +98,7 @@ extern int g_dirty_y1;  /**< DOS 0x2369f8 */
 extern int g_dirty_y0;  /**< DOS 0x236a04 */
 
 /** List of sprites loaded for the combat screen (freed with mem_free). [inf] (DOS 0x211384) */
-extern int g_geoload_sprites;  /**< DOS 0x211384 */
+extern ListNode *g_geoload_sprites;  /**< DOS 0x211384 */
 extern "C" void object_set_angles(Object3D *obj, int a, int b, int c);
 void geoload_free_combat(void);
 void geoload_print_settings(void);
@@ -380,12 +380,12 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   if ((*(unsigned int *)(&g_ship_type_flags + ship_type * 8) & 8) != 0) {
     effect_name[0] = (&g_ship_type_effect_name)[ship_type * 8];
   }
-  entity->phaser_sound = (SndPtr *)sound_load_sample(effect_name,0,0);
+  entity->phaser_sound = (DosSample *)sound_load_sample(effect_name,0,0);
   strcpy(effect_name,g_text_photon_mac);
   if ((*(unsigned int *)(&g_ship_type_flags + ship_type * 8) & 0x10) != 0) {
     effect_name[0] = (&g_ship_type_effect_name)[ship_type * 8];
   }
-  entity->torpedo_sound = (SndPtr *)sound_load_sample(effect_name,0,0);
+  entity->torpedo_sound = (DosSample *)sound_load_sample(effect_name,0,0);
   if (ship_type == SHIP_MOTHER) {
     fx_morph_reset(entity);
   }
@@ -844,10 +844,10 @@ void geoload_create_combat(void)
     sttng_fatal_error(0,"Out of memory.",config_error_exit_code());
   }
   if (g_geoload_sprites != 0) {
-    lists_free(g_geoload_sprites,mem_free);
+    lists_free(g_geoload_sprites, (ListRelease)mem_free);
     g_geoload_sprites = 0x0;
   }
-  g_geoload_sprites = (int)(screen_load_world_tables(0x10));
+  g_geoload_sprites = (ListNode *)screen_load_world_tables(0x10);
   if (g_geoload_sprites == 0) {
     mono_print("%s\n","Combat world not found in current beast data.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\geoload.cpp",0x4f7);
@@ -866,7 +866,7 @@ void geoload_free_combat(void)
 
 {
   if ((g_combat_state != 0) && (g_geoload_sprites != 0)) {
-    lists_free(g_geoload_sprites,mem_free);
+    lists_free(g_geoload_sprites, (ListRelease)mem_free);
     g_geoload_sprites = 0x0;
     mem_free((int)g_combat_state,(int)("..\\space\\geoload.cpp"),0x50b);
     g_combat_state = 0x0;
@@ -1077,9 +1077,9 @@ void geoload_load_combat_screen(int room_id)
               entity->talk = 0;
             }
             // The screen marker stores shield level and cloak timing in its packed state.
-            if ((*(int *)&marker->flagsHi >> 24) > 0 &&
-                (*(int *)&marker->flagsHi >> 24) < 6) {
-              entity->alert_level = (*(int *)&marker->flagsHi >> 24) - 1;
+            if ((*(int *)&marker->flags.fields.high >> 24) > 0 &&
+                (*(int *)&marker->flags.fields.high >> 24) < 6) {
+              entity->alert_level = (*(int *)&marker->flags.fields.high >> 24) - 1;
               if (slot == 0) {
                 fx_set_alert_level(entity->alert_level);
               }
@@ -1130,8 +1130,8 @@ void geoload_load_combat_screen(int room_id)
                 mono_print("Scaled ship system %d\n",strength_scale);
               }
             }
-            if (marker->lookEntries != (void *)0x0) {
-              geoload_set_battle_scripts((CombatShip *)entity,(int *)marker->lookEntries);
+            if (marker->entries[ENT_LOOK] != (void *)0x0) {
+              geoload_set_battle_scripts((CombatShip *)entity,(int *)marker->entries[ENT_LOOK]);
             }
             entity->systems->report[4] =
                  *(int *)((int)&marker->unused_2c + 2) >> 0x18;
@@ -1224,10 +1224,10 @@ void geoload_update_ship_map_cells(void)
         vec_from_renderer((float *)ship->model,pos);
         if (ship->object != 0) {
           if (ship->destroyed != 0) {
-            ship->object->flags &= 0xdf;
+            ship->object->flags.fields.low &= 0xdf;
           }
           else {
-            ship->object->flags |= 0x20;
+            ship->object->flags.fields.low |= 0x20;
           }
           ship->object->x = pos[0] / g_world_units_per_cell;
           ship->object->y = pos[1] / g_world_units_per_cell;
@@ -1337,7 +1337,7 @@ const char * geoload_tactics_file(Object *self)
 
   i = 0;
   do {
-    if (self->id == (void *)g_tactics_files[i].id) {
+    if (self->id == g_tactics_files[i].id) {
       return g_tactics_files[i].file;
     }
   } while (g_tactics_files[i++].id != -1);

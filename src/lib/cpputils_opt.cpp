@@ -20,8 +20,8 @@
 #include <ctype.h>
 #include <string.h>
 #include <math.h>
+#define g_game_clock g_game_clock_plain   /* the shared headers declare it plain; this file needs it volatile */
 #include "classes.h"
-#define g_game_clock g_game_clock_untyped   /* globals.h types it undefined4; this file needs it volatile */
 #include "globals.h"
 #undef g_game_clock
 #include "protos_loose.h"
@@ -136,7 +136,7 @@ void cpputils_load_standard_palette(void)
     void *colours = (void *)resmgr_load((int)("STANDARD.PAL"),0);
 
     memcpy(&g_palette_upper_half,colours,0x180);
-    resmgr_free((Menu *)colours);
+    resmgr_free((ListNode *)colours);
     g_palette_busy = 1;
   }
 }
@@ -189,7 +189,7 @@ void cpputils_show_picture(char *name,int flags)
     skip = 0;
   }
   memcpy(g_frame_buffer,file + skip,size - skip);
-  resmgr_free((Menu *)file);
+  resmgr_free((ListNode *)file);
 }
 
 /** @brief Waits for a number of clock ticks.

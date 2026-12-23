@@ -48,8 +48,8 @@ extern char *g_text_bridge;  /**< DOS 0x161348 */
 extern int g_transp_list_mode;
 extern int g_transporter_crew_sel;
 extern int g_transp_mrg;
-extern int g_transporter_crew_list;
-extern int g_transporter_crew_away;
+extern ListNode *g_transporter_crew_list;
+extern ListNode *g_transporter_crew_away;
 extern int g_screen_width;
 extern int g_screen_height;
 /** One of the four transporter pad slots (0x20 bytes each, DOS 0x160f80). */
@@ -87,7 +87,7 @@ extern int g_transporter_crew_scroll;  /**< DOS 0x210a84 */
 extern int g_transporter_picked_row;  /**< DOS 0x16131c */
 
 /** Head of the 'beam from' name list (TransporterListNode chain). [inf] (DOS 0x210a90) */
-extern int g_transporter_src_list;  /**< DOS 0x210a90 */
+extern ListNode *g_transporter_src_list;  /**< DOS 0x210a90 */
 
 /** Number of entries in the source list. [inf] (DOS 0x210a94) */
 extern int g_transporter_src_count;  /**< DOS 0x210a94 */
@@ -99,7 +99,7 @@ extern int g_transporter_src_scroll;  /**< DOS 0x210a98 */
 extern int g_transporter_src_sel;  /**< DOS 0x210a9c */
 
 /** Head of the 'beam to' name list. [inf] (DOS 0x210aa8) */
-extern int g_transporter_dst_list;  /**< DOS 0x210aa8 */
+extern ListNode *g_transporter_dst_list;  /**< DOS 0x210aa8 */
 
 /** Transporter flag set by the trigger 0x7004. [inf] (DOS 0x210ab8) */
 extern int g_transporter_medkit_taken;  /**< DOS 0x210ab8 */
@@ -363,15 +363,15 @@ struct NEW_sprite { char pad[184]; NEW_sprite(...); };
 void transprm_pad_assign_crew(int list_index, int pad_slot)
 {
   void *list_node;
-  Menu *crew_entry;
-  Menu *copied_node;
+  ListNode *crew_entry;
+  ListNode *copied_node;
 
   g_transporter_crew_count = g_transporter_crew_count - 1;
-  list_node = lists_nth((void *)g_transporter_crew_list, list_index);
-  crew_entry = *(Menu **)list_node;
-  copied_node = (Menu *)lists_copy_node((const ListNode *)(lists_find_node((void *)g_transporter_crew_list, crew_entry)));
+  list_node = lists_nth(g_transporter_crew_list, list_index);
+  crew_entry = *(ListNode **)list_node;
+  copied_node = (ListNode *)lists_copy_node((const ListNode *)(lists_find_node(g_transporter_crew_list, crew_entry)));
   g_transporter_crew_away = lists_concat(g_transporter_crew_away, copied_node);
-  g_transporter_crew_list = (int)(lists_remove(g_transporter_crew_list, crew_entry));
+  g_transporter_crew_list = lists_remove(g_transporter_crew_list, crew_entry);
   if (g_transporter_crew_count <= g_transporter_crew_scroll + 4) {
     g_transporter_crew_scroll = g_transporter_crew_count - 5;
   }
@@ -405,8 +405,8 @@ void transprm_pad_assign_crew(int list_index, int pad_slot)
  *  @note [asm] DOS VA 0x6678a, 363 bytes. */
 void transprm_pad_clear(int pad_slot)
 {
-  Menu *node;
-  Menu *copied_node;
+  ListNode *node;
+  ListNode *copied_node;
   int *crew_entry;
   int search_id;
 
@@ -415,16 +415,16 @@ void transprm_pad_clear(int pad_slot)
   search_id = (*(int *)((byte *)g_transp_pads + pad_slot * 0x20) == -1)
                   ? *(int *)(&g_pad_slot_occupant + pad_slot * 0x20)
                   : *(int *)((byte *)g_transp_pads + pad_slot * 0x20);
-  for (node = (Menu *)g_transporter_crew_away; node != 0; node = *(Menu **)((char *)node + 8)) {
+  for (node = g_transporter_crew_away; node != 0; node = *(ListNode **)((char *)node + 8)) {
     crew_entry = *(int **)node;
     if (*crew_entry == search_id) {
       copied_node = node;
       break;
     }
   }
-  copied_node = (Menu *)lists_copy_node((const ListNode *)node);
+  copied_node = (ListNode *)lists_copy_node((const ListNode *)node);
   g_transporter_crew_list = lists_concat(g_transporter_crew_list, copied_node);
-  g_transporter_crew_away = (int)(lists_remove(g_transporter_crew_away, crew_entry));
+  g_transporter_crew_away = lists_remove(g_transporter_crew_away, crew_entry);
   *(int *)(&g_pad_slot_occupant + pad_slot * 0x20) = 0xffffffff;
   *(int *)((byte *)g_transp_pads + pad_slot * 0x20) = 0xffffffff;
   delete *(Sprite **)(&g_pad_slot_sprite + pad_slot * 0x20);
@@ -536,7 +536,7 @@ int transprm_draw_panels(void)
                        *(int *)(&g_transporter_row_bottom + row * 4) - 2, 0x80);
     if (row < g_transporter_src_count) {
       if (g_transporter_src_scroll + row == g_transporter_src_sel && g_transp_list_mode == 0x32) {
-        list_node = (int *)lists_nth((void *)g_transporter_src_list, g_transporter_src_scroll + row);
+        list_node = (int *)lists_nth(g_transporter_src_list, g_transporter_src_scroll + row);
         if (list_node != 0) {
           preview_sprite = list_node[1];
           if (preview_sprite != 0) {
@@ -561,7 +561,7 @@ int transprm_draw_panels(void)
                        *(int *)(&g_transporter_row_bottom + row * 4) - 2, 0x80);
     if (row < g_transporter_crew_count) {
       if (g_transporter_crew_scroll + row == g_transporter_crew_sel && g_transp_list_mode == 0x10b) {
-        list_node = (int *)lists_nth((void *)g_transporter_crew_list, g_transporter_crew_scroll + row);
+        list_node = (int *)lists_nth(g_transporter_crew_list, g_transporter_crew_scroll + row);
         if (list_node != 0) {
           int crew_record = list_node[0];
           preview_sprite = list_node[1];
@@ -713,7 +713,7 @@ int transprm_selection_down(void)
 void transprm_redraw_destination_slots(void)
 {
   int icon_sprite;
-  int node;
+  ListNode *node;
   int slot_idx;
   int col;
   int skipped;
@@ -722,8 +722,8 @@ void transprm_redraw_destination_slots(void)
   skipped = 0;
   if (g_transporter_dst_count != 0) {
     while (skipped < g_transporter_dst_scroll) {
-      sprite_hide((Sprite *)(*(int *)(node + 4)));
-      node = *(int *)(node + 8);
+      sprite_hide((Sprite *)node->extra);
+      node = node->next;
       skipped++;
     }
   }
@@ -736,20 +736,20 @@ void transprm_redraw_destination_slots(void)
     screen_mark_dirty(*(int *)(&g_transporter_dst_icon_ids + col * 4), 0x1a8,
                                 *(int *)(&g_transporter_dst_icon_y + col * 4), 0x1d8);
     if (node != 0) {
-      icon_sprite = *(int *)(node + 4);
+      icon_sprite = (int)node->extra;
       if (icon_sprite != 0) {
         sprite_place((Sprite *)icon_sprite, *(int *)(&g_transporter_dst_icon_ids + col * 4) + 0x1a, 0x1d8, 0);
         newwins_sprite_show(icon_sprite);
       }
-      node = *(int *)(node + 8);
+      node = node->next;
     }
   }
   while (node != 0) {
-    icon_sprite = *(int *)(node + 4);
+    icon_sprite = (int)node->extra;
     if (icon_sprite != 0) {
       sprite_hide((Sprite *)icon_sprite);
     }
-    node = *(int *)(node + 8);
+    node = node->next;
   }
   if (g_transporter_dst_scroll == 0) {
     *(byte *)(g_transporter_destinations_up_button + 0x15) |= 0x10;
@@ -854,7 +854,7 @@ int transprm_crew_clicked(int window, int control, int event)
           char voice_file[20];
 
           crew_index = g_transporter_crew_scroll + *(int *)(control + 0xc);
-          list_node = (int *)lists_nth((void *)g_transporter_crew_list, crew_index);
+          list_node = (int *)lists_nth(g_transporter_crew_list, crew_index);
           crew_entry = (int *)*list_node;
           crew_id = *crew_entry;
           crt_sprintf(voice_file, "fe09%04x.vac", *(int *)(&g_transporter_crew_voice_ids + crew_id * 4));
@@ -1077,18 +1077,18 @@ int transprm_window_mouse(int window,WinHandler *handler,int mouse)
 
       switch (g_transporter_click_pending) {
         case 0:
-          node = (ListNode *)lists_nth((void *)g_transporter_crew_list,g_transporter_picked_row);
+          node = (ListNode *)lists_nth(g_transporter_crew_list,g_transporter_picked_row);
           object_id = *(int *)node->data;
           break;
         case 1:
-          node = (ListNode *)lists_nth((void *)g_transporter_src_list,g_transporter_picked_row);
+          node = (ListNode *)lists_nth(g_transporter_src_list,g_transporter_picked_row);
           object_id = *(int *)node->data;
           break;
         case 2:
           object_id = g_pads[g_transporter_picked_row].crew_id;
           break;
         case 3:
-          node = (ListNode *)lists_nth((void *)g_transporter_dst_list,g_transporter_picked_row);
+          node = (ListNode *)lists_nth(g_transporter_dst_list,g_transporter_picked_row);
           object_id = *(int *)node->data;
           break;
       }
@@ -1507,13 +1507,13 @@ void transprm_animate_sliders(void)
 
 /** @brief Destroys and clears all preview sprites attached to a transporter list.
  *  @note [asm] DOS VA 0x69673, 104 bytes. */
-void transprm_free_previews(Menu *node)
+void transprm_free_previews(ListNode *node)
 {
   while (node != 0) {
-    if (*(Sprite **)&node->previous != 0) {
-      delete *(Sprite **)&node->previous;
+    if ((Sprite *)node->extra != 0) {
+      delete (Sprite *)node->extra;
     }
-    *(int *)&node->previous = 0;
+    node->extra = 0;
     node = node->next;
   }
 }
@@ -1532,9 +1532,9 @@ extern TranspSoundEntry g_transp_sounds[];  /**< DOS 0x1612e4 */
 /** opened transp.mrg resource archive. (DOS 0x210a20) */
 extern int g_transp_mrg;  /**< DOS 0x210a20: opened transp.mrg resource archive */
 /** crew remaining on ship. (DOS 0x210a80) */
-extern int g_transporter_crew_list;  /**< DOS 0x210a80: crew remaining on ship */
+extern ListNode *g_transporter_crew_list;  /**< DOS 0x210a80: crew remaining on ship */
 /** crew selected for away team. (DOS 0x210aac) */
-extern int g_transporter_crew_away;  /**< DOS 0x210aac: crew selected for away team */
+extern ListNode *g_transporter_crew_away;  /**< DOS 0x210aac: crew selected for away team */
 /** Head of the 'beam from' name list (TransporterListNode chain). [inf] (DOS 0x210a90) */
 
 /** Head of the 'beam to' name list. [inf] (DOS 0x210aa8) */
@@ -1601,13 +1601,13 @@ int transporter_room_loop(void)
   /* 3. Ensure object 0x7003 (tricorder) is absent in world 3 and present in all other worlds. */
   Object *tricorder = (Object *)object_find(TRANSP_OBJ_TRICORDER);
   if (tricorder != 0) {
-    tricorder->flags |= 0x20;
+    tricorder->flags.fields.low |= 0x20;
   }
   if (g_vmstate->beamWorld == TRANSP_WORLD_NO_TRICORD) {
-    g_vmstate->shipInventory = lists_remove(g_vmstate->shipInventory, tricorder);
+    g_vmstate->lists[L_SHIP_INVENTORY] = lists_remove(g_vmstate->lists[L_SHIP_INVENTORY], tricorder);
   }
-  else if (lists_find_node(g_vmstate->shipInventory, tricorder) == 0) {
-    g_vmstate->shipInventory = lists_append(g_vmstate->shipInventory, tricorder);
+  else if (lists_find_node(g_vmstate->lists[L_SHIP_INVENTORY], tricorder) == 0) {
+    g_vmstate->lists[L_SHIP_INVENTORY] = lists_append(g_vmstate->lists[L_SHIP_INVENTORY], tricorder);
   }
 
   /* 4. Run either the world-6 auto-beam path or the full interactive transporter room UI. */
@@ -1667,14 +1667,14 @@ int transporter_room_loop(void)
     }
     awaycurs_select_cursor(0xffffffff,0);
     awaycurs_idle_cursor_timer(1);
-    g_vmstate->selectedId = object_first_crew((ListNode *)g_transporter_crew_away);
+    g_vmstate->selectedId = object_first_crew(g_transporter_crew_away);
     g_vmstate->selected = (Object *)object_find(g_vmstate->selectedId);
 
     /* On Lieutenant difficulty, missing a recommended crew member raises away difficulty. */
     if (g_difficulty == DIFFICULTY_NORMAL) {
       int *required_crew = (int *)(&g_mission_crew + (g_vmstate->beamWorld - 1) * 0x18);
       while (*required_crew != -1) {
-        if (lists_find_node((void *)g_transporter_crew_away, object_find(*required_crew)) == 0) {
+        if (lists_find_node(g_transporter_crew_away, object_find(*required_crew)) == 0) {
           break;
         }
         required_crew++;
@@ -1694,38 +1694,38 @@ int transporter_room_loop(void)
       transprm_beam_out();
     }
     transprm_take_equipment();
-    transprm_free_previews((Menu *)g_transporter_crew_list);
-    transprm_free_previews((Menu *)g_transporter_crew_away);
-    transprm_free_previews((Menu *)g_transporter_dst_list);
-    transprm_free_previews((Menu *)g_transporter_src_list);
-    g_vmstate->crewAboard = (void *)g_transporter_crew_list;
-    g_vmstate->awayTeam = (void *)g_transporter_crew_away;
-    g_vmstate->inventory = (void *)g_transporter_dst_list;
-    g_vmstate->shipInventory = (void *)g_transporter_src_list;
-    ListNode *away_equip_node = (ListNode *)g_vmstate->inventory;
+    transprm_free_previews(g_transporter_crew_list);
+    transprm_free_previews(g_transporter_crew_away);
+    transprm_free_previews(g_transporter_dst_list);
+    transprm_free_previews(g_transporter_src_list);
+    g_vmstate->crewAboard = g_transporter_crew_list;
+    g_vmstate->awayTeam = g_transporter_crew_away;
+    g_vmstate->lists[L_INVENTORY] = g_transporter_dst_list;
+    g_vmstate->lists[L_SHIP_INVENTORY] = g_transporter_src_list;
+    ListNode *away_equip_node = (ListNode *)g_vmstate->lists[L_INVENTORY];
     while (away_equip_node != 0) {
       Object *carried_item = (Object *)away_equip_node->data;
-      carried_item->flags |= 0x40;
+      carried_item->flags.fields.low |= 0x40;
       away_equip_node = away_equip_node->next;
     }
   }
   else {
-    transprm_free_previews((Menu *)g_transporter_crew_list);
-    transprm_free_previews((Menu *)g_transporter_crew_away);
-    transprm_free_previews((Menu *)g_transporter_dst_list);
-    transprm_free_previews((Menu *)g_transporter_src_list);
+    transprm_free_previews(g_transporter_crew_list);
+    transprm_free_previews(g_transporter_crew_away);
+    transprm_free_previews(g_transporter_dst_list);
+    transprm_free_previews(g_transporter_src_list);
     /* Preserve the DOS cancellation check before merging the inventories. */
     if ((result_code & 0xff) != 0xff00) {
       g_vmstate->crewAboard = (void *)lists_concat(g_transporter_crew_list,g_transporter_crew_away);
-      g_vmstate->shipInventory = (void *)lists_concat(g_transporter_src_list,g_transporter_dst_list);
+      g_vmstate->lists[L_SHIP_INVENTORY] = (void *)lists_concat(g_transporter_src_list,g_transporter_dst_list);
     }
   }
 
   /* Clear the carried bit (0x40) on all equipment left on the ship. */
-  for (ListNode *ship_equip_node = (ListNode *)g_vmstate->shipInventory; ship_equip_node != 0;
+  for (ListNode *ship_equip_node = (ListNode *)g_vmstate->lists[L_SHIP_INVENTORY]; ship_equip_node != 0;
       ship_equip_node = ship_equip_node->next) {
     Object *stowed_item = (Object *)ship_equip_node->data;
-    stowed_item->flags &= 0xbf;
+    stowed_item->flags.fields.low &= 0xbf;
   }
 
   /* 6. Release transporter UI sprites, pad sprites, sound samples, transp.mrg, and window. */
@@ -1747,7 +1747,7 @@ int transporter_room_loop(void)
           party_node = party_node->next) {
         int *party_member = (int *)party_node->data;
         if (g_transp_pads[slot].crew_obj_id == *party_member) {
-          *(unsigned int *)&party_node->previous = slot;
+          party_node->extra = (void *)slot;
           break;
         }
       }
@@ -1794,17 +1794,17 @@ byte * transprm_truncate_name(char *name)
 void transprm_sprite_obj(void)
 {
   int i;
-  Menu *list_node;
+  ListNode *list_node;
   Object *crew;
   int *phaser_map;
   int hide_tricorder;
-  Menu *obj_handle;
+  ListNode *obj_handle;
 
-  g_transporter_src_list = (int)(g_vmstate->shipInventory);
+  g_transporter_src_list = (ListNode *)g_vmstate->lists[L_SHIP_INVENTORY];
   g_transporter_src_count = 0;
-  obj_handle = (Menu *)object_find(0x7002);
-  if (lists_find_node((void *)g_transporter_src_list, (void *)obj_handle) != 0) {
-    g_transporter_src_list = (int)(lists_remove(g_transporter_src_list, obj_handle));
+  obj_handle = (ListNode *)object_find(0x7002);
+  if (lists_find_node(g_transporter_src_list, (void *)obj_handle) != 0) {
+    g_transporter_src_list = lists_remove(g_transporter_src_list, obj_handle);
   }
   hide_tricorder = 1;
   phaser_map = loader_load_phaser_map(g_vmstate->beamWorld);
@@ -1818,26 +1818,26 @@ void transprm_sprite_obj(void)
     mem_free((int)phaser_map, (int)("..\\bridge\\transprm.cpp"), (int)0x889);
   }
   if (hide_tricorder) {
-    Menu *tricorder = (Menu *)object_find(0x7003);
-    if (lists_find_node((void *)g_transporter_src_list, (void *)tricorder) != 0) {
-      g_transporter_src_list = (int)(lists_remove(g_transporter_src_list, tricorder));
+    ListNode *tricorder = (ListNode *)object_find(0x7003);
+    if (lists_find_node(g_transporter_src_list, (void *)tricorder) != 0) {
+      g_transporter_src_list = lists_remove(g_transporter_src_list, tricorder);
     }
   }
-  for (list_node = (Menu *)g_transporter_src_list; list_node != (Menu *)0;
+  for (list_node = g_transporter_src_list; list_node != (ListNode *)0;
        list_node = list_node->next) {
     crew = *(Object **)list_node;
     *(byte *)((int *)crew + 0xc) = 0xff;
     *(byte *)((int *)crew + 1) |= 0x40;
     g_transporter_src_count = g_transporter_src_count + 1;
-    *(int **)&list_node->previous =
+    list_node->extra =
         (int *)new("..\\bridge\\transprm.cpp", 0x89a) NEW_sprite(newwins_icon_file(*(int *)crew), 0);
-    sprite_hide((Sprite *)(*(int *)&list_node->previous));
+    sprite_hide((Sprite *)list_node->extra);
     mono_print("SPRITE FOR OBJ: %x\n", **(int **)list_node);
   }
   g_transporter_crew_count = 0;
-  g_transporter_crew_list = (int)(g_vmstate->crewAboard);
-  for (list_node = (Menu *)g_transporter_crew_list; list_node != (Menu *)0;
-       list_node = *(Menu **)((char *)list_node + 8)) {
+  g_transporter_crew_list = (ListNode *)g_vmstate->crewAboard;
+  for (list_node = g_transporter_crew_list; list_node != (ListNode *)0;
+       list_node = *(ListNode **)((char *)list_node + 8)) {
     crew = *(Object **)list_node;
     g_transporter_crew_count = g_transporter_crew_count + 1;
     *(int **)((char *)list_node + 4) =
@@ -1873,7 +1873,7 @@ byte * transprm_equipment_name(int index)
   int obj;
   int *node;
 
-  node = (int *)lists_nth((void *)g_transporter_src_list, index);
+  node = (int *)lists_nth(g_transporter_src_list, index);
   obj = *node;
   return transprm_truncate_name((char *)(obj + 0x48));
 }
@@ -1885,7 +1885,7 @@ byte * transprm_crew_name(int index)
   int obj;
   int *node;
 
-  node = (int *)lists_nth((void *)g_transporter_crew_list, index);
+  node = (int *)lists_nth(g_transporter_crew_list, index);
   obj = *node;
   return transprm_truncate_name((char *)(obj + 0x48));
 }
@@ -1915,7 +1915,7 @@ int transprm_apply_mission_team(int difficulty)
     id = g_mission_parties[world - 1].crew;
     while (*id != -1) {
       index = 0;
-      for (node = (ListNode *)g_transporter_crew_list; node != 0; node = node->next) {
+      for (node = g_transporter_crew_list; node != 0; node = node->next) {
         if (*(int *)node->data == *id) {
           transprm_pad_assign_crew(index,slot);
           if (g_pads[slot].sprite != 0) {
@@ -1956,7 +1956,7 @@ int transprm_apply_mission_team(int difficulty)
     id = g_mission_parties[world - 1].equipment;
     while (*id != -1) {
       index = 0;
-      for (node = (ListNode *)g_transporter_src_list; node != 0; node = node->next) {
+      for (node = g_transporter_src_list; node != 0; node = node->next) {
         if (*(int *)node->data == *id) {
           speeches_item_take(index,0);
           break;
@@ -1976,15 +1976,15 @@ int transprm_apply_mission_team(int difficulty)
 void transprm_take_equipment(void)
 
 {
-  Menu *node;
-  int *communicator;
+  ListNode *node;
+  Object *communicator;
   
-  for (node = (Menu *)(g_transporter_dst_list); node != 0x0;
+  for (node = g_transporter_dst_list; node != 0x0;
       node = node->next) {
     awayteam_inventory_add(**(int **)node);
   }
   communicator = object_find(0x7002);
-  g_transporter_dst_list = (int)(lists_append((void *)g_transporter_dst_list,communicator));
+  g_transporter_dst_list = lists_append(g_transporter_dst_list,communicator);
   return;
 }
 

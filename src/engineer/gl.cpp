@@ -574,163 +574,163 @@ void gl_ship_free(SHIPUNIT *self)
 void gl_build_zone_lists(SHIPUNIT *self)
 {
   EngineeringUnit *units;
-  Menu *list;
+  ListNode *list;
 
   units = self->units;
   if ((self->ship == 0) || (self->ship->ship_class == SHIP_ENTERPRISE)) {
     list = 0;
-    list = (Menu *)lists_append(list,units[22].name);
-    list = (Menu *)lists_append(list,units[8].name);
-    list = (Menu *)lists_append(list,units[13].name);
-    list = (Menu *)lists_append(list,units[15].name);
-    list = (Menu *)lists_append(list,units[19].name);
-    list = (Menu *)lists_append(list,units[0].name);
-    list = (Menu *)lists_append(list,units[25].name);
-    list = (Menu *)lists_append(list,units[26].name);
-    list = (Menu *)lists_append(list,units[32].name);
-    list = (Menu *)lists_append(list,units[33].name);
-    list = (Menu *)lists_append(list,units[34].name);
-    list = (Menu *)lists_append(list,units[23].name);
+    list = (ListNode *)lists_append(list,units[22].name);
+    list = (ListNode *)lists_append(list,units[8].name);
+    list = (ListNode *)lists_append(list,units[13].name);
+    list = (ListNode *)lists_append(list,units[15].name);
+    list = (ListNode *)lists_append(list,units[19].name);
+    list = (ListNode *)lists_append(list,units[0].name);
+    list = (ListNode *)lists_append(list,units[25].name);
+    list = (ListNode *)lists_append(list,units[26].name);
+    list = (ListNode *)lists_append(list,units[32].name);
+    list = (ListNode *)lists_append(list,units[33].name);
+    list = (ListNode *)lists_append(list,units[34].name);
+    list = (ListNode *)lists_append(list,units[23].name);
     self->zones[0] = (ListNode *)list;
     list = 0;
-    list = (Menu *)lists_append(list,units[8].name);
-    list = (Menu *)lists_append(list,units[29].name);
-    list = (Menu *)lists_append(list,units[30].name);
-    list = (Menu *)lists_append(list,units[31].name);
-    list = (Menu *)lists_append(list,units[13].name);
-    list = (Menu *)lists_append(list,units[16].name);
-    list = (Menu *)lists_append(list,units[20].name);
-    list = (Menu *)lists_append(list,units[25].name);
-    list = (Menu *)lists_append(list,units[26].name);
-    list = (Menu *)lists_append(list,units[32].name);
-    list = (Menu *)lists_append(list,units[33].name);
-    list = (Menu *)lists_append(list,units[34].name);
-    list = (Menu *)lists_append(list,units[23].name);
+    list = (ListNode *)lists_append(list,units[8].name);
+    list = (ListNode *)lists_append(list,units[29].name);
+    list = (ListNode *)lists_append(list,units[30].name);
+    list = (ListNode *)lists_append(list,units[31].name);
+    list = (ListNode *)lists_append(list,units[13].name);
+    list = (ListNode *)lists_append(list,units[16].name);
+    list = (ListNode *)lists_append(list,units[20].name);
+    list = (ListNode *)lists_append(list,units[25].name);
+    list = (ListNode *)lists_append(list,units[26].name);
+    list = (ListNode *)lists_append(list,units[32].name);
+    list = (ListNode *)lists_append(list,units[33].name);
+    list = (ListNode *)lists_append(list,units[34].name);
+    list = (ListNode *)lists_append(list,units[23].name);
     self->zones[6] = (ListNode *)list;
     list = 0;
-    list = (Menu *)lists_append(list,units[1].name);
-    list = (Menu *)lists_append(list,units[21].name);
-    list = (Menu *)lists_append(list,units[9].name);
-    list = (Menu *)lists_append(list,units[14].name);
-    list = (Menu *)lists_append(list,units[15].name);
-    list = (Menu *)lists_append(list,units[19].name);
-    list = (Menu *)lists_append(list,units[25].name);
-    list = (Menu *)lists_append(list,units[26].name);
-    list = (Menu *)lists_append(list,units[32].name);
-    list = (Menu *)lists_append(list,units[33].name);
-    list = (Menu *)lists_append(list,units[34].name);
-    list = (Menu *)lists_append(list,units[23].name);
+    list = (ListNode *)lists_append(list,units[1].name);
+    list = (ListNode *)lists_append(list,units[21].name);
+    list = (ListNode *)lists_append(list,units[9].name);
+    list = (ListNode *)lists_append(list,units[14].name);
+    list = (ListNode *)lists_append(list,units[15].name);
+    list = (ListNode *)lists_append(list,units[19].name);
+    list = (ListNode *)lists_append(list,units[25].name);
+    list = (ListNode *)lists_append(list,units[26].name);
+    list = (ListNode *)lists_append(list,units[32].name);
+    list = (ListNode *)lists_append(list,units[33].name);
+    list = (ListNode *)lists_append(list,units[34].name);
+    list = (ListNode *)lists_append(list,units[23].name);
     self->zones[1] = (ListNode *)list;
     list = 0;
-    list = (Menu *)lists_append(list,units[7].name);
-    list = (Menu *)lists_append(list,units[9].name);
-    list = (Menu *)lists_append(list,units[20].name);
-    list = (Menu *)lists_append(list,units[16].name);
-    list = (Menu *)lists_append(list,units[25].name);
-    list = (Menu *)lists_append(list,units[26].name);
-    list = (Menu *)lists_append(list,units[32].name);
-    list = (Menu *)lists_append(list,units[33].name);
-    list = (Menu *)lists_append(list,units[34].name);
-    list = (Menu *)lists_append(list,units[23].name);
+    list = (ListNode *)lists_append(list,units[7].name);
+    list = (ListNode *)lists_append(list,units[9].name);
+    list = (ListNode *)lists_append(list,units[20].name);
+    list = (ListNode *)lists_append(list,units[16].name);
+    list = (ListNode *)lists_append(list,units[25].name);
+    list = (ListNode *)lists_append(list,units[26].name);
+    list = (ListNode *)lists_append(list,units[32].name);
+    list = (ListNode *)lists_append(list,units[33].name);
+    list = (ListNode *)lists_append(list,units[34].name);
+    list = (ListNode *)lists_append(list,units[23].name);
     self->zones[7] = (ListNode *)list;
     list = 0;
-    list = (Menu *)lists_append(list,units[2].name);
-    list = (Menu *)lists_append(list,units[27].name);
-    list = (Menu *)lists_append(list,units[17].name);
-    list = (Menu *)lists_append(list,units[25].name);
-    list = (Menu *)lists_append(list,units[24].name);
-    list = (Menu *)lists_append(list,units[10].name);
+    list = (ListNode *)lists_append(list,units[2].name);
+    list = (ListNode *)lists_append(list,units[27].name);
+    list = (ListNode *)lists_append(list,units[17].name);
+    list = (ListNode *)lists_append(list,units[25].name);
+    list = (ListNode *)lists_append(list,units[24].name);
+    list = (ListNode *)lists_append(list,units[10].name);
     self->zones[2] = (ListNode *)list;
     list = 0;
-    list = (Menu *)lists_append(list,units[4].name);
-    list = (Menu *)lists_append(list,units[28].name);
-    list = (Menu *)lists_append(list,units[18].name);
-    list = (Menu *)lists_append(list,units[26].name);
-    list = (Menu *)lists_append(list,units[24].name);
-    list = (Menu *)lists_append(list,units[10].name);
+    list = (ListNode *)lists_append(list,units[4].name);
+    list = (ListNode *)lists_append(list,units[28].name);
+    list = (ListNode *)lists_append(list,units[18].name);
+    list = (ListNode *)lists_append(list,units[26].name);
+    list = (ListNode *)lists_append(list,units[24].name);
+    list = (ListNode *)lists_append(list,units[10].name);
     self->zones[4] = (ListNode *)list;
     list = 0;
-    list = (Menu *)lists_append(list,units[5].name);
-    list = (Menu *)lists_append(list,units[10].name);
-    list = (Menu *)lists_append(list,units[11].name);
-    list = (Menu *)lists_append(list,units[12].name);
-    list = (Menu *)lists_append(list,units[21].name);
-    list = (Menu *)lists_append(list,units[24].name);
-    list = (Menu *)lists_append(list,units[33].name);
-    list = (Menu *)lists_append(list,units[34].name);
-    list = (Menu *)lists_append(list,units[23].name);
+    list = (ListNode *)lists_append(list,units[5].name);
+    list = (ListNode *)lists_append(list,units[10].name);
+    list = (ListNode *)lists_append(list,units[11].name);
+    list = (ListNode *)lists_append(list,units[12].name);
+    list = (ListNode *)lists_append(list,units[21].name);
+    list = (ListNode *)lists_append(list,units[24].name);
+    list = (ListNode *)lists_append(list,units[33].name);
+    list = (ListNode *)lists_append(list,units[34].name);
+    list = (ListNode *)lists_append(list,units[23].name);
     self->zones[5] = (ListNode *)list;
     list = 0;
-    list = (Menu *)lists_append(list,units[3].name);
-    list = (Menu *)lists_append(list,units[8].name);
-    list = (Menu *)lists_append(list,units[12].name);
-    list = (Menu *)lists_append(list,units[16].name);
-    list = (Menu *)lists_append(list,units[20].name);
-    list = (Menu *)lists_append(list,units[32].name);
+    list = (ListNode *)lists_append(list,units[3].name);
+    list = (ListNode *)lists_append(list,units[8].name);
+    list = (ListNode *)lists_append(list,units[12].name);
+    list = (ListNode *)lists_append(list,units[16].name);
+    list = (ListNode *)lists_append(list,units[20].name);
+    list = (ListNode *)lists_append(list,units[32].name);
     self->zones[3] = (ListNode *)list;
   }
   else {
     list = 0;
-    list = (Menu *)lists_append(list,units[8].name);
-    list = (Menu *)lists_append(list,units[10].name);
-    list = (Menu *)lists_append(list,units[7].name);
-    list = (Menu *)lists_append(list,units[13].name);
-    list = (Menu *)lists_append(list,units[14].name);
-    list = (Menu *)lists_append(list,units[17].name);
-    list = (Menu *)lists_append(list,units[12].name);
+    list = (ListNode *)lists_append(list,units[8].name);
+    list = (ListNode *)lists_append(list,units[10].name);
+    list = (ListNode *)lists_append(list,units[7].name);
+    list = (ListNode *)lists_append(list,units[13].name);
+    list = (ListNode *)lists_append(list,units[14].name);
+    list = (ListNode *)lists_append(list,units[17].name);
+    list = (ListNode *)lists_append(list,units[12].name);
     self->zones[0] = (ListNode *)list;
     list = 0;
-    list = (Menu *)lists_append(list,units[9].name);
-    list = (Menu *)lists_append(list,units[11].name);
-    list = (Menu *)lists_append(list,units[6].name);
-    list = (Menu *)lists_append(list,units[12].name);
-    list = (Menu *)lists_append(list,units[18].name);
-    list = (Menu *)lists_append(list,units[19].name);
-    list = (Menu *)lists_append(list,units[15].name);
-    list = (Menu *)lists_append(list,units[16].name);
-    list = (Menu *)lists_append(list,units[13].name);
-    list = (Menu *)lists_append(list,units[14].name);
-    list = (Menu *)lists_append(list,units[17].name);
+    list = (ListNode *)lists_append(list,units[9].name);
+    list = (ListNode *)lists_append(list,units[11].name);
+    list = (ListNode *)lists_append(list,units[6].name);
+    list = (ListNode *)lists_append(list,units[12].name);
+    list = (ListNode *)lists_append(list,units[18].name);
+    list = (ListNode *)lists_append(list,units[19].name);
+    list = (ListNode *)lists_append(list,units[15].name);
+    list = (ListNode *)lists_append(list,units[16].name);
+    list = (ListNode *)lists_append(list,units[13].name);
+    list = (ListNode *)lists_append(list,units[14].name);
+    list = (ListNode *)lists_append(list,units[17].name);
     self->zones[5] = (ListNode *)list;
     list = 0;
-    list = (Menu *)lists_append(list,units[10].name);
-    list = (Menu *)lists_append(list,units[13].name);
-    list = (Menu *)lists_append(list,units[14].name);
-    list = (Menu *)lists_append(list,units[17].name);
-    list = (Menu *)lists_append(list,units[12].name);
-    list = (Menu *)lists_append(list,units[6].name);
+    list = (ListNode *)lists_append(list,units[10].name);
+    list = (ListNode *)lists_append(list,units[13].name);
+    list = (ListNode *)lists_append(list,units[14].name);
+    list = (ListNode *)lists_append(list,units[17].name);
+    list = (ListNode *)lists_append(list,units[12].name);
+    list = (ListNode *)lists_append(list,units[6].name);
     self->zones[4] = (ListNode *)list;
     list = 0;
-    list = (Menu *)lists_append(list,units[8].name);
-    list = (Menu *)lists_append(list,units[9].name);
-    list = (Menu *)lists_append(list,units[13].name);
-    list = (Menu *)lists_append(list,units[14].name);
-    list = (Menu *)lists_append(list,units[17].name);
-    list = (Menu *)lists_append(list,units[12].name);
-    list = (Menu *)lists_append(list,units[6].name);
-    list = (Menu *)lists_append(list,units[18].name);
-    list = (Menu *)lists_append(list,units[19].name);
-    list = (Menu *)lists_append(list,units[15].name);
-    list = (Menu *)lists_append(list,units[16].name);
+    list = (ListNode *)lists_append(list,units[8].name);
+    list = (ListNode *)lists_append(list,units[9].name);
+    list = (ListNode *)lists_append(list,units[13].name);
+    list = (ListNode *)lists_append(list,units[14].name);
+    list = (ListNode *)lists_append(list,units[17].name);
+    list = (ListNode *)lists_append(list,units[12].name);
+    list = (ListNode *)lists_append(list,units[6].name);
+    list = (ListNode *)lists_append(list,units[18].name);
+    list = (ListNode *)lists_append(list,units[19].name);
+    list = (ListNode *)lists_append(list,units[15].name);
+    list = (ListNode *)lists_append(list,units[16].name);
     self->zones[1] = (ListNode *)list;
     list = 0;
-    list = (Menu *)lists_append(list,units[18].name);
-    list = (Menu *)lists_append(list,units[15].name);
-    list = (Menu *)lists_append(list,units[16].name);
-    list = (Menu *)lists_append(list,units[13].name);
-    list = (Menu *)lists_append(list,units[14].name);
-    list = (Menu *)lists_append(list,units[17].name);
+    list = (ListNode *)lists_append(list,units[18].name);
+    list = (ListNode *)lists_append(list,units[15].name);
+    list = (ListNode *)lists_append(list,units[16].name);
+    list = (ListNode *)lists_append(list,units[13].name);
+    list = (ListNode *)lists_append(list,units[14].name);
+    list = (ListNode *)lists_append(list,units[17].name);
     self->zones[3] = (ListNode *)list;
     list = 0;
-    list = (Menu *)lists_append(list,units[12].name);
-    list = (Menu *)lists_append(list,units[6].name);
-    list = (Menu *)lists_append(list,units[18].name);
-    list = (Menu *)lists_append(list,units[19].name);
-    list = (Menu *)lists_append(list,units[15].name);
-    list = (Menu *)lists_append(list,units[16].name);
-    list = (Menu *)lists_append(list,units[13].name);
-    list = (Menu *)lists_append(list,units[14].name);
-    list = (Menu *)lists_append(list,units[17].name);
+    list = (ListNode *)lists_append(list,units[12].name);
+    list = (ListNode *)lists_append(list,units[6].name);
+    list = (ListNode *)lists_append(list,units[18].name);
+    list = (ListNode *)lists_append(list,units[19].name);
+    list = (ListNode *)lists_append(list,units[15].name);
+    list = (ListNode *)lists_append(list,units[16].name);
+    list = (ListNode *)lists_append(list,units[13].name);
+    list = (ListNode *)lists_append(list,units[14].name);
+    list = (ListNode *)lists_append(list,units[17].name);
     self->zones[2] = (ListNode *)list;
   }
 }
@@ -743,61 +743,61 @@ void gl_free_zone_lists(SHIPUNIT *self)
 
 {
   if ((self->ship == 0) || (self == g_player_ship)) {
-    if (self->zones[0] != (ListNode *)(Menu *)0x0) {
+    if (self->zones[0] != (ListNode *)(ListNode *)0x0) {
       lists_free(self->zones[0],0);
     }
     self->zones[0] = 0x0;
-    if (self->zones[6] != (ListNode *)(Menu *)0x0) {
+    if (self->zones[6] != (ListNode *)(ListNode *)0x0) {
       lists_free(self->zones[6],0);
     }
     self->zones[6] = 0x0;
-    if (self->zones[1] != (ListNode *)(Menu *)0x0) {
+    if (self->zones[1] != (ListNode *)(ListNode *)0x0) {
       lists_free(self->zones[1],0);
     }
     self->zones[1] = 0x0;
-    if (self->zones[7] != (ListNode *)(Menu *)0x0) {
+    if (self->zones[7] != (ListNode *)(ListNode *)0x0) {
       lists_free(self->zones[7],0);
     }
     self->zones[7] = 0x0;
-    if (self->zones[2] != (ListNode *)(Menu *)0x0) {
+    if (self->zones[2] != (ListNode *)(ListNode *)0x0) {
       lists_free(self->zones[2],0);
     }
     self->zones[2] = 0x0;
-    if (self->zones[4] != (ListNode *)(Menu *)0x0) {
+    if (self->zones[4] != (ListNode *)(ListNode *)0x0) {
       lists_free(self->zones[4],0);
     }
     self->zones[4] = 0x0;
-    if (self->zones[5] != (ListNode *)(Menu *)0x0) {
+    if (self->zones[5] != (ListNode *)(ListNode *)0x0) {
       lists_free(self->zones[5],0);
     }
     self->zones[5] = 0x0;
-    if (self->zones[3] != (ListNode *)(Menu *)0x0) {
+    if (self->zones[3] != (ListNode *)(ListNode *)0x0) {
       lists_free(self->zones[3],0);
     }
     self->zones[3] = 0x0;
   }
   else {
-    if (self->zones[0] != (ListNode *)(Menu *)0x0) {
+    if (self->zones[0] != (ListNode *)(ListNode *)0x0) {
       lists_free(self->zones[0],0);
     }
     self->zones[0] = 0x0;
-    if (self->zones[5] != (ListNode *)(Menu *)0x0) {
+    if (self->zones[5] != (ListNode *)(ListNode *)0x0) {
       lists_free(self->zones[5],0);
     }
     self->zones[5] = 0x0;
-    if (self->zones[4] != (ListNode *)(Menu *)0x0) {
+    if (self->zones[4] != (ListNode *)(ListNode *)0x0) {
       lists_free(self->zones[4],0);
     }
     self->zones[4] = 0x0;
-    if (self->zones[1] != (ListNode *)(Menu *)0x0) {
+    if (self->zones[1] != (ListNode *)(ListNode *)0x0) {
       lists_free(self->zones[1],0);
     }
     self->zones[1] = 0x0;
-    if (self->zones[3] != (ListNode *)(Menu *)0x0) {
+    if (self->zones[3] != (ListNode *)(ListNode *)0x0) {
       lists_free(self->zones[3],0);
     }
     self->zones[3] = 0x0;
-    if (self->zones[2] != (ListNode *)(Menu *)0x0) {
+    if (self->zones[2] != (ListNode *)(ListNode *)0x0) {
       lists_free(self->zones[2],0);
     }
     self->zones[2] = 0x0;

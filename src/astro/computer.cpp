@@ -221,7 +221,7 @@ Computer *computer_init_state(Computer *self)
 
   state = (void *)resmgr_load((int)("COMPSTAT"),(SCRIPT *)&size);
   memcpy(self->hidden,state,0x21c);
-  resmgr_free((Menu *)state);
+  resmgr_free((ListNode *)state);
   return self;
 }
 
@@ -291,7 +291,7 @@ void computer_free_database(Computer *self)
     util_free(self->lines);
   }
   if (self->database != 0) {
-    resmgr_free((Menu *)self->database);
+    resmgr_free((ListNode *)self->database);
     self->database = 0;
   }
 }
@@ -729,7 +729,7 @@ void computer_draw_database_heading(Computer *self,int row,char *text,ComputerRo
     screen_draw_line(0xa1,bottom - 6,0xa4,bottom - 3,0xff);
   }
   width = 0xa1 - left - 2;
-  string_fit_width((Menu *)title,width);
+  string_fit_width((ListNode *)title,width);
   screen_draw_text(left,(short)row * 0x17 + 0x3d,(const char *)title);
   screen_restore_text_state();
 }
@@ -952,7 +952,7 @@ void computer_draw_entry(Computer *self,ComputerDbEntry *entry)
     length = self->lines[i].length;
     crt_strncpy(line,text,length);
     line[length] = 0;
-    astgrid_draw_centered_text(0x19f,y,(Menu *)line);
+    astgrid_draw_centered_text(0x19f,y,(ListNode *)line);
     y += 0x11;
     i++;
   }

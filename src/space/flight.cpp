@@ -331,7 +331,7 @@ void flight_combined_reactor_output(CombatShip *ship)
   Sprite *spr1 = 0;
   Sprite *spr3 = 0;
   SHIPUNIT *shipData;
-  Menu *pal;
+  ListNode *pal;
 
   if (ship->ship_class == SHIP_ENTERPRISE) {
     isEnterprise = 1;
@@ -401,7 +401,7 @@ void flight_combined_reactor_output(CombatShip *ship)
   movie_filename_by_id(util_random_below((g_movie_pick_range >> 0x18) - 1) + 0x15, movieName);
   movie_play((int)movieName);
   cpputils_clear_screen(0);
-  pal = (Menu *)resmgr_load((int)("STANDARD.PAL"), (SCRIPT *)(resource_size_unused()));
+  pal = (ListNode *)resmgr_load((int)("STANDARD.PAL"), (SCRIPT *)(resource_size_unused()));
   memcpy(&g_palette_upper_half, pal, 0x180);
   resmgr_free(pal);
   cpputils_show_palette();

@@ -378,12 +378,12 @@ void universe_free_planets(AstroSystem *system)
           mem_free((int)moon->name, (int)("..\\astro\\universe.cpp"), 0x1ba);
           moon++;
         }
-        util_free((Menu *)planet->moons);
+        util_free((ListNode *)planet->moons);
       }
       mem_free((int)planet->name, (int)("..\\astro\\universe.cpp"), 0x1bf);
       planet++;
     }
-    util_free((Menu *)system->planets);
+    util_free((ListNode *)system->planets);
     system->planets = 0;
   }
 }

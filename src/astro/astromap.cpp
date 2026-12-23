@@ -275,7 +275,7 @@ void astromap_remap_image(short *image, signed char *palette, int count, int fir
     *p++ = map[*p];
 }
 
-Menu *astromap_build_system_images(AstroSystem *system);
+ListNode *astromap_build_system_images(AstroSystem *system);
 /** @brief Reads the sector that holds a cell from astromap.db and builds the images of the system at that cell; 0 when there is none.
  *  @note DOS VA 0x50d03, 498 bytes. */
 int astromap_find_system_images(int x,int y,int z)
@@ -323,7 +323,7 @@ int astromap_find_system_images(int x,int y,int z)
 
 /** @brief Frees a list of system images with their bitmaps.
  *  @note DOS VA 0x50ef5, 95 bytes. */
-void astromap_free_images(Menu *images)
+void astromap_free_images(ListNode *images)
 {
   int *node;
   int entry;
@@ -332,7 +332,7 @@ void astromap_free_images(Menu *images)
     entry = *node;
     mem_free(*(int *)(entry + 0x10),(int)("..\\astro\\astromap.cpp"),0xcb);
   }
-  lists_free(images,mem_free);
+  lists_free(images, (ListRelease)mem_free);
 }
 
 /** A rendered star, planet, or moon and its position on the system map. */
@@ -350,17 +350,16 @@ struct MrgArchive;
 
 /** @brief Builds the image list for a star and its planets and moons.
  *  @note DOS VA 0x50f54, 2893 bytes. */
-Menu *astromap_build_system_images(AstroSystem *system)
+ListNode *astromap_build_system_images(AstroSystem *system)
 {
-  void *lists_push_front(void *head, void *data);
   int resmgr_load(int name, SCRIPT *size);
   int resmgr_entry_ptr(int resource, int entry);
-  void resmgr_free(Menu *buffer);
+  void resmgr_free(ListNode *buffer);
   void universe_gen_planets(int system_address, int sector_index);
   int planet_index;
   int moon_index;
   int sector_index;
-  Menu *images;
+  ListNode *images;
   AstromapBodyImage *image;
   AstroPlanet *planet;
   AstroMoon *moon;
@@ -391,13 +390,13 @@ Menu *astromap_build_system_images(AstroSystem *system)
   screen_draw_image(0, 0, image->bitmap);
   screen_mark_dirty(0, 0, 0x78, 0x78);
   screen_update_frame();
-  Menu *palette = (Menu *)resmgr_load((int)("STANDARD.PAL"), (SCRIPT *)(resource_size_unused()));
+  ListNode *palette = (ListNode *)resmgr_load((int)("STANDARD.PAL"), (SCRIPT *)(resource_size_unused()));
   astromap_remap_image(image->bitmap, (signed char *)palette, 0x80, 0x80);
   resmgr_free(palette);
   screen_draw_image(0, 0, image->bitmap);
   screen_mark_dirty(0, 0, 0x78, 0x78);
   screen_update_frame();
-  images = (Menu *)lists_push_front(images, image);
+  images = (ListNode *)lists_push_front(images, image);
   sector_index = system->pos.y * 8 + system->pos.x + system->pos.z * 0x40;
   system->name = 0;
   *(int *)((char *)system + 0x34) = 0;
@@ -448,7 +447,7 @@ Menu *astromap_build_system_images(AstroSystem *system)
     screen_draw_image(0, 0, image->bitmap);
     screen_mark_dirty(0, 0, 0x78, 0x78);
     screen_update_frame();
-    images = (Menu *)lists_push_front(images, image);
+    images = (ListNode *)lists_push_front(images, image);
     planet_position = image->position;
     for (moon_index = 0; moon_index < planet->moon_count; moon_index++) {
       moon = &planet->moons[moon_index];
@@ -501,7 +500,7 @@ Menu *astromap_build_system_images(AstroSystem *system)
       screen_draw_image(0, 0, image->bitmap);
       screen_mark_dirty(0, 0, 0x78, 0x78);
       screen_update_frame();
-      images = (Menu *)lists_push_front(images, image);
+      images = (ListNode *)lists_push_front(images, image);
     }
   }
   fractal_free_buffer((int)&g_globe_gen_params);

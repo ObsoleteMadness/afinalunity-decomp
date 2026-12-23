@@ -391,9 +391,9 @@ int bridge_toggle_viewscreen(int button,char *event,int transition)
       }
     }
     else {
-      int *ship = object_find(0x5f0100);
+      Object *ship = object_find(0x5f0100);
       if (ship != 0) {
-        viewAnimation = *(int *)((char *)ship + 10) >> 0x10;
+        viewAnimation = ship->anim;
         if (viewAnimation == -1) {
           int system;
           astro_origin_kind(&system, (int *)&palette);
@@ -483,14 +483,14 @@ int bridge_toggle_viewscreen(int button,char *event,int transition)
 void bridge_refresh_viewscreen_ship(void)
 {
   int animation;
-  int *object;
+  Object *object;
 
   if (g_bridge_viewscreen_frame != 0 && (sprite_get_flags(g_bridge_viewscreen_frame) & 1)) {
     object = object_find(0x5f0100);
     if (!object) {
       return;
     }
-    animation = *(int *)((char *)object + 10) >> 0x10;
+    animation = object->anim;
     if (animation == -1) {
       animation = 0x30f;
     }
@@ -523,7 +523,7 @@ public:
   byte data[0x90];
 };
 
-int object_unload(...);
+void object_unload(Object *object);
 /** @brief Select a hail target from the objects in a room.
  *  @note [dec] DOS STTNG.OVL 0x5fe31.
  *  @note Mac TrekGame.ppc reference 0x177c04.
@@ -534,43 +534,43 @@ int bridge_choose_occupant(int world, int room, int action, int emptyMessage,
                         int speaker, int flags)
 {
   // Declaration order preserves the original Watcom stack offsets.
-  Menu *unload[10];
+  Object *unload[10];
   int selectable;
   int i;
   int *roomData;
   signed char loaded;
   int count;
   ReplayMenuItem items[10];
-  Menu *object;
-  Menu *rooms;
-  Menu *node;
+  Object *object;
+  ListNode *rooms;
+  ListNode *node;
   int result;
 
   count = 0;
-  rooms = (Menu *)screen_load_world_tables(world);
-  for (node = rooms; node != 0; node = *(Menu **)((char *)node + 8)) {
+  rooms = (ListNode *)screen_load_world_tables(world);
+  for (node = rooms; node != 0; node = *(ListNode **)((char *)node + 8)) {
     roomData = *(int **)node;
     if (*roomData == room) {
       for (i = 0; i < roomData[1]; i++) {
-        object = (Menu *)object_find_loaded(roomData[i + 11]);
+        object = object_find_loaded(roomData[i + 11]);
         if (object != 0) {
           loaded = 0;
         }
         else {
           loaded = 1;
-          object = (Menu *)object_load(roomData[i + 11]);
+          object = object_load(roomData[i + 11]);
         }
-        if (*(int *)((char *)object + 4) & 0x20) {
+        if (object->flags.packed & 0x20) {
           selectable = 1;
         }
         else {
           selectable = 0;
         }
         if (selectable) {
-          if (filter == 0 || (*(int *)((char *)object + 0xc) >> 16) != -1 || (*(int *)((char *)object + 0xc) >> 16) == -2) {
+          if (filter == 0 || object->spriteId != -1 || object->spriteId == -2) {
             if (count < 10) {
-              items[count].text = (char *)object + 0x48;
-              items[count].id = *(int *)object;
+              items[count].text = object->name;
+              items[count].id = object->id;
               unload[count] = loaded ? object : 0;
               count++;
             }
@@ -627,7 +627,7 @@ int bridge_choose_occupant(int world, int room, int action, int emptyMessage,
     }
   }
   if (rooms != 0) {
-    lists_free(rooms, mem_free);
+    lists_free(rooms, (ListRelease)mem_free);
   }
   return result;
 }
@@ -660,20 +660,20 @@ int bridge_room_empty(int unusedWindow, int event)
       object_save_all_diffs();
       break;
     case HOTSPOT_READY_ROOM_DOOR: {
-      Menu *openSound = (Menu *)sound_load_sample("dooropen.rac", 0, 0);
+      ListNode *openSound = (ListNode *)sound_load_sample("dooropen.rac", 0, 0);
       if (openSound != 0) {
         sound_play((DosSample *)openSound, sound_get_volume());
       }
-      Menu *closeSound = (Menu *)sound_load_sample("doorclos.mac", 0, 0);
+      ListNode *closeSound = (ListNode *)sound_load_sample("doorclos.mac", 0, 0);
       sprite_set_animation((Sprite *)g_bridge_left_door, 1);
       sprite_wait_animation((int)&g_sprite_list, g_bridge_left_door);
       result = bridge_choose_occupant(0x5f, 4, 0x30, "The room is empty.", 10, 100, 0, 0xfe, 0, 0xa4);
       if (result == 0x30) {
-        Object *object = (Object *)object_find(g_hail_target);
+        Object *object = object_find(g_hail_target);
         if (object != 0) {
           g_vmstate->world = 0x5f;
           g_vmstate->selectedId = 0;
-          g_vmstate->selected = (Object *)object_find(0);
+          g_vmstate->selected = object_find(0);
           object_perform_action(object, 6, 0, -1, -1, -1);
         }
       }
@@ -705,11 +705,11 @@ int bridge_room_empty(int unusedWindow, int event)
     case HOTSPOT_CREW_2:
     case HOTSPOT_CREW_3:
     case HOTSPOT_CREW_4: {
-      Object *object = (Object *)object_find(hotspot->objectId);
+      Object *object = object_find(hotspot->objectId);
       if (object != 0) {
         g_vmstate->world = 0x5f;
         g_vmstate->selectedId = 0;
-        g_vmstate->selected = (Object *)object_find(0);
+        g_vmstate->selected = object_find(0);
         object_perform_action(object, 6, 0, -1, -1, -1);
         object_save_all_diffs();
       }
@@ -717,7 +717,7 @@ int bridge_room_empty(int unusedWindow, int event)
       break;
     }
     case HOTSPOT_ADVICE: {
-      Menu *sample = (Menu *)sound_load_sample("advice.mac", 0, 0);
+      ListNode *sample = (ListNode *)sound_load_sample("advice.mac", 0, 0);
       if (sample != 0) {
         sound_play((DosSample *)sample, sound_get_volume());
       }
@@ -729,11 +729,11 @@ int bridge_room_empty(int unusedWindow, int event)
       break;
     }
     case HOTSPOT_TURBOLIFT_DOOR: {
-      Menu *openSound = (Menu *)sound_load_sample("dooropen.rac", 0, 0);
+      ListNode *openSound = (ListNode *)sound_load_sample("dooropen.rac", 0, 0);
       if (openSound != 0) {
         sound_play((DosSample *)openSound, sound_get_volume());
       }
-      Menu *closeSound = (Menu *)sound_load_sample("doorclos.mac", 0, 0);
+      ListNode *closeSound = (ListNode *)sound_load_sample("doorclos.mac", 0, 0);
       sprite_set_animation((Sprite *)g_bridge_right_door, 1);
       sprite_wait_animation((int)&g_sprite_list, g_bridge_right_door);
       ReplayMenu *menu = new ("..\\bridge\\bridge.cpp", 0x312) ReplayMenu(0x1bf, 0x55, (ReplayMenuItem *)&g_text_transporter, 3);
@@ -886,7 +886,7 @@ int bridge_draw_course_row(int rowWindow,int event)
     if (entry != 0x0) {
       int *destinationRecord = (int *)*entry;
       strcpy(displayText,*destinationRecord);
-      string_fit_width((Menu *)displayText,0x122);
+      string_fit_width((ListNode *)displayText,0x122);
       screen_draw_text(*(int *)(rowWindow + 0x1e) >> 0x10,*(int *)(rowWindow + 0x20) >> 0x10, (const char *)displayText);
     }
     screen_mark_dirty (*(int *)(rowWindow + 0x1e) >> 0x10,*(int *)(rowWindow + 0x20) >> 0x10, *(int *)(rowWindow + 0x22) >> 0x10,*(int *)(rowWindow + 0x24) >> 0x10);
@@ -938,7 +938,7 @@ int bridge_draw_navigation(int statusWindow)
       strcpy(statusText,"ARR: ");
     }
     strcat(statusText,g_ast_stat + 0x7c);
-    string_fit_width((Menu *)statusText,0xd0);
+    string_fit_width((ListNode *)statusText,0xd0);
     if (*(signed char *)(g_ast_stat + 0x7c) != (signed char)'\0') {
       screen_draw_text(0xff,0x18b,(const char *)statusText);
     }
@@ -1127,7 +1127,7 @@ int bridge_dispatch_pending(void)
         crt_sprintf(message, "@%d,%d,%d", 0x5f, (short)g_hail_conversation, *&g_hail_conversation >> 16);
         *(short *)&g_hail_conversation = -1;
         g_hail_type = 0xff;
-        speaker = g_hail_target_id != -1 ? (Object *)object_find(g_hail_target_id) : 0;
+        speaker = g_hail_target_id != -1 ? object_find(g_hail_target_id) : 0;
         talk_dispatch_line(0x5f, speaker, 0, message, 0xffffffff, 0xffffffff, 0xffffffff);
         break;
       case HAIL_BRIDGE_SCREEN_ON:
@@ -1141,7 +1141,7 @@ int bridge_dispatch_pending(void)
         crt_sprintf(message, "@%d,%d,%d", 0x5f, (short)g_hail_conversation, *&g_hail_conversation >> 16);
         *(short *)&g_hail_conversation = -1;
         g_hail_type = 0xff;
-        speaker = g_hail_target_id != -1 ? (Object *)object_find(g_hail_target_id) : 0;
+        speaker = g_hail_target_id != -1 ? object_find(g_hail_target_id) : 0;
         talk_dispatch_line(0x5f, speaker, 0, message, 0xffffffff, 0xffffffff, 0xffffffff);
         break;
       case HAIL_ON_VIEWSCREEN:
@@ -1158,7 +1158,7 @@ int bridge_dispatch_pending(void)
         crt_sprintf(message, "@%d,%d,%d", 0x5f, (short)g_hail_conversation, *&g_hail_conversation >> 16);
         *(short *)&g_hail_conversation = -1;
         g_hail_type = 0xff;
-        speaker = g_hail_target_id != -1 ? (Object *)object_find(g_hail_target_id) : 0;
+        speaker = g_hail_target_id != -1 ? object_find(g_hail_target_id) : 0;
         talk_dispatch_line(0x5f, speaker, 0, message, 0xffffffff, 0xffffffff, 0xffffffff);
         break;
       case HAIL_SKIP:
@@ -1274,7 +1274,7 @@ void bridge_create_crew_sprites(void)
   unsigned i;
   BridgeCrewSprite *crew;
   Sprite *sprite;
-  int *object;
+  Object *object;
   for (i = 0; i < 5; ++i) {
     crew = &g_bridge_crew_sprites[i];
     if (crew->sprite == 0) {
@@ -1291,7 +1291,7 @@ void bridge_create_crew_sprites(void)
     newwins_sprite_show((int)sprite);
     object = object_find(crew->objectId);
     if (object != 0) {
-      object[0x3a] = (int)sprite;
+      object->sprite = sprite;
     }
   }
   newwins_run_window_events((int)&g_main_window, 5);
@@ -1397,7 +1397,7 @@ uint bridge_loop(int toggleViewOnEntry, Object *initialObject)
  */
 void bridge_cleanup_sprites(short cleanupMode)
 {
-  int *crewObject;
+  Object *crewObject;
   uint crewIndex;
 
   // Mode 1 releases the objects. Mode 0 also clears the root window when hiding them.
@@ -1405,9 +1405,9 @@ void bridge_cleanup_sprites(short cleanupMode)
     for (crewIndex = 0; crewIndex < 5; crewIndex = crewIndex + 1) {
       if (g_bridge_crew_sprites[crewIndex].sprite != 0) {
         crewObject = object_find(g_bridge_crew_sprites[crewIndex].objectId);
-        if ((crewObject != 0x0) && ((Sprite *)crewObject[0x3a] == g_bridge_crew_sprites[crewIndex].sprite)) {
-          crewObject[0x3a] = 0;
-          crewObject[0x3b] = -1;
+        if ((crewObject != 0x0) && (crewObject->sprite == g_bridge_crew_sprites[crewIndex].sprite)) {
+          crewObject->sprite = 0;
+          crewObject->spriteKind = -1;
         }
         delete (Sprite *)g_bridge_crew_sprites[crewIndex].sprite;
         g_bridge_crew_sprites[crewIndex].sprite = 0;
@@ -1504,9 +1504,9 @@ void bridge_on_arrival(int *nextEvent)
   }
   if (*(signed char *)(g_ast_stat + 0xc) != (signed char)'\0') {
     if (g_bridge_journey_started == 0) {
-      int *ship = object_find(0x5f0100);
+      Object *ship = object_find(0x5f0100);
       if (ship != 0) {
-        *(short *)(ship + 3) = -1;
+        ship->anim = -1;
       }
       g_viewscr_trigger_arg = 0xffffffff;
     }

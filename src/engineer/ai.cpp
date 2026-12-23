@@ -657,7 +657,7 @@ int ai_battle_report_number(CombatShip *ship)
  *  @note DOS VA 0x7696e, 63 bytes. */
 void ai_use_object(Object *object)
 {
-  if (object != 0) if (object->useEntries != 0) {
+  if (object != 0) if (object->entries[ENT_USE] != 0) {
     object_perform_action(object,0,0,-1,-1,-1);
   }
   ai_handle_pending_screen();

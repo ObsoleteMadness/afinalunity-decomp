@@ -40,16 +40,7 @@
 #include <dos.h>
 #include <math.h>
 #include <sys/stat.h>
-/* classes.h (the decompiler's class list) has an older Object and WorldObj; this module uses the ones of object.h. */
-#define Object DraftObject
-#define WorldObj DraftWorldObj
-#define PhaserData DraftPhaserData
-#define ListNode DraftListNode
 #include "classes.h"
-#undef Object
-#undef WorldObj
-#undef PhaserData
-#undef ListNode
 #include "object.h"
 #include "globals.h"
 #include "protos_loose.h"
@@ -265,7 +256,7 @@ void newwins_icon_map(void)
     }
     line = crt_strchr(line, 10) + 1;
   }
-  resmgr_free((Menu *)file);
+  resmgr_free((ListNode *)file);
 }
 
 /** @brief Frees the dialog images and the icon map.
@@ -711,7 +702,7 @@ void newwins_restore_background(int window,short *area)
   newwins_restore_saved(*(WindowBackingStore **)(window + 0x34), &rect);
   screen_mark_dirty(x1, y1, x2, y2);
   if ((*(unsigned *)(window + 0x14) & 0x20) != 0) {
-    util_free(*(Menu **)(window + 0x34));
+    util_free(*(ListNode **)(window + 0x34));
     *(int *)(window + 0x34) = 0;
   }
 }
@@ -1124,10 +1115,10 @@ finish_dispatch:
 int newwins_add_item(int window,byte *item)
 
 {
-  Menu *self;
+  ListNode *self;
   void *dst;
 
-  self = *(Menu **)(window + 0x30);
+  self = *(ListNode **)(window + 0x30);
   dst = util_alloc_zeroed_b(size_t((*(int *)(window + 0x28) + 1) * 0x14),(int)("..\\lib\\newwins.cpp"),0x44d);
   if (self != 0x0) {
     if (*(int *)(window + 0x28) != 0) {

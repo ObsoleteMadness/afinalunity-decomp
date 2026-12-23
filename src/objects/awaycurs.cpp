@@ -447,22 +447,22 @@ void awaycurs_load_cursors(void)
   int slot;
   byte size [4];
   void *words;
-  Menu *file;
-  Menu *picture;
+  ListNode *file;
+  ListNode *picture;
   
   g_cursor_bitmaps = (int)(mem_alloc(0xc7c8,"cursor","..\\objects\\awaycurs.cpp",0x80));
   if (g_cursor_bitmaps != 0) {
     words = (void *)(g_cursor_bitmaps);
-    file = (Menu *)resmgr_load((int)("cursor.dat"),(SCRIPT *)size);
+    file = (ListNode *)resmgr_load((int)("cursor.dat"),(SCRIPT *)size);
     picture = file;
     for (slot = 0; slot < 0xc; slot++) {
       *(void **)(&g_cursor_slot_image + slot * 0xc) = words;
       image_to_masked_words(picture,(void *)(*(int *)(&g_cursor_slot_image + slot * 0xc)));
-      picture = (Menu *)((char *)picture + 0x357);
+      picture = (ListNode *)((char *)picture + 0x357);
       words = (void *)((int)words + 0x6a6);
     }
     resmgr_free(file);
-    file = (Menu *)resmgr_load((int)("waitcurs.dat"),(SCRIPT *)size);
+    file = (ListNode *)resmgr_load((int)("waitcurs.dat"),(SCRIPT *)size);
     picture = file;
     for (slot = 0; slot < 0xf; slot++) {
       *(void **)(&g_cursor_slot_bitmap + slot * 0xc) = words;
@@ -471,7 +471,7 @@ void awaycurs_load_cursors(void)
       *(ushort *)(&g_cursor_slot_hot_x + slot * 0xc) = 0x10;
       *(ushort *)(&g_cursor_slot_hot_y + slot * 0xc) = 0x10;
       image_to_masked_words(picture,(void *)(*(int *)(&g_cursor_slot_bitmap + slot * 0xc)));
-      picture = (Menu *)((char *)picture + 0x404);
+      picture = (ListNode *)((char *)picture + 0x404);
       words = (void *)((int)words + 0x800);
     }
     resmgr_free(file);
@@ -600,7 +600,7 @@ extern CursorImage g_cursor_saved;  /**< DOS 0x20fec8: copy of the installed cur
 void awaycurs_install_cursor(int sprite,int locked_item)
 
 {
-  Menu *self;
+  ListNode *self;
   int hot_y;
   int hot_x;
   int *entry_ptr;
@@ -649,7 +649,7 @@ void awaycurs_install_cursor(int sprite,int locked_item)
     if (pixels == 0) {
       sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
     }
-    self = (Menu *)util_alloc_zeroed_b(size_t(CURSOR_H * CURSOR_W + 0x14),(int)("..\\objects\\awaycurs.cpp"),0x147);
+    self = (ListNode *)util_alloc_zeroed_b(size_t(CURSOR_H * CURSOR_W + 0x14),(int)("..\\objects\\awaycurs.cpp"),0x147);
     image_unpack(CURSOR_W,CURSOR_H,pixels,self);
     image_to_masked_words(self,(void *)g_cursor_installed);
     awaycurs_set_cursor((int *)&g_cursor_cur);
@@ -905,7 +905,7 @@ int awaycurs_avoid_walkers(WalkPathPoint *path,int *count,int to_x,int to_y,int 
 
   added = 0;
   node = (WalkerNode *)g_vmstate->awayTeam;
-  more = *(WalkerNode **)&g_vmstate->scaledObjects;
+  more = (WalkerNode *)g_vmstate->lists[L_SCALED];
   obstacles = 0;
   while (1) {
     if (node == 0) {

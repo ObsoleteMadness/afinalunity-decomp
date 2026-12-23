@@ -91,7 +91,7 @@ extern int g_view_top;  /**< DOS 0x168390 */
 extern int g_view_bottom;  /**< DOS 0x168398 */
 
 /** Menu entry list (lists_nth by scroll + index). [inf] (DOS 0x2113d0) */
-extern int g_menu_list;  /**< DOS 0x2113d0 */
+extern ListNode *g_menu_list;  /**< DOS 0x2113d0 */
 
 /** Scroll offset into g_menu_list. [inf] (DOS 0x2113d4) */
 extern int g_menu_scroll;  /**< DOS 0x2113d4 */
@@ -463,7 +463,7 @@ bool anim_free(T3DANIM *anim)
     sttng_fatal_error(0, "Anim file buffer seems corrupt!\n", config_error_exit_code());
     return 0;
   }
-  resmgr_free((Menu *)anim->data);
+  resmgr_free((ListNode *)anim->data);
   anim->data = 0;
   mem_free((int)anim, (int)("..\\space\\anim.cpp"), 0xcf);
   return 1;
@@ -519,8 +519,8 @@ int anim_get_frame(int anim, int frame_idx)
 void anim_decompress_frames(int *anim, size_t tag)
 {
   size_t total_bytes;
-  Menu *buffer;
-  Menu *cursor;
+  ListNode *buffer;
+  ListNode *cursor;
   int frame_idx;
 
   if (anim[0x1f] != 0) {
@@ -531,15 +531,15 @@ void anim_decompress_frames(int *anim, size_t tag)
     } else {
       total_bytes = (anim[5] * anim[6] + 0x10) * anim[3] + anim[3] * 4;
       if (tag != 0) {
-        buffer = (Menu *)mem_alloc(total_bytes, (const char *)tag, "..\\space\\anim.cpp", 0x12e);
+        buffer = (ListNode *)mem_alloc(total_bytes, (const char *)tag, "..\\space\\anim.cpp", 0x12e);
       } else {
-        buffer = (Menu *)mem_alloc(total_bytes, "DECOMP", "..\\space\\anim.cpp", 0x130);
+        buffer = (ListNode *)mem_alloc(total_bytes, "DECOMP", "..\\space\\anim.cpp", 0x130);
       }
       cursor = buffer;
       for (frame_idx = 0; frame_idx < anim[3]; frame_idx++) {
         image_unpack(anim[5], anim[6], (void *)anim[frame_idx + 7], cursor);
         anim[frame_idx + 7] = (int)((char *)cursor + 4);
-        cursor = (Menu *)((char *)cursor + anim[5] * anim[6] + 0x10);
+        cursor = (ListNode *)((char *)cursor + anim[5] * anim[6] + 0x10);
       }
       mem_free(anim[0x1f], (int)("..\\space\\anim.cpp"), 0x13b);
       anim[0x1f] = (int)buffer;
@@ -1049,7 +1049,7 @@ void anim_hail_target(void)
       }
     } else if (g_combat_state->target != 0 &&
                g_combat_state->target->object != 0) {
-      if (g_combat_state->target->object->useEntries != 0) {
+      if (g_combat_state->target->object->entries[ENT_USE] != 0) {
         mono_print("Hail type had been previously set\n");
         int kind = ai_battle_report_number(g_combat_state->target);
         hailed = ai_run_ship_script(g_combat_state->target, kind);

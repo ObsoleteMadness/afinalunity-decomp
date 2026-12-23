@@ -60,7 +60,7 @@ struct PhaserBeam {
   short sample_count;             /**< +0x0e points on the line less one: 8 to 0x40 by length */
   char image_initialized;         /**< +0x10 */
   char pad_11[3];
-  Menu **impact_images;
+  ListNode **impact_images;
   short impact_image_count;
   bool active;
   unsigned char reserved_1b;
@@ -163,12 +163,12 @@ void phasanim_load_impact_images(PhaserBeam *self)
   }
   images = new("..\\movement\\phasanim.cpp",0x1d9) MrgFile("phaser.anm");
   self->impact_image_count = mrg_entry_count(images);
-  self->impact_images = (Menu **)util_alloc_zeroed_b(size_t(self->impact_image_count * 4),(int)("..\\movement\\phasanim.cpp"),0x1dd);
+  self->impact_images = (ListNode **)util_alloc_zeroed_b(size_t(self->impact_image_count * 4),(int)("..\\movement\\phasanim.cpp"),0x1dd);
   if (self->impact_images == 0) {
     sttng_fatal_error(6,"PhaserAnimCl::Initialize() - blast_bm_table",config_error_exit_code());
   }
   for (i = 0; i < self->impact_image_count; i++) {
-    self->impact_images[i] = (Menu *)resmgr_entry_ptr(images,i);
+    self->impact_images[i] = (ListNode *)resmgr_entry_ptr(images,i);
   }
   self->image_initialized = 1;
 }
@@ -183,8 +183,8 @@ void phasanim_start_beam(PhaserBeam *self,ScreenPoint *from,ScreenPoint *to)
   self->clipping_bounds[3] = g_screen_height - 1;
   screen_set_clip(self->clipping_bounds);
   {
-    screen_point_assign((ushort *)(&self->source),(Menu *)from);
-    screen_point_assign((ushort *)(&self->target),(Menu *)to);
+    screen_point_assign((ushort *)(&self->source),(ListNode *)from);
+    screen_point_assign((ushort *)(&self->target),(ListNode *)to);
     self->start_x = self->source.get_x();
     short i;
 
@@ -341,7 +341,7 @@ void phasanim_draw_beam(PhaserBeam *beam, char defer_next_draw)
       }
       if (beam->cycle >= 4) {
         beam->active = 0;
-        util_free((Menu *)beam->samples);
+        util_free((ListNode *)beam->samples);
       }
     }
   }
@@ -368,7 +368,7 @@ ushort mrg_entry_count(int archive)
 
 /** @brief Copies a screen point.
  *  @note DOS VA 0x42da0, 54 bytes. */
-ushort * screen_point_assign(ushort *self,Menu *other)
+ushort * screen_point_assign(ushort *self,ListNode *other)
 
 {
   *self = *(ushort *)other;
@@ -397,7 +397,7 @@ void screen_point_set_x(ushort *self,int x)
 /** @brief Returns the y of a screen point.
  *  @relates Menu
  *  @note DOS VA 0x42e10, 32 bytes. */
-short screen_point_get_y(Menu *self)
+short screen_point_get_y(ListNode *self)
 
 {
   return ((unsigned short *)self)[1];
@@ -406,7 +406,7 @@ short screen_point_get_y(Menu *self)
 /** @brief Returns the x of a screen point.
  *  @relates Menu
  *  @note DOS VA 0x42e30, 31 bytes. */
-short screen_point_get_x(Menu *self)
+short screen_point_get_x(ListNode *self)
 
 {
   return *(short *)self;

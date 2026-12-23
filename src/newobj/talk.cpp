@@ -36,7 +36,7 @@ extern char g_vac_filename[];  /**< DOS 0x2115e0 */
 class SpeechWindow {
 public:
   ~SpeechWindow();                                                              /**< DOS 0x1ebda */
-  void operator delete(void *p) { util_free((Menu *)p); }
+  void operator delete(void *p) { util_free((ListNode *)p); }
   SpeechWindow(int x, int y, char *text, int speaker, void *voice, int talk_anim, int idle_anim); /**< DOS 0x1e3d0 */
   void *operator new(unsigned size, const char *file, int line) { return util_alloc_zeroed((size_t)size, (int)file, (int)line); }
   byte reserved_00[0x158];
@@ -112,7 +112,7 @@ void talk_dispatch_line(int world, Object *actor, byte *speaker_id, char *str,
         topic = awaycurs_get_hint_section();
         level = ((bool)isdigit(p[1])) ? ((signed char)p[1] - '0') : 2;
         can_advise = (level == 3 || topic == -1) ? (signed char)0 : (signed char)1;
-        speaker_id = ((int)actor->id < 15) ? actor->id : (byte *)15;
+        speaker_id = ((int)actor->id < 15) ? (byte *)actor->id : (byte *)15;
         mono_print("Fire Advice %d, Level %d by %05x\n", topic, level, speaker_id);
         advice = 0;
         if (can_advise != 0) {
@@ -197,14 +197,14 @@ void talk_dispatch_line(int world, Object *actor, byte *speaker_id, char *str,
       if (token == '!' && !talked) {
         if (lists_find_node(g_vmstate->awayTeam, actor)) {
           if (next_ch != '0') {
-            talk_dispatch_line(world, actor, actor->id, "@95,34,42", -1, -1, -1);
+            talk_dispatch_line(world, actor, (byte *)actor->id, "@95,34,42", -1, -1, -1);
           }
         }
         else {
           g_replay_recording = 0;
           char *fail_line = (char *)lib3d_stock_fail_line(5, (int)speaker_obj->id, 0x4000);
           if (fail_line != 0) {
-            talk_dispatch_line(world, 0, speaker_obj->id, fail_line, -1, -1, -1);
+            talk_dispatch_line(world, 0, (byte *)speaker_obj->id, fail_line, -1, -1, -1);
           }
           g_replay_recording = 1;
         }
@@ -353,7 +353,7 @@ void talk_show_text_overlay(int world, int screen, int text_id)
         }
       }
     }
-    resmgr_free((Menu *)buf);
+    resmgr_free((ListNode *)buf);
   }
 }
 

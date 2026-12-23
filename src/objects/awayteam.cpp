@@ -102,16 +102,7 @@
 #include "types.h"
 #include <ctype.h>
 #include <math.h>
-/* classes.h (the decompiler's class list) has an older Object and WorldObj; this module uses the ones of object.h. */
-#define Object DraftObject
-#define WorldObj DraftWorldObj
-#define PhaserData DraftPhaserData
-#define ListNode DraftListNode
 #include "classes.h"
-#undef Object
-#undef WorldObj
-#undef PhaserData
-#undef ListNode
 #include "object.h"
 #include "globals.h"
 #include "protos_loose.h"

@@ -34,7 +34,7 @@ extern byte g_sound_enabled;  /**< DOS 0x189558 */
 extern byte g_ambient_enabled;  /**< DOS 0x189559 */
 
 /** Head of the list of DelayedAudioCue nodes waiting for their play_time. [asm] (DOS 0x210d4c) */
-extern int g_delayed_cues;  /**< DOS 0x210d4c */
+extern struct AudioListNode *g_delayed_cues;  /**< DOS 0x210d4c */
 
 
 /** @brief Moves a reactor unit's power one step towards its target and updates its gauge.
@@ -315,14 +315,14 @@ void units_free(SHIPUNIT *self)
 
 /** @brief Picks a random undamaged unit from a linked list weighted by unit size (+0x84), or 0 on a dud roll.
  *  @note [asm] DOS VA 0x74897, 275 bytes. */
-EngineeringUnit *units_pick_random_target(Menu *self)
+EngineeringUnit *units_pick_random_target(ListNode *self)
 {
   int hi;
   uint roll;
   int lo;
   int intact_weight;
   int total_weight;
-  Menu *node;
+  ListNode *node;
   int unit;
   int chosen;
 
@@ -377,13 +377,13 @@ int * units_filter_by_zone(int *units,int zone)
 {
   int unit;
   int *node;
-  Menu *result;
+  ListNode *result;
 
   result = 0;
   for (node = units; node != 0; node = (int *)node[2]) {
     unit = *node;
     if (*(int *)(unit + 0x28) == zone) {
-      result = (Menu *)lists_push_front(result, (void *)unit);
+      result = (ListNode *)lists_push_front(result, (void *)unit);
     }
   }
   return (int *)result;
@@ -493,7 +493,7 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned char p
         g_unit_audio_slots[slot].speaker_id = -1;
         g_unit_audio_slots[slot].state = -1;
         if (g_unit_audio_slots[slot].queue != 0) {
-          lists_free(g_unit_audio_slots[slot].queue, mem_free);
+          lists_free(g_unit_audio_slots[slot].queue, (ListRelease)mem_free);
         }
         g_unit_audio_slots[slot].queue = 0;
         g_unit_audio_slots[slot].sample = 0;
@@ -554,11 +554,11 @@ char *units_control_audio(char *resource, int mode, int speaker, unsigned char p
       g_unit_audio_slots[slot].speaker_id = -1;
       g_unit_audio_slots[slot].state = -1;
       if (g_unit_audio_slots[slot].queue != 0) {
-        lists_free(g_unit_audio_slots[slot].queue, mem_free);
+        lists_free(g_unit_audio_slots[slot].queue, (ListRelease)mem_free);
       }
       g_unit_audio_slots[slot].queue = 0;
     }
-    lists_free(g_delayed_cues, mem_free);
+    lists_free(g_delayed_cues, (ListRelease)mem_free);
     g_delayed_cues = 0;
     g_last_unit_audio_slot = -1;
     break;

@@ -746,7 +746,7 @@ void astro_load_state(void)
 void astro_free_resource(void)
 
 {
-  resmgr_free((Menu *)g_ast_stat);
+  resmgr_free((ListNode *)g_ast_stat);
   return;
 }
 
@@ -2812,7 +2812,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
   sounds_enable_ambient(0);
   fractal_free_buffer((int)&g_globe_gen_params);
   astro_close_resources();
-  resmgr_free((Menu *)g_sectors);
+  resmgr_free((ListNode *)g_sectors);
   mem_free(g_universe_text_buf,(int)ASTRO_FILE,0xc84);
   screen_restore_text_state();
   delete window;
@@ -3745,8 +3745,8 @@ struct AstroPos;
 Coord2 *astromap_coord2_init(Coord2 *, int x, int y);
 AstroPos *astromap_pos_construct(AstroPos *);
 int astro_box_destructor(int, int);
-ushort screen_point_get_x(Menu *point);
-ushort screen_point_get_y(Menu *point);
+ushort screen_point_get_x(ListNode *point);
+ushort screen_point_get_y(ListNode *point);
 extern char ScreenPoint_typesig;
 
 /* Construct the 4-byte screen points using the original Watcom type record. */
@@ -4454,7 +4454,7 @@ void astro_redraw_sector_grid(void)
   screen_mark_dirty(0x61,0,0x183,0x12);
   strcpy(text,astro_sector_name(((short *)&g_astro_selected_pos)[0]));
   crt_sprintf(text,"%s %d-%d-%d",astro_sector_name(((short *)&g_astro_selected_pos)[0]),g_astro_space_cursor_x,g_astro_space_cursor_y,g_astro_space_cursor_z);
-  string_to_upper((Menu *)text);
+  string_to_upper((ListNode *)text);
   screen_draw_text(0x65,1,text);
   screen_select_font(2);
   if (((short *)&g_astro_selected_pos)[0] != -1 && ((char *)&g_astro_screen)[0] != (char)ASTRO_VIEW_SYSTEM) {

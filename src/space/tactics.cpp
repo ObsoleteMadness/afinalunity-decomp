@@ -22,7 +22,7 @@
 #include "math3d.h"
 
 /** Linked list of loaded tactics scripts (tactics_load pushes onto it). [dec] (DOS 0x210d98) */
-extern int g_tactics_scripts;  /**< DOS 0x210d98 */
+extern ListNode *g_tactics_scripts;  /**< DOS 0x210d98 */
 
 /** Non-zero when the tactics system is active (set by tactics_do_enable). [dec] (DOS 0x210d90) */
 
@@ -162,7 +162,7 @@ SCRIPT *tactics_load(char *name)
     for (i = 0; i < 10; i++)
       *(int *)(i * 4 + script + 0x2c) = 0;
   }
-  g_tactics_scripts = (int)lists_push_front((void *)g_tactics_scripts, (void *)script);
+  g_tactics_scripts = lists_push_front(g_tactics_scripts, script);
   *(int *)(script + 0x58) = 1;
   *(int *)(script + 0x1c) = 0;
   *(int *)(script + 0x6c) = 0;

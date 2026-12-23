@@ -524,7 +524,7 @@ unsigned char spcutil_handle_input(Panel *list)
 
 /** @brief Draws a centred line of text below the view.
  *  @note DOS VA 0x8337f, 114 bytes. */
-void spcutil_draw_status_line(Menu *text)
+void spcutil_draw_status_line(ListNode *text)
 
 {
   if (text != 0x0) {

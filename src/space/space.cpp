@@ -694,16 +694,16 @@ bool space_combat_close(void)
   scanner_messages_free();
   fx_free_alert_levels();
   if (*(int *)((*(int * *)&g_space_env)[0x29] + 0x18) != 0) {
-    sound_free_sample((DosSample *)(*(Menu * *)((*(int * *)&g_space_env)[0x29] + 0x18)));
+    sound_free_sample((DosSample *)(*(ListNode * *)((*(int * *)&g_space_env)[0x29] + 0x18)));
   }
   if (*(int *)((*(int * *)&g_space_env)[0x29] + 0x14) != 0) {
-    sound_free_sample((DosSample *)(*(Menu * *)((*(int * *)&g_space_env)[0x29] + 0x14)));
+    sound_free_sample((DosSample *)(*(ListNode * *)((*(int * *)&g_space_env)[0x29] + 0x14)));
   }
   if (*(int *)((*(int * *)&g_space_env)[0x29] + 0x10) != 0) {
-    sound_free_sample((DosSample *)(*(Menu * *)((*(int * *)&g_space_env)[0x29] + 0x10)));
+    sound_free_sample((DosSample *)(*(ListNode * *)((*(int * *)&g_space_env)[0x29] + 0x10)));
   }
   if (*(int *)(*(int * *)&g_space_env)[0x29] != 0) {
-    sound_free_sample((DosSample *)(*(Menu * *)(*(int * *)&g_space_env)[0x29]));
+    sound_free_sample((DosSample *)(*(ListNode * *)(*(int * *)&g_space_env)[0x29]));
   }
   *(int *)((*(int * *)&g_space_env)[0x29] + 0x18) = 0;
   *(int *)((*(int * *)&g_space_env)[0x29] + 0x14) = 0;
@@ -761,7 +761,7 @@ bool space_combat_open(void)
   }
   spcutil_setup_screen();
   stars_enough_memory_star();
-  (*(int * *)&g_space_env)[0x29] = (int)mem_alloc(0x1c,"SndPtr","..\\space\\space.cpp",0x274);
+  (*(int * *)&g_space_env)[0x29] = (int)mem_alloc(0x1c,"DosSample","..\\space\\space.cpp",0x274);
   if ((*(int * *)&g_space_env)[0x29] == 0) {
     mono_print("%s\n","Couldn\'t create a table of sound pointers");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\space.cpp",0x277);

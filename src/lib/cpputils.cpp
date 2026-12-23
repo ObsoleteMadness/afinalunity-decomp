@@ -31,7 +31,7 @@ char *crt_strchr(const char *s, int c);
 }
 
 char **univrtns_wrap_text(char *text, short font, short width);
-Menu *sound_open_stream(int id, char *name, unsigned char loop, int flags, int volume);
+ListNode *sound_open_stream(int id, char *name, unsigned char loop, int flags, int volume);
 
 struct BubbleBounds {
   short top;
@@ -55,7 +55,7 @@ void cpputils_show_credits(char *text_res, char *audio_res)
   int res_size;
   char *raw_text;
   char *tab_pos;
-  Menu *sample;
+  ListNode *sample;
   int page_deadline;
   int unused_flag;
   char *cur_line;
@@ -160,7 +160,7 @@ void cpputils_show_credits(char *text_res, char *audio_res)
 uint cpputils_end_game(int speech_tag)
 {
   uint menu_result;
-  int *endgame_obj;
+  Object *endgame_obj;
   BubbleBounds saved_bounds;
 
   g_vmstate->flag0 = 0;
@@ -168,7 +168,7 @@ uint cpputils_end_game(int speech_tag)
   g_bubble_position.top = 0x32;
   g_bubble_position.bottom = 0x1c7;
   endgame_obj = object_find(0x5f0106);
-  *(endgame_obj + 1) |= 0x20;
+  endgame_obj->flags.packed |= 0x20;
   talk_dispatch_line(0x5f, 0, 0, (char *)speech_tag, 0xffffffff, 0xffffffff, 0xffffffff);
   g_bubble_position = saved_bounds;
   do {

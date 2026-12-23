@@ -51,14 +51,14 @@ void fonts_free(void)
 
   for (i = 9; i >= 0; i -= 1) {
     if ((&g_font_table)[i] != 0) {
-      resmgr_free((Menu *)((&g_font_table)[i]));
+      resmgr_free((ListNode *)((&g_font_table)[i]));
     }
   }
 }
 
 /** @brief Convert a NUL-terminated string to uppercase in place.
  *  @note [asm] DOS VA 0x167ea, 58 bytes. */
-void string_to_upper(Menu *self)
+void string_to_upper(ListNode *self)
 {
   signed char *p = (signed char *)self;
   while (*p) {
@@ -68,7 +68,7 @@ void string_to_upper(Menu *self)
 
 /** @brief Truncate a string one character at a time until its rendered pixel width fits max_width.
  *  @note [asm] DOS VA 0x16824, 94 bytes. */
-void string_fit_width(Menu *self, int max_width)
+void string_fit_width(ListNode *self, int max_width)
 {
   int cur_width = text_pixel_width((const char *)self, 500);
   size_t len;

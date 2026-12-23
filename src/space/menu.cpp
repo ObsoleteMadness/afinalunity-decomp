@@ -68,10 +68,10 @@ extern int g_view_top;  /**< DOS 0x168390 */
 extern int g_view_bottom;  /**< DOS 0x168398 */
 
 /** Head of the linked list of current menu items. [inf] (DOS 0x2113cc) */
-extern int g_menu_items;  /**< DOS 0x2113cc */
+extern ListNode *g_menu_items;  /**< DOS 0x2113cc */
 
 /** Menu entry list (lists_nth by scroll + index). [inf] (DOS 0x2113d0) */
-extern int g_menu_list;  /**< DOS 0x2113d0 */
+extern ListNode *g_menu_list;  /**< DOS 0x2113d0 */
 
 /** Scroll offset into g_menu_list. [inf] (DOS 0x2113d4) */
 extern int g_menu_scroll;  /**< DOS 0x2113d4 */
@@ -358,7 +358,7 @@ void menu_add_button(int data_ptr)
     btn[2] = data_ptr;
     btn[1] = 0;
     btn[3] = 0;
-    g_open_heading->buttons = (Menu *)lists_append(g_open_heading->buttons, btn);
+    g_open_heading->buttons = (ListNode *)lists_append(g_open_heading->buttons, btn);
     menu_rebuild_list();
   }
 }
@@ -386,7 +386,7 @@ void menu_remove_button(int data_ptr)
       }
     }
     if (found != 0) {
-      *(int **)(heading + 0xc) = lists_remove(*(Menu **)(heading + 0xc), found);
+      *(ListNode **)(heading + 0xc) = lists_remove(*(ListNode **)(heading + 0xc), found);
       mem_free((int)found, (int)("..\\space\\menu.cpp"), 0x165);
     }
     menu_rebuild_list();
@@ -404,7 +404,7 @@ void menu_add_heading(int data_ptr)
   heading->open = 0;
   heading->buttons = 0;
   heading->kind = 2;
-  g_menu_items = (int)(lists_append((void *)g_menu_items, heading));
+  g_menu_items = lists_append(g_menu_items, heading);
   g_open_heading = heading;
   menu_rebuild_list();
 }
@@ -415,10 +415,10 @@ void menu_remove_heading(int target_id)
 {
   MenuHeading *candidate;
   MenuHeading *found;
-  Menu *node;
+  ListNode *node;
 
   if (g_menu_items != 0) {
-    for (node = (Menu *)(g_menu_items); node != 0; node = node->next) {
+    for (node = (ListNode *)(g_menu_items); node != 0; node = node->next) {
       candidate = *(MenuHeading **)node;
       if (target_id == *(int *)(candidate->item + 4)) {
         found = candidate;
@@ -426,13 +426,13 @@ void menu_remove_heading(int target_id)
       }
     }
     if (found != 0) {
-      g_menu_items = (int)(lists_remove(g_menu_items, found));
-      lists_free(found->buttons, mem_free);
+      g_menu_items = lists_remove(g_menu_items, found);
+      lists_free(found->buttons, (ListRelease)mem_free);
       mem_free((int)found, (int)("..\\space\\menu.cpp"), 0x1ab);
     }
     if (g_open_heading == found) {
-      for (node = (Menu *)(g_menu_items); node != 0; node = node->next) {
-        g_combat_menu = *(Menu **)node;
+      for (node = (ListNode *)(g_menu_items); node != 0; node = node->next) {
+        g_combat_menu = *(ListNode **)node;
       }
     }
     menu_rebuild_list();
@@ -454,11 +454,11 @@ void menu_rebuild_list(void)
   if (g_menu_items != 0) {
     for (heading_node = (int *)(g_menu_items); heading_node != 0x0; heading_node = (int *)heading_node[2]) {
       heading = *heading_node;
-      g_menu_list = (int)(lists_append((void *)g_menu_list,(void *)heading));
+      g_menu_list = lists_append(g_menu_list, (void *)heading);
       if (*(int *)(heading + 4) != 0) {
         for (button_node = *(int **)(heading + 0xc); button_node != 0x0;
             button_node = (int *)button_node[2]) {
-          g_menu_list = (int)(lists_append((void *)g_menu_list,(void *)(*button_node)));
+          g_menu_list = lists_append(g_menu_list, (void *)(*button_node));
         }
       }
     }
@@ -637,10 +637,10 @@ void exit_reset(void)
       rec = (int *)*(int *)node;
       *rec = 0;
       rec[1] = 0;
-      lists_free(rec[3], mem_free);
+      lists_free((void *)rec[3], (ListRelease)mem_free);
       rec[3] = 0;
     }
-    lists_free(g_menu_items, mem_free);
+    lists_free(g_menu_items, (ListRelease)mem_free);
     g_menu_items = 0;
     g_menu_list = 0;
     g_menu_selected = 0xffffffff;

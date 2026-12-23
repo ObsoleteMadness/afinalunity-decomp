@@ -284,20 +284,7 @@ struct CombatShip {   /* 0x7ec bytes */
     DosSample *phaser_sound;          /**< +0x120 */
     DosSample *torpedo_sound;         /**< +0x124 */
     int reserved_128;
-    float position[3];             /**< +0x12c */
-    float velocity[3];             /**< +0x138 */
-    int angle_deltas[3];           /**< +0x144 */
-    unsigned int angles[3];        /**< +0x150 yaw, pitch, roll; 0x4000 a turn */
-    ShipSteering steering;         /**< +0x15c */
-    int reserved_174[6];
-    int unused_18c;
-    float desired_speed;           /**< +0x190 */
-    float speed;                   /**< +0x194 negative astern */
-    int unused_198[4];
-    float max_speed;               /**< +0x1a8 what the engines allow now */
-    float default_speed;           /**< +0x1ac */
-    int reserved_1b0;
-    int last_update_tick;          /**< +0x1b4 */
+    ShipMotion motion;             /**< +0x12c where it is and how it moves */
     float waypoint[3];             /**< +0x1b8 */
     unsigned char has_waypoint;    /**< +0x1c4 */
     unsigned char _pad1c5[3];

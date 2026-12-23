@@ -298,7 +298,7 @@ void SHIPUNIT::apply_torpedo_hit(int shield_num, int unused_arg)
     }
     int deck_group;
     if (shield_unit->damage >= shield_unit->damage_capacity - 5 &&
-        ((0.0f < ship_obj->speed) ? ship_obj->speed : -ship_obj->speed) < 1.0) {
+        ((0.0f < ship_obj->motion.speed) ? ship_obj->motion.speed : -ship_obj->motion.speed) < 1.0) {
       if (roll < 0x32) {
         camera_request(ship_obj, CAMERA_ON_SHIP_DESTROYED, ship_obj->view_flags | CAMERA_RANK_DESTROYED);
         fx_ship_destroyed(ship_obj);

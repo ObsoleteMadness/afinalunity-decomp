@@ -234,7 +234,7 @@ int texture_hit_chance(CombatShip *ship)
   {
     float speed;
 
-    speed = ship->target->speed / 1000.0;
+    speed = ship->target->motion.speed / 1000.0;
     size_factor = radius / 2460.0 * 0.3 + 0.7;
     range_factor = (11255.0 - distance) / 11255.0 * 0.1 + 0.9;
     speed_abs = TEXTURE_FABS(speed);
@@ -487,7 +487,7 @@ void texture_grid_init(void)
     texture_grid_init_ship(g_combat_state->ships[idx], color, color);
   }
   memset(g_tactical_grid, 0, 35 * sizeof(TacticalGridLine));
-  memcpy(&g_grid_previous_position, g_combat_state->player->position, sizeof(g_combat_state->player->position));
+  memcpy(&g_grid_previous_position, g_combat_state->player->motion.position, sizeof(g_combat_state->player->motion.position));
 }
 
 /** @brief Sets a ship's starting state on the tactical grid. */
@@ -620,7 +620,7 @@ void texture_draw_tactical_grid(CombatShip **ships, int count)
   memset(g_tactical_grid, 0, 35 * sizeof(TacticalGridLine));
   frame.spacing = g_grid_view.detail;
   frame.cell_count = 0xc1 / frame.spacing;
-  memcpy(&frame.position, g_combat_state->player->position, sizeof(frame.position));
+  memcpy(&frame.position, g_combat_state->player->motion.position, sizeof(frame.position));
   g_grid_camera_delta.x = g_grid_previous_position.x - frame.position.x;
   g_grid_camera_delta.y = g_grid_previous_position.y - frame.position.y;
   g_grid_camera_delta.z = g_grid_previous_position.z - frame.position.z;
@@ -716,9 +716,9 @@ void texture_grid_place_ships(CombatShip **ships, unsigned int count)
   unsigned int i;
 
   for (i = 0; i < count; i++) {
-    dx = ships[i]->position[0] - g_grid_previous_position.x;
-    dy = ships[i]->position[1] - g_grid_previous_position.y;
-    dz = ships[i]->position[2] - g_grid_previous_position.z;
+    dx = ships[i]->motion.position[0] - g_grid_previous_position.x;
+    dy = ships[i]->motion.position[1] - g_grid_previous_position.y;
+    dz = ships[i]->motion.position[2] - g_grid_previous_position.z;
     grid = &g_grid_view;
     half = grid->size >> 1;
     scale_x = grid->scale_x;
@@ -792,9 +792,9 @@ void texture_grid_plot_ships(CombatShip **ships, uint count)
       texture_draw_tactical_track(ships[i],ships[i]->marker_trail, ships[i]->marker_color);
       if (ships[i]->next_trail_tick < g_game_clock) {
         memmove(&ships[i]->marker_trail[0], &ships[i]->marker_trail[1],4 * sizeof(ships[i]->marker_trail[0]));
-        ships[i]->marker_trail[4].x = ships[i]->position[0];
-        ships[i]->marker_trail[4].y = ships[i]->position[1];
-        ships[i]->marker_trail[4].z = ships[i]->position[2];
+        ships[i]->marker_trail[4].x = ships[i]->motion.position[0];
+        ships[i]->marker_trail[4].y = ships[i]->motion.position[1];
+        ships[i]->marker_trail[4].z = ships[i]->motion.position[2];
         ships[i]->next_trail_tick = g_game_clock + SECONDS(1);
       }
     }
@@ -937,7 +937,7 @@ uint texture_ship_side_of_point(CombatShip *ship, float *point)
   float swap;
   side = 0;
   unused = 0;
-  euler_to_matrix(ship->angles[0], ship->angles[1], ship->angles[2], m);
+  euler_to_matrix(ship->motion.angles[0], ship->motion.angles[1], ship->motion.angles[2], m);
   planes[0][0] = -0.70710677f;
   planes[0][1] = 0;
   planes[0][2] = 0.70710677f;
@@ -950,9 +950,9 @@ uint texture_ship_side_of_point(CombatShip *ship, float *point)
   vec_mul_matrix(normals[0], planes[0], m);
   vec_mul_matrix(normals[1], planes[1], m);
   vec_mul_matrix(normals[2], planes[2], m);
-  rel[0] = ship->position[0];
-  rel[1] = ship->position[1];
-  rel[2] = ship->position[2];
+  rel[0] = ship->motion.position[0];
+  rel[1] = ship->motion.position[1];
+  rel[2] = ship->motion.position[2];
   rel[0] -= point[0];
   rel[1] -= point[1];
   rel[2] -= point[2];
@@ -1065,7 +1065,7 @@ void texture_draw_tactical_track(CombatShip *ship, void *points, unsigned char c
   }
   // The heading line occupies the four words after the five track points.
   i = 10;
-  body = (ShipMotion *)ship->position;
+  body = &ship->motion;
   heading_length = body->speed * TACTICAL_DIRECTION_SCALE > TACTICAL_MINIMUM_DIRECTION ? body->speed * TACTICAL_DIRECTION_SCALE : 200.0;
   vec_from_angles(&offset, heading_length, body->angles[0], body->angles[1]);
   x = body->position[0] + offset.x - g_grid_previous_position.x;
@@ -1239,7 +1239,7 @@ void texture_avoid_collision(CombatShip *ship)
   }
 
   if (frame.automatic_steering) {
-    frame.steering = (CollisionSteering *)&ship->steering;
+    frame.steering = (CollisionSteering *)&ship->motion.steering;
     frame.steering_axis = frame.steering->axis;
     if (ship->target != 0 && flight_ships_too_close(ship, ship->target)) {
       mono_print("Collision Imminent\n");
@@ -1247,7 +1247,7 @@ void texture_avoid_collision(CombatShip *ship)
       ship->tactics_tick = g_game_clock + SECONDS(5);
       ship->assessment_tick = g_game_clock + SECONDS(5);
       ship->combat_update_tick = g_game_clock + SECONDS(5);
-      texture_turn_towards(ship,(Vec3f *)ship->target->position,frame.steering_axis);
+      texture_turn_towards(ship,(Vec3f *)ship->target->motion.position,frame.steering_axis);
       if (frame.steering_axis[0] == 0.0f) {
         frame.steering_axis[0] = 1.0f;
       }
@@ -1300,20 +1300,20 @@ void texture_avoid_collision(CombatShip *ship)
       frame.axis_step = -frame.roll_sign * 100;
       frame.steering_axis[2] = frame.axis_step;
       frame.steering->throttle = 100.0f;
-      if (ship->speed < COLLISION_SPEED_LOW) {
-        ship->speed += g_frame_seconds * ESCAPE_SPEED_GAIN;
-        ship->desired_speed += g_frame_seconds * ESCAPE_SET_SPEED_GAIN;
+      if (ship->motion.speed < COLLISION_SPEED_LOW) {
+        ship->motion.speed += g_frame_seconds * ESCAPE_SPEED_GAIN;
+        ship->motion.desired_speed += g_frame_seconds * ESCAPE_SET_SPEED_GAIN;
       }
       else {
-        if (ship->speed > COLLISION_SPEED_HIGH) {
-          ship->speed -= g_frame_seconds * ESCAPE_SPEED_LOSS;
-          ship->desired_speed -= g_frame_seconds * ESCAPE_SET_SPEED_LOSS;
+        if (ship->motion.speed > COLLISION_SPEED_HIGH) {
+          ship->motion.speed -= g_frame_seconds * ESCAPE_SPEED_LOSS;
+          ship->motion.desired_speed -= g_frame_seconds * ESCAPE_SET_SPEED_LOSS;
         }
         frame.steering->throttle = 0.0f;
       }
 
       frame.collision_radius = MIN(ship->radius, ship->target->radius);
-      frame.separation = vec_distance(ship->position, ship->target->position);
+      frame.separation = vec_distance(ship->motion.position, ship->target->motion.position);
       if (frame.collision_radius > frame.separation) {
         scanner_add_message(ship->slot,"Collision Imminent");
         if (!!(texture_ship_is_cloaked(ship))) {
@@ -1427,7 +1427,7 @@ void texture_update_ship_motion(CombatShip *ship_address, char scaled_steering)
   roll_change = 0.0f;
   pitch_change = 0.0f;
   target_speed = 0.0f;
-  motion = (ShipMotion *)ship_address->position;
+  motion = &ship_address->motion;
   controls = &motion->steering;
   axis = controls->axis;
   elapsed = (MIN(SECONDS(2), g_game_clock - motion->last_update_tick)) / MOTION_TICK_DIVISOR;
@@ -1518,12 +1518,12 @@ void texture_update_ship_motion(CombatShip *ship_address, char scaled_steering)
   object_set_angles(ship_address->model, motion->angles[0], motion->angles[1], motion->angles[2]);
   motion->last_update_tick = g_game_clock;
   memmove(&ship_address->trail[1], &ship_address->trail[0], 30 * sizeof(ship_address->trail[0]));
-  ship_address->trail[0].position[0] = ship_address->position[0];
-  ship_address->trail[0].position[1] = ship_address->position[1];
-  ship_address->trail[0].position[2] = ship_address->position[2];
-  ship_address->trail[0].angles[0] = ship_address->angles[0];
-  ship_address->trail[0].angles[1] = ship_address->angles[1];
-  ship_address->trail[0].angles[2] = ship_address->angles[2];
+  ship_address->trail[0].position[0] = ship_address->motion.position[0];
+  ship_address->trail[0].position[1] = ship_address->motion.position[1];
+  ship_address->trail[0].position[2] = ship_address->motion.position[2];
+  ship_address->trail[0].angles[0] = ship_address->motion.angles[0];
+  ship_address->trail[0].angles[1] = ship_address->motion.angles[1];
+  ship_address->trail[0].angles[2] = ship_address->motion.angles[2];
 }
 
 
@@ -1534,7 +1534,7 @@ void texture_sync_ship_model(CombatShip *ship)
 {
   ShipMotion *motion;
 
-  motion = (ShipMotion *)ship->position;
+  motion = &ship->motion;
   vec_to_renderer((float *)ship->model, motion->position);
   object_set_angles(ship->model, motion->angles[0], motion->angles[1], motion->angles[2]);
 }
@@ -1573,7 +1573,7 @@ void texture_angles_to_point(uint *out_angles, Vec3f from, Vec3f to)
  *  @note DOS VA 0x8c55b, 785 bytes. */
 void texture_turn_towards(CombatShip *ship, Vec3f *target, float *angles)
 {
-  ShipMotion *body = (ShipMotion *)ship->position;
+  ShipMotion *body = &ship->motion;
   Vec3f ahead;
   Vec3f side;
   Vec3f ahead_local;
@@ -1927,9 +1927,9 @@ void space_flight_keys(FlightControlState *controls)
         case KEY_S:
           mono_print("Speed");
           if (g_combat_state->player != 0) {
-            g_combat_state->player->default_speed = 1800.0f;
-            g_combat_state->player->max_speed = 999.0f;
-            g_combat_state->player->desired_speed = 999.0f;
+            g_combat_state->player->motion.default_speed = 1800.0f;
+            g_combat_state->player->motion.max_speed = 999.0f;
+            g_combat_state->player->motion.desired_speed = 999.0f;
           }
           g_flight_cheat_menu_active = 0;
           break;

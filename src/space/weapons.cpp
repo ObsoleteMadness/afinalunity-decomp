@@ -557,7 +557,7 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
           }
         }
         else {
-          if (vec_distance(ship->position,ship->target->position) < 1000.0f) {
+          if (vec_distance(ship->motion.position,ship->target->motion.position) < 1000.0f) {
             if (ship->ship_class == SHIP_ENTERPRISE) {
               if (!g_space_env->delegate_on) {
                 sound_cue_play(CUE_BLAST_RADIUS,0);
@@ -594,36 +594,36 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
               torpedo->active = 1;
               torpedo->firing_ship = ship;
               if (launcher == ENTERPRISE_AFT_LAUNCHER) {
-                if (ship->speed > 0.0f) {
+                if (ship->motion.speed > 0.0f) {
                   mono_print("Aft-\n");
-                  torpedo->launch_offset = LAUNCH_OFFSET(ship->speed,-525.0f,525.0f);
+                  torpedo->launch_offset = LAUNCH_OFFSET(ship->motion.speed,-525.0f,525.0f);
                 }
                 else {
                   mono_print("Aft+\n");
-                  torpedo->launch_offset = LAUNCH_OFFSET(ship->speed,525.0f,525.0f);
+                  torpedo->launch_offset = LAUNCH_OFFSET(ship->motion.speed,525.0f,525.0f);
                 }
               }
-              else if (0.0f > ship->speed) {
+              else if (0.0f > ship->motion.speed) {
                 mono_print("Fore-\n");
-                torpedo->launch_offset = LAUNCH_OFFSET(ship->speed,-525.0f,525.0f);
+                torpedo->launch_offset = LAUNCH_OFFSET(ship->motion.speed,-525.0f,525.0f);
               }
               else {
                 mono_print("Fore+\n");
-                torpedo->launch_offset = LAUNCH_OFFSET(ship->speed,525.0f,525.0f);
+                torpedo->launch_offset = LAUNCH_OFFSET(ship->motion.speed,525.0f,525.0f);
               }
-              torpedo->flight_range = vec_distance(ship->position,ship->target->position) * 0.5;
+              torpedo->flight_range = vec_distance(ship->motion.position,ship->target->motion.position) * 0.5;
               weapons_ship_hardpoint(ship,torpedo->position,0);
-              torpedo->position[0] = (int)util_random_below(3) + ship->position[0] + torpedo->position[0];
-              torpedo->position[1] = (int)util_random_below(3) + ship->position[1] + torpedo->position[1];
-              torpedo->position[2] = (int)util_random_below(3) + ship->position[2] + torpedo->position[2];
-              torpedo->yaw = ship->angles[0] + yaw_offset;
+              torpedo->position[0] = (int)util_random_below(3) + ship->motion.position[0] + torpedo->position[0];
+              torpedo->position[1] = (int)util_random_below(3) + ship->motion.position[1] + torpedo->position[1];
+              torpedo->position[2] = (int)util_random_below(3) + ship->motion.position[2] + torpedo->position[2];
+              torpedo->yaw = ship->motion.angles[0] + yaw_offset;
               if (launcher == ENTERPRISE_AFT_LAUNCHER) {
-                torpedo->pitch = ship->angles[1] + HALF_TURN;
+                torpedo->pitch = ship->motion.angles[1] + HALF_TURN;
               }
               else {
-                torpedo->pitch = ship->angles[1];
+                torpedo->pitch = ship->motion.angles[1];
               }
-              torpedo->roll = ship->angles[2];
+              torpedo->roll = ship->motion.angles[2];
               yaw_offset += yaw_step;
               torpedo->yaw &= ANGLE_MASK;
               torpedo->pitch &= ANGLE_MASK;
@@ -660,7 +660,7 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
 
               volume = g_sound_volume;
               camera_get_position(listener);
-              distance = vec_distance(ship->position,listener);
+              distance = vec_distance(ship->motion.position,listener);
               if (distance > WEAPONS_AUDIO_MAX_DISTANCE) {
                 volume = 0.0;
               }
@@ -712,11 +712,11 @@ void weapons_torpedoes_update(void)
           torpedo->position[1] += offset[1];
           torpedo->position[2] += offset[2];
           vec_to_renderer((float *)torpedo->weapon_model, torpedo->position);
-          range = vec_distance(torpedo->position, torpedo->target_ship->position);
+          range = vec_distance(torpedo->position, torpedo->target_ship->motion.position);
           if (range < torpedo->launch_offset) {
-            offset[0] -= torpedo->target_ship->velocity[0];
-            offset[1] -= torpedo->target_ship->velocity[1];
-            offset[2] -= torpedo->target_ship->velocity[2];
+            offset[0] -= torpedo->target_ship->motion.velocity[0];
+            offset[1] -= torpedo->target_ship->motion.velocity[1];
+            offset[2] -= torpedo->target_ship->motion.velocity[2];
             if (range - torpedo->target_ship->radius < vec_length(offset)) {
               if ((signed char)torpedo->target_ship->exploding == (signed char)0) {
                 fx_explosion_start(torpedo->target_ship);
@@ -724,7 +724,7 @@ void weapons_torpedoes_update(void)
               if (torpedo->firing_ship->ship_class == SHIP_ENTERPRISE) {
                 sound_cue_play(CUE_DIRECT_HIT,0);
               }
-              int side = texture_ship_side_of_point(torpedo->firing_ship, torpedo->target_ship->position);
+              int side = texture_ship_side_of_point(torpedo->firing_ship, torpedo->target_ship->motion.position);
               if (torpedo->target_ship->slot != 2) {
                 if (side == SIDE_DORSAL_AFT) {
                   side = SIDE_ENGINEERING;
@@ -777,7 +777,7 @@ void weapons_torpedoes_update(void)
                 torpedo->pitch &= ANGLE_MASK;
                 torpedo->roll &= ANGLE_MASK;
               }
-              texture_angles_to_point((uint *)heading,*(Vec3f *)torpedo->target_ship->position,*(Vec3f *)torpedo->position);
+              texture_angles_to_point((uint *)heading,*(Vec3f *)torpedo->target_ship->motion.position,*(Vec3f *)torpedo->position);
               turn_yaw = heading[0] - torpedo->yaw;
               turn_pitch = heading[1] - torpedo->pitch;
               turn_yaw &= ANGLE_MASK;
@@ -864,7 +864,7 @@ void weapons_ship_hardpoint(CombatShip *ship, float *out, int index)
 {
   float m[12];
 
-  euler_to_matrix(ship->angles[0], ship->angles[1], ship->angles[2], m);
+  euler_to_matrix(ship->motion.angles[0], ship->motion.angles[1], ship->motion.angles[2], m);
   vec_mul_matrix(out, ship->weapon_mounts[index], m);
 }
 
@@ -941,7 +941,7 @@ CombatShip *weapons_torpedo_find_target(TorpedoFlight *torpedo)
   for (i = 0; i < g_combat_state->ship_count; i++) {
     ship = g_combat_state->ships[i];
     if (ship->ship_class != SHIP_ENTERPRISE) {
-      texture_angles_to_point((uint *)bearing, *(Vec3f *)ship->position, *(Vec3f *)torpedo->position);
+      texture_angles_to_point((uint *)bearing, *(Vec3f *)ship->motion.position, *(Vec3f *)torpedo->position);
       dyaw = bearing[0] - torpedo->yaw;
       dpitch = bearing[1] - torpedo->pitch;
       dyaw &= ANGLE_MASK;
@@ -964,7 +964,7 @@ CombatShip *weapons_torpedo_find_target(TorpedoFlight *torpedo)
  *  @note DOS VA 0x87290, 88 bytes. */
 int weapons_torpedo_launcher_for(CombatShip *ship, CombatShip *target)
 {
-  switch (texture_ship_side_of_point(ship, target->position)) {
+  switch (texture_ship_side_of_point(ship, target->motion.position)) {
   case SIDE_DORSAL_FORE:
   case SIDE_VENTRAL_FORE:
   case SIDE_NACELLE_STARBOARD:
@@ -1010,7 +1010,7 @@ bool weapons_launcher_can_fire(CombatShip *ship, int launcher)
     return g_space_env->animations[launcher].frame == 0;
   if (ship->target == 0)
     return false;
-  switch (texture_ship_side_of_point(ship, ship->target->position)) {
+  switch (texture_ship_side_of_point(ship, ship->target->motion.position)) {
   case SIDE_DORSAL_FORE:
   case SIDE_VENTRAL_FORE:
   case SIDE_NACELLE_STARBOARD:
@@ -1083,13 +1083,13 @@ void weapons_fire_phasers(CombatShip *ship)
     }
   }
   hit_chance = texture_hit_chance(ship);
-  target_heading = ship->target->angles[0];
-  target_pitch = ship->target->angles[1];
+  target_heading = ship->target->motion.angles[0];
+  target_pitch = ship->target->motion.angles[1];
   target_radius = ship->target->radius;
   if (g_ai_active == 0) {
     anim_tactical_ai_enable();
   }
-  distance = vec_distance(ship->position,ship->target->position);
+  distance = vec_distance(ship->motion.position,ship->target->motion.position);
   if (distance > 11250.0f) {
     if (by_player != 0) {
       sound_cue_play(CUE_OUT_OF_RANGE_2,0);
@@ -1165,7 +1165,7 @@ void weapons_fire_phasers(CombatShip *ship)
       float range;
 
       camera_get_position(camera);
-      range = vec_distance(ship->position,camera);
+      range = vec_distance(ship->motion.position,camera);
       if (range > 8500.0) {
         volume = 0.0f;
       }
@@ -1278,17 +1278,17 @@ void weapons_fire_beams(CombatShip *ship)
   unsigned i;
   ShipBeam *weap;
 
-  dist = vec_distance(ship->position, ship->target->position);
+  dist = vec_distance(ship->motion.position, ship->target->motion.position);
   for (i = 0; i < ship->beam_count; i++) {
     weap = &ship->beams[i];
     if (weap->active) {
       weapons_mount_offset(ship, off, weap);
-      pt[0] = ship->position[0] + off[0];
-      pt[1] = ship->position[1] + off[2];
-      pt[2] = ship->position[2] - off[1];
+      pt[0] = ship->motion.position[0] + off[0];
+      pt[1] = ship->motion.position[1] + off[2];
+      pt[2] = ship->motion.position[2] - off[1];
       vec_to_renderer((float *)weap->object, pt);
       vec = (float *)weap->object->lods->model->polys->data;
-      tgt = ship->target->position;
+      tgt = ship->target->motion.position;
       vec[0] = tgt[0] - pt[0];
       vec[1] = pt[2] - tgt[2];
       vec[2] = tgt[1] - pt[1];
@@ -1302,14 +1302,14 @@ void weapons_fire_beams(CombatShip *ship)
       }
       int level = texture_anim_step(weap->effect);
       if (level >= 4 && (char)weap->timed == (char)0 &&
-          weapons_beam_hit_roll(dist, (int)ship->target->speed) != 0) {
+          weapons_beam_hit_roll(dist, (int)ship->target->motion.speed) != 0) {
         age = (g_game_clock - weap->start_time) * 0.057214;
         float power = weap->unit->discharge_interval * age;
         if (weap->unit->power < power) {
           power = weap->unit->power;
         }
         damage = weapons_beam_damage(dist, power);
-        side = texture_ship_side_of_point(ship, ship->target->position);
+        side = texture_ship_side_of_point(ship, ship->target->motion.position);
         if (2 != ship->target->slot) {
           if (side == SIDE_DORSAL_AFT) {
             side = SIDE_ENGINEERING;
@@ -1319,7 +1319,7 @@ void weapons_fire_beams(CombatShip *ship)
           }
         }
         if (4 == level) {
-          shields_start(ship->target, ship->position, side);
+          shields_start(ship->target, ship->motion.position, side);
         }
         tgt = ship->target->shield_bubble->position;
         vec[0] = tgt[0] - pt[0];
@@ -1347,7 +1347,7 @@ void weapons_mount_offset(CombatShip *ship,void *out,ShipBeam *mount)
 {
   byte matrix [48];
   
-  euler_to_matrix(ship->angles[0],ship->angles[1], ship->angles[2],(float *)matrix);
+  euler_to_matrix(ship->motion.angles[0],ship->motion.angles[1], ship->motion.angles[2],(float *)matrix);
   vec_mul_matrix((float *)out,mount->origin,(float *)matrix);
   return;
 }

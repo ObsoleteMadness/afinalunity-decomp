@@ -94,7 +94,7 @@ void flight_update_engine_draw(CombatShip *ship)
   EngineeringUnit *sysTable;
   float speedRatio;
 
-  speedRatio = ship->speed / ship->default_speed;
+  speedRatio = ship->motion.speed / ship->motion.default_speed;
   sysTable = ship->systems->units;
   if (ship->ship_class == SHIP_ENTERPRISE) {
     sysTable[29].drain_rate = (int)((sysTable[29].max_power * 0.025) * speedRatio);
@@ -135,7 +135,7 @@ void flight_update_max_speed(CombatShip *ship)
     if (!scale && (engine1 + engine2 + engine3) > 0.0f) {
       scale = 0.15f;
     }
-    ship->max_speed = scale * ship->default_speed;
+    ship->motion.max_speed = scale * ship->motion.default_speed;
   }
   else {
     engine1 = (sysTable[16].power / (float)sysTable[16].max_power) * 0.85;
@@ -149,7 +149,7 @@ void flight_update_max_speed(CombatShip *ship)
     if (!scale && (engine1 + engine2) > 0.0f) {
       scale = 0.15f;
     }
-    ship->max_speed = scale * ship->default_speed;
+    ship->motion.max_speed = scale * ship->motion.default_speed;
   }
 }
 
@@ -264,26 +264,26 @@ bool flight_ships_too_close(CombatShip *ship1, CombatShip *ship2)
   if (ship2->destroyed != 0 || ((ship2->flags & SHIP_BLOWN_UP) ? 1 : 0)) {
     return 0;
   }
-  dist = vec_distance(ship1->position, ship2->position);
+  dist = vec_distance(ship1->motion.position, ship2->motion.position);
   if (dist > 8000.0) {
     return 0;
   }
-  if (FLIGHT_ABS(ship1->speed) < 2.0 && FLIGHT_ABS(ship2->speed) < 2.0) {
+  if (FLIGHT_ABS(ship1->motion.speed) < 2.0 && FLIGHT_ABS(ship2->motion.speed) < 2.0) {
     if (ship2->radius + ship1->radius < dist) {
       return 0;
     }
   }
-  pos1 = *(Vec3f *)ship1->position;
-  next1 = *(Vec3f *)ship1->position;
-  pos2 = *(Vec3f *)ship2->position;
-  next2 = *(Vec3f *)ship2->position;
-  next1.x += ship1->velocity[0];
-  next1.y += ship1->velocity[1];
-  next1.z += ship1->velocity[2];
-  next2.x += ship2->velocity[0];
-  next2.y += ship2->velocity[1];
-  next2.z += ship2->velocity[2];
-  threshold = FLIGHT_MAX(vec_length(ship2->velocity), vec_length(ship1->velocity));
+  pos1 = *(Vec3f *)ship1->motion.position;
+  next1 = *(Vec3f *)ship1->motion.position;
+  pos2 = *(Vec3f *)ship2->motion.position;
+  next2 = *(Vec3f *)ship2->motion.position;
+  next1.x += ship1->motion.velocity[0];
+  next1.y += ship1->motion.velocity[1];
+  next1.z += ship1->motion.velocity[2];
+  next2.x += ship2->motion.velocity[0];
+  next2.y += ship2->motion.velocity[1];
+  next2.z += ship2->motion.velocity[2];
+  threshold = FLIGHT_MAX(vec_length(ship2->motion.velocity), vec_length(ship1->motion.velocity));
   threshold = threshold * 4.5;
   threshold += FLIGHT_MAX(ship2->radius, ship1->radius);
   if (camera_within_distance(&pos1, &pos2, threshold)) {
@@ -292,9 +292,9 @@ bool flight_ships_too_close(CombatShip *ship1, CombatShip *ship2)
   if (camera_within_distance(&next1, &next2, threshold)) {
     return 1;
   }
-  relVel.x = ship1->velocity[0] - ship2->velocity[0];
-  relVel.y = ship1->velocity[1] - ship2->velocity[1];
-  relVel.z = ship1->velocity[2] - ship2->velocity[2];
+  relVel.x = ship1->motion.velocity[0] - ship2->motion.velocity[0];
+  relVel.y = ship1->motion.velocity[1] - ship2->motion.velocity[1];
+  relVel.z = ship1->motion.velocity[2] - ship2->motion.velocity[2];
   if (camera_within_distance(&pos1, &pos2, vec_length(&relVel) * 4.0)) {
     return 1;
   }
@@ -420,10 +420,10 @@ void flight_combined_reactor_output(CombatShip *ship)
   {
     Vec3f warpOffset;
 
-    vec_from_angles(&warpOffset, warpDist + (warpDist >> 2), ship->angles[0], ship->angles[1]);
-    ship->position[0] += warpOffset.x;
-    ship->position[1] += warpOffset.y;
-    ship->position[2] += warpOffset.z;
+    vec_from_angles(&warpOffset, warpDist + (warpDist >> 2), ship->motion.angles[0], ship->motion.angles[1]);
+    ship->motion.position[0] += warpOffset.x;
+    ship->motion.position[1] += warpOffset.y;
+    ship->motion.position[2] += warpOffset.z;
     shipData->units[ENT_POWER_GRID].power = 0;
     shipData->units[ENT_WARP_CORE].power = 0;
     shipData->units[ENT_FUSION_REACTOR].power = 0;

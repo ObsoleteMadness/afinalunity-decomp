@@ -46,9 +46,9 @@ void shields_start(CombatShip *ship, float *pos, int side)
   if (ship->shield_bubble != 0 && !ship->shield_shown) {
     ship->flags |= SHIP_FLAG_8;
     sys = ship->systems;
-    ship->shield_bubble->position[0] = ship->position[0];
-    ship->shield_bubble->position[1] = ship->position[1];
-    ship->shield_bubble->position[2] = ship->position[2];
+    ship->shield_bubble->position[0] = ship->motion.position[0];
+    ship->shield_bubble->position[1] = ship->motion.position[1];
+    ship->shield_bubble->position[2] = ship->motion.position[2];
     if (0 < sys->units[side].power) {
       ship->shield_bubble->animation = texture_anim_create(ship->shield_bubble->source, "SHIELD");
       if (ship->shield_bubble->animation == 0) {
@@ -87,17 +87,17 @@ void shields_update(CombatShip *ship)
   q.x = ship->shield_bubble->hit_position->x;
   q.y = ship->shield_bubble->hit_position->y;
   q.z = ship->shield_bubble->hit_position->z;
-  texture_angles_to_point(abc, q, *(Vec3f *)ship->position);
+  texture_angles_to_point(abc, q, *(Vec3f *)ship->motion.position);
   abc[2] = abc[2] & ANGLE_MASK;
   abc[1] = abc[1] & ANGLE_MASK;
   abc[0] = abc[0] & ANGLE_MASK;
-  vec_to_renderer(ship->shield_bubble->object, ship->position);
+  vec_to_renderer(ship->shield_bubble->object, ship->motion.position);
   object_set_angles(ship->shield_bubble->object, abc[0], abc[1], abc[2]);
   dummy = (int)ship->model->lods->model->centre;
   vec_from_angles(v, ship->radius, abc[0], abc[1]);
-  ship->shield_bubble->position[0] = v[0] + ship->position[0];
-  ship->shield_bubble->position[1] = v[1] + ship->position[1];
-  ship->shield_bubble->position[2] = v[2] + ship->position[2];
+  ship->shield_bubble->position[0] = v[0] + ship->motion.position[0];
+  ship->shield_bubble->position[1] = v[1] + ship->motion.position[1];
+  ship->shield_bubble->position[2] = v[2] + ship->motion.position[2];
   vec_to_renderer(ship->shield_bubble->object, ship->shield_bubble->position);
   if (texture_anim_step(ship->shield_bubble->animation) == 0) {
     texture_anim_free(ship->shield_bubble->animation);

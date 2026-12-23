@@ -167,11 +167,11 @@ void anim_face_strongest_shield(CombatShip *ship)
   uint shield_diff;
 
   target = ship->target;
-  rot_cmd = ship->steering.axis;
+  rot_cmd = ship->motion.steering.axis;
   if (target != 0 && target->destroyed == 0 &&
       (((target->flags & SHIP_BLOWN_UP) != 0) ? 1 : 0) == 0) {
     shield_diff = ship->systems->strongest_shield();
-    shield_diff ^= texture_ship_side_of_point(ship, target->position);
+    shield_diff ^= texture_ship_side_of_point(ship, target->motion.position);
     if ((shield_diff & 1) != 0) {
       rot_cmd[1] = 75.0f;
     } else {
@@ -235,16 +235,16 @@ void anim_sudden_impact(CombatShip *ship)
   float dist;
 
   mono_print("%s performing sudden impact.\n", ship);
-  dist = vec_distance(ship->position, ship->target->position);
-  ship->waypoint[0] = ship->target->position[0];
-  ship->waypoint[1] = ship->target->position[1];
-  ship->waypoint[2] = ship->target->position[2];
+  dist = vec_distance(ship->motion.position, ship->target->motion.position);
+  ship->waypoint[0] = ship->target->motion.position[0];
+  ship->waypoint[1] = ship->target->motion.position[1];
+  ship->waypoint[2] = ship->target->motion.position[2];
   ship->has_waypoint = 1;
   if (dist > ANIM_DISTANCE_THRESHOLD) {
-    ship->desired_speed = 500.0f;
+    ship->motion.desired_speed = 500.0f;
     weapons_fire_torpedo(ship, 1, 0);
   } else {
-    ship->desired_speed = 0.0f;
+    ship->motion.desired_speed = 0.0f;
     if (((ship->target->flags & SHIP_FRIENDLY) == 0) != 0) {
       weapons_fire_torpedo(ship, 1, 0);
       weapons_fire_phasers(ship);
@@ -283,7 +283,7 @@ void anim_select_target(CombatShip *ship)
           }
           if (((other->flags & SHIP_FRIENDLY) ? 1 : 0) == 0) {
             if ((((ship->flags & SHIP_ATTACKING) == 0) ? 1 : 0) == 0) {
-              if (vec_distance(ship->position, other->position) <= 18000.0f) {
+              if (vec_distance(ship->motion.position, other->motion.position) <= 18000.0f) {
                 if (!texture_ship_is_cloaked(other)) {
                   if (ship->target == 0 || other->strength - ship->target->strength > 0x28) {
                     ship->target = other;

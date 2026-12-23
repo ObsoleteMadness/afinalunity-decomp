@@ -136,7 +136,7 @@ bool tactics_when_position(TacticPositionCondition *condition)
     mono_print("TACTIC> axis = %d\n", condition->axis);
     mono_print("TACTIC> val  = %f\n", condition->coordinate);
   }
-  ship_position = g_tactic_ship->position;
+  ship_position = g_tactic_ship->motion.position;
   if (condition->subject < 0)
     negate = 1;
   switch (condition->subject > 0 ? condition->subject : -condition->subject) {
@@ -144,11 +144,11 @@ bool tactics_when_position(TacticPositionCondition *condition)
     value = condition->coordinate;
     break;
   case TACTIC_FRIEND:
-    subject_position = g_tactic_ship->position;
+    subject_position = g_tactic_ship->motion.position;
     break;
   case TACTIC_FOE:
   case TACTIC_TARGET:
-    subject_position = g_tactic_target->position;
+    subject_position = g_tactic_target->motion.position;
     break;
   default:
     mono_print("TACTIC> *ERROR* Unknown subject of position (%d)\n", condition->subject);
@@ -205,7 +205,7 @@ struct TacticWayCondition {
 
 
 /** The ship's distance from its waypoint along one axis (position at +0x12c, waypoint at +0x1b8). */
-#define WAY_DELTA(axis) (g_tactic_ship->position[axis] - g_tactic_ship->waypoint[axis])
+#define WAY_DELTA(axis) (g_tactic_ship->motion.position[axis] - g_tactic_ship->waypoint[axis])
 
 /** Evaluate a tactics waypoint trigger: false when the ship has no waypoint (byte +0x1c4), else the chosen measure of
  *  its distance from the waypoint against the value (relation 1 ">", 2 ">=", 3 "=" within 0.0005, 4 "<", 5 "<=",
@@ -307,7 +307,7 @@ bool tactics_when_orientation(TacticOrientationCondition *condition)
     mono_print("TACTIC> axis = %d\n", condition->axis);
     mono_print("TACTIC> val  = %d\n", condition->value);
   }
-  ship_angles = (int *)g_tactic_ship->angles;
+  ship_angles = (int *)g_tactic_ship->motion.angles;
   if (condition->subject < 0)
     negate = 1;
   switch (condition->subject > 0 ? condition->subject : -condition->subject) {
@@ -315,11 +315,11 @@ bool tactics_when_orientation(TacticOrientationCondition *condition)
     value = condition->value;
     break;
   case TACTIC_FRIEND:
-    subject_angles = (int *)g_tactic_ship->angles;
+    subject_angles = (int *)g_tactic_ship->motion.angles;
     break;
   case TACTIC_FOE:
   case TACTIC_TARGET:
-    subject_angles = (int *)g_tactic_target->angles;
+    subject_angles = (int *)g_tactic_target->motion.angles;
     break;
   default:
     mono_print("TACTIC> *ERROR* Unknown subject of orientation\n");
@@ -403,11 +403,11 @@ bool tactics_when_speed(TacticSpeedCondition *condition)
     speed = condition->speed;
     break;
   case TACTIC_FRIEND:
-    speed = g_tactic_ship->desired_speed;
+    speed = g_tactic_ship->motion.desired_speed;
     break;
   case TACTIC_FOE:
   case TACTIC_TARGET:
-    speed = (int)g_tactic_target->desired_speed;
+    speed = (int)g_tactic_target->motion.desired_speed;
     break;
   default:
     mono_print("TACTIC> *ERROR* Unknown subject of WHEN SPEED\n");
@@ -417,15 +417,15 @@ bool tactics_when_speed(TacticSpeedCondition *condition)
     speed = -speed;
   switch (condition->relation) {
   case REL_GREATER:
-    return speed < g_tactic_ship->desired_speed;
+    return speed < g_tactic_ship->motion.desired_speed;
   case REL_GREATER_EQUAL:
-    return speed <= g_tactic_ship->desired_speed;
+    return speed <= g_tactic_ship->motion.desired_speed;
   case REL_EQUAL:
-    return speed == g_tactic_ship->desired_speed;
+    return speed == g_tactic_ship->motion.desired_speed;
   case REL_LESS:
-    return speed > g_tactic_ship->desired_speed;
+    return speed > g_tactic_ship->motion.desired_speed;
   case REL_LESS_EQUAL:
-    return speed >= g_tactic_ship->desired_speed;
+    return speed >= g_tactic_ship->motion.desired_speed;
   default:
     mono_print("TACTIC> *ERROR* Unknown relationship for WHEN SPEED.\n");
     break;
@@ -450,8 +450,8 @@ bool tactics_when_proximity(TacticProximityCondition *condition)
   float *ship_position;
   float *target_position;
 
-  ship_position = g_tactic_ship->position;
-  target_position = g_tactic_target->position;
+  ship_position = g_tactic_ship->motion.position;
+  target_position = g_tactic_target->motion.position;
   if (g_tactic_trace) {
     mono_print("TACTIC> Proximity\n");
     mono_print("TACTIC> relation  =  %s\n", tactic_relation_names[condition->relation]);

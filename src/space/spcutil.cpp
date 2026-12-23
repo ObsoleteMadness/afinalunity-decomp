@@ -206,7 +206,7 @@ int spcutil_combat_loop(void)
         player_alive = 0;
       }
       if (g_combat_state->target != 0) {
-        distance = vec_distance(g_combat_state->target->position,g_combat_state->player->position);
+        distance = vec_distance(g_combat_state->target->motion.position,g_combat_state->player->motion.position);
         if (distance > 110000.0f) {
           stars_class_cue();
         }
@@ -284,7 +284,7 @@ void spcutil_combat_step(void)
     geoload_update_ship(g_combat_state->ships[i]);
   }
   if (g_combat_state->target != 0) {
-    float distance = vec_distance(g_combat_state->target->position,g_combat_state->player->position);
+    float distance = vec_distance(g_combat_state->target->motion.position,g_combat_state->player->motion.position);
     if (distance > COMBAT_LEAVE_DISTANCE) {
       stars_class_cue();
     }
@@ -316,7 +316,7 @@ unsigned char spcutil_handle_input(Panel *list)
   leave = 0;
   mouse_poll(&g_space_mouse);
   hit = 0;
-  space_flight_keys((FlightControlState *)&g_combat_state->player->steering);
+  space_flight_keys((FlightControlState *)&g_combat_state->player->motion.steering);
   for (i = 0; i < list->count; i++) {
     if (g_space_mouse.x > list->items[i].left && g_space_mouse.y > list->items[i].top && g_space_mouse.x < list->items[i].right &&
         g_space_mouse.y < list->items[i].bottom && list->items[i].visible) {

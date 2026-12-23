@@ -193,7 +193,7 @@ void scanner_draw_readout(int view)
     }
   }
   if (other != 0) {
-    float range = vec_distance(target->position,other->position);
+    float range = vec_distance(target->motion.position,other->motion.position);
     float mark;
     float bearing;
     Vec3f delta;
@@ -203,21 +203,21 @@ void scanner_draw_readout(int view)
     scanner_draw_text_cell(&rows[5],text,COLOR_BLUE_1);
     screen_draw_string(0x1bd,0x153,"Km");
     scanner_bearing_to_ship(other,target,(int *)&bearing,(int *)&mark);
-    crt_sprintf(text,"%3d",(int)angle_to_degrees(target->angles[0]));
+    crt_sprintf(text,"%3d",(int)angle_to_degrees(target->motion.angles[0]));
     scanner_draw_text_cell(&rows[6],text,COLOR_BLUE_1);
     screen_draw_string(0x1a5,0x18b,"MK");
-    crt_sprintf(text,"%3d",(int)angle_to_degrees(target->angles[1]));
+    crt_sprintf(text,"%3d",(int)angle_to_degrees(target->motion.angles[1]));
     screen_draw_string(0x1b8,0x18b,text);
-    delta.x = other->velocity[0] - target->velocity[0];
-    delta.y = other->velocity[1] - target->velocity[1];
-    delta.z = other->velocity[2] - target->velocity[2];
+    delta.x = other->motion.velocity[0] - target->motion.velocity[0];
+    delta.y = other->motion.velocity[1] - target->motion.velocity[1];
+    delta.z = other->motion.velocity[2] - target->motion.velocity[2];
     speed = vec_length(&delta.x);
-    if (vec_dot_sign(other->velocity,target->velocity) == 1) {
+    if (vec_dot_sign(other->motion.velocity,target->motion.velocity) == 1) {
       speed = -speed;
     }
     crt_sprintf(text,"%1.2f",speed / 1000.0);
     scanner_draw_text_cell(&rows[7],text,COLOR_BLUE_1);
-    crt_sprintf(text,"%.2f",target->speed / 1000.0);
+    crt_sprintf(text,"%.2f",target->motion.speed / 1000.0);
     screen_draw_string(0x1a0,0x1c3,"c");
     screen_draw_string(0x1af,0x1c3,":");
     screen_draw_string(0x1b8,0x1c3,text);
@@ -324,9 +324,9 @@ void scanner_draw_shields(void)
       scanner_draw_text_cell(&rows[1],text,COLOR_BLUE_1);
       screen_draw_string(0x23e,0x140,"MW");
     }
-    scanner_draw_number_cell(&rows[2],angle_to_degrees(own->angles[1]),COLOR_BLUE_1);
-    scanner_draw_number_cell(&rows[3],angle_to_degrees(own->angles[0]),COLOR_BLUE_1);
-    crt_sprintf(text,"%.2f",own->speed / SCANNER_DORSAL_UNIT_DIVISOR);
+    scanner_draw_number_cell(&rows[2],angle_to_degrees(own->motion.angles[1]),COLOR_BLUE_1);
+    scanner_draw_number_cell(&rows[3],angle_to_degrees(own->motion.angles[0]),COLOR_BLUE_1);
+    crt_sprintf(text,"%.2f",own->motion.speed / SCANNER_DORSAL_UNIT_DIVISOR);
     scanner_draw_text_cell(&rows[4],text,COLOR_BLUE_1);
     screen_draw_string(0x233,0x161,"c");
     screen_restore_text_state();
@@ -488,7 +488,7 @@ uint scanner_show_target_side(void)
   player = 0;
   side = 0;
   if (g_combat_state->target != 0) {
-    target_position = (int)g_combat_state->target->position;
+    target_position = (int)g_combat_state->target->motion.position;
   }
   if (g_combat_state->player != 0) {
     player = g_combat_state->player;
@@ -589,8 +589,8 @@ void scanner_bearing_to_ship(CombatShip *from_ship,CombatShip *to_ship,int *out_
   float *pos2;
   ShipMotion *viewer;
 
-  viewer = (ShipMotion *)from_ship->position;
-  pos2 = to_ship->position;
+  viewer = &from_ship->motion;
+  pos2 = to_ship->motion.position;
   a[0] = pos2[0] - viewer->position[0];
   a[1] = viewer->position[2] - pos2[2];
   a[2] = pos2[1] - viewer->position[1];
@@ -628,7 +628,7 @@ uint scanner_grid_cell_class(CombatShip *ship,CombatShip *other_ship)
 {
   int idx;
 
-  idx = texture_ship_side_of_point(ship,other_ship->position);
+  idx = texture_ship_side_of_point(ship,other_ship->motion.position);
   if ((idx < 0) || (7 < idx)) {
     return 0;
   }

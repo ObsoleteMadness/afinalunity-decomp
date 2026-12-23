@@ -818,17 +818,17 @@ void tactics_do_speed(TacticSpeedAction *action)
     value = action->speed;
     break;
   case TACTIC_FRIEND:
-    value = (int)g_tactic_ship->desired_speed;
+    value = (int)g_tactic_ship->motion.desired_speed;
     break;
   case TACTIC_FOE:
   case TACTIC_TARGET:
-    value = (int)g_tactic_target->desired_speed;
+    value = (int)g_tactic_target->motion.desired_speed;
     break;
   default:
     mono_print("TACTIC> *ERROR* Unknown subject of speed verb\n");
     break;
   }
-  APPLY_SET_OPERATION(g_tactic_ship->desired_speed);
+  APPLY_SET_OPERATION(g_tactic_ship->motion.desired_speed);
 }
 
 /** Points `coordinate` at the axis of the action; without a value of its own the action takes the subject's. */
@@ -883,7 +883,7 @@ void tactics_do_position(TacticPositionAction *action)
     mono_print("TACTIC> axis = %d\n", action->axis);
     mono_print("TACTIC> val  = %d\n", (double)action->value);
   }
-  ship_position = g_tactic_ship->position;
+  ship_position = g_tactic_ship->motion.position;
   if (action->subject < 0)
     negate = 1;
   switch (action->subject > 0 ? action->subject : -action->subject) {
@@ -891,11 +891,11 @@ void tactics_do_position(TacticPositionAction *action)
     value = action->value;
     break;
   case TACTIC_FRIEND:
-    subject_position = g_tactic_ship->position;
+    subject_position = g_tactic_ship->motion.position;
     break;
   case TACTIC_FOE:
   case TACTIC_TARGET:
-    subject_position = g_tactic_target->position;
+    subject_position = g_tactic_target->motion.position;
     break;
   default:
     mono_print("TACTIC> *ERROR* Unknown subject of position (%d)\n", action->subject);
@@ -937,11 +937,11 @@ void tactics_do_waypoint(TacticPositionAction *action)
     value = action->value;
     break;
   case TACTIC_FRIEND:
-    subject_position = g_tactic_ship->position;
+    subject_position = g_tactic_ship->motion.position;
     break;
   case TACTIC_FOE:
   case TACTIC_TARGET:
-    subject_position = g_tactic_target->position;
+    subject_position = g_tactic_target->motion.position;
     if (texture_ship_is_cloaked(g_tactic_target)) {
       g_tactic_ship->has_waypoint = 0;
       return;
@@ -970,7 +970,7 @@ bool tactics_point_near_ship(float *point)
   count = g_combat_state->ship_count;
   for (i = 0; i < count; i++) {
     radius = g_combat_state->ships[i]->radius * 2.0f;
-    if (vec_distance(g_combat_state->ships[i]->position, point) < radius)
+    if (vec_distance(g_combat_state->ships[i]->motion.position, point) < radius)
       return true;
   }
   return false;
@@ -1011,7 +1011,7 @@ void tactics_do_orientation(TacticOrientationAction *action)
     mono_print("TACTIC> axis      = %d\n", action->axis);
     mono_print("TACTIC> val       = %d\n", action->value);
   }
-  rates = g_tactic_ship->steering.axis;
+  rates = g_tactic_ship->motion.steering.axis;
   if (action->subject < 0)
     negate = 1;
   switch (action->subject > 0 ? action->subject : -action->subject) {
@@ -1019,11 +1019,11 @@ void tactics_do_orientation(TacticOrientationAction *action)
     value = action->value;
     break;
   case TACTIC_FRIEND:
-    subject_angles = (int *)g_tactic_ship->angles;
+    subject_angles = (int *)g_tactic_ship->motion.angles;
     break;
   case TACTIC_FOE:
   case TACTIC_TARGET:
-    subject_angles = (int *)g_tactic_target->angles;
+    subject_angles = (int *)g_tactic_target->motion.angles;
     break;
   default:
     mono_print("TACTIC> *ERROR* Unknown subject of orientation\n");

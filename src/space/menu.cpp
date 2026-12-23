@@ -93,8 +93,8 @@ void menu_update_pickup(CombatShip *obj)
 
   if (obj->tactics_tick <= g_game_clock) {
     obj->tactics_tick = g_game_clock + SECOND_PART(16);
-    obj->angles[0] += 0x10;
-    if (vec_distance(obj->position, g_combat_state->player->position) < MENU_THRESHOLD) {
+    obj->motion.angles[0] += 0x10;
+    if (vec_distance(obj->motion.position, g_combat_state->player->motion.position) < MENU_THRESHOLD) {
       CombatShip *player = g_combat_state->player;
       if (player->destroyed == 0) {
         sounds_fade(FADE_OUT, FADE_SCREEN);
@@ -108,17 +108,17 @@ void menu_update_pickup(CombatShip *obj)
         screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
         g_space_redraw = 1;
         damage_modify_system(0, UNIT_ANY, DAMAGE_REPAIR);
-        player->position[0] = obj->position[0] + MENU_OFFSET;
-        player->position[1] = obj->position[1];
-        player->position[2] = obj->position[2];
+        player->motion.position[0] = obj->motion.position[0] + MENU_OFFSET;
+        player->motion.position[1] = obj->motion.position[1];
+        player->motion.position[2] = obj->motion.position[2];
         player->has_waypoint = 0;
-        player->angle_deltas[0] = 0;
-        player->angle_deltas[1] = 0;
-        player->angle_deltas[2] = 0;
-        player->angles[0] = 0;
-        player->angles[1] = 0;
-        player->angles[2] = 0;
-        player->steering.throttle = 0.0f;
+        player->motion.angle_deltas[0] = 0;
+        player->motion.angle_deltas[1] = 0;
+        player->motion.angle_deltas[2] = 0;
+        player->motion.angles[0] = 0;
+        player->motion.angles[1] = 0;
+        player->motion.angles[2] = 0;
+        player->motion.steering.throttle = 0.0f;
         memset(player->trail, 0, 30 * sizeof(ShipPose));
         camera_cut_to(g_combat_state->player, CAMERA_FRONT);
       }
@@ -150,8 +150,8 @@ void menu_draw_target_arrow(void)
   pitch_neg = 0;
   if (g_combat_state->target != 0) {
     if (g_space_menu_enabled) {
-      player_motion = (ShipMotion *)g_combat_state->player->position;
-      target_pos = g_combat_state->target->position;
+      player_motion = &g_combat_state->player->motion;
+      target_pos = g_combat_state->target->motion.position;
       diff[0] = target_pos[0] - player_motion->position[0];
       diff[1] = player_motion->position[2] - target_pos[2];
       diff[2] = target_pos[1] - player_motion->position[1];
@@ -565,9 +565,9 @@ void exit_engage_command(int cmd)
         g_combat_state->player->tactics->reset_script();
       }
     }
-    g_combat_state->player->steering.axis[0] = 0.0f;
-    g_combat_state->player->steering.axis[1] = 0.0f;
-    g_combat_state->player->steering.axis[2] = 0.0f;
+    g_combat_state->player->motion.steering.axis[0] = 0.0f;
+    g_combat_state->player->motion.steering.axis[1] = 0.0f;
+    g_combat_state->player->motion.steering.axis[2] = 0.0f;
     break;
   case ENGAGE_ON:
     if (g_menu_engage_pending != 0)

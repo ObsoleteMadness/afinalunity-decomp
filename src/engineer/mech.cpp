@@ -659,9 +659,9 @@ void mech_toggle_tactical_delegate(PanelToggle *button)
       g_combat_state->player->waypoint[0] = 0.0f;
       g_combat_state->player->waypoint[1] = 0.0f;
       g_combat_state->player->waypoint[2] = 0.0f;
-      g_combat_state->player->steering.axis[0] = 0.0f;
-      g_combat_state->player->steering.axis[1] = 0.0f;
-      g_combat_state->player->steering.axis[2] = 0.0f;
+      g_combat_state->player->motion.steering.axis[0] = 0.0f;
+      g_combat_state->player->motion.steering.axis[1] = 0.0f;
+      g_combat_state->player->motion.steering.axis[2] = 0.0f;
     }
     if (button != 0) {
       mech_space_toggle_button(button);

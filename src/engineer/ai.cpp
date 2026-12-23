@@ -146,7 +146,7 @@ void SHIPUNIT::update_condition()
     else {
       health = this->enemy_condition();
     }
-    if (!is_player && ship->max_speed == 0.0f) {
+    if (!is_player && ship->motion.max_speed == 0.0f) {
       if (health < 0x14 && ship->explode_tick == 0) {
         if (ship->cutscene_tick == 0) {
           scanner_add_message(ship->slot,"Engaging self-destruct mechanism.");
@@ -1020,7 +1020,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
         }
       }
       /* Compute the target range before handling aim and advice. */
-      distance = vec_distance(ship_address->position,target->position);
+      distance = vec_distance(ship_address->motion.position,target->motion.position);
       if ((ship_address->advice_tick < g_game_clock) && !target_unavailable) {
         ship_address->advice_tick = g_game_clock + SECONDS(5);
         if (distance < COMBAT_ADVICE_RANGE) {
@@ -1049,10 +1049,10 @@ void ai_update_combat_tactics(CombatShip *ship_address)
         ShipMotion *motion;
         char aim_aligned;
 
-        motion = (ShipMotion *)ship_address->position;
-        delta[0] = target->position[0] - motion->position[0];
-        delta[1] = motion->position[2] - target->position[2];
-        delta[2] = target->position[1] - motion->position[1];
+        motion = &ship_address->motion;
+        delta[0] = target->motion.position[0] - motion->position[0];
+        delta[1] = motion->position[2] - target->motion.position[2];
+        delta[2] = target->motion.position[1] - motion->position[1];
         lateral[0] = delta[2];
         lateral[1] = 0.0;
         lateral[2] = -delta[0];
@@ -1143,17 +1143,17 @@ void ai_update_combat_tactics(CombatShip *ship_address)
       else {
         ship_address->tactics_resume_tick = g_game_clock + SECONDS(20);
         if ((!(texture_ship_is_cloaked(target))) && !target_unavailable) {
-          ship_address->waypoint[0] = target->position[0];
-          ship_address->waypoint[1] = target->position[1];
-          ship_address->waypoint[2] = target->position[2];
+          ship_address->waypoint[0] = target->motion.position[0];
+          ship_address->waypoint[1] = target->motion.position[1];
+          ship_address->waypoint[2] = target->motion.position[2];
           ship_address->has_waypoint = 1;
         }
-        ship_address->desired_speed = 999.0f;
+        ship_address->motion.desired_speed = 999.0f;
       }
       if (ship_address->assessment_tick < g_game_clock) {
         ship_address->assessment_tick = g_game_clock + SECONDS(5);
         if (target->strength > ship_address->strength * 3 && ship_address->strength <= 0x28) {
-          if (vec_distance(ship_address->position,target->position) < COMBAT_RETREAT_RANGE) {
+          if (vec_distance(ship_address->motion.position,target->motion.position) < COMBAT_RETREAT_RANGE) {
           if ((!!player_ship) && !target_unavailable) {
             ai_warp_out_if_target_alive(ship_address);
           }
@@ -1206,16 +1206,16 @@ void ai_update_combat_tactics(CombatShip *ship_address)
           if (distance > COMBAT_PURSUIT_RANGE) {
             ship_address->tactics_resume_tick = g_game_clock + SECONDS(10);
             if ((!(texture_ship_is_cloaked(target))) && !target_unavailable) {
-              ship_address->waypoint[0] = target->position[0];
-              ship_address->waypoint[1] = target->position[1];
-              ship_address->waypoint[2] = target->position[2];
+              ship_address->waypoint[0] = target->motion.position[0];
+              ship_address->waypoint[1] = target->motion.position[1];
+              ship_address->waypoint[2] = target->motion.position[2];
               ship_address->has_waypoint = 1;
             }
-            ship_address->desired_speed = 700.0f;
+            ship_address->motion.desired_speed = 700.0f;
             return;
           }
           if ((distance > COMBAT_MANEUVER_RANGE) && !target_unavailable) {
-            ship_address->desired_speed = 500.0f;
+            ship_address->motion.desired_speed = 500.0f;
             ai_aim_beside_target(ship_address,distance);
                 return;
           }
@@ -1285,11 +1285,11 @@ void ai_aim_beside_target(CombatShip *ship, int amount)
           n = -amount;
           v[2] = n;
         }
-        euler_to_matrix(t->angles[0], t->angles[1], t->angles[2], (float *)mat);
+        euler_to_matrix(t->motion.angles[0], t->motion.angles[1], t->motion.angles[2], (float *)mat);
         vec_mul_matrix(out, v, (float *)mat);
-        ship->waypoint[0] = t->position[0] + out[0];
-        ship->waypoint[1] = t->position[1] + out[2];
-        ship->waypoint[2] = t->position[2] - out[1];
+        ship->waypoint[0] = t->motion.position[0] + out[0];
+        ship->waypoint[1] = t->motion.position[1] + out[2];
+        ship->waypoint[2] = t->motion.position[2] - out[1];
         ship->has_waypoint = 1;
       }
     }

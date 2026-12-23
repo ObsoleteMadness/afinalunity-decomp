@@ -460,9 +460,9 @@ void fx_explosion_start(CombatShip *ship)
       texture_bind_animation(ship->explosion->object, ship->explosion->animation, "BOOM.LBM");
       snd_name[0] = util_random_below(4) + '0';
       units_control_audio(snd_name, UNIT_AUDIO_STREAM, SPEAKER_SOUND, 1, shiploop_get_sound_volume());
-      ship->explosion->position[0] = ship->position[0];
-      ship->explosion->position[1] = ship->position[1];
-      ship->explosion->position[2] = ship->position[2];
+      ship->explosion->position[0] = ship->motion.position[0];
+      ship->explosion->position[1] = ship->motion.position[1];
+      ship->explosion->position[2] = ship->motion.position[2];
       ship->exploding = 1;
     }
   }
@@ -844,16 +844,16 @@ void fx_ship_destroyed(CombatShip *ship)
       effect->spin[piece][0] = util_random_below(0xa80) - 0x564;
       effect->spin[piece][1] = util_random_below(0xa80) - 0x564;
       effect->spin[piece][2] = util_random_below(0xa80) - 0x564;
-      effect->rotations[piece][0] = ship->angles[0];
-      effect->rotations[piece][1] = ship->angles[1];
-      effect->rotations[piece][2] = ship->angles[2];
-      effect->positions[piece][0] = ship->position[0];
-      effect->positions[piece][1] = ship->position[1];
-      effect->positions[piece][2] = ship->position[2];
-      effect->velocities[piece][0] = ship->velocity[0] * debris_inherited_speed + ((int)util_random_below(500) - 250.0);
-      effect->velocities[piece][1] = ship->velocity[1] * debris_inherited_speed + ((int)util_random_below(500) - 250.0);
-      effect->velocities[piece][2] = ship->velocity[2] * debris_inherited_speed + ((float)(int)util_random_below(500) - 250.0);
-      vec_to_renderer((float *)(&effect->parts[piece]),ship->position);
+      effect->rotations[piece][0] = ship->motion.angles[0];
+      effect->rotations[piece][1] = ship->motion.angles[1];
+      effect->rotations[piece][2] = ship->motion.angles[2];
+      effect->positions[piece][0] = ship->motion.position[0];
+      effect->positions[piece][1] = ship->motion.position[1];
+      effect->positions[piece][2] = ship->motion.position[2];
+      effect->velocities[piece][0] = ship->motion.velocity[0] * debris_inherited_speed + ((int)util_random_below(500) - 250.0);
+      effect->velocities[piece][1] = ship->motion.velocity[1] * debris_inherited_speed + ((int)util_random_below(500) - 250.0);
+      effect->velocities[piece][2] = ship->motion.velocity[2] * debris_inherited_speed + ((float)(int)util_random_below(500) - 250.0);
+      vec_to_renderer((float *)(&effect->parts[piece]),ship->motion.position);
       object_set_angles(&effect->parts[piece], effect->rotations[piece][0], effect->rotations[piece][1], effect->rotations[piece][2]);
       if (model_scale != 0.0f) {
         menu_scale_model(&effect->parts[piece],model_scale);
@@ -891,7 +891,7 @@ void fx_ship_destroyed(CombatShip *ship)
         int shield_damage;
 
         target_systems = ship->target->systems;
-        shield_index = texture_ship_side_of_point(ship,ship->target->position);
+        shield_index = texture_ship_side_of_point(ship,ship->target->motion.position);
         if (ship->target->ship_class != SHIP_ENTERPRISE) {
           if (shield_index == 6) {
             shield_index = 5;
@@ -900,7 +900,7 @@ void fx_ship_destroyed(CombatShip *ship)
             shield_index = 1;
           }
         }
-        distance = vec_distance(ship->position,ship->target->position);
+        distance = vec_distance(ship->motion.position,ship->target->motion.position);
         distance >>= 1;
         shield_damage = weapons_beam_damage(distance,ship_total_power_percent(ship->systems) << 6);
         target_systems->apply_beam_hit(shield_index,shield_damage);

@@ -289,18 +289,18 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   }
   /* Initialize motion, targeting, and combat timers in the entity record. */
   entity->ship_class = ship_type;
-  entity->velocity[0] = 0.0f;
-  entity->velocity[1] = 0.0f;
-  entity->velocity[2] = 0.0f;
-  entity->desired_speed = 0.0f;
-  entity->max_speed = ship_default_speed[ship_type];
-  entity->default_speed = ship_default_speed[ship_type];
-  entity->speed = 0.0f;
-  entity->unused_198[0] = 0;
-  entity->unused_198[1] = 0;
-  entity->unused_198[2] = 0;
-  entity->unused_198[3] = 0;
-  entity->last_update_tick = 0;
+  entity->motion.velocity[0] = 0.0f;
+  entity->motion.velocity[1] = 0.0f;
+  entity->motion.velocity[2] = 0.0f;
+  entity->motion.desired_speed = 0.0f;
+  entity->motion.max_speed = ship_default_speed[ship_type];
+  entity->motion.default_speed = ship_default_speed[ship_type];
+  entity->motion.speed = 0.0f;
+  entity->motion.unused_6c[0] = 0;
+  entity->motion.unused_6c[1] = 0;
+  entity->motion.unused_6c[2] = 0;
+  entity->motion.unused_6c[3] = 0;
+  entity->motion.last_update_tick = 0;
   entity->waypoint[0] = 0.0f;
   entity->waypoint[1] = 0.0f;
   entity->waypoint[2] = 0.0f;
@@ -309,7 +309,7 @@ CombatShip *geoload_create_combat_ship(int ship_type, uint load_flags, char *tac
   entity->morph_tick = 0;
   entity->think_count = 0;
   memset(&entity->explode_tick,0,offsetof(CombatShip,morph_step) - offsetof(CombatShip,explode_tick));   /* all the timers */
-  entity->unused_18c = 0;
+  entity->motion.unused_60 = 0;
   memset(entity->trail,0,30 * sizeof(ShipPose));
   memset(entity->steering_samples,0,24 * sizeof(float));
   entity->destroyed = 0;
@@ -437,10 +437,10 @@ void geoload_remove_ship(CombatShip *ship)
       if (enemies_left == 0) {
         g_combat_state->target = 0;
         if (ship->ship_class != SHIP_ENTERPRISE && g_combat_state->player != 0 && !g_mono_modal_flag) {
-          ShipSteering *motion = &g_combat_state->player->steering;
+          ShipSteering *motion = &g_combat_state->player->motion.steering;
           int *turn = (int *)motion->axis;
           motion->throttle = 0.0f;
-          g_combat_state->player->desired_speed = 0.0f;
+          g_combat_state->player->motion.desired_speed = 0.0f;
           g_combat_state->player->has_waypoint = 0;
           g_combat_state->player->autopilot = 0;
           g_combat_state->player->target = 0;
@@ -533,9 +533,9 @@ void geoload_remove_ship(CombatShip *ship)
 void geoload_place_ship(CombatShip *ship,float *position)
 
 {
-  ship->position[0] = position[0];
-  ship->position[1] = position[2];
-  ship->position[2] = position[1];
+  ship->motion.position[0] = position[0];
+  ship->motion.position[1] = position[2];
+  ship->motion.position[2] = position[1];
   vec_to_renderer((float *)ship->model,position);
   vec_to_renderer((float *)ship->explosion->object,position);
   return;
@@ -546,9 +546,9 @@ void geoload_place_ship(CombatShip *ship,float *position)
 void geoload_set_ship_angles(CombatShip *ship,int angle_x,int angle_y,int angle_z)
 
 {
-  ship->angles[0] = angle_x;
-  ship->angles[1] = angle_y;
-  ship->angles[2] = angle_z;
+  ship->motion.angles[0] = angle_x;
+  ship->motion.angles[1] = angle_y;
+  ship->motion.angles[2] = angle_z;
   object_set_angles(ship->model,angle_x,angle_y,angle_z);
   return;
 }

@@ -46,9 +46,8 @@ enum {
   TRANSP_RESULT_BEAM_DOWN  = 0x0b,
   TRANSP_DOOR_OPEN         = 1,    /* speeches_transporter_mode: somebody is near the door */
   TRANSP_DOOR_CLOSED       = 3,
-  TRANSP_WORLD_NO_TRICORD  = 3,
+  TRANSP_WORLD_NO_PHASER   = 3,
   TRANSP_WORLD_AUTO_BEAM   = 6,
-  TRANSP_OBJ_TRICORDER     = 0x7003,
   TRANSP_PAD_COUNT         = 4,
   TRANSP_SOUND_COUNT       = 4
 };
@@ -103,10 +102,10 @@ extern int g_transporter_src_sel;  /**< DOS 0x210a9c */
 /** Head of the 'beam to' name list. [inf] (DOS 0x210aa8) */
 extern ListNode *g_transporter_dst_list;  /**< DOS 0x210aa8 */
 
-/** Transporter flag set by the trigger 0x7004. [inf] (DOS 0x210ab8) */
+/** Set when Crusher on a pad brought the medical kit. (DOS 0x210ab8) */
 extern int g_transporter_medkit_taken;  /**< DOS 0x210ab8 */
 
-/** Transporter flag set by the trigger 0x7000. [inf] (DOS 0x210abc) */
+/** Set when Crusher on a pad brought the medical tricorder. (DOS 0x210abc) */
 extern int g_transporter_medtricorder_taken;  /**< DOS 0x210abc */
 
 /** Value copied into the space environment record at +4 of its sub-record (index 0x29). [inf] (DOS 0x210924) */
@@ -363,10 +362,10 @@ void transprm_pad_assign_crew(int list_index, int pad_slot)
   }
   if ((int)crew_entry->data == 5) {
     if (g_transporter_medkit_taken == 0) {
-      speeches_item_take_by_id(0x7004);
+      speeches_item_take_by_id(OBJECT_MEDICAL_KIT);
     }
     if (g_transporter_medtricorder_taken == 0) {
-      speeches_item_take_by_id(0x7000);
+      speeches_item_take_by_id(OBJECT_MEDICAL_TRICORDER);
     }
   }
   g_transporter_panel->flags |= WIN_UNCOVERED;
@@ -402,10 +401,10 @@ void transprm_pad_clear(int pad_slot)
   g_transp_pads[pad_slot].sprite = 0;
   if (*crew_entry == 5) {
     if (g_transporter_medkit_taken == 0) {
-      speeches_item_return_by_id(0x7004);
+      speeches_item_return_by_id(OBJECT_MEDICAL_KIT);
     }
     if (g_transporter_medtricorder_taken == 0) {
-      speeches_item_return_by_id(0x7000);
+      speeches_item_return_by_id(OBJECT_MEDICAL_TRICORDER);
     }
   }
   g_transporter_panel->flags |= WIN_UNCOVERED;
@@ -1115,7 +1114,7 @@ int transprm_exit_menu(void)
 
   speeches_transporter_open();
   menu = new ("..\\bridge\\transprm.cpp",0x5e7) PopupMenuWindow(0, 0x6f, (PopupMenuRow *)&g_text_bridge, 3);
-  choice = (short)newwins_run_window_events(menu, 1);
+  choice = (short)newwins_run_window_events(menu, RUN_LOOP_RESTING);
   delete menu;
   if (choice == EVENT_CLOSE) {
     choice = -2;
@@ -1469,16 +1468,16 @@ int transporter_room_loop(void)
   g_transporter_click_y = 0xffff;
   awaycurs_install_cursor(0,-1);
 
-  /* 3. Ensure object 0x7003 (tricorder) is absent in world 3 and present in all other worlds. */
-  Object *tricorder = object_find(TRANSP_OBJ_TRICORDER);
-  if (tricorder != 0) {
-    tricorder->flags.fields.low |= OBJ_ACTIVE;
+  /* 3. Ensure the phaser is absent on Morassia (world 3) and present in all other worlds. */
+  Object *phaser = object_find(OBJECT_PHASER);
+  if (phaser != 0) {
+    phaser->flags.fields.low |= OBJ_ACTIVE;
   }
-  if (g_vmstate->beamWorld == TRANSP_WORLD_NO_TRICORD) {
-    g_vmstate->lists[L_SHIP_INVENTORY] = lists_remove(g_vmstate->lists[L_SHIP_INVENTORY], tricorder);
+  if (g_vmstate->beamWorld == TRANSP_WORLD_NO_PHASER) {
+    g_vmstate->lists[L_SHIP_INVENTORY] = lists_remove(g_vmstate->lists[L_SHIP_INVENTORY], phaser);
   }
-  else if (lists_find_node(g_vmstate->lists[L_SHIP_INVENTORY], tricorder) == 0) {
-    g_vmstate->lists[L_SHIP_INVENTORY] = lists_append(g_vmstate->lists[L_SHIP_INVENTORY], tricorder);
+  else if (lists_find_node(g_vmstate->lists[L_SHIP_INVENTORY], phaser) == 0) {
+    g_vmstate->lists[L_SHIP_INVENTORY] = lists_append(g_vmstate->lists[L_SHIP_INVENTORY], phaser);
   }
 
   /* 4. Run either the world-6 auto-beam path or the full interactive transporter room UI. */
@@ -1496,7 +1495,7 @@ int transporter_room_loop(void)
     result_code = transprm_apply_mission_team(0);
   }
   else {
-    cpputils_show_picture("transp.rm",0x23);
+    cpputils_show_picture("transp.rm",PICTURE_PALETTE | PICTURE_128_COLOURS | PICTURE_RESET_PALETTE);
     screen_mark_dirty(0,0,g_screen_width - 1,g_screen_height - 1);
     sounds_load_ambient_track("bridgamb.rac",1,0,AMBIENT_VOLUME);
     for (slot = 0; (unsigned int)slot < TRANSP_SOUND_COUNT; ++slot) {
@@ -1668,30 +1667,30 @@ void transprm_sprite_obj(void)
   ListNode *list_node;
   Object *crew;
   int *phaser_map;
-  int hide_tricorder;
+  int hide_phaser;
   ListNode *obj_handle;
 
   g_transporter_src_list = (ListNode *)g_vmstate->lists[L_SHIP_INVENTORY];
   g_transporter_src_count = 0;
-  obj_handle = (ListNode *)object_find(0x7002);
+  obj_handle = (ListNode *)object_find(OBJECT_COMMUNICATOR);
   if (lists_find_node(g_transporter_src_list, obj_handle) != 0) {
     g_transporter_src_list = lists_remove(g_transporter_src_list, obj_handle);
   }
-  hide_tricorder = 1;
+  hide_phaser = 1;
   phaser_map = loader_load_phaser_map(g_vmstate->beamWorld);
   if (phaser_map != 0) {
     for (i = 0; i < *phaser_map; ++i) {
       if (phaser_map[i + 1] >> 0x10 != 0) {
-        hide_tricorder = 0;
+        hide_phaser = 0;
         break;
       }
     }
     mem_free(phaser_map, "..\\bridge\\transprm.cpp", 0x889);
   }
-  if (hide_tricorder) {
-    ListNode *tricorder = (ListNode *)object_find(0x7003);
-    if (lists_find_node(g_transporter_src_list, tricorder) != 0) {
-      g_transporter_src_list = lists_remove(g_transporter_src_list, tricorder);
+  if (hide_phaser) {
+    ListNode *phaser = (ListNode *)object_find(OBJECT_PHASER);
+    if (lists_find_node(g_transporter_src_list, phaser) != 0) {
+      g_transporter_src_list = lists_remove(g_transporter_src_list, phaser);
     }
   }
   for (list_node = g_transporter_src_list; list_node != 0;
@@ -1772,8 +1771,8 @@ int transprm_apply_mission_team(int difficulty)
   int world;
   int index;
 
-  speeches_item_take_by_id(0x7003);
-  speeches_item_take_by_id(0x7001);
+  speeches_item_take_by_id(OBJECT_PHASER);
+  speeches_item_take_by_id(OBJECT_TRICORDER);
   world = g_vmstate->beamWorld;
   if (world == -1 || g_vmstate->beamWorld == 0) {
     g_transporter_selection_valid = 0;
@@ -1854,7 +1853,7 @@ void transprm_take_equipment(void)
       node = node->next) {
     awayteam_inventory_add(*(int *)node->data);
   }
-  communicator = object_find(0x7002);
+  communicator = object_find(OBJECT_COMMUNICATOR);
   g_transporter_dst_list = lists_append(g_transporter_dst_list,communicator);
   return;
 }

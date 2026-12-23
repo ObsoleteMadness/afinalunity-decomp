@@ -190,7 +190,7 @@ int load_savegame(int slot)
   file = crt_fopen(path,"rb");
   if (file != 0) {
     bridge_cleanup_sprites(1);
-    sounds_fade(2,3);
+    sounds_fade(FADE_OUT, FADE_SOUND | FADE_SCREEN);
     if (crt_fread(header,sizeof("STTNG_GAME"),1,file) == 1) {
       if (crt_memcmp(header,"STTNG_GAME",0xb) == 0) {
         for (section = 0; section < 9; ++section) {

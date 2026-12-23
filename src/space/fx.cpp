@@ -475,7 +475,7 @@ void fx_explosion_start(CombatShip *ship)
     } else {
       texture_bind_animation(ship->explosion->object, ship->explosion->animation, "BOOM.LBM");
       snd_name[0] = util_random_below(4) + '0';
-      units_control_audio(snd_name, 2, 8, 1, shiploop_get_sound_volume());
+      units_control_audio(snd_name, UNIT_AUDIO_STREAM, SPEAKER_SOUND, 1, shiploop_get_sound_volume());
       ship->explosion->position[0] = ship->position[0];
       ship->explosion->position[1] = ship->position[1];
       ship->explosion->position[2] = ship->position[2];
@@ -746,7 +746,7 @@ void fx_ship_destroyed(CombatShip *ship)
   model_scale = 0.0;
   material = 0;
   if (ship != 0 && !(ship->flags & 0x80 ? 1 : 0) && ship->destroyed == 0) {
-    camera_cut_to(ship,0xc);
+    camera_cut_to(ship,CAMERA_OVER_SHOULDER);
     if (ship->cloak_level != 0) {
       material = ship->model->lods->model->materials;
       for (piece = 0; piece < ship->material_count; piece++) {
@@ -805,12 +805,12 @@ void fx_ship_destroyed(CombatShip *ship)
           ai_handle_pending_screen();
           if (((g_combat_state->player->object->flags.packed & OBJ_ACTIVE) == 0 ? 1 : 0) &&
             ((g_combat_state->player->flags & 0x80) == 0 ? 1 : 0) && ship->explode_tick == 0) {
-            camera_cut_to(ship,0xc);
+            camera_cut_to(ship,CAMERA_OVER_SHOULDER);
             ship->explode_tick = g_game_clock + SECONDS(10);
             return;
           }
           if (delayed_for_cutscene && ship->cutscene_tick == 0) {
-            camera_cut_to(ship,0xc);
+            camera_cut_to(ship,CAMERA_OVER_SHOULDER);
             ship->cutscene_tick = g_game_clock + SECONDS(5);
             return;
           }
@@ -826,7 +826,7 @@ void fx_ship_destroyed(CombatShip *ship)
     }
     strcpy(fragment_suffix,".pc1");
     effect = (ShipExplosion *)mem_alloc(sizeof(ShipExplosion),"Debris","..\\space\\fx.cpp",0x29d);
-    camera_request(ship,2,ship->view_flags | 0x40000);
+    camera_request(ship,CAMERA_ON_SHIP_DESTROYED,ship->view_flags | CAMERA_RANK_DESTROYED);
     ship->destroyed = 1;
     if (ship->object != 0) {
       ship->object->flags.fields.low &= ~OBJ_ACTIVE;
@@ -1074,7 +1074,7 @@ update_effect:
       geoload_remove_ship(effect->ship);
       effect->ship = 0;
       if (ship_role == 2) {
-        sounds_fade(2,3);
+        sounds_fade(FADE_OUT, FADE_SOUND | FADE_SCREEN);
         g_combat_state->player = 0;
         g_space_mode = 0x1fe;
         g_reactor_warning_active = 1;
@@ -1244,7 +1244,7 @@ void fx_morph_step(CombatShip *ship, char reverse)
       ship->morph_step = 0;
     }
     if (ship->morph_tick <= g_game_clock) {
-      camera_cut_to(ship, 0xc);
+      camera_cut_to(ship, CAMERA_OVER_SHOULDER);
       ship->morph_tick = (g_game_clock + 0x91) >> 1;
       if (reverse == 0) {
         if (ship->morph_step == 6) {

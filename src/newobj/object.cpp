@@ -109,13 +109,6 @@ extern Object *g_action_object;                        /**< DOS 0x2115c0 the obj
 extern void *g_action_queue;                           /**< DOS 0x2115c4 the pending object operations (object_queue_op) */
 extern void *g_delayed_actions;                        /**< DOS 0x2115c8 actions waiting to run (queue 0) */
 
-/** Operations of object_queue_op. */
-enum QueueOp {
-    QUEUE_RUN_DELAYED = 0,   /**< run the delayed actions whose actor is the object */
-    QUEUE_RUN = 1,           /**< run and empty the object queue */
-    QUEUE_FLUSH = 2,         /**< drop the delayed actions whose actor is the object (and stand its sprite) */
-    QUEUE_CLEAR = 3          /**< drop every queued action */
-};
 
 extern int g_crew_rank[9];                             /**< DOS 0x168448 crew ids in order of command: 0, 1, 2, 6, 5, 4, 3, 7, 8 */
 
@@ -343,7 +336,7 @@ void object_timer_tick()
             if (g_game_clock >= object->timerDeadline) {
                 trace("Executing timed result on object %lx\n", object->id);
                 object->timerDeadline = g_game_clock + SECONDS(object->timer);
-                object_perform_action(object, 3, g_vmstate->selectedId, -1, -1, -1);
+                object_perform_action(object, ENT_TIMER, g_vmstate->selectedId, -1, -1, -1);
             }
         }
     }
@@ -409,13 +402,13 @@ void Object::rebuild_presence()
             Object *other;
             ListNode *node;
 
-            awaycurs_depth_scale_at(1, this->x, this->y, &this->region, 0);
+            awaycurs_depth_scale_at(REGION_AT_POINT, this->x, this->y, &this->region, 0);
             for (node = (ListNode *)g_vmstate->awayTeam; node;) {
                 other = (Object *)node->data;
                 if (this->region == other->region) {
                     node = node->next;
-                    other->queue_op(2);
-                    object_perform_action(this, 0, other->id, -1, -1, -1);
+                    other->queue_op(QUEUE_FLUSH);
+                    object_perform_action(this, ENT_USE, other->id, -1, -1, -1);
                 } else {
                     node = node->next;
                 }
@@ -459,7 +452,7 @@ void Object::rebuild_presence()
                 if (this->walkType == 1 && !g_vmstate->flag0) {
                     int scale;
 
-                    if (awaycurs_depth_scale_at(2, this->x, this->y, &this->region, &scale)) {
+                    if (awaycurs_depth_scale_at(REGION_NEAREST, this->x, this->y, &this->region, &scale)) {
                         this->sprite->set_scale(scale);
                     }
                 } else {
@@ -526,7 +519,7 @@ void Object::rebuild_presence()
     }
     if (this->voiceGroup == 0x5f) {
         if (this->flags.packed & OBJ_ACTIVE) {
-            if (this->id != 0x5f0100) {
+            if (this->id != OBJECT_ENTERPRISE) {
                 if (!lists_find_node(g_vmstate->lists[L_SHIP_VOICED], this)) {
                     g_vmstate->lists[L_SHIP_VOICED] = lists_append(g_vmstate->lists[L_SHIP_VOICED], this);
                 }
@@ -627,7 +620,7 @@ void object_save_all_diffs()
 void Object::unload()
 {
     if (this->sprite != 0 && this->spriteKind == 1) {
-        this->queue_op(2);
+        this->queue_op(QUEUE_FLUSH);
     }
     if (lists_find_node(g_vmstate->lists[L_INVENTORY], this) || lists_find_node(g_vmstate->lists[L_SHIP_INVENTORY], this)) {
         return;
@@ -823,13 +816,13 @@ void object_walk_done(void *walker)
 
     object = (Object *)walker;
     object->sprite->set_animation(0x4e);
-    awaycurs_depth_scale_at(2, object->x, object->y, &object->region, 0);
+    awaycurs_depth_scale_at(REGION_NEAREST, object->x, object->y, &object->region, 0);
     square = object_find_action_square(object->region);
     if (square) {
-        object->queue_op(2);
-        object_perform_action(square, 0, object->id, -1, -1, -1);
+        object->queue_op(QUEUE_FLUSH);
+        object_perform_action(square, ENT_USE, object->id, -1, -1, -1);
     }
-    object->queue_op(0);
+    object->queue_op(QUEUE_RUN_DELAYED);
     object->dirty |= OBJ_DIRTY_CORE;
     object->record_diffs();
 }
@@ -855,7 +848,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
 
     status = 0;
     talker = 0;
-    if (action < 0 || action > 6) {
+    if (action < 0 || action > ACTION_TALK_BATTLE) {
         trace("Unknown event type %d\n");
         return 0;
     }
@@ -1106,7 +1099,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
                 if (to.x != walker->x || to.y != walker->y) {
                     status |= FAIL_TOO_FAR;
                 } else {
-                    walker->queue_op(0);
+                    walker->queue_op(QUEUE_RUN_DELAYED);
                 }
             } else {
                 ctx.my = walker;
@@ -1139,7 +1132,7 @@ unsigned object_perform_action(Object *object, char action, int who, unsigned ot
                     if (to.x != talker->x || to.y != talker->y) {
                         status |= FAIL_TOO_FAR;
                     } else {
-                        talker->queue_op(0);
+                        talker->queue_op(QUEUE_RUN_DELAYED);
                     }
                 } else {
                     ctx.my = talker;

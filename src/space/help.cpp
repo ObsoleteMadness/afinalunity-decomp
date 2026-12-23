@@ -233,9 +233,9 @@ void f1_help_screen(void)
     help_draw_screen();
     memset(g_scanner_line_prev,0,sizeof(g_scanner_line_prev));
     cpputils_show_palette();
-    units_control_audio(0,3,8,0,shiploop_get_sound_volume());
+    units_control_audio(0,UNIT_AUDIO_STOP_ALL,SPEAKER_SOUND,0,shiploop_get_sound_volume());
     help_run_flight_preview();
-    units_control_audio(0,3,8,0,shiploop_get_sound_volume());
+    units_control_audio(0,UNIT_AUDIO_STOP_ALL,SPEAKER_SOUND,0,shiploop_get_sound_volume());
     help_restore_combat_view();
     screen_restore_text_state();
     sound_free_sample(g_warning_sample[0]);
@@ -1022,7 +1022,7 @@ void help_draw_detail_status(void)
 void help_play_sound(int sound)
 {
   if (g_help_deadlines[sound] < g_game_clock) {
-    units_control_audio(g_warning_sample[sound],1,8,0,shiploop_get_sound_volume());
+    units_control_audio(g_warning_sample[sound],UNIT_AUDIO_SAMPLE,SPEAKER_SOUND,0,shiploop_get_sound_volume());
     g_help_deadlines[sound] = g_game_clock + 0x48;
   }
   else if (g_help_deadlines[sound] - g_game_clock > 0x48) {
@@ -1047,7 +1047,7 @@ void help_save_options(void)
     crt_fwrite(&g_help_gouraud_on,sizeof(g_help_gouraud_on),1,file);
     crt_fwrite(&g_help_saved_render_flags,sizeof(g_help_saved_render_flags),1,file);
     crt_fwrite(&g_help_saved_menu_enabled,sizeof(g_help_saved_menu_enabled),1,file);
-    crt_fwrite(g_help_bindings,4,0x10,file);
+    crt_fwrite(g_help_bindings,sizeof(g_help_bindings[0]),0x10,file);
     crt_fwrite(&marker,sizeof(marker),1,file);
     crt_fclose(file);
   }
@@ -1081,7 +1081,7 @@ void help_load_options(void)
       crt_fread(&g_help_gouraud_on,sizeof(g_help_gouraud_on),1,file);
       crt_fread(&g_help_saved_render_flags,sizeof(g_help_saved_render_flags),1,file);
       crt_fread(&g_help_saved_menu_enabled,sizeof(g_help_saved_menu_enabled),1,file);
-      crt_fread(g_help_bindings,4,0x10,file);
+      crt_fread(g_help_bindings,sizeof(g_help_bindings[0]),0x10,file);
       crt_fread(&marker,sizeof(marker),1,file);
       if (marker != 0x41322314) {
         failed = 1;

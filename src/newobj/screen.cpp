@@ -14,6 +14,7 @@
 #include "sprite.h"
 #include "trace.h"
 #include "newwins.h"
+#include "codes.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -269,7 +270,7 @@ void load_screen(int screen, char reload)
         screen_unload_objects(g_screen_objects, g_loaded_screen);
         g_screen_objects = 0;
     }
-    ((Object *)0)->queue_op(3);
+    ((Object *)0)->queue_op(QUEUE_CLEAR);
     lists_free(g_vmstate->textLog, (ListRelease)mem_free);
     g_vmstate->textLog = 0;
     if (g_vmstate->world == 0 || g_vmstate->world == 0x5f) {
@@ -304,7 +305,7 @@ void load_screen(int screen, char reload)
         }
         g_vmstate->flag0 = 0;
         sounds_enable_ambient(0);
-        sounds_set_master_volume(0x7fff);
+        sounds_set_master_volume(FULL_VOLUME);
         newwins_discard_backgrounds(&g_main_window);
         current = 0;
         previous = 0;
@@ -432,7 +433,7 @@ WorldScreen *screen_build_object_list(int screen, WorldScreenNode *screens)
                     int region;
 
                     object->sprite->show_sprite();
-                    awaycurs_depth_scale_at(2, object->x, object->y, &object->region, (short *)&region);
+                    awaycurs_depth_scale_at(REGION_NEAREST, object->x, object->y, &object->region, (short *)&region);
                     object->sprite->set_scale(region);
                     if (object->x != -1 && object->y != -1) {
                         object->sprite->place_at(object->x, object->y, object->region);
@@ -532,7 +533,7 @@ void screen_place_away_team(void *team, char keep, char place, int position)
                         member->sprite->place_at(member->x, member->y, member->region);
                     }
                     if (!IS_CLEAR(member->flags.packed, 0x40)) {
-                        awaycurs_depth_scale_at(2, member->x, member->y, &member->region, (short *)&region);
+                        awaycurs_depth_scale_at(REGION_NEAREST, member->x, member->y, &member->region, (short *)&region);
                     }
                     member->sprite->set_scale(region);
                 }
@@ -541,7 +542,7 @@ void screen_place_away_team(void *team, char keep, char place, int position)
                 int region;
 
                 member->sprite->free_path();
-                awaycurs_depth_scale_at(2, member->x, member->y, &member->region, (short *)&region);
+                awaycurs_depth_scale_at(REGION_NEAREST, member->x, member->y, &member->region, (short *)&region);
                 member->sprite->set_scale(region);
                 if (member->x != -1 && member->y != -1) {
                     member->sprite->place_at(member->x, member->y, member->region);
@@ -574,7 +575,7 @@ void screen_place_away_team(void *team, char keep, char place, int position)
                         if (y >= 399) {
                             y = 399;
                         }
-                        object_perform_action(0, 4, member->id, -1, x, y);
+                        object_perform_action(0, ACTION_WALK, member->id, -1, x, y);
                     }
                 } else {
                     member->sprite->set_animation(0x4e);

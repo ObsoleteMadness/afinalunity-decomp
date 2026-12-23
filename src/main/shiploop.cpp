@@ -125,7 +125,7 @@ void main_loop(void)
 
   while (!done) {
     sounds_load_ambient_track(&g_shiploop_empty_title, 0, 0, 0);
-    sounds_set_master_volume(0x7fff);
+    sounds_set_master_volume(FULL_VOLUME);
     while (awaycurs_cursor_stack(0) > 0) { }
     screen = next & 0xff;
     arg = (short)((int)(next & 0xff00) >> 8);
@@ -185,7 +185,7 @@ void main_loop(void)
       next = space_run_combat();
       next = mech_check_game_over(next);
       if (g_vmstate->teamLead != 0) lead = g_vmstate->teamLead;
-      units_control_audio(0, 3, 8, 0, shiploop_get_sound_volume());
+      units_control_audio(0, UNIT_AUDIO_STOP_ALL, SPEAKER_SOUND, 0, shiploop_get_sound_volume());
       g_game_clock = savedEngineering;
       break;
     case SCREEN_ENGINEERING:
@@ -197,7 +197,7 @@ void main_loop(void)
       next = mech_engineering_frame();
       next = mech_check_game_over(next);
       if (g_vmstate->teamLead != 0) lead = g_vmstate->teamLead;
-      units_control_audio(0, 3, 8, 0, shiploop_get_sound_volume());
+      units_control_audio(0, UNIT_AUDIO_STOP_ALL, SPEAKER_SOUND, 0, shiploop_get_sound_volume());
       g_game_clock = savedEngineering;
       break;
     case SCREEN_HOLODECK:
@@ -213,7 +213,7 @@ void main_loop(void)
       if (screen == 0xb /* TRANSP_RESULT_BEAM_DOWN */) {
         lastMode = 0;
         bridge_cleanup_sprites(1);
-        sounds_fade(2, 3);
+        sounds_fade(FADE_OUT, FADE_SOUND | FADE_SCREEN);
         converse_replay_free_all();
         load_world(g_vmstate->beamWorld != 8 ? g_vmstate->beamWorld : 5, 0);
         g_vmstate->nextEntrance = g_vmstate->beamEntrance;

@@ -63,12 +63,12 @@ void cpputils_show_credits(char *text_res, char *audio_res)
   sample = 0;
   unused_flag = 0;
   sounds_load_ambient_track((char *)&g_ambient_track_name, 0, 0, 0);
-  sounds_set_master_volume(0x7fff);
+  sounds_set_master_volume(FULL_VOLUME);
   mouse_hide();
   cpputils_clear_screen(0x80);
   memcpy(&g_palette[PALETTE_CREDITS_RAMP], g_credits_ramp_colours, sizeof(g_credits_ramp_colours));
   cpputils_show_palette();
-  sounds_fade(2, 2);
+  sounds_fade(FADE_OUT, FADE_SCREEN);
   screen_save_text_state();
   screen_select_font(8);
   raw_text[res_size - 1] = '\0';
@@ -98,7 +98,7 @@ void cpputils_show_credits(char *text_res, char *audio_res)
       else if (crt_strcmp(cur_line, "NEWPAGE") == 0) {
         screen_mark_dirty(10, 0x19, 0x26c, 0x1c7);
         screen_update_frame();
-        sounds_fade(1, 2);
+        sounds_fade(FADE_IN, FADE_SCREEN);
         skipped = 0;
         while (g_game_clock < page_deadline) {
           sounds_service();
@@ -114,7 +114,7 @@ void cpputils_show_credits(char *text_res, char *audio_res)
           sample = 0;
           break;
         }
-        sounds_fade(2, 2);
+        sounds_fade(FADE_OUT, FADE_SCREEN);
         cpputils_clear_screen(0x80);
         page_deadline = g_game_clock + 0x451;
         draw_y = 0x19;
@@ -163,7 +163,7 @@ uint cpputils_end_game(char *speech_tag)
   saved_bounds = g_bubble_position;
   g_bubble_position.top = 0x32;
   g_bubble_position.bottom = 0x1c7;
-  endgame_obj = object_find(0x5f0106);
+  endgame_obj = object_find(OBJECT_STARFLEET);
   endgame_obj->flags.packed |= OBJ_ACTIVE;
   talk_dispatch_line(0x5f, 0, 0, speech_tag, -1, -1, -1);
   g_bubble_position = saved_bounds;
@@ -193,7 +193,7 @@ uint cpputils_run_ending(uint ending_code)
   case ENDING_SHIP_LOST:
     ending_code = 1;
   default:
-    cpputils_show_picture("endgame.rm", 0x23);
+    cpputils_show_picture("endgame.rm", PICTURE_PALETTE | PICTURE_128_COLOURS | PICTURE_RESET_PALETTE);
     screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
     {
       int i;

@@ -1237,7 +1237,7 @@ void awayteam_update_crew(void)
   for (index = 0; (node = lists_nth(g_vmstate->awayTeam, index)) != 0; ++index) {
     walker = (Object *)node->data;
     if (walker->region == -1) {
-      awaycurs_depth_scale_at(2, walker->x, walker->y, &walker->region, 0);
+      awaycurs_depth_scale_at(REGION_NEAREST, walker->x, walker->y, &walker->region, 0);
       if (walker->region != -1) {
         for (entry = (ListNode *)g_vmstate->lists[L_ACTION_SQUARES]; entry != 0; entry = entry->next) {
           square = (Object *)entry->data;
@@ -1247,7 +1247,7 @@ void awayteam_update_crew(void)
             }
             g_vmstate->selectedId = walker->id;
             g_vmstate->selected = walker;
-            object_perform_action(square, 0, walker->id, -1, -1, -1);
+            object_perform_action(square, ENT_USE, walker->id, -1, -1, -1);
             if (g_vmstate->flag0) {
               break;
             }
@@ -1517,7 +1517,7 @@ int awayteam_screen_hover(NewwinsWindow *window, WinHandler *handler, WinInput *
     g_away_status_window->flags |= WIN_REDRAW;
     g_away_hover_id = -1;
     if (g_away_verb == VERB_WALK) {
-      awaycurs_select_cursor(g_away_verb, awaycurs_depth_scale_at(0, mouse->x, mouse->y, 0, 0));
+      awaycurs_select_cursor(g_away_verb, awaycurs_depth_scale_at(REGION_WALKABLE_ONLY, mouse->x, mouse->y, 0, 0));
     }
     else {
       awaycurs_select_cursor(g_away_verb, 0);
@@ -1654,7 +1654,7 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
           g_away_item_windows[0]->rect.top < mouse->y && g_away_item_windows[5]->rect.bottom > mouse->y) {
         g_vmstate->selectedId = g_away_person;
         g_vmstate->selected = (Object *)object_find(g_away_person);
-        result = object_perform_action(g_vmstate->teamLead, 1, g_away_person, target_id, mouse->x, mouse->y);
+        result = object_perform_action(g_vmstate->teamLead, ENT_GET, g_away_person, target_id, mouse->x, mouse->y);
         if (result != 0) {
           awayteam_say_fail_line(result, 1);
         }
@@ -1664,10 +1664,10 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
         if (hit != 0) {
           if (hit == g_vmstate->teamLead) {
             target_id = g_away_selected_item != 0 ? g_away_selected_item->id : -1;
-            g_vmstate->selected->queue_op(2);
+            g_vmstate->selected->queue_op(QUEUE_FLUSH);
             g_vmstate->selectedId = g_away_person;
             g_vmstate->selected = (Object *)object_find(g_away_person);
-            result = object_perform_action(g_vmstate->teamLead, 0, g_away_person, target_id, mouse->x, mouse->y);
+            result = object_perform_action(g_vmstate->teamLead, ENT_USE, g_away_person, target_id, mouse->x, mouse->y);
             if (g_away_selected_item != 0) {
               result |= FAIL_OTHER_OBJECT;
             }
@@ -1679,12 +1679,12 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
           else {
             target_id = hit->id;
             if (g_vmstate->teamLead != 0) {
-              g_vmstate->selected->queue_op(2);
+              g_vmstate->selected->queue_op(QUEUE_FLUSH);
               g_vmstate->selectedId = g_away_person;
               g_vmstate->selected = object_find(g_away_person);
-              result = object_perform_action(g_vmstate->teamLead, 0, g_away_person, target_id, mouse->x, mouse->y);
+              result = object_perform_action(g_vmstate->teamLead, ENT_USE, g_away_person, target_id, mouse->x, mouse->y);
               if (g_away_selected_item != 0) {
-                if (g_away_selected_item->id == TOOL_TRICORDER && !(result & RESULT_RAN)) {
+                if (g_away_selected_item->id == OBJECT_TRICORDER && !(result & RESULT_RAN)) {
                   result |= FAIL_TRICORDER;
                   if (g_away_tricorder_sound == 0) {
                     g_away_tricorder_sound = sound_load_sample("tricordr.rac", 0, 0);
@@ -1731,40 +1731,40 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
     switch (g_away_verb) {
     case VERB_WALK:
       if (!g_vmstate->startup.argument_20) {
-        g_vmstate->selected->queue_op(2);
+        g_vmstate->selected->queue_op(QUEUE_FLUSH);
         g_vmstate->selectedId = g_away_person;
         g_vmstate->selected = object_find(g_away_person);
         if (picked->walkType == 2 && picked->width > 1) {
-          result = object_perform_action(0, 4, g_away_person, -1, mouse->x, mouse->y);
+          result = object_perform_action(0, ACTION_WALK, g_away_person, -1, mouse->x, mouse->y);
         }
         else {
-          result = object_perform_action(picked, 4, g_away_person, tool_id, mouse->x, mouse->y);
+          result = object_perform_action(picked, ACTION_WALK, g_away_person, tool_id, mouse->x, mouse->y);
         }
         if (result != 0) {
           awayteam_say_fail_line(result, 4);
         }
       }
       else if (picked->walkType == 2) {
-        g_vmstate->selected->queue_op(2);
+        g_vmstate->selected->queue_op(QUEUE_FLUSH);
         g_vmstate->selectedId = g_away_person;
         g_vmstate->selected = object_find(g_away_person);
-        result = object_perform_action(picked, 0, g_away_person, tool_id, mouse->x, mouse->y);
+        result = object_perform_action(picked, ENT_USE, g_away_person, tool_id, mouse->x, mouse->y);
         if (result != 0) {
           awayteam_say_fail_line(result, 0);
         }
       }
       break;
     case VERB_LOOK:
-      g_vmstate->selected->queue_op(2);
+      g_vmstate->selected->queue_op(QUEUE_FLUSH);
       if (g_vmstate->startup.argument_20 && g_vmstate->teamLead->walkType == 2) {
         g_vmstate->selectedId = g_away_person;
         g_vmstate->selected = object_find(g_away_person);
-        object_perform_action(g_vmstate->teamLead, 0, g_away_person, -1, mouse->x, mouse->y);
+        object_perform_action(g_vmstate->teamLead, ENT_USE, g_away_person, -1, mouse->x, mouse->y);
       }
       else {
         g_vmstate->selectedId = g_away_person;
         g_vmstate->selected = object_find(g_away_person);
-        result = object_perform_action(g_vmstate->teamLead, 2, g_away_person, -1, mouse->x, mouse->y);
+        result = object_perform_action(g_vmstate->teamLead, ENT_LOOK, g_away_person, -1, mouse->x, mouse->y);
         if (result != 0) {
           awayteam_say_fail_line(result, 2);
         }
@@ -1779,12 +1779,12 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
         g_away_click_lock = 0;
       }
       else {
-        g_vmstate->selected->queue_op(2);
+        g_vmstate->selected->queue_op(QUEUE_FLUSH);
         g_vmstate->selectedId = g_away_person;
         g_vmstate->selected = object_find(g_away_person);
-        result = object_perform_action(picked, 0, g_away_person, g_away_selected_item->id, mouse->x, mouse->y);
+        result = object_perform_action(picked, ENT_USE, g_away_person, g_away_selected_item->id, mouse->x, mouse->y);
         if (g_away_selected_item != 0) {
-          if (g_away_selected_item->id == TOOL_TRICORDER && !(result & RESULT_RAN)) {
+          if (g_away_selected_item->id == OBJECT_TRICORDER && !(result & RESULT_RAN)) {
             result |= FAIL_TRICORDER;
             if (g_away_tricorder_sound == 0) {
               g_away_tricorder_sound = sound_load_sample("tricordr.rac", 0, 0);
@@ -1805,10 +1805,10 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
       break;
     case VERB_TALK:
       tool_id = g_away_selected_item != 0 ? g_away_selected_item->id : -1;
-      g_vmstate->selected->queue_op(2);
+      g_vmstate->selected->queue_op(QUEUE_FLUSH);
       g_vmstate->selectedId = g_away_person;
       g_vmstate->selected = object_find(g_away_person);
-      result = object_perform_action(g_vmstate->teamLead, 5, g_away_person, tool_id, mouse->x, mouse->y);
+      result = object_perform_action(g_vmstate->teamLead, ACTION_TALK, g_away_person, tool_id, mouse->x, mouse->y);
       if (result != 0) {
         awayteam_say_fail_line(result, 5);
       }
@@ -1818,10 +1818,10 @@ int awayteam_handle_action_event(NewwinsWindow *window, WinHandler *handler, Win
   else {
     if (g_away_verb == VERB_WALK) {
       if (!g_vmstate->startup.argument_20) if (g_vmstate->selected->flags.packed & OBJ_ACTIVE) {
-        g_vmstate->selected->queue_op(2);
+        g_vmstate->selected->queue_op(QUEUE_FLUSH);
         g_vmstate->selectedId = g_away_person;
         g_vmstate->selected = object_find(g_away_person);
-        result = object_perform_action(picked, 4, g_away_person, -1, mouse->x, mouse->y);
+        result = object_perform_action(picked, ACTION_WALK, g_away_person, -1, mouse->x, mouse->y);
         if (result != 0) {
           awayteam_say_fail_line(result, 4);
         }
@@ -1942,15 +1942,15 @@ int awayteam_contact_ship(void)
   sound_play(g_away_combadge_sound, sound_get_volume());
   {
   QuestionWindow *question = new ("..\\objects\\awayteam.cpp", 0x553)
-      QuestionWindow(0x140, 200, "Do you wish to contact the ship?", g_away_contact_answers, TOOL_COMMBADGE, 0);
-  answer = newwins_run_window_events(question, 1);
+      QuestionWindow(0x140, 200, "Do you wish to contact the ship?", g_away_contact_answers, OBJECT_COMMUNICATOR, 0);
+  answer = newwins_run_window_events(question, RUN_LOOP_RESTING);
   delete question;
   }
   if (answer == 0) {
-    Object *badge = object_find(TOOL_COMMBADGE);
+    Object *badge = object_find(OBJECT_COMMUNICATOR);
     g_vmstate->selectedId = g_away_person;
     g_vmstate->selected = object_find(g_away_person);
-    object_perform_action(badge, 0, g_away_person, -1, -1, -1);
+    object_perform_action(badge, ENT_USE, g_away_person, -1, -1, -1);
     return 0;
   }
   return EVENT_DONE;
@@ -2107,7 +2107,7 @@ int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, WinInpu
     if (handler->arg < g_away_items_used) {
       Sprite *icon = g_away_items[g_away_first_item + handler->arg].sprite;
       if (icon->get_flags() & 1) {
-        if (g_away_selected_item == 0 && g_away_verb == VERB_LOOK && g_away_items[g_away_first_item + handler->arg].id == TOOL_TRICORDER) {
+        if (g_away_selected_item == 0 && g_away_verb == VERB_LOOK && g_away_items[g_away_first_item + handler->arg].id == OBJECT_TRICORDER) {
           tricord_run(g_vmstate->world, 0x8000);
         }
         else if ((g_away_selected_item != 0 && g_away_verb == VERB_USE) || g_away_verb == VERB_LOOK) {
@@ -2143,7 +2143,7 @@ int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, WinInpu
         Object *target = object_find(g_away_items[g_away_first_item + handler->arg].id);
         g_vmstate->selectedId = g_away_person;
         g_vmstate->selected = object_find(g_away_person);
-        object_perform_action(target, 0, g_away_person, -1, mouse->x, mouse->y);
+        object_perform_action(target, ENT_USE, g_away_person, -1, mouse->x, mouse->y);
       }
     }
     break;
@@ -2237,7 +2237,7 @@ void awayteam_inventory_add(int id)
   else {
     items = g_away_items;
   }
-  if (id == TOOL_PHASER) {
+  if (id == OBJECT_PHASER) {
     if (!(g_away_phaser_panel == 0 || g_away_phaser_slider != 0)) {
       delete g_away_phaser_panel;
       g_away_phaser_panel = new ("..\\objects\\awayteam.cpp", 0x6cc) NewwinsWindow(g_away_hud_window, 0x19a, 0x191, 0x27f, 0x1a4, 0);
@@ -2292,7 +2292,7 @@ void awayteam_inventory_remove(int id)
       else if (&g_away_items[g_away_items_used] == g_away_selected_item) {
         g_away_selected_item = &g_away_items[i];
       }
-      if (id == TOOL_PHASER) {
+      if (id == OBJECT_PHASER) {
         delete g_away_phaser_panel;
         g_away_phaser_panel = new ("..\\objects\\awayteam.cpp", 0x70f) NewwinsWindow(g_away_hud_window, 0x19a, 0x191, 0x27f, 0x1a4, 0);
         g_away_phaser_slider = 0;
@@ -2459,7 +2459,7 @@ void awayteam_create_hud_windows(NewwinsWindow *screen)
   g_away_phaser_slider = 0;
   g_away_phaser_panel = new ("..\\objects\\awayteam.cpp", 0x789) NewwinsWindow(screen, 0x19a, 0x191, 0x27f, 0x1a4, 0);
   for (i = 0; i < g_away_items_used; ++i) {
-    if (g_away_items[i].id == TOOL_PHASER) {
+    if (g_away_items[i].id == OBJECT_PHASER) {
       ADD_HANDLER(g_away_phaser_panel, handler, WIN_ENTER, 0, awayteam_phaser_hover);
       ADD_HANDLER(g_away_phaser_panel, handler, WIN_LEAVE, 1, awayteam_phaser_hover);
       ADD_HANDLER(g_away_phaser_panel, handler, WIN_PRESS, 0, awayteam_phaser_slide);
@@ -2490,7 +2490,7 @@ int awayteam_world_tick(NewwinsWindow *window, WinHandler *handler, WinInput *in
     g_away_in_world_tick = 1;
     if (event->key != 1) {
       if (object_queue_nonempty()) {
-        ((Object *)0)->queue_op(1);
+        ((Object *)0)->queue_op(QUEUE_RUN);
       }
       if (!g_vmstate->flag0) {
         object_timer_tick();
@@ -2829,7 +2829,7 @@ int away_mission_loop(int beam_in)
         destination.y = action->y;
         Object *walker = object_find(action->object);
         if (walker->walk_to(&destination, object_walk_done) == 0) {
-          walker->queue_op(0);
+          walker->queue_op(QUEUE_RUN_DELAYED);
         }
       }
     }

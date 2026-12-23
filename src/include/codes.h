@@ -192,8 +192,14 @@ enum KeyCode {
 };
 enum { CHAR_BACKSPACE = 8, CHAR_ENTER = 0xd, CHAR_ESC = 0x1b };
 
-/** The crew's hand-held items. */
-enum { OBJECT_MEDICAL_TRICORDER = 0x7000, OBJECT_TRICORDER = 0x7001, OBJECT_PHASER = 0x7003, OBJECT_MEDICAL_KIT = 0x7004 };
+/** The crew's hand-held items (names of the objects in w0070obj.bst) [data]. */
+enum { OBJECT_MEDICAL_TRICORDER = 0x7000, OBJECT_TRICORDER = 0x7001, OBJECT_COMMUNICATOR = 0x7002, OBJECT_PHASER = 0x7003, OBJECT_MEDICAL_KIT = 0x7004 };
+/** Objects of the ship's world 0x5f that the engine knows (names in w5f*obj.bst) [data]. */
+enum {
+    OBJECT_ENTERPRISE = 0x5f0100,  /**< its universe position is the ship's */
+    OBJECT_STARFLEET = 0x5f0106,   /**< "Admiral Reddreck" */
+    OBJECT_TBAK = 0x5f0401, OBJECT_DID_ROMULAN_INVASION = 0x5f0605, OBJECT_DID_CHODAK_INVASION = 0x5f0606
+};
 
 /** Pages of the tactical screen (g_space_page), by their tabs. */
 enum SpacePage {
@@ -314,6 +320,61 @@ enum WindowRun {
 };
 /** File kinds of sprite_file_name: .SPR, .SPC, .SPT. */
 enum { SPRITE_FILE_SPR = 0, SPRITE_FILE_SPC = 1, SPRITE_FILE_SPT = 2 };
+
+/** What the space camera does with its ship: the index into g_camera_update_funcs (DOS 0x167e98) [data]. */
+enum CameraMode {
+    CAMERA_FRONT = 0,   /**< ahead of the ship, looking back */
+    CAMERA_PORT = 1,
+    CAMERA_STARBOARD = 2,
+    CAMERA_TOP = 3,
+    CAMERA_BOTTOM = 4,
+    CAMERA_BEHIND_TURRET = 5,
+    CAMERA_TORPEDO = 6,
+    CAMERA_ALL_SHIPS = 7,
+    CAMERA_FLY_IN = 8,
+    CAMERA_ROLL_ORBIT = 9,
+    CAMERA_YAW_ORBIT = 10,
+    CAMERA_HOLD = 11,
+    CAMERA_OVER_SHOULDER = 12,
+    CAMERA_STATIC_FIRST = 13,
+    CAMERA_USER_ORBIT = 14,
+    CAMERA_STATIC_SECOND = 15,
+    CAMERA_AIM_AT_TARGET = 16,   /**< camera_aim_at_target: stays and turns to the ship */
+    CAMERA_TURRET = 17,   /**< starts behind the turret, then CAMERA_AIM_AT_TARGET */
+    CAMERA_REAR_CHASE = 18
+};
+/** What happened to a ship that the camera may want to show: the index into g_camera_mode_params (DOS 0x167da4), which gives the CameraMode. */
+enum CameraEvent { CAMERA_ON_SHIP_FIRES = 0, CAMERA_ON_SHIP_DESTROYED = 2, CAMERA_ON_SHIP_HIT = 3, CAMERA_ON_SHIP_STEERS = 4, CAMERA_ON_SHIP_CLOAKS = 5 };
+/** How much such a shot matters; CombatShip::view_flags gives the low bits. */
+enum CameraRank {
+    CAMERA_RANK_STEERS = 0x2000, CAMERA_RANK_FIRES = 0x4000, CAMERA_RANK_HIT = 0x8000, CAMERA_RANK_CLOAKS = 0x10000, CAMERA_RANK_DESTROYED = 0x40000
+};
+/** Flags of cpputils_show_picture. */
+enum PictureFlags {
+    PICTURE_PALETTE = 1,           /**< the file starts with a palette */
+    PICTURE_128_COLOURS = 2,       /**< of 128 colours instead of 256 */
+    PICTURE_RESET_PALETTE = 0x20, PICTURE_KEEP_SCREEN = 0x40,
+    PICTURE_SKIP_PALETTE = 0x80    /**< do not use the file's palette */
+};
+/** sounds_fade: which way, and what. */
+enum { FADE_IN = 1, FADE_OUT = 2 };
+enum { FADE_SOUND = 1, FADE_SCREEN = 2 };
+/** AudioCueDef::speaker_id: one speaker says one thing at a time.  0..6 are the crew by object id. */
+enum { SPEAKER_COMPUTER = 7, SPEAKER_SOUND = 8 };
+/** Operations of Object::queue_op. */
+enum QueueOp {
+    QUEUE_RUN_DELAYED = 0,         /**< run the delayed actions whose actor is the object */
+    QUEUE_RUN = 1,                 /**< run and empty the object queue */
+    QUEUE_FLUSH = 2,               /**< drop the delayed actions whose actor is the object (and stand its sprite) */
+    QUEUE_CLEAR = 3                /**< drop every queued action */
+};
+/** How awaycurs_find_region_at picks the region of a point; a region is walkable when its flag byte is 1. */
+enum RegionPick {
+    REGION_WALKABLE_ONLY = 0, REGION_AT_POINT = 1,
+    REGION_NEAREST = 2             /**< if there is none at the point, search up to 10 pixels around it */
+};
+/** The sound system's full volume. */
+#define FULL_VOLUME 0x7fff
 
 /** How loud the background tracks play: half of the sound system's full volume 0x7fff. */
 #define AMBIENT_VOLUME 0x3fff

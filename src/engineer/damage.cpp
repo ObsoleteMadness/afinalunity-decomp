@@ -141,7 +141,7 @@ void damage_apply_beam_hit(SHIPUNIT *engineering_address, int shield_number, int
         state.feedback_unit = damage_unit_concussion(state.units);
         if (state.feedback_unit && state.play_audio)
           damage_play_unit_alert(state.feedback_unit);
-        camera_request(state.ship, 3, state.ship->view_flags | 0x8000);
+        camera_request(state.ship, CAMERA_ON_SHIP_HIT, state.ship->view_flags | CAMERA_RANK_HIT);
       } else if (state.play_audio) {
         sound_cue_play(CUE_NO_DAMAGE, 0);
       }
@@ -152,9 +152,9 @@ void damage_apply_beam_hit(SHIPUNIT *engineering_address, int shield_number, int
         fx_apply_damage_texture(state.ship, util_random_below(state.ship->damage_effects->count - 1));
       if (state.play_audio) {
         if (CLOCK_NOW() & 1)
-          units_control_audio("hullhit1.mac", 2, 8, 1, shiploop_get_sound_volume());
+          units_control_audio("hullhit1.mac", UNIT_AUDIO_STREAM, SPEAKER_SOUND, 1, shiploop_get_sound_volume());
         else
-          units_control_audio("hullhit2.mac", 2, 8, 1, shiploop_get_sound_volume());
+          units_control_audio("hullhit2.mac", UNIT_AUDIO_STREAM, SPEAKER_SOUND, 1, shiploop_get_sound_volume());
       }
 
       hit_power -= state.shield->power;
@@ -201,7 +201,7 @@ void damage_apply_beam_hit(SHIPUNIT *engineering_address, int shield_number, int
               state.damage_amount = state.damaged_unit->damage_capacity;
             crt_sprintf(state.message, "Unit %s damaged", state.damaged_unit->name);
             scanner_add_message(g_scanner_channel, state.message);
-            camera_request(engineering_address->ship, 3, state.ship->view_flags | 0x8000);
+            camera_request(engineering_address->ship, CAMERA_ON_SHIP_HIT, state.ship->view_flags | CAMERA_RANK_HIT);
             state.damaged_unit->damage += state.damage_amount;
             if (state.damaged_unit->damage > state.damaged_unit->damage_capacity)
               state.damaged_unit->damage = state.damaged_unit->damage_capacity;
@@ -285,16 +285,16 @@ void damage_apply_torpedo_hit(SHIPUNIT *ship_ptr, int shield_num, int unused_arg
     }
     if (is_player) {
       if (CLOCK_NOW() & 1) {
-        units_control_audio("hullhit1.mac", 2, 8, 1, shiploop_get_sound_volume());
+        units_control_audio("hullhit1.mac", UNIT_AUDIO_STREAM, SPEAKER_SOUND, 1, shiploop_get_sound_volume());
       } else {
-        units_control_audio("hullhit2.mac", 2, 8, 1, shiploop_get_sound_volume());
+        units_control_audio("hullhit2.mac", UNIT_AUDIO_STREAM, SPEAKER_SOUND, 1, shiploop_get_sound_volume());
       }
     }
     int deck_group;
     if (shield_unit->damage >= shield_unit->damage_capacity - 5 &&
         ((0.0f < ship_obj->speed) ? ship_obj->speed : -ship_obj->speed) < 1.0) {
       if (roll < 0x32) {
-        camera_request(ship_obj, 2, ship_obj->view_flags | 0x40000);
+        camera_request(ship_obj, CAMERA_ON_SHIP_DESTROYED, ship_obj->view_flags | CAMERA_RANK_DESTROYED);
         fx_ship_destroyed(ship_obj);
         ai_ship_reports(ship_obj);
         return;
@@ -350,7 +350,7 @@ void damage_apply_torpedo_hit(SHIPUNIT *ship_ptr, int shield_num, int unused_arg
     }
     crt_sprintf(msg_buf, "Unit %s damaged by photon blast.", hit_unit);
     scanner_add_message(g_scanner_channel, msg_buf);
-    camera_request(ship_obj, 3, ship_obj->view_flags | 0x8000);
+    camera_request(ship_obj, CAMERA_ON_SHIP_HIT, ship_obj->view_flags | CAMERA_RANK_HIT);
   } else {
     shield_unit->power -= 0x19;
     if (g_unit_damage_deadlines[g_scanner_channel] < g_game_clock) {
@@ -418,7 +418,7 @@ void damage_roll_system_failures(SHIPUNIT *ship_ptr, int check_fps)
   }
   if ((int)util_random_below(100) < 0x14) {
     scanner_add_message(g_scanner_channel, "Shields temporarily offline");
-    camera_request(ship_ptr->ship, 3, ship_obj->view_flags | 0x8000);
+    camera_request(ship_ptr->ship, CAMERA_ON_SHIP_HIT, ship_obj->view_flags | CAMERA_RANK_HIT);
     if (is_player) {
       sound_cue_play(CUE_SHIELDS_FAILED, 0);
     } else {
@@ -456,7 +456,7 @@ void damage_roll_system_failures(SHIPUNIT *ship_ptr, int check_fps)
   }
   if ((int)util_random_below(100) < 0xf) {
     scanner_add_message(g_scanner_channel, "All major systems offline");
-    camera_request(ship_ptr->ship, 3, ship_obj->view_flags | 0x8000);
+    camera_request(ship_ptr->ship, CAMERA_ON_SHIP_HIT, ship_obj->view_flags | CAMERA_RANK_HIT);
     if (is_player) {
       sound_cue_play(CUE_DAMAGE_ALL_DECKS, 1);
       sound_cue_queue(CUE_WE_HAVE_EMERGENCY, 1);
@@ -486,7 +486,7 @@ void damage_roll_system_failures(SHIPUNIT *ship_ptr, int check_fps)
   }
   if ((int)util_random_below(100) < 0x14) {
     scanner_add_message(g_scanner_channel, "Warp reactor down");
-    camera_request(ship_ptr->ship, 3, ship_obj->view_flags | 0x8000);
+    camera_request(ship_ptr->ship, CAMERA_ON_SHIP_HIT, ship_obj->view_flags | CAMERA_RANK_HIT);
     if (ship_ptr->ship_class == SHIP_ENTERPRISE) {
       unit = &ship_ptr->units[ENT_WARP_CORE];
     } else {
@@ -502,7 +502,7 @@ void damage_roll_system_failures(SHIPUNIT *ship_ptr, int check_fps)
   }
   if ((int)util_random_below(100) < 0x14) {
     scanner_add_message(g_scanner_channel, "Fusion reactor down");
-    camera_request(ship_ptr->ship, 3, ship_obj->view_flags | 0x8000);
+    camera_request(ship_ptr->ship, CAMERA_ON_SHIP_HIT, ship_obj->view_flags | CAMERA_RANK_HIT);
     if (ship_ptr->ship_class == SHIP_ENTERPRISE) {
       unit = &ship_ptr->units[ENT_FUSION_REACTOR];
     } else {
@@ -517,7 +517,7 @@ void damage_roll_system_failures(SHIPUNIT *ship_ptr, int check_fps)
     CLEAR_POWER_GAUGE(unit);
   }
   if ((int)util_random_below(100) < 0xf) {
-    camera_request(ship_obj, 2, ship_obj->view_flags | 0x40000);
+    camera_request(ship_obj, CAMERA_ON_SHIP_DESTROYED, ship_obj->view_flags | CAMERA_RANK_DESTROYED);
     fx_ship_destroyed(ship_obj);
   }
   ai_ship_reports(ship_obj);

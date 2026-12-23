@@ -11,9 +11,6 @@
 
 /** Object ids the HUD treats specially. */
 #define LAST_CREW_ID 0x10
-#define TOOL_TRICORDER 0x7001
-#define TOOL_COMMBADGE 0x7002
-#define TOOL_PHASER 0x7003
 
 /** One tool of the inventory row (0xc bytes). */
 struct AwayItem {

@@ -355,17 +355,17 @@ void object_read_diff_chunks(FILE *file)
 
     diff = 0;
     last = 0;
-    fread(&chunk, 4, 1, file);
+    fread(&chunk, sizeof(chunk), 1, file);
     if (chunk != 0x1010101) {
         trace("Incorrect chunk identifier.\n");
         return;
     }
-    fread(&g_game_clock, 4, 1, file);
+    fread(&g_game_clock, sizeof(g_game_clock), 1, file);
     if (g_diff_chain) {
         object_free_diffs();
     }
     for (;;) {
-        read = fread(&kind, 4, 1, file);
+        read = fread(&kind, sizeof(kind), 1, file);
         if (read == 0) {
             return;
         }
@@ -1097,16 +1097,16 @@ void diff_save(FILE *file)
     tag = 0x10101010;
     fwrite(&tag, sizeof(tag), 1, file);
     fwrite(&g_vmstate->flag0, 1, 1, file);
-    fwrite(&g_vmstate->phaserSetting, 4, 1, file);
-    fwrite(&g_vmstate->selectedId, 4, 1, file);
-    fwrite(&g_vmstate->teamLeadId, 4, 1, file);
-    fwrite(&g_vmstate->screen, 4, 1, file);
-    fwrite(&g_vmstate->world, 4, 1, file);
-    fwrite(&g_vmstate->nextEntrance, 4, 1, file);
-    fwrite(&g_vmstate->entrance, 4, 1, file);
-    fwrite(&g_vmstate->beamScreen, 4, 1, file);
-    fwrite(&g_vmstate->beamWorld, 4, 1, file);
-    fwrite(&g_vmstate->beamEntrance, 4, 1, file);
+    fwrite(&g_vmstate->phaserSetting, sizeof(g_vmstate->phaserSetting), 1, file);
+    fwrite(&g_vmstate->selectedId, sizeof(g_vmstate->selectedId), 1, file);
+    fwrite(&g_vmstate->teamLeadId, sizeof(g_vmstate->teamLeadId), 1, file);
+    fwrite(&g_vmstate->screen, sizeof(g_vmstate->screen), 1, file);
+    fwrite(&g_vmstate->world, sizeof(g_vmstate->world), 1, file);
+    fwrite(&g_vmstate->nextEntrance, sizeof(g_vmstate->nextEntrance), 1, file);
+    fwrite(&g_vmstate->entrance, sizeof(g_vmstate->entrance), 1, file);
+    fwrite(&g_vmstate->beamScreen, sizeof(g_vmstate->beamScreen), 1, file);
+    fwrite(&g_vmstate->beamWorld, sizeof(g_vmstate->beamWorld), 1, file);
+    fwrite(&g_vmstate->beamEntrance, sizeof(g_vmstate->beamEntrance), 1, file);
     diff_write_lists(file);
 
     tag = 0x02020202;
@@ -1148,7 +1148,7 @@ void diff_save(FILE *file)
     diff_write_list_member(file, (SavedListNode *)g_vmstate->unused_b4, 0x10);
     diff_write_list_member(file, 0, 0x11);
     fwrite(&g_vmstate->unused_60, 1, 1, file);
-    fwrite(&g_vmstate->unused_64, 4, 1, file);
+    fwrite(&g_vmstate->unused_64, sizeof(g_vmstate->unused_64), 1, file);
     fwrite(g_vmstate->unused_68, sizeof(g_vmstate->unused_68), 1, file);
     fwrite(&g_vmstate->unused_b8, 1, 1, file);
     if (g_vmstate->unused_bc != 0)
@@ -1156,10 +1156,10 @@ void diff_save(FILE *file)
     else
         value = -1;
     fwrite(&value, sizeof(value), 1, file);
-    fwrite(&g_vmstate->unused_c4, 4, 1, file);
-    fwrite(&g_vmstate->unused_c0, 4, 1, file);
+    fwrite(&g_vmstate->unused_c4, sizeof(g_vmstate->unused_c4), 1, file);
+    fwrite(&g_vmstate->unused_c0, sizeof(g_vmstate->unused_c0), 1, file);
     fwrite(g_vmstate->unused_c8, sizeof(g_vmstate->unused_c8), 1, file);
-    fwrite(&g_vmstate->hintLevel, 4, 1, file);
+    fwrite(&g_vmstate->hintLevel, sizeof(g_vmstate->hintLevel), 1, file);
     trigger_save(file);
     for (node = (SavedListNode *)g_vmstate->textLog; node != 0; node = node->next) {
         line = (char *)node->data;
@@ -1268,7 +1268,7 @@ void diff_load(FILE *file)
         object = node->data;
         if (object->sprite != 0 && object->spriteKind == 1) {
             if (object->sprite->has_path()) {
-                object->queue_op(2);
+                object->queue_op(QUEUE_FLUSH);
             }
         }
     }
@@ -1277,24 +1277,24 @@ void diff_load(FILE *file)
     diff_unload_before_load();
     object_unload_all();
     object_read_diff_chunks(file);
-    fread(&n, 4, 1, file);
+    fread(&n, sizeof(n), 1, file);
     if (n != 0x10101010) {
         trace("Didn't find correct chunk id.\n");
         return;
     }
     fread(&g_vmstate->flag0, 1, 1, file);
-    fread(&g_vmstate->phaserSetting, 4, 1, file);
-    fread(&selected, 4, 1, file);
+    fread(&g_vmstate->phaserSetting, sizeof(g_vmstate->phaserSetting), 1, file);
+    fread(&selected, sizeof(selected), 1, file);
     g_vmstate->selectedId = -1;
     g_vmstate->selected = 0;
-    fread(&g_vmstate->teamLeadId, 4, 1, file);
-    fread(&g_vmstate->screen, 4, 1, file);
-    fread(&g_vmstate->world, 4, 1, file);
-    fread(&g_vmstate->nextEntrance, 4, 1, file);
-    fread(&g_vmstate->entrance, 4, 1, file);
-    fread(&g_vmstate->beamScreen, 4, 1, file);
-    fread(&g_vmstate->beamWorld, 4, 1, file);
-    fread(&g_vmstate->beamEntrance, 4, 1, file);
+    fread(&g_vmstate->teamLeadId, sizeof(g_vmstate->teamLeadId), 1, file);
+    fread(&g_vmstate->screen, sizeof(g_vmstate->screen), 1, file);
+    fread(&g_vmstate->world, sizeof(g_vmstate->world), 1, file);
+    fread(&g_vmstate->nextEntrance, sizeof(g_vmstate->nextEntrance), 1, file);
+    fread(&g_vmstate->entrance, sizeof(g_vmstate->entrance), 1, file);
+    fread(&g_vmstate->beamScreen, sizeof(g_vmstate->beamScreen), 1, file);
+    fread(&g_vmstate->beamWorld, sizeof(g_vmstate->beamWorld), 1, file);
+    fread(&g_vmstate->beamEntrance, sizeof(g_vmstate->beamEntrance), 1, file);
     if (g_vmstate->phaser_map != 0) {
         mem_free(g_vmstate->phaser_map, "..\\newobj\\diff.cpp", 0x5e9);
     }
@@ -1316,7 +1316,7 @@ void diff_load(FILE *file)
         g_vmstate->awayTeam = lists_append(g_vmstate->awayTeam, g_vmstate->selected);
     }
     g_away_person = selected;
-    fread(&n, 4, 1, file);
+    fread(&n, sizeof(n), 1, file);
     if (n != 0x02020202) {
         trace("Didn't find correct chunk id.\n");
         return;
@@ -1360,7 +1360,7 @@ void diff_load(FILE *file)
             }
         }
     } while (record.id != -1 && n == 1);
-    fread(&n, 4, 1, file);
+    fread(&n, sizeof(n), 1, file);
     if (n != 0x20202020) {
         trace("Didn't find correct chunk id.\n");
         return;
@@ -1388,7 +1388,7 @@ void diff_load(FILE *file)
                     if (!lists_find_node(g_vmstate->lists[L_INVENTORY], object)) {
                         g_vmstate->lists[L_INVENTORY] = lists_append(g_vmstate->lists[L_INVENTORY], object);
                         object->flags.packed |= OBJ_CARRIED;
-                        if (object->id != 0x7002) {
+                        if (object->id != OBJECT_COMMUNICATOR) {
                             awayteam_inventory_add(object->id);
                         }
                         object->x = -1;
@@ -1465,19 +1465,19 @@ void diff_load(FILE *file)
         }
     } while (member.list_kind != 0x11 && n == 1);
     fread(&g_vmstate->unused_60, 1, 1, file);
-    fread(&g_vmstate->unused_64, 4, 1, file);
-    fread(g_vmstate->unused_68, 0xc, 1, file);
+    fread(&g_vmstate->unused_64, sizeof(g_vmstate->unused_64), 1, file);
+    fread(g_vmstate->unused_68, sizeof(g_vmstate->unused_68), 1, file);
     fread(&g_vmstate->unused_b8, 1, 1, file);
-    fread(&value, 4, 1, file);
+    fread(&value, sizeof(value), 1, file);
     if (value != -1) {
         g_vmstate->unused_bc = object_find(value);
     } else {
         g_vmstate->unused_bc = 0;
     }
-    fread(&g_vmstate->unused_c4, 4, 1, file);
-    fread(&g_vmstate->unused_c0, 4, 1, file);
-    fread(g_vmstate->unused_c8, 8, 1, file);
-    fread(&g_vmstate->hintLevel, 4, 1, file);
+    fread(&g_vmstate->unused_c4, sizeof(g_vmstate->unused_c4), 1, file);
+    fread(&g_vmstate->unused_c0, sizeof(g_vmstate->unused_c0), 1, file);
+    fread(g_vmstate->unused_c8, sizeof(g_vmstate->unused_c8), 1, file);
+    fread(&g_vmstate->hintLevel, sizeof(g_vmstate->hintLevel), 1, file);
     if (g_vmstate->awayTeam != 0) {
         byte placement = g_vmstate->startup.argument_20 ? (char)1 : (char)0;
 
@@ -1523,7 +1523,7 @@ void diff_load(FILE *file)
                     int scale;
 
                     object->sprite->place_at(object->x, object->y, object->region);
-                    awaycurs_depth_scale_at(2, object->x, object->y, &object->region, &scale);
+                    awaycurs_depth_scale_at(REGION_NEAREST, object->x, object->y, &object->region, &scale);
                     object->sprite->set_scale(scale);
                 }
 #if defined(PLATFORM_MAC)
@@ -1554,7 +1554,7 @@ void diff_load(FILE *file)
     }
     trigger_load_saved(file);
     for (;;) {
-        fread(&value, 4, 1, file);
+        fread(&value, sizeof(value), 1, file);
         if (value == -1) {
             break;
         }

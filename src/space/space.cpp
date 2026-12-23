@@ -576,7 +576,7 @@ int space_run_combat(void)
   }
   scanner_queue_ship_texts();
   camera_reset_view();
-  camera_cut_to(g_combat_state->player,0);
+  camera_cut_to(g_combat_state->player,CAMERA_FRONT);
   if (g_space_env != 0 && g_space_env->open == 0) {
     mech_space_toggle_button(g_space_env->toggles);
   }
@@ -663,7 +663,7 @@ bool space_combat_close(void)
   mem_free(g_space_env->labels[0].text,"..\\space\\space.cpp",0x1ae);
   dbgmenu_tools_memory_sanity_check();
   key_disable_held();
-  units_control_audio(0,3,8,0,shiploop_get_sound_volume());
+  units_control_audio(0,UNIT_AUDIO_STOP_ALL,SPEAKER_SOUND,0,shiploop_get_sound_volume());
   audio_shutdown_stub();
   if (!g_mono_modal_flag) {
     for (i = 0; i < g_combat_state->ship_count; i++) {
@@ -770,7 +770,7 @@ bool space_combat_open(void)
   if (!spcutil_init_panels()) {
     FATAL_ERROR("LoadScreens failed", "..\\space\\space.cpp", 0x28d);
   }
-  units_control_audio("ENTERPRI.RAC",0,8,1,shiploop_get_sound_volume());
+  units_control_audio("ENTERPRI.RAC",UNIT_AUDIO_AMBIENT,SPEAKER_SOUND,1,shiploop_get_sound_volume());
   geoload_create_combat();
   if ((g_viewscr_trigger_arg != -1) && (g_viewscr_trigger_arg != 0x50)) {
     g_ai_active = 1;

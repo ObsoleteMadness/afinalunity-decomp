@@ -390,7 +390,7 @@ void flight_combined_reactor_output(CombatShip *ship)
     return;
   }
   sound_cue_play(CUE_GET_US_OUT, 0);
-  sounds_fade(2, 2);
+  sounds_fade(FADE_OUT, FADE_SCREEN);
   cpputils_clear_screen(0);
   movie_filename_by_id(util_random_below((g_movie_pick_range >> 0x18) - 1) + 0x15, movieName);
   movie_play(movieName);
@@ -399,7 +399,7 @@ void flight_combined_reactor_output(CombatShip *ship)
   memcpy(&g_palette[PALETTE_UPPER_HALF], pal, PALETTE_BYTES / 2);
   resmgr_free(pal);
   cpputils_show_palette();
-  cpputils_show_picture("cheap.pic", 0x21);
+  cpputils_show_picture("cheap.pic", PICTURE_PALETTE | PICTURE_RESET_PALETTE);
   screen_mark_dirty(0, 0, 0x27f, 0x1df);
   spr1 = new("..\\space\\flight.cpp", 0x75c) Sprite("viewscan.spr", 0);
   spr1->set_layer(0xfffff830);
@@ -434,7 +434,7 @@ void flight_combined_reactor_output(CombatShip *ship)
     shipData->units[ENT_PORT_WARP].power = 0;
     shipData->units[ENT_STARBOARD_WARP].power = 0;
     cpputils_clear_screen(0);
-    cpputils_show_picture("spc00a.pic", 0x61);
+    cpputils_show_picture("spc00a.pic", PICTURE_PALETTE | PICTURE_RESET_PALETTE | PICTURE_KEEP_SCREEN);
     screen_mark_dirty(0, 0, 0x27f, 0x1df);
     g_viewscr_trigger_arg = -1;
     g_space_redraw = 1;

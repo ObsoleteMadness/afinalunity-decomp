@@ -142,7 +142,7 @@ int speeches_announce_hail(void)
     buttons[1] = ignore_btn;
     buttons[2] = 0;
     dlg = new("..\\bridge\\speeches.cpp", 0x82) QuestionWindow(0x80, 0x80, prompt, buttons, 4, 0);
-    choice = newwins_run_window_events(dlg, 1);
+    choice = newwins_run_window_events(dlg, RUN_LOOP_RESTING);
     delete dlg;
     sensor_add_entry("Received Hail", log_msg, 1, 0, 0, -1);
     return (short)choice == 0;
@@ -171,7 +171,7 @@ short speeches_confirm_dialog(char *prompt, char *btn1, char *btn2, int x, int y
   buttons[1] = btn2;
   buttons[2] = 0;
   dlg = new("..\\bridge\\speeches.cpp", 0xcb) QuestionWindow(x, y, prompt, buttons, flags, 0);
-  choice = newwins_run_window_events(dlg, 1);
+  choice = newwins_run_window_events(dlg, RUN_LOOP_RESTING);
   delete dlg;
   return (choice == 0) ? (short)1 : (short)0;
 }

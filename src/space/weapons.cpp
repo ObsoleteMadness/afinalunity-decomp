@@ -659,7 +659,7 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
             else {
               ship->target->flags &= ~SHIP_UNDER_FIRE;
             }
-            camera_request(ship,0,ship->view_flags | 0x4000);
+            camera_request(ship,CAMERA_ON_SHIP_FIRES,ship->view_flags | CAMERA_RANK_FIRES);
             if (ship->ship_class == SHIP_ENTERPRISE) {
               audio_cue_schedule(CUE_TORPEDO_AWAY,0x91,0);
             }
@@ -677,7 +677,7 @@ void weapons_fire_torpedo(CombatShip *ship, char target_lock, int spread)
               else {
                 volume = ((g_weapons_audio_range - distance) / g_weapons_audio_range) * g_sound_volume;
               }
-              units_control_audio((char *)ship->torpedo_sound,1,8,0,(int)volume);
+              units_control_audio((char *)ship->torpedo_sound,UNIT_AUDIO_SAMPLE,SPEAKER_SOUND,0,(int)volume);
             }
           }
         }
@@ -1204,9 +1204,9 @@ void weapons_fire_phasers(CombatShip *ship)
       else {
         volume = *&g_sound_volume * ((8500.0 - range) / 8500.0);
       }
-      units_control_audio((char *)ship->phaser_sound,1,8,0,(int)volume);
+      units_control_audio((char *)ship->phaser_sound,UNIT_AUDIO_SAMPLE,SPEAKER_SOUND,0,(int)volume);
     }
-    camera_request(ship,0,ship->view_flags | 0x4000);
+    camera_request(ship,CAMERA_ON_SHIP_FIRES,ship->view_flags | CAMERA_RANK_FIRES);
   }
 }
 

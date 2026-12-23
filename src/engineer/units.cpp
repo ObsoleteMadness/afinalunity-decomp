@@ -579,9 +579,9 @@ void sound_cue_play(int cue, unsigned char flags)
       if (c->next_time <= g_game_clock)
         if (!audio_speaker_is_busy(c->id)) {
           if (c->sample != 0)
-            units_control_audio(c->sample, 1, c->id, flags, shiploop_get_sound_volume());
+            units_control_audio(c->sample, UNIT_AUDIO_SAMPLE, c->id, flags, shiploop_get_sound_volume());
           else
-            units_control_audio(c->file, 2, c->id, flags, shiploop_get_sound_volume());
+            units_control_audio(c->file, UNIT_AUDIO_STREAM, c->id, flags, shiploop_get_sound_volume());
           c->next_time = g_game_clock + SECONDS(5) + c->gap;
         }
     }

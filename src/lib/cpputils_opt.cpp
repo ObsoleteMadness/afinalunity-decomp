@@ -26,6 +26,7 @@
 #undef g_game_clock
 #include "protos_loose.h"
 #include "draft_compat.h"
+#include "codes.h"
 extern void *g_frame_buffer;  /**< DOS 0x10534c */
 
 extern volatile int g_game_clock;           /**< DOS 0x159554: the game clock, 0x123 units a second */
@@ -154,28 +155,28 @@ void cpputils_show_picture(char *name,int flags)
   char *file;
   int skip;
 
-  if (flags & 0x20) {
+  if (flags & PICTURE_RESET_PALETTE) {
     g_palette_busy = 0;
   }
   cpputils_load_standard_palette();
   file = (char *)resmgr_load(name,&size);
-  if (!(flags & 0x40)) {
+  if (!(flags & PICTURE_KEEP_SCREEN)) {
     cpputils_clear_screen(0x80);
   }
-  if ((flags & 1) && !(flags & 0x80)) {
+  if ((flags & PICTURE_PALETTE) && !(flags & PICTURE_SKIP_PALETTE)) {
     skip = 0x100;
-    if (flags & 2) {
+    if (flags & PICTURE_128_COLOURS) {
       skip = 0x80;
     }
-    if (flags & 0x20) {
+    if (flags & PICTURE_RESET_PALETTE) {
       g_palette_dirty = 1;
     }
     cpputils_set_palette(file,0x80,0,0);
     skip *= 3;
   }
-  else if ((flags & 1) && (flags & 0x80)) {
+  else if ((flags & PICTURE_PALETTE) && (flags & PICTURE_SKIP_PALETTE)) {
     skip = 0x300;
-    if (flags & 2) {
+    if (flags & PICTURE_128_COLOURS) {
       skip = 0x180;
     }
   }

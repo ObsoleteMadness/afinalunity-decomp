@@ -109,7 +109,7 @@ void menu_update_pickup(CombatShip *obj)
     if (vec_distance(obj->position, g_combat_state->player->position) < g_menu_threshold) {
       CombatShip *player = g_combat_state->player;
       if (player->destroyed == 0) {
-        sounds_fade(2, 2);
+        sounds_fade(FADE_OUT, FADE_SCREEN);
         movie_filename_by_id(0x13, movie_name);
         movie_play(movie_name);
         if (!g_movies_enabled) {
@@ -132,7 +132,7 @@ void menu_update_pickup(CombatShip *obj)
         player->angles[2] = 0;
         player->steering.throttle = 0.0f;
         memset(player->trail, 0, 30 * sizeof(ShipPose));
-        camera_cut_to(g_combat_state->player, 0);
+        camera_cut_to(g_combat_state->player, CAMERA_FRONT);
       }
     }
   }

@@ -1180,7 +1180,7 @@ void sounds_fade_volume_step(void)
         g_volume_fade = 0;
     }
     else {
-        if (g_volume_fade == 1) {
+        if (g_volume_fade == FADE_IN) {
             g_volume_level++;
             if (g_volume_level > FadeSteps) {
                 g_volume_fade = 0;
@@ -1215,7 +1215,7 @@ int sounds_fade_palette_step(void)
 
     if (g_display_busy != 0)
         return 0;
-    if (g_palette_fade == 1) {
+    if (g_palette_fade == FADE_IN) {
         if (++g_palette_level > FadeSteps) {
             g_palette_fade = 0;
             return 0;
@@ -1240,16 +1240,16 @@ void sounds_fade(int direction, uint what)
 {
     int next;
 
-    if ((what & 1) != 0) {
+    if ((what & FADE_SOUND) != 0) {
         g_volume_fade = direction;
-        if (direction == 1)
+        if (direction == FADE_IN)
             g_volume_level = 0;
         else
             g_volume_level = FadeSteps;
     }
-    if ((what & 2) != 0) {
+    if ((what & FADE_SCREEN) != 0) {
         g_palette_fade = direction;
-        if (direction == 1)
+        if (direction == FADE_IN)
             g_palette_level = 0;
         else
             g_palette_level = FadeSteps;

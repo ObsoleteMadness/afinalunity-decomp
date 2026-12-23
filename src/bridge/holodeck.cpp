@@ -11,6 +11,7 @@
 #include "newwins.h"
 #include "resmgr.h"
 #include "trace.h"
+#include "codes.h"
 
 class SHIPUNIT;
 int   damage_best_computer_core(SHIPUNIT *systemId);
@@ -105,7 +106,7 @@ int holodeck_run(void)
         sounds_service();
     }
     sound_play(soundOn, sound_get_volume());
-    cpputils_show_picture("holodeck.rm", 3);
+    cpputils_show_picture("holodeck.rm", PICTURE_PALETTE | PICTURE_128_COLOURS);
     screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
     savedPos = g_choice_position;
     g_choice_position.x = 0x32;
@@ -122,7 +123,7 @@ int holodeck_run(void)
     menu->flags &= ~WIN_MODAL;
 
     for (;;) {
-        int choice = newwins_run_window_events(menu, 1);
+        int choice = newwins_run_window_events(menu, RUN_LOOP_RESTING);
         if (choice != HOLODECK_LEAVE) {
             choice = programs[choice].movieId;
         }
@@ -149,7 +150,7 @@ int holodeck_run(void)
         }
         if (movie_play_cinematic_sequence(movieName)) {
             sound_play(soundOn, sound_get_volume());
-            sounds_fade(2, 2);
+            sounds_fade(FADE_OUT, FADE_SCREEN);
             while (sound_is_playing(soundOn)) {
                 sounds_service();
             }

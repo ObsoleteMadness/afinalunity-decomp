@@ -488,7 +488,7 @@ short Computer::run_screen(int unused_a,int unused_b)
   g_computer_hilite_entry = new("..\\astro\\computer.cpp",0x25b) NewwinsWindow(&g_main_window,0,0,g_screen_width - 1,g_screen_height - 1,0);
   ADD_HANDLER(g_computer_hilite_entry, event, WIN_DRAW, 0, computer_paint);
   this->load_bitmaps();
-  cpputils_show_picture("compupnl.ast",3);
+  cpputils_show_picture("compupnl.ast",PICTURE_PALETTE | PICTURE_128_COLOURS);
   screen_mark_dirty(0,0,g_screen_width - 1,g_screen_height - 1);
   this->damage_percent = damage_best_computer_core(0);
   this->load_sounds();
@@ -509,7 +509,7 @@ short Computer::run_screen(int unused_a,int unused_b)
   this->free_database();
   this->free_bitmaps();
   this->free_sounds();
-  sounds_fade(2,3);
+  sounds_fade(FADE_OUT, FADE_SOUND | FADE_SCREEN);
   sounds_enable_ambient(0);
   delete g_computer_hilite_entry;
   switch (result) {

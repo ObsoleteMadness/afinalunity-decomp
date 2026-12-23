@@ -522,7 +522,7 @@ void camera_update(void)
         if (camera_ship_in_range() != 0) {
           active->expires = 0;
           active->priority = 0;
-          camera_cut_to(g_combat_state->player, 0);
+          camera_cut_to(g_combat_state->player, CAMERA_FRONT);
         }
         camera_pick_from_stack();
       }
@@ -531,7 +531,7 @@ void camera_update(void)
     }
   } else {
     if (g_space_env->delegate_on != (signed char)'\0') {
-      camera_cut_to(g_combat_state->player, 0);
+      camera_cut_to(g_combat_state->player, CAMERA_FRONT);
     } else {
       camera_aim_at_target();
     }
@@ -734,7 +734,7 @@ bool camera_mode_turret(void)
   slot = g_camera_shots;
   slot->expires = g_game_clock + SECONDS(20);
   slot->ship = ship;
-  slot->mode = 0x10;
+  slot->mode = CAMERA_AIM_AT_TARGET;
   slot->priority = 0xffffff;
   slot->started = 0;
   slot->update = (code *)g_camera_fly_by_func;
@@ -997,7 +997,7 @@ char camera_mode_fly_in(void)
   dist = vec_distance(&g_camera->position_x, ship->position);
   if (dist > (g_camera_distance) || dist < g_camera_dist_lower) {
     *state = 0;
-    camera_cut_to(g_combat_state->player, 0x10);
+    camera_cut_to(g_combat_state->player, CAMERA_AIM_AT_TARGET);
     return *state == 0;
   }
   g_camera_distance = dist;

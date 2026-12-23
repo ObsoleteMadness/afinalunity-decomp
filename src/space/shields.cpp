@@ -54,8 +54,8 @@ void shields_start(CombatShip *ship, float *pos, int side)
       if (ship->shield_bubble->animation == 0) {
         trace("ERROR: %s\nFILE: %s\nLINE: %d\n", "Could not create shield texture\n", "..\\space\\shields.cpp", 0x92);
       } else {
-        units_control_audio("SHELDHT2.MAC", 2, 8, 1, shiploop_get_sound_volume());
-        camera_request(ship, 3, ship->view_flags | 0x8000);
+        units_control_audio("SHELDHT2.MAC", UNIT_AUDIO_STREAM, SPEAKER_SOUND, 1, shiploop_get_sound_volume());
+        camera_request(ship, CAMERA_ON_SHIP_HIT, ship->view_flags | CAMERA_RANK_HIT);
         texture_bind_animation(ship->shield_bubble->object, ship->shield_bubble->animation, "SHIELD.LBM");
         if (ship->ship_class == SHIP_ENTERPRISE) if (crt_rand() < 0x4000) {
           g_palette[0].r = 0x20;

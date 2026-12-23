@@ -193,6 +193,7 @@ extern int g_replay_capacity;              /**< DOS 0x2114e4 */
 extern int g_replay_used;                  /**< DOS 0x2114e8 */
 extern byte *g_replay_record;              /**< DOS 0x2114ec the record being written: length dword, then the lines */
 extern void *g_replay_list;                /**< DOS 0x2114f0 the nine newest records, newest first */
+#define VOICE_NAME_SIZE 0xe                    /**< "fe04025a.vac" and its end, rounded up */
 extern char *g_last_voices[3];             /**< DOS 0x1683b4 the last three voice files, replayed by Backspace */
 extern int g_replay_recording;             /**< DOS 0x1683c0 */
 
@@ -358,7 +359,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
     int choice;
     if (count > 1) {
         ScrollTextWindow *window = new (CONVERSE_FILE, 0x122) ScrollTextWindow(0x140, 200, texts, count);
-        choice = newwins_run_window_events(window, 6);
+        choice = newwins_run_window_events(window, RUN_LOOP_RESTING_B);
         delete window;
         response = responses[choice];
     } else {
@@ -429,7 +430,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
         newwins_run_window_events(&g_main_window, RUN_ONCE_RESTING);
         TalkWindow *bubble = new (CONVERSE_FILE, 0x17e) TalkWindow(0x140, 200, texts[choice], speaker,
             talk_format_voice_name(0, speaker, voice_group, voice_subgroup, voice_id), g_talk_animation, g_idle_animation);
-        newwins_run_window_events(bubble, 6);
+        newwins_run_window_events(bubble, RUN_LOOP_RESTING_B);
         delete bubble;
     }
     cpputils_grow_array(&g_replay_record, &g_replay_capacity, g_replay_used + 6, 1, "replay");
@@ -512,7 +513,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
                 newwins_run_window_events(&g_main_window, RUN_ONCE_RESTING);
                 TalkWindow *bubble = new (CONVERSE_FILE, 0x1fa) TalkWindow(0x140, 200, reply, who,
                     talk_format_voice_name(0, who, text->voice.group, text->voice.subgroup, text->voice.id), talk, idle);
-                newwins_run_window_events(bubble, 6);
+                newwins_run_window_events(bubble, RUN_LOOP_RESTING_B);
                 delete bubble;
             }
         }
@@ -1183,12 +1184,12 @@ int saveio_conversations(FILE *file, int mode)
         g_conversations = 0;
         g_conversation_capacity = 0;
         g_conversation_count = 0;
-        fread(&g_conversation_count, 4, 1, file);
-        fread(&g_conversation_capacity, 4, 1, file);
-        fread(&g_situation_count, 4, 1, file);
-        fread(&g_situation_capacity, 4, 1, file);
-        fread(&g_state_count, 4, 1, file);
-        fread(&g_state_capacity, 4, 1, file);
+        fread(&g_conversation_count, sizeof(g_conversation_count), 1, file);
+        fread(&g_conversation_capacity, sizeof(g_conversation_capacity), 1, file);
+        fread(&g_situation_count, sizeof(g_situation_count), 1, file);
+        fread(&g_situation_capacity, sizeof(g_situation_capacity), 1, file);
+        fread(&g_state_count, sizeof(g_state_count), 1, file);
+        fread(&g_state_capacity, sizeof(g_state_capacity), 1, file);
         if (g_conversation_capacity != 0) {
             g_conversations = (Conversation *)mem_alloc(g_conversation_capacity * sizeof(Conversation), "convmem", CONVERSE_FILE, 0x547);
             if (g_conversations == 0) {
@@ -1218,12 +1219,12 @@ int saveio_conversations(FILE *file, int mode)
         }
         lists_free(g_replay_list, (ListRelease)mem_free);
         g_replay_list = 0;
-        fread(&i, 4, 1, file);
+        fread(&i, sizeof(i), 1, file);
         while (i--) {
             int length;
             void *record;
 
-            fread(&length, 4, 1, file);
+            fread(&length, sizeof(length), 1, file);
             record = mem_alloc(length, "replay", CONVERSE_FILE, 0x56a);
             if (record == 0) {
                 converse_fatal("no mem", 0x56b);
@@ -1232,31 +1233,31 @@ int saveio_conversations(FILE *file, int mode)
             g_replay_list = lists_append(g_replay_list, record);
         }
         for (i = 0; i < 3; ++i)
-            fread(g_last_voices[i], 0xe, 1, file);
+            fread(g_last_voices[i], VOICE_NAME_SIZE, 1, file);
     } else {
         fputc(0, file);
-        fwrite(&g_conversation_count, 4, 1, file);
-        fwrite(&g_conversation_capacity, 4, 1, file);
-        fwrite(&g_situation_count, 4, 1, file);
-        fwrite(&g_situation_capacity, 4, 1, file);
-        fwrite(&g_state_count, 4, 1, file);
-        fwrite(&g_state_capacity, 4, 1, file);
+        fwrite(&g_conversation_count, sizeof(g_conversation_count), 1, file);
+        fwrite(&g_conversation_capacity, sizeof(g_conversation_capacity), 1, file);
+        fwrite(&g_situation_count, sizeof(g_situation_count), 1, file);
+        fwrite(&g_situation_capacity, sizeof(g_situation_capacity), 1, file);
+        fwrite(&g_state_count, sizeof(g_state_count), 1, file);
+        fwrite(&g_state_capacity, sizeof(g_state_capacity), 1, file);
         fwrite(g_conversations, g_conversation_count, sizeof(Conversation), file);
         fwrite(g_situations, g_situation_count, sizeof(ConvSituation), file);
         fwrite(g_response_states, g_state_count, 1, file);
         i = lists_count(g_replay_list);
-        fwrite(&i, 4, 1, file);
+        fwrite(&i, sizeof(i), 1, file);
         for (node = (ListNode *)g_replay_list; node != 0; node = node->next) {
             int length;
             int *record;
 
             record = (int *)node->data;
             length = *record;
-            fwrite(&length, 4, 1, file);
+            fwrite(&length, sizeof(length), 1, file);
             fwrite(node->data, length, 1, file);
         }
         for (i = 0; i < 3; ++i)
-            fwrite(g_last_voices[i], 0xe, 1, file);
+            fwrite(g_last_voices[i], VOICE_NAME_SIZE, 1, file);
     }
     return 0;
 }
@@ -1276,51 +1277,51 @@ int saveio_globals(FILE *file, int mode)
 
     if (mode != 0) {
         for (;;) {
-            fread(&tag, 4, 1, file);
+            fread(&tag, sizeof(tag), 1, file);
             if (tag == GLOBAL_END)
                 break;
             switch (tag) {
             case GLOBAL_CHOICE_POSITION:
-                fread(&g_choice_position, 4, 1, file);
+                fread(&g_choice_position, sizeof(g_choice_position), 1, file);
                 break;
             case GLOBAL_BUBBLE_POSITION:
-                fread(&g_bubble_position, 4, 1, file);
+                fread(&g_bubble_position, sizeof(g_bubble_position), 1, file);
                 break;
             case GLOBAL_UNUSED:
-                fread(g_saved_unused_globals, 0x20, 1, file);
+                fread(g_saved_unused_globals, sizeof(g_saved_unused_globals), 1, file);
                 break;
             case GLOBAL_ASTRO_UPDATED:
-                fread(&g_course_pending, 4, 1, file);
+                fread(&g_course_pending, sizeof(g_course_pending), 1, file);
                 break;
             case GLOBAL_WARP_VIDEO:
                 fread(&g_warp_video_state, 1, 1, file);
                 break;
             case GLOBAL_PHASER_SETTING:
-                fread(&g_away_phaser_row, 4, 1, file);
+                fread(&g_away_phaser_row, sizeof(g_away_phaser_row), 1, file);
                 break;
             }
         }
     } else {
         tag = GLOBAL_CHOICE_POSITION;
-        fwrite(&tag, 4, 1, file);
-        fwrite(&g_choice_position, 4, 1, file);
+        fwrite(&tag, sizeof(tag), 1, file);
+        fwrite(&g_choice_position, sizeof(g_choice_position), 1, file);
         tag = GLOBAL_BUBBLE_POSITION;
-        fwrite(&tag, 4, 1, file);
-        fwrite(&g_bubble_position, 4, 1, file);
+        fwrite(&tag, sizeof(tag), 1, file);
+        fwrite(&g_bubble_position, sizeof(g_bubble_position), 1, file);
         tag = GLOBAL_UNUSED;
-        fwrite(&tag, 4, 1, file);
-        fwrite(g_saved_unused_globals, 0x20, 1, file);
+        fwrite(&tag, sizeof(tag), 1, file);
+        fwrite(g_saved_unused_globals, sizeof(g_saved_unused_globals), 1, file);
         tag = GLOBAL_ASTRO_UPDATED;
-        fwrite(&tag, 4, 1, file);
-        fwrite(&g_course_pending, 4, 1, file);
+        fwrite(&tag, sizeof(tag), 1, file);
+        fwrite(&g_course_pending, sizeof(g_course_pending), 1, file);
         tag = GLOBAL_WARP_VIDEO;
-        fwrite(&tag, 4, 1, file);
+        fwrite(&tag, sizeof(tag), 1, file);
         fwrite(&g_warp_video_state, 1, 1, file);
         tag = GLOBAL_PHASER_SETTING;
-        fwrite(&tag, 4, 1, file);
-        fwrite(&g_away_phaser_row, 4, 1, file);
+        fwrite(&tag, sizeof(tag), 1, file);
+        fwrite(&g_away_phaser_row, sizeof(g_away_phaser_row), 1, file);
         tag = GLOBAL_END;
-        fwrite(&tag, 4, 1, file);
+        fwrite(&tag, sizeof(tag), 1, file);
     }
     return 0;
 }

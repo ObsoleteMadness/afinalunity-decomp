@@ -206,7 +206,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
         int width = target->width;
         int height = target->height;
         if (height < width) {
-            awaycurs_depth_scale_at(2, target->x, target->y, 0, &scale);
+            awaycurs_depth_scale_at(REGION_NEAREST, target->x, target->y, 0, &scale);
             beam->overlay->set_scale(scale);
         } else {
             beam->overlay->set_scale(target->scale);
@@ -381,7 +381,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
 #endif
         if (target->height < target->width) {
             int scale;
-            awaycurs_depth_scale_at(2, target->x, target->y, 0, &scale);
+            awaycurs_depth_scale_at(REGION_NEAREST, target->x, target->y, 0, &scale);
             beam.overlay->set_scale(scale);
         } else {
             beam.overlay->set_scale(spriteInt(target, Scale));

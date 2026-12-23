@@ -15,6 +15,7 @@
 #include "trace.h"
 #include "object.h"
 #include "classes.h"
+#include "codes.h"
 
 extern "C" {
 void *mem_alloc(unsigned n, const char *tag, const char *file, int line);
@@ -70,7 +71,7 @@ void regions_load_screen(int world, int screen)
     trace("Couldn't find screen data\n");
     FATAL_ERROR("No screen", "..\\objects\\regions.cpp", 0x394);
   }
-  cpputils_show_picture(index + 1, 3);
+  cpputils_show_picture(index + 1, PICTURE_PALETTE | PICTURE_128_COLOURS);
   if ((g_vmstate->screenData = (ScreenRegions *)resmgr_load((char *)(index + 0xf), &info)) != 0) {
     int *node;
     RegionFlags *rf;

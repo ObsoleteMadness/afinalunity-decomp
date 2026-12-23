@@ -215,7 +215,7 @@ int result_alter(CTX *ctx, AlterR *result)
                 if (!g_vmstate->flag0) {
                     short region;
 
-                    awaycurs_depth_scale_at(2, object->x, object->y, &object->region, &region);
+                    awaycurs_depth_scale_at(REGION_NEAREST, object->x, object->y, &object->region, &region);
                     object->sprite->set_scale(region);
                 } else {
                     object->region = -1;
@@ -233,7 +233,7 @@ int result_alter(CTX *ctx, AlterR *result)
         object->layer = result->z;
     }
     if (result->universe.x != -1) {
-        if (object->id == 0x5f0100) {
+        if (object->id == OBJECT_ENTERPRISE) {
             int position;
 
             position = result->universe.x * 1000000 + result->universe.y * 1000 + result->universe.z;
@@ -268,7 +268,7 @@ int result_alter(CTX *ctx, AlterR *result)
             object->alter_deactivate();
         }
         if (IS_SET(result->flags.packed, ALTER_USE_SELECTED)) {
-            object_perform_action(ctx->my, 5, g_vmstate->selected->id, -1, -1, -1);
+            object_perform_action(ctx->my, ACTION_TALK, g_vmstate->selected->id, -1, -1, -1);
         }
         if (IS_SET(result->flags.packed, ALTER_STOP_WALKING)) {
             object->stop_walking();
@@ -338,7 +338,7 @@ int result_alter(CTX *ctx, AlterR *result)
                         object->height = height;
                         if (result->anim != anim) {
                             do {
-                                newwins_run_window_events(&g_main_window, 9);
+                                newwins_run_window_events(&g_main_window, RUN_ONCE_SPRITES_6);
                                 screen_update_frame();
                                 if (object->sprite->get_flags() & 4) {
                                     break;
@@ -349,7 +349,7 @@ int result_alter(CTX *ctx, AlterR *result)
                 } else {
                     trace("Bad bitmap value.  No sprite");
                 }
-            } else if (object->id == 0x5f0100) {
+            } else if (object->id == OBJECT_ENTERPRISE) {
                 bridge_refresh_viewscreen_ship();
             }
         }
@@ -556,7 +556,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                         }
                     }
                     if (result->target_type == REACT_AWAY_TEAM) {
-                        sounds_fade(2, 3);
+                        sounds_fade(FADE_OUT, FADE_SOUND | FADE_SCREEN);
                     }
                 } else {
                     trace("Interworld beaming now supported yet");
@@ -604,7 +604,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                         if (object != 0) {
                             object->screen = result->dest_screen;
                             if (result->dest_world != 0) {
-                                awaycurs_depth_scale_at(2, x, y, &object->region, (short *)&region);
+                                awaycurs_depth_scale_at(REGION_NEAREST, x, y, &object->region, (short *)&region);
                             }
                             if (object->walkType == 1) {
                                 object->sprite->set_scale(region);
@@ -637,7 +637,7 @@ int result_reaction(CTX *ctx, ReactR *result)
                 if (moved != 0) {
                     moved->x = result->dest_x;
                     moved->y = result->dest_y;
-                    awaycurs_depth_scale_at(2, moved->x, moved->y, &moved->region, (short *)&moved_region);
+                    awaycurs_depth_scale_at(REGION_NEAREST, moved->x, moved->y, &moved->region, (short *)&moved_region);
                     if (moved->walkType == 1) {
                         moved->sprite->set_scale(moved_region);
                     }
@@ -758,7 +758,7 @@ int result_screen(CTX *ctx, ScreenR *result)
                 }
                 deadline = g_game_clock + 0x61;
                 for (now = g_game_clock; now < deadline; now = g_game_clock) {
-                    newwins_run_window_events(&g_main_window, 9);
+                    newwins_run_window_events(&g_main_window, RUN_ONCE_SPRITES_6);
                 }
                 for (node = (ListNode *)g_vmstate->awayTeam; node != 0; node = node->next) {
                     member = (Object *)node->data;
@@ -776,7 +776,7 @@ int result_screen(CTX *ctx, ScreenR *result)
         g_vmstate->nextEntrance = result->new_entrance;
         g_vmstate->flag0 = 1;
         if (g_vmstate->world > 0 && g_vmstate->world < 0x10) {
-            sounds_fade(2, 3);
+            sounds_fade(FADE_OUT, FADE_SOUND | FADE_SCREEN);
         }
     }
     if (result->advice_screen != -1) {
@@ -1072,9 +1072,9 @@ int result_choice(CTX *ctx, ChoiceR *result)
     answers[1] = result->choice[1];
     answers[2] = 0;
     window = new ("..\\newobj\\result.cpp", 0x622) QuestionWindow(result->x, result->y, result->question, answers, result->target, 0);
-    answer = newwins_run_window_events(window, 1);
+    answer = newwins_run_window_events(window, RUN_LOOP_RESTING);
     delete window;
-    newwins_run_window_events(&g_main_window, 7);
+    newwins_run_window_events(&g_main_window, RUN_ONCE_SPRITES_4);
     if (answer == 0) {
         if (result->branches[0] != 0) {
             status = result_run_list(ctx, result->branches[0]);
@@ -1230,7 +1230,7 @@ void Object::reaction_beam()
             g_vmstate->awayTeam = lists_remove(g_vmstate->awayTeam, this);
         }
         if (this->sprite != 0 && this->spriteKind == 1) {
-            this->queue_op(2);
+            this->queue_op(QUEUE_FLUSH);
             this->sprite->free_path();
         }
         if (diff_find_screen(this->id) != -1) {
@@ -1292,7 +1292,7 @@ void Object::alter_walk_unsupported()
 void Object::stop_walking()
 {
     if (this->sprite != 0 && this->spriteKind == 1) {
-        this->queue_op(2);
+        this->queue_op(QUEUE_FLUSH);
         this->sprite->free_path();
     }
 }
@@ -1423,7 +1423,7 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
                 trace("> HowClose failed --- walking.\n");
                 status |= FAIL_TOO_FAR;
                 object_queue_delayed(ctx, 0);
-                object_perform_action(0, 4, ctx->who, -1, x, y);
+                object_perform_action(0, ACTION_WALK, ctx->who, -1, x, y);
                 RETURN_FAIL(RESULT_RAN);
             }
         } else {

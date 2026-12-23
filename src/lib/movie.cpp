@@ -279,7 +279,7 @@ bool movie_play_cinematic_sequence(char *filename)
   while (1) {
     win = new("..\\lib\\movie.cpp", 0x11f) QuestionFrame(320, 200, prompt, buttons);
     cpputils_close_data_file();
-    choice = (short)newwins_run_window_events(win, 6);
+    choice = (short)newwins_run_window_events(win, RUN_LOOP_RESTING_B);
     delete win;
     if (choice == 1) {
       handle = resmgr_stream_open(filename, &size);
@@ -379,7 +379,7 @@ void movie_play(char *filename)
   short status;
 
   movie_mark_seen(filename);
-  sounds_set_master_volume(0x7fff);
+  sounds_set_master_volume(FULL_VOLUME);
   g_fvf_use_vbe = 0;
   if (!g_movies_enabled) {
     return;

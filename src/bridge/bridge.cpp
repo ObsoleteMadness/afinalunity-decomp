@@ -342,7 +342,7 @@ int bridge_toggle_viewscreen(NewwinsButton *button,WinHandler *event,int transit
     while (sound_is_playing(g_sound_select)) {
       sounds_service();
     }
-    sounds_fade(2,3);
+    sounds_fade(FADE_OUT, FADE_SOUND | FADE_SCREEN);
   }
   memset(g_frame_buffer,0x80,640 * 364);
   screen_mark_dirty(0,0,g_screen_width + -1,0x16b);
@@ -354,7 +354,7 @@ int bridge_toggle_viewscreen(NewwinsButton *button,WinHandler *event,int transit
     for (row = 0; row < 4; row = row + 1) {
       g_bridge_row_buttons[row]->flags |= WIN_REDRAW;
     }
-    cpputils_show_picture("bridge.rm", (transition != 0 ? 0x40 : 0) | 0x23);
+    cpputils_show_picture("bridge.rm", (transition != 0 ? PICTURE_KEEP_SCREEN : 0) | (PICTURE_PALETTE | PICTURE_128_COLOURS | PICTURE_RESET_PALETTE));
     bridge_create_crew_sprites();
     g_bridge_right_door->show_sprite();
     g_bridge_left_door->show_sprite();
@@ -381,7 +381,7 @@ int bridge_toggle_viewscreen(NewwinsButton *button,WinHandler *event,int transit
       }
     }
     else {
-      Object *ship = object_find(0x5f0100);
+      Object *ship = object_find(OBJECT_ENTERPRISE);
       if (ship != 0) {
         viewAnimation = ship->anim;
         if (viewAnimation == -1) {
@@ -462,7 +462,7 @@ int bridge_toggle_viewscreen(NewwinsButton *button,WinHandler *event,int transit
   if (transition != 0) {
     newwins_run_window_events(g_bridge_viewscreen_frame,RUN_ONCE);
   }
-  sounds_set_master_volume(0x7fff);
+  sounds_set_master_volume(FULL_VOLUME);
   return EVENT_DROP_PRESSES;
 }
 
@@ -476,7 +476,7 @@ void bridge_refresh_viewscreen_ship(void)
   Object *object;
 
   if (g_bridge_viewscreen_frame != 0 && (g_bridge_viewscreen_frame->get_flags() & 1)) {
-    object = object_find(0x5f0100);
+    object = object_find(OBJECT_ENTERPRISE);
     if (!object) {
       return;
     }
@@ -572,7 +572,7 @@ int bridge_choose_occupant(void *world, void *room, void *action, char *emptyMes
         // Give this object priority when it appears in the hail menu.
         char found = 0;
         for (i = 0; i < count; ++i) {
-          if (items[i].command == 0x5f0401) {
+          if (items[i].command == OBJECT_TBAK) {
             found = 1;
             break;
           }
@@ -584,7 +584,7 @@ int bridge_choose_occupant(void *world, void *room, void *action, char *emptyMes
           items[i] = first;
         }
         menu = new ("..\\bridge\\bridge.cpp", 0x268) PopupMenuWindow((int)x, (int)y, items, count);
-        choice = newwins_run_window_events(menu, 1);
+        choice = newwins_run_window_events(menu, RUN_LOOP_RESTING);
         delete menu;
         for (i = 0; i < count; ++i) {
           if (unload[i] != 0) {
@@ -650,7 +650,7 @@ int bridge_room_empty(NewwinsWindow *unusedWindow, WinHandler *event)
           g_vmstate->world = WORLD_ENTERPRISE;
           g_vmstate->selectedId = 0;
           g_vmstate->selected = object_find(0);
-          object_perform_action(object, 6, 0, -1, -1, -1);
+          object_perform_action(object, ACTION_TALK_BATTLE, 0, -1, -1, -1);
         }
       }
       g_bridge_left_door->set_animation(3);
@@ -686,7 +686,7 @@ int bridge_room_empty(NewwinsWindow *unusedWindow, WinHandler *event)
         g_vmstate->world = WORLD_ENTERPRISE;
         g_vmstate->selectedId = 0;
         g_vmstate->selected = object_find(0);
-        object_perform_action(object, 6, 0, -1, -1, -1);
+        object_perform_action(object, ACTION_TALK_BATTLE, 0, -1, -1, -1);
         object_save_all_diffs();
       }
       result = EVENT_DONE;
@@ -713,7 +713,7 @@ int bridge_room_empty(NewwinsWindow *unusedWindow, WinHandler *event)
       g_bridge_right_door->set_animation(1);
       sprite_wait_animation(&g_sprite_list, g_bridge_right_door);
       PopupMenuWindow *menu = new ("..\\bridge\\bridge.cpp", 0x312) PopupMenuWindow(0x1bf, 0x55, (PopupMenuRow *)&g_text_transporter, 3);
-      result = newwins_run_window_events(menu, 1);
+      result = newwins_run_window_events(menu, RUN_LOOP_RESTING);
       delete menu;
       if (result == EVENT_CLOSE) {
         result = EVENT_DONE;
@@ -948,7 +948,7 @@ void bridge_previous_conversation(void)
       items[index].command = index;
     }
     menu = new ("..\\bridge\\bridge.cpp", 0x447) PopupMenuWindow(10, 10, items, count);
-    choice = newwins_run_window_events(menu, 1);
+    choice = newwins_run_window_events(menu, RUN_LOOP_RESTING);
     delete menu;
     if (choice >= 0) {
       char *transcript = converse_replay_text(choice);
@@ -957,7 +957,7 @@ void bridge_previous_conversation(void)
         lines[0] = transcript;
         lines[1] = 0;
         ScrollTextWindow *window = new ("..\\bridge\\bridge.cpp", 0x455) ScrollTextWindow(320, 200, lines, 1);
-        newwins_run_window_events(window, 1);
+        newwins_run_window_events(window, RUN_LOOP_RESTING);
         delete window;
         mem_free(transcript, "..\\bridge\\bridge.cpp", 0x459);
       }
@@ -1244,7 +1244,7 @@ uint bridge_loop(int toggleViewOnEntry, Object *initialObject)
   g_bridge_window = new ("..\\bridge\\bridge.cpp", 0x5c1) NewwinsWindow(&g_main_window, 0, 0, 1, 1, 0);
   g_bridge_transporter_resources = new ("..\\bridge\\bridge.cpp", 0x5c4) MrgFile("transp.mrg");
   g_bridge_panel_resources = new ("..\\bridge\\bridge.cpp", 0x5c5) MrgFile("sensor.mrg");
-  cpputils_show_picture("bridge.rm", 0x23);
+  cpputils_show_picture("bridge.rm", PICTURE_PALETTE | PICTURE_128_COLOURS | PICTURE_RESET_PALETTE);
   screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
   g_bridge_right_door = new ("..\\bridge\\bridge.cpp", 0x5cb) Sprite("brdgdoor.spr", 0);
   g_bridge_left_door = new ("..\\bridge\\bridge.cpp", 0x5cc) Sprite("brdgldor.spr", 0);
@@ -1270,7 +1270,7 @@ uint bridge_loop(int toggleViewOnEntry, Object *initialObject)
     }
   }
   if (initialObject != 0) {
-    object_perform_action(initialObject, 0, 0, -1, -1, -1);
+    object_perform_action(initialObject, ENT_USE, 0, -1, -1, -1);
   }
   if (toggleViewOnEntry != 0) {
     g_bridge_view_button->flags |= WIN_REDRAW;
@@ -1432,7 +1432,7 @@ void bridge_on_arrival(int *nextEvent)
   }
   if (g_ast_stat->moving != (signed char)'\0') {
     if (g_bridge_journey_started == 0) {
-      Object *ship = object_find(0x5f0100);
+      Object *ship = object_find(OBJECT_ENTERPRISE);
       if (ship != 0) {
         ship->anim = -1;
       }

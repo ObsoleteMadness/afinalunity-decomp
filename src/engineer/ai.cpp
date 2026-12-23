@@ -801,7 +801,7 @@ byte ai_handle_pending_screen(void)
     g_pending_hail.object_id = -1;
     g_reactor_warning_active = 1;
     g_space_mode = 0;
-    sounds_fade(2,2);
+    sounds_fade(FADE_OUT, FADE_SCREEN);
     cpputils_clear_screen(0);
     g_space_resume_requested = 1;
     break;
@@ -943,13 +943,13 @@ void ai_set_delegate(uint screen,char enabled)
 void ai_restore_combat_screen(void)
 
 {
-  sounds_set_master_volume(0x7fff);
+  sounds_set_master_volume(FULL_VOLUME);
   cpputils_clear_screen(0);
   if (g_ui_mode == 9) {
-    cpputils_show_picture("eng00a.pic",0x21);
+    cpputils_show_picture("eng00a.pic",PICTURE_PALETTE | PICTURE_RESET_PALETTE);
   }
   else if (g_ui_mode == 7) {
-    cpputils_show_picture("spc00a.pic",0x21);
+    cpputils_show_picture("spc00a.pic",PICTURE_PALETTE | PICTURE_RESET_PALETTE);
     cpputils_fill_rect(g_view_left,g_view_top,g_view_right + -1,g_view_bottom + -1,0);
     screen_mark_dirty(g_view_left,g_view_top,g_view_right + -1,g_view_bottom + -1);
   }

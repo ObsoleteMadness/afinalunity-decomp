@@ -191,7 +191,7 @@ int spcutil_combat_loop(void)
   }
   g_reactor_warning_active = 0;
   g_scanner_dorsal_active = 1;
-  units_control_audio("ENTERPRI.RAC",0,8,1,shiploop_get_sound_volume());
+  units_control_audio("ENTERPRI.RAC",UNIT_AUDIO_AMBIENT,SPEAKER_SOUND,1,shiploop_get_sound_volume());
   mono_mouse_reset((MouseState *)&g_engineering_env->mouse);
   mouse_wait_release(&g_engineering_env->mouse);
   do {
@@ -376,7 +376,7 @@ unsigned char spcutil_handle_input(Panel *list)
     if (hit != 0) {
       if (g_game_clock > hit->next_click) {
         if (hit->sound != 0) {
-          units_control_audio((char *)hit->sound,1,8,0,shiploop_get_sound_volume());
+          units_control_audio((char *)hit->sound,UNIT_AUDIO_SAMPLE,SPEAKER_SOUND,0,shiploop_get_sound_volume());
         }
         if (hit->on_press != 0) {
           hit->on_press(hit->widget);
@@ -463,7 +463,7 @@ unsigned char spcutil_handle_input(Panel *list)
               g_space_flags |= 8;
               if (g_space_flags & 1) {
                 cpputils_clear_screen(0);
-                cpputils_show_picture("eng00a.pic",0x61);
+                cpputils_show_picture("eng00a.pic",PICTURE_PALETTE | PICTURE_RESET_PALETTE | PICTURE_KEEP_SCREEN);
                 screen_mark_dirty(0,0,0x27f,0x1df);
                 result = mech_run_engineering_panels();
               }
@@ -482,9 +482,9 @@ unsigned char spcutil_handle_input(Panel *list)
               }
               else {
                 cpputils_clear_screen(0);
-                cpputils_show_picture("spc00a.pic",0x61);
+                cpputils_show_picture("spc00a.pic",PICTURE_PALETTE | PICTURE_RESET_PALETTE | PICTURE_KEEP_SCREEN);
                 screen_mark_dirty(0,0,0x27f,0x1df);
-                units_control_audio("ENTERPRI.RAC",0,8,1,shiploop_get_sound_volume());
+                units_control_audio("ENTERPRI.RAC",UNIT_AUDIO_AMBIENT,SPEAKER_SOUND,1,shiploop_get_sound_volume());
                 g_space_redraw = 1;
               }
             }
@@ -808,7 +808,7 @@ void spcutil_setup_screen(void)
   clip_bottom = 0x1df;
   screen_set_clip(&clip_left);
   dbgmenu_tools_memory_sanity_check();
-  cpputils_show_picture("spc00a.pic",1);
+  cpputils_show_picture("spc00a.pic",PICTURE_PALETTE);
   g_space_env->full_view = 1;
   g_view_left = 0x13f;
   g_view_top = 0x17;

@@ -11,6 +11,7 @@
 #include "object.h"
 #include "trigger.h"
 #include "trace.h"
+#include "codes.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -40,12 +41,6 @@ unsigned object_perform_action(Object *object, char action, int who, int other, 
 struct TriggerState {
     int id;
     int enabled;
-};
-
-/** A saved state as trigger_load_saved reads it back: only the low byte of `enabled`. */
-struct TriggerStateIn {
-    int id;
-    byte enabled;
 };
 
 typedef char (*TriggerTest)(Trigger *trigger);
@@ -83,7 +78,7 @@ void trigger_tick(signed char on_mission)
                     if (trigger->payload == 0) {
                         object = object_find(trigger->target);
                         if (object) {
-                            object_perform_action(object, 0, 0, -1, -1, -1);
+                            object_perform_action(object, ENT_USE, 0, -1, -1, -1);
                         }
                     } else {
                         size = 0;
@@ -294,7 +289,7 @@ void trigger_save(FILE *file)
 
 /** Reads a mark and gives up when it is another one. */
 #define EXPECT_CHUNK(id, message, line) \
-    fread(&chunk, 4, 1, file); \
+    fread(&chunk, sizeof(chunk), 1, file); \
     if (chunk != id) { \
         trigger_error(message, line); \
         return; \
@@ -304,7 +299,7 @@ void trigger_save(FILE *file)
  *  @note [asm] DOS 0xa6acf. */
 void trigger_load_saved(FILE *file)
 {
-    TriggerStateIn state;
+    TriggerState state;
     Trigger *trigger;
     void *copy;
     unsigned count;
@@ -318,11 +313,11 @@ void trigger_load_saved(FILE *file)
     trigger_free_all();
     trigger_load_dat();
     EXPECT_CHUNK(TRIGGER_STATES_CHUNK, "Expected trigger chunk id\n", 0x1b0);
-    fread(&count, 4, 1, file);
+    fread(&count, sizeof(count), 1, file);
     if (count != 0) {
         trace("Reading %d saved triggers\n", count);
         for (i = 0; i < count; i++) {
-            fread(&state, 8, 1, file);
+            fread(&state, sizeof(state), 1, file);
             trigger = trigger_find_by_id(state.id);
             if (trigger != 0) {
                 trigger->enabled = state.enabled;
@@ -336,7 +331,7 @@ void trigger_load_saved(FILE *file)
     }
     EXPECT_CHUNK(TAIL_CHUNK, "Tail chunk of trigger states not found.\n", 0x1ce);
     EXPECT_CHUNK(TRIGGERS_CHUNK, "Expected trigger chunk id\n", 0x1d6);
-    fread(&chunk, 4, 1, file);
+    fread(&chunk, sizeof(chunk), 1, file);
     if (chunk == 0) {
         EXPECT_CHUNK(TAIL_CHUNK, "Expected immediate tail chunk.\n", 0x1e2);
         trace("Save game data loaded without error.\n");
@@ -405,13 +400,13 @@ void trigger_write_static(Trigger *trigger, int op, FILE *file)
         }
     } else if (op == 2) {
         marker = TRIGGER_STATES_CHUNK;
-        fwrite(&marker, 4, 1, file);
-        fwrite(&g_trigger_state_count, 4, 1, file);
+        fwrite(&marker, sizeof(marker), 1, file);
+        fwrite(&g_trigger_state_count, sizeof(g_trigger_state_count), 1, file);
         if (g_trigger_state_count > 0) {
-            fwrite(g_trigger_states, 8, g_trigger_state_count, file);
+            fwrite(g_trigger_states, sizeof(TriggerState), g_trigger_state_count, file);
         }
         marker = TAIL_CHUNK;
-        fwrite(&marker, 4, 1, file);
+        fwrite(&marker, sizeof(marker), 1, file);
         mem_free(g_trigger_states, "..\\newobj\\trigger.cpp", 0x252);
         g_trigger_states = 0;
         g_trigger_state_count = 0;
@@ -459,15 +454,15 @@ void trigger_write_dynamic(Trigger *trigger, int op, FILE *file)
         }
     } else if (op == 2) {
         marker = TRIGGERS_CHUNK;
-        fwrite(&marker, 4, 1, file);
+        fwrite(&marker, sizeof(marker), 1, file);
         marker = g_trigger_buffer_end - g_trigger_buffer;
-        fwrite(&marker, 4, 1, file);
+        fwrite(&marker, sizeof(marker), 1, file);
         trace("Writing %d bytes.\n", marker);
         if (marker > 0) {
             fwrite(g_trigger_buffer, marker, 1, file);
         }
         marker = TAIL_CHUNK;
-        fwrite(&marker, 4, 1, file);
+        fwrite(&marker, sizeof(marker), 1, file);
         mem_free(g_trigger_buffer, "..\\newobj\\trigger.cpp", 0x29e);
         g_trigger_buffer = 0;
         g_trigger_buffer_end = 0;

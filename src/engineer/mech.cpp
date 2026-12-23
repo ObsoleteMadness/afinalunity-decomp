@@ -204,7 +204,7 @@ bool mech_engineering_open(void)
     FATAL_ERROR("Bye", "..\\engineer\\mech.cpp", 0x179);
   }
   mono_mouse_reset((MouseState *)(&g_engineering_env->mouse));
-  cpputils_show_picture("eng00a.pic",0x21);
+  cpputils_show_picture("eng00a.pic",PICTURE_PALETTE | PICTURE_RESET_PALETTE);
   screen_mark_dirty(0,0,0x27f,0x1df);
   screen_update_frame();
   g_player_systems->link_gauges();
@@ -324,7 +324,7 @@ uint mech_run_engineering_panels(void)
   panel_index = 0;
   previous_panel = 4;
   engineering_open = '\x01';
-  units_control_audio("ENGAMB.RAC",0,8,1,shiploop_get_sound_volume());
+  units_control_audio("ENGAMB.RAC",UNIT_AUDIO_AMBIENT,SPEAKER_SOUND,1,shiploop_get_sound_volume());
   if ((g_difficulty == DIFFICULTY_EASY) && (g_ai_active != 0)) {
     g_power_screen_active = '\x01';
   }
@@ -453,7 +453,7 @@ uint mech_run_engineering_panels(void)
         if (hovered->next_click < g_game_clock || hovered->type == 4) {
         if (g_engineering_env->mouse.double_click || g_engineering_env->mouse.active) {
           if (hovered->sound != 0) {
-            units_control_audio((char *)hovered->sound,1,8,0,shiploop_get_sound_volume());
+            units_control_audio((char *)hovered->sound,UNIT_AUDIO_SAMPLE,SPEAKER_SOUND,0,shiploop_get_sound_volume());
           }
           if (hovered->on_click != 0) {
             hovered->on_click(hovered->widget);
@@ -520,7 +520,7 @@ uint mech_run_engineering_panels(void)
             g_space_flags |= 2;
             g_power_screen_active = 0;
             if ((g_space_flags & 4) != 0) {
-              cpputils_show_picture("spc00a.pic",0x21);
+              cpputils_show_picture("spc00a.pic",PICTURE_PALETTE | PICTURE_RESET_PALETTE);
               screen_mark_dirty(0,0,0x27f,0x1df);
               g_space_redraw = '\x01';
               combat_result = spcutil_combat_loop();
@@ -539,9 +539,9 @@ uint mech_run_engineering_panels(void)
             }
             else {
               g_reactor_warning_active = 0;
-              cpputils_show_picture("eng00a.pic",0x21);
+              cpputils_show_picture("eng00a.pic",PICTURE_PALETTE | PICTURE_RESET_PALETTE);
               screen_mark_dirty(0,0,0x27f,0x1df);
-              units_control_audio("ENGAMB.RAC",0,8,1,shiploop_get_sound_volume());
+              units_control_audio("ENGAMB.RAC",UNIT_AUDIO_AMBIENT,SPEAKER_SOUND,1,shiploop_get_sound_volume());
             }
             panel_done = '\x01';
             if ((g_difficulty == DIFFICULTY_EASY) && (g_ai_active != 0)) {

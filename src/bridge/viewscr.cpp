@@ -53,12 +53,12 @@ extern int g_screen_height;  /**< DOS 0x105344 */
 int bridge_viewscreen_session(int is_scripted, int target_id)
 {
   int session_rc = 0;
-  sounds_set_master_volume(0x7fff);
+  sounds_set_master_volume(FULL_VOLUME);
   while (key_read() != 0) {
   }
   uint8_t saved_palette[PALETTE_BYTES];
   memcpy(saved_palette, g_palette, sizeof(saved_palette));
-  cpputils_show_picture("viewscr.rm", 0x23);
+  cpputils_show_picture("viewscr.rm", PICTURE_PALETTE | PICTURE_128_COLOURS | PICTURE_RESET_PALETTE);
   screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
   BubblePosition saved_bubble;
   Sprite *scan_sprite = new("..\\bridge\\viewscr.cpp", 0x59) Sprite("viewscan.spr", 0);
@@ -78,7 +78,7 @@ int bridge_viewscreen_session(int is_scripted, int target_id)
   newwins_scroll_set_area(-1, -1, -1, -1, -1, -1);
   newwins_talk_set_position(-1, -1, 0);
   newwins_talk_set_stand_in(0, -1);
-  sounds_fade(2, 3);
+  sounds_fade(FADE_OUT, FADE_SOUND | FADE_SCREEN);
   memcpy(g_palette, saved_palette, sizeof(saved_palette));
   delete scan_sprite;
   if (g_pending_hail.conversation != -1) {
@@ -105,7 +105,7 @@ char *viewscr_pick_sprite(int obj_id)
     obj->y = 0xf0;
     return sprite_file_name(&g_sprite_list, obj->spriteId, 0);
   }
-  obj = object_find(0x5f0100);
+  obj = object_find(OBJECT_ENTERPRISE);
   if (obj->anim != -1) {
     return sprite_file_name(&g_sprite_list, obj->anim, 0);
   }

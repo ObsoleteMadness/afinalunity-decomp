@@ -1024,7 +1024,7 @@ void tactics_do_waypoint(TacticPositionAction *action)
     break;
   }
   if (!tactics_point_near_ship(waypoint))
-    camera_request(g_tactic_ship, 4, g_tactic_ship->view_flags | 0x2000);
+    camera_request(g_tactic_ship, CAMERA_ON_SHIP_STEERS, g_tactic_ship->view_flags | CAMERA_RANK_STEERS);
 }
 
 /** True when a point lies within twice the radius (+0x2c) of any combat ship.
@@ -1277,7 +1277,7 @@ void tactics_do_cloak(int *args)
   else {
     fx_decloak_begin(g_tactic_ship);
   }
-  camera_request(g_tactic_ship,5,g_tactic_ship->view_flags | 0x10000);
+  camera_request(g_tactic_ship,CAMERA_ON_SHIP_CLOAKS,g_tactic_ship->view_flags | CAMERA_RANK_CLOAKS);
   return;
 }
 

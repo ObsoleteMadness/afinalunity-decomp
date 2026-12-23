@@ -2004,37 +2004,37 @@ void space_flight_keys(FlightControlState *controls)
         exit_esc_menu();
         break;
       case KEY_1:
-        camera_cut_to(g_combat_state->player, 0xc);
+        camera_cut_to(g_combat_state->player, CAMERA_OVER_SHOULDER);
         break;
       case KEY_2:
-        camera_cut_to(g_combat_state->player, 0);
+        camera_cut_to(g_combat_state->player, CAMERA_FRONT);
         break;
       case KEY_3:
         if (g_combat_state->target != 0)
-          camera_cut_to(g_combat_state->target, 0xc);
+          camera_cut_to(g_combat_state->target, CAMERA_OVER_SHOULDER);
         break;
       case KEY_4:
-        camera_cut_to(g_combat_state->player, 0x12);
+        camera_cut_to(g_combat_state->player, CAMERA_REAR_CHASE);
         break;
       case KEY_5:
-        camera_cut_to(g_combat_state->player, 5);
+        camera_cut_to(g_combat_state->player, CAMERA_BEHIND_TURRET);
         break;
       case KEY_6:
-        camera_cut_to(g_combat_state->player, 7);
+        camera_cut_to(g_combat_state->player, CAMERA_ALL_SHIPS);
         break;
       case KEY_7:
-        camera_cut_to(g_combat_state->player, 0x11);
+        camera_cut_to(g_combat_state->player, CAMERA_TURRET);
         break;
       case KEY_8:
-        camera_cut_to(g_combat_state->player, 9);
+        camera_cut_to(g_combat_state->player, CAMERA_ROLL_ORBIT);
         break;
       case KEY_9:
         camera_step_orbit((int)(g_frame_seconds * 1380.0f));
-        camera_cut_to(g_combat_state->player, 0xe);
+        camera_cut_to(g_combat_state->player, CAMERA_USER_ORBIT);
         break;
       case KEY_0:
         camera_step_orbit(-(int)(g_frame_seconds * 1380.0f));
-        camera_cut_to(g_combat_state->player, 0xe);
+        camera_cut_to(g_combat_state->player, CAMERA_USER_ORBIT);
         break;
       case KEY_F1:
         f1_help_screen();
@@ -2068,7 +2068,7 @@ void space_flight_keys(FlightControlState *controls)
           mono_print("Destroy");
           if (g_combat_state->target != 0) {
             fx_ship_destroyed(g_combat_state->target);
-            camera_cut_to(g_combat_state->target,0xc);
+            camera_cut_to(g_combat_state->target,CAMERA_OVER_SHOULDER);
           }
           g_flight_cheat_menu_active = 0;
           break;
@@ -2089,7 +2089,7 @@ void space_flight_keys(FlightControlState *controls)
           mono_print("Cloak");
           if (g_combat_state->player != 0) {
             g_combat_state->player->flags |= 0x2000;
-            camera_cut_to(g_combat_state->player,0);
+            camera_cut_to(g_combat_state->player,CAMERA_FRONT);
             if (g_combat_state->player->cloak_level == 0) {
               fx_cloak_begin(g_combat_state->player);
             }

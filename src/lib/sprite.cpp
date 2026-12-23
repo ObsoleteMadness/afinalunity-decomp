@@ -441,7 +441,7 @@ void Sprite::set_path(int count,SpriteWaypoint *points,int perspective)
     for (i = 0; i < count; ++i) {
       if (i != 0) {
         byte scale;
-        awaycurs_depth_scale_at(2,path->waypoints[i].x,path->waypoints[i].y,0,&scale);
+        awaycurs_depth_scale_at(REGION_NEAREST,path->waypoints[i].x,path->waypoints[i].y,0,&scale);
         path->waypoints[i].scale = scale;
       }
       else {

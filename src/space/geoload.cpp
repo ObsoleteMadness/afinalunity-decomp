@@ -948,7 +948,7 @@ void geoload_load_combat_screen(int room_id)
     if ((int)g_combat_state->ship_count != 0) {
       geoload_update_ship_map_cells();
     }
-    scanner_sample = units_control_audio("SCANN.MAC",5,8,0,shiploop_get_sound_volume());
+    scanner_sample = units_control_audio("SCANN.MAC",UNIT_AUDIO_STREAM_LOOP,SPEAKER_SOUND,0,shiploop_get_sound_volume());
     object_count = screen[1];
     g_ship_explosion_active = '\x01';
     for (object_index = 0; object_index < object_count; object_index++) {
@@ -1136,7 +1136,7 @@ void geoload_load_combat_screen(int room_id)
             sounds_service();
           }
     }
-    units_control_audio(scanner_sample,6,8,0,shiploop_get_sound_volume());
+    units_control_audio(scanner_sample,UNIT_AUDIO_STOP_ONE,SPEAKER_SOUND,0,shiploop_get_sound_volume());
     g_combat_state->ship_count = ship_count;
     for (object_index = 1; object_index < ship_count; object_index++) {
       g_combat_state->ships[object_index]->target =

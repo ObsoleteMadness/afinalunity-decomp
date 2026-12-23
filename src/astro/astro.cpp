@@ -2000,7 +2000,7 @@ int astro_engage_pressed(NewwinsButton *button,int item,int event)
   if (g_astro_moving == 0) {
     int clock;
 
-    sounds_fade(2,3);
+    sounds_fade(FADE_OUT, FADE_SOUND | FADE_SCREEN);
     if (g_ending_requested && *&g_movie_pick_range >> 0x18 == 5) {
       g_ending_requested = 0;
     }
@@ -2259,7 +2259,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
   g_astro_journey_flag = 1;
   NewwinsWindow *window = new (ASTRO_FILE,0xb22) NewwinsWindow(&g_main_window,0,0,g_screen_width - 1,g_screen_height - 1,0);
   if (g_ast->moving) {
-    Object *ship = object_find(0x5f0100);
+    Object *ship = object_find(OBJECT_ENTERPRISE);
     if (ship == 0) {
       sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
     }
@@ -2267,7 +2267,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
     g_ast->current_space.y = ship->universe.y;
     g_ast->current_space.z = ship->universe.z;
   }
-  cpputils_show_picture("astropnl.ast",3);
+  cpputils_show_picture("astropnl.ast",PICTURE_PALETTE | PICTURE_128_COLOURS);
   screen_save_text_state();
   screen_select_font(4);
   screen_draw_text(0x50,0x8c,g_text_accessing_astrogation_charts);
@@ -2440,7 +2440,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
   g_astro_button_sound = g_sound_button;
   g_astro_saved_select_sound = g_sound_select;
   g_astro_refusal_sound = g_bridge_beep1;
-  sounds_set_master_volume(0x7fff);
+  sounds_set_master_volume(FULL_VOLUME);
   sounds_load_ambient_track("astro.rac",1,0x1b140,0x5fff);
   WinHandler idle;
 
@@ -2495,7 +2495,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
       g_astro_display_panel = 0;
     }
   }
-  sounds_fade(2,3);
+  sounds_fade(FADE_OUT, FADE_SOUND | FADE_SCREEN);
   sounds_enable_ambient(0);
   fractal_free_buffer(&g_globe_gen_params);
   astro_close_resources();
@@ -5136,7 +5136,7 @@ void astro_journey_tick(void)
         g_ast->current_space.y = (g_ast->destination_space.y - g_ast->origin_space.y) * g_ast->journey_progress + g_ast->origin_space.y;
         g_ast->current_space.z = (g_ast->destination_space.z - g_ast->origin_space.z) * g_ast->journey_progress + g_ast->origin_space.z;
       }
-      ship = object_find(0x5f0100);
+      ship = object_find(OBJECT_ENTERPRISE);
       if (ship != NULL) {
         ship->universe.x = g_ast->current_space.x;
         ship->universe.y = g_ast->current_space.y;
@@ -5254,11 +5254,11 @@ void astro_pick_remark(int event,int place)
       trig->changed = 1;
     }
   }
-  obj = (Object *)object_find(0x5f0605);
+  obj = (Object *)object_find(OBJECT_DID_ROMULAN_INVASION);
   if (obj == NULL)
     sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
   flag1 = obj->state;
-  obj = (Object *)object_find(0x5f0606);
+  obj = (Object *)object_find(OBJECT_DID_CHODAK_INVASION);
   if (obj == NULL)
     sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
   flag2 = obj->state;

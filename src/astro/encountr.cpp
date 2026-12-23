@@ -17,6 +17,7 @@
 #include "astro_course.h"
 #include "trigger.h"
 #include "globe.h"
+#include "codes.h"
 
 
 
@@ -146,7 +147,7 @@ void encountr_schedule_route_triggers(const AstroPoint *origin, AstroCourse *cou
           trigger = trigger_create_dynamic(TRIGGER_PROXIMITY,strlen(body->name) + 0x31);
           payload = (AstroCourse *)((char *)trigger + 0x28);
           trigger->kind = TRIGGER_PROXIMITY;
-          trigger->proximity.from = 0x5f0100;
+          trigger->proximity.from = OBJECT_ENTERPRISE;
           trigger->proximity.to = -1;
           trigger->proximity.inside = 1;
           *((char *)trigger + 0x25) = 1;

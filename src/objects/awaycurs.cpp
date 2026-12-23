@@ -914,7 +914,7 @@ int awaycurs_avoid_walkers(WalkPathPoint *path,int *count,int to_x,int to_y,int 
             }
           }
           if (from_x != x || from_y != y) {
-            ScreenRegion *region = awaycurs_find_region_at(x,y,0);
+            ScreenRegion *region = awaycurs_find_region_at(x,y,REGION_WALKABLE_ONLY);
             if (region != 0) {
               flag = (signed char *)regions_flag_ptr(region->id);
               if (flag != 0 && *flag == 1) {
@@ -1211,10 +1211,10 @@ void awaycurs_plan_path(int from_x,int from_y,int to_x,int to_y,
       }
     }
     if ((source == 0x0) || (walker->id < CREW_ID_LIMIT && ((signed char)*regions_flag_ptr(source->id) != 1))) {
-      source = awaycurs_find_region_at(from_x,from_y,2);
+      source = awaycurs_find_region_at(from_x,from_y,REGION_NEAREST);
     }
     if (source != 0x0) {
-      target = awaycurs_find_region_at(to_x,to_y,0);
+      target = awaycurs_find_region_at(to_x,to_y,REGION_WALKABLE_ONLY);
       if (target == 0x0) {
         target = awaycurs_nearest_region_edge(&to_x,&to_y);
       }
@@ -1285,7 +1285,7 @@ ScreenRegion *awaycurs_find_region_at(int px,int py,signed char mode)
   p = g_vmstate->screenData;
   if (p == 0)
     return 0;
-  if (((char)mode) == (char)0) {
+  if (((char)mode) == (char)REGION_WALKABLE_ONLY) {
     cand = 0;
     for (i = 0; p->count > i; ++i) {
       f = (signed char *)regions_flag_ptr(p->regions[i].id);
@@ -1310,7 +1310,7 @@ ScreenRegion *awaycurs_find_region_at(int px,int py,signed char mode)
       }
     }
   }
-  if (((char)mode) == (char)1)
+  if (((char)mode) == (char)REGION_AT_POINT)
     return cand;
   cand = 0;
   best = 0;

@@ -21,6 +21,7 @@
 #define NOPROTO_cpputils_set_palette
 #define NOPROTO_sprite_debug_stub_c
 
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -375,7 +376,7 @@ void sprite_grab_picture(Sprite *sprite,short *picture,WindowBackingStore **save
   out[1] = sprite_get_height(sprite);
   if (sprite->saved == 0) {
     sprite->flags |= 0x10;
-    newwins_run_window_events(&g_main_window,5);
+    newwins_run_window_events(&g_main_window,RUN_ONCE_B);
   }
   *saved = sprite->saved;
   width = sprite->saved->width - 1;
@@ -502,13 +503,13 @@ char *sprite_file_name(void *,int id,unsigned kind)
     *space = 0;
   }
   switch (kind) {
-  case 0:
+  case SPRITE_FILE_SPR:
     strcat(g_sprite_path_buf,".SPR");
     break;
-  case 1:
+  case SPRITE_FILE_SPC:
     strcat(g_sprite_path_buf,".SPC");
     break;
-  case 2:
+  case SPRITE_FILE_SPT:
     strcat(g_sprite_path_buf,".SPT");
     break;
   }
@@ -1330,7 +1331,7 @@ void sprite_wait_animation(void *unused,Sprite *sprite)
   
   while( true ) {
     if ((sprite_get_flags((Sprite *)sprite) & 4) != 0) break;
-    newwins_run_window_events(&g_main_window,9);
+    newwins_run_window_events(&g_main_window,RUN_ONCE_SPRITES_6);
     screen_update_frame();
   }
   return;

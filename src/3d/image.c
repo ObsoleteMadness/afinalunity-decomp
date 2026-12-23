@@ -123,17 +123,17 @@ void pcx_read_row(unsigned char *dst);                   /**< DOS 0xbfb70 */
 void image_free(ImageInfo *im, unsigned what)
 {
     switch (what) {
-    case 0:
+    case IMAGE_ALL:
         sttng3d_free(im->pixels);
         sttng3d_free(im->palette);
         im->pixels = 0;
         im->palette = 0;
         break;
-    case 1:
+    case IMAGE_PIXELS:
         sttng3d_free(im->pixels);
         im->pixels = 0;
         break;
-    case 2:
+    case IMAGE_PALETTE:
         sttng3d_free(im->palette);
         im->palette = 0;
         break;
@@ -419,18 +419,18 @@ void gif_skip_ext(void)
     unsigned short i;
 
     switch ((unsigned short)sttng3d_getc()) {
-    case 0x01:
+    case GIF_PLAIN_TEXT:
         if (sttng3d_read(text, 13) != 13)
             return;
         GIF_SKIP_BLOCKS();
         return;
-    case 0xf9:
+    case GIF_GRAPHIC_CONTROL:
         sttng3d_read(gce, 6);
         return;
-    case 0xfe:
+    case GIF_COMMENT:
         GIF_SKIP_BLOCKS();
         return;
-    case 0xff:
+    case GIF_APPLICATION:
         if (sttng3d_read(app, 12) != 12)
             return;
         GIF_SKIP_BLOCKS();

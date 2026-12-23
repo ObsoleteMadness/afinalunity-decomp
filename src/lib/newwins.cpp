@@ -34,6 +34,7 @@
 #define NOPROTO_univrtns_wrap_text
 #define NOPROTO_sound_load_sample
 #define NOPROTO_newwins_get_layer
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -908,30 +909,30 @@ int newwins_run_window_events(NewwinsWindow *context, int mode)
   repeat_click = 0;
   saved_sprite_mode = g_window_sprite_mode;
   switch (pending_mode) {
-  case 0:
+  case RUN_ONCE:
     g_window_sprite_mode = 1;
     break;
-  case 5:
+  case RUN_ONCE_B:
     g_window_sprite_mode = 1;
     pending_mode = 0;
     break;
-  case 7:
+  case RUN_ONCE_SPRITES_4:
     pending_mode = 0;
     g_window_sprite_mode = 4;
     break;
-  case 9:
+  case RUN_ONCE_SPRITES_6:
     pending_mode = 0;
     mode = 0;
     g_window_sprite_mode = 6;
     break;
-  case 1:
+  case RUN_LOOP_RESTING:
     g_window_sprite_mode = 0;
     mouse_wait_release(&window_mouse);
     mouse_poll(&window_mouse);
     window_mouse.x = -1;
     window_mouse.y = -1;
     break;
-  case 6:
+  case RUN_LOOP_RESTING_B:
     g_window_sprite_mode = 0;
     finish_mode = 0;
     mouse_wait_release(&window_mouse);
@@ -939,12 +940,12 @@ int newwins_run_window_events(NewwinsWindow *context, int mode)
     window_mouse.x = -1;
     window_mouse.y = -1;
     break;
-  case 2:
+  case RUN_LOOP:
     g_window_sprite_mode = 1;
     mouse_wait_release(&window_mouse);
     mouse_poll(&window_mouse);
     break;
-  case 3: {
+  case RUN_PLACE_WINDOWS: {
     int window_index;
     NewwinsWindow *window;
     g_window_sprite_mode = 1;
@@ -961,13 +962,13 @@ int newwins_run_window_events(NewwinsWindow *context, int mode)
     g_window_sprite_mode = saved_sprite_mode;
     return result;
   }
-  case 4:
+  case RUN_ONCE_SPRITES_3:
     g_window_sprite_mode = 3;
     finish_mode = 3;
     pending_mode = 0;
     mode = 0;
     break;
-  case 8:
+  case RUN_ONCE_RESTING:
     g_window_sprite_mode = 0;
     finish_mode = 0;
     pending_mode = 0;

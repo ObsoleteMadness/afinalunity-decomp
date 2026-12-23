@@ -915,7 +915,7 @@ int adminmnu_run(int in_game)
   ambient = g_ambient_enabled;
   g_ambient_enabled = 0;
   clock = g_game_clock;
-  int result = newwins_run_window_events(g_admin_sprite,1);
+  int result = newwins_run_window_events(g_admin_sprite,RUN_LOOP_RESTING);
   if ((result & 0xff00) == 0) {
     int elapsed;
 

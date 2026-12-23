@@ -1801,7 +1801,7 @@ void object_fire_phaser(Object *shooter, Object *target)
     tricord_phaser_origin(shooter->sprite, shooter, &muzzle, &frame, direction);
     if (shooter->id < 0x10) {
         while (transprm_sprite_frame(shooter->sprite) <= frame && !(sprite_get_flags(shooter->sprite) & 4)) {
-            newwins_run_window_events(&g_main_window, 8);
+            newwins_run_window_events(&g_main_window, RUN_ONCE_RESTING);
             screen_update_frame();
         }
         sample = sound_open_stream(0, "hphaser.rac", 0, 0, g_sound_volume);
@@ -1828,7 +1828,7 @@ void object_fire_phaser(Object *shooter, Object *target)
         if (next + 6 <= (int)g_game_clock) {
             next += 6;
             beam->flags |= 8;
-            newwins_run_window_events(&g_main_window, 8);
+            newwins_run_window_events(&g_main_window, RUN_ONCE_RESTING);
             screen_update_frame();
             phasanim_draw_beam((PhaserBeam *)g_phaser_beam, 0);
         }
@@ -1836,7 +1836,7 @@ void object_fire_phaser(Object *shooter, Object *target)
     delete beam;
     if (sample) {
         while (sound_is_playing(sample)) {
-            newwins_run_window_events(&g_main_window, 8);
+            newwins_run_window_events(&g_main_window, RUN_ONCE_RESTING);
             screen_update_frame();
         }
         sound_free_sample(sample);

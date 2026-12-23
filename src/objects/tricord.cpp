@@ -12,6 +12,7 @@
 #define NOPROTO_resmgr_entry_ptr
 #define NOPROTO_univrtns_wrap_text
 
+#include "codes.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -538,7 +539,7 @@ void tricord_run(int world_id, int entry)
   }
   if (entry >= 0) {
     awaycurs_cursor_stack(1);
-    result = newwins_run_window_events(g_tricord_cursor,1);
+    result = newwins_run_window_events(g_tricord_cursor,RUN_LOOP_RESTING);
     awaycurs_cursor_stack(0);
   }
   for (i = 0; i < 5; ++i) {

@@ -225,15 +225,15 @@ void fill_rows_z(int rows)
     idx = kind * 4;
     g_span_uv_kind = 0;
     switch (kind) {
-    case 1:
-    case 2:
+    case FILL_TEXTURE_LIGHT_FADE:
+    case FILL_TEXTURE2_LIGHT_FADE:
         g_span_dlight_hi = g_fill_cur->light_dx.hi;
         g_span_dlight_lo = g_fill_cur->light_dx.lo;
         if (g_span_dlight_lo != 0 || g_span_dlight_hi != 0)
             idx += 2;
         /* fall through */
-    case 8:
-    case 9:
+    case FILL_TEXTURE_FADE:
+    case FILL_TEXTURE2_FADE:
         g_span_dfade_hi = g_fill_cur->fade_dx.hi;
         g_span_dfade_lo = g_fill_cur->fade_dx.lo;
         if (g_span_dfade_lo != 0 || g_span_dfade_hi != 0)
@@ -247,8 +247,8 @@ void fill_rows_z(int rows)
         if (g_span_dv != 0)
             g_span_uv_kind += 2;
         break;
-    case 5:
-    case 6:
+    case FILL_TEXTURE_LIGHT:
+    case FILL_TEXTURE2_LIGHT:
         g_span_dlight_hi = g_fill_cur->light_dx.hi;
         g_span_dlight_lo = g_fill_cur->light_dx.lo;
         if (g_span_dlight_lo != 0 || g_span_dlight_hi != 0)
@@ -262,8 +262,8 @@ void fill_rows_z(int rows)
         if (g_span_dv != 0)
             g_span_uv_kind += 2;
         break;
-    case 10:
-    case 11:
+    case FILL_TEXTURE:
+    case FILL_TEXTURE2:
         g_span_du = g_fill_cur->u_dx.f.lo;
         g_span_dv = g_fill_cur->v_dx.f.lo;
         g_span_dv_hi = g_fill_cur->v_dx.f.hi;
@@ -273,20 +273,20 @@ void fill_rows_z(int rows)
         if (g_span_dv != 0)
             g_span_uv_kind += 2;
         break;
-    case 3:
+    case FILL_SMOOTH_FADE:
         g_span_dfade_hi = g_fill_cur->fade_dx.hi;
         g_span_dfade_lo = g_fill_cur->fade_dx.lo;
         if (g_span_dfade_lo != 0 || g_span_dfade_hi != 0)
             idx++;
         /* fall through */
-    case 7:
+    case FILL_SMOOTH:
         g_span_dlight_hi = g_fill_cur->light_dx.hi;
         g_span_dlight_lo = g_fill_cur->light_dx.lo;
         if (g_span_dlight_lo != 0 || g_span_dlight_hi != 0)
             idx += 2;
         break;
-    case 0:
-    case 4:
+    case FILL_FLAT:
+    case FILL_VERTEX_LIGHTS:
         break;
     }
     g_left_step = g_left_step_fns[kind];
@@ -320,15 +320,15 @@ void fill_rows(int rows)
     idx = kind * 4;
     g_span_uv_kind = 0;
     switch (kind) {
-    case 1:
-    case 2:
+    case FILL_TEXTURE_LIGHT_FADE:
+    case FILL_TEXTURE2_LIGHT_FADE:
         g_span_dlight_hi = g_fill_cur->light_dx.hi;
         g_span_dlight_lo = g_fill_cur->light_dx.lo;
         if (g_span_dlight_lo != 0 || g_span_dlight_hi != 0)
             idx += 2;
         /* fall through */
-    case 8:
-    case 9:
+    case FILL_TEXTURE_FADE:
+    case FILL_TEXTURE2_FADE:
         g_span_dfade_hi = g_fill_cur->fade_dx.hi;
         g_span_dfade_lo = g_fill_cur->fade_dx.lo;
         if (g_span_dfade_lo != 0 || g_span_dfade_hi != 0)
@@ -342,8 +342,8 @@ void fill_rows(int rows)
         if (g_span_dv != 0)
             g_span_uv_kind += 2;
         break;
-    case 5:
-    case 6:
+    case FILL_TEXTURE_LIGHT:
+    case FILL_TEXTURE2_LIGHT:
         g_span_dlight_hi = g_fill_cur->light_dx.hi;
         g_span_dlight_lo = g_fill_cur->light_dx.lo;
         if (g_span_dlight_lo != 0 || g_span_dlight_hi != 0)
@@ -357,8 +357,8 @@ void fill_rows(int rows)
         if (g_span_dv != 0)
             g_span_uv_kind += 2;
         break;
-    case 10:
-    case 11:
+    case FILL_TEXTURE:
+    case FILL_TEXTURE2:
         g_span_du = g_fill_cur->u_dx.f.lo;
         g_span_dv = g_fill_cur->v_dx.f.lo;
         g_span_dv_hi = g_fill_cur->v_dx.f.hi;
@@ -368,20 +368,20 @@ void fill_rows(int rows)
         if (g_span_dv != 0)
             g_span_uv_kind += 2;
         break;
-    case 3:
+    case FILL_SMOOTH_FADE:
         g_span_dfade_hi = g_fill_cur->fade_dx.hi;
         g_span_dfade_lo = g_fill_cur->fade_dx.lo;
         if (g_span_dfade_lo != 0 || g_span_dfade_hi != 0)
             idx++;
         /* fall through */
-    case 7:
+    case FILL_SMOOTH:
         g_span_dlight_hi = g_fill_cur->light_dx.hi;
         g_span_dlight_lo = g_fill_cur->light_dx.lo;
         if (g_span_dlight_lo != 0 || g_span_dlight_hi != 0)
             idx += 2;
         break;
-    case 0:
-    case 4:
+    case FILL_FLAT:
+    case FILL_VERTEX_LIGHTS:
         break;
     }
     g_left_step = g_left_step_fns[kind];

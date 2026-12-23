@@ -4,6 +4,7 @@
  *  The Mac version uses the same sequence with its platform clock and sprite services.
  *  @compile optimised
  */
+#include "codes.h"
 #include "platform.h"
 #include "diff.h"
 #include "energize.h"
@@ -161,7 +162,7 @@ extern BeamSoundPair beam_in_samples[];    /**< DOS 0x160d30 */
 #define BEAM_FLAGS(sprite) (*(ushort *)((byte *)(sprite) + DrawFlags))
 #define BEAM_FLAGS_LOW(sprite) (*(byte *)((byte *)(sprite) + DrawFlags))
 #define DOS_BEAM_REFRESH() \
-    newwins_run_window_events(&g_main_window, 0); \
+    newwins_run_window_events(&g_main_window, RUN_ONCE); \
     if (callback) callback(); \
     screen_update_frame()
 /** Marks a sprite for redraw: clears draw flags 0x23c, sets 0x1c and the visible bit. */
@@ -202,7 +203,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
             ++beam;
         } while (index < count);
     }
-    newwins_run_window_events(&g_main_window, 5);
+    newwins_run_window_events(&g_main_window, RUN_ONCE_B);
     if (!beamOut) {
         // The DOS loop repeatedly updates the final sprite prepared above.
         for (index = 0; index < count; index++) {

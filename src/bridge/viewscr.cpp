@@ -137,7 +137,7 @@ void viewscr_run_transmission(int unused_target)
   sprite_set_animation(contact_sprite, 0);
   newwins_set_layer(contact_sprite, 1000);
   newwins_talk_set_stand_in(contact_sprite, g_hail_target_id.object_id);
-  newwins_run_window_events(&g_main_window, 0);
+  newwins_run_window_events(&g_main_window, RUN_ONCE);
   crt_sprintf(cmd_buf, "@%d,%d,%d", 0x5f, g_hail_target_id.script_arg0, g_hail_target_id.script_arg1);
   g_hail_target_id.script_arg0 = -1;
   g_hail_target_id.action = 0xff;
@@ -158,7 +158,7 @@ void viewscr_hail(int target_id)
     sprite_set_animation(contact_sprite, 0);
     newwins_set_layer(contact_sprite, 1000);
     newwins_talk_set_stand_in(contact_sprite, contact->id);
-    newwins_run_window_events(&g_main_window, 0);
+    newwins_run_window_events(&g_main_window, RUN_ONCE);
     g_vmstate->world = 0x5f;
     talk_dispatch_line(0x5f, contact, 0, contact->talk, contact->voiceGroup,
                 contact->voiceSubgroup, contact->voiceId);

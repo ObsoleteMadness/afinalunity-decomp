@@ -1264,7 +1264,7 @@ int transprm_toggle_map(NewwinsWindow *play_click, WinHandler *control, WinInput
       sprite_hide(g_transporter_src_sprite);
       sprite_hide(g_transporter_dst_sprite);
       sprite_hide(g_transporter_blip_sprite);
-      newwins_run_window_events(&g_main_window, 0);
+      newwins_run_window_events(&g_main_window, RUN_ONCE);
       sprite_hide(g_transporter_map_sprite);
     }
     g_transporter_panel->flags |= 2;
@@ -1312,7 +1312,7 @@ int transprm_toggle_map(NewwinsWindow *play_click, WinHandler *control, WinInput
     sprite_place(g_transporter_dst_sprite, 0x33, 0x19e, 0);
     sprite_set_animation(g_transporter_map_sprite, world_idx);
     newwins_sprite_show(g_transporter_map_sprite);
-    newwins_run_window_events(&g_main_window, 0);
+    newwins_run_window_events(&g_main_window, RUN_ONCE);
     newwins_sprite_show(g_transporter_dst_sprite);
     newwins_sprite_show(g_transporter_src_sprite);
     g_transporter_src_marker_arrived = 0;
@@ -1463,7 +1463,7 @@ void transprm_beam_out(void)
   int pad_slot;
 
   sprite_count = 0;
-  newwins_run_window_events(&g_main_window, 0);
+  newwins_run_window_events(&g_main_window, RUN_ONCE);
   for (pad_slot = 0; pad_slot < 4; ++pad_slot) {
     if (g_transp_pads[pad_slot].crew_obj_id != -1) {
       pad_sprites[sprite_count++] = *(int *)(&g_pad_slot_sprite + pad_slot * 0x20);
@@ -1495,7 +1495,7 @@ void transprm_animate_sliders(void)
       if (slider_y < 0x169 && slider_y > 0x15a) {
         slider_y = 0x15a;
       }
-      newwins_run_window_events(&g_main_window, 0);
+      newwins_run_window_events(&g_main_window, RUN_ONCE);
       screen_update_frame();
       next_tick = g_game_clock + 3;
     }
@@ -1639,12 +1639,12 @@ int transporter_room_loop(void)
     transprm_toggle_map(0, &event, 0);
     result_code = transprm_apply_mission_team(g_difficulty);
     if (g_difficulty != DIFFICULTY_EASY || result_code == 1) {
-      result_code = newwins_run_window_events(screen_win, 2);
+      result_code = newwins_run_window_events(screen_win, RUN_LOOP);
     }
     else if (g_difficulty == DIFFICULTY_EASY) {
       /* Let the Ensign briefing animation finish before beaming. */
       while (g_transporter_enabled == 1 && (g_transporter_blip_sprite != 0 && (sprite_get_flags((Sprite *)g_transporter_blip_sprite) & 1) == 0)) {
-        newwins_run_window_events(&g_main_window, 0);
+        newwins_run_window_events(&g_main_window, RUN_ONCE);
         screen_update_frame();
         transprm_map_tick(0, 0, 0);
         sounds_service();
@@ -1657,7 +1657,7 @@ int transporter_room_loop(void)
     for (slot = 0; slot < TRANSP_PAD_COUNT; ++slot) {
       while (g_transp_pads[slot].sprite_ptr != 0 &&
              awayteam_sprite_has_path(g_transp_pads[slot].sprite_ptr) != 0) {
-        newwins_run_window_events(&g_main_window,0);
+        newwins_run_window_events(&g_main_window,RUN_ONCE);
         transprm_map_tick(0,0,0);
         screen_update_frame();
       }
@@ -1946,7 +1946,7 @@ int transprm_apply_mission_team(int difficulty)
               break;
             }
           }
-          newwins_run_window_events(&g_main_window,0);
+          newwins_run_window_events(&g_main_window,RUN_ONCE);
           transprm_map_tick(0,0,0);
         }
       }

@@ -302,7 +302,7 @@ bool movie_play_cinematic_sequence(int filename)
     if (handle < 0) {
       int wait_until = g_clock + 140;
       while (wait_until > g_clock) {
-        newwins_run_window_events(&g_main_window, 0);
+        newwins_run_window_events(&g_main_window, RUN_ONCE);
         screen_update_frame();
       }
     }
@@ -317,7 +317,7 @@ bool movie_play_cinematic_sequence(int filename)
       }
       int wait_until = g_clock + 140;
       while (wait_until > g_clock) {
-        newwins_run_window_events(&g_main_window, 0);
+        newwins_run_window_events(&g_main_window, RUN_ONCE);
         screen_update_frame();
       }
     }

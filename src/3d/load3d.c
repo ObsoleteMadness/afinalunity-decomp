@@ -963,10 +963,10 @@ void model_draw(Model *m, int flags)
             g_part_p10 = p->opt[0];
             g_part_p18 = p->opt[2];
             switch (p->type) {
-            case 1:
+            case PART_POINTS:
                 break;
-            case 2:
-            case 3:
+            case PART_TRIANGLES:
+            case PART_QUADS:
                 k = p->count;
                 if (k < 0)
                     k = -k;
@@ -1005,7 +1005,7 @@ void part_cull(ModelPoly *p)
     n = p->faces;
     if (p->count < 0) {
         switch (p->type) {
-        case 2:
+        case PART_TRIANGLES:
             while (n-- != 0) {
                 if (FACE_DOT(nrm) < *g_part_planes++)
                     *vis++ = 1;
@@ -1018,7 +1018,7 @@ void part_cull(ModelPoly *p)
                 g_vert_used[*f++]++;
             }
             break;
-        case 3:
+        case PART_QUADS:
             while (n-- != 0) {
                 if (FACE_DOT(nrm) < *g_part_planes++)
                     *vis++ = 1;
@@ -1035,7 +1035,7 @@ void part_cull(ModelPoly *p)
         }
     } else {
         switch (p->type) {
-        case 2:
+        case PART_TRIANGLES:
             while (n-- != 0) {
                 fl = *f++;
                 if (FACE_DOT(nrm) < *g_part_planes++)
@@ -1055,7 +1055,7 @@ void part_cull(ModelPoly *p)
                 }
             }
             break;
-        case 3:
+        case PART_QUADS:
             while (n-- != 0) {
                 fl = *f++;
                 if (FACE_DOT(nrm) < *g_part_planes++)
@@ -1148,12 +1148,12 @@ void part_draw(ModelPoly *p)
             cv = g_clip_verts;
             k = nv;
             switch (kind) {
-            case 2:
+            case SHADE_TEXTURE2:
                 if (fl & 0x2000) {
                     mode = hi | 1;
                     kind = 1;
                 }
-            case 1:
+            case SHADE_TEXTURE:
                 src = g_part_bitmap = mat->bitmap;
                 if (src != 0 && !(fl & 0x1000)) {
                     umax = ((Bitmap *)src)->width - 1;
@@ -1273,7 +1273,7 @@ void part_draw(ModelPoly *p)
                     break;
                 }
                 mode = hi | 3;
-            case 3:
+            case SHADE_SMOOTH:
                 if (!(fl & 0xb00)) {
                     src = mat->base_colour;
                     if (fl & 0x4000) {
@@ -1308,7 +1308,7 @@ void part_draw(ModelPoly *p)
                     break;
                 }
                 goto flat;
-            case 4:
+            case SHADE_VERTEX_LIGHTS:
                 if (g_part_p18 != 0) {
                     src = g_part_p18;
                     while (k-- != 0) {
@@ -1327,7 +1327,7 @@ void part_draw(ModelPoly *p)
                 }
             flat:
                 mode = hi;
-            case 0:
+            case SHADE_FLAT:
                 if (fl & 0x100) {
                     if (fl & 0x4000)
                         src = mat->base_colour;
@@ -1413,12 +1413,12 @@ void poly_flush(int n)
     mode = g_poly_kind;
     kind = mode;
     switch (mode) {
-    case 2:
+    case SHADE_TEXTURE2:
         if (g_part_flags & 0x2000) {
             mode = 1;
             kind = mode;
         }
-    case 1:
+    case SHADE_TEXTURE:
         if (g_part_bitmap != 0 && !(g_part_flags & 0x1000)) {
             src = g_part_bitmap;
             if (g_part_flags & 0x100) {
@@ -1431,7 +1431,7 @@ void poly_flush(int n)
             break;
         }
         mode = 3;
-    case 3:
+    case SHADE_SMOOTH:
         if (!(g_part_flags & 0xb00)) {
             src = g_poly_colour;
             if (g_part_flags & 0x4000)
@@ -1439,14 +1439,14 @@ void poly_flush(int n)
             break;
         }
         goto flat;
-    case 4:
+    case SHADE_VERTEX_LIGHTS:
         if (g_part_p18 != 0) {
             src = g_part_p18;
             break;
         }
     flat:
         mode = 0;
-    case 0:
+    case SHADE_FLAT:
         if (g_part_flags & 0x100) {
             if (g_part_flags & 0x4000)
                 src = g_poly_colour;

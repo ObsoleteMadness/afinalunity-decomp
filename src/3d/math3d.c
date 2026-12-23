@@ -521,6 +521,9 @@ void matrix_scale(float x, float y, float z)
     g_matrix[11] *= z;
 }
 
+/** Components of a rotation axis that are not zero. */
+enum { AXIS_X = 1, AXIS_Y = 2, AXIS_Z = 4 };
+
 /** @brief Rotate the current transform by `angle` about the axis (x, y, z): directly for a coordinate axis, otherwise by turning
  *  the axis onto z (rotate_x / rotate_y), rotating about z and turning back.
  *  @note DOS VA 0xb8f30 [asm]; its 7-entry jump table sits just before it (0xb8f14).  Zero tests compare the float bits. */
@@ -542,16 +545,16 @@ void rotate_axis(int angle, float x, float y, float z)
     xx = x * x;
     zz = z * z;
     switch (axes) {
-    case 1:
+    case AXIS_X:
         rotate_x(c, s);
         return;
-    case 2:
+    case AXIS_Y:
         rotate_y(c, s);
         return;
-    case 4:
+    case AXIS_Z:
         rotate_z(c, s);
         return;
-    case 3:
+    case AXIS_X | AXIS_Y:
         inv = 1.0 / sqrt(yy + xx);
         p = x * inv;
         q = y * inv;
@@ -562,7 +565,7 @@ void rotate_axis(int angle, float x, float y, float z)
         rotate_y(a, p);
         rotate_x(0.0f, -1.0f);
         return;
-    case 5:
+    case AXIS_X | AXIS_Z:
         inv = 1.0 / sqrt(zz + xx);
         p = x * inv;
         a = z * inv;
@@ -570,7 +573,7 @@ void rotate_axis(int angle, float x, float y, float z)
         rotate_z(c, s);
         rotate_y(a, p);
         return;
-    case 6:
+    case AXIS_Y | AXIS_Z:
         inv = 1.0 / sqrt(zz + yy);
         r = y * inv;
         a = z * inv;
@@ -578,7 +581,7 @@ void rotate_axis(int angle, float x, float y, float z)
         rotate_z(c, s);
         rotate_x(a, -r);
         return;
-    case 7:
+    case AXIS_X | AXIS_Y | AXIS_Z:
         {
             double yz = sqrt(zz + yy), len = sqrt(xx + (zz + yy));
 

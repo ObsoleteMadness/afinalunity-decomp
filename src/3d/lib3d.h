@@ -279,6 +279,23 @@ void mul_add64(Fix64 *acc, int a, int b);
     "adc [esi+4],edx"   \
     parm [esi] [eax] [edx] modify exact [eax edx];
 
+/** Shading of a filled triangle (FillState::mode bits 0-4).  LIGHT: the light changes across it; FADE: the depth fade does.  TEXTURE2 is the
+ *  second texture filler, which material flag 0x2000 turns off [asm: part_draw]. */
+enum FillKind {
+    FILL_FLAT = 0, FILL_TEXTURE_LIGHT_FADE = 1, FILL_TEXTURE2_LIGHT_FADE = 2, FILL_SMOOTH_FADE = 3, FILL_VERTEX_LIGHTS = 4,
+    FILL_TEXTURE_LIGHT = 5, FILL_TEXTURE2_LIGHT = 6, FILL_SMOOTH = 7, FILL_TEXTURE_FADE = 8, FILL_TEXTURE2_FADE = 9, FILL_TEXTURE = 10, FILL_TEXTURE2 = 11
+};
+/** The shading a material asks for; part_draw turns it into a FillKind. */
+enum ShadeKind { SHADE_FLAT = 0, SHADE_TEXTURE = 1, SHADE_TEXTURE2 = 2, SHADE_SMOOTH = 3, SHADE_VERTEX_LIGHTS = 4 };
+/** ModelPoly::type.  Type 1 is accepted by model_draw but part_cull shows nothing of it [inf: points]. */
+enum PartType { PART_POINTS = 1, PART_TRIANGLES = 2, PART_QUADS = 3 };
+/** g_colour_mode. */
+enum ColourMode { COLOUR_8BIT = 0, COLOUR_15BIT = 1, COLOUR_16BIT = 2, COLOUR_8BIT_NO_DAC = 3 };
+/** image_free. */
+enum { IMAGE_ALL = 0, IMAGE_PIXELS = 1, IMAGE_PALETTE = 2 };
+/** GIF extension labels. */
+enum { GIF_PLAIN_TEXT = 0x01, GIF_GRAPHIC_CONTROL = 0xf9, GIF_COMMENT = 0xfe, GIF_APPLICATION = 0xff };
+
 /** @brief A texture-coordinate step: 32.32, and the texture width it is scaled by [asm: tri_grad_uv]. */
 typedef struct TexStep {
     Fix64 f;

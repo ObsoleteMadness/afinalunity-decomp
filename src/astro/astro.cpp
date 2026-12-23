@@ -791,7 +791,7 @@ void voice_play(char *name,int wait)
     if (g_current_voice != 0) {
       do {
         if (!sound_is_playing((DosSample *)g_current_voice)) break;
-        newwins_run_window_events(&g_main_window,0);
+        newwins_run_window_events(&g_main_window,RUN_ONCE);
         screen_update_frame();
       } while (key_read() != 0x1b);
       sound_free_sample((DosSample *)g_current_voice);
@@ -2776,7 +2776,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
       g_ast->flag_251 = 1;
     }
   }
-  int result = newwins_run_window_events(window,2);
+  int result = newwins_run_window_events(window,RUN_LOOP);
   if (g_current_voice != 0) {
     sound_free_sample((DosSample *)g_current_voice);
     g_current_voice = 0;

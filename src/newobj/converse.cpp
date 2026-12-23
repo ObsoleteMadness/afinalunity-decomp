@@ -12,6 +12,7 @@
  *  - the response states (one byte per response: 1 SET, 2 ENABLED, 3 DISABLED, 4 LOCKED).
  *  A loaded situation also has its responses (`Response`), built from the file and freed again by `converse_free_situation`.
  *  See docs/engine/conversations.md. */
+#include "codes.h"
 #include "platform.h"
 #include "lists.h"
 #include "loader.h"
@@ -350,7 +351,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
                             }
                             sprite_set_animation(g_turned_sprite, animation);
                             while (sprite_get_animation(g_turned_sprite) == animation) {
-                                newwins_run_window_events(g_turned_sprite, 8);
+                                newwins_run_window_events(g_turned_sprite, RUN_ONCE_RESTING);
                                 screen_update_frame();
                             }
                         } else {
@@ -390,7 +391,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
             g_turned_sprite = speaker_object->sprite;
         sprite_set_animation(g_turned_sprite, animation);
         while (sprite_get_animation(g_turned_sprite) == animation) {
-            newwins_run_window_events(g_turned_sprite, 8);
+            newwins_run_window_events(g_turned_sprite, RUN_ONCE_RESTING);
             screen_update_frame();
         }
         break;
@@ -404,7 +405,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
         sprite_set_animation(g_turned_sprite, animation);
         if (g_turned_sprite != 0 && (sprite_get_flags(g_turned_sprite) & 1)) {
             while (sprite_get_animation(g_turned_sprite) == animation) {
-                newwins_run_window_events(g_turned_sprite, 8);
+                newwins_run_window_events(g_turned_sprite, RUN_ONCE_RESTING);
                 screen_update_frame();
             }
         }
@@ -441,7 +442,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
     if (*texts[choice]) {
         if (speaker_object != 0)
             sound_set_pan(0, (speaker_object->x - 0x140) * 0x4c + 0x8000);
-        newwins_run_window_events(&g_main_window, 8);
+        newwins_run_window_events(&g_main_window, RUN_ONCE_RESTING);
         SpeechWindow *bubble = new (CONVERSE_FILE, 0x17e) SpeechWindow(0x140, 200, texts[choice], speaker,
             talk_format_voice_name(0, speaker, voice_group, voice_subgroup, voice_id), g_talk_animation, g_idle_animation);
         newwins_run_window_events((NewwinsWindow *)bubble, 6);
@@ -524,7 +525,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
                 }
                 if (responder != 0)
                     sound_set_pan(0, (responder->x - 0x140) * 0x4c + 0x8000);
-                newwins_run_window_events(&g_main_window, 8);
+                newwins_run_window_events(&g_main_window, RUN_ONCE_RESTING);
                 SpeechWindow *bubble = new (CONVERSE_FILE, 0x1fa) SpeechWindow(0x140, 200, reply, who,
                     talk_format_voice_name(0, who, text->voice.group, text->voice.subgroup, text->voice.id), talk, idle);
                 newwins_run_window_events((NewwinsWindow *)bubble, 6);
@@ -577,7 +578,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
         *conv_ref = &g_conversations[index];
         CONV_LINK(*conv_ref, situation);
     }
-    newwins_run_window_events(&g_main_window, 8);
+    newwins_run_window_events(&g_main_window, RUN_ONCE_RESTING);
     screen_update_frame();
     *first = 0;
     return response->next_situation;
@@ -1008,7 +1009,7 @@ Conversation *converse_run(int world, int conversation, int situation, void *spe
                 if (g_turned_idle > 0xb) {
                     if (g_turned_sprite != 0 && (sprite_get_flags(g_turned_sprite) & 1)) {
                         while (sprite_get_animation(g_turned_sprite) == g_turned_idle) {
-                            newwins_run_window_events(g_turned_sprite, 4);
+                            newwins_run_window_events(g_turned_sprite, RUN_ONCE_SPRITES_3);
                             screen_update_frame();
                         }
                     }
@@ -1057,7 +1058,7 @@ void converse_replay_last_voices()
                     do {
                         if (!sound_is_playing(sample))
                             break;
-                        newwins_run_window_events(&g_main_window, 9);
+                        newwins_run_window_events(&g_main_window, RUN_ONCE_SPRITES_6);
                         screen_update_frame();
                     } while (key_read() == 0);
                     sound_free_sample(sample);

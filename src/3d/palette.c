@@ -652,8 +652,8 @@ void palette_load(signed char *pal)
     int i;
 
     switch (g_colour_mode) {
-    case 0:
-    case 3:
+    case COLOUR_8BIT:
+    case COLOUR_8BIT_NO_DAC:
         for (i = 0; i < 256; i++) {
             g_pal_r[i] = pal[0];
             g_pal_g[i] = pal[1];
@@ -666,7 +666,7 @@ void palette_load(signed char *pal)
         if (g_colour_mode == 0)
             dac_load();
         break;
-    case 1:
+    case COLOUR_15BIT:
         for (i = 0; i < 256; i++) {
             g_pal_r[i] = pal[0];
             g_pal_g[i] = pal[1];
@@ -678,7 +678,7 @@ void palette_load(signed char *pal)
             g_g15[i] = (i >> 3) << 5;
         }
         break;
-    case 2:
+    case COLOUR_16BIT:
         for (i = 0; i < 256; i++) {
             g_pal_r[i] = pal[0];
             g_pal_g[i] = pal[1];

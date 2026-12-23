@@ -599,7 +599,7 @@ short computer_run(Computer *self,int unused_a,int unused_b)
   computer_draw_entry(self,self->rows[0].entry);
   self->greeted = 0;
   start_clock = g_game_clock;
-  result = newwins_run_window_events(g_computer_hilite_entry,2);
+  result = newwins_run_window_events(g_computer_hilite_entry,RUN_LOOP);
   int elapsed = g_game_clock - start_clock;
   g_game_clock = start_clock;
   sprite_shift_clock(&g_sprite_list,elapsed);

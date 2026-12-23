@@ -214,25 +214,25 @@ void tri_gradients(void)
     g_fill_cur->dy2 = g_dy_mb;
     tri_edges();
     switch (g_fill_cur->mode & 0x1f) {
-    case 1:
-    case 2:
+    case FILL_TEXTURE_LIGHT_FADE:
+    case FILL_TEXTURE2_LIGHT_FADE:
         tri_grad_light();
-    case 8:
-    case 9:
+    case FILL_TEXTURE_FADE:
+    case FILL_TEXTURE2_FADE:
         tri_grad_fade();
         tri_grad_uv();
         break;
-    case 5:
-    case 6:
+    case FILL_TEXTURE_LIGHT:
+    case FILL_TEXTURE2_LIGHT:
         tri_grad_light();
-    case 10:
-    case 11:
+    case FILL_TEXTURE:
+    case FILL_TEXTURE2:
         tri_grad_uv();
         break;
-    case 3:
+    case FILL_SMOOTH_FADE:
         tri_grad_fade();
-    case 4:
-    case 7:
+    case FILL_VERTEX_LIGHTS:
+    case FILL_SMOOTH:
         tri_grad_light();
         break;
     }

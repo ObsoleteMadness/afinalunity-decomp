@@ -792,7 +792,7 @@ void awayteam_pump(unsigned what)
     }
   }
   if (what & 2) {
-    newwins_run_window_events(&g_main_window, 0);
+    newwins_run_window_events(&g_main_window, RUN_ONCE);
   }
 }
 
@@ -2131,7 +2131,7 @@ int awayteam_inventory_click(NewwinsWindow *window, WinHandler *handler, WinInpu
             }
           }
           sprite_hide(icon);
-          newwins_run_window_events(&g_main_window, 7);
+          newwins_run_window_events(&g_main_window, RUN_ONCE_SPRITES_4);
           g_away_selected_item = &g_away_items[g_away_first_item + handler->arg];
           awaycurs_install_cursor(g_away_selected_item->sprite, g_away_selected_item->id);
           g_away_verb = VERB_USE;
@@ -2322,7 +2322,7 @@ void awayteam_inventory_remove(int id)
         delete g_away_phaser_panel;
         g_away_phaser_panel = new ("..\\objects\\awayteam.cpp", 0x70f) NewwinsWindow(g_away_hud_window, 0x19a, 0x191, 0x27f, 0x1a4, 0);
         g_away_phaser_slider = 0;
-        newwins_run_window_events(g_away_phaser_panel, 3);
+        newwins_run_window_events(g_away_phaser_panel, RUN_PLACE_WINDOWS);
         screen_draw_image(g_away_phaser_panel->inner.left + 1, g_away_phaser_panel->inner.top, resmgr_entry_ptr(g_away_images, 0x16));
       }
       break;
@@ -2662,7 +2662,7 @@ void away_ui_build(void)
     g_away_bitmaps_label = (int)(mono_menu_add("Toggle Bitmaps OFF", awayteam_toggle_bitmaps_on, (MonoMenu *)g_away_debug_menu));
     mono_menubar_draw();
   }
-  newwins_run_window_events(&g_main_window, 3);
+  newwins_run_window_events(&g_main_window, RUN_PLACE_WINDOWS);
   screen_mark_dirty(0, 0, g_screen_width - 1, g_screen_height - 1);
   if (g_away_polys_on != 0) {
     awayteam_draw_regions();
@@ -2908,7 +2908,7 @@ int away_mission_loop(int beam_in)
   g_away_verb = VERB_WALK;
   g_away_person = g_vmstate->selectedId = object_first_crew((ListNode *)g_vmstate->awayTeam);
   g_vmstate->selected = object_find(g_away_person);
-  newwins_run_window_events(&g_main_window, 3);
+  newwins_run_window_events(&g_main_window, RUN_PLACE_WINDOWS);
   if (beam_in != 0) {
     g_away_phaser_row = 0;
     g_vmstate->phaserSetting = 0;
@@ -2936,7 +2936,7 @@ int away_mission_loop(int beam_in)
   newwins_add_item(g_away_screen_window, &handler);
   awaycurs_idle_cursor_timer(0);
   awaycurs_select_cursor(g_away_verb, 0);
-  newwins_run_window_events(&g_main_window, 0);
+  newwins_run_window_events(&g_main_window, RUN_ONCE);
   away_ui_build();
   do {
     awayteam_phaser_slide(0, 0, 0);
@@ -2952,7 +2952,7 @@ int away_mission_loop(int beam_in)
         }
       }
     }
-    result = newwins_run_window_events(g_away_hud_window, 2);
+    result = newwins_run_window_events(g_away_hud_window, RUN_LOOP);
     if ((result & 0xff) == 0xfe) {
       break;
     }

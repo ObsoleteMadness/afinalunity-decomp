@@ -321,6 +321,6 @@ void boot_sequence(void)
  *  @note [asm] DOS VA 0x13c73, 38 bytes. */
 void boot_legal_pump(int unused)
 {
-  newwins_run_window_events(&g_main_window, 0);
+  newwins_run_window_events(&g_main_window, RUN_ONCE);
   screen_update_frame();
 }

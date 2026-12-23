@@ -17,6 +17,16 @@
 #include "fvd_codec.h"
 #include "vesa_vbe.h"
 
+/** Display chipset ids (svga_select_bank_switch). */
+enum SvgaChipset {
+    SVGA_UNKNOWN = 0, SVGA_ET3000 = 1, SVGA_PARADISE = 2, SVGA_VIDEO7 = 3, SVGA_ATI = 4, SVGA_ET4000 = 5, SVGA_TRIDENT = 6, SVGA_VESA = 7,
+    SVGA_CIRRUS = 8, SVGA_OAK = 9, SVGA_S3 = 10, SVGA_QVISION = 11, SVGA_AHEAD = 12, SVGA_WEITEK = 13, SVGA_ADVANCE_LOGIC = 14, SVGA_NCR = 15,
+    SVGA_XGA = 16, SVGA_ATI_B = 17, SVGA_CIRRUS_B = 18, SVGA_S3_B = 19
+};
+/** Bits of a VESA mode's window attributes. */
+enum { VESA_WIN_EXISTS = 1, VESA_WIN_READABLE = 2, VESA_WIN_WRITEABLE = 4 };
+
+
 extern short g_fvf_locked;                  /**< DOS 0x168a50: nonzero while the codec is locked */
 extern unsigned char g_fvd_luma_row_skip[];      /**< DOS 0x16d25c: codec data (output state, 0x400 bytes locked) */
 extern unsigned char g_fvd_luma_blocks_wide[];      /**< DOS 0x17139d: codec data (bank plan and blitter tables) */
@@ -173,38 +183,38 @@ void *svga_select_bank_switch(unsigned short chipset)
     if (!chipset)
         return 0;
     switch (chipset) {
-    case 0:
+    case SVGA_UNKNOWN:
         fn = 0;
         g_svga_chipset_name = "Unknown";
         break;
-    case 1:
+    case SVGA_ET3000:
         fn = svga_bank_tseng;
         g_svga_chipset_name = "ET3000";
         break;
-    case 2:
+    case SVGA_PARADISE:
         fn = svga_bank_paradise;
         g_svga_chipset_name = "Paradise";
         break;
-    case 3:
+    case SVGA_VIDEO7:
         fn = svga_bank_video7;
         g_svga_chipset_name = "Video 7";
         break;
-    case 4:
-    case 17:
+    case SVGA_ATI:
+    case SVGA_ATI_B:
         fn = svga_bank_ati;
         g_svga_chipset_name = "VGA Wonder";
         break;
-    case 5:
+    case SVGA_ET4000:
         fn = svga_bank_tseng;
         g_svga_chipset_name = "ET4000";
         break;
-    case 6:
+    case SVGA_TRIDENT:
         g_svga_bank_step = 8;
         g_svga_bank_step_b = 8;
         fn = svga_bank_trident;
         g_svga_chipset_name = "TRIDENT";
         break;
-    case 7:
+    case SVGA_VESA:
         fn = svga_bank_vesa;
         g_svga_bank_fn = fn;
         if (vesa_get_mode_info(0x101) != 0x4f)
@@ -217,47 +227,47 @@ void *svga_select_bank_switch(unsigned short chipset)
         _fmemcpy((void __far *)&g_vesa_winfunc, (void __far *)&g_vesa_mode_info.WinFuncPtr, 4);
         g_svga_chipset_name = "Vesa";
         break;
-    case 8:
-    case 18:
+    case SVGA_CIRRUS:
+    case SVGA_CIRRUS_B:
         g_svga_bank_step = 1;
         g_svga_bank_step_b = 1;
         fn = svga_bank_paradise;
         g_svga_chipset_name = "Cirrus Logic";
         break;
-    case 9:
+    case SVGA_OAK:
         g_svga_bank_step = 8;
         g_svga_bank_step = 8;
         fn = svga_bank_oak;
         g_svga_chipset_name = "Oak";
         break;
-    case 10:
-    case 19:
+    case SVGA_S3:
+    case SVGA_S3_B:
         fn = svga_bank_s3;
         g_svga_chipset_name = "S3 Chipset";
         break;
-    case 11:
+    case SVGA_QVISION:
         fn = svga_bank_qvision;
         g_svga_chipset_name = "Qvision";
         break;
-    case 12:
+    case SVGA_AHEAD:
         fn = svga_bank_ahead;
         g_svga_chipset_name = "Ahead";
         break;
-    case 13:
+    case SVGA_WEITEK:
         g_svga_bank_step = 1;
         g_svga_bank_step_b = 0;
         fn = svga_bank_weitek;
         g_svga_chipset_name = "Weitek";
         break;
-    case 14:
+    case SVGA_ADVANCE_LOGIC:
         fn = svga_bank_advance;
         g_svga_chipset_name = "Advance";
         break;
-    case 15:
+    case SVGA_NCR:
         fn = svga_bank_ncr;
         g_svga_chipset_name = "Ncr";
         break;
-    case 16:
+    case SVGA_XGA:
         fn = 0;
         g_svga_chipset_name = "Ibm Xga";
         break;
@@ -325,16 +335,16 @@ short vesa_get_mode_info(unsigned short mode)
     g_vesa_mode_info.WinAAttributes &= 7;
     g_vesa_win_a_usable = 0;
     switch (g_vesa_mode_info.WinAAttributes) {
-    case 3: g_vesa_win_a_usable = 2;
-    case 5: g_vesa_win_a_usable = 1;
-    case 7: g_vesa_win_a_usable = 3;
+    case VESA_WIN_EXISTS | VESA_WIN_READABLE: g_vesa_win_a_usable = 2;
+    case VESA_WIN_EXISTS | VESA_WIN_WRITEABLE: g_vesa_win_a_usable = 1;
+    case VESA_WIN_EXISTS | VESA_WIN_READABLE | VESA_WIN_WRITEABLE: g_vesa_win_a_usable = 3;
     }
     g_vesa_mode_info.WinBAttributes &= 7;
     g_vesa_win_b_usable = 0;
     switch (g_vesa_mode_info.WinBAttributes) {
-    case 3: g_vesa_win_b_usable = 2;
-    case 5: g_vesa_win_b_usable = 1;
-    case 7: g_vesa_win_b_usable = 3;
+    case VESA_WIN_EXISTS | VESA_WIN_READABLE: g_vesa_win_b_usable = 2;
+    case VESA_WIN_EXISTS | VESA_WIN_WRITEABLE: g_vesa_win_b_usable = 1;
+    case VESA_WIN_EXISTS | VESA_WIN_READABLE | VESA_WIN_WRITEABLE: g_vesa_win_b_usable = 3;
     }
     return status;
 }

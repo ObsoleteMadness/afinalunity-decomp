@@ -418,7 +418,7 @@ void flight_combined_reactor_output(CombatShip *ship)
   newwins_sprite_show(spr3);
   endTime = g_game_clock + 0x369;
   do {
-    newwins_run_window_events(&g_main_window, 0);
+    newwins_run_window_events(&g_main_window, RUN_ONCE);
     screen_update_frame();
   } while ((int)g_game_clock < endTime);
   delete spr3;

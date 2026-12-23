@@ -563,7 +563,7 @@ int transprm_draw_panels(void)
       if (g_transporter_crew_scroll + row == g_transporter_crew_sel && g_transp_list_mode == 0x10b) {
         list_node = (int *)lists_nth(g_transporter_crew_list, g_transporter_crew_scroll + row);
         if (list_node != 0) {
-          int crew_record = list_node[0];
+          Object *crew_record = (Object *)list_node[0];
           preview_sprite = (Sprite *)list_node[1];
           if (preview_sprite != 0) {
             sprite_place(preview_sprite, 0xe7, 0x159, 0);
@@ -573,10 +573,10 @@ int transprm_draw_panels(void)
             newwins_sprite_show(preview_sprite);
             g_transporter_active_flag = preview_sprite;
             awayteam_draw_health_bar(0xff, 0x126,
-                           ((*(int *)(*(int *)(crew_record + 0x44) + 4) >> 0x18) * 100) /
-                               (*(int *)(*(int *)(crew_record + 0x44) + 3) >> 0x18),
-                           ((*(int *)(*(int *)(crew_record + 0x44) + 6) >> 0x18) * 100) /
-                               (*(int *)(*(int *)(crew_record + 0x44) + 3) >> 0x18));
+                           (crew_record->phaser->health * 100) /
+                               crew_record->phaser->max_health,
+                           (crew_record->phaser->stun_health * 100) /
+                               crew_record->phaser->max_health);
           }
         }
         screen_select_font(3);
@@ -1981,7 +1981,7 @@ void transprm_take_equipment(void)
   
   for (node = g_transporter_dst_list; node != 0x0;
       node = node->next) {
-    awayteam_inventory_add(**(int **)node);
+    awayteam_inventory_add(*(int *)node->data);
   }
   communicator = object_find(0x7002);
   g_transporter_dst_list = lists_append(g_transporter_dst_list,communicator);

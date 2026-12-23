@@ -184,6 +184,7 @@ int result_run_list(CTX *ctx, void *results)
 
 /** A sprite of sprite.cpp: only its destructor is called here. */
 
+struct Object;
 Object *newwins_sprite_get_object(Sprite *sprite);
 void object_phaser_hit(Object *object, int direction, int damage);
 void object_fire_phaser(Object *my, Object *target);

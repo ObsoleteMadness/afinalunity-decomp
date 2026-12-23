@@ -194,7 +194,8 @@ struct SpriteAnim {
 int sprite_get_x(Sprite *sprite);                        /**< DOS 0x42ec0 [inf] the sprite's x */
 int sprite_get_y(Sprite *sprite);                        /**< DOS 0x42e9c [inf] the sprite's y */
 void sprite_place(void *sprite, int x, int y, int region);
-SpriteAnim *newwins_sprite_get_object(Sprite *sprite);
+struct Object;
+Object *newwins_sprite_get_object(Sprite *sprite);
 void voice_play(char *name, int wait);                /**< DOS 0x43197 */
 extern short g_crew_hurt_voice[9];                     /**< DOS 0x16846c the voice line each crew member says when hit; -1 = none */
 unsigned result_run_entries(CTX *ctx, void *entries);  /**< DOS 0xa26ec */
@@ -1652,7 +1653,7 @@ void object_crew_hit_effect(Sprite *sprite, int crew, int effect)
     if (abs(origin[0] - sprite_get_x(sprite)) < 10 && abs(origin[1] - sprite_get_y(sprite)) < 10) {
         sprite_place(sprite, origin[0], origin[1], 0);
     }
-    anim = newwins_sprite_get_object(sprite);
+    anim = (SpriteAnim *)newwins_sprite_get_object(sprite);
     anim->x = origin[0];
     anim->y = origin[1];
     anim->frame = effect + 0x3c;

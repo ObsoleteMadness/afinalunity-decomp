@@ -24,6 +24,13 @@ extern const char tactic_axis_names[8][24];       /**< DOS 0x1661e4: "*error*", 
 /** Operator names shown in the action trace, indexed by an action's operation (10 "=", 11 "+=", 12 "-=", 13 "*=", 14 "/="). */
 extern const char tactic_op_names[16][24];        /**< DOS 0x16604c: "*error*", "+", "-", "/", "*", "(", ")", ">>", "<<", "^", "=", ... */
 
+/** The start of an instruction of a tactics script; its operands follow. */
+struct TacticInstruction {   /* 0x0c bytes */
+    int kind;                      /**< +0x00 WHEN or DO [inf] */
+    int code;                      /**< +0x04 which condition or action */
+    int size;                      /**< +0x08 bytes of operands */
+};
+
 bool tactics_point_near_ship(float *point);       /**< DOS 0x7ef26 */
 void tactics_run_when_list(SCRIPT *script);          /**< DOS 0x7d9b2 */
 void tactics_run_when(SCRIPT *script);               /**< DOS 0x7dd74 */

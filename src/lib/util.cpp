@@ -712,64 +712,64 @@ void checkbox_switch_on(PanelCheckbox *box)
 }
 
 /** @brief Mouse handler: sets a gauge to 0-100 from the pointer's position along its 113 pixels. */
-void util_gauge_drag_percent(int gauge)
+void util_gauge_drag_percent(Gauge *gauge)
 {
   int a;
   int b;
   float t;
   a = g_mouse_x;
   b = g_mouse_y;
-  if (a <= *(int *)(gauge + 0x10)) {
-    *(int *)(gauge + 4) = 0;
-  } else if (*(int *)(gauge + 0x10) + 0x71 <= a) {
-    *(int *)(gauge + 4) = 100;
+  if (a <= gauge->left) {
+    gauge->value = 0;
+  } else if (gauge->left + 0x71 <= a) {
+    gauge->value = 100;
   } else {
-    a -= *(int *)(gauge + 0x10);
+    a -= gauge->left;
     t = a / 113.0 * 100.0;
-    *(int *)(gauge + 4) = t;
+    gauge->value = t;
   }
-  gauge_draw((Gauge *)gauge);
+  gauge_draw(gauge);
 }
 
 /** @brief Mouse handler: sets a gauge to 0-10 from the pointer's position along its 113 pixels. */
-void util_gauge_drag_speed(int gauge)
+void util_gauge_drag_speed(Gauge *gauge)
 {
   int a;
   int b;
   float t;
   a = g_mouse_x;
   b = g_mouse_y;
-  if (a <= *(int *)(gauge + 0x10)) {
-    *(int *)(gauge + 4) = 0;
-  } else if (*(int *)(gauge + 0x10) + 3 >= a) {
-    *(int *)(gauge + 4) = 1;
+  if (a <= gauge->left) {
+    gauge->value = 0;
+  } else if (gauge->left + 3 >= a) {
+    gauge->value = 1;
   } else {
-    a -= *(int *)(gauge + 0x10);
+    a -= gauge->left;
     t = a / 113.0 * 10.0;
-    *(int *)(gauge + 4) = t;
+    gauge->value = t;
   }
-  gauge_draw((Gauge *)gauge);
+  gauge_draw(gauge);
 }
 
 /** @brief Mouse handler: sets a gauge to 0-10 from the pointer's position along its 95 pixels.
  *  @note DOS VA 0x28b78, 137 bytes. */
-void util_gauge_drag_impulse(int gauge)
+void util_gauge_drag_impulse(Gauge *gauge)
 {
   int a;
   int b;
   float t;
   a = g_mouse_x;
   b = g_mouse_y;
-  if (a <= *(int *)(gauge + 0x10)) {
-    *(int *)(gauge + 4) = 0;
-  } else if (*(int *)(gauge + 0x10) + 0x60 <= a) {
-    *(int *)(gauge + 4) = 10;
+  if (a <= gauge->left) {
+    gauge->value = 0;
+  } else if (gauge->left + 0x60 <= a) {
+    gauge->value = 10;
   } else {
-    a -= *(int *)(gauge + 0x10);
+    a -= gauge->left;
     t = a / 95.0 * 10.0;
-    *(int *)(gauge + 4) = t;
+    gauge->value = t;
   }
-  gauge_draw((Gauge *)gauge);
+  gauge_draw(gauge);
 }
 
 /** @brief Draws a flashing button released when its time is over.
@@ -862,10 +862,10 @@ bool menu_button_release_if_due(PanelTextButton *button)
   }
   if (button->selectable == 0) {
     if (button->menu->open != 0) {
-      menu_heading_close((int)button->menu);
+      menu_heading_close(button->menu);
     }
     else {
-      menu_heading_open((int)button->menu);
+      menu_heading_open(button->menu);
     }
   }
   else if (button->locked != (char)0) {
@@ -923,10 +923,10 @@ void menu_button_press(PanelTextButton *button)
   if (button->selectable == 0) {
     if (button->time < g_clock) {
       if (button->menu->open != 0) {
-        menu_heading_close((int)button->menu);
+        menu_heading_close(button->menu);
       }
       else {
-        menu_heading_open((int)button->menu);
+        menu_heading_open(button->menu);
       }
       screen_draw_transparent(button->left,button->top,button->image);
       if (button->text != 0) {

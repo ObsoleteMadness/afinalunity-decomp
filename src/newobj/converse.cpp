@@ -40,7 +40,8 @@ unsigned result_run_entries(CTX *ctx, void *entries);                /**< DOS 0x
 class NewwinsWindow;
 short newwins_run_window_events(NewwinsWindow *window, int mode);                         /**< DOS 0x1be4d: runs or updates a window */
 class Sprite;
-void *newwins_sprite_get_object(Sprite *sprite);                                   /**< DOS 0x20cec: the sprite's object record [inf] */
+struct Object;
+Object *newwins_sprite_get_object(Sprite *sprite);                                   /**< DOS 0x20cec: the sprite's object record [inf] */
 int   newwins_sprite_get_flags(Sprite *sprite);                                   /**< DOS 0x20d10: the sprite's state flags [inf] */
 void  sprite_set_animation(void *sprite, int animation);
 int   sprite_get_animation(void *sprite);
@@ -335,8 +336,8 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
                 if (responder != 0 && responder->screen == g_vmstate->screen) {
                     g_turned_sprite = speaker_object->sprite;
                     if (g_turned_sprite != 0 && (sprite_get_flags(g_turned_sprite) & 1)) {
-                        if (((Object *)newwins_sprite_get_object(g_turned_sprite))->y >= responder->y - 3) {
-                            if (((Object *)newwins_sprite_get_object(g_turned_sprite))->x < responder->x) {
+                        if (newwins_sprite_get_object(g_turned_sprite)->y >= responder->y - 3) {
+                            if (newwins_sprite_get_object(g_turned_sprite)->x < responder->x) {
                                 animation = 0x29;
                                 g_turned_idle = 0x21;
                                 g_talk_animation = 0x25;
@@ -514,7 +515,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
                         talk = -1;
                         idle = -1;
                         if (current > 0xc || (current > 3 && current < 9)) {
-                            if (g_turned_sprite == 0 || responder->id != *(int *)newwins_sprite_get_object(g_turned_sprite)) {
+                            if (g_turned_sprite == 0 || responder->id != newwins_sprite_get_object(g_turned_sprite)->id) {
                                 talk = 0x1e;
                                 idle = 0x20;
                             }

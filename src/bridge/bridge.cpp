@@ -1280,7 +1280,7 @@ void bridge_create_crew_sprites(void)
     if (crew->sprite == 0) {
       crew->sprite = new ("..\\bridge\\bridge.cpp", 0x598) Sprite(crew->filename, 1);
       bridge_sprite_set_object(crew->sprite, object_find(crew->objectId));
-      *(int *)(newwins_sprite_get_object(crew->sprite) + 0xec) = 1;
+      newwins_sprite_get_object(crew->sprite)->spriteKind = 1;
     }
     sprite = crew->sprite;
     sprite_set_animation(sprite, 0);

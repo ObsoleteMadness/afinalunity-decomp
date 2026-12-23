@@ -84,7 +84,7 @@ class Rewriter:
         if r.raw is not None and T.isptr(w) and T.isptr(r.raw.n) and derives(T.deref(r.raw.n), T.deref(w)): return r.raw
         if r.raw is not None and r.raw.n is not None:
             q = r.raw; qn = q.n if "[" not in q.n else T.ptr(T.deref(q.n))
-            if qn == w or w == "void *" and T.isptr(qn): return q
+            if (qn == w or w == "void *" and T.isptr(qn)) and not (T.isint(n) and (T.size(n) or 4) < (T.size(w) or 4)): return q      # (short)f() keeps its cast
         wp = T.isptr(w); np = T.isptr(n)
         if wp and np:
             if w == "void *" or w == "code *" and n == "code *": return r
@@ -96,6 +96,10 @@ class Rewriter:
             return Res("(%s)%s" % (w, par(q, 14)), w, w, 14, q)
         if np and T.isint(w): return Res("(%s)%s" % (w, par(r, 14)), w, w, 14, r)
         return self.value(r)
+    def casttext(self, n):
+        """The cast operator; one to a function pointer or to a pointer to an array stays as written."""
+        t = self.t[n.s:n.c[0].s].strip()
+        return t if n.x.startswith("code *") and "(*" in t else "(%s)" % self.spell(n.x)
     def spell(self, x):
         """A cast's type as written, or canonical when it names a struct that another one replaces."""
         return self.T.norm(x) if any(w in self.T.alias for w in re.findall(r"\w+", x)) else x
@@ -370,7 +374,7 @@ class Rewriter:
             if a:
                 nt = a.n if "[" not in a.n else T.ptr(T.deref(a.n))
                 if nt == ct: return Res(a.t, co, ct, a.p)
-                return Res("(%s)%s" % (self.spell(n.x), par(a, 14)), co, ct, 14, a)
+                return Res(self.casttext(n) + par(a, 14), co, ct, 14, a)
         r = self.rw(c); rn = r.n; ro = self.otype(c); k = c
         while k.k == "paren": k = k.c[0]
         if id(k) in self.moved and T.size(ct) == 1: self.moved.add(id(n)); return Res(r.t, co, r.n, r.p)      # (bool)(flags & 0x100000) would lose the bit
@@ -380,7 +384,7 @@ class Rewriter:
         if T.isptr(ct) and r.raw is not None and (T.isptr(r.raw.n)) and r.raw.n != r.raw.o:       # (T *)(int)p
             q = r.raw
             if q.n == ct: return Res(q.t, co, ct, q.p)
-        return Res("(%s)%s" % (self.spell(n.x), par(q, 14)), co, ct, 14, q, r.lit)
+        return Res(self.casttext(n) + par(q, 14), co, ct, 14, q, r.lit)
     def bits(self, n, c, inv=False):
         """n reads part of a 32-bit member (`*(byte *)(p + 0x2a)`) and c is a mask: (the member, the mask moved into place)."""
         T = self.T

@@ -808,9 +808,9 @@ int damage_best_computer_core(SHIPUNIT *ship_ptr)
  *  13, 5, 6; x25) and weapon units (type 7; x50), the power draw against the pool (x25), plus all units' ratio (x25).
  *  0 for no record or a destroyed one (+0x4c, +0x24).
  *  @note DOS VA 0x6f5b9 [asm]. */
-int damage_ship_condition(int engineering)
+int damage_ship_condition(SHIPUNIT *engineering)
 {
-  char *units;
+  EngineeringUnit *units;
   unsigned int i;
   int weapon_damage;
   int weapon_max;
@@ -832,23 +832,23 @@ int damage_ship_condition(int engineering)
   max = 0;
   if (engineering == 0)
     return 0;
-  if (*(int *)(*(char **)(engineering + 0x4c) + 0x24) != 0)
+  if (engineering->ship->destroyed != 0)
     return 0;
-  units = *(char **)(engineering + 0x20);
-  for (i = 0; i < *(unsigned int *)(engineering + 0x24); i++) {
-    if (*(int *)(i * 0x9c + units + 0x20) == 0xd || *(int *)(i * 0x9c + units + 0x20) == 5 ||
-        *(int *)(i * 0x9c + units + 0x20) == 6) {
-      engine_max += *(int *)(i * 0x9c + units + 0x70);
-      engine_damage += *(int *)(i * 0x9c + units + 0x60);
+  units = engineering->units;
+  for (i = 0; i < engineering->unit_count; i++) {
+    if (units[i].type == 0xd || units[i].type == 5 ||
+        units[i].type == 6) {
+      engine_max += units[i].damage_capacity;
+      engine_damage += units[i].damage;
     }
-    if (*(int *)(i * 0x9c + units + 0x20) == 7) {
-      weapon_max += *(int *)(i * 0x9c + units + 0x70);
-      weapon_damage += *(int *)(i * 0x9c + units + 0x60);
+    if (units[i].type == 7) {
+      weapon_max += units[i].damage_capacity;
+      weapon_damage += units[i].damage;
     }
-    max += *(int *)(i * 0x9c + units + 0x70);
-    damage += *(int *)(i * 0x9c + units + 0x60);
-    pool += *(int *)(i * 0x9c + units + 0x38);
-    draw += *(int *)(i * 0x9c + units + 0x30);
+    max += units[i].damage_capacity;
+    damage += units[i].damage;
+    pool += units[i].max_power;
+    draw += units[i].power;
   }
   draw = (float)draw / pool * 25.0;
   engine_damage = (float)engine_damage / engine_max * 25.0;

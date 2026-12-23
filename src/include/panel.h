@@ -69,7 +69,7 @@ struct PanelButton {   /* 0x40 bytes */
     byte reserved_02[2];
     int time;                      /**< +0x04 clock time of the next change */
     int left, top, right, bottom;  /**< +0x08 the picture */
-    int reserved_18[2];
+    int width, height;             /**< +0x18 of the picture */
     int area_left, area_top, area_right, area_bottom;   /**< +0x20 takes the clicks */
     int reserved_30[2];
     void *image;                   /**< +0x38 */

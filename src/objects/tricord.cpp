@@ -590,7 +590,7 @@ int tricord_draw_phaser_beam(void)
 
 /** @brief Works out where a phaser beam starts or ends on a person or an object, and which picture frame goes with it.
  *  @note DOS VA 0x41b53, 496 bytes. */
-void tricord_phaser_origin(Sprite *sprite,int *object,int out_point,int *out_frame,int facing)
+void tricord_phaser_origin(Sprite *sprite,Object *object,int out_point,int *out_frame,int facing)
 
 {
   int id;
@@ -606,7 +606,7 @@ void tricord_phaser_origin(Sprite *sprite,int *object,int out_point,int *out_fra
   
   point = screen_point_init((ushort *)point_storage);
   default_frame = 6;
-  id = *object;
+  id = object->id;
   if (id <= 0xf) {
     scale = sprite_get_scale(sprite);
     origin_x = sprite_get_x(sprite);
@@ -620,18 +620,18 @@ void tricord_phaser_origin(Sprite *sprite,int *object,int out_point,int *out_fra
     origin_y = origin_y - dy;
   }
   else {
-    if ((object[7] != -1) && (object[8] != -1)) {
-      origin_x = object[7] + object[4];
-      origin_y = object[8] + object[5];
+    if ((object->universeX != -1) && (object->universeY != -1)) {
+      origin_x = object->universeX + object->x;
+      origin_y = object->universeY + object->y;
     }
     else {
-      if (object[0x3a] != 0) {
-        origin_x = ((*(int *)(object[0x3a] + 0x22) >> 0x10) - (*(int *)(object[0x3a] + 0x1e) >> 0x10)) / 2 + (*(int *)(object[0x3a] + 0x1e) >> 0x10);
-        origin_y = ((*(int *)(object[0x3a] + 0x24) >> 0x10) - (*(int *)(object[0x3a] + 0x20) >> 0x10)) / 2 + (*(int *)(object[0x3a] + 0x20) >> 0x10);
+      if (object->sprite != 0) {
+        origin_x = (object->sprite->rect.right - object->sprite->rect.left) / 2 + object->sprite->rect.left;
+        origin_y = (object->sprite->rect.bottom - object->sprite->rect.top) / 2 + object->sprite->rect.top;
       }
       else {
-        origin_x = object[4];
-        origin_y = object[5] - (*(int *)((char *)object + 0x3e) >> 0x10) / 2;
+        origin_x = object->x;
+        origin_y = object->y - object->height / 2;
       }
     }
     *out_frame = default_frame;

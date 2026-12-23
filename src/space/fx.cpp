@@ -23,6 +23,7 @@
 #include "protos_loose.h"
 #include "draft_compat.h"
 #include "space_env.h"
+#include "results.h"
 struct Model;
 struct Object3D;
 extern void *g_frame_buffer;  /**< DOS 0x10534c */
@@ -250,7 +251,7 @@ void fx_free_tactics(void)
 void fx_set_alert_level(int level)
 
 {
-  int shield_button;
+  PanelButton *shield_button;
   byte *light;
   int i;
   signed char file_name [16];
@@ -301,10 +302,10 @@ void fx_set_alert_level(int level)
       if (level < 4) {
         g_shields_raised = 0;
         if (g_space_env->open == 0) {
-          shield_button = (int)g_space_env->panels[3].items[31].widget;
-          *(byte *)(shield_button + 1) = 0;
+          shield_button = (PanelButton *)g_space_env->panels[3].items[31].widget;
+          shield_button->pressed = 0;
           if ((g_space_init_mode == 3) && (g_ui_mode == 7)) {
-            panel_button_draw((PanelButton *)shield_button);
+            panel_button_draw(shield_button);
           }
               }
       }
@@ -395,16 +396,16 @@ void fx_load_space_background(const char *picture_name)
 void fx_raise_shields_full(void)
 {
   SHIPUNIT *ship;
-  int btn;
+  PanelButton *btn;
   EngineeringUnit *unit;
   int idx;
 
   ship = g_player_ship;
   if (g_space_env != 0 && g_space_env->open == 0) {
-    btn = (int)g_space_env->panels[3].items[31].widget;
-    *(byte *)(btn + 1) = 1;
+    btn = (PanelButton *)g_space_env->panels[3].items[31].widget;
+    btn->pressed = 1;
     if (g_space_init_mode == 3 && g_ui_mode == 7) {
-      panel_button_draw((PanelButton *)btn);
+      panel_button_draw(btn);
     }
     if (g_ui_mode == 7) {
       scanner_add_message(2, "Shields raised to 100%");
@@ -719,16 +720,6 @@ struct ShipExplosionNode {
   ShipExplosionNode *next;
 };
 
-/** Script context sent with a ship's destruction condition and result. */
-struct DestructionScriptEvent {
-  unsigned char kind;
-  unsigned char reserved[3];
-  int ship_object;
-  int source;
-  int value;
-  int target;
-  int timer;
-};
 
 /** Debris setup, scripted destruction, and shield damage for one destroyed ship. */
 
@@ -795,7 +786,7 @@ void fx_ship_destroyed(CombatShip *ship)
       unsigned int event_index;
       int event_flags;
       unsigned int event_bit;
-      DestructionScriptEvent event;
+      CTX event;
       SCRIPT *destroyed_script;
 
       script_result = 0;
@@ -805,27 +796,27 @@ void fx_ship_destroyed(CombatShip *ship)
         event_bit = 1U << event_index;
         if ((*(uint *)(event_flags + 8) & event_bit) == 0) {
           *(uint *)(event_flags + 8) |= event_bit;
-          event.kind = 2;
-          event.ship_object = (int)ship->object;
-          event.source = 0xffffffff;
-          event.value = 0;
-          event.target = 0xffffffff;
-          event.timer = 0xffffffff;
+          event.action = 2;
+          event.my = ship->object;
+          event.other = 0xffffffff;
+          event.who = 0;
+          event.x = 0xffffffff;
+          event.y = 0xffffffff;
           destroyed_script = ship->scripts[event_index];
           if (destroyed_script->size != 0) {
-            script_result |= result_check_condition((CTX *)&event,(Cond *)destroyed_script->size);
+            script_result |= result_check_condition(&event,(Cond *)destroyed_script->size);
             if ((script_result & 0xffff5fff) == 0) {
-              result_run_list((CTX *)&event,destroyed_script->image);
+              result_run_list(&event,destroyed_script->image);
             }
           }
           else {
-            result_run_list((CTX *)&event,destroyed_script->image);
+            result_run_list(&event,destroyed_script->image);
           }
           if ((int)destruction_event_state >> 24 == 7) {
             delayed_for_cutscene = '\x01';
           }
           ai_handle_pending_screen();
-          if (((*(unsigned int *)&g_combat_state->player->object->flags & 0x20) == 0 ? 1 : 0) &&
+          if (((g_combat_state->player->object->flags.packed & 0x20) == 0 ? 1 : 0) &&
             ((g_combat_state->player->flags & 0x80) == 0 ? 1 : 0) && ship->explode_tick == 0) {
             camera_cut_to(ship,0xc);
             ship->explode_tick = g_game_clock + 0xb5e;
@@ -962,16 +953,6 @@ void fx_ship_destroyed(CombatShip *ship)
   }
 }
 
-/** Ship-removal notification passed to the AI event handler. */
-struct ExplosionRemovalEvent {
-  char kind;
-  char reserved_01[3];
-  int ship;
-  int source;
-  int value;
-  int target;
-  int timer;
-};
 
 /** Per-update storage for timed fade, rotation, and the removal notification. */
 
@@ -1097,14 +1078,14 @@ update_effect:
         break;
       }
       if ((effect->ship->object != 0) && (effect->ship->object->phaser != 0)) {
-        ExplosionRemovalEvent removal;
+        CTX removal;
 
-        removal.kind = 6;
-        removal.ship = (int)effect->ship->object;
-        removal.source = 0xffffffff;
-        removal.value = 0;
-        removal.target = 0xffffffff;
-        removal.timer = 0xffffffff;
+        removal.action = 6;
+        removal.my = effect->ship->object;
+        removal.other = 0xffffffff;
+        removal.who = 0;
+        removal.x = 0xffffffff;
+        removal.y = 0xffffffff;
         ai_run_destroyed_script((int)&removal);
       }
       geoload_remove_ship(effect->ship);

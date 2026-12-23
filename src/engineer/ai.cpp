@@ -16,6 +16,7 @@
 #include "space_env.h"
 #include "draft_compat.h"
 #include "engineering_env.h"
+#include "results.h"
 extern EngEnv *g_engineering_env;  /**< DOS 0x1896a0 */
 extern byte g_hail_type;
 
@@ -25,17 +26,6 @@ extern byte g_hail_type;
 #pragma pack(1)
 /** The hail state as a signed number, -1 = none. */
 #define HAIL_STATE (*(signed char *)&g_hail_type)
-/** The event a script is checked and run with. [asm] 0x770b2 */
-struct AiScriptEvent {
-  char kind;                        /* +0x00: 2 condition of a ship, 6 use */
-  char reserved_01[3];
-  int object;                       /* +0x04 */
-  int source;                       /* +0x08 */
-  int value;                        /* +0x0c */
-  int target;                       /* +0x10 */
-  int timer;                        /* +0x14 */
-};
-/** What the engineering model has already reported about a ship (ship units +0xc0). */
 struct AiShipReport {
   int reserved_00[2];
   uint reported;                    /* +0x08: one bit per event */
@@ -668,7 +658,7 @@ void ai_use_object(Object *object)
 char ai_run_ship_script(CombatShip *ship,int number)
 {
   AiShipReport *report;
-  int object;
+  Object *object;
   uint mask;
   int *entry;
   int *script;
@@ -678,33 +668,33 @@ char ai_run_ship_script(CombatShip *ship,int number)
   char changed = 0;
   status = 0;
   count = 0;
-  object = (int)ship->object;
+  object = ship->object;
   report = (AiShipReport *)ship->systems->report;
   mask = 1 << number;
   if ((report->reported & mask) != 0) {
     return 0;
   }
   report->reported |= mask;
-  for (entry = *(int **)(object + 0xd8); entry != 0; entry = (int *)entry[2]) {
+  for (entry = (int *)object->entries[0]; entry != 0; entry = (int *)entry[2]) {
     if (entry[0] != 0) {
       if (++count == number) {
-        AiScriptEvent event;
+        CTX event;
 
-        event.kind = 6;
-        event.object = (int)ship->object;
-        event.source = -1;
-        event.value = 0;
-        event.target = -1;
-        event.timer = -1;
+        event.action = 6;
+        event.my = ship->object;
+        event.other = -1;
+        event.who = 0;
+        event.x = -1;
+        event.y = -1;
         script = (int *)entry[0];
         if (script[0] != 0) {
-          status |= result_check_condition((CTX *)&event,(Cond *)script[0]);
+          status |= result_check_condition(&event,(Cond *)script[0]);
           if ((status & 0xffff5fff) == 0) {
-            result_run_list((CTX *)&event,(void *)script[1]);
+            result_run_list(&event,(void *)script[1]);
           }
         }
         else {
-          result_run_list((CTX *)&event,(void *)script[1]);
+          result_run_list(&event,(void *)script[1]);
         }
         changed = ai_handle_pending_screen();
       }
@@ -743,7 +733,7 @@ void ai_ship_reports(CombatShip *ship)
 
 {
   byte event_kind [4];
-  int event_object;
+  Object *event_object;
   int event_other;
   int event_arg;
   int event_x;
@@ -751,7 +741,7 @@ void ai_ship_reports(CombatShip *ship)
 
   if ((((ship != 0) && (ship->object != 0)) && (ship->object->phaser != 0)) && (ship->systems != 0)) {
     event_kind[0] = 6;
-    event_object = (unsigned long)ship->object;
+    event_object = ship->object;
     event_other = 0xffffffff;
     event_arg = 0;
     event_x = 0xffffffff;
@@ -759,7 +749,7 @@ void ai_ship_reports(CombatShip *ship)
     if (ship->destroyed == 0) {
       if (0 < ship->strength && ship->strength < ship->max_strength) {
         if ((signed char)ship->object->phaser->stunned == (signed char)'\0') {
-          ai_run_damaged_script((int)event_kind);
+          ai_run_damaged_script((CTX *)event_kind);
         }
       }
     }
@@ -887,12 +877,12 @@ void ai_run_destroyed_script(int event)
 /** @brief Runs an object's first-damage script once.
  *  @note Mac TrekGame.ppc: 0x11f548.
  *  @note DOS VA 0x7703a, 120 bytes. */
-void ai_run_damaged_script(int event)
+void ai_run_damaged_script(CTX *event)
 {
-  if (*(int *)(*(int *)(*(int *)(event + 4) + 0x44) + 0x10) != 0) if (((*(int *)(*(int *)(event + 4) + 4) & 0x80) ? 1 : 0) == 0) {
-    result_run_entries((CTX *)event,(void *)(*(int *)(*(int *)(*(int *)(event + 4) + 0x44) + 0x10)));
-    *(byte *)(*(int *)(event + 4) + 4) |= 0x80;
-    *(char *)(*(int *)(*(int *)(event + 4) + 0x44) + 10) = 1;
+  if (event->my->phaser->entries[0] != 0) if ((((int)event->my->flags.packed & 0x80) ? 1 : 0) == 0) {
+    result_run_entries(event,event->my->phaser->entries[0]);
+    *(byte *)&event->my->flags |= 0x80;
+    event->my->phaser->stunned = 1;
     ai_handle_pending_screen();
   }
 }
@@ -910,25 +900,25 @@ void ai_run_battle_script(CombatShip *ship,int number)
     report = (AiShipReport *)ship->systems->report;
     mask = 1 << number;
     if ((report->reported & mask) == 0) {
-      AiScriptEvent event;
+      CTX event;
       SCRIPT *script;
 
       report->reported |= mask;
-      event.kind = 2;
-      event.object = (int)ship->object;
-      event.source = -1;
-      event.value = 0;
-      event.target = -1;
-      event.timer = -1;
+      event.action = 2;
+      event.my = ship->object;
+      event.other = -1;
+      event.who = 0;
+      event.x = -1;
+      event.y = -1;
       script = ship->scripts[number];
       if (script->size != 0) {
-        status |= result_check_condition((CTX *)&event,(Cond *)script->size);
+        status |= result_check_condition(&event,(Cond *)script->size);
         if ((status & 0xffff5fff) == 0) {
-          result_run_list((CTX *)&event,script->image);
+          result_run_list(&event,script->image);
         }
       }
       else {
-        result_run_list((CTX *)&event,script->image);
+        result_run_list(&event,script->image);
       }
       ai_handle_pending_screen();
     }
@@ -944,13 +934,13 @@ void ai_set_delegate(uint screen,char enabled)
     if (g_engineering_env != 0) {
       *((char *)(g_engineering_env) + 0xac) = enabled;
       if (*(char *)(g_engineering_env) == (char)0)
-        mech_autopower_button((char *)g_engineering_env->delegate_switch);
+        mech_autopower_button(g_engineering_env->delegate_switch);
     }
     break;
   case SCREEN_ENGINEERING_A:
     if (g_space_env != 0) {
       g_space_env->delegate_on = enabled;
-      mech_space_toggle_button((char *)g_space_env->toggles);
+      mech_space_toggle_button(g_space_env->toggles);
     }
     break;
   default:
@@ -1131,7 +1121,7 @@ void ai_update_combat_tactics(CombatShip *ship_address)
           }
           if (player_ship) {
             int *spread_label;
-            int spread_control;
+            PanelTextButton *spread_control;
             unsigned int spread_control_index;
 
             yaw_or_spread /= 0xe6;
@@ -1139,9 +1129,9 @@ void ai_update_combat_tactics(CombatShip *ship_address)
               yaw_or_spread++;
             }
             for (spread_control_index = 0x21; spread_control_index <= 0x2a; spread_control_index++) {
-              spread_control = (int)g_space_env->panels[1].items[spread_control_index].widget;
-              if (*(signed char *)(spread_control + 1) != (signed char)'\0') {
-                *(byte *)(spread_control + 1) = 0;
+              spread_control = (PanelTextButton *)g_space_env->panels[1].items[spread_control_index].widget;
+              if (spread_control->pressed != (signed char)'\0') {
+                spread_control->pressed = 0;
                 if (g_space_init_mode == 1) {
                   panel_button_draw((PanelButton *)spread_control);
                 }
@@ -1151,8 +1141,8 @@ void ai_update_combat_tactics(CombatShip *ship_address)
             yaw_or_spread = yaw_or_spread < 9 ? yaw_or_spread : 9;
             yaw_or_spread = yaw_or_spread > 0 ? yaw_or_spread : 0;
             g_space_saved_block = yaw_or_spread * 0xe6;
-            spread_control = (int)g_space_env->panels[1].items[yaw_or_spread + 0x21].widget;
-            *(byte *)(spread_control + 1) = 1;
+            spread_control = (PanelTextButton *)g_space_env->panels[1].items[yaw_or_spread + 0x21].widget;
+            spread_control->pressed = 1;
             if (g_space_init_mode == 1) {
               panel_button_draw((PanelButton *)spread_control);
               spread_label = (int *)g_space_env->panels[1].items[30].widget;

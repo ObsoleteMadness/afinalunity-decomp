@@ -323,17 +323,17 @@ EngineeringUnit *units_pick_random_target(ListNode *self)
   int intact_weight;
   int total_weight;
   ListNode *node;
-  int unit;
-  int chosen;
+  EngineeringUnit *unit;
+  EngineeringUnit *chosen;
 
   hi = 0;
   intact_weight = 0;
   total_weight = 0;
   for (node = self; node != 0; node = node->next) {
-    unit = (int)node->data;
-    total_weight += *(int *)(unit + 0x84);
-    if (*(int *)(unit + 0x60) == 0) {
-      intact_weight += *(int *)(unit + 0x84);
+    unit = (EngineeringUnit *)node->data;
+    total_weight += unit->weight;
+    if (unit->damage == 0) {
+      intact_weight += unit->weight;
     }
   }
   roll = util_random_below((intact_weight >> 1) + intact_weight);
@@ -345,9 +345,9 @@ EngineeringUnit *units_pick_random_target(ListNode *self)
   lo = 0;
   hi = lo;
   for (node = self; node != 0; node = node->next) {
-    unit = (int)node->data;
-    if (*(int *)(unit + 0x60) == 0) {
-      hi += *(int *)(unit + 0x84);
+    unit = (EngineeringUnit *)node->data;
+    if (unit->damage == 0) {
+      hi += unit->weight;
     }
     if ((int)roll < hi && (int)roll > lo) {
       chosen = unit;
@@ -355,7 +355,7 @@ EngineeringUnit *units_pick_random_target(ListNode *self)
     }
     lo = hi;
   }
-  return (EngineeringUnit *)chosen;
+  return chosen;
 }
 
 /** @brief Clears the damage of the first n units of an array.
@@ -375,14 +375,14 @@ void units_clear_damage(void *units,uint count)
  *  @note [asm] Mac TrekGame.ppc: 0x12ca68; DOS VA 0x749e7, 98 bytes. */
 int * units_filter_by_zone(int *units,int zone)
 {
-  int unit;
+  EngineeringUnit *unit;
   int *node;
   ListNode *result;
 
   result = 0;
   for (node = units; node != 0; node = (int *)node[2]) {
-    unit = *node;
-    if (*(int *)(unit + 0x28) == zone) {
+    unit = (EngineeringUnit *)*node;
+    if (unit->zone == zone) {
       result = lists_push_front(result, (void *)unit);
     }
   }
@@ -409,32 +409,32 @@ void units_repair_all(SHIPUNIT *self)
 
 /** @brief Fires up to two phaser banks on a ship, optionally draining bank energy, and returns total damage / 4.
  *  @note [asm] DOS VA 0x74aa0, 263 bytes. */
-int units_fire_phaser_banks(int self,float fraction,int distance,char drain)
+int units_fire_phaser_banks(SHIPUNIT *self,float fraction,int distance,char drain)
 {
   int i;
   float need;
   int total;
   int fired;
-  int u;
+  EngineeringUnit *u;
 
   u = 0;
   fired = 0;
   total = 0;
   need = 0;
   i = 0;
-  for (; i < *(uint *)(self + 0x24); i++) {
-    u = *(int *)(self + 0x20) + i * 0x9c;
-    if (*(int *)(u + 0x20) == 1) {
-      need = *(int *)(u + 0x44) * fraction;
-      if (*(int *)(u + 0x30) < need) {
-        need = *(int *)(u + 0x30);
+  for (; i < self->unit_count; i++) {
+    u = (EngineeringUnit *)self->units[i].name;
+    if (u->type == 1) {
+      need = u->discharge_interval * fraction;
+      if (u->power < need) {
+        need = u->power;
       }
       total += weapons_beam_damage(distance,need);
       if (drain != (char)0) {
-        *(int *)(u + 0x30) -= need;
+        u->power -= need;
       }
       fired++;
-      mono_print("Phaser bank %s delivered %d energy\n",u,*(int *)(u + 0x30));
+      mono_print("Phaser bank %s delivered %d energy\n",u,u->power);
       if (fired >= 2) break;
     }
   }

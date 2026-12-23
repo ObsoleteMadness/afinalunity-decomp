@@ -435,17 +435,17 @@ struct BLK_8 { unsigned long d[2]; };
 #endif
 /** @brief Switches automatic power control and shows the matching picture on its button.
  *  @note DOS VA 0x2ad49, 167 bytes. */
-void screenio_toggle_delegate(int button)
+void screenio_toggle_delegate(PanelTextButton *button)
 
 {
   g_engineering_env->delegate_on = g_engineering_env->delegate_on == (signed char)'\0';
   if (g_engineering_env->delegate_on != (signed char)'\0') {
-    *(int *)(button + 0x60) = (int)g_engineering_env->images[11];
-    *(int *)(button + 100) = (int)g_engineering_env->images[12];
+    button[1].left = (int)g_engineering_env->images[11];
+    button[1].top = (int)g_engineering_env->images[12];
   }
   else {
-    *(int *)(button + 0x60) = (int)g_engineering_env->images[12];
-    *(int *)(button + 100) = (int)g_engineering_env->images[11];
+    button[1].left = (int)g_engineering_env->images[12];
+    button[1].top = (int)g_engineering_env->images[11];
   }
   toggle_draw_released((PanelToggle *)button);
   return;

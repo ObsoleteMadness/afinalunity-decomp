@@ -854,7 +854,7 @@ void texture_grid_plot_ships(TacticalMark **ships, uint count)
       }
       screen_mark_dirty (ships[i]->x - g_tex_ship_list, ships[i]->y - g_tex_ship_list, ships[i]->x + g_tex_ship_list, ships[i]->ground_y);
       ships[i]->drawn = 1;
-      texture_draw_tactical_track(ships[i],ships[i]->trail, ships[i]->color_byte);
+      texture_draw_tactical_track((CombatShip *)ships[i],ships[i]->trail, ships[i]->color_byte);
       if (ships[i]->next_trail_tick < (int)g_game_clock) {
         memmove(&ships[i]->trail[0], &ships[i]->trail[1],0x30);
         ships[i]->trail[4].x = ships[i]->position.x;
@@ -1100,9 +1100,9 @@ param points the five new positions in space.
     return;
 note DOS VA 0x8acd7, 1781 bytes.
  */
-void texture_draw_tactical_track(void *ship, void *points, unsigned char color)
+void texture_draw_tactical_track(CombatShip *ship, void *points, unsigned char color)
 {
-  int *track = (int *)((int)ship + 0x768);
+  int *track = ship->marker_points;
   const TacticalProjection *projection = &tactical_projection;
   int half_range = projection->range >> 1;
   float x_divisor = projection->x_divisor;
@@ -1152,7 +1152,7 @@ void texture_draw_tactical_track(void *ship, void *points, unsigned char color)
   }
   // The heading line occupies the four words after the five track points.
   i = 10;
-  body = (FlightBody *)((int)ship + 300);
+  body = (FlightBody *)ship->position;
   heading_length = body->speed * tactical_direction_scale > tactical_minimum_direction ? body->speed * tactical_direction_scale : 200.0;
   vec_from_angles(&offset, heading_length, body->yaw, body->pitch);
   x = body->x + offset.x - tactical_origin_x;
@@ -1714,13 +1714,13 @@ void texture_update_ship_motion(CombatShip *ship_address, char scaled_steering)
 
 /** @brief Syncs a ship's position and Euler angles into its 3D render object.
  *  @note [asm] DOS VA 0x8c405, 86 bytes. */
-void texture_sync_ship_model(int ship)
+void texture_sync_ship_model(CombatShip *ship)
 {
   int motion;
 
-  motion = ship + 300;
-  vec_to_renderer(*(float **)(ship + 0xc4), (float *)motion);
-  object_set_angles(*(Object3D **)(ship + 0xc4), *(int *)(motion + 0x24), *(int *)(motion + 0x28), *(int *)(motion + 0x2c));
+  motion = (int)ship->position;
+  vec_to_renderer((float *)ship->model, (float *)motion);
+  object_set_angles(ship->model, *(int *)(motion + 0x24), *(int *)(motion + 0x28), *(int *)(motion + 0x2c));
 }
 
 /** @brief Moves a billboard by its velocity.
@@ -2080,9 +2080,9 @@ void space_flight_keys(FlightControlState *controls)
             int control_index;
 
             for (control_index = 0; control_index < (int)g_player_ship->unit_count; control_index++) {
-              int control = (int)&g_player_ship->units[control_index];
-              *(int *)(control + 0x30) = *(int *)(control + 0x38);
-              *(int *)(control + 0x60) = 0;
+              EngineeringUnit *control = &g_player_ship->units[control_index];
+              control->power = control->max_power;
+              control->damage = 0;
             }
           }
           g_flight_cheat_menu_active = 0;
@@ -2206,18 +2206,18 @@ void space_flight_keys(FlightControlState *controls)
     controls->last_roll_tick = g_game_clock;
   }
   if (manual_input && ((signed char)g_combat_state->player->autopilot != (signed char)'\0')) {
-    int engage_panel = (int)g_space_env->toggles;
+    PanelToggle *engage_panel = g_space_env->toggles;
 
     exit_engage_command(0);
     if (g_space_env->delegate_on != (signed char)'\0') {
       mech_toggle_tactical_delegate(0);
     }
     if ((g_space_init_mode == 3) && (g_ui_mode == 7)) {
-      mech_space_toggle_button((char *)engage_panel);
+      mech_space_toggle_button(engage_panel);
     }
     else {
-      *(int *)(engage_panel + 0x60) = (int)g_space_env->art[15];
-      *(int *)(engage_panel + 100) = (int)g_space_env->art[14];
+      engage_panel->light = g_space_env->art[15];
+      engage_panel->pressed_light = g_space_env->art[14];
     }
     if ((signed char)g_combat_state->player->autopilot == (signed char)'\0') {
       sound_cue_play(0xb,0);

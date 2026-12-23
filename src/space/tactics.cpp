@@ -348,8 +348,8 @@ void tactics_run_when_list(SCRIPT *script)
   int *node;
   unsigned int code;
   int kind;
-  char *entry;
-  char *action;
+  TacticInstruction *entry;
+  TacticInstruction *action;
   char *condition;
   char *operands;
 
@@ -363,24 +363,24 @@ void tactics_run_when_list(SCRIPT *script)
     return;
   }
   for (node = (int *)TACTIC_QUEUE(script); node != 0; node = (int *)node[2]) {
-    entry = (char *)node[0];
-    action = entry + *(int *)(entry + 8) + 0xc;
-    condition = entry + 0xc;
-    code = *(unsigned int *)(entry + 4);
+    entry = (TacticInstruction *)(char *)node[0];
+    action = (TacticInstruction *)((char *)entry + entry->size + 0xc);
+    condition = (char *)entry + 0xc;
+    code = (unsigned int)entry->code;
     if (code > 50) {
       mono_print("TACTIC> *ERROR* Illegal Jump Address (WHEN) (%s)\n", g_tactic_owner);
       return;
     }
     if (tactic_when_handlers[code](condition)) {
-      kind = *(int *)(action + 4);
+      kind = action->code;
       if (code > 50) {
         mono_print("TACTIC> *ERROR* Illegal Jump Address (DO) (%s)\n", g_tactic_owner);
         return;
       }
-      switch (*(int *)action) {
+      switch (action->kind) {
       case TACTIC_BRANCH:
-        script->current = action;
-        switch (*(int *)(action + 4)) {
+        script->current = (char *)action;
+        switch (action->code) {
         case TACTIC_GOTO:
           tactics_do_goto(script);
           break;
@@ -396,7 +396,7 @@ void tactics_run_when_list(SCRIPT *script)
           tactics_do_gosub(script);
           break;
         case TACTIC_OPPOSE: {
-          char *operand = action + 0xc;
+          char *operand = (char *)action + 0xc;
           tactics_do_oppose(operand);
           break;
         }
@@ -418,7 +418,7 @@ void tactics_run_when_list(SCRIPT *script)
         script->running = 1;
         break;
       case TACTIC_ACTION:
-        switch (*(int *)(action + 4)) {
+        switch (action->code) {
         case TACTIC_WAY_CLEAR:
           tactics_do_clear_waypoint();
           break;
@@ -435,8 +435,8 @@ void tactics_run_when_list(SCRIPT *script)
           tactics_do_return(script);
           break;
         default:
-          operands = action + 0xc;
-          tactic_do_handlers[*(int *)(action + 4)](operands);
+          operands = (char *)action + 0xc;
+          tactic_do_handlers[action->code](operands);
           break;
         }
         break;
@@ -456,22 +456,22 @@ void tactics_run_when(SCRIPT *script)
 {
   unsigned int code;
   int kind;
-  char *entry;
-  char *action;
+  TacticInstruction *entry;
+  TacticInstruction *action;
   char *condition;
   char *operands;
 
-  entry = script->current;
-  action = (char *)(*(int *)(entry + 8) + ((int)script->current + 0xc));
+  entry = (TacticInstruction *)script->current;
+  action = (TacticInstruction *)(char *)(entry->size + ((int)script->current + 0xc));
   TACTIC_QUEUE(script) = lists_push_front(TACTIC_QUEUE(script), entry);
-  code = *(unsigned int *)(entry + 4);
-  kind = *(int *)(action + 4);
-  condition = entry + 0xc;
+  code = (unsigned int)entry->code;
+  kind = action->code;
+  condition = (char *)entry + 0xc;
   if (tactic_when_handlers[code](condition)) {
-    switch (*(int *)action) {
+    switch (action->kind) {
     case TACTIC_BRANCH:
-      script->current = action;
-      switch (*(int *)(action + 4)) {
+      script->current = (char *)action;
+      switch (action->code) {
       case TACTIC_BUTTON:
         tactics_do_button(script);
         break;
@@ -497,7 +497,7 @@ void tactics_run_when(SCRIPT *script)
         tactics_do_idle(script);
         break;
       case TACTIC_OPPOSE: {
-        char *operand = action + 0xc;
+        char *operand = (char *)action + 0xc;
         tactics_do_oppose(operand);
         break;
       }
@@ -507,7 +507,7 @@ void tactics_run_when(SCRIPT *script)
       }
       break;
     case TACTIC_ACTION:
-      switch (*(int *)(action + 4)) {
+      switch (action->code) {
       case TACTIC_WAY_CLEAR:
         tactics_do_clear_waypoint();
         break;
@@ -524,19 +524,19 @@ void tactics_run_when(SCRIPT *script)
         tactics_do_return(script);
         break;
       default:
-        operands = action + 0xc;
-        tactic_do_handlers[*(int *)(action + 4)](operands);
-        script->current = action + 0xc + *(int *)(action + 8);
+        operands = (char *)action + 0xc;
+        tactic_do_handlers[action->code](operands);
+        script->current = (char *)action + 0xc + action->size;
         break;
       }
       break;
     default:
-      mono_print("TACTIC> *ERROR* Unknown code was added to list (opcode: %d)\n", *(int *)action);
-      script->current = action + 0xc + *(int *)(action + 8);
+      mono_print("TACTIC> *ERROR* Unknown code was added to list (opcode: %d)\n", action->kind);
+      script->current = (char *)action + 0xc + action->size;
       break;
     }
   } else {
-    script->current = action + 0xc + *(int *)(action + 8);
+    script->current = (char *)action + 0xc + action->size;
   }
 }
 

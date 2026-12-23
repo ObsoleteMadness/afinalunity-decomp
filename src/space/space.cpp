@@ -25,19 +25,10 @@
 #include "tactics.h"
 #include "space_env.h"
 #include "engineering_env.h"
+#include "results.h"
 extern EngEnv *g_engineering_env;  /**< DOS 0x1896a0 */
 extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
 
-/** The event a ship's script is run with when it is lost. [asm] 0x8143e */
-struct ShipScriptEvent {
-  char kind;                        /* +0x00: 6 use */
-  char reserved_01[3];
-  int object;                       /* +0x04 */
-  int source;                       /* +0x08 */
-  int value;                        /* +0x0c */
-  int target;                       /* +0x10 */
-  int timer;                        /* +0x14 */
-};
 
 /** Script argument (0xffffffff = none) handed to the viewscreen/flight movie code. [inf] (DOS 0x167f8c) */
 extern int g_viewscr_trigger_arg;  /**< DOS 0x167f8c */
@@ -531,7 +522,7 @@ int space_run_combat(void)
     g_last_difficulty = g_difficulty;
   }
   if (g_space_env != 0 && *(*(int * *)&g_space_env) == 0) {
-    mech_space_toggle_button((char *)((*(int * *)&g_space_env)[0x24]));
+    mech_space_toggle_button((PanelToggle *)(char *)((*(int * *)&g_space_env)[0x24]));
   }
   if (*((char *)g_space_env + 0x75) != '\0') {
     if (g_combat_state != 0 && g_combat_state->ship_count > 1) {
@@ -576,7 +567,7 @@ int space_run_combat(void)
   camera_reset_view();
   camera_cut_to(g_combat_state->player,0);
   if (g_space_env != 0 && *(*(int * *)&g_space_env) == 0) {
-    mech_space_toggle_button((char *)((*(int * *)&g_space_env)[0x24]));
+    mech_space_toggle_button((PanelToggle *)(char *)((*(int * *)&g_space_env)[0x24]));
   }
   anim_set_weapons(g_weapons_armed);
   anim_set_shields(g_shields_raised);
@@ -671,14 +662,14 @@ bool space_combat_close(void)
     for (i = 0; i < g_combat_state->ship_count; i++) {
       CombatShip *ship = g_combat_state->ships[i];
       if (ship != 0) if ((((ship->flags & 0x80) ? 1 : 0) || ship->destroyed != 0) && ship->object != 0) {
-        ShipScriptEvent event;
+        CTX event;
 
-        event.kind = 6;
-        event.object = (int)ship->object;
-        event.source = -1;
-        event.value = 0;
-        event.target = -1;
-        event.timer = -1;
+        event.action = 6;
+        event.my = ship->object;
+        event.other = -1;
+        event.who = 0;
+        event.x = -1;
+        event.y = -1;
         ai_run_destroyed_script((int)&event);
       }
     }
@@ -1041,7 +1032,7 @@ void space_load_block(int file)
       g_engineering_env->delegate_on = '\x01';
     }
     if (*(char *)g_engineering_env == '\0') {
-      mech_autopower_button((char *)g_engineering_env->delegate_switch);
+      mech_autopower_button(g_engineering_env->delegate_switch);
     }
   }
   if (g_space_env != 0) {
@@ -1059,7 +1050,7 @@ void space_load_block(int file)
       break;
     }
     if (*(*(int * *)&g_space_env) == 0) {
-      mech_space_toggle_button((char *)((*(int * *)&g_space_env)[0x24]));
+      mech_space_toggle_button((PanelToggle *)(char *)((*(int * *)&g_space_env)[0x24]));
     }
   }
   g_countdown_deadline = 0;

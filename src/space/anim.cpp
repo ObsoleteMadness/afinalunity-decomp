@@ -125,11 +125,11 @@ void anim_set_shields(char enable);
 void anim_toggle_weapons(void);
 void anim_set_weapons(char enable);
 void anim_fire_all(void);
-void anim_speed_button(int button);
-void anim_engage_menu_item(int button);
+void anim_speed_button(PanelTextButton *button);
+void anim_engage_menu_item(PanelTextButton *button);
 void anim_menu_scroll_up(void);
 void anim_menu_scroll_down(void);
-void anim_menu_row_clicked(int clicked_widget);
+void anim_menu_row_clicked(PanelTextButton *clicked_widget);
 void anim_toggle_full_view(int unused_arg);
 void anim_hail_target(void);
 void anim_alert_box_clicked(void);
@@ -499,19 +499,19 @@ bool anim_draw_frame(int *anim, int x, int y)
 
 /** @brief Resets a 3D animation back to frame 0.
  *  @note [asm] DOS VA 0x78bf0, 27 bytes. */
-void anim_reset(int anim)
+void anim_reset(T3DANIM *anim)
 {
-  *(int *)(anim + 0x10) = 0;
+  anim->frame = 0;
 }
 
 /** @brief Returns the frame data pointer for a given frame index, or NULL if out of range.
  *  @note [asm] DOS VA 0x78c0b, 63 bytes. */
-int anim_get_frame(int anim, int frame_idx)
+int anim_get_frame(T3DANIM *anim, int frame_idx)
 {
-  if (frame_idx < 0 || frame_idx >= *(int *)(anim + 0xc)) {
+  if (frame_idx < 0 || frame_idx >= anim->frame_count) {
     return 0;
   }
-  return *(int *)(frame_idx * 4 + anim + 0x18);
+  return *(int *)(frame_idx * 4 + (int)anim + 0x18);
 }
 
 /** @brief Decompresses all RLE frames of a 3D animation into a flat memory buffer.
@@ -623,20 +623,20 @@ void anim_sliders_full(void)
 
 /** @brief Button callback: starts the 20-second self-destruct countdown, or cancels it.
  *  @note DOS VA 0x791b3, 158 bytes. */
-void anim_toggle_self_destruct(int button)
+void anim_toggle_self_destruct(PanelTextButton *button)
 
 {
-  *(int *)(button + 4) = 0;
+  button->time = 0;
   if (g_countdown_deadline != 0) {
     g_countdown_deadline = 0;
-    *(byte *)(button + 1) = 1;
+    button->pressed = 1;
     g_space_redraw = 1;
     audio_cue_stop_speaker(0x56);
     audio_cue_schedule(0x56,0x246,1);
   }
   else {
     g_countdown_deadline = g_game_clock + 0x16bc;
-    *(byte *)(button + 1) = 0;
+    button->pressed = 0;
     audio_cue_stop_speaker(0x56);
     audio_cue_schedule(0x55,0x246,1);
   }
@@ -675,13 +675,13 @@ void anim_set_shields(char raise)
 {
   int idx;
   char first_raise;
-  int widget_or_sec;
+  PanelTextButton *widget_or_sec;
   SHIPUNIT *ship_eng;
 
   ship_eng = g_combat_state->player->systems;
-  widget_or_sec = (int)g_space_env->panels[3].items[31].widget;
+  widget_or_sec = (PanelTextButton *)g_space_env->panels[3].items[31].widget;
   if (raise != '\0') {
-    *(byte *)(widget_or_sec + 1) = 1;
+    widget_or_sec->pressed = 1;
     if (g_space_init_mode == 3 && g_ui_mode == 7) {
       panel_button_draw((PanelButton *)widget_or_sec);
     }
@@ -711,7 +711,7 @@ void anim_set_shields(char raise)
     }
     sound_cue_queue(0x60, 0);
   } else {
-    *(byte *)(widget_or_sec + 1) = 0;
+    widget_or_sec->pressed = 0;
     if (g_space_init_mode == 3 && g_ui_mode == 7) {
       panel_button_draw((PanelButton *)widget_or_sec);
     }
@@ -738,11 +738,11 @@ void anim_set_weapons(char arm)
   int unused_c;
   uint flags;
   SHIPUNIT *ship_eng;
-  int widget;
+  PanelTextButton *widget;
 
-  widget = (int)g_space_env->panels[3].items[32].widget;
+  widget = (PanelTextButton *)g_space_env->panels[3].items[32].widget;
   if (arm != '\0') {
-    *(byte *)(widget + 1) = 1;
+    widget->pressed = 1;
     if (g_space_init_mode == 3 && g_ui_mode == 7) {
       panel_button_draw((PanelButton *)widget);
     }
@@ -753,7 +753,7 @@ void anim_set_weapons(char arm)
         g_combat_state->ship_count <= 1) {
       sound_cue_play(0x6b, 0);
       g_weapons_armed = 0;
-      *(byte *)(widget + 1) = 0;
+      widget->pressed = 0;
       if (g_space_init_mode == 3 && g_ui_mode == 7) {
         panel_button_draw((PanelButton *)widget);
       }
@@ -776,7 +776,7 @@ void anim_set_weapons(char arm)
       }
     }
   } else {
-    *(byte *)(widget + 1) = 0;
+    widget->pressed = 0;
     if (g_space_init_mode == 3 && g_ui_mode == 7) {
       panel_button_draw((PanelButton *)widget);
     }
@@ -827,19 +827,19 @@ void anim_fire_all(void)
 
 /** @brief Handles clicks on the 10 helm impulse speed buttons and updates the speed readout.
  *  @note [asm] DOS VA 0x797b8, 249 bytes. */
-void anim_speed_button(int button)
+void anim_speed_button(PanelTextButton *button)
 {
   int *readout;
   uint idx;
   int speed_pct;
 
-  if (!*(byte *)(button + 1)) {
-    *(int *)(button + 4) = 0;
-    *(byte *)(button + 1) = 0;
+  if (!button->pressed) {
+    button->time = 0;
+    button->pressed = 0;
     button_press((PanelButton *)button);
   }
   for (idx = 0x21; idx <= 0x2a; idx++) {
-    if ((int)g_space_env->panels[1].items[idx].widget == button) {
+    if ((PanelTextButton *)g_space_env->panels[1].items[idx].widget == button) {
       speed_pct = (idx - 0x21) * 5;
       break;
     }
@@ -867,33 +867,33 @@ void anim_next_camera(void)
 
 /** @brief Engages or cancels the currently highlighted tactical computer menu item.
  *  @note [asm] DOS VA 0x798ce, 304 bytes. */
-void anim_engage_menu_item(int button)
+void anim_engage_menu_item(PanelTextButton *button)
 {
-  int item_widget;
-  uint *entry;
+  PanelTextButton *item_widget;
+  MenuHeading *entry;
 
   if (g_menu_selected == -1) {
     exit_engage_command(0);
-  } else if (!*(byte *)(button + 1)) {
+  } else if (!button->pressed) {
     exit_engage_command(0);
     sound_cue_play(0xf, 0);
   } else {
     sound_cue_play(0xe, 0);
-    item_widget = (int)g_space_env->panels[4].items[(g_menu_selected + 0x1e)].widget;
-    entry = *(uint **)(item_widget + 0x40);
+    item_widget = (PanelTextButton *)g_space_env->panels[4].items[(g_menu_selected + 0x1e)].widget;
+    entry = item_widget->menu;
     if (entry != 0) {
-      switch (*entry) {
+      switch (entry->kind) {
       case MENU_ITEM_HEADING:
-        if (entry[1] != 0) {
-          menu_heading_close((int)entry);
+        if ((unsigned int)entry->open != 0) {
+          menu_heading_close(entry);
         } else {
-          menu_heading_open((int)entry);
+          menu_heading_open(entry);
         }
         break;
       case MENU_ITEM_BUTTON:
-        mono_print("Branch %s\n", *(int *)(item_widget + 0x4c));
+        mono_print("Branch %s\n", item_widget->text);
         exit_engage_command(1);
-        tactics_do_user_branch(g_combat_state->player->tactics, (int *)entry[2]);
+        tactics_do_user_branch(g_combat_state->player->tactics, (int *)entry->item);
         g_combat_state->player->autopilot = 1;
         break;
       }
@@ -907,7 +907,7 @@ void anim_engage_menu_item(int button)
  *  @note [asm] DOS VA 0x799fe, 157 bytes. */
 void anim_menu_scroll_up(void)
 {
-  int widget;
+  PanelTextButton *widget;
   int idx;
 
   if (g_menu_scroll > 0) {
@@ -918,11 +918,11 @@ void anim_menu_scroll_up(void)
     g_menu_selected = 0;
   }
   for (idx = 0; idx < 7; idx++) {
-    widget = (int)g_space_env->panels[4].items[(idx + 0x1e)].widget;
-    *(byte *)(widget + 1) = 0;
+    widget = (PanelTextButton *)g_space_env->panels[4].items[(idx + 0x1e)].widget;
+    widget->pressed = 0;
   }
-  widget = (int)g_space_env->panels[4].items[(g_menu_selected + 0x1e)].widget;
-  *(byte *)(widget + 1) = 1;
+  widget = (PanelTextButton *)g_space_env->panels[4].items[(g_menu_selected + 0x1e)].widget;
+  widget->pressed = 1;
   menu_draw_list();
 }
 
@@ -930,7 +930,7 @@ void anim_menu_scroll_up(void)
  *  @note [asm] DOS VA 0x79a9b, 184 bytes. */
 void anim_menu_scroll_down(void)
 {
-  int widget;
+  PanelTextButton *widget;
   int idx;
 
   if (g_menu_scroll + 7 < lists_count(g_menu_list)) {
@@ -941,32 +941,32 @@ void anim_menu_scroll_down(void)
     g_menu_selected = 6;
   }
   for (idx = 0; idx < 7; idx++) {
-    widget = (int)g_space_env->panels[4].items[(idx + 0x1e)].widget;
-    *(byte *)(widget + 1) = 0;
+    widget = (PanelTextButton *)g_space_env->panels[4].items[(idx + 0x1e)].widget;
+    widget->pressed = 0;
   }
-  widget = (int)g_space_env->panels[4].items[(g_menu_selected + 0x1e)].widget;
-  *(byte *)(widget + 1) = 1;
+  widget = (PanelTextButton *)g_space_env->panels[4].items[(g_menu_selected + 0x1e)].widget;
+  widget->pressed = 1;
   menu_draw_list();
 }
 
 /** @brief Highlights the clicked tactical computer menu row and clears all other rows.
  *  @note [asm] DOS VA 0x79b53, 161 bytes. */
-void anim_menu_row_clicked(int clicked_widget)
+void anim_menu_row_clicked(PanelTextButton *clicked_widget)
 {
-  int row_widget;
+  PanelTextButton *row_widget;
   int idx;
   int selected;
 
   selected = -1;
   for (idx = 0; idx < 7; idx++) {
-    row_widget = (int)g_space_env->panels[4].items[(idx + 0x1e)].widget;
+    row_widget = (PanelTextButton *)g_space_env->panels[4].items[(idx + 0x1e)].widget;
     if (clicked_widget == row_widget) {
       selected = idx;
-      *(byte *)(row_widget + 1) = 1;
-      panel_button_draw_text((PanelTextButton *)row_widget);
-    } else if (*(byte *)(row_widget + 1)) {
-      *(byte *)(row_widget + 1) = 0;
-      panel_button_draw_text((PanelTextButton *)row_widget);
+      row_widget->pressed = 1;
+      panel_button_draw_text(row_widget);
+    } else if (row_widget->pressed) {
+      row_widget->pressed = 0;
+      panel_button_draw_text(row_widget);
     }
   }
   if (selected != -1) {

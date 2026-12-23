@@ -18,7 +18,7 @@ extern void *g_recent_voice_file_b;  /**< DOS 0x1683b8 */
 extern void *g_recent_voice_file_c;  /**< DOS 0x1683bc */
 
 /** Object currently speaking in talk_dispatch_line (saved and restored around a line). [dec] (DOS 0x2115c0) */
-extern int g_action_object;  /**< DOS 0x2115c0 */
+extern Object *g_action_object;  /**< DOS 0x2115c0 */
 
 /** Set to 1 while a talk line is being shown, cleared afterwards. [inf] (DOS 0x1683c0) */
 extern int g_replay_recording;  /**< DOS 0x1683c0 */
@@ -58,7 +58,7 @@ struct StockFailEntry {
  */
 void talk_show_line(Object *self, char *text, void *voice)
 {
-  if (IS_CLEAR(*(dword *)&self->flags, 0x20)) {
+  if (IS_CLEAR(self->flags.packed, 0x20)) {
     return;
   }
   if (text != 0) {
@@ -150,7 +150,7 @@ void talk_dispatch_line(int world, Object *actor, byte *speaker_id, char *str,
       int conv_world;
       int conv_id;
       int resp_id;
-      int saved_speaker;
+      Object *saved_speaker;
 
       idx = 0;
       while (*(++p) != ',') {
@@ -191,7 +191,7 @@ void talk_dispatch_line(int world, Object *actor, byte *speaker_id, char *str,
       }
       saved_speaker = g_action_object;
       if (g_action_object == 0) {
-        g_action_object = (int)speaker_obj;
+        g_action_object = speaker_obj;
       }
       converse_run(conv_world, conv_id, resp_id, speaker_id, 1, (byte *)&talked);
       if (token == '!' && !talked) {

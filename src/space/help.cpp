@@ -200,8 +200,8 @@ extern "C" int zbuf_alloc(void);
 void f1_help_screen(void);
 void help_draw_screen(void);
 void help_draw_bindings(void);
-bool help_bottom_buttons(int mouse_state);
-void help_option_switches(int mouse_state);
+bool help_bottom_buttons(MousePollState *mouse_state);
+void help_option_switches(MousePollState *mouse_state);
 void help_run_flight_preview(void);
 void help_draw_binding_row(int row,ListNode *key_text,ListNode *action_text,unsigned char highlighted);
 void units_control_audio(char *res, int mode, int speaker, unsigned char prio, int vol);
@@ -568,8 +568,8 @@ void help_run_flight_preview(void)
           help_draw_bindings();
         }
       }
-      help_option_switches((int)&mouse);
-      exit_requested = help_bottom_buttons((int)&mouse);
+      help_option_switches(&mouse);
+      exit_requested = help_bottom_buttons(&mouse);
     }
     key_event = key_read_struct();
     command = key_to_command_code((KeyState *)key_event);
@@ -797,14 +797,14 @@ void help_restore_combat_view(void)
 /** @brief Handles clicks on the default, cancel and accept buttons of the options screen.
  *  @note Mac TrekGame.ppc: 0x14812c.
  *  @note DOS VA 0x9980f, 583 bytes. */
-bool help_bottom_buttons(int mouse)
+bool help_bottom_buttons(MousePollState *mouse)
 {
   int i;
 
-  if (*(int *)(mouse + 0x10) < 0x166 || *(int *)(mouse + 0x10) > 0x18a) {
+  if ((int)mouse->y < 0x166 || (int)mouse->y > 0x18a) {
     return 0;
   }
-  if (*(int *)(mouse + 0xc) > 0x56 && *(int *)(mouse + 0xc) < 0xce) {
+  if ((int)mouse->x > 0x56 && (int)mouse->x < 0xce) {
     for (i = 0; i < g_combat_state->ship_count; i++) {
       g_combat_state->ships[i]->model->lods->draw_flags = 0;
     }
@@ -819,7 +819,7 @@ bool help_bottom_buttons(int mouse)
     help_save_options();
     return 1;
   }
-  if (*(int *)(mouse + 0xc) > 0x103 && *(int *)(mouse + 0xc) < 0x17b) {
+  if ((int)mouse->x > 0x103 && (int)mouse->x < 0x17b) {
     memcpy(&g_help_bindings,&g_help_bindings_backup,0x40);
     for (i = 0; i < g_combat_state->ship_count; i++) {
       g_combat_state->ships[i]->model->lods->draw_flags = g_help_ship_value;
@@ -827,7 +827,7 @@ bool help_bottom_buttons(int mouse)
     help_play_sound(2);
     return 1;
   }
-  if (*(int *)(mouse + 0xc) > 0x1b3 && *(int *)(mouse + 0xc) < 0x22a) {
+  if ((int)mouse->x > 0x1b3 && (int)mouse->x < 0x22a) {
     if (help_find_duplicates()) {
       return 0;
     }
@@ -897,7 +897,7 @@ void help_mark_duplicate(int row)
 }
 
 /** @brief Handles clicks on the shading, resolution, menu and detail switches of the options screen. */
-void help_option_switches(int mouse)
+void help_option_switches(MousePollState *mouse)
 {
   int *render_flags;
   int on;
@@ -906,11 +906,11 @@ void help_option_switches(int mouse)
     g_help_deadline = g_game_clock;
   }
   on = 0;
-  if (*(int *)(mouse + 0xc) > 0x116 && *(int *)(mouse + 0xc) < 0x174) {
-    if (*(int *)(mouse + 0xc) > 0x144) {
+  if ((int)mouse->x > 0x116 && (int)mouse->x < 0x174) {
+    if ((int)mouse->x > 0x144) {
       on = 1;
     }
-    if (*(int *)(mouse + 0x10) > 0x82 && *(int *)(mouse + 0x10) < 0x90) {
+    if ((int)mouse->y > 0x82 && (int)mouse->y < 0x90) {
       g_help_gouraud_on = on;
       help_play_sound(1);
       help_draw_switch(0x82,0x90,on,(ListNode *)("Off"),(ListNode *)("On"));
@@ -921,19 +921,19 @@ void help_option_switches(int mouse)
         sound_cue_play(0xd,0);
       }
     }
-    if (*(int *)(mouse + 0x10) > 0xac && *(int *)(mouse + 0x10) < 0xba) {
+    if ((int)mouse->y > 0xac && (int)mouse->y < 0xba) {
       g_help_view_scale = on;
       help_play_sound(1);
       camera_set_scale(g_help_view_scale);
       help_draw_switch(0xac,0xba,on,(ListNode *)("1x"),(ListNode *)("2x"));
     }
-    if (*(int *)(mouse + 0x10) > 0xd6 && *(int *)(mouse + 0x10) < 0xe4) {
+    if ((int)mouse->y > 0xd6 && (int)mouse->y < 0xe4) {
       g_help_saved_menu_enabled = on;
       help_play_sound(1);
       help_draw_switch(0xd6,0xe4,on,(ListNode *)("Off"),(ListNode *)("On"));
     }
   }
-  else if (*(int *)(mouse + 0xc) > 0x19a && *(int *)(mouse + 0xc) < 0x21a && *(int *)(mouse + 0x10) > 0x119 && *(int *)(mouse + 0x10) < 0x137) {
+  else if ((int)mouse->x > 0x19a && (int)mouse->x < 0x21a && (int)mouse->y > 0x119 && (int)mouse->y < 0x137) {
     if (g_help_deadline <= (int)g_game_clock) {
       help_play_sound(1);
       render_flags = &g_combat_state->ships[g_help_ship_index]->model->lods->draw_flags;

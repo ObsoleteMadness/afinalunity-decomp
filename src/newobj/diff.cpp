@@ -148,7 +148,7 @@ struct StartupDiff : Diff {
 typedef char check_sizeof_StartupDiff[sizeof(StartupDiff) == 0x38 ? 1 : -1];
 
 struct SavedListNode {
-    void *data;
+    Object *data;
     SavedListNode *previous;
     SavedListNode *next;
 };
@@ -1132,19 +1132,19 @@ void diff_save(FILE *file)
     tag = 0x02020202;
     fwrite(&tag, sizeof(tag), 1, file);
     for (node = (SavedListNode *)g_vmstate->awayTeam; node != 0; node = node->next) {
-        diff_write_chain((Object *)node->data, &record);
+        diff_write_chain(node->data, &record);
         fwrite(&record, sizeof(record), 1, file);
     }
     record.id = 0xffffffff;
     fwrite(&record, sizeof(record), 1, file);
     for (node = (SavedListNode *)g_vmstate->stunnedCrew; node != 0; node = node->next) {
-        diff_write_chain((Object *)node->data, &record);
+        diff_write_chain(node->data, &record);
         fwrite(&record, sizeof(record), 1, file);
     }
     record.id = 0xffffffff;
     fwrite(&record, sizeof(record), 1, file);
     for (node = (SavedListNode *)g_vmstate->lists[L_ORIGINAL_TEAM]; node != 0; node = node->next) {
-        diff_write_chain((Object *)node->data, &record);
+        diff_write_chain(node->data, &record);
         fwrite(&record, sizeof(record), 1, file);
     }
     record.id = 0xffffffff;
@@ -1206,7 +1206,7 @@ void diff_write_list_member(FILE *file, SavedListNode *node, int list_kind)
     if (node != 0) {
         for (; node != 0; node = node->next) {
             record.list_kind = list_kind;
-            record.object_id = ((Object *)node->data)->id;
+            record.object_id = node->data->id;
             trace("Writing list member %lx\n", record.object_id);
             fwrite(&record, sizeof(record), 1, file);
         }
@@ -1229,15 +1229,15 @@ void diff_unload_before_load()
     lists_free(g_vmstate->stunnedCrew, 0);
     g_vmstate->stunnedCrew = 0;
     for (node = (SavedListNode *)g_vmstate->lists[L_INVENTORY]; node != 0; node = node->next) {
-        awayteam_inventory_remove(((Object *)node->data)->id);
-        ((Object *)node->data)->unload();
+        awayteam_inventory_remove(node->data->id);
+        node->data->unload();
     }
     lists_free(g_vmstate->lists[L_INVENTORY], 0);
     g_vmstate->lists[L_INVENTORY] = 0;
     lists_free(g_vmstate->lists[L_SHIP_INVENTORY], 0);
     g_vmstate->lists[L_SHIP_INVENTORY] = 0;
     while (g_vmstate->lists[L_STUNNED] != 0) {
-        Object *object = (Object *)((SavedListNode *)g_vmstate->lists[L_STUNNED])->data;
+        Object *object = ((SavedListNode *)g_vmstate->lists[L_STUNNED])->data;
         g_vmstate->lists[L_STUNNED] = lists_remove(g_vmstate->lists[L_STUNNED], object);
         object->unload();
     }
@@ -1285,7 +1285,7 @@ void diff_load(FILE *file)
 
     object = 0;
     for (node = (SavedListNode *)g_vmstate->awayTeam; node != 0; node = node->next) {
-        object = (Object *)node->data;
+        object = node->data;
         if (object->sprite != 0 && object->spriteKind == 1) {
             if (awayteam_sprite_has_path(object->sprite)) {
                 object_queue_op(object, 2);
@@ -1509,7 +1509,7 @@ void diff_load(FILE *file)
     }
     node = (SavedListNode *)g_vmstate->stunnedCrew;
     while (node != 0) {
-        object = (Object *)node->data;
+        object = node->data;
         if (object != 0) {
             int step;
 

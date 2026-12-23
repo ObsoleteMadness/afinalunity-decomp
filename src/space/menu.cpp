@@ -251,7 +251,7 @@ void menu_scale_model(Object3D *object,float scale)
 
 /** @brief Finds a menu heading record in g_menu_items matching the given data pointer.
  *  @note [asm] DOS VA 0x96d18, 101 bytes. */
-int menu_find_heading(int data_ptr)
+MenuHeading *menu_find_heading(MenuHeading *data_ptr)
 {
   int item;
   int *node;
@@ -261,8 +261,8 @@ int menu_find_heading(int data_ptr)
   }
   for (node = (int *)(g_menu_items); node != 0; node = (int *)node[2]) {
     item = *node;
-    if (*(int *)(item + 8) == data_ptr) {
-      return item;
+    if (*(int *)(item + 8) == (int)data_ptr) {
+      return (MenuHeading *)item;
     }
   }
   return 0;
@@ -292,7 +292,7 @@ int menu_find_heading_by_id(int target_id)
 int menu_find_button(int data_ptr)
 {
   int btn;
-  int heading;
+  MenuHeading *heading;
   int *outer;
   int *inner;
 
@@ -300,8 +300,8 @@ int menu_find_button(int data_ptr)
     return 0;
   }
   for (outer = (int *)(g_menu_items); outer != 0; outer = (int *)outer[2]) {
-    heading = *outer;
-    for (inner = *(int **)(heading + 0xc); inner != 0; inner = (int *)inner[2]) {
+    heading = (MenuHeading *)*outer;
+    for (inner = (int *)heading->buttons; inner != 0; inner = (int *)inner[2]) {
       btn = *inner;
       if (*(int *)(btn + 8) == data_ptr) {
         return btn;
@@ -313,14 +313,14 @@ int menu_find_button(int data_ptr)
 
 /** @brief Opens a menu heading and rebuilds the visible list.
  *  @note DOS VA 0x96e6e, 57 bytes. */
-void menu_heading_open(int button)
+void menu_heading_open(MenuHeading *button)
 
 {
-  int heading;
+  MenuHeading *heading;
   
-  heading = menu_find_heading(*(int *)(button + 8));
+  heading = menu_find_heading((MenuHeading *)button->item);
   if (heading != 0) {
-    *(int *)(heading + 4) = 1;
+    heading->open = 1;
     menu_rebuild_list();
   }
   return;
@@ -328,14 +328,14 @@ void menu_heading_open(int button)
 
 /** @brief Closes a menu heading and rebuilds the visible list.
  *  @note DOS VA 0x96ea7, 67 bytes. */
-void menu_heading_close(int button)
+void menu_heading_close(MenuHeading *button)
 
 {
-  int heading;
+  MenuHeading *heading;
   
-  heading = menu_find_heading(*(int *)(button + 8));
+  heading = menu_find_heading((MenuHeading *)button->item);
   if (heading != 0) {
-    *(int *)(heading + 4) = 0;
+    heading->open = 0;
     g_menu_scroll = 0;
     menu_rebuild_list();
   }
@@ -367,7 +367,7 @@ void menu_add_button(void *data_ptr)
  *  @note [asm] DOS VA 0x96f8d, 205 bytes. */
 void menu_remove_button(void *data_ptr)
 {
-  int heading;
+  MenuHeading *heading;
   MenuHeading *item;
   MenuHeading *found;
   int *outer;
@@ -376,8 +376,8 @@ void menu_remove_button(void *data_ptr)
   found = 0;
   if (g_menu_items != 0) {
     for (outer = (int *)(g_menu_items); outer != 0 && found == 0; outer = (int *)outer[2]) {
-      heading = *outer;
-      for (inner = *(int *)(heading + 0xc); inner != 0 && found == 0; inner = *(int *)(inner + 8)) {
+      heading = (MenuHeading *)*outer;
+      for (inner = (int)heading->buttons; inner != 0 && found == 0; inner = *(int *)(inner + 8)) {
         item = (MenuHeading *)*outer;
         if (item->item == (int)data_ptr) {
           found = item;
@@ -386,7 +386,7 @@ void menu_remove_button(void *data_ptr)
       }
     }
     if (found != 0) {
-      *(ListNode **)(heading + 0xc) = lists_remove(*(ListNode **)(heading + 0xc), found);
+      heading->buttons = lists_remove(heading->buttons, found);
       mem_free((int)found, "..\\space\\menu.cpp", 0x165);
     }
     menu_rebuild_list();
@@ -419,7 +419,7 @@ void menu_remove_heading(int target_id)
 
   if (g_menu_items != 0) {
     for (node = g_menu_items; node != 0; node = node->next) {
-      candidate = *(MenuHeading **)node;
+      candidate = (MenuHeading *)node->data;
       if (target_id == *(int *)(candidate->item + 4)) {
         found = candidate;
         break;
@@ -432,7 +432,7 @@ void menu_remove_heading(int target_id)
     }
     if (g_open_heading == found) {
       for (node = g_menu_items; node != 0; node = node->next) {
-        g_combat_menu = *(ListNode **)node;
+        g_combat_menu = (ListNode *)node->data;
       }
     }
     menu_rebuild_list();
@@ -445,7 +445,7 @@ void menu_remove_heading(int target_id)
 void menu_rebuild_list(void)
 
 {
-  int heading;
+  MenuHeading *heading;
   int *heading_node;
   int *button_node;
   
@@ -453,10 +453,10 @@ void menu_rebuild_list(void)
   g_menu_list = 0x0;
   if (g_menu_items != 0) {
     for (heading_node = (int *)(g_menu_items); heading_node != 0x0; heading_node = (int *)heading_node[2]) {
-      heading = *heading_node;
+      heading = (MenuHeading *)*heading_node;
       g_menu_list = lists_append(g_menu_list, (void *)heading);
-      if (*(int *)(heading + 4) != 0) {
-        for (button_node = *(int **)(heading + 0xc); button_node != 0x0;
+      if (heading->open != 0) {
+        for (button_node = (int *)heading->buttons; button_node != 0x0;
             button_node = (int *)button_node[2]) {
           g_menu_list = lists_append(g_menu_list, (void *)(*button_node));
         }
@@ -473,11 +473,11 @@ void menu_draw_list(void)
 {
   uint idx;
   int *list_node;
-  int slot;
-  int active_slot;
-  uint *item;
+  PanelTextButton *slot;
+  PanelTextButton *active_slot;
+  MenuHeading *item;
   uint btn_data;
-  uint heading_data;
+  MenuHeading *heading_data;
   int text_len;
   int text_ptr;
 
@@ -485,60 +485,60 @@ void menu_draw_list(void)
   btn_data = 0;
   heading_data = 0;
   for (idx = 0; idx < 7; idx++) {
-    slot = (int)g_space_env->panels[4].items[(idx + 0x1e)].widget;
+    slot = (PanelTextButton *)g_space_env->panels[4].items[(idx + 0x1e)].widget;
     list_node = (int *)lists_nth(g_menu_list, idx + g_menu_scroll);
     if (list_node != 0 && slot != 0) {
-      item = (uint *)*list_node;
-      switch (*item) {
+      item = (MenuHeading *)(uint *)*list_node;
+      switch (item->kind) {
         case MENU_ITEM_HEADING:
-          heading_data = item[2];
-          text_len = *(int *)(heading_data + 0xc);
-          text_ptr = heading_data + 0x10;
-          *(int *)(slot + 0x48) = 0;
-          if (item[1] != 0) {
-            *(int *)(slot + 0x38) = (int)g_space_env->art[108];
-            *(int *)(slot + 0x3c) = (int)g_space_env->art[107];
+          heading_data = (MenuHeading *)item->item;
+          text_len = (int)heading_data->buttons;
+          text_ptr = (int)heading_data + 0x10;
+          slot->selectable = 0;
+          if ((unsigned int)item->open != 0) {
+            slot->image = g_space_env->art[108];
+            slot->pressed_image = g_space_env->art[107];
           }
           else {
-            *(int *)(slot + 0x38) = (int)g_space_env->art[110];
-            *(int *)(slot + 0x3c) = (int)g_space_env->art[109];
+            slot->image = g_space_env->art[110];
+            slot->pressed_image = g_space_env->art[109];
           }
-          *(int *)(slot + 0x44) = 0xffffffff;
+          slot->item = 0xffffffff;
           break;
         case MENU_ITEM_BUTTON:
-          btn_data = item[2];
+          btn_data = (unsigned int)item->item;
           text_len = *(int *)(btn_data + 0xc);
           text_ptr = btn_data + 0x10;
-          *(int *)(slot + 0x48) = 1;
-          *(int *)(slot + 0x38) = (int)g_space_env->art[112];
-          *(int *)(slot + 0x3c) = (int)g_space_env->art[111];
-          *(uint *)(slot + 0x44) = idx;
+          slot->selectable = 1;
+          slot->image = g_space_env->art[112];
+          slot->pressed_image = g_space_env->art[111];
+          slot->item = idx;
           break;
         default:
           mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Unknown menu item type!", "..\\space\\menu.cpp", 0x228);
           break;
       }
       if (text_len > 0) {
-        *(int *)(slot + 0x4c) = text_ptr;
-        *(uint **)(slot + 0x40) = item;
+        slot->text = (char *)text_ptr;
+        slot->menu = item;
       }
       else {
-        *(int *)(slot + 0x38) = (int)g_space_env->art[112];
-        *(int *)(slot + 0x3c) = (int)g_space_env->art[111];
-        *(int *)(slot + 0x4c) = 0;
-        *(int *)(slot + 0x40) = 0;
+        slot->image = g_space_env->art[112];
+        slot->pressed_image = g_space_env->art[111];
+        slot->text = 0;
+        slot->menu = 0;
       }
     }
     else if (slot != 0) {
-      *(int *)(slot + 0x38) = (int)g_space_env->art[112];
-      *(int *)(slot + 0x3c) = (int)g_space_env->art[111];
-      *(int *)(slot + 0x4c) = 0;
-      *(int *)(slot + 0x40) = 0;
+      slot->image = g_space_env->art[112];
+      slot->pressed_image = g_space_env->art[111];
+      slot->text = 0;
+      slot->menu = 0;
     }
     if (g_space_init_mode == 4 && g_ui_mode == 7) {
-      panel_button_draw_text((PanelTextButton *)slot);
+      panel_button_draw_text(slot);
     }
-    if (*(signed char *)(slot + 1) != (signed char)'\0') {
+    if (slot->pressed != (signed char)'\0') {
       active_slot = slot;
     }
   }
@@ -549,7 +549,7 @@ void menu_draw_list(void)
   }
   if (g_space_init_mode == 4 && g_ui_mode == 7) {
     if (active_slot != 0) {
-      panel_button_draw_text((PanelTextButton *)active_slot);
+      panel_button_draw_text(active_slot);
     }
   }
 }
@@ -559,16 +559,16 @@ void menu_draw_list(void)
  *  @note [asm] DOS VA 0x97545, 613 bytes. */
 void exit_engage_command(int cmd)
 {
-  int engage_button;
+  PanelTextButton *engage_button;
 
   switch (cmd) {
   case 0:
     if (g_menu_engage_pending != 0)
       break;
-    engage_button = (int)g_space_env->panels[4].items[39].widget;
+    engage_button = (PanelTextButton *)g_space_env->panels[4].items[39].widget;
     if (g_space_init_mode == 4 && g_ui_mode == 7) {
-      screen_draw_image_clipped((*(int *)(engage_button + 0x18) >> 1) + *(int *)(engage_button + 8), (*(int *)(engage_button + 0x1c) >> 1) + *(int *)(engage_button + 0xc), (void *)(*(int *)(engage_button + 0x38)));
-      screen_mark_dirty(*(int *)(engage_button + 8), *(int *)(engage_button + 0xc) + -1, *(int *)(engage_button + 0x10), *(int *)(engage_button + 0x14));
+      screen_draw_image_clipped((engage_button->width >> 1) + engage_button->left, (engage_button->height >> 1) + engage_button->top, engage_button->image);
+      screen_mark_dirty(engage_button->left, engage_button->top + -1, engage_button->right, engage_button->bottom);
     }
     *((char *)engage_button + 1) = 0;
     g_combat_state->player->autopilot = 0;
@@ -584,10 +584,10 @@ void exit_engage_command(int cmd)
   case 1:
     if (g_menu_engage_pending != 0)
       break;
-    engage_button = (int)g_space_env->panels[4].items[39].widget;
+    engage_button = (PanelTextButton *)g_space_env->panels[4].items[39].widget;
     if (g_space_init_mode == 4 && g_ui_mode == 7) {
-      screen_draw_image_clipped((*(int *)(engage_button + 0x18) >> 1) + *(int *)(engage_button + 8), (*(int *)(engage_button + 0x1c) >> 1) + *(int *)(engage_button + 0xc), (void *)(*(int *)(engage_button + 0x3c)));
-      screen_mark_dirty(*(int *)(engage_button + 8), *(int *)(engage_button + 0xc) + -1, *(int *)(engage_button + 0x10), *(int *)(engage_button + 0x14));
+      screen_draw_image_clipped((engage_button->width >> 1) + engage_button->left, (engage_button->height >> 1) + engage_button->top, engage_button->pressed_image);
+      screen_mark_dirty(engage_button->left, engage_button->top + -1, engage_button->right, engage_button->bottom);
     }
     *((char *)engage_button + 1) = 1;
     g_combat_state->player->autopilot = 1;

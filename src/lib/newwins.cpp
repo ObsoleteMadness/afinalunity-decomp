@@ -1785,7 +1785,7 @@ void newwins_talk_stop(TalkWindow *self)
     sprite_set_animation(&self->portrait, 1);
     if (self->speaker < 0x10) {
       if (g_turned_sprite != 0) {
-        object = (Object *)newwins_sprite_get_object(g_turned_sprite);
+        object = newwins_sprite_get_object(g_turned_sprite);
         if (object != 0 && object->id == self->speaker) {
           sprite = g_turned_sprite;
         }
@@ -1915,7 +1915,7 @@ TalkWindow *newwins_talk_open(TalkWindow *self, int x, int y, char *text, int sp
     sprite_set_animation(&self->portrait, 2);
     if (self->speaker < 0x10) {
       if (g_turned_sprite != 0) {
-        object = (Object *)newwins_sprite_get_object(g_turned_sprite);
+        object = newwins_sprite_get_object(g_turned_sprite);
         if (object != 0 && object->id == self->speaker) {
           self->talk_animation = talk_animation;
           self->rest_animation = rest_animation;
@@ -2784,10 +2784,10 @@ int *newwins_question_close(QuestionFrame *self, int)
 
 /** @brief The object a sprite stands for (+0xa4).
  *  @note DOS VA 0x20cec, 34 bytes. */
-int newwins_sprite_get_object(Sprite *sprite)
+Object *newwins_sprite_get_object(Sprite *sprite)
 
 {
-  return (int)sprite->object;
+  return sprite->object;
 }
 
 /** @brief A sprite's animation flags (+0x3c).

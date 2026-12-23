@@ -209,7 +209,7 @@ int spcutil_combat_loop(void)
   g_reactor_warning_active = 0;
   g_scanner_dorsal_active = 1;
   units_control_audio("ENTERPRI.RAC",0,8,1,shiploop_get_sound_volume());
-  mono_mouse_reset((MouseState *)(&g_engineering_env->mouse));
+  mono_mouse_reset((MouseState *)&g_engineering_env->mouse);
   mouse_wait_release(&g_engineering_env->mouse);
   do {
     buttons = &g_space_env->panels[*&g_space_init_mode];
@@ -428,9 +428,9 @@ unsigned char spcutil_handle_input(Panel *list)
     }
     else {
       if ((char)g_space_env->full_view != '\0') {
-        int ship = spcutil_ship_at_mouse((int)&g_space_mouse);
-        if (ship != -1) {
-          geoload_select_target(ship);
+        CombatShip *ship = (CombatShip *)spcutil_ship_at_mouse((MousePollState *)&g_space_mouse);
+        if ((int)ship != -1) {
+          geoload_select_target((int)ship);
         }
       }
       if (g_space_mouse_double_click_armed || g_space_mouse_active) {
@@ -907,7 +907,7 @@ void spcutil_setup_screen(void)
 
 /** @brief Returns the number of the ship whose tactical grid mark is under the pointer, or -1.
  *  @note DOS VA 0x84f9c, 187 bytes. */
-int spcutil_ship_at_mouse(int mouse)
+int spcutil_ship_at_mouse(MousePollState *mouse)
 {
   int i;
   int x;
@@ -916,7 +916,7 @@ int spcutil_ship_at_mouse(int mouse)
   for (i = 0; i < g_combat_state->ship_count; i++) {
     x = g_combat_state->ships[i]->marker_x;
     y = g_combat_state->ships[i]->marker_y;
-    if (x - 8 < *(int *)(mouse + 0xc) && *(int *)(mouse + 0xc) < x + 8 && y - 8 < *(int *)(mouse + 0x10) && *(int *)(mouse + 0x10) < y + 8) {
+    if (x - 8 < (int)mouse->x && (int)mouse->x < x + 8 && y - 8 < (int)mouse->y && (int)mouse->y < y + 8) {
       return i;
     }
   }

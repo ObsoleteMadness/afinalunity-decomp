@@ -185,7 +185,9 @@ class Types:
             if r and (best is None): best = r
         return best
     def inner(self, n, t, d, want, depth):
-        if d == 0 and (want is None or self.size(t) == want) and not ("[" in t and want is not None): return n, t
+        if d == 0 and (want is None or self.size(t) == want) and not ("[" in t and want is not None):
+            r = self.at(t, 0, want, depth + 1) if want is not None and t in self.structs and depth < 6 else None      # a scalar is meant: a record of the same size gives its member
+            return (n + "." + r[0], r[1]) if r else (n, t)
         if "[" in t:
             e = self.deref(t); z = self.size(e)
             if not z: return None

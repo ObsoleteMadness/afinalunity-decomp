@@ -375,7 +375,7 @@ void awaycurs_idle_chatter(void)
   int *crew_node;
   int chosen_idx;
   uint current_tick;
-  byte *crew_obj;
+  Object *crew_obj;
   int remaining;
   int screen_y;
 
@@ -388,21 +388,21 @@ void awaycurs_idle_chatter(void)
   }
   unused_zero = 0;
   party_count = 0;
-  for (crew_node = *(int **)((char *)g_vmstate + 0x7c); crew_node != 0x0; crew_node = (int *)crew_node[2], party_count++) {
-    crew_obj = (byte *)*crew_node;
-    party_ids[party_count] = *crew_obj;
+  for (crew_node = (int *)g_vmstate->awayTeam; crew_node != 0x0; crew_node = (int *)crew_node[2], party_count++) {
+    crew_obj = (Object *)(byte *)*crew_node;
+    party_ids[party_count] = *(unsigned char *)crew_obj;
   }
   for (remaining = party_count - 1; remaining >= 0; --remaining) {
     chosen_idx = rand() % (remaining + 1);
-    if (awaycurs_find_hint(party_ids[chosen_idx], *(int *)((char *)g_vmstate + 0xe4), &screen_x, &screen_y) != 0) {
+    if (awaycurs_find_hint(party_ids[chosen_idx], (int)g_vmstate->hintLevel, &screen_x, &screen_y) != 0) {
       break;
     }
     party_ids[chosen_idx] = party_ids[remaining];
   }
   if ((remaining >= 0) & (party_count == 4)) {
-    crew_obj = (byte *)object_find(party_ids[chosen_idx]);
+    crew_obj = object_find(party_ids[chosen_idx]);
     if (crew_obj != 0x0) {
-      talk_dispatch_line(*(int *)((char *)g_vmstate + 0x24), (Object *)crew_obj, (byte *)party_ids[chosen_idx], "!0", -1, -1, -1);
+      talk_dispatch_line(g_vmstate->world, crew_obj, (byte *)party_ids[chosen_idx], "!0", -1, -1, -1);
     }
   }
   g_next_chatter_tick = g_game_clock + g_chatter_interval_sec * AWAYCURS_TICKS_PER_SECOND;

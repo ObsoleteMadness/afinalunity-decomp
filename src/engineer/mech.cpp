@@ -258,7 +258,7 @@ int mech_engineering_frame(void)
     }
     g_last_difficulty_mech = g_difficulty;
   }
-  mech_autopower_button((char *)g_engineering_env->delegate_switch);
+  mech_autopower_button(g_engineering_env->delegate_switch);
   if ((char)g_engineering_env->delegate_on != (char)0)
     fx_set_alert_level_quiet(g_alert_level);
   audio_update();
@@ -302,7 +302,7 @@ uint mech_run_engineering_panels(void)
   char reactor_display[32];
   Panel *panel;
   PanelItem *hovered;
-  int gauge;
+  Gauge *gauge;
   unsigned int panel_index;
   unsigned int previous_panel;
   int *key_event;
@@ -414,10 +414,10 @@ uint mech_run_engineering_panels(void)
       gl_update_ship_power(g_player_ship);
       gl_draw_changed_gauges(&g_engineering_env->panels[panel_index]);
       if (panel_index == 1) {
-        char *ship_engineering;
+        SHIPUNIT *ship_engineering;
 
-        ship_engineering = (char *)g_player_ship + 0x58;
-        crt_sprintf(reactor_display,"%d",*(int *)(ship_engineering + 0x48));
+        ship_engineering = (SHIPUNIT *)((char *)g_player_ship + 0x58);
+        crt_sprintf(reactor_display,"%d",*(int *)((char *)ship_engineering + 0x48));
         cpputils_fill_rect(0x15e,0x150,0x1a4,0x15e,0);
         awayteam_draw_panel_text(0x15e,0x150,reactor_display);
         screen_mark_dirty(0x15e,0x150,0x1a4,0x15e);
@@ -432,10 +432,10 @@ uint mech_run_engineering_panels(void)
           hovered = &panel->items[item_index];
           hover_index = item_index;
           if (hovered->type == 4) {
-            gauge = (int)hovered->widget;
-            mech_draw_unit_info((EngineeringUnit *)(*(int *)(gauge + 0x2c)),showing_gauge);
+            gauge = (Gauge *)hovered->widget;
+            mech_draw_unit_info(gauge->unit,showing_gauge);
             showing_gauge = 1;
-            gl_diagram_slot_store(&highlight,*(int *)(gauge + 0x2c));
+            gl_diagram_slot_store(&highlight,gauge->unit);
           }
           else {
             highlight = 0;
@@ -479,7 +479,7 @@ uint mech_run_engineering_panels(void)
           panel_done = 1;
           break;
           case PANEL_GAUGE:
-          gl_gauge_drag(g_player_ship,&g_engineering_env->panels[panel_index],(int *)hovered->widget);
+          gl_gauge_drag(g_player_ship,&g_engineering_env->panels[panel_index],(Gauge *)hovered->widget);
           panel_done = 1;
           break;
           default:
@@ -601,18 +601,18 @@ struct BLK_8 { unsigned long d[2]; };
  *  into the item's +0x60/+0x64 in the order given by the toggle at g_space_env +0x75, then redraw it on the space
  *  screen (UI mode 7).
  *  @note DOS VA 0x6b8c6 [asm]. */
-void mech_space_toggle_button(char *item)
+void mech_space_toggle_button(PanelToggle *item)
 {
   if ((char)g_space_env->delegate_on != (char)0) {
-    *(int *)(item + 0x60) = (int)g_space_env->art[14];
-    *(int *)(item + 0x64) = (int)g_space_env->art[15];
+    item->light = g_space_env->art[14];
+    item->pressed_light = g_space_env->art[15];
   }
   else {
-    *(int *)(item + 0x60) = (int)g_space_env->art[15];
-    *(int *)(item + 0x64) = (int)g_space_env->art[14];
+    item->light = g_space_env->art[15];
+    item->pressed_light = g_space_env->art[14];
   }
   if (g_ui_mode == 7)
-    toggle_draw_released((PanelToggle *)item);
+    toggle_draw_released(item);
 }
 
 #ifndef HAVE_BLK_8
@@ -622,18 +622,18 @@ struct BLK_8 { unsigned long d[2]; };
 /** As mech_space_toggle_button for the engineering screen's auto-power button: the pair at engineering +0x84 record
  *  +0x2c/+0x30, ordered by the auto-power flag (+0xac), redrawn in UI mode 9.
  *  @note DOS VA 0x6b93d [asm]. */
-void mech_autopower_button(char *item)
+void mech_autopower_button(PanelToggle *item)
 {
   if ((char)g_engineering_env->delegate_on != (char)0) {
-    *(int *)(item + 0x60) = (int)g_engineering_env->images[11];
-    *(int *)(item + 0x64) = (int)g_engineering_env->images[12];
+    item->light = g_engineering_env->images[11];
+    item->pressed_light = g_engineering_env->images[12];
   }
   else {
-    *(int *)(item + 0x60) = (int)g_engineering_env->images[12];
-    *(int *)(item + 0x64) = (int)g_engineering_env->images[11];
+    item->light = g_engineering_env->images[12];
+    item->pressed_light = g_engineering_env->images[11];
   }
   if (g_ui_mode == 9)
-    toggle_draw_released((PanelToggle *)item);
+    toggle_draw_released(item);
 }
 
 /** @brief Switches the tactical computer on or off; switching it on with enemies near raises shields, arms weapons and goes to red alert.
@@ -644,7 +644,7 @@ void mech_toggle_tactical_delegate(PanelToggle *button)
 {
   bool enemy_near;
   int i;
-  int *gauge;
+  Gauge *gauge;
   
   enemy_near = false;
   if (g_space_env != 0) {
@@ -663,10 +663,10 @@ void mech_toggle_tactical_delegate(PanelToggle *button)
           g_weapons_armed = 0;
           anim_toggle_weapons();
           anim_sliders_full();
-          gauge = (int *)g_space_env->panels[1].items[43].widget;
-          gauge[1] = 100;
-          gauge = (int *)g_space_env->panels[1].items[44].widget;
-          gauge[1] = 100;
+          gauge = (Gauge *)g_space_env->panels[1].items[43].widget;
+          gauge->value = 100;
+          gauge = (Gauge *)g_space_env->panels[1].items[44].widget;
+          gauge->value = 100;
           if (!!g_tactic_unlocked) {
             tactics_delegate(g_combat_state->player->tactics);
           }
@@ -688,7 +688,7 @@ void mech_toggle_tactical_delegate(PanelToggle *button)
       g_combat_state->player->steering.axis[2] = 0.0f;
     }
     if (button != 0) {
-      mech_space_toggle_button((char *)button);
+      mech_space_toggle_button(button);
     }
   }
   return;
@@ -708,7 +708,7 @@ void mech_toggle_engineering_delegate(PanelToggle *button)
       fx_set_alert_level(g_alert_level);
     }
     if (button != 0) {
-      mech_autopower_button((char *)button);
+      mech_autopower_button(button);
     }
   }
   return;

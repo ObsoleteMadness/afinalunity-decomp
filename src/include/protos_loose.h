@@ -292,7 +292,7 @@ byte ai_handle_pending_screen(void);
 void ai_run_destroyed_script(int event);
 #endif
 #ifndef NOPROTO_ai_run_damaged_script
-void ai_run_damaged_script(int event);
+void ai_run_damaged_script(CTX *event);
 #endif
 #ifndef NOPROTO_ai_run_battle_script
 void ai_run_battle_script(CombatShip *ship,int number);
@@ -346,7 +346,7 @@ void anim_register_callbacks(void);
 void anim_sliders_full(void);
 #endif
 #ifndef NOPROTO_anim_toggle_self_destruct
-void anim_toggle_self_destruct(int button);
+void anim_toggle_self_destruct(PanelTextButton *button);
 #endif
 #ifndef NOPROTO_anim_sliders_zero
 void anim_sliders_zero(void);
@@ -373,13 +373,13 @@ void anim_fire_torpedo(void);
 void anim_fire_all(void);
 #endif
 #ifndef NOPROTO_anim_speed_button
-void anim_speed_button(int button);
+void anim_speed_button(PanelTextButton *button);
 #endif
 #ifndef NOPROTO_anim_next_camera
 void anim_next_camera(void);
 #endif
 #ifndef NOPROTO_anim_engage_menu_item
-void anim_engage_menu_item(int button);
+void anim_engage_menu_item(PanelTextButton *button);
 #endif
 #ifndef NOPROTO_anim_menu_scroll_up
 void anim_menu_scroll_up(void);
@@ -388,7 +388,7 @@ void anim_menu_scroll_up(void);
 void anim_menu_scroll_down(void);
 #endif
 #ifndef NOPROTO_anim_menu_row_clicked
-void anim_menu_row_clicked(int clicked_widget);
+void anim_menu_row_clicked(PanelTextButton *clicked_widget);
 #endif
 #ifndef NOPROTO_anim_toggle_full_view
 void anim_toggle_full_view(int unused_arg);
@@ -1913,7 +1913,7 @@ void fx_free_damage_textures(Damage *dmg_tex, char verbose);
 Damage *fx_load_damage_textures(char *file_name);
 #endif
 #ifndef NOPROTO_gl_gauge_drag
-void gl_gauge_drag(SHIPUNIT *ship, Panel *panel, int *gauge);
+void gl_gauge_drag(SHIPUNIT *ship, Panel *panel, Gauge *gauge);
 #endif
 #ifndef NOPROTO_geoload_load_shield_animation
 void geoload_load_shield_animation(CombatShip *ship,char *file_name);
@@ -2009,7 +2009,7 @@ void gl_palette_rotate(int from, int to);
 void gl_update_diagram_colors(Panel *page);
 #endif
 #ifndef NOPROTO_gl_diagram_slot_store
-void gl_diagram_slot_store(int *slot,int unit);
+void gl_diagram_slot_store(int *slot,EngineeringUnit *unit);
 #endif
 #ifndef NOPROTO_gl_panel_light
 void gl_panel_light(int light, int on);
@@ -2063,13 +2063,13 @@ void help_draw_binding_row(int row,ListNode *key_text,ListNode *action_text,char
 void help_restore_combat_view(void);
 #endif
 #ifndef NOPROTO_help_bottom_buttons
-bool help_bottom_buttons(int mouse);
+bool help_bottom_buttons(MousePollState *mouse);
 #endif
 #ifndef NOPROTO_help_mark_duplicate
 void help_mark_duplicate(int row);
 #endif
 #ifndef NOPROTO_help_option_switches
-void help_option_switches(int mouse);
+void help_option_switches(MousePollState *mouse);
 #endif
 #ifndef NOPROTO_help_draw_switch
 void help_draw_switch(int top,int bottom,int right_chosen,ListNode *left_text,ListNode *right_text);
@@ -2255,10 +2255,10 @@ int mech_engineering_frame(void);
 uint mech_run_engineering_panels(void);
 #endif
 #ifndef NOPROTO_mech_space_toggle_button
-void mech_space_toggle_button(char *item);
+void mech_space_toggle_button(PanelToggle *item);
 #endif
 #ifndef NOPROTO_mech_autopower_button
-void mech_autopower_button(char *item);
+void mech_autopower_button(PanelToggle *item);
 #endif
 #ifndef NOPROTO_mech_toggle_tactical_delegate
 void mech_toggle_tactical_delegate(PanelToggle *button);
@@ -2309,7 +2309,7 @@ void menu_draw_target_arrow(void);
 void menu_scale_model(Object3D *object,float scale);
 #endif
 #ifndef NOPROTO_menu_find_heading
-int menu_find_heading(int data_ptr);
+MenuHeading *menu_find_heading(MenuHeading *data_ptr);
 #endif
 #ifndef NOPROTO_menu_find_heading_by_id
 int menu_find_heading_by_id(int target_id);
@@ -2318,10 +2318,10 @@ int menu_find_heading_by_id(int target_id);
 int menu_find_button(int data_ptr);
 #endif
 #ifndef NOPROTO_menu_heading_open
-void menu_heading_open(int button);
+void menu_heading_open(MenuHeading *button);
 #endif
 #ifndef NOPROTO_menu_heading_close
-void menu_heading_close(int button);
+void menu_heading_close(MenuHeading *button);
 #endif
 #ifndef NOPROTO_menu_add_button
 void menu_add_button(void *data_ptr);
@@ -2599,7 +2599,7 @@ int *newwins_question_open(QuestionFrame *self, int x, int y, char *text, char *
 int *newwins_question_close(QuestionFrame *self, int);
 #endif
 #ifndef NOPROTO_newwins_sprite_get_object
-int newwins_sprite_get_object(Sprite *sprite);
+Object *newwins_sprite_get_object(Sprite *sprite);
 #endif
 #ifndef NOPROTO_newwins_sprite_get_flags
 int newwins_sprite_get_flags(Sprite *sprite);
@@ -3238,7 +3238,7 @@ void spcutil_free_bitmaps(void);
 void spcutil_setup_screen(void);
 #endif
 #ifndef NOPROTO_spcutil_ship_at_mouse
-int spcutil_ship_at_mouse(int mouse);
+int spcutil_ship_at_mouse(MousePollState *mouse);
 #endif
 #ifndef NOPROTO_speeches_toggle_team_cursor
 int speeches_toggle_team_cursor(NewwinsWindow *widget, WinHandler *event);
@@ -3580,7 +3580,7 @@ uint texture_ship_side_of_point(CombatShip *ship, float *point);
 bool texture_ship_is_cloaked(CombatShip *ship);
 #endif
 #ifndef NOPROTO_texture_draw_tactical_track
-void texture_draw_tactical_track(void *ship, void *points, unsigned char color);
+void texture_draw_tactical_track(CombatShip *ship, void *points, unsigned char color);
 #endif
 #ifndef NOPROTO_texture_grid_plot_torpedoes
 void texture_grid_plot_torpedoes(void);
@@ -3746,7 +3746,7 @@ void tricord_static_init(void);
 int tricord_draw_phaser_beam(void);
 #endif
 #ifndef NOPROTO_tricord_phaser_origin
-void tricord_phaser_origin(Sprite *sprite,int *object,int out_point,int *out_frame,int facing);
+void tricord_phaser_origin(Sprite *sprite,Object *object,int out_point,int *out_frame,int facing);
 #endif
 #ifndef NOPROTO_trigger_create_dynamic
 Trigger *trigger_create_dynamic(int kind, int payload);
@@ -3973,10 +3973,10 @@ void checkbox_switch_off(PanelCheckbox *box);
 void checkbox_switch_on(PanelCheckbox *box);
 #endif
 #ifndef NOPROTO_util_gauge_drag_percent
-void util_gauge_drag_percent(int gauge);
+void util_gauge_drag_percent(Gauge *gauge);
 #endif
 #ifndef NOPROTO_util_gauge_drag_speed
-void util_gauge_drag_speed(int gauge);
+void util_gauge_drag_speed(Gauge *gauge);
 #endif
 #ifndef NOPROTO_button_release_if_due
 bool button_release_if_due(PanelButton *button);

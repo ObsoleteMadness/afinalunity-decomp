@@ -300,7 +300,7 @@ void dbgmenu_combat_enterprise_kill(void)
 {
   byte text [60];
   byte event_kind [4];
-  int event_object;
+  Object *event_object;
   int event_other;
   int event_arg;
   int event_x;
@@ -326,7 +326,7 @@ void dbgmenu_combat_enterprise_kill(void)
     }
     else {
       event_kind[0] = 6;
-      event_object = (unsigned long)g_combat_state->player->object;
+      event_object = g_combat_state->player->object;
       event_other = 0xffffffff;
       event_arg = 0;
       event_x = 0xffffffff;

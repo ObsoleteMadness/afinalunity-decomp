@@ -1244,7 +1244,7 @@ void sprite_update_all(void * /* table */, int mode)
             sprite->y = SPRITE_SCALE(sprite, sprite->offset_y) + path->y;
             sprite_update_object(sprite);
             if (sprite->object != 0) {
-              ((Object *)newwins_sprite_get_object(sprite))->region = -1;
+              newwins_sprite_get_object(sprite)->region = -1;
             }
             if (sprite->x - (sprite->width / 2) < 0) {
               sprite->x =

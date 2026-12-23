@@ -759,7 +759,7 @@ ShipBillboard *geoload_base_name(char *name)
 {
   signed char model_file [16];
   signed char material_file [16];
-  void *board;
+  ShipBillboard *board;
   int *node;
   int *model;
   
@@ -772,13 +772,13 @@ ShipBillboard *geoload_base_name(char *name)
   strcpy(model_file,name);
   strcat(material_file,".mtl");
   strcat(model_file,".3dv");
-  board = mem_alloc(0xb4,"board","..\\space\\geoload.cpp",0x48a);
+  board = (ShipBillboard *)mem_alloc(0xb4,"board","..\\space\\geoload.cpp",0x48a);
   if (board == 0x0) {
     mono_print("%s\n","Could not create entity.");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n","..\\space\\geoload.cpp",0x48c);
     sttng_fatal_error(0,"Could not create entity.",config_error_exit_code());
   }
-  *(int *)((char *)board + 0xb0) = (int)board + 0x34;
+  board->object = (Object3D *)((int)board + 0x34);
   model = (int *)(model_load((char *)model_file));
   if (model == 0x0) {
     mem_free((int)board,"..\\space\\geoload.cpp",0x494);
@@ -794,19 +794,19 @@ ShipBillboard *geoload_base_name(char *name)
   node[0xd] = 0;
   node[0xe] = 0;
   node[0xf] = (int)(model);
-  *(int **)(*(int *)((char *)board + 0xb0) + 0x18) = node;
-  *(int *)((char *)board + 0x2c) = 0;
-  *(int *)((char *)board + 0x30) = 0;
-  material_load((Model *)(*(int *)(*(int *)(*(int *)((char *)board + 0xb0) + 0x18) + 8)),(char *)material_file);
-  *(int *)((char *)board + 4) = 0;
-  *(int *)((char *)board + 8) = 0;
-  *(int *)((char *)board + 0xc) = 0;
-  *(int *)((char *)board + 0x10) = 0;
-  *(int *)((char *)board + 0x14) = 0;
-  *(int *)((char *)board + 0x18) = 0;
+  board->object->lods = (ObjectRec *)node;
+  board->source = 0;
+  board->animation = 0;
+  material_load(board->object->lods->model,(char *)material_file);
+  board->position[0] = 0.0f;
+  board->position[1] = 0.0f;
+  board->position[2] = 0.0f;
+  board->velocity[0] = 0.0f;
+  board->velocity[1] = 0.0f;
+  board->velocity[2] = 0.0f;
   *(int *)((char *)board + 0x1c) = 0;
-  *(int *)((char *)board + 0x28) = 0;
-  return (ShipBillboard *)board;
+  board->appear_tick = 0;
+  return board;
 }
 
 /** @brief Frees a billboard instance and updates the live billboard count.
@@ -984,7 +984,7 @@ void geoload_load_combat_screen(int room_id)
       if (ship_type == -1 || ship_type >= 11) {
         continue;
       }
-          if (!((*(unsigned int *)&marker->flags & 0x20) == 0 ? 1 : 0)) {
+          if (!((marker->flags.packed & 0x20) == 0 ? 1 : 0)) {
             tactics = (byte *)geoload_tactics_file(marker);
             if ((-1 < ship_type) && (ship_type < 0xb)) {
               *(int *)(&g_combat_ship_counts + ship_type * 4) += 1;
@@ -1103,7 +1103,7 @@ void geoload_load_combat_screen(int room_id)
                      marker->layer == 0) {
               entity->cloak_level = 0;
             }
-            if (marker->phaser != (void *)0x0) {
+            if (marker->phaser != (PhaserData *)(void *)0x0) {
               strength_scale = marker->phaser->initial_stun_health;
               effect_scale = strength_scale / combat_hull_divisor;
               entity->max_strength = (int)((float)strength_scale * effect_scale);

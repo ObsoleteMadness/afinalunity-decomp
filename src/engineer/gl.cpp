@@ -516,18 +516,18 @@ void gl_units_scale_power(SHIPUNIT *ship, int unit_type, int percent)
 
 /** @brief Sets power, maximum and nominal power of all units of a type (0x100e: every type).
  *  @note DOS VA 0x7095c, 112 bytes. */
-void gl_units_set_power(int self,int type,int nominal,int maximum,int power)
+void gl_units_set_power(SHIPUNIT *self,int type,int nominal,int maximum,int power)
 
 {
   uint i;
-  int unit;
+  EngineeringUnit *unit;
   
-  for (i = 0; i < *(uint *)(self + 0x24); i++) {
-    unit = *(int *)(self + 0x20) + i * 0x9c;
-    if ((type == 0x100e) || (*(int *)(unit + 0x20) == type)) {
-      *(int *)(unit + 0x30) = power;
-      *(int *)(unit + 0x38) = maximum;
-      *(int *)(unit + 0x3c) = nominal;
+  for (i = 0; i < self->unit_count; i++) {
+    unit = (EngineeringUnit *)self->units[i].name;
+    if ((type == 0x100e) || (unit->type == type)) {
+      unit->power = power;
+      unit->max_power = maximum;
+      unit->nominal_draw = nominal;
     }
   }
   return;
@@ -535,18 +535,18 @@ void gl_units_set_power(int self,int type,int nominal,int maximum,int power)
 
 /** @brief Sets damage and its limits for all units of a type (0x100e: every type).
  *  @note DOS VA 0x709cc, 112 bytes. */
-void gl_units_set_damage(int self,int type,int limit_low,int limit_high,int damage)
+void gl_units_set_damage(SHIPUNIT *self,int type,int limit_low,int limit_high,int damage)
 
 {
   uint i;
-  int unit;
+  EngineeringUnit *unit;
   
-  for (i = 0; i < *(uint *)(self + 0x24); i++) {
-    unit = *(int *)(self + 0x20) + i * 0x9c;
-    if ((type == 0x100e) || (*(int *)(unit + 0x20) == type)) {
-      *(int *)(unit + 0x60) = damage;
-      *(int *)(unit + 0x70) = limit_high;
-      *(int *)(unit + 0x6c) = limit_low;
+  for (i = 0; i < self->unit_count; i++) {
+    unit = (EngineeringUnit *)self->units[i].name;
+    if ((type == 0x100e) || (unit->type == type)) {
+      unit->damage = damage;
+      unit->damage_capacity = limit_high;
+      unit->minimum_damage = limit_low;
     }
   }
   return;
@@ -918,26 +918,26 @@ void gl_palette_rotate(int from, int to)
  *  @note DOS VA 0x71c37, 246 bytes. */
 void gl_update_diagram_colors(Panel *page)
 {
-  int gauge;
-  int unit;
+  Gauge *gauge;
+  EngineeringUnit *unit;
   uint i;
   int color;
 
   for (i = 0; i < page->count; i++) {
     if (page->items[i].type == 4) {
-      gauge = (int)page->items[i].widget;
-      if (*(int *)(gauge + 0x2c) != 0 && (bool)(*(byte *)(gauge + 0x18) & 0x10)) {
-        unit = *(int *)(gauge + 0x2c);
-        if (*(int *)(unit + 0x60) > 0) {
+      gauge = (Gauge *)page->items[i].widget;
+      if (gauge->unit != 0 && (bool)(*(byte *)&gauge->flags & 0x10)) {
+        unit = gauge->unit;
+        if (unit->damage > 0) {
           color = 0x10;
         }
         else {
           color = 0x23;
         }
         color *= 3;
-        (&g_palette)[*(int *)(unit + 0x2c) * 3] = (&g_palette)[color];
-        (&g_palette_c0_g)[*(int *)(unit + 0x2c) * 3] = (&g_palette_c0_g)[color];
-        (&g_palette_c0_b)[*(int *)(unit + 0x2c) * 3] = (&g_palette_c0_b)[color];
+        (&g_palette)[unit->index * 3] = (&g_palette)[color];
+        (&g_palette_c0_g)[unit->index * 3] = (&g_palette_c0_g)[color];
+        (&g_palette_c0_b)[unit->index * 3] = (&g_palette_c0_b)[color];
       }
     }
   }
@@ -946,19 +946,19 @@ void gl_update_diagram_colors(Panel *page)
 
 /** @brief Stores a unit's palette slot in the diagram.
  *  @note DOS VA 0x71d2d, 28 bytes. */
-void gl_diagram_slot_store(int *slot,int unit)
+void gl_diagram_slot_store(int *slot,EngineeringUnit *unit)
 
 {
-  *slot = *(int *)(unit + 0x2c);
+  *slot = unit->index;
   return;
 }
 
 /** @brief Returns a unit's palette slot in the diagram.
  *  @note DOS VA 0x71d49, 31 bytes. */
-int gl_diagram_slot_get(int unit)
+int gl_diagram_slot_get(EngineeringUnit *unit)
 
 {
-  return *(int *)(unit + 0x2c);
+  return unit->index;
 }
 
 /** A palette colour with signed components (the light's saved colour, DOS 0x210b34). */
@@ -1196,7 +1196,7 @@ void mech_draw_unit_info(char *unit, char redraw);   /**< DOS 0x6d22c: second ar
  *  ship power, the panel and the pool, blinks three panel lights every 0x12 ticks and updates the screen.
  *  A gauge with +0x18 bit 0x800 is fixed.
  *  @note DOS VA 0x72440 [asm]. */
-void gl_gauge_drag(SHIPUNIT *ship, Panel *panel, int *gauge)
+void gl_gauge_drag(SHIPUNIT *ship, Panel *panel, Gauge *gauge)
 {
   EngineeringUnit *unit;
   ShipPower *pool;
@@ -1215,64 +1215,64 @@ void gl_gauge_drag(SHIPUNIT *ship, Panel *panel, int *gauge)
   else
     unit_index = 0x11;
   next_blink = 0;
-  if ((gauge[6] & 0x800) == 0) {
+  if ((gauge->flags & 0x800) == 0) {
     pool = &ship->power;
-    unit = (EngineeringUnit *)(char *)gauge[0xb];
+    unit = gauge->unit;
     if ((char *)&ship->units[unit_index] == (char *)unit)
       avail = pool->reactors[1].delta + pool->reactors[0].delta;
     else
       avail = pool->reserve - pool->used;
     while (g_mouse_buttons != 0) {
       mouse_x = g_mouse_x;
-      old_value = gauge[0];
-      if (mouse_x <= gauge[4]) {
+      old_value = gauge->marker;
+      if (mouse_x <= gauge->left) {
         value = 0;
         frac = 0;
       }
-      else if (gauge[6] == 0x1000) {
-        if (gauge[4] + 100 <= mouse_x) {
+      else if (gauge->flags == 0x1000) {
+        if (gauge->left + 100 <= mouse_x) {
           value = 10;
           frac = 1.0f;
         }
-        else if (gauge[4] + 1 > mouse_x) {
+        else if (gauge->left + 1 > mouse_x) {
           value = 0;
           frac = 0;
         }
-        else if (gauge[4] + 9 > mouse_x) {
+        else if (gauge->left + 9 > mouse_x) {
           value = 1;
           frac = 0.1f;
         }
         else {
-          mouse_x -= gauge[4];
+          mouse_x -= gauge->left;
           frac = mouse_x / 101.0;
           scaled = frac * 10.0 + 0.5;
           value = scaled;
         }
       }
-      else if (gauge[4] + 0x77 <= mouse_x) {
+      else if (gauge->left + 0x77 <= mouse_x) {
         value = 100;
         frac = 1.0f;
       }
       else {
-        mouse_x -= gauge[4];
+        mouse_x -= gauge->left;
         scaled = mouse_x / 119.0 * 100.0;
         value = scaled;
         frac = value / 98.0;
       }
-      if (gauge[6] & 0xf) {
-        if ((gauge[6] & 0xf0) == 0x10) {
+      if (gauge->flags & 0xf) {
+        if ((gauge->flags & 0xf0) == 0x10) {
           power = unit->damage_capacity * frac;
           if (power - unit->damage_shown < avail)
             avail -= power - unit->damage_shown;
-          if (value > gauge[1])
-            value = gauge[1];
-          gauge[0] = value;
+          if (value > gauge->value)
+            value = gauge->value;
+          gauge->marker = value;
           unit->damage_shown = power;
         }
-        else if ((gauge[6] & 0xf0) == 0x20) {
-          if (gauge[6] & 0x200) {
+        else if ((gauge->flags & 0xf0) == 0x20) {
+          if (gauge->flags & 0x200) {
             if (unit->damage == 0) {
-              gauge[0] = value;
+              gauge->marker = value;
               power = unit->max_power * frac;
               unit->power_setting = power;
             }
@@ -1281,18 +1281,18 @@ void gl_gauge_drag(SHIPUNIT *ship, Panel *panel, int *gauge)
             power = unit->max_power * frac;
             if (power - unit->power < avail)
               avail -= power - unit->power;
-            gauge[0] = value;
+            gauge->marker = value;
             unit->power_setting = power;
           }
         }
       }
-      if (gauge[6] == 0x1000) {
+      if (gauge->flags == 0x1000) {
         if (value <= 0)
-          gauge[0] = 0;
+          gauge->marker = 0;
         else if (value >= 10)
-          gauge[0] = 10;
+          gauge->marker = 10;
         else
-          gauge[0] = value;
+          gauge->marker = value;
         unit->power_setting = value;
       }
       gl_update_ship_power(ship);
@@ -1309,8 +1309,8 @@ void gl_gauge_drag(SHIPUNIT *ship, Panel *panel, int *gauge)
       screen_update_frame();
       audio_update();
     }
-    gauge[2] = gauge[0];
-    gauge[3] = gauge[1];
+    gauge->drawn_marker = gauge->marker;
+    gauge->drawn_value = gauge->value;
   }
 }
 
@@ -1698,16 +1698,16 @@ void gl_draw_changed_gauges(Panel *page)
 
 {
   uint i;
-  int *gauge;
+  Gauge *gauge;
   
   for (i = 0; i < page->count; i++) {
     if (page->items[i].type == 4) {
-      gauge = (int *)page->items[i].widget;
-      if (((gauge[2] != *gauge) || (gauge[3] != gauge[1])) || ((*(unsigned *)((char *)gauge + 0x19) & 2) != 0)) {
-        gauge_draw((Gauge *)gauge);
+      gauge = (Gauge *)page->items[i].widget;
+      if (((gauge->drawn_marker != gauge->marker) || (gauge->drawn_value != gauge->value)) || ((*(unsigned *)((char *)gauge + 0x19) & 2) != 0)) {
+        gauge_draw(gauge);
       }
-      gauge[2] = *gauge;
-      gauge[3] = gauge[1];
+      gauge->drawn_marker = gauge->marker;
+      gauge->drawn_value = gauge->value;
     }
   }
   return;

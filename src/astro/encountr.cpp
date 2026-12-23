@@ -15,6 +15,7 @@
 #include "draft_compat.h"
 #include "astro.h"
 #include "trigger.h"
+#include "globe.h"
 
 
 
@@ -405,14 +406,14 @@ void encountr_fractal_subdivide(int x0,int y0,int x1,int y1)
 
 /** @brief Constructor of the globe picture parameters.
  *  @note DOS VA 0x588b0, 75 bytes. */
-byte * encountr_globe_params_init(byte *globe)
+PlanetGlobe *encountr_globe_params_init(PlanetGlobe *globe)
 
 {
-  globe[2] = 0;
-  *globe = 1;
-  globe[1] = 1;
-  *(ushort *)(globe + 4) = 0;
-  *(ushort *)(globe + 6) = 0;
-  *(ushort *)(globe + 8) = 0;
+  globe->tables_built = 0;
+  globe->stale = 1;
+  globe->unused_01 = 1;
+  globe->kind = 0;
+  globe->system = 0;
+  globe->picture = 0;
   return globe;
 }

@@ -13,12 +13,13 @@
 #include "screen_point.h"
 #include "newwins.h"
 #include "resmgr.h"
+#include "globe.h"
 
 /** Array form of the tagged allocator (util_alloc_zeroed_b). */
 void *operator new[](size_t size, const char *file, int line);
 
 /** Scratch planet/moon globe generator record (first byte set to 1 before fractal_generate_planet; address passed to the fractal_* and astro_50a* setters). [inf] (DOS 0x21035c) */
-extern byte g_globe_gen_params;  /**< DOS 0x21035c */
+extern PlanetGlobe g_globe_gen_params;  /**< DOS 0x21035c */
 
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
 extern int g_screen_width;  /**< DOS 0x105340 */

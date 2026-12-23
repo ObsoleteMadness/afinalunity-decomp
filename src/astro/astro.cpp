@@ -288,6 +288,7 @@ void astgrid_renderpoints_transformed_buffer(int count,AstroPoint *points,Screen
 #define g_ast ((AstroStat *)g_ast_stat)   /**< DOS 0x210764: ast_stat.dat */
 #include "resmgr.h"
 #include "sprite.h"
+#include "globe.h"
 extern char *g_text_stars;  /**< DOS 0x159d8c */
 extern char *g_text_grid;  /**< DOS 0x159d90 */
 extern char *g_text_federation;  /**< DOS 0x159d94 */
@@ -329,7 +330,7 @@ extern char *g_text_warpout1_fvf;  /**< DOS 0x159ea8 */
 extern int g_sector_grid_visible_word;  /**< DOS 0x2102ce */
 
 /** Scratch planet/moon globe generator record (first byte set to 1 before fractal_generate_planet; address passed to the fractal_* and astro_50a* setters). [inf] (DOS 0x21035c) */
-extern byte g_globe_gen_params;  /**< DOS 0x21035c */
+extern PlanetGlobe g_globe_gen_params;  /**< DOS 0x21035c */
 /** Second byte of the globe generator record, set to 1 before fractal_generate_planet. [inf] (DOS 0x21035d) */
 extern byte g_globe_gen_ready;  /**< DOS 0x21035d */
 /** Framebuffer width in pixels (used for the clip span in result_general/result_ship). [asm] (DOS 0x105340) */
@@ -1011,9 +1012,9 @@ int astro_idle_tick(void)
     }
   }
   else if (!g_globe_gen_ready) {
-    fractal_spin((int)&g_globe_gen_params);
-    fractal_render_globe((int)(&g_globe_gen_params),0);
-    screen_draw_image(0x8c,0xb0,(void *)(fractal_image_pixels((int)&g_globe_gen_params)));
+    fractal_spin(&g_globe_gen_params);
+    fractal_render_globe(&g_globe_gen_params,0);
+    screen_draw_image(0x8c,0xb0,(void *)(fractal_image_pixels(&g_globe_gen_params)));
     screen_mark_dirty(0x8c,0xb0,0x104,0x128);
   }
   if (g_astro_idle_enabled == 0) {
@@ -1059,7 +1060,7 @@ int astro_tab_clicked(int window, int tab)
     break;
   case ASTRO_VIEW_SYSTEM:
     astro_build_system_boxes();
-    g_globe_gen_params = 1;
+    g_globe_gen_params.stale = 1;
     g_globe_gen_ready = 1;
     g_astro_drawn_planet_kind = 0xffffffff;
     g_astro_drawn_planet_image = 0xffffffff;
@@ -2574,7 +2575,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
   screen_draw_text(0x49,0x8c,g_text_updating_records_per_sensor_log);
   screen_mark_dirty(0x49,0x8c,0x157,0xa0);
   screen_update_frame();
-  fractal_alloc_surface((int)&g_globe_gen_params);
+  fractal_alloc_surface(&g_globe_gen_params);
   if (g_astro_screen.fresh) {
     memset(&g_astro_screen,0,0x84);
     g_astro_screen.rotating = 1;
@@ -2798,7 +2799,7 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
   }
   sounds_fade(2,3);
   sounds_enable_ambient(0);
-  fractal_free_buffer((int)&g_globe_gen_params);
+  fractal_free_buffer(&g_globe_gen_params);
   astro_close_resources();
   resmgr_free((ListNode *)g_sectors);
   mem_free(g_universe_text_buf,ASTRO_FILE,0xc84);
@@ -3347,18 +3348,18 @@ void astro_draw_planet_image(int kind,int image,signed char regenerate)
   g_astro_drawn_planet_kind = kind;
   g_astro_drawn_planet_image = image;
   if (regenerate) {
-    astro_set_globe_kind((int)&g_globe_gen_params,(signed char)kind);
-    astro_set_globe_system((int)&g_globe_gen_params,(short)((image & 0xf00) >> 8));
-    astro_set_globe_picture((int)&g_globe_gen_params,(short)(image & 0xff));
-    g_globe_gen_params = 1;
+    astro_set_globe_kind(&g_globe_gen_params,(signed char)kind);
+    astro_set_globe_system(&g_globe_gen_params,(short)((image & 0xf00) >> 8));
+    astro_set_globe_picture(&g_globe_gen_params,(short)(image & 0xff));
+    g_globe_gen_params.stale = 1;
     g_globe_gen_ready = 1;
   }
   if (g_globe_gen_ready) {
-    fractal_generate_planet((int)&g_globe_gen_params,0);
+    fractal_generate_planet(&g_globe_gen_params,0);
     g_globe_gen_ready = 0;
   }
-  fractal_render_globe((int)&g_globe_gen_params,0x80);
-  screen_draw_image(0x8c,0xb0,(void *)(fractal_image_pixels((int)&g_globe_gen_params)));
+  fractal_render_globe(&g_globe_gen_params,0x80);
+  screen_draw_image(0x8c,0xb0,(void *)(fractal_image_pixels(&g_globe_gen_params)));
   screen_mark_dirty(0x8c,0xb0,0x104,0x128);
   screen_update_frame();
 }
@@ -5743,23 +5744,23 @@ int astro_get_embedded_record(void *obj)
 
 /** @brief Sets the short field at offset +0x08 (e.g. planet index).
  *  @note [asm] DOS VA 0x50a7c, 27 bytes. */
-void astro_set_globe_picture(int obj,int value)
+void astro_set_globe_picture(PlanetGlobe *globe,int value)
 {
-  *(ushort *)(obj + 8) = value;
+  globe->picture = value;
 }
 
 /** @brief Sets the short field at offset +0x06 (e.g. system index).
  *  @note [asm] DOS VA 0x50a98, 27 bytes. */
-void astro_set_globe_system(int obj,int value)
+void astro_set_globe_system(PlanetGlobe *globe,int value)
 {
-  *(ushort *)(obj + 6) = value;
+  globe->system = value;
 }
 
 /** @brief Sets the signed short field at offset +0x04 from a signed char argument (e.g. sector index).
  *  @note [asm] DOS VA 0x50ab4, 29 bytes. */
-void astro_set_globe_kind(int obj,int value)
+void astro_set_globe_kind(PlanetGlobe *globe,int value)
 {
-  *(short *)(obj + 4) = (signed char)value;
+  globe->kind = (signed char)value;
 }
 
 /** @brief Default stub returning 0.

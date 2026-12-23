@@ -6,6 +6,10 @@
 | Watcom 10.0a as released (what `MATCH.md` and the DOS build use) | 1763/1832 | 90.1% |
 | 10.0a with one code generator table byte changed (`tools/src/watcom_neg.py`) | 1803/1832 | 95.06% |
 
+- **Watcom 10.0b is not the game's compiler** (checked 2026-12-23, `vendor/WATCOM10b`, C/C++ compilers of 1995-01-11). It gives exactly
+  the same matches as 10.0a (2130 of 2245 checked functions, none gained, none lost), and its rule for `x = -y` is the same bytes.
+  The runtime rules it out too: the game contains 10.0a's `atan387`, `trig387` and `strtod` modules byte for byte (0xb7004, 0xb7702,
+  0xc78b8); 10.0b rebuilt all three for the Pentium FDIV fix, and its versions do not occur in the game.
 - **The patched compiler is a reconstruction, not a Watcom release.** The game was built with a later 10.0 patch level that we do not have. It
   compiles `x = -y` as `neg eax; mov [x],eax`; 10.0a stores first and negates in memory. The changed byte (0xbd8b3 of `binb/wpp386.exe`) gives the
   original's code in every function that has the pattern and spoils none.

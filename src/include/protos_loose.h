@@ -121,6 +121,7 @@ struct ShipR;
 struct ShortRect;
 class SpcEnv;
 struct AstroMoon;
+struct PlanetGlobe;
 struct AstroStation;
 struct AstroBody;
 struct AstroStat;
@@ -522,13 +523,13 @@ int astro_default_view_scale(void);
 int astro_get_embedded_record(void *obj);
 #endif
 #ifndef NOPROTO_astro_set_globe_picture
-void astro_set_globe_picture(int obj,int value);
+void astro_set_globe_picture(PlanetGlobe *globe,int value);
 #endif
 #ifndef NOPROTO_astro_set_globe_system
-void astro_set_globe_system(int obj,int value);
+void astro_set_globe_system(PlanetGlobe *globe,int value);
 #endif
 #ifndef NOPROTO_astro_set_globe_kind
-void astro_set_globe_kind(int obj,int value);
+void astro_set_globe_kind(PlanetGlobe *globe,int value);
 #endif
 #ifndef NOPROTO_astro_course_default_flag
 bool astro_course_default_flag(void);
@@ -1708,7 +1709,7 @@ int encountr_fractal_midpoint(int x0,int y0,int x,int y,int x1,int y1);
 void encountr_fractal_subdivide(int x0,int y0,int x1,int y1);
 #endif
 #ifndef NOPROTO_encountr_globe_params_init
-byte *encountr_globe_params_init(byte *globe);
+PlanetGlobe *encountr_globe_params_init(PlanetGlobe *globe);
 #endif
 #ifndef NOPROTO_energize_run_sprite_effect
 void energize_run_sprite_effect(int *sprites,int count,char beamOut,code *callback,signed char effect);
@@ -1744,13 +1745,13 @@ bool flight_ships_too_close(CombatShip *ship1, CombatShip *ship2);
 void flight_combined_reactor_output(CombatShip *ship);
 #endif
 #ifndef NOPROTO_fractal_shade_terrain
-void fractal_shade_terrain(int texture);
+void fractal_shade_terrain(PlanetGlobe *texture);
 #endif
 #ifndef NOPROTO_fractal_free_buffer
-void fractal_free_buffer(int globe);
+void fractal_free_buffer(PlanetGlobe *globe);
 #endif
 #ifndef NOPROTO_fractal_image_pixels
-int fractal_image_pixels(int globe);
+int fractal_image_pixels(PlanetGlobe *globe);
 #endif
 #ifndef NOPROTO_fractal_no_fade
 bool fractal_no_fade(void);
@@ -4590,58 +4591,58 @@ void camera_own_system_gauges(EngineeringUnit *ship,void *gauges);
 void camera_unit_group_gauge(EngineeringUnit *units, int ids, float *out);
 #endif
 #ifndef NOPROTO_fractal_plasma
-void fractal_plasma(int planet);
+void fractal_plasma(PlanetGlobe *planet);
 #endif
 #ifndef NOPROTO_fractal_set_color
-void fractal_set_color(int planet, short index, short red, short green, short blue);
+void fractal_set_color(PlanetGlobe *planet, short index, short red, short green, short blue);
 #endif
 #ifndef NOPROTO_fractal_build_palette
-void fractal_build_palette(int planet, short detail);
+void fractal_build_palette(PlanetGlobe *planet, short detail);
 #endif
 #ifndef NOPROTO_fractal_halve_heights
-void fractal_halve_heights(int planet);
+void fractal_halve_heights(PlanetGlobe *planet);
 #endif
 #ifndef NOPROTO_fractal_crater
-void fractal_crater(int planet, short x, short y, short radius, short depth);
+void fractal_crater(PlanetGlobe *planet, short x, short y, short radius, short depth);
 #endif
 #ifndef NOPROTO_fractal_mound
-void fractal_mound(int planet, short x, short y, short radius, short height);
+void fractal_mound(PlanetGlobe *planet, short x, short y, short radius, short height);
 #endif
 #ifndef NOPROTO_fractal_erode_walk
-void fractal_erode_walk(int planet, short start_x, short start_y, short unused, short steps);
+void fractal_erode_walk(PlanetGlobe *planet, short start_x, short start_y, short unused, short steps);
 #endif
 #ifndef NOPROTO_fractal_draw_craters
-void fractal_draw_craters(int planet);
+void fractal_draw_craters(PlanetGlobe *planet);
 #endif
 #ifndef NOPROTO_fractal_blur_rows
-void fractal_blur_rows(int planet, unsigned char *dst);
+void fractal_blur_rows(PlanetGlobe *planet, unsigned char *dst);
 #endif
 #ifndef NOPROTO_fractal_smooth
-void fractal_smooth(int planet, unsigned char *dst);
+void fractal_smooth(PlanetGlobe *planet, unsigned char *dst);
 #endif
 #ifndef NOPROTO_fractal_soft_bands
-void fractal_soft_bands(int planet);
+void fractal_soft_bands(PlanetGlobe *planet);
 #endif
 #ifndef NOPROTO_fractal_banded
-void fractal_banded(int planet);
+void fractal_banded(PlanetGlobe *planet);
 #endif
 #ifndef NOPROTO_fractal_eroded_bands
-void fractal_eroded_bands(int planet);
+void fractal_eroded_bands(PlanetGlobe *planet);
 #endif
 #ifndef NOPROTO_fractal_draw_clouds
-void fractal_draw_clouds(int planet);
+void fractal_draw_clouds(PlanetGlobe *planet);
 #endif
 #ifndef NOPROTO_fractal_build_globe_tables
-void fractal_build_globe_tables(int planet);
+void fractal_build_globe_tables(PlanetGlobe *planet);
 #endif
 #ifndef NOPROTO_fractal_spin
-void fractal_spin(int planet);
+void fractal_spin(PlanetGlobe *planet);
 #endif
 #ifndef NOPROTO_fractal_alloc_surface
-void fractal_alloc_surface(int planet);
+void fractal_alloc_surface(PlanetGlobe *planet);
 #endif
 #ifndef NOPROTO_fractal_remap_surface
-void fractal_remap_surface(int planet);
+void fractal_remap_surface(PlanetGlobe *planet);
 #endif
 #ifndef NOPROTO_fractal_sin_cos
 void fractal_sin_cos(float *sine, float *cosine, short angle);
@@ -4720,9 +4721,9 @@ int weapons_beam_damage(int range, int power);
 void fractal_euler_matrix(short yaw, short pitch, short roll, float *m);
 #endif
 #ifndef NOPROTO_fractal_render_globe
-short * fractal_render_globe(int planet,char background);
+short * fractal_render_globe(PlanetGlobe *planet,char background);
 #endif
 #ifndef NOPROTO_fractal_generate_planet
-void fractal_generate_planet(int planet,char show);
+void fractal_generate_planet(PlanetGlobe *planet,char show);
 #endif
 #endif

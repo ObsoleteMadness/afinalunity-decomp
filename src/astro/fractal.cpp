@@ -13,6 +13,7 @@
 #include "globals.h"
 #include "protos_loose.h"
 #include "draft_compat.h"
+#include "globe.h"
 
 /** Height at or below which the terrain shading band is forced to flat (50): the water/lowland level. [inf] (DOS 0x15c4f0) */
 extern int g_terrain_flat_height;  /**< DOS 0x15c4f0 */
@@ -20,8 +21,8 @@ bool fractal_no_fade(void);
 
 int crt_rand(void);
 void crt_srand(uint seed);
-void fractal_generate_planet(int planet, char show);
-void fractal_render_globe(int planet, char background);
+void fractal_generate_planet(PlanetGlobe *planet, char show);
+void fractal_render_globe(PlanetGlobe *planet, char background);
 void fractal_euler_matrix(short yaw, short pitch, short roll, float *m);
 
 extern short g_fractal_width;           /**< DOS 0x210804 */
@@ -39,17 +40,17 @@ extern int g_fractal_random_range;   /**< DOS 0x15a4c8: 256 */
 /** Start a plasma-fractal height map: roughness from the planet's scale (x8), random corner heights (the right column
  *  repeats the left so the map wraps), then midpoint displacement over the whole map (encountr_fractal_subdivide).
  *  @note DOS VA 0x588fb [asm]. */
-void fractal_plasma(int planet)
+void fractal_plasma(PlanetGlobe *planet)
 {
   g_fractal_roughness = g_fractal_scale * 8.0f;
   g_fractal_level = 0x12;
   *g_fractal_map = FRACTAL_RANDOM() + 1;
-  g_fractal_map[(*(short *)(planet + 0xa) << 8) - 0x100] = FRACTAL_RANDOM() + 1;
-  g_fractal_map[*(short *)(planet + 0xa) - 1] = *g_fractal_map;
-  g_fractal_map[(*(short *)(planet + 0xa) << 8) + *(short *)(planet + 0xa) - 0x101] =
-      g_fractal_map[(*(short *)(planet + 0xa) << 8) - 0x100];
+  g_fractal_map[(planet->width << 8) - 0x100] = FRACTAL_RANDOM() + 1;
+  g_fractal_map[planet->width - 1] = *g_fractal_map;
+  g_fractal_map[(planet->width << 8) + planet->width - 0x101] =
+      g_fractal_map[(planet->width << 8) - 0x100];
   awayteam_pump(1);
-  encountr_fractal_subdivide(0, 0, *(short *)(planet + 0xa) - 1, *(short *)(planet + 0xa) - 1);
+  encountr_fractal_subdivide(0, 0, planet->width - 1, planet->width - 1);
   awayteam_pump(1);
 }
 
@@ -78,37 +79,37 @@ extern unsigned char g_palette[768];   /**< DOS 0x20f6e8: the screen palette */
  *  height map (+0x304, in the buffer at +0x14) and, unless the kind is 'n', a work map (+0x308, freed after).  The
  *  palette (+0x184, 128 RGB) is brought to 6 bits, then either given to fractal_remap_surface (show) or loaded to the DAC.
  *  @note DOS VA 0x58a35 [asm]; astro and astromap call it for the planet at 0x21035c. */
-void fractal_generate_planet(int planet, char show)
+void fractal_generate_planet(PlanetGlobe *planet, char show)
 {
   int i;
   unsigned char *palette;
   PlanetClass *cls;
   int class_index;
 
-  *(short *)(planet + 0xa) = 0x100;
-  *(short *)(planet + 0xc) = 0xa8;
-  *(short *)(planet + 0xe) = 3;
-  g_fractal_width = *(short *)(planet + 0xa);
-  g_fractal_height = *(short *)(planet + 0xc);
-  *(int *)(planet + 0x10) = *(short *)(planet + 8) + (*(short *)(planet + 6) << 8) + (*(short *)(planet + 4) << 12);
-  class_index = *(int *)(planet + 0x10) >> 8;
+  planet->width = 0x100;
+  planet->height = 0xa8;
+  planet->depth = 3;
+  g_fractal_width = planet->width;
+  g_fractal_height = planet->height;
+  planet->seed = planet->picture + (planet->system << 8) + (planet->kind << 12);
+  class_index = planet->seed >> 8;
   cls = (PlanetClass *)((char *)g_planet_classes + class_index * 0x14);
   g_fractal_scale = cls->scale * 3.5;
   fractal_build_palette(planet, cls->detail);
-  *(char **)(planet + 0x304) = *(char **)(planet + 0x14) + 4;
-  memset(*(void **)(planet + 0x304), 0, 0x10000);
-  g_fractal_map = *(char **)(planet + 0x304);
+  planet->height_map = planet->pixels + 4;
+  memset(planet->height_map, 0, 0x10000);
+  g_fractal_map = planet->height_map;
   if (cls->kind == 's')
     cls->kind = 'c';
   if (cls->kind != 'n') {
-    *(void **)(planet + 0x308) = mem_alloc(*(short *)(planet + 0xa) * *(short *)(planet + 0xa), "fract",
+    planet->work_map = (char *)mem_alloc(planet->width * planet->width, "fract",
                                           "..\\astro\\fractal.cpp", 0x461);
-    memset(*(void **)(planet + 0x308), 0, 0x10000);
+    memset(planet->work_map, 0, 0x10000);
   }
-  crt_srand(*(int *)(planet + 0x10));
+  crt_srand(planet->seed);
   switch (cls->kind) {
   case 's':
-    g_fractal_map = *(char **)(planet + 0x308);
+    g_fractal_map = planet->work_map;
     fractal_plasma(planet);
     fractal_shade_terrain(planet);
     break;
@@ -137,11 +138,11 @@ void fractal_generate_planet(int planet, char show)
     break;
   }
   awayteam_pump(1);
-  if (*(int *)(planet + 0x308) != 0) {
-    mem_free((int)(*(void **)(planet + 0x308)), "..\\astro\\fractal.cpp", 0x48f);
-    *(int *)(planet + 0x308) = 0;
+  if (planet->work_map != 0) {
+    mem_free((int)(planet->work_map), "..\\astro\\fractal.cpp", 0x48f);
+    planet->work_map = 0;
   }
-  palette = (unsigned char *)(planet + 0x184);
+  palette = &planet->palette[0][0];
   for (i = 0; i < 0x80; i++) {
     *palette++ = *palette >> 2;
     *palette++ = *palette >> 2;
@@ -150,16 +151,16 @@ void fractal_generate_planet(int planet, char show)
   if (show != (char)0)
     fractal_remap_surface(planet);
   else
-    cpputils_set_palette((void *)(planet + 0x187), 0x7f, 1, (signed char)fractal_no_fade());
+    cpputils_set_palette(planet->palette[1], 0x7f, 1, (signed char)fractal_no_fade());
 }
 
 /** Set palette entry index of the planet's 128-colour palette (+0x184, RGB bytes).
  *  @note DOS VA 0x58d9e [asm]. */
-void fractal_set_color(int planet, short index, short red, short green, short blue)
+void fractal_set_color(PlanetGlobe *planet, short index, short red, short green, short blue)
 {
-  *(char *)(index * 3 + planet + 0x184) = red;
-  *(char *)(index * 3 + planet + 0x185) = green;
-  *(char *)(index * 3 + planet + 0x186) = blue;
+  planet->palette[index][0] = red;
+  planet->palette[index][1] = green;
+  planet->palette[index][2] = blue;
 }
 
 /** Build the planet's 128-colour palette.  detail below 8000 copies preset palette g_planet_palettes[detail];
@@ -167,7 +168,7 @@ void fractal_set_color(int planet, short index, short red, short green, short bl
  *  (detail 8000) or rolled at random.  Hue runs 0..240 round the colour wheel (40 per sextant); the ramp's
  *  brightness is at least 20.
  *  @note DOS VA 0x58de8 [asm]. */
-void fractal_build_palette(int planet, short detail)
+void fractal_build_palette(PlanetGlobe *planet, short detail)
 {
   int t;
   unsigned char *src;
@@ -186,7 +187,7 @@ void fractal_build_palette(int planet, short detail)
   unsigned sat;
   int val;
 
-  crt_srand(*(int *)(planet + 0x10));
+  crt_srand(planet->seed);
   if (detail < (short)8000) {
     src = g_planet_palettes[detail];
     for (i = 0; i < 0x80; i++) {
@@ -196,7 +197,7 @@ void fractal_build_palette(int planet, short detail)
       fractal_set_color(planet, i, red, green, blue);
     }
   } else {
-    cls = &g_planet_classes[*(int *)(planet + 0x10) >> 8];
+    cls = &g_planet_classes[planet->seed >> 8];
     if (detail == (short)8000) {
       hue_from = cls->hue_from;
       sat_from = cls->sat_from;
@@ -285,7 +286,7 @@ extern const unsigned char *terrain_height_map; /* DOS 0x210808 */
  *  (half, 3/4, as-is and two lighter steps), then writes each pixel as its height band (0..24) plus a shade
  *  band from the slope to the pixel two right and two down (0 dark .. 100 light; 50 at or below sea level).
  *  @note DOS VA 0x59224 [asm]. */
-void fractal_shade_terrain(int texture)
+void fractal_shade_terrain(PlanetGlobe *texture)
 {
   unsigned char *output;
   TerrainPaletteColor palette[128];
@@ -307,9 +308,9 @@ void fractal_shade_terrain(int texture)
   short green;
 
   for (color_index = 0; color_index < 128; color_index++) {
-    palette[color_index].red = *(unsigned char *)(color_index * 3 + texture + 0x184);
-    palette[color_index].green = *(unsigned char *)(color_index * 3 + texture + 0x185);
-    palette[color_index].blue = *(unsigned char *)(color_index * 3 + texture + 0x186);
+    palette[color_index].red = texture->palette[color_index][0];
+    palette[color_index].green = texture->palette[color_index][1];
+    palette[color_index].blue = texture->palette[color_index][2];
   }
 
   // Sample 25 colors, then build two darker and two lighter copies.
@@ -339,20 +340,20 @@ void fractal_shade_terrain(int texture)
                   blue_headroom / 4 + blue);
   }
 
-  output = *(unsigned char **)(texture + 0x304);
+  output = (unsigned char *)texture->height_map;
   height_cursor = terrain_height_map;
-  for (y = 0; y < *(short *)(texture + 0xc); y++) {
-    for (x = 0; x < *(short *)(texture + 0xa); x++) {
+  for (y = 0; y < texture->height; y++) {
+    for (x = 0; x < texture->width; x++) {
       height = *height_cursor++;
       height_band = height * 24 / 255;
 
       // Wrap the two-pixel offset at each edge of the height map.
       step_x = 2;
-      if (x >= (*(int *)(texture + 8) >> 16) - 2)
-        step_x -= *(short *)(texture + 0xa);
+      if (x >= texture->width - 2)
+        step_x -= texture->width;
       step_y = 2;
-      if (y >= (*(int *)(texture + 0xa) >> 16) - 2)
-        step_y -= *(short *)(texture + 0xc);
+      if (y >= texture->height - 2)
+        step_y -= texture->height;
       neighbor = terrain_height_map[(y + step_y) * 256 + x + step_x];
 
       if (neighbor > height + 14)
@@ -376,13 +377,13 @@ void fractal_shade_terrain(int texture)
 
 /** Halve every height of the map, keeping it at least 1.
  *  @note DOS VA 0x59642 [asm]. */
-void fractal_halve_heights(int planet)
+void fractal_halve_heights(PlanetGlobe *planet)
 {
   int i;
   unsigned char *p;
 
   p = (unsigned char *)g_fractal_map;
-  for (i = 0; i < *(short *)(planet + 0xc) * *(short *)(planet + 0xa); i++) {
+  for (i = 0; i < planet->height * planet->width; i++) {
     *p >>= 1;
     if (*p == (unsigned char)0)
       (*p)++;
@@ -394,7 +395,7 @@ void fractal_halve_heights(int planet)
 /** Dig a crater: every height-map pixel within the radius of (x, y) is lowered by 0x10, wrapping at the map edges.
  *  The depth argument is not used.
  *  @note DOS VA 0x596aa [asm]. */
-void fractal_crater(int planet, short x, short y, short radius, short depth)
+void fractal_crater(PlanetGlobe *planet, short x, short y, short radius, short depth)
 {
   int radius2;
   int dy;
@@ -404,7 +405,7 @@ void fractal_crater(int planet, short x, short y, short radius, short depth)
   for (dy = -radius; dy < radius; dy++) {
     for (dx = -radius; dx < radius; dx++) {
       if (dy * dy + dx * dx < radius2)
-        g_fractal_map[((dx + y + 100) % *(short *)(planet + 0xc) << 8) + (x + dy + 100) % *(short *)(planet + 0xa)] -= 0x10;
+        g_fractal_map[((dx + y + 100) % planet->height << 8) + (x + dy + 100) % planet->width] -= 0x10;
     }
   }
 }
@@ -412,7 +413,7 @@ void fractal_crater(int planet, short x, short y, short radius, short depth)
 /** Raise an elliptical mound (twice as wide as high) at (x, y): each pixel inside moves toward the height in
  *  proportion to its closeness to the centre, wrapping at the map edges.
  *  @note DOS VA 0x59767 [asm]. */
-void fractal_mound(int planet, short x, short y, short radius, short height)
+void fractal_mound(PlanetGlobe *planet, short x, short y, short radius, short height)
 {
   int radius2;
   int dx;
@@ -427,8 +428,8 @@ void fractal_mound(int planet, short x, short y, short radius, short height)
     for (dy = -radius; dy < radius; dy++) {
       distance = dx * dx / 4 + dy * dy;
       if (distance < radius2) {
-        p = (unsigned char *)g_fractal_map + (((y + dy + 100) % *(short *)(planet + 0xc) << 8) +
-                                              (dx + x + 100) % *(short *)(planet + 0xa));
+        p = (unsigned char *)g_fractal_map + (((y + dy + 100) % planet->height << 8) +
+                                              (dx + x + 100) % planet->width);
         distance = radius2 - distance;
         level = *p;
         rise = height - level;
@@ -442,7 +443,7 @@ void fractal_mound(int planet, short x, short y, short radius, short height)
 /** Erode along a random walk from (x, y): each step lowers the pixel by 4 (when it can) and moves one pixel at
  *  random, wrapping at the map edges.
  *  @note DOS VA 0x59880 [asm]. */
-void fractal_erode_walk(int planet, short start_x, short start_y, short unused, short steps)
+void fractal_erode_walk(PlanetGlobe *planet, short start_x, short start_y, short unused, short steps)
 {
   short i;
   short r;
@@ -479,7 +480,7 @@ void fractal_fill_row(short row, short count, short value)
  *  small craters (fractal_crater) are punched in, the work map (+0x308) gets the slope shading (192 plus half the rise
  *  to the pixel two down and right, clamped to 0..255) and fractal_smooth finishes the image.
  *  @note DOS VA 0x5999a [asm]. */
-void fractal_draw_craters(int planet)
+void fractal_draw_craters(PlanetGlobe *planet)
 {
   unsigned char *dst;
   int count;
@@ -495,8 +496,8 @@ void fractal_draw_craters(int planet)
   short y;
   short x;
 
-  g_fractal_map = *(char **)(planet + 0x304);
-  memset(g_fractal_map, 0xf0, *(short *)(planet + 0xc) * *(short *)(planet + 0xa));
+  g_fractal_map = planet->height_map;
+  memset(g_fractal_map, 0xf0, planet->height * planet->width);
   awayteam_pump(1);
   count = rand() % 0x3c;
   for (i = 0; i < count; i++) {
@@ -504,8 +505,8 @@ void fractal_draw_craters(int planet)
     y = rand() & 0x7fff;
     depth = rand() & 0xff;
     radius = rand() & 0x1f;
-    x = x % *(short *)(planet + 0xa);
-    y = y % *(short *)(planet + 0xc);
+    x = x % planet->width;
+    y = y % planet->height;
     fractal_crater(planet, x, y, radius, depth);
   }
   awayteam_pump(1);
@@ -515,8 +516,8 @@ void fractal_draw_craters(int planet)
     y = rand() & 0x7fff;
     depth = rand() & 0xff;
     radius = rand() & 0xf;
-    x = x % *(short *)(planet + 0xa);
-    y = y % *(short *)(planet + 0xc);
+    x = x % planet->width;
+    y = y % planet->height;
     fractal_crater(planet, x, y, radius, depth);
   }
   count = rand() % 0x4b0;
@@ -525,22 +526,22 @@ void fractal_draw_craters(int planet)
     y = rand() & 0x7fff;
     depth = (short)rand() & 0xff;
     radius = (short)(rand() % 8);
-    x = x % *(short *)(planet + 0xa);
-    y = y % *(short *)(planet + 0xc);
+    x = x % planet->width;
+    y = y % planet->height;
     fractal_crater(planet, x, y, radius, depth);
   }
   awayteam_pump(1);
-  dst = *(unsigned char **)(planet + 0x308);
+  dst = (unsigned char *)planet->work_map;
   src = (unsigned char *)g_fractal_map;
-  for (y = 0; y < *(short *)(planet + 0xc); y++) {
-    for (x = 0; x < *(short *)(planet + 0xa); x++) {
+  for (y = 0; y < planet->height; y++) {
+    for (x = 0; x < planet->width; x++) {
       here = *src++;
       dx = 2;
-      if (x >= *(short *)(planet + 0xa) - 2)
-        dx -= *(short *)(planet + 0xa);
+      if (x >= planet->width - 2)
+        dx -= planet->width;
       dy = 2;
-      if (y >= *(short *)(planet + 0xc) - 2)
-        dy -= *(short *)(planet + 0xc);
+      if (y >= planet->height - 2)
+        dy -= planet->height;
       neighbour = g_fractal_map[(y + dy << 8) + x + dx];
       rise = neighbour - here;
       if (rise > 0)
@@ -553,14 +554,14 @@ void fractal_draw_craters(int planet)
       *dst++ = depth;
     }
   }
-  g_fractal_map = *(char **)(planet + 0x308);
-  fractal_smooth(planet, (unsigned char *)(*(int *)(planet + 0x304)));
+  g_fractal_map = planet->work_map;
+  fractal_smooth(planet, (unsigned char *)planet->height_map);
 }
 
 /** Blur the height map sideways into dst: each pixel is the mean of the samples at x+2, x+1, x and x again
  *  (wrapping; the original reads x twice rather than x-1); the last row is left out.  dst becomes the map.
  *  @note DOS VA 0x59d67 [asm]. */
-void fractal_blur_rows(int planet, unsigned char *dst)
+void fractal_blur_rows(PlanetGlobe *planet, unsigned char *dst)
 {
   int x;
   int y;
@@ -569,22 +570,22 @@ void fractal_blur_rows(int planet, unsigned char *dst)
   unsigned char *out;
 
   out = dst;
-  for (y = 0; y < *(short *)(planet + 0xc) - 1; y++) {
-    for (x = 0; x < *(short *)(planet + 0xa); x++) {
+  for (y = 0; y < planet->height - 1; y++) {
+    for (x = 0; x < planet->width; x++) {
       x1 = x + 2;
-      if (x1 >= *(short *)(planet + 0xa))
-        x1 -= *(short *)(planet + 0xa);
+      if (x1 >= planet->width)
+        x1 -= planet->width;
       sum = g_fractal_map[(y << 8) + x1];
       x1--;
       if (x1 < 0)
-        x1 += *(short *)(planet + 0xa);
+        x1 += planet->width;
       sum += g_fractal_map[(y << 8) + x1];
       x1--;
       if (x1 < 0)
-        x1 += *(short *)(planet + 0xa);
+        x1 += planet->width;
       sum += g_fractal_map[x1 + (y << 8)];
       if (x1 < 0)
-        x1 += *(short *)(planet + 0xa);
+        x1 += planet->width;
       sum += g_fractal_map[x1 + (y << 8)];
       *out++ = sum >> 2;
     }
@@ -595,7 +596,7 @@ void fractal_blur_rows(int planet, unsigned char *dst)
 /** Smooth the height map into dst: each pixel is the average of its 2 x 2 box (wrapping across, not down); the
  *  last row is left out.  dst becomes the current map.
  *  @note DOS VA 0x59eb5 [asm]. */
-void fractal_smooth(int planet, unsigned char *dst)
+void fractal_smooth(PlanetGlobe *planet, unsigned char *dst)
 {
   int x;
   int y;
@@ -604,14 +605,14 @@ void fractal_smooth(int planet, unsigned char *dst)
   unsigned char *out;
 
   out = dst;
-  for (y = 0; y < *(short *)(planet + 0xc) - 1; y++) {
-    for (x = 0; x < *(short *)(planet + 0xa); x++) {
+  for (y = 0; y < planet->height - 1; y++) {
+    for (x = 0; x < planet->width; x++) {
       x1 = x;
       sum = g_fractal_map[(y << 8) + x1];
       sum += g_fractal_map[(y << 8) + x1 + 0x100];
       x1++;
-      if (x1 == *(short *)(planet + 0xa))
-        x1 -= *(short *)(planet + 0xa);
+      if (x1 == planet->width)
+        x1 -= planet->width;
       sum += g_fractal_map[(y << 8) + x1];
       sum += g_fractal_map[x1 + (y << 8) + 0x100];
       *out++ = sum >> 2;
@@ -623,7 +624,7 @@ void fractal_smooth(int planet, unsigned char *dst)
 /** Streak the height map sideways into dst: each pixel is the average of 8 samples 3 pixels apart leading left
  *  (wrapping); the last row is left out.  dst becomes the current map.
  *  @note DOS VA 0x59fcb [asm]. */
-void fractal_streak(int planet, unsigned char *dst)
+void fractal_streak(PlanetGlobe *planet, unsigned char *dst)
 {
   unsigned char *out;
   unsigned char *row;
@@ -635,38 +636,38 @@ void fractal_streak(int planet, unsigned char *dst)
 
   out = dst;
   step = 3;
-  for (y = 0; y < *(short *)(planet + 0xc) - 1; y++) {
+  for (y = 0; y < planet->height - 1; y++) {
     row = (unsigned char *)g_fractal_map + (y << 8);
-    for (x = 0; x < *(short *)(planet + 0xa); x++) {
+    for (x = 0; x < planet->width; x++) {
       sx = x;
       sum = row[sx];
       sx -= step;
       if (sx < 0)
-        sx += *(short *)(planet + 0xa);
+        sx += planet->width;
       sum += row[sx];
       sx -= step;
       if (sx < 0)
-        sx += *(short *)(planet + 0xa);
+        sx += planet->width;
       sum += row[sx];
       sx -= step;
       if (sx < 0)
-        sx += *(short *)(planet + 0xa);
+        sx += planet->width;
       sum += row[sx];
       sx -= step;
       if (sx < 0)
-        sx += *(short *)(planet + 0xa);
+        sx += planet->width;
       sum += row[sx];
       sx -= step;
       if (sx < 0)
-        sx += *(short *)(planet + 0xa);
+        sx += planet->width;
       sum += row[sx];
       sx -= step;
       if (sx < 0)
-        sx += *(short *)(planet + 0xa);
+        sx += planet->width;
       sum += row[sx];
       sx -= step;
       if (sx < 0)
-        sx += *(short *)(planet + 0xa);
+        sx += planet->width;
       sum += row[sx];
       *out++ = sum >> 3;
     }
@@ -678,7 +679,7 @@ void fractal_streak(int planet, unsigned char *dst)
  *  the previous band's shade to a new random one; 40 random mounds are raised and the map is blurred
  *  sideways into the work map (+0x308).
  *  @note DOS VA 0x5a182 [asm]. */
-void fractal_soft_bands(int planet)
+void fractal_soft_bands(PlanetGlobe *planet)
 {
   int x;
   int y;
@@ -690,12 +691,12 @@ void fractal_soft_bands(int planet)
   int band;
 
   prev = crt_rand() & 0x7f;
-  band = *(short *)(planet + 0xc) / 0x18;
-  for (y = 0; y < *(short *)(planet + 0xc); y += band) {
+  band = planet->height / 0x18;
+  for (y = 0; y < planet->height; y += band) {
     next = crt_rand() & 0x7f;
     next = (prev * 3 + next) >> 2;
     for (i = 0; i < band; i++)
-      fractal_fill_row(y + i, *(short *)(planet + 0xa), (next * i + (band - i) * prev) / band);
+      fractal_fill_row(y + i, planet->width, (next * i + (band - i) * prev) / band);
     prev = next;
   }
   for (i = 0; i < 0x28; i++) {
@@ -703,11 +704,11 @@ void fractal_soft_bands(int planet)
     y = crt_rand() & 0x7fff;
     height = crt_rand() & 0x7f;
     radius = crt_rand() & 7;
-    x %= *(short *)(planet + 0xa);
-    y %= *(short *)(planet + 0xc);
+    x %= planet->width;
+    y %= planet->height;
     fractal_mound(planet, x, y, radius, height);
   }
-  fractal_blur_rows(planet, *(unsigned char **)(planet + 0x308));
+  fractal_blur_rows(planet, (unsigned char *)planet->work_map);
 }
 
 /** Planet class 'a': latitude bands.  Rows are filled in bands of height/24, each band a gradient from the
@@ -715,7 +716,7 @@ void fractal_soft_bands(int planet)
  *  each pixel and the one below it, the map is smoothed, up to 127 random mounds are raised, and the
  *  result is finished by fractal_blur_rows into the second surface (+0x304).
  *  @note DOS VA 0x5a2ff [asm]. */
-void fractal_banded(int planet)
+void fractal_banded(PlanetGlobe *planet)
 {
   unsigned char *p0;
   unsigned char *p1;
@@ -731,12 +732,12 @@ void fractal_banded(int planet)
   short i;
 
   prev = crt_rand() & 0x3f;
-  band = *(short *)(planet + 0xc) / 0x18;
-  for (y = 0; y < *(short *)(planet + 0xc); y += band) {
+  band = planet->height / 0x18;
+  for (y = 0; y < planet->height; y += band) {
     next = crt_rand() & 0x3f;
     next = (prev * 3 + next) >> 2;
     for (i = 0; i < band; i++)
-      fractal_fill_row(y + i, *(short *)(planet + 0xa), (prev * (band - i) + next * i) / band);
+      fractal_fill_row(y + i, planet->width, (prev * (band - i) + next * i) / band);
     prev = next;
   }
   p0 = (unsigned char *)g_fractal_map;
@@ -744,8 +745,8 @@ void fractal_banded(int planet)
   r = crt_rand();
   r &= 3;
   mask = (1 << r) - 1;
-  for (y = 0; y < *(short *)(planet + 0xc) - 1; y++) {
-    for (x = 0; x < *(short *)(planet + 0xa); x++) {
+  for (y = 0; y < planet->height - 1; y++) {
+    for (x = 0; x < planet->width; x++) {
       r = crt_rand();
       if ((r & mask) == 0) {
         *p0++ += r & 0x1f;
@@ -756,7 +757,7 @@ void fractal_banded(int planet)
       }
     }
   }
-  fractal_smooth(planet, *(unsigned char **)(planet + 0x308));
+  fractal_smooth(planet, (unsigned char *)planet->work_map);
   r = crt_rand();
   r &= 0x7f;
   for (i = 0; i < r; i++) {
@@ -764,17 +765,17 @@ void fractal_banded(int planet)
     y = crt_rand() & 0x7fff;
     height = crt_rand() & 0x7f;
     radius = crt_rand() & 7;
-    x = x % *(short *)(planet + 0xa);
-    y = y % *(short *)(planet + 0xc);
+    x = x % planet->width;
+    y = y % planet->height;
     fractal_mound(planet, x, y, radius, height);
   }
-  fractal_blur_rows(planet, *(byte **)(planet + 0x304));
+  fractal_blur_rows(planet, (byte *)planet->height_map);
 }
 
 /** Planet class 'y': eroded bands.  Rows are filled in band gradients as in fractal_soft_bands, then 160
  *  random erosion walks of up to 15 steps are cut and the map is blurred sideways into the surface (+0x304).
  *  @note DOS VA 0x5a569 [asm]. */
-void fractal_eroded_bands(int planet)
+void fractal_eroded_bands(PlanetGlobe *planet)
 {
   int x;
   int y;
@@ -786,12 +787,12 @@ void fractal_eroded_bands(int planet)
   int band;
 
   prev = crt_rand() & 0x7f;
-  band = *(short *)(planet + 0xc) / 0x18;
-  for (y = 0; y < *(short *)(planet + 0xc); y += band) {
+  band = planet->height / 0x18;
+  for (y = 0; y < planet->height; y += band) {
     next = crt_rand() & 0x7f;
     next = (prev * 3 + next) >> 2;
     for (i = 0; i < band; i++)
-      fractal_fill_row(y + i, *(short *)(planet + 0xa), (next * i + (band - i) * prev) / band);
+      fractal_fill_row(y + i, planet->width, (next * i + (band - i) * prev) / band);
     prev = next;
   }
   for (i = 0; i < 0xa0; i++) {
@@ -799,18 +800,18 @@ void fractal_eroded_bands(int planet)
     y = crt_rand() & 0x7fff;
     steps = crt_rand() & 0xf;
     depth = crt_rand() & 0x7f;
-    x %= *(short *)(planet + 0xa);
-    y %= *(short *)(planet + 0xc);
+    x %= planet->width;
+    y %= planet->height;
     fractal_erode_walk(planet, x, y, depth, steps);
   }
-  fractal_blur_rows(planet, *(unsigned char **)(planet + 0x304));
+  fractal_blur_rows(planet, (unsigned char *)planet->height_map);
 }
 
 /** Colour a cloud-covered (kind 'c') planet: the height scale is raised by half, a cloud layer is drawn into the work
  *  map (+0x308) with the next seed, the palette becomes 16 bands of 8 shades fading each band's middle colour to white
  *  (fractal_set_color), and every pixel is a dithered height band (x8) plus a dithered cloud shade (0..7), never 0.
  *  @note DOS VA 0x5a6e9 [asm]. */
-void fractal_draw_clouds(int planet)
+void fractal_draw_clouds(PlanetGlobe *planet)
 {
   int green;
   int red;
@@ -829,15 +830,15 @@ void fractal_draw_clouds(int planet)
   unsigned char *clouds;
 
   g_fractal_scale *= 1.5;
-  (*(int *)(planet + 0x10))++;
-  crt_srand(*(int *)(planet + 0x10));
-  g_fractal_map = *(char **)(planet + 0x308);
+  (planet->seed)++;
+  crt_srand(planet->seed);
+  g_fractal_map = planet->work_map;
   fractal_plasma(planet);
-  g_fractal_map = *(char **)(planet + 0x304);
+  g_fractal_map = planet->height_map;
   for (i = 0; i < 0x80; i++) {
-    palette[i * 3] = *(unsigned char *)(i * 3 + planet + 0x184);
-    palette[i * 3 + 1] = *(unsigned char *)(i * 3 + planet + 0x185);
-    palette[i * 3 + 2] = *(unsigned char *)(i * 3 + planet + 0x186);
+    palette[i * 3] = planet->palette[i][0];
+    palette[i * 3 + 1] = planet->palette[i][1];
+    palette[i * 3 + 2] = planet->palette[i][2];
   }
   for (i = 0; i < 0x80; i++) {
     fade = i & 7;
@@ -854,10 +855,10 @@ void fractal_draw_clouds(int planet)
     fractal_set_color(planet, i, red, green, blue);
   }
   dst = (unsigned char *)g_fractal_map;
-  heights = *(unsigned char **)(planet + 0x304);
-  clouds = *(unsigned char **)(planet + 0x308);
-  for (y = 0; y < *(short *)(planet + 0xc); y++) {
-    for (x = 0; x < *(short *)(planet + 0xa); x++) {
+  heights = (unsigned char *)planet->height_map;
+  clouds = (unsigned char *)planet->work_map;
+  for (y = 0; y < planet->height; y++) {
+    for (x = 0; x < planet->width; x++) {
       height = *heights++;
       if ((rand() & 0xf) < (height & 0xf) && height < 0xf0)
         height += 0x10;
@@ -882,7 +883,7 @@ void fractal_draw_clouds(int planet)
  *  width; -1 off the disc), and per row the surface row (latitude scaled to the map height) at +0x1c.
  *  Gives up quietly if a row buffer cannot be allocated.
  *  @note DOS VA 0x5a9ea [asm]. */
-void fractal_build_globe_tables(int planet)
+void fractal_build_globe_tables(PlanetGlobe *planet)
 {
   int v;
   double lat;
@@ -897,22 +898,22 @@ void fractal_build_globe_tables(int planet)
   short *rows;
 
   for (x = 0; x < 60; x++) {
-    *(short **)(x * 4 + planet + 0x94) = (short *)mem_alloc(0xf0, "fract", "..\\astro\\fractal.cpp", 0x7fe);
-    if (*(short **)(x * 4 + planet + 0x94) == 0)
+    planet->texture_rows[x] = (short *)mem_alloc(0xf0, "fract", "..\\astro\\fractal.cpp", 0x7fe);
+    if (planet->texture_rows[x] == 0)
       return;
   }
-  rows = (short *)(planet + 0x1c);
+  rows = planet->surface_rows;
   for (y = -60; y < 0; y++) {
-    row = *(short **)(y * 4 + planet + 0x184);
+    row = planet->texture_rows[y + 60];
     for (x = -60; x < 60; x++) {
       fx = x + 0.5;
       fy = y + 0.5;
       if (fx * fx + fy * fy <= 3600.0) {
         z = sqrt(3600.0 - fx * fx - fy * fy);
         lon = atan(fx / z) * 180.0 / 3.141592653589793;
-        u = *(short *)(planet + 0xa) / 360.0 * (lon + 90.0);
+        u = planet->width / 360.0 * (lon + 90.0);
         lat = atan(fy / sqrt(z * z + fx * fx)) * 180.0 / 3.141592653589793;
-        v = *(short *)(planet + 0xc) / 180.0 * (lat + 90.0);
+        v = planet->height / 180.0 * (lat + 90.0);
         *row++ = u;
         *rows = v;
       } else {
@@ -928,7 +929,7 @@ void fractal_build_globe_tables(int planet)
  *  tables), turned by the rotation (+0x1a).  Off-globe pixels take the background colour, or are left as they are when
  *  the background is 0.  The offset tables are built once (fractal_build_globe_tables, flag +2).
  *  @note DOS VA 0x5abf4 [asm]; astro and astromap call it. */
-void fractal_render_globe(int planet, char background)
+void fractal_render_globe(PlanetGlobe *planet, char background)
 {
   short *src;
   char *dst;
@@ -939,24 +940,24 @@ void fractal_render_globe(int planet, char background)
   int x;
   int u;
 
-  if (*(char *)(planet + 2) == (char)0) {
+  if (planet->tables_built == (char)0) {
     fractal_build_globe_tables(planet);
-    *(char *)(planet + 2) = 1;
+    planet->tables_built = 1;
   }
-  src = (short *)(*(char **)(planet + 0x14) + 0xa804);
+  src = (short *)(planet->pixels + 0xa804);
   *src++ = 0x78;
   *src++ = 0x78;
   dst = (char *)src;
   if (background) {
-    rows = (short *)(planet + 0x1c);
+    rows = planet->surface_rows;
     for (y = -60; y < 0; y++) {
-      src = *(short **)(y * 4 + planet + 0x184);
+      src = planet->texture_rows[y + 60];
       row = *rows++;
-      line = *(char **)(planet + 0x14) + ((row << 8) + 4);
+      line = planet->pixels + ((row << 8) + 4);
       for (x = -60; x < 60; x++) {
         u = *src++;
         if (u != -1) {
-          u += *(short *)(planet + 0x1a);
+          u += planet->rotation;
           u &= 0xff;
           *dst++ = line[u];
         } else {
@@ -964,15 +965,15 @@ void fractal_render_globe(int planet, char background)
         }
       }
     }
-    rows = (short *)(planet + 0x92);
+    rows = &planet->surface_rows[59];
     for (y = 0; y < 60; y++) {
-      src = *(short **)((0x3b - y) * 4 + planet + 0x94);
+      src = planet->texture_rows[0x3b - y];
       row = 0xa8 - *rows--;
-      line = *(char **)(planet + 0x14) + ((row << 8) + 4);
+      line = planet->pixels + ((row << 8) + 4);
       for (x = -60; x < 60; x++) {
         u = *src++;
         if (u != -1) {
-          u += *(short *)(planet + 0x1a);
+          u += planet->rotation;
           u &= 0xff;
           *dst++ = line[u];
         } else {
@@ -981,15 +982,15 @@ void fractal_render_globe(int planet, char background)
       }
     }
   } else {
-    rows = (short *)(planet + 0x1c);
+    rows = planet->surface_rows;
     for (y = -60; y < 0; y++) {
-      src = *(short **)(y * 4 + planet + 0x184);
+      src = planet->texture_rows[y + 60];
       row = *rows++;
-      line = *(char **)(planet + 0x14) + ((row << 8) + 4);
+      line = planet->pixels + ((row << 8) + 4);
       for (x = -60; x < 60; x++) {
         u = *src++;
         if (u != -1) {
-          u += *(short *)(planet + 0x1a);
+          u += planet->rotation;
           u &= 0xff;
           *dst++ = line[u];
         } else {
@@ -997,15 +998,15 @@ void fractal_render_globe(int planet, char background)
         }
       }
     }
-    rows = (short *)(planet + 0x92);
+    rows = &planet->surface_rows[59];
     for (y = 0; y < 60; y++) {
-      src = *(short **)((0x3b - y) * 4 + planet + 0x94);
+      src = planet->texture_rows[0x3b - y];
       row = 0xa8 - *rows--;
-      line = *(char **)(planet + 0x14) + ((row << 8) + 4);
+      line = planet->pixels + ((row << 8) + 4);
       for (x = -60; x < 60; x++) {
         u = *src++;
         if (u != -1) {
-          u += *(short *)(planet + 0x1a);
+          u += planet->rotation;
           u &= 0xff;
           *dst++ = line[u];
         } else {
@@ -1018,21 +1019,21 @@ void fractal_render_globe(int planet, char background)
 
 /** Turn the planet with the clock: its rotation (+0x1a) is the game clock / 16.
  *  @note DOS VA 0x5af40 [asm]. */
-void fractal_spin(int planet)
+void fractal_spin(PlanetGlobe *planet)
 {
-  *(short *)(planet + 0x1a) = (int)g_game_clock >> 4;
+  planet->rotation = (int)g_game_clock >> 4;
 }
 
 /** Allocate a planet's surface buffer (+0x14): a 256 x 168 image header and 0x10000 bytes.
  *  @note DOS VA 0x5af61 [asm]; astro and astromap call it for the planet at 0x21035c. */
-void fractal_alloc_surface(int planet)
+void fractal_alloc_surface(PlanetGlobe *planet)
 {
   int size;
   short *p;
 
   size = 0x10004;
-  *(void **)(planet + 0x14) = mem_alloc(size, "fract", "..\\astro\\fractal.cpp", 0x8bc);
-  p = *(short **)(planet + 0x14);
+  planet->pixels = (char *)mem_alloc(size, "fract", "..\\astro\\fractal.cpp", 0x8bc);
+  p = (short *)planet->pixels;
   *p++ = 0x100;
   *p++ = 0xa8;
 }
@@ -1042,30 +1043,30 @@ void fractal_alloc_surface(int planet)
  *  @note DOS VA 0x5afc1, 61 bytes.
  *  @note Merged from the DOS and Mac builds (control flow 97% identical).
  */
-void fractal_free_buffer(int globe)
+void fractal_free_buffer(PlanetGlobe *globe)
 
 {
-  if (*(int *)(globe + 0x14) != 0) {
-    mem_free(*(int *)(globe + 0x14),"..\\astro\\fractal.cpp",0x8cf);
-    *(int *)(globe + 0x14) = 0;
+  if (globe->pixels != 0) {
+    mem_free((int)globe->pixels,"..\\astro\\fractal.cpp",0x8cf);
+    globe->pixels = 0;
   }
   return;
 }
 
 /** @brief Returns the finished picture inside the work buffer (+0xa804).
  *  @note DOS VA 0x5affe, 36 bytes. */
-int fractal_image_pixels(int globe)
+int fractal_image_pixels(PlanetGlobe *globe)
 
 {
-  return *(int *)(globe + 0x14) + 0xa804;
+  return (int)(globe->pixels + 0xa804);
 }
 
 /** @brief Adds an amount to the globe's rotation.
  *  @note DOS VA 0x5b022, 27 bytes. */
-void fractal_advance_rotation(int globe,short amount)
+void fractal_advance_rotation(PlanetGlobe *globe,short amount)
 
 {
-  *(short *)(globe + 0xe) = *(short *)(globe + 0xe) + amount;
+  globe->depth = globe->depth + amount;
   return;
 }
 
@@ -1073,7 +1074,7 @@ void fractal_advance_rotation(int globe,short amount)
  *  takes the nearest screen colour by summed RGB distance.  The "colour 0xd stays 0xd" entry is written one past the
  *  128-entry map, over the loop counter, so it has no effect (as the original).
  *  @note DOS VA 0x5b03d [asm]. */
-void fractal_remap_surface(int planet)
+void fractal_remap_surface(PlanetGlobe *planet)
 {
   unsigned char map[0x80];
   int i;
@@ -1092,9 +1093,9 @@ void fractal_remap_surface(int planet)
     best_distance = 16000;
     best = 0;
     p = g_palette;
-    b = *(unsigned char *)(i * 3 + planet + 0x186);
-    g = *(unsigned char *)(i * 3 + planet + 0x185);
-    r = *(unsigned char *)(i * 3 + planet + 0x184);
+    b = planet->palette[i][2];
+    g = planet->palette[i][1];
+    r = planet->palette[i][0];
     for (j = 0; j < 0x100; j++) {
       distance = 0;
       d = r - *p++;
@@ -1119,7 +1120,7 @@ void fractal_remap_surface(int planet)
     }
     map[i] = best;
   }
-  p = *(unsigned char **)(planet + 0x14) + 4;
+  p = (unsigned char *)planet->pixels + 4;
   count = 0xa800;
   map[0x80] = 0xd;
   for (i = 0; i < count; i++)

@@ -127,14 +127,14 @@ void lights_to_world(void)
  *  @note DOS VA 0xbdac4 [asm]. */
 int light_colour(float *n, int colour)
 {
-    Light *l;
-    int i;
-    int r;
-    float s;
     float d;
-    int g;
+    Light *l;
+    float s;
     int b;
+    int g;
     int c;
+    int r;
+    int i;
 
     if (g_light_count == 0) {
         c = colour;
@@ -149,10 +149,10 @@ int light_colour(float *n, int colour)
             l++;
         }
         r = colour >> 10;
+        r = s * r;
         g = (colour >> 5) & 0x1f;
         b = colour & 0x1f;
-        r = r * s;
-        g = g * s;
+        g = s * g;
         b = b * s;
         if (r > g_light_rmax)
             r = g_light_rmax;

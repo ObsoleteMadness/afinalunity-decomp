@@ -116,49 +116,49 @@ typedef union BlendIndex {
  *  @note DOS VA 0xbdc60 [asm]. */
 void screen_double(void)
 {
-    unsigned char *s;
+    int skip2;
+    int y;
+    unsigned char prev;
+    int off;
+    int n;
+    unsigned char c;
+    int rows;
+    int skip;
     unsigned char *d;
     unsigned char *d2;
-    unsigned char *up;
-    int n;
-    int off;
-    int skip;
-    int skip2;
-    int rows;
-    int y;
     int k;
-    unsigned char prev;
-    unsigned char c;
+    unsigned char *s;
+    unsigned char *up;
     unsigned char m;
     BlendIndex ix;
 
     if (g_render_scale >= 2) {
         off = (g_rb_height - 1) * g_screen_pitch + (g_rb_width2 - 1);
         s = g_screen_pixels + off + g_rb_offset;
+        d = off + s;
         skip = g_screen_pitch - g_rb_width2;
         skip2 = skip + skip;
-        d = s + off;
         up = d;
-        d2 = d + g_screen_pitch;
-        n = g_rb_width2;
         ix.i = 0;
+        n = g_rb_width2;
         ix.b.lo = *s;
+        s--;
+        d2 = d + g_screen_pitch;
         d[0] = ix.b.lo;
         d[1] = ix.b.lo;
-        s--;
+        d -= 2;
         d2[0] = ix.b.lo;
         d2[1] = ix.b.lo;
-        d -= 2;
         d2 -= 2;
         while (--n != 0) {
             c = *s;
             ix.b.hi = c;
-            m = g_blend[ix.i];
             s--;
+            m = g_blend[ix.i];
             d[0] = c;
-            d -= 2;
             d2[0] = c;
             d2 -= 2;
+            d -= 2;
             d[3] = m;
             ix.b.lo = c;
             d2[3] = m;
@@ -171,33 +171,33 @@ void screen_double(void)
                 prev = *s;
                 d[0] = prev;
                 d[1] = prev;
+                n = g_rb_width2;
+                d2 -= skip2;
                 up -= 2;
                 ix.b.lo = up[2];
-                d2 -= skip2;
                 ix.b.hi = prev;
-                n = g_rb_width2;
                 c = g_blend[ix.i];
                 s--;
+                d -= 2;
                 d2[0] = c;
                 d2[1] = c;
-                d -= 2;
                 d2 -= 2;
                 while (--n != 0) {
                     c = *s;
-                    ix.b.hi = c;
                     d[0] = c;
+                    ix.b.hi = c;
                     ix.b.lo = up[0];
                     d2[0] = g_blend[ix.i];
                     ix.b.lo = prev;
+                    d2 -= 2;
                     ix.b.hi = g_blend[ix.i];
                     d[1] = ix.b.hi;
-                    s--;
                     ix.b.lo = up[1];
+                    s--;
                     d -= 2;
-                    d2 -= 2;
-                    up -= 2;
                     prev = c;
                     d2[3] = g_blend[ix.i];
+                    up -= 2;
                 }
                 up -= skip2;
             }
@@ -206,26 +206,26 @@ void screen_double(void)
             while (--y != 0) {
                 s -= skip;
                 d -= skip2;
-                d2 -= skip2;
                 ix.b.lo = *s;
-                k = g_rb_width2;
+                d2 -= skip2;
+                s--;
                 d[0] = ix.b.lo;
                 d[1] = ix.b.lo;
-                s--;
+                k = g_rb_width2;
                 d2[0] = ix.b.lo;
-                d2[1] = ix.b.lo;
                 d -= 2;
+                d2[1] = ix.b.lo;
                 d2 -= 2;
                 while (--k != 0) {
                     c = *s;
+                    ix.b.hi = c;
                     s--;
                     d[0] = c;
-                    ix.b.hi = c;
                     d2[0] = c;
-                    d -= 2;
                     m = g_blend[ix.i];
-                    d2 -= 2;
+                    d -= 2;
                     d[3] = m;
+                    d2 -= 2;
                     ix.b.lo = c;
                     d2[3] = m;
                 }

@@ -611,15 +611,15 @@ DosSample *sound_open_stream(int cue, char *name, signed char loop, int loop_off
  *  @note [asm] DOS VA 0x22828, 1212 bytes. */
 void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int volume)
 {
-  int file_size;
-  long format;
-  int sample_bytes;
-  _SOS_START_SAMPLE *request;
-  void *packed;
-  int resource;
   long size;
   void *handle;  /* the sample, as the other functions take it */
+  long format;
+  void *packed;
+  int resource;
+  _SOS_START_SAMPLE *request;
+  int sample_bytes;
   DosSample *sample;
+  int file_size;
 
   if (crt_strcmp(g_ambient_name, filename) == 0 && sounds_ambient_playing()) {
     return;
@@ -643,7 +643,7 @@ void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int
   size = file_size * ((format & FormatAdpcm) ? 4 : 1);
   if (size > MaxResidentAmbient) {
     int bytes = file_size;
-    if (bytes >= AmbientBufferBytes) {
+    if (AmbientBufferBytes <= bytes) {
       bytes = AmbientBufferBytes;
     }
     bytes += sizeof(DosSample);
@@ -703,7 +703,7 @@ void sounds_load_ambient_track(char *filename, char repeat, int loop_offset, int
     sample->decode.reserved = 0;
     sample->decode.padding = 0;
     sample->decode.sample_bits = g_sound_caps.wBitsPerSample == 8 ? 8 : 16;
-    if (format & FormatMono) {
+    if (FormatMono & format) {
       adpcm_decode_mono(packed, sample->buffer, size, &sample->decode);
     }
     else {

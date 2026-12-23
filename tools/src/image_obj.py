@@ -133,7 +133,7 @@ def main():
         if len(p) > 2 and p[0]: setname(p[2], int(p[0], 16))
     # [asm] adminmnu_title (0x11e..): `new (file, line) T` calls 0x279a8 util_alloc_zeroed and delete calls 0x279d0 util_free, so
     # the original's global operator new(size_t, const char *, int) and operator delete are those two functions.
-    for n in ("operator new", "operator new[]"): setname(n, 0x279A8)
+    setname("operator new", 0x279A8); setname("operator new[]", 0x279E0)
     for n in ("operator delete", "operator delete[]"): setname(n, 0x279D0)
     for l in (R / "tools/src/globals.txt").read_text().splitlines():
         if l.strip() and not l.startswith("#"):

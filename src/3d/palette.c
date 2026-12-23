@@ -373,21 +373,27 @@ static void fill_dwords(void *p, long v, int n)
  *  @note DOS VA 0xbfca0 [asm]; palette_set calls it in the 8-bit mode. */
 void blend_build(void)
 {
+    unsigned g;
     unsigned i;
+    unsigned ri;
     unsigned j;
     unsigned char *d;
-    unsigned ri;
     unsigned gi;
     unsigned bi;
+    unsigned r;
+    unsigned b;
 
     d = g_blend;
     for (i = 0; i < 256; i++) {
         ri = g_pal_r[i];
         gi = g_pal_g[i];
         bi = g_pal_b[i];
-        for (j = 0; j < 256; j++)
-            *d++ = g_inverse[g_red_to_rgb15[(g_pal_r[j] + ri) >> 1] + g_green_to_rgb15[(gi + g_pal_g[j]) >> 1]
-                             + g_blue_to_rgb15[(g_pal_b[j] + bi) >> 1]];
+        for (j = 0; j < 256; j++) {
+            r = (g_pal_r[j] + ri) >> 1;
+            g = (g_pal_g[j] + gi) >> 1;
+            b = (g_pal_b[j] + bi) >> 1;
+            *d++ = g_inverse[g_red_to_rgb15[r] + g_green_to_rgb15[g] + g_blue_to_rgb15[b]];
+        }
     }
 }
 
@@ -416,15 +422,21 @@ void pal_fade_out(unsigned char *pal)
  *  @note DOS VA 0xbfe30 [asm]. */
 void pal_fade(unsigned char *r, unsigned char *g, unsigned char *b)
 {
-    unsigned k;
     unsigned mr;
+    unsigned char *pb;
     unsigned mg;
     unsigned mb;
     unsigned i;
     unsigned v;
     unsigned ar;
-    unsigned ag;
+    unsigned char *pg;
     unsigned ab;
+    unsigned char *pr;
+    unsigned ag;
+    unsigned char *fr;
+    unsigned char *fg;
+    unsigned char *fb;
+    unsigned k;
 
     mb = 0;
     mg = 0;
@@ -439,24 +451,36 @@ void pal_fade(unsigned char *r, unsigned char *g, unsigned char *b)
     }
     mr = (mr << 8) / 100;
     mg = (mg << 8) / 100;
-    mb = (mb << 8) / 100;
-    ab = 0;
-    ag = 0;
     ar = 0;
+    ab = 0;
+    mb = (mb << 8) / 100;
+    ag = 0;
     for (k = 0; k < 100; k++) {
+        pr = r;
+        pg = g;
+        fr = g_fade_r;
+        pb = b;
+        fg = g_fade_g;
+        fb = g_fade_b;
         for (i = 0; i < 256; i++) {
-            v = ((r[i] << 8) - ar) >> 8;
+            v = ((*pr << 8) - ar) >> 8;
             if (v & 0xffffff00)
                 v = 0;
-            g_fade_r[i] = v;
-            v = ((g[i] << 8) - ag) >> 8;
+            *fr = v;
+            v = ((*pg << 8) - ag) >> 8;
             if (v & 0xffffff00)
                 v = 0;
-            g_fade_g[i] = v;
-            v = ((b[i] << 8) - ab) >> 8;
+            *fg = v;
+            v = ((*pb << 8) - ab) >> 8;
             if (v & 0xffffff00)
                 v = 0;
-            g_fade_b[i] = v;
+            pr++;
+            *fb = v;
+            fg++;
+            fr++;
+            pg++;
+            fb++;
+            pb++;
         }
         ar += mr;
         ag += mg;
@@ -469,26 +493,26 @@ void pal_fade(unsigned char *r, unsigned char *g, unsigned char *b)
  *  @note DOS VA 0xbfff4 [asm]; palette_set calls it in the 8-bit mode. */
 void shade15_build(void)
 {
-    unsigned short *col;
     unsigned i;
     unsigned k;
-    unsigned r;
-    unsigned g;
     unsigned b;
+    unsigned short *col;
+    unsigned ab;
+    unsigned r;
     unsigned ar;
     unsigned ag;
-    unsigned ab;
     unsigned short *p;
+    unsigned g;
 
     col = g_shade_tables[0];
     for (i = 0; i < 256; i++) {
-        r = g_pal_r[i];
         ar = 0;
         ag = 0;
-        g = g_pal_g[i];
-        ab = 0;
-        b = g_pal_b[i];
         p = col;
+        ab = 0;
+        r = g_pal_r[i];
+        g = g_pal_g[i];
+        b = g_pal_b[i];
         col++;
         for (k = 0; k < 64; k++) {
             *p = g_red_to_rgb15[ar >> 6] + g_green_to_rgb15[ag >> 6] + g_blue_to_rgb15[ab >> 6];
@@ -506,6 +530,9 @@ void shade15_build(void)
 void palette_set(signed char *pal)
 {
     int i;
+    unsigned char *r;
+    unsigned char *g;
+    unsigned char *b;
 
     palette_load(pal);
     if (g_colour_mode == 0) {
@@ -515,10 +542,13 @@ void palette_set(signed char *pal)
     }
     fog_set(0xff, 0xff, 0xff);
     light_set_colour(0xff, 0xff, 0xff);
+    r = g_base_r;
+    g = g_base_g;
+    b = g_base_b;
     for (i = 0; i < 256; i++) {
-        g_base_r[i] = *pal++;
-        g_base_g[i] = *pal++;
-        g_base_b[i] = *pal++;
+        *r++ = *pal++;
+        *g++ = *pal++;
+        *b++ = *pal++;
     }
 }
 
@@ -556,6 +586,9 @@ void fog_set(int r, int g, int b)
     int k;
     unsigned char *col;
     unsigned char *p;
+    int fr;
+    int fg;
+    int fb;
     int ar;
     int ag;
     int ab;
@@ -564,31 +597,31 @@ void fog_set(int r, int g, int b)
     int db;
 
     g_fog15 = g_red_to_rgb15[r] + g_green_to_rgb15[g] + g_blue_to_rgb15[b];
+    g_fog_b = b;
     g_fog_r = r;
     g_fog_g = g;
-    g_fog_b = b;
-    idx.c[0] = idx.c[1] = idx.c[2] = idx.c[3] = g_inverse[g_fog15];
+    idx.c[3] = idx.c[2] = idx.c[1] = idx.c[0] = g_inverse[g_fog15];
     g_fog_index4 = idx.l;
     if (g_colour_mode == 0) {
-        r <<= 16;
-        g <<= 16;
-        b <<= 16;
+        fb = b << 16;
+        fr = r << 16;
+        fg = g << 16;
         col = g_fade_tables[0];
         for (i = 0; i < 256; i++) {
+            p = col;
+            ab = g_pal_b[i] << 16;
             ar = g_pal_r[i] << 16;
             ag = g_pal_g[i] << 16;
-            ab = g_pal_b[i] << 16;
-            dr = (r - ar) >> 4;
-            dg = (g - ag) >> 4;
-            db = (b - ab) >> 4;
-            p = col;
+            db = (fb - ab) >> 4;
+            dr = (fr - ar) >> 4;
+            dg = (fg - ag) >> 4;
             col++;
             for (k = 0; k < 17; k++) {
                 *p = g_inverse[g_red_to_rgb15[ar >> 16] + g_green_to_rgb15[ag >> 16] + g_blue_to_rgb15[ab >> 16]];
-                p += 256;
+                ab += db;
                 ar += dr;
                 ag += dg;
-                ab += db;
+                p += 256;
             }
         }
     }
@@ -598,34 +631,34 @@ void fog_set(int r, int g, int b)
  *  @note DOS VA 0xc0384 [asm]; light_set_colour calls it. */
 void light_tables_build(void)
 {
-    int i;
-    unsigned char *col;
-    unsigned char *p;
-    int k;
-    int ar;
-    int ag;
-    int ab;
-    int dr;
-    int dg;
-    int db;
-    int r;
     int g;
+    int k;
+    int db;
+    unsigned char *col;
+    int i;
+    int ar;
+    unsigned char *p;
+    int ab;
     int b;
+    int ag;
+    int dg;
+    int r;
+    int dr;
 
     if (g_colour_mode == 0) {
         col = g_light_tables[32];
         for (i = 0; i < 256; i++) {
             ar = g_pal_r[i] << 17;
+            p = col;
+            col++;
             ag = g_pal_g[i] << 17;
             ab = g_pal_b[i] << 17;
             dr = ar >> 5;
             dg = ag >> 5;
             db = ab >> 5;
-            p = col;
-            col++;
             for (k = 0; k < 33; k++) {
                 r = ar >> 16;
-                if (r > g_light_r)
+                if (g_light_r < r)
                     r = g_light_r;
                 g = ag >> 16;
                 if (g > g_light_g)
@@ -634,10 +667,10 @@ void light_tables_build(void)
                 if (b > g_light_b)
                     b = g_light_b;
                 *p = g_inverse[g_red_to_rgb15[r] + g_green_to_rgb15[g] + g_blue_to_rgb15[b]];
-                p -= 256;
-                ab -= db;
                 ar -= dr;
                 ag -= dg;
+                p -= 256;
+                ab -= db;
             }
         }
     }
@@ -649,45 +682,68 @@ void light_tables_build(void)
  *  @note DOS VA 0xc04b8 [asm]; its jump table is at 0xc04a8. */
 void palette_load(signed char *pal)
 {
+    int w;
+    int c;
     int i;
+    int v;
 
     switch (g_colour_mode) {
     case COLOUR_8BIT:
     case COLOUR_8BIT_NO_DAC:
         for (i = 0; i < 256; i++) {
-            g_pal_r[i] = pal[0];
-            g_pal_g[i] = pal[1];
-            g_pal_b[i] = pal[2];
-            pal += 3;
-            g_red_to_rgb15[i] = (i >> 3) << 10;
-            g_blue_to_rgb15[i] = i >> 3;
-            g_green_to_rgb15[i] = (i >> 3) << 5;
+            g_pal_r[i] = *pal++;
+            g_pal_g[i] = *pal++;
+            g_pal_b[i] = *pal++;
+            v = i >> 3;
+            g_red_to_rgb15[i] = v << 10;
+            g_green_to_rgb15[i] = v << 5;
+            g_blue_to_rgb15[i] = v;
+            g_blue_to_rgb15[i] = v;
+            g_green_to_rgb15[i] = v << 5;
         }
         if (g_colour_mode == 0)
             dac_load();
         break;
     case COLOUR_15BIT:
         for (i = 0; i < 256; i++) {
-            g_pal_r[i] = pal[0];
-            g_pal_g[i] = pal[1];
-            g_pal_b[i] = pal[2];
-            g_pal_hicolour[i] = (((pal[0] >> 3) << 5 | pal[1] >> 3) << 5) | pal[2] >> 3;
-            pal += 3;
-            g_red_to_rgb15[i] = (i >> 3) << 10;
-            g_blue_to_rgb15[i] = i >> 3;
-            g_green_to_rgb15[i] = (i >> 3) << 5;
+            c = *pal++;
+            w = c;
+            g_pal_r[i] = c;
+            c = *pal++;
+            g_pal_g[i] = c;
+            w >>= 3;
+            w <<= 5;
+            w |= c >> 3;
+            c = *pal++;
+            g_pal_b[i] = c;
+            w <<= 5;
+            w |= c >> 3;
+            c = i >> 3;
+            g_pal_hicolour[i] = w;
+            g_red_to_rgb15[i] = c << 10;
+            g_green_to_rgb15[i] = c << 5;
+            g_blue_to_rgb15[i] = c;
         }
         break;
     case COLOUR_16BIT:
         for (i = 0; i < 256; i++) {
-            g_pal_r[i] = pal[0];
-            g_pal_g[i] = pal[1];
-            g_pal_b[i] = pal[2];
-            g_pal_hicolour[i] = (((pal[0] >> 3) << 6 | pal[1] >> 2) << 5) | pal[2] >> 3;
-            pal += 3;
-            g_red_to_rgb15[i] = (i >> 3) << 11;
-            g_blue_to_rgb15[i] = i >> 3;
-            g_green_to_rgb15[i] = (i >> 3) << 5;
+            c = *pal++;
+            w = c;
+            g_pal_r[i] = c;
+            c = *pal++;
+            w >>= 3;
+            g_pal_g[i] = c;
+            w <<= 6;
+            w |= c >> 2;
+            c = *pal++;
+            g_pal_b[i] = c;
+            w <<= 5;
+            w |= c >> 3;
+            c = i >> 3;
+            g_pal_hicolour[i] = w;
+            g_red_to_rgb15[i] = c << 11;
+            g_green_to_rgb15[i] = c << 5;
+            g_blue_to_rgb15[i] = c;
         }
         break;
     }
@@ -699,22 +755,22 @@ void palette_load(signed char *pal)
  *  @note DOS VA 0xc065c [asm]; palette_set calls it in the 8-bit mode. */
 void inverse_build(void)
 {
-    short *dist;
-    int i;
-    int r;
-    int g;
-    int b;
     int dr;
-    int dg;
-    int db;
+    short *dist;
     int d0;
     int rn;
+    int b;
+    int db;
     int gn;
+    short *p;
+    int r;
     int dgl;
     int rowd;
+    int i;
     short idx;
-    short *p;
     int d;
+    int dg;
+    int g;
 
     if (g_lib3d_work != 0)
         dist = g_lib3d_work;
@@ -723,21 +779,21 @@ void inverse_build(void)
     fill_dwords(dist, 0x7fff7fff, 0x4000);
     for (i = 0; i < 256; i++) {
         r = g_pal_r[i] >> 3;
+        dr = 1 - r * 2;
         g = g_pal_g[i] >> 3;
+        rn = 32;
         b = g_pal_b[i] >> 3;
         g_pal_hicolour[i] = g_inverse[((r << 5) | g) << 5 | b];
-        dr = 1 - r * 2;
         dg = 1 - g * 2;
         db = 1 - b * 2;
+        p = dist;
         d0 = r * r + g * g + b * b;
         idx = 0;
-        p = dist;
-        rn = 32;
         while (--rn != -1) {
             rowd = d0;
             d0 += dr;
-            dr += 2;
             dgl = dg;
+            dr += 2;
             gn = 32;
             while (--gn != -1) {
                 d = inv_run0(p, rowd, db, i, &g_inverse[idx]);
@@ -748,9 +804,9 @@ void inverse_build(void)
                 d = inv_run5(p, d, db, i, &g_inverse[idx]);
                 d = inv_run6(p, d, db, i, &g_inverse[idx]);
                 inv_run7(p, d, db, i, &g_inverse[idx]);
-                p += 32;
                 idx += 32;
                 rowd += dgl;
+                p += 32;
                 dgl += 2;
             }
         }

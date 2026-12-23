@@ -130,70 +130,61 @@ void lib3d_present_double(void)
  *  @note DOS VA 0xbcfc8 [asm]. */
 int tri_setup(void)
 {
-    PolyVertex *top;
-    PolyVertex *mid;
-    PolyVertex *bot;
     PolyVertex *t;
 
-    mid = g_tri_middle;
-    bot = g_tri_bottom;
-    top = g_tri_top;
-    if (top->s.y > mid->s.y) {
-        t = top;
-        top = mid;
-        if (t->s.y > bot->s.y) {
-            mid = bot;
-            bot = t;
-            if (mid->s.y < top->s.y) {
-                t = top;
-                top = mid;
-                mid = t;
+    if (g_tri_top->s.y > g_tri_middle->s.y) {
+        t = g_tri_top;
+        g_tri_top = g_tri_middle;
+        if (t->s.y > g_tri_bottom->s.y) {
+            g_tri_middle = g_tri_bottom;
+            g_tri_bottom = t;
+            if (g_tri_top->s.y > g_tri_middle->s.y) {
+                t = g_tri_top;
+                g_tri_top = g_tri_middle;
+                g_tri_middle = t;
             }
         } else
-            mid = t;
-    } else if (mid->s.y > bot->s.y) {
-        t = mid;
-        mid = bot;
-        bot = t;
-        if (mid->s.y < top->s.y) {
-            t = top;
-            top = mid;
-            mid = t;
+            g_tri_middle = t;
+    } else if (g_tri_middle->s.y > g_tri_bottom->s.y) {
+        t = g_tri_middle;
+        g_tri_middle = g_tri_bottom;
+        g_tri_bottom = t;
+        if (g_tri_top->s.y > g_tri_middle->s.y) {
+            t = g_tri_top;
+            g_tri_top = g_tri_middle;
+            g_tri_middle = t;
         }
     }
-    if (top->s.y == mid->s.y) {
-        if (top->s.x > mid->s.x) {
-            t = top;
-            top = mid;
-            mid = t;
+    if (g_tri_top->s.y == g_tri_middle->s.y) {
+        if (g_tri_top->s.x > g_tri_middle->s.x) {
+            t = g_tri_top;
+            g_tri_top = g_tri_middle;
+            g_tri_middle = t;
         }
-        if (top->s.y == bot->s.y) {
-            if (top->s.x > bot->s.x) {
-                t = bot;
-                bot = mid;
-                mid = top;
-                top = t;
-            } else if (mid->s.x > bot->s.x) {
-                t = bot;
-                bot = mid;
-                mid = t;
+        if (g_tri_top->s.y == g_tri_bottom->s.y) {
+            if (g_tri_top->s.x > g_tri_bottom->s.x) {
+                t = g_tri_bottom;
+                g_tri_bottom = g_tri_middle;
+                g_tri_middle = g_tri_top;
+                g_tri_top = t;
+            } else if (g_tri_middle->s.x > g_tri_bottom->s.x) {
+                t = g_tri_bottom;
+                g_tri_bottom = g_tri_middle;
+                g_tri_middle = t;
             }
         }
-    } else if (mid->s.y == bot->s.y && mid->s.x > bot->s.x) {
-        t = bot;
-        bot = mid;
-        mid = t;
+    } else if (g_tri_middle->s.y == g_tri_bottom->s.y && g_tri_middle->s.x > g_tri_bottom->s.x) {
+        t = g_tri_bottom;
+        g_tri_bottom = g_tri_middle;
+        g_tri_middle = t;
     }
-    g_dx_tb = bot->s.x - top->s.x;
-    g_dx_tm = mid->s.x - top->s.x;
-    g_dx_mb = bot->s.x - mid->s.x;
-    g_dy_tm = mid->s.y - top->s.y;
-    g_dy_mb = bot->s.y - mid->s.y;
-    g_dy_tb = bot->s.y - top->s.y;
+    g_dx_tm = g_tri_middle->s.x - g_tri_top->s.x;
+    g_dx_tb = g_tri_bottom->s.x - g_tri_top->s.x;
+    g_dx_mb = g_tri_bottom->s.x - g_tri_middle->s.x;
+    g_dy_tm = g_tri_middle->s.y - g_tri_top->s.y;
+    g_dy_tb = g_tri_bottom->s.y - g_tri_top->s.y;
+    g_dy_mb = g_tri_bottom->s.y - g_tri_middle->s.y;
     g_tri_cross = g_dy_tm * g_dx_tb - g_dy_tb * g_dx_tm;
-    g_tri_top = top;
-    g_tri_bottom = bot;
-    g_tri_middle = mid;
     return g_tri_cross;
 }
 
@@ -357,29 +348,29 @@ void tri_grad_fade(void)
  *  steps of the bitmap g_fill.src, and the texels at its top and middle vertices.  @note DOS VA 0xbd58c [asm]. */
 void tri_grad_uv(void)
 {
+    int ub;
+    int dy;
+    int uc;
+    int ca;
+    int dx;
+    int ba;
+    int va;
     Bitmap *bm;
+    int vc;
     int w;
     int ua;
-    int ub;
-    int uc;
-    int va;
     int vb;
-    int vc;
-    int dx;
-    int dy;
-    int ca;
-    int ba;
 
+    ua = g_tri_top->u;
     bm = g_fill_cur->src;
     w = bm->width;
-    ua = g_tri_top->u;
     ub = (g_tri_middle->u + 0x8000) >> 16;
     uc = (g_tri_bottom->u + 0x8000) >> 16;
     ua = (ua + 0x8000) >> 16;
     ca = uc - ua;
     ba = ub - ua;
-    dx = g_dy_tb * (uc - ub) - g_dy_mb * ca;
     dy = g_dx_tb * ba - ca * g_dx_tm;
+    dx = g_dy_tb * (uc - ub) - g_dy_mb * ca;
     g_grad_dx = fix_mul14(dx, g_inv_cross);
     g_grad_dy = fix_mul14(dy, g_inv_cross);
     grad_store(&g_fill_cur->u_dx.f, &g_fill_cur->u_e1.f, &g_fill_cur->u_e2.f);
@@ -387,8 +378,8 @@ void tri_grad_uv(void)
     vb = (g_tri_middle->v + 0x8000) >> 16;
     vc = (g_tri_bottom->v + 0x8000) >> 16;
     ca = vc - va;
-    ba = vb - va;
     dx = g_dy_tb * (vc - vb) - g_dy_mb * ca;
+    ba = vb - va;
     dy = g_dx_tb * ba - ca * g_dx_tm;
     g_grad_dx = fix_mul14(dx, g_inv_cross);
     g_grad_dy = fix_mul14(dy, g_inv_cross);
@@ -436,39 +427,39 @@ void grad_store(Fix64 *dx, Fix64 *e1, Fix64 *e2)
  *  and adds mode 0x20.  Counts the triangles drawn in g_triangles_drawn.  @note DOS VA 0xbcd70 [asm]. */
 void lib3d_fill_polygon_depth(PolyVertex *v, void *src, int mode, int n, int colour)
 {
+    int j;
     PolyVertex *first;
     int y;
-    int j;
 
     if (colour >= 0x100) {
         if (colour == 0x4000)
             return;
+        mode |= 0x20;
         colour >>= 8;
         j = 0x40 - colour;
         g_shade_near = &g_shade_tables[colour << 9];
         g_shade_far = &g_shade_tables[j << 9];
-        mode |= 0x20;
     }
     g_fill_cur = &g_fill;
+    n -= 3;
     first = v;
     g_fill.mode = mode;
     g_fill.src = src;
-    n -= 3;
-    g_shade_near2 = g_shade_near;
     g_shade_far2 = g_shade_far;
     v++;
+    g_shade_near2 = g_shade_near;
     do {
         g_tri_middle = v;
         v++;
-        g_tri_top = first;
         g_tri_bottom = v;
+        g_tri_top = first;
         if (tri_setup()) {
             tri_gradients();
             tri_grad_z();
             y = g_tri_top->s.y;
-            if (y < g_tri_bottom->s.y) {
-                g_fill_dst = g_rb_pitch * y + g_screen_pixels + g_rb_offset;
+            if (g_tri_bottom->s.y > y) {
                 g_fill_zbuf = (int *)g_zbuf_cur + g_rb_width2 * y;
+                g_fill_dst = g_rb_pitch * y + g_screen_pixels + g_rb_offset;
                 g_fill_lines = &g_line_flags[y];
                 fill_rows_z(g_tri_bottom->s.y - y + 1);
                 g_triangles_drawn++;
@@ -480,27 +471,27 @@ void lib3d_fill_polygon_depth(PolyVertex *v, void *src, int mode, int n, int col
 /** @brief lib3d_fill_polygon_depth without the per-pixel buffer (draw flag 0x8000).  @note DOS VA 0xbceb8 [asm]. */
 void lib3d_fill_polygon(PolyVertex *v, void *src, int mode, int n, int colour)
 {
+    int j;
     PolyVertex *first;
     int y;
-    int j;
 
     if (colour >= 0x100) {
         if (colour == 0x4000)
             return;
         colour >>= 8;
         j = 0x40 - colour;
+        mode |= 0x20;
         g_shade_near = &g_shade_tables[colour << 9];
         g_shade_far = &g_shade_tables[j << 9];
-        mode |= 0x20;
     }
     g_fill_cur = &g_fill;
     first = v;
+    v++;
     g_fill.mode = mode;
     g_fill.src = src;
+    g_shade_far2 = g_shade_far;
     n -= 3;
     g_shade_near2 = g_shade_near;
-    g_shade_far2 = g_shade_far;
-    v++;
     do {
         g_tri_middle = v;
         v++;
@@ -509,7 +500,7 @@ void lib3d_fill_polygon(PolyVertex *v, void *src, int mode, int n, int colour)
         if (tri_setup()) {
             tri_gradients();
             y = g_tri_top->s.y;
-            if (y < g_tri_bottom->s.y) {
+            if (g_tri_bottom->s.y > y) {
                 g_fill_dst = g_rb_pitch * y + g_screen_pixels + g_rb_offset;
                 fill_rows(g_tri_bottom->s.y - y + 1);
                 g_triangles_drawn++;

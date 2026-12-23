@@ -118,45 +118,93 @@ void fvf_build_block_offsets(long *luma, long *colour);
  *  @note DOS VA 0xb41f0, 1569 bytes [dec]. */
 long FvdInit(FvfSettings *settings)
 {
+    int size = 64000;
+    short flags = 0x4002;
+    long result = 0;
     void *p;
-    short r;
+    int r;
 
     if (settings->colour == 0 && (settings->mode & 2) == 0)
         return -6;
     g_fvf = fvf_locked_alloc(sizeof(FvfCodec), 7);
     if (g_fvf == 0)
         return -1;
-    g_fvf->settings = fvf_locked_alloc(sizeof(FvfSettings), 8);
-    if (g_fvf->settings == 0)
+    if ((g_fvf->settings = fvf_locked_alloc(sizeof(FvfSettings), 8)) == 0)
         return -1;
     memcpy(g_fvf->settings, settings, sizeof(FvfSettings));
     g_fvf->nallocs = 0;
     g_fvf->nlocked = 0;
 
-    FVF_BUFFER(luma_front, 0, 64000, 0);
-    FVF_BUFFER(luma_back, 1, 64000, 1);
+    r = 0;
+    p = fvf_locked_alloc(size, r);
+    g_fvf->allocs[g_fvf->nallocs] = p;
+    if (p == 0) { fvf_free(); return -1; }
+    g_fvf->nallocs++;
+    memset(p, 0xab, size);
+    g_fvf_regions[r].addr = p;
+    g_fvf_regions[r].size = size;
+    g_fvf_regions[r].flags = flags;
+    g_fvf->luma_front = &g_fvf_regions[r];
+    if (!dpmi_lock_regions(1, &g_fvf_regions[r])) { fvf_free(); return -1; }
+    g_fvf->nlocked++;
+
+    r = 1;
+    p = fvf_locked_alloc(size, r);
+    g_fvf->allocs[g_fvf->nallocs] = p;
+    if (p == 0) { fvf_free(); return -1; }
+    g_fvf->nallocs++;
+    memset(p, 0xab, size);
+    g_fvf_regions[r].addr = p;
+    g_fvf_regions[r].size = size;
+    g_fvf_regions[r].flags = flags;
+    g_fvf->luma_back = &g_fvf_regions[r];
+    if (!dpmi_lock_regions(1, &g_fvf_regions[r])) { fvf_free(); return -1; }
+    g_fvf->nlocked++;
+
     g_fvf->pal_pending = 0;
     g_fvf->inverse = 0;
     r = 2;
     if ((settings->mode & 2) == 0) {
-        FVF_BUFFER(colour_front, 2, 32000, 2);
-        FVF_BUFFER(colour_back, 3, 32000, 3);
+        size /= r;
+        p = fvf_locked_alloc(size, r);
+        g_fvf->allocs[g_fvf->nallocs] = p;
+        if (p == 0) { fvf_free(); return -1; }
+        g_fvf->nallocs++;
+        memset(p, 0xab, size);
+        g_fvf_regions[r].addr = p;
+        g_fvf_regions[r].size = size;
+        g_fvf_regions[r].flags = flags;
+        g_fvf->colour_front = &g_fvf_regions[r];
+        if (!dpmi_lock_regions(1, &g_fvf_regions[r])) { fvf_free(); return -1; }
+        g_fvf->nlocked++;
+
+        r = 3;
+        p = fvf_locked_alloc(size, r);
+        g_fvf->allocs[g_fvf->nallocs] = p;
+        if (p == 0) { fvf_free(); return -1; }
+        g_fvf->nallocs++;
+        memset(p, 0xab, size);
+        g_fvf_regions[r].addr = p;
+        g_fvf_regions[r].size = size;
+        g_fvf_regions[r].flags = flags;
+        g_fvf->colour_back = &g_fvf_regions[r];
+        if (!dpmi_lock_regions(1, &g_fvf_regions[r])) { fvf_free(); return -1; }
+        g_fvf->nlocked++;
         r = 4;
         if (settings->format == 0) {
             /* the inverse table is not filled with 0xab: fvd_make_color_lookup_table writes all of it */
-            p = fvf_locked_alloc(0x8010, 4);
+            p = fvf_locked_alloc(0x8010, r);
             g_fvf->allocs[g_fvf->nallocs] = p;
             if (p == 0) { fvf_free(); return -1; }
             g_fvf->nallocs++;
-            g_fvf_regions[4].addr = p;
-            g_fvf_regions[4].size = 0x8010;
-            g_fvf_regions[4].flags = 0x4002;
-            g_fvf->inverse = &g_fvf_regions[4];
-            if (!dpmi_lock_regions(1, &g_fvf_regions[4])) { fvf_free(); return -1; }
+            g_fvf_regions[r].addr = p;
+            g_fvf_regions[r].size = 0x8010;
+            g_fvf_regions[r].flags = flags;
+            g_fvf->inverse = &g_fvf_regions[r];
+            if (!dpmi_lock_regions(1, &g_fvf_regions[r])) { fvf_free(); return -1; }
             g_fvf->nlocked++;
             r = 5;
-            p = fvf_locked_alloc(g_fvf->settings->pal_movie * 3, 5);
-            g_fvf->allocs[g_fvf->nallocs] = p;
+            p = g_fvf->allocs[g_fvf->nallocs] = fvf_locked_alloc(g_fvf->settings->pal_movie * 3, 5);
             g_fvf->pal_copy = p;
             if (p == 0) { fvf_free(); return -1; }
             g_fvf->nallocs++;
@@ -168,8 +216,8 @@ long FvdInit(FvfSettings *settings)
                 g_fvf->pal_next = settings->pal_movie + g_fvf->pal_base;
                 g_fvf->page = 0;
             } else {
-                g_fvf->pal_next = settings->pal_first + settings->pal_fixed;
-                g_fvf->pal_base = settings->pal_movie + g_fvf->pal_next;
+                g_fvf->pal_next = settings->pal_fixed + settings->pal_first;
+                g_fvf->pal_base = g_fvf->pal_next + settings->pal_movie;
                 g_fvf->page = 2;
             }
         }
@@ -182,7 +230,7 @@ long FvdInit(FvfSettings *settings)
     g_fvf->nallocs++;
     g_fvf_regions[r].addr = p;
     g_fvf_regions[r].size = 0x8000;
-    g_fvf_regions[r].flags = 0x4002;
+    g_fvf_regions[r].flags = flags;
     g_fvf->work = &g_fvf_regions[r];
     if (!dpmi_lock_regions(1, &g_fvf_regions[r])) { fvf_free(); return -1; }
     g_fvf->nlocked++;
@@ -195,7 +243,7 @@ long FvdInit(FvfSettings *settings)
     fvf_build_block_offsets(g_fvf->luma_offsets, g_fvf->colour_offsets);
     fvf_build_block_table();
     make_pq_table();
-    return 0;
+    return result;
 }
 
 /** @brief Greyscale on an 8-bit CLUT screen: a 64-step grey ramp in the DAC from `first`.
@@ -351,8 +399,8 @@ void fvf_free(void)
  *  previous one left [Video.py: "the first frame is iteratively rendered"]. */
 long FvdProcessVideoFrame(FvfChunk *chunk, long *page)
 {
-    unsigned short flags;
     short result, t, i;
+    unsigned short flags;
 
     g_fvf->chunk = chunk;
     flags = ((FvfChunkHeader *)chunk->data)->flags;

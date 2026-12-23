@@ -80,9 +80,9 @@ Texture *texture_load(char *name)
     }
     if (err != 0) {
         image_get_ext(path, ext);
-        err = -1;
         img.palette = 0;
         img.pixels = 0;
+        err = -1;
         if (strnicmp(ext, "IMG", 3) == 0)
             err = image_read_img(&img);
         else if (strnicmp(ext, "LBM", 3) == 0)
@@ -286,12 +286,12 @@ void lib3d_free_all(void)
  *  The list is kept on g_lib3d_blocks.  A missing file or no memory is fatal.  @note DOS VA 0xba220 [asm]. */
 ObjectRec *object_list_load(char *name)
 {
-    char msg[0x50];
-    char path[0x50];
-    int n;
     ObjectRec *list;
     ObjectRec *r;
+    int n;
     unsigned size;
+    char path[0x50];
+    char msg[0x50];
 
     sttng3d_strcpy_wrapper(path, g_object_dir);
     sttng3d_strcat_wrapper(path, name);
@@ -367,15 +367,15 @@ void block_add(void *data)
 Model *model_load(char *name)
 {
     char msg[0x50];
-    char path[0x50];
-    int size;
-    int n;
-    float ver;
-    ModelEntry *found;
     Model *m;
+    float ver;
+    int size;
+    int count;
+    int n;
     ModelPoly *p;
     void **b;
-    int count;
+    char path[0x50];
+    ModelEntry *found;
 
     found = model_find(name);
     if (found != 0) {
@@ -429,11 +429,11 @@ Model *model_load(char *name)
     count = m->count;
     if (count < 0) {
         b = m->blocks;
+        count = -count;
         b[0] = (char *)b[0] + (int)m;
         b[1] = (char *)b[1] + (int)m;
         b[2] = (char *)b[2] + (int)m;
         b[3] = (char *)b[3] + (int)m;
-        count = -count;
     }
     p = m->polys;
     for (n = 0; n < count; n++) {
@@ -1104,31 +1104,31 @@ void part_cull(ModelPoly *p)
  *  @note DOS VA 0xbbbe8 [asm]. */
 void part_draw(ModelPoly *p)
 {
+    int kind;
+    float neg[3];
     int n;
     signed char *vis;
-    float neg[3];
-    int skip;
     int i;
-    int nv;
-    int kind;
-    int vmax;
-    int fade;
-    int hi;
-    void *src;
-    ClipVertex *cv;
-    int mode;
-    int fl;
-    int light;
     int colour;
+    int vmax;
+    int hi;
+    int fl;
+    void *src;
+    int mode;
+    int nv;
+    int skip;
+    int light;
     int umax;
-    int k;
-    short *f;
-    int c;
     Material *mat;
-    PolyVertex *sv;
     float *nrm;
+    int k;
+    PolyVertex *sv;
+    ClipVertex *cv;
     PolyVertex *pv;
+    short *f;
     ScreenVertex *xv;
+    int c;
+    int fade;
 
     vis = g_face_vis;
     nrm = g_part_normals;
@@ -1141,9 +1141,9 @@ void part_draw(ModelPoly *p)
         if (c != 0) {
             mat = &g_part_materials[(short)(*f & 0x7fff)];
             mode = mat->shading;
+            f++;
             kind = mode & 0x1f;
             hi = mode & ~0x1f;
-            f++;
             fl = g_part_flags | mode;
             if (c == 2)
                 fl |= 0x200;
@@ -1152,10 +1152,10 @@ void part_draw(ModelPoly *p)
             else
                 colour = mat->colour;
             g_clip_and = -1;
-            g_clip_or = 0;
-            sv = g_poly_verts;
             cv = g_clip_verts;
+            g_clip_or = 0;
             k = nv;
+            sv = g_poly_verts;
             switch (kind) {
             case SHADE_TEXTURE2:
                 if (fl & 0x2000) {
@@ -1173,7 +1173,7 @@ void part_draw(ModelPoly *p)
                                 i = *f++;
                                 COPY_CORNER();
                                 sv->u = g_part_texture_coords[i].u * umax;
-                                sv->v = g_part_texture_coords[i].v * vmax;
+                                sv->v = vmax * g_part_texture_coords[i].v;
                                 sv++;
                                 cv++;
                             }
@@ -1182,10 +1182,10 @@ void part_draw(ModelPoly *p)
                                 i = *f++;
                                 COPY_CORNER();
                                 DEPTH_FADE(sv->fade, cv->p.v);
+                                cv++;
                                 sv->u = g_part_texture_coords[i].u * umax;
                                 sv->v = g_part_texture_coords[i].v * vmax;
                                 sv++;
-                                cv++;
                             }
                         }
                         mode = hi | (kind + ((fl & 0x4000) ? 9 : 7));
@@ -1204,8 +1204,8 @@ void part_draw(ModelPoly *p)
                                 sv->u = g_part_texture_coords[i].u * umax;
                                 sv->v = g_part_texture_coords[i].v * vmax;
                                 sv->light = light;
-                                sv++;
                                 cv++;
+                                sv++;
                             }
                         } else {
                             while (k-- != 0) {
@@ -1232,10 +1232,10 @@ void part_draw(ModelPoly *p)
                             COPY_CORNER();
                             DEPTH_FADE(sv->fade, cv->p.v);
                             sv->u = g_part_texture_coords[i].u * umax;
+                            cv++;
                             sv->v = g_part_texture_coords[i].v * vmax;
                             sv->light = light;
                             sv++;
-                            cv++;
                         }
                     } else {
                         while (k-- != 0) {
@@ -1260,8 +1260,8 @@ void part_draw(ModelPoly *p)
                             i = *f++;
                             COPY_CORNER();
                             sv->light = light_level(&g_part_vertex_normals[i * 3]);
-                            sv++;
                             cv++;
+                            sv++;
                         }
                         mode = hi | 7;
                     } else {
@@ -1288,9 +1288,9 @@ void part_draw(ModelPoly *p)
                         cv->code = xv->code;
                         g_clip_and &= xv->code;
                         g_clip_or |= xv->code;
+                        cv++;
                         sv->light = g_part_vertex_light[i] << 16;
                         sv++;
-                        cv++;
                     }
                     break;
                 }
@@ -1325,12 +1325,12 @@ void part_draw(ModelPoly *p)
                     i = *f++;
                     xv = &g_xverts[i];
                     sv->s = xv->s;
-                    sv++;
                     cv->p = xv->cam;
+                    sv++;
                     cv++;
-                    cv[-1].code = xv->code;
                     g_clip_or |= xv->code;
                     g_clip_and &= xv->code;
+                    cv[-1].code = xv->code;
                 }
                 break;
             }
@@ -1372,12 +1372,12 @@ void part_draw(ModelPoly *p)
  *  distance).  @note DOS VA 0xbc8e8 [asm]. */
 void poly_flush(int n)
 {
-    PolyVertex *pv;
-    int fade;
-    int mode;
-    int kind;
-    void *src;
     int cnt;
+    int fade;
+    int kind;
+    int mode;
+    void *src;
+    PolyVertex *pv;
 
     mode = g_poly_kind;
     kind = mode;

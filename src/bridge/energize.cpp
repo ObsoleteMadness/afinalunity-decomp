@@ -170,19 +170,12 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
     int *sample = sound_load_sample(beamOut == (char)1 ? beam_out_samples[effect].sample : beam_in_samples[effect].sample, 0, 0);
 
     BeamSprite *last = beams;
-    BeamSprite *beam;
     int index = 0;
-    if (count > 0) {
-        beam = beams;
-        do {
-            Sprite *target = (Sprite *)*sprites++;
-            beam->target = target;
-            last = beam;
-            ++index;
-            target->flags |= 0x10;
-            ++beam;
-        } while (index < count);
+    for (index = 0; index < count; index++, last++) {
+        last->target = (Sprite *)*sprites++;
+        last->target->flags |= 0x10;
     }
+    last--;
     newwins_run_window_events(&g_main_window, RUN_ONCE_B);
     if (!beamOut) {
         // The DOS loop repeatedly updates the final sprite prepared above.
@@ -195,7 +188,8 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
     }
     sprite_update_all(&g_sprite_list, 5);
 
-    for (index = 0, beam = beams; index < count; index++, beam++) {
+    for (index = 0; index < count; index++) {
+            BeamSprite *beam = &beams[index];
         if (!(beam->target->state & 1)) {
             beam->target = 0;
             continue;
@@ -210,11 +204,13 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
         beam->overlay = overlay;
         overlay->share_file(overlay_template);
         beam->overlay->place_at(beam->target->x, beam->target->y, 0);
-        beam->overlay->layer = beam->target->layer - 1;
         g_main_window_flags |= 0x40;
+        beam->overlay->layer = beam->target->layer - 1;
         Sprite *target = beam->target;
         int scale;
-        if (target->width > target->height) {
+        int width = target->width;
+        int height = target->height;
+        if (height < width) {
             awaycurs_depth_scale_at(2, target->x, target->y, 0, &scale);
             beam->overlay->set_scale(scale);
         } else {
@@ -233,7 +229,8 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
         sound_play((uint *)sample, g_sound_volume);
 
     for (;;) {
-        for (index = 0, beam = beams; index < count; index++, beam++) {
+        for (index = 0; index < count; index++) {
+            BeamSprite *beam = &beams[index];
             if (beam->target && !(beam->overlay->state & 4))
                 break;
         }
@@ -244,7 +241,8 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
         break;
     }
 
-    for (index = 0, beam = beams; index < count; index++, beam++) {
+    for (index = 0; index < count; index++) {
+            BeamSprite *beam = &beams[index];
         if (beam->target) {
             beam->overlay->set_animation(1);
             beam->overlay->state &= ~0x24;
@@ -259,14 +257,15 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
         phase = 0;
         phase_step = 1;
     } else {
-        phase = 6;
         phase_step = -1;
+        phase = 6;
     }
     for (int phase_count = 0; phase_count < 7; phase_count++, phase += phase_step) {
         dword deadline = diff_game_clock() + 60;
         int mask_phase = phase;
         do {
-            for (index = 0, beam = beams; index < count; index++, beam++) {
+            for (index = 0; index < count; index++) {
+            BeamSprite *beam = &beams[index];
                 if (beam->target) {
                     memcpy(beam->work_bitmap, beam->original_bitmap, beam->bitmap_bytes);
                     // The bitmap starts with two 16-bit dimensions followed by its pixels.
@@ -280,7 +279,7 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
                                 for (int bit = b, col = x; col != x + 4; col++, bit++) {
                                     if (mask & (1UL << bit)) {
                                         byte *pixel = pixels + row * dimensions[0] + col;
-                                        if (pixel < end)
+                                        if (end > pixel)
                                             *pixel = 0x0d;
                                     }
                                 }
@@ -297,7 +296,8 @@ void energize_run_sprite_effect(int *sprites, int count, char beamOut, code *cal
         DOS_BEAM_REFRESH();
     }
 
-    for (index = 0, beam = beams; index < count; index++, beam++) {
+    for (index = 0; index < count; index++) {
+            BeamSprite *beam = &beams[index];
         if (beam->target) {
             beam->target->set_image(0);
             beam->target->state |= 1;

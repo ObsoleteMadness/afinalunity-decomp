@@ -275,47 +275,47 @@ short image_read_img(Image *img)
  *  @note DOS VA 0xbedf4 [asm]. */
 short gif_decode(short min, Image *img)
 {
-    unsigned char buf[256];
-    unsigned short n;           /* sub-block length */
+    unsigned short fin;         /* first byte of the last string */
     unsigned char *stack1;      /* g_gif_stack + 1 */
     unsigned char *dest;        /* img->pixels */
-    unsigned char *sp;          /* top of the LZW output stack */
-    unsigned short cur;         /* the code just read, kept for old */
+    unsigned char buf[256];
     unsigned short clear;       /* the clear code; clear + 1 ends the data */
     unsigned short size;        /* current code size in bits */
-    unsigned short first;       /* first free table slot after a clear */
-    unsigned short y;           /* output row */
+    unsigned char *sp;          /* top of the LZW output stack */
+    unsigned short nb;
+    unsigned short pass;        /* interlace pass */
+    unsigned short x;
     unsigned short old;         /* previous code, 0xffff after a clear */
     unsigned short init_size;   /* code size after a clear */
-    unsigned short next;        /* next free table slot */
+    unsigned short cur;         /* the code just read, kept for old */
+    unsigned short first;       /* first free table slot after a clear */
     unsigned short max;         /* 1 << size */
-    unsigned short pass;        /* interlace pass */
-    unsigned short fin;         /* first byte of the last string */
+    unsigned char *end;
     unsigned short bits;        /* bits already used from *p */
     unsigned char *p;
-    unsigned char *end;
-    unsigned short x;
-    unsigned short nb;
     unsigned short code;
+    unsigned short y;           /* output row */
+    unsigned short n;           /* sub-block length */
+    unsigned short next;        /* next free table slot */
 
-    end = buf;
-    p = buf;
     x = 0;
+    p = buf;
+    end = buf;
     y = 0;
-    pass = 0;
     bits = 8;
+    pass = 0;
     if (min < (short)2 || min > (short)8)
         return 7;
     clear = 1 << min;
-    size = min + 1;
-    max = 1 << size;
-    fin = 0xffff;
-    old = 0xffff;
-    dest = img->pixels;
-    init_size = size;
     next = clear + 2;
     stack1 = g_gif_stack + 1;
     first = next;
+    size = min + 1;
+    old = 0xffff;
+    max = 1 << size;
+    dest = img->pixels;
+    init_size = size;
+    fin = 0xffff;
     for (;;) {
         if (bits == 8) {
             GIF_NEXT_BYTE();
@@ -331,8 +331,8 @@ short gif_decode(short min, Image *img)
             code |= *p << (8 - bits);
             if (nb <= 16) {
                 nb -= 8;
-                *p >>= nb;
                 bits = nb;
+                *p >>= nb;
             } else {
                 GIF_NEXT_BYTE();
                 code |= *p << (16 - bits);
@@ -345,23 +345,23 @@ short gif_decode(short min, Image *img)
         cur = code;
         if (code == clear + 1)
             return 0;
-        if (code > next)
+        if (next < code)
             return 4;
         if (code == clear) {
             next = first;
             size = init_size;
-            max = 1 << size;
-            old = 0xffff;
             fin = 0xffff;
+            old = 0xffff;
+            max = 1 << size;
             continue;
         }
         sp = g_gif_stack;
-        if (code == next) {
+        if (next == code) {
             if (old == 0xffff)
                 return 5;
+            sp = stack1;
             g_gif_stack[0] = fin;
             code = old;
-            sp = stack1;
         }
         while (code >= clear) {
             *sp++ = g_gif_suffix[code];
@@ -376,7 +376,7 @@ short gif_decode(short min, Image *img)
                 x = 0;
                 if (img->flags & 0x40) {
                     y += g_gif_step[pass];
-                    if (y >= img->height)
+                    if (img->height <= y)
                         y = g_gif_start[++pass];
                 } else {
                     y++;
@@ -387,8 +387,8 @@ short gif_decode(short min, Image *img)
             code = *--sp;
         }
         if (next < 0x1000 && old != 0xffff) {
-            g_gif_suffix[next] = fin;
             g_gif_prefix[next] = old;
+            g_gif_suffix[next] = fin;
             next++;
             if (next >= max && size < 12) {
                 size++;
@@ -612,18 +612,18 @@ short lbm_unpack(char *dst, short n)
  *  @note DOS VA 0xbf920 [asm]. */
 void lbm_planar(signed char *src, unsigned char *dst)
 {
-    short bytes;
-    short x;
-    short p;
-    short bit;
     signed char *s;
+    short bit;
+    short x;
+    short bytes;
+    short p;
 
     bytes = g_lbm_bmhd->width >> 3;
     if ((char)(g_lbm_bmhd->width & 7))
         bytes++;
     for (x = 0; x < g_lbm_bmhd->width; x++) {
-        bit = x & 7;
         s = src;
+        bit = x & 7;
         dst[x] = 0;
         for (p = 0; p < g_lbm_bmhd->planes; p++) {
             if (s[x >> 3] & g_lbm_bitmask[bit])

@@ -30,6 +30,10 @@
 #include "sounds.h"
 #include "sttng.h"
 #include "util.h"
+#define ENTRANCE_NUMBER 0xf              /**< nextEntrance: which entrance of the room, */
+#define ENTRANCE_STEP_ASIDE 0x80         /**< and each of the crew walks a random step from it */
+#define STEP_ASIDE 30                    /**< that step in pixels, at full size */
+#define ROOM_BOTTOM 399                  /**< the lowest line of a room; the panel lies below */
 #define INVENTORY_SCREEN 0x70           /**< the list of world 0 that holds the ship's inventory */
 #define CREW_NOT_ABOARD 9               /**< world 0 lists this person, who never joins the crew */
 /* Record sizes of the screen index file. */
@@ -505,7 +509,7 @@ void screen_place_away_team(ListNode *team, char keep, char place, int position)
                 int x;
                 int y;
 
-                awaycurs_entrance_position(g_vmstate->screen, g_vmstate->nextEntrance & 0xf, slot % 4, &x, &y);
+                awaycurs_entrance_position(g_vmstate->screen, g_vmstate->nextEntrance & ENTRANCE_NUMBER, slot % 4, &x, &y);
                 member->x = x;
                 member->y = y;
                 if (member->id > CREW_ID_LIMIT) {
@@ -544,12 +548,12 @@ void screen_place_away_team(ListNode *team, char keep, char place, int position)
                     } else {
                         member->sprite->hide_sprite();
                     }
-                    if (place_here && (g_vmstate->nextEntrance & 0x80)) {
+                    if (place_here && (g_vmstate->nextEntrance & ENTRANCE_STEP_ASIDE)) {
                         int step;
                         int x;
                         int y;
 
-                        step = (region * 0x1e + 0x80) >> 8;
+                        step = (region * STEP_ASIDE + 0x80) >> 8;
                         x = member->x + step * g_step_directions[(rand() >> 4) % 3];
                         y = member->y + step * g_step_directions[(rand() >> 4) % 3];
                         if (x < 0) {
@@ -561,8 +565,8 @@ void screen_place_away_team(ListNode *team, char keep, char place, int position)
                         if (y < 0) {
                             y = 0;
                         }
-                        if (y >= 399) {
-                            y = 399;
+                        if (y >= ROOM_BOTTOM) {
+                            y = ROOM_BOTTOM;
                         }
                         object_perform_action(0, ACTION_WALK, member->id, -1, x, y);
                     }

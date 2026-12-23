@@ -24,6 +24,9 @@
 #include "resmgr.h"
 #include "sttng.h"
 #include "util.h"
+#define TRICORDER_ROW_HEIGHT 20          /**< a line of the tricorder's text */
+/** How many lines fit in the tricorder's text window. */
+#define TRICORDER_ROWS ((g_tricord_log_window->inner.bottom - g_tricord_log_window->inner.top - 16) / TRICORDER_ROW_HEIGHT + 1)
 
 
 /** Packed 8-byte region entry starting immediately after the 2-byte count header. */
@@ -250,7 +253,7 @@ void regions_count_replay_pages(void)
     if (n > perpage) {
       g_tricord_page_prev++;
       n = 1;
-      perpage = (g_tricord_log_window->inner.bottom - g_tricord_log_window->inner.top - 0x10) / 0x14 + 1;
+      perpage = TRICORDER_ROWS;
     }
   }
 }

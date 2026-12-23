@@ -60,6 +60,15 @@ extern "C" {
 #include "mouse_state.h"
 #include "cues.h"
 #include "combat_art.h"
+#define GRID_CENTRE_X 141                /**< where the player's ship stands in the tactical grid, */
+#define GRID_FLOOR_FRONT 242             /**< and the row its shadow is drawn up from */
+#define WALL_BOTTOM_ROW 220              /**< the floor starts below this row, */
+#define GRID_LAST_ROW 266                /**< and ends here */
+#define FLOOR_LEFT 83                    /**< the floor's ends at the wall; each nearer line lies further left */
+#define FLOOR_RIGHT 270
+#define GRID_LINES 35
+#define SENSORS_FULL 75             /**< percent of the sensors' power: above this it counts as full, */
+#define SENSORS_NONE 15           /**< below this as none */
 #define WALL_LEFT 0x51                   /**< the back wall of the tactical grid */
 #define WALL_TOP 0x1c
 #define WALL_RIGHT 0x111
@@ -467,7 +476,7 @@ void texture_grid_init(void)
     color = g_tex_ship_table[g_combat_state->ships[idx]->ship_class];
     texture_grid_init_ship(g_combat_state->ships[idx], color, color);
   }
-  memset(g_tactical_grid, 0, 35 * sizeof(TacticalGridLine));
+  memset(g_tactical_grid, 0, GRID_LINES * sizeof(TacticalGridLine));
   memcpy(&g_grid_previous_position, g_combat_state->player->motion.position, sizeof(g_combat_state->player->motion.position));
 }
 
@@ -502,14 +511,14 @@ void texture_grid_draw(void)
   }
   if (g_grid_static_deadline < g_game_clock) {
     g_tex_power_percent = ship_sensors_percent(0);
-    if ((int)g_tex_power_percent > 0x4b) {
+    if ((int)g_tex_power_percent > SENSORS_FULL) {
       g_tex_power_percent = 100;
     }
-    else if ((int)g_tex_power_percent < 0xf) {
+    else if ((int)g_tex_power_percent < SENSORS_NONE) {
       g_tex_power_percent = 0;
     }
-    if ((int)g_tex_power_percent < 0x28) {
-      if ((int)g_tex_power_percent < 0x1e) {
+    if ((int)g_tex_power_percent < 40) {
+      if ((int)g_tex_power_percent < 30) {
         if (g_weapons_armed) {
           g_weapons_armed = 0;
           anim_set_weapons(g_weapons_armed);
@@ -598,7 +607,7 @@ void texture_draw_tactical_grid(CombatShip **ships, int count)
     screen_draw_hline(g_tactical_grid[frame.line_count].y, g_tactical_grid[frame.line_count].left, g_tactical_grid[frame.line_count].right,COLOR_GREY_2);
     frame.line_count++;
   }
-  memset(g_tactical_grid, 0, 35 * sizeof(TacticalGridLine));
+  memset(g_tactical_grid, 0, GRID_LINES * sizeof(TacticalGridLine));
   frame.spacing = g_grid_view.detail;
   frame.cell_count = 0xc1 / frame.spacing;
   memcpy(&frame.position, g_combat_state->player->motion.position, sizeof(frame.position));
@@ -638,17 +647,17 @@ void texture_draw_tactical_grid(CombatShip **ships, int count)
     for (index = 0; index < (frame.cell_count >> 1); index++) {
       frame.depth_row = index * (frame.spacing >> 1) + (g_grid_pixel_depth >> 1);
       frame.depth_inset = (int)(frame.depth_row * 1.6041666);
-      frame.depth_row = frame.depth_row + 0xdc;
-      if (frame.depth_row >= 0xdd) {
-        if (0x10a < frame.depth_row) {
+      frame.depth_row = frame.depth_row + WALL_BOTTOM_ROW;
+      if (frame.depth_row >= WALL_BOTTOM_ROW + 1) {
+        if (GRID_LAST_ROW < frame.depth_row) {
           break;
         }
-        g_tactical_grid[frame.line_count].left = 0x53 - frame.depth_inset;
-        g_tactical_grid[frame.line_count].right = 0x10e - frame.depth_inset;
+        g_tactical_grid[frame.line_count].left = FLOOR_LEFT - frame.depth_inset;
+        g_tactical_grid[frame.line_count].right = FLOOR_RIGHT - frame.depth_inset;
         g_tactical_grid[frame.line_count].y = frame.depth_row;
         screen_draw_hline(g_tactical_grid[frame.line_count].y, g_tactical_grid[frame.line_count].left, g_tactical_grid[frame.line_count].right,COLOR_GREY_3);
         frame.line_count++;
-        if (frame.line_count >= 0x23) {
+        if (frame.line_count >= GRID_LINES) {
           break;
         }
       }
@@ -715,10 +724,10 @@ void texture_grid_place_ships(CombatShip **ships, unsigned int count)
       height_px = dy / scale_height;
       height2_px = dy / scale_height2;
       x_px = dx / scale_x;
-      left = x_px + height_px + 0x8d;
-      right = x_px + height_px + 0x8d;
-      top = 0xf2 - (height2_px + depth_px);
-      bottom = 0xf2 - height2_px;
+      left = x_px + height_px + GRID_CENTRE_X;
+      right = x_px + height_px + GRID_CENTRE_X;
+      top = GRID_FLOOR_FRONT - (height2_px + depth_px);
+      bottom = GRID_FLOOR_FRONT - height2_px;
       ships[i]->marker_x = left;
       ships[i]->marker_ground_x = right;
       ships[i]->marker_y = top;
@@ -1022,8 +1031,8 @@ void texture_draw_tactical_track(CombatShip *ship, void *points, unsigned char c
       horizontal_skew = y / y_horizontal_divisor;
       projected_y = y / y_vertical_divisor;
       projected_x = x / x_divisor;
-      screen_x = projected_x + horizontal_skew + 0x8d;
-      screen_y = 0xf2 - (projected_y + vertical_depth);
+      screen_x = projected_x + horizontal_skew + GRID_CENTRE_X;
+      screen_y = GRID_FLOOR_FRONT - (projected_y + vertical_depth);
       if (screen_x >= 0xc && screen_x <= 0x133 && screen_y >= 0x1e && GRID_BOTTOM - g_grid_view.icon_size * 2 >= screen_y) {
         pixel = (char *)(screen_y * g_screen_width + (int)g_frame_buffer + screen_x);
         screen_put_pixel(screen_x, screen_y, color);
@@ -1050,8 +1059,8 @@ void texture_draw_tactical_track(CombatShip *ship, void *points, unsigned char c
   horizontal_skew = y / y_horizontal_divisor;
   projected_y = y / y_vertical_divisor;
   projected_x = x / x_divisor;
-  heading_x = projected_x + horizontal_skew + 0x8d;
-  heading_y = 0xf2 - (projected_y + vertical_depth);
+  heading_x = projected_x + horizontal_skew + GRID_CENTRE_X;
+  heading_y = GRID_FLOOR_FRONT - (projected_y + vertical_depth);
   x = body->position[0] - g_grid_previous_position.x;
   y = body->position[1] - g_grid_previous_position.y;
   z = body->position[2] - g_grid_previous_position.z;
@@ -1065,8 +1074,8 @@ void texture_draw_tactical_track(CombatShip *ship, void *points, unsigned char c
   horizontal_skew = y / y_horizontal_divisor;
   projected_y = y / y_vertical_divisor;
   projected_x = x / x_divisor;
-  screen_x = projected_x + horizontal_skew + 0x8d;
-  screen_y = 0xf2 - (projected_y + vertical_depth);
+  screen_x = projected_x + horizontal_skew + GRID_CENTRE_X;
+  screen_y = GRID_FLOOR_FRONT - (projected_y + vertical_depth);
   if (heading_x < GRID_LEFT || heading_x > GRID_RIGHT || heading_y < GRID_TOP || GRID_BOTTOM - g_grid_view.icon_size * 2 < heading_y) {
     if (track[i] != 0) {
       screen_draw_line(track[i], track[i + 1], track[i + 2], track[i + 3], COLOR_GREY_2);
@@ -1134,8 +1143,8 @@ void texture_grid_plot_torpedoes(void)
       height_px = dy / scale_height;
       height2_px = dy / scale_height2;
       x_px = dx / scale_x;
-      x = x_px + height_px + 0x8d;
-      y = 0xf2 - (height2_px + depth_px);
+      x = x_px + height_px + GRID_CENTRE_X;
+      y = GRID_FLOOR_FRONT - (height2_px + depth_px);
       if (x < GRID_LEFT || x > GRID_RIGHT || y < GRID_TOP || GRID_BOTTOM - g_grid_view.icon_size * 2 < y) {
         g_grid_dots[i] = 0;
         continue;

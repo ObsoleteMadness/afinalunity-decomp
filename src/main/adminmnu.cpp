@@ -120,6 +120,8 @@ extern CharClass g_ctype_table[];  /**< DOS 0x102880 */
 /** Ambient sound switch (DOS 0x189559). */
 extern char g_ambient_enabled;  /**< DOS 0x189559 */
 #include "bridge_sounds.h"
+#define SAVE_NAME_BYTES 31               /**< a saved game's name with its end */
+#define SLOT_HEIGHT 21                   /**< a line of the list of saved games */
 #define SOUND_LEVELS_LEFT 0x22           /**< of SOUND_LEVELS_BUTTON */
 #define SOUND_LEVELS_TOP 0x141
 #define SOUND_LEVEL_LEFT 0xb0            /**< the two columns of level lights */
@@ -463,8 +465,8 @@ int adminmnu_handle_panel_click(NewwinsWindow *window, WinHandler *event, WinInp
     if (event->event == WIN_PRESS) {
       picked = 0;
       for (slot = 0; slot < SAVE_SLOTS; ++slot) {
-        top = window->rect.top + 0x12 + slot * 0x15;
-        bottom = window->rect.top + 0x12 + (slot + 1) * 0x15;
+        top = window->rect.top + 0x12 + slot * SLOT_HEIGHT;
+        bottom = window->rect.top + 0x12 + (slot + 1) * SLOT_HEIGHT;
         if (top < mouse->y && bottom > mouse->y) {
           g_admin_slot = slot;
           g_admin_sprite->flags |= WIN_REDRAW;
@@ -600,18 +602,18 @@ int adminmnu_draw_panel(NewwinsWindow *window)
             }
             strcat(name,"_  ");
           }
-          top = g_admin_panel->rect.top + 0xf + slot * 0x15;
-          bottom = g_admin_panel->rect.top + 0xf + (slot + 1) * 0x15;
+          top = g_admin_panel->rect.top + 0xf + slot * SLOT_HEIGHT;
+          bottom = g_admin_panel->rect.top + 0xf + (slot + 1) * SLOT_HEIGHT;
           ImageSize *size = marker;
           screen_draw_image_clipped(g_admin_panel->rect.left + size->width / 2 - 9,size->height / 2 + top - 6,marker);
           screen_mark_dirty(g_admin_panel->rect.left - 10,top - 4,g_admin_panel->rect.right + 10,bottom + 10);
           if (g_admin_mode == (char)2) {
-            screen_draw_text(window->rect.left + 2,window->rect.top + (slot + 1) * 0x15,name);
+            screen_draw_text(window->rect.left + 2,window->rect.top + (slot + 1) * SLOT_HEIGHT,name);
             g_admin_mode = 0;
             load = 1;
           }
         }
-        screen_draw_text(window->rect.left + 2,window->rect.top + (slot + 1) * 0x15,name);
+        screen_draw_text(window->rect.left + 2,window->rect.top + (slot + 1) * SLOT_HEIGHT,name);
         screen_select_font(FONT_BLUE);
       }
       if (load != 0) {
@@ -794,7 +796,7 @@ int adminmnu_key(NewwinsWindow *window,WinHandler *event,WinInput *event_data)
       write_savegame(g_admin_slot);
       return 0;
     }
-    else if (strlen(g_save_names[g_admin_slot]) < 0x1e && (int)text_pixel_width(g_save_names[g_admin_slot],strlen(g_save_names[g_admin_slot])) <= 0x100) {
+    else if (strlen(g_save_names[g_admin_slot]) < SAVE_NAME_BYTES - 1 && (int)text_pixel_width(g_save_names[g_admin_slot],strlen(g_save_names[g_admin_slot])) <= 0x100) {
       if (g_ctype_table[(unsigned char)(typed[0] + 1)].printable) {
         switch (typed[0]) {
           case '[':
@@ -830,7 +832,7 @@ int adminmnu_run(int in_game)
 
   g_options_changed = 0;
   WinHandler item;
-  char names[9 * 0x1f];
+  char names[SAVE_SLOTS * SAVE_NAME_BYTES];
   int i;
   DosSample *hum;
   int ambient;
@@ -841,10 +843,10 @@ int adminmnu_run(int in_game)
     sound_play(hum,sound_get_volume());
   }
   for (i = 0; i < SAVE_SLOTS; ++i) {
-    crt_sprintf(names + i * 0x1f,"Save Game %d",i + 1);
+    crt_sprintf(names + i * SAVE_NAME_BYTES,"Save Game %d",i + 1);
   }
   for (i = 0; i < SAVE_SLOTS; ++i) {
-    g_save_names[i] = names + i * 0x1f;
+    g_save_names[i] = names + i * SAVE_NAME_BYTES;
   }
   adminmnu_load_slot_names();
   g_admin_title = "Game paused";

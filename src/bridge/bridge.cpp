@@ -94,6 +94,7 @@ extern int g_course_pending;  /**< DOS 0x210350 */
 extern ListNode *g_replay_list;  /**< DOS 0x2114f0 */
 
 #include "bridge_sounds.h"
+#define SECTOR_UNITS 20                  /**< galaxy units along one side of a sector */
 
 /* Places on the screen: left, top, right, bottom (or left, top). */
 #define COURSE_ROW_1 0xab, 0x1a7, 0x1d1, 0x1b6   /**< the list of courses */
@@ -1352,7 +1353,7 @@ void bridge_on_arrival(int *nextEvent)
   int sector;
   WinHandler event;
 
-  sector = g_ast_stat->current_space.x / 20 + g_ast_stat->current_space.y / 20 * 8 + g_ast_stat->current_space.z / 20 * 64;
+  sector = g_ast_stat->current_space.x / SECTOR_UNITS + g_ast_stat->current_space.y / SECTOR_UNITS * 8 + g_ast_stat->current_space.z / SECTOR_UNITS * 64;
   if (sector != g_bridge_current_sector) {
     g_bridge_current_sector = sector;
     universe_mark_sector(g_bridge_current_sector);

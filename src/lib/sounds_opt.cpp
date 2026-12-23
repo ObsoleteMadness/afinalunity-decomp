@@ -31,6 +31,8 @@
 #include "sprite.h"
 #include "sttng.h"
 #include "util.h"
+#define PAN_LAST 0xffff
+#define PAN_CENTRED 0x7fff
 #define SOUND_CUE_SLOTS 60              /**< entries of g_sound_cues */
 #define ADPCM_CODEC 7                  /**< SOS's number for its 4-bit ADPCM [inf] */
 
@@ -508,7 +510,7 @@ char sound_is_playing(DosSample *handle)
 void sounds_enable_pan(void)
 {
     g_pan_enabled = 1;
-    g_next_pan = 0x7fff;
+    g_next_pan = PAN_CENTRED;
 }
 
 /** @brief Plays new voices centred.
@@ -516,7 +518,7 @@ void sounds_enable_pan(void)
 void sounds_disable_pan(void)
 {
     g_pan_enabled = 0;
-    g_next_pan = 0x7fff;
+    g_next_pan = PAN_CENTRED;
 }
 
 /** @brief Sets a playing sample's pan (0 left .. 0xffff right), or that of the next voice when no sample is given.
@@ -528,8 +530,8 @@ void sound_set_pan(DosSample *handle, uint pan)
 
     if (g_sound_enabled == (char)0)
         return;
-    if (pan > 0xffff)
-        pan = 0xffff;
+    if (pan > PAN_LAST)
+        pan = PAN_LAST;
     if (handle == 0) {
         g_next_pan = pan;
         return;
@@ -935,7 +937,7 @@ void sounds_start_stream(DosSample *sample, char state)
             request->wSamplePanSpeed = 0;
             request->wSamplePanLocation = g_next_pan;
             request->wSampleFlags |= _PANNING;
-            g_next_pan = 0x7fff;
+            g_next_pan = PAN_CENTRED;
         }
     }
     else {

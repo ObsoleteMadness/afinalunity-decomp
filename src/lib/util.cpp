@@ -32,6 +32,8 @@
 #include "codes.h"
 #include "clock.h"
 #include "combat_art.h"
+#include "screen_size.h"
+#define RELEASE_POLLS 500                /**< how often to look whether the mouse button is up before giving up */
 #define CHEAT_WORDS 7                   /**< words of g_cheat_list */
 #define KEYPAD_HELD_MARK 0xfedc0000     /**< high half of a "key" that tells which keypad keys are held down */
 
@@ -105,8 +107,8 @@ void menu_button_draw_released(PanelTextButton *button);
  *  @note [asm] DOS VA 0x27a54, 160 bytes. */
 void mono_mouse_reset(MouseState *mouse)
 {
-  mouse->x = 0x140;
-  mouse->y = 0xf0;
+  mouse->x = SCREEN_CENTRE_X;
+  mouse->y = SCREEN_CENTRE_Y;
   mouse->buttons = 0;
   mouse->active = 0;
   mouse->double_click = 0;
@@ -117,8 +119,8 @@ void mono_mouse_reset(MouseState *mouse)
   mouse->right_releases = 0;
   mouse->right_presses = 0;
   mouse_state_show(mouse);
-  mouse_set_range_x(0,0x27f);
-  mouse_set_range_y(0,0x1df);
+  mouse_set_range_x(0,SCREEN_WIDTH - 1);
+  mouse_set_range_y(0,SCREEN_HEIGHT - 1);
 }
 
 /** @brief Waits (at most 500 polls) until no mouse button is down, then clears the mouse record.
@@ -135,7 +137,7 @@ void mouse_wait_release(MouseState *mouse)
   while (1) {
     polls++;
     presses = mouse_press_info(3,&x,&y,&buttons);
-    if ((g_mouse_buttons == 0 && presses == 0) || polls >= 500) {
+    if ((g_mouse_buttons == 0 && presses == 0) || polls >= RELEASE_POLLS) {
       break;
     }
   }

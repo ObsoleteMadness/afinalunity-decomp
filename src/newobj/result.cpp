@@ -48,6 +48,7 @@
 #include "sttng.h"
 #include "talk.h"
 #include "util.h"
+#include "screen_size.h"
 #define CONDITION_CHECKS 4              /**< object checks of one condition */
 #define PATH_REGIONS 4                  /**< regions a PATH result opens and closes */
 #define ON_NO_SCREEN 0xff
@@ -555,8 +556,8 @@ int result_reaction(CTX *ctx, ReactR *result)
                             awaycurs_entrance_position(result->dest_screen, result->dest_entrance, i, &x, &y);
                             sprites[i]->place_at(x, y, 0);
                         } else {
-                            x = 0x140;
-                            y = 0xf0;
+                            x = SCREEN_CENTRE_X;
+                            y = SCREEN_CENTRE_Y;
                         }
                         sprites[i]->hide_sprite();
                         object = sprites[i]->get_object();

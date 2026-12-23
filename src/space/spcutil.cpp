@@ -53,6 +53,7 @@
 #include "panel.h"
 #include "space_view.h"
 #include "combat_art.h"
+#include "screen_size.h"
 
 /** Ends the white flash of an explosion: the background black again, the shield colour back.  The original sends colour 0
  *  the second time too, not the shield colour just set. [asm] */
@@ -765,8 +766,8 @@ void spcutil_setup_screen(void)
   
   clip.left = 0;
   clip.top = 0;
-  clip.right = 0x27f;
-  clip.bottom = 0x1df;
+  clip.right = SCREEN_WIDTH - 1;
+  clip.bottom = SCREEN_HEIGHT - 1;
   screen_set_clip(&clip);
   dbgmenu_tools_memory_sanity_check();
   cpputils_show_picture("spc00a.pic",PICTURE_PALETTE);

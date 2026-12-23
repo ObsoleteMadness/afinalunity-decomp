@@ -36,6 +36,10 @@
 #include "engineering_env.h"
 #include "cues.h"
 #include "texture.h"
+/* The runs of palette colours that turn for the moving lights of the engineering panel: from, to. */
+#define LIGHTS_FORWARD_A 0x77, 0x7f
+#define LIGHTS_BACKWARD 0x72, 0x68
+#define LIGHTS_FORWARD_B 0x48, 0x52
 #define COLUMN_FOOT 0x163                /**< the three power columns */
 #define SUPPLY_COLUMN 0x9d,0xb1
 #define RESERVE_COLUMN 0xb4,0xcf
@@ -1196,9 +1200,9 @@ void SHIPUNIT::gauge_drag(Panel *panel, Gauge *gauge)
       gl_draw_changed_gauges(panel);
       gl_draw_power_columns(pool);
       if (next_blink < g_game_clock) {
-        gl_palette_rotate(0x77, 0x7f);
-        gl_palette_rotate(0x72, 0x68);
-        gl_palette_rotate(0x48, 0x52);
+        gl_palette_rotate(LIGHTS_FORWARD_A);
+        gl_palette_rotate(LIGHTS_BACKWARD);
+        gl_palette_rotate(LIGHTS_FORWARD_B);
         next_blink = g_game_clock + SECOND_PART(16);
         gl_palette_flush();
       }

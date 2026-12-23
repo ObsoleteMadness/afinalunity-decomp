@@ -67,6 +67,13 @@ extern char g_cd_path[];  /**< DOS 0x1895f0 */
 extern ZipDir g_resource_zip;  /**< DOS 0x18aafc */
 
 #include "bridge_sounds.h"
+#define DIALOG_TEXT_WIDTH 320            /**< where the text of a dialog wraps */
+#define SCROLL_TEXT_HEIGHT 250           /**< longer text scrolls */
+#define SCROLL_BUTTON 29                 /**< half the width of a scroll button, and its height */
+#define PORTRAIT_WIDTH 30                /**< the speaker's picture on the left edge of a dialog, */
+#define PORTRAIT_HEIGHT 57
+#define PORTRAIT_OVERHANG 24             /**< which stands out by this much, */
+#define PORTRAIT_MARGIN 29               /**< and the room the text leaves for it */
 
 /** Pictures of the dialog windows' archive that are not part of a frame. */
 enum DialogPicture {
@@ -1815,12 +1822,12 @@ TalkWindow::TalkWindow(int x, int y, char *text, int speaker, char *voice, int t
     char **line;
     screen_save_text_state();
     screen_select_font(this->font);
-    frame->left_margin = 0x1d;
+    frame->left_margin = PORTRAIT_MARGIN;
     frame->right_margin = this->margin;
     frame->top_margin = this->line_height;
     frame->bottom_margin = this->line_height * 3 / 4;
     frame->line_gap = this->line_height / 2;
-    this->lines = univrtns_wrap_text(text, this->margin, 0x140);
+    this->lines = univrtns_wrap_text(text, this->margin, DIALOG_TEXT_WIDTH);
     theme = &g_window_theme_default;
     height = 0;
     width = 0;
@@ -1842,9 +1849,9 @@ TalkWindow::TalkWindow(int x, int y, char *text, int speaker, char *voice, int t
     }
     frame->build_frame(&width, &height, theme);
     child = new ("..\\lib\\newwins.cpp", 0x805) NewwinsWindow(frame, -0x19, height / 2 - 0x13, 0, 0, 1);
-    child->inner.right = child->inner.left + 0x1e;
-    child->inner.bottom = child->inner.top + 0x39;
-    frame->overhang.left = -0x18;
+    child->inner.right = child->inner.left + PORTRAIT_WIDTH;
+    child->inner.bottom = child->inner.top + PORTRAIT_HEIGHT;
+    frame->overhang.left = -PORTRAIT_OVERHANG;
     ADD_HANDLER(child, handler, WIN_DRAW, &this->portrait, newwins_draw_portrait);
     child = new ("..\\lib\\newwins.cpp", 0x80d) NewwinsWindow(box, theme->left.width, theme->top.height, theme->left.width + width, theme->top.height + height, 0);
     ADD_HANDLER(child, handler, WIN_DRAW, this->lines, newwins_draw_lines);
@@ -2170,7 +2177,7 @@ ScrollTextWindow::ScrollTextWindow(int left, int top, char **paragraphs, int cou
   }
   else {
     for (index = 0; index < count; ++index) {
-      this->paragraphs[index] = univrtns_wrap_text(*paragraph, this->margin, 0x140);
+      this->paragraphs[index] = univrtns_wrap_text(*paragraph, this->margin, DIALOG_TEXT_WIDTH);
       paragraph++;
     }
     theme = &g_window_theme_default;
@@ -2191,27 +2198,27 @@ ScrollTextWindow::ScrollTextWindow(int left, int top, char **paragraphs, int cou
       }
     }
     height -= frame->line_gap;
-    if (height > 0xfa) {
-      height = 0xfa / (frame->line_height + frame->line_gap) * (frame->line_height + frame->line_gap);
+    if (height > SCROLL_TEXT_HEIGHT) {
+      height = SCROLL_TEXT_HEIGHT / (frame->line_height + frame->line_gap) * (frame->line_height + frame->line_gap);
     }
     frame->build_frame(&width, &height, theme);
-    frame->overhang.right = 0x1d;
+    frame->overhang.right = SCROLL_BUTTON;
     scroll_x = width + theme->left.width + theme->right.width / 2;
     scroll_y = (height + theme->top.height + theme->bottom.height) / 2;
   }
   if (g_scroll_area.left != -1) {
-    this->up_button = new ("..\\lib\\newwins.cpp", 0x98b) NewwinsButton(frame, scroll_x - 0x1d, scroll_y - 0x1d, scroll_x + 0x1d, scroll_y,
+    this->up_button = new ("..\\lib\\newwins.cpp", 0x98b) NewwinsButton(frame, scroll_x - SCROLL_BUTTON, scroll_y - SCROLL_BUTTON, scroll_x + SCROLL_BUTTON, scroll_y,
                                                            g_dialog_images->entry(PIC_AREA_SCROLL_UP), g_dialog_images->entry(PIC_AREA_SCROLL_UP_PRESSED),
                                                            g_dialog_images->entry(PIC_AREA_SCROLL_UP_DISABLED), newwins_scroll_up);
-    this->down_button = new ("..\\lib\\newwins.cpp", 0x995) NewwinsButton(frame, scroll_x - 0x1d, scroll_y + 1, scroll_x + 0x1d, scroll_y + 0x1e,
+    this->down_button = new ("..\\lib\\newwins.cpp", 0x995) NewwinsButton(frame, scroll_x - SCROLL_BUTTON, scroll_y + 1, scroll_x + SCROLL_BUTTON, scroll_y + 0x1e,
                                                            g_dialog_images->entry(PIC_AREA_SCROLL_DOWN), g_dialog_images->entry(PIC_AREA_SCROLL_DOWN_PRESSED),
                                                            g_dialog_images->entry(PIC_AREA_SCROLL_DOWN_DISABLED), newwins_scroll_down);
   }
   else {
-    this->up_button = new ("..\\lib\\newwins.cpp", 0x9a0) NewwinsButton(frame, scroll_x - 0x1d, scroll_y - 0x1d, scroll_x + 0x1d, scroll_y,
+    this->up_button = new ("..\\lib\\newwins.cpp", 0x9a0) NewwinsButton(frame, scroll_x - SCROLL_BUTTON, scroll_y - SCROLL_BUTTON, scroll_x + SCROLL_BUTTON, scroll_y,
                                                            g_dialog_images->entry(PIC_SCROLL_UP), g_dialog_images->entry(PIC_SCROLL_UP_PRESSED),
                                                            g_dialog_images->entry(PIC_SCROLL_UP_DISABLED), newwins_scroll_up);
-    this->down_button = new ("..\\lib\\newwins.cpp", 0x9aa) NewwinsButton(frame, scroll_x - 0x1d, scroll_y + 1, scroll_x + 0x1d, scroll_y + 0x1e,
+    this->down_button = new ("..\\lib\\newwins.cpp", 0x9aa) NewwinsButton(frame, scroll_x - SCROLL_BUTTON, scroll_y + 1, scroll_x + SCROLL_BUTTON, scroll_y + 0x1e,
                                                            g_dialog_images->entry(PIC_SCROLL_DOWN), g_dialog_images->entry(PIC_SCROLL_DOWN_PRESSED),
                                                            g_dialog_images->entry(PIC_SCROLL_DOWN_DISABLED), newwins_scroll_down);
   }
@@ -2229,8 +2236,8 @@ ScrollTextWindow::ScrollTextWindow(int left, int top, char **paragraphs, int cou
   ADD_HANDLER(content, handler, WIN_DRAW, this, newwins_scroll_draw);
   width += theme->left.width + theme->right.width;
   height += theme->top.height + theme->bottom.height;
-  if (left + width + 0x1e >= g_screen_width) {
-    left = g_screen_width - width - 0x1e;
+  if (left + width + SCROLL_BUTTON + 1 >= g_screen_width) {
+    left = g_screen_width - width - (SCROLL_BUTTON + 1);
   }
   if (top + height >= g_screen_height) {
     top = g_screen_height - height;
@@ -2318,12 +2325,12 @@ QuestionWindow::QuestionWindow(int x, int y, char *text, char **answers, int spe
   this->portrait.set_layer(this->get_layer() - 10);
   screen_save_text_state();
   screen_select_font(this->font);
-  frame->left_margin = 0x1d;
+  frame->left_margin = PORTRAIT_MARGIN;
   frame->right_margin = this->margin;
   frame->top_margin = this->line_height;
   frame->bottom_margin = this->line_height;
   frame->line_gap = this->line_height / 2;
-  this->lines = univrtns_wrap_text(text, this->margin, 0x140);
+  this->lines = univrtns_wrap_text(text, this->margin, DIALOG_TEXT_WIDTH);
   WindowBorderTheme *theme = &g_window_theme_default;
   int text_width;
   int height = 0;
@@ -2362,9 +2369,9 @@ QuestionWindow::QuestionWindow(int x, int y, char *text, char **answers, int spe
   }
   frame->build_frame(&width, &height, theme);
   child = new ("..\\lib\\newwins.cpp", 0xa60) NewwinsWindow(frame, -0x19, height / 2 - 0x13, 0, 0, 1);
-  child->inner.right = child->inner.left + 0x1e;
-  child->inner.bottom = child->inner.top + 0x39;
-  frame->overhang.left = -0x18;
+  child->inner.right = child->inner.left + PORTRAIT_WIDTH;
+  child->inner.bottom = child->inner.top + PORTRAIT_HEIGHT;
+  frame->overhang.left = -PORTRAIT_OVERHANG;
   ADD_HANDLER(child, handler, WIN_DRAW, &this->portrait, newwins_draw_portrait);
   NewwinsWindow *text_window = new ("..\\lib\\newwins.cpp", 0xa69) NewwinsWindow(box, theme->left.width, theme->top.height, theme->left.width + width,
                                                              theme->top.height + height, 0);
@@ -2428,12 +2435,12 @@ QuestionFrame::QuestionFrame(int x, int y, char *text, char **answers)
   frame = this;
   screen_save_text_state();
   screen_select_font(this->font);
-  frame->left_margin = 0x1d;
+  frame->left_margin = PORTRAIT_MARGIN;
   frame->right_margin = this->margin;
   frame->top_margin = this->line_height;
   frame->bottom_margin = this->line_height;
   frame->line_gap = this->line_height / 2;
-  this->lines = univrtns_wrap_text(text, this->margin, 0x140);
+  this->lines = univrtns_wrap_text(text, this->margin, DIALOG_TEXT_WIDTH);
   theme = &g_window_theme_default;
   height = 0;
   width = 0;
@@ -2470,9 +2477,9 @@ QuestionFrame::QuestionFrame(int x, int y, char *text, char **answers)
   }
   frame->build_frame(&width, &height, theme);
   child = new ("..\\lib\\newwins.cpp", 0xaeb) NewwinsWindow(frame, -0x19, height / 2 - 0x13, 0, 0, 1);
-  child->inner.right = child->inner.left + 0x1e;
-  child->inner.bottom = child->inner.top + 0x39;
-  frame->overhang.left = -0x18;
+  child->inner.right = child->inner.left + PORTRAIT_WIDTH;
+  child->inner.bottom = child->inner.top + PORTRAIT_HEIGHT;
+  frame->overhang.left = -PORTRAIT_OVERHANG;
   NewwinsWindow *text_window = new ("..\\lib\\newwins.cpp", 0xaf4) NewwinsWindow(box, theme->left.width, theme->top.height, theme->left.width + width,
                                                              theme->top.height + height, 0);
   ADD_HANDLER(text_window, handler, WIN_DRAW, this->lines, newwins_draw_lines);

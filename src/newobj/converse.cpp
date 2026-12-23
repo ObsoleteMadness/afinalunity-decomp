@@ -37,6 +37,11 @@
 #include "sttng.h"
 #include "talk.h"
 #include "util.h"
+#include "screen_size.h"
+#define VOICE_CODE_END 0xfd              /**< the column of a choice line where its trailing voice codes end */
+#define CUT_MARK 0x7f                    /**< written behind the cut, where the codes were */
+#define CREW_IDS 0x10                    /**< object ids below this are the crew's */
+#define NOT_CREW 0xff                    /**< replay record: the speaker is not one of the crew */
 
 /* Places on the screen: left, top, right, bottom (or left, top). */
 #define DIALOG_CENTRE 0x140, 200                 /**< of the text windows */
@@ -211,14 +216,14 @@ extern int g_away_phaser_row;               /**< DOS 0x20fdc8 */
 
 /** Strips the trailing `@…@` voice codes from a choice line and marks the cut with 0x7f. */
 #define STRIP_VOICE_CODES(text, pos, p) \
-    pos = 0xfd; \
+    pos = VOICE_CODE_END; \
     p = (text) + pos; \
     if (*p == '@' && strlen(text) - 1 == pos) { \
         do p += -1; while (*p != '@'); \
         p--; \
         while (*p == ' ') p--; \
         p[1] = 0; \
-        p[2] = 0x7f; \
+        p[2] = CUT_MARK; \
     }
 
 /** @brief Offers the responses of a situation, lets the player choose, speaks the reply and runs its change-acts and results.
@@ -388,7 +393,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
         voice_group = -1;
         voice_subgroup = -1;
         voice_id = -1;
-        int escape = 0xfd;
+        int escape = VOICE_CODE_END;
         p = texts[choice] + escape;
         if (*p == '@' && ((signed char *)p)[1] == 0) {
             if ((bool)isdigit(p[-4])) { /* as bool: the original tests the table byte directly */
@@ -415,7 +420,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
     }
     if (*texts[choice]) {
         if (speaker_object != 0)
-            sound_set_pan(0, (speaker_object->x - 0x140) * 0x4c + 0x8000);
+            sound_set_pan(0, PAN_AT(speaker_object->x));
         newwins_run_window_events(&g_main_window, RUN_ONCE_RESTING);
         TalkWindow *bubble = new (CONVERSE_FILE, 0x17e) TalkWindow(DIALOG_CENTRE, texts[choice], speaker,
             talk_format_voice_name(0, speaker, voice_group, voice_subgroup, voice_id), g_talk_animation, g_idle_animation);
@@ -431,7 +436,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
         line[1] = (*conv_ref)->id;
         entry[0] = situation;
         entry[1] = response->id;
-        entry[2] = speaker >= 0x10 ? 0xff : speaker;
+        entry[2] = speaker >= CREW_IDS ? NOT_CREW : speaker;
         entry[3] = 0;
         g_replay_used += REPLAY_LINE_BYTES;
     }
@@ -448,7 +453,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
         strcpy(reply, response->texts->text);
         text_count--;
         int length = strlen(response->texts->text);
-        if (length < 0xfd || response->texts->text[0xfd] != '>') {
+        if (length < VOICE_CODE_END || response->texts->text[VOICE_CODE_END] != '>') {
             if (text_count) {
                 int pick = (rand() >> 3) % (text_count + 1);
                 while (pick--)
@@ -498,7 +503,7 @@ int converse_run_situation(Conversation **conv_ref, int situation, int speaker, 
                     }
                 }
                 if (responder != 0)
-                    sound_set_pan(0, (responder->x - 0x140) * 0x4c + 0x8000);
+                    sound_set_pan(0, PAN_AT(responder->x));
                 newwins_run_window_events(&g_main_window, RUN_ONCE_RESTING);
                 TalkWindow *bubble = new (CONVERSE_FILE, 0x1fa) TalkWindow(DIALOG_CENTRE, reply, who,
                     talk_format_voice_name(0, who, text->voice.group, text->voice.subgroup, text->voice.id), talk, idle);
@@ -1107,7 +1112,7 @@ char *converse_replay_text(int index)
                         STRIP_VOICE_CODES(response->text, pos, q);
                         char name[200];
                         if (*response->text) {
-                            sprintf(name, "%s:", entry[2] < 0x10 ? object_find(entry[2])->name : "Chorus");
+                            sprintf(name, "%s:", entry[2] < CREW_IDS ? object_find(entry[2])->name : "Chorus");
                             converse_copy_response_text(name, &buffer, &used, &capacity);
                             buffer[used - 1] = ' ';
                             converse_copy_response_text(response->text, &buffer, &used, &capacity);

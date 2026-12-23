@@ -166,31 +166,31 @@ void SHIPUNIT::set_target_by_type(int key, int amount)
 void reactor_warning(int side, int countdown, unsigned int stage)
 {
   switch (stage) {   /* plain numbers: seconds left */
-  case 0x1d:
-  case 0x1e:
-  case 0x1f:
+  case 29:
+  case 30:
+  case 31:
     sound_cue_play(CUE_SOUND_BREACH, 0);
     sound_cue_queue(CUE_WARNING, 0);
     if (side == 1)
       sound_cue_queue(CUE_CORE_BREACH_IMMINENT, 0);
     break;
-  case 0x13:
-  case 0x14:
-  case 0x15:
+  case 19:
+  case 20:
+  case 21:
     sound_cue_play(CUE_SOUND_BREACH, 0);
     sound_cue_queue(CUE_WARNING, 0);
     sound_cue_queue(CUE_REACTORS_FAILING, 0);
     break;
-  case 0xe:
-  case 0xf:
-  case 0x10:
+  case 14:
+  case 15:
+  case 16:
     sound_cue_play(CUE_SOUND_BREACH, 0);
     sound_cue_queue(CUE_WARNING, 0);
     sound_cue_queue(CUE_CORE_EJECT_30_SECONDS, 0);
     break;
   case 9:
-  case 0xa:
-  case 0xb:
+  case 10:
+  case 11:
     sound_cue_play(CUE_SOUND_BREACH, 0);
     sound_cue_queue(CUE_WARNING, 0);
     sound_cue_queue(CUE_REACTORS_CRITICAL, 0);
@@ -215,19 +215,19 @@ void reactor_warning(int side, int countdown, unsigned int stage)
   default:
     break;
   }
-  if (countdown <= 0x34 && countdown > 0x2f) {
+  if (countdown <= 52 && countdown > 47) {
     sound_cue_play(CUE_SOUND_BREACH, 1);
     if (side == 1)
       sound_cue_play(CUE_FUSION_50, 1);
     else
       sound_cue_play(CUE_WARP_CORE_50, 1);
-  } else if (countdown < 0x17 && countdown > 0x1b) {   /* never true: a bug of the original, so the 25% warnings are never heard */
+  } else if (countdown < 23 && countdown > 27) {   /* never true: a bug of the original, so the 25% warnings are never heard */
     sound_cue_play(CUE_SOUND_BREACH, 1);
     if (side == 1)
       sound_cue_play(CUE_FUSION_25, 1);
     else
       sound_cue_play(CUE_WARP_CORE_25, 1);
-  } else if (countdown < 0xe && countdown > 0xa) {
+  } else if (countdown < 14 && countdown > 10) {
     sound_cue_play(CUE_SOUND_BREACH, 1);
     if (side == 1)
       sound_cue_play(CUE_FUSION_FAILING, 1);

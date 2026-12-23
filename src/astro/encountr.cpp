@@ -90,8 +90,8 @@ void encountr_schedule_route_triggers(const AstroPoint *origin, AstroCourse *cou
   if (course == 0) {
     sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
   }
-  if (warp > 900) {
-    warp = 1000;
+  if (warp > WARP(9)) {
+    warp = WARP(10);
   }
   warp = warp / 100;
   warp--;

@@ -52,6 +52,10 @@
 #include "results.h"
 #include "cues.h"
 #include "combat_art.h"
+#define DEBRIS_SPIN 2688                 /**< range of the spin of a piece of wreck, */
+#define DEBRIS_SPIN_BACK 1380            /**< which can go either way */
+#define DEBRIS_SPEED 500                 /**< range of the speed added to the ship's own */
+#define DEBRIS_SEEN_TO 375000            /**< distance to which the pieces are drawn */
 #define CLOAK_STEP 0x444                /**< change of the cloak level at a time: 15 steps */
 #define STARDATE_DIGITS 8               /**< digits of the counter */
 #define EXPLOSION_ANIMS 4               /**< boom sprites */
@@ -834,7 +838,7 @@ void fx_ship_destroyed(CombatShip *ship)
         }
       }
       levels = (ObjectRec *)mem_alloc(2 * sizeof(ObjectRec),"OBJLIST","..\\space\\fx.cpp",0x2c4);
-      levels->distance = 0x5b8d8;
+      levels->distance = DEBRIS_SEEN_TO;
       levels->draw_flags = mesh_owner;
       levels->model = (Model *)mesh_resource;
       levels[1].distance = 0;
@@ -848,18 +852,18 @@ void fx_ship_destroyed(CombatShip *ship)
       else {
         FATAL_ERROR("No material.", "..\\space\\fx.cpp", 0x2d7);
       }
-      effect->spin[piece][0] = util_random_below(0xa80) - 0x564;
-      effect->spin[piece][1] = util_random_below(0xa80) - 0x564;
-      effect->spin[piece][2] = util_random_below(0xa80) - 0x564;
+      effect->spin[piece][0] = util_random_below(DEBRIS_SPIN) - DEBRIS_SPIN_BACK;
+      effect->spin[piece][1] = util_random_below(DEBRIS_SPIN) - DEBRIS_SPIN_BACK;
+      effect->spin[piece][2] = util_random_below(DEBRIS_SPIN) - DEBRIS_SPIN_BACK;
       effect->rotations[piece][0] = ship->motion.angles[0];
       effect->rotations[piece][1] = ship->motion.angles[1];
       effect->rotations[piece][2] = ship->motion.angles[2];
       effect->positions[piece][0] = ship->motion.position[0];
       effect->positions[piece][1] = ship->motion.position[1];
       effect->positions[piece][2] = ship->motion.position[2];
-      effect->velocities[piece][0] = ship->motion.velocity[0] * debris_inherited_speed + ((int)util_random_below(500) - 250.0);
-      effect->velocities[piece][1] = ship->motion.velocity[1] * debris_inherited_speed + ((int)util_random_below(500) - 250.0);
-      effect->velocities[piece][2] = ship->motion.velocity[2] * debris_inherited_speed + ((float)(int)util_random_below(500) - 250.0);
+      effect->velocities[piece][0] = ship->motion.velocity[0] * debris_inherited_speed + ((int)util_random_below(DEBRIS_SPEED) - DEBRIS_SPEED / 2.0);
+      effect->velocities[piece][1] = ship->motion.velocity[1] * debris_inherited_speed + ((int)util_random_below(DEBRIS_SPEED) - DEBRIS_SPEED / 2.0);
+      effect->velocities[piece][2] = ship->motion.velocity[2] * debris_inherited_speed + ((float)(int)util_random_below(DEBRIS_SPEED) - DEBRIS_SPEED / 2.0);
       vec_to_renderer((float *)(&effect->parts[piece]),ship->motion.position);
       object_set_angles(&effect->parts[piece], effect->rotations[piece][0], effect->rotations[piece][1], effect->rotations[piece][2]);
       if (model_scale != 0.0f) {

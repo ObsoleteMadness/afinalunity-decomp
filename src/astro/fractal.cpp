@@ -23,9 +23,11 @@
 #include "draft_compat.h"
 #include "globe.h"
 #include "astro_codes.h"
+#define MAP_WIDTH 256                    /**< a planet's map: once round it, */
+#define MAP_HEIGHT 168                   /**< pole to pole */
 #define HUE_CIRCLE 240                  /**< all the hues */
 #define HUE_SIXTH (HUE_CIRCLE / 6)
-#define MAP_BYTES (256 * 168)           /**< of a planet's surface map; its size comes before it (4 bytes) */
+#define MAP_BYTES (MAP_WIDTH * MAP_HEIGHT)           /**< of a planet's surface map; its size comes before it (4 bytes) */
 #define DETAIL_HUE_RAMP 8000            /**< PlanetLook::detail: the palette is a ramp between two colours; below it, a preset */
 #define PLANET_COLOURS 128
 #define GLOBE_RADIUS 60                 /**< of the picture of a planet, in pixels */
@@ -54,10 +56,10 @@ void PlanetGlobe::plasma()
   g_fractal_roughness = g_fractal_scale * 8.0f;
   g_fractal_level = 0x12;
   *g_fractal_map = FRACTAL_RANDOM() + 1;
-  g_fractal_map[MAP_ROW(this->width) - 0x100] = FRACTAL_RANDOM() + 1;
+  g_fractal_map[MAP_ROW(this->width) - MAP_WIDTH] = FRACTAL_RANDOM() + 1;
   g_fractal_map[this->width - 1] = *g_fractal_map;
   g_fractal_map[MAP_ROW(this->width) + this->width - 0x101] =
-      g_fractal_map[MAP_ROW(this->width) - 0x100];
+      g_fractal_map[MAP_ROW(this->width) - MAP_WIDTH];
   awayteam_pump(1);
   encountr_fractal_subdivide(0, 0, this->width - 1, this->width - 1);
   awayteam_pump(1);
@@ -94,8 +96,8 @@ void PlanetGlobe::generate(char show)
   PlanetLook *cls;
   int class_index;
 
-  this->width = 0x100;
-  this->height = 0xa8;
+  this->width = MAP_WIDTH;
+  this->height = MAP_HEIGHT;
   this->depth = 3;
   g_fractal_width = this->width;
   g_fractal_height = this->height;
@@ -616,12 +618,12 @@ void PlanetGlobe::smooth(unsigned char *dst)
     for (x = 0; x < this->width; x++) {
       x1 = x;
       sum = g_fractal_map[MAP_ROW(y) + x1];
-      sum += g_fractal_map[MAP_ROW(y) + x1 + 0x100];
+      sum += g_fractal_map[MAP_ROW(y) + x1 + MAP_WIDTH];
       x1++;
       if (x1 == this->width)
         x1 -= this->width;
       sum += g_fractal_map[MAP_ROW(y) + x1];
-      sum += g_fractal_map[x1 + MAP_ROW(y) + 0x100];
+      sum += g_fractal_map[x1 + MAP_ROW(y) + MAP_WIDTH];
       *out++ = sum >> 2;
     }
   }
@@ -738,7 +740,7 @@ void PlanetGlobe::banded()
     prev = next;
   }
   p0 = g_fractal_map;
-  p1 = g_fractal_map + 0x100;
+  p1 = g_fractal_map + MAP_WIDTH;
   r = crt_rand();
   r &= 3;
   mask = (1 << r) - 1;
@@ -975,7 +977,7 @@ void PlanetGlobe::render(char background)
     rows = &this->surface_rows[GLOBE_RADIUS - 1];
     for (y = 0; y < GLOBE_RADIUS; y++) {
       src = this->texture_rows[GLOBE_RADIUS - 1 - y];
-      row = 0xa8 - *rows--;
+      row = MAP_HEIGHT - *rows--;
       GLOBE_ROW();
     }
   } else {
@@ -988,7 +990,7 @@ void PlanetGlobe::render(char background)
     rows = &this->surface_rows[GLOBE_RADIUS - 1];
     for (y = 0; y < GLOBE_RADIUS; y++) {
       src = this->texture_rows[GLOBE_RADIUS - 1 - y];
-      row = 0xa8 - *rows--;
+      row = MAP_HEIGHT - *rows--;
       GLOBE_ROW_OVER();
     }
   }
@@ -1011,8 +1013,8 @@ void PlanetGlobe::alloc_surface()
   size = 0x10004;
   this->pixels = (unsigned char *)mem_alloc(size, "fract", "..\\astro\\fractal.cpp", 0x8bc);
   p = (short *)this->pixels;
-  *p++ = 0x100;
-  *p++ = 0xa8;
+  *p++ = MAP_WIDTH;
+  *p++ = MAP_HEIGHT;
 }
 
 /** @brief Frees the generator's work buffer.
@@ -1073,7 +1075,7 @@ void PlanetGlobe::remap_surface()
     b = this->palette[i][2];
     g = this->palette[i][1];
     r = this->palette[i][0];
-    for (j = 0; j < 0x100; j++) {
+    for (j = 0; j < MAP_WIDTH; j++) {
       distance = 0;
       d = r - *p++;
       if (d < 0)
@@ -1143,7 +1145,10 @@ void fractal_euler_matrix(short yaw, short pitch, short roll, float *m)
 
 /** Angles: 0x4000 is a full turn. */
 #define QUARTER_TURN 0x1000
-extern float g_quarter_sine[0x1001];   /**< DOS 0x15c4f4: sin over a quarter turn (0x1000 steps) */
+#define HALF_TURN 0x2000
+#define THREE_QUARTER_TURN 0x3000
+#define FULL_TURN 0x4000
+extern float g_quarter_sine[QUARTER_TURN + 1];   /**< DOS 0x15c4f4: sin over a quarter turn (0x1000 steps) */
 
 /** Sine and cosine of an angle (0x4000 = a full turn) from the quarter-wave table, by quadrant.
  *  @note DOS VA 0x5b2fa [asm]. */
@@ -1152,17 +1157,17 @@ void fractal_sin_cos(float *sine, float *cosine, short angle)
   angle &= ANGLE_MASK;
   if ((short)(angle & QUARTER_TURN)) {
     if ((short)(angle & HALF_TURN)) {
-      *sine = -g_quarter_sine[angle - 0x3000];
-      *cosine = g_quarter_sine[0x4000 - angle];
+      *sine = -g_quarter_sine[angle - THREE_QUARTER_TURN];
+      *cosine = g_quarter_sine[FULL_TURN - angle];
     } else {
-      *sine = g_quarter_sine[angle - 0x1000];
-      *cosine = -g_quarter_sine[0x2000 - angle];
+      *sine = g_quarter_sine[angle - QUARTER_TURN];
+      *cosine = -g_quarter_sine[HALF_TURN - angle];
     }
   } else if ((short)(angle & HALF_TURN)) {
-    *sine = -g_quarter_sine[0x3000 - angle];
-    *cosine = -g_quarter_sine[angle - 0x2000];
+    *sine = -g_quarter_sine[THREE_QUARTER_TURN - angle];
+    *cosine = -g_quarter_sine[angle - HALF_TURN];
   } else {
-    *sine = g_quarter_sine[0x1000 - angle];
+    *sine = g_quarter_sine[QUARTER_TURN - angle];
     *cosine = g_quarter_sine[angle];
   }
 }
@@ -1185,11 +1190,11 @@ short fractal_atan(int a, int b)
 
   if (a < b) {
     angle = (a << TURN_BITS) / b;
-    angle += (0x4000 - angle) * angle / 0xb400;
+    angle += (FULL_TURN - angle) * angle / 0xb400;
     angle >>= 3;
   } else {
     angle = (b << TURN_BITS) / a;
-    angle += (0x4000 - angle) * angle / 0xb400;
+    angle += (FULL_TURN - angle) * angle / 0xb400;
     angle = QUARTER_TURN - (angle >> 3);
   }
   return angle;
@@ -1237,11 +1242,11 @@ short fractal_atan2(int x, int y)
     } else {
       if (xneg) {
         if (yneg)
-          angle += 0x2000;
+          angle += HALF_TURN;
         else
-          angle = 0x4000 - angle;
+          angle = FULL_TURN - angle;
       } else if (yneg) {
-        angle += 0x1000;
+        angle += QUARTER_TURN;
       }
       return angle;
     }

@@ -33,6 +33,7 @@
 #include "newwins.h"
 #include "codes.h"
 #include "object_codes.h"
+#include "screen_size.h"
 #define ADVICE_LEVEL_NONE 3             /**< the text after it is no advice */
 #define OTHER_SPEAKER 15                /**< anybody who is not of the crew */
 /* How well a remark of the failure table fits what was tried: the highest sum is spoken. */
@@ -78,7 +79,7 @@ void Object::show_line(char *text, char *voice)
     return;
   }
   if (text != 0) {
-    sound_set_pan(0, (this->x - 0x140) * 0x4c + 0x8000);
+    sound_set_pan(0, PAN_AT(this->x));
     TalkWindow *bubble = new (TALK_FILE, 0x4b) TalkWindow(
       g_screen_width >> 1, g_screen_height >> 1, text, this->id, voice, -1, -1);
     newwins_run_window_events(bubble, RUN_LOOP_RESTING);
@@ -236,7 +237,7 @@ void talk_dispatch_line(int world, Object *actor, int speaker_id, char *str,
     tricord_run(g_vmstate->world, atoi(str + 1));
     break;
   case '|':
-    sound_set_pan(0, (speaker_obj->x - 0x140) * 0x4c + 0x8000);
+    sound_set_pan(0, PAN_AT(speaker_obj->x));
     {
       TalkWindow *bubble = new (TALK_FILE, 0xf6) TalkWindow(
         g_screen_width >> 1, g_screen_height >> 1, str + 1, speaker_id,
@@ -247,7 +248,7 @@ void talk_dispatch_line(int world, Object *actor, int speaker_id, char *str,
     }
     break;
   default:
-    sound_set_pan(0, (speaker_obj->x - 0x140) * 0x4c + 0x8000);
+    sound_set_pan(0, PAN_AT(speaker_obj->x));
     {
       TalkWindow *bubble = new (TALK_FILE, 0x101) TalkWindow(
         g_screen_width >> 1, g_screen_height >> 1, str, speaker_id,

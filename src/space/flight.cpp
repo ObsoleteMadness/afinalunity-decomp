@@ -36,6 +36,9 @@
 #include "draft_compat.h"
 #include "sprite.h"
 #include "cues.h"
+#define WARP_LEAST_PERCENT 25            /**< reactors and engines need this much to go to warp, */
+#define WARP_LEAST_NACELLE 200           /**< and each nacelle this power */
+#define WARP_BLAME_PERCENT 50            /**< a failed attempt names the ones below this */
 /** The history of the four steering channels: four samples, the newest first, each with the smoothed and the raw values. */
 #define SAMPLE_FLOATS 8
 #define SMOOTH(age, channel) history[(age) * SAMPLE_FLOATS + (channel)]
@@ -351,27 +354,27 @@ void flight_combined_reactor_output(CombatShip *ship)
   }
   if (isEnterprise) {
     reactorPct = ship_power_percent(shipData);
-    if (reactorPct < 25) {
+    if (reactorPct < WARP_LEAST_PERCENT) {
       failed = 1;
     }
     drivePct = ship_engines_percent(shipData);
-    if (drivePct < 25) {
+    if (drivePct < WARP_LEAST_PERCENT) {
       failed = 1;
     }
   }
   else {
     reactorPct = shipData->reactor_power_percent();
-    if (reactorPct < 25) {
+    if (reactorPct < WARP_LEAST_PERCENT) {
       failed = 1;
     }
     drivePct = shipData->other_engines_percent();
-    if (drivePct < 25) {
+    if (drivePct < WARP_LEAST_PERCENT) {
       failed = 1;
     }
   }
   nacelle1 = shipData->units[ENT_PORT_WARP].power;
   nacelle2 = shipData->units[ENT_STARBOARD_WARP].power;
-  if (nacelle1 < 200 || nacelle2 < 200) {
+  if (nacelle1 < WARP_LEAST_NACELLE || nacelle2 < WARP_LEAST_NACELLE) {
     failed = 1;
   }
   warpDist = nacelle1 * 30 + nacelle2 * 30 + drivePct * 100 + reactorPct * 300;
@@ -381,10 +384,10 @@ void flight_combined_reactor_output(CombatShip *ship)
         audio_cue_schedule(CUE_SOUND_WARNING_C, SECONDS(1), 0);
         audio_cue_schedule(CUE_NOT_ENOUGH_POWER, SECONDS(2), 1);
         scanner_add_message(ship->slot, "Warp engage failed.");
-        if (reactorPct < 50) {
+        if (reactorPct < WARP_BLAME_PERCENT) {
           scanner_add_message(ship->slot, "Combined reactor output inadequate.");
         }
-        if (drivePct < 50) {
+        if (drivePct < WARP_BLAME_PERCENT) {
           scanner_add_message(ship->slot, "Combined drive output inadequate.");
         }
       }

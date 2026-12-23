@@ -72,6 +72,15 @@ extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 
 #include "bridge_sounds.h"
 #include "combat_art.h"
+#include "screen_size.h"
+#define PREVIEW_LEFT 399                 /**< the flying ship beside the key list */
+#define PREVIEW_TOP 128
+#define PREVIEW_WIDTH 148
+#define PREVIEW_HEIGHT 141
+#define ARROW_LEFT 407                   /**< how far the arrows on the preview's edges wander */
+#define ARROW_RIGHT 539
+#define ARROW_TOP 136
+#define ARROW_BOTTOM 261
 /** The three upright lines of the key list. */
 #define DRAW_KEY_LIST_LINES() \
   screen_draw_vline(KEY_LIST_LEFT,KEY_LIST_HIGH,COLOR_BLUE_2); \
@@ -306,13 +315,13 @@ void help_draw_screen(void)
   cpputils_fill_rect(PREVIEW_INSIDE,0);
   help_draw_bindings();
   DRAW_KEY_LIST_LINES();
-  g_space_view.left = 399;
-  g_space_view.top = 0x80;
-  g_space_view.right = 0x223;
-  g_space_view.bottom = 0x10d;
-  g_space_view.width = 0x94;
-  g_space_view.height = 0x8d;
-  g_space_view.pixel_offset = g_space_view.top * 0x280 + g_space_view.left;
+  g_space_view.left = PREVIEW_LEFT;
+  g_space_view.top = PREVIEW_TOP;
+  g_space_view.right = PREVIEW_LEFT + PREVIEW_WIDTH;
+  g_space_view.bottom = PREVIEW_TOP + PREVIEW_HEIGHT;
+  g_space_view.width = PREVIEW_WIDTH;
+  g_space_view.height = PREVIEW_HEIGHT;
+  g_space_view.pixel_offset = g_space_view.top * SCREEN_WIDTH + g_space_view.left;
   help_setup_viewport();
   camera_set_scale(g_space_view_scale);
   viewport_set(0,0,1.0f,1.0f,0.5f,0.5f,FIELD_OF_VIEW);  /* scale 1.0, center 0.5 as floats */
@@ -428,7 +437,7 @@ void help_run_flight_preview(void)
   memcpy(g_help_bindings_backup,g_help_bindings,KEY_BINDING_BYTES);
   PLACE_PREVIEW_SHIP();
   for (index = 0; (int)index < PREVIEW_STARS; index++) {
-    stars[index] = (util_random_below(g_space_view.width) + 399) * 0x10000 | util_random_below(g_space_view.height) + 0x80;
+    stars[index] = (util_random_below(g_space_view.width) + PREVIEW_LEFT) * 0x10000 | util_random_below(g_space_view.height) + PREVIEW_TOP;
   }
   g_help_view_scale = g_space_view_scale;
   g_help_gouraud_on = g_stars_disabled == 0;
@@ -479,22 +488,22 @@ void help_run_flight_preview(void)
       if (next_x_step_tick < g_game_clock) {
         next_x_step_tick = g_game_clock + util_random_below(SECOND_PART(4));
         sprite_x += x_step;
-        sprite_x = MAX(sprite_x, 0x197);
-        sprite_x = MIN(sprite_x, 0x21b);
+        sprite_x = MAX(sprite_x, ARROW_LEFT);
+        sprite_x = MIN(sprite_x, ARROW_RIGHT);
       }
       screen_draw_image_clipped(0x21e,sprite_y,g_space_env->art[ART_EDGE_RIGHT]);
       if (next_y_step_tick < g_game_clock) {
         next_y_step_tick = g_game_clock + util_random_below(SECOND_PART(4));
         sprite_y += y_step;
-        sprite_y = MAX(sprite_y, 0x88);
-        sprite_y = MIN(sprite_y, 0x105);
+        sprite_y = MAX(sprite_y, ARROW_TOP);
+        sprite_y = MIN(sprite_y, ARROW_BOTTOM);
       }
       if (next_x_direction_tick < g_game_clock) {
-        ((int)util_random_below(100) > 0x32) ? (x_step = -2) : (x_step = 2);
+        ((int)util_random_below(100) > 50) ? (x_step = -2) : (x_step = 2);
         next_x_direction_tick = g_game_clock + util_random_below(SECONDS(4));
       }
       if (next_y_direction_tick < g_game_clock) {
-        ((int)util_random_below(100) > 0x32) ? (y_step = -2) : (y_step = 2);
+        ((int)util_random_below(100) > 50) ? (y_step = -2) : (y_step = 2);
         next_y_direction_tick = g_game_clock + util_random_below(SECONDS(4));
       }
     }
@@ -540,9 +549,9 @@ void help_run_flight_preview(void)
     }
     if (mouse.active) {
       if (mouse.x > 0x55 && mouse.x < 0xff &&
-          mouse.y > 0x74 && mouse.y < 0x154) {
-        selected_binding = mouse.y - 0x74;
-        selected_binding /= 0xe;
+          mouse.y > KEY_LIST_TOP && mouse.y < KEY_LIST_BOTTOM) {
+        selected_binding = mouse.y - KEY_LIST_TOP;
+        selected_binding /= KEY_ROW_HEIGHT;
         help_play_sound(1);
         help_draw_bindings();
         if (selected_binding < 0 || COMMAND_COUNT < selected_binding) {
@@ -1111,7 +1120,7 @@ void help_setup_viewport(void)
 {
   g_screen_bpp = 1;
   g_colour_mode = 0;
-  g_screen_pitch = 0x280;
+  g_screen_pitch = SCREEN_WIDTH;
   g_canvas_width = g_space_view.width;
   g_canvas_height = g_space_view.height;
   g_screen_aspect = 1.0;

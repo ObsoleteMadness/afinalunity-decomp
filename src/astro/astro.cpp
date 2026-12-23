@@ -3297,9 +3297,9 @@ void astro_draw_sector_view(void)
   ScreenPoint screen_pt(MAP_CENTRE);
 
   /* Center the sector projection at the midpoint of the 20x20x20 sector cube. */
-  origin.x = g_astro_screen.space_cell.x * SECTOR_UNITS_PER_CELL + 10;
-  origin.y = g_astro_screen.space_cell.y * SECTOR_UNITS_PER_CELL + 10;
-  origin.z = g_astro_screen.space_cell.z * SECTOR_UNITS_PER_CELL + 10;
+  origin.x = g_astro_screen.space_cell.x * SECTOR_UNITS_PER_CELL + SECTOR_UNITS_PER_CELL / 2;
+  origin.y = g_astro_screen.space_cell.y * SECTOR_UNITS_PER_CELL + SECTOR_UNITS_PER_CELL / 2;
+  origin.z = g_astro_screen.space_cell.z * SECTOR_UNITS_PER_CELL + SECTOR_UNITS_PER_CELL / 2;
   astgrid_set_view(g_astro_screen.azimuth, g_astro_screen.elevation, &origin,ScreenPoint(screen_pt),0xd2);
   origin.x -= 10;
   origin.y -= 10;
@@ -3472,9 +3472,9 @@ void astro_draw_sector_view(void)
     astro_draw_sector_cursor();
   }
   if (grid_flag != 0 && !grid_behind) {
-    origin.x = g_astro_screen.space_cell.x * SECTOR_UNITS_PER_CELL + 10;
-    origin.y = g_astro_screen.space_cell.y * SECTOR_UNITS_PER_CELL + 10;
-    origin.z = g_astro_screen.space_cell.z * SECTOR_UNITS_PER_CELL + 10;
+    origin.x = g_astro_screen.space_cell.x * SECTOR_UNITS_PER_CELL + SECTOR_UNITS_PER_CELL / 2;
+    origin.y = g_astro_screen.space_cell.y * SECTOR_UNITS_PER_CELL + SECTOR_UNITS_PER_CELL / 2;
+    origin.z = g_astro_screen.space_cell.z * SECTOR_UNITS_PER_CELL + SECTOR_UNITS_PER_CELL / 2;
     origin.x -= 10;
     origin.y -= 10;
     origin.z -= 10;
@@ -4403,7 +4403,7 @@ void astro_build_space_boxes(void)
       if (object == 0) {
         sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
       }
-      box->loc.sector = (object->universe.y / 20) * 8 + object->universe.x / 20 + (object->universe.z / 20) * 64;
+      box->loc.sector = (object->universe.y / SECTOR_UNITS_PER_CELL) * 8 + object->universe.x / SECTOR_UNITS_PER_CELL + (object->universe.z / SECTOR_UNITS_PER_CELL) * 64;
       box->special = *entry;
       box->w = 9;
       box->h = 5;

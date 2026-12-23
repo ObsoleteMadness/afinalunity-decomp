@@ -29,6 +29,8 @@
 #include "resmgr.h"
 #include "globe.h"
 #include "phaser_beam.h"
+#define FLASH_HALF_WIDTH 56              /**< the beam's window reaches at least this far around its start */
+#define FLASH_HALF_HEIGHT 48
 
 /** Array form of the tagged allocator (util_alloc_zeroed_array). */
 void *operator new[](size_t size, const char *file, int line);
@@ -63,7 +65,7 @@ AstroPlace *astro_place_ctor(AstroPlace *place);   /* DOS 0x509c8: the construct
 extern AstroPlace g_static_coord_pair;  /**< DOS 0x210338 */
 
 
-/** @brief Opens a child window over the area the phaser beam can cover (both ends, and at least 0x38 x 0x30 pixels around the target) and hooks its redraw.
+/** @brief Opens a child window over the area the phaser beam can cover (both ends, and at least 0x38 x 0x30 pixels around its start) and hooks its redraw.
  *  @return the window.
  *  @note [asm] DOS VA 0x41d43, 374 bytes. */
 NewwinsWindow *phasanim_open_beam_window(ScreenPoint *from,ScreenPoint *to)
@@ -99,10 +101,10 @@ NewwinsWindow *phasanim_open_beam_window(ScreenPoint *from,ScreenPoint *to)
     top = bottom;
     bottom = swap_y;
   }
-  min_x = origin_x - 0x38;
-  max_x = origin_x + 0x38;
-  min_y = origin_y - 0x30;
-  max_y = origin_y + 0x30;
+  min_x = origin_x - FLASH_HALF_WIDTH;
+  max_x = origin_x + FLASH_HALF_WIDTH;
+  min_y = origin_y - FLASH_HALF_HEIGHT;
+  max_y = origin_y + FLASH_HALF_HEIGHT;
   if (left > min_x)
     left = min_x;
   if (right < max_x)

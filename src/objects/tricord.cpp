@@ -45,6 +45,11 @@ extern TricordPicture *g_tricord_picture;  /**< DOS 0x21008c */
 /** Phaser/beam animation state block initialised by phasanim_load_impact_images at start-up. [inf] (DOS 0x2101c0) */
 
 #include "bridge_sounds.h"
+#define TRICORDER_ROW_HEIGHT 20          /**< a line of the tricorder's text */
+/** How many lines fit in the tricorder's text window. */
+#define TRICORDER_ROWS ((g_tricord_log_window->inner.bottom - g_tricord_log_window->inner.top - 16) / TRICORDER_ROW_HEIGHT + 1)
+#define PICTURE_SPACE 22                 /**< room left around a picture, so the text below starts on a whole line */
+#define READINGS_PER_WORLD 10000         /**< a reading is world * this + its number */
 
 /* Places on the screen: left, top, right, bottom (or left, top). */
 #define PAGE_UP_BUTTON 0x30, 0x76, 0x4a, 0x9c
@@ -147,7 +152,7 @@ int tricord_mode_switch(NewwinsWindow *window,WinHandler *event)
     }
     g_tricord_topics = 0x0;
     g_tricord_picture = 0;
-    g_tricord_visible_rows = ((g_tricord_log_window->inner.bottom - g_tricord_log_window->inner.top) + -0x10) / 0x14 + 1;
+    g_tricord_visible_rows = TRICORDER_ROWS;
     g_tricord_active = g_tricord_active == 0;
     if (g_tricord_active != 0) {
       char * text;
@@ -184,7 +189,7 @@ int tricord_page_up(void)
 {
   int rows;
 
-  rows = (g_tricord_log_window->inner.bottom - g_tricord_log_window->inner.top + -0x10) / 0x14 + 1;
+  rows = TRICORDER_ROWS;
   if (g_tricord_page_top >= 0) {
     char **item;
     int n;
@@ -219,12 +224,12 @@ int tricord_page_down(void)
 {
   int rows;
 
-  rows = ((g_tricord_log_window->inner.bottom - g_tricord_log_window->inner.top) + -0x10) / 0x14 + 1;
+  rows = TRICORDER_ROWS;
   if (g_tricord_page_top == 0) {
     rows = g_tricord_visible_rows;
   }
   else {
-    rows = ((g_tricord_log_window->inner.bottom - g_tricord_log_window->inner.top) + -0x10) / 0x14 + 1;
+    rows = TRICORDER_ROWS;
   }
   if (g_tricord_page_top != g_tricord_page_prev) {
     sound_play(g_bridge_sounds[SOUND_BUTTON],sound_get_volume());
@@ -245,7 +250,7 @@ int tricord_page_down(void)
     regions_count_replay_pages(); \
   } \
   else { \
-    tricord_show_reading(g_tricord_log[g_tricord_scroll].code / 10000, g_tricord_log[g_tricord_scroll].code % 10000); \
+    tricord_show_reading(g_tricord_log[g_tricord_scroll].code / READINGS_PER_WORLD, g_tricord_log[g_tricord_scroll].code % 10000); \
   }
 
 /** Drops the text in the log window and shows as many rows as fit. */
@@ -254,7 +259,7 @@ int tricord_page_down(void)
     univrtns_free_lines(g_tricord_topics); \
     g_tricord_topics = 0x0; \
     g_tricord_picture = 0; \
-    g_tricord_visible_rows = ((g_tricord_log_window->inner.bottom - g_tricord_log_window->inner.top) + -0x10) / 0x14 + 1; \
+    g_tricord_visible_rows = TRICORDER_ROWS; \
   }
 
 /** One entry of the tricorder reading log (8 bytes); `code` packs two numbers as a*10000+b. */
@@ -322,7 +327,7 @@ int tricord_draw_page(void)
     return EVENT_PASS_ON;
   }
   y = g_tricord_log_window->rect.top + 8;
-  rows = (g_tricord_log_window->inner.bottom - g_tricord_log_window->inner.top - 0x10) / 0x14 + 1;
+  rows = TRICORDER_ROWS;
   if (g_tricord_picture != 0 && g_tricord_page_top == 0) {
     TricordPicture *picture;
     int width;
@@ -338,14 +343,14 @@ int tricord_draw_page(void)
     rows = g_tricord_visible_rows;
   }
   else {
-    rows = (g_tricord_log_window->inner.bottom - g_tricord_log_window->inner.top - 0x10) / 0x14 + 1;
+    rows = TRICORDER_ROWS;
   }
   for (row = 0; row < rows; ++row) {
     if (*line == 0) {
       break;
     }
     screen_draw_text(g_tricord_log_window->rect.left + 4,y,*line++);
-    y += 0x14;
+    y += TRICORDER_ROW_HEIGHT;
   }
   {
   char text[12];
@@ -437,12 +442,12 @@ void tricord_show_reading(int world_id, int entry_id)
   }
   g_tricord_last_index = g_tricord_entry_count - 1;
   if (entry_id != -1) {
-    entry_id += world_id * 10000;
+    entry_id += world_id * READINGS_PER_WORLD;
     g_tricord_reading = (ComputerDbEntry *)g_computer_screen->record_reading(entry_id);
     list = (TricordEntryList *)g_computer_screen->reading_list();
     g_tricord_entry_count = 0;
     for (idx = 0; idx < list->count; idx++) {
-      if (list->entries[idx].record / 10000 == world_id) {
+      if (list->entries[idx].record / READINGS_PER_WORLD == world_id) {
         g_tricord_entries[g_tricord_entry_count++] = list->entries[idx];
       }
     }
@@ -462,18 +467,18 @@ void tricord_show_reading(int world_id, int entry_id)
     univrtns_free_lines(g_tricord_topics);
     g_tricord_topics = 0;
     g_tricord_picture = 0;
-    g_tricord_visible_rows = (g_tricord_log_window->inner.bottom - g_tricord_log_window->inner.top - 0x10) / 0x14 + 1;
+    g_tricord_visible_rows = TRICORDER_ROWS;
   }
   if (g_tricord_reading != 0) {
     g_tricord_topics = (char **)g_computer_screen->wrap_tricorder_text(g_tricord_reading,
         g_tricord_log_window->inner.right - g_tricord_log_window->inner.left - 8);
     g_tricord_picture = (TricordPicture *)g_tricord_reading->picture;
   }
-  g_tricord_visible_rows = (g_tricord_log_window->inner.bottom - g_tricord_log_window->inner.top - 0x10) / 0x14 + 1;
+  g_tricord_visible_rows = TRICORDER_ROWS;
   if (g_tricord_picture != 0) {
     TricordPicture *picture = g_tricord_picture;
     int height = picture->height;
-    g_tricord_visible_rows -= (height + 0x16) / 0x14;
+    g_tricord_visible_rows -= (height + PICTURE_SPACE) / TRICORDER_ROW_HEIGHT;
   }
   regions_count_replay_pages();
 }
@@ -498,14 +503,14 @@ void tricord_run(int world_id, int entry)
   int group;
   g_tricord_entry_count = 0;
   for (i = 0; i < list->count; i++) {
-    if (list->entries[i].record / 10000 == world_id) {
+    if (list->entries[i].record / READINGS_PER_WORLD == world_id) {
       g_tricord_entries[g_tricord_entry_count++] = list->entries[i];
     }
   }
   if (entry != TRICORD_NO_ENTRY) {
     group = entry > 0 ? entry : -entry;
     for (int k = 9; k >= 0; k--) {
-      if (g_computer_screen->has_reading(world_id * 10000 + group * 10 + k)) {
+      if (g_computer_screen->has_reading(world_id * READINGS_PER_WORLD + group * 10 + k)) {
         tricord_show_reading(world_id,group * 10 + k);
       }
     }

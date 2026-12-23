@@ -37,6 +37,7 @@
 #include "trace.h"
 #include "util.h"
 #include "draft_compat.h"
+#include "screen_size.h"
 #define IMAGE_BY_LINES 0xd              /**< first byte of an image that is packed line by line [inf] */
 #define SHIFT_KEYS 3                    /**< of the BIOS shift state: either shift key, which makes walkers hurry */
 #define LONGEST_HURRY 0x40              /**< updates that the shift key can skip in a row */
@@ -152,8 +153,8 @@ Sprite::Sprite(char *file, int saves_background)
   g_sprite_head = this;
   this->next_sprite = next;
   this->state = SPRITE_SHOWN;
-  this->x = 0x140;
-  this->y = 0xf0;
+  this->x = SCREEN_CENTRE_X;
+  this->y = SCREEN_CENTRE_Y;
   this->offset_x = 0;
   this->offset_y = 0;
   this->mouth_x = 0;
@@ -266,8 +267,8 @@ Sprite::~Sprite()
 void Sprite::place_at(int x,int y,int)
 {
   if (x <= 0 || y <= 0) {
-    x = 0x140;
-    y = 0xf0;
+    x = SCREEN_CENTRE_X;
+    y = SCREEN_CENTRE_Y;
   }
   if (this->state & SPRITE_SPEAKING) {
     this->speech_x = x + SPRITE_SCALE(this, this->offset_x);

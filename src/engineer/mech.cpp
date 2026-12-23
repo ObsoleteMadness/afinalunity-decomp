@@ -93,6 +93,10 @@ extern int g_space_flags;  /**< DOS 0x210df4 */
 #include "bridge_sounds.h"
 #include "engineering_art.h"
 #include "combat_art.h"
+/* The runs of palette colours that turn for the moving lights of the engineering panel: from, to. */
+#define LIGHTS_FORWARD_A 0x77, 0x7f
+#define LIGHTS_BACKWARD 0x72, 0x68
+#define LIGHTS_FORWARD_B 0x48, 0x52
 
 /* Places on the screen: left, top, right, bottom (or left, top). */
 #define UNIT_NAME 100, 0x18d
@@ -385,9 +389,9 @@ uint mech_run_engineering_panels(void)
         }
       }
       if ((redraw_tick < g_game_clock) && (g_reactor_warning_active == 0)) {
-        gl_palette_rotate(0x77,0x7f);
-        gl_palette_rotate(0x72,0x68);
-        gl_palette_rotate(0x48,0x52);
+        gl_palette_rotate(LIGHTS_FORWARD_A);
+        gl_palette_rotate(LIGHTS_BACKWARD);
+        gl_palette_rotate(LIGHTS_FORWARD_B);
         gl_update_diagram_colors(&g_engineering_env->panels[panel_index]);
         if (highlight != 0) {
           gl_panel_light(highlight,highlight_on);

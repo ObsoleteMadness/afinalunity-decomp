@@ -39,6 +39,14 @@
 #include "space_env.h"
 #include "cues.h"
 #include "combat_art.h"
+/* The two places astro_set_ship_place can choose; warping out of a battle leads to the nearer one. */
+#define FIRST_BASE_X 38
+#define FIRST_BASE_Y 63
+#define SECOND_BASE_X 3
+#define SECOND_BASE_Y 90
+#define GLIDE_FRAMES 300                 /**< frames the camera takes to glide to its new place, */
+#define GLIDE_MIDDLE 100                 /**< speeding up after these */
+#define GLIDE_LATE 200
 #define CAMERA_TILT 0x170               /**< 8 degrees */
 #define ORBIT_STEP 0x100                /**< the angle between two frames of an orbit shot: 64 to the turn */
 #define ORBIT_STEPS 63
@@ -221,8 +229,8 @@ void camera_try_warp_out(CombatShip *ship)
     audio_cue_schedule(CUE_NOT_ENOUGH_POWER,SECONDS(2),1);
   }
   else {
-    to_first = sqrt((g_ast_stat->current_space.x - 38) * (g_ast_stat->current_space.x - 38) + (g_ast_stat->current_space.y - 63) * (g_ast_stat->current_space.y - 63) + (g_ast_stat->current_space.z - 25) * (g_ast_stat->current_space.z - 25));
-    to_second = sqrt((g_ast_stat->current_space.x - 3) * (g_ast_stat->current_space.x - 3) + (g_ast_stat->current_space.y - 90) * (g_ast_stat->current_space.y - 90) + (g_ast_stat->current_space.z - 110) * (g_ast_stat->current_space.z - 110));
+    to_first = sqrt((g_ast_stat->current_space.x - FIRST_BASE_X) * (g_ast_stat->current_space.x - FIRST_BASE_X) + (g_ast_stat->current_space.y - FIRST_BASE_Y) * (g_ast_stat->current_space.y - FIRST_BASE_Y) + (g_ast_stat->current_space.z - 25) * (g_ast_stat->current_space.z - 25));
+    to_second = sqrt((g_ast_stat->current_space.x - SECOND_BASE_X) * (g_ast_stat->current_space.x - SECOND_BASE_X) + (g_ast_stat->current_space.y - SECOND_BASE_Y) * (g_ast_stat->current_space.y - SECOND_BASE_Y) + (g_ast_stat->current_space.z - 110) * (g_ast_stat->current_space.z - 110));
     if (to_first > to_second) {
       astro_set_ship_place(1);
     }
@@ -938,12 +946,12 @@ char camera_mode_fly_in(void)
   camera_set_angles_only(g_camera->angle_x, g_camera->angle_y, g_camera->angle_z);
   WRAP_CAMERA_ANGLES();
   g_camera_dist_valid++;
-  if (g_camera_dist_valid < 300) {
+  if (g_camera_dist_valid < GLIDE_FRAMES) {
     step_len = vec_length(diff);
-    if (g_camera_dist_valid > 0xc8) {
+    if (g_camera_dist_valid > GLIDE_LATE) {
       step_len *= CAMERA_GLIDE_RATE_LATE;
     }
-    else if (g_camera_dist_valid > 0x64) {
+    else if (g_camera_dist_valid > GLIDE_MIDDLE) {
       step_len *= CAMERA_GLIDE_RATE_MIDDLE;
     }
     else {

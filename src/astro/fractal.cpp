@@ -884,7 +884,7 @@ void fractal_build_globe_tables(PlanetGlobe *planet)
   short *rows;
 
   for (x = 0; x < 60; x++) {
-    planet->texture_rows[x] = (short *)mem_alloc(0xf0, "fract", "..\\astro\\fractal.cpp", 0x7fe);
+    planet->texture_rows[x] = (short *)mem_alloc(120 * sizeof(short), "fract", "..\\astro\\fractal.cpp", 0x7fe);
     if (planet->texture_rows[x] == 0)
       return;
   }

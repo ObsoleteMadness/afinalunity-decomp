@@ -176,15 +176,9 @@ void fx_detonation_countdown(CombatShip *ship)
 }
 
 extern const char *ship_debris_prefixes[]; /* DOS 0x165840 */
-/** Ship debris mesh and the sprite that owns its rendered parts. */
-struct ExplosionPart : Object3D {
-  char reserved_70[0xc];
-};
-
-
 /** Six moving debris fragments and their timers, models, and owner. */
 struct ShipExplosion {
-  ExplosionPart parts[6];
+  Object3D parts[6];
   ShipBillboard *billboards[6];
   float positions[6][3];
   float velocities[6][3];
@@ -886,7 +880,7 @@ void fx_ship_destroyed(CombatShip *ship)
       effect->velocities[piece][2] = ship->velocity[2] * debris_inherited_speed + ((float)(int)util_random_below(500) - 250.0);
       vec_to_renderer((float *)(&effect->parts[piece]),ship->position);
       object_set_angles(&effect->parts[piece], effect->rotations[piece][0], effect->rotations[piece][1], effect->rotations[piece][2]);
-      if (*(unsigned int *)&model_scale & 0x7fffffff) {
+      if (model_scale != 0.0f) {
         menu_scale_model(&effect->parts[piece],model_scale);
       }
       if (g_ui_mode == 7) {

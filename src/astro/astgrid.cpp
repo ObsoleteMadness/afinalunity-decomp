@@ -673,7 +673,7 @@ void astgrid_project(int world_x, int world_y, int world_z, ListNode *screen_poi
 
 /** @brief Projects a world point and also returns its rotated depth.
  *  @note [asm] DOS VA 0x5402d, 145 bytes. */
-void astgrid_project_with_depth(int world_x, int world_y, int world_z, ListNode *screen_point, int *depth_bits)
+void astgrid_project_with_depth(int world_x, int world_y, int world_z, ListNode *screen_point, float *depth)
 {
   Vec3f rotated;
   float view[3];
@@ -684,7 +684,7 @@ void astgrid_project_with_depth(int world_x, int world_y, int world_z, ListNode 
   view[1] = ((int)g_astgrid_origin.y - world_y) * scale;
   view[2] = (world_z - (int)g_astgrid_origin.z) * scale;
   fractal_vec_mul_matrix((float *)&rotated, view, (float *)&g_astgrid_view_matrix);
-  *depth_bits = *(int *)&rotated.z;
+  *depth = rotated.z;
   astgrid_project_rotated_points(1, (ListNode *)&rotated, screen_point);
 }
 

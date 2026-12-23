@@ -33,7 +33,6 @@ struct MovieMenuItem {
   int id;
 };
 
-#define g_movie_entries (*(MovieEntry **)&g_movie_table)
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -116,28 +115,28 @@ void movie_table_load(void)
     if (*(signed char *)line == 0x1a) break;
   } while (line < end);
 
-  g_movie_entries = (MovieEntry *)mem_alloc(total_size, "readmovie", "..\\lib\\movie.cpp", 0x77);
-  if (g_movie_entries == 0) {
+  g_movie_table = (MovieEntry *)mem_alloc(total_size, "readmovie", "..\\lib\\movie.cpp", 0x77);
+  if (g_movie_table == 0) {
     sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
   }
-  str_ptr = (char *)(g_movie_entries + g_movie_count);
+  str_ptr = (char *)(g_movie_table + g_movie_count);
   line = buf;
   i = 0;
   while (i < g_movie_count) {
     if (*line != '#') {
-      g_movie_entries[i].seen = (g_movies_enabled == '~') ? 1 : 0;
+      g_movie_table[i].seen = (g_movies_enabled == '~') ? 1 : 0;
       char *p = line;
       for (; (bool)isspace(*p); ++p);
-      g_movie_entries[i].id = atoi(p);
+      g_movie_table[i].id = atoi(p);
       for (; !(bool)isspace(*p); ++p);
       for (; (bool)isspace(*p); ++p);
-      g_movie_entries[i].filename = str_ptr;
+      g_movie_table[i].filename = str_ptr;
       while (!(bool)isspace(*p)) {
         *str_ptr++ = *p++;
       }
       *str_ptr++ = '\0';
       for (; (bool)isspace(*p); ++p);
-      g_movie_entries[i].title = str_ptr;
+      g_movie_table[i].title = str_ptr;
       while (*p != '\r' && *p != '\n') {
         *str_ptr++ = *p++;
       }
@@ -153,9 +152,9 @@ void movie_table_load(void)
  *  @note [asm] DOS VA 0x19ccd, 61 bytes. */
 void movie_table_free(void)
 {
-  if (g_movie_entries != 0) {
-    mem_free((int)g_movie_entries,"..\\lib\\movie.cpp",0x9e);
-    g_movie_entries = 0;
+  if (g_movie_table != 0) {
+    mem_free((int)g_movie_table,"..\\lib\\movie.cpp",0x9e);
+    g_movie_table = 0;
   }
 }
 
@@ -170,12 +169,12 @@ int saveio_videos(FILE *fp, int count)
       sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
     }
     for (i = 0; i < g_movie_count; ++i) {
-      g_movie_entries[i].seen = fgetc(fp);
+      g_movie_table[i].seen = fgetc(fp);
     }
   }
   else {
     for (i = 0; i < g_movie_count; ++i) {
-      fputc(g_movie_entries[i].seen, fp);
+      fputc(g_movie_table[i].seen, fp);
     }
   }
   return 0;
@@ -188,12 +187,12 @@ void movie_filename_by_id(int movie_id, char *out_filename)
   int i;
 
   for (i = 0; i < g_movie_count; ++i) {
-    if (g_movie_entries[i].id == movie_id) {
-      strcpy(out_filename, g_movie_entries[i].filename);
+    if (g_movie_table[i].id == movie_id) {
+      strcpy(out_filename, g_movie_table[i].filename);
       return;
     }
   }
-  strcpy(out_filename, g_movie_entries[0].filename);
+  strcpy(out_filename, g_movie_table[0].filename);
 }
 
 /** @brief Collect titles and IDs of all movies marked as seen.
@@ -204,9 +203,9 @@ void movie_list_seen(int *out_count, int *out_items, int max_count)
 
   *out_count = 0;
   for (i = 0; i < g_movie_count && max_count > *out_count; ++i) {
-    if (g_movie_entries[i].seen) {
-      out_items[1] = g_movie_entries[i].id;
-      out_items[0] = (int)g_movie_entries[i].title;
+    if (g_movie_table[i].seen) {
+      out_items[1] = g_movie_table[i].id;
+      out_items[0] = (int)g_movie_table[i].title;
       ((MovieMenuItem *&)out_items)++;
       (*out_count)++;
     }
@@ -220,8 +219,8 @@ void movie_play_by_id(int movie_id)
   int i;
 
   for (i = 0; i < g_movie_count; ++i) {
-    if (g_movie_entries[i].id == movie_id) {
-      movie_play(g_movie_entries[i].filename);
+    if (g_movie_table[i].id == movie_id) {
+      movie_play(g_movie_table[i].filename);
       return;
     }
   }
@@ -234,8 +233,8 @@ void movie_mark_seen(char *filename)
   int i;
 
   for (i = 0; i < g_movie_count; ++i) {
-    if (stricmp(g_movie_entries[i].filename, filename) == 0) {
-      g_movie_entries[i].seen = 1;
+    if (stricmp(g_movie_table[i].filename, filename) == 0) {
+      g_movie_table[i].seen = 1;
       return;
     }
   }

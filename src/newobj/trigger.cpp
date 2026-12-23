@@ -139,18 +139,18 @@ char trigger_test_proximity(Trigger *trigger)
         other = object_find(trigger->proximity.to);
     }
     if (other == 0) {
-        dx = object->universeX - trigger->x;
-        dy = object->universeY - trigger->proximity.y;
-        dz = object->universeZ - trigger->proximity.z;
+        dx = object->universe.x - trigger->x;
+        dy = object->universe.y - trigger->proximity.y;
+        dz = object->universe.z - trigger->proximity.z;
     } else {
-        dx = object->universeX - other->universeX;
-        dy = object->universeY - other->universeY;
-        dz = object->universeZ - other->universeZ;
+        dx = object->universe.x - other->universe.x;
+        dy = object->universe.y - other->universe.y;
+        dz = object->universe.z - other->universe.z;
     }
     dist = dx * dx + dy * dy + dz * dz;
     radius2 = trigger->proximity.radius * trigger->proximity.radius;
     if (other) {
-        at_location = astro_at_location(other->universeX, other->universeY, other->universeZ);
+        at_location = astro_at_location(other->universe.x, other->universe.y, other->universe.z);
     }
     if (dist <= radius2 && trigger->proximity.inside) {
         if (radius2 == 0 && ((unsigned char *)g_ast_stat)[0xc]) {

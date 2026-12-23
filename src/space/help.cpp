@@ -1041,13 +1041,13 @@ void help_save_options(void)
   crt_sprintf((char *)file_name,"%ssavegame\\options.dat",&g_install_path);
   file = crt_fopen((const char *)file_name,"wb");
   if (file != 0) {
-    crt_fwrite(&marker,4,1,(void *)file);
-    crt_fwrite(&g_help_view_scale,4,1,(void *)file);
-    crt_fwrite(&g_help_gouraud_on,4,1,(void *)file);
-    crt_fwrite(&g_help_saved_render_flags,4,1,(void *)file);
-    crt_fwrite(&g_help_saved_menu_enabled,4,1,(void *)file);
+    crt_fwrite(&marker,sizeof(marker),1,(void *)file);
+    crt_fwrite(&g_help_view_scale,sizeof(g_help_view_scale),1,(void *)file);
+    crt_fwrite(&g_help_gouraud_on,sizeof(g_help_gouraud_on),1,(void *)file);
+    crt_fwrite(&g_help_saved_render_flags,sizeof(g_help_saved_render_flags),1,(void *)file);
+    crt_fwrite(&g_help_saved_menu_enabled,sizeof(g_help_saved_menu_enabled),1,(void *)file);
     crt_fwrite(&g_help_bindings,4,0x10,(void *)file);
-    crt_fwrite(&marker,4,1,(void *)file);
+    crt_fwrite(&marker,sizeof(marker),1,(void *)file);
     crt_fclose((void *)file);
   }
   else {
@@ -1071,17 +1071,17 @@ void help_load_options(void)
   crt_sprintf((char *)file_name,"%ssavegame\\options.dat",&g_install_path);
   file = crt_fopen((const char *)file_name,"rb");
   if (file != 0) {
-    crt_fread(&marker,4,1,(void *)file);
+    crt_fread(&marker,sizeof(marker),1,(void *)file);
     if (marker != 0x41322314) {
       failed = 1;
     }
     else {
-      crt_fread(&g_help_view_scale,4,1,(void *)file);
-      crt_fread(&g_help_gouraud_on,4,1,(void *)file);
-      crt_fread(&g_help_saved_render_flags,4,1,(void *)file);
-      crt_fread(&g_help_saved_menu_enabled,4,1,(void *)file);
+      crt_fread(&g_help_view_scale,sizeof(g_help_view_scale),1,(void *)file);
+      crt_fread(&g_help_gouraud_on,sizeof(g_help_gouraud_on),1,(void *)file);
+      crt_fread(&g_help_saved_render_flags,sizeof(g_help_saved_render_flags),1,(void *)file);
+      crt_fread(&g_help_saved_menu_enabled,sizeof(g_help_saved_menu_enabled),1,(void *)file);
       crt_fread(&g_help_bindings,4,0x10,(void *)file);
-      crt_fread(&marker,4,1,(void *)file);
+      crt_fread(&marker,sizeof(marker),1,(void *)file);
       if (marker != 0x41322314) {
         failed = 1;
       }

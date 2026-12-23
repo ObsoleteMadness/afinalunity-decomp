@@ -151,7 +151,8 @@ struct ShipBeam {   /* 0x3c bytes */
     EngineeringUnit *unit;         /**< +0x0c the phaser bank that fires it */
     float origin[3];               /**< +0x10 */
     unsigned char timed;           /**< +0x1c it stops at end_time */
-    unsigned char reserved_1d[0xf];
+    unsigned char reserved_1d[3];
+    float miss_offset[3];          /**< +0x20 how far beside the target a miss passes */
     int restore;                   /**< +0x2c the gauge's value to put back when it ends */
     int end_time;                  /**< +0x30 */
     int start_time;                /**< +0x34 */

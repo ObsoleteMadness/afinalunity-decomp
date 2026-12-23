@@ -77,6 +77,8 @@ struct SaveSection { int tag; int (*io)(int file,int size); };
 /** The nine sections of a saved game (DOS 0x102a60). */
 extern SaveSection g_save_sections[];  /**< DOS 0x102a60 */
 /** Names of the nine save slots (DOS 0x189508). */
+/** The names of the nine saved games, 31 bytes each, in SAVEGAME.IDX. */
+#define SAVE_NAMES_BYTES (9 * 31)
 #define g_save_names ((char **)&g_savegame_index)
 /** The menu's background sprite (DOS 0x189538). */
 extern Sprite *g_admin_sprite;  /**< DOS 0x189538 */
@@ -163,7 +165,7 @@ void adminmnu_load_slot_names(void)
   crt_sprintf((char *)file_name,"%ssavegame\\savegame.idx",&g_install_path);
   file = crt_fopen((const char *)file_name,"rb");
   if (file != 0) {
-    crt_fread(g_save_names[0],0x117,1,(void *)file);
+    crt_fread(g_save_names[0],SAVE_NAMES_BYTES,1,(void *)file);
     crt_fclose((void *)file);
   }
   return;
@@ -190,10 +192,10 @@ int load_savegame(int slot)
   if (file != 0) {
     bridge_cleanup_sprites(1);
     sounds_fade(2,3);
-    if (crt_fread(header,0xb,1,(void *)file) == 1) {
+    if (crt_fread(header,sizeof("STTNG_GAME"),1,(void *)file) == 1) {
       if (crt_memcmp(header,"STTNG_GAME",0xb) == 0) {
         for (section = 0; section < 9; ++section) {
-          if (crt_fread(&tag,4,1,(void *)file) != 1) {
+          if (crt_fread(&tag,sizeof(tag),1,(void *)file) != 1) {
             mono_print("Failed to read iotype!\n");
             break;
           }
@@ -201,7 +203,7 @@ int load_savegame(int slot)
             mono_print("Not cookie we expect!\n");
             break;
           }
-          if (crt_fread(&size,4,1,(void *)file) != 1) {
+          if (crt_fread(&size,sizeof(size),1,(void *)file) != 1) {
             mono_print("Read size of block in error!\n");
             break;
           }
@@ -245,14 +247,14 @@ void write_savegame(int slot)
 
   file = crt_fopen(path,"wb");
   if (file != 0) {
-    if (crt_fwrite("STTNG_GAME",0xb,1,(void *)file) == 1) {
+    if (crt_fwrite("STTNG_GAME",sizeof("STTNG_GAME"),1,(void *)file) == 1) {
       for (section = 0; section < 9; ++section) {
-        if (crt_fwrite(&g_save_sections[section].tag,4,1,(void *)file) != 1) {
+        if (crt_fwrite(&g_save_sections[section].tag,sizeof(g_save_sections[section].tag),1,(void *)file) != 1) {
           mono_print("Failed to write IO type\n");
           break;
         }
         start = ftell((FILE *)file);
-        if (crt_fwrite(&start,4,1,(void *)file) != 1) {
+        if (crt_fwrite(&start,sizeof(start),1,(void *)file) != 1) {
           mono_print("Failed to write filler\n");
           break;
         }
@@ -263,7 +265,7 @@ void write_savegame(int slot)
         end = ftell((FILE *)file);
         size = end - start;
         crt_fseek((void *)file,start,0);
-        if (crt_fwrite(&size,4,1,(void *)file) != 1) {
+        if (crt_fwrite(&size,sizeof(size),1,(void *)file) != 1) {
           mono_print("Block size incorrect\n");
           break;
         }
@@ -286,7 +288,7 @@ void write_savegame(int slot)
     crt_sprintf(index_path,"%ssavegame\\savegame.idx",&g_install_path);
     index_file = crt_fopen(index_path,"wb");
     if (index_file != 0) {
-      crt_fwrite(g_save_names[0],0x117,1,(void *)index_file);
+      crt_fwrite(g_save_names[0],SAVE_NAMES_BYTES,1,(void *)index_file);
       crt_fclose((void *)index_file);
     }
   }

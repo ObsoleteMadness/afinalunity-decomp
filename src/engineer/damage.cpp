@@ -3,6 +3,7 @@
 
 #define NOPROTO_units_control_audio
 #include "codes.h"
+#include "clock.h"
 #include "platform.h"
 #include "types.h"
 #include <ctype.h>
@@ -75,7 +76,7 @@ void damage_apply_beam_hit(SHIPUNIT *engineering_address, int shield_number, int
   state.play_audio = 0;
   state.ship = engineering_address->ship;
   if (state.ship->ship_class == SHIP_ENTERPRISE) {
-    if (*(volatile int *)&g_game_clock & 1)
+    if (CLOCK_NOW() & 1)
       sound_cue_play(0x12, 1);
     else
       sound_cue_play(0x13, 1);
@@ -128,7 +129,7 @@ void damage_apply_beam_hit(SHIPUNIT *engineering_address, int shield_number, int
       if (state.ship->damage_effects)
         fx_apply_damage_texture(state.ship, util_random_below(state.ship->damage_effects->count - 1));
       if (state.play_audio) {
-        if (*(volatile int *)&g_game_clock & 1)
+        if (CLOCK_NOW() & 1)
           units_control_audio("hullhit1.mac", 2, 8, 1, shiploop_get_sound_volume());
         else
           units_control_audio("hullhit2.mac", 2, 8, 1, shiploop_get_sound_volume());
@@ -264,7 +265,7 @@ void damage_apply_torpedo_hit(SHIPUNIT *ship_ptr, int shield_num, int unused_arg
       fx_apply_damage_texture(ship_obj, util_random_below(ship_obj->damage_effects->count - 1));
     }
     if (is_player) {
-      if (*(volatile int *)&g_game_clock & 1) {
+      if (CLOCK_NOW() & 1) {
         units_control_audio("hullhit1.mac", 2, 8, 1, shiploop_get_sound_volume());
       } else {
         units_control_audio("hullhit2.mac", 2, 8, 1, shiploop_get_sound_volume());
@@ -351,7 +352,7 @@ void damage_apply_torpedo_hit(SHIPUNIT *ship_ptr, int shield_num, int unused_arg
       *(uint *)(&g_unit_damage_deadlines + g_scanner_channel * 4) = g_game_clock + SECONDS(2);
     }
     if (is_player) {
-      if (*(volatile int *)&g_game_clock & 1) {
+      if (CLOCK_NOW() & 1) {
         sound_cue_play(0x31, 0);
       } else {
         sound_cue_play(0x7e, 0);

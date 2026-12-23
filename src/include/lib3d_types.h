@@ -109,6 +109,7 @@ typedef struct Object3D {
     float matrix[9];        /**< +0x1c: rotation, rebuilt by object_draw */
     float reserved_40[3];
     float inverse[9];       /**< +0x4c: the inverse rotation, rebuilt by model_draw */
+    float reserved_70[3];   /**< to 0x7c bytes: the size the game allocates and the stride of the explosion fragments */
 } Object3D;
 
 #endif

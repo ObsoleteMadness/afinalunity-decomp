@@ -76,7 +76,7 @@ struct AlterR : Result {
     signed char state;           /**< +0x1e -1 = unchanged */
     byte play_description;       /**< +0x1f runs the object's TALK fallback */
     int x, y, z;                 /**< +0x20 -1 = unchanged; z is also the sprite depth */
-    int universe_x, universe_y, universe_z; /**< +0x2c the galaxy position the object moves to */
+    GalaxyPoint universe;        /**< +0x2c the galaxy position the object moves to */
     char name[20];               /**< +0x38 */
     char hail[100];              /**< +0x4c the new talk string; "1..." speaks it now instead */
     signed char entry_list;      /**< +0xb0 EntryList of the entry whose condition changes */

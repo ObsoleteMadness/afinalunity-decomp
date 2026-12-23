@@ -86,7 +86,7 @@ extern Sprite *g_turned_sprite;             /**< DOS 0x2114dc cleared when a SCR
 extern int g_action_who;            /**< DOS 0x2115bc [inf] the object the away team gathers at */
 extern int g_course_pending;         /**< DOS 0x210350 set when an ALTER moves the Enterprise */
 extern int g_course_warp;       /**< DOS 0x210354 */
-extern void *g_galaxy_moves;   /**< DOS 0x2115cc list of UniverseMove */
+extern void *g_galaxy_moves;   /**< DOS 0x2115cc list of GalaxyMove */
 
 void sounds_service();
 
@@ -177,20 +177,6 @@ void awaycurs_entrance_position(int screen, int entrance, int slot, int *x, int 
 
 /* Defined below. */
 
-/** A point in the galaxy. */
-struct Point3 {
-    int x, y, z;
-};
-
-/** An object moving in the galaxy, made by an ALTER result (0x24 bytes, on the list at 0x2115cc). */
-struct UniverseMove {
-    int object;                  /**< +0x00 Object::id */
-    dword start;                 /**< +0x04 g_game_clock when the move started */
-    int speed;                   /**< +0x08 always 0x19938 */
-    Point3 from;                 /**< +0x0c */
-    Point3 to;                   /**< +0x18 */
-};
-
 /** 1 when `bit` is set in `value`: the original tests each flag through a 0/1 temporary. */
 #define IS_SET(value, bit) (((value) & (bit)) ? 1 : 0)
 
@@ -206,7 +192,7 @@ struct UniverseMove {
  *  sprite or animation, talk string or name, state, an entry's condition, and the voice of its talk.
  *  @return 2 when there is no object to alter, RESULT_STOP_HERE when the result ends the entry, otherwise 0.
  *  @note [asm] DOS 0xa28e6. Moving the bridge object 0x5f0100 in the galaxy moves the Enterprise (astro); any other object
- *  gets a UniverseMove on the list at 0x2115cc. */
+ *  gets a GalaxyMove on the list at 0x2115cc. */
 int result_alter(CTX *ctx, AlterR *result)
 {
     Object *object = 0;
@@ -248,25 +234,25 @@ int result_alter(CTX *ctx, AlterR *result)
         }
         object->layer = result->z;
     }
-    if (result->universe_x != -1) {
+    if (result->universe.x != -1) {
         if (object->id == 0x5f0100) {
             int position;
 
-            position = result->universe_x * 1000000 + result->universe_y * 1000 + result->universe_z;
+            position = result->universe.x * 1000000 + result->universe.y * 1000 + result->universe.z;
             astro_set_ship_place(position);
             g_course_pending = 1;
             if (result->x != -1) {
                 g_course_warp = result->x;
             }
         } else {
-            UniverseMove *move;
+            GalaxyMove *move;
 
-            move = (UniverseMove *)util_alloc_zeroed(sizeof(UniverseMove), "..\\newobj\\result.cpp", 0x1a0);
-            move->object = object->id;
+            move = (GalaxyMove *)util_alloc_zeroed(sizeof(GalaxyMove), "..\\newobj\\result.cpp", 0x1a0);
+            move->id = object->id;
             move->start = g_game_clock;
-            move->speed = 0x19938;
-            move->from = *(Point3 *)&object->universeX;
-            move->to = *(Point3 *)&result->universe_x;
+            move->duration = SECONDS(360);
+            move->from = object->universe;
+            move->to = result->universe;
             g_galaxy_moves = lists_push_front(g_galaxy_moves, move);
         }
     }
@@ -1589,17 +1575,17 @@ unsigned result_check_condition(CTX *ctx, Cond *condition)
                 }
                 if (check->universe_x != -1) {
                     checked = 1;
-                    if (object->universeX != check->universe_x) {
+                    if (object->universe.x != check->universe_x) {
                         trace("> RESULT FAIL: %x univ pos x.\n", object->id);
                         status |= 0x40;
                         return status;
                     }
-                    if (object->universeY != check->universe_y) {
+                    if (object->universe.y != check->universe_y) {
                         trace("> RESULT FAIL: %x univ pos y.\n", object->id);
                         status |= 0x40;
                         return status;
                     }
-                    if (object->universeZ != check->universe_z) {
+                    if (object->universe.z != check->universe_z) {
                         trace("> FAIL: %x univ pos z.\n", object->id);
                         status |= 0x40;
                         return status;

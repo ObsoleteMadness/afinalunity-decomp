@@ -1193,7 +1193,7 @@ int newwins_button_press(NewwinsButton *button,WinHandler *item,WinInput *event)
   self->pressed = 1;
   newwins_button_draw(button,item,(int)button);
   cpputils_delay(1);
-  cb = *(code * *)&item->arg;
+  cb = (code *)item->arg;
   result = (*cb)(button,item,event);
   self->pressed = 0;
   if (result < 0) {

@@ -2399,9 +2399,9 @@ int astro_run(short sector,short system,short planet,short moon,short station,sh
     if (ship == 0) {
       sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
     }
-    g_ast->current_space.x = ship->universeX;
-    g_ast->current_space.y = ship->universeY;
-    g_ast->current_space.z = ship->universeZ;
+    g_ast->current_space.x = ship->universe.x;
+    g_ast->current_space.y = ship->universe.y;
+    g_ast->current_space.z = ship->universe.z;
   }
   cpputils_show_picture("astropnl.ast",3);
   screen_save_text_state();
@@ -2727,9 +2727,9 @@ void astro_selection_to_cursor(void)
     Object *obj = (Object *)object_find(g_selected.special);
     if (obj == 0)
       sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
-    offset.x = obj->universeX % 0x14;
-    offset.y = obj->universeY % 0x14;
-    offset.z = obj->universeZ % 0x14;
+    offset.x = obj->universe.x % 0x14;
+    offset.y = obj->universe.y % 0x14;
+    offset.z = obj->universe.z % 0x14;
   }
   else
     offset.x = offset.y = offset.z = 0;
@@ -4185,9 +4185,9 @@ void astro_draw_space_map(void)
         Object *obj = object_find(box->special);
         if (obj == 0)
           sttng_fatal_error(1,"Internal Error\n",config_error_exit_code());
-        p.x = obj->universeX;
-        p.y = obj->universeY;
-        p.z = obj->universeZ;
+        p.x = obj->universe.x;
+        p.y = obj->universe.y;
+        p.z = obj->universe.z;
       }
       points[i].x = p.x;
       points[i].y = p.y;
@@ -4731,7 +4731,7 @@ void astro_build_space_boxes(void)
       if (object == 0) {
         sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
       }
-      box->loc.sector = (object->universeY / 20) * 8 + object->universeX / 20 + (object->universeZ / 20) * 64;
+      box->loc.sector = (object->universe.y / 20) * 8 + object->universe.x / 20 + (object->universe.z / 20) * 64;
       box->special = *entry;
       box->w = 9;
       box->h = 5;
@@ -5120,9 +5120,9 @@ int astro_ship_text(Object *ship,short x,short y,short width)
   entry = 0;
   {
   AstroPoint pos;
-  pos.x = ship->universeX;
-  pos.y = ship->universeY;
-  pos.z = ship->universeZ;
+  pos.x = ship->universe.x;
+  pos.y = ship->universe.y;
+  pos.z = ship->universe.z;
   long sector = universe_sector_of(pos);
   int i;
   ListNode *node;
@@ -5296,9 +5296,9 @@ void astro_journey_tick(void)
       }
       ship = object_find(0x5f0100);
       if (ship != NULL) {
-        ship->universeX = g_ast->current_space.x;
-        ship->universeY = g_ast->current_space.y;
-        ship->universeZ = g_ast->current_space.z;
+        ship->universe.x = g_ast->current_space.x;
+        ship->universe.y = g_ast->current_space.y;
+        ship->universe.z = g_ast->current_space.z;
         ship->dirty |= 2;
       }
     }

@@ -422,7 +422,7 @@ void astgrid_set_view(int azimuth_degrees,int elevation_degrees,AstroPoint *worl
 void astgrid_project(int world_x, int world_y, int world_z, ListNode *screen_point);
 #endif
 #ifndef NOPROTO_astgrid_project_with_depth
-void astgrid_project_with_depth(int world_x, int world_y, int world_z, ListNode *screen_point, int *depth_bits);
+void astgrid_project_with_depth(int world_x, int world_y, int world_z, ListNode *screen_point, float *depth);
 #endif
 #ifndef NOPROTO_astgrid_project_rotated_points
 void astgrid_project_rotated_points(int point_count, ListNode *rotated_points, ListNode *screen_points);
@@ -562,7 +562,8 @@ void astromap_place_corner_init(void *self,unsigned short x,unsigned short y,uns
 #ifndef NOPROTO_astromap_pos_clear
 void astromap_pos_clear(AstroPos *self);
 #endif
-AstroDesc *astromap_desc_init(AstroDesc *self, int name, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11, int p12, int p13, int p14, int p15, int p16);
+struct Int3;
+AstroDesc *astromap_desc_init(AstroDesc *self, int name, Int3 from, Int3 to, int p9, int p10, int p11, int p12, int p13, int p14, int p15, int p16);
 #ifndef NOPROTO_audio_cue_schedule
 void audio_cue_schedule(int cue_id,int delay_ticks,char flags);
 #endif

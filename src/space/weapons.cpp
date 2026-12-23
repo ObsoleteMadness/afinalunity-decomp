@@ -415,7 +415,7 @@ void weapons_load_torpedo(CombatShip *ship, char *anim_file)
   ObjectRec *list;
   Model *model;
 
-  ship->torpedo_object = (Object3D *)mem_alloc(0x7c, "OBJECT", "..\\space\\weapons.cpp", 0x191);
+  ship->torpedo_object = (Object3D *)mem_alloc(sizeof(Object3D), "OBJECT", "..\\space\\weapons.cpp", 0x191);
   model = model_load("PHOTON.3DV");
   if (model == 0) {
     mono_print("%s\n", "Can not load object file!");
@@ -1147,7 +1147,7 @@ void weapons_fire_phasers(CombatShip *ship)
         if ((int)util_random_below(100) >= hit_chance) {
           int yaw;
           int pitch;
-          int swap;
+          float swap;
 
           missed = 1;
           launcher->timed = 1;
@@ -1155,10 +1155,10 @@ void weapons_fire_phasers(CombatShip *ship)
           pitch = 0x2b2 - util_random_below(0x564);
           yaw &= 0x3fff;
           pitch &= 0x3fff;
-          vec_from_angles((float *)((int *)launcher + 8),target_radius * 0.75,yaw,pitch);
-          swap = ((int *)launcher)[9];
-          *(float *)&((int *)launcher)[9] = -*(float *)&((int *)launcher)[10];
-          ((int *)launcher)[10] = swap;
+          vec_from_angles(launcher->miss_offset,target_radius * 0.75,yaw,pitch);
+          swap = launcher->miss_offset[1];
+          launcher->miss_offset[1] = -launcher->miss_offset[2];
+          launcher->miss_offset[2] = swap;
           launcher->end_time = g_game_clock + SECONDS(1);
         }
         else {
@@ -1499,7 +1499,7 @@ bool weapons_load_phasers(CombatShip *ship,char *anim_name)
     unit = ship->systems->units[SHIP_FORE_PHASERS].name;
   }
   for (i = 0; i < ship->beam_count; i++) {
-    ship->beams[i].object = (Object3D *)mem_alloc(0x7c, "p->obj", "..\\space\\weapons.cpp", 0x7b0);
+    ship->beams[i].object = (Object3D *)mem_alloc(sizeof(Object3D), "p->obj", "..\\space\\weapons.cpp", 0x7b0);
     if (ship->beams[i].object == 0) {
       mono_print("%s\n", "No memory");
       mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\weapons.cpp", 0x7b1);

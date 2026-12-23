@@ -185,7 +185,7 @@ int saveio_screen_regions(int f, int size)
     for (node = (int *)g_vmstate->regionList; node != 0; node = (int *)node[2]) {
       rf = (RegionFlags *)*node;
       len = rf->count + 0xf;
-      if (crt_fwrite(&len, 4, 1, f) != 1) {
+      if (crt_fwrite(&len, sizeof(len), 1, f) != 1) {
         return -1;
       }
       if (crt_fwrite(rf, len, 1, f) != 1) {
@@ -193,7 +193,7 @@ int saveio_screen_regions(int f, int size)
       }
     }
     len = 0xffffffff;
-    if (crt_fwrite(&len, 4, 1, f) != 1) {
+    if (crt_fwrite(&len, sizeof(len), 1, f) != 1) {
       return -1;
     }
   }
@@ -201,7 +201,7 @@ int saveio_screen_regions(int f, int size)
     lists_free(g_vmstate->regionList, (ListRelease)mem_free);
     g_vmstate->regionList = 0;
     while (1) {
-      if (crt_fread(&len, 4, 1, f) != 1) {
+      if (crt_fread(&len, sizeof(len), 1, f) != 1) {
         return -1;
       }
       if (len == 0xffffffff) {

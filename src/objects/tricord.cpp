@@ -623,9 +623,9 @@ void tricord_phaser_origin(Sprite *sprite,Object *object,int out_point,int *out_
     origin_y = origin_y - dy;
   }
   else {
-    if ((object->universeX != -1) && (object->universeY != -1)) {
-      origin_x = object->universeX + object->x;
-      origin_y = object->universeY + object->y;
+    if ((object->universe.x != -1) && (object->universe.y != -1)) {
+      origin_x = object->universe.x + object->x;
+      origin_y = object->universe.y + object->y;
     }
     else {
       if (object->sprite != 0) {

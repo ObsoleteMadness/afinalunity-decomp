@@ -536,7 +536,7 @@ void Sprite::update_object()
   if (object != 0) {
     object->x = this->x - SPRITE_SCALE(this, this->offset_x);
     object->y = this->y - SPRITE_SCALE(this, this->offset_y);
-    if (object->universeX == -1) {
+    if (object->universe.x == -1) {
       if (object->width != -1) {
         object->width = this->width;
       }

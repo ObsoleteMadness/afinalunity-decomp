@@ -657,9 +657,9 @@ AlterR *loader_read_alter(AlterRecord *record)
     result->x = LE16(record->x);
     result->y = LE16(record->y);
     result->z = LE16(record->z);
-    result->universe_x = LE16(record->universe_x);
-    result->universe_y = LE16(record->universe_y);
-    result->universe_z = LE16(record->universe_z);
+    result->universe.x = LE16(record->universe_x);
+    result->universe.y = LE16(record->universe_y);
+    result->universe.z = LE16(record->universe_z);
     strcpy(result->name, record->name);
     strcpy(result->hail, record->hail);
     result->entry_list = record->entry_ref[0];
@@ -955,9 +955,9 @@ Object *loader_read_object_header(ObjectRecord *record)
     object->x = LE16(record->x);
     object->y = LE16(record->y);
     object->z = LE16(record->z);
-    object->universeX = LE16(record->universe_x);
-    object->universeY = LE16(record->universe_y);
-    object->universeZ = LE16(record->universe_z);
+    object->universe.x = LE16(record->universe_x);
+    object->universe.y = LE16(record->universe_y);
+    object->universe.z = LE16(record->universe_z);
     object->layer = LE16(record->layer);
     object->anim = LE16(record->anim);
     object->spriteId = LE16(record->sprite_id);

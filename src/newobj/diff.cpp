@@ -610,9 +610,9 @@ void Object::diff_record_core()
     diff->x = this->x;
     diff->y = this->y;
     diff->z = this->z;
-    diff->universe_x = this->universeX;
-    diff->universe_y = this->universeY;
-    diff->universe_z = this->universeZ;
+    diff->universe_x = this->universe.x;
+    diff->universe_y = this->universe.y;
+    diff->universe_z = this->universe.z;
 }
 
 /** @brief Replaces a creation record with the object's full saved state.
@@ -651,9 +651,9 @@ void Object::diff_update_core()
     diff->x = this->x;
     diff->y = this->y;
     diff->z = this->z;
-    diff->universe_x = this->universeX;
-    diff->universe_y = this->universeY;
-    diff->universe_z = this->universeZ;
+    diff->universe_x = this->universe.x;
+    diff->universe_y = this->universe.y;
+    diff->universe_z = this->universe.z;
     diff->unused_28 = this->unused_28;
     diff->unused_2c = this->unused_2c;
     diff->screen = this->screen;
@@ -697,9 +697,9 @@ void Object::diff_apply_core()
         this->x = diff->x;
         this->y = diff->y;
         this->z = diff->z;
-        this->universeX = diff->universe_x;
-        this->universeY = diff->universe_y;
-        this->universeZ = diff->universe_z;
+        this->universe.x = diff->universe_x;
+        this->universe.y = diff->universe_y;
+        this->universe.z = diff->universe_z;
         this->layer = diff->layer;
         this->anim = diff->animation;
         this->spriteId = diff->sprite_id;
@@ -743,9 +743,9 @@ void Object::diff_apply_phaser()
         this->x = diff->x;
         this->y = diff->y;
         this->z = diff->z;
-        this->universeX = diff->universe_x;
-        this->universeY = diff->universe_y;
-        this->universeZ = diff->universe_z;
+        this->universe.x = diff->universe_x;
+        this->universe.y = diff->universe_y;
+        this->universe.z = diff->universe_z;
         this->timer = diff->timer;
         this->timerDeadline = diff->remaining_time + diff_game_clock();
         this->diff_apply_screen();
@@ -1611,9 +1611,9 @@ void Object::diff_write_chain(CoreDiff *record)
     record->x = this->x;
     record->y = this->y;
     record->z = this->z;
-    record->universe_x = this->universeX;
-    record->universe_y = this->universeY;
-    record->universe_z = this->universeZ;
+    record->universe_x = this->universe.x;
+    record->universe_y = this->universe.y;
+    record->universe_z = this->universe.z;
     record->unused_28 = this->unused_28;
     record->unused_2c = this->unused_2c;
     record->screen = this->screen;
@@ -1654,9 +1654,9 @@ void Object::diff_read_lists(const CoreDiff *diff)
     this->x = diff->x;
     this->y = diff->y;
     this->z = diff->z;
-    this->universeX = diff->universe_x;
-    this->universeY = diff->universe_y;
-    this->universeZ = diff->universe_z;
+    this->universe.x = diff->universe_x;
+    this->universe.y = diff->universe_y;
+    this->universe.z = diff->universe_z;
     this->layer = diff->layer;
     this->anim = diff->animation;
     this->spriteId = diff->sprite_id;

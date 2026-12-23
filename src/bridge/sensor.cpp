@@ -135,7 +135,7 @@ int saveio_travel_history(FILE *f, int size)
           len += strlen(e->text) + 1;
         }
         total = len + hdrSize;
-        if (crt_fwrite(&total, 4, 1, f) != 1) break;
+        if (crt_fwrite(&total, sizeof(total), 1, f) != 1) break;
         if (crt_fwrite(e, hdrSize, 1, f) != 1) break;
         if (fputs(e->name, f) == -1) break;
         if (fputc(0, f) == -1) break;
@@ -154,7 +154,7 @@ int saveio_travel_history(FILE *f, int size)
     if (crt_fgetc(f) == 0) {
       size--;
       while (size > 0) {
-        if (crt_fread(&len, 4, 1, f) != 1) break;
+        if (crt_fread(&len, sizeof(len), 1, f) != 1) break;
         size -= 4;
         e = (TravelEntry *)mem_alloc(len, "sens. rec", "..\\bridge\\sensor.cpp", 0xa2);
         if (e == 0) break;

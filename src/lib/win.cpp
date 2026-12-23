@@ -80,7 +80,6 @@ MonoWindow *mono_window_at_pointer(void);
 /** Frame characters of dialogs and of other windows. [data] DOS 0x103374, 0x103388. */
 extern MonoFrameChars g_double_frame;  /**< DOS 0x103374 */
 extern MonoFrameChars g_single_frame;  /**< DOS 0x103388 */
-#define g_mono_screen (*(MonoScreen **)&g_mono_screen_raw)
 /** The menus of the menu bar. [asm] DOS 0x20fc64. */
 extern ListNode *g_mono_menus;  /**< DOS 0x20fc64 */
 /** The debug monitor's mouse. [asm] DOS 0x10336c. */
@@ -414,7 +413,7 @@ byte mono_menu_modal_loop(void)
   frame.clicked_window = 0;
   frame.field = 0;
   frame.exit_code = 0;
-  if (!g_mono_screen_raw) {
+  if (!g_mono_screen) {
     return 0;
   }
   for (frame.node = g_mono_screen->windows; frame.node != 0;

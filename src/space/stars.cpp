@@ -63,7 +63,7 @@ void stars_save_level_file(int level)
   } else {
     units = g_player_systems;
     for (i = 0; i < (int)units->unit_count; i++) {
-      crt_fwrite(&units->units[i].power_setting, 4, 1, f);
+      crt_fwrite(&units->units[i].power_setting, sizeof(units->units[i].power_setting), 1, f);
     }
     crt_fclose(f);
   }
@@ -102,7 +102,7 @@ void stars_class_cue(void)
 /** @brief Allocates and fills the star field; fatal if there is no memory.  [dec] 0x85210 */
 void stars_enough_memory_star(void)
 {
-  g_stars = (unsigned *)util_alloc_zeroed_array(18000, "..\\space\\stars.cpp", 0x8c);
+  g_stars = (unsigned *)util_alloc_zeroed_array(1500 * 12 /* sizeof(Star) */, "..\\space\\stars.cpp", 0x8c);
   srand(0x4bc);
   if (g_stars == 0) {
     trace("%s\n", "Not enough memory for star field.\n");

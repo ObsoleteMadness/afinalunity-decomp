@@ -1337,9 +1337,9 @@ Object *awayteam_object_at(WinInput *click, ListNode *list)
     if (object->screen == g_vmstate->screen) {
       sprite = object->sprite;
       if (!(sprite->flags & 0x200)) {
-        if (object->universeX != -1 && object->universeY != -1) {
-          left = object->universeX;
-          top = object->universeY;
+        if (object->universe.x != -1 && object->universe.y != -1) {
+          left = object->universe.x;
+          top = object->universe.y;
           right = object->width + left - 1;
           bottom = object->height + top - 1;
         }
@@ -2644,7 +2644,7 @@ void away_ui_build(void)
     mouse_poll((MousePollState *)&mouse);
     awayteam_screen_hover(g_away_person_window, 0, &mouse);
   }
-  if (g_away_debug_menu == 0 && g_mono_screen_raw != 0) {
+  if (g_away_debug_menu == 0 && g_mono_screen != 0) {
     g_away_debug_menu = (int)(mono_menu_add("Debug", 0, 0x0));
     g_away_polys_label = (MonoMenu *)mono_menu_add("Toggle Polys   OFF", awayteam_toggle_polys_on, (MonoMenu *)g_away_debug_menu);
     g_away_objs_label = (MonoMenu *)mono_menu_add("Toggle Objs    OFF", awayteam_toggle_objs_on, (MonoMenu *)g_away_debug_menu);
@@ -3065,7 +3065,7 @@ void dbgmenu_objects_display_object(void)
   int id;
   Object *object;
 
-  if (g_mono_screen_raw != 0) {
+  if (g_mono_screen != 0) {
     if (mono_prompt("Which object ?", 0, text, 0x18) == 0) {
       return;
     }

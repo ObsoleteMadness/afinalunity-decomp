@@ -10,6 +10,7 @@
  */
 
 #include "codes.h"
+#include "clock.h"
 #include "platform.h"
 #include "types.h"
 #include "dos_audio.h"
@@ -1254,13 +1255,13 @@ void sounds_fade(int direction, uint what)
         else
             g_palette_level = FadeSteps;
     }
-    next = *(volatile int *)&g_game_clock;
+    next = CLOCK_NOW();
     while (g_palette_fade != 0 || g_volume_fade != 0) {
         if (g_palette_fade != 0)
             sounds_fade_palette_step();
         if (g_volume_fade != 0)
             sounds_fade_volume_step();
-        while (*(volatile int *)&g_game_clock < next + 2) {
+        while (CLOCK_NOW() < next + 2) {
         }
         next = next + 2;
     }

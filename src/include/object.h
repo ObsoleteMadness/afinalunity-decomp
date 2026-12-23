@@ -47,6 +47,20 @@ union ObjectFlags {
 
 struct Point16;
 
+/** A point of the galaxy map (sector coordinates 0..0x9f). */
+struct GalaxyPoint {
+    int x, y, z;
+};
+
+/** A move of an object across the galaxy map, in a straight line (on the list g_galaxy_moves). */
+struct GalaxyMove {
+    int id;                   /**< +0x00 the object */
+    int start;                /**< +0x04 the clock when it started */
+    int duration;             /**< +0x08 clock units */
+    GalaxyPoint from;         /**< +0x0c */
+    GalaxyPoint to;           /**< +0x18 */
+};
+
 /** One object of the world database (loaded from o_<id>.bst).  [dec] 0x108 bytes. */
 struct Object {
     int   id;                 /**< +0x00 signed: compared with `jl` against 0x10 in object_record_diffs [asm] */
@@ -57,7 +71,7 @@ struct Object {
     short anim;               /**< +0x0c */
     short spriteId;           /**< +0x0e */
     int   x, y, z;            /**< +0x10 screen position */
-    int   universeX, universeY, universeZ;   /**< +0x1c galaxy position */
+    GalaxyPoint universe;     /**< +0x1c galaxy position */
     int   unused_28, unused_2c;         /**< +0x28 */
     signed char screen;       /**< +0x30 signed: loaded `mov r,[p+0x2d]; sar r,24` by object_rebuild_presence [asm] */
     signed char exitCursor;         /**< +0x31 exit cursor number [inf] 0x37b64 */

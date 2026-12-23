@@ -1330,13 +1330,13 @@ void texture_avoid_collision(CombatShip *ship)
       ship->assessment_tick = g_game_clock + SECONDS(5);
       ship->combat_update_tick = g_game_clock + SECONDS(5);
       texture_turn_towards(ship,(Vec3f *)ship->target->position,frame.steering_axis);
-      if ((*(uint *)&frame.steering_axis[0] & 0x7fffffff) == 0) {
+      if (frame.steering_axis[0] == 0.0f) {
         frame.steering_axis[0] = 1.0f;
       }
-      if ((*(uint *)&frame.steering_axis[1] & 0x7fffffff) == 0) {
+      if (frame.steering_axis[1] == 0.0f) {
         frame.steering_axis[1] = 1.0f;
       }
-      if ((*(uint *)&frame.steering_axis[2] & 0x7fffffff) == 0) {
+      if (frame.steering_axis[2] == 0.0f) {
         frame.steering_axis[2] = 1.0f;
       }
       if (*frame.steering_axis > 0.0f) {
@@ -1652,7 +1652,7 @@ void texture_update_ship_motion(CombatShip *ship_address, char scaled_steering)
     yaw_change = MOTION_SIGN(quantized) * ship_rotation_curve[MOTION_ABS(quantized)];
     quantized = (int)(axis[2] / ship_rotation_input_limit * ship_rotation_curve_scale);
     roll_change = MOTION_SIGN(quantized) * ship_rotation_curve[MOTION_ABS(quantized)];
-    if (*(unsigned int *)&controls->throttle & 0x7fffffff) {
+    if (controls->throttle != 0.0f) {
       throttle_quantized = (int)(controls->throttle / ship_throttle_input_limit * ship_throttle_curve_scale);
       throttle_direction = MOTION_SIGN(throttle_quantized);
       target_speed = throttle_direction * ship_throttle_curve[MOTION_ABS(throttle_quantized)];

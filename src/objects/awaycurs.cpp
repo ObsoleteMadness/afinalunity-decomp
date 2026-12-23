@@ -722,7 +722,7 @@ void awaycurs_segment_intersect(int ax1,int ay1,int ax2,int ay2,int bx1,int by1,
   det = (ax2 - ax1) * (by2 - by1) - (ay2 - ay1) * (bx2 - bx1);
   num_u = (ay1 - by1) * (bx2 - bx1) - (ax1 - bx1) * (by2 - by1);
   num_t = (ay1 - by1) * (ax2 - ax1) - (ax1 - bx1) * (ay2 - ay1);
-  if ((*(unsigned *)&det & 0x7fffffff) == 0) {
+  if (det == 0.0f) {
     *hit_x = 0xffffffff;
     *hit_y = 0xffffffff;
   }

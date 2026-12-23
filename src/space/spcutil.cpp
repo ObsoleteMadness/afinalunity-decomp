@@ -706,7 +706,7 @@ bool spcutil_init_panels(void)
   g_space_env->pictures[7].image = g_space_env->art[125];
   g_space_env->pictures[8].image = g_space_env->art[13];
   g_space_env->pictures[9].image = g_space_env->art[106];
-  frame.text_storage = (char *)mem_alloc(0x3b1,"POOL","..\\space\\spcutil.cpp",0x467);
+  frame.text_storage = (char *)mem_alloc(0x15 * 0x2d,"POOL","..\\space\\spcutil.cpp",0x467);
   for (frame.control_index = 0; frame.control_index < 0x15; frame.control_index++) {
     g_space_env->labels[frame.control_index].text = &frame.text_storage[frame.control_index * 0x2d];
   }

@@ -172,12 +172,12 @@ struct AstroDesc {
 
 extern "C" char *util_strdup(char *str);   /* 0x27a08 */
 
-AstroDesc *astromap_desc_init(AstroDesc *self, int name, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11,
+AstroDesc *astromap_desc_init(AstroDesc *self, int name, Int3 from, Int3 to, int p9, int p10, int p11,
                               int p12, int p13, int p14, int p15, int p16)
 {
   if (name != 0) self->name = util_strdup((char *)name); else self->name = 0;
-  self->from = *(Int3 *)&p3;
-  self->to = *(Int3 *)&p6;
+  self->from = from;
+  self->to = to;
   self->type_value = p9;
   self->unused_1c = p10;
   self->sector = p11;
@@ -368,7 +368,7 @@ ListNode *astromap_build_system_images(AstroSystem *system)
   image->position.z = 0;
   image->position.y = image->position.z;
   image->position.x = image->position.y;
-  image->bitmap = (short *)mem_alloc(0x2714, "astromap", "..\\astro\\astromap.cpp", 0xe4);
+  image->bitmap = (short *)mem_alloc(2 * sizeof(short) + 100 * 100, "astromap", "..\\astro\\astromap.cpp", 0xe4);
   AstroPoint planet_position;
 
   short *star_dimensions = image->bitmap;
@@ -404,7 +404,7 @@ ListNode *astromap_build_system_images(AstroSystem *system)
   for (planet_index = 0; planet_index < system->planet_count; planet_index++) {
     planet = &system->planets[planet_index];
     image = (AstromapBodyImage *)mem_alloc(sizeof(AstromapBodyImage), "astromap", "..\\astro\\astromap.cpp", 0x124);
-    image->bitmap = (short *)mem_alloc(0x3844, "astromap", "..\\astro\\astromap.cpp", 0x125);
+    image->bitmap = (short *)mem_alloc(2 * sizeof(short) + 120 * 120, "astromap", "..\\astro\\astromap.cpp", 0x125);
     short *planet_dimensions = image->bitmap;
     *planet_dimensions++ = 0x78;
     *planet_dimensions = 0x78;
@@ -451,7 +451,7 @@ ListNode *astromap_build_system_images(AstroSystem *system)
     for (moon_index = 0; moon_index < planet->moon_count; moon_index++) {
       moon = &planet->moons[moon_index];
       image = (AstromapBodyImage *)mem_alloc(sizeof(AstromapBodyImage), "astromap", "..\\astro\\astromap.cpp", 0x17f);
-      image->bitmap = (short *)mem_alloc(0x3844, "astromap", "..\\astro\\astromap.cpp", 0x180);
+      image->bitmap = (short *)mem_alloc(2 * sizeof(short) + 120 * 120, "astromap", "..\\astro\\astromap.cpp", 0x180);
       short *moon_dimensions;
 
       moon_dimensions = image->bitmap;

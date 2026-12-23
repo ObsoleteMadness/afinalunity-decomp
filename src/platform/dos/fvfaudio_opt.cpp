@@ -9,6 +9,7 @@
  */
 
 #include "platform.h"
+#include "clock.h"
 #include "types.h"
 #include <stddef.h>
 #include "dos_audio.h"
@@ -857,7 +858,7 @@ release_movie:
             lock_data_region(&g_fvf_data_lock_start, &g_fvf_data_lock_end - &g_fvf_data_lock_start);
         }
         g_fvf_is_open = 1;
-        g_fvf_start_clock = *(volatile int *)&g_game_clock;   /* the timer interrupt advances it */
+        g_fvf_start_clock = CLOCK_NOW();   /* the timer interrupt advances it */
     }
     return result;
 }

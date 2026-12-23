@@ -64,20 +64,6 @@ void sttng_fatal_error(int code, char *message, int unused);
 extern dword g_game_clock;                              /**< DOS 0x159554 0x123 units = 1 second */
 unsigned object_perform_action(Object *object, char action, int who, int other, int x, int y);   /**< DOS 0xa92ee */
 
-/** A point of the galaxy map (sector coordinates 0..0x9f). */
-struct GalaxyPoint {
-    int x, y, z;
-};
-
-/** A move of an object across the galaxy map, in a straight line over `duration` clock units. */
-struct GalaxyMove {
-    int id;               /**< +0x00 the object */
-    int start;            /**< +0x04 the clock when it started */
-    int duration;         /**< +0x08 */
-    GalaxyPoint from;     /**< +0x0c */
-    GalaxyPoint to;       /**< +0x18 */
-};
-
 extern void *g_galaxy_moves;                           /**< DOS 0x2115cc list of GalaxyMove */
 
 int awaycurs_depth_scale_at(char mode, int x, int y, dword *region, int *scale);   /**< DOS 0x3fa61 [inf] mode 1: enter the region; mode 2: the region's sprite scale */
@@ -386,7 +372,7 @@ void object_move_in_galaxy()
             }
             elapsed = g_game_clock - move->start;
             if (elapsed >= move->duration) {
-                *(GalaxyPoint *)&object->universeX = move->to;
+                object->universe = move->to;
                 g_galaxy_moves = lists_remove(g_galaxy_moves, move);
                 util_free(move);
                 return;
@@ -395,16 +381,16 @@ void object_move_in_galaxy()
             double dx = (move->to.x - move->from.x) * fraction;
             double dy = (move->to.y - move->from.y) * fraction;
             double dz = (move->to.z - move->from.z) * fraction;
-            object->universeX = (int)dx + move->from.x;
-            object->universeY = (int)dy + move->from.y;
-            object->universeZ = (int)dz + move->from.z;
-            if (object->universeX < 0 || object->universeX > 0x9f) {
+            object->universe.x = (int)dx + move->from.x;
+            object->universe.y = (int)dy + move->from.y;
+            object->universe.z = (int)dz + move->from.z;
+            if (object->universe.x < 0 || object->universe.x > 0x9f) {
                 sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
             }
-            if (object->universeY < 0 || object->universeY > 0x9f) {
+            if (object->universe.y < 0 || object->universe.y > 0x9f) {
                 sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
             }
-            if (object->universeZ < 0 || object->universeZ > 0x9f) {
+            if (object->universe.z < 0 || object->universe.z > 0x9f) {
                 sttng_fatal_error(1, "Internal Error\n", config_error_exit_code());
             }
         }

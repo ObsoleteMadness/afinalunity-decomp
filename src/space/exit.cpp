@@ -80,7 +80,7 @@ bool exit_esc_menu(void)
   saved = 0;
   blit_set_transparent_color(0);
   exit_load_art();
-  saved = (short *)mem_alloc(0x1d884, "WinBuffer", "..\\space\\exit.cpp", 0x66);
+  saved = (short *)mem_alloc(2 * sizeof(short) + 0x1a4 * 0x120, "WinBuffer", "..\\space\\exit.cpp", 0x66);
   screen_grab_rect(0x6e, 0x38, 0x1a4, 0x120, saved + 2, 0);
   saved2 = saved;
   *saved2 = 0x1a4;

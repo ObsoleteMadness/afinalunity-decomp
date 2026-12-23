@@ -284,7 +284,7 @@ int bridge_update_hover_label(NewwinsWindow *unusedWindow,WinHandler *event)
   screen_save_text_state();
   screen_select_font(2);
   cpputils_fill_rect(0x1ec,0x188,0x251,0x197,0x80);
-  hotspot = *(BridgeHotspot * *)&event->arg;
+  hotspot = (BridgeHotspot *)event->arg;
   if (hotspot != 0) {
     int textWidth = text_pixel_width(hotspot->label,strlen(hotspot->label));
     screen_draw_text(0x21f - textWidth / 2,0x188,hotspot->label);
@@ -636,7 +636,7 @@ int bridge_room_empty(NewwinsWindow *unusedWindow, WinHandler *event)
   BridgeHotspot *hotspot;
   int result;
 
-  hotspot = *(BridgeHotspot * *)&event->arg;
+  hotspot = (BridgeHotspot *)event->arg;
   result = hotspot->action;
   switch (hotspot->action) {
     case SCREEN_TACTICAL:

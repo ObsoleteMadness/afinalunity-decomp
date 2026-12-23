@@ -1174,7 +1174,7 @@ void geoload_load_combat_screen(int room_id)
       ai_use_object(g_combat_state->enter_marker);
     }
     exit_engage_command(2);
-    if (*(*(int * *)&g_space_env) == 0) {
+    if (g_space_env->open == 0) {
       unsigned char *shield_indicator;
 
       for (object_index = 0; object_index < 5; object_index++) {

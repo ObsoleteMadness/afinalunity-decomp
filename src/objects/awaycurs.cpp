@@ -805,7 +805,7 @@ int awaycurs_distance(int x1,int y1,int x2,int y2)
  *  awaycurs_point_in_polygon accepts replaces it.
  *  @return 1, or 0 when none is found.
  *  @note DOS VA 0x3dfe5 [asm]. */
-int awaycurs_snap_to_region_cell(int *x, int *y, char *screen)
+int awaycurs_snap_to_region_cell(int *x, int *y, ScreenRegion *region)
 {
   int i;
   int dx;
@@ -813,15 +813,15 @@ int awaycurs_snap_to_region_cell(int *x, int *y, char *screen)
   int tx;
   int ty;
 
-  for (i = 0; (*(int *)(*(char **)(screen + 4)) >> 24) > i; ++i)
-    if ((*(int *)(*(char **)(screen + 4) + 2 + i * 6) >> 16) == *x && (*(int *)(*(char **)(screen + 4) + 4 + i * 6) >> 16) == *y)
+  for (i = 0; region->shape->count > i; ++i)
+    if (region->shape->points[i].x == *x && region->shape->points[i].y == *y)
       return 1;
   for (i = 1; i <= 10; ++i)
     for (dx = -i; dx <= i; ++dx)
       for (dy = -i; dy <= i; ++dy) {
         tx = *x + dx;
         ty = *y + dy;
-        if (awaycurs_point_in_polygon(*(int **)(screen + 4), tx, ty) != 0) {
+        if (awaycurs_point_in_polygon(region->shape, tx, ty) != 0) {
           *x = tx;
           *y = ty;
           return 1;
@@ -868,7 +868,7 @@ short * awaycurs_nearest_region_edge(int *x_ptr,int *y_ptr)
           x = out_x;
           y = out_y;
           best = region;
-          awaycurs_snap_to_region_cell(&x,&y,(char *)best);
+          awaycurs_snap_to_region_cell(&x,&y,(ScreenRegion *)best);
         }
       }
     }
@@ -995,7 +995,7 @@ int awaycurs_avoid_walkers(WalkPathPoint *path,int *count,int to_x,int to_y,int 
 
 /** @brief Adds a point to a walk path, going round other walkers, and sets the facing of each step; returns the points added.
  *  @note DOS VA 0x3e65c, 311 bytes. */
-int awaycurs_path_append(char *path,int *length,int x,int y,int region,
+int awaycurs_path_append(WalkPathPoint *path,int *length,int x,int y,int region,
                 int person)
 
 {
@@ -1004,20 +1004,20 @@ int awaycurs_path_append(char *path,int *length,int x,int y,int region,
   int count;
 
   if (*length > 1) {
-    if (*(int *)(*length * 0x10 + path + -0x10) == x && *(int *)(*length * 0x10 + path + -0xc) == y) {
-        *(short *)(*length * 0x10 + path + -4) = (signed char)region;
+    if (path[*length - 1].x == x && path[*length - 1].y == y) {
+        path[*length - 1].region = (signed char)region;
       return 0;
     }
   }
   start = *length - 1;
-  count = awaycurs_avoid_walkers((WalkPathPoint *)path,length,x,y,&region,person);
-  *(short *)(*length * 0x10 + path + 0xc) = (signed char)region;
-  *(int *)(*length * 0x10 + path) = x;
-  *(int *)(*length * 0x10 + path + 4) = y;
+  count = awaycurs_avoid_walkers(path,length,x,y,&region,person);
+  path[*length].region = (signed char)region;
+  path[*length].x = x;
+  path[*length].y = y;
   (*length)++;
   count++;
   for (j = start; j < *length; ++j) {
-    *(short *)(j * 0x10 + path + 8) = (signed char)awayteam_facing_for_step(*(int *)(j * 0x10 + path + -0x10), *(int *)(j * 0x10 + path + -0xc), *(int *)(j * 0x10 + path), *(int *)(j * 0x10 + path + 4));
+    path[j].facing = (signed char)awayteam_facing_for_step(path[j - 1].x, path[j - 1].y, path[j].x, path[j].y);
   }
   return count;
 }
@@ -1068,7 +1068,7 @@ int awaycurs_search_regions(ScreenRegion *region, ScreenRegion *target, int dept
     if (flag == 0 || (*flag & 1) == 0) {
       return 0;
     }
-    added = awaycurs_path_append((char *)path, count, to_x, to_y, target->id, person);
+    added = awaycurs_path_append((WalkPathPoint *)path, count, to_x, to_y, target->id, person);
     length = 0;
     for (i = 0; i < *count - 1; ++i) {
       length += awaycurs_distance(path[i].x, path[i].y, path[i + 1].x, path[i + 1].y);
@@ -1103,9 +1103,9 @@ int awaycurs_search_regions(ScreenRegion *region, ScreenRegion *target, int dept
           x = x2;
           y = y2;
         }
-        added += awaycurs_path_append((char *)path, count, x, y, target->id, person);
+        added += awaycurs_path_append((WalkPathPoint *)path, count, x, y, target->id, person);
       }
-      added += awaycurs_path_append((char *)path, count, to_x, to_y, target->id, person);
+      added += awaycurs_path_append((WalkPathPoint *)path, count, to_x, to_y, target->id, person);
       length = 0;
       for (j = 0; j < *count - 1; ++j) {
         length += awaycurs_distance(path[j].x, path[j].y, path[j + 1].x, path[j + 1].y);
@@ -1144,11 +1144,11 @@ int awaycurs_search_regions(ScreenRegion *region, ScreenRegion *target, int dept
             y = y2;
           }
         }
-        awaycurs_snap_to_region_cell(&x, &y, (char *)(&regions->regions[next]));
+        awaycurs_snap_to_region_cell(&x, &y, &regions->regions[next]);
         flag = (int *)regions_flag_ptr(regions->regions[next].id);
         if (flag != 0 && (*flag & 1) != 0) {
           region->shape->visited = depth + 1;
-          added = awaycurs_path_append((char *)path, count, x, y, regions->regions[next].id, person);
+          added = awaycurs_path_append((WalkPathPoint *)path, count, x, y, regions->regions[next].id, person);
           length = awaycurs_distance(x, y, to_x, to_y);
           if (length < g_walk_closest_length) {
             g_walk_closest_length = length;
@@ -1176,7 +1176,7 @@ int awaycurs_search_regions(ScreenRegion *region, ScreenRegion *target, int dept
       g_walk_closest_length = length;
       memcpy(g_walk_closest_path, g_cursor_src_buf, *count * sizeof(WalkPathPoint));
       g_walk_closest_count = *count;
-      if (awaycurs_snap_to_region_cell(&x1, &y1, (char *)region) != 0) {
+      if (awaycurs_snap_to_region_cell(&x1, &y1, (ScreenRegion *)region) != 0) {
         extended = 1;
         g_path_closest[*count].x = x1;
         g_path_closest[*count].y = y1;
@@ -1202,7 +1202,7 @@ bool awaycurs_point_in_region(void *x_ptr,void *y_ptr,int region)
   base = *(int *)&g_vmstate->screenData;
   idx = regions_find_index(region);
   if (idx >= 0) {
-    if (awaycurs_snap_to_region_cell((int *)x_ptr,(int *)y_ptr,(char *)(base + 2 + idx * 8))) {
+    if (awaycurs_snap_to_region_cell((int *)x_ptr,(int *)y_ptr,(ScreenRegion *)(base + 2 + idx * 8))) {
       return 1;
     }
   }
@@ -1288,7 +1288,7 @@ void awaycurs_plan_path(int from_x,int from_y,int to_x,int to_y,
  *  @see docs/engine/away-mission.md
  *  @note Mac TrekGame.ppc: 0x134d8c.
  *  @note DOS VA 0x3f3e4, 301 bytes. */
-int awaycurs_point_in_polygon(int *polygon,int x,int y)
+int awaycurs_point_in_polygon(RegionShape *polygon,int x,int y)
 
 {
   int i;
@@ -1297,9 +1297,9 @@ int awaycurs_point_in_polygon(int *polygon,int x,int y)
 
   inside = 0;
   i = 0;
-  previous = (*polygon >> 0x18) + -1;
-  for (; i < *polygon >> 0x18; previous = i++) {
-    if ((((*(int *)((int)polygon + i * 6 + 4) >> 0x10 <= y) && (y < *(int *)((int)polygon + previous * 6 + 4) >> 0x10)) || (*(int *)((int)polygon + previous * 6 + 4) >> 0x10 <= y && (y < *(int *)((int)polygon + i * 6 + 4) >> 0x10))) && (x < (*(int *)((int)polygon + i * 6 + 2) >> 0x10) + ((y - (*(int *)((int)polygon + i * 6 + 4) >> 0x10)) * ((*(int *)((int)polygon + previous * 6 + 2) >> 0x10) - (*(int *)((int)polygon + i * 6 + 2) >> 0x10))) / ((*(int *)((int)polygon + previous * 6 + 4) >> 0x10) - (*(int *)((int)polygon + i * 6 + 4) >> 0x10)))) {
+  previous = polygon->count - 1;
+  for (; i < polygon->count; previous = i++) {
+    if ((((polygon->points[i].y <= y) && (y < polygon->points[previous].y)) || (polygon->points[previous].y <= y && (y < polygon->points[i].y))) && (x < polygon->points[i].x + ((y - polygon->points[i].y) * (polygon->points[previous].x - polygon->points[i].x)) / (polygon->points[previous].y - polygon->points[i].y))) {
       inside = !inside;
     }
   }
@@ -1336,7 +1336,7 @@ short * awaycurs_find_region_at(int px,int py,signed char mode)
       f = (signed char *)regions_flag_ptr(p->e[i].key);
       if (f != 0) {
         if (*f == 1) {
-          if (awaycurs_point_in_polygon((int *)(p->e[i].poly), px, py) != 0)
+          if (awaycurs_point_in_polygon((RegionShape *)p->e[i].poly, px, py) != 0)
             return (short *)&p->e[i];
         }
       }
@@ -1347,7 +1347,7 @@ short * awaycurs_find_region_at(int px,int py,signed char mode)
   for (i = 0; p->count > i; ++i) {
     f = (signed char *)regions_flag_ptr(p->e[i].key);
     if (f != 0) {
-      if (awaycurs_point_in_polygon((int *)(p->e[i].poly), px, py) != 0) {
+      if (awaycurs_point_in_polygon((RegionShape *)p->e[i].poly, px, py) != 0) {
         if (*f == 1)
           return (short *)&p->e[i];
         if (*f == 0)
@@ -1365,7 +1365,7 @@ short * awaycurs_find_region_at(int px,int py,signed char mode)
         x = px + dx;
         y = py + dy;
         for (j = 0; p->count > j; ++j) {
-          if (awaycurs_point_in_polygon((int *)(p->e[j].poly), x, y) != 0) {
+          if (awaycurs_point_in_polygon((RegionShape *)p->e[j].poly, x, y) != 0) {
             f = (signed char *)regions_flag_ptr(p->e[j].key);
             if (f != 0) {
               if (*f == 1) {
@@ -1386,7 +1386,7 @@ short * awaycurs_find_region_at(int px,int py,signed char mode)
 }
 
 /** @brief Looks up where person n stands for one of an entrance's four positions. */
-void awaycurs_entrance_position(int entrance,int person,int position,int *out_x,int *out_y)
+void awaycurs_entrance_position(int screen,int entrance,int slot,int *out_x,int *out_y)
 
 {
   short *list;
@@ -1395,11 +1395,11 @@ void awaycurs_entrance_position(int entrance,int person,int position,int *out_x,
 
   list = *&g_vmstate->screens;
   for (i = 0; *list > i; ++i) {
-    if (*(int *)(list + i * 4 + 1) == entrance) {
+    if (*(int *)(list + i * 4 + 1) == screen) {
       info = *(int *)(list + i * 4 + 3);
-      if ((person < (int)(uint)*(byte *)(info + 0x1c)) && (position < 4)) {
-        *out_x = *(short *)(person * 0x12 + info + position * 4 + 0x1f);
-        *out_y = *(short *)(person * 0x12 + info + position * 4 + 0x21);
+      if ((entrance < (int)(uint)*(byte *)(info + 0x1c)) && (slot < 4)) {
+        *out_x = *(short *)(entrance * 0x12 + info + slot * 4 + 0x1f);
+        *out_y = *(short *)(entrance * 0x12 + info + slot * 4 + 0x21);
       }
       else {
         mono_print("Bad slot/position in screen info");

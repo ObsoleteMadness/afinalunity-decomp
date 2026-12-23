@@ -166,7 +166,7 @@ void menu_draw_target_arrow(void)
       diff[0] = target_pos[0] - player_pos[0];
       diff[1] = player_pos[2] - target_pos[2];
       diff[2] = target_pos[1] - player_pos[1];
-      euler_to_matrix_zxy(*(int *)((char *)player_pos + 0x24), *(int *)((char *)player_pos + 0x28), *(int *)((char *)player_pos + 0x2c), (float *)rot_mat);
+      euler_to_matrix_zxy(((ShipMotion *)player_pos)->angles[0], ((ShipMotion *)player_pos)->angles[1], ((ShipMotion *)player_pos)->angles[2], (float *)rot_mat);
       vec_mul_matrix(rotated, diff, (float *)rot_mat);
       diff[0] = rotated[0];
       diff[2] = rotated[2];
@@ -618,27 +618,27 @@ void exit_engage_command(int cmd)
  *  @note [asm] DOS VA 0x977aa, 301 bytes. */
 void exit_reset(void)
 {
-  int button;
-  int *rec;
-  void *node;
+  PanelTextButton *button;
+  MenuHeading *rec;
+  ListNode *node;
   unsigned i;
 
   for (i = 0; i < 7; i++) {
-    button = (int)g_space_env->panels[4].items[i + 0x1e].widget;
-    *(int *)(button + 4) = 0;
-    *(int *)(button + 0x44) = 0xffffffff;
-    *((char *)button + 1) = 0;
-    *(int *)(button + 0x40) = 0;
-    *(int *)(button + 0x4c) = 0;
-    *(int *)(button + 0x48) = 0xffffffff;
+    button = (PanelTextButton *)g_space_env->panels[4].items[i + 0x1e].widget;
+    button->time = 0;
+    button->item = 0xffffffff;
+    button->pressed = 0;
+    button->menu = 0;
+    button->text = 0;
+    button->selectable = 0xffffffff;
   }
   if (g_menu_items != 0 && g_menu_list != 0) {
-    for (node = g_menu_items; node != 0; node = (void *)*(int *)((char *)node + 8)) {
-      rec = (int *)*(int *)node;
-      *rec = 0;
-      rec[1] = 0;
-      lists_free((void *)rec[3], (ListRelease)mem_free);
-      rec[3] = 0;
+    for (node = g_menu_items; node != 0; node = node->next) {
+      rec = (MenuHeading *)node->data;
+      rec->kind = 0;
+      rec->open = 0;
+      lists_free(rec->buttons, (ListRelease)mem_free);
+      rec->buttons = 0;
     }
     lists_free(g_menu_items, (ListRelease)mem_free);
     g_menu_items = 0;

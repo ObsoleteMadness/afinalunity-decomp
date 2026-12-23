@@ -105,6 +105,14 @@ public:
     int report[14];                /**< +0xc0 state, reported events and the totals of the last status check */
 };
 
+/** What moves a ship, from CombatShip::position on; the flight code works on this part alone. */
+struct ShipMotion {   /* 0x30 bytes */
+    float position[3];
+    float velocity[3];             /**< +0x0c */
+    int angle_deltas[3];           /**< +0x18 the turn of this frame */
+    int angles[3];                 /**< +0x24 yaw, pitch, roll */
+};
+
 /** A place and heading a ship has passed through. */
 struct ShipPose {   /* 0x18 bytes */
     float position[3];
@@ -280,6 +288,13 @@ struct TorpedoFlight {
   CombatShip *firing_ship;
   CombatShip *target_ship;
   Object3D *weapon_model;
+};
+
+/** The hail in progress (g_hail_conversation, DOS 0x211580). */
+struct HailInfo {
+    short conv_id;                 /**< +0x00 conversation of world 0x5f, -1 for none */
+    short conv_arg;                /**< +0x02 its situation */
+    signed char hail_type;         /**< +0x04 HailType; -1 for none */
 };
 
 /** The battle (g_combat_state). */

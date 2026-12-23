@@ -52,7 +52,7 @@ extern byte g_space_redraw;  /**< DOS 0x210e04 */
 extern byte g_space_resume_requested;  /**< DOS 0x210d54 */
 
 /** Current hail request record (who is being hailed and the response state) used by the bridge speech code. [inf] (DOS 0x211580) */
-extern int g_hail_conversation;  /**< DOS 0x211580 */
+extern HailInfo g_hail_conversation;  /**< DOS 0x211580 */
 
 /** Space animation selector, 0 = none (passed to anim_set_weapons). [inf] (DOS 0x210d60) */
 extern byte g_weapons_armed;  /**< DOS 0x210d60 */
@@ -471,27 +471,27 @@ bool anim_free(T3DANIM *anim)
 
 /** @brief Draws the current frame of a 3D animation at (x, y) and advances its frame counter on schedule.
  *  @note [asm] DOS VA 0x78ab5, 315 bytes. */
-bool anim_draw_frame(int *anim, int x, int y)
+bool anim_draw_frame(T3DANIM *anim, int x, int y)
 {
-  if (*anim != 0x53505254 || anim[3] < 1) {
+  if (anim->tag != 0x53505254 || anim->frame_count < 1) {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Bad sprite data!\n", "..\\space\\anim.cpp", 0xdb);
     return 0;
   }
-  if (anim[4] < 0 || anim[4] > anim[3]) {
-    anim[4] = 0;
+  if (anim->frame < 0 || anim->frame > anim->frame_count) {
+    anim->frame = 0;
   }
-  if (*(byte *)(anim + 0x21)) {
-    screen_draw_packed(x, y, anim[5], anim[6], (void *)(anim[anim[4] + 7]));
+  if (anim->packed) {
+    screen_draw_packed(x, y, anim->width, anim->height, anim->frames[anim->frame]);
   } else {
-    screen_draw_image(x, y, (void *)(anim[anim[4] + 7]));
+    screen_draw_image(x, y, anim->frames[anim->frame]);
   }
-  screen_mark_dirty(x, y, x + anim[5], y + anim[6]);
-  if (anim[2] + anim[1] < (int)g_game_clock) {
-    anim[4]++;
-    anim[2] = g_game_clock;
+  screen_mark_dirty(x, y, x + anim->width, y + anim->height);
+  if (anim->next_tick + anim->frame_delay < (int)g_game_clock) {
+    anim->frame++;
+    anim->next_tick = g_game_clock;
   }
-  if (anim[4] >= anim[3]) {
-    anim[4] = 0;
+  if (anim->frame >= anim->frame_count) {
+    anim->frame = 0;
     return 0;
   }
   return 1;
@@ -511,54 +511,54 @@ int anim_get_frame(T3DANIM *anim, int frame_idx)
   if (frame_idx < 0 || frame_idx >= anim->frame_count) {
     return 0;
   }
-  return *(int *)(frame_idx * 4 + (int)anim + 0x18);
+  return (int)(anim->frames - 1)[frame_idx];
 }
 
 /** @brief Decompresses all RLE frames of a 3D animation into a flat memory buffer.
  *  @note [asm] DOS VA 0x78c4a, 403 bytes. */
-void anim_decompress_frames(int *anim, size_t tag)
+void anim_decompress_frames(T3DANIM *anim, size_t tag)
 {
   size_t total_bytes;
   ListNode *buffer;
   ListNode *cursor;
   int frame_idx;
 
-  if (anim[0x1f] != 0) {
-    if (*anim != 0x53505254) {
+  if (anim->data != 0) {
+    if (anim->tag != 0x53505254) {
       mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Animation seems corrupt!\n", "..\\space\\anim.cpp", 0x121);
-    } else if (!*(byte *)(anim + 0x21)) {
+    } else if (!anim->packed) {
       mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Animation is already decompressed.\n", "..\\space\\anim.cpp", 0x127);
     } else {
-      total_bytes = (anim[5] * anim[6] + 0x10) * anim[3] + anim[3] * 4;
+      total_bytes = (anim->width * anim->height + 0x10) * anim->frame_count + anim->frame_count * 4;
       if (tag != 0) {
         buffer = (ListNode *)mem_alloc(total_bytes, (const char *)tag, "..\\space\\anim.cpp", 0x12e);
       } else {
         buffer = (ListNode *)mem_alloc(total_bytes, "DECOMP", "..\\space\\anim.cpp", 0x130);
       }
       cursor = buffer;
-      for (frame_idx = 0; frame_idx < anim[3]; frame_idx++) {
-        image_unpack(anim[5], anim[6], (void *)anim[frame_idx + 7], cursor);
-        anim[frame_idx + 7] = (int)((char *)cursor + 4);
-        cursor = (ListNode *)((char *)cursor + anim[5] * anim[6] + 0x10);
+      for (frame_idx = 0; frame_idx < anim->frame_count; frame_idx++) {
+        image_unpack(anim->width, anim->height, anim->frames[frame_idx], cursor);
+        anim->frames[frame_idx] = (unsigned int *)((char *)cursor + 4);
+        cursor = (ListNode *)((char *)cursor + anim->width * anim->height + 0x10);
       }
-      mem_free(anim[0x1f], "..\\space\\anim.cpp", 0x13b);
-      anim[0x1f] = (int)buffer;
-      anim[0x20] = (int)((char *)buffer + total_bytes);
-      *(byte *)(anim + 0x21) = 0;
+      mem_free((int)anim->data, "..\\space\\anim.cpp", 0x13b);
+      anim->data = (int *)buffer;
+      anim->data_end = (unsigned int *)((char *)buffer + total_bytes);
+      anim->packed = 0;
     }
   }
 }
 
 /** @brief Copies raw pixel data into a decompressed animation frame slot.
  *  @note [asm] DOS VA 0x78ddd, 163 bytes. */
-void anim_copy_frame(int *anim, void *pixels, int frame_idx)
+void anim_copy_frame(T3DANIM *anim, void *pixels, int frame_idx)
 {
-  if (*anim != 0x53505254) {
+  if (anim->tag != 0x53505254) {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Animation seems corrupt!\n", "..\\space\\anim.cpp", 0x149);
-  } else if (!*(byte *)(anim + 0x21)) {
+  } else if (!anim->packed) {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Animation must be decompressed.\n", "..\\space\\anim.cpp", 0x14f);
-  } else if (frame_idx >= 0 && frame_idx < anim[3]) {
-    memcpy(anim[frame_idx + 7], pixels, anim[5] * anim[6]);
+  } else if (frame_idx >= 0 && frame_idx < anim->frame_count) {
+    memcpy(anim->frames[frame_idx], pixels, anim->width * anim->height);
   }
 }
 
@@ -612,11 +612,11 @@ void anim_register_callbacks(void)
 void anim_sliders_full(void)
 {
   uint idx;
-  int slider;
+  Gauge *slider;
 
   for (idx = 0x1f; idx <= 0x24; idx++) {
-    slider = (int)g_space_env->panels[0].items[idx].widget;
-    *(int *)(slider + 4) = 100;
+    slider = (Gauge *)g_space_env->panels[0].items[idx].widget;
+    slider->value = 100;
   }
   g_space_redraw = 1;
 }
@@ -649,11 +649,11 @@ void anim_toggle_self_destruct(PanelTextButton *button)
 void anim_sliders_zero(void)
 {
   uint idx;
-  int slider;
+  Gauge *slider;
 
   for (idx = 0x1f; idx <= 0x24; idx++) {
-    slider = (int)g_space_env->panels[0].items[idx].widget;
-    *(int *)(slider + 4) = 0;
+    slider = (Gauge *)g_space_env->panels[0].items[idx].widget;
+    slider->value = 0;
   }
   g_space_redraw = 1;
 }
@@ -1039,11 +1039,11 @@ void anim_hail_target(void)
       (((g_combat_state->target->flags & 0x80) != 0) ? 1 : 0) != 0) {
     sound_cue_play(0x5b, 0);
   } else {
-    if ((*(int *)((char *)&g_hail_conversation + 1) >> 0x18) != -1) {
-      if ((*(int *)((char *)&g_hail_conversation + 1) >> 0x18) == 7 ||
-          (*(int *)((char *)&g_hail_conversation + 1) >> 0x18) == 8 ||
-          (*(int *)((char *)&g_hail_conversation + 1) >> 0x18) == 0xe) {
-        (*((char *)&g_hail_conversation + 4)) = 7;
+    if (g_hail_conversation.hail_type != -1) {
+      if (g_hail_conversation.hail_type == HAIL_ON_VIEWSCREEN ||
+          g_hail_conversation.hail_type == HAIL_BRIDGE_LINE ||
+          g_hail_conversation.hail_type == HAIL_NOTHING) {
+        g_hail_conversation.hail_type = HAIL_ON_VIEWSCREEN;
         mono_print("Hail type had been previously set\n");
         hailed = ai_handle_pending_screen();
       }

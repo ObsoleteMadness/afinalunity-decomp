@@ -225,7 +225,7 @@ void flight_smooth_controls(float *history, float *ch0, float *ch1, float *ch2, 
 /** @brief Composes incremental yaw/pitch/roll deltas into a ship's orientation angles.
  *  @note Mac TrekGame.ppc: 0x13f7a4.
  *  @note [asm] DOS VA 0x8e3f7, 426 bytes. */
-void flight_apply_rotation(int ship)
+void flight_apply_rotation(ShipMotion *ship)
 {
   FlightMat34 combinedMat;
   FlightVec3 rightVec = { 256.0f, 0.0f, 0.0f };
@@ -233,26 +233,26 @@ void flight_apply_rotation(int ship)
   FlightMat34 deltaMat;
   FlightMat34 curMat;
 
-  if (*(int *)(ship + 0x18) == 0 && *(int *)(ship + 0x1c) == 0 && *(int *)(ship + 0x20) == 0) {
+  if (ship->angle_deltas[0] == 0 && ship->angle_deltas[1] == 0 && ship->angle_deltas[2] == 0) {
     return;
   }
   {
     FlightVec3 rotFwd;
     FlightVec3 rotRight;
 
-    euler_to_matrix(*(int *)(ship + 0x18), *(int *)(ship + 0x1c), *(int *)(ship + 0x20), (float *)&deltaMat);
-    euler_to_matrix(*(int *)(ship + 0x24), *(int *)(ship + 0x28), *(int *)(ship + 0x2c), (float *)&curMat);
+    euler_to_matrix(ship->angle_deltas[0], ship->angle_deltas[1], ship->angle_deltas[2], (float *)&deltaMat);
+    euler_to_matrix(ship->angles[0], ship->angles[1], ship->angles[2], (float *)&curMat);
     mat_mul((float *)&combinedMat, (float *)&deltaMat, (float *)&curMat);
     vec_mul_matrix((float *)&rotRight, (float *)&rightVec, (float *)&combinedMat);
     vec_mul_matrix((float *)&rotFwd, (float *)&fwdVec, (float *)&combinedMat);
     fwdVec.x = rotFwd.x;
     fwdVec.z = rotFwd.z;
     fwdVec.y = 0.0f;
-    *(int *)(ship + 0x24) = angle_atan2(rotFwd.x, rotFwd.z);
-    *(int *)(ship + 0x28) = angle_atan2(-rotFwd.y, vec_length(&fwdVec));
-    euler_to_matrix_zxy(*(int *)(ship + 0x24), *(int *)(ship + 0x28), 0, (float *)&combinedMat);
+    ship->angles[0] = angle_atan2(rotFwd.x, rotFwd.z);
+    ship->angles[1] = angle_atan2(-rotFwd.y, vec_length(&fwdVec));
+    euler_to_matrix_zxy(ship->angles[0], ship->angles[1], 0, (float *)&combinedMat);
     vec_mul_matrix((float *)&rightVec, (float *)&rotRight, (float *)&combinedMat);
-    *(int *)(ship + 0x2c) = angle_atan2(rightVec.y, rightVec.x);
+    ship->angles[2] = angle_atan2(rightVec.y, rightVec.x);
   }
 }
 

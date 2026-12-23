@@ -1313,19 +1313,19 @@ void camera_frame_all_ships(void)
 void camera_bind_scanner_ship(CombatShip *ship)
 {
   SHIPUNIT *eng;
-  int gfx_tbl;
+  void **art;
 
   eng = 0;
   if (g_target_sensor_view == 0) {
     g_target_sensor_view = g_space_env->sensors;
   }
   if (g_player_sensor_view == 0) {
-    g_player_sensor_view = (PanelSensor *)((int)g_space_env->sensors + 0x68);
+    g_player_sensor_view = &g_space_env->sensors[1];
   }
-  gfx_tbl = (int)g_space_env->art;
+  art = g_space_env->art;
   g_player_sensor_view->units[0] = g_combat_state->player;
-  g_player_sensor_view->left_image = (void *)*(int *)(gfx_tbl + 0x17c);
-  g_player_sensor_view->right_image = (void *)*(int *)(gfx_tbl + 0x180);
+  g_player_sensor_view->left_image = art[95];
+  g_player_sensor_view->right_image = art[96];
   if (ship != 0 && !texture_ship_is_cloaked(ship)) {
     eng = ship->systems;
     if (g_target_sensor_view != 0 && eng != 0) {
@@ -1334,8 +1334,8 @@ void camera_bind_scanner_ship(CombatShip *ship)
       g_combat_state->player->target = ship;
       switch (ship->ship_class) {
       case SHIP_CHODAK:
-        g_target_sensor_view->left_image = (void *)*(int *)(gfx_tbl + 0x15c);
-        g_target_sensor_view->right_image = (void *)*(int *)(gfx_tbl + 0x160);
+        g_target_sensor_view->left_image = art[87];
+        g_target_sensor_view->right_image = art[88];
         audio_speaker_stop(7);
         if (g_ship_explosion_active) {
           sound_cue_queue(0x41, 0);
@@ -1344,27 +1344,27 @@ void camera_bind_scanner_ship(CombatShip *ship)
         }
         break;
       case SHIP_ROMULAN:
-        g_target_sensor_view->left_image = (void *)*(int *)(gfx_tbl + 0x154);
-        g_target_sensor_view->right_image = (void *)*(int *)(gfx_tbl + 0x158);
+        g_target_sensor_view->left_image = art[85];
+        g_target_sensor_view->right_image = art[86];
         audio_speaker_stop(7);
         sound_cue_queue(0x45, 0);
         break;
       case SHIP_KLINGON:
       case SHIP_MOTHER:
-        g_target_sensor_view->left_image = (void *)*(int *)(gfx_tbl + 0x16c);
-        g_target_sensor_view->right_image = (void *)*(int *)(gfx_tbl + 0x170);
+        g_target_sensor_view->left_image = art[91];
+        g_target_sensor_view->right_image = art[92];
         audio_speaker_stop(7);
         sound_cue_queue(0x44, 0);
         break;
       case SHIP_FERENGI:
-        g_target_sensor_view->left_image = (void *)*(int *)(gfx_tbl + 0x174);
-        g_target_sensor_view->right_image = (void *)*(int *)(gfx_tbl + 0x178);
+        g_target_sensor_view->left_image = art[93];
+        g_target_sensor_view->right_image = art[94];
         audio_speaker_stop(7);
         sound_cue_queue(0x42, 0);
         break;
       case SHIP_PROBE:
-        g_target_sensor_view->left_image = (void *)*(int *)(gfx_tbl + 0x164);
-        g_target_sensor_view->right_image = (void *)*(int *)(gfx_tbl + 0x168);
+        g_target_sensor_view->left_image = art[89];
+        g_target_sensor_view->right_image = art[90];
         audio_speaker_stop(7);
         if (g_ship_explosion_active) {
           sound_cue_queue(0x40, 0);
@@ -1373,26 +1373,26 @@ void camera_bind_scanner_ship(CombatShip *ship)
         }
         break;
       case SHIP_ENTERPRISE:
-        g_target_sensor_view->left_image = (void *)*(int *)(gfx_tbl + 0x17c);
-        g_target_sensor_view->right_image = (void *)*(int *)(gfx_tbl + 0x180);
+        g_target_sensor_view->left_image = art[95];
+        g_target_sensor_view->right_image = art[96];
         audio_speaker_stop(7);
         sound_cue_queue(0x46, 0);
         break;
       case SHIP_STARBASE:
-        g_target_sensor_view->left_image = (void *)*(int *)(gfx_tbl + 400);
-        g_target_sensor_view->right_image = (void *)*(int *)(gfx_tbl + 0x194);
+        g_target_sensor_view->left_image = art[100];
+        g_target_sensor_view->right_image = art[101];
         audio_speaker_stop(7);
         sound_cue_queue(0x46, 0);
         break;
       case SHIP_GARIDIAN:
-        g_target_sensor_view->left_image = (void *)*(int *)(gfx_tbl + 0x154);
-        g_target_sensor_view->right_image = (void *)*(int *)(gfx_tbl + 0x158);
+        g_target_sensor_view->left_image = art[85];
+        g_target_sensor_view->right_image = art[86];
         audio_speaker_stop(7);
         sound_cue_queue(0x43, 0);
         break;
       case SHIP_SHUTTLE:
-        g_target_sensor_view->left_image = (void *)*(int *)(gfx_tbl + 0x188);
-        g_target_sensor_view->right_image = (void *)*(int *)(gfx_tbl + 0x18c);
+        g_target_sensor_view->left_image = art[98];
+        g_target_sensor_view->right_image = art[99];
         audio_speaker_stop(7);
         sound_cue_queue(0x46, 0);
         break;
@@ -1412,30 +1412,30 @@ void camera_bind_scanner_ship(CombatShip *ship)
 
 /** @brief Maps a ship's engineering unit pointers into a scanner display struct by ship class.
  *  @note [asm] DOS VA 0x91770, 281 bytes. */
-void camera_map_scanner_units(int out_ptrs, int units_base, uint ship_class)
+void camera_map_scanner_units(EngineeringUnit **out, EngineeringUnit *units, uint ship_class)
 {
   switch (ship_class) {
   case SHIP_ENTERPRISE:
-    *(int *)(out_ptrs + 0x24) = units_base + 0x1074;
-    *(int *)(out_ptrs + 0x14) = units_base + 0x11ac;
-    *(int *)(out_ptrs + 0x28) = units_base + 0x888;
-    *(int *)(out_ptrs + 0x1c) = units_base + 0x924;
-    *(int *)(out_ptrs + 0x20) = units_base + 0xb94;
-    *(int *)(out_ptrs + 0x18) = units_base + 0xc30;
-    *(int *)(out_ptrs + 0x10) = units_base + 0x14b8;
+    out[9] = &units[27];
+    out[5] = &units[29];
+    out[10] = &units[14];
+    out[7] = &units[15];
+    out[8] = &units[19];
+    out[6] = &units[20];
+    out[4] = &units[34];
     break;
   case SHIP_CHODAK:
   case SHIP_ROMULAN:
   case SHIP_KLINGON:
   case SHIP_MOTHER:
   default:
-    *(int *)(out_ptrs + 0x24) = units_base + 0x924;
-    *(int *)(out_ptrs + 0x14) = units_base + 0x9c0;
-    *(int *)(out_ptrs + 0x28) = units_base + 0x4e0;
-    *(int *)(out_ptrs + 0x1c) = units_base + 0x57c;
-    *(int *)(out_ptrs + 0x20) = units_base + 0x618;
-    *(int *)(out_ptrs + 0x18) = units_base + 0x6b4;
-    *(int *)(out_ptrs + 0x10) = units_base + 0xb94;
+    out[9] = &units[15];
+    out[5] = &units[16];
+    out[10] = &units[8];
+    out[7] = &units[9];
+    out[8] = &units[10];
+    out[6] = &units[11];
+    out[4] = &units[19];
     break;
   }
 }

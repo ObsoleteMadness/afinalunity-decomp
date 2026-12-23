@@ -135,7 +135,7 @@ void geoload_load_shield_animation(CombatShip *ship,char *file_name)
   ship->shield_bubble->source = anim_load(file_name);
   ship->shield_bubble->source->frame_delay = 0;
   if (ship->shield_bubble->source != 0) {
-    anim_decompress_frames((int *)ship->shield_bubble->source,size_t("SHIELD"));
+    anim_decompress_frames(ship->shield_bubble->source,size_t("SHIELD"));
     ship->shield_bubble->source->frame_delay = 0x48;
   }
   return;

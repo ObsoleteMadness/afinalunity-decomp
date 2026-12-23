@@ -146,6 +146,9 @@ struct Trigger;
 struct TriggerR;
 struct TriggerRecord;
 struct WalkPathPoint;
+struct RegionShape;
+struct ScreenRegion;
+struct ShipMotion;
 struct WinHandler;
 struct WinInput;
 struct MonoWindow;
@@ -397,7 +400,7 @@ void anim_toggle_full_view(int unused_arg);
 void anim_alert_box_clicked(void);
 #endif
 #ifndef NOPROTO_anim_decompress_frames
-void anim_decompress_frames(int *anim, size_t tag);
+void anim_decompress_frames(T3DANIM *anim, size_t tag);
 #endif
 #ifndef NOPROTO_anim_load
 T3DANIM *anim_load(char *file_name);
@@ -653,7 +656,7 @@ void awaycurs_segment_intersect(int ax1,int ay1,int ax2,int ay2,int bx1,int by1,
 int awaycurs_distance(int x1,int y1,int x2,int y2);
 #endif
 #ifndef NOPROTO_awaycurs_snap_to_region_cell
-int awaycurs_snap_to_region_cell(int *x, int *y, char *screen);
+int awaycurs_snap_to_region_cell(int *x, int *y, ScreenRegion *region);
 #endif
 #ifndef NOPROTO_awaycurs_nearest_region_edge
 short *awaycurs_nearest_region_edge(int *x_ptr,int *y_ptr);
@@ -662,7 +665,7 @@ short *awaycurs_nearest_region_edge(int *x_ptr,int *y_ptr);
 int awaycurs_avoid_walkers(WalkPathPoint *path,int *count,int to_x,int to_y,int *depth,int walker_id);
 #endif
 #ifndef NOPROTO_awaycurs_path_append
-int awaycurs_path_append(char *path,int *length,int x,int y,int region, int person);
+int awaycurs_path_append(WalkPathPoint *path,int *length,int x,int y,int region, int person);
 #endif
 int awaycurs_search_regions(ScreenRegion *region, ScreenRegion *target, int depth, int *count, WalkPathPoint *path, int to_x, int to_y, int person);
 #ifndef NOPROTO_awaycurs_point_in_region
@@ -672,7 +675,7 @@ bool awaycurs_point_in_region(void *x_ptr,void *y_ptr,int region);
 void awaycurs_plan_path(int from_x,int from_y,int to_x,int to_y, int *length,void *path,Object *walker);
 #endif
 #ifndef NOPROTO_awaycurs_point_in_polygon
-int awaycurs_point_in_polygon(int *polygon,int x,int y);
+int awaycurs_point_in_polygon(RegionShape *polygon,int x,int y);
 #endif
 #ifndef NOPROTO_awaycurs_find_region_at
 short * awaycurs_find_region_at(int x, int y, signed char mode);
@@ -687,7 +690,7 @@ signed char awaycurs_depth_scale_at(int kind, int x, int y, int *region_id, int 
 void awaycurs_set_hint_timer(int section,int seconds);
 #endif
 #ifndef NOPROTO_awaycurs_entrance_position
-void awaycurs_entrance_position(int entrance,int person,int position,int *out_x,int *out_y);
+void awaycurs_entrance_position(int screen,int entrance,int slot,int *out_x,int *out_y);
 #endif
 #ifndef NOPROTO_awaycurs_get_hint_section
 int awaycurs_get_hint_section(void);
@@ -1736,7 +1739,7 @@ void flight_update_max_speed(CombatShip *ship);
 void flight_smooth_controls(float *history,float *ch0,float *ch1,float *ch2,float *ch3);
 #endif
 #ifndef NOPROTO_flight_apply_rotation
-void flight_apply_rotation(int ship);
+void flight_apply_rotation(ShipMotion *ship);
 #endif
 #ifndef NOPROTO_flight_ships_too_close
 bool flight_ships_too_close(CombatShip *ship1, CombatShip *ship2);
@@ -3535,7 +3538,7 @@ int texture_hit_chance(CombatShip *ship);
 int *texture_load_file(char *file);
 #endif
 #ifndef NOPROTO_texture_free
-void texture_free(int texture);
+void texture_free(Bitmap *texture);
 #endif
 #ifndef NOPROTO_texture_find_slot
 Material *texture_find_slot(Model *mesh, int name);

@@ -54,7 +54,7 @@ extern byte g_space_resume_requested;  /**< DOS 0x210d54 */
 extern int g_reactor_warning_active;  /**< DOS 0x210df8 */
 
 /** Current hail request record (who is being hailed and the response state) used by the bridge speech code. [inf] (DOS 0x211580) */
-extern int g_hail_conversation;  /**< DOS 0x211580 */
+extern HailInfo g_hail_conversation;  /**< DOS 0x211580 */
 
 /** Target/selection id, 0xffffffff = none. [inf] (DOS 0x166430) */
 extern int g_space_target_id;  /**< DOS 0x166430 */
@@ -765,10 +765,10 @@ void ai_ship_reports(CombatShip *ship)
 void ai_clear_hail(void)
 
 {
-  (*(ushort *)(&g_hail_conversation + 0)) = 0xffff;
+  g_hail_conversation.conv_id = -1;
   g_hail_type = 0xff;
   g_hail_target_id = 0xffffffff;
-  (*(ushort *)((char *)&g_hail_conversation + 2)) = 0xffff;
+  g_hail_conversation.conv_arg = -1;
   g_viewscr_trigger_arg = 0xffffffff;
   return;
 }
@@ -805,9 +805,9 @@ byte ai_handle_pending_screen(void)
   case HAIL_END_COMBAT:
     g_space_resume_requested = 0;
     anim_tactical_ai_disable();
-    *(short *)&g_hail_conversation = -1;
+    g_hail_conversation.conv_id = -1;
     g_hail_type = -1;
-    *(short *)((char *)&g_hail_conversation + 2) = -1;
+    g_hail_conversation.conv_arg = -1;
     g_hail_target_id = -1;
     g_reactor_warning_active = 1;
     g_space_mode = 0;
@@ -825,7 +825,7 @@ byte ai_handle_pending_screen(void)
     g_space_resume_requested = 0;
     anim_tactical_ai_disable();
     g_space_resume_requested = 1;
-    g_viewscr_trigger_arg = *(short *)&g_hail_conversation;
+    g_viewscr_trigger_arg = g_hail_conversation.conv_id;
     ai_clear_hail();
     break;
   case HAIL_AI_OFF:

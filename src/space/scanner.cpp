@@ -621,7 +621,7 @@ void scanner_bearing_to_ship(CombatShip *from_ship,CombatShip *to_ship,int *out_
   b[0] = a[2];
   b[1] = 0.0;
   b[2] = -a[0];
-  euler_to_matrix_zxy(*(int *)((char *)pos1 + 0x24),*(int *)((char *)pos1 + 0x28),*(int *)((char *)pos1 + 0x2c),m);
+  euler_to_matrix_zxy(((ShipMotion *)pos1)->angles[0],((ShipMotion *)pos1)->angles[1],((ShipMotion *)pos1)->angles[2],m);
   vec_mul_matrix(r1,a,m);
   vec_mul_matrix(r2,b,m);
   a[0] = r1[0];

@@ -33,12 +33,6 @@ extern NewwinsWindow g_main_window;  /**< DOS 0x18aa44 */
 int awayteam_sprite_has_path(Sprite *obj);
 int sensor_add_entry(char *title, char *body, int a, int b, int c, short d);
 
-struct HailInfo {
-  short conv_id;
-  short conv_arg;
-  unsigned char hail_type;
-};
-
 struct AwayTeamSlot {
   int state;
   int reserved_04;

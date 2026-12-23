@@ -177,26 +177,60 @@ void fx_detonation_countdown(CombatShip *ship)
   }
 }
 
+extern const char *ship_debris_prefixes[]; /* DOS 0x165840 */
+/** Ship debris mesh and the sprite that owns its rendered parts. */
+struct ExplosionPart : Object3D {
+  char reserved_70[0xc];
+};
+
+
+/** Six moving debris fragments and their timers, models, and owner. */
+struct ShipExplosion {
+  ExplosionPart parts[6];
+  ShipBillboard *billboards[6];
+  float positions[6][3];
+  float velocities[6][3];
+  int rotations[6][3];
+  int spin[6][3];
+  unsigned int fade_count;
+  int fade_tick;
+  int expire_tick;
+  CombatShip *ship;
+};
+
+/** Linked-list entry for an active ship explosion. */
+struct ShipExplosionNode {
+  ShipExplosion *effect;
+  ShipExplosionNode *previous;
+  ShipExplosionNode *next;
+};
+
+
+/** Debris setup, scripted destruction, and shield damage for one destroyed ship. */
+
+
+typedef char CheckShipExplosionSize[sizeof(ShipExplosion) == 0x430 ? 1 : -1];
+
 /** @brief Frees all running ship explosions.
  *  @note DOS VA 0x7c45d, 247 bytes. */
 void fx_free_ship_explosions(void)
 
 {
-  int explosion;
+  ShipExplosion *explosion;
   ListNode *node;
   int part;
   
   for (node = g_fx_explosion_list; node != 0x0;
       node = node->next) {
-    explosion = (int)node->data;
+    explosion = (ShipExplosion *)node->data;
     for (part = 0; part < 6; part++) {
-      geoload_free_billboard((ShipBillboard *)(*(int *)(part * 4 + explosion + 0x2e8)),0);
-      *(int *)(part * 4 + explosion + 0x2e8) = 0;
-      *(int *)(*(int *)(*(int *)(part * 0x7c + explosion + 0x18) + 8) + 0xc) = 0;
-      model_release((Model *)(*(int *)(*(int *)(part * 0x7c + explosion + 0x18) + 8)));
-      mem_free(*(int *)(part * 0x7c + explosion + 0x18),"..\\space\\fx.cpp",0x411);
+      geoload_free_billboard(explosion->billboards[part],0);
+      explosion->billboards[part] = 0;
+      explosion->parts[part].lods->model->materials = 0;
+      model_release(explosion->parts[part].lods->model);
+      mem_free((int)explosion->parts[part].lods,"..\\space\\fx.cpp",0x411);
     }
-    mem_free(explosion,"..\\space\\fx.cpp",0x414);
+    mem_free((int)explosion,"..\\space\\fx.cpp",0x414);
   }
   lists_free(g_fx_explosion_list, 0);
   g_fx_explosion_list = 0x0;
@@ -498,7 +532,7 @@ void fx_load_explosions(void)
     if (*(int *)(&g_explosion_anim_table + idx * 4) == 0) {
       mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Problem creating explosion animation.\n", "..\\space\\fx.cpp", 0x10c);
     }
-    anim_decompress_frames((int *)(*(int *)(&g_explosion_anim_table + idx * 4)), size_t("EXPLODE"));
+    anim_decompress_frames(*(T3DANIM **)(&g_explosion_anim_table + idx * 4), size_t("EXPLODE"));
   }
 }
 
@@ -645,7 +679,7 @@ void fx_free_damage_textures(Damage *dmg_tex, char verbose)
         **(int * *)((int)dmg_tex->texture_pointers + idx * 4) = ((int **)dmg_tex)[2][idx];
       }
       if (*(int *)((int)dmg_tex->good_textures + idx * 4) != 0) {
-        texture_free(*(int *)((int)dmg_tex->good_textures + idx * 4));
+        texture_free((Bitmap *)dmg_tex->good_textures[idx]);
       }
     }
     mem_free((int)dmg_tex->good_textures, "..\\space\\fx.cpp", 0x1c9);
@@ -690,41 +724,6 @@ void fx_apply_damage_texture(CombatShip *ship, int tex_idx)
   }
 }
 
-extern const char *ship_debris_prefixes[]; /* DOS 0x165840 */
-/** Ship debris mesh and the sprite that owns its rendered parts. */
-struct ExplosionPart {
-  char reserved_00[0x18];
-  int sprite;
-  char reserved_1c[0x60];
-};
-
-
-/** Six moving debris fragments and their timers, models, and owner. */
-struct ShipExplosion {
-  ExplosionPart parts[6];
-  ShipBillboard *billboards[6];
-  float positions[6][3];
-  float velocities[6][3];
-  int rotations[6][3];
-  int spin[6][3];
-  unsigned int fade_count;
-  int fade_tick;
-  int expire_tick;
-  CombatShip *ship;
-};
-
-/** Linked-list entry for an active ship explosion. */
-struct ShipExplosionNode {
-  ShipExplosion *effect;
-  ShipExplosionNode *previous;
-  ShipExplosionNode *next;
-};
-
-
-/** Debris setup, scripted destruction, and shield damage for one destroyed ship. */
-
-
-typedef char CheckShipExplosionSize[sizeof(ShipExplosion) == 0x430 ? 1 : -1];
 
 extern ShipExplosionNode *active_ship_explosions; /* DOS 0x210d88 */
 extern const float debris_inherited_speed;        /* DOS 0xf9a82 */
@@ -871,9 +870,9 @@ void fx_ship_destroyed(CombatShip *ship)
       mesh_info[0xd] = 0;
       mesh_info[0xe] = 0;
       mesh_info[0xf] = (int)(mesh_resource);
-      effect->parts[piece].sprite = (int)mesh_info;
+      effect->parts[piece].lods = (ObjectRec *)mesh_info;
       if (ship->model->lods->model->materials != 0) {
-        ((ObjectRec *)effect->parts[piece].sprite)->model->materials =
+        effect->parts[piece].lods->model->materials =
            ship->model->lods->model->materials;
       }
       else {
@@ -894,12 +893,12 @@ void fx_ship_destroyed(CombatShip *ship)
       effect->velocities[piece][1] = ship->velocity[1] * debris_inherited_speed + ((int)util_random_below(500) - 250.0);
       effect->velocities[piece][2] = ship->velocity[2] * debris_inherited_speed + ((float)(int)util_random_below(500) - 250.0);
       vec_to_renderer((float *)(&effect->parts[piece]),ship->position);
-      object_set_angles((Object3D *)(&effect->parts[piece]), effect->rotations[piece][0], effect->rotations[piece][1], effect->rotations[piece][2]);
+      object_set_angles(&effect->parts[piece], effect->rotations[piece][0], effect->rotations[piece][1], effect->rotations[piece][2]);
       if (*(unsigned int *)&model_scale & 0x7fffffff) {
-        menu_scale_model((Object3D *)&effect->parts[piece],model_scale);
+        menu_scale_model(&effect->parts[piece],model_scale);
       }
       if (g_ui_mode == 7) {
-        object_draw((Object3D *)(&effect->parts[piece]));
+        object_draw(&effect->parts[piece]);
       }
       effect->billboards[piece] = geoload_base_name("bboard");
       effect->billboards[piece]->animation = texture_anim_create((T3DANIM *)(*(int **)(&g_explosion_anim_table + util_random_below(3) * 4)),(size_t)"dbrs->txt");
@@ -982,9 +981,9 @@ update_effect:
         effect->positions[piece][1] += g_frame_seconds * effect->velocities[piece][1];
         effect->positions[piece][2] += g_frame_seconds * effect->velocities[piece][2];
         vec_to_renderer((float *)(&effect->parts[piece]),effect->positions[piece] );
-        object_set_angles((Object3D *)(&effect->parts[piece]), effect->rotations[piece][0], effect->rotations[piece][1], effect->rotations[piece][2]);
+        object_set_angles(&effect->parts[piece], effect->rotations[piece][0], effect->rotations[piece][1], effect->rotations[piece][2]);
         if (g_ui_mode == 7) {
-          object_draw((Object3D *)(&effect->parts[piece]));
+          object_draw(&effect->parts[piece]);
         }
         if (effect->billboards[piece]->visible) {
           if (!effect->billboards[piece]->animation) continue;
@@ -1009,7 +1008,7 @@ update_effect:
         }
       }
       if (effect->fade_tick < (*(int *)&g_game_clock)) {
-        fade_mesh = (Material *)*(int *)(*(int *)(effect->parts[0].sprite + 8) + 0xc);
+        fade_mesh = effect->parts[0].lods->model->materials;
         if (fade_mesh != 0) {
           for (piece = 0; piece < effect->fade_count; piece++) {
             if ((fade_mesh != 0) && (fade_mesh->colour < 0x3dde)) {
@@ -1036,10 +1035,10 @@ update_effect:
         geoload_free_billboard(effect->billboards[piece],preserve_model);
         effect->billboards[piece] = 0;
         if (preserve_model == 0) {
-          *(int *)(*(int *)(effect->parts[piece].sprite + 8) + 0xc) = 0;
-          model_release((Model *)(*(int *)(effect->parts[piece].sprite + 8)));
+          effect->parts[piece].lods->model->materials = 0;
+          model_release(effect->parts[piece].lods->model);
         }
-        mem_free(effect->parts[piece].sprite,"..\\space\\fx.cpp",0x3a1);
+        mem_free((int)effect->parts[piece].lods,"..\\space\\fx.cpp",0x3a1);
       }
       if (g_combat_state->target == effect->ship) {
         geoload_cycle_target(1);

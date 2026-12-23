@@ -430,7 +430,7 @@ void weapons_load_torpedo(CombatShip *ship, char *anim_file)
   ship->torpedo_object->lods = list;
   material_load(ship->torpedo_object->lods->model, "PHOTON.MTL");
   ship->torpedo_frames = anim_load(anim_file);
-  anim_decompress_frames((int *)ship->torpedo_frames, size_t("TORPEDO"));
+  anim_decompress_frames(ship->torpedo_frames, size_t("TORPEDO"));
   if (ship->torpedo_frames == 0) {
     mono_print("%s\n", "Torpedo billboard load failed!");
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\weapons.cpp", 0x1a7);
@@ -1042,7 +1042,7 @@ bool weapons_launcher_can_fire(CombatShip *ship, int launcher)
 
 void weapons_fire_phasers(CombatShip *ship)
 {
-  int panel;
+  Gauge *panel;
   ShipBeam *launcher;
   char missed;
   int i;
@@ -1089,10 +1089,10 @@ void weapons_fire_phasers(CombatShip *ship)
       g_weapons_armed = 1;
       anim_set_weapons(g_weapons_armed);
       anim_sliders_full();
-      panel = (int)g_space_env->panels[1].items[43].widget;
-      *(int *)(panel + 4) = 100;
-      panel = (int)g_space_env->panels[1].items[44].widget;
-      *(int *)(panel + 4) = 100;
+      panel = (Gauge *)g_space_env->panels[1].items[43].widget;
+      panel->value = 100;
+      panel = (Gauge *)g_space_env->panels[1].items[44].widget;
+      panel->value = 100;
       if (g_alert_level != 4) {
         fx_set_alert_level_quiet(4);
       }
@@ -1116,7 +1116,7 @@ void weapons_fire_phasers(CombatShip *ship)
   }
   for (i = 0; i < ship->beam_count; i++) {
     if (by_player != 0) {
-      panel = (int)&g_space_env->gauges[i].marker;
+      panel = &g_space_env->gauges[i];
     }
     launcher = &ship->beams[i];
     if (launcher->active == 0) {
@@ -1131,7 +1131,7 @@ void weapons_fire_phasers(CombatShip *ship)
       }
       if (launcher->active != 0) {
         if (by_player != 0) {
-          launcher->restore = *(int *)(panel + 4);
+          launcher->restore = panel->value;
         }
         else {
           launcher->end_time = g_game_clock + 0x369 + util_random_below(g_difficulty * 0x246);
@@ -1532,7 +1532,7 @@ bool weapons_load_phasers(CombatShip *ship,char *anim_name)
     mono_print("*FATAL ERROR IN FILE: %s  LINE: %d\n", "..\\space\\weapons.cpp", 2000);
     sttng_fatal_error(0, "Could not load phaser animation", config_error_exit_code());
   }
-  anim_decompress_frames((int *)((int)ship->beam_frames), size_t("PHASER"));
+  anim_decompress_frames(ship->beam_frames, size_t("PHASER"));
   return 1;
 }
 

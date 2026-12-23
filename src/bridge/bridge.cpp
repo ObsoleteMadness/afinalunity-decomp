@@ -61,7 +61,7 @@ extern SHIPUNIT *g_player_ship;  /**< DOS 0x1896a8 */
 extern int g_viewscr_trigger_arg;  /**< DOS 0x167f8c */
 
 /** Current hail request record (who is being hailed and the response state) used by the bridge speech code. [inf] (DOS 0x211580) */
-extern int g_hail_conversation;  /**< DOS 0x211580 */
+extern HailInfo g_hail_conversation;  /**< DOS 0x211580 */
 
 /** Rectangle field written by computer_on_set_course (starts at 0x210340; this is +2). [inf] (DOS 0x210342) */
 extern int g_course_sector_word;  /**< DOS 0x210342 */
@@ -1114,7 +1114,7 @@ int bridge_dispatch_pending(void)
   char message[20];
   Object *speaker;
 
-  if ((short)g_hail_conversation != -1) {
+  if (g_hail_conversation.conv_id != -1) {
     switch (g_hail_type) {
       case HAIL_BRIDGE_SCREEN_OFF:
         if (g_bridge_window == 0) {
@@ -1124,8 +1124,8 @@ int bridge_dispatch_pending(void)
         if (g_bridge_viewscreen_frame != 0 && (sprite_get_flags((int)g_bridge_viewscreen_frame) & 1)) {
           bridge_toggle_viewscreen(g_bridge_view_button, (WinHandler *)event, 0);
         }
-        crt_sprintf(message, "@%d,%d,%d", 0x5f, (short)g_hail_conversation, *&g_hail_conversation >> 16);
-        *(short *)&g_hail_conversation = -1;
+        crt_sprintf(message, "@%d,%d,%d", 0x5f, g_hail_conversation.conv_id, g_hail_conversation.conv_arg);
+        g_hail_conversation.conv_id = -1;
         g_hail_type = 0xff;
         speaker = g_hail_target_id != -1 ? object_find(g_hail_target_id) : 0;
         talk_dispatch_line(0x5f, speaker, 0, message, 0xffffffff, 0xffffffff, 0xffffffff);
@@ -1138,15 +1138,15 @@ int bridge_dispatch_pending(void)
         if (g_bridge_viewscreen_frame == 0 || !(sprite_get_flags((int)g_bridge_viewscreen_frame) & 1)) {
           bridge_toggle_viewscreen(g_bridge_view_button, (WinHandler *)event, 0);
         }
-        crt_sprintf(message, "@%d,%d,%d", 0x5f, (short)g_hail_conversation, *&g_hail_conversation >> 16);
-        *(short *)&g_hail_conversation = -1;
+        crt_sprintf(message, "@%d,%d,%d", 0x5f, g_hail_conversation.conv_id, g_hail_conversation.conv_arg);
+        g_hail_conversation.conv_id = -1;
         g_hail_type = 0xff;
         speaker = g_hail_target_id != -1 ? object_find(g_hail_target_id) : 0;
         talk_dispatch_line(0x5f, speaker, 0, message, 0xffffffff, 0xffffffff, 0xffffffff);
         break;
       case HAIL_ON_VIEWSCREEN:
-        if ((short)g_hail_conversation == 99) {
-          *(short *)&g_hail_conversation = -1;
+        if (g_hail_conversation.conv_id == 99) {
+          g_hail_conversation.conv_id = -1;
           g_hail_target = g_hail_target_id;
           return 2;
         }
@@ -1155,27 +1155,27 @@ int bridge_dispatch_pending(void)
         if (g_vmstate->world == -1) {
           g_vmstate->world = 0x5f;
         }
-        crt_sprintf(message, "@%d,%d,%d", 0x5f, (short)g_hail_conversation, *&g_hail_conversation >> 16);
-        *(short *)&g_hail_conversation = -1;
+        crt_sprintf(message, "@%d,%d,%d", 0x5f, g_hail_conversation.conv_id, g_hail_conversation.conv_arg);
+        g_hail_conversation.conv_id = -1;
         g_hail_type = 0xff;
         speaker = g_hail_target_id != -1 ? object_find(g_hail_target_id) : 0;
         talk_dispatch_line(0x5f, speaker, 0, message, 0xffffffff, 0xffffffff, 0xffffffff);
         break;
       case HAIL_SKIP:
         g_hail_type = 0xff;
-        *(short *)&g_hail_conversation = -1;
+        g_hail_conversation.conv_id = -1;
         return 1;
       case HAIL_TO_TACTICAL:
       case HAIL_SHIPS_WARP_OUT:
-        g_viewscr_trigger_arg = (short)g_hail_conversation;
+        g_viewscr_trigger_arg = g_hail_conversation.conv_id;
         g_hail_type = 0xff;
-        *(short *)&g_hail_conversation = -1;
+        g_hail_conversation.conv_id = -1;
         return 7;
       case HAIL_NEXT_BATTLE:
       case HAIL_SET_TRIGGER:
-        g_viewscr_trigger_arg = (short)g_hail_conversation;
+        g_viewscr_trigger_arg = g_hail_conversation.conv_id;
         g_hail_type = 0xff;
-        *(short *)&g_hail_conversation = -1;
+        g_hail_conversation.conv_id = -1;
         break;
     }
   }
@@ -1183,15 +1183,15 @@ int bridge_dispatch_pending(void)
     switch (g_hail_type) {
       case HAIL_TO_TACTICAL:
       case HAIL_SHIPS_WARP_OUT:
-        g_viewscr_trigger_arg = (short)g_hail_conversation;
+        g_viewscr_trigger_arg = g_hail_conversation.conv_id;
         g_hail_type = 0xff;
-        *(short *)&g_hail_conversation = -1;
+        g_hail_conversation.conv_id = -1;
         return 7;
       case HAIL_NEXT_BATTLE:
       case HAIL_SET_TRIGGER:
-        g_viewscr_trigger_arg = (short)g_hail_conversation;
+        g_viewscr_trigger_arg = g_hail_conversation.conv_id;
         g_hail_type = 0xff;
-        *(short *)&g_hail_conversation = -1;
+        g_hail_conversation.conv_id = -1;
         break;
     }
   }

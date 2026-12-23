@@ -339,14 +339,14 @@ Bitmap *texture_load_file(char *file)
 
 /** @brief Frees a texture and its pixels.
  *  @note DOS VA 0x88f50, 84 bytes. */
-void texture_free(int texture)
+void texture_free(Bitmap *texture)
 
 {
-  if (*(int *)(texture + 0x14) != 0) {
-    mem_free(*(int *)(texture + 0x14),"..\\space\\texture.cpp",0xae);
+  if (texture->pixels != 0) {
+    mem_free((int)texture->pixels,"..\\space\\texture.cpp",0xae);
   }
-  *(int *)(texture + 0x14) = 0;
-  mem_free(texture,"..\\space\\texture.cpp",0xb2);
+  texture->pixels = 0;
+  mem_free((int)texture,"..\\space\\texture.cpp",0xb2);
   return;
 }
 
@@ -370,14 +370,14 @@ Material *texture_find_slot(Model *mesh, int name)
 
 /** @brief Replaces a named texture on a 3D object's mesh, optionally returning the previous texture.
  *  @note [asm] DOS VA 0x89008, 88 bytes. */
-void texture_replace(int obj_wrapper, Bitmap *new_tex, int *old_tex_out, int name)
+void texture_replace(Object3D *object, Bitmap *new_tex, int *old_tex_out, int name)
 {
-  int obj;
+  ObjectRec *lod;
   Model *mesh;
   Material *entry;
 
-  obj = *(int *)(obj_wrapper + 0x18);
-  mesh = (Model *)*(int *)(obj + 8);
+  lod = object->lods;
+  mesh = lod->model;
   entry = texture_find_slot(mesh, name);
   if (entry != 0) {
     if (old_tex_out != 0) {
@@ -389,14 +389,14 @@ void texture_replace(int obj_wrapper, Bitmap *new_tex, int *old_tex_out, int nam
 
 /** @brief Assigns a non-null texture pointer to a named material slot on a 3D object's mesh.
  *  @note [asm] DOS VA 0x89060, 79 bytes. */
-void texture_assign(int obj_wrapper, Bitmap *new_tex, int name)
+void texture_assign(Object3D *object, Bitmap *new_tex, int name)
 {
-  int obj;
+  ObjectRec *lod;
   Model *mesh;
   Material *entry;
 
-  obj = *(int *)(obj_wrapper + 0x18);
-  mesh = (Model *)*(int *)(obj + 8);
+  lod = object->lods;
+  mesh = lod->model;
   entry = texture_find_slot(mesh, name);
   if (entry != 0 && new_tex != 0) {
     entry->bitmap = new_tex;
@@ -413,41 +413,41 @@ void texture_nop(void)
  *  @note [asm] DOS VA 0x890c0, 444 bytes. */
 AnimTexture *texture_anim_create(T3DANIM *sprt, size_t tag)
 {
-  int *anim;
+  AnimTexture *anim;
 
   if (sprt->tag != 0x53505254) {
     mono_print("ERROR: %s\nFILE: %s\nLINE: %d\n", "Animation seems corrupt!\n", "..\\space\\texture.cpp", 0x165);
     return 0;
   }
-  anim = (int *)mem_alloc(0x20, (const char *)tag, "..\\space\\texture.cpp", 0x16a);
+  anim = (AnimTexture *)mem_alloc(0x20, (const char *)tag, "..\\space\\texture.cpp", 0x16a);
   if (sprt->packed) {
-    anim[6] = (int)mem_alloc(sprt->width * sprt->height + 0x14, "expand", "..\\space\\texture.cpp", 0x16e);
-    *(byte *)(anim + 7) = 1;
+    anim->pixels = mem_alloc(sprt->width * sprt->height + 0x14, "expand", "..\\space\\texture.cpp", 0x16e);
+    anim->packed = 1;
   } else {
-    anim[6] = 0;
-    *(byte *)(anim + 7) = 0;
+    anim->pixels = 0;
+    anim->packed = 0;
   }
   if (anim == 0) {
     mono_print("Could not create ANIMTEXTURE struct! \n");
     return 0;
   }
-  anim[2] = (int)mem_alloc(0x1c, (const char *)tag, "..\\space\\texture.cpp", 0x17d);
-  if (anim[2] == 0) {
+  anim->bitmap = (Bitmap *)mem_alloc(0x1c, (const char *)tag, "..\\space\\texture.cpp", 0x17d);
+  if (anim->bitmap == 0) {
     mono_print("Could not create ANIMTEXTURE struct! \n");
     mem_free((int)anim, "..\\space\\texture.cpp", 0x182);
     return 0;
   }
-  *anim = (int)sprt;
-  anim[3] = 0;
-  anim[5] = 0;
-  anim[4] = 0;
-  *(int *)anim[2] = 0;
-  *(int *)(anim[2] + 4) = 0;
-  *(int *)(anim[2] + 8) = 0;
-  *(int *)(anim[2] + 0xc) = sprt->width;
-  *(int *)(anim[2] + 0x10) = sprt->height;
-  *(int *)(anim[2] + 0x14) = *(int *)(*anim + 0x1c);
-  return (AnimTexture *)anim;
+  anim->source = sprt;
+  anim->old_bitmap = 0;
+  anim->frame = 0;
+  anim->frame_tick = 0;
+  anim->bitmap->unused_00 = 0;
+  anim->bitmap->reserved_04 = 0;
+  anim->bitmap->reserved_08 = 0;
+  anim->bitmap->width = sprt->width;
+  anim->bitmap->height = sprt->height;
+  anim->bitmap->pixels = anim->source->frames[0];
+  return anim;
 }
 
 /** @brief Binds an animated texture object to a named material slot on a 3D ship mesh.
@@ -1467,7 +1467,6 @@ extern "C" void vec_to_renderer(float *out, float *in);
 extern "C" void object_set_angles(Object3D *object, int yaw, int pitch, int roll);
 unsigned char flight_smooth_value(float *speed, float max_speed, float target);
 void flight_update_engine_draw(CombatShip *ship);
-void flight_apply_rotation(int motion);
 
 extern const float ship_turn_full_range;            /**< DOS 0xfc257 */
 extern const double ship_rotation_input_limit;     /**< DOS 0xfc277 */
@@ -1680,7 +1679,7 @@ void texture_update_ship_motion(CombatShip *ship_address, char scaled_steering)
   motion->yaw_delta = yaw_change;
   motion->pitch_delta = pitch_change;
   motion->roll_delta = roll_change;
-  flight_apply_rotation((int)motion);
+  flight_apply_rotation((ShipMotion *)motion);
   motion->yaw &= 0x3fff;
   motion->pitch &= 0x3fff;
   motion->roll &= 0x3fff;
@@ -1716,11 +1715,11 @@ void texture_update_ship_motion(CombatShip *ship_address, char scaled_steering)
  *  @note [asm] DOS VA 0x8c405, 86 bytes. */
 void texture_sync_ship_model(CombatShip *ship)
 {
-  int motion;
+  ShipMotion *motion;
 
-  motion = (int)ship->position;
-  vec_to_renderer((float *)ship->model, (float *)motion);
-  object_set_angles(ship->model, *(int *)(motion + 0x24), *(int *)(motion + 0x28), *(int *)(motion + 0x2c));
+  motion = (ShipMotion *)ship->position;
+  vec_to_renderer((float *)ship->model, motion->position);
+  object_set_angles(ship->model, motion->angles[0], motion->angles[1], motion->angles[2]);
 }
 
 /** @brief Moves a billboard by its velocity.

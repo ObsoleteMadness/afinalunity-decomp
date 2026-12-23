@@ -4250,7 +4250,7 @@ void astro_redraw_sector_grid(void)
       astro_draw_system_view();
       return;
     }
-    else if (g_selected.loc.moon != -1) {
+    else if (g_selected.loc.station != -1) {
       astro_draw_station_panel();
       return;
     }

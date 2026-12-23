@@ -14,8 +14,8 @@ short *screen_point_init(short *p);                            /**< 0x42e6c: zer
 
 /** @brief A two-short point; astro uses it for map coordinates (get x / get y are 0x42e30 / 0x42e10). */
 
-/** @brief The point object constructed at start-up (DOS data 0x2107b0). */
-Point16 g_aststruc_point;
+/** The centre of the star map grid on the screen, constructed at start-up; astgrid.cpp uses it. */
+extern byte g_astgrid_screen_center;  /**< DOS 0x2107b0 */
 
 /** @brief Frees the buffer a starmap structure owns, and returns the structure.
  *  @param s  first word is the pointer to free; may be 0.
@@ -59,6 +59,6 @@ int aststruc_first_default_z(void) { return 0; }
  *  @note DOS VA 0x52430, 36 bytes. Called once from the start-up table (data fixup at 0x189486). */
 void aststruc_static_init(void)
 {
-    short *self = screen_point_init((short *)&g_aststruc_point);   /* the original keeps the returned pointer in a local */
+    short *self = screen_point_init((short *)&g_astgrid_screen_center);   /* the original keeps the returned pointer in a local */
     self;
 }

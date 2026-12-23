@@ -111,7 +111,7 @@ extern int g_tricord_entry_first;  /**< DOS 0x210098 */
 extern int g_tricord_entry_second;  /**< DOS 0x21009c */
 
 /** Tricorder cursor/selection pointer. [inf] (DOS 0x210050) */
-extern NewwinsWindow *g_tricord_cursor;  /**< DOS 0x210050 */
+extern Sprite *g_tricord_cursor;  /**< DOS 0x210050 */
 
 /** Global object constructed by tricord_static_init (static init). [inf] (DOS 0x159918) */
 extern byte g_tricord_static_obj;  /**< DOS 0x159918 */

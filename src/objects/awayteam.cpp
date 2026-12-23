@@ -366,11 +366,17 @@ void panel_draw(Panel *panel)
   for (i = 0; i < panel->count; i++) {
     if (panel->items[i].visible) {
       switch (panel->items[i].type) {
+      case PANEL_TOGGLE:
+        panel_slider_reset((PanelToggle *)panel->items[i].widget);
+        break;
       case PANEL_BUTTON:
         panel_button_draw((PanelButton *)panel->items[i].widget);
         break;
       case PANEL_LABEL:
         label_draw((PanelLabel *)panel->items[i].widget);
+        break;
+      case PANEL_SMALL_LABEL:
+        label_draw_highlighted((PanelLabel *)panel->items[i].widget);
         break;
       case PANEL_FRAME:
         awayteam_draw_frame((ShortRect *)panel->items[i].widget);
@@ -378,29 +384,23 @@ void panel_draw(Panel *panel)
       case PANEL_GAUGE:
         gauge_draw((Gauge *)panel->items[i].widget);
         break;
-      case PANEL_LAMP:
-        awayteam_draw_lamp((PanelLamp *)panel->items[i].widget);
-        break;
       case PANEL_IMAGE:
         awayteam_draw_image_item((PanelImage *)panel->items[i].widget);
         break;
-      case PANEL_TOGGLE:
-        panel_slider_reset((PanelToggle *)panel->items[i].widget);
+      case PANEL_LAMP:
+        awayteam_draw_lamp((PanelLamp *)panel->items[i].widget);
         break;
       case PANEL_ANIMATION:
         awayteam_draw_animated_image((PanelAnimation *)panel->items[i].widget);
         break;
-      case PANEL_SENSOR:
-        awayteam_draw_image_pair((PanelSensor *)panel->items[i].widget);
-        break;
       case PANEL_CHECKBOX:
         color_box_draw((PanelCheckbox *)panel->items[i].widget);
         break;
+      case PANEL_SENSOR:
+        awayteam_draw_image_pair((PanelSensor *)panel->items[i].widget);
+        break;
       case PANEL_TEXT_BUTTON:
         panel_button_draw_text((PanelTextButton *)panel->items[i].widget);
-        break;
-      case PANEL_SMALL_LABEL:
-        label_draw_highlighted((PanelLabel *)panel->items[i].widget);
         break;
       default:
         mono_print("Undefined type for item[%d] (type: %d?)\n", i, panel->items[i].type);
